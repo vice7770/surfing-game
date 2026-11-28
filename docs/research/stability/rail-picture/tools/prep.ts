@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Mult } from '../../board-fit/fitLib';
-import type { Group } from './railLib';
+import type { Group, RSet } from './railLib';
 import type { RSetB } from './sets';
 
 /** The registered value is 12; `NMIN` exists only for the code-path test on development data (README §0.9). */
@@ -35,6 +35,6 @@ export function prepare(label: string, rail: RSetB[], r1Dir: string): Prepared {
   const sets = rail.filter((s) => s.stance === label && !s.rail0);
   const perBin = [0, 1, 2].map((b) => sets.filter((s) => s.bin === b).length);
   const gb = groupsOf(perBin);
-  const groups = (gb ?? []).map((bins) => ({ bins, sets: sets.filter((s) => bins.includes(s.bin)), m0Of: (s: RSetB) => m0[s.bin], label: `${label} bins ${bins.join('+')}` })) as Prepared['groups'];
+  const groups = (gb ?? []).map((bins) => ({ bins, sets: sets.filter((s) => bins.includes(s.bin)), m0Of: (s: RSet) => m0[s.bin], label: `${label} bins ${bins.join('+')}` })) as Prepared['groups'];
   return { label, sets, m0, groups, perBin, fitted: !!gb };
 }

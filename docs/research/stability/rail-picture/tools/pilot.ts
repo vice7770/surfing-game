@@ -88,25 +88,25 @@ const main = () => {
   const args = process.argv.slice(2);
   const [dir, out] = args;
   const idDir = args.includes('--identity') ? args[args.indexOf('--identity') + 1] : undefined;
-  const files = readdirSync(dir).filter((x) => /^big_s1_.*\.jsonl$/.test(x)).sort().map((x) => join(dir, x));
+  const files = readdirSync(dir).filter((x: Any) => /^big_s1_.*\.jsonl$/.test(x)).sort().map((x: Any) => join(dir, x));
   const L: string[] = [];
   const say = (s = '') => { L.push(s); console.log(s); };
   const opened = new Date().toISOString();
   const data = load(files);
   const summaryId: Any = {};
-  say(`# 3.6q pilot (${files.map((x) => x.split('/').pop()).join(', ')}; opened ${opened})`);
+  say(`# 3.6q pilot (${files.map((x: Any) => x.split('/').pop()).join(', ')}; opened ${opened})`);
   say('');
   if (idDir) {
     // The identity (README §0.2): the base's f rows and the scale-1 open kick rows against 3.6m's seed-1 rows.
     say('## The probe at scale 1 against 3.6m\'s rows (Big seed 1, `<stance>:left|right`)');
     say('');
-    const ref = load(readdirSync(idDir).filter((x) => /^big_s1_.*\.jsonl$/.test(x)).sort().map((x) => join(idDir, x)));
+    const ref = load(readdirSync(idDir).filter((x: Any) => /^big_s1_.*\.jsonl$/.test(x)).sort().map((x: Any) => join(idDir, x)));
     let fSame = 0, fDiff = 0, kSame = 0, kDiff = 0, kMissing = 0;
     for (const [sc, lines] of ref.f) { const mine = data.f.get(sc) ?? []; for (let i = 0; i < lines.length; i += 1) { if (mine[i] === lines[i]) fSame += 1; else fDiff += 1; } }
     const key = (r: Any) => `${r.wave}|${r.script}|${r.channel}|${r.at}|${r.size}`;
     const mine = new Map(data.kicks.filter((r) => r.mode === 'open' && (r.scale === 1 || r.channel === 'none')).map((r) => [key(r), r]));
     const FIELDS = ['delta', 'kicked', 'kickTick', 'lost', 'ticksA', 'ticksT', 'frameMismatch', 'maxDiff', 'preMax', 'preTicks', 'lastA', 'lastT', 'heldDiff', 'maskA', 'maskT', 'argMax', 'd'];
-    for (const r of ref.kicks.filter((x) => x.mode === 'open')) {
+    for (const r of ref.kicks.filter((x: Any) => x.mode === 'open')) {
       const m = mine.get(key(r));
       if (!m) { kMissing += 1; continue; }
       if (FIELDS.every((k) => JSON.stringify(m[k]) === JSON.stringify(r[k]))) kSame += 1; else kDiff += 1;
@@ -125,7 +125,7 @@ const main = () => {
       table.push({ sc, W, vs });
     }
   }
-  const frac = (xs: Any[]) => `${xs.filter((x) => x.v.readable).length} / ${xs.length} (${xs.length ? ((100 * xs.filter((x) => x.v.readable).length) / xs.length).toFixed(0) : '—'} %)`;
+  const frac = (xs: Any[]) => `${xs.filter((x: Any) => x.v.readable).length} / ${xs.length} (${xs.length ? ((100 * xs.filter((x: Any) => x.v.readable).length) / xs.length).toFixed(0) : '—'} %)`;
   const isRail = (x: Any) => x.s.rail >= RAIL_MIN;
   const turn = (x: Any) => x.s.dir === 'left' || x.s.dir === 'right';
   say('## The readable fraction of the rail sets (rail at the kick ≥ 8°, ≥ 4 m/s), per setting');
@@ -134,8 +134,8 @@ const main = () => {
   say('| --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const { sc, W, vs } of table) {
     const r = vs.filter(isRail);
-    say(`| ${sc}, ${W} | ${frac(r)} | ${frac(r.filter((x) => x.s.stance === 'Compress'))} | ${frac(r.filter((x) => x.s.stance === 'tuck'))} | ${frac(r.filter((x) => x.s.stance === 'tall'))} | ${frac(r.filter(turn))} | ${frac(r.filter((x) => !turn(x)))} | ${frac(vs.filter((x) => !isRail(x)))} |`);
-    summary.settings[`${sc}|${W}`] = { n: r.length, readable: r.filter((x) => x.v.readable).length };
+    say(`| ${sc}, ${W} | ${frac(r)} | ${frac(r.filter((x: Any) => x.s.stance === 'Compress'))} | ${frac(r.filter((x: Any) => x.s.stance === 'tuck'))} | ${frac(r.filter((x: Any) => x.s.stance === 'tall'))} | ${frac(r.filter(turn))} | ${frac(r.filter((x: Any) => !turn(x)))} | ${frac(vs.filter((x: Any) => !isRail(x)))} |`);
+    summary.settings[`${sc}|${W}`] = { n: r.length, readable: r.filter((x: Any) => x.v.readable).length };
   }
   say('');
   say('## Per stance, script and kick time (rail sets readable / rail sets; all sets at ≥ 4 m/s in brackets)');
@@ -148,9 +148,9 @@ const main = () => {
     for (const { sc, W, vs } of table) {
       const cells: string[] = [];
       for (const tn of [true, false]) for (const at of [1.0, 1.5, 2.0, 2.5]) {
-        const sel = vs.filter((x) => x.s.stance === st && turn(x) === tn && x.s.at === at);
+        const sel = vs.filter((x: Any) => x.s.stance === st && turn(x) === tn && x.s.at === at);
         const r = sel.filter(isRail);
-        cells.push(`${r.filter((x) => x.v.readable).length}/${r.length} [${sel.filter((x) => x.v.readable).length}/${sel.length}]`);
+        cells.push(`${r.filter((x: Any) => x.v.readable).length}/${r.length} [${sel.filter((x: Any) => x.v.readable).length}/${sel.length}]`);
       }
       say(`| ${sc}, ${W} | ${cells.join(' | ')} |`);
     }
@@ -162,7 +162,7 @@ const main = () => {
   say('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const { sc, W, vs } of table) {
     const r = vs.filter(isRail);
-    const n = (w: string) => r.filter((x) => x.v.why === w).length;
+    const n = (w: string) => r.filter((x: Any) => x.v.why === w).length;
     say(`| ${sc}, ${W} | ${r.length} | ${n('incomplete')} | ${n('pre')} | ${n('held')} | ${n('short')} | ${n('missing')} | ${n('mask')} | ${n('linearity')} | ${n('readable')} |`);
   }
   say('');
@@ -171,8 +171,8 @@ const main = () => {
   say('| δ scale, W | stance | 1 | 2 | 4 | 8 | 16 | 32 | 64 |');
   say('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const { sc, W, vs } of table) for (const st of ['Compress', 'tuck', 'tall']) {
-    const r = vs.filter((x) => isRail(x) && x.s.stance === st && x.v.why === 'mask');
-    const cells = [1, 2, 4, 8, 16, 32, 64].map((b) => { const m = r.filter((x) => x.v.bits & b); return `${m.length} / ${m.filter((x) => x.v.baseBits & b).length} / ${m.filter((x) => x.v.baseAtKick & b).length} / ${m.filter((x) => x.v.twinOnly & b).length}`; });
+    const r = vs.filter((x: Any) => isRail(x) && x.s.stance === st && x.v.why === 'mask');
+    const cells = [1, 2, 4, 8, 16, 32, 64].map((b) => { const m = r.filter((x: Any) => x.v.bits & b); return `${m.length} / ${m.filter((x: Any) => x.v.baseBits & b).length} / ${m.filter((x: Any) => x.v.baseAtKick & b).length} / ${m.filter((x: Any) => x.v.twinOnly & b).length}`; });
     say(`| ${sc}, ${W} | ${st} | ${cells.join(' | ')} |`);
   }
   say('');

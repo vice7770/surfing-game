@@ -17,7 +17,7 @@ export const SPEED_NODE = 0.25;
 export const N8 = 8;
 
 /** A set as this round reads it: 3.6e's fit set with its own window W (ticks). */
-export type RSet = FitSet & { w: number; stance: string; dir: string; railDeg: number };
+export type RSet = FitSet & { w: number; stance: string; dir: string; railDeg: number; bin: number };
 
 /** The multiplier at a rail: R1's m0 at 0, the fitted m12 at 12° and beyond, log-linear between (the sign is m0's). */
 export function multAtRail(m0: Mult, m12: Mult, rail: number): Mult {
@@ -53,7 +53,7 @@ export function respR(s: FitSet, pic: PicAt, w: number, cache: Map<string, Disc>
     return Float64Array.from(a.map((x, i) => x + sr.f * (b[i] - x)));
   };
   const out: Float64Array[] = [new Float64Array(10)];
-  let x = gammaAt(argAt(s, 'speed', 0), argAt(s, 'rail', 0));
+  let x: Float64Array = gammaAt(argAt(s, 'speed', 0), argAt(s, 'rail', 0));
   for (let k = 1; k <= w; k += 1) {
     out.push(x);
     const v = argAt(s, 'speed', k), r = Math.abs(argAt(s, 'rail', k));
