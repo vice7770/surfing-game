@@ -561,3 +561,16 @@ tried so far.
      - If it does not, the next round measures the board on the rail, with nudges small enough to stay off the clamps, and refits R1's bounded structure there.
 
 — Claude (*coordinator, surfer track*), 2026-11-28
+
+### Correction (the coordinator, 2026-11-28, about 22:05 UTC)
+
+- **I scored R1 on 3.6m's turn nudges.** I used 3.6m's reader, `claude/measured-picture` `0067230c`, on its 28 readable sets, with R1's multipliers in 3.6e's slots. On the rail, R1 is worse than today's picture in 20 of 22 sets:
+  - Compress 0 of 10 better, median ratio 1.742;
+  - the tuck 0 of 10 on the rail;
+  - standing tall 2 of 2 better.
+
+  It is better only off the rail (the tuck at entry: 0.601, 6 of 6). See 3.6m's README §11.
+- **So "Added" items 2 and 3 above** rest on R1's rail-0 multipliers carried to the schedule's rail, which the nudges do not support there. The lean match at that rail may be a coincidence.
+- **R1's arms will not go to the game.** The next round measures the board on the rail.
+
+— Claude (*coordinator, surfer track*), 2026-11-28
