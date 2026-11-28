@@ -187,11 +187,11 @@ under `results/`; the tools under `tools/`, bundled with `npx rolldown … --for
 `36l/bin/` and run with `node`. Later changes to §0 only as dated amendments that fix a bug, each committed before the
 numbers it governs are read.
 
-### 0.5 Note, 2026-11-28, 16:47 UTC: a diagnostic after the gate, not a candidate and not an amendment (`src` unchanged)
+### 0.5 Note, 2026-11-28, 16:16 UTC (commit `157addae`; the first push of this note said 16:47, a typo): a diagnostic after the gate, not a candidate and not an amendment (`src` unchanged)
 
 **What had been read.** Items 1–4 and the gate for C1–C4 as registered (`results/ship.md`, `diag.md`, `lp.md`, `cand.md`):
 **no candidate passes; the round stops at the gate** and nothing below can change that. Item 4's best plan at the shipped
-wrong way leans 2.7–3.5× faster only by driving the twist at its ±100 N·m clamp (alternating within a tick or two) to
+wrong way leans 2.7–3.5× [3.6 at its largest, on re-reading] faster only by driving the twist at its ±100 N·m clamp (alternating within a tick or two) to
 hold the board's nose against the counter-steer; the ankle alone reaches 1.5× at 6 of 12 points.
 
 **What runs next, deciding nothing** (to tell the coordinator whether a later round has a design to register):
@@ -199,3 +199,325 @@ hold the board's nose against the counter-steer; the ankle alone reaches 1.5× a
 2. a family D on the picture, gated on the same 24 cases with the same reader: C3a's reference (the steady turn with its
    own rates) with the yaw rate's cost firmer (stateScale r × 1, 0.5, 0.25) and the twist cheaper (its commandScale × 1,
    2, 4) — nine designs. Reported as "D, a diagnostic"; never a candidate of this round, never built, never served.
+
+### The order of the round (UTC, 2026-11-28)
+
+| time | what | commit |
+| --- | --- | --- |
+| 15:40–15:59 | the brief and the sources read; the harness written; its controls run on the shipped design (§0.1) | — |
+| 16:00:44 | **the pre-registration** of Part 1's method and the gate, before any candidate or diagnostic | `ea18d365` |
+| 16:01–16:08 | items 1–4 on the shipped design, the diagnostics and the plan | `c75b0ebd` |
+| 16:08–16:13 | the candidates C1–C4 and the gate; the measured board | — |
+| 16:16:23 | **note 0.5** registered (a diagnostic after the gate, deciding nothing) | `157addae` |
+| 16:17–16:20 | note 0.5's diagnostics run | — |
+| this commit | the write-up | — |
+
+## 1. The answer
+
+**The gate stops the round. No candidate passes it; nothing is built and nothing is served** (port 5177 keeps 3.6i's
+`claude/turn-entry` `a1f22e33`). Of the 12 registered candidates gated (C1 × 4, C2 × 6, C3 × 2) **none passes a single one
+of the 24 cases**, and C4's search of 728 weight designs found none that qualified to be gated (§5).
+
+What the study found, on the balance's own picture (the controller closed on its own linear model, his address, the
+bench's ask, the 12 points tall / Compress 0.30 m / the tuck 0.45 m × 6, 7, 8, 9.5 m/s):
+
+1. **The pace is the balance's own design, not a limit.** The body is at 10.2–16.5° at +0.5 s while the ask is already at
+   38.4–41.4° (rail 0). Nothing physical holds it there: the matched 0.1 s delay changes the picture's lean by exactly
+   nothing; the feet's torque is 5–41 N·m at +0.5 s against their 93 N·m bound; the ankle's raw command peaks at
+   0.043–0.210 rad over the whole run, of its 0.25 rad range; a quicker muscle (0.025 s) buys only 7–8 %, the hips 1–9 %. **What holds it back is what
+   the balance aims for:** a steady turn with no movement in it (its lean rate and roll rate at nothing) chasing an ask
+   that runs ahead, and the costs that trade the lean against the board's wrong-way swing and slip. Giving the
+   reference its own rates leans 1.9–3.2× faster; a stepped ask 1.9–2.5×; the strongest single weight (the bank's, × 0.5)
+   1.23–1.39× (§2).
+2. **The September reading does not hold for the first half second on this picture.** The body leans ahead of the
+   turn's pull from the start (7.7–17.9° at its largest), but the feet are far from their edge while it comes in (≤ 0.44
+   of their bound through +0.5 s); they reach 0.9 of it only at 0.98–1.00 s, as the body arrives at its lean, in 4 of
+   12 points. And the feet's bound does not bind the fastest plan at all (with and without it, within 0.4°) (§3).
+3. **Every way of leaning faster that the balance's own freedom offers turns the board further the wrong way first.**
+   Faster leans come from the counter-steer — the feet push the board out from under the body — so the nose swings out
+   further before the turn builds: 9–73 deg/s more wrong-way yaw rate in the faster arms (§2, §5).
+4. **The plant itself allows far more.** The fastest plan the feet can make on the picture (item 4), at the shipped
+   design's own wrong-way turn, within the ankle's range and the feet's bound, leans **32–49° by +0.5 s (2.7–3.6×)** —
+   but only by using the hips' twist (±100 N·m, its clamp) to hold the board's nose against the counter-steer while the
+   ankle sits at its range. It still does with the twist made smooth (≤ 10 N·m a tick: 2.5–3.5×). **The ankle alone**
+   reaches 1.5× at only 6 of the 12 points (1.08–1.82×; 0.17× in the tuck at 6 m/s, where the shipped design turns no
+   wrong way at all) (§4).
+5. **No balance of the shipped kind finds that plan.** A quadratic cost trades the wrong-way turn away for speed; the gate
+   asks for it as a hard limit. The registered candidates fail for the reasons below (§5), and note 0.5's nine
+   designs that pair the reference's rates with a firmer yaw cost and a cheaper twist still lean 1.87–1.95× faster with
+   15–92 deg/s more wrong-way yaw (§6).
+
+## 2. What sets the pace (items 1 and 3; `results/ship.md`, `results/diag.md`)
+
+**The shipped design on its picture** (bench's ask, rail 0; θ the body's bank, toward the steer; x at t after the stick
+goes full):
+
+| stance | θ(+0.5 s) at 6 / 7 / 8 / 9.5 m/s | θ(+1.0 s) | the ask at +0.5 s | the wrong way in 0–0.5 s: yaw rate; heading | the feet at +0.5 s: |T| |
+| --- | --- | --- | --- | --- | --- |
+| tall | 10.2 / 10.3 / 11.0 / 11.8° | 30.0 / 34.5 / 36.8 / 39.1° | 38.4 / 41.4 / 41.4 / 41.4° | −16.8 to −22.5 deg/s; −4.7 to −6.2° | 20 / 36 / 37 / 41 N·m |
+| Compress | 13.2 / 12.2 / 12.3 / 13.7° | 34.2 / 37.8 / 39.3 / 42.1° | the same | −10.3 to −15.2; −2.0 to −4.0 | 10 / 30 / 33 / 39 |
+| the tuck | 16.5 / 14.6 / 13.9 / 15.6° | 38.7 / 42.0 / 42.4 / 44.9° | the same | 0 to −9.5; 0 to −2.3 | 5 / 26 / 28 / 37 |
+
+With the schedule's rail (≤ 12°) the lean at +0.5 s is 0.4–5.3° lower (9.3–14.2°); the held ask (2 s) is identical to the
+bench's to +1.0 s. The loop's least damping with the delay is 0.664–0.692 at rail 0 and 0.477–0.572 at the 12° cap, every
+loop stable. **On the picture the feet go over their bound in the held turn at 9.5 m/s** (the shipped design asks
+1.01–1.23 of it, 14–80 ticks, all after +0.5 s) — on his address the ankle has no strength limit, so the game lets it.
+
+**One piece at a time** (θ(+0.5 s) over the shipped, ranges over the four speeds; the wrong way's worst change; the
+full table with the ankle, the feet and the damping is `results/diag.md`):
+
+| piece changed (a diagnostic) | tall | Compress | the tuck | the wrong way (worst change, yaw rate) |
+| --- | --- | --- | --- | --- |
+| **the reference's own rates** (θ̇_ref, φ̇_ref the steady turn's change per tick, R4) | 2.83–3.23× | 2.32–2.64× | 1.89–2.17× | −37 to −73 deg/s more |
+| the ask as a step (R1) | 1.99–2.53× | 1.93–2.48× | 1.88–2.45× | −26 to −50 more |
+| the ask at twice LEAN_IN_RATE (R2) | 1.58–1.79× | 1.57–1.79× | 1.57–1.79× | −9 to −20 more |
+| the turn in the reference at nothing (R5) / at the prediction (R6) | 1.24–1.89× / 1.43–2.33× | 1.18–1.56× / 1.28–1.69× | 1.09–1.20× / 1.12–1.20× | −13 to −30 more |
+| the feed-forward × 0 / × 2 | 0.77–1.02× / 0.98–1.23× | 0.66–0.92× / 1.08–1.34× | 0.61–0.78× / 1.22–1.39× | −1.6 to −3.2 more / within 0.1 |
+| the bank's weight × 0.5 (the strongest single weight) | 1.34–1.39× | 1.29–1.37× | 1.23–1.34× | −2.7 to −7.4 more |
+| the board's roll's weight × 0.5; the slip's × 0.5 | 1.07–1.22×; 1.01–1.25× | 1.04–1.16×; 1.01–1.22× | 1.05–1.12×; 1.00–1.16× | −0.5 to −6.9 more |
+| the ankle's commandScale at its range (0.25) | 1.07–1.11× | 1.10–1.19× | 1.11–1.19× | within 0.2 (the feet over the bound 4–13 ticks) |
+| ρ × 0.5 (near 3.6b's firm gains) | 1.08× | 1.07–1.09× | 1.05–1.09× | −0.5 |
+| the 0.1 s delay at 0, 3 or 9 ticks, design and senses together | **1.00× exactly** | 1.00× | 1.00× | none |
+| the muscle lag 0.025 s / 0.10 s (plant and design) | 1.08× / 0.87× | 1.08× / 0.87–0.88× | 1.07–1.08× / 0.87–0.88× | none |
+| the feet's strength in the plant × 1 / × 0.5 | 1.00× / 1.00× (to +0.5 s) | the same | the same | none; at × 0.5 the picture runs away after +0.5 s (a fall) |
+| the hips, 200 / 400 N·m/rad (model-only) | 1.01–1.02× / 1.03–1.04× | 1.02–1.04× / 1.04–1.08× | 1.02–1.05× / 1.04–1.09× | none (the feet over the bound 5–117 ticks) |
+
+**Reading.** On the picture the lean's pace belongs to the balance's design. The prediction over the delay is exact on
+its own model, so the delay costs the lean nothing there (it costs margin: ζ 0.70 at 3 ticks, 0.51–0.54 at 9). The
+feet's strength, the muscles and the hips are not what holds him back. What holds him back is the reference: a steady
+turn that jumps with the ask and has no motion in it, so the costs on the body's lean rate and the board's roll rate
+brake the lean, and the costs on the turn it asks (the yaw rate's and the slip's) and on the board's roll trade the lean
+against the board's swing. Every one of those levers that leans faster also turns the board further the wrong way first.
+
+## 3. The September reading on this picture (item 2; registered in §0.2 item 2)
+
+*Bench's ask, rail 0, the shipped design. The pull is atan(v r / g); "the felt at the feet" is the specific force's lean
+at the feet (`results/ship.md`, item 2's table).*
+
+| stance, speed | the body's largest lead over the pull, 0–1.0 s | the feet's largest |T| / bound, 0–1.0 s, at t | |T| / bound at +0.5 s | the best plan with / without the bound (c = 1) | the registered verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| tall 6 / 7 / 8 / 9.5 | 14.7 / 16.7 / 17.9 / 17.6° (at 0.25–0.27 s) | 0.47 / 0.77 / 0.68 / **0.95**, at 1.00 s | 0.21 / 0.39 / 0.40 / 0.44 | 33.0/33.0, 33.7/33.7, 33.8/33.8, 32.3/32.3° | the design's ×3; **the pull sets the pace** at 9.5 |
+| Compress 6 / 7 / 8 / 9.5 | 7.7 / 12.2 / 13.9 / 14.2° | 0.61 / 0.86 / 0.73 / **0.97**, at 1.00 s | 0.11 / 0.32 / 0.35 / 0.42 | 41.5/41.5, 43.1/43.1, 44.1/44.1, 41.3/41.4 | the design's ×3; the pull at 9.5 |
+| the tuck 6 / 7 / 8 / 9.5 | 9.8 / 13.4 / 10.8 / 13.8° (at 1.00 s) | 0.68 / **0.95** / 0.80 / **0.98**, at 0.98–1.00 s | 0.05 / 0.28 / 0.30 / 0.40 | 46.9/46.9, 46.6/46.6, 48.8/48.8, 44.2/44.4 | the design's at 6 and 8; the pull at 7 and 9.5 |
+
+- **By the registered rule:** at 4 of 12 points "the pull sets the shipped design's pace" (the body leads the pull and the
+  feet reach ≥ 0.9 of their bound in 0–1.0 s); at 8 "the pace is the design's"; at none does "the pull set the ceiling"
+  (the plan with the bound is within 0.4° of the plan without it).
+- **What the rule hides, said plainly:** in those 4 points the feet reach 0.9 of their bound only at 0.98–1.00 s — as the
+  body arrives at its lean and the feet brake it on the inside edge, which is exactly September's capsize — and at
+  +0.5 s they are at 0.28–0.44 of it. So **on the new rider's picture the lean-in is not paced by the pull**; the
+  September mechanism appears at the end of the lean-in, where it sets how hard the arrival is, not how fast he gets
+  there. (The picture's water has no bite and no capsize; in the game the same braking is where 3.6j's and the held
+  turn's falls go over the inside rail.)
+
+## 4. The fastest lean the feet can make (item 4; `results/lp.md`)
+
+*Every plan of the two commands (u_0…u_29) from rest on the picture's model, rail 0; the largest θ(+0.5 s) and its
+ratio to the shipped design's, within the ankle's range (0.25 rad), the twist's clamp (100 N·m), the feet's bound (73 ×
+0.13 × √(g² + (v r)²) N·m) and a wrong-way limit c × the shipped design's own (yaw rate and heading, 0–0.5 s).
+Certified by the dual: 320 of the 336 cells are within 0.006° of their dual bound, the other 16 within 0.17° (one c = 3 cell; the rest ≤ 0.055°); the "no limit" plan in the tuck at 6 m/s did not converge (—).*
+
+| stance, speed | shipped | c = 0 (no wrong way) | c = 0.5 | **c = 1** | c = 2 | no limit | **the ankle alone, c = 1** | the twist smooth (≤ 10 N·m a tick), c = 1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tall 6 / 7 / 8 / 9.5 | 10.2 / 10.3 / 11.0 / 11.8° | 2.33 / 2.14 / 1.48 / 1.06× | 2.79 / 2.73 / 2.49 / 2.03× | **3.23 / 3.28 / 3.08 / 2.74×** | 4.06 / 4.33 / 4.20 / 3.76× | 5.49 / 5.27 / 4.88 / 4.43× | **1.82 / 1.69 / 1.59 / 1.45×** | 3.03 / 3.04 / 2.83 / 2.52× |
+| Compress 6 / 7 / 8 / 9.5 | 13.2 / 12.2 / 12.3 / 13.7 | 2.89 / 2.94 / 2.76 / 1.86 | 3.02 / 3.24 / 3.21 / 2.69 | **3.14 / 3.53 / 3.59 / 3.03** | 3.37 / 4.07 / 4.30 / 3.64 | 5.35 / 5.58 / 5.51 / 4.81 | **1.28 / 1.65 / 1.74 / 1.54** | 3.08 / 3.41 / 3.44 / 2.90 |
+| the tuck 6 / 7 / 8 / 9.5 | 16.5 / 14.6 / 13.9 / 15.6 | 2.84 / 3.05 / 3.24 / 2.54 | 2.84 / 3.13 / 3.38 / 2.69 | **2.84 / 3.20 / 3.51 / 2.84** | 2.84 / 3.34 / 3.77 / 3.11 | — / 4.66 / 4.90 / 4.12 | **0.17 / 1.08 / 1.44 / 1.37** | 2.83 / 3.17 / 3.46 / 2.80 |
+
+- **How the plan does it** (c = 1, tall 7 m/s): the ankle's rest at its range from the first tick (the feet tilt the
+  board out from under the body — the counter-steer at full strength), and the twist holding the board's yaw rate at
+  exactly the shipped design's most negative (−21.9 deg/s) and then back near zero; the body 1.0° at +0.1 s, 11.7° at
+  +0.3 s, 33.7° at +0.5 s. The feet stay within their bound (largest 0.39–1.00 of it). The shipped design sends 4.7–14.1
+  N·m of twist in the same half second; the plan 100 N·m (`results/extras.md` §1).
+- **The ankle alone** (no twist at all), at the shipped wrong way, leans 15.8–21.4° by +0.5 s (1.08–1.82×), and 2.7° in
+  the tuck at 6 m/s, where the shipped design turns no wrong way and the plan may not either. The gate's 1.5× is in reach
+  of the ankle alone at only 6 of 12 points.
+- **Against the brief's rough bound** (the feet held still, the centre of pressure at their edge): 13.6° standing tall
+  with the body's own inertia (16.4° as a point mass), 33.6° in Compress, 66.8° in the tuck. The picture's feet are not
+  held: they move the board, which is the counter-steer, and that is what the wrong-way limit prices.
+
+## 5. The candidates and the gate (item 5; `results/cand.md`, `results/board.md`)
+
+**Line by line** (cases passing of 24: 12 points × rail 0 and the schedule's rail; the least ratio θ(+0.5)/shipped):
+
+| candidate | 1 faster (least ratio) | 2 wrong way: yaw rate, heading | 3 ankle, feet | 4 damping, settled | passes |
+| --- | --- | --- | --- | --- | --- |
+| C1 A2, offset 0.05 / 0.10 / 0.15 / 0.20 rad | 1 / 2 / 3 / 5 (0.08–0.33) | 21–17, 21–15 | 20–13, 20–6 | 2, 18–11 | **0** |
+| C2a held rail lead 2° / 4° / 6° | 0 (0.83 / 0.65 / 0.48) | 24, 23–22 | 24, 24 | 24, 24 | **0** |
+| C2b rail lead in time 0.1 / 0.2 / 0.3 s | 0 (−0.35 / −1.49 / −2.31) | 0, 3 | 8–0, 7–1 | 24, 24–23 | **0** |
+| C3a the reference with its own rates | **24** (1.89) | 0, 0 | 11, 12 | 24, 24 | **0** |
+| C3b C3a with the feed-forward along it | **24** (1.92) | 0, 4 | 0, 7 | 24, 24 | **0** |
+| C4 the weights searched | none of 728 meets lines 2–4 at the 12 points; the fastest of all, × [2, 2, 0.5, 2, 2, 0.5], 1.42× least | — | — | — | **0** |
+
+**Per stance and speed, the best of each family** (rail 0; each cell θ(+0.5 s) in deg (ratio), the most negative yaw rate
+in 0–0.5 s in deg/s, and the lines failed; the schedule's rail and every member in `results/cand.md`):
+
+| stance, speed | shipped θ, wrong-way r | the bar 1.5× | C1 A2, offset 0.20 rad | C2a held rail lead 2° | C2b rail lead in time 0.1 s | C3a | C3b |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tall 6 | 10.2, -23 | 15.3 | 4.0 (0.39), -9; 1,4d | 9.0 (0.88), -22; 1,2h | 2.8 (0.27), -32; 1,2y,2h | 33.0 (3.23), -96; 2y,2h | 38.3 (3.76), -91; 2y,2h,3a,3f |
+| tall 7 | 10.3, -22 | 15.4 | 11.0 (1.07), -21; 1,2h,3f,4d,4s | 9.3 (0.90), -21; 1 | 1.6 (0.15), -29; 1,2y,2h | 33.0 (3.21), -78; 2y,2h,3a,3f | 32.0 (3.11), -63; 2y,2h,3a,3f |
+| tall 8 | 11.0, -21 | 16.4 | 21.2 (1.93), -35; 2y,2h,3a,3f,4s | 10.0 (0.91), -20; 1 | 1.4 (0.13), -26; 1,2y,2h | 33.9 (3.09), -70; 2y,2h,3a,3f | 27.7 (2.52), -50; 2y,2h,3a,3f |
+| tall 9.5 | 11.8, -17 | 17.6 | 9.6 (0.81), -12; 1,3f,4d,4s | 10.6 (0.90), -16; 1 | 1.9 (0.16), -20; 1,2y,2h,3f | 33.3 (2.83), -55; 2y,2h,3a,3f | 27.8 (2.36), -35; 2y,2h,3a,3f |
+| Compress 6 | 13.2, -10 | 19.8 | 6.4 (0.49), -5; 1,4d | 11.3 (0.86), -10; 1 | 2.4 (0.18), -21; 1,2y,2h,3a | 32.4 (2.45), -65; 2y,2h | 45.2 (3.42), -56; 2y,2h,3a,3f |
+| Compress 7 | 12.2, -15 | 18.3 | 8.1 (0.66), -8; 1,3f,4d | 10.6 (0.87), -14; 1 | 0.4 (0.03), -23; 1,2y,2h,3a | 31.6 (2.59), -56; 2y,2h,3f | 38.4 (3.15), -39; 2y,2h,3a,3f |
+| Compress 8 | 12.3, -15 | 18.4 | 12.5 (1.02), -13; 1,2h,3f,4d,4s | 10.8 (0.88), -15; 1 | -0.5 (-0.04), -23; 1,2y,2h | 32.5 (2.64), -52; 2y,2h,3f | 31.3 (2.55), -31; 2y,2h,3a,3f |
+| Compress 9.5 | 13.7, -13 | 20.5 | 7.7 (0.56), -6; 1,3f,4d | 12.0 (0.88), -12; 1 | 1.7 (0.12), -18; 1,2y,2h,3a,3f | 31.7 (2.32), -41; 2y,2h,3f | 34.3 (2.51), -23; 2y,2h,3a,3f |
+| tuck 6 | 16.5, 0 | 24.7 | 8.6 (0.52), -2; 1,2y,2h,4d | 14.0 (0.85), 0; 1 | 3.8 (0.23), -4; 1,2y,2h,3a,3f | 31.4 (1.90), -38; 2y,2h | 48.9 (2.96), -31; 2y,2h,3a,3f |
+| tuck 7 | 14.6, -8 | 21.9 | 8.7 (0.60), -5; 1,4d | 12.6 (0.86), -7; 1 | 1.3 (0.09), -14; 1,2y,2h,3a,3f | 29.6 (2.03), -38; 2y,2h,3f | 45.2 (3.10), -21; 2y,2h,3a,3f |
+| tuck 8 | 13.9, -10 | 20.8 | 9.7 (0.70), -6; 1,3f,4d | 12.1 (0.87), -9; 1 | -0.6 (-0.04), -17; 1,2y,2h,3a | 30.1 (2.17), -36; 2y,2h | 38.3 (2.75), -16; 2y,3a,3f |
+| tuck 9.5 | 15.6, -9 | 23.4 | 8.2 (0.52), -3; 1,4d | 13.5 (0.87), -8; 1 | 3.0 (0.19), -15; 1,2y,2h,3a,3f | 29.4 (1.89), -29; 2y,2h,3f | 41.3 (2.65), -14; 2y,3a,3f |
+
+**Why each fails.**
+- **C1, Codex's A2** (the stick on the ankle's rest; the body held along the turn's own vertical and over the feet; no
+  lean, rail, yaw or slip target): **it leans slower** — at its largest offset (0.20 rad, rail 0) 0.39–0.81× as far at 9
+  of the 12 points, and where that offset's own equilibrium is a 161–475° lean (standing tall at 7–8 m/s, Compress at
+  8 m/s) it runs away (1.02–1.93×) and fails the wrong way, the feet or the settle; its loop on the picture is less damped (least ζ 0.554–0.618 against the shipped 0.664–0.692) and 2–3 of its runs per stance do not
+  settle. The deeper reason is on the picture's own steady turns: **the ankle's rest is a poor handle on the lean** — the
+  equilibrium a 0.05 rad offset makes is 12.5° standing tall at 6 m/s but 51° at 7 m/s and 119° at 8 m/s (`results/
+  extras.md` §2) — so a fixed offset asks wildly different turns from one speed to the next, and the body, held along the
+  turn's own vertical, waits for the turn to build. **But on the measured board its gains are far better damped than the
+  shipped design's**: Prony ζ +0.279 Compress, +0.230 the tuck, +0.169 tall, against the shipped design's −0.051, −0.014,
+  −0.078 (55 bases of 3.6d's twins; the shipped closure reproduces 3.6d's to the digit, `results/board.md`): 0.25–0.33
+  better. That closure matched the game in only 2 of 38 sets (3.6d), so this is a hint for the swing (Q10), not a result.
+- **C2a, a held rail lead:** it leans slower, 0.48–0.91×, the more so the larger the lead — rolling the board further in
+  under the body pushes the body out. It does not turn further the wrong way (within 0.48° of heading).
+- **C2b, a rail lead in time:** the body leans **the wrong way** first (−2.3 to +0.27×) and the board yaws further out — the
+  feet rolling the rail ahead of the body throw the body outward (3.6j's `on`, and September's "rolling the rail first
+  bogs the board"). It also sends the ankle past its range.
+- **C3a, the reference with its own rates:** it meets the faster line everywhere (1.89–3.53×), but turns the wrong way
+  37–73 deg/s more at rail 0 and puts the feet over their bound (7–41 ticks).
+- **C3b, with the feed-forward along it:** 1.92–3.76×, more wrong way still in yaw, the ankle past its range 70–113 ticks
+  and the feet over their bound 107–139 ticks.
+- **C4, the weights:** no change of the six main weights by halves and doubles keeps the wrong way, the ankle, the feet
+  and the damping at all 12 points; the fastest reaches 1.42× at its slowest point, and on the measured board it is less
+  damped than the shipped design (ζ −0.111, −0.112, −0.105): a risk had it passed.
+
+## 6. Note 0.5's diagnostic, deciding nothing (`results/lp.md` last table, `results/diagD.md`)
+
+- **The plan with the twist smooth** (|Δu_t| ≤ 10 N·m a tick) at c = 1 still leans 2.52–3.46× (29.6–48.1°): the twist does
+  not need to chatter to hold the nose.
+- **Family D** (C3a's reference with the yaw rate's cost × 1, 0.5, 0.25 and the twist's commandScale × 1, 2, 4): every one
+  of the nine leans 1.87–1.95× at its slowest point, and every one turns the wrong way further (15–92 deg/s more yaw rate),
+  with the feet over their bound in 2–79 ticks and a less damped loop in most. **The quadratic cost does not express
+  "no further the wrong way"**: firmer yaw costs and a cheaper twist move the trade, they do not remove it.
+- **So the door the plan opens is a constrained plan, not a weight.** A balance that leans as the plan does would have to
+  carry the wrong-way limit, the ankle's range and the feet's bound as hard limits (a planned movement fed forward, or a
+  constrained predictive controller). On the picture that is within Q5's freedom (the shape of the lean aimed for, and
+  its feed-forward), but it is not one of this round's registered candidates, and it drives exactly the channels the
+  picture is known to get wrong: the ankle's rest at its range and the twist on the board's yaw (3.6d: the board yaws
+  −0.38 rad/s per rad within 3 ticks in Compress where the picture says +0.007; the twist's slip 3.88× the picture's).
+
+## 7. Against Forsyth et al. 2024 (`results/extras.md` §3)
+
+*The picture, the held ask (2 s), rail 0: the heading toward the steer at +0.96 s and the board's roll (the rail) at
++0.5 s.* Forsyth's surfers turn 99° in 0.96 s with about 42° of rail set in about half a second.
+- **The shipped design:** 7.8–25.1° of heading by +0.96 s and 6.2–9.3° of rail at +0.5 s (the schedule's rail: 7.6–16.7°
+  and 7.5–10.6°). The game is close to its picture for the rail (the coordinator's table: 7.8–11.1° at +0.5 s).
+- **C3a, the fastest registered shape:** 17.2–50.1° and 16.0–29.5° — still less than half of Forsyth's turn, and it fails
+  the wrong-way line.
+- **The plan at c = 1:** 32.3–48.8° of body lean by +0.5 s, with −6.0 to +17.5° of heading by then; its turn after +0.5 s
+  was not planned (the plan ends there).
+- The picture runs at a constant speed on flat water, so none of this is the game's turn; it says the rail Forsyth
+  measures at +0.5 s is 4–7 times what this balance sets, on its own model as in the game.
+
+## 8. For Vicente
+
+You asked why the surfer leans into a turn so slowly, especially in Compress and Crouch. We looked inside the balance's
+own head first — its picture of the board — before touching the game.
+
+- **It is not his body.** In the balance's own picture nothing he has is at its limit while he leans in: not his feet's
+  strength, not his ankles, not his reaction time, not his muscles. Giving him faster muscles or the hips helps only a
+  few percent.
+- **It is what the balance aims for.** When you push the stick, the balance immediately aims at the finished turn — the
+  full lean — and then tries to get there while also trying to keep the board from swinging and sliding. It does not aim
+  at a *movement* into the lean, so it brakes its own lean as it goes. If it aimed at the movement it could lean two to
+  three times faster on its picture.
+- **But every faster lean we tried turns the board the wrong way first, harder.** To lean in, he has to push the board out
+  from under himself, and that swings the nose out before the turn starts. You already feel the shipped version of this;
+  the faster versions made it up to four times bigger. None of the designs we were allowed to try leans 1.5 times faster
+  without that, so none was built and none is on your game.
+- **September's idea — that he can only lean as fast as the turn pulls him — is not what slows him in the first half
+  second.** It shows up later, as he arrives at his lean and his feet brake him on the inside edge, which is where your
+  "goes over into the turn" falls happen.
+- **There is a way, on the picture.** If he pushes the board out hard with his feet *and* twists his hips to hold the nose
+  into the turn at the same time, he can lean about three times faster with no more wrong-way swing. The balance as it is
+  built cannot find that move by itself. Teaching it would be a new kind of balance (one that plans the lean with hard
+  limits), and it leans on exactly the parts of the board's picture we already know are wrong. That is a decision for you.
+- **A side finding for the wobble:** Codex's design (A2) leans slower, but tested against the board's measured response
+  its way of balancing calmed the board's swing, where today's balance lets it grow. That test has matched the game only
+  rarely, but it is worth remembering when we come back to the swing.
+
+## 9. Findings for the coordinator
+
+1. **The gate's decision: no candidate passes.** Table per stance and speed in §5 and `results/cand.md`; 0 of 24 cases for
+   every candidate. The round stops at Part 1 as the brief says; nothing in `src` changed (`git diff 402acad2 -- src
+   scripts` is empty).
+2. **What sets the pace on the picture:** the reference (a steady turn with no rates chasing an ask at 38–41° by +0.5 s)
+   and the costs that trade the lean against the board's swing and slip — not the 0.1 s delay (exactly no effect when
+   matched), the feet (≤ 0.44 of their bound at +0.5 s), the ankle (its raw command ≤ 0.21 rad of its 0.25), the muscle lag (± 8–13 % for
+   half or twice it) or the hips (≤ 9 %).
+3. **September's reading on the new rider's picture:** not the pace-setter in the first half second; the feet reach 0.9 of
+   their bound only at 0.98–1.00 s, in 4 of 12 points, as the body arrives. The registered rule's literal verdict is "the
+   pull" at those 4 points and "the design" at 8; at none does the feet's bound set the ceiling.
+4. **The fastest lean, as a curve** (§4): 2.7–3.6× at the shipped wrong way with both commands (the twist holding the yaw,
+   at its clamp; still 2.5–3.5× smooth); the ankle alone 1.08–1.82× (0.17× in the tuck at 6 m/s).
+5. **A risk named in the measured board:** C4's fastest weights are less damped there (ζ ≈ −0.11 in all stances). **A
+   hint:** A2's gains are damped there at +0.17 to +0.28 where the shipped design grows (−0.01 to −0.08), over 55 bases. It
+   is the one measurement here that bears on Q10
+   (the swing), and it is a model closure that matched the game in 2 of 38 sets.
+6. **The next round's candidate, if Vicente wants one:** a planned lean with hard limits (the wrong way, the ankle's range,
+   the feet's bound) and its feed-forward — §6. On the exact picture it would meet the gate's lines 1–3 over the first
+   half second by construction (what it does after was not solved), which is why the picture cannot judge it: its premise is the ankle→yaw and twist→board channels 3.6d measured wrong.
+   It needs option B's measured board first, or the game.
+7. **A note on 3.6j's table of the picture** in the brief ("12–16° at +0.5 s", 3.6j's 40° ask, x_31): with the bench's
+   own ask (38–41° by +0.5 s) and x_30 the shipped body is 10.2–16.5° at +0.5 s at rail 0, 9.3–14.2° with the schedule's
+   rail. The 7.9 m/s reproduction differs from 3.6j's by ≤ 0.2° because `model.ts` stepped the design at 7.9 m/s itself
+   rather than the controller's blend (§0.1).
+
+### The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`)
+
+No function, line or switch in the chain changed, so the walk from the pad to the board stands. The options and the
+measured problems change:
+- **"The balance's own picture leans just as slowly: 12–16° at +0.5 s and 33–37° at +1.0 s"** — add: with the bench's
+  own ask it is 10.2–16.5° at +0.5 s and 30.0–44.9° at +1.0 s (3.6l, rail 0); nothing is at a limit there either (the
+  feet ≤ 0.44 of their bound, the delay costs nothing on the picture).
+- **"A September study on the old rider found the lean can only come in as fast as the turn's pull builds … The
+  coordinator's reading, to be tested"** → tested in 3.6l on the new rider's picture: not in the first half second; the
+  feet reach their edge only as he arrives at his lean (0.98–1.00 s), and the fastest plan is not bound by them.
+- **"A candidate in 3.6l (planned) A2 … 3.6l tests it first on the balance's own picture"** → tested: failed. It leans
+  slower (0.39–0.81× as far by +0.5 s at its largest offset, at 9 of 12 points) and runs away where its offset asks an
+  impossible lean; the ankle's rest is a poor handle on the lean on the picture (0.05 rad makes a 12–119°
+  equilibrium lean depending on speed). Its gains damp the measured board's swing (ζ +0.17 to +0.28 against −0.01 to
+  −0.08), a hint for the swing.
+- **"3.6l, planned on 2026-11-28 and waiting for your word, studies that pace on the picture first. It builds a design,
+  behind a switch, only if one leans clearly faster there."** → 3.6l (2026-11-28, `claude/lean-speed`): the pace is the
+  balance's own aim (a finished turn with no movement in it) and costs; every faster design turns the board further the
+  wrong way first; no candidate passed the gate; nothing built. The plant allows about 3× faster with the hips' twist
+  holding the nose — a constrained plan, not a weight — which leans on the channels the picture gets wrong.
+- The page's "Updated" line: add 3.6l's result with the branch head.
+
+The stability README and its baselines do not change: no `src` change. The full report with no switch was started at
+16:2x UTC on this branch as the dispatch asks before hand-back (§11, to be filled when it ends).
+
+### Still unverified
+
+- **The game.** Everything here is on the balance's own picture. The picture is known to answer the ankle and the twist
+  differently from the board (3.6d), and the game's Compress and Crouch already lag their picture by 2–4° at +0.5 s and
+  9–15° at +1.0 s (the brief's table, 3.6j's ask). None of the candidates was run in the game (by the brief, none was to be).
+- **The plan's turn after +0.5 s.** The plan maximises the lean at +0.5 s; whether a plan that also arrives at the steady
+  turn within the limits keeps the 2.5–3.5× was not solved.
+- **The feet's bound on the picture uses the turn's load from the plan's own yaw rate** (three passes), not the heave of
+  a real board; the picture carries no heave.
+- **A2's damping on the measured board** rests on a closure that reproduced the game in 2 of 38 sets.
+- **The schedule's-rail picture** steps the controller's own blend at a rail that moves each tick; its predictor is then
+  not exact, as in the game. The gate counted both rails.
+
+## 10. Where everything is
+
+- **Tools** (`tools/`, bundled with `npx rolldown <file> -o <s>/<name>.mjs --format esm`, run with `node`):
+  `lib.ts` (the picture, the replica, `designOf`, `blendOf`, the measures), `check.ts` (the controls,
+  `results/check.txt`), `ship.ts` (items 1–2), `diag.ts` (item 3), `lp.ts` and `lpsolve.ts` (item 4 and note 0.5's smooth
+  twist), `evalLib.ts` (the gate), `cand.ts` (item 5), `board.ts` (the measured board; run on
+  `<scratchpad>/36d/twins`), `extras.ts` (the twist in the lean-in, A2's equilibria, Forsyth), `diagD.ts` (note 0.5).
+- **Results** (`results/`): `check.txt`, `ship.md`, `diag.md`, `lp.md`, `cand.md`, `board.md`, `extras.md`, `diagD.md`.
+- **Raw rows** in the session scratchpad's `36l/` (`ship.json`, `lp.json`, `diag.json`, `cand.json`); every table
+  recomputes from the tools in seconds (the candidates in 97 s, the measured board in about a minute).

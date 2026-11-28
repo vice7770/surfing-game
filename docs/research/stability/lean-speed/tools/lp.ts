@@ -29,7 +29,7 @@ const S = -1;
 const TROW = [-800, -80, 800, 80, 0, 0, 0, 0, -800, 0];
 const CS = [0, 0.5, 1, 1.5, 2, 3, Infinity];
 interface Plan { value: number; ok: boolean; res?: Any; x: number[][]; u: number[][]; binding: string[]; torqueRatio: number; minYaw: number; minHead: number; maxAnkle: number; maxTwist: number }
-function plan(depth: number, v: number, c: number, opts: { ankleOnly?: boolean; noBound?: boolean; K?: number }, minYaw: number, minHead: number): Plan {
+function plan(depth: number, v: number, c: number, opts: { ankleOnly?: boolean; noBound?: boolean; K?: number; twistSlew?: number }, minYaw: number, minHead: number): Plan {
   const d = scheduledDesign(v, depth, 0, HIS);
   const K = opts.K ?? 30;
   const nu = opts.ankleOnly ? 1 : 2;
@@ -70,6 +70,11 @@ function plan(depth: number, v: number, c: number, opts: { ankleOnly?: boolean; 
       const tw = lin(k, [0, 0, 0, 0, 0, 0, 1, 0, 0, 0]);
       A.push(tw); b.push(0.87); tag.push(`twistAngle+@${k}`); A.push(tw.map((x) => -x)); b.push(0.87); tag.push(`twistAngle-@${k}`);
     }
+    // Note 0.5: the twist smooth, |u_t(k) − u_t(k−1)| ≤ twistSlew N·m per tick, from 0.
+    if (opts.twistSlew !== undefined && nu === 2) for (let j = 0; j < K; j += 1) {
+      const e = new Array<number>(nv).fill(0); e[j * 2 + 1] = 1; if (j > 0) e[(j - 1) * 2 + 1] = -1;
+      A.push(e); b.push(opts.twistSlew / 100); tag.push(`twistSlew+@${j}`); A.push(e.map((x) => -x)); b.push(opts.twistSlew / 100); tag.push(`twistSlew-@${j}`);
+    }
     for (let j = 0; j < nv; j += 1) {
       const e = new Array<number>(nv).fill(0); e[j] = 1;
       const lim = nu === 2 && j % 2 === 1 ? 1 : 0.25;
@@ -108,7 +113,7 @@ function plan(depth: number, v: number, c: number, opts: { ankleOnly?: boolean; 
 const out: Any = {};
 say('');
 say('*Each cell: the largest θ(+0.5 s) (\"?\": the plan is feasible but its dual bound is more than 0.006° above it), deg toward the steer, over every plan of u_0…u_29, and its ratio to the shipped design\'s θ(+0.5 s) (bench, rail 0). c scales the wrong way allowed: the yaw rate ≥ c × the shipped design\'s most negative in 0–0.5 s and the heading ≥ c × its least. The feet\'s bound 73 × 0.13 × √(g² + (v r)²) with r from the previous pass (three passes). "none": no wrong-way limit.*');
-for (const variant of [{ name: 'both commands, the feet\'s bound', o: {} }, { name: 'the ankle alone, the feet\'s bound', o: { ankleOnly: true } }, { name: 'both commands, no feet\'s bound (item 2\'s test)', o: { noBound: true } }] as const) {
+for (const variant of [{ name: 'both commands, the feet\'s bound', o: {} }, { name: 'the ankle alone, the feet\'s bound', o: { ankleOnly: true } }, { name: 'both commands, no feet\'s bound (item 2\'s test)', o: { noBound: true } }, { name: 'note 0.5: both commands, the twist smooth (≤ 10 N·m a tick), the feet\'s bound', o: { twistSlew: 10 } }] as const) {
   say('');
   say(`## ${variant.name}`);
   say('');

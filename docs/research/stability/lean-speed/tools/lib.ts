@@ -171,14 +171,19 @@ export function blendOf(make: Factory, speed: number, depth: number, rail: numbe
   while (k < rails.length - 2 && a > rails[k + 1]) k += 1;
   const fr = Math.max(0, Math.min(1, (a - rails[k]) / (rails[k + 1] - rails[k])));
   const r0 = rails[k], r1 = rails[k + 1];
-  const ds = [make(v0, i0, r0), make(v0 + 0.5, i0, r0), make(v0, i1, r0), make(v0 + 0.5, i1, r0), make(v0, i0, r1), make(v0 + 0.5, i0, r1), make(v0, i1, r1), make(v0 + 0.5, i1, r1)];
   const ws = [(1 - fv) * (1 - fd) * (1 - fr), fv * (1 - fd) * (1 - fr), (1 - fv) * fd * (1 - fr), fv * fd * (1 - fr), (1 - fv) * (1 - fd) * fr, fv * (1 - fd) * fr, (1 - fv) * fd * fr, fv * fd * fr];
-  const first = ds[0];
+  // A design with weight exactly 0 adds exactly 0 to every sum, so it is not built (checked bit for bit, `check.ts` §2).
+  const at: [number, number, number][] = [[v0, i0, r0], [v0 + 0.5, i0, r0], [v0, i1, r0], [v0 + 0.5, i1, r0], [v0, i0, r1], [v0 + 0.5, i0, r1], [v0, i1, r1], [v0 + 0.5, i1, r1]];
+  const live = ws.map((w2, q) => (w2 !== 0 ? q : -1)).filter((q) => q >= 0);
+  const built = new Map<number, Design>(live.map((q) => [q, make(...at[q])]));
+  const ds = at.map((_, q) => built.get(q) ?? built.get(live[0])!);
+  const first = ds[live[0]];
   const copy = (m: Mat) => m.map((row) => row.slice());
   const o: Any = out ?? { ...first, phi: copy(first.phi), gamma: copy(first.gamma), k: copy(first.k), phiE: copy(first.phiE), gammaE: copy(first.gammaE), l: copy(first.l), phiN: copy(first.phiN), pred: first.pred.map(copy), ...((first as Any).a ? { a: copy((first as Any).a), b: copy((first as Any).b) } : {}) };
   const mix = (target: Mat, get: (d: Any) => Mat) => {
     const ms = ds.map(get);
     for (let i = 0; i < target.length; i += 1) for (let j = 0; j < target[i].length; j += 1) { let s = 0; for (let q = 0; q < 8; q += 1) s += ws[q] * ms[q][i][j]; target[i][j] = s; }
+    // (A skipped design's slot holds a live one's matrices times its weight 0, so every sum is the one with all eight.)
   };
   mix(o.phi, (d) => d.phi); mix(o.gamma, (d) => d.gamma); mix(o.k, (d) => d.k); mix(o.phiE, (d) => d.phiE); mix(o.gammaE, (d) => d.gammaE); mix(o.l, (d) => d.l); mix(o.phiN, (d) => d.phiN);
   for (let j = 0; j < o.pred.length; j += 1) mix(o.pred[j], (d) => d.pred[j]);
