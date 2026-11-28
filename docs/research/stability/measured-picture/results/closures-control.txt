@@ -1,0 +1,8 @@
+# 3.6m control 1: 3.6e's closures.ts, unchanged, rebuilt from this branch (bundle prepended with globalThis.location), run 2026-11-28 on 36d/twins (Big 1-3) and 36e/heldout (Big 4-5), set (c)
+
+- results/fit -> ctl-lti.md / .json against board-fit/results/final/q3-lti-c.md / .json:
+  md byte-identical
+  json byte-identical
+- results/fit-ltv -> ctl-ltv.md / .json against board-fit/results/final/q3-ltv-c.md / .json:
+  md byte-identical
+  json byte-identical
