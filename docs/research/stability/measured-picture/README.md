@@ -521,7 +521,7 @@ The stability README and the baselines are unchanged; the gain lock's file is un
   `nudge/` (the turn-nudge runs), `rep-full/` (the full report), `byte/`, `p1/`, `clo/`, `nud/`, `bin/` (the bundles;
   `response-probe.mjs` sha1 `9f1c4b35…`).
 
-## 11. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 22:00 UTC)
+## 11. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 21:35 UTC)
 
 *Checked with the coordinator's own runs:*
 - this round's turn-nudge reader, rebuilt from `0067230c`, on this round's runs;
