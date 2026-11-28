@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 17:15 UTC.**
+- **Status, 2026-11-28, about 19:05 UTC.**
   - **Vicente's ride verdict (2026-11-25).**
     - He rode the ride build his way: Compress from 0.1–0.3 s after the stand, the trim fully forward from the stand and released once moving, and the stick centred after turns. He likes the stability.
     - On Canyon's big swell he did not fall, and could turn and ride the wave a bit.
@@ -260,7 +260,8 @@
         - 3.6i's planned lean (E2) added falls.
         - The coordinator's correction of 2026-11-28 stands: the rail does not stop at 17–20°, it comes in slowly (`59f74e5a`).
       - **His feel ride:** nothing was built, so port 5177 keeps 3.6i's `claude/turn-entry` `a1f22e33`.
-      - **The coordinator's recommendation:** option B next, the balance's picture built from the board's measured response. 3.6e found that response the only model that predicts the board. It waits for his word. The alternative is the falls after the steer.
+      - **The coordinator's recommendation:** option B next, the balance's picture built from the board's measured response. 3.6e found that response the only model that predicts the board. The alternative is the falls after the steer.
+      - **His word (about 19:00 UTC): "Plan option B".** The coordinator is planning it with him by grilling; round 1 asks what the round builds on (3.6e's frozen fits, with nudges in the turn as a check, is recommended), what the balance takes from the new picture, and which stances. Nothing is written or dispatched yet.
       - **The living doc** How the Surfer Moves is at version 6: the private page and `docs/research/new-rider/how-the-surfer-moves.html`.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
