@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 15:45 UTC.**
+- **Status, 2026-11-28, about 17:15 UTC.**
   - **Vicente's ride verdict (2026-11-25).**
     - He rode the ride build his way: Compress from 0.1–0.3 s after the stand, the trim fully forward from the stand and released once moving, and the stick centred after turns. He likes the stability.
     - On Canyon's big swell he did not fall, and could turn and ride the wave a bit.
@@ -237,40 +237,38 @@
         5. His ride.
       - **His feel ride:** a passing arm, else the closest arm that meets lines 3 and 4 (labelled as failing), else nothing.
       - **Codex's entry `8aa48d38`** (a turn-entry work order) was read and checked from the saved data (consult log `9bac04f6`); its verdicts went into the brief.
-    - **3.6l, the lean's pace, is running** (planned 2026-11-28 in two rounds of questions, "Use all recommended" twice; told of the September study, he said "Yes, start 3.6l" at about 15:35 UTC; consult log `59f74e5a` and `119fecf5`).
-      - **The brief** is `claude/lean-speed` `402acad2`, `docs/research/stability/lean-speed/BRIEF.md`, from `claude/rail-hold` `92227e9b`.
-      - **One Opus builder at xhigh** started at about 15:40 UTC in `.claude/worktrees/lean-speed`. It pre-registers the gate, and pushes the gate's table before any build.
-      - **The coordinator's correction:** the rail does not stop at 17–20°. That was the mean over tS 1.5–2.0 of the bench's one-second steer. Tick by tick (3.6j's switch-off rows, Big seeds 1–3, rides standing at tS 2.5):
-        - by +0.5 s the lean asked is 30–37°, the body 11–12° and the rail 8–11°;
-        - at the steer's end the rail is 28° standing tall, 20° in Compress and 19° in Crouch, still rising;
-        - nothing is at a limit: the ankle is at its range on 2–4 % of the steer;
-        - the balance's own picture leans as slowly, 12–16° at +0.5 s and 33–37° at +1.0 s. The game nearly matches it standing tall, and Compress and Crouch fall 9° and 15° behind by +1.0 s;
-        - held for 2 s, the tall rail runs on to about 37° by +1.5 s and he goes over into the turn (9 of 18 fall). Compress and Crouch fall 11 of 18 each.
-      - **Found late:** the September lean-in studies on the old rider (`docs/research/lean-in-study.md`, `bottom-turn-entry-study.md`).
-        - They found the lean can only come in as fast as the turn's pull builds.
-        - Reference shaping and rate feed-forward fell, and the lean could be at most 20–40 % quicker.
-        - Their open option is a rail that leads the body.
-        - Vicente was told before the start.
-      - **The plan:**
-        - **Part 1,** on the balance's picture only: what sets the pace (the September reading tested first), the fastest lean the feet alone can make, and candidates (Codex's A2, a small rail lead).
-        - **The gate,** in every stance at 6–9.5 m/s: the lean at +0.5 s at least 1.5 times today's, no more wrong-way turn, within the ankle's range and the feet's strength, and no new swing. 3.6d's measured board is a warning.
-        - **Part 2,** only if the gate passes: one arm behind `?leanSpeed=<arm>`, opt-in and pinned off online.
-        - **Who:** one Opus builder at xhigh, with no water advisor. Codex reviews alongside.
-      - **The lines:**
-        1. At most 1 regression.
-        2. Balance falls no worse: bench 47 of 80, his way 19 of 36, R2 let go 22 of 36, straight 2 of 36.
-        3. Turns no slower, and no nudge.
-        4. The lean at +0.5 s at least 1.25 times off's per stance, and the rail at the steer's end deeper.
-        5. His ride.
-      - **His feel ride:** a passing arm on port 5177. Else the closest arm that meets lines 2 and 3, labelled as failing. Else nothing, and port 5177 keeps 3.6i's build.
-      - **The living doc** How the Surfer Moves is at version 5, with the correction: the private page and `docs/research/new-rider/how-the-surfer-moves.html`.
+    - **3.6l, the lean's pace, is done and reviewed. The gate stopped the round, so nothing was built or served** (planned 2026-11-28 in two rounds of questions, "Use all recommended" twice; told of the September study, he said "Yes, start 3.6l" at about 15:35 UTC; consult log `59f74e5a` and `119fecf5`; the review is `c97c0a4f`).
+      - **The work** is on `claude/lean-speed` `47d60a57`, from `402acad2` (the brief, from `claude/rail-hold` `92227e9b`): docs, tools and results, with no `src` change.
+        - One Opus builder at xhigh ran it from about 15:40 to 16:52 UTC. It pre-registered the method and the gate at `ea18d365`, before any candidate.
+        - The coordinator's review is its README §12 (`7c1f4198`).
+      - **What it found, on the balance's own picture** (tall, Compress and the tuck at 6–9.5 m/s, the bench's ask):
+        - **The pace is the balance's own aim.** It aims at the finished lean at once, with no movement in it, and trades the lean against the board's swing and slip. Nothing physical is at a limit: the feet use at most 0.44 of their strength through +0.5 s, and the 0.1 s delay costs the picture nothing.
+        - **Every faster lean of its kind turns the board further the wrong way first.** Aiming at a movement into the lean is about 2–3 times faster, with 20–73 deg/s more wrong-way yaw.
+        - **The September reading** does not pace the first half second. The feet come near their edge only as he arrives at his lean, about 1.0 s after the stick.
+        - **The fastest lean the feet can make** on the picture is about 3 times today's at the same wrong-way turn, with the hips' twist holding the nose. The picture has no rail bite and no capsize, and that plan has the body 32–49° in while the board has barely turned.
+        - **The gate:** 0 of 24 cases for every candidate.
+          - Codex's A2 leans slower (0.39–0.81× at 9 of 12 points).
+          - The rail leads lean slower, or the wrong way.
+          - The reference with its own rates fails the wrong-way line.
+          - Of 728 weight designs, none qualifies.
+        - **A hint for the swing:** on 3.6d's measured board, A2's gains damp the swing (ζ +0.17 to +0.28, against −0.01 to −0.08). That closure matched the game in 2 of 38 sets.
+      - **The coordinator's checks.** With its own code, the gate's verdicts, the harness, the plans, the measured board and the full report (227 of 227 identical) all reproduce.
+        - One figure is corrected: C3a's extra wrong-way yaw is 20–73 deg/s, not 37–73.
+        - Added: the game turns the wrong way first too. The heading swings 4.6° / 3.0° / 1.7° away (tall / Compress / Crouch) on 20 of 20 / 15 of 16 / 9 of 11 rides, and is back to about zero at +0.5 s.
+      - **The earlier tries:**
+        - In September the reference's rate fed forward fell in the game; it is on that study's don't-retry list.
+        - 3.6i's planned lean (E2) added falls.
+        - The coordinator's correction of 2026-11-28 stands: the rail does not stop at 17–20°, it comes in slowly (`59f74e5a`).
+      - **His feel ride:** nothing was built, so port 5177 keeps 3.6i's `claude/turn-entry` `a1f22e33`.
+      - **The coordinator's recommendation:** option B next, the balance's picture built from the board's measured response. 3.6e found that response the only model that predicts the board. It waits for his word. The alternative is the falls after the steer.
+      - **The living doc** How the Surfer Moves is at version 6: the private page and `docs/research/new-rider/how-the-surfer-moves.html`.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
   - Read the consult log's newest entry before starting anything on the surfer track.
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `119fecf5`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `c97c0a4f`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -348,8 +346,8 @@ Also open:
 | `claude/turn-entry` | `a1f22e33` | 3.6i: nothing passes his line; he goes over into the turn; `?notchScope=stance` (the closest) is the notch without its tall and Snap regressions; everything together nearly empties the falls as he steers but they come back after it and the turn comes round less; also `?turnAim`, `?turnPlan` (opt-in, pinned off online; from `d5c8ccf9`). Served on port 5177 |
 | `claude/turn-first` | `7e4e149d` | 3.6j, done and reviewed: nothing passes; `?turnFirst=aim|on` off by default; the turn as it ships is the balance's aim (from `a1f22e33`) |
 | `claude/rail-hold` | `92227e9b` | 3.6k, stopped before any build: the plan and the advisor's note (`ADVISOR.md`, `advisor/`), from `7e4e149d`; no `src` change |
-| `claude/lean-speed` | `402acad2` | 3.6l, running: the brief, from `92227e9b`; the builder pushes here |
-| `claude/the-record` | `119fecf5` | the consult log (verified on the remote 2026-11-28) |
+| `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
+| `claude/the-record` | `c97c0a4f` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
