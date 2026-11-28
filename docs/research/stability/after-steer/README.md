@@ -295,3 +295,30 @@ a gain, the filter, the predictor, a clamp, a bound, a motor, the lean-in or the
 
 - Usage is checked at each milestone. At 80 % of the 5-hour window, stop at a clean pushed commit and hand back.
 - Later changes to §2 go in only as dated amendments that fix a bug, each committed before the numbers it governs are read.
+
+## 3. The screening (Big seeds 1–3 + the test wave's eight; his address; off = 3.6j's off rows)
+
+### 3.1 `body`, read 21:05 UTC (`results/screen.md`, `results/line4.md`, `results/body-kinds.md`)
+
+| line | off | `body` | |
+| --- | --- | --- | --- |
+| 2. falls after the steer: bench / hisway / release0 / pooled (≤ 21, none worse) | 18 / 7 / 7 / 32 | **20 / 7 / 7 / 34** | **fails** (bench worse) |
+| 3. falls during the steer (29 / 12 / 15), straight (≤ 2 of 36) | 29 / 12 / 15; 2 | 29 / 12 / 15; 2 | meets (identical by construction) |
+| screening regressions (the benchmark's rule, 260 rides) | 0 | **4**, all Crouch | `big:s1:w6:crouch:left` (sooner 4.87 → 3.23), `big:s1:w11:crouch:left` (lasted → 3.47), `big:s1:w11:crouch:right` (sooner 4.68 → 2.88), `big:s2:w6:crouch:right` (lasted → 4.28) |
+| 4. heading tS 1.0 → 2.5, paired (tall / Compress / Crouch) | | −1.00° / −0.30° / −1.11° | **fails** (a) in all three; (b) the largest in 1.0–3.0 +3.48° / +1.66° / +4.00° |
+| beside: tall after (during); Snap after (during) | 14 (1); 17 (5) | 14 (1); 17 (5) | |
+| rides identical to off before tS 2.0; frames the arm acted on | 260 of 260 | 260 of 260; 2900 frames on 72 rides | prediction 1 held |
+
+**What it did.** It halved the body's lead over the reference on the carried-on rides (named fall 36 → 18°). It held the
+lean asked at 33° from tS 2.20 to 2.65 on the named fall. It left the run-on as it was: the body's peak bank 50.6 →
+51.2°, the yaw 149 → 134 deg/s, the course at E+0.5 s +48 → +45°. Across the carried-on rides the medians moved by 0–3°
+and 0–25 deg/s. Holding the reference up kept the body in the lean longer (named fall: bank 41° against 28° at
+tS 2.65), so the Crouch turns that had lasted fell on the climb.
+
+**What this corrects in Part 1.** §1.4 read the run-on as the feet's catch of a body 20–35° ahead of a reference
+coming back too fast. On the named fall the two runs are identical to tS 2.15: the body goes from 33.8° to 41.7° while
+the reference is still above it. On the carried-on falls (bench + release0, 16) the body first passes the falling
+reference at E+0.13 s (median; on the rides that last, E+0.27 s), having already climbed 5° of its 12°. So the body is
+already headed in at E, and the lead is a consequence, not the cause. The body's inward speed at E (cSA +0.18 to
++0.35 m/s against −0.09) and the larger swing over the steer's last half-second (yaw range 140 against 80 deg/s)
+remain, and they belong to the steer: 3.6i's 2.5 Hz swing, carried through the release.
