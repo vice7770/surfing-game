@@ -322,3 +322,40 @@ reference at E+0.13 s (median; on the rides that last, E+0.27 s), having already
 already headed in at E, and the lead is a consequence, not the cause. The body's inward speed at E (cSA +0.18 to
 +0.35 m/s against −0.09) and the larger swing over the steer's last half-second (yaw range 140 against 80 deg/s)
 remain, and they belong to the steer: 3.6i's 2.5 Hz swing, carried through the release.
+
+### 3.2 `pace`, read 21:44 UTC; both arms side by side
+
+| line | off | `body` | `pace` |
+| --- | --- | --- | --- |
+| 2. after the steer: bench / hisway / release0 / pooled (≤ 21, none worse) | 18 / 7 / 7 / 32 | 20 / 7 / 7 / **34: fails** | 20 / 7 / 7 / **34: fails** |
+| 3. during (29 / 12 / 15); straight (≤ 2 of 36) | 29 / 12 / 15; 2 | identical: meets | identical: meets |
+| screening regressions | 0 | 4 (all Crouch) | **12** (Compress, Crouch, tall, the test wave; `big:s2:w16:crouch:left`, the null floor's edge ride, among them) |
+| 4(a). heading 1.0 → 2.5 s, paired: tall / Compress / Crouch | | −1.00 / −0.30 / −1.11: fails | **−1.42** / +0.47 / +0.34: fails (tall) |
+| 4(b). largest 1.0–3.0 s, paired | | +3.48 / +1.66 / +4.00 | +9.80 / +7.02 / +10.07 |
+| on the 16 carried-on falls (bench + release0): the body's lead / peak bank / yaw max / course E+0.5 / vW E+1.0, off → arm (medians) | 29.9° / 47.0° / 152 / +43.5° / 5.4 | 15.4° / 47.1° / 128 / +40.4° / 6.4 | 24.2° / 51.1° / 145 / +39.0° / 5.7 |
+| those 16: fall time, median change (later / sooner) | | −0.09 s (3 / 10) | **−0.69 s** (1 / 15) |
+| beside: tall after (during); Snap after (during) | 14 (1); 17 (5) | 14 (1); 17 (5) | 14 (1); 17 (5) |
+| frames before tS 2.0 identical to off; frames acted on | 260 of 260 | 260 of 260; 2900 (72 rides) | 260 of 260; 4224 (87 rides) |
+
+`pace`'s regressions: `big:s1:w6:crouch:left` (4.87 → 3.22), `big:s1:w6:compress:left` (4.77 → 4.05),
+`big:s1:w11:crouch:left` (lasted → 3.00), `big:s1:w11:crouch:right` (4.68 → 2.88), `big:s1:w11:compress:left`
+(3.77 → 3.02), `big:s2:w6:none:right` (3.67 → 3.35), `big:s2:w6:crouch:right` (lasted → 3.72),
+`big:s2:w6:compress:left` (4.28 → 2.82), `big:s2:w16:crouch:left` (reserve 0.160 → 0.000, a wave fall either way; the
+null floor's edge ride), `big:s3:w3:compress:left` (lasted → 4.58, whitewater), `tw-catch:compress:left`
+(3.65 → 2.82), `tw-catch:compress:right` (3.10 → 2.68). Each is a ride that carries the lean asked longer after the
+stick is centred, keeps turning (4(b) +7 to +10°), and falls on the climb sooner. The whitewater one is the ride reaching
+the broken wave sooner on its longer turn.
+
+**Read by §2.4.** Neither arm meets line 2, so neither is a finalist. The "closest" rule names the arm with the fewest
+pooled falls after the steer among those meeting line 3. The two tie at 34, and the rule registered no tie-break, so it
+names neither. No arm's full report was run. The extra set (the held turn, `release0.2|0.4|0.6`, the reversal) was not
+run for either arm: it decides nothing, and the machine (8–11 game processes from other builders through 20:20–21:45)
+and the usage (53 % at 21:44) went to the required switch-off reports (§4).
+
+**What both arms show, together.** Holding the lean asked up after the stick is centred, closed-loop or open-loop,
+makes the falls after the steer come sooner, never later. Halving the body's lead over the reference does not stop the
+body leaning on, nor the board's run-on (peak bank and course unchanged within 4°). Slowing the return keeps the turn
+going (+7 to +10° more heading by tS 3.0) and brings the climb and the fall 0.69 s sooner. So the lean asked's return is
+not too fast. A quicker return is untested here; the shipped 1.4 rad/s is `LEAN_IN_RATE`'s own derivation from the
+feet's torque bound, and a faster one would be a change to that derivation, not a shape within it. The falls after the steer are set by the state the steer leaves the
+body in at E (moving in, on a larger swing), not by what the reference does after E.
