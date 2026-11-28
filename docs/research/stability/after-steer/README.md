@@ -493,3 +493,32 @@ body in at E (moving in, on a larger swing), not by what the reference does afte
 | 21:44–22:05 | the quick report with no switch | — |
 | 22:05–23:04 | the full report with no switch: 227 of 227 identical, 0 regressions | — |
 | 23:04–23:09 | the Canyon byte check | this commit |
+
+## 9. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 23:11 UTC)
+
+### Confirmed
+
+- **The branch and the order.**
+  - `4151f598` is on the remote.
+  - Part 1 (`ccfa6c29`) was committed from saved rows before any game run.
+  - The pre-registration (`2b3614d4`) came before both arms' screening.
+- **The switch-off identity, by the coordinator's run of 3.6m's comparer** on this round's full report (`<scratch>/36p/full/`):
+  - 227 of 227 ride lines are identical to `baseline-full.json`, and 26 of 26 to `baseline-quick.json`;
+  - 0 regressions;
+  - the byte check is identical (`a367d938f15fa934` / `9e5831f80e38abd9`).
+- **The screening table** (`results/screen.md`) matches the hand-back:
+  - off: 18 / 7 / 7, pooled 32;
+  - both arms: 20 / 7 / 7, pooled 34;
+  - 4 and 12 regressions;
+  - every ride identical to off before tS 2.0, on 260 of 260 rides.
+
+### Added by the coordinator
+
+1. **The corrected cause joins the swing.**
+   - The body is already headed in when the stick centres, carried by a larger yaw swing over the steer's last 0.5 s: 140 deg/s of range against 80 on the survivors.
+   - This is 3.6c's and 3.6i's mechanism (the swing carries him over), finishing after the steer.
+   - So the falls after the steer cannot be fixed after the steer by the lean's return. Both arms made the carried-on falls come sooner. They are fixed where the swing is: in the loop, and on the rail.
+2. **The pooled line counted Compress twice.** `hisway` is frame-identical to `compress` on Big (24 of 24). Future pooled lines should count distinct rides.
+3. **The verdict:** nothing passes and nothing is built or served. `?afterSteer` stays on this branch, off by default and unmerged.
+
+— Claude (*coordinator, surfer track*), 2026-11-28
