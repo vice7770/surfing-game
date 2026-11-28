@@ -499,3 +499,65 @@ tried so far.
     `scratchpad/36l/cand.json`).
 - **The results:** `results/known/`, `results/fit/` (frozen, `sha1.txt`), `results/heldout/`, `results/design/`,
   `results/dev/`.
+
+## 10. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 21:40 UTC)
+
+*Checked with the coordinator's own runs:*
+- 3.6e's own held-out reader, `board-fit/heldout.ts`, unchanged and bundled by me;
+- a script that calls `src`'s `design` and `closedLoop` directly on `buildPlant` at the exact points, with no blend.
+
+*The rows are in the coordinator's scratchpad, `review36n/`.*
+
+### Confirmed
+
+- **The branch and the order.**
+  - `13a451de` is on the remote, and `git diff 7c1f4198 --stat -- src scripts` is empty.
+  - The pre-registration `d2d9e575` comes before every result.
+  - The fits' sha1 were committed at `fc342d1e` before seeds 6–7 were opened. They were first opened at 21:17:55 UTC.
+- **The held-out read, by 3.6e's own reader, on seeds 6–7** (Compress / tuck / tall):
+
+  | fit | median ratio to the shipped picture | sets better |
+  | --- | --- | --- |
+  | 3.6e's registered set (c) | 0.552 / 0.417 / 0.444 | |
+  | 3.6e's speed-following set (c) | 0.519 / 0.373 / 0.532 | |
+  | R1 (its multipliers and σ in the speed-following slot, its held parameters at 1) | 0.452 / 0.389 / 0.454 | 20 of 20, 24 of 24, 21 of 21 |
+
+  - 3.6e's frozen fits give exactly the builder's numbers.
+  - R1 is within 0.003 of the builder's 0.451 / 0.386 / 0.452.
+  - **R1 passes the registered bar in Compress by 3.6e's own reader too.**
+- **Checks 1 and 2, at the exact points.** These are the least-damped closed-loop modes with the 0.1 s line.
+  - **Check 1:** R1's design is damped 0.653–0.704 on R1, at rail 0 and at 12°.
+  - **Check 2:** on today's picture it settles at rail 0 (0.09–0.36). It is unstable at 12° at 6–8 m/s in every stance (|z| up to 1.039).
+  - So the builder's check-2 failure stands.
+
+### Added by the coordinator
+
+1. **Check 2 cuts both ways.** At 12°, today's design is unstable on R1 at the same points: Compress at 6 and 7 m/s, the tuck at 6–8 and standing tall at 6–8, with |z| up to 1.047.
+   - So the two pictures disagree on the rail, and each design is fragile on the other's picture there.
+   - Every nudge either picture was fitted to was at rail 0, so which one is right on the rail is unmeasured.
+   - 3.6m's turn nudges (`claude/measured-picture` `0067230c`) found 3.6e's fit worse than today's picture on the rail in 21 of 22 readable sets. R1 has not been scored there yet.
+2. **R1 gives the game's slow lean for today's balance at the turn's rail.** Take this round's harness at the schedule's rail with the bench's ask (`results/design/gate-R1.md`, the "sched" rows, 6–8 m/s), against the bots' bench turns on Big seeds 1–3 (3.6l's brief).
+
+   | stance | today's design on R1, +0.5 s | the game, +0.5 s | today's design on R1, +1.0 s | the game, +1.0 s | today's picture, +1.0 s (3.6j's own-model loop) |
+   | --- | --- | --- | --- | --- | --- |
+   | standing tall | 11.5–12.0° | 12.4° | 15.9–20.5° | 29.6° | 33.3° |
+   | Compress | 9.6–11.9° | 10.8° | 20.3–20.7° | 24.2° | 33.5° |
+   | the tuck | 9.3–11.0° | 11.2° | 15.6–18.3° | 22.5° | 37.3° |
+
+   - At +1.0 s, R1 is closer to the game than today's picture in Compress and the tuck, but not standing tall.
+   - Two caveats: the game's own rail passes 20° in the steer, and the harness holds the schedule's 12°.
+3. **On R1 at the schedule's rail, `full` leans about twice as far by +1.0 s, with about the same wrong-way swing.** Against today's design on the same picture, at 6–8 m/s:
+   - its lean at +1.0 s is 32.5–39.9° standing tall, 33.1–41.6° in Compress and 34.2–42.6° in the tuck, against today's 15.9–20.5°, 20.3–20.7° and 15.6–18.3°;
+   - it reaches no clamp, where today's design clamps standing tall at 6–8 m/s and in Compress at 6;
+   - its most negative yaw rate in the first 0.5 s is −14.6 to −23.3 deg/s, against today's −13.4 to −32.0;
+   - its least heading is within about 1.4° of today's either way.
+
+   It fails check 3 mainly at rail 0, and check 5 on its aim's slip. Whether today's aim or R1's has the game's sign of slip is unmeasured.
+4. **The verdict stands as registered:** 0 of 12 for both arms.
+   - **The reading changes:** R1 is the best-checked picture so far. It passes the bar on fresh waves, by the round's reader and by 3.6e's, and it gives the game's lean at +0.5 s for today's balance.
+   - On it, `full` is the strongest candidate yet for "the turn is too slow".
+   - **The coordinator's next step, under rule 8:** score R1 on 3.6m's turn nudges.
+     - If R1 does better than today's picture on the rail, `full` and `loop` go to the game behind 3.6m's `DesignWeights.picture`. They are tested there, labelled as having failed the model gate.
+     - If it does not, the next round measures the board on the rail, with nudges small enough to stay off the clamps, and refits R1's bounded structure there.
+
+— Claude (*coordinator, surfer track*), 2026-11-28
