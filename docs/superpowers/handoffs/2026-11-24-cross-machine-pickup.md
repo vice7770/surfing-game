@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 19:20 UTC.**
+- **Status, 2026-11-28, about 19:30 UTC.**
   - **Vicente's ride verdict (2026-11-25).**
     - He rode the ride build his way: Compress from 0.1–0.3 s after the stand, the trim fully forward from the stand and released once moving, and the stick centred after turns. He likes the stability.
     - On Canyon's big swell he did not fall, and could turn and ride the wave a bit.
@@ -261,15 +261,33 @@
         - The coordinator's correction of 2026-11-28 stands: the rail does not stop at 17–20°, it comes in slowly (`59f74e5a`).
       - **His feel ride:** nothing was built, so port 5177 keeps 3.6i's `claude/turn-entry` `a1f22e33`.
       - **The coordinator's recommendation:** option B next, the balance's picture built from the board's measured response. 3.6e found that response the only model that predicts the board. The alternative is the falls after the steer.
-      - **His word (about 19:00 UTC): "Plan option B".** The coordinator is planning it with him by grilling.
-        - **Round 1** (about 19:15 UTC, "Use all recommended"):
-          - Build on 3.6e's frozen fits, taking per stance the better on the unseen nudges: the registered fit for Compress and standing tall, the speed-following fit for Crouch.
-          - A balance designed on it is checked on the models first, then built behind a switch that is off by default.
-          - Nudges in the bots' turns check the straight-ride fit at rail. They are read, not fitted.
-          - Two arms: the estimate, prediction and gains only; and the aim too. The weights, the stick, the delay, the muscles and the limits are unchanged.
-          - All three stances, reported apart.
-          - If no design passes the model check, the round stops, and a physical refit is the next round.
-        - **Round 2** (the model check, the game's lines, the branch and the dispatch) is asked. Nothing is written or dispatched yet.
+      - **His word (about 19:00 UTC): "Plan option B".**
+    - **3.6m, the measured picture (option B), is planned and waits for his word to start.**
+      - **How it was planned:** two rounds of questions, with every recommendation taken ("Use all recommended", about 19:15 and 19:20 UTC).
+      - **The brief** is `claude/measured-picture` `1b2949bc` (`docs/research/stability/measured-picture/BRIEF.md`), from `claude/lean-speed` `7c1f4198`, in the worktree `.claude/worktrees/measured-picture`.
+      - **The consult-log entry** is "3.6m, the measured picture, planned" (`f49a3af9`, time fix `e7622d0f`).
+      - **What it builds on:** a balance designed on 3.6e's frozen fits, set (c). Compress and standing tall take the registered fit; Crouch takes the speed-following fit.
+      - **Two arms**, behind `?picture`, off by default:
+        - `loop`: the estimate, the prediction and the gains;
+        - `full`: the aim too.
+
+        His weights, the stick, the delay, the muscles and the limits are unchanged.
+      - **Part 1, on the models.** A five-part gate, in every stance at 6–9.5 m/s:
+        - damping of at least 0.3 on the fitted picture;
+        - the arm still settles on today's picture;
+        - no slower lean, and no more wrong-way swing;
+        - within the limits;
+        - for `full`, an aim that is possible.
+
+        3.6d's measured board is a warning only. The turn nudges (3.6d's probe on the bench's turns at tS 1.0–2.5) are read as Codex's check and decide nothing.
+      - **Part 2, only for a passing arm.** The lines:
+        - at most 1 regression;
+        - falls no worse (47 of 80, 19 of 36, 22 of 36, straight 2 of 36);
+        - no slower turn, and no nudge;
+        - the game's swing (closed twins on straight rides, Compress and Crouch) damped at least twice off's;
+        - his ride on port 5177, with a second passing arm on 5178.
+      - **If no arm passes,** the round stops. A physical refit would be next, on his word.
+      - **Who:** one Opus builder at xhigh. It stops at 80 % of the 5-hour window.
       - **The living doc** How the Surfer Moves is at version 6: the private page and `docs/research/new-rider/how-the-surfer-moves.html`.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
@@ -277,7 +295,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `c97c0a4f`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `e7622d0f`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -356,7 +374,8 @@ Also open:
 | `claude/turn-first` | `7e4e149d` | 3.6j, done and reviewed: nothing passes; `?turnFirst=aim|on` off by default; the turn as it ships is the balance's aim (from `a1f22e33`) |
 | `claude/rail-hold` | `92227e9b` | 3.6k, stopped before any build: the plan and the advisor's note (`ADVISOR.md`, `advisor/`), from `7e4e149d`; no `src` change |
 | `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
-| `claude/the-record` | `c97c0a4f` | the consult log (verified on the remote 2026-11-28) |
+| `claude/measured-picture` | `1b2949bc` | 3.6m: the measured picture (option B), the brief only; planned with Vicente, not started (from `7c1f4198`) |
+| `claude/the-record` | `e7622d0f` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
