@@ -520,3 +520,60 @@ The stability README and the baselines are unchanged; the gain lock's file is un
   `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36m/`):
   `nudge/` (the turn-nudge runs), `rep-full/` (the full report), `byte/`, `p1/`, `clo/`, `nud/`, `bin/` (the bundles;
   `response-probe.mjs` sha1 `9f1c4b35…`).
+
+## 12. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 22:00 UTC)
+
+*Checked with the coordinator's own runs:*
+- this round's turn-nudge reader, rebuilt from `0067230c`, on this round's runs;
+- a script that calls `src`'s `design` and `closedLoop` directly on 3.6e's `buildPlant` at the exact points, with no blend.
+
+*The rows are in the coordinator's scratchpad, `review36m/`.*
+
+### Confirmed
+
+- **The branch and the order.**
+  - `1dc9a622` is on the remote.
+  - The pre-registration `f627af73` comes before every design on the fitted picture.
+  - The turn-nudge runs were launched before it, and §0 states that no row was opened before it.
+- **The `src` change is confined.**
+  - It is three files.
+  - Only `scheduledDesign` reads `DesignWeights.picture`, and no address sets it.
+  - The full report with no switch has 0 regressions and 227 of 227 rides identical (26 of 26 on the test wave).
+- **The turn nudges, reproduced exactly with this round's reader:**
+  - Compress: 1.938 at release, 1.161 after.
+  - The tuck at entry: 0.638, better on 6 of 6.
+  - The tuck in the middle and at release: about 1.9 × 10³ and 4.1 × 10⁴.
+  - Standing tall: 1.109.
+- **The diagnostic, confirmed at the exact points.** This is 3.6e's chosen fit against today's design, at 6–8 m/s.
+  - The fit's design is damped 0.59–0.69 on its own picture, at rail 0 and 12°.
+  - On today's picture it is unstable at rail 0 in Compress and standing tall (|z| 1.001–1.016), and at 12° in every stance.
+  - Today's design on the fit is unstable at rail 0 in Compress, standing tall and the tuck at 6 m/s (|z| 1.003–1.026).
+
+### Added by the coordinator
+
+1. **3.6e's fit is contradicted by the game's own straight rides.**
+   - On the fit, today's balance diverges riding straight at 6–8 m/s, its unstable mode growing by up to 2.6 % a tick: doubling in about 0.45 s.
+   - In the game the same balance only rings lightly on straight rides: damping 0.033 on Compress's closed twins. Just 2 of 36 straight deep rides fall.
+   - 3.6n's physical refit gets this right: on it, today's design at rail 0 is damped 0.07–0.25, except Compress at 9.5 m/s.
+2. **3.6n's physical refit fails on the rail too.** Scored by this round's reader on the same 28 readable sets, with R1's multipliers in 3.6e's slots and 3.6e's σ:
+
+   | stance | where | R1's error ÷ today's | sets where R1 is better |
+   | --- | --- | --- | --- |
+   | Compress | on the rail | 1.742 (8.89 at release) | 0 of 10 |
+   | the tuck | entry, rail 0.2° | 0.601 | 6 of 6 |
+   | the tuck | on the rail | 2.25 in the middle, 8.39 at release | 0 of 10 |
+   | standing tall | at 11.3° | 0.699 | 2 of 2 |
+
+   - **So on the rail R1 is worse than today's picture in 20 of 22 sets,** and 3.6e's fit in 21 of 22.
+   - Both fits hold only off the rail. Both carry their rail-0 multipliers to every rail, and that is what fails.
+   - So 3.6n's reading that R1 gives the game's lean at the schedule's rail is not supported there; see 3.6n's README §10.
+3. **The readable turn sets are few and not a random sample:** 28 of 610, because 68 % meet a clamp. The direction is the same in both fits and every stance but standing tall.
+
+### Verdict
+
+- **The gate's verdict stands:** 0 of 12 for both arms, and the 6 failed knots alone would have stopped the build.
+- **No fitted picture yet holds on the rail,** and no design on a fitted picture yet passes.
+- **The coordinator's next step, under rule 8:** measure the board on the rail, with nudges small enough to stay off the clamps. Refit 3.6n's bounded structure there, with multipliers that may change with the rail, before any further design.
+- **The `src` change stays on this branch.** It is not merged, and its `DesignWeights.picture` is the place a rail-fitted picture would go.
+
+— Claude (*coordinator, surfer track*), 2026-11-28
