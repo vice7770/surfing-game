@@ -365,3 +365,138 @@ window is the full 20 ticks).
 | 3 | a shorter window gains 5–15 points | **wrong in size:** 22 points at δ × ¼ (7 % → 29 %), 16 at δ × 1 |
 | 4 | the held turn reads more often than the turn | **wrong:** 17 % against 35 % at the chosen setting; the held turn's kicks at 2.0–2.5 s meet the clamps most |
 | 5 | no setting reaches 40 %; the best 20–35 % at W 20 or 30; P(stop) 0.25 | **held:** the best is 28.8 % at (¼, 20) |
+
+## 2. The known-plant control (§0.7, under amendment 1): it passes
+
+*Input: the fitting groups' own rail windows (Big seeds 1–3, δ × ¼, W 20, the readable rail sets after the window's
+speed floor: Compress 47 sets in two groups, the tuck 26 in one, tall 36 in two), the base's speed and rail tick by
+tick; the truth's exact time-varying response over 20 ticks, the eight mechanical states, the model's frame; fitted by
+the round's own code, σ rule, groups and starts. `results/known/`; the control as first read, before the amendment, is
+kept beside (`known-<stance>-before-amendment1.md`).*
+
+| stance, group (sets) | truth 1, no change: worst error, residual | truth 2, p\*: worst error, residual | the bound test (reported): worst error, bounds bound | `respR`'s interpolation against the exact response |
+| --- | --- | --- | --- | --- |
+| Compress 0+1 (24) | 0.00 %, 0 | 0.00 %, 7.7 × 10⁻¹⁶ | 111 % (yawN); slipN↑ yawN↑ slipK↓ rateN↓ rateK↓ | 1.7 × 10⁻² |
+| Compress 2 (23) | 0.00 %, 3.7 × 10⁻¹⁶ | 0.00 %, 9.4 × 10⁻¹⁶ | 400 % (slipK); 5 bounds | 2.0 × 10⁻⁴ |
+| the tuck 0+1+2 (26) | 0.00 %, 0 | 0.00 %, 1.1 × 10⁻¹⁵ | 100 % (yawN); 4 bounds | 1.5 × 10⁻² |
+| tall 0 (15) | 0.00 %, 1.3 × 10⁻¹⁵ | 0.00 %, 9.4 × 10⁻¹⁶ | 111 % (yawN); 5 bounds | 1.2 × 10⁻² |
+| tall 1+2 (21) | 0.00 %, 0 | 0.00 %, 4.1 × 10⁻¹⁶ | 88 % (rollN); 3 bounds | 6.9 × 10⁻⁴ |
+
+- **Every multiplier of both truths is recovered, in every group**, from both starts; nothing is held.
+- **The bound test** binds the two scales put outside the box and spreads the misfit into three or four others (to
+  their bounds, 88–400 % off), as in 3.6n: a bound that binds in a game fit locates a misfit; it does not measure that
+  scale.
+- **The first control (before amendment 1) failed** in each stance's slowest group: a NaN (Compress, a base slowing
+  through 0 m/s) and the interpolation's 1–5 % miss at 4–5 m/s on the rail (§0.14).
+
+My prediction 1 (§0.11) held once the interpolation was removed; I had not foreseen the interpolation's miss on the rail.
+
+## 3. The rail fits (in-sample, Big seeds 1–3)
+
+*Input: the readable rail sets of Big seeds 1–3 (δ × ¼; W 20 ticks, 0.33 s; rail at the kick 11.2–12°, the schedule's
+cap; ≥ 4 m/s over the whole window), both channels, the three scripts; per unit model-sign command, the eight
+mechanical states, each scaled by its group's RMS; the exact speed-and-rail-following response. R1's rail-0 values
+frozen; the 12° values fitted. Every multiplier, bootstrap and weakest direction: `results/fit/fit-<stance>.md`, frozen
+at `4a226421` (sha1 in `results/fit/sha1.txt`).*
+
+**Which sets.** Of the rail sets at ≥ 4 m/s, readable after the window's floor: Compress 47 of 146 (32 %), the tuck 26 of
+136 (19 %), tall 36 of 200 (18 %). The groups: Compress bins 0+1 (11 + 13) and bin 2 (23); the tuck one group (8 + 14
++ 4); tall bin 0 (15) and bins 1+2 (14 + 7).
+
+| stance, group (sets) | relative residual: R1 at every rail → Q | in-sample median e: today's / R1 / Q | Q / today's (better) | R1 / today's | κ | bounds binding at 12° (↓ 0.25, ↑ 4) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Compress 0+1 (24) | 0.729 → 0.563 | 0.578 / 0.633 / 0.384 | **0.649** (23 of 24) | 0.962 | 12.2 | rollK↓ yawK↓ rateK↓ |
+| Compress 2 (23) | 0.737 → 0.579 | 0.597 / 0.617 / 0.233 | **0.374** (22 of 23) | 1.053 | 40.6 | rollY↓ rollK↓ slipK↑ rateN↓ |
+| the tuck 0+1+2 (26) | 0.696 → 0.577 | 0.643 / 0.657 / 0.503 | **0.859** (20 of 26) | 1.051 | 8.2 | rollK↓ slipK↑ yawK↓ rateK↓ |
+| tall 0 (15) | 0.626 → 0.457 | 0.523 / 0.605 / 0.419 | **0.767** (11 of 15) | 0.951 | 10.7 | rollK↓ slipK↑ yawK↓ rateK↓ |
+| tall 1+2 (21) | 0.615 → 0.363 | 0.590 / 0.599 / 0.366 | **0.595** (21 of 21) | 0.974 | 13.2 | rollY↓ rollK↓ slipK↓ yawK↓ rateK↓ |
+
+Compress's multipliers, R1 at rail 0 → Q at 12° [5–95 % bootstrap] (the tuck's and tall's in `results/fit/`):
+
+| | bins 0+1 (R1's bin 1 shown) | bin 2 |
+| --- | --- | --- |
+| roll: N, Y, K | 1.73 → 2.22 [1.67, 2.88]; 0.54 → 0.27 [0.25, 0.71]; 1.00 → 0.25↓ | 0.25 → 1.16 [0.57, 1.56]; 2.08 → 0.25↓; 0.25 → 0.25↓ |
+| slip: N, Y, K | 3.06 → 0.69 [0.51, 1.07]; 2.08 → 0.67 [0.41, 1.25]; 3.05 → 0.77 [0.25, 4.00] | 4.00 → 2.01 [1.55, 2.25]; 3.01 → 0.55 [0.25, 0.96]; 2.99 → 4↑ |
+| yaw rate: N, Y, K | 1.41 → 1.91 [1.30, 2.07]; 2.09 → 3.12 [2.37, 3.49]; 0.25 → 0.25↓ | 1.91 → 0.77 [0.63, 1.09]; 2.37 → 2.68 [2.50, 3.17]; 0.25 → 0.41 [0.25, 4.00] |
+| roll rate: N, Y, K | 0.25 → 1.31 [0.34, 1.94]; 0.87 → 2.78 [1.44, 3.58]; 4.00 → 0.25↓ | 2.19 → 0.25↓; 2.77 → 1.14 [0.41, 4.00]; 0.25 → 0.87 [0.25, 4.00] |
+
+1. **On the rail the board answers unlike R1's straight-ride picture, and a refit at 12° captures much of it.** On the
+   fitting sets R1 is no better than today's picture (0.95–1.05), as 3.6m's review found; the rail fit brings the error
+   to 0.37–0.86 of today's, better on 22–23 of 23–24 sets in Compress.
+2. **What changes with the rail, in every stance:** the yaw moment per slip (`slipN`) falls from R1's ×3–4 to ×0.7–2.0;
+   the side force per yaw rate (`yawY`) rises to ×2.2–3.4; the roll's own damping (`rateK`) falls to its 0.25 floor
+   where R1 had ×4 (Compress bin 1, tall bin 1); the roll moment per roll (`rollK`) goes to its floor in every group.
+   The roll moment per yaw rate (`yawK`) stays on its 0.25 floor, as in every fit since 3.6n.
+3. **The box still binds** in every group (3–5 scales), and the bootstrap of several free scales spans most of the box
+   (Compress 0+1 `slipK` [0.25, 4]; bin 2 `yawK`, `rateY`, `rateK`), so a 20-tick window identifies the 12° picture
+   only partly; κ 8–41. Both starts end at the same cost in every group.
+
+My prediction 2 (§0.11): the 12° values leave R1's mainly in the yaw and roll-rate terms — **partly** (the slip's and the
+roll's terms move as much); bounds bind in most groups — **held** (in all); in-sample Q / today's 0.55–0.75 — **held
+in 3 of 5 groups** (0.37 and 0.86 outside); R1 / today's 1.2–2.0 — **wrong** (0.95–1.05 on this 20-tick window).
+
+## 4. The game's slip in the steer (§0.9)
+
+*Input: the base rides of Big seeds 1–3 (all three scripts; their ticks are the same at every δ), β on the tick rows over
+tS 1.25–2.0 s, model sign in the bench's frame; the rides' mean speed 9.4–10.0 m/s, the schedule's rail 12°.
+`results/slip/`.*
+
+| stance | rides | β (model, the bench's frame), median [5–95 %] | toward the steer, deg | left / right / held turn, deg |
+| --- | --- | --- | --- | --- |
+| Compress | 31 | +0.0121 rad [−0.054, +0.042] | **−0.69°** [−2.38, +3.09] | −0.65 / −0.81 / −0.65 |
+| the tuck | 35 | +0.0092 rad | **−0.53°** [−1.68, +3.59] | −0.54 / −0.53 / −0.54 |
+| tall | 39 | +0.0116 rad | **−0.67°** [−1.10, +1.75] | −0.58 / −0.70 / −0.58 |
+
+**The game's board barely slips in the steer: about 0.5–0.7°, of today's aim's sign** (today's aim asks −3 to −12° for
+the bench's largest ask). The 5–95 % straddles 0 in every stance, so the sign is that of the median only. Check 5's
+bound is therefore tight: an aim must ask under 0.7° of slip.
+
+My prediction 4 (of today's aim's sign, 2–6° in size; p 0.6): **the sign held, the size was wrong** (0.5–0.7°).
+
+## 5. The design check on Q (§0.10; before the held-out read)
+
+*Input: Q's frozen multipliers at his schedule's 408 knots; `designOf` with his weights; 3.6l's bench (a full stick for
+1 s, 600 ticks, constant speed, flat water, rail 0 or the schedule's rail ≤ 12°); angles and rates toward the steer,
+deg; the model's frame. `results/design/gate-Q.md`, `designs-Q.md`.*
+
+**Controls:** with every multiplier 1 the factory equals `scheduledDesign(·, HIS)` at 408 knots (max |Δ| 0); 3.6m's
+controls 2 and 3 reproduce 3.6l's rows (max |Δ| 0); with m12 = m0 the gate and the designs are 3.6n's R1 tables bit for
+bit (3 504 numbers, max |Δ| 0; §0.10).
+
+**The designs are well conditioned:** none of the 408 fails or is ill-conditioned; control Riccati residual
+≤ 9.5 × 10⁻¹⁴, filter ≤ 3.9 × 10⁻¹⁶; the LQR loop's largest |z| 0.937–0.985; ‖K‖₂ 0.66–10 × today's except at 40° knots
+(×24–37, never blended under the 12° cap). **The ankle's gain on the slip changes sign** at rail 0 (as on R1) and at 12°
+too: Compress 7 m/s, 12°: −0.695 rad/rad against today's +0.268.
+
+| check (12 points) | `loop` | `full` |
+| --- | --- | --- |
+| 1 damps on Q (ζ ≥ 0.3 at rail 0 and the cap) | 12 (ζ 0.655–0.702 / 0.393–0.535) | 12 |
+| 2 (amended) settles on Q at the cap and on R1 at rail 0 | 12 | 12 |
+| 3 no slower lean, no more wrong-way yaw or heading | **0** | **0** |
+| 4 no more clamp or over-bound ticks | 2 | 6 |
+| 5 (amended, `full`) the aim possible, the game's slip sign, no larger | — | **0** |
+| **passes** | **0 of 12** | **0 of 12** |
+
+- **Why check 3 fails** (Compress, rail 0, 6 / 7 / 8 m/s, today's → `loop`): θ(+0.5 s) 15.5 / 15.6 / 14.9° → 22.8 /
+  23.3 / 23.2° (faster), but the most negative yaw rate in 0–0.5 s −11.1 / −14.9 / −15.6 → −20.3 / −20.5 / −18.8 deg/s
+  and the least heading −2.9 / −3.4 / −3.1 → −5.0 / −5.3 / −4.8°. At the schedule's rail the same: θ 15.2 → 26.4° at
+  6 m/s, the yaw rate −14.5 → −33.9 deg/s. `full` leans at or a little above today's pace and still swings the nose
+  out harder (Compress 6 m/s, the schedule's rail: −29.8 against −14.5 deg/s).
+- **The heading later** (Codex's question; Compress, the schedule's rail, 6 / 7 / 8 m/s, today's / `loop` / `full`):
+  ψ(+1.0 s) 44.5 / 70.0 / 56.3°, 35.1 / 60.5 / 44.9°, 26.7 / 42.3 / 35.6°; ψ(+1.5 s) 119.5 / 103.0 / 84.7°, 129.2 / 110.1 /
+  85.9°, 71.3 / 72.8 / 59.7°. So on Q at the schedule's rail both arms are further round at +1.0 s and behind today's
+  at +1.5 s in Compress at 6–7 m/s. At rail 0 `loop` leads today's at +1.0 and +1.5 s at every point but tall 6 m/s
+  (+1.5 s); `full` trails it at +1.0 s at tall 6–7 and Compress 6 m/s.
+- **Why check 5 fails:** at rail 0, Q's aim asks the slip of the other sign (+3.1 to +5.3° toward the steer at 6–8 m/s,
+  as R1's did); at the schedule's rail it has the game's sign but is larger than the game's 0.5–0.7° (Compress −20 to
+  −33°, past the ankle's range at 6–8 m/s). Today's aim (−3 to −12°) would fail the amended check too.
+- **Beside: today's design on Q** is unstable at the 12° cap at 6 of 12 points (Compress 6–8, the tuck 6–7, tall 9.5 m/s;
+  |z| up to 1.062), and damped at rail 0 everywhere but Compress 9.5 (−0.032). **And at tall 9.5 m/s on the schedule's
+  rail every balance diverges on Q**, today's included (θ 130–351° by +1 s, the ankle clamped 561–576 of 600 ticks):
+  Q's own design is damped there at the cap (0.393) but not through the bench's rail sweep with the clamps.
+- **Q's design on today's picture** (reported, no longer required) is unstable at the cap at 9 of 12 points.
+- **At rail 0 the gate's rows are 3.6n's R1 rows exactly** (Q is R1 there, and the blend at rail 0 weights only the
+  rail-0 knots), so everything new in this table is at the schedule's rail and the 12° cap.
+
+My prediction 5 (§0.11): check 3 fails at some points, no arm passes (p 0.15 that one does) — **held** (check 3 fails at
+all 12; 0 of 12).
