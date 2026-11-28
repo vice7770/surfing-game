@@ -186,3 +186,16 @@ Usage at each phase; at 80 % of the 5-hour window, stop at a clean pushed commit
 under `results/`; the tools under `tools/`, bundled with `npx rolldown … --format esm` into the session scratchpad's
 `36l/bin/` and run with `node`. Later changes to §0 only as dated amendments that fix a bug, each committed before the
 numbers it governs are read.
+
+### 0.5 Note, 2026-11-28, 16:47 UTC: a diagnostic after the gate, not a candidate and not an amendment (`src` unchanged)
+
+**What had been read.** Items 1–4 and the gate for C1–C4 as registered (`results/ship.md`, `diag.md`, `lp.md`, `cand.md`):
+**no candidate passes; the round stops at the gate** and nothing below can change that. Item 4's best plan at the shipped
+wrong way leans 2.7–3.5× faster only by driving the twist at its ±100 N·m clamp (alternating within a tick or two) to
+hold the board's nose against the counter-steer; the ankle alone reaches 1.5× at 6 of 12 points.
+
+**What runs next, deciding nothing** (to tell the coordinator whether a later round has a design to register):
+1. the plan of item 4 at c = 1 with the twist **smooth**: |u_t(k) − u_t(k−1)| ≤ 10 N·m per tick (600 N·m/s), from 0;
+2. a family D on the picture, gated on the same 24 cases with the same reader: C3a's reference (the steady turn with its
+   own rates) with the yaw rate's cost firmer (stateScale r × 1, 0.5, 0.25) and the twist cheaper (its commandScale × 1,
+   2, 4) — nine designs. Reported as "D, a diagnostic"; never a candidate of this round, never built, never served.
