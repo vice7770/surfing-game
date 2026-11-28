@@ -188,6 +188,13 @@ changes to §0 go in only as dated amendments that fix a bug, each committed bef
 | 19:49–19:51 | the controls 2–3 and the gate (§2–§3) | `9f78c292` (19:51:42) |
 | about 19:52 | the coordinator: three more builders share the machine; at most 3 of my game processes from my next start. The nudge runner's queue stopped (its 8 runs left to finish; the ninth, seed 3 Crouch, started later by hand) | — |
 | 19:52–19:55 | control 1 (3.6e's closures), the arm's closures beside check 1, the S0 warning, the nudge reader's control, a diagnostic | `e945fd14` (19:55:36) |
+| 20:00:51 | the write-up of Part 1 | `dd742b15` |
+| 20:14:58–20:26:46 | the eight nudge runs exit 0 (1 979–2 680 s each) | — |
+| 20:25:56 | the ninth nudge run (seed 3, Crouch) starts; 20:27:33 the full report (`--jobs 2`) | — |
+| 20:35:23 | the turn nudges first read (Compress and tall); the checks' breakdown added after it | `c3dae763` (20:36:12) |
+| 20:59:45 | the ninth nudge run exits 0 (2 029 s); 21:00:21 all nine read | `0067230c` (21:01:16) |
+| 21:01–21:06 | the Canyon byte check | — |
+| 21:31:42 | the full report done (64.1 min): 0 regressions, 227 of 227 and 26 of 26 identical | this commit |
 
 ## 1. The answer
 
@@ -490,8 +497,10 @@ files, +200 −1); nothing in the game sets `picture`. No switch was added, so "
 | the gain lock, `npx vitest run src/physics/stabilityGains` (its file untouched) | **5 of 5** |
 | `npx vitest run src/physics/measuredPicture` | 4 of 4 (the table equals 3.6e's JSONs; every multiplier 1 gives the shipped plant and designs; `scheduledDesign` reads the field only when set) |
 | `npx vitest run src/physics/predictiveBalance` | 45 of 45 |
-| the full stability report, `--mode full --jobs 2` (the quick report's 26 test-wave rides are its first part) | *to follow* |
-| the Canyon byte check | *to follow* |
+| the full stability report, `npm run report:stability -- --mode full --jobs 2` (the coordinator's cap: at most 3 of my game processes; the quick report's 26 test-wave rides are its first part), 20:27:33–21:31:42 UTC, 64.1 min, 227 rides from 33 processes, build `&cueLater=on&plantFloor=6` | exit 0, **Regressions: 0, Improvements: 0**; the groups' balance falls 11 / 13 / 14 / 77 equal the baseline's; **227 of 227 ride lines identical** to `baseline-full.json` and **26 of 26** test-wave lines to `baseline-quick.json`, compared line by line as JSON (`tools/same.py`; `results/report-full.md`) |
+| the Canyon byte check (`m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, fresh state, 21:01–21:06 UTC) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **identical** (`results/byte-check.txt`) |
+
+The stability README and the baselines are unchanged; the gain lock's file is untouched.
 
 ## 10. Where everything is
 

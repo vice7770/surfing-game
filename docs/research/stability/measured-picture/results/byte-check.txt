@@ -1,0 +1,6 @@
+# 3.6m: the Canyon byte check on claude/measured-picture (src: measuredPicture.ts, measuredPlantAt, DesignWeights.picture, read by no default)
+# Build: rolldown scripts/m1-cpu-bench.ts; prelude globalThis.location = { search: '?canyonWaves=true' }; run: node --max-old-space-size=3200 bench.mjs --spot canyon --steps 3600 --state <fresh>; 21:01-21:06 UTC
+# Reference: snapshots a367d938f15fa934, state 9e5831f80e38abd9
+
+spun up on the CPU in 38.1 s; kept in /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36m/byte/state-1795899683
+  hashes: snapshots a367d938f15fa934, state 9e5831f80e38abd9
