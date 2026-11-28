@@ -1,0 +1,9 @@
+[refit Compress 20:16:37] 5 files, 87 open sets at ≥ 4 m/s (2 below), bins 33 / 26 / 28
+[refit Compress 20:18:15] bin 0 R1: 33 sets, rel 1.012 -> 0.630, start 0, 31 iters, κ 47.6, bound rollN:low,rollK:low,slipN:high,yawK:low,rateN:low (97 s)
+[refit Compress 20:25:05] bin 0 R2: branch rollN,yawK,rateN, rel 0.616, κ 46.8, bound rollK:low,slipN:high,slipK:low,rateN:low,rateK:low (411 s)
+[refit Compress 20:25:06] bin 0 R3: coupling 0, identity with R1 1.94e-13 (identical: R3 is R1)
+[refit Compress 20:26:34] bin 1 R1: 26 sets, rel 0.946 -> 0.557, start 0, 45 iters, κ 44.4, bound yawK:low,rateN:low,rateK:high (88 s)
+[refit Compress 20:26:34] bin 1 R3: coupling 0, identity with R1 2.15e-13 (identical: R3 is R1)
+[refit Compress 20:27:25] bin 2 R1: 28 sets, rel 0.599 -> 0.414, start 2, 38 iters, κ 49.5, bound rollN:low,rollK:low,slipN:high,yawK:low,rateK:low (51 s)
+[refit Compress 20:27:25] bin 2 R3: coupling 0, identity with R1 4.33e-13 (identical: R3 is R1)
+[refit Compress 20:27:25] done
