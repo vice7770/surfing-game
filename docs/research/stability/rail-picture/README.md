@@ -268,4 +268,7 @@ row. The pilot's own output records the time it was opened.
 | 21:53:20 | the seed-2 Compress run launched (all three scales) | — |
 | **21:55:44** | **part 1 of the pre-registration**, before any pilot row is read | `1b7c7e40` |
 | 21:56–22:10 | the part 2 tools written; their development runs (§0 part 2's note); `pilot.ts` gains an `identity` field in its JSON (the control's counts and a pass flag, read by `auto.sh`; the rule and the counts unchanged); `prep.ts`'s group size 12 has an environment override `NMIN` used only by the development run | — |
-| (this commit) | **part 2 of the pre-registration**, before any pilot count, fitting row or held-out byte | |
+| **22:07:56** | **part 2 of the pre-registration**, before any pilot count, fitting row or held-out byte | `2ca9e524` |
+| 22:08:06 | `auto.sh` started (waiting for the pilot) | — |
+| 22:09:05 | the tools' type annotations (`tsc --strict` clean; every bundle byte-identical) | `ed5b4a12` |
+| (this commit) | `auto2.sh`: once the fitting runs exit, it computes the known-plant control, the fits, the game's slip and the design check without reading them; they are read in §0's order (the control first) | |
