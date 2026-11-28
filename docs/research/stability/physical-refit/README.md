@@ -454,8 +454,8 @@ tested once on nudges from two fresh waves it had never seen.
   wrong more than how wrong.
 - **A balance built on that picture is not one to ride yet.** On the models it would lean into the turn faster, but
   it would swing the board the wrong way harder first (about 20°/s against today's 11–16°/s in Compress), the turn it
-  aims for has the tail sliding the other way, and if the real board were today's picture it would fall over at a
-  rail. It does calm the wobble on the board's measured response, where today's balance lets it grow.
+  aims for has the tail sliding the other way, and if the real board were today's picture it would not settle at
+  a rail (the models disagree most there, and no nudge was on a rail). It does calm the wobble on the board's measured response, where today's balance lets it grow.
 
 **Nothing was changed in the game**, nothing was built and nothing is served. What this suggests, each needing a
 decision: (1) the picture can now be trusted as a prediction of the board on straight rides, so it is the right one
