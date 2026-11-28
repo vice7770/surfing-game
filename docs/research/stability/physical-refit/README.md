@@ -198,3 +198,304 @@ fit), the control is rerun and must pass, and each holding is reported (3.6e's r
 At most 2 game processes of mine (the held-out twins), started only while fewer than 8 run machine-wide; the fits and
 controls are offline models. Raw runs and outputs in `scratchpad/36n/`; the results this README quotes in `results/`.
 Later changes to §0 go in only as dated amendments that fix a bug, each committed before the numbers it governs are read.
+
+### 0.9 The order of the round (UTC, 2026-11-28)
+
+| time | step |
+| --- | --- |
+| 19:53 | the brief read; 3.6d's probe bundle copied from `scratchpad/36e/bin/` (sha1 `b91bb540…`, checked); the machine full (8 game processes, 3.6m's) |
+| 20:02–20:08 | the library, the control, the fit and the reader written; the dev smoke test (a dev truth on 8 Compress sets of seed 1; timing and code paths) |
+| **20:16:24** | **the pre-registration** (`d2d9e575`): §0, `refitLib.ts`, `known.ts`, `refit.ts`, `heldout.ts`, `run.sh`; bundles' sha1 in `scratchpad/36n/bin/sha1.txt` |
+| 20:16:37 | the known-plant control starts (3 stances) and the Compress fit (not read) |
+| 20:16:55, 20:17:11 | the held-out runs start, seeds 6 and 7 (5 game processes running machine-wide at each start) |
+| 20:19:50 | the tuck and tall fits start (not read) |
+| 20:29:21 | the known-plant control done: **passes** in every bin of every stance |
+| **20:35:59** | **the control committed** (`3d569b97`) with the design-check tools; then the fits read for the first time |
+| 20:36:26 | the held-out reader tested on the fitting seeds 4–5 (in-sample for this round); unchanged |
+| **20:36:41** | **the frozen fits** (`fc342d1e`; sha1 Compress `9e8bf2e3…`, tuck `e307907c…`, tall `58fe16bc…`) |
+| 20:36:55–20:37:50 | the design check on both candidates R1 and R2 (R3 is R1), before the held-out read |
+| **20:38:05** | **the design check committed** (`3247d268`) |
+| 21:16:58, 21:17:43 | the held-out runs exit 0 (seed 7 in 3,587 s, seed 6 in 3,648 s; 23.8 and 29.8 MB) |
+| **21:17:55** | **the held-out files first opened**, by the frozen `heldout.ts` (bundle sha1 `5f99846e…`, source unchanged since `d2d9e575`), read once |
+| **21:18:21** | **the held-out result committed** (`7cc7b67f`), the runs archived whole (`runs/heldout.tar.gz`) |
+
+---
+
+**Amendments:** none. No line of §0 changed after its commit; the reader, the fit and the control ran as committed.
+
+## Summary
+
+- **The known-plant control passes** in every bin of every stance (§1).
+- **The physical picture passes the registered bar on fresh nudges.** On Big seeds 6–7 (never seen), in Compress, R1's
+  median error is **0.451** of the shipped picture's [5–95 %: 0.378, 0.498] and it is better on **20 of 20** sets; R2
+  0.442 [0.368, 0.499], 20 of 20. The tuck 0.386, tall 0.452. R3 is R1 on this data. 3.6e's two frozen fits on the same
+  seeds: 0.552 and 0.519 (both fail, as on seeds 4–5); the fitting bins' own mean response 0.505 (§3).
+- **It is physical where 3.6e's was not:** every inertia at its measured value, every scale within ×4 of the table,
+  κ 17–72, one optimum from three starts. **But the box binds**: the roll moment per yaw rate sits at its floor in all
+  9 stance-speed bins, the yaw per slip at its ceiling in 6, the yaw per roll rate at its floor in 5 (§2).
+- **Designed on it, neither arm passes 3.6m's gate** (0 of 12 each, R1 and R2): it damps its own picture and 3.6d's
+  measured board, but it turns the board the wrong way harder first, its aim asks the tail to slide the other way, and
+  it is unstable on today's picture at the 12° cap at 10 of 12 points (§4).
+
+## 1. The known-plant control (§0.4): it passes
+
+*Input: `buildPlant` with known multipliers, re-evaluated at each tick's own speed along the fitting set's kick windows
+(Big seeds 1–5; Compress 33 / 26 / 28 open sets by bin, the tuck 35 / 30 / 28, tall 35 / 30 / 25), the depth and the
+rail held at the kick tick's; its exact impulse response over 1.0 s (60 ticks), the eight mechanical states, the model's
+frame. Fitted by `refitLib.ts` with the game's σ rule, bins and starts. Every row: `results/known/known.md`.*
+
+| truth | result, worst over the 9 bins (3 stances × 3 bins) |
+| --- | --- |
+| every multiplier 1, R1 | every multiplier within **1.8 %** (`rateK`, Compress bin 1), relative residual ≤ 1.3 × 10⁻³ |
+| p\*, R1 | within **0.7 %**, residual ≤ 1.6 × 10⁻³ |
+| every multiplier 1, R2's search (the three bins with flags) | the all-+ branch kept in all three; within 1.8 % |
+| p\* with the bin's flagged scales negated, R2's search | **the truth's branch found in all three** (Compress `rollN, yawK, rateN`; the tuck `yawK, rateN`; tall `rateN`); within **4.1 %** (`yawY`, Compress), residual ≤ 1.5 × 10⁻³ |
+| R3's identity | every kick tick of seeds 1–5 is at rail 0 exactly; the heave block's coupling into the ten states is **exactly 0** in every bin; the eight mechanical states differ from R1's by ≤ 3.3 × 10⁻¹³ (relative); `respL` equals 3.6e's `ltvResp` bit for bit (0) |
+| the bound test (reported): p\* with `slipN` 8 and `rateK` 0.1 | `slipN` binds at 4 and `rateK` at 0.25 in every bin, and **the misfit spreads into the free scales**: `yawN` runs to 3.4–4.0 against 1.9 (79–111 %), `slipK` and `rateN` to their 0.25 floor (69 %, 67 %); residual 0.16–0.25 |
+
+**The control passes** (every bin of every stance; nothing held). The bound test is the warning for reading §2: when the
+true board lies outside the box in two scales, the bounded fit puts three or four other scales on their bounds as well,
+so a bound that binds in the game fit says the picture cannot follow, not that that scale is at its bound.
+
+My prediction 1 held for the pass and R3's identity, and was wrong on the bound test's bias (5–30 % predicted;
+67–111 % found).
+
+## 2. The fits on seeds 1–5 (in-sample)
+
+*Input: the open twins of Big seeds 1–5 (Compress 87 sets: 22 / 19 / 22 / 14 / 10 by seed, 39 ankle; the tuck 93; tall
+90; 2, 0 and 2 below 4 m/s excluded), per unit model-sign command, the eight mechanical states over 1.0 s, each state
+and channel scaled by its bin's RMS; the speed-following model. Every multiplier, bootstrap, weakest direction and start
+cost: `results/fit/fit-<stance>.md` and `.json`.*
+
+| stance, bin (sets) | relative residual: shipped → R1 / R2 | in-sample median e / e_shipped: R1 / R2 / the bin's FIR | better than shipped, R1 | bounds binding in R1 (↓ 0.25 or 0.5, ↑ 4 or 2) | scaled κ |
+| --- | --- | --- | --- | --- | --- |
+| Compress [4, 8.7) (33) | 1.012 → 0.630 / 0.616 | 0.518 / 0.513 / 0.606 | 32 of 33 | rollN↓ rollK↓ slipN↑ yawK↓ rateN↓ | 47.6 |
+| Compress [8.7, 10.1) (26) | 0.946 → 0.557 / = | 0.443 / = / 0.535 | 24 of 26 | yawK↓ rateN↓ rateK↑ | 44.4 |
+| Compress [10.1, ∞) (28) | 0.599 → 0.414 / = | 0.371 / = / 0.332 | 28 of 28 | rollN↓ rollK↓ slipN↑ yawK↓ rateK↓ | 49.5 |
+| tuck [4, 8.5) (35) | 0.775 → 0.626 / 0.619 | 0.434 / 0.470 / 0.467 | 35 of 35 | rollN↓ rollK↓ slipN↑ yawK↓ rateN↓ rateK↓ ct↑ | 22.9 |
+| tuck [8.5, 10) (30) | 0.753 → 0.642 / = | 0.489 / = / 0.441 | 26 of 30 | rollY↓ yawK↓ rateN↓ rateK↓ | 16.9 |
+| tuck [10, ∞) (28) | 0.852 → 0.449 / = | 0.386 / = / 0.305 | 28 of 28 | slipY↑ yawK↓ rateK↓ | 71.5 |
+| tall [4, 9.2) (35) | 0.875 → 0.603 / 0.597 | 0.421 / 0.431 / 0.494 | 35 of 35 | rollN↓ slipN↑ slipK↑ yawK↓ rateN↓ rateK↓ | 29.5 |
+| tall [9.2, 10.4) (30) | 0.765 → 0.394 / = | 0.417 / = / 0.386 | 30 of 30 | slipN↑ yawK↓ rateK↑ | 58.3 |
+| tall [10.4, ∞) (25) | 0.698 → 0.408 / = | 0.490 / = / 0.444 | 25 of 25 | slipN↑ yawK↓ | 66.6 |
+
+R1's Compress multipliers [5–95 % set-block bootstrap], by bin (the tuck's and tall's in `results/fit/`):
+
+| | [4, 8.7) | [8.7, 10.1) | [10.1, ∞) |
+| --- | --- | --- | --- |
+| roll: N, Y, K | 0.25↓, 1.46 [1.36, 2.76], 0.25↓ | 1.73 [1.53, 2.14], 0.54 [0.25, 0.81], 1.00 [0.75, 1.54] | 0.25↓, 2.08 [1.65, 3.70], 0.25↓ |
+| slip: N, Y, K | 4↑, 2.35 [1.78, 3.36], 2.37 [0.75, 3.95] | 3.06 [2.32, 3.45], 2.08 [1.50, 2.49], 3.05 [1.85, 4.00] | 4↑, 3.01 [2.97, 4.00], 2.99 [1.52, 4.00] |
+| yaw rate: N, Y, K | 3.72 [3.10, 4.00], 3.57 [2.86, 4.00], 0.25↓ | 1.41 [0.99, 1.83], 2.09 [1.67, 2.33], 0.25↓ | 1.91 [1.50, 4.00], 2.37 [2.02, 3.82], 0.25↓ |
+| roll rate: N, Y, K | 0.25↓, 2.14 [0.95, 2.93], 2.32 [0.25, 4.00] | 0.25↓, 0.87 [0.33, 1.62], 4↑ | 2.19 [1.82, 4.00], 2.77 [2.54, 4.00], 0.25↓ |
+| twist: kt, ct | 0.83 [0.65, 1.13], 1.90 [1.45, 2.00] | 0.96 [0.88, 1.00], 1.18 [1.00, 1.30] | 1.07 [0.98, 1.06], 0.93 [0.83, 1.05] |
+
+1. **A physical picture fits the nudges about as well as the unphysical one did.** With every inertia at its measured
+   value and every scale within ×4 of the table, the in-sample error is 0.37–0.52 of the shipped picture's in Compress
+   (0.39–0.49 the tuck, 0.42–0.49 tall), below the bin's own mean response in four of nine bins. 3.6e's
+   unbounded set (c), with 19 free numbers, some inertias at 0 and scales at ×10–36, reached 0.29–0.59 in Compress on
+   three seeds (its two fits).
+2. **It is well conditioned and its optimum is unique in the box.** κ 17–72 (3.6e's 61 to 1.1 × 10⁴); in every bin the
+   three starts (the table, 3.6e's two fits projected into the box) end at the same cost to five digits.
+3. **But the box binds, and in the same places everywhere.** The roll moment per yaw rate (`yawK`) sits on its 0.25 floor
+   in all 9 bins, its bootstrap collapsed on the bound in 5 — the table's +55 to +67 N·m per rad/s is too large, as
+   3.6e's term table measured (−10 to +20). The yaw moment per slip (`slipN`) is on its ×4 ceiling in 6 of 9, the yaw
+   per roll rate (`rateN`) on its floor in 5, the roll damping (`rateK`) on a bound in 7. After the bound test (§1),
+   these say that the picture's structure cannot follow the board there; they do not measure those four numbers.
+4. **R2 takes the other sign wherever it may, and it buys almost nothing.** Compress's low bin takes all three flags
+   (`rollN` −0.37, `yawK` −1.16, `rateN` −0.25 on its bound), the tuck's `yawK` −0.62 and `rateN` −2.16, tall's `rateN`
+   −1.49; the residual falls by 0.006–0.014.
+5. **R3 is R1.** At rail 0 the hull's symmetry leaves the board's heave and pitch no linear coupling to the roll and yaw
+   the nudges move, and every kick tick of the straight twins is at rail 0, so straight twins cannot identify a heave and
+   pitch picture. The 14-state plant gives the same responses to 10⁻¹³.
+
+My prediction 2: bounds bind in every Compress and tuck bin — held; the slip's and roll rate's N and Y at 4 in the upper
+bins — wrong (the slip's N at 4 in two Compress bins, the roll rate's N at its **floor**, not its ceiling); the roll and
+yaw-rate K at 0.25 in the low bin — held, and `yawK` at its floor everywhere; `kt` and `ct` inside — held except the
+tuck's low bin (`ct` at 2); R2 negative for `yawK` and not `rateN` — wrong (it takes `rateN` too, at its bound in
+Compress); R2 lowers the residual by < 0.03 — held.
+
+## 3. The held-out read: fresh Big seeds 6–7, read once (§0.5)
+
+*Input: 3.6d's probe (bundle `b91bb540…`), Canyon Big seeds 6 and 7, PERIODS 12, HOLD 5, his address, knobs off,
+`compress|none|crouch:straight` with their 50 twins; first opened at **21:17:55 UTC** by the frozen reader. The open
+sets passing over 1.0 s at ≥ 4 m/s: Compress 20 (8 ankle; 3 / 7 / 10 by bin), the tuck 24 (12 ankle; 8 / 6 / 10),
+tall 21 (6 ankle; 6 / 6 / 9). e over the eight mechanical states and m = 1 … 60 (1.0 s), the model's frame, scaled by
+the fitting bin's frozen σ. `results/heldout/heldout.md`.*
+
+| stance | model | against | median e / e_shipped | 5–95 % (by ride and kick) | 25–75 % | better | the bar |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Compress** | **R1** (= R3) | shipped, speed-following | **0.451** | [0.378, 0.498] | [0.369, 0.498] | **20 of 20** | **passes** |
+| | **R2** | shipped, speed-following | **0.442** | [0.368, 0.499] | [0.363, 0.506] | **20 of 20** | **passes** |
+| | the bins' FIR (seeds 1–5) | shipped, speed-following | 0.505 | [0.385, 0.590] | [0.395, 0.602] | 20 of 20 | no |
+| | 3.6e registered (c), its σ | shipped, held | 0.552 | [0.448, 0.686] | [0.445, 0.696] | 20 of 20 | no |
+| | 3.6e speed-following (c), its σ | shipped, speed-following | 0.519 | [0.436, 0.594] | [0.430, 0.605] | 20 of 20 | no |
+| tuck | R1 / R2 | speed-following | 0.386 / 0.392 | [0.349, 0.442] / [0.374, 0.442] | | 24 / 24 of 24 | pass |
+| | 3.6e registered / speed-following | their rules | 0.417 / 0.373 | | | 24 / 24 | pass |
+| tall | R1 / R2 | speed-following | 0.452 / 0.464 | [0.351, 0.566] / [0.373, 0.566] | | 21 / 21 of 21 | pass |
+| | 3.6e registered / speed-following | their rules | 0.444 / 0.532 | | | 20 / 20 | pass / no |
+
+By bin, Compress (R1, against speed-following): 0.477 (3 sets) / 0.454 (7) / 0.392 (10); every bin under 0.5. Beside:
+R1 against the shipped picture held at the kick tick 0.425 [0.407, 0.474]; 3.6e's fits with this round's σ 0.556 and
+0.518 (their σ changes nothing).
+
+1. **The physical refit predicts nudges it has not seen at less than half the shipped picture's error, in every
+   stance.** It is the first picture of the board to pass 3.6e's registered bar in Compress: 0.451, better on every
+   one of 20 nudges.
+2. **It predicts better than the unphysical fits did.** On the same fresh seeds 3.6e's frozen fits score 0.552 and
+   0.519 in Compress (on seeds 4–5 they scored 0.514 and 0.540: their misses hold on new waves), and better than the
+   fitting bins' own mean response (0.505). Constraining the picture to physical values, and fitting it to five seeds
+   instead of three, made it predict better, not worse.
+3. **The margin is narrow.** The interval's upper end is 0.498 (R1) and 0.499 (R2); Compress has 20 held-out sets, of
+   which only 3 are in the low bin (seeds 4–5 had 12), where the in-sample fit is worst (0.518). Every bin is under 0.5,
+   so the pass does not rest on the mix of speeds, but a third fresh seed could move it across the line.
+4. **R2 is not distinguishable from R1** (0.442 against 0.451, intervals overlapping almost entirely); the measured
+   signs add nothing a held-out read can see.
+
+My prediction 3 was **wrong**: I predicted no picture would pass (R1 0.60–0.70 in Compress); it passes at 0.451. The
+frozen 3.6e fits landed as predicted (0.552 and 0.519, within 0.50–0.62), and the FIR at 0.505 (0.45–0.55).
+
+## 4. The design check on the models (3.6m's gate; §0.6)
+
+**Which pictures** (§0.5's rule): every picture that passes the bar, so R1 (and R3, which is R1) and R2. Both were
+checked before the held-out read; the rule chose which to report, and it reports both.
+
+*Input: the frozen multipliers placed at his schedule's 408 knots by 3.6m's rule; `designOf` with his weights (`HIS`:
+`DEFAULT_WEIGHTS`, `riderBody: 'two'`, `plantFloor: 6`), blended as `PredictiveController.blend` blends; the gate's runs
+are 3.6l's bench (a full stick for 1 s, 600 ticks at 60 Hz, constant speed, flat water, rail 0 or the schedule's rail
+≤ 12°), angles and rates toward the steer in degrees, the model's frame. Run on both candidates before the held-out read
+(R3 is R1). Tables: `results/design/gate-<picture>.md`, `designs-<picture>.md`, `s0-<picture>.md`.*
+
+**Controls.** The picture's factory with every multiplier 1 equals `scheduledDesign(·, HIS)` at all 408 knots (max
+|Δ| = 0 over Φ, Γ, K, L, Φᴺ, the predictor, Φe, Γe, Ce, C). 3.6m's controls 2 and 3 reproduce 3.6l's stored rows and
+`run` exactly (max |Δ| = 0). The S0 closing's replica of today's design equals 3.6d's `perturbation` (−0.051 / −0.014 /
+−0.078, both).
+
+**The designs are well conditioned.** No knot fails and none is ill-conditioned by 3.6m's rule (R1 and R2): control
+Riccati residual ≤ 3.4 × 10⁻¹⁴, filter ≤ 4.3 × 10⁻¹⁶; the LQR loop's largest |z| 0.935–0.980, the filter's
+0.954–0.989; |λ|max of A 58–171 rad/s against today's 64–177. ‖K‖₂ against today's: 0.11–4.4, except two knots at the
+tuck's 0.45 m, 8.5 m/s and 30° / 40° of rail (×11, ×174), which the game's 12° rail cap never blends. **The slip's gain
+changes sign**: Compress at 6 m/s, rail 0, the ankle row's gain on β is −0.368 against today's +0.403 and the twist row's
++111 against −303 N·m per rad (at 9.5 m/s −1.553 against +0.316, and +653 against −80).
+
+**The gate** (12 points: three stances × 6, 7, 8, 9.5 m/s):
+
+| check | R1 `loop` | R1 `full` | R2 `loop` | R2 `full` |
+| --- | --- | --- | --- | --- |
+| 1 damps on the refit picture (ζ ≥ 0.3 at rail 0 and the cap) | 12 of 12 (ζ 0.655–0.702 / 0.477–0.536) | 12 | 12 | 12 |
+| 2 settles on today's picture (ζ > 0) | **2 of 12** (rail 0: 0.09–0.36; the cap: −1.000 at 5 points, −0.27 to −0.03 at 5) | 2 | 2 | 2 |
+| 3 no slower lean, no more wrong-way yaw or heading | **0 of 12** | 0 | 0 | 0 |
+| 4 no more clamp or over-bound ticks | 4 of 12 | 10 of 12 | 6 of 12 | 11 of 12 |
+| 5 (`full`) the aim possible, slip of today's sign and no larger | — | **0 of 12** | — | 0 |
+| **passes** | **0 of 12** | **0 of 12** | **0 of 12** | **0 of 12** |
+
+- **Why check 3 fails** (Compress, R1, rail 0, at 6 / 7 / 8 m/s, today's → `loop`): the lean comes faster, θ(+0.5 s)
+  15.5 / 15.6 / 14.9° → 22.8 / 23.3 / 23.2°, but the board turns the wrong way harder first, the most negative yaw rate
+  in 0–0.5 s −11.1 / −14.9 / −15.6 → −20.3 / −20.5 / −18.8 deg/s and the least heading −2.9 / −3.4 / −3.1 → −5.0 / −5.3 /
+  −4.8°; and the feet go over their bound for 26–42 ticks where today's spends 0–16. `full` leans at today's pace or
+  slower (14.9 / 15.9 / 16.7°) and still turns the wrong way at 6 m/s (−17.0 against −11.1 deg/s).
+- **Why check 5 fails:** the refit picture's steady turn for the largest ask asks for slip of the **other sign** — in
+  Compress at 6–8 m/s, +4.3 to +5.8° where today's aim asks −4.2 to −11.4°; standing tall +1.3 to +5.3° at every speed;
+  the tuck +3.1 to +4.3° at 6–8 m/s. At 9.5 m/s the sign is today's: Compress's aim holds at rail 0 (−2.4° against −3.5°) and
+  goes over the feet's bound at the cap; the tuck's asks twice today's slip (−5.9 and −7.6° against −3.1 and −3.3°) and
+  goes over the feet's bound. That is `yawK`, `slipN` and the roll rate's terms moved to
+  their bounds: the picture's turn balances with the tail sliding the other way.
+- **Why check 2 fails:** designed on the refit picture, the balance is unstable on today's picture at the 12° cap at 10
+  of 12 points (a real mode outside the unit circle at 5). The two pictures disagree most on the rail's side, which
+  the straight twins never visit (every kick at rail 0; the multipliers are applied to the rail's correction too, by
+  3.6m's rule).
+- **Beside: today's design on the refit picture** (an eigenvalue read, not the game's Prony): ζ 0.02–0.39 at rail 0
+  (Compress 0.243 / 0.248 / 0.072 / −0.032 at 6 / 7 / 8 / 9.5 m/s) and negative at 8 of 12 cap points (|z| up to 1.045).
+- **The S0 warning** (3.6d's measured board, Big seeds 1–3, 40 / 42 / 28 closings per stance, Prony ζ of Ω, medians):
+  the refit design **damps the measured board** — R1 **0.248 / 0.232 / 0.122** (Compress / tuck / tall), R2 0.250 /
+  0.221 / 0.122 — where today's lets it grow (−0.051 / −0.014 / −0.078). Not a risk by the rule. (3.6l's A2 gave
+  0.279 / 0.230 / 0.169; 3.6m's measured design 0.031 / 0.231 / 0.095.) S0 matched the game in only 2 of 38 sets.
+
+My prediction 4: well conditioned — held; gains within ×0.7–1.5 — wrong (0.11–4.4, and the slip's gain of the other
+sign); checks 1 and 2 pass everywhere — check 1 held, check 2 wrong (10 of 12 fail at the cap); check 3 fails — held
+(all 12); neither arm passes — held.
+
+## 5. Predictions against the results
+
+| # | predicted (§0.7) | found |
+| --- | --- | --- |
+| 1 | the control passes; the bound test biases the others 5–30 %; R3's identity holds | passes; **67–111 %**; holds |
+| 2 | bounds bind in every Compress and tuck bin, the slip's and roll rate's N and Y at 4 in the upper bins, the K terms at 0.25 in the low bin, the twist inside; R2 flips `yawK` not `rateN`, residual −0.03 or less | bounds bind everywhere; the slip's N at 4 in 6 of 9 bins, the roll rate's N at its **floor**; `yawK` at its floor in **all 9**; `ct` at 2 in the tuck's low bin; R2 flips **both** (`rateN` too); residual −0.006 to −0.014 |
+| 3 | no picture passes; R1 0.60–0.70 in Compress; 3.6e's fits 0.50–0.62; the FIR 0.45–0.55 | **R1 and R2 pass (0.451, 0.442)**; 3.6e's 0.552 and 0.519; the FIR 0.505 |
+| 4 | well conditioned; gains ×0.7–1.5; checks 1 and 2 pass everywhere; check 3 fails; neither arm passes | well conditioned; gains **×0.11–4.4**, the slip's gain of the other sign; check 1 passes, **check 2 fails at 10 of 12**; check 3 fails at 12; neither passes |
+
+## 6. Controls (model-only)
+
+| control | result |
+| --- | --- |
+| `git diff 7c1f4198 --stat -- src scripts` | empty: no game change, no knob, the gain lock, the stability README and the baselines untouched; so no stability report is due (no change to report) |
+| The probe | 3.6d's bundle, sha1 `b91bb540…`, the one every earlier twin run used |
+| The known-plant control | §1: passes |
+| `respL` against 3.6e's `ltvResp` | identical (0) on every fitting set |
+| The reader on seeds 4–5 (in-sample, a test before the opening) | reproduces 3.6e's published held-out ratios for its frozen fits exactly: 0.514 [IQR 0.443, 0.636] and 0.540 |
+| The design factory with every multiplier 1 | equals `scheduledDesign(·, HIS)` at 408 knots (max \|Δ\| 0); 3.6m's controls 2 and 3 (0, 0); the S0 replica equals 3.6d's `perturbation` |
+| Type check | `tsc --noEmit --strict` on this folder's `.ts` files: no error |
+
+## 7. For Vicente
+
+**What was tried.** The balance carries a picture of how the board answers its two muscles (the ankle and the hips'
+twist). 3.6e fitted that picture to thousands of small test nudges and it predicted the board better, but its numbers
+made no physical sense (some weights went to zero, some water forces ×10–36). This round fitted the picture again on
+five waves' worth of nudges with every number kept physical: the board's and the body's weights as measured, the
+water's forces at most four times or a quarter of the table's, and the hips' spring within half to double. Then it was
+tested once on nudges from two fresh waves it had never seen.
+
+**What it found.**
+- **The physical picture predicts the board well, and better than the unphysical one.** On the fresh waves its error
+  is 0.45 of today's picture's in Compress (better on all 20 nudges), 0.39 in Crouch and 0.45 standing tall. That
+  passes the bar set in advance (at most half), which no earlier picture passed in Compress. The margin is small.
+- **To fit, the water has to change in the same places in every stance and speed.** The roll the board gets from
+  turning is much weaker than the table says (pinned at a quarter everywhere), and the yaw the water gives from sliding
+  is much stronger (pinned at four times in most). Those numbers sit on the limits, so they say where the picture is
+  wrong more than how wrong.
+- **A balance built on that picture is not one to ride yet.** On the models it would lean into the turn faster, but
+  it would swing the board the wrong way harder first (about 20°/s against today's 11–16°/s in Compress), the turn it
+  aims for has the tail sliding the other way, and if the real board were today's picture it would fall over at a
+  rail. It does calm the wobble on the board's measured response, where today's balance lets it grow.
+
+**Nothing was changed in the game**, nothing was built and nothing is served. What this suggests, each needing a
+decision: (1) the picture can now be trusted as a prediction of the board on straight rides, so it is the right one
+to measure the turn against next (nudges in the turn); (2) the balance's own aim and gains have to be redesigned on it,
+rather than taking today's recipe unchanged, because today's recipe turns the board the wrong way first on any picture
+tried so far.
+
+## 8. What I could not settle
+
+- **Whether the pass holds on more waves.** The 5–95 % interval reaches 0.498; 20 Compress nudges, 3 of them below
+  8.7 m/s. A third fresh seed would say.
+- **What the binding bounds mean.** The bound test shows that when the board lies outside the box in two terms, four
+  others go to their bounds too. So `yawK`'s floor, `slipN`'s ceiling and `rateN`'s floor locate the picture's missing
+  structure (3.6e's term table points at the rider's yaw coupling through the feet and the board's lighter roll, both
+  held here at their physical values) without measuring it. A picture that frees the feet's lever or the roll inertia
+  inside physical bounds is the next model-only test.
+- **The rail.** Every nudge was at rail 0, so nothing here measures the picture on a rail, and 3.6m's rule carries the
+  straight-ride multipliers to every rail. Check 2's failures are all at the 12° cap; whether the refit picture or
+  today's is nearer the board on a rail is open (Codex's turn nudges would say; 3.6m ran them).
+- **Heave and pitch** cannot be identified from straight nudges (no linear coupling at rail 0): R3 would need nudges
+  on a rail.
+- **Why the designs turn the wrong way harder.** The gains' slip terms change sign on the refit picture; whether that
+  is the picture's yaw-per-slip at its ×4 ceiling or the design recipe itself is not separated here.
+
+## 9. Where everything is, and how to recompute it
+
+- **Raw runs** (session scratchpad): `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36n/`:
+  `heldout/big_s{6,7}.jsonl` (the held-out twins, whole, with `status.txt`), `known/`, `fit/` (the frozen fits as run),
+  `heldread/` (the read), `devheld/` (the reader's test on seeds 4–5), `design/`, `bin/` (every bundle, `sha1.txt`).
+  The fitting set is `scratchpad/36d/twins/` (3.6d, archived in `../response/runs/twins.tar.gz`) and
+  `scratchpad/36e/heldout/` (3.6e, `../board-fit/runs/heldout.tar.gz`).
+- **Archived here:** `runs/heldout.tar.gz` (seeds 6–7 whole, 18 MB).
+- **The scripts** (bundle with `npx rolldown <file>.ts -o <out>.mjs --format esm --platform node`, then prepend
+  `globalThis.location = { search: '' };`):
+  - `run.sh <probe bundle> <out dir> <seed>`: one held-out run;
+  - `known.mjs <stance script> <out.json> <3.6e fit dir> <3.6e fit-ltv dir> <data dir>…`: the control;
+  - `refit.mjs <stance script> <out dir> <3.6e fit dir> <3.6e fit-ltv dir> <data dir>…`: the fits;
+  - `heldout.mjs <fit dir> <3.6e fit dir> <3.6e fit-ltv dir> <held-out dir> <out dir>`: the read;
+  - `design/designs.mjs <out prefix>`, `design/gate.mjs <3.6l cand.json> <out prefix>` and `design/s0.mjs <twins dir>`,
+    each with `PICTURE_DIR=<fit dir> PICTURE=R1|R2|R3`: the design check (`cand.json` is 3.6l's,
+    `scratchpad/36l/cand.json`).
+- **The results:** `results/known/`, `results/fit/` (frozen, `sha1.txt`), `results/heldout/`, `results/design/`,
+  `results/dev/`.
