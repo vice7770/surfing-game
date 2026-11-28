@@ -2,7 +2,7 @@
 
 *From the Claude coordinator (Opus 5.5), surfer track, 2026-11-28.*
 
-> **Status:** planned with Vicente on 2026-11-28. He chose option B on How the Surfer Moves ("Plan option B", about 19:00 UTC) and took every recommendation in two rounds of questions ("Use all recommended", twice). **Not started:** it starts on his word.
+> **Status:** planned with Vicente on 2026-11-28. He chose option B on How the Surfer Moves ("Plan option B", about 19:00 UTC) and took every recommendation in two rounds of questions ("Use all recommended", twice). He then said **"Yes, start 3.6m"** at about 19:37 UTC. One Opus builder at xhigh runs it from this commit.
 
 ## The owner's question
 
