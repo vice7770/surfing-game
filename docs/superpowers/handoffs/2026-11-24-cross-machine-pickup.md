@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 22:10 UTC.**
+- **Status, 2026-11-28, about 21:40 UTC.**
   - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
