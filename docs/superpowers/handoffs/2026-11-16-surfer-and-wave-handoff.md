@@ -16,6 +16,23 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    because the center of gravity is supposed to do that."* **100 %, not "fewer".** Tall may legitimately fall.
 6. Their test spot is **Canyon with `?canyonWaves=true`**, spilling waves. Not the pool.
 7. Two parallel tracks (surfer + wave), **one agent each**, model `opus`, effort by difficulty.
+8. **The coordinator plans and runs the surfer rounds itself** (2026-11-28, until he says otherwise).
+   - **His words:**
+     - "can you continue planning future fixes without my intervention, and just test with the system you already have in place";
+     - then: "you are doing good job at planning, plan yourself and continue with this tests into you are hapy with the solution".
+   - **How it works:** the coordinator plans each round itself. Each round is judged by the system in place:
+     - the stability report, its baseline and its regression rule;
+     - the bots riding his way;
+     - the round's own gate and pass lines.
+
+     It goes on until the coordinator is satisfied with the solution.
+   - **Still his:**
+     - his feel ride (rule 3);
+     - any change to a default or to the baseline;
+     - a merge;
+     - a widened bound;
+     - a new motor.
+   - **Passing arms** stay behind their switches, off by default, and are served for his ride.
 
 ## Surfer track — where it actually is
 

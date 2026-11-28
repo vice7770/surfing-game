@@ -4,7 +4,25 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 19:40 UTC.**
+- **Status, 2026-11-28, about 19:50 UTC.**
+  - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8).
+    - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
+    - **The queue after 3.6m's review:**
+      1. **An arm passes the game's lines:** serve it on port 5177. 3.6n is then the lean's pace on the measured picture: 3.6l's candidates rebuilt with the fitted picture, stacked on the passing arm, with the same lines plus 3.6l's lean line.
+      2. **An arm passes the gate but not the game's lines:** 3.6n reads the failing line from 3.6m's own rows and builds one targeted fix, or moves on.
+      3. **The gate stops 3.6m:** 3.6n is the physical refit. That is his round-1 fallback:
+         - all five seeds, with the multipliers bounded;
+         - the body held at its measured value (3.6g);
+         - fresh seeds 6–7 as the held-out test;
+         - then 3.6m's gate and lines.
+      4. **If the picture route closes:** the falls after the steer, starting from rows already measured.
+
+      **Not taken on alone:** Crouch's knee strength (a bound), the water's deep-rail mode (no sourced law, 3.6k) and the wave track.
+    - **The budget:**
+      - one builder at a time;
+      - no new round once the weekly limit reaches 80 % (42 % at 19:30 UTC; it resets on 2026-12-01 at 14:00 UTC);
+      - each builder stops at 80 % of its 5-hour window;
+      - a pause with nothing running gets a one-shot resume after the window resets.
   - **Vicente's ride verdict (2026-11-25).**
     - He rode the ride build his way: Compress from 0.1–0.3 s after the stand, the trim fully forward from the stand and released once moving, and the stick centred after turns. He likes the stability.
     - On Canyon's big swell he did not fall, and could turn and ride the wave a bit.
@@ -415,6 +433,7 @@ Every switch is opt-in, pinned off online, and byte-identical when off. The Cany
 | 2026-11-23 | "Yes, build them" | Build the low-speed settings from the game's own board. |
 | 2026-11-23 | "Equivalent-speed table" | Phase 2's design. |
 | 2026-11-23 | "Build the tapered table" | Phase 3's design. |
+| 2026-11-28 | "can you continue planning future fixes without my intervention, and just test with the system you already have in place"; "plan yourself and continue with this tests into you are hapy with the solution" | The coordinator plans and runs the surfer rounds itself, judged by the system in place, until it is satisfied (handoff rule 8). |
 
 **Standing rulings:**
 - The turn is not to be limited.
@@ -423,6 +442,7 @@ Every switch is opt-in, pinned off online, and byte-identical when off. The Cany
 - No PRs.
 - Merge only on his word.
 - He rides holding Compress (R2) from 0.1–0.3 s after standing, so every fall measurement needs a drive that rides his way.
+- The coordinator plans and runs the surfer rounds itself (2026-11-28). His feel ride, defaults, the baseline, merges, bounds and motors stay his.
 
 ## Usage
 
