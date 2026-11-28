@@ -331,7 +331,38 @@ with a weight above 0. It decides nothing (S0 matched the game in 2 of 38 sets).
 
 ## 4. Part 1 item 5: the turn nudges (reported; deciding nothing)
 
-*To be filled from the runs when they finish (§0.7).*
+*3.6d's probe rebuilt here; Canyon Big seeds 1–3, PERIODS 12, his address, knobs off; `none|compress|crouch:left|right`,
+each with its 50 twins; the steer from tS 1.0 for 1.0 s, so the kicks fall at the turn's entry (1.0 s), middle (1.5 s),
+release (2.0 s) and after it (2.5 s). Nine processes, 19:41:57–20:59:45 UTC (each 33–45 min). Read by `tools/nudges.ts`
+(§0.7), first opened 20:35:23 (Compress and tall, their three seeds complete) and 21:00:21 (all nine files; Compress's
+and tall's tables unchanged). `results/nudges-turns.md`, `nudges-turns.json`. e is 3.6e's `predErr` over the eight
+mechanical states, each picture at the kick tick's own speed, depth and rail, held there.*
+
+**Only 28 of 610 open sets can be read, because the ankle is at its limits in the turn.** Of the open sets at or above
+4 m/s, a clamp is met on a substep (3.6d's `mask` check) in 415 (68 %): the ankle's rest at its room (in 6–38 sets per
+stance and kick time), past the hip's share (5–44), the controller's own clamp (6–38), the twist past its range (4–38).
+So at the turn's entry and middle the board's answer to a nudge is not the linear one any picture predicts, by 3.6d's
+own rule. A further 108 are below 4 m/s; 6 have windows under 15 ticks; 31 fail the linearity lines.
+
+| stance (sets read) | entry 1.0 s: sets, median e_fit / e_today, fitted better | middle 1.5 s | release 2.0 s | after 2.5 s | straight rides (3.6e held-out, Big 4–5) |
+| --- | --- | --- | --- | --- | --- |
+| Compress (10) | 0 | 0 | 7: **1.94**, 0 of 7 | 3: **1.16**, 0 of 3 | 0.514, 24 of 24 |
+| the tuck (16) | 6: **0.64**, 6 of 6 (following the speed 0.66) | 5: **1 935**, 0 of 5 | 4: **40 681**, 0 of 4 | 1: 2.87, 0 of 1 | 0.443 following the speed, 24 of 24 |
+| standing tall (2) | 0 | 0 | 0 | 2: 1.11, 1 of 2 | 0.411, 30 of 31 |
+
+- **Off the rail the fit holds; on the rail it does not.** The only sets read at the turn's entry are the tuck's six,
+  kicked at a rail of 0.2° before the schedule's rail builds: there the fitted picture predicts better than today's in
+  6 of 6 (0.64), as on straight rides. Every other set read was kicked on the schedule's rail at its 12° cap (11.3° for
+  three), and there the fitted picture is worse than today's in 21 of 22: Compress 1.09–3.16 (all 10), tall 0.88 and
+  1.34, the tuck 2.9 to 5·10⁴.
+- **The tuck's lowest bin is unstable on the rail.** The tuck's sets on the rail at 4.1–5.5 m/s (bin [4, 8.5)) give
+  fitted responses that grow by three to four orders of magnitude within the 1.0 s window: the multipliers fitted on
+  straight rides, applied to the rail's corrected derivatives at 12°, make that board diverge. Today's picture stays at
+  e 0.9–1.7 there.
+- **The sets that can be read are biased** toward the rides least at their limits (slower, or after the turn); they say
+  little about the turn's apex, which is where the twist and the ankle bind.
+- Codex's caution (check the response with load and rail near the turn's entry, apex and release) is borne out: the
+  straight-ride fit does not carry onto the rail, and the apex cannot be read with linear nudges at all.
 
 ## 5. My predictions (§0.6) against the results
 
@@ -342,7 +373,7 @@ with a weight above 0. It decides nothing (S0 matched the game in 2 of 38 sets).
 | 3. check 3 is where an arm fails, the measured design leaning no faster; no arm passes (p ≈ 0.25 of one passing) | **right that nothing passes and that check 3 fails everywhere; wrong on the mechanism**: in Compress and the tuck the measured design leans faster on the fitted board and fails on the wrong-way swing |
 | 4. the fitted aim asks less slip of the same sign, within the ankle and the twist | **wrong**: the other sign in Compress and the tuck (6–8 m/s), the ankle past its range at 10 of 16 cases, the feet past their bound standing tall (the twist's aim is 0, as today's) |
 | 5. S0: the measured design better damped than today's, ζ > 0 in Compress and the tuck | **right** (+0.031 and +0.231; tall +0.095) |
-| 6. the turn nudges: the ratio worse than straight, 0.6–0.9 at the middle and release, best at entry | §4 |
+| 6. the turn nudges: the ratio worse than straight, 0.6–0.9 at the middle and release, best at entry | **right in direction, wrong in size**: best at entry (the tuck 0.64), but on the rail the fitted picture is worse than today's (Compress 1.2–1.9, the tuck 10³–10⁴), and the entry and middle are mostly unreadable (a clamp met in 68 % of sets) |
 
 ## 6. For Vicente
 
@@ -363,6 +394,10 @@ small nudges. We built that balance and tested it on the models first, as agreed
   it swings less, it leans slower. It is the same trade-off 3.6l found on today's picture.
 - **Its idea of a finished turn is impossible for your body.** For a full-stick lean it asks for the board to slide the
   other way, the ankle to bend three times past its range, or the feet to push harder than they can.
+- **The fitted picture is a straight-riding picture.** We also nudged the bots during their turns. Before the rail is
+  set, the fitted picture predicts the board better than today's; once the board is on its rail it predicts worse, and
+  in Crouch at low speed it blows up. In the middle of the turn your ankle and hips are mostly at their limits, so no
+  simple picture can be checked there at all.
 - **One good sign:** on the board's measured response the new balance calmed the swing in all three stances, where
   today's lets it grow. That test has matched the game rarely, so it is a hint, not a result.
 
@@ -395,6 +430,12 @@ physical, tested on fresh seeds — and a balance designed on it should be check
    default, address or switch reads them, so the game is unchanged (§9). No switch was added. If the coordinator prefers
    `src` untouched by a round that stopped at the gate, the three files revert cleanly (`git diff 550cb6da -- src`).
 
+8. **The turn nudges** (§4): 28 of 610 open sets readable (a clamp met in 68 %: the ankle at its room, past the
+   hip's share, the controller's clamp, the twist past its range). Off the rail (the tuck at entry, rail 0.2°) the fit
+   holds (0.64, 6 of 6); on the rail (11.3–12°) it is worse than today's in 21 of 22 sets, and the tuck's lowest bin
+   diverges on the rail (10³–10⁴). "Every rail takes the same multipliers" is wrong for that bin, and a refit (3.6n)
+   needs rail and load in its data, as Codex said.
+
 ### The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`)
 
 No function, line or switch in the chain changed: the walk from the pad to the board stands. The options change:
@@ -411,6 +452,9 @@ No function, line or switch in the chain changed: the walk from the pad to the b
   - its finished turn asks for slip of the other sign, the ankle past its range or the feet past their bound;
   - a hint: on the board's measured response (S0) its swing is damped (+0.03 / +0.23 / +0.10 against −0.05 / −0.01 /
     −0.08).
+  - nudged in the bots' turns, the fitted picture beats today's only before the rail is set; on the rail it is worse in
+    21 of 22 readable nudges, and most nudges in the turn cannot be read because the ankle and the twist are at their
+    limits.
 - **The B card's "Risk"** ("That model still left about half the error") → add: "and its numbers are not physical: 3.6m
   found a balance cannot be designed on them as they stand".
 - **The closing paragraph** ("The coordinator recommends B next. It waits for your word.") → "3.6m tested B on the
@@ -428,7 +472,9 @@ The stability README and its baselines do not change (§9).
   are, bounds included. A floor on the bound inertias, or a different depth rule at 0.195 m, might remove the failed
   knots and the 10⁸ rad/s modes; that is a new registration, not an amendment, and it changes the picture the fit
   measured.
-- **Which picture is nearer the game in a turn.** The turn nudges (§4) read the open-loop error only.
+- **Which picture is nearer the game at the turn's apex.** The turn nudges (§4) can read only 28 of 610 sets, because the
+  ankle and the twist are at their limits there; the apex needs a nonlinear read (or nudges sized to stay off the
+  clamps), not 3.6d's linear one.
 - **The slow divergence of today's design on the fitted board** is a property of the fitted picture; the game's closed
   twins show no such divergence over 1.5 s (3.6e Q3's envelope ratio 0.91 in Compress), so it is more evidence that the
   fitted picture is wrong at low frequency, not that the game hides one.
