@@ -271,4 +271,63 @@ row. The pilot's own output records the time it was opened.
 | **22:07:56** | **part 2 of the pre-registration**, before any pilot count, fitting row or held-out byte | `2ca9e524` |
 | 22:08:06 | `auto.sh` started (waiting for the pilot) | — |
 | 22:09:05 | the tools' type annotations (`tsc --strict` clean; every bundle byte-identical) | `ed5b4a12` |
-| (this commit) | `auto2.sh`: once the fitting runs exit, it computes the known-plant control, the fits, the game's slip and the design check without reading them; they are read in §0's order (the control first) | |
+| **22:09:58** | `auto2.sh`: once the fitting runs exit, it computes the known-plant control, the fits, the game's slip and the design check without reading them; they are read in §0's order (the control first); started 22:10:00 | `14890e1f` |
+| 22:40:29–22:41:34 | the three pilot processes exit 0 (2 882–2 941 s) | — |
+| **22:41:38** | **the pilot first opened**, by the committed `pilot.mjs` through `auto.sh` (with the identity control); the rule picks δ × ¼, W = 20 | — |
+| 22:41:39 | `auto.sh` queues the fitting runs (seeds 2–3) and the held-out runs (seeds 8–9) at δ × ¼ | — |
+| (this commit) | the pilot's result (§1) | |
+
+---
+
+## 1. The pilot: readable rail nudges (Part 1)
+
+*Input: 3.6q's probe (`rail-probe.mjs`, sha1 `e7e70af4…`), Canyon Big seed 1, PERIODS 12, HOLD 5, his address, knobs off;
+`<stance>:left|right|long` each with its open twins at δ × 1, ½ and ¼ (δ_a 0.005 rad, δ_t 1 N·m); 3.6d's checks with
+the mask and the linearity read on the window only. A rail set: the schedule's rail at the kick tick ≥ 8° (all 156 at
+11.2–12°, median 12°, the cap) and ≥ 4 m/s. Read once at 22:41:38 UTC by the committed reader. `results/pilot/`.*
+
+**The identity control passes:** the base rides' `f` rows of `<stance>:left|right` are 3.6m's, 5 698 of 5 698 identical,
+and every open kick row at scale 1 is 3.6m's in every field, 1 950 of 1 950 (none missing). So the probe's additions
+change nothing it already had.
+
+**The readable fraction of the rail sets** (Big seed 1; readable / rail sets):
+
+| δ scale, W | all | Compress | the tuck | tall | the turn (left, right) | the held turn | off the rail (beside) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1, 60 (3.6m's) | 4 / 156 (3 %) | 3 / 46 | 1 / 46 | 0 / 64 | 4 / 104 | 0 / 52 | 7 / 72 |
+| ½, 60 | 6 (4 %) | 4 | 2 | 0 | 5 | 1 | 3 |
+| ¼, 60 | 11 (7 %) | 8 | 3 | 0 | 9 | 2 | 5 |
+| 1, 30 | 17 (11 %) | 6 | 6 | 5 | 14 | 3 | 34 |
+| ½, 30 | 21 (13 %) | 11 | 4 | 6 | 17 | 4 | 34 |
+| ¼, 30 | 33 (21 %) | 16 | 11 | 6 | 26 | 7 | 40 |
+| 1, 20 | 30 (19 %) | 12 | 11 | 7 | 26 | 4 | 54 |
+| ½, 20 | 37 (24 %) | 17 | 10 | 10 | 32 | 5 | 60 |
+| **¼, 20** | **45 / 156 (28.8 %)** | **22 / 46 (48 %)** | **14 / 46 (30 %)** | **9 / 64 (14 %)** | 36 / 104 (35 %) | 9 / 52 (17 %) | 63 / 72 (88 %) |
+
+**Why the rail sets are not read** (per setting, `results/pilot/pilot.md`): 14 of 156 fall within 15 ticks; then **the
+mask stops 114 / 96 / 84 sets at W 60 / 30 / 20, the same at every kick size**, and the linearity 24 → 17 at W 60 and
+28 → 13 at W 20 as the kick shrinks from 1 to ¼.
+
+**The clamps are the base's own, met after the kick, not at it.** In every set the mask stops, the base itself meets
+the clamp inside the window (the only twin-only bit is 64, the kicked twist past its limit, in 3 of tall's sets at
+scale 1). On the kick frame the base is rarely at it: in Compress at (¼, 20) the rest at the room (bit 1) is met in 8
+sets and the base is at it on the kick frame in 0; past the hip's share (bit 2) 12 and 2; the twist past its range
+(16) 6 and 0; the controller's clamp (32) 8 and 0. Standing tall meets the most (bits 1, 2, 16 and 32 in 30–34 of its
+rail sets at W 20; the base at bit 1 or 2 on the kick frame in 12–14). So **a smaller kick cannot clear a mask**: the
+base rides into its limits during the turn whatever the twin does; only a shorter window leaves them out, and a smaller
+kick helps only the linearity.
+
+**The rule's result: δ × ¼ (δ_a 1.25 × 10⁻³ rad, δ_t 0.25 N·m), W = 20 ticks (0.33 s), 28.8 % — below the brief's 40 %
+line, above its 20 % stop.** The round goes on, labelled so. The read window is shorter than one period of the 2.5 Hz
+swing (24 ticks), and the readable rail sets of seed 1 are all at 8.6–11.7 m/s and 11.2–12° (every readable set's
+window is the full 20 ticks).
+
+**My pilot predictions (§0.5) against this:**
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the identity holds | **held** (bit for bit) |
+| 2 | the base is at its clamps on the kick frame, so a smaller kick gains ≤ 5 points | **half right:** the clamps are the base's own and a smaller kick clears none of them, but the base is rarely at them on the kick frame (it rides into them later); the smaller kick gains 4–10 points, all through the linearity |
+| 3 | a shorter window gains 5–15 points | **wrong in size:** 22 points at δ × ¼ (7 % → 29 %), 16 at δ × 1 |
+| 4 | the held turn reads more often than the turn | **wrong:** 17 % against 35 % at the chosen setting; the held turn's kicks at 2.0–2.5 s meet the clamps most |
+| 5 | no setting reaches 40 %; the best 20–35 % at W 20 or 30; P(stop) 0.25 | **held:** the best is 28.8 % at (¼, 20) |

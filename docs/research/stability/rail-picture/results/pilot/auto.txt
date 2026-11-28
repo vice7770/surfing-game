@@ -1,0 +1,4 @@
+22:08:06 waiting for the pilot
+22:41:38 the pilot read starts
+22:41:39 the pilot read done: scale 0.25 (below the 40 % line (the highest fraction, at least 20 %) [0.25, 20] {'fSame': 5698, 'fDiff': 0, 'kSame': 1950, 'kDiff': 0, 'kMissing': 0, 'pass': True})
+22:41:39 seed 2 crouch: start at scale 0.25 with 3 game processes running (3 of mine)
