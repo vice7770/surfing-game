@@ -359,3 +359,134 @@ going (+7 to +10° more heading by tS 3.0) and brings the climb and the fall 0.6
 not too fast. A quicker return is untested here; the shipped 1.4 rad/s is `LEAN_IN_RATE`'s own derivation from the
 feet's torque bound, and a faster one would be a change to that derivation, not a shape within it. The falls after the steer are set by the state the steer leaves the
 body in at E (moving in, on a larger swing), not by what the reference does after E.
+
+## 4. The switch-off controls (no switch; `CLAUDE.md`'s stability rule)
+
+- **The quick report:** `npm run report:stability -- --mode quick --jobs 2`, 21:44–22:05 UTC, 20.6 min, exit 0.
+  - 26 of 26 ride lines identical to `baseline-quick.json`, in every field.
+  - 0 regressions, 0 improvements.
+- **The full report:** FULL_RESULT
+- **The Canyon byte check** (`m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, fresh
+  state): BYTE_RESULT
+- **Type check and tests:**
+  - `npx tsc -b` clean.
+  - The switch's unit test passes: 1 of 1 (`npx vitest run src/game/PhysicalMode.test.ts -t afterSteer`).
+  - The gain lock passes: `npx vitest run src/physics/stabilityGains`, 5 of 5, its file untouched.
+- **Every probe process printed `afterSteer` back** as asked (`built` rows: `"afterSteer":{"asked":"body","built":"body"}`,
+  and likewise `pace`).
+- **The arms leave every ride identical to off before tS 2.0:** 260 of 260 rides, both arms, in the fields `screen.py`
+  compares.
+
+## 5. The predictions (§2.5) against the result
+
+| prediction | result |
+| --- | --- |
+| 1. Both arms identical to off before tS 2.0; lines 3 and 4's course means 0 | **Held**: 260 of 260 for both; the falls during the steer identical (29 / 12 / 15); the straight rides identical |
+| 2. `body`: carried-on falls cut by a third to a half, 1–3 turned early; pooled 23–27; line 2 not met; line 4 at risk | **Wrong in direction.** Pooled 34 (worse). The carried-on falls came 0.09 s sooner (median; 10 of 16 sooner), not fewer. Line 2 not met, and line 4(a) failed (−0.3 to −1.1°), as at risk |
+| 3. `pace`: pooled 30–36; more early falls and tall falls; line 4 met | Pooled 34, in range. But the falls did not turn early: the carried-on falls came 0.69 s sooner (15 of 16). Tall falls after the steer unchanged (14), with one tall regression. Line 4 failed standing tall (−1.42°) and held in Compress and Crouch |
+| 4. Nothing passes; `body` closest; regressions `body` 1–4, `pace` 3–8 | Nothing passes. The closest rule ties (34 / 34). Regressions 4 and **12** (`pace` above its range) |
+
+**What I could not settle.**
+- **The release state.** The rows say the body is headed in at the release, on a larger swing. They do not say which
+  lever inside this round's scope could change that state without changing the steer. The weights and the feed-forward
+  act during the steer too, where the lines forbid harm.
+- **The held turn and the release offsets** with either arm were not run.
+- **The test wave's paddle-in falls after the steer** (Codex's C8, two of them with no sampled crossing) are not
+  explained further. Under `pace` two come sooner (3.65 → 2.82 s, 3.10 → 2.68 s). Under `body` two come later and one
+  sooner (3.10 → 3.32, 3.30 → 3.58, 3.65 → 3.52 s).
+- **No direct wave-position field.** The rows have no height on the face or distance ahead of the crest.
+
+## 6. For Vicente
+
+- **What throws you after the steer.** The trouble starts before you let go. In the deep turns that fall after the
+  steer, when you centre the stick your body is still falling into the turn, because of the board's wobble during the
+  turn. To catch you the board turns harder up the face. You run out of speed on the face, and you and the board tip
+  over together, slowly, into the turn. A few of these falls are just a wave that runs out under everyone, even going
+  straight.
+- **What I tried.** Two ways of letting the lean come back more gently when you centre the stick:
+  - the lean waits for your body;
+  - the lean comes back at half speed.
+
+  Both made it worse. You fell sooner after the turn, about as often or more, and some turns that used to last fell
+  (4 with the first, 12 with the second).
+- **What it means.** How fast the lean comes back is not the problem. The fall after the turn is set during the turn,
+  by the same wobble that throws you as you steer. Fixing that wobble is what the other rounds (the measured board and
+  the rail) are about.
+- **Nothing changed in the game.** Both tries sit behind a switch that is off. There is nothing new to ride from this
+  round.
+
+## 7. Findings for the coordinator
+
+1. **The falls after the steer are the steer's swing, finished later** (§1, §3).
+   - Pooled over the line's three places, the 32 falls are:
+     - 5 the wave's (`big:s1:w6`, where the straight twins fall too);
+     - 2 escapes that began in the steer;
+     - 10 early (the swing carried past the release, the board rolling flat under a leant body);
+     - 15 carried on (a run-on up the face, then a slow, loaded roll-over at 2–5 m/s with bank ≈ roll ≈ 50–55°).
+   - On the carried-on falls the body is already moving in at E (cSA +0.18 to +0.35 m/s against −0.09), on a larger swing
+     (yaw range over the steer's last 0.5 s 140 against 80 deg/s).
+   - It passes the falling reference only at E+0.13 s.
+   - This fits 3.6i's `c3`, which took the falls during the steer from 29 to 1 and moved the falls after it from 18 to 25.
+     A fix that keeps him up through a swinging steer leaves him moving in at E.
+2. **Part 1's causal reading is corrected by the `body` arm** (§3.1).
+   - I wrote that the reference's 1.4 rad/s return outruns the body and the feet's catch drives the run-on.
+   - Capping the lead left the peak bank and the course unchanged (47.0 → 47.1°, +43.5 → +40.4°).
+   - The lead is a consequence. §1.4's paragraph stands as first written, with this section's correction after it.
+3. **The lean asked's return is not a lever.** Slower in either form, every fall after the steer that changed came
+   sooner (§3.2). A faster return would change `LEAN_IN_RATE`'s derivation, which is outside this round's scope.
+4. **The final roll-over is the slow-board regime.** Board and body roll together with the ankle within ±0.14 rad and
+   `tR` ≈ 0. The shipped design has no plant below 5 m/s (3.6a). Survivors begin the same roll-over once under 4 m/s
+   (the named survivor at tS 4.6–4.9).
+5. **The pooled line counts Compress twice.** On Big `hisway:left|right` is identical to `compress:left|right` in every
+   frame (24 of 24 caught rides, off), so the pooled 32 holds 7 duplicated falls. A future line could drop `hisway` on
+   Big or count it once.
+6. **Next, if this track continues here:** the release state is set by the swing during the steer, so the falls after
+   the steer belong with the swing's rounds (3.6m/n/o/q's picture, or 3.6i's N2 notch), measured with this round's
+   kinds. Fixing the release on its own is not supported by these rows.
+
+### The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+- **The `prepareBank()` row** ("It is eased in at no more than 1.4 rad/s (LEAN_IN_RATE), giving leanAsked"):
+  - Add that it comes back out at the same 1.4 rad/s once the stick is centred.
+  - The off switch `?afterSteer=body|pace` (branch `claude/after-steer`, not merged) is described only as a switch tested
+    and failed. Neither form is accepted, so the main description does not change.
+- **The function line:** `prepareBank()` is cited as `AttachedRider.ts:3864` (from `a1f22e33`). It is at 3898 on
+  `claude/lean-speed` `7c1f4198`. On this branch it is at **3944**: 46 lines land above it (the option's note, the
+  AFTER_STEER_LEAD constant, two fields and `afterSteerLean`). The line moves only if the branch merges.
+- **The options paragraph** ("…3.6q now measures the board on the rail, and 3.6p tests a fix for the falls after the
+  steer"): replace the 3.6p clause with its result. The falls after the steer are the steer's swing finished later.
+  Holding the lean back after the steer, either way, made them come sooner; nothing changed in the game.
+- **The measured problems:** add the falls after the steer, switch off, by kind. On the bench, 18 of 47 balance falls,
+  of 32 pooled with his way and the release: 5 the wave's, 2 begun in the steer, 10 early, 15 carried on up the face
+  and over at low speed. Add the release state that sets them (the body moving in at E on a larger swing).
+- **Any published copy of the page** is republished from the file after these edits.
+
+## 8. Where everything is
+
+- **The work order:** `BRIEF.md`.
+- **Part 1's reader:** `after.py` (with `tools/rows.py`); its tables are `results/part1.md`.
+- **The per-arm kinds:** `results/body-kinds.md` and `results/pace-kinds.md` (`after.py --dir`).
+- **The screening:** `screen.py` → `results/screen.md`; line 4 is 3.6j's `line4.py` → `results/line4.md`.
+- **The probe and the harness:** `after-probe.ts`, `run.py` and `measure.sh`.
+- **Raw runs** (session scratchpad `36p/`):
+  - `scr/body`, `scr/pace` (the screening);
+  - `quick/`, `full/` (the switch-off reports);
+  - `byte/`;
+  - `bin/` (the bundles: `after-probe.mjs` sha1 `3d875153…`, `stability-report.mjs` `5cfc032e…`,
+    `stability-ride.mjs` `1a77a2cb…`).
+- **The switch:** `src/game/PhysicalMode.ts` `afterSteerSwitch`, `src/physics/AttachedRider.ts` `afterSteerLean` and
+  `AFTER_STEER_LEAD`, `src/main.ts`'s pin, `scripts/stability-ride.ts`'s `RIDER_KEYS`.
+
+### The order of the round (UTC, 2026-11-28)
+
+| time | what | commit |
+| --- | --- | --- |
+| 19:52–20:15 | the brief and the prior work read; Part 1 from saved rows | — |
+| 20:16 | **Part 1 committed and pushed** before any game run | `ccfa6c29` |
+| 20:16–20:21 | the switch built; the readers; tsc and the named tests | — |
+| 20:21 | **the pre-registration, the switch and the readers** | `2b3614d4` |
+| 20:25–21:43 | the screening, `body` then `pace` (2 processes at a time; the machine was at 8–11 game processes from other builders) | — |
+| 21:05 | `body` read | `3aa4b75e` (21:09) |
+| 21:44 | `pace` read | `018ec92f` (21:45) |
+| 21:44–22:05 | the quick report with no switch | — |
+| 22:05– | the full report with no switch; then the Canyon byte check | this commit |
