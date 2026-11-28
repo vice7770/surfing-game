@@ -213,8 +213,8 @@ weights, the 0.1 s senses, the muscles and the limits unchanged; the bench's ful
    from 0.05 to 129 times today's (‖K‖₂). Of the 408 designs 6 fail and 300 are ill-conditioned by the registered rule
    (§1 of `results/designs.md`).
 2. **The measured design does not settle on today's picture** (check 2) at 10 of 12 points: its loop's least damping is
-   −0.02 to −0.30 at rail 0 at 6–8 m/s and −0.5 to −1 at the 12° cap. It settles only at 9.5 m/s standing tall and in the
-   tuck. **And today's design does not settle on the fitted picture** either: at 6–8 m/s in every stance its loop has a
+   −0.02 to −0.30 at rail 0 at 6–8 m/s standing tall and in Compress and at 6 m/s in the tuck, and −0.14 to −1 at the
+   12° cap at 6–8 m/s in every stance (and in Compress at 9.5). It settles only at 9.5 m/s standing tall and in the tuck. **And today's design does not settle on the fitted picture** either: at 6–8 m/s in every stance its loop has a
    slow real divergence (0.16–1.63 /s), the body and the board leaning over together (`results/diag.md`). 3.6e's closure
    on simulated kicks did not see it, because Prony reads the 1.5–5 Hz band over 1.5 s.
 3. **On the fitted board the measured design trades lean for wrong-way swing, as today's did on its own picture**
