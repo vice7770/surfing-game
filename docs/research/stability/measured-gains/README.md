@@ -120,7 +120,8 @@ delay. It cannot pass or fail a candidate.
 | 20:03–20:19 | the registered search, three stances at once (`search.ts`), read by `combine.ts` | — |
 | 20:20:58 | the search's verdict (nothing passes); **Amendment 1** (the merit's bug) and **note 0.5** registered | `a0616361` |
 | 20:21–20:26 | note 0.5's diagnostic; Amendment 1's search (`search2.ts`); the readers `axis.mjs`, `gate.ts` | — |
-| this commit | the write-up | — |
+| 20:38:12 | the write-up | `e4388767` |
+| 20:47–21:50 | the full stability report, no switch | this commit |
 
 ## 1. The answer
 
@@ -271,7 +272,12 @@ The stability README and its baselines do not change: no `src` change.
 
 ## 7. The stability report (with no switch; `CLAUDE.md`'s rule, before review)
 
-*(Filled in below when the run completes.)*
+`npm run report:stability -- --mode full --jobs 2` on this branch (`src` and `scripts` identical to `7c1f4198`'s),
+20:47:54–21:50:01 UTC (started once the machine ran 6 game processes), 227 rides from 33 processes, build
+`&cueLater=on&plantFloor=6`: **Regressions: 0. Improvements: 0.** All **227 of 227** ride lines are identical to
+`baseline-full.json` (compared line by line as JSON); the groups' balance falls 11 / 13 / 14 / 77 (tw-catch / tw-ride /
+med / big) equal the baseline's (`results/report-full-off.md`). The quick report was not run separately: no `src` change
+was made, and its test-wave rides are among the full report's identical lines.
 
 ## 8. Where everything is
 
