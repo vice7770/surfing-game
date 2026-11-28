@@ -331,7 +331,7 @@
         - his ride on port 5177, with a second passing arm on 5178.
       - **If no arm passes,** the round stops. A physical refit would be next, on his word.
       - **Who:** one Opus builder at xhigh. It stops at 80 % of the 5-hour window.
-      - **The living doc** How the Surfer Moves is at version 6: the private page and `docs/research/new-rider/how-the-surfer-moves.html`.
+      - **The living doc** How the Surfer Moves is at version 7, the private page and `docs/research/new-rider/how-the-surfer-moves.html` (`5f0a3979`). It carries 3.6m, 3.6n and 3.6o.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
   - Read the consult log's newest entry before starting anything on the surfer track.
