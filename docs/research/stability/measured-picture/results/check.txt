@@ -1,0 +1,14 @@
+## 1. the reproduction of 3.6j `results/model-loop.txt` (off rows; ask `j`, rail 0)
+depth 0.3 speed 7.5: 2.1/-0.7/-17  12.3/9.5/7  33.5/33.4/48  26.6/28.3/43 | max ankle 0.064
+depth 0.45 speed 7: 3.0/-0.4/-7  15.7/8.3/10  37.3/24.4/38  24.9/17.6/29 | max ankle 0.130
+depth 0.3 speed 9.5: 2.6/-0.4/-12  14.7/7.9/6  36.7/24.7/32  25.7/18.4/24 | max ankle 0.108
+depth 0 speed 7.9: 1.9/-0.3/-21  11.8/9.2/4  33.2/31.3/47  27.1/26.5/42 | max ankle 0.055
+
+## 2. the replica against `PredictiveController.tick` (max |Δu| over 600 ticks; max |Δx|)
+48 runs: max |Δu| 0.00e+0, max |Δx| 0.00e+0
+
+## 3. `designOf` against `design()` (max |Δ| over Φ, Γ, K, L, Φ^N, the predictor terms)
+24 designs: max |Δ| 0.00e+0
+
+## 4. the ankle torque column (A(k_a, c_a) x − A(0, 0) x = col · T(x), on random states)
+15 states: max residual 6.99e-10

@@ -20,6 +20,7 @@
  */
 import { HEAVE_AT, N_HEAVE, boardDerivatives, lateralCompliance, twistRows, twistStateCount, type HeavePlant, type RiderBody, type TwistPlant, type YawPlant } from './rollModel';
 import { WOBBLE } from './wobbleKnobs';
+import { MEASURED_PICTURE, MEASURED_WATER, measuredMultipliers } from './measuredPicture';
 
 export type Mat = number[][];
 export const zeros = (r: number, c: number): Mat => Array.from({ length: r }, () => new Array<number>(c).fill(0));
@@ -750,6 +751,33 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
   return { y, t: { inertia: st.upper, stiffness: opts.twistStiffness ?? TWIST_STIFFNESS, damping: opts.twistDamping ?? TWIST_DAMPING } };
 }
 
+/**
+ * **Step 3.6m (`DesignWeights.picture: 'measured'`): `plantAt` with 3.6e's fitted multipliers** (`measuredPicture.ts`,
+ * `docs/research/stability/measured-picture/README.md` §0.1), applied exactly as 3.6e's `buildPlant` applied them
+ * (`board-fit/fitLib.ts`): the water's scales, the board's inertias, the body's frontal inertia and the twist's stiffness
+ * and damping through `plantAt`'s own options, then the legs' yaw inertia and the trunk's rotor scaled on the plant it
+ * returns. `opts` are the shipped call's (the rider body, the floor, the ladder, the rail); with every multiplier 1 the
+ * plant is that call's, bit for bit (`measuredPicture.test.ts`).
+ */
+export function measuredPlantAt(speed: number, depth: number, opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean },
+  table: typeof MEASURED_PICTURE = MEASURED_PICTURE): { y: YawPlant; t: TwistPlant } {
+  const m = measuredMultipliers(speed, depth, table);
+  const deep = opts.stanceDeep ?? true;
+  const st = stanceAt(depth, deep);
+  const bi = boardInertiaAt(speed);
+  const scales = MEASURED_WATER.map((k) => m[k]);
+  // His two-body rider takes the sourced frontal inertia (as `plantAt`'s `body: true` reads it) times `J`; any other
+  // rider body passes through unchanged.
+  const body = opts.body === true ? bodyInertiaAt(73, depth, st.height, deep) * m.J : opts.body;
+  const { y, t } = plantAt(speed, depth, {
+    rail: opts.rail ?? 0, ...(body !== undefined ? { body } : {}), ...(opts.plantFloor !== undefined ? { plantFloor: opts.plantFloor } : {}), stanceDeep: deep,
+    scales, rollInertia: bi.roll * m.Ix, yawInertia: bi.yaw * m.Iz, twistStiffness: TWIST_STIFFNESS * m.kt, twistDamping: TWIST_DAMPING * m.ct,
+  });
+  y.riderYawInertia *= m.lower;
+  t.inertia *= m.upper;
+  return { y, t };
+}
+
 /** The design's weights: LQR (Bryson's scales of the state and the commands, ρ) and the filter's noises. */
 export interface DesignWeights {
   /** The largest acceptable state, [φ, φ̇, θ, θ̇, r, β, θ_t, ω_u] (rad, rad/s). */
@@ -1007,6 +1035,14 @@ export interface DesignWeights {
    * design as it ships, bit for bit (and the cache's key, which `JSON.stringify` builds, is the shipped one).
    */
   turnFree?: boolean;
+  /**
+   * **The measured picture** (step 3.6m; `docs/research/stability/measured-picture/README.md`): the plant every design is
+   * built on is 3.6e's fit of the board's measured response to small nudges (`measuredPlantAt`, `measuredPicture.ts`)
+   * instead of `plantAt`'s. Every weight, the delay, the lag and the commands are unchanged; only the plant changes, so
+   * the filter, the prediction and the gains change with it. Omitted (and omitted by default): the shipped plant, and
+   * the cache's key the shipped one. It does not combine with `heaveSense` or `plantSpeed`, which no address of his sets.
+   */
+  picture?: 'measured';
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1523,7 +1559,9 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     // Step 3.5w: the equivalent speed is a plant too: the water's tables read at v_eq, through the same weights the
     // cache's key carries. Omitted, `plantAt` reads every table at `speed`, exactly as it did.
     const face: { tableSpeed: number } | undefined = w.plantSpeed !== undefined ? { tableSpeed: equivalentSpeed(speed, w.plantSpeed) } : undefined;
-    const { y, t } = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+    // Step 3.6m (`picture: 'measured'`): 3.6e's fitted multipliers on the same call. Omitted, the shipped call below.
+    const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
