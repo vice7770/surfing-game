@@ -529,3 +529,29 @@ UTC, 227 rides from 33 processes, build `&cueLater=on&plantFloor=6`: **Regressio
 227** ride lines are identical to `baseline-full.json` (compared line by line as JSON); the groups' balance falls 11 / 13
 / 14 / 77 (tw-catch / tw-ride / med / big) equal the baseline's (`results/report-full-off.md`). The quick report was not
 run separately: no `src` change was made, and its 26 test-wave rides are among the full report's identical lines.
+
+## 12. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 17:10 UTC)
+
+*Checked with the coordinator's own code against the raw rows (`cand.json`, `lp.json`, the report's `rides.jsonl`) and `src`. The builder's text above stands as written, except where this section corrects it.*
+
+**Confirmed.**
+- **The gate.** A reader of my own, written from §0.3's prose over `cand.json`, gives 0 of 24 for every candidate. It agrees with the stored verdicts in all 12 × 24 cases, line by line. C4: 728 designs, none qualify, the fastest 1.417× at × [2, 2, 0.5, 2, 2, 0.5]. `cand.ts`, rebuilt from this branch, reproduces `cand.json` exactly and `results/cand.md` to the byte.
+- **The harness.** `check.ts`, rebuilt from this branch: the replica equals `PredictiveController.tick` in 48 runs of 600 ticks, `designOf` equals `design()` in 24 designs, and 3.6j's rows reproduce.
+- **The fastest lean.** I stepped each stored plan at c = 1 on the balance's model built from `scheduledDesign` with his weights. Each gives the stored lean, 2.74–3.59× the shipped at +0.5 s. Each sits exactly at the shipped design's wrong-way yaw rate and heading, with the ankle at 0.25 rad, the twist at 100 N·m and the feet at 0.39–1.00 of their bound. With the ankle alone, the dual bound puts 1.5× out of reach at 6 of 12 points: tall at 9.5 m/s, Compress at 6 m/s, and the tuck at all four speeds.
+- **The measured board.** `board.ts`, rebuilt, reproduces A2's ζ (+0.279 / +0.230 / +0.169). It also reproduces the shipped control (−0.051 / −0.014 / −0.078), which is 3.6d's S0 row (`claude/board-response` `4a50e650`, its README L526).
+- **The stability report.** My own comparison of `rides.jsonl` with `baseline-full.json` finds all 227 ride lines identical.
+
+**Corrected.** C3a's extra wrong-way yaw rate at rail 0 is **20–73 deg/s**, not 37–73. The least is the tuck at 9.5 m/s (−9.2 → −29.4 deg/s). The figure 37–73 is the range of each stance's worst, which §2's table reports correctly. The correction applies to §1 item 3, §5 "Why each fails" and the hand-back.
+
+**Added by the coordinator.**
+- **The game turns the wrong way first too.** The sample is 3.6j's switch-off bench turns: Big seeds 1–3, full stick from tS 1.0, rides standing at tS 2.5. The board's heading in the world first swings away from the steer on:
+  - 20 of 20 rides standing tall, by 4.6° on average;
+  - 15 of 16 in Compress, by 3.0°;
+  - 9 of 11 in Crouch, by 1.7°.
+
+  The picture gives 4.7–6.2°, 2.0–4.0° and 0–2.3°. At +0.5 s the game's heading is back to +0.1°, +0.7° and +0.7°. So the first half second of a full-stick turn gains no heading, in the game as on the picture. The game's peak heading rate, −30 / −25 / −14 deg/s, is not compared with the model's yaw rate, which is about the leg's axis.
+- **What the picture cannot show.** The picture has no rail bite and no capsize.
+  - **C3a** takes the rail to 26–51° by +1.0 s, past the 48° bite standing tall at 8 m/s, with the body 11–22° ahead of the pull. The shipped design is at 24–34° and −3 to +14°.
+  - **The fastest plan** ends at +0.5 s with the body 32–49° in, while the board has turned −6.0° to +1.7° at 11 of 12 points.
+  - **The earlier tries.** In September the old rider's game rides that fed the reference's rate forward at full strength all fell, with the body ahead of a turn that had not built; the shapes that were not fed stayed on but turned slower than today (`docs/research/lean-in-study.md`, on its don't-retry list). C3b is that design on the new rider, and C3a is its reference without the feed-forward. 3.6i's planned lean (E2) put the body ahead of the turn and added falls.
+  - **So "about 3×" is a bound on the picture.** It is not a lean the game is known to allow. A planned lean with hard limits would need the rail's bite and the turn after +0.5 s among its limits, and option B's measured board under it.

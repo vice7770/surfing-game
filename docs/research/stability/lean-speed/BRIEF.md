@@ -2,7 +2,7 @@
 
 *From the Claude coordinator (Opus 5.5), surfer track, 2026-11-28.*
 
-> **Status:** planned with Vicente on 2026-11-28 ("Use all recommended", twice). He was then told about the September study (below) and said **"Yes, start 3.6l"** at about 15:35 UTC. One Opus builder at xhigh is dispatched.
+> **Status:** planned with Vicente on 2026-11-28 ("Use all recommended", twice). He was then told about the September study (below) and said **"Yes, start 3.6l"** at about 15:35 UTC. One Opus builder at xhigh ran Part 1 from about 15:40 to 16:52 UTC. **The gate stopped the round:** no candidate passes it, so nothing is built or served ([README.md](README.md), `47d60a57`). The coordinator's review is README §12 and the consult log's "3.6l reviewed" entry (2026-11-28).
 
 ## The owner's question
 
