@@ -84,3 +84,28 @@ candidate's row and the check that binds the best ones.
 **Reported, deciding nothing:** the least damping among the fitted loop's oscillatory modes at 1.5–4 Hz (the swing's
 band) for the best candidates and today's; one-set results (a C4 grid design passes as one set when it passes in all
 three stances and on S0).
+
+### 0.4 Amendment 1, 2026-11-28, about 20:25 UTC (a bug fix of the search's merit; the gate is unchanged)
+
+**What had been read.** The registered search (`tools/search.ts`, 3990 / 3990 / 4409 candidates for tall / Compress /
+the tuck, 20:03–20:18 UTC) and its registered reader (`tools/combine.ts` → `results/search.md`): **no candidate passes
+checks 1, 3, 4 and 5 in any stance**, so check 2 is not reached and nothing passes the gate.
+
+**The bug.** `leastDamping` reads a real mode outside the unit circle as ζ = −1 whatever its size, so a case with one
+scores check 1's margin at (−1 − 0.15) / 0.05 = −23 however unstable it is. Every tall and Compress candidate has such a
+case, so the merit was flat at −23 there and the coordinate search could not move from any start (its log: −23.000 →
+−23.000 at all ten starts).
+
+**The fix** (`tools/search2.ts`; the merit only, every check as registered): such a case's check-1 margin is
+−23 − 1000 (|z|max − 1), |z|max the fitted loop's largest modulus a tick (`glib.ts` now records it as `rF`; nothing else
+in a row changes). The coordinate search is re-run per stance from today's weights and from the five best by the new
+merit among today's and the first search's 50 entries with the fewest real-unstable cases; steps ln 2, ln 2 / 2,
+ln 2 / 4 and ln 2 / 8; at most 400 evaluations per start. A candidate it finds passing checks 1, 3, 4 and 5 goes to
+§0.3's combination and check 2 exactly as registered.
+
+### 0.5 Note, 2026-11-28, about 20:25 UTC: a diagnostic deciding nothing (`tools/diag.ts` → `results/diag.md`)
+
+Where the fitted loop's instability comes from, at the 24 cases with his weights: (a) the fitted plant open loop;
+(b) today's K as exact state feedback on it; (c) a K designed on the fitted plant as exact state feedback (is it
+stabilisable at all); (d) today's controller (check 1's own closure); (e) (c)'s K with today's filter, predictor and
+delay. It cannot pass or fail a candidate.

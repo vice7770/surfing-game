@@ -207,6 +207,8 @@ export function runOn(st: StanceName, v: number, rail: 'zero' | 'schedule', pic:
 export interface PointRow {
   v: number;
   zF: [number, number]; zP: [number, number];
+  /** The fitted loop's largest |z| at rail 0 and 12° (Amendment 1; read by the merit only). */
+  rF?: [number, number];
   runs: Record<string, { bank05: number; minYaw05: number; minHead05: number; ankle: number; twist: number; feet: number; diverged: boolean }>;
 }
 export interface StanceRow { st: StanceName; points: PointRow[] }
@@ -216,14 +218,15 @@ export function stanceRow(st: StanceName, make: Factory, withRuns = true): Stanc
   const points: PointRow[] = [];
   for (const v of SPEEDS) {
     const dz = blendOf(make, v, depth, 0), dc = blendOf(make, v, depth, CAP);
-    const zF: [number, number] = [dampingOf(fittedAt(st, v, 0), dz).damping, dampingOf(fittedAt(st, v, CAP), dc).damping];
+    const lf0 = dampingOf(fittedAt(st, v, 0), dz), lf1 = dampingOf(fittedAt(st, v, CAP), dc);
+    const zF: [number, number] = [lf0.damping, lf1.damping];
     const zP: [number, number] = [dampingOf(dz, dz).damping, dampingOf(dc, dc).damping];
     const runs: PointRow['runs'] = {};
     if (withRuns) for (const [pic, rail] of RUNKEYS) {
       const o = runOn(st, v, rail, pic, make);
       runs[`${pic}|${rail}`] = { bank05: o.m.bank['0.5'], minYaw05: o.m.minYaw05, minHead05: o.m.minHead05, ankle: o.m.clampTicks, twist: o.twistTicks, feet: o.m.overBound, diverged: o.diverged };
     }
-    points.push({ v, zF, zP, runs });
+    points.push({ v, zF, zP, rF: [lf0.maxRadius, lf1.maxRadius], runs });
   }
   return { st, points };
 }
