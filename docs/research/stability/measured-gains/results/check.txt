@@ -1,0 +1,30 @@
+# 3.6o controls
+
+1. the gain path: 96 knots; scheduledDesign(HIS) vs baseDesign vs candFactory(today's weights): max |Δ| 0 over Φ, Γ, K, Φe, Γe, L, Φ^N
+2. buildPlant with every multiplier 1 vs hisPlant: max |Δ| 0 over Φ, Γ (12 points × rail 0 and 12°)
+   tall: edges 9.2, 10.4; the knots 6/7/8 take bin 1, 9.5 takes bin 1/1/1/2
+   Compress: edges 8.7, 10.1; the knots 6/7/8 take bin 1, 9.5 takes bin 1/1/1/2
+   tuck: edges 8.5, 10; the knots 6/7/8 take bin 1, 9.5 takes bin 1/1/1/2
+3. runOn(today's picture, today's gains) vs 3.6l's run with the shipped controller: max |Δ| 0 (24 runs; θ(+0.5, +1.0), wrong way, clamp, feet, settled)
+
+4. today's gains: the loop's least damping (closedLoop, 6 ticks) on today's picture and on the fitted picture; the bench's ask on both
+
+| stance | v m/s | ζ today's picture rail 0 / 12° | ζ fitted picture rail 0 / 12° (f Hz) | fitted: largest |z| | θ(+0.5) deg today / fitted (rail 0) | min yaw rate deg/s today / fitted | min heading deg today / fitted | ankle, twist, feet ticks today / fitted (rail 0; schedule) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tall | 6 | 0.666 / 0.547 | -1.000 / 0.063 (0.00) | 1.0275 | 10.20 / 12.14 | -22.51 / -17.23 | -5.643 / -5.564 | 0,0,0 / 509,527,308 (diverged); 0,0,0 / 460,376,391 (diverged) |
+| tall | 7 | 0.689 / 0.555 | -1.000 / -1.000 (0.00) | 1.0204 | 10.29 / 13.58 | -21.86 / -15.84 | -6.172 / -4.325 | 0,0,0 / 497,492,351 (diverged); 0,0,0 / 383,378,402 (diverged) |
+| tall | 8 | 0.664 / 0.520 | -1.000 / -1.000 (0.00) | 1.0128 | 10.96 / 14.13 | -20.64 / -18.01 | -5.803 / -4.207 | 0,0,0 / 397,475,464; 0,0,0 / 228,323,462 |
+| tall | 9.5 | 0.669 / 0.477 | 0.130 / 0.142 (2.23) | 0.9746 | 11.76 / 15.91 | -16.81 / -19.15 | -4.713 / -3.822 | 0,0,0 / 0,0,0; 0,0,0 / 0,0,0 |
+| Compress | 6 | 0.684 / 0.547 | -1.000 / -0.088 (0.00) | 1.0259 | 13.23 / 19.63 | -10.34 / -8.44 | -2.002 / -1.594 | 0,0,0 / 297,487,33 (diverged); 0,0,0 / 154,361,48 (diverged) |
+| Compress | 7 | 0.681 / 0.555 | -1.000 / -1.000 (0.00) | 1.0096 | 12.21 / 14.49 | -14.79 / -10.25 | -3.747 / -2.288 | 0,0,0 / 18,325,350; 0,0,0 / 0,230,223 |
+| Compress | 8 | 0.692 / 0.535 | -1.000 / -1.000 (0.00) | 1.0027 | 12.29 / 11.26 | -15.23 / -9.98 | -3.964 / -2.053 | 0,0,0 / 0,0,9; 0,0,0 / 0,0,9 |
+| Compress | 9.5 | 0.677 / 0.531 | 0.063 / -0.167 (2.49) | 0.9884 | 13.66 / 16.49 | -12.84 / -16.75 | -3.278 / -3.022 | 0,0,0 / 0,0,0; 0,0,0 / 36,33,23 |
+| tuck | 6 | 0.673 / 0.542 | -1.000 / -0.523 (0.00) | 1.0147 | 16.49 / 10.14 | 0.00 / -6.18 | 0.000 / -1.310 | 0,0,0 / 471,418,0; 0,0,0 / 571,566,31 |
+| tuck | 7 | 0.669 / 0.557 | 0.174 / -0.254 (2.85) | 0.9891 | 14.57 / 12.76 | -7.59 / -10.98 | -1.664 / -1.942 | 0,0,0 / 0,0,0; 0,0,0 / 58,53,28 |
+| tuck | 8 | 0.675 / 0.572 | 0.082 / -0.134 (2.70) | 0.9866 | 13.89 / 10.98 | -9.53 / -11.27 | -2.327 / -1.749 | 0,0,0 / 0,0,0; 0,0,0 / 22,7,6 |
+| tuck | 9.5 | 0.681 / 0.547 | 0.115 / 0.107 (2.80) | 0.9875 | 15.57 / 18.25 | -9.22 / -11.54 | -2.198 / -1.672 | 0,0,3 / 0,0,6; 0,0,0 / 0,0,66 |
+
+   timing: three stance rows (checks 1, 3, 4, 5) in 0.76 s
+5. S0 (55 bases): today's gains ζ Compress -0.051 (40), tuck -0.014 (42), tall -0.078 (28); 3.6l: −0.051, −0.014, −0.078
+   A2's gains: Compress 0.279, tuck 0.230, tall 0.169; 3.6l: +0.279, +0.230, +0.169
+   timing: one S0 closure of every stance in 1.91 s
