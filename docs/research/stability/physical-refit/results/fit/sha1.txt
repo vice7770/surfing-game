@@ -1,0 +1,3 @@
+9e8bf2e3dcec0f4bca0fdd68ed979225a90fb1e4  fit-Compress.json
+58fe16bcb2b55f0bf6e6e80dbf468df0ae03fe28  fit-tall.json
+e307907c57e960f5f570cf7a0c7e16f69a6903fc  fit-tuck.json

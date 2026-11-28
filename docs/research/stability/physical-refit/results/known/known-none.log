@@ -1,0 +1,15 @@
+[known tall 20:17:01] bin 0 unperturbed [R1]: 35 sets, residual 7.55e-4, worst rateK 0.9922 vs 1 (rel 0.0078) PASS (23 s)
+[known tall 20:17:26] bin 0 p* [R1]: 35 sets, residual 0.001, worst rateK 2.4954 vs 2.5 (rel 0.0019) PASS (25 s)
+[known tall 20:17:55] bin 0 bound test [bound]: 35 sets, residual 0.164, worst rateK 0.2500 vs 0.1 (rel 1.5000) (reported) (29 s)
+[known tall 20:18:31] bin 0 unperturbed (R2 search) [R2]: 35 sets, residual 7.55e-4, worst rateK 0.9922 vs 1 (rel 0.0078), branch + PASS (36 s)
+[known tall 20:19:11] bin 0 p* with rateN negated (R2 search) [R2]: 35 sets, residual 8.80e-4, worst slipN 0.5010 vs 0.5 (rel 0.0020), branch rateN PASS (40 s)
+[known tall 20:19:11] bin 0 R3 identity: coupling 0, largest relative difference 2.58e-13 (rails at the kick ticks [0]); respL against 3.6e's ltvResp 0.00e+0
+[known tall 20:19:17] bin 1 unperturbed [R1]: 30 sets, residual 3.24e-4, worst rateK 0.9966 vs 1 (rel 0.0034) PASS (6 s)
+[known tall 20:19:22] bin 1 p* [R1]: 30 sets, residual 4.72e-4, worst rateK 2.4950 vs 2.5 (rel 0.0020) PASS (5 s)
+[known tall 20:19:28] bin 1 bound test [bound]: 30 sets, residual 0.182, worst rateK 0.2500 vs 0.1 (rel 1.5000) (reported) (6 s)
+[known tall 20:19:28] bin 1 R3 identity: coupling 0, largest relative difference 3.09e-13 (rails at the kick ticks [0]); respL against 3.6e's ltvResp 0.00e+0
+[known tall 20:19:34] bin 2 unperturbed [R1]: 25 sets, residual 2.71e-4, worst rateK 1.0018 vs 1 (rel 0.0018) PASS (6 s)
+[known tall 20:19:39] bin 2 p* [R1]: 25 sets, residual 4.27e-4, worst rateK 2.5041 vs 2.5 (rel 0.0017) PASS (5 s)
+[known tall 20:19:46] bin 2 bound test [bound]: 25 sets, residual 0.187, worst rateK 0.2500 vs 0.1 (rel 1.5000) (reported) (7 s)
+[known tall 20:19:46] bin 2 R3 identity: coupling 0, largest relative difference 3.33e-13 (rails at the kick ticks [0]); respL against 3.6e's ltvResp 0.00e+0
+[known tall 20:19:46] done: PASS

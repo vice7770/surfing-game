@@ -1,0 +1,15 @@
+[known Compress 20:17:08] bin 0 unperturbed [R1]: 33 sets, residual 0.001, worst rateK 0.9819 vs 1 (rel 0.0181) PASS (30 s)
+[known Compress 20:17:39] bin 0 p* [R1]: 33 sets, residual 0.001, worst rateK 2.4919 vs 2.5 (rel 0.0032) PASS (32 s)
+[known Compress 20:18:23] bin 0 bound test [bound]: 33 sets, residual 0.190, worst rateK 0.2500 vs 0.1 (rel 1.5000) (reported) (43 s)
+[known Compress 20:22:29] bin 0 unperturbed (R2 search) [R2]: 33 sets, residual 0.001, worst rateK 0.9819 vs 1 (rel 0.0181), branch + PASS (246 s)
+[known Compress 20:27:38] bin 0 p* with rollN, yawK, rateN negated (R2 search) [R2]: 33 sets, residual 0.002, worst yawY 0.5754 vs 0.6 (rel 0.0409), branch rollN,yawK,rateN PASS (309 s)
+[known Compress 20:27:38] bin 0 R3 identity: coupling 0, largest relative difference 1.31e-13 (rails at the kick ticks [0]); respL against 3.6e's ltvResp 0.00e+0
+[known Compress 20:27:54] bin 1 unperturbed [R1]: 26 sets, residual 5.39e-4, worst rateK 1.0016 vs 1 (rel 0.0016) PASS (16 s)
+[known Compress 20:28:10] bin 1 p* [R1]: 26 sets, residual 7.56e-4, worst rateK 2.4872 vs 2.5 (rel 0.0051) PASS (16 s)
+[known Compress 20:28:27] bin 1 bound test [bound]: 26 sets, residual 0.201, worst rateK 0.2500 vs 0.1 (rel 1.5000) (reported) (17 s)
+[known Compress 20:28:27] bin 1 R3 identity: coupling 0, largest relative difference 1.49e-13 (rails at the kick ticks [0]); respL against 3.6e's ltvResp 0.00e+0
+[known Compress 20:28:45] bin 2 unperturbed [R1]: 28 sets, residual 2.25e-4, worst rateK 1.0010 vs 1 (rel 0.0010) PASS (17 s)
+[known Compress 20:29:03] bin 2 p* [R1]: 28 sets, residual 4.13e-4, worst rateK 2.5038 vs 2.5 (rel 0.0015) PASS (18 s)
+[known Compress 20:29:21] bin 2 bound test [bound]: 28 sets, residual 0.200, worst rateK 0.2500 vs 0.1 (rel 1.5000) (reported) (18 s)
+[known Compress 20:29:21] bin 2 R3 identity: coupling 0, largest relative difference 1.96e-13 (rails at the kick ticks [0]); respL against 3.6e's ltvResp 0.00e+0
+[known Compress 20:29:21] done: PASS

@@ -1,0 +1,4 @@
+seed 6: start 20:16:55
+seed 7: start 20:17:11
+seed 7: exit 0 in 3587 s, done 21:16:58
+seed 6: exit 0 in 3648 s, done 21:17:43
