@@ -495,8 +495,8 @@ measured problems change:
   holding the nose — a constrained plan, not a weight — which leans on the channels the picture gets wrong.
 - The page's "Updated" line: add 3.6l's result with the branch head.
 
-The stability README and its baselines do not change: no `src` change. The full report with no switch was started at
-16:2x UTC on this branch as the dispatch asks before hand-back (§11, to be filled when it ends).
+The stability README and its baselines do not change: no `src` change. The full report with no switch ran on this branch
+before hand-back (§11): 0 regressions, every ride line identical to `baseline-full.json`.
 
 ### Still unverified
 
@@ -521,3 +521,11 @@ The stability README and its baselines do not change: no `src` change. The full 
 - **Results** (`results/`): `check.txt`, `ship.md`, `diag.md`, `lp.md`, `cand.md`, `board.md`, `extras.md`, `diagD.md`.
 - **Raw rows** in the session scratchpad's `36l/` (`ship.json`, `lp.json`, `diag.json`, `cand.json`); every table
   recomputes from the tools in seconds (the candidates in 97 s, the measured board in about a minute).
+
+## 11. The stability report (with no switch; `CLAUDE.md`'s rule, before hand-back)
+
+`npm run report:stability -- --mode full --jobs 4` on this branch (`src` identical to `402acad2`'s), 16:22:17–16:51:36
+UTC, 227 rides from 33 processes, build `&cueLater=on&plantFloor=6`: **Regressions: 0. Improvements: 0.** All **227 of
+227** ride lines are identical to `baseline-full.json` (compared line by line as JSON); the groups' balance falls 11 / 13
+/ 14 / 77 (tw-catch / tw-ride / med / big) equal the baseline's (`results/report-full-off.md`). The quick report was not
+run separately: no `src` change was made, and its 26 test-wave rides are among the full report's identical lines.
