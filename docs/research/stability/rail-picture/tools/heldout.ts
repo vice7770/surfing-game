@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Mult } from '../../board-fit/fitLib';
-import { errOf, median, multAtRail, quantile, respR } from './railLib';
+import { errOf, median, multAtRail, quantile, resp } from './railLib';
 import { filesOf, readSets, type RSetB } from './sets';
 
 const [scaleS, WS, fitDir, r1Dir, heldDir, outDir] = process.argv.slice(2);
@@ -37,9 +37,9 @@ function groupOf(s: RSetB): { m0: Mult; m12: Mult; sig: number[][]; fitted: bool
 }
 const rows: Any[] = sets.map((s) => {
   const g = groupOf(s);
-  const eQ = errOf(s, respR(s, (r) => multAtRail(g.m0, g.m12, r), s.w), g.sig);
-  const eR = errOf(s, respR(s, () => g.m0, s.w), g.sig);
-  const eT = errOf(s, respR(s, () => ({}), s.w), g.sig);
+  const eQ = errOf(s, resp(s, (r) => multAtRail(g.m0, g.m12, r), s.w), g.sig);
+  const eR = errOf(s, resp(s, () => g.m0, s.w), g.sig);
+  const eT = errOf(s, resp(s, () => ({}), s.w), g.sig);
   return { id: s.id, base: s.base, stance: s.stance, seed: s.seed, script: s.script, dir: s.dir, channel: s.channel, at: s.at, v: s.v, railDeg: s.railDeg, rail: !s.rail0, bin: s.bin, w: s.w, fitted: g.fitted, eQ, eR, eT };
 });
 const f3 = (x: number) => (Number.isFinite(x) ? x.toFixed(3) : '—');

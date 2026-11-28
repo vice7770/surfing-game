@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SPEED_FLOOR, fitSets, loadRuns, type Mult } from '../../board-fit/fitLib';
 import { respL } from '../../physical-refit/refitLib';
-import { errOf, median, multAtRail, respR, type RSet } from './railLib';
+import { errOf, median, multAtRail, resp, type RSet } from './railLib';
 import { binOfV } from './sets';
 import { EDGES, LABEL } from '../../physical-refit/refitLib';
 
@@ -31,7 +31,7 @@ for (const [script, label] of [['compress:straight', 'Compress'], ['crouch:strai
   const r1 = JSON.parse(readFileSync(join(r1Dir, `fit-${label}.json`), 'utf8'));
   const sets = all.filter((s) => s.mode === 'open' && s.script === script && s.set.pass60 && s.v >= SPEED_FLOOR);
   let dmax = 0, railMax = 0;
-  const qs: number[] = [], rs: number[] = [];
+  const qs: number[] = [], rs: number[] = [], xs: number[] = [];
   let better = 0;
   for (const s of sets) {
     const b = binOfV(s.v, EDGES[label]);
@@ -39,7 +39,11 @@ for (const [script, label] of [['compress:straight', 'Compress'], ['crouch:strai
     const m12 = g ? { ...m0, ...g.fit.m12 } : m0;
     const sig = r1.bins[b].sigma as number[][];
     const rs6 = { ...s, w: 60 } as unknown as RSet;
-    const GQ = respR(s, (r) => multAtRail(m0, m12, r), 60), GR = respL(s, r1.bins[b].R1.mult), GS = respL(s, {});
+    // Amendment 1: Q by the exact response (each tick's own speed), R1 and shipped by 3.6n's `respL`; beside, R1 and
+    // shipped by the exact response too.
+    const GQ = resp(s, (r) => multAtRail(m0, m12, r), 60), GR = respL(s, r1.bins[b].R1.mult), GS = respL(s, {});
+    const GRx = resp(s, () => r1.bins[b].R1.mult, 60), GSx = resp(s, () => ({}), 60);
+    xs.push(errOf(rs6, GRx, sig) / errOf(rs6, GSx, sig));
     for (let k = 0; k <= 60; k += 1) railMax = Math.max(railMax, Math.abs(s.kb.args.rail[8 + k] as number));
     let n = 0, d = 0;
     for (let k = 1; k <= 60; k += 1) for (let o = 0; o < 8; o += 1) { n += (GQ[k][o] - GR[k][o]) ** 2; d += GR[k][o] ** 2; }
@@ -47,8 +51,8 @@ for (const [script, label] of [['compress:straight', 'Compress'], ['crouch:strai
     const eQ = errOf(rs6, GQ, sig), eR = errOf(rs6, GR, sig), eS = errOf(rs6, GS, sig);
     qs.push(eQ / eS); rs.push(eR / eS); if (eQ < eS) better += 1;
   }
-  res[label] = { n: sets.length, railMaxDeg: (railMax * 180) / Math.PI, dmax, r1: median(rs), q: median(qs), better };
-  say(`| ${label} | ${sets.length} | ${((railMax * 180) / Math.PI).toExponential(2)} | ${dmax.toExponential(2)} | ${median(rs).toFixed(3)} | ${median(qs).toFixed(3)} | ${better} of ${sets.length} |`);
+  res[label] = { n: sets.length, railMaxDeg: (railMax * 180) / Math.PI, dmax, r1: median(rs), q: median(qs), r1exact: median(xs), better };
+  say(`| ${label} | ${sets.length} | ${((railMax * 180) / Math.PI).toExponential(2)} | ${dmax.toExponential(2)} | ${median(rs).toFixed(3)} | ${median(qs).toFixed(3)} (R1 / shipped, both exact: ${median(xs).toFixed(3)}) | ${better} of ${sets.length} |`);
 }
 void LABEL;
 writeFileSync(`${out}.md`, L.join('\n') + '\n');

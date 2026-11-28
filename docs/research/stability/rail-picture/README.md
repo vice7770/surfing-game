@@ -259,6 +259,35 @@ registered rule, and — only if the identity holds and the rule chose a setting
 most 4 of this round's processes at once and only while fewer than 8 run machine-wide. It reads no fitting or held-out
 row. The pilot's own output records the time it was opened.
 
+### 0.14 Amendment 1 (2026-11-28, committed before any fit, design or held-out number is read)
+
+**What happened.** `auto2.sh` ran the known-plant control, the three fits, the game's slip and the design check at
+23:41–23:42 UTC. I read **only the control** (`known-<stance>.md`). It fails, in each stance's lowest-speed group, for two
+reasons, neither a parameter's identifiability (so §0.7's remedy, holding a parameter, does not apply):
+1. **A bug: Compress bin 0 gives NaN.** One base ride (seed 2, wave 12, `compress:long`, kicked at 2.5 s at 4.37 m/s)
+   slows through 0 to −3.4 m/s inside its 20-tick window while the rider still stands; the plant is not defined at a
+   negative speed, and 3.6e's floor of 4 m/s was applied only at the kick tick.
+2. **The interpolation misses the known plant on the rail at 4–5 m/s.** `respR`'s bilinear Φ between 0.25 m/s and 0.5°
+   nodes is off the exact time-varying response by 1.2–4.9 × 10⁻² on the sets at 4.5–5.1 m/s (tall, the tuck and
+   Compress bin 0; 2 × 10⁻⁴–7 × 10⁻⁴ elsewhere), so the fit cannot recover the truth there (17–19 % off; residual
+   2.8 × 10⁻³–2 × 10⁻²).
+
+The fits and the design check computed then were **set aside unread** (`scratchpad/36q/superseded-unread/`); the slip
+(which reads only the base's β and is untouched by either fix) is kept, unread.
+
+**The amendment.**
+- **The speed floor applies over the whole window:** a set whose base's schedule speed is below 4 m/s (or missing) on
+  any tick m = 0 … W_s is not read (counted `slowInWindow`), in the fit, the control and the held-out read alike.
+- **The response is the exact time-varying one** (`railLib.resp` = `respExact`): the plant discretised at each tick's own
+  speed and rail, x[1] = Γ(v₀, r₀) e, x[m + 1] = Φ(v_m, r_m) x[m], depth held at the kick tick's — in the fit, the
+  control, the in-sample read, the held-out read and the off-rail control. No interpolation is left between the model
+  and the truth, so the control now tests identifiability alone; `respR`'s difference from it is still reported.
+- **The off-rail control** compares Q (exact) with R1 by 3.6n's own `respL`; it is no longer bit for bit (3.6n's
+  speed interpolation against the exact speed), so it reports the largest response difference and both medians (R1 and
+  shipped both exact, beside 3.6n's numbers). Its line becomes: Q's median ratio within 0.01 of 3.6n's 0.451 / 0.386 /
+  0.452.
+- Nothing else changes: the groups, the bounds, the starts, σ's rule, the lines, the bar and the gate.
+
 ### 0.13 The order of the round (UTC, 2026-11-28)
 
 | time | step | commit |
@@ -275,7 +304,12 @@ row. The pilot's own output records the time it was opened.
 | 22:40:29–22:41:34 | the three pilot processes exit 0 (2 882–2 941 s) | — |
 | **22:41:38** | **the pilot first opened**, by the committed `pilot.mjs` through `auto.sh` (with the identity control); the rule picks δ × ¼, W = 20 | — |
 | 22:41:39 | `auto.sh` queues the fitting runs (seeds 2–3) and the held-out runs (seeds 8–9) at δ × ¼ | — |
-| (this commit) | the pilot's result (§1) | |
+| **22:42:55** | the pilot's result (§1) | `3b2df0f0` |
+| 23:01:44–23:40:59 | the six fitting runs exit 0 (seed 2 Compress at all scales, 4 104 s; the others at δ × ¼, 1 592–1 880 s) | — |
+| 23:29–23:41 | the held-out runs start (seeds 8 Compress, tuck, tall and 9 Compress so far) | — |
+| 23:41:06–23:42:16 | `auto2.sh`: the slip, the control and the fits computed | — |
+| 23:42:18 | **the known-plant control read: it fails** (§0.14) | — |
+| (this commit) | **amendment 1** (§0.14), before any fit, design or held-out number is read | |
 
 ---
 

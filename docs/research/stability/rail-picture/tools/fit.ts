@@ -8,7 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { WATER, type Mult } from '../../board-fit/fitLib';
-import { errOf, fitRail, median, multAtRail, railParams, respR, sigmaOf, uncertaintyR } from './railLib';
+import { errOf, fitRail, median, multAtRail, railParams, resp, sigmaOf, uncertaintyR } from './railLib';
 import { prepare } from './prep';
 import { readSets } from './sets';
 
@@ -34,7 +34,7 @@ for (const g of P.groups) {
   const un = uncertaintyR(g, fit, sig);
   const ins = g.sets.map((s) => {
     const mq = (rail: number) => multAtRail(P.m0[s.bin], fit.m12, rail);
-    const eQ = errOf(s, respR(s, mq, s.w), sig), eR = errOf(s, respR(s, () => P.m0[s.bin], s.w), sig), eT = errOf(s, respR(s, () => ONE, s.w), sig);
+    const eQ = errOf(s, resp(s, mq, s.w), sig), eR = errOf(s, resp(s, () => P.m0[s.bin], s.w), sig), eT = errOf(s, resp(s, () => ONE, s.w), sig);
     return { id: s.id, bin: s.bin, at: s.at, dir: s.dir, eQ, eR, eT };
   });
   (out.groups as unknown[]).push({ bins: g.bins, n: g.sets.length, sigma: sig, mainBin: main, fit, un, inSample: ins });

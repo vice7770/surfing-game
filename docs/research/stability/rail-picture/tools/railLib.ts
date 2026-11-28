@@ -86,6 +86,13 @@ export function respExact(s: FitSet, pic: PicAt, w: number): Float64Array[] {
   return out;
 }
 
+/**
+ * **Amendment 1 (README §0.14):** the model's response every reader and the fit use is `respExact` — the plant
+ * discretised at each tick's own speed and rail — in place of `respR`'s interpolation between nodes, which missed the
+ * known plant by 1–5 % at 4–5 m/s on the rail. `respR` is kept for the record (the control reports their difference).
+ */
+export const resp = (s: FitSet, pic: PicAt, w: number): Float64Array[] => respExact(s, pic, w);
+
 /** σ[ch][o]: the RMS of the measured responses of state o on channel ch over the sets and each set's m = 1 … W_s. */
 export function sigmaOf(sets: RSet[]): number[][] {
   const out = [new Array<number>(N8).fill(0), new Array<number>(N8).fill(0)];
@@ -119,7 +126,8 @@ export function residR(g: Group, ps: Param[], th: ArrayLike<number>, sig: number
     const m0 = g.m0Of(s);
     let cache = caches.get(m0);
     if (!cache) { cache = new Map(); caches.set(m0, cache); }
-    const G = respR(s, (rail) => multAtRail(m0, m12, rail), s.w, cache);
+    void cache;
+    const G = resp(s, (rail) => multAtRail(m0, m12, rail), s.w);
     const sg = sig[s.channel];
     for (let k = 1; k <= s.w; k += 1) for (let o = 0; o < N8; o += 1) r[off[i] + (k - 1) * N8 + o] = (G[k][o] - s.x[k][o]) / sg[o];
   });

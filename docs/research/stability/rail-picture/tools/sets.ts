@@ -6,7 +6,7 @@
  */
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { SPEED_FLOOR, statesOf } from '../../board-fit/fitLib';
+import { ARGS_PRE, SPEED_FLOOR, statesOf } from '../../board-fit/fitLib';
 import { EDGES } from '../../physical-refit/refitLib';
 import { RAIL_MIN, load, setsAt, verdict } from './pilot';
 import type { RSet } from './railLib';
@@ -25,6 +25,11 @@ export function readSets(files: string[], scale: number, W: number): { sets: RSe
     const key = `${s.rail >= RAIL_MIN ? 'rail' : 'off'}:${v.why}`;
     counts[key] = (counts[key] ?? 0) + 1;
     if (!v.readable) continue;
+    // Amendment 1 (README §0.14): the speed floor over the whole window, not only at the kick tick (the model is not
+    // defined where the schedule's speed passes through 0, and 3.6e's floor is 4 m/s).
+    let low = false;
+    for (let k = 0; k <= v.w; k += 1) { const x = s.kb.args.speed[ARGS_PRE + k]; if (x === null || x === undefined || x < SPEED_FLOOR) low = true; }
+    if (low) { const kk = `${s.rail >= RAIL_MIN ? 'rail' : 'off'}:slowInWindow`; counts[kk] = (counts[kk] ?? 0) + 1; continue; }
     const label = LABEL_OF[s.script.split(':')[0]];
     out.push({
       id: `${s.base}|${s.mode}|${s.channel}|${s.at}`, base: s.base, script: s.script, mode: s.mode, channel: s.channel === 'ankle' ? 0 : 1, at: s.at,
