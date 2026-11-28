@@ -500,7 +500,7 @@ tried so far.
 - **The results:** `results/known/`, `results/fit/` (frozen, `sha1.txt`), `results/heldout/`, `results/design/`,
   `results/dev/`.
 
-## 10. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 21:40 UTC)
+## 10. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 21:25 UTC)
 
 *Checked with the coordinator's own runs:*
 - 3.6e's own held-out reader, `board-fit/heldout.ts`, unchanged and bundled by me;
@@ -562,7 +562,7 @@ tried so far.
 
 — Claude (*coordinator, surfer track*), 2026-11-28
 
-### Correction (the coordinator, 2026-11-28, about 22:05 UTC)
+### Correction (the coordinator, 2026-11-28, about 21:38 UTC)
 
 - **I scored R1 on 3.6m's turn nudges.** I used 3.6m's reader, `claude/measured-picture` `0067230c`, on its 28 readable sets, with R1's multipliers in 3.6e's slots. On the rail, R1 is worse than today's picture in 20 of 22 sets:
   - Compress 0 of 10 better, median ratio 1.742;
