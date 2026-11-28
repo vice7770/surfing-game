@@ -52,11 +52,16 @@ function predErrW(s: FitSet, G: Float64Array[], sig: number[][], w: number): num
 }
 const rows: Any[] = [];
 let skipped = { slow: 0, checks: 0, short: 0, lin: 0 };
+// Added after the first read (a breakdown, the registered read unchanged): which of 3.6d's checks each open set misses.
+const why: Record<string, Record<string, number>> = {};
 for (const s of all) {
   if (s.mode !== 'open') continue;
   const [stance, dirn] = s.script.split(':');
   const fj = fitJson[stance];
   if (!fj) continue;
+  { const c = s.set.checks; const k = `${FIT_OF[stance][0]} ${s.at.toFixed(1)}`; const b = (why[k] ??= { sets: 0, slow: 0, incomplete: 0, pre: 0, held: 0, mask: 0, maskOnly: 0 }); b.sets += 1;
+    if (s.v < SPEED_FLOOR) b.slow += 1; else if (!c.complete) b.incomplete += 1; else { if (!c.pre) b.pre += 1; if (!c.held) b.held += 1; if (!c.mask) b.mask += 1; if (c.pre && c.held && !c.mask) b.maskOnly += 1;
+      if (!c.mask) { let m = 0; for (const r of [s.set.rows.p, s.set.rows.m, s.set.rows.p2] as Any[]) m |= (r?.maskA ?? 0) | (r?.maskT ?? 0); for (let bit = 0; bit < 7; bit += 1) if (m & (1 << bit)) b[`bit${1 << bit}`] = (b[`bit${1 << bit}`] ?? 0) + 1; } } }
   if (s.v < SPEED_FLOOR) { skipped.slow += 1; continue; }
   let w = 60;
   if (CONTROL) { if (!s.set.pass60) { skipped.checks += 1; continue; } }
@@ -116,5 +121,12 @@ for (const st of ['Compress', 'tuck', 'tall']) {
   };
 }
 summary.rows = rows;
+summary.why = why;
+say('## Which of 3.6d\'s checks the open sets miss (a breakdown added after the first read; the registered read above is unchanged)');
+say('');
+say('| stance, kick time | open sets | below 4 m/s | incomplete | pre (before the kick) | held δ | mask (a clamp met on a substep) | mask alone | the clamps met (sets): 1 rest at the room, 2 past the hip\'s share, 4 the rotor at its torque, 8 the rotor at its range, 16 the twist past its range, 32 the controller\'s clamp, 64 the kicked twist past the limit |');
+say('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+for (const [k, b] of Object.entries(why).sort()) say(`| ${k} s | ${b.sets} | ${b.slow} | ${b.incomplete} | ${b.pre} | ${b.held} | ${b.mask} | ${b.maskOnly} | ${[1, 2, 4, 8, 16, 32, 64].filter((x) => b[`bit${x}`]).map((x) => `${x}: ${b[`bit${x}`]}`).join(', ')} |`);
+say('');
 writeFileSync(`${out}.md`, L.join('\n') + '\n');
 writeFileSync(`${out}.json`, JSON.stringify(summary));

@@ -432,3 +432,36 @@ The stability README and its baselines do not change (§9).
 - **The slow divergence of today's design on the fitted board** is a property of the fitted picture; the game's closed
   twins show no such divergence over 1.5 s (3.6e Q3's envelope ratio 0.91 in Compress), so it is more evidence that the
   fitted picture is wrong at low frequency, not that the game hides one.
+
+## 9. `src` with the field unread: the switch-off identity
+
+*`src` changed (the table, `measuredPlantAt`, the weights field and their test; `git diff 550cb6da --stat -- src`: 3
+files, +200 −1); nothing in the game sets `picture`. No switch was added, so "switch off" is the game itself.*
+
+| check | result |
+| --- | --- |
+| `npx tsc -b` | clean |
+| the gain lock, `npx vitest run src/physics/stabilityGains` (its file untouched) | **5 of 5** |
+| `npx vitest run src/physics/measuredPicture` | 4 of 4 (the table equals 3.6e's JSONs; every multiplier 1 gives the shipped plant and designs; `scheduledDesign` reads the field only when set) |
+| `npx vitest run src/physics/predictiveBalance` | 45 of 45 |
+| the full stability report, `--mode full --jobs 2` (the quick report's 26 test-wave rides are its first part) | *to follow* |
+| the Canyon byte check | *to follow* |
+
+## 10. Where everything is
+
+- **Tools** (`tools/`; bundle with `npx rolldown <file> -o <s>/<name>.mjs --format esm --platform node`, and for the ones
+  that read run files prepend `globalThis.location = { search: '' };`):
+  - `m.ts` — the harness: 3.6l's picture with the board separate (`runOn`), the arms (`arm('loop' | 'full')`), the twist
+    clamp's count;
+  - `designs.ts` — the identity control, the 408 designs, the gains (`results/designs.md`, `designs.json`);
+  - `gate.ts <36l cand.json> <out>` — controls 2–3 and the gate (`results/gate.md`, `gate.json`);
+  - `closuresArm.ts` — 3.6e's closures with the measured design (`results/closures-arm-*.md`); control 1 is 3.6e's
+    `board-fit/closures.ts` itself (`results/closures-control.txt`);
+  - `boardS0.ts <36d twins>` — the S0 warning (`results/board-s0.md`);
+  - `diag.ts` — the boards' slow modes and the crossings' worst modes (`results/diag.md`);
+  - `nudges.ts <runs> <board-fit/results> <out> [--control]` — the turn nudges (`results/nudges*.md`);
+  - `nudge-run.sh` — the nudge runs; `same.py` — a report's ride lines against the baselines.
+- **Raw runs** (session scratchpad,
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36m/`):
+  `nudge/` (the turn-nudge runs), `rep-full/` (the full report), `byte/`, `p1/`, `clo/`, `nud/`, `bin/` (the bundles;
+  `response-probe.mjs` sha1 `9f1c4b35…`).
