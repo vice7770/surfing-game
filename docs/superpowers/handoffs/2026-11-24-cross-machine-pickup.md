@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
 - **Status, 2026-11-28, about 19:50 UTC.**
-  - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8).
+  - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue after 3.6m's review:**
       1. **An arm passes the game's lines:** serve it on port 5177. 3.6n is then the lean's pace on the measured picture: 3.6l's candidates rebuilt with the fitted picture, stacked on the passing arm, with the same lines plus 3.6l's lean line.
@@ -317,7 +317,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `e24acc84`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `d0c759a6`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -397,7 +397,7 @@ Also open:
 | `claude/rail-hold` | `92227e9b` | 3.6k, stopped before any build: the plan and the advisor's note (`ADVISOR.md`, `advisor/`), from `7e4e149d`; no `src` change |
 | `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
 | `claude/measured-picture` | `550cb6da` | 3.6m: the measured picture (option B), running from the brief (from `7c1f4198`; started on his word) |
-| `claude/the-record` | `e24acc84` | the consult log (verified on the remote 2026-11-28) |
+| `claude/the-record` | `d0c759a6` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
