@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 21:50 UTC.**
+- **Status, 2026-11-28, about 21:55 UTC.**
   - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
@@ -20,7 +20,12 @@
       - It then refits R1's bounded structure, with rail-dependent water scales, on Big seeds 1–3.
       - It holds out fresh seeds 8–9, and checks the picture with an amended gate.
       - It builds nothing in the game.
-    - **3.6o, gains chosen on the measured board,** on `claude/measured-gains` `87b7489b` (Opus, high). Only the design's weights change, chosen so the loop is damped on 3.6e's fits and on S0. It is built behind `?measuredGains` only if it passes. His ride would be on port 5179.
+    - **3.6o, gains chosen on the measured board, is done and reviewed. The gate stopped it; nothing was built.**
+      - The branch is `claude/measured-gains` `97f59167`; the review is README §9, at `d4efdf57`; the consult log is `a2c36065`.
+      - About 15 000 weight sets were tried, and none passes.
+      - Its check 1 was set on 3.6e's fit, which the game's straight rides contradict.
+      - Note 0.5: the filter and predictor fail, not the gains.
+      - Option (d) is parked until a picture holds on the rail.
     - **3.6p, the falls after the steer,** on `claude/after-steer` `51b65848` (Opus, high). It diagnoses from saved rows, then builds one fix behind `?afterSteer`. His ride would be on port 5180.
     - **The machine is shared:** at most 8 game processes in all. 3.6m runs at most 3, the others at most 2 each.
     - **The consult-log entry** is "Three parallel rounds dispatched beside 3.6m" (`5466636e`).
@@ -333,7 +338,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `faa8684a`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `a2c36065`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -414,10 +419,10 @@ Also open:
 | `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
 | `claude/measured-picture` | `f9664840` | 3.6m, done and reviewed: the gate stopped it; `src` keeps the unread `DesignWeights.picture` table (from `7c1f4198`) |
 | `claude/physical-refit` | `9cacc2df` | 3.6n, done and reviewed: R1 passes the held-out bar on fresh seeds; no design on it passes 3.6m's gate; model-only (from `7c1f4198`) |
-| `claude/measured-gains` | `87b7489b` | 3.6o: gains chosen on the measured board, running from the brief (from `7c1f4198`) |
+| `claude/measured-gains` | `d4efdf57` | 3.6o, done and reviewed: the gate stopped it; no weights pass on 3.6e's fit; `src` unchanged (from `7c1f4198`) |
 | `claude/after-steer` | `51b65848` | 3.6p: the falls after the steer, running from the brief (from `7c1f4198`) |
 | `claude/rail-picture` | `d27d00e1` | 3.6q: the board measured on the rail (model-first), running from the brief (from `claude/measured-picture` `f9664840`) |
-| `claude/the-record` | `faa8684a` | the consult log (verified on the remote 2026-11-28) |
+| `claude/the-record` | `a2c36065` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
