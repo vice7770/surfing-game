@@ -365,9 +365,11 @@ body in at E (moving in, on a larger swing), not by what the reference does afte
 - **The quick report:** `npm run report:stability -- --mode quick --jobs 2`, 21:44–22:05 UTC, 20.6 min, exit 0.
   - 26 of 26 ride lines identical to `baseline-quick.json`, in every field.
   - 0 regressions, 0 improvements.
-- **The full report:** FULL_RESULT
+- **The full report:** `npm run report:stability -- --mode full --jobs 2`, 22:05–23:04 UTC, 58.3 min, exit 0.
+  - 227 of 227 ride lines identical to `baseline-full.json`, in every field.
+  - 0 regressions, 0 improvements. Balance / wave / whitewater falls: Big 77 / 54 / 4, Medium 14 / 14 / 3, the test wave 11 + 13 balance.
 - **The Canyon byte check** (`m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, fresh
-  state): BYTE_RESULT
+  state), 23:04–23:10 UTC: hashes: snapshots a367d938f15fa934, state 9e5831f80e38abd9; identical to the reference (snapshots a367d938f15fa934, state 9e5831f80e38abd9) (`results/byte-check.txt`).
 - **Type check and tests:**
   - `npx tsc -b` clean.
   - The switch's unit test passes: 1 of 1 (`npx vitest run src/game/PhysicalMode.test.ts -t afterSteer`).
@@ -489,4 +491,5 @@ body in at E (moving in, on a larger swing), not by what the reference does afte
 | 21:05 | `body` read | `3aa4b75e` (21:09) |
 | 21:44 | `pace` read | `018ec92f` (21:45) |
 | 21:44–22:05 | the quick report with no switch | — |
-| 22:05– | the full report with no switch; then the Canyon byte check | this commit |
+| 22:05–23:04 | the full report with no switch: 227 of 227 identical, 0 regressions | — |
+| 23:04–23:10 | the Canyon byte check | this commit |
