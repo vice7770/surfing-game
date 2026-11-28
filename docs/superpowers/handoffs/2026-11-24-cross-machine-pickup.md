@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 19:30 UTC.**
+- **Status, 2026-11-28, about 19:40 UTC.**
   - **Vicente's ride verdict (2026-11-25).**
     - He rode the ride build his way: Compress from 0.1–0.3 s after the stand, the trim fully forward from the stand and released once moving, and the stick centred after turns. He likes the stability.
     - On Canyon's big swell he did not fall, and could turn and ride the wave a bit.
@@ -262,7 +262,11 @@
       - **His feel ride:** nothing was built, so port 5177 keeps 3.6i's `claude/turn-entry` `a1f22e33`.
       - **The coordinator's recommendation:** option B next, the balance's picture built from the board's measured response. 3.6e found that response the only model that predicts the board. The alternative is the falls after the steer.
       - **His word (about 19:00 UTC): "Plan option B".**
-    - **3.6m, the measured picture (option B), is planned and waits for his word to start.**
+    - **3.6m, the measured picture (option B), is running.**
+      - **Started on his word** ("Yes, start 3.6m", about 19:37 UTC). One Opus builder at xhigh was dispatched at about 19:39 UTC.
+      - It runs from `claude/measured-picture` `550cb6da`: the brief, with only its status line changed.
+      - The consult-log entry is "3.6m started on his word" (`e24acc84`).
+      - Waiting on the builder's hand-back, then the coordinator's review.
       - **How it was planned:** two rounds of questions, with every recommendation taken ("Use all recommended", about 19:15 and 19:20 UTC).
       - **The brief** is `claude/measured-picture` `1b2949bc` (`docs/research/stability/measured-picture/BRIEF.md`), from `claude/lean-speed` `7c1f4198`, in the worktree `.claude/worktrees/measured-picture`.
       - **The consult-log entry** is "3.6m, the measured picture, planned" (`f49a3af9`, time fix `e7622d0f`).
@@ -295,7 +299,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `e7622d0f`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `e24acc84`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -374,8 +378,8 @@ Also open:
 | `claude/turn-first` | `7e4e149d` | 3.6j, done and reviewed: nothing passes; `?turnFirst=aim|on` off by default; the turn as it ships is the balance's aim (from `a1f22e33`) |
 | `claude/rail-hold` | `92227e9b` | 3.6k, stopped before any build: the plan and the advisor's note (`ADVISOR.md`, `advisor/`), from `7e4e149d`; no `src` change |
 | `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
-| `claude/measured-picture` | `1b2949bc` | 3.6m: the measured picture (option B), the brief only; planned with Vicente, not started (from `7c1f4198`) |
-| `claude/the-record` | `e7622d0f` | the consult log (verified on the remote 2026-11-28) |
+| `claude/measured-picture` | `550cb6da` | 3.6m: the measured picture (option B), running from the brief (from `7c1f4198`; started on his word) |
+| `claude/the-record` | `e24acc84` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
