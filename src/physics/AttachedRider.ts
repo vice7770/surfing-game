@@ -617,6 +617,12 @@ const LEAN_IN_RATE = 1.4;
  * once no lean is asked, m. Above the carve's own knee flex standing tall (about 0.07 m, 3.6h §0.1).
  */
 const ENTRY_TALL_DEPTH = 0.1;
+/**
+ * Step 3.6p (`afterSteer: 'body'`): how far below the balance's predicted bank the lean asked may fall on its way back,
+ * rad (10°). The old rider's rail-change study (2026-09, `docs/research/rail-change-study.md`) held its reference within
+ * 10° of the body and its rail changes and top turns stayed on; registered before any run of this round.
+ */
+const AFTER_STEER_LEAD = (10 * Math.PI) / 180;
 /** Step 3.6b (`turnGains: 'firm'`): the balance's effort weight while a lean is asked, half the shipped `rho` of 10. */
 const TURN_RHO = 5;
 /**
@@ -1879,6 +1885,17 @@ export interface AttachedRiderOptions {
    * Opt-in, off by default, pinned off for online rooms; the new surfer only.
    */
   turnFirst?: TurnFirst;
+  /**
+   * **The lean asked's return** (step 3.6p, `?afterSteer=body|pace`; `docs/research/stability/after-steer/README.md`): once
+   * the stick is centred (|steer| within STEER_DEADBAND) and Snap is not held, on every substep on which the shipped easing
+   * brings the lean asked back toward nothing:
+   * - `'body'`: it falls no further than AFTER_STEER_LEAD below the balance's own predicted bank on the same side (the
+   *   predictor's `predicted[2]`, the bank it expects now), and never rises: the aim waits for the body.
+   * - `'pace'`: it comes back at half `leanPace`.
+   * The size of the stick's ask, the lean-in, the bounds and the motors are unchanged. Opt-in, off by default, pinned off
+   * for online rooms; the new surfer only. With it unset `prepareBank`'s lean asked is the shipped expression.
+   */
+  afterSteer?: 'body' | 'pace';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2498,6 +2515,9 @@ export class AttachedRider {
   private readonly turnFirstMode?: TurnFirst;
   tiltAsked = 0;
   feltLean = 0;
+  /** Step 3.6p (`afterSteer`): the switch, and (read-only, for probes) 1 on a substep on which it changed the lean asked. */
+  private readonly afterSteerMode?: 'body' | 'pace';
+  afterSteerOn = 0;
   private readonly feltScratch = new Vector3();
   private readonly feltTurn = new Quaternion();
   /**
@@ -2915,6 +2935,7 @@ export class AttachedRider {
     this.entryMarked = entry !== undefined || (tuning?.scope === 'stance');
     // Step 3.6j (`turnFirst`): the controller's mode, only when asked; otherwise the constructors as they ship.
     this.turnFirstMode = options.turnFirst === 'aim' || options.turnFirst === 'on' ? options.turnFirst : undefined;
+    this.afterSteerMode = options.afterSteer === 'body' || options.afterSteer === 'pace' ? options.afterSteer : undefined;
     this.predictor = this.turnFirstMode ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode)
       : entry ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry)
       : tuning ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning)
@@ -3895,6 +3916,31 @@ export class AttachedRider {
    * load line (the carve lab's plant), and a rest that laid it flat on a face
    * across the heading held the feet at their edges against the hull.
    */
+  /**
+   * Step 3.6p (`afterSteer`): the lean asked's next value on its way back. `next` is the shipped easing's; it is changed
+   * only once the stick is centred, Snap not held, and the step brings the lean asked toward nothing on its own side.
+   */
+  private afterSteerLean(next: number, toward: number, pace: number, h: number): number {
+    const now = this.leanAsked;
+    this.afterSteerOn = 0;
+    const back = Math.abs(this.steer) <= STEER_DEADBAND && this.snapping <= 0 && now !== 0 && Math.abs(next) < Math.abs(now) && next * now >= 0;
+    if (!back) return next;
+    const side = Math.sign(now);
+    if (this.afterSteerMode === 'pace') {
+      const half = now + Math.max(-0.5 * pace * h, Math.min(0.5 * pace * h, toward));
+      if (half !== next) this.afterSteerOn = 1;
+      return half;
+    }
+    // 'body': the predictor's bank now (its model's sign is the rider's negated), on the lean's side.
+    const body = side * -(this.predictor.predicted[2] ?? 0);
+    const floor = Math.min(Math.abs(now), body - AFTER_STEER_LEAD);
+    if (side * next < floor) {
+      this.afterSteerOn = 1;
+      return side * floor;
+    }
+    return next;
+  }
+
   private prepareBank(h: number, board: BoardBody): void {
     this.legLength = Math.max(0.4, this.leg.height + this.leg.extension);
     const carried = cross(this.boardSpin, this.carried, this.scratch2).add(this.boardVelocity).add(this.drive);
@@ -3937,7 +3983,8 @@ export class AttachedRider {
       const towardOwn = (own - this.leanAsked) * (1 - Math.exp(-h / REFERENCE_TIME));
       // Step 3.6b (`leanPace: 'stance'`): LEAN_IN_RATE's own derivation at the stance's height. Off, the pace as it ships.
       const pace = this.leanPaceStance ? this.leanPace * stancePace(this.yawDepth, this.stanceDeepRow) : this.leanPace;
-      this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
+      if (this.afterSteerMode === undefined) this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
+      else this.leanAsked = this.afterSteerLean(this.leanAsked + Math.max(-pace * h, Math.min(pace * h, towardOwn)), towardOwn, pace, h);
       // Step 3.6j (`turnFirst: 'on'`): the tilt the stick asks, steer × the ankles' range, gated and eased as the lean
       // asked is; and the felt vertical's lean now, from the capture point's own felt vector.
       if (this.turnFirstMode === 'on') {

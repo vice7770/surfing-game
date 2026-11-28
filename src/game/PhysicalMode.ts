@@ -639,6 +639,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?turnFirst=aim|on`: the balance aims neither the turn rate nor the slip; with `on` the stick tilts the board past
     // the body and the lean follows the felt vertical (step 3.6j), opt-in, to ride.
     ...turnFirstSwitch(),
+    // `?afterSteer=body|pace`: the shape of the lean asked's return once the stick is centred (step 3.6p), opt-in, to ride.
+    ...afterSteerSwitch(),
     // `?cueLater=on`: the pop-up cue the player is shown waits until the board moves 3.6 m/s through the water (step
     // 3.5u), opt-in, to ride.
     ...cueLaterSwitch(),
@@ -1591,6 +1593,18 @@ export function entrySwitches(search?: string): { turnAim?: 'board'; turnPlan?: 
 export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {
   const v = devParam('turnFirst', search)?.trim();
   return v === 'aim' || v === 'on' ? { turnFirst: v } : {};
+}
+
+/**
+ * The step 3.6p dev switch (`SurfZoneConfig.afterSteer`; `docs/research/stability/after-steer/README.md`): opt-in, the
+ * new surfer's lean asked on its way back once the stick is centred (not while Snap is held):
+ * - `?afterSteer=body`: it falls no further than 10° below the balance's own predicted bank (it waits for the body);
+ * - `?afterSteer=pace`: it comes back at half `LEAN_IN_RATE`.
+ * Only these values; anything else, off. Nothing on the default rider.
+ */
+export function afterSteerSwitch(search?: string): { afterSteer?: 'body' | 'pace' } {
+  const v = devParam('afterSteer', search)?.trim();
+  return v === 'body' || v === 'pace' ? { afterSteer: v } : {};
 }
 
 /**

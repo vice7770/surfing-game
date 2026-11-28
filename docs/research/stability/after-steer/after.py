@@ -29,12 +29,17 @@ from rows import load  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument('--scratch', required=True)
 ap.add_argument('--json')
+ap.add_argument('--dir', help='an arm\'s screening dir (big_s1..3.jsonl, rides.jsonl, tw/), read in place of 3.6j\'s off scr rows (the held turn is then left out)')
 a = ap.parse_args()
 S = a.scratch
 
 DEEP = ['compress:left', 'compress:right', 'crouch:left', 'crouch:right']
-r1, f1 = load(f'{S}/36j/scr/off', f'{S}/36j/scr/off/tw')
-r2, f2 = load(f'{S}/36j/ext/off')
+if a.dir:
+    r1, f1 = load(a.dir, os.path.join(a.dir, 'tw'))
+    r2, f2 = {}, {}
+else:
+    r1, f1 = load(f'{S}/36j/scr/off', f'{S}/36j/scr/off/tw')
+    r2, f2 = load(f'{S}/36j/ext/off')
 
 
 def place_of(rid, R):

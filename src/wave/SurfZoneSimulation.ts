@@ -549,6 +549,12 @@ export interface SurfZoneConfig {
    */
   turnFirst?: 'aim' | 'on';
   /**
+   * Step 3.6p (`RideSessionOptions.afterSteer`; `docs/research/stability/after-steer/README.md`): the new surfer's lean
+   * asked on its way back once the stick is centred — `body` waits for the body (no more than 10° below the balance's
+   * predicted bank), `pace` comes back at half the pace. The `?afterSteer` dev switch, opt-in, to ride; online rooms run the default.
+   */
+  afterSteer?: 'body' | 'pace';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

@@ -261,6 +261,8 @@ export interface RideSessionOptions {
   notchScope?: 'state' | 'stance';
   /** Turn first (step 3.6j; `AttachedRiderOptions.turnFirst`) — the `?turnFirst` dev switch. */
   turnFirst?: 'aim' | 'on';
+  /** The lean asked's return once the stick is centred (step 3.6p; `AttachedRiderOptions.afterSteer`) — the `?afterSteer` dev switch. */
+  afterSteer?: 'body' | 'pace';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /** The hollow over a banked planing deck (deck-hollow, 2026-11-10; `BoardBodyOptions.deckHollow`): 'on' (the `?deckHollow=on` dev switch); by default as before. */
@@ -391,6 +393,7 @@ export class RideSession {
       ...(options.turnPlan ? { turnPlan: options.turnPlan } : {}),
       ...(options.notchScope ? { notchScope: options.notchScope } : {}),
       ...(options.turnFirst ? { turnFirst: options.turnFirst } : {}),
+      ...(options.afterSteer ? { afterSteer: options.afterSteer } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

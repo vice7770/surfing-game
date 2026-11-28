@@ -171,3 +171,127 @@ from it shipped for the new rider.
   stays 5–8 m/s. That is outside this round's levers.
 - The rows carry no direct wave-position field (height on the face, distance ahead of the crest). The face's tilt and the
   along-deck force stand in for it. I do not rerun a probe for it, because the mirror pairs already hold the wave fixed.
+
+## 2. Pre-registration (written and committed before any game run of this round)
+
+**What had been read.** Part 1 (§1, committed `ccfa6c29` at 20:16 UTC) and its rows; nothing of either arm. No game
+process of this round has run. The only runs before this commit are `npx tsc -b` (clean) and the readers on the saved
+switch-off rows (`screen.py` on 3.6j's off against itself: 260 of 260 rides identical, 0 regressions against
+`baseline-full.json`, the counts of §1.1).
+
+### 2.1 The candidates (`?afterSteer=<arm>`; `src` frozen from this commit unless a dated amendment fixes a bug)
+
+The cause (§1.4): the lean asked returns at `LEAN_IN_RATE` (1.4 rad/s) while the body is still travelling in. The body
+ends 20–35° ahead of the reference, and the balance's catch (the counter-steer) runs the board on up the face. Both arms
+change only **the shape over time of the lean asked's return**, the balance's own reference. Neither changes a weight,
+a gain, the filter, the predictor, a clamp, a bound, a motor, the lean-in or the size of the stick's ask.
+
+- **Where they act.** In `AttachedRider.prepareBank`'s predictive branch (`afterSteerLean`), on a substep on which all of
+  these hold:
+  - the stick is centred (|steer| ≤ STEER_DEADBAND, 0.05);
+  - Snap is not held;
+  - the lean asked is not 0;
+  - the shipped easing's next value is smaller in size and on the same side.
+
+  So nothing changes during a steer (the lean-in and any cap-driven fall while steering are the shipped ones), a reversal
+  is untouched, and a straight ride never asks a lean.
+- **`body`, the aim waits for the body.** The lean asked is let fall no further than AFTER_STEER_LEAD = 10° below the
+  balance's own predicted bank on its side: `predicted[2]`, the bank the predictor expects now. It never rises.
+  - **Sign:** while the body leads the falling reference by more than 10°, the lean asked holds at body − 10°. The body's
+    lead over the reference is capped at 10° (off: 20–35° on the carried-on falls). The feet's counter-steer is driven by
+    a 10° error at most.
+  - **The 10°** is the old rider's rail-change study's value, which kept its top turns and rail changes on. It is
+    registered here and not tuned.
+- **`pace`, half the pace back.** On the same substeps the lean asked returns at 0.5 × `leanPace` (0.7 rad/s; 50° in
+  1.25 s against 0.63 s). The lean-in is unchanged.
+  - **Sign:** the reference falls half as fast, so the body's lead builds half as fast.
+  - It differs from `body` in being open-loop: it slows every return, the survivors' too.
+- **The probe field** (`after-probe.ts`, 3.6j's `first-probe.ts` plus this switch in `RIDER_KEYS` and one read-only field):
+  `asOn`, 1 on a frame on which the arm changed the lean asked.
+- **The switch**: `PhysicalMode.ts` `afterSteerSwitch` → `SurfZoneConfig.afterSteer` → `SurfZoneRunner` →
+  `RideSessionOptions.afterSteer` → `AttachedRiderOptions.afterSteer`, through `devParam`. It is pinned off online
+  (`main.ts`'s overrides: `afterSteer: undefined`), off by default, and acts on the new rider only.
+  `scripts/stability-ride.ts`'s `RIDER_KEYS` carries it. With it unset, `prepareBank` runs the shipped expression
+  (`this.leanAsked += …`, unchanged), so the switch-off build rides as the shipped one; §2.6 checks it.
+
+### 2.2 The readers (committed with this section, before any arm's ride)
+
+- `screen.py` reads lines 2 and 3, the screening's regression count (the benchmark's rule against `baseline-full.json` over
+  the rides the screen carries), the tall and Snap counts beside, whether each ride's frames before tS 2.0 are
+  identical to off's, and the frames the arm acted on.
+- `after.py`'s kinds (§1.2) are re-read per arm by `after.py --dir` (added below, the same rules).
+- 3.6j's `line4.py` reads line 4, unchanged, against this round's off.
+- The report's own `measure` (`measure.sh` = 3.6j's) labels every ride.
+
+### 2.3 The pass lines (switch off is the control: 3.6j's off rows, which §2.6 checks this build reproduces)
+
+1. **At most 1 regression** by the standing rule, in the full report at his address with the switch, each explained;
+   `big:s2:w16:crouch:left` named as on the edge if it appears (the null floor).
+2. **Balance falls after the steer (tS ≥ 2.0) at least a third fewer, pooled:** the bench's 80, `hisway:left|right` and
+   `release0:left|right` on Big. Off: 18 + 7 + 7 = 32, so the line is ≤ 21, with none of the three above off's
+   (18, 7, 7).
+3. **Falls during the steer no worse** in each of the three (off 29, 12, 15), and `compress|crouch:straight` at most 2
+   of 36 (off 2).
+4. **3.6j's no-slower and no-nudge lines** (`line4.py`, per stance, tall, Compress and Crouch): the paired heading change
+   from tS 1.0 to 2.5 ≥ 0, and the largest change in 1.0–3.0 ≥ 0, on rides standing in both. Also `course05` and
+   `course10` paired means ≥ 0 over the 80. These two are inside the steer, so both arms leave them at 0 by
+   construction.
+5. His ride (port 5180), served by the coordinator after review.
+
+**Reported beside, deciding nothing:**
+- the held turn and the release offsets (3.6j's extra set: `release0.2|0.4|0.6`, `:long`, `:rev`);
+- Snap, the tall turns and the test wave;
+- the kinds of the remaining falls.
+
+### 2.4 The runs
+
+- **Bundles** from this commit:
+  - `after-probe.mjs`, `stability-report.mjs` and `stability-ride.mjs` in `<scratch>/36p/bin`.
+  - Each built with `npx rolldown <file>.ts -o <out>.mjs --format esm --platform node`.
+- **Screening** (`run.py --set screen --tw`, 3.6j's set): Canyon Big seeds 1–3, `PERIODS=12`.
+  - Scripts: `compress|crouch:left|right`, `hisway:left|right`, `release0:left|right`, `compress|crouch:straight`,
+    `none:left|right`, `snap:left|right`, `twin`.
+  - Plus the test wave's eight deep turns.
+  - Run for `body` and `pace`, each at his address with `&cueLater=on&plantFloor=6&afterSteer=<arm>`.
+  - Measured by `measure.sh` (the report's `--reuse`) and read by `screen.py`, `after.py --dir` and `line4.py`.
+- **Off is not re-run for the screening.** It is 3.6j's off rows, whose `src` rode identically to the shipped build. This
+  build's switch-off identity is checked by the quick and full reports (§2.6). If either differs, off is re-run and this
+  is amended.
+- **The extra set** (`run.py --set extra`) runs for each arm if the machine and usage allow, beside.
+- **The full report** (`npm run report:stability`'s bundles, `--mode full --jobs 2 --ride-bundle after-probe.mjs
+  --extra '&cueLater=on&plantFloor=6&afterSteer=<arm>'`) runs for an arm that meets lines 2–4 in the screening with at
+  most 3 screening regressions.
+  - If neither does, the arm with the fewest pooled falls after the steer among those meeting line 3 gets a full report,
+    labelled "closest, not passing". That happens only if usage is under 60 % of the window when it would start.
+  - The full report also runs once with no switch (§2.6). The quick report runs with no switch after this `src` change.
+- **Machine:** at most 2 game processes of mine at once. A new one starts only while fewer than 8 run machine-wide
+  (`run.py`'s check). Reports run as `--jobs 2`.
+
+### 2.5 Predictions (before any game run; low confidence)
+
+1. **Both arms leave every ride identical to off before tS 2.0** (lines 3 and 4's course means at exactly 0; the frames
+   before tS 2.0 260 of 260 identical). The straight rides are identical throughout.
+2. **`body`** cuts the carried-on falls (pooled 15) by a third to a half. The catch is weaker, so 1–3 rides that were
+   carried on fall early instead (over the inside rail). The 5 wave's falls stay (they are the wave). Pooled 32 → 23–27:
+   **line 2 not met**. Line 4's heading at tS 2.5 is lower in Compress and Crouch, by 1–5° on the rides that stand,
+   because the run-on is the turn: **line 4 at risk**.
+3. **`pace`** keeps the lean asked up for 1.25 s after E. The swing that grows through a held turn (the held turn falls
+   25 of 36 during its 2 s steer) brings early falls up: pooled 30–36, **line 2 not met**, more falls among the tall turns.
+   Line 4 is met (more heading).
+4. **Nothing passes all lines.** `body` comes closest. Screening regressions: `body` 1–4, `pace` 3–8.
+
+### 2.6 Controls
+
+- **Switch off.** This branch's `src` and scripts with no switch:
+  - the quick report identical to `baseline-quick.json` (26 of 26);
+  - the full report's 227 ride lines identical to `baseline-full.json`.
+- **Type check and tests:**
+  - `npx tsc -b` clean;
+  - the gain lock `npx vitest run src/physics/stabilityGains` passes with its file untouched;
+  - the switch's unit test (`npx vitest run src/game/PhysicalMode.test.ts -t afterSteer`).
+- **Every switch printed back** in every process's `built` row.
+
+### 2.7 Guards
+
+- Usage is checked at each milestone. At 80 % of the 5-hour window, stop at a clean pushed commit and hand back.
+- Later changes to §2 go in only as dated amendments that fix a bug, each committed before the numbers it governs are read.
