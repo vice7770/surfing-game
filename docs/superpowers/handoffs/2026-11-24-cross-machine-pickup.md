@@ -13,15 +13,12 @@
     - **The consult-log entry** is "Three parallel rounds dispatched beside 3.6m" (`5466636e`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
-    - **The queue after 3.6m's review:**
-      1. **An arm passes the game's lines:** serve it on port 5177. 3.6n is then the lean's pace on the measured picture: 3.6l's candidates rebuilt with the fitted picture, stacked on the passing arm, with the same lines plus 3.6l's lean line.
-      2. **An arm passes the gate but not the game's lines:** 3.6n reads the failing line from 3.6m's own rows and builds one targeted fix, or moves on.
-      3. **The gate stops 3.6m:** 3.6n is the physical refit. That is his round-1 fallback:
-         - all five seeds, with the multipliers bounded;
-         - the body held at its measured value (3.6g);
-         - fresh seeds 6–7 as the held-out test;
-         - then 3.6m's gate and lines.
-      4. **If the picture route closes:** the falls after the steer, starting from rows already measured.
+    - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
+      1. **A 3.6m or 3.6o arm passes the game's lines:** serve it (5177/5178, 5179). The next round is the lean's pace on the measured picture: 3.6l's candidates rebuilt on the fit, stacked on the passing arm.
+      2. **An arm passes its gate but not the game's lines:** one targeted fix from that round's own rows.
+      3. **3.6m's gate stops it, and 3.6n's refit passes its bar:** the refit becomes a third arm of 3.6m's switch, with 3.6m's lines.
+      4. **The picture route closes** (3.6m and 3.6n both fail): 3.6p's result on the falls after the steer leads, and 3.6o's if it passes.
+      5. **A passing 3.6p fix** is served (5180), and the next turn round stacks on it.
 
       **Not taken on alone:** Crouch's knee strength (a bound), the water's deep-rail mode (no sourced law, 3.6k) and the wave track.
     - **The budget:**
