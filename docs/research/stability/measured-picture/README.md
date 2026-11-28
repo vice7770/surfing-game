@@ -175,3 +175,260 @@ times from the stick going full (x_k at k / 60 s). The picture runs at a constan
 Raw runs in `scratchpad/36m/`; tools in `tools/`, bundled with `npx rolldown … --format esm --platform node` into
 `36m/bin/`. At most 8 game processes machine-wide. At 80 % of the 5-hour window, stop at a clean pushed commit. Later
 changes to §0 go in only as dated amendments that fix a bug, each committed before the numbers it governs are read.
+
+### The order of the round (UTC, 2026-11-28)
+
+| time | what | commit |
+| --- | --- | --- |
+| 19:37 | Vicente: "Yes, start 3.6m" (relayed in the brief) | `550cb6da` |
+| 19:38–19:41 | the brief, `CLAUDE.md`, 3.6e's and 3.6l's READMEs and tools, the code read | — |
+| 19:41:57–19:42:15 | the probe rebuilt; **the turn-nudge runs launched** (8 processes; the ninth queued) | — |
+| **19:45:49** | **the pre-registration** (§0), before any design on the fitted picture | `f627af73` |
+| 19:46–19:49 | the table, `measuredPlantAt`, `DesignWeights.picture`, the test (4 of 4); the identity control and the 408 designs (§1) | — |
+| 19:49–19:51 | the controls 2–3 and the gate (§2–§3) | `9f78c292` (19:51:42) |
+| about 19:52 | the coordinator: three more builders share the machine; at most 3 of my game processes from my next start. The nudge runner's queue stopped (its 8 runs left to finish; the ninth, seed 3 Crouch, started later by hand) | — |
+| 19:52–19:55 | control 1 (3.6e's closures), the arm's closures beside check 1, the S0 warning, the nudge reader's control, a diagnostic | `e945fd14` (19:55:36) |
+
+## 1. The answer
+
+**The gate stops the round. Neither arm passes; nothing is built and nothing is served** (port 5177 keeps 3.6i's
+`claude/turn-entry` `a1f22e33`). `loop` passes 0 of the 12 stance-and-speed points, `full` 0 of 12. And neither arm could
+have been built as registered: **the measured design fails at 6 of the schedule's 408 knots** (9 m/s at the 0.195 m knot,
+every rail), where the game's blend would reach it.
+
+What the round found, on the models (the balance closed on a linear board at a constant speed on flat water; his
+weights, the 0.1 s senses, the muscles and the limits unchanged; the bench's full-stick ask for 1 s):
+
+1. **The fitted picture is not a board a balance can be designed on as it stands.** With 3.6e's multipliers, standing
+   tall's lowest speed bin has the board's roll and yaw inertia at 0, so its fastest mode runs at 2·10⁷–1.4·10⁸ rad/s
+   (today's picture: 64–116). Between standing tall and Compress at 9 m/s every inertia of the board and the body is at
+   its bound, and the design there has a mode on the unit circle and gains up to 10¹⁹. Elsewhere the measured gains run
+   from 0.05 to 129 times today's (‖K‖₂). Of the 408 designs 6 fail and 300 are ill-conditioned by the registered rule
+   (§1 of `results/designs.md`).
+2. **The measured design does not settle on today's picture** (check 2) at 10 of 12 points: its loop's least damping is
+   −0.02 to −0.30 at rail 0 at 6–8 m/s and −0.5 to −1 at the 12° cap. It settles only at 9.5 m/s standing tall and in the
+   tuck. **And today's design does not settle on the fitted picture** either: at 6–8 m/s in every stance its loop has a
+   slow real divergence (0.16–1.63 /s), the body and the board leaning over together (`results/diag.md`). 3.6e's closure
+   on simulated kicks did not see it, because Prony reads the 1.5–5 Hz band over 1.5 s.
+3. **On the fitted board the measured design trades lean for wrong-way swing, as today's did on its own picture**
+   (check 3, every point fails). In Compress at 6–8 m/s, rail 0, `loop` leans 36–59° by +0.5 s and `full` 27–48° at
+   7–8 m/s, against today's 11–20° on the same board, but the nose swings out further first (the most negative yaw rate
+   −15 to −31 deg/s against −8 to −10; the least heading −4.9 to −8.5° against −1.6 to −2.3°). Over the 24 cases, every
+   case in which `loop` leans at least as fast turns further the wrong way (15 of 15), and of its 9 slower cases 8 turn
+   the wrong way less; `full` has 2 cases of 18 that lean faster with no more wrong way (tall 6 m/s rail 0, the tuck
+   6 m/s with the schedule's rail), each failing at the other rail. No point meets all three lines.
+4. **The measured aim is not possible** (check 5, `full`, every point fails): for the full stick's lean the fitted
+   board's steady turn asks the slip of the other sign from today's in Compress at every speed and in the tuck at 6–8 m/s,
+   the ankle past its range (to 0.81 rad, against 0.25) at 10 of 16 Compress and tuck cases, and the feet past their
+   bound standing tall at rail 0 at every speed (1.02–1.46 × the bound). At Compress 6 m/s rail 0 it is a turn the other
+   way (−223 deg/s for a 39° lean).
+5. **On the measured board (S0) the measured design is better damped than today's**, Prony ζ +0.031 / +0.231 / +0.095
+   (Compress / tuck / tall) against −0.051 / −0.014 / −0.078. No risk is named. It decides nothing.
+
+## 2. Part 1 items 1–2: the picture in `src`, the identity control and the designs
+
+- **In `src`** (`src/physics/measuredPicture.ts`, `measuredPlantAt` and `DesignWeights.picture` in `predictiveBalance.ts`;
+  `measuredPicture.test.ts`, 4 of 4): the table is 3.6e's set (c), entry for entry from the three JSONs. No default, no
+  address and no switch sets `picture`, so the game never reads it; `scheduledDesign`'s shipped call and its cache key
+  are untouched when it is absent.
+- **The identity control** (`tools/designs.ts`, `results/designs.md` §1): with every multiplier 1, **408 of 408** designs
+  equal `scheduledDesign` with his weights, max |Δ| = 0 over Φ, Γ, K, L, Φᴺ, the predictor's terms, Φe, Γe, Ce and C; and
+  the measured plant equals 3.6e's `buildPlant` with the same multipliers at the 12 points at rail 0 and 12°, max |Δ| = 0
+  over A and B.
+- **The designs** (his weights on the measured plant at every knot; `results/designs.md` §2, `designs.json`):
+
+  | | result |
+  | --- | --- |
+  | failed (non-finite, or the LQR or the filter loop on its own plant with \|z\| ≥ 1) | **6 of 408**: 9 m/s × 0.195 m at all six rails. All four inertias (board roll and yaw, body, legs) are at their bound there (tall's lowest bin and Compress's middle bin, interpolated in log); the LQR loop's \|z\| is 1.000, ‖K‖₂ 4·10² to 1.6·10¹⁹. Finite, so the game's blend would not produce NaN, but any depth between 0.195 and 0.30 m at 8.5–9.5 m/s gives those gains a weight above 0 |
+  | ill-conditioned (Riccati residual > 10⁻⁶, \|λ\|max > 10 × today's, or a multiplier at its bound) | 300 of 408 (every tall, 0.195 and Compress knot: a multiplier at its bound; at depth 0 and 0.195 below 9 m/s also \|λ\|max 8·10⁶–1.4·10⁸ rad/s against 64–120). None of the tuck's 102 |
+  | Riccati residuals | control ≤ 2·10⁻¹³, filter ≤ 1.3·10⁻¹² (today's ≤ 1.2·10⁻¹⁵): the solutions are accurate where they exist |
+  | ‖K‖₂, measured / today's | tall 0.23–20; 0.195 m 0.19–129; Compress 0.05–118; the tuck 0.08–23 |
+
+- **The gains beside today's at the 12 points** (`results/designs.md` §3, rail 0 and the 12° cap). The measured design
+  balances through a different channel:
+  - Compress at 6–8 m/s, rail 0: the ankle's gain on the board's roll φ **changes sign** (+0.62 to +0.98 against
+    −0.58 to −0.61 rad/rad), its gain on the body's bank θ falls to 0.11–0.32 (0.84–0.98), and its gain on the slip β
+    changes sign and grows sevenfold (−2.5 to −2.8 against +0.36 to +0.41). The twist's gain on the slip changes sign
+    and is 2–3 times larger (+241 to +785 N·m/rad against −132 to −303).
+  - The tuck: the slip gains change sign likewise (ankle −0.5 to −4.9, twist +333 to +1 631 at 6–9.5 m/s, rail 0 and 12°).
+  - Standing tall is the nearest to today's (ankle on φ −0.41 to −1.33 against −0.44 to −0.67; on θ 0.85–2.00 against
+    0.72–2.07; ‖K‖ 0.68–1.41 times).
+  - The slip's scales are the fit's least certain numbers (3.6e §3.1: 15 of Compress's 36 water-scale intervals cross 0).
+
+## 3. Part 1 items 3–4: the controls and the gate
+
+### 3.1 The controls (all reproduced exactly)
+
+| control | result |
+| --- | --- |
+| 1. 3.6e's Q3 closures (`board-fit/closures.ts`, unchanged, rebuilt here; 36d's twins and 36e's held-out; set (c)) | **byte-identical** to 3.6e's `q3-lti-c.md` / `.json` and `q3-ltv-c.md` / `.json` (`results/closures-control.txt`): today's design on the fitted picture, speed-following, Prony ζ Compress 0.072, tall 0.127 (registered fit), the tuck 0.083 (speed-following fit) |
+| 2. 3.6l's harness on today's picture | `check.ts` rebuilt here: the replica equals `PredictiveController.tick` (48 runs × 600 ticks, max \|Δ\| 0), `designOf` equals `design` (24, max \|Δ\| 0), 3.6j's rows reproduced (`results/check.txt`, identical to 3.6l's). Today's balance on today's picture at the 24 cases: every measure equal to 3.6l's stored `cand.json` rows, max \|Δ\| = 0, the loop's ζ max \|Δ\| = 0 |
+| 3. the separate-board runner (`tools/m.ts` `runOn`) | with today's picture as the board, equal to 3.6l's `run`: 24 cases × 601 states, max \|Δx\| = 0 |
+| the nudge reader on 3.6e's straight held-out runs (§0.7's control) | Compress 0.514 (24 of 24 better), the tuck 0.443 following the speed (24 of 24), tall 0.411 (30 of 31): 3.6e's `heldout-q2.md`, to the digit (`results/nudges-control.md`) |
+
+### 3.2 The gate, per arm, stance and speed (`results/gate.md`, `gate.json`)
+
+*Checks 1–2: `leastDamping` of `closedLoop` with the 0.1 s line (6 ticks), rail 0 / the 12° cap. Checks 3–4: the bench's
+ask on the fitted board, rail 0 and the schedule's rail, 600 ticks, against today's balance on the same board; deg and
+deg/s toward the steer; times from the stick going full. Check 5: the measured blend's 'tan' steady turn for the full
+stick's lean.*
+
+| stance, speed | 1 ζ on the fitted board (rail 0 / cap) | 2 ζ on today's board | 3 θ(+0.5 s) today's / loop / full, rail 0 | 3 most negative r, 0–0.5 s, rail 0 | 4 fails (loop; full) | 5 (full) | loop | full |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tall 6 | 0.673 / 0.507 | **−0.032 / −0.136** | 12.1 / 18.9 / 15.6 | −17.2 / −29.2 / −13.3 | — | **no**: feet 1.27; slip sign | no (2, 3) | no (2, 3, 5) |
+| tall 7 | 0.674 / 0.511 | **−0.016 / −0.699** | 13.6 / 22.2 / 16.6 | −15.8 / −28.2 / −18.4 | — | **no**: feet 1.46 | no (2, 3) | no (2, 3, 5) |
+| tall 8 | 0.685 / **−1.000** | **−0.077 / −1.000** | 14.1 / 22.2 / 18.1 | −18.0 / −27.9 / −21.9 | — | **no**: feet 1.37; slip sign | no (1, 2, 3) | no (1, 2, 3, 5) |
+| tall 9.5 | 0.688 / 0.454 | 0.243 / 0.125 | 15.9 / 13.1 / 15.9 | −19.1 / −13.3 / −15.6 | —; feet | **no**: feet 1.02 | no (3) | no (3, 4, 5) |
+| Compress 6 | 0.650 / 0.514 | **−0.054 / −0.732** | 19.6 / 58.5 / −42.3 | −8.4 / −29.4 / −30.8 | ankle, twist, feet; the same | **no**: ankle 0.69, feet 4.39, slip sign | no (2, 3, 4) | no (2, 3, 4, 5) |
+| Compress 7 | 0.669 / 0.504 | **−0.141 / −0.619** | 14.5 / 40.6 / 47.7 | −10.2 / −21.9 / −29.5 | ankle, twist; the same | **no**: ankle 0.81, feet 1.85, slip sign | no (2, 3, 4) | no (2, 3, 4, 5) |
+| Compress 8 | 0.672 / 0.494 | **−0.300 / −0.836** | 11.3 / 36.0 / 26.7 | −10.0 / −19.9 / −15.4 | ankle, feet; the same | **no**: ankle 0.39, slip sign | no (2, 3, 4) | no (2, 3, 4, 5) |
+| Compress 9.5 | 0.679 / 0.369 | **0.110 / −0.531** | 16.5 / 19.9 / 18.4 | −16.8 / −15.9 / −15.0 | — | **no**: ankle 0.32, slip sign | no (2, 3) | no (2, 3, 5) |
+| tuck 6 | 0.655 / **0.297** | **−0.083 / −1.000** | 10.1 / 36.2 / 17.6 | −6.2 / −32.1 / −18.1 | — | **no**: ankle 0.52, slip sign | no (1, 2, 3) | no (1, 2, 3, 5) |
+| tuck 7 | 0.668 / 0.382 | **0.191 / −1.000** | 12.8 / 26.8 / 18.3 | −11.0 / −21.3 / −13.8 | ankle; ankle | **no**: ankle 0.58, slip sign | no (2, 3, 4) | no (2, 3, 4, 5) |
+| tuck 8 | 0.650 / 0.407 | **0.016 / −1.000** | 11.0 / 19.7 / 19.2 | −11.3 / −14.5 / −12.4 | ankle; ankle | **no**: ankle 0.57, slip sign | no (2, 3, 4) | no (2, 3, 4, 5) |
+| tuck 9.5 | 0.472 / 0.474 | 0.184 / 0.169 | 18.2 / 23.4 / 20.8 | −11.5 / −9.9 / −9.5 | feet; — | **no**: slip size, feet 1.65 | no (3, 4) | no (3, 5) |
+
+**Per check, points failing (of 12):** `loop` — 1: 2, 2: 10, 3: 12, 4: 6; `full` — 1: 2, 2: 10, 3: 12, 4: 6, 5: 12.
+
+**Beside check 1, 3.6e's closure on simulated kicks with the measured design** (`tools/closuresArm.ts`: 3.6e's
+`closures.ts` with the measured perturbation map; the same pooled closed sets of Big 1–5; the chosen fit's plant,
+following the speed; Prony on Ω over 1.5 s): ζ **0.336** Compress (91 sets), **0.419** the tuck (80), **0.292** tall (115),
+against today's design's 0.072, 0.083 and 0.127 and the closed twins' (the game's) 0.033, 0.054 and 0.057; the
+frequency 3.00, 2.79 and 2.55 Hz against the twins' 2.54, 2.73 and 2.24 (`results/closures-arm-*.md`). On its own
+fitted picture, in that band, the measured design damps the swing about four times as well as today's does there.
+
+### 3.3 Why each arm fails
+
+- **Both, check 2 (10 points):** the gains that damp the fitted board do not hold today's picture. The two pictures
+  disagree so much at 6–8 m/s (the board's inertias at 0, the slip's and the roll rate's water terms scaled up to ×226
+  and several of the other sign) that each picture's design destabilises the other's board, at rail 0: today's design on
+  the fitted board diverges slowly (a real mode, |z| 1.003–1.028, the body and the board going over together); the
+  measured design on today's board rings out (|z| 1.0006–1.016 at 0.3–1.1 Hz) (`results/diag.md`). A balance that only works on one of
+  two pictures that each predict half the board is a bet on that picture.
+- **Both, check 3 (12 points):** on the fitted board the measured design leans faster than today's in most Compress and
+  tuck cases (by up to 39° at +0.5 s), and those cases turn the nose further the wrong way first (the yaw rate up to
+  26 deg/s more negative, the heading up to 9° further out); where it turns the wrong way less (most cases with the
+  schedule's rail standing tall and in the tuck, standing tall at 9.5 m/s rail 0) it leans slower. `loop`: 15 of 15
+  faster cases worse, 8 of 9 slower cases better. That is 3.6l's trade again, now on the fitted board.
+- **Both, check 1 (2 points):** the loop at the 12° cap is unstable standing tall at 8 m/s (|z| 1.003) and short of 0.3
+  in the tuck at 6 m/s (0.297).
+- **Both, check 4 (6 points):** in Compress at 6–8 m/s and the tuck at 7–8 m/s the measured design holds the ankle at its
+  range far more often (Compress 6 m/s rail 0: 556 of 600 ticks against today's 297) and in Compress 6–7 m/s the twist at
+  its clamp (416–539 ticks); in Compress at 6–8 m/s neither arm's run settles in 10 s (nor does today's).
+- **`full`, check 5 (12 points):** the fitted board's steady turn for the full stick is not one the body can hold: the
+  slip of the other sign from today's in Compress and the tuck at 6–8 m/s (0.5–21° the other way), the ankle past
+  0.25 rad at 10 of 16 Compress and tuck cases, the feet past their bound standing tall at rail 0 (1.02–1.46×; today's
+  aim 0.31–1.07×) and in Compress at 6–7 m/s (1.85–4.4×).
+- **Neither could be built:** the 6 failed knots (§2), by §0.2's rule.
+
+### 3.4 The measured board (S0), a warning (`results/board-s0.md`)
+
+*55 bases of 3.6d's open twins (Big 1–3) whose open ankle and twist sets pass at 1.5 s; a unit kick on either channel;
+the design frozen at the kick tick; Prony's ζ of Ω's response; medians.* Today's design: −0.051 (Compress, 40) / −0.014
+(tuck, 42) / −0.078 (tall, 28), 3.6d's and 3.6l's to the digit. The measured design (both arms): **+0.031 / +0.231 /
++0.095**. ζ > 0 in every stance, so no risk is named. 7 of the 55 bases sit where the blend reaches the failed knots
+with a weight above 0. It decides nothing (S0 matched the game in 2 of 38 sets).
+
+## 4. Part 1 item 5: the turn nudges (reported; deciding nothing)
+
+*To be filled from the runs when they finish (§0.7).*
+
+## 5. My predictions (§0.6) against the results
+
+| prediction | result |
+| --- | --- |
+| 1. some knots ill-conditioned; every design finite, ‖K‖ within 0.5–2× today's on most | **partly**: every design is finite, but 6 fail (a mode on the unit circle, ‖K‖ to 10¹⁹) and the ratio runs 0.05–129; 300 of 408 are ill-conditioned by the rule |
+| 2. check 1 passes at most points; check 2 passes | check 1 **right** (10 of 12); check 2 **wrong** (fails at 10 of 12: the measured gains destabilise today's picture) |
+| 3. check 3 is where an arm fails, the measured design leaning no faster; no arm passes (p ≈ 0.25 of one passing) | **right that nothing passes and that check 3 fails everywhere; wrong on the mechanism**: in Compress and the tuck the measured design leans faster on the fitted board and fails on the wrong-way swing |
+| 4. the fitted aim asks less slip of the same sign, within the ankle and the twist | **wrong**: the other sign in Compress and the tuck (6–8 m/s), the ankle past its range at 10 of 16 cases, the feet past their bound standing tall (the twist's aim is 0, as today's) |
+| 5. S0: the measured design better damped than today's, ζ > 0 in Compress and the tuck | **right** (+0.031 and +0.231; tall +0.095) |
+| 6. the turn nudges: the ratio worse than straight, 0.6–0.9 at the middle and release, best at entry | §4 |
+
+## 6. For Vicente
+
+You chose to rebuild the balance on the picture of the board that round 3.6e fitted to how the real board answers
+small nudges. We built that balance and tested it on the models first, as agreed, before touching the game.
+
+- **It is not ready to ride, so nothing changed in your game.** Both versions failed the test we set in advance, at all
+  twelve stance-and-speed checkpoints.
+- **The fitted picture is not a real board.** To match the nudges, the fit made some parts of the board weigh nothing
+  (the board's own roll and spin standing tall at slow speeds; the body's and the legs' at higher speeds in Compress).
+  A balance built on that has absurd reflexes in places: at one point in the speed table its gains are tens of
+  millions of billions of times today's. The game would reach those points.
+- **The two pictures do not agree, and each balance only works on its own.** Today's balance falls slowly on the fitted
+  board, and the new balance wobbles out on today's picture. Since each picture only predicts about half of what the
+  real board does, betting the balance on either one is risky.
+- **The turn would not get better either.** On the fitted board the new balance does lean in faster in Compress and
+  Crouch — two to three times — but the nose swings the wrong way harder first, which is the nudge you don't want. Where
+  it swings less, it leans slower. It is the same trade-off 3.6l found on today's picture.
+- **Its idea of a finished turn is impossible for your body.** For a full-stick lean it asks for the board to slide the
+  other way, the ankle to bend three times past its range, or the feet to push harder than they can.
+- **One good sign:** on the board's measured response the new balance calmed the swing in all three stances, where
+  today's lets it grow. That test has matched the game rarely, so it is a hint, not a result.
+
+**What this means for the next step (your call):** the fitted numbers cannot carry a balance as they stand. The brief's
+next step for this case is the physical refit (3.6n, already started on your word): all five seeds, its numbers kept
+physical, tested on fresh seeds — and a balance designed on it should be checked on both pictures, as here.
+
+## 7. Findings for the coordinator
+
+1. **The gate's decision: no arm passes** (`loop` 0 of 12, `full` 0 of 12; `results/gate.md`). And by §0.2's rule
+   neither could be built: 6 of 408 measured designs fail (9 m/s × 0.195 m, every rail). The round stops at Part 1.
+2. **The fitted picture is a poor plant for design.** Inertias at their bound give modes at 10⁷–10⁸ rad/s standing tall
+   below 9.2 m/s and a loss of stabilisability at 9 m/s × 0.195 m (all four inertias at 0 after the log interpolation);
+   the Riccati solutions are accurate (residual ≤ 1.3·10⁻¹²), so this is the plant, not the numerics. Anyone designing
+   on 3.6e's fits (3.6o) meets the same knots; holding the bound parameters at a floor, or another depth rule, would
+   need pre-registering.
+3. **Mutual instability.** Today's design on the fitted board has a slow real divergence at 6–8 m/s in every stance
+   (|z| 1.003–1.028 at rail 0; the body and the board going over together), which 3.6e's Prony closure (1.5–5 Hz,
+   1.5 s) could not show; the measured design on today's board rings out at 0.3–1.1 Hz. The fitted picture's "ζ ≈ 0.07
+   like the game" (3.6e Q3) is the in-band ring only.
+4. **The measured design's gains** turn on the slip: the ankle's and the twist's slip gains change sign and grow 2–7×
+   in Compress and the tuck, and the ankle's roll gain changes sign in Compress. The slip's fitted scales are the fit's
+   least certain (3.6e §3.1).
+5. **On the fitted board, the lean–wrong-way trade of 3.6l holds**: 15 of 15 faster `loop` cases turn further the wrong
+   way, 8 of 9 slower ones less.
+6. **S0:** the measured design is damped (+0.03 / +0.23 / +0.10) where today's is not (−0.05 / −0.01 / −0.08). On 3.6e's
+   simulated kicks on the fitted board it damps the in-band swing at 0.29–0.42 against today's 0.07–0.13. Both are
+   closures of a picture the gate does not trust; neither decides.
+7. **`src`:** the table, `measuredPlantAt` and `DesignWeights.picture` stay in `src` as the brief's Part 1 permits; no
+   default, address or switch reads them, so the game is unchanged (§9). No switch was added. If the coordinator prefers
+   `src` untouched by a round that stopped at the gate, the three files revert cleanly (`git diff 550cb6da -- src`).
+
+### The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`)
+
+No function, line or switch in the chain changed: the walk from the pad to the board stands. The options change:
+- **"Recommended next — B. Fix the balance's picture of the board"** → **"Tested in 3.6m: failed (the gate)"**, with a
+  "What 3.6m found" block:
+  - a balance designed on 3.6e's fitted picture (his weights, senses, muscles and limits unchanged) failed every one of
+    the 12 stance-and-speed checks, in both versions (the aim kept, and the aim from the fitted picture too);
+  - the fitted picture puts some inertias at 0, so in places the design has no stable answer (6 of 408 table points
+    fail; gains up to 10¹⁹ at 9 m/s between standing tall and Compress);
+  - the new balance does not settle on today's picture (10 of 12 points), and today's balance falls slowly on the fitted
+    one (6–8 m/s, every stance);
+  - on the fitted board it leans in faster in Compress and Crouch but swings the nose the wrong way harder first, the
+    same trade as 3.6l;
+  - its finished turn asks for slip of the other sign, the ankle past its range or the feet past their bound;
+  - a hint: on the board's measured response (S0) its swing is damped (+0.03 / +0.23 / +0.10 against −0.05 / −0.01 /
+    −0.08).
+- **The B card's "Risk"** ("That model still left about half the error") → add: "and its numbers are not physical: 3.6m
+  found a balance cannot be designed on them as they stand".
+- **The closing paragraph** ("The coordinator recommends B next. It waits for your word.") → "3.6m tested B on the
+  models: it failed the gate and nothing was built. 3.6n (the physical refit), 3.6o (gains chosen on the measured board)
+  and 3.6p (the falls after the steer) are running."
+- **The 6a–6c section** (the picture), a note: `src` now carries 3.6e's fitted multipliers (`measuredPicture.ts`) and a
+  weights field `picture: 'measured'` that no switch or address reads.
+- **The "Updated" line:** add 3.6m's result with this branch's head.
+
+The stability README and its baselines do not change (§9).
+
+## 8. What I could not settle
+
+- **Whether a design on a cleaned-up fitted picture would pass.** The registered picture takes 3.6e's multipliers as they
+  are, bounds included. A floor on the bound inertias, or a different depth rule at 0.195 m, might remove the failed
+  knots and the 10⁸ rad/s modes; that is a new registration, not an amendment, and it changes the picture the fit
+  measured.
+- **Which picture is nearer the game in a turn.** The turn nudges (§4) read the open-loop error only.
+- **The slow divergence of today's design on the fitted board** is a property of the fitted picture; the game's closed
+  twins show no such divergence over 1.5 s (3.6e Q3's envelope ratio 0.91 in Compress), so it is more evidence that the
+  fitted picture is wrong at low frequency, not that the game hides one.
