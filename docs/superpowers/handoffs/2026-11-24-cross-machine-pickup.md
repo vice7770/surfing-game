@@ -10,6 +10,7 @@
     - **3.6o, gains chosen on the measured board,** on `claude/measured-gains` `87b7489b` (Opus, high). Only the design's weights change, chosen so the loop is damped on 3.6e's fits and on S0. It is built behind `?measuredGains` only if it passes. His ride would be on port 5179.
     - **3.6p, the falls after the steer,** on `claude/after-steer` `51b65848` (Opus, high). It diagnoses from saved rows, then builds one fix behind `?afterSteer`. His ride would be on port 5180.
     - **The machine is shared:** at most 8 game processes in all. 3.6m runs at most 3, the others at most 2 each.
+    - **The consult-log entry** is "Three parallel rounds dispatched beside 3.6m" (`5466636e`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue after 3.6m's review:**
@@ -322,7 +323,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `d0c759a6`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `5466636e`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -405,7 +406,7 @@ Also open:
 | `claude/physical-refit` | `c4390dc6` | 3.6n: the physical refit (model-only), running from the brief (from `7c1f4198`) |
 | `claude/measured-gains` | `87b7489b` | 3.6o: gains chosen on the measured board, running from the brief (from `7c1f4198`) |
 | `claude/after-steer` | `51b65848` | 3.6p: the falls after the steer, running from the brief (from `7c1f4198`) |
-| `claude/the-record` | `d0c759a6` | the consult log (verified on the remote 2026-11-28) |
+| `claude/the-record` | `5466636e` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
