@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 21:40 UTC.**
+- **Status, 2026-11-28, about 21:50 UTC.**
   - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
@@ -14,6 +14,12 @@
         - on R1, `full` leans about twice as far by +1.0 s, with about the same wrong-way swing.
       - **Scored on 3.6m's turn nudges, R1 is worse than today's picture on the rail in 20 of 22 sets.** So it will not go to the game. The coordinator's correction is at `e6adb4b6`.
       - **Next:** the board measured on the rail, with smaller nudges, and a refit there.
+    - **3.6q, the board measured on the rail, is running** (dispatched at about 21:46 UTC under rule 8; Opus, xhigh). It is on `claude/rail-picture` `d27d00e1`, from 3.6m's head, with 3.6n's folder. The consult log is `faa8684a`.
+      - It is model-first.
+      - A pilot looks for nudges on the rail that can be read.
+      - It then refits R1's bounded structure, with rail-dependent water scales, on Big seeds 1–3.
+      - It holds out fresh seeds 8–9, and checks the picture with an amended gate.
+      - It builds nothing in the game.
     - **3.6o, gains chosen on the measured board,** on `claude/measured-gains` `87b7489b` (Opus, high). Only the design's weights change, chosen so the loop is damped on 3.6e's fits and on S0. It is built behind `?measuredGains` only if it passes. His ride would be on port 5179.
     - **3.6p, the falls after the steer,** on `claude/after-steer` `51b65848` (Opus, high). It diagnoses from saved rows, then builds one fix behind `?afterSteer`. His ride would be on port 5180.
     - **The machine is shared:** at most 8 game processes in all. 3.6m runs at most 3, the others at most 2 each.
@@ -327,7 +333,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `cbb4bd32`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `faa8684a`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -406,11 +412,12 @@ Also open:
 | `claude/turn-first` | `7e4e149d` | 3.6j, done and reviewed: nothing passes; `?turnFirst=aim|on` off by default; the turn as it ships is the balance's aim (from `a1f22e33`) |
 | `claude/rail-hold` | `92227e9b` | 3.6k, stopped before any build: the plan and the advisor's note (`ADVISOR.md`, `advisor/`), from `7e4e149d`; no `src` change |
 | `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
-| `claude/measured-picture` | `25a4da32` | 3.6m, done and reviewed: the gate stopped it; `src` keeps the unread `DesignWeights.picture` table (from `7c1f4198`) |
-| `claude/physical-refit` | `e6adb4b6` | 3.6n, done and reviewed: R1 passes the held-out bar on fresh seeds; no design on it passes 3.6m's gate; model-only (from `7c1f4198`) |
+| `claude/measured-picture` | `f9664840` | 3.6m, done and reviewed: the gate stopped it; `src` keeps the unread `DesignWeights.picture` table (from `7c1f4198`) |
+| `claude/physical-refit` | `9cacc2df` | 3.6n, done and reviewed: R1 passes the held-out bar on fresh seeds; no design on it passes 3.6m's gate; model-only (from `7c1f4198`) |
 | `claude/measured-gains` | `87b7489b` | 3.6o: gains chosen on the measured board, running from the brief (from `7c1f4198`) |
 | `claude/after-steer` | `51b65848` | 3.6p: the falls after the steer, running from the brief (from `7c1f4198`) |
-| `claude/the-record` | `cbb4bd32` | the consult log (verified on the remote 2026-11-28) |
+| `claude/rail-picture` | `d27d00e1` | 3.6q: the board measured on the rail (model-first), running from the brief (from `claude/measured-picture` `f9664840`) |
+| `claude/the-record` | `faa8684a` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
