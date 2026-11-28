@@ -33,6 +33,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - a widened bound;
      - a new motor.
    - **Passing arms** stay behind their switches, off by default, and are served for his ride.
+   - **Parallel rounds** (his word, about 19:50 UTC): "the usage is also not being maxed i would say you can plan paralell options to this and test them all".
+     - This relaxes `CLAUDE.md`'s one builder per track.
+     - Each option runs in its own worktree and branch.
+     - The builders share the machine: at most 8 game processes in all.
 
 ## Surfer track — where it actually is
 
