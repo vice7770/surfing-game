@@ -93,6 +93,7 @@ const main = () => {
   const say = (s = '') => { L.push(s); console.log(s); };
   const opened = new Date().toISOString();
   const data = load(files);
+  const summaryId: Any = {};
   say(`# 3.6q pilot (${files.map((x) => x.split('/').pop()).join(', ')}; opened ${opened})`);
   say('');
   if (idDir) {
@@ -110,11 +111,12 @@ const main = () => {
       if (!m) { kMissing += 1; continue; }
       if (FIELDS.every((k) => JSON.stringify(m[k]) === JSON.stringify(r[k]))) kSame += 1; else kDiff += 1;
     }
+    summaryId.identity = { fSame, fDiff, kSame, kDiff, kMissing, pass: fSame > 0 && fDiff === 0 && kSame > 0 && kDiff === 0 && kMissing === 0 };
     say(`- base f rows identical: ${fSame}, differing: ${fDiff}`);
     say(`- open kick rows (fields ${FIELDS.join(', ')}) identical: ${kSame}, differing: ${kDiff}, missing here: ${kMissing}`);
     say('');
   }
-  const summary: Any = { opened, settings: {} };
+  const summary: Any = { opened, settings: {}, ...summaryId };
   const table: Any[] = [];
   for (const sc of SCALES) {
     const sets = setsAt(data.kicks, data.kbases, sc).filter((s) => s.v >= SPEED_FLOOR);

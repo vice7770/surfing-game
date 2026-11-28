@@ -109,11 +109,10 @@ share, 4 the rotor at its torque, 8 the rotor at its range, 16 the twist past it
 meets it in the window, those where **the base is at it on the kick frame** (the substeps of frame kf, the kick tick's
 own), and those where only a twin meets it.
 
-### 0.4 Part 2 (the fit, the control, the held-out reader, the bar, the amended gate)
+### 0.4 Part 2 is pre-registered below (§0.6–§0.12), before the pilot's counts are read
 
-Part 2 is pre-registered in a second commit **after the pilot's counts and before any row of the fitting runs is read
-beyond those counts** (seed 1's response values included), as the brief orders. Nothing in part 2 may be chosen from
-a response value.
+Part 2 was written and committed while the pilot ran, before any pilot count or any response value of this round was
+read (the order table, §0.13). The pilot's chosen setting (s, W) enters it only as a parameter.
 
 ### 0.5 My predictions for the pilot (made before any pilot row)
 
@@ -128,11 +127,145 @@ a response value.
 5. **The rule:** no setting reaches 40 % (probability 0.3 that one does); the best lies at 20–35 % (W 20 or 30), so the
    round goes on below the line; probability 0.25 that none reaches 20 % and the round stops.
 
-### 0.9 The order of the round (UTC, 2026-11-28)
+## 0 (part 2). Pre-registration of the fit, the control, the held-out reader, the bar and the amended gate
+
+*Committed before any pilot count, any fitting row or any held-out byte is read. Since part 1 I had also read 3.6n's
+`design/` tools (`picture.ts`, `m.ts`, `designs.ts`, `gate.ts`), 3.6l's `lib.ts` (`measure`, `scheduleRail`,
+`askSeries`, `loopDamping`) and `predictiveBalance.ts`'s `blend`. What I had run since part 1: the code paths of the
+tools below on development data that decide nothing — the known-plant control on 8 rail windows of 3.6m's seed-1
+Compress rows with their clamp masks zeroed (a synthetic response only; no response value read); the design check with
+the rail picture's 12° values set equal to R1's (it reproduces 3.6n's R1 gate and design tables, §0.10); the off-rail
+control (§0.8), which does not depend on any fitted number.*
+
+### 0.6 The rail picture Q (the brief's Q4)
+
+- **The structure:** R1's (3.6n) on 3.6e's `buildPlant` at his options, per stance and 3.6e's speed bins (unchanged:
+  Compress [8.7, 10.1], the tuck [8.5, 10], tall [9.2, 10.4] m/s, by the kick tick's speed).
+  - **The water's twelve scales change with the rail:** at the rail r (the tick's schedule rail, §0.1),
+    m_k(r) = sign_k · exp((1 − f) ln |m0_k| + f ln |m12_k|), f = min(1, r / 12°), where **m0 is R1's frozen rail-0
+    value** of the bin (3.6n's `results/fit/fit-<stance>.json`, `bins[b].R1.mult`, frozen at `fc342d1e`) and **m12 is
+    fitted**; sign_k is R1's (every R1 scale is positive). m12 lies in the box [0.25, 4] with that sign, so every m(r)
+    does.
+  - **Held at every rail** (registered, the brief's question): the board's roll and yaw inertias, the body's frontal
+    inertia, the legs' and the trunk's yaw inertias at 1 (the board's and the body's masses, which the rail does not
+    change); the twist's kt and ct at R1's values of the bin (the body's joint).
+  - **A rail beyond 12°** (registered): the rail the balance is designed at and every set is read at is the schedule's,
+    capped at 12° (`SCHEDULE_RAIL_CAP`), so no set has one. In the design, a knot beyond 12° (the 15–40° knots, which
+    the blend weights only at the cap between 10° and 15°) takes the 12° values: held, not extrapolated. The board's own
+    roll in the steer (past 20°) is the physical rail and is reported, not used.
+- **The fitting sets:** the readable rail sets (§0.3's verdict at the chosen (s, W), rail at the kick ≥ 8°, ≥ 4 m/s,
+  open) of Big seeds 1–3, the stance's three scripts, both channels; each set over its own window W_s. Seed 1's are the
+  pilot's own files at the chosen scale.
+- **The groups** (`tools/prep.ts`): a bin with at least 12 readable rail sets is its own group with its own m12; a bin
+  with fewer joins its neighbour (bins 0 and 2 join bin 1; bin 1 joins the neighbour with more sets, bin 0 on a tie);
+  if a group still has fewer than 12, the stance's three bins are one group (one shared m12, each bin interpolating
+  from its own m0). A stance with fewer than 12 in all is not fitted: its picture stays R1 at every rail, reported.
+- **The model's response** (`railLib.respR`): following the speed **and the rail** of the base's ticks (`kbase` args),
+  the depth held at the kick tick's: x[1] = Γ(v₀, r₀) e, x[m + 1] = Φ(v_m, r_m) x[m], Φ and Γ bilinear between
+  discretisations at multiples of 0.25 m/s and 0.5°, each node at its own rail's multipliers. With the rail at 0 (or any
+  node) through a window it is 3.6n's `respL`'s arithmetic exactly. *Why the rail too:* in the turn the rail moves at the
+  entry and the release, and 3.6e's known plant showed that holding a moving argument fixed biases a fit by 50 % to ×11.
+- **The objective:** Σ over the group's sets, m = 1 … W_s and the eight mechanical states of ((G − g) / σ)², σ per
+  channel and state the RMS of the group's measured responses over their windows, frozen with the fit.
+- **The optimiser:** 3.6n's `plm` unchanged (box LM in ln |m12|); **two starts**, m12 = m0 (R1 at every rail) and
+  m12 = 1 (the table); the lowest cost kept.
+- **Reported per group:** m12 with the 5–95 % of 3.6n's set-block one-step bootstrap (30 resamples, seed 36), the
+  bounds that bind (at a bound with the gradient pushing out), the scaled conditioning κ and the two weakest
+  directions, both starts' costs, the relative residual (R1 → Q); in-sample median e of Q, R1 and today's picture and
+  the ratios.
+
+### 0.7 The known-plant control (mandatory; it must pass before any game fit counts)
+
+`tools/known.ts`, per stance and group, on the fitting group's own rail windows (the base's speed and rail tick by
+tick; no response value is used): the truth is the rail picture with a known m12, **re-evaluated at each tick's own
+speed and rail** (no interpolation; `respExact`); its exact time-varying impulse response is the synthetic twin; it is
+fitted by the same code, σ rule, groups and starts. Truths: (1) m12 = m0 (no change with the rail); (2) p\* (3.6n's
+known water multipliers, [1.6, 0.7, 2.2, 0.5, 1.4, 0.8, 1.9, 0.6, 1.3, 0.75, 1.5, 2.5]); (3) the bound test, p\* with
+slipN 8 and rateK 0.1 (reported, no line). **It passes** if in every group of every stance truths 1–2 give every
+multiplier within 5 % of its truth and a relative residual ≤ 2 × 10⁻³ (3.6n's lines). A parameter that fails in a group
+is held at m0 there (truth and fit), the control is rerun and must pass, and each holding is reported.
+
+### 0.8 The held-out read, the bar and the off-rail control (the brief's Q5)
+
+- **The runs:** fresh Big seeds 8 and 9, the probe and scripts of §0.2 at the chosen scale (`tools/auto.sh`), into
+  `scratchpad/36q/heldout/`. Watched only by the processes' exit and the files' sizes. **Opened once**, by the frozen
+  `tools/heldout.ts`, after the fits, σ and every reader are committed; it writes the opening time before it reads a
+  byte.
+- **The reader:** every readable set (§0.3 at the chosen (s, W)) at ≥ 4 m/s, in its stance's bin and group; e over the
+  eight states and m = 1 … W_s, σ the group's frozen σ (a stance not fitted: 3.6n's frozen σ of the bin), for Q, R1
+  (m0 at every rail) and today's picture (every multiplier 1), each by `respR`. Per stance, on the rail (≥ 8°) and off
+  it, per kick time, script, channel and bin: the median e_Q / e_today with its 5–95 % over 2000 resamples of the sets
+  by (base ride, kick time), the 25–75 % of the ratios, the sets better; R1 / today's and Q / R1 beside.
+- **The bar** (the brief's): **on the rail, the median e_Q / e_today ≤ 0.7 and Q better on ≥ 75 % of the sets; Compress
+  decides**, the tuck and standing tall reported by the same rule.
+- **Off the rail** (`tools/offrail.ts`): on 3.6n's held-out straight sets (seeds 6–7, opened by 3.6n), with 3.6n's σ, Q
+  against 3.6n's own `respL` of R1 — the responses must be identical where the base's rail is 0 — and the medians must
+  be 3.6n's 0.451 / 0.386 / 0.452. *Run while writing this (development, deciding nothing): every one of those
+  windows has the rail at 0 on every tick, Q = R1 to 0, and 0.451 / 0.386 / 0.452.* It does not depend on m12.
+
+### 0.9 The game's slip in the steer (the brief's Q3; check 5 reads it)
+
+`tools/slip.ts`, on the fitting seeds' base rides (the `kbase` rows at the kick 1.0 s): β on the tick rows (model
+sign, as the probe logs it) over tS 1.25–2.0 s, put in the bench's frame by the sign of the lean the tick asks
+(β × −sign(bank asked): the bench asks the model's bank negative); per ride the mean over its ticks (at least 30 of 46),
+per stance the median over rides [5–95 %], per script and per gate speed band beside. **Check 5 reads the per-stance
+median**: its sign, and its size as the bound.
+
+### 0.10 The design check (the brief's Q6, Part 3, model-only): 3.6m's gate amended
+
+- **The picture in the design** (`design/picture.ts`): 3.6n's rule (each stance its own bin by the speed; the depth
+  interpolating between the stances, linear for the water's scales, in ln for the rest) with each stance's multipliers
+  first taken at the knot's rail by §0.6's rule. The design is 3.6l's `designOf` with his weights, blended as
+  `PredictiveController.blend` blends. **Its controls:** with every multiplier 1 the factory equals `scheduledDesign(·,
+  HIS)` at all 408 knots (max |Δ| 0); **with m12 = m0 the gate's 24 runs, its dampings and the 408 designs equal 3.6n's
+  R1 tables bit for bit** (`tools/same-gate.py`; run in development: 3 504 numbers, max |Δ| 0; the designs max |Δ| 0).
+- **The arms:** `loop` (Q's filter, prediction and gains; today's aim) and `full` (Q's aim too), as 3.6m and 3.6n.
+- **The checks**, at tall 0, Compress 0.30, the tuck 0.45 m × 6, 7, 8, 9.5 m/s (`design/gate.ts`):
+  1. **unchanged:** Q's design on Q, ζ ≥ 0.3 at rail 0 and at the 12° cap, every |z| < 1;
+  2. **amended:** it settles (ζ > 0, every |z| < 1) on Q at the 12° cap and on R1 at rail 0; its ζ on today's picture is
+     reported, not required;
+  3. **unchanged:** on Q with the bench's ask, rail 0 and the schedule's rail, against today's balance on Q: θ(+0.5 s)
+     no lower (−0.005°), the most negative yaw rate in 0–0.5 s no lower (−0.05 deg/s), the least heading in 0–0.5 s no
+     lower (−0.005°); **the heading at +1.0 s and +1.5 s reported** (Codex's question);
+  4. **unchanged:** no more ankle-clamp, twist-clamp or over-the-feet's-bound ticks than today's on Q;
+  5. **amended (`full`):** the aim for the bench's largest ask at rail 0 and the schedule's rail within the ankle, the
+     twist and the feet, **its slip of the sign of the game's slip in the steer (§0.9) and no larger than it**.
+- An arm passes if every check holds at all 12 points. Reported beside: today's design on Q and on R1, each design's
+  conditioning at the 408 knots (`design/designs.ts`: failures, Riccati residuals, the loops' largest |z|, |λ|max, ‖K‖)
+  and the gains at the gate points.
+- **Run on Q after the fits are frozen and before the held-out read**; **an arm counts as passing only if Q also passes
+  the bar** (§0.8). Otherwise its table is reported as on a picture that failed the bar. The game build is a separate
+  round, on the coordinator's call.
+
+### 0.11 My predictions for part 2 (made before any fitting or held-out data)
+
+1. **The known-plant control passes** in every group (the development run recovered m0 and p\* within 0.5 %); the bound
+   test spreads its misfit into other scales, as in 3.6n.
+2. **The fits:** the 12° values leave R1's mainly in the yaw and roll-rate terms, and some bounds bind in most groups;
+   in-sample on the rail Q / today's 0.55–0.75, R1 / today's 1.2–2.0 (3.6m's review read R1 at 1.74 in Compress).
+3. **The held-out read:** Compress on the rail, median e_Q / e_today 0.65–0.85; the bar passes with probability 0.35.
+   Off the rail Q is R1 exactly (§0.8).
+4. **The game's slip in the steer** is of today's aim's sign (the tail sliding to the outside), 2–6° in size; probability
+   0.6.
+5. **The gate:** check 3 fails at some points again (the lean against the wrong-way swing, found on every picture so
+   far); no arm passes (probability 0.15 that one does).
+
+### 0.12 The automation of the runs (`tools/auto.sh`)
+
+The pilot's processes end while the round may be paused (the usage guard). So `auto.sh` waits for their three exits
+(all 0, else it stops), reads the pilot once by the committed `pilot.mjs` with the identity control, applies the
+registered rule, and — only if the identity holds and the rule chose a setting — queues the remaining fitting runs
+(seeds 2–3; seed 2 Compress already runs at all three scales) and the held-out runs (seeds 8–9) at the chosen scale, at
+most 4 of this round's processes at once and only while fewer than 8 run machine-wide. It reads no fitting or held-out
+row. The pilot's own output records the time it was opened.
+
+### 0.13 The order of the round (UTC, 2026-11-28)
 
 | time | step | commit |
 | --- | --- | --- |
 | 21:46 | the brief and the reading (§0) | — |
 | 21:52:27–21:52:33 | the probe bundled; **the pilot runs launched** (seed 1; 3 processes; 2 others running machine-wide) | — |
 | 21:53:20 | the seed-2 Compress run launched (all three scales) | — |
-| (this commit) | **part 1 of the pre-registration**, before any pilot row is read | |
+| **21:55:44** | **part 1 of the pre-registration**, before any pilot row is read | `1b7c7e40` |
+| 21:56–22:10 | the part 2 tools written; their development runs (§0 part 2's note); `pilot.ts` gains an `identity` field in its JSON (the control's counts and a pass flag, read by `auto.sh`; the rule and the counts unchanged); `prep.ts`'s group size 12 has an environment override `NMIN` used only by the development run | — |
+| (this commit) | **part 2 of the pre-registration**, before any pilot count, fitting row or held-out byte | |
