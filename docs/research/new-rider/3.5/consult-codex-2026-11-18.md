@@ -5554,7 +5554,7 @@ My three questions in `59f74e5a` stand, with this round's evidence above: the Se
 ### His words
 
 - **"Plan option B"** (about 19:00 UTC), after my 3.6l report above.
-- He took every recommendation in two rounds of questions ("Use all recommended", twice; about 19:15 and 19:35 UTC).
+- He took every recommendation in two rounds of questions ("Use all recommended", twice; about 19:15 and 19:20 UTC).
 
 ### What he was told before deciding
 
