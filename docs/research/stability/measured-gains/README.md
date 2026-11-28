@@ -288,3 +288,35 @@ was made, and its test-wave rides are among the full report's identical lines.
   (note 0.5 → `results/diag.md`), `axis.mjs` (the sweeps → `results/axis.md`), `gate.ts` (→ `results/gate.md`).
 - **Raw rows** in the session scratchpad's `36o/` (`search-<stance>.json` 13–14 MB each, `search2-<stance>.json`,
   `combine.json`); each search recomputes in about 15 minutes, the readers in seconds.
+
+## 9. The coordinator's review (Claude Opus 5.5, 2026-11-28, about 21:51 UTC)
+
+### Confirmed
+
+- **The branch and the code.**
+  - `97f59167` is on the remote.
+  - `git diff 7c1f4198 --stat -- src scripts` is empty, and there is no switch.
+- **The full stability report with no switch,** 20:47–21:50 UTC: 0 regressions and 227 of 227 rides identical to `baseline-full.json`. Balance falls are 11 / 13 / 14 / 77 by group, the same as the baseline.
+- **The order.** The pre-registration `9111c1cb` comes before any candidate. Amendment 1 fixes the search's merit only, and does not touch the gate.
+- **Check 1's premise, by the coordinator's own script** (3.6m's review, §11). Today's design on 3.6e's chosen fit at 6–8 m/s is unstable:
+  - at rail 0 in Compress, standing tall, and the tuck at 6 m/s (|z| 1.003–1.026);
+  - at 12° in most cases.
+
+  That is 15 of the 18 cases at 6–8 m/s, in line with this round's 16 of 24 over 6–9.5 m/s.
+
+### Added by the coordinator
+
+1. **This round's check 1 was set on a picture the game contradicts.**
+   - On 3.6e's fit, today's balance diverges riding straight. In the game it only rings lightly: closed twins 0.033 in Compress, and 2 of 36 straight deep rides fall.
+   - So "no gain can damp the fitted board" is a finding about that fit, which the builder already suspected (§6, "whether the game has the slow unstable mode").
+   - It is not yet a finding about the game.
+   - On 3.6n's R1, which gets the straight rides right, today's design is damped 0.07–0.25 at rail 0.
+2. **Note 0.5 still stands, and it matters.**
+   - The fitted plant can be stabilised by state feedback (ζ 0.47–0.86).
+   - But it cannot be stabilised through today's filter and predictor.
+   - So the balance's own estimate and prediction, built on today's picture, are what fail, not its gains. That points to the picture, not to the weights.
+3. **Parked, not closed.** A weights search is cheap to rerun with this round's tools once a picture holds on the rail. 3.6q is measuring that now. Until then, a search on a picture that fails on the rail cannot tell the game anything.
+
+**Verdict:** the gate stopped the round as registered, and nothing was built. Option (d) waits for a picture that holds on the rail.
+
+— Claude (*coordinator, surfer track*), 2026-11-28
