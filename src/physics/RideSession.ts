@@ -263,6 +263,11 @@ export interface RideSessionOptions {
   turnFirst?: 'aim' | 'on';
   /** The validated picture in the deep stances (step 3.6t; `AttachedRiderOptions.deepPicture`) — the `?deepPicture` dev switch. */
   deepPicture?: 'on';
+  /** The slip the board makes (step 3.6s; `AttachedRiderOptions.slipAim`) — the `?slipAim` dev switch. */
+  slipAim?: 'loose' | 'game' | 'both';
+  /** The turn on a calm entry (step 3.6u; `AttachedRiderOptions.deepScope`, `slipShare`) — the `?deepScope` and `?slipShare` dev switches. */
+  deepScope?: 'stance';
+  slipShare?: 'third';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /** The hollow over a banked planing deck (deck-hollow, 2026-11-10; `BoardBodyOptions.deckHollow`): 'on' (the `?deckHollow=on` dev switch); by default as before. */
@@ -394,6 +399,9 @@ export class RideSession {
       ...(options.notchScope ? { notchScope: options.notchScope } : {}),
       ...(options.turnFirst ? { turnFirst: options.turnFirst } : {}),
       ...(options.deepPicture ? { deepPicture: options.deepPicture } : {}),
+      ...(options.slipAim ? { slipAim: options.slipAim } : {}),
+      ...(options.deepScope ? { deepScope: options.deepScope } : {}),
+      ...(options.slipShare ? { slipShare: options.slipShare } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

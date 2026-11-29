@@ -642,6 +642,12 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?deepPicture=on`: the balance's Compress and Crouch designs on the validated picture (3.6n's R1 riding straight,
     // fading to today's by the 12° cap), standing tall unchanged (step 3.6t), opt-in, to ride.
     ...deepPictureSwitch(),
+    // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
+    // opt-in, to ride.
+    ...slipAimSwitch(),
+    // `?deepScope=stance` (with `?deepPicture=on`), `?slipShare=third`: the turn on a calm entry, each only under the entry
+    // mark — the deep picture only there, and the steady turn's slip at 1/3 with its yaw rate held (step 3.6u), opt-in, to ride.
+    ...calmTurnSwitches(),
     // `?cueLater=on`: the pop-up cue the player is shown waits until the board moves 3.6 m/s through the water (step
     // 3.5u), opt-in, to ride.
     ...cueLaterSwitch(),
@@ -1591,6 +1597,36 @@ export function entrySwitches(search?: string): { turnAim?: 'board'; turnPlan?: 
  * - `?turnFirst=on`: that, the stick tilting the board past the body by steer × the ankles' range, the lean following the felt vertical.
  * Only these values; anything else, off. Nothing on the default rider.
  */
+/**
+ * The step 3.6s dev switch (`SurfZoneConfig.slipAim`; `docs/research/stability/slip-aim/README.md`): opt-in, the new
+ * surfer's balance only (`PredictiveController`'s `SlipAim`):
+ * - `?slipAim=loose`: the slip's cost relaxed ten times (0.02 → 0.2 rad);
+ * - `?slipAim=game`: the aim's slip at a tenth of the steady turn's, its yaw rate kept, the feed-forward re-solved;
+ * - `?slipAim=both`: the two together.
+ * Only these values; anything else, off. Nothing on the default rider.
+ */
+export function slipAimSwitch(search?: string): { slipAim?: 'loose' | 'game' | 'both' } {
+  const v = devParam('slipAim', search)?.trim();
+  return v === 'loose' || v === 'game' || v === 'both' ? { slipAim: v } : {};
+}
+
+/**
+ * The step 3.6u dev switches (`SurfZoneConfig.deepScope`, `SurfZoneConfig.slipShare`;
+ * `docs/research/stability/calm-turn/README.md`): opt-in, the new surfer's balance only (`PredictiveController`'s
+ * `CalmTurn`), each acting only under 3.6i's entry mark (Compress or Crouch asked, kept until no lean is asked and the leg
+ * is back up, off under Snap):
+ * - `?deepScope=stance` (with `?deepPicture=on`): 3.6t's deep picture only while the mark is on; off it, his designs as
+ *   they ship, so standing tall and Snap ride as today;
+ * - `?slipShare=third`: while the mark is on and a lean is asked, the steady turn's slip at 1/3 of the shipped one, its
+ *   yaw rate held and the feed-forward re-solved (3.6s's `steadyTurnHeld`).
+ * Only these values; anything else, off. Nothing on the default rider.
+ */
+export function calmTurnSwitches(search?: string): { deepScope?: 'stance'; slipShare?: 'third' } {
+  const scope = devParam('deepScope', search)?.trim();
+  const share = devParam('slipShare', search)?.trim();
+  return { ...(scope === 'stance' ? { deepScope: 'stance' as const } : {}), ...(share === 'third' ? { slipShare: 'third' as const } : {}) };
+}
+
 export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {
   const v = devParam('turnFirst', search)?.trim();
   return v === 'aim' || v === 'on' ? { turnFirst: v } : {};

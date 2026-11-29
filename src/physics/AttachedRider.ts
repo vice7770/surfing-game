@@ -15,7 +15,7 @@ import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, ride
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, StandingBody, kneeStrength } from './standingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
-import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, TWIST_DAMPING, TWIST_STIFFNESS, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
+import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
 /**
@@ -1887,6 +1887,23 @@ export interface AttachedRiderOptions {
    * bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new surfer only.
    */
   deepPicture?: 'on';
+  /**
+   * **The slip the board makes** (step 3.6s, `?slipAim=loose|game|both`; `docs/research/stability/slip-aim/README.md`):
+   * the balance's own design only (`PredictiveController`'s `SlipAim`): `'loose'` the slip's cost relaxed ten times,
+   * `'game'` the aim's slip at a tenth with its yaw rate kept and the feed-forward re-solved, `'both'` the two.
+   * Opt-in, off by default, pinned off for online rooms; the new surfer only.
+   */
+  slipAim?: SlipAim;
+  /**
+   * **The turn on a calm entry** (step 3.6u, `?deepScope=stance`, `?slipShare=third`;
+   * `docs/research/stability/calm-turn/README.md`), each only under 3.6i's entry mark (`entryOn`; the mark is kept when
+   * either acts): `deepScope: 'stance'` (with `deepPicture: 'on'`) moves 3.6t's deep picture under the mark, his weights as
+   * they ship off it, so standing tall and Snap ride as today; `slipShare: 'third'` aims the steady turn's slip at 1/3 of
+   * the shipped one with its yaw rate held, while the mark is on and a lean is asked (`PredictiveController`'s
+   * `CalmTurn`). Opt-in, off by default, pinned off for online rooms; the new surfer only.
+   */
+  deepScope?: 'stance';
+  slipShare?: 'third';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2492,7 +2509,8 @@ export class AttachedRider {
   /** The lean the player asks for (the steer and the hand), eased as `bankReference`, rad: the new surfer's balance's reference (step 3.2e). */
   private leanAsked = 0;
   /**
-   * Step 3.6i: whether the entry mark is kept (a `turnAim`, `turnPlan` or `notchScope=stance` switch asked), and the mark:
+   * Step 3.6i: whether the entry mark is kept (a `turnAim`, `turnPlan` or `notchScope=stance` switch asked; since step 3.6u
+   * also `deepScope=stance` with `deepPicture=on`, or `slipShare=third`), and the mark:
    * on while Compress or Crouch is asked (Snap not held), and kept after they are let go until no lean is asked and the
    * leg is back above ENTRY_TALL_DEPTH; off at once under Snap. Read by the balance only when a switch asks.
    */
@@ -2901,8 +2919,15 @@ export class AttachedRider {
     const speedWeights: { plantSpeed: PlantSpeed } | undefined = options.plantSpeed === 'face' || options.plantSpeed === 'taper' ? { plantSpeed: options.plantSpeed } : undefined;
     // Step 3.6t: `deepPicture` reaches the same weights route, by value, so an explicit `picture` in `balance.weights` wins.
     const pictureWeights: { picture: 'deep' } | undefined = options.deepPicture === 'on' ? { picture: 'deep' } : undefined;
-    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || pictureWeights
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...pictureWeights, ...options.balance?.weights }
+    // Step 3.6u (`deepScope: 'stance'`): the deep picture leaves the controller's own weights and rides beside them, the
+    // same weights with it (`CalmTurn.deep`), for the entry mark only. Unset, `ownPicture` is `pictureWeights`, as before.
+    const scopedPicture = options.deepScope === 'stance' ? pictureWeights : undefined;
+    const ownPicture = scopedPicture ? undefined : pictureWeights;
+    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...options.balance?.weights }
+      : undefined;
+    const deepWeights: DesignWeights | undefined = scopedPicture
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...options.balance?.weights }
       : undefined;
     this.plantSpeedMap = weights?.plantSpeed;
     this.faceTrim = weights?.faceTrim !== undefined;
@@ -2922,10 +2947,18 @@ export class AttachedRider {
       ...(options.turnAim ? { aim: true } : {}),
       ...(options.turnPlan ? { planBank: Number(options.turnPlan) } : {}),
     } : undefined;
-    this.entryMarked = entry !== undefined || (tuning?.scope === 'stance');
+    // Step 3.6u (`deepScope`, `slipShare`): the calm entry's parts, only when one acts; the mark is then kept.
+    const calm: CalmTurn | undefined = deepWeights || options.slipShare === 'third'
+      ? { ...(deepWeights ? { deep: deepWeights } : {}), ...(options.slipShare === 'third' ? { slipShare: SLIP_SHARE_THIRD } : {}) }
+      : undefined;
+    this.entryMarked = entry !== undefined || (tuning?.scope === 'stance') || calm !== undefined;
     // Step 3.6j (`turnFirst`): the controller's mode, only when asked; otherwise the constructors as they ship.
     this.turnFirstMode = options.turnFirst === 'aim' || options.turnFirst === 'on' ? options.turnFirst : undefined;
-    this.predictor = this.turnFirstMode ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode)
+    // Step 3.6s (`slipAim`): the controller's own design, only when asked; otherwise the constructors as they ship.
+    const slipAim: SlipAim | undefined = options.slipAim === 'loose' || options.slipAim === 'game' || options.slipAim === 'both' ? options.slipAim : undefined;
+    this.predictor = calm ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode, slipAim, calm)
+      : slipAim ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode, slipAim)
+      : this.turnFirstMode ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode)
       : entry ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry)
       : tuning ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning)
       : new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights);

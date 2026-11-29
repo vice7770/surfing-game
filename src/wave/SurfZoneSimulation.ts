@@ -555,6 +555,20 @@ export interface SurfZoneConfig {
    */
   deepPicture?: 'on';
   /**
+   * Step 3.6s (`RideSessionOptions.slipAim`; `docs/research/stability/slip-aim/README.md`): the slip the board makes — the
+   * new surfer's balance with the slip's cost relaxed (`loose`), its aimed slip at the game's (`game`), or both. The
+   * `?slipAim` dev switch, opt-in, to ride; online rooms run the default.
+   */
+  slipAim?: 'loose' | 'game' | 'both';
+  /**
+   * Step 3.6u (`RideSessionOptions.deepScope`, `slipShare`; `docs/research/stability/calm-turn/README.md`): the turn on a
+   * calm entry, each only under 3.6i's entry mark — `deepScope: 'stance'` (with `deepPicture: 'on'`) the deep picture only
+   * there, `slipShare: 'third'` the steady turn's slip at 1/3 with its yaw rate held. The `?deepScope` and `?slipShare` dev
+   * switches, opt-in, to ride; online rooms run the default.
+   */
+  deepScope?: 'stance';
+  slipShare?: 'third';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

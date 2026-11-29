@@ -1659,6 +1659,92 @@ export function steadyTurn(phi: Mat, gamma: Mat, bank: number, twist: number, dr
   return { x, u: [z[free.length], z[free.length + 1]] };
 }
 
+/**
+ * Step 3.6s (`SlipAim`, `game`): `steadyTurn`'s equilibrium with some states held at given values. The held states move to
+ * the right-hand side; the rest of the free states and both commands are solved by the same unweighted least squares
+ * over the same rows. With more rows than unknowns the rows need not all hold, so the residual (Φ − I) x + Γ u of each
+ * row is returned (rows that hold exactly read 0). With nothing held it is `steadyTurn` (residual 0, the rows consistent).
+ */
+export function steadyTurnHeld(phi: Mat, gamma: Mat, bank: number, twist: number, held: readonly (readonly [number, number])[], drive?: readonly number[]): { x: number[]; u: number[]; residual: number[] } {
+  const n = phi.length;
+  const all = n > N_STATE ? [0, 4, 5, 7, 8, 9, N_STATE, N_STATE + 2] : [0, 4, 5, 7, 8, 9];
+  const fixed = new Map<number, number>(held.map(([i, v]) => [i, v]));
+  const free = all.filter((j) => !fixed.has(j));
+  const cols = free.length + N_COMMAND;
+  const m = zeros(n, cols);
+  const rhs = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i += 1) {
+    free.forEach((j, c) => { m[i][c] = phi[i][j] - (i === j ? 1 : 0); });
+    for (let q = 0; q < N_COMMAND; q += 1) m[i][free.length + q] = gamma[i][q];
+    rhs[i] = -((phi[i][2] - (i === 2 ? 1 : 0)) * bank + (phi[i][6] - (i === 6 ? 1 : 0)) * twist);
+    for (const [j, v] of fixed) rhs[i] -= (phi[i][j] - (i === j ? 1 : 0)) * v;
+    if (drive) rhs[i] -= drive[i];
+  }
+  const ata = zeros(cols, cols);
+  const atb = new Array<number>(cols).fill(0);
+  for (let a = 0; a < cols; a += 1) {
+    for (let b = 0; b < cols; b += 1) { let s = 0; for (let i = 0; i < n; i += 1) s += m[i][a] * m[i][b]; ata[a][b] = s; }
+    let s = 0; for (let i = 0; i < n; i += 1) s += m[i][a] * rhs[i]; atb[a] = s;
+  }
+  const z = solveSmall(ata, atb);
+  const x = new Array<number>(n).fill(0);
+  free.forEach((j, c) => { x[j] = z[c]; });
+  for (const [j, v] of fixed) x[j] = v;
+  x[2] = bank;
+  x[6] = twist;
+  const u = [z[free.length], z[free.length + 1]];
+  const residual = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i += 1) {
+    let s = (drive ? drive[i] : 0) - x[i];
+    for (let j = 0; j < n; j += 1) s += phi[i][j] * x[j];
+    for (let q = 0; q < N_COMMAND; q += 1) s += gamma[i][q] * u[q];
+    residual[i] = s;
+  }
+  return { x, u, residual };
+}
+
+/**
+ * **Step 3.6s, the slip the board makes** (`?slipAim=loose|game|both`; `docs/research/stability/slip-aim/README.md`).
+ * The game's board slips about 0.5–0.7° in the steer (3.6q §4) where the steady turn aims 3–12°, and the balance never
+ * senses slip. Each arm keeps the picture, the yaw-rate aim, the lean asked, the delay, the muscles and every bound:
+ * - `'loose'`: the slip's cost relaxed ten times, `stateScale[5]` 0.02 → `SLIP_AIM_LOOSE_SCALE` 0.2 rad; the designs
+ *   (`scheduledDesign` with those weights) differ in K alone (the cost reaches nothing else). Nothing else changes.
+ * - `'game'`: the aim's slip × `SLIP_AIM_GAME_SHARE` 0.1, the yaw rate held at today's aim, and the board's roll, the
+ *   upper body's yaw rate, the lags and both commands (the feed-forward) re-solved by `steadyTurnHeld`.
+ * - `'both'`: the two together.
+ * Undefined: the controller as it ships, bit for bit.
+ */
+export type SlipAim = 'loose' | 'game' | 'both';
+/** Step 3.6s (`'loose'`, `'both'`): the slip's acceptable error in the balance's cost, rad (shipped 0.02). */
+export const SLIP_AIM_LOOSE_SCALE = 0.2;
+/** Step 3.6s (`'game'`, `'both'`): the aim's slip as a share of the steady turn's (3.6q's game slip over today's aim). */
+export const SLIP_AIM_GAME_SHARE = 0.1;
+/** Step 3.6s: the weights with the slip's cost relaxed (`'loose'`). */
+export function looseSlipWeights(w: DesignWeights = DEFAULT_WEIGHTS): DesignWeights {
+  return { ...w, stateScale: w.stateScale.map((v, i) => (i === 5 ? SLIP_AIM_LOOSE_SCALE : v)) };
+}
+
+/**
+ * **Step 3.6u, the turn on a calm entry** (`?deepScope=stance`, `?slipShare=third`;
+ * `docs/research/stability/calm-turn/README.md`). Both act only while the caller's entry mark is on (3.6i's
+ * `AttachedRider.entryOn`, handed to `tick` as `entryOn`: on while Compress or Crouch is asked and Snap is not held, kept
+ * after they are let go until no lean is asked and the leg is back above `ENTRY_TALL_DEPTH`, off at once under Snap).
+ * With the mark off, and with this undefined, the controller runs as it ships, bit for bit.
+ * - `deep` (`?deepScope=stance`, with `?deepPicture=on`): the weights whose designs `blend` mixes while the mark is on
+ *   (his, with 3.6t's `picture: 'deep'`); off the mark, the controller's own weights (his as they ship). The design cache
+ *   is keyed by the weights, so the two sets of designs are built and kept apart; the blend's scratch is the same one, and
+ *   everything mixed is rewritten each tick. At the mark's edges nothing else changes: the estimate (and its bias), the
+ *   senses' and the commands' lines carry over, and the next filter step runs on the other design's matrices from them.
+ * - `slipShare` (`?slipShare=third`): while the mark is on and a lean is asked, the 'tan' steady turn is 3.6s's
+ *   `steadyTurnHeld` with the yaw rate held at the shipped steady turn's and the slip at this share of it, then the same
+ *   tan scaling (3.6s's `'game'` with the share `SLIP_SHARE_THIRD` in place of 0.1). The gains, the filter and the
+ *   prediction are untouched; only the reference and its feed-forward move.
+ * Neither combines with `turnGains`, `TurnFirst`, `SlipAim` or the entry tunings, which his address does not set.
+ */
+export interface CalmTurn { deep?: DesignWeights; slipShare?: number }
+/** Step 3.6u (`?slipShare=third`): the aim's slip as a share of the steady turn's: the board's measured share in the steer (3.6s's review §11.2, 0.30–0.41). */
+export const SLIP_SHARE_THIRD = 1 / 3;
+
 /** The controller's limits on what it sends: the ankle's rest, rad (± or [least, most]), and the twist's torque, N·m (±). */
 export interface ControlLimits { ankle: number | readonly [number, number]; twist: number }
 
@@ -1844,8 +1930,22 @@ export class PredictiveController {
   feltSensed = 0;
   freeOn = false;
 
-  constructor(weights?: DesignWeights, turn: 'linear' | 'tan' = 'tan', turnWeights?: DesignWeights, tuning?: CommandTuning, entry?: EntryTuning, turnFirst?: TurnFirst) {
-    this.weights = weights;
+  /** Step 3.6s (`SlipAim`): undefined by default; `slipGame` whether the aim's slip is the game's (`'game'`, `'both'`). */
+  readonly slipAim?: SlipAim;
+  private readonly slipGame: boolean = false;
+
+  /** Step 3.6u (`CalmTurn`): undefined by default, and then nothing below reads the entry mark for it. */
+  readonly calm?: CalmTurn;
+
+  constructor(weights?: DesignWeights, turn: 'linear' | 'tan' = 'tan', turnWeights?: DesignWeights, tuning?: CommandTuning, entry?: EntryTuning, turnFirst?: TurnFirst, slipAim?: SlipAim, calm?: CalmTurn) {
+    // Step 3.6s (`'loose'`, `'both'`): the designs' weights with the slip's cost relaxed; otherwise the caller's, as they ship.
+    this.weights = slipAim === 'loose' || slipAim === 'both' ? looseSlipWeights(weights) : weights;
+    if (slipAim) {
+      this.slipAim = slipAim;
+      this.slipGame = slipAim === 'game' || slipAim === 'both';
+    }
+    // Step 3.6u: kept only when one of its parts is asked.
+    if (calm && (calm.deep !== undefined || calm.slipShare !== undefined)) this.calm = calm;
     this.turn = turn;
     this.turnWeights = turnWeights;
     this.tuning = tuning;
@@ -1883,8 +1983,9 @@ export class PredictiveController {
   }
 
   /** The nearest designs blended at a speed, depth and rail (clamped to the table): step 3.2f makes it eight. */
-  private blend(speed: number, depth: number, rail: number, turning = false, slot?: 'plan' | 'tall' | 'free'): Design {
-    const weights = slot === 'plan' ? this.planWeights : slot === 'free' ? this.freeWeights : turning ? this.turnWeights : this.weights;
+  private blend(speed: number, depth: number, rail: number, turning = false, slot?: 'plan' | 'tall' | 'free' | 'deep'): Design {
+    // Step 3.6u (`CalmTurn.deep`): the slot 'deep' blends those weights' designs into the main scratch (`blendedDesign`).
+    const weights = slot === 'plan' ? this.planWeights : slot === 'free' ? this.freeWeights : slot === 'deep' ? this.calm!.deep : turning ? this.turnWeights : this.weights;
     // Step 3.5w (`plantSpeed: 'face'` or `'taper'`): the schedule reaches down to 3 m/s. Otherwise the shipped list, unchanged.
     const speeds = weights?.plantSpeed !== undefined ? SCHEDULE_SPEEDS_FACE : SCHEDULE_SPEEDS;
     const v = Math.max(speeds[0], Math.min(speeds[speeds.length - 1], speed));
@@ -1984,7 +2085,10 @@ export class PredictiveController {
       }
       this.freeOn = free;
     }
-    const d = free ? this.blend(speed, depth, railIn, false, 'free') : this.blend(speed, depth, rail);
+    // Step 3.6u (`CalmTurn`, opt-in): its parts act only while the entry mark is on; otherwise both are false, bit for bit.
+    const calmDeep = this.calm?.deep !== undefined && entryOn;
+    const calmSlip = this.calm?.slipShare !== undefined && entryOn;
+    const d = free ? this.blend(speed, depth, railIn, false, 'free') : calmDeep ? this.blend(speed, depth, rail, false, 'deep') : this.blend(speed, depth, rail);
     // The plant's own size: ten, or fourteen with the board's heave and pitch carried (step 3.2p).
     const n = d.phi.length;
     const p = d.c.length;
@@ -2088,10 +2192,16 @@ export class PredictiveController {
     const drive = d.gammaD && refHeel ? d.gammaD.map((row) => row[0] * tilt) : undefined;
     // Step 3.6j: the free reference (`freeReference`) in place of the steady turn while the switch acts.
     let ref = free ? this.freeReference(d, bank, this.turnFirst === 'on' ? turn!.tilt : undefined, twistAsked, xh) : steadyTurn(d.phi, d.gamma, bank, twistAsked, drive);
-    if (!free && this.turn === 'tan' && Math.abs(bank) > 1e-6) {
+    const tanTurn = !free && this.turn === 'tan' && Math.abs(bank) > 1e-6;
+    // Step 3.6s (`SlipAim` `'game'`, `'both'`): the same steady turn with its yaw rate held and its slip at the game's share.
+    if (!free && this.slipGame && !tanTurn) ref = steadyTurnHeld(d.phi, d.gamma, bank, twistAsked, [[4, ref.x[4]], [5, SLIP_AIM_GAME_SHARE * ref.x[5]]], drive);
+    if (tanTurn) {
       // The turn that balances the lean asked (the linear model's bank is the lean's tangent in the body's balance), its
       // angles (the board's roll, the bank, the ankle's rest) brought back to the lean asked.
-      const t = steadyTurn(d.phi, d.gamma, Math.tan(bank), twistAsked, drive);
+      const t0 = steadyTurn(d.phi, d.gamma, Math.tan(bank), twistAsked, drive);
+      // Step 3.6u (`CalmTurn.slipShare`): under the mark, the same held solve at the share `slipShare`.
+      const t = this.slipGame ? steadyTurnHeld(d.phi, d.gamma, Math.tan(bank), twistAsked, [[4, t0.x[4]], [5, SLIP_AIM_GAME_SHARE * t0.x[5]]], drive)
+        : calmSlip ? steadyTurnHeld(d.phi, d.gamma, Math.tan(bank), twistAsked, [[4, t0.x[4]], [5, this.calm!.slipShare! * t0.x[5]]], drive) : t0;
       const f = bank / Math.tan(bank);
       ref = { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] };
     }

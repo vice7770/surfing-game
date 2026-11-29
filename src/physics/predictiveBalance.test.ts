@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eigenvalues, lateralCompliance, lateralMass } from './rollModel';
-import { CONTROL_STEP, COST_CAPTURE_SCALE, COST_FEET_REACH, DEFAULT_WEIGHTS, PredictiveController, SCHEDULE_DEPTHS, SCHEDULE_RAILS, SCHEDULE_SPEEDS, add, bodyInertiaAt, captureOmega, captureRow, closedLoop, continuousPlant, costWeights, design, discretise, STANCE_TABLE, STANCE_TABLE_DEEP, STANCE_TUCK, BODY_FRONTAL_SHARE_TUCK, SCHEDULE_DEPTHS_DEEP, stanceAt, heelColumn, faceColumn, faceSupport, faceTrimPoint, HOLD_LINE_RATE, HOLD_LINE_TIME, leastDamping, mul, plantAt, scheduledDesign, steadyTurn, wobbleHz, DRIFT_FULL_DEPTH, type CommandTuning, type DesignWeights, type EntryTuning } from './predictiveBalance';
+import { CONTROL_STEP, COST_CAPTURE_SCALE, COST_FEET_REACH, DEFAULT_WEIGHTS, PredictiveController, SCHEDULE_DEPTHS, SCHEDULE_RAILS, SCHEDULE_SPEEDS, add, bodyInertiaAt, captureOmega, captureRow, closedLoop, continuousPlant, costWeights, design, discretise, STANCE_TABLE, STANCE_TABLE_DEEP, STANCE_TUCK, BODY_FRONTAL_SHARE_TUCK, SCHEDULE_DEPTHS_DEEP, stanceAt, heelColumn, faceColumn, faceSupport, faceTrimPoint, HOLD_LINE_RATE, HOLD_LINE_TIME, leastDamping, mul, plantAt, scheduledDesign, steadyTurn, steadyTurnHeld, looseSlipWeights, SLIP_AIM_GAME_SHARE, SLIP_AIM_LOOSE_SCALE, SLIP_SHARE_THIRD, type CalmTurn, wobbleHz, DRIFT_FULL_DEPTH, type CommandTuning, type DesignWeights, type EntryTuning } from './predictiveBalance';
 
 describe('predictive balance (step 3.2d, model only)', () => {
   it('discretises a first-order lag exactly', () => {
@@ -894,5 +894,111 @@ describe('turn first (step 3.6j)', () => {
     }
     ctl.reset();
     expect(ctl.feltSensed).toBe(0);
+  });
+});
+
+describe('the slip the board makes (step 3.6s)', () => {
+  const his: DesignWeights = { ...DEFAULT_WEIGHTS, riderBody: 'two', plantFloor: 6 };
+  it('holds nothing: `steadyTurnHeld` is `steadyTurn`; held at its own values, the same turn with every row holding', () => {
+    const d = scheduledDesign(7.5, 0.3, SCHEDULE_RAILS[1], his);
+    const bank = Math.tan(-0.5);
+    const a = steadyTurn(d.phi, d.gamma, bank, 0);
+    const b = steadyTurnHeld(d.phi, d.gamma, bank, 0, []);
+    const c = steadyTurnHeld(d.phi, d.gamma, bank, 0, [[4, a.x[4]], [5, a.x[5]]]);
+    for (let i = 0; i < 10; i += 1) { expect(b.x[i]).toBeCloseTo(a.x[i], 10); expect(c.x[i]).toBeCloseTo(a.x[i], 8); }
+    for (let q = 0; q < 2; q += 1) { expect(b.u[q]).toBeCloseTo(a.u[q], 10); expect(c.u[q]).toBeCloseTo(a.u[q], 8); }
+    for (const r of [...b.residual, ...c.residual]) expect(Math.abs(r)).toBeLessThan(1e-9);
+  });
+  it('`loose` relaxes the slip\'s cost only: the same plant, filter and predictor, other gains', () => {
+    const w = looseSlipWeights(his);
+    expect(w.stateScale).toEqual(his.stateScale.map((v, i) => (i === 5 ? SLIP_AIM_LOOSE_SCALE : v)));
+    const a = scheduledDesign(7.5, 0.3, 0, his), b = scheduledDesign(7.5, 0.3, 0, w);
+    expect(b.phi).toEqual(a.phi); expect(b.gamma).toEqual(a.gamma); expect(b.l).toEqual(a.l); expect(b.pred).toEqual(a.pred);
+    expect(b.k).not.toEqual(a.k);
+  });
+  it('`game` aims a tenth of the slip at today\'s yaw rate; `loose` aims as today; off is the shipped controller', () => {
+    const sense = [0, 0, 0, 0, 0, 0, 0];
+    const lim = { ankle: 0.25, twist: 100 };
+    const make = (s?: 'loose' | 'game' | 'both') => new PredictiveController(his, 'tan', undefined, undefined, undefined, undefined, s);
+    const off = make(), plain = new PredictiveController(his, 'tan'), game = make('game'), loose = make('loose'), both = make('both');
+    for (let k = 0; k < 20; k += 1) for (const c of [off, plain, game, loose, both]) c.tick(sense, 7.5, 0.3, -0.4, 0, lim, 0.1);
+    expect(off.sent).toEqual(plain.sent);
+    expect(off.reference.x).toEqual(plain.reference.x);
+    expect(loose.reference.x).toEqual(off.reference.x);
+    for (const c of [game, both]) {
+      expect(c.reference.x[4]).toBeCloseTo(off.reference.x[4], 12);
+      expect(c.reference.x[5]).toBeCloseTo(SLIP_AIM_GAME_SHARE * off.reference.x[5], 12);
+      expect(c.reference.x[2]).toBeCloseTo(off.reference.x[2], 12);
+    }
+    expect(both.reference.x).toEqual(game.reference.x);
+    expect(loose.sent).not.toEqual(off.sent);
+  });
+});
+
+describe('the turn on a calm entry (step 3.6u)', () => {
+  const his: DesignWeights = { ...DEFAULT_WEIGHTS, riderBody: 'two', plantFloor: 6 };
+  const deep: DesignWeights = { ...his, picture: 'deep' };
+  const lim = { ankle: 0.25, twist: 100 };
+  // A sense that moves, so the estimate, the prediction and the commands all move with it.
+  const sense = (k: number) => [0.02 * Math.sin(k / 7), 0.05 * Math.cos(k / 5), 0.1 * Math.sin(k / 9), 0.01 * Math.sin(k / 3), 0.02 * Math.cos(k / 4), 0.03 * Math.sin(k / 6), 0.04 * Math.cos(k / 8), 0, 0];
+  const bank = (k: number) => (k < 30 ? 0 : -0.5 * Math.min(1, (k - 30) / 20));
+  const calm = (c: CalmTurn) => new PredictiveController(his, 'tan', undefined, undefined, undefined, undefined, undefined, c);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const inner = (c: PredictiveController) => c as any;
+  it('with the mark off, both parts give the shipped controller bit for bit', () => {
+    const off = new PredictiveController(his, 'tan'), c = calm({ deep, slipShare: SLIP_SHARE_THIRD });
+    for (let k = 0; k < 90; k += 1) {
+      const a = off.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, false);
+      const b = c.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, false);
+      expect(b).toEqual(a);
+      expect(c.reference.x).toEqual(off.reference.x);
+      expect(c.raw).toEqual(off.raw);
+    }
+    expect(new PredictiveController(his, 'tan', undefined, undefined, undefined, undefined, undefined, {}).calm).toBeUndefined();
+  });
+  it('`deep` under the mark is 3.6t\'s controller bit for bit, at Compress and the tuck', () => {
+    for (const depth of [0.3, 0.45]) {
+      const t = new PredictiveController(deep, 'tan'), c = calm({ deep });
+      for (let k = 0; k < 90; k += 1) {
+        const a = t.tick(sense(k), 7.5, depth, bank(k), 0, lim, 0.1);
+        const b = c.tick(sense(k), 7.5, depth, bank(k), 0, lim, 0.1, 0, 0, undefined, true);
+        expect(b).toEqual(a);
+        expect(c.reference.x).toEqual(t.reference.x);
+        expect(inner(c).blendedDesign.k).toEqual(inner(t).blendedDesign.k);
+      }
+    }
+  });
+  it('at the mark\'s edges the designs switch and the estimate carries over', () => {
+    const t = new PredictiveController(deep, 'tan'), o = new PredictiveController(his, 'tan'), c = calm({ deep });
+    for (let k = 0; k < 40; k += 1) {
+      t.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1);
+      c.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true);
+    }
+    expect(inner(c).estimate).toEqual(inner(t).estimate);
+    const kept = inner(c).estimate.slice();
+    o.tick(sense(40), 7.5, 0.3, bank(40), 0, lim, 0.1);
+    c.tick(sense(40), 7.5, 0.3, bank(40), 0, lim, 0.1, 0, 0, undefined, false);
+    // Off the mark: the shipped design at the same point, run from the estimate the deep design left (not reset).
+    expect(inner(c).blendedDesign.phi).toEqual(inner(o).blendedDesign.phi);
+    expect(inner(c).blendedDesign.k).toEqual(inner(o).blendedDesign.k);
+    expect(inner(c).estimate).not.toEqual(kept);
+    expect(c.ticks).toBe(41);
+    expect(inner(c).blendedDesign.k).not.toEqual(inner(t).blendedDesign.k);
+  });
+  it('`slipShare` under the mark aims a third of the slip at the shipped yaw rate, only with a lean asked', () => {
+    const off = new PredictiveController(his, 'tan'), c = calm({ slipShare: SLIP_SHARE_THIRD });
+    for (let k = 0; k < 90; k += 1) {
+      off.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1);
+      c.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true);
+      if (k <= 30) {
+        expect(c.reference.x).toEqual(off.reference.x);
+      } else {
+        expect(c.reference.x[4]).toBeCloseTo(off.reference.x[4], 12);
+        expect(c.reference.x[5]).toBeCloseTo(SLIP_SHARE_THIRD * off.reference.x[5], 12);
+        expect(c.reference.x[2]).toBeCloseTo(off.reference.x[2], 12);
+        expect(Math.abs(off.reference.x[5])).toBeGreaterThan(1e-4);
+      }
+    }
+    expect(SLIP_SHARE_THIRD).toBe(1 / 3);
   });
 });
