@@ -321,3 +321,127 @@ standing tall is off.
    feed-forward of −8.6 to −24.3 N·m (the other sign) and its yaw row giving +2.5 to +15.9 rad/s²; at the cap B asks
    −0.6 to −1.2° with +4.6 to +23.7 N·m. Standing tall the mark is off, so no arm acts there (the tall rows of §3 are what
    the solve would give).
+
+## 2. The controls and the frame identities (read 05:22–05:25 UTC, before any line of the screening)
+
+- **With every switch off:**
+  - the quick report (`--mode quick --jobs 3`, this commit's bundles, 04:02:18–04:16:16 UTC, 14.0 min): exit 0,
+    0 regressions, **26 of 26 ride lines identical** to `baseline-quick.json` (`results/report-quick-off.md`);
+  - the full report (`--mode full --jobs 3`, 04:41:13–05:22:32 UTC, 41.3 min): exit 0, 0 regressions, **227 of 227
+    ride lines identical** to `baseline-full.json`, and its 26 test-wave lines identical to `baseline-quick.json`'s, in
+    every field (3.6m's `same.py`; `results/report-full-off.md`);
+  - the Canyon byte check (04:02:21–04:07:00 UTC): snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`, **the
+    reference** (`results/byte-check.txt`);
+  - `npx tsc -b` clean; the gain lock 5 of 5 with its file untouched (`git diff 90db798f --
+    src/physics/stabilityGains.test.ts` empty); the named tests 7 of 7, 3 of 3 and 12 of 12.
+- **Every process printed its switches back as asked** (the report refused none; the probes' `built` rows carry
+  `deepScope`, `slipShare` and `deepPicture` as asked, and the `weights` rows the controller's `calm` only when asked).
+- **The frame identities** (`ident.py`; Canyon Big seeds 1–3 and the test wave; `results/ident-eOn.md`, with the
+  registered counts in `results/ident-registered.md`). By the registered reader every ride on which the mark comes on
+  differs from tS 0.200, the mark's first tick, because the mark's own read-out `eOn` differs (amendment 3). With `eOn`
+  left out:
+
+  | identity | count |
+  | --- | --- |
+  | A's straight deep rides against off's | **36 of 36** |
+  | B's straight deep rides against 3.6t's switch-on rows | **36 of 36** |
+  | C's straight deep rides against 3.6t's | **36 of 36** |
+  | C's Compress and Crouch steer rides against 3.6t's (Big 72, the test wave 8) | **80 of 80** |
+  | C's his way (36) and `release0` (36) against 3.6t's | **36 of 36** and **36 of 36** |
+  | C's standing-tall and Snap rides against off's | **36 of 36** and **36 of 36** |
+  | A's and B's standing-tall and Snap rides against off's | 36 and 36 each |
+  | beside: A's deep steer rides against off's, B's against C's | 9 of 54 and 9 of 54 identical (the rides that end before the steer); the rest first differ at tS 1.000–1.017, the steer's first ticks |
+
+  **So C is 3.6t on every deep ride of the screening and today's game on every tall and Snap ride, and the slip share
+  first acts on the steer's first tick.** Line 4(b) is settled by the identities (§0.5): B's and C's straight rides are
+  3.6t's, so their closed twins are 3.6t's, Prony ζ 0.253 against 0.033 in Compress (7.7×) and 0.258 against 0.060 in
+  Crouch (4.3×), and **4(b) is met**; A's are off's, ratio exactly 1, and **4(b) fails**. No twin was run.
+
+## 3. The screening (Big seeds 1–3 + the test wave's eight; his address; off = 3.6j's off rows; read 05:25 UTC)
+
+*Input: at his address with `&cueLater=on&plantFloor=6` and the arm's switches; Canyon Big (Hs 2.4 m, Tp 14 s), organic
+seeds 1–3, `PERIODS=12`, `HOLD=5`; the stick at full lock from tS 1.0 s for 1.0 s (tS = s after the first standing frame);
+balance falls by the report's cause rule; courses from the board's ground velocity and headings from the board's
+orientation (`hdg`), toward the steer, in the world frame. `results/screen.md`, `line4.md`, `lines.md`; ride labels in
+`runs/rides-<A|B|C>.jsonl`. All 33 processes exited 0. B is beside (§0.11).*
+
+### 3.1 Line 2: falls
+
+| configuration | bench of 80 (before / during / after); ≤ 47 | `release0` of 36; ≤ 22 | straight deep of 36; ≤ 2 | line 2 | his way of 36 (beside) | tall of 36 | Snap of 36 | screening regressions against the baseline (152 carried) / against off (260) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | 47 (0 / 29 / 18) | 22 (0 / 15 / 7) | 2 | meets | 19 (0 / 12 / 7) | 15 | 22 | 0 / 0 |
+| **A** | **46** (0 / 27 / 19) | **22** (0 / 17 / 5) | **2** | **meets** | 20 (0 / 12 / 8) | 15 | 22 | 8 / 25 |
+| B (beside) | 46 (0 / 8 / 38) | 22 (0 / 16 / 6) | 2 | meets | 20 (0 / 3 / 17) | 15 | 22 | 11 / 28 |
+| **C** (the control) | **38** (0 / 8 / 30) | **22** (0 / 15 / 7) | **2** | **meets** | 12 (0 / 2 / 10) | 15 | 22 | 9 / 17 |
+
+- His way is frame-identical to Compress on 28 of 36 rides in every arm (`line4.py`), so it is counted once (with the
+  bench).
+- **Where the bench's falls went** (the same 80 rides, paired): A against off moves little (26 of off's 29 steer falls
+  still fall in the steer, 3 fall after it; 3 of off's 18 late falls now last; 10 last against 9). **B against C** (the
+  slip share on the calm entry): of C's 16 rides that last, **8 now fall after the steer** and 1 in it; of C's 30 late
+  falls, 28 still fall late; 8 last against C's 16. B's falls after the steer come at tS 2.03–4.92 s, 12 of 38 before
+  tS 2.5.
+
+### 3.2 Line 3: the turn's pace and the nudge
+
+Each cell: the paired mean against off ± its standard error (n; up / down), toward the steer.
+
+| stance | arm | course +0.5 s | course +1.0 s | heading tS 1.0 → 2.5 (`line4.py` (a)) | largest tS 1.0…3.0 (`line4.py` (b)) | line 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Compress | A | +0.17° ± 0.08 (35; 18 / 13) | +2.87° ± 0.81 (17; 14 / 3) | +13.67° ± 4.30 (14; 14 / 0) | +16.97° ± 6.39 (9; 9 / 0) | holds |
+| Crouch | A | **−0.004°** ± 0.05 (36; 17 / 17) | +2.20° ± 0.85 (17; 11 / 6) | **−0.90°** ± 1.43 (11; 6 / 5) | +0.83° ± 0.62 (8; 5 / 3) | **fails** |
+| Compress | B (beside) | +0.13° ± 1.17 (31; 20 / 11) | +4.88° ± 1.12 (17; 16 / 1) | **+26.48°** ± 6.11 (14; 14 / 0) | +20.04° ± 5.98 (9; 9 / 0) | holds |
+| Crouch | B (beside) | +0.70° ± 1.27 (36; 21 / 15) | +2.57° ± 0.84 (16; 13 / 3) | **+13.22°** ± 5.41 (9; 8 / 1) | +12.47° ± 4.69 (7; 7 / 0) | holds |
+| Compress | C | **−0.11°** ± 1.16 (31; 17 / 14) | +2.91° ± 1.02 (18; 16 / 2) | +2.63° ± 1.74 (14; 10 / 4) | **−0.02°** ± 2.43 (11; 7 / 4) | **fails** |
+| Crouch | C | +0.63° ± 1.28 (36; 20 / 16) | +1.99° ± 0.96 (16; 10 / 6) | +6.48° ± 3.99 (9; 8 / 1) | +5.26° ± 2.06 (7; 7 / 0) | holds |
+| standing tall (control) | A, B, C | +0.00 (30) | +0.00 (25) | +0.00 (20) | +0.00 (18) | (identical to off) |
+
+- **The turn's pace** (the heading change from tS 1.0, paired, rides standing at that time in both; `lines.md`): at
+  tS 1.5 / 2.0 / 2.5, A Compress +0.07° / +3.03° / +13.67°, Crouch −0.05° / +2.91° / −0.90°; **B Compress +0.38° /
+  +5.52° / +26.48°, Crouch +0.27° / +4.15° / +13.22°**; C Compress +0.29° / +3.19° / +2.63°, Crouch +0.30° / +3.18° /
+  +6.48°.
+- The pairs for (a) and (b) are the rides standing at tS 2.5 / 3.0 in both, 7–14 per stance: survivors of both.
+- The peak yaw rate over +1.0 to +3.0 s, paired over the 80: A +0.2, B +1.9, C −6.3 deg/s.
+
+### 3.3 Which lines the screening meets
+
+| line | A | B (beside) | C (the control) |
+| --- | --- | --- | --- |
+| 2. falls no worse | meets (46, 22, 2) | meets (46, 22, 2) | meets (38, 22, 2) |
+| 3. no slower turn, no nudge | **fails** in Crouch (`course05` −0.004°, (a) −0.90°) | meets in both stances | **fails** in Compress (`course05` −0.11°, (b) −0.02°) |
+| 4(a). steer falls pooled ≤ 33 (off 44) | fails (44) | meets (24) | meets (23) |
+| 4(b). the straight swing damped ×2 | fails (identical to off: ×1) | meets (3.6t's twins, ×7.7 / ×4.3) | meets (the same) |
+
+**By §0.6 the full reports due are C's (in any case) and none for A** (it fails line 3). B meets lines 2 and 3, so its
+full report runs beside (§0.11), started when C's was done.
+
+## 4. Reported in the steer (`results/steer.md`; Big seeds 1–3)
+
+*The slip: per ride the mean over tS 1.25–2.0 s (at least 30 frames with a lean asked) toward the steer, the median over
+rides [5–95 %]; the aim's slip (`reference.x[5]`) and the estimate's (`predicted[5]`) the same way. The bank: the body's
+bank toward the steer, peak over tS 1.0–2.0 against the peak lean asked, and at tS 2.0 (medians over rides with ≥ 50
+steer frames). The limits over tS 1.0–2.0. Off: 3.6s's off rows for the slips, 3.6t's for `fTq` and `uRawT` (identical to
+3.6j's in every shared field).*
+
+| drive | arm | board slip | aim slip | estimate | peak bank / ask / bank at tS 2.0 | ankle at range | twist raw > 100 N·m | feet over the bound | largest feet / bound | falls during / after; after with the design rail at the cap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Compress | off | −0.78° [−1.98, +2.15] (22) | −2.49° | −0.34° | 30.7° / 50.0° / 24.8° (21) | 13.5 % | 6.9 % | 5.0 % | 2.05 | 12 / 7; 0 |
+| Compress | A | −1.01° [−2.40, +2.21] (21) | −0.77° | −0.14° | 41.5° / 50.0° / 26.8° (21) | 13.0 % | 7.0 % | 6.0 % | 1.73 | 12 / 8; 2 |
+| Compress | B | −0.90° [−2.50, +1.29] (27) | −0.48° | −0.07° | 39.6° / 50.0° / **40.3°** (26) | 4.2 % | 2.5 % | 3.5 % | 0.79 | 3 / **17**; 5 |
+| Compress | C | −0.71° [−2.16, +1.32] (27) | −1.44° | −0.22° | 32.9° / 50.0° / 31.9° (27) | 3.9 % | 2.4 % | 1.6 % | 0.74 | 2 / 10; 5 |
+| Crouch | off | −0.60° [−1.41, +2.25] (23) | −2.19° | −0.28° | 33.6° / 50.0° / 27.3° (22) | 14.6 % | 3.7 % | 7.7 % | 5.90 | 12 / 8; 5 |
+| Crouch | A | −0.59° [−1.19, +2.35] (23) | −0.72° | −0.14° | 33.6° / 50.0° / 21.8° (21) | 14.5 % | 4.0 % | 7.7 % | 4.04 | 11 / 7; 2 |
+| Crouch | B | −0.91° [−2.59, +2.01] (27) | −0.44° | +0.01° | 38.4° / 50.0° / 32.5° (25) | 11.8 % | 3.5 % | 5.8 % | 0.89 | 5 / 13; 7 |
+| Crouch | C | −0.70° [−1.91, +2.01] (26) | −1.29° | −0.05° | 35.0° / 50.0° / 34.1° (24) | 11.0 % | 3.4 % | 5.6 % | 0.87 | 6 / 12; 6 |
+| standing tall | every arm | −0.73° (26) | −2.44° | −0.14° | 36.4° / 50.0° / 36.1° (26) | 4.5 % | 7.3 % | 4.2 % | 1.00 | 1 / 14; 5 |
+
+- **No arm leans past the lean asked** in the deep stances: the peak bank is 34–42° against the 50° the full stick
+  asks (3.6s's `game` leaned 62° standing tall; here standing tall is untouched). **But B is still leaned 40.3° at the
+  release in Compress** (tS 2.0), against C's 31.9° and off's 24.8°: the body is furthest over when the stick centres.
+- **The board's slip is the water's again:** asking a third (A −0.77°, B −0.48°) the board slips more, not less
+  (Compress −1.01° and −0.90° against −0.78°).
+- **The slip ratio** from 3.6s's off rows (`results/ratio.md`, deciding nothing): the board's slip over the aim's is
+  0.30 standing tall, 0.31–0.41 in Compress and 0.27–0.33 in Crouch (the ratio of the medians, by the two samples); the
+  share stays 1/3, as fixed.
+- The falls after the steer that come while the design rail is still at the cap: B 5 + 7 of its 30 late Big falls, C 5 + 6
+  of 22, A 2 + 2 of 15; the rest come after the rail has dropped (B's median 0.82 s after the drop in Compress).
