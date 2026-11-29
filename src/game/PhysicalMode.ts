@@ -639,6 +639,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?turnFirst=aim|on`: the balance aims neither the turn rate nor the slip; with `on` the stick tilts the board past
     // the body and the lean follows the felt vertical (step 3.6j), opt-in, to ride.
     ...turnFirstSwitch(),
+    // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
+    // opt-in, to ride.
+    ...slipAimSwitch(),
     // `?cueLater=on`: the pop-up cue the player is shown waits until the board moves 3.6 m/s through the water (step
     // 3.5u), opt-in, to ride.
     ...cueLaterSwitch(),
@@ -1588,6 +1591,19 @@ export function entrySwitches(search?: string): { turnAim?: 'board'; turnPlan?: 
  * - `?turnFirst=on`: that, the stick tilting the board past the body by steer × the ankles' range, the lean following the felt vertical.
  * Only these values; anything else, off. Nothing on the default rider.
  */
+/**
+ * The step 3.6s dev switch (`SurfZoneConfig.slipAim`; `docs/research/stability/slip-aim/README.md`): opt-in, the new
+ * surfer's balance only (`PredictiveController`'s `SlipAim`):
+ * - `?slipAim=loose`: the slip's cost relaxed ten times (0.02 → 0.2 rad);
+ * - `?slipAim=game`: the aim's slip at a tenth of the steady turn's, its yaw rate kept, the feed-forward re-solved;
+ * - `?slipAim=both`: the two together.
+ * Only these values; anything else, off. Nothing on the default rider.
+ */
+export function slipAimSwitch(search?: string): { slipAim?: 'loose' | 'game' | 'both' } {
+  const v = devParam('slipAim', search)?.trim();
+  return v === 'loose' || v === 'game' || v === 'both' ? { slipAim: v } : {};
+}
+
 export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {
   const v = devParam('turnFirst', search)?.trim();
   return v === 'aim' || v === 'on' ? { turnFirst: v } : {};
