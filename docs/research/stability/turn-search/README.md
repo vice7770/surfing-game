@@ -361,7 +361,7 @@ bench's drive (Compress or Crouch from tS 0.2, the full stick ±1 from tS 1.0 fo
 case's planned turn; tS = s after the first standing frame. H is the board's heading change toward the steer from tS 1.0
 to 2.5 (`hdg`, the board's orientation, world frame); V the speed through the water at tS 2.5 (`vW`, horizontal, m/s);
 balance falls by the report's cause rule. Two searches per case of 400 rides each (λ 16, σ₀ 0.3, generator seeds 1 and
-2): 7,600 planned rides in all, 13:06–16:09 UTC.*
+2): 8,000 planned rides in the 20 counted searches, 13:06–16:09 UTC.*
 
 ### 3.1 The identities
 
@@ -415,7 +415,7 @@ balance falls by the report's cause rule. Two searches per case of 400 rides eac
 | Control | `big:s1:w11:compress:right` | best plan | lasts | 58.7 (60.2) | 67.3 | 8.06 (6.08) | 0.000 | 5 % / 0 % / 0 % / 0 % | no |
 
 The limits bind by the registered rules (§0.6): the ankle's range or the rail's bite, the twist's clamp and the knees'
-reserve at 0 for at most a third of the window in any best plan, and **the hip across never at its stop** in any ride,
+reserve at 0 for at most about a third of the window (35 %) in any best plan, and **the hip across never at its stop** in any ride,
 today's or planned (the swing does not reach `hip` − 0.001 rad on any frame of the window).
 
 ### 3.3 Each search's best score against the rides it took
@@ -443,10 +443,11 @@ today's or planned (the swing does not reach `hip` − 0.001 rad on any frame of
 | `big:s1:w11:compress:right` | 1 | 400 | 4050.8 / 4050.8 / 4050.8 / 4058.7 / 4058.7 / 4058.7 | 4058.75 (189) | 44 % | no |
 | `big:s1:w11:compress:right` | 2 | 400 | 4046.3 / 4046.3 / 4046.3 / 4046.8 / 4049.5 / 4054.0 | 4054.00 (392) | 51 % | no |
 
-- In 15 of the 20 searches a ride that lasts and meets the target and the guard turned up (4 of the 5 that missed are
-  the second search of a case whose first found one; the fifth pair is the control `big:s1:w11:compress:right`, 58.7°
-  and 54.0° against its 60.2°). Lasting rides were 17–68 % of a search's 400 (rising through the search).
-- The best kept improving late in most searches (the final best set after ride 300 in 11 of 20), so 400 rides did not
+- In 15 of the 20 searches a ride that lasts and meets the target and the guard turned up. Of the 5 that missed, 3
+  belong to cases whose other search found one (s1 w5 Compress left's seed 1, s2 w6's seed 2, s1 w5 Crouch right's
+  seed 2) and 2 are the control `big:s1:w11:compress:right`'s (58.7° and 54.0° against its 60.2°). Lasting rides were
+  17–68 % of a search's 400.
+- The best kept improving late in most searches (the final best set after ride 300 in 12 of 20), so 400 rides did not
   exhaust them: the plans found are lower bounds on what a plan can do.
 
 ### 3.4 The decision for Compress (§0.6)
@@ -458,7 +459,7 @@ nothing: Crouch 2 of 2; the controls: `big:s3:w3:compress:left` exists (36.5° a
 guard). So Part 2 runs (§4).
 
 How far past: Compress H 40.0–72.3° against targets 35.4–54.7° (B's Compress median, the fastest deep turn the game had
-made, is 39.9°); V 5.46–9.75 m/s, each above its guard. The lowest balance reserve is 0 on 4 of the 6 (lasting rides
+made, is 39.9°); V 5.46–9.75 m/s, each above its guard. The lowest balance reserve is 0 on 3 of the 6 (lasting rides
 that touch the red): they last, but with nothing to spare at some frame.
 
 ### 3.5 What the plans do (deciding nothing)
@@ -505,20 +506,20 @@ The plans' values, toward the steer (the planned part added at each knot; 0 at t
   further than today on 6. The plans do not remove the first yaw away from the turn; they ride through it.
 - **The twist's command is taken out early, not added.** In all six Compress plans the planned twist command at tS 1.4
   is away from the steer (−4.6 to −89.7 N·m) and again at tS 2.2 (−14.9 to −100 N·m); at tS 2.6 it is toward the steer
-  in four (up to +100 N·m). So the plans push the upper body's twist into the turn less during the stick and more after
+  in five (up to +100 N·m). So the plans push the upper body's twist into the turn less during the stick and more after
   the release. By the half-peak times the twist angle and the bank move together in most plans (the lead within ±0.12 s
-  on 5 of the 6 Compress plans).
+  on 4 of the 6 Compress plans).
 - **The bank goes further and later.** The peak bank toward the steer is 40.6–60.1° at tS 1.97–2.35 on the best plans,
-  against today's 16.7–56.9° at 1.38–2.33 (today's early falls peak low because they fall). The body reaches its full
+  against today's 16.7–56.9° at 1.50–2.33 (today's early falls peak low because they fall). The body reaches its full
   lean and holds it through the release instead of falling at the start.
-- **The planned lean is not a lead on the ask.** The total lean asked peaks at the full stick's ask (43–50°) as today's
-  does; its mean over tS 1.0–3.0 is lower than today's ask on 7 of 10 (Crouch 9–11° against 25°) and higher on s3 w6's
-  two (33–34° against 23–24°: the plan holds the lean after the release). The lean part's sign changes from case to
+- **The planned lean is not a lead on the ask.** The total lean asked peaks at the full stick's ask (43–50°; 32.7° on the
+  slow control s3 w3) as today's does; its mean over tS 1.0–3.0 is lower than today's ask on 6 of 10 (Crouch 9–11°
+  against 32–33°) and higher on 4 (s3 w6's two 33–34° against 27–28°: the plan holds the lean after the release). The lean part's sign changes from case to
   case.
 - **Against the don't-retry list:** a feed-forward on the reference's rate (`LEAN_IN_FEED`) leads the lean asked in every
   turn; these plans do not (their lean part is as often against the ask as with it). A lower-gain copy of the commands
   (bottom-turn-entry) scales today's commands; these add a separate time course, largest in the twist's command, and
-  different on every case. **Several values sit at their bounds** (the ankle at −0.25 rad at two knots on s1 w5 left;
+  different on every case. **Several values sit at their bounds** (the ankle at −0.25 rad at two knots on s1 w5 left and one on s2 w10 right;
   the twist's command at ±100 N·m on s2 w6 left, s3 w6 left and s2 w10 right; the twist asked at ±0.87 rad on two): the
   box binds, and the search would have gone further there.
 - **The plans differ case by case.** No sign pattern holds across all six on the lean or the ankle; only the twist's early
