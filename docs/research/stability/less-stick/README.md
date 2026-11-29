@@ -231,6 +231,16 @@ nothing.
 | **06:32:32** | **the pre-registration** (§0.1–§0.8), before any game run | `56a74091` |
 | 06:32 | the bundles (`results/bundles-sha1.txt`; `stability-report.mjs` is byte-identical to 3.6u's) | — |
 | 06:33 | the model screen run and read (§1); the launcher started (the quick report and the byte check first) | — |
+| 06:34 | §1 written | `a0003a96` (06:34:05), `5df0e003` (06:34:41) |
+| 06:37:44 | the byte check done: at the reference; the screening's first process started | — |
+| 06:46:39 | the quick report done: 26 of 26 identical | `60b12014` (06:47:00) |
+| 06:46:40–07:25:12 | the switch-off full report: 227 of 227 identical | `ab6c1656` (07:25:35) |
+| 07:29:20 | the screening done (11 processes, all exit 0); Part 1's first processes started | — |
+| 07:30 | the screening's identities, then its lines read (§2, §3); amendment 1; B′'s full report queued | `0c228e55` (07:31:38), `655bfb55` (07:35:41) |
+| 07:32 | an interim hand-back (asked for); the coordinator asked the builder to finish | — |
+| 07:45:55–08:24:54 | B′'s full report: 17 rides | `230f4a7b` (08:26:12) |
+| 08:57:53 | Part 1 done (12 processes, all exit 0; 23 of 23 in the round) | — |
+| 08:58 | Part 1's identity control, then its read (§4); the write-up | this commit |
 
 ## 1. The model screen (run 06:32:59 UTC; `results/model.md`, `results/model.json`)
 
@@ -364,6 +374,97 @@ Each cell: the paired mean against off ± its standard error (n; up / down), tow
 - During the steer B′ is B in every quantity (the board's slip −0.90° / −0.91°, the aim's −0.50° / −0.45°, the peak bank
   39.6° / 38.4° against the 50° asked, the ankle at its range 4.2 % / 11.8 %).
 
+## 4. Part 1: the matched turn (Canyon Big seeds 1–3; read 08:58 UTC; `results/part1.md`, `part1.json`, `part1-ident.md`)
+
+*Input: his address with `&cueLater=on&plantFloor=6` and the arm's switches; Canyon Big (Hs 2.4 m, Tp 14 s), organic
+seeds 1–3, `PERIODS=12`, `HOLD=5`; Compress or Crouch held from tS 0.2 (his way: Compress and the trim, §0.2); the stick a
+full step ±1 from tS 1.0 for L s; tS = s after the first standing frame. Balance falls by the report's cause rule. The
+heading from the board's orientation (`hdg`), toward the steer, in the world frame, paired per wave with off's ride at
+L = 1.0. The bench is the 72 Big Compress and Crouch rides; his way 36.*
+
+### 4.1 The identity control (read first)
+
+At L = 1.0, **every ride is frame-identical** (`ident.py`; the `stand` and `f` rows and every shared `o` field): this
+round's off against 3.6j's off, **108 of 108**; C against 3.6u's C, **108 of 108**; B against 3.6u's B, **108 of 108**;
+B′ here against B′ in the screening, **108 of 108**. Beside, B′ against B first differs at the release on every length:
+tS 1.500–1.517 (L = 0.5), 1.750–1.767 (0.75), 2.000–2.017 (1.0); the rides that stay identical fell or were taken before
+the release. And on B′, **0** of the 886–1341 frames per stance and length with a lean asked and the stick centred has
+the share acting (B: all of them).
+
+### 4.2 Falls per arm and length (balance falls: during the steer [1.0, 1.0 + L) / after; rides lasting)
+
+| arm | L = 0.5 s: bench of 72; his way of 36 | L = 0.75 s | L = 1.0 s |
+| --- | --- | --- | --- |
+| off | 22 (0 / 22), 24 last; 10 | 31 (11 / 20), 16 last; 15 | **39 (24 / 15), 9 last; 19** |
+| C | 11 (0 / 11), 35 last; 4 | 23 (3 / 20), 23 last; 9 | 30 (8 / 22), 16 last; 12 |
+| B | 10 (0 / 10), 36 last; 4 | 27 (2 / 25), 19 last; 15 | 38 (8 / 30), 8 last; 20 |
+| B′ | 12 (0 / 12), 34 last; 4 | 28 (2 / 26), 18 last; 14 | 35 (8 / 27), 11 last; 18 |
+
+(No balance fall comes before the steer; whitewater 0–2 and wave 24 per arm and length, the wave's own, unchanged.)
+
+### 4.3 The turn: the heading change toward the steer from tS 1.0, paired with off at L = 1.0
+
+The bench pooled: the paired median, the mean ± its standard error (pairs; up / down); per stance the paired median, the
+mean, beside.
+
+| arm | L (s) | heading tS 1.0 → 2.5, bench | Compress / Crouch (median; mean) | largest tS 1.0…3.0, bench |
+| --- | --- | --- | --- | --- |
+| off | 0.5 | −6.74°, −9.46° ± 3.48 (26; 6 / 20) | −6.74°; −7.84° / −9.77°; −12.06° | −15.27°, −15.28° ± 3.63 (20) |
+| off | 0.75 | −4.70°, −6.14° ± 2.16 (25; 3 / 22) | −4.70°; −4.71° / −6.85°; −8.29° | −7.18°, −8.78° ± 2.15 (20) |
+| C | 0.5 | −13.51°, −14.34° ± 2.97 (25; 2 / 23) | −13.51°; −14.62° / −12.78°; −13.91° | −14.22°, −17.26° ± 3.36 (19) |
+| C | 0.75 | −2.40°, −3.82° ± 2.38 (25; 4 / 21) | −2.40°; −3.26° / −2.95°; −4.66° | −4.54°, −8.01° ± 2.58 (19) |
+| C | 1.0 | +5.15°, +4.14° ± 1.88 (23; 18 / 5) | +4.79°; +2.63° / +5.15°; +6.48° | +3.32°, +2.03° ± 1.76 (18) |
+| B | 0.5 | −13.96°, −15.86° ± 2.33 (24; 0 / 24) | −13.96°; −17.27° / −12.89°; −13.89° | −13.67°, −16.21° ± 3.25 (19) |
+| B | 0.75 | **−0.79°**, +2.58° ± 2.81 (23; 10 / 13) | +2.06°; +6.02° / −1.70°; −1.89° | −0.86°, +0.61° ± 3.65 (18) |
+| B | 1.0 | +10.67°, +21.29° ± 4.41 (23; 22 / 1) | +16.11°; +26.48° / +4.30°; +13.22° | +11.64°, +16.73° ± 3.94 (16) |
+| B′ | 0.5 | −13.94°, −15.89° ± 2.36 (24; 1 / 23) | −13.94°; −17.39° / −12.72°; −13.78° | −14.00°, −17.06° ± 3.32 (19) |
+| B′ | 0.75 | **−1.84°**, +0.40° ± 2.74 (23; 8 / 15) | −0.99°; +3.31° / −2.05°; −3.38° | −2.55°, −2.92° ± 2.89 (18) |
+| B′ | 1.0 | +9.62°, +19.51° ± 4.17 (23; 22 / 1) | +14.65°; +24.52° / +4.32°; +11.72° | +8.00°, +12.98° ± 3.15 (15) |
+
+- **No arm reaches today's 1 s turn with less stick.** At 0.75 s B comes closest, a median 0.8° short (the mean is
+  2.6° ahead, Compress ahead and Crouch behind); B′ is 1.8° short, C 2.4°. At 0.5 s every deep arm is 13–14° short by
+  tS 2.5, twice off's own shortfall at 0.5 s (−6.7°), although over the first 0.5 s of the steer they turn as fast as off
+  (3.6u: the course at +0.5 s, +0.1° to +0.7°): after an early release the deep arms come round less than off does.
+
+### 4.4 The release: the body's bank toward the steer at tS 1.0 + L, and its peak over the next 0.6 s
+
+Medians over the rides standing at tS 1.6 + L (n); how many reach 49.5° or more.
+
+| arm | Compress L = 0.5 / 0.75 / 1.0 | Crouch L = 0.5 / 0.75 / 1.0 |
+| --- | --- | --- |
+| off | 10.8 → 21.9° (20; 0) / 20.6 → 25.1° (16; 0) / 23.3 → 24.3° (15; 2) | 11.8 → 18.8° (18; 0) / 20.8 → 34.2° (15; 2) / 23.2 → 40.8° (10; 2) |
+| C | 11.4 → 20.8° (26; 1) / 26.5 → 31.0° (23; 1) / 25.4 → 32.1° (19; 1) | 11.9 → 22.2° (23; 0) / 23.0 → 30.0° (20; 3) / 27.3 → 27.3° (14; 3) |
+| B | 12.8 → 22.5° (26; 1) / 28.4 → 35.4° (20; 3) / 38.5 → **47.9°** (17; 7) | 13.5 → 23.9° (25; 0) / 21.8 → 26.7° (19; 1) / 22.1 → 33.3° (15; 5) |
+| B′ | 12.8 → 21.0° (26; 1) / 28.7 → 37.1° (23; 4) / 34.3 → **41.2°** (18; 6) | 12.6 → 22.0° (22; 0) / 24.7 → 36.0° (21; 3) / 20.5 → 27.0° (14; 4) |
+
+- With a shorter stick B leans less at the release and goes over less after it: in Compress its median peak falls from
+  47.9° (1.0 s) to 35.4° (0.75 s) and 22.5° (0.5 s). The over-lean is the long stick's.
+- Ending the share at the release lowers the peak at 1.0 s (41.2° against 47.9° in Compress, 27.0° against 33.3° in
+  Crouch) but not at 0.75 s (37.1° against 35.4°; Crouch 36.0° against 26.7°) or at 0.5 s.
+- The commands' step at the release (beside): the twist's raw command steps a median 21.5 / 24.1 N·m under B′ at 1.0 s
+  (Compress / Crouch), against B's 10.4 / 12.5; at 0.75 s 10.7 / 9.6 against 7.3 / 9.6; at 0.5 s 13.0 / 13.0 against
+  8.0 / 9.1.
+
+### 4.5 The curve (falls against the turn) and the decision
+
+| arm | L = 0.5 s: bench median heading at tS 2.5 against off at 1.0 s; bench falls (during / after); his way | L = 0.75 s | L = 1.0 s |
+| --- | --- | --- | --- |
+| off | −6.7°: 22 (0 / 22); 10 | −4.7°: 31 (11 / 20); 15 | 0.0°: 39 (24 / 15); 19 |
+| C | −13.5°: 11 (0 / 11); 4 | −2.4°: 23 (3 / 20); 9 | +5.2°: 30 (8 / 22); 12 |
+| B | −14.0°: 10 (0 / 10); 4 | −0.8°: 27 (2 / 25); 15 | +10.7°: 38 (8 / 30); 20 |
+| B′ | −13.9°: 12 (0 / 12); 4 | −1.8°: 28 (2 / 26); 14 | +9.6°: 35 (8 / 27); 18 |
+
+**The decision, as registered (§0.2): L\* = 1.0 s for B, C and B′, and each is "level".**
+- **B:** L\* = 1.0 s (+10.67°); bench falls 38 against off's 39, after the steer 30 against 15, his way 20 against 19 —
+  fewer bench falls, but more after the steer and on his way, so not "better", and not "worse".
+- **C:** L\* = 1.0 s (+5.15°); 30 against 39, after the steer 22 against 15, his way 12 against 19: **level**.
+- **B′:** L\* = 1.0 s (+9.62°); 35 against 39, after the steer 27 against 15, his way 18 against 19: **level**.
+- **Beside, deciding nothing:** at 0.75 s B's turn is within a degree of today's 1 s turn (−0.8° median, +2.6° mean) with
+  27 bench falls against today's 39 and his way 15 against 19; its falls after the steer are 25 against 15. At 0.5 s the
+  deep arms fall about half as often as off at 0.5 s, all after the steer (10–12 against 22); at 0.75 and 1.0 s they fall
+  far less during the steer than off at the same length (2–8 against 11–24) and as often or more after it (20–30 against
+  15–20).
+
 ## 5. B′'s full report (his address; `stability-report.mjs --mode full --jobs 3 --ride-bundle probe.mjs`)
 
 07:45:55–08:24:54 UTC, 39.0 min, exit 1 (`results/report-full-Bp.md`; each ride from its own rows in
@@ -395,3 +496,122 @@ standing-tall and Snap rides and 8 his-way rides, as B's and C's), and 173 of 22
   release does not reach these rides: the knees are spent by the time the stick centres, and on 2 of them
   (`big:s1:w11:crouch:right`, `big:s1:w11:compress:right`) the fall comes sooner than under B (by 0.86 and 0.50 s).
 - `big:s2:w16:crouch:left`, the null floor's edge ride, is not among them (it was not in B's either).
+
+## 6. Which line B′ meets, and the rule
+
+| line | B′ (`…&slipShare=third&slipEnd=release`) | B (beside, 3.6u) |
+| --- | --- | --- |
+| the model screen (§0.3, its own picture) | **passes** | passes (by this round's rule) |
+| 1. at most 1 regression (full report) | **fails: 17 rides** | fails: 17 rides |
+| 2. falls no worse | **meets** (43, 22, 2) | meets (46, 22, 2) |
+| 3. no slower turn, no nudge | **meets** in both stances | meets |
+| 4. better where he feels | **meets** ((a) 24; (b) by identity) | meets |
+| 5. his ride | — | — |
+
+**By the brief's rule nothing is served.** B′ does not pass (line 1), and the closest arm must meet lines 1–3, which B′
+does not. Part 1 builds nothing to ride.
+
+## 7. My predictions (§0.7) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls and the identities hold (p 0.85) | **right**: quick 26 of 26, full 227 of 227, the byte check; every identity on every ride; B′ first differs at tS 2.000–2.017 |
+| 2 | the screen: B′ is B to tick 59; its release peak 1–5° below B's; B′ passes (p 0.85) | passes, and B to tick 59, **right**; the release in the model only 0.0–1.0° lower, **smaller than predicted** |
+| 3 | Part 1: B's L\* 0.75 s (p 0.5); B "level" p 0.55; C L\* 1.0 s, "level"; B′ L\* 0.75 or 1.0 s | B's L\* **1.0 s** (0.75 s misses by a 0.8° median); every arm "level" — **right** on the calls, wrong on B's length |
+| 4 | Part 2: the steer is B's (course05, course10, 4(a) 24); bench 38–47 with 26–36 late falls; `release0` 19–24; Compress +12 to +26° by tS 2.5; line 3 p 0.6, line 2 p 0.65; full report 10–20 regressions, P(line 1) 0.03 | **right**: B's steer; bench 43 (35 late); `release0` 22; Compress +24.5°; lines 2 and 3 met; 17 regressions |
+| 5 | B′'s release peak in Compress 33–44°; the commands' step larger under B′ | **right**: 41.2°; the twist's step about twice B's |
+
+## 8. For Vicente
+
+- **What we asked.** You said the turn in Compress and Crouch is too slow, and that you go over into the turn. Last
+  round's faster balance (we call it B) turns much quicker in the deep stances, but after you let go of the stick the
+  body keeps leaning in, and more bots fall then.
+- **Question 1: is B only falling because the bots hold the stick too long?** The bots always hold full stick for exactly
+  one second. With B the board turns much further in that second than today, so we tried shorter pushes: half a second
+  and three quarters of a second.
+  - **With a shorter push, B does not quite turn as far as today's game does in a full second.** At three quarters of
+    a second it is very close (less than a degree short in the middle ride); at half a second it is well short.
+  - **At three quarters of a second, fewer bots fall than in today's game with a full second** (27 of 72 against 39),
+    and they lean over much less after letting go (about 35° instead of 48°). But more of them still fall just after
+    letting go than in today's game (25 against 15).
+  - By the rule we set before the test, B, the calm balance alone (C), and the new version below all come out **"level"**
+    with today: fewer falls while steering, more falls just after.
+- **Question 2: does it help to switch B's "aim for less slide" off as soon as you let go?** This is the new switch
+  (B′). While you hold the stick it is exactly B, so the turn is just as fast (Compress about 25° further than today by
+  1.5 s into the turn, Crouch about 12° further).
+  - After you let go, **the body leans in less** (about 41° instead of 48° in Compress), and a few more bots stay up
+    (43 falls of 80 against B's 46).
+  - The cost: a small extra kick in the twist at the moment you let go.
+  - **The full test** (all 227 bot rides) still has **17 rides worse than today**, the same 17 as B. Your rule is at most
+    1.
+- **So nothing is ready for you to ride.** Nothing changed in your game: the new switch is off by default.
+- **What this suggests:** the falls after letting go come mostly from the legs being used up at the moment you let go
+  (on 7 of the 8 deep turns that got worse, the knees had nothing left right then). Steering a little less long helps
+  more than changing the aim after the release.
+
+## 9. Findings for the coordinator
+
+1. **No deep arm reaches today's 1 s turn with less stick, by the registered median.** B at 0.75 s is −0.79° (median;
+   mean +2.58° ± 2.81, 23 pairs, 10 up / 13 down; Compress +2.06°, Crouch −1.70°), B′ −1.84°, C −2.40°; at 0.5 s all three
+   are 13–14° short (off at 0.5 s: −6.7°). So L\* = 1.0 s for each, and each is "level" (§4.5).
+2. **The long stick makes B's over-lean.** B's median peak bank in the 0.6 s after the release in Compress is 47.9° at
+   1.0 s, 35.4° at 0.75 s and 22.5° at 0.5 s; off's is 24.3° at 1.0 s. At 0.75 s, B has 27 bench falls against off's
+   39 at 1.0 s, his way 15 against 19, but 25 falls after the steer against 15.
+3. **Ending the share at the release helps a little, at 1.0 s only.** B′ against B in the screening: bench 43 against 46,
+   his way 18 against 20; the release peak 41.2° against 47.9° (Compress), 27.0° against 33.3° (Crouch); the turn by
+   tS 2.5 2.0° / 1.5° less. At 0.75 s it does not lower the peak (37.1° against 35.4°). The model predicted 0–1°; the game
+   shows 6–7° at 1.0 s.
+4. **Its cost is a kick:** the twist's raw command steps a median 21.5 N·m across the release in Compress (B 10.4). The
+   construction (§0.1) returns the shipped steady turn in one tick; an eased return would trade some of the gain for a
+   smaller kick, and is a new registration.
+5. **The full report does not move:** B′'s 17 regressed rides are B's 17. Six are the calm straight ride's own (C's: the
+   3 Medium his-way rides and the 3 test-wave placed starts); 2 are whitewater; 1 falls in the steer; on 7 of the 8 deep
+   turns that fall after the steer the knees' reserve is at 0 at tS 1.98–2.37, before the share's end can act. **His
+   line 1 is out of reach of B′ by the same margin as B and C**; the calm straight ride's 6 are the floor any deep-picture
+   arm starts from.
+6. **The machinery.** The probe's `<drive>@<L>:<side>` scripts and `run.py`'s per-config sets and `--own-file` cap worked
+   as registered; the identity control held on all 108 rides of each arm. Amendment 1 fixed a deciding-nothing count
+   (the stick read from the wrong rows).
+
+## 10. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+1. **The chain, the balance step (`PredictiveController.tick`):** add the switch `?slipEnd=release` (3.6w), off by default,
+   pinned off online, acting only with `?slipShare=third`: `CalmTurn.slipEnd`; the slip share only while the stick is past
+   `STEER_DEADBAND` (`tick`'s thirteenth argument `stickHeld`, from `AttachedRider.predictiveBank`); the shipped steady turn
+   in the tick the stick centres. The read-only `slipOn`.
+2. **The measured problems:** add that B's over-lean after the release is the bench's long stick (Compress median peak
+   47.9° at 1.0 s, 35.4° at 0.75 s, 22.5° at 0.5 s; Big seeds 1–3, the 0.6 s after the release); that no deep arm reaches
+   today's 1 s turn with 0.75 s of stick (B −0.8° median); and that at 0.75 s B falls 27 of 72 against today's 39 at 1 s,
+   25 of them after the steer against 15.
+3. **The options:** add "3.6w, the share ends at the release (B′): B's turn and steer, the release peak 41.2° against
+   47.9° (Compress), bench falls 43 against 46, the twist's step at the release doubled; 17 regressions, B's 17; nothing
+   served".
+4. **The "Updated" line:** add 3.6w's result with this branch's head.
+5. **Line numbers**, if this branch is merged: `CalmTurn` `predictiveBalance.ts:1747`, `PredictiveController` `:1860`,
+   `blend()` `:1991`, `tick()` `:2074`; `AttachedRider.predictiveBank()` `:4112`, the mark `:4188` (3.6u's: `:1744`,
+   `:1857`, `:1986`, `:2069`, `:4103`, `:4179`). `steadyTurn` `:1631` and `steadyTurnHeld` `:1668` are unchanged.
+
+No number the page quotes for the shipped game changes: the switch is off, and the switch-off reports are identical to
+the baselines.
+
+## 11. What I could not settle
+
+- **Whether an eased return keeps the brake without the kick.** Registered as one tick (§0.1); an eased return is a new
+  registration.
+- **Why at 0.75 s the share's end does not lower the peak** (37.1° against 35.4°): the lean asked is smaller at an earlier
+  release, so the aim's step is smaller; the rows show it but no separate run isolates it.
+- **The knees at the release.** On 7 of B′'s 8 late deep regressions the knees' reserve is at 0 at the release. Whether
+  that is the body's lean or the leg's depth in the turn is not separated here.
+
+## 12. Where everything is
+
+- **The switch:** `src/physics/predictiveBalance.ts` (`CalmTurn.slipEnd`, `tick`'s `stickHeld`, `slipOn`),
+  `AttachedRider.ts`, `RideSession.ts`, `SurfZoneSimulation.ts`, `SurfZoneRunner.ts`, `PhysicalMode.ts`
+  (`calmTurnSwitches`), `main.ts`, `scripts/stability-ride.ts`; the tests in `predictiveBalance.test.ts` (`slipEnd`) and
+  `PhysicalMode.test.ts`.
+- **This folder:** `probe.ts`, `run.py`, `jobs.sh`, `full.sh`, `p1.sh`, `read.sh`, `part1.py`, `tools/model.ts`;
+  `results/` (the model screen, the controls, the screening, Part 1, the full report and its regressions); `runs/`
+  (every ride's label: `rides-Bp.jsonl`, `p1-rides-<arm>.jsonl`).
+- **Raw rows** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  `<scratch>/36w/scr/Bp/`, `<scratch>/36w/p1/<off|C|B|Bp>/`, `<scratch>/36w/full/<off|Bp>/`, `<scratch>/36w/quick/`,
+  `<scratch>/36w/byte/`, `<scratch>/36w/model/`, `<scratch>/36w/bin/`, `<scratch>/36w/tree/`.
