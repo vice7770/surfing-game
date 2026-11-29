@@ -242,3 +242,16 @@ The absolute count: one unstable point for every configuration, Compress 9.5 m/s
      standing tall at 9.5 m/s every configuration diverges, off included (3.6q §5 found the same).
 3. **`both`** is `game` with `loose`'s small changes (its rows are within 3° and 3 deg/s of `game`'s everywhere but the
    tuck 6 m/s rail 0's first swing, −10.3 → −2.7 deg/s).
+
+## 2. Status at the hand-back (2026-11-29, about 00:57 UTC)
+
+- **The switch-off quick report** (`npm run report:stability -- --mode quick --jobs 2`, this branch's final `src`, no
+  switch), 00:33:24–00:54 UTC, 20.5 min, exit 0: **26 of 26 ride lines identical to `baseline-quick.json`** in every
+  field; 0 regressions, 0 improvements. `npx tsc -b` clean; the gain lock 5 of 5 with its file untouched; the named tests
+  3 of 3 and 1 of 1.
+- **The screening is running** (`run.py`, the slip probe, into `<scratch>/36s/scr/<config>`): `off` and `both` from
+  00:39 UTC (off's Big seed 1 done, exit 0, 925 s), `loose` and `game` from 00:55 UTC; 4 game processes of mine.
+  Expected done about 01:40 (off, both) and 01:56 UTC (loose, game). **No screening row has been read.**
+- **Next:** `read.sh <scratch>/36s off both loose game` (measure, `screen.py`, `line4.py`), `same.py` (off against 3.6j's
+  off), the switch-off full report (`--mode full --jobs 2`) and the Canyon byte check, then the full report of any arm
+  meeting lines 2–3 (§0.5), line 4(b) only if §0.5 calls for it, and the write-up.
