@@ -236,7 +236,9 @@ The absolute count: one unstable point for every configuration, Compress 9.5 m/s
      and heads further at +1.0 s (by 1.2–3.6°), still with more wrong-way yaw (by 2.4–6.0 deg/s), a larger peak bank
      (tall 9.5 m/s 43.1 → 65.2°, Compress 9.5 m/s 44.2 → 54.8°) and the ankle at its clamp for 50 and 21 ticks standing
      tall at 8 and 9.5 m/s (off: 0).
-   - On R1 at rail 0 and on Q at the schedule's rail the same signs (Q: lean +1.5 to +7.3°, heading +2.9 to +38°... the
-     tall 9.5 m/s run diverges for every configuration on Q, off included, as 3.6q found).
+   - **On R1 at rail 0** like today's rail 0, mostly: the lean at +0.5 s −1.8 to +0.4° (the tuck 6 m/s +2.2°), the
+     heading at +1.0 s −5.3 to +0.1°, the first swing −6.1 to +0.3 deg/s. **On Q at the schedule's rail** like today's
+     schedule: the lean +1.5 to +3.3°, the heading at +1.0 s +2.7 to +6.0°, the first swing −2.2 to −5.9 deg/s. On Q
+     standing tall at 9.5 m/s every configuration diverges, off included (3.6q §5 found the same).
 3. **`both`** is `game` with `loose`'s small changes (its rows are within 3° and 3 deg/s of `game`'s everywhere but the
    tuck 6 m/s rail 0's first swing, −10.3 → −2.7 deg/s).
