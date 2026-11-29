@@ -1,0 +1,4 @@
+tw-catch_compress_left: identical (220 f, 219 o rows)
+tw-catch_compress_right: identical (187 f, 186 o rows)
+tw-ride_compress_left: identical (103 f, 102 o rows)
+tw-ride_compress_right: identical (90 f, 89 o rows)

@@ -199,3 +199,24 @@ same-wave H and 0.8 × vW at tS 2.5 if tall is up then, else tall's Big medians 
    (the 5 lasting rides) and line 1 are its likely passes; its weakest is the turn when the best-scoring ride on a
    falling case is a slow lasting one.
 6. **The test wave:** the chosen plans make 2 of its 4 falling Compress turns last.
+
+### 0.11 Amendment 1 (2026-11-29, 22:25 UTC; machinery and order only, no rule changed; before any matrix number)
+
+- **The test wave's senses.** 3.6x's test-wave drive had no sense row. `search.ts` now registers the test-wave ride for
+  it (`twRide`, three lines in `testWaveMode`); bundled apart as `<scratch>/36y/bin/search2.mjs` and used only for the
+  test wave, so the searches and the matrix run the pre-registration's `search.mjs` (sha1 in `results/bundles-sha1.txt`).
+  The four no-plan test-wave turns rode at 20:02–20:16 UTC with it and are frame-identical to 3.6j's test-wave off rows
+  (`results/tw-off-ident.txt`); their sense rows are not read until Part 3.
+- **Launchers added:** `run3.sh` (`run2.sh` with a `BIN=` choice of bundle), `mx.sh` (the matrix's processes), `tw.sh`
+  (the test wave), `auto.sh` (the library, then the matrix, once Part 1's 18 processes are done), `checks.py` (the
+  identities), `twident.py`, `status.py` (progress only, no score).
+- **The full report runs early.** It needs no result of this round, so `full.sh` started it as soon as three slots were
+  free (21:47:47 UTC, with Part 1's last searches still running), holding the launchers' lock while it started so the
+  round stays within 6 processes; the head's `src` is unchanged from `e0947722`, so it is the hand-back's full report.
+- **One lock slip, no effect seen.** At 21:07 UTC, restarting `full.sh`, I removed the launchers' lock directory once by
+  hand; a waiting launcher may have held it. Every later start in `runs.log` shows this round at 5 before the start (6
+  after), so no seventh process ran.
+- **The matrix's cost.** Part 1's measured cost (`results/` §1: 34 riders, 39–62 min a process, of which 4–13 min to reach
+  the wave) puts a matrix wave (up to 2 × 23 + 2 × 2 + 2 = 52 riders, one pass) at about 10–17 min, the 18 waves at about
+  1 h on 3–6 slots: well under the brief's 3 h, so nothing is cut. `auto.sh` launched s3 w3 first and the rest 30 s later;
+  the first wave's own `cost` row is reported in §1.

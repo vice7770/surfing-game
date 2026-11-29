@@ -879,6 +879,9 @@ function testWaveMode(): void {
   const session = runner.session!;
   // 3.6x Part 2: the side's shared plan on this script's rider, if one is given (the rider is the session's own for the ride).
   planFor(script.name, session);
+  // 3.6y (Part 3's test wave): the sense row on this ride's first tick past the deadband, with SENSE=on.
+  const twRide: { script: Script; standAt?: number; x: null; tag: string } = { script, x: null, tag: 'tw' };
+  if (SENSE) senseOf.set(session.rider, { ride: twRide, wave: 0, done: false });
   emit({ kind: 'control', mode: 'tw', knobs: KNOBS, tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
   emit({ kind: 'built', switches: printedSwitches(search, config) });
   simulation.importState(start);
@@ -908,10 +911,12 @@ function testWaveMode(): void {
       paddle: TW === 'catch' && lying && !popped, popUp, steer, retry: false, ...stance, ...(trim ? { trim } : {}),
       ...(step === 0 ? { place: placement } : {}),
     };
+    senseNow = t;
     runner.advance(1, request);
     const st = runner.status().ride!;
     if (st.phase === 'standing' && Number.isNaN(standAt)) {
       standAt = t;
+      twRide.standAt = t;
       emit({ kind: 'stand', t: r(t), sea: r(seaAt0 + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
     }
     if (!weights && st.phase === 'standing') {
