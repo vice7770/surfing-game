@@ -8,7 +8,8 @@
   - **3.6z's interim hand-back is in** (`claude/three-flow` `427543a6`). The coordinator re-ran `tsc -b` (clean) and the switch's tests (17 of 17).
     - **Part A, the judge, only judges.** It reads the physical state only and feeds nothing in the controller.
       - A capture fall needs the margin at 0. Of today's 111 balance falls, 98 come at 0 or within a frame of it.
-      - Two other tests can end a ride while the bar still shows room: the posture backstop and the flight limit. 22 "lost board" separations end light-feet windows. **Whether the bar should show them is his question.**
+      - Two other tests can end a ride while the bar still shows room: the posture backstop and the flight limit. 22 "lost board" separations end light-feet windows.
+      - **His answer, about 21:33 UTC: "Yes, show it".** Part A2 was sent to the builder. Under the switch, the bar includes every test that can end a ride, scaled so that 0 is that test's fall, and every fall comes at 0. It changes the bar only, not when he falls. With the switch off the bar is today's; making it the default would move the stability baseline, which is his call.
       - Deep leans stand: 53° at 1.71 g under 3.6x's plans.
     - **Part B, the reactions, are drawn only:**
       - the arms from the plan's lean (they lead the board's roll by 0.08–0.10 s on flat water);
