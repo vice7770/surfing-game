@@ -24,7 +24,9 @@ import { PLAN_VALUES } from './plannedTurn';
  */
 export const FLOW_ARM_REACH = 0.73;
 /** **Mine (no source):** the band, m, over which the hand goes from "not within reach" to "at the water". */
-export const FLOW_TOUCH_BAND = 0.12;
+export const FLOW_TOUCH_BAND = 0.05;
+/** **Mine (no source):** how far outboard of the rail the hand meets the water, m. */
+export const FLOW_RAIL_CLEAR = 0.05;
 /**
  * The hand's time constants toward the water and back, s. The rise is the arm carriage's own ARM_LEAD_TIME (0.08 s). The
  * return is **mine (no source)**: a hand lifted off the water as the body comes up, 0.3 s.
@@ -78,7 +80,7 @@ export interface ReactionInputs {
   ask: number;
   /** The judge's reserve (`AttachedRider.balanceReserve`), 0–1. */
   reserve: number;
-  /** How far the chest is from the water's plane, less the arm's reach, m: ≤ 0 within reach. */
+  /** How far the chest is from the water beside the inside rail (`FLOW_RAIL_CLEAR` outboard of it), less the arm's reach, m: ≤ 0 within reach. */
   gap: number;
   /** The rail the body leans over toward the water (±1, the board's x), 0 when upright to it. */
   inside: number;

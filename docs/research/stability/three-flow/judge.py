@@ -178,6 +178,11 @@ def report(name, rides, out):
         light = sum(1 for r in live if r['fz'] == 1)
         out.append(f'  of these {len(live)}: the margin carried one frame at its rate reaches 0 on {reach}; the feet light (frozen) on {light}; '
                    f'neither on {sum(1 for r in live if not (r["ahead"] is not None and r["ahead"] <= 0) and r["fz"] != 1)}')
+    lb = [r for r in falls if r['sep'] == 'lost board']
+    if lb:
+        out.append(f"'lost board' separations (MAX_FLIGHT, or the posture backstop with the flight limit dominant): {len(lb)}; "
+                   f"label cause {dict(Counter(r['cause'] for r in lb))}; last attached reserve > 0 on {sum(1 for r in lb if r['res'] and r['res'] > 0)}: "
+                   + ', '.join(f"{r['script']} w{r['wave']} s{r['seed']} {r['cause']} res {r['res']} fz {r['fz']}" for r in lb))
     nb = [r for r in falls if r['cause'] not in (None, 'balance')]
     if nb:
         out.append('other separations (label cause): last attached reserve ' +
