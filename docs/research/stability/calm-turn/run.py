@@ -34,12 +34,13 @@ OWN = 6
 
 
 def running():
-    return len(subprocess.run(['pgrep', '-f', 'node --max-old-space-size='], capture_output=True, text=True).stdout.split())
+    # 3.6u amendment 1: anchored at the command's start, so a shell whose script text holds the pattern is not counted.
+    return len(subprocess.run(['pgrep', '-f', '^([^ ]*/)?node --max-old-space-size='], capture_output=True, text=True).stdout.split())
 
 
 def mine():
     # 3.6u: this round's own game processes machine-wide (its bundles live under <scratch>/36u/), reports' rides included.
-    return len(subprocess.run(['pgrep', '-f', 'node --max-old-space-size=.*/36u/'], capture_output=True, text=True).stdout.split())
+    return len(subprocess.run(['pgrep', '-f', '^([^ ]*/)?node --max-old-space-size=[^ ]* [^ ]*/36u/'], capture_output=True, text=True).stdout.split())
 
 
 def main():

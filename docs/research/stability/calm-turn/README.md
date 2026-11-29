@@ -227,9 +227,68 @@ Usage at each milestone; at 80 % of the 5-hour window, stop at a clean pushed co
 in only as dated amendments that fix a bug, each committed before the numbers it governs are read. Decisions that are
 Vicente's (scope, a bound, realism, the defaults, the baseline) stop the round at a clean commit.
 
+### 0.10 Amendment 1 (2026-11-29, 04:04 UTC; the runner's process count, before any process it governs started)
+
+**What had been read:** nothing of the game. **The bug:** `run.py`'s counts (`pgrep -f 'node --max-old-space-size='`)
+also matched the shells whose script text held that string (the background launch of the quick report and the byte
+check), so they over-counted by two. **The fix:** both counts are anchored at the command's start
+(`^([^ ]*/)?node --max-old-space-size=`), so only node processes count. The rule (§0.4) is unchanged; from here on the
+background jobs are launched from script files, whose shells do not carry the string.
+
+### 0.11 B beside (2026-11-29, 04:10 UTC; read: the model screen only, §1; no game number)
+
+By §0.3's rule 2, **B does not go to the game**: on today's picture it runs away at 11 points where off settles. Those
+runs are the deep designs' own: C, the same designs without the slip share, runs away at 12 points of the same kind
+(B's 11 among them), and on the deep picture, its own model, B settles everywhere, as C does. The brief names B as the
+round's arm, and its own reading of the screen (3.6s's `run`, the arm's own model as the board) would put B on the deep
+picture, where it passes. So **B is run in the screening beside, deciding nothing**: its rows are read with the same
+readers and reported labelled, and it is never "an arm that passes" or "the closest arm" under §0.6. A full report for B
+runs beside only if B meets lines 2 and 3 in its screening, after the registered ones (C's, off's, and A's if due), if
+the machine and the usage allow. The coordinator weighs it at review.
+
 ### 0.9 The order of the round (UTC, 2026-11-29)
 
 | time | what | commit |
 | --- | --- | --- |
 | 03:41–04:05 | the brief, `CLAUDE.md`, 3.6t's, 3.6s's and 3.6i's READMEs and tools read; the port; the switches, tests, probe, model screen and readers built; tsc, the named tests and the gain lock; the screen run once unread; the readers checked on saved rows | — |
-| this commit | **the pre-registration** (§0.1–§0.8), before any game run | — |
+| **04:01:50** | **the pre-registration** (§0.1–§0.8), before any game run | `82b6ae0a` |
+| 04:02 | the bundles (`results/bundles-sha1.txt`); the quick report with no switch (`--jobs 3`) and the Canyon byte check started | — |
+| 04:03 | the model screen run and read (§1) | — |
+| 04:04 | amendment 1 (the runner's count) | this commit |
+| 04:10 | B beside (§0.11) | this commit |
+
+## 1. The model screen (run 04:03 UTC; `results/model.md`, `results/model.json`)
+
+*Input: the balance closed on a linear board at a constant speed on flat water, his weights, the 0.1 s line; the bench's
+ask (a full stick for 1 s from t = 0, then centred; 600 ticks of 1/60 s); tall 0 / Compress 0.30 / the tuck 0.45 m ×
+6, 7, 8, 9.5 m/s; rail 0, the 12° cap (the loop) or the schedule's rail (the bench). Angles and rates toward the steer,
+in the model's frame (the board's yaw rate r, the heading ψ its integral from the steer's start). The controllers are this
+branch's `PredictiveController` with the arm's `CalmTurn`, the entry mark on in Compress and the tuck, off standing tall.*
+
+**Verdict (§0.3): A goes to the game; B does not (rule 2, today's picture); C goes as the control.** The checks hold:
+`runOn` on an arm's own picture equals 3.6l's `run` exactly; A's loop is off's and B's is C's at every point; every arm
+standing tall is off.
+
+1. **The loop is stable wherever off's is, for every arm.** A has off's loop. B and C have the deep designs' loop: on
+   their own picture (the deep one, which at rail 0 is R1) ζ 0.66–0.70 at rail 0 against off's 0.02–0.25 there (off's
+   is unstable at Compress 9.5 m/s, |z| 1.0072); on today's picture at rail 0 they are stable but less damped than off,
+   ζ 0.09–0.36 against 0.67–0.69. Q at the cap is unstable for every configuration at Compress 6–8 and the tuck 6–7 m/s,
+   off included (3.6q §5's finding), so it stops nothing.
+2. **The bench (A against off, today's picture).** At rail 0 A leans 0.1–1.5° less at +0.5 s, its first wrong-way swing
+   is 1.2–9.3 deg/s more negative, and it heads 0.5–7.1° less at +1.0 s (most at 6 m/s). At the schedule's rail it leans
+   0.2–1.8° more, its first swing is 2.0–4.3 deg/s more negative, it heads 0.6–1.9° further, and its peak bank is
+   36.7–52.1° against the 39.2–50° asked. It settles everywhere off does.
+3. **B against C, on the deep picture (their own model).** At rail 0 B leans 0.9–2.7° more at +0.5 s and heads 0.1–3.5°
+   further at +1.0 s, its first swing within ±1.8 deg/s of C's; at the schedule's rail +0.1 to +2.3° of lean, +0.2 to
+   +1.9° of heading, the first swing 1.2–2.4 deg/s more negative. The peak bank 35.4–55.6° (C 34.3–49.6°). Both settle
+   everywhere on the deep picture, where off and A do not at Compress 9.5 m/s and the tuck 8 m/s.
+4. **On today's picture the deep designs over-lean** at rail 0 (Compress 8 m/s: peak 82° for B, 73° for C; the tuck 8:
+   103° and 92°) and do not settle by 8–10 s at Compress 7–9.5 and the tuck 6 and 9.5 m/s. That is rule 2's failure for
+   B (11 points) and the same for C (12).
+5. **The aim** (the bench's largest ask, `results/model.md` §3). A asks a third of today's slip at today's yaw rate:
+   −1.2 to −3.8° against −3.5 to −11.4° toward the steer in Compress and the tuck, with a twist feed-forward of
+   5.5–22 N·m (today's 0) and the rows that give the yaw rate's (row 4: −2.7 to −9.1 rad/s²) and the upper body's
+   (row 7: −2.7 to −9.1 rad/s²), as in 3.6s at three quarters of its size. **The deep design's own aim at rail 0 has the
+   slip of the other sign** (+3.1 to +5.0° toward the steer, the board slipping inward; −1.7 to −3.6° at the cap), so
+   B's third of it is +1.0 to +1.7° at rail 0, with a twist feed-forward of −8.6 to −24.3 N·m (the other sign) and its
+   yaw row giving +2.5 to +15.9 rad/s²; at the cap B asks −0.6 to −1.2° with +4.6 to +23.7 N·m.
