@@ -21,7 +21,7 @@
 import '../../../../scripts/stability-location';
 import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
@@ -500,6 +500,33 @@ interface Ride { tag: string; search: number; k: number; x: number[] | null; scr
   cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean;
   rows: string[]; h10?: number; h20?: number; h25?: number; v25?: number; lowest: number; pk30: number; side: number }
 
+
+/**
+ * Part 2's lockstep (README §0.7): each member process writes its own scores for a group's generation to SHARED_DIR and
+ * waits for every member's; the group's score is the sum over the members in SHARED_GROUPS' order (`L=s1w5+s2w6+s3w6;…`),
+ * so every member's CMA-ES (built alike from the same seed) takes the same update and asks the same next plans.
+ */
+function sharedScores(group: string, gen: number, own: number[]): number[] {
+  const dir = process.env.SHARED_DIR!, me = process.env.SHARED_ME!;
+  const members = (process.env.SHARED_GROUPS ?? '').split(';').map((g) => g.split('=')).find(([name]) => name === group)?.[1]?.split('+') ?? [];
+  if (!members.includes(me)) throw new Error(`${me} is not a member of ${group}`);
+  const file = (m: string): string => `${dir}/${group}.g${gen}.${m}.json`;
+  writeFileSync(`${file(me)}.tmp`, JSON.stringify(own));
+  renameSync(`${file(me)}.tmp`, file(me));
+  const nap = new Int32Array(new SharedArrayBuffer(4));
+  const t0 = Date.now();
+  const all = members.map((m) => {
+    while (!existsSync(file(m))) {
+      if (Date.now() - t0 > 3600e3) throw new Error(`waited an hour for ${file(m)}`);
+      Atomics.wait(nap, 0, 0, 2000);
+    }
+    return JSON.parse(readFileSync(file(m), 'utf8')) as number[];
+  });
+  const sum = own.map((_, k) => all.reduce((a, xs) => a + xs[k], 0));
+  emit({ kind: 'shared', group, gen, members, scores: all, sum });
+  return sum;
+}
+
 function searchMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
   const SWELL = (process.env.SWELL ?? 'big') as 'medium' | 'big';
@@ -514,8 +541,8 @@ function searchMode(): void {
   // Amendment 2: with SETTINGS (a file), the searches' λ and σ₀ are read from it once the sea has reached the wave (the
   // process waits for the file there), so a search's approach can run while the pilot finishes.
   const makeSearches = () => (REPLAY ? [] : (process.env.SEARCHES ?? '').split(',').filter(Boolean).map((s, i) => {
-    const [script, seed, guard] = s.split('#');
-    return { i, script: parseScript(script), seed: Number(seed), guard: Number(guard), cma: new Cma(PLAN_VALUES, LAMBDA, SIGMA, Number(seed)), rides: 0, best: Number.NEGATIVE_INFINITY, bestK: -1 };
+    const [script, seed, guard, group] = s.split('#');
+    return { i, script: parseScript(script), seed: Number(seed), guard: Number(guard), group: group || null, cma: new Cma(PLAN_VALUES, LAMBDA, SIGMA, Number(seed)), rides: 0, best: Number.NEGATIVE_INFINITY, bestK: -1 };
   }));
   let searches = makeSearches();
   const plans: { tag: string; script: string; values: number[] }[] = REPLAY ? JSON.parse(readFileSync(process.env.PLANS!, 'utf8')) : [];
@@ -704,12 +731,14 @@ function searchMode(): void {
     for (const s of searches) {
       const mine = rides.filter((x) => x.search === s.i).sort((a, b) => a.k - b.k);
       const outs = mine.map(outcome);
-      const scores = outs.map((o) => score(o, s.guard));
+      const own = outs.map((o) => score(o, s.guard));
+      // Part 2 (README §0.7): a shared search's score is the sum of its members' (one case per process, in lockstep).
+      const scores = s.group ? sharedScores(s.group, gen, own) : own;
       mine.forEach((ride, k) => {
         s.rides += 1;
         const better = scores[k] > s.best;
         if (better) { s.best = scores[k]; s.bestK = s.rides; }
-        emit({ kind: 'ride', search: s.i, script: s.script.name, rng: s.seed, gen, k, n: s.rides, score: scores[k], best: better, x: ride.x!, values: scaled(ride.x!), hash: hash(ride.rows), ...outs[k] });
+        emit({ kind: 'ride', search: s.i, script: s.script.name, rng: s.seed, gen, k, n: s.rides, score: scores[k], ...(s.group ? { own: own[k], group: s.group } : {}), best: better, x: ride.x!, values: scaled(ride.x!), hash: hash(ride.rows), ...outs[k] });
         if (better) appendFileSync(OUT!, `${ride.rows.join('\n')}\n`);
       });
       s.cma.tell(mine.map((x) => x.x!), scores);
@@ -719,6 +748,269 @@ function searchMode(): void {
   emit({ kind: 'done', seconds: (Date.now() - wall) / 1000 });
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.6x Part 2 (README §0.7): 3.6w's probe's two drives, copied unchanged but for one line each, `planFor`: with
+// PLANS = a JSON file {script: the 16 scaled values}, that script's riders carry that planned turn.
+// ---------------------------------------------------------------------------------------------------------------
+const PLAN_BY_SCRIPT: Record<string, number[]> = process.env.PLANS && (MODE === 'tw' || MODE === 'organic') ? JSON.parse(readFileSync(process.env.PLANS, 'utf8')) : {};
+function planFor(script: string, session: RideSession): void {
+  const values = PLAN_BY_SCRIPT[script];
+  if (values) (session.rider as Any).plannedTurn = new PlannedTurn(values);
+}
+function testWaveMode(): void {
+  const TW = (process.env.TW ?? 'catch') as TestWaveMode;
+  const script = parseScript(process.env.SCRIPT ?? 'none:straight');
+  const SECONDS = Number(process.env.SECONDS ?? (TW === 'catch' ? 12 : 8));
+  const search = `${OWNER}&testWave=${TW}${EXTRA}`;
+  (globalThis as { location?: { search: string } }).location = { search };
+  const settings = { ...physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), tide: 0, windSpeed: 0 };
+  const config = surfZoneConfigFor(settings, TEST_WAVE.seed, false, testWaveOverrides(TW, undefined)) as SurfZoneConfig & Record<string, unknown>;
+  const wall = Date.now();
+  const runner = new SurfZoneRunner(config, { rider: true });
+  const { simulation } = runner;
+  const start = simulation.exportState();
+  const session = runner.session!;
+  // 3.6x Part 2: the side's shared plan on this script's rider, if one is given (the rider is the session's own for the ride).
+  planFor(script.name, session);
+  emit({ kind: 'control', mode: 'tw', knobs: KNOBS, tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
+  emit({ kind: 'built', switches: printedSwitches(search, config) });
+  simulation.importState(start);
+  runner.invalidateTubeApproach();
+  const placement: RiderPlacement = TEST_WAVE_STARTS[TW].placement;
+  const seaAt0 = simulation.seaTime;
+  let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
+  let popped = false;
+  let weights = false;
+  const total = Math.round(SECONDS / SURF_ZONE_STEP);
+  for (let step = 0; step < total; step += 1) {
+    const t = (step + 1) * SURF_ZONE_STEP;
+    const st0 = runner.status().ride;
+    const lying = st0 ? st0.phase === 'prone' : true;
+    const cue = st0?.cue ?? false;
+    if (TW === 'catch' && lying && cue && Number.isNaN(cueAt) && step > 0) cueAt = t - SURF_ZONE_STEP;
+    const popUp = TW === 'catch' && !script.twin && !popped && !Number.isNaN(cueAt);
+    if (popUp) popped = true;
+    const since = Number.isNaN(standAt) ? -1 : t - standAt;
+    const standing = session.phase === 'standing';
+    // The probe's catch mode holds the stance from C_AT after the stand whatever the phase; the steer needs 'standing'.
+    const stance = stanceInput(script, standing, since, !Number.isNaN(standAt), session);
+    const trim = trimOf(script, standing, since, session, runner.water);
+    const steer = stance.steer ?? 0;
+    delete stance.steer;
+    const request: RideRequest = {
+      paddle: TW === 'catch' && lying && !popped, popUp, steer, retry: false, ...stance, ...(trim ? { trim } : {}),
+      ...(step === 0 ? { place: placement } : {}),
+    };
+    runner.advance(1, request);
+    const st = runner.status().ride!;
+    if (st.phase === 'standing' && Number.isNaN(standAt)) {
+      standAt = t;
+      emit({ kind: 'stand', t: r(t), sea: r(seaAt0 + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
+    }
+    if (!weights && st.phase === 'standing') {
+      weights = true;
+      const w = (session.rider as Any).predictor?.weights;
+      const calm = (session.rider as Any).predictor?.calm;
+      emit({ kind: 'weights', plantFloor: w?.plantFloor ?? null, plantSpeed: w?.plantSpeed ?? null, weights: w ?? null, ...(calm ? { calm } : {}) });
+    }
+    if (st.phase === 'fallen' && Number.isNaN(fellAt)) fellAt = t;
+    const wf = st.wave;
+    if (script.twin) {
+      if (Number.isNaN(passedAt) && !Number.isNaN(cueAt) && wf.valid && wf.aheadOfCrest < -1.5) passedAt = t;
+      if (session.rider.attached) emit({ kind: 'tw', t: r(t), ph: session.phase, vW: r(vThrough(session.board, runner.water).vW, 3) });
+      if (!Number.isNaN(passedAt) && t > passedAt + 1) break;
+      continue;
+    }
+    if (!Number.isNaN(standAt) && (session.rider.attached || !Number.isNaN(fellAt))) {
+      emit({ kind: 'f', t: r(t), tS: r(t - standAt), ...frameRow(session, runner.water, request as unknown as Record<string, unknown>) });
+      const o = onsetRow(session);
+      if (o) emit({ kind: 'o', tS: r(t - standAt), ...o });
+      const w = wobbleRow(session, step);
+      if (w) emit({ kind: 'w', tS: r(t - standAt), ...w });
+    }
+    if (!Number.isNaN(fellAt)) break;
+    if (!Number.isNaN(standAt) && t - standAt >= HOLD) break;
+  }
+  emit({
+    kind: 'summary', mode: 'tw', tw: TW, script: script.name, cue: r(cueAt), stand: r(standAt), standSea: Number.isNaN(standAt) ? null : r(seaAt0 + standAt), fell: r(fellAt),
+    fellAfterStand: !Number.isNaN(fellAt) && !Number.isNaN(standAt) ? r(fellAt - standAt) : null, cause: runner.status().ride?.separation ?? null,
+  });
+  emit({ kind: 'done', seconds: (Date.now() - wall) / 1000 });
+}
+
+function organicMode(): void {
+  const SEED = Number(process.env.SEED ?? 1);
+  const PERIODS = Number(process.env.PERIODS ?? 12);
+  const SWELL = (process.env.SWELL ?? 'medium') as 'medium' | 'big';
+  const TRIAL = Number(process.env.TRIAL ?? 20);
+  const SPRINT = 2;
+  const CREST_PROBE = 36;
+  const SCRIPTS = (process.env.SCRIPTS ?? 'hisway').split(',').filter(Boolean).map(parseScript);
+  const search = `${OWNER}${EXTRA}`;
+  (globalThis as { location?: { search: string } }).location = { search };
+  const settings = physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const config = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as SurfZoneConfig & Record<string, unknown>;
+  const opts: Record<string, unknown> = {};
+  for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
+  const wall = Date.now();
+  const sim = new SurfZoneSimulation(config);
+  const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
+  const water: SurfWater = {
+    sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
+    addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset),
+  };
+  const focus = sim.breakPoint();
+  const startX = focus.x + rideLineupAlong(config);
+  const startZ = focus.z - rideLineupOffset(config);
+  const CUE_LATER = config.cueLater === 'on';
+  const cueSample = createWaterSample();
+  emit({ kind: 'control', mode: 'organic', knobs: KNOBS, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search, riderOptions: opts, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000 });
+  emit({ kind: 'built', switches: printedSwitches(search, config) });
+  interface Rider {
+    script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
+    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean;
+  }
+  interface Trial { placed: number; riders: Rider[]; index: number }
+  const trials: Trial[] = [];
+  const active: Trial[] = [];
+  const direction = (config.directionDegrees * Math.PI) / 180;
+  const place = (index: number): Trial => {
+    const trial: Trial = { placed: sim.solver.time, index, riders: [] };
+    for (const script of SCRIPTS) {
+      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
+      planFor(script.name, session);
+      trial.riders.push({ script, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seenBehind: false, done: false });
+    }
+    return trial;
+  };
+  let weights = false;
+  // 3.6c (M1): bare boards, each copied from a ridden board at tS 0.5 s and stepped on the same water, no rider.
+  const bares = new Map<Rider, { board: Any; left: number; wave: number; k: number }>();
+  const spawnBare = (rider: Rider, wave: number): void => {
+    const b = rider.session.board as Any;
+    const bare = new BoardBodyClass({}) as Any;
+    bare.place(b.position.clone(), b.orientation.clone(), b.velocity.clone(), b.angularVelocity.clone());
+    bares.set(rider, { board: bare, left: 120, wave, k: 0 });
+  };
+  const stepBares = (): void => {
+    for (const b of bares.values()) {
+      if (b.left <= 0) continue;
+      b.board.step(STEP, water);
+      b.left -= 1;
+      b.k += 1;
+      const y = b.board.yaw;
+      const q = b.board.roll;
+      const sum = y.buoyancy + y.pressure + y.addedMass + y.radiation + y.friction + y.bed + y.fins + y.rails + y.froth + y.suction + y.gyro;
+      emit({
+        kind: 'bare', wave: b.wave, k: b.k, rider: y.rider, shipped: y.rider - y.duplicate + y.suction, dup: y.duplicate, sum, total: y.total,
+        fins: y.fins, rails: y.rails, pressure: y.pressure, buoyancy: y.buoyancy, addedMass: y.addedMass, radiation: y.radiation, froth: y.froth, bed: y.bed, suction: y.suction,
+        rollRider: q.rider, rollTotal: q.total, vG: Math.hypot(b.board.velocity.x, b.board.velocity.z), yawRate: b.board.angularVelocity.y, wetted: b.board.wettedArea,
+      });
+    }
+  };
+  const stepRider = (rider: Rider, t: number, trial: Trial): void => {
+    const { session } = rider;
+    const board = session.board;
+    const frame: WaveFrame = rider.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
+    if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) rider.seenBehind = true;
+    const closing = frame.crestSpeed - frame.speedShoreward;
+    const toCrest = rider.seenBehind && frame.valid && frame.aheadOfCrest > 0 && closing > 0.5 ? frame.aheadOfCrest / closing : Number.POSITIVE_INFINITY;
+    const prone = session.phase === 'prone';
+    if (rider.arrival === undefined && rider.seenBehind && frame.valid && frame.aheadOfCrest <= 0.5 && frame.crestSpeed > 2) rider.arrival = t;
+    const today = prone && (session.rider.popUpCue || inTakeOffWindow(frame));
+    const cue = prone && playerCue(today, today && CUE_LATER ? speedThroughWater(board, water, cueSample) : 0, CUE_LATER);
+    if (cue && rider.cueAt === undefined) rider.cueAt = t;
+    if (today && rider.todayAt === undefined) rider.todayAt = t;
+    let pop = false;
+    if (prone && rider.popAt === undefined && rider.seenBehind) {
+      if (!rider.sprinting && toCrest <= SPRINT) rider.sprinting = true;
+      if (cue && !rider.script.twin) pop = true;
+    }
+    if (pop) rider.popAt = t;
+    const since = rider.standAt === undefined ? -1 : t - rider.standAt;
+    const standing = session.phase === 'standing';
+    const stance = stanceInput(rider.script, standing, since, standing, session);
+    const steer = stance.steer ?? 0;
+    delete stance.steer;
+    const trim = trimOf(rider.script, standing, since, session, water);
+    const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
+    session.step(STEP, water, input);
+    if (session.phase === 'standing' && rider.standAt === undefined) {
+      rider.standAt = t;
+      emit({ kind: 'stand', script: rider.script.name, wave: trial.index, t: r(t), sea: r(trial.placed + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
+      if (!weights) {
+        weights = true;
+        const w = (session.rider as Any).predictor?.weights;
+        const calm = (session.rider as Any).predictor?.calm;
+        emit({ kind: 'weights', plantFloor: w?.plantFloor ?? null, plantSpeed: w?.plantSpeed ?? null, weights: w ?? null, ...(calm ? { calm } : {}) });
+      }
+    }
+    const attached = session.rider.attached;
+    if (rider.script.twin) {
+      if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
+    } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
+      emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
+      const o = onsetRow(session);
+      if (o) emit({ kind: 'o', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...o });
+      const w = wobbleRow(session, Math.round(t / STEP));
+      if (w) emit({ kind: 'w', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...w });
+      if (BARE && rider.script.name === 'none:straight' && !bares.has(rider) && t - rider.standAt >= 0.5 && session.rider.attached) spawnBare(rider, trial.index);
+    }
+    if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
+    if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
+    if (rider.standAt !== undefined && t - rider.standAt >= HOLD) rider.done = true;
+    if (rider.passedAt !== undefined && t > rider.passedAt + 1) rider.done = true;
+    if (rider.popAt === undefined && rider.standAt === undefined && t > TRIAL - 1) rider.done = true;
+    if (rider.popAt !== undefined && rider.standAt === undefined && session.phase === 'prone' && t > rider.popAt + 3) rider.done = true;
+  };
+  const probeZ = startZ - CREST_PROBE;
+  const span = Math.round((0.5 * config.peakPeriod) / STEP);
+  const minRise = 0.3 * config.significantHeight;
+  const history: number[] = [];
+  let lastTrigger = Number.NEGATIVE_INFINITY;
+  const end = sim.solver.time + PERIODS * config.peakPeriod;
+  let waves = 0;
+  while (sim.solver.time < end || active.length > 0) {
+    sim.step(STEP);
+    const t = sim.solver.time;
+    if (t < end) {
+      history.push(water.surfaceAt(startX, probeZ));
+      if (history.length > span) history.shift();
+      const n = history.length;
+      if (n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= minRise
+        && t - lastTrigger > 0.4 * config.peakPeriod) {
+        lastTrigger = t;
+        waves += 1;
+        const trial = place(waves);
+        trials.push(trial);
+        active.push(trial);
+      }
+    }
+    for (let k = active.length - 1; k >= 0; k -= 1) {
+      const trial = active[k];
+      for (const rider of trial.riders) if (!rider.done) stepRider(rider, t - trial.placed, trial);
+      // The probes drop the whole trial at TRIAL s after placing it, which cut a late stand short of its hold. Here a
+      // rider that has not stood is dropped then exactly as before (so no rider stands that did not stand in the probes),
+      // and a rider that stood rides on to its hold or its fall.
+      if (t - trial.placed >= TRIAL) for (const rider of trial.riders) if (rider.standAt === undefined) rider.done = true;
+      if (trial.riders.every((rider) => rider.done)) active.splice(k, 1);
+    }
+    if (BARE) stepBares();
+  }
+  for (const trial of trials) for (const rider of trial.riders) {
+    emit({
+      kind: 'summary', mode: 'organic', swell: SWELL, seed: SEED, script: rider.script.name, wave: trial.index, placed: r(trial.placed), cue: r(rider.cueAt), pop: r(rider.popAt), stand: r(rider.standAt),
+      standSea: rider.standAt === undefined ? null : r(trial.placed + rider.standAt), fell: r(rider.fellAt),
+      fellAfterStand: rider.fellAt !== undefined && rider.standAt !== undefined ? r(rider.fellAt - rider.standAt) : null, cause: rider.cause ?? null,
+    });
+  }
+  emit({ kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
+}
+
 void Vector3;
 if (MODE === 'search' || MODE === 'replay') searchMode();
+else if (MODE === 'tw') testWaveMode();
+else if (MODE === 'organic') organicMode();
 else throw new Error(`unknown MODE ${MODE}`);

@@ -243,6 +243,28 @@ pilot's `gen` and `ride` rows (13:06–13:47 UTC, read after the controls of §2
   below 25 within 400 rides, a smaller one would rank on fewer rides in a noisy, falling landscape.
 - The pilot's own outcome (deciding nothing here) is read in §3.
 
+### 0.14 Part 2's machinery (registered 2026-11-29, 14:05 UTC, before Part 1's read and before any Part 2 run)
+
+Part 2 runs only if Part 1 is "possible in Compress" (§0.7). If it runs:
+- **The shared searches** (`p2.sh`, phase A): group L = `big:s1:w5`, `big:s2:w6`, `big:s3:w6` `compress:left` (generator
+  seed 1); group R = `big:s1:w5`, `big:s2:w10`, `big:s3:w6` `compress:right` (seed 2). One process per wave (s1 w5 and
+  s3 w6 carry both groups), each riding every plan of its group on its own case. After each generation every member
+  writes its own scores and waits for the others'; the group's score is the sum over its members in a fixed order
+  (`sharedScores` in `search.ts`), so every member's CMA-ES takes the same update and asks the same next plans (checked
+  from the rows, `shared.py`). λ = 16, σ₀ = 0.3, 25 generations: 400 shared plans, each ridden on all three cases. The
+  same score per case (§0.4). **The shared plan** of a side: its highest summed score (the earlier plan on a tie).
+- **The ride** (`p2b.sh`, phase B): the side's shared plan on every `compress:<side>` rider of Canyon Big seeds 1–3
+  (3.6w's organic drive, copied unchanged into `search.ts` with one line, `planFor`; the twin for the report's wave rule)
+  and on the test wave's four Compress turns (catch and ride, left and right; 3.6w's test-wave drive, the same one
+  line); the report's own labels (`--reuse`, 3.6u's `measure.sh`, the twin of 3.6j's off rows); paired with today =
+  3.6j's off rows and labels (frame-identical to today's game, §2).
+- **The read** (`part2.py`): the Big Compress balance falls (19 today); the rides that last today and fall under the
+  plan; the paired heading change tS 1.0 → 2.5 (median, mean ± its standard error, up / down). "A fixed plan is enough"
+  if the falls are at most 9, the paired median is at least 0, and no ride that lasts today falls; otherwise "the plan
+  must adapt to the wave", with what would have to adapt (from the rides it loses and keeps). The test wave beside.
+- **The 4 h line:** phase A at about 130 s a generation is about 1 h; if it would pass 4 h, the median of the per-case
+  plans (each value's median over that side's three Part 1 plans) is ridden instead, with no search.
+
 ## 1. One ride's cost, and the size of Part 1 (measured 12:46–13:00 UTC, before any search)
 
 *Input: the search probe at his address, Canyon Big seed 3, wave 3 (`big:s3:w3`, placed at sea time 76.73 s of the
