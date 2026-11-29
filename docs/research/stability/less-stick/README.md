@@ -236,7 +236,9 @@ over ticks 0–59 at every deep point; the first differing tick is 60, the relea
 arm is off.
 
 1. **The loop** (the deep picture at rail 0 and the cap, R1 at rail 0): B, B′ and C are stable at every point; off is not
-   unstable anywhere on these pictures either. B's, B′'s and C's loops are the same (only the reference differs).
+   unstable on them except at Compress 9.5 m/s at rail 0 (the deep picture and R1, |z| 1.0072, ζ −0.032; 3.6u's finding),
+   which stops nothing. In the deep stances B, B′ and C have ζ 0.65–0.70 at rail 0 (0.46–0.53 at the cap) against off's −0.03–0.25 (0.37–0.47). B's,
+   B′'s and C's loops are the same (only the reference differs).
 2. **The bench.** Nothing runs away: every B′ run settles (8–10 s state ≤ 0.0001 rad) and peaks at 34.6–55.6°, below 70°.
    (Off on the deep picture does not settle at Compress 9.5 m/s, rail 0 and the schedule's rail, and the tuck 8 m/s
    — 10.13, 6.55 and 0.07–0.15 rad — which stops nothing.)
