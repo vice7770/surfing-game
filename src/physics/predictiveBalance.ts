@@ -1941,6 +1941,12 @@ export class PredictiveController {
   readonly calm?: CalmTurn;
   /** Step 3.6w (read-only, for the probes): whether `CalmTurn.slipShare` acted on the last tick. */
   slipOn = false;
+  /**
+   * Step 3.6x (`plannedTurn.ts`): the planned part of the two commands for the next tick [the ankle's, rad; the twist's,
+   * N·m], this file's signs, set by `AttachedRider` only while a probe's plan runs; [0, 0] otherwise, and then `tick` adds
+   * nothing.
+   */
+  readonly planned = [0, 0];
 
   constructor(weights?: DesignWeights, turn: 'linear' | 'tan' = 'tan', turnWeights?: DesignWeights, tuning?: CommandTuning, entry?: EntryTuning, turnFirst?: TurnFirst, slipAim?: SlipAim, calm?: CalmTurn) {
     // Step 3.6s (`'loose'`, `'both'`): the designs' weights with the slip's cost relaxed; otherwise the caller's, as they ship.
@@ -1985,6 +1991,7 @@ export class PredictiveController {
     this.felts.length = 0;
     this.feltSensed = 0;
     this.freeOn = false;
+    this.planned[0] = 0; this.planned[1] = 0;
   }
 
   /** The nearest designs blended at a speed, depth and rail (clamped to the table): step 3.2f makes it eight. */
@@ -2246,6 +2253,11 @@ export class PredictiveController {
       }
       u[q] = s;
     }
+    // Step 3.6x (`plannedTurn.ts`, a probe's only): the planned part of each command, added before the clamps below, which
+    // bind the total as they bind today's command; the filter and the predictor are fed the command sent, as always. Zero
+    // unless a probe's plan runs, and then nothing is added, bit for bit.
+    if (this.planned[0] !== 0) u[0] += this.planned[0];
+    if (this.planned[1] !== 0) u[1] += this.planned[1];
     this.raw[0] = u[0]; this.raw[1] = u[1];
     const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     u[0] = Math.max(least, Math.min(most, u[0]));

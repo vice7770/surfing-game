@@ -15,6 +15,7 @@ import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, ride
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, StandingBody, kneeStrength } from './standingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
+import type { PlannedTurn } from './plannedTurn';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
@@ -2516,6 +2517,13 @@ export class AttachedRider {
   /** The lean the player asks for (the steer and the hand), eased as `bankReference`, rad: the new surfer's balance's reference (step 3.2e). */
   private leanAsked = 0;
   /**
+   * **Step 3.6x, for a probe only** (`plannedTurn.ts`): a planned part on the balance's two commands and its asked lean and
+   * twist, from the stick's first control tick past `STEER_DEADBAND`. No address sets it; undefined, nothing reads it.
+   */
+  plannedTurn?: PlannedTurn;
+  /** Step 3.6x: what the full stick asks now (the lean cap and the stick's range, rad), kept only while a plan is set. */
+  private planLeanBound = 0;
+  /**
    * Step 3.6i: whether the entry mark is kept (a `turnAim`, `turnPlan` or `notchScope=stance` switch asked; since step 3.6u
    * also `deepScope=stance` with `deepPicture=on`, or `slipShare=third`), and the mark:
    * on while Compress or Crouch is asked (Snap not held), and kept after they are let go until no lean is asked and the
@@ -3979,6 +3987,8 @@ export class AttachedRider {
     const toward = (asked - this.bankReference) * (1 - Math.exp(-h / REFERENCE_TIME));
     this.bankReference += Math.max(-REFERENCE_RATE * h, Math.min(REFERENCE_RATE * h, toward));
     const wantOwn = this.steer * railRange + HAND_BEND * this.handBend * HOLD_BANK;
+    // Step 3.6x (a probe's plan only): the full stick's own ask now, the bound on the plan's total lean.
+    if (this.plannedTurn) this.planLeanBound = Math.min(most, railRange);
     if (this.predictive) {
       // The new surfer's balance by prediction (step 3.2e): the lean the player asks (the steer, the hand) is its
       // reference, eased as the bank's. The line held on its own (`holdLine`, a heading loop of the old rider's) is left
@@ -4193,13 +4203,18 @@ export class AttachedRider {
       }
       // Step 3.6j (`turnFirst`): the felt lean and the tilt, in the model's signs, every tick; acting unless Snap is held.
       const firstOn = this.turnFirstMode !== undefined && this.snapping <= 0;
+      // Step 3.6x (`plannedTurn`, a probe's only): the lean and the twist the balance is asked, and its commands' planned
+      // part, on this tick. With no plan these are the lean and twist asked, and nothing else is touched, bit for bit.
+      let leanIn = this.leanAsked;
+      let twistIn = this.twistAsked;
+      if (this.plannedTurn) [leanIn, twistIn] = this.planTick(this.plannedTurn);
       const u = this.turnFirstMode !== undefined
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
         : this.entryMarked
         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
-        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
+        : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
       this.schedRail = rail;
       this.schedTilt = this.faceTrim ? faceSense : faceTilt;
       this.heldAnkleRaw = -this.predictor.raw[0];
@@ -4218,6 +4233,38 @@ export class AttachedRider {
     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
     this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + HUMAN_ANKLE_DAMPING) * relative, this.bank.angle - roll);
     tb.active += (this.heldTwist - tb.active) * (1 - Math.exp(-h / MOTOR_LAG));
+  }
+
+  /**
+   * **Step 3.6x: one control tick of a probe's planned turn** (`plannedTurn.ts`). The plan's clock starts on the first
+   * tick with the stick past `STEER_DEADBAND` and latches the stick's side then; the plan's values are toward the steer,
+   * so each part is that side times the value, in the rider's signs. Returns the lean and the twist the balance is asked
+   * on this tick (rad, the rider's signs) and sets the controller's planned commands (its own signs; `tick` adds them
+   * before its clamps). The total lean asked stays within what the full stick asks now (`planLeanBound`), or within
+   * today's own ask where that is larger, and the total twist asked within TWIST_BODY_RANGE; a part that is 0 adds
+   * nothing and clamps nothing.
+   */
+  private planTick(plan: PlannedTurn): [number, number] {
+    const planned = this.predictor.planned;
+    planned[0] = 0; planned[1] = 0;
+    plan.now.fill(0);
+    if (plan.ticks < 0 && Math.abs(this.steer) > STEER_DEADBAND) { plan.ticks = 0; plan.side = Math.sign(this.steer); }
+    if (plan.ticks < 0) return [this.leanAsked, this.twistAsked];
+    const tau = plan.ticks * CONTROL_STEP;
+    plan.ticks += 1;
+    const s = plan.side;
+    const ankle = plan.partAt(0, tau), twist = plan.partAt(1, tau), lean = plan.partAt(2, tau), turn = plan.partAt(3, tau);
+    plan.now[0] = ankle; plan.now[1] = twist; plan.now[2] = lean; plan.now[3] = turn;
+    // The controller's signs are the other way to the rider's across (`heldAnkleRaw = −raw[0]`, `heldTwist = −u[1]`).
+    if (ankle !== 0) planned[0] = -s * ankle;
+    if (twist !== 0) planned[1] = -s * twist;
+    let leanIn = this.leanAsked;
+    if (lean !== 0) {
+      const bound = Math.max(this.planLeanBound, Math.abs(this.leanAsked));
+      leanIn = Math.max(-bound, Math.min(bound, this.leanAsked + s * lean));
+    }
+    const twistIn = turn !== 0 ? Math.max(-TWIST_BODY_RANGE, Math.min(TWIST_BODY_RANGE, this.twistAsked + s * turn)) : this.twistAsked;
+    return [leanIn, twistIn];
   }
 
   /** The new surfer's leg depth below the riding stance, m, as the posture holds it (the yaw inertia's split and the balance's schedule). */
