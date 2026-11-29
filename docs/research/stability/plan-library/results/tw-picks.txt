@@ -1,0 +1,4 @@
+tw-catch:compress:left: tick tS 1.0000; nearest kept case #15 big:s2:w6:compress:left at 1.40 (nearest of all 36: big:s2:w6:compress:left)
+tw-catch:compress:right: tick tS 1.0000; nearest kept case #15 big:s2:w6:compress:left at 1.40 (nearest of all 36: big:s2:w6:compress:left)
+tw-ride:compress:left: tick tS 1.0167; nearest kept case #20 big:s2:w12:compress:right at 12.90 (nearest of all 36: big:s3:w10:compress:left)
+tw-ride:compress:right: tick tS 1.0167; nearest kept case #20 big:s2:w12:compress:right at 12.90 (nearest of all 36: big:s3:w10:compress:left)
