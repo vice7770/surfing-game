@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 00:55 UTC.**
+- **Status, 2026-11-29, about 03:30 UTC.**
   - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
@@ -18,12 +18,13 @@
       - The branch is `claude/rail-picture` `1cac442e`; the review is README §13, at `2561e363`; the consult log is `70a458bc`.
       - **Its rail picture Q passes in Compress only.** On fresh seeds 8–9 it scores 0.489 of today's error on the rail, better on 23 of 27. The tuck (0.79) and standing tall (0.74) fail, and the turn's entry is worse than R1.
       - **No design on Q passes its gate.**
-      - **The game's board slips about 0.5–0.7° in the steer.** Today's aim asks for 3–12°.
-    - **3.6s, the slip the board makes, is running** (dispatched at about 00:26 UTC; Opus, high). It is on `claude/slip-aim` `f2f9d095`, from `7c1f4198`.
-      - **Arms**, behind `?slipAim`: `loose` (the slip's cost × 10), `game` (the aim's slip × 0.1) and `both`. Today's yaw-rate aim is kept.
-      - **The order:** a light model screen, then the game.
-      - **The lines:** the standing ones, plus being better somewhere he feels.
-      - **His ride** would be on port 5181.
+      - **The game's board slips about 0.5–0.7° in the steer.** In the same steer today's aim asks for 2.1–2.5°, about three times as much (3.6s). The 3–12° quoted before is the aim at the bench's full ask on the models; the comparison was corrected in 3.6s's review.
+    - **3.6s, the slip the board makes, is done and reviewed. Nothing passes; nothing is served.**
+      - The branch is `claude/slip-aim` `6d5e508f`; the review is README §11, at `1f202672` (time corrected at `efdf07e7`); the consult log is `853187e7`.
+      - **`loose`** (the slip's cost × 10) changes nothing measurable.
+      - **`game`** (the aim's slip × 0.1, today's yaw rate held) turns 15–18° further by tS 2.5, standing tall and in Compress, with no slower start. But the body over-leans (62° against 36° standing tall), and 49 rides regress in the full report.
+      - **The finding:** today's slip and yaw rate are one equilibrium of the picture, so the aim's slip cannot be fixed on its own. The board's slip is the water's.
+      - **The coordinator's error:** the brief's share of 0.1 compared different asks. In the steer the board slips 0.30–0.41 of the aim's. A share of 0.33 would move the aim 74 % as far, so the verdict stands.
     - **3.6o, gains chosen on the measured board, is done and reviewed. The gate stopped it; nothing was built.**
       - The branch is `claude/measured-gains` `97f59167`; the review is README §9, at `d4efdf57`; the consult log is `a2c36065`.
       - About 15 000 weight sets were tried, and none passes.
@@ -348,14 +349,14 @@
         - his ride on port 5177, with a second passing arm on 5178.
       - **If no arm passes,** the round stops. A physical refit would be next, on his word.
       - **Who:** one Opus builder at xhigh. It stops at 80 % of the 5-hour window.
-      - **The living doc** How the Surfer Moves is at version 10, the private page and `docs/research/new-rider/how-the-surfer-moves.html` (`f2d8e18b`). It carries 3.6m–3.6r.
+      - **The living doc** How the Surfer Moves is at version 11, the private page and `docs/research/new-rider/how-the-surfer-moves.html`. It carries 3.6m–3.6s, and corrects the aim's slip in the steer to about three times the board's.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
   - Read the consult log's newest entry before starting anything on the surfer track.
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `b295f21a`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `853187e7`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -431,18 +432,18 @@ Also open:
 | `claude/body-inertia` | `ef4b86c8` | 3.6g: with the picture's own water, the kicked twins follow the body's inertia, not a body without it; no inertia gives the game's ring; 3.6e's regression returns the same "missing lever" from the picture itself (model-only; from `fc466712`) |
 | `claude/drift` | `d5c8ccf9` | 3.6h: nothing passes his line; `?wobbleNotch=1`, the closest, calms the deep wobble and halves his way's Big turn falls but leaves 32 of 47 falling, with 13 regressions; also `?pushAnkle`, `?pushTwist` (opt-in, pinned off online; from `ef4b86c8`) |
 | `claude/turn-entry` | `a1f22e33` | 3.6i: nothing passes his line; he goes over into the turn; `?notchScope=stance` (the closest) is the notch without its tall and Snap regressions; everything together nearly empties the falls as he steers but they come back after it and the turn comes round less; also `?turnAim`, `?turnPlan` (opt-in, pinned off online; from `d5c8ccf9`). Served on port 5177 |
-| `claude/turn-first` | `7e4e149d` | 3.6j, done and reviewed: nothing passes; `?turnFirst=aim|on` off by default; the turn as it ships is the balance's aim (from `a1f22e33`) |
+| `claude/turn-first` | `7e4e149d` | 3.6j, done and reviewed: nothing passes; `?turnFirst=aim\|on` off by default; the turn as it ships is the balance's aim (from `a1f22e33`) |
 | `claude/rail-hold` | `92227e9b` | 3.6k, stopped before any build: the plan and the advisor's note (`ADVISOR.md`, `advisor/`), from `7e4e149d`; no `src` change |
 | `claude/lean-speed` | `7c1f4198` | 3.6l: the gate stopped the round (no candidate passes; nothing built or served); the pace is the balance's own aim, and every faster design of its kind turns the board further the wrong way first; the coordinator's review is README §12 (docs, tools and results, no `src` change; from `402acad2`) |
 | `claude/measured-picture` | `f9664840` | 3.6m, done and reviewed: the gate stopped it; `src` keeps the unread `DesignWeights.picture` table (from `7c1f4198`) |
 | `claude/physical-refit` | `9cacc2df` | 3.6n, done and reviewed: R1 passes the held-out bar on fresh seeds; no design on it passes 3.6m's gate; model-only (from `7c1f4198`) |
 | `claude/measured-gains` | `d4efdf57` | 3.6o, done and reviewed: the gate stopped it; no weights pass on 3.6e's fit; `src` unchanged (from `7c1f4198`) |
-| `claude/after-steer` | `c1486cac` | 3.6p, done and reviewed: nothing passes; `?afterSteer=body|pace` off by default (from `7c1f4198`) |
+| `claude/after-steer` | `c1486cac` | 3.6p, done and reviewed: nothing passes; `?afterSteer=body\|pace` off by default (from `7c1f4198`) |
 | `claude/robust-balance` | `f1f535d8` | 3.6r, done and reviewed: no arm passes; `picture` holds in the deep stances (from `claude/rail-picture` `d27d00e1`) |
 | `claude/deep-picture` | `dc66f143` | 3.6t: the validated picture in the deep stances, in the game; running from the brief (from `f1f535d8`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
-| `claude/slip-aim` | `f2f9d095` | 3.6s: the slip the board makes, running from the brief (from `7c1f4198`) |
-| `claude/the-record` | `b295f21a` | the consult log (verified on the remote 2026-11-28) |
+| `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
+| `claude/the-record` | `853187e7` | the consult log (verified on the remote 2026-11-29) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
