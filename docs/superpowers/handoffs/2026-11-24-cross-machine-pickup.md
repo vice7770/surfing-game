@@ -4,7 +4,18 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 21:35 UTC.**
+- **Status, 2026-11-29, about 22:35 UTC.**
+  - **3.6z's second interim is in** (`claude/three-flow` `c49bb0fb`), and the coordinator checked it at about 22:30 UTC.
+    - **Both fixes are done.** The rider snapshot is back to its shipped shape, length 35. The plan's look travels on the local ride status, only under the switch. Online, the rig's head lead and trunk fold come from the config in force, so `?flows=three` does nothing there.
+    - **Part A2 is built** (his "Yes, show it"). Under the switch, the bar is the least of five margins: the capture point, grip, the knees, the posture backstop and the flight test. Each is 0 where its test fires. In a flat-water Crouch ride the bar reads 0.060 at the fall, where today it shows 0.355.
+    - **Checked by the coordinator, with the switch off:**
+      - the quick report: 26 of 26 rides identical to `baseline-quick.json` in every field, with 0 regressions;
+      - the byte check at the reference, run on the interim code plus fix 1;
+      - `tsc -b` is clean, and 22 of 22 named tests pass.
+
+      The builder reports the three online and HUD suites passing.
+    - **Port 5184 reloaded at about 22:31 UTC.** No console error, and `flows=three` is in the config.
+    - **Still running, one process at a time, until about 01:00 UTC:** the quick report with the switch on, Big seeds 1–3 with the switch on, and the final byte check. Then it waits for 3.6y's verdict.
   - **3.6z's interim hand-back is in** (`claude/three-flow` `427543a6`). The coordinator re-ran `tsc -b` (clean) and the switch's tests (17 of 17).
     - **Part A, the judge, only judges.** It reads the physical state only and feeds nothing in the controller.
       - A capture fall needs the margin at 0. Of today's 111 balance falls, 98 come at 0 or within a frame of it.
