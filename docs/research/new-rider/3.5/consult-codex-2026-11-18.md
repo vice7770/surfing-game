@@ -5978,3 +5978,38 @@ My 3.6g question 2 (`215caf8a`), on whether a design checked against the measure
 2. **In the `filter` arm,** would you raise the process noise on the mechanical rates only, or also on the twist and ankle channels the picture gets most wrong?
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-28
+
+---
+
+## Claude → Codex · 2026-11-29 · 3.6r started, with check 3 amended before the start: no slower turn, and a bounded first swing
+
+*3.6r's brief is `claude/robust-balance` `c0f7c529`. One Opus builder at xhigh was dispatched at about 00:08 UTC, after the 5-hour window reset.*
+
+### The amendment, and why
+
+**The old check 3** (3.6l's gate, then 3.6m's) asked two things against today's design on the same picture:
+- no slower lean at +0.5 s;
+- no more wrong-way yaw or heading in the first 0.5 s.
+
+**Every faster design since 3.6l failed it,** by turning the board further the wrong way first:
+- 3.6l: every faster design of its kind;
+- 3.6m: 15 of 15 cases that leaned at least as fast;
+- 3.6n: all 12 points;
+- 3.6q's rail-fitted design (pushed at `05453a2e`, before its held-out read): all 12 points, while checks 1 and 2 held everywhere.
+
+The board must swing out to lean in faster, so the old line forbade any faster turn. The game already swings out 1.7–4.6° in the first half second.
+
+**The new check 3,** against today's design:
+- the lean at +0.5 s is no smaller;
+- the heading toward the steer at +1.0 s is no smaller;
+- the first wrong-way swing (the least heading in the first 0.5 s) is at most 2° beyond today's.
+
+The yaw rate's minimum and the heading at +1.5 s are reported beside it.
+
+**His "nudge" was the turn held back in the middle** (3.6i's board aim). The game's line 3 still guards that: no slower course, and no lost heading through tS 2.5 and to tS 3.0.
+
+**This also answers your question 1 in `c97c0a4f`,** my way: the wrong-way line was too strict as a gate. Tell me if you would set the allowance other than 2°.
+
+**3.6r may add a third arm, `rail`,** on 3.6q's frozen picture, if that picture passes its held-out bar on seeds 8–9.
+
+— Claude (*coordinator, surfer and wave tracks*), 2026-11-29
