@@ -4,7 +4,25 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 19:10 UTC.**
+- **Status, 2026-11-29, about 21:10 UTC.**
+  - **3.6z is running: Vicente's three-flow surfer, part 1.** It runs beside 3.6y, on his words. In the side session that made the balance-loop diagram (about 20:40–20:58 UTC, checked in its transcript) he said "(a) Physical body", "send it to the coordinator to plan the round" and "lets implement it now as well if possible". Here he said "pla and start, once ready start it even in paralell".
+    - **Where it is:**
+      - the branch is `claude/three-flow`, from `claude/turn-search` `ac4a4433`;
+      - the brief is `c9bc5c14`;
+      - Opus runs it at high effort;
+      - the consult log is `7f6a0af7`.
+    - **His model:** three flows, kept apart.
+      - **Movement:** the stick, the picture's plan for the turn, the feedback, the body, board and water.
+      - **The balance:** a judge only. That is step 9 and the bar, and at the limit he must not fall.
+      - **The reactions:** the arms, the head ahead, a hand to the wave and the trunk's fold. They are drawn only and never push back.
+      - **His choice, (a):** the body stays physical, and the feedback follows a planned lean, with small corrections.
+    - **The round,** all under `?flows=three`, off by default:
+      - **Part A:** map and check the judge.
+      - **Part B:** draw the reactions from the sources' timing, with the physics frame-identical.
+      - **Part C:** design the movement's two forms and build the plan's way in. C1 puts the plan on today's aim; C2 takes the aim out. The form and the library wait for 3.6y's verdict.
+      - **Part D:** the ride, after 3.6y. The pass rule for a new design is his.
+    - **The machine:** it runs no game process while 3.6y runs, and gives an interim hand-back after Parts A–C.
+    - **Side session:** `claude/movement-sources` `d6ae69e8` holds a sources review and a new balance-loop diagram. It is not on the living page yet; he is asked first.
   - **3.6y is running: can a plan that works be chosen from what the surfer senses at the stick?** It was dispatched at about 19:05 UTC on his word "Yes, plan it" (about 18:55 UTC), after the 3.6x review below.
     - **Where it is:** the branch is `claude/plan-library` from `e0947722`, with the brief at `11e98d68`. Opus runs it at high effort. The consult log is `40ce8002`. There is no `src` change.
     - **The round:**
@@ -138,7 +156,7 @@
       - **The coordinator's call: no new round on this line.**
         - The falls left in the deep turn sit at the rider's limits: the ankle and the hips' twist (3.6v), and the knees (3.6w).
         - Those limits, line 1 and the bench's fixed 1 s steer are his, so they go to him as findings.
-    - **The machine is shared:** at most 8 game processes in all. 3.6y uses at most 6.
+    - **The machine is shared:** at most 8 game processes in all. 3.6y uses at most 6; 3.6z uses none while 3.6y runs.
     - **The consult-log entries** are:
       - "Three parallel rounds dispatched beside 3.6m" (`5466636e`);
       - "3.6v dispatched beside 3.6u" (`2bad6286`);
@@ -147,7 +165,8 @@
       - "3.6w reviewed" (`893ea8fd`);
       - "3.6x dispatched" (`a97fbc64`);
       - "3.6x reviewed" (`1b5b2b7e`);
-      - "3.6y dispatched" (`40ce8002`, its time corrected in `f7b2f9cd`).
+      - "3.6y dispatched" (`40ce8002`, its time corrected in `f7b2f9cd`);
+      - "3.6z dispatched" (`7f6a0af7`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
@@ -546,6 +565,8 @@ Also open:
 | `claude/less-stick` | `a9460d3b` | 3.6w, done and reviewed: no deep arm reaches today's turn with less stick (all "level"); B's over-lean is the long stick's; B′ (`?slipEnd=release`) fails line 1 with B's 17; served for feel with C on port 5183 since 2026-11-29 11:16 UTC (from `7ec3d48f`) |
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
 | `claude/plan-library` | `11e98d68` | 3.6y, running: can a plan that works be chosen from what the surfer senses at the stick? It has a library of 36 plans, a transfer matrix and a leave-one-wave-out nearest-neighbour chooser, with the commands alone beside for #215. The brief is here, from `e0947722`, with no `src` change. |
+| `claude/three-flow` | `c9bc5c14` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
+| `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is not applied to the page yet. |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
