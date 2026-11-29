@@ -246,6 +246,14 @@ readers and reported labelled, and it is never "an arm that passes" or "the clos
 runs beside only if B meets lines 2 and 3 in its screening, after the registered ones (C's, off's, and A's if due), if
 the machine and the usage allow. The coordinator weighs it at review.
 
+### 0.12 Amendment 2 (2026-11-29, 04:20 UTC; the order of the controls, before any screening number is read)
+
+**What had been read:** the quick report with no switch (26 of 26) and the byte check (at the reference); no screening
+row. **The bug:** §0.5 put the switch-off full report "before the hand-back", but the brief's Q5 puts every control —
+the full report's 227 of 227 among them — **before any screening number is read**. **The fix:** the switch-off full report
+runs first once the screening's queue is empty (C's full report beside it, due in any case), and the screening is
+measured and read only after it is in and identical. Nothing else changes.
+
 ### 0.9 The order of the round (UTC, 2026-11-29)
 
 | time | what | commit |
@@ -255,6 +263,10 @@ the machine and the usage allow. The coordinator weighs it at review.
 | 04:02 | the bundles (`results/bundles-sha1.txt`); the quick report with no switch (`--jobs 3`) and the Canyon byte check started | — |
 | 04:03 | the model screen run and read (§1) | — |
 | 04:04–04:05 | amendment 1 (the runner's count); B beside (§0.11); the screen written up | `cd96ae83` (04:05:44) |
+| 04:06:27 | the screening started (`run.py`, B, A, C) | — |
+| 04:07:00 | the byte check done: at the reference | — |
+| 04:16:16 | the quick report done: 26 of 26 identical, 0 regressions | `ce5fadcb` |
+| 04:20 | amendment 2 (the switch-off full report before the screening is read) | this commit |
 
 ## 1. The model screen (run 04:03 UTC; `results/model.md`, `results/model.json`)
 
