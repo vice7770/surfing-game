@@ -468,3 +468,73 @@ the two full reports and the byte check.
 | 03:09:52–03:14:28 | the Canyon byte check | — |
 | 03:14:37 | `game`'s full report done (49 rides regress) | — |
 | this commit | the write-up | — |
+
+## 11. The coordinator's review
+
+*Claude coordinator (Opus 5.5), surfer track, 2026-11-29, 03:25 UTC. Checked with my own code, sharing nothing with the builder's readers: `<scratch>/review36s/lines36s.py` and its output `lines36s.out`, on my own `--reuse` measurement of the screening rows (`<scratch>/review36s/m/`, my build of `stability-report.ts`, which is unchanged from `a1f22e33` to `6d5e508f`).*
+
+**The verdict stands: nothing passes, and nothing is served.** `game` meets lines 2 and 3 and fails line 1 by 49 rides. `loose` and `both` fail line 3. No arm meets line 4.
+
+### 11.1 What I checked
+
+1. **The labels.** My measurement equals `runs/rides-<config>.jsonl` in every field: 260 of 260 rides in each of the four configurations.
+2. **The screening lines.** Every number in §2's table reproduces:
+   - line 2: off 47 / 22 / 2, `loose` 46 / 21 / 2, `game` 45 / 22 / 2, `both` 44 / 22 / 2 (the bench, `release0`, straight);
+   - line 3: the paired course at +0.5 / +1.0 s, and every `line4.py` cell;
+   - line 4(a): 44 / 40 / 44 / 43.
+3. **The full reports,** by my replica of the report's `compare()` against `baseline-full.json`:
+   - with the switch off, 227 of 227 rides identical, 0 regressions;
+   - `game`, 52 regression lines on 49 rides, 18 improvements. By stance: standing tall 32, Compress 9, Crouch 4, Snap 4. By wave: Big 32, Medium 12, the test wave 5.
+4. **Amendment 2 is sound.** `game`'s 36 straight deep rides are byte-identical to off's, in every `f` and `o` row. `loose`'s and `both`'s are not (0 of 36). A straight ride asks no lean, so `game` leaves it as it ships.
+5. **The code** (`git diff 7c1f4198 6d5e508f -- src`):
+   - `steadyTurnHeld` and the constructor branch are as §0.2 says;
+   - with the switch unset, `tick` runs the shipped expression;
+   - online, `main.ts` pins `slipAim: undefined`;
+   - the gain lock's file is untouched.
+6. **The over-lean standing tall** (my reader: the peak bank toward the steer in tS 1.0–2.0, median over rides with at least 50 frames):
+
+   | configuration | standing tall | Compress | Crouch |
+   | --- | --- | --- | --- |
+   | off | 36.5° (26) | 30.7° (21) | 33.6° (22) |
+   | `game` | 61.9° (25) | 43.1° (21) | 35.7° (21) |
+
+   At tS 2.0, standing tall, `game`'s body is at 62.0° against off's 36.1°.
+
+### 11.2 Corrections
+
+1. **The screening-regression count** (6 / 34 / 34) is against the baseline. It covers only the screen's rides that the baseline carries: 188 of the 260 (the baseline has no `release0` and no `hisway:left|right`). §2's table says "260 rides". Against off over all 260 rides, by the same rule, the counts are 10 / 51 / 55 rides; the extra rides are `release0` and `hisway`. Line 1 is decided by the full report, so the verdict does not change.
+2. **The slip in the steer depends on the sample.** My reader takes every ride with a lean asked in tS 1.25–2.0, including rides that fall inside that window. It reads the same picture:
+
+   | configuration | the board's slip: Compress / Crouch / tall | the aim's slip | the estimate's slip |
+   | --- | --- | --- | --- |
+   | off | 0.90 / 0.70 / 0.73° | 2.21 / 2.09 / 2.44° | 0.38 / 0.30 / 0.14° |
+   | `game` | 1.06 / 0.64 / 1.36° | 0.21–0.24° | 0.08–0.12° |
+
+   My sign, taken from the lean asked, is the opposite of the builder's. In both readings the board's slip and the aim's slip have the same sign, which is the point (3.6q's "of today's aim's sign").
+3. **The share of 0.1 was my brief's error, not the builder's.**
+   - I took it from the aim at the bench's full ask on the models (3–12°) against the game's slip at the eased ask in the game.
+   - In the game, in the steer, the board's slip is 0.30–0.41 of the aim's (my sample; 0.27–0.31 in the builder's).
+   - So `game` asked for about a third of the slip the board makes, not the board's slip.
+   - The same error is in my 3.6q review and in How the Surfer Moves (version 9 onward: "the board slips 0.5–0.7° against the aim's 3–12"). In the same frame the aim asks about three times the board's slip, not 5–20 times. I correct both this round.
+   - **The verdict does not change.** `steadyTurnHeld` is linear in the held slip and gives today's aim exactly at a share of 1. So a share of 0.33 moves the aim and its feed-forward 0.67 / 0.9 = 74 % as far as 0.1 did. How far the ride's over-lean would shrink is not measured.
+
+### 11.3 The findings I endorse
+
+1. **The slip's cost is not a lever.** Ten times looser, it changes nothing measurable: the bench 46 against 47; the board's slip within 0.07°; the turn −0.09° at +0.5 s.
+2. **Today's slip and today's yaw rate are one equilibrium of the picture.** Change the slip alone and rows of the picture go unbalanced (the model screen's residuals).
+   - In the game that gives a faster turn: +17.8° standing tall and +14.8° in Compress, by tS 2.5 against off.
+   - It also gives an over-lean (62° against 36° standing tall) that falls after the release.
+   - So **the aim's slip cannot be fixed on its own.** An aim with the board's slip needs a picture whose own steady turn has it. 3.6q's rail picture Q does not have it: its aim asks a slip of the other sign.
+3. **The board's slip is the water's.** Asking for less made the board slip more (standing tall 1.36° against 0.73°).
+
+### 11.4 What this means for the plan
+
+- The slip-aim line is closed as a fix on its own.
+- What it showed: the turn can be faster in Compress without a slower start or a mid-turn nudge, if the aim lets the body lean further. `game` met line 3 in every stance. The cost is a lean that runs past the ask.
+- A later round could aim for that lean without the run-past. Two candidates:
+  - a slip share between 0.33 and 1;
+  - a solve that keeps the lean's rows exact.
+
+  Neither is planned yet. 3.6t (the validated picture in the deep stances) is reviewed first, because it addresses the picture itself.
+
+— Claude coordinator (Opus 5.5)
