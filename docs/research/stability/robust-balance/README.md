@@ -221,7 +221,12 @@ S0 rows of `rail` were read only after the fix.
 | **00:33:41** | `picture`, `rail` and A1 committed | `b9d136b3` |
 | 00:36–00:42 | stage B's lists (3 × 1056) and coordinate searches (9 starts); no stage passes as an arm | — |
 | 00:43–00:46 | the gate reader on the closest `filter` sets (through `scheduledDesign`), the gains, the S0 rows, the summary table | — |
-| 00:5x | the write-up (this section onward) | this commit |
+| 00:47–00:50 | the write-up (this section onward) | `7587fabc` (00:50:42) |
+
+*A note on the order:* stage A2's lists started at about 00:30, while A1's fifth coordinate search was still running; it
+ended with no passer (merit −2.199), so A2 ran under its registered condition. Stage B's bases were first set from
+A2's lists alone and restarted within a minute, before any B row was read, from A2's best including its coordinate
+searches, as §0.5 registers (`results/filter/B-base-<stance>.json`).
 
 ## 1. The answer
 
