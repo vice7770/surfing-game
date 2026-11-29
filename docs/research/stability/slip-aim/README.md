@@ -303,23 +303,168 @@ rides, degrees toward the steer, rides in brackets; the aim's slip `rSlip` and t
    rides with at least 50 steer frames, toward the steer) standing tall is 60.5° (`game`) and 59.7° (`both`) against off's
    36.4°, with 50° asked; at the release (tS 2.0) 57° against 36°. Compress 43.1° (`game`) against 30.7°. The heading by
    tS 2.5 is +15 to +20° further round standing tall and in Compress. **Then the tall rides fall after the steer:** 20
-   (`game`) and 19 (`both`) after against 14, and most of the 34 screening regressions are tall and Compress rides that
-   fall 0.4–2.3 s sooner just after the release (tS 1.8–2.8), or that lasted and now fall at 1.7–2.8 s. The model screen
+   (`game`) and 19 (`both`) after against 14. Of `game`'s 34 screening regressions, 17 are standing tall and 9 in
+   Compress; they fall 0.35–2.1 s sooner, mostly just after the release (tS 1.7–2.9), or lasted and now fall at
+   1.7–2.8 s. The model screen
    foresaw it: at the schedule's rail `game`'s peak bank rose to 65° (tall 9.5 m/s) and the ankle clamped.
 
 **By §0.5:** no arm meets lines 2 and 3 with at most 3 screening regressions. The only arm meeting line 3 is `game`, so
 its full report runs, **labelled "closest, not passing"** (started 02:07 UTC, `--jobs 2`), beside the switch-off full
 report (started 02:04 UTC).
 
-## 3. Status (the first hand-back, 2026-11-29, about 00:57 UTC)
+## 3. The full reports and the switch-off controls
 
-- **The switch-off quick report** (`npm run report:stability -- --mode quick --jobs 2`, this branch's final `src`, no
-  switch), 00:33:24–00:54 UTC, 20.5 min, exit 0: **26 of 26 ride lines identical to `baseline-quick.json`** in every
-  field; 0 regressions, 0 improvements. `npx tsc -b` clean; the gain lock 5 of 5 with its file untouched; the named tests
-  3 of 3 and 1 of 1.
-- **The screening is running** (`run.py`, the slip probe, into `<scratch>/36s/scr/<config>`): `off` and `both` from
-  00:39 UTC (off's Big seed 1 done, exit 0, 925 s), `loose` and `game` from 00:55 UTC; 4 game processes of mine.
-  Expected done about 01:40 (off, both) and 01:56 UTC (loose, game). **No screening row has been read.**
-- **Next:** `read.sh <scratch>/36s off both loose game` (measure, `screen.py`, `line4.py`), `same.py` (off against 3.6j's
-  off), the switch-off full report (`--mode full --jobs 2`) and the Canyon byte check, then the full report of any arm
-  meeting lines 2–3 (§0.5), line 4(b) only if §0.5 calls for it, and the write-up.
+- **The switch-off full report** (`stability-report.mjs --mode full --jobs 2`, this branch's bundles, no switch),
+  02:03:59–03:09:33 UTC, 65.3 min, exit 0: **227 of 227 ride lines identical to `baseline-full.json`** in every field;
+  0 regressions, 0 improvements (`results/report-full-off.md`).
+- **The switch-off quick report**, 00:33:24–00:54 UTC, 20.5 min, exit 0: **26 of 26 identical** to `baseline-quick.json`;
+  0 regressions.
+- **The Canyon byte check** (`m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, fresh state),
+  03:09:52–03:14:28 UTC, exit 0: **snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`**, the reference
+  (`results/byte-check.txt`).
+- `npx tsc -b` clean; the gain lock `npx vitest run src/physics/stabilityGains` 5 of 5 with its file untouched (`git diff
+  7c1f4198 -- src/physics/stabilityGains.test.ts` empty); `-t 'slip the board'` 3 of 3; `PhysicalMode.test.ts -t
+  slipAim` 1 of 1. Every probe process printed `slipAim` back as asked (`built` rows).
+- **`game`'s full report, "closest, not passing"** (`--ride-bundle slip-probe.mjs --extra
+  '&cueLater=on&plantFloor=6&slipAim=game'`), 02:06:33–03:14:37 UTC, 65.2 min, exit 1 (it found regressions):
+  **52 regression lines on 49 rides**, 18 improvements, 6 other changes (`results/report-full-game.md`). Balance falls:
+  Big 82 against 77, Medium 14 / 14, the test wave 11 + 13 / 11 + 13; lasted 5 s on Big 22 against 27.
+  - **Standing tall, 32 of the 49** (Big 17, Medium 12, the test wave 3): every one falls after
+    the steer, at 1.82–3.97 s against 2.17–4.62 s, or lasted and now falls at 2.17–2.77 s. They over-lean through the
+    steer (§2 item 4: peak bank 60° against 36° with 50° asked) and go over after the release.
+  - **Compress, 9** (`big:s1:w6`, `s1:w11`, `s2:w6` both ways, `s2:w15:right`, `s3:w3:left`, `tw-catch:compress:left`):
+    the same, falling at 1.67–3.30 s against 3.65–4.77 s or lasting, or the lowest reserve falling by 0.18–0.26.
+  - **Snap, 4**, falling 0.3–0.8 s sooner after the steer (2.05–3.10 s), and **Crouch, 4** (`big:s1:w11` both ways,
+    `big:s2:w16:crouch:left`'s reserve 0.160 → 0.045 — the null floor's edge ride — and `tw-catch:crouch:right` 3.30 →
+    2.95 s).
+  - **The 18 improvements are Crouch and Compress turns** that now last or fall later (for example
+    `big:s3:w13:compress:right` 1.90 → 4.67 s, `tw-ride:crouch:right` 1.92 → 3.35 s): the faster turn helps the deep
+    stances on some waves. They do not offset 49 regressions.
+- `loose` and `both` get no full report (§0.5: `loose` fails line 3; `both` fails line 3). Their screening counts are
+  6 and 34 regressions.
+
+## 4. Which line each arm meets
+
+| line | `loose` | `game` | `both` |
+| --- | --- | --- | --- |
+| 1. at most 1 regression (full report) | not run; 6 in the screening | **fails: 49 rides** (52 lines) | not run; 34 in the screening |
+| 2. falls no worse (bench ≤ 47, `release0` ≤ 22, straight ≤ 2) | meets (46, 21, 2) | meets (45, 22, 2) | meets (44, 22, 2) |
+| 3. no slower turn, no nudge | **fails** (course +0.5 s −0.09°; tall −1.80° / −1.02°; Compress (b) −0.23°) | meets (tall +17.8°, Compress +14.8°, Crouch +0.3°) | **fails** (Crouch (a) −0.61°) |
+| 4. better where he feels: (a) steer falls ≤ 33 / (b) swing ×2 | fails (40) / not run | fails (44) / fails by construction | fails (43) / not run |
+| 5. his ride | — | — | — |
+
+**By the brief's rule nothing is served:** no arm passes, and no arm meets lines 1–3 (`game` meets 2–3 and fails 1 by
+49 rides). The extra set (the release offsets and the held turn) was not run: it decides nothing, and the machine went to
+the two full reports and the byte check.
+
+## 5. My predictions (§0.6) against the results
+
+| prediction | result |
+| --- | --- |
+| 1. The screen: every arm goes; `loose` stable; `game`'s first wrong-way swing smaller, lean within ±2°, heading within ±3° | Every arm went (under amendment 1). **`game`'s first swing larger, not smaller**, everywhere (by 1.5–13.6 deg/s on today's picture at rail 0); its heading at +1.0 s up to 9.2° lower at rail 0. The rows that give were mainly the yaw's and the upper body's, not the slip's — **partly wrong** |
+| 2. `loose`: bench 38–47, `release0` 17–22, straight ≤ 2, course ±1°, 4(a) p 0.35, slip within ±0.3° | Bench 46, `release0` 21, straight 2, course −0.09 / +0.19°, 4(a) not met (40), slip within 0.02° — **held**, except that it failed line 3 by a small margin |
+| 3. `game`: bench 45–60, line 2 at risk, turn within ±3°, slip toward 0 by < 0.3° | Bench 45 (line 2 met); **the turn +15 to +18° by tS 2.5 standing tall and in Compress, not within ±3°**; the board's slip **larger** by 0.02–0.63° (Compress +0.26°, tall +0.63°), not smaller — **wrong** |
+| 4. `both` closest: falls 38–47, 4(a) p 0.35 | Bench 44, 4(a) not met; it fails line 3 in Crouch and has 34 screening regressions; `game` was the closest — **wrong** |
+| 5. Nothing passes; the closest shows 2–10 regressions | Nothing passes — **held**; the closest showed 49 regressed rides, far above 2–10 — **wrong in size** |
+| 6. The board's slip set by the water: within 0.5° of off's under every arm; this probe's off within 0.2° of 3.6q's | `loose` within 0.02°; `game` and `both` +0.02 to +0.68° more (standing tall 1.36–1.41° against 0.73°) — **mostly held, tall just outside**; off 0.60–0.78° against 3.6q's 0.53–0.69° — **held** |
+
+## 6. For Vicente
+
+- **What we tried.** The balance aims for the board to slide sideways by 3–12° in a turn, while your board really slides
+  well under 1°. It never feels that slide; it only guesses it. We tried three fixes: (1) caring ten times less about
+  the slide, (2) aiming for the slide your board really makes, with the turn speed kept, and (3) both.
+- **(1) Caring less about the slide changes almost nothing.** The falls, the turn and the board's slide are all within a
+  hair of today's. The slide target was not what makes you fall.
+- **(2) Aiming for the real slide makes the turn much quicker, but too much.** Standing tall and in Compress the board
+  comes round 15–18° further by half a second after you let go. But to hold that turn the body leans far past what you
+  ask — about 60° standing tall, when today it leans 36° — and then goes over just after you let go. Standing tall now
+  falls on 22 of 36 turns instead of 15. Some Crouch and Compress turns last longer, but 49 rides fall sooner or newly.
+  The board also slides a little more, not less: the water decides the slide, not the aim.
+- **(3) Both together behaves like (2).**
+- **So nothing is ready for you to ride.** But there is one thing worth knowing: the turn rate the balance aims for is
+  already there, and the slide in the aim was holding the lean back. Without it, the turn is quicker and the lean runs
+  away. A slower turn rate to go with the smaller slide, or a cap on the lean, is a different change, and it needs
+  your word.
+
+## 7. Findings for the coordinator
+
+1. **The slip's tight cost (0.02 rad) is not a lever.** Ten times looser, the loop moves by at most 0.064 in ζ on the
+   models and within noise in the game (bench 46 against 47, the board's slip within 0.02°, the turn within 0.2°). The
+   brief's mechanism "it holds an unsensed, mis-estimated slip tightly" does not show in the game: the estimate holds
+   only 0.14–0.34° of slip in the steer, against the aim's 2.2–2.5°, so the feedback on β is not where the swing comes
+   from.
+2. **Today's slip aim is a brake on the lean.** With the slip at a tenth and the yaw rate kept, the unweighted least
+   squares cannot balance the picture's yaw row (−2 to −12 rad/s² left over); it spreads the residual into the bank and
+   upper-body rows, and adds a 6–30 N·m twist feed-forward. In the game that gives a faster turn and an over-lean
+   standing tall (60° against 36° with 50° asked) that falls after the release. So the steady turn's slip and its yaw
+   rate are one equilibrium of the picture, and changing one without the other leaves an aim the picture cannot hold.
+3. **The board's slip is the water's.** Asking 0.23° in place of 2.5° made the board slip more (Compress 1.04 against
+   0.78°, tall 1.36 against 0.73°), so 3.6q's measured 0.5–0.7° is not a target the aim can move toward on its own.
+4. **This probe reproduces 3.6q's slip in the steer** within 0.1° (Compress 0.78 against 0.69°, Crouch 0.60 against
+   0.53°, tall 0.73 against 0.67°), with a different reader (per frame, the five drives of this screening).
+5. **Amendments.** Amendment 1 fixed the model screen's verdict code to the registered rule; under the absolute count
+   all three arms would have stopped at the one point (Compress 9.5 m/s on R1) where today's balance is itself unstable.
+   Amendment 2 settled line 4(b) for `game` without the twin run, because its straight rides are frame-identical to off's.
+   Both are stated with what had been read.
+
+## 8. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+1. **A switch line** where the doc lists the balance's off-by-default switches: `?slipAim=loose|game|both` (3.6s), off by
+   default and pinned off online; `loose` relaxes β's state scale 0.02 → 0.2 rad (K only); `game` holds the steady turn's
+   yaw rate and sets its slip to a tenth, re-solving the feed-forward (`steadyTurnHeld`, `predictiveBalance.ts`).
+2. **The reference's measured problem** (where the doc explains `steadyTurn` and the slip in the aim): in the game the
+   board slips 0.60–0.78° toward the outside in the steer (3.6s's probe, Big 1–3, tS 1.25–2.0 s), the aim asks 2.2–2.5°
+   at the eased ask (3–12° at the bench's full ask), and the estimate holds 0.14–0.34°.
+3. **The option the doc lists as "make the aim's slip the board's" is settled:** a tenth of the slip with today's yaw
+   rate makes the turn 15–18° quicker by tS 2.5 standing tall and in Compress, but the body over-leans (60° against 36°
+   standing tall) and 49 rides regress. Relaxing the slip's cost changes nothing measurable.
+4. No function the doc names has moved: `steadyTurn` and `tick`'s steady-turn line keep their lines' meaning. The new
+   lines are `steadyTurnHeld` and the `SlipAim` constructor branch, both inert with the switch off. Re-check the line
+   numbers the doc quotes for `steadyTurn` (`:1573`), `tick` (`:1910` before, `:1984` on this branch) and `PredictiveController` after this branch,
+   if it is merged.
+
+## 9. What I could not settle
+
+- **The extra set** (the release offsets 0.2 / 0.4 / 0.6 s, `release0`, the reversal, the held turn) was not run for
+  any arm.
+- **Line 4(b) for `loose` and `both`** (the closed twins) was not run; their straight swing ratios are 1.02 / 0.94,
+  within 6 % of off's.
+- **Whether a smaller slip with a matching smaller yaw rate** (an equilibrium of the picture), or the slip held with the
+  lean capped, would keep the quicker turn without the over-lean. That would change the yaw-rate aim, which this round's
+  scope kept, so it is not mine to try.
+- **The far end of the tall regressions:** the rows show the over-lean and the fall after the release; they do not
+  show which body limit gives first (the reserve's limit name per ride was not read).
+
+## 10. Where everything is
+
+- **Raw runs** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  `<scratch>/36s/scr/<off|loose|game|both>/` (the probe's rows, `rides.jsonl`, `tw/`), `screen.md`, `line4.md`;
+  `<scratch>/36s/quick-off/`, `<scratch>/36s/full-off/`, `<scratch>/36s/full-game/` (the reports' own rows);
+  `<scratch>/36s/byte/`; `<scratch>/36s/model/`; `<scratch>/36s/bin/` (bundles, `sha1.txt`); `<scratch>/36s/tree/` (the
+  read-only 3.6q tree for the model screen).
+- **Here:** `results/model.md`, `model.json`, `model-first.md` (the screen); `results/screen.md`, `screen.json`,
+  `line4.md`, `same-off.txt` (the screening); `results/report-full-off.md`, `report-full-game.md`, `byte-check.txt`;
+  `runs/rides-<config>.jsonl` (every screening ride's label); the probe `slip-probe.ts`; the tools `run.py`,
+  `measure.sh`, `read.sh`, `screen.py`, `same.py`, `tools/model.ts`, `tools/twins.ts` (built, not run).
+
+### The order of the round (UTC, 2026-11-29)
+
+| time | what | commit |
+| --- | --- | --- |
+| 00:28–00:38 | the brief and the sources read; the switch, the probe, the screen and the readers built; tsc, the named tests, the gain lock; the screen run once with its output discarded unread | — |
+| 00:33:24 | the switch-off quick report started | — |
+| 00:38:36 | **the pre-registration** | `068adb28` |
+| 00:38–00:39 | the model screen, first run; the verdict bug found | — |
+| 00:39:17 | **amendment 1** | `e59ca45b` |
+| 00:39–00:41 | the model screen under amendment 1, written up | `a6f91f42`, `b865c44f` |
+| 00:39:42 | the screening started (off, `both`; `loose`, `game` from 00:55:35) | — |
+| 00:45:15 | the readers `same.py`, `tools/twins.ts` | `b0e4f311` |
+| 00:54 | the quick report done (26 of 26) | `c1e00337` (00:56) |
+| 02:03:59 | the switch-off full report started | — |
+| 02:05:19 | the last screening process done (44 of 44, exit 0); the screening read at 02:05 | — |
+| 02:06:33 | `game`'s full report started ("closest, not passing") | — |
+| 02:07:34 | the screening and **amendment 2** | `0499f890` |
+| 03:09:33 | the switch-off full report done (227 of 227) | — |
+| 03:09:52–03:14:28 | the Canyon byte check | — |
+| 03:14:37 | `game`'s full report done (49 rides regress) | — |
+| this commit | the write-up | — |
