@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 06:35 UTC.**
+- **Status, 2026-11-29, about 07:35 UTC.**
   - **Two surfer rounds are running: 3.6v and 3.6w.** Every earlier round of the parallel set is done and reviewed (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
@@ -60,10 +60,11 @@
       - **Why:** on 3.6q's rail picture Q, today's design grows at the 12° cap in Compress at 6–8 m/s (ζ −1, about 1.3–1.9 per second), while it is damped on today's picture. If the game's loop grows there, a calmer entry only delays the turn's falls, which fits 3.6t's falls moved 0.53 s later.
       - **What it measures:** closed twins kicked in the steer with the design's rail at its cap, at 3.6q's size, window and mask, in Compress, the tuck and standing tall, switch off and `deepPicture=on`; a known-plant control for the estimator first; a pre-registered decision (grows, damped, unsettled).
       - **Next:** if it grows, the coordinator plans Part 2, a design stable on the rail. It uses at most 2 game processes.
-      - **Progress at 05:44 UTC** (`cffea623`): its known-plant control found that no registered estimator reads the loop's growth in 20 ticks; its remaining runs were finishing.
+      - **Progress at 05:44 UTC** (`cffea623`): its known-plant control found that no registered estimator reads the loop's growth in 20 ticks. At 06:36 (`0cb83378`) its controls held and its census of seeds 1–2 was written up; seed 3 was running.
     - **3.6w, the same turn with less stick, and B's release, is running** (dispatched at about 06:30 UTC; Opus, high). It is on `claude/less-stick` `fab45810`, from `7ec3d48f`.
       - **Part 1, the matched turn** (probe-only): off, C, B and B′ with the full stick held 0.5, 0.75 and 1.0 s, in Compress, Crouch and `hisway`, on Big seeds 1–3. Each arm is read at the shortest length whose paired heading at tS 2.5 reaches off's at 1 s.
       - **Part 2, `?slipEnd=release` (arm B′):** the slip share acts only while the stick is held. His standing lines, and a full report if lines 2–3 are met. His ride would be on port 5183.
+      - **Progress at 07:32 UTC** (`0c228e55`, the builder's interim report, not yet reviewed): every switch-off control holds (quick 26 of 26, full 227 of 227). B′ meets lines 2, 3 and 4 in the screening: the bench 43 (8 during the steer, 35 after), `release0` 22, straight 2; by tS 2.5 Compress +24.5° and Crouch +11.7°; steer falls pooled 24. Its body still goes over after the release, less than B's (Compress peak 41.2° against 47.9°), and the twist's command steps about twice as much at the release. B′'s full report and Part 1's runs are still running.
     - **The machine is shared:** at most 8 game processes in all; 3.6v runs at most 2 and 3.6w at most 4.
     - **The consult-log entries** are "Three parallel rounds dispatched beside 3.6m" (`5466636e`), "3.6v dispatched beside 3.6u" (`2bad6286`) and "3.6u reviewed … 3.6w dispatched" (`12b0cabe`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
