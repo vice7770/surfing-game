@@ -285,6 +285,199 @@ bin edges.*
    (below 8.7 m/s, fitted jointly with the middle bin). In the middle bin (8.7–10.1 m/s) Q predicts a damped loop
    (−0.3 to −0.9 per second), and above 10.1 m/s a fast growth (+4.4 to +4.6). Standing tall grows on Q from 9.5 m/s
    (+3.1 to +3.6; 3.6q also found every balance diverging there on the bench).
-2. **The bench's steer is ridden mostly in Q's middle bin:** 3.6q's base rides averaged 9.45 m/s in the steer (median,
-   Compress, tS 1.25–2.0; 9 of 22 below 8.5). So at the twins' own speed Q predicts growth for some sets and damping for
-   most; the hypothesis' growth is not Q's prediction for the typical bench turn. §4 gives the rail sets' speeds.
+2. **The twins' rail sets sit mostly outside the hypothesis' speeds.** At the kick tick the Compress rail sets of seeds 1–2
+   ride at a median 10.0 m/s (4.0–12.0): 22 of 104 in Q's lowest bin (below 8.7 m/s, where Q grows at 0.8–1.9 per
+   second), 34 in the middle bin (where Q is damped) and 48 above 10.1 m/s (where Q grows at 4.4–4.6 per second) (§4).
+   So a game reading pooled over Compress would have tested three different predictions of Q at once; the hypothesis'
+   1.3–1.9 per second belongs to about a fifth of the sets.
+
+## 4. The controls and the census of the game's rail sets (switch off; no response read)
+
+*Input: `tools/census.ts` on the off runs (`loop-probe.mjs` sha1 `5e565e31…`; Canyon Big, PERIODS 12, his address,
+closed twins at δ × ¼ kicked at tS 1.0, 1.4, 1.6, 1.8 and 2.2 s; seeds 1–2; seed 3 still running), first opened 2026-11-29 06:34:31.736 UTC. A rail set: the
+schedule's rail at the kick ≥ 8° (every one is at the 12° cap) and ≥ 4 m/s at the kick. `results/census.md`,
+`census.json`. The linearity line enters as a pass count only; no growth, decay or ζ is computed.*
+
+**The controls hold.**
+- **The probe at identity:** seed 1's base `f` rows of `<stance>:left|right` are 3.6q's pilot rows, 5698 identical and
+  0 differing; the straight scripts' `f` rows are 3.6d's twin runs', 5502 identical and 0 differing (seeds 1–2; seed 3 still running).
+  So this build with the switch off rides the bench's turns and straight rides exactly as 3.6q's and 3.6d's did.
+- **The zero twins:** 96 of 96 bit for bit.
+- **The closed sets:** 960; every complete set (762) passes `pre` and `held`.
+
+**What can be read on the rail, by 3.6q's mask (closed twins):**
+
+| stance | kick tS | rail sets | stopped: fall < 15 ticks / mask / linearity / slow | readable at W 20 | 30 | 40 | 60 | 90 | literal mask, W 20 / 60 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Compress | 1.4 | 32 | 6 / 6 / 5 / 4 | 11 (34 %) | 5 (16 %) | 4 (12 %) | 0 (0 %) | 0 (0 %) | 17 / 2 |
+| Compress | 1.6 | 24 | 2 / 12 / 1 / 2 | 7 (29 %) | 7 (29 %) | 3 (12 %) | 0 (0 %) | 0 (0 %) | 15 / 3 |
+| Compress | 1.8 | 26 | 4 / 14 / 0 / 0 | 8 (31 %) | 4 (15 %) | 3 (12 %) | 1 (4 %) | 1 (4 %) | 16 / 5 |
+| Compress | 2.2 | 22 | 0 / 10 / 2 / 2 | 8 (36 %) | 6 (27 %) | 5 (23 %) | 4 (18 %) | 4 (18 %) | 15 / 5 |
+| **Compress** | **all** | 104 | 12 / 42 / 8 / 8 | **34 (33 %)** | 22 (21 %) | 15 (14 %) | 5 (5 %) | 5 (5 %) | 63 / 15 |
+| tuck | 1.4 | 32 | 2 / 16 / 1 / 4 | 9 (28 %) | 6 (19 %) | 2 (6 %) | 0 (0 %) | 0 (0 %) | 18 / 4 |
+| tuck | 1.6 | 26 | 2 / 18 / 1 / 0 | 5 (19 %) | 3 (12 %) | 2 (8 %) | 1 (4 %) | 2 (8 %) | 19 / 8 |
+| tuck | 1.8 | 24 | 10 / 8 / 1 / 0 | 5 (21 %) | 3 (12 %) | 3 (12 %) | 1 (4 %) | 1 (4 %) | 7 / 3 |
+| tuck | 2.2 | 10 | 2 / 2 / 2 / 0 | 4 (40 %) | 2 (20 %) | 2 (20 %) | 2 (20 %) | 2 (20 %) | 5 / 5 |
+| **tuck** | **all** | 92 | 16 / 44 / 5 / 4 | **23 (25 %)** | 14 (15 %) | 9 (10 %) | 4 (4 %) | 5 (5 %) | 49 / 20 |
+| tall | 1.4 | 28 | 0 / 10 / 8 / 0 | 10 (36 %) | 6 (21 %) | 3 (11 %) | 0 (0 %) | 0 (0 %) | 11 / 0 |
+| tall | 1.6 | 28 | 0 / 18 / 2 / 0 | 8 (29 %) | 6 (21 %) | 2 (7 %) | 0 (0 %) | 0 (0 %) | 16 / 2 |
+| tall | 1.8 | 32 | 2 / 22 / 2 / 0 | 6 (19 %) | 0 (0 %) | 0 (0 %) | 0 (0 %) | 0 (0 %) | 18 / 5 |
+| tall | 2.2 | 26 | 0 / 26 / 0 / 0 | 0 (0 %) | 0 (0 %) | 0 (0 %) | 0 (0 %) | 0 (0 %) | 21 / 8 |
+| **tall** | **all** | 114 | 2 / 76 / 12 / 0 | **24 (21 %)** | 12 (11 %) | 5 (4 %) | 0 (0 %) | 0 (0 %) | 66 / 15 |
+
+1. **A third of Compress's rail sets are readable at 20 ticks, and about one in twenty at 1 s.** The off-rail sets
+   (the straight scripts, kicked at the same times) read at 79–100 % at 20 ticks and 56–86 % at 1 s: it is the rail,
+   not the twins, that stops the read.
+2. **The base rides into its own limits soon after the kick.** In every masked rail set the base itself meets the
+   clamp (a twin alone, never but once); the first clamp comes a median 6 ticks after the kick. In Compress the
+   ankle's rest goes past the hip's share (bit 2) in 40 of 42 masked sets, the ankle's rest is asked past the room
+   (bit 1) and the controller clamps (bit 32) in 22 each, the twist passes its range (bit 16) in 10.
+   Standing tall meets the twist's range most (bit 16 in 46 of 76).
+3. **The brief's literal mask** (each twin's clamps the same as its base's, frame by frame) would read 63 of 104 of
+   Compress's rail sets at 20 ticks but only 15 of 104 at 1 s.
+4. **The speeds** (at the kick tick): Compress's rail sets at a median 10.01 m/s; by Q's bins 22 / 34 / 48 (below 8.7 /
+   8.7–10.1 / above 10.1 m/s).
+
+## 5. The brief's evidence, item by item
+
+- **The growth table** per stance, speed bin, kick time and build: **not made.** No estimator passed the known-plant
+  control (§1), so by the brief's rule no rate is read from a twin. The readable fractions it would have stood on are §4's.
+- **Q4's decision for Compress: not reached** — neither "it grows" nor "it is damped"; the loop's growth cannot be read
+  in 20 ticks. The tuck and standing tall: the same.
+- **The comparison with Q's and today's predictions:** no game rate to compare. At the twins' own speeds the two pictures
+  disagree in sign in Compress below 8.7 m/s and above 10.1 m/s and agree (damped) between (§3).
+- **What limits the readable sets:** the base's own limits in the steer, first met a median 6 ticks after the kick
+  (§4).
+- **The straight control and the deep build:** not run as reads (the straight twins ran with the off build, and their
+  `f` rows reproduce 3.6d's; the deep build was not started, §0.7).
+- **Q5:** item 1 not read (needs an estimator); item 2 in §2.
+
+## 6. My predictions (§0.8) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the known-plant control fails at W 20 for every candidate (p 0.85) | **held**: none passes, none gets the six signs |
+| 2 | some candidate passes by W 60–90 (p 0.5) | **wrong**: none of the nine passes at any window, even with the clamps lifted; only ERA on all channels (not a candidate) reads the signs at 1 s |
+| 3 | the probe's identity and the zero twins bit for bit | **held** |
+| 4 | the census: about a third of Compress readable at W 20; the base's clamps (1, 2, 16, 32) the main stop; under 10 % at W 60 | **held**: Compress 34 of 104 (33 %) at W 20 and 5 of 104 (5 %) at W 60; the base's bits 2, 1, 32 and 16 (and 16 in tall) |
+| 5 | Q5 table 2: the paired delays inside the hypothesis' band in under half the pairs | **held**: 3 of 35 |
+
+## 7. For Vicente
+
+**What was asked.** You fall as you steer, and the turn is slow in Compress and Crouch. The last rounds found that
+your falls after the steer are the steer's own swing, finished late, and that a calmer start (3.6t) only moves the falls
+later. One picture of the board (3.6q's, fitted in the turn) says the balance cannot hold the board on its rail in
+Compress at 6–8 m/s: there a small wobble would grow, by about a factor of four to six each second. If that is right,
+no change to the start, the aim or the release can stop those falls; the balance itself would have to change.
+
+**What was tried.** The bots were nudged very slightly in the middle of their turns, each beside an identical copy that
+was not nudged, to see whether the nudge grows or dies away. Before reading any game nudge, the reading method was tested
+on the balance's own computer model, where the answer is known.
+
+**What it found.**
+- **A third of a second is too short to tell.** Nine reading methods were tried on the model. None could tell a loop
+  that grows from one that settles, even with perfect data. In the first third of a second both look the same: the
+  board swings once.
+- **The game does not allow a longer look.** Within about a tenth of a second of each nudge, the bot's own ankle,
+  hips or twist reach their limits in most turns. Only about one turn in three can be read for a third of a second, and
+  about one in twenty for a full second. Riding straight, most can be read for a full second. In the turn the balance
+  works at its limits all the time.
+- **So this round could not answer its question.** It does not say the balance holds the rail, and it does not say it
+  fails.
+- **Two side results.**
+  - The picture that predicts the growth predicts it only below about 8.7 m/s. The bots mostly turn faster than that
+    (around 10 m/s), where the same picture says the balance settles, and faster still where it says it grows quickly.
+    So the prediction is less settled than it looked.
+  - With last round's calmer balance, the bots' falls come about a quarter of a second later on the same wave, even
+    when the start of the turn is no calmer. The delay does not follow the calmer start as the "it only delays the
+    fall" idea says.
+
+**Nothing changed in the game.** No game code was touched, and nothing is served.
+
+## 8. Findings for the coordinator
+
+1. **The known-plant control fails at W 20 for all nine registered candidates** (E1–E9; `results/known/known.md`):
+   none gets the six signs of today's design on today's picture (−1.60, −1.59, −1.89 per second) and on Q (+1.44,
+   +1.94, +1.26) in Compress at 6, 7, 8 m/s at the 12° cap, even noise-free. E1–E3 read the post-kick rise as growth
+   (+2.2 to +6.0 everywhere); E4 reads decay everywhere; the Prony variants scatter and move 1–6 per second with 5 %
+   noise. **By the brief's rule the round stops: no growth is read from any game set, and Q4 is not reached.**
+2. **The brief's ζ 0.53–0.56 for today's design on today's picture at the cap is the loop's least damping ratio, set by
+   a 26–28 Hz mode** (`leastDamping` over every eigenvalue); the slow dynamics on today's picture are real decays of
+   1.6–1.9 per second (Compress), with a 0.3 Hz pair beside them. "ζ ≥ 0.2 where an oscillation is read" (Q4's damped
+   line) would therefore not have been the model's own reading of today's design.
+3. **On Q the known plant's base rides into the controller's clamp inside the turn** (4, 2, 2 of 8 sets readable at
+   W 20, none at W ≥ 40): on a growing loop the mask removes the growing sets.
+4. **Beside: ERA on all thirteen channels and both kick channels at 1 s reads the signs** (noise-free +1.40 / +1.98 /
+   +1.27 on Q, −1.92 / −2.20 / −2.29 on today's; with 5 % noise every sign kept, rates 15–60 % low). At 20 ticks it
+   fails. The brief's three families fail at every window to 1.5 s even with the clamps lifted.
+5. **Q's growth is its lowest bin's** (< 8.7 m/s, Compress; fitted jointly with 8.7–10.1, where Q is damped at the cap,
+   −0.3 to −0.9 per second); above 10.1 m/s Q grows at 4.4–4.6 per second; standing tall grows on Q from 9.5 m/s
+   (+3.1 to +3.6) (`results/speed-table.md`). The rail sets ride at a median 10.01 m/s, 22 / 34 / 48 by Q's bins.
+6. **The census** (§4): Compress's rail sets readable 34 of 104 (33 %) at W 20, 15 of 104 (14 %) at W 40, 5 of 104 (5 %) at W 60; the tuck 23 of 92 (25 %) / 4 of 92 (4 %); tall 24 of 114 (21 %) / 0 of 114 (0 %); the straight scripts' sets read at 79–100 % (W 20) and 56–86 % (W 60). Every masked rail set has the base itself at a limit (one twin-only bit in all), first a median 6 ticks after the kick; Compress mostly bit 2 (the ankle's rest past the hip's share, 40 of 42). The brief's literal mask would read 63 / 15 of 104 (W 20 / 60).
+7. **Q5 item 2** (3.6t's rows): on the same ride the deep balance's fall comes a median 0.27 s later (27 of 35 later)
+   with the start's swing nearly unchanged (median k 1.04); 3 of 35 pairs inside ln k / (1.3 … 1.9); Spearman +0.10.
+8. **`src` is unchanged** (`git diff 90db798f -- src scripts` empty); no stability report is due; no switch, knob, gain
+   lock or baseline touched.
+
+## 9. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+No function, line or switch in the chain changed, and no number it quotes from the chain is measured again. The options:
+- **The B card, after "What 3.6t found"**, add **"What 3.6v found (does the balance hold the rail?)"**:
+  - nudges in the turn cannot show whether the balance's loop grows or settles: a third of a second is too short, even
+    on the balance's own model, and longer reads are cut by the bot's own ankle, hips and twist reaching their limits a
+    few hundredths of a second after the nudge (one turn in three readable for a third of a second, one in twenty for
+    a second; riding straight, most for a second);
+  - the rail picture predicts a growing loop in Compress only below about 8.7 m/s; the bots turn at about 10 m/s, where
+    it predicts a settling loop, and faster still where it predicts fast growth;
+  - with 3.6t's calmer balance the falls come about a quarter of a second later even when the start is no calmer.
+- **The B card's "Next"**: keep 3.6u's line; add that a loop reading on the rail needs a longer readable window and a
+  reader that uses every recorded channel (Part 2, §10 of 3.6v's README).
+- **The closing paragraph**, after 3.6t's sentence: "3.6v tried to measure whether the balance holds the board on its
+  rail. A nudge in the turn cannot be read long enough to tell."
+- **The "Updated" line**: add 3.6v with this branch's head.
+
+## 10. If a Part 2 is planned: what a reading of the loop on the rail would need
+
+The hypothesis is neither confirmed nor refuted. A measurement that could settle it needs, from this round:
+1. **A longer readable window, about 1 s.** On the model, the sign of the growth is readable at 60 ticks (ERA, all
+   channels, both kicks); not at 20. In the game only about one Compress rail set in twenty passes 3.6q's mask at 60
+   ticks (§4); the brief's literal mask passes 15 of 104. So the read needs either a mask that tolerates the base's own
+   clamps when base and twin share them (the literal mask, with its own known-plant test on a clamped loop) or rides
+   whose steer keeps the body inside its limits (a smaller steer: the bench's full stick sends the base to its limits).
+2. **A reader that uses every recorded channel and both kick channels together** (ERA or a subspace method), with its own
+   known-plant control including the speed's change through the window and the game's noise level (the linearity
+   residuals of the read sets).
+3. **Speed bins that match Q's:** the hypothesis' growth is Q's below 8.7 m/s; the read should be split at 8.7 and 10.1
+   m/s, and Q's bins 0 and 1 (fitted jointly) treated as one prediction only if they agree.
+4. **Or a reading that does not need the twins:** on a growing loop the base itself rides into its limits from the steer's
+   start (the known plant on Q does); the times at which the game's base first meets each limit, against the speed and
+   the size of the swing at the steer's start, could be compared with each picture's closed-loop prediction.
+5. **A design on the rail stable on Q** (with 3.6o's and 3.6r's search tools, today's aim) remains the brief's Part 2
+   if the coordinator plans on the hypothesis without its measurement; this round gives no evidence for or against it.
+
+## 11. What I could not settle
+
+- **Whether the loop on the rail grows** — the round's question (§1, §4).
+- **Whether the game's masked rail sets are the growing ones.** On Q's known plant they are; in the game the base meets
+  its limits a median 6 ticks after the kick, which a large commanded turn also explains.
+- **The deep build at the cap** — not run (§0.7).
+- **Q5 item 1** (the entry's kicks at tS 1.0) — needs an estimator.
+
+## 12. Where everything is
+
+- **Raw runs** (session scratchpad,
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36v/`):
+  `runs/off_s1..3.jsonl` (the closed twins, switch off), `known/` (the control's outputs, the stopped first run's log),
+  `bin/` (the bundles; sha1 in `results/bundles-sha1.txt`), `dev/` (the development runs).
+- **The tools** (bundle with `npx rolldown <file>.ts -o <out>.mjs --format esm --platform node`, then prepend
+  `globalThis.location = { search: '' };`):
+  - `loop-probe.ts` — the probe; `tools/run.sh` — the runs;
+  - `tools/loopLib.ts` — the estimators (E1–E9), shared Prony, ERA, SVD, least squares;
+  - `tools/knownSim.ts`, `tools/known.ts` — the known plant and its control (`RAIL_FIT_DIR=…/rail-picture/results/fit`,
+    `FREE=1` lifts the clamps);
+  - `tools/census.ts` — the controls and the census; `tools/q5fall.py` — Q5 item 2;
+  - `tools/speedTable.ts`, `tools/modeShare.ts`, `tools/eig.ts`, `tools/dev1.ts`–`dev3.ts` — model-only analyses.
+- **The results:** `results/known/` (`known.md`, `known-free.md`, JSON), `results/census.md` and `.json`,
+  `results/q5-falls.md`, `results/speed-table.md`, `results/bundles-sha1.txt`.
+- **3.6q's folder** `../rail-picture/` (from `1cac442e`, docs only): the probe this round's is built from and the frozen
+  rail fits Q is read from.
