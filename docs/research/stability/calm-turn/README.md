@@ -350,7 +350,7 @@ standing tall is off.
   | C's his way (36) and `release0` (36) against 3.6t's | **36 of 36** and **36 of 36** |
   | C's standing-tall and Snap rides against off's | **36 of 36** and **36 of 36** |
   | A's and B's standing-tall and Snap rides against off's | 36 and 36 each |
-  | beside: A's deep steer rides against off's, B's against C's | 9 of 54 and 9 of 54 identical (the rides that end before the steer); the rest first differ at tS 1.000–1.017, the steer's first ticks |
+  | beside: A's deep steer rides against off's, and B's against C's | 12 of 72 (Compress and Crouch), 6 of 36 (his way), 6 of 36 (`release0`) identical in each pair: 3 per script, the rides the wave takes in the steer's first 0.7 s (whitewater falls at tS 1.2–1.7 s); every other first differs at tS 1.000–1.017, the steer's first ticks; the test wave's 8, 0 of 8 for B against C |
 
   **So C is 3.6t on every deep ride of the screening and today's game on every tall and Snap ride, and the slip share
   first acts on the steer's first tick.** Line 4(b) is settled by the identities (§0.5): B's and C's straight rides are
@@ -445,3 +445,35 @@ steer frames). The limits over tS 1.0–2.0. Off: 3.6s's off rows for the slips,
   share stays 1/3, as fixed.
 - The falls after the steer that come while the design rail is still at the cap: B 5 + 7 of its 30 late Big falls, C 5 + 6
   of 22, A 2 + 2 of 15; the rest come after the rail has dropped (B's median 0.82 s after the drop in Compress).
+
+## 5. The full reports (his address; `stability-report.mjs --mode full --jobs 3 --ride-bundle probe.mjs`)
+
+### 5.1 With no switch (the control, §2)
+
+227 of 227 ride lines identical to `baseline-full.json`, 0 regressions (04:41:13–05:22:32 UTC).
+
+### 5.2 C, the control (`&deepPicture=on&deepScope=stance`; 04:45:38–05:26:30 UTC, 40.8 min, exit 1)
+
+**15 regressed rides (17 lines), 38 improvement lines and 7 other changes** (`results/report-full-C.md`; each ride
+described from its own rows in `results/regress-full-C.md`). 118 of 227 ride lines are identical to the baseline: every
+standing-tall, Snap and Medium tall ride (the mark never comes on). **Every regression is a ride whose mark is on —
+Compress, Crouch or his way — and none falls in the steer itself:**
+
+| ride | why (the standing rule) | what the rows say |
+| --- | --- | --- |
+| `big:s1:w6:compress:right` | balance fall 4.65 → 4.00 s | falls 2.0 s after the steer, the design rail back at 0°, the capture margin gone at 3.97 s |
+| `big:s1:w11:crouch:left` | lasted, now falls at 2.93 s | 0.93 s after the steer; the knees' limit at 0 from 2.38 s |
+| `big:s1:w11:compress:right` | lasted, now falls at 4.22 s; lowest 0.242 → 0.000 | 2.22 s after the steer, the margin |
+| `big:s2:w6:crouch:right` | lasted, now falls at 4.43 s | 2.43 s after the steer (the knees at 0 at 0.63 s in both) |
+| `big:s2:w6:compress:right` | lowest reserve 0.265 → 0.123 | lasts in both; the low comes at tS 1.98, the release, the knees |
+| `big:s2:w12:crouch:left` | lowest reserve 0.128 → 0.002 | a wave fall in both, 0.49 s sooner (2.38 against 2.87 s); the margin reaches 0.002 just before it |
+| `big:s2:w16:crouch:left` | lowest reserve 0.160 → 0.049 | **the null floor's edge ride**; the grip's low at 3.72 s before a wave fall in both |
+| `big:s3:w3:crouch:left` | lasted, now falls at 4.38 s (whitewater) | 2.38 s after the steer, in whitewater |
+| `big:s3:w3:compress:left` | lasted, now falls at 3.58 s (whitewater); lowest 0.350 → 0.020 | 1.58 s after the steer, in whitewater |
+| `med:s1:w6:hisway`, `med:s2:w11:hisway`, `med:s3:w5:hisway` | lasted, now fall at 4.33, 4.50 s (balance) and 4.52 s (wave) | Medium, his way riding straight (no steer); the margin at 0 at 4.3–4.5 s, where off's grip touched 0 at 4.65–4.80 s and held |
+| `tw-ride:compress:straight`, `tw-ride:hisway`, `tw-ride:crouch:straight` | balance falls 4.82 → 1.45, 4.82 → 1.45, 4.50 → 1.50 s | the test wave's placed start, riding straight; beyond recovery at 0.32 s in both (3.6i's note); off rode on to 4.5–4.8 s, C goes over at 1.45–1.50 s |
+
+- **So C's line-1 count is 15 rides.** The 9 Big rides are 3.6t's screening regressions on its deep rides, ride for ride
+  (3.6t's 16 less its 2 tall and 5 Snap ones, which C does not touch); the full report adds the 3 Medium his-way rides and
+  the 3 test-wave straight rides. That is what his line 1 costs a change that calms the straight ride.
+- 38 improvement lines (31 rides by the rule the other way round), almost all deep turns that now last or fall later.
