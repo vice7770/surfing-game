@@ -1,0 +1,3 @@
+full: 227 of 227 ride lines identical; 0 differ; 0 missing
+quick: 26 of 26 ride lines identical; 0 differ; 0 missing
+rides in this run: 227

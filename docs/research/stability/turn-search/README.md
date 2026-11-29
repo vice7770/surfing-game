@@ -351,7 +351,11 @@ running this round's quick or full report beside (3 processes). `node` 3200 MB h
     empty); the unit test `npx vitest run src/physics/plannedTurn` **5 of 5**.
 - **The pilot's case with no plan** (`big:s3:w3:compress:left`): its first generation's control ride is **frame-identical
   to 3.6j's off rows** (301 `f`, 301 `o` rows, every shared field), and each later generation's (restored) control is
-  identical to it (14 of 14 generations by 13:29). The other cases' identities are read from their own processes (§4).
+  identical to it (14 of 14 generations by 13:29). The other cases' identities are read from their own processes (§3.1).
+- **The full report before the hand-back** (the same `src` as `4e588d63`: `git diff 4e588d63 HEAD -- src` is empty; the
+  ride bundle rebuilt from the head is byte-identical; `--mode full --jobs 3`, 17:29:13–18:07:42 UTC, 38.5 min): exit 0,
+  0 regressions, 0 improvements, **227 of 227 ride lines identical** to `baseline-full.json` and 26 of 26 to
+  `baseline-quick.json` (`results/report-full-final.md`, `results/full-final-same.txt`).
 
 
 ## 3. Part 1: a plan per case (read 16:16 UTC; `results/part1.md`, `part1.json`, `replays.md`)
@@ -524,3 +528,209 @@ The plans' values, toward the steer (the planned part added at each knot; 0 at t
   box binds, and the search would have gone further there.
 - **The plans differ case by case.** No sign pattern holds across all six on the lean or the ankle; only the twist's early
   removal is common to the Compress plans. Whether one plan can do for a side is Part 2's question.
+
+
+## 4. Part 2: one plan per side (16:16–17:27 UTC; `results/part2.md`, `part2.json`, `p2-shared.txt`, `p2-ident.txt`)
+
+*Input: as §3, with one shared planned turn per side on every Compress turn of that side. The shared searches: group L =
+`big:s1:w5`, `big:s2:w6`, `big:s3:w6` `compress:left`; group R = `big:s1:w5`, `big:s2:w10`, `big:s3:w6` `compress:right`;
+λ 16, σ₀ 0.3, 25 generations (400 plans, each ridden on its three cases; 2,400 rides), the score the sum of the three
+cases' §0.4 scores, the complete restore. The ride: Canyon Big seeds 1–3, every wave, 3.6w's organic drive with the
+side's plan; the test wave's four Compress turns; labels by the report's own `measure`. Paired with today = 3.6j's off
+rows and labels.*
+
+### 4.1 The identities
+
+- **The lockstep held:** in both groups every member asked the same 400 plans (`shared.py`, "members ask the same plans:
+  True"), and each member's first-generation control is identical to 3.6j's off rows (6 of 6, `results/p2-ctl-ident.txt`);
+  every restored generation's control is identical to its first (150 of 150 control rows: s1 w5 50, s3 w6 50, s2 w6 25,
+  s2 w10 25).
+- **Phase B's rides on the searched waves are frame-identical to the shared search's rides** (6 of 6; 301–302 `f` and
+  `o` rows; `ident.py plain`): the fresh, all-waves drive rides the shared plan exactly as the search did.
+- **Every Big Compress ride under the plans is today's ride until the plan's first nonzero tick:** 36 of 36 stand rows
+  equal, and the first difference at tS 1.017–1.033 on every ride.
+
+### 4.2 The shared searches and the plans
+
+| group | best summed score at 25 / 50 / 100 / 200 / 300 / 400 plans | plans lasting on all three | plans meeting target and guard on all three | the shared plan (at plan) and its three rides (H at tS 2.5) |
+| --- | --- | --- | --- | --- |
+| L | 8315.9 / 8315.9 / 12042.2 / 12050.6 / 12062.6 / 12062.6 | 111 of 400 | **0** | plan 273: s1 w5 23.3°, s2 w6 26.6°, s3 w6 12.8°; all last |
+| R | 8227.6 / 12045.9 / 12045.9 / 12047.0 / 12047.0 / 12069.9 | 85 of 400 | **0** | plan 386: s1 w5 32.4°, s2 w10 29.1°, s3 w6 8.3°; all last |
+
+The shared plans' values, toward the steer (knots at tS 1.4 / 1.8 / 2.2 / 2.6):
+
+| side | ankle (rad) | twist (N·m) | lean (deg) | twist asked (rad) |
+| --- | --- | --- | --- | --- |
+| compress:left | -0.25 / -0.094 / -0.0537 / 0.0841 | 26.2 / -19 / -13.6 / -1.92 | -21.7 / 2.58 / 9.72 / -34.1 | 0.389 / 0.0551 / -0.533 / -0.598 |
+| compress:right | -0.0347 / -0.2 / -0.0105 / -0.171 | -100 / -43.6 / 51.3 / 87.6 | -22 / -12.3 / 16.7 / 3.75 | -0.668 / 0.718 / -0.0842 / 0.384 |
+
+- **One plan per side lasts on its three cases but turns them less.** On the same cases the per-case plans of §3 turn
+  42.0°, 67.2°, 72.3° (left) and 44.8°, 40.0°, 64.9° (right); the shared plans 12.8–32.4°, below every target. No plan in
+  either shared search met the target and guard on all three of its cases.
+
+### 4.3 The ride: the 36 Big Compress turns, paired with today
+
+| | today | the shared plans |
+| --- | --- | --- |
+| balance falls | 19 | 10 |
+| whitewater falls | 0 | 0 |
+| wave falls | 12 | 12 |
+| rides that last | 5 | 14 |
+| rides lasting today that fall under the plan | - | 2 (big:s1:w11:compress:right, big:s2:w6:compress:right) |
+| paired heading change tS 1.0 -> 2.5 (plan - today), rides up at 2.5 in both | - | median -3.56, mean -5.87 +- 2.78 (14; 4 up / 10 down) |
+
+- **The falls:** of today's 19 balance falls, 11 now last (s1 w5 ×2, s2 w10 right, s2 w15 left, s2 w6 left, s3 w6 ×2, s3 w7
+  ×2, s3 w9 ×2) and 8 still fall (later on 6, by 0.08–1.21 s; sooner on 2, s1 w6 left 4.77 → 4.52 s and right 4.65 →
+  3.72 s); 2 rides that last today now fall (`big:s1:w11:compress:right` at 3.20 s, `big:s2:w6:compress:right` at 4.05 s).
+  So 10 balance falls against the line of 9.
+- **The turn:** the paired heading change by tS 2.5 is a median −3.56° (mean −5.87° ± 2.78, 14 pairs up at tS 2.5 in both,
+  4 up / 10 down). The losses are largest where today turns well (s1 w11 left 52.8° → 27.6°, s2 w6 left 48.5° → 26.6°,
+  s1 w6 left 45.8° → 28.8°).
+- **The wave's falls** (the report's take-off rule): 12 and 12; under the plans 8 come sooner (by 0.03–1.72 s; s2 w16 right
+  4.02 → 2.30 s), 3 later, 1 the same.
+- **The test wave (beside):** the four Compress turns fall in both (balance); under the plans later on three (catch left
+  3.65 → 3.90 s, catch right 3.10 → 3.35 s, ride left 1.70 → 2.58 s) and the same on ride right (1.48 s).
+
+### 4.4 The decision (§0.7)
+
+**The plan must adapt to the wave.** The shared plans miss all three lines: balance falls 10 (line ≤ 9), the paired median
+−3.56° (line ≥ 0), and 2 lasting rides lost (line 0).
+
+What would have to adapt, from the rows:
+- **Its size and sign per wave.** The six per-case Compress plans share only one feature, taking the twist's command out
+  at the start (§3.5); their lean and ankle parts change sign from wave to wave. A fixed plan is a compromise between
+  them: it keeps the three searched rides up but gives up most of their turn (§4.2).
+- **To where the board is.** The early falls that stay (s1 w9, s2 w10 left, s3 w13: tS 1.55–1.95 today) and the two new
+  falls are turns the shared searches never rode (other waves, or the other side of a searched wave); per-case plans rescued falls as early as tS 1.52 (§3), so these
+  waves have plans of their own that the fixed one is not.
+- **To the take-off.** The plans move the wave's take-off falls (8 of 12 sooner, by up to 1.7 s): on those waves the
+  board is still being taken by the wave when the stick comes, and a plan made for a board already on the face does it
+  harm there.
+
+So a planning surfer needs a plan made for the ride it is in (from the wave and the board's state at the stick), not a
+stored movement.
+
+## 5. For Vicente
+
+- **What you asked.** Whether it is time for a new architecture, since every change to the turn keeps failing. Before
+  building anything, we tested one question: with the body exactly as it is (its strength, its range, its 0.1 s
+  reaction), is there *any* way to move that makes the deep turns as fast as standing tall without falling?
+- **How.** We gave the bot a planned movement on top of today's balance: a smooth push, over the 2 seconds after the stick,
+  on the four things the balance already controls (the ankles, the hips' twist, how far it tries to lean, how far it
+  tries to twist). Every limit of the body stayed as it is. A search tried 400 such plans per ride, in the game's own
+  physics, on the rides where today's bot falls.
+- **The answer: yes, the body can do it.** On all six falling Compress turns, a plan was found that does not fall at all
+  and turns further than standing tall on the same wave (40–72° in the first 1.5 s of the turn, against 35–55° standing
+  tall), at speed. The two falling Crouch turns too. So the falls are not the body's limits. They come from how today's
+  balance moves the body: it reacts as the turn happens, and a movement planned ahead does better.
+- **What the good movements look like.** They take some of the hips' twist out at the start of the turn and give it
+  back after you let go, and they hold the lean through the moment you let go instead of falling at the start. The
+  board still swings the wrong way for a moment at the start; the plans ride through it rather than remove it.
+- **But one fixed movement is not enough.** We then looked for one movement per side that works on several waves. On
+  all 36 bot Compress turns it cuts the falls from 19 to 10, but it turns a little slower than today (about 3.6° less in
+  the middle ride) and two turns that last today now fall. The best movement is different on every wave.
+- **What this means.** A surfer that plans its turns can be built, but the plan has to be made for the ride it is in
+  (from the wave and how the board is moving when you push the stick), not stored once. That is the next round, if you
+  want it. Nothing in your game changed: the plan is a test hook that no address can switch on.
+
+## 6. Findings for the coordinator
+
+1. **Possible in Compress: a plan exists in 6 of 6 falling Compress cases** (§3.4), and in 2 of 2 Crouch cases; the
+   control `big:s3:w3:compress:left` too; `big:s1:w11:compress:right` not found (58.7° and 54.0° against its 60.2°). Each
+   by a 400-ride search, replayed fresh and frame-identical. Compress H by tS 2.5: 40.0–72.3° against targets 35.4–54.7°;
+   V 5.46–9.75 m/s against guards 4.23–7.67 m/s. In the 20 searches of 400, 15 found one; the best kept improving late, so
+   these are lower bounds.
+2. **The limit is not the body's.** By the registered shares, the ankle's range or the rail's bite, the twist's clamp and
+   the knees' reserve bind on at most about a third of the window in any best plan, and the hip across never reaches its
+   stop on any ride, today's or planned. A movement inside every bound, found in the game's own physics, avoids every fall
+   the bench has in these cases. This answers ruling 29's question in the direction that keeps a controller change open.
+3. **What the plans do:** the planned twist command is away from the steer at tS 1.4 and 2.2 on all six Compress plans
+   and toward it at 2.6 on five; the bank peaks at 40.6–60.1° at tS 1.97–2.35, held through the release; the board still
+   goes the wrong way first on 9 of 10 best plans (6 further than today); the lean part is not a lead on the ask (not
+   `LEAN_IN_FEED`'s shape) and its sign changes from case to case; several values sit at their bounds.
+4. **A fixed plan is not enough** (§4.4): one shared plan per side, searched on that side's three cases (0 of 400 plans met
+   the targets on all three), cuts the Big Compress balance falls 19 → 10 (line 9), with a paired median heading change
+   of −3.56° (line 0) and 2 lasting rides lost (line 0). The plan must adapt to the wave.
+5. **The machinery.** `SurfZoneSimulation.importState` is not an exact restore for a replaying probe on every wave: on
+   `big:s1:w5` the sea differed from the first restored step (the solver's working arrays, the surf meter and a zone
+   cache are left out). `restore.ts` records and writes back every reachable value; with it the restored sea steps on as
+   the continuous one in every value but 9 wall-clock timing fields over 720 steps. The first two s1 w5 searches were
+   discarded and re-run (amendment 5). Worth knowing for the room hand-over too, if it must be exact: it is not on that
+   wave (this round changed nothing there).
+6. **The controls:** quick 26 of 26, full 227 of 227 twice (with the hook and no plan, at 12:50 and before the hand-back),
+   the byte check at the reference, tsc clean, the gain lock 5 of 5, the unit test 5 of 5.
+
+## 7. My predictions (§0.10) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold (p 0.8); the restore exact (p 0.85) | the controls **right**; the restore **wrong on 1 of 6 waves** (s1 w5), found by the per-generation control and fixed by amendment 5 |
+| 2 | "not found in Compress" p 0.45, "mixed" p 0.4, "possible" p 0.15 | **possible, 6 of 6: wrong**, by a wide margin |
+| 3 | plans lean less and later, the twist's part leading the lean; reaching the target at the edge of the guard | **mostly wrong**: the twist's command is taken out early, not led with; the lean asked lower on 6 of 10; the speed well above the guard (5.46–9.75 against 4.23–7.67 m/s) |
+| 4 | s1 w11 not reached; s3 w3 under its guard | s1 w11 **right** (58.7° against 60.2°); s3 w3 **wrong** (36.5° at 9.23 m/s against 24.0° and 6.43 m/s) |
+
+## 8. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+1. **The chain, the balance step (`PredictiveController.tick`):** add 3.6x's probe-only hook, no address: `plannedTurn.ts`
+   (`PlannedTurn`, 16 values, knots every 0.4 s over 2.0 s from the stick's first tick); `AttachedRider.plannedTurn` and
+   `planTick` (the lean and twist asked plus the plan's parts, clamped to the full stick's ask and the twist's range);
+   `PredictiveController.planned`, added to `u[0]` and `u[1]` before `raw` and the clamps. With no plan the game is
+   bit-identical. Line numbers on this branch: `PredictiveController` `predictiveBalance.ts:1860`, `planned` `:1949`,
+   `blend()` `:1998`, `tick()` `:2081`, the plan's addition `:2259`; `AttachedRider.prepareBank()` `:3958`,
+   `predictiveBank()` `:4122`, its plan call `:4210`, `planTick()` `:4247` (3.6w's: `:1991`, `:2074`; `:3950`, `:4112`).
+2. **What goes wrong in Compress and Crouch (measured):** add that the bench's Compress and Crouch falls are not at the
+   body's limits: a planned movement inside every bound makes all 6 falling Compress cases and 2 Crouch cases last and turn
+   faster than standing tall (Compress 40.0–72.3° by tS 2.5 against 35.4–54.7°; Canyon Big, his address, the bench's
+   drive); the limits bind on at most about a third of the turn and the hip never at its stop.
+3. **What to change:** add an option "D. A surfer that plans its turns", badge "Tested in 3.6x: possible; the plan must
+   adapt to the wave": a plan per ride exists in 6 of 6 Compress cases; one fixed plan per side cuts the Big Compress
+   falls 19 → 10 but turns 3.6° slower (median) and loses 2 lasting rides. Note how the found plans move (the twist's
+   command taken out early and given back after the release; the lean held through the release; the wrong-way start
+   still there).
+4. **The version line:** version 16, 2026-11-29: 3.6x (a planned turn this body can make: yes in Compress; a fixed plan
+   is not enough), with this branch's head.
+5. **The closing paragraph:** the answer to "a new architecture?": the test says the body is not the limit; the next part
+   to build is a planner that makes the plan for the ride.
+
+No number the page quotes for the shipped game changes: with no plan the reports are identical to the baselines.
+
+## 9. What I could not do or settle
+
+- **The searches did not converge.** In 12 of 20 the final best came after ride 300, and several plan values sit at their
+  bounds; so the per-case results are lower bounds, and how much more a plan can turn is not measured.
+- **The hip's binding measure reads 0 everywhere.** By the registered rule (the swing at its stop) the hip across never
+  binds; the rotor's braking rule (it stops pushing before the stop) is not counted, so "the hip" here means only its
+  range.
+- **The "twist leads the lean" half-peak times are fragile** where the twist's angle toward the steer is small or of the
+  other sign (they then fall at tS 1.0 or late); they are reported as registered.
+- **Part 2's shared plan is one search per side** (seeds 1 and 2), not two; a second shared search was not registered and
+  was not run. Its "must adapt" call rests on three lines missed at once (falls 10 against 9 is the narrowest).
+- **Why `importState` misses state only on s1 w5** (of the six waves) is not traced to a single field; the complete
+  restore makes it moot for this probe.
+
+## 10. Where everything is, and the order of the round
+
+- **The hook:** `src/physics/plannedTurn.ts`, `plannedTurn.test.ts`; `PredictiveController.planned` and its two lines in
+  `tick`; `AttachedRider.plannedTurn`, `planLeanBound`, `planTick` and the tick's call.
+- **This folder:** `search.ts` (the search, the replay, Part 2's lockstep and drives), `restore.ts`, `diag.ts`, `cases.py`,
+  `part1.py`, `part2.py`, `replay.py`, `replays.py`, `shared.py`, `ident.py`, `controls.sh`, `run.sh`, `run2.sh`, `p1.sh`,
+  `p2.sh`, `p2b.sh`; `results/` (the cases, the controls, the reports, the identities, Part 1's and Part 2's reads, the
+  shared plans, Part 2's labels, the restore's diagnosis).
+- **Raw rows** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  `<scratch>/36x/p1/` (the searches), `<scratch>/36x/replay/`, `<scratch>/36x/p2/` (the shared searches, `plans.json`,
+  `ride/`), `<scratch>/36x/quick/`, `<scratch>/36x/full/{off,final}/`, `<scratch>/36x/byte/`, `<scratch>/36x/diag/`,
+  `<scratch>/36x/discard/` (the aborted pilot start, s1 w5's inexact runs and phase A's first start), `<scratch>/36x/bin/`.
+
+| time (UTC) | what | commit |
+| --- | --- | --- |
+| 12:27–12:36 | the brief and the code read; the hook and its test; tsc, the gain lock | `4e588d63` (12:36) |
+| 12:36–12:54 | the controls started (quick + byte check, then full); the case reader; the smoke (cost, restore); the pre-registration | `23013510` (12:54) |
+| 13:02 | amendment 1 (exact plan values); the pilot restarted | `2a37b832` |
+| 13:29–13:31 | the controls read (§2); amendment 2 (the settings wait); Part 1's processes started toward their waves | `5b53977e`, `ea91a7c8` |
+| 13:47–13:53 | the pilot done and read; amendment 3 (λ 16, σ₀ 0.3); the searches released | `d8bf5f81` |
+| 14:00 | Part 2's machinery registered | `114ca767` |
+| 14:31–14:47 | the lockstep tested; amendment 4; replays started | `36465e05` |
+| 14:55–15:13 | s1 w5's restore found inexact; phase A stopped; the diagnosis; amendment 5 (the complete restore); s1 w5 re-run started | `0f6cd7f2` |
+| 16:09–16:18 | the re-run and its replays; Part 1's read (§3): possible in Compress; Part 2's phase A started | `c82e9ec2`, `f9440693` |
+| 17:10–17:30 | phase A done; phase B (the rides); Part 2's read | `2d419893` (committed 17:30, pushed 18:38 after a network outage) |
+| 17:29–18:08 | the hand-back full report: 227 of 227 | this commit |
