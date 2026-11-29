@@ -168,7 +168,7 @@ Vicente's (scope, a bound, realism) stop the round at a clean commit.
 | 01:43–02:25 | the twins with the switch (1949–2488 s a seed); this probe with no switch on Big 1–3 (01:43–02:36) | — |
 | 02:26 | line 4 read | `a9a1cd76` (02:26:03) |
 | 02:25–03:10 | the full report with no switch (`--jobs 3`) | — |
-| 02:36– | the extra set with the switch (`--own 1`, seeds in turn) | — |
+| 02:36–03:26 | the extra set with the switch (seeds 1 and 2 in turn by `run.py --own 1`; seed 3 by hand from 03:11) | — |
 | 02:37 | the steer's quantities with this probe's off | `a3d5c601` (02:37:35) |
 
 ## 1. The answer
@@ -306,7 +306,29 @@ rides [5–95 %]. The rest over the steer's frames, tS 1.0–2.0 s.*
 
 ## 7. Reported beside: the extra set (`results/extra.md`)
 
-EXTRA_PENDING
+*Input: Big seeds 1–3, his address with the switch (`run.py --set extra`; seed 3 started by hand with `run.py`'s own
+environment at 03:11 UTC, once the full report had freed the slots, after the runner was stopped); off is 3.6j's off
+rows; balance falls by the report's cause rule; headings from the probe's `o` rows (`hdg`), toward the steer.*
+
+| drive | off: balance falls of 18 (standing at tS 3.0) | on | the held turn's heading tS 1.0 → 3.0, paired (n) |
+| --- | --- | --- | --- |
+| standing tall, held turn (`none:long`, +1 for 2 s) | 9 (7) | 9 (7) | −1.25° (7) |
+| Compress, held turn | 11 (4) | 9 (7) | −6.05° (2) |
+| Crouch, held turn | 11 (4) | 11 (2) | +7.77° (2) |
+| standing tall, reversal (`none:rev`) | 8 (9) | 8 (10) | |
+| Compress, reversal | 11 (6) | 10 (9) | |
+| Crouch, reversal | 10 (5) | 10 (4) | |
+| `release0` (the let-go, no steer) | 2 (12) | 1 (13) | |
+
+The release offsets (3.6i's `release.py`; balance falls before +2.0 s / over the ride, of 36; the course paired with off):
+
+| let go of Compress before the steer by | off | on | course +0.5 / +1.0 s, paired |
+| --- | --- | --- | --- |
+| 0.2 s | 6 / 18 | 3 / 16 | +0.65° (28) / −0.09° (19) |
+| 0.4 s | 3 / 15 | 3 / 15 | +0.06° (32) / −0.02° (23) |
+| 0.6 s | 3 / 18 | 3 / 18 | +0.00° (32) / −0.01° (23) |
+
+The held turn's pairs are few (2–7 rides standing at 3.0 s in both), so its heading is reported, not read.
 
 ## 8. My predictions (§0.7) against the results
 
