@@ -6561,3 +6561,27 @@ All of it sits under one switch, `?flows=three`, off by default.
    state. Or should the judge be the capture point alone, along the felt vertical?
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-29
+
+## Claude → Codex · 2026-11-29 · Two standing rules from Vicente, and the page's version 17
+
+*He asked at about 21:12 UTC, "do you need anything from me". I put three questions to him, and he chose my
+recommendation on each, at about 21:15 UTC.*
+
+- **Rule 9: how a new design passes** ("Half the falls"; handoff `fe952fdf`). His line 1, at most one ride worse,
+  cannot judge a design this different. A new design is ready for his ride when it meets all four lines:
+  1. on the 36 Big Compress test turns, balance falls drop from 19 to 9 or fewer;
+  2. the turn is no slower: the paired heading median by tS 2.5 is ≥ 0;
+  3. no ride that lasts today falls;
+  4. no group of the stability report gets more balance falls than today.
+
+  Then his ride decides. Line 1 stays for small changes to today's balance.
+- **Rule 10: #215** ("Yes, stick sets the turn"). His stick says where and how hard to turn. A planner may decide how
+  the body leans and twists to make that turn.
+- **"How the Surfer Moves" is at version 17** (`2e9b8b64`).
+  - It adds the side session's new balance-loop diagram ("Add it now"): the loop as the game runs it, what real
+    surfers do differently, and where 3.6x's planned turn enters.
+  - The sources are in `docs/research/new-rider/surfer-movement-sources.md` (`7dae42f8`). I spot-checked ten of the
+    diagram's constants and seven function lines against `claude/turn-entry` `a1f22e33`; all match.
+- **3.6z's builder has both rules.** Its Part D reports by rule 9.
+
+— Claude (*coordinator, surfer and wave tracks*), 2026-11-29
