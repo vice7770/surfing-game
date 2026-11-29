@@ -97,6 +97,11 @@ export interface RiderVisualState {
    * and the rig infers Snap from the pose (`snapShare`).
    */
   snap: number;
+  /**
+   * Step 3.6z (`?flows=three`): the head's look from the plan, −1 to 1 in the stick's signs (the snapshot's `look`); 0
+   * without the switch. The page hands it to the rig's `turnLead` as `steer`.
+   */
+  look: number;
 }
 
 export function createRiderVisualState(): RiderVisualState {
@@ -126,6 +131,7 @@ export function createRiderVisualState(): RiderVisualState {
     twist: 0,
     weight: Number.NaN,
     snap: Number.NaN,
+    look: 0,
   };
 }
 
@@ -150,6 +156,7 @@ export function readRiderSnapshot(rider: ArrayLike<number>, board: ArrayLike<num
   out.twist = rider[RIDER_SNAPSHOT.twist] ?? 0;
   out.weight = rider[RIDER_SNAPSHOT.weight] ?? Number.NaN;
   out.snap = rider[RIDER_SNAPSHOT.snap] ?? Number.NaN;
+  out.look = rider[RIDER_SNAPSHOT.look] ?? 0;
   const swim = rider[RIDER_SNAPSHOT.swim] ?? 0;
   out.swim.stroking = (swim & SWIM_BITS.stroking) !== 0;
   out.swim.diving = (swim & SWIM_BITS.diving) !== 0;

@@ -1,0 +1,150 @@
+# 3.6z Part A, the judge from saved rows (judge.py)
+
+## 3.6j off (today, 252 rides): 252 rides that stood, 208 separations
+
+causes (labels where given): balance 119, wave 84, whitewater 5
+separation / cause: balance/balance 111, balance/wave 72, balance/whitewater 3, lost board/balance 8, lost board/wave 12, lost board/whitewater 2
+balance separations read: 111; the last attached frame: reserve 0 on 68, > 0 on 43; capture margin 0 on 66; beyond on 66; limit named {'margin': 108, 'grip': 3}
+falls with reserve > 0 at the last attached frame:
+  big_s1.jsonl crouch:left w5 tS 1.95: res 0.17172 mg 0.1717 gr 0.7497 kn 0.7148 lim margin bey 0 wp 1 fz 0 prev mg 0.3059 -> one frame on 0.0375
+  big_s1.jsonl crouch:right w5 tS 1.8667: res 0.1267 mg 0.1267 gr 0.5146 kn 0.5457 lim margin bey 0 wp 1 fz 0 prev mg 0.2735 -> one frame on -0.0201
+  big_s1.jsonl release0:left w5 tS 1.4667: res 0.31504 mg 0.315 gr 0.8489 kn 0.942 lim margin bey 0 wp 0 fz 1 prev mg 0.315 -> one frame on 0.315
+  big_s1.jsonl snap:left w5 tS 2.05: res 0.10225 mg 0.1023 gr 0.8131 kn 0.6278 lim margin bey 0 wp 1 fz 0 prev mg 0.2238 -> one frame on -0.0192
+  big_s1.jsonl compress:left w6 tS 4.75: res 0.02724 mg 0.0272 gr 0.6956 kn 0.8734 lim margin bey 0 wp 1 fz 0 prev mg 0.0575 -> one frame on -0.0031
+  big_s1.jsonl crouch:left w6 tS 4.85: res 0.27325 mg 0.2732 gr 1 kn 1 lim margin bey 0 wp 1 fz 1 prev mg 0.2732 -> one frame on 0.2732
+  big_s1.jsonl crouch:right w6 tS 2.2667: res 0.10714 mg 0.1071 gr 0.6299 kn 0.4391 lim margin bey 0 wp 1 fz 0 prev mg 0.2783 -> one frame on -0.0641
+  big_s1.jsonl hisway:left w6 tS 4.75: res 0.02724 mg 0.0272 gr 0.6956 kn 0.8734 lim margin bey 0 wp 1 fz 0 prev mg 0.0575 -> one frame on -0.0031
+  big_s1.jsonl release0:left w6 tS 3.55: res 0.00636 mg 0.0064 gr 0.719 kn 0.7453 lim margin bey 0 wp 1 fz 0 prev mg 0.025 -> one frame on -0.0122
+  big_s1.jsonl crouch:straight w6 tS 4.6333: res 0.22298 mg 0.223 gr 1 kn 1 lim margin bey 0 wp 1 fz 1 prev mg 0.223 -> one frame on 0.223
+  big_s1.jsonl snap:left w6 tS 2.2333: res 0.02556 mg 0.0256 gr 0.751 kn 0.8307 lim margin bey 0 wp 1 fz 0 prev mg 0.0869 -> one frame on -0.0357
+  big_s1.jsonl release0:right w9 tS 1.6: res 0.01569 mg 0.0157 gr 0.8157 kn 0.7493 lim margin bey 0 wp 1 fz 0 prev mg 0.0758 -> one frame on -0.0444
+  big_s1.jsonl snap:left w9 tS 2.2: res 0.26772 mg 0.2677 gr 0.6856 kn 0.9359 lim margin bey 0 wp 0 fz 1 prev mg 0.2677 -> one frame on 0.2677
+  big_s1.jsonl compress:left w11 tS 3.75: res 0.0357 mg 0.0357 gr 0.7751 kn 0.7826 lim margin bey 0 wp 1 fz 0 prev mg 0.0884 -> one frame on -0.017
+  big_s1.jsonl crouch:right w11 tS 4.6667: res 0.05472 mg 0.3026 gr 0.0547 kn 0.955 lim grip bey 0 wp 1 fz 1 prev mg 0.3026 -> one frame on 0.3026
+  big_s1.jsonl hisway:left w11 tS 3.75: res 0.0357 mg 0.0357 gr 0.7751 kn 0.7826 lim margin bey 0 wp 1 fz 0 prev mg 0.0884 -> one frame on -0.017
+  big_s1.jsonl snap:right w11 tS 2.25: res 0.01311 mg 0.0131 gr 0.8962 kn 0.7275 lim margin bey 0 wp 1 fz 0 prev mg 0.1231 -> one frame on -0.0969
+  big_s2.jsonl crouch:left w6 tS 2.1333: res 0.16494 mg 0.1649 gr 0.8324 kn 0.7298 lim margin bey 0 wp 1 fz 0 prev mg 0.3286 -> one frame on 0.0012
+  big_s2.jsonl release0:right w6 tS 4.2: res 0.09906 mg 0.0991 gr 0.6363 kn 0.7778 lim margin bey 0 wp 0 fz 0 prev mg 0.1246 -> one frame on 0.0736
+  big_s2.jsonl snap:right w6 tS 2.1333: res 0.01978 mg 0.0198 gr 0.79 kn 0.7774 lim margin bey 0 wp 1 fz 0 prev mg 0.1062 -> one frame on -0.0666
+  big_s2.jsonl crouch:right w10 tS 2.1167: res 0.1273 mg 0.1273 gr 0.8354 kn 0.7458 lim margin bey 0 wp 1 fz 0 prev mg 0.2267 -> one frame on 0.0279
+  big_s2.jsonl release0:left w10 tS 1.55: res 0.26412 mg 0.2641 gr 0.7733 kn 0.7896 lim margin bey 0 wp 1 fz 0 prev mg 0.5538 -> one frame on -0.0256
+  big_s2.jsonl release0:right w10 tS 1.65: res 0.05144 mg 0.0514 gr 0.8139 kn 0.7739 lim margin bey 0 wp 1 fz 0 prev mg 0.126 -> one frame on -0.0232
+  big_s2.jsonl none:left w10 tS 2.4667: res 0.11468 mg 0.1147 gr 0.6591 kn 0.7707 lim margin bey 0 wp 0 fz 0 prev mg 0.2939 -> one frame on -0.0645
+  big_s2.jsonl none:right w10 tS 2.1667: res 0.01713 mg 0.0171 gr 0.6949 kn 0.7892 lim margin bey 0 wp 1 fz 0 prev mg 0.1201 -> one frame on -0.0859
+  big_s2.jsonl compress:left w15 tS 2.5333: res 0.04429 mg 0.0443 gr 0.5364 kn 0.6289 lim margin bey 0 wp 1 fz 0 prev mg 0.1807 -> one frame on -0.0921
+  big_s2.jsonl crouch:left w15 tS 2: res 0.00658 mg 0.0066 gr 0.8568 kn 0.7543 lim margin bey 0 wp 1 fz 0 prev mg 0.104 -> one frame on -0.0908
+  big_s2.jsonl crouch:right w15 tS 1.65: res 0.07341 mg 0.0734 gr 0.6056 kn 0.434 lim margin bey 0 wp 1 fz 0 prev mg 0.1746 -> one frame on -0.0278
+  big_s2.jsonl hisway:left w15 tS 2.5333: res 0.04429 mg 0.0443 gr 0.5364 kn 0.6289 lim margin bey 0 wp 1 fz 0 prev mg 0.1807 -> one frame on -0.0921
+  big_s2.jsonl release0:right w15 tS 1.5833: res 0.10112 mg 0.1011 gr 0.9139 kn 0.7212 lim margin bey 0 wp 1 fz 0 prev mg 0.2299 -> one frame on -0.0277
+  big_s2.jsonl snap:right w15 tS 2.9667: res 0.10337 mg 0.1034 gr 0.9107 kn 0.6962 lim margin bey 0 wp 1 fz 0 prev mg 0.2384 -> one frame on -0.0316
+  big_s3.jsonl release0:right w6 tS 1.6167: res 0.03634 mg 0.0363 gr 0.8846 kn 0.7631 lim margin bey 0 wp 1 fz 0 prev mg 0.1036 -> one frame on -0.031
+  big_s3.jsonl release0:left w7 tS 1.5833: res 0.21579 mg 0.2158 gr 0.6869 kn 0.829 lim margin bey 0 wp 1 fz 0 prev mg 0.5584 -> one frame on -0.1268
+  big_s3.jsonl snap:left w7 tS 2.05: res 0.25414 mg 0.2541 gr 0.8028 kn 0.7289 lim margin bey 0 wp 1 fz 0 prev mg 0.4784 -> one frame on 0.0298
+  big_s3.jsonl compress:right w9 tS 1.8167: res 0.09413 mg 0.0941 gr 0.6689 kn 0.538 lim margin bey 0 wp 1 fz 0 prev mg 0.1636 -> one frame on 0.0246
+  big_s3.jsonl hisway:right w9 tS 1.8167: res 0.09413 mg 0.0941 gr 0.6689 kn 0.538 lim margin bey 0 wp 1 fz 0 prev mg 0.1636 -> one frame on 0.0246
+  big_s3.jsonl release0:left w9 tS 1.5: res 0.17928 mg 0.1793 gr 0.8833 kn 0.7768 lim margin bey 0 wp 0 fz 0 prev mg 0.3792 -> one frame on -0.0206
+  big_s3.jsonl release0:right w9 tS 1.6833: res 0.00949 mg 0.0095 gr 0.9286 kn 0.5913 lim margin bey 0 wp 1 fz 0 prev mg 0.078 -> one frame on -0.059
+  big_s3.jsonl crouch:left w13 tS 1.8833: res 0.03598 mg 0.036 gr 0.6107 kn 0.8652 lim margin bey 0 wp 1 fz 0 prev mg 0.0947 -> one frame on -0.0227
+  big_s3.jsonl release0:left w13 tS 1.55: res 0.12141 mg 0.1214 gr 0.7302 kn 0.7979 lim margin bey 0 wp 1 fz 0 prev mg 0.4609 -> one frame on -0.2181
+  big_s3.jsonl none:left w13 tS 2.3: res 0.15233 mg 0.1523 gr 0.708 kn 0.7857 lim margin bey 0 wp 1 fz 0 prev mg 0.3231 -> one frame on -0.0185
+  big_s3.jsonl none:right w13 tS 2.3333: res 0.04159 mg 0.0416 gr 0.6246 kn 0.816 lim margin bey 0 wp 1 fz 0 prev mg 0.2579 -> one frame on -0.1747
+  big_s3.jsonl snap:right w13 tS 1.8667: res 0.00492 mg 0.0049 gr 0.8081 kn 0.8614 lim margin bey 0 wp 0 fz 0 prev mg 0 -> one frame on 0.0098
+  of these 43: the margin carried one frame at its rate reaches 0 on 30; the feet light (frozen) on 5; neither on 8
+other separations (label cause): last attached reserve wave:0.02082, wave:0.02082, wave:0.1599, wave:0.1599, wave:0.01883, wave:0.01883, wave:0, wave:0, wave:0.02082, wave:0.1599, wave:0, wave:0, wave:0.30087, wave:0.14347, wave:0, wave:0, wave:0.27691, wave:0.25206, wave:0.01133, wave:0, wave:0, wave:0, wave:0, wave:0.28274, wave:0, wave:0, wave:0.15014, wave:0, wave:0, wave:0, wave:0.10883, wave:0.10883, wave:0, wave:0, wave:0, wave:0, wave:0, wave:0.10883, wave:0, wave:0 ...
+  of which reserve > 0: 35 of 89
+lowest reserve in the last 0.1 s before a balance fall: all not all 0; max 0.31504
+rides that never separate with the reserve at 0 on some frame: 6 of 44; frames at 0 in all 33; longest run 21 frames (0.350 s)
+standing frames (on >= 0.5 s more): 35408 frames; |bank| >= 45 deg on 363, >= 55 deg on 19 (at the 70 deg MAX_BANK clamp 4); felt load >= 1.4 g on 1072, >= 1.74 g on 264; max 2.11 g; body off the felt vertical: median 0.7, 99th pct 10.4, max 26.2 deg
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    big_s1.jsonl crouch:left w11 rider0 | 67.5 | 1.13 | 26.2 | 4.9833 | 0.33174 | False 
+    big_s3.jsonl release0:left w3 rider0 | 67.1 | 0.42 | 9.0 | 4.95 | 0 | False 
+    big_s2.jsonl release0:left w6 rider0 | 55.8 | 1.40 | 6.4 | 2.3667 | 0.37121 | True balance
+    big_s1.jsonl none:left w6 rider0 | 54.1 | 1.35 | 6.2 | 2.4 | 0.46195 | True balance
+    big_s1.jsonl release0:left w6 rider0 | 53.9 | 1.56 | 4.9 | 2.4 | 0.31931 | True balance
+    big_s2.jsonl none:left w6 rider0 | 52.8 | 1.50 | 4.7 | 2.4167 | 0.45803 | True balance
+rides that never separate: 13255 frames; |bank| >= 45 deg on 17, >= 55 deg on 13 (at the 70 deg MAX_BANK clamp 4); felt load >= 1.4 g on 202, >= 1.74 g on 4; max 1.76 g; body off the felt vertical: median 0.5, 99th pct 10.4, max 26.2 deg
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    big_s1.jsonl crouch:left w11 rider0 | 67.5 | 1.13 | 26.2 | 4.9833 | 0.33174 | False 
+    big_s3.jsonl release0:left w3 rider0 | 67.1 | 0.42 | 9.0 | 4.95 | 0 | False 
+    big_s2.jsonl crouch:right w6 rider0 | 44.1 | 1.04 | 10.8 | 2.2833 | 0.50342 | False 
+    big_s3.jsonl none:left w7 rider0 | 37.0 | 1.25 | 7.6 | 1.9333 | 0.34408 | False 
+    big_s3.jsonl none:left w9 rider0 | 36.4 | 1.34 | 7.6 | 1.9667 | 0.31016 | False 
+    big_s2.jsonl none:right w15 rider0 | 35.6 | 1.17 | 7.9 | 1.9167 | 0.40368 | False 
+Compress rides that never separate: 4820 frames; |bank| >= 45 deg on 0, >= 55 deg on 0 (at the 70 deg MAX_BANK clamp 0); felt load >= 1.4 g on 30, >= 1.74 g on 0; max 1.52 g; body off the felt vertical: median 0.4, 99th pct 9.0, max 11.1 deg
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    big_s1.jsonl compress:right w11 rider0 | 32.5 | 0.97 | 9.0 | 1.8833 | 0.47408 | False 
+    big_s2.jsonl compress:right w15 rider0 | 31.5 | 0.93 | 9.7 | 1.7833 | 0.4801 | False 
+    big_s2.jsonl compress:right w6 rider0 | 30.8 | 1.49 | 8.4 | 2.1 | 0.34204 | False 
+    big_s3.jsonl compress:right w3 rider0 | 20.8 | 1.11 | 3.8 | 1.9 | 0.45404 | False 
+    big_s3.jsonl compress:left w3 rider0 | 20.6 | 1.13 | 5.1 | 1.9333 | 0.4158 | False 
+    big_s1.jsonl compress:straight w5 rider0 | 6.4 | 1.15 | 1.5 | 1.0333 | 0.50538 | False 
+
+## 3.6x Part 2 ride (36 Big Compress, shared plans): 36 rides that stood, 22 separations
+
+causes (labels where given): balance 10, wave 12
+separation / cause: balance/balance 10, balance/wave 12
+balance separations read: 10; the last attached frame: reserve 0 on 7, > 0 on 3; capture margin 0 on 7; beyond on 7; limit named {'margin': 10}
+falls with reserve > 0 at the last attached frame:
+  big_s1.jsonl compress:left w6 tS 4.5: res 0.03132 mg 0.0313 gr 0.7079 kn 0.7988 lim margin bey 0 wp 1 fz 0 prev mg 0.064 -> one frame on -0.0014
+  big_s1.jsonl compress:right w6 tS 3.7: res 0.03292 mg 0.0329 gr 0.7874 kn 0.8134 lim margin bey 0 wp 0 fz 0 prev mg 0.1029 -> one frame on -0.0371
+  big_s1.jsonl compress:left w11 tS 4.9667: res 0.02037 mg 0.0204 gr 0.3899 kn 0.8426 lim margin bey 0 wp 1 fz 0 prev mg 0.0895 -> one frame on -0.0487
+  of these 3: the margin carried one frame at its rate reaches 0 on 3; the feet light (frozen) on 0; neither on 0
+other separations (label cause): last attached reserve wave:0.02313, wave:0, wave:0, wave:0, wave:0, wave:0, wave:0.25965, wave:0, wave:0.0446, wave:0, wave:0, wave:0
+  of which reserve > 0: 3 of 12
+lowest reserve in the last 0.1 s before a balance fall: all not all 0; max 0.03292
+rides that never separate with the reserve at 0 on some frame: 8 of 14; frames at 0 in all 73; longest run 13 frames (0.217 s)
+standing frames (on >= 0.5 s more): 6701 frames; |bank| >= 45 deg on 48, >= 55 deg on 4 (at the 70 deg MAX_BANK clamp 0); felt load >= 1.4 g on 240, >= 1.74 g on 77; max 2.36 g; body off the felt vertical: median 0.8, 99th pct 11.6, max 20.9 deg
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    big_s1.jsonl compress:right w11 rider0 | 55.3 | 1.50 | 10.7 | 2.5167 | 0 | True balance
+    big_s1.jsonl compress:left w5 rider0 | 53.1 | 1.71 | 13.5 | 2.4667 | 0 | False 
+    big_s2.jsonl compress:left w15 rider0 | 45.5 | 1.25 | 13.2 | 2.4 | 0.09527 | False 
+    big_s1.jsonl compress:right w5 rider0 | 44.3 | 1.18 | 12.8 | 2.4 | 0.26044 | False 
+    big_s3.jsonl compress:right w9 rider0 | 44.2 | 1.23 | 10.2 | 2.4667 | 0.16384 | False 
+    big_s1.jsonl compress:left w6 rider0 | 42.7 | 1.20 | 9.7 | 2.4167 | 0.26148 | True balance
+rides that never separate: 4219 frames; |bank| >= 45 deg on 29, >= 55 deg on 0 (at the 70 deg MAX_BANK clamp 0); felt load >= 1.4 g on 159, >= 1.74 g on 59; max 1.95 g; body off the felt vertical: median 0.9, 99th pct 12.6, max 20.9 deg
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    big_s1.jsonl compress:left w5 rider0 | 53.1 | 1.71 | 13.5 | 2.4667 | 0 | False 
+    big_s2.jsonl compress:left w15 rider0 | 45.5 | 1.25 | 13.2 | 2.4 | 0.09527 | False 
+    big_s1.jsonl compress:right w5 rider0 | 44.3 | 1.18 | 12.8 | 2.4 | 0.26044 | False 
+    big_s3.jsonl compress:right w9 rider0 | 44.2 | 1.23 | 10.2 | 2.4667 | 0.16384 | False 
+    big_s2.jsonl compress:left w6 rider0 | 42.4 | 1.12 | 11.2 | 2.3833 | 0.31685 | False 
+    big_s2.jsonl compress:right w10 rider0 | 38.9 | 1.15 | 5.9 | 2.2833 | 0.1838 | False 
+Compress rides that never separate: 4219 frames; |bank| >= 45 deg on 29, >= 55 deg on 0 (at the 70 deg MAX_BANK clamp 0); felt load >= 1.4 g on 159, >= 1.74 g on 59; max 1.95 g; body off the felt vertical: median 0.9, 99th pct 12.6, max 20.9 deg
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    big_s1.jsonl compress:left w5 rider0 | 53.1 | 1.71 | 13.5 | 2.4667 | 0 | False 
+    big_s2.jsonl compress:left w15 rider0 | 45.5 | 1.25 | 13.2 | 2.4 | 0.09527 | False 
+    big_s1.jsonl compress:right w5 rider0 | 44.3 | 1.18 | 12.8 | 2.4 | 0.26044 | False 
+    big_s3.jsonl compress:right w9 rider0 | 44.2 | 1.23 | 10.2 | 2.4667 | 0.16384 | False 
+    big_s2.jsonl compress:left w6 rider0 | 42.4 | 1.12 | 11.2 | 2.3833 | 0.31685 | False 
+    big_s2.jsonl compress:right w10 rider0 | 38.9 | 1.15 | 5.9 | 2.2833 | 0.1838 | False 
+
+## 3.6x replays (the 10 best plans; their controls are 3.6j off rides): 12 rides that stood, 0 separations
+
+causes (labels where given): 
+separation / cause: 
+balance separations read: 0; the last attached frame: reserve 0 on 0, > 0 on 0; capture margin 0 on 0; beyond on 0; limit named {}
+rides that never separate with the reserve at 0 on some frame: 10 of 12; frames at 0 in all 91; longest run 15 frames (0.250 s)
+standing frames (on >= 0.5 s more): 3609 frames; |bank| >= 45 deg on 140, >= 55 deg on 32 (at the 70 deg MAX_BANK clamp 8)
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    s2w6.jsonl compress:left w6 rider0 | 66.6 | - | - | 4.1333 | 0.11926 | False 
+    s1w11.jsonl compress:right w11 rider1 | 63.2 | - | - | 5 | 0 | False 
+    s1w5.jsonl crouch:left w5 rider0 | 60.1 | - | - | 2.35 | 0.184 | False 
+    s1w5.jsonl crouch:right w5 rider0 | 55.5 | - | - | 1.8667 | 0.1267 | False 
+    s1w5.jsonl compress:right w5 rider0 | 50.6 | - | - | 5.0167 | 0.20404 | False 
+    s1w5.jsonl compress:left w5 rider0 | 49.9 | - | - | 2.0667 | 0.23927 | False 
+rides that never separate: 3609 frames; |bank| >= 45 deg on 140, >= 55 deg on 32 (at the 70 deg MAX_BANK clamp 8)
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    s2w6.jsonl compress:left w6 rider0 | 66.6 | - | - | 4.1333 | 0.11926 | False 
+    s1w11.jsonl compress:right w11 rider1 | 63.2 | - | - | 5 | 0 | False 
+    s1w5.jsonl crouch:left w5 rider0 | 60.1 | - | - | 2.35 | 0.184 | False 
+    s1w5.jsonl crouch:right w5 rider0 | 55.5 | - | - | 1.8667 | 0.1267 | False 
+    s1w5.jsonl compress:right w5 rider0 | 50.6 | - | - | 5.0167 | 0.20404 | False 
+    s1w5.jsonl compress:left w5 rider0 | 49.9 | - | - | 2.0667 | 0.23927 | False 
+Compress rides that never separate: 3007 frames; |bank| >= 45 deg on 88, >= 55 deg on 15 (at the 70 deg MAX_BANK clamp 8)
+  deepest per ride below the clamp (top 6): ride | |bank| deg | felt g | off felt deg | tS | reserve | fell later
+    s2w6.jsonl compress:left w6 rider0 | 66.6 | - | - | 4.1333 | 0.11926 | False 
+    s1w11.jsonl compress:right w11 rider1 | 63.2 | - | - | 5 | 0 | False 
+    s1w5.jsonl compress:right w5 rider0 | 50.6 | - | - | 5.0167 | 0.20404 | False 
+    s1w5.jsonl compress:left w5 rider0 | 49.9 | - | - | 2.0667 | 0.23927 | False 
+    s2w10.jsonl compress:right w10 rider0 | 44.4 | - | - | 1.8667 | 0 | False 
+    s3w3.jsonl compress:left w3 rider1 | 41.2 | - | - | 2.3167 | 0.33305 | False 

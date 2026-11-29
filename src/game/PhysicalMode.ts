@@ -597,6 +597,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...deepenSwitch(),
     // `?armCarry=on|rest`: the arm carriage channel — the drawn standing hands get a height, a spread and a left/right of their own, answering the player's own stick and never leg depth (both depth links are refuted by the footage): both hands low and in at rest, the lead hand down at the rail with the rear arm up and back at a turn's load, the rear arm overhead on a hard ask only, fast up and slow back; `rest` is the rest carriage alone (step 3.5g, rows 4, 5 and 15 of `engine-target.md`; drawing only, no force, no clock), opt-in, to ride.
     ...armCarrySwitch(),
+    // `?flows=three`: Vicente's three-flow surfer, part 1 (step 3.6z, `docs/research/stability/three-flow/`): the surfer's reactions drawn only (the arms from the plan's asked lean, the lead hand at the water, the brace from the judge's reserve, the head looking into the plan's turn and the trunk folding with the turn) and the plan's way in with the shipped library, which is empty, so the movement is today's; opt-in, to ride.
+    ...flowsSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1360,6 +1362,18 @@ export function armCarrySwitch(search?: string): { armCarry?: 'on' | 'rest' } {
 }
 
 /**
+ * The `?flows=three` dev switch (`SurfZoneConfig.flows`, step 3.6z; `docs/research/stability/three-flow/`): opt-in,
+ * Vicente's three-flow surfer, part 1. His flow 3, the reactions, drawn only: `AttachedRider`'s arm carriage driven by the
+ * plan's asked lean, the lead hand at the water, the arms' brace from the judge's reserve, and on the rig the head and
+ * body led into the plan's turn (`RIG_SWITCHES.turnLead` reading the snapshot's `look`) with the trunk folding with the
+ * turn (`turnTrunk: 'lean'`). His flow 1's way in: the planner, with the shipped library, which is empty. His flow 2, the
+ * judge, unchanged. Anything else, and an online room, today's surfer.
+ */
+export function flowsSwitch(search?: string): { flows?: 'three' } {
+  return devParam('flows', search)?.trim().toLowerCase() === 'three' ? { flows: 'three' } : {};
+}
+
+/**
  * The `?trunk=mass` dev switch (`SurfZoneConfig.trunk`, step 3.5h; rows 1 and 2 of
  * `docs/research/new-rider/3.5/engine-target.md`): opt-in, **the trunk's fold moves the body's mass, and the drawn
  * trunk stops being a function of leg depth.**
@@ -1922,6 +1936,8 @@ export class PhysicalMode {
   private readonly riderState = createRiderVisualState();
   /** `?duckDrawn=old`: the two-body duck-dive drawn as before duck-drawn (`duckDrawnOld`). */
   private readonly duckDrawnOld = duckDrawnOld();
+  /** `?flows=three` (step 3.6z): the rig's lead reads the plan's look (`RiderVisualState.look`), drawn only. */
+  private readonly flowsThree: boolean;
   /** How the rider's board moves, for the drawn body (Part B). */
   private readonly riderMotion = new RiderMotion();
   /** The snapshots the board, rider and camera target are drawn between, and the arrays drawn this frame. */
@@ -2054,6 +2070,9 @@ export class PhysicalMode {
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
+    // `?flows=three` (step 3.6z): the head and body led into the plan's turn and the trunk folding with it, drawn only.
+    this.flowsThree = flowsSwitch().flows === 'three';
+    if (this.flowsThree) Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'lean' });
     // `?rider=new` (step 3.2e): the new surfer's twist turns the hips by all of it (`RIG_SWITCHES.twistHips`).
     RIG_SWITCHES.twistHips = riderSwitch().rider === 'new' ? 'whole' : undefined;
     this.scene = scene;
@@ -2444,7 +2463,8 @@ export class PhysicalMode {
       // drawn fall's shape), and the player's stance (the leash's hand).
       this.riderState.separation = status.ride?.separation;
       this.riderState.stance = this.stance ?? 'regular';
-      this.riderState.steer = this.steerSent;
+      // `?flows=three` (step 3.6z): the rig's lead reads the plan's look from the snapshot in place of the raw stick.
+      this.riderState.steer = this.flowsThree ? this.riderState.look : this.steerSent;
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,

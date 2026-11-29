@@ -15,7 +15,9 @@ import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, ride
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, StandingBody, kneeStrength } from './standingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
-import type { PlannedTurn } from './plannedTurn';
+import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
+import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, type PlanLibrary } from './threeFlow';
+import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
@@ -1587,6 +1589,22 @@ export interface AttachedRiderOptions {
    */
   armCarry?: 'on' | 'rest';
   /**
+   * **Vicente's three-flow surfer, part 1** (step 3.6z, `?flows=three`; `threeFlow.ts`,
+   * `docs/research/stability/three-flow/`). Off by default and pinned off online. With it:
+   * - **the reactions** (his flow 3), drawn only: the arm carriage driven by the plan's asked lean (the stick's eased
+   *   lean until a plan runs), the lead hand at the water when the chest is within the arm's reach of it, the arms out
+   *   wide as the judge's reserve runs low, and the head's look (the snapshot's `look`, which the rig's `turnLead` reads
+   *   in place of the raw stick). They write nothing the physics reads;
+   * - **the plan's way in** (his flow 1): on the stick's first control tick past STEER_DEADBAND, a plan chosen from
+   *   `planLibrary` (the shipped `threeFlowLibrary.json`, empty) by `choosePlan`, ridden through 3.6x's `plannedTurn`
+   *   hook. With an empty library no plan is chosen and the movement is today's, bit for bit;
+   * - **the judge** (his flow 2) is unchanged: it reads the physical state and feeds no command, reference or gain
+   *   (`docs/research/stability/three-flow/README.md` Part A).
+   */
+  flows?: 'three';
+  /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
+  planLibrary?: PlanLibrary;
+  /**
    * **The trunk's fold moves the body's mass** (step 3.5h, rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`),
    * opt-in: 'mass' turns the hip rotor's own parts - the torso, the head and both arms, which is what
    * `HIP_PITCH_INERTIA`'s 8 kg.m2 is a model of - about the **physical pelvis** (part 0) by
@@ -2437,6 +2455,28 @@ export class AttachedRider {
    */
   private readonly armCarry: 'on' | 'rest' | undefined;
   private readonly carriage = createArmCarriage();
+  /** Step 3.6z (`flows: 'three'`): the switch, the reactions (drawing only), and the planner's library and its state. */
+  private readonly flows: boolean;
+  private readonly reactionState = createReactions();
+  private readonly planLibrary: PlanLibrary | undefined;
+  /** The lean the balance was asked on the latest control tick (the plan's total, or `leanAsked`), rad; and the full stick's ask. */
+  private flowLean = 0;
+  private flowFull = 0;
+  /** Whether this press of the stick has had its chance at a plan, and whether `plannedTurn` is the planner's own. */
+  private flowPressed = false;
+  private flowOwned = false;
+  /** Step 3.6z, for probes: the library entry the planner chose on the latest press (its id), or undefined. */
+  planChosen: string | undefined = undefined;
+  private readonly flowChest = new Vector3();
+  private readonly flowFoot = new Vector3();
+  private readonly flowAcross = new Vector3();
+  /** Step 3.6z: `renderPoint`'s own scratch for the hand at the water (drawing only). */
+  private readonly handReach = new Vector3();
+  /**
+   * Step 3.6z (Part A), read-only: which of `endStep`'s tests separated the rider — `'capture'` (`human.fallen`),
+   * `'sway'`, `'posture'` (RECOVERABLE_ERROR with a limit) or `'flight'` (MAX_FLIGHT) — or undefined. Nothing reads it.
+   */
+  fallTest: 'capture' | 'sway' | 'posture' | 'flight' | undefined = undefined;
   private readonly armPlace: ArmPlace = { out: 0, lift: 0, across: 0 };
   private readonly armUp = new Vector3();
   private readonly armAcross = new Vector3();
@@ -2890,6 +2930,8 @@ export class AttachedRider {
     this.stanceDeepRow = options.stanceDeep !== 'off';
     this.deepens = options.deepen === 'on';
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
+    this.flows = options.flows === 'three';
+    this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
     this.yawScale = options.yawInertiaScale ?? 1;
@@ -3341,6 +3383,15 @@ export class AttachedRider {
     this.rawMargin = 1;
     // Step 3.5g: a new mount starts with the arms at rest and no rail chosen (drawing only).
     resetArmCarriage(this.carriage);
+    // Step 3.6z: no reactions and no planner's plan carried over (drawing only, and the planner's latch).
+    resetReactions(this.reactionState);
+    this.flowLean = 0;
+    this.flowFull = 0;
+    this.flowPressed = false;
+    if (this.flowOwned) this.plannedTurn = undefined;
+    this.flowOwned = false;
+    this.planChosen = undefined;
+    this.fallTest = undefined;
     this.contact.weight = Number.NaN;
     this.standingLine = undefined;
     this.standingHold = 0;
@@ -3467,6 +3518,26 @@ export class AttachedRider {
       // `armCarriage.ts` has the measurement that decided that (this rider's margin sits near a half through a turn,
       // so a margin-gated carriage would have been 7-13 % present in a median turn frame). **Drawing only**: the arm
       // PART has not moved, so the CoM, the inertias and every force are exactly what they were.
+      // Step 3.6z (`flows`, his flow 3): the reactions, drawn only. The carriage as `armCarry`'s, driven by the plan's asked
+      // lean; the arms' alarm read from the judge's reserve (`brace`) in place of the old rider's margin; and the lead
+      // hand toward the water's plane under the chest, on the side the body leans over, as far as the arm reaches.
+      if (this.flows && this.phase === 'standing') {
+        const r = this.reactionState;
+        const lead = (index === 3) === (this.stance === 'regular');
+        const place = armCarriagePlace(r.carriage, lead, this.armPlace);
+        out.add(this.scratch2.copy(out).sub(this.partPosition(1, this.target)).multiplyScalar(ARM_SPREAD + ARM_ALARM * r.brace + place.out - ARM_SPREAD));
+        out.addScaledVector(this.armUp.set(0, 1, 0).applyQuaternion(board.orientation), place.lift);
+        out.addScaledVector(this.armAcross.set(1, 0, 0).applyQuaternion(board.orientation), place.across);
+        this.turned(this.swung(index, out, SWING_DRAWN_CHEST));
+        if (lead && r.touch > 0) {
+          const chest = this.partPosition(1, this.handReach);
+          const height = this.scratch2.subVectors(chest, board.position).dot(this.waterUp);
+          // The foot of the chest on the water's plane, or as far toward it as the arm reaches.
+          chest.addScaledVector(this.waterUp, -Math.max(0, Math.min(height, FLOW_ARM_REACH)));
+          out.lerp(chest, Math.min(1, r.touch));
+        }
+        return out;
+      }
       if (this.armCarry && this.phase === 'standing') {
         const lead = (index === 3) === (this.stance === 'regular');
         const place = armCarriagePlace(this.carriage, lead, this.armPlace);
@@ -3989,6 +4060,8 @@ export class AttachedRider {
     const wantOwn = this.steer * railRange + HAND_BEND * this.handBend * HOLD_BANK;
     // Step 3.6x (a probe's plan only): the full stick's own ask now, the bound on the plan's total lean.
     if (this.plannedTurn) this.planLeanBound = Math.min(most, railRange);
+    // Step 3.6z (`flows`): the full stick's ask now, read by the reactions only.
+    if (this.flows) this.flowFull = Math.min(most, railRange);
     if (this.predictive) {
       // The new surfer's balance by prediction (step 3.2e): the lean the player asks (the steer, the hand) is its
       // reference, eased as the bank's. The line held on its own (`holdLine`, a heading loop of the old rider's) is left
@@ -4207,7 +4280,11 @@ export class AttachedRider {
       // part, on this tick. With no plan these are the lean and twist asked, and nothing else is touched, bit for bit.
       let leanIn = this.leanAsked;
       let twistIn = this.twistAsked;
+      // Step 3.6z (`flows`): the planner's own plan ends once its window is over and the stick is back inside the
+      // deadband, so the next press chooses again. Without a library entry it never set one, and nothing happens here.
+      if (this.flows) this.flowRelease();
       if (this.plannedTurn) [leanIn, twistIn] = this.planTick(this.plannedTurn);
+      if (this.flows) this.flowLean = leanIn;
       const u = this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -4215,6 +4292,10 @@ export class AttachedRider {
         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
         : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
+      // Step 3.6z (`flows`): on the stick's first tick past the deadband, the planner chooses from the library on what the
+      // controller had on this tick. A plan's parts are all 0 at τ = 0, so latched now it rides exactly as 3.6x's hook
+      // latched on this tick would. With an empty library nothing is chosen and nothing is set.
+      if (this.flows) this.flowChoose(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, rail, faceTilt, faceSense);
       this.schedRail = rail;
       this.schedTilt = this.faceTrim ? faceSense : faceTilt;
       this.heldAnkleRaw = -this.predictor.raw[0];
@@ -4244,6 +4325,68 @@ export class AttachedRider {
    * today's own ask where that is larger, and the total twist asked within TWIST_BODY_RANGE; a part that is 0 adds
    * nothing and clamps nothing.
    */
+  private flowRelease(): void {
+    const inside = Math.abs(this.steer) <= STEER_DEADBAND;
+    if (this.flowOwned && this.plannedTurn && this.plannedTurn.ticks >= 0 && this.plannedTurn.ticks * CONTROL_STEP >= PLAN_SPAN && inside) {
+      this.plannedTurn = undefined;
+      this.flowOwned = false;
+    }
+    if (inside && !this.flowOwned) this.flowPressed = false;
+  }
+
+  /** Step 3.6z: the planner's choice on the stick's first tick past the deadband (`threeFlow.ts` `choosePlan`). */
+  private flowChoose(sense: readonly number[], speed: number, depth: number, rail: number, tilt: number, face: number): void {
+    if (this.flowPressed || this.plannedTurn || Math.abs(this.steer) <= STEER_DEADBAND) return;
+    this.flowPressed = true;
+    const library = this.planLibrary;
+    if (!library || library.entries.length === 0) return;
+    const side = Math.sign(this.steer);
+    const entry = choosePlan(library, side, { sense, estimate: this.predictor.estimateNow, speed, depth, rail, tilt, face });
+    if (!entry) return;
+    const plan = new PlannedTurn(entry.plan);
+    // As `planTick` would have left it on this tick: its clock started (τ = 0 ridden, all parts 0) and its side latched.
+    plan.ticks = 1;
+    plan.side = side;
+    this.plannedTurn = plan;
+    this.flowOwned = true;
+    this.planChosen = entry.id;
+  }
+
+  /**
+   * Step 3.6z (`flows`), drawing only: one substep of the reactions, from the plan's asked lean, the judge's reserve and
+   * how near the chest is to the water's plane on the side the body leans over. Reads state; writes `reactionState` only.
+   */
+  private flowReact(h: number, board: BoardBody): void {
+    const standing = this.phase === 'standing' && this.attached && this.upright;
+    let gap = Number.POSITIVE_INFINITY;
+    let inside = 0;
+    if (standing) {
+      // The chest (part 1, which no leg fold moves), as `partPosition` places it, in this method's own scratch.
+      const i = 1 * 3;
+      const chest = this.flowChest.set(this.parts[i], this.parts[i + 1], this.parts[i + 2]).sub(this.localCenter).applyQuaternion(this.orientation).add(this.position);
+      // The water's plane: through the board's centre, square to the water's own normal under it (`waterUp`).
+      const off = this.flowFoot.subVectors(chest, board.position);
+      const height = off.dot(this.waterUp);
+      gap = height - FLOW_ARM_REACH;
+      // The side the chest leans over, across the board, off the water's normal.
+      off.addScaledVector(this.waterUp, -height);
+      const across = off.dot(this.flowAcross.set(1, 0, 0).applyQuaternion(board.orientation));
+      inside = Math.abs(across) > 0.05 ? Math.sign(across) : 0;
+    }
+    const full = this.flowFull > 1e-6 ? this.flowFull : RAIL_RANGE;
+    stepReactions(this.reactionState, h, { standing, ask: this.flowLean / full, reserve: this.balanceReserve, gap, inside });
+  }
+
+  /** Step 3.6z: the reactions' state, for the tests and the probes. Zeros off the switch. */
+  get reactions(): { readonly touch: number; readonly touchSide: number; readonly brace: number; readonly look: number; readonly carriage: { readonly reach: number; readonly over: number } } {
+    return this.reactionState;
+  }
+
+  /** Step 3.6z: the head's look, −1 to 1 in the stick's signs, for the snapshot (the rig's `turnLead`); 0 off the switch. */
+  get flowLook(): number {
+    return this.flows ? this.reactionState.look : 0;
+  }
+
   private planTick(plan: PlannedTurn): [number, number] {
     const planned = this.predictor.planned;
     planned[0] = 0; planned[1] = 0;
@@ -5581,6 +5724,8 @@ export class AttachedRider {
     // Step 3.5g: the arm carriage follows the player's own stick (`armCarry`), fast up and slow back. **Drawing only**:
     // nothing below this line reads `carriage`, no part mass moves and no force is added. Off the switch it does not run.
     if (this.armCarry) stepArmCarriage(this.carriage, h, this.steer, this.phase === 'standing' && this.attached, this.armCarry === 'rest');
+    // Step 3.6z (`flows`): the reactions, drawing only. Nothing in the physics reads `reactionState`.
+    if (this.flows) this.flowReact(h, board);
     const felt = this.contact;
     if (this.agile) {
       // The legs' split moves the feet's shares past the line of force's.
@@ -5669,10 +5814,11 @@ export class AttachedRider {
     if (free) this.captureStep(h, board, substepLoad);
     else this.pairFresh = true;
     // Pushed too far off the posture, swayed past recovery, or airborne too long: the rider lets go of the board.
-    if (this.flightTime > MAX_FLIGHT) this.separate('lost board');
-    else if (free && this.human.fallen) this.separate(this.limit === 'slip' ? 'foot slip' : 'balance');
-    else if (this.upright && Math.hypot(this.sway.x, this.sway.z) > RECOVERABLE_ERROR) this.separate('balance');
-    else if (this.postureError > RECOVERABLE_ERROR && this.limit !== 'none') this.separate(SEPARATION[this.dominantLimit()]);
+    // Step 3.6z (Part A): `fallTest` names which test it was, for the probes; nothing reads it.
+    if (this.flightTime > MAX_FLIGHT) { this.fallTest = 'flight'; this.separate('lost board'); }
+    else if (free && this.human.fallen) { this.fallTest = 'capture'; this.separate(this.limit === 'slip' ? 'foot slip' : 'balance'); }
+    else if (this.upright && Math.hypot(this.sway.x, this.sway.z) > RECOVERABLE_ERROR) { this.fallTest = 'sway'; this.separate('balance'); }
+    else if (this.postureError > RECOVERABLE_ERROR && this.limit !== 'none') { this.fallTest = 'posture'; this.separate(SEPARATION[this.dominantLimit()]); }
   }
 
   /**

@@ -1864,6 +1864,10 @@ export class PredictiveController {
   private readonly commands: number[][] = [];
   /** The estimate of the state `steps` ticks ago (and the bias). */
   private estimate: number[] = [];
+  /** Step 3.6z (read-only): the filter's estimate as the latest tick left it (the three-flow planner's features). */
+  get estimateNow(): readonly number[] {
+    return this.estimate;
+  }
   /** The blended design (scratch, refilled each tick). */
   private blendedDesign?: Design;
   /**

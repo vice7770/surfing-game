@@ -414,6 +414,13 @@ export interface SurfZoneConfig {
    */
   armCarry?: 'on' | 'rest';
   /**
+   * Step 3.6z (`RideSessionOptions.flows`; `docs/research/stability/three-flow/`): Vicente's three-flow surfer, part 1 —
+   * the reactions drawn only (the arms from the plan's asked lean, the lead hand at the water, the brace from the judge's
+   * reserve, the head's look) and the plan's way in with an empty library. The `?flows=three` dev switch, opt-in, to
+   * ride, and pinned off in the online rooms.
+   */
+  flows?: 'three';
+  /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,
    * `AttachedRiderOptions.trunk`, `RIG_SWITCHES.trunk`). The new surfer's hip rotor turns the mass model's own
