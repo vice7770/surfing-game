@@ -363,3 +363,35 @@ Each cell: the paired mean against off ± its standard error (n; up / down), tow
   Compress, 24.1 against 12.5 in Crouch). The steady turn's twist feed-forward returns in one tick (§0.1).
 - During the steer B′ is B in every quantity (the board's slip −0.90° / −0.91°, the aim's −0.50° / −0.45°, the peak bank
   39.6° / 38.4° against the 50° asked, the ankle at its range 4.2 % / 11.8 %).
+
+## 5. B′'s full report (his address; `stability-report.mjs --mode full --jobs 3 --ride-bundle probe.mjs`)
+
+07:45:55–08:24:54 UTC, 39.0 min, exit 1 (`results/report-full-Bp.md`; each ride from its own rows in
+`results/regress-full-Bp.md`, 3.6u's `regress.py` with 3.6u's switch-off full report beside).
+
+**17 regressed rides (20 lines), 39 improvement lines, 6 other changes. Line 1 fails.** They are **the same 17 rides as
+B's full report** (3.6u §5.3), none added and none removed; 118 of 227 ride lines are identical to the baseline (the 110
+standing-tall and Snap rides and 8 his-way rides, as B's and C's), and 173 of 227 are identical to B's full report. Big:
+73 balance falls against B's 76, 29 lasting rides against 26; Medium and the test wave as B's.
+
+| ride | why (the standing rule) | what the rows say |
+| --- | --- | --- |
+| `big:s1:w6:compress:right` | balance fall 4.65 → 2.68 s | 0.68 s after the steer (B: 2.58 s); the body at 52° in the steer (50° asked); the knees' reserve at 0 at tS 1.98, the release |
+| `big:s1:w11:crouch:left` | lasted, now falls at 3.15 s | 1.15 s after the steer (B: 2.92 s); 42°; the knees at 0 at 2.37 s |
+| `big:s1:w11:crouch:right` | balance fall 4.68 → 2.57 s | 0.57 s after the steer (B: 3.43 s, **sooner** under B′); 52°; the knees at 0 at 2.08 s |
+| `big:s1:w11:compress:left` | balance fall 3.77 → 2.77 s | 0.77 s after the steer (B: 2.67 s); 51°; the knees at 0 at 2.03 s |
+| `big:s1:w11:compress:right` | lasted, now falls at 2.85 s; lowest 0.242 → 0.000 | 0.85 s after the steer (B: 3.35 s, sooner under B′); 50°; the knees at 0 at 2.02 s |
+| `big:s2:w6:crouch:right` | lasted, now falls at 4.40 s | 2.40 s after the steer (B: 3.93 s); 44°; the knees at 0 at 0.63 s in off too |
+| `big:s2:w6:compress:right` | lasted, now falls at 2.60 s; lowest 0.265 → 0.000 | 0.60 s after the steer, as B's; 53°; the knees at 0 at 2.22 s |
+| `big:s2:w15:compress:left` | balance fall 2.55 → 1.77 s | **in the steer**, the design rail at the cap; identical to B's (the steer is B's) |
+| `big:s2:w15:compress:right` | lowest reserve 0.187 → 0.000 | now lasts (B fell at 4.15 s); the knees at 0 at 2.18 s, the release |
+| `big:s3:w3:crouch:left`, `big:s3:w3:compress:left` | lasted, now fall at 4.22 and 3.40 s (whitewater); lowest 0.350 → 0.006 on the second | in whitewater, as B's (4.25, 3.45 s) and C's |
+| `med:s1:w6:hisway`, `med:s2:w11:hisway`, `med:s3:w5:hisway` | lasted, now fall at 4.33, 4.50, 4.52 s | B's and C's, frame for frame (straight: no lean asked, so neither the share nor its end acts); the deep picture's straight ride, C's cost |
+| `tw-ride:compress:straight`, `tw-ride:hisway`, `tw-ride:crouch:straight` | balance falls 4.82 → 1.45, 4.82 → 1.45, 4.50 → 1.50 s | B's and C's, the same (the placed start beyond recovery at 0.32 s in both builds) |
+
+- **What they have in common:** 6 of the 17 are the calm straight ride's own (C's, no lean asked); 2 are whitewater;
+  1 falls in the steer (B's, identical); the other 8 are deep turns that fall after the steer, and on 7 of them the knees'
+  reserve reaches 0 at tS 1.98–2.37, at the release, with the body at the lean asked (50–53°) on 5. Ending the share at the
+  release does not reach these rides: the knees are spent by the time the stick centres, and on 2 of them
+  (`big:s1:w11:crouch:right`, `big:s1:w11:compress:right`) the fall comes sooner than under B (by 0.86 and 0.50 s).
+- `big:s2:w16:crouch:left`, the null floor's edge ride, is not among them (it was not in B's either).
