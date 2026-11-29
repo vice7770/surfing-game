@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 11, 2026-11-29: 3.6s (the slip in the aim cannot be fixed on
-     its own; the aim's slip in the steer corrected to about three times the board's); after versions 10 (3.6r), 9 (3.6q), 8 (3.6p) and 7 (3.6m-3.6o). -->
+     Function lines are from claude/turn-entry a1f22e33. Version 12, 2026-11-29: 3.6t (the validated picture calms the straight
+     ride in the game; the turn is no faster); after versions 11 (3.6s), 10 (3.6r), 9 (3.6q), 8 (3.6p) and 7 (3.6m-3.6o). -->
 <title>How the Surfer Moves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
@@ -191,7 +191,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
   <div class="eyebrow">Breakline, the new surfer</div>
   <h1>How the Surfer Moves</h1>
   <p class="lead">On every game tick the controller's input goes into the ride session. The board, the rider and the water are then solved together in small substeps. In each one, the rider's balance chooses two commands, the ankle's rest angle and the upper body's twist torque. It chooses them from what it sensed 0.1 s ago and from its own picture of the board. The water, the fins and those two torques move the board, and a capture-point test decides whether the rider can still stay up.</p>
-  <p class="small prose">The new surfer (<code>rider=new</code>) on your address. Line numbers are from <code>claude/turn-entry</code> <code>a1f22e33</code>, the build on port 5177. With its switches off it rides like the earlier builds. Updated 2026-11-27 with Codex's review (consult log <code>49ec95f2</code>), 3.6j's result (<code>7e0d00fd</code>) and 3.6k's water check (<code>715eadda</code>). Corrected 2026-11-28: the rail comes in slowly, it does not stop at 17–20° (<code>59f74e5a</code>). Updated 2026-11-28 with 3.6l's result (<code>claude/lean-speed</code> <code>47d60a57</code>, reviewed in <code>7c1f4198</code>). Updated again 2026-11-28 with 3.6m, 3.6n and 3.6o, all reviewed (consult log <code>cbb4bd32</code>, <code>52c9566a</code>, <code>a2c36065</code>). Updated again with 3.6p (<code>179144ba</code>) 3.6q (<code>70a458bc</code>) and 3.6r (<code>b295f21a</code>). Updated 2026-11-29 with 3.6s (<code>853187e7</code>), which also corrects how much slip the balance aims for. Since then the coordinator plans and runs the rounds itself, at your word (handoff rule 8).</p>
+  <p class="small prose">The new surfer (<code>rider=new</code>) on your address. Line numbers are from <code>claude/turn-entry</code> <code>a1f22e33</code>, the build on port 5177. With its switches off it rides like the earlier builds. Updated 2026-11-27 with Codex's review (consult log <code>49ec95f2</code>), 3.6j's result (<code>7e0d00fd</code>) and 3.6k's water check (<code>715eadda</code>). Corrected 2026-11-28: the rail comes in slowly, it does not stop at 17–20° (<code>59f74e5a</code>). Updated 2026-11-28 with 3.6l's result (<code>claude/lean-speed</code> <code>47d60a57</code>, reviewed in <code>7c1f4198</code>). Updated again 2026-11-28 with 3.6m, 3.6n and 3.6o, all reviewed (consult log <code>cbb4bd32</code>, <code>52c9566a</code>, <code>a2c36065</code>). Updated again with 3.6p (<code>179144ba</code>) 3.6q (<code>70a458bc</code>) and 3.6r (<code>b295f21a</code>). Updated 2026-11-29 with 3.6s (<code>853187e7</code>), which also corrects how much slip the balance aims for, and with 3.6t (<code>claude/deep-picture</code> <code>09b264be</code>, reviewed in <code>90db798f</code>). Since then the coordinator plans and runs the rounds itself, at your word (handoff rule 8).</p>
 </header>
 
 <section aria-labelledby="h-checked">
@@ -366,8 +366,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                 <div class="sb">
                   <div class="chips"><span class="chip">blend()</span></div>
                   <div class="loc">predictiveBalance.ts:1776</div>
-                  <p class="what">The internal model for this speed, stance depth and rail, blended from the 8 nearest designs.</p>
+                  <p class="what">The internal model for this speed, stance depth and rail, blended from the 8 nearest designs. Its rail is the schedule's rail, which follows the lean asked and stops at a 12° cap, not the board's own rail (3.6t).</p>
                 </div>
+              </div>
+
+              <div class="note">The picture's switch acts here and stays off unless asked.
+                <ul>
+                  <li><code>deepPictureMultipliers()</code> (3.6t's <code>?deepPicture=on</code>, on <code>claude/deep-picture</code>, in <code>refitPicture.ts</code>, through <code>multipliedPlantAt()</code>) builds the 0.30 and 0.45 m designs on 3.6n's physical refit riding straight, fading to today's picture by the 12° cap. The 0 and 0.195 m designs stay today's. It calms the straight ride but is not served (consult log <code>0450ea16</code>).</li>
+                </ul>
               </div>
 
               <div class="step">
@@ -672,7 +678,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
-      <h3><span class="badge no">Tested in 3.6m and 3.6n: failed (the gate)</span>B. Fix the balance's picture of the board.</h3>
+      <h3><span class="badge next">Tested: works riding straight (3.6t), not yet in the turn</span>B. Fix the balance's picture of the board.</h3>
       <dl>
         <dt>What changes</dt>
         <dd>The picture is built from the board's own measured response.</dd>
@@ -706,9 +712,17 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li>But the body leans past what you ask: 62° standing tall, where today it leans 36° and you ask 50°. Then it goes over after you let go. 49 rides of the stability report regress.</li>
           <li>The board's slip is the water's: asking for less made it slip more.</li>
           <li>So the aim's slip cannot be fixed on its own. It needs a picture whose own steady turn has the board's slip, and no picture yet has it.</li>
+          <li><span class="small">The share 3.6s tried, a tenth, was the coordinator's error. In the steer the board makes about a third of the slip the aim asks.</span></li>
+        </ul></dd>
+        <dt>What 3.6t found (the 3.6r balance, in the game, Compress and Crouch)</dt>
+        <dd><ul>
+          <li><b>Riding straight, the wobble nearly goes.</b> Two swings after a nudge the board keeps about 12 % of its swing, against 86 % today in Compress.</li>
+          <li><b>Fewer falls in the deep turns:</b> 38 of the bots' 80 against 47, and 16 ride to the end against 9. The ankle and the feet reach their limits about a third as often in Compress.</li>
+          <li><b>The turn is not faster at the start.</b> In the turn the balance is about 90 % today's, because its picture fades to today's by the 12° cap and the schedule's rail sits there through the steer. The gain is the calm board it starts the turn on.</li>
+          <li>It is not served: it misses "no slower turn" in Compress by 0.1° at half a second (a tenth of the noise), and 16 rides do worse while 44 do better, where your rule allows one.</li>
         </ul></dd>
         <dt>Next</dt>
-        <dd>3.6t builds the 3.6r balance in the game for Compress and Crouch, judged by the stability report.</dd>
+        <dd>3.6u turns on that calm board: the same picture in Compress and Crouch only, with the aim's slip at the third the board really makes.</dd>
       </dl>
     </div>
 
@@ -726,7 +740,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
 
   </div>
   <p class="judged small"><b>How any option is judged:</b> behind a switch, off by default; the stability report (falls in the 80 deep turns, ridden your way, and with R2 let go at the steer; no slower turns); and your ride.</p>
-  <p class="closing">3.6j tested A, and it failed: the turn as it ships comes from the balance's aim. 3.6k then found the water turns the board right for its rail. The rail comes in slowly because the balance leans him in slowly, even on its own picture. 3.6l found why: the balance aims at the finished lean at once and brakes its own lean. Every faster design of its kind turned the board further the wrong way first, A2 among them, so nothing was built and nothing changed in the game. You chose B. 3.6m and 3.6n tested it: the fitted pictures predict the board better riding straight, but not on the rail, and no design on them passed. 3.6o found the same with today's picture and new gains. Nothing was built. 3.6p found that the falls after the steer are the steer's swing finishing later: the body is already headed in when the stick centres. Holding the lean back after the steer only made those falls come sooner. 3.6q measured the board on the rail: a rail picture holds in Compress, and in the steer the board slips about a third of what the balance aims for. 3.6r found a balance that holds on both trusted pictures in Compress and Crouch; 3.6t now tests it in the game. 3.6s found the aimed slip cannot be matched to the board's on its own: with less slip and the same turn rate the board turns faster, but the body leans past the ask and goes over.</p>
+  <p class="closing">3.6j tested A, and it failed: the turn as it ships comes from the balance's aim. 3.6k then found the water turns the board right for its rail. The rail comes in slowly because the balance leans him in slowly, even on its own picture. 3.6l found why: the balance aims at the finished lean at once and brakes its own lean. Every faster design of its kind turned the board further the wrong way first, A2 among them, so nothing was built and nothing changed in the game. You chose B. 3.6m and 3.6n tested it: the fitted pictures predict the board better riding straight, but not on the rail, and no design on them passed. 3.6o found the same with today's picture and new gains. Nothing was built. 3.6p found that the falls after the steer are the steer's swing finishing later: the body is already headed in when the stick centres. Holding the lean back after the steer only made those falls come sooner. 3.6q measured the board on the rail: a rail picture holds in Compress, and in the steer the board slips about a third of what the balance aims for. 3.6r found a balance that holds on both trusted pictures in Compress and Crouch. 3.6s found the aimed slip cannot be matched to the board's on its own: with less slip and the same turn rate the board turns faster, but the body leans past the ask and goes over. 3.6t put the 3.6r balance in the game: riding straight the wobble nearly goes and fewer deep turns fall, but the turn is no faster. 3.6u now turns on that calm board.</p>
 </section>
 
 </div>

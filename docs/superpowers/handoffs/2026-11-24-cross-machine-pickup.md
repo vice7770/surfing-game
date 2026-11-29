@@ -4,8 +4,8 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 03:30 UTC.**
-  - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
+- **Status, 2026-11-29, about 03:45 UTC.**
+  - **One surfer round is running: 3.6u.** Every earlier round of the parallel set is done and reviewed (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
       - **No design on it passes 3.6m's gate** (0 of 12). Check 2 fails, and is symmetric; so do check 3 and check 5.
@@ -41,11 +41,21 @@
       - **`filter`** (about 15 600 noise settings) does not reach Compress.
       - **`rail`** fails 0 of 4.
       - **`picture`** (R1 riding straight, fading to today's by the cap) passes checks 1–4 at all 8 deep points, and turns 1–11° further on today's picture. It fails check 5 only at 9.5 m/s, which today's own aim fails too.
-    - **3.6t, the validated picture in the deep stances in the game, is running** (dispatched at about 00:54 UTC; Opus, high). It is on `claude/deep-picture` `dc66f143`.
-      - **The build:** `?deepPicture=on` puts the `picture` arm at the 0.30 m and 0.45 m knots only; standing tall is unchanged.
-      - **The lines:** the standing ones, plus the straight swing damped at least twice as much.
-      - **His ride** would be on port 5179.
-    - **The machine is shared:** at most 8 game processes in all. 3.6m runs at most 3, the others at most 2 each.
+    - **3.6t, the validated picture in the deep stances in the game, is done and reviewed. It is not served.**
+      - The branch is `claude/deep-picture` `09b264be`; the review is README §13, at `90db798f`; the consult log is `0450ea16`.
+      - **It calms the straight ride in the game:** two periods after a nudge the swing keeps 0.12 of its size in Compress against 0.86 (the coordinator's reader; Prony ζ 0.253 against 0.033).
+      - **Fewer falls in the deep turns:** 38 of 80 against 47; 16 rides last against 9.
+      - **It fails line 3 in Compress** by −0.11° at +0.5 s, a tenth of its standard error. The screening counts 16 regressions (44 improvements), so his line 1 would fail too.
+      - **In the turn it is about 90 % today's design,** because the design's rail follows the lean asked and sits at the 12° cap. The gain is the calm straight entry.
+      - **Put to Vicente:** a feel ride of it, and whether his line 1 stays. No change of this size since 3.6h has met it.
+    - **3.6u, the turn on a calm entry, is running** (dispatched at 03:41 UTC; Opus, high). It is on `claude/calm-turn` `34ebd04f`, from `90db798f`.
+      - **The arms**, each acting only under 3.6i's entry mark (standing tall and Snap ride as today):
+        - A `?slipShare=third`: the aim's slip at the board's measured share of 1/3, with today's yaw rate held;
+        - B that, with `?deepPicture=on&deepScope=stance`;
+        - C `?deepPicture=on&deepScope=stance`, the control.
+      - **The order:** a model screen, the controls, the screening with his standing lines, then the full reports (C's in any case).
+      - **His ride** would be on port 5182.
+    - **The machine is shared:** at most 8 game processes in all; 3.6u runs at most 6.
     - **The consult-log entry** is "Three parallel rounds dispatched beside 3.6m" (`5466636e`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
@@ -58,8 +68,8 @@
 
       **Not taken on alone:** Crouch's knee strength (a bound), the water's deep-rail mode (no sourced law, 3.6k) and the wave track.
     - **The budget:**
-      - one builder at a time;
-      - no new round once the weekly limit reaches 80 % (42 % at 19:30 UTC; it resets on 2026-12-01 at 14:00 UTC);
+      - one builder at a time, unless rounds run in parallel under rule 8;
+      - no new round once the weekly limit reaches 80 % (56 % at 03:40 UTC on 2026-11-29; it resets on 2026-12-01 at 14:00 UTC);
       - each builder stops at 80 % of its 5-hour window;
       - a pause with nothing running gets a one-shot resume after the window resets.
   - **Vicente's ride verdict (2026-11-25).**
@@ -349,14 +359,14 @@
         - his ride on port 5177, with a second passing arm on 5178.
       - **If no arm passes,** the round stops. A physical refit would be next, on his word.
       - **Who:** one Opus builder at xhigh. It stops at 80 % of the 5-hour window.
-      - **The living doc** How the Surfer Moves is at version 11, the private page and `docs/research/new-rider/how-the-surfer-moves.html`. It carries 3.6m–3.6s, and corrects the aim's slip in the steer to about three times the board's.
+      - **The living doc** How the Surfer Moves is at version 12, the private page and `docs/research/new-rider/how-the-surfer-moves.html`. It carries 3.6m–3.6t, and corrects the aim's slip in the steer to about three times the board's.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
   - Read the consult log's newest entry before starting anything on the surfer track.
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `853187e7`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `0450ea16`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -440,10 +450,11 @@ Also open:
 | `claude/measured-gains` | `d4efdf57` | 3.6o, done and reviewed: the gate stopped it; no weights pass on 3.6e's fit; `src` unchanged (from `7c1f4198`) |
 | `claude/after-steer` | `c1486cac` | 3.6p, done and reviewed: nothing passes; `?afterSteer=body\|pace` off by default (from `7c1f4198`) |
 | `claude/robust-balance` | `f1f535d8` | 3.6r, done and reviewed: no arm passes; `picture` holds in the deep stances (from `claude/rail-picture` `d27d00e1`) |
-| `claude/deep-picture` | `dc66f143` | 3.6t: the validated picture in the deep stances, in the game; running from the brief (from `f1f535d8`) |
+| `claude/deep-picture` | `90db798f` | 3.6t, done and reviewed: not served (fails line 3 in Compress by noise; 16 screening regressions); `?deepPicture=on` off by default calms the straight ride (from `f1f535d8`) |
+| `claude/calm-turn` | `34ebd04f` | 3.6u: the turn on a calm entry, `?slipShare=third` and `?deepScope=stance`; running from the brief (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
-| `claude/the-record` | `853187e7` | the consult log (verified on the remote 2026-11-29) |
+| `claude/the-record` | `0450ea16` | the consult log (verified on the remote 2026-11-29) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
