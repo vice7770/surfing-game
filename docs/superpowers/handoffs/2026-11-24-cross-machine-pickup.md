@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-28, about 23:20 UTC.**
+- **Status, 2026-11-29, about 00:10 UTC.**
   - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
@@ -31,7 +31,9 @@
       - **The falls:** on the bench, 29 come during the steer and 18 after it; 32 after it pooled.
       - **The cause:** the body is already headed in when the stick centres, on a larger swing. The falls after the steer are the steer's swing finishing later.
       - **Both arms fail:** `?afterSteer=body|pace` gives 34 pooled, where the line is 21 or fewer.
-    - **3.6r, a balance robust to its picture, is planned and starts after the window resets** (23:50 UTC). The brief is `claude/robust-balance` `1a969d2f`.
+    - **3.6r, a balance robust to its picture, is running.** It started at about 00:08 UTC on 2026-11-29, after the window reset, from `claude/robust-balance` `c0f7c529`; the consult log is `689cf623`.
+      - **Check 3 was amended before the start:** no slower lean, no slower turn at +1.0 s, and the first wrong-way swing at most 2° beyond today's. Every faster design since 3.6l swung further the wrong way first.
+      - **A third arm, `rail`,** is added if 3.6q's picture passes its bar.
       - **Arms:**
         - `filter`: the Kalman's noise chosen for robustness across R1 at rail 0 and today's picture on the rail;
         - `picture`: R1 fading to today's at the 12° cap.
@@ -342,14 +344,14 @@
         - his ride on port 5177, with a second passing arm on 5178.
       - **If no arm passes,** the round stops. A physical refit would be next, on his word.
       - **Who:** one Opus builder at xhigh. It stops at 80 % of the 5-hour window.
-      - **The living doc** How the Surfer Moves is at version 7, the private page and `docs/research/new-rider/how-the-surfer-moves.html` (`5f0a3979`). It carries 3.6m, 3.6n and 3.6o.
+      - **The living doc** How the Surfer Moves is at version 8, the private page and `docs/research/new-rider/how-the-surfer-moves.html` (`8b0f7335`). It carries 3.6m–3.6p.
   - The coordinator's reviews are in the consult log.
   - The reset hold below no longer applies. On 2026-11-25 the account read 3 % of its weekly limit, with extra usage disabled.
   - Read the consult log's newest entry before starting anything on the surfer track.
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `179144ba`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `689cf623`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -432,9 +434,9 @@ Also open:
 | `claude/physical-refit` | `9cacc2df` | 3.6n, done and reviewed: R1 passes the held-out bar on fresh seeds; no design on it passes 3.6m's gate; model-only (from `7c1f4198`) |
 | `claude/measured-gains` | `d4efdf57` | 3.6o, done and reviewed: the gate stopped it; no weights pass on 3.6e's fit; `src` unchanged (from `7c1f4198`) |
 | `claude/after-steer` | `c1486cac` | 3.6p, done and reviewed: nothing passes; `?afterSteer=body|pace` off by default (from `7c1f4198`) |
-| `claude/robust-balance` | `1a969d2f` | 3.6r: a balance robust to its picture, the brief only; starts after the window resets (from `claude/rail-picture` `d27d00e1`) |
+| `claude/robust-balance` | `c0f7c529` | 3.6r: a balance robust to its picture, running from the brief (from `claude/rail-picture` `d27d00e1`) |
 | `claude/rail-picture` | `d27d00e1` | 3.6q: the board measured on the rail (model-first), running from the brief (from `claude/measured-picture` `f9664840`) |
-| `claude/the-record` | `179144ba` | the consult log (verified on the remote 2026-11-28) |
+| `claude/the-record` | `689cf623` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
