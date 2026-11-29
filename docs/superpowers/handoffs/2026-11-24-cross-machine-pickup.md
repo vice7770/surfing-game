@@ -4,7 +4,15 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 21:10 UTC.**
+- **Status, 2026-11-29, about 21:25 UTC.**
+  - **Two new standing rules from him** (about 21:15 UTC; handoff rules 9 and 10, `fe952fdf`; consult log `fd84cf3b`):
+    - **Rule 9, how a new design passes** ("Half the falls"). It meets four lines, then his ride decides:
+      - on the 36 Big Compress test turns, balance falls drop from 19 to 9 or fewer;
+      - the paired heading median by tS 2.5 is ≥ 0;
+      - no lasting ride is lost;
+      - no stability-report group gets more balance falls than today.
+    - **Rule 10, #215** ("Yes, stick sets the turn"). His stick says where and how hard to turn, and a planner may decide how the body leans and twists.
+  - **"How the Surfer Moves" is at version 17** (`2e9b8b64`, republished at about 21:18 UTC) on his "Add it now". The side session's new balance-loop diagram and `surfer-movement-sources.md` were cherry-picked as `7dae42f8`.
   - **3.6z is running: Vicente's three-flow surfer, part 1.** It runs beside 3.6y, on his words. In the side session that made the balance-loop diagram (about 20:40–20:58 UTC, checked in its transcript) he said "(a) Physical body", "send it to the coordinator to plan the round" and "lets implement it now as well if possible". Here he said "pla and start, once ready start it even in paralell".
     - **Where it is:**
       - the branch is `claude/three-flow`, from `claude/turn-search` `ac4a4433`;
@@ -22,7 +30,6 @@
       - **Part C:** design the movement's two forms and build the plan's way in. C1 puts the plan on today's aim; C2 takes the aim out. The form and the library wait for 3.6y's verdict.
       - **Part D:** the ride, after 3.6y. The pass rule for a new design is his.
     - **The machine:** it runs no game process while 3.6y runs, and gives an interim hand-back after Parts A–C.
-    - **Side session:** `claude/movement-sources` `d6ae69e8` holds a sources review and a new balance-loop diagram. It is not on the living page yet; he is asked first.
   - **3.6y is running: can a plan that works be chosen from what the surfer senses at the stick?** It was dispatched at about 19:05 UTC on his word "Yes, plan it" (about 18:55 UTC), after the 3.6x review below.
     - **Where it is:** the branch is `claude/plan-library` from `e0947722`, with the brief at `11e98d68`. Opus runs it at high effort. The consult log is `40ce8002`. There is no `src` change.
     - **The round:**
@@ -566,7 +573,7 @@ Also open:
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
 | `claude/plan-library` | `11e98d68` | 3.6y, running: can a plan that works be chosen from what the surfer senses at the stick? It has a library of 36 plans, a transfer matrix and a leave-one-wave-out nearest-neighbour chooser, with the commands alone beside for #215. The brief is here, from `e0947722`, with no `src` change. |
 | `claude/three-flow` | `c9bc5c14` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
-| `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is not applied to the page yet. |
+| `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
