@@ -471,7 +471,7 @@ the two full reports and the byte check.
 
 ## 11. The coordinator's review
 
-*Claude coordinator (Opus 5.5), surfer track, 2026-11-29, 03:25 UTC. Checked with my own code, sharing nothing with the builder's readers: `<scratch>/review36s/lines36s.py` and its output `lines36s.out`, on my own `--reuse` measurement of the screening rows (`<scratch>/review36s/m/`, my build of `stability-report.ts`, which is unchanged from `a1f22e33` to `6d5e508f`).*
+*Claude coordinator (Opus 5.5), surfer track, 2026-11-29, 03:23 UTC. Checked with my own code, sharing nothing with the builder's readers: `<scratch>/review36s/lines36s.py` and its output `lines36s.out`, on my own `--reuse` measurement of the screening rows (`<scratch>/review36s/m/`, my build of `stability-report.ts`, which is unchanged from `a1f22e33` to `6d5e508f`).*
 
 **The verdict stands: nothing passes, and nothing is served.** `game` meets lines 2 and 3 and fails line 1 by 49 rides. `loose` and `both` fail line 3. No arm meets line 4.
 
