@@ -2,3 +2,14 @@
 22:41:38 the pilot read starts
 22:41:39 the pilot read done: scale 0.25 (below the 40 % line (the highest fraction, at least 20 %) [0.25, 20] {'fSame': 5698, 'fDiff': 0, 'kSame': 1950, 'kDiff': 0, 'kMissing': 0, 'pass': True})
 22:41:39 seed 2 crouch: start at scale 0.25 with 3 game processes running (3 of mine)
+23:01:45 seed 2 none: start at scale 0.25 with 3 game processes running (1 of mine)
+23:02:00 seed 3 compress: start at scale 0.25 with 4 game processes running (2 of mine)
+23:02:15 seed 3 crouch: start at scale 0.25 with 5 game processes running (3 of mine)
+23:13:06 seed 3 none: start at scale 0.25 with 3 game processes running (3 of mine)
+23:28:39 seed 8 compress: start at scale 0.25 with 3 game processes running (3 of mine)
+23:29:14 seed 8 crouch: start at scale 0.25 with 3 game processes running (3 of mine)
+23:33:01 seed 8 none: start at scale 0.25 with 3 game processes running (3 of mine)
+23:41:01 seed 9 compress: start at scale 0.25 with 3 game processes running (3 of mine)
+23:55:13 seed 9 crouch: start at scale 0.25 with 3 game processes running (3 of mine)
+23:55:58 seed 9 none: start at scale 0.25 with 3 game processes running (3 of mine)
+00:18:06 all runs done

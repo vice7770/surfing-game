@@ -1,0 +1,12 @@
+22:10:00 waiting for the fitting runs
+23:41:06 scale 0.25, W 20
+23:41:07 slip exit 0
+23:41:46 known tuck exit 0
+23:41:48 known Compress exit 0
+23:41:51 known tall exit 0
+23:42:09 fit tuck exit 0
+23:42:14 fit Compress exit 0
+23:42:16 fit tall exit 0
+23:42:18 designs exit 0
+23:42:22 gate exit 0
+23:42:22 done

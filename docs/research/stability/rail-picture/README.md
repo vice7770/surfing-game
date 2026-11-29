@@ -309,7 +309,37 @@ The fits and the design check computed then were **set aside unread** (`scratchp
 | 23:29–23:41 | the held-out runs start (seeds 8 Compress, tuck, tall and 9 Compress so far) | — |
 | 23:41:06–23:42:16 | `auto2.sh`: the slip, the control and the fits computed | — |
 | 23:42:18 | **the known-plant control read: it fails** (§0.14) | — |
-| (this commit) | **amendment 1** (§0.14), before any fit, design or held-out number is read | |
+| **23:44:42** | **amendment 1** (§0.14), before any fit, design or held-out number is read | `fd1162b1` |
+| 23:44:52–23:48:11 | the known-plant control under amendment 1: passes | `97da506d` (23:48:28) |
+| 23:48:28–23:50:06 | the three rail fits (39–54 s a group) | — |
+| **23:50:15** | **the frozen fits** (sha1 Compress `dbd62311…`, tuck `69567f09…`, tall `cc74211e…`), then first read | `4a226421` |
+| 23:50:20–23:50:50 | the slip read; the design check on Q (the designs, the amended gate) | `05453a2e` (23:50:53) |
+| 23:51–23:52 | the off-rail control under amendment 1; the README's §2–§5 | `3703e1f2` (23:52:58) |
+| 23:55:07–00:18:06 | the six held-out runs exit 0 (1 321–1 624 s; 5.4–17.2 MB) | — |
+| **00:18:47 (2026-11-29)** | **the held-out files first opened**, by the frozen `heldout.mjs` (sha1 `d018ef1f…`, listed at `fd1162b1`), read once | — |
+| (this commit) | the held-out result, the write-up, the runs archived (`runs/heldout.tar.gz`) | |
+
+---
+
+## The answer
+
+- **The pilot:** open twins read the rail only with a quarter of 3.6d's kick (δ_a 1.25 × 10⁻³ rad, δ_t 0.25 N·m) and a
+  20-tick window (0.33 s): **28.8 % of the rail sets** on Big seed 1 (Compress 48 %, the tuck 30 %, tall 14 %), below
+  the brief's 40 % line and above its 20 % stop. The base itself rides into its ankle, hip and twist limits during the
+  turn, after the kick, so a smaller kick clears no clamp; only the shorter window leaves them out (§1).
+- **The known-plant control passes** (after amendment 1: the window's speed floor and the exact response) in every group
+  (§2).
+- **The rail picture Q passes the bar in Compress on fresh waves:** on Big seeds 8–9, never seen, on the rail (12°),
+  Q's median error is **0.489** of today's picture's [5–95 %: 0.402, 0.701], better on **23 of 27** sets; R1 there is
+  0.995 (no better than today's). The tuck 0.794 (14 of 17) and tall 0.741 (17 of 20) do not pass. Off the rail on 3.6n's
+  straight seeds 6–7 Q is R1 (0.451 / 0.386 / 0.452). **But at the turn's entry** (kicks at 1.0 s, the schedule's rail
+  building from 0 to 12° inside the window) Q is worse than R1 in every stance (Q / R1 1.09 Compress, 1.43 the tuck,
+  1.09 tall), and in the tuck worse than today's (1.127) (§6).
+- **The game's board barely slips in the steer:** 0.5–0.7° (median, tS 1.25–2.0 s), of today's aim's sign (§4).
+- **The amended gate stops the round: no arm passes** (`loop` 0 of 12, `full` 0 of 12). Q's designs are well
+  conditioned at all 408 knots and settle on Q and on R1 (checks 1–2 everywhere), but on Q they still swing the nose the
+  wrong way harder first at every point (check 3), and Q's own aim asks for far more slip than the game's board makes
+  (check 5) (§5). Nothing is built; the game is unchanged (no `src` change in this round).
 
 ---
 
@@ -423,7 +453,8 @@ Compress's multipliers, R1 at rail 0 → Q at 12° [5–95 % bootstrap] (the tuc
 1. **On the rail the board answers unlike R1's straight-ride picture, and a refit at 12° captures much of it.** On the
    fitting sets R1 is no better than today's picture (0.95–1.05), as 3.6m's review found; the rail fit brings the error
    to 0.37–0.86 of today's, better on 22–23 of 23–24 sets in Compress.
-2. **What changes with the rail, in every stance:** the yaw moment per slip (`slipN`) falls from R1's ×3–4 to ×0.7–2.0;
+2. **What changes with the rail:** the yaw moment per slip (`slipN`) falls (Compress and standing tall from R1's ×3–4 to
+   ×0.7–2.0; the tuck 1.28 → 1.01);
    the side force per yaw rate (`yawY`) rises to ×2.2–3.4; the roll's own damping (`rateK`) falls to its 0.25 floor
    where R1 had ×4 (Compress bin 1, tall bin 1); the roll moment per roll (`rollK`) goes to its floor in every group.
    The roll moment per yaw rate (`yawK`) stays on its 0.25 floor, as in every fit since 3.6n.
@@ -500,3 +531,173 @@ too: Compress 7 m/s, 12°: −0.695 rad/rad against today's +0.268.
 
 My prediction 5 (§0.11): check 3 fails at some points, no arm passes (p 0.15 that one does) — **held** (check 3 fails at
 all 12; 0 of 12).
+
+## 6. The held-out read: fresh Big seeds 8–9, read once (§0.8)
+
+*Input: 3.6q's probe at δ × ¼, Canyon Big seeds 8 and 9, PERIODS 12, HOLD 5, his address, knobs off,
+`<stance>:left|right|long` with their open twins; first opened at **00:18:47 UTC (2026-11-29)** by the frozen reader.
+The readable sets at W 20 (≥ 4 m/s through the window): on the rail (all at 12°) Compress 27, the tuck 17, tall 20; off
+the rail (all kicked at 1.0 s, the steer's first tick) 24 / 24 / 19. e over the eight mechanical states and m = 1 … 20
+(0.33 s), the model's frame, σ the fitting group's frozen σ; every picture following the base's speed and rail tick by
+tick. `results/heldout/heldout.md`.*
+
+| stance, where | sets | median e_Q / e_today [5–95 %] | Q better | R1 / today's (R1 better) | Q / R1 (Q better) | the bar |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Compress, on the rail** | 27 | **0.489** [0.402, 0.701] | **23 of 27** | 0.995 (14) | 0.615 (21) | **passes** (≤ 0.7, ≥ 75 %) |
+| … kick 1.5 s (the turn's middle) | 12 | 0.372 [0.328, 0.422] | 11 of 12 | 0.969 | 0.362 | |
+| … kick 2.0 s (the release) | 8 | 0.910 [0.649, 1.051] | 5 of 8 | 1.086 | 0.848 | |
+| … kick 2.5 s (after it) | 7 | 0.574 [0.441, 0.701] | 7 of 7 | 0.625 | 0.775 | |
+| … the held turn | 4 | 0.372 | 4 of 4 | 1.007 | 0.362 | |
+| Compress, off the rail (the entry) | 24 | 0.760 [0.718, 0.819] | 24 of 24 | **0.685** (24) | **1.089** (6) | |
+| **the tuck, on the rail** | 17 | **0.794** [0.623, 0.803] | 14 of 17 | 0.973 (9) | 0.808 (15) | fails (reported) |
+| the tuck, off the rail (the entry) | 24 | **1.127** [1.068, 1.150] | 6 of 24 | 0.754 (24) | **1.426** (0) | |
+| **tall, on the rail** | 20 | **0.741** [0.616, 0.873] | 17 of 20 | 1.001 (10) | 0.807 (13) | fails (reported) |
+| tall, off the rail (the entry) | 19 | 0.717 [0.506, 0.825] | 19 of 19 | 0.689 (19) | 1.091 (9) | |
+
+**The off-rail control** (3.6n's straight seeds 6–7, 3.6n's σ, W 60; `results/offrail/`): every window has the rail at
+0 on every tick; Q's exact response against 3.6n's interpolated R1 differs by at most 7.3 × 10⁻⁴; the medians are
+**0.451 / 0.386 / 0.452** (Compress / the tuck / tall), 3.6n's numbers to the digit, and the same with R1 and the shipped
+picture both exact. So R1's straight-ride result holds, as it must.
+
+1. **In Compress, Q predicts the board on the rail at half today's picture's error, on waves it has never seen** (0.489,
+   23 of 27), where R1, the straight-ride picture, is no better than today's (0.995): it is the first picture of the
+   board to pass a bar on the rail. The margin is narrow (the interval reaches 0.701), and the release kicks (2.0 s) are
+   barely better than today's (0.910).
+2. **The tuck and standing tall do not pass** (0.794, 0.741): better than today's on most sets, not by enough.
+3. **The turn's entry is not the rail.** At the 1.0 s kicks the schedule's rail goes from 0 to 6.4° in 5 ticks and to 12°
+   by 10 ticks, so the window holds the rail's build. There Q's log-linear multipliers between 0 and 12° — fitted at
+   neither end of the build but at 12° — are worse than R1's straight-ride values in every stance, and in the tuck
+   worse than today's picture (1.127, worse on 18 of 24). The 12° picture does not describe how the board answers
+   while the rail is being set.
+4. The windows are 0.33 s, shorter than one period of the swing (24 ticks): the bar is read on the first third of a
+   second after each nudge, not on 1 s as 3.6e's and 3.6n's were.
+
+My prediction 3 (§0.11): Compress on the rail 0.65–0.85, P(pass) 0.35 — **wrong in size, in Q's favour** (0.489,
+passes); off the rail Q = R1 exactly — **held on straight rides**, but I had not foreseen the entry, where the rail
+moves inside the window.
+
+## 7. My predictions against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| pilot 1 | the identity holds | **held** |
+| pilot 2 | the base sits at its clamps at the kick, so a smaller kick gains ≤ 5 points | half: the clamps are the base's, met **after** the kick; the smaller kick gains 4–10 points, all through the linearity |
+| pilot 3 | a shorter window gains 5–15 points | **more**: 16–22 points |
+| pilot 4 | the held turn reads more often | **wrong**: 17 % against the turn's 35 % |
+| pilot 5 | no setting reaches 40 %; the best 20–35 % at W 20 or 30 | **held**: 28.8 % at (¼, 20) |
+| 1 | the control passes | **held after amendment 1** (the interpolation failed it first) |
+| 2 | the 12° values move in the yaw and roll-rate terms; bounds bind; Q / today's 0.55–0.75, R1 / today's 1.2–2.0 in-sample | the slip's and the roll's terms move too; bounds bind in every group; Q / today's 0.37–0.86; **R1 / today's 0.95–1.05** |
+| 3 | held-out Compress 0.65–0.85; P(pass) 0.35 | **0.489, passes**; the tuck and tall fail; the entry worse than R1 |
+| 4 | the game's slip of today's aim's sign, 2–6° | sign **held**, size **0.5–0.7°** |
+| 5 | check 3 fails somewhere; no arm passes (P 0.15 that one does) | **held**: check 3 fails at all 12; 0 of 12 |
+
+## 8. For Vicente
+
+**What was tried.** The balance carries a picture of how the board answers its ankle and its hips. Last round's
+physical picture (3.6n) predicted the board well riding straight, but on the rail, where you turn, it was no better
+than today's picture. So this round nudged the bots during their turns — with kicks a quarter of the size used before,
+and read over a third of a second — and refitted the picture at the rail.
+
+**What it found.**
+- **In the middle of a turn the body is at its limits.** In most nudges during the turn, the bot's own ankle, hips or
+  twist reach their limits within a second, whatever the nudge does, so only short, small nudges can be read: about a
+  third of them in Compress, fewer in Crouch and standing tall.
+- **On the rail, in Compress, the new picture predicts the board at half the error of today's**, on two fresh waves it
+  had never seen (better on 23 of 27 nudges). That passes the bar set in advance. Crouch and standing tall improve less
+  (about three quarters of today's error) and do not pass.
+- **It is wrong at the start of the turn.** While the rail is being set (the first sixth of a second of the steer), the
+  new picture predicts worse than the straight-ride one, and in Crouch worse than today's.
+- **The board hardly slides sideways in the steer**: about half a degree to three quarters of a degree.
+- **A balance built on the new picture is still not one to ride.** It leans in faster, but it swings the nose the wrong
+  way harder first, at every speed and stance we tested — the nudge you don't want — and the finished turn it aims for
+  asks the board to slide sideways far more than your board does.
+
+**Nothing was changed in the game.** What this suggests, each needing a decision: the picture is now good enough on the
+rail in Compress to measure designs against, but every balance designed so far, on every picture, trades a faster lean
+for a harder wrong-way swing; the next step is probably to change what the balance aims for (and how it gets there),
+not its picture of the board.
+
+## 9. Findings for the coordinator
+
+1. **The pilot** (Big seed 1): readable rail fraction 3 % at 3.6d's kick and 1 s (3.6m's setting) up to **28.8 % at
+   δ × ¼, W 20**. The mask stops the same sets at every kick size (114 / 96 / 84 at W 60 / 30 / 20); every mask failure is
+   the base's own clamp, met inside the window but rarely on the kick frame (Compress: bits 1 and 16 never, bit 2 in 2
+   of 12). The held turn reads worse (17 %) than the turn (35 %). The identity of the probe's additions holds bit for bit
+   (5 698 `f` rows, 1 950 kick rows).
+2. **Amendment 1** (`fd1162b1`, before any fit was read): the window's speed floor (a base slowing through 0 m/s inside
+   its window gave NaN) and the exact time-varying response (the 0.25 m/s, 0.5° interpolation missed the known plant by
+   1–5 % at 4–5 m/s on the rail). Fits computed before it were set aside unread. The control then passes everywhere.
+3. **The rail fits** (in-sample, seeds 1–3, 26–47 sets a stance): Q / today's 0.37–0.86; R1 / today's 0.95–1.05. On the
+   rail the yaw moment per slip falls (Compress and tall from R1's ×3–4 to ×0.7–2), the side force per yaw rate rises
+   to ×2.2–3.4, the roll stiffness goes to its floor in every group and the roll damping in four of five; `yawK` stays
+   at its floor. 3–5 bounds bind per group; κ 8–41.
+4. **The held-out bar passes in Compress** (0.489 [0.402, 0.701], 23 of 27) and fails in the tuck (0.794) and tall
+   (0.741). **At the entry Q is worse than R1** in every stance (Q / R1 1.09–1.43; the tuck worse than today's, 1.127):
+   the log-linear rail rule is wrong while the rail builds. The bar reads 20-tick windows only.
+5. **The game's slip in the steer** is 0.5–0.7° (model, the bench's frame +0.009 to +0.012 rad), of today's aim's sign,
+   its 5–95 % straddling 0.
+6. **The amended gate: 0 of 12 for both arms.** Checks 1–2 hold everywhere; check 3 fails everywhere (at rail 0 the rows
+   are 3.6n's R1 rows exactly; at the schedule's rail `loop` leans to 26° by +0.5 s in Compress 6 m/s against today's
+   15° with the yaw rate −33.9 against −14.5 deg/s); check 5 fails everywhere (Q's aim asks +3 to +5° of the other sign
+   at rail 0 and −20 to −33° at the rail in Compress; today's aim, −3 to −12°, would fail it too). At tall 9.5 m/s on
+   the schedule's rail every balance diverges on Q, today's included. Today's design is unstable on Q at the 12° cap at
+   6 of 12 points.
+7. **`src` is unchanged** (`git diff f9664840 --stat -- src scripts` empty), so no stability report is due; no knob, no
+   switch, the gain lock and the baselines untouched.
+
+## 10. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`)
+
+No function, line or switch in the chain changed. The options change:
+- **The B card ("Fix the balance's picture of the board")**, after 3.6m's and 3.6n's entries, add "**What 3.6q found**":
+  - nudges in the turn can be read only small (a quarter of the old kick) and short (a third of a second): the bot's own
+    ankle, hips and twist reach their limits during the turn; about a third of the nudges are readable in Compress;
+  - a picture refitted on the rail (R1 at rail 0, the water's twelve refitted at 12°) predicts the board on the rail in
+    Compress at 0.49 of today's picture's error on fresh waves (23 of 27 better); the tuck 0.79 and standing tall 0.74
+    do not pass; R1 alone is no better than today's on the rail (0.995);
+  - at the turn's entry (while the rail builds) the rail picture is worse than R1, and in Crouch worse than today's;
+  - the game's board slips about 0.5–0.7° in the steer;
+  - a balance designed on it still fails the gate at every point: faster lean, harder wrong-way swing first; its aim
+    asks far more slip than the board makes.
+- **The B card's "Risk"**: add "on the rail the picture holds only in Compress, and not at the turn's entry".
+- **The closing paragraph**: "3.6q measured the board on the rail: the rail picture passes the bar in Compress, but no
+  balance designed on any picture yet passes the gate; each trades lean for a wrong-way swing."
+- **The "Updated" line**: add 3.6q's result with this branch's head.
+- No number the page quotes from the chain is measured again by this round.
+
+## 11. What I could not settle
+
+- **Whether the bar's pass holds over a full second.** The rail is read over 20 ticks (0.33 s), less than one swing; 3.6e's
+  and 3.6n's bars read 60. Longer windows meet the clamps.
+- **The turn's entry.** No data constrain the picture between 0 and 11° of the schedule's rail (every fitting set is at
+  11.2–12°); the log-linear rule is a guess, and the entry sets say it is wrong. Fitting the entry needs a rule for the
+  rail's build (or the multipliers fitted on the entry windows), pre-registered.
+- **The depth moves inside the windows** (standing tall's 0.02 → 0.17 m in the steer, `deepen=on`), and every picture
+  holds it at the kick tick's. Not separated here.
+- **Why every design swings the nose the wrong way harder first.** On today's picture, on 3.6e's, on R1 and now on Q, a
+  design that leans faster turns the board out harder. Whether that is the board (the yaw per roll and per slip) or the
+  design's aim and cost is not separated by a refit; a design question, not a picture one.
+- **The slip's sign** (5–95 % across 0 in every stance) — the game's slip is small enough that check 5 is a bound, not a
+  sign.
+
+## 12. Where everything is
+
+- **Raw runs** (session scratchpad,
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/`):
+  `pilot/` (Big seed 1, three scales), `fit/` (seeds 2–3; seed 2 Compress at three scales), `heldout/` (seeds 8–9),
+  `known1/`, `fit1/`, `slip/`, `design1/`, `offrail/`, `heldread/`, `bin/` (every bundle, `sha1.txt`),
+  `superseded-unread/` (the fits and design check computed before amendment 1, never read), `known/` (the control as
+  first read).
+- **Archived here:** `runs/heldout.tar.gz` (seeds 8–9 whole, 17 MB).
+- **The tools** (bundle with `npx rolldown <file>.ts -o <out>.mjs --format esm --platform node`, then prepend
+  `globalThis.location = { search: '' };`):
+  - `rail-probe.ts` — the probe (3.6d's with the held turn, the kick scales, the modes, the per-frame masks);
+  - `tools/run.sh`, `tools/auto.sh`, `tools/auto2.sh` — the runs and the automation;
+  - `tools/pilot.ts` — the pilot and the identity control; `tools/sets.ts`, `tools/prep.ts` — the sets and the groups;
+  - `tools/railLib.ts` — the rail picture, the responses, the fit, the bootstrap;
+  - `tools/known.ts`, `tools/fit.ts`, `tools/heldout.ts`, `tools/offrail.ts`, `tools/slip.ts` — the control, the fits,
+    the held-out read, the off-rail control, the game's slip (each file's header gives its command line);
+  - `design/picture.ts`, `design/m.ts`, `design/designs.ts`, `design/gate.ts` — the design check
+    (`RAIL_FIT_DIR=<results/fit> node gate.mjs <3.6l cand.json> <slip.json> <out>`); `tools/same-gate.py` — its R1
+    identity.
+- **The results:** `results/pilot/`, `results/known/`, `results/fit/` (frozen, `sha1.txt`), `results/slip/`,
+  `results/design/`, `results/offrail/`, `results/heldout/`, `results/bundles-sha1*.txt`.
