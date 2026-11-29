@@ -247,3 +247,19 @@ running this round's quick or full report beside (3 processes). `node` 3200 MB h
   process (s1 w5's halves and s3 w6, 66 riders: about 190 s a generation; s2 w6, s2 w10, s1 w11, 33 riders: about 130 s;
   the pilot's second search, 17: about 105 s), plus 4–8 min to reach each wave. **About 1.5 h of wall time after the
   pilot at 6 processes: under the 8 h line, so no case is cut.**
+
+## 2. The controls (read before any search number)
+
+- **With the hook present and no plan** (`4e588d63`'s bundles; `results/bundles-sha1.txt`):
+  - the quick report (`--mode quick --jobs 3`, 12:36:49–12:50:08 UTC, 13.3 min): exit 0, 0 regressions, **26 of 26 ride
+    lines identical** to `baseline-quick.json` (`results/report-quick-off.md`, `results/quick-same.txt`, 3.6m's `same.py`);
+  - the full report (`--mode full --jobs 3`, 12:50:08–13:29:33 UTC, 39.4 min): exit 0, 0 regressions, **227 of 227 ride
+    lines identical** to `baseline-full.json`, and its 26 test-wave lines to `baseline-quick.json`'s
+    (`results/report-full-off.md`, `results/full-off-same.txt`);
+  - the Canyon byte check (12:36:49–12:41:19 UTC): snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`, **the
+    reference** (`results/byte-check.txt`);
+  - `npx tsc -b` clean; the gain lock 5 of 5, its file untouched (`git diff a9460d3b -- src/physics/stabilityGains.test.ts`
+    empty); the unit test `npx vitest run src/physics/plannedTurn` **5 of 5**.
+- **The pilot's case with no plan** (`big:s3:w3:compress:left`): its first generation's control ride is **frame-identical
+  to 3.6j's off rows** (301 `f`, 301 `o` rows, every shared field), and each later generation's (restored) control is
+  identical to it (14 of 14 generations by 13:29). The other cases' identities are read from their own processes (§4).
