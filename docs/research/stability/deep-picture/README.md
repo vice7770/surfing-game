@@ -167,7 +167,7 @@ Vicente's (scope, a bound, realism) stop the round at a clean commit.
 | 01:44 | the screening read | `7495900d` (01:45:12) |
 | 01:43–02:25 | the twins with the switch (1949–2488 s a seed); this probe with no switch on Big 1–3 (01:43–02:36) | — |
 | 02:26 | line 4 read | `a9a1cd76` (02:26:03) |
-| 02:25– | the full report with no switch (`--jobs 3`) | — |
+| 02:25–03:10 | the full report with no switch (`--jobs 3`) | — |
 | 02:36– | the extra set with the switch (`--own 1`, seeds in turn) | — |
 | 02:37 | the steer's quantities with this probe's off | `a3d5c601` (02:37:35) |
 
@@ -300,7 +300,9 @@ rides [5–95 %]. The rest over the steer's frames, tS 1.0–2.0 s.*
 
 - **With the switch: none.** §0.5 runs one if the screening meets lines 2 and 3; it meets 2 and misses 3 (Compress), so
   line 1 is not read from a full report, and the screening's 16 regressions (§2.3) stand in for it, labelled.
-- **With no switch:** FULL_OFF_PENDING
+- **With no switch** (this branch's bundles, `--mode full --jobs 3`, 02:25:40–03:10:24 UTC, 44.7 min): exit 0,
+  0 regressions; **227 of 227 ride lines identical to `baseline-full.json`** and its 26 test-wave lines identical to
+  `baseline-quick.json`'s 26, in every field (3.6m's `same.py`; `results/report-full-off.md`). No regression to explain.
 
 ## 7. Reported beside: the extra set (`results/extra.md`)
 
