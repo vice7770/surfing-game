@@ -4,7 +4,26 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 11:20 UTC.**
+- **Status, 2026-11-29, about 12:10 UTC.**
+  - **3.6x is running: is there a planned turn this body can make?** It was dispatched at about 12:05 UTC on his word "Yes, plan the test". He had asked: "do you think its time to consider a new architeture as this keeps failing?"
+    - **The coordinator's answer:** change the balance, not the game, and test one thing first.
+      - A planning surfer would use a turn movement found in the game's own physics, within the body's limits, with today's balance correcting around it.
+      - That can only help if such a movement exists. If none exists, the limit is the body itself (its strength, its range and its 0.1 s reaction), and the choice is his.
+    - **Where it is:** the branch is `claude/turn-search`, from `a9460d3b`. The brief is `docs/research/stability/turn-search/BRIEF.md`, at `45c56825`. Opus runs it at xhigh. The consult log is `a97fbc64`.
+    - **The hook** (probe only, not a switch): a smooth planned part over 2.0 s from the stick (16 values).
+      - It acts on the balance's ankle and twist commands, before their clamps, and on its asked lean and twist.
+      - Every clamp binds the totals, and no bound is widened. With no plan, every frame is today's.
+    - **The cases:** 10 on Canyon Big, from 3.6j's off rows: 6 Compress and 2 Crouch rides that fall today, and 2 Compress rides that last.
+    - **The target:**
+      - a turn as far as standing tall's by tS 2.5 (on the same wave, or tall's median, 35.4°);
+      - no fall until the hold ends (tS 5.0);
+      - no stall.
+    - **The decision:**
+      - "possible in Compress" if a plan works on at least 5 of the 6 falling Compress cases;
+      - "not found" if one works on at most 1 of 6, after two independent searches;
+      - Part 2 (one plan per side) runs only if it is possible.
+    - **His line 1 cannot judge a new design.** Any big change makes many rides worse: C rides better his way (12 falls against 19) and fails line 1 with 15. If a planning surfer is built, it needs a rule on total falls, turn speed and his own ride. That rule is his.
+    - It runs at most 6 game processes, which leaves room for his ride on port 5183.
   - **Served for his feel ride** (his word, about 11:15 UTC: "Yes, serve both"): the dev server `breakline-less-stick` (port 5183) runs `claude/less-stick` `a9460d3b`. Neither arm passes his lines; both are 3.6w's, labelled as not passing.
     - **B′, the faster turn** (the slip share ends when the stick centres):
 
@@ -20,7 +39,7 @@
 
     - **Checked at about 11:18 UTC:** both pages load with no console error; the game's config carries each switch (and C none of B′'s two); a Canyon Big session starts on B′. The config goes whole to the game's worker, and `SurfZoneRunner` passes `slipEnd` on to the rider.
     - Port 5177 still serves 3.6i (`claude/turn-entry` `a1f22e33`).
-  - **No surfer round is running.** Every round of the parallel set is done and reviewed, 3.6w last, (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
+  - **The parallel set is done.** Every round of it is reviewed, 3.6w last (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
       - **No design on it passes 3.6m's gate** (0 of 12). Check 2 fails, and is symmetric; so do check 3 and check 5.
@@ -96,8 +115,14 @@
       - **The coordinator's call: no new round on this line.**
         - The falls left in the deep turn sit at the rider's limits: the ankle and the hips' twist (3.6v), and the knees (3.6w).
         - Those limits, line 1 and the bench's fixed 1 s steer are his, so they go to him as findings.
-    - **The machine is shared:** at most 8 game processes in all. The surfer track runs none now.
-    - **The consult-log entries** are "Three parallel rounds dispatched beside 3.6m" (`5466636e`), "3.6v dispatched beside 3.6u" (`2bad6286`) "3.6u reviewed … 3.6w dispatched" (`12b0cabe`), "3.6v reviewed" (`2cd2ae69`) and "3.6w reviewed" (`893ea8fd`).
+    - **The machine is shared:** at most 8 game processes in all. 3.6x uses at most 6.
+    - **The consult-log entries** are:
+      - "Three parallel rounds dispatched beside 3.6m" (`5466636e`);
+      - "3.6v dispatched beside 3.6u" (`2bad6286`);
+      - "3.6u reviewed … 3.6w dispatched" (`12b0cabe`);
+      - "3.6v reviewed" (`2cd2ae69`);
+      - "3.6w reviewed" (`893ea8fd`);
+      - "3.6x dispatched" (`a97fbc64`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
@@ -110,7 +135,7 @@
       **Not taken on alone:** Crouch's knee strength (a bound), the water's deep-rail mode (no sourced law, 3.6k) and the wave track.
     - **The budget:**
       - one builder at a time, unless rounds run in parallel under rule 8;
-      - no new round once the weekly limit reaches 80 % (62 % at 09:00 UTC on 2026-11-29; it resets on 2026-12-01 at 14:00 UTC);
+      - no new round once the weekly limit reaches 80 % (63 % at 12:00 UTC on 2026-11-29; it resets on 2026-12-01 at 14:00 UTC);
       - each builder stops at 80 % of its 5-hour window;
       - a pause with nothing running gets a one-shot resume after the window resets.
   - **Vicente's ride verdict (2026-11-25).**
@@ -494,6 +519,7 @@ Also open:
 | `claude/deep-picture` | `90db798f` | 3.6t, done and reviewed: not served (fails line 3 in Compress by noise; 16 screening regressions); `?deepPicture=on` off by default calms the straight ride (from `f1f535d8`) |
 | `claude/calm-turn` | `7ec3d48f` | 3.6u, done and reviewed: nothing passes; B (`deepPicture=on&deepScope=stance&slipShare=third`) turns the deep stances much faster but goes over after the release; C is the better ride on his way (from `90db798f`) |
 | `claude/less-stick` | `a9460d3b` | 3.6w, done and reviewed: no deep arm reaches today's turn with less stick (all "level"); B's over-lean is the long stick's; B′ (`?slipEnd=release`) fails line 1 with B's 17; served for feel with C on port 5183 since 2026-11-29 11:16 UTC (from `7ec3d48f`) |
+| `claude/turn-search` | `45c56825` | 3.6x, running: is there a planned turn this body can make? (the brief; a probe-only search over a planned part on the balance's own commands and asked lean and twist; from `a9460d3b`) |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
