@@ -204,3 +204,278 @@ S0's closing (reported, deciding nothing) blends knots of the arm `rail` at dept
 3.6l's `blendOf` then failed on the missing a, b. The fix: Q's designs drop a and b, which the controller never reads.
 The arm `rail`'s gate was rerun with the fix: its table and JSON are identical to the first run's (compared whole). The
 S0 rows of `rail` were read only after the fix.
+
+### 0.11 The order of the round (UTC, 2026-11-29)
+
+| time | what | commit |
+| --- | --- | --- |
+| about 00:10 | the brief, `CLAUDE.md`, the four earlier rounds' READMEs and reviews, 3.6l's harness, 3.6m's and 3.6n's gates, the code read | — |
+| 00:16–00:19 | the harness, the gate's function, the search and the readers written; the controls and today's row run (all exact) | — |
+| **00:20:49** | **the pre-registration** (§0.1–§0.8), before any candidate and before the arm `picture` was built | `92a25e64` |
+| 00:21–00:22 | the gate of `picture` and its S0; stage A1's list (2109) started, 3 workers | — |
+| about 00:26 | the coordinator's word: add the arm `rail`, scoped to Compress | — |
+| 00:26–00:31 | A1's coordinate searches (5 starts) | — |
+| **00:28:53** | **amendment 1** (the arm `rail`), before any number of it | `d28b0d61` |
+| 00:29 | the gate of `rail`; 00:31 amendment 2 (S0's blend; the gate identical) and `rail`'s S0 | — |
+| 00:30–00:33 | stage A2's lists (3 × 1109), then its coordinate searches (9 starts) | — |
+| **00:33:41** | `picture`, `rail` and A1 committed | `b9d136b3` |
+| 00:36–00:42 | stage B's lists (3 × 1056) and coordinate searches (9 starts); no stage passes as an arm | — |
+| 00:43–00:46 | the gate reader on the closest `filter` sets (through `scheduledDesign`), the gains, the S0 rows, the summary table | — |
+| 00:5x | the write-up (this section onward) | this commit |
+
+## 1. The answer
+
+**The gate stops the round. No arm passes; nothing is built and nothing is served.** `src` and `scripts` are untouched
+(`git diff c0f7c529 --stat -- src scripts` is empty), so the game, the reports and the gain lock are unchanged and no
+stability report is due.
+
+| arm | points passing | what binds |
+| --- | --- | --- |
+| `filter`, A1: one set of the 14 noise multipliers (3600 evaluations) | **0 of 12** (closest) | check 1a nowhere: the least ζ on R1 at rail 0 rises from −0.032 to at best 0.090 at every point together (0.122 with other checks failing) |
+| `filter`, A2: a set per stance (6195 evaluations) | **tall 0, Compress 0, the tuck 4 of 4** (60 tuck sets pass) | Compress: ζ on R1 at rail 0 at most 0.160 at 8–9.5 m/s for any noise-only set (0.146 for the closest by the merit); tall: sets reaching 0.2 on R1 turn 0.006–0.03° short of today's lean or heading |
+| `filter`, B: per stance with the LQR's weights, labelled (5830 evaluations) | **tall 0, Compress 0, the tuck 4 of 4** (270 tuck sets) | Compress: the 2 sets that reach 0.2 on R1 (0.23–0.34) lean 3–6° slower at +0.5 s and head 4–8° less at +1.0 s; the closest by the merit reaches 0.159 and leans 0.06–0.17° slower; tall: no better than A2 |
+| `picture` (R1 fading to today's at the 12° cap) | **7 of 12** | check 4 standing tall at 7, 8, 9.5 m/s (the feet over their bound, the ankle at its clamp); check 5 at 9.5 m/s in every stance (the aim's feet torque 1.00–1.09 of the bound) |
+| `rail` (Q at the 0.30 m knots; judged at Compress only) | **0 of 4** | check 1b on today's picture at the cap (unstable at 6–8 m/s); the first swing 2.2–4.5° further at 6–8 m/s; the aim's ankle 0.31–0.52 rad |
+
+What the round found, on the models (the balance closed on a linear board at a constant speed on flat water; his
+weights except as each arm says; the 0.1 s line, the muscles and the limits unchanged; the bench's full stick for 1 s):
+
+1. **The filter alone cannot make today's balance robust on R1 riding straight in Compress.** The loop-transfer-recovery
+   lever does not reach the swing that R1 exposes there: with today's picture in the predictor over the 0.1 s line, no
+   choice of the 14 noises within ×[1/8, 8] damps it to 0.2 at Compress 8 and 9.5 m/s (at most 0.160). Adding the LQR's 9
+   weights reaches 0.23–0.34, but only by turning 3–6° slower at +0.5 s: 3.6l's trade again. Standing tall, noise-only
+   sets reach 0.2 on R1 but move the lean or the heading 0.006–0.03° below today's, which the registered 0.005° line
+   counts as slower. In the tuck it works: 60 noise-only sets pass every check there, with ‖L‖ 4–14 times today's.
+2. **R1 fading to today's on the rail (`picture`) is robust on both trusted pictures and turns no slower**, but it
+   fails on the body's limits standing tall and on its aim at 9.5 m/s. It is damped 0.65–0.70 on R1 at rail 0 (today's
+   −0.03 to 0.39), 0.40–0.48 on today's picture at the cap (today's 0.48–0.57), and 0.09–0.36 on today's at rail 0. On
+   today's picture with the schedule's rail it leans 0.1–0.8° further at +0.5 s and 1.3–6.1° further at +1.0 s (except
+   the tuck at 9.5 m/s, −0.6°), heads at least as far at +1.0 s (up to 2.1° further) and up to 10.8° further at +1.5 s, with the first
+   wrong-way heading at most 0.87° beyond today's.
+3. **Q's design (`rail`) and today's picture still disagree on the rail.** Q's design is unstable on today's picture at
+   the cap at 6–8 m/s (ζ −0.19 to −0.10), and today's design is unstable on Q there (ζ −1, a real mode). Q's aim asks
+   20–33° of slip toward the outside where 3.6q measured the game's board at 0.69°.
+
+## 2. The arm `filter` (`results/search-*.md`, `results/filter/`, `results/gate-table.md`)
+
+*Input: today's picture for the design, the estimate, the prediction and the aim; the Kalman filter's 14 noises (and in
+stage B the LQR's 8 state scales and ρ) × multipliers in [1/8, 8]; the gate's function at the 12 points (§0.3). The
+search's rows are in `runs/search.tar.gz`; each stage's reader table in `results/search-<stage>.md`; the closest sets
+read again through `scheduledDesign` itself (`results/filter/<stage>.md`), equal to the search's rows.*
+
+| stage | evaluated | pass every check of the stage | pass check 1a everywhere | the closest (merit; where) |
+| --- | --- | --- | --- | --- |
+| A1 (one set, 12 points) | 3600 (2109 listed + 5 coordinate searches) | 0 | 0 | −2.199, the tuck 8 m/s, 1a: least ζ 0.090 |
+| A2 tall (4 points) | 2044 | 0 | 0 | −0.015, tall 9.5 m/s, the lean (−0.013°) and ζ 0.1998 |
+| A2 Compress | 2049 | 0 | 0 | −1.085, Compress 8 m/s, 1a ζ 0.146 (the most robust: 0.160) |
+| A2 the tuck | 2102 | **60** | 10 listed (+ coordinate) | the chosen passer: least ζ 1a 0.235 |
+| A2 tall, most robust | | | 152 | least ζ 1a 0.229, failing only check 3 (the heading at +1.0 s 0.0145° short at 8 m/s) |
+| B tall (23 multipliers) | 2033 | 0 | 155 | −0.015 (A2's best; no LQR step improved it) |
+| B Compress | 2211 | 0 | 2 | −0.828, Compress 8 m/s, 1a ζ 0.159; the 2 sets passing 1a (0.23–0.34) lean 3.2–6.3° slower at +0.5 s and head 4.2–8.4° less at +1.0 s |
+| B the tuck | 1586 | **270** | 390 | the chosen passer: least ζ 1a 0.236 |
+
+**The gate's table for the closest sets** (each stance's rows from its own set; Δ arm − today's):
+
+| set | tall 6 / 7 / 8 / 9.5 | Compress 6 / 7 / 8 / 9.5 | the tuck 6 / 7 / 8 / 9.5 |
+| --- | --- | --- | --- |
+| A1 closest | 3 (lean −0.020°, heading −0.038°), 4 (ankle on R1 1 tick vs 0) / 3 / 1a 0.131, 3 / 1a 0.090, 3 | 3 / 3 / 1a 0.092, 3 / 1a 0.092, 3 | 1a 0.185, 3 / 1a 0.127, 3 / 1a 0.090, 3 / 1a 0.142, 3 |
+| A2 (per stance) | 3 (heading −0.008°) / 3 / 3 / **1a 0.1998**, 3 (lean −0.013°) | 3 / 3 / **1a 0.146**, 3 / **1a 0.146**, 3 | pass / pass / pass / pass |
+| B (per stance, labelled) | as A2 | 3 (lean −0.08°, heading −0.30°) / 3 / **1a 0.159**, 3 / **1a 0.159**, 3 (lean −0.17°) | pass / pass / pass / pass |
+
+- **Check 1a is the substantive binder in Compress.** Today's least damped mode on R1 at rail 0 is the 1.6–3.5 Hz swing
+  (2.2 Hz at Compress 9.5, where today's loop grows, |z| 1.0072). The noises raise it, but in Compress at 8–9.5 m/s not
+  past 0.160; with the LQR's weights two sets pass 0.2 (0.23–0.34 on R1) and both turn slower by degrees (θ(+0.5 s)
+  3.2–6.3° and ψ(+1.0 s) 4.2–8.4° behind today's; `results/search-B-Compress.md`, draws 244 and 264).
+- **Check 3 binds every filter set outside the tuck by hundredths of a degree.** On today's picture the filter is
+  exact except during the ramp of the schedule's rail (the board's blend at each tick's rail; the estimate propagated
+  with the current tick's), so a different L moves the lean at +0.5 s and the heading at +1.0 s by 0.005–0.04°. The
+  registered tolerance (3.6l's 0.005°) counts −0.006° as a slower turn. Read with a looser tolerance (say 0.05°),
+  standing tall would have sets passing (the most robust: 0.229 on R1, check 3 short by 0.0145°), the tuck passes
+  already, and Compress would still fail 1a (0.160 at most without a slower turn): no arm would pass.
+- **Check 1b, 2 and the wrong way never bind the noise-only sets** (1b fails for 4 of 3600 A1 sets; 2 for none; the
+  wrong way for none in A1 and A2; with the LQR's weights it fails for 249 of 2033 tall and 214 of 2211 Compress sets).
+- **The tuck's chosen passer** (A2): the board's roll-rate process noise × 6.55 (the other four × 0.40–0.75); the bank
+  sense's noise × 2.67 and the bank rate's and the head's yaw rate's × 8 (trusted less); the twist's angle × 0.33 and
+  rate × 0.125 and the ankle's angle × 0.13 (trusted more), the ankle's rate × 3.77; the ankle's bias × 0.256, the
+  twist's × 1.97 (`results/search-A2-tuck.md`). K is today's; ‖L‖ is 7–14 times today's at rail 0 and 4.4–7.0 times at
+  the cap (`results/gains.md`). On S0 it gives the tuck +0.004 (today's −0.014).
+
+## 3. The arm `picture` (`results/gate-picture.md`)
+
+*Input: at a knot (s, d, r), `buildPlant(s, d, r, fade(R1 at s and d, min(r / 12°, 1)))`, his weights; the design, the
+filter, the prediction and the aim on it; the gate's 12 points.*
+
+| stance, speed | 1a R1 rail 0 | 1b today's cap | 2 today's rail 0 | 3: θ(+0.5 s), ψ(+1.0 s), least ψ 0–0.5 s, most negative r, ψ(+1.5 s): arm (today's) | 4 binds | 5: aim's feet torque / bound (today's aim) | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tall 6 | 0.690 | 0.480 | 0.203 | 9.63 (9.32), 17.83 (17.30), −6.95 (−6.53), −23.8 (−22.7), 61.3 (54.3) | — | 0.30 (0.34) | passes |
+| tall 7 | 0.655 | 0.483 | 0.320 | 10.15 (9.85), 13.53 (13.42), −5.89 (−5.64), −19.5 (−19.0), 53.7 (49.4) | feet on R1 48 ticks (32) | 0.50 (0.56) | **4** |
+| tall 8 | 0.673 | 0.477 | 0.294 | 10.88 (10.64), 13.21 (13.22), −5.44 (−5.21), −18.6 (−18.2), 50.7 (46.6) | ankle on today's 11 (0), feet 3 (0); feet on R1 37 (0) | 0.39 (0.45) | **4** |
+| tall 9.5 | 0.672 | 0.455 | 0.163 | 11.20 (11.06), 9.73 (9.49), −4.51 (−4.35), −15.4 (−14.8), 36.0 (34.5) | feet on today's 3 (0) | **1.09** (1.15) | **4, 5** |
+| Compress 6 | 0.702 | 0.451 | 0.186 | 10.83 (10.31), 20.76 (18.72), −5.24 (−4.42), −19.8 (−17.7), 58.8 (50.5) | — | 0.30 (0.33) | passes |
+| Compress 7 | 0.691 | 0.449 | 0.205 | 11.84 (11.19), 16.81 (15.38), −4.48 (−4.05), −16.8 (−15.8), 50.8 (46.8) | — | 0.49 (0.54) | passes |
+| Compress 8 | 0.692 | 0.396 | 0.210 | 12.68 (11.84), 16.75 (15.15), −4.27 (−3.91), −17.1 (−16.2), 47.9 (44.2) | — | 0.38 (0.44) | passes |
+| Compress 9.5 | 0.655 | 0.400 | 0.093 | 13.06 (12.77), 10.97 (10.51), −3.30 (−3.15), −12.9 (−12.5), 32.0 (31.0) | — | **1.06** (1.06) | **5** |
+| tuck 6 | 0.665 | 0.452 | 0.129 | 11.59 (11.22), 21.08 (18.97), −3.84 (−2.97), −15.3 (−13.7), 58.1 (47.3) | — | 0.26 (0.32) | passes |
+| tuck 7 | 0.665 | 0.460 | 0.318 | 12.88 (12.28), 17.28 (15.78), −3.50 (−3.07), −14.1 (−13.5), 49.7 (44.2) | — | 0.45 (0.52) | passes |
+| tuck 8 | 0.678 | 0.446 | 0.355 | 13.35 (12.53), 17.13 (15.35), −3.51 (−3.17), −15.2 (−14.8), 47.6 (41.9) | — | 0.36 (0.42) | passes |
+| tuck 9.5 | 0.660 | 0.463 | 0.120 | 14.28 (14.18), 10.66 (10.42), −2.54 (−2.48), −11.0 (−11.0), 27.5 (28.0) | — | **1.004** (0.979) | **5** |
+
+*ζ of `closedLoop` with the 0.1 s line; check 3 on today's picture with the schedule's rail; degrees and deg/s toward
+the steer; times from the stick going full.*
+
+- **It is the most robust design any round has checked on the two trusted pictures**, and on today's picture it turns
+  faster, not slower: by +1.5 s the board has turned 1–11° further in 11 of 12 points (the tuck at 9.5 m/s −0.5°).
+- **Check 4 binds standing tall.** On R1 at rail 0 (riding straight on a lean asked, the controller told rail 0) its
+  feet go over their bound for 48 and 37 ticks at 7 and 8 m/s, against today's 32 and 0; on today's picture at 8 m/s it
+  holds the ankle at its clamp for 11 ticks (today's 0). R1's design leans faster on R1 standing tall at 6–8 m/s
+  (θ(+0.5 s) 12.4–13.9° against 11.4–13.8°).
+- **Check 5 binds at 9.5 m/s**, where today's own aim is at or over the feet's bound too (1.15 standing tall, 1.06 in
+  Compress; the tuck 0.979 against the arm's 1.004). The arm's aim at the cap is not today's: the blend at 12° keeps a
+  sixth of R1's departure at the 10° knot (§0.2), and its slip is −1.7 to −3.6° against today's −3.3 to −5.2°, nearer
+  the game's −0.5 to −0.7° (3.6q §4).
+- **The designs at the 408 knots:** none fails (the LQR loop's largest |z| 0.9795, the filter's 0.9902). **S0:** 0.248 /
+  0.232 / 0.122 (Compress / tuck / tall), R1's own (today's −0.051 / −0.014 / −0.078).
+
+## 4. The arm `rail` (`results/gate-rail.md`; amendment 1)
+
+*Input: at the 0.30 m knots, `buildPlant(s, 0.30, r, multAtRail(m0, m12, r))` with Q's frozen Compress fits; today's
+elsewhere; judged at Compress 6, 7, 8, 9.5 m/s with Q added to check 1b. Controls: the 17 rail-0 knots at 0.30 m equal
+R1's design (max |Δ| 0); the 306 other knots equal `scheduledDesign` (0); the standing-tall and tuck rows equal today's
+(0).*
+
+| Compress, speed | 1a R1 rail 0 | 1b today's cap / Q cap [today's design on Q] | 2 | 3: least ψ 0–0.5 s, arm (today's) | 3: ψ(+1.0 s), ψ(+1.5 s) | 4 | 5: aim's ankle; slip β ref (today's) | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 6 | 0.702 | **−0.191** (\|z\| 1.019) / 0.506 [−1.000] | 0.186 | **−8.87** (−4.42) | 35.4 (18.7), 21.0 (50.5) | **ankle 22, twist 11, feet 36 (0, 0, 0)** | **0.311 rad**; −32.8° (−5.0°) | 1b, 3, 4, 5 |
+| 7 | 0.691 | **−0.107** / 0.519 [−1.000] | 0.205 | **−6.89** (−4.05) | 24.0 (15.4), 22.3 (46.8) | — | **0.418 rad**; −31.7° (−4.4°) | 1b, 3, 5 |
+| 8 | 0.692 | **−0.095** / 0.407 [−1.000] | 0.210 | **−6.15** (−3.91) | 23.2 (15.2), 25.9 (44.2) | — | **0.516 rad**; −24.6° (−4.3°) | 1b, 3, 5 |
+| 9.5 | 0.655 | **0.128** / 0.421 [0.213] | 0.093 | −3.62 (−3.15) | 13.3 (10.5), 31.3 (31.0) | — | 0.033 rad; −19.9° (−3.8°) | 1b |
+
+- **The game's slip** (3.6q §4: −0.69° toward the steer in Compress in the steer, tS 1.25–2.0, Big seeds 1–3): Q's
+  aim asks 20–33°, today's 3.8–5.0°, the arm `picture`'s 1.7–3.5° (at the cap).
+- **On Q itself** (reported): the arm leans 1.7–5.8° further at +0.5 s and heads 3.9–11.8° further at +1.0 s than
+  today's design on Q, its first wrong-way yaw −13 to −30 deg/s (today's −12 to −15), and its heading at +1.5 s 12–43°
+  behind at 6–8 m/s (1.6° at 9.5); today's design on Q holds its ankle and twist at their clamps for 44–305 ticks.
+- **S0:** 0.248 (Compress, R1's design at rail 0) / −0.009 (the tuck, its blend with the 0.30 m knot) / −0.078 (tall,
+  today's). **The 408 knots:** none fails.
+
+## 5. Reported, deciding nothing (`results/gate-*.md`, `results/s0-*.md`)
+
+| design, at the 12 points | on R1 at the cap (R1's rail-0 multipliers on the rail) | on 3.6e's fit, rail 0 | on 3.6e's fit, the cap | S0 (Compress / tuck / tall) |
+| --- | --- | --- | --- | --- |
+| today's | −0.251 to +0.182; unstable at 8 points | −1 (unstable) at 7 points | −1 to +0.142 | −0.051 / −0.014 / −0.078 |
+| `picture` | −0.227 to +0.226; unstable at 7 | −1 at 7 points | −1 to +0.146 | +0.248 / +0.232 / +0.122 |
+| `rail` (Compress) | −0.222 to +0.240 | −1 at 6–8 m/s, 0.262 at 9.5 | +0.005 to +0.022 at 6–8, −0.107 at 9.5 | +0.248 / −0.009 / −0.078 |
+| `filter` closest sets | | | | A1 −0.036 / −0.028 / −0.065; A2's tuck set −0.010 / +0.004 / −0.059 |
+
+**The gains** (`results/gains.md`): `picture` at rail 0 is R1's design (the ankle's gain on the slip of the other sign
+standing tall at 7–9.5 m/s and in Compress at 6–7, the twist's slip gain +111 to +609 N·m per rad at those points
+against today's −303 to −103); at the cap its ankle gains on φ and θ are within 0–12 % of today's and ‖L‖ within 1–4 %,
+but its slip gains are smaller (the twist's −71 to +38 against −147 to −34 N·m per rad). The filter sets keep K
+(stage A) and move L: 1.0–2.6 × today's in size for Compress's closest B set, 3.6–14 × for the tuck's passers.
+
+## 6. My predictions (§0.7, §0.9) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | `filter` A1 raises the least ζ on R1 at rail 0 to about 0.10–0.15, not 0.2 everywhere; checks 1b and 2 hold for most; check 3 holds by construction up to the ramp; P(A1) 0.2, P(A2 \| not A1) 0.25 | **right on 1a** (0.090 for the closest, 0.122 at best with other fails); 1b and 2 right (4 and 0 failures of 3600); **wrong on check 3**: only 424 of 3600 hold the lean, because the ramp's mismatch moves it by hundredths of a degree against a 0.005° tolerance; A1 and A2 fail (A2 passes the tuck; standing tall misses by hundredths) |
+| 2 | stage B: what raises ζ on R1 leans slower or swings further; check 4 binds; P 0.3 | **slower, right** (the two Compress sets passing 1a lean 3.2–6.3° slower; the closest −0.06 to −0.17°); **check 4 wrong** (the closest sets reach no clamp more often); fails |
+| 3 | `picture`: 1a, 1b, 2 hold everywhere; check 5 holds where today's aim holds; check 3's lean within ±1°; check 4 on R1 at rail 0 binds at some points; P 0.3 | **1a, 1b, 2 right** (all 12); **check 5 partly** (fails at all three 9.5 m/s points; today's aim fails at two of them, and the tuck's 1.004 against today's 0.979); **check 3: it passes everywhere**, leaning 0.1–0.8° further; **check 4 right**, standing tall; fails (7 of 12) |
+| 4 | `rail`: 1a, 2 hold; 1b on Q holds, on today's at the cap the risk; check 3's first swing binds; P 0.15 | **all right**, and check 5 (the aim's ankle and slip) binds too, which I did not predict; fails (0 of 4) |
+| 5 | P(at least one arm passes) 0.45 | none passes |
+
+## 7. For Vicente
+
+You said the turn is too slow in Compress and Crouch, and that the balance is not built right. The balance steers by
+a picture of the board in its head. Two earlier rounds measured that picture and found it half right: it is good
+riding straight in one version (R1) and good on the rail in today's. This round looked for a balance that stays calm
+on both, instead of betting on one, and tested it on the models first.
+
+- **Nothing is ready to ride, so nothing changed in your game.** None of the three versions passed the test we set in
+  advance.
+- **Tuning how much the balance trusts its senses doesn't fix it.** We tried about 15 000 settings. It works in Crouch
+  (the wobble riding straight settles, the turn is unchanged), nearly works standing tall (it misses by a hundredth of
+  a degree of lean), but not in Compress: there the wobble on the straight picture only settles if the turn gets 3–6°
+  slower.
+- **Using the straight picture when riding straight, and today's on the rail, comes closest.** It calms the wobble on
+  both pictures, and on the models it turns a little faster than today: 1–6° more lean a second into the turn and up
+  to 11° more heading by 1.5 s, with the nose swinging out less than 1° more first. But standing tall it pushes the
+  feet past what they can hold, and at 9.5 m/s the turn it aims for needs slightly more foot strength than you have
+  (today's turn is already at that edge there).
+- **The rail picture from 3.6q doesn't fit with today's on the rail.** A balance built on it wobbles out on today's
+  picture, swings the nose the wrong way 2–4° more first, and aims for a sideways slide of 20–33° where your board
+  really slides about 0.7°.
+- **The next step (the coordinator's call):** the closest version is "straight picture riding straight, today's on the
+  rail". Its two problems are standing tall's feet and the turn it aims for at high speed. Both point at the turn's aim
+  (how much slide it asks for), which is round 3.6s's question.
+
+## 8. Findings for the coordinator
+
+1. **The gate's verdict: no arm passes.** `filter` 0 of 12 (one set) and no stance-set combination passing (the tuck
+   alone passes, A2 and B); `picture` 7 of 12; `rail` 0 of 4 (Compress). Nothing built; `src` untouched.
+2. **The filter's reach is limited by the predictor, as note 0.5 of 3.6o suggested.** Within ×[1/8, 8] on the 14 noises
+   the least ζ on R1 at rail 0 stops at 0.160 in Compress at 8–9.5 m/s; with the LQR's weights it reaches 0.23–0.34 only
+   by turning 3–6° slower at +0.5 s. Standing tall it reaches 0.2 with check 3 short by hundredths of a degree. The tuck
+   is the exception (60 noise-only sets pass every check), with ‖L‖ 4–14 times today's.
+3. **Check 3's lean and heading lines resolve hundredths of a degree** (3.6l's 0.005° tolerance). For designs that
+   differ only in L, the difference on today's picture comes from the schedule's rail ramping under a blended model, not
+   from a slower turn. A later gate might want a tolerance sized to the physical question; it would not change this
+   round's verdict (1a binds Compress and standing tall regardless).
+4. **`picture` is the strongest candidate so far for "the turn is too slow" on the trusted pictures**: robust on both
+   (ζ 0.66–0.70 on R1 at rail 0; 0.40–0.48 on today's at the cap), faster on today's picture, the first swing at most
+   0.87° further. Its fails are standing tall's check 4 (R1's design leaning harder at rail 0) and check 5 at 9.5 m/s,
+   where today's own aim also fails (1.15, 1.06). Scoped to Compress and the tuck it passes 7 of 8 points; the 8th, the
+   tuck at 9.5 m/s, fails only check 5 (1.004 against today's 0.979). That scope is not this brief's; it is a decision.
+5. **The fade as registered is not today's at the cap.** The 12° blend keeps a sixth of R1's departure at the 10° knot
+   (weight 0.6), which halves the aim's slip there (−1.7 to −3.6° against −3.3 to −5.2°). A fade completed by the 10°
+   knot would make the cap today's exactly; it would be a new registration.
+6. **Q and today's picture disagree on the rail** (each design unstable on the other's picture at the cap at 6–8 m/s),
+   as R1 and today's did in 3.6n. Q's aim asks 20–33° of slip where the game's board makes 0.69° (3.6q §4).
+7. **S0:** `picture` 0.248 / 0.232 / 0.122 (R1's); `rail` 0.248 / −0.009 / −0.078; the filter sets near today's.
+
+### The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+No function, line or switch in the chain changed; the walk from the pad to the board stands.
+- **The options:** add "3.6r, a balance robust to its picture — tested, failed (the gate)", with:
+  - the filter's noises (and, labelled, the LQR's weights) chosen for both trusted pictures: about 15 000 settings;
+    in Compress none damps the straight swing on R1 to 0.2 at 8–9.5 m/s without a slower turn (noises alone at most
+    0.160); standing tall they reach it but miss today's lean by hundredths of a degree; in Crouch 60 noise-only
+    settings pass every check;
+  - R1 fading to today's picture at the 12° cap: robust on both pictures (ζ 0.66–0.70 straight on R1, 0.40–0.48 on
+    today's at the cap) and faster on today's picture (+1.3–6.1° of lean at +1.0 s, up to +11° of heading at +1.5 s, the
+    first swing ≤ 0.87° further), failing standing tall on the feet's bound and at 9.5 m/s on the aim's feet torque
+    (where today's aim also fails);
+  - 3.6q's rail picture at Compress's knot: unstable on today's picture at the cap at 6–8 m/s, the first swing 2.2–4.5°
+    further, its aim asking 20–33° of slip.
+- **The measured problems:** add that today's design on R1 at rail 0 has its least damped mode at the 1.6–3.5 Hz swing
+  (ζ −0.032 to +0.388), and that no noise setting within ×[1/8, 8] lifts it past 0.160 in Compress at 8–9.5 m/s.
+- **The closing paragraph:** note 3.6r's verdict and that the closest arm (`picture`) fails on standing tall's feet
+  and on the aim at 9.5 m/s, beside 3.6q's finding that today's aim asks 5–20 times the slip the board makes (3.6s).
+- **The "Updated" line:** add 3.6r's result with this branch's head.
+
+The stability README and its baselines do not change (no `src` change).
+
+## 9. What I could not settle
+
+- **Whether the filter's limit is the noise box or the structure.** The search stops at ×[1/8, 8]; the closest
+  Compress sets (A2 and B) sit on that box in one of the 14 multipliers (the board's roll-rate process noise at × 8). A
+  wider box is a new registration, and the brief fixed it.
+- **Whether `picture`'s standing-tall feet would matter in the game.** Check 4 counts ticks over the feet's bound on a
+  linear board; the over-bound ticks come on R1 at rail 0 with a lean asked, a pair the game reaches only for the first
+  ~10° of a lean (the schedule's rail follows the lean asked).
+- **Which aim the game needs.** Every aim tested here asks more slip than the game's board makes (0.5–0.7°); `picture`'s
+  asks least. The aim's own error is 3.6s's question.
+
+## 10. Where everything is
+
+- **Tools** (`tools/`; bundle with `npx rolldown <file>.ts -o <out>.mjs --format esm --platform node`, prepend
+  `globalThis.location = { search: '' };`, run from the worktree's root; `Q_DIR=<3.6q fits>` for `rail`):
+  `r.ts` (the pictures, the arms, the runner), `gateLib.ts` (the gate's function, the merit), `controls.ts`,
+  `search.ts` (the stages), `read.py` (the search's reader), `gate.ts` (an arm's gate and the reported pictures),
+  `s0.ts`, `gains.ts`, `table.py` (the summary table).
+- **Results** (`results/`): `controls.md`, `gate-today.md`, `gate-picture.md`, `gate-rail.md` (with their JSON),
+  `gate-table.md` (every arm, stance and speed with the binding check), `search-A1.md`, `search-A2-<stance>.md`,
+  `search-B-<stance>.md`, `filter/` (the closest sets through `scheduledDesign`, their starts and bases),
+  `gains.md`, `s0-picture.md`, `s0-rail.md`.
+- **Raw rows:** `runs/search.tar.gz` (every evaluation of every stage, 3.9 MB); the session scratchpad's `36r/`
+  (`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36r/`):
+  `A1/`, `A2/`, `B/`, `gate/`, `q-fit/` (Q's fits as read), `bin/`.
