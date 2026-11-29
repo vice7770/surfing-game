@@ -734,3 +734,98 @@ No number the page quotes for the shipped game changes: with no plan the reports
 | 16:09–16:18 | the re-run and its replays; Part 1's read (§3): possible in Compress; Part 2's phase A started | `c82e9ec2`, `f9440693` |
 | 17:10–17:30 | phase A done; phase B (the rides); Part 2's read | `2d419893` (committed 17:30, pushed 18:38 after a network outage) |
 | 17:29–18:08 | the hand-back full report: 227 of 227 | this commit |
+
+## 11. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 19:00 UTC)
+
+*Checked with my own code, from the raw rows only (not this folder's `part1.py`, `part2.py`, `replays.py` or `ident.py`):
+`<scratch>/review36x/p1.py` and `p2.py`, outputs `p1.out` and `p2.out`; a direct comparison of both full reports' and the
+quick report's ride labels with the baselines; and a read of `git diff a9460d3b 34925c87 -- src`. Input as §3 and §4: his
+address with `&cueLater=on&plantFloor=6`, Canyon Big seeds 1–3, the bench's drive; H the board's heading change toward
+the steer, tS 1.0 → 2.5 (`hdg`, world frame), V `vW` at tS 2.5; today = 3.6j's off rows and labels.*
+
+### Confirmed
+
+- **The hook.** The four files of the `src` diff are as §0.1 says.
+  - Only a probe sets `AttachedRider.plannedTurn`.
+  - The planned commands are added to `u[0]` and `u[1]` before `raw` and the clamps. The ankle's range and rail bite,
+    and the twist's `min(TWIST_BODY_TORQUE, grip)`, bind the totals.
+  - The total lean asked stays within the larger of the full stick's ask and today's own ask. The twist asked stays
+    within `TWIST_BODY_RANGE`.
+  - With no plan, nothing is added or read.
+  - **Rule 2 holds.** The plan moves the body only through the actuators and clamps the balance already has.
+  - `npx tsc -b` is clean. The gain lock and the hook's unit test pass 10 of 10 (5 + 5). The gain lock's file is
+    unchanged since `a9460d3b`.
+- **The controls.**
+  - Both full reports (12:50–13:29 and 17:29–18:07) equal `baseline-full.json` in every field of all 227 rides.
+  - The quick report equals `baseline-quick.json` on all 26.
+- **Part 1** (§3.1, §3.2, §3.4).
+  - Tall's Big medians at tS 2.5 are H 35.3595° and V 8.522 m/s, over 20 rides. Every case's target and guard follows
+    from them and from the same-wave tall rides.
+  - **All 10 best plans' fresh replays last,** standing on every frame to tS 5.02. Their H, V and lowest reserve are as
+    in §3.2.
+  - Each replay is frame-identical to its search ride. The search's ride row, the replay's control row and the plans
+    file carry the same 16 values.
+  - Each no-plan control is frame-identical to 3.6j's off rows.
+  - Compress has a plan in 6 of 6 falling cases, and Crouch in 2 of 2. The control s3 w3 has one. The control s1 w11
+    does not (58.75° against its 60.24°).
+- **The hip.** Over tS 1.0–3.0 of these 20 rides, today's and planned, the hip's swing comes no closer than 0.104 rad to
+  its 1.2 rad stop. The closest is s3 w3's plan.
+- **Part 2** (§4.3), from the report's own labels and the `o` rows, over the 36 turns:
+
+  | | today | under the plans |
+  | --- | --- | --- |
+  | balance falls | 19 | 10 |
+  | wave falls | 12 | 12 (8 sooner) |
+  | whitewater falls | 0 | 0 |
+  | rides that last | 5 | 14 |
+
+  - Of today's 19 balance falls, 11 last under the plans. 8 still fall: 6 later and 2 sooner.
+  - Two rides that last today fall: s1 w11 right at 3.20 s and s2 w6 right at 4.05 s.
+  - The paired heading change by tS 2.5 has a median of −3.56° and a mean of −5.87° ± 2.78, over 14 pairs (4 up, 10
+    down).
+  - The decision holds: the plan must adapt to the wave.
+
+### Corrected or added by the coordinator
+
+1. **What "the limit is not the body's" shows, and what it does not.**
+   - Each plan was found by riding the same wave, from the same start, up to 400 times. So the search knew how that wave
+     would go.
+   - The game's surfer gets one try, and senses with a 0.1 s delay.
+   - So 3.6x shows that the body can make these turns. It does not show that a surfer acting only on what it has sensed
+     can find the movement in time. That is the next design's question. Read §5's "a movement planned ahead does
+     better" in that sense.
+2. **The game's own physics is far too slow to plan with inside the game.**
+   - From §1, a rider-step costs about 2.4 ms. One 2 s try of the rider alone (120 steps) is about 0.29 s of one core.
+   - The searches needed hundreds of tries per wave: the final best came after ride 300 in 12 of 20.
+   - A try would also need the sea's next 2 s, at about 100 ms a step while the wave breaks.
+   - So a planner inside the game needs a model about a thousand times cheaper than the game's own physics, or plans
+     learned beforehand.
+3. **Half the plans change what the rider tries to do.**
+   - Two of the four channels are the lean and the twist the balance is asked. Today those are his stick's.
+   - A planner that changes them crosses the #215 boundary, which is Vicente's ruling (handoff, line 383).
+   - 3.6x did not test a plan on the two commands alone.
+4. **The plans have no margin on half the cases.** The lowest reserve is 0 on 3 of the 6 Compress plans and on both
+   Crouch plans. A planner in the game will meet noise it cannot foresee, so it needs margin these plans do not show.
+5. **The round's conduct.**
+   - Amendment 4's early phase A was withdrawn and set aside unread.
+   - The s1 w5 re-run was whole and run once, as I asked at 15:12. The discarded runs count for nothing.
+   - Both network stops (17:25 and 17:39 UTC) lost no work.
+
+### Verdict
+
+**Accepted as registered: "possible in Compress" (6 of 6), and "the plan must adapt to the wave".** Nothing is served.
+The hook is probe-only, and the game is unchanged: 227 of 227 and 26 of 26 identical to the baselines.
+
+### The coordinator's call, under rule 8
+
+- **I start no new round on my own.** The next step is a new design, and three of its parts are Vicente's:
+  - whether to go on to a surfer that plans its turns;
+  - whether a planner may change the lean and twist asked (#215);
+  - the pass rule for a new design. His line 1 cannot judge one.
+- **My recommendation to him: a test before any build.**
+  - The question: can a plan that works be predicted from what the surfer senses at the stick?
+  - The method: plans found offline on many more turns, with each wave held out in turn.
+  - If yes, a planner learned offline costs almost nothing in the game.
+  - If no, the planner must plan inside the game. That needs a model of the board on the rail, which 3.6m and 3.6n
+    could not fit.
+- **The living doc moves to version 16.** It takes §8's edits and points 1–3 above.
