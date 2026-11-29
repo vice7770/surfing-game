@@ -4,8 +4,8 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 07:45 UTC.**
-  - **One surfer round is running: 3.6w.** Every earlier round of the parallel set is done and reviewed (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
+- **Status, 2026-11-29, about 09:20 UTC.**
+  - **No surfer round is running.** Every round of the parallel set is done and reviewed, 3.6w last, (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
       - **No design on it passes 3.6m's gate** (0 of 12). Check 2 fails, and is symmetric; so do check 3 and check 5.
@@ -55,19 +55,34 @@
       - **B's cost is the release:** the body goes over into the turn after the stick centres (median peak 47.9° in Compress in the next 0.6 s, against off's 24.3°); falls after the steer 38 against 18; on `hisway` 20 falls and 3 lasting.
       - **C is the better ride on his way:** `hisway` 12 falls and 11 lasting, against off's 19 and 5. It fails line 3 in Compress by noise (−0.11°, se 1.14), and its full report has 15 regressed rides: that is what his line 1 costs a calm straight ride.
       - **A** turns Compress 13.7° further with falls as today, and fails line 3 in Crouch by noise.
-      - **Put to Vicente:** B and C for a feel ride, labelled as not passing, on port 5182. C replaces the earlier 3.6t offer.
+      - **Put to Vicente:** B and C for a feel ride, labelled as not passing, on port 5182. C replaces the earlier 3.6t offer. 3.6w's offer (B′ and C, port 5183) supersedes this one.
     - **3.6v, does the balance hold the board on its rail, is done and reviewed. It stopped at its control; nothing was built.**
       - The branch is `claude/rail-loop` `0848776b`; the review is README §13, at `714d8e82` (time corrected at `426a01ef`); the consult log is `2cd2ae69`. `src` is unchanged.
       - **No estimator reads the loop's growth in 20 ticks**, even on the model with perfect data (nine candidates), so by its registered rule no game growth was read.
       - **The game does not allow a longer read:** in the turn the rider reaches its own limits a median 0.1 s after any kick (in Compress, 54 of 56 masked sets have the ankle's rest past the hip's share); 31 % of Compress rail sets read for 20 ticks, 4 % for 1 s.
       - **The coordinator's hypothesis is not supported:** on the same ride the calm entry delays the fall a median 0.27 s with the start's swing unchanged (k 1.04). Q's growth is a low-speed result (below 8.7 m/s), while the steer runs at a median 8.8–9.3 m/s.
       - **Parked.** A bound is his, so "the turn runs at the ankle's and hip's limits" goes to him as a finding.
-    - **3.6w, the same turn with less stick, and B's release, is running** (dispatched at about 06:30 UTC; Opus, high). It is on `claude/less-stick` `fab45810`, from `7ec3d48f`.
-      - **Part 1, the matched turn** (probe-only): off, C, B and B′ with the full stick held 0.5, 0.75 and 1.0 s, in Compress, Crouch and `hisway`, on Big seeds 1–3. Each arm is read at the shortest length whose paired heading at tS 2.5 reaches off's at 1 s.
-      - **Part 2, `?slipEnd=release` (arm B′):** the slip share acts only while the stick is held. His standing lines, and a full report if lines 2–3 are met. His ride would be on port 5183.
-      - **Progress at 07:32 UTC** (`0c228e55`, the builder's interim report, not yet reviewed): every switch-off control holds (quick 26 of 26, full 227 of 227). B′ meets lines 2, 3 and 4 in the screening: the bench 43 (8 during the steer, 35 after), `release0` 22, straight 2; by tS 2.5 Compress +24.5° and Crouch +11.7°; steer falls pooled 24. Its body still goes over after the release, less than B's (Compress peak 41.2° against 47.9°), and the twist's command steps about twice as much at the release. B′'s full report and Part 1's runs are still running.
-    - **The machine is shared:** at most 8 game processes in all; 3.6w runs at most 4.
-    - **The consult-log entries** are "Three parallel rounds dispatched beside 3.6m" (`5466636e`), "3.6v dispatched beside 3.6u" (`2bad6286`) "3.6u reviewed … 3.6w dispatched" (`12b0cabe`) and "3.6v reviewed" (`2cd2ae69`).
+    - **3.6w, the same turn with less stick, and B's release, is done and reviewed. Nothing passes; nothing is served.**
+      - The branch is `claude/less-stick` `cb044287`, from `7ec3d48f`; the review is README §13, at `a9460d3b`; the consult log is `893ea8fd`.
+      - **Part 1, the matched turn** (Canyon Big seeds 1–3; full stick from tS 1.0 for 0.5, 0.75 or 1.0 s):
+        - No deep arm reaches today's 1 s turn with less stick, by the registered median, so C, B and B′ are each "level".
+        - **B's over-lean after the release comes from the long stick:** its median peak bank in Compress in the next 0.6 s is 47.9° at 1.0 s, 35.4° at 0.75 s and 22.5° at 0.5 s.
+        - **The coordinator's reading:** at 0.75 s B's turn is today's 1 s turn within noise (−0.8° median, +2.6° ± 2.8 mean), with 27 bench falls of 72 against today's 39.
+      - **Part 2, B′** (`?slipEnd=release` with B: the slip share ends when the stick centres):
+        - It is B until the release, frame for frame. After it, the body leans in less (41.2° against 48° in Compress).
+        - The bench falls are 43 of 80 against B's 46, and his way 18 against 20.
+        - Its cost is a twist kick at the release, about twice B's (40 % of the twist's limit at the 90th percentile).
+        - It meets lines 2, 3 and 4, and fails line 1 with B's same 17 rides.
+      - **The coordinator's corrections:**
+        - the brief's "falls after the steer" compared different windows at a shorter stick; it changed no call;
+        - the knees are out at the release on a quarter to a third of B′'s later falls, not most.
+      - **Every deep-picture arm starts at 6 regressions from its straight ride,** against line 1's limit of 1.
+      - **Put to Vicente:** B′ and C for a feel ride, labelled as not passing, on port 5183 from `claude/less-stick` (its C and B are frame-identical to 3.6u's).
+      - **The coordinator's call: no new round on this line.**
+        - The falls left in the deep turn sit at the rider's limits: the ankle and the hips' twist (3.6v), and the knees (3.6w).
+        - Those limits, line 1 and the bench's fixed 1 s steer are his, so they go to him as findings.
+    - **The machine is shared:** at most 8 game processes in all. The surfer track runs none now.
+    - **The consult-log entries** are "Three parallel rounds dispatched beside 3.6m" (`5466636e`), "3.6v dispatched beside 3.6u" (`2bad6286`) "3.6u reviewed … 3.6w dispatched" (`12b0cabe`), "3.6v reviewed" (`2cd2ae69`) and "3.6w reviewed" (`893ea8fd`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
@@ -80,7 +95,7 @@
       **Not taken on alone:** Crouch's knee strength (a bound), the water's deep-rail mode (no sourced law, 3.6k) and the wave track.
     - **The budget:**
       - one builder at a time, unless rounds run in parallel under rule 8;
-      - no new round once the weekly limit reaches 80 % (59 % at 06:20 UTC on 2026-11-29; it resets on 2026-12-01 at 14:00 UTC);
+      - no new round once the weekly limit reaches 80 % (62 % at 09:00 UTC on 2026-11-29; it resets on 2026-12-01 at 14:00 UTC);
       - each builder stops at 80 % of its 5-hour window;
       - a pause with nothing running gets a one-shot resume after the window resets.
   - **Vicente's ride verdict (2026-11-25).**
@@ -377,7 +392,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `2cd2ae69`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `893ea8fd`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -463,11 +478,11 @@ Also open:
 | `claude/robust-balance` | `f1f535d8` | 3.6r, done and reviewed: no arm passes; `picture` holds in the deep stances (from `claude/rail-picture` `d27d00e1`) |
 | `claude/deep-picture` | `90db798f` | 3.6t, done and reviewed: not served (fails line 3 in Compress by noise; 16 screening regressions); `?deepPicture=on` off by default calms the straight ride (from `f1f535d8`) |
 | `claude/calm-turn` | `7ec3d48f` | 3.6u, done and reviewed: nothing passes; B (`deepPicture=on&deepScope=stance&slipShare=third`) turns the deep stances much faster but goes over after the release; C is the better ride on his way (from `90db798f`) |
-| `claude/less-stick` | `fab45810` | 3.6w: the matched turn and `?slipEnd=release`; running from the brief (from `7ec3d48f`) |
+| `claude/less-stick` | `a9460d3b` | 3.6w, done and reviewed: no deep arm reaches today's turn with less stick (all "level"); B's over-lean is the long stick's; B′ (`?slipEnd=release`) fails line 1 with B's 17; offered for feel with C on port 5183 (from `7ec3d48f`) |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
-| `claude/the-record` | `2cd2ae69` | the consult log (verified on the remote 2026-11-29) |
+| `claude/the-record` | `893ea8fd` | the consult log (verified on the remote 2026-11-29) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
