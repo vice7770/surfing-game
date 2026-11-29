@@ -230,6 +230,19 @@ exists and takes λ and σ₀ from it (a `settings` row records them). So Part 1
 while the pilot finishes. The file is written only after the amendment that sets λ and σ₀ (§0.4) is committed. Nothing
 else changed; the pilot runs on the build before this one (identical but for this wait).
 
+### 0.13 Amendment 3 (2026-11-29, 13:48 UTC): λ and σ₀ for every other search, from the pilot (§0.4)
+
+**Set: λ = 16 and σ₀ = 0.3, the pilot's own, for every other search** (25 generations, 400 rides each). Why, from the
+pilot's `gen` and `ride` rows (13:06–13:47 UTC, read after the controls of §2):
+- **σ₀ = 0.3 is disruptive but not lost.** In the first generation 14 of the 16 plans made this lasting control fall
+  (at tS 3.7–4.2); by the third, 12 of 16 lasted. A larger σ₀ would put more samples on the box's edges: the pilot's
+  mean already sits at the bound on one value (the twist's command at its first knot, x = 0.95 of 1). A smaller one
+  would start the falling cases further inside the fall tier.
+- **σ fell smoothly**, 0.30 → 0.14 over the 25 generations (no collapse, no growth), and **the best kept improving to
+  the end** (a new best at generations 8, 13 and 22), so the search needs its generations: a larger λ would cut them
+  below 25 within 400 rides, a smaller one would rank on fewer rides in a noisy, falling landscape.
+- The pilot's own outcome (deciding nothing here) is read in §3.
+
 ## 1. One ride's cost, and the size of Part 1 (measured 12:46–13:00 UTC, before any search)
 
 *Input: the search probe at his address, Canyon Big seed 3, wave 3 (`big:s3:w3`, placed at sea time 76.73 s of the
