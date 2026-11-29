@@ -288,7 +288,8 @@ after the registered counts were read; it changes no line's rule.
 | 05:26:30 | C's full report done (15 rides) | `444335d5` (05:28:06) |
 | 05:26:38–06:05:23 | B's full report, beside (17 rides) | — |
 | 05:30 | the write-up drafted, B pending | `bc2c23b4` (05:30:24) |
-| 06:06 | B's full report read; the write-up complete | this commit |
+| 06:06 | B's full report read; the write-up complete | `5605cc2b` (06:07:05) |
+| 06:08 | the identical rides stated exactly; B's straight rides checked frame for frame against C's | `f17a39ab` (06:07:59), and this table |
 
 ## 1. The model screen (run 04:03 UTC; `results/model.md`, `results/model.json`)
 
