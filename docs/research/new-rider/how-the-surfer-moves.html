@@ -14,7 +14,8 @@
 <style>
 /* Design tokens
    Palette: --accent deep sea teal; --bg / --surface / --line sea-tinted neutrals;
-   tag colors (turn violet, stick amber, nudge magenta, fall red) are semantic and separate from the accent.
+   tag colors (turn violet, stick amber, nudge magenta, fall red) are semantic and separate from the accent;
+   in the loop diagram, plan blue marks 3.6x's probe-only hook and ok green marks what real surfers do.
    Type: Space Grotesk headings, Inter text, JetBrains Mono for function names and file:line.
    Layout: one narrow column, a vertical chain of numbered steps in nested frames, a small loop diagram. */
 :root {
@@ -36,6 +37,8 @@
   --fall-soft: #f8dcd9;
   --ok: #1d6b3a;
   --ok-soft: #d8efdf;
+  --plan: #2f5fb3;
+  --plan-soft: #e3eaf8;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -57,6 +60,8 @@
     --fall-soft: #4f1c18;
     --ok: #7fd49b;
     --ok-soft: #14392361;
+    --plan: #93b4ff;
+    --plan-soft: #1c2b4d;
     color-scheme: dark;
   }
 }
@@ -79,6 +84,8 @@
   --fall-soft: #4f1c18;
   --ok: #7fd49b;
   --ok-soft: #14392361;
+  --plan: #93b4ff;
+  --plan-soft: #1c2b4d;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -160,6 +167,39 @@ header { display: flex; flex-direction: column; gap: 12px; }
 .arrow-delay { stroke: var(--stick); stroke-width: 3; fill: none; }
 .head { fill: var(--muted); stroke: var(--muted); }
 .head-delay { fill: var(--stick); stroke: var(--stick); }
+/* the balance loop diagram (2026-11-29): plan blue = 3.6x's probe-only hook, ok green = what real surfers do */
+.lp-code { fill: var(--muted); font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9.5px; text-anchor: middle; }
+.lp-label { fill: var(--muted); font-family: Inter, system-ui, sans-serif; font-size: 10.5px; text-anchor: middle; }
+.lp-zone-t { fill: var(--muted); font-family: Inter, system-ui, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; }
+.lp-zone { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.lp-stick { fill: var(--stick-soft); stroke: var(--stick); stroke-width: 1.5; }
+.lp-arrow-stick { stroke: var(--stick); stroke-width: 2; fill: none; }
+.lp-arrow-pic { stroke: var(--turn); stroke-width: 1.5; fill: none; }
+.lp-label-pic { fill: var(--turn); }
+.head-pic { fill: var(--turn); stroke: var(--turn); }
+.lp-plan { fill: var(--plan-soft); stroke: var(--plan); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.lp-arrow-plan { stroke: var(--plan); stroke-width: 1.6; fill: none; stroke-dasharray: 5 3; }
+.head-plan { fill: var(--plan); stroke: var(--plan); }
+.lp-sum { fill: var(--surface); stroke: var(--plan); stroke-width: 1.5; }
+.lp-sum-x { stroke: var(--plan); stroke-width: 1.8; }
+.lp-plan-h { fill: var(--plan); font-family: Inter, system-ui, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; }
+.lp-label-plan { fill: var(--plan); }
+.lp-note { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1; }
+.lp-note-h { fill: var(--ok); font-family: Inter, system-ui, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; }
+.lp-note-t { fill: var(--fg); font-family: Inter, system-ui, sans-serif; font-size: 11px; }
+.lp-link { stroke: var(--ok); stroke-width: 1.2; stroke-dasharray: 2 3; fill: none; }
+.loopfig { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.loopfig .scroller svg { min-width: 600px; }
+.lp-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.lp-key span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1.5px solid currentColor; }
+.lp-key .k-pic { color: var(--turn); } .lp-key .k-pic::before { background: var(--turn-soft); border-style: dashed; }
+.lp-key .k-stick { color: var(--stick); } .lp-key .k-stick::before { background: var(--stick-soft); }
+.lp-key .k-plan { color: var(--plan); } .lp-key .k-plan::before { background: var(--plan-soft); border-style: dashed; }
+.lp-key .k-real { color: var(--ok); } .lp-key .k-real::before { background: var(--ok-soft); }
+ul.lp-real { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+.lp-b { font-weight: 600; }
+.lp-start { text-anchor: start; }
+.lp-end { text-anchor: end; }
 
 /* measured list */
 ol.measured { padding-left: 22px; display: flex; flex-direction: column; gap: 14px; max-width: 65ch; }
@@ -491,56 +531,200 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
 
 <section aria-labelledby="h-loop">
   <h2 id="h-loop">The balance loop</h2>
-  <div class="scroller">
-    <svg viewBox="0 0 668 300" role="img" aria-labelledby="loop-title loop-desc" xmlns="http://www.w3.org/2000/svg">
-      <title id="loop-title">The balance loop</title>
-      <desc id="loop-desc">Senses, 0.1 s late, go to the estimate and then the prediction. The stick's lean asked goes to the steady turn. The prediction and the steady turn meet in the feedback, which goes to the ankle and twist, then body and board, then water, fins and rails, and back to the senses. The prediction and the steady turn both come from the balance's own picture of the board.</desc>
-      <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
-        <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-delay"/></marker>
-      </defs>
+  <p class="small prose">Read it clockwise, from the senses. The small numbers are the steps above. Function lines are from <code>claude/turn-entry</code> <code>a1f22e33</code>; the 3.6x hook's lines are from <code>claude/turn-search</code> <code>e0947722</code>.</p>
+  <figure class="loopfig">
+    <div class="scroller">
+      <svg viewBox="0 0 760 744" role="img" aria-labelledby="loop-title loop-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="loop-title">The balance loop, as the game runs it</title>
+        <desc id="loop-desc">Every 1/60 s the balance reads seven senses, 0.1 s late. A Kalman filter estimates the state as it was then, and a prediction carries it 0.1 s ahead with the commands sent since. Both run on the balance's own picture of the board, a blend of 8 designs, which also gives the gains. The stick's lean and twist asked set the aim: the steady turn that holds that lean. The feedback compares the prediction with the aim and gives two commands, the ankle's rest and the hips' twist torque. Their limits cut them: the ankle's range and the rail's bite, with the overflow going to the hip across, and the twist's 100 N·m or the feet's grip. The muscles, the body and board, and the water then move, and the senses read the result. Green notes say what real surfers do that this loop does not: an arm often moves before the rail bites, the head looks ahead, and more parts of the body take part. A blue hook shows where round 3.6x's planned turn is added: to the lean and twist asked, and to both commands before their limits. It is a probe only.</desc>
+        <defs>
+          <marker id="lp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+          <marker id="lp-ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-delay"/></marker>
+          <marker id="lp-ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-plan"/></marker>
+          <marker id="lp-ahv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-pic"/></marker>
+        </defs>
 
-      <rect class="frame-pic" x="342" y="40" width="318" height="80" rx="8" fill="none"/>
-      <text class="tl-pic" x="501" y="34">the picture</text>
-      <text class="tl-delay" x="176" y="34">0.1 s delay</text>
+        <!-- the balance, every 1/60 s: everything inside this frame runs on its picture of the board -->
+        <rect class="frame-pic" x="192" y="124" width="416" height="308" rx="10"/>
+        <text class="tl-pic lp-start" x="204" y="143">THE BALANCE, EVERY 1/60 s</text>
+        <text class="t2 lp-start" x="204" y="158">all of it runs on its picture</text>
+        <text class="lp-code lp-start" x="204" y="172">tick(), predictiveBalance.ts:1854</text>
 
-      <rect class="node" x="16" y="50" width="132" height="56" rx="6"/>
-      <text class="t" x="82" y="73">Senses</text><text class="t2" x="82" y="90">0.1 s late</text>
+        <!-- the body, the board and the water, every substep -->
+        <rect class="lp-zone" x="4" y="608" width="752" height="128" rx="10"/>
+        <text class="lp-zone-t lp-start" x="16" y="626">THE BODY, THE BOARD AND THE WATER · EVERY SUBSTEP</text>
 
-      <rect class="node" x="184" y="50" width="132" height="56" rx="6"/>
-      <text class="t" x="250" y="73">Estimate</text><text class="t2" x="250" y="90">Kalman</text>
+        <!-- real surfers: look ahead (beside the senses) -->
+        <rect class="lp-note" x="8" y="8" width="180" height="104" rx="6"/>
+        <text class="lp-note-h" x="18" y="26">REAL SURFERS LOOK AHEAD</text>
+        <text class="lp-note-t" x="18" y="43">The head is up and turned</text>
+        <text class="lp-note-t" x="18" y="57">along the line: 50 of 50</text>
+        <text class="lp-note-t" x="18" y="71">frames (clip 29), 8 of 8</text>
+        <text class="lp-note-t" x="18" y="85">(clip 27). In clip 29 it is</text>
+        <text class="lp-note-t" x="18" y="99">aimed before the body moves.</text>
+        <path class="lp-link" d="M76,112 V210"/>
 
-      <rect class="pic" x="352" y="50" width="132" height="56" rx="6"/>
-      <text class="t" x="418" y="73">Prediction</text><text class="t2" x="418" y="90">+0.1 s on the picture</text>
+        <!-- real surfers: move first (beside the stick) -->
+        <rect class="lp-note" x="200" y="8" width="200" height="104" rx="6"/>
+        <text class="lp-note-h" x="210" y="26">REAL SURFERS MOVE FIRST</text>
+        <text class="lp-note-t" x="210" y="43">An arm often rises 0.04–0.3 s</text>
+        <text class="lp-note-t" x="210" y="57">before the rail bites, with</text>
+        <text class="lp-note-t" x="210" y="71">the board still flat</text>
+        <text class="lp-note-t" x="210" y="85">(16 of 28 turns, 7 clips).</text>
+        <text class="lp-note-t" x="210" y="99">They brace before foam hits.</text>
+        <path class="lp-link" d="M400,49 H410"/>
 
-      <rect class="pic" x="520" y="50" width="132" height="56" rx="6"/>
-      <text class="t" x="586" y="68">Steady turn</text><text class="t2" x="586" y="84">for the lean asked</text><text class="t2" x="586" y="98">(the aim)</text>
+        <!-- the stick: the reference -->
+        <rect class="lp-stick" x="412" y="8" width="196" height="82" rx="6"/>
+        <text class="t lp-b" x="510" y="26">The stick (5d, 5e)</text>
+        <text class="t2" x="510" y="42">lean asked: steer × 50°,</text>
+        <text class="t2" x="510" y="55">capped, eased ≤ 1.4 rad/s</text>
+        <text class="t2" x="510" y="68">twist asked: 0 on your pad</text>
+        <text class="lp-code" x="510" y="82">prepareBank() :3864</text>
+        <path class="lp-arrow-stick" d="M510,90 V101" marker-end="url(#lp-ahd)"/>
+        <circle class="lp-sum" cx="510" cy="112" r="9"/>
+        <path class="lp-sum-x" d="M505,112 H515 M510,107 V117"/>
+        <path class="lp-arrow-stick" d="M510,121 V133" marker-end="url(#lp-ahd)"/>
 
-      <rect class="node" x="520" y="190" width="132" height="56" rx="6"/>
-      <text class="t" x="586" y="223">Feedback</text>
+        <!-- 3.6x: the planned turn, a probe only -->
+        <rect class="lp-plan" x="616" y="128" width="138" height="178" rx="6"/>
+        <text class="lp-plan-h" x="626" y="146">3.6x PLANNED TURN</text>
+        <text class="lp-note-t" x="626" y="162">probe only:</text>
+        <text class="lp-note-t" x="626" y="176">no address uses it.</text>
+        <text class="lp-note-t" x="626" y="192">A 2 s plan from</text>
+        <text class="lp-note-t" x="626" y="206">the stick's first</text>
+        <text class="lp-note-t" x="626" y="220">tick, found offline</text>
+        <text class="lp-note-t" x="626" y="234">for each ride.</text>
+        <text class="lp-code lp-start" x="626" y="252">plannedTurn.ts</text>
+        <text class="lp-code lp-start" x="626" y="266">tick() :2259</text>
+        <text class="lp-code lp-start" x="626" y="280">planTick() :4247</text>
+        <text class="lp-code lp-start" x="626" y="294">turn-search e0947722</text>
+        <path class="lp-arrow-plan" d="M685,128 V112 H522" marker-end="url(#lp-ahp)"/>
+        <text class="lp-label lp-label-plan" x="600" y="106">+ lean and twist asked</text>
+        <path class="lp-arrow-plan" d="M685,306 V470 H562" marker-end="url(#lp-ahp)"/>
+        <text class="lp-label lp-label-plan" x="624" y="452">+ to both commands,</text>
+        <text class="lp-label lp-label-plan" x="624" y="464">before their limits</text>
 
-      <rect class="node" x="352" y="190" width="132" height="56" rx="6"/>
-      <text class="t" x="418" y="223">Ankle and twist</text>
+        <!-- the aim -->
+        <rect class="node" x="430" y="136" width="160" height="64" rx="6"/>
+        <text class="t lp-b" x="510" y="154">The aim (6d)</text>
+        <text class="t2" x="510" y="169">the steady turn that</text>
+        <text class="t2" x="510" y="182">holds the lean asked</text>
+        <text class="lp-code" x="510" y="195">steadyTurn() :1561</text>
+        <path class="arrow" d="M510,200 V224" marker-end="url(#lp-ah)"/>
 
-      <rect class="node" x="184" y="190" width="132" height="56" rx="6"/>
-      <text class="t" x="250" y="223">Body and board</text>
+        <!-- 1. the senses -->
+        <rect class="node" x="8" y="214" width="136" height="112" rx="6"/>
+        <text class="t lp-b" x="76" y="232">Senses (5f)</text>
+        <text class="t2" x="76" y="248">bank and its rate,</text>
+        <text class="t2" x="76" y="261">head's yaw rate,</text>
+        <text class="t2" x="76" y="274">twist and its rate,</text>
+        <text class="t2" x="76" y="287">ankle and its rate</text>
+        <text class="t2" x="76" y="300">(never the slip)</text>
+        <text class="lp-code" x="76" y="318">predictiveBank() :4061</text>
 
-      <rect class="node" x="16" y="190" width="132" height="56" rx="6"/>
-      <text class="t" x="82" y="217">Water, fins</text><text class="t" x="82" y="233">and rails</text>
+        <!-- 2. the 0.1 s delay -->
+        <path class="arrow-delay" d="M146,262 H195" marker-end="url(#lp-ahd)"/>
+        <text class="tl-delay" x="170" y="253">0.1 s</text>
+        <text class="tl-delay" x="170" y="282">late</text>
 
-      <path class="arrow-delay" d="M150,78 L180,78" marker-end="url(#ahd)"/>
-      <path class="arrow" d="M318,78 L348,78" marker-end="url(#ah)"/>
-      <text class="t2" x="600" y="13">the stick's lean asked</text>
-      <path class="arrow" d="M600,18 L600,46" marker-end="url(#ah)"/>
-      <path class="arrow" d="M418,108 L418,150 L552,150 L552,186" marker-end="url(#ah)"/>
-      <path class="arrow" d="M586,108 L586,186" marker-end="url(#ah)"/>
-      <path class="arrow" d="M518,218 L488,218" marker-end="url(#ah)"/>
-      <path class="arrow" d="M350,218 L320,218" marker-end="url(#ah)"/>
-      <path class="arrow" d="M182,218 L152,218" marker-end="url(#ah)"/>
-      <path class="arrow" d="M82,188 L82,110" marker-end="url(#ah)"/>
-    </svg>
-  </div>
-  <p class="prose">The balance never sees the board directly. Its prediction and its steady turn both come from its picture of the board, and they meet in the feedback, 0.1 s behind the senses. When the picture is wrong, its corrections steer the board in ways it does not expect.</p>
+        <!-- 3. the estimate and the prediction past the delay -->
+        <rect class="node" x="200" y="214" width="172" height="108" rx="6"/>
+        <text class="t lp-b" x="286" y="232">Estimate, then predict</text>
+        <text class="t2" x="286" y="248">Kalman filter (6b): the</text>
+        <text class="t2" x="286" y="261">state as it was 0.1 s ago;</text>
+        <text class="t2" x="286" y="274">then carried 0.1 s ahead</text>
+        <text class="t2" x="286" y="287">on the picture, with the</text>
+        <text class="t2" x="286" y="300">commands sent since (6c)</text>
+        <text class="lp-code" x="286" y="315">tick() :1880, :1907</text>
+        <path class="arrow" d="M372,262 H426" marker-end="url(#lp-ah)"/>
+        <text class="lp-label" x="399" y="254">predicted</text>
+
+        <!-- the feedback -->
+        <rect class="node" x="430" y="228" width="160" height="70" rx="6"/>
+        <text class="t lp-b" x="510" y="246">Feedback (6e)</text>
+        <text class="t2" x="510" y="262">aim's command</text>
+        <text class="t2" x="510" y="275">− K × (predicted − aim)</text>
+        <text class="lp-code" x="510" y="291">tick() :1985</text>
+
+        <!-- 4. its picture of the board, and its gains -->
+        <rect class="pic" x="200" y="344" width="214" height="80" rx="6"/>
+        <text class="t lp-b" x="307" y="362">Its picture of the board (6a)</text>
+        <text class="t2" x="307" y="377">8 designs blended by speed,</text>
+        <text class="t2" x="307" y="390">stance depth and rail; the rail</text>
+        <text class="t2" x="307" y="403">follows the lean asked (≤ 12°)</text>
+        <text class="lp-code" x="307" y="418">blend() :1776</text>
+        <path class="lp-arrow-pic" d="M286,344 V327" marker-end="url(#lp-ahv)"/>
+        <text class="lp-label lp-label-pic lp-start" x="293" y="339">its model</text>
+        <path class="lp-arrow-pic" d="M414,384 H446 V303" marker-end="url(#lp-ahv)"/>
+        <text class="lp-label lp-label-pic lp-start" x="452" y="346">its gains K</text>
+
+        <!-- 5. the two commands, and the plan's sum before the limits -->
+        <path class="arrow" d="M550,298 V458" marker-end="url(#lp-ah)"/>
+        <text class="lp-label lp-end" x="536" y="448">two commands: the ankle's rest</text>
+        <text class="lp-label lp-end" x="536" y="461">and the hips' twist torque</text>
+        <circle class="lp-sum" cx="550" cy="470" r="9"/>
+        <path class="lp-sum-x" d="M545,470 H555 M550,465 V475"/>
+        <path class="arrow" d="M550,479 V488" marker-end="url(#lp-ah)"/>
+
+        <!-- 6. their limits -->
+        <rect class="node" x="440" y="492" width="220" height="96" rx="6"/>
+        <text class="t lp-b" x="550" y="510">Limits (6f, 7)</text>
+        <text class="t2" x="550" y="526">ankle ±0.25 rad; past 48° of rail</text>
+        <text class="t2" x="550" y="539">its room closes; what it asks past</text>
+        <text class="t2" x="550" y="552">80 % goes to the hip across</text>
+        <text class="t2" x="550" y="565">twist ±100 N·m, or the feet's grip</text>
+        <text class="lp-code" x="550" y="581">tick() :1999 · predictiveBank() :4106</text>
+        <path class="arrow" d="M550,588 V633" marker-end="url(#lp-ah)"/>
+
+        <!-- real surfers: more parts (beside the commands) -->
+        <rect class="lp-note" x="200" y="492" width="228" height="96" rx="6"/>
+        <text class="lp-note-h" x="210" y="510">REAL SURFERS USE MORE PARTS</text>
+        <text class="lp-note-t" x="210" y="527">Two arms that move apart in</text>
+        <text class="lp-note-t" x="210" y="541">turns, a trunk that folds, hips</text>
+        <text class="lp-note-t" x="210" y="555">that move fore and aft over feet</text>
+        <text class="lp-note-t" x="210" y="569">that never step (clips 5–29).</text>
+        <path class="lp-link" d="M428,540 H438"/>
+
+        <!-- 7. the body, the board and the water, back to the senses -->
+        <rect class="node" x="16" y="640" width="170" height="84" rx="6"/>
+        <text class="t lp-b" x="101" y="658">Water, fins, rails</text>
+        <text class="t2" x="101" y="674">(3, 4) push the board;</text>
+        <text class="t2" x="101" y="687">the turn comes from here</text>
+        <text class="lp-code" x="101" y="703">BoardBody.ts :1746, :927</text>
+        <path class="arrow" d="M186,684 H222" marker-end="url(#lp-ah)"/>
+        <text class="lp-label" x="205" y="676">forces</text>
+
+        <rect class="node" x="226" y="640" width="180" height="84" rx="6"/>
+        <text class="t lp-b" x="316" y="658">Body and board (8)</text>
+        <text class="t2" x="316" y="674">solved together: the board's</text>
+        <text class="t2" x="316" y="687">six motions, the leg, the bank</text>
+        <text class="lp-code" x="316" y="703">coupleStanding() :5020</text>
+
+        <rect class="node" x="450" y="640" width="200" height="84" rx="6"/>
+        <text class="t lp-b" x="550" y="658">Muscles (7)</text>
+        <text class="t2" x="550" y="674">0.05 s lag; the ankle is a</text>
+        <text class="t2" x="550" y="687">spring of 800 N·m/rad</text>
+        <text class="lp-code" x="550" y="703">setAnkle() :3617 · :4114</text>
+        <path class="arrow" d="M450,684 H410" marker-end="url(#lp-ah)"/>
+        <text class="lp-label" x="430" y="676">torques</text>
+
+        <path class="arrow" d="M396,640 V600 H76 V330" marker-end="url(#lp-ah)"/>
+        <text class="lp-label lp-start" x="84" y="455">the senses</text>
+        <text class="lp-label lp-start" x="84" y="468">read the body</text>
+      </svg>
+    </div>
+    <figcaption class="small prose">The loop as the game runs it. Violet: all of the balance runs on its own picture of the board. Amber: the stick's ask and the 0.1 s delay. Blue: where 3.6x's planned turn is added; it is a probe only. Green: what real surfers do that this loop does not.</figcaption>
+  </figure>
+  <p class="prose">The balance never sees the board directly. Its prediction and its aim both come from its picture of the board, and they meet in the feedback, 0.1 s behind the senses. When the picture is wrong, its corrections steer the board in ways it does not expect. The stick enters only as the aim: nothing moves before the stick asks, and then the loop reacts.</p>
+  <p class="prose"><b>What real surfers do differently</b> (from the project's video reads of clips 1 to 29, the papers and the coaching it has read; each with its sources in <code>docs/research/new-rider/surfer-movement-sources.md</code>):</p>
+  <ul class="lp-real">
+    <li><b>They move before the board turns.</b> In 16 of 28 turns in clips 8 to 15, an arm rose 0.04–0.3 s before the rail bit (once 0.5 s), often while the board was still flat. Not in every turn: often not in a bottom turn, and in the re-entries of clips 17 to 19 the arm came with the rail or after it. They also brace before foam hits, not after (clips 14 and 15).</li>
+    <li><b>They look ahead.</b> The head is up and turned along the line in every frame that can be read: 50 of 50 in clip 29 (a wave pool), 8 of 8 in clip 27. In clip 29 it is aimed before the chest leaves the board; in clip 27 it does not follow the trunk. Coaches say the head leads the turn.</li>
+    <li><b>They use more parts.</b> Two arms that move apart in turns, a trunk that folds, hips that move fore and aft over feet that never step, and two legs bent differently. The balance here chooses two commands; a hip swing takes the ankle's overflow.</li>
+    <li><b>The delay is the same.</b> A person's leg reflex also starts about 0.1 s after a push (Nashner 1977; 73–110 ms in Horak and Nashner 1986). So the difference is what the body does before the event, not how fast it reacts.</li>
+    <li><b>What no source shows:</b> that the arm or the gaze is a plan. The footage gives timing, not intent. 3.6x shows a plan can work in the game; whether real surfers plan is still open.</li>
+  </ul>
 </section>
 
 <section aria-labelledby="h-turn">
