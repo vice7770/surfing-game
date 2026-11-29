@@ -658,3 +658,62 @@ the baselines.
   `<scratch>/36u/scr/<A|B|C>/` (the probe's rows, `rides.jsonl`, `tw/`), `<scratch>/36u/full/<off|C|B>/`,
   `<scratch>/36u/quick/`, `<scratch>/36u/byte/`, `<scratch>/36u/model/`, `<scratch>/36u/bin/` (bundles, `sha1.txt`),
   `<scratch>/36u/tree/` (the read-only tree for the model screen).
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 06:20 UTC)
+
+*Checked with my own code: `<scratch>/review36u/lines36u.py` (output `lines36u.out`), on my own `--reuse` measurement of the probe's rows (`<scratch>/review36u/m/`, my build of `stability-report.ts`, which is unchanged on this branch). Off is 3.6j's off rows, as in 3.6t's review.*
+
+### Confirmed
+
+- **The labels.** My measurement of the screening rows equals `runs/rides-<A|B|C>.jsonl` on all 260 rides of each arm.
+- **The controls.**
+  - The switch-off full report is 227 of 227 identical to `baseline-full.json`, with 0 regressions, by my replica of `compare()`.
+  - `tsc -b` is clean, and the three named test files pass (183 tests). The gain lock's files are untouched.
+  - The switches are pinned off online (`main.ts`) and carried in `RIDER_KEYS`. Under the mark, the tick holds the shipped yaw rate and a third of the shipped slip, as registered.
+- **Line 2:** the bench 46 / 46 / 38 (A / B / C) against 47; `release0` 22; straight 2. During and after the steer: A 27 / 19, B 8 / 38, C 8 / 30, against off's 29 / 18.
+- **Line 4(a):** 44 / 24 / 23, against off's 44 and the line's 33.
+- **Line 3,** as §3.2.
+  - **B, Compress:** +0.13° at +0.5 s (se 1.15); the heading from +1.0 to +2.5 s +26.5° (14 pairs, 14 up; se 5.9).
+  - **B, Crouch:** +0.70° (se 1.26); +13.2° (9 pairs, 8 up; se 5.1).
+  - A fails in Crouch by −0.004° (se 0.05). C fails in Compress by −0.11° (se 1.14).
+- **The full reports.** C: 15 rides (17 lines), with 38 improvements. B: 17 rides (22 lines), with 34 improvements. They share 13; B adds the four rides §5.3 names and drops two.
+- **The release.**
+  - Of C's 16 bench rides that last, 8 fall after the steer under B. On 6 of them the body is 40–55° over at tS 2.0.
+  - On B's 8 late Big regressions in the full report, the knees' reserve reaches 0 in tS 1.98–2.37 on 7.
+
+### Added by the coordinator
+
+1. **B goes over into the turn after the stick centres.**
+   - §4's "no arm leans past the lean asked" holds during the steer only (tS 1.0–2.0). There, B's median peak is 40.3° in Compress and 38.3° in Crouch.
+   - In the 0.6 s after the release, B's body keeps going in. Over the rides still standing at tS 2.6, its median peak bank is 47.9° in Compress (7 of 17 past 50°), against C's 32.1° and off's 24.3°.
+   - 21 of B's 30 late Big bench falls reach 49.5° or more before the fall; 6 reach the 70° cap.
+   - The knees' reserve reaches 0 near the release (tS 1.9–2.4) on 10 of the 30.
+   - This is Vicente's "he goes over into the turn" (3.6i), now larger.
+2. **On his way, C is the better ride, and B is not.**
+   - `hisway` on Big: off 19 falls (12 during the steer, 7 after), 5 lasting; C 12 (2 / 10), 11 lasting; B 20 (3 / 17), 3 lasting.
+   - So, on the drive closest to his, B trades the falls during the steer for falls after it.
+3. **The model screen's stop is my brief's as much as the registration's.**
+   - My Q4 listed today's picture among the screen's pictures without excluding the deep designs. Yet 3.6r and 3.6t had already shown that today's picture is the wrong board for them riding straight.
+   - C rides well in the game, and it fails the same rule at 12 points. So the screen could not have admitted any deep design.
+   - This does not change the verdict: B fails line 1.
+4. **The two line-3 misses are noise.** A's −0.004° in Crouch and C's −0.11° in Compress are each about a tenth of their standard error. As registered, they fail.
+5. **What his line 1 costs a calm straight ride: C's 15.**
+   - Six are straight rides already at the edge with the switch off:
+     - The test wave's three placed starts reach a reserve of 0 at 0.32 s in both builds. Under C they fall at 1.45–1.50 s instead of 4.5–4.8 s.
+     - The three Medium `hisway` rides fall 0.15–0.47 s before the moment the baseline's own reserve reaches 0.
+   - Nine are Big deep turns, the same as 3.6t's.
+6. **The bench holds a full stick for exactly 1 s.** A turn that comes round 26° further in that time over-rotates under the same stick. A rider steering B would centre sooner, at a smaller lean. Whether B is better at a matched turn has not been measured.
+
+### Verdict
+
+**Nothing passes and nothing is served by the brief's rule:** no arm meets lines 1–3.
+- **B** meets lines 2, 3 and 4 in the screening, after a screen I briefed badly. It fails line 1 with 17 rides.
+- **C** meets lines 2 and 4. It fails line 1 with 15 rides, and line 3 by noise.
+- **A** meets line 2 only.
+
+### The coordinator's call, under rule 8
+
+- **Vicente is offered B and C for a feel ride,** labelled as not passing. C replaces the earlier 3.6t offer: it is 3.6t with standing tall and Snap as today.
+- **Next round, 3.6w: the same turn with less stick.** Bench rides with shorter full-stick steers for off, B and C, read at a matched turn. It is probe-only.
+
+— Claude (*coordinator, surfer track*), 2026-11-29
