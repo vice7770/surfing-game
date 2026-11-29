@@ -55,10 +55,18 @@ def load(d):
     return out
 
 
+STICK = {}
+
+
 def frames(d):
     fr = collections.defaultdict(list)
     for seed in (1, 2, 3):
         for line in open(os.path.join(d, f'big_s{seed}.jsonl')):
+            # Amendment 1: the stick (`st`) is on the `f` rows, not the `o` rows; kept per ride and frame for `kick`.
+            if line.startswith('{"kind":"f"'):
+                f = json.loads(line)
+                STICK[(d, f"big:s{seed}:w{f['wave']}:{f['script']}", round(f['tS'], 3))] = f.get('st', 0)
+                continue
             if not line.startswith('{"kind":"o"'): continue
             o = json.loads(line)
             if o['script'] == 'twin': continue
@@ -172,10 +180,12 @@ def kick(name, L, s):
     tS 1.0 + L, for the ankle's raw command (`uRaw`, rad) and the twist's (`uRawT`, N.m); medians over rides standing at
     1.0 + L + 0.1. And the share's frames: with a lean asked and the stick centred (`st` 0), how many have `sOn` 1."""
     da, dt, shared, centred = [], [], 0, 0
+    d = dict(cfgs)[name]
     for i, rows in F[name].items():
         if rows[0]['script'] not in {sname(s, L, side) for side in SIDES}: continue
         for o in rows:
-            if o.get('ask') and o.get('st', 0) == 0 and 'sOn' in o:
+            stick = STICK.get((d, i, round(o['tS'], 3)))
+            if o.get('ask') and stick is not None and abs(stick) <= 0.05 and 'sOn' in o:
                 centred += 1; shared += o['sOn']
         if not standing(R[name].get(i), 1.1 + L): continue
         j = min(range(len(rows)), key=lambda k: abs(rows[k]['tS'] - (1.0 + L)))

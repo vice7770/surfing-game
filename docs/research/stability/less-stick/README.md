@@ -213,6 +213,16 @@ Usage at each milestone; at 80 % of the 5-hour window, stop at a clean pushed co
 in only as dated amendments that fix a bug, each committed before the numbers it governs are read. Decisions that are
 Vicente's (scope, a bound, realism, the defaults, the baseline) stop the round at a clean commit.
 
+### 0.10 Amendment 1 (2026-11-29, 07:30 UTC; the release-kick reader, after its first output was read)
+
+**What had been read:** the controls (§2), the screening's identities and lines (§2, §3), and `part1.py` run on 3.6j's
+off, 3.6u's B and C and this round's B′ screening rows at L = 1.0 (the falls, the turn, the release and the beside rows).
+**The bug:** `kick`'s count of "frames with a lean asked and the stick centred" read the stick (`st`) from the `o` rows,
+which do not carry it (it is on the `f` rows), so every frame with a lean asked counted as centred, the steer's own
+included (B′: 1678 of 2754 in Compress, all from the steer). **The fix:** the stick is read from the `f` row of the same
+ride and frame (|st| ≤ 0.05 as centred). The commands' step and every other read are unchanged; this count decides
+nothing.
+
 ### 0.9 The order of the round (UTC, 2026-11-29)
 
 | time | what | commit |
@@ -250,3 +260,106 @@ arm is off.
    53.5 / 37.3° against 55.0 / 55.2 / 54.6 / 39.3°).
 4. **So the model predicts B′ ≈ B at the release.** My prediction 2 (1–5° lower) was too large by this measure. The game
    decides; it is run as registered.
+
+## 2. The controls and the identities (read 06:46–07:30 UTC, before any screening number)
+
+- **With every switch off** (this commit's bundles):
+  - the quick report (`--mode quick --jobs 3`, 06:33:06–06:46:39 UTC, 13.6 min): exit 0, 0 regressions, **26 of 26 ride
+    lines identical** to `baseline-quick.json` (`results/report-quick-off.md`, `results/quick-same.txt`);
+  - the full report (`--mode full --jobs 3`, 06:46:40–07:25:12 UTC, 38.5 min): exit 0, 0 regressions, **227 of 227 ride
+    lines identical** to `baseline-full.json`, and its 26 test-wave lines identical to `baseline-quick.json`'s
+    (`results/report-full-off.md`, `results/full-off-same.txt`; 3.6m's `same.py`);
+  - the Canyon byte check (06:33:06–06:37:44 UTC): snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`, **the reference**
+    (`results/byte-check.txt`);
+  - `npx tsc -b` clean; the gain lock 5 of 5, its file untouched (`git diff 7ec3d48f --
+    src/physics/stabilityGains.test.ts` empty); the named tests 8 of 8, 4 of 4 and 12 of 12.
+- **Every process printed its switches back as asked** (the probes' `built` rows carry `slipEnd: release` on B′ only;
+  the reports refused none).
+- **B′'s frame identities** (`ident.py`, Canyon Big seeds 1–3 and the test wave; `results/scr-ident.md`):
+
+  | identity | count |
+  | --- | --- |
+  | B′'s straight deep rides against 3.6u's B | **36 of 36** |
+  | B′'s standing-tall and Snap rides against 3.6j's off (`eOn` left out) | **36 of 36** and **36 of 36** |
+  | beside: B′ against B, the deep turns (72), his way (36), `release0` (36), the test wave (8) | identical on 24, 11, 26 and 0; **every other ride first differs at tS 2.000–2.017, the release's first two frames** (the rides that stay identical are those that fell or were taken by the wave before the release, or never asked a lean after it) |
+- **So B′ is B until the stick centres, and today's game standing tall and in Snap.** Line 4(b) is settled by the
+  identity: B′'s straight rides are B's, which are 3.6t's, so its closed twins are 3.6t's (Prony ζ 7.7× off's in Compress,
+  4.3× in Crouch) and **4(b) is met**.
+- **The construction in the game** (`part1.py`'s beside, after amendment 1; Big, the bench at L = 1.0): on B′, of the frames
+  with a lean asked and the stick centred, **0 of 1076** (Compress) and **0 of 886** (Crouch) have the share acting.
+
+## 3. The screening (Big seeds 1–3 + the test wave's eight; his address; off = 3.6j's off rows; B = 3.6u's rows, beside; read 07:30 UTC)
+
+*Input: at his address with `&cueLater=on&plantFloor=6` and the arm's switches; Canyon Big (Hs 2.4 m, Tp 14 s), organic
+seeds 1–3, `PERIODS=12`, `HOLD=5`; the stick at full lock from tS 1.0 s for 1.0 s (tS = s after the first standing frame);
+balance falls by the report's cause rule; courses from the board's ground velocity and headings from the board's
+orientation (`hdg`), toward the steer, in the world frame. `results/scr-screen.md`, `scr-line4.md`, `scr-lines.md`,
+`scr-steer.md`; ride labels in `runs/rides-Bp.jsonl`. All 11 processes exited 0.*
+
+### 3.1 Line 2: falls
+
+| configuration | bench of 80 (before / during / after); ≤ 47 | `release0` of 36; ≤ 22 | straight deep of 36; ≤ 2 | line 2 | his way of 36 (beside) | tall / Snap of 36 | screening regressions against the baseline (152 carried) / against off (260) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| off | 47 (0 / 29 / 18) | 22 (0 / 15 / 7) | 2 | meets | 19 (0 / 12 / 7) | 15 / 22 | 0 / 0 |
+| B (beside, 3.6u) | 46 (0 / 8 / 38) | 22 (0 / 16 / 6) | 2 | meets | 20 (0 / 3 / 17) | 15 / 22 | 11 / 28 |
+| **B′** | **43** (0 / 8 / 35) | **22** (0 / 16 / 6) | **2** | **meets** | 18 (0 / 3 / 15) | 15 / 22 | 11 / 28 |
+
+- **Where the falls went, B′ against B** (the same rides, paired): on the bench, 4 of B's late falls now last and 1 of
+  B's lasting rides falls; of the 34 that fall late in both, 15 fall later under B′ and 6 sooner (median 0.00 s); on his
+  way 2 of B's late falls last, and of 15 falling late in both, 8 fall later and 2 sooner; `release0` unchanged in count.
+- The 11 screening regressions against the baseline are the same 11 rides as B's; on 3 of them B′ falls later (by
+  0.10–0.47 s) and on 4 sooner (by 0.03–0.86 s); one (`big:s2:w15:compress:right`) now lasts but keeps its lowest
+  reserve at 0.
+
+### 3.2 Line 3: the turn's pace and the nudge
+
+Each cell: the paired mean against off ± its standard error (n; up / down), toward the steer.
+
+| stance | arm | course +0.5 s | course +1.0 s | heading tS 1.0 → 2.5 (`line4.py` (a)) | largest tS 1.0…3.0 (`line4.py` (b)) | line 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Compress | B (beside) | +0.13° ± 1.17 (31; 20 / 11) | +4.88° ± 1.12 (17; 16 / 1) | +26.48° ± 6.11 (14; 14 / 0) | +20.04° ± 5.98 (9; 9 / 0) | holds |
+| Compress | **B′** | **+0.13°** ± 1.17 (31; 20 / 11) | **+4.88°** ± 1.12 (17; 16 / 1) | **+24.52°** ± 5.86 (14; 14 / 0) | **+12.87°** ± 3.43 (8; 8 / 0) | **holds** |
+| Crouch | B (beside) | +0.70° ± 1.27 (36; 21 / 15) | +2.57° ± 0.84 (16; 13 / 3) | +13.22° ± 5.41 (9; 8 / 1) | +12.47° ± 4.69 (7; 7 / 0) | holds |
+| Crouch | **B′** | **+0.70°** ± 1.27 (36; 21 / 15) | **+2.59°** ± 0.84 (16; 13 / 3) | **+11.72°** ± 4.81 (9; 8 / 1) | **+13.11°** ± 5.82 (7; 7 / 0) | **holds** |
+| standing tall (control) | B′ | +0.00 (30) | +0.00 (25) | +0.00 (20) | +0.00 (18) | (identical to off) |
+
+- The steer is B's, so `course05` is B's exactly and `course10` within 0.02°. After the release B′ turns a little less
+  than B: −2.0° (Compress) and −1.5° (Crouch) by tS 2.5, and its largest heading to tS 3.0 is 7.2° below B's in
+  Compress (8 pairs against 9: one pair fewer stands at 3.0 in both).
+- The turn's pace (`lines.md`; the heading change from tS 1.0, paired): at tS 1.5 / 2.0 / 2.5, B′ Compress +0.38° /
+  +5.52° / +24.52°, Crouch +0.27° / +4.16° / +11.72°.
+
+### 3.3 Line 4 and which lines the screening meets
+
+| line | B′ | B (beside) |
+| --- | --- | --- |
+| 2. falls no worse | **meets** (43, 22, 2) | meets (46, 22, 2) |
+| 3. no slower turn, no nudge | **meets** in both stances | meets in both |
+| 4(a). steer falls pooled ≤ 33 (off 44) | **meets** (24: bench 8, `release0` 16) | meets (24) |
+| 4(b). the straight swing damped ×2 | **meets** (B's by identity: ×7.7 / ×4.3) | meets |
+
+**B′ meets lines 2 and 3, so its full report is due (§0.6)**; it was started at 07:30 UTC (`full.sh`).
+
+### 3.4 The steer and the release (reported, deciding nothing; `results/scr-steer.md`, `results/scr-release-L1.md`)
+
+*The release: the body's bank toward the steer at tS 2.0 and its peak over tS 2.0–2.6, Big bench rides standing at 2.6
+(medians); the commands' step: the median |u(+1 frame) − u(−1 frame)| about tS 2.0, rides standing at 2.1.*
+
+| drive | arm | bank at the release / peak in the 0.6 s after (rides); reaching 49.5° | ankle raw / twist raw step at the release | falls during / after the steer (Big) |
+| --- | --- | --- | --- | --- |
+| Compress | off | 23.3° / 24.3° (15); 2 | 0.044 rad / – | 12 / 7 |
+| Compress | C | 25.4° / 32.1° (19); 1 | 0.035 rad / 8.7 N·m | 2 / 10 |
+| Compress | B | 38.5° / **47.9°** (17); 7 | 0.028 rad / 10.4 N·m | 3 / 17 |
+| Compress | **B′** | 34.3° / **41.2°** (18); 6 | 0.044 rad / **21.5 N·m** | 3 / 15 |
+| Crouch | off | 23.2° / 40.8° (10); 2 | 0.050 rad / – | 12 / 8 |
+| Crouch | C | 27.3° / 27.3° (14); 3 | 0.047 rad / 9.3 N·m | 6 / 12 |
+| Crouch | B | 22.1° / 33.3° (15); 5 | 0.045 rad / 12.5 N·m | 5 / 13 |
+| Crouch | **B′** | 20.5° / **27.0°** (14); 4 | 0.045 rad / **24.1 N·m** | 5 / 12 |
+
+- **Ending the share at the release lowers the over-lean after it, in the game, by about 6–7°** (Compress median peak
+  41.2° against B's 47.9°; Crouch 27.0° against 33.3°), more than the model's 0–1° (§1). It does not bring it down to C's
+  (32.1° in Compress). The rides standing at 2.6 differ by a ride or two between arms.
+- **The cost is the kick at the release:** the twist's raw command steps about twice as much (21.5 against 10.4 N·m in
+  Compress, 24.1 against 12.5 in Crouch). The steady turn's twist feed-forward returns in one tick (§0.1).
+- During the steer B′ is B in every quantity (the board's slip −0.90° / −0.91°, the aim's −0.50° / −0.45°, the peak bank
+  39.6° / 38.4° against the 50° asked, the ankle at its range 4.2 % / 11.8 %).
