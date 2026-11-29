@@ -217,4 +217,34 @@ Vicente's (scope, a bound, realism, the defaults, the baseline) stop the round a
 
 | time | what | commit |
 | --- | --- | --- |
-| 06:18–06:50 | the brief, `CLAUDE.md`, 3.6u's README, tools and the code read; the switch, tests, probe, runner, launcher, readers and model screen built; tsc, the named tests and the gain lock; the screen run once unread; the readers checked on saved rows | — |
+| 06:18–06:32 | the brief, `CLAUDE.md`, 3.6u's README, tools and the code read; the switch, tests, probe, runner, launcher, readers and model screen built; tsc, the named tests and the gain lock; the screen run once unread; the readers checked on saved rows | — |
+| **06:32:32** | **the pre-registration** (§0.1–§0.8), before any game run | `56a74091` |
+| 06:32 | the bundles (`results/bundles-sha1.txt`; `stability-report.mjs` is byte-identical to 3.6u's) | — |
+| 06:33 | the model screen run and read (§1); the launcher started (the quick report and the byte check first) | — |
+
+## 1. The model screen (run 06:32:59 UTC; `results/model.md`, `results/model.json`)
+
+*Input: the balance closed on a linear board at a constant speed on flat water, his weights, the 0.1 s line; the bench's
+ask (a full stick for 1 s from t = 0, ticks 0–59, then centred; 600 ticks of 1/60 s; the lean asked eased by the
+harness's rule); tall 0 / Compress 0.30 / the tuck 0.45 m × 6, 7, 8, 9.5 m/s; the deep picture at rail 0, the 12° cap (the
+loop) or the schedule's rail (the bench), and R1 at rail 0. Angles and rates toward the steer in the model's frame; ψ the
+integral of the board's yaw rate from the steer's start. The release: tick 60.*
+
+**Verdict (§0.3): B′ passes the screen and goes to the game.** B and C pass by the same rules (beside). The checks hold:
+`runOn` on the own picture equals `run` exactly; **B′'s loop is B's at every point, and its commands are B's, bit for bit,
+over ticks 0–59 at every deep point; the first differing tick is 60, the release, at every point**; standing tall every
+arm is off.
+
+1. **The loop** (the deep picture at rail 0 and the cap, R1 at rail 0): B, B′ and C are stable at every point; off is not
+   unstable anywhere on these pictures either. B's, B′'s and C's loops are the same (only the reference differs).
+2. **The bench.** Nothing runs away: every B′ run settles (8–10 s state ≤ 0.0001 rad) and peaks at 34.6–55.6°, below 70°.
+   (Off on the deep picture does not settle at Compress 9.5 m/s, rail 0 and the schedule's rail, and the tuck 8 m/s
+   — 10.13, 6.55 and 0.07–0.15 rad — which stops nothing.)
+3. **The release, in the model, hardly moves.** B′'s peak bank toward the steer in the 0.6 s after the release is
+   0.0–1.0° below B's at every deep point (Compress 6–9.5 m/s on the deep picture at the schedule's rail: 35.4 / 43.1 / 45.7
+   / 52.9° against B's 35.4 / 43.2 / 46.1 / 53.9°; C 34.3 / 41.8 / 43.0 / 44.6°), and it comes 0.00–0.05 s sooner (0.07–0.18 s
+   after the release). The peak comes so soon after the release that the aim's change, through the 0.1 s line, has
+   little time to act before it. The heading at +2.5 s is 0.3–2.0° below B's (Compress at the schedule's rail: 54.5 / 54.6 /
+   53.5 / 37.3° against 55.0 / 55.2 / 54.6 / 39.3°).
+4. **So the model predicts B′ ≈ B at the release.** My prediction 2 (1–5° lower) was too large by this measure. The game
+   decides; it is run as registered.
