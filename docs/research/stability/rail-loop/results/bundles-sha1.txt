@@ -1,0 +1,3 @@
+a8d1439c89744d21fe450d1190fe072db5802ea0  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36v/bin/known.mjs
+83e2bf5ec88d5ae0792e46b6d6465275dc8f8aef  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36v/bin/known2.mjs
+5e565e31c64fb82dfb52ca550ec7adea8930ef7a  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36v/bin/loop-probe.mjs

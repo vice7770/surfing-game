@@ -173,4 +173,57 @@ would read it), and every cell at 9.5 m/s and for the tuck (0.45 m) and standing
 | 05:20:40, 05:20:45 | the probe bundled; **off seeds 1 and 2 launched** (6 game processes running machine-wide, then 7) | — |
 | 05:21–05:29 | the model-only development (§0, "What had been run") | — |
 | 05:29:31 | the known-plant control started (`known.mjs`) | — |
-| (this commit) | **the pre-registration**, before the known plant's control is read and before any twin row | |
+| **05:31:04** | **the pre-registration**, before the known plant's control is read and before any twin row | `b5785124` |
+| 05:32 | the first control run stopped unread (only its header printed): E1–E2's grid search was too slow; their implementation made faster (the same grid, the same definition, the Gram matrices' inverses precomputed), checked on a synthetic signal (λ 1.5, σ 3, f 2 returned exactly) | — |
+| 05:33:01–05:33:31 | **the known-plant control run** (`known.mjs` sha1 `a8d1439c…`) and **read: no estimator passes** (§1) | — |
+| 05:34–05:35 | beside, deciding nothing: the control with the controller's clamps lifted (`FREE=1`; with it off the tool reproduces `known.md` byte for byte); the runner stopped before the deep build (§0.7), off seed 3 queued alone (`run3.sh`) | — |
+| 05:36–05:40 | beside, deciding nothing: ERA at a 1 s window (model only, `tools/dev3.ts`), the loop's growth against the speed (`tools/speedTable.ts`); the census and Q5's readers written | — |
+| (this commit) | the known-plant result, the readers of §0.6–§0.7, before any twin row is read | |
+
+---
+
+## 1. The known-plant control: no estimator reads the loop's growth in 20 ticks, so the round stops
+
+*Input: `tools/known.ts` (bundle sha1 `a8d1439c…`), the linear closed loop of §0.4: the shipped controller on today's
+picture or on Q, Compress 0.30 m, the 12° cap, 6, 7 and 8 m/s held; closed twins at δ × ¼ kicked at tS 1.4, 1.6, 1.8 and
+2.2 s on the ankle and the twist; 3.6q's mask (the controller's clamp) and 3.6d's linearity over m = 1 … 20; Ω and the
+bank at unit RMS; λ per second. `results/known/known.md` (all windows and cells), `known.json.gz`.*
+
+**The registered window, W = 20 ticks (0.33 s): the median λ of each cell, noise-free / with 5 % noise (sets read of 8):**
+
+| estimator | today's on today's, 6 m/s (truth −1.60) | on Q, 6 (+1.44) | today's, 7 (−1.59) | Q, 7 (+1.94) | today's, 8 (−1.89) | Q, 8 (+1.26) | passes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E1 real + swing, m 1…20 | +5.85 / +6.00 (8) | +3.60 / +3.95 (4) | +5.80 / +6.00 (8) | +3.55 / +3.80 (2) | +5.35 / +5.40 (8) | +2.95 / +3.10 (2) | no |
+| E2 real + swing, m 7…20 | +4.45 / +3.90 (8) | +1.65 / +2.00 (4) | +3.25 / +3.05 (8) | +2.40 / +2.55 (2) | +2.45 / +2.35 (8) | +2.20 / +1.95 (2) | no |
+| E3 envelope slope, m 7…20 | +5.79 / +5.58 (8) | +5.45 / +5.41 (4) | +5.65 / +5.46 (8) | +5.16 / +5.08 (2) | +5.35 / +5.14 (8) | +4.81 / +4.71 (2) | no |
+| E4 Prony p 2, m 1…20 | −1.00 / −5.29 (8) | −1.55 / −3.89 (4) | −2.36 / −6.33 (8) | −3.34 / −4.11 (2) | −3.47 / −6.29 (8) | −3.82 / −4.65 (2) | no |
+| E5 Prony p 2, m 7…20 | +1.08 / −3.37 (8) | +1.64 / −2.70 (4) | +0.32 / −3.35 (8) | +1.08 / −2.58 (2) | +0.01 / −3.29 (8) | +1.16 / −2.95 (2) | no |
+| E6 Prony p 4, m 1…20 | +1.35 / −0.93 (8) | −0.42 / −0.92 (4) | −0.75 / −1.70 (8) | −0.42 / −1.91 (2) | +1.59 / −2.42 (8) | −0.53 / −1.93 (2) | no |
+| E7 Prony p 4, m 7…20 | +2.21 / −0.44 (8) | −0.45 / +0.47 (4) | +1.57 / −0.86 (8) | +1.00 / −0.17 (2) | +1.32 / −1.02 (8) | +0.09 / +0.02 (2) | no |
+| E8 Prony p 6, m 1…20 | +3.84 / −1.47 (8) | +0.97 / +0.37 (4) | +2.56 / −2.38 (8) | +1.06 / −0.43 (2) | −0.21 / −2.27 (8) | +1.30 / −0.42 (2) | no |
+| E9 Prony p 6, m 7…20 | −0.60 / −0.06 (8) | +0.77 / −1.32 (4) | +0.64 / −1.38 (8) | +1.49 / −1.52 (2) | −1.17 / −2.01 (8) | +1.12 / −1.62 (2) | no |
+
+1. **No candidate passes, so by §0.4 (the brief's rule) no growth, decay or ζ is read from any game set.** No candidate
+   even gets the six signs right noise-free: E1–E3 call every cell growing (they read the response's rise after the
+   kick), E4 calls every cell decaying, and E5–E9 scatter. With 5 % noise every Prony variant's read moves by 1–6 per
+   second. Q4's decision for Compress is therefore **not reached**: neither "it grows" nor "it is damped" — *the loop's
+   growth cannot be read in 20 ticks*.
+2. **Why** (model only, `tools/modeShare.ts`, `tools/dev1.ts`): in a third of a second the kicked response is a rise and
+   one swing (Ω crosses zero near m = 12), and today's design on today's picture and on Q give responses that differ by
+   10–30 %. The slowest mode is one of several slow ones (on Q: +1.44, −0.73 at 0.2 Hz, −1.51, −2.42 at 0.9 Hz … per
+   second at 6 m/s), which 20 samples of two signals cannot separate: Q's growing mode carries 40–58 % of the bank's RMS
+   over the 20 ticks but only 11–17 % of Ω's, and at the window's start it is cancelled by the other slow modes.
+3. **On Q the known plant's own sets are mostly masked** (4, 2 and 2 of 8 read at W = 20; none at W ≥ 40): the base's
+   loop grows from the steer's start and rides into the controller's clamp within the turn. So on a growing loop the
+   mask removes the very sets that grow, and the read sets are biased toward the calm ones — in the model, and very
+   likely in the game, where 3.6q found the base riding into its own limits after the kick in most rail sets.
+
+**Beside, deciding nothing — what would read it** (`results/known/known-free.md`, `tools/dev3.ts`):
+- **With the clamps lifted and windows up to 90 ticks (1.5 s), none of the nine candidates passes either**
+  (`known-free.md`): the brief's three families do not read this loop's growth from Ω and the bank at any window tried.
+- **The eigensystem realization (ERA) on all thirteen recorded channels and both kick channels together, at a 1 s
+  window** (60 ticks; Hankel 6 × 45 blocks from m = 7; order 20–30), recovers the known plant noise-free: on Q +1.40 /
+  +1.98 / +1.27 per second against +1.44 / +1.94 / +1.26; on today's picture −1.92 / −2.20 / −2.29 against −1.60 / −1.59
+  / −1.89 (it finds the 0.3 Hz pair beside the slowest real mode). With noise at 5 % of the set's norm it keeps every
+  sign (Q +0.6 to +1.7, today's −1.0 to −1.4) but shrinks the rates by 30–50 %. At 20 ticks ERA fails like the others
+  (`dev3.ts` at W 20: no order gives the six signs).

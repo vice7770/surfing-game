@@ -109,65 +109,66 @@ export function unit(x: ArrayLike<number>, from: number, to: number): Float64Arr
  */
 export function realPlusSwing(xs: ArrayLike<number>[], from: number, to: number): { lambda: number; sigma: number; f: number; zeta: number; rel: number } {
   const n = to - from + 1;
+  const g = gridOf(n);
   let tot = 0;
-  for (const x of xs) for (let m = from; m <= to; m += 1) tot += x[m] * x[m];
-  let best = { lambda: NaN, sigma: NaN, f: NaN, zeta: NaN, rel: Infinity };
-  const grid = gridOf(n);
-  for (const { lam, e, w, G } of grid) {
-    {
-      const cols = [e, w.c, w.s];
-      let res = 0;
-      for (const x of xs) {
-        const r = cols.map((u) => { let q = 0; for (let i = 0; i < n; i += 1) q += u[i] * x[from + i]; return q; });
-        const sol = solve3([[G[0], G[1], G[2]], [G[3], G[4], G[5]], [G[6], G[7], G[8]]], r);
-        if (!sol) { res = Infinity; break; }
-        let fit = 0;
-        for (let i = 0; i < 3; i += 1) fit += sol[i] * r[i];
-        let xx = 0;
-        for (let i = 0; i < n; i += 1) xx += x[from + i] * x[from + i];
-        res += Math.max(0, xx - fit);
-      }
-      if (res < best.rel * tot) best = { lambda: lam, sigma: w.sigma, f: w.f, zeta: w.sigma / Math.hypot(w.sigma, 2 * Math.PI * w.f), rel: tot > 0 ? res / tot : Infinity };
+  const proj = xs.map((x) => {
+    let xx = 0;
+    for (let i = 0; i < n; i += 1) xx += x[from + i] * x[from + i];
+    tot += xx;
+    const dot = (u: Float64Array) => { let q = 0; for (let i = 0; i < n; i += 1) q += u[i] * x[from + i]; return q; };
+    return { xx, re: g.e.map(dot), rc: g.sw.map((w) => dot(w.c)), rs: g.sw.map((w) => dot(w.s)) };
+  });
+  let best = Infinity, bi = -1, bj = -1;
+  const nw = g.sw.length;
+  for (let i = 0; i < g.lams.length; i += 1) for (let j = 0; j < nw; j += 1) {
+    const k = 6 * (i * nw + j);
+    const q = g.inv;
+    if (!Number.isFinite(q[k])) continue;
+    let res = 0;
+    for (const p of proj) {
+      const a0 = p.re[i], a1 = p.rc[j], a2 = p.rs[j];
+      const fit = q[k] * a0 * a0 + q[k + 3] * a1 * a1 + q[k + 5] * a2 * a2 + 2 * (q[k + 1] * a0 * a1 + q[k + 2] * a0 * a2 + q[k + 4] * a1 * a2);
+      res += Math.max(0, p.xx - fit);
     }
+    if (res < best) { best = res; bi = i; bj = j; }
   }
-  best.rel = Math.sqrt(best.rel);
-  return best;
+  if (bi < 0) return { lambda: NaN, sigma: NaN, f: NaN, zeta: NaN, rel: NaN };
+  const w = g.sw[bj];
+  return { lambda: g.lams[bi], sigma: w.sigma, f: w.f, zeta: w.sigma / Math.hypot(w.sigma, 2 * Math.PI * w.f), rel: Math.sqrt(best / tot) };
 }
-interface GridPt { lam: number; e: Float64Array; w: { sigma: number; f: number; c: Float64Array; s: Float64Array }; G: Float64Array }
-const grids = new Map<number, GridPt[]>();
-/** The grid's bases and their 3 × 3 Gram matrices for a window of n ticks (shared by every signal and set). */
-function gridOf(n: number): GridPt[] {
-  let g = grids.get(n);
-  if (g) return g;
-  if (grids.size >= 2) grids.clear();
-  g = [];
+interface Grid { lams: number[]; e: Float64Array[]; sw: { sigma: number; f: number; c: Float64Array; s: Float64Array }[]; inv: Float64Array }
+const grids = new Map<number, Grid>();
+/** The grid's bases and the inverses of their 3 × 3 Gram matrices (upper triangle) for a window of n ticks. */
+function gridOf(n: number): Grid {
+  const hit = grids.get(n);
+  if (hit) return hit;
+  if (grids.size >= 4) grids.clear();
   const ts = Array.from({ length: n }, (_, i) => i * STEP);
-  const swings: { sigma: number; f: number; c: Float64Array; s: Float64Array }[] = [];
+  const sw: Grid['sw'] = [];
   for (let sg = -4; sg <= 30 + 1e-9; sg += 0.5) for (let f = 0.8; f <= 5 + 1e-9; f += 0.1) {
-    swings.push({ sigma: sg, f, c: Float64Array.from(ts, (t) => Math.exp(-sg * t) * Math.cos(2 * Math.PI * f * t)), s: Float64Array.from(ts, (t) => Math.exp(-sg * t) * Math.sin(2 * Math.PI * f * t)) });
+    sw.push({ sigma: sg, f, c: Float64Array.from(ts, (t) => Math.exp(-sg * t) * Math.cos(2 * Math.PI * f * t)), s: Float64Array.from(ts, (t) => Math.exp(-sg * t) * Math.sin(2 * Math.PI * f * t)) });
   }
-  for (let lam = -12; lam <= 6 + 1e-9; lam += 0.1) {
-    const e = Float64Array.from(ts, (t) => Math.exp(lam * t));
-    for (const w of swings) {
-      const cols = [e, w.c, w.s];
-      const G = new Float64Array(9);
-      for (let a = 0; a < 3; a += 1) for (let b = 0; b < 3; b += 1) { let q = 0; for (let i = 0; i < n; i += 1) q += cols[a][i] * cols[b][i]; G[3 * a + b] = q; }
-      g.push({ lam, e, w, G });
+  const lams: number[] = [];
+  for (let k = 0; k <= 180; k += 1) lams.push(-12 + 0.1 * k);
+  const e = lams.map((lam) => Float64Array.from(ts, (t) => Math.exp(lam * t)));
+  const dot = (u: Float64Array, v: Float64Array) => { let q = 0; for (let i = 0; i < n; i += 1) q += u[i] * v[i]; return q; };
+  const cc = sw.map((w) => dot(w.c, w.c)), csd = sw.map((w) => dot(w.c, w.s)), ssd = sw.map((w) => dot(w.s, w.s));
+  const inv = new Float64Array(6 * lams.length * sw.length);
+  for (let i = 0; i < lams.length; i += 1) {
+    const ee = dot(e[i], e[i]);
+    for (let j = 0; j < sw.length; j += 1) {
+      const a = ee, b = dot(e[i], sw[j].c), c = dot(e[i], sw[j].s), d = cc[j], ef = csd[j], f = ssd[j];
+      // The symmetric [[a b c] [b d ef] [c ef f]]'s inverse by cofactors.
+      const A = d * f - ef * ef, B = -(b * f - c * ef), C = b * ef - c * d, Dd = a * f - c * c, E = -(a * ef - b * c), F = a * d - b * b;
+      const det = a * A + b * B + c * C;
+      const k = 6 * (i * sw.length + j);
+      if (!(Math.abs(det) > 1e-12 * a * d * f)) { inv[k] = NaN; continue; }
+      inv[k] = A / det; inv[k + 1] = B / det; inv[k + 2] = C / det; inv[k + 3] = Dd / det; inv[k + 4] = E / det; inv[k + 5] = F / det;
     }
   }
+  const g: Grid = { lams, e, sw, inv };
   grids.set(n, g);
   return g;
-}
-function solve3(G: number[][], r: number[]): number[] | null {
-  const a = G.map((row, i) => [...row, r[i]]);
-  for (let c = 0; c < 3; c += 1) {
-    let piv = c;
-    for (let i = c + 1; i < 3; i += 1) if (Math.abs(a[i][c]) > Math.abs(a[piv][c])) piv = i;
-    [a[c], a[piv]] = [a[piv], a[c]];
-    if (Math.abs(a[c][c]) < 1e-300) return null;
-    for (let i = 0; i < 3; i += 1) if (i !== c) { const f = a[i][c] / a[c][c]; for (let k = c; k < 4; k += 1) a[i][k] -= f * a[c][k]; }
-  }
-  return [a[0][3] / a[0][0], a[1][3] / a[1][1], a[2][3] / a[2][2]];
 }
 
 /** The thin SVD of A (m × n) by one-sided Jacobi: A = U diag(s) Vᵀ, s descending. */

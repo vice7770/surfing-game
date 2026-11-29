@@ -6,12 +6,13 @@
  * each twin is the base with one tick's command changed by −δ × size on the ankle (rad) or the twist (N·m), the
  * controller's own line untouched (the kick unknown to it), exactly as the probe's closed twins. The rows are the
  * game's `kick` rows' `d` channels in the model's signs (the senses C x, Ω = −r, β, δ, τ_a, the held commands) and the
- * per-tick clamp flag (32: the controller's raw ≠ sent), so the game's reader reads them unchanged.
+ * per-tick clamp flag (32: the controller's raw ≠ sent), so the game's reader reads them unchanged. With `free` the
+ * controller's clamps are lifted (a diagnostic beside the control: the purely linear loop, no mask can bind).
  */
 import { ANKLE, TWIST, askSeries, blendOf, shipped, type Ctx, type Factory } from '../../lean-speed/tools/lib';
 import { senseMatrix, type Design } from '../../../../../src/physics/predictiveBalance';
 
-export interface SimSpec { board: Factory; speed: number | ((k: number) => number); depth: number; rail: number | ((k: number) => number); kickTick: number; ticks?: number; window?: number; ask?: 'bench' | 'held' | 'none' }
+export interface SimSpec { board: Factory; speed: number | ((k: number) => number); depth: number; rail: number | ((k: number) => number); kickTick: number; ticks?: number; window?: number; ask?: 'bench' | 'held' | 'none'; free?: boolean }
 export interface SimOut { d: Record<string, number[]>; maskA: number[]; maskT: number[] }
 const S = -1;
 export const DELTA = { ankle: 0.005 * 0.25, twist: 1 * 0.25 };
@@ -31,7 +32,7 @@ function rideOnce(spec: SimSpec, kick: { channel: 'ankle' | 'twist' | 'none'; si
     const a = askK === 'none' ? 0 : ask[k];
     const sense = C.map((row) => row.reduce((s, q, j) => s + q * x[j], 0));
     const c: Ctx = { k, speed: v, depth: spec.depth, rail, ask: a, target: 0, steer: 0, prevAsk: 0, askSeries: ask };
-    const u = [...ctl.tick(sense, c, { ankle: ANKLE, twist: TWIST })];
+    const u = [...ctl.tick(sense, c, spec.free ? { ankle: Infinity, twist: Infinity } : { ankle: ANKLE, twist: TWIST })];
     const raw = ctl.raw;
     let m = raw[0] !== u[0] || raw[1] !== u[1] ? 32 : 0;
     if (k === spec.kickTick && kick.channel !== 'none') {

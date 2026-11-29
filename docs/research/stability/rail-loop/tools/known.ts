@@ -5,7 +5,7 @@
  * by the registered estimators (`loopLib.ESTIMATORS`) over the window W with the game's mask and linearity line. The truth
  * is the closed loop's largest growth, 60 ln|z| per second (`closedLoop`'s eigenvalues).
  *
- *   RAIL_FIT_DIR=docs/research/stability/rail-picture/results/fit node <s>/known.mjs <out prefix>
+ *   RAIL_FIT_DIR=docs/research/stability/rail-picture/results/fit [FREE=1] node <s>/known.mjs <out prefix>
  */
 import { writeFileSync } from 'node:fs';
 import { D, blendOfAt, measF, todayF, MEAS, TODAY } from '../../rail-picture/design/m';
@@ -19,6 +19,8 @@ const CAP = 12 / D;
 const KICKS = [24, 36, 48, 72]; // tS 1.4, 1.6, 1.8, 2.2 with the steer from tS 1.0
 const WS = [20, 30, 40, 60, 90];
 const NOISE = 0.05, DRAWS = 20;
+/** Beside (deciding nothing): `FREE=1` lifts the controller's clamps, so the purely linear loop is read at every window. */
+const FREE = process.env.FREE === '1';
 const STANCES = [{ name: 'Compress', depth: 0.3 }, { name: 'tuck', depth: 0.45 }, { name: 'tall', depth: 0 }];
 const SPEEDS = [6, 7, 8, 9.5];
 // A seeded normal generator (mulberry32 + Box–Muller).
@@ -31,7 +33,7 @@ interface KRow { d: Record<string, number[]>; mAf: number[]; mTf: number[]; delt
 const L: string[] = [];
 const say = (s = '') => { L.push(s); console.log(s); };
 const json: Record<string, unknown>[] = [];
-say('# 3.6v: the known-plant control (README §0.4)');
+say(`# 3.6v: the known-plant control (README §0.4)${FREE ? ' — beside: the clamps lifted (FREE=1), deciding nothing' : ''}`);
 say('');
 say('*The linear closed loop: the shipped controller (his weights, the \'tan\' aim, the 0.1 s line) on a picture\'s board at a constant speed and the 12° cap, the bench\'s ask (a full stick from tS 1.0 for 1 s); closed twins kicked by δ × ¼ (1.25 × 10⁻³ rad, 0.25 N·m) at tS 1.4, 1.6, 1.8, 2.2 s on the ankle and the twist (+1, −1, +2); each set read by 3.6q\'s mask (here the controller\'s clamp, the only clamp the model has) and 3.6d\'s linearity line over the window; Ω (world up, −r) and the bank (y0) per unit model-sign command, each at unit RMS over the window. λ per second (> 0 grows). Truth: the closed loop\'s largest 60 ln|z|. A cell\'s estimate is the median over its read sets (and, with noise, over 20 draws of Gaussian noise at 5 % of each signal\'s RMS).*');
 say('');
@@ -43,7 +45,7 @@ for (const st of STANCES) for (const v of SPEEDS) for (const [pic, board, w] of 
   const truth = Math.max(...ev.map((z) => 60 * Math.log(Math.hypot(z.re, z.im))));
   const cell: Cell = { stance: st.name, v, pic, truth, sets: [] };
   for (const k0 of KICKS) for (const ch of ['ankle', 'twist'] as const) {
-    const rows = simSet({ board, speed: v, depth: st.depth, rail: CAP, kickTick: k0, window: 90 }, ch).rows as unknown as KRow[];
+    const rows = simSet({ board, speed: v, depth: st.depth, rail: CAP, kickTick: k0, window: 90, free: FREE }, ch).rows as unknown as KRow[];
     const [p, m, p2] = rows;
     const kappa = -p.delta;
     const resp = (k: string, W: number) => Float64Array.from({ length: W + 1 }, (_, mm) => (p.d[k][mm + 2] - m.d[k][mm + 2]) / (2 * kappa));
