@@ -155,3 +155,238 @@ most"); otherwise none with the switch. Once with no switch (§0.4).
 Usage at each milestone; at 80 % of the 5-hour window, stop at a clean pushed commit and hand back. Later changes to §0 go
 in only as dated amendments that fix a bug, each committed before the numbers it governs are read. Decisions that are
 Vicente's (scope, a bound, realism) stop the round at a clean commit.
+
+### 0.9 The order of the round (UTC, 2026-11-29)
+
+| time | what | commit |
+| --- | --- | --- |
+| 00:57–01:07 | the brief, `CLAUDE.md`, 3.6r's README and tools, 3.6j's, 3.6i's, 3.6p's, 3.6d's and 3.6e's readers read; `src` built; the model controls and the readers on saved off rows run | — |
+| **01:08:34** | **the pre-registration** (§0.1–§0.8), before any game run | `959c7a77` |
+| 01:08–01:24 | the quick report with no switch (`--jobs 3`, 01:08:58–01:23:46) and the Canyon byte check (01:11:26–01:16:32) | — |
+| 01:23–01:43 | the screening with the switch (Big seeds 1–3, 1029–1127 s each; the test wave's eight, 92–112 s each) | — |
+| 01:44 | the screening read | `7495900d` (01:45:12) |
+| 01:43–02:25 | the twins with the switch (1949–2488 s a seed); this probe with no switch on Big 1–3 (01:43–02:36) | — |
+| 02:26 | line 4 read | `a9a1cd76` (02:26:03) |
+| 02:25– | the full report with no switch (`--jobs 3`) | — |
+| 02:36– | the extra set with the switch (`--own 1`, seeds in turn) | — |
+| 02:37 | the steer's quantities with this probe's off | `a3d5c601` (02:37:35) |
+
+## 1. The answer
+
+**The switch meets lines 2 and 4 and misses line 3 in Compress by hundredths of a degree, so by the registered rule it is
+not served and gets no full report with the switch.**
+
+- **Line 4, the swing, holds by far:** on straight rides the closed twins' swing is damped 7.7 times as much in Compress
+  (Prony ζ 0.253 against 0.033) and 4.3 times in Crouch (0.258 against 0.060). It is the first change on this track to
+  do what 3.6r's models said in the game: 3.6d's measured board predicted +0.25 / +0.23.
+- **Line 2 holds:** the bench falls 38 of 80 against 47; the steer's own falls drop from 29 to 8, but the falls after the
+  steer rise from 18 to 30, most of them in the half second after the stick centres. `release0` 22 of 36 (as off) and the
+  straight deep rides 2 of 36 (as off).
+- **Line 3 fails in Compress by a hair and holds in Crouch:** Compress's course at +0.5 s is −0.11° on 31 rides paired
+  (17 up, 14 down) and its largest heading to +3.0 s −0.02° on 11; every other mean is positive (Compress +2.91° at
+  +1.0 s, +2.63° at +2.5 s; Crouch +0.63°, +1.99°, +6.48°, +5.26°).
+- **The screening counts 16 regressions** by the standing rule over the 152 baseline rides it carries, every one at or
+  after the release (§2.3), so line 1 would very likely fail too.
+
+## 2. The screening (Big seeds 1–3 + the test wave's eight; his address; off = 3.6j's off rows)
+
+*Input: `&cueLater=on&plantFloor=6&deepPicture=on` at his address; Canyon Big (Hs 2.4 m, Tp 14 s), organic seeds 1–3,
+`PERIODS=12`; the stick at full lock from tS 1.0 s for 1.0 s; balance falls by the report's cause rule; times tS, s
+after the first standing frame; courses from the board's ground velocity, toward the steer. `results/screen.md`,
+`results/line4.md`.*
+
+### 2.1 Line 2: falls
+
+| configuration | bench of 80 (before / during / after) | release0 of 36 | straight deep of 36 | his way of 36 (beside) | tall of 36 | Snap of 36 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **line** | **≤ 47** | **≤ 22** | **≤ 2** | | | |
+| off | 47 (0 / 29 / 18) | 22 (0 / 15 / 7) | 2 (0 / 0 / 2) | 19 (0 / 12 / 7) | 15 (0 / 1 / 14) | 22 (0 / 5 / 17) |
+| `deepPicture=on` | **38** (0 / 8 / 30) | **22** (0 / 15 / 7) | **2** (0 / 0 / 2) | 12 (0 / 2 / 10) | 16 (0 / 1 / 15) | 22 (0 / 7 / 15) |
+
+- **Where the bench's falls went** (paired, the same 80 rides): of off's 29 falls during the steer, 7 still fall during
+  it, **15 fall after it** (a median 0.53 s later) and 7 now last; of off's 18 falls after it, 12 still fall after, 1
+  during and 5 now last; of the 9 rides that lasted, 4 still last, 3 fall after the steer and 2 fall in whitewater; the 24
+  wave falls are unchanged. Rides that last: 16 against 9. The falls after the steer come at tS 2.03–4.88 s, 13 of the 30
+  before tS 2.5.
+- His way is frame-identical to Compress on 28 of 36 rides (headings), so it is counted once (with the bench).
+- `release0:left|right` changed on every ride (0 of 36 identical) but falls the same 22.
+
+### 2.2 Line 3: the turn's pace and the nudge
+
+| stance | course +0.5 s, paired mean (n; up / down) | course +1.0 s (n; up / down) | heading +1.0 → +2.5 s: off / on / paired (n) | largest +1.0…+3.0 s: off / on / paired (n) | line 3 |
+| --- | --- | --- | --- | --- | --- |
+| Compress | **−0.11°** (31; 17 / 14) | +2.91° (18; 16 / 2) | 24.37 / 27.00 / +2.63° (14) | 33.05 / 33.03 / **−0.02°** (11) | **fails** |
+| Crouch | +0.63° (36; 20 / 16) | +1.99° (16; 10 / 6) | 22.86 / 29.34 / +6.48° (9) | 24.62 / 29.88 / +5.26° (7) | holds |
+| standing tall (control) | +0.00° (30) | −0.06° (25; 5 / 16) | 37.21 / 38.48 / +1.27° (20) | 48.50 / 49.15 / +0.65° (18) | (holds) |
+| the 80 pooled (beside) | +0.29° (67) | +2.48° (34) | | | |
+
+- `course10` is only read on rides standing at +2.0 s; 12 Compress and 10 Crouch rides have it only with the switch
+  (they fell during the steer in off), so its pairs are the survivors of both.
+- The peak yaw rate over +1.0 to +3.0 s is 6.3 deg/s lower, paired over the 80.
+
+### 2.3 The screening's regressions (the standing rule against `baseline-full.json`; 16 of the 152 baseline rides carried)
+
+Every one comes at or after the stick centres (tS ≥ 2.0 s); none is in the steer itself.
+
+| ride | off | on | why |
+| --- | --- | --- | --- |
+| `big:s1:w11:crouch:left`, `big:s1:w11:compress:right`, `big:s2:w6:crouch:right` | lasted | balance falls at 2.93, 4.22, 4.43 s | lasted, now falls after the steer |
+| `big:s3:w6:none:left` (tall) | lasted | balance fall 4.12 s | lasted, now falls (the tall rider deepens past 0.195 m in the turn, §2.4) |
+| `big:s3:w3:crouch:left`, `big:s3:w3:compress:left` | lasted | whitewater falls 4.38, 3.58 s | lasted, now falls in whitewater |
+| `big:s1:w6:compress:right`, `big:s1:w9:none:right` (tall) | balance 4.65, 3.48 s | 4.00, 3.13 s | 0.65 and 0.35 s sooner |
+| `big:s1:w9:snap:right`, `big:s2:w15:snap:right`, `big:s3:w6:snap:left`, `big:s3:w9:snap:left` | balance 2.95, 2.98, 2.37, 3.68 s | 2.23, 2.02, 2.08, 2.75 s | 0.29–0.96 s sooner (Snap goes deep from tS 0.53 s) |
+| `big:s2:w6:compress:right` | lasted, lowest 0.265 | lasted, lowest 0.123 | the lowest reserve 0.14 lower |
+| `big:s1:w8:snap:right`, `big:s2:w12:crouch:left`, `big:s2:w16:crouch:left` | wave falls; lowest 0.112, 0.128, 0.160 | wave falls; lowest 0.000, 0.002, 0.049 | the lowest reserve 0.11–0.13 lower before a wave fall; `big:s2:w16:crouch:left` is the named null-floor edge |
+
+Reported beside: 7 bench rides raise their lowest reserve by more than 0.10 and 5 lower it (paired mean +0.011 over 80).
+
+### 2.4 Standing tall and Snap are not untouched
+
+The switch changes only the 0.30 and 0.45 m knots, but the controller blends between the 0.195 and 0.30 m knots by the
+held depth, and the rider deepens in the turn. **On 22 of 36 tall steer rides the depth passes 0.195 m in the steer**
+(the yaw depth 0.20–0.21 m at the first differing frame, tS 1.65–1.78 s), and from there the ride differs; 14 are
+frame-identical throughout. Snap rides go deep from tS 0.53 s and differ on all 36. Tall rides fall 16 against 15.
+
+## 3. Line 4: the swing (`results/swing.md`)
+
+*Input: 3.6d's twin probe with the switch, Big seeds 1–3, `PERIODS=12`, `compress:straight` and `crouch:straight`,
+each with its 50 twins (kicks at tS 1.0, 1.5, 2.0, 2.5 s on the ankle and the twist, ±1, +2; closed and open). Read:
+the closed sets that pass at 1.5 s with the kick speed ≥ 4 m/s; Prony's dominant mode in 1.5–5 Hz of Ω (the board's
+world yaw rate) over m = 1…90 ticks; medians. Off: 3.6d's own rows (reproduced exactly, §0.4).*
+
+| stance | off: sets, Prony ζ, f | on: sets, Prony ζ, f | ratio | line (≥ 2×) |
+| --- | --- | --- | --- | --- |
+| Compress | 66, 0.033, 2.56 Hz | 81, **0.253**, 2.62 Hz | **7.7** | holds |
+| Crouch | 61, 0.060, 2.73 Hz | 60, **0.258**, 2.33 Hz | **4.3** | holds |
+
+The kick speeds' medians are 9.86 and 9.82 m/s on (9.30 and 9.37 off). Beside, 3.6h's measure on the screening's own
+straight rides (the board's yaw rate about its 15-frame mean, tS 0.5–3.0 s, paired with off): 0.31 of off's in Compress
+(13 rides) and 0.43 in Crouch (13).
+
+## 4. Reported in the steer (`results/steer.md`)
+
+*Input: the screening's steer rides on Big seeds 1–3 (`none|compress|crouch:left|right`), this probe's `o` rows while
+attached; off is this probe with no switch (§5). The slip: per ride the mean over tS 1.25–2.0 s of β toward the steer
+(−β × the sign of the lean asked; β the board's velocity through the water against the rider's heading), the median over
+rides [5–95 %]. The rest over the steer's frames, tS 1.0–2.0 s.*
+
+| stance | slip toward the steer: off / on | ankle at its range: off / on | twist raw > 100 N·m: off / on | feet over their bound: off / on | largest feet / bound, median: off / on |
+| --- | --- | --- | --- | --- | --- |
+| standing tall | −0.73° / −0.74° | 4.5 / 4.3 % | 7.3 / 7.3 % | 4.2 / 4.1 % | 1.00 / 1.00 |
+| Compress | −0.78° [−1.98, +2.15] / −0.71° [−2.16, +1.32] | 13.5 / **3.9 %** | 6.9 / **2.4 %** | 5.0 / **1.6 %** | 2.05 / **0.74** |
+| Crouch | −0.60° [−1.41, +2.25] / −0.70° [−1.91, +2.01] | 14.6 / 11.0 % | 3.7 / 3.4 % | 7.7 / 5.6 % | 5.90 / **0.87** |
+
+- **The board's slip does not change** (3.6q measured −0.69 / −0.53 / −0.67° on the twin probe's base rides of the same
+  seeds): the board, not the aim, sets it, though the aim at the cap asks −1.7 to −3.6° on the model.
+- **The deep balance works its limits far less in the steer**: the ankle at its range a third as often in Compress, the
+  twist's raw command past its clamp a third as often, the feet over the soles' moment a third as often; the median
+  ride's worst feet torque falls from 2.05 to 0.74 of the bound in Compress and from 5.90 to 0.87 in Crouch.
+- The model's check 5 said the aim at 9.5 m/s needs 1.06 / 1.00 of the feet's bound; in the game the steer's medians stay
+  below 1.
+
+## 5. Controls run after the pre-registration
+
+- **The quick report with no switch** (`--mode quick --jobs 3`, 01:08:58–01:23:46 UTC, 14.8 min): exit 0, 0 regressions,
+  **26 of 26 ride lines identical to `baseline-quick.json`** (`results/report-quick-off.md`).
+- **The Canyon byte check** (01:11:26–01:16:32 UTC): snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`,
+  **identical** (`results/byte-check.txt`).
+- **This probe with no switch against 3.6j's off rows** (Big seeds 1–3, the screen set): every line identical in every
+  shared field but the control row's wall-clock `spinUp`; 252 of 252 ride lines identical (`results/probe-off-identity.md`).
+  So 3.6j's off rows are this build's off.
+- **Every process printed the switch back**: `"deepPicture":{"asked":"on","built":"on"}` in every screening, twin and
+  extra process, and the predictor's weights `"picture":"deep"`; none with no switch carries it.
+
+## 6. The full reports
+
+- **With the switch: none.** §0.5 runs one if the screening meets lines 2 and 3; it meets 2 and misses 3 (Compress), so
+  line 1 is not read from a full report, and the screening's 16 regressions (§2.3) stand in for it, labelled.
+- **With no switch:** FULL_OFF_PENDING
+
+## 7. Reported beside: the extra set (`results/extra.md`)
+
+EXTRA_PENDING
+
+## 8. My predictions (§0.7) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold | **right**: quick 26 of 26, the byte check, every print-back, this probe's off identical to 3.6j's |
+| 2 | tall rides frame-identical until the depth passes 0.195 m; most identical throughout; Snap and his way differ | **half right**: identical until the depth passes 0.195 m, but that happens in the steer on 22 of 36 tall rides (14 identical throughout); Snap and his way differ, as said |
+| 3 | the swing's Prony ζ 0.05–0.12 Compress, 0.07–0.15 Crouch; P(line 4) ≈ 0.4 | **wrong, too low**: 0.253 and 0.258, as 3.6d's measured board (S0 +0.25 / +0.23) said; line 4 holds |
+| 4 | straight 1–3 falls; bench 40–55; `release0` 18–26; the falls after the steer drop more than during | straight 2 and `release0` 22 **right**; bench 38, **just under the range**; **wrong way round on where**: the falls during the steer drop (29 → 8) and those after it rise (18 → 30) |
+| 5 | faster at +0.5 s in both stances; `course10` within ±3°; line4.py's Compress holds, Crouch at risk; P(line 3) ≈ 0.4 | **wrong on Compress at +0.5 s** (−0.11°) and its largest heading (−0.02°); Crouch holds everything; `course10` +2.9° / +2.0°; line 3 fails |
+| 6 | 2–10 regressions in a full report; P(line 1) ≈ 0.15 | no full report with the switch; the screening counts 16 |
+| 7 | the slip −0.5 to −0.8°; the ankle at its range 10–20 % as off; the feet over the bound a few % in both | slip **right** (−0.71° / −0.70°); **wrong on the limits**: in Compress the ankle at its range 13.5 → 3.9 %, the feet 5.0 → 1.6 % |
+| 8 | P(1–4 all) ≈ 0.07; P(served labelled) ≈ 0.08 | neither: line 3 fails, so nothing is served by the rule |
+
+## 9. For Vicente
+
+You said the turn in Compress and Crouch is too slow and the balance isn't built right. This round put the board picture
+that best matches how your board really answers on a straight line into the balance, for Compress and Crouch only, and
+rode it on the bots.
+
+- **The wobble riding straight in Compress and Crouch nearly goes away.** After a small nudge the board's swing dies
+  four to eight times faster than in the game you ride now.
+- **Fewer falls in the turn itself:** of the bots' 80 deep turns, 8 fall during the turn instead of 29, and 16 ride to
+  the end instead of 9. But more of them fall just after you let go of the stick: 30 instead of 18.
+- **The turn is about as fast:** Crouch turns a bit further; Compress is the same within a few hundredths of a degree at
+  half a second, which is just under the line we set, so by our rule this version isn't served for you to ride.
+- **It also works the feet much less in the turn**: the ankles hit their limit about a third as often in Compress.
+- **Standing tall is changed a little too**, because the body sinks a bit in a turn and passes into the deep picture.
+- **Nothing changed in your game.** The switch is off by default. Whether to ride it anyway is the coordinator's call.
+
+## 10. Findings for the coordinator
+
+1. **The validated picture is the first `src` change that damps the game's straight swing as the model said:** Prony ζ
+   0.253 / 0.258 against 0.033 / 0.060 on the closed twins, matching 3.6r's S0 prediction (+0.248 / +0.232) to within
+   0.03. 3.6h's measure on the screening's own straight rides agrees (0.31 / 0.43 of off's amplitude).
+2. **The falls move from the steer to its release.** The steer's falls drop 29 → 8, the release's rise 18 → 30, a
+   median 0.53 s later for the 15 that moved; 13 of the 30 come in tS 2.0–2.5 s. This is 3.6p's finding again: the body
+   is carried on when the stick centres. The release's lean return is untouched by this switch, and at the release the
+   rail falls back from the cap, so the controller blends back from today's picture (the 15° knot) to R1 (the 0° knot) at
+   the moment the body is furthest in.
+3. **Line 3 misses by −0.11° (course at +0.5 s, Compress, 31 pairs, 17 up / 14 down) and −0.02° (the largest heading to
+   +3.0 s, 11 pairs).** Both are well inside the spread of the pairs; every other line-3 number is positive, by +0.6 to
+   +6.5°. The line as registered is the line.
+4. **The switch is not deep-only in the game:** the rider's held depth passes 0.195 m in the steer standing tall on 22 of
+   36 rides, so the 0.195–0.30 m blend reaches the deep picture there; 2 of the 16 screening regressions are tall rides
+   (5 are Snap's, which goes deep). A version limited to depths ≥ 0.30 m in the blend would be a new registration.
+5. **The steer's limits are worked far less** (ankle at range, twist clamp, feet over the soles' moment: about a third as
+   often in Compress), and the board's slip is unchanged (−0.71° against −0.78°).
+6. **The 16 screening regressions** are all at or after the release (§2.3); 6 are rides that lasted and now fall, 6 fall
+   sooner (4 Snap, 1 tall, 1 Compress), 4 are reserve drops (3 before wave falls).
+
+### The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+- **The chain, the design step:** add the switch `?deepPicture=on` (off by default): `scheduledDesign` with
+  `DesignWeights.picture: 'deep'` builds the 0.30 and 0.45 m knots on 3.6n's R1 fading to today's by the 12° cap
+  (`src/physics/refitPicture.ts` `deepPictureMultipliers`, through `predictiveBalance.multipliedPlantAt`, the body of
+  3.6m's `measuredPlantAt` factored out unchanged); the 0 and 0.195 m knots stay today's. Name the new file and function.
+- **The measured problems:** add that with the deep picture the closed twins' swing on straight rides is damped 0.253
+  (Compress) and 0.258 (Crouch) against today's 0.033 / 0.060 (Big seeds 1–3), and that the falls move from the steer
+  (29 → 8 of 80) to just after it (18 → 30).
+- **The options:** add "3.6t, the validated picture in the deep stances, in the game — meets lines 2 and 4, misses
+  line 3 in Compress by −0.11° at +0.5 s and −0.02° at its largest heading; 16 screening regressions, all at or after
+  the release; not served".
+- **The "Updated" line:** add 3.6t's result with this branch's head.
+
+No number the page quotes for the shipped game changes (the switch is off; the quick report and this probe's off are
+identical to the baselines).
+
+## 11. What I could not settle
+
+- **Line 1 from a full report with the switch**, which the rule did not run; the screening's 16 stand in for it.
+- **Whether the falls after the release come from the blend back to R1 at the release** (finding 2) or from the body
+  being carried in, as 3.6p found with the shipped picture; a diagnostic of the release's frames would separate them.
+- **Whether Compress's −0.11° at +0.5 s is a real slowing.** 31 pairs, 17 up and 14 down; the round's line resolves
+  hundredths of a degree that the rides' spread does not.
+
+## 12. Where everything is
+
+- **The switch:** `src/physics/refitPicture.ts` (+ test), `src/physics/predictiveBalance.ts` (`multipliedPlantAt`,
+  `scheduledDesign`, `DesignWeights.picture`), `AttachedRider.ts`, `RideSession.ts`, `SurfZoneSimulation.ts`,
+  `SurfZoneRunner.ts`, `PhysicalMode.ts` (+ test), `main.ts`, `scripts/stability-ride.ts`.
+- **This folder:** `probe.ts`, `twin-probe.ts`, `run.py`, `measure.sh`, `screen.py`, `steer.py`, `extra.py`,
+  `tools/` (`controls.ts`, `dump.ts`, `swing.ts`), `results/`, `runs/scr-deep-rides.tar.gz` (the screening's ride lines).
+- **Raw rows:** `<scratch>/36t/` (`scr/deep`, `scr/off`, `twins/deep`, `ext/deep`, `quick`, `full`, `byte`, `bin`
+  with `sha1.txt`).
