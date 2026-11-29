@@ -1904,6 +1904,13 @@ export interface AttachedRiderOptions {
    */
   deepScope?: 'stance';
   slipShare?: 'third';
+  /**
+   * **The share ends at the release** (step 3.6w, `?slipEnd=release`, with `slipShare: 'third'`;
+   * `docs/research/stability/less-stick/README.md`): the slip share acts only while the stick is held past
+   * STEER_DEADBAND; once it centres, the shipped steady turn returns at once, at the easing lean (`CalmTurn.slipEnd`).
+   * Nothing without `slipShare`. Opt-in, off by default, pinned off for online rooms; the new surfer only.
+   */
+  slipEnd?: 'release';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2949,7 +2956,9 @@ export class AttachedRider {
     } : undefined;
     // Step 3.6u (`deepScope`, `slipShare`): the calm entry's parts, only when one acts; the mark is then kept.
     const calm: CalmTurn | undefined = deepWeights || options.slipShare === 'third'
-      ? { ...(deepWeights ? { deep: deepWeights } : {}), ...(options.slipShare === 'third' ? { slipShare: SLIP_SHARE_THIRD } : {}) }
+      ? { ...(deepWeights ? { deep: deepWeights } : {}), ...(options.slipShare === 'third' ? { slipShare: SLIP_SHARE_THIRD } : {}),
+        // Step 3.6w (`slipEnd`): only with the share.
+        ...(options.slipShare === 'third' && options.slipEnd === 'release' ? { slipEnd: 'release' as const } : {}) }
       : undefined;
     this.entryMarked = entry !== undefined || (tuning?.scope === 'stance') || calm !== undefined;
     // Step 3.6j (`turnFirst`): the controller's mode, only when asked; otherwise the constructors as they ship.
@@ -4188,7 +4197,8 @@ export class AttachedRider {
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
         : this.entryMarked
-        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn)
+        // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
+        ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
         : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -this.leanAsked, -this.twistAsked, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
       this.schedRail = rail;
       this.schedTilt = this.faceTrim ? faceSense : faceTilt;

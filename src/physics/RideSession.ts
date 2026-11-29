@@ -268,6 +268,8 @@ export interface RideSessionOptions {
   /** The turn on a calm entry (step 3.6u; `AttachedRiderOptions.deepScope`, `slipShare`) — the `?deepScope` and `?slipShare` dev switches. */
   deepScope?: 'stance';
   slipShare?: 'third';
+  /** The share ends at the release (step 3.6w; `AttachedRiderOptions.slipEnd`) — the `?slipEnd` dev switch. */
+  slipEnd?: 'release';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /** The hollow over a banked planing deck (deck-hollow, 2026-11-10; `BoardBodyOptions.deckHollow`): 'on' (the `?deckHollow=on` dev switch); by default as before. */
@@ -402,6 +404,7 @@ export class RideSession {
       ...(options.slipAim ? { slipAim: options.slipAim } : {}),
       ...(options.deepScope ? { deepScope: options.deepScope } : {}),
       ...(options.slipShare ? { slipShare: options.slipShare } : {}),
+      ...(options.slipEnd ? { slipEnd: options.slipEnd } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

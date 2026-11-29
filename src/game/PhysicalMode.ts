@@ -1619,12 +1619,15 @@ export function slipAimSwitch(search?: string): { slipAim?: 'loose' | 'game' | '
  *   they ship, so standing tall and Snap ride as today;
  * - `?slipShare=third`: while the mark is on and a lean is asked, the steady turn's slip at 1/3 of the shipped one, its
  *   yaw rate held and the feed-forward re-solved (3.6s's `steadyTurnHeld`).
+ * - `?slipEnd=release` (step 3.6w, `docs/research/stability/less-stick/README.md`; with `?slipShare=third`): the share only
+ *   while the stick is held past its deadband; the shipped steady turn once it centres. Alone, it does nothing.
  * Only these values; anything else, off. Nothing on the default rider.
  */
-export function calmTurnSwitches(search?: string): { deepScope?: 'stance'; slipShare?: 'third' } {
+export function calmTurnSwitches(search?: string): { deepScope?: 'stance'; slipShare?: 'third'; slipEnd?: 'release' } {
   const scope = devParam('deepScope', search)?.trim();
   const share = devParam('slipShare', search)?.trim();
-  return { ...(scope === 'stance' ? { deepScope: 'stance' as const } : {}), ...(share === 'third' ? { slipShare: 'third' as const } : {}) };
+  const end = devParam('slipEnd', search)?.trim();
+  return { ...(scope === 'stance' ? { deepScope: 'stance' as const } : {}), ...(share === 'third' ? { slipShare: 'third' as const } : {}), ...(end === 'release' ? { slipEnd: 'release' as const } : {}) };
 }
 
 export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {

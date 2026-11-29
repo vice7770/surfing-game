@@ -569,6 +569,12 @@ export interface SurfZoneConfig {
   deepScope?: 'stance';
   slipShare?: 'third';
   /**
+   * Step 3.6w (`RideSessionOptions.slipEnd`; `docs/research/stability/less-stick/README.md`): with `slipShare`, the share
+   * only while the stick is held; the shipped steady turn once it centres. The `?slipEnd` dev switch, opt-in, to ride;
+   * online rooms run the default.
+   */
+  slipEnd?: 'release';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

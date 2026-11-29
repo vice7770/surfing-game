@@ -1891,6 +1891,30 @@ describe('PhysicalMode', () => {
     }
   });
 
+  // The step 3.6w dev switch (`?slipEnd`): opt-in; only `release`; online rooms pin it off.
+  it('ends the slip share at the release with `?slipEnd=release` (opt-in dev switch), and not otherwise', () => {
+    expect(calmTurnSwitches('?slipEnd=release')).toEqual({ slipEnd: 'release' });
+    expect(calmTurnSwitches('?deepPicture=on&deepScope=stance&slipShare=third&slipEnd=release')).toEqual({ deepScope: 'stance', slipShare: 'third', slipEnd: 'release' });
+    for (const search of ['?slipEnd', '?slipEnd=', '?slipEnd=Release', '?slipEnd=on', '?slipEnd=centre']) {
+      expect(calmTurnSwitches(search), search).toEqual({});
+    }
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&deepPicture=on&deepScope=stance&slipShare=third&slipEnd=release' });
+      const on = surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
+      expect(on.slipEnd).toBe('release');
+      expect(on.slipShare).toBe('third');
+      const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+      expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bslipEnd: undefined\b/);
+      vi.stubGlobal('location', { search: '' });
+      const off = surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
+      expect(off.slipEnd).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // The step 3.6i dev switches (`?turnAim`, `?turnPlan`, `?notchScope`): opt-in; only the listed values; online rooms pin them off.
   it('aims and plans the turn and scopes the notch with `?turnAim`, `?turnPlan` and `?notchScope` (opt-in dev switches), and not otherwise', () => {
     expect(entrySwitches('?turnAim=board')).toEqual({ turnAim: 'board' });

@@ -1739,9 +1739,12 @@ export function looseSlipWeights(w: DesignWeights = DEFAULT_WEIGHTS): DesignWeig
  *   `steadyTurnHeld` with the yaw rate held at the shipped steady turn's and the slip at this share of it, then the same
  *   tan scaling (3.6s's `'game'` with the share `SLIP_SHARE_THIRD` in place of 0.1). The gains, the filter and the
  *   prediction are untouched; only the reference and its feed-forward move.
+ * - `slipEnd` (step 3.6w, `?slipEnd=release`, with `slipShare`; `docs/research/stability/less-stick/README.md`): the share
+ *   acts only while the stick is held past its deadband (the caller's `stickHeld`, `|steer| > STEER_DEADBAND`); once the
+ *   stick centres, the shipped steady turn returns in that tick, at the easing lean. The mark and `deep` are unchanged.
  * Neither combines with `turnGains`, `TurnFirst`, `SlipAim` or the entry tunings, which his address does not set.
  */
-export interface CalmTurn { deep?: DesignWeights; slipShare?: number }
+export interface CalmTurn { deep?: DesignWeights; slipShare?: number; slipEnd?: 'release' }
 /** Step 3.6u (`?slipShare=third`): the aim's slip as a share of the steady turn's: the board's measured share in the steer (3.6s's review §11.2, 0.30–0.41). */
 export const SLIP_SHARE_THIRD = 1 / 3;
 
@@ -1936,6 +1939,8 @@ export class PredictiveController {
 
   /** Step 3.6u (`CalmTurn`): undefined by default, and then nothing below reads the entry mark for it. */
   readonly calm?: CalmTurn;
+  /** Step 3.6w (read-only, for the probes): whether `CalmTurn.slipShare` acted on the last tick. */
+  slipOn = false;
 
   constructor(weights?: DesignWeights, turn: 'linear' | 'tan' = 'tan', turnWeights?: DesignWeights, tuning?: CommandTuning, entry?: EntryTuning, turnFirst?: TurnFirst, slipAim?: SlipAim, calm?: CalmTurn) {
     // Step 3.6s (`'loose'`, `'both'`): the designs' weights with the slip's cost relaxed; otherwise the caller's, as they ship.
@@ -2066,7 +2071,7 @@ export class PredictiveController {
    * and the bank and twist asked for (rad, this file's signs). Returns the commands to hold until the next tick
    * [the ankle's rest, rad; the twist's torque, N·m], clamped to `limits`.
    */
-  tick(sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: ControlLimits, rail = 0, tilt = 0, face = 0, hold?: HoldInput, entryOn = false, turn?: TurnFirstInput): readonly number[] {
+  tick(sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: ControlLimits, rail = 0, tilt = 0, face = 0, hold?: HoldInput, entryOn = false, turn?: TurnFirstInput, stickHeld = true): readonly number[] {
     // Step 3.6j (`TurnFirst`, opt-in): the felt lean rides the senses' line, read as old as every other sense; while the
     // switch acts, the free designs, and under `'on'` the bank is the felt lean plus the bank asked and the schedule's rail
     // that bank plus the tilt. Unset, `free` is false and `bankIn` and `railIn` are the caller's own, bit for bit.
@@ -2087,7 +2092,8 @@ export class PredictiveController {
     }
     // Step 3.6u (`CalmTurn`, opt-in): its parts act only while the entry mark is on; otherwise both are false, bit for bit.
     const calmDeep = this.calm?.deep !== undefined && entryOn;
-    const calmSlip = this.calm?.slipShare !== undefined && entryOn;
+    // Step 3.6w (`CalmTurn.slipEnd: 'release'`): the share only while the stick is held (`stickHeld`, read only then).
+    const calmSlip = this.calm?.slipShare !== undefined && entryOn && (this.calm.slipEnd !== 'release' || stickHeld);
     const d = free ? this.blend(speed, depth, railIn, false, 'free') : calmDeep ? this.blend(speed, depth, rail, false, 'deep') : this.blend(speed, depth, rail);
     // The plant's own size: ten, or fourteen with the board's heave and pitch carried (step 3.2p).
     const n = d.phi.length;
@@ -2195,6 +2201,7 @@ export class PredictiveController {
     const tanTurn = !free && this.turn === 'tan' && Math.abs(bank) > 1e-6;
     // Step 3.6s (`SlipAim` `'game'`, `'both'`): the same steady turn with its yaw rate held and its slip at the game's share.
     if (!free && this.slipGame && !tanTurn) ref = steadyTurnHeld(d.phi, d.gamma, bank, twistAsked, [[4, ref.x[4]], [5, SLIP_AIM_GAME_SHARE * ref.x[5]]], drive);
+    this.slipOn = false;
     if (tanTurn) {
       // The turn that balances the lean asked (the linear model's bank is the lean's tangent in the body's balance), its
       // angles (the board's roll, the bank, the ankle's rest) brought back to the lean asked.
@@ -2202,6 +2209,7 @@ export class PredictiveController {
       // Step 3.6u (`CalmTurn.slipShare`): under the mark, the same held solve at the share `slipShare`.
       const t = this.slipGame ? steadyTurnHeld(d.phi, d.gamma, Math.tan(bank), twistAsked, [[4, t0.x[4]], [5, SLIP_AIM_GAME_SHARE * t0.x[5]]], drive)
         : calmSlip ? steadyTurnHeld(d.phi, d.gamma, Math.tan(bank), twistAsked, [[4, t0.x[4]], [5, this.calm!.slipShare! * t0.x[5]]], drive) : t0;
+      this.slipOn = !this.slipGame && calmSlip;
       const f = bank / Math.tan(bank);
       ref = { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] };
     }

@@ -1001,4 +1001,34 @@ describe('the turn on a calm entry (step 3.6u)', () => {
     }
     expect(SLIP_SHARE_THIRD).toBe(1 / 3);
   });
+  it('`slipEnd: \'release\'` (step 3.6w) keeps the share while the stick is held and ends it in the tick the stick centres', () => {
+    const b = calm({ deep, slipShare: SLIP_SHARE_THIRD }), e = calm({ deep, slipShare: SLIP_SHARE_THIRD, slipEnd: 'release' }), c = calm({ deep });
+    // The stick held for ticks 30-59, centred from tick 60 while the lean still eases (bank(k) is the lean asked).
+    const held = (k: number) => k >= 30 && k < 60;
+    for (let k = 0; k < 90; k += 1) {
+      const ub = b.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true, undefined, held(k));
+      const ue = e.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true, undefined, held(k));
+      c.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true, undefined, held(k));
+      if (k < 60) {
+        // Held (or no lean yet): B's controller bit for bit.
+        expect(ue).toEqual(ub);
+        expect(e.reference.x).toEqual(b.reference.x);
+        expect(e.slipOn).toBe(b.slipOn);
+        expect(e.slipOn).toBe(k > 30);
+      } else {
+        // Centred, the lean still asked: the shipped steady turn (C's aim, the share gone) in the same tick.
+        expect(e.slipOn).toBe(false);
+        expect(b.slipOn).toBe(true);
+        for (let i = 0; i < 10; i += 1) expect(e.reference.x[i]).toBeCloseTo(c.reference.x[i], 12);
+        expect(e.reference.u[1]).toBeCloseTo(c.reference.u[1], 12);
+        expect(e.reference.x[5]).not.toBeCloseTo(b.reference.x[5], 6);
+      }
+    }
+    // Without `slipShare` nothing is kept; with the switch unset, `stickHeld` is never read.
+    expect(new PredictiveController(his, 'tan', undefined, undefined, undefined, undefined, undefined, { slipEnd: 'release' }).calm).toBeUndefined();
+    const b2 = calm({ deep, slipShare: SLIP_SHARE_THIRD }), b3 = calm({ deep, slipShare: SLIP_SHARE_THIRD });
+    for (let k = 0; k < 90; k += 1) {
+      expect(b3.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true, undefined, false)).toEqual(b2.tick(sense(k), 7.5, 0.3, bank(k), 0, lim, 0.1, 0, 0, undefined, true));
+    }
+  });
 });

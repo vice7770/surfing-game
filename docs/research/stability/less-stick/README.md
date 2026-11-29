@@ -1,0 +1,220 @@
+# 3.6w: the same turn with less stick, and B's release
+
+*Surfer-track builder, Claude Opus 5.5, high effort, 2026-11-29. Branch `claude/less-stick`, from `fab45810`
+(`claude/calm-turn` `7ec3d48f` plus the brief). `BRIEF.md` in this folder is the work order and the authority for scope,
+the arms and the lines. The owner's words: "The turn is too slow in Compress and Crouch"; "still falls As I steer"; he goes
+over into the turn (3.6i).*
+
+## 0. Pre-registration (written and committed before any game run of this round)
+
+**What had been read.** The brief; `CLAUDE.md`; 3.6u's README §0–§13 with the coordinator's review §13; 3.6u's `probe.ts`,
+`run.py`, `measure.sh`, `read.sh`, `ident.py`, `ident2.sh`, `lines.py`, `steer.py`, `tools/model.ts` and its launch scripts
+in `<scratch>/36u/`; 3.6t's `screen.py`; 3.6j's `line4.py`; the coordinator's 3.6u reader (`<scratch>/review36u/lines36u.py`,
+its release section, to read the release the same way); the controller's `tick` (the slip share, the mark), `CalmTurn`,
+`AttachedRider.predictiveBank` (the mark and the tick's call), the lean's easing (`prepareBank`: `leanAsked` eased at
+`REFERENCE_TIME`, at most `LEAN_IN_RATE` = 1.4 rad/s), `STEER_DEADBAND` (0.05) and its uses; `stability-report.ts`'s
+`measure` (the cause rule does not read the steer's length); 3.6l's `askSeries` (the harness's stick).
+
+**What had been run before this commit.** `npx tsc -b` (clean); the named tests (§0.5); the gain lock; the model screen,
+bundled and run once with its output discarded unread (exit 0, 8 s); my Part 1 reader `part1.py` on 3.6j's off and 3.6u's
+B and C rows at L = 1.0 (it reproduces 3.6u's paired heading by tS 2.5, B Compress +26.48° ± 6.11 (14; 14 / 0), Crouch
++13.22° ± 5.41 (9; 8 / 1), C Compress +2.63°; the coordinator's release medians, B Compress 47.9° (17 rides, 7 at
+49.5° or more), C 32.1°, off 24.3°; the Big bench falls, off 39 (0 / 24 / 15), C 30 (0 / 8 / 22), B 38 (0 / 8 / 30), and his
+way 19 / 12 / 20); the Part 2 readers (3.6t's `screen.py`, 3.6j's `line4.py`, 3.6u's `lines.py`, `steer.py`, `ident.py`) on
+saved rows, to check that they execute. **No game process of this round has run, and no model-screen number has been
+read.** The 3.6u numbers above are the brief's and the review's, already published.
+
+### 0.1 The switch (`src`, the round's one change; frozen from this commit unless a dated amendment fixes a bug)
+
+- **The route.** `?slipEnd=release` → `PhysicalMode.calmTurnSwitches` (through `devParam`, only `release`; anything else,
+  off) → `SurfZoneConfig.slipEnd` → `SurfZoneRunner` → `RideSessionOptions.slipEnd` → `AttachedRiderOptions.slipEnd` →
+  `CalmTurn.slipEnd = 'release'`, **only together with `slipShare: 'third'`** (alone it builds nothing: no `CalmTurn`, no
+  mark). Off by default; pinned off online (`main.ts`'s overrides, `slipEnd: undefined`); `scripts/stability-ride.ts`'s
+  `RIDER_KEYS` carries it. The deep picture's scope (the mark) is unchanged.
+- **The stick held.** On every control tick `AttachedRider.predictiveBank` hands the controller `stickHeld = |steer| >
+  STEER_DEADBAND` (0.05; the rider's own `steer`, the stick as the session hands it; 3.6p's test) as `tick`'s new
+  thirteenth argument (default `true`), on the marked rider's call only. With `slipEnd` unset the controller never reads
+  it, so **with the switch unset the build rides as 3.6u's, bit for bit** (a unit test checks the controller; §0.5's
+  identities check the game).
+- **The construction.** In `tick`: `calmSlip = slipShare set && entryOn && (slipEnd !== 'release' || stickHeld)`. So while
+  the stick is held past the deadband, B′ is B: the 'tan' steady turn with the yaw rate held at the shipped one and the slip
+  at a third (3.6u). **On the first control tick on which the stick is at or inside the deadband, the aim is the shipped
+  steady turn — in that one tick, not eased** — on that tick's design (the deep one while the mark is on) at the lean
+  asked then (the eased lean, which falls at most 1.4 rad/s): the aim's slip goes from a third of the steady turn's to all
+  of it, and its feed-forward (the twist's and the ankle's) to the shipped steady turn's, in one step. If the stick is held
+  again (a reversal) the share acts again. A lean asked by the hand with the stick centred gets the shipped aim.
+- **Why in one tick.** (1) The brief's words: once the stick centres, "the shipped steady turn returns". (2) The cost to
+  stop is in the 0.6 s after the release (3.6u: B's median peak bank there 47.9° in Compress); 3.6s found that the aim's
+  fuller slip brakes the lean, and an eased return would keep most of B's aim through exactly that window. (3) The stick
+  itself steps at the release in the bench, and the size of the steady turn already follows the eased lean, so the
+  reference's size falls smoothly after the step. (4) 3.6u's mark steps its designs at its edges the same way. **The cost**
+  is a step in the reference at the release, so a step in the commands there; it is reported (§0.6, beside: the commands'
+  step across the release, B′ against B).
+- **A read-only field** for the probes: `PredictiveController.slipOn`, whether the share acted on the last tick.
+- **What B′ is:** `&deepPicture=on&deepScope=stance&slipShare=third&slipEnd=release` at his address with
+  `&cueLater=on&plantFloor=6`. Frame for frame it is B until the first control tick after the stick centres (§0.5 checks
+  it). **Not changed:** the mark, the deep designs, the gains, the filter, the 0.1 s line, his weights, the stick, every
+  bound and clamp; no motor; no new authority (the two commands go through the shipped clamps).
+
+### 0.2 Part 1: the matched turn (probe-only)
+
+- **The drives** (this round's probe only; `scripts/stability-ride.ts`'s scripts and the stability report are unchanged):
+  the bench's `compress:left|right`, `crouch:left|right` and `hisway:left|right` with the full stick held **L = 1.0 s**
+  (the plain names, the bench's), **0.75 s** and **0.5 s** (`<drive>@0.75:<side>`, `<drive>@0.5:<side>`), from tS 1.0
+  (tS = s after the first standing frame); everything else as the bench (C_AT 0.2, HOLD 5, the stick a step, ±1). The
+  probe's `stanceInput` holds the stick while `TURN_AT ≤ tS < TURN_AT + L`. Plus `twin` (the report's wave rule).
+- **The builds** at his address with `&cueLater=on&plantFloor=6`: **off**; **C** `&deepPicture=on&deepScope=stance`;
+  **B** `…&slipShare=third`; **B′** `…&slipShare=third&slipEnd=release`.
+- **The rides:** Canyon Big (Hs 2.4 m, Tp 14 s), organic seeds 1–3, `PERIODS=12`, all 19 scripts in one process per arm
+  and seed (riders read the water and never push it): the bench 72 rides and his way 36 per arm and length. Labels by the
+  report's own `measure` (`--reuse --only big`).
+- **The identity control** (read before any Part 1 number): at L = 1.0 this round's off rows against 3.6j's off rows, C's
+  against 3.6u's C, B's against 3.6u's B — the six drives, every ride, with `ident.py` (the `stand` and `f` rows and every
+  shared `o` field equal, frame for frame) — must be identical on every ride. B′'s L = 1.0 rows here against its screening
+  rows, the same. Beside: B′ against B at every length, the first differing frame (expected at or after tS 1.0 + L).
+- **The read** (`part1.py`, registered with this commit, before any row of any length is read):
+  - **The turn:** per ride, the heading change toward the steer (`hdg`, the board's orientation, world frame) from tS 1.0
+    to 2.5, paired with off's L = 1.0 ride of the same stance and side on the same wave (rides standing at 2.5 in both);
+    and the largest change in tS 1.0…3.0, paired (rides standing at 3.0 in both). "Toward the steer" by line4.py's rule
+    (the sign of off's L = 1.0 lean asked at tS 1.5). Reported: the paired median, the mean ± its standard error, n, up /
+    down, and the two unpaired medians, for the bench pooled, Compress, Crouch and his way.
+  - **The falls:** balance falls by the report's cause rule — before the steer (< 1.0), during it [1.0, 1.0 + L), after
+    it (≥ 1.0 + L) — and the rides that last, per arm and length, for the bench (72) and his way (36); whitewater and wave
+    falls beside.
+  - **The release:** the body's bank toward the steer (`bank`; the sign of the ride's own lean asked at its steer's middle
+    frame) at tS 1.0 + L and its peak over [1.0 + L, 1.6 + L], on rides standing at 1.6 + L: medians per stance, and how
+    many reach 49.5°.
+  - **The curve:** per arm, over the three lengths, the bench's paired median heading change at tS 2.5 against its balance
+    falls (during / after), his way's falls beside.
+  - **Beside:** the commands' step across the release (§0.1's cost) and, from `sOn`, how many frames with a lean asked
+    and the stick centred have the share acting (B′: 0 expected; B: many).
+- **The decision, for B, C and B′** (`part1.py`):
+  - **L\*** = the shortest of 0.5, 0.75, 1.0 s at which the arm's **paired median heading change at tS 2.5 over the bench**
+    (Compress and Crouch pooled) **is ≥ 0** (its turn at least off's at L = 1.0). The per-stance medians are reported beside
+    and decide nothing.
+  - **"Better at a matched turn"**: at L\*, the arm's bench balance falls (72) **<** off's at L = 1.0, its falls after the
+    steer (≥ 1.0 + L\*) **≤** off's (≥ 2.0), and its his-way balance falls (36) **≤** off's.
+  - **"Worse at a matched turn"**: at L\*, its bench balance falls **>** off's at L = 1.0.
+  - **Otherwise "level"**; the counts are reported beside the call. If no length reaches off's turn: **"no matched turn"**
+    (slower at every length), with the L = 1.0 counts beside.
+
+### 0.3 The model screen (Part 2; `tools/model.ts`; it screens only)
+
+- **The harness:** 3.6u's: 3.6l's `lib.ts` and 3.6q's `design/m.ts`, read-only from `2561e363` in a tree under
+  `<scratch>/36w/tree` with this branch's `src` symlinked in. The controllers are this branch's `PredictiveController`
+  itself with the arm's `CalmTurn`, called as `predictiveBank` calls it on his address, the mark on in the deep stances
+  (Compress 0.30 m, the tuck 0.45 m), off standing tall; B′ handed the harness's stick (1 for the bench's ticks 0–59, then
+  0) as `stickHeld = |steer| > 0.05`. Arms: off, B, B′, C. Points: tall 0, Compress 0.30, the tuck 0.45 m × 6, 7, 8, 9.5 m/s.
+- **The pictures** (the brief: each design on its own picture; today's picture is not used for the deep designs): **3.6t's
+  deep picture** (R1 at rail 0, fading to today's by the 12° cap) at rail 0 and the cap (the loop) and at rail 0 and the
+  schedule's rail (the bench), and **3.6n's R1 at rail 0** (the loop and the bench). Off is also closed on its own picture
+  (today's), beside, deciding nothing.
+- **Reported:** the loop's least ζ and largest |z| with the 0.1 s line; with the bench's ask the lean at +0.5 s, the
+  heading at +1.0, +1.5, +2.5 s, the bank at the release (tick 60) and its peak over ticks 60–96 (the 0.6 s after), the
+  state's size at 8–10 s, the peak |bank|, the clamp ticks; the checks (`runOn` on the own picture is `run`; B′'s loop is
+  B's; B′'s commands are B's over ticks 0–59; standing tall every arm is off).
+- **B′ goes to the game if both hold** (3.6u's rules 1 and 2 on the arm's own picture):
+  1. **Stable:** every |z| < 1 on the deep picture at rail 0 and at the cap and on R1 at rail 0, at every point where
+     off's loop on that picture has every |z| < 1 (off's own unstable points are reported and stop nothing).
+  2. **No run-away:** with the bench's ask on the deep picture (rail 0 and the schedule's rail) and on R1 at rail 0, the
+     state's size over 8–10 s ≤ 0.01 rad and the peak |bank| ≤ 70°, in every run where off does both on that picture.
+- B and C are reported beside by the same rules. **If B′ does not pass,** it is run in the game beside, deciding nothing
+  (as 3.6u's B), never "an arm that passes" or "the closest arm"; Part 1 runs B′ in any case (the brief).
+
+### 0.4 The game runs
+
+- **Bundles** from this commit into `<scratch>/36w/bin/` (`npx rolldown <file>.ts -o <out>.mjs --format esm --platform
+  node`): this folder's `probe.ts`; `scripts/stability-ride.ts` and `scripts/stability-report.ts`; the byte check's
+  `scripts/m1-cpu-bench.ts` with the prelude `globalThis.location = { search: '?canyonWaves=true' };` in
+  `<scratch>/36w/byte/bench.mjs`. Their sha1 in `results/bundles-sha1.txt`.
+- **The launcher** (`jobs.sh`, from a file so its shell does not carry the process string): the runner (`run.py`) with the
+  queue **B′'s screening first** (3.6u's screening set: Big seeds 1–3 with `compress|crouch:left|right`,
+  `hisway:left|right`, `release0:left|right`, `compress|crouch:straight`, `none:left|right`, `snap:left|right`, `twin`;
+  and the test wave's eight deep turns), **then Part 1's B′, B, C and off**; and the controls: the quick report with no
+  switch (`--jobs 3`) and the byte check together, then the switch-off full report (`--jobs 3`). A full report with an arm
+  runs by `full.sh`.
+- **Machine:** at most **4** game processes of this round at once, counted machine-wide (`node --max-old-space-size=` with
+  `/36w/` in the command: the runner's, the reports' rides and the byte check); a new one only while fewer than 8 run
+  machine-wide (any builder's). The runner's own cap is read from `<scratch>/36w/own` on every pass (0 while the quick
+  report and the byte check run, 1 while a report holds three, 4 otherwise), and a report starts only once this round's
+  count is at most 1 and the machine's at most 5. Raw rows in `<scratch>/36w/`.
+- **The order:** this commit; the bundles; the model screen run and read (§1) before the launcher starts; the launcher;
+  Part 1's identity control, then Part 1's read; the controls (§0.5), then the screening's identities and lines; then
+  B′'s full report if due (§0.6).
+
+### 0.5 The controls and the identities
+
+- **With every switch off** (before any screening number is read; the brief's Q3): the quick report (`--mode quick --jobs 3`)
+  **26 of 26 ride lines identical** to `baseline-quick.json`; the full report (`--mode full --jobs 3`) **227 of 227**
+  identical to `baseline-full.json`; the Canyon byte check (`m1-cpu-bench`, prelude `?canyonWaves=true`, `--spot canyon
+  --steps 3600`, a fresh state file) at snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`; `npx tsc -b` clean; the gain
+  lock `npx vitest run src/physics/stabilityGains` 5 of 5 with its file untouched (`git diff 7ec3d48f --
+  src/physics/stabilityGains.test.ts` empty); the named tests: `npx vitest run src/physics/predictiveBalance.test.ts -t
+  'calm entry|slip the board'` (8 of 8, 3.6u's 7 and this round's `slipEnd`), `npx vitest run src/game/PhysicalMode.test.ts
+  -t 'deepScope|slipAim|deepPicture|slipEnd'` (4 of 4), `npx vitest run src/physics/stabilityGains src/physics/refitPicture
+  src/physics/measuredPicture` (12 of 12). Every probe and report process prints its switches back as asked.
+- **B′'s straight rides frame-identical to B's** (`ident.py`, `compress|crouch:straight`, Big seeds 1–3: 36 of 36 against
+  3.6u's B rows); B′'s standing-tall and Snap rides against off's (36 and 36, `eOn` left out, 3.6u amendment 3); beside,
+  B′ against B on the deep turns, his way, `release0` and the test wave: the first differing frame (expected at or after
+  tS 2.0, the release).
+- **Line 4(b) by the identity:** if B′'s straight rides are B's, they are 3.6t's (3.6u §2), so their closed twins are
+  3.6t's (Prony ζ 7.7× and 4.3× off's) and 4(b) is met. Otherwise the twins run as 3.6u registered them.
+- **Part 1's identities** as §0.2.
+
+### 0.6 Part 2's lines (his standing lines, 3.6u's brief Q7) and the readers
+
+The readers, committed with this section and run by `read.sh`: 3.6t's `deep-picture/screen.py`, 3.6j's
+`turn-first/line4.py`, 3.6u's `calm-turn/lines.py`, `steer.py` and `ident.py`, all unchanged, with off = 3.6j's off rows
+and **B beside from 3.6u's rows**; and the benchmark's own `measure` and cause rule for every label (3.6u's `measure.sh`).
+
+1. **Regressions:** at most 1 by the standing rule in a full report at his address with B′, each explained;
+   `big:s2:w16:crouch:left` named as on the edge if it appears (the null floor).
+2. **Falls no worse:** the bench's 80 (Big + the test wave) **≤ 47**; `release0:left|right` **≤ 22 of 36**;
+   `compress|crouch:straight` **≤ 2 of 36** (`screen.py`).
+3. **No slower turn, and no nudge**, in Compress and in Crouch, each: `course05` and `course10` paired with off over that
+   stance's 40 bench rides, mean ≥ 0 (`screen.py`); `line4.py` (a) the paired heading change tS 1.0 → 2.5 ≥ 0 and (b) the
+   paired largest change in tS 1.0…3.0 ≥ 0 (Big). Each paired mean with its standard error and up / down count
+   (`lines.py`).
+4. **(a)** balance falls during the steer [1.0, 2.0) pooled over the bench and `release0` **≤ 33** (`lines.py`), or **(b)**
+   the straight swing damped twice (§0.5, by the identity).
+5. **His ride** (port 5183; the coordinator serves it after review): B′ if it passes (the screen and lines 1–4); if not,
+   B′ if it meets lines 1–3, labelled as not passing; otherwise nothing. (Part 1 builds nothing to ride: the length of the
+   stick is the rider's.)
+
+**The full report for B′** (`full.sh Bp '&deepPicture=on&deepScope=stance&slipShare=third&slipEnd=release'`: this
+commit's `stability-report.mjs --mode full --jobs 3 --ride-bundle <scratch>/36w/bin/probe.mjs`, into
+`<scratch>/36w/full/Bp`) **if B′ meets lines 2 and 3 in the screening.** Once with no switch (§0.5).
+
+**Reported, deciding nothing:** `steer.py`'s quantities (the slip, the peak bank against the ask, the limits, the falls
+during and after with the design rail); the release (Part 1's reader at L = 1.0, B′ beside B); the commands' step across
+the release.
+
+### 0.7 Predictions (before any number; low confidence)
+
+1. **The controls hold** (quick 26 of 26, full 227 of 227, the byte check at the reference) and **the identities hold**
+   (Part 1's L = 1.0 rows against 3.6j's and 3.6u's on every ride; B′'s straight 36 of 36; B′'s first difference from B at
+   tS 2.0–2.02 in the deep turns) (p 0.85).
+2. **The model screen:** B′'s loop is B's and its commands are B's for ticks 0–59; on the deep picture B′'s bank after
+   the release peaks 1–5° below B's and it settles wherever B does; **B′ passes** (p 0.85).
+3. **Part 1.** Off at a shorter stick turns less and falls less during the steer. **B:** L\* = 0.75 s (p 0.5; 0.5 s p 0.3,
+   1.0 s p 0.2); at L\* its bench falls below off's 39 (p 0.6), its falls after the steer at most off's 15 (p 0.35), his way
+   at most 19 (p 0.5): **"better" p 0.25, "worse" p 0.2, "level" p 0.55.** **C:** L\* = 1.0 s (p 0.7), "level" (p 0.6:
+   fewer falls, more after the steer). **B′:** L\* 0.75 or 1.0 s; "better" p 0.3. The release bank falls with L for B.
+4. **Part 2, B′:** the steer is B's, so `course05`, `course10` and line 4(a) (24) are B's or within a ride of them (p 0.8);
+   the bench 38–47 with fewer falls after the steer than B's 38 (26–36); `release0` 19–24 (P(≤ 22) 0.5); straight 2; the
+   heading by tS 2.5 in Compress +12 to +26° (below B's +26.5°: the aim brakes the lean after the release); line 3 met
+   (p 0.6); line 2 met (p 0.65). **Full report:** 10–20 regressions; P(line 1) 0.03. So most likely nothing is served.
+5. **The release:** B′'s median peak bank in the 0.6 s after the release in Compress 33–44° (B 47.9°, C 32.1°); the
+   commands' step at the release larger under B′ than B (the reference steps).
+
+### 0.8 Guards and amendments
+
+Usage at each milestone; at 80 % of the 5-hour window, stop at a clean pushed commit and hand back. Later changes to §0 go
+in only as dated amendments that fix a bug, each committed before the numbers it governs are read. Decisions that are
+Vicente's (scope, a bound, realism, the defaults, the baseline) stop the round at a clean commit.
+
+### 0.9 The order of the round (UTC, 2026-11-29)
+
+| time | what | commit |
+| --- | --- | --- |
+| 06:18–06:50 | the brief, `CLAUDE.md`, 3.6u's README, tools and the code read; the switch, tests, probe, runner, launcher, readers and model screen built; tsc, the named tests and the gain lock; the screen run once unread; the readers checked on saved rows | — |
