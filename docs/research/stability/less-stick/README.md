@@ -307,9 +307,9 @@ orientation (`hdg`), toward the steer, in the world frame. `results/scr-screen.m
 - **Where the falls went, B′ against B** (the same rides, paired): on the bench, 4 of B's late falls now last and 1 of
   B's lasting rides falls; of the 34 that fall late in both, 15 fall later under B′ and 6 sooner (median 0.00 s); on his
   way 2 of B's late falls last, and of 15 falling late in both, 8 fall later and 2 sooner; `release0` unchanged in count.
-- The 11 screening regressions against the baseline are the same 11 rides as B's; on 3 of them B′ falls later (by
-  0.10–0.47 s) and on 4 sooner (by 0.03–0.86 s); one (`big:s2:w15:compress:right`) now lasts but keeps its lowest
-  reserve at 0.
+- The 11 screening regressions against the baseline are the same 11 rides as B's: on 4 of them B′ falls later (by
+  0.10–0.47 s), on 4 sooner (by 0.03–0.86 s), on 2 at the same time, and one (`big:s2:w15:compress:right`) now lasts but
+  keeps its lowest reserve at 0.
 
 ### 3.2 Line 3: the turn's pace and the nudge
 
