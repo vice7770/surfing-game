@@ -235,7 +235,7 @@ check), so they over-counted by two. **The fix:** both counts are anchored at th
 (`^([^ ]*/)?node --max-old-space-size=`), so only node processes count. The rule (§0.4) is unchanged; from here on the
 background jobs are launched from script files, whose shells do not carry the string.
 
-### 0.11 B beside (2026-11-29, 04:10 UTC; read: the model screen only, §1; no game number)
+### 0.11 B beside (2026-11-29, 04:05 UTC; read: the model screen only, §1; no game number)
 
 By §0.3's rule 2, **B does not go to the game**: on today's picture it runs away at 11 points where off settles. Those
 runs are the deep designs' own: C, the same designs without the slip share, runs away at 12 points of the same kind
@@ -250,12 +250,11 @@ the machine and the usage allow. The coordinator weighs it at review.
 
 | time | what | commit |
 | --- | --- | --- |
-| 03:41–04:05 | the brief, `CLAUDE.md`, 3.6t's, 3.6s's and 3.6i's READMEs and tools read; the port; the switches, tests, probe, model screen and readers built; tsc, the named tests and the gain lock; the screen run once unread; the readers checked on saved rows | — |
+| 03:41–04:01 | the brief, `CLAUDE.md`, 3.6t's, 3.6s's and 3.6i's READMEs and tools read; the port; the switches, tests, probe, model screen and readers built; tsc, the named tests and the gain lock; the screen run once unread; the readers checked on saved rows | — |
 | **04:01:50** | **the pre-registration** (§0.1–§0.8), before any game run | `82b6ae0a` |
 | 04:02 | the bundles (`results/bundles-sha1.txt`); the quick report with no switch (`--jobs 3`) and the Canyon byte check started | — |
 | 04:03 | the model screen run and read (§1) | — |
-| 04:04 | amendment 1 (the runner's count) | this commit |
-| 04:10 | B beside (§0.11) | this commit |
+| 04:04–04:05 | amendment 1 (the runner's count); B beside (§0.11); the screen written up | `cd96ae83` (04:05:44) |
 
 ## 1. The model screen (run 04:03 UTC; `results/model.md`, `results/model.json`)
 
@@ -286,9 +285,11 @@ standing tall is off.
    103° and 92°) and do not settle by 8–10 s at Compress 7–9.5 and the tuck 6 and 9.5 m/s. That is rule 2's failure for
    B (11 points) and the same for C (12).
 5. **The aim** (the bench's largest ask, `results/model.md` §3). A asks a third of today's slip at today's yaw rate:
-   −1.2 to −3.8° against −3.5 to −11.4° toward the steer in Compress and the tuck, with a twist feed-forward of
-   5.5–22 N·m (today's 0) and the rows that give the yaw rate's (row 4: −2.7 to −9.1 rad/s²) and the upper body's
-   (row 7: −2.7 to −9.1 rad/s²), as in 3.6s at three quarters of its size. **The deep design's own aim at rail 0 has the
-   slip of the other sign** (+3.1 to +5.0° toward the steer, the board slipping inward; −1.7 to −3.6° at the cap), so
-   B's third of it is +1.0 to +1.7° at rail 0, with a twist feed-forward of −8.6 to −24.3 N·m (the other sign) and its
-   yaw row giving +2.5 to +15.9 rad/s²; at the cap B asks −0.6 to −1.2° with +4.6 to +23.7 N·m.
+   −1.0 to −3.8° against −3.1 to −11.4° toward the steer in Compress and the tuck, with a twist feed-forward of
+   5.5–22.0 N·m (today's 0) and the rows that give the yaw rate's (row 4: −1.7 to −9.1 rad/s²) and the upper body's
+   (row 7: −2.7 to −9.1 rad/s²), as in 3.6s at about three quarters of its size. **The deep design's own aim at rail 0
+   has the slip of the other sign at 6–8 m/s** (+3.1 to +5.0° toward the steer, the board slipping inward; −2.4 and −5.9°
+   at 9.5 m/s; −1.7 to −3.6° at the cap), so B's third of it at rail 0 is +1.0 to +1.7° at 6–8 m/s, with a twist
+   feed-forward of −8.6 to −24.3 N·m (the other sign) and its yaw row giving +2.5 to +15.9 rad/s²; at the cap B asks
+   −0.6 to −1.2° with +4.6 to +23.7 N·m. Standing tall the mark is off, so no arm acts there (the tall rows of §3 are what
+   the solve would give).
