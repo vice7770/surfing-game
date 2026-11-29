@@ -210,13 +210,15 @@ bank at unit RMS; λ per second. `results/known/known.md` (all windows and cells
    growth cannot be read in 20 ticks*.
 2. **Why** (model only, `tools/modeShare.ts`, `tools/dev1.ts`): in a third of a second the kicked response is a rise and
    one swing (Ω crosses zero near m = 12), and today's design on today's picture and on Q give responses that differ by
-   10–30 %. The slowest mode is one of several slow ones (on Q: +1.44, −0.73 at 0.2 Hz, −1.51, −2.42 at 0.9 Hz … per
-   second at 6 m/s), which 20 samples of two signals cannot separate: Q's growing mode carries 40–58 % of the bank's RMS
-   over the 20 ticks but only 11–17 % of Ω's, and at the window's start it is cancelled by the other slow modes.
+   about 10–30 %. The slowest mode is one of several slow ones (on Q at 6 m/s: +1.44, −0.73 at 0.2 Hz, −1.51, −2.42 at
+   0.9 Hz … per second), which 20 samples of two signals cannot separate: over the 20 ticks Q's growing mode carries
+   32–58 % of the bank's RMS but only 7–17 % of Ω's (Compress 6–8 m/s, both kick channels), and near the kick it is
+   cancelled by the other slow modes (the response starts from zero).
 3. **On Q the known plant's own sets are mostly masked** (4, 2 and 2 of 8 read at W = 20; none at W ≥ 40): the base's
    loop grows from the steer's start and rides into the controller's clamp within the turn. So on a growing loop the
-   mask removes the very sets that grow, and the read sets are biased toward the calm ones — in the model, and very
-   likely in the game, where 3.6q found the base riding into its own limits after the kick in most rail sets.
+   mask removes the very sets that grow, and the read sets lean toward the calm ones. Whether the game's masked sets are
+   of this kind is not read here (3.6q found the base riding into its own limits after the kick in most rail sets; §4
+   says when and which).
 
 **Beside, deciding nothing — what would read it** (`results/known/known-free.md`, `tools/dev3.ts`):
 - **With the clamps lifted and windows up to 90 ticks (1.5 s), none of the nine candidates passes either**
@@ -225,5 +227,64 @@ bank at unit RMS; λ per second. `results/known/known.md` (all windows and cells
   window** (60 ticks; Hankel 6 × 45 blocks from m = 7; order 20–30), recovers the known plant noise-free: on Q +1.40 /
   +1.98 / +1.27 per second against +1.44 / +1.94 / +1.26; on today's picture −1.92 / −2.20 / −2.29 against −1.60 / −1.59
   / −1.89 (it finds the 0.3 Hz pair beside the slowest real mode). With noise at 5 % of the set's norm it keeps every
-  sign (Q +0.6 to +1.7, today's −1.0 to −1.4) but shrinks the rates by 30–50 %. At 20 ticks ERA fails like the others
+  sign (Q +0.5 to +1.7, today's −0.9 to −1.4) but shrinks the rates by 15–60 %. At 20 ticks ERA fails like the others
   (`dev3.ts` at W 20: no order gives the six signs).
+
+## 2. Q5 item 2: the bench's falls against the swing at the steer's start (3.6t's rows; deciding nothing)
+
+*Input: 3.6j's off rows (`<scratch>/36j/scr/off`) and 3.6t's `deepPicture=on` rows (`<scratch>/36t/scr/deep`), the bench
+(`compress|crouch:left|right`, Big seeds 1–3 and the test wave's eight; 80 rides each); balance falls at tS ≥ 1.0 s by
+the report's labels; the delay tS_fall − 1.0 s; the swing at the steer's start the range (max − min) of the board's yaw
+rate about the world's up over tS 0.5–1.0 s (`f` rows' `yaw`, deg/s). `tools/q5fall.py`, `results/q5-falls.md`.*
+
+| | falls | swing at the start, median [25–75 %] | delay, median [25–75 %] |
+| --- | --- | --- | --- |
+| off | 47 | 30.6 [15.2, 47.5] deg/s | 0.90 [0.67, 1.55] s |
+| on (`deepPicture=on`) | 38 | 22.3 [15.7, 45.9] deg/s | 1.41 [1.06, 2.65] s |
+
+Per tercile of the swing (over both configurations' falls): off's median delays 1.13 / 0.85 / 0.88 s (low / middle /
+high swing; 17 / 12 / 18 falls), on's 2.10 / 1.12 / 1.78 s (11 / 17 / 10).
+
+**Paired** (the 35 rides falling in both; k = swing off / swing on; Δ = delay on − delay off):
+
+| pairs | median k | median ln k | median Δ | the hypothesis' Δ = ln k / rate at the median ln k (rate 1.9 … 1.3 /s) | Δ inside its own band | Δ > 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| all 35 | 1.04 | 0.04 | **+0.27 s** | +0.02 … +0.03 s | 3 of 35 | 27 of 35 |
+| the 22 with a calmer start on (k > 1) | 1.33 | 0.28 | +0.25 s | +0.15 … +0.22 s | 1 of 22 | 17 of 22 |
+
+Spearman's rank correlation of ln k and Δ: **+0.10** over the 35 pairs.
+
+1. **The deep balance delays the bench's falls whether or not it calms the start.** On the same ride the fall comes a
+   median 0.27 s later (27 of 35 later), while the swing at the steer's start is nearly the same (median k 1.04).
+2. **The delay does not follow the calmer start as the hypothesis says.** Only 3 of 35 pairs fall inside their band
+   ln k / 1.9 … ln k / 1.3, and the delay barely ranks with ln k (+0.10). This reading does not support "a calmer start
+   only delays the fall by ln k / rate": a delay of the same size comes with no calmer start at all.
+3. *Beside:* a falling ride's swing at the start does not order its delay either (off's terciles 1.13 / 0.85 / 0.88 s).
+   The swing measured here is the half second before the steer; 3.6t's balance differs from today's there and, by
+   about 10 %, through the steer (3.6t §13.2), so the delay may come from the steer itself.
+
+## 3. The predictions at the twins' own speeds (model only; deciding nothing)
+
+*`tools/speedTable.ts`, `results/speed-table.md`: today's design closed on today's picture and on Q at a constant speed,
+λ = max 60 ln|z| per second over `closedLoop`'s eigenvalues. Q's multipliers come from its speed bins, so Q jumps at the
+bin edges.*
+
+| Compress, the 12° cap | 6 | 6.5 | 7 | 7.5 | 8 | 8.5 | 9 | 9.5 | 10 | 10.5 | 11 m/s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today's picture | −1.60 | −1.60 | −1.59 | −1.70 | −1.89 | −1.93 | −2.30 | −2.22 | −2.13 | −2.33 | −2.36 |
+| Q | **+1.44** | **+1.68** | **+1.94** | **+1.49** | **+1.26** | **+0.84** | −0.31 | −0.86 | −0.53 | **+4.40** | **+4.60** |
+
+| Q at the 12° cap | 6 | 7 | 8 | 9 | 9.5 | 10 | 10.5 | 11 m/s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the tuck | +0.25 | +0.10 | −0.78 | −0.97 | −1.06 | −0.95 | −1.20 | −1.17 |
+| standing tall | −1.40 | −1.32 | −1.22 | −1.28 | **+3.63** | **+3.42** | **+3.24** | **+3.12** |
+
+(Today's picture is damped at every speed and stance at the cap: −1.27 to −2.36 per second.)
+
+1. **Q's growth in Compress at 6–8 m/s, the hypothesis' 1.3–1.9 per second, is a prediction of Q's lowest speed bin**
+   (below 8.7 m/s, fitted jointly with the middle bin). In the middle bin (8.7–10.1 m/s) Q predicts a damped loop
+   (−0.3 to −0.9 per second), and above 10.1 m/s a fast growth (+4.4 to +4.6). Standing tall grows on Q from 9.5 m/s
+   (+3.1 to +3.6; 3.6q also found every balance diverging there on the bench).
+2. **The bench's steer is ridden mostly in Q's middle bin:** 3.6q's base rides averaged 9.45 m/s in the steer (median,
+   Compress, tS 1.25–2.0; 9 of 22 below 8.5). So at the twins' own speed Q predicts growth for some sets and damping for
+   most; the hypothesis' growth is not Q's prediction for the typical bench turn. §4 gives the rail sets' speeds.
