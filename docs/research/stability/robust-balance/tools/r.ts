@@ -92,12 +92,12 @@ export function qTable(): QStance {
   return qCompress;
 }
 const qBin = (v: number, e: [number, number]) => (v < e[0] ? 0 : v < e[1] ? 1 : 2);
-/** Q's design at a 0.30 m knot (also Q as a board there). */
+/** Q's design at a 0.30 m knot (also Q as a board there). Without `designOf`'s continuous plant (a, b), which the controller never reads, so the blend can mix it with today's designs (amendment 2). */
 const qCache = new Map<string, Design>();
 export function qDesign(s: number, r: number): Design {
   const k = `${s}|${Math.round(r * 1e6)}`;
   let x = qCache.get(k);
-  if (!x) { const q = qTable(); const b = qBin(s, q.edges); const p = buildPlant(s, 0.3, r, multAtRail(q.m0[b], q.m12[b], r)); x = designOf(p.y, p.t, HIS); qCache.set(k, x); }
+  if (!x) { const q = qTable(); const b = qBin(s, q.edges); const p = buildPlant(s, 0.3, r, multAtRail(q.m0[b], q.m12[b], r)); const full = designOf(p.y, p.t, HIS); const { a: _a, b: _b, ...rest } = full as Design & { a?: Mat; b?: Mat }; void _a; void _b; x = rest; qCache.set(k, x); }
   return x;
 }
 /** The arm `rail`: Q's design at the 0.30 m knots, today's at every other. */

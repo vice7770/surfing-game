@@ -196,3 +196,11 @@ turn's entry Q is worse than R1 in every stance), so the brief's Q3b arm is adde
   holds (Q's own design on Q) and on today's at the cap is the risk (3.6m and 3.6n found each fitted picture's design
   fragile on today's picture at the cap; I have not read 3.6q's gate rows); check 3's first swing (the 2° allowance)
   binds, as the coordinator's read of 3.6q's `loop` on Q suggests (−33.9 against −14.5 deg/s). P(`rail` passes) ≈ 0.15.
+
+### 0.10 Amendment 2 (2026-11-29, about 00:31 UTC; a bug fix in a reported-only path)
+
+S0's closing (reported, deciding nothing) blends knots of the arm `rail` at depths between the knots, mixing Q's designs
+(built by `designOf`, which carries the continuous plant a, b) with today's (`scheduledDesign`, which does not), and
+3.6l's `blendOf` then failed on the missing a, b. The fix: Q's designs drop a and b, which the controller never reads.
+The arm `rail`'s gate was rerun with the fix: its table and JSON are identical to the first run's (compared whole). The
+S0 rows of `rail` were read only after the fix.
