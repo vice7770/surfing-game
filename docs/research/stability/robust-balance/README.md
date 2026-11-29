@@ -484,3 +484,36 @@ The stability README and its baselines do not change (no `src` change).
 - **Raw rows:** `runs/search.tar.gz` (every evaluation of every stage, 3.9 MB); the session scratchpad's `36r/`
   (`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36r/`):
   `A1/`, `A2/`, `B/`, `gate/`, `q-fit/` (Q's fits as read), `bin/`.
+
+## 11. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 00:53 UTC)
+
+### Confirmed
+
+- **The branch and the code.** `67ec545a` is on the remote, and `git diff c0f7c529 -- src scripts` is empty.
+- **The order.** The pre-registration `92a25e64` comes before any candidate. Amendment 1 (the `rail` arm) was registered before its numbers, and amendment 2's S0 fix leaves the `rail` gate identical.
+- **Checks 1a and 2 of `picture` in Compress and the tuck, by my own script.** In 3.6n's review I designed directly on `buildPlant` with R1's multipliers at the exact points, with no blend.
+  - It gives exactly this round's numbers. On R1 at rail 0: 0.702 / 0.691 / 0.692 / 0.655 in Compress and 0.665 / 0.665 / 0.678 / 0.660 in the tuck.
+  - On today's picture at rail 0: 0.186 / 0.205 / 0.210 / 0.093 and 0.129 / 0.318 / 0.355 / 0.120.
+- **The gate as registered stops the round:** `picture` 7 of 12, `rail` 0 of 4, `filter` 0 of 12.
+
+### Added by the coordinator
+
+1. **`picture` in the deep stances is the first design to hold on both trusted pictures and turn faster on today's.**
+   - It is today's design wherever the rail is set, and R1's design riding straight.
+   - At the deep points it passes checks 1–4 at all 8.
+   - On today's picture at the schedule's rail it turns 1–11° further by +1.5 s: Compress at 6 m/s, 58.8° against 50.5°.
+   - Its first wrong-way swing is at most 0.87° further.
+   - It damps S0: +0.248 / +0.232 in Compress and the tuck, against −0.051 / −0.014.
+2. **Its only deep failures are check 5 at 9.5 m/s:** the aim's feet torque is 1.06 and 1.00 of the bound.
+   - Today's own aim is at 1.06 in Compress there. So the line as written fails today's aim too.
+   - The tuck's 1.00 is 2.5 % over today's 0.979.
+3. **Its aim asks for less slip at the cap than today's:** −1.7 to −3.6° against −3.3 to −5.0°, nearer the game's −0.5 to −0.7° (3.6q). It moves the same way as 3.6s, which now runs.
+4. **Standing tall fails on the feet's bound** at 7–9.5 m/s. On his address that bound is checked, not enforced (3.6k).
+
+### The coordinator's call, under rule 8
+
+- `picture` goes to the game in Compress and Crouch only, as **3.6t**: the 0.30 m and 0.45 m knots on the validated picture, and every other knot today's. It is labelled as passing the gate at 6 of 8 deep points, with the two 9.5 m/s points failing check 5 as stated above.
+- Standing tall stays today's.
+- The game's lines decide.
+
+— Claude (*coordinator, surfer track*), 2026-11-29
