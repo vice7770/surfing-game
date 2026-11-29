@@ -1,0 +1,227 @@
+{
+ "tallMedian": 35.3595,
+ "tallVW": 8.521999999999998,
+ "talls": 20,
+ "cases": [
+  {
+   "kind": "Compress",
+   "id": "big:s1:w5:compress:left",
+   "seed": 1,
+   "wave": 5,
+   "script": "compress:left",
+   "side": 1,
+   "today": {
+    "fell": true,
+    "fellAt": 1.5167,
+    "cause": "balance",
+    "lowest": 0,
+    "heading25": null,
+    "largest30": null,
+    "vW25": null
+   },
+   "target": 35.3595,
+   "targetFrom": "tall's Big median",
+   "tallVW": 8.521999999999998,
+   "guard": 6.817599999999999,
+   "guardFrom": "tall's Big median"
+  },
+  {
+   "kind": "Compress",
+   "id": "big:s2:w6:compress:left",
+   "seed": 2,
+   "wave": 6,
+   "script": "compress:left",
+   "side": 1,
+   "today": {
+    "fell": true,
+    "fellAt": 4.2833,
+    "cause": "balance",
+    "lowest": 0,
+    "heading25": 48.465,
+    "largest30": 53.376000000000005,
+    "vW25": 9.136
+   },
+   "target": 54.735000000000014,
+   "targetFrom": "tall, same wave",
+   "tallVW": 9.591,
+   "guard": 7.6728,
+   "guardFrom": "tall, same wave"
+  },
+  {
+   "kind": "Compress",
+   "id": "big:s3:w6:compress:left",
+   "seed": 3,
+   "wave": 6,
+   "script": "compress:left",
+   "side": 1,
+   "today": {
+    "fell": true,
+    "fellAt": 2.65,
+    "cause": "balance",
+    "lowest": 0,
+    "heading25": 22.423000000000002,
+    "largest30": null,
+    "vW25": 8.378
+   },
+   "target": 35.522999999999996,
+   "targetFrom": "tall, same wave",
+   "tallVW": 5.705,
+   "guard": 4.564,
+   "guardFrom": "tall, same wave"
+  },
+  {
+   "kind": "Compress",
+   "id": "big:s1:w5:compress:right",
+   "seed": 1,
+   "wave": 5,
+   "script": "compress:right",
+   "side": -1,
+   "today": {
+    "fell": true,
+    "fellAt": 1.7833,
+    "cause": "balance",
+    "lowest": 0,
+    "heading25": null,
+    "largest30": null,
+    "vW25": null
+   },
+   "target": 35.3595,
+   "targetFrom": "tall's Big median",
+   "tallVW": 8.521999999999998,
+   "guard": 6.817599999999999,
+   "guardFrom": "tall's Big median"
+  },
+  {
+   "kind": "Compress",
+   "id": "big:s2:w10:compress:right",
+   "seed": 2,
+   "wave": 10,
+   "script": "compress:right",
+   "side": -1,
+   "today": {
+    "fell": true,
+    "fellAt": 1.8833,
+    "cause": "balance",
+    "lowest": 0,
+    "heading25": null,
+    "largest30": null,
+    "vW25": null
+   },
+   "target": 35.3595,
+   "targetFrom": "tall's Big median",
+   "tallVW": 8.521999999999998,
+   "guard": 6.817599999999999,
+   "guardFrom": "tall's Big median"
+  },
+  {
+   "kind": "Compress",
+   "id": "big:s3:w6:compress:right",
+   "seed": 3,
+   "wave": 6,
+   "script": "compress:right",
+   "side": -1,
+   "today": {
+    "fell": true,
+    "fellAt": 2.65,
+    "cause": "balance",
+    "lowest": 0,
+    "heading25": 5.546999999999997,
+    "largest30": null,
+    "vW25": 7.599
+   },
+   "target": 41.41300000000001,
+   "targetFrom": "tall, same wave",
+   "tallVW": 5.288,
+   "guard": 4.2304,
+   "guardFrom": "tall, same wave"
+  },
+  {
+   "kind": "Crouch",
+   "id": "big:s1:w5:crouch:left",
+   "seed": 1,
+   "wave": 5,
+   "script": "crouch:left",
+   "side": 1,
+   "today": {
+    "fell": true,
+    "fellAt": 1.9667,
+    "cause": "balance",
+    "lowest": 0.0765,
+    "heading25": null,
+    "largest30": null,
+    "vW25": null
+   },
+   "target": 35.3595,
+   "targetFrom": "tall's Big median",
+   "tallVW": 8.521999999999998,
+   "guard": 6.817599999999999,
+   "guardFrom": "tall's Big median"
+  },
+  {
+   "kind": "Crouch",
+   "id": "big:s1:w5:crouch:right",
+   "seed": 1,
+   "wave": 5,
+   "script": "crouch:right",
+   "side": -1,
+   "today": {
+    "fell": true,
+    "fellAt": 1.8833,
+    "cause": "balance",
+    "lowest": 0.0765,
+    "heading25": null,
+    "largest30": null,
+    "vW25": null
+   },
+   "target": 35.3595,
+   "targetFrom": "tall's Big median",
+   "tallVW": 8.521999999999998,
+   "guard": 6.817599999999999,
+   "guardFrom": "tall's Big median"
+  },
+  {
+   "kind": "Control",
+   "id": "big:s3:w3:compress:left",
+   "seed": 3,
+   "wave": 3,
+   "script": "compress:left",
+   "side": 1,
+   "today": {
+    "fell": false,
+    "fellAt": null,
+    "cause": null,
+    "lowest": 0.3501,
+    "heading25": 10.599999999999994,
+    "largest30": 15.21799999999999,
+    "vW25": 3.192
+   },
+   "target": 24.0,
+   "targetFrom": "tall, same wave",
+   "tallVW": 8.039,
+   "guard": 6.4312000000000005,
+   "guardFrom": "tall, same wave"
+  },
+  {
+   "kind": "Control",
+   "id": "big:s1:w11:compress:right",
+   "seed": 1,
+   "wave": 11,
+   "script": "compress:right",
+   "side": -1,
+   "today": {
+    "fell": false,
+    "fellAt": null,
+    "cause": null,
+    "lowest": 0.2423,
+    "heading25": 25.494,
+    "largest30": 27.936000000000007,
+    "vW25": 8.606
+   },
+   "target": 60.244,
+   "targetFrom": "tall, same wave",
+   "tallVW": 7.597,
+   "guard": 6.0776,
+   "guardFrom": "tall, same wave"
+  }
+ ]
+}
