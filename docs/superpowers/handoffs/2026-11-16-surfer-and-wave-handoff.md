@@ -37,6 +37,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - This relaxes `CLAUDE.md`'s one builder per track.
      - Each option runs in its own worktree and branch.
      - The builders share the machine: at most 8 game processes in all.
+9. **How a new design passes** (2026-11-29, about 21:15 UTC; he chose "Half the falls"). His line 1 (at most one ride worse) cannot judge a design this different, such as his three-flow surfer, so a new design is ready for his ride when it meets all four lines:
+   - on the 36 Big Compress test turns of the bench, balance falls drop from 19 to 9 or fewer;
+   - the turn is no slower: the paired heading change by tS 2.5 has a median ≥ 0;
+   - no ride that lasts today falls;
+   - no group of the stability report gets more balance falls than today.
+
+   Then his ride decides (rule 3). Line 1 stays the rule for small changes to today's balance.
+10. **A plan may shape the lean and twist the surfer goes for** (2026-11-29, about 21:15 UTC; the #215 boundary; he chose "Yes, stick sets the turn"). His stick says where and how hard to turn, and a planner may decide how the body leans and twists to make that turn.
 
 ## Surfer track — where it actually is
 
