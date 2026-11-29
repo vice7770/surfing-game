@@ -16,8 +16,12 @@ ap = argparse.ArgumentParser()
 ap.add_argument('pair', nargs=2)
 ap.add_argument('--scripts', default='')
 ap.add_argument('--tw', action='store_true')
+# 3.6u amendment 3: `o` fields left out of the comparison (`eOn`, the entry mark's own read-out, differs by construction
+# between a build that keeps the mark and one that does not).
+ap.add_argument('--ignore', default='')
 a = ap.parse_args()
 want = set(s for s in a.scripts.split(',') if s)
+IGNORE = set(s for s in a.ignore.split(',') if s)
 
 
 def load(d):
@@ -50,7 +54,7 @@ def first_diff(x, y):
             if k == 'f':
                 same = p == q
             else:
-                shared = set(p) & set(q)
+                shared = (set(p) & set(q)) - IGNORE
                 same = all(p[f] == q[f] for f in shared)
             if not same:
                 ts = p.get('tS', -1.0)
@@ -72,7 +76,7 @@ for key in sorted(set(X) & set(Y), key=str):
     by[group][1] += 1
     if t is None: by[group][0] += 1
     else: by[group][2].append(t)
-print(f'| group | script | identical, {na} against {nb} | rides that differ: first differing tS, median [min, max] |')
+print(f'| group | script | identical, {na} against {nb}{" (o fields left out: " + ", ".join(sorted(IGNORE)) + ")" if IGNORE else ""} | rides that differ: first differing tS, median [min, max] |')
 print('| --- | --- | --- | --- |')
 for (g, s), (same, n, ts) in sorted(by.items()):
     cell = f'{st.median(ts):.3f} [{min(ts):.3f}, {max(ts):.3f}]' if ts else '-'

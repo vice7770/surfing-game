@@ -246,13 +246,25 @@ readers and reported labelled, and it is never "an arm that passes" or "the clos
 runs beside only if B meets lines 2 and 3 in its screening, after the registered ones (C's, off's, and A's if due), if
 the machine and the usage allow. The coordinator weighs it at review.
 
-### 0.12 Amendment 2 (2026-11-29, 04:20 UTC; the order of the controls, before any screening number is read)
+### 0.12 Amendment 2 (2026-11-29, 04:17 UTC; the order of the controls, before any screening number is read)
 
 **What had been read:** the quick report with no switch (26 of 26) and the byte check (at the reference); no screening
 row. **The bug:** §0.5 put the switch-off full report "before the hand-back", but the brief's Q5 puts every control —
 the full report's 227 of 227 among them — **before any screening number is read**. **The fix:** the switch-off full report
 runs first once the screening's queue is empty (C's full report beside it, due in any case), and the screening is
 measured and read only after it is in and identical. Nothing else changes.
+
+### 0.13 Amendment 3 (2026-11-29, 05:24 UTC; the identity reader, after its registered counts were read)
+
+**What had been read:** the switch-off full report (227 of 227) and the registered identity counts
+(`results/ident-registered.md`), and nothing else of the screening. **The bug:** `ident.py` compares every `o` field the
+two probes share, and `eOn` — the entry mark's own read-out — is one of them. A build that keeps the mark prints it 1
+from the mark's first tick; 3.6j's and 3.6t's builds never kept it and print 0. So the registered reader calls every
+marked ride different from tS 0.200 (C_AT, the mark's first tick), A's straight rides included, which no lean ever
+reaches. On the first ride checked by hand (`big:s1:w5:compress:straight`, A against off) all 302 `f` rows are identical
+and `eOn` is the only `o` field that differs (289 frames). **The fix:** the same reader with `eOn` left out of the
+compared `o` fields (`--ignore eOn`, `ident2.sh`), and B against C beside. Both counts are reported. This amendment comes
+after the registered counts were read; it changes no line's rule.
 
 ### 0.9 The order of the round (UTC, 2026-11-29)
 
@@ -266,7 +278,11 @@ measured and read only after it is in and identical. Nothing else changes.
 | 04:06:27 | the screening started (`run.py`, B, A, C) | — |
 | 04:07:00 | the byte check done: at the reference | — |
 | 04:16:16 | the quick report done: 26 of 26 identical, 0 regressions | `ce5fadcb` |
-| 04:20 | amendment 2 (the switch-off full report before the screening is read) | this commit |
+| 04:17 | amendment 2 (the switch-off full report before the screening is read) | `43351a75` (04:17:39) |
+| 04:41–05:22 | the switch-off full report (`--jobs 3`, 04:41:13–05:22:32, 41.3 min): 227 of 227 identical, 0 regressions; C's full report from 04:45:38 | — |
+| 04:45:39 | the screening done (33 processes, all exit 0; Big 935–1062 s each) | — |
+| 05:22:53 | the screening measured (`read.sh`); the registered identity counts read | — |
+| 05:24 | amendment 3 (the identity reader leaves out `eOn`) | this commit |
 
 ## 1. The model screen (run 04:03 UTC; `results/model.md`, `results/model.json`)
 
