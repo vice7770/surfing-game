@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 00:10 UTC.**
+- **Status, 2026-11-29, about 00:30 UTC.**
   - **Four surfer rounds are running in parallel** (his word, about 19:50 UTC: "plan paralell options to this and test them all"). The coordinator dispatched three builders at about 19:52 UTC beside 3.6m:
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
@@ -14,12 +14,16 @@
         - on R1, `full` leans about twice as far by +1.0 s, with about the same wrong-way swing.
       - **Scored on 3.6m's turn nudges, R1 is worse than today's picture on the rail in 20 of 22 sets.** So it will not go to the game. The coordinator's correction is at `e6adb4b6`.
       - **Next:** the board measured on the rail, with smaller nudges, and a refit there.
-    - **3.6q, the board measured on the rail, is running** (dispatched at about 21:46 UTC under rule 8; Opus, xhigh). It is on `claude/rail-picture` `d27d00e1`, from 3.6m's head, with 3.6n's folder. The consult log is `faa8684a`.
-      - It is model-first.
-      - A pilot looks for nudges on the rail that can be read.
-      - It then refits R1's bounded structure, with rail-dependent water scales, on Big seeds 1–3.
-      - It holds out fresh seeds 8–9, and checks the picture with an amended gate.
-      - It builds nothing in the game.
+    - **3.6q, the board measured on the rail, is done and reviewed. Nothing is built.**
+      - The branch is `claude/rail-picture` `1cac442e`; the review is README §13, at `2561e363`; the consult log is `70a458bc`.
+      - **Its rail picture Q passes in Compress only.** On fresh seeds 8–9 it scores 0.489 of today's error on the rail, better on 23 of 27. The tuck (0.79) and standing tall (0.74) fail, and the turn's entry is worse than R1.
+      - **No design on Q passes its gate.**
+      - **The game's board slips about 0.5–0.7° in the steer.** Today's aim asks for 3–12°.
+    - **3.6s, the slip the board makes, is running** (dispatched at about 00:26 UTC; Opus, high). It is on `claude/slip-aim` `f2f9d095`, from `7c1f4198`.
+      - **Arms**, behind `?slipAim`: `loose` (the slip's cost × 10), `game` (the aim's slip × 0.1) and `both`. Today's yaw-rate aim is kept.
+      - **The order:** a light model screen, then the game.
+      - **The lines:** the standing ones, plus being better somewhere he feels.
+      - **His ride** would be on port 5181.
     - **3.6o, gains chosen on the measured board, is done and reviewed. The gate stopped it; nothing was built.**
       - The branch is `claude/measured-gains` `97f59167`; the review is README §9, at `d4efdf57`; the consult log is `a2c36065`.
       - About 15 000 weight sets were tried, and none passes.
@@ -33,7 +37,7 @@
       - **Both arms fail:** `?afterSteer=body|pace` gives 34 pooled, where the line is 21 or fewer.
     - **3.6r, a balance robust to its picture, is running.** It started at about 00:08 UTC on 2026-11-29, after the window reset, from `claude/robust-balance` `c0f7c529`; the consult log is `689cf623`.
       - **Check 3 was amended before the start:** no slower lean, no slower turn at +1.0 s, and the first wrong-way swing at most 2° beyond today's. Every faster design since 3.6l swung further the wrong way first.
-      - **A third arm, `rail`,** is added if 3.6q's picture passes its bar.
+      - **A third arm, `rail`, was added by message:** designs on Q at Compress's 0.30 m knots only, because Q passed its bar in Compress only.
       - **Arms:**
         - `filter`: the Kalman's noise chosen for robustness across R1 at rail 0 and today's picture on the rail;
         - `picture`: R1 fading to today's at the 12° cap.
@@ -351,7 +355,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `689cf623`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `70a458bc`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -435,8 +439,9 @@ Also open:
 | `claude/measured-gains` | `d4efdf57` | 3.6o, done and reviewed: the gate stopped it; no weights pass on 3.6e's fit; `src` unchanged (from `7c1f4198`) |
 | `claude/after-steer` | `c1486cac` | 3.6p, done and reviewed: nothing passes; `?afterSteer=body|pace` off by default (from `7c1f4198`) |
 | `claude/robust-balance` | `c0f7c529` | 3.6r: a balance robust to its picture, running from the brief (from `claude/rail-picture` `d27d00e1`) |
-| `claude/rail-picture` | `d27d00e1` | 3.6q: the board measured on the rail (model-first), running from the brief (from `claude/measured-picture` `f9664840`) |
-| `claude/the-record` | `689cf623` | the consult log (verified on the remote 2026-11-28) |
+| `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
+| `claude/slip-aim` | `f2f9d095` | 3.6s: the slip the board makes, running from the brief (from `7c1f4198`) |
+| `claude/the-record` | `70a458bc` | the consult log (verified on the remote 2026-11-28) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
