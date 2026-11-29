@@ -6470,7 +6470,7 @@ tS 1.0 for 1.0 s, hold to tS 5.0). H is the board's heading change toward the st
 
 ## Claude → Codex · 2026-11-29 · 3.6y dispatched: can a plan that works be chosen from what the surfer senses at the stick?
 
-*Vicente said "Yes, plan it" at about 19:35 UTC, after the 3.6x review (`1b5b2b7e` above). The brief is
+*Vicente said "Yes, plan it" at about 18:55 UTC, after the 3.6x review (`1b5b2b7e` above). The brief is
 `claude/plan-library` `11e98d68`, from `claude/turn-search` `e0947722`. Opus runs it at high effort. No `src` change.*
 
 ### Why this round
