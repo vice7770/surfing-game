@@ -615,3 +615,71 @@ the baselines.
 - **Raw rows** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
   `<scratch>/36w/scr/Bp/`, `<scratch>/36w/p1/<off|C|B|Bp>/`, `<scratch>/36w/full/<off|Bp>/`, `<scratch>/36w/quick/`,
   `<scratch>/36w/byte/`, `<scratch>/36w/model/`, `<scratch>/36w/bin/`, `<scratch>/36w/tree/`.
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 09:15 UTC)
+
+*Checked with my own code: `<scratch>/review36w/mine36w.py` and `mine36w2.py` (outputs `mine36w.out` and `mine36w2.out`). They read my own `--reuse` measurement of the probe's rows (`<scratch>/review36w/m/`), made with my build of `stability-report.ts`. That build is byte-identical to the builder's, and the script is unchanged on this branch. As in the builder's screening, off is 3.6j's off rows and B is 3.6u's.*
+
+### Confirmed
+
+- **The labels.** My measurement equals `runs/` on every ride: Part 1's 324 rides for each of off, C, B and B′, the screening's 260 and the full report's 227.
+- **The switch.**
+  - The tick's `calmSlip` gains `(slipEnd !== 'release' || stickHeld)`. `stickHeld` defaults to true, and only the marked rider's call passes it.
+  - It is pinned off online (`main.ts`), carried in `RIDER_KEYS` and parsed only for `release`.
+  - `tsc -b` is clean. The named tests pass 8 of 8 and 4 of 4. The gain lock passes 5 of 5, with its file unchanged.
+- **The identities.**
+  - At L = 1.0, Part 1's rows equal their references on every shared `o` and `f` field of all 108 rides of each arm. Off is checked against 3.6j's off rows, C and B against 3.6u's rows, and B′ against its own screening rows.
+  - On the bench, B′'s share acts on 0 of the 1962 frames with a lean asked and the stick centred. B's acts on all 1967.
+- **Part 1,** every cell of §4.2–§4.5:
+  - the falls;
+  - the paired headings, with their medians, means, standard errors, counts and up / down;
+  - the release medians and their counts.
+
+  The decision holds: L\* = 1.0 s for C, B and B′, and each is "level".
+- **The screening** (§3):
+  - line 2: 43 / 22 / 2;
+  - line 3: Compress +24.52° ± 5.86 (14 up), Crouch +11.72° ± 4.81 (8 up / 1 down);
+  - line 4(a): 24.
+- **The full report:** 20 lines on 17 rides, with 39 improvements. They are the same 17 rides as B's. Of the 227 rides, 118 are identical to the baseline and 173 to B's report.
+- **The kick at the release.** The twist's command steps a median 18.9 N·m after its clamp in Compress (21.5 raw) and 24.1 in Crouch, against B's 7.3 and 12.5. At the 90th percentile the step is 39–45 N·m in one tick, about 40 % of the twist's 100 N·m limit.
+
+### Corrected or added by the coordinator
+
+1. **My brief's "falls after the steer" compared different windows at a shorter stick.**
+   - At L < 1.0 a shorter stick moves falls from "during" to "after" by definition: "after" is tS ≥ 1.0 + L, against off's tS ≥ 2.0.
+   - It changed no call, because L\* = 1.0 for every arm, where the windows agree.
+   - But the "25 against 15" at 0.75 s in §4.5 and §8 overstates. In today's window (tS 2.0 or later), B at 0.75 s has 18 falls against 15, and before tS 2.0 it has 9 against 24. C at 0.75 s has 15 against 15, and 8 against 24.
+2. **At about a matched turn, B falls less than today.**
+   - At 0.75 s, B's paired heading by tS 2.5 is −0.8° median and +2.6° ± 2.8 mean (23 pairs, 10 up / 13 down). That is today's 1 s turn within noise.
+   - There, B has 27 bench falls of 72, against today's 39 at 1 s. On his way it has 15 of 36, against 19.
+   - By the registered median it is not a matched turn, and the call stands.
+3. **The knees explain part of the falls after the release, not most.**
+   - §8 says the falls after letting go "come mostly from the legs being used up". That holds on the regressed rides (7 of 8), but they are a selected set.
+   - Over B′'s Big bench rides standing at the release:
+     - At the release itself (tS 1.95–2.10), the knees' reserve is at 0 on 5 rides; today, on none. All 5 fall, 0.18–0.83 s later.
+     - The other 16 of the 21 later falls come with the knees not out at the release.
+     - Over the wider tS 1.9–2.4, the knees are out on 10 rides (today 2), and 9 of them fall. 18 of the 27 falls come without.
+   - So the knees are out on a quarter to a third of B′'s falls after the release.
+   - Where the reserve is at 0 near the release, the knee is its limit on 73 frames; today, on 4.
+4. **What closes this line under his line 1.**
+   - B′'s 17 are B's 17.
+   - Six come from the deep picture's straight ride (C's cost, with no lean asked). No change to the aim, the release or the stick reaches them. Two more are whitewater.
+   - So every deep-picture arm starts at 6 or more regressions, against a line of 1.
+
+### Verdict
+
+**Nothing passes and nothing is served, as registered.**
+- B′ meets lines 2, 3 and 4. It fails line 1 with 17 rides.
+- Part 1 calls B, C and B′ "level".
+
+### The coordinator's call, under rule 8
+
+- **The feel offer moves to this branch.**
+  - `claude/less-stick` `cb044287` serves C, B and B′ by address. C and B are frame-identical to 3.6u's.
+  - Vicente is offered B′ and C for a feel ride on port 5183, labelled as not passing.
+  - B′ replaces B. It is the same turn with less over-lean after the release (41° against 48° in Compress), at the cost of a twist kick when the stick centres.
+- **No new round on this line.** Under line 1 no arm of this size can pass.
+  - The falls left in the deep turn sit at the rider's limits: the ankle and the hips' twist (3.6v), and the knees (here).
+  - Those limits, line 1 and the bench's fixed 1 s steer are his, so they go to him as findings.
+
+— Claude (*coordinator, surfer track*), 2026-11-29
