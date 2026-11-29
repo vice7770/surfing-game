@@ -21,7 +21,7 @@
 import '../../../../scripts/stability-location';
 import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
@@ -506,15 +506,18 @@ function searchMode(): void {
   const WAVE = Number(process.env.WAVE ?? 1);
   const REPLAY = process.env.MODE === 'replay';
   const TRIAL = Number(process.env.TRIAL ?? 20);
-  const LAMBDA = Number(process.env.LAMBDA ?? 16);
-  const SIGMA = Number(process.env.SIGMA ?? 0.3);
+  let LAMBDA = Number(process.env.LAMBDA ?? 16);
+  let SIGMA = Number(process.env.SIGMA ?? 0.3);
   const RIDES = Number(process.env.RIDES ?? 400);
   // SEARCHES: `<script>#<rng seed>#<guard m/s>` per search, comma-separated; the no-plan control rides once per script.
   // Replay: PLANS = a JSON file of [{ tag, script, values (the 16 scaled values) }].
-  const searches = REPLAY ? [] : (process.env.SEARCHES ?? '').split(',').filter(Boolean).map((s, i) => {
+  // Amendment 2: with SETTINGS (a file), the searches' λ and σ₀ are read from it once the sea has reached the wave (the
+  // process waits for the file there), so a search's approach can run while the pilot finishes.
+  const makeSearches = () => (REPLAY ? [] : (process.env.SEARCHES ?? '').split(',').filter(Boolean).map((s, i) => {
     const [script, seed, guard] = s.split('#');
     return { i, script: parseScript(script), seed: Number(seed), guard: Number(guard), cma: new Cma(PLAN_VALUES, LAMBDA, SIGMA, Number(seed)), rides: 0, best: Number.NEGATIVE_INFINITY, bestK: -1 };
-  });
+  }));
+  let searches = makeSearches();
   const plans: { tag: string; script: string; values: number[] }[] = REPLAY ? JSON.parse(readFileSync(process.env.PLANS!, 'utf8')) : [];
   const scripts = [...new Set([...searches.map((s) => s.script.name), ...plans.map((p) => p.script)])];
   const search = `${OWNER}${EXTRA}`;
@@ -566,6 +569,14 @@ function searchMode(): void {
   const state = REPLAY ? null : sim.exportState();
   const turbulence = sim.aeration.turbulence.slice();
   emit({ kind: 'placed', wave: WAVE, placed: r(placed), seaTime: r(sim.seaTime), wall: (Date.now() - wall) / 1000 });
+  if (process.env.SETTINGS && !REPLAY) {
+    const nap = new Int32Array(new SharedArrayBuffer(4));
+    while (!existsSync(process.env.SETTINGS)) Atomics.wait(nap, 0, 0, 5000);
+    const set = JSON.parse(readFileSync(process.env.SETTINGS, 'utf8')) as { lambda: number; sigma: number };
+    LAMBDA = set.lambda; SIGMA = set.sigma;
+    searches = makeSearches();
+    emit({ kind: 'settings', lambda: LAMBDA, sigma: SIGMA, wall: (Date.now() - wall) / 1000 });
+  }
   let weightsOut = false;
   const newRide = (tag: string, search: number, k: number, script: Script, x: number[] | null, values: number[] | null): Ride => {
     const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);

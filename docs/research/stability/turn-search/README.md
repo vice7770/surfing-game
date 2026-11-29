@@ -223,6 +223,13 @@ started at 13:01:06, was stopped in its approach to the wave (before its first g
 restarted at 13:02:08 with this build. `part1.py` reads the replays from `<scratch>/36x/replay/s<seed>w<wave>.jsonl`.
 Nothing else changed.
 
+### 0.12 Amendment 2 (2026-11-29, 13:32 UTC; machinery, before any search number)
+
+With `SETTINGS=<file>`, a search process spins its sea up and rides it to its wave, then waits there until the file
+exists and takes λ and σ₀ from it (a `settings` row records them). So Part 1's processes (`p1.sh`) can reach their waves
+while the pilot finishes. The file is written only after the amendment that sets λ and σ₀ (§0.4) is committed. Nothing
+else changed; the pilot runs on the build before this one (identical but for this wait).
+
 ## 1. One ride's cost, and the size of Part 1 (measured 12:46–13:00 UTC, before any search)
 
 *Input: the search probe at his address, Canyon Big seed 3, wave 3 (`big:s3:w3`, placed at sea time 76.73 s of the
