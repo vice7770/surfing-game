@@ -1,0 +1,7 @@
+group L s1w5 compress:left (search ride s0:g17:k0, shared plan at ride 273): the organic drive's ride against it: identical (302 f, 302 o rows)
+group L s2w6 compress:left (search ride s0:g17:k0, shared plan at ride 273): the organic drive's ride against it: identical (302 f, 302 o rows)
+group L s3w6 compress:left (search ride s0:g17:k0, shared plan at ride 273): the organic drive's ride against it: identical (301 f, 301 o rows)
+group R s1w5 compress:right (search ride s1:g24:k1, shared plan at ride 386): the organic drive's ride against it: identical (302 f, 302 o rows)
+group R s2w10 compress:right (search ride s0:g24:k1, shared plan at ride 386): the organic drive's ride against it: identical (301 f, 301 o rows)
+group R s3w6 compress:right (search ride s1:g24:k1, shared plan at ride 386): the organic drive's ride against it: identical (301 f, 301 o rows)
+Big Compress rides under the shared plans against 3.6j's off rows: 36 rides, stand rows equal on 36; identical in full on 0; the rest first differ at tS 1.017-1.033 (none before the stick's first tick at tS 1.0: True)

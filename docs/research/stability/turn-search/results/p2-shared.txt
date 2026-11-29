@@ -1,0 +1,12 @@
+L compress:left plan at ride 273 of 400 sum 12062.63 members ask the same plans: True
+    s1w5 {'own': 4023.256, 'lasts': True, 'fellAt': None, 'h25': 23.255999999999972, 'v25': 11.022}
+    s2w6 {'own': 4026.616, 'lasts': True, 'fellAt': None, 'h25': 26.615999999999985, 'v25': 10.013}
+    s3w6 {'own': 4012.75536482, 'lasts': True, 'fellAt': None, 'h25': 12.754999999999995, 'v25': 8.125}
+R compress:right plan at ride 386 of 400 sum 12069.86 members ask the same plans: True
+    s1w5 {'own': 4032.418, 'lasts': True, 'fellAt': None, 'h25': 32.418000000000006, 'v25': 11.067}
+    s2w10 {'own': 4029.104, 'lasts': True, 'fellAt': None, 'h25': 29.103999999999985, 'v25': 9.614}
+    s3w6 {'own': 4008.339, 'lasts': True, 'fellAt': None, 'h25': 8.338999999999942, 'v25': 8.062}
+L plans 400 last on all 3 111 meet on all 3 0 | best at 273 sum 12062.6 {'s1w5': (4023.3, True, 23.3), 's2w6': (4026.6, True, 26.6), 's3w6': (4012.8, True, 12.8)}
+R plans 400 last on all 3 85 meet on all 3 0 | best at 386 sum 12069.9 {'s1w5': (4032.4, True, 32.4), 's2w10': (4029.1, True, 29.1), 's3w6': (4008.3, True, 8.3)}
+| compress:left | -0.25 / -0.094 / -0.0537 / 0.0841 | 26.2 / -19 / -13.6 / -1.92 | -21.7 / 2.58 / 9.72 / -34.1 | 0.389 / 0.0551 / -0.533 / -0.598 |
+| compress:right | -0.0347 / -0.2 / -0.0105 / -0.171 | -100 / -43.6 / 51.3 / 87.6 | -22 / -12.3 / 16.7 / 3.75 | -0.668 / 0.718 / -0.0842 / 0.384 |

@@ -5,6 +5,7 @@ in every field the two share; the `rid` tag of a planned ride is left out.
 
     python3 -I ident.py ctl  <search or replay file> <3.6j big_s<seed>.jsonl> <wave> <script>   (the no-plan ride against 3.6j)
     python3 -I ident.py ride <file A> <rid A> <file B> <rid B>                                  (a planned ride in two files)
+    python3 -I ident.py plain <drive file> <wave> <script> <search file> <rid>                  (Part 2: a drive's ride against a search's)
 
 Prints `identical` or the first differing frame's tS and field.
 """
@@ -38,6 +39,11 @@ if mode == 'ctl':
     a, b, wave, script = sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
     X = rows(a, lambda o: 'rid' not in o and o.get('wave') == wave and o.get('script') == script)
     Y = rows(b, lambda o: o.get('wave') == wave and o.get('script') == script)
+elif mode == 'plain':
+    # A plain drive's ride (no `rid`: 3.6w's organic drive with a plan, Part 2) against a search's planned ride by its rid.
+    a, wave, script, b, rb = sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6]
+    X = rows(a, lambda o: 'rid' not in o and o.get('wave') == wave and o.get('script') == script)
+    Y = rows(b, lambda o: o.get('rid') == rb)
 else:
     a, ra, b, rb = sys.argv[2:6]
     X = rows(a, lambda o: o.get('rid') == ra)

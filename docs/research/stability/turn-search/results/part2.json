@@ -1,0 +1,68 @@
+{
+ "balance": 10,
+ "today": 19,
+ "broke": [
+  "big:s1:w11:compress:right",
+  "big:s2:w6:compress:right"
+ ],
+ "pairs": [
+  [
+   "big:s1:w11:compress:left",
+   -25.161
+  ],
+  [
+   "big:s1:w11:compress:right",
+   6.121000000000009
+  ],
+  [
+   "big:s1:w6:compress:left",
+   -16.97
+  ],
+  [
+   "big:s1:w6:compress:right",
+   -3.015000000000015
+  ],
+  [
+   "big:s2:w12:compress:right",
+   -13.866000000000014
+  ],
+  [
+   "big:s2:w15:compress:left",
+   10.26600000000002
+  ],
+  [
+   "big:s2:w15:compress:right",
+   0.8309999999999889
+  ],
+  [
+   "big:s2:w16:compress:left",
+   -4.11099999999999
+  ],
+  [
+   "big:s2:w6:compress:left",
+   -21.849000000000018
+  ],
+  [
+   "big:s2:w6:compress:right",
+   -1.8019999999999925
+  ],
+  [
+   "big:s3:w3:compress:left",
+   -4.638000000000005
+  ],
+  [
+   "big:s3:w3:compress:right",
+   -1.170000000000016
+  ],
+  [
+   "big:s3:w6:compress:left",
+   -9.668000000000006
+  ],
+  [
+   "big:s3:w6:compress:right",
+   2.7920000000000016
+  ]
+ ],
+ "median": -3.5630000000000024,
+ "enough": false
+}

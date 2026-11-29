@@ -1,0 +1,6 @@
+p2 s1w5 compress:left: identical (92 f, 91 o rows)
+p2 s1w5 compress:right: identical (108 f, 107 o rows)
+p2 s3w6 compress:left: identical (160 f, 159 o rows)
+p2 s3w6 compress:right: identical (160 f, 159 o rows)
+p2 s2w6 compress:left: identical (258 f, 257 o rows)
+p2 s2w10 compress:right: identical (114 f, 113 o rows)
