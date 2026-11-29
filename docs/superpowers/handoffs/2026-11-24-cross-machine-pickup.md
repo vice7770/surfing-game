@@ -4,7 +4,23 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 19:15 UTC.**
+- **Status, 2026-11-29, about 19:10 UTC.**
+  - **3.6y is running: can a plan that works be chosen from what the surfer senses at the stick?** It was dispatched at about 19:05 UTC on his word "Yes, plan it" (about 18:55 UTC), after the 3.6x review below.
+    - **Where it is:** the branch is `claude/plan-library` from `e0947722`, with the brief at `11e98d68`. Opus runs it at high effort. The consult log is `40ce8002`. There is no `src` change.
+    - **The round:**
+      - **The library:** one plan per Big Compress turn, 36 cases. That is 3.6x's 8 plus 28 new searches by 3.6x's rules. A plan is kept only if it lasts on its own case.
+      - **The transfer matrix:** every kept plan rides every case.
+      - **The chooser:** leave-one-wave-out nearest neighbour, on the balance controller's own inputs at the stick's first tick.
+    - **The lines:** 3.6x Part 2's three, on the 36 turns, paired with today:
+      - balance falls ≤ 9 (today 19);
+      - the paired heading median ≥ 0;
+      - no lasting ride lost.
+    - **The decision:**
+      - "predictable" if the chooser passes;
+      - "transfers, not chosen" if only the oracle passes;
+      - "does not transfer" otherwise.
+    - **Beside, for #215:** the two commands alone, on 3.6x's 6 falling cases.
+    - **The size:** about 5–6 h, with at most 6 game processes, so he can still ride on port 5183.
   - **3.6x is done and reviewed: is there a planned turn this body can make?** He had asked: "do you think its time to consider a new architeture as this keeps failing?", then said "Yes, plan the test" (about 11:45 UTC).
     - **Where it is:**
       - The branch is `claude/turn-search` `e0947722`. The hand-back was `34925c87`, at about 18:40 UTC, and the coordinator's review is README §11.
@@ -30,7 +46,7 @@
       - The method: plans found offline on many more turns, with each wave held out in turn. Run it with all four channels and with the two commands alone.
       - If yes, build a planner learned offline.
       - If no, a planner inside the game needs a fast model of the board, which 3.6m and 3.6n could not fit.
-    - The living doc is at version 16 (3.6x, `2350438b`). The private page was republished at about 19:20 UTC.
+    - The living doc is at version 16 (3.6x, `2350438b`). The private page was republished at about 18:52 UTC.
   - **Served for his feel ride** (his word, about 11:15 UTC: "Yes, serve both"): the dev server `breakline-less-stick` (port 5183) runs `claude/less-stick` `a9460d3b`. Neither arm passes his lines; both are 3.6w's, labelled as not passing.
     - **B′, the faster turn** (the slip share ends when the stick centres):
 
@@ -122,7 +138,7 @@
       - **The coordinator's call: no new round on this line.**
         - The falls left in the deep turn sit at the rider's limits: the ankle and the hips' twist (3.6v), and the knees (3.6w).
         - Those limits, line 1 and the bench's fixed 1 s steer are his, so they go to him as findings.
-    - **The machine is shared:** at most 8 game processes in all. None runs now (3.6x is done).
+    - **The machine is shared:** at most 8 game processes in all. 3.6y uses at most 6.
     - **The consult-log entries** are:
       - "Three parallel rounds dispatched beside 3.6m" (`5466636e`);
       - "3.6v dispatched beside 3.6u" (`2bad6286`);
@@ -130,7 +146,8 @@
       - "3.6v reviewed" (`2cd2ae69`);
       - "3.6w reviewed" (`893ea8fd`);
       - "3.6x dispatched" (`a97fbc64`);
-      - "3.6x reviewed" (`1b5b2b7e`).
+      - "3.6x reviewed" (`1b5b2b7e`);
+      - "3.6y dispatched" (`40ce8002`, its time corrected in `f7b2f9cd`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
@@ -527,7 +544,8 @@ Also open:
 | `claude/deep-picture` | `90db798f` | 3.6t, done and reviewed: not served (fails line 3 in Compress by noise; 16 screening regressions); `?deepPicture=on` off by default calms the straight ride (from `f1f535d8`) |
 | `claude/calm-turn` | `7ec3d48f` | 3.6u, done and reviewed: nothing passes; B (`deepPicture=on&deepScope=stance&slipShare=third`) turns the deep stances much faster but goes over after the release; C is the better ride on his way (from `90db798f`) |
 | `claude/less-stick` | `a9460d3b` | 3.6w, done and reviewed: no deep arm reaches today's turn with less stick (all "level"); B's over-lean is the long stick's; B′ (`?slipEnd=release`) fails line 1 with B's 17; served for feel with C on port 5183 since 2026-11-29 11:16 UTC (from `7ec3d48f`) |
-| `claude/turn-search` | `e0947722` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
+| `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
+| `claude/plan-library` | `11e98d68` | 3.6y, running: can a plan that works be chosen from what the surfer senses at the stick? It has a library of 36 plans, a transfer matrix and a leave-one-wave-out nearest-neighbour chooser, with the commands alone beside for #215. The brief is here, from `e0947722`, with no `src` change. |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
