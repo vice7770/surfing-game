@@ -206,6 +206,7 @@ export const EN = {
   'hud.balance.grip': 'Grip',
   'hud.balance.knee': 'Knees',
   'hud.balance.posture': 'Balance',
+  'hud.balance.flight': 'Feet',
   'hud.balance.broke': '{limit} — {speed}',
   'hud.balance.brokeAcross': '{limit} off the side — {speed}',
   'hud.hint.paddle': 'Paddle',

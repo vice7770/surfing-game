@@ -3409,7 +3409,12 @@ export class AttachedRider {
    */
   get balanceReserve(): number {
     // The new surfer standing (step 3.2, design §6): the least of the capture point's margin, the grip left and the knees' strength left.
-    if (this.freeBody) return Math.max(0, Math.min(this.human.state.margin, 1 - this.frictionUsed, 1 - this.kneeUsed));
+    if (this.freeBody) {
+      const today = Math.max(0, Math.min(this.human.state.margin, 1 - this.frictionUsed, 1 - this.kneeUsed));
+      // Step 3.6z Part A2 (`flows: 'three'`, Vicente's "Yes, show it"): every test `endStep` can end a standing ride with,
+      // each scaled to 0 exactly where its test fires (`flowMargins`). The bar only: nothing in the physics reads it.
+      return this.flows ? Math.min(today, this.flowMargins.posture, this.flowMargins.flight) : today;
+    }
     if (this.upright) return this.balanceMargin;
     return Math.max(0, 1 - this.postureError / RECOVERABLE_ERROR);
   }
@@ -3434,7 +3439,23 @@ export class AttachedRider {
    * Lying down and for the old rider the reserve is a single number with no three terms behind it, so `limit` is
    * `'posture'` and the three read the reserve itself.
    */
-  get balanceLimits(): { limit: 'margin' | 'grip' | 'knee' | 'posture'; margin: number; grip: number; knee: number; across: boolean; past: number; toward?: 'left' | 'right' | 'nose' | 'tail' } {
+  /**
+   * **Step 3.6z Part A2** (`flows: 'three'`): the margins of `endStep`'s other tests, each 0 exactly where it ends a
+   * standing ride (:`endStep`'s four tests, README Part A2):
+   * - `flight`: `1 − flightTime / MAX_FLIGHT` (the feet off the deck too long: `'lost board'`);
+   * - `posture`: `1 − max(postureError, |sway|) / RECOVERABLE_ERROR` (the posture backstop, which fires past
+   *   RECOVERABLE_ERROR while a contact limit binds, and the sway's test, which the new surfer's zero sway never trips).
+   * The capture point's own margin, the grip and the knees are `balanceLimits`' three, as today.
+   */
+  private get flowMargins(): { posture: number; flight: number } {
+    const sway = this.upright ? Math.hypot(this.sway.x, this.sway.z) : 0;
+    return {
+      posture: Math.max(0, 1 - Math.max(this.postureError, sway) / RECOVERABLE_ERROR),
+      flight: Math.max(0, 1 - this.flightTime / MAX_FLIGHT),
+    };
+  }
+
+  get balanceLimits(): { limit: 'margin' | 'grip' | 'knee' | 'posture' | 'flight'; margin: number; grip: number; knee: number; posture?: number; flight?: number; across: boolean; past: number; toward?: 'left' | 'right' | 'nose' | 'tail' } {
     if (!this.freeBody) {
       const reserve = this.balanceReserve;
       return { limit: 'posture', margin: reserve, grip: reserve, knee: reserve, across: false, past: 0 };
@@ -3444,7 +3465,15 @@ export class AttachedRider {
     const grip = Math.max(0, 1 - this.frictionUsed);
     const knee = Math.max(0, 1 - this.kneeUsed);
     const limit = margin <= grip && margin <= knee ? 'margin' : grip <= knee ? 'grip' : 'knee';
-    return { limit, margin, grip, knee, across: state.past > 0 && Math.abs(state.pastAcross) >= state.past, past: state.past, toward: state.toward };
+    const across = state.past > 0 && Math.abs(state.pastAcross) >= state.past;
+    if (this.flows) {
+      // Step 3.6z Part A2: the two further margins, and the least of all five named.
+      const { posture, flight } = this.flowMargins;
+      const least = Math.min(margin, grip, knee);
+      const named = posture < least && posture <= flight ? 'posture' : flight < least && flight < posture ? 'flight' : limit;
+      return { limit: named, margin, grip, knee, posture, flight, across, past: state.past, toward: state.toward };
+    }
+    return { limit, margin, grip, knee, across, past: state.past, toward: state.toward };
   }
 
   kineticEnergy(): number {

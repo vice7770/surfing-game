@@ -168,7 +168,7 @@ export const RIDER_PHASES = ['prone', 'push', 'landing', 'standing', 'recover', 
  * feels, the front foot's share of the load smoothed (`AttachedRider.contact.weight`,
  * the phase-5 physics plan's W1; NaN unless upright; local only, not on the wire).
  */
-export const RIDER_SNAPSHOT = { points: 0, phase: 21, cue: 22, present: 23, heading: 24, duck: 25, plug: 26, leash: 29, swim: 30, breath: 31, twist: 32, weight: 33, snap: 34, look: 35, length: 36 } as const;
+export const RIDER_SNAPSHOT = { points: 0, phase: 21, cue: 22, present: 23, heading: 24, duck: 25, plug: 26, leash: 29, swim: 30, breath: 31, twist: 32, weight: 33, snap: 34, length: 35 } as const;
 /** `RIDER_SNAPSHOT.leash`: the leash is worn whole, has snapped, is being reeled in. */
 export const LEASH_BITS = { worn: 1, snapped: 2, reeling: 4 } as const;
 /**
@@ -198,8 +198,6 @@ export function writeRiderSnapshot(session: RideSession | undefined, cue: boolea
   out[RIDER_SNAPSHOT.weight] = session.rider.attached ? session.rider.contact.weight : Number.NaN;
   // Snap held, 0–1 (snap-arms-gate): the rig draws Snap's arms only on it, so Compress's tail-heavy turns are not Snap.
   out[RIDER_SNAPSHOT.snap] = session.rider.attached ? session.rider.snapping : 0;
-  // Step 3.6z (`?flows=three`): the head's look from the plan, −1 to 1 in the stick's signs (the rig's `turnLead`); 0 off it.
-  out[RIDER_SNAPSHOT.look] = session.rider.attached ? session.rider.flowLook : 0;
   session.leashPlug(point).toArray(out, RIDER_SNAPSHOT.plug);
   const { leash, surfer } = session;
   out[RIDER_SNAPSHOT.leash] = (leash.snapped ? LEASH_BITS.snapped : LEASH_BITS.worn) | (leash.reeling ? LEASH_BITS.reeling : 0);
@@ -219,7 +217,7 @@ export function writeRiderSnapshot(session: RideSession | undefined, cue: boolea
  * never which of the three. 'margin' | 'grip' | 'knee' come from `?rider=new`, where they are separate numbers.
  */
 export interface BrokenLimit {
-  limit: 'margin' | 'grip' | 'knee' | 'posture';
+  limit: 'margin' | 'grip' | 'knee' | 'posture' | 'flight';
   across: boolean;
   speed: number;
   steer: number;
@@ -283,7 +281,10 @@ export interface SurfZoneStatus {
    */
   ride?: {
     phase: (typeof RIDER_PHASES)[number]; speed: number; boardSpeed: number; cue: boolean; popUp: PopUpReport;
-    separation?: RiderSeparation; resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
+    separation?: RiderSeparation;
+    /** Step 3.6z (`?flows=three` only; absent otherwise): the head's look from the plan, −1 to 1 in the stick's signs. Local only. */
+    look?: number;
+    resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
     balance: number;
     /**
@@ -293,7 +294,7 @@ export interface SurfZoneStatus {
      * the ride was asking for on the last step the rider was on the board, kept until the next ride starts — so the
      * owner's own ride says what let go rather than only how close it came.
      */
-    balanceLimit?: { limit: 'margin' | 'grip' | 'knee' | 'posture'; margin: number; grip: number; knee: number; across: boolean; past: number; toward?: 'left' | 'right' | 'nose' | 'tail' };
+    balanceLimit?: { limit: 'margin' | 'grip' | 'knee' | 'posture' | 'flight'; margin: number; grip: number; knee: number; posture?: number; flight?: number; across: boolean; past: number; toward?: 'left' | 'right' | 'nose' | 'tail' };
     broke?: BrokenLimit;
     /** Standing, the body's bank on its ankles, rad, toward the board's +x (its left); 0 otherwise (the dev autopilot's flow). */
     bank?: number;
@@ -1233,6 +1234,7 @@ export class SurfZoneRunner {
         cue: this.playerCue,
         popUp: { ...this.session.rider.popUpReport },
         separation: this.session.separation,
+        ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },

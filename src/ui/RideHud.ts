@@ -72,7 +72,7 @@ export function underBarLabel(ride: Parameters<typeof balanceLimitLabel>[0], uni
 }
 
 /** The three limits `balanceReserve` takes the least of, plus the single number the old rider and a prone one have. */
-export type BalanceLimitName = 'margin' | 'grip' | 'knee' | 'posture';
+export type BalanceLimitName = 'margin' | 'grip' | 'knee' | 'posture' | 'flight';
 
 /** Whether the breath meter shows after a wipeout (the wipeout spec, Part B): by the balance meter's rule. */
 export function showsBreathMeter(setting: GameplaySettings['breathMeter'], swell: SurfConditions['swell']): boolean {

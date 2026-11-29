@@ -17,14 +17,15 @@ const values = (k: readonly number[]): number[] => PLAN_BOUNDS.flatMap((b, c) =>
 
 const library = (entries: PlanLibrary['entries']): PlanLibrary => ({ version: 1, features: ['speed'], mean: [8], sd: [1], entries });
 
-interface Ride { frames: number[][]; drawn: number[][]; ticks: unknown[][]; rider: AttachedRider }
+interface Ride { frames: number[][]; drawn: number[][]; bar: number[]; ticks: unknown[][]; rider: AttachedRider }
 
 /**
  * Standing on flat water at 8.5 m/s, settled 0.3 s, then Compress from 0.2 s and the stick (`side`) from 1.0 s for 1.0 s
- * (3.6x's bench drive). `frames` are the physics: the board's pose and motion, the body's centre, bank, leg, twist and the
- * judge's reserve; `drawn` the seven drawn points.
+ * (3.6x's bench drive). `frames` are the physics: the board's pose and motion, the body's centre, velocity, bank, leg,
+ * twist, the judge's own quantities (the capture margin, the posture error, the flight time) and attached; `drawn` the
+ * seven drawn points; `bar` the reserve the HUD shows.
  */
-function ride(options: Partial<AttachedRiderOptions>, probePlan?: PlannedTurn, side = 1, seconds = 3.2): Ride {
+function ride(options: Partial<AttachedRiderOptions>, probePlan?: PlannedTurn, side = 1, seconds = 3.2, stance: 'compress' | 'crouch' = 'compress'): Ride {
   const board = new BoardBody();
   board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 8.5));
   const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...options });
@@ -42,19 +43,21 @@ function ride(options: Partial<AttachedRiderOptions>, probePlan?: PlannedTurn, s
   };
   const frames: number[][] = [];
   const drawn: number[][] = [];
+  const bar: number[] = [];
   const p = new Vector3();
   for (let n = 0; n < Math.round(seconds / STEP) && rider.attached; n += 1) {
     const t = n * STEP;
-    Object.assign(rider, { steer: t >= 1.0 && t < 2.0 ? side : 0, compress: t >= 0.2 ? 1 : 0 });
+    Object.assign(rider, { steer: t >= 1.0 && t < 2.0 ? side : 0, [stance]: t >= 0.2 ? 1 : 0 });
     board.step(STEP, water);
     frames.push([...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(),
       ...rider.position.toArray(), ...rider.velocity.toArray(), rider.bank.angle, rider.bank.rate, rider.leg.rest, rider.twistBody.angle, rider.twistBody.rate,
-      rider.balanceReserve, rider.attached ? 1 : 0]);
+      rider.balanceLimits.margin, rider.postureError, rider.flightTime, rider.attached ? 1 : 0]);
+    bar.push(rider.attached ? rider.balanceReserve : Number.NaN);
     const d: number[] = [];
     for (let i = 0; i < 7; i += 1) d.push(...rider.renderPoint(i, board, p).toArray());
     drawn.push(d);
   }
-  return { frames, drawn, ticks, rider };
+  return { frames, drawn, bar, ticks, rider };
 }
 
 describe('step 3.6z: the three-flow surfer, part 1 (`flows: three`)', () => {
@@ -82,6 +85,22 @@ describe('step 3.6z: the three-flow surfer, part 1 (`flows: three`)', () => {
       const r = three.rider.reactions;
       expect(Math.sign(r.carriage.reach)).toBe(side);
       expect(Math.sign(r.look)).toBe(side);
+    }
+  });
+
+  it('shows every test that can end a standing ride on the bar (Part A2): 0 at each fall, the physics unchanged', () => {
+    for (const stance of ['compress', 'crouch'] as const) {
+      const today = ride({}, undefined, 1, 3.2, stance);
+      const three = ride({ flows: 'three' }, undefined, 1, 3.2, stance);
+      expect(three.frames).toEqual(today.frames);
+      expect(three.rider.attached).toBe(false);
+      // The bar never reads more than today's, and on the last attached frame it is at 0 or within one frame of it (its
+      // own last frame-to-frame step carried on). Today's Crouch fall (the posture backstop) comes with room on the bar.
+      for (let n = 0; n < today.bar.length; n += 1) if (Number.isFinite(today.bar[n])) expect(three.bar[n]).toBeLessThanOrEqual(today.bar[n]);
+      const last = three.bar.filter(Number.isFinite);
+      const [a, b] = last.slice(-2);
+      expect(Math.min(b, b + (b - a))).toBeLessThanOrEqual(1e-9);
+      console.log(stance, three.rider.fallTest, 'bar at the last attached frame: today', today.bar.filter(Number.isFinite).at(-1)?.toFixed(4), 'three', b.toFixed(4), 'the frame before', a.toFixed(4));
     }
   });
 

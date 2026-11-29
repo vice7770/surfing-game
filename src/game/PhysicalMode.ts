@@ -1937,7 +1937,7 @@ export class PhysicalMode {
   /** `?duckDrawn=old`: the two-body duck-dive drawn as before duck-drawn (`duckDrawnOld`). */
   private readonly duckDrawnOld = duckDrawnOld();
   /** `?flows=three` (step 3.6z): the rig's lead reads the plan's look (`RiderVisualState.look`), drawn only. */
-  private readonly flowsThree: boolean;
+  private flowsThree = false;
   /** How the rider's board moves, for the drawn body (Part B). */
   private readonly riderMotion = new RiderMotion();
   /** The snapshots the board, rider and camera target are drawn between, and the arrays drawn this frame. */
@@ -2070,9 +2070,6 @@ export class PhysicalMode {
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
-    // `?flows=three` (step 3.6z): the head and body led into the plan's turn and the trunk folding with it, drawn only.
-    this.flowsThree = flowsSwitch().flows === 'three';
-    if (this.flowsThree) Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'lean' });
     // `?rider=new` (step 3.2e): the new surfer's twist turns the hips by all of it (`RIG_SWITCHES.twistHips`).
     RIG_SWITCHES.twistHips = riderSwitch().rider === 'new' ? 'whole' : undefined;
     this.scene = scene;
@@ -2164,6 +2161,12 @@ export class PhysicalMode {
     // already running — the reviewer's catch. A superseded start must leave the live ride's drawing alone, and the
     // config is only "actually in force" once the host it belongs to has been accepted.
     RIG_SWITCHES.trunk = config.trunk === 'mass' && config.rider === 'new' ? 'mass' : undefined;
+    // `?flows=three` (step 3.6z): the head and body led into the plan's turn and the trunk folding with it, drawn only.
+    // Read off the config in force, as `trunk` above: an online room's overrides clear `flows`, and then the rig's turning
+    // body is the address's own `?turnBody` switches, exactly as without it.
+    this.flowsThree = config.flows === 'three';
+    Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
+      this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'lean' as const } : {});
     this.storm = swell.storm;
     this.practice = settings.source === 'practice';
     const { init } = host;
@@ -2464,6 +2467,7 @@ export class PhysicalMode {
       this.riderState.separation = status.ride?.separation;
       this.riderState.stance = this.stance ?? 'regular';
       // `?flows=three` (step 3.6z): the rig's lead reads the plan's look from the snapshot in place of the raw stick.
+      this.riderState.look = this.flowsThree ? status.ride?.look ?? 0 : 0;
       this.riderState.steer = this.flowsThree ? this.riderState.look : this.steerSent;
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,

@@ -143,8 +143,12 @@ function frameRow(session: RideSession, water: SurfWater, input: Record<string, 
     Object.assign(out, {
       res: r(rd.balanceReserve, 5), mg: r(lim.margin, 4), gr: r(lim.grip, 4), kn: r(lim.knee, 4), lim: lim.limit,
       m1: headX <= 0 ? 1 : 0, m2: m2 > 0 ? 1 : 0, m3: s.beyond ? 1 : 0, mf: pastZ > 0 ? 1 : 0,
+      // Step 3.6z Part A2 (`?flows=three` only): the bar's two further margins, the posture backstop's and the flight's.
+      ...(lim.posture !== undefined ? { ps: r(lim.posture, 4), fl: r(lim.flight, 4) } : {}),
     });
   }
+  // Step 3.6z (read-only): which of `endStep`'s tests separated the rider, on the first frame off.
+  if (!rd.attached && rd.fallTest !== undefined) out.ft = rd.fallTest;
   infeasible.set(session.rider, 0);
   return out;
 }
