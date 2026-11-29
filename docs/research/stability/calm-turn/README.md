@@ -477,3 +477,148 @@ Compress, Crouch or his way — and none falls in the steer itself:**
   (3.6t's 16 less its 2 tall and 5 Snap ones, which C does not touch); the full report adds the 3 Medium his-way rides and
   the 3 test-wave straight rides. That is what his line 1 costs a change that calms the straight ride.
 - 38 improvement lines (31 rides by the rule the other way round), almost all deep turns that now last or fall later.
+
+### 5.3 B, beside (`&deepPicture=on&deepScope=stance&slipShare=third`; from 05:26:38 UTC)
+
+(pending: B's full report, running)
+
+### 5.4 None for A
+
+A fails line 3 in the screening (§3.3), so by §0.6 it gets no full report. Its screening counts 8 regressions against
+the baseline and 25 against off.
+
+## 6. Which line each arm meets, and the rule
+
+| line | A (`&slipShare=third`) | B (both; beside, §0.11) | C (the control) |
+| --- | --- | --- | --- |
+| the model screen (§0.3) | goes | **does not go** (rule 2, today's picture) | goes as the control (would not go by rule 2) |
+| 1. at most 1 regression (full report) | not run (fails 3) | (pending: B's full report, running) | **fails: 15 rides** |
+| 2. falls no worse | meets (46, 22, 2) | meets (46, 22, 2) | meets (38, 22, 2) |
+| 3. no slower turn, no nudge | **fails** in Crouch (−0.004°, −0.90°) | meets in both | **fails** in Compress (−0.11°, −0.02°) |
+| 4. better where he feels | fails ((a) 44; (b) ×1) | meets ((a) 24; (b) ×7.7 / ×4.3) | meets ((a) 23; (b) ×7.7 / ×4.3) |
+| 5. his ride | — | — | — |
+
+**By the brief's rule nothing is served.** No arm passes, and no arm in the game meets lines 1–3: A and C fail line 3,
+and C fails line 1 by 15 rides. B is beside (it did not pass the registered screen), so it is never "the closest arm";
+it is the only configuration that meets lines 2, 3 and 4, and (pending: B's full report, running)
+
+## 7. My predictions (§0.7) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold | **right**: quick 26 of 26, full 227 of 227, the byte check, every print-back |
+| 2 | the screen: A's loop is off's, B's is C's; A goes (p 0.9), B goes (p 0.75); A's slip 1.0–4.0°, twist feed-forward about 4–22 N·m, the yaw's and the upper body's rows giving | A, the identities and the aim **right** (−1.0 to −3.8°, 5.5–22.0 N·m, rows 4 and 7); **B did not go** (on today's picture the deep designs over-lean, as C's do); not foreseen: the deep design's own aim at rail 0 has the slip of the other sign |
+| 3 | the identities (p 0.85 each) | **right**, once the mark's own read-out is left out (amendment 3): every one holds, `release0` 36 of 36 |
+| 4 | C reproduces 3.6t: bench 38, `release0` 22, straight 2, line 3 fails in Compress, 4(a) 23, 9 screening regressions | **right** in every number (frame-identical) |
+| 5 | A: bench 43–48, `release0` 19–24, Compress +8 to +14° by tS 2.5, Crouch −2 to +3°, `course05` within ±0.6°, P(line 3) 0.35, 4(a) fails, the peak lean 36–42° | **right**: 46, 22, +13.7°, −0.9°, +0.17° / −0.004°, line 3 fails in Crouch, 4(a) 44, peak 41.5° |
+| 6 | B: bench 34–44, `release0` 19–25, line 3 at risk on `course05`, +5 to +15° by tS 2.5, P(line 3) 0.35, 4(a) 20–30 | bench **46, just above the range**; `release0` 22; line 3 **met** (+0.13° / +0.70° at +0.5 s); **+26.5° / +13.2° by tS 2.5, far above the range**; 4(a) 24 |
+| 7 | full reports: C 8–20 regressions; A or B 6–30; P(line 1) 0.03 | C 15; (pending: B's full report, running) |
+| 8 | the board's slip −0.8 to −1.1° under A and B; the ankle at its range near 4 % under B and C, 13 % under A; the ratio 0.27–0.41 | **right**: −1.01° / −0.90° (Compress), 4.2 % / 3.9 % / 13.0 %, the ratio 0.27–0.41 |
+
+## 8. For Vicente
+
+- You said the turn in Compress and Crouch is too slow. This round changed only Compress and Crouch. **Standing tall
+  and Snap ride exactly as in your game now** (the bots' rides are the same, frame for frame).
+- **Part 1, the calm balance from last round (we call it C here).** Riding straight in Compress or Crouch, the board's
+  wobble dies out fast, as before. Fewer deep turns fall during the turn (8 of 80 bot turns, today 29). The turn is
+  about as fast as today.
+- **Part 2, a smaller slide in the aim.** The balance aims for the board to slide sideways about three times more than
+  the board really slides. Now it aims for a third.
+- **Both parts together (B):** in Compress the board comes round **26° further** by 1.5 s into the turn, and in Crouch
+  **13° further**. The start of the turn is not slower. There is no nudge in the middle of the turn. Few bots fall
+  during the turn (8 of 80).
+- **But more bots fall just after you let go of the stick:** 38 of 80, against 30 with the calm balance alone and 18
+  today. When the stick centres, the body is still leaned about 40° in Compress (today about 25°).
+- **Part 2 alone, on today's balance (A):** Compress turns 14° further; Crouch turns the same. The falls are as today.
+- **The full test** (all 227 bot rides): the calm balance alone makes 15 rides worse. (pending: B's full report, running) Your rule is at most
+  1.
+- **Our computer test before the game said no to B** (on the old board model it leans too far). The game said the
+  opposite. We rode B anyway, beside, so you can see it, but by the rules it cannot be served.
+- **So nothing is ready for you to ride.** Nothing changed in your game: all switches are off by default.
+
+## 9. Findings for the coordinator
+
+1. **The calm entry and the slip share work together.** On today's picture the share alone turns Compress +13.7° by
+   tS 2.5 and Crouch −0.9°; on the calm entry it turns them **+26.5° (14 pairs, 14 up) and +13.2° (9 pairs, 8 up)**, with
+   `course05` +0.13° / +0.70°, `course10` +4.9° / +2.6°, and the steer's falls kept at the calm entry's 8 of 80. It is
+   the only configuration of 3.6s, 3.6t and 3.6u to meet lines 2, 3 and 4 together in a screening.
+2. **The cost is the release, again (3.6p, 3.6t).** B keeps the body leaned at the release (Compress 40.3° at tS 2.0
+   against C's 31.9° and off's 24.8°); of C's 16 bench rides that last, 8 fall after the steer under B, 6 of them with the
+   body 40–55° over at tS 2.0 against C's 23–42°. Bench falls after the steer 38 against 30.
+3. **The screen's registered rule screened out the round's best arm.** On today's picture the deep designs over-lean
+   in the bench (peak 82° at Compress 8 m/s for B, 73° for C) and do not settle; on the deep picture (their own model)
+   they settle where off does not. In the game they do better than off. For the deep designs today's picture is the
+   wrong board (3.6r validated R1 riding straight, 3.6t confirmed it in the game). My registration added today's picture
+   to B's rule beyond the brief's tool (3.6s's `run` closes an arm on its own model), and the rule as registered stands.
+4. **No over-lean past the ask in the deep stances** (peaks 34–42° against 50°), unlike 3.6s's `game` standing tall
+   (62°): scoping the share to the mark removed 3.6s's tall regressions entirely (the tall rides are identical to off).
+5. **The board's slip is the water's** (3.6s's finding, confirmed): asked a third, the board slips more (Compress
+   −1.01° under A, −0.90° under B, against −0.78°). **The ratio** board / aim from 3.6s's off rows is 0.30 / 0.31–0.41 /
+   0.27–0.33 (tall / Compress / Crouch), so a third is the board's share, as the review said.
+6. **The deep design's own steady turn at rail 0 aims the slip of the other sign** (+3.1 to +5.0° inward at 6–8 m/s on
+   the model), so under B the share acts on an inward slip whenever the design rail is below the cap. In the steer the
+   rail sits at the cap (3.6t's review), where the aim is outward (−1.7 to −3.6°); the game does not show which part of
+   B's gain comes from which.
+7. **C's full report is the price of the calm straight ride: 15 rides** (9 Big deep rides as 3.6t's, 3 Medium his-way
+   straight rides falling at 4.3–4.5 s, 3 test-wave placed straight starts falling at 1.45–1.50 s instead of 4.5–4.8 s).
+   None falls in the steer.
+8. **Amendments.** 1 fixed the runner's count (the shells carrying the string). 2 put the switch-off full report before
+   the screening's read, as the brief's Q5 says. 3 left the mark's read-out `eOn` out of the identity reader, after its
+   registered counts were read (reported beside); the `f` rows were identical.
+
+## 10. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+1. **The chain, the balance step (`PredictiveController`, `blend`, `tick`):** add the switches `?deepScope=stance` (with
+   `?deepPicture=on`) and `?slipShare=third` (3.6u), off by default, pinned off online: the controller's eighth argument
+   `CalmTurn` (`predictiveBalance.ts`): `deep`, the deep picture's weights, blended only while 3.6i's entry mark is on
+   (his weights as they ship off it; the estimate carried over at the mark's edges); `slipShare` = `SLIP_SHARE_THIRD`,
+   under the mark with a lean asked, 3.6s's `steadyTurnHeld` with the yaw rate held and the slip at a third.
+   `AttachedRider` keeps the mark when either is asked; the route is `PhysicalMode.calmTurnSwitches`. This branch also
+   carries 3.6s's `steadyTurnHeld`, `SlipAim` and `?slipAim`, ported verbatim.
+2. **The measured problems:** add that the slip share on the calm entry turns Compress 26.5° and Crouch 13.2° further by
+   tS 2.5 (Big seeds 1–3, paired, 14 and 9 rides), no slower at +0.5 s and with the steer's falls at 8 of 80, but that
+   8 of the calm entry's 16 lasting deep turns then fall after the steer, the body still 40° over at the release in
+   Compress; and that on today's picture the share turns Compress +13.7° and Crouch −0.9°.
+3. **The aim's slip:** the page's version-11 correction ("about a third") is measured again: the board's slip over the
+   aim's in the steer is 0.30 / 0.31–0.41 / 0.27–0.33 (tall / Compress / Crouch; 3.6s's off rows, two samples); under a
+   third of the aim the board slips more, not less (Compress −1.01° / −0.90° against −0.78°).
+4. **The options:** add "3.6u, the turn on a calm entry: C (3.6t's picture under the entry mark only) leaves standing
+   tall and Snap identical to today and costs 15 regressions in the full report; B (C with the aim's slip at a third)
+   meets lines 2–4 in the screening, beside, (pending: B's full report, running); A (the slip share alone) fails line 3 in Crouch; nothing
+   served".
+5. **The model screen** (if the page names it): closed on today's picture, the deep designs over-lean (82° at Compress
+   8 m/s) where the game shows them better than today; their board is the deep picture.
+6. **The "Updated" line:** add 3.6u's result with this branch's head.
+7. **Line numbers**, if this branch is merged: here `steadyTurn` is at `predictiveBalance.ts:1631`, `steadyTurnHeld`
+   `:1668`, `CalmTurn` `:1744`, `PredictiveController` `:1857`, `blend()` `:1986`, `tick()` `:2069`;
+   `AttachedRider.predictiveBank()` `:4103`, the mark `:4179`. The page quotes its base's (`:1561`, `:1776`, `:1854`,
+   `:3956`).
+
+No number the page quotes for the shipped game changes: every switch is off, and the switch-off reports are identical to
+the baselines.
+
+## 11. What I could not settle
+
+- **Which part of B's gain comes from the calm entry and which from the share's sign.** At rail 0 the deep design aims
+  an inward slip; at the cap an outward one. A run with the share only at the cap would separate them; it is a new
+  registration.
+- **Whether B's late falls are the release's own** (the body carried on, 3.6p) or come from the share's twist
+  feed-forward still acting as the lean eases (the mark stays on until the lean is gone). The rows show the deeper lean
+  at tS 2.0; a release diagnostic would separate them.
+- **B's twins were not run:** its straight rides are 3.6t's frame for frame, so its swing is 3.6t's by construction.
+
+## 12. Where everything is
+
+- **The switches:** `src/physics/predictiveBalance.ts` (`CalmTurn`, `SLIP_SHARE_THIRD`, the `'deep'` slot in `blend`, the
+  slip share in `tick`; and 3.6s's `steadyTurnHeld`, `SlipAim`), `AttachedRider.ts`, `RideSession.ts`,
+  `SurfZoneSimulation.ts`, `SurfZoneRunner.ts`, `PhysicalMode.ts` (`calmTurnSwitches`; 3.6s's `slipAimSwitch`), `main.ts`,
+  `scripts/stability-ride.ts`; the tests in `predictiveBalance.test.ts` (`the turn on a calm entry`, 3.6s's `the slip the
+  board makes`) and `PhysicalMode.test.ts`.
+- **This folder:** `probe.ts`, `twin-probe.ts` (built, not run), `run.py`, `measure.sh`, `read.sh`, `ident.py`,
+  `ident2.sh`, `lines.py`, `steer.py`, `ratio.py`, `regress.py`, `tools/model.ts`; `results/` (the screen, the controls,
+  the screening, the identities, the steer, the ratio, the full reports and their regressions); `runs/rides-<A|B|C>.jsonl`
+  (every screening ride's label).
+- **Raw rows** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  `<scratch>/36u/scr/<A|B|C>/` (the probe's rows, `rides.jsonl`, `tw/`), `<scratch>/36u/full/<off|C|B>/`,
+  `<scratch>/36u/quick/`, `<scratch>/36u/byte/`, `<scratch>/36u/model/`, `<scratch>/36u/bin/` (bundles, `sha1.txt`),
+  `<scratch>/36u/tree/` (the read-only tree for the model screen).
