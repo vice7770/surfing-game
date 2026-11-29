@@ -220,3 +220,14 @@ same-wave H and 0.8 × vW at tS 2.5 if tall is up then, else tall's Big medians 
   the wave) puts a matrix wave (up to 2 × 23 + 2 × 2 + 2 = 52 riders, one pass) at about 10–17 min, the 18 waves at about
   1 h on 3–6 slots: well under the brief's 3 h, so nothing is cut. `auto.sh` launched s3 w3 first and the rest 30 s later;
   the first wave's own `cost` row is reported in §1.
+
+### 0.12 Amendment 2 (2026-11-29, 23:05 UTC): the features, registered before any matrix outcome is read
+
+From the 36 no-plan controls' `sense` rows only (`matrix.py features`, `results/features.txt`; no `replay` row and no
+planned ride's row read). Every case has its row, on the tick at tS 1.000 or 1.017 (the first control tick with the
+stick past the deadband). Of the 26 candidate numbers, `tilt` and `face` are 0 on all 36 (`waterHeel` and `faceTrim` are
+off at his address) and are left out. **The registered features, 24:** `sense[0]`–`sense[8]`, `speed`, `depth`, `rail`,
+`est[0]`–`est[11]` (the filter's 10 states and 2 biases as that tick's update leaves them), each z-scored over the 36
+(population deviation), Euclidean, equally weighted. On every wave the two sides' 9 senses are equal (the tick comes
+before the stick has moved anything), as expected; so is every feature, which is why the chooser leaves both sides of a
+wave out. **No exploratory feature set is reported.**

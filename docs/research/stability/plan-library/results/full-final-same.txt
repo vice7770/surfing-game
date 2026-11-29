@@ -1,0 +1,5 @@
+# 3.6y full report before the hand-back: 21:47:47-22:27:32 UTC, --mode full --jobs 3
+Wall time 39.7 min. Exit 0.
+exit 0
+227 of 227 ride lines identical; differing or missing []; only in the run []
+quick: 26 of 26 ride lines identical; differing or missing []; only in the run []
