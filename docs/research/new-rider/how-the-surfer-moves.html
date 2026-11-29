@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 15, 2026-11-29: 3.6w (the faster turn goes over mostly
-     because of the bots' long push; with a 0.75 s push it turns about as far as today's with fewer falls; ending the slip
-     when the stick centres helps a little; nothing passes); after versions 14 (3.6v), 13 (3.6u), 12 (3.6t), 11 (3.6s),
+     Function lines are from claude/turn-entry a1f22e33. Version 16, 2026-11-29: 3.6x (a planned turn this body can
+     make: yes in Compress, with one plan for each ride; one fixed plan per side is not enough); after versions 15 (3.6w), 14 (3.6v), 13 (3.6u), 12 (3.6t), 11 (3.6s),
      10 (3.6r), 9 (3.6q), 8 (3.6p) and 7 (3.6m-3.6o). -->
 <title>How the Surfer Moves</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -359,6 +358,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                 <div class="sb">
                   <div class="chips"><span class="chip">PredictiveController.tick()</span></div>
                   <div class="loc">src/physics/predictiveBalance.ts:1854</div>
+                  <p class="what">Test hook only (3.6x, no address turns it on): a planned part can be added to the ankle and twist commands before their limits, and to the lean and twist the balance is asked. It lives in <code>plannedTurn.ts</code>, <code>PredictiveController.planned</code> (added in <code>tick()</code>, predictiveBalance.ts:2259) and <code>AttachedRider.planTick()</code> (AttachedRider.ts:4247), on claude/turn-search e0947722. With no plan, the game is the same frame for frame.</p>
                 </div>
               </div>
 
@@ -604,6 +604,13 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>On the picture the feet could lean him in about three times faster with no more wrong-way swing, by pushing the board out with the ankle while the hips' twist holds the nose. But the picture has no rail bite and no capsize, and that plan has his body 32–49° in while the board has barely turned. In September, game rides that leaned that far ahead of the turn fell.</li>
       </ul>
     </li>
+    <li><b>3.6x: the falls are not at the body's limits.</b>
+      <ul>
+        <li>A search tried up to 400 planned movements for each ride, in the game's own physics, inside every limit of the body (Canyon Big, your address, the bots' full-stick turn).</li>
+        <li>On all 6 falling Compress test rides it found one that does not fall and turns further than standing tall: 40–72° in the first 1.5 s of the turn, against 35–55° standing tall, and at speed. Both falling Crouch rides too.</li>
+        <li>But each movement was found by riding the same wave from the same start hundreds of times. In the game, the surfer gets one try.</li>
+      </ul>
+    </li>
   </ol>
   <div class="reading"><b>The coordinator's reading, to be tested:</b> the lean is sized for a turn the board does not make, and each correction swings the board. One big swing carries him over the inside rail.</div>
 </section>
@@ -756,6 +763,25 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
+      <h3><span class="badge next">Tested in 3.6x: possible; the plan must adapt to the wave</span>D. A surfer that plans its turns.</h3>
+      <dl>
+        <dt>What changes</dt>
+        <dd>The surfer plans its movement for the next 2 s of the turn: the ankles, the hips' twist, and how far it tries to lean and twist.</dd>
+        <dt>What 3.6x found</dt>
+        <dd><ul>
+          <li>A plan for each ride exists. All 6 falling Compress test rides and both Crouch rides last, and turn further than standing tall.</li>
+          <li>One fixed plan per side is not enough. On the 36 Big Compress turns it cuts the falls from 19 to 10, but it turns a little slower (3.6° in the middle ride), and 2 rides that last today fall.</li>
+          <li>The good plans take some of the hips' twist out at the start and give it back after you let go, and they hold the lean through the release. The board still swings the wrong way for a moment at the start.</li>
+        </ul></dd>
+        <dt>What is open</dt>
+        <dd><ul>
+          <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
+          <li>Two of the four parts change what the surfer tries for: the lean and twist your stick asks. That is your ruling.</li>
+        </ul></dd>
+      </dl>
+    </div>
+
+    <div class="card">
       <h3><span class="badge no">Not recommended</span>C. Keep tuning switches on the same picture.</h3>
       <dl>
         <dt>Why not</dt>
@@ -769,7 +795,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
 
   </div>
   <p class="judged small"><b>How any option is judged:</b> behind a switch, off by default; the stability report (falls in the 80 deep turns, ridden your way, and with R2 let go at the steer; no slower turns); and your ride.</p>
-  <p class="closing">3.6j tested A, and it failed: the turn as it ships comes from the balance's aim. 3.6k then found the water turns the board right for its rail. The rail comes in slowly because the balance leans him in slowly, even on its own picture. 3.6l found why: the balance aims at the finished lean at once and brakes its own lean. Every faster design of its kind turned the board further the wrong way first, A2 among them, so nothing was built and nothing changed in the game. You chose B. 3.6m and 3.6n tested it: the fitted pictures predict the board better riding straight, but not on the rail, and no design on them passed. 3.6o found the same with today's picture and new gains. Nothing was built. 3.6p found that the falls after the steer are the steer's swing finishing later: the body is already headed in when the stick centres. Holding the lean back after the steer only made those falls come sooner. 3.6q measured the board on the rail: a rail picture holds in Compress, and in the steer the board slips about a third of what the balance aims for. 3.6r found a balance that holds on both trusted pictures in Compress and Crouch. 3.6s found the aimed slip cannot be matched to the board's on its own: with less slip and the same turn rate the board turns faster, but the body leans past the ask and goes over. 3.6t put the 3.6r balance in the game: riding straight the wobble nearly goes and fewer deep turns fall, but the turn is no faster. 3.6u added the measured slip on that calm board: the deep turn comes much further round, but the body goes over after you let go. 3.6v tried to measure whether the balance holds the board on its rail: a nudge in the turn cannot be read long enough to tell, because the balance works at its limits there. 3.6w found that the going over is mostly the bots' long push: with a shorter push the faster turn comes round about as far as today's with fewer falls, and ending the slip when you let go helps a little. Nothing passes your one-ride rule.</p>
+  <p class="closing">3.6j tested A, and it failed: the turn as it ships comes from the balance's aim. 3.6k then found the water turns the board right for its rail. The rail comes in slowly because the balance leans him in slowly, even on its own picture. 3.6l found why: the balance aims at the finished lean at once and brakes its own lean. Every faster design of its kind turned the board further the wrong way first, A2 among them, so nothing was built and nothing changed in the game. You chose B. 3.6m and 3.6n tested it: the fitted pictures predict the board better riding straight, but not on the rail, and no design on them passed. 3.6o found the same with today's picture and new gains. Nothing was built. 3.6p found that the falls after the steer are the steer's swing finishing later: the body is already headed in when the stick centres. Holding the lean back after the steer only made those falls come sooner. 3.6q measured the board on the rail: a rail picture holds in Compress, and in the steer the board slips about a third of what the balance aims for. 3.6r found a balance that holds on both trusted pictures in Compress and Crouch. 3.6s found the aimed slip cannot be matched to the board's on its own: with less slip and the same turn rate the board turns faster, but the body leans past the ask and goes over. 3.6t put the 3.6r balance in the game: riding straight the wobble nearly goes and fewer deep turns fall, but the turn is no faster. 3.6u added the measured slip on that calm board: the deep turn comes much further round, but the body goes over after you let go. 3.6v tried to measure whether the balance holds the board on its rail: a nudge in the turn cannot be read long enough to tell, because the balance works at its limits there. 3.6w found that the going over is mostly the bots' long push: with a shorter push the faster turn comes round about as far as today's with fewer falls, and ending the slip when you let go helps a little. Nothing passes your one-ride rule. 3.6x then asked whether the body itself is the limit. It is not: a planned movement inside every limit of the body makes every falling Compress test ride last and turn further than standing tall. But the plan must be made for the wave the surfer is on; one fixed plan per side is not enough. The next part to build, if you want it, is how the surfer makes that plan in one try.</p>
 </section>
 
 </div>
