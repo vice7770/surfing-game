@@ -4,8 +4,8 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 07:35 UTC.**
-  - **Two surfer rounds are running: 3.6v and 3.6w.** Every earlier round of the parallel set is done and reviewed (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
+- **Status, 2026-11-29, about 07:45 UTC.**
+  - **One surfer round is running: 3.6w.** Every earlier round of the parallel set is done and reviewed (his word, about 19:50 UTC: "plan paralell options to this and test them all"; the coordinator dispatched three builders at about 19:52 UTC beside 3.6m):
     - **3.6n, the physical refit, is done and reviewed** (`claude/physical-refit` `13a451de`; the review is README §10 at `13228083`; consult log `52c9566a`).
       - **The picture passes:** R1 (bounded) passes 3.6e's bar on fresh seeds 6–7. It scores 0.451 / 0.386 / 0.452, confirmed by 3.6e's own reader, where 3.6e's fits score 0.552 / 0.519.
       - **No design on it passes 3.6m's gate** (0 of 12). Check 2 fails, and is symmetric; so do check 3 and check 5.
@@ -56,17 +56,18 @@
       - **C is the better ride on his way:** `hisway` 12 falls and 11 lasting, against off's 19 and 5. It fails line 3 in Compress by noise (−0.11°, se 1.14), and its full report has 15 regressed rides: that is what his line 1 costs a calm straight ride.
       - **A** turns Compress 13.7° further with falls as today, and fails line 3 in Crouch by noise.
       - **Put to Vicente:** B and C for a feel ride, labelled as not passing, on port 5182. C replaces the earlier 3.6t offer.
-    - **3.6v, does the balance hold the board on its rail, is running** (dispatched at about 05:40 UTC; Opus, high). It is on `claude/rail-loop` `9e8890e9`, from `90db798f`. Part 1 only: a measurement, with no `src` change.
-      - **Why:** on 3.6q's rail picture Q, today's design grows at the 12° cap in Compress at 6–8 m/s (ζ −1, about 1.3–1.9 per second), while it is damped on today's picture. If the game's loop grows there, a calmer entry only delays the turn's falls, which fits 3.6t's falls moved 0.53 s later.
-      - **What it measures:** closed twins kicked in the steer with the design's rail at its cap, at 3.6q's size, window and mask, in Compress, the tuck and standing tall, switch off and `deepPicture=on`; a known-plant control for the estimator first; a pre-registered decision (grows, damped, unsettled).
-      - **Next:** if it grows, the coordinator plans Part 2, a design stable on the rail. It uses at most 2 game processes.
-      - **Progress at 05:44 UTC** (`cffea623`): its known-plant control found that no registered estimator reads the loop's growth in 20 ticks. At 06:36 (`0cb83378`) its controls held and its census of seeds 1–2 was written up; seed 3 was running.
+    - **3.6v, does the balance hold the board on its rail, is done and reviewed. It stopped at its control; nothing was built.**
+      - The branch is `claude/rail-loop` `0848776b`; the review is README §13, at `714d8e82` (time corrected at `426a01ef`); the consult log is `2cd2ae69`. `src` is unchanged.
+      - **No estimator reads the loop's growth in 20 ticks**, even on the model with perfect data (nine candidates), so by its registered rule no game growth was read.
+      - **The game does not allow a longer read:** in the turn the rider reaches its own limits a median 0.1 s after any kick (in Compress, 54 of 56 masked sets have the ankle's rest past the hip's share); 31 % of Compress rail sets read for 20 ticks, 4 % for 1 s.
+      - **The coordinator's hypothesis is not supported:** on the same ride the calm entry delays the fall a median 0.27 s with the start's swing unchanged (k 1.04). Q's growth is a low-speed result (below 8.7 m/s), while the steer runs at a median 8.8–9.3 m/s.
+      - **Parked.** A bound is his, so "the turn runs at the ankle's and hip's limits" goes to him as a finding.
     - **3.6w, the same turn with less stick, and B's release, is running** (dispatched at about 06:30 UTC; Opus, high). It is on `claude/less-stick` `fab45810`, from `7ec3d48f`.
       - **Part 1, the matched turn** (probe-only): off, C, B and B′ with the full stick held 0.5, 0.75 and 1.0 s, in Compress, Crouch and `hisway`, on Big seeds 1–3. Each arm is read at the shortest length whose paired heading at tS 2.5 reaches off's at 1 s.
       - **Part 2, `?slipEnd=release` (arm B′):** the slip share acts only while the stick is held. His standing lines, and a full report if lines 2–3 are met. His ride would be on port 5183.
       - **Progress at 07:32 UTC** (`0c228e55`, the builder's interim report, not yet reviewed): every switch-off control holds (quick 26 of 26, full 227 of 227). B′ meets lines 2, 3 and 4 in the screening: the bench 43 (8 during the steer, 35 after), `release0` 22, straight 2; by tS 2.5 Compress +24.5° and Crouch +11.7°; steer falls pooled 24. Its body still goes over after the release, less than B's (Compress peak 41.2° against 47.9°), and the twist's command steps about twice as much at the release. B′'s full report and Part 1's runs are still running.
-    - **The machine is shared:** at most 8 game processes in all; 3.6v runs at most 2 and 3.6w at most 4.
-    - **The consult-log entries** are "Three parallel rounds dispatched beside 3.6m" (`5466636e`), "3.6v dispatched beside 3.6u" (`2bad6286`) and "3.6u reviewed … 3.6w dispatched" (`12b0cabe`).
+    - **The machine is shared:** at most 8 game processes in all; 3.6w runs at most 4.
+    - **The consult-log entries** are "Three parallel rounds dispatched beside 3.6m" (`5466636e`), "3.6v dispatched beside 3.6u" (`2bad6286`) "3.6u reviewed … 3.6w dispatched" (`12b0cabe`) and "3.6v reviewed" (`2cd2ae69`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
@@ -376,7 +377,7 @@
 
 ## Start here
 
-1. **Read the consult log.** Its newest entries are on `claude/the-record` at `12b0cabe`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
+1. **Read the consult log.** Its newest entries are on `claude/the-record` at `2cd2ae69`, in the [consult log](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/3.5/consult-codex-2026-11-18.md).
    - Start at "3.5s" (2026-11-23).
    - Read through to the 2026-11-24 entry, "Vicente rides the later cue with `taper` and with `plantFloor=6`".
    - Each step's evidence is linked from its entry.
@@ -463,10 +464,10 @@ Also open:
 | `claude/deep-picture` | `90db798f` | 3.6t, done and reviewed: not served (fails line 3 in Compress by noise; 16 screening regressions); `?deepPicture=on` off by default calms the straight ride (from `f1f535d8`) |
 | `claude/calm-turn` | `7ec3d48f` | 3.6u, done and reviewed: nothing passes; B (`deepPicture=on&deepScope=stance&slipShare=third`) turns the deep stances much faster but goes over after the release; C is the better ride on his way (from `90db798f`) |
 | `claude/less-stick` | `fab45810` | 3.6w: the matched turn and `?slipEnd=release`; running from the brief (from `7ec3d48f`) |
-| `claude/rail-loop` | `9e8890e9` | 3.6v: does the balance hold the board on its rail; closed twins in the steer; running from the brief, no `src` change (from `90db798f`) |
+| `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
 | `claude/slip-aim` | `efdf07e7` | 3.6s, done and reviewed: nothing passes; `?slipAim=loose\|game\|both` off by default; the slip in the aim cannot be fixed on its own (from `7c1f4198`) |
-| `claude/the-record` | `12b0cabe` | the consult log (verified on the remote 2026-11-29) |
+| `claude/the-record` | `2cd2ae69` | the consult log (verified on the remote 2026-11-29) |
 | `claude/ride-everything` | this commit | orchestration: `CLAUDE.md`, `AGENTS.md`, the handoffs |
 | `main` | `1a29a6c7` | untouched |
 
