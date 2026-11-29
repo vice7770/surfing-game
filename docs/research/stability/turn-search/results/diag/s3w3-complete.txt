@@ -1,0 +1,54 @@
+placed at solver time 76.73333333333275
+complete restore: wrote 516, already equal 17101, missing 0: 
+right after the import: 0 paths differ from the export's moment
+step 1: 9 paths differ between the continuous and the restored run
+  sim.lastStepMs
+  sim.stepCosts.water
+  sim.stepCosts.breaking
+  sim.stepCosts.roller
+  sim.stepCosts.front
+  sim.stepCosts.lip
+  sim.stepCosts.foam
+  sim.stepCosts.airSources
+  sim.stepCosts.aeration
+step 10: 9 paths differ between the continuous and the restored run
+  sim.lastStepMs
+  sim.stepCosts.water
+  sim.stepCosts.breaking
+  sim.stepCosts.roller
+  sim.stepCosts.front
+  sim.stepCosts.lip
+  sim.stepCosts.foam
+  sim.stepCosts.airSources
+  sim.stepCosts.aeration
+step 60: 9 paths differ between the continuous and the restored run
+  sim.lastStepMs
+  sim.stepCosts.water
+  sim.stepCosts.breaking
+  sim.stepCosts.roller
+  sim.stepCosts.front
+  sim.stepCosts.lip
+  sim.stepCosts.foam
+  sim.stepCosts.airSources
+  sim.stepCosts.aeration
+step 300: 9 paths differ between the continuous and the restored run
+  sim.lastStepMs
+  sim.stepCosts.water
+  sim.stepCosts.breaking
+  sim.stepCosts.roller
+  sim.stepCosts.front
+  sim.stepCosts.lip
+  sim.stepCosts.foam
+  sim.stepCosts.airSources
+  sim.stepCosts.aeration
+step 720: 9 paths differ between the continuous and the restored run
+  sim.lastStepMs
+  sim.stepCosts.water
+  sim.stepCosts.breaking
+  sim.stepCosts.roller
+  sim.stepCosts.front
+  sim.stepCosts.lip
+  sim.stepCosts.foam
+  sim.stepCosts.airSources
+  sim.stepCosts.aeration
+exit 0

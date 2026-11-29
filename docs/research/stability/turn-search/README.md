@@ -279,6 +279,39 @@ Part 2 runs only if Part 1 is "possible in Compress" (§0.7). If it runs:
   Compress", phase A is discarded and reported as such.
 - `run2.sh` is `run.sh` with a lock around the slot check and the start.
 
+### 0.16 Amendment 5 (2026-11-29, 15:15 UTC; machinery only, no rule changed; before any new search number is read)
+
+**The evidence.** On `big:s1:w5` the restore was not exact: in both s1 w5 search processes, **96 of the 100 control
+rows of generations 1–24 differ from generation 0's** (every restored generation; generation 0 rides on the unrestored
+sea and is identical to 3.6j's off rows), the planned rides of those generations already differ from the control at
+tS 0, before any plan acts (16 of 31 and 23 of 43 saved rides), and the four fresh replays of s1 w5's best plans are not
+identical to their search rides. On every other wave every restored generation's control is identical to the first's
+(s2 w6 25 of 25, s2 w10 25 of 25, s3 w3 25 and 25, s3 w6 50 of 50, s1 w11 so far all), and every replay is identical
+to its search ride (§3).
+
+**The diagnosis** (`diag.ts`; `results/diag/`): at s1 w5's placement, after `importState` and the turbulence, 191
+recorded values differ from the export's moment: the solver's working arrays (its rates, faces, fluxes, viscosity and
+predictor fields, which carry over from one step to the next), the breaking and foam fields' working copies, a zone's
+cache and the surf meter's waves (`importState` measures the surf afresh); after one step the water itself (`h`, `qx`,
+`qz`) differs. `importState` is the room hand-over's, which a joining player can take with these left out; a probe that
+replays one sea needs them.
+
+**The fix** (`restore.ts`, used by `search.ts` with `RESTORE=complete`): at the placement every typed array, number,
+boolean and array of plain objects reachable from the sea and its water (about 17,500 values) is recorded by path; after
+each `importState` they are all written back. Read and write only, in the probe; nothing in `src` changes. **Checked:**
+right after the restore 0 recorded values differ from the export's moment, and over 720 steps (the generation's length)
+the restored sea steps on as the continuous one in every recorded value but the 9 wall-clock timing fields
+(`lastStepMs`, `stepCosts.*`), on s1 w5 and on s3 w3.
+
+**The re-run** (as registered, once): both s1 w5 searches whole, generator seeds 1 and 2, λ = 16, σ₀ = 0.3, 400 rides,
+the same score, `RESTORE=complete`; then the fresh replays. It counts only if every restored generation's control there
+is identical to the first's. The discarded runs (`<scratch>/36x/discard/p1-s1w5-inexact/`) and their fresh replays
+(Compress left 34.1° against its 35.4° target, right 38.0°, Crouch left and right falling; none identical to its search
+ride) are reported beside and count for nothing. The other waves stand.
+
+**Part 2 waits for Part 1's call** (amendment 4's early start is withdrawn): phase A was stopped at 14:55 UTC, within its
+first generations, and its files are set aside unread (`<scratch>/36x/discard/p2-phaseA-1/`).
+
 ## 1. One ride's cost, and the size of Part 1 (measured 12:46–13:00 UTC, before any search)
 
 *Input: the search probe at his address, Canyon Big seed 3, wave 3 (`big:s3:w3`, placed at sea time 76.73 s of the

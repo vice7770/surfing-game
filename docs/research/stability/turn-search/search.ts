@@ -31,6 +31,7 @@ import { BoardBody as BoardBodyClass } from '../../../../src/physics/BoardBody';
 import { stanceRoom } from '../../../../src/physics/humanBalance';
 import { WOBBLE, wobbleOff } from '../../../../src/physics/wobbleKnobs';
 import { PLAN_BOUNDS, PLAN_FREE, PLAN_VALUES, PlannedTurn } from '../../../../src/physics/plannedTurn';
+import { record, restore } from './restore';
 import type { BoardBody } from '../../../../src/physics/BoardBody';
 import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
 import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
@@ -595,6 +596,10 @@ function searchMode(): void {
   // generations' no-plan control rides are frame-identical to the first's, which rides on from the unrestored sea).
   const state = REPLAY ? null : sim.exportState();
   const turbulence = sim.aeration.turbulence.slice();
+  // Amendment 5 (README §0.16): with RESTORE=complete, every value reachable from the sea and its water is recorded here
+  // and written back after each import (`restore.ts`); otherwise the import and the turbulence, as before.
+  const COMPLETE = process.env.RESTORE === 'complete' && !REPLAY;
+  const recorded = COMPLETE ? record({ sim, physical }) : null;
   emit({ kind: 'placed', wave: WAVE, placed: r(placed), seaTime: r(sim.seaTime), wall: (Date.now() - wall) / 1000 });
   if (process.env.SETTINGS && !REPLAY) {
     const nap = new Int32Array(new SharedArrayBuffer(4));
@@ -697,6 +702,10 @@ function searchMode(): void {
     if (gen > 0) {
       sim.importState(state!);
       sim.aeration.turbulence.set(turbulence);
+      if (recorded) {
+        const res = restore({ sim, physical }, recorded);
+        emit({ kind: 'restore', gen, wrote: res.wrote, same: res.same, missing: res.missing.length, first: res.missing.slice(0, 5) });
+      }
       physical.invalidateSurfaceNodeCache();
     }
     const rides: Ride[] = [];

@@ -1,0 +1,213 @@
+placed at solver time 86.88333333333912
+right after the import: 191 paths differ from the export's moment
+  sim.solver.u: e83b31699304268d -> 501b1d9142894097
+  sim.solver.w: f190d5374be4b5fc -> 583aa8e99d36b43e
+  sim.solver.eta: 1d2515a876de5cb0 -> 07242db5406f0815
+  sim.solver.rateH: 526218053fa8f58b -> 7972b9178ae4cdf3
+  sim.solver.rateQx: f4b2fdb6f67e72a5 -> a6a53a93564965fb
+  sim.solver.rateQz: 9db2950bf40cb614 -> b1a1a4d793b7f09d
+  sim.solver.flux.normal: 2.54017961609183 -> 0.00039205696665
+  sim.solver.flux.leftCorrection: 1.96212038945130 -> 1.45414381219882
+  sim.solver.flux.rightCorrection: 1.96212038945130 -> 1.45414381219882
+  sim.solver.xhW: 27cc442abb899604 -> 402c873e76eb024c
+  sim.solver.xhE: 17671e192434ebaf -> 8ecd8cdbad457e2d
+  sim.solver.xetaW: d214009402e0abbd -> 04a558f973bbc480
+  sim.solver.xetaE: 16c0318083dcb30a -> 801ce7fba6bad12d
+  sim.solver.xuW: ac8ae1efcf1ee44c -> a63d4d2dd79acb7c
+  sim.solver.xuE: 75cfca9b95326d19 -> ccdca37e3fdde0d5
+  sim.solver.xwW: e078d38af911359a -> 5cdca70bac8192ad
+  sim.solver.xwE: 4ca2334bd1393be5 -> 13e76db7283aadb7
+  sim.solver.zhS: 330c55b96d759420 -> 583dfc32a33f5c38
+  sim.solver.zhN: 39ec196726a6b65d -> c604b16b54619515
+  sim.solver.zetaS: 80b2a115540da94b -> 0be86722cd6fae56
+  sim.solver.zetaN: a3e1aede66c93585 -> 737d42071ac0c40f
+  sim.solver.zwS: 4c59d8f8ac9792d3 -> c1f026bb0bf9e065
+  sim.solver.zwN: 15b3b38c4573de4d -> 31478f2be618be69
+  sim.solver.zuS: 4b438031c3c8dd5f -> ce0b84e1798090e1
+  sim.solver.zuN: cf6f1f6aa2652f0f -> 3e6359c0e345e597
+  sim.solver.zones.0.zone.rowCos: 51e250ba426cde5e -> 659eef01c2641328
+  sim.solver.zones.0.zone.rowSin: f9b6ff30afec17fd -> 39105e1b03fb1c83
+  sim.solver.zones.0.zone.cachedTime: 86.8833333333391 -> NaN
+  sim.solver.predictorMask: eeee22fe4bcf8577 -> 1e37bd532c3cf277
+  sim.solver.target.eta: -0.7638604245924 -> -0.3596089536230
+  sim.solver.target.qx: 0.32032804703927 -> 0.04169116599532
+  sim.solver.target.qz: -6.4451584489046 -> -2.9754475899506
+  sim.solver.riseRate: 526218053fa8f58b -> 7972b9178ae4cdf3
+  sim.solver.viscosity: 730b2437169dde0a -> 602af09f78afec04
+  sim.solver.nextStrength: a719c667399dfb85 -> d58a662d8547557b
+  sim.solver.nextAge: 57550c85a7e698be -> e391b8772d15348a
+  sim.solver.viscousX: 639b4c14eaa0e579 -> 8d3c1add42b60b31
+  sim.solver.viscousZ: ca4d901fee8ccca6 -> db2066c9edd48471
+  sim.solver.viscosityPeak: 15.3086103446912 -> 10.5671181960864
+  sim.solver.layoutVersion: 0 -> 1
+  sim.solver.columnUpper: 00842edc1599914d -> 7289016eec4f4ea0
+  sim.solver.columnRight: 957e7fa2a873326e -> 46a31a5857226df0
+  sim.solver.pBar: 81d5bb1cc68fca7d -> 59fc4c0437180dc5
+  sim.solver.qBar: 1a4d7f878b94d39d -> c3bf3768821efc47
+  sim.solver.sourceX: 64f179c80c797b19 -> 0acc3267d5ac5119
+  sim.solver.sourceZ: da919c64885f1219 -> dfc7d1a0eedc2cb4
+  sim.solver.halfEta: 23aef395cdb7a266 -> c9bb138b9470d779
+  sim.solver.f1: 0a27dd5da531aa2b -> 2bc8d0d5e21d1b75
+  sim.solver.f2: aa7115f9ba025329 -> fdd414297b1c6f2f
+  sim.solver.f3: d891394e22e801d9 -> e1d6f2b9ba10dfa3
+  sim.solver.f4: ddbe3eb4a4f51956 -> add6b818d0dd2568
+  sim.solver.f5: 11fd90db32f9ca4b -> 1f44b9febd669ffa
+  sim.solver.f6: c6bfa9ba47f62286 -> a9f3e72e9f7de713
+  sim.solver.right: 5cb4709c72e67573 -> 226365c60c99e450
+  sim.solver.scratch: 304cf35aa4b0b0a1 -> 2987171b514f79a7
+  sim.solver.startP: c4ecb685deb374c0 -> d513faf5ba604986
+  sim.solver.startQ: 0fbadb968bdf632a -> 822ca235cccdbffb
+  sim.breaking.strength: a719c667399dfb85 -> d58a662d8547557b
+  sim.breaking.age: 57550c85a7e698be -> e391b8772d15348a
+  sim.foam.source: 9cac6dd4a1e266fa -> 6f66498ca54feaaa
+  sim.foam.sourceCells: 9ec5baa44b5c16ca -> 904e7fc7f216c72a
+  sim.foam.sourceCount: 2487 -> 2131
+  sim.foam.breakingCells: f054fb11acf38167 -> 2963fdb365d77310
+  sim.foam.dissipation: 0a1d5aff0cdbd887 -> 31367699603bcd8c
+  sim.foam.breakingCount: 3624 -> 3548
+  sim.foam.nextDense: a17f9b0db3e4a3b6 -> 781b0d1b2009232c
+  sim.foam.nextResidual: 211240fa3eb13f08 -> 1a4b451e2e1d02b1
+  sim.foam.foamedRows: a7072266057d6be9 -> 3ac1d00736158b7f
+  sim.aeration.nextAir: 80271ea1c36747b0 -> 114d96e2c27296f2
+  sim.aeration.nextDepth: bd5cb57cfcc82e87 -> 9599533a5c3816f5
+  sim.aeration.nextTurbulence: 40e8ddff94a9001d -> 8b31ee204463f265
+  sim.aeration.aeratedRows: c57f163b5c0b0e58 -> ba95a521ad26bcb4
+  sim.surf.bands.0.waves.0.time: 5.01417495936167 -> undefined
+  sim.surf.bands.0.waves.0.x: -109.5 -> undefined
+  sim.surf.bands.0.waves.0.z: -124.5 -> undefined
+  sim.surf.bands.0.waves.0.face: 1.88672094039604 -> undefined
+  sim.surf.bands.0.waves.1.time: 28.9499999999999 -> undefined
+  sim.surf.bands.0.waves.1.x: -102.5 -> undefined
+  sim.surf.bands.0.waves.1.z: -121.5 -> undefined
+  sim.surf.bands.0.waves.1.face: 1.66304434894203 -> undefined
+step 1: 229 paths differ between the continuous and the restored run
+  sim.solver.h
+  sim.solver.qx
+  sim.solver.qz
+  sim.solver.time
+  sim.solver.u
+  sim.solver.w
+  sim.solver.eta
+  sim.solver.rateH
+  sim.solver.rateQx
+  sim.solver.rateQz
+  sim.solver.flux.normal
+  sim.solver.flux.leftCorrection
+  sim.solver.flux.rightCorrection
+  sim.solver.xhW
+  sim.solver.xhE
+  sim.solver.xetaW
+  sim.solver.xetaE
+  sim.solver.xuW
+  sim.solver.xuE
+  sim.solver.xwW
+  sim.solver.xwE
+  sim.solver.zhS
+  sim.solver.zhN
+  sim.solver.zetaS
+  sim.solver.zetaN
+step 10: 218 paths differ between the continuous and the restored run
+  sim.solver.h
+  sim.solver.qx
+  sim.solver.qz
+  sim.solver.time
+  sim.solver.u
+  sim.solver.w
+  sim.solver.eta
+  sim.solver.rateH
+  sim.solver.rateQx
+  sim.solver.rateQz
+  sim.solver.flux.normal
+  sim.solver.flux.leftCorrection
+  sim.solver.flux.rightCorrection
+  sim.solver.xhW
+  sim.solver.xhE
+  sim.solver.xetaW
+  sim.solver.xetaE
+  sim.solver.xuW
+  sim.solver.xuE
+  sim.solver.xwW
+  sim.solver.xwE
+  sim.solver.zhS
+  sim.solver.zhN
+  sim.solver.zetaS
+  sim.solver.zetaN
+step 60: 219 paths differ between the continuous and the restored run
+  sim.solver.h
+  sim.solver.qx
+  sim.solver.qz
+  sim.solver.time
+  sim.solver.u
+  sim.solver.w
+  sim.solver.eta
+  sim.solver.rateH
+  sim.solver.rateQx
+  sim.solver.rateQz
+  sim.solver.flux.normal
+  sim.solver.flux.leftCorrection
+  sim.solver.flux.rightCorrection
+  sim.solver.xhW
+  sim.solver.xhE
+  sim.solver.xetaW
+  sim.solver.xetaE
+  sim.solver.xuW
+  sim.solver.xuE
+  sim.solver.xwW
+  sim.solver.xwE
+  sim.solver.zhS
+  sim.solver.zhN
+  sim.solver.zetaS
+  sim.solver.zetaN
+step 300: 248 paths differ between the continuous and the restored run
+  sim.solver.h
+  sim.solver.qx
+  sim.solver.qz
+  sim.solver.time
+  sim.solver.u
+  sim.solver.w
+  sim.solver.eta
+  sim.solver.rateH
+  sim.solver.rateQx
+  sim.solver.rateQz
+  sim.solver.flux.normal
+  sim.solver.flux.leftCorrection
+  sim.solver.flux.rightCorrection
+  sim.solver.xhW
+  sim.solver.xhE
+  sim.solver.xetaW
+  sim.solver.xetaE
+  sim.solver.xuW
+  sim.solver.xuE
+  sim.solver.xwW
+  sim.solver.xwE
+  sim.solver.zhS
+  sim.solver.zhN
+  sim.solver.zetaS
+  sim.solver.zetaN
+step 720: 290 paths differ between the continuous and the restored run
+  sim.solver.h
+  sim.solver.qx
+  sim.solver.qz
+  sim.solver.time
+  sim.solver.u
+  sim.solver.w
+  sim.solver.eta
+  sim.solver.rateH
+  sim.solver.rateQx
+  sim.solver.rateQz
+  sim.solver.flux.normal
+  sim.solver.flux.leftCorrection
+  sim.solver.flux.rightCorrection
+  sim.solver.xhW
+  sim.solver.xhE
+  sim.solver.xetaW
+  sim.solver.xetaE
+  sim.solver.xuW
+  sim.solver.xuE
+  sim.solver.xwW
+  sim.solver.xwE
+  sim.solver.zhS
+  sim.solver.zhN
+  sim.solver.zetaS
+  sim.solver.zetaN
+exit 0
