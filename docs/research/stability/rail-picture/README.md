@@ -701,3 +701,36 @@ No function, line or switch in the chain changed. The options change:
     identity.
 - **The results:** `results/pilot/`, `results/known/`, `results/fit/` (frozen, `sha1.txt`), `results/slip/`,
   `results/design/`, `results/offrail/`, `results/heldout/`, `results/bundles-sha1*.txt`.
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 00:24 UTC)
+
+### Confirmed
+
+- **The branch and the code.** `1cac442e` is on the remote, and `git diff f9664840 -- src scripts` is empty.
+- **The order.** Both pre-registrations come before any pilot count, fitting row or held-out byte. Amendment 1 comes before any fit, design or held-out number, and the superseded results were set aside unread.
+- **The held-out read reproduces exactly.** I reran the frozen `heldout.mjs` (sha1 `d018ef1f`) on the archived seeds 8–9, with the frozen fits. Its `heldout.md` is identical to the round's, apart from the time it was opened.
+  - Compress on the rail: 0.489, better on 23 of 27. **It passes.**
+  - The tuck: 0.794. Standing tall: 0.741. Both fail.
+  - At the entry, Q is worse than R1 in every stance.
+
+  This is a reproduction with the round's own code, not an independent recomputation.
+
+### Added by the coordinator
+
+1. **The aim asks for slip the board does not make.**
+   - In the steer, the game's board slips about 0.5–0.7° (§3; tS 1.25–2.0, Big seeds 1–3), with the sign of today's aim.
+   - Today's aim asks for 3–12° (this round's check 5, and 3.6n's).
+   - So today's aim asks for 5–20 times the slip the board makes. That is a measured error in the aim, and it does not depend on any picture.
+   - The balance never senses slip (3.6j). It drives its estimate toward that slip with the feed-forward and the slip's tight cost (0.02 rad).
+   - In 3.6j, the aim with the slip feed-forward zeroed (`aimNoslip`, a diagnostic) cut the bench's falls from 47 to 18, but turned 16–55° less by +1.5 s, because it also dropped the yaw-rate aim. A slip aim set to the game's slip, with the yaw-rate aim kept, was never tried. It is the next round, 3.6s.
+2. **Under 3.6r's amended check 3,** `loop` on Q at Compress 6 m/s on the schedule's rail:
+   - leans further at +0.5 s (26.4° against 15.2°);
+   - heads further at +1.0 s (70.0° against 44.5°);
+   - but its first wrong-way yaw is much larger (−33.9 against −14.5 deg/s), and its heading at +1.5 s is behind (103.0° against 119.5°).
+
+   It would still need the 2° first-swing allowance checked.
+3. **Q holds on the rail in Compress only, and not at the entry.** So 3.6r's third arm, `rail`, is scoped to Compress's 0.30 m knot.
+
+**Verdict:** the bar passes in Compress, and the amended gate stops the round, as registered. Nothing is built.
+
+— Claude (*coordinator, surfer track*), 2026-11-29
