@@ -91,9 +91,19 @@ for (const st of STANCES) for (const v of SPEEDS) {
 // ---- The screen's verdict per arm (README §0.3).
 const verdict = (arm: Arm) => {
   const zs = json.zeta.filter((z: Any) => z.arm === arm);
-  const stable = zs.every((z: Any) => z.today0.maxRadius < 1 && z.todayCap.maxRadius < 1 && z.r1.maxRadius < 1);
+  // Amendment 1 (README §0.9): §0.3's rule, stable wherever off's loop is stable on that picture; the absolute count beside.
   const fails: string[] = [];
-  for (const z of zs) for (const [k, n] of [['today0', 'today\'s rail 0'], ['todayCap', 'today\'s cap'], ['r1', 'R1 rail 0']] as const) if (z[k].maxRadius >= 1) fails.push(`${z.stance} ${z.v} ${n} |z| ${f(z[k].maxRadius, 4)}`);
+  const unstable: string[] = [];
+  for (const z of zs) {
+    const off = json.zeta.find((x: Any) => x.arm === 'off' && x.stance === z.stance && x.v === z.v);
+    for (const [k, n] of [['today0', 'today\'s rail 0'], ['todayCap', 'today\'s cap'], ['r1', 'R1 rail 0']] as const) {
+      if (z[k].maxRadius >= 1) {
+        unstable.push(`${z.stance} ${z.v} ${n} |z| ${f(z[k].maxRadius, 4)} (off ${f(off[k].maxRadius, 4)})`);
+        if (off[k].maxRadius < 1) fails.push(`${z.stance} ${z.v} ${n} |z| ${f(z[k].maxRadius, 4)} (off ${f(off[k].maxRadius, 4)})`);
+      }
+    }
+  }
+  const stable = fails.length === 0;
   const runaway: string[] = [];
   for (const r of rows.filter((x) => x.arm === arm && x.picture.startsWith('today'))) {
     const off = rows.find((x) => x.arm === 'off' && x.stance === r.stance && x.v === r.v && x.picture === r.picture)!;
@@ -101,7 +111,7 @@ const verdict = (arm: Arm) => {
     const ok = r.m.settled <= 0.01 && r.peak <= MAX_BANK * D;
     if (!ok && offOk) runaway.push(`${r.stance} ${r.v} ${r.picture} (settled ${f(r.m.settled, 4)}, peak ${f(r.peak)}°)`);
   }
-  return { stable, fails, runaway, goes: stable && runaway.length === 0 };
+  return { stable, fails, unstable, runaway, goes: stable && runaway.length === 0 };
 };
 for (const arm of ARMS) json.verdict[arm] = verdict(arm);
 
@@ -140,9 +150,9 @@ for (const a of json.aim) {
 say('');
 say('## The screen\'s verdict (README §0.3)');
 say('');
-for (const arm of ARMS.slice(1)) {
+for (const arm of ARMS) {
   const v = json.verdict[arm];
-  say(`- **\`${arm}\`**: stable on today's picture (rail 0 and the cap) and on R1 at rail 0 at all 12 points: ${v.stable ? 'yes' : `**no** (${v.fails.join('; ')})`}; runs away on today's picture where off settles: ${v.runaway.length === 0 ? 'nowhere' : `**${v.runaway.length}** (${v.runaway.join('; ')})`}. **${v.goes ? 'Goes to the game.' : 'Does not go to the game.'}**`);
+  say(`- **\`${arm}\`**: stable on today's picture (rail 0 and the cap) and on R1 at rail 0 wherever off's loop is: ${v.stable ? 'yes' : `**no** (${v.fails.join('; ')})`}; unstable anywhere (the absolute count): ${v.unstable.length === 0 ? 'nowhere' : `${v.unstable.length} (${v.unstable.join('; ')})`}; runs away on today's picture where off settles: ${v.runaway.length === 0 ? 'nowhere' : `**${v.runaway.length}** (${v.runaway.join('; ')})`}. **${v.goes ? 'Goes to the game.' : 'Does not go to the game.'}**`);
 }
 say('');
 say(`(The bounds in the harness: the ankle ±${ANKLE} rad, the twist ±${TWIST} N·m, as clamps; peak \\|θ\\| against ${f(MAX_BANK * D, 0)}°.)`);

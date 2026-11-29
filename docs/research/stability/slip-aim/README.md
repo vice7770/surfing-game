@@ -189,3 +189,13 @@ degrees toward the steer; the aim's and the estimate's slip beside), the tall an
 Usage at each milestone; at 80 % of the 5-hour window (resets 04:50 UTC), stop at a clean pushed commit and hand back.
 Raw runs in `<scratch>/36s/`; other rounds' rows there are read-only. Later changes to §0 go in only as dated amendments
 that fix a bug, each committed before the numbers it governs are read. Decisions that are Vicente's stop the round.
+
+### 0.9 Amendment 1 (2026-11-29, 00:42 UTC; a bug in the screen's verdict code, fixed before the verdict is used)
+
+**What had been read:** the model screen's first run (00:40 UTC, `results/model-first.md`), its aim table and its verdict
+lines. **The bug:** `tools/model.ts`'s verdict implemented the absolute count (every |z| < 1 at all 12 points), not §0.3's
+registered rule (stable wherever off's loop is stable on that picture; off's own unstable points reported, not
+stopping an arm). It stopped all three arms at one point, Compress 9.5 m/s on R1 at rail 0, where **off's own loop is
+unstable** (|z| 1.0072; `game`'s is off's by construction). **The fix:** the verdict follows §0.3 as written and prints
+the absolute count beside, off's included. Nothing else in the tool, the arms, the lines or the readers changes. The first
+run's output is kept unedited as `results/model-first.md`.
