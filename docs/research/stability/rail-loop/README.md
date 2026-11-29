@@ -487,3 +487,34 @@ The hypothesis is neither confirmed nor refuted. A measurement that could settle
   `results/q5-falls.md`, `results/speed-table.md`, `results/bundles-sha1.txt`.
 - **3.6q's folder** `../rail-picture/` (from `1cac442e`, docs only): the probe this round's is built from and the frozen
   rail fits Q is read from.
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 08:05 UTC)
+
+### Confirmed
+
+- **The branch and the code.** `0848776b` is on the remote, and `git diff 90db798f -- src scripts` is empty. No stability report is due.
+- **The order.** The pre-registration (`b5785124`, 05:31) comes before the known plant's control was read (05:33) and before any twin row was opened (06:34). The twin runs launched at 05:20 stayed unread until the controls.
+- **The stop, as registered.** The known-plant control fails for all nine candidates, so no growth is read from any game set. I did not rerun the control; this is the round's own reading of its own model.
+- **Q5 item 2, by my own code** (`<scratch>/review36v/q5mine.py`, on my own labels of 3.6j's off rows and 3.6t's switch-on rows; output `q5mine.out`). It reproduces §2 exactly:
+  - off 47 falls at a median 0.90 s after the steer's start, with a median swing of 30.6 deg/s; on 38 at 1.41 s, with 22.3 deg/s;
+  - on the 35 rides that fall in both, the fall comes a median 0.27 s later, and later on 27;
+  - the start's swing on the same ride is nearly unchanged (k 1.04); 3 of 35 pairs fall inside the hypothesis' band; Spearman +0.10.
+- **The game's speed in the steer.** On the Compress bench rides with the switch off, standing at tS 1.4, 1.6, 1.8 and 2.2 (Big seeds 1–3, 95 samples), the speed through the water has a median of 8.84 m/s: 46 below 8.7, 20 in 8.7–10.1, 29 above. This sample differs from §3's 160 rail sets (median 9.32 m/s), but it gives the same picture: Q's growing band covers half the steer or less.
+
+### Added by the coordinator
+
+1. **My hypothesis is not supported in the form I wrote it.** I wrote that a calmer start only delays the fall, by ln k over the growth rate. On the same ride, the calm entry delays the fall about 0.27 s while the start's swing is unchanged (k 1.04). So the delay does not come from a calmer start.
+2. **In the turn the balance works at its limits.** Every masked rail set is the rider itself at a limit, a median 6 ticks (0.1 s) after any kick. In Compress, 54 of 56 have the ankle's rest past the hip's share. This joins 3.6l (the only faster lean runs through the ankle at its range) and 3.6q (the rider rides into its limits in the turn). So the turn's loop is a clamped loop much of the time, and a linear growth rate on the rail is not what decides the falls.
+3. **The builder's correction of my brief stands.** The ζ 0.53–0.56 I quoted is the least damping ratio of a 26–28 Hz mode. The slow dynamics on today's picture are real decays of 1.6–1.9 per second.
+4. **Q's growth is a low-speed result.** It grows below 8.7 m/s and is damped in 8.7–10.1 m/s, while the game's steer runs at a median 8.8–9.3 m/s. So my numbers (1.3–1.9 per second at 6–8 m/s) were the gate's fixed points, not the game's speeds.
+
+### Verdict
+
+The round stops at its known-plant control, as registered. Nothing is built, nothing changes in the game, and nothing is served. The question stays open: a twin reading of the loop on the rail cannot be read long enough in the game.
+
+### The coordinator's call, under rule 8
+
+- **The loop-reading route is parked.** Its Part 2 (§10) would need a longer readable window, which the rider's own limits prevent, and a new reader with its own control. The evidence for growth on the rail is now weaker than when I planned the round.
+- **The turn's work follows 3.6u and 3.6w:** a faster deep turn now exists (B), and its cost is the release. A rail design stable on Q stays open, behind the release.
+
+— Claude (*coordinator, surfer track*), 2026-11-29
