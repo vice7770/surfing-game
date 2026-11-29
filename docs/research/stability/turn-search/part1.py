@@ -132,7 +132,7 @@ for c in CASES:
     rep = None
     if best:
         tag = f"s{best['search']}:g{best['gen']}:k{best['k']}"
-        rp = f'{S}/36x/replay/{c["id"].replace(":", "_")}.jsonl'
+        rp = f'{S}/36x/replay/s{seed}w{wave}.jsonl'
         rows = load_rows(rp, lambda o: o.get('rid') == f'best:{c["id"]}')
         if not rows['f']: rows = load_rows(best['_file'], lambda o: o.get('rid') == tag)
         else: rep = rp

@@ -214,3 +214,36 @@ take more than about 4 h of wall time, the median of the per-case plans is ridde
    (the twist's part toward the steer leading the lean); where they reach the target it will be at the edge of the guard.
 4. **The controls:** `big:s1:w11:compress:right` (25.5° against 60.2°) is not reached; `big:s3:w3:compress:left` (3.19
    m/s against a 6.43 m/s guard) does not meet its guard.
+
+### 0.11 Amendment 1 (2026-11-29, 13:02 UTC; machinery, before any search number)
+
+The `ride` rows carried each plan's values rounded to 6 decimals, so a replay could not be exact. They now carry the
+exact values (`x`, and the scaled `values` the rider was given), and `replay.py` hands the replay those. The pilot,
+started at 13:01:06, was stopped in its approach to the wave (before its first generation; its file was empty) and
+restarted at 13:02:08 with this build. `part1.py` reads the replays from `<scratch>/36x/replay/s<seed>w<wave>.jsonl`.
+Nothing else changed.
+
+## 1. One ride's cost, and the size of Part 1 (measured 12:46–13:00 UTC, before any search)
+
+*Input: the search probe at his address, Canyon Big seed 3, wave 3 (`big:s3:w3`, placed at sea time 76.73 s of the
+organic drive), the bench's `compress:left`; one no-plan control and λ = 4 planned riders per generation; the machine
+running this round's quick or full report beside (3 processes). `node` 3200 MB heap, bundled (rolldown), not under vitest.*
+
+| run | what | wall |
+| --- | --- | --- |
+| smoke 1 (2 generations) | the sea built (spin-up) | 61.7 s |
+| | stepped to the wave's placement (4602 steps, about 41 ms a step) | 188 s more (249.6 s in all) |
+| | a generation: 5 riders on the one sea, placement to the last hold | 82.4 s (the first), 79.6 s (restored) |
+| smoke 2 (1 generation, timed inside, `--cpu-prof`) | the sea over the generation: 734 steps | **73.7 s (100 ms a step: the wave is breaking)** |
+| | the 5 riders over it: 3413 rider-steps | **8.2 s (2.4 ms a rider-step; a ride of about 680 steps, 1.6 s)** |
+
+- **The sea is the cost, not the riders.** 88 % of the profile is the water's own step (`BoussinesqSolver`: the faces'
+  prediction, the breaking, the fluxes, the mask); the riders and the probe's rows are 2.4 %. So a generation costs about
+  74 s of sea whatever its size, plus about 1.7 s per rider, and the searches of one wave share its sea.
+- **The restore holds** on this wave: smoke 1's restored generation's control ride is frame-identical to the first's, and
+  the first's to 3.6j's off rows (301 `f` and 301 `o` rows; `ident.py ctl`).
+- **Part 1's size at λ = 16, 25 generations (400 rides a search), two searches per case:** six processes, one per wave
+  but s1 w5's four cases in two (one per generator seed): about 74 + (riders × 1.7) s a generation, so 55–80 min a
+  process (s1 w5's halves and s3 w6, 66 riders: about 190 s a generation; s2 w6, s2 w10, s1 w11, 33 riders: about 130 s;
+  the pilot's second search, 17: about 105 s), plus 4–8 min to reach each wave. **About 1.5 h of wall time after the
+  pilot at 6 processes: under the 8 h line, so no case is cut.**

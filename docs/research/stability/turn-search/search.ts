@@ -698,7 +698,7 @@ function searchMode(): void {
         s.rides += 1;
         const better = scores[k] > s.best;
         if (better) { s.best = scores[k]; s.bestK = s.rides; }
-        emit({ kind: 'ride', search: s.i, script: s.script.name, rng: s.seed, gen, k, n: s.rides, score: r(scores[k], 6), best: better, x: ride.x!.map((v) => r(v, 6)), hash: hash(ride.rows), ...outs[k] });
+        emit({ kind: 'ride', search: s.i, script: s.script.name, rng: s.seed, gen, k, n: s.rides, score: scores[k], best: better, x: ride.x!, values: scaled(ride.x!), hash: hash(ride.rows), ...outs[k] });
         if (better) appendFileSync(OUT!, `${ride.rows.join('\n')}\n`);
       });
       s.cma.tell(mine.map((x) => x.x!), scores);

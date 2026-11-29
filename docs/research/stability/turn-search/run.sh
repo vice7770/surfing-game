@@ -1,0 +1,17 @@
+#!/bin/bash
+# 3.6x: one search or replay process (README §0.9), started only while this round has fewer than 6 game processes and
+# the machine fewer than 8 (counted with `node --max-old-space-size=`; this round's by `/36x/` in the command).
+# usage: run.sh <out name> <env assignments...>      e.g. run.sh p1/s3w3-pilot MODE=search SEED=3 WAVE=3 SEARCHES=... LAMBDA=16 SIGMA=0.3 RIDES=400
+S=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad
+U=$S/36x; NAME=$1; shift
+own() { pgrep -f '^([^ ]*/)?node --max-old-space-size=[^ ]* [^ ]*/36x/' | wc -l | tr -d ' '; }
+all() { pgrep -f '^([^ ]*/)?node --max-old-space-size=' | wc -l | tr -d ' '; }
+mkdir -p "$(dirname "$U/$NAME")"
+# a random pause so two starts in the same second do not both see the same free slot
+sleep $((RANDOM % 7))
+until [ "$(own)" -lt 6 ] && [ "$(all)" -lt 8 ]; do sleep 10; done
+echo "$(date -u +%H:%M:%S) start $NAME (own $(own), all $(all)) $*" >> $U/runs.log
+cd $U
+env "$@" OUT="$U/$NAME.jsonl" node --max-old-space-size=3200 $U/bin/search.mjs > "$U/$NAME.log" 2>&1
+echo "exit $?" >> "$U/$NAME.log"
+echo "$(date -u +%H:%M:%S) done $NAME ($(tail -1 $U/$NAME.log))" >> $U/runs.log
