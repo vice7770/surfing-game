@@ -274,15 +274,21 @@ after the registered counts were read; it changes no line's rule.
 | **04:01:50** | **the pre-registration** (§0.1–§0.8), before any game run | `82b6ae0a` |
 | 04:02 | the bundles (`results/bundles-sha1.txt`); the quick report with no switch (`--jobs 3`) and the Canyon byte check started | — |
 | 04:03 | the model screen run and read (§1) | — |
-| 04:04–04:05 | amendment 1 (the runner's count); B beside (§0.11); the screen written up | `cd96ae83` (04:05:44) |
+| 04:04–04:05 | amendment 1 (the runner's count); B beside (§0.11); the screen written up | `cd96ae83` (04:05:41) |
 | 04:06:27 | the screening started (`run.py`, B, A, C) | — |
+| 04:07 | `read.sh`; the slip ratio from 3.6s's off rows (`results/ratio.md`) | `92cb35ea` (04:07:42) |
 | 04:07:00 | the byte check done: at the reference | — |
-| 04:16:16 | the quick report done: 26 of 26 identical, 0 regressions | `ce5fadcb` |
-| 04:17 | amendment 2 (the switch-off full report before the screening is read) | `43351a75` (04:17:39) |
+| 04:16:16 | the quick report done: 26 of 26 identical, 0 regressions | `ce5fadcb` (04:16:54) |
+| 04:17 | amendment 2 (the switch-off full report before the screening is read) | `43351a75` (04:17:36) |
 | 04:41–05:22 | the switch-off full report (`--jobs 3`, 04:41:13–05:22:32, 41.3 min): 227 of 227 identical, 0 regressions; C's full report from 04:45:38 | — |
 | 04:45:39 | the screening done (33 processes, all exit 0; Big 935–1062 s each) | — |
 | 05:22:53 | the screening measured (`read.sh`); the registered identity counts read | — |
-| 05:24 | amendment 3 (the identity reader leaves out `eOn`) | this commit |
+| 05:24 | amendment 3 (the identity reader leaves out `eOn`) | `ddf9e27d` (05:24:10) |
+| 05:25 | the amended identities and the screening read (§2, §3, §4) | `40474c23` (05:26:41) |
+| 05:26:30 | C's full report done (15 rides) | `444335d5` (05:28:06) |
+| 05:26:38–06:05:23 | B's full report, beside (17 rides) | — |
+| 05:30 | the write-up drafted, B pending | `bc2c23b4` (05:30:24) |
+| 06:06 | B's full report read; the write-up complete | this commit |
 
 ## 1. The model screen (run 04:03 UTC; `results/model.md`, `results/model.json`)
 
@@ -478,9 +484,36 @@ Compress, Crouch or his way — and none falls in the steer itself:**
   the 3 test-wave straight rides. That is what his line 1 costs a change that calms the straight ride.
 - 38 improvement lines (31 rides by the rule the other way round), almost all deep turns that now last or fall later.
 
-### 5.3 B, beside (`&deepPicture=on&deepScope=stance&slipShare=third`; from 05:26:38 UTC)
+### 5.3 B, beside (`&deepPicture=on&deepScope=stance&slipShare=third`; §0.11)
 
-(pending: B's full report, running)
+05:26:38–06:05:23 UTC, 38.7 min, exit 1. **17 regressed rides (22 lines), 34 improvement lines, 6 other changes**
+(`results/report-full-B.md`; each ride from its own rows in `results/regress-full-B.md`). Like C's, 118 of 227 ride
+lines are identical to the baseline (every standing-tall, Snap and Medium tall ride), and every regression is a marked
+ride.
+
+| ride | why (the standing rule) | what the rows say |
+| --- | --- | --- |
+| `big:s1:w6:compress:right` | balance fall 4.65 → 2.58 s | 0.58 s after the steer; the body at 52° in the steer (50° asked); the knees at 0 at tS 1.98 |
+| `big:s1:w11:crouch:left` | lasted, now falls at 2.92 s | 0.92 s after the steer; 42°; the knees at 0 at 2.37 s (C's too, falling at 2.93 s) |
+| `big:s1:w11:crouch:right` | balance fall 4.68 → 3.43 s | 1.43 s after the steer; 52°; the knees at 0 at 2.08 s |
+| `big:s1:w11:compress:left` | balance fall 3.77 → 2.67 s | 0.67 s after the steer; 51°; the knees at 0 at 2.03 s |
+| `big:s1:w11:compress:right` | lasted, now falls at 3.35 s; lowest 0.242 → 0.000 | 1.35 s after the steer; 50°; the knees at 0 at 2.02 s |
+| `big:s2:w6:crouch:right` | lasted, now falls at 3.93 s | 1.93 s after the steer; 44° (the knees at 0 at 0.63 s in both, as C's) |
+| `big:s2:w6:compress:right` | lasted, now falls at 2.60 s; lowest 0.265 → 0.000 | 0.60 s after the steer; 53°; the knees at 0 at 2.23 s |
+| `big:s2:w15:compress:left` | balance fall 2.55 → 1.77 s | **in the steer**, the design rail at the cap; the margin at 0.025 at 1.75 s |
+| `big:s2:w15:compress:right` | lasted, now falls at 4.15 s; lowest 0.187 → 0.000 | 2.15 s after the steer; 46°; the knees at 0 at 2.20 s |
+| `big:s3:w3:crouch:left`, `big:s3:w3:compress:left` | lasted, now fall at 4.25 and 3.45 s (whitewater); lowest 0.236 → 0.030, 0.350 → 0.019 | in whitewater, as C's (4.38 and 3.58 s) |
+| `med:s1:w6:hisway`, `med:s2:w11:hisway`, `med:s3:w5:hisway` | lasted, now fall at 4.33, 4.50, 4.52 s | C's, frame for frame (straight: no lean, so the share never acts) |
+| `tw-ride:compress:straight`, `tw-ride:hisway`, `tw-ride:crouch:straight` | balance falls 4.82 → 1.45, 4.82 → 1.45, 4.50 → 1.50 s | C's, the same |
+
+- **B against C:** B has 4 regressions C has not (`big:s1:w11:crouch:right`, `big:s1:w11:compress:left`,
+  `big:s2:w15:compress:left`, `big:s2:w15:compress:right`) and lacks 2 of C's (`big:s2:w12:crouch:left` and the null
+  floor's edge ride `big:s2:w16:crouch:left`); 11 are common.
+- **What B's own regressions have in common:** of the 8 Big deep turns that fall after the steer, on 5 the body reaches
+  the lean asked in the steer (50–53° against 50°; the other 3 at 42–46°, where the bench's median peak is 40°), and on 7
+  the knees' reserve is at 0 at tS 1.98–2.37, the release; the fall follows 0.6–2.2 s later. The faster turn leans the
+  body further, and the legs have nothing left when the stick centres.
+- 34 improvement lines (29 rides by the rule the other way round), almost all deep turns that now last or fall later.
 
 ### 5.4 None for A
 
@@ -492,7 +525,7 @@ the baseline and 25 against off.
 | line | A (`&slipShare=third`) | B (both; beside, §0.11) | C (the control) |
 | --- | --- | --- | --- |
 | the model screen (§0.3) | goes | **does not go** (rule 2, today's picture) | goes as the control (would not go by rule 2) |
-| 1. at most 1 regression (full report) | not run (fails 3) | (pending: B's full report, running) | **fails: 15 rides** |
+| 1. at most 1 regression (full report) | not run (fails 3) | **fails: 17 rides** (beside) | **fails: 15 rides** |
 | 2. falls no worse | meets (46, 22, 2) | meets (46, 22, 2) | meets (38, 22, 2) |
 | 3. no slower turn, no nudge | **fails** in Crouch (−0.004°, −0.90°) | meets in both | **fails** in Compress (−0.11°, −0.02°) |
 | 4. better where he feels | fails ((a) 44; (b) ×1) | meets ((a) 24; (b) ×7.7 / ×4.3) | meets ((a) 23; (b) ×7.7 / ×4.3) |
@@ -500,7 +533,7 @@ the baseline and 25 against off.
 
 **By the brief's rule nothing is served.** No arm passes, and no arm in the game meets lines 1–3: A and C fail line 3,
 and C fails line 1 by 15 rides. B is beside (it did not pass the registered screen), so it is never "the closest arm";
-it is the only configuration that meets lines 2, 3 and 4, and (pending: B's full report, running)
+it is the only configuration that meets lines 2, 3 and 4, and its full report counts 17 regressed rides, so it would fail line 1 even if it had passed the screen.
 
 ## 7. My predictions (§0.7) against the results
 
@@ -512,7 +545,7 @@ it is the only configuration that meets lines 2, 3 and 4, and (pending: B's full
 | 4 | C reproduces 3.6t: bench 38, `release0` 22, straight 2, line 3 fails in Compress, 4(a) 23, 9 screening regressions | **right** in every number (frame-identical) |
 | 5 | A: bench 43–48, `release0` 19–24, Compress +8 to +14° by tS 2.5, Crouch −2 to +3°, `course05` within ±0.6°, P(line 3) 0.35, 4(a) fails, the peak lean 36–42° | **right**: 46, 22, +13.7°, −0.9°, +0.17° / −0.004°, line 3 fails in Crouch, 4(a) 44, peak 41.5° |
 | 6 | B: bench 34–44, `release0` 19–25, line 3 at risk on `course05`, +5 to +15° by tS 2.5, P(line 3) 0.35, 4(a) 20–30 | bench **46, just above the range**; `release0` 22; line 3 **met** (+0.13° / +0.70° at +0.5 s); **+26.5° / +13.2° by tS 2.5, far above the range**; 4(a) 24 |
-| 7 | full reports: C 8–20 regressions; A or B 6–30; P(line 1) 0.03 | C 15; (pending: B's full report, running) |
+| 7 | full reports: C 8–20 regressions; A or B 6–30; P(line 1) 0.03 | C 15; B 17 (beside) — inside the range; line 1 fails for both — **right** |
 | 8 | the board's slip −0.8 to −1.1° under A and B; the ankle at its range near 4 % under B and C, 13 % under A; the ratio 0.27–0.41 | **right**: −1.01° / −0.90° (Compress), 4.2 % / 3.9 % / 13.0 %, the ratio 0.27–0.41 |
 
 ## 8. For Vicente
@@ -530,7 +563,7 @@ it is the only configuration that meets lines 2, 3 and 4, and (pending: B's full
 - **But more bots fall just after you let go of the stick:** 38 of 80, against 30 with the calm balance alone and 18
   today. When the stick centres, the body is still leaned about 40° in Compress (today about 25°).
 - **Part 2 alone, on today's balance (A):** Compress turns 14° further; Crouch turns the same. The falls are as today.
-- **The full test** (all 227 bot rides): the calm balance alone makes 15 rides worse. (pending: B's full report, running) Your rule is at most
+- **The full test** (all 227 bot rides): the calm balance alone makes 15 rides worse. Both parts together make 17 rides worse. Your rule is at most
   1.
 - **Our computer test before the game said no to B** (on the old board model it leans too far). The game said the
   opposite. We rode B anyway, beside, so you can see it, but by the rules it cannot be served.
@@ -561,7 +594,9 @@ it is the only configuration that meets lines 2, 3 and 4, and (pending: B's full
    B's gain comes from which.
 7. **C's full report is the price of the calm straight ride: 15 rides** (9 Big deep rides as 3.6t's, 3 Medium his-way
    straight rides falling at 4.3–4.5 s, 3 test-wave placed straight starts falling at 1.45–1.50 s instead of 4.5–4.8 s).
-   None falls in the steer.
+   None falls in the steer. **B's, beside, is 17 rides:** C's 6 straight ones, 7 of C's 9 Big ones, and 4 more deep turns
+   that the faster turn loses at the release (on 7 of its 8 late Big falls the knees' reserve is at 0 at tS 1.98–2.37).
+   His line 1 is out of reach of either; the gap is the calm straight ride's 15.
 8. **Amendments.** 1 fixed the runner's count (the shells carrying the string). 2 put the switch-off full report before
    the screening's read, as the brief's Q5 says. 3 left the mark's read-out `eOn` out of the identity reader, after its
    registered counts were read (reported beside); the `f` rows were identical.
@@ -584,7 +619,7 @@ it is the only configuration that meets lines 2, 3 and 4, and (pending: B's full
    third of the aim the board slips more, not less (Compress −1.01° / −0.90° against −0.78°).
 4. **The options:** add "3.6u, the turn on a calm entry: C (3.6t's picture under the entry mark only) leaves standing
    tall and Snap identical to today and costs 15 regressions in the full report; B (C with the aim's slip at a third)
-   meets lines 2–4 in the screening, beside, (pending: B's full report, running); A (the slip share alone) fails line 3 in Crouch; nothing
+   meets lines 2–4 in the screening, beside, 17 regressions in its full report; A (the slip share alone) fails line 3 in Crouch; nothing
    served".
 5. **The model screen** (if the page names it): closed on today's picture, the deep designs over-lean (82° at Compress
    8 m/s) where the game shows them better than today; their board is the deep picture.
