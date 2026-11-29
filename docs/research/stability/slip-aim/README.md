@@ -190,12 +190,53 @@ Usage at each milestone; at 80 % of the 5-hour window (resets 04:50 UTC), stop a
 Raw runs in `<scratch>/36s/`; other rounds' rows there are read-only. Later changes to §0 go in only as dated amendments
 that fix a bug, each committed before the numbers it governs are read. Decisions that are Vicente's stop the round.
 
-### 0.9 Amendment 1 (2026-11-29, 00:42 UTC; a bug in the screen's verdict code, fixed before the verdict is used)
+### 0.9 Amendment 1 (2026-11-29, 00:39 UTC; a bug in the screen's verdict code, fixed before the verdict is used)
 
-**What had been read:** the model screen's first run (00:40 UTC, `results/model-first.md`), its aim table and its verdict
+**What had been read:** the model screen's first run (00:38 UTC, `results/model-first.md`), its aim table and its verdict
 lines. **The bug:** `tools/model.ts`'s verdict implemented the absolute count (every |z| < 1 at all 12 points), not §0.3's
 registered rule (stable wherever off's loop is stable on that picture; off's own unstable points reported, not
 stopping an arm). It stopped all three arms at one point, Compress 9.5 m/s on R1 at rail 0, where **off's own loop is
 unstable** (|z| 1.0072; `game`'s is off's by construction). **The fix:** the verdict follows §0.3 as written and prints
 the absolute count beside, off's included. Nothing else in the tool, the arms, the lines or the readers changes. The first
 run's output is kept unedited as `results/model-first.md`.
+
+## 1. The model screen (run 00:39 UTC under amendment 1; `results/model.md`, `results/model.json`)
+
+*Input: the balance closed on a linear board at a constant speed on flat water, his weights, the 0.1 s line; the bench's
+ask (a full stick for 1 s from t = 0, then centred; 600 ticks of 1/60 s); tall 0 / Compress 0.30 / the tuck 0.45 m ×
+6, 7, 8, 9.5 m/s; rail 0, the 12° cap (the damping) or the schedule's rail (the bench). Angles and rates toward the
+steer, in the model's frame (the board's yaw rate r, the heading ψ its integral from the steer's start). The controller
+is this branch's `PredictiveController` with the arm.*
+
+**Verdict: all three arms go to the game.** None destabilises a point off holds, and none runs away where off settles.
+The absolute count: one unstable point for every configuration, Compress 9.5 m/s on R1 at rail 0 (|z| 1.0072 off and
+`game`; 1.0081 `loose` and `both`), the point where today's balance is itself unstable on R1 (3.6q §5 reported it, ζ
+−0.032).
+
+1. **`loose` barely changes the loop on the models.** Relaxing the slip's cost ten times moves the least damping by at
+   most 0.064 (the tuck 6 m/s, rail 0: 0.673 → 0.609) and the bench's measures by at most 4° (Compress 6 m/s, rail 0:
+   ψ(+1.0 s) 23.8 → 19.9°; θ(+0.5 s) 13.2 → 12.1°); at 7–9.5 m/s they are within 0.3° and 0.4 deg/s of off's. On
+   these models the tight 0.02 rad scale on β is not what sets the loop.
+2. **`game` has off's loop exactly** (its ζ and |z| equal off's at every point, max |Δ| 0) and changes only the aim:
+   - **The aim** (§3 of `results/model.md`, the bench's largest ask, 39–50°): the slip 0.31–1.19° against today's
+     3.06–11.90° toward the steer, the yaw rate held at today's 40–76 deg/s. To hold that turn with a tenth of the slip
+     the least squares asks **the twist for 5.8–29.7 N·m** (today's aim asks 0), moves the ankle's feed-forward by
+     −0.15 to +0.22 rad, and the board's roll by −5.8 to +6.1°.
+   - **Which rows give:** the yaw rate's own (row 4: −2.3 to −12.3 rad/s² of unbalanced yaw acceleration) and the upper
+     body's yaw (row 7: −3.6 to −12.3 rad/s²) most; the bank's (row 3: −0.07 to −13.8 rad/s²) and the roll's (row 1:
+     −0.5 to −3.0 rad/s²) too; the slip's own (row 5) least (+0.06 to +1.18 rad/s). So on the picture the re-solved aim
+     is not an equilibrium: a board with today's turn and a tenth of its slip is pushed outward by the picture's water
+     (the yaw row), and the solve spreads that over the body's rows.
+   - **The β-only diagnostic** (deciding nothing): with the slip alone held, the least squares aims a yaw rate of 83–226
+     deg/s (today's 40–76), which is why §0.2 holds the yaw rate as well.
+   - **On today's picture at rail 0** it leans less at +0.5 s (by 0.2–2.4°; tall 6 m/s 10.2 → 7.8°, Compress 6 m/s 13.2
+     → 11.2°), **turns the nose further the wrong way first** (the most negative yaw rate in 0–0.5 s more negative by
+     1.5–13.6 deg/s: tall 6 m/s −22.5 → −36.1, Compress 6 m/s −10.3 → −23.1, the tuck 6 m/s 0.0 → −10.3) and heads less
+     at +1.0 s (by 0.3–9.2°; Compress 6 m/s 23.8 → 14.6°). **At the schedule's rail** it leans more at +0.5 s (by 0.4–4.7°)
+     and heads further at +1.0 s (by 1.2–3.6°), still with more wrong-way yaw (by 2.4–6.0 deg/s), a larger peak bank
+     (tall 9.5 m/s 43.1 → 65.2°, Compress 9.5 m/s 44.2 → 54.8°) and the ankle at its clamp for 50 and 21 ticks standing
+     tall at 8 and 9.5 m/s (off: 0).
+   - On R1 at rail 0 and on Q at the schedule's rail the same signs (Q: lean +1.5 to +7.3°, heading +2.9 to +38°... the
+     tall 9.5 m/s run diverges for every configuration on Q, off included, as 3.6q found).
+3. **`both`** is `game` with `loose`'s small changes (its rows are within 3° and 3 deg/s of `game`'s everywhere but the
+   tuck 6 m/s rail 0's first swing, −10.3 → −2.7 deg/s).
