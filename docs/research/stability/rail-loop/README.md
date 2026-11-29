@@ -488,7 +488,7 @@ The hypothesis is neither confirmed nor refuted. A measurement that could settle
 - **3.6q's folder** `../rail-picture/` (from `1cac442e`, docs only): the probe this round's is built from and the frozen
   rail fits Q is read from.
 
-## 13. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 08:05 UTC)
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 07:40 UTC)
 
 ### Confirmed
 
