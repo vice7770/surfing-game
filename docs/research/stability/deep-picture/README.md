@@ -414,3 +414,90 @@ identical to the baselines).
   `tools/` (`controls.ts`, `dump.ts`, `swing.ts`), `results/`, `runs/scr-deep-rides.tar.gz` (the screening's ride lines).
 - **Raw rows:** `<scratch>/36t/` (`scr/deep`, `scr/off`, `twins/deep`, `ext/deep`, `quick`, `full`, `byte`, `bin`
   with `sha1.txt`).
+
+## 13. The coordinator's review
+
+*Claude coordinator (Opus 5.5), surfer track, 2026-11-29, 03:37 UTC. Checked with my own code, sharing nothing with the builder's readers:*
+- *`<scratch>/review36t/lines36t.py` (output `lines36t.out`), on my own `--reuse` measurement of the screening rows (`<scratch>/review36t/m/`, my build of `stability-report.ts`, unchanged from `a1f22e33` to `09b264be`);*
+- *my twin reader from the 3.6d review (`<scratch>/review36t/twins_mine_t.py`), which fits a damped sinusoid to the closed twins' Ω.*
+
+**The verdict stands.** The switch fails line 3 in Compress as registered, so it is not served. Line 1 was not read from a full report. The screening's 16 regressions, which I reproduce, would fail his line 1: no more regressions than the null-change floor of one ride (his choice, 2026-11-27).
+
+### 13.1 What I checked
+
+1. **The labels.** My measurement of the screening equals the builder's, 260 of 260 rides. This probe's own off run on Big equals my measurement of 3.6j's off rows byte for byte.
+2. **Line 2,** off against on:
+
+   | | off | on |
+   | --- | --- | --- |
+   | bench of 80 (before / during / after) | 47 (0 / 29 / 18) | 38 (0 / 8 / 30) |
+   | `release0` | 22 | 22 |
+   | straight deep | 2 | 2 |
+   | his way | 19 | 12 |
+   | standing tall | 15 | 16 |
+   | Snap | 22 | 22 |
+   | bench rides lasting | 9 | 16 |
+
+   The paired moves reproduce:
+   - 15 falls in the steer now fall after it, a median 0.53 s later;
+   - 7 steer falls now last;
+   - 5 of off's late falls now last;
+   - 3 rides that lasted now fall after the steer, and 2 now fall in whitewater.
+3. **Line 3:**
+
+   | | course at +0.5 s | course at +1.0 s |
+   | --- | --- | --- |
+   | Compress | −0.114° (31 pairs; 17 up, 14 down) | +2.909° (18) |
+   | Crouch | +0.629° (36) | +1.994° (16) |
+
+   `line4.py`'s cells are the builder's.
+4. **Regressions:**
+   - against the baseline, over the 152 baseline rides the screening carries: 16 rides (18 lines), and 44 improvements;
+   - against off, over all 260 rides: 24 rides and 74 improvements. The extra rides are `release0` and his way.
+5. **Line 4, by my own reader** (a damped sinusoid on Ω over 1/30–0.8 s):
+
+   | | off | on |
+   | --- | --- | --- |
+   | Compress: ζ (sets) | −0.034 (68) | +0.138 (83) |
+   | Compress: swing kept two periods after the kick | 0.86 | 0.12 |
+   | the tuck: ζ (sets) | +0.002 (61) | +0.160 (60) |
+   | the tuck: swing kept two periods after the kick | 0.58 | 0.11 |
+
+   - The builder's Prony reader gives 0.033 → 0.253 and 0.060 → 0.258.
+   - The two estimators differ, but they give the same answer: the swing dies far sooner.
+   - My fit puts the frequency at 1.75–1.77 Hz, where Prony keeps 2.3–2.6 Hz. With this much damping one mode's frequency is poorly fixed, so I quote neither.
+6. **The code** (`git diff f1f535d8 09b264be -- src`) is as §0.1 says:
+   - `deepPictureMultipliers` returns nothing shallower than 0.30 m;
+   - at f = 1 every multiplier is 1, which `multipliedPlantAt` turns into the shipped plant;
+   - online, `main.ts` pins it off;
+   - the gain lock's file is untouched.
+
+### 13.2 Corrections
+
+1. **Line 3's miss is the size of the noise.**
+   - Compress's −0.11° at +0.5 s has a standard error of 1.14° (31 pairs, sd 6.3°): it is a tenth of one standard error.
+   - It is no evidence of a slower turn. But the line as registered is the line, so the verdict stands.
+2. **Finding 2's cause is not supported.**
+   - The design's rail (`sRail`, the schedule's rail) follows the lean asked, not the board's rail.
+     - It sits at the 12° cap from about tS 1.2 until the ask eases.
+     - It then falls to 0 at about tS 2.5–2.8, while the board is still on its rail.
+   - **At the cap the deep design is mostly today's.** 12° lies between two knots: the 10° knot keeps 1/6 of R1's departure, and the 15° knot is today's. So in the steer, and for half a second after it, the deep balance is about 90 % today's.
+   - **13 of the 22 Big falls after the steer come while the design's rail is still at the cap.** 9 of those 13 are off's falls in the steer, now 0.03–0.25 s after tS 2.0.
+   - **The late falls are not new.** With the stick centred and R1's design in use, they number 9 against off's 8 on Big. Both are of one kind: the board capsizes onto its rail, at 55–102° at the fall.
+   - So the falls "after the steer" are mostly the steer's falls coming a little later, not a new failure at the release.
+3. **Where the gain comes from.** The deep balance differs from today's mostly while riding straight. The board then enters the steer calm instead of swinging, and fewer rides fall in it. The turn itself runs on about today's design, which is why line 3 barely moves.
+
+### 13.3 The findings I endorse
+
+- **The validated picture works in the game where it was validated: riding straight.** It is the first prediction from the measured board on this track that the game confirms (3.6d's S0: +0.25 / +0.23).
+- **Fewer falls in the deep turns:** 38 of 80 against 47, and 16 rides to the end against 9.
+- **The feet and the ankle are worked about a third as much in Compress.**
+- **The turn is no faster at the start.** It is further round by tS 2.5 on rides standing in both: +2.6° in Compress and +6.5° in Crouch.
+
+### 13.4 What it means for the plan
+
+- **His line 1 has not been met by any change of this size.** Calming the straight ride changes every deep ride from the stand: 16 rides worse, 44 better. Since 3.6h, every arm that changed the deep rides' paths has had 13 or more regressions, against a null-change floor of one ride.
+- That line is his. The coordinator puts it to him, with this switch as the closest so far.
+- **Meanwhile 3.6u builds the turn on this calm entry,** with the aim's slip at the share the board really makes (3.6s's review, §11.2).
+
+— Claude coordinator (Opus 5.5)
