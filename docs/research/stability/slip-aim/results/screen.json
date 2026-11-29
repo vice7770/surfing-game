@@ -1,0 +1,727 @@
+{
+ "off": {
+  "counts": {
+   "bench:rides": 80,
+   "bench:balance": 47,
+   "bench:during": 29,
+   "hisway:rides": 36,
+   "hisway:balance": 19,
+   "hisway:during": 12,
+   "release0:rides": 36,
+   "release0:balance": 22,
+   "release0:during": 15,
+   "straight:rides": 36,
+   "tall:rides": 36,
+   "tall:balance": 15,
+   "tall:after": 14,
+   "tall:during": 1,
+   "snap:rides": 36,
+   "snap:balance": 22,
+   "snap:after": 17,
+   "snap:during": 5,
+   "bench:after": 18,
+   "hisway:after": 7,
+   "release0:after": 7,
+   "straight:balance": 2,
+   "straight:after": 2
+  },
+  "course05": [
+   0.0,
+   71
+  ],
+  "course10": [
+   0.0,
+   35
+  ],
+  "during": 44,
+  "line2": true,
+  "line3course": true,
+  "line4a": false,
+  "regressions": [],
+  "slip": {
+   "Compress": {
+    "beta": [
+     -0.7810411195972478,
+     22
+    ],
+    "rSlip": [
+     -2.492467921993653,
+     22
+    ],
+    "pSlip": [
+     -0.34340429850825244,
+     22
+    ]
+   },
+   "Crouch": {
+    "beta": [
+     -0.6018959004662023,
+     23
+    ],
+    "rSlip": [
+     -2.1927655321847492,
+     23
+    ],
+    "pSlip": [
+     -0.2764197515795931,
+     23
+    ]
+   },
+   "hisway": {
+    "beta": [
+     -0.7810411195972478,
+     22
+    ],
+    "rSlip": [
+     -2.492467921993653,
+     22
+    ],
+    "pSlip": [
+     -0.34340429850825244,
+     22
+    ]
+   },
+   "tall": {
+    "beta": [
+     -0.7316546487778194,
+     26
+    ],
+    "rSlip": [
+     -2.4405274295244075,
+     26
+    ],
+    "pSlip": [
+     -0.13708015248504946,
+     26
+    ]
+   },
+   "Snap": {
+    "beta": [
+     -1.1089784958820714,
+     28
+    ],
+    "rSlip": [
+     -2.552585380252152,
+     28
+    ],
+    "pSlip": [
+     -0.1625707350835035,
+     28
+    ]
+   },
+   "release0": {
+    "beta": [
+     -0.268388377964368,
+     11
+    ],
+    "rSlip": [
+     -2.5602183129272365,
+     11
+    ],
+    "pSlip": [
+     -0.23785844640686446,
+     11
+    ]
+   }
+  },
+  "limits": {
+   "Compress": [
+    0.13477246207701282,
+    0.050758459743290546
+   ],
+   "Crouch": [
+    0.14596451058958215,
+    0.019461934745277618
+   ],
+   "hisway": [
+    0.12216404886561955,
+    0.05410122164048865
+   ],
+   "release0": [
+    0.1293874741913283,
+    0.08121128699242945
+   ],
+   "tall": [
+    0.044518642181413465,
+    0.07345575959933222
+   ],
+   "Snap": [
+    0.08712121212121213,
+    0.025974025974025976
+   ]
+  },
+  "swing": {
+   "compress:straight": [
+    1.0,
+    13
+   ],
+   "crouch:straight": [
+    1.0,
+    13
+   ]
+  }
+ },
+ "both": {
+  "counts": {
+   "bench:rides": 80,
+   "bench:balance": 44,
+   "bench:during": 25,
+   "bench:after": 19,
+   "hisway:rides": 36,
+   "hisway:balance": 19,
+   "hisway:during": 13,
+   "hisway:after": 6,
+   "release0:rides": 36,
+   "release0:balance": 22,
+   "release0:during": 18,
+   "straight:rides": 36,
+   "tall:rides": 36,
+   "tall:balance": 22,
+   "tall:during": 3,
+   "snap:rides": 36,
+   "snap:balance": 22,
+   "snap:after": 14,
+   "snap:during": 8,
+   "release0:after": 4,
+   "straight:balance": 2,
+   "straight:after": 2,
+   "tall:after": 19
+  },
+  "course05": [
+   0.026617647058823538,
+   68
+  ],
+  "course10": [
+   3.03625,
+   32
+  ],
+  "during": 43,
+  "line2": true,
+  "line3course": true,
+  "line4a": false,
+  "regressions": [
+   "big:s1:w5:none:left (sooner 2.17->1.82)",
+   "big:s1:w6:none:left (sooner 3.15->2.28)",
+   "big:s1:w6:none:right (sooner 4.32->2.37)",
+   "big:s1:w6:compress:left (sooner 4.77->2.72)",
+   "big:s1:w6:compress:right (sooner 4.65->2.78)",
+   "big:s1:w6:snap:left (sooner 2.25->1.95)",
+   "big:s1:w9:none:left (sooner 2.95->2.20)",
+   "big:s1:w9:none:right (sooner 3.48->2.17)",
+   "big:s1:w9:snap:right (sooner 2.95->2.13)",
+   "big:s1:w11:none:left (sooner 3.60->2.28)",
+   "big:s1:w11:none:right (sooner 3.77->2.32)",
+   "big:s1:w11:crouch:left (lasted; now falls 4.13 balance)",
+   "big:s1:w11:crouch:right (sooner 4.68->3.75)",
+   "big:s1:w11:compress:left (sooner 3.77->1.92)",
+   "big:s1:w11:compress:right (lasted; now falls 1.97 balance)",
+   "big:s2:w6:none:left (sooner 3.05->2.25)",
+   "big:s2:w6:none:right (sooner 3.67->2.23)",
+   "big:s2:w6:compress:left (sooner 4.28->2.47)",
+   "big:s2:w6:compress:right (reserve 0.265->0.010)",
+   "big:s2:w10:none:left (sooner 2.48->2.07)",
+   "big:s2:w15:none:left (lasted; now falls 2.27 balance)",
+   "big:s2:w15:none:right (lasted; now falls 2.25 balance)",
+   "big:s2:w15:compress:right (lasted; now falls 1.68 balance)",
+   "big:s2:w16:crouch:left (reserve 0.160->0.000)",
+   "big:s3:w3:compress:left (lasted; now falls 4.87 whitewater)",
+   "big:s3:w6:none:left (lasted; now falls 2.65 balance)",
+   "big:s3:w6:snap:left (sooner 2.37->1.97)",
+   "big:s3:w6:snap:right (sooner 2.37->2.02)",
+   "big:s3:w7:none:left (lasted; now falls 2.20 balance)",
+   "big:s3:w7:none:right (lasted; now falls 1.97 balance)",
+   "big:s3:w9:none:left (lasted; now falls 2.32 balance)",
+   "big:s3:w9:none:right (lasted; now falls 2.28 balance)",
+   "big:s3:w13:compress:right (sooner 1.90->1.60)",
+   "tw-catch:crouch:right (sooner 3.30->2.92)"
+  ],
+  "slip": {
+   "Compress": {
+    "beta": [
+     -0.9175564104299238,
+     20
+    ],
+    "rSlip": [
+     -0.24370024935239287,
+     20
+    ],
+    "pSlip": [
+     -0.095579947491427,
+     20
+    ]
+   },
+   "Crouch": {
+    "beta": [
+     -0.637391881434981,
+     23
+    ],
+    "rSlip": [
+     -0.21917005780220605,
+     23
+    ],
+    "pSlip": [
+     -0.1719647652683187,
+     23
+    ]
+   },
+   "hisway": {
+    "beta": [
+     -0.9175564104299238,
+     20
+    ],
+    "rSlip": [
+     -0.24370024935239287,
+     20
+    ],
+    "pSlip": [
+     -0.095579947491427,
+     20
+    ]
+   },
+   "tall": {
+    "beta": [
+     -1.4064659367276355,
+     26
+    ],
+    "rSlip": [
+     -0.2398083712509456,
+     26
+    ],
+    "pSlip": [
+     -0.11772352071280912,
+     26
+    ]
+   },
+   "Snap": {
+    "beta": [
+     -1.0863173923044351,
+     28
+    ],
+    "rSlip": [
+     -0.2670033147726604,
+     28
+    ],
+    "pSlip": [
+     -0.06077260574217645,
+     28
+    ]
+   },
+   "release0": {
+    "beta": [
+     -0.7532501754125546,
+     9
+    ],
+    "rSlip": [
+     -0.2478652788548667,
+     9
+    ],
+    "pSlip": [
+     -0.11537127985171225,
+     9
+    ]
+   }
+  },
+  "limits": {
+   "Compress": [
+    0.12095808383233533,
+    0.02874251497005988
+   ],
+   "Crouch": [
+    0.14132278123233466,
+    0.027133973996608253
+   ],
+   "hisway": [
+    0.13157894736842105,
+    0.025146198830409357
+   ],
+   "release0": [
+    0.16751269035532995,
+    0.05583756345177665
+   ],
+   "tall": [
+    0.07293986636971046,
+    0.06291759465478843
+   ],
+   "Snap": [
+    0.0991869918699187,
+    0.013008130081300813
+   ]
+  },
+  "swing": {
+   "compress:straight": [
+    1.0194533875659875,
+    13
+   ],
+   "crouch:straight": [
+    0.9441196516898164,
+    13
+   ]
+  }
+ },
+ "loose": {
+  "counts": {
+   "bench:rides": 80,
+   "bench:balance": 46,
+   "bench:during": 26,
+   "hisway:rides": 36,
+   "hisway:balance": 18,
+   "hisway:during": 12,
+   "release0:rides": 36,
+   "release0:balance": 21,
+   "release0:during": 14,
+   "straight:rides": 36,
+   "tall:rides": 36,
+   "tall:balance": 15,
+   "tall:after": 14,
+   "tall:during": 1,
+   "snap:rides": 36,
+   "snap:balance": 22,
+   "snap:after": 17,
+   "snap:during": 5,
+   "bench:after": 20,
+   "hisway:after": 6,
+   "release0:after": 7,
+   "straight:balance": 2,
+   "straight:after": 2
+  },
+  "course05": [
+   -0.08838235294117647,
+   68
+  ],
+  "course10": [
+   0.18600000000000005,
+   35
+  ],
+  "during": 40,
+  "line2": true,
+  "line3course": false,
+  "line4a": false,
+  "regressions": [
+   "big:s1:w6:crouch:left (sooner 4.87->4.52)",
+   "big:s1:w6:snap:left (sooner 2.25->1.90)",
+   "big:s2:w16:crouch:left (reserve 0.160->0.000)",
+   "big:s3:w6:none:left (lasted; now falls 2.65 balance)",
+   "tw-catch:compress:left (sooner 3.65->3.15)",
+   "tw-catch:compress:right (sooner 3.10->2.45)"
+  ],
+  "slip": {
+   "Compress": {
+    "beta": [
+     -0.7989423140138134,
+     23
+    ],
+    "rSlip": [
+     -2.6171717831284456,
+     23
+    ],
+    "pSlip": [
+     -0.28989190297686135,
+     23
+    ]
+   },
+   "Crouch": {
+    "beta": [
+     -0.5900562258539936,
+     24
+    ],
+    "rSlip": [
+     -2.223299099975104,
+     24
+    ],
+    "pSlip": [
+     -0.3148427995452358,
+     24
+    ]
+   },
+   "hisway": {
+    "beta": [
+     -0.7989423140138134,
+     23
+    ],
+    "rSlip": [
+     -2.6171717831284456,
+     23
+    ],
+    "pSlip": [
+     -0.28989190297686135,
+     23
+    ]
+   },
+   "tall": {
+    "beta": [
+     -0.7451621287980285,
+     26
+    ],
+    "rSlip": [
+     -2.4419971908249605,
+     26
+    ],
+    "pSlip": [
+     -0.11204376517846878,
+     26
+    ]
+   },
+   "Snap": {
+    "beta": [
+     -1.0242940882013114,
+     28
+    ],
+    "rSlip": [
+     -2.599689984374451,
+     28
+    ],
+    "pSlip": [
+     -0.11300409226552502,
+     28
+    ]
+   },
+   "release0": {
+    "beta": [
+     -0.2788062453523554,
+     12
+    ],
+    "rSlip": [
+     -2.5603708940792007,
+     12
+    ],
+    "pSlip": [
+     -0.24338624356945274,
+     12
+    ]
+   }
+  },
+  "limits": {
+   "Compress": [
+    0.1360981308411215,
+    0.026285046728971962
+   ],
+   "Crouch": [
+    0.14124293785310735,
+    0.01807909604519774
+   ],
+   "hisway": [
+    0.14505996573386637,
+    0.022844089091947458
+   ],
+   "release0": [
+    0.1547375596455351,
+    0.053169734151329244
+   ],
+   "tall": [
+    0.051466519092418374,
+    0.06087437742114001
+   ],
+   "Snap": [
+    0.08952794357026587,
+    0.012479652740097666
+   ]
+  },
+  "swing": {
+   "compress:straight": [
+    1.0194533875659875,
+    13
+   ],
+   "crouch:straight": [
+    0.9441196516898164,
+    13
+   ]
+  }
+ },
+ "game": {
+  "counts": {
+   "bench:rides": 80,
+   "bench:balance": 45,
+   "bench:during": 26,
+   "hisway:rides": 36,
+   "hisway:balance": 20,
+   "hisway:during": 13,
+   "release0:rides": 36,
+   "release0:balance": 22,
+   "release0:during": 18,
+   "straight:rides": 36,
+   "tall:rides": 36,
+   "tall:balance": 22,
+   "tall:during": 2,
+   "snap:rides": 36,
+   "snap:balance": 22,
+   "snap:after": 16,
+   "snap:during": 6,
+   "bench:after": 19,
+   "hisway:after": 7,
+   "release0:after": 4,
+   "straight:balance": 2,
+   "straight:after": 2,
+   "tall:after": 20
+  },
+  "course05": [
+   0.10281690140845073,
+   71
+  ],
+  "course10": [
+   3.2457575757575756,
+   33
+  ],
+  "during": 44,
+  "line2": true,
+  "line3course": true,
+  "line4a": false,
+  "regressions": [
+   "big:s1:w5:none:left (sooner 2.17->1.82)",
+   "big:s1:w6:none:left (sooner 3.15->2.28)",
+   "big:s1:w6:none:right (sooner 4.32->2.37)",
+   "big:s1:w6:compress:left (sooner 4.77->2.70)",
+   "big:s1:w6:compress:right (sooner 4.65->2.85)",
+   "big:s1:w9:none:left (sooner 2.95->2.22)",
+   "big:s1:w9:none:right (sooner 3.48->2.18)",
+   "big:s1:w9:snap:right (sooner 2.95->2.15)",
+   "big:s1:w11:none:left (sooner 3.60->2.28)",
+   "big:s1:w11:none:right (sooner 3.77->2.30)",
+   "big:s1:w11:crouch:left (lasted; now falls 4.32 balance)",
+   "big:s1:w11:crouch:right (sooner 4.68->4.08)",
+   "big:s1:w11:compress:left (sooner 3.77->2.23)",
+   "big:s1:w11:compress:right (lasted; now falls 1.92 balance)",
+   "big:s2:w6:none:left (sooner 3.05->2.25)",
+   "big:s2:w6:none:right (sooner 3.67->2.23)",
+   "big:s2:w6:compress:left (sooner 4.28->2.48)",
+   "big:s2:w6:compress:right (reserve 0.265->0.004)",
+   "big:s2:w10:none:left (sooner 2.48->2.08)",
+   "big:s2:w15:none:left (lasted; now falls 2.27 balance)",
+   "big:s2:w15:none:right (lasted; now falls 2.25 balance)",
+   "big:s2:w15:compress:right (lasted; now falls 1.67 balance)",
+   "big:s2:w15:snap:right (sooner 2.98->2.58)",
+   "big:s2:w16:crouch:left (reserve 0.160->0.045)",
+   "big:s3:w3:compress:left (reserve 0.350->0.119)",
+   "big:s3:w6:none:left (lasted; now falls 2.77 balance)",
+   "big:s3:w6:snap:right (sooner 2.37->2.05)",
+   "big:s3:w7:none:left (lasted; now falls 2.17 balance)",
+   "big:s3:w7:none:right (lasted; now falls 2.32 balance)",
+   "big:s3:w9:none:left (lasted; now falls 2.32 balance)",
+   "big:s3:w9:none:right (lasted; now falls 2.28 balance)",
+   "big:s3:w9:snap:left (sooner 3.68->3.10)",
+   "tw-catch:crouch:right (sooner 3.30->2.95)",
+   "tw-catch:compress:left (sooner 3.65->3.30)"
+  ],
+  "slip": {
+   "Compress": {
+    "beta": [
+     -1.0352263720444923,
+     21
+    ],
+    "rSlip": [
+     -0.23139523336570395,
+     21
+    ],
+    "pSlip": [
+     -0.06115203458639759,
+     21
+    ]
+   },
+   "Crouch": {
+    "beta": [
+     -0.6176360475467855,
+     23
+    ],
+    "rSlip": [
+     -0.2151992111698646,
+     23
+    ],
+    "pSlip": [
+     -0.06492359155086747,
+     23
+    ]
+   },
+   "hisway": {
+    "beta": [
+     -1.0352263720444923,
+     21
+    ],
+    "rSlip": [
+     -0.23139523336570395,
+     21
+    ],
+    "pSlip": [
+     -0.06115203458639759,
+     21
+    ]
+   },
+   "tall": {
+    "beta": [
+     -1.355671478815641,
+     26
+    ],
+    "rSlip": [
+     -0.23954368966080364,
+     26
+    ],
+    "pSlip": [
+     -0.11011937432308373,
+     26
+    ]
+   },
+   "Snap": {
+    "beta": [
+     -1.2069636205526235,
+     28
+    ],
+    "rSlip": [
+     -0.27117761711806465,
+     28
+    ],
+    "pSlip": [
+     -0.08775284472118872,
+     28
+    ]
+   },
+   "release0": {
+    "beta": [
+     -0.7556017934934394,
+     9
+    ],
+    "rSlip": [
+     -0.2473284423120376,
+     9
+    ],
+    "pSlip": [
+     -0.11653050029195965,
+     9
+    ]
+   }
+  },
+  "limits": {
+   "Compress": [
+    0.1284296555750146,
+    0.05253940455341506
+   ],
+   "Crouch": [
+    0.14697569248162803,
+    0.026568682871678916
+   ],
+   "hisway": [
+    0.11583236321303841,
+    0.05587892898719441
+   ],
+   "release0": [
+    0.1469090909090909,
+    0.08072727272727273
+   ],
+   "tall": [
+    0.0621152770005596,
+    0.07498601007274762
+   ],
+   "Snap": [
+    0.09983810037776579,
+    0.028602266594711278
+   ]
+  },
+  "swing": {
+   "compress:straight": [
+    1.0,
+    13
+   ],
+   "crouch:straight": [
+    1.0,
+    13
+   ]
+  }
+ }
+}

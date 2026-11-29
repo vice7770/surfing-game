@@ -243,7 +243,75 @@ The absolute count: one unstable point for every configuration, Compress 9.5 m/s
 3. **`both`** is `game` with `loose`'s small changes (its rows are within 3° and 3 deg/s of `game`'s everywhere but the
    tuck 6 m/s rail 0's first swing, −10.3 → −2.7 deg/s).
 
-## 2. Status at the hand-back (2026-11-29, about 00:57 UTC)
+### 0.10 Amendment 2 (2026-11-29, 02:08 UTC; line 4(b) for `game` settled without the twin run — a deviation from §0.5's run rule, stated here before any twin is run)
+
+**What had been read:** the screening (§2 below). §0.5 calls for the closed twins only for an arm meeting lines 2 and 3
+and not 4(a): that is `game` alone. **But `game` cannot change a straight ride:** with no lean asked its reference is
+the shipped one exactly (the held yaw rate and slip are 0 × 0.1 = 0), and its gains, filter and prediction are off's.
+On the screening's 36 straight deep rides (`compress|crouch:straight`, Big 1–3) every `f` and `o` row of `game` is
+identical to off's in every field (36 of 36; `loose` and `both`: 0 of 36). A kicked twin on a straight ride asks no lean
+either, so `game`'s closed twins are off's, their Prony ζ ratio is exactly 1, and **line 4(b) is not met (it needs 2)**.
+The twin run (about 40 min of three processes) is therefore not made; the machine and the usage go to the full reports.
+The coordinator may ask for it.
+
+## 2. The screening (Big seeds 1–3 + the test wave's eight; his address; read 02:05 UTC)
+
+*Input: Canyon Big organic seeds 1–3, `PERIODS=12`, `HOLD=5`, the steer ±1 from tS 1.0 s for 1.0 s (tS = seconds after
+the first standing frame); the test wave's eight deep turns; this round's slip probe for every configuration (off
+included). Labels by the benchmark's own `measure` (`--reuse`). `results/screen.md`, `results/line4.md`,
+`results/screen.json`; ride lines in `runs/rides-<config>.jsonl`. All 44 processes exited 0.*
+
+**Off reproduces 3.6j's off exactly:** 260 of 260 shared rides identical in every `rides.jsonl` field, and every `f` row
+and shared `o` field identical (`results/same-off.txt`).
+
+| line | off | `loose` | `game` | `both` |
+| --- | --- | --- | --- | --- |
+| 2. bench of 80 (≤ 47): during / after | 47: 29 / 18 | 46: 26 / 20 | 45: 26 / 19 | 44: 25 / 19 |
+| 2. `release0` of 36 (≤ 22): during / after | 22: 15 / 7 | 21: 14 / 7 | 22: 18 / 4 | 22: 18 / 4 |
+| 2. straight of 36 (≤ 2) | 2 | 2 | 2 | 2 |
+| **line 2** | | **meets** | **meets** | **meets** |
+| 3. course +0.5 / +1.0 s, paired mean over the 80 (n) | 0 / 0 | **−0.09°** (68) / +0.19° (35) | +0.10° (71) / +3.25° (33) | +0.03° (68) / +3.04° (32) |
+| 3. `line4.py` (a) heading tS 1.0 → 2.5, paired: tall / Compress / Crouch (n) | | **−1.80** (20) / +0.15 (16) / +0.82 (11) | +17.77 (6) / +14.78 (12) / +0.34 (11) | +19.52 (6) / +14.75 (12) / **−0.61** (11) |
+| 3. `line4.py` (b) the largest in 1.0–3.0 s, paired (n) | | **−1.02** (17) / **−0.23** (12) / +1.59 (8) | +8.47 (4) / +11.24 (5) / +3.30 (8) | +10.63 (4) / +8.02 (6) / +6.00 (8) |
+| **line 3** | | **fails** (course +0.5 s; tall; Compress (b)) | **meets** | **fails** (Crouch (a)) |
+| 4(a). during the steer, bench + `release0` (≤ 33) | 44 | 40: fails | 44: fails | 43: fails |
+| 4(b). closed twins ζ twice off's | | not run (fails 2–3) | **fails by construction** (amendment 2) | not run (fails 3) |
+| screening regressions (benchmark's rule, 260 rides) | 0 | 6 | **34** | **34** |
+| beside: `hisway` of 36 (during / after) | 19 (12 / 7) | 18 (12 / 6) | 20 (13 / 7) | 19 (13 / 6) |
+| beside: tall `none:left|right` of 36 (during / after) | 15 (1 / 14) | 15 (1 / 14) | **22 (2 / 20)** | **22 (3 / 19)** |
+| beside: Snap of 36 (during / after) | 22 (5 / 17) | 22 (5 / 17) | 22 (6 / 16) | 22 (8 / 14) |
+| beside: straight swing ratio to off, Compress / Crouch (n 13 / 13) | 1.00 / 1.00 | 1.02 / 0.94 | 1.00 / 1.00 (identical) | 1.02 / 0.94 |
+
+**The board's slip in the steer** (tS 1.25–2.0 s with a lean asked; per ride the mean of β × sign(ask), the median over
+rides, degrees toward the steer, rides in brackets; the aim's slip `rSlip` and the estimate's `pSlip` beside):
+
+| configuration | Compress: board / aim / estimate | Crouch | tall | `release0` | Snap | ankle at its range in the steer: Compress / Crouch / tall | twist at 100 N·m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| off | −0.78 / −2.49 / −0.34 (22) | −0.60 / −2.19 / −0.28 (23) | −0.73 / −2.44 / −0.14 (26) | −0.27 (11) | −1.11 (28) | 13 / 15 / 4 % | 5 / 2 / 7 % |
+| `loose` | −0.80 / −2.62 / −0.29 (23) | −0.59 / −2.22 / −0.31 (24) | −0.75 / −2.44 / −0.11 (26) | −0.28 (12) | −1.02 (28) | 14 / 14 / 5 % | 3 / 2 / 6 % |
+| `game` | **−1.04** / −0.23 / −0.06 (21) | −0.62 / −0.22 / −0.06 (23) | **−1.36** / −0.24 / −0.11 (26) | −0.76 (9) | −1.21 (28) | 13 / 15 / 6 % | 5 / 3 / 7 % |
+| `both` | −0.92 / −0.24 / −0.10 (20) | −0.64 / −0.22 / −0.17 (23) | **−1.41** / −0.24 / −0.12 (26) | −0.75 (9) | −1.09 (28) | 12 / 14 / 7 % | 3 / 3 / 6 % |
+
+1. **This probe reads off's board slipping 0.60–0.78° toward the outside of the steer**, the sign of today's aim, as
+   3.6q measured (0.53–0.69°). The aim during the steer asks 2.2–2.5° (the eased ask, not the bench's full 3–12°), and
+   the estimate holds only 0.14–0.34°.
+2. **`game` brings the aim down to 0.22–0.24°, and the board slips more, not less:** −1.04° in Compress, −1.36° standing
+   tall (off −0.78, −0.73). The water sets the slip; asking less of it does not make the board slip less.
+3. **`loose` changes almost nothing** (the board's slip within 0.02°, the falls within 3, the turn −0.09° at +0.5 s): the
+   tight slip cost was not what drives the falls on these rides.
+4. **`game` and `both` turn faster but over-lean standing tall.** On the steer's frames the body's peak bank (median,
+   rides with at least 50 steer frames, toward the steer) standing tall is 60.5° (`game`) and 59.7° (`both`) against off's
+   36.4°, with 50° asked; at the release (tS 2.0) 57° against 36°. Compress 43.1° (`game`) against 30.7°. The heading by
+   tS 2.5 is +15 to +20° further round standing tall and in Compress. **Then the tall rides fall after the steer:** 20
+   (`game`) and 19 (`both`) after against 14, and most of the 34 screening regressions are tall and Compress rides that
+   fall 0.4–2.3 s sooner just after the release (tS 1.8–2.8), or that lasted and now fall at 1.7–2.8 s. The model screen
+   foresaw it: at the schedule's rail `game`'s peak bank rose to 65° (tall 9.5 m/s) and the ankle clamped.
+
+**By §0.5:** no arm meets lines 2 and 3 with at most 3 screening regressions. The only arm meeting line 3 is `game`, so
+its full report runs, **labelled "closest, not passing"** (started 02:07 UTC, `--jobs 2`), beside the switch-off full
+report (started 02:04 UTC).
+
+## 3. Status (the first hand-back, 2026-11-29, about 00:57 UTC)
 
 - **The switch-off quick report** (`npm run report:stability -- --mode quick --jobs 2`, this branch's final `src`, no
   switch), 00:33:24–00:54 UTC, 20.5 min, exit 0: **26 of 26 ride lines identical to `baseline-quick.json`** in every

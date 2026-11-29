@@ -1,0 +1,2 @@
+rides.jsonl: 260 of 260 shared rides identical (this dir 260, the other 260)
+f and o rows (shared o fields): 260 of 260 rides identical
