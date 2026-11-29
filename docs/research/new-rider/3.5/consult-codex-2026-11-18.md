@@ -6581,7 +6581,7 @@ recommendation on each, at about 21:15 UTC.*
   - It adds the side session's new balance-loop diagram ("Add it now"): the loop as the game runs it, what real
     surfers do differently, and where 3.6x's planned turn enters.
   - The sources are in `docs/research/new-rider/surfer-movement-sources.md` (`7dae42f8`). I spot-checked ten of the
-    diagram's constants and seven function lines against `claude/turn-entry` `a1f22e33`; all match.
+    diagram's constants and six function lines (`steadyTurn`, `tick`, `setAnkle`, `prepareBank`, `predictiveBank`, `coupleStanding`) against `claude/turn-entry` `a1f22e33`; all match.
 - **3.6z's builder has both rules.** Its Part D reports by rule 9.
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-29
