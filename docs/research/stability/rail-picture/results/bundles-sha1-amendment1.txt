@@ -1,0 +1,15 @@
+b6a65e1f850993885fc7653bcda8c54e91db8e16  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/designs.mjs
+cc5806f72dd05e5c3885c93001e023263caf3632  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/fit.mjs
+eb0f6348d275c7623e8547acb299f4aeff2708f7  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/gate.mjs
+d018ef1fe57e10f141f09e7b7d8d4472e361b0e6  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/heldout.mjs
+c2d3e43742d5bc6f11add933adf302f41c97f3f5  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/known.mjs
+7e46fec9ab516acf2a8cea3d7c130a9307cef8a9  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/offrail.mjs
+115e173e4c381cd623290ee30de10e23ea725a08  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/pilot.mjs
+f87c1e536429250396d261b995420fc0943e4ef9  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/prep.mjs
+e7e70af461852d96fd6b7733cc84d6fdb4b11f2c  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/rail-probe.mjs
+23dd66b299e157b0e251c7d11fe2d8ac54d5e3da  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/railLib.mjs
+f407313e6f5a7a69f701839ab4b93afa7650af42  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/sets.mjs
+7e4e9b25f9a66c15d8e200a108a4aed2fc5654f3  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/slip.mjs
+3419b787d49f3b8fa70508647e1efac6be71d7e5  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/auto.sh
+7df0873b68d95d330a9c239a5b405ff99532bcc4  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/auto2.sh
+1a7a656f45e4809547607a939a14824d4255738d  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36q/bin/run.sh

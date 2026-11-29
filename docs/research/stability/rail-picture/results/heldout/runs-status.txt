@@ -1,0 +1,6 @@
+seed 8 compress: exit 0 in 1588 s, done 23:55:07
+seed 8 crouch: exit 0 in 1599 s, done 23:55:53
+seed 8 none: exit 0 in 1624 s, done 00:00:05
+seed 9 compress: exit 0 in 1408 s, done 00:04:29
+seed 9 crouch: exit 0 in 1321 s, done 00:17:14
+seed 9 none: exit 0 in 1328 s, done 00:18:06

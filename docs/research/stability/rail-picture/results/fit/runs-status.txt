@@ -1,0 +1,8 @@
+seed 2 compress: start 21:53:20 with 5 game processes running
+seed 2 compress: exit 0 in 4104 s, done 23:01:44
+all done 23:01:44
+seed 2 crouch: exit 0 in 1880 s, done 23:12:59
+seed 3 compress: exit 0 in 1592 s, done 23:28:32
+seed 3 crouch: exit 0 in 1614 s, done 23:29:09
+seed 2 none: exit 0 in 1871 s, done 23:32:56
+seed 3 none: exit 0 in 1673 s, done 23:40:59
