@@ -164,3 +164,35 @@ Raw runs in `<scratch>/36r/`; tools in `tools/`, bundled with `npx rolldown <fil
 only in Part 1 (at most 4 at once); game processes in Part 2 under the brief's counts. At 80 % of the 5-hour window, stop
 at a clean pushed commit. Later changes to §0 go in only as dated amendments that fix a bug, each committed before the
 numbers it governs are read.
+
+### 0.9 Amendment 1 (2026-11-29, about 00:28 UTC; registered before any number of the arm `rail` is computed): the arm `rail`, scoped to Compress
+
+**Why.** The coordinator's word (about 00:26 UTC): 3.6q's rail picture Q passes its bar in Compress only (on the rail,
+fresh Big seeds 8–9: 0.489 of today's error, better on 23 of 27; the tuck 0.794 and standing tall 0.741 fail; at the
+turn's entry Q is worse than R1 in every stance), so the brief's Q3b arm is added, scoped to Compress. Nothing else in
+§0 changes, and no number of the arms `filter` or `picture` changes.
+
+- **Q** (`origin/claude/rail-picture` `2561e363`, `results/fit/fit-<stance>.json`, read with `git show` into
+  `<scratch>/36r/q-fit/`; sha1 Compress `dbd62311…`, tall `cc74211e…`, tuck `69567f09…`, equal to its `sha1.txt`): per
+  Compress speed bin (3.6e's edges [8.7, 10.1]), the multipliers m0 (R1's frozen rail-0 values) and m12 (the group's
+  fitted 12° water scales; `kt`, `ct` R1's at every rail); at a rail, 3.6q's `multAtRail` (copied verbatim into
+  `tools/r.ts`): log-linear in each water scale from m0 at 0 to m12 at 12°, held at m12 beyond 12°.
+- **The arm `rail`:** at the schedule's 0.30 m knots (every speed, every rail), `designOf(buildPlant(s, 0.30, r,
+  multAtRail(m0[bin(s)], m12[bin(s)], r)), his weights)` — the design, the filter, the prediction and the aim on Q; at
+  every other knot (0, 0.195, 0.45 m) today's design, bit for bit. Controls (before any gate number): at the 0.30 m
+  rail-0 knots it equals R1's design (3.6n's factory) bit for bit; at every other knot it equals `scheduledDesign(·, his
+  weights)` bit for bit.
+- **Its gate:** §0.3's five checks at the four Compress points (0.30 m × 6, 7, 8, 9.5 m/s) only, with **Q added to check
+  1b's trusted pictures on the rail**: 1b holds when the arm's blend at the 12° cap closed on today's blend at the cap
+  **and** on Q's blend at the cap each have ζ ≥ 0.3 and every |z| < 1. 1a (R1 at rail 0), 2, 3 (today's picture, the
+  schedule's rail), 4 (that run and R1 at rail 0) and 5 (the arm's aim, which is Q's, for the largest ask at the
+  schedule's rail, within the ankle, the twist and the feet) as §0.3. The arm passes when every check holds at the four
+  Compress points. **Reported, deciding nothing:** the standing-tall and tuck points (the arm is today's there: a
+  control, their rows must equal today's); check 3's run on Q itself at the schedule's rail (the arm and today's on Q's
+  board); the pictures of §0.3's reported list; S0; the 408 knots. **Check 5's report** carries 3.6q's measured slip of
+  the game's board in the steer, −0.69° in Compress (−0.53° the tuck, −0.67° tall; tS 1.25–2.0, Big seeds 1–3; 3.6q §4),
+  beside the aim's.
+- **Prediction (before any number):** checks 1a and 2 hold (R1's design at rail 0, as the arm `picture` there); 1b on Q
+  holds (Q's own design on Q) and on today's at the cap is the risk (3.6m and 3.6n found each fitted picture's design
+  fragile on today's picture at the cap; I have not read 3.6q's gate rows); check 3's first swing (the 2° allowance)
+  binds, as the coordinator's read of 3.6q's `loop` on Q suggests (−33.9 against −14.5 deg/s). P(`rail` passes) ≈ 0.15.

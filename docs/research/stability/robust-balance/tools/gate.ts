@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs';
 import { SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, add, mul, eye, type Design } from '../../../../../src/physics/predictiveBalance';
 import { eigenvalues } from '../../../../../src/physics/rollModel';
 import { askTarget, scheduleRail } from '../../lean-speed/tools/lib';
-import { CAP, D, HIS, f, factory, fadeF, fitF, r1F, todayF, weightsOf, zetaOn, type Any, type Factory } from './r';
+import { CAP, D, HIS, armOf, f, factory, fadeF, fitF, measureM, qBoardF, r1F, railF, runOn, scheduledDesign, today, todayF, weightsOf, zetaOn, type Any, type Factory } from './r';
 import { POINTS, aimAt, evalPoint, meritOf, type Row } from './gateLib';
 
 const [armName, out, noiseArg, lqrArg] = process.argv.slice(2);
@@ -23,14 +23,42 @@ else if (armName === 'filter') {
   arm = factory(weightsOf(noise, lqr));
   label = `filter × [${noise.map((x) => x.toFixed(3)).join(', ')}]${lqr ? ` with the LQR's × [${lqr.map((x) => x.toFixed(3)).join(', ')}]` : ''}`;
 } else if (armName === 'picture') arm = fadeF;
+else if (armName === 'rail') arm = railF;
 else throw new Error(`unknown arm ${armName}`);
 
 const L: string[] = [];
 const say = (s = '') => { L.push(s); console.log(s); };
 const json: Any = { arm: label, rows: [], reported: [], knots: {} };
-const isPic = armName === 'picture';
-const rows: Row[] = POINTS.map((p) => evalPoint(arm, p, { aim: isPic }));
-const mr = meritOf(rows);
+const isPic = armName === 'picture' || armName === 'rail';
+const isRail = armName === 'rail';
+// Amendment 1: the arm `rail` is judged at the Compress points only, with Q added to check 1b; its other points are a control.
+const judged = (p: { stance: string }) => !isRail || p.stance === 'Compress';
+const rows: Row[] = POINTS.map((p) => evalPoint(arm, p, { aim: isPic, ...(isRail && p.stance === 'Compress' ? { railBoard: qBoardF } : {}) }));
+const mr = meritOf(rows.filter(judged));
+if (isRail) {
+  // The controls (amendment 1): the 0.30 m rail-0 knots equal R1's design; every other knot equals today's.
+  const FIELDS = ['phi', 'gamma', 'k', 'l', 'phiE', 'gammaE', 'cE', 'phiN'] as const;
+  const diff = (a: Any, b: Any): number => {
+    let m = 0;
+    for (const k of FIELDS) for (let i = 0; i < a[k].length; i += 1) for (let j = 0; j < a[k][i].length; j += 1) m = Math.max(m, Math.abs(a[k][i][j] - b[k][i][j]));
+    for (let q = 0; q < a.pred.length; q += 1) for (let i = 0; i < a.pred[q].length; i += 1) for (let j = 0; j < a.pred[q][i].length; j += 1) m = Math.max(m, Math.abs(a.pred[q][i][j] - b.pred[q][i][j]));
+    return m;
+  };
+  let mr1 = 0, n1 = 0, mt = 0, nt = 0;
+  for (const s2 of SCHEDULE_SPEEDS) for (const dp of SCHEDULE_DEPTHS_DEEP) for (const r of SCHEDULE_RAILS) {
+    if (dp === 0.3 && r === 0) { mr1 = Math.max(mr1, diff(railF(s2, dp, r), r1F(s2, dp, r))); n1 += 1; }
+    if (dp !== 0.3) { mt = Math.max(mt, diff(railF(s2, dp, r), scheduledDesign(s2, dp, r, HIS))); nt += 1; }
+  }
+  // The tall and tuck points against today's design's rows.
+  let mrow = 0;
+  rows.forEach((r, i) => {
+    if (judged(r)) return;
+    const t = evalPoint(todayF, POINTS[i], { aim: true });
+    for (const k of ['z1a', 'z1b', 'z2'] as const) mrow = Math.max(mrow, Math.abs((r as Any)[k].damping - (t as Any)[k].damping));
+    for (const k of ['run3', 'run4'] as const) for (let q = 0; q < 2; q += 1) { mrow = Math.max(mrow, Math.abs(r[k].bank['0.5'] - t[k].bank['0.5']), Math.abs(r[k].head['1.0'] - t[k].head['1.0']), Math.abs(r[k].clampTicks - t[k].clampTicks), Math.abs(r[k].overBound - t[k].overBound)); }
+  });
+  json.railControls = { r1Knots: n1, r1MaxAbs: mr1, todayKnots: nt, todayMaxAbs: mt, otherRowsMaxAbs: mrow };
+}
 json.rows = rows; json.merit = mr;
 say(`# 3.6r gate: arm \`${label}\``);
 say('');
@@ -38,13 +66,16 @@ say('*The balance closed on a linear board at a constant speed on flat water; hi
 say('');
 say('## Checks 1–2: the least damping (`closedLoop` with the 0.1 s line, `leastDamping`), ζ (max |z|)');
 say('');
-say('| stance, speed | 1a on R1, rail 0 (≥ 0.2) | 1b on today\'s, the 12° cap (≥ 0.3) | 2 on today\'s, rail 0 (> 0) | today\'s design: 1a / 1b / 2 |');
-say('| --- | --- | --- | --- | --- |');
+if (isRail) say(`*Amendment 1: judged at the Compress points only; check 1b also on Q at the cap (≥ 0.3). Controls: the 0.30 m rail-0 knots against R1's design, ${json.railControls.r1Knots} knots, max |Δ| = ${json.railControls.r1MaxAbs}; every other knot against \`scheduledDesign(·, his weights)\`, ${json.railControls.todayKnots} knots, max |Δ| = ${json.railControls.todayMaxAbs}; the standing-tall and tuck rows against today's design's rows, max |Δ| = ${json.railControls.otherRowsMaxAbs}.*`);
+if (isRail) say('');
+say(`| stance, speed | 1a on R1, rail 0 (≥ 0.2) | 1b on today\'s, the 12° cap (≥ 0.3) | 2 on today\'s, rail 0 (> 0) | today\'s design: 1a / 1b / 2 |${isRail ? ' 1b on Q, the cap (≥ 0.3) [today\'s design] |' : ''}`);
+say(`| --- | --- | --- | --- | --- |${isRail ? ' --- |' : ''}`);
 const todayRows = POINTS.map((p) => ({ z1a: zetaOn(todayF, r1F, p.v, p.depth, 0), z1b: zetaOn(todayF, todayF, p.v, p.depth, CAP), z2: zetaOn(todayF, todayF, p.v, p.depth, 0) }));
 const zz = (z: Any, bold: boolean) => `${bold ? '**' : ''}${f(z.damping, 3)}${bold ? '**' : ''} (${f(z.maxRadius, 4)})`;
 rows.forEach((r, i) => {
   const t = todayRows[i];
-  say(`| ${r.stance} ${r.v} | ${zz(r.z1a, !r.checks.c1a)} | ${zz(r.z1b, !r.checks.c1b)} | ${zz(r.z2, !r.checks.c2)} | ${f(t.z1a.damping, 3)} / ${f(t.z1b.damping, 3)} / ${f(t.z2.damping, 3)} |`);
+  const qc = isRail ? (r.z1bQ ? ` ${zz(r.z1bQ, r.z1bQ.damping < 0.3 || r.z1bQ.maxRadius >= 1)} [${f(zetaOn(todayF, qBoardF, r.v, 0.3, CAP).damping, 3)}] |` : ' — |') : '';
+  say(`| ${r.stance} ${r.v} | ${zz(r.z1a, !r.checks.c1a)} | ${zz(r.z1b, r.z1b.damping < 0.3 || r.z1b.maxRadius >= 1)} | ${zz(r.z2, !r.checks.c2)} | ${f(t.z1a.damping, 3)} / ${f(t.z1b.damping, 3)} / ${f(t.z2.damping, 3)} |${qc}`);
 });
 say('');
 say('## Check 3: today\'s picture, the schedule\'s rail, the bench\'s ask — arm (today\'s)');
@@ -78,6 +109,7 @@ if (isPic) {
   // Reported: today's own aim at the same point, and the arm's aim at rail 0 with the largest ask (unreachable in the game).
   json.aimReported = POINTS.map((p) => ({ stance: p.stance, v: p.v, todayAtSchedule: aimAt(todayF, p, scheduleRail(p.v, askTarget(p.v))), armAtRail0: aimAt(arm, p, 0) }));
   say('');
+  if (isRail) say('\n3.6q measured the game\'s board slipping −0.69° toward the steer in Compress in the steer (−0.53° the tuck, −0.67° tall; tS 1.25–2.0, Big seeds 1–3; 3.6q §4), against the aims\' slip above.');
   say(`Beside (deciding nothing): today's own aim at the same rail holds at ${json.aimReported.filter((x: Any) => x.todayAtSchedule.ok).length} of 12 points; the arm's aim at rail 0 with the largest ask (a pair the game never reaches: its rail follows the lean asked) holds at ${json.aimReported.filter((x: Any) => x.armAtRail0.ok).length} of 12.`);
 }
 say('');
@@ -86,9 +118,26 @@ say('');
 say('| stance, speed | 1a | 1b | 2 | 3 lean / heading / wrong way | 4 ankle / twist / feet | 5 | passes |');
 say('| --- | --- | --- | --- | --- | --- | --- | --- |');
 for (const r of rows) say(`| ${r.stance} ${r.v} | ${yn(r.checks.c1a)} | ${yn(r.checks.c1b)} | ${yn(r.checks.c2)} | ${yn(r.checks.c3l)} / ${yn(r.checks.c3h)} / ${yn(r.checks.c3w)} | ${yn(r.checks.c4a)} / ${yn(r.checks.c4t)} / ${yn(r.checks.c4f)} | ${isPic ? yn(r.checks.c5) : '—'} | ${r.pass ? '**yes**' : 'no'} |`);
-const n = rows.filter((r) => r.pass).length;
+const nj = rows.filter(judged).length;
+const n = rows.filter((r) => judged(r) && r.pass).length;
 say('');
-say(`**${n} of 12 points pass; the arm ${n === 12 ? '**passes**' : 'fails'} the gate** (merit ${mr.merit.toFixed(3)}, at ${mr.worst}).`);
+say(`**${n} of ${nj} ${isRail ? 'Compress ' : ''}points pass; the arm ${n === nj ? '**passes**' : 'fails'} the gate** (merit ${mr.merit.toFixed(3)}, at ${mr.worst}).${isRail ? ' The standing-tall and tuck rows are today\'s (a control), not judged.' : ''}`);
+if (isRail) {
+  // Reported: check 3's run on Q itself at the schedule's rail, the arm and today's, the Compress points.
+  say('');
+  say('## Reported (amendment 1): check 3\'s run on Q itself, the schedule\'s rail, the bench\'s ask — arm (today\'s), Compress');
+  say('');
+  say('| speed | θ(+0.5 s) | ψ(+1.0 s) | least ψ 0–0.5 s | most negative r 0–0.5 s | ψ(+1.5 s) | ankle / twist / feet ticks |');
+  say('| --- | --- | --- | --- | --- | --- | --- |');
+  json.onQ = [];
+  for (const p of POINTS.filter((x) => x.stance === 'Compress')) {
+    const a = measureM(runOn({ depth: p.depth, speed: p.v, ask: 'bench', rail: 'schedule' }, armOf(arm), qBoardF));
+    const t = measureM(runOn({ depth: p.depth, speed: p.v, ask: 'bench', rail: 'schedule' }, today(), qBoardF));
+    json.onQ.push({ v: p.v, arm: a, today: t });
+    const c = (m: Any) => `${m.clampTicks} / ${m.twistClampTicks} / ${m.overBound}`;
+    say(`| ${p.v} | ${f(a.bank['0.5'], 2)} (${f(t.bank['0.5'], 2)}) | ${f(a.head['1.0'], 2)} (${f(t.head['1.0'], 2)}) | ${f(a.minHead05, 2)} (${f(t.minHead05, 2)}) | ${f(a.minYaw05, 1)} (${f(t.minYaw05, 1)}) | ${f(a.head['1.5'], 2)} (${f(t.head['1.5'], 2)}) | ${c(a)} (${c(t)}) |`);
+  }
+}
 
 // Reported, deciding nothing: R1 at the cap (R1's rail-0 multipliers carried to 12°, which 3.6m's turn nudges contradict), 3.6e's fit.
 say('');

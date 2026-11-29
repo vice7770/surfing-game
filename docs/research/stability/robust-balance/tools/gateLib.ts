@@ -21,7 +21,7 @@ export const POINTS: Point[] = STANCES.flatMap((st) => SPEEDS.map((v) => ({ stan
 export interface Zeta { damping: number; frequency: number; radius: number; maxRadius: number }
 export interface Row {
   stance: string; v: number;
-  z1a: Zeta; z1b: Zeta; z2: Zeta;
+  z1a: Zeta; z1b: Zeta; z2: Zeta; z1bQ?: Zeta;
   run3: MeasuresM; run4: MeasuresM; t3: MeasuresM; t4: MeasuresM;
   aim?: AimRow;
   margins: Record<string, number>;
@@ -61,9 +61,11 @@ export function aimAt(arm: Factory, p: Point, rail: number, ask = askTarget(p.v)
   return { railDeg: (rail * 180) / Math.PI, askDeg: (ask * 180) / Math.PI, ua: a.u[0], ut: a.u[1], delta: a.x[8], T, B, beta: a.x[5], r: a.x[4], todayBeta: t.x[5], ankleOk, twistOk, feetOk, ok: ankleOk && twistOk && feetOk };
 }
 /** Every check at a point for an arm's factory. */
-export function evalPoint(arm: Factory, p: Point, opts: { aim?: boolean } = {}): Row {
+export function evalPoint(arm: Factory, p: Point, opts: { aim?: boolean; railBoard?: Factory } = {}): Row {
   const z1a = zetaOn(arm, r1F, p.v, p.depth, 0);
   const z1b = zetaOn(arm, todayF, p.v, p.depth, CAP);
+  // Amendment 1 (the arm `rail`): Q added to check 1b's trusted pictures on the rail.
+  const z1bQ = opts.railBoard ? zetaOn(arm, opts.railBoard, p.v, p.depth, CAP) : undefined;
   const z2 = zetaOn(arm, todayF, p.v, p.depth, 0);
   const { t3, t4 } = todayRuns(p);
   const run3 = measureM(runOn({ depth: p.depth, speed: p.v, ask: 'bench', rail: 'schedule' }, armOf(arm), todayF));
@@ -72,6 +74,7 @@ export function evalPoint(arm: Factory, p: Point, opts: { aim?: boolean } = {}):
   const m: Record<string, number> = {
     z1a: (zEff(z1a) - 0.2) / 0.05,
     z1b: (zEff(z1b) - 0.3) / 0.05,
+    ...(z1bQ ? { z1bQ: (zEff(z1bQ) - 0.3) / 0.05 } : {}),
     z2: zEff(z2) / 0.05,
     lean05: (run3.bank['0.5'] - t3.bank['0.5'] + 0.005) / 0.5,
     head10: (run3.head['1.0'] - t3.head['1.0'] + 0.005) / 0.5,
@@ -81,7 +84,7 @@ export function evalPoint(arm: Factory, p: Point, opts: { aim?: boolean } = {}):
   };
   const checks = {
     c1a: z1a.maxRadius < 1 && z1a.damping >= 0.2,
-    c1b: z1b.maxRadius < 1 && z1b.damping >= 0.3,
+    c1b: z1b.maxRadius < 1 && z1b.damping >= 0.3 && (!z1bQ || (z1bQ.maxRadius < 1 && z1bQ.damping >= 0.3)),
     c2: z2.maxRadius < 1 && z2.damping > 0,
     c3l: m.lean05 >= 0, c3h: m.head10 >= 0, c3w: m.wrong05 >= 0,
     c4a: m.ankle3 >= 0 && m.ankle4 >= 0, c4t: m.twist3 >= 0 && m.twist4 >= 0, c4f: m.feet3 >= 0 && m.feet4 >= 0,
@@ -89,7 +92,7 @@ export function evalPoint(arm: Factory, p: Point, opts: { aim?: boolean } = {}):
   };
   if (aim) m.aim = aim.ok ? 0 : -1;
   const pass = Object.values(checks).every(Boolean);
-  return { stance: p.stance, v: p.v, z1a, z1b, z2, run3, run4, t3, t4, aim, margins: m, checks, pass };
+  return { stance: p.stance, v: p.v, z1a, z1b, z2, ...(z1bQ ? { z1bQ } : {}), run3, run4, t3, t4, aim, margins: m, checks, pass };
 }
 /** The merit (it steers the search only): the least margin over every check of every point; a pass is ≥ 0. */
 export function meritOf(rows: Row[]): { merit: number; pass: boolean; least1a: number; worst: string } {

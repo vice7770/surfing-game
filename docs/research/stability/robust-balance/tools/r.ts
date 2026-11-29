@@ -21,6 +21,8 @@ import {
 import { CONTROL_STEP, dlqr, kalman, scale, scheduledDesign, senseMatrix, zeros, type Design, type DesignWeights, type Mat } from '../../../../../src/physics/predictiveBalance';
 import { buildPlant, WATER, type Mult } from '../../board-fit/fitLib';
 import { loadPicture, multAt, pictureFactory, type PicTable } from '../../physical-refit/design/picture';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const S = -1;
 export const TODAY: DesignWeights = HIS;
@@ -59,6 +61,49 @@ export function fadeFactory(t: PicTable = R1): Factory {
   };
 }
 export const fadeF: Factory = fadeFactory();
+
+// ---------------------------------------------------------------------------------------------------------------
+// The arm `rail` (amendment 1): 3.6q's rail picture Q at the 0.30 m knots, today's elsewhere.
+// ---------------------------------------------------------------------------------------------------------------
+export const RAIL_REF = 12 / (180 / Math.PI);
+/** 3.6q's `multAtRail` (`origin/claude/rail-picture` `tools/railLib.ts`), verbatim: R1's m0 at 0, the fitted m12 at 12° and beyond, log-linear between (the sign is m0's). */
+export function multAtRail(m0: Mult, m12: Mult, rail: number): Mult {
+  let f = Math.min(1, Math.abs(rail) / RAIL_REF);
+  if (f > 1 - 1e-12) f = 1;
+  if (f === 0) return m0;
+  const out: Mult = { ...m0 };
+  for (const k of WATER) {
+    const a = m0[k] ?? 1, b = m12[k] ?? a;
+    out[k] = f === 1 || a === b ? b : Math.sign(a) * Math.exp((1 - f) * Math.log(Math.abs(a)) + f * Math.log(Math.abs(b)));
+  }
+  return out;
+}
+export interface QStance { edges: [number, number]; m0: Mult[]; m12: Mult[] }
+let qCompress: QStance | undefined;
+/** Q's Compress table from the frozen rail fits (`Q_DIR`), as 3.6q's `design/picture.ts` `loadPicture('Q')` builds it. */
+export function qTable(): QStance {
+  if (!qCompress) {
+    const j = JSON.parse(readFileSync(join(process.env.Q_DIR ?? '', 'fit-Compress.json'), 'utf8'));
+    const m0: Mult[] = j.m0.map((m: Mult) => ({ ...m }));
+    const m12: Mult[] = m0.map((m) => ({ ...m }));
+    for (const g of j.groups as { bins: number[]; fit: { m12: Mult } }[]) for (const b of g.bins) for (const k of WATER) m12[b][k] = g.fit.m12[k];
+    qCompress = { edges: [8.7, 10.1], m0, m12 };
+  }
+  return qCompress;
+}
+const qBin = (v: number, e: [number, number]) => (v < e[0] ? 0 : v < e[1] ? 1 : 2);
+/** Q's design at a 0.30 m knot (also Q as a board there). */
+const qCache = new Map<string, Design>();
+export function qDesign(s: number, r: number): Design {
+  const k = `${s}|${Math.round(r * 1e6)}`;
+  let x = qCache.get(k);
+  if (!x) { const q = qTable(); const b = qBin(s, q.edges); const p = buildPlant(s, 0.3, r, multAtRail(q.m0[b], q.m12[b], r)); x = designOf(p.y, p.t, HIS); qCache.set(k, x); }
+  return x;
+}
+/** The arm `rail`: Q's design at the 0.30 m knots, today's at every other. */
+export const railF: Factory = (s, d, r) => (d === 0.3 ? qDesign(s, r) : todayF(s, d, r));
+/** Q as a board (Compress's 0.30 m knots only). */
+export const qBoardF: Factory = (s, d, r) => { if (d !== 0.3) throw new Error('Q is a board at the 0.30 m knots only'); return qDesign(s, r); };
 
 // ---------------------------------------------------------------------------------------------------------------
 // The arm `filter`: his weights with the noises (and, labelled, the LQR's weights) scaled.

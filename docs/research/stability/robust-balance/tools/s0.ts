@@ -10,10 +10,10 @@ import { join } from 'node:path';
 import { readout } from '../../response/analyse';
 import { ARGS_PRE, OI, closeOn, group, median, perturbation, stack, type KBaseRow, type KickRow } from '../../response/responseLib';
 import { Replica, type Ctx } from '../../lean-speed/tools/lib';
-import { HIS, factory, fadeF, weightsOf, type Any, type Factory } from './r';
+import { HIS, factory, fadeF, railF, weightsOf, type Any, type Factory } from './r';
 
 const [dir, armName, noiseArg, lqrArg] = process.argv.slice(2);
-const arm: Factory = armName === 'picture' ? fadeF : factory(weightsOf(noiseArg.split(',').map(Number).map(Math.exp), lqrArg ? lqrArg.split(',').map(Number).map(Math.exp) : null));
+const arm: Factory = armName === 'picture' ? fadeF : armName === 'rail' ? railF : factory(weightsOf(noiseArg.split(',').map(Number).map(Math.exp), lqrArg ? lqrArg.split(',').map(Number).map(Math.exp) : null));
 const kicks: KickRow[] = [];
 const kbases: KBaseRow[] = [];
 for (const fl of readdirSync(dir).filter((x) => x.endsWith('.jsonl')).sort()) {
