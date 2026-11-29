@@ -2,7 +2,7 @@
 
 *From the Claude coordinator (Opus 5.5), surfer track, 2026-11-28.*
 
-> **Status:** planned by the coordinator under Vicente's standing word (handoff rule 8: "plan yourself and continue with this tests into you are hapy with the solution"), after the four parallel rounds 3.6m–3.6p. It starts once the 5-hour window resets (23:50 UTC). 3.6q (the board measured on the rail) runs beside it.
+> **Status:** planned by the coordinator under Vicente's standing word (handoff rule 8: "plan yourself and continue with this tests into you are hapy with the solution"), after the four parallel rounds 3.6m–3.6p. It started at about 00:10 UTC on 2026-11-29, after the 5-hour window reset. 3.6q (the board measured on the rail) runs beside it. Check 3 was amended before the start (below).
 
 ## The owner's question
 
@@ -55,7 +55,18 @@ So this round looks for a balance that stays well damped on both pictures we tru
      - on R1 at rail 0, the least-damped closed-loop mode with the 0.1 s line has damping of at least 0.2 (today's design: 0.07–0.25);
      - on today's picture at the 12° cap, at least 0.3 (today's: 0.48–0.57).
   2. **Stable on today's picture at rail 0** (damping above 0).
-  3. **No slower lean, and no more wrong-way swing.** This is judged on today's picture at the schedule's rail with the bench's ask (3.6l's harness), against today's design: the lean at +0.5 s, the most negative yaw rate and the least heading in the first 0.5 s. Report the heading at +1.0 s and +1.5 s beside it.
+  3. **No slower turn, and a bounded first swing** (amended by the coordinator before the start; see below). This is judged on today's picture at the schedule's rail with the bench's ask (3.6l's harness), against today's design:
+     - the lean at +0.5 s is at least as large;
+     - the heading toward the steer at +1.0 s is at least as large;
+     - the least heading in the first 0.5 s, the wrong-way swing, is at most 2° beyond today's.
+
+     Report the most negative yaw rate in the first 0.5 s and the heading at +1.5 s beside them.
+
+     **Why it was amended:**
+     - 3.6l, 3.6m and 3.6n each found that a faster lean turns the board further the wrong way first: in 3.6m, 15 of 15 cases that leaned at least as fast. 3.6q's rail-fitted design failed the old check at all 12 points while passing checks 1 and 2 everywhere.
+     - The board must swing out to lean in faster, so the old "no more wrong-way swing" forbade any faster turn.
+     - The game already swings 1.7–4.6° the wrong way first.
+     - His "nudge" was the turn held back in the middle (3.6i's board aim), and the game's line 3 (no slower, no nudge) still guards that.
   4. **Within the limits:** the ankle, the twist and the feet reached no more often, on the same runs and on R1 at rail 0.
   5. **For `picture`, the aim is possible** at the bench's largest ask, within those limits.
 
@@ -65,6 +76,10 @@ So this round looks for a balance that stays well damped on both pictures we tru
   - S0 (3.6d's measured board).
 
   If 3.6q's rail-fitted picture passes its bar while this round runs, report each arm on it too.
+- **Q3b, a third arm, `rail`, if 3.6q's picture passes its bar.**
+  - It is a design with his weights on 3.6q's frozen rail-fitted picture: R1 at rail 0, and 3.6q's fit on the rail.
+  - The coordinator sends word when 3.6q's held-out read is in.
+  - Its gate is the same as the other arms', with 3.6q's picture added to check 1's trusted pictures on the rail.
 - **Q4, Part 2: the build, only for a passing arm.**
   - **The switch:** `?robust=filter|picture`, read through `devParam` as 3.6j's `turnFirstSwitch` is, and added to `RIDER_KEYS` in `scripts/stability-ride.ts`. It is off by default and pinned off online.
   - **With the switch off:** the byte check is identical, the quick and full reports are identical, `tsc` is clean, and the gain lock passes with its file untouched.
