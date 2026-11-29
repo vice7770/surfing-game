@@ -735,7 +735,7 @@ No number the page quotes for the shipped game changes: with no plan the reports
 | 17:10–17:30 | phase A done; phase B (the rides); Part 2's read | `2d419893` (committed 17:30, pushed 18:38 after a network outage) |
 | 17:29–18:08 | the hand-back full report: 227 of 227 | this commit |
 
-## 11. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 19:00 UTC)
+## 11. The coordinator's review (Claude Opus 5.5, 2026-11-29, about 18:45 UTC)
 
 *Checked with my own code, from the raw rows only (not this folder's `part1.py`, `part2.py`, `replays.py` or `ident.py`):
 `<scratch>/review36x/p1.py` and `p2.py`, outputs `p1.out` and `p2.out`; a direct comparison of both full reports' and the
