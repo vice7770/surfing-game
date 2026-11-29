@@ -6,7 +6,7 @@ S=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f6
 SET=$S/36x/p1/settings.json; H=/Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/turn-search/docs/research/stability/turn-search
 G5=6.817599999999999; GR='L=s1w5+s2w6+s3w6;R=s1w5+s2w10+s3w6'; SD=$S/36x/p2/shared
 mkdir -p $SD
-go() { nohup bash $H/run.sh "$@" > /dev/null 2>&1 & sleep 8; }
+go() { nohup bash $H/run2.sh "$@" > /dev/null 2>&1 & sleep 8; }
 go p2/s1w5 MODE=search SEED=1 WAVE=5 "SEARCHES=compress:left#1#$G5#L,compress:right#2#$G5#R" SETTINGS=$SET RIDES=400 SHARED_DIR=$SD SHARED_ME=s1w5 "SHARED_GROUPS=$GR"
 go p2/s3w6 MODE=search SEED=3 WAVE=6 "SEARCHES=compress:left#1#4.564#L,compress:right#2#4.2304#R" SETTINGS=$SET RIDES=400 SHARED_DIR=$SD SHARED_ME=s3w6 "SHARED_GROUPS=$GR"
 go p2/s2w6 MODE=search SEED=2 WAVE=6 "SEARCHES=compress:left#1#7.6728#L" SETTINGS=$SET RIDES=400 SHARED_DIR=$SD SHARED_ME=s2w6 "SHARED_GROUPS=$GR"

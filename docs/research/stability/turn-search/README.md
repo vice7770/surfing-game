@@ -243,7 +243,7 @@ pilot's `gen` and `ride` rows (13:06–13:47 UTC, read after the controls of §2
   below 25 within 400 rides, a smaller one would rank on fewer rides in a noisy, falling landscape.
 - The pilot's own outcome (deciding nothing here) is read in §3.
 
-### 0.14 Part 2's machinery (registered 2026-11-29, 14:05 UTC, before Part 1's read and before any Part 2 run)
+### 0.14 Part 2's machinery (registered 2026-11-29, 14:00 UTC, before Part 1's read and before any Part 2 run)
 
 Part 2 runs only if Part 1 is "possible in Compress" (§0.7). If it runs:
 - **The shared searches** (`p2.sh`, phase A): group L = `big:s1:w5`, `big:s2:w6`, `big:s3:w6` `compress:left` (generator
@@ -264,6 +264,20 @@ Part 2 runs only if Part 1 is "possible in Compress" (§0.7). If it runs:
   must adapt to the wave", with what would have to adapt (from the rides it loses and keeps). The test wave beside.
 - **The 4 h line:** phase A at about 130 s a generation is about 1 h; if it would pass 4 h, the median of the per-case
   plans (each value's median over that side's three Part 1 plans) is ridden instead, with no search.
+
+### 0.15 Amendment 4 (2026-11-29, 14:47 UTC; the order and the builds, no rule changed)
+
+- **The builds.** The pilot ran `search.ts` as of `2a37b832` (amendment 1); every other Part 1 search ran it as of
+  `ea91a7c8` (amendment 2's wait; `results/bundles-sha1.txt`, `search-p1.mjs` `f85f06be`). From 14:28 UTC, after the last
+  Part 1 search had started, the bundle is `114ca767`'s (Part 2's lockstep and drives; `5d2fc041`): with no group and no
+  `PLANS` it runs a search or a replay exactly as before (the same code path; the replays' frame identity checks it).
+- **The lockstep was tested** (14:31–14:42 UTC) with two processes as one group on `big:s3:w3:compress:left` (λ = 2, two
+  generations): both asked the same plans in both generations, and the group's score was twice each one's own.
+- **Part 2's phase A starts before Part 1's replays are all in** (at 14:47 UTC, with s3 w6's searches and the control
+  s1 w11 still running), because by then every falling Compress case has a search ride that lasts and meets its target
+  and guard (§3). It decides nothing until Part 1's call is made from the replays: if Part 1 is not "possible in
+  Compress", phase A is discarded and reported as such.
+- `run2.sh` is `run.sh` with a lock around the slot check and the start.
 
 ## 1. One ride's cost, and the size of Part 1 (measured 12:46–13:00 UTC, before any search)
 
