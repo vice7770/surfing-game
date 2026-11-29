@@ -461,8 +461,8 @@ steer frames). The limits over tS 1.0–2.0. Off: 3.6s's off rows for the slips,
 ### 5.2 C, the control (`&deepPicture=on&deepScope=stance`; 04:45:38–05:26:30 UTC, 40.8 min, exit 1)
 
 **15 regressed rides (17 lines), 38 improvement lines and 7 other changes** (`results/report-full-C.md`; each ride
-described from its own rows in `results/regress-full-C.md`). 118 of 227 ride lines are identical to the baseline: every
-standing-tall, Snap and Medium tall ride (the mark never comes on). **Every regression is a ride whose mark is on —
+described from its own rows in `results/regress-full-C.md`). 118 of 227 ride lines are identical to the baseline: all
+110 standing-tall and Snap rides (Big 72, Medium 26, the test wave 12; the mark never comes on) and 8 his-way rides. **Every regression is a ride whose mark is on —
 Compress, Crouch or his way — and none falls in the steer itself:**
 
 | ride | why (the standing rule) | what the rows say |
@@ -488,8 +488,8 @@ Compress, Crouch or his way — and none falls in the steer itself:**
 
 05:26:38–06:05:23 UTC, 38.7 min, exit 1. **17 regressed rides (22 lines), 34 improvement lines, 6 other changes**
 (`results/report-full-B.md`; each ride from its own rows in `results/regress-full-B.md`). Like C's, 118 of 227 ride
-lines are identical to the baseline (every standing-tall, Snap and Medium tall ride), and every regression is a marked
-ride.
+lines are identical to the baseline (the same 110 standing-tall and Snap rides and 8 his-way rides), and every
+regression is a marked ride.
 
 | ride | why (the standing rule) | what the rows say |
 | --- | --- | --- |
