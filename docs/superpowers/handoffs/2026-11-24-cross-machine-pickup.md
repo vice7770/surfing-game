@@ -4,7 +4,29 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-29, about 21:25 UTC.**
+- **Status, 2026-11-29, about 21:35 UTC.**
+  - **3.6z's interim hand-back is in** (`claude/three-flow` `427543a6`). The coordinator re-ran `tsc -b` (clean) and the switch's tests (17 of 17).
+    - **Part A, the judge, only judges.** It reads the physical state only and feeds nothing in the controller.
+      - A capture fall needs the margin at 0. Of today's 111 balance falls, 98 come at 0 or within a frame of it.
+      - Two other tests can end a ride while the bar still shows room: the posture backstop and the flight limit. 22 "lost board" separations end light-feet windows. **Whether the bar should show them is his question.**
+      - Deep leans stand: 53° at 1.71 g under 3.6x's plans.
+    - **Part B, the reactions, are drawn only:**
+      - the arms from the plan's lean (they lead the board's roll by 0.08–0.10 s on flat water);
+      - the head looking ahead (about 0.22 s ahead);
+      - the lead hand to the water when the chest is within reach;
+      - the brace from the bar's red line;
+      - the trunk's fold.
+
+      In a flat-water test, every physics frame is identical with the switch on and off.
+    - **Part C:** C1 first (the plan on today's aim, with 3.6y's library); C2 only if C1 misses rule 9. The plan's way in is built, with an empty library.
+    - **Served for him on port 5184** (dev server `breakline-three-flow`), checked at about 21:30 UTC: the page loads with no console error, and the game's config carries `flows=three`.
+      - Canyon: `http://localhost:5184/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three`
+      - Compare the same address without `&flows=three`.
+    - **Sent back for two fixes:**
+      - the rider snapshot grows from 35 to 36 even with the switch off, so the default game must stay byte-identical;
+      - online, `?flows=three` still turns on the rig's head lead and trunk fold.
+
+      Then the controls, with one game process at a time while 3.6y runs: the byte check, three suites, and the quick report off and on.
   - **Two new standing rules from him** (about 21:15 UTC; handoff rules 9 and 10, `fe952fdf`; consult log `fd84cf3b`):
     - **Rule 9, how a new design passes** ("Half the falls"). It meets four lines, then his ride decides:
       - on the 36 Big Compress test turns, balance falls drop from 19 to 9 or fewer;
