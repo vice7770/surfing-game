@@ -549,6 +549,12 @@ export interface SurfZoneConfig {
    */
   turnFirst?: 'aim' | 'on';
   /**
+   * Step 3.6t (`RideSessionOptions.deepPicture`; `docs/research/stability/deep-picture/README.md`): the new surfer's
+   * balance designs Compress and Crouch on 3.6n's physical refit R1 riding straight, fading to today's picture by the 12°
+   * cap; standing tall unchanged. The `?deepPicture` dev switch, opt-in, to ride; online rooms run the default.
+   */
+  deepPicture?: 'on';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

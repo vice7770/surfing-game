@@ -20,7 +20,8 @@
  */
 import { HEAVE_AT, N_HEAVE, boardDerivatives, lateralCompliance, twistRows, twistStateCount, type HeavePlant, type RiderBody, type TwistPlant, type YawPlant } from './rollModel';
 import { WOBBLE } from './wobbleKnobs';
-import { MEASURED_PICTURE, MEASURED_WATER, measuredMultipliers } from './measuredPicture';
+import { MEASURED_PICTURE, MEASURED_WATER, measuredMultipliers, type MeasuredMultipliers } from './measuredPicture';
+import { deepPictureMultipliers } from './refitPicture';
 
 export type Mat = number[][];
 export const zeros = (r: number, c: number): Mat => Array.from({ length: r }, () => new Array<number>(c).fill(0));
@@ -761,7 +762,15 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
  */
 export function measuredPlantAt(speed: number, depth: number, opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean },
   table: typeof MEASURED_PICTURE = MEASURED_PICTURE): { y: YawPlant; t: TwistPlant } {
-  const m = measuredMultipliers(speed, depth, table);
+  return multipliedPlantAt(speed, depth, measuredMultipliers(speed, depth, table), opts);
+}
+/**
+ * `plantAt` with a full set of multipliers (3.6e's `buildPlant`'s arithmetic): `measuredPlantAt`'s body (step 3.6m),
+ * shared since step 3.6t with the deep picture (`picture: 'deep'`, `refitPicture.ts`). With every multiplier 1 the plant
+ * is the shipped call's, bit for bit.
+ */
+export function multipliedPlantAt(speed: number, depth: number, m: Required<MeasuredMultipliers>,
+  opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean }): { y: YawPlant; t: TwistPlant } {
   const deep = opts.stanceDeep ?? true;
   const st = stanceAt(depth, deep);
   const bi = boardInertiaAt(speed);
@@ -1041,8 +1050,15 @@ export interface DesignWeights {
    * instead of `plantAt`'s. Every weight, the delay, the lag and the commands are unchanged; only the plant changes, so
    * the filter, the prediction and the gains change with it. Omitted (and omitted by default): the shipped plant, and
    * the cache's key the shipped one. It does not combine with `heaveSense` or `plantSpeed`, which no address of his sets.
+   *
+   * **The deep picture** (step 3.6t, `'deep'`, the `?deepPicture=on` dev switch;
+   * `docs/research/stability/deep-picture/README.md`): at depths of 0.30 m and deeper (the schedule's Compress and tuck
+   * knots) the plant is 3.6n's physical refit R1 at rail 0, fading to today's plant by the 12° cap
+   * (`refitPicture.deepPictureMultipliers`, 3.6r's arm `picture`); shallower (the 0 and 0.195 m knots, standing tall)
+   * the shipped plant. The design, the filter, the prediction and the aim follow the plant; his weights are unchanged.
+   * It does not combine with `heaveSense` or `plantSpeed` either.
    */
-  picture?: 'measured';
+  picture?: 'measured' | 'deep';
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1560,7 +1576,11 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     // cache's key carries. Omitted, `plantAt` reads every table at `speed`, exactly as it did.
     const face: { tableSpeed: number } | undefined = w.plantSpeed !== undefined ? { tableSpeed: equivalentSpeed(speed, w.plantSpeed) } : undefined;
     // Step 3.6m (`picture: 'measured'`): 3.6e's fitted multipliers on the same call. Omitted, the shipped call below.
+    // Step 3.6t (`picture: 'deep'`): R1 fading to today's by the cap, at the 0.30 and 0.45 m knots only; shallower, the
+    // shipped call below.
+    const deepM = w.picture === 'deep' ? deepPictureMultipliers(speed, depth, rail) : undefined;
     const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
+      : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
       : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);

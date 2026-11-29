@@ -1879,6 +1879,14 @@ export interface AttachedRiderOptions {
    * Opt-in, off by default, pinned off for online rooms; the new surfer only.
    */
   turnFirst?: TurnFirst;
+  /**
+   * **The validated picture in the deep stances** (step 3.6t, `?deepPicture=on`;
+   * `docs/research/stability/deep-picture/README.md`): the balance's designs at the 0.30 and 0.45 m knots (Compress and
+   * Crouch) are built on 3.6n's physical refit R1 riding straight, fading to today's picture by the 12° cap
+   * (`DesignWeights.picture: 'deep'`); standing tall's knots stay today's. His weights, the delay, the muscles and every
+   * bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new surfer only.
+   */
+  deepPicture?: 'on';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2891,8 +2899,10 @@ export class AttachedRider {
     const holdWeights: { holdLine: 'ref' } | undefined = options.holdLine === 'ref' ? { holdLine: 'ref' } : undefined;
     // Step 3.5w: `plantSpeed` reaches the same weights route, by value, so an explicit one in `balance.weights` wins.
     const speedWeights: { plantSpeed: PlantSpeed } | undefined = options.plantSpeed === 'face' || options.plantSpeed === 'taper' ? { plantSpeed: options.plantSpeed } : undefined;
-    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...options.balance?.weights }
+    // Step 3.6t: `deepPicture` reaches the same weights route, by value, so an explicit `picture` in `balance.weights` wins.
+    const pictureWeights: { picture: 'deep' } | undefined = options.deepPicture === 'on' ? { picture: 'deep' } : undefined;
+    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || pictureWeights
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...pictureWeights, ...options.balance?.weights }
       : undefined;
     this.plantSpeedMap = weights?.plantSpeed;
     this.faceTrim = weights?.faceTrim !== undefined;

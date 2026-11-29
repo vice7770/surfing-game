@@ -1,0 +1,6 @@
+# 3.6t: the switch-off identity of the 408 knots (tools/dump.ts)
+
+base f1f535d8 src: 408 knots, 4792132 bytes, sha256 8236a657aff220c5517ab38d0dafe3c2a4d1e254bd2ad0b78416552c013b4f8e
+this branch:      408 knots, 4792132 bytes, sha256 8236a657aff220c5517ab38d0dafe3c2a4d1e254bd2ad0b78416552c013b4f8e
+this branch, deep: 408 knots, 4792952 bytes, sha256 624176e023e7b85f7fe4e5d0ea9250523cb38db7ad00db815444b41ab4e34d85
+cmp: base and this branch identical byte for byte

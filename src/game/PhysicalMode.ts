@@ -639,6 +639,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?turnFirst=aim|on`: the balance aims neither the turn rate nor the slip; with `on` the stick tilts the board past
     // the body and the lean follows the felt vertical (step 3.6j), opt-in, to ride.
     ...turnFirstSwitch(),
+    // `?deepPicture=on`: the balance's Compress and Crouch designs on the validated picture (3.6n's R1 riding straight,
+    // fading to today's by the 12° cap), standing tall unchanged (step 3.6t), opt-in, to ride.
+    ...deepPictureSwitch(),
     // `?cueLater=on`: the pop-up cue the player is shown waits until the board moves 3.6 m/s through the water (step
     // 3.5u), opt-in, to ride.
     ...cueLaterSwitch(),
@@ -1591,6 +1594,16 @@ export function entrySwitches(search?: string): { turnAim?: 'board'; turnPlan?: 
 export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {
   const v = devParam('turnFirst', search)?.trim();
   return v === 'aim' || v === 'on' ? { turnFirst: v } : {};
+}
+
+/**
+ * The `?deepPicture=on` dev switch (`SurfZoneConfig.deepPicture`, step 3.6t; `docs/research/stability/deep-picture/README.md`):
+ * the new surfer's balance designs its Compress and Crouch knots (0.30 and 0.45 m) on 3.6n's physical refit R1 riding
+ * straight, fading to today's picture by the 12° cap (`DesignWeights.picture: 'deep'`); standing tall unchanged. Only the
+ * one value; anything else, off. Nothing on the default rider.
+ */
+export function deepPictureSwitch(search?: string): { deepPicture?: 'on' } {
+  return devParam('deepPicture', search)?.trim() === 'on' ? { deepPicture: 'on' } : {};
 }
 
 /**
