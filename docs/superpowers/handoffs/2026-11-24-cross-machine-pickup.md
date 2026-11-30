@@ -4,6 +4,19 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-11-30, about 23:00 UTC.**
+  - **3.8a is done and reviewed: a physics cause found, and a fix that reverses the order** (`claude/lower-stance` `03eb6e33`; the review is README §13, `b3b70905`; consult log `f82a399b`).
+    - **The cause:** the hips' twist joint has little passive damping at every depth, so the balance's 2.5–3 Hz swing reaches the deep board. The deep board yaws 1.72–1.75× tall's over the steer. A lower body is also faster against a fixed delay.
+    - **The fix candidate, `?legTwist=braced`:** the planted, bent legs resist the hips' twist, passively, with no motor. It is off by default and pinned off online.
+      - **Balance falls:** tall / Compress / Crouch 13 / 9 / 6, against today's 15 / 19 / 20.
+      - **Lasting rides:** 9 / 15 / 18, against 7 / 5 / 4.
+      - **The cost:** the turn is −0.68° / −0.78° / −5.37°, which misses line 2. The full report has 16 regressions, which misses line 4.
+    - **The diagnostic CF8** (only the twist's damping, 3 → 12): Compress has 7 falls and turns +1.72°, so it meets lines 1–3. Crouch has 10 falls and −0.15°.
+    - **His rulings:**
+      - whether the twist may carry the legs' impedance (a default change);
+      - the damping's size (no source);
+      - a feel ride of `braced`, labelled as not passing.
+    - **The coordinator's next step, pending his word:** design the balance for the braced twist, to bring the turn back and clear the regressions.
 - **Status, 2026-11-30, about 21:05 UTC.**
   - **3.7c is done and reviewed: "not with this reflex"** (`claude/reflex-turn` `1e725312`; the review is README §11, `60454744`).
     - **Fold A on seed 3, the reflex with the turn required:** 3 balance falls against today's 8, none lost, but the paired turn median is −5.19°.
@@ -672,7 +685,7 @@ Also open:
 | `claude/look-ahead` | `4472e383` | 3.7a, done and reviewed: "still not chosen". The pick at the stick, with the face ahead and a vote learned from 3.6y's matrix, lasts on 11 of 24 against about 5 by chance, but fails rule 9's lines 1 and 3. The coordinator's review is README §13. From `f0cec19e`, with no `src` change. |
 | `claude/reflex` | `5ea4b5fc` | 3.7b, closed after stage 1: fold A was stable by refusing the turn. |
 | `claude/reflex-turn` | `60454744` | 3.7c, done and reviewed: "not with this reflex". With the turn required, fold A rescues the early falls with real turns but slows the good rides (paired −5.19°). The probe-only posture channels are inert when off. |
-| `claude/lower-stance` | `c641b905` | 3.8a, running: why does a lower stance fall more in a turn? A physics root-cause round. The brief is here, from `claude/three-flow` `d77a7256`. |
+| `claude/lower-stance` | `b3b70905` | 3.8a, done and reviewed. It finds the cause (the hips' twist's low passive damping at depth). The switch `?legTwist=chain|braced` (off) reverses the order: `braced` gives 13/9/6 balance falls against 15/19/20, but misses rule 9's lines 2 and 4. The review is README §13. |
 | `claude/three-flow` | `d77a7256` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
