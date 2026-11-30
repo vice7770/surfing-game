@@ -510,3 +510,73 @@ leave today's at tS 1.017–1.033).
 | 23:03 | amendment 2: the features | `3f6f9ded` |
 | 23:05 | the matrix and Part 3 read | `299483af` |
 | 23:29–00:53 | the confirmation (36 of 36) and the test wave | this commit |
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-30, about 01:00 UTC)
+
+*Checked with my own code, from the raw rows only (not this folder's `library.py`, `matrix.py`, `checks.py` or
+`ident.py`): `<scratch>/review36y/p3.py`, output `p3.out`. My cases table (`plan36y/cases.json`, the brief's) gives the
+targets and guards. Today is 3.6j's off labels and rows. H is the board's heading change toward the steer, tS 1.0 → 2.5
+(`hdg`, world frame), and V is `vW` at tS 2.5.*
+
+### Confirmed
+
+- **The library:** 23 of 36 plans are kept, because their own case's ride lasts on the matrix's diagonal.
+- **The features:** none of the 24 registered features is constant over the 36 cases.
+- **The picks:** my leave-one-wave-out nearest neighbours, my oracle (the registered score, the case's guard) and my
+  leave-one-seed-out picks each equal the builder's on 36 of 36.
+- **The three lines,** from the rides themselves:
+
+  | | chooser | oracle | leave one seed out |
+  | --- | --- | --- | --- |
+  | rides that last | 8 | 23 | 8 |
+  | falls on the 24 cases the wave does not take | 16 (15 balance and 1 whitewater, by the probe's in-process cause) | 1 | 16 |
+  | falls on the 12 wave-fall cases | 12 | 12 | 12 |
+  | paired heading median | +15.05° (13 pairs, all up) | +9.52° (16 pairs, 11 up and 5 down) | +16.21° (11 pairs) |
+  | lasting rides lost | 3 (s1 w11 right, s2 w15 right, s3 w3 left) | none | the same 3 |
+
+  The in-process cause agrees with 3.6j's labels on every no-plan ride.
+- **The controls:**
+  - the matrix's 36 no-plan controls agree with 3.6j's labels, both on lasting and on fall time;
+  - the 36 confirmation replays are frame-identical to their matrix rides;
+  - the full report has 227 of 227 rides and the quick report 26 of 26 identical to the baselines;
+  - `src` is unchanged since `e0947722`.
+- **The decision holds: "Transfers, not chosen".**
+
+### Added by the coordinator
+
+1. **The senses at the stick carry a little signal, and only at the very nearest case.** Over the 24 cases the wave does
+   not take, a case's plans last on a median 16 % of the other waves' plans.
+
+   | candidates, nearest by the 24 features | cases where at least one lasts | by chance |
+   | --- | --- | --- |
+   | the nearest plan | 8 of 24 | 4.6 |
+   | the 3 nearest | 12 of 24 | 10.5 |
+   | the 5 nearest | 14 of 24 | 13.9 |
+
+   So the nearest case is a better guess than chance, but the next nearest are not. The outcome depends on more than
+   these features hold.
+2. **The oracle is an upper bound, not a chooser.** It picks, with the outcome known, the best of 21–22 plans per case.
+   Part of its success is that selection.
+3. **The chooser's +15° covers only the 13 rides it keeps up at tS 2.5.** Its early falls drop out of the pairing, as
+   registered. The builder says so.
+4. **The wave-fall cases sit far from every kept case in the features** (4.3–13.8 z units, against 0.69–2.40). The
+   senses do tell these cases apart; no plan that starts at the stick reaches them.
+5. **Part 1b is "not shown"** (2 of 6). Vicente's rule 10 now lets a plan shape the lean and twist, so a commands-only
+   planner is no longer required.
+
+### Verdict
+
+**Accepted as registered: "Transfers, not chosen".** Nothing is served, and `src` and the game are unchanged.
+
+### The coordinator's call, under rule 8
+
+- **3.6z's Part D waits.** No library is loaded until a chooser passes rule 9's first three lines.
+- **The next probe-only round is 3.7a, "a chooser that looks ahead".** I start it tonight, as I told Vicente before he
+  went to bed.
+  - It records, on the 36 no-plan rides at the stick, what the rider can see ahead: the face in front of the board.
+  - It registers two choosers:
+    - nearest neighbour on the senses plus the face ahead;
+    - a per-plan success model trained on this round's matrix, judged leave-one-wave-out.
+  - The matrix's outcomes are reused, so the only new rides are the sense recordings and the confirmation replays.
+- **If 3.7a also fails,** the next step goes to Vicente: a learned reflex that adapts during the turn, or a planner with
+  a fast board model.
