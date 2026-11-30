@@ -1,0 +1,14 @@
+  big:s3:w3:compress:left: today lasts H 10.599999999999994; reflex lasts H 5.822999999999979 V 3.199 R 0.31561; clamp [0, 0, 0, 0, 0, 13] lean 97 twistAsk 0
+  big:s3:w3:compress:right: today lasts H 15.75800000000001; reflex lasts H 12.427000000000021 V 3.489 R 0.27887; clamp [0, 0, 0, 0, 0, 13] lean 56 twistAsk 0
+  big:s3:w6:compress:left: today balance at 2.65 H 22.423000000000002; reflex lasts H 1.7799999999999727 V 8.196 R 0.34701; clamp [0, 0, 11, 0, 0, 27] lean 9 twistAsk 0
+  big:s3:w6:compress:right: today balance at 2.65 H 5.546999999999997; reflex lasts H -0.05600000000004002 V 8.236 R 0.34114; clamp [0, 0, 11, 0, 0, 22] lean 11 twistAsk 0
+  big:s3:w7:compress:left: today balance at 1.83 H None; reflex lasts H 18.46799999999996 V 11.004 R 0.09877; clamp [0, 0, 0, 0, 0, 13] lean 0 twistAsk 0
+  big:s3:w7:compress:right: today balance at 1.55 H None; reflex balance at 3.22 H 13.217999999999961 V 10.914 R 0.01987; clamp [0, 0, 0, 0, 0, 15] lean 10 twistAsk 0
+  big:s3:w9:compress:left: today balance at 1.55 H None; reflex lasts H 22.269999999999982 V 8.722 R 0.24607; clamp [0, 0, 0, 0, 0, 15] lean 0 twistAsk 0
+  big:s3:w9:compress:right: today balance at 1.83 H None; reflex lasts H 22.956000000000017 V 8.77 R 0.24253; clamp [0, 0, 0, 0, 0, 16] lean 5 twistAsk 0
+  big:s3:w10:compress:left: today wave at 1.23 H None; reflex wave at 1.10 H None V None R 0; clamp [0, 0, 7, 0, 0, 7] lean 0 twistAsk 0
+  big:s3:w10:compress:right: today wave at 1.23 H None; reflex wave at 1.23 H None V None R 0; clamp [0, 0, 15, 0, 0, 15] lean 15 twistAsk 0
+  big:s3:w13:compress:left: today balance at 1.58 H None; reflex balance at 2.80 H 27.577999999999975 V 11.435 R 0.00999; clamp [0, 0, 0, 0, 0, 19] lean 32 twistAsk 0
+  big:s3:w13:compress:right: today balance at 1.90 H None; reflex balance at 2.52 H 24.563999999999965 V 11.383 R 0.02584; clamp [0, 0, 0, 0, 0, 16] lean 37 twistAsk 0
+fold A on seed 3 (12 turns): balance falls 3 (today 8), paired H median -5.190000000000026 over 4 (0 up / 4 down), lasting lost [], lasts 7, wave 2, whitewater 0
+3.7c's promise line (balance falls <= 4, the paired H median >= 0, no lasting ride lost): NOT MET

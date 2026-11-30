@@ -1,0 +1,26 @@
+s3w10.jsonl w10 compress:left no plan against 3.6j: identical
+s3w10.jsonl w10 compress:right no plan against 3.6j: identical
+s3w10.jsonl w10 compress:straight no plan against 3.6j: identical
+s3w10.jsonl w10 straight with A against 3.6j: identical; reflex ticks 0
+s3w13.jsonl w13 compress:left no plan against 3.6j: identical
+s3w13.jsonl w13 compress:right no plan against 3.6j: identical
+s3w13.jsonl w13 compress:straight no plan against 3.6j: identical
+s3w13.jsonl w13 straight with A against 3.6j: identical; reflex ticks 0
+s3w3.jsonl w3 compress:left no plan against 3.6j: identical
+s3w3.jsonl w3 compress:right no plan against 3.6j: identical
+s3w3.jsonl w3 compress:straight no plan against 3.6j: identical
+s3w3.jsonl w3 straight with A against 3.6j: identical; reflex ticks 0
+s3w6.jsonl w6 compress:left no plan against 3.6j: identical
+s3w6.jsonl w6 compress:right no plan against 3.6j: identical
+s3w6.jsonl w6 compress:straight no plan against 3.6j: identical
+s3w6.jsonl w6 straight with A against 3.6j: identical; reflex ticks 0
+s3w7.jsonl w7 compress:left no plan against 3.6j: identical
+s3w7.jsonl w7 compress:right no plan against 3.6j: identical
+s3w7.jsonl w7 compress:straight no plan against 3.6j: identical
+s3w7.jsonl w7 straight with A against 3.6j: identical; reflex ticks 0
+s3w9.jsonl w9 compress:left no plan against 3.6j: identical
+s3w9.jsonl w9 compress:right no plan against 3.6j: identical
+s3w9.jsonl w9 compress:straight no plan against 3.6j: identical
+s3w9.jsonl w9 straight with A against 3.6j: identical; reflex ticks 0
+
+24 of 24 hold

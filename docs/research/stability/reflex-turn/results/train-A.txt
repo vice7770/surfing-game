@@ -1,0 +1,36 @@
+fold A: 640 candidates over 40 generations; best at gen 32 k 12 (n 525), summed score 32606.7355
+  best within 16 candidates: 17666.01
+  best within 32 candidates: 20999.75
+  best within 64 candidates: 21286.12
+  best within 128 candidates: 21414.81
+  best within 256 candidates: 29247.36
+  best within 384 candidates: 29247.36
+  best within 512 candidates: 29247.36
+  best within 640 candidates: 32606.74
+  rides of the best: 24
+  big:s1:w5:compress:left: today balance at 1.52 H None; reflex balance at 2.17 H None V None R 0.06335; clamp [0, 0, 0, 0, 0, 16]
+  big:s1:w5:compress:right: today balance at 1.78 H None; reflex balance at 2.40 H None V None R 0.15792; clamp [0, 0, 0, 0, 0, 15]
+  big:s1:w6:compress:left: today balance at 4.77 H 45.760999999999996; reflex lasts H 33.73199999999997 V 9.536 R 0.3063; clamp [0, 0, 0, 0, 0, 13]
+  big:s1:w6:compress:right: today balance at 4.65 H 23.945999999999998; reflex balance at 4.23 H 26.91599999999994 V 9.36 R 0.03282; clamp [0, 0, 0, 0, 0, 14]
+  big:s1:w8:compress:left: today wave at 1.72 H None; reflex wave at 1.73 H None V None R 0; clamp [0, 0, 28, 0, 0, 16]
+  big:s1:w8:compress:right: today wave at 1.72 H None; reflex wave at 1.72 H None V None R 0; clamp [0, 0, 16, 0, 0, 26]
+  big:s1:w9:compress:left: today balance at 1.55 H None; reflex lasts H 19.242999999999938 V 10.073 R 0; clamp [0, 0, 25, 0, 0, 17]
+  big:s1:w9:compress:right: today balance at 1.95 H None; reflex lasts H 19.188999999999965 V 9.925 R 0.25373; clamp [0, 0, 8, 0, 0, 11]
+  big:s1:w11:compress:left: today balance at 3.77 H 52.79599999999999; reflex balance at 4.82 H 28.057000000000016 V 8.624 R 0; clamp [0, 0, 0, 0, 0, 13]
+  big:s1:w11:compress:right: today lasts H 25.494; reflex lasts H 27.654999999999973 V 8.608 R 0.20211; clamp [0, 0, 0, 0, 0, 14]
+  big:s1:w13:compress:left: today wave at 1.45 H None; reflex wave at 1.47 H None V None R 0; clamp [0, 0, 17, 0, 0, 1]
+  big:s1:w13:compress:right: today wave at 1.50 H None; reflex wave at 1.50 H None V None R 0; clamp [0, 0, 13, 0, 0, 25]
+  big:s2:w5:compress:left: today wave at 1.60 H None; reflex wave at 1.38 H None V None R 0; clamp [0, 0, 10, 0, 0, 19]
+  big:s2:w5:compress:right: today wave at 1.60 H None; reflex wave at 1.37 H None V None R 0; clamp [0, 0, 19, 0, 0, 8]
+  big:s2:w6:compress:left: today balance at 4.28 H 48.465; reflex lasts H 28.930000000000064 V 9.803 R 0.15401; clamp [0, 0, 0, 0, 0, 13]
+  big:s2:w6:compress:right: today lasts H 22.956999999999994; reflex lasts H 28.851999999999975 V 9.773 R 0.13691; clamp [0, 0, 1, 0, 0, 14]
+  big:s2:w10:compress:left: today balance at 1.58 H None; reflex balance at 2.70 H 21.297000000000025 V 10.046 R 0; clamp [0, 0, 10, 0, 0, 15]
+  big:s2:w10:compress:right: today balance at 1.88 H None; reflex lasts H 22.32400000000007 V 10.65 R 0.0483; clamp [0, 0, 9, 0, 0, 14]
+  big:s2:w12:compress:left: today wave at 2.83 H 19.721000000000004; reflex wave at 1.30 H None V None R 0; clamp [0, 0, 0, 0, 0, 0]
+  big:s2:w12:compress:right: today wave at 3.23 H 16.14500000000001; reflex wave at 3.47 H 8.523000000000025 V 5.75 R 0.04854; clamp [0, 0, 47, 0, 0, 22]
+  big:s2:w15:compress:left: today balance at 2.55 H 16.103999999999985; reflex lasts H 16.446000000000026 V 10.154 R 0.16586; clamp [0, 0, 0, 0, 0, 15]
+  big:s2:w15:compress:right: today lasts H 14.248999999999995; reflex lasts H 20.28099999999995 V 10.121 R 0.12504; clamp [0, 0, 0, 0, 0, 14]
+  big:s2:w16:compress:left: today wave at 3.73 H 12.558999999999997; reflex wave at 3.50 H 11.08400000000006 V 6.651 R 0; clamp [0, 0, 16, 0, 0, 29]
+  big:s2:w16:compress:right: today wave at 4.02 H 13.961000000000013; reflex wave at 3.43 H 12.553999999999974 V 6.683 R 0.02436; clamp [0, 0, 15, 0, 0, 26]
+  in sample: balance falls 5 (today 11), paired H median -1.407000000000039 over 11 (5 up / 6 down), lasting lost [], lasts 9 (today 3), wave 10, whitewater 0
+  x: [-0.3112, -0.2461, 0.0856, 0.4478, 0.6361, 0.0438, 0.5273, 0.2922, 0.5441, 0.1609, 0.2154, -0.3248, -0.0818, 0.7262, -0.5001, 0.3023, 0.3385, 0.1212, -0.2841, -0.2247, 0.7022, -0.3212, -0.7048, -0.2016, -0.2117, -0.1182, -0.2805, 0.0132, 0.462, 0.2735, -0.1212, 0.3667, 0.7339, 0.8068, 0.9616, -0.0255, 0.0028, -0.4568, -0.147, 0.7742, -0.1148, -0.4491, -0.6869, -0.4132, -0.7278, -0.6321, 0.0691, 0.3438]

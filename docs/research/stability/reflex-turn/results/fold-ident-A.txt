@@ -1,0 +1,60 @@
+s1a.jsonl w6 compress:left: pass rec against 3.6j: identical
+s1a.jsonl w6 compress:right: pass rec against 3.6j: identical
+s1a.jsonl w8 compress:left: pass rec against 3.6j: identical
+s1a.jsonl w8 compress:right: pass rec against 3.6j: identical
+s1a.jsonl w6 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 180
+s1a.jsonl w6 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 180
+s1a.jsonl w8 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 44
+s1a.jsonl w8 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 44
+s1a.jsonl: generation controls identical to pass rec: 160 of 160
+s1a.jsonl: restore rows with missing paths: 78 (first {'kind': 'restore', 'at': 'g1', 'wave': 6, 'wrote': 448, 'same': 16948, 'missing': 1, 'first': ['sim.spilling.joinedWaves']})
+s1b.jsonl w5 compress:left: pass rec against 3.6j: identical
+s1b.jsonl w5 compress:right: pass rec against 3.6j: identical
+s1b.jsonl w13 compress:left: pass rec against 3.6j: identical
+s1b.jsonl w13 compress:right: pass rec against 3.6j: identical
+s1b.jsonl w5 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 31
+s1b.jsonl w5 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 47
+s1b.jsonl w13 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 28
+s1b.jsonl w13 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 31
+s1b.jsonl: generation controls identical to pass rec: 160 of 160
+s1b.jsonl: restore rows with missing paths: 41 (first {'kind': 'restore', 'at': 'rec', 'wave': 5, 'wrote': 490, 'same': 17058, 'missing': 1, 'first': ['sim.spilling.joinedWaves']})
+s1c.jsonl w9 compress:left: pass rec against 3.6j: identical
+s1c.jsonl w9 compress:right: pass rec against 3.6j: identical
+s1c.jsonl w11 compress:left: pass rec against 3.6j: identical
+s1c.jsonl w11 compress:right: pass rec against 3.6j: identical
+s1c.jsonl w9 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 34
+s1c.jsonl w9 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 58
+s1c.jsonl w11 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 167
+s1c.jsonl w11 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 180
+s1c.jsonl: generation controls identical to pass rec: 160 of 160
+s2a.jsonl w5 compress:left: pass rec against 3.6j: identical
+s2a.jsonl w5 compress:right: pass rec against 3.6j: identical
+s2a.jsonl w15 compress:left: pass rec against 3.6j: identical
+s2a.jsonl w15 compress:right: pass rec against 3.6j: identical
+s2a.jsonl w5 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 36
+s2a.jsonl w5 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 36
+s2a.jsonl w15 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 94
+s2a.jsonl w15 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 180
+s2a.jsonl: generation controls identical to pass rec: 160 of 160
+s2a.jsonl: restore rows with missing paths: 41 (first {'kind': 'restore', 'at': 'rec', 'wave': 5, 'wrote': 517, 'same': 17100, 'missing': 1, 'first': ['sim.spilling.joinedWaves']})
+s2b.jsonl w10 compress:left: pass rec against 3.6j: identical
+s2b.jsonl w10 compress:right: pass rec against 3.6j: identical
+s2b.jsonl w16 compress:left: pass rec against 3.6j: identical
+s2b.jsonl w16 compress:right: pass rec against 3.6j: identical
+s2b.jsonl w10 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 36
+s2b.jsonl w10 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 53
+s2b.jsonl w16 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 164
+s2b.jsonl w16 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 180
+s2b.jsonl: generation controls identical to pass rec: 160 of 160
+s2c.jsonl w6 compress:left: pass rec against 3.6j: identical
+s2c.jsonl w6 compress:right: pass rec against 3.6j: identical
+s2c.jsonl w12 compress:left: pass rec against 3.6j: identical
+s2c.jsonl w12 compress:right: pass rec against 3.6j: identical
+s2c.jsonl w6 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 180
+s2c.jsonl w6 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 180
+s2c.jsonl w12 compress:left: zero reflex as the control: True, parts all 0: True, window ticks 111
+s2c.jsonl w12 compress:right: zero reflex as the control: True, parts all 0: True, window ticks 135
+s2c.jsonl: generation controls identical to pass rec: 160 of 160
+s2c.jsonl: restore rows with missing paths: 41 (first {'kind': 'restore', 'at': 'rec', 'wave': 6, 'wrote': 530, 'same': 17121, 'missing': 1, 'first': ['sim.spilling.joinedWaves']})
+
+1008 of 1008 hold

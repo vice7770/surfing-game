@@ -84,3 +84,136 @@ process only while this round has fewer than 4 and the machine fewer than 7 (so 
 report (3 jobs) only while this round has at most 1 and the machine at most 4. **Folds B and C, if they run, use 4
 processes:** seed 1 (B) all six waves in one process, seed 2 (C) all six in one, seed 3 (B and C) in two of three waves
 each (`folds.sh BC`), so a generation takes about 10 min instead of 7. No rule, score, line or setting changes.
+
+## 1. The controls
+
+- **Machinery (3.7b's):** fold A's pass `rec` 24 controls frame-identical to 3.6j's off rows, its 24 zero reflexes as the
+  controls with every part 0 (the lean floor's `min(0, …)` keeps them today's), every generation's controls identical to
+  pass `rec`'s (960 of 960; 1,008 of 1,008 in all, `results/fold-ident-A.txt`); the six processes asked the same 640
+  candidates with the same summed scores (0 disagreements); the probe's `scoreTurn` equals `score.py` on every ride row
+  checked (320 of 320 at generation 0).
+- **The fresh tests:** the three no-plan controls of each of seed 3's six processes frame-identical to 3.6j (18 of 18), and
+  Compress straight with the reflex frame-identical to 3.6j's straight ride, the reflex never ticking (6 of 6;
+  `results/ident-A.txt`). **Control 4:** the reflex fresh on s2 w5 is frame-identical to its search rides (2 of 2,
+  `results/replay-A.txt`).
+- **The build:** `src` is 3.7b's (`git diff e0947722 -- src` is 3.7b amendment 1's hook only), `npx tsc -b` clean; the
+  report, ride and bench bundles are 3.7b's (`results/bundles-sha1.txt`); the full report is §4.
+
+## 2. Fold A, the pilot fold (trained on seeds 1 and 2; 17:07–19:47 UTC; `results/train-A.txt`)
+
+*Input: as 3.7b §3.1 with 3.7c's score and lean floor; λ 16, σ₀ 0.3, 40 generations, generator seed 1; the 24 training
+turns in six processes. H toward the steer, tS 1.0 → 2.5, world frame.*
+
+- **The search:** the best summed score at generation 0 / 9 / 19 / 29 / 39: 17,666 / 21,672 / 29,247 / 29,247 / 32,607
+  (σ 0.284 → 0.174). **Fold A's reflex:** generation 32, candidate 12 (`results/best-A.json`).
+- **In sample** (its 24 search rides): balance falls **5** (today 11), lasting rides lost **0** (9 last, today 3), the
+  paired H median **−1.4°** over 11 pairs (5 up, 6 down). Unlike 3.7b's it turns: s1 w9 left and right, which fall at tS
+  1.55 and 1.95 today, last with 19.2° and 19.2°; s2 w15 right 14.2 → 20.3°; s2 w6 right 23.0 → 28.9°; s1 w11 right 25.5
+  → 27.7°; but s2 w6 left 48.5 → 28.9° and s1 w11 left 52.8 → 28.1° (and falls at 4.82).
+- **Its values** (`rx.py compare`; knots tS 1.4 / 1.8 / 2.2 / 2.6, toward the steer): the lean part +27°, +8°, +11°, −16°
+  (more lean at the entry, less at the end); the twist's command part +64, +4, +53, +29 N·m; the depth part +0.10,
+  +0.04, −0.09, −0.07 m (deeper at the entry, then up); the fore-aft part +0.70, −0.32, −0.71, −0.20 of the trim's range
+  (forward at the entry, then back over the tail).
+- **Under 3.7c's score** (`results/score-37c-A.txt`): the reflex scores 32,607 on the training rides against today's
+  17,431, and 14,119 on seed 3 against 5,828.
+
+## 3. The test: seed 3, fresh (19:47–20:12 UTC; `results/test-A.txt`)
+
+| case | today | fold A's reflex | H today → reflex |
+| --- | --- | --- | --- |
+| s3 w3 left | lasts | lasts | 10.6 → 5.8 |
+| s3 w3 right | lasts | lasts | 15.8 → 12.4 |
+| s3 w6 left | balance at 2.65 | lasts | 22.4 → 1.8 |
+| s3 w6 right | balance at 2.65 | lasts | 5.5 → −0.1 |
+| s3 w7 left | balance at 1.83 | lasts | - → 18.5 |
+| s3 w7 right | balance at 1.55 | balance at 3.22 | - → 13.2 |
+| s3 w9 left | balance at 1.55 | lasts | - → 22.3 |
+| s3 w9 right | balance at 1.83 | lasts | - → 23.0 |
+| s3 w10 left | wave at 1.23 | wave at 1.10 | - |
+| s3 w10 right | wave at 1.23 | wave at 1.23 | - |
+| s3 w13 left | balance at 1.58 | balance at 2.80 | - → 27.6 |
+| s3 w13 right | balance at 1.90 | balance at 2.52 | - → 24.6 |
+
+**The registered promise line is not met:**
+1. balance falls **3** (line ≤ 4; today 8): passes;
+2. the paired H median **−5.2°** over the **4** pairs up at tS 2.5 in both (s3 w3 left and right, s3 w6 left and right),
+   all 4 down: **fails**;
+3. no lasting ride lost (s3 w3 left and right last): passes.
+
+**The decision (registered): stop, "not with this reflex".** Folds B and C are not run.
+
+**What the line leaves out** (beside, deciding nothing): today's six balance falls before tS 2.5 on seed 3 (w7, w9 and
+w13, both sides) are all up at tS 2.5 under the reflex and turning 13.2–27.6°; three of them last (w7 left, w9 left and
+right) and three fall later (w7 right 1.55 → 3.22 s, w13 left 1.58 → 2.80 s, w13 right 1.90 → 2.52 s). Line 2 counts
+only the four rides today keeps up to tS 2.5, and on all four the reflex turns less than today (by 3.4–20.6°). The lean
+floor binds on 6.9 % of the test windows' ticks; the rider's clamp on the total lean on 16.8 %; the reflex's own channel
+clamps on 2.7 % (lean) and 11.8 % (fore-aft); the leg's rest sits at a stop on 36 % of the ticks the depth part acts.
+
+**The test wave (beside;** fold A's reflex, 3.6y's test-wave drive, the report's own `measure`; `results/tw-A-rides.jsonl`**):**
+all four still fall by balance: catch left 3.65 → 3.53 s, catch right 3.10 → 3.50 s, ride left 1.70 → 3.80 s, ride right
+1.48 → 1.82 s.
+
+## 4. The full report before the hand-back
+
+(Filled in below when it ends.)
+
+## 5. For Vicente
+
+- **What we tried.** The same learned reflex as this morning's round (small corrections during the turn on the ankle,
+  the lean and twist, and your centre of gravity: the legs' depth and the hips' fore-aft), but now it only counts as good
+  if the board also turns as far as today's, and it may never cut your stick's lean by more than 30 %.
+- **What it does:** it now turns. On the waves it never trained on, the bot Compress turns that fall early today (within
+  0.5–0.9 s of your stick) stay up and turn 13–28° in the first 1.5 s; three of them last the whole ride, and the rest
+  fall about a second later than today. Balance falls go from 8 to 3 on those waves, and the two rides that last today
+  still last.
+- **Why it still fails the bar:** the bar compares the turn only on the rides that are up 1.5 s after the stick in both
+  today's game and the new one. There are four of those, and the reflex turns all four less than today (5.8° against
+  10.6°, 12.4 against 15.8, 1.8 against 22.4, and about 0 against 5.5). So it trades agility for stability on the turns
+  that already work, and it is stopped as registered. Nothing in your game changed.
+
+## 6. Findings for the coordinator
+
+1. **"Not with this reflex"** (§3): fold A on seed 3, fresh: balance falls 3 (≤ 4, passes), paired H median −5.2° over 4
+   pairs, all down (fails), no lasting ride lost (passes). Folds B and C not run.
+2. **The required turn changed what was learned** (against 3.7b): the lean part now leans *into* the turn at the entry
+   (+27° at tS 1.4) and the floor binds on only 7 % of the ticks; in sample 5 balance falls of 11 and a paired median
+   −1.4° (5 up, 6 down), against 3.7b's 2 and −16.5°.
+3. **The trade moved, not vanished:** today's early falls are now up and turning (six of six on seed 3 at tS 2.5, 13–28°),
+   but the rides today already makes (s3 w3, s3 w6) turn less. Line 2's pairing sees only the latter. The score
+   (partial credit 100 (1 + 4q) far below the lasting tier) rewards making a fall last with any turn more than keeping
+   today's full turn on a ride that lasts at q just under 1; a line-2-shaped score would have to weigh the pairs.
+4. **The test wave (beside):** all four still fall; ride left 1.70 → 3.80 s, catch right 3.10 → 3.50 s, ride right
+   1.48 → 1.82 s, catch left 3.65 → 3.53 s.
+5. **The machinery and controls** all hold (§1), within 4 processes from 19:30 UTC (amendment 1).
+
+## 7. Predictions (§0.5) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold (p 0.9) | **right** |
+| 2 | in sample 3 lasting rides kept, 3–5 of 11 falls made to last with the turn | **right in kind**: 3 kept, 6 of 11 balance falls made to last (s1 w5 and s1 w6 right, s1 w11 left and s2 w10 left still fall), the paired median −1.4° |
+| 3 | promise line p 0.15; line 2 p 0.45, line 1 p 0.25, line 3 p 0.6 | **not met**: line 1 and line 3 pass, line 2 fails |
+| 4 | "A reflex carries" p 0.05 | stopped at stage 1 |
+| 5 | the lean floor binds on a fifth or more of the stick's ticks | **wrong**: 6.9 % of the window's ticks |
+
+## 8. Edits How the Surfer Moves needs (for the coordinator; not made here)
+
+Under option D / "a learned reflex", after 3.7b's line: "3.7c, the same reflex with the turn required (a ride that
+lasts without turning scores below today's; the lean kept at 70 % of the stick's ask): on seed 3 it keeps 5 of today's 8
+balance falls up longer and turning (3 falls left, none lost), but turns the four rides today already makes less (paired
+−5.2°), so it fails rule 9's second line." No `src` change beyond 3.7b's amendment 1 hook.
+
+## 9. What is not done
+
+- Folds B and C (stage 2) and so the 36-turn lines: stopped by the registered promise line.
+- 3.7b's own folds B and C were stopped by the coordinator (they count for nothing).
+- No exploratory score or chooser was tried after the stop; §6.3 is a reading, not a test.
+
+## 10. Where everything is
+
+- **This folder** (`claude/reflex-turn`): `README.md`; `search.ts` (3.7b's probe with `scoreTurn` and `RX_LEAN_FLOOR`),
+  `score.py`, `rx.py`, `restore.ts`, `ident.py`, `twident.py`; `run.sh`, `folds.sh`, `tests.sh`, `tw.sh`, `full.sh`,
+  `controls.sh`, `autoA.sh`, `autoBC.sh`; `results/` (`check-37b-A.txt`, `score-37c-A.txt`, `train-A.txt`, `best-A.json`,
+  `test-A.txt`, `ident-A.txt`, `fold-ident-A.txt`, `replay-A.txt`, `tw-A-rides.jsonl`, `bundles-sha1.txt`, the cases).
+- **3.7b** is `../reflex/` on `claude/reflex` (closed, `5ea4b5fc`).
+- **Raw rows** (`<scratch>/37c/`): `fA/` (six processes, `best-A.json`), `testA/`, `tw/`, `twm/`, `full/`, `runs.log`.

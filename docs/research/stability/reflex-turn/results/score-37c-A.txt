@@ -1,0 +1,42 @@
+fold A training (24, in sample):
+  big:s1:w5:compress:left: Hreq 17.7; today balance at 1.52 H None -> 151.7; 3.7b A: falls at 2.17 H None -> 216.7
+  big:s1:w5:compress:right: Hreq 17.7; today balance at 1.78 H None -> 178.3; 3.7b A: falls at 2.40 H None -> 240.2
+  big:s1:w6:compress:left: Hreq 45.8; today balance at 4.77 H 45.760999999999996 -> 476.7; 3.7b A: lasts H 33.73199999999997 -> 395.2
+  big:s1:w6:compress:right: Hreq 23.9; today balance at 4.65 H 23.945999999999998 -> 465.0; 3.7b A: falls at 4.23 H 26.91599999999994 -> 423.4
+  big:s1:w8:compress:left: Hreq 17.7; today wave at 1.72 H None -> 171.7; 3.7b A: falls at 1.73 H None -> 173.3
+  big:s1:w8:compress:right: Hreq 17.7; today wave at 1.72 H None -> 171.7; 3.7b A: falls at 1.72 H None -> 171.7
+  big:s1:w9:compress:left: Hreq 7.9; today balance at 1.55 H None -> 155.0; 3.7b A: lasts H 19.242999999999938 -> 4019.2
+  big:s1:w9:compress:right: Hreq 12.7; today balance at 1.95 H None -> 195.0; 3.7b A: lasts H 19.188999999999965 -> 4019.2
+  big:s1:w11:compress:left: Hreq 52.8; today balance at 3.77 H 52.79599999999999 -> 376.7; 3.7b A: falls at 4.82 H 28.057000000000016 -> 481.7
+  big:s1:w11:compress:right: Hreq 25.5; today lasts H 25.494 -> 4025.5; 3.7b A: lasts H 27.654999999999973 -> 4027.7
+  big:s1:w13:compress:left: Hreq 17.7; today wave at 1.45 H None -> 145.0; 3.7b A: falls at 1.47 H None -> 146.7
+  big:s1:w13:compress:right: Hreq 17.7; today wave at 1.50 H None -> 150.0; 3.7b A: falls at 1.50 H None -> 150.0
+  big:s2:w5:compress:left: Hreq 17.7; today wave at 1.60 H None -> 160.0; 3.7b A: falls at 1.38 H None -> 138.3
+  big:s2:w5:compress:right: Hreq 17.7; today wave at 1.60 H None -> 160.0; 3.7b A: falls at 1.37 H None -> 136.7
+  big:s2:w6:compress:left: Hreq 48.5; today balance at 4.28 H 48.465 -> 428.3; 3.7b A: lasts H 28.930000000000064 -> 338.9
+  big:s2:w6:compress:right: Hreq 23.0; today lasts H 22.956999999999994 -> 4023.0; 3.7b A: lasts H 28.851999999999975 -> 4028.9
+  big:s2:w10:compress:left: Hreq 17.7; today balance at 1.58 H None -> 158.3; 3.7b A: falls at 2.70 H 21.297000000000025 -> 270.0
+  big:s2:w10:compress:right: Hreq 17.7; today balance at 1.88 H None -> 188.3; 3.7b A: lasts H 22.32400000000007 -> 4022.3
+  big:s2:w12:compress:left: Hreq 19.7; today wave at 2.83 H 19.721000000000004 -> 283.3; 3.7b A: falls at 1.30 H None -> 130.0
+  big:s2:w12:compress:right: Hreq 16.1; today wave at 3.23 H 16.14500000000001 -> 323.3; 3.7b A: falls at 3.47 H 8.523000000000025 -> 346.7
+  big:s2:w15:compress:left: Hreq 16.1; today balance at 2.55 H 16.103999999999985 -> 255.0; 3.7b A: lasts H 16.446000000000026 -> 4016.4
+  big:s2:w15:compress:right: Hreq 14.2; today lasts H 14.248999999999995 -> 4014.2; 3.7b A: lasts H 20.28099999999995 -> 4020.3
+  big:s2:w16:compress:left: Hreq 12.6; today wave at 3.73 H 12.558999999999997 -> 373.3; 3.7b A: falls at 3.50 H 11.08400000000006 -> 350.0
+  big:s2:w16:compress:right: Hreq 14.0; today wave at 4.02 H 13.961000000000013 -> 401.7; 3.7b A: falls at 3.43 H 12.553999999999974 -> 343.4
+  sum: today 17431.2, fold A (this dir) 32606.7; the reflex scores below today on 9 of 24 cases
+
+seed 3 test (12, fresh):
+  big:s3:w3:compress:left: Hreq 10.6; today lasts H 10.599999999999994 -> 2010.6; 3.7b A: lasts H 5.822999999999979 -> 320.1
+  big:s3:w3:compress:right: Hreq 15.8; today lasts H 15.75800000000001 -> 2015.8; 3.7b A: lasts H 12.427000000000021 -> 415.7
+  big:s3:w6:compress:left: Hreq 22.4; today balance at 2.65 H 22.423000000000002 -> 265.0; 3.7b A: lasts H 1.7799999999999727 -> 132.1
+  big:s3:w6:compress:right: Hreq 5.5; today balance at 2.65 H 5.546999999999997 -> 265.0; 3.7b A: lasts H -0.05600000000004002 -> 100.3
+  big:s3:w7:compress:left: Hreq 17.6; today balance at 1.83 H None -> 183.3; 3.7b A: lasts H 18.46799999999996 -> 4018.5
+  big:s3:w7:compress:right: Hreq 10.4; today balance at 1.55 H None -> 155.0; 3.7b A: falls at 3.22 H 13.217999999999961 -> 321.7
+  big:s3:w9:compress:left: Hreq 20.5; today balance at 1.55 H None -> 155.0; 3.7b A: lasts H 22.269999999999982 -> 4022.3
+  big:s3:w9:compress:right: Hreq 16.7; today balance at 1.83 H None -> 183.3; 3.7b A: lasts H 22.956000000000017 -> 4023.0
+  big:s3:w10:compress:left: Hreq 17.7; today wave at 1.23 H None -> 123.3; 3.7b A: falls at 1.10 H None -> 110.0
+  big:s3:w10:compress:right: Hreq 17.7; today wave at 1.23 H None -> 123.3; 3.7b A: falls at 1.23 H None -> 123.3
+  big:s3:w13:compress:left: Hreq 17.7; today balance at 1.58 H None -> 158.3; 3.7b A: falls at 2.80 H 27.577999999999975 -> 280.0
+  big:s3:w13:compress:right: Hreq 17.7; today balance at 1.90 H None -> 190.0; 3.7b A: falls at 2.52 H 24.563999999999965 -> 251.7
+  sum: today 5828.0, fold A (this dir) 14118.6; the reflex scores below today on 5 of 12 cases
+
