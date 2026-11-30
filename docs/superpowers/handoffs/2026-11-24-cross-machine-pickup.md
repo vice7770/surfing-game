@@ -14,6 +14,7 @@
   - **Usage: weekly at 96 % at 23:38 UTC.** His word: "continue into 99% once it refresh tomorrow, start again". No new round starts before the reset (2026-12-01 14:00 UTC).
   - **His feel ride on the braced legs (about 23:45 UTC):** "looks more stable, no wobble on the board fully able to Compress turn and remain on the board. The issue is that the wave are not enough to generate speed to surf it. But we will work on it. Good improvement, next step should be make compress more agile for sharper turns".
     - **This is the first ride in this track where he reports Compress turns holding.**
+    - **His second note (about 23:55 UTC):** "tried to turn without compress on normal stance on a sharp wave and the surfer fell in front of the board. Really realistic and no wobble at all". Standing tall may fall in a sharp turn, as rule 5 allows. He calls the fall realistic, with no wobble.
     - **Open for later, his topic:** the waves' speed ("we will work on it").
     - **Not done:** `braced` is not a default. That is his call.
   - **The next round after the reset is 3.8b, aimed at his next step: Compress more agile for sharper turns, keeping the braced legs' stability.** It designs the balance for the braced twist. Its picture of the body would include the braced legs' twist impedance. The aim is to bring the turn back (rule 9, line 2) and clear the 16 regressions (line 4), keeping `braced`'s falls. His feel report on the braced legs comes first, if he gives one.
