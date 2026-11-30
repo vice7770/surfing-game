@@ -17,7 +17,10 @@ before its variant's).*
 - **The physics fix, tested:** `?legTwist=braced` (off by default): the legs' own resistance to the twist from the
   game's ankle, through the hips' lever over the leg's length. Tall 13, Compress 9, Crouch 6 balance falls: lower is the
   stable one. It meets rule 9's lines 1 and 3 in both deep stances and misses line 2 (the deep turn 0.8° and 5.4° slower
-  by tS 2.5), so it is not ready; the damping's size is his ruling, with no source found.
+  by tS 2.5). In the full stability report it has 16 regressions (the test wave's placed start, Snap, his way on Medium)
+  and Medium gains 2 balance falls, because it also stiffens the twist that Snap and the placed start use and the
+  balance does not know it. So it is not ready; the twist's damping is the lever, its size is his ruling, and no source
+  gives it.
 
 ## 1. The diagnosis (Q2): the same waves in three stances
 
@@ -95,8 +98,9 @@ served. Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, `PERIODS=12`, his addr
 the full stick ±1 from tS 1.0 for 1.0 s; scripts tall / Compress / Crouch left and right (36 turns each), the three
 straight rides (18 each) and the prone twin. Labels by the report's own cause rule. "Today" is this branch's knobs-off
 control (`runs/ctl`, seeds 1–3: 144 of 144 shared rides equal to 3.6z's rows in every f, o and w field, 79,111 rows; it
-adds tall's straight rides). The paired heading H is toward the steer from tS 1.0 to 2.5 on rides up at tS 2.5 both
-ways. "Inside" = balance falls by tS 2.0. Each line and prediction was registered first (`REGISTRATION.md`).*
+adds tall's straight rides). The paired heading H is the board's heading (the `o` row's `hdg`, world frame) toward the
+steer from tS 1.0 to 2.5, on rides up at tS 2.5 both ways; the swing is the board's world yaw rate less its 0.25 s
+moving average, std over tS 1.0–2.0, paired by ride. "Inside" = balance falls by tS 2.0. Each line and prediction was registered first (`REGISTRATION.md`).*
 
 | run | tall: balance (inside/after), lasts | Compress: balance (inside/after), lasts, lasting rides lost | Crouch: the same | paired H median: tall / Compress / Crouch (pairs) | straight balance falls | the order |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -207,7 +211,8 @@ stance:** a 65° knee bend recovers worse than a slight one, and real surfers do
    for a joint the game itself describes as the legs' twist (the hips and the bent knees). Raising only its passive
    damping to 12 (CF8) removes the deep falls inside the steer (12 → 0 in Compress, 12 → 1 in Crouch), halves Compress's
    and Crouch's balance falls (19 → 7, 20 → 10), cuts the swing to 0.35–0.45 of itself in every stance, and keeps the
-   turn (Compress +1.7°, Crouch −0.2°, tall −2.1°). No other single physical factor does as much.
+   turn (Compress +1.7°, Crouch −0.2°, tall −2.1°). No other body factor tried does as much in both deep stances; only
+   the 67 ms delay (CF3) compares.
 2. **A lower body is faster, and the delay is fixed.** ω0 = √(g/h) is 3.4, 4.2 and 5.0 /s standing tall, in Compress and in
    the tuck, so the 0.1 s delay costs the low body more phase (ruling 29o; Stépán 2009: the critical delay is about
    √2·√(l/g), 0.41 / 0.33 / 0.29 s). With a 67 ms rider (CF3) the deep falls inside the steer go (12 → 0 and 12 → 1) and
@@ -219,9 +224,9 @@ stance:** a 65° knee bend recovers worse than a slight one, and real surfers do
    falls inside the steer go 12 → 3; Compress's only 12 → 10. The split is measured, and its direction is physical (a
    folded trunk and the thighs carried by the hips); what the game lacks is the planted legs' resistance to that twist.
 4. **Not the cause:** the knees' strength (CF2), the knee drop's stroke (CF6) or its absence (CF7), the legs' axial
-   compliance (CF4), and a moderate held depth (CF1: a held 0.25 m crouch falls inside the steer as Compress does). The
-   capture test, the grip and the knees' margin end no fall early (§1.1). The hull's roll stiffness and 3.4i's list were
-   not re-proposed.
+   compliance (CF4), and a moderate held depth (CF1: a held 0.25 m crouch falls inside the steer as Compress does).
+   Neither the grip's nor the knees' margin ends a fall (§1.1). The hull's roll stiffness and 3.4i's list were not
+   re-proposed.
 
 **In one line:** the game's lower stances fall more in a turn because the balance loop's delayed wobble, which a lower,
 faster body feeds more strongly and whose twist turns a lighter board, reaches the board through a hip joint that has
@@ -245,7 +250,8 @@ board, the water or the balance.
 **His rulings:**
 1. **Whether the body's twist may carry the legs' impedance at all**, and so leave the trunk's 20 / 3 (a default change
    when accepted). It changes the turn: `braced` is 0.8° (Compress) and 5.4° (Crouch) slower by tS 2.5, and `chain`
-   slows standing tall's by 9° (§5).
+   slows standing tall's by 9° (§5). Its added stiffness also costs the moves that use the twist: the full report has
+   16 regressions (the test wave's placed start, Snap, his way on Medium; §5.1).
 2. **The size of the twist's damping.** CF8 shows what carries the deep stances is damping (12 N·m·s/rad with no added
    stiffness), and the chain's ankle-only share is smaller (6.5 in all in Compress at 0.1 s; 13.6 at the braced 0.3 s).
    No source this round found for the axial (yaw) damping of a crouched body on planted feet; the hips' own rotation and
@@ -256,8 +262,8 @@ board, the water or the balance.
 ## 5. The fix's test (Q5): `?legTwist`, against rule 9's first three lines
 
 *Canyon Big seeds 1–3, his address `&cueLater=on&plantFloor=6&flows=three` plus the switch, the bench's full stick from
-tS 1.0 for 1.0 s, the stance probe (`stance-probe.ts`); 36 turns per stance, paired with today's rows; labels by the
-report's own cause rule. Each variant was named in `REGISTRATION.md` before its rides (addenda 1 and 2).*
+tS 1.0 for 1.0 s, the stance probe (`stance-probe.ts`); 36 turns per stance, paired with today's rows (`runs/ctl`);
+labels by the report's own cause rule; heading and swing as in §2 (world frame). Each variant was named in `REGISTRATION.md` before its rides (addenda 1 and 2).*
 
 | | today | `chain` (addendum 1) | `braced` (addendum 2) | CF8, for reference (the twist's damping alone ×4, a knob) |
 | --- | --- | --- | --- | --- |
@@ -274,7 +280,7 @@ report's own cause rule. Each variant was named in `REGISTRATION.md` before its 
 | tall balance falls (beside) | 15 | 14 | 13 | 14 |
 | … paired heading by tS 2.5 | — | −9.01° (20; 5 / 15) | −0.68° (19; 6 / 13) | −2.05° (19; 5 / 14) |
 | … lasting rides lost | — | 1 (s3 w6 left) | 1 (s3 w6 left) | 1 (s3 w6 left) |
-| straight rides, balance falls tall / Compress / Crouch (beside) | 0 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 |
+| straight rides, balance falls tall / Compress / Crouch (beside) | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 |
 | yaw swing over the steer, paired ratio tall / Compress / Crouch | 1 | 0.89 / 0.70 / 0.65 | 0.62 / 0.39 / 0.28 | 0.39 / 0.35 / 0.45 |
 | the order (lower at most tall?) | no | yes (14 / 14 / 11) | **yes (13 / 9 / 6)** | yes (14 / 7 / 10) |
 
@@ -286,11 +292,48 @@ the steer. `?legTwist=chain` misses line 1 in both and slows standing tall's tur
 
 **Where the turn goes.** By tS 2.0 the paired heading is −2.1° (Compress, 16 pairs) and +0.4° (Crouch, 16) under
 `braced`; the losses at tS 2.5 are concentrated on a few rides (Compress −27, −22, −16, −12°; Crouch −16, −15, −11, −10,
-−8°) while most are within ±4°. Counting every ride up at tS 2.5, not only the pairs, Compress's median heading is 17.4°
+−8°), the rest within −5 to +9°. Counting every ride up at tS 2.5, not only the pairs, Compress's median heading is 17.4°
 on 23 rides against today's 17.9° on 16, and Crouch's 15.1° on 23 against 25.4° on today's 11 survivors.
 
-**Tall's one lost ride** (s3 w6 left) falls under every variant and under CF6, CF8 and CF9, so it is a ride on the edge
-today; its cause is reported by the full report below.
+**Tall's one lost ride** (s3 w6 left) falls under both variants and under CF4, CF6, CF7, CF8 and CF9, at tS 2.58–2.82
+for balance; today it lasts with its bar down to 0.038. It is a ride on the edge of falling today, which any change to
+the body tips over.
+
+### 5.1 The stability report with `?legTwist=braced` (the full mode)
+
+*`npm run report:stability`'s two bundles built from `d0cab5d7` (the final `src`), `--mode full --jobs 3 --extra
+'&cueLater=on&plantFloor=6&legTwist=braced'`, 22:11–22:51 UTC, 40.2 min; every process printed the switch built as asked
+(`legTwist` asked `braced`, built `braced`); exit 1. Against `baseline-full.json`.*
+
+| group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| med | **16 / 14** | 14 / 14 | 3 / 3 | 6 / 8 |
+| big | 52 / 77 | 54 / 54 | 3 / 4 | 53 / 27 |
+
+By stance on Big: tall 13 / 15, Compress 9 / 19, Crouch 6 / 20, Snap **23 / 22**, his way 1 / 1 (lasting 9 / 7, 15 / 5,
+18 / 4, 0 / 0, 11 / 11). So rule 9's line 4 (no group with more balance falls than today) **misses**, on Medium (+2,
+his way) and on Big's Snap (+1).
+
+**Regressions: 16; improvements: 112.** Each, and why (the per-ride frames of `full-on/` against `full-off/`; the
+test-wave pair re-ridden with the stance probe for its `o` and `w` rows, `twprobe/`):
+
+| rides | what | why |
+| --- | --- | --- |
+| `tw-ride:compress:straight`, `tw-ride:hisway` (the same ride on the test wave), `tw-ride:crouch:straight` | fall sooner: +2.57 against +4.82 s, +2.57 against +4.82, +1.53 against +4.50 | Placed standing on the face, today's rider winds the twist to its end stop (0.87 rad, `TWIST_STOP`, an unsourced 2,000 N·m/rad stop) by about tS 1.0 and rides the rest there, the upper body locked to the board. With the switch the twist meets 35–89 N·m/rad more and does not reach the stop (Crouch holds about 21°, Compress reaches 50° only at tS 1.8); the body leans out steadily (Crouch 29° at tS 0.9 to the 70° clamp at 1.35) while the board yaws to −145 and −218 deg/s, and the capture point ends it. The balance still designs for the 20 N·m/rad twist, so its twist commands turn the stiffer joint less than it expects. |
+| `tw-ride:none:right` | falls sooner, +2.42 against +4.57 s | the same start; tall's swing rises (21.0 against 12.9 deg/s) |
+| `big:s1:w8:snap:right`, `big:s3:w6:snap:right`, `tw-catch:snap:right` | lowest reserve to 0 (from 0.11 and 0.19), a fall 0.32 s sooner | likely: Snap aims with the twist (step 5d) and the switch's stiffness resists the twist Snap asks for; not traced |
+| `big:s3:w6:none:left` | lasted, now falls at +2.82 s | the ride on the edge today (bar down to 0.038), which every variant and CF4, CF6, CF7, CF8 and CF9 tip over (§5) |
+| `big:s1:w9:none:right`, `med:s3:w6:none:left` | fall sooner, +2.28 against +3.47 s and +3.13 against +3.88 | on the Big ride tall's swing grows (29.9 against 17.4 deg/s over tS 0.5–2.2); on the Medium ride the knees' strength is spent at 2.08 s (the knee term the least). Likely the same as the test wave's: tall turns with the twist (it reaches the stop on 11 of 24 steers today), not traced further |
+| `med:s1:w6:hisway`, `med:s2:w11:hisway` | lasted, now fall at +4.62 and +4.77 s | calm straight rides (yaw swing 1–2 deg/s) that go over near the end of the 5 s hold, through the capture point; the frames diverge from tS 0.15–0.35, and the mechanism was not traced further |
+| `med:s1:w10:hisway`, `med:s2:w2:hisway` | lowest reserve 0.38 → 0.13 and 0.15 → 0.03 | the same rides' ends, lower, still lasting |
+| `big:s2:w12:crouch:left`, `big:s2:w16:crouch:left` | lowest reserve to 0 (grip), from 0.13 and 0.16 | wave-thrown waves (cause `wave` both ways); the reserve reaches 0 before the wave's fall |
+
+**So the switch is not ready for a default, and not only by line 2:** it changes how the body turns on the twist, which
+Snap and the test wave's placed start use, and the balance's picture does not know it. A version that keeps the twist's
+reach (the twist's stop and Snap's aim) while damping it, or a balance designed for the new twist, would be the next
+step; both are beyond this round's registered tests.
 
 ## 6. For Vicente
 
@@ -308,7 +351,8 @@ today; its cause is reported by the full report below.
 - **The physical version.** I built the legs' own resistance from the game's ankle (`?legTwist`, off by default).
   With the legs braced, as a crouch is, it holds: Compress 19 → 9, Crouch 20 → 6, standing tall 15 → 13, and no deep
   fall left in the turn. Lower is then the steady stance. But the deep turn is a little slower (about 1° in Compress
-  and 5° in Crouch by 2.5 s), so by your rule it is not ready yet.
+  and 5° in Crouch by 2.5 s), and it makes some other rides worse: the test wave's standing start, Snap, and two of
+  your way's rides on Medium. It stiffens the hips' twist that those moves use. So it is not ready yet.
 - **Not the cause:** the knees' strength, the knees' room to drop, a less deep crouch, and softer legs.
 - **Your decisions.** (1) May the hips' twist carry the legs' resistance? It changes how the board turns, so it is your
   ride and your default. (2) How much damping: no source gives this number for a surfer's crouch, so it needs a
@@ -327,6 +371,10 @@ today; its cause is reported by the full report below.
    Compress fall); the capture point or the posture backstop ends every one; the knees at tall's
    strength change nothing (CF2); giving Compress 0.10 m more stroke changes nothing (CF6); a moderate held crouch
    (0.25 m) falls inside the steer as Compress does (CF1).
+   Standing tall's falls after the release do come with the knees spent: their strength left is 0 at the release
+   (tS 1.9–2.1) on 10 of its 14 (the drop has taken it to Compress's depth under about 1.4 g), against 0.28 and 0.31 left
+   on the deep stances' falls after the steer; but with tall's strength at every depth (CF2) tall still falls 15 times,
+   so the spent knees go with those falls rather than cause them.
 4. **Standing tall's 0.27 m knee drop is not what keeps tall up** (CF7: without it tall still falls inside the steer on 3
    of 24, against 1).
 5. **Zero-delay damping carries the deep stances.** The twist's passive damping ×4 (CF8) takes the deep falls inside the
@@ -337,7 +385,10 @@ today; its cause is reported by the full report below.
    braced damping time): tall 13, Compress 9, Crouch 6 balance falls, no deep fall inside the steer, 15 and 18 deep rides
    lasting (against 5 and 4), the straight rides unchanged (1 / 1 / 1) and calmer (swing 0.27–0.73 of today's). It meets
    rule 9's lines 1 and 3 in both deep stances and misses line 2: the deep turn is 0.8° (Compress) and 5.4° (Crouch)
-   slower by tS 2.5 at the median of the rides up both ways.
+   slower by tS 2.5 at the median of the rides up both ways. In the full stability report it has 16 regressions and 112
+   improvements, and Medium gains 2 balance falls (his way) and Big's Snap 1: the test wave's placed start, which today
+   rides with the twist at its end stop, cannot reach the stop through the added stiffness and goes over; Snap aims with
+   the twist. Rule 9's line 4 misses.
 7. **The turn's cost differs by variant, and its cause is not isolated.** Standing tall's paired heading by tS 2.5:
    `chain` −9.0°, `braced` −0.7° (the same added stiffness, three times the damping), CF8 −2.1° (damping alone), CF9
    −10.2° (the ankle's damping). So the twist's added stiffness alone does not explain `chain`'s cost; a twist that is
@@ -384,7 +435,8 @@ today; its cause is reported by the full report below.
    twist — the ankles' passive spring through (0.085 m / the hip-to-ankle length)², 11.6 / 35 / 89 N·m/rad more standing
    tall, in Compress and in the tuck, with damping at the ankle's 0.1 s (`chain`) or the braced 0.3 s (`braced`: 3.5 /
    10.6 / 26.7 N·m·s/rad). With `braced` the bots' Big turns fall 13 / 9 / 6 (tall / Compress / Crouch) against
-   15 / 19 / 20, the deep turn 0.8° and 5.4° slower by 2.5 s." Described as a switch until he accepts it.
+   15 / 19 / 20, the deep turn 0.8° and 5.4° slower by 2.5 s, and 16 regressions in the full report (the test wave's
+   placed start, Snap, his way on Medium)." Described as a switch until he accepts it.
 5. **"The delay is the same" (in "What real surfers do differently")**: add that the delay costs a lower body more
    (critical delay about √2·√(l/g): 0.41, 0.33 and 0.29 s for 0.84, 0.55 and 0.40 m), and that a 67 ms rider removes
    the deep falls inside the steer (3.6h's rows), but the sources put leg postural responses at 73–110 ms.
@@ -396,14 +448,15 @@ today; its cause is reported by the full report below.
 | control | result |
 | --- | --- |
 | `./node_modules/.bin/tsc -b` | clean (on the final code) |
+| The deletions against the base (`git diff --stat d77a7256 HEAD -- src scripts`) | 12, every one a line replaced in place (the guarded knob uses and the switch's plumbing) |
 | The gain lock, `vitest run src/physics/stabilityGains` | 5 of 5; `git diff d77a7256 -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` empty |
 | The touched suites (`PhysicalMode.test.ts`, `RideSession*`, `threeFlow*`, `lowerStance`, `SurfZoneRunner.test.ts`) | 6 files, 212 of 212 |
 | The switch's own test (`lowerStance.test.ts`) | 4 of 4: only `chain` and `braced` are read; absent, a flat-water Compress ride is frame-identical to the option left undefined, and the chain's read-out stays 0; on, the ride differs and the added stiffness is 9–14 N·m/rad standing tall and 70–110 in the tuck; every knob at its identity by default |
 | The knobs at identity (this branch's counterfactual bundle, `2d24a3ec`, no knob) | Canyon Big seeds 1–3: 144 of 144 shared rides equal to 3.6z's rows in every f, o and w field (79,111 rows) |
 | The labeller (`stability-report.mjs --mode full --only big --reuse`) | 3.6j's labels reproduced on 252 of 252 rides (fall, time, cause); today's control 144 of 144 |
-| The switch off: the full report (`--mode full --jobs 3`, `&cueLater=on&plantFloor=6`, bundles from `d0cab5d7`, whose `src` is the final code's) | [FULLOFF] |
-| … its test-wave rides against `baseline-quick.json` (the quick report's 27 processes) | [QUICKOFF] |
-| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, the final code) | [BYTE] |
+| The switch off: the full report (`--mode full --jobs 3`, `&cueLater=on&plantFloor=6`, bundles from `d0cab5d7`, whose `src` is the final code's) | exit 0, 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json` in every field** (`tools/same.py`); 22:11–22:51 UTC, 40.1 min |
+| … its test-wave rides against `baseline-quick.json` (the quick report's 27 processes) | **26 of 26 identical to `baseline-quick.json`** in every field |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (22:51–22:56 UTC; `byte-check.txt`) |
 | The switch on: the full report with `&legTwist=braced` | §5.1 |
 
 **A run thrown away, and why.** The first switch-on full report (21:42 UTC) rode a report bundle built at 20:57, before
@@ -421,7 +474,12 @@ files are kept as `full-on-stale/` and `full-off-stale/` and nothing is read fro
   offset (the pelvis set back 0.13 m in the deep postures) are left out of the chain: it is a lower bound on the legs'
   stiffness from the ankles alone.
 - **The balance's picture** keeps today's twist (20 / 3), so with the switch on the balance designs for a softer twist
-  than the body has. Redesigning it is controller work and was not done.
+  than the body has; the test wave's regressions show it (§5.1). Redesigning it is controller work and was not done.
+- **A damping-led version.** CF8 (damping without stiffness) keeps the turn and passes Compress's lines; `braced` adds
+  the chain's stiffness, which costs the test wave's start and Snap. A physical source for a damping-led twist (the
+  muscles' viscosity in a crouch) was not found, so no such variant was built.
+- **The 16 regressions** are listed and explained in §5.1; the two Medium his-way falls and the Snap ones are explained
+  only as likely mechanisms, not traced substep by substep.
 - **Not served, not ridden.** Nothing was served for his ride (the fix misses line 2, and serving is the coordinator's).
   The drawing is not changed by the switch, and the page was not opened.
 - **The water-physics advisor was not consulted:** no new question about the board in the water came up.
@@ -436,7 +494,8 @@ files are kept as `full-on-stale/` and `full-off-stale/` and nothing is read fro
 - **This folder** (`docs/research/stability/lower-stance/`): `BRIEF.md`, `REGISTRATION.md` (with addenda 1 and 2),
   this README, `sources.md` (the research agent's report and its references), `stance-probe.ts` (3.6z's flow probe with
   `legTwist` in `RIDER_KEYS`), `flat-probe.ts` (a flat-water probe, not used for any finding), `tools/` (the readers,
-  copied from the scratchpad: `load.py`, `diag1.py`–`diag4.py`, `trace.py`, `compare.py`, `cftable.py`, `queue.py`).
+  copied from the scratchpad: `load.py`, `diag1.py`–`diag4.py`, `trace.py`, `compare.py`, `cftable.py`, `queue.py`,
+  `same.py`, `report_on.py`, and `controls.sh`, which ran the two full reports and the byte check).
 - **The code:** `src/physics/wobbleKnobs.ts` (the five probe-only knobs), `src/physics/AttachedRider.ts`
   (`legTwist`, `TWIST_HIP_HALF`, the knobs' guarded uses in `prepareLeg`, `project`, `coupleYaw`, `coupleStanding` and
   `predictiveBank`/`humanBank`'s `setAnkle`), the switch's plumbing (`RideSession.ts`, `SurfZoneSimulation.ts`,
@@ -445,10 +504,13 @@ files are kept as `full-on-stale/` and `full-off-stale/` and nothing is read fro
 - **The raw rows** (`<scratch>/38a/`, `<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
   `runs/<run>/big_s{1,2,3}.jsonl` (+ `.log`, and `rides.jsonl`/`report.md` from the report's labeller) for `ctl`,
   `cf1-depth`, `cf2-knees`, `cf4-legs`, `cf5-split`, `cf6-stroke`, `cf7-nodrop`, `cf8-twistdamp`, `cf9-ankledamp`,
-  `fix-chain`, `fix-braced`; `runs/cf3-delay` and `runs/today36z` are links to 3.6h's `36h/scr/R` and 3.6z's
+  `fix-chain`, `fix-braced`; `runs/today` links `ctl`'s three seeds (today, labelled); `runs/cf3-delay` and
+  `runs/today36z` are links to 3.6h's `36h/scr/R` and 3.6z's
   `36z/big-three`; `out/*.out` (every reader's output); `bin/` (the bundles: `probe.mjs` from `2d24a3ec` for the
   counterfactuals, `probe2.mjs` from `50099e2c` for `fix-chain`, `probe3.mjs` from `a01bf38c` for `fix-braced`);
-  `rep/` (the stability report's bundles) and `full-off/`, `full-on/` (its runs); `byte.txt` (the byte check).
+  `rep/` (the stability report's bundles, from `d0cab5d7`) and `full-off/`, `full-on/` (its runs; `full-*-stale/` are the
+  thrown-away first runs, §10); `twprobe/` (the test wave's placed start re-ridden with the stance probe, switch off and
+  `braced`, §5.1); `byte.txt` (the byte check; copied beside this README as `byte-check.txt`).
 - **Recompute:** `python3 -I tools/compare.py runs/<run>` (labels by `bin/stability-report.mjs --mode full --only big
   --reuse`; set `EXTRA` to the run's address when it is not `&cueLater=on&plantFloor=6&flows=three`), and
   `python3 -I tools/cftable.py name=runs/<run>[:EXTRA] …` for the table.
