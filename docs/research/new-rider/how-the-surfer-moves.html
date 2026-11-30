@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 19, 2026-11-30: 3.7a (a pick learned from which plans
+     Function lines are from claude/turn-entry a1f22e33. Version 20, 2026-11-30: 3.7b and 3.7c (a learned reflex during the
+     turn: stable by refusing the turn, then, with the turn required, it rescues early falls but slows the good rides);
+     version 19, 2026-11-30: 3.7a (a pick learned from which plans
      worked on the nearest waves beats chance but not rule 9; the face ahead adds little); version 18, 2026-11-30: 3.6y (the plans transfer across waves,
      but what the surfer senses at the stick does not pick the right one yet); version 17, 2026-11-29: a new balance-loop diagram (the loop
      as the game runs it, what real surfers do differently, and where 3.6x's planned turn enters), with the sources in
@@ -971,8 +973,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li>A pick learned from which plans worked on the nearest waves does better than chance: its plan lasts on 11 of the 24 turns that the wave does not throw, against about 5 by chance. Seeing the face of the wave ahead adds little.</li>
           <li>Still not enough for your rule 9: 12 of today's 19 falls remain, and 3 rides that last today fall. A plan chosen only at the stick cannot adapt to what happens during the turn.</li>
         </ul></dd>
+        <dt>What 3.7b and 3.7c found</dt>
+        <dd><ul>
+          <li>A learned reflex: small corrections during the turn, from what the surfer feels, on the ankles, the lean, the legs (up and down) and the hips (forward and back). It was trained on two seeds' waves and tested on the third.</li>
+          <li>The first version stayed up by refusing the turn. The second had to turn: it rescued today's early falls with real turns (13–28°), but it turned less where today already turns. Not enough for your rule 9, and, in your words, these moves are "realism and physics help", not the fix.</li>
+        </ul></dd>
         <dt>What is open</dt>
         <dd><ul>
+          <li>The main line is now the physics (3.8a): why a lower stance falls more in a turn (Compress 19 and Crouch 20 of 36, against 15 standing tall), when in real surfing it is the stable one.</li>
           <li>The next step is yours. The recommendation is a learned reflex: small corrections during the turn, found in the game's own physics on some waves and tested on others. The other option is a planner with a fast model of the board on the rail.</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
