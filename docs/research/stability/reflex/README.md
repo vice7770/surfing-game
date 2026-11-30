@@ -393,9 +393,10 @@ generator seed 1; the score is 3.6x's per case (its own guard), summed over the 
 ### 3.3 What fold A's reflex does (deciding nothing)
 
 - **Its planned part leans against the stick:** the lean part's knots (tS 1.4 / 1.8 / 2.2 / 2.6, toward the steer) are
-  −12°, −42°, −17°, +7°; the full stick asks about 38–50°, so for the first second of the turn the balance is asked a
-  small lean, or none. The fore-aft part goes to the trim's back stop at tS 2.2–2.6 (−1, −0.82 of its range); the depth
-  part asks deeper (+0.26 to +0.05 m), which the Compress stance already at its stop mostly cannot take.
+  −12°, −42°, −17°, +7°; today the stick asks 36–50° at its peak (tS 1.0–2.0, seed 3), so for the first second of the turn the balance is asked a
+  small lean, or none. The fore-aft part is a little forward (+0.38, +0.16, +0.23 of the trim's range) and then at its back stop
+  at tS 2.6 (−1); the depth part asks deeper (+0.26, +0.20, +0.14, +0.05 m), which the Compress stance already at its
+  stop mostly cannot take. The twist's command part is −31, +65, −36, +61 N·m (`rx.py compare`).
 - **Its clamps bind:** over the 10 test rides' windows (1,820 ticks), its own ankle channel is at ±0.25 rad on 61 % of the
   ticks and its lean channel at ±50° on 55 %; the rider's clamp on the total lean binds on 34 %; the leg's rest sits at a
   stop on 39 % of the ticks the depth part acts; the trim at its range on 8 %; the twist channels never.

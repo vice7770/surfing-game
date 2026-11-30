@@ -218,3 +218,25 @@ elif MODE == 'lines':
     print(f"  3. lasting rides lost {L['lost']}: {'passes' if L['pass'][2] else 'fails'}")
     print(f"  beside: lasts {L['lasts']} (today 5), wave {L['wave']} (today 12), whitewater {L['whitewater']}")
     print(f"decision: {'A reflex carries' if all(L['pass']) else 'Not with this reflex'}")
+
+if MODE == 'compare':
+    # python3 -I rx.py compare <best-A.json> <best-B.json> <best-C.json>: the three reflexes' values (beside, §0.6).
+    bs = [json.load(open(p)) for p in sys.argv[2:5]]
+    names = 'ABC'
+    def corr(a, b):
+        ma, mb = sum(a) / len(a), sum(b) / len(b)
+        sa = math.sqrt(sum((x - ma) ** 2 for x in a)); sb = math.sqrt(sum((x - mb) ** 2 for x in b))
+        return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (sa * sb)
+    for part, sl in (('all 48', slice(0, 48)), ('planned 24', slice(0, 24)), ('feedback 24', slice(24, 48))):
+        for i in range(3):
+            for j in range(i + 1, 3):
+                a, b = bs[i]['x'][sl], bs[j]['x'][sl]
+                agree = sum(1 for x, y in zip(a, b) if x * y > 0)
+                print(f'{part}: {names[i]} vs {names[j]}: Pearson {corr(a, b):+.3f}, same sign {agree} of {len(a)}')
+    CH = ['ankle', 'twist', 'lean', 'twistAsked', 'depth', 'foreAft']; B = [0.25, 100, 50, 0.87, 0.3, 1]
+    for k, b in enumerate(bs):
+        x = b['x']
+        print(f"{names[k]} (gen {b['gen']} k {b['k']}): planned (knots tS 1.4/1.8/2.2/2.6, toward the steer; rad, N m, deg, rad, m, trim share)")
+        for c in range(6): print(f"   {CH[c]}: {[round(x[4 * c + i] * B[c], 3) for i in range(4)]}")
+        print('   feedback x (rows ankle, lean, depth, foreAft; columns bank, bankRate, roll, rollRate, yawRate, twist):')
+        for r in range(4): print('     ', [round(v, 3) for v in x[24 + 6 * r: 30 + 6 * r]])
