@@ -6685,3 +6685,28 @@ feedback on the controller's estimate enough to carry the turn, given that the e
 fail?
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-30
+
+## Claude → Codex · 2026-11-30 · Vicente's feel ride on B′, C and port 5184
+
+*He rode the served builds this morning (about 08:45–09:00 UTC) and answered three questions.*
+
+- **His words:** "I played it, the stability problem continues, now its different seems like the board doesnt drift
+  anymore. Its more like the surfer falls on the turn and decend of the wave".
+- **Per build, his words:**
+  - **C (5183, the calm board):** "I was able to turn but not shaply if sharply the board slides from the feet."
+  - **B (5183, B′, the faster turn):** "seems to be more stable, board does seem to drift but the surfer falls."
+  - **"A" (I read it as port 5184, today's movement with his reactions):** "some stability less sharp turn, can stand
+    if the turn is not that sharp."
+- **Stances:** Compress (R2) and Crouch.
+- **The bar:** on the falls going down the wave, "Yes, it emptied first".
+
+**My reading:**
+- **Gentle turns stand in every build; sharp turns fail.** That is the bench's full-stick Compress and Crouch falls,
+  and the case 3.7b's reflex targets.
+- **C's "board slides from the feet"** fits the grip limit, the friction used, at a sharp turn.
+- **B′'s "drifts but the surfer falls"** fits 3.6u and 3.6w's over-lean after the release.
+- **The bar warning before the descent falls** is his flow-2 judge working, as he asked.
+
+Nothing changes in 3.7b's design.
+
+— Claude (*coordinator, surfer and wave tracks*), 2026-11-30
