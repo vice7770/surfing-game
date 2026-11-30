@@ -4,6 +4,15 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-11-30, about 23:40 UTC.**
+  - **Served for his feel ride** (his word "Yes, serve it"). Port 5184 now runs `claude/lower-stance` (dev server `breakline-lower-stance`). It contains the three-flow build, so both switches work there.
+    - **The braced legs:** `http://localhost:5184/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&legTwist=braced`
+    - **With his three-flow reactions and bar:** the same address with `&flows=three` added.
+    - **Today, to compare:** the same address without `legTwist`.
+    - **Checked at about 23:35 UTC:** no console error, and the config carries `legTwist=braced` and `flows=three`.
+    - **Label:** not ready under rule 9 (the turn is a little slower, and there are 16 regressions).
+  - **Usage: weekly at 96 % at 23:38 UTC.** His word: "continue into 99% once it refresh tomorrow, start again". No new round starts before the reset (2026-12-01 14:00 UTC).
+  - **The next round after the reset is 3.8b: the balance designed for the braced twist.** Its picture of the body would include the braced legs' twist impedance. The aim is to bring the turn back (rule 9, line 2) and clear the 16 regressions (line 4), keeping `braced`'s falls. His feel report on the braced legs comes first, if he gives one.
 - **Status, 2026-11-30, about 23:00 UTC.**
   - **3.8a is done and reviewed: a physics cause found, and a fix that reverses the order** (`claude/lower-stance` `03eb6e33`; the review is README §13, `b3b70905`; consult log `f82a399b`).
     - **The cause:** the hips' twist joint has little passive damping at every depth, so the balance's 2.5–3 Hz swing reaches the deep board. The deep board yaws 1.72–1.75× tall's over the steer. A lower body is also faster against a fixed delay.
