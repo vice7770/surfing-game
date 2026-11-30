@@ -1379,10 +1379,12 @@ export function flowsSwitch(search?: string): { flows?: 'three' } {
  * The `?legTwist=chain` dev switch (`SurfZoneConfig.legTwist`, step 3.8a; `docs/research/stability/lower-stance/`):
  * opt-in, the planted legs resist the hips' twist. The twist carries the hip joints across the board while the feet stay
  * planted, so the ankles' own passive spring and damper resist it through (hip half-width / leg length)²: a passive
- * impedance that grows as the legs bend. Anything else, and an online room, today's body.
+ * impedance that grows as the legs bend. `braced`: the same, its damping at the braced stance's 0.3 s damping time.
+ * Anything else, and an online room, today's body.
  */
-export function legTwistSwitch(search?: string): { legTwist?: 'chain' } {
-  return devParam('legTwist', search)?.trim().toLowerCase() === 'chain' ? { legTwist: 'chain' } : {};
+export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
+  const v = devParam('legTwist', search)?.trim().toLowerCase();
+  return v === 'chain' ? { legTwist: 'chain' } : v === 'braced' ? { legTwist: 'braced' } : {};
 }
 
 /**

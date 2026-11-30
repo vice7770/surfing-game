@@ -120,3 +120,26 @@ straight rides beside; then the stability report (quick and full) with the switc
 **My prediction:** Compress 19 → 13–17 and Crouch 20 → 12–16 balance falls (more in the tuck, since the added impedance
 grows as 1/D²), tall within ±2; the paired heading change by tS 2.5 a little negative (−1 to −3°), since the twist's
 reaction steers the board less. So I expect it to miss line 1 in both stances.
+
+## Addendum 2 (2026-11-30, about 21:15 UTC): one second variant, named before its rides
+
+*Written after reading CF5, CF6, CF7, CF8 and the fix `?legTwist=chain`; before CF1, CF2, CF4, CF9 or this variant.*
+
+**What I had read:** `?legTwist=chain` takes Compress 19 → 14 and Crouch 20 → 11 balance falls (the falls inside the steer
+12 → 4 and 12 → 1), so the order reverses (tall 14), but it misses rule 9's line 1 in both, line 2 in Crouch (−1.9°) and
+line 3 in Crouch (one lasting ride, a whitewater fall), and it slows standing tall's turn (paired median −9.0°, 15 of 20
+down). CF8 (the twist's damping 3 → 12 with no added stiffness) passes all three lines in Compress (7 falls, +1.72°) and
+misses Crouch narrowly (10, −0.15°), with tall −2.05°. So the damping carries the deep stances, and the chain's added
+stiffness costs the turn.
+
+**The variant: `?legTwist=braced`.** The same physical chain and the same stiffness, with the legs' damping taken at the
+braced stance's damping time, `PITCH_DAMPING_TIME` = 0.3 s (the game's own ratio for co-contracted muscles, from Weiss,
+Hunter & Kearney 1988 and Kearney & Hunter 1990, already used by the pitch ankle) instead of the across ankle's 0.1 s:
++3.5, +10.6 and +26.7 N·m·s/rad standing tall, in Compress and in the tuck. The `chain` path is unchanged. This is the
+last fix variant this round rides; whatever it gives is reported against the same lines.
+
+**Its rides and lines:** as addendum 1, with `&legTwist=braced`.
+
+**My prediction:** Compress 19 → 8–11 and Crouch 20 → 7–10 balance falls; tall's turn still slowed (−5 to −9°, the same
+stiffness); Compress's paired H ≥ 0, Crouch's −2 to +1°. So it may meet line 1 in one or both deep stances, and the turn
+cost standing tall stays.

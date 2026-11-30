@@ -12,7 +12,7 @@ import { MinimumJerkTrack } from './MinimumJerkTrack';
 import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
-import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, StandingBody, kneeStrength } from './standingBody';
+import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -1618,8 +1618,13 @@ export interface AttachedRiderOptions {
    * standing tall (D 0.705 m), 35 and 3.5 in Compress (0.405 m), 89 and 8.9 in the tuck (0.255 m), on top of the
    * twist's own 20 and 3. A passive joint between the upper body and the board, in the same implicit solve: every
    * torque has its reaction, and no motor, reference, gain or sense changes. The balance's picture keeps today's twist.
+   *
+   * `'braced'` (3.8a's registered second variant): the same stiffness, with the legs' damping at the braced stance's
+   * damping time, `PITCH_DAMPING_TIME` (0.3 s: co-contracted muscles are more viscous as well as stiffer; the pitch
+   * ankle's own ratio, Weiss, Hunter & Kearney 1988; Kearney & Hunter 1990) in place of the across ankle's 0.1 s:
+   * 3.5, 10.6 and 26.7 N·m·s/rad more standing tall, in Compress and in the tuck.
    */
-  legTwist?: 'chain';
+  legTwist?: 'chain' | 'braced';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2475,8 +2480,9 @@ export class AttachedRider {
   private readonly carriage = createArmCarriage();
   /** Step 3.6z (`flows: 'three'`): the switch, the reactions (drawing only), and the planner's library and its state. */
   private readonly flows: boolean;
-  /** Step 3.8a (`legTwist: 'chain'`): the planted legs' resistance to the hips' twist; off by default. */
+  /** Step 3.8a (`legTwist: 'chain' | 'braced'`): the planted legs' resistance to the hips' twist; off by default. */
   private readonly legChain: boolean;
+  private readonly legBraced: boolean;
   /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
   chainTwist = 0;
   private readonly reactionState = createReactions();
@@ -2955,7 +2961,8 @@ export class AttachedRider {
     this.deepens = options.deepen === 'on';
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
-    this.legChain = options.legTwist === 'chain';
+    this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
+    this.legBraced = options.legTwist === 'braced';
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -5362,7 +5369,7 @@ export class AttachedRider {
       const lever = TWIST_HIP_HALF / Math.max(0.1, this.parts[1] - this.base.y + this.leg.extension - ANKLE_HEIGHT);
       chain = HUMAN_ANKLE_STIFFNESS * lever * lever;
       stiffness += chain;
-      damping += HUMAN_ANKLE_DAMPING * lever * lever;
+      damping += this.legBraced ? PITCH_DAMPING_TIME * chain : HUMAN_ANKLE_DAMPING * lever * lever;
       this.chainTwist = chain;
     }
     const alpha = h * (stiffness * h + damping);

@@ -40,6 +40,7 @@ describe('step 3.8a: the planted legs resist the hips\' twist (`legTwist: chain`
   it('reads only `chain` from the address', () => {
     expect(legTwistSwitch('?legTwist=chain')).toEqual({ legTwist: 'chain' });
     expect(legTwistSwitch('?legTwist=CHAIN')).toEqual({ legTwist: 'chain' });
+    expect(legTwistSwitch('?legTwist=braced')).toEqual({ legTwist: 'braced' });
     expect(legTwistSwitch('?legTwist=on')).toEqual({});
     expect(legTwistSwitch('')).toEqual({});
   });
