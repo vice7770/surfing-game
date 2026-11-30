@@ -282,6 +282,11 @@ Recorded in the same session; each gets its own grilling before work starts.
      - **(a) Touch the wave to slow down.** A hand drags in the water: a real force on the body, with its reaction on the water.
      - **(b) Hold the rail during a manoeuvre.** A hand grips the board's rail: a real contact between the body and the board. It ties in with P12 Part D's rail grab.
      - **(c) The arms while standing.** Their carriage, as the player chooses.
+   - **His example (2026-11-30): the arms are a choice on top of the stance, made by the player.** In his words: "snap is a stance to turn sharply. You can turn open or turn holding the rail. You can be doing a tube, fully compressed open harms or holding the rails. This options are up to the player".
+     - **The stance** (tall, Compress, Crouch, Snap, the tube crouch) and **the arms** (open, holding one rail or both, touching the wave) are separate inputs. Any stance can take any arm mode.
+     - **Snap:** open arms, or a hand on the rail.
+     - **Fully compressed in a tube:** open arms, or holding the rails.
+     - **Each arm mode changes the physics,** not only the look. A hand on the rail links the body to the board: the hand pulls the rail into the turn in a Snap, and holds a low body steady in a tube. Open arms carry their own mass and swing. A hand in the water is a brake.
    - **Beyond the keys: arms through the key movements** (pumping, turning, the snap's throw). The arms would have mass, so their swing helps start a rotation and keep a pump's rhythm.
    - **Today:**
      - Standing, the arms are drawn only (3.5g's arm carriage), and in the three-flow build they also react on their own (3.6z, `?flows=three`). They never push back, by his three-flow model.
