@@ -4,6 +4,16 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-11-30, about 19:40 UTC.**
+  - **3.8a is running: why does a lower stance fall more in a turn?** It was dispatched at about 19:35 UTC on his "Yes, start it". The branch is `claude/lower-stance`, with the brief at `c641b905`. Opus runs it at xhigh, on up to 4 processes.
+    - **His words:**
+      - "those moves are more for realism and physics help. Itself should not fix the big 'stability and agility issue'";
+      - the objective is "more stability and agility".
+    - **The fact:** today's Big full-stick turns give balance falls of tall 15, Compress 19 and Crouch 20 of 36. In real surfing, lower is the stable stance.
+    - **The work:** a diagnosis in three stances, diagnostic counterfactuals (depth, knees, delay, legs' compliance), sourced biomechanics, and a physics fix behind a switch, judged by rule 9's lines.
+  - **3.7b stopped after its pilot fold.** It had 0 falls on the held-out seed, but by refusing the turn (H −4° to +8°).
+    - **3.7c** (`claude/reflex-turn`) runs the same reflex with the turn required, now on 4 processes. It is realism and help, not the main fix.
+  - **Ports:** 5177 and 5183 were stopped at his request. 5184 (three-flow) stays.
 - **Status, 2026-11-30, about 08:45 UTC.**
   - **His feel ride, about 08:45–09:00 UTC (Compress and Crouch):** "the stability problem continues, now its different seems like the board doesnt drift anymore. Its more like the surfer falls on the turn and decend of the wave".
     - **C:** "able to turn but not shaply if sharply the board slides from the feet".
@@ -654,7 +664,8 @@ Also open:
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
 | `claude/plan-library` | `f0cec19e` | 3.6y, done and reviewed: "transfers, not chosen". There are 23 kept plans; the oracle passes rule 9's first three lines and the chooser at the stick does not. The coordinator's review is README §13. From `e0947722`, with no `src` change. |
 | `claude/look-ahead` | `4472e383` | 3.7a, done and reviewed: "still not chosen". The pick at the stick, with the face ahead and a vote learned from 3.6y's matrix, lasts on 11 of 24 against about 5 by chance, but fails rule 9's lines 1 and 3. The coordinator's review is README §13. From `f0cec19e`, with no `src` change. |
-| `claude/reflex` | `e0115406` | 3.7b, running: a learned reflex, that is, small corrections during the turn. It has three folds by seed and a pilot stop line, judged by rule 9's first three lines out of sample. The brief is here, from `4472e383`, with no `src` change. |
+| `claude/reflex` | `95023ad7` | 3.7b, stopped after stage 1: fold A was stable by refusing the turn. 3.7c continues on `claude/reflex-turn`. The brief was `e0115406`. |
+| `claude/lower-stance` | `c641b905` | 3.8a, running: why does a lower stance fall more in a turn? A physics root-cause round. The brief is here, from `claude/three-flow` `d77a7256`. |
 | `claude/three-flow` | `d77a7256` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
