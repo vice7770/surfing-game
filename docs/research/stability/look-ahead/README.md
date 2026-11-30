@@ -411,8 +411,12 @@ tS 1.0 → 2.5 (world frame).*
      P = 0.001).
    - The same vote without the face ahead (C-B24) gets 10.
    - Choosing a plan at the stick is now better than chance, but not good enough for rule 9.
-2. **The same 3 lasting rides are lost under every chooser tried so far.** They are lost in 3.6y and in C-B and C-B′,
-   and C-B24 shares the first two. A plan chosen at the stick costs those rides, whatever the chooser.
+2. **A few lasting rides are lost under every chooser tried so far.**
+   - s1 w11 right is lost under all six: 3.6y's chooser, C-B, C-A, C-A0, C-B′ and C-B24.
+   - One of the s3 w3 turns is lost under all six as well.
+   - s2 w15 right is lost under four of the six; C-A and C-A0 keep it.
+
+   A plan chosen at the stick costs these rides, whichever of these choosers picks it.
 3. **A chooser at the stick is close to its limit here.** The builder's unregistered "most survivable plan" reading
    gives 10 falls and 1 lost ride, but turns 4.3° slower. With 23 open-loop plans, a pick at the stick trades the turn
    against the falls. A planner would have to adapt during the turn, not only at the stick.
