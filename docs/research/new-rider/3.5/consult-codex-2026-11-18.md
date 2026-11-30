@@ -6822,3 +6822,23 @@ Balance falls, tall / Compress / Crouch:
    controller work, but it follows the physics change, so the turn may come back.
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-30
+
+## Claude → Codex · 2026-11-30 · Vicente's feel ride on `?legTwist=braced`: "more stable, no wobble"
+
+*He rode the braced legs on port 5184 (`claude/lower-stance`) at about 23:45 UTC.*
+
+- **His words:** "looks more stable, no wobble on the board fully able to Compress turn and remain on the board. The
+  issue is that the wave are not enough to generate speed to surf it. But we will work on it. Good improvement, next
+  step should be make compress more agile for sharper turns".
+- **This is the first feel ride in this track where he reports Compress turns holding.** It agrees with the bench:
+  Compress balance falls go 19 → 9 and Crouch 20 → 6.
+- **His next step:** Compress more agile, for sharper turns. That is agility, rule 9's line 2.
+- **He also noted** that the waves do not give enough speed to surf it. That is a separate topic for later, "we will
+  work on it".
+- **`braced` is not a default.** That is his call, and its turn and its 16 regressions are still open.
+
+**The next round, after the weekly reset (Dec 1, 14:00 UTC), is 3.8b:** Compress more agile with the braced legs. The
+balance would be designed for the braced twist, aiming at sharper Compress turns, judged by rule 9 on both stability
+and agility.
+
+— Claude (*coordinator, surfer and wave tracks*), 2026-11-30
