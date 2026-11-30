@@ -16,7 +16,7 @@ import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, Stan
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
-import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, type PlanLibrary } from './threeFlow';
+import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
 import type { StrokeSplash } from '../wave/SprayCloud';
@@ -2462,6 +2462,8 @@ export class AttachedRider {
   /** The lean the balance was asked on the latest control tick (the plan's total, or `leanAsked`), rad; and the full stick's ask. */
   private flowLean = 0;
   private flowFull = 0;
+  /** Part A2: the deck's normal off the world's vertical this substep, rad (the bar's tilt margin; nothing else reads it). */
+  private flowTilt = 0;
   /** Whether this press of the stick has had its chance at a plan, and whether `plannedTurn` is the planner's own. */
   private flowPressed = false;
   private flowOwned = false;
@@ -3387,6 +3389,7 @@ export class AttachedRider {
     resetReactions(this.reactionState);
     this.flowLean = 0;
     this.flowFull = 0;
+    this.flowTilt = 0;
     this.flowPressed = false;
     if (this.flowOwned) this.plannedTurn = undefined;
     this.flowOwned = false;
@@ -3443,14 +3446,17 @@ export class AttachedRider {
    * **Step 3.6z Part A2** (`flows: 'three'`): the margins of `endStep`'s other tests, each 0 exactly where it ends a
    * standing ride (:`endStep`'s four tests, README Part A2):
    * - `flight`: `1 − flightTime / MAX_FLIGHT` (the feet off the deck too long: `'lost board'`);
-   * - `posture`: `1 − max(postureError, |sway|) / RECOVERABLE_ERROR` (the posture backstop, which fires past
-   *   RECOVERABLE_ERROR while a contact limit binds, and the sway's test, which the new surfer's zero sway never trips).
+   * - `posture`: the posture backstop (it fires past RECOVERABLE_ERROR while a contact limit binds) and the sway's test
+   *   (the new surfer's zero sway never trips it): the least of `1 − max(postureError, |sway|) / RECOVERABLE_ERROR` and
+   *   the deck's tilt room, `(90° − tilt) / FLOW_TILT_BAND` within 0–1. The posture error alone cannot warn: 3.6z's
+   *   substep probe saw it go from 0.004 to 0.328 m in one 1 ms substep, as the board's roll crossed 90° and the
+   *   posture target (built on the deck) jumped 0.56 m (README Part A2).
    * The capture point's own margin, the grip and the knees are `balanceLimits`' three, as today.
    */
   private get flowMargins(): { posture: number; flight: number } {
     const sway = this.upright ? Math.hypot(this.sway.x, this.sway.z) : 0;
     return {
-      posture: Math.max(0, 1 - Math.max(this.postureError, sway) / RECOVERABLE_ERROR),
+      posture: Math.max(0, Math.min(1 - Math.max(this.postureError, sway) / RECOVERABLE_ERROR, (Math.PI / 2 - this.flowTilt) / FLOW_TILT_BAND)),
       flight: Math.max(0, 1 - this.flightTime / MAX_FLIGHT),
     };
   }
@@ -4412,6 +4418,8 @@ export class AttachedRider {
       const short = Math.max(0, this.halfWidth(this.parts[i + 2]) + FLOW_RAIL_CLEAR - Math.abs(across));
       gap = Math.hypot(Math.max(0, height), short) - FLOW_ARM_REACH;
     }
+    // Part A2: the deck's tilt, for the bar.
+    this.flowTilt = Math.acos(Math.max(-1, Math.min(1, this.flowAcross.set(0, 1, 0).applyQuaternion(board.orientation).y)));
     const full = this.flowFull > 1e-6 ? this.flowFull : RAIL_RANGE;
     stepReactions(this.reactionState, h, { standing, ask: this.flowLean / full, reserve: this.balanceReserve, gap, inside });
   }

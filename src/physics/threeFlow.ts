@@ -25,6 +25,13 @@ import { PLAN_VALUES } from './plannedTurn';
 export const FLOW_ARM_REACH = 0.73;
 /** **Mine (no source):** the band, m, over which the hand goes from "not within reach" to "at the water". */
 export const FLOW_TOUCH_BAND = 0.05;
+/**
+ * Part A2: the band, rad, over which the bar's deck-tilt margin goes from 1 to 0 as the deck's normal tilts from 70° to
+ * 90° off the world's vertical. **Mine:** 0 is where 3.6z's substep probe saw the posture target jump (the board's roll
+ * crossing 90° on the test wave's Snap left; README Part A2); 70° is where 2 of 13,255 frames of today's lasting Big rides
+ * reach (3.6j's off rows).
+ */
+export const FLOW_TILT_BAND = (20 * Math.PI) / 180;
 /** **Mine (no source):** how far outboard of the rail the hand meets the water, m. */
 export const FLOW_RAIL_CLEAR = 0.05;
 /**
