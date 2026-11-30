@@ -12,8 +12,9 @@ if [ "$1" = A ]; then
   EXTRA_ENV="LAMBDA=16 SIGMA=0.3 GENS=40"
 else
   D=fBC; mkdir -p $U/$D/shared
-  G='B=s1a+s1b+s3a+s3b;C=s2a+s2b+s3a+s3b'
-  set -- "s1a 1 6,8,9 B" "s1b 1 5,11,13 B" "s2a 2 5,10,15 C" "s2b 2 6,12,16 C" "s3a 3 3,9,10 B,C" "s3b 3 6,7,13 B,C"
+  # 3.7c, from 19:30 UTC: at most 4 processes of this round (the coordinator), so seeds 1 and 2 in one process each.
+  G='B=s1+s3a+s3b;C=s2+s3a+s3b'
+  set -- "s1 1 5,6,8,9,11,13 B" "s2 2 5,6,10,12,15,16 C" "s3a 3 3,9,10 B,C" "s3b 3 6,7,13 B,C"
   S=$(python3 -c "import json;s=json.load(open('$U/fA/settings.json'));print(s['lambda'],s['sigma'],s['gens'])")
   read L SG GN <<< "$S"
   EXTRA_ENV="LAMBDA=$L SIGMA=$SG GENS=$GN"

@@ -74,3 +74,13 @@ reflex".
    early) p 0.25; line 3 p 0.6.
 4. The decision "A reflex carries" p 0.05.
 5. The lean floor binds on a fifth or more of the stick's ticks.
+
+### 0.6 Amendment 1 (2026-11-30, about 19:30 UTC; machinery only): at most 4 processes
+
+The coordinator's message: from 19:30 UTC this round uses at most 4 game processes and keeps fewer than 8 machine-wide; a
+physics round (3.8a, `claude/lower-stance`) runs beside it with the other 4 and has priority. Fold A's six search
+processes (started 17:07, before the message) finish as they are; everything after runs within 4: `run.sh` starts a
+process only while this round has fewer than 4 and the machine fewer than 7 (so at most 7 after the start); the full
+report (3 jobs) only while this round has at most 1 and the machine at most 4. **Folds B and C, if they run, use 4
+processes:** seed 1 (B) all six waves in one process, seed 2 (C) all six in one, seed 3 (B and C) in two of three waves
+each (`folds.sh BC`), so a generation takes about 10 min instead of 7. No rule, score, line or setting changes.
