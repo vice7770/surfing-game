@@ -4,6 +4,25 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-11-30, about 01:05 UTC: the overnight summary, for Vicente's morning.** He went to bed at about 00:25 UTC.
+  - **3.6y, the learning test, is done and reviewed:** "transfers, not chosen". The branch is `claude/plan-library` `f0cec19e`; the review is README §13, checked with the coordinator's own code; the consult log is `4a2be028`.
+    - **The library:** 23 of the 36 Big Compress turns keep a plan that lasts on its own wave.
+    - **With hindsight it would work.** For 23 of the 24 turns the wave does not throw, some other wave's plan works. Picking the best one with the outcome known would leave 1 of today's 19 falls and lose no lasting ride.
+    - **The pick by feel fails.** Picking by what the surfer feels at the stick leaves 15 of the 19 falls and loses 3 lasting rides. The feel helps only at the very nearest wave: there, the pick lasts on 8 of 24 turns, against 4.6 by chance.
+    - **The 12 early wave falls** are out of reach of any plan that starts at the stick.
+    - **The page** "How the Surfer Moves" is at version 18 (`81db6d44`).
+  - **3.7a is running: a chooser that looks ahead.** It was dispatched at about 01:00 UTC under rule 8, as he was told before bed. The branch is `claude/look-ahead`, with the brief at `1de4a0f7`.
+    - **The new inputs:** what the rider can see at the stick, that is, the face ahead and the board's place on the face.
+    - **The pick:** a vote, learned from 3.6y's results, over which plan worked on the nearest waves.
+    - **Judged by** rule 9's first three lines. If it passes, 3.6z can load it and he can ride the planned turn. If it fails, the next step is his.
+  - **3.6z, his three-flow surfer, is finishing its controls.** The branch is `claude/three-flow` `6cbdd200`.
+    - The final byte check, with the switch off, is at the reference.
+    - The bar's fourth margin warns as the board rolls toward 90°.
+    - Part D waits for a chooser that passes.
+    - Port 5184 serves the reactions and the bar.
+  - **His decisions this morning:**
+    - his look at port 5184: the reactions, and whether the bar warns before every fall;
+    - if 3.7a fails, the next direction: a learned reflex during the turn, or a planner with a board model.
 - **Status, 2026-11-29, about 22:35 UTC.**
   - **3.6z's second interim is in** (`claude/three-flow` `c49bb0fb`), and the coordinator checked it at about 22:30 UTC.
     - **Both fixes are done.** The rider snapshot is back to its shipped shape, length 35. The plan's look travels on the local ride status, only under the switch. Online, the rig's head lead and trunk fold come from the config in force, so `?flows=three` does nothing there.
@@ -207,7 +226,8 @@
       - "3.6x dispatched" (`a97fbc64`);
       - "3.6x reviewed" (`1b5b2b7e`);
       - "3.6y dispatched" (`40ce8002`, its time corrected in `f7b2f9cd`);
-      - "3.6z dispatched" (`7f6a0af7`).
+      - "3.6z dispatched" (`7f6a0af7`);
+      - "3.6y reviewed, 3.7a dispatched" (`4a2be028`).
   - **His standing word (about 19:40–19:45 UTC): the coordinator plans and runs the surfer rounds without him,** testing with the system in place, until it is satisfied with the solution. It is recorded in the handoff's standing rules (rule 8) and in the consult log (`d0c759a6`).
     - **Still his:** his feel ride, any default or baseline change, a merge, a widened bound and a new motor. Passing arms stay behind their switches and are served for his ride.
     - **The queue, as the four parallel rounds report** (follow-up rounds take 3.6q onward):
@@ -605,8 +625,9 @@ Also open:
 | `claude/calm-turn` | `7ec3d48f` | 3.6u, done and reviewed: nothing passes; B (`deepPicture=on&deepScope=stance&slipShare=third`) turns the deep stances much faster but goes over after the release; C is the better ride on his way (from `90db798f`) |
 | `claude/less-stick` | `a9460d3b` | 3.6w, done and reviewed: no deep arm reaches today's turn with less stick (all "level"); B's over-lean is the long stick's; B′ (`?slipEnd=release`) fails line 1 with B's 17; served for feel with C on port 5183 since 2026-11-29 11:16 UTC (from `7ec3d48f`) |
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
-| `claude/plan-library` | `11e98d68` | 3.6y, running: can a plan that works be chosen from what the surfer senses at the stick? It has a library of 36 plans, a transfer matrix and a leave-one-wave-out nearest-neighbour chooser, with the commands alone beside for #215. The brief is here, from `e0947722`, with no `src` change. |
-| `claude/three-flow` | `c9bc5c14` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
+| `claude/plan-library` | `f0cec19e` | 3.6y, done and reviewed: "transfers, not chosen". There are 23 kept plans; the oracle passes rule 9's first three lines and the chooser at the stick does not. The coordinator's review is README §13. From `e0947722`, with no `src` change. |
+| `claude/look-ahead` | `1de4a0f7` | 3.7a, running: a chooser that looks ahead. It adds the face ahead and a per-plan success vote trained on 3.6y's matrix, judged by rule 9's first three lines. The brief is here, from `f0cec19e`, with no `src` change. |
+| `claude/three-flow` | `6cbdd200` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
