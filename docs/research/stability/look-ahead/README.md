@@ -180,7 +180,7 @@ read for it):
 | the `ahead` rows (18 processes, 2 no-plan riders each) | the approach to the wave, then one pass | 325–875 s a process (approach 255–838 s; the pass 32–81 s of sea, 2–4 s of riders); 01:08:41–01:52:34 UTC |
 | the test wave's no-plan turns (4) and its C-B picks (4) | spin-up and one ride | 73–101 s each; 01:06:29–01:56:25 UTC |
 | the quick report and the byte check | as 3.6y | 14.9 min (01:08:11–01:23:05); the byte check 5.1 min |
-| the full report | 33 processes, 3 at once | see §2 |
+| the full report | 33 processes, 3 at once | 38.8 min (01:47:21–02:26:07) |
 | the read (`la.py`) | 828 rides, 36 sense and `ahead` rows | seconds |
 
 The approach to the wave is most of the cost, as in 3.6y.
@@ -191,7 +191,8 @@ The approach to the wave is most of the cost, as in 3.6y.
   the ride's, the CPU bench's and the byte check's bundles are byte-identical to 3.6y's (`results/bundles-sha1.txt`).
 - **The reports:** the quick report **26 of 26 ride lines identical** to `baseline-quick.json`, 0 regressions
   (`results/quick-same.txt`); the Canyon byte check **at the reference** (snapshots `a367d938f15fa934`, state
-  `9e5831f80e38abd9`). The full report: §2.1 below.
+  `9e5831f80e38abd9`). **The full report** (`--mode full --jobs 3`, 01:47:21–02:26:07 UTC, 38.8 min, exit 0): **227 of
+  227 ride lines identical** to `baseline-full.json`, 0 regressions (`results/full-same.txt`).
 - **The no-plan rides with the `ahead` row:** **36 of 36 frame-identical** to 3.6j's off rows, each `sense` row equal to
   3.6y's in every field (`results/ahead-ident.txt`); the test wave's four no-plan turns frame-identical to 3.6j's
   test-wave off rides, `sense` rows equal to 3.6y's (4 of 4, `results/tw-off-ident.txt`).
@@ -316,14 +317,14 @@ units); the ride-mode turns' 5 nearest cases are all wave-fall cases, on which n
 5. **Every no-plan rider at the stick points down the face** (`aS1` −0.17 to −0.32, `sAcross` within ±0.036); the turn's
    side differs mainly in how the face falls 45° off (`tH4`, `tS4`).
 6. **Controls:** quick 26/26, byte check at the reference, tsc clean, `src` unchanged, 36 + 4 no-plan identities, 3.6y's
-   picks reproduced 36/36; the full report in §2.1.
+   picks reproduced 36/36; full 227/227.
 7. **The test wave:** 0 of 4 last with C-B's picks (3 sooner, 1 later).
 
 ## 9. Predictions (§0.8) against the results
 
 | # | predicted | found |
 | --- | --- | --- |
-| 1 | the controls hold (p 0.9) | **right** (the full report: §2.1) |
+| 1 | the controls hold (p 0.9) | **right**: every control and identity, full 227 of 227 |
 | 2 | all 15 vary; the turn-side ones differ between sides; the wave-fall cases far away in the `ahead` features | right on the first two; **wrong on the third** (1.62 against 1.40 z units) |
 | 3 | C-B passes all three p 0.15; line 3 likeliest to fail; line 1 p 0.25, line 2 p 0.7 | fails lines 1 (12) and 3 (3); passes line 2 |
 | 4 | C-B about 9 of 24, mostly from travellers; C-B24 close; C-A about 7; C-A0 about 5 | C-B **11**, C-B24 10, C-A **4**, C-A0 5 |
@@ -375,5 +376,5 @@ units); the ride-mode turns' 5 nearest cases are all wave-fall cases, on which n
 | 01:00–01:12 | the brief and code read; the probe, the bundles, the smoke; control 4; the pre-registration | `7da10be1` |
 | 01:08–01:52 | the controls (quick, byte check); the 18 `ahead` processes; the test wave's no-plan turns | `48255eaa` (interim) |
 | 01:53 | amendment 1: the `ahead` list | `5b6844fb` |
-| 01:53–01:57 | the read; the test wave's picks and rides | this commit |
-| from 01:47 | the full report | §2.1 |
+| 01:53–01:57 | the read; the test wave's picks and rides; the write-up | `590dbc7f` |
+| 01:47–02:26 | the full report (227 of 227) | this commit |
