@@ -4,6 +4,14 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-11-30, about 08:45 UTC.**
+  - **3.7b is running: a learned reflex.** It was dispatched at about 08:40 UTC on his word "continue", which answered the morning question; the recommended option was (a). The branch is `claude/reflex`, with the brief at `e0115406`. Opus runs it at high effort. The consult log entry was added at this time.
+    - **The reflex:** small corrections on each tick, from the stick to 2.0 s after the release. It uses only what the controller has, and writes to 3.6x's four channels inside every bound.
+    - **Its form:** a planned part plus a feedback part, at most 40 values. This is his choice (a).
+    - **The test:** CMA-ES in the game's own physics, three folds by seed.
+      - Fold A comes first. The round stops unless, on its held-out seed, balance falls are at most half of today's and no lasting ride is lost.
+      - The judgement is rule 9's first three lines on all 36 turns, out of sample.
+    - **The machine:** at most 6 game processes. Ports 5183, 5184 and 5177 stay up for his rides.
 - **Status, 2026-11-30, about 02:30 UTC: the overnight summary, for Vicente's morning.** He went to bed at about 00:25 UTC.
   - **3.6y, the learning test, is done and reviewed:** "transfers, not chosen". The branch is `claude/plan-library` `f0cec19e`; the review is README §13, checked with the coordinator's own code; the consult log is `4a2be028`.
     - **The library:** 23 of the 36 Big Compress turns keep a plan that lasts on its own wave.
@@ -634,6 +642,7 @@ Also open:
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
 | `claude/plan-library` | `f0cec19e` | 3.6y, done and reviewed: "transfers, not chosen". There are 23 kept plans; the oracle passes rule 9's first three lines and the chooser at the stick does not. The coordinator's review is README §13. From `e0947722`, with no `src` change. |
 | `claude/look-ahead` | `4472e383` | 3.7a, done and reviewed: "still not chosen". The pick at the stick, with the face ahead and a vote learned from 3.6y's matrix, lasts on 11 of 24 against about 5 by chance, but fails rule 9's lines 1 and 3. The coordinator's review is README §13. From `f0cec19e`, with no `src` change. |
+| `claude/reflex` | `e0115406` | 3.7b, running: a learned reflex, that is, small corrections during the turn. It has three folds by seed and a pilot stop line, judged by rule 9's first three lines out of sample. The brief is here, from `4472e383`, with no `src` change. |
 | `claude/three-flow` | `d77a7256` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
