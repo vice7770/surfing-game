@@ -1,0 +1,57 @@
+# 3.6z Part A2 (a2.py)
+
+## The physics: rides whose f, o and w rows equal 3.6j off (the bar fields aside): 252 of 252
+
+## balance: 111; the bar at the last attached frame 0 on 68, reaching 0 within one frame at its rate on 31, neither on 12
+  test that fired: {'capture': 102, 'posture': 9} ; the bar's limit named then: {'margin': 106, 'posture': 3, 'grip': 2}
+  today's bar on that frame > 0 on 43
+  neither: s1 crouch:left w5 tS 1.95: bar 0.17172 (one frame on 0.0375), today 0.17172, lim margin mg 0.1717 ps 1 fl 1 ft capture cause balance
+  neither: s1 crouch:left w6 tS 4.85: bar 0.05916 (one frame on 0.0803), today 0.27325, lim posture mg 0.2732 ps 0.0592 fl 1 ft posture cause balance
+  neither: s1 crouch:straight w6 tS 4.6333: bar 0.02026 (one frame on 0.023), today 0.22298, lim posture mg 0.223 ps 0.0203 fl 1 ft posture cause balance
+  neither: s1 release0:left w5 tS 1.4667: bar 0.31504 (one frame on 0.315), today 0.31504, lim margin mg 0.315 ps 1 fl 1 ft capture cause balance
+  neither: s1 snap:left w9 tS 2.2: bar 0.26772 (one frame on 0.2677), today 0.26772, lim margin mg 0.2677 ps 1 fl 1 ft capture cause balance
+  neither: s2 crouch:left w6 tS 2.1333: bar 0.16494 (one frame on 0.0013), today 0.16494, lim margin mg 0.1649 ps 1 fl 1 ft capture cause balance
+  neither: s2 crouch:right w10 tS 2.1167: bar 0.1273 (one frame on 0.0279), today 0.1273, lim margin mg 0.1273 ps 1 fl 1 ft capture cause balance
+  neither: s2 release0:right w6 tS 4.2: bar 0.09906 (one frame on 0.0735), today 0.09906, lim margin mg 0.0991 ps 1 fl 1 ft capture cause balance
+  neither: s3 compress:right w9 tS 1.8167: bar 0.09413 (one frame on 0.0247), today 0.09413, lim margin mg 0.0941 ps 1 fl 1 ft capture cause balance
+  neither: s3 hisway:right w9 tS 1.8167: bar 0.09413 (one frame on 0.0247), today 0.09413, lim margin mg 0.0941 ps 1 fl 1 ft capture cause balance
+  neither: s3 snap:left w7 tS 2.05: bar 0.25414 (one frame on 0.0298), today 0.25414, lim margin mg 0.2541 ps 1 fl 1 ft capture cause balance
+  neither: s3 snap:right w13 tS 1.8667: bar 0.00492 (one frame on 0.0098), today 0.00492, lim margin mg 0.0049 ps 1 fl 1 ft capture cause balance
+
+## 'lost board': 22; the bar at the last attached frame 0 on 19, reaching 0 within one frame at its rate on 1, neither on 2
+  test that fired: {'posture': 22} ; the bar's limit named then: {'margin': 21, 'posture': 1}
+  today's bar on that frame > 0 on 3
+  neither: s2 compress:right w12 tS 3.2167: bar 0.01467 (one frame on 0.0147), today 0.01467, lim margin mg 0.0147 ps 0.1064 fl 1 ft posture cause wave
+  neither: s2 hisway:right w12 tS 3.2167: bar 0.01467 (one frame on 0.0147), today 0.01467, lim margin mg 0.0147 ps 0.1064 fl 1 ft posture cause wave
+
+## every separation: 208; the bar at the last attached frame 0 on 130, reaching 0 within one frame at its rate on 52, neither on 26
+  test that fired: {'capture': 132, 'posture': 76} ; the bar's limit named then: {'margin': 183, 'posture': 19, 'grip': 6}
+  today's bar on that frame > 0 on 78
+  neither: s1 compress:left w8 tS 1.7: bar 0.02082 (one frame on 0.0208), today 0.02082, lim margin mg 0.0208 ps 0.12 fl 1 ft posture cause wave
+  neither: s1 compress:right w8 tS 1.7: bar 0.02082 (one frame on 0.0208), today 0.02082, lim margin mg 0.0208 ps 0.12 fl 1 ft posture cause wave
+  neither: s1 compress:straight w8 tS 1.7: bar 0.02082 (one frame on 0.0208), today 0.02082, lim margin mg 0.0208 ps 0.12 fl 1 ft posture cause wave
+  neither: s1 crouch:left w5 tS 1.95: bar 0.17172 (one frame on 0.0375), today 0.17172, lim margin mg 0.1717 ps 1 fl 1 ft capture cause balance
+  neither: s1 crouch:left w6 tS 4.85: bar 0.05916 (one frame on 0.0803), today 0.27325, lim posture mg 0.2732 ps 0.0592 fl 1 ft posture cause balance
+  neither: s1 crouch:straight w13 tS 1.5333: bar 0.14546 (one frame on 0.0581), today 0.28274, lim posture mg 0.2827 ps 0.1455 fl 1 ft posture cause wave
+  neither: s1 crouch:straight w6 tS 4.6333: bar 0.02026 (one frame on 0.023), today 0.22298, lim posture mg 0.223 ps 0.0203 fl 1 ft posture cause balance
+  neither: s1 release0:left w5 tS 1.4667: bar 0.31504 (one frame on 0.315), today 0.31504, lim margin mg 0.315 ps 1 fl 1 ft capture cause balance
+  neither: s1 snap:left w9 tS 2.2: bar 0.26772 (one frame on 0.2677), today 0.26772, lim margin mg 0.2677 ps 1 fl 1 ft capture cause balance
+  neither: s1 snap:right w8 tS 1.5833: bar 0.14347 (one frame on 0.1435), today 0.14347, lim margin mg 0.1435 ps 0.2401 fl 1 ft capture cause wave
+  neither: s2 compress:right w12 tS 3.2167: bar 0.01467 (one frame on 0.0147), today 0.01467, lim margin mg 0.0147 ps 0.1064 fl 1 ft posture cause wave
+  neither: s2 crouch:left w12 tS 2.85: bar 0.23865 (one frame on 0.2387), today 0.23865, lim margin mg 0.2387 ps 0.48 fl 1 ft capture cause wave
+  neither: s2 crouch:left w5 tS 1.3333: bar 0.10883 (one frame on 0.1646), today 0.10883, lim grip mg 0.3398 ps 0.1147 fl 1 ft posture cause wave
+  neither: s2 crouch:left w6 tS 2.1333: bar 0.16494 (one frame on 0.0013), today 0.16494, lim margin mg 0.1649 ps 1 fl 1 ft capture cause balance
+  neither: s2 crouch:right w10 tS 2.1167: bar 0.1273 (one frame on 0.0279), today 0.1273, lim margin mg 0.1273 ps 1 fl 1 ft capture cause balance
+  neither: s2 crouch:right w16 tS 3.7667: bar 0.16145 (one frame on 0.1296), today 0.6072, lim posture mg 0.6072 ps 0.1614 fl 1 ft posture cause wave
+  neither: s2 crouch:right w5 tS 1.3333: bar 0.10883 (one frame on 0.1646), today 0.10883, lim grip mg 0.3398 ps 0.1147 fl 1 ft posture cause wave
+  neither: s2 crouch:straight w5 tS 1.3333: bar 0.10883 (one frame on 0.1646), today 0.10883, lim grip mg 0.3398 ps 0.1147 fl 1 ft posture cause wave
+  neither: s2 hisway:right w12 tS 3.2167: bar 0.01467 (one frame on 0.0147), today 0.01467, lim margin mg 0.0147 ps 0.1064 fl 1 ft posture cause wave
+  neither: s2 release0:right w6 tS 4.2: bar 0.09906 (one frame on 0.0735), today 0.09906, lim margin mg 0.0991 ps 1 fl 1 ft capture cause balance
+  neither: s3 compress:right w9 tS 1.8167: bar 0.09413 (one frame on 0.0247), today 0.09413, lim margin mg 0.0941 ps 1 fl 1 ft capture cause balance
+  neither: s3 hisway:right w9 tS 1.8167: bar 0.09413 (one frame on 0.0247), today 0.09413, lim margin mg 0.0941 ps 1 fl 1 ft capture cause balance
+  neither: s3 snap:left w10 tS 1.05: bar 0.0397 (one frame on 0.0086), today 0.0397, lim margin mg 0.0397 ps 1 fl 1 ft capture cause wave
+  neither: s3 snap:left w7 tS 2.05: bar 0.25414 (one frame on 0.0298), today 0.25414, lim margin mg 0.2541 ps 1 fl 1 ft capture cause balance
+  neither: s3 snap:right w13 tS 1.8667: bar 0.00492 (one frame on 0.0098), today 0.00492, lim margin mg 0.0049 ps 1 fl 1 ft capture cause balance
+  neither: s3 snap:right w3 tS 3.4833: bar 0.0347 (one frame on 0.0347), today 0.0347, lim margin mg 0.0347 ps 0.2914 fl 1 ft capture cause whitewater
+
+## The lowest bar per ride (what the report calls lowest): 252 rides; lower with the switch on 7; by more than 0.10 on 1; the largest drop 0.128

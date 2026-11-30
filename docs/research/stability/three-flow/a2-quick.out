@@ -1,0 +1,30 @@
+# 3.6z Part A2 on the quick report (a2.py --quick)
+
+falls: 24; the bar at the last attached frame 0 on 13, reaching 0 within one frame at its rate on 4, neither on 7
+test that fired: {'capture': 11, 'posture': 13} ; today's bar on that frame > 0 on 11
+| ride | off at tS | bar (switch on) | one frame on | today's bar | limit | posture | flight | test | lowest today / on |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tw-catch_compress_left | 3.6333 | 0 | 0 | 0 | margin | 0.6979 | 1 | capture | 0 / 0 |
+| tw-catch_compress_right | 3.0833 | 0.00389 | -0.051 | 0.00389 | margin | 0.4715 | 1 | capture | 0 / 0 |
+| tw-catch_crouch_left | 1.7833 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-catch_crouch_right | 3.2833 | 0.01263 | 0.0202 | 0.12737 | posture | 0.0126 | 1 | posture | 0.021 / 0.00243 |
+| tw-catch_crouch_straight | 4.1667 | 0.06489 | -0.0685 | 0.60082 | posture | 0.0649 | 1 | posture | 0.03758 / 0.03758 |
+| tw-catch_none_left | 3.4833 | 0 | 0 | 0 | margin | 0.1368 | 1 | posture | 0 / 0 |
+| tw-catch_none_right | 3.7667 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-catch_none_straight | 4.7833 | 0 | 0 | 0 | grip | 0.0251 | 1 | posture | 0 / 0 |
+| tw-catch_snap_left | 1.8833 | 0.24304 | 0.203 | 0.24304 | margin | 0.2731 | 1 | posture | 0 / 0 |
+| tw-catch_snap_right | 2.3667 | 0.11763 | 0.0301 | 0.26325 | posture | 0.1176 | 1 | posture | 0.19175 / 0.11763 |
+| tw-catch_snap_straight | 3.65 | 0 | -0.0032 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-ride_compress_left | 1.6833 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-ride_compress_right | 1.4667 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-ride_compress_straight | 4.8 | 0.06835 | 0.0062 | 0.53283 | posture | 0.0684 | 1 | posture | 0 / 0 |
+| tw-ride_crouch_left | 1.65 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-ride_crouch_right | 1.9 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-ride_crouch_straight | 4.4833 | 0.10124 | 0.0946 | 0.28234 | posture | 0.1012 | 1 | posture | 0 / 0 |
+| tw-ride_hisway | 4.8 | 0.06835 | 0.0062 | 0.53283 | posture | 0.0684 | 1 | posture | 0 / 0 |
+| tw-ride_none_left | 3.65 | 0 | 0 | 0 | margin | 0 | 1 | posture | 0 / 0 |
+| tw-ride_none_right | 4.55 | 0 | 0 | 0 | margin | 1 | 1 | capture | 0 / 0 |
+| tw-ride_none_straight | 2.4667 | 0 | -0.0944 | 0 | margin | 0.0014 | 1 | capture | 0 / 0 |
+| tw-ride_snap_left | 1.35 | 0.08657 | -0.0607 | 0.24084 | posture | 0.0866 | 1 | posture | 0 / 0 |
+| tw-ride_snap_right | 1.2333 | 0.01807 | -0.0662 | 0.23834 | posture | 0.0181 | 1 | posture | 0 / 0 |
+| tw-ride_snap_straight | 1.3333 | 0.13848 | 0.1385 | 0.13848 | margin | 0.1622 | 1 | posture | 0 / 0 |

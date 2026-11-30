@@ -1,0 +1,8 @@
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36z/quick-off: 26 rides; identical to the baseline in every field 26 of 26; in every field but the reserve-derived ones 26 of 26
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/36z/quick-three2: 26 rides; identical to the baseline in every field 21 of 26; in every field but the reserve-derived ones 26 of 26
+   tw-catch:crouch:straight {'warning': (0, 0.117), 'red': (0.317, 0.367)}
+   tw-catch:crouch:right {'warning': (0.1, 0.133), 'lowest': (0.021, 0.0024), 'red': (0.4, 0.433)}
+   tw-catch:snap:right {'lowest': (0.1918, 0.1176)}
+   tw-ride:compress:straight {'warning': (0, 0.333), 'red': (0.617, 0.683)}
+   tw-ride:hisway {'warning': (0, 0.333), 'red': (0.617, 0.683)}
+raw f rows equal between the runs (the bar fields aside): 27 of 27 ride files

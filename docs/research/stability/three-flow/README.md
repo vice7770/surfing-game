@@ -3,9 +3,10 @@
 *Builder: Claude Opus 5.5, 2026-11-29. Branch `claude/three-flow` from `claude/turn-search` `ac4a4433` (src = 3.6x's
 `e0947722`). Brief: `BRIEF.md` (`c9bc5c14`), with the coordinator's 21:20 UTC message (rules 9 and 10; the page at v17).*
 
-**Status: interim.** Parts A and B are done, and Part C's design (`DESIGN.md`) and plumbing are built. Part D waits for
-3.6y's verdict. No game process ran in this round: no bench, report or byte check. Everything below comes from the saved
-rows (`judge.py`, `judge.out`) and from unit rides on flat water (vitest).
+**Status: interim, controls done.** Parts A, A2 and B are done, and Part C's design (`DESIGN.md`) and plumbing are built.
+Part D waits (3.6y's own call is "transfers, not chosen"; the coordinator decides the next step; no library is loaded).
+Parts A and B were read from saved rows (`judge.py`, `judge.out`) and flat-water unit rides; Part A2 and the controls
+from new rides once the machine allowed (below).
 
 ## The switch
 
@@ -138,10 +139,56 @@ Rows are at 1/60 s. tS is s after standing. The reserve and its limits come from
 
 **The fix rule.** The judge reads the physical state and feeds no command, so **nothing was changed in Part A**. I added
 one read-only field, `AttachedRider.fallTest` (`'capture' | 'sway' | 'posture' | 'flight'`), written at the separation
-and read by nothing, so Part D can name which test ended each ride. **The open question for Vicente:** the posture
-backstop is a second limit that the bar does not show. If his rule is "past the balance value he falls", the bar could
-show it while the feet are light: for example the least of today's three terms and `1 − postureError / RECOVERABLE_ERROR`.
-That would change the bar only, not when he falls. It is not built.
+and read by nothing, so Part D can name which test ended each ride. The bar not showing the posture backstop went to
+Vicente, who answered "Yes, show it" (about 21:33 UTC): Part A2.
+
+## Part A2: the bar shows every test that can end a ride (under `?flows=three`)
+
+**What it is** (`AttachedRider.balanceReserve`, `balanceLimits`, `flowMargins`; `6cbdd200`). With the switch on, the
+bar is the least of:
+- today's three: the capture point's margin, the grip left and the knees left;
+- **the posture backstop's margin**: the least of `1 − max(postureError, |sway|) / RECOVERABLE_ERROR` and the deck's tilt
+  room, `(90° − tilt) / 20°` within 0–1, where tilt is the deck's normal off the world's vertical;
+- **the flight margin**: `1 − flightTime / MAX_FLIGHT`.
+
+Each is 0 exactly where its test fires, so at the substep a test ends a ride its margin, and the bar, is 0 by
+construction. `balanceLimits` names the least (`'posture'` or `'flight'` added; the HUD's label for `flight` is "Feet").
+With the switch off the bar is today's. No other test ends a standing ride: the duck-dive's releases and the session's
+`separate` (water strikes) are outside standing. The 20° band is **mine**: 70° of deck tilt is reached on 2 of 13,255
+frames of today's lasting Big rides (3.6j's off rows).
+
+**Why the tilt term.** On the test wave's Snap left (catch, switch on), a substep probe (`sub-probe.ts`, a read-only
+wrapper of `AttachedRider.finish`; 60 substeps of 1.04 ms before the fall) saw:
+- the posture error go from 0.004 m to 0.328 m in one substep, as the board's roll crossed 90° (89.9° → 90.3°) and the
+  posture target, built on the deck, jumped 0.56 m;
+- the body's bank at the 70° MAX_BANK clamp for the last 4 substeps, and the feet light (the capture test frozen) for at
+  least 23.
+So the posture error alone cannot warn of this fall; the deck's tilt does. On three other test-wave posture falls
+(riding Crouch straight, Snap straight and Compress straight; switch on, the final code) the posture error rose
+steadily, about 0.003 m a substep, through 0.25 m, and the bar followed it to 0 (0.0105 → 0.0049 → 0.0038 → 0 on the
+last substeps). In all four the bank sat at its 70° clamp and the feet were light.
+
+**The rows** (`a2.py`; Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with `&cueLater=on&plantFloor=6&flows=three`,
+15 scripts, 3.6j's probe with `flows` (`flow-probe.ts`), the final code `6cbdd200`; 1/60 s frames, tS from the stand;
+"within one frame" = the bar's last frame-to-frame step carried one frame on):
+
+| | falls | bar 0 at the last attached frame | reaches 0 within one frame | neither | test that fired |
+| --- | --- | --- | --- | --- | --- |
+| balance (separation and cause) | 111 | 68 | 31 | 12 (9 capture, 3 posture) | capture 102, posture 9 |
+| `'lost board'` | 22 | 19 | 1 | 2 (bar 0.015) | posture 22 (none by MAX_FLIGHT) |
+| the test wave (quick report, 24 falls) | 24 | 13 | 4 | 7 (all posture; 0.013–0.243) | capture 11, posture 13 |
+
+- **The physics is unchanged:** all 252 Big rides' `f`, `o` and `w` rows equal 3.6j's off rows field for field, the bar's
+  own fields (`res`, `lim`, `ps`, `fl`, `ft`) aside.
+- **At the fall the bar is 0 on every one** (by construction, and seen on all four probed). What the frames measure is the
+  warning: on 99 of 111 balance falls and 20 of 22 `'lost board'` the drawn bar is at 0 or a frame from it. The 12
+  balance falls left are the capture point crossing the feet's reach faster than the last frame's rate (bars 0.005–0.27;
+  two at the end of a light-feet window, 0.27 and 0.32 held) and 3 posture falls at 0.020–0.059.
+- **Every `'lost board'` is the posture backstop** with the flight limit dominant (`fallTest` `'posture'` on 22 of 22);
+  none is MAX_FLIGHT.
+- **The report's "lowest reserve"** moves by design with the switch on: lower on 7 of 252 Big rides (by more than 0.10
+  on 1; the most, 0.128), and on 2 of 26 test-wave rides (Crouch right 0.021 → 0.0024, Snap right 0.192 → 0.118), with
+  red and warning times longer on 4. This is the bar, not the physics (below).
 
 ## Part B: the reactions (his flow 3), drawn only
 
@@ -220,20 +267,29 @@ with C2 as the follow-on).
 
 **Not done:** no library is loaded and neither C1 nor C2 is chosen. Both wait for 3.6y's verdict.
 
-## The controls so far
+## The controls
 
+**The coordinator's two fixes (`c49bb0fb`):**
+- **The default snapshot is today's.** `RIDER_SNAPSHOT` keeps its shipped 35 values; the plan's look rides the local
+  ride status (`status.ride.look`), set only under the switch, not in the snapshot nor on the wire.
+- **Online is fully off.** The rig's `turnLead` and `turnTrunk` are set from the config in force (beside
+  `RIG_SWITCHES.trunk`), so an online room, whose overrides clear `flows`, draws as without the switch.
+
+**The results** (final code `6cbdd200` unless named):
 - `npx tsc -b` is clean.
-- Unit tests:
-  - `npx vitest run src/physics/threeFlow src/physics/plannedTurn` passes 12 of 12;
-  - `src/physics/stabilityGains` (the gain lock), `src/scene/rig/riderVisualState`, `src/game/snapshotTrack`,
-    `src/net/ownPose`, `src/scene/RemoteSurferViews` and `src/physics/armCarr*` pass 50 of 50;
-  - `docs/research/stability/gains.json` is unchanged.
-- **Not yet run** (they need game processes):
-  - the byte check;
-  - the quick report, switch off and on;
-  - the full report;
-  - `src/wave/SurfZoneRunner.test.ts`, `src/game/PhysicalMode.test.ts` and `src/game/OnlinePlay.test.ts`. These read
-    the snapshot, whose length grew from 35 to 36.
+- Unit tests: `src/physics/threeFlow` (8, including the physics identity and Part A2's bar), `threeFlow.timing`,
+  `plannedTurn` (5), `stabilityGains` (the gain lock, file unchanged), `riderVisualState`, `snapshotTrack`, `ownPose`,
+  `RemoteSurferViews`, `armCarr*` all pass; `SurfZoneRunner.test.ts` 45 of 45, `PhysicalMode.test.ts` 127 of 127,
+  `OnlinePlay.test.ts` 8 of 8, `RideHud.test.ts` 22 of 22 (`c49bb0fb`).
+- **The Canyon byte check, switch off:** snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`, at the reference (on
+  `c49bb0fb` before Part A2, and again on `6cbdd200`).
+- **The quick report, switch off** (`--jobs 1`, `c49bb0fb`; Part A2 changes nothing off the switch): 26 of 26 rides equal
+  to `baseline-quick.json` in every field; 0 regressions.
+- **The quick report, switch on** (`&flows=three`, `--jobs 1`, `6cbdd200`): 26 of 26 equal to the baseline in every field
+  but the reserve's own (lowest, red, warning, recovery), and 21 of 26 in every field; the raw `f` rows equal the switch-off
+  run's in 27 of 27 ride files, the bar's fields aside; 0 regressions (`quickcmp.py`).
+- **Canyon Big, switch on:** 252 of 252 rides' rows equal 3.6j's off rows (Part A2).
+- **Not run:** the full report (227 rides). It goes with Part D.
 
 ## The edits How the Surfer Moves needs (v17, `2e9b8b64`; for the coordinator)
 
@@ -247,6 +303,12 @@ with C2 as the follow-on).
    library." This is described as a switch until he accepts it.
 4. **The arm carriage mention** (if the page has one): under `?flows=three` the carriage follows the plan's asked lean,
    not the raw stick.
+5. **The bar (step 9 or the HUD's mention):** under `?flows=three` the bar is the least of every test's margin (the
+   capture point, grip, knees, the posture backstop with the deck's tilt room, the flight), each 0 where its test fires
+   (Part A2). As a switch until he accepts it; making it the default moves the stability baseline's "lowest reserve".
+6. **Step 9's counts:** every `'lost board'` on Big (22 of 22) is the posture backstop, not MAX_FLIGHT; 76 of 208 Big
+   separations and 13 of 24 test-wave falls are the posture backstop, which fires with the body at the 70° bank clamp
+   and the feet light on all four probed.
 
 ## Where everything is
 
@@ -255,4 +317,7 @@ with C2 as the follow-on).
   `SurfZoneRunner.ts` (the ride status's `look`, under the switch only), `riderVisualState.ts`, `PhysicalMode.ts`, `main.ts` and
   `scripts/stability-ride.ts`.
 - Part A: `judge.py`, which reads `<scratch>/36j`, `<scratch>/review36j` and `<scratch>/36x`, and its output `judge.out`.
+- Part A2 and the controls: `a2.py` (the Big rows; `--quick` for the test wave), `quickcmp.py`, `flow-probe.ts`,
+  `sub-probe.ts` with `sub-patch.ts`; the rows in `<scratch>/36z/` (`big-three/`, `quick-off/`, `quick-three2/`,
+  `sub-*.sub`, `byte-final.txt`), where `<scratch>` is this session's scratchpad.
 - The design: `DESIGN.md`.
