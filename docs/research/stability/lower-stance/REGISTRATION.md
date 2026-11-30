@@ -92,3 +92,31 @@ not trade agility for stability: a fix that passes line 1 and misses line 2 is r
   byte check at the reference (`a367d938f15fa934` / `9e5831f80e38abd9`).
 - The knobs are inert at identity: one Big seed ridden with this branch's bundle and no knob, its rows equal to 3.6z's.
 - Before the hand-back: the full report with the fix's switch off (and on, for its regressions).
+
+## Addendum 1 (2026-11-30, about 20:33 UTC): the fix tested, named before any of its rides
+
+*Written after CF3 (reused) and CF7 were read, and before CF5, CF6, CF8 or any fix ride was read.*
+
+**What I had read:** CF3 (the 67 ms rider) takes the deep falls inside the steer from 12 to 0 (Compress) and 12 to 1
+(Crouch); CF7 (no knee drop anywhere) leaves tall's falls inside the steer at 3 (from 1), so **tall's knee drop is not
+what keeps tall up in the steer** (my CF7 prediction is refuted). With Q2 (the deep board yaws 21–30 % more per unit of
+twist torque, and its swing is 1.7× tall's), that points at the twist channel's coupling to the board.
+
+**The fix: `?legTwist=chain`** (code `50099e2c`, off by default, pinned off online). The hips' twist turns the pelvis
+about the leg's line; the hip joints sit 0.085 m either side of it along the board, so a twist ψ carries each hip
+0.085·ψ across the board while its foot stays planted, and each leg must tilt across by that over its hip-to-ankle length
+D. The ankles' own passive spring and damper (800 N·m/rad, 80 N·m·s/rad, the two feet together, unchanged) resist that
+tilt, so the twist meets a further passive stiffness and damping of the ankle's × (0.085 / D)²: 11.6 and 1.2 standing
+tall, 35 and 3.5 in Compress, 89 and 8.9 in the tuck, on top of the twist's own 20 and 3. It is a passive joint in the
+same implicit solve (every torque with its reaction), with no motor, reference, gain or sense changed; the balance's
+picture keeps today's twist. Its only number not already in the game is the hip half-width, 0.085 m, which is the
+posture's own (`3.2/inertia.probe.ts`, `hipHalf`).
+
+**Its rides:** as the counterfactuals' (Canyon Big seeds 1–3, the same ten scripts), with
+`&cueLater=on&plantFloor=6&flows=three&legTwist=chain`, the stance probe (`stance-probe.ts`, 3.6z's with `legTwist` in
+`RIDER_KEYS`). **Its lines:** the registration's rule 9 lines 1–3 for each of Compress and Crouch, with tall and the
+straight rides beside; then the stability report (quick and full) with the switch on, its regressions listed.
+
+**My prediction:** Compress 19 → 13–17 and Crouch 20 → 12–16 balance falls (more in the tuck, since the added impedance
+grows as 1/D²), tall within ±2; the paired heading change by tS 2.5 a little negative (−1 to −3°), since the twist's
+reaction steers the board less. So I expect it to miss line 1 in both stances.
