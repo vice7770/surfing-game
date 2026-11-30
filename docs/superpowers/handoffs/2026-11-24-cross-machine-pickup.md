@@ -11,6 +11,12 @@
     - **"A"** (read as port 5184): "can stand if the turn is not that sharp".
     - **The bar:** "it emptied first" on the falls going down the wave.
     - **Reading:** gentle turns stand and sharp turns fail, which is what 3.7b targets. His flow-2 judge warns as he asked.
+  - **His second word, about 09:05 UTC:** "the balance and wave cutting setup still the same issue. Balance seems to be improving but still the surfer needs bette center of gravity, no surfer falls on a 2 meter waves while turning to start the wave".
+    - **3.7b is amended before any search number:** two centre-of-gravity channels are added to the reflex.
+      - **The legs' depth,** so the turn can go tall → low → tall.
+      - **The hips' fore-aft,** back over the tail at the load.
+    - **The source** is his own Kirra reference (handoff L176–190) and the movement sources' fore-aft notes. The game's Compress is a held crouch with no cycle.
+    - **How it is built:** a probe-only extension of 3.6x's hook, inert when off. The existing knee and hip actuators carry it within their ranges and torque limits, with no widened bound and no new motor.
   - **3.7b is running: a learned reflex.** It was dispatched at about 08:40 UTC on his word "continue", which answered the morning question; the recommended option was (a). The branch is `claude/reflex`, with the brief at `e0115406`. Opus runs it at high effort. The consult log entry was added at this time.
     - **The reflex:** small corrections on each tick, from the stick to 2.0 s after the release. It uses only what the controller has, and writes to 3.6x's four channels inside every bound.
     - **Its form:** a planned part plus a feedback part, at most 40 values. This is his choice (a).
