@@ -15,11 +15,12 @@
     - **The new inputs:** what the rider can see at the stick, that is, the face ahead and the board's place on the face.
     - **The pick:** a vote, learned from 3.6y's results, over which plan worked on the nearest waves.
     - **Judged by** rule 9's first three lines. If it passes, 3.6z can load it and he can ride the planned turn. If it fails, the next step is his.
-  - **3.6z, his three-flow surfer, is finishing its controls.** The branch is `claude/three-flow` `6cbdd200`.
-    - The final byte check, with the switch off, is at the reference.
-    - The bar's fourth margin warns as the board rolls toward 90°.
-    - Part D waits for a chooser that passes.
-    - Port 5184 serves the reactions and the bar.
+  - **3.6z, his three-flow surfer: the controls are done and Part A2 is read** (`claude/three-flow` `d77a7256`).
+    - **With the switch on, the physics is today's.** All 252 Big rides' rows equal 3.6j's apart from the bar's own fields; the coordinator checked 756 of 756 row groups.
+    - **The checks:** both byte checks are at the reference; the quick report is 26 of 26 with the switch off, and 26 of 26 equal in physics with the switch on.
+    - **The bar under the switch** is the least of five margins: the capture point, grip, the knees, the posture (with the deck's tilt room, a 20° band) and the flight time. At each test's firing, it is 0.
+    - **At frame rate** the bar is at 0, or within one frame of it, on 99 of 111 Big balance falls and 17 of 24 test-wave falls. The rest fall faster than one frame. At substep grain, the 4 probed posture falls reach 0.
+    - **Part D waits** for a chooser that passes. Port 5184 serves the reactions and the bar.
   - **His decisions this morning:**
     - his look at port 5184: the reactions, and whether the bar warns before every fall;
     - if 3.7a fails, the next direction: a learned reflex during the turn, or a planner with a board model.
@@ -627,7 +628,7 @@ Also open:
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
 | `claude/plan-library` | `f0cec19e` | 3.6y, done and reviewed: "transfers, not chosen". There are 23 kept plans; the oracle passes rule 9's first three lines and the chooser at the stick does not. The coordinator's review is README §13. From `e0947722`, with no `src` change. |
 | `claude/look-ahead` | `1de4a0f7` | 3.7a, running: a chooser that looks ahead. It adds the face ahead and a per-plan success vote trained on 3.6y's matrix, judged by rule 9's first three lines. The brief is here, from `f0cec19e`, with no `src` change. |
-| `claude/three-flow` | `6cbdd200` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
+| `claude/three-flow` | `d77a7256` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
 | `claude/rail-picture` | `2561e363` | 3.6q, done and reviewed: the rail picture passes in Compress; no design on it passes (from `claude/measured-picture` `f9664840`) |
