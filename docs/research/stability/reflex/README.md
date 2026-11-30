@@ -325,3 +325,19 @@ C's (three waves, seed 3's with 66 riders a wave) about 7–8 min. The smokes be
   26 of 26 as well (`<scratch>/37b/pre-a1/`).
 - **The byte check with the hook** (a fresh state file, 09:31 UTC): snapshots `a367d938f15fa934`, state
   `9e5831f80e38abd9`, **the reference**; the bundle without the hook prints the same (amendment 2).
+
+### 0.13 Amendment 3 (2026-11-30, 10:50 UTC): λ, σ₀ and the generations, from fold A's pilot (before any test-wave number)
+
+**Set: λ = 16, σ₀ = 0.3 (the pilot's own) and 40 generations (640 candidates, each ridden on its fold's 24 turns) for
+every fold.** Fold A goes on from its pilot. Why, from the pilot's `gen` and `cost` rows (10:35–10:48 UTC; the training
+scores only, no test seed ridden):
+- **The cost:** fold A's generation takes 207–213 s of wall time (the slowest process: s2 w5 + w15, about 90 s of sea and
+  70 s of riders), so 40 generations are about 2.3 h. Folds B and C's (seed 3's processes carry 66 riders a wave, three
+  waves) about 6.5 min a generation, 40 generations about 4.4 h. With the approaches, the fresh test rides, the test wave
+  and the full report (about 2.3 h), the round ends about 12 h after its start (08:40 UTC), the brief's line; so no
+  generation count larger than 40 fits, and nothing is cut.
+- **σ₀ = 0.3 is kept:** σ falls smoothly (0.284, 0.272, 0.263 after generations 0–2), neither collapsing nor growing, and
+  the summed best rose at generation 1 (the search is moving). As in 3.6x, a larger σ₀ would put more samples on the
+  box's edges, a smaller one start the 11 training balance falls further inside the fall tier.
+- **λ = 16 is kept:** CMA-ES's default for n = 48 is 4 + ⌊3 ln 48⌋ = 15; a larger λ costs about 1.4 s a rider per wave and
+  would cut the generations below 40.
