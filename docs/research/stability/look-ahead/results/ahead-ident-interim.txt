@@ -1,0 +1,43 @@
+s1w11.jsonl: not finished, not read
+s1w13.jsonl compress:left: against 3.6j's off rows: identical (88 f, 87 o rows); sense row equal to 3.6y's: True
+s1w13.jsonl compress:right: against 3.6j's off rows: identical (91 f, 90 o rows); sense row equal to 3.6y's: True
+s1w13.jsonl: ahead rows 2
+s1w5.jsonl compress:left: against 3.6j's off rows: identical (92 f, 91 o rows); sense row equal to 3.6y's: True
+s1w5.jsonl compress:right: against 3.6j's off rows: identical (108 f, 107 o rows); sense row equal to 3.6y's: True
+s1w5.jsonl: ahead rows 2
+s1w6.jsonl compress:left: against 3.6j's off rows: identical (287 f, 286 o rows); sense row equal to 3.6y's: True
+s1w6.jsonl compress:right: against 3.6j's off rows: identical (280 f, 279 o rows); sense row equal to 3.6y's: True
+s1w6.jsonl: ahead rows 2
+s1w8.jsonl: not finished, not read
+s1w9.jsonl: not finished, not read
+s2w10.jsonl compress:left: against 3.6j's off rows: identical (96 f, 95 o rows); sense row equal to 3.6y's: True
+s2w10.jsonl compress:right: against 3.6j's off rows: identical (114 f, 113 o rows); sense row equal to 3.6y's: True
+s2w10.jsonl: ahead rows 2
+s2w12.jsonl compress:left: against 3.6j's off rows: identical (171 f, 170 o rows); sense row equal to 3.6y's: True
+s2w12.jsonl compress:right: against 3.6j's off rows: identical (195 f, 194 o rows); sense row equal to 3.6y's: True
+s2w12.jsonl: ahead rows 2
+s2w15.jsonl compress:left: against 3.6j's off rows: identical (154 f, 153 o rows); sense row equal to 3.6y's: True
+s2w15.jsonl compress:right: against 3.6j's off rows: identical (301 f, 301 o rows); sense row equal to 3.6y's: True
+s2w15.jsonl: ahead rows 2
+s2w16.jsonl compress:left: against 3.6j's off rows: identical (225 f, 224 o rows); sense row equal to 3.6y's: True
+s2w16.jsonl compress:right: against 3.6j's off rows: identical (242 f, 241 o rows); sense row equal to 3.6y's: True
+s2w16.jsonl: ahead rows 2
+s2w5.jsonl compress:left: against 3.6j's off rows: identical (97 f, 96 o rows); sense row equal to 3.6y's: True
+s2w5.jsonl compress:right: against 3.6j's off rows: identical (97 f, 96 o rows); sense row equal to 3.6y's: True
+s2w5.jsonl: ahead rows 2
+s3w10.jsonl compress:left: against 3.6j's off rows: identical (75 f, 74 o rows); sense row equal to 3.6y's: True
+s3w10.jsonl compress:right: against 3.6j's off rows: identical (75 f, 74 o rows); sense row equal to 3.6y's: True
+s3w10.jsonl: ahead rows 2
+s3w13.jsonl: not finished, not read
+s3w3.jsonl compress:left: against 3.6j's off rows: identical (301 f, 301 o rows); sense row equal to 3.6y's: True
+s3w3.jsonl compress:right: against 3.6j's off rows: identical (301 f, 301 o rows); sense row equal to 3.6y's: True
+s3w3.jsonl: ahead rows 2
+s3w6.jsonl compress:left: against 3.6j's off rows: identical (160 f, 159 o rows); sense row equal to 3.6y's: True
+s3w6.jsonl compress:right: against 3.6j's off rows: identical (160 f, 159 o rows); sense row equal to 3.6y's: True
+s3w6.jsonl: ahead rows 2
+s3w7.jsonl compress:left: against 3.6j's off rows: identical (111 f, 110 o rows); sense row equal to 3.6y's: True
+s3w7.jsonl compress:right: against 3.6j's off rows: identical (94 f, 93 o rows); sense row equal to 3.6y's: True
+s3w7.jsonl: ahead rows 2
+s3w9.jsonl: not finished, not read
+
+24 of 24 hold

@@ -1,0 +1,6 @@
+ride lines: 26; baseline: 26; ids equal: True
+
+26 of 26 hold
+  CPU stages per step (step − water + snapshot + summary): 10.20/11.15; water (CPU solver, not timed on the device) 63.0
+  hashes: snapshots a367d938f15fa934, state 9e5831f80e38abd9
+exit 0
