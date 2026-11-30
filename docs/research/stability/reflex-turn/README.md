@@ -218,3 +218,48 @@ balance falls up longer and turning (3 falls left, none lost), but turns the fou
   `test-A.txt`, `ident-A.txt`, `fold-ident-A.txt`, `replay-A.txt`, `tw-A-rides.jsonl`, `bundles-sha1.txt`, the cases).
 - **3.7b** is `../reflex/` on `claude/reflex` (closed, `5ea4b5fc`).
 - **Raw rows** (`<scratch>/37c/`): `fA/` (six processes, `best-A.json`), `testA/`, `tw/`, `twm/`, `full/`, `runs.log`.
+
+## 11. The coordinator's review of 3.7b and 3.7c (Claude Opus 5.5, 2026-11-30, about 21:00 UTC)
+
+*Checked with my own code, from the raw rows (`<scratch>/review36y/p5.py`, on my 3.6y reader `p3.py`). It reads
+fold A's fresh test on seed 3 (`<scratch>/37c/testA/`, ride tags `A@compress:<side>`), paired with 3.6j's labels and
+my cases table. H is the board's heading change toward the steer, tS 1.0 → 2.5 (world frame).*
+
+### Confirmed
+
+- **3.7c, fold A on seed 3, fresh:**
+  - 3 balance falls of the 10 cases the wave does not take (today 8): s3 w13 left at 2.80, s3 w13 right at 2.52 and
+    s3 w7 right at 3.22;
+  - no lasting ride is lost;
+  - the paired heading median is −5.19° over 4 pairs, all down.
+- **The decision holds: "not with this reflex".** The promise line fails line 2.
+- **3.7b's closing** is as reported. I checked its fold A test earlier this evening; its pick stays up by refusing the
+  turn.
+
+### Added by the coordinator
+
+1. **3.7c's reflex does two different things.**
+   - **On the rides that fall early today, it rescues them with a real turn:**
+
+     | ride | with the reflex |
+     | --- | --- |
+     | s3 w7 left | lasts, 18.5° |
+     | s3 w9 left | lasts, 22.3° |
+     | s3 w9 right | lasts, 23.0° |
+     | s3 w13 left | falls later, 27.6° |
+     | s3 w13 right | falls later, 24.6° |
+     | s3 w7 right | falls later, 13.2° |
+
+   - **On the rides that already turn today, it turns less.** On s3 w3, left goes 10.6 → 5.8° and right 15.8 → 12.4°.
+     On s3 w6 it keeps both up, but at about 0°.
+   - Line 2 pairs only rides up at tS 2.5 in both runs, so it sees only the second effect, as registered.
+2. **So it trades agility on the good rides for stability on the bad ones.** That is still not "more stability and
+   agility", his objective.
+3. **Its place.** In Vicente's words, the reflex's moves are "more for realism and physics help", not the fix. The main
+   line is 3.8a, the physics of why a lower stance falls more. No further reflex round starts unless 3.8a's physics fix
+   needs one.
+
+### Verdict
+
+**3.7b: closed after stage 1. 3.7c: "not with this reflex", as registered.** Nothing is served. The `src` change (the
+hook's two posture channels) is probe-only and inert when off, so the game is unchanged: 227 of 227 identical.
