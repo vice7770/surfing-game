@@ -6734,7 +6734,7 @@ Nothing changes in 3.7b's design.
   | Crouch | 20 | 4 |
 
   Straight rides fall 1 of 18 in Compress and in Crouch. In real surfing the lower stance is the stable one.
-- **3.8a, dispatched about 19:35 UTC** (`claude/lower-stance` `c641b905`, from `claude/three-flow` `d77a7256`; Opus at
+- **3.8a, dispatched about 19:23 UTC** (`claude/lower-stance` `c641b905`, from `claude/three-flow` `d77a7256`; Opus at
   xhigh). It is a root-cause investigation of the physics:
   - **the diagnosis:** on the same waves in three stances, which test ends each fall, and the depth, the knees' reserve,
     the rail, the felt vertical and the centre of gravity;
