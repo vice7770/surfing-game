@@ -1,0 +1,4 @@
+tw-catch:compress:left: tick tS 1.0000; neighbours ['#9 (5.25)', '#10 (5.31)', '#24 (6.73)', '#23 (6.79)', '#32 (7.40)']; pick #8 big:s1:w9:compress:right (vote 0.4, tied 3)
+tw-catch:compress:right: tick tS 1.0000; neighbours ['#9 (5.15)', '#10 (5.25)', '#24 (6.66)', '#23 (6.67)', '#32 (7.31)']; pick #8 big:s1:w9:compress:right (vote 0.4, tied 3)
+tw-ride:compress:left: tick tS 1.0167; neighbours ['#13 (18.34)', '#19 (18.79)', '#23 (18.93)', '#34 (18.99)', '#24 (19.25)']; pick #1 big:s1:w5:compress:left (vote 0.0, tied 23)
+tw-ride:compress:right: tick tS 1.0167; neighbours ['#14 (16.29)', '#20 (17.08)', '#33 (17.09)', '#24 (17.56)', '#13 (17.83)']; pick #20 big:s2:w12:compress:right (vote 0.2, tied 1)

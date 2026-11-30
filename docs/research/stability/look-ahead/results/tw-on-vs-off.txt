@@ -1,0 +1,4 @@
+catch_compress_left: first f row that differs from the no-plan ride at tS 1.0167
+catch_compress_right: first f row that differs from the no-plan ride at tS 1.0167
+ride_compress_left: first f row that differs from the no-plan ride at tS 1.0333
+ride_compress_right: first f row that differs from the no-plan ride at tS 1.0333

@@ -1,0 +1,1 @@
+most-travelled plan (leave one wave out): balance 10, median -4.29 (14 pairs), lost 1 ['big:s1:w11:compress:right'], lasts 14; signal 14 of 24 (chance 4.65, P 0.0000); picks [18, 29]

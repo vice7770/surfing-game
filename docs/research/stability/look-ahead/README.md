@@ -169,3 +169,211 @@ read for it):
   `tH4`, `tS2`, `tS4`, `sAlong`, `sAcross`, `hLow`. The 5 turn-side numbers (`tH2`, `tH4`, `tS2`, `tS4`, `sAcross`) differ
   between the two sides on all 18 waves; the other 10 are equal on both sides of every wave, as expected.
 - Nothing else changes: the choosers, the lines and the decision are §0.4–§0.5's.
+
+## 1. The cost
+
+*Input: as §0.1; `node` 3200 MB heap, bundled (rolldown); at most 6 of this round's processes. 3.6z finished about
+01:20 UTC, so from then this round was the only game load on the machine.*
+
+| part | what | wall |
+| --- | --- | --- |
+| the `ahead` rows (18 processes, 2 no-plan riders each) | the approach to the wave, then one pass | 325–875 s a process (approach 255–838 s; the pass 32–81 s of sea, 2–4 s of riders); 01:08:41–01:52:34 UTC |
+| the test wave's no-plan turns (4) and its C-B picks (4) | spin-up and one ride | 73–101 s each; 01:06:29–01:56:25 UTC |
+| the quick report and the byte check | as 3.6y | 14.9 min (01:08:11–01:23:05); the byte check 5.1 min |
+| the full report | 33 processes, 3 at once | see §2 |
+| the read (`la.py`) | 828 rides, 36 sense and `ahead` rows | seconds |
+
+The approach to the wave is most of the cost, as in 3.6y.
+
+## 2. The controls
+
+- **The build:** `git diff e0947722 -- src` is empty at every commit of this round; `npx tsc -b` is clean. The report's,
+  the ride's, the CPU bench's and the byte check's bundles are byte-identical to 3.6y's (`results/bundles-sha1.txt`).
+- **The reports:** the quick report **26 of 26 ride lines identical** to `baseline-quick.json`, 0 regressions
+  (`results/quick-same.txt`); the Canyon byte check **at the reference** (snapshots `a367d938f15fa934`, state
+  `9e5831f80e38abd9`). The full report: §2.1 below.
+- **The no-plan rides with the `ahead` row:** **36 of 36 frame-identical** to 3.6j's off rows, each `sense` row equal to
+  3.6y's in every field (`results/ahead-ident.txt`); the test wave's four no-plan turns frame-identical to 3.6j's
+  test-wave off rides, `sense` rows equal to 3.6y's (4 of 4, `results/tw-off-ident.txt`).
+- **3.6y re-read by this round's reader** (`results/control4.md`): the 36 no-plan controls equal 3.6j's labels; 828
+  planned rides; 23 kept plans, each lasting on its own case; 3.6y's chooser, oracle and leave-one-seed-out picks
+  reproduced 36 of 36 each, with their three lines. Done before any `ahead` row was read.
+- **The planned test-wave rides act from the stick:** each leaves its no-plan ride at tS 1.017 (catch) or 1.033 (ride)
+  (`results/tw-on-vs-off.txt`).
+
+## 3. What the rider sees ahead at the stick (`results/features.md`)
+
+*Input: his address, no plan, Compress from tS 0.2, the full stick from tS 1.0. Sample: the 36 Big Compress turns.
+Time: the stick's first control tick, tS 1.000 or 1.017. Frame: the board's horizontal heading (f) and the stick's side;
+heights are world-vertical, relative to the surface under the board.*
+
+- **On every case the board points down the face at the stick.** The surface falls ahead along the heading: 0.10–0.34 m
+  at 1 m (`aH1`) and 0.50–1.13 m at 4 m (`aH4`); the slope along the heading is −0.17 to −0.32 at 1 m (about 9–18°
+  downhill) and flattens toward 4 m on most cases (`aS4` −0.01 to −0.33). Toward the turn's side, 45° off, it falls too
+  (`tH4` −0.42 to −0.90 m). Across the board the surface is almost level (`sAcross` within ±0.036): the board is close to
+  the fall line. The board sits 0.52–1.29 m above the lowest surface within 5 m (`hLow`). Of the 252 face samples, 86 are
+  in broken water (`bore`), and 129 have some breaking.
+- **The two sides now differ.** The 5 turn-side numbers differ between left and right on all 18 waves; the other 10, like
+  3.6y's 24, are equal on both sides.
+- **How far apart the cases sit:** each case's nearest kept case of another wave (z units):
+
+  | features | the 24 cases the wave does not take: median (range) | the 12 wave-fall cases |
+  | --- | --- | --- |
+  | 3.6y's 24 + `ahead` (39) | 2.58 (0.89–3.51) | 7.06 (2.97–14.26) |
+  | `ahead` alone (15) | 1.40 (0.56–2.78) | 1.62 (0.90–5.84) |
+  | 3.6y's 24 | 1.60 (0.69–2.40) | 4.42 (1.59–13.76) |
+
+  The face ahead does not set the wave-fall cases apart (1.62 against 1.40); the controller's senses do. So, at the
+  stick, the face in front of the board on a wave that throws the board looks like the face on one that does not.
+
+## 4. The choosers, the three lines and the decision (`results/read.md`; `<scratch>/36la/read.json`)
+
+*The 36 Big Compress turns, paired with today (3.6j's labels). The ride of a pick is its 3.6y matrix ride. Balance falls
+by 3.6y §0.2's rule. H: the heading change toward the steer, tS 1.0 → 2.5, world frame. Candidates: the 23 kept plans of
+other waves. The signal: how often the pick lasts on the 24 cases the wave does not take, against a uniform random pick
+among the same candidates (P from the Poisson-binomial).*
+
+| | today | **C-B (primary)** | C-A | C-A0 | C-B′ | C-B24 | 3.6y's chooser |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. balance falls (≤ 9) | 19 | **12: fails** | 19: fails | 18: fails | 15: fails | 13: fails | 15: fails |
+| 2. paired H median (≥ 0) | - | **+8.25°: passes** (12 pairs, 9 up / 3 down) | +13.97° (13 pairs) | +7.25° (12) | −0.98°: fails (11) | +12.04° (14) | +15.05° (13) |
+| 3. lasting rides lost (0) | - | **3: fails** (s1 w11 right, s2 w15 right, s3 w3 left) | 2: fails | 2: fails | 3: fails | 3: fails | 3: fails |
+| whitewater falls | 0 | 1 | 1 | 1 | 1 | 1 | 1 |
+| wave falls | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
+| rides that last | 5 | 11 | 4 | 5 | 8 | 10 | 8 |
+| **signal: the pick lasts, of 24** | - | **11** (chance 4.65; P 0.001) | 4 (4.65; P 0.73) | 5 (4.65; P 0.52) | 8 (4.65; P 0.06) | 10 (4.65; P 0.005) | 8 (4.65; P 0.06) |
+
+**The decision (registered): "Still not chosen."** C-B passes line 2 and fails lines 1 and 3.
+
+- **What C-B does:** of today's 19 balance falls it makes 9 last (#4, 17, 18, 21, 30, 31, 32, 35, 36), and 10 still fall,
+  4 of them 0.25 s or more sooner (#2 1.78 → 1.33 s, #9 3.77 → 2.52 s, #15 4.28 → 2.37 s, #29 1.83 → 1.33 s). Of today's
+  5 lasting rides it keeps 2 (#16, #26) and loses 3: #10 and #22 by balance (tS 2.78, 2.33), #25 by whitewater (4.43).
+  The 12 wave falls stay.
+- **Its lasting rides turn little.** Of its 11 lasting rides, 2 reach their case's target (#21 26.1° against 21.2°, #31
+  41.5° against 41.0°); 7 turn less than 23° by tS 2.5 (#18 0.6°, #32 5.9°, #36 6.7°).
+- **The signal sits in the vote, not in the face ahead.** C-B's pick lasts on 11 of 24, against 4.65 by chance; C-B24, the
+  same vote on 3.6y's 24 senses without the face ahead, on 10. The nearest neighbour with the face ahead (C-A) is at
+  chance (4), worse than without it (3.6y's 8); on the face ahead alone (C-A0), 5. The vote picks plans that travel:
+  #15 (s2 w6 left) 8 times, #20 (s2 w12 right) 6, #29 (s3 w7 left) 5.
+- **C-B′** (no plan votes with its own wave's rides) loses the signal (8, P 0.06) and line 2: part of C-B's vote came from
+  a plan's rides on its own wave.
+- **No confirmation** (§5): C-B fails, so by the registered rule none is run.
+
+## 5. The confirmation
+
+**Not run:** C-B fails lines 1 and 3 (§0.6's rule). Every chooser's ride above is a 3.6y matrix ride; 3.6y's confirmation
+showed its matrix rides replay frame-identically (36 of 36).
+
+## 6. The test wave (beside; `results/tw-picks.txt`, `<scratch>/36la/tw/`)
+
+*Input: the test wave (catch and ride), 3.6y's test-wave drive with the bench's timing, his address. Each turn's no-plan
+`sense` and `ahead` rows (frame-identical to 3.6j's ride), z-scored with the 36's means and deviations; C-B with all 36
+cases as training (its 5 nearest of the 36, the vote over the 23 kept plans). Labels by the report's own `measure`
+(`calm-turn/measure.sh`, 3.6j's twin). H: tS 1.0 → 2.5, world frame.*
+
+| turn | 5 nearest (z units) | C-B pick (vote) | today | 3.6y's pick | C-B's pick | H today / C-B |
+| --- | --- | --- | --- | --- | --- | --- |
+| catch, left | 5.25–7.40 | #8 s1 w9 right (0.4, 3 tied) | balance at 3.65 | balance at 3.28 | balance at 2.67 | 14.3 / 60.0 |
+| catch, right | 5.15–7.31 | #8 s1 w9 right (0.4, 3 tied) | balance at 3.10 | balance at 2.22 | balance at 2.25 | 11.1 / - |
+| ride, left | 18.34–19.25 | #1 s1 w5 left (0.0, all 23 tied: the nearest own case) | balance at 1.70 | balance at 2.20 | balance at 1.48 | - / - |
+| ride, right | 16.29–17.83 | #20 s2 w12 right (0.2) | balance at 1.48 | balance at 1.63 | balance at 1.63 | - / - |
+
+**None of the four lasts;** three fall sooner (catch left by 0.98 s, catch right by 0.85 s, ride left by 0.22 s), one
+later (ride right by 0.15 s). With the face ahead the test wave sits further from every Big case than in 3.6y (5–19 z
+units); the ride-mode turns' 5 nearest cases are all wave-fall cases, on which no plan lasts.
+
+## 7. For Vicente
+
+- **What we asked.** Last round, a stored movement from another wave could save almost every turn, but choosing it by
+  what the surfer feels at the stick did not work. So this time the surfer also looks at the wave in front of it: how the
+  face drops ahead, toward the side it turns to, and where the board sits on the face.
+- **The answer: looking ahead does not pick the movement either.** The best rule left 12 of today's 19 balance falls (the
+  line is 9). It also made 3 rides that last today fall.
+- **What does help a little** is remembering which movements worked on similar turns. That is better than chance (11 good
+  picks of 24, against about 5). But it works about as well without looking ahead. It mostly picks the movements that
+  survive anywhere, and those turn less.
+- **At the moment of the push the face looks much the same on every wave.** The board points down the face on every turn.
+  The waves that throw the board look like the ones that do not.
+- **The test wave:** none of its four Compress turns lasted with the chosen movement.
+- **Nothing in your game changed.** The next step is yours. It could be a surfer that keeps adjusting during the turn, or
+  one that plans with a fast model of the board.
+
+## 8. Findings for the coordinator
+
+1. **Decision: "Still not chosen"** (§4). C-B: 12 balance falls (line ≤ 9: fails), paired H median +8.25° over 12 pairs
+   (passes), 3 lasting rides lost (fails).
+2. **The signal is real but small, and it is not the face ahead.** C-B 11 of 24 (chance 4.65, P 0.001); C-B24 without the
+   face ahead 10 (P 0.005); C-A, the nearest neighbour with the face ahead, at chance (4 of 24, P 0.73), worse than 3.6y's
+   8 without it; C-A0 on the face alone 5 (P 0.52).
+3. **Beside, not registered (`explore.py`, `results/explore.txt`):** a chooser with no features, which picks for every case
+   the kept plan of another wave that lasted on the most other waves' cases (#29 or #18), gets 10 balance falls, a paired
+   median of −4.29° (fails line 2) and 1 lasting ride lost, with 14 of 24 lasting picks. It does better than every
+   registered chooser on lines 1 and 3 and worse on line 2. That fits finding 2: the features add little beyond "pick a
+   plan that survives", and the plans that survive turn less. This reading is mine, after the results, and decides
+   nothing.
+4. **The face ahead does not separate the wave falls** (§3): 1.62 z units to the nearest kept case against 1.40 for the
+   rest; the controller's 24 senses do (4.42 against 1.60).
+5. **Every no-plan rider at the stick points down the face** (`aS1` −0.17 to −0.32, `sAcross` within ±0.036); the turn's
+   side differs mainly in how the face falls 45° off (`tH4`, `tS4`).
+6. **Controls:** quick 26/26, byte check at the reference, tsc clean, `src` unchanged, 36 + 4 no-plan identities, 3.6y's
+   picks reproduced 36/36; the full report in §2.1.
+7. **The test wave:** 0 of 4 last with C-B's picks (3 sooner, 1 later).
+
+## 9. Predictions (§0.8) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold (p 0.9) | **right** (the full report: §2.1) |
+| 2 | all 15 vary; the turn-side ones differ between sides; the wave-fall cases far away in the `ahead` features | right on the first two; **wrong on the third** (1.62 against 1.40 z units) |
+| 3 | C-B passes all three p 0.15; line 3 likeliest to fail; line 1 p 0.25, line 2 p 0.7 | fails lines 1 (12) and 3 (3); passes line 2 |
+| 4 | C-B about 9 of 24, mostly from travellers; C-B24 close; C-A about 7; C-A0 about 5 | C-B **11**, C-B24 10, C-A **4**, C-A0 5 |
+| 5 | "Still not chosen" p 0.85 | **"Still not chosen"** |
+| 6 | the test wave: 1 of 4 lasts | **0 of 4** |
+
+## 10. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+1. **Option D, "a surfer that plans its turns":** under 3.6y's line add: "Tested in 3.7a: looking ahead does not choose the
+   plan either." The numbers to quote:
+   - a vote over the 5 most similar turns, on the balance's 24 senses plus 15 numbers of the face ahead at the stick,
+     leaves 12 of today's 19 balance falls and loses 3 lasting rides;
+   - the nearest neighbour with the face ahead is at chance (4 of 24 lasting picks);
+   - the vote's pick lasts on 11 of 24 (chance 4.65), and 10 without the face ahead.
+2. **A sentence on what the rider sees at the stick:** on every Big Compress turn the board points down the face at
+   tS 1.0 (the face falls 0.10–0.34 m in the first metre ahead), and the face ahead looks alike on the waves that throw the
+   board and on those that do not.
+3. **The version line:** the next version, 2026-11-30: 3.7a, with this branch's head.
+4. **No function, line or shipped number changes:** `src` is unchanged; the reports are identical to the baselines.
+
+## 11. What is not done or not settled
+
+- **One feature set and one weighting.** The 15 `ahead` numbers were weighted equally with the 24 senses, as registered.
+  With 39 features in all, the senses outweigh the face ahead in the distance. No learned weighting or other model was
+  tried.
+- **The matrix is 3.6y's:** 23 plans, each from one search. A chooser can do no better than the oracle on them (1 balance
+  fall).
+- **Line 2** counts only rides up at tS 2.5 in both, as registered; C-B's early falls drop out of its pairs.
+- **The test wave** is outside the library's range in these features (5–19 z units).
+- **The network:** no push failed this round.
+
+## 12. Where everything is, and the order of the round
+
+- **This folder:** `BRIEF.md`; `README.md`; `search.ts` (the probe; 3.6y's with the `ahead` row), `restore.ts`; `la.py`
+  (the reader: `control`, `features`, `read`, `twpick`), `checks.py` (the identities and the report comparison),
+  `ident.py`, `twident.py`, `explore.py` (beside, not registered); `run.sh`, `ahead.sh`, `tw.sh`, `controls.sh`,
+  `full.sh`; `results/` (`bundles-sha1.txt`, `cases-36y.json`, `coordinator-cases.json`, `control4.md`, `features.md`,
+  `ahead-ident.txt`, `tw-off-ident.txt`, `read.md`, `explore.txt`, `tw-picks.txt`, `tw-on-vs-off.txt`, `tw-part3.md`,
+  `quick-same.txt`, `full-same.txt`).
+- **Raw rows** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  `<scratch>/36la/ahead/` (the 18 processes: their rides, `sense` and `ahead` rows), `<scratch>/36la/read.json` (every
+  chooser's picks, lines, signal; C-B's votes), `<scratch>/36la/tw/{off,on,plans}/`, `<scratch>/36la/quick/`,
+  `<scratch>/36la/byte/`, `<scratch>/36la/full/final/`, `<scratch>/36la/bin/`, `<scratch>/36la/runs.log`,
+  `<scratch>/36la/controls.log`. 3.6y's rows read in place: `<scratch>/36y/matrix/`, `<scratch>/36y/library.json`,
+  `<scratch>/36y/part3.json`.
+
+| time (UTC) | what | commit |
+| --- | --- | --- |
+| 01:00–01:12 | the brief and code read; the probe, the bundles, the smoke; control 4; the pre-registration | `7da10be1` |
+| 01:08–01:52 | the controls (quick, byte check); the 18 `ahead` processes; the test wave's no-plan turns | `48255eaa` (interim) |
+| 01:53 | amendment 1: the `ahead` list | `5b6844fb` |
+| 01:53–01:57 | the read; the test wave's picks and rides | this commit |
+| from 01:47 | the full report | §2.1 |
