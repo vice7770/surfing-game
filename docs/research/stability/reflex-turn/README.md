@@ -155,7 +155,8 @@ all four still fall by balance: catch left 3.65 → 3.53 s, catch right 3.10 →
 
 ## 4. The full report before the hand-back
 
-(Filled in below when it ends.)
+`--mode full --jobs 3`, 20:12–20:55 UTC (43.3 min, beside 3.8a's processes; amendment 1's hook present, no plan): exit 0,
+0 regressions, 0 improvements, **227 of 227 ride lines identical** to `baseline-full.json` (`results/full-same.txt`).
 
 ## 5. For Vicente
 
@@ -163,8 +164,8 @@ all four still fall by balance: catch left 3.65 → 3.53 s, catch right 3.10 →
   the lean and twist, and your centre of gravity: the legs' depth and the hips' fore-aft), but now it only counts as good
   if the board also turns as far as today's, and it may never cut your stick's lean by more than 30 %.
 - **What it does:** it now turns. On the waves it never trained on, the bot Compress turns that fall early today (within
-  0.5–0.9 s of your stick) stay up and turn 13–28° in the first 1.5 s; three of them last the whole ride, and the rest
-  fall about a second later than today. Balance falls go from 8 to 3 on those waves, and the two rides that last today
+  0.5–0.9 s of your stick) stay up and turn 13–28° in the first 1.5 s; three of them last the whole ride, and the other
+  three fall 0.6–1.7 s later than today. Balance falls go from 8 to 3 on those waves, and the two rides that last today
   still last.
 - **Why it still fails the bar:** the bar compares the turn only on the rides that are up 1.5 s after the stick in both
   today's game and the new one. There are four of those, and the reflex turns all four less than today (5.8° against
