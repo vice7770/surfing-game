@@ -80,8 +80,44 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
 - **Waiting for the owner's merge:** #82 (this branch), #94, the Padang Padang stack (#91 → #92 → #95 → #103 → #104), and the movement work (#100 → #106).
 - **Still being built:** #105 (complete, two test files to run unloaded), #102 (PR 5, measurements owed), #107 (PR 7, waits for the owner's look), and the front-split link (ruled 2026-10-03, not built).
 - **One advisor branch:** on 2026-09-30/10-01 a second advisor session on the other machine wrote the colour fix on `main-sshdns`; it was merged into this branch and into main (#101). Before continuing, merge any other advisor branch's commits, so the consult log stays one record.
+- **2026-11-30, the Rapier study** (branch `claude/rapier-tube-study-3e804c`, commit `ec6e3377`, not merged): [rapier-tube-layer.md](../wave-strategy-alternatives/rapier-tube-layer.md), with six sourced notes beside it. Findings:
+  - Rapier has no water.
+  - Particles cannot make the tube from our crest without a push.
+  - Anything the rider feels stays on the CPU.
+
+  The owner then asked for a thrown lip instead (first thread below). His page: https://claude.ai/artifact/ERhuqDt43kk44mnQgRQYWz.
 
 ## Threads to pick up
+
+- **The thrown lip on the live pool sea** (the owner's direction, 2026-11-30; planned, not started).
+  - **What he asked for:** "a dynamic alternative to tube placemenent of the Basilisk approach ... When the wave reachs its curl stage, the particle or other library is added to the existing wave and with a func calculates its trajectory to simulate a wave tube", drawn as water.
+  - **Site:** the wave pool only ("is more stable"). No Canyon, and no other beach.
+  - **What it is:** prototype D ([D-report.md](notes/round7-wave-methods/D-report.md), 2026-10-01) run on the live sea. That is route D4 and test T6 of the [2026-11-12 ranking](../wave-strategy-alternatives/README.md).
+  - **Design to test.** The launch values are sourced, not tuned.
+    - **When:** at each crest station's onset, where `breakerForm` says jet.
+    - **Launch:** points leave the crest at a measured speed: the cases' 0.93–1.08 C median, peak 1.08–1.23 C (the library jet speed, below); Erinin et al. 2023 give 1.1–1.3 C. Thickness and jet water also come from the cases: the tip is about 0.045 H, and the jet holds 0.12–0.19 H².
+    - **Flight:** under g = 9.81.
+    - **Ledger:** the points' water and momentum leave the sea through `PlungingLip`'s ledger.
+    - **Drawing:** a clear-water sheet mesh runs through the points, in rows by launch time and stations along the crest. It turns white only at touchdown (ruling 36).
+    - **Rider:** collides with that same sheet on the CPU, in float64, in the same step. The lip's strike keeps today's inelastic exchange (`src/physics/AttachedRider.ts:3272-3330`).
+  - **Risks:**
+    1. **The face.** The pool's sea holds 13–18°. The cases are 24–31° at 1–1.6 s before the throw and 64–90° at it (ruling 17). A lip over a gentle face makes a low, flat cavity. D reached only 65°, and its steepening was tuned.
+    2. **The fall.** The cases' tips fall at 0.58–0.71 g, so a ballistic lip at 9.81 may land early. Name the missing force (the feed from the root, or pressure) and add it as a real force with its reaction. Never weaken gravity (do-not-retry: D4's fitted 0.65 g).
+    3. **The staircase.** D showed steps between columns on an oblique crest. Launch from stations along the crest line, not from grid columns.
+    4. **Rule 2.** Our crest water moves at only 0.3–0.55 C ("The solver's crest gives no roof", consult-log 2026-11-03), so the launch speed is a measured rule. The owner decides whether that counts as physics, as the swept barrel's Basilisk shapes do.
+  - **The deciding test (T6, updated).** Run it headless first, in one process slot: the pool's live sea plus the thrown lip, against the pool's level-13/14 cases.
+    - **Bars:**
+      - lip path within 0.1 s and 0.3 m;
+      - face ≥ 60° for 0.5 s;
+      - tube area within ±0.05 H², width ÷ length within ±0.1, tilt within ±5°;
+      - jet water between 0.10 and 0.22 H²;
+      - neighbouring stations within 0.05 m (provisional);
+      - momentum ledger exact;
+      - cost measured on the M4 Pro, with 2 ms as the target.
+    - **Staircase run:** if the pool can take an oblique feed (the 11-12 plan's T3 used two directions 15° apart), add one.
+    - **After it passes:** a URL switch, off by default, with the default byte-identical. Then the owner's ride; no wave round ships without it.
+  - **His calls still open:** whether a measured launch rule counts as physics, and when to run the test. The wave track is parked, and he has put the movement first since 2026-11-17.
+  - **Done so far:** nothing is built. The advisor consult and the code map for this thread were stopped on 2026-11-30 to save usage. Restart them from the study's notes if they are needed.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
