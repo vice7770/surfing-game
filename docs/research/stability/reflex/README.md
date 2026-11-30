@@ -341,3 +341,70 @@ scores only, no test seed ridden):
   box's edges, a smaller one start the 11 training balance falls further inside the fall tier.
 - **λ = 16 is kept:** CMA-ES's default for n = 48 is 4 + ⌊3 ln 48⌋ = 15; a larger λ costs about 1.4 s a rider per wave and
   would cut the generations below 40.
+
+## 3. Stage 1: fold A (trained on seeds 1 and 2, tested on seed 3)
+
+### 3.1 The search (10:35–13:05 UTC; `<scratch>/37b/fA/`, `results/train-A.txt`)
+
+*Input: as §0.1; the 24 training turns (seeds 1 and 2, 12 waves) in six processes; λ 16, σ₀ 0.3, 40 generations, the
+generator seed 1; the score is 3.6x's per case (its own guard), summed over the 24.*
+
+- **The lockstep held:** the six processes asked the same 640 candidates and summed the same scores (0 disagreements).
+- **The controls:** pass `rec`'s 24 controls frame-identical to 3.6j's off rows, its 24 zero reflexes as the controls with
+  every part 0, and every generation's controls identical to pass `rec`'s (960 of 960; `results/fold-ident-A.txt`, 1008
+  of 1008 in all). The restore missed one path on three of the six (`sim.spilling.joinedWaves`) and changed no ride.
+- **The best summed score** at 16 / 32 / 64 / 128 / 256 / 384 / 512 / 640 candidates: 25,081 / 39,871 / 47,642 / 51,196 /
+  51,430 / 54,815 / 54,934 / 55,038; σ 0.284 → 0.173. **Fold A's reflex:** generation 39, candidate 3 (`results/best-A.json`).
+- **In sample** (its search rides on the 24 training turns): balance falls **2** (today 11: s1 w6 left and right, at tS
+  4.68 and 4.65), lasting rides lost **0** (13 last, today 3), wave falls 9 (today 10; s2 w16 left now lasts), and **the
+  paired heading change by tS 2.5 a median −16.5° over 12 pairs, all 12 down**. The reflex keeps the board up by hardly
+  turning it: H 0.9–13.9° on the rides it makes last (today's lasting rides 14–25°).
+
+### 3.2 The test: seed 3, fresh (13:05–13:20 UTC; `results/test-A.txt`, `results/ident-A.txt`)
+
+*Input: fold A's reflex ridden fresh (a new process per wave, no restore) on seed 3's six waves, both sides; labels by
+3.6y §0.2's cause rule; H toward the steer, tS 1.0 → 2.5, world frame; paired with 3.6j's labels.*
+
+| case | today | fold A's reflex | H today → reflex |
+| --- | --- | --- | --- |
+| s3 w3 left | lasts | lasts | 10.6 → −0.8 |
+| s3 w3 right | lasts | lasts | 15.8 → 6.6 |
+| s3 w6 left | balance at 2.65 | lasts | 22.4 → −2.4 |
+| s3 w6 right | balance at 2.65 | lasts | 5.5 → −3.8 |
+| s3 w7 left | balance at 1.83 | lasts | - → 7.6 |
+| s3 w7 right | balance at 1.55 | lasts | - → 0.5 |
+| s3 w9 left | balance at 1.55 | lasts | - → 6.4 |
+| s3 w9 right | balance at 1.83 | lasts | - → 7.4 |
+| s3 w10 left | wave at 1.23 | wave at 1.15 | - |
+| s3 w10 right | wave at 1.23 | wave at 1.15 | - |
+| s3 w13 left | balance at 1.58 | lasts | - → 3.7 |
+| s3 w13 right | balance at 1.90 | lasts | - → 7.7 |
+
+- **The registered promise line is met:** balance falls **0** (line ≤ 4; today 8), and both rides that last today on seed
+  3 (s3 w3 left and right) still last. So stage 2 runs (from 13:20 UTC).
+- **But the reflex does not turn the board:** H by tS 2.5 is −3.8° to 7.7° on all 10 rides it keeps up; on the 4 pairs up
+  at tS 2.5 in both, a median −10.4° (all 4 down). The speed through the water stays high (8.2–11.3 m/s at tS 2.5 but
+  s3 w3, 3.5–3.7).
+- **The identities:** the three no-plan controls of each of the six fresh processes frame-identical to 3.6j's off rows
+  (18 of 18), and Compress straight with the reflex frame-identical to 3.6j's straight ride, the reflex never ticking
+  (6 of 6). **Control 4:** the reflex fresh on s2 w5 (both sides) is frame-identical to its search rides (2 of 2,
+  `results/replay-A.txt`).
+
+### 3.3 What fold A's reflex does (deciding nothing)
+
+- **Its planned part leans against the stick:** the lean part's knots (tS 1.4 / 1.8 / 2.2 / 2.6, toward the steer) are
+  −12°, −42°, −17°, +7°; the full stick asks about 38–50°, so for the first second of the turn the balance is asked a
+  small lean, or none. The fore-aft part goes to the trim's back stop at tS 2.2–2.6 (−1, −0.82 of its range); the depth
+  part asks deeper (+0.26 to +0.05 m), which the Compress stance already at its stop mostly cannot take.
+- **Its clamps bind:** over the 10 test rides' windows (1,820 ticks), its own ankle channel is at ±0.25 rad on 61 % of the
+  ticks and its lean channel at ±50° on 55 %; the rider's clamp on the total lean binds on 34 %; the leg's rest sits at a
+  stop on 39 % of the ticks the depth part acts; the trim at its range on 8 %; the twist channels never.
+- **The reading:** the score ranks any lasting ride above any fall (3.6x §0.4) and the training turns had 11 balance falls
+  against 3 lasting rides, so the search found that not turning keeps the surfer up, on waves it never saw as well. The
+  line that this reflex will fail is rule 9's second, the turn.
+
+### 3.4 The test wave (beside; fold A's reflex; `results/tw-A-rides.jsonl`)
+
+*Input: 3.6y's test-wave drive and timing, his address, fold A's reflex on the turn's script; labels by the report's own
+`measure` (`--reuse --only tw-`, 3.6j's test-wave twin).* All four still fall by balance: catch left 3.65 → 4.48 s,
+catch right 3.10 → 4.43 s, ride left 1.70 → 1.67 s, ride right 1.48 → 2.02 s.

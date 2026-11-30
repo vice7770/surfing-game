@@ -147,15 +147,15 @@ elif MODE in ('train', 'replay'):
                 print(f'MEMBERS DISAGREE at {key}')
             cands.setdefault(key, x)
     best = max(cands.values(), key=lambda x: (x['score'], -x['n']))
-    rides = [x for p in files for x in kinds(p, 'ride') if x['group'] == fold and x['gen'] == best['gen'] and x['k'] == best['k']]
+    # Each ride with its own process's seed (the rid names the wave, not the seed).
+    rides = [dict(x, seed=control(p)['seed'], src=p) for p in files for x in kinds(p, 'ride') if x['group'] == fold and x['gen'] == best['gen'] and x['k'] == best['k']]
     scales = next(x['scales'] for p in files for x in kinds(p, 'scales') if x['group'] == fold)
     if MODE == 'replay':
         c = control(fresh)
         n = bad = 0
         for sc in ('compress:left', 'compress:right'):
-            mine = next(x for x in rides if x['wave'] == c['waves'][0] and x['script'] == sc)
-            src = next(p for p in files if c['waves'][0] in control(p)['waves'] and control(p)['seed'] == c['seed'])
-            d = same(frames(fresh, lambda o: o.get('rid') == f'{fold}@{sc}'), frames(src, lambda o: o.get('rid') == mine['rid']))
+            mine = next(x for x in rides if x['wave'] == c['waves'][0] and x['script'] == sc and x['seed'] == c['seed'])
+            d = same(frames(fresh, lambda o: o.get('rid') == f'{fold}@{sc}'), frames(mine['src'], lambda o: o.get('rid') == mine['rid']))
             n += 1; bad += d is not None
             print(f"fresh {fold} s{c['seed']} w{c['waves'][0]} {sc} against search ride {mine['rid']}: {d or 'identical'}")
         print(f'{n - bad} of {n} hold')
@@ -166,9 +166,10 @@ elif MODE in ('train', 'replay'):
         sub = [x['score'] for x in cands.values() if x['n'] <= upto]
         if sub and upto <= max(x['n'] for x in cands.values()): print(f'  best within {upto} candidates: {max(sub):.2f}')
     rows = []
-    for x in sorted(rides, key=lambda x: (x['wave'], x['script'])):
-        cid = f"big:s{control(next(p for p in files if any(y['rid'] == x['rid'] for y in kinds(p, 'ride'))))['seed']}:w{x['wave']}:{x['script']}"
-        rows.append((cid, x))
+    for x in rides:
+        rows.append((f"big:s{x['seed']}:w{x['wave']}:{x['script']}", x))
+    rows.sort(key=lambda r: CASES[r[0]]['n'])
+    assert len({c for c, _ in rows}) == len(rows) == 24, len(rows)
     print(f'  rides of the best: {len(rows)}')
     for cid, o in rows:
         t = today(cid)

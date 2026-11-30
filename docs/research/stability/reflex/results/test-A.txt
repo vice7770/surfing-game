@@ -1,0 +1,14 @@
+  big:s3:w3:compress:left: today lasts H 10.599999999999994; reflex lasts H -0.83400000000006 V 3.521 R 0.35007; clamp [87, 0, 69, 0, 0, 5] lean 88 twistAsk 0
+  big:s3:w3:compress:right: today lasts H 15.75800000000001; reflex lasts H 6.617999999999938 V 3.695 R 0.35007; clamp [102, 0, 81, 0, 0, 1] lean 89 twistAsk 0
+  big:s3:w6:compress:left: today balance at 2.65 H 22.423000000000002; reflex lasts H -2.4139999999999873 V 8.2 R 0.30107; clamp [116, 0, 104, 0, 0, 13] lean 56 twistAsk 0
+  big:s3:w6:compress:right: today balance at 2.65 H 5.546999999999997; reflex lasts H -3.8319999999999936 V 8.206 R 0.3048; clamp [117, 0, 103, 0, 0, 13] lean 57 twistAsk 0
+  big:s3:w7:compress:left: today balance at 1.83 H None; reflex lasts H 7.638000000000034 V 11.177 R 0.32082; clamp [109, 0, 99, 0, 4, 23] lean 50 twistAsk 0
+  big:s3:w7:compress:right: today balance at 1.55 H None; reflex lasts H 0.4519999999999982 V 11.177 R 0.33994; clamp [116, 0, 110, 0, 0, 22] lean 53 twistAsk 0
+  big:s3:w9:compress:left: today balance at 1.55 H None; reflex lasts H 6.432999999999993 V 9.111 R 0.32196; clamp [112, 0, 111, 0, 0, 16] lean 54 twistAsk 0
+  big:s3:w9:compress:right: today balance at 1.83 H None; reflex lasts H 7.402000000000044 V 9.094 R 0.32196; clamp [108, 0, 104, 0, 1, 12] lean 52 twistAsk 0
+  big:s3:w10:compress:left: today wave at 1.23 H None; reflex wave at 1.15 H None V None R 0; clamp [10, 0, 10, 0, 0, 0] lean 10 twistAsk 0
+  big:s3:w10:compress:right: today wave at 1.23 H None; reflex wave at 1.15 H None V None R 0; clamp [10, 0, 10, 0, 0, 4] lean 10 twistAsk 0
+  big:s3:w13:compress:left: today balance at 1.58 H None; reflex lasts H 3.7409999999999854 V 11.259 R 0.32528; clamp [109, 0, 100, 0, 0, 21] lean 52 twistAsk 0
+  big:s3:w13:compress:right: today balance at 1.90 H None; reflex lasts H 7.738000000000056 V 11.325 R 0.32528; clamp [109, 0, 99, 0, 0, 14] lean 50 twistAsk 0
+fold A on seed 3 (12 turns): balance falls 0 (today 8), paired H median -10.406500000000023 over 4 (0 up / 4 down), lasting lost [], lasts 10, wave 2, whitewater 0
+the promise line (balance falls <= 4 and no lasting ride lost): MET
