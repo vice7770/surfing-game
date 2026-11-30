@@ -276,6 +276,22 @@ Recorded in the same session; each gets its own grilling before work starts.
 2. **Filmed menu background:** a sequence of waves forming and breaking, filmed with the `?record` tool once the waves are finished. It replaces the live menu background.
 3. **Music:** none in S1 (grilling, 2026-09-26). Good CC0 music is scarce; a CC-BY or paid track would need a credits screen.
 4. **Whitewater forces on bodies** (G9's backlog): lost buoyancy in aerated water, and hits from the splash-up and the foam ball, once the riding physics settles. A lip and whitewater look for Classic, if weaker machines call for one.
+5. **Arm actions on keys (the owner's ticket, 2026-11-30).**
+   - **His words:** "why not the arms as well? the arms can be map thro all key movements of surf, pumping, turning and all the others. One thing I think and this should be a ticket, arm involvement either to touch the wave to decelarate or holde the rail when doing movements or just stanging should all the be a key that the player presses".
+   - **Three player actions, each on a key:**
+     - **(a) Touch the wave to slow down.** A hand drags in the water: a real force on the body, with its reaction on the water.
+     - **(b) Hold the rail during a manoeuvre.** A hand grips the board's rail: a real contact between the body and the board. It ties in with P12 Part D's rail grab.
+     - **(c) The arms while standing.** Their carriage, as the player chooses.
+   - **Beyond the keys: arms through the key movements** (pumping, turning, the snap's throw). The arms would have mass, so their swing helps start a rotation and keep a pump's rhythm.
+   - **Today:**
+     - Standing, the arms are drawn only (3.5g's arm carriage), and in the three-flow build they also react on their own (3.6z, `?flows=three`). They never push back, by his three-flow model.
+     - The physics body that balances is the legs and the torso. Hands are physical only when paddling, where a stroking arm gives way at 0.4 body weights.
+   - **Settle in its grilling before work:**
+     - which pad buttons are free;
+     - what each action does physically, under rule 2 (every force with its reaction);
+     - how the balance handles a hand in the water or on the rail;
+     - the sources, in `surfer-movement-sources.md` (the arm leads the rail by 0.04–0.3 s, the brace, the hand to the wave, the rail grab in deep turns);
+     - his two photos: a snap with the back arm thrown high, and a deep crouch holding the rail.
 
 ## Next milestone — physical wave formation — `In Progress`
 
