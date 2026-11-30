@@ -582,6 +582,11 @@ const TWIST_GRIP_SPAN = 0.315;
 const TWIST_STOP = 2000;
 const TWIST_STOP_DAMPING = 50;
 /**
+ * Step 3.8a (`legTwist: 'chain'`): the hip joints' distance either side of the pelvis's middle along the board, m - the
+ * posture's `hipHalf` in `docs/research/new-rider/3.2/inertia.probe.ts`, from which the rider's yaw split is read.
+ */
+const TWIST_HIP_HALF = 0.085;
+/**
  * How fast the new surfer sets the rail it is asked for, rad/s (step 3.2f, the advisor's ruling 29j): the lean asked
  * moves toward the player's stick at no more than this. The old rider's REFERENCE_RATE is 5 rad/s, which reaches 44° in
  * 0.15 s: that is not a human setting a rail, and the balance, predicting over its 0.1 s delay, cannot follow it.
@@ -1602,6 +1607,19 @@ export interface AttachedRiderOptions {
    *   (`docs/research/stability/three-flow/README.md` Part A).
    */
   flows?: 'three';
+  /**
+   * **Step 3.8a: the planted legs resist the hips' twist** (`?legTwist=chain`, opt-in, off by default and pinned off
+   * online; `docs/research/stability/lower-stance/README.md`). The hips' twist (`twistBody`) turns the pelvis about the
+   * leg's line; the hip joints sit `TWIST_HIP_HALF` either side of it along the board, so a twist ψ carries each hip
+   * `TWIST_HIP_HALF`·ψ across the board while its foot stays planted, and each leg must tilt across by that over its
+   * hip-to-ankle length D, the front ankle one way and the back ankle the other. The ankles' own passive spring and
+   * damper (`HUMAN_ANKLE_STIFFNESS`, `HUMAN_ANKLE_DAMPING`, the two feet together) resist that tilt, so the twist meets
+   * a further passive stiffness and damping of the ankle's × (`TWIST_HIP_HALF` / D)²: 11.6 N·m/rad and 1.2 N·m·s/rad
+   * standing tall (D 0.705 m), 35 and 3.5 in Compress (0.405 m), 89 and 8.9 in the tuck (0.255 m), on top of the
+   * twist's own 20 and 3. A passive joint between the upper body and the board, in the same implicit solve: every
+   * torque has its reaction, and no motor, reference, gain or sense changes. The balance's picture keeps today's twist.
+   */
+  legTwist?: 'chain';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2457,6 +2475,10 @@ export class AttachedRider {
   private readonly carriage = createArmCarriage();
   /** Step 3.6z (`flows: 'three'`): the switch, the reactions (drawing only), and the planner's library and its state. */
   private readonly flows: boolean;
+  /** Step 3.8a (`legTwist: 'chain'`): the planted legs' resistance to the hips' twist; off by default. */
+  private readonly legChain: boolean;
+  /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
+  chainTwist = 0;
   private readonly reactionState = createReactions();
   private readonly planLibrary: PlanLibrary | undefined;
   /** The lean the balance was asked on the latest control tick (the plan's total, or `leanAsked`), rad; and the full stick's ask. */
@@ -2933,6 +2955,7 @@ export class AttachedRider {
     this.deepens = options.deepen === 'on';
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
+    this.legChain = options.legTwist === 'chain';
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -5329,9 +5352,19 @@ export class AttachedRider {
     if (!tb.coupled) tb.upper = turn + tb.rate;
     const h = this.substep;
     const over = Math.abs(tb.angle) - TWIST_BODY_RANGE;
-    const stiffness = this.twistStiffness + (over > 0 ? TWIST_STOP : 0);
+    let stiffness = this.twistStiffness + (over > 0 ? TWIST_STOP : 0);
     // Step 3.8a's diagnostic knob (`twistDamp`; identity by default, read by no address): the body's damping only.
-    const damping = (WOBBLE.twistDamp === 1 ? this.twistDamping : this.twistDamping * WOBBLE.twistDamp) + (over > 0 ? TWIST_STOP_DAMPING : 0);
+    let damping = (WOBBLE.twistDamp === 1 ? this.twistDamping : this.twistDamping * WOBBLE.twistDamp) + (over > 0 ? TWIST_STOP_DAMPING : 0);
+    // Step 3.8a (`legTwist: 'chain'`, off by default): the planted legs' passive resistance to the twist, the ankles'
+    // spring and damper through (TWIST_HIP_HALF / D)², D the hip-to-ankle length now (as `project` reads the knees').
+    let chain = 0;
+    if (this.legChain) {
+      const lever = TWIST_HIP_HALF / Math.max(0.1, this.parts[1] - this.base.y + this.leg.extension - ANKLE_HEIGHT);
+      chain = HUMAN_ANKLE_STIFFNESS * lever * lever;
+      stiffness += chain;
+      damping += HUMAN_ANKLE_DAMPING * lever * lever;
+      this.chainTwist = chain;
+    }
     const alpha = h * (stiffness * h + damping);
     const beta = (upper * alpha) / (upper + alpha);
     const gain = upper / (upper + alpha);
@@ -5340,7 +5373,8 @@ export class AttachedRider {
     tb.beta = beta;
     tb.gain = gain;
     tb.turn = turn;
-    tb.spring = tb.active + this.twistStiffness * tb.angle + (over > 0 ? TWIST_STOP * Math.sign(tb.angle) * over : 0);
+    tb.spring = chain === 0 ? tb.active + this.twistStiffness * tb.angle + (over > 0 ? TWIST_STOP * Math.sign(tb.angle) * over : 0)
+      : tb.active + (this.twistStiffness + chain) * tb.angle + (over > 0 ? TWIST_STOP * Math.sign(tb.angle) * over : 0);
     const inertia = lower + beta;
     this.yawInertia = inertia;
     const kick = lower * (this.yawSpin - turn) + beta * (tb.upper - turn) + gain * h * tb.spring;

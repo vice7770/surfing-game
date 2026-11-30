@@ -187,6 +187,8 @@ export interface RideSessionOptions {
   armCarry?: 'on' | 'rest';
   /** Step 3.6z: Vicente's three-flow surfer, part 1 (`AttachedRiderOptions.flows`): 'three' (the `?flows=three` dev switch). The reactions drawn only, and the plan's way in with the shipped library, which is empty; by default today's surfer. */
   flows?: 'three';
+  /** Step 3.8a (`AttachedRiderOptions.legTwist`): 'chain', the planted legs resist the hips' twist (the `?legTwist=chain` dev switch); by default today's body. */
+  legTwist?: 'chain';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -385,6 +387,7 @@ export class RideSession {
       ...(options.deepen ? { deepen: options.deepen } : {}),
       ...(options.armCarry ? { armCarry: options.armCarry } : {}),
       ...(options.flows ? { flows: options.flows } : {}),
+      ...(options.legTwist ? { legTwist: options.legTwist } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),

@@ -421,6 +421,12 @@ export interface SurfZoneConfig {
    */
   flows?: 'three';
   /**
+   * Step 3.8a (`RideSessionOptions.legTwist`; `docs/research/stability/lower-stance/`): the planted legs resist the hips'
+   * twist, a passive stiffness and damping that grow as the legs bend. The `?legTwist=chain` dev switch, opt-in, to ride,
+   * and pinned off in the online rooms.
+   */
+  legTwist?: 'chain';
+  /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,
    * `AttachedRiderOptions.trunk`, `RIG_SWITCHES.trunk`). The new surfer's hip rotor turns the mass model's own

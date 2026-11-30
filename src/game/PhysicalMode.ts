@@ -599,6 +599,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...armCarrySwitch(),
     // `?flows=three`: Vicente's three-flow surfer, part 1 (step 3.6z, `docs/research/stability/three-flow/`): the surfer's reactions drawn only (the arms from the plan's asked lean, the lead hand at the water, the brace from the judge's reserve, the head looking into the plan's turn and the trunk folding with the turn) and the plan's way in with the shipped library, which is empty, so the movement is today's; opt-in, to ride.
     ...flowsSwitch(),
+    // `?legTwist=chain`: the planted legs resist the hips' twist (step 3.8a, `docs/research/stability/lower-stance/`): a passive stiffness and damping, the ankles' through the hips' lever over the leg's length, so it grows as the legs bend; opt-in, to ride.
+    ...legTwistSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1371,6 +1373,16 @@ export function armCarrySwitch(search?: string): { armCarry?: 'on' | 'rest' } {
  */
 export function flowsSwitch(search?: string): { flows?: 'three' } {
   return devParam('flows', search)?.trim().toLowerCase() === 'three' ? { flows: 'three' } : {};
+}
+
+/**
+ * The `?legTwist=chain` dev switch (`SurfZoneConfig.legTwist`, step 3.8a; `docs/research/stability/lower-stance/`):
+ * opt-in, the planted legs resist the hips' twist. The twist carries the hip joints across the board while the feet stay
+ * planted, so the ankles' own passive spring and damper resist it through (hip half-width / leg length)²: a passive
+ * impedance that grows as the legs bend. Anything else, and an online room, today's body.
+ */
+export function legTwistSwitch(search?: string): { legTwist?: 'chain' } {
+  return devParam('legTwist', search)?.trim().toLowerCase() === 'chain' ? { legTwist: 'chain' } : {};
 }
 
 /**
