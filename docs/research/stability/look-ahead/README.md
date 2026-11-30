@@ -378,3 +378,53 @@ units); the ride-mode turns' 5 nearest cases are all wave-fall cases, on which n
 | 01:53 | amendment 1: the `ahead` list | `5b6844fb` |
 | 01:53–01:57 | the read; the test wave's picks and rides; the write-up | `590dbc7f` |
 | 01:47–02:26 | the full report (227 of 227) | this commit |
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-30, about 02:30 UTC)
+
+*Checked with my own code, from the raw rows only (not this folder's `la.py` or `checks.py`): `<scratch>/review36y/p4.py`
+on top of my 3.6y reader `p3.py`, output `p4.out`. It reads 3.6y's matrix and sense rows and this round's `ahead` rows,
+with C-B as registered in §0.4. Today is 3.6j's off labels and rows. H is the board's heading change toward the steer,
+tS 1.0 → 2.5 (world frame).*
+
+### Confirmed
+
+- **The `ahead` rows** are present for all 36 cases. The full report has 227 of 227 rides identical to
+  `baseline-full.json`, and `src` is unchanged since `e0947722`.
+- **The picks:** my C-B, C-B24 and C-B′ picks each equal 3.7a's on 36 of 36.
+- **The lines,** from 3.6y's matrix rides:
+
+  | | C-B (primary) | C-B24 (beside) | C-B′ (beside) |
+  | --- | --- | --- | --- |
+  | rides that last | 11 | 10 | 8 |
+  | falls on the 24 cases the wave does not take | 13 (12 balance and 1 whitewater, by the probe's cause) | 14 | 16 |
+  | falls on the 12 wave-fall cases | 12 | 12 | 12 |
+  | paired heading median | +8.25° (12 pairs, 9 up and 3 down) | +12.04° | −0.98° |
+  | lasting rides lost | 3 (s1 w11 right, s2 w15 right, s3 w3 left) | 3 | 3 |
+  | the pick lasts, of the 24 non-wave cases | 11 | 10 | 8 |
+
+- **The decision holds: "Still not chosen".** C-B fails line 1 (12 against 9) and line 3 (3 against 0).
+
+### Added by the coordinator
+
+1. **Learning from the matrix is what helps; the face ahead adds little.**
+   - The vote lifts the chance that the pick lasts from 3.6y's 8 of 24 to 11 of 24 (chance 4.65; the builder gives
+     P = 0.001).
+   - The same vote without the face ahead (C-B24) gets 10.
+   - Choosing a plan at the stick is now better than chance, but not good enough for rule 9.
+2. **The same 3 lasting rides are lost under every chooser tried so far.** They are lost in 3.6y and in C-B and C-B′,
+   and C-B24 shares the first two. A plan chosen at the stick costs those rides, whatever the chooser.
+3. **A chooser at the stick is close to its limit here.** The builder's unregistered "most survivable plan" reading
+   gives 10 falls and 1 lost ride, but turns 4.3° slower. With 23 open-loop plans, a pick at the stick trades the turn
+   against the falls. A planner would have to adapt during the turn, not only at the stick.
+
+### Verdict
+
+**Accepted as registered: "Still not chosen".** Nothing is served. 3.6z's Part D stays waiting.
+
+### The coordinator's call
+
+**The next direction is Vicente's,** as the brief said. My recommendation, for the morning, is a test of a learned
+reflex that adapts during the turn. It is a feedback correction on the body's commands, searched in the game's own
+physics on some waves and judged on others. It is the "small corrections under the planned lean" of his choice (a).
+The alternative is a planner on a board model, which first needs a model of the board on the rail that 3.6m and 3.6n
+could not fit.
