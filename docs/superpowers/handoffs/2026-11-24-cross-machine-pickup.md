@@ -5,6 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
 - **Status, 2026-11-30, about 08:45 UTC.**
+  - **His feel ride, about 08:45–09:00 UTC (Compress and Crouch):** "the stability problem continues, now its different seems like the board doesnt drift anymore. Its more like the surfer falls on the turn and decend of the wave".
+    - **C:** "able to turn but not shaply if sharply the board slides from the feet".
+    - **B′:** "board does seem to drift but the surfer falls".
+    - **"A"** (read as port 5184): "can stand if the turn is not that sharp".
+    - **The bar:** "it emptied first" on the falls going down the wave.
+    - **Reading:** gentle turns stand and sharp turns fail, which is what 3.7b targets. His flow-2 judge warns as he asked.
   - **3.7b is running: a learned reflex.** It was dispatched at about 08:40 UTC on his word "continue", which answered the morning question; the recommended option was (a). The branch is `claude/reflex`, with the brief at `e0115406`. Opus runs it at high effort. The consult log entry was added at this time.
     - **The reflex:** small corrections on each tick, from the stick to 2.0 s after the release. It uses only what the controller has, and writes to 3.6x's four channels inside every bound.
     - **Its form:** a planned part plus a feedback part, at most 40 values. This is his choice (a).
