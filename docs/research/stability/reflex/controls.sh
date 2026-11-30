@@ -13,7 +13,7 @@ until [ "$(all)" -le 4 ] && [ "$(own)" -le 2 ]; do sleep 15; done
 log "start quick + byte"
 ( node $U/bin/stability-report.mjs --mode quick --jobs 3 --out $U/quick > $U/quick.out 2>&1; echo "exit $?" >> $U/quick.out; date -u +%H:%M:%S > $U/quick/ended ) &
 QUICK=$!
-( node --max-old-space-size=3200 $U/byte/bench.mjs --spot canyon --steps 3600 --state $U/byte/state-fresh.bin > $U/byte/byte.out 2>&1; echo "exit $?" >> $U/byte/byte.out; date -u +%H:%M:%S > $U/byte/ended ) &
+( rm -f $U/byte/state-fresh.bin; node --max-old-space-size=3200 $U/byte/bench.mjs --spot canyon --steps 3600 --state $U/byte/state-fresh.bin > $U/byte/byte.out 2>&1; echo "exit $?" >> $U/byte/byte.out; date -u +%H:%M:%S > $U/byte/ended ) &
 BYTE=$!
 sleep 20; rmdir $U/.slot
 wait $BYTE; log "byte done"

@@ -1390,13 +1390,42 @@ function foldMode(): void {
   const opts: Record<string, unknown> = {};
   for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
   const wall = Date.now();
-  const sim = new SurfZoneSimulation(config);
-  const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
-  const water: SurfWater = {
-    sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
-    addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset),
+  // Amendment 2 (README §0.12): one sea per process, run once from the spin-up to its last wave, keeping each wave's
+  // placement; a pass on a wave restores that placement BEFORE its riders are placed (they sample the water when placed).
+  interface Snap { wave: number; placed: number; sim: SurfZoneSimulation; physical: PhysicalSurfWater; water: SurfWater; state: Any; turbulence: Float32Array | Float64Array; recorded: ReturnType<typeof record> | null }
+  const approach = (sim: SurfZoneSimulation): Snap[] => {
+    const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
+    const water: SurfWater = {
+      sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
+      addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset),
+    };
+    const out: Snap[] = [];
+    const history: number[] = [];
+    let lastTrigger = Number.NEGATIVE_INFINITY;
+    let waves = 0;
+    while (sim.solver.time < end) {
+      sim.step(STEP);
+      const t = sim.solver.time;
+      history.push(water.surfaceAt(startX, probeZ));
+      if (history.length > span) history.shift();
+      const n = history.length;
+      if (n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= minRise && t - lastTrigger > 0.4 * config.peakPeriod) {
+        lastTrigger = t;
+        waves += 1;
+        if (WAVES.includes(waves)) {
+          const snap: Snap = FRESH ? { wave: waves, placed: t, sim, physical, water, state: null, turbulence: new Float64Array(0), recorded: null }
+            : { wave: waves, placed: t, sim, physical, water, state: sim.exportState(), turbulence: sim.aeration.turbulence.slice(), recorded: record({ sim, physical }) };
+          emit({ kind: 'placed', wave: waves, placed: r(t), seaTime: r(sim.seaTime), leaves: snap.recorded?.leaves.length ?? null, wall: (Date.now() - wall) / 1000, rssMB: Math.round(process.memoryUsage().rss / 1e6) });
+          out.push(snap);
+          if (out.length === WAVES.length) return out;
+        }
+      }
+    }
+    throw new Error(`waves ${WAVES} not all found`);
   };
-  const focus = sim.breakPoint();
+  const first = new SurfZoneSimulation(config);
+  const focus = first.breakPoint();
+  const end = first.solver.time + 12 * config.peakPeriod;
   const startX = focus.x + rideLineupAlong(config);
   const startZ = focus.z - rideLineupOffset(config);
   const CUE_LATER = config.cueLater === 'on';
@@ -1409,47 +1438,23 @@ function foldMode(): void {
   const probeZ = startZ - 36;
   const span = Math.round((0.5 * config.peakPeriod) / STEP);
   const minRise = 0.3 * config.significantHeight;
-  const history: number[] = [];
-  let lastTrigger = Number.NEGATIVE_INFINITY;
-  const end = sim.solver.time + 12 * config.peakPeriod;
-  let waves = 0;
-  interface Snap { wave: number; placed: number; state: Any; turbulence: Float32Array | Float64Array; recorded: ReturnType<typeof record> | null }
-  const snaps: Snap[] = [];
-  const last = WAVES[WAVES.length - 1];
-  while (sim.solver.time < end) {
-    sim.step(STEP);
-    const t = sim.solver.time;
-    history.push(water.surfaceAt(startX, probeZ));
-    if (history.length > span) history.shift();
-    const n = history.length;
-    if (n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= minRise && t - lastTrigger > 0.4 * config.peakPeriod) {
-      lastTrigger = t;
-      waves += 1;
-      if (WAVES.includes(waves)) {
-        const snap: Snap = FRESH ? { wave: waves, placed: t, state: null, turbulence: new Float64Array(0), recorded: null }
-          : { wave: waves, placed: t, state: sim.exportState(), turbulence: sim.aeration.turbulence.slice(), recorded: record({ sim, physical }) };
-        snaps.push(snap);
-        emit({ kind: 'placed', wave: waves, placed: r(t), seaTime: r(sim.seaTime), leaves: snap.recorded?.leaves.length ?? null, wall: (Date.now() - wall) / 1000, heapMB: Math.round(process.memoryUsage().heapUsed / 1e6) });
-      }
-      if (waves === last) break;
-    }
-  }
-  if (snaps.length !== WAVES.length) throw new Error(`waves ${WAVES} not all found (${snaps.map((s) => s.wave)})`);
+  const snaps: Snap[] = approach(first);
 
-  interface FRide extends Ride { wave: number; placed: number; reflex: Reflex | null; group: string | null }
+  interface FRide extends Ride { wave: number; placed: number; reflex: Reflex | null; group: string | null; water: SurfWater }
   let weightsOut = false;
   const line = (o: unknown): string => JSON.stringify(o);
   const newRide = (snap: Snap, tag: string, script: Script, x: number[] | null, scales: number[] | null, group: string | null, k: number, rec = false): FRide => {
     const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+    const water = snap.water;
     session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
     const reflex = x ? new Reflex(session.rider, x, scales, rec) : null;
     if (reflex) (session.rider as Any).plannedTurn = reflex;
     return { tag, search: -1, k, x, script, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seenBehind: false, done: false,
-      rows: [], lowest: Number.POSITIVE_INFINITY, pk30: Number.NEGATIVE_INFINITY, side: script.steer, wave: snap.wave, placed: snap.placed, reflex, group };
+      rows: [], lowest: Number.POSITIVE_INFINITY, pk30: Number.NEGATIVE_INFINITY, side: script.steer, wave: snap.wave, placed: snap.placed, reflex, group, water };
   };
   // 3.6x's `stepRide`, copied unchanged but for the ride's own wave and placement (WAVE and placed there).
   const stepRide = (ride: FRide, t: number): void => {
-    const { session } = ride;
+    const { session, water } = ride;
     const board = session.board;
     const frame: WaveFrame = ride.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
     if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) ride.seenBehind = true;
@@ -1527,15 +1532,20 @@ function foldMode(): void {
   };
   const hash = (rows: string[]): string => createHash('sha1').update(rows.join('\n')).digest('hex');
   /** One pass of one wave: restore its sea (unless FRESH), ride every ride to its hold or fall. */
+  /** Restore a wave's placement (unless FRESH, where the one sea is still there); called before its riders are placed. */
+  const seaAt = (snap: Snap, label: string): void => {
+    if (FRESH) return;
+    const { sim, physical } = snap;
+    sim.importState(snap.state);
+    sim.aeration.turbulence.set(snap.turbulence);
+    const res = restore({ sim, physical }, snap.recorded!);
+    if (res.missing.length > 0) emit({ kind: 'restore', at: label, wave: snap.wave, wrote: res.wrote, same: res.same, missing: res.missing.length, first: res.missing.slice(0, 5) });
+    physical.invalidateSurfaceNodeCache();
+    if (Math.abs(sim.solver.time - snap.placed) > 1e-9) throw new Error(`restored to ${sim.solver.time}, not ${snap.placed}`);
+  };
+  /** One pass of one wave, its sea already at the placement (`seaAt`): every ride to its hold or fall. */
   const ridePass = (snap: Snap, rides: FRide[], label: string): { seaMs: number; rideMs: number; steps: number } => {
-    if (!FRESH) {
-      sim.importState(snap.state);
-      sim.aeration.turbulence.set(snap.turbulence);
-      const res = restore({ sim, physical }, snap.recorded!);
-      if (res.missing.length > 0) emit({ kind: 'restore', at: label, wave: snap.wave, wrote: res.wrote, same: res.same, missing: res.missing.length, first: res.missing.slice(0, 5) });
-      physical.invalidateSurfaceNodeCache();
-      if (Math.abs(sim.solver.time - snap.placed) > 1e-9) throw new Error(`restored to ${sim.solver.time}, not ${snap.placed}`);
-    }
+    const { sim, water } = snap;
     for (const ride of rides) stepRide(ride, 0);
     let seaMs = 0, rideMs = 0, steps = 0;
     while (rides.some((x) => !x.done)) {
@@ -1554,6 +1564,7 @@ function foldMode(): void {
 
   if (FRESH) {
     const snap = snaps[0];
+    seaAt(snap, 'fresh');
     const rides: FRide[] = CTL.map((s) => newRide(snap, `ctl:${s}`, parseScript(s), null, null, null, -1));
     for (const g of given) for (const s of g.scripts) rides.push(newRide(snap, `${g.tag}@${s}`, parseScript(s), g.x, g.scales, null, -1));
     ridePass(snap, rides, 'fresh');
@@ -1570,6 +1581,7 @@ function foldMode(): void {
   const sums = { n: 0, sq: new Array(RX_IN).fill(0) };
   const zero = new Array(RX_VALUES).fill(0);
   for (const snap of snaps) {
+    seaAt(snap, 'rec');
     const rides = SIDES.map((s) => newRide(snap, `ctl:${s}`, parseScript(s), null, null, null, -1));
     for (const s of SIDES) rides.push(newRide(snap, `zero@${s}`, parseScript(s), zero, null, null, -1, true));
     ridePass(snap, rides, 'rec');
@@ -1615,8 +1627,11 @@ function foldMode(): void {
     const kept = folds.map(() => Array.from({ length: LAMBDA }, () => [] as string[]));
     let seaMs = 0, rideMs = 0;
     for (const snap of snaps) {
+      seaAt(snap, `g${gen}`);
       const rides = SIDES.map((s) => newRide(snap, `ctl:${s}`, parseScript(s), null, null, null, -1));
-      folds.forEach((f, fi) => asked[fi].forEach((x, k) => { for (const s of SIDES) rides.push(newRide(snap, `${f.g}:g${gen}:k${k}@w${snap.wave}:${s}`, parseScript(s), x, scales[f.g], f.g, k)); }));
+      // DEBUG_CANDS (machinery checks only): `off` rides no candidates, `zero` rides them with x = 0.
+      const dbg = process.env.DEBUG_CANDS;
+      if (dbg !== 'off') folds.forEach((f, fi) => asked[fi].forEach((x, k) => { for (const s of SIDES) rides.push(newRide(snap, `${f.g}:g${gen}:k${k}@w${snap.wave}:${s}`, parseScript(s), dbg === 'zero' ? x.map(() => 0) : x, scales[f.g], f.g, k)); }));
       const c = ridePass(snap, rides, `g${gen}`);
       seaMs += c.seaMs; rideMs += c.rideMs;
       for (const ride of rides) {

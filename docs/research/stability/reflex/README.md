@@ -271,3 +271,57 @@ are unchanged):** six channels, **48 values**.
   (the trim's target).
 - §0.10's prediction 5 is extended: the depth part will rise during the stick (the tall → low → tall cycle shifted to
   "less deep while leaning") and the fore-aft part go back; p 0.4.
+
+### 0.12 Amendment 2 (2026-11-30, 10:22 UTC; machinery only, no rule changed; before any search number)
+
+**What the smokes found** (§1; their reflex rides' outcomes were never read):
+- **The fold probe placed each pass's riders before restoring the wave's placement.** A rider samples the water when it is
+  placed (`RideSession.place`), so the riders of a restored pass started on the sea as the previous pass left it. With
+  that order, the no-plan controls of every restored pass differed from 3.6j's (Compress left on s3 w3 fell at tS 1.73
+  and 4.17 against lasting today), whether the restore went to the same wave or to another wave's placement, with
+  candidates on, zeroed or off. 3.6x's probe restores first and then places; this round's now does the same
+  (`seaAt`, then the riders, then `ridePass`).
+- **Restoring one sea to another wave's placement is exact** (`diag.ts`, s3 w3 recorded, the sea run on to w6, restored
+  to w3): right after the restore every recorded value of the sea and its water equals the recorded moment but the
+  surface cache's epoch counter (bumped by the cache's invalidation, as in every 3.6x restore); over the next 720 steps
+  every value but 3.6x's 9 wall-clock timing fields and that counter steps on as the continuous sea, and the water a rider
+  samples (a 7 × 19 grid over the line-up: the surface, its slope, the flow, the breaking and the foam) is identical at
+  every step. So §0.4's design stands: one sea per process, run once to its last wave, each wave restored to its own
+  placement before every pass (the first pass too).
+- **The byte check's `--state` file is loaded when it exists** ("kept in ..."); the 09:19 run loaded the 08:43 run's file
+  and printed other hashes (snapshots `d236d12d682dc4f6`, state `ab2156bcafecc1c0`). Rerun with fresh files at 09:31, both
+  the bundle before the hook and the bundle with it print **the reference** (snapshots `a367d938f15fa934`, state
+  `9e5831f80e38abd9`). `controls.sh` now removes the file before the run.
+- `DEBUG_CANDS` (`off` or `zero`) is a machinery switch for such checks; no search sets it.
+- **The corrected probe, checked** (`smoke/fold3-s3w3w6`, 10:08–10:21 UTC; seed 3 waves 3 and 6 in one sea, λ = 2, one
+  generation; `rx.py ident`): **12 of 12 hold**: pass `rec`'s four controls frame-identical to 3.6j's off rows (w3
+  restored after the sea had run on to w6), the four zero reflexes as the controls with every part 0, and generation 0's
+  four restored controls identical to pass `rec`'s.
+
+## 1. The cost, and the smokes (machinery only; no reflex ride's outcome read)
+
+*Input: the fold probe at his address, Canyon Big seed 3, waves 3 and 6; `node` 3200 MB heap, bundled (rolldown); beside
+the quick report and the byte checks.*
+
+| what | wall |
+| --- | --- |
+| the spin-up and the run to w3, then on to w6 (one sea) | 233 s, then 168 s more (401 s) |
+| a pass of 4 riders (pass `rec`) | w3 76 s (69 s sea), w6 60 s (56 s sea) |
+| a pass of 6 riders (generation 0, λ = 2) | w3 77 s, w6 62 s |
+| memory | 545 MB resident with two waves kept |
+
+As in 3.6x and 3.6y the sea is the cost (about 55–70 s a wave), plus about 1.4 s a rider. At λ = 16 a wave's generation
+carries 34 riders (about 110–120 s), so fold A's processes (two waves each) take about 4 min a generation, and folds B and
+C's (three waves, seed 3's with 66 riders a wave) about 7–8 min. The smokes before the fix (`smoke/fold-s3w3w6`,
+`one-s3w3`, `one-s3w6`, `dbg-off`, `dbg-zero`, `fold2-s3w3w6`, `fresh-s3w3`, `sm-old`, `sm-new`) are kept in
+`<scratch>/37b/smoke/` and decided only the machinery (amendment 2).
+
+## 2. The controls
+
+- **The build** with amendment 1's hook: `npx tsc -b` clean; `npx vitest run src/physics/plannedTurn` 7 of 7; the gain
+  lock 5 of 5, its file unchanged; `git diff e0947722 -- src` is the hook's extension only.
+- **The quick report with the hook** (`--mode quick --jobs 3`, 09:19:32–09:34 UTC, 14.1 min, exit 0): **26 of 26 ride
+  lines identical** to `baseline-quick.json` (`<scratch>/37b/quick-same.txt`). Before the hook (08:43:53–08:58, 14.6 min):
+  26 of 26 as well (`<scratch>/37b/pre-a1/`).
+- **The byte check with the hook** (a fresh state file, 09:31 UTC): snapshots `a367d938f15fa934`, state
+  `9e5831f80e38abd9`, **the reference**; the bundle without the hook prints the same (amendment 2).

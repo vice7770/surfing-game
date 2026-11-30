@@ -128,7 +128,7 @@ elif MODE == 'pilot':
     for p in sys.argv[2:]:
         c = control(p)
         print(f"{os.path.basename(p)} seed {c['seed']} waves {c['waves']}")
-        for x in kinds(p, 'placed'): print(f"  placed w{x['wave']} at wall {x['wall']:.0f} s, heap {x['heapMB']} MB, leaves {x['leaves']}")
+        for x in kinds(p, 'placed'): print(f"  placed w{x['wave']} at wall {x['wall']:.0f} s, rss {x.get('rssMB')} MB, leaves {x['leaves']}")
         for x in kinds(p, 'cost'): print(f"  cost {x['at']} w{x['wave']}: sea {x['seaMs'] / 1000:.1f} s, riders {x['rideMs'] / 1000:.1f} s, {x['riders']} riders, {x['steps']} steps")
         for x in kinds(p, 'scales'): print(f"  scales {x['group']}: {dict(zip(x['names'], [round(v, 5) for v in x['scales']]))} over {x['ticks']} ticks")
         for x in kinds(p, 'gen'): print(f"  gen {x['group']} {x['gen']}: {x['seconds']:.0f} s (sea {x['seaMs'] / 1000:.0f}, riders {x['rideMs'] / 1000:.0f}), sigma {x['sigma']}, best {x['best']} at {x['bestAt']}, gen best {x['genBest']}")
