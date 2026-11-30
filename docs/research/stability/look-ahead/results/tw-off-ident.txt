@@ -1,0 +1,6 @@
+tw-catch_compress_left.jsonl: against 3.6j's: identical (220 f, 219 o rows); sense row equal to 3.6y's: True; ahead rows 1
+tw-catch_compress_right.jsonl: against 3.6j's: identical (187 f, 186 o rows); sense row equal to 3.6y's: True; ahead rows 1
+tw-ride_compress_left.jsonl: against 3.6j's: identical (103 f, 102 o rows); sense row equal to 3.6y's: True; ahead rows 1
+tw-ride_compress_right.jsonl: against 3.6j's: identical (90 f, 89 o rows); sense row equal to 3.6y's: True; ahead rows 1
+
+4 of 4 hold

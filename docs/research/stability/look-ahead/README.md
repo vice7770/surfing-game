@@ -155,3 +155,17 @@ may hold up to 5. No other worktree is touched. Raw rows in `<scratch>/36la/`.
    from the face ahead; C-B24 close to C-B; C-A about 7; C-A0 about 5 (near chance).
 5. **The decision:** "Still not chosen" p 0.85.
 6. **The test wave:** 1 of its 4 Compress turns lasts with its C-B pick.
+
+### 0.9 Amendment 1 (2026-11-30, 01:53 UTC): the `ahead` list, registered before any chooser number
+
+From the 36 no-plan rides' `ahead` rows only (`la.py features`, `results/features.md`; no planned ride and no outcome
+read for it):
+- **36 of 36 `ahead` rows,** each on its `sense` row's tick (tS 1.000 or 1.017); this round's `sense` rows are equal to
+  3.6y's in every field (36 of 36); the stick's sign on the tick is +1 on every left turn and −1 on every right.
+- **The 36 rides are frame-identical to 3.6j's off rows** (36 of 36, `results/ahead-ident.txt`); the test wave's four
+  no-plan turns are frame-identical to 3.6j's test-wave off rides, their `sense` rows equal to 3.6y's (4 of 4,
+  `results/tw-off-ident.txt`).
+- **None of the 15 is equal on all 36,** so **all 15 are registered as listed in §0.2**: `aH1`–`aH4`, `aS1`–`aS4`, `tH2`,
+  `tH4`, `tS2`, `tS4`, `sAlong`, `sAcross`, `hLow`. The 5 turn-side numbers (`tH2`, `tH4`, `tS2`, `tS4`, `sAcross`) differ
+  between the two sides on all 18 waves; the other 10 are equal on both sides of every wave, as expected.
+- Nothing else changes: the choosers, the lines and the decision are §0.4–§0.5's.
