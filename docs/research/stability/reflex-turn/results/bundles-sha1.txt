@@ -1,0 +1,6 @@
+# 3.7c bundles, 17:06 UTC (report, ride, bench as 3.7b's with the hook)
+2eee8e19cf239b41c4001d0dd1e5cd9ed0142508  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37c/bin/m1-cpu-bench.mjs
+682bd11e7e9994c9f8a4581c450565d777610838  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37c/bin/search.mjs
+5cfc032ef19cb3e3d9f6cc8be68ed85b372cf8b1  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37c/bin/stability-report.mjs
+ba0fdb61eef812e1bf848c616ea9403c4e66d28b  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37c/bin/stability-ride.mjs
+a1e52a24d4d5518ca512e176e45f25ae35215e10  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37c/byte/bench.mjs
