@@ -231,3 +231,282 @@ off at his address) and are left out. **The registered features, 24:** `sense[0]
 (population deviation), Euclidean, equally weighted. On every wave the two sides' 9 senses are equal (the tick comes
 before the stick has moved anything), as expected; so is every feature, which is why the chooser leaves both sides of a
 wave out. **No exploratory feature set is reported.**
+
+## 1. The cost
+
+*Input: as §0.1; `node` 3200 MB heap, bundled (rolldown), at most 6 of this round's processes beside the quick and full
+reports.*
+
+| part | what | wall |
+| --- | --- | --- |
+| smoke (s3 w3, 6 riders, 1 generation) | the approach to the wave; a generation | 255 s; 83 s (73 s sea, 10 s riders) |
+| Part 1b and Part 1 (18 processes, 34 searches of 400 rides) | a process: the approach, then 25 generations of 17 or 34 riders | 39–62 min (approach 4–14 min; a generation 65–137 s); 19:16:33–22:19:42 UTC in all |
+| Part 2 (18 processes, 828 planned rides and 36 controls) | a wave: the approach, then one pass of 48–52 riders | 7–16 min (the pass 77–156 s); 22:20:07–23:03:55 UTC in all |
+
+The first matrix wave (s3 w3, 48 riders) took 421 s, its pass 156 s (80 s of sea, 76 s of riders), so the matrix was
+not cut (amendment 1). As in 3.6x, the sea is most of the cost: about 75–140 s a generation whatever the riders, plus
+about 1.5 s a rider.
+
+## 2. The controls
+
+- **The build** (`<scratch>/36y/build-controls.txt`): `git diff e0947722 -- src` empty at every commit of this round;
+  `npx tsc -b` clean; the gain lock 5 of 5, its file unchanged; `npx vitest run src/physics/plannedTurn` 5 of 5.
+- **The reports** (`results/controls-start.txt`, `results/full-final-same.txt`): the quick report (19:09:32–19:23 UTC,
+  14.1 min) **26 of 26 ride lines identical** to `baseline-quick.json`; the Canyon byte check **at the reference**
+  (snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`); the full report (21:47:47–22:27:32 UTC, 39.7 min, exit 0)
+  **227 of 227 identical** to `baseline-full.json`. The bundles of the report, the ride and the byte check are
+  byte-identical to 3.6x's.
+- **The no-plan controls:** every search process's first-generation controls are frame-identical to 3.6j's off rows (34
+  of 34 rides, `checks.py search`), and every restored generation's control to its first (all 850 `ctl` rows of the 18
+  processes, the complete restore); every matrix process's two controls are frame-identical to 3.6j's (36 of 36), and
+  their outcome, fall time, cause by §0.2's rule and lowest reserve equal 3.6j's labels (36 of 36); the four no-plan
+  test-wave turns are frame-identical to 3.6j's (`results/tw-off-ident.txt`).
+- **The diagonal:** each of the 23 kept plans, ridden fresh on its own case in the matrix, is frame-identical to its
+  library search ride (23 of 23; 3.6x's 8 against 3.6x's search files); and Part 1b's 6 best plans on their
+  own cases against their search rides (6 of 6) (`results/matrix-ident.txt`, 65 of 65).
+
+## 3. Part 1: the library (`results/library.md`; `<scratch>/36y/library.json`)
+
+*Input: as §0.1. One CMA-ES search per case, generator seed 1, λ 16, σ₀ 0.3, 400 rides, all four channels, the complete
+restore (3.6x's 8 cases: 3.6x's seed-1 searches). H = the heading change toward the steer, tS 1.0 → 2.5 (`hdg`, world
+frame); V = `vW` at tS 2.5 (m/s); the plan's ride is its search's best ride; the lowest reserve over its standing frames.*
+
+| # | case | today | its plan (search ride) | H (target) | V (guard) | lowest | kept |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `s1:w5:compress:left` (3.6x) | balance at 1.52 | lasts | 33.4 (35.4) | 10.15 (6.82) | 0.014 | **kept** |
+| 2 | `s1:w5:compress:right` (3.6x) | balance at 1.78 | lasts | 35.8 (35.4) | 10.84 (6.82) | 0.000 | **kept** |
+| 3 | `s1:w6:compress:left` | balance at 4.77 | lasts | 62.1 (60.4) | 9.18 (7.87) | 0.000 | **kept** |
+| 4 | `s1:w6:compress:right` | balance at 4.65 | lasts | 42.9 (45.7) | 8.06 (6.87) | 0.030 | **kept** |
+| 5 | `s1:w8:compress:left` | wave at 1.72 | falls at 1.88 | - (35.4) | - (6.82) | 0.027 | dropped |
+| 6 | `s1:w8:compress:right` | wave at 1.72 | falls at 1.88 | - (35.4) | - (6.82) | 0.044 | dropped |
+| 7 | `s1:w9:compress:left` | balance at 1.55 | lasts | 7.3 (15.8) | 9.92 (8.00) | 0.000 | **kept** |
+| 8 | `s1:w9:compress:right` | balance at 1.95 | lasts | 22.2 (25.3) | 9.41 (7.90) | 0.053 | **kept** |
+| 9 | `s1:w11:compress:left` | balance at 3.77 | lasts | 60.4 (61.5) | 7.89 (6.21) | 0.000 | **kept** |
+| 10 | `s1:w11:compress:right` (3.6x) | lasts | lasts | 58.7 (60.2) | 8.06 (6.08) | 0.000 | **kept** |
+| 11 | `s1:w13:compress:left` | wave at 1.45 | falls at 1.55 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 12 | `s1:w13:compress:right` | wave at 1.50 | falls at 1.77 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 13 | `s2:w5:compress:left` | wave at 1.60 | falls at 1.68 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 14 | `s2:w5:compress:right` | wave at 1.60 | falls at 1.67 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 15 | `s2:w6:compress:left` (3.6x) | balance at 4.28 | lasts | 67.2 (54.7) | 8.18 (7.67) | 0.000 | **kept** |
+| 16 | `s2:w6:compress:right` | lasts | lasts | 64.6 (54.7) | 7.95 (7.81) | 0.000 | **kept** |
+| 17 | `s2:w10:compress:left` | balance at 1.58 | falls at 1.82 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 18 | `s2:w10:compress:right` (3.6x) | balance at 1.88 | lasts | 40.0 (35.4) | 8.20 (6.82) | 0.000 | **kept** |
+| 19 | `s2:w12:compress:left` | wave at 2.83 | falls at 4.27 | 43.2 (35.4) | 3.51 (6.82) | 0.036 | dropped |
+| 20 | `s2:w12:compress:right` | wave at 3.23 | lasts | 29.6 (35.4) | 2.35 (6.82) | 0.100 | **kept** |
+| 21 | `s2:w15:compress:left` | balance at 2.55 | lasts | 52.4 (21.2) | 9.16 (7.83) | 0.000 | **kept** |
+| 22 | `s2:w15:compress:right` | lasts | lasts | 65.2 (33.6) | 8.40 (7.60) | 0.000 | **kept** |
+| 23 | `s2:w16:compress:left` | wave at 3.73 | falls at 4.80 | 7.8 (11.6) | 6.69 (5.23) | 0.000 | dropped |
+| 24 | `s2:w16:compress:right` | wave at 4.02 | falls at 4.67 | 15.9 (13.9) | 6.66 (5.36) | 0.000 | dropped |
+| 25 | `s3:w3:compress:left` (3.6x) | lasts | lasts | 33.0 (24.0) | 9.18 (6.43) | 0.000 | **kept** |
+| 26 | `s3:w3:compress:right` | lasts | lasts | 48.6 (54.2) | 6.54 (5.62) | 0.098 | **kept** |
+| 27 | `s3:w6:compress:left` (3.6x) | balance at 2.65 | lasts | 72.3 (35.5) | 6.08 (4.56) | 0.069 | **kept** |
+| 28 | `s3:w6:compress:right` (3.6x) | balance at 2.65 | lasts | 64.9 (41.4) | 5.46 (4.23) | 0.217 | **kept** |
+| 29 | `s3:w7:compress:left` | balance at 1.83 | lasts | 31.0 (35.2) | 10.06 (8.13) | 0.067 | **kept** |
+| 30 | `s3:w7:compress:right` | balance at 1.55 | lasts | 29.3 (20.8) | 9.89 (8.54) | 0.000 | **kept** |
+| 31 | `s3:w9:compress:left` | balance at 1.55 | lasts | 55.3 (41.0) | 8.06 (6.39) | 0.021 | **kept** |
+| 32 | `s3:w9:compress:right` | balance at 1.83 | lasts | 47.2 (33.4) | 7.92 (6.76) | 0.000 | **kept** |
+| 33 | `s3:w10:compress:left` | wave at 1.23 | falls at 1.45 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 34 | `s3:w10:compress:right` | wave at 1.23 | falls at 1.23 | - (35.4) | - (6.82) | 0.000 | dropped |
+| 35 | `s3:w13:compress:left` | balance at 1.58 | falls at 4.10 | 24.0 (35.4) | 10.83 (6.82) | 0.012 | dropped |
+| 36 | `s3:w13:compress:right` | balance at 1.90 | lasts | 41.2 (35.4) | 9.16 (6.82) | 0.000 | **kept** |
+
+- **23 of 36 plans are kept** (their own case lasts). Of those, 22 meet the guard and 14 also meet the target, so 14 of
+  36 cases have a plan that lasts, turns as far as standing tall and keeps the speed.
+- **By today's outcome:** of the 19 balance falls, 17 have a lasting plan (11 with all three); s2 w10 left and s3 w13 left
+  have none after 400 rides (their best plans fall at tS 1.82 and 4.10). Of the 5 rides that last today, all 5 keep a
+  plan (3 with all three). Of the 12 wave falls, **1** (s2 w12 right, which lasts slowly: 2.35 m/s against a guard of 6.82).
+- **The wave falls are out of reach of a plan that starts at the stick.** On 8 of those 12 cases the board leaves the
+  wave by tS 1.88 whatever the plan (s3 w10 at tS 1.23 on all 400 rides of its right side); a plan acts only from tS 1.0.
+- **The searches had not finished:** 16 of the 23 kept plans' searches set their best after ride 200 (12 after ride 300); the plans are lower
+  bounds on what a plan can do, as in 3.6x. 3.6x's s1 w5 left seed-1 plan (H 33.4°) is below its target; 3.6x's
+  "exists" for that case came from its seed-2 search, which the brief's rule does not take.
+
+## 4. Part 1b, beside: the two commands alone
+
+*Input: as §3, with only the ankle's and the twist's command channels free (8 values; the asked lean and twist parts 0).
+The fresh replay: each best plan in its wave's matrix process, frame-identical to its search ride (6 of 6).*
+
+| case | today | best plan (replayed): lasts / falls | H (target) | V (guard) | all three |
+| --- | --- | --- | --- | --- | --- |
+| `s1:w5:compress:left` | balance at 1.52 | lasts | 31.8 (35.4) | 10.76 (6.82) | no |
+| `s1:w5:compress:right` | balance at 1.78 | falls at 2.50 | - (35.4) | - (6.82) | no |
+| `s2:w6:compress:left` | balance at 4.28 | lasts | 50.7 (54.7) | 8.89 (7.67) | no |
+| `s2:w10:compress:right` | balance at 1.88 | lasts | 28.2 (35.4) | 10.46 (6.82) | no |
+| `s3:w6:compress:left` | balance at 2.65 | lasts | 72.4 (35.5) | 6.45 (4.56) | **yes** |
+| `s3:w6:compress:right` | balance at 2.65 | lasts | 68.2 (41.4) | 5.75 (4.23) | **yes** |
+
+**The call: "not shown with one search"** (2 of 6, against a line of 5). The commands alone make 5 of the 6 last, but
+they turn less than standing tall on 3 of those 5 (by 3.6–7.2°) and one still falls. Against the four-channel plans of
+the same searches (3.6x §3, seed 1): s1 w5 left 33.4 → 31.8°, s2 w6 left 67.2 → 50.7°, s2 w10 right 40.0 → 28.2°, s3 w6
+72.3 → 72.4° and 64.9 → 68.2°. One search of 400 rides cannot say "not found". It decides nothing in Part 3; #215 stays
+Vicente's.
+
+## 5. Part 2: the transfer matrix (`results/part3.md`, its first two tables)
+
+*Input: as §0.1. Every kept plan (23) ridden fresh on both sides of every wave (828 planned rides), with the two no-plan
+controls, one process per wave. "Meets" = lasts, H ≥ the case's target and V ≥ its guard.*
+
+- **The plans do not travel well.** A plan lasts on a median **9 %** of the 34 cases of other waves (0–15 of 34); it
+  meets its target and guard on a median **0 %** (0–4). The widest travellers: s3 w7 left's plan lasts on 15 others,
+  s2 w10 right's on 13; three plans last on no other wave's case.
+- **Plans do harm where today lasts.** Every plan but one (s1 w5 left's) makes at least one of today's 5 lasting rides on
+  other waves fail to last (up to 5 of 5; `part3.md`'s column says "balance falls" but counts any cause).
+- **Per case:** on the 12 wave-fall cases no other wave's plan lasts (0 of 23 on each). On the other 24, 23 have at least
+  one other wave's plan that lasts (1–12 of 21–22 plans), but only 7 have one that also meets the target and guard; only
+  s3 w7 left has none that lasts.
+
+## 6. Part 3: the read (`results/part3.md`; `<scratch>/36y/part3.json`)
+
+### 6.1 The features
+
+The 24 of amendment 2: the 9 senses, the speed through the water along the heading, the depth, the schedule's rail, and
+the filter's 12 estimates, on the stick's first control tick past the deadband (tS 1.000 or 1.017), z-scored over the 36.
+
+### 6.2 The three lines
+
+*The 36 Big Compress turns, paired with today (3.6j's labels and rows). Balance falls by §0.2's rule; H toward the steer,
+tS 1.0 → 2.5, world frame.*
+
+| | today | **chooser** (leave one wave out) | oracle (other waves) | leave one seed out |
+| --- | --- | --- | --- | --- |
+| 1. balance falls (line ≤ 9) | 19 | **15: fails** | 1: passes | 15: fails |
+| 2. paired H median (line ≥ 0) | - | **+15.05°: passes** (13 pairs, 13 up) | +9.52°: passes (16 pairs, 11 up / 5 down) | +16.21°: passes (11 pairs) |
+| 3. lasting rides lost (line 0) | - | **3: fails** (s1 w11 right, s2 w15 right, s3 w3 left) | 0: passes | 3: fails (the same) |
+| wave falls (beside) | 12 | 12 | 12 | 12 |
+| rides that last | 5 | 8 | 23 | 8 |
+
+**The decision (registered): "Transfers, not chosen."** The nearest-neighbour chooser on the controller's senses fails
+lines 1 and 3; the oracle passes all three. Some other wave's plan works on 23 of the 24 cases the wave does not take,
+but the senses at the stick do not pick it.
+
+- **What the chooser does:** of today's 19 balance falls it makes 6 last (s1 w6 right, s3 w6 both, s3 w7 right, s3 w9
+  both) and 13 still fall (9 later, 4 sooner: s1 w11 left 3.77 → 2.52 s, s2 w15 left 2.55 → 1.95 s,
+  s1 w5 right and s1 w9 right by 0.08–0.11 s); it makes 3 of the 5 lasting rides fall (two by balance at tS 2.10 and 2.78, s3 w3
+  left by whitewater at 3.98). Its line 2 reads only the 13 pairs up at tS 2.5 in both, which leaves out the early
+  falls: its +15° is the turn of the rides it keeps up, not of the turn as a whole.
+- **Distances:** 8 of the 12 wave-fall cases (s1 w8, s1 w13, s2 w5, s3 w10) sit far from every candidate (nearest
+  4.3–13.8 in z units, against 0.69–2.40 for the 24 cases the wave does not take); their senses at the stick are unlike
+  any kept plan's case.
+- **Leave one seed out** picks the same plan on 24 of 36 cases; its lines 1 and 3 are the chooser's.
+- **The oracle's line 1:** its one balance fall is s3 w7 left, where no other wave's plan lasts.
+
+### 6.3 The confirmation
+
+**36 of 36 frame-identical.** Every ride the primary chooser picks, replayed fresh (`MODE=replay`, one process per wave,
+23:29–00:53 UTC), is frame-identical to its matrix ride (`results/confirm-ident.txt`). The machine ran about 3–5 times
+slower than in Part 2 from about 23:05 UTC (the approach to s1 w5 took 1742 s against 372 s); nothing else changed.
+
+### 6.4 The test wave (beside)
+
+*Input: the test wave (catch and ride), 3.6w's test-wave drive with the bench's timing, his address; each turn's own
+no-plan sense row (frame-identical to 3.6j's ride) placed among the 36 cases by the registered features (the 36's
+means and deviations); the nearest kept case's plan ridden; labels by the report's own `measure` (`calm-turn/measure.sh`,
+3.6j's twin); `results/tw-picks.txt`, `results/tw-part3.md`.*
+
+| turn | nearest kept case (distance) | today | with its plan | H tS 1.0 → 2.5 today / plan |
+| --- | --- | --- | --- | --- |
+| catch, left | s2 w6 left (1.40) | balance at 3.65 | balance at 3.28 | 14.3 / 46.3 |
+| catch, right | s2 w6 left (1.40) | balance at 3.10 | balance at 2.22 | 11.1 / - |
+| ride, left | s2 w12 right (12.90) | balance at 1.70 | balance at 2.20 | - / - |
+| ride, right | s2 w12 right (12.90) | balance at 1.48 | balance at 1.63 | - / - |
+
+**None of the four lasts** with its chosen plan; two fall later, two sooner (catch left by 0.37 s, catch right by
+0.88 s). The two ride-mode turns are far from every Big case (12.9 in z units; their nearest of all 36 is the wave-fall
+case s3 w10 left): the test wave's ride start is not in the library's range. Each plan acted from the stick (the rows
+leave today's at tS 1.017–1.033).
+
+## 7. For Vicente
+
+- **What we asked.** 3.6x showed your surfer's body can make the deep turns, if it moves the right way. But each good
+  movement was found by trying the same wave 400 times. The game gets one try. So: could the surfer pick a good movement
+  from a stored set, using only what it feels at the moment you push the stick?
+- **How.** We searched a movement for every bot Compress turn on the big Canyon waves (36 turns), kept the 23 that do not
+  fall on their own wave, then tried every one of them on every other turn. Then a simple rule picked, for each turn, the
+  movement of the turn that felt most alike at the stick, never one from the same wave.
+- **The answer: the movements work elsewhere, but feel does not pick them.** For 23 of the 24 turns that the wave itself
+  does not knock over, some other wave's movement makes the turn last. If the surfer always picked the best one, only 1
+  of today's 19 balance falls would remain, and no ride that lasts today would fall. But the rule that picks by feel
+  leaves 15 of the 19 falls, and makes 3 rides that last today fall.
+- **The wave falls are a different problem.** On 12 of the 36 turns the wave throws the board before or just after the
+  stick; no movement that starts at the stick saved any of them.
+- **Your stick alone.** We also tried moving only the ankles and the hips (not changing how far the surfer tries to lean
+  or twist, which is your stick's job). That made 5 of 6 falling turns last, but only 2 turned as fast as standing tall.
+- **What it means.** A stored set of movements is not enough with this way of choosing. A planner would need either a
+  better way to choose, from more than the moment of the push, or a fast model to plan inside the game. Nothing in your
+  game changed.
+
+## 8. Findings for the coordinator
+
+1. **Decision: "Transfers, not chosen"** (§6.2). Primary chooser: balance falls 15 (line ≤ 9), paired H median +15.05°
+   over 13 pairs (line ≥ 0, but only rides up at tS 2.5 in both), 3 lasting rides lost (line 0). Oracle: 1 / +9.52°
+   (16 pairs) / 0, all three pass. Leave one seed out: 15 / +16.21° / 3.
+2. **The library:** 23 of 36 kept; 14 with target and guard too. 17 of 19 balance-fall cases and 5 of 5 lasting cases
+   keep a plan; 1 of 12 wave-fall cases (§3).
+3. **The matrix:** a plan lasts on a median 9 % of other waves' cases and meets target and guard on a median 0 %; 23 of
+   the 24 non-wave cases have another wave's plan that lasts, 7 one that also meets target and guard; the 12 wave-fall
+   cases none (§5). The oracle's success rests on picking per case from 21–22 plans with the wave's future known.
+4. **The senses at the stick carry no side.** On every wave both sides' features are equal: the tick at tS 1.0 comes before
+   the stick has moved anything. So the chooser must pick on the wave and the board's state alone; the plan's values are
+   toward the steer, so the side enters only through the plan's sign.
+5. **Part 1b: "not shown with one search"** (2 of 6 meet all three; 5 of 6 last) (§4).
+6. **Controls:** all hold (§2): quick 26/26, full 227/227, byte check, tsc, gain lock 5/5, unit test 5/5, 34 + 36 + 4
+   no-plan identities, 850 restored controls, 23 + 6 diagonal identities, 36 of 36 confirmation replays.
+7. **The test wave (beside):** none of its four Compress turns lasts with its chosen plan (2 later, 2 sooner); its ride
+   start is far outside the library (12.9 z units) (§6.4).
+
+## 9. Predictions (§0.10) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold (p 0.85) | **right**: every control and identity |
+| 2 | about 28 of 36 kept; few wave-fall plans meet the target | **23** kept; wave-fall cases 1 kept, 0 meet (balance-fall 17 of 19, near my guess) |
+| 3 | Part 1b possible p 0.35 | **not shown** (2 of 6) |
+| 4 | a plan lasts on about 30 % of others, meets on about 10 % | **9 % and 0 %** (medians): worse than I guessed |
+| 5 | Predictable 0.15 / Transfers, not chosen 0.45 / Does not transfer 0.4 | **Transfers, not chosen** |
+| 6 | the test wave: 2 of 4 last | **wrong**: 0 of 4 (2 later, 2 sooner) |
+
+## 10. The edits How the Surfer Moves needs (for the coordinator, on `claude/ride-everything`; not made here)
+
+1. **Option D, "a surfer that plans its turns":** add the 3.6y result under its badge: "Tested in 3.6y: plans transfer
+   but are not chosen by the senses at the stick." The numbers: a library of 23 plans from 36 Big Compress turns; the
+   best other wave's plan (oracle) leaves 1 balance fall of today's 19 and loses no lasting ride; a nearest-neighbour
+   choice on the balance's 24 senses and estimates at the stick leaves 15 and loses 3; the 12 wave falls are not reached
+   by any plan that starts at the stick.
+2. **#215, beside:** the two commands alone (ankle and twist; the stick's lean and twist asked untouched) make 5 of 6
+   falling cases last, 2 of 6 as fast as tall (one search each).
+3. **The version line:** version 17 (or the next), 2026-11-29: 3.6y, with this branch's head.
+4. **No function, line or shipped number changes:** `src` is 3.6x's; the reports are identical to the baselines.
+
+## 11. What is not done or not settled
+
+- **One search per case:** the library's plans are lower bounds (16 of 23 set their best after ride 200). Two cases with a
+  balance fall today (s2 w10 left, s3 w13 left) have no lasting plan after 400 rides; "not found" would need a second
+  search.
+- **Line 2's pairs** count only rides up at tS 2.5 in both, so a chooser that lets early falls happen can still show a
+  positive median. The line is as registered.
+- **The chooser was only nearest neighbour** on one registered feature set; no other chooser, weighting or richer sense
+  (the wave's face ahead, the history before the stick) was tried, by design.
+- **The wave-fall cases** were in the cases by the brief; no plan that starts at tS 1.0 can reach most of them.
+- **The network:** DNS failed once at 23:07 UTC (`Could not resolve host: github.com`); the push succeeded at the next try
+  (about 00:00 UTC), and no row or commit was lost.
+
+## 12. Where everything is, and the order of the round
+
+- **This folder:** `BRIEF.md`; `README.md`; `search.ts` (the probe), `restore.ts`, `ident.py`, `twident.py`; `cases.py`,
+  `library.py`, `matrix.py`, `twpick.py`, `checks.py`, `status.py`; `p1.sh`, `mx.sh`, `cf.sh`, `tw.sh`, `auto.sh`,
+  `controls.sh`, `full.sh`, `run2.sh`, `run3.sh`; `results/` (`cases.*`, `coordinator-cases.*`, `library.md`,
+  `features.txt`, `part3.md`, `matrix-ident.txt`, `confirm-ident.txt`, `tw-*.txt`, `tw-part3.md`, the reports).
+- **Raw rows** (`<scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  `<scratch>/36y/p1/` (the 18 search processes), `<scratch>/36y/library.json`, `<scratch>/36y/matrix/` (the 18 matrix
+  processes and their plans files), `<scratch>/36y/part3.json`, `<scratch>/36y/confirm/`, `<scratch>/36y/tw/{off,on,plans}/`,
+  `<scratch>/36y/quick/`, `<scratch>/36y/full/final/`, `<scratch>/36y/byte/`, `<scratch>/36y/smoke/`, `<scratch>/36y/bin/`,
+  `<scratch>/36y/runs.log`.
+
+| time (UTC) | what | commit |
+| --- | --- | --- |
+| 19:06–19:16 | the brief and code read; the probe and readers; the smoke; the controls started; the pre-registration | `986d4f82` |
+| 19:16–22:20 | Parts 1b and 1 (18 processes); the test wave's no-plan senses; the full report from 21:47 | `abfb469c` (amendment 1) |
+| 22:20–23:04 | the matrix (18 processes) | |
+| 23:03 | amendment 2: the features | `3f6f9ded` |
+| 23:05 | the matrix and Part 3 read | `299483af` |
+| 23:29–00:53 | the confirmation (36 of 36) and the test wave | this commit |
