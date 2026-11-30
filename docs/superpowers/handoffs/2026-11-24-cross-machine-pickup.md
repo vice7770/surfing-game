@@ -4,8 +4,8 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-11-30, about 19:40 UTC.**
-  - **3.8a is running: why does a lower stance fall more in a turn?** It was dispatched at about 19:35 UTC on his "Yes, start it". The branch is `claude/lower-stance`, with the brief at `c641b905`. Opus runs it at xhigh, on up to 4 processes.
+- **Status, 2026-11-30, about 19:25 UTC.**
+  - **3.8a is running: why does a lower stance fall more in a turn?** It was dispatched at about 19:23 UTC on his "Yes, start it". The branch is `claude/lower-stance`, with the brief at `c641b905`. Opus runs it at xhigh, on up to 4 processes.
     - **His words:**
       - "those moves are more for realism and physics help. Itself should not fix the big 'stability and agility issue'";
       - the objective is "more stability and agility".
