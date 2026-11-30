@@ -342,7 +342,7 @@ scores only, no test seed ridden):
 - **λ = 16 is kept:** CMA-ES's default for n = 48 is 4 + ⌊3 ln 48⌋ = 15; a larger λ costs about 1.4 s a rider per wave and
   would cut the generations below 40.
 
-## 3. Stage 1: fold A (trained on seeds 1 and 2, tested on seed 3)
+## 3. Stage 1: fold A (trained on seeds 1 and 2, tested on seed 3) — the round's finding
 
 ### 3.1 The search (10:35–13:05 UTC; `<scratch>/37b/fA/`, `results/train-A.txt`)
 
@@ -381,7 +381,7 @@ generator seed 1; the score is 3.6x's per case (its own guard), summed over the 
 | s3 w13 right | balance at 1.90 | lasts | - → 7.7 |
 
 - **The registered promise line is met:** balance falls **0** (line ≤ 4; today 8), and both rides that last today on seed
-  3 (s3 w3 left and right) still last. So stage 2 runs (from 13:20 UTC).
+  3 (s3 w3 left and right) still last. So stage 2 ran from 13:20 UTC, until the coordinator stopped it (§4).
 - **But the reflex does not turn the board:** H by tS 2.5 is −3.8° to 7.7° on all 10 rides it keeps up; on the 4 pairs up
   at tS 2.5 in both, a median −10.4° (all 4 down). The speed through the water stays high (8.2–11.3 m/s at tS 2.5 but
   s3 w3, 3.5–3.7).
@@ -409,3 +409,72 @@ generator seed 1; the score is 3.6x's per case (its own guard), summed over the 
 *Input: 3.6y's test-wave drive and timing, his address, fold A's reflex on the turn's script; labels by the report's own
 `measure` (`--reuse --only tw-`, 3.6j's test-wave twin).* All four still fall by balance: catch left 3.65 → 4.48 s,
 catch right 3.10 → 4.43 s, ride left 1.70 → 1.67 s, ride right 1.48 → 2.02 s.
+
+## 4. Stage 2: folds B and C, stopped by the coordinator (17:03 UTC)
+
+**The coordinator's message (about 17:10 UTC by its clock):** fold A met the registered promise line but bought stability
+by refusing the turn (H by tS 2.5 −3.8° to 7.7° on seed 3, paired median −10.4°; in sample −16.5°; its lean part −42° at
+tS 1.8 against the stick). That fails Vicente's objective ("dont forget the main objective is more stability and agility
+for the surfer") and his rule 10 ("His stick says where and how hard to turn; a planner may decide how the body leans and
+twists to make that turn"). B and C would train the same trade, because the score's lasting tier dominates the sum; "the
+fault is my brief's: its score and promise line did not require the turn". **3.7b is closed** and 3.7c ("the same
+reflex, with agility required") starts on `claude/reflex-turn`.
+
+- **Where B and C stood:** both at generation 26 of 40 (27 generations ridden, 432 candidates each; summed best B 65,452,
+  C 65,784; σ 0.187 and 0.201). Pass `rec`'s 36 controls were frame-identical to 3.6j's off rows and the 36 zero
+  reflexes rode as the controls (72 of 72). Their rows are kept in `<scratch>/37b/fBC/` and **count for nothing**: no
+  reflex of B or C was chosen or ridden on its test seed, and no in-sample line was read.
+- **The decision as registered is not reached:** rule 9's three lines out of sample need all three folds. On fold A's
+  test seed alone, line 1 and line 3 hold (0 balance falls of 8; no lasting ride lost), and line 2 fails (paired median
+  −10.4° over 4 pairs, all down).
+- **Not run:** folds B and C's tests, their control 4 replays, and the full report.
+
+## 5. For Vicente
+
+- **What we tried.** A reflex: small corrections during the turn, learned in the game's own physics on two of the three
+  bot seeds and ridden on the third, with the ankle, the lean and twist the balance is asked, and (your feedback this
+  morning) the legs' depth and the hips' fore-aft.
+- **What it learned:** to stay up by not turning. On the waves it never saw, it kept every bot Compress turn up that the
+  wave itself did not take (0 balance falls where the game has 8), but the board turned only −4° to 8° in the first 1.5 s
+  of your full stick, against 5–22° today. It leans against your stick to do it. That is the opposite of what you asked
+  for (stability *and* agility), so the coordinator stopped it; the next round requires the turn.
+
+## 6. Findings for the coordinator
+
+1. **Fold A's reflex is stable by not turning** (§3): in sample 2 balance falls of 11, none lost, paired H −16.5° (12 of
+   12 down); on seed 3 fresh, 0 balance falls of 8, none lost, paired H −10.4° (4 of 4 down), H −3.8° to 7.7°.
+2. **How:** the planned lean part is −12°, −42°, −17°, +7° toward the steer (tS 1.4–2.6) against today's ask of 36–50°;
+   the ankle and lean channels sit at their own bounds on 61 % and 55 % of the window's ticks, the rider's clamp on the
+   total lean binds on 34 %.
+3. **The machinery holds** and carries over to 3.7c: the restore across waves (amendment 2; 1,008 + 72 identities), the
+   lockstep (0 disagreements), the fresh tests (24 of 24), control 4 (2 of 2), zero means today (60 zero reflexes), the
+   hook (amendment 1; unit tests 7 of 7, quick 26 of 26, byte check at the reference).
+4. **The test wave (beside):** fold A's reflex delays three of the four falls (catch 3.65 → 4.48 and 3.10 → 4.43 s, ride
+   right 1.48 → 2.02 s) and ride left by −0.03 s; all four still fall.
+
+## 7. Predictions (§0.10) against the results
+
+| # | predicted | found |
+| --- | --- | --- |
+| 1 | the controls hold (p 0.85) | **right**, after amendment 2's fix of the probe's own order |
+| 2 | about 6 of 11 training balance falls left | **2 left**: the search made them last by not turning, which I did not foresee |
+| 3 | promise line p 0.25 | **met** (0 of 8), but by refusing the turn |
+| 4 | "A reflex carries" p 0.1 | not reached (stopped); line 2 fails on seed 3 |
+| 5 | feedback on the bank rates into the lean; the planned part like 3.6x Part 2's | the lean part leans against the stick; the clamps bind most on the ankle (as predicted) and the lean |
+| 6 | folds agree in the feedback's signs | not read (B and C stopped) |
+
+## 8. Edits How the Surfer Moves needs (for the coordinator; not made here)
+
+Under option D / "a learned reflex": "Tested in 3.7b (stopped after stage 1): a reflex learned on seeds 1 and 2 keeps
+seed 3's bot Compress turns up (0 balance falls of 8, none lost) but by refusing the turn (H by tS 2.5 −4° to 8°, paired
+−10.4°). The score did not require the turn; 3.7c requires it." `src`: amendment 1's hook adds two probe-only posture
+channels to the planned turn (`plannedTurn.ts`, `AttachedRider.flexStep` and `balanceStep`), inert when off.
+
+## 9. Where everything is
+
+- **This folder:** `BRIEF.md`; `README.md`; `search.ts` (the probe), `restore.ts`, `diag.ts`, `ident.py`, `twident.py`,
+  `rx.py`; `run.sh`, `controls.sh`, `full.sh`, `folds.sh`, `tests.sh`, `tw.sh`, `autoA.sh`, `autoBC.sh`; `results/`
+  (`train-A.txt`, `test-A.txt`, `ident-A.txt`, `fold-ident-A.txt`, `replay-A.txt`, `best-A.json`, `tw-A-rides.jsonl`,
+  `bundles-sha1.txt`, the case tables).
+- **Raw rows** (`<scratch>/37b/`): `fA/` (fold A's six processes, `settings.json`, `train-A.txt`), `testA/`, `tw/`,
+  `twm/`, `fBC/` (stopped, count for nothing), `smoke/`, `diag/`, `bytecheck/`, `quick/`, `pre-a1/`, `runs.log`.
