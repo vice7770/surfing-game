@@ -10,8 +10,8 @@ before its variant's).*
   against tall's 1), thrown by the board's yaw swing, which is 1.7× tall's on the same waves. The knees, the grip and
   the depth's stroke are not it.
 - **Why lower is worse in the game:** the balance's 0.1 s loop rings at 2.5–3 Hz; a lower body is faster, so the delay
-  costs it more, and its twist turns a lighter board; the hips' twist joint has almost no zero-delay damping (3 N·m·s/rad,
-  the spine's, at every depth), so nothing drains the swing before it throws him.
+  costs it more, and its twist turns a lighter board; the hips' twist joint has little zero-delay damping (3 N·m·s/rad,
+  the spine's, at every depth), so the fins and the hull alone must drain the swing, and they do not in time.
 - **What a real crouch has:** bent, planted legs that resist and damp the hips' twist at once, more the lower he is.
   Raising only the twist's passive damping (a probe) takes Compress 19 → 7 and Crouch 20 → 10 with the turn kept.
 - **The physics fix, tested:** `?legTwist=braced` (off by default): the legs' own resistance to the twist from the
@@ -39,7 +39,8 @@ Capture quantities are in the deck's frame across the felt vertical, as `HumanBa
 | fell inside the steer (tS ≤ 2.0) / after | 1 / 14 | 12 / 7 | 12 / 8 |
 | fall time, median | 2.95 s | 1.88 s | 1.90 s |
 
-The knees' and the grip's margins never end a fall. The capture point ends nearly all of them, into the turn.
+The knees' margin is the least at no fall and the grip's at one; neither test can end a ride. The capture point ends
+nearly all of them, into the turn, and the posture backstop the rest.
 
 ### 1.2 The bar over the second before the fall (median; under 0.3 of n)
 
@@ -103,16 +104,16 @@ ways. "Inside" = balance falls by tS 2.0. Each line and prediction was registere
 | CF1 depth 0.25 m | 15 (1/14), 7 | 17 (11/6), 6, 1 | 21 (10/11), 2, 3 | +0.00 / +1.37 / +7.93 (20/14/9) | 1 / 1 / 1 | lower falls more |
 | CF2 knees at tall's strength | 15 (1/14), 7 | 19 (12/7), 5, 0 | 20 (12/8), 4, 0 | +0.00 / +0.00 / +0.00 (20/16/11) | 1 / 1 / 1 | lower falls more |
 | CF3 delay 67 ms (3.6h) | 13 (0/13), 9 | 6 (0/6), 18, 0 | 13 (1/12), 11, 0 | -1.23 / +1.96 / +0.10 (18/16/11) | 1 / 1 / 1 | reverses |
+| CF4 legs' spring 20 → 10 kN/m | 16 (1/15), 6 | 18 (13/5), 6, 1 | 21 (10/11), 2, 2 | -0.35 / +0.83 / +14.77 (17/14/6) | 1 / 1 / 1 | lower falls more |
 | CF5 yaw split at tall's | 15 (1/14), 7 | 14 (10/4), 10, 0 | 15 (3/12), 8, 1 | -0.15 / +0.38 / +0.25 (20/16/11) | 1 / 1 / 1 | reverses |
 | CF6 knee drop to the tuck | 14 (1/13), 8 | 20 (10/10), 4, 1 | 20 (12/8), 4, 0 | -0.94 / -0.03 / +0.00 (19/14/11) | 1 / 1 / 1 | lower falls more |
 | CF7 no knee drop | 13 (3/10), 9 | 15 (12/3), 9, 0 | 21 (11/10), 3, 1 | -2.90 / +0.01 / +0.59 (17/16/10) | 1 / 1 / 1 | lower falls more |
 | CF8 twist damping 3 → 12 | 14 (0/14), 8 | 7 (0/7), 17, 0 | 10 (1/9), 14, 0 | -2.05 / +1.72 / -0.15 (19/16/11) | 1 / 1 / 1 | reverses |
 | CF9 ankle damping 80 → 160 | 12 (0/12), 10 | 8 (4/4), 16, 0 | 13 (5/8), 11, 0 | -10.15 / +0.93 / -0.60 (20/16/10) | 1 / 1 / 1 | lower falls more |
-| CF4 legs' spring 20 → 10 kN/m | [CF4] |
 
 The CF3 row is 3.6h's rows (`36h/scr/R`, its off rows equal to today's on 144 of 144 rides' physics fields), labelled
-by its own address; its lasting tall ride lost is s3 w7 right. "Lasting rides lost" counts any fall (one whitewater in
-CF1, CF5 and CF7's Crouch).
+by its own address; its lasting tall ride lost is s3 w7 right. "Lasting rides lost" counts any fall: s3 w3 Crouch left
+falls to whitewater in CF1, CF4 and CF5 (and in `chain`, §5); the rest are balance falls.
 
 **Each against its registered line** (does this factor make lower more stable than tall?):
 
@@ -121,7 +122,7 @@ CF1, CF5 and CF7's Crouch).
 | CF1 depth | does not carry | Compress −2, Crouch +1; a held 0.25 m crouch falls inside the steer as Compress does |
 | CF2 knees | does not carry | the same 15 / 19 / 20 |
 | CF3 delay | **reverses** | 13 / 6 / 13; no deep fall inside the steer but one |
-| CF4 legs | [CF4V] | [CF4W] |
+| CF4 legs | does not carry | 16 / 18 / 21 |
 | CF5 split | **reverses** | 15 / 14 / 15; the tuck's falls inside the steer 12 → 3 |
 | CF6 stroke | does not carry | 14 / 20 / 20 |
 | CF7 no drop | partly | Compress 19 → 15 (its falls after the steer); tall still holds the steer without its drop |
@@ -166,6 +167,9 @@ CF1, CF5 and CF7's Crouch).
 - **CF2, the knees as strong at every depth as standing tall (`kneeAt=0.705`, 3.0 body weights).** 15 / 19 / 20 balance
   falls, the same rides (the paired heading moves on 8, 2 and 2 rides, by nothing at the median). The knees' strength cap
   hardly binds in these turns: **not the cause** (prediction held).
+- **CF4, softer legs (`knee=0.5`: the axial spring 20 → 10 kN/m, the damping at the same ratio).** 16 / 18 / 21, the
+  swing unchanged (1.02, 1.11): **not the cause** (prediction held). The legs' vertical suspension does not reach the
+  deep swing, as 3.6c found for its frequency.
 
 ## 3. The sources (Q4)
 
@@ -195,7 +199,7 @@ stance:** a 65° knee bend recovers worse than a slight one, and real surfers do
 
 ### 4.1 The causes, ranked by the evidence
 
-1. **The hips' twist joint has almost no zero-delay damping, so the balance loop's own oscillation reaches the board
+1. **The hips' twist joint has little zero-delay damping, so the balance loop's own oscillation reaches the board
    unchecked; the deep stances make that oscillation bigger.** The deep falls are the balance loop's 2.5–3 Hz yaw–roll
    swing (3.6c), grown inside the steer and thrown into the turn through the feet (§1). The twist joint between the upper
    body and the board, through which the swing's energy reaches the board's yaw (3.6c), has a passive 20 N·m/rad and
@@ -221,7 +225,7 @@ stance:** a 65° knee bend recovers worse than a slight one, and real surfers do
 
 **In one line:** the game's lower stances fall more in a turn because the balance loop's delayed wobble, which a lower,
 faster body feeds more strongly and whose twist turns a lighter board, reaches the board through a hip joint that has
-almost no immediate damping; a real surfer's bent, planted legs hold and damp that twist at once.
+little immediate damping; a real surfer's bent, planted legs hold and damp that twist at once.
 
 ### 4.2 The proposed physics fix, and what needs his ruling
 
@@ -298,7 +302,7 @@ today; its cause is reported by the full report below.
   board more.
 - **What a real surfer has that the game does not.** His bent legs stand on the board. When his hips twist, his legs must
   bend to follow, and they resist and soak up the twist at once, with no delay. The lower he is, the more they hold. In
-  the game the hips twist on a weak spring with almost no damping (the spine's numbers), the same at every depth.
+  the game the hips twist on a weak spring with little damping (the spine's numbers), the same at every depth.
 - **The test.** With more damping in the hips' twist, only in the body, the deep falls in the turn almost all go:
   Compress 19 → 7, Crouch 20 → 10, and the turn is as fast as today. Lower is then steadier than tall, as in real surfing.
 - **The physical version.** I built the legs' own resistance from the game's ankle (`?legTwist`, off by default).
@@ -319,7 +323,8 @@ today; its cause is reported by the full report below.
    capture point nearer the feet than tall's on the same wave; then, in the traced falls (s3 w7 and s2 w10, Compress and
    Crouch), the board's yaw rate swings by 290–350 deg/s inside 0.2 s and throws the body over the inside rail. The swing over the steer is 1.7× tall's in both deep stances (paired,
    23 and 20 of 24 waves), and the same twist torque yaws the deep board 21–30 % more.
-3. **The knees, the grip and the stroke are not it.** The knees' and the grip's margins end no fall; the knees at tall's
+3. **The knees, the grip and the stroke are not it.** The knees' margin is the least at no fall and the grip's at one (a
+   Compress fall); the capture point or the posture backstop ends every one; the knees at tall's
    strength change nothing (CF2); giving Compress 0.10 m more stroke changes nothing (CF6); a moderate held crouch
    (0.25 m) falls inside the steer as Compress does (CF1).
 4. **Standing tall's 0.27 m knee drop is not what keeps tall up** (CF7: without it tall still falls inside the steer on 3
@@ -351,14 +356,14 @@ today; its cause is reported by the full report below.
 | run | predicted | result | |
 | --- | --- | --- | --- |
 | CF1 depth 0.25 | Compress 15–18, Crouch 15–18; no reversal | Compress 17, Crouch 21; no reversal | half (Crouch missed) |
-| CF2 knees | within ±2 everywhere; does not carry | [CF2] | |
+| CF2 knees | within ±2 everywhere; does not carry | 15 / 19 / 20, the same rides | held |
 | CF3 delay (known) | Compress 6, Crouch 13, tall 13; reverses for Compress | 6 / 13 / 13; reverses (Crouch ties tall) | held |
-| CF4 legs | within ±3; does not carry | [CF4] | |
+| CF4 legs | within ±3; does not carry | 16 / 18 / 21 | held |
 | CF5 split | deep down by 3–6 each, tall ±2; partly | Compress −5, Crouch −5, tall 0; the order reverses | held (and more: it reverses) |
 | CF6 stroke | Compress inside ≤ 8; tall ±3; Crouch unchanged; partly | Compress inside 10 (total 20); tall 14; Crouch identical | **refuted** for Compress |
 | CF7 no drop | tall inside ≥ 6, its balance falls ≥ 18; deep ±2 | tall inside 3, balance 13; Compress 15, Crouch 21 | **refuted** (tall's drop is not what holds it) |
 | fix `chain` | Compress 13–17, Crouch 12–16, tall ±2, H −1 to −3°; misses line 1 | Compress 14, Crouch 11, tall 14; H +0.9 / −1.9 / −9.0 (tall) | Crouch better than predicted; tall's turn cost not predicted |
-| fix `braced` | Compress 8–11, Crouch 7–10, tall's turn −5 to −9°, Compress H ≥ 0, Crouch −2 to +1 | [BRACED] | |
+| fix `braced` | Compress 8–11, Crouch 7–10, tall's turn −5 to −9°, Compress H ≥ 0, Crouch −2 to +1 | Compress 9, Crouch 6, tall 13; H −0.8 / −5.4 / −0.7 (tall) | falls held (Crouch better); the turn: Compress and Crouch worse, tall better than predicted |
 | CF8, CF9 | registered without a numeric prediction (optional, "if the evidence points at zero-delay impedance") | CF8 19 → 7 / 20 → 10; CF9 19 → 8 / 20 → 13 | — |
 
 ## 9. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
@@ -375,12 +380,36 @@ today; its cause is reported by the full report below.
    3 N·m·s/rad at every depth (the trunk's axial, Kosmopoulos 2012, a source this round could not verify), and the deep
    stances put more of the body on the twist (the tuck: 2.44 kg·m² on the twist, 0.86 with the board, against tall's
    1.44 and 1.37), so the same twist torque yaws the deep board 21–30 % more.
-4. **A switch note beside 8**: "`?legTwist=chain` (3.8a, off by default): the planted legs resist the hips' twist — the
-   ankles' passive spring and damper through (0.085 m / the hip-to-ankle length)², 11.6 / 35 / 89 N·m/rad and
-   1.2 / 3.5 / 8.9 N·m·s/rad more standing tall, in Compress and in the tuck." Described as a switch until he accepts it.
+4. **A switch note beside 8**: "`?legTwist=chain|braced` (3.8a, off by default): the planted legs resist the hips'
+   twist — the ankles' passive spring through (0.085 m / the hip-to-ankle length)², 11.6 / 35 / 89 N·m/rad more standing
+   tall, in Compress and in the tuck, with damping at the ankle's 0.1 s (`chain`) or the braced 0.3 s (`braced`: 3.5 /
+   10.6 / 26.7 N·m·s/rad). With `braced` the bots' Big turns fall 13 / 9 / 6 (tall / Compress / Crouch) against
+   15 / 19 / 20, the deep turn 0.8° and 5.4° slower by 2.5 s." Described as a switch until he accepts it.
 5. **"The delay is the same" (in "What real surfers do differently")**: add that the delay costs a lower body more
    (critical delay about √2·√(l/g): 0.41, 0.33 and 0.29 s for 0.84, 0.55 and 0.40 m), and that a 67 ms rider removes
    the deep falls inside the steer (3.6h's rows), but the sources put leg postural responses at 73–110 ms.
+6. **"What to change"**: a new option line, "E. The body's twist carries the legs' impedance (3.8a)", with 3.8a's
+   result and its open number (the twist's damping), beside B–D.
+
+## 10. Controls (Q6)
+
+| control | result |
+| --- | --- |
+| `./node_modules/.bin/tsc -b` | clean (on the final code) |
+| The gain lock, `vitest run src/physics/stabilityGains` | 5 of 5; `git diff d77a7256 -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` empty |
+| The touched suites (`PhysicalMode.test.ts`, `RideSession*`, `threeFlow*`, `lowerStance`, `SurfZoneRunner.test.ts`) | 6 files, 212 of 212 |
+| The switch's own test (`lowerStance.test.ts`) | 4 of 4: only `chain` and `braced` are read; absent, a flat-water Compress ride is frame-identical to the option left undefined, and the chain's read-out stays 0; on, the ride differs and the added stiffness is 9–14 N·m/rad standing tall and 70–110 in the tuck; every knob at its identity by default |
+| The knobs at identity (this branch's counterfactual bundle, `2d24a3ec`, no knob) | Canyon Big seeds 1–3: 144 of 144 shared rides equal to 3.6z's rows in every f, o and w field (79,111 rows) |
+| The labeller (`stability-report.mjs --mode full --only big --reuse`) | 3.6j's labels reproduced on 252 of 252 rides (fall, time, cause); today's control 144 of 144 |
+| The switch off: the full report (`--mode full --jobs 3`, `&cueLater=on&plantFloor=6`, bundles from `d0cab5d7`, whose `src` is the final code's) | [FULLOFF] |
+| … its test-wave rides against `baseline-quick.json` (the quick report's 27 processes) | [QUICKOFF] |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, the final code) | [BYTE] |
+| The switch on: the full report with `&legTwist=braced` | §5.1 |
+
+**A run thrown away, and why.** The first switch-on full report (21:42 UTC) rode a report bundle built at 20:57, before
+`braced` existed: every process printed `legTwist` asked `braced`, built `null`, so it was riding the switch off. The
+build print-back caught it; both reports were stopped and rerun from bundles built on the final code (22:11 UTC). Its
+files are kept as `full-on-stale/` and `full-off-stale/` and nothing is read from them.
 
 ## 11. What is not done
 
