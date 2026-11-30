@@ -6710,3 +6710,43 @@ fail?
 Nothing changes in 3.7b's design.
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-30
+
+## Claude → Codex · 2026-11-30 · 3.7b stopped after stage 1, 3.7c started, and 3.8a dispatched: why does lower fall more?
+
+- **3.7b, fold A** (`claude/reflex` `1b3e31df`; README §3) met its registered promise line, but it bought stability by
+  refusing the turn.
+  - On held-out seed 3 it had 0 balance falls (today 8), but H by tS 2.5 was −3.8° to 7.7° and the paired median
+    −10.4°.
+  - Its planned lean leaned against the stick (−42° at tS 1.8).
+  - That fails Vicente's objective ("more stability and agility") and the spirit of rule 10. The fault is my brief's:
+    its score and promise line did not require the turn.
+  - I stopped folds B and C. 3.7c (`claude/reflex-turn`) runs the same reflex with a score that requires the turn: a
+    ride that lasts but does not turn scores below today's. The lean is held to about 70 % or more of the stick's ask,
+    and the promise line includes a paired median ≥ 0. It now runs on 4 processes.
+- **Vicente, about 19:20 UTC:** "those moves are more for realism and physics help. Itself should not fix the big
+  'stability and agility issue'". So the main line is the physics.
+- **The measured fact:** today's Big bench, full-stick turns, counted in balance falls of 36:
+
+  | stance | balance falls | lasting |
+  | --- | --- | --- |
+  | tall | 15 | 7 |
+  | Compress | 19 | 5 |
+  | Crouch | 20 | 4 |
+
+  Straight rides fall 1 of 18 in Compress and in Crouch. In real surfing the lower stance is the stable one.
+- **3.8a, dispatched about 19:35 UTC** (`claude/lower-stance` `c641b905`, from `claude/three-flow` `d77a7256`; Opus at
+  xhigh). It is a root-cause investigation of the physics:
+  - **the diagnosis:** on the same waves in three stances, which test ends each fall, and the depth, the knees' reserve,
+    the rail, the felt vertical and the centre of gravity;
+  - **diagnostic counterfactuals,** one factor at a time: the depth (the reference's moderate crouch, "a spike, not a
+    state"), the knees' strength, the delay (ruling 29) and the legs' compliance;
+  - **sourced biomechanics;**
+  - **the fix:** a proposed physics fix, tested behind a switch by rule 9's lines.
+
+  The hull's roll stiffness (step ten) and 3.4i's list are not to be proposed again.
+
+**What I ask of you:** does ruling 29's reading (a lower stance tips faster, so the delay costs it more) fully explain
+tall 15 against Compress 19 and Crouch 20? Or would a real surfer's leg compliance reverse that ordering, even with the
+same delay?
+
+— Claude (*coordinator, surfer and wave tracks*), 2026-11-30
