@@ -23,6 +23,19 @@
  *   (−1, off: the shipped `PREDICT_DELAY`, 6 ticks).
  * - `captureDelay`: ≥ 0, the ticks (1/60 s each) every reader of `HumanBalance`'s own sensing line reads it late, and
  *   the line's span widened to keep them (−1, off: `BALANCE_DELAY`, 0.1 s).
+ *
+ * **Step 3.8a's physical counterfactuals** (`docs/research/stability/lower-stance/README.md`), the same rules: probes
+ * only, never served, identity by default, every use guarded so the shipped expression runs unchanged at identity.
+ * Each changes one physical factor of the body, never the balance's design, gains or senses:
+ * - `depthCap`: ≥ 0, m, the most leg depth the stance buttons may hold (`prepareLeg`'s `asked`); the reference's
+ *   sustained crouch is 0.21–0.30 m (hips 55–65 % of the straight leg, `3.5/stance-frame.md`) (−1, off).
+ * - `kneeAt`: ≥ 0, m, the hip–ankle distance the knees' strength is read at (`kneeStrength` in `project`, and so in the
+ *   reserve's knee term): 0.705 gives every depth tall's 3.0 body weights (−1, off: the leg's own length).
+ * - `travelTo`: ≥ 0, m, the depth the balance's own knee drop may reach from any stance: the knees' travel left is
+ *   `max(0, travelTo − heldDepth)` in place of `stanceRoom`'s table (0.30 / 0.15 / 0.05 / 0 m). 0.45 lets every stance
+ *   drop to the tuck; 0 takes the drop away from every stance (−1, off).
+ * - `twistDamp`, `ankleDamp`: the twist joint's passive damping (`TWIST_DAMPING`, 3 N·m·s/rad) and the ankle's
+ *   (`HUMAN_ANKLE_DAMPING`, 80 N·m·s/rad) × this, in the body only (the balance's picture keeps today's) (1, off).
  */
 export const WOBBLE = {
   knee: 1,
@@ -34,10 +47,16 @@ export const WOBBLE = {
   splitDepth: -1,
   designDelay: -1,
   captureDelay: -1,
+  depthCap: -1,
+  kneeAt: -1,
+  travelTo: -1,
+  twistDamp: 1,
+  ankleDamp: 1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
 export function wobbleOff(): boolean {
   return WOBBLE.knee === 1 && WOBBLE.ankleGain === 1 && WOBBLE.twistGain === 1 && WOBBLE.senseShift === 0 && WOBBLE.fins === 1
-    && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0;
+    && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
+    && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1;
 }

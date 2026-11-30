@@ -4205,7 +4205,7 @@ export class AttachedRider {
     const ankleShare = Math.max(-HIP_SHARE * ANKLE_REST_RANGE, Math.min(HIP_SHARE * ANKLE_REST_RANGE, lean));
     this.humanSwingStep(h, -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human), stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
-    this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + HUMAN_ANKLE_DAMPING) * relative, this.bank.angle - roll);
+    this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp)) * relative, this.bank.angle - roll);
   }
 
   /**
@@ -4355,7 +4355,7 @@ export class AttachedRider {
     const ankleShare = Math.max(-HIP_SHARE * ANKLE_REST_RANGE, Math.min(HIP_SHARE * ANKLE_REST_RANGE, lean));
     this.humanSwingStep(h, -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human), stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
-    this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + HUMAN_ANKLE_DAMPING) * relative, this.bank.angle - roll);
+    this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp)) * relative, this.bank.angle - roll);
     tb.active += (this.heldTwist - tb.active) * (1 - Math.exp(-h / MOTOR_LAG));
   }
 
@@ -4895,11 +4895,15 @@ export class AttachedRider {
     if (flexing) this.fromFlex = true;
     else if (held > 0) this.fromFlex = false;
     let asked = -(flexing ? flex : held) * CROUCH_DEPTH;
+    // Step 3.8a's diagnostic knob (`wobbleKnobs.ts`, `depthCap`; off by default, read by no address).
+    if (WOBBLE.depthCap >= 0) asked = Math.max(asked, -WOBBLE.depthCap);
     // The new surfer standing (step 3.2): the stance held keys the balance's room; the balance's own knee drop
     // (`HumanBalance.strategies`) lowers the leg's rest within that stance's travel, at the crouch's pace.
     if (this.freeBody) {
       this.heldDepth = -asked;
       const room = stanceRoom(this.heldDepth, this.stanceReach);
+      // Step 3.8a's diagnostic knob (`travelTo`; off by default, read by no address): the knee drop's reach.
+      if (WOBBLE.travelTo >= 0) room.kneeTravel = Math.max(0, WOBBLE.travelTo - this.heldDepth);
       // The hip near its range: across (the swing) or in pitch (`StandingBody`'s hip), whichever is nearer.
       this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room);
       // `kneeRoom: 'achieved'` (step 3.3f, opt-in): the knees' travel left is read at the depth the leg has actually
@@ -5326,7 +5330,8 @@ export class AttachedRider {
     const h = this.substep;
     const over = Math.abs(tb.angle) - TWIST_BODY_RANGE;
     const stiffness = this.twistStiffness + (over > 0 ? TWIST_STOP : 0);
-    const damping = this.twistDamping + (over > 0 ? TWIST_STOP_DAMPING : 0);
+    // Step 3.8a's diagnostic knob (`twistDamp`; identity by default, read by no address): the body's damping only.
+    const damping = (WOBBLE.twistDamp === 1 ? this.twistDamping : this.twistDamping * WOBBLE.twistDamp) + (over > 0 ? TWIST_STOP_DAMPING : 0);
     const alpha = h * (stiffness * h + damping);
     const beta = (upper * alpha) / (upper + alpha);
     const gain = upper / (upper + alpha);
@@ -5411,7 +5416,8 @@ export class AttachedRider {
     // Landing, the bank's unknown is held at nothing: the body is carried upright.
     // The new surfer standing: its own ankle across (`humanBank`).
     const ankleK = free ? HUMAN_ANKLE_STIFFNESS : ANKLE_STIFFNESS;
-    const ankleC = free ? HUMAN_ANKLE_DAMPING : ANKLE_DAMPING;
+    // Step 3.8a's diagnostic knob (`ankleDamp`; identity by default, read by no address).
+    const ankleC = free ? (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp) : ANKLE_DAMPING;
     system[7 * N + 7] += this.banking ? m + (h * (ankleK * h + ankleC)) / (length * length) : 1;
     // The momentum the constraint must supply: v_rider' = v' + w' x carried + drive + up s'' + across u'.
     const mismatch = cross(this.boardSpin, b, this.scratch).add(this.boardVelocity).add(this.drive)
@@ -6088,7 +6094,8 @@ export class AttachedRider {
       return out.set(0, 0, 0);
     }
     // The new surfer standing: the knees' strength (`kneeStrength`) at the leg's length now, in MAX_LOAD's place.
-    const cap = (this.freeBody ? kneeStrength(this.parts[1] - this.base.y + this.leg.extension - ANKLE_HEIGHT) : MAX_LOAD * this.mass * WATER.gravity) * h;
+    // Step 3.8a's diagnostic knob (`wobbleKnobs.ts`, `kneeAt`; off by default, read by no address).
+    const cap = (this.freeBody ? kneeStrength(WOBBLE.kneeAt < 0 ? this.parts[1] - this.base.y + this.leg.extension - ANKLE_HEIGHT : WOBBLE.kneeAt) : MAX_LOAD * this.mass * WATER.gravity) * h;
     const normal = Math.min(j.y, cap);
     let limit: ContactLimit = j.y > cap ? 'impact' : 'none';
     // Centre of pressure where the line of action meets the deck, kept inside the support.
