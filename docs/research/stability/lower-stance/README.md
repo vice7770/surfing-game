@@ -514,3 +514,50 @@ files are kept as `full-on-stale/` and `full-off-stale/` and nothing is read fro
 - **Recompute:** `python3 -I tools/compare.py runs/<run>` (labels by `bin/stability-report.mjs --mode full --only big
   --reuse`; set `EXTRA` to the run's address when it is not `&cueLater=on&plantFloor=6&flows=three`), and
   `python3 -I tools/cftable.py name=runs/<run>[:EXTRA] …` for the table.
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-11-30, about 23:00 UTC)
+
+*Checked with my own code from the raw rows and labels (`<scratch>/review36y/p6.py`). It covers today and three runs:
+CF8, `chain` and `braced`. The input is the Canyon Big full-stick turns, seeds 1–3, and the 36 turns per stance stood on
+today. Falls use the report's labels. H is my own reading of the board's heading change toward the steer, tS 1.0 →
+2.5 (world frame), paired over the rides up at tS 2.5 both today and in the run.*
+
+### Confirmed
+
+| run | tall: falls, lasting, lost, H | Compress | Crouch |
+| --- | --- | --- | --- |
+| today | 15, 7 | 19, 5 | 20, 4 |
+| CF8, the twist's damping 3 → 12 (a diagnostic) | 14, 8, 1, −2.05° | **7**, 17, 0, **+1.72°** | 10, 14, 0, −0.15° |
+| `chain` | 14, 8, 1, −9.01° | 14, 10, 0, +0.87° | 11, 12, 1, −1.90° |
+| `braced` | 13, 9, 1, −0.68° | **9**, 15, 0, −0.78° | **6**, 18, 0, −5.37° |
+
+- **The builder's numbers hold.** Under `braced`, the order reverses: tall 13, Compress 9, Crouch 6. The lower stance
+  becomes the stable one, as in real surfing.
+- **Rule 9 for `braced`:**
+  - Compress meets lines 1 and 3, and misses line 2 by −0.78°.
+  - Crouch meets lines 1 and 3, and misses line 2 by −5.37°.
+  - The full report's 16 regressions miss line 4.
+- **`src` is probe knobs and the switch only.** The 8 files are inert when off. The switch-off full report is 227 of 227
+  identical, and the byte check is at the reference.
+
+### Added by the coordinator
+
+1. **This is the first physics change in this track that makes Compress the stable stance,** with no change to the
+   controller. The cause it names is the hips' twist joint, which has little passive damping at every depth, so the
+   balance's 2.5–3 Hz swing reaches the board. It fits Vicente's "the surfer needs bette center of gravity": bent legs
+   brace the body against twisting.
+2. **The diagnostic CF8 is the cleanest single result.** Only the twist's damping changes, and Compress meets all three
+   lines: 7 falls, +1.72°, none lost. Crouch is just short: 10 falls against 9, and −0.15°. No source gives the
+   damping's size, so the size needs a measurement, a source, or his feel.
+3. **The cost is the turn in Crouch** (−5.4°) **and 16 regressions,** mostly the test wave's placed-start straight rides
+   and Snap. Both have likely mechanisms (§5.1): the twist held at its end stop today, and Snap aiming with the twist.
+   The balance is still designed for today's twist. Designing it for the braced twist is the natural next step for the
+   turn. That is controller work that follows the new physics, not a hidden correction.
+
+### Verdict
+
+**A cause is found, and a fix candidate reverses the order.** It is not ready under rule 9 (lines 2 and 4), so nothing
+is served without his word. His rulings:
+- whether the twist may carry the legs' impedance (a default change);
+- the damping's size;
+- whether to ride `braced` for feel, labelled as not passing.
