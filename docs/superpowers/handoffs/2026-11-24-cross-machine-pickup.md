@@ -4,6 +4,12 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-11-30, about 21:05 UTC.**
+  - **3.7c is done and reviewed: "not with this reflex"** (`claude/reflex-turn` `1e725312`; the review is README §11, `60454744`).
+    - **Fold A on seed 3, the reflex with the turn required:** 3 balance falls against today's 8, none lost, but the paired turn median is −5.19°.
+    - **It rescues the early falls with real turns** (13–28°, three last), but turns less where today already turns.
+    - **3.7b is closed** (`claude/reflex` `5ea4b5fc`).
+    - **No further reflex round** is planned. The main line is 3.8a.
 - **Status, 2026-11-30, about 19:25 UTC.**
   - **3.8a is running: why does a lower stance fall more in a turn?** It was dispatched at about 19:23 UTC on his "Yes, start it". The branch is `claude/lower-stance`, with the brief at `c641b905`. Opus runs it at xhigh, on up to 4 processes.
     - **His words:**
@@ -664,7 +670,8 @@ Also open:
 | `claude/turn-search` | `ac4a4433` | 3.6x, done and reviewed: is there a planned turn this body can make? Possible in Compress (a plan in 6 of 6 falling cases), but the plan must adapt to the wave (one plan per side: falls 19 → 10 against 9, −3.56°, 2 lasting rides lost). Probe-only hook; the coordinator's review is README §11; from `a9460d3b` |
 | `claude/plan-library` | `f0cec19e` | 3.6y, done and reviewed: "transfers, not chosen". There are 23 kept plans; the oracle passes rule 9's first three lines and the chooser at the stick does not. The coordinator's review is README §13. From `e0947722`, with no `src` change. |
 | `claude/look-ahead` | `4472e383` | 3.7a, done and reviewed: "still not chosen". The pick at the stick, with the face ahead and a vote learned from 3.6y's matrix, lasts on 11 of 24 against about 5 by chance, but fails rule 9's lines 1 and 3. The coordinator's review is README §13. From `f0cec19e`, with no `src` change. |
-| `claude/reflex` | `95023ad7` | 3.7b, stopped after stage 1: fold A was stable by refusing the turn. 3.7c continues on `claude/reflex-turn`. The brief was `e0115406`. |
+| `claude/reflex` | `5ea4b5fc` | 3.7b, closed after stage 1: fold A was stable by refusing the turn. |
+| `claude/reflex-turn` | `60454744` | 3.7c, done and reviewed: "not with this reflex". With the turn required, fold A rescues the early falls with real turns but slows the good rides (paired −5.19°). The probe-only posture channels are inert when off. |
 | `claude/lower-stance` | `c641b905` | 3.8a, running: why does a lower stance fall more in a turn? A physics root-cause round. The brief is here, from `claude/three-flow` `d77a7256`. |
 | `claude/three-flow` | `d77a7256` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
