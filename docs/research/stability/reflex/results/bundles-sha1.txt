@@ -1,0 +1,10 @@
+# before amendment 1 (src as e0947722), 08:42 UTC
+5cfc032ef19cb3e3d9f6cc8be68ed85b372cf8b1  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/bin/stability-report.mjs
+3636a5fcde6f5578e2b6588f4deb2c02769f0060  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/bin/stability-ride.mjs
+9ee8675b94f59d74c5739e00d7054126fd2787be  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/bin/m1-cpu-bench.mjs
+64081994c9389906187940386d8bf48ae360991a  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/byte/bench.mjs
+# with amendment 1's hook (the posture channels), 09:19 UTC
+5cfc032ef19cb3e3d9f6cc8be68ed85b372cf8b1  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/bin/stability-report.mjs
+ba0fdb61eef812e1bf848c616ea9403c4e66d28b  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/bin/stability-ride.mjs
+2eee8e19cf239b41c4001d0dd1e5cd9ed0142508  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/bin/m1-cpu-bench.mjs
+a1e52a24d4d5518ca512e176e45f25ae35215e10  /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/37b/byte/bench.mjs

@@ -18,6 +18,15 @@
  *
  * No address builds one: only a probe sets `AttachedRider.plannedTurn`. With none, or with every value 0, the rider adds
  * nothing anywhere, bit for bit.
+ *
+ * **Step 3.7b (amendment 1): two posture channels**, for a probe only, when the plan carries `PLAN_VALUES_POSTURE` values:
+ *   4. the legs' depth (m, + deeper): taken off the leg's rest target the stance sets (`AttachedRider.flexStep`), the
+ *      total kept between the riding stance (or today's target, if taller) and Compress's depth CROUCH_DEPTH (or today's
+ *      target, if deeper); the leg's own speed and acceleration limits and the knees' strength carry it;
+ *   5. the hips' fore-aft (a share of the trim's range, + forward, − back over the tail): added to the trim's pressure
+ *      target along the board (`copTarget.z`, which the body's pitch ankle and the hip in pitch hold), the total kept
+ *      within the trim's own range ±TRIM_PRESSURE of the feet's half-span (or today's target, if further).
+ * Neither is multiplied by the stick's side. A 16-value plan has neither, as before.
  */
 
 /** Seconds between knots. */
@@ -35,21 +44,29 @@ export const PLAN_VALUES = PLAN_CHANNELS.length * PLAN_FREE;
  * The values are `AttachedRider`'s own constants of those names (`plannedTurn.test.ts` reads them from its source).
  */
 export const PLAN_BOUNDS = [0.25, 100, (50 * Math.PI) / 180, 0.87] as const;
+/** Step 3.7b: the posture channels (4, 5), their bounds (CROUCH_DEPTH, m; the trim's full share), and the plan's size with them. */
+export const PLAN_POSTURE_CHANNELS = ['depth', 'foreAft'] as const;
+export const PLAN_POSTURE_BOUNDS = [0.3, 1] as const;
+export const PLAN_BOUNDS_ALL = [...PLAN_BOUNDS, ...PLAN_POSTURE_BOUNDS] as const;
+export const PLAN_VALUES_POSTURE = PLAN_BOUNDS_ALL.length * PLAN_FREE;
 
 export class PlannedTurn {
   /** The values, channel-major (`[channel × PLAN_FREE + knot]`), toward the steer, each within its bound. */
   readonly values: Float64Array;
+  /** Step 3.7b: the plan's channels, 4, or 6 with the posture's. */
+  readonly channels: number;
   /** Control ticks since the stick's first tick (−1 before it), and the stick's side then (±1). Kept by the rider. */
   ticks = -1;
   side = 0;
   /** The part of each channel on the rider's latest tick (toward the steer, before the rider's own clamps; for probes). */
-  readonly now = [0, 0, 0, 0];
+  readonly now = [0, 0, 0, 0, 0, 0];
 
   constructor(values: ArrayLike<number>) {
-    if (values.length !== PLAN_VALUES) throw new Error(`a planned turn takes ${PLAN_VALUES} values, not ${values.length}`);
-    this.values = new Float64Array(PLAN_VALUES);
-    for (let c = 0; c < PLAN_CHANNELS.length; c += 1) {
-      const bound = PLAN_BOUNDS[c];
+    if (values.length !== PLAN_VALUES && values.length !== PLAN_VALUES_POSTURE) throw new Error(`a planned turn takes ${PLAN_VALUES} or ${PLAN_VALUES_POSTURE} values, not ${values.length}`);
+    this.channels = values.length / PLAN_FREE;
+    this.values = new Float64Array(values.length);
+    for (let c = 0; c < this.channels; c += 1) {
+      const bound = PLAN_BOUNDS_ALL[c];
       for (let k = 0; k < PLAN_FREE; k += 1) {
         const v = Number(values[c * PLAN_FREE + k]);
         if (!Number.isFinite(v)) throw new Error('a planned turn takes finite values');
@@ -60,7 +77,7 @@ export class PlannedTurn {
 
   /** The planned part of `channel` at `tau` s after the stick's first tick: linear between the knots, 0 outside (0, PLAN_SPAN). */
   partAt(channel: number, tau: number): number {
-    if (!(tau > 0) || tau >= PLAN_SPAN) return 0;
+    if (!(tau > 0) || tau >= PLAN_SPAN || channel >= this.channels) return 0;
     const x = tau / PLAN_STEP;
     const i = Math.min(PLAN_FREE, Math.floor(x));
     const f = x - i;

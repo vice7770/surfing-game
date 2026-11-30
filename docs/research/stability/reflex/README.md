@@ -1,0 +1,273 @@
+# 3.7b: does a learned reflex carry from wave to wave?
+
+*Surfer-track builder, Claude Opus 5.5, high effort, 2026-11-30. Branch `claude/reflex`, from `e0115406`
+(`claude/look-ahead` `4472e383` plus the coordinator's brief). `BRIEF.md` in this folder is the work order and the
+authority for scope, the folds, the lines and the decision. Vicente's word for it: "continue" (2026-11-30, about 08:35
+UTC), on the recommended option (a): "the feedback follows a lean planned for the turn, with small corrections under it".*
+
+## 0. Pre-registration (committed before any search number exists)
+
+**What had been read.** The brief; `CLAUDE.md`; 3.6x's README §0–§4 (the hook, the score, amendment 5's complete restore,
+Part 2's lockstep `sharedScores`); 3.6y's README §0–§13; 3.7a's README §0–§2 and §13; 3.7a's `search.ts`, `restore.ts`,
+`ident.py`, `twident.py`, `checks.py`, `controls.sh`, `run.sh`, `full.sh`, `tw.sh`; `src/physics/plannedTurn.ts`;
+`AttachedRider.planTick` (:4247) and its call in `predictiveBank` (:4210), `prepareBank`'s `planLeanBound`;
+`PredictiveController.tick` (its prediction `predicted`, its `reference`, the planned commands added before its clamps).
+
+**What had been run before this commit.**
+- The bundles (rolldown 1.2.11, `<scratch>/37b/bin/`): the report's, the ride's, the CPU bench's and the byte check's are
+  byte-identical to 3.7a's (sha1 `5cfc032e`, `3636a5fc`, `9ee8675b`, `64081994`); this round's probe `search.mjs` is new.
+  `git diff e0947722 -- src` is empty; `npx tsc -b` is clean (exit 0).
+- **The byte check** (08:43:53–08:48:41 UTC): snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`, the reference.
+- **Started, not read:** the quick report (`--mode quick --jobs 3`, from 08:43:53 UTC).
+- **One smoke process** of the fold mode (§0.4) on Canyon Big seed 3, waves 3 and 6, λ = 2, one generation, a group of
+  one, to check the machinery (the restore to an earlier wave's placement, the zero reflexes, the exchange) and to time
+  it (§0.9). **Its reflex rides' outcomes are not read and count for nothing.** (Seed 3 is fold A's test seed; nothing of
+  the smoke's planned rides enters any search or line.)
+
+### 0.1 The start
+
+- `src` is 3.6x's, unchanged: `git diff e0947722 -- src` is empty and stays empty. The reflex is a probe object that
+  stands where a planned turn stands (`AttachedRider.plannedTurn`): `planTick` calls its `partAt(channel, τ)` for the four
+  channels in order on every control tick from the stick's first tick past `STEER_DEADBAND`, before that tick's
+  `PredictiveController.tick`, and clamps the totals as for any plan (3.6x §0.1). No bound is widened.
+- His address `?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6`;
+  Canyon Big (Hs 2.4 m, Tp 14 s), organic seeds 1–3; the bench's drive (Compress from tS 0.2, the full stick ±1 from
+  tS 1.0 for 1.0 s, the hold to tS 5.0). tS = s after the first standing frame. H = the board's heading change toward the
+  steer, tS 1.0 → 2.5 (the `o` row's `hdg`, world frame, wrapped, times the side's sign); V = the `f` row's `vW` at tS 2.5.
+- **The cases:** the 36 Big Compress turns of 3.6y and 3.7a, with the coordinator's targets and guards
+  (`results/coordinator-cases.json`, a copy of 3.7a's) and 3.6j's labels (`results/cases-36y.json`). Today: 19 balance
+  falls, 12 wave falls, 5 that last. Seed 1: 7 balance, 4 wave, 1 lasting (w11 right); seed 2: 4 balance, 6 wave, 2 lasting
+  (w6 right, w15 right); **seed 3: 8 balance (w6, w7, w9, w13, both sides), 2 wave (w10), 2 lasting (w3 left and right)**.
+
+### 0.2 The reflex (its exact form, registered before any search number)
+
+**What it reads, on each control tick** — only what the balance controller has then, as its previous tick left it (the
+reflex runs inside `planTick`, before the tick's own update):
+- the controller's prediction of the state now, x̂ (`PredictiveController.predicted`, its own state order), and the
+  reference it aims at, r (`reference.x`);
+- the stick (`steer`): its side s, latched on its first tick past the deadband (`planTick`'s `side`), and its release;
+- the time since the stick, τ (`planTick`'s clock).
+
+**The six inputs** (z_j, rad or rad/s, toward the steer: the controller's signs are the other way to the rider's across,
+so z_j = −s·(x̂_i − r_i)):
+
+| j | input | the state i | why |
+| --- | --- | --- | --- |
+| 1 | `bank` | x̂₂ − r₂, the body's bank against its aim | the fall is the body's lean leaving what the feet can hold |
+| 2 | `bankRate` | x̂₃ − r₃ | its rate: where the lean is going in the next 0.1 s |
+| 3 | `roll` | x̂₀ − r₀, the board's roll (the rail) against its aim | with the bank, the ankle's angle (θ − φ), the feet's limit |
+| 4 | `rollRate` | x̂₁ − r₁ | its rate |
+| 5 | `yawRate` | x̂₄ − r₄, the board's turn rate against its aim | the turn's progress: lets the reflex trade turn for balance |
+| 6 | `twist` | x̂₆ − r₆, the upper body's twist against its aim | the wind-up the two twist channels move |
+
+Left out, with reasons: the slip x̂₅ (3.6s: the aim's slip and yaw rate are one equilibrium; 3.6q: the game's slip is
+0.5–0.7° against an aim of 3–12°, so its error is mostly a standing offset, which the planned part already carries); the
+upper body's yaw rate x̂₇ (with x̂₄ and x̂₆'s rate it repeats the twist); the two lags x̂₈, x̂₉ (the controller's own filtered
+copies of its commands); the estimate's two biases; and the speed, depth and rail (the balance's schedule already blends
+its design on them; a linear term in them is a side-signed offset per speed, which the planned part carries on average).
+Within the 40 values (below), six inputs on four channels is the most the planned part leaves room for.
+
+**How each input is scaled.** scale_j = the RMS of z_j over the window's ticks (below) on **today's no-plan rides of the
+fold's training turns**, pooled over the fold's 24 turns. They are measured in each fold's first pass (§0.4, pass `rec`)
+by zero reflexes ridden beside the controls (frame-identical to them: control 5), and exchanged between the fold's
+processes; a `scales` row records them. Nothing of a test seed enters its fold's scales.
+
+**What it writes** — the parts on 3.6x's four channels (toward the steer, each within its 3.6x bound, PLAN_BOUNDS:
+the ankle's command ±0.25 rad, the twist's command ±100 N·m, the lean asked ±50°, the twist asked ±0.87 rad):
+
+  part_c(τ) = clamp_{±bound_c}( plan_c(τ) + w(τ) · Σ_j G_cj · z_j )
+
+- **The planned part** plan_c(τ): 3.6x's planned turn exactly (`PlannedTurn.partAt`): piecewise linear, knots at τ = 0.4,
+  0.8, 1.2, 1.6 s, zero at 0 and 2.0 s; 16 values = x[0..15] × the channel's bound (channel-major). Shared by all waves.
+- **The feedback part:** a linear map from the six inputs to the four channels; 24 values,
+  G_cj = x[16 + 6c + j] × bound_c / (scale_j × √6). At inputs of one RMS each, uncorrelated, a gain row of unit length
+  gives the channel's bound in RMS, so at σ₀ the feedback's size is comparable to the planned part's.
+- **The window:** from the stick's first tick (τ = 0) to 2.0 s after its release (the first tick with τ > 0 and the stick
+  back within the deadband 0.05); on the bench, tS 1.0 to 4.0. The feedback's weight w = 1, falling straight to 0 over the
+  window's last 0.4 s (so it never steps off). Outside the window every part is 0, and the rider is today's.
+- **Size:** 16 + 24 = **40 values**, x ∈ [−1, 1]⁴⁰ (CMA-ES's box). x = 0 is today's game, bit for bit (control 5).
+- **Physics only (rule 2):** the parts reach the body only through 3.6x's hook (the commands before the controller's
+  clamps; the lean and twist asked within the full stick's ask and the twist's range); every clamp binds the totals as
+  today. The reflex counts, per ride, the ticks on which its own channel clamp binds and on which the rider's lean and
+  twist-asked clamps will bind (a `reflex` object on the `ride` row); the commands' clamps are the `o` rows' `aSat`,
+  `uRaw`/`uA` and `uRawT`/`uT`.
+- **Why this form** (his model (a)): a lean planned for the turn (the planned part, 3.6x's proven form, whose plans 3.6y
+  found to work across waves when well chosen) with small corrections under it computed from what the surfer senses as
+  the turn goes (the feedback part), so a plan need not be chosen at the stick (3.7a). The window runs past the plan's
+  2.0 s to 2.0 s after the release, where 3.6p found the after-steer falls (the swing finishing later).
+
+### 0.3 The probe (`search.ts`, 3.7a's copied; the additions marked `3.7b`)
+
+- `Reflex`: the object of §0.2. On channel 0's call it computes all four parts and returns them in turn; it reads
+  `rider.predictor.predicted`, `.reference.x`, `rider.steer` (and, for its counts only, `leanAsked`, `twistAsked`,
+  `planLeanBound`). Nothing is written but its own fields.
+- `MODE=fold` (§0.4) and `MODE=fold FRESH=on` (the fresh replays, §0.5); `exchange` (3.6x's `sharedScores`, generalised
+  to any vector, so the scales and the scores use one lockstep); `REFLEX=<file>` on the test-wave drive (`planFor`).
+- 3.6x's `stepRide`, score, CMA-ES and rows are unchanged; `stepRide` is copied with the ride's own wave and placement
+  in place of the single-wave constants.
+
+### 0.4 The search: one per fold, CMA-ES in lockstep across processes
+
+- **The folds** (by seed): **A** trains on seeds 1 and 2 (24 turns, 12 waves), is tested on seed 3; **B** trains on seeds
+  1 and 3, tested on seed 2; **C** trains on seeds 2 and 3, tested on seed 1. Generator seeds: A 1, B 2, C 3.
+- **A process** runs one seed's sea once, from the spin-up to its last wave, keeping each of its waves' placements (the
+  export, the turbulence and 3.6x amendment 5's complete record), and serves one or more folds:
+  - **pass `rec`:** on each wave (restored), the two no-plan controls (Compress left and right; their rows in full) and two
+    zero reflexes recording the inputs; then each fold's scales from its members' sums (`exchange`);
+  - **generation g:** on each wave (restored), the two controls and, for each fold, its λ candidates on both sides; a
+    candidate's own score = the sum of 3.6x's score (its §0.4: lasting with the guard 4000 + H + 0.001 R; lasting under
+    the guard 2000 + H + 0.001 R; a fall at tS T, 100 T + R; never stood −1) over this process's cases, each with its own
+    guard; **the fold's score** = the sum over its processes (24 turns), in the members' fixed order, so every member's
+    CMA-ES takes the same update and asks the same next candidates.
+- **CMA-ES:** 3.6x's (Hansen's tutorial, its default constants for n = 40, maximising), over x ∈ [−1, 1]⁴⁰, from the mean 0
+  (today) and the identity covariance; each sample clipped into the box, and the clipped sample both ridden and used.
+- **Each fold's reflex** is its search's best candidate: the highest summed training score, the earlier on a tie. Its
+  rides' rows are written in full when it is found.
+- **The processes** (one seed each; at most 6 of this round at once):
+  - fold A: seed 1 {w6, w8}, {w5, w13}, {w9, w11}; seed 2 {w5, w15}, {w10, w16}, {w6, w12};
+  - folds B and C together (seed 3's waves serve both, so its sea is run once for the two): seed 1 {w6, w8, w9},
+    {w5, w11, w13} (B); seed 2 {w5, w10, w15}, {w6, w12, w16} (C); seed 3 {w3, w9, w10}, {w6, w7, w13} (B and C).
+  Grouped to even out each process's sea and riders (3.6y's per-wave costs).
+- **The pilot:** fold A's first **4 generations at λ = 16, σ₀ = 0.3** (3.6x's; λ = 16 is about CMA-ES's default for
+  n = 40, 4 + ⌊3 ln 40⌋ = 15). Then the processes wait. **An amendment then sets λ, σ₀ and the number of generations from
+  the size and the cost**, before any test-wave number exists. If it keeps λ and σ₀, fold A goes on from its pilot; if not,
+  fold A is restarted and the pilot counts for nothing. Folds B and C take the same settings.
+- **If the whole round would take more than about 12 h at 6 processes,** the generations are cut first, then the
+  training waves per fold, and I say so.
+
+### 0.5 The test rides, the order and the stop line
+
+- **The test rides:** each fold's reflex ridden **fresh** (`FRESH=on`: a new process, its seed's sea from the spin-up to
+  the wave, no restore) on its test seed's 6 waves, both sides: 12 turns per fold, 36 in all, each by a reflex that never
+  trained on its seed. These are the only rides that count for the lines. Each test process also rides the no-plan
+  controls (Compress left, right and straight) and **Compress straight with the reflex**.
+- **Stage 1:** fold A (the pilot fold): train, then the 12 fresh test rides on seed 3.
+- **The registered promise line** (on those 12): **balance falls at most 4** (half of today's 8 on seed 3) **and both
+  rides that last today on seed 3 (s3 w3 left and right) still last.** If fold A meets it, stage 2 runs folds B and C. If
+  not: **stop, "the reflex does not carry"**; folds B and C are not run.
+- **Stage 2:** folds B and C (together, §0.4), then their fresh test rides on seeds 2 and 1.
+
+### 0.6 The lines and the decision (rule 9's first three)
+
+On the 36 turns out of sample (the three test sets), paired with today (3.6j's labels and rows; `results/cases-36y.json`):
+1. **balance falls ≤ 9** (today 19), by 3.6y §0.2's cause rule from each ride's own rows (wave if the case's twin vW at
+   the stand + 0.7 s is missing or under 3.6 m/s; else whitewater if the least froth drag before the escape ≤ −0.1;
+   else balance);
+2. **the paired heading change by tS 2.5** (H reflex − H today) **has a median ≥ 0**, over the rides up at tS 2.5 in both
+   (stood, not off by tS 2.5, H defined); no such pair fails the line;
+3. **no ride that lasts today falls** (#10 s1 w11 right, #16 s2 w6 right, #22 s2 w15 right, #25 s3 w3 left, #26 s3 w3
+   right), by any cause, or fails to last.
+
+**The decision:** **"A reflex carries"** if all three pass; **"Not with this reflex"** otherwise, or if stage 1 stops.
+
+**Beside, deciding nothing:** each fold's training lines in sample (from its best candidate's search rides); the three
+reflexes' values compared (x, and the gains in physical units; the Pearson correlation between folds' x); the test
+wave's four Compress turns (catch and ride, left and right) with fold A's reflex (3.6y's test-wave drive, labelled by
+the report's own `measure`, `calm-turn/measure.sh`); how often each channel's clamp binds; the wave falls; the straight
+rides with the reflex (it must not act: the stick is centred, so `planTick` never latches; each must be frame-identical to
+today's).
+
+### 0.7 The controls (the brief's Q6)
+
+1. **The build:** `git diff e0947722 -- src` empty at every commit; `npx tsc -b` clean.
+2. **The reports:** at the start the quick report (26 of 26 ride lines identical to `baseline-quick.json`) and the byte
+   check at the reference (done, above); before the hand-back the full report (`--mode full --jobs 3`, 227 of 227
+   identical to `baseline-full.json`).
+3. **The no-plan controls:** in every fold process, pass `rec`'s two controls on every wave frame-identical to 3.6j's off
+   rows (`ident.py ctl`), and every generation's controls identical to pass `rec`'s (the `ctl` rows' hashes); in every
+   fresh test process, its three controls frame-identical to 3.6j's. Because every wave of a fold process is restored
+   (to an earlier placement too), this checks the restore on every wave.
+4. **The best reflex replays fresh:** each fold's reflex, replayed fresh on one of its training waves (both sides), is
+   frame-identical to its search rides (`ident.py ride`).
+5. **Zero means today:** in pass `rec`, the zero reflexes on every wave ride as the controls, frame for frame (rows
+   compared without the `rid` tag and the parts' fields, all 0), on every wave of every fold process.
+
+### 0.8 The reader
+
+`rx.py` (this round's code), committed before any test number is read, computes from the raw rows: the identities; the
+scales; each fold's best candidate and its in-sample lines; the promise line; the three lines and the decision; the
+beside items.
+
+### 0.9 The machine and the cost
+
+At most 6 game processes of this round (`node --max-old-space-size=` with `/37b/` in the command; a report counts as its
+3 jobs), a new one only while fewer than 8 run machine-wide (`run.sh`, 3.7a's with this round's paths). Vicente may be
+riding on 5183 or 5184; no other worktree is touched. Raw rows in `<scratch>/37b/`. **Estimated from 3.6y's per-wave
+costs** (a wave's generation with 34 riders: 70–140 s): fold A about 220 s a generation (two waves a process); folds B
+and C about 400 s (seed 3's processes carry 66 riders a wave); so about 10 min of wall time per generation of both
+stages, plus about 2 h of approaches, test rides and reports. The smoke's own timing is in §1.
+
+### 0.10 Predictions (before any search number; low confidence)
+
+1. **The controls hold** (p 0.85; the restore to an earlier placement after the sea has run on is the least sure, p 0.9).
+2. **Training:** fold A's best reflex makes about half of its training balance falls last (11 today on seeds 1 and 2 →
+   about 6), mostly the late ones (s1 w6, s1 w11 left, s2 w6 left, s2 w15 left), and keeps the 3 lasting rides; the
+   early falls (tS < 2.0) and the wave falls mostly stay.
+3. **The promise line** (fold A on seed 3: ≤ 4 balance falls and s3 w3 both lasting): **p 0.25**. Seed 3's falls are
+   early (6 of 8 before tS 2.0) and on waves none of the training seeds has; a reflex that learns to slow the lean on
+   seeds 1 and 2 may keep s3 w3 but leave most of seed 3's early falls.
+4. **The decision: "A reflex carries" p 0.1**; "Not with this reflex" p 0.9 (stage 1 stopping p 0.75 of that).
+5. **The reflex:** the feedback part will grow on the bank and roll rates into the lean asked (lean less while the body
+   is falling in faster than its aim), and the planned part will look like 3.6x Part 2's (the twist's command out at the
+   start); the clamps will bind on the ankle's channel most.
+6. **The folds** (if run) will agree in the feedback's signs on the bank channels more than in the planned part.
+
+### 0.11 Amendment 1 (2026-11-30, 09:10–09:25 UTC): the centre of gravity, two more channels (the coordinator's, before any search number)
+
+**The coordinator's message (09:10 UTC), from Vicente's ride feedback** (about 09:05 UTC): "the balance and wave cutting
+setup still the same issue. Balance seems to be improving but still the surfer needs bette center of gravity, no surfer
+falls on a 2 meter waves while turning to start the wave". The coordinator added two channels for the body's centre of
+gravity (the Kirra reading, handoff L176–190 and `surfer-movement-sources.md` §8: real turns go tall → low → tall, the hips
+back over the tail at the load; the game's Compress is a held crouch with no cycle and no fore-aft shift; rule 5) and
+authorised one `src` change: a probe-only extension of 3.6x's hook, inert when off. **No search number existed** when
+this was registered: the only rides so far are the smoke's (machinery, §1) and the controls.
+
+**The `src` change** (`plannedTurn.ts`, `AttachedRider.ts`; `plannedTurn.test.ts` extended). A plan may now carry 24
+values (6 channels × 4 knots) instead of 16; a 16-value plan is exactly as before.
+- **Channel 4, the legs' depth** (m, + deeper; bound ±0.3 m = `CROUCH_DEPTH`). `planTick` holds the part from its tick
+  (`planDepth`); `flexStep` takes it off the leg's rest target the stance sets:
+  rest′ = clamp(rest − depth, min(rest, −CROUCH_DEPTH), max(rest, 0)),
+  so the total stays between the riding stance (or today's own target, if taller: the projection's rise) and Compress's
+  depth (or today's own target, if deeper: the balance's knee drop). The leg follows rest′ through its own limits as
+  today (`CROUCH_SPEED` 1.5 m/s and `CROUCH_ACCELERATION` down, `EXTEND_ACCELERATION` and `MAX_LEG_SPEED` up, the
+  projection's catch, the feet-only-push rule), and the leg's force is capped by the knees' strength (`kneeStrength`,
+  `KNEE_TORQUE`). `deepest` and `tallest` are computed from rest′ as from rest, so no stop moves.
+- **Channel 5, the hips' fore-aft** (a share of the trim's range, + forward, − back over the tail; bound ±1). **The new
+  rider's fore-aft degree of freedom** is the body's pitch on the board (`StandingBody`): its pitch ankle is held to a
+  reference set by the trim's pressure target along the board (`copTarget.z`; the lean asin(cop / L) off the felt
+  vertical), and the hip in pitch (`HIP_PITCH_TORQUE` 200 N·m, within the stance's hip range) takes what that ankle asks
+  past `HIP_PITCH_SHARE` of the feet's reach. The hip in pitch has no target of its own (it is driven by the ankle's
+  excess and comes back upright), so the fore-aft target is the trim's. `balanceStep` adds the part to it, standing only:
+  copTarget.z′ = clamp(copTarget.z + foreAft × R, ±max(R, |copTarget.z|)), R = `TRIM_PRESSURE` × (front − rear) / 2,
+  the trim's own range (what W/S ask at full). The pitch ankle and the hip in pitch carry it, with their own stiffness,
+  delay, lag and torque limit.
+- **Neither part is multiplied by the stick's side** (depth and fore-aft are the same for a left and a right turn).
+- **Inert when off.** With no plan, or a plan without the posture channels, `planDepth` and `planTrim` stay 0 and neither
+  line runs; with posture values of 0 the parts are 0 and neither line runs. **The unit tests** (`npx vitest run
+  src/physics/plannedTurn`, **7 of 7**, two new): a 24-value plan of zeros rides as today on flat water, every frame and
+  every controller tick's arguments and commands; and a plan with the posture channels at their bounds (deeper and
+  forward; taller and back) leaves today's ride untouched until the stick, moves the leg and the trim after it, and keeps
+  the leg's rest between today's tallest (or 0) and today's deepest (or −0.3 m), and the trim's target within its range.
+  `npx tsc -b` clean; the gain lock `npx vitest run src/physics/stabilityGains` 5 of 5, its file unchanged. The quick
+  report and the byte check with the hook present are §2's.
+- **The brief's Q6, control 1** now reads: `git diff e0947722 -- src` is only this hook's extension (the two files and the
+  test), inert when off.
+
+**The reflex's form, revised (supersedes §0.2's "what it writes" and "size"; the inputs, their scaling and the window
+are unchanged):** six channels, **48 values**.
+
+  part_c(τ) = clamp_{±bound_c}( plan_c(τ) + w(τ) · Σ_j G_cj · z_j ),   c = ankle, twist, lean, twist asked, depth, fore-aft
+
+- **The planned part:** the 24-value planned turn (4 knots per channel as 3.6x's, zero at 0 and 2.0 s), x[0..23] × the
+  channel's bound (±0.25 rad, ±100 N·m, ±50°, ±0.87 rad, ±0.3 m, ±1 trim share).
+- **The feedback part, on four channels: the ankle's command, the lean asked, the depth and the fore-aft**
+  (24 values: G_cj = x[24 + 6k + j] × bound_c / (scale_j × √6), c = [ankle, lean, depth, fore-aft][k]). Why these four:
+  the ankle is the balance's fast actuator across; the lean asked is the aim the corrections sit under (his model);
+  the depth and the fore-aft are his centre of gravity, which this amendment adds so that the body can be lowered,
+  raised or moved back as the turn goes. The twist's command and the twist asked keep a planned part only: in 3.6x and
+  3.6y their one shared use was a time course (the twist's command out at the start), not a correction.
+- **Its counts** add the ticks on which the leg's rest sits at a stop (−0.3 m or 0) and the trim's target at its range
+  while those parts act; the `o` rows of reflex rides add `pD`, `pF` (the posture parts), `lr` (the leg's rest) and `cz`
+  (the trim's target).
+- §0.10's prediction 5 is extended: the depth part will rise during the stick (the tall → low → tall cycle shifted to
+  "less deep while leaning") and the fore-aft part go back; p 0.4.

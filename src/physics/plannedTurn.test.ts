@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AttachedRider, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
 import { PlaneWater } from './PlaneWater';
-import { PLAN_BOUNDS, PLAN_SPAN, PLAN_VALUES, PlannedTurn } from './plannedTurn';
+import { PLAN_BOUNDS, PLAN_BOUNDS_ALL, PLAN_SPAN, PLAN_VALUES, PLAN_VALUES_POSTURE, PlannedTurn } from './plannedTurn';
 import { PredictiveController } from './predictiveBalance';
 
 const STEP = 1 / 60;
@@ -17,7 +17,7 @@ const full = (k: readonly number[]): PlannedTurn => new PlannedTurn(PLAN_BOUNDS.
 interface Tick { args: unknown[]; raw: number[]; sent: number[]; ref: number[]; pred: number[]; limits: { ankle: number | readonly [number, number]; twist: number } }
 
 /** Standing on flat water at 8.5 m/s, settled 0.3 s, then Compress from 0.2 s and the full stick from 1.0 s for 1.0 s. */
-function ride(plan: PlannedTurn | undefined, seconds = 3.2): { frames: number[][]; ticks: Tick[]; rider: AttachedRider } {
+function ride(plan: PlannedTurn | undefined, seconds = 3.2, posture?: number[][]): { frames: number[][]; ticks: Tick[]; rider: AttachedRider } {
   const board = new BoardBody();
   board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 8.5));
   const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS });
@@ -40,6 +40,11 @@ function ride(plan: PlannedTurn | undefined, seconds = 3.2): { frames: number[][
     board.step(STEP, water);
     frames.push([...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(),
       ...rider.position.toArray(), rider.bank.angle, rider.bank.rate, rider.leg.rest, rider.twistBody.angle, rider.twistBody.rate, rider.balanceReserve]);
+    // Step 3.7b: the leg's rest, the trim's target and the trim's range, for the posture channels' clamps.
+    if (posture) {
+      const r = rider as unknown as { feet: { front: number; rear: number }; copTarget: { z: number } };
+      posture.push([rider.leg.rest, r.copTarget.z, (0.2 * (r.feet.front - r.feet.rear)) / 2]);
+    }
   }
   return { frames, ticks, rider };
 }
@@ -129,5 +134,46 @@ describe('step 3.6x: the planned turn (a probe-only hook)', () => {
     const plan = planned.rider.plannedTurn!;
     expect(plan.side).toBe(1);
     expect(plan.ticks).toBe(planned.ticks.length - first + 1);
+  });
+
+  it('step 3.7b: with the two posture channels, a plan of zeros rides as today, bit for bit', () => {
+    const today = ride(undefined);
+    const zeros = ride(new PlannedTurn(new Array(PLAN_VALUES_POSTURE).fill(0)));
+    expect(zeros.frames).toEqual(today.frames);
+    expect(zeros.ticks.map((t) => [t.args, t.sent])).toEqual(today.ticks.map((t) => [t.args, t.sent]));
+    // A 16-value plan has no posture channels; a 24-value plan has them, each clamped to its bound.
+    expect(new PlannedTurn(new Array(PLAN_VALUES).fill(0)).channels).toBe(4);
+    const p = new PlannedTurn([...new Array(PLAN_VALUES).fill(0), 9, 9, 9, 9, -9, -9, -9, -9]);
+    expect(p.channels).toBe(6);
+    expect([...p.values.slice(PLAN_VALUES)]).toEqual([0.3, 0.3, 0.3, 0.3, -1, -1, -1, -1]);
+    expect(PLAN_BOUNDS_ALL[4]).toBe(Number(/export const CROUCH_DEPTH = ([0-9.]+)/.exec(readFileSync(new URL('./AttachedRider.ts', import.meta.url), 'utf8'))![1]));
+    expect(p.partAt(4, 0.2)).toBeCloseTo(0.15, 12);
+    expect(new PlannedTurn(new Array(PLAN_VALUES).fill(0)).partAt(4, 0.8)).toBe(0);
+  });
+
+  it('step 3.7b: the posture channels move the leg and the trim, within the stance and the trim range', () => {
+    const today: number[][] = [];
+    const t = ride(undefined, 3.2, today);
+    const deepest = Math.min(...today.map((x) => x[0]));
+    const tallest = Math.max(...today.map((x) => x[0]));
+    for (const [depth, trim] of [[-1, -1], [1, 1]]) {
+      const post: number[][] = [];
+      const values = [...new Array(PLAN_VALUES).fill(0), ...new Array(4).fill(depth * 0.3), ...new Array(4).fill(trim)];
+      const planned = ride(new PlannedTurn(values), 3.2, post);
+      // Until the stick, today's ride.
+      const first = planned.frames.findIndex((f, i) => JSON.stringify(f) !== JSON.stringify(t.frames[i]));
+      expect(first).toBeGreaterThan(55);
+      let moved = 0;
+      for (let i = 0; i < Math.min(post.length, today.length); i += 1) {
+        const [rest, cop, range] = post[i];
+        // The leg's rest stays between the riding stance (or today's tallest) and Compress's depth (or today's deepest).
+        expect(rest).toBeGreaterThanOrEqual(Math.min(deepest, -0.3) - 1e-9);
+        expect(rest).toBeLessThanOrEqual(Math.max(tallest, 0) + 1e-9);
+        // The trim's target within its range.
+        expect(Math.abs(cop)).toBeLessThanOrEqual(Math.max(range, Math.abs(today[i][1])) + 1e-12);
+        if (rest !== today[i][0] || cop !== today[i][1]) moved += 1;
+      }
+      expect(moved).toBeGreaterThan(10);
+    }
   });
 });

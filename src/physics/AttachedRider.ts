@@ -2524,6 +2524,12 @@ export class AttachedRider {
   /** Step 3.6x: what the full stick asks now (the lean cap and the stick's range, rad), kept only while a plan is set. */
   private planLeanBound = 0;
   /**
+   * Step 3.7b (a probe's plan with the posture channels only): the legs' depth part (m, + deeper) and the fore-aft part
+   * (a share of the trim's range, + forward) of the plan's latest tick; 0 otherwise, and then nothing reads them.
+   */
+  private planDepth = 0;
+  private planTrim = 0;
+  /**
    * Step 3.6i: whether the entry mark is kept (a `turnAim`, `turnPlan` or `notchScope=stance` switch asked; since step 3.6u
    * also `deepScope=stance` with `deepPicture=on`, or `slipShare=third`), and the mark:
    * on while Compress or Crouch is asked (Snap not held), and kept after they are let go until no lean is asked and the
@@ -4248,6 +4254,7 @@ export class AttachedRider {
     const planned = this.predictor.planned;
     planned[0] = 0; planned[1] = 0;
     plan.now.fill(0);
+    this.planDepth = 0; this.planTrim = 0;
     if (plan.ticks < 0 && Math.abs(this.steer) > STEER_DEADBAND) { plan.ticks = 0; plan.side = Math.sign(this.steer); }
     if (plan.ticks < 0) return [this.leanAsked, this.twistAsked];
     const tau = plan.ticks * CONTROL_STEP;
@@ -4255,6 +4262,12 @@ export class AttachedRider {
     const s = plan.side;
     const ankle = plan.partAt(0, tau), twist = plan.partAt(1, tau), lean = plan.partAt(2, tau), turn = plan.partAt(3, tau);
     plan.now[0] = ankle; plan.now[1] = twist; plan.now[2] = lean; plan.now[3] = turn;
+    // Step 3.7b: the posture channels (not signed by the side), held until the next tick for `flexStep` and `balanceStep`.
+    if (plan.channels > 4) {
+      this.planDepth = plan.partAt(4, tau);
+      this.planTrim = plan.partAt(5, tau);
+      plan.now[4] = this.planDepth; plan.now[5] = this.planTrim;
+    }
     // The controller's signs are the other way to the rider's across (`heldAnkleRaw = −raw[0]`, `heldTwist = −u[1]`).
     if (ankle !== 0) planned[0] = -s * ankle;
     if (twist !== 0) planned[1] = -s * twist;
@@ -4736,7 +4749,10 @@ export class AttachedRider {
     if (this.tall > 0 && this.leg.rest >= -TALL_START) this.tallFrom = true;
     if (this.tallFrom && !this.tallReached && this.leg.rest >= 0.9 * EXTENSION_TALL * this.tall) this.tallReached = true;
     if (this.tallReached) this.tall = Math.max(0, this.tall - h / EXTENSION_SETTLE);
-    const rest = asked + (this.tallFrom ? EXTENSION_TALL * this.tall : 0);
+    let rest = asked + (this.tallFrom ? EXTENSION_TALL * this.tall : 0);
+    // Step 3.7b (a probe's plan with the posture channels only): the planned depth off the stance's target, the total
+    // between the riding stance (or today's target, if taller) and Compress's depth (or today's target, if deeper).
+    if (this.plannedTurn && this.planDepth !== 0) rest = Math.max(Math.min(rest, -CROUCH_DEPTH), Math.min(Math.max(rest, 0), rest - this.planDepth));
     const down = rest < this.leg.rest;
     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
     // The flex yields to the load as Compress does.
@@ -6183,6 +6199,13 @@ export class AttachedRider {
       this.stampStep(h, snap);
       const span = this.feet.front - this.feet.rear;
       this.copTarget.z += snap * this.launching * ((-AGILE_PRESSURE * span) / 2 - this.copTarget.z);
+    }
+    // Step 3.7b (a probe's plan with the posture channels only): the planned fore-aft on the trim's pressure target, the
+    // total within the trim's own range (or today's target, if further).
+    if (this.plannedTurn && this.planTrim !== 0 && this.upright && this.phase === 'standing') {
+      const range = (TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2;
+      const bound = Math.max(range, Math.abs(this.copTarget.z));
+      this.copTarget.z = Math.max(-bound, Math.min(bound, this.copTarget.z + this.planTrim * range));
     }
     // Snap let go standing, the weight is centred again, held as close as Snap held it, for up to RECENTRE_TIME.
     if (this.recentres) {
