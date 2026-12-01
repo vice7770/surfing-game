@@ -4,6 +4,14 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 14:15 UTC.**
+  - **3.8b is running: Compress more agile for sharper turns, with the braced legs.** It was dispatched after the weekly reset, on his word. The branch is `claude/agile-compress`, with the brief at `81e29a44`, from `claude/lower-stance` `aab0c5a6`. Opus runs it at high effort.
+    - **The design:** the balance's picture of the body gets the braced twist. The gains and the aim come from it, the agility levers are registered, and `braced`'s 16 regressions are diagnosed.
+    - **The lines:** rule 9's four, on stability and agility both.
+  - **Since 23:40 UTC:**
+    - **Two drawing fixes under `flows=three`:** the trunk leans into the turn (`6612643b`) and folds about 40° forward in Compress and Crouch (`aab0c5a6`). After them he said: "its a bit better. Now the surfer puts the knees down but the back stays straight". The second fix followed that.
+    - **Video read 30** of his clip: `claude/video-ref-two-surfers` `7a996fd9`. No trunk angle passes the gate. The fold is rider-dependent (5–18° against 35–70°), so 42° stays. It adds arm evidence for ticket 5.
+    - **Housekeeping:** the two side sessions are archived, and port 5184 serves `claude/lower-stance` `aab0c5a6`.
 - **Status, 2026-11-30, about 23:40 UTC.**
   - **Served for his feel ride** (his word "Yes, serve it"). Port 5184 now runs `claude/lower-stance` (dev server `breakline-lower-stance`). It contains the three-flow build, so both switches work there.
     - **The braced legs:** `http://localhost:5184/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&legTwist=braced`
@@ -707,6 +715,8 @@ Also open:
 | `claude/reflex` | `5ea4b5fc` | 3.7b, closed after stage 1: fold A was stable by refusing the turn. |
 | `claude/reflex-turn` | `60454744` | 3.7c, done and reviewed: "not with this reflex". With the turn required, fold A rescues the early falls with real turns but slows the good rides (paired −5.19°). The probe-only posture channels are inert when off. |
 | `claude/lower-stance` | `b3b70905` | 3.8a, done and reviewed. It finds the cause (the hips' twist's low passive damping at depth). The switch `?legTwist=chain|braced` (off) reverses the order: `braced` gives 13/9/6 balance falls against 15/19/20, but misses rule 9's lines 2 and 4. The review is README §13. |
+| `claude/agile-compress` | `81e29a44` | 3.8b, running: Compress more agile with the braced legs (the balance designed for the braced twist). The brief is here, from `aab0c5a6`. |
+| `claude/video-ref-two-surfers` | `7a996fd9` | Video read 30, his two-surfer clip: no trunk angle passes the gate; the fold is rider-dependent. |
 | `claude/three-flow` | `d77a7256` | 3.6z, running: Vicente's three-flow surfer, part 1, behind `?flows=three`. It covers the judge, the reactions drawn only, and the movement's design with the plan's way in; Part D waits for 3.6y. The brief is here, from `ac4a4433`. |
 | `claude/movement-sources` | `d6ae69e8` | The side session: a review of the surfer-movement sources and a new balance-loop diagram for How the Surfer Moves. It is applied to `claude/ride-everything` as `7dae42f8` (page version 17). |
 | `claude/rail-loop` | `426a01ef` | 3.6v, done and reviewed: stopped at its control (no estimator reads the loop's growth in 20 ticks; the rider is at its limits ~0.1 s after any kick); no `src` change (from `90db798f`) |
