@@ -15,12 +15,12 @@ after D1, before the halves; addendum 2 `f793d01e` after the halves, before any 
   Compress +6.35° against `braced` (its median turn 23.7° against 17.4°), but 12 falls.
 - **So the corrected model is what stabilises, and the corrected gains are what turn.** No registered design has both.
   The estimate half meets lines 1–3 in Compress, but its tall turn is 8.5° slower and its Crouch turn 6.5° slower than
-  today's; it is a diagnostic half, not the brief's design. Line 4: §5.
+  today's; it is a diagnostic half, not the brief's design. Both D1 and it miss line 4 by one Medium his-way ride (§5).
 - **The aim is not the lever.** In a plain steer the steady turn is the same on either picture (the twist asked is 0),
   and it already asks 38–42 deg/s of a board that turns 0.5–15.5.
-- **The deep turn's gap is not in the twist.** In every design the Compress turn by tS 2.5 is 12–15° behind standing
-  tall's on the same wave: with the same lean asked, the deep body banks less (21–28° against 31–36°) and buys less rail
-  (16–22° against 28–35°) over tS 1.75–2.25.
+- **The deep turn's gap is not in the twist.** In every design the Compress turn by tS 2.5 is 11–15° behind standing
+  tall's on the same wave: with the same lean asked, the deep body banks less (20–28° against 27–36°) and buys less rail
+  (16–22° against 25–35°) over tS 1.75–2.25.
 
 ## 1. The registration and its amendments
 
@@ -143,9 +143,9 @@ Tall's lost ride is s3 w6 left in every run: on the edge today, as 3.8a found (b
 
 | run | line 1 (≤ 9) | line 2 (H ≥ 0) | line 3 (none lost) | line 4 (the report) | passes |
 | --- | --- | --- | --- | --- | --- |
-| D1 | ✗ 11 | ✗ −0.22 | ✓ | §5 | no |
+| D1 | ✗ 11 | ✗ −0.22 | ✓ | ✗ Medium 15 / 14 | no |
 | S1, S2 | ✗ 12, 13 | ✗ −0.40, −0.39 | ✓ | not run | no |
-| `half-est` | ✓ 7 | ✓ +0.55 | ✓ | §5 | §5 |
+| `half-est` | ✓ 7 | ✓ +0.55 | ✓ | ✗ Medium 15 / 14 | no |
 | `half-gains` | ✗ 12 | ✓ +1.42 | ✗ 1 | not run | no |
 
 `half-est`'s line 2 is narrow. It is +0.55° against today on 16 pairs (9 up, 7 down), −0.75° against `braced` on 23. Its
@@ -168,34 +168,219 @@ slower than today's.
   Compress / Crouch) and no fall inside the steer. Its straight rides are unchanged. Its cost is the turn: tall −8.5° and
   Crouch −6.5° against today.
 
-## 5. The full report and the 16 regressions
+## 5. The full report (line 4) and the 16 regressions
 
-*(filled when the reports end)*
+*`npm run report:stability`'s two bundles built from `e4b7345b` (whose `src` is the final code's), `--mode full --jobs 3`,
+his address plus `&legTwist=braced&twistPicture=on` (D1) and `&legTwist=braced&twistPicture=estimate` (`half-est`), run at
+once, 15:13–15:55 UTC, 41.3 min each. Every one of the 33 processes in each printed the switches built as asked; the
+predictor's weights carried `twistLegs: 'braced'` (and `twistLegsPart: 'estimate'`). Against `baseline-full.json`.
+`braced` is 3.8a's switch-on full report (`<scratch>/38a/full-on/`). Reader: `tools/report_on.py`; ride rows:
+`tools/ftrace.py`, `tools/twtrace.py`.*
+
+### 5.1 Line 4: balance falls by group (now / baseline)
+
+| group | `braced` | D1 | `half-est` |
+| --- | --- | --- | --- |
+| tw-catch | 11 / 11 | 11 / 11 | 10 / 11 |
+| tw-ride | 13 / 13 | 11 / 13 | 13 / 13 |
+| **med** | **16 / 14** | **15 / 14** | **15 / 14** |
+| big | 52 / 77 | 58 / 77 | 45 / 77 |
+| … of which med his way | 2 / 0 | 1 / 0 | 2 / 0 |
+| … of which Big Snap | 23 / 22 | 22 / 22 | 22 / 22 |
+| regressions / improvements | 16 / 112 | 15 / 84 | 17 lines (16 rides) / 119 |
+
+**Line 4 misses for both, on Medium, by one his-way ride.** D1's med his-way fall is `med:s1:w6:hisway` at +5.02 s, a
+ride whose lowest reserve is 0.000 today. `half-est` adds `med:s3:w12:hisway`, which falls at +5.00 s.
+
+### 5.2 `braced`'s 16 regressions under D1 (and `half-est`)
+
+| ride (`braced`'s regression) | today | `braced` | D1 | `half-est` | why |
+| --- | --- | --- | --- | --- | --- |
+| `tw-ride:compress:straight` | +4.82 | +2.57 | **lasts** | +3.60 | **Fixed by D1.** The placed start: today the twist rides at its 0.87 rad stop; with the legs it cannot reach it, and the balance designed for the soft twist drives it to its 100 N·m bound and spins the board (3.8a). Designed for the braced twist, D1's command stays at 25–40 N·m, the twist at 20–40°, and the ride lasts (`twprobe/ride_compress_straight_pic`, tS 1.0–3.0). With today's gains (`half-est`) it still falls: **the gains fix it** |
+| `tw-ride:hisway` | +4.82 | +2.57 | **lasts** | +3.60 | the same ride as above (his way is Compress held, steer centred) |
+| `tw-ride:crouch:straight` | +4.50 | +1.53 | **+4.90** (later than today) | +1.68 | the same start in the tuck; fixed by the gains |
+| `tw-ride:none:right` | +4.57 | +2.42 | +2.52 | +2.20 | **Stays.** Tall steering right from the placed start. In every run the twist leaves its stop in the steer (off 52° → 14° by tS 1.7). Today the twist command swings ±30 N·m there; with the legs it swings −79 → +91 N·m (`braced`) and −77 → +100 N·m (D1, its bound, tS 1.5–1.7), the board's yaw rate reaches −155 to −310 deg/s by tS 1.8–2.1, and the capture point ends it (`twprobe/ride_none_right_{off,braced,pic}`). The swing in the twist channel, larger with the legs, at the steer |
+| `big:s1:w8:snap:right` | low 0.112 | low 0 | **fixed** | low 0 | Snap aims with the twist (`snapAim`). The picture's aim holds that twist with the braced stiffness's torque |
+| `big:s3:w6:snap:right` | — | fall 0.32 s sooner | **fixed** | fixed | as above |
+| `tw-catch:snap:right` | low 0.192 | low 0 | **fixed** (low 0.305) | low 0 | as above; with today's model in the aim (`half-est`) it stays |
+| `big:s3:w6:none:left` | lasts, low 0.038 | +2.82 | +2.65 | +2.68 | **Stays.** The ride on the edge today, tipped by every body change (3.8a: every variant and five counterfactuals) |
+| `big:s1:w9:none:right` | +3.48 | +2.30 | +2.20 | **lasts** | **Stays under D1.** Tall's turn; D1's tall swing is 0.89 of today's against `braced`'s 0.62 (§3), the picture's gains. `half-est` fixes it |
+| `med:s3:w6:none:left` | +3.90 | +3.15 | +3.45 | +3.53 | **Stays** (0.45 s sooner). A tall steer on Medium that falls today too; the yaw peak 163 against 153 deg/s. The tall swing as above; not traced further |
+| `med:s1:w6:hisway` | lasts, low 0.000 | +4.63 | +5.02 | +4.50 | **Stays.** A ride with no reserve left today; D1 holds it to +5.02 s, past the 5 s hold, and the report counts it. It is line 4's miss |
+| `med:s2:w11:hisway` | lasts | +4.77 | **lasts** | **lasts** | fixed by both |
+| `med:s1:w10:hisway` | low 0.38 | low 0.13 | **fixed** | **fixed** | fixed by both |
+| `med:s2:w2:hisway` | low 0.15 | low 0.03 | **fixed** | **fixed** | fixed by both |
+| `big:s2:w12:crouch:left` | wave, low 0.128 | wave, low 0 | wave, low 0 | **fixed** (0.129) | **Stays under D1.** The wave throws these rides in every run (cause `wave`); the reserve reaches 0 just before the wave's fall (D1 +3.05 and +3.73 s) |
+| `big:s2:w16:crouch:left` | wave, low 0.160 | wave, low 0 | wave, low 0 | **fixed** (0.216) | as above |
+
+**D1 fixes 9 of the 16:** the test wave's placed start in Compress, his way and Crouch, the three Snap rides, and three of the
+four Medium his-way rides. **7 stay:** tall's steer from the placed start, three tall turns (one on the edge today), one
+Medium his-way ride with no reserve today, and two wave-thrown Crouch rides.
+
+### 5.3 D1's own new regressions (8)
+
+| ride | today | D1 | why |
+| --- | --- | --- | --- |
+| `big:s1:w6:snap:left`, `big:s1:w9:snap:right`, `big:s3:w9:snap:left` | +2.25, +2.95, +3.68 | +1.97, +2.15, +2.48 | **Snap is driven harder.** The picture's aim holds Snap's asked twist with the legs' stiffness. **(inference)** In the steady turn the twist torque is about k ψ, 55–109 N·m/rad × ψ against 20 × ψ. With it the board's yaw rate swings ±105 deg/s over tS 1.5–2.0 (`braced`: at most ±78), and the margin ends the ride; on s3 w9 the grip does (its least term at +2.47 s). Big Snap's balance falls stay 22 / 22 |
+| `med:s3:w6:none:right`, `tw-catch:none:right` | +4.27, +3.78 | +3.87, +3.48 | tall's turn; tall's swing returns with the picture's gains (0.89 of today's) |
+| `tw-catch:compress:left` | +3.65 | +3.12 | the deep turn on the test wave's catch; the yaw peak is today's (161 against 164 deg/s), where `braced` had cut it to 49 |
+| `tw-ride:crouch:left`, `tw-ride:crouch:right` | +1.67, +1.92 | +1.40, +1.52 | the tuck steering from the placed start, which falls inside 2 s in every run; not traced further |
+
+### 5.4 `half-est`'s regressions (17 lines, 16 rides)
+
+`half-est` keeps 9 of `braced`'s 16: the placed start (4 rides), two Snap rides, the edge ride, Medium s3 w6 left and
+Medium s1 w6 his way. It adds 8 ride-lines: five Big Snap rides (falls 0.41–1.16 s sooner), tall's s3 w6 right, and
+`med:s3:w12:hisway` (lasted, now falls at +5.00 s). **So the placed start and Snap are fixed by the picture's gains, not
+by its model.**
+
 
 ## 6. Controls (Q5)
 
-*(filled when the controls end)*
+| control | result |
+| --- | --- |
+| `./node_modules/.bin/tsc -b` | clean (the final code) |
+| The shipped gain lock, `vitest run src/physics/stabilityGains` | 5 of 5; `git diff aab0c5a6 -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` empty |
+| The new design's own lock (`twistPicture.test.ts`, fixture `gains-twist.json`) | the braced picture's K and delay at every schedule knot (17 speeds × 4 depths, rail 0) and its weights, from the game's own `RideSession`; the delay check (stable wherever today's design is, 5–8 m/s, 5–7 ticks, the four depths) |
+| The switches inert when off (`twistPicture.test.ts`, 8 of 8) | no switch, `twistPicture` without `legTwist`, `legTwistDamp` without `braced`: flat-water rides frame-identical; the weights route returns the shipped weights; only `on`, `estimate`, `gains`, `0.5` and `1` are read |
+| The touched suites (`PhysicalMode`, `PhysicalMode.barrel`, `RideSession`, `threeFlow`, `threeFlow.timing`, `lowerStance`, `SurfZoneRunner`, `twistPicture`) | 8 files, 224 of 224 |
+| The deletions against the base (`git diff aab0c5a6 HEAD -- src scripts`) | 10, each a line replaced in place (the plumbing's lists, the weights' spread, the braced damping line and the two `plantAt` calls that now take `...twist`) |
+| This branch's bundle with `&legTwist=braced` against 3.8a's `fix-braced` rows | 162 of 162 rides equal in every f, o and w field (106,189 rows) |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (15:55–15:59 UTC; `byte-check.txt`) |
+| The switches off: the full report (`--mode full --jobs 3`, bundles from `e4b7345b`) | FULL_OFF |
+| … its test-wave rides against `baseline-quick.json` | QUICK_OFF |
 
 ## 7. For Vicente
 
-*(filled at the end)*
+- **What I tried.** The braced legs changed the body, but the balance still thought the hips twisted as loosely as before.
+  I taught the balance the braced twist. It should then plan its moves for the body it really has.
+- **What happened.** The board turns faster than with the braced legs alone, about 5° more by 2.5 s in Compress. But the
+  wobble comes partly back: Compress falls 11 times out of 36 (braced: 9), Crouch 10 (braced: 6). So it is not better
+  overall.
+- **Why.** The balance has two parts: what it thinks the body is doing, and how hard it pushes back. The right picture of
+  the body makes it steadier: Compress 7 falls, Crouch 5, standing tall 10, the fewest of any version. The pushing
+  designed for the stiff legs makes it turn faster, but it wobbles more. Together they mostly cancel.
+- **The steady version** (the right picture, the old pushing) passes three of your four tests in Compress. But standing
+  tall it turns about 8° less by 2.5 s, and Crouch about 6° less. It also makes one more of your-way Medium rides fall
+  right at the end (5.0 s). I would not serve it as the answer to "more agile".
+- **The surprise.** Compress turns about 13° less than standing tall on the same wave, in every version, today included.
+  You ask the same lean; the low body leans less and gets less rail in the same time. The braced twist does not cause
+  that, and fixing the twist will not fix it. That is where "more agile" is.
+- **Snap and the test wave's standing start, broken by the braced legs, come back** with the new pushing. Snap now
+  turns harder, and three other Snap rides fall sooner.
+- **Your decisions.** (1) Ride D1 (`?legTwist=braced&twistPicture=on`) or the steady half (`…&twistPicture=estimate`)
+  for feel. Neither passes your four tests. (2) Whether the next round goes after the deep stance's lean and rail, the
+  13° gap. (3) The damping: lowering it toward 12 everywhere (the λ test) made Crouch much worse (17 falls), so the
+  braced legs' stronger damping in the tuck is doing real work.
 
 ## 8. Findings
 
-*(filled at the end)*
+1. **The picture of the braced twist matches the physics** at the posture's depth (within 5 % settled; 20 % on every
+   frame). In a plain steer it does not change the steady-turn aim (the twist asked is 0), so it acts through the filter,
+   the prediction and the gains.
+2. **The balance designed for the braced twist trades stability for turn.** D1 has 14 / 11 / 10 balance falls (tall /
+   Compress / Crouch) against `braced`'s 13 / 9 / 6. Its turn is faster than `braced`'s (paired by tS 2.5: tall +5.71°,
+   Compress +5.05°, Crouch −0.83°). Against today it is −4.33° / −0.22° / −2.89°.
+3. **Its halves pull apart.** The picture's model with today's gains (`half-est`) has 10 / 7 / 5 falls, no fall inside the
+   steer, and the swing at 0.67 / 0.37 / 0.24 of today's. Its turn is today's in Compress (+0.55°) and slower standing
+   tall (−8.48°) and in Crouch (−6.46°). The picture's gains with today's model (`half-gains`) turn Compress +6.35° beyond
+   `braced` (median 23.7° against 17.4° by tS 2.5), with 16 / 12 / 10 falls and the swing at 0.80 / 0.66 / 0.39.
+4. **The picture's gains are what fix the test wave's placed start and Snap.** With them the twist command stays within
+   25–40 N·m on the placed start, which lasts (Compress) or falls later than today (Crouch). They do the same for the
+   three Snap rides `braced` broke. They also drive three other Snap rides harder (yaw ±105 deg/s, falls 0.28–1.20 s
+   sooner).
+5. **The aim is not the lever.** The reference asks 38–42 deg/s while the board turns 0.5–15.5 deg/s over tS 1.5–2.0
+   (3.8a's `braced` rows).
+6. **The twist's damping does real work in the tuck.** Moving it toward CF8's 12 N·m·s/rad at every depth (λ = 1, the
+   tuck 29.7 → 12) takes Crouch from 10 to 17 balance falls under the picture. Compress moves 11 → 12 → 13 (λ 0, 0.5, 1).
+   The damping's size stays his ruling.
+7. **The deep turn's gap to tall is not the twist.** On the same wave, Compress turns 11–15° less than tall by tS 2.5 in
+   every run (today −14.0°, `braced` −13.2°, D1 −13.5°, S1 −12.0°, S2 −11.5°, `half-est` −12.0°, `half-gains` −14.6°,
+   paired on 14–22 rides). Over tS 1.75–2.25, with the same lean asked (50°, then 33–38°), tall banks 27–36° with
+   25–35° of rail; Compress banks 20–28° with 16–22°; the tuck 20–28° with 13–22° (o rows, medians, toward the steer; `out/gap.out`). Standing tall reaches its turn with
+   0.19–0.26 m of knee drop.
+8. **The linear model's least damping does not predict the rides here.** Today's design on the braced plant is the least
+   damped in the model (0.13–0.48) and the steadiest in the game. The braced design is well damped in the model
+   (0.60–0.68) and swings more in the game.
 
-## 9. Predictions against results
+## 9. Predictions against results (registered before each run was read)
 
-*(filled at the end)*
+| run | predicted | result | |
+| --- | --- | --- | --- |
+| `ctl-braced` | equal to 3.8a's `fix-braced` | 162 of 162 rides, every f, o and w field | held |
+| D1, Compress | 6–10 falls, H vs today −1 to +2° | 11, −0.22° | falls missed by 1; turn held |
+| D1, Crouch | 4–8, −3 to +1° | 10, −2.89° | falls missed; turn held |
+| D1, tall | 11–15, −2 to +1° | 14, −4.33° | falls held; **turn worse than predicted** |
+| D1, lost | 0–1 (tall's s3 w6 left) | 1 (that ride) / 0 / 0 | held |
+| D1, test wave's placed start | at most half fixed | 3 of 4 fixed (Compress and Crouch straight, his way); tall's steer stays | **better than predicted** |
+| D1, Snap | fixed | `braced`'s 3 Snap regressions fixed; 3 other Snap rides fall sooner | half held |
+| S1 / S2, Compress | within ±2 of D1; deep turn +0–2° from D1 | 12 / 13 (D1 11); −0.40 / −0.39 (D1 −0.22) | falls held; turn slightly worse, not better |
+| S1 / S2, tall | turn −0–2° from D1 | −5.37 / −5.92 (D1 −4.33) | held |
+| `half-est` | Compress 7–10, Crouch 5–8, H vs `braced` within ±2° | 7, 5, −0.75 / −1.02° | held |
+| `half-gains` | Compress 10–13, Crouch 8–11, H vs `braced` +2 to +6° (Compress) | 12, 10, +6.35° | held (at the edge) |
 
-## 10. The edits How the Surfer Moves needs
+The registration's λ = 0.5 tuck damping reads 20.9 N·m·s/rad; it is 20.8 (29.67 + 0.5 × (12 − 29.67)). The runs used the
+code's value.
 
-*(filled at the end)*
+## 10. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
+
+1. **Beside 8 (body and board solved together, `coupleYaw`), under 3.8a's `?legTwist` switch note:** "`?twistPicture=on`
+   (3.8b, with `?legTwist=braced`, off by default): the balance's picture of the body gets the same legs' twist (55 / 13.6
+   N·m/rad and N·m·s/rad in Compress, 109 / 29.7 in the tuck), so its filter, prediction and gains are built for it. The
+   bots' Big turns then fall 14 / 11 / 10 (tall / Compress / Crouch) against `braced`'s 13 / 9 / 6, and the deep board
+   turns faster than `braced` (Compress +5° by 2.5 s). Its two halves pull apart: the picture's model alone
+   (`=estimate`) gives 10 / 7 / 5 falls with today's turn in Compress, and tall 8.5° and Crouch 6.5° slower; its gains
+   alone (`=gains`) turn Compress 6° further than `braced`, with 12 falls." Described as a switch.
+2. **The balance's chain, the steady turn (the aim):** add that in a plain steer the aim does not depend on the twist's
+   spring (the twist asked is 0), and that in a full-stick turn it asks 38–42 deg/s while the board turns 0.5–15.5 deg/s
+   over tS 1.5–2.0 (3.8a's `braced` rows), so the aim is not what holds the deep turn back.
+3. **"What goes wrong in Compress and Crouch (measured)":** add the stance gap: today, under `braced` and in every 3.8b design the
+   Compress turn by tS 2.5 is 11–15° behind standing tall's on the same wave; with the same lean asked the deep body
+   banks less (20–28° against 27–36° over tS 1.75–2.25) and buys less rail (16–22° against 25–35°). Standing tall reaches
+   its turn at 0.19–0.26 m of knee drop.
+4. **"What to change", option E (3.8a):** add 3.8b's result — the balance designed for the braced twist trades the
+   stability for the turn; the picture's model is what steadies, its gains what turn.
 
 ## 11. What is not done
 
-*(filled at the end)*
+- **No design passes.** D1 misses lines 1 and 2 in Compress (11 falls, −0.22°) and line 4 (Medium +1). `half-est` meets
+  lines 1–3 in Compress and misses line 4 (Medium +1). Its tall and Crouch turns are slower than today's, and its gains
+  are not the picture's.
+- **A combined design was not built.** Examples: the picture's model with gains between today's and the picture's, or the
+  picture's gains with more cost on the twist's rate. Each would need a new registration, and the choice is the
+  coordinator's.
+- **The swing's mechanism under the picture's gains is not traced.** The sign change of the upper body's yaw-rate gain
+  is the first place to look (§2.2).
+- **The deep turn's gap to tall** (finding 7) is measured, not explained: why the low body banks less and buys less rail
+  for the same lean asked.
+- **Some regressions are explained by mechanism class only.** Not traced substep by substep: the Medium tall turns,
+  `tw-catch:compress:left` and the placed-start Crouch steers. The Snap torque is an inference from the steady turn's
+  equilibrium.
+- **Lever A** (the aim's turn) was registered and not built, with its reason (§2.3).
+- **Not served, not ridden.** Nothing was served for his ride. How the Surfer Moves is not edited (§10 lists the edits).
+- **The water-physics advisor was not consulted:** no question about the water came up.
 
 ## 12. Where everything is
 
-*(filled at the end)*
+- **This folder** (`docs/research/stability/agile-compress/`): `BRIEF.md`, `REGISTRATION.md` (with addenda 1 and 2),
+  this README, `model-probe.ts` (the design-level probe), `twist-probe.ts` (3.8a's stance probe with the two keys),
+  `gains-twist.json` (the new design's lock), `byte-check.txt`, and `tools/` (the readers: `lines.py`, `compare.py`,
+  `load.py`, `eq.py`, `turnstate.py`, `gap.py`, `twtrace.py`, `ftrace.py`, `report_on.py`, `same.py`, `queue.py`; 3.8a's
+  `diag*.py`, `trace.py` and `cftable.py` came along).
+- **The code:** `src/physics/predictiveBalance.ts` (`legTwistAt`, `LEG_TWIST_*`, `DesignWeights.twistLegs`,
+  `twistLegDamp`, `twistLegsPart`, `scheduledDesign`), `src/physics/AttachedRider.ts` (`twistPicture`, `legTwistDamp`,
+  `legDampShare`), the plumbing (`RideSession.ts`, `SurfZoneSimulation.ts`, `SurfZoneRunner.ts`,
+  `PhysicalMode.twistPictureSwitch`, `main.ts`'s online pin, `scripts/stability-ride.ts`'s `RIDER_KEYS`), and
+  `src/physics/twistPicture.test.ts`.
+- **The raw rows** (`<scratch>/38b/`, `<scratch>` =
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`):
+  - `runs/<run>/big_s{1,2,3}.jsonl` (+ `.log`, and `rides.jsonl`/`report.md` from the labeller) for `pic`, `pic-l05`,
+    `pic-l1`, `half-est`, `half-gains` and `ctl-braced`; `runs/today36z`, `runs/braced38a` and `runs/ctl38a` link 3.8a's;
+  - `full-pic/`, `full-est/` and `full-off/`: the full reports' rides, `rides.jsonl` and `report.md`;
+  - `twprobe/`: the test wave's rides with the twist probe (`ride_{compress,crouch}_straight_pic`,
+    `ride_none_right_{off,braced,pic}`, `catch_snap_right_{off,braced,pic}`);
+  - `out/` (`lines-*.out`, `gap.out`, `model-l0.jsonl`);
+  - `bin/` (`probe.mjs` from `207fdafe`, `probe2.mjs` from `e4b7345b`, `model.mjs`); `rep/` (the report's bundles, from
+    `e4b7345b`); `byte.txt`.
+- **Recompute:** `EXTRA='<the run's address>' python3 -I tools/lines.py runs/<run>` (labels by
+  `bin/stability-report.mjs --mode full --only big --reuse`), and
+  `python3 -I tools/report_on.py full-<run> <baseline-full.json>`.
