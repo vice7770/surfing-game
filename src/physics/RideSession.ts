@@ -190,7 +190,7 @@ export interface RideSessionOptions {
   /** Step 3.8a (`AttachedRiderOptions.legTwist`): 'chain', the planted legs resist the hips' twist (the `?legTwist=chain` dev switch); by default today's body. */
   legTwist?: 'chain' | 'braced';
   /** Step 3.8b (`AttachedRiderOptions.twistPicture`): 'on', the balance designed for the legs' twist (with `legTwist`; the `?twistPicture=on` dev switch). */
-  twistPicture?: 'on';
+  twistPicture?: 'on' | 'estimate' | 'gains';
   /** Step 3.8b (`AttachedRiderOptions.legTwistDamp`): the legs' damping moved toward CF8's (with `legTwist: 'braced'`; `?legTwistDamp=0.5|1`). */
   legTwistDamp?: '0.5' | '1';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */

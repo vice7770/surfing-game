@@ -1632,7 +1632,7 @@ export interface AttachedRiderOptions {
    * damping at each depth as the body has (`DesignWeights.twistLegs`, `legTwistAt`). A model correction; no motor,
    * bound, gain weight or sense changes. Without `legTwist` it reads nothing.
    */
-  twistPicture?: 'on';
+  twistPicture?: 'on' | 'estimate' | 'gains';
   /**
    * **Step 3.8b's damping lever** (`?legTwistDamp=0.5|1`, a sensitivity, off by default and pinned off online). Only with
    * `legTwist: 'braced'`: the legs' damping on the twist moved from `braced`'s toward 3.8a's CF8 (the twist's whole
@@ -3027,9 +3027,12 @@ export class AttachedRider {
     const pictureWeights: { picture: 'deep' } | undefined = options.deepPicture === 'on' ? { picture: 'deep' } : undefined;
     // Step 3.8b (`twistPicture`): the legs' twist in the picture, only with `legTwist`, by value (and the damping lever's
     // share, only when it acts), so an explicit `twistLegs` in `balance.weights` wins.
-    const twistWeights: { twistLegs: 'chain' | 'braced'; twistLegDamp?: number } | undefined = options.twistPicture === 'on'
+    // Its diagnostic halves (`'estimate'`, `'gains'`, registration addendum 1) ride the same route.
+    const twistWeights: { twistLegs: 'chain' | 'braced'; twistLegDamp?: number; twistLegsPart?: 'estimate' | 'gains' } | undefined
+      = (options.twistPicture === 'on' || options.twistPicture === 'estimate' || options.twistPicture === 'gains')
       && (options.legTwist === 'chain' || options.legTwist === 'braced')
-      ? { twistLegs: options.legTwist, ...(this.legDampShare > 0 ? { twistLegDamp: this.legDampShare } : {}) } : undefined;
+      ? { twistLegs: options.legTwist, ...(this.legDampShare > 0 ? { twistLegDamp: this.legDampShare } : {}),
+        ...(options.twistPicture !== 'on' ? { twistLegsPart: options.twistPicture } : {}) } : undefined;
     // Step 3.6u (`deepScope: 'stance'`): the deep picture leaves the controller's own weights and rides beside them, the
     // same weights with it (`CalmTurn.deep`), for the entry mark only. Unset, `ownPicture` is `pictureWeights`, as before.
     const scopedPicture = options.deepScope === 'stance' ? pictureWeights : undefined;

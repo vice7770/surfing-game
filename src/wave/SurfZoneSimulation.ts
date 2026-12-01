@@ -431,7 +431,7 @@ export interface SurfZoneConfig {
    * designed for the legs' twist (with `legTwist`), and the legs' damping moved toward 3.8a's CF8 (with `braced`). The
    * `?twistPicture=on` and `?legTwistDamp=0.5|1` dev switches, opt-in, to ride, and pinned off in the online rooms.
    */
-  twistPicture?: 'on';
+  twistPicture?: 'on' | 'estimate' | 'gains';
   legTwistDamp?: '0.5' | '1';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**

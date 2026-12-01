@@ -1101,6 +1101,13 @@ export interface DesignWeights {
   twistLegs?: 'chain' | 'braced';
   /** Step 3.8b: with `twistLegs: 'braced'`, the damping lever's share λ (`legTwistAt`); omitted, 0. */
   twistLegDamp?: number;
+  /**
+   * Step 3.8b's diagnostic halves (registration addendum 1): with `twistLegs`, only one half of the design on the legs'
+   * picture. `'estimate'`: the model the filter, the prediction and the steady turn run on (Φ, Γ, L, the predictor's
+   * terms) from the legs' picture, the LQR gains K from today's; `'gains'`: K from the legs' picture, the rest today's.
+   * Omitted: the whole design on the legs' picture.
+   */
+  twistLegsPart?: 'estimate' | 'gains';
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1629,6 +1636,12 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
       : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
+    // Step 3.8b (`twistLegsPart`, a diagnostic): one half of the design on the legs' picture, the other on today's twist.
+    if (twist && w.twistLegsPart !== undefined) {
+      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+      const other = WOBBLE.designDelay < 0 ? design(today.y, today.t, w) : design(today.y, today.t, w, WOBBLE.designDelay * CONTROL_STEP);
+      d = w.twistLegsPart === 'estimate' ? { ...d, k: other.k } : { ...other, k: d.k };
+    }
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
       // The gains stay the shipped ones, designed on the free plant, with no gain on the four board states: the rider
       // feels and anticipates the board, and does not try to steer it. `DesignWeights.heaveGains` has the measurement.

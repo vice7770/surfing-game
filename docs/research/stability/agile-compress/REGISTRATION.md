@@ -87,3 +87,20 @@ rides.
   fixed (Snap asks a twist, so its aim's torque is now right).
 - S1 / S2: Compress within ±2 falls of D1; the deep turn by tS 2.5 up 0–2° from D1 as the tuck's damping falls; tall's
   turn down 0–2° as its damping rises (CF8: −2.05°).
+
+## Addendum 1 (14:42 UTC, after reading D1 and the braced control; before S1, S2 or the halves are read)
+
+**What was read.** `ctl-braced` reproduces 3.8a's `fix-braced` on 162 of 162 rides (every f, o and w row, 106,189 rows).
+D1 (`pic`): balance falls tall / Compress / Crouch 14 / 11 / 10 (inside the steer 1 / 4 / 1); paired H against today
+−4.33 / −0.22 / −2.89°, against `braced` +5.71 / +5.05 / −0.83°; lasting rides lost against today 1 / 0 / 0; the swing
+over the steer 0.89 / 0.58 / 0.38 of today's (`braced` 0.62 / 0.39 / 0.28). So the whole picture turns the deep board
+faster than `braced` and gives back part of the swing; it misses lines 1 and 2 in Compress.
+
+**The halves (a diagnostic, not a design choice).** Which half of the picture costs the stability and which buys the
+turn: `?twistPicture=estimate` (the filter's, the prediction's and the aim's model from the legs' picture, the LQR gains
+today's) and `?twistPicture=gains` (the gains from the legs' picture, the rest today's), each with `&legTwist=braced`,
+on the same Big rides (runs `half-est`, `half-gains`), judged and reported by the same lines.
+
+**Predictions.** `half-est`: Compress balance falls 7–10, Crouch 5–8, paired H against `braced` within ±2° (the estimate's
+correction alone does not move the turn much). `half-gains`: Compress 10–13, Crouch 8–11, paired H against `braced`
++2 to +6° in Compress (the gains carry both D1's swing and D1's turn).

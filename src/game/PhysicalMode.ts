@@ -1396,10 +1396,12 @@ export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced'
  * `legTwistDamp` moves the legs' damping on the twist toward 3.8a's CF8 by that share, and acts only with `braced`.
  * Anything else, and an online room, today's balance and body.
  */
-export function twistPictureSwitch(search?: string): { twistPicture?: 'on'; legTwistDamp?: '0.5' | '1' } {
-  const picture = devParam('twistPicture', search)?.trim().toLowerCase() === 'on';
+export function twistPictureSwitch(search?: string): { twistPicture?: 'on' | 'estimate' | 'gains'; legTwistDamp?: '0.5' | '1' } {
+  // `estimate` and `gains`: the diagnostic halves of 3.8b's registration addendum 1 (one half of the design on the picture).
+  const v = devParam('twistPicture', search)?.trim().toLowerCase();
+  const picture = v === 'on' || v === 'estimate' || v === 'gains' ? v : undefined;
   const damp = devParam('legTwistDamp', search)?.trim();
-  return { ...(picture ? { twistPicture: 'on' as const } : {}), ...(damp === '0.5' || damp === '1' ? { legTwistDamp: damp } : {}) };
+  return { ...(picture ? { twistPicture: picture } : {}), ...(damp === '0.5' || damp === '1' ? { legTwistDamp: damp } : {}) };
 }
 
 /**

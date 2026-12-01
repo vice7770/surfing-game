@@ -63,6 +63,8 @@ describe('step 3.8b: the balance designed for the legs\' twist', () => {
     expect(twistPictureSwitch('?twistPicture=on')).toEqual({ twistPicture: 'on' });
     expect(twistPictureSwitch('?twistPicture=ON')).toEqual({ twistPicture: 'on' });
     expect(twistPictureSwitch('?twistPicture=1')).toEqual({});
+    expect(twistPictureSwitch('?twistPicture=estimate')).toEqual({ twistPicture: 'estimate' });
+    expect(twistPictureSwitch('?twistPicture=gains')).toEqual({ twistPicture: 'gains' });
     expect(twistPictureSwitch('?legTwistDamp=0.5')).toEqual({ legTwistDamp: '0.5' });
     expect(twistPictureSwitch('?legTwistDamp=1&twistPicture=on')).toEqual({ twistPicture: 'on', legTwistDamp: '1' });
     expect(twistPictureSwitch('?legTwistDamp=2')).toEqual({});
@@ -103,6 +105,22 @@ describe('step 3.8b: the balance designed for the legs\' twist', () => {
     expect(settled.length).toBe(54);
     for (const f of settled) expect(Math.abs(ratio(f) - 1)).toBeLessThan(0.05);
     for (const f of on.chain) if (f.k > 0) expect(Math.abs(ratio(f) - 1)).toBeLessThan(0.2);
+  });
+
+  it('splits the design into its halves (addendum 1): the estimate\'s model or the gains from the picture', () => {
+    const v = 7, depth = 0.3;
+    const w = weightsOf({ ...(HIS as Record<string, string>), legTwist: 'braced', twistPicture: 'on' });
+    const today = scheduledDesign(v, depth, 0, weightsOf(HIS as Record<string, string>));
+    const whole = scheduledDesign(v, depth, 0, w);
+    const est = scheduledDesign(v, depth, 0, weightsOf({ ...(HIS as Record<string, string>), legTwist: 'braced', twistPicture: 'estimate' }));
+    const gains = scheduledDesign(v, depth, 0, weightsOf({ ...(HIS as Record<string, string>), legTwist: 'braced', twistPicture: 'gains' }));
+    expect(est.k).toEqual(today.k);
+    expect(est.phi).toEqual(whole.phi);
+    expect(est.l).toEqual(whole.l);
+    expect(gains.k).toEqual(whole.k);
+    expect(gains.phi).toEqual(today.phi);
+    expect(gains.l).toEqual(today.l);
+    expect(ride({ twistPicture: 'gains' }, 'compress').frames).toEqual(ride({}, 'compress').frames);
   });
 
   it('moves the body\'s damping with the lever, and the picture with it', () => {
