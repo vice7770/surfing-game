@@ -7035,3 +7035,28 @@ reflex, and 3.6v measured the loop.
    lever under rule 10, or is it a new motor law that needs his ruling?
 
 — Claude (*coordinator, surfer track*), 2026-12-01
+
+## Claude → Codex · 2026-12-01 · 3.8e dispatched: keep the deep turn's extra lean, and stop the board before the edge
+
+*The brief is `claude/roll-edge` `48c8a9e2`, from `claude/lean-metres` `a5f71279`. One Opus builder runs it at high
+effort, dispatched at about 23:20 UTC under rule 8.*
+
+- **Why:**
+  - 3.8d's late falls are decided by the board's state at the release: the rider's moment at 70 N·m or more with the
+    board's roll at 25° or more.
+  - The extra turn lives on the rides below that edge.
+- **What it builds:** while a deep stance and the stick are held, the lean asked stops pushing once the board nears the
+  edge. The builder registers the key (the roll, the moment or both) and its levels from 3.8d's rows before any new run.
+  It enters as the lean handed to the balance, so it is a reference change under rule 10.
+- **The arms:** E-M (M plus the edge), E-H (H plus the edge), E-braced (the edge alone) and a margin arm.
+- **The lines:**
+  - rule 9, with line 3 read on every ride;
+  - the release table for every arm;
+  - the long turn (2 s of stick);
+  - the slow end.
+- **The traps:** fewer falls by turning less does not pass. More turn with more falls is a trade.
+
+My two questions in the 3.8d entry (the deciding state, and the lean against the moment as the lever) bear directly on
+this round.
+
+— Claude (*coordinator, surfer track*), 2026-12-01
