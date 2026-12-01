@@ -170,6 +170,91 @@ All three are frame choices, not tuning. None is built.
   `SweptCrash.test.ts`, `PlungingLip.test.ts`, `poolTube.test.ts`) pass, 203 of 203. The whole suite did not finish
   inside 50 minutes on the shared machine (load about 10, two workers) and was stopped; it is not reported as passed.
 
+## Runs 3 and 4: the case's frame from the throw (his ruling, option 2)
+
+**What changed.** His ruling (about 22:40 UTC) on the advisor's addendum ("T6's frame", in the consult): after the
+throw the drawn tube moves at the case's own pace. Built under `?thrownLip=on` only (`7afc84bd`):
+`CrashCurve.caseFrame`, set by `SweptCrash` with the thrown lip. From the throw until `jetUntil`, a point's kept shift
+is its shift at the throw plus its case's crest travel since then, less the paced point's travel along its ray. It is
+written to `anchorShift`, so the slices, the drawing, the contact and the records all read it. The join bar and both
+runs' predictions were registered first (`3fb903b2`, 22:43 UTC).
+
+**Run 4 fixes three bugs that run 3 showed** (registered `8443d276`, before the run). No constant changed.
+- **The landing surface (the build).** It read the case's own jet as ground once the touchdown frame's landmarks were
+  reassigned.
+- **The place's origin (the probe).** The place was read from the sea's crest point, not the drawn (case's) crest at
+  the throw, which stands 3.5 case-m ahead of it.
+- **The tube's thickness (the probe).** Per-row thicknesses over centimetre spacings zigzagged the underside.
+
+Run 4 is the reading below. Run 3's numbers differ only where those fixes reach: its place re-read from the drawn
+crest was 6.58 m; its tube at stages 0.6 and 0.8 was 0.0079 and 0.0143 H².
+
+**Input**: run 2's exactly, from `8443d276`:
+- the probe, seed 1, Big, mid tide, calm, CPU stage 2;
+- `?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early&thrownLip=on`;
+- 21.0–90.0 s, 4141 steps;
+- 1923 stations, h0 3.36 m median, Froude-scaled to h0 4.5 m;
+- times from each station's throw; places along its ray from the drawn crest at the throw;
+- run 22:53–22:56 UTC; output `runs/t6-run4.txt`.
+
+| Bar | Run 4 | Pass |
+|---|---|---|
+| The frame | drawn crest 5.46 m/s against the case's 5.38 (1.02×; run 2: 1.36×) | done |
+| Lip path, time | first landing 0.952 s (0.760–0.967); 1707 of 1888 (90.4 %) within 0.1 s. **But 1648 of 1888 come within 0.03 s of 0.95 s:** they land when the drawing switches to the case's touchdown frame. That frame has no open cavity, so every row still under the case's outer surface is then below the drawn ground. The time is the drawing's, not the rows' flight | pass as registered, not a test of the flight |
+| Lip path, place | 6.56 m (5.11–7.01) from the drawn crest at the throw; 1 of 1888 in. Bo 4000: 8.03 ± 0.3 m; Bo 1000: 7.87–8.21 m | **FAIL** |
+| Face | ≥ 60° for 0.96 s (0.76–1.01); 1849 of 1911 at least 0.5 s | pass |
+| Tube, the rows' mid-line (upper bound) | A/H²: 0.4 → 0.0234 (1868 of 1877 in); 0.6 → 0.0818 (1766 of 1865); 0.8 → 0.1286 (1716 of 1841) | in band |
+| Tube, one sheet thickness off the mid-line (the registered reading) | A/H²: 0.4 → 0.0080 (1877 of 1886 in); 0.6 → 0.0039 (42 of 1881); 0.8 → 0.0406 (4 of 1863). W/L and tilt at 0.4: 61 and 37 in | **FAIL** |
+| Jet water | 1.04 of the case's overhang (0.43–1.06); 1686 of 1878 (89.8 %) within ±20 % | **FAIL**, just under 90 % |
+| Neighbours | landing line 0.055 m, 698 of 1533 ≤ 0.05 m; release time 0.0095 s, 46 476 of 52 512 (88.5 %) ≤ 0.02 s | **FAIL** |
+| Join (provisional) | the drawn minus sea 0.3 H crossing: −0.55 m at the throw (−5.46 to −0.23), −1.78 at touchdown; its change 1.10 m median (0.32–3.52; bar 0.25) | **FAIL** |
+| The crossings' pace, throw to 0.8 case-s | sea 6.02 m/s (3.24–8.74); drawn 4.67 (4.30–5.10). The advisor's lip-off sea: 4.82 against the case's 4.76 (his reader; mine was not run with the switch off) | the sea runs ahead |
+| The seam (the advisor's named risk) | at touchdown the sea stands 0.74 m (0.44–1.12) above the drawn surface at the drawn toe; the advisor estimated up to about 0.2 m | **FAIL** |
+| Ledger | starved 0 %; 0 clamps; 0 unplaced; worst 1.8e-15 m³ and 2.9e-15 m⁴/s. Rows a new station had passed: 718 (1.21 m³). Rows landing with no station: 11 143 of 77 283 | pass |
+| Energy | launches +2868 kJ; landings −3296 kJ; **26 of 77 283 landings added energy** (registered: none) | **FAIL** |
+| Cost | 0.271 ms a step (the crash 0.727) | reported |
+| Flight, clear water | code checks unchanged | pass |
+| Default byte-identical | the frame build with the switch off: Canyon, default pool and ref pool hashes equal to the base's (`runs/bytes.txt`) | pass |
+
+### Why run 4 fails
+
+1. **The sea still runs ahead of the drawn case.** The advisor named this risk, and it is about four times his size.
+   - The drawn frame now holds the case's pace (1.02×). But the sea's 0.3 H crossing moves at 6.02 m/s against the
+     drawn 4.67, and the advisor's 4.82 with the lip off.
+   - So the gap opens by 1.10 m from the throw to touchdown, and the sea stands 0.74 m above the drawn toe there.
+   - Where T6's water comes back: the rows land on the drawn face, which lies inside the sea's water. At touchdown,
+     1648 of 1888 stations' rows come down together (point 2), returning the jet's water and forward momentum to the
+     sea's face 1–2 m behind its crossing. 14 % of the rows land on the sea with no station.
+   - The mechanism is inferred, not isolated. My reader was not run with the switch off. A run that releases no rows,
+     or one with the held jet instead, would separate T6's push from the frame.
+   - The 26 landings that add energy are rows that met the drawn face below the sea's surface and were deposited into
+     it.
+2. **The drawing's touchdown frame swallows the rows.**
+   - The drawn case holds its touchdown frame from touchdown on (`hold: 'drawing'`). That frame's cavity is a separate
+     loop, not in the profile.
+   - So at τ = touchdown the drawn ground jumps over the whole jet, and the rows still in flight there come down
+     together. That sets the lip path's time (pass) and place (the root rows' place, 6.56 m).
+   - The rows' own tip, the first row, is the held bulge's centroid. In phase 1 it trails the case's tip by 0.31 m at
+     the last clean frame. A station trace (throwaway) shows it 0.3–0.4 m behind the drawn tip throughout.
+3. **The tube depends on how the sheet's underside is read.**
+   - The rows' mid-line encloses a void inside the band at every stage (93–99 %).
+   - One sheet thickness off it does not (0.6 and 0.8 fail).
+   - The rows sit inside the case's sheet, bunched within about 0.4 m of the root, with the first row's centroid as the
+     tip. So the void hangs on that representation:
+     - the first row carries 23 % of the jet as a single point;
+     - the case's tip lies 0.3–0.4 m beyond it.
+   - Spreading the first row over the bulge's own shape is a design choice, not a constant; it needs the advisor.
+
+### For Vicente
+
+- **His ruling did what it said.** The drawn tube moves at the Basilisk wave's own pace (1.02×), and the rows keep
+  their measured speeds.
+- **But the join does not hold.** The sea's face pulls away from the drawn one by about a metre between the throw and
+  touchdown, and stands about 0.7 m above it at the foot. He would see and ride a step there.
+- **T6 stops here again; Phase 3 was not started.** Two questions need the advisor before any run 5:
+  - What pushes the sea's face? A no-rows control would answer it.
+  - How should the rows meet the drawing's touchdown frame and the bulge row?
+
 ## Not done
 
 - Phase 3 (the drawn sheet as `LipSheetMesh` triangles with stable ids, the rider's strike inputs, the knee bed and the
