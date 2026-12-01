@@ -605,7 +605,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...twistPictureSwitch(),
     // `?ankleLever=body|on`: the across ankle's spring against the weight's lever (step 3.8c, `docs/research/stability/deep-lean/`): every stance keeps standing tall's ratio of the ankle's stiffness to the weight's toppling stiffness; `on` also designs the balance's picture by it; opt-in, to ride.
     ...ankleLeverSwitch(),
-    // `?leanMetres=moment|height|moment-stick|height-stick`: the deep stances asked for the lean that puts standing tall's moment on the board (step 3.8d, `docs/research/stability/lean-metres/`); `?turnDip=on`: the dip built into Compress at the turn's entry, a diagnostic; opt-in.
+    // `?leanMetres=moment|height|moment-stick|height-stick|moment-body|height-body`: the deep stances asked for the lean that puts standing tall's moment on the board (step 3.8d, `docs/research/stability/lean-metres/`); `?turnDip=on`: the dip built into Compress at the turn's entry, a diagnostic; opt-in.
     ...leanMetresSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
@@ -1399,17 +1399,17 @@ export function ankleLeverSwitch(search?: string): { ankleLever?: 'body' | 'on' 
 }
 
 /**
- * The `?leanMetres=moment|height|moment-stick|height-stick` dev switch (`SurfZoneConfig.leanMetres`, step 3.8d;
+ * The `?leanMetres=moment|height|moment-stick|height-stick|moment-body|height-body` dev switch (`SurfZoneConfig.leanMetres`, step 3.8d;
  * `docs/research/stability/lean-metres/`): opt-in. While Compress or the crouch is held, the balance is asked for the lean
  * that puts standing tall's moment on the board (`AttachedRiderOptions.leanMetres`). And `?turnDip=on`
  * (`SurfZoneConfig.turnDip`): the dip built into Compress at the turn's entry, a diagnostic. Anything else, and an online
  * room, today's ask.
  */
-export function leanMetresSwitch(search?: string): { leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick'; turnDip?: 'on' } {
+export function leanMetresSwitch(search?: string): { leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick' | 'moment-body' | 'height-body'; turnDip?: 'on' } {
   const v = devParam('leanMetres', search)?.trim().toLowerCase();
   const d = devParam('turnDip', search)?.trim().toLowerCase();
   return {
-    ...(v === 'moment' || v === 'height' || v === 'moment-stick' || v === 'height-stick' ? { leanMetres: v } : {}),
+    ...(v === 'moment' || v === 'height' || v === 'moment-stick' || v === 'height-stick' || v === 'moment-body' || v === 'height-body' ? { leanMetres: v } : {}),
     ...(d === 'on' ? { turnDip: 'on' as const } : {}),
   };
 }

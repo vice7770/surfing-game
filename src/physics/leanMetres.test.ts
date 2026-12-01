@@ -91,6 +91,17 @@ describe('step 3.8d: the lean asked in metres (`leanMetres`) and the dip built i
     after.forEach((v, i) => expect(v).toBeLessThan(plain.sent[release + 6 + i]));
   });
 
+  it('`…-body` is its plain arm while the stick holds the lean, and never sends more after the release', () => {
+    for (const [plainArm, bodyArm] of [['moment', 'moment-body'], ['height', 'height-body']] as const) {
+      const plain = ride({ leanMetres: plainArm }, 'compress');
+      const body = ride({ leanMetres: bodyArm }, 'compress');
+      const release = plain.times.findIndex((t) => t >= 2.0);
+      expect(body.frames.slice(0, release)).toEqual(plain.frames.slice(0, release));
+      expect(body.sent[release]).toBeLessThanOrEqual(plain.sent[release]);
+    }
+    expect(leanMetresSwitch('?leanMetres=height-body')).toEqual({ leanMetres: 'height-body' });
+  });
+
   it('the moment ratio is 1 standing tall and grows with the depth', () => {
     const c = new PredictiveController({ ...DEFAULT_WEIGHTS, plantFloor: 6 });
     expect(c.momentRatio(9.5, 0, 0.35)).toBeCloseTo(1, 12);

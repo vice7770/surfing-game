@@ -110,3 +110,35 @@ turn; the wipe-out comes about 1 s after it) and with the bench (braced Compress
 after). **So the return after the release is half of the design.** The `-stick` arms are the return designed with the
 lean, and they are judged as arms, not as a guard: the falls after the release are reported separately on the 1 s
 bench and on the 2.0 s long turn for every arm.
+
+## Addendum 2, 2026-12-01, about 20:40 UTC: a second return, after M, H, M-r and H-r were read
+
+**Read before this:** the 1 s bench of M, H, M-r and H-r (`out/arms-*.out`, `out/mech-M.out`, `out/mech-H.out`). Not
+read: D, `ctl-braced`, M-tall, the long turns.
+
+**What they showed.** M and H turn the deep stances more (Compress +3.7° and +10.6° against braced) and fall more after
+the release (Compress 10 and 13, braced 9; Crouch 14 and 14, braced 6). The `-stick` return does not change that
+(M-r 11, H-r 13). **The traced cause** (H s2 w6 Compress left; M s1 w6 Crouch left; `tmp/one2.py`): at the release the
+lean asked is still 63–68° while the body is at 41–51°; the ask eases down at the lean's pace and stays above the
+body's bank until about tS 2.2, so the balance keeps leaning the body in (the ankle's rest toward the turn, +2 to +6°)
+for about 0.2 s after the stick is let go; the moment grows to 100–130 N·m, the board goes over its rail (roll 45 → 90°,
+yaw rate 50 → 150–270 deg/s) and the pair rolls over together. Taking out the added lean first (`-stick`) lowers the
+ask by 3–15°, still above the body. Braced has the same order with a smaller ask (50°, the body at 27–32°).
+
+**The second return, `-body`** (`?leanMetres=moment-body|height-body`, built after that read, before any of its rows):
+once the stick itself (before the speed's cap) asks less than the lean asked, and a deep stance is held, the lean sent
+to the balance is never more than the body's own lean as the balance predicts it now (`predicted` bank), or the stick's
+own ask if larger. So the balance stops pulling the body in at the release, and the lean comes back from where the body
+is. While the stick holds the lean it is the plain arm, frame for frame (unit test). Tall is unchanged.
+
+**Runs:** Mb and Hb, the same bench as M and H (the deep scripts and the twin), the probe bundled from this addendum's
+commit (`bin/probe2.mjs`).
+
+**Predictions:**
+
+| run | Compress: balance falls (in / after); H vs braced | Crouch: falls; H vs braced |
+| --- | --- | --- |
+| Mb | 7–10 (0 / rest); within 1° of M's +3.7° | 8–12; within 1.5° of M's +3.4° |
+| Hb | 9–12 (0–2 / rest), the after-release falls 2–4 fewer than H's 11; within 2° of H's +10.6° | 9–13; within 2° of H's +6.3° |
+
+**The chosen arm's rule (§3) now reads over M, H, M-r, H-r, Mb and Hb**, unchanged otherwise.

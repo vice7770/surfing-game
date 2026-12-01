@@ -196,7 +196,7 @@ export interface RideSessionOptions {
   /** Step 3.8c (`AttachedRiderOptions.ankleLever`): the ankle's spring against the weight's lever (`?ankleLever=body|on`); by default today's body. */
   ankleLever?: 'body' | 'on';
   /** Step 3.8d (`AttachedRiderOptions.leanMetres`): the deep stances asked for tall's moment (`?leanMetres=…`); by default today's ask. */
-  leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick';
+  leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick' | 'moment-body' | 'height-body';
   /** Step 3.8d (`AttachedRiderOptions.turnDip`): the dip built into Compress at the turn's entry, a diagnostic (`?turnDip=on`). */
   turnDip?: 'on';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */

@@ -445,7 +445,7 @@ export interface SurfZoneConfig {
    * held, the balance is asked for the lean that puts standing tall's moment on the board. The `?leanMetres=…` dev switch,
    * opt-in, and pinned off in the online rooms.
    */
-  leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick';
+  leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick' | 'moment-body' | 'height-body';
   /** Step 3.8d (`RideSessionOptions.turnDip`): the dip built into Compress at the turn's entry; `?turnDip=on`, a diagnostic, never served. */
   turnDip?: 'on';
   /**
