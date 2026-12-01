@@ -128,3 +128,23 @@ about 7.3–7.8 m (still short: the first row is the bulge's centroid, 0.3–0.4
 at 0.6 and 0.8 stays below the band (the sheet's tip is that centroid, so the void closes from behind the case's tip);
 the join and the seam step still fail (the sea's crossing ran 6.05 against the drawn 4.67 m/s in run 3); energy: fewer
 landings adding energy, not none, while the sea stands above the drawn face.
+
+## The two controls (registered 2026-12-01, 23:05 UTC, before they run)
+
+Diagnostic only, asked by the coordinator: no design change, no run 5. Both use run 4's input, `t6-probe.ts` from this
+commit, and the same join reader. The override is the probe's own (`--control`), made on `ThrownLip.prototype.release`
+before the sea spins up; no URL reaches it.
+- **(a) `--control off`**: today's swept barrel (the search without `&thrownLip=on`), read through a detached
+  `ThrownLip` that only builds stations from the crash's own slices.
+- **(b) `--control norows`**: `thrownLip=on` (the case's frame, no held jet) with no row ever released.
+- **Run 4 again** with one more reader: where each row lands against the sea's 0.3 H crossing at that step, water and
+  momentum behind it (on the sea's face and crest) and ahead of it. Same build and input, so its other numbers should
+  repeat run 4's.
+
+**My predictions.**
+- (a): sea crossing 4.8–5.2 m/s (the advisor read 4.82 with the lip off); the drawn crossing faster, 5.5–6.4 (the
+  anchor's catch-up); the gap from about −0.6 m at the throw to −0.3 to +0.1 at touchdown; seam 0.1–0.3 m.
+- (b): sea crossing 4.9–5.5 m/s (no water leaves the crest, none comes back); drawn 4.67 as in run 4; the gap's change
+  0.2–0.6 m; seam 0.2–0.5 m.
+- Reading: if (b)'s sea is near 4.8 the rows push the sea; near 6.0, the frame or the drawn crash does.
+- Run 4 again: most of the water lands behind the sea's crossing (75–95 %).

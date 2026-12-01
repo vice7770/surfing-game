@@ -16,7 +16,7 @@ import { libraryFromBytes } from '../../../src/wave/barrel/barrelLibrary';
 import { readBarrelCases } from '../../../src/wave/barrel/nodeBarrelCases';
 import { LANDMARK } from '../../../src/wave/barrel/ProfileLibrary';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../../../src/wave/SurfZoneSimulation';
-import type { LipStation, ThrownLip } from '../../../src/wave/thrownLip/ThrownLip';
+import { ThrownLip, type LipStation } from '../../../src/wave/thrownLip/ThrownLip';
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
 const SEARCH = arg('search', '?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early&thrownLip=on');
@@ -38,13 +38,24 @@ const CASE = {
 };
 const DEG = 180 / Math.PI;
 
+/**
+ * `--control off`: today's swept barrel (run without `thrownLip=on`), read through a detached `ThrownLip` that only builds
+ * stations from the crash's own slices. `--control norows`: the switch on (the case's frame, no held jet) with no row ever
+ * released. Both are probe-side overrides of `ThrownLip.release`, made before the sea spins up; nothing in the game can
+ * reach them.
+ */
+const CONTROL = arg('control', '');
+if (CONTROL === 'off' || CONTROL === 'norows') (ThrownLip.prototype as unknown as { release: () => void }).release = () => {};
 const settings = physicalSettingsFor('pool', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'barrel' } as never, { stage: 2, compute: 'cpu' } as never);
 const config = surfZoneConfigFor(settings as never, 1, false, { stage: 2, compute: 'cpu' }) as SurfZoneConfig;
 const barrel = libraryFromBytes(readBarrelCases(config.spot, undefined, config.poolTubeCase), config.tubeShape, config.spot, config.heldRule);
 const t0 = Date.now();
 const sim = new SurfZoneSimulation(config, 'spun-up', barrel);
 const solver = sim.solver;
-const thrown = sim.crash?.thrown as ThrownLip | undefined;
+const crashAny = sim.crash as unknown as { thrown?: ThrownLip; geometry: { slope: number }; slices: never; live: Uint8Array; covered: Uint8Array; runs: number[] } | undefined;
+const reader = CONTROL === 'off' && crashAny && !crashAny.thrown ? new ThrownLip(barrel, crashAny.geometry.slope) : undefined;
+const thrown = (sim.crash?.thrown ?? reader) as ThrownLip | undefined;
+console.log(`control ${CONTROL || 'none'}${reader ? ' (a detached station reader on the crash\'s slices)' : ''}`);
 console.log(`search ${SEARCH}`);
 console.log(`spun up to ${solver.time.toFixed(1)} s in ${((Date.now() - t0) / 1000).toFixed(0)} s wall; grid ${solver.nx} x ${solver.nz}, dx ${solver.dx}; poolSize ${config.poolSize ?? '-'}, case ${config.poolTubeCase}, crestLine ${config.crestLine ?? '-'}, thrownLip ${config.thrownLip ?? 'off'}`);
 if (!thrown) {
@@ -226,12 +237,18 @@ let steps = 0;
 let launches = 0;
 let lands = 0;
 const dissipation = { strip: 0, elsewhere: 0, jetKinetic: 0 };
+const crossCache = new Map<string, number>();
+const split = { faceW: 0, faceM: 0, aheadW: 0, aheadM: 0, noneW: 0, noneM: 0, noStationW: 0, noStationM: 0 };
 const started = Date.now();
 const startMs = thrown.stepMs;
 let crashMs0 = sim.crash!.updateMs;
 const rho = 1025;
 while (solver.time < UNTIL) {
   sim.step(STEP);
+  if (reader && crashAny) {
+    const front = (sim as unknown as { front: { points: never[] } }).front;
+    reader.step(front.points, crashAny.runs, crashAny.slices, crashAny.live, crashAny.covered, solver, sim.lip, solver.restLevel, config.peakPeriod);
+  }
   steps += 1;
   const time = solver.time;
   // Stations: remember each one's frame and record the face, the jet water and the tube.
@@ -299,6 +316,7 @@ while (solver.time < UNTIL) {
       if (tm) for (let g = 0; g < 3; g += 1) if (!r.tubeMid[g] && tm.stage >= CASE.stages[g]) r.tubeMid[g] = [tm.stage, tm.A / (tm.H * tm.H), tm.W / tm.L, tm.tilt, s.tau];
     }
   }
+  crossCache.clear();
   for (const e of thrown.events) {
     if (e.kind === 'launch') {
       launches += 1;
@@ -307,6 +325,14 @@ while (solver.time < UNTIL) {
       dissipation.jetKinetic += 0.5 * rho * e.volume * (e.vx * e.vx + e.vy * e.vy + e.vz * e.vz);
     } else {
       lands += 1;
+      const st = thrown.stations.find((q2) => q2.key === e.station);
+      if (st) {
+        let c = crossCache.get(st.key);
+        if (c === undefined) { c = seaCrossing(st, st.rayX, st.rayZ); crossCache.set(st.key, c); }
+        const along = e.x * st.rayX + e.z * st.rayZ;
+        const m = e.volume * (e.vx * st.rayX + e.vz * st.rayZ);
+        if (!Number.isFinite(c)) { split.noneW += e.volume; split.noneM += m; } else if (along <= c) { split.faceW += e.volume; split.faceM += m; } else { split.aheadW += e.volume; split.aheadM += m; }
+      } else { split.noStationW += e.volume; split.noStationM += e.volume * Math.hypot(e.vx, e.vz); }
       const r = recs.get(e.station);
       if (r && !r.land && Number.isFinite(r.throwX) && r.track.length > 0) r.land = { t: e.time, along: e.x * r.rayX + e.z * r.rayZ - r.track[0][1], face: e.face, row: e.row };
     }
@@ -467,6 +493,8 @@ console.log(`\nJOIN (provisional): the gap between the drawn and the sea's 0.3 H
 console.log(`  at the throw ${band(gap0)}; at touchdown ${band(gap1)}; its change |Δ| ${band(change)} (bar: median ≤ 0.25 m); signed change ${band(gap1.map((g, i) => g - gap0[i]))}`);
 console.log(`  the crossings' pace from the throw to 0.8 case-s, m/s: sea ${band(seaPaceJ)}; drawn ${band(drawnPaceJ)}`);
 console.log(`  the seam at touchdown, the sea above the drawn surface at the drawn toe, m: ${band(all.map((r) => r.seam ?? NaN))}`);
+
+console.log(`  where the rows land against the sea's 0.3 H crossing at that step (water m³; horizontal momentum along the ray, m⁴/s): behind it, on the sea's face and crest, ${f(split.faceW, 1)} / ${f(split.faceM, 1)}; ahead of it ${f(split.aheadW, 1)} / ${f(split.aheadM, 1)}; no crossing read ${f(split.noneW, 1)} / ${f(split.noneM, 1)}; with no station (on the sea) ${f(split.noStationW, 1)} / ${f(split.noStationM, 1)} (speed)`);
 
 // Ledger, energy, cost.
 const L = thrown.ledger;
