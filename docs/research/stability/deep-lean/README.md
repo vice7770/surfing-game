@@ -395,11 +395,11 @@ better; Big Snap is 21 against 22 (braced 23).
 | `med:s1:w6:hisway`, `med:s2:w11:hisway` | lasts, low 0.000 and 0.000 | +4.63, +4.78 | +4.52, +4.57 | **Braced's**, the slow end (below): his way straight at 1–3.5 m/s through the water at tS 4–4.6 s; the capture point ends them |
 | `med:s1:w10:hisway` | low 0.377 | low 0.130 | low 0.000, lasts | **Braced's**, the same slow end, lower |
 | `med:s3:w6:none:left` | +3.90 | +3.15 | +3.12 | **Braced's.** A tall steer on Medium that falls today too |
-| `big:s3:w3:compress:left`, `big:s3:w3:crouch:left` | last (low 0.350, 0.236) | last (0.351, 0.242) | fall +4.70, +3.80 (whitewater) | **New: the slow end.** The same wave, ridden from foam at the stand (froth −0.14) to 1–2 m/s through the water after tS 3.25. With `on` the board drifts off its line (course −10° and −29° by the fall, against braced's +2° and +1°) and the rider goes over (lost board; balance). Labelled whitewater by the report's rule because the ride was in foam earlier. These two are **line 3's loss**. |
+| `big:s3:w3:compress:left`, `big:s3:w3:crouch:left` | last (low 0.350, 0.236) | last (0.351, 0.242) | fall +4.70, +3.80 (whitewater) | **New: the slow end.** The same wave, ridden from foam at the stand (froth −0.14) to 1–2 m/s through the water after tS 3.25. With `on` the board drifts off its line (course −10° and −29° by the fall, against braced's +2° and +1°) and the rider goes over (lost board; balance). **Traced in the bench's rows** (Compress): from tS 2.5, at 1–3.6 m/s, the body and the board lean out together with the body square to its deck (θ − φ within 3°): the bank −7.5° by tS 2.75, −22.6° by 4.25, over by 4.68; braced holds within ±4° until 4.5 and leans out only after 4.75 (33° at 5.0). The slow topple, about 2 s sooner. Labelled whitewater by the report's rule because the ride was in foam earlier. These two are **line 3's loss**. |
 | `med:s2:w6:hisway`, `med:s3:w12:hisway` | last (low 0.000, 0.363) | last (0.000, 0.367) | fall +4.03 (whitewater), +4.82 (balance) | **New: the slow end.** His way straight at 1.8–3.6 m/s from tS 3.5: the board drifts off its line (course +10° to +20° against braced's 0° to +9°), then a yaw spike (−41 / +37 deg/s) and the capture point. They are **line 4's extra Medium fall** and one more whitewater fall |
 | `tw-catch:crouch:straight` | +4.18 | +4.40 | +3.77 | **New: the slow end, traced** (`twprobe/catch_crouch_straight_*`). As the board slows from 5.6 to 2.6 m/s (tS 2.5–3.5) the body and the board roll over together: with `on` the bank grows 2.5 → 9.7 → 19.8 → 50.8° (tS 2.5, 3.0, 3.25, 3.5), with braced it stays within −3 to +2° until tS 3.5 and goes over from 3.75 |
 | `tw-catch:none:right` | +3.78 | +3.60 (0.18 s sooner) | +3.37 | **New: the slow end, traced** (`twprobe/catch_none_right_*`). After the steer, at 4.3 m/s (tS 3.0), `on` has the body at 18° and the board at 21° against braced's 6° and 8°; both go over as they slow, `on` 0.23 s sooner. Braced was already 0.18 s sooner than today |
-| `big:s1:w9:snap:right` | +2.95 | +3.65 | +2.20 | **New**, Snap. Not traced (the bench rides no Snap); Snap's depth puts it on the picture's softer ankle |
+| `big:s1:w9:snap:right` | +2.95 | +3.65 | +2.20 | **New**, Snap, **traced** (`twprobe/big_s1_snap_{braced,on}`, the probe on seed 1 with `snap:right`). Snap's rail change at tS 1.75–2.25 (the board's roll −20° → +14 to +17°, the twist command at its −100 N·m bound in both, the board's yaw rate −65 to −74 then +44 to +73 deg/s): with `on` the capture point passes the feet's edge at 2.20 s; braced's reaches 0.289 m at 2.25 and comes back, and that ride falls later (3.65 s). Snap at 0.30 m runs on the picture's softer ankle; not traced further |
 | `big:s3:w3:snap:left`, `med:s3:w12:none:right` | +3.15 (whitewater), +4.02 | +2.92, +3.82 | +2.87, +3.75 | **New by the strict 0.25 s rule:** 0.28 and 0.27 s sooner than today; braced was 0.23 and 0.20 s sooner already. Not traced |
 
 **What the new regressions share.** Six of the nine new rides fall at the slow end of a ride (1–4.7 m/s through the
@@ -530,7 +530,8 @@ a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): 
    which moves the soles' pressure outward (the measured "ankle pushes outward").
 4. **A switch note beside it:** "`?ankleLever=body|on` (3.8c, off by default): the ankle's spring and damper ×
    min(1, L / 0.846 m), every stance at tall's 1.32 m g L; `on` also builds the balance's picture on it. `on`: balance
-   falls 10 / 6 / 4 (tall / Compress / Crouch) against braced's 13 / 9 / 6, the turn braced's. `body`: every stance turns
+   falls 10 / 6 / 4 (tall / Compress / Crouch) against braced's 13 / 9 / 6, the turn braced's, and more falls at the slow
+   end of a ride (Medium his way 3 against today's 0). `body`: every stance turns
    6–8° more and falls 15 / 11 / 15." Described as a switch.
 5. **"What to change", a new option line, "F. The lean asked in metres (3.8c)":** no physics change closes the deep
    gap while the balance holds the same angle in every stance; a deep body needs about 1.5× (Compress) and 2.1× (the
@@ -576,6 +577,8 @@ a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): 
     `cfD-dip` (and `cfD-dip-tw`, the same rows with braced's twin rows added for the labels), `fix-on`; `runs/today36z`,
     `runs/braced38a` and `runs/today` link 3.8a's;
   - `full-off/`, `full-on/`, `full-body/`: the full reports' rides, `rides.jsonl` and `report.md`; `byte.txt`;
+  - `twprobe/`: the test wave's two new regressions re-ridden with the probe (`catch_{crouch_straight,none_right}_{braced,on}`)
+    and seed 1's Snap right (`big_s1_snap_{braced,on}`), braced and `on`;
   - `out/` (every reader's output); `bin/` (`probe.mjs` from `9c32c45d` for the control and the counterfactuals,
     `probe2.mjs` from `774891b9` for the fix); `rep/` (the report's bundles, from `774891b9`).
 - **Recompute:** `EXTRA='<the run's address>' python3 -I tools/lines.py runs/<run>`; `python3 -I tools/chain.py
