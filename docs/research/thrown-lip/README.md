@@ -255,6 +255,49 @@ crest was 6.58 m; its tube at stages 0.6 and 0.8 was 0.0079 and 0.0143 H².
   - What pushes the sea's face? A no-rows control would answer it.
   - How should the rows meet the drawing's touchdown frame and the bulge row?
 
+## The two controls (diagnostic; no design change)
+
+Asked by the coordinator after run 4; registered first (`5ab0400c`).
+- **Input:** run 4's, with the probe's own `--control` override of `ThrownLip.release`, set before spin-up and
+  unreachable from a URL.
+- **Sample:** 21.0–90.0 s, about 1900 stations each, run 23:05–23:12 UTC.
+- **Reader:** the same join reader. Paces run from the throw to 0.8 case-s; the gap and the seam are read at each
+  station's drawn touchdown.
+- **(a), the switch off:** today's swept barrel, read through a detached station reader on the crash's own slices.
+- **(b), the switch on, no rows:** the case's frame and no held jet, with no row ever released.
+- **Run 4 again:** the same build and input, plus a landing split. It repeated run 4's numbers exactly.
+
+| m/s and m | (a) switch off (today) | (b) case's frame, no rows | Run 4 (case's frame, rows) |
+|---|---|---|---|
+| Sea's 0.3 H crossing, pace | 5.07 (2.83–7.42) | 5.34 (3.01–7.76) | 6.02 (3.24–8.74) |
+| Drawn crossing, pace | 5.79 (4.88–7.00) | 4.66 (4.31–5.03) | 4.67 (4.30–5.10) |
+| Drawn crest against the case's | 1.22× | 1.02× | 1.02× |
+| Gap at the throw (drawn minus sea) | −0.68 | −0.58 | −0.55 |
+| Gap at touchdown | +0.20 | −1.22 | −1.78 |
+| Its change, median \|Δ\| (bar 0.25) | 0.98 (0.13–2.49) | 0.62 (0.05–2.38) | 1.10 (0.32–3.52) |
+| Seam at touchdown (sea above the drawn toe) | 0.06 (−0.19–0.78) | 0.52 (0.19–1.04) | 0.74 (0.44–1.12) |
+| Face, ≥ 60° for at least 0.5 s | 1833 of 1904 | 1836 of 1904 | 1849 of 1911 |
+
+**Where run 4's rows come down** (all landings recorded from 21 s; water in m³, forward momentum along the ray in
+m⁴/s):
+- behind the sea's 0.3 H crossing, on its face and crest: **216.0 / 1325.7**;
+- ahead of it: 0.0 / 0.1;
+- with no station, on the sea: 28.6 m³.
+
+**Reading** [M]:
+- **(b)'s sea crossing, 5.34 m/s, is neither the advisor's 4.82 nor run 4's 6.0.** Both causes are there.
+  - *The rows push the sea.* Run 4 minus (b) is +0.68 m/s on the sea's crossing, +0.48 m on the gap's change and
+    +0.22 m on the seam. All of the jet's water and forward momentum comes back behind the sea's crossing, onto the
+    sea's own face.
+  - *The case's pace is slower than the undisturbed sea's face.* With no rows, the drawn crossing runs at 4.66 m/s
+    against the sea's 5.34 (today's sea: 5.07). So the gap still opens by 0.62 m, failing the 0.25 m bar.
+- **Today's barrel fails the join bar too** (0.98 m), the other way: its anchor catches up and overshoots. The drawn
+  crossing runs at 5.79 against the sea's 5.07, and the gap goes from −0.68 to +0.20 m.
+- **(b)'s sea is 0.27 m/s faster than today's,** with no water taken and none returned. Today holds the jet's water
+  from the throw and pours it at the crash; (b) leaves it in the crest.
+- **My reader against the advisor's:** with the switch off I read the sea's crossing at 5.07 m/s; the advisor read
+  4.82. The readers differ by about 0.25 m/s on the same sea.
+
 ## Not done
 
 - Phase 3 (the drawn sheet as `LipSheetMesh` triangles with stable ids, the rider's strike inputs, the knee bed and the
