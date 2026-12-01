@@ -563,6 +563,12 @@ Vicente lines on it.
   - The four s1 w9 rides fall at tS 2.1–2.25 with the board flat in every arm. That is a different failure.
 - **The stance matters** (`review/p15e.out`). Braced's tall carries a board at 25° or more through the release and falls
   5 of 14. Braced's deep stances fall 4 of 7 from there, M's 11 of 15 and M's Crouch 8 of 10.
+- **The rider's moment at the release sharpens it** (`review/p18d.py`, M = −g qRid at tS 2.0; 3.8c's step is at 55–60
+  N·m). In the deep stances:
+  - With M at 70 N·m or more and the roll at 25° or more, the ride falls after the release: braced 4 of 4, M 11 of 11,
+    Mb 10 of 11, H 16 of 19.
+  - With M below 70 N·m and the roll below 25°, it does not: braced 1 of 36, M 1 of 26, Mb 0 of 19, H 0 of 21.
+  - Braced's tall: 5 of 8 and 0 of 4.
 - **The extra turn does not need those rides** (`review/p16d.py`). On the rides whose board is below 25° at the release,
   by tS 2.5 against braced:
   - M turns +3.0° (35 pairs, 32 up);
@@ -607,8 +613,8 @@ Vicente lines on it.
 ### 16.5 Next
 
 - **3.8e, my plan under rule 8.** Keep the moment's ask (M) through the steer. While the stick is held, hold the lean
-  asked back once the board's roll nears the level where the rows go over. Test whether the falls after the release go
-  and the +3° stays.
+  asked back once the board is far onto its rail: its roll near 20–25° with the rider's moment well past the step.
+  Test whether the falls after the release go and the +3° stays.
 - **Prior attempts checked:**
   - 3.6w: a shorter stick tamed B's release. That agrees with the finding, but it cost the turn.
   - 3.7c: the reflex rescued early falls and slowed the good rides.
