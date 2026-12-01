@@ -68,3 +68,111 @@ face going vertical; places along the ray from the crest at the throw):
     L14's 0.158 H² is read the same way. The jet-water bar below is read at matched clean frames for that reason.
   - The Bo 4000 rerun's tip first meets the face at 0.948 s, 8.03 m ahead of the crest at the throw (Bo 1000: 7.87 m
     at 0.965 s). Its pipeline touchdown is 0.999 s (Bo 1000: 0.982 s).
+
+## Phase 2: T6, headless, behind `?thrownLip=on`
+
+**What was built** (off by default; built only at `?poolSize=ref`; pinned off online in `main.ts`):
+- `src/wave/thrownLip/ThrownLip.ts`, stepped by `SweptCrash.update` after its slices. With it on, a swept throw holds
+  no jet and pours nothing; the rows carry the jet. Without it, `SweptCrash` runs exactly as before.
+- **Stations**: three per pair of neighbouring live, drawn front points, on the points' smoothed clocks and on the
+  sub-cell crest line (`?tubeForm=early` sets `crestLine=top`).
+- **Rows**: phase 1's `big` table, Froude-scaled by each station's h0, leave the drawn root (the first row the drawn
+  overhang's centroid) at the table's speed along the station's ray and its rise.
+- **Flight**: `vy -= GRAVITY * dt` (9.81) is the only change to a flying point's velocity (code check, `fly`; the
+  launch sets it, slot compaction copies it, nothing else writes it).
+- **Landing**: on the drawn lower face at the station's clock (behind the drawn throat, its outer surface), or on the
+  sea where no station draws one. Water and horizontal momentum go bilinearly into the four cells under it, then
+  `PlungingLip.onLand` (the foam, the air, the plunge zone). A row carries no white of its own: the only white it makes
+  is `onLand`'s foam at its landing (code check, `land`). No splash-up (not built).
+- **Ledger** (`take`, `thrust`): water from the station's strip within ±2 H along its ray, at most 20 % of a cell's
+  water above the trough; horizontal momentum first from the crest rings' forward flow, then the jet thrust's reaction
+  on the column within ±H by depth (widened by H to 2 H), never reversing a cell. Vertical momentum to the bed.
+- **Probe**: `t6-probe.ts` (one process), the game's config path,
+  `?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early&thrownLip=on`,
+  Big swell, mid tide, calm, CPU stage 2, seed 1, spun up to 21.0 s, stepped at 1/60 s to 90.0 s (4141 steps).
+  Outputs: `runs/t6-run1.txt`, `runs/t6-run2.txt`.
+
+**Two runs, and why the second.** Run 1 (21:00 UTC) showed two bugs, neither a constant:
+- `ThrownLip.thrust` placed the thrust's reaction only on cells flowing along the jet's component. On the pool's
+  oblique rays (x part about −0.4) the crest water rarely flows in −x, so 2465 launches left 8.73 m⁴/s unplaced.
+  The consult's rule is by depth on the column, never reversing a cell; a cell flowing against the component may be
+  pushed further against it. Fixed in `19a218c9`.
+- The probe grouped neighbours by σ at first sight, which shifts as a front grows. Run 2 groups them by their crests
+  at the throw.
+Run 2 (21:08 UTC) is the reading below. Every other number moved by under 1 % between the two runs.
+
+### The bars (run 2)
+
+Input: the probe above. Sample: 1922 stations thrown between 21.0 and 90.0 s of sea; each station's numbers are
+Froude-scaled to the case's h0 of 4.5 m from its own drawn h0 (3.37 m median, 3.06–3.61). Time: from the station's own
+throw (its clock passing 0). Frame: along the station's ray at its throw, from its crest at the throw.
+
+| Bar | Result | Pass |
+|---|---|---|
+| Lip path | first landing 0.539 s after the throw (5–95 % 0.441–0.631) against the case's 0.982 (Bo 1000) / 0.999 s (Bo 4000): 13 of 1889 within 0.1 s. Place 8.43 m (7.11–9.16) against 8.03 ± 0.3 / 7.87–8.21 m: 580 of 1889 within | **FAIL** |
+| Face | the steepest drawn point ≥ 60° for 0.96 s (0.75–1.01) unbroken; 1839 of 1909 stations (96 %) at least 0.5 s; 90° at the throw, 43° at τ −0.5 s | pass |
+| Tube, stage 0.4 | reached at τ 0.35 s; A/H² 0.0046 (0.0031–0.0077), 1883 of 1885 in the band; W/L 0.72 (231 in); tilt 14° (493 in) | area pass, shape **FAIL** |
+| Tube, stage 0.6 | reached at τ 0.40 s (the case at 0.68 s at its own size); A/H² 0.0039 against 0.0549–0.0903: 14 of 1881 in | **FAIL** |
+| Tube, stage 0.8 | reached at τ 0.46 s (case 0.81 s); A/H² 0.0053 against 0.1086–0.1590: 10 of 1872 in | **FAIL** |
+| Jet water | at the case's last clean frame (0.931 s scaled), the sheet in flight is 0.18 (0.14–0.21) of the case's overhang; 2 of 1887 within ±20 %. (Phase 1: lip_lib's "last open frame" reads the face after the throat's jump.) | **FAIL** |
+| Neighbours | the middle of three off its neighbours' landing line 0.046 m (0.005–0.190), 810 of 1505 ≤ 0.05 m; release time off the line 0.0104 s (0.0011–0.0265), 44 872 of 51 844 (87 %) ≤ 0.02 s; the peel's own step 0.067 s | **FAIL** (at 54 % and 87 % of the 90 % registered) |
+| Ledger | water asked 280.955 m³, taken 280.955, starved 0 %; rows a new station had passed 452 (1.04 m³). Momentum: rings 2160.93, thrust's reaction 8.91 m⁴/s; 0 clamps, 0 unplaced. Worst \|Δsea + Δsheet\|: 1.7e-15 m³, 2.6e-15 m⁴/s. Vertical momentum to the bed 286.4 m⁴/s, to the turbulence −142.7 | pass |
+| Cost | 0.261 ms a step for the thrown lip (the whole crash 0.781 ms); this machine, shared, one process | reported |
+| Flight | g only (code check above) | pass |
+| Clear water | no white before landing (code check above) | pass |
+| Energy | launches +3028 kJ over the run (+39 J a row, sea + jet); landings −4290 kJ; 0 of 77 361 landings added energy | reported |
+
+### Why it fails: the drawn frame runs 1.36 × faster than the case it draws
+
+- **Measured** (run 2, diagnostic; `runs/t6-run2.txt`, "THE DRAWN FRAME"): from the throw to 0.8 case-seconds, along
+  each station's ray, the drawn crest moves at **7.29 m/s** (6.05–8.21). The case's own crest, Froude-scaled, moves at
+  5.39 m/s (6.23 m/s at h0 4.5). Drawn over case: **1.36** (1.15–1.51). The sea's crest point gives 5.93 m/s of that;
+  the face anchor's growing shift (the swept barrel puts the case's face on the sea's face) gives the rest.
+- **What it does to the rows.** The table's speeds are the case's own, in its fixed frame (0.86–0.91 C). The drawn
+  root rides on the drawn frame, so it overtakes the rows by about 2 m/s. A focused trace of six stations (throwaway,
+  not committed) shows the rows clustered within 0.3 m behind the drawn throat for the whole open phase, while the case's
+  drawn lip runs about 1 m ahead of them (at τ 0.79 s: throat 4.70 m, rows 4.46–4.65 m, drawn tip 5.71 m along the
+  ray from the anchor). The sheet never forms ahead of the root. The first rows come down on the drawn crest
+  and the back of the cavity about 0.1–0.25 s after release, which is the early touchdown (0.54 s), the void of 0.004 H² at
+  every stage, and the 18 % jet water. The landing place is past the case's (8.43 m) because the drawn frame has
+  carried the landing surface forward.
+- **Not a constant.** In phase 1 the same rows, flown in the case's own frame, stayed inside the case's sheet (96 % of
+  samples). The failure is the hybrid's two frames: the measured release lives in the case's frame, the drawn face and
+  root in the swept barrel's. Nothing was tuned.
+- **The consult's three suspects** (§7): starvation is not it (0 % starved; the sea's crest stands 1.22 m above still
+  water at the throw against the drawn case's 1.55 m, but the 20 % cap was never reached). The release table is not it
+  by itself (phase 1). The double-counted breaking is real but separate: over the run the eddy viscosity dissipated
+  2621 kJ in the open stations' crest strips (±4 m along their rays) while the jet carried 5010 kJ of kinetic energy
+  away from the same crests.
+
+### What would fix it (for Vicente, with the advisor)
+
+All three are frame choices, not tuning. None is built.
+1. **Release in the drawn frame.** Each row leaves at the drawn root's own velocity plus the case's velocity relative
+   to the case's root (measured). The sheet then keeps the case's shape on the drawn root. The rows' ground speed rises
+   by the frame's excess (about +2 m/s, to about 1.2 C), so the sea gives more momentum (the thrust's reaction grows).
+   The question is whether "the speed the case measured" (rule 11, ruling 3) means the ground speed or the speed
+   relative to the root.
+2. **Draw the case at its own pace from the throw.** The swept barrel's anchor would follow the case's crest speed
+   after τ = 0, not the sea's crest plus the face anchor's shift. The rows stay as measured; the drawn face and root
+   then drift ahead of or behind the sea's face, the join ruling 17 measured.
+3. **Stop T6** as the hybrid stands.
+
+### Seatbelts so far
+
+- `tsc --noEmit`: clean.
+- The default game byte-identical with the switch off: `bytes-probe.ts` bundled from this branch and from the base
+  commit's `src` (`19d5ae6e`), run from the repository root, hashing h, qx, qz, the lip's handover state and the crash's
+  tallies every second from spin-up to 45 s. Canyon (Medium, no switches) `942338c3a671d02f` both; default pool Barrel
+  `f5e90cba363b11ff` both; the 2 m pool with the owner's switches and `tubeForm=early`, `thrownLip` off,
+  `d74278bc3a3d2ded` both (`runs/bytes.txt`).
+- The suites: the five covering the changed files (`PhysicalMode.test.ts`, `PhysicalMode.barrel.test.ts`,
+  `SweptCrash.test.ts`, `PlungingLip.test.ts`, `poolTube.test.ts`) pass, 203 of 203. The whole suite did not finish
+  inside 50 minutes on the shared machine (load about 10, two workers) and was stopped; it is not reported as passed.
+
+## Not done
+
+- Phase 3 (the drawn sheet as `LipSheetMesh` triangles with stable ids, the rider's strike inputs, the knee bed and the
+  ledge floor side by side, the address and stills): T6 failed, so per the brief it was not started.
+- Splash-up at landing, the trapped air (`setSweptVoid`) and the sea handover (`exportState`) for the thrown sheet.
+- A weak-bed release table past the jet's first contact with the face (phase 1).
