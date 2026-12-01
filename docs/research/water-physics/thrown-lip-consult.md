@@ -242,3 +242,55 @@ The rows' ground velocity is the physical quantity. It carries the momentum into
 
 - **Recommendation:** option 2, behind `?thrownLip=on` only. The rows keep the case's measured speeds, and the drawn face and root move at the case's own pace from the throw. Rerun T6 with the join bar registered first.
 - **His question, plainly:** "Once the lip is thrown, may the drawn tube move at the Basilisk case's own speed instead of following the sea's face? The lip then flies at the speed the case measured, and the tube's face may sit up to about half a metre behind the sea's face, checked by a new bar. The other way, the tube keeps following the sea, and the lip must fly about 2 m/s faster than anything measured."
+
+## T6's join (2026-12-01)
+
+Asked by the coordinator after T6 run 4 and the two controls (`docs/research/thrown-lip/README.md`, "Runs 3 and 4" and "The two controls"). Branch `claude/thrown-lip` at af109e94. No game code changed and no headless run. One throwaway read of the two `big` case libraries (L13 Bo 1000, L14 Bo 4000; standard-library Python, not committed).
+
+### 1. The controls bear out the reading, with two corrections
+
+- **The rows push the sea: yes** [M]. Run 4 and (b) share the build, the frame and the input; only the rows differ. The rows add 0.68 m/s to the sea's crossing, 0.48 m to the gap's change and 0.22 m to the seam. All the landed jet water read against a crossing came down behind the sea's 0.3 H crossing (216 m³, 1326 m⁴/s; 0 ahead). Another 28.6 m³ landed where no station reads one.
+  - One caveat [R]. The reader's level is trough + 0.3 H with the sea's local H. Run 4's take lowers the crest through the open phase, and on a 15–28° face a lower level sits further forward. That part is probably small (a 0.1 m lower crest moves the crossing about 0.08 m), but the level should be held at its value at the throw.
+- **The case's face is slower than the sea's: yes** [M]. (b)'s drawn crossing, 4.66 m/s, is the case's own. In the libraries the case's lower-face 0.3 H crossing runs at 5.44 m/s (Bo 1000) and 5.53 m/s (Bo 4000) at h0 4.5 m, which is 4.70–4.78 m/s at the stations' 3.36 m. So the frame code draws the case faithfully.
+- **Correction 1: part of (b)'s fast sea is the missing take** [M]. (b) takes no water from the crest. Today's held jet takes it at the throw, and that sea runs at 5.07 m/s, not 5.34. With a take, the face still runs about 0.4 m/s faster than the case's, about 0.35 m over the open phase [R, across two runs].
+- **Correction 2: the spread matters more than the median** [M]. Per station the sea's crossing runs at 3.0–7.8 m/s (5–95 %), against the drawn 4.3–5.0. On a gentle face a small change in height moves the crossing a long way. A frame held to the case cannot follow that station by station.
+- **My error.** I predicted the sea's crossing back at 4.8–5.2 m/s and a seam of at most 0.2 m. With no rows it ran 5.34 m/s with a 0.52 m seam. My 4.82 m/s came from a throwaway reader that reads 0.25 m/s below the registered one on the same sea, and I left out the take. The registered reader governs.
+
+### 2. The right join bar
+
+- **The eye and the rider meet the seam, not the gap** [C]. Under the seam blend, a floor vertex that lies under the sea is drawn and collided at the sea's height (`src/wave/barrel/sweptLoft.ts:2296-2298`, `src/wave/barrel/tubeSeam.ts:64-68`). `?tubeForm=early` turns the blend on (`src/game/PhysicalMode.ts:793`). So run 4's 0.74 m seam means sea water fills the bottom 0.74 m of the tube. The floor there is the sea's gentle face, not the case's steep one, and the rider rides it. A horizontal gap with no step shows nothing.
+- **Drop the gap change as a bar; keep it as a diagnostic.** It counts today's catch-up as a fault, yet the catch-up is what keeps today's seam at 0.06 m.
+- **Bar 1, the floor lift** [P]. The sea's height above the case's lower face, the most anywhere from throat to toe, at every frame from the throw to touchdown. Median at most 0.04 H, about 0.08 m at these stations (H ≈ 1.9 m). At 90 % of stations, at most 0.1 H.
+  - Why 0.04 H [R]: across a cavity floor about 0.5 H wide (the case's throat-to-landing width is 0.54 H at 0.931 s), it fills 0.02 H². That is the tube band's own widening.
+  - Today reads 0.06 m at touchdown at the median, but its 95th percentile is 0.78 m. Read today the same way before taking it as the baseline.
+- **Bar 2, where the jet lands** [M].
+  - In both `big` runs the case's jet touches down 0.75–1.05 m (h0 4.5 m) ahead of the case's own 0.3 H lower-face crossing. That is 0.21–0.25 H above the trough and 0.3–0.5 m behind the toe landmark, so a real plunger here lands at the foot of its face.
+  - At the stations' scale that is 0.55–0.8 m ahead.
+  - The bar: at least 90 % of the jet's water lands ahead of the sea's 0.3 H crossing, with the level held at the throw.
+- **The two bars ask the same thing.** The jet clears the sea's crossing only if the drawn crossing at touchdown is less than 0.55–0.8 m behind it. The seam is then about 0.42 of that gap: both run 4 and (b) read seam over gap at 0.42–0.43 [R].
+
+### 3. Designs within rules 2 and 11
+
+| Candidate | Momentum source | Join and landing | Risk | Build | Verdict |
+|---|---|---|---|---|---|
+| A. Rows land on the drawn, blended surface | Unchanged | No change to the join. The landing place moves shorter by the shelf | None found | Hours | **A correctness fix, not a join fix.** `ThrownLip.drawnSurface` blends by the course weight only (`src/wave/thrownLip/ThrownLip.ts:518-535`), so the rows pass through the visible floor and land under the sea. That is where the 26 energy-adding landings come from [C][R] |
+| B. Scale the case by the sea's face pace | Unchanged | Froude similarity needs lengths ×k² with k = 1.09–1.29, so the case grows 1.18–1.66×. Its crest goes from 1.55 m to 1.8–2.6 m against the sea's 1.0–1.24 m. With rows on, it chases T6's own push | The vertical step grows | 1 day | No |
+| C. A different release origin | Unchanged | From the sea's crest the rows start about 2.6 m further back. From the case's tip (spreading the first row over the bulge) the place and the underside gain 0.3–0.4 m; the join does not change | Low | Half a day | Only for the place and tube bars |
+| D. Take the jet's water at the throw (today's held take) | The sea, as today | Removes about 0.27 m/s of the drift. Leaves about 0.4 m/s at the median and the whole per-station spread [R] | Low | 1 day | Fails the join |
+| E. The drawn tube follows the sea again (reopens "Basilisk's pace") | Rings, then the thrust; each row's momentum +19 %, its energy +39 % | The join holds at the median (today 0.06 m), and the case's landing falls about 0.75 m ahead of the sea's crossing. But the rows must carry the frame's excess: +1.14 m/s at the median (1.03–1.43× the case, control a), up to about 1.3 C in the tail. Most of it is the anchor's capped chase (`ANCHOR_CONTINUITY.crestWide`, `src/wave/barrel/faceAnchor.ts:320`) | The lip's speed carries an anchor artefact. The run-2 loop returns if any row lands early | Half a day plus a run | Not within rule 11. This is option 1, which he declined |
+| F. F2, a displaced root | Sourced kinematics | No seam by construction, but the water still returns into the sea's gentle face. The case lands about 1.35 m ahead of its crest at touchdown, while the sea's 0.3 H crossing stands about 4.5 m ahead of the sea's crest point at the throw | Tangling | 10–20 days | No |
+| G. A steeper or slower sea face | — | §2: no sourced closure. Only F6, at 5–15× the cost | — | — | No |
+
+**None exists.** The cause is §2 again. The sea's face is a gentle bore. At the median it runs 0.4–0.7 m/s faster than the case's steep lower face, and per station it swings by metres. A drawing held to the case lets the sea fill the tube's floor and catch the jet. A drawing that follows the sea leaves the measured rows behind. The hybrid hid the gentle face in the drawing, but not in the water.
+
+### 4. Recommendation: stop T6 and keep the parts
+
+- **Keep offline:** the release table and its tool (`docs/research/thrown-lip/tools/release_table.py`, `release-table.json`, `release-table.txt`). It is the only measured per-row launch. It also records two findings: the hold ends at 0.356 s on `big`, and the weak beds form no sheet before the jet first meets the face. The case's landing at the foot of its face (§2 of this addendum) belongs in the knowledge base, for the roller and where the plunge's white starts.
+- **Keep and port, as its own round (his call):** the exact ledger and the thrust placement (`ThrownLip.take` and `thrust`, `src/wave/thrownLip/ThrownLip.ts:336`, `:415`). They would go into `PlungingLip.drawFromCrest`, where the momentum the rings cannot give is only counted today (`src/wave/PlungingLip.ts:674-675`). The thrown lip at the Canyon and the reef would then conserve water and horizontal momentum exactly. That changes the default game, so it goes behind a switch.
+- **Keep as diagnostics:** the probe's join, seam and landing-split readers, with the level held at the throw. Their first use: read today's barrel's floor lift at 90 %.
+- **Leave on the branch; do not merge:** `ThrownLip.ts` and the frame code (`CrashCurve.caseFrame`, `src/wave/barrel/crashCurve.ts:178`, `:479`, `:529`). With no rows, the frame alone turns a 0.06 m seam into 0.52 m.
+
+### 5. For the owner
+
+- **His question, plainly:** "The Basilisk tube now moves at its own pace, but the sea's face under it runs ahead. By the time the lip lands, the sea has filled the bottom half-metre of the tube, and the thrown water lands on that sea face instead of in front of it. If the tube follows the sea instead, the lip must fly faster than the case measured (about 19 % at the median). Do we stop T6 and keep its parts, or reopen the tube's pace for one more run?"
+- **Recommendation:** stop T6. Keep the release table offline, and port the exact ledger to today's thrown lip as a separate round.
