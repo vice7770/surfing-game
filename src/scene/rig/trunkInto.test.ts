@@ -24,7 +24,7 @@ const HIS: AttachedRiderOptions = { rider: 'new', feltFrame: 'deck', riderBody: 
 
 interface Frame { t: number; inside: number; nose: number }
 
-function turn(stance: StanceName, depth: 'compress' | 'crouch', side: number, turnTrunk: RigSwitches['turnTrunk']): Frame[] {
+function turn(stance: StanceName, depth: 'compress' | 'crouch' | 'tall', side: number, turnTrunk: RigSwitches['turnTrunk']): Frame[] {
   Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk, twistHips: 'whole' });
   try {
     const board = new BoardBody();
@@ -41,7 +41,7 @@ function turn(stance: StanceName, depth: 'compress' | 'crouch', side: number, tu
     const frames: Frame[] = [];
     for (let n = 0; n < Math.round((STICK_AT + 1.1) / STEP) && rider.attached; n += 1) {
       const t = n * STEP;
-      Object.assign(rider, { steer: t >= STICK_AT ? side : 0, [depth]: t >= 0.1 ? 1 : 0 });
+      Object.assign(rider, { steer: t >= STICK_AT ? side : 0, ...(depth === 'tall' ? {} : { [depth]: t >= 0.1 ? 1 : 0 }) });
       board.step(STEP, water);
       for (let i = 0; i < 7; i += 1) rider.renderPoint(i, board, state.points[i]);
       const nose = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
@@ -82,10 +82,15 @@ describe('`?flows=three`: the drawn trunk folds forward and into every turn (`tu
         for (const side of [1, -1]) {
           const frames = turn(stance, depth, side, 'into');
           expect(frames.length, `${side}`).toBeGreaterThan(40);
-          // Measured: the toes' side 11-60° into the turn, the heels' 0-60° (about 0 only at 0.2 s); 9-28° toward the nose.
+          // Measured: the toes' side 11-60° into the turn, the heels' 0-60° (about 0 only at 0.2 s).
           expect(Math.min(...frames.map((f) => f.inside)), `${side} inside`).toBeGreaterThan(-1);
           expect(mean(frames.map((f) => f.inside)), `${side} inside`).toBeGreaterThan(10);
-          expect(Math.min(...frames.map((f) => f.nose)), `${side} nose`).toBeGreaterThan(5);
+          // The chest down over the front knee (the owner: "the back stays straight"): by the stance's depth to
+          // `forwardDeep` (42°, the coordinator's choice in a 35-50° band; no footage angle may be quoted). Measured,
+          // 2026-12-01: 30-41° toward the nose, 39-40° on average (it was 9-26°, 9-17° on average).
+          expect(Math.min(...frames.map((f) => f.nose)), `${side} nose`).toBeGreaterThan(25);
+          expect(mean(frames.map((f) => f.nose)), `${side} nose`).toBeGreaterThan(35);
+          expect(Math.max(...frames.map((f) => f.nose)), `${side} nose`).toBeLessThan(50);
         }
       });
     }

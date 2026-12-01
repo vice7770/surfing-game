@@ -406,7 +406,8 @@ export const RIG_DETAIL = {
    *   reach bend passed them (the heels' side 72° against the physics' 38°). `turnTrunk: 'into'` (`?flows=three`): the
    *   same, by the larger of the turn's weight and twice the stick's look (`RiderVisualState.steer`), and not dropped
    *   in the deep Crouch: the key pose's fold over the toes had the trunk arc out of every heel-side turn; and the
-   *   drawn trunk folded at least `forward`° toward the nose (the physics' line leans back toward the tail in Crouch).
+   *   drawn trunk folded at least `forward`° toward the nose (the physics' line leans back toward the tail in Crouch),
+   *   growing with the stance's depth to `forwardDeep`° at the full Compress or Crouch (the chest down over the front knee).
    * - `turnLead: 'on'`: the stick (`RiderVisualState.steer`), followed at `follow` rad/s (0.1 s behind), turns the head
    *   `head`° into the turn; followed again (0.1 s later) the chest `chest`°; again, the hips `hips`°; and it counts as
    *   `turn` of a full turn for the turn's pose (`StanceBlend.turn`), so the pose starts with the stick and the measured
@@ -415,7 +416,7 @@ export const RIG_DETAIL = {
    *   the water is the back hand's and the front arm points where the board goes: `pointReach` of the arm from its
    *   shoulder along the nose, turned into the turn by `pointLead` s of the turn rate (`pointMost`° at most), `pointDrop` m below it.
    */
-  turnBody: { hinge: 12, line: 10, ease: 4, forward: 10, follow: 20, head: 35, chest: 24, hips: 14, turn: 0.5, pointReach: 0.85, pointLead: 0.3, pointMost: 40, pointDrop: 0.05 },
+  turnBody: { hinge: 12, line: 10, ease: 4, forward: 10, forwardDeep: 42, follow: 20, head: 35, chest: 24, hips: 14, turn: 0.5, pointReach: 0.85, pointLead: 0.3, pointMost: 40, pointDrop: 0.05 },
   snapArms: { trailSwing: 55, depthFrom: 0.6, depthFull: 0.9, rollFrom: 10, rollFull: 25, climbFrom: 0.3, climbFull: 1, railOut: 0.08, along: 0.2 },
   /** The tube's grabbing wrist over its rail's edge, m (the hand's thickness on the rail). */
   grabAbove: 0.035,
@@ -2187,7 +2188,11 @@ export class HumanoidRig {
       let fold = 0;
       if (RIG_SWITCHES.turnTrunk === 'into') {
         const f = L.trunk.copy(trunk());
-        fold = this.leanIn * Math.max(0, (turnBody.forward * Math.PI) / 180 - Math.atan2(f.dot(nose), f.y));
+        // By the stance's depth, from `forward`° tall to `forwardDeep`° at the full Compress or Crouch (2026-12-01, the
+        // owner: "puts the knees down but the back stays straight"; no footage angle may be quoted, so the number is
+        // the coordinator's choice in the brief's 35-50° band).
+        const forward = turnBody.forward + (turnBody.forwardDeep - turnBody.forward) * Math.max(0, Math.min(1, this.blend.depth));
+        fold = this.leanIn * Math.max(0, (forward * Math.PI) / 180 - Math.atan2(f.dot(nose), f.y));
         // + about the board's left turns the up toward the nose.
         if (fold > 1e-5) this.orientSpine(chestUp.applyAxisAngle(across, fold));
       }
