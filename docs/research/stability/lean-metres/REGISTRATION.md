@@ -142,3 +142,13 @@ commit (`bin/probe2.mjs`).
 | Hb | 9–12 (0–2 / rest), the after-release falls 2–4 fewer than H's 11; within 2° of H's +10.6° | 9–13; within 2° of H's +6.3° |
 
 **The chosen arm's rule (§3) now reads over M, H, M-r, H-r, Mb and Hb**, unchanged otherwise.
+
+## Addendum 3, 2026-12-01, about 21:00 UTC (before D's rows were read): the owner's ride of the dip
+
+Passed on by the coordinator. Vicente tried 3.8c's dip by hand (on the braced legs or on D1): he let go of R2 just before
+the steer and pressed it again about 0.2 s into the turn. His words: "it does increase but also makes it more unstable
+because of the quick stance change". In his hands the dip turns more and costs stability; the bots' CF-D (+1.9°, 7
+falls against 9) does not match his feel on stability. **So:** D stays a diagnostic only, never served. Its report
+gives its turn and its stability plainly, and lists any fall that starts at the stance change (the 0.25 s rise from the
+stick's start, and the press after it: tS 1.0–1.6 on the bench). The main line is the lean in metres with no change of
+stance, and the return after the release.
