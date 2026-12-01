@@ -153,7 +153,7 @@ gives its turn and its stability plainly, and lists any fall that starts at the 
 stick's start, and the press after it: tS 1.0–1.6 on the bench). The main line is the lean in metres with no change of
 stance, and the return after the release.
 
-## Addendum 4, written 2026-12-01 21:30 UTC: the chosen arm, and what runs next
+## Addendum 4, written 2026-12-01 21:28 UTC: the chosen arm, and what runs next
 
 **Read before this:** the 1 s bench of every arm (M, H, M-r, H-r, Mb, Hb, D; `out/arms-*.out`), the controls
 `ctl-braced` (106,189 of 106,189 rows equal) and M-tall (6,728 of 6,728), and the braced long turn (`out/arms-braced-long.out`).
