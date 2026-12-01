@@ -4,6 +4,30 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 16:50 UTC.**
+  - **3.8b is done and reviewed: no design passes rule 9.** The evidence is `claude/agile-compress` `5ed275b4`; the review
+    is its README §13 (`63f2979a`); the consult log entry is `c3e2e739`.
+    - **D1, the balance designed for the braced twist** (`?legTwist=braced&twistPicture=on`):
+      - balance falls tall / Compress / Crouch 14 / 11 / 10, against `braced`'s 13 / 9 / 6;
+      - Compress turns +5.05° against `braced` and −0.22° against today by tS 2.5;
+      - line 4 misses: Medium has 15 balance falls against 14.
+    - **Its two halves pull apart:**
+      - the picture's model with today's gains (`=estimate`) is the steadiest, at 10 / 7 / 5, but tall turns 8.5° slower
+        and Crouch 6.5° slower;
+      - the picture's gains with today's model (`=gains`) turn Compress +6.35° beyond `braced`, with 12 falls and one
+        lasting ride lost.
+    - **The finding for the next round:** in every design, today's included, Compress turns 11–15° less than standing
+      tall by tS 2.5. The balance asks every stance for the same lean (49.9°), and the deep body gets 6–10° less bank and
+      8–13° less rail.
+    - **Offered to him:** D1 for a feel ride, labelled as not passing. It is not served yet, and needs his word.
+    - **His to settle:** the report counts a fall as sooner only when it comes strictly more than 0.25 s sooner, while
+      `CLAUDE.md` says "0.25 s or more". Two D1 rides fall exactly 0.25 s sooner. No verdict changes.
+  - **3.8c is running: why does the deep stance lean less into the turn?** It was dispatched at about 16:47 UTC under rule
+    8. The branch is `claude/deep-lean`, with the brief at `fe5dacfe`, from `agile-compress` `63f2979a`; the consult log
+    entry is `0cfb8ff6`. Opus runs it at xhigh effort, on up to 6 processes.
+    - **The round:** a physics root cause on the braced legs; the lean's chain link by link; one-factor diagnostics;
+      sources; a physics fix behind a switch, judged by rule 9 with the gap to tall reported beside it.
+  - **Port 5184 still serves `claude/lower-stance` `aab0c5a6`,** the braced legs and the fixed trunk.
 - **Status, 2026-12-01, about 14:15 UTC.**
   - **3.8b is running: Compress more agile for sharper turns, with the braced legs.** It was dispatched after the weekly reset, on his word. The branch is `claude/agile-compress`, with the brief at `81e29a44`, from `claude/lower-stance` `aab0c5a6`. Opus runs it at high effort.
     - **The design:** the balance's picture of the body gets the braced twist. The gains and the aim come from it, the agility levers are registered, and `braced`'s 16 regressions are diagnosed.
