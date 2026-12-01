@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 23, 2026-12-01: his ride of 3.8b's D1 (the posture
+     Function lines are from claude/turn-entry a1f22e33. Version 24, 2026-12-01: 3.8c (the low body leans the same angle
+     and so puts its weight fewer metres over the rail; the board's step; tall's drop; the ankle's ratio; ?ankleLever;
+     option F, the lean asked in metres, running as 3.8d) and his recording of D1; version 23, 2026-12-01: his ride of 3.8b's D1 (the posture
      looks good, the turn is still slow, one wobble and fall on a bigger wave); version 22, 2026-12-01: 3.8b (a balance designed for the braced
      legs trades steadiness for turn; the deep stance is asked the same lean as standing tall and gets less of it);
      version 21, 2026-11-30: 3.8a (why a lower stance falls more: the
@@ -353,6 +355,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
               <div class="chips"><span class="chip">prepareLeg()</span></div>
               <div class="loc">AttachedRider.ts:4515</div>
               <p class="what">Compress asks for the legs 0.30 m down (<code>CROUCH_DEPTH</code>) and Crouch for 0.45 m (<code>MANUAL_CROUCH_DEPTH</code>), reached no faster than the legs can move. The depth actually reached picks the balance's designs (6a). The knees' strength left is part of the balance bar, and bent legs are weaker: about 3.0 body weights standing, 2.1 in Compress and 1.9 in the tuck (<code>kneeStrength()</code>, <code>standingBody.ts:113</code>).</p>
+              <p class="small">3.8c: standing tall, the knees drop about 0.27 m during a turn. When the drop is caught, 1.75–2.0 s after the stand, the feet press 70–110 N harder just as the weight is inside, and the board goes over onto its rail. A held Compress has almost no drop left. When the bots let go of Compress 0.4 s before the steer and pressed it again 0.2 s into it, they got the same press and rail up to 2.0 s: +1.9° of turn, and 7 falls of 36 instead of 9.</p>
             </div>
           </div>
 
@@ -499,7 +502,12 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                 <ul>
                   <li>The hip swing takes what the ankle cannot (<code>humanSwingStep()</code>, <code>:4138</code>).</li>
                   <li>The ankle's rest and the twist torque ease in over 0.05 s (<code>MOTOR_LAG</code>).</li>
-                  <li>The ankle acts as a spring of 800 N·m/rad and a damper of 80 N·m·s/rad between body and board (<code>setAnkle()</code>).</li>
+                  <li>The ankle acts as a spring of 800 N·m/rad and a damper of 80 N·m·s/rad between body and board (<code>setAnkle()</code>).
+                    <ul class="small">
+                      <li>The spring is the same at every depth: 1.32 times the body's toppling stiffness (m·g·L) standing tall, 2.07 in Compress and 2.86 in the tuck (3.8c). No study supports the deep values; the measured upright ankles are all below 1.</li>
+                      <li>So the ankle holds a low body square to its board. To hold the same angle, the low balance sets the ankle's rest 2.6–6° further toward the turn, which moves the press under the soles toward the outside rail.</li>
+                    </ul>
+                  </li>
                   <li>The commands are held between the balance's 1/60 s ticks. The lag and the limits act every substep.</li>
                 </ul>
               </div>
@@ -527,6 +535,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
               <li><b>The bots' full-stick turns on the big waves:</b> they fall 14, 11 and 10 times of 36 (standing tall, Compress, Crouch), against 13, 9 and 6 with the braced legs alone. Compress turns about 5° further by 2.5 s.</li>
               <li><b>Its two halves pull apart.</b> The picture alone (<code>=estimate</code>) falls 10, 7 and 5 times, but standing tall turns 8.5° and Crouch 6.5° less than today. The new gains alone (<code>=gains</code>) turn Compress 6° further than the braced legs, with 12 falls.</li>
               <li><b>You rode it</b> on port 5185: the posture "looks good" and the balance is close, but "the turn is still quite slow". On a bigger wave it wobbled once and fell.</li>
+              <li><b>Your recording</b> (10 s, read frame by frame; one clip, angles ±10°): Compress the whole ride. The turn takes about 1.8 s to reach about 90°, at about 50°/s. The balance bar swings about twice a second from the turn's start and goes red three times. About 1 s after the turn the board sits across the wave, rolled far, the foam comes in, and you wipe out. Whether the balance or the foam ended it cannot be told from the clip.</li>
+            </ul>
+          </li>
+          <li><code>?ankleLever=on</code> or <code>=body</code> (3.8c, on <code>claude/deep-lean</code>, with <code>?legTwist=braced</code>): the ankle's spring and damper soften as the body gets lower, so every stance keeps standing tall's ratio to its weight (1.32). <code>on</code> also tells the balance.
+            <ul>
+              <li><b><code>on</code>:</b> the steadiest turns measured, 10, 6 and 4 falls of 36 (standing tall, Compress, Crouch), against 13, 9 and 6 with the braced legs alone. It turns as the braced legs do, and falls more at the slow end of a ride (Medium your way: 3 falls, against none today).</li>
+              <li><b><code>body</code>:</b> every stance turns 6–8° more, and falls 15, 11 and 15 times.</li>
+              <li>Neither passes your rule 9, and neither is served.</li>
             </ul>
           </li>
         </ul>
@@ -827,7 +843,17 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li><b>Compress turns 11–15° less than standing tall by 2.5 s after the stand,</b> on the same wave. This holds in every version tried: today's, the braced legs, and each 3.8b design.</li>
         <li><b>The balance asks every stance for the same lean, about 50°.</b> Between 1.75 and 2.25 s after the stand, the deep body gets 6–10° less lean and 8–13° less rail than standing tall on the same wave. Its ankle pushes 3–6° further toward the outside.</li>
         <li><b>Standing tall drops its knees 0.27 m into the turn</b> (3.8a). Compress has 0.05 m left to drop, and the tuck none.</li>
-        <li><b>Round 3.8c is looking for the cause in the physics.</b></li>
+        <li><b>3.8c found why:</b> the next item.</li>
+      </ul>
+    </li>
+    <li><b>3.8c: the low body leans the same angle as standing tall, so its weight goes fewer metres over the inside rail.</b> (The bots' full-stick turns on the big waves, with the braced legs.)
+      <ul>
+        <li><b>The board has a step.</b> It tips onto its rail only when the surfer's push on it passes about 55–60 N·m. Below that the rail stays near 8–15°; above it the board goes over to 21–31°. This is the same in every stance.</li>
+        <li><b>The push is the weight times how far it sits inside.</b> The low body leans the same angle as standing tall, or up to 4° more. Being lower, the same angle moves its weight 1–3 cm less far in before 1.75 s. Its push is 6–20 N·m short, the board stays under the step, and by 2.5 s its rail is 11–14° and its turn 13° short.</li>
+        <li><b>The "less lean" of 3.8b is mostly the board's roll.</b> The body itself stands only 3–8° over its deck.</li>
+        <li><b>Standing tall gets over the step with its knees</b> (step 5c). Its knees drop 0.27 m in the turn, and the catch, at 1.75–2.0 s, presses its board over the step. In that half second the low body's weight sits as far in as tall's: the push it lacks there is tall's press. So the metres and the drop are one mechanism in two phases (the coordinator's reading of the same rows).</li>
+        <li><b>The ankle holds the low body square to its board</b> (step 7): its spring is 2.07 times the body's toppling stiffness in Compress and 2.86 in the tuck, against 1.32 standing tall.</li>
+        <li><b>No change to the body alone closes the gap,</b> because the balance holds the same angle whatever the body. Softening the low ankle with the balance told kept the turn and cut the falls; without telling the balance it turned more and fell more (<code>?ankleLever</code>, the note under step 8). To push like standing tall, Compress needs about 1.5 times tall's angle and the tuck about 2.1 times. That is what the balance asks for: option F, round 3.8d.</li>
       </ul>
     </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
@@ -1019,10 +1045,25 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <dd><ul>
           <li><b>The main line is now the physics.</b> 3.8a found why a lower stance fell more in a turn: the hips' twist had too little damping. Its braced legs (<code>?legTwist=braced</code>) make the lower stance the stable one. You rode them: "more stable, no wobble".</li>
           <li><b>3.8b designed the balance for the braced legs.</b> Compress turns about 5° further, but falls a little more. No version passes your rule 9.</li>
-          <li><b>Running: 3.8c,</b> on why the deep stance leans less into the turn than standing tall (see "What goes wrong in Compress and Crouch", 3.8b).</li>
+          <li><b>3.8c found why the deep stance turns less:</b> it leans the same angle as standing tall, so its weight goes fewer metres over the rail, and it has no drop left (see "What goes wrong in Compress and Crouch", 3.8c). No change to the body alone closes it.</li>
+          <li><b>Running: 3.8d,</b> the lean asked in metres (option F).</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
         </ul></dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3><span class="badge next">Running: 3.8d</span>F. The lean asked in metres, not degrees.</h3>
+      <dl>
+        <dt>What changes</dt>
+        <dd>In a turn, the balance asks the low stances for the push standing tall makes, not for its angle: about 1.5 times the angle in Compress and 2.1 times in the tuck. The way back after you let go is designed with it. Your stick still sets the turn (rule 10).</dd>
+        <dt>Why</dt>
+        <dd>3.8c: the board tips onto its rail only past a push of about 55–60 N·m. The low body leans the same angle as standing tall, so its weight goes fewer metres in and the board stays under that step. No change to the body alone closes it, because the balance holds the same angle whatever the body.</dd>
+        <dt>The risk</dt>
+        <dd>A balance that leaned the low body further turned it much faster, then went over after the release (3.6u's B, 3.6w). Your recorded ride wiped out about 1 s after a long Compress turn.</dd>
+        <dt>Beside it</dt>
+        <dd>A dip into the turn, the way standing tall drops. You can try it now: let go of R2 just before you steer, and press it again about 0.2 s into the turn (the bots: +1.9°, 7 falls of 36 instead of 9). 3.8d also tests a built-in dip, only as a diagnostic: Compress stays held (your Ruling C).</dd>
       </dl>
     </div>
 

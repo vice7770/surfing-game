@@ -4,6 +4,39 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 19:55 UTC (the surfer track; a separate session now runs the wave track).**
+  - **3.8c is reviewed: no arm passes rule 9, and the cause is found.** The evidence is `claude/deep-lean` `bb4b4f55`. My
+    review is its README §14 (`66a0da05`), with my readers in `review/`. The consult-log entry is `claude/the-record`
+    `f926fd88`.
+    - **The cause:** the board tips onto its rail only past a rider's moment of about 55–60 N·m. The deep body leans the
+      same angle as tall, so its weight goes 0.007–0.027 m less far in, its moment is 6–20 N·m short, and it turns 13°
+      less by tS 2.5. Tall gets over the step when its 0.27 m knee drop is caught (70–110 N more on its feet at tS
+      1.75–2.0).
+    - **My correction (§14.3):** in that window the deep weight sits as far in as tall's. So the lever and the drop are
+      one mechanism in two phases.
+    - **`?ankleLever`:** `on` is the steadiest set of Big turns measured (10 / 6 / 4), but no faster, and worse at the slow
+      end (Medium his way 3 / 0). `body` turns +6–8° with 15 / 11 / 15 falls. Neither is served.
+    - **A technique for him, with no change:** let go of R2 just before steering, press it again about 0.2 s in (CF-D:
+      +1.9°, 7 falls against 9).
+    - **His rulings:** whether the ankle may follow the body's height; the 0.25 s reading (one more `on` ride sits exactly
+      at 0.25 s).
+  - **His D1 recording is read** (`<old scratch>/rec38/ride1.mov`, 10 s, 60 fps; a Sonnet read at 0.1–0.25 s steps):
+    - Compress the whole ride, 34–40 km/h; the turn runs from about 4.1 s to about 90° by 5.9 s, at about 50°/s;
+    - the balance bar swings with a period of about 0.4–0.6 s and goes red three times; no fast nose swing was seen;
+    - after the turn the board sits across the wave, rolled far, and "Wiped out" shows at 6.97 s, about 1 s after the
+      turn. Balance or foam cannot be told. It matches the bench's main failure: Compress falls after the turn.
+  - **3.8d is running: the deep stances turn like standing tall, and come back.** It was dispatched at about 19:50 UTC
+    under rule 8. The branch is `claude/lean-metres`, with the brief at `555799cc`, from `66a0da05`. Opus runs it at high
+    effort, on up to 6 processes.
+    - **The design:** the balance asks the deep stances for the lean in metres (tall's moment: about 1.5× the angle in
+      Compress, 2.1× in the tuck), with the return after the release designed with it. A built-in dip runs as a
+      diagnostic only (his Ruling C).
+    - **The lines:** rule 9's four, plus the gap to tall, the after-steer falls, a 2.0 s long turn like his ride, and the
+      slow end.
+  - **The page is version 24:** 3.8c's finding, `?ankleLever`, his recording, and option F (the lean asked in metres).
+  - **Ports:** 5184 (braced) and 5185 (D1) stay up for his rides. The recording's server on 5190 is stopped.
+  - **`<old scratch>`** is `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`.
+    3.8d's raw rows are in `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38d/`.
 - **Status, 2026-12-01, about 19:35 UTC.**
   - **He rode D1 on port 5185:** "its improving now the posture looks good, the turn is still quite slow its not as agile
     on the turn yet. But the posture and balance is getting close, on a bigger wave there was wobble once and the surfer
