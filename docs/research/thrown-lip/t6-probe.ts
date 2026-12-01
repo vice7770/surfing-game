@@ -69,6 +69,8 @@ interface Rec {
   seaCrest: number[];
   drawnCrest: number[];
   pace: number[];
+  /** At the throw and at 0.8 case-s: [τ, the drawn crest along the throw's ray, the sea's crest point along it]. */
+  track: number[][];
 }
 const recs = new Map<string, Rec>();
 const seaHeight = (x: number, z: number) => solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
@@ -208,11 +210,19 @@ while (solver.time < UNTIL) {
     n += 1;
     let r = recs.get(s.key);
     if (!r) {
-      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [] };
+      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [], track: [] };
       recs.set(s.key, r);
     }
     if (Number.isNaN(r.throwTime) && s.tau >= 0) {
       r.throwTime = time - s.tau; r.throwX = s.throwX; r.throwZ = s.throwZ; r.rayX = s.rayX; r.rayZ = s.rayZ; r.scale = s.scale;
+    }
+    if (Number.isFinite(r.throwTime) && r.track.length < 2) {
+      const unitT = Math.sqrt(s.scale / CASE_H0);
+      const want = r.track.length === 0 ? 0 : 0.8 * unitT;
+      if (s.tau >= want) {
+        const crestW = (s.anchorX + s.profile[2 * LANDMARK.crest] * s.rayX) * r.rayX + (s.anchorZ + s.profile[2 * LANDMARK.crest] * s.rayZ) * r.rayZ;
+        r.track.push([s.tau, crestW, s.x * r.rayX + s.z * r.rayZ]);
+      }
     }
     if (n % EVERY !== 0) continue;
     if (s.tau >= -1.6 && s.tau <= s.touchdown) r.face.push([s.tau, steepest(s)]);
@@ -344,45 +354,61 @@ const ratio = jets.map((r) => r.jet!.sheet / caseOver(r));
 console.log(`\nJET WATER at the case's last clean frame (0.931 s, Froude-scaled), the sheet's water in flight per metre against the case's overhang (${CASE.overhangLastClean} m² at h0 4.5)`);
 console.log(`  sheet over case: ${band(ratio)}; within ±20 %: ${ratio.filter((v) => Math.abs(v - 1) <= 0.2).length} of ${ratio.length}; sheet per H² ${band(jets.map((r) => r.jet!.sheet / r.jet!.H ** 2), 4)} (case overhang ${(CASE.overhangLastClean / CASE.hLastClean ** 2).toFixed(4)} H², lip_lib jet ${CASE.jetLibLastClean} H²)`);
 
-// Neighbours.
-const byFront = new Map<number, Rec[]>();
-for (const r of landed) { if (!byFront.has(r.front)) byFront.set(r.front, []); byFront.get(r.front)!.push(r); }
+// Neighbours: stations whose crests at the throw stand within 0.6 m of each other along the crest (its tangent).
 const stair: number[] = []; const relStep: number[] = []; const relStair: number[] = []; const stepPlace: number[] = [];
-for (const list of byFront.values()) {
-  list.sort((a, b) => a.sigma - b.sigma);
-  for (let i = 1; i + 1 < list.length; i += 1) {
-    const [a, b, c] = [list[i - 1], list[i], list[i + 1]];
-    if (c.sigma - a.sigma > 1.2) continue;
-    const pa = { x: a.throwX + a.land!.along * a.rayX, z: a.throwZ + a.land!.along * a.rayZ };
-    const pb = { x: b.throwX + b.land!.along * b.rayX, z: b.throwZ + b.land!.along * b.rayZ };
-    const pc = { x: c.throwX + c.land!.along * c.rayX, z: c.throwZ + c.land!.along * c.rayZ };
-    const lx = pc.x - pa.x; const lz = pc.z - pa.z; const ll = Math.hypot(lx, lz) || 1;
-    stair.push(Math.abs(((pb.x - pa.x) * lz - (pb.z - pa.z) * lx) / ll));
-    const share = (b.sigma - a.sigma) / (c.sigma - a.sigma || 1);
-    for (const [row, ta] of a.release) {
-      const tb = b.release.get(row); const tc = c.release.get(row);
-      if (tb !== undefined && tc !== undefined) relStair.push(Math.abs(tb - (ta + share * (tc - ta))));
-    }
+const cell = new Map<string, Rec[]>();
+const gridKey = (x: number, z: number) => `${Math.floor(x)}:${Math.floor(z)}`;
+for (const r of landed) { const k = gridKey(r.throwX, r.throwZ); if (!cell.has(k)) cell.set(k, []); cell.get(k)!.push(r); }
+const near = (r: Rec) => {
+  const out: { r: Rec; t: number }[] = [];
+  const tx = r.rayZ; const tz = -r.rayX;
+  for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const o of cell.get(gridKey(r.throwX + i, r.throwZ + j)) ?? []) {
+    if (o === r || Math.abs(o.throwTime - r.throwTime) > 2) continue;
+    const dx = o.throwX - r.throwX; const dz = o.throwZ - r.throwZ;
+    const t = dx * tx + dz * tz;
+    if (Math.abs(t) <= 0.6 && Math.abs(dx * r.rayX + dz * r.rayZ) <= 0.6) out.push({ r: o, t });
   }
-  for (let i = 0; i + 1 < list.length; i += 1) {
-    const [a, b] = [list[i], list[i + 1]];
-    if (b.sigma - a.sigma > 0.6) continue;
-    stepPlace.push(Math.abs(a.land!.along - b.land!.along));
-    for (const [row, t] of a.release) { const u = b.release.get(row); if (u !== undefined) relStep.push(Math.abs(t - u)); }
+  return out;
+};
+const landAt = (r: Rec) => ({ x: r.throwX + r.land!.along * r.rayX, z: r.throwZ + r.land!.along * r.rayZ });
+for (const b of landed) {
+  const nb = near(b);
+  const left = nb.filter((e) => e.t < -0.05).sort((p, q2) => q2.t - p.t)[0];
+  const right = nb.filter((e) => e.t > 0.05).sort((p, q2) => p.t - q2.t)[0];
+  for (const e of nb) if (e.t > 0.05) {
+    stepPlace.push(Math.abs(e.r.land!.along - b.land!.along));
+    for (const [row, t] of b.release) { const u = e.r.release.get(row); if (u !== undefined) relStep.push(Math.abs(t - u)); }
+  }
+  if (!left || !right) continue;
+  const pa = landAt(left.r); const pb = landAt(b); const pc = landAt(right.r);
+  const lx = pc.x - pa.x; const lz = pc.z - pa.z; const ll = Math.hypot(lx, lz) || 1;
+  stair.push(Math.abs(((pb.x - pa.x) * lz - (pb.z - pa.z) * lx) / ll));
+  const share = -left.t / (right.t - left.t);
+  for (const [row, ta] of left.r.release) {
+    const tb = b.release.get(row); const tc = right.r.release.get(row);
+    if (tb !== undefined && tc !== undefined) relStair.push(Math.abs(tb - (ta + share * (tc - ta))));
   }
 }
-console.log(`\nNEIGHBOURS (stations ≤ 0.5 m apart along the crest)`);
+console.log(`\nNEIGHBOURS (stations whose crests at the throw stand within 0.6 m along the crest)`);
 console.log(`  landing place, the middle of three off its neighbours' line, m: ${band(stair, 3)}; ≤ 0.05 m: ${stair.filter((v) => v <= 0.05).length} of ${stair.length}`);
 console.log(`  landing place step between neighbours along the ray, m: ${band(stepPlace, 3)}`);
 console.log(`  release time, the middle of three off its neighbours' line for the same row, s: ${band(relStair, 4)}; ≤ 0.02 s: ${relStair.filter((v) => v <= 0.02).length} of ${relStair.length}`);
 console.log(`  release-time step between neighbours for the same row (the peel's own), s: ${band(relStep, 4)}`);
+
+// The drawn frame's pace against the case's own crest (diagnostic).
+const tracked = all.filter((r) => r.track.length === 2);
+const drawnPace = tracked.map((r) => (r.track[1][1] - r.track[0][1]) / (r.track[1][0] - r.track[0][0]));
+const seaPace = tracked.map((r) => (r.track[1][2] - r.track[0][2]) / (r.track[1][0] - r.track[0][0]));
+const casePace = tracked.map((r) => 6.23 * Math.sqrt(r.scale / CASE_H0));
+console.log(`\nTHE DRAWN FRAME (diagnostic): from the throw to 0.8 case-s, along the station's ray at its throw, m/s`);
+console.log(`  the drawn crest ${band(drawnPace)}; the sea's crest point ${band(seaPace)}; the case's own crest, Froude-scaled (6.23 m/s at h0 4.5) ${band(casePace)}; drawn over case ${band(drawnPace.map((v, i) => v / casePace[i]))}`);
 
 // Ledger, energy, cost.
 const L = thrown.ledger;
 console.log(`\nLEDGER (since the start; every launch and landing checked over the cells it touched)`);
 console.log(`  rows ${L.rows}; water asked ${f(L.asked, 3)} m³, taken ${f(L.taken, 3)}, starved ${f(L.starved, 3)} (${f((100 * L.starved) / Math.max(1e-9, L.asked), 2)} %); rows a new station had passed ${L.missedRows} (${f(L.missedWater, 3)} m³)`);
 console.log(`  landed ${L.landed} (on the sea, no station: ${L.landedOnSea}), ${f(L.landedWater, 3)} m³; in flight now ${f(thrown.inFlight, 3)} m³`);
-console.log(`  horizontal momentum taken: rings ${f(L.ringMomentum, 2)}, thrust's reaction ${f(L.thrustMomentum, 2)} m⁴/s; clamps ${L.clamps}, unplaced ${f(L.unplacedMomentum, 6)} m⁴/s`);
+console.log(`  horizontal momentum taken: rings ${f(L.ringMomentum, 2)}, thrust's reaction ${f(L.thrustMomentum, 2)} m⁴/s; clamps ${L.clamps} (on x ${L.clampsX}), unplaced ${f(L.unplacedMomentum, 6)} m⁴/s`);
 console.log(`  worst |Δsea + Δsheet|: water ${L.worstWater.toExponential(2)} m³, momentum ${L.worstMomentum.toExponential(2)} m⁴/s`);
 console.log(`  vertical momentum to the bed at launch ${f(L.verticalToBed, 2)}, to the turbulence at landing ${f(L.verticalToTurbulence, 2)} m⁴/s (stated, not tracked)`);
 console.log(`ENERGY: launches changed sea + jet by ${f(L.launchEnergy / 1e3, 1)} kJ in all (${f(L.launchEnergy / Math.max(1, L.rows), 1)} J a row); landings by ${f(L.landingEnergy / 1e3, 1)} kJ; landings that added energy ${L.landingsAddingEnergy} of ${L.landed}`);

@@ -85,6 +85,8 @@ export interface ThrownLedger {
   thrustMomentum: number;
   unplacedMomentum: number;
   clamps: number;
+  /** Of the clamps, those on the x component (the rest on z). */
+  clampsX: number;
   /** Rows landed, on a drawn face or on the sea, and their water, m³; water in flight now, m³. */
   landed: number;
   landedOnSea: number;
@@ -126,7 +128,7 @@ export interface ThrownEvent {
 }
 
 const ledger = (): ThrownLedger => ({
-  rows: 0, asked: 0, taken: 0, starved: 0, missedRows: 0, missedWater: 0, ringMomentum: 0, thrustMomentum: 0, unplacedMomentum: 0, clamps: 0,
+  rows: 0, asked: 0, taken: 0, starved: 0, missedRows: 0, missedWater: 0, ringMomentum: 0, thrustMomentum: 0, unplacedMomentum: 0, clamps: 0, clampsX: 0,
   landed: 0, landedOnSea: 0, landedWater: 0, worstWater: 0, worstMomentum: 0, verticalToBed: 0, verticalToTurbulence: 0,
   launchEnergy: 0, landingEnergy: 0, landingsAddingEnergy: 0,
 });
@@ -389,6 +391,7 @@ export class ThrownLip {
       if (rest > 0) rest = this.thrust(s, solver, q, sign, rest, height);
       if (rest > 0) {
         this.ledger.clamps += 1;
+        if (a === 0) this.ledger.clampsX += 1;
         this.ledger.unplacedMomentum += rest;
       }
     }
@@ -425,21 +428,23 @@ export class ThrownLip {
         cells.push(cell);
         this.touch(cell, solver);
       }
-      // Water-filling by depth: each cell's share of the column's water, capped at its own forward flow.
+      // Water-filling by depth: each cell's share of the column's water. A cell flowing along the jet's component is
+      // slowed at most to rest (never reversed); one still or flowing against it is pushed further against it, which
+      // reverses nothing (on the pool's oblique rays the sea's crest water often runs across the jet's x part).
+      const along = cells.map((cell) => sign * q[cell] > 0);
       for (let pass = 0; pass < 8 && rest > 1e-12; pass += 1) {
         let mass = 0;
-        for (const cell of cells) if (sign * q[cell] > 0) mass += h[cell] * areaOf(cell);
+        cells.forEach((cell, n) => { if (!along[n] || sign * q[cell] > 0) mass += h[cell] * areaOf(cell); });
         if (!(mass > 0)) break;
         let placed = 0;
-        for (const cell of cells) {
-          if (!(sign * q[cell] > 0)) continue;
+        cells.forEach((cell, n) => {
+          if (along[n] && !(sign * q[cell] > 0)) return;
           const area = areaOf(cell);
           const share = (rest * h[cell] * area) / mass;
-          const room = sign * q[cell] * area;
-          const takeHere = Math.min(share, room);
+          const takeHere = along[n] ? Math.min(share, sign * q[cell] * area) : share;
           q[cell] -= (sign * takeHere) / area;
           placed += takeHere;
-        }
+        });
         rest -= placed;
         this.ledger.thrustMomentum += placed;
         if (!(placed > 0)) break;
