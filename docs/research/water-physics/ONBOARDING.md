@@ -127,7 +127,18 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
   - **His two further calls, 2026-12-01 (about 20:30 UTC), on the consult's §8:**
     - **The hybrid:** "Yes, the hybrid (Recommended)". Our sea's breaking onset holds the face at about 23° (§2 of the consult), so for the last 1.6 s before the throw the case gives the face and the root, as the swept barrel does. From the root on, the lip is live: rows are released by the measured table, fly at g, take their water and momentum from the sea, land, and strike the rider.
     - **The release table:** "Yes, the cases' rows (Recommended)". Each row leaves at the time, place, speed and rise the case measured, Froude-scaled, including late rows at 1.2–1.6 C on the weak beds.
-  - **Done so far:** the advisor's consult, [thrown-lip-consult.md](thrown-lip-consult.md) (`5f754045`). Nothing is built. Next: the T6 builder, from the brief in `docs/research/thrown-lip/BRIEF.md`.
+  - **T6 run 2 (2026-12-01, `3a746351`) failed on the frame,** and the builder stopped. The drawn crest ran at 7.29 m/s against the case's 5.39.
+    The advisor's addendum ("T6's frame", `e3a331c0`) found two causes that feed each other:
+    - the swept barrel's face anchor catching up after the throw (about 0.8 m behind the sea at the throw);
+    - the thrown lip's own early landings pushing the sea's face.
+
+    With the lip off, the sea's crest runs at the case's pace (5.54 against 5.47 m/s). The coordinator reran that probe and got the
+    same numbers.
+  - **His call, 2026-12-01 (about 22:40 UTC):** "Yes, Basilisk's pace (Recommended)". After the throw the drawn tube moves at the
+    case's own pace, and the rows keep their measured speeds. The tube's face then stays where it was at the throw (typically about
+    0.8 m behind the sea's face) instead of catching up. A new join bar limits how much that gap changes. This applies under
+    `?thrownLip=on` only.
+  - **Next:** the same builder adds the join bar to the registration, builds the frame change, and reruns T6 (run 3).
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
