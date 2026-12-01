@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-12-01, about 20:45 UTC (the wave track).**
+- **Status, 2026-12-01, about 20:40 UTC (the wave track).**
   - **The advisor's consult is done** (`claude/thrown-lip` `5f754045`, `docs/research/water-physics/thrown-lip-consult.md`). It found:
     - no force is missing from the lip's flight: the root's hold is modelled by when each row is released;
     - our sea's Kennedy onset holds the face at about 23°, so no tube is possible from the live face alone.
