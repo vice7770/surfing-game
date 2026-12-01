@@ -28,6 +28,11 @@
   - **Next:** brief one wave builder for T6 (headless first, one process slot), then a switch, off by default, for his
     ride.
 - **Status, 2026-12-01, about 19:55 UTC (the surfer track; a separate session now runs the wave track).**
+  - **His ride of the dip by hand, about 20:50 UTC** (R2 let go just before the steer, pressed again about 0.2 s in): "it
+    does increase but also makes it more unstable because of the quick stance change". The bots' CF-D was steadier
+    (7 falls against 9), which does not match his feel. It was relayed to the 3.8d builder: the built-in dip stays a
+    diagnostic, and the main line is the lean in metres with no stance change. The page is version 25, with his words
+    under option F.
   - **His answer, about 20:00 UTC:** asked "Did the wobble come right after a turn?", he chose "After a turn". It agrees
     with his recording (the wipe-out about 1 s after the turn) and with the bench (the deep falls come after the steer).
     It was relayed to the 3.8d builder: the return after the release is where his wobble is, half of the design.
