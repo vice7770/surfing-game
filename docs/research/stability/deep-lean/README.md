@@ -1,6 +1,6 @@
 # 3.8c: why does the deep stance lean less into the turn?
 
-*Builder: Claude Opus 5.5, xhigh effort, 2026-12-01, about 16:45–[[END]] UTC. Branch `claude/deep-lean`, from the brief
+*Builder: Claude Opus 5.5, xhigh effort, 2026-12-01, about 16:45–19:40 UTC. Branch `claude/deep-lean`, from the brief
 `fe5dacfe` (on `claude/agile-compress` `63f2979a`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`9c32c45d`,
 before any counterfactual; addendum 1 `32179667` after CF-A, before any fix ride; addendum 2 `34e756e7` after the fix's
 bench, before any full report).*
@@ -20,7 +20,7 @@ bench, before any full report).*
   steadiest Big turns measured (10 / 6 / 4 balance falls, tall / Compress / Crouch) and braced's turn, but more falls at
   the slow end of a ride (Medium his way 3 against 0).
 - **No arm passes rule 9.** `on`: line 1 met (6), line 2 missed (−0.74°), line 3 missed (one whitewater fall at
-  4.70 s), line 4 missed (Medium 17 / 14, three his-way rides at the slow end). `body`: lines 1 and 3 missed.
+  4.70 s), line 4 missed (Medium 17 / 14, three his-way rides at the slow end). `body`: lines 1, 3 and 4 missed.
 - **No physics change closes the gap, because the balance holds the same angle whatever the body.** A deep body needs
   about 1.5× (Compress) and 2.1× (the tuck) tall's angle to put tall's moment on the board. That is what the balance
   asks (rule 10's ground), or the drop as a technique: both his and the coordinator's to choose.
@@ -244,7 +244,7 @@ centre-of-mass shift at depth. So the size of the fix's spring is the owner's ru
    - **The fix test shows the angle is the balance's.** With the ankle's spring softened and the balance's picture told
      so (`?ankleLever=on`, §5), the balance holds the deep body at the same angle on its deck as braced does (Compress
      5.3 / 6.1 / 6.1° over tS 1.5–2.25 against 5.2 / 6.7 / 6.1°), with a smaller command, and the deep moment, rail and
-     turn come out braced's (Compress H −1.6° against braced). Only when the body is softer than the balance thinks
+     turn come out braced's (Compress H −1.6° against braced; §5.4). Only when the body is softer than the balance thinks
      (CF-A) does it lean further (Compress 6.1 / 7.2 / 6.9° against braced's 5.2 / 6.7 / 6.1°; the tuck 8.5 / 10.0 / 9.8°
      against 6.5 / 8.4 / 8.4°) and turn more (+5.9° and +7.8°).
    - **The sources agree on the physics:** the moment needs metres, not degrees; a body 0.55 m high must lean about 1.5×
@@ -315,7 +315,7 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
 | arm | line 1: balance falls ≤ 9 | line 2: paired H median ≥ 0 | line 3: no lasting ride lost | line 4: no report group worse | passes |
 | --- | --- | --- | --- | --- | --- |
 | `on` (the fix) | ✓ 6 (0 inside / 6 after) | ✗ −0.74° (16 pairs; 6 up / 10 down) | ✗ 1: s3 w3 left, whitewater at 4.70 s | ✗ Medium 17 / 14 (his way 3 / 0) | **no** |
-| `body` (the trade arm, CF-A) | ✗ 11 (0 / 11) | ✓ +3.17° (15; 10 / 5) | ✗ 1: s3 w3 left, whitewater at 4.32 s | [[L4-BODY]] | **no** |
+| `body` (the trade arm, CF-A) | ✗ 11 (0 / 11) | ✓ +3.17° (15; 10 / 5) | ✗ 1: s3 w3 left, whitewater at 4.32 s | ✗ Medium 17 / 14 (his way 3 / 0) | **no** |
 
 ### 5.2 Beside the lines: per stance, against today and braced
 
@@ -340,10 +340,32 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
   the brief's trap it keeps the falls down without turning more; it is a stability result at speed, not the agility
   fix, and at the slow end of a ride it falls more than braced (§6.2).
 - **`body` turns every stance more and falls more: a trade.** Compress +5.9°, Crouch +7.8°, tall +7.3° against braced;
-  balance falls 15 / 11 / 15. It misses lines 1 and 3.
+  balance falls 15 / 11 / 15. It misses lines 1, 3 and 4.
 - **The gap to tall stays in both** (Compress −13.2° and −14.7° against the same run's tall; braced −13.2°).
 
-### 5.3 Why the matched picture steadies and does not turn (the chain)
+### 5.3 Each arm, plainly: does it turn faster, steady, or both?
+
+*Compress on the 36 Big turns (H by tS 2.5, paired); falls are balance falls, tall / Compress / Crouch; the report's
+groups from §6. D1 is 3.8b's balance designed for the braced twist (`agile-compress` README §3), for reference.*
+
+| arm | Compress H vs braced | Compress gap to tall: same run / braced's tall | Big balance falls | the full report's Medium | rule 9 | plainly |
+| --- | --- | --- | --- | --- | --- | --- |
+| braced | — | −13.2 / −13.2° | 13 / 9 / 6 | 16 / 14 | lines 2 and 4 miss | the base |
+| 3.8b D1 (for reference) | +5.05° | −13.5° / — | 14 / 11 / 10 | 15 / 14 | lines 1, 2 and 4 miss | turns a little faster, less steady |
+| `ankleLever=body` (CF-A) | **+5.90°** (21 of 22 up) | −14.7 / −5.8° | 15 / 11 / 15 | 17 / 14 | lines 1, 3 and 4 miss | **turns faster, less steady: a trade** |
+| `ankleLever=on` (the fix) | −1.62° (7 of 23 up) | −13.2 / −15.9° | **10 / 6 / 4** | 17 / 14 | lines 2, 3 and 4 miss | **steadier in the turns, no faster; less steady at the slow end** |
+| CF-D, the dip (a technique) | +1.87° (15 of 22 up) | — / −9.5° | — / 7 / (the tuck cannot) | not run | — | a little faster and steadier in Compress |
+| CF-B, tall's design row | −8.99° (on 14 left) | −12.3 / −22.8° | 7 / 16 / 21 | not run | — | neither: the deep body falls |
+
+- **No arm does both.** `body` turns about as much faster as D1 did (+5.9° against D1's +5.05°), with Crouch's falls
+  more than doubled; `on` is the steadiest set of Big turns measured and is not faster. **The gap to tall stays in every
+  arm** (−13 to −16° against its own tall). Against braced's tall `body` halves it (−5.8°), but its own tall gains as
+  much (+7.3°).
+- **His ride of D1** (19:25 UTC, through the coordinator: "the turn is still quite slow … on a bigger wave there was
+  wobble once and the surfer fell") says +5° against braced does not read as agile. `body`'s +5.9° is the same size, so
+  I would not expect it to read as agile either; that is for his ride to say.
+
+### 5.4 Why the matched picture steadies and does not turn (the chain)
 
 *Braced, `body` and `on`, Compress, medians over the rides up (`out/chain-*.out`), tS windows 1.5–1.75 / 1.75–2.0 /
 2.0–2.25.*
@@ -413,7 +435,30 @@ a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): 
 
 ### 6.3 The trade arm's full report (`body`, addendum 2)
 
-[[BODY-REPORT]]
+*The same bundles (`774891b9`), `--mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&ankleLever=body'`,
+18:35–19:32 UTC, 57.4 min; every one of the 33 processes printed `ankleLever` asked `body`, built `body`; the report's
+"Exit 1". Registered in addendum 2 before any full report was read.*
+
+| group | balance falls: today / braced / `on` / `body` | lasting: today / braced / `on` / `body` |
+| --- | --- | --- |
+| tw-catch | 11 / 11 / 11 / 11 | 2 / 2 / 2 / 2 |
+| tw-ride | 13 / 13 / 12 / 13 | 0 / 0 / 1 / 0 |
+| **med** | **14 / 16 / 17 / 17** (his way 0 / 2 / 3 / 3) | 8 / 6 / 4 / 5 |
+| big | 77 / 52 / 42 / 64 | 27 / 53 / 61 / 40 |
+| … tall / Compress / Crouch / Snap | 15 / 19 / 20 / 22 → `body` 15 / 11 / 15 / 22 | 7 / 5 / 4 / 0 → 7 / 13 / 8 / 1 |
+
+**Line 4 misses on Medium (17 / 14, his way 3 / 0).** 28 regression lines on 26 rides:
+- **12 are braced's** (the test wave's placed start, Snap, the edge ride, the Medium his-way slow end, the Medium tall
+  steer: §6.2's reasons). `body` fixes four of braced's: `big:s1:w9:none:right`, `big:s2:w12:crouch:left`,
+  `big:s2:w16:crouch:left` and `tw-ride:none:right`.
+- **7 are `on`'s new ones as well** (the slow end on s3 w3 and Medium s3 w12 his way, the two test-wave slow ends, the two
+  Snap rides): the softer deep ankle at the slow end and Snap's rail change, whether or not the balance knows (§6.2).
+- **7 are `body`'s own:** four Big turns that fall after the steer (`big:s1:w6:crouch:left` +4.87 → +2.68 s,
+  `big:s2:w6:crouch:right` and `big:s1:w11:crouch:left` lasted → +2.67 and +4.12 s, `big:s1:w6:none:right` +4.32 →
+  +3.70 s), the trade's own falls: the balance's commands lean the softer body further than it expects (§5.4), the
+  turn is sharper, and the over-lean ends the ride after the steer; and three that fall 0.28–0.60 s sooner
+  (`med:s1:w6:none:left`, `tw-catch:crouch:right`, `tw-catch:snap:straight`; braced was already 0.15–0.22 s sooner on
+  each), not traced.
 
 ## 7. Controls (Q6)
 
@@ -511,7 +556,7 @@ a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): 
 | `on`, Crouch | falls 6–13; H vs today −1 to +6°; vs braced +3 to +9° | 4; −6.75°; −3.68° | falls better; turn refuted |
 | `on`, tall | falls 12–17; H vs braced +4 to +9° | 10; −0.29° | both refuted |
 | `on`, rule 9 | line 2 met, line 4 misses | line 2 misses (−0.74°); line 4 misses (Medium 17 / 14) | |
-| `body`, full report | line 4 misses; more regressions than braced's 16 | [[BODY-PRED]] | |
+| `body`, full report | line 4 misses; more regressions than braced's 16 | line 4 misses (Medium 17 / 14); 28 lines on 26 rides against braced's 16 | |
 
 **The prediction that failed most** was that the matched picture would keep most of CF-A's turn: it kept none of it.
 
@@ -540,13 +585,13 @@ a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): 
 ## 12. What is not done
 
 - **No arm passes rule 9.** `on` misses lines 2 and 3 on the bench (−0.74°, one whitewater fall at 4.70 s) and line 4 on Medium (17 / 14);
-  `body` misses lines 1 and 3. Nothing is served; serving is the coordinator's.
+  `body` misses lines 1, 3 and 4. Nothing is served; serving is the coordinator's.
 - **The deep turn's gap to tall is explained, not closed.** The remaining lever is what the balance asks and holds (the
   lean in degrees), which is controller work under rule 10, not this round's physics.
 - **The legs' twist keeps the ankle's 800.** 3.8a's braced twist is built from the same ankle spring through the hips'
   lever; with the ankle following the body's height, a consistent body would soften that share too. One factor at a
   time, it was left as braced.
-- **Why `on` falls less** is read only as far as the swing and the commands (§5.3), not traced substep by substep.
+- **Why `on` falls less** is read only as far as the swing and the commands (§5.4), not traced substep by substep.
 - **The tuck's dip** (its release at speed falls by the posture backstop) is seen, not traced.
 - **The quick report was not run on its own after each change.** Its 26 test-wave rides were read from the full reports
   (they are the quick report's processes), as in 3.8a and 3.8b; the Big bench and the braced control (106,189 rows equal)
