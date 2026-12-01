@@ -4,6 +4,18 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 22:25 UTC (the wave track).**
+  - **T6 fails; the builder stopped as the brief says** (`claude/thrown-lip` `3a746351`, README `docs/research/thrown-lip/README.md`;
+    the brief's local path removed in `3fc9c813`).
+    - **Pass:** the face (at least 60° for 0.5 s at 96 % of 1909 stations), the ledger (exact: 0 % starved, 0 clamps, worst residual
+      1.7e-15), g only on flying points, clear water until touchdown. Switch off: Canyon, pool and his 2 m pool byte-identical.
+    - **Fail:** the lip path (touchdown 0.54 s against the case's 0.98 s), the tube (about 0.004–0.005 H² at every stage), the jet
+      water (0.18 of the case's), the neighbours narrowly.
+    - **Cause, recomputed by me from the run's saved tracks (n 1890):** the drawn crest moves at 7.29 m/s, the sea's crest point at
+      5.93 and the case's own crest (Froude-scaled) at 5.39. The drawn root overtakes the measured rows by about 2 m/s, so no sheet
+      forms ahead of it. Phase 1's rows in the case's own frame stayed inside its sheet (96 %). Not a constant; nothing was tuned.
+  - **Running:** the water advisor on the frame choice (release relative to the drawn root; draw the case at its own pace; scale by
+    the local crest speed; stop the face anchor's shift after the throw). His question follows from it.
 - **Status, 2026-12-01, about 20:40 UTC (the wave track).**
   - **The advisor's consult is done** (`claude/thrown-lip` `5f754045`, `docs/research/water-physics/thrown-lip-consult.md`). It found:
     - no force is missing from the lip's flight: the root's hold is modelled by when each row is released;
