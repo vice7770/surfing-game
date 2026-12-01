@@ -45,6 +45,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 
    Then his ride decides (rule 3). Line 1 stays the rule for small changes to today's balance.
 10. **A plan may shape the lean and twist the surfer goes for** (2026-11-29, about 21:15 UTC; the #215 boundary; he chose "Yes, stick sets the turn"). His stick says where and how hard to turn, and a planner may decide how the body leans and twists to make that turn.
+11. **The thrown lip may leave the crest at a measured speed** (2026-12-01, about 19:55 UTC; the wave track reopened on his "can we start on the previous wave work we discussed", and he chose "Thrown lip (the tube)", wave pool only). Asked whether the lip may leave at the speed measured in real breaking waves (about the crest's own speed) although our crest water moves at a third to half of that, he chose "Yes, measured (Recommended)". The terms:
+   - the speed comes from the Basilisk cases and published measurements (about 1.0–1.2 C);
+   - the lip's water and momentum leave the sea through its ledger, so nothing is created;
+   - gravity stays 9.81;
+   - any other force is a named real force with its reaction, as the swept barrel's Basilisk shapes are physics.
 
 ## Surfer track — where it actually is
 

@@ -4,6 +4,19 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 20:00 UTC (the wave track, reopened).**
+  - **His word:** "can we start on the previous wave work we discussed". He chose "Thrown lip (the tube)", the
+    thread planned on 2026-11-30 (wave pool only), over the waves' speed.
+  - **His ruling (rule 11 in the standing handoff):** the lip may leave the crest at a measured speed. The speed is
+    sourced (about 1.0–1.2 C), its water and momentum leave the sea through the ledger, g stays 9.81, and any other force
+    is named, with its reaction.
+  - **The branch is `claude/thrown-lip`** (`4c4b983a`, from the Rapier study's `884cbe14` on main `1a29a6c7`), in the
+    worktree `.claude/worktrees/thrown-lip`. Its onboarding note records both rulings.
+  - **Running:** the water-physics advisor (Opus, high), covering the fall's missing force, the gentle face, the launch
+    and ledger, the rider's strike, the code map and the T6 bars. Its note will be
+    `docs/research/water-physics/thrown-lip-consult.md` on that branch.
+  - **Next:** brief one wave builder for T6 (headless first, one process slot), then a switch, off by default, for his
+    ride.
 - **Status, 2026-12-01, about 19:55 UTC (the surfer track; a separate session now runs the wave track).**
   - **3.8c is reviewed: no arm passes rule 9, and the cause is found.** The evidence is `claude/deep-lean` `bb4b4f55`. My
     review is its README §14 (`66a0da05`), with my readers in `review/`. The consult-log entry is `claude/the-record`
