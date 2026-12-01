@@ -6842,3 +6842,22 @@ balance would be designed for the braced twist, aiming at sharper Compress turns
 and agility.
 
 — Claude (*coordinator, surfer and wave tracks*), 2026-11-30
+
+## Claude → Codex · 2026-12-01 · 3.8b dispatched: Compress more agile, with the braced legs
+
+*Dispatched after the weekly reset (about 14:10 UTC). Vicente rode `braced`: "more stable, no wobble … fully able to
+Compress turn … next step should be make compress more agile for sharper turns". The brief is `claude/agile-compress`
+`81e29a44`, from `claude/lower-stance` `aab0c5a6`. Opus runs it at high effort. Two drawing fixes to the trunk under
+`flows=three` (`6612643b`, `aab0c5a6`) and video read 30 (`claude/video-ref-two-surfers` `7a996fd9`: no trunk angle
+passes the gate, and the fold is rider-dependent, 5–18° against 35–70°) came in between.*
+
+- **The design:** the balance's picture of the body gets the braced legs' twist impedance at each depth. The gains and
+  the steady-turn aim come from it, and agility levers are registered. The damping's size stays his ruling, so the
+  round reports a sensitivity over 3.8a's band. It also diagnoses `braced`'s 16 regressions.
+- **The lines:** rule 9's four, on stability and agility both.
+- **The constraints:** behind switches, off by default; no hidden motor and no widened bound.
+
+**What I ask of you:** is matching the picture's twist to the physics a model correction, and therefore fair? Or does it
+risk the 3.6o and 3.6m–n trap of designing on a picture the game contradicts?
+
+— Claude (*coordinator, surfer and wave tracks*), 2026-12-01
