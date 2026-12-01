@@ -103,6 +103,7 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
   - **Risks:**
     1. **The face.** The pool's sea holds 13–18°. The cases are 24–31° at 1–1.6 s before the throw and 64–90° at it (ruling 17). A lip over a gentle face makes a low, flat cavity. D reached only 65°, and its steepening was tuned.
     2. **The fall.** The cases' tips fall at 0.58–0.71 g, so a ballistic lip at 9.81 may land early. Name the missing force (the feed from the root, or pressure) and add it as a real force with its reaction. Never weaken gravity (do-not-retry: D4's fitted 0.65 g).
+       **Answered 2026-12-01** ([thrown-lip-consult.md](thrown-lip-consult.md) §1): no force is missing from the flight. The 0.58–0.71 g is a fit to the tip landmark, not to water. Water still in the crest's root is held by the crest's pressure gradient. So model the hold by when each row is released, and let flying points feel g only.
     3. **The staircase.** D showed steps between columns on an oblique crest. Launch from stations along the crest line, not from grid columns.
     4. **Rule 2.** Our crest water moves at only 0.3–0.55 C ("The solver's crest gives no roof", consult-log 2026-11-03), so the launch speed is a measured rule. The owner decides whether that counts as physics, as the swept barrel's Basilisk shapes do.
   - **The deciding test (T6, updated).** Run it headless first, in one process slot: the pool's live sea plus the thrown lip, against the pool's level-13/14 cases.
@@ -123,7 +124,10 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
       - the lip's water and momentum are taken out of the sea, so nothing is created;
       - gravity stays 9.81;
       - any other force is a named real force with its reaction, like the swept barrel's Basilisk shapes.
-  - **Done so far:** nothing is built. On 2026-12-01 the coordinator restarted the advisor consult and the code map on `claude/thrown-lip`, from `884cbe14`.
+  - **His two further calls, 2026-12-01 (about 20:30 UTC), on the consult's §8:**
+    - **The hybrid:** "Yes, the hybrid (Recommended)". Our sea's breaking onset holds the face at about 23° (§2 of the consult), so for the last 1.6 s before the throw the case gives the face and the root, as the swept barrel does. From the root on, the lip is live: rows are released by the measured table, fly at g, take their water and momentum from the sea, land, and strike the rider.
+    - **The release table:** "Yes, the cases' rows (Recommended)". Each row leaves at the time, place, speed and rise the case measured, Froude-scaled, including late rows at 1.2–1.6 C on the weak beds.
+  - **Done so far:** the advisor's consult, [thrown-lip-consult.md](thrown-lip-consult.md) (`5f754045`). Nothing is built. Next: the T6 builder, from the brief in `docs/research/thrown-lip/BRIEF.md`.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
