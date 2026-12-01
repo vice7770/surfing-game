@@ -65,6 +65,7 @@ interface Rec {
   release: Map<number, number>;
   /** Tube at matched stages: [stage, A/H², W/L, tilt, τ]. */
   tube: (number[] | undefined)[];
+  tubeMid: (number[] | undefined)[];
   jet?: { tau: number; sheet: number; drawnRoot: number; H: number };
   seaCrest: number[];
   drawnCrest: number[];
@@ -135,7 +136,7 @@ function shape(poly: [number, number][]) {
  * from the tip back to the drawn root, then the drawn throat and face down to the face point nearest the tip, closed
  * (`void_polygon`); its stage, the underside's arc over the drawn frame's height (lip_lib `stage`).
  */
-function tubeAt(s: LipStation, rows: { row: number; along: number; above: number; volume: number }[]) {
+function tubeAt(s: LipStation, rows: { row: number; along: number; above: number; volume: number }[], offset = true) {
   const p = s.profile;
   if (rows.length < 2) return undefined;
   rows.sort((a, b) => a.row - b.row);
@@ -150,21 +151,24 @@ function tubeAt(s: LipStation, rows: { row: number; along: number; above: number
   const root: [number, number] = Number.isFinite(top) ? [xt, 0.5 * (top + yt)] : [xt, yt];
   const mid: [number, number][] = rows.map((r) => [r.along, r.above]);
   mid.push(root);
-  // Thickness: each row's water per metre of crest over its share of the sheet's arc.
+  // Thickness: the sheet's water per metre of crest over its mid-line's arc, one value for the whole sheet (run 3's
+  // per-row value divided by the spacing of rows a few centimetres apart, and its offsets zigzagged).
+  let midArc = 0;
+  for (let i = 0; i + 1 < mid.length; i += 1) midArc += Math.hypot(mid[i + 1][0] - mid[i][0], mid[i + 1][1] - mid[i][1]);
+  const water = rows.reduce((a, r) => a + r.volume, 0) / s.width;
+  const t = midArc > 1e-3 ? water / midArc : 0;
   const under: [number, number][] = [];
   const gx = mid.reduce((a, q) => a + q[0], 0) / mid.length;
   const gy = mid.reduce((a, q) => a + q[1], 0) / mid.length - 0.5;
   for (let i = 0; i < rows.length; i += 1) {
     const a = mid[Math.max(0, i - 1)];
     const b = mid[Math.min(mid.length - 1, i + 1)];
-    const ds = Math.hypot(b[0] - a[0], b[1] - a[1]) / (i === 0 ? 1 : 2);
-    const t = ds > 1e-3 ? rows[i].volume / s.width / ds : 0;
     let nx = -(b[1] - a[1]);
     let ny = b[0] - a[0];
     const nl = Math.hypot(nx, ny) || 1;
     nx /= nl; ny /= nl;
     if ((gx - mid[i][0]) * nx + (gy - mid[i][1]) * ny < 0) { nx = -nx; ny = -ny; }
-    under.push([mid[i][0] + 0.5 * Math.min(t, 0.5) * nx, mid[i][1] + 0.5 * Math.min(t, 0.5) * ny]);
+    under.push(offset ? [mid[i][0] + 0.5 * t * nx, mid[i][1] + 0.5 * t * ny] : [mid[i][0], mid[i][1]]);
   }
   under.push(root);
   let arc = 0;
@@ -242,7 +246,7 @@ while (solver.time < UNTIL) {
     n += 1;
     let r = recs.get(s.key);
     if (!r) {
-      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [], track: [], join: [] };
+      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], tubeMid: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [], track: [], join: [] };
       recs.set(s.key, r);
     }
     if (Number.isNaN(r.throwTime) && s.tau >= 0) {
@@ -291,6 +295,8 @@ while (solver.time < UNTIL) {
     if (s.tau > 0 && s.tau <= s.touchdown) {
       const t = tubeAt(s, rows);
       if (t) for (let g = 0; g < 3; g += 1) if (!r.tube[g] && t.stage >= CASE.stages[g]) r.tube[g] = [t.stage, t.A / (t.H * t.H), t.W / t.L, t.tilt, s.tau];
+      const tm = tubeAt(s, rows, false);
+      if (tm) for (let g = 0; g < 3; g += 1) if (!r.tubeMid[g] && tm.stage >= CASE.stages[g]) r.tubeMid[g] = [tm.stage, tm.A / (tm.H * tm.H), tm.W / tm.L, tm.tilt, s.tau];
     }
   }
   for (const e of thrown.events) {
@@ -302,7 +308,7 @@ while (solver.time < UNTIL) {
     } else {
       lands += 1;
       const r = recs.get(e.station);
-      if (r && !r.land && Number.isFinite(r.throwX)) r.land = { t: e.time, along: (e.x - r.throwX) * r.rayX + (e.z - r.throwZ) * r.rayZ, face: e.face, row: e.row };
+      if (r && !r.land && Number.isFinite(r.throwX) && r.track.length > 0) r.land = { t: e.time, along: e.x * r.rayX + e.z * r.rayZ - r.track[0][1], face: e.face, row: e.row };
     }
   }
   thrown.events.length = 0;
@@ -354,7 +360,7 @@ const timeOk = tdCase.filter((t) => Math.abs(t - CASE.touchdownBo4000) <= 0.1 ||
 const placeOk = placeCase.filter((x) => Math.abs(x - CASE.placeBo4000) <= 0.3 || (x >= CASE.placeBo1000 && x <= CASE.placeBo1000 + 0.25 * CASE.reachBo1000)).length;
 console.log(`\nLIP PATH (first row to land per station; case seconds and metres at h0 4.5 m, Froude-scaled by each station's h0 ${band(all.map((r) => r.scale))} m)`);
 console.log(`  touchdown, s from the station's throw: ${band(tdCase, 3)}; case Bo1000 ${CASE.touchdownBo1000}, Bo4000 ${CASE.touchdownBo4000}; within 0.1 s: ${timeOk} of ${landed.length}`);
-console.log(`  landing place along the ray from the crest at the throw, m: ${band(placeCase)}; Bo4000 ${CASE.placeBo4000} ± 0.3, Bo1000 ${CASE.placeBo1000} to +25 % of its ${CASE.reachBo1000} m reach; within: ${placeOk} of ${landed.length}`);
+console.log(`  landing place along the ray from the drawn (case's) crest at the throw, m: ${band(placeCase)}; Bo4000 ${CASE.placeBo4000} ± 0.3, Bo1000 ${CASE.placeBo1000} to +25 % of its ${CASE.reachBo1000} m reach; within: ${placeOk} of ${landed.length}`);
 console.log(`  first landings on a drawn face ${landed.filter((r) => r.land!.face === 1).length}, on the sea ${landed.filter((r) => r.land!.face === 0).length}; the first to land is row ${band(landed.map((r) => r.land!.row), 0)}`);
 
 // Face.
@@ -388,6 +394,8 @@ for (let g = 0; g < 3; g += 1) {
   const inWl = got.filter((t) => t[2] >= wl0 - 0.1 && t[2] <= wl1 + 0.1).length;
   const [t0b, t1b] = CASE.tiltBand[g];
   const inTilt = got.filter((t) => t[3] >= t0b - 5 && t[3] <= t1b + 5).length;
+  const mids = all.map((r) => r.tubeMid[g]).filter((t): t is number[] => !!t);
+  console.log(`  stage ${CASE.stages[g]}, the rows' mid-line (no thickness; a void's upper bound): reached by ${mids.length}; at τ ${band(mids.map((t) => t[4]))} s; A/H² ${band(mids.map((t) => t[1]), 4)} (${mids.filter((t) => t[1] >= lo - 0.02 && t[1] <= hi + 0.02).length} in)`);
   console.log(`  stage ${CASE.stages[g]}: reached by ${got.length} of ${all.length}; at τ ${band(got.map((t) => t[4]))} s; A/H² ${band(got.map((t) => t[1]), 4)} (band ${lo}–${hi} ± 0.02: ${inArea} in); W/L ${band(got.map((t) => t[2]))} (${wl0}–${wl1} ± 0.1: ${inWl} in); tilt ${band(got.map((t) => t[3]), 1)}° (${t0b}–${t1b} ± 5: ${inTilt} in)`);
 }
 
@@ -414,7 +422,7 @@ const near = (r: Rec) => {
   }
   return out;
 };
-const landAt = (r: Rec) => ({ x: r.throwX + r.land!.along * r.rayX, z: r.throwZ + r.land!.along * r.rayZ });
+const landAt = (r: Rec) => { const d = r.track[0][1] + r.land!.along - (r.throwX * r.rayX + r.throwZ * r.rayZ); return { x: r.throwX + d * r.rayX, z: r.throwZ + d * r.rayZ }; };
 for (const b of landed) {
   const nb = near(b);
   const left = nb.filter((e) => e.t < -0.05).sort((p, q2) => q2.t - p.t)[0];

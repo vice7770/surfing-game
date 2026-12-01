@@ -509,30 +509,25 @@ export class ThrownLip {
   }
 
   /**
-   * The surface a flying point at (x, z) meets at station s: the drawn frame's lower face (throat to front) or, behind the
-   * throat, its outer surface, as the loft lifts it off the water; NaN beyond the drawn frame (the sea's own surface there).
+   * The surface a flying point at (x, z) meets at station s, as the loft lifts it off the water; NaN beyond the drawn
+   * frame (the sea's own surface there). Behind the drawn crest: its outer surface (the highest crossing, back to crest).
+   * From the crest on: the lowest crossing of the drawn frame (crest to front), the face and the cavity's floor. The case's
+   * own jet above the cavity is the water the rows stand in for, never ground: read from the throat's landmark, it was
+   * (run 3) once the case's landmarks are reassigned at its touchdown frame and the throat drops to the trough.
    */
   private drawnSurface(s: LipStation, x: number, z: number, solver: ShallowWaterSolver, stillLevel: number): number {
     const along = (x - s.anchorX) * s.rayX + (z - s.anchorZ) * s.rayZ;
     const p = s.profile;
+    const behind = along < p[2 * LANDMARK.crest];
+    const from = behind ? LANDMARK.back : LANDMARK.crest;
+    const to = behind ? LANDMARK.crest : LANDMARK.front;
     let above = Number.NaN;
-    if (along >= p[2 * LANDMARK.throat]) {
-      for (let k = LANDMARK.throat; k < LANDMARK.front; k += 1) {
-        const x0 = p[2 * k];
-        const x1 = p[2 * k + 2];
-        if ((x0 - along) * (x1 - along) <= 0 && x0 !== x1) {
-          above = p[2 * k + 1] + ((along - x0) / (x1 - x0)) * (p[2 * k + 3] - p[2 * k + 1]);
-          break;
-        }
-      }
-    } else {
-      for (let k = LANDMARK.back; k < LANDMARK.lip; k += 1) {
-        const x0 = p[2 * k];
-        const x1 = p[2 * k + 2];
-        if ((x0 - along) * (x1 - along) <= 0 && x0 !== x1) {
-          const y = p[2 * k + 1] + ((along - x0) / (x1 - x0)) * (p[2 * k + 3] - p[2 * k + 1]);
-          if (!(y <= above)) above = y;
-        }
+    for (let k = from; k < to; k += 1) {
+      const x0 = p[2 * k];
+      const x1 = p[2 * k + 2];
+      if ((x0 - along) * (x1 - along) <= 0 && x0 !== x1) {
+        const y = p[2 * k + 1] + ((along - x0) / (x1 - x0)) * (p[2 * k + 3] - p[2 * k + 1]);
+        if (behind ? !(y <= above) : !(y >= above)) above = y;
       }
     }
     if (!Number.isFinite(above)) return Number.NaN;

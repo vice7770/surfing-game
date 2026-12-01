@@ -102,3 +102,29 @@ sea's face crossing back to about 4.8–5.2 m/s; the rows at 0.86–0.91 C.
 - **Cost**: unchanged, about 0.3 ms a step for the thrown lip.
 
 **What stops me**: as before. Any registered bar that fails; then I diagnose and change no constant.
+
+## Run 4: three bugs that run 3 showed, fixed (registered 2026-12-01, 22:52 UTC, before run 4)
+
+Run 3 (input as run 2's; `runs/t6-run3.txt`) failed the lip path's place, the tube, the jet water (87.8 % within ±20 %
+against 90 %), the neighbours, the join (1.11 m) and the energy (26 landings added energy). Reading it, three of the
+readings rest on bugs, none a constant:
+1. **The landing surface** (`ThrownLip.drawnSurface`, the build). Behind the drawn throat it took the case's outer
+   surface. At the case's touchdown frame, which the drawing holds, the case's landmarks are reassigned and the throat
+   drops to the trough, so rows still inside the case's own jet read it as ground and "landed" at 0.95 case-s, 1.45 m
+   short of the case's tip (a station trace, throwaway, shows it). Now: behind the drawn crest, the outer surface; from
+   the crest on, the lowest crossing of the drawn frame (the face and the cavity's floor). The case's jet is the water
+   the rows stand in for.
+2. **The place's origin** (the probe). Run 2 and run 3 read the place from the sea's crest point at the throw; the
+   case's place is from the case's crest, and the drawn crest stands 3.5 case-m (2.3–4.2) ahead of the sea's point at
+   the throw (the face anchor). Now from the drawn crest at the throw. Run 3 re-read so: 6.58 m (5.03–7.11).
+3. **The tube's thickness** (the probe). Each row's thickness was its water over its spacing to its neighbours, rows a
+   few centimetres apart, so the half-thickness offsets were capped and zigzagged, lengthening the underside's arc
+   (stage 0.6 reached at τ 0.42 s against the case's 0.59 s at station scale). Now one thickness for the sheet, its
+   water over its mid-line's arc; the mid-line's own void is reported beside it as an upper bound.
+Everything else is run 3's. No constant changed.
+
+**Predictions for run 4** (mine): the lip path's time stays within 0.1 s at about 85–90 %, its place moves out to
+about 7.3–7.8 m (still short: the first row is the bulge's centroid, 0.3–0.4 m behind the case's tip); the tube's area
+at 0.6 and 0.8 stays below the band (the sheet's tip is that centroid, so the void closes from behind the case's tip);
+the join and the seam step still fail (the sea's crossing ran 6.05 against the drawn 4.67 m/s in run 3); energy: fewer
+landings adding energy, not none, while the sea stands above the drawn face.
