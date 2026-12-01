@@ -149,3 +149,18 @@ run stays (Compress −14.7°, Crouch −10.6°).
   changes the design at every knot below tall's.
 - **The agility goal** (close the gap to tall with no more falls than braced) is predicted **not** met: tall gains too.
 - If it turns more and falls more than braced, it is reported as a **trade**.
+
+## Addendum 2 (2026-12-01, about 18:12 UTC): the trade arm's full report, after the fix's Big bench and before any full report was read
+
+**Read before this addendum:** CF-B's and CF-D's lines (CF-D relabelled with braced's twin rows, because it was ridden
+without the twin: every fall read `wave` without them) and the fix's Big bench (`?ankleLever=on`: balance falls tall /
+Compress / Crouch 10 / 6 / 4; Compress H −0.74° against today, −1.62° against braced; one lasting ride lost, s3 w3
+Compress left, to whitewater at 4.70 s; so lines 2 and 3 miss on the bench). **Not read:** any full report (the
+switch-off and `on` reports are running).
+
+**Added:** the full report with `?legTwist=braced&ankleLever=body` (CF-A's law as the switch, the body only: frame for
+frame the knob, `ankleLever.test.ts`), `--mode full --jobs 2`, bundles from `774891b9`, for line 4 and the regressions
+of the version that turns. Its Big bench lines are CF-A's (lines 1 and 3 miss: Compress 11 falls, one lasting ride lost
+to whitewater; line 2 met, +3.17°). **Predicted:** line 4 misses (braced already misses on Medium and Snap); more
+regressions than braced's 16, the new ones mostly Crouch and tall turns that fall sooner (CF-A: Crouch 6 → 15). It is
+reported as a **trade**, not as a pass.
