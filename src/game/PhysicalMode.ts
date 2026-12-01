@@ -496,6 +496,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? tubeFaceSwitches() : {}),
     // `?wave=library`: C2 step 3, the 2 m pool's breaking wave from the Basilisk library (with `?poolSize=ref`), opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? waveSwitch() : {}),
+    // `?thrownLip=on`: T6, the 2 m pool's lip thrown live from the drawn root (with `?poolSize=ref`), opt-in.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownLipSwitch() : {}),
     // `?onset=old`: every spot's breaking onset as before step 3b of the all-spots survey (the Point's flat 0.65), for A/Bs.
     ...onsetSwitch(),
     // `?stroke=old`: the paddler's hands broadside to water outrunning them, as before canyon-catch, for A/Bs.
@@ -838,6 +840,15 @@ export function poolTubeCaseSwitch(search?: string): { poolTubeCase?: PoolTubeCa
  */
 export function waveSwitch(search?: string): { wave?: 'library' } {
   return devParam('wave', search)?.trim().toLowerCase() === 'library' ? { wave: 'library' } : {};
+}
+
+/**
+ * The `?thrownLip=on` dev switch (`SurfZoneConfig.thrownLip`; T6, docs/research/thrown-lip): the 2 m pool's lip thrown
+ * live from the swept barrel's drawn root by the measured release table. Read with `?poolSize=ref` alone (the surf zone
+ * builds it only there). Anything else: off. Online rooms pin it off.
+ */
+export function thrownLipSwitch(search?: string): { thrownLip?: 'on' } {
+  return devParam('thrownLip', search)?.trim().toLowerCase() === 'on' ? { thrownLip: 'on' } : {};
 }
 
 /**

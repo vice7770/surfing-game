@@ -1,0 +1,392 @@
+/**
+ * T6 (docs/research/thrown-lip/README.md, the consult's §6 bars): the thrown lip on the 2 m pool's live sea, headless.
+ * The game's own config path at `?poolSize=ref` with the owner's ride switches, `?tubeForm=early` (the crest line the
+ * stations stand on) and `?thrownLip=on`; Big swell, mid tide, calm; CPU, stage 2. It steps the sea, reads every
+ * station of the thrown lip (`SweptCrash.thrown`) and prints the bars, each with its input, sample, time and frame.
+ *
+ * Run from the repository's root (one game process):
+ *   npx rolldown docs/research/thrown-lip/t6-probe.ts -o <scratch>/t6.mjs --format esm --platform node
+ *   node <scratch>/t6.mjs --until 90 --out <scratch>/t6-run.json
+ * `--search` replaces the URL's switches; `--every` reads the face and the tube on every n-th station (default 1).
+ */
+import { writeFileSync } from 'node:fs';
+import { surfZoneConfigFor } from '../../../src/game/PhysicalMode';
+import { physicalSettingsFor } from '../../../src/game/SurfConditions';
+import { libraryFromBytes } from '../../../src/wave/barrel/barrelLibrary';
+import { readBarrelCases } from '../../../src/wave/barrel/nodeBarrelCases';
+import { LANDMARK } from '../../../src/wave/barrel/ProfileLibrary';
+import { SurfZoneSimulation, type SurfZoneConfig } from '../../../src/wave/SurfZoneSimulation';
+import type { LipStation, ThrownLip } from '../../../src/wave/thrownLip/ThrownLip';
+
+const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
+const SEARCH = arg('search', '?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early&thrownLip=on');
+const UNTIL = Number(arg('until', '90'));
+const EVERY = Number(arg('every', '1'));
+const OUT = arg('out', '');
+(globalThis as unknown as { location: { search: string } }).location = { search: SEARCH };
+
+// The yardsticks, in the case's own units at its h0 of 4.5 m (docs/research/thrown-lip/README.md, phase 1) [M].
+const CASE_H0 = 4.5;
+const CASE = {
+  touchdownBo1000: 0.982, touchdownBo4000: 0.999,
+  placeBo4000: 8.03, placeBo1000: 7.87, reachBo1000: 1.36,
+  lastClean: 0.931, overhangLastClean: 0.652, jetLibLastClean: 0.135, hLastClean: 2.50,
+  stages: [0.4, 0.6, 0.8],
+  areaBand: [[0.0044, 0.0124], [0.0549, 0.0903], [0.1086, 0.1590]],
+  wlBand: [[0.436, 0.489], [0.946, 0.948], [0.573, 0.619]],
+  tiltBand: [[16.9, 20.7], [10.7, 78.0], [56.6, 61.5]],
+};
+const DEG = 180 / Math.PI;
+
+const settings = physicalSettingsFor('pool', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'barrel' } as never, { stage: 2, compute: 'cpu' } as never);
+const config = surfZoneConfigFor(settings as never, 1, false, { stage: 2, compute: 'cpu' }) as SurfZoneConfig;
+const barrel = libraryFromBytes(readBarrelCases(config.spot, undefined, config.poolTubeCase), config.tubeShape, config.spot, config.heldRule);
+const t0 = Date.now();
+const sim = new SurfZoneSimulation(config, 'spun-up', barrel);
+const solver = sim.solver;
+const thrown = sim.crash?.thrown as ThrownLip | undefined;
+console.log(`search ${SEARCH}`);
+console.log(`spun up to ${solver.time.toFixed(1)} s in ${((Date.now() - t0) / 1000).toFixed(0)} s wall; grid ${solver.nx} x ${solver.nz}, dx ${solver.dx}; poolSize ${config.poolSize ?? '-'}, case ${config.poolTubeCase}, crestLine ${config.crestLine ?? '-'}, thrownLip ${config.thrownLip ?? 'off'}`);
+if (!thrown) {
+  console.log('no thrown lip: the switch is off or the crash is absent');
+  process.exit(0);
+}
+thrown.record = true;
+
+// ---------------------------------------------------------------- per-station records
+interface Rec {
+  key: string; front: number; sigma: number; scale: number;
+  throwTime: number; throwX: number; throwZ: number; rayX: number; rayZ: number;
+  /** The steepest drawn face at each read before the throw (τ ≥ −1.6 s) and after, deg, with τ. */
+  face: [number, number][];
+  /** First landing: solver time, along-ray place from the crest at the throw, on a drawn face. */
+  land?: { t: number; along: number; face: number; row: number };
+  /** Each row's release time (solver s). */
+  release: Map<number, number>;
+  /** Tube at matched stages: [stage, A/H², W/L, tilt, τ]. */
+  tube: (number[] | undefined)[];
+  jet?: { tau: number; sheet: number; drawnRoot: number; H: number };
+  seaCrest: number[];
+  drawnCrest: number[];
+  pace: number[];
+}
+const recs = new Map<string, Rec>();
+const seaHeight = (x: number, z: number) => solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
+const still = solver.restLevel;
+
+/** The drawn surface's world height at profile point k of station s. */
+function drawnY(s: LipStation, k: number): number {
+  const along = s.profile[2 * k];
+  const x = s.anchorX + along * s.rayX;
+  const z = s.anchorZ + along * s.rayZ;
+  const sea = seaHeight(x, z);
+  return sea + s.weight * (still + s.profile[2 * k + 1] - sea);
+}
+
+/** The steepest point of the face the rider meets, deg: crest landmark to the toe on the drawn surface (past vertical: 90). */
+function steepest(s: LipStation): number {
+  let most = 0;
+  const from = LANDMARK.crest;
+  // Before the overturn the library sets the throat at the lip: the face runs crest → toe. After it, throat → toe.
+  const overturned = s.profile[2 * LANDMARK.lip] > s.profile[2 * LANDMARK.throat] + 1e-6;
+  const start = overturned ? LANDMARK.throat : from;
+  let prevX = s.profile[2 * start];
+  let prevY = drawnY(s, start);
+  for (let k = start + 1; k <= LANDMARK.toe; k += 1) {
+    const x = s.profile[2 * k];
+    const y = drawnY(s, k);
+    const dx = x - prevX;
+    const dy = prevY - y;
+    if (dy > 0.005) most = Math.max(most, dx <= 0 ? 90 : Math.atan(dy / dx) * DEG);
+    prevX = x;
+    prevY = y;
+  }
+  return most;
+}
+
+/** The polygon's diameter, its tilt and the width across it (`shape_metrics`). */
+function shape(poly: [number, number][]) {
+  let A = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const j = (i + 1) % poly.length;
+    A += poly[i][0] * poly[j][1] - poly[j][0] * poly[i][1];
+  }
+  A = Math.abs(A) / 2;
+  let L = 0; let bi = 0; let bj = 0;
+  for (let i = 0; i < poly.length; i += 1) for (let j = i + 1; j < poly.length; j += 1) {
+    const d = Math.hypot(poly[i][0] - poly[j][0], poly[i][1] - poly[j][1]);
+    if (d > L) { L = d; bi = i; bj = j; }
+  }
+  const vx = (poly[bj][0] - poly[bi][0]) / (L || 1);
+  const vy = (poly[bj][1] - poly[bi][1]) / (L || 1);
+  const tilt = Math.atan2(Math.abs(vy), Math.abs(vx)) * DEG;
+  let lo = Infinity; let hi = -Infinity;
+  for (const p of poly) { const v = -vy * p[0] + vx * p[1]; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  return { A, L, W: hi - lo, tilt };
+}
+
+/**
+ * The tube at station s now: the sheet's underside (its rows' mid-line moved half a sheet's thickness towards the void),
+ * from the tip back to the drawn root, then the drawn throat and face down to the face point nearest the tip, closed
+ * (`void_polygon`); its stage, the underside's arc over the drawn frame's height (lip_lib `stage`).
+ */
+function tubeAt(s: LipStation, rows: { row: number; along: number; above: number; volume: number }[]) {
+  const p = s.profile;
+  if (rows.length < 2) return undefined;
+  rows.sort((a, b) => a.row - b.row);
+  // The drawn root's middle and the throat, in the profile's frame (along from the anchor, above still water).
+  const xt = p[2 * LANDMARK.throat];
+  const yt = p[2 * LANDMARK.throat + 1];
+  let top = NaN;
+  for (let i = 0; i < LANDMARK.lip; i += 1) {
+    const x0 = p[2 * i]; const x1 = p[2 * i + 2];
+    if ((x0 - xt) * (x1 - xt) <= 0 && x0 !== x1) top = p[2 * i + 1] + ((xt - x0) / (x1 - x0)) * (p[2 * i + 3] - p[2 * i + 1]);
+  }
+  const root: [number, number] = Number.isFinite(top) ? [xt, 0.5 * (top + yt)] : [xt, yt];
+  const mid: [number, number][] = rows.map((r) => [r.along, r.above]);
+  mid.push(root);
+  // Thickness: each row's water per metre of crest over its share of the sheet's arc.
+  const under: [number, number][] = [];
+  const gx = mid.reduce((a, q) => a + q[0], 0) / mid.length;
+  const gy = mid.reduce((a, q) => a + q[1], 0) / mid.length - 0.5;
+  for (let i = 0; i < rows.length; i += 1) {
+    const a = mid[Math.max(0, i - 1)];
+    const b = mid[Math.min(mid.length - 1, i + 1)];
+    const ds = Math.hypot(b[0] - a[0], b[1] - a[1]) / (i === 0 ? 1 : 2);
+    const t = ds > 1e-3 ? rows[i].volume / s.width / ds : 0;
+    let nx = -(b[1] - a[1]);
+    let ny = b[0] - a[0];
+    const nl = Math.hypot(nx, ny) || 1;
+    nx /= nl; ny /= nl;
+    if ((gx - mid[i][0]) * nx + (gy - mid[i][1]) * ny < 0) { nx = -nx; ny = -ny; }
+    under.push([mid[i][0] + 0.5 * Math.min(t, 0.5) * nx, mid[i][1] + 0.5 * Math.min(t, 0.5) * ny]);
+  }
+  under.push(root);
+  let arc = 0;
+  for (let i = 0; i + 1 < under.length; i += 1) arc += Math.hypot(under[i + 1][0] - under[i][0], under[i + 1][1] - under[i][1]);
+  arc += Math.hypot(root[0] - xt, root[1] - yt);
+  let crestY = -Infinity; let trough = Infinity;
+  for (let k = 0; k < 128; k += 1) crestY = Math.max(crestY, p[2 * k + 1]);
+  for (let k = LANDMARK.crest; k < 128; k += 1) trough = Math.min(trough, p[2 * k + 1]);
+  const H = crestY - trough;
+  // The face from the throat down to the point nearest the tip.
+  const tip = under[0];
+  let best = LANDMARK.throat; let gap = Infinity;
+  for (let k = LANDMARK.throat; k < 128; k += 1) {
+    if (p[2 * k] > tip[0] + 2 * s.scale) break;
+    const d = Math.hypot(p[2 * k] - tip[0], p[2 * k + 1] - tip[1]);
+    if (d < gap) { gap = d; best = k; }
+  }
+  const poly: [number, number][] = [...under, [xt, yt]];
+  for (let k = LANDMARK.throat + 1; k <= best; k += 1) poly.push([p[2 * k], p[2 * k + 1]]);
+  return { stage: arc / H, H, ...shape(poly) };
+}
+
+// ---------------------------------------------------------------- the run
+const STEP = 1 / 60;
+let steps = 0;
+let launches = 0;
+let lands = 0;
+const dissipation = { strip: 0, elsewhere: 0, jetKinetic: 0 };
+const started = Date.now();
+const startMs = thrown.stepMs;
+let crashMs0 = sim.crash!.updateMs;
+const rho = 1025;
+while (solver.time < UNTIL) {
+  sim.step(STEP);
+  steps += 1;
+  const time = solver.time;
+  // Stations: remember each one's frame and record the face, the jet water and the tube.
+  const flying = new Map<string, { row: number; along: number; above: number; volume: number }[]>();
+  for (let i = 0; i < thrown.count; i += 1) {
+    const key = thrown.stationOf[i];
+    if (!flying.has(key)) flying.set(key, []);
+    flying.get(key)!.push({ row: thrown.rowOf[i], along: 0, above: thrown.y[i] - still, volume: thrown.volume[i], x: thrown.x[i], z: thrown.z[i] } as never);
+  }
+  let n = 0;
+  for (const s of thrown.stations) {
+    n += 1;
+    let r = recs.get(s.key);
+    if (!r) {
+      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [] };
+      recs.set(s.key, r);
+    }
+    if (Number.isNaN(r.throwTime) && s.tau >= 0) {
+      r.throwTime = time - s.tau; r.throwX = s.throwX; r.throwZ = s.throwZ; r.rayX = s.rayX; r.rayZ = s.rayZ; r.scale = s.scale;
+    }
+    if (n % EVERY !== 0) continue;
+    if (s.tau >= -1.6 && s.tau <= s.touchdown) r.face.push([s.tau, steepest(s)]);
+    const unit = Math.sqrt(s.scale / CASE_H0);
+    if (s.tau >= 0 && Math.abs(s.tau) < 0.6 * unit && r.seaCrest.length < 1) {
+      r.seaCrest.push(seaHeight(s.x, s.z) - still);
+      let top = -Infinity; for (let k = 0; k < 128; k += 1) top = Math.max(top, s.profile[2 * k + 1]);
+      r.drawnCrest.push(top);
+    }
+    const rows = (flying.get(s.key) ?? []).map((q) => {
+      const qq = q as unknown as { row: number; above: number; volume: number; x: number; z: number };
+      return { row: qq.row, along: (qq.x - s.anchorX) * s.rayX + (qq.z - s.anchorZ) * s.rayZ, above: qq.above, volume: qq.volume };
+    });
+    // The jet water at the case's last clean frame (Froude-scaled), once.
+    if (!r.jet && s.tau >= CASE.lastClean * unit) {
+      const sheet = rows.reduce((a, q) => a + q.volume, 0) / s.width;
+      let crestY = -Infinity; let trough = Infinity;
+      for (let k = 0; k < 128; k += 1) crestY = Math.max(crestY, s.profile[2 * k + 1]);
+      for (let k = LANDMARK.crest; k < 128; k += 1) trough = Math.min(trough, s.profile[2 * k + 1]);
+      r.jet = { tau: s.tau, sheet, drawnRoot: 0, H: crestY - trough };
+    }
+    if (s.tau > 0 && s.tau <= s.touchdown) {
+      const t = tubeAt(s, rows);
+      if (t) for (let g = 0; g < 3; g += 1) if (!r.tube[g] && t.stage >= CASE.stages[g]) r.tube[g] = [t.stage, t.A / (t.H * t.H), t.W / t.L, t.tilt, s.tau];
+    }
+  }
+  for (const e of thrown.events) {
+    if (e.kind === 'launch') {
+      launches += 1;
+      const r = recs.get(e.station);
+      if (r && !r.release.has(e.row)) r.release.set(e.row, e.time);
+      dissipation.jetKinetic += 0.5 * rho * e.volume * (e.vx * e.vx + e.vy * e.vy + e.vz * e.vz);
+    } else {
+      lands += 1;
+      const r = recs.get(e.station);
+      if (r && !r.land && Number.isFinite(r.throwX)) r.land = { t: e.time, along: (e.x - r.throwX) * r.rayX + (e.z - r.throwZ) * r.rayZ, face: e.face, row: e.row };
+    }
+  }
+  thrown.events.length = 0;
+  // The breaking's eddy dissipation, in the stations' crest strips (±2 H along their rays, while their rows fly) and elsewhere.
+  if (steps % 6 === 0) {
+    const { nx, nz, h, qx, qz, dx, dz } = solver;
+    const nu = (solver as unknown as { viscosity?: Float64Array }).viscosity;
+    if (nu) {
+      const inStrip = new Uint8Array(nx * nz);
+      for (const s of thrown.stations) {
+        if (!(s.tau >= 0 && s.tau <= s.touchdown)) continue;
+        for (let d = -4; d <= 4; d += 0.5) {
+          const c = solver.cellIndex(s.x + d * s.rayX, s.z + d * s.rayZ);
+          inStrip[c] = 1;
+        }
+      }
+      for (let iz = 1; iz < nz - 1; iz += 1) for (let ix = 1; ix < nx - 1; ix += 1) {
+        const i = iz * nx + ix;
+        if (!(nu[i] > 0) || !(h[i] > 0.05)) continue;
+        const u = (k: number) => (h[k] > 0.05 ? qx[k] / h[k] : 0);
+        const v = (k: number) => (h[k] > 0.05 ? qz[k] / h[k] : 0);
+        const ux = (u(i + 1) - u(i - 1)) / (2 * dx);
+        const vz = (v(i + nx) - v(i - nx)) / (dz[iz - 1] + dz[iz]);
+        const uz = (u(i + nx) - u(i - nx)) / (dz[iz - 1] + dz[iz]);
+        const vx = (v(i + 1) - v(i - 1)) / (2 * dx);
+        const rate = rho * nu[i] * h[i] * (2 * ux * ux + 2 * vz * vz + (uz + vx) ** 2) * dx * dz[iz];
+        if (inStrip[i]) dissipation.strip += rate * 6 * STEP; else dissipation.elsewhere += rate * 6 * STEP;
+      }
+    }
+  }
+  if (steps % 600 === 0) {
+    const L = thrown.ledger;
+    console.log(`t ${time.toFixed(1)} s: stations ${thrown.stations.length}, flying ${thrown.count}, launched ${launches}, landed ${lands}; asked ${L.asked.toFixed(2)} taken ${L.taken.toFixed(2)} m3; wall ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  }
+}
+
+// ---------------------------------------------------------------- the bars
+const q = (v: number[], p: number) => { const s = v.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
+const f = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '–');
+const band = (v: number[], d = 2) => `${f(q(v, 0.5), d)} (5–95 % ${f(q(v, 0.05), d)}–${f(q(v, 0.95), d)}; n ${v.filter(Number.isFinite).length})`;
+const all = [...recs.values()].filter((r) => Number.isFinite(r.throwTime));
+console.log(`\n## T6 bars: ${all.length} stations thrown, ${steps} steps of 1/60 s to ${solver.time.toFixed(1)} s; wall ${((Date.now() - started) / 1000).toFixed(0)} s`);
+
+// Lip path.
+const landed = all.filter((r) => r.land);
+const tdCase = landed.map((r) => (r.land!.t - r.throwTime) / Math.sqrt(r.scale / CASE_H0));
+const placeCase = landed.map((r) => r.land!.along / (r.scale / CASE_H0));
+const timeOk = tdCase.filter((t) => Math.abs(t - CASE.touchdownBo4000) <= 0.1 || Math.abs(t - CASE.touchdownBo1000) <= 0.1).length;
+const placeOk = placeCase.filter((x) => Math.abs(x - CASE.placeBo4000) <= 0.3 || (x >= CASE.placeBo1000 && x <= CASE.placeBo1000 + 0.25 * CASE.reachBo1000)).length;
+console.log(`\nLIP PATH (first row to land per station; case seconds and metres at h0 4.5 m, Froude-scaled by each station's h0 ${band(all.map((r) => r.scale))} m)`);
+console.log(`  touchdown, s from the station's throw: ${band(tdCase, 3)}; case Bo1000 ${CASE.touchdownBo1000}, Bo4000 ${CASE.touchdownBo4000}; within 0.1 s: ${timeOk} of ${landed.length}`);
+console.log(`  landing place along the ray from the crest at the throw, m: ${band(placeCase)}; Bo4000 ${CASE.placeBo4000} ± 0.3, Bo1000 ${CASE.placeBo1000} to +25 % of its ${CASE.reachBo1000} m reach; within: ${placeOk} of ${landed.length}`);
+console.log(`  first landings on a drawn face ${landed.filter((r) => r.land!.face === 1).length}, on the sea ${landed.filter((r) => r.land!.face === 0).length}; the first to land is row ${band(landed.map((r) => r.land!.row), 0)}`);
+
+// Face.
+const faceSpans: number[] = [];
+const faceAtThrow: number[] = [];
+const faceBefore: number[] = [];
+for (const r of all) {
+  if (r.face.length < 5) continue;
+  r.face.sort((a, b) => a[0] - b[0]);
+  let longest = 0; let from = NaN;
+  for (const [tau, a] of r.face) {
+    if (a >= 60) { if (Number.isNaN(from)) from = tau; longest = Math.max(longest, tau - from); } else from = NaN;
+  }
+  faceSpans.push(longest);
+  const near = r.face.reduce((b, e) => (Math.abs(e[0]) < Math.abs(b[0]) ? e : b), r.face[0]);
+  faceAtThrow.push(near[1]);
+  const before = r.face.filter((e) => e[0] >= -0.6 && e[0] <= -0.4);
+  if (before.length) faceBefore.push(before[0][1]);
+}
+console.log(`\nFACE (the steepest point of the drawn surface the rider meets, crest/throat to toe, along each station's ray; τ −1.6 s to touchdown)`);
+console.log(`  longest span at ≥ 60°, s: ${band(faceSpans)}; stations with ≥ 0.5 s: ${faceSpans.filter((v) => v >= 0.5).length} of ${faceSpans.length}`);
+console.log(`  steepest at the throw ${band(faceAtThrow, 1)}°; at τ −0.5 s ${band(faceBefore, 1)}°`);
+
+// Tube.
+console.log(`\nTUBE at matched stages (the sheet's underside, the drawn root and face; lip_lib's stage and void_polygon)`);
+for (let g = 0; g < 3; g += 1) {
+  const got = all.map((r) => r.tube[g]).filter((t): t is number[] => !!t);
+  const [lo, hi] = CASE.areaBand[g];
+  const inArea = got.filter((t) => t[1] >= lo - 0.02 && t[1] <= hi + 0.02).length;
+  const [wl0, wl1] = CASE.wlBand[g];
+  const inWl = got.filter((t) => t[2] >= wl0 - 0.1 && t[2] <= wl1 + 0.1).length;
+  const [t0b, t1b] = CASE.tiltBand[g];
+  const inTilt = got.filter((t) => t[3] >= t0b - 5 && t[3] <= t1b + 5).length;
+  console.log(`  stage ${CASE.stages[g]}: reached by ${got.length} of ${all.length}; at τ ${band(got.map((t) => t[4]))} s; A/H² ${band(got.map((t) => t[1]), 4)} (band ${lo}–${hi} ± 0.02: ${inArea} in); W/L ${band(got.map((t) => t[2]))} (${wl0}–${wl1} ± 0.1: ${inWl} in); tilt ${band(got.map((t) => t[3]), 1)}° (${t0b}–${t1b} ± 5: ${inTilt} in)`);
+}
+
+// Jet water.
+const jets = all.filter((r) => r.jet);
+const caseOver = (r: Rec) => CASE.overhangLastClean * (r.scale / CASE_H0) ** 2;
+const ratio = jets.map((r) => r.jet!.sheet / caseOver(r));
+console.log(`\nJET WATER at the case's last clean frame (0.931 s, Froude-scaled), the sheet's water in flight per metre against the case's overhang (${CASE.overhangLastClean} m² at h0 4.5)`);
+console.log(`  sheet over case: ${band(ratio)}; within ±20 %: ${ratio.filter((v) => Math.abs(v - 1) <= 0.2).length} of ${ratio.length}; sheet per H² ${band(jets.map((r) => r.jet!.sheet / r.jet!.H ** 2), 4)} (case overhang ${(CASE.overhangLastClean / CASE.hLastClean ** 2).toFixed(4)} H², lip_lib jet ${CASE.jetLibLastClean} H²)`);
+
+// Neighbours.
+const byFront = new Map<number, Rec[]>();
+for (const r of landed) { if (!byFront.has(r.front)) byFront.set(r.front, []); byFront.get(r.front)!.push(r); }
+const stair: number[] = []; const relStep: number[] = []; const relStair: number[] = []; const stepPlace: number[] = [];
+for (const list of byFront.values()) {
+  list.sort((a, b) => a.sigma - b.sigma);
+  for (let i = 1; i + 1 < list.length; i += 1) {
+    const [a, b, c] = [list[i - 1], list[i], list[i + 1]];
+    if (c.sigma - a.sigma > 1.2) continue;
+    const pa = { x: a.throwX + a.land!.along * a.rayX, z: a.throwZ + a.land!.along * a.rayZ };
+    const pb = { x: b.throwX + b.land!.along * b.rayX, z: b.throwZ + b.land!.along * b.rayZ };
+    const pc = { x: c.throwX + c.land!.along * c.rayX, z: c.throwZ + c.land!.along * c.rayZ };
+    const lx = pc.x - pa.x; const lz = pc.z - pa.z; const ll = Math.hypot(lx, lz) || 1;
+    stair.push(Math.abs(((pb.x - pa.x) * lz - (pb.z - pa.z) * lx) / ll));
+    const share = (b.sigma - a.sigma) / (c.sigma - a.sigma || 1);
+    for (const [row, ta] of a.release) {
+      const tb = b.release.get(row); const tc = c.release.get(row);
+      if (tb !== undefined && tc !== undefined) relStair.push(Math.abs(tb - (ta + share * (tc - ta))));
+    }
+  }
+  for (let i = 0; i + 1 < list.length; i += 1) {
+    const [a, b] = [list[i], list[i + 1]];
+    if (b.sigma - a.sigma > 0.6) continue;
+    stepPlace.push(Math.abs(a.land!.along - b.land!.along));
+    for (const [row, t] of a.release) { const u = b.release.get(row); if (u !== undefined) relStep.push(Math.abs(t - u)); }
+  }
+}
+console.log(`\nNEIGHBOURS (stations ≤ 0.5 m apart along the crest)`);
+console.log(`  landing place, the middle of three off its neighbours' line, m: ${band(stair, 3)}; ≤ 0.05 m: ${stair.filter((v) => v <= 0.05).length} of ${stair.length}`);
+console.log(`  landing place step between neighbours along the ray, m: ${band(stepPlace, 3)}`);
+console.log(`  release time, the middle of three off its neighbours' line for the same row, s: ${band(relStair, 4)}; ≤ 0.02 s: ${relStair.filter((v) => v <= 0.02).length} of ${relStair.length}`);
+console.log(`  release-time step between neighbours for the same row (the peel's own), s: ${band(relStep, 4)}`);
+
+// Ledger, energy, cost.
+const L = thrown.ledger;
+console.log(`\nLEDGER (since the start; every launch and landing checked over the cells it touched)`);
+console.log(`  rows ${L.rows}; water asked ${f(L.asked, 3)} m³, taken ${f(L.taken, 3)}, starved ${f(L.starved, 3)} (${f((100 * L.starved) / Math.max(1e-9, L.asked), 2)} %); rows a new station had passed ${L.missedRows} (${f(L.missedWater, 3)} m³)`);
+console.log(`  landed ${L.landed} (on the sea, no station: ${L.landedOnSea}), ${f(L.landedWater, 3)} m³; in flight now ${f(thrown.inFlight, 3)} m³`);
+console.log(`  horizontal momentum taken: rings ${f(L.ringMomentum, 2)}, thrust's reaction ${f(L.thrustMomentum, 2)} m⁴/s; clamps ${L.clamps}, unplaced ${f(L.unplacedMomentum, 6)} m⁴/s`);
+console.log(`  worst |Δsea + Δsheet|: water ${L.worstWater.toExponential(2)} m³, momentum ${L.worstMomentum.toExponential(2)} m⁴/s`);
+console.log(`  vertical momentum to the bed at launch ${f(L.verticalToBed, 2)}, to the turbulence at landing ${f(L.verticalToTurbulence, 2)} m⁴/s (stated, not tracked)`);
+console.log(`ENERGY: launches changed sea + jet by ${f(L.launchEnergy / 1e3, 1)} kJ in all (${f(L.launchEnergy / Math.max(1, L.rows), 1)} J a row); landings by ${f(L.landingEnergy / 1e3, 1)} kJ; landings that added energy ${L.landingsAddingEnergy} of ${L.landed}`);
+console.log(`  the breaking's eddy dissipation over the run: in the open stations' crest strips ${f(dissipation.strip / 1e3, 1)} kJ, elsewhere ${f(dissipation.elsewhere / 1e3, 1)} kJ; the jet's kinetic energy at launch ${f(dissipation.jetKinetic / 1e3, 1)} kJ`);
+console.log(`COST: the thrown lip ${f((thrown.stepMs - startMs) / steps, 3)} ms a step (mean over ${steps}); the crash in all ${f((sim.crash!.updateMs - crashMs0) / steps, 3)} ms a step; this machine, one process, the probe's own reads excluded`);
+console.log(`SEA CREST against the drawn case's at the throw (m above still water): sea ${band(all.flatMap((r) => r.seaCrest))}, drawn ${band(all.flatMap((r) => r.drawnCrest))}`);
+if (OUT) writeFileSync(OUT, JSON.stringify({ search: SEARCH, until: UNTIL, steps, ledger: L, recs: all.map((r) => ({ ...r, release: [...r.release] })) }));

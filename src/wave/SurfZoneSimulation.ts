@@ -36,6 +36,7 @@ import { columnCrests, type CrestSample } from './barrel/crestOnset';
 import { LANDMARK, type ProfileLibrary } from './barrel/ProfileLibrary';
 import { advanceClocks, onsetTiming, throwContourDistance, type OnsetTiming } from './barrel/sliceClock';
 import { SweptCrash } from './barrel/SweptCrash';
+import { ThrownLip } from './thrownLip/ThrownLip';
 import { AFTER_TUBE, TouchdownSeeds } from './barrel/touchdownSeeds';
 import { CarrierSupport } from './barrel/carrierSupport';
 import { latchTubeSpans, writeFrontRecords } from './barrel/frontRecords';
@@ -775,6 +776,13 @@ export interface SurfZoneConfig {
    * Online rooms pin it absent.
    */
   wave?: 'library';
+  /**
+   * T6 (docs/research/thrown-lip), opt-in: 'on' (`?thrownLip=on`), the thrown lip on the 2 m pool's live sea (`poolSize`
+   * 'ref', the straight Barrel's swept crash): the case's face and root as the swept barrel draws them, and from the root
+   * on the lip as live rows by the measured release table, flying at g, their water and momentum out of and back into the
+   * sea (`ThrownLip`). Anywhere else, nothing. Online rooms pin it absent.
+   */
+  thrownLip?: 'on';
   /**
    * The water light (ruling 25e, `src/scene/water/waterLight.ts`): Rich body gain 1 and display exposure 1.6. 'on'
    * (`?waterLight=on`) at any spot, 'off' (`?waterLight=off`) in the 2 m pool, where it is on by default. Drawn only:
@@ -1922,7 +1930,9 @@ export class SurfZoneSimulation {
       this.front = new BreakingFront(config.fineSpacing ?? 1, this.onsetTiming, options, carrier);
       this.frontFrom = barrelFrontFrom(config, tank);
       if (barrel && slope !== undefined && crash) {
-        this.crash = new SweptCrash(barrel, slope, face);
+        // T6 (`?thrownLip=on`): the lip thrown live from the drawn root, in the 2 m pool alone.
+        const thrown = config.thrownLip === 'on' && config.spot === 'pool' && poolRefOn(config) ? new ThrownLip(barrel, slope) : undefined;
+        this.crash = new SweptCrash(barrel, slope, face, thrown);
         this.whitewater = new Float64Array(this.solver.h.length);
         if (config.afterTube === 'roller' && config.spot === 'pool') {
           // Ruling 11 (after-tube, 2026-11-11): the lens after a plunge is born on its slice's clock, part-grown (a plunge
