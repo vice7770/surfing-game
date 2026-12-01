@@ -18,7 +18,7 @@ import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
 import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
-import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
+import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
 /**
@@ -1625,6 +1625,20 @@ export interface AttachedRiderOptions {
    * 3.5, 10.6 and 26.7 N·m·s/rad more standing tall, in Compress and in the tuck.
    */
   legTwist?: 'chain' | 'braced';
+  /**
+   * **Step 3.8b: the balance designed for the legs' twist** (`?twistPicture=on`, opt-in, off by default and pinned off
+   * online; `docs/research/stability/agile-compress/README.md`). Only with `legTwist`: the balance's picture of the body
+   * (the plant its filter, prediction, gains and steady-turn aim are built on) gets the same legs' twist stiffness and
+   * damping at each depth as the body has (`DesignWeights.twistLegs`, `legTwistAt`). A model correction; no motor,
+   * bound, gain weight or sense changes. Without `legTwist` it reads nothing.
+   */
+  twistPicture?: 'on';
+  /**
+   * **Step 3.8b's damping lever** (`?legTwistDamp=0.5|1`, a sensitivity, off by default and pinned off online). Only with
+   * `legTwist: 'braced'`: the legs' damping on the twist moved from `braced`'s toward 3.8a's CF8 (the twist's whole
+   * damping 12 N·m·s/rad) by that share; the stiffness stays `braced`'s. With `twistPicture` the picture moves with it.
+   */
+  legTwistDamp?: '0.5' | '1';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2481,6 +2495,8 @@ export class AttachedRider {
   /** Step 3.6z (`flows: 'three'`): the switch, the reactions (drawing only), and the planner's library and its state. */
   private readonly flows: boolean;
   /** Step 3.8a (`legTwist: 'chain' | 'braced'`): the planted legs' resistance to the hips' twist; off by default. */
+  /** Step 3.8b (`legTwistDamp`): the share λ of the legs' damping moved toward CF8's 12 N·m·s/rad; 0 by default. */
+  private readonly legDampShare: number;
   private readonly legChain: boolean;
   private readonly legBraced: boolean;
   /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
@@ -2963,6 +2979,7 @@ export class AttachedRider {
     this.flows = options.flows === 'three';
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
     this.legBraced = options.legTwist === 'braced';
+    this.legDampShare = this.legBraced && options.legTwistDamp === '0.5' ? 0.5 : this.legBraced && options.legTwistDamp === '1' ? 1 : 0;
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -3008,15 +3025,20 @@ export class AttachedRider {
     const speedWeights: { plantSpeed: PlantSpeed } | undefined = options.plantSpeed === 'face' || options.plantSpeed === 'taper' ? { plantSpeed: options.plantSpeed } : undefined;
     // Step 3.6t: `deepPicture` reaches the same weights route, by value, so an explicit `picture` in `balance.weights` wins.
     const pictureWeights: { picture: 'deep' } | undefined = options.deepPicture === 'on' ? { picture: 'deep' } : undefined;
+    // Step 3.8b (`twistPicture`): the legs' twist in the picture, only with `legTwist`, by value (and the damping lever's
+    // share, only when it acts), so an explicit `twistLegs` in `balance.weights` wins.
+    const twistWeights: { twistLegs: 'chain' | 'braced'; twistLegDamp?: number } | undefined = options.twistPicture === 'on'
+      && (options.legTwist === 'chain' || options.legTwist === 'braced')
+      ? { twistLegs: options.legTwist, ...(this.legDampShare > 0 ? { twistLegDamp: this.legDampShare } : {}) } : undefined;
     // Step 3.6u (`deepScope: 'stance'`): the deep picture leaves the controller's own weights and rides beside them, the
     // same weights with it (`CalmTurn.deep`), for the entry mark only. Unset, `ownPicture` is `pictureWeights`, as before.
     const scopedPicture = options.deepScope === 'stance' ? pictureWeights : undefined;
     const ownPicture = scopedPicture ? undefined : pictureWeights;
-    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...options.balance?.weights }
+    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || twistWeights
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...twistWeights, ...options.balance?.weights }
       : undefined;
     const deepWeights: DesignWeights | undefined = scopedPicture
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...options.balance?.weights }
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...twistWeights, ...options.balance?.weights }
       : undefined;
     this.plantSpeedMap = weights?.plantSpeed;
     this.faceTrim = weights?.faceTrim !== undefined;
@@ -5369,7 +5391,9 @@ export class AttachedRider {
       const lever = TWIST_HIP_HALF / Math.max(0.1, this.parts[1] - this.base.y + this.leg.extension - ANKLE_HEIGHT);
       chain = HUMAN_ANKLE_STIFFNESS * lever * lever;
       stiffness += chain;
-      damping += this.legBraced ? PITCH_DAMPING_TIME * chain : HUMAN_ANKLE_DAMPING * lever * lever;
+      const legs = this.legBraced ? PITCH_DAMPING_TIME * chain : HUMAN_ANKLE_DAMPING * lever * lever;
+      // Step 3.8b (`legTwistDamp`, a sensitivity; 0 by default): the twist's damping moved toward CF8's by the share λ.
+      damping += this.legDampShare > 0 ? legs + this.legDampShare * (LEG_TWIST_CF8_DAMPING - (this.twistDamping + legs)) : legs;
       this.chainTwist = chain;
     }
     const alpha = h * (stiffness * h + damping);

@@ -601,6 +601,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...flowsSwitch(),
     // `?legTwist=chain`: the planted legs resist the hips' twist (step 3.8a, `docs/research/stability/lower-stance/`): a passive stiffness and damping, the ankles' through the hips' lever over the leg's length, so it grows as the legs bend; opt-in, to ride.
     ...legTwistSwitch(),
+    // `?twistPicture=on` (with `?legTwist`): the balance designed for the legs' twist; `?legTwistDamp=0.5|1` (with `?legTwist=braced`): the legs' damping toward 3.8a's CF8, a sensitivity (step 3.8b, `docs/research/stability/agile-compress/`); opt-in, to ride.
+    ...twistPictureSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1385,6 +1387,19 @@ export function flowsSwitch(search?: string): { flows?: 'three' } {
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
   const v = devParam('legTwist', search)?.trim().toLowerCase();
   return v === 'chain' ? { legTwist: 'chain' } : v === 'braced' ? { legTwist: 'braced' } : {};
+}
+
+/**
+ * The `?twistPicture=on` and `?legTwistDamp=0.5|1` dev switches (`SurfZoneConfig.twistPicture`, `legTwistDamp`, step 3.8b;
+ * `docs/research/stability/agile-compress/`): opt-in. `twistPicture=on` designs the balance (its picture, filter,
+ * prediction, gains and steady-turn aim) for the legs' twist that `?legTwist` gives the body, and acts only with it;
+ * `legTwistDamp` moves the legs' damping on the twist toward 3.8a's CF8 by that share, and acts only with `braced`.
+ * Anything else, and an online room, today's balance and body.
+ */
+export function twistPictureSwitch(search?: string): { twistPicture?: 'on'; legTwistDamp?: '0.5' | '1' } {
+  const picture = devParam('twistPicture', search)?.trim().toLowerCase() === 'on';
+  const damp = devParam('legTwistDamp', search)?.trim();
+  return { ...(picture ? { twistPicture: 'on' as const } : {}), ...(damp === '0.5' || damp === '1' ? { legTwistDamp: damp } : {}) };
 }
 
 /**

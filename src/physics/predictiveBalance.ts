@@ -589,6 +589,37 @@ export const STANCE_TUCK = { depth: 0.45, height: 0.4, lower: 0.857, upper: 2.44
 export const STANCE_TABLE_DEEP = [...STANCE_TABLE, STANCE_TUCK] as const;
 export const TWIST_STIFFNESS = 20;
 export const TWIST_DAMPING = 3;
+/**
+ * **Step 3.8b: the legs' twist in the balance's picture** (`DesignWeights.twistLegs`, the `?twistPicture=on` dev switch
+ * with `?legTwist=chain|braced`; `docs/research/stability/agile-compress/README.md`). 3.8a's `legTwist` gives the body's
+ * twist the planted legs' passive impedance: the ankles' spring (`HUMAN_ANKLE_STIFFNESS`, 800 N·m/rad) through
+ * (`TWIST_HIP_HALF` / D)², D the hip-to-ankle length, with damping at the across ankle's 0.1 s (`chain`) or the braced
+ * stance's `PITCH_DAMPING_TIME` 0.3 s (`braced`). The picture reads D at the schedule's depth as the posture holds it:
+ * D = LEG_TWIST_TALL − depth, the leg's 0.705 m standing tall (the knees' 3.0 body weights, `kneeStrength`) less the
+ * depth. The constants are the physics' own, copied here to keep this file's imports as they are, and the test
+ * (`twistPicture.test.ts`) holds them equal to `AttachedRider`'s and to its `chainTwist` in a ride.
+ */
+export const LEG_TWIST_ANKLE = 800;
+export const LEG_TWIST_HIP_HALF = 0.085;
+export const LEG_TWIST_TALL = 0.705;
+export const LEG_TWIST_TIME = { chain: 0.1, braced: 0.3 } as const;
+/**
+ * Step 3.8b's damping lever (`DesignWeights.twistLegDamp` and `AttachedRiderOptions.legTwistDamp`, a sensitivity, his
+ * ruling): the legs' damping moved from `braced`'s toward 3.8a's CF8 (the twist's whole damping LEG_TWIST_CF8_DAMPING
+ * N·m·s/rad at every depth) by a share λ in [0, 1]. λ = 0 is `braced`, λ = 1 is CF8's damping with the legs' stiffness.
+ */
+export const LEG_TWIST_CF8_DAMPING = 12;
+/**
+ * The twist's whole passive stiffness and damping with the planted legs at a leg depth, m (3.8a's `legTwist`, as the
+ * physics has it at that depth): TWIST_STIFFNESS + k_legs and TWIST_DAMPING + τ k_legs, k_legs = 800 (0.085 / D)², and
+ * with `lambda` > 0 the damping moved toward LEG_TWIST_CF8_DAMPING by that share (`braced` only).
+ */
+export function legTwistAt(depth: number, legs: 'chain' | 'braced', lambda = 0): { stiffness: number; damping: number; legs: number } {
+  const lever = LEG_TWIST_HIP_HALF / Math.max(0.1, LEG_TWIST_TALL - Math.max(0, depth));
+  const k = LEG_TWIST_ANKLE * lever * lever;
+  const c = TWIST_DAMPING + LEG_TWIST_TIME[legs] * k;
+  return { stiffness: TWIST_STIFFNESS + k, damping: lambda > 0 ? c + lambda * (LEG_TWIST_CF8_DAMPING - c) : c, legs: k };
+}
 /** 3.2d's guess at the board's roll inertia with the water's, kg·m² (the gate's range 0.03–0.3). Step 3.2e uses the game's own (BOARD_INERTIA). */
 export const BOARD_ROLL_INERTIA = 0.1;
 /**
@@ -1059,6 +1090,17 @@ export interface DesignWeights {
    * It does not combine with `heaveSense` or `plantSpeed` either.
    */
   picture?: 'measured' | 'deep';
+  /**
+   * **Step 3.8b: the legs' twist in the picture** (`?twistPicture=on`, only with `?legTwist=chain|braced`;
+   * `docs/research/stability/agile-compress/README.md`). The plant every design is built on gives the twist the planted
+   * legs' passive stiffness and damping at the design's depth, as 3.8a's `legTwist` gives the body (`legTwistAt`), in
+   * place of the trunk's 20 N·m/rad and 3 N·m·s/rad. The filter, the prediction, the gains and the steady turn's aim all
+   * follow the plant; the weights are unchanged. Omitted (and omitted by default): the shipped twist, and the cache's
+   * key the shipped one. It acts on `plantAt`'s path only (not with `picture`).
+   */
+  twistLegs?: 'chain' | 'braced';
+  /** Step 3.8b: with `twistLegs: 'braced'`, the damping lever's share λ (`legTwistAt`); omitted, 0. */
+  twistLegDamp?: number;
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1579,15 +1621,18 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     // Step 3.6t (`picture: 'deep'`): R1 fading to today's by the cap, at the 0.30 and 0.45 m knots only; shallower, the
     // shipped call below.
     const deepM = w.picture === 'deep' ? deepPictureMultipliers(speed, depth, rail) : undefined;
+    // Step 3.8b (`twistLegs`): the legs' twist at this knot's depth (`legTwistAt`). Omitted, the shipped call below.
+    const legs = w.twistLegs === 'chain' || w.twistLegs === 'braced' ? legTwistAt(depth, w.twistLegs, w.twistLegs === 'braced' ? (w.twistLegDamp ?? 0) : 0) : undefined;
+    const twist: { twistStiffness: number; twistDamping: number } | undefined = legs ? { twistStiffness: legs.stiffness, twistDamping: legs.damping } : undefined;
     const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
       : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
-      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
       // The gains stay the shipped ones, designed on the free plant, with no gain on the four board states: the rider
       // feels and anticipates the board, and does not try to steer it. `DesignWeights.heaveGains` has the measurement.
-      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist });
       const gains = WOBBLE.designDelay < 0 ? design(ten.y, ten.t, { ...w, heaveSense: false })
         : design(ten.y, ten.t, { ...w, heaveSense: false }, WOBBLE.designDelay * CONTROL_STEP);
       const pad = new Array<number>(d.phi.length - N_STATE).fill(0);

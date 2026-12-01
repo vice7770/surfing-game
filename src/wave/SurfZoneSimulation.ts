@@ -427,6 +427,13 @@ export interface SurfZoneConfig {
    */
   legTwist?: 'chain' | 'braced';
   /**
+   * Step 3.8b (`RideSessionOptions.twistPicture`, `legTwistDamp`; `docs/research/stability/agile-compress/`): the balance
+   * designed for the legs' twist (with `legTwist`), and the legs' damping moved toward 3.8a's CF8 (with `braced`). The
+   * `?twistPicture=on` and `?legTwistDamp=0.5|1` dev switches, opt-in, to ride, and pinned off in the online rooms.
+   */
+  twistPicture?: 'on';
+  legTwistDamp?: '0.5' | '1';
+  /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,
    * `AttachedRiderOptions.trunk`, `RIG_SWITCHES.trunk`). The new surfer's hip rotor turns the mass model's own
