@@ -407,6 +407,12 @@ const UPRIGHT_RATE = 0.2;
  */
 const ANKLE_STIFFNESS = 800;
 const ANKLE_DAMPING = 80;
+/**
+ * **Step 3.8c (`ankleLever`)**: the leg's length standing tall, m — the centre of mass over the feet along the leg at the
+ * stand (`legLength`, measured on the bench's tall rides; `docs/research/stability/deep-lean/README.md` §4) — at which the
+ * across ankle keeps its 800 N·m/rad. Below it the switch scales the ankle's spring and damper by L / ANKLE_LEVER_TALL.
+ */
+export const ANKLE_LEVER_TALL = 0.846;
 const BANK_GAIN = 7.4;
 const BANK_RATE_GAIN = 3.6;
 const BALANCE_LAG = 0.01;
@@ -1639,6 +1645,16 @@ export interface AttachedRiderOptions {
    * damping 12 N·m·s/rad) by that share; the stiffness stays `braced`'s. With `twistPicture` the picture moves with it.
    */
   legTwistDamp?: '0.5' | '1';
+  /**
+   * **Step 3.8c: the ankle's spring against the weight's lever** (`?ankleLever=body|on`, opt-in, off by default and pinned
+   * off online; `docs/research/stability/deep-lean/README.md`). The across ankle's passive spring and damper (800 N·m/rad,
+   * 80 N·m·s/rad, the same at every depth today) × min(1, L / ANKLE_LEVER_TALL), L the leg's length now: every stance
+   * keeps standing tall's ratio of the ankle's stiffness to the weight's toppling stiffness m g L (1.32), where today the
+   * deep body's ankle is 2.07 (Compress) and 2.86 (the tuck) times its own. Passive, in the same implicit solve, every
+   * torque with its reaction; no motor, reference, gain, sense or bound. `'body'`: the body only. `'on'`: the body and
+   * the balance's picture (`DesignWeights.ankleLever`: the plant's ankle at each knot's height by the same law).
+   */
+  ankleLever?: 'body' | 'on';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2497,6 +2513,8 @@ export class AttachedRider {
   /** Step 3.8a (`legTwist: 'chain' | 'braced'`): the planted legs' resistance to the hips' twist; off by default. */
   /** Step 3.8b (`legTwistDamp`): the share λ of the legs' damping moved toward CF8's 12 N·m·s/rad; 0 by default. */
   private readonly legDampShare: number;
+  /** Step 3.8c (`ankleLever`): the across ankle's impedance × min(1, L / ANKLE_LEVER_TALL) in the body; false by default. */
+  private readonly ankleLevered: boolean;
   private readonly legChain: boolean;
   private readonly legBraced: boolean;
   /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
@@ -2980,6 +2998,7 @@ export class AttachedRider {
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
     this.legBraced = options.legTwist === 'braced';
     this.legDampShare = this.legBraced && options.legTwistDamp === '0.5' ? 0.5 : this.legBraced && options.legTwistDamp === '1' ? 1 : 0;
+    this.ankleLevered = options.ankleLever === 'body' || options.ankleLever === 'on';
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -3037,11 +3056,13 @@ export class AttachedRider {
     // same weights with it (`CalmTurn.deep`), for the entry mark only. Unset, `ownPicture` is `pictureWeights`, as before.
     const scopedPicture = options.deepScope === 'stance' ? pictureWeights : undefined;
     const ownPicture = scopedPicture ? undefined : pictureWeights;
-    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || twistWeights
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...twistWeights, ...options.balance?.weights }
+    // Step 3.8c (`ankleLever: 'on'`): the picture's ankle by the body's law, by value, so an explicit one in `balance.weights` wins.
+    const leverWeights: { ankleLever: true } | undefined = options.ankleLever === 'on' ? { ankleLever: true } : undefined;
+    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || twistWeights || leverWeights
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...twistWeights, ...leverWeights, ...options.balance?.weights }
       : undefined;
     const deepWeights: DesignWeights | undefined = scopedPicture
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...twistWeights, ...options.balance?.weights }
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...twistWeights, ...leverWeights, ...options.balance?.weights }
       : undefined;
     this.plantSpeedMap = weights?.plantSpeed;
     this.faceTrim = weights?.faceTrim !== undefined;
@@ -4279,9 +4300,12 @@ export class AttachedRider {
     return this.hipCapture !== 0 ? this.hipCapture * human.sensedCaptureHip : 0;
   }
 
-  /** Step 3.8c's diagnostic knob (`wobbleKnobs.ts`, `ankleLever`): the across ankle's impedance scale, min(1, L / L₀). */
+  /**
+   * Step 3.8c: the across ankle's impedance scale, min(1, L / L₀), L the leg's length now: L₀ ANKLE_LEVER_TALL with the
+   * `ankleLever` switch, the knob's own value with the diagnostic knob (`wobbleKnobs.ts`, `ankleLever`).
+   */
   private ankleLeverScale(): number {
-    return Math.min(1, this.legLength / Math.max(1e-6, WOBBLE.ankleLever));
+    return Math.min(1, this.legLength / Math.max(1e-6, this.ankleLevered ? ANKLE_LEVER_TALL : WOBBLE.ankleLever));
   }
 
   /**
@@ -4415,8 +4439,8 @@ export class AttachedRider {
     const ankleShare = Math.max(-HIP_SHARE * ANKLE_REST_RANGE, Math.min(HIP_SHARE * ANKLE_REST_RANGE, lean));
     this.humanSwingStep(h, -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human), stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
-    if (WOBBLE.ankleLever >= 0) {
-      // Step 3.8c's diagnostic knob (`ankleLever`; off by default, read by no address): the ankle's impedance × L / L₀.
+    if (this.ankleLevered || WOBBLE.ankleLever >= 0) {
+      // Step 3.8c (`ankleLever`, the switch, or its diagnostic knob; both off by default): the ankle's impedance × L / L₀.
       const s = this.ankleLeverScale();
       const c = (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp) * s;
       this.setAnkle(HUMAN_ANKLE_STIFFNESS * s * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * s * h + c) * relative, this.bank.angle - roll);
@@ -5498,8 +5522,8 @@ export class AttachedRider {
     const ankleK = free ? HUMAN_ANKLE_STIFFNESS : ANKLE_STIFFNESS;
     // Step 3.8a's diagnostic knob (`ankleDamp`; identity by default, read by no address).
     const ankleC = free ? (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp) : ANKLE_DAMPING;
-    if (free && WOBBLE.ankleLever >= 0) {
-      // Step 3.8c's diagnostic knob (`ankleLever`; off by default, read by no address): the same scale as the torque's.
+    if (free && (this.ankleLevered || WOBBLE.ankleLever >= 0)) {
+      // Step 3.8c (`ankleLever`, the switch, or its diagnostic knob; both off by default): the same scale as the torque's.
       const s = this.ankleLeverScale();
       system[7 * N + 7] += this.banking ? m + (h * (ankleK * s * h + ankleC * s)) / (length * length) : 1;
     } else {

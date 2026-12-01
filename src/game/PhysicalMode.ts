@@ -603,6 +603,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...legTwistSwitch(),
     // `?twistPicture=on` (with `?legTwist`): the balance designed for the legs' twist; `?legTwistDamp=0.5|1` (with `?legTwist=braced`): the legs' damping toward 3.8a's CF8, a sensitivity (step 3.8b, `docs/research/stability/agile-compress/`); opt-in, to ride.
     ...twistPictureSwitch(),
+    // `?ankleLever=body|on`: the across ankle's spring against the weight's lever (step 3.8c, `docs/research/stability/deep-lean/`): every stance keeps standing tall's ratio of the ankle's stiffness to the weight's toppling stiffness; `on` also designs the balance's picture by it; opt-in, to ride.
+    ...ankleLeverSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1384,6 +1386,16 @@ export function flowsSwitch(search?: string): { flows?: 'three' } {
  * impedance that grows as the legs bend. `braced`: the same, its damping at the braced stance's 0.3 s damping time.
  * Anything else, and an online room, today's body.
  */
+/**
+ * The `?ankleLever=body|on` dev switch (`SurfZoneConfig.ankleLever`, step 3.8c; `docs/research/stability/deep-lean/`):
+ * opt-in. The across ankle's passive spring and damper × min(1, L / 0.846 m), L the leg's length now; `on` also builds the
+ * balance's picture on the same law. Anything else, and an online room, today's ankle.
+ */
+export function ankleLeverSwitch(search?: string): { ankleLever?: 'body' | 'on' } {
+  const v = devParam('ankleLever', search)?.trim().toLowerCase();
+  return v === 'body' ? { ankleLever: 'body' } : v === 'on' ? { ankleLever: 'on' } : {};
+}
+
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
   const v = devParam('legTwist', search)?.trim().toLowerCase();
   return v === 'chain' ? { legTwist: 'chain' } : v === 'braced' ? { legTwist: 'braced' } : {};

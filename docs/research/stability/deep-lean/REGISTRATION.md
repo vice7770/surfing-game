@@ -115,3 +115,37 @@ this branch's bundle: `ctl-braced`).*
 - **Controls:** with every switch off the quick report 26 of 26 and the full report 227 of 227 identical to the
   baselines, the byte check at the reference, the gain lock 5 of 5 with its file unchanged, 3.8b's twist-picture lock,
   `tsc -b` clean, and every knob and switch inert when off.
+
+## Addendum 1 (2026-12-01, about 17:45 UTC): the fix test named, after CF-A was read and before any fix ride
+
+**Read before this addendum:** CF-A's rows and lines (`out/lines-cfA.out`, `out/chain-cfA.out`, `out/paired-cfA.out`),
+and the braced control (`ctl-braced`: 106,189 of 106,189 f, o and w rows equal to 3.8a's `fix-braced`). **Not read:**
+CF-B's and CF-D's rows (running). Nothing in §0–§2 is changed.
+
+**What CF-A showed, in one line:** at tall's ratio of the ankle's stiffness to m g L, every stance turns more (paired by
+tS 2.5 against braced: tall +7.3°, Compress +5.9°, Crouch +7.8°), and falls more (15 / 11 / 15 against 13 / 9 / 6); the
+deep moment matches tall's through tS 1.75, but tall's own drop softens its ankle too, so the gap to tall in the same
+run stays (Compress −14.7°, Crouch −10.6°).
+
+**The leading fix: `?ankleLever=on`, on top of `?legTwist=braced`.**
+- **The body:** the across ankle's spring and damper × min(1, L / 0.846 m), L the leg's length now: CF-A's law, as a
+  switch (`AttachedRiderOptions.ankleLever`; `'body'` is frame for frame the knob, `ankleLever.test.ts`).
+- **The picture:** the balance's plant gets the same ankle at each knot's height (× min(1, height / 0.84): 800 at 0,
+  619 at 0.195 m, 524 at 0.30 m, 381 at 0.45 m), so its filter, prediction, gains and aim are built for the body it has
+  (`DesignWeights.ankleLever`). No weight, sense, delay, bound or motor changes. 3.8b found that a picture matched to
+  the body steadies (`half-est`); this is the same kind of change for the ankle.
+- **Off by default, pinned off online** (`main.ts`), read only as `body` or `on`.
+
+**Its lines are §2's.** Predicted:
+
+| | balance falls | H vs today | H vs braced | lost vs today | gap to tall, same run |
+| --- | --- | --- | --- | --- | --- |
+| Compress | 7–12 | +1 to +5° | +3 to +7° | 0–1 | −12 to −16° |
+| Crouch | 6–13 | −1 to +6° | +3 to +9° | 0–2 | −8 to −14° |
+| tall | 12–17 | +2 to +8° | +4 to +9° | 1–2 | — |
+
+- **Rule 9:** line 1 uncertain (the picture's model should take Compress back toward braced's 9); line 2 met; line 3
+  uncertain; line 4 predicted to miss, because braced itself misses it (Medium 16 / 14, Snap 23 / 22) and the picture
+  changes the design at every knot below tall's.
+- **The agility goal** (close the gap to tall with no more falls than braced) is predicted **not** met: tall gains too.
+- If it turns more and falls more than braced, it is reported as a **trade**.

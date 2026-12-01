@@ -434,6 +434,13 @@ export interface SurfZoneConfig {
   twistPicture?: 'on' | 'estimate' | 'gains';
   legTwistDamp?: '0.5' | '1';
   /**
+   * Step 3.8c (`RideSessionOptions.ankleLever`; `docs/research/stability/deep-lean/`): the across ankle's spring and damper
+   * × min(1, L / 0.846 m), the leg's length now, so every stance keeps standing tall's ratio to the weight's toppling
+   * stiffness; `on` designs the balance's picture by the same law. The `?ankleLever=body|on` dev switch, opt-in, to ride,
+   * and pinned off in the online rooms.
+   */
+  ankleLever?: 'body' | 'on';
+  /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,
    * `AttachedRiderOptions.trunk`, `RIG_SWITCHES.trunk`). The new surfer's hip rotor turns the mass model's own

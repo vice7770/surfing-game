@@ -600,6 +600,13 @@ export const TWIST_DAMPING = 3;
  * (`twistPicture.test.ts`) holds them equal to `AttachedRider`'s and to its `chainTwist` in a ride.
  */
 export const LEG_TWIST_ANKLE = 800;
+/** Step 3.8c (`DesignWeights.ankleLever`): the stance table's tall height, m, at which the picture's ankle keeps 800. */
+export const ANKLE_LEVER_HEIGHT = 0.84;
+/** Step 3.8c: the picture's ankle at a stance's height, the body's law (× min(1, height / ANKLE_LEVER_HEIGHT)). */
+export function ankleLeverAt(height: number): { ankleStiffness: number; ankleDamping: number } {
+  const s = Math.min(1, height / ANKLE_LEVER_HEIGHT);
+  return { ankleStiffness: 800 * s, ankleDamping: 80 * s };
+}
 export const LEG_TWIST_HIP_HALF = 0.085;
 export const LEG_TWIST_TALL = 0.705;
 export const LEG_TWIST_TIME = { chain: 0.1, braced: 0.3 } as const;
@@ -743,7 +750,7 @@ const DRAG_AT_7 = Math.sin((11.01 * Math.PI) / 180);
  * 3.2c's plant at a speed and stance: `YawPlant` and `TwistPlant`. `scales` multiplies the water's twelve derivatives
  * (the robustness gate); `feetScale` the along-board force the feet carry (step 3.2e's errors by contributor).
  */
-export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number } = {}): { y: YawPlant; t: TwistPlant } {
+export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean } = {}): { y: YawPlant; t: TwistPlant } {
   // Step 3.4m (`?plantFloor`): the lowest row of `PLANT_SPEEDS` the water's twelve derivatives may be read at. Only
   // the table lookup moves — `speed` itself still enters the kinematic rows, the rail correction, the board's inertia
   // and the heave plant at its true value, as it always did.
@@ -767,6 +774,8 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
   const y: YawPlant = {
     speed, boardRollInertia: opts.rollInertia ?? board.roll, boardYawInertia: opts.yawInertia ?? board.yaw, riderYawInertia: st.lower, boardMass: 2.54,
     mass: 73, height: st.height, ankleStiffness: 800, ankleDamping: 80, ...boardDerivatives(scaled, speed, 0.236),
+    // Step 3.8c (`ankleLever`): the ankle by the body's law at this stance's height; omitted, today's 800 / 80.
+    ...(opts.ankleLever ? ankleLeverAt(st.height) : {}),
     feetForward: ((opts.feetScale ?? 1) * FEET_FORWARD_AT_7 * drag) / DRAG_AT_7, feetStation: -0.244, deckHeight: 0.031,
     // The board's heave and pitch as states (ruling 29t item 2), when the caller supplies the water's answer to them or
     // asks for the measured one (`sink`, step 3.2p). Without either, the plant is the ten-state one it always was.
@@ -1108,6 +1117,13 @@ export interface DesignWeights {
    * Omitted: the whole design on the legs' picture.
    */
   twistLegsPart?: 'estimate' | 'gains';
+  /**
+   * **Step 3.8c: the ankle's spring against the weight's lever in the picture** (`?ankleLever=on`;
+   * `docs/research/stability/deep-lean/README.md`): the plant's ankle (800 N·m/rad, 80 N·m·s/rad) × min(1, height /
+   * ANKLE_LEVER_HEIGHT) at each knot, the body's law (`AttachedRiderOptions.ankleLever`) read at the stance table's own
+   * height. A model correction that follows the body; no motor, bound, gain weight or sense changes. Omitted: today's.
+   */
+  ankleLever?: boolean;
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1631,9 +1647,11 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     // Step 3.8b (`twistLegs`): the legs' twist at this knot's depth (`legTwistAt`). Omitted, the shipped call below.
     const legs = w.twistLegs === 'chain' || w.twistLegs === 'braced' ? legTwistAt(depth, w.twistLegs, w.twistLegs === 'braced' ? (w.twistLegDamp ?? 0) : 0) : undefined;
     const twist: { twistStiffness: number; twistDamping: number } | undefined = legs ? { twistStiffness: legs.stiffness, twistDamping: legs.damping } : undefined;
+    // Step 3.8c (`ankleLever`): the ankle by the body's law at each knot. Omitted, nothing is spread and the call is the shipped one.
+    const lever: { ankleLever: true } | undefined = w.ankleLever ? { ankleLever: true } : undefined;
     const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
       : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
-      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist });
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     // Step 3.8b (`twistLegsPart`, a diagnostic): one half of the design on the legs' picture, the other on today's twist.
@@ -1645,7 +1663,7 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
       // The gains stay the shipped ones, designed on the free plant, with no gain on the four board states: the rider
       // feels and anticipates the board, and does not try to steer it. `DesignWeights.heaveGains` has the measurement.
-      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist });
+      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
       const gains = WOBBLE.designDelay < 0 ? design(ten.y, ten.t, { ...w, heaveSense: false })
         : design(ten.y, ten.t, { ...w, heaveSense: false }, WOBBLE.designDelay * CONTROL_STEP);
       const pad = new Array<number>(d.phi.length - N_STATE).fill(0);

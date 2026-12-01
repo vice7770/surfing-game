@@ -193,6 +193,8 @@ export interface RideSessionOptions {
   twistPicture?: 'on' | 'estimate' | 'gains';
   /** Step 3.8b (`AttachedRiderOptions.legTwistDamp`): the legs' damping moved toward CF8's (with `legTwist: 'braced'`; `?legTwistDamp=0.5|1`). */
   legTwistDamp?: '0.5' | '1';
+  /** Step 3.8c (`AttachedRiderOptions.ankleLever`): the ankle's spring against the weight's lever (`?ankleLever=body|on`); by default today's body. */
+  ankleLever?: 'body' | 'on';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -394,6 +396,7 @@ export class RideSession {
       ...(options.legTwist ? { legTwist: options.legTwist } : {}),
       ...(options.twistPicture ? { twistPicture: options.twistPicture } : {}),
       ...(options.legTwistDamp ? { legTwistDamp: options.legTwistDamp } : {}),
+      ...(options.ankleLever ? { ankleLever: options.ankleLever } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),
