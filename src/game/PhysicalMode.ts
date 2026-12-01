@@ -607,6 +607,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...ankleLeverSwitch(),
     // `?leanMetres=moment|height|moment-stick|height-stick|moment-body|height-body`: the deep stances asked for the lean that puts standing tall's moment on the board (step 3.8d, `docs/research/stability/lean-metres/`); `?turnDip=on`: the dip built into Compress at the turn's entry, a diagnostic; opt-in.
     ...leanMetresSwitch(),
+    // `?rollEdge=on|low|tall`: while a deep stance and the stick are held, the lean asked eased back toward the body's own once the board nears the edge (step 3.8e, `docs/research/stability/roll-edge/`); opt-in.
+    ...rollEdgeSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1412,6 +1414,17 @@ export function leanMetresSwitch(search?: string): { leanMetres?: 'moment' | 'he
     ...(v === 'moment' || v === 'height' || v === 'moment-stick' || v === 'height-stick' || v === 'moment-body' || v === 'height-body' ? { leanMetres: v } : {}),
     ...(d === 'on' ? { turnDip: 'on' as const } : {}),
   };
+}
+
+/**
+ * The `?rollEdge=on|low|tall` dev switch (`SurfZoneConfig.rollEdge`, step 3.8e; `docs/research/stability/roll-edge/`):
+ * opt-in. While a deep stance and the stick are held, once the board is far onto its rail with the rider's moment past the
+ * step, the lean the balance is asked is eased back toward the body's own (`AttachedRiderOptions.rollEdge`). Anything else,
+ * and an online room, today's ask.
+ */
+export function rollEdgeSwitch(search?: string): { rollEdge?: 'on' | 'low' | 'tall' } {
+  const v = devParam('rollEdge', search)?.trim().toLowerCase();
+  return v === 'on' || v === 'low' || v === 'tall' ? { rollEdge: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

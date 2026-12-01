@@ -415,6 +415,14 @@ const ANKLE_DAMPING = 80;
 export const ANKLE_LEVER_TALL = 0.846;
 /** Step 3.8d (`leanMetres`): the largest k, a guard on the factor itself (the tuck's height ratio is about 2.2). */
 const LEAN_METRES_MAX = 2.5;
+/**
+ * Step 3.8e (`rollEdge`): the edge, as the balance predicts the board's roll toward the steer (rad) and the rider's moment
+ * on the board (N·m), registered from 3.8d's rows before any of this round's (`roll-edge/REGISTRATION.md`): `'on'` 22° and
+ * 65 N·m, `'low'` (the margin arm) a step lower, 20° and 60 N·m. The edge lets go once either is ROLL_EDGE_BAND below.
+ */
+const ROLL_EDGE_ON = { roll: (22 * Math.PI) / 180, moment: 65 };
+const ROLL_EDGE_LOW = { roll: (20 * Math.PI) / 180, moment: 60 };
+const ROLL_EDGE_BAND = { roll: (2 * Math.PI) / 180, moment: 5 };
 /** Step 3.8d (`turnDip`, a diagnostic): how long Compress is let go as the stick starts a turn, s. */
 const TURN_DIP_RISE = 0.25;
 const BANK_GAIN = 7.4;
@@ -1688,6 +1696,22 @@ export interface AttachedRiderOptions {
    * let go for TURN_DIP_RISE s and then pressed again: 3.8c's CF-D as a behaviour of the stance, not the player's keys.
    */
   turnDip?: 'on';
+  /**
+   * **Step 3.8e: the board stopped before the edge while the stick is held** (`?rollEdge=…`, opt-in, off by default and
+   * pinned off online; `docs/research/stability/roll-edge/README.md`). While a deep stance (Compress or the crouch) and the
+   * stick are both held, once the board is far onto its rail with the rider's moment past the step (the board's roll
+   * toward the steer ≥ the edge's roll AND the rider's moment on the board ≥ the edge's moment, both as the balance
+   * predicts them now: `predicted`'s φ̂, and its ankle's torque k (θ̂ − φ̂ − δ̂) + c (θ̂̇ − φ̂̇)), the lean handed to the
+   * balance is eased back toward the body's own lean (its predicted bank) at the lean's own pace (`leanPace`); once the
+   * board is back under the edge (the roll ROLL_EDGE_BAND below it, or the moment), and after the release, the cut eases
+   * back out at the same pace, so the lean sent is never more than it would be without the switch. It acts on the lean
+   * handed to the balance only (after `leanMetres`, so it works with it or alone), a reference change (rule 10).
+   * - `'on'`: the edge at 22° and 65 N·m (registered from 3.8d's rows, `roll-edge/REGISTRATION.md`).
+   * - `'low'`: the margin arm, one step lower: 20° and 60 N·m.
+   * - `'tall'`: `'on'`'s levels in every stance, tall included: a check only, never chosen.
+   * No motor, bound, gain, weight or sense changes: only the lean the balance is asked, and only ever lowered.
+   */
+  rollEdge?: 'on' | 'low' | 'tall';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2562,6 +2586,14 @@ export class AttachedRider {
   private readonly dipOn: boolean = false;
   private dipClock = -1;
   private dipSteerOut = false;
+  /** Step 3.8e (`rollEdge`): the edge's levels (rad, N·m; undefined off), whether tall is included, the edge's state, its cut (rad, ≥ 0, toward the steer) and the side it was taken on. */
+  private readonly edgeLevels?: { roll: number; moment: number };
+  private readonly edgeTall: boolean = false;
+  private edgeOn = false;
+  private edgeCut = 0;
+  private edgeSide = 0;
+  /** Step 3.8e (read-only, for probes): the edge on (1/0), the board's roll and the rider's moment toward the steer as the balance predicts them (rad, N·m), the cut (rad). */
+  readonly edgeProbe = { on: 0, roll: 0, moment: 0, cut: 0 };
   private readonly legChain: boolean;
   private readonly legBraced: boolean;
   /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
@@ -3052,6 +3084,10 @@ export class AttachedRider {
     if (options.leanMetres === 'moment-stick' || options.leanMetres === 'height-stick') this.metresStick = true;
     if (options.leanMetres === 'moment-body' || options.leanMetres === 'height-body') this.metresBody = true;
     if (options.turnDip === 'on') this.dipOn = true;
+    // Step 3.8e: read only as its three values; anything else leaves the edge off.
+    if (options.rollEdge === 'on' || options.rollEdge === 'tall') this.edgeLevels = ROLL_EDGE_ON;
+    else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
+    if (options.rollEdge === 'tall') this.edgeTall = true;
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -4400,6 +4436,40 @@ export class AttachedRider {
   }
 
   /**
+   * Step 3.8e (`rollEdge`): the lean the balance is asked, on its own tick, for the lean `lean` (rad, the rider's sign) the
+   * stick (and `leanMetres`) would send. The board's roll and the rider's moment toward the steer are the balance's own
+   * prediction of now (`predicted`, the model's signs: φ̂ = x₀, θ̂ = x₂, δ̂ = x₈, their rates x₁, x₃; the moment the model's
+   * ankle torque k (θ̂ − φ̂ − δ̂) + c (θ̂̇ − φ̂̇), the body's own spring and damper). While a deep stance (or, `'tall'`, any)
+   * and the stick past its deadband are both held and both reach the edge, the cut grows toward the lean less the body's
+   * own lean at the lean's pace; otherwise it eases back to 0 at the same pace. The cut is never negative and never more
+   * than the lean itself, so the lean sent is never more than `lean` and never on the other side. A cut of 0 returns `lean`
+   * itself, bit for bit.
+   */
+  private edgeLean(lean: number): number {
+    const levels = this.edgeLevels!;
+    const side = Math.sign(lean);
+    if (side !== this.edgeSide) { this.edgeCut = 0; this.edgeOn = false; this.edgeSide = side; }
+    const x = this.predictor.predicted;
+    const roll = -side * x[0];
+    const body = -side * x[2];
+    const moment = -side * (HUMAN_ANKLE_STIFFNESS * (x[2] - x[0] - x[8]) + HUMAN_ANKLE_DAMPING * (x[3] - x[1]));
+    const deep = this.edgeTall || Math.max(0, this.crouchAsked) + Math.max(0, this.compressAsked) > 0;
+    const held = Math.abs(this.steer) > STEER_DEADBAND;
+    if (!deep || !held || side === 0) this.edgeOn = false;
+    else if (this.edgeOn) this.edgeOn = roll >= levels.roll - ROLL_EDGE_BAND.roll && moment >= levels.moment - ROLL_EDGE_BAND.moment;
+    else this.edgeOn = roll >= levels.roll && moment >= levels.moment;
+    const most = Math.max(0, side * lean);
+    const want = this.edgeOn ? Math.max(0, most - Math.max(0, body)) : 0;
+    const step = this.leanPace * CONTROL_STEP;
+    this.edgeCut = Math.min(most, Math.max(0, this.edgeCut + Math.max(-step, Math.min(step, want - this.edgeCut))));
+    this.edgeProbe.on = this.edgeOn ? 1 : 0;
+    this.edgeProbe.roll = roll;
+    this.edgeProbe.moment = moment;
+    this.edgeProbe.cut = this.edgeCut;
+    return this.edgeCut === 0 ? lean : lean - side * this.edgeCut;
+  }
+
+  /**
    * Step 3.8c: the across ankle's impedance scale, min(1, L / L₀), L the leg's length now: L₀ ANKLE_LEVER_TALL with the
    * `ankleLever` switch, the knob's own value with the diagnostic knob (`wobbleKnobs.ts`, `ankleLever`).
    */
@@ -4513,7 +4583,9 @@ export class AttachedRider {
       if (this.flows) this.flowLean = leanIn;
       // Step 3.8d (`leanMetres`): the deep stances asked for tall's moment. Off, `leanIn` is untouched, bit for bit.
       if (this.metresMode) leanIn = this.metresLean(leanIn, speed, rail);
-      const u = this.turnFirstMode !== undefined
+      // Step 3.8e (`rollEdge`): the board stopped before the edge while the stick is held. Off, `leanIn` is untouched.
+      if (this.edgeLevels) leanIn = this.edgeLean(leanIn);
+      const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
         : this.entryMarked
@@ -4934,6 +5006,9 @@ export class AttachedRider {
     this.metresStickWant = 0;
     this.dipClock = -1;
     this.dipSteerOut = false;
+    this.edgeOn = false;
+    this.edgeCut = 0;
+    this.edgeSide = 0;
     this.entryOn = false;
     this.tiltAsked = 0;
     this.feltLean = 0;
