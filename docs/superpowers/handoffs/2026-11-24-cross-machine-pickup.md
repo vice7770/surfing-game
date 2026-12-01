@@ -4,6 +4,23 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 23:15 UTC (the wave track).**
+  - **T6 runs 3 and 4 (the case's pace after the throw) fail; the builder stopped** (`claude/thrown-lip` `a4fd3a56`). The frame holds
+    (the drawn crest is 1.02× the case's). Recomputed by me from run 4's JSON:
+    - the sea's 0.3 H crossing runs at 6.03 m/s against the drawn crossing's 4.67;
+    - the join gap goes from −0.56 to −1.79 m (a change of 1.09 m against the 0.25 m bar);
+    - the seam at touchdown is 0.74 m.
+    Also failing: the lip's landing place (6.56 against 8.03 m), the tube on the registered reading, the jet water narrowly, the
+    neighbours, and 26 energy-adding landings. The ledger and the face pass, and the switch-off bytes are identical.
+  - **The controls** (`af109e94`; sea pace / seam):
+    - switch off: 5.07 m/s / 0.06 m;
+    - the case's pace with no rows: 5.34 / 0.52;
+    - run 4: 6.02 / 0.74.
+    So the rows push the sea (all their water lands behind the sea's face crossing), and the case's face runs slower than the live
+    sea's even with no rows. Today's barrel fails the 0.25 m gap-change bar too (0.98 m) with a 0.06 m seam, so that bar may be the
+    wrong one.
+  - **Running:** the water advisor on whether any design closes the join within rules 2 and 11, the right join bar, and what to
+    keep if T6 stops. Then his question.
 - **Status, 2026-12-01, about 22:45 UTC (the wave track).**
   - **The advisor's frame addendum** (`claude/thrown-lip` `e3a331c0`): with the lip off, the sea's crest runs at the case's pace
     (5.54 against 5.47 m/s; I reran the probe and got the same). The 1.36 is the face anchor catching up after the throw (about 0.8 m
