@@ -104,3 +104,18 @@ on the same Big rides (runs `half-est`, `half-gains`), judged and reported by th
 **Predictions.** `half-est`: Compress balance falls 7–10, Crouch 5–8, paired H against `braced` within ±2° (the estimate's
 correction alone does not move the turn much). `half-gains`: Compress 10–13, Crouch 8–11, paired H against `braced`
 +2 to +6° in Compress (the gains carry both D1's swing and D1's turn).
+
+## Addendum 2 (15:13 UTC, after reading S1, S2 and both halves; before any full report is read)
+
+**What was read** (Canyon Big seeds 1–3, the 36 turns per stance; balance falls tall / Compress / Crouch; paired H by
+tS 2.5 against today, then against `braced`):
+- S1 (λ 0.5): 14 / 12 / 11; −5.37 / −0.40 / −1.22°; +5.47 / +3.58 / −0.68°.
+- S2 (λ 1): 14 / 13 / 17; −5.92 / −0.39 / −2.66°; +3.54 / +5.03 / −0.51°.
+- `half-est` (the picture's model in the filter, prediction and aim; today's gains): 10 / **7** / 5; −8.48 / **+0.55** /
+  −6.46°; +0.25 / −0.75 / −1.02°; lasting rides lost against today 1 (tall's s3 w6 left) / **0** / 0.
+- `half-gains` (the picture's gains; today's model): 16 / 12 / 10; −3.60 / +1.42 / −1.34°; +7.20 / +6.35 / +0.80°;
+  lost 1 / 1 / 1 (s3 w3 left, Compress and Crouch).
+
+**So `half-est` meets lines 1–3 in Compress** (D1 does not), and its full report is run beside D1's for line 4, with
+the same address plus `&twistPicture=estimate`. It is a diagnostic half by registration: its gains are today's, not the
+picture's, so it is reported as the half that carries the stability, not as the brief's design.
