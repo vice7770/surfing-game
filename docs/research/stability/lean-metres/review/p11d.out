@@ -1,0 +1,33 @@
+switch-off vs baseline-full: 227 of 227 identical; differing []; missing 0; extra 0
+switch-off vs baseline-quick: 26 of 26 identical; differing []
+Mb: 227 rides; missing vs baseline 0
+M: 227 rides; missing vs baseline 0
+
+balance falls / lasting by group: today | braced | Mb | M
+  tw-catch  11/2 | 11/2 | 11/2 | 11/2
+  tw-ride   13/0 | 13/0 | 12/1 | 13/0
+  med       14/8 (his way 0) | 16/6 (his way 2) | 16/6 (his way 2) | 16/6 (his way 2)
+  big       77/27 | 52/53 | 55/49 | 61/44
+big by stance (balance falls): today | braced | Mb | M
+  none      15 | 13 | 13 | 13
+  compress  19 | 9 | 8 | 10
+  crouch    20 | 6 | 10 | 14
+  snap      22 | 23 | 23 | 23
+  hisway    1 | 1 | 1 | 1
+
+braced: 16 regression rides
+
+Mb: strict 19 rides (19 lines); ">= 0.25" adds []
+  braced's kept: 16 of 16 | fixed: []
+  new: big:s1:w6:crouch:left ['2.03 s sooner'] {'fell': (True, True), 'fellAt': (4.8667, 2.8333), 'cause': ('balance', 'balance'), 'lowest': (0, 0)}
+  new: big:s2:w6:crouch:right ['lasted, now falls'] {'fell': (False, True), 'fellAt': (None, 2.7667), 'cause': (None, 'balance'), 'lowest': (0, 0)}
+  new: big:s3:w3:crouch:left ['lasted, now falls'] {'fell': (False, True), 'fellAt': (None, 4.8167), 'cause': (None, 'whitewater'), 'lowest': (0.2356, 0.2267)}
+  lasting rides lost anywhere vs today: ['big:s2:w6:crouch:right', 'big:s3:w3:crouch:left', 'big:s3:w6:none:left', 'med:s1:w6:hisway', 'med:s2:w11:hisway']
+
+M: strict 20 rides (20 lines); ">= 0.25" adds []
+  braced's kept: 16 of 16 | fixed: []
+  new: big:s1:w6:crouch:left ['2.18 s sooner'] {'fell': (True, True), 'fellAt': (4.8667, 2.6833), 'cause': ('balance', 'balance'), 'lowest': (0, 0)}
+  new: big:s1:w6:compress:left ['0.43 s sooner'] {'fell': (True, True), 'fellAt': (4.7667, 4.3333), 'cause': ('balance', 'balance'), 'lowest': (0.0272, 0)}
+  new: big:s1:w11:crouch:left ['lasted, now falls'] {'fell': (False, True), 'fellAt': (None, 4.8167), 'cause': (None, 'balance'), 'lowest': (0.0433, 0)}
+  new: big:s2:w6:crouch:right ['lasted, now falls'] {'fell': (False, True), 'fellAt': (None, 2.7), 'cause': (None, 'balance'), 'lowest': (0, 0)}
+  lasting rides lost anywhere vs today: ['big:s1:w11:crouch:left', 'big:s2:w6:crouch:right', 'big:s3:w6:none:left', 'med:s1:w6:hisway', 'med:s2:w11:hisway']

@@ -1,0 +1,14 @@
+braced38a    none     n 32 | max roll >= 20: 8/28 fall, < 20: 0/4 | max roll >= 25: 8/24 fall, < 25: 0/8 | max roll >= 30: 8/22 fall, < 30: 0/10
+braced38a    compress n 34 | max roll >= 20: 3/23 fall, < 20: 1/11 | max roll >= 25: 2/16 fall, < 25: 2/18 | max roll >= 30: 1/8 fall, < 30: 3/26
+braced38a    crouch   n 34 | max roll >= 20: 2/21 fall, < 20: 0/13 | max roll >= 25: 2/18 fall, < 25: 0/16 | max roll >= 30: 0/12 fall, < 30: 2/22
+M            compress n 34 | max roll >= 20: 6/26 fall, < 20: 0/8 | max roll >= 25: 5/19 fall, < 25: 1/15 | max roll >= 30: 3/13 fall, < 30: 3/21
+M            crouch   n 34 | max roll >= 20: 8/21 fall, < 20: 2/13 | max roll >= 25: 6/18 fall, < 25: 4/16 | max roll >= 30: 4/14 fall, < 30: 6/20
+Mb           compress n 34 | max roll >= 20: 6/26 fall, < 20: 0/8 | max roll >= 25: 6/19 fall, < 25: 0/15 | max roll >= 30: 4/12 fall, < 30: 2/22
+Mb           crouch   n 34 | max roll >= 20: 7/21 fall, < 20: 2/13 | max roll >= 25: 5/16 fall, < 25: 4/18 | max roll >= 30: 3/13 fall, < 30: 6/21
+H            compress n 34 | max roll >= 20: 8/26 fall, < 20: 1/8 | max roll >= 25: 7/20 fall, < 25: 2/14 | max roll >= 30: 5/15 fall, < 30: 4/19
+H            crouch   n 34 | max roll >= 20: 12/23 fall, < 20: 0/11 | max roll >= 25: 9/19 fall, < 25: 3/15 | max roll >= 30: 6/16 fall, < 30: 6/18
+braced-long  none     n 32 | max roll >= 20: 14/28 fall, < 20: 0/4 | max roll >= 25: 14/27 fall, < 25: 0/5 | max roll >= 30: 13/25 fall, < 30: 1/7
+braced-long  compress n 34 | max roll >= 20: 11/29 fall, < 20: 0/5 | max roll >= 25: 9/23 fall, < 25: 2/11 | max roll >= 30: 6/19 fall, < 30: 5/15
+braced-long  crouch   n 34 | max roll >= 20: 11/25 fall, < 20: 1/9 | max roll >= 25: 10/24 fall, < 25: 2/10 | max roll >= 30: 6/19 fall, < 30: 6/15
+M-long       compress n 34 | max roll >= 20: 17/30 fall, < 20: 0/4 | max roll >= 25: 16/25 fall, < 25: 1/9 | max roll >= 30: 13/20 fall, < 30: 4/14
+M-long       crouch   n 34 | max roll >= 20: 15/25 fall, < 20: 3/9 | max roll >= 25: 13/23 fall, < 25: 5/11 | max roll >= 30: 11/20 fall, < 30: 7/14

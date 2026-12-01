@@ -486,3 +486,137 @@ leaves.
     `SCRIPTS=none:left,none:right SEEDS=1 python3 -I <tools>/samerows.py runs/M-tall runs/braced38a`;
   - `python3 -I <tools>/same.py full-off <worktree>/docs/research/stability/baseline-full.json <worktree>/docs/research/stability/baseline-quick.json`.
   - `<old scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`.
+
+## 16. The coordinator's review
+
+*Claude Opus 5.5 (coordinator, surfer track), 2026-12-01, about 23:15 UTC. I checked the round with my own readers in
+`review/`. I wrote them from the rows, not from `tools/`. They read the builder's raw rows in `<scratch>/38d/`, and 3.8a's
+`fix-braced` rows and full report.*
+
+### 16.1 What I reproduced
+
+- **§1.1, the aim.** I bundled `steady-metres.ts` from this branch myself and ran it. At 9.5 m/s, rail 0.35 rad and a
+  50° lean (tall / Compress / tuck):
+  - the ankle torque is 121.8 / 108.5 / 97.0 N·m;
+  - the roll is 42.8 / 38.2 / 34.1°;
+  - the yaw rate is 54.2 / 48.3 / 43.1 deg/s.
+
+  Per unit of lean the torques are 139.5 / 124.3 / 111.2 N·m, so k is 1.12 and 1.25. The k by speed at rail 0.25
+  matches, except Compress at 6–8 m/s, which is 1.05–1.06 rather than "1.05–1.08".
+- **§1.3, the chain** (`review/p10d.py`): every M and H cell matches. So do Mb's: the lean sent is 27.5° at tS 2.0–2.25,
+  and at 2.25–2.5 M is −4.3 N·m and the rail −2.9°.
+- **§2.1 and §2.2** (`review/p7d.py`): every cell matches. H, H-r and Hb each have one Compress fall at exactly tS 2.0,
+  counted inside by the registered rule (fellAt ≤ 2.0).
+- **§4.1, the trace** (`review/p13d.py`): every value matches at the times listed.
+- **§6, the long turn:** every cell matches. One wording: the falls while the stick is held come at tS 2.13–2.68 in
+  Compress, 2.15–2.67 in Crouch and 2.23–2.87 tall, so "between tS 2.1 and 2.9".
+- **§7, the full reports** (`review/p11d.py`): line 4 by group, Big by stance and the regressions all match.
+  - Mb has 19 regression rides and M 20. Both keep braced's 16 and fix none. The new rides are as listed.
+  - Reading the 0.25 s rule as "0.25 s or more" adds no ride.
+  - The switch-off report is identical to `baseline-full.json` on 227 of 227 rides, and to `baseline-quick.json` on 26
+    of 26.
+- **§8, the controls** (`review/p12d.py`):
+  - `ctl-braced`: 106,189 of 106,189 rows equal to 3.8a's `fix-braced`.
+  - M-tall: 6,728 of 6,728 rows equal (seed 1, the tall scripts, the probe's added fields left out).
+  - `tsc -b` is clean.
+  - The `leanMetres`, `stabilityGains`, `ankleLever` and `lowerStance` tests pass: 4 files, 23 of 23.
+  - The gain lock's files are unchanged.
+- **The registration:**
+  - Mb was chosen by §3's rule.
+  - Addendum 2 (20:38 UTC) came before Mb's and Hb's rows.
+  - Addendum 4 (21:28) came before the arms' long turns and full reports.
+
+### 16.2 The code (rule 2)
+
+- **What changes:** only the lean handed to the balance, just before `PredictiveController.tick`. That is a reference
+  change, which rule 10 allows.
+- **What does not:** no motor, gain, weight or sense. The lean sent stays within the larger of the stick's lean and the
+  shipped cap, so no bound widens. `-body` only lowers it.
+- **`momentRatio`** reads the design. It writes two scratch blends, and `tick` refills the main one before reading it.
+- **The switch** reads only its six values and is pinned off online.
+- **`turnDip`** changes the stance's ask: Compress is let go for 0.25 s. It is a diagnostic and is not served (Ruling C).
+
+### 16.3 My corrections
+
+**1. What decides the falls after the release.** This corrects §4.1's "why", the reading in §4.2, finding 4 and the For
+Vicente lines on it.
+
+- **The lean asked does stay above the body after the release, but only for 0.1–0.2 s.**
+  - On the two traced rides it is below the body's bank from tS 2.13 (M's Crouch) and tS 2.2 (H's Compress).
+  - The moment then rises to 136–139 N·m and the board's roll goes from 44–50° to 90°, with the lean asked already below
+    the body.
+- **With `-body` the lean sent is below the body from tS 2.00–2.02 on all 13 of Mb's falls after the release** (before
+  tS 3.5). They still fall (`review/p14d.py`).
+- **The board's roll at the release (tS 2.0) is what separates the rides that fall** (`review/p15d.py`). The table pools
+  Compress and Crouch, takes the rides up at tS 2.0, and leaves s1 w9 apart:
+
+| the board's roll at tS 2.0 | below 20° | 20–25° | 25° or more |
+| --- | --- | --- | --- |
+| braced: falls after the release | 2 of 33 | 0 of 12 | 4 of 7 |
+| M | 1 of 22 | 2 of 13 | 11 of 15 |
+| Mb | 0 of 21 | 3 of 14 | 10 of 15 |
+| H | 0 of 22 | 0 of 5 | 17 of 21 |
+
+- **What the table shows:**
+  - The arms fall more because they bring more rides past 25° by the release: braced 7, M and Mb 15, H and Hb 21.
+  - Once a board is that far over, cutting the ask at the release does not save it: M 11 of 15, Mb 10 of 15.
+  - The four s1 w9 rides fall at tS 2.1–2.25 with the board flat in every arm. That is a different failure.
+- **The stance matters** (`review/p15e.out`). Braced's tall carries a board at 25° or more through the release and falls
+  5 of 14. Braced's deep stances fall 4 of 7 from there, M's 11 of 15 and M's Crouch 8 of 10.
+- **The extra turn does not need those rides** (`review/p16d.py`). On the rides whose board is below 25° at the release,
+  by tS 2.5 against braced:
+  - M turns +3.0° (35 pairs, 32 up);
+  - H turns +6.3° (26 pairs, all up);
+  - Mb turns +0.1°.
+- **So a return at the release comes too late.** The deep turn needs its limit while the stick is still held, before the
+  board passes about 20–25° of roll. §4.2's "a decision on the board's state" stands, with its time moved into the
+  steer. This agrees with 3.6p: the falls after the steer are the steer's swing, finished later.
+- **The limits of this finding:**
+  - It is a correlation in the rows. The roll at the release is itself a result of the turn. So it is the next round's
+    hypothesis, not a tested cause.
+  - The largest roll at any time separates the rides less well (`review/p17d.out`). Many rides pass 25° during the
+    steer and do not fall by tS 3.5: braced's tall 16 of 24, braced's Compress 14 of 16. The roll at the moment of
+    release is what separates them.
+
+**2. Line 3's reading.**
+
+- The handoff words rule 9's line 3 as "no ride that lasts today falls". The registration read it on the 36 Compress
+  turns, as 3.8a–3.8c did.
+- **Read on every ride, both arms miss it:**
+  - M loses `big:s1:w11:crouch:left` and `big:s2:w6:crouch:right`.
+  - Mb loses `big:s2:w6:crouch:right` and `big:s3:w3:crouch:left` (whitewater).
+  - Both also lose braced's own three: `big:s3:w6:none:left`, `med:s1:w6:hisway` and `med:s2:w11:hisway`.
+- **No verdict changes.** From the next brief on, line 3 is read on every ride, as worded, with the Compress turns
+  beside it.
+- **Braced's two Medium his-way losses are knife-edge rides.** Today lasts them with a lowest reserve of 0.000 (3.8c
+  §6.2). They cost every braced arm line 4 on Medium, and now line 3 too.
+
+### 16.4 The verdict
+
+- **No arm passes rule 9.** I agree with the builder.
+  - M meets line 2 and misses lines 1 (10 falls), 3 (every ride) and 4 (Medium).
+  - Mb meets line 1 and misses lines 2 (−2.93°), 3 and 4.
+- **On his two goals:**
+  - **M is a trade.** For agility, Compress turns +3.7° against braced by tS 2.5, on 21 of 22 rides, and half its gap
+    to tall closes. For stability, Compress has 10 balance falls against 9, and Crouch 14 against 6. The Big set has 61
+    balance falls, against braced's 52 and today's 77.
+  - **H** closes the gap to tall (+10.6°), with 13 and 14 falls.
+  - **Mb** is steadier by not turning: the first trap.
+- **Nothing is served.**
+
+### 16.5 Next
+
+- **3.8e, my plan under rule 8.** Keep the moment's ask (M) through the steer. While the stick is held, hold the lean
+  asked back once the board's roll nears the level where the rows go over. Test whether the falls after the release go
+  and the +3° stays.
+- **Prior attempts checked:**
+  - 3.6w: a shorter stick tamed B's release. That agrees with the finding, but it cost the turn.
+  - 3.7c: the reflex rescued early falls and slowed the good rides.
+  - 3.6v: the loop on the rail could not be read with twins.
+  - 3.6k: "a rail that holds" stopped without a rail law.
+  - No round has limited the board's roll during the steer. The schedule's `railCap` caps the design's rail knot, not
+    the board.
+- **His rulings are unchanged:** the ankle by height, the 0.25 s rule, braced as a default and the damping's size.
+- **A feel ride of M** (`?legTwist=braced&leanMetres=moment`, labelled as not passing) is his to ask for.
+
+— Claude (*coordinator, surfer track*), 2026-12-01
