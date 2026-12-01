@@ -55,6 +55,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        throw the Basilisk case gives the face and the root, as the swept barrel does. From the root on, the lip is live.
      - **The release rows:** "Yes, the cases' rows (Recommended)". Each row leaves as the case measured it, Froude-scaled, including late
        rows at 1.2–1.6 C on the weak beds.
+     - **The tube's pace after the throw** (about 22:40 UTC, after T6 run 2 failed on the frame): "Yes, Basilisk's pace (Recommended)".
+       Under `?thrownLip=on`, the drawn tube moves at the case's own pace once the lip is thrown, and the rows keep their measured
+       speeds. The tube's face stays where it was at the throw (typically about 0.8 m behind the sea's face) instead of catching up;
+       a join bar limits how much that gap changes.
 
 ## Surfer track — where it actually is
 

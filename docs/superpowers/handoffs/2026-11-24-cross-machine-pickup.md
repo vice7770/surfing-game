@@ -4,6 +4,15 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 22:45 UTC (the wave track).**
+  - **The advisor's frame addendum** (`claude/thrown-lip` `e3a331c0`): with the lip off, the sea's crest runs at the case's pace
+    (5.54 against 5.47 m/s; I reran the probe and got the same). The 1.36 is the face anchor catching up after the throw (about 0.8 m
+    behind at the throw) plus T6's early landings pushing the sea's face.
+  - **His call (about 22:40 UTC, rule 11):** "Yes, Basilisk's pace (Recommended)". After the throw the drawn tube moves at the case's
+    pace, and the lip keeps its measured speed. A join bar limits the gap's change (provisionally 0.25 m, median, from throw to
+    touchdown).
+  - **Running:** the same T6 builder, which registers the join bar and the predictions, builds the frame change and runs T6 again
+    (run 3). If every bar passes, it goes on to Phase 3, ready for his ride.
 - **Status, 2026-12-01, about 22:15 UTC (the wave track).**
   - **T6 fails; the builder stopped as the brief says** (`claude/thrown-lip` `3a746351`, README `docs/research/thrown-lip/README.md`;
     the brief's local path removed in `3fc9c813`).
