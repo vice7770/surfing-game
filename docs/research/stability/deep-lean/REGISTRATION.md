@@ -150,7 +150,7 @@ run stays (Compress −14.7°, Crouch −10.6°).
 - **The agility goal** (close the gap to tall with no more falls than braced) is predicted **not** met: tall gains too.
 - If it turns more and falls more than braced, it is reported as a **trade**.
 
-## Addendum 2 (2026-12-01, about 18:12 UTC): the trade arm's full report, after the fix's Big bench and before any full report was read
+## Addendum 2 (2026-12-01, about 18:09 UTC): the trade arm's full report, after the fix's Big bench and before any full report was read
 
 **Read before this addendum:** CF-B's and CF-D's lines (CF-D relabelled with braced's twin rows, because it was ridden
 without the twin: every fall read `wave` without them) and the fix's Big bench (`?ankleLever=on`: balance falls tall /
