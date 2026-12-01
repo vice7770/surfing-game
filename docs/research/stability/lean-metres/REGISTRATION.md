@@ -152,3 +152,28 @@ falls against 9) does not match his feel on stability. **So:** D stays a diagnos
 gives its turn and its stability plainly, and lists any fall that starts at the stance change (the 0.25 s rise from the
 stick's start, and the press after it: tS 1.0–1.6 on the bench). The main line is the lean in metres with no change of
 stance, and the return after the release.
+
+## Addendum 4, written 2026-12-01 21:30 UTC: the chosen arm, and what runs next
+
+**Read before this:** the 1 s bench of every arm (M, H, M-r, H-r, Mb, Hb, D; `out/arms-*.out`), the controls
+`ctl-braced` (106,189 of 106,189 rows equal) and M-tall (6,728 of 6,728), and the braced long turn (`out/arms-braced-long.out`).
+Not read: any long turn of an arm, any full report.
+
+**The chosen arm by §3's rule** (the most of rule 9's lines 1–3 on the bench; ties by fewer Compress balance falls
+after the release, then the larger Compress H against braced): M, M-r, Mb and Hb each meet two lines; the fewest
+after-release falls among them is **Mb** (8, against M 10, Hb 10, M-r 11). So Mb rides the long turn and the full
+report, as registered. **Mb meets line 1 by turning little more than braced** (+1.0° against braced, −2.9° against
+today: line 2 missed), so it is reported against the brief's first trap, not as progress.
+
+**Added, not chosen by the rule:** M (the plain moment arm: lines 2 and 3 met, line 1 missed by one fall, +3.7°
+against braced) also rides the long turn, and its full report runs if the time allows, so that the agility arm has its
+line 4 too.
+
+**Predictions:**
+
+| run | Compress: balance falls (in / after the 2 s stick, i.e. ≤ / > tS 3.0); H by 3.0 vs braced-long | Crouch: falls; H vs braced-long |
+| --- | --- | --- |
+| Mb, long | 16–22 (7–10 / rest); +0 to +4° | 16–22; −2 to +3° |
+| M, long | 18–26 (8–12 / rest); +3 to +8° | 18–26; +2 to +7° |
+| Mb, full report | line 4: Medium his way within 1 of braced's (2); Big Compress 6–10 | |
+| M, full report | line 4 missed on Medium as braced; Big Compress 8–12, Crouch 10–16 | |
