@@ -17,6 +17,7 @@
     - **His ride with the reactions and the bar (`&legTwist=braced&flows=three`, about 00:05 UTC on 2026-12-01):** "there is a stability gain but the surfer adjusts his posture on the turn making it a bit weird and the turn is slower but the stability is better. Was able to be stable and progress a bit in the wave".
       - **Asked what looked weird, he answered: "The trunk folding."**
       - **For 3.6z's reactions:** tune or drop the drawn trunk fold (the rig's `turnTrunk: 'lean'`) in the turn. The arms, the hand and the head were not named.
+      - **His detail:** "This happen when the surfer turn in the opposite side of his leading foort. No surfer does that". The weird fold shows on turns toward the side opposite his leading foot, the heel side for his stance. He is riding it again to check.
       - **The slower turn is the braced legs' own** (the reactions are drawn only), and 3.8b targets it.
     - **His second note (about 23:55 UTC):** "tried to turn without compress on normal stance on a sharp wave and the surfer fell in front of the board. Really realistic and no wobble at all". Standing tall may fall in a sharp turn, as rule 5 allows. He calls the fall realistic, with no wobble.
     - **Open for later, his topic:** the waves' speed ("we will work on it").
