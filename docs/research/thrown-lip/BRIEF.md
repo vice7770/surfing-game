@@ -92,7 +92,7 @@ His standing rules apply (standing handoff, top). The ones that matter most here
 - Wave pool only. Do not touch the Canyon or other spots' behaviour, or the surfer's balance.
 - At most **2 game processes** at a time. A surfer builder is running beside you, and the machine total is at most 8.
 - Never read or edit other worktrees.
-- Raw data goes to `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad/t6/`.
+- Raw data goes to the coordinator session's scratchpad, in a folder `t6/` (outside the repo).
 - Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
   - Stage only your own paths. Never `git add -A`, never `node_modules` (a symlink here).
   - Push with `git push origin "HEAD:refs/heads/claude/thrown-lip"` and check it with `git ls-remote`.
