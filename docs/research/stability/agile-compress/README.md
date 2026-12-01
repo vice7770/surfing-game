@@ -47,7 +47,7 @@ built, with its reason (§2.3).
   tall, 42.2 / 9.7 at 0.195 m, 55.2 / 13.6 in Compress and 108.9 / 29.7 in the tuck, as 3.8a's `braced` gives the body.
 - **It matches the physics.** On flat water at 8.5 m/s (`twistPicture.test.ts`), the body's legs' stiffness
   (`chainTwist`) is within 5 % of the picture's at the posture's depth once the tuck has settled, and within 20 % on every
-  frame. The physics reads the leg's achieved length (0.698–0.741 m + depth), which lags the posture while it moves.
+  frame. The physics reads the leg's achieved hip-to-ankle length, whose sum with the posture's depth measured 0.698–0.741 m against the picture's 0.705 m; it lags the posture while the leg moves.
 - Weights, senses, the delay, the bounds and the commands are unchanged. The filter, the prediction, the gains and the
   steady turn follow the plant. Without `legTwist` the switch reads nothing.
 
@@ -162,8 +162,9 @@ slower than today's.
   alone (`half-gains`), Compress's median heading by tS 2.5 is 23.7° against 17.4°.
 - **The same gains bring back the swing.** The swing over the steer is 0.66 of today's with the picture's gains, against
   0.37 with its model alone (Compress); 0.39 against 0.24 (Crouch). The falls inside the steer return (D1: 4 in Compress
-  against 0). The mechanism is not traced. The gain on the upper body's yaw rate changing sign (§2.2) is where I would
-  look first.
+  against 0). On the test wave's catch in Compress (§5.3) the swing shows in the twist command: with the picture's gains
+  it rings between its ±100 N·m bounds at about 2.5 Hz, as today's does, where `braced` keeps it within 10–68 N·m. Why
+  those gains ring is not traced; the sign change of the upper body's yaw-rate gain (§2.2) is where I would look first.
 - **The picture's model alone steadies every stance.** With today's gains, `half-est` has 10 / 7 / 5 balance falls (tall /
   Compress / Crouch) and no fall inside the steer. Its straight rides are unchanged. Its cost is the turn: tall −8.5° and
   Crouch −6.5° against today.
@@ -223,7 +224,7 @@ Medium his-way ride with no reserve today, and two wave-thrown Crouch rides.
 | --- | --- | --- | --- |
 | `big:s1:w6:snap:left`, `big:s1:w9:snap:right`, `big:s3:w9:snap:left` | +2.25, +2.95, +3.68 | +1.97, +2.15, +2.48 | **Snap is driven harder.** The picture's aim holds Snap's asked twist with the legs' stiffness. **(inference)** In the steady turn the twist torque is about k ψ, 55–109 N·m/rad × ψ against 20 × ψ. With it the board's yaw rate swings ±105 deg/s over tS 1.5–2.0 (`braced`: at most ±78), and the margin ends the ride; on s3 w9 the grip does (its least term at +2.47 s). Big Snap's balance falls stay 22 / 22 |
 | `med:s3:w6:none:right`, `tw-catch:none:right` | +4.27, +3.78 | +3.87, +3.48 | tall's turn; tall's swing returns with the picture's gains (0.89 of today's) |
-| `tw-catch:compress:left` | +3.65 | +3.12 | the deep turn on the test wave's catch; the yaw peak is today's (161 against 164 deg/s), where `braced` had cut it to 49 |
+| `tw-catch:compress:left` | +3.65 | +3.12 | **traced** (`twprobe/catch_compress_left_{off,braced,pic}`): after the steer, D1's twist command rings between its ±100 N·m bounds at about 2.5 Hz (−100, +100, −100 at tS 2.2, 2.4, 2.6), as today's does from tS 2.2; under `braced` it stays within 10–68 N·m. The board's yaw rate follows (D1 −78 to +155 deg/s over tS 2.0–2.2; `braced` within ±40) and the margin ends the ride |
 | `tw-ride:crouch:left`, `tw-ride:crouch:right` | +1.67, +1.92 | +1.40, +1.52 | the tuck steering from the placed start, which falls inside 2 s in every run; not traced further |
 
 ### 5.4 `half-est`'s regressions (17 lines, 16 rides)
@@ -348,8 +349,8 @@ code's value.
 - **A combined design was not built.** Examples: the picture's model with gains between today's and the picture's, or the
   picture's gains with more cost on the twist's rate. Each would need a new registration, and the choice is the
   coordinator's.
-- **The swing's mechanism under the picture's gains is not traced.** The sign change of the upper body's yaw-rate gain
-  is the first place to look (§2.2).
+- **Why the picture's gains ring is not traced.** The ringing is seen (the twist command between its ±100 N·m bounds at
+  about 2.5 Hz, §5.3); the sign change of the upper body's yaw-rate gain is the first place to look (§2.2).
 - **The deep turn's gap to tall** (finding 7) is measured, not explained: why the low body banks less and buys less rail
   for the same lean asked.
 - **Some regressions are explained by mechanism class only.** Not traced substep by substep: the Medium tall turns,
@@ -377,7 +378,7 @@ code's value.
     `pic-l1`, `half-est`, `half-gains` and `ctl-braced`; `runs/today36z`, `runs/braced38a` and `runs/ctl38a` link 3.8a's;
   - `full-pic/`, `full-est/` and `full-off/`: the full reports' rides, `rides.jsonl` and `report.md`;
   - `twprobe/`: the test wave's rides with the twist probe (`ride_{compress,crouch}_straight_pic`,
-    `ride_none_right_{off,braced,pic}`, `catch_snap_right_{off,braced,pic}`);
+    `ride_none_right_{off,braced,pic}`, `catch_snap_right_{off,braced,pic}`, `catch_compress_left_{off,braced,pic}`);
   - `out/` (`lines-*.out`, `gap.out`, `model-l0.jsonl`);
   - `bin/` (`probe.mjs` from `207fdafe`, `probe2.mjs` from `e4b7345b`, `model.mjs`); `rep/` (the report's bundles, from
     `e4b7345b`); `byte.txt`.
