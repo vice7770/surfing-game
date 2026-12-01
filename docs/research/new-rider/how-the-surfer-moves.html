@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 21, 2026-11-30: 3.8a (why a lower stance falls more: the
+     Function lines are from claude/turn-entry a1f22e33. Version 22, 2026-12-01: 3.8b (a balance designed for the braced
+     legs trades steadiness for turn; the deep stance is asked the same lean as standing tall and gets less of it);
+     version 21, 2026-11-30: 3.8a (why a lower stance falls more: the
      hips' twist has little passive damping at every depth; a switch where the bent legs brace the twist makes the lower
      stance the stable one); version 20, 2026-11-30: 3.7b and 3.7c (a learned reflex during the
      turn: stable by refusing the turn, then, with the turn required, it rescues early falls but slows the good rides);
@@ -451,6 +453,10 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                   <div class="chips"><span class="chip">steadyTurn()</span></div>
                   <div class="loc">predictiveBalance.ts:1561</div>
                   <p class="what">The steady turn the picture says holds the lean asked: the board's roll, yaw rate and slip, and the ankle and twist commands that hold them. This is the balance's aim.</p>
+                  <ul class="small">
+                    <li><b>The hips' twist spring does not change the aim in a plain steer,</b> because the twist asked is 0 (3.8b).</li>
+                    <li><b>The aim is not what holds the deep turn back.</b> In the bots' full-stick turns on the big waves, 1.5–2.0 s after the stand, the aim asks the board for 40–45°/s of turn, while the board's predicted turn is 1–16°/s.</li>
+                  </ul>
                 </div>
               </div>
 
@@ -510,6 +516,18 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <div class="loc">AttachedRider.ts:4965, :5020, :5169; BoardBody.ts:1560</div>
           <p class="what">The board's six motions, the leg, the body's bank and its motion along the board are solved in one implicit step. The ankle and twist torques push body and board equally and oppositely.</p>
         </div>
+      </div>
+
+      <div class="note">The braced legs' switches act here and stay off unless asked.
+        <ul>
+          <li><code>?legTwist=braced</code> (3.8a, on <code>claude/lower-stance</code>): the planted, bent legs resist the hips' twist, passively, more the deeper the stance. The twist's stiffness is about 32, 55 and 109 N·m/rad, and its damping 6.5, 13.6 and 29.7 N·m·s/rad, standing tall, in Compress and in the tuck. You rode it: "more stable, no wobble".</li>
+          <li><code>?twistPicture=on</code> (3.8b, on <code>claude/agile-compress</code>, only with <code>?legTwist=braced</code>): the balance's picture of the body gets the same braced twist, so its filter, prediction and gains are built for it.
+            <ul>
+              <li><b>The bots' full-stick turns on the big waves:</b> they fall 14, 11 and 10 times of 36 (standing tall, Compress, Crouch), against 13, 9 and 6 with the braced legs alone. Compress turns about 5° further by 2.5 s.</li>
+              <li><b>Its two halves pull apart.</b> The picture alone (<code>=estimate</code>) falls 10, 7 and 5 times, but standing tall turns 8.5° and Crouch 6.5° less than today. The new gains alone (<code>=gains</code>) turn Compress 6° further than the braced legs, with 12 falls.</li>
+            </ul>
+          </li>
+        </ul>
       </div>
 
       <div class="step">
@@ -802,6 +820,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>A test switch, where the planted, bent legs brace the twist (no motor, physics only), reverses the order: tall 13, Compress 9, Crouch 6 falls, and 9, 15 and 18 rides that last. It is not ready yet: the turn is a little slower (Crouch −5°), and 16 other rides get worse.</li>
       </ul>
     </li>
+    <li><b>3.8b: the deep stance is asked for the same lean as standing tall, and gets less of it.</b>
+      <ul>
+        <li><b>Compress turns 11–15° less than standing tall by 2.5 s after the stand,</b> on the same wave. This holds in every version tried: today's, the braced legs, and each 3.8b design.</li>
+        <li><b>The balance asks every stance for the same lean, about 50°.</b> Between 1.75 and 2.25 s after the stand, the deep body gets 6–10° less lean and 8–13° less rail than standing tall on the same wave. Its ankle pushes 3–6° further toward the outside.</li>
+        <li><b>Standing tall drops its knees 0.27 m into the turn</b> (3.8a). Compress has 0.05 m left to drop, and the tuck none.</li>
+        <li><b>Round 3.8c is looking for the cause in the physics.</b></li>
+      </ul>
+    </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
       <ul>
         <li>A search tried up to 400 planned movements for each ride, in the game's own physics, inside every limit of the body (Canyon Big, your address, the bots' full-stick turn).</li>
@@ -989,8 +1015,9 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         </ul></dd>
         <dt>What is open</dt>
         <dd><ul>
-          <li>The main line is now the physics (3.8a): why a lower stance falls more in a turn (Compress 19 and Crouch 20 of 36, against 15 standing tall), when in real surfing it is the stable one.</li>
-          <li>The next step is yours. The recommendation is a learned reflex: small corrections during the turn, found in the game's own physics on some waves and tested on others. The other option is a planner with a fast model of the board on the rail.</li>
+          <li><b>The main line is now the physics.</b> 3.8a found why a lower stance fell more in a turn: the hips' twist had too little damping. Its braced legs (<code>?legTwist=braced</code>) make the lower stance the stable one. You rode them: "more stable, no wobble".</li>
+          <li><b>3.8b designed the balance for the braced legs.</b> Compress turns about 5° further, but falls a little more. No version passes your rule 9.</li>
+          <li><b>Running: 3.8c,</b> on why the deep stance leans less into the turn than standing tall (see "What goes wrong in Compress and Crouch", 3.8b).</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
         </ul></dd>
