@@ -17,16 +17,17 @@ bench, before any full report).*
 - **The ankle's spring is 2.07 m g L in Compress and 2.86 in the tuck** (1.32 tall), which no source supports. At tall's
   ratio and the balance not told (`?ankleLever=body`), every stance turns 6–8° more and falls more (15 / 11 / 15): a
   trade. With the balance told (`?ankleLever=on`, the leading fix), it holds the same angle with a smaller command: the
-  steadiest version on this bench (10 / 6 / 4 balance falls, tall / Compress / Crouch) and braced's turn.
+  steadiest Big turns measured (10 / 6 / 4 balance falls, tall / Compress / Crouch) and braced's turn, but more falls at
+  the slow end of a ride (Medium his way 3 against 0).
 - **No arm passes rule 9.** `on`: line 1 met (6), line 2 missed (−0.74°), line 3 missed (one whitewater fall at
-  4.70 s)[[L4-HEAD]]. `body`: lines 1 and 3 missed.
+  4.70 s), line 4 missed (Medium 17 / 14, three his-way rides at the slow end). `body`: lines 1 and 3 missed.
 - **No physics change closes the gap, because the balance holds the same angle whatever the body.** A deep body needs
   about 1.5× (Compress) and 2.1× (the tuck) tall's angle to put tall's moment on the board. That is what the balance
   asks (rule 10's ground), or the drop as a technique: both his and the coordinator's to choose.
 
 ## 1. The diagnosis (Q2): the lean's chain at depth, link by link
 
-*Input: 3.8a's `fix-braced` rows (`?legTwist=braced`, reproduced by this branch's probe, §6) and 3.6z's switch-on rows
+*Input: 3.8a's `fix-braced` rows (`?legTwist=braced`, reproduced by this branch's probe, §7) and 3.6z's switch-on rows
 (today). Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address `&cueLater=on&plantFloor=6&flows=three`, the full
 stick ±1 from tS 1.0 for 1.0 s; the 36 turns per stance. Frames 1/60 s, tS s after the stand. Every value is toward the
 steer (+ the side the stick asks). Angles: the board's roll and the body's bank from the world's level about the
@@ -239,13 +240,13 @@ centre-of-mass shift at depth. So the size of the fix's spring is the owner's ru
    felt vertical the deep body leans as far as tall or further (+0.6° to +4°), and its centre of mass sits 0.007–0.027 m
    less far in through tS 1.75 (§1.2). So the deep moment is 6–20 N·m short from tS 1.25 on, the board stays under the
    step, and the rail (11–14°) and the heading (8–12° by tS 2.5) follow. The "bank" the brief measured is mostly the
-   board's roll: the body stands 5–8° over its deck, so a board that rolls less is a body that banks less.
+   board's roll: the body stands 3–8° over its deck (θ − φ, tS 1.5–2.25), so a board that rolls less is a body that banks less.
    - **The fix test shows the angle is the balance's.** With the ankle's spring softened and the balance's picture told
      so (`?ankleLever=on`, §5), the balance holds the deep body at the same angle on its deck as braced does (Compress
      5.3 / 6.1 / 6.1° over tS 1.5–2.25 against 5.2 / 6.7 / 6.1°), with a smaller command, and the deep moment, rail and
      turn come out braced's (Compress H −1.6° against braced). Only when the body is softer than the balance thinks
-     (CF-A) does it lean further (Compress 6.1 / 7.2 / 6.9°, tuck 8.5 / 10.0 / 9.8° against 6.5 / 8.4 / 8.4°) and turn
-     more (+5.9° and +7.8°).
+     (CF-A) does it lean further (Compress 6.1 / 7.2 / 6.9° against braced's 5.2 / 6.7 / 6.1°; the tuck 8.5 / 10.0 / 9.8°
+     against 6.5 / 8.4 / 8.4°) and turn more (+5.9° and +7.8°).
    - **The sources agree on the physics:** the moment needs metres, not degrees; a body 0.55 m high must lean about 1.5×
      the angle, and one 0.40 m high about 2.1×, to put tall's moment on the board (§3).
 2. **Tall's knee drop loads its feet while its weight is inside, and takes the board over the step.** Tall drops 0.27 m
@@ -296,7 +297,8 @@ falls more (15 / 11 / 15): a trade. **Neither closes the deep turn's gap to tall
    record warns that a balance that leans the deep body further goes over after the release (3.6u's B, 3.6w). That is
    a controller round, the coordinator's to plan, not a physics fix.
 4. **The drop is a technique** that the bench already shows: Compress pressed 0.2 s into the steer instead of held
-   through it (CF-D) turned 1.9° more with 7 balance falls instead of 9. It needs no code. Whether to make a drop into
+   through it (CF-D) turned 1.9° more with 7 balance falls instead of 9 (two lasting rides lost, both on one slow wave in
+   the foam, to whitewater). It needs no code. Whether to make a drop into
    the turn part of the stance (his "a spike, not a state") is a design question, his.
 
 ## 5. The fix's test: `?ankleLever=on` against rule 9 (and the trade arm, `body`)
@@ -312,7 +314,7 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
 
 | arm | line 1: balance falls ≤ 9 | line 2: paired H median ≥ 0 | line 3: no lasting ride lost | line 4: no report group worse | passes |
 | --- | --- | --- | --- | --- | --- |
-| `on` (the fix) | ✓ 6 (0 inside / 6 after) | ✗ −0.74° (16 pairs; 6 up / 10 down) | ✗ 1: s3 w3 left, whitewater at 4.70 s | [[L4-ON]] | **no** |
+| `on` (the fix) | ✓ 6 (0 inside / 6 after) | ✗ −0.74° (16 pairs; 6 up / 10 down) | ✗ 1: s3 w3 left, whitewater at 4.70 s | ✗ Medium 17 / 14 (his way 3 / 0) | **no** |
 | `body` (the trade arm, CF-A) | ✗ 11 (0 / 11) | ✓ +3.17° (15; 10 / 5) | ✗ 1: s3 w3 left, whitewater at 4.32 s | [[L4-BODY]] | **no** |
 
 ### 5.2 Beside the lines: per stance, against today and braced
@@ -334,8 +336,9 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
 
 - **`on` is the steadiest version measured on this bench** (10 / 6 / 4 against braced's 13 / 9 / 6 and today's 15 / 19 /
   20; no fall inside the steer), and it turns as braced does: Compress −1.6° against braced, tall −0.3°, Crouch −3.7°.
-  **It does not pass:** line 2 misses by −0.74° and line 3 by one whitewater fall at 4.70 s. By the brief's trap it
-  keeps the falls down without turning more; it is a stability result, not the agility fix.
+  **It does not pass:** line 2 misses by −0.74°, line 3 by one whitewater fall at 4.70 s and line 4 on Medium (§6). By
+  the brief's trap it keeps the falls down without turning more; it is a stability result at speed, not the agility
+  fix, and at the slow end of a ride it falls more than braced (§6.2).
 - **`body` turns every stance more and falls more: a trade.** Compress +5.9°, Crouch +7.8°, tall +7.3° against braced;
   balance falls 15 / 11 / 15. It misses lines 1 and 3.
 - **The gap to tall stays in both** (Compress −13.2° and −14.7° against the same run's tall; braced −13.2°).
@@ -358,9 +361,78 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
   5.6 against 6.4 deg/s in Compress, 4.0 against 5.1 in the tuck; `body` 5.2 and 3.9), and the deep rest commands are
   smaller; that is as far as the rows were read.
 
-[[SECTION6]]
+## 6. The full report with the fix (line 4) and the regressions
 
-[[SECTION7]]
+*`npm run report:stability`'s two bundles built from `774891b9` (whose `src` is the final code's), `--mode full --jobs 3
+--extra '&cueLater=on&plantFloor=6&legTwist=braced&ankleLever=on'`, 18:08–18:48 UTC, 40.0 min; every one of the 33
+processes printed `ankleLever` asked `on`, built `on`; the report's own last line "Exit 1" (regressions). Against
+`baseline-full.json`. Braced is 3.8a's switch-on full report (`<scratch>/38a/full-on/`). Readers `tools/report_on.py`;
+the ride rows of `full-on/`, `38a/full-on/` and `38a/full-off/`; the two test-wave rides re-ridden with the probe
+(`twprobe/catch_{crouch_straight,none_right}_{braced,on}`).*
+
+### 6.1 Line 4: balance falls by group (today / braced / `on`)
+
+| group | balance falls | lasting rides |
+| --- | --- | --- |
+| tw-catch | 11 / 11 / 11 | 2 / 2 / 2 |
+| tw-ride | 13 / 13 / 12 | 0 / 0 / 1 |
+| **med** | **14 / 16 / 17** | 8 / 6 / 4 |
+| … of which his way | 0 / 2 / 3 | 8 / 6 / 4 |
+| big | 77 / 52 / 42 | 27 / 53 / 61 |
+| … tall / Compress / Crouch / Snap / his way | 15 / 19 / 20 / 22 / 1 → 10 / 6 / 4 / 21 / 1 | 7 / 5 / 4 / 0 / 11 → 12 / 17 / 19 / 2 / 11 |
+
+**Line 4 misses on Medium, by three his-way rides** (braced misses it by two). Every other group is at today's or
+better; Big Snap is 21 against 22 (braced 23).
+
+### 6.2 The 22 rides of the 25 regression lines
+
+| ride | today | braced | `on` | why |
+| --- | --- | --- | --- | --- |
+| `tw-ride:compress:straight`, `tw-ride:hisway` (the same ride), `tw-ride:crouch:straight`, `tw-ride:none:right` | +4.82, +4.82, +4.50, +4.57 | +2.57, +2.57, +1.53, +2.42 | +2.05, +2.05, +1.53, +2.30 | **Braced's.** The test wave's placed start: today the twist rides at its end stop; the braced legs keep it off the stop and the balance, designed for the soft twist, drives it to its bound (3.8a §5.1, 3.8b §5.2). The ankle does not reach it; 3.8b's picture of the twist fixed three of the four |
+| `big:s1:w8:snap:right`, `big:s3:w6:snap:right`, `tw-catch:snap:right` | low 0.112; +2.37; low 0.192 | low 0; +2.05; low 0 | low 0; +2.05; low 0 | **Braced's.** Snap aims with the twist, which the braced legs stiffen (3.8a, 3.8b) |
+| `big:s3:w6:none:left` | lasts, low 0.038 | +2.82 | +2.77 | **Braced's.** The ride on the edge today, tipped by every body change since 3.8a |
+| `big:s2:w16:crouch:left` | wave, low 0.160 | wave, low 0 | wave, low 0 | **Braced's.** Thrown by the wave in every run; the reserve reaches 0 before the wave's fall |
+| `med:s1:w6:hisway`, `med:s2:w11:hisway` | lasts, low 0.000 and 0.000 | +4.63, +4.78 | +4.52, +4.57 | **Braced's**, the slow end (below): his way straight at 1–3.5 m/s through the water at tS 4–4.6 s; the capture point ends them |
+| `med:s1:w10:hisway` | low 0.377 | low 0.130 | low 0.000, lasts | **Braced's**, the same slow end, lower |
+| `med:s3:w6:none:left` | +3.90 | +3.15 | +3.12 | **Braced's.** A tall steer on Medium that falls today too |
+| `big:s3:w3:compress:left`, `big:s3:w3:crouch:left` | last (low 0.350, 0.236) | last (0.351, 0.242) | fall +4.70, +3.80 (whitewater) | **New: the slow end.** The same wave, ridden from foam at the stand (froth −0.14) to 1–2 m/s through the water after tS 3.25. With `on` the board drifts off its line (course −10° and −29° by the fall, against braced's +2° and +1°) and the rider goes over (lost board; balance). Labelled whitewater by the report's rule because the ride was in foam earlier. These two are **line 3's loss**. |
+| `med:s2:w6:hisway`, `med:s3:w12:hisway` | last (low 0.000, 0.363) | last (0.000, 0.367) | fall +4.03 (whitewater), +4.82 (balance) | **New: the slow end.** His way straight at 1.8–3.6 m/s from tS 3.5: the board drifts off its line (course +10° to +20° against braced's 0° to +9°), then a yaw spike (−41 / +37 deg/s) and the capture point. They are **line 4's extra Medium fall** and one more whitewater fall |
+| `tw-catch:crouch:straight` | +4.18 | +4.40 | +3.77 | **New: the slow end, traced** (`twprobe/catch_crouch_straight_*`). As the board slows from 5.6 to 2.6 m/s (tS 2.5–3.5) the body and the board roll over together: with `on` the bank grows 2.5 → 9.7 → 19.8 → 50.8° (tS 2.5, 3.0, 3.25, 3.5), with braced it stays within −3 to +2° until tS 3.5 and goes over from 3.75 |
+| `tw-catch:none:right` | +3.78 | +3.60 (0.18 s sooner) | +3.37 | **New: the slow end, traced** (`twprobe/catch_none_right_*`). After the steer, at 4.3 m/s (tS 3.0), `on` has the body at 18° and the board at 21° against braced's 6° and 8°; both go over as they slow, `on` 0.23 s sooner. Braced was already 0.18 s sooner than today |
+| `big:s1:w9:snap:right` | +2.95 | +3.65 | +2.20 | **New**, Snap. Not traced (the bench rides no Snap); Snap's depth puts it on the picture's softer ankle |
+| `big:s3:w3:snap:left`, `med:s3:w12:none:right` | +3.15 (whitewater), +4.02 | +2.92, +3.82 | +2.87, +3.75 | **New by the strict 0.25 s rule:** 0.28 and 0.27 s sooner than today; braced was 0.23 and 0.20 s sooner already. Not traced |
+
+**What the new regressions share.** Six of the nine new rides fall at the slow end of a ride (1–4.7 m/s through the
+water, after the wave has passed or as it slows), where the board drifts off its line and the body and the board roll
+over together sooner than with braced. **(inference)** At those speeds the hull's own roll answer is small (the advisor's
+step-ten figure: 0–65 N·m/rad below 3 m/s), so what holds the board under the body is the ankle; with `on` the deep
+ankle is 524 N·m/rad in Compress and 381 in the tuck, and tall's 0.67–0.71 m leg puts its own at 630–670. **This is
+the regime of his rule 5** ("in Compress the surfer should not fall in the lower speed of getting positioning"), so it is
+a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): `big:s1:w9:none:right` (now lasts),
+`big:s2:w12:crouch:left` (lowest reserve 0.070, within 0.10 of today's 0.128), `med:s2:w2:hisway` (0.158).
+
+### 6.3 The trade arm's full report (`body`, addendum 2)
+
+[[BODY-REPORT]]
+
+## 7. Controls (Q6)
+
+| control | result |
+| --- | --- |
+| `./node_modules/.bin/tsc -b` | clean (the final code) |
+| The shipped gain lock, `vitest run src/physics/stabilityGains` | 5 of 5; `git diff fe5dacfe -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` empty |
+| 3.8b's twist-picture lock (`twistPicture.test.ts`) | passes (in the run below) |
+| The switch and the knob inert when off (`ankleLever.test.ts`, 6 of 6) | only `body` and `on` are read; absent, a flat-water Compress ride is frame-identical to the option left undefined; `body` changes a deep ride and is frame-identical to the knob at 0.846 m; the picture is today's without `on` and tall's plant is bit-identical with it; every knob at its identity by default |
+| The touched suites (`stabilityGains`, `twistPicture`, `ankleLever`, `lowerStance`, `PhysicalMode*`, `RideSession*`, `threeFlow*`, `SurfZoneRunner`) | 12 files, 240 of 240 |
+| The deletions against the brief (`git diff fe5dacfe HEAD -- src scripts`) | 12, each a line replaced in place: the two ankle lines wrapped in the guarded branch, the weights' spread and its two lists, the three `plantAt` lines that now take `...lever` (with its signature), `wobbleOff`'s last line, and one list each in `RIDER_KEYS`, the online pin and the runner |
+| This branch's probe with `&legTwist=braced` and no knob (`ctl-braced`) against 3.8a's `fix-braced` | 106,189 of 106,189 f, o and w rows equal, in order, every field (the two new `w` fields left out) |
+| The switches off: the full report (`--mode full --jobs 3`, bundles from `774891b9`) | the report's "Exit 0", 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json` in every field** (`tools/same.py`); 17:54–18:35 UTC, 40.4 min |
+| … its test-wave rides against `baseline-quick.json` | **26 of 26 identical** in every field |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (18:35–18:40 UTC; `byte-check.txt`) |
+| The online pin | `main.ts` carries `ankleLever: undefined` beside `legTwist`, `twistPicture` and `legTwistDamp` |
+
+**The quick report** was read from the full reports (its 26 test-wave rides are the quick report's processes), as in
+3.8a and 3.8b; between changes the braced control (106,189 rows equal) and the Big bench stood in for it.
 
 ## 8. For Vicente
 
@@ -373,13 +445,16 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
   press harder, just as the weight is over the inside rail, and the board goes over onto its rail. The low stances
   have no drop left.
 - **A test you can ride today, with no change.** When the bots let go of Compress just before the turn and pressed it
-  again a moment after starting to steer, Compress turned about 2° more and fell 7 times in 36 instead of 9. Pressing
-  Compress into the turn, not before it, is your "a spike, not a state".
+  again a moment after starting to steer, Compress turned about 2° more and fell 7 times in 36 instead of 9 (two rides on
+  one slow wave in the foam still fell at the end). Pressing Compress into the turn, not before it, is your "a spike, not
+  a state". Crouch cannot do it: letting go of the deep tuck at speed throws the bots off.
 - **The ankle.** In the game the ankle is the same stiff spring at every depth. For a low body it is much too stiff
   compared with a person's: it holds the body square to the board. I tested an ankle that softens as the body gets
   lower (`?ankleLever`).
-  - If the balance knows about it (`on`), the surfer is the steadiest I have measured: 10 / 6 / 4 falls (tall /
-    Compress / Crouch) out of 36, against the braced legs' 13 / 9 / 6. But it turns as the braced legs do.
+  - If the balance knows about it (`on`), the turns are the steadiest I have measured: 10 / 6 / 4 falls (tall /
+    Compress / Crouch) out of 36, against the braced legs' 13 / 9 / 6. But it turns as the braced legs do, and at the end
+    of a ride, when the board slows below about 4 m/s, it falls more: three of your-way Medium rides against none today.
+    That is the slow positioning you said Compress must never fall in.
   - If the balance does not know (`body`), every stance turns 6–8° more, but falls more: 15 / 11 / 15.
   - Neither passes your four tests.
 - **Why no physics change closes the gap.** The balance holds the body at the same angle whatever the body is. A low
@@ -400,7 +475,7 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
 3. **The deep body leans as far in angle and fewer metres.** Inside the felt vertical it leans +0.6° to +4° more than
    tall on the same wave, and its centre of mass sits 0.007–0.027 m less far in through tS 1.75; the moment is 6–20 N·m
    short from tS 1.25 on, the rail 11–14° short from tS 1.75 (§1.2). The brief's bank deficit is mostly the board's roll:
-   the body stands 5–8° over its deck.
+   the body stands 3–8° over its deck (θ − φ, tS 1.5–2.25).
 4. **No bound binds**, and the deep ankle uses a third of the soles' moment at the median (§1.4).
 5. **Toe side and heel side are the same body** in the game, by construction and in the rides (§1.4).
 6. **The ankle's spring is 2.07 m g L in Compress and 2.86 in the tuck** (1.32 tall), 5–13× tall's per metre of offset;
@@ -410,12 +485,15 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
    more (15 / 11 / 15); the deep moment equals tall's through tS 1.75. The gap to tall stays, because tall's spring
    softens too as it drops (§2).
 8. **With the balance told (`on`)**, it holds the same angle with a smaller command, and the ride is braced's turn with
-   fewer falls: 10 / 6 / 4, the steadiest on this bench (§5).
-9. **Tall's design row on the deep body (CF-B)** falls inside the steer (Compress 9, Crouch 13) and turns less; tall held
+   fewer falls: 10 / 6 / 4, the steadiest Big turns on this bench (§5).
+9. **`on` costs the slow end.** Six of its nine new regressions fall at 1–4.7 m/s through the water, after the wave has
+   passed or as it slows, the board drifting off its line and the pair rolling over sooner than with braced; Medium his
+   way gets 3 balance falls against today's 0 (line 4) (§6).
+10. **Tall's design row on the deep body (CF-B)** falls inside the steer (Compress 9, Crouch 13) and turns less; tall held
    at depth 0's design turns 11° less (§2).
-10. **A dip into the turn (CF-D)** gives Compress tall's moment and rail through tS 2.0 and +1.9°, with 7 falls; the
+11. **A dip into the turn (CF-D)** gives Compress tall's moment and rail through tS 2.0 and +1.9°, with 7 falls; the
    tuck cannot dip (it falls by the posture backstop on release, 20 of 36) (§2).
-11. **The ratio is a reporting convention in the sources, not a law**, and no source measured a crouched ankle (§3).
+12. **The ratio is a reporting convention in the sources, not a law**, and no source measured a crouched ankle (§3).
 
 ## 10. Predictions against results (registered before each run was read)
 
@@ -432,7 +510,7 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
 | `on`, Compress | falls 7–12; H vs today +1 to +5°; vs braced +3 to +7°; lost 0–1; gap −12 to −16° | 6; −0.74°; −1.62°; 1; −13.22° | falls better; **turn refuted**; lost and gap held |
 | `on`, Crouch | falls 6–13; H vs today −1 to +6°; vs braced +3 to +9° | 4; −6.75°; −3.68° | falls better; turn refuted |
 | `on`, tall | falls 12–17; H vs braced +4 to +9° | 10; −0.29° | both refuted |
-| `on`, rule 9 | line 2 met, line 4 misses | line 2 misses (−0.74°); line 4 [[L4-ON-PRED]] | |
+| `on`, rule 9 | line 2 met, line 4 misses | line 2 misses (−0.74°); line 4 misses (Medium 17 / 14) | |
 | `body`, full report | line 4 misses; more regressions than braced's 16 | [[BODY-PRED]] | |
 
 **The prediction that failed most** was that the matched picture would keep most of CF-A's turn: it kept none of it.
@@ -443,7 +521,7 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
    moment (the load times the centre of mass's offset inside the felt vertical) the same in every stance, with a step
    near 55–60 N·m. The deep body leans as far in angle but, lower, moves its weight 0.007–0.027 m less far in, so its
    moment is 6–20 N·m short, its board stays under the step, and its rail is 11–14° and its turn 13° short. The body
-   stands 5–8° over its deck, so the deep "bank" deficit is the board's roll.
+   stands 3–8° over its deck (θ − φ, tS 1.5–2.25), so the deep "bank" deficit is the board's roll.
 2. **5c (the stance's depth) and tall's drop:** tall's knee drop is caught at tS 1.75–2.0 with 70–110 N more on its feet,
    which takes its board over the step; Compress let go before the steer and pressed again 0.2 s into it gets the same
    moment and rail through tS 2.0 (+1.9°, 7 falls of 36).
@@ -460,7 +538,7 @@ CF-A's rows (the switch `body` is the knob frame for frame, `ankleLever.test.ts`
 
 ## 12. What is not done
 
-- **No arm passes rule 9.** `on` misses lines 2 and 3 on the bench (−0.74°, one whitewater fall at 4.70 s)[[L4-NOTDONE]];
+- **No arm passes rule 9.** `on` misses lines 2 and 3 on the bench (−0.74°, one whitewater fall at 4.70 s) and line 4 on Medium (17 / 14);
   `body` misses lines 1 and 3. Nothing is served; serving is the coordinator's.
 - **The deep turn's gap to tall is explained, not closed.** The remaining lever is what the balance asks and holds (the
   lean in degrees), which is controller work under rule 10, not this round's physics.
