@@ -14,6 +14,10 @@
   - **Usage: weekly at 96 % at 23:38 UTC.** His word: "continue into 99% once it refresh tomorrow, start again". No new round starts before the reset (2026-12-01 14:00 UTC).
   - **His feel ride on the braced legs (about 23:45 UTC):** "looks more stable, no wobble on the board fully able to Compress turn and remain on the board. The issue is that the wave are not enough to generate speed to surf it. But we will work on it. Good improvement, next step should be make compress more agile for sharper turns".
     - **This is the first ride in this track where he reports Compress turns holding.**
+    - **His ride with the reactions and the bar (`&legTwist=braced&flows=three`, about 00:05 UTC on 2026-12-01):** "there is a stability gain but the surfer adjusts his posture on the turn making it a bit weird and the turn is slower but the stability is better. Was able to be stable and progress a bit in the wave".
+      - **Asked what looked weird, he answered: "The trunk folding."**
+      - **For 3.6z's reactions:** tune or drop the drawn trunk fold (the rig's `turnTrunk: 'lean'`) in the turn. The arms, the hand and the head were not named.
+      - **The slower turn is the braced legs' own** (the reactions are drawn only), and 3.8b targets it.
     - **His second note (about 23:55 UTC):** "tried to turn without compress on normal stance on a sharp wave and the surfer fell in front of the board. Really realistic and no wobble at all". Standing tall may fall in a sharp turn, as rule 5 allows. He calls the fall realistic, with no wobble.
     - **Open for later, his topic:** the waves' speed ("we will work on it").
     - **Not done:** `braced` is not a default. That is his call.
