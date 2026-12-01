@@ -1,6 +1,6 @@
 # 3.8d: the deep stances asked for the lean in metres, and the return
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-01, about 19:50–23:00 UTC. Branch `claude/lean-metres`, from the brief
+*Builder: Claude Opus 5.5, high effort, 2026-12-01, about 19:50–23:10 UTC. Branch `claude/lean-metres`, from the brief
 `555799cc` (on `claude/deep-lean` `66a0da05`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`e29a002a`, with the
 build, before any bench row; addendum 1 the owner's "After a turn"; addendum 2 `3718d3cb`, the return from the body,
 after the first four arms were read; addendum 3 his ride of the dip; addendum 4 `f235fd1e`, the chosen arm).*
@@ -23,7 +23,7 @@ after the first four arms were read; addendum 3 his ride of the dip; addendum 4 
   changes nothing (11, 13). Holding the lean asked to the body's own lean once the stick is let go (`-body`) brings
   Compress to 8 falls with the moment's k, but it turns +1.0° against braced and −2.9° against today: the first trap.
 - **No arm passes rule 9.** M meets lines 2 and 3 and misses line 1 by one fall (10); Mb meets lines 1 and 3 and misses
-  line 2. The full reports' line 4: §7.
+  line 2; both miss line 4 on Medium by braced's own two his-way rides (16 against 14; §7).
 - **The dip built in (diagnostic, never served)** turns Compress +2.0° against braced with 5 balance falls, and loses one
   slow ride in the foam at tS 1.5, inside the stance change; he felt the hand-made dip as less stable (§5).
 
@@ -247,8 +247,9 @@ only once the stick is let go), so their H by 3.0 is the same.*
 3.17–3.38 (7) and 4.02; Mb-long the same 12, then 3.22–3.38 (6) and 4.20.*
 
 - **The long turn falls more for every stance, braced included**: tall 20 of 36, Compress 20, Crouch 18 (the 1 s bench:
-  13, 9, 6). Most of the long turn's falls come between tS 2.1 and 2.7, while the stick is still held: on the long turn
-  the steer itself goes over, as his recording did ("wiped out" about 1 s after the turn, the board far over).
+  13, 9, 6). Almost half of them (9 of 20 tall, 9 of 20 Compress, 8 of 18 Crouch) come between tS 2.1 and 2.7, while the
+  stick is still held, where the 1 s bench has none: on the long turn the steer itself goes over too. His recorded turn
+  was about 1.8 s long and wiped out about 1 s after it.
 - **The moment's k turns the long turn more** (Compress +6.0° by 3.0, 12 of 13 rides up; Crouch +8.6°) and moves the
   falls into the steer: Compress 12 inside against 9, 8 after against 11. The gap to tall on the rides still up closes
   (+0.2° against −17.2°), but on 11 rides of 36: the survivors.
@@ -257,7 +258,52 @@ only once the stick is let go), so their H by 3.0 is the same.*
 
 ## 7. The full reports (line 4) and the regressions
 
-(filled below)
+*`npm run report:stability`'s two bundles built at `67dc79f1` (its `src` is the final code's, `3718d3cb`), `--mode full
+--jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&leanMetres=<arm>'`, against `baseline-full.json`. Mb (the
+chosen arm) 21:49–22:51 UTC, 61.4 min; M 22:01–23:01 UTC, 59.9 min; the report's own last line "Exit 1" (regressions) for
+both; every one of each report's 33 ride processes printed `leanMetres` asked and built as the arm's. Braced is 3.8a's
+switch-on full report (`<old scratch>/38a/full-on/`). Reader `tools/regs.py <arm> <braced> baseline-full.json`; outputs
+`out/regs-Mb.out`, `out/regs-M.out`. (`full.log` records "exit 0" for every report: `tools/full.sh` printed the exit of
+its own time stamp; fixed after the round. The reports' own last lines are the exits.)*
+
+### 7.1 Line 4: balance falls by group (today / braced / the arm)
+
+| group | Mb | M |
+| --- | --- | --- |
+| tw-catch | 11 / 11 / 11 | 11 / 11 / 11 |
+| tw-ride | 13 / 13 / **12** | 13 / 13 / 13 |
+| **med** | **14 / 16 / 16** (his way 0 / 2 / 2) | **14 / 16 / 16** (his way 0 / 2 / 2) |
+| big | 77 / 52 / 55 | 77 / 52 / 61 |
+| … tall / Compress / Crouch / Snap / his way | 15 / 19 / 20 / 22 / 1 → 13 / 8 / 10 / 23 / 1 | → 13 / 10 / 14 / 23 / 1 |
+
+**Line 4 misses on Medium in both, by braced's own two his-way rides** (`med:s1:w6:hisway`, `med:s2:w11:hisway`): every
+Medium ride of both arms is braced's to the field (his way rides Compress straight at the slow end, where the stick asks
+no lean and k is 1). Mb's tw-ride is one fall better than today's: `tw-ride:compress:right` lasts (braced falls at 4.82 s).
+
+### 7.2 The regressions
+
+**Mb: 19 regression lines on 19 rides; M: 20 on 20.** Braced has 16 on 16, and both arms keep all of braced's (none
+fixed). No ride falls exactly 0.25 s sooner than the baseline in either.
+
+| ride | today | braced | Mb | M | why |
+| --- | --- | --- | --- | --- | --- |
+| the 16 of braced's: the test wave's placed start (4), Snap (3), the edge ride `big:s3:w6:none:left`, `big:s1:w9:none:right`, `big:s2:w12` and `w16:crouch:left`, the Medium his-way slow end (4), the Medium tall steer `med:s3:w6:none:left` | | | the same | the same | **Braced's** (3.8a §5, 3.8c §6.2): tall, Snap, straight and slow rides, where k is 1; the arms leave them as braced has them |
+| `big:s1:w6:crouch:left` | +4.87 | lasts | +2.83 | +2.68 | **New, the return.** A Crouch turn that goes over after the release (§4.1: M's lean sent 55° at tS 2.1 against the body's 50°; the moment 79 → 132 N·m by 2.35) |
+| `big:s2:w6:crouch:right` | lasts | lasts | +2.77 | +2.70 | **New, the return**, the same wave's other side |
+| `big:s1:w11:crouch:left` | lasts | lasts | lasts | +4.82 | **New (M only)**: the turn ridden on, then the pair goes over at the slow end, 4.6–4.8 s at 1.4–1.5 m/s (`tools/falls.py runs/M`) |
+| `big:s1:w6:compress:left` | +4.77 | lasts | lasts | +4.33 | **New (M only)**: 0.44 s sooner than today; braced lasted it. Not traced |
+| `big:s3:w3:crouch:left` | lasts | lasts | +4.82 (whitewater) | lasts | **New (Mb only), the slow end**: the ride from foam (3.8c's s3 w3); the lean held to the body's at the release leaves it lower at 1–2 m/s; labelled whitewater by the report's rule |
+
+- **What the new ones share:** two Crouch turns at speed that go over after the release, in both arms (the cost §4
+  traces). Mb's return removes M's other two (`s1 w11` Crouch, `s1 w6` Compress) and adds one slow-end Crouch ride.
+
+### 7.3 Rule 9, all four lines
+
+| arm | line 1 | line 2 | line 3 | line 4 | passes |
+| --- | --- | --- | --- | --- | --- |
+| M | ✗ 10 | ✓ +1.72° | ✓ 0 | ✗ Medium 16 / 14 (braced's his way) | **no** |
+| Mb | ✓ 8 | ✗ −2.93° | ✓ 0 | ✗ Medium 16 / 14 (braced's his way) | **no** |
+| the others (bench only) | ✗ | H, M-r, H-r, Hb ✓ | M-r, Hb ✓ | not run | **no** |
 
 ## 8. Controls
 
@@ -270,7 +316,10 @@ only once the stick is let go), so their H by 3.0 is the same.*
 | Tall with the switch (`M-tall`, seed 1, `none:left,none:right`, `leanMetres=moment`) against braced | **6,728 of 6,728** rows equal (`out/samerows-Mtall.out`) |
 | The online pin | `main.ts` carries `leanMetres: undefined, turnDip: undefined` beside `ankleLever` |
 
-(the switch-off full report and the byte check: filled below)
+| The switches off: the full report (`--mode full --jobs 2`, the bundles at `67dc79f1`, src the final code's) | the report's "Exit 0", 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json` in every field** (`tools/same.py`, `out/same-off.out`); 21:20–22:24 UTC, 63.0 min |
+| … its test-wave rides against `baseline-quick.json` (the quick report's 26) | **26 of 26 identical** in every field |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, built at `7a2268ef`, src the final code's) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (22:24–22:29 UTC; `byte-check.txt`) |
+| The arms' builds | every arm's run printed `leanMetres` (or `turnDip`) asked and built as requested (the `built` rows) |
 
 ## 9. For Vicente
 
@@ -318,9 +367,9 @@ only once the stick is let go), so their H by 3.0 is the same.*
    does, by giving back the turn** (Mb: 8 falls, +1.0°); with the height's lean it does not (Hb 12) (§4.2).
 6. **Half of the deep turn's gain comes after the release** (M: +0.8° by tS 2.0, +3.1° by 2.5), so a return that takes
    the moment off at the release takes the gain off too.
-7. **On the long turn (2.0 s of stick) every stance falls more, braced included** (20 / 20 / 18 of 36), most of them while
-   the stick is still held; the moment's k turns Compress +6.0° by tS 3.0 and moves falls from after the release into the
-   steer (12 / 8 against 9 / 11) (§6).
+7. **On the long turn (2.0 s of stick) every stance falls more, braced included** (20 / 20 / 18 of 36), almost
+   half of them while the stick is still held (9 of 20 in Compress); the moment's k turns Compress +6.0° by tS 3.0 and
+   moves falls from after the release into the steer (12 / 8 against 9 / 11) (§6).
 8. **The dip built in** steadies Compress on the bench (5 falls) and turns it +2.0°, but loses one slow ride inside the
    stance change, which agrees with his ride (§5).
 9. **The moment's k is 1 at the slow end** (below 5 m/s), so M and M-r keep braced's slow-end rides on the bench
@@ -339,3 +388,101 @@ only once the stick is let go), so their H by 3.0 is the same.*
    long steer (§6) beside it.
 4. **The dip**: Ruling C keeps Compress held; the built-in dip stays a diagnostic.
 5. **The 0.25 s rule's reading** (open since 3.8b): the rides at exactly 0.25 s are listed in §7.
+
+## 12. Predictions against results (registered before each run was read)
+
+| run | predicted | result | |
+| --- | --- | --- | --- |
+| `ctl-braced` | equal to 3.8a's `fix-braced` | 106,189 of 106,189 rows equal | held |
+| M, seed 1, tall | equal to braced's tall rows | 6,728 of 6,728 | held |
+| M, Compress | falls 8–12 (0–1 inside); H vs braced +1 to +4°; gap −9 to −12° | 10 (0); +3.73°; −6.1° (same rides) | held; **the gap closed further than predicted** |
+| M, Crouch | falls 6–11; H +2 to +6° | 14; +3.42° | turn held; **falls worse** |
+| M, mechanism | Compress M at tS 1.5–1.75 +5 to +12 %; e +0.5 to +1.5°; rail by 2.0 +1 to +4° | +4.0 N·m on braced's 50 (+8 %); +0.54°; +2.5° | held |
+| H, Compress | falls 10–16 (0–2 inside); H +4 to +10°; gap −4 to −10° | 13 (2); +10.56°; +0.1° | falls held; turn just over; **the gap closed** |
+| H, Crouch | falls 10–20; H +5 to +12° | 14; +6.26° | held |
+| H, mechanism | M at 1.5–1.75 +15 to +30 %; the body over its deck 1–4° more | +14.9 N·m (+30 %); +1.1 to +2.1° | held |
+| M-r | after-release falls 0–2 fewer than M; H within 1°; Crouch within 2; the ask at tS 2.1 3–6° lower | 1 more (11); +3.62°; 12; 5.7° lower at 2.0–2.25 | **falls refuted**; the rest held |
+| H-r | after-release falls 1–4 fewer than H; H within 2°; Crouch within 3; the ask 8–15° lower | the same (11); +11.49°; 14; 3° lower at 2.0–2.25, 12° at 2.25–2.5 | **falls refuted**; the ask partly |
+| Mb (addendum 2) | Compress 7–10; H within 1° of M's; Crouch 8–12, within 1.5° | 8; +1.03°; 10, +0.11° | falls held; **the turn refuted (given back)** |
+| Hb (addendum 2) | Compress 9–12, after-release 2–4 fewer than H; H within 2° of H's; Crouch 9–13, within 2° | 12, 1 fewer; +3.48°; 14, +1.24° | **refuted** but the total |
+| D | Compress 6–12; H −1 to +3°; gap −10 to −14°; the feet's load at 1.75–2.0 +30 to +120 N | 5; +2.0°; −9.1°; +99 N | falls better; the rest held |
+| braced-long | Compress 10–18, most after; tall 12–20 | 20 (9 / 11); 20 | **Compress refuted** (more falls, many inside a long steer) |
+| Mb-long (addendum 4) | Compress 16–22 (7–10 inside); H by 3.0 +0 to +4°; Crouch 16–22, −2 to +3° | 19 (12 inside); +6.0°; 20, +8.7° | totals held; **more inside, more turn** |
+| M-long (addendum 4) | Compress 18–26 (8–12 inside); H +3 to +8°; Crouch 18–26, +2 to +7° | 20 (12); +6.0°; 20, +8.6° | held but the Crouch turn |
+| Mb, full report (addendum 4) | line 4: Medium his way within 1 of braced's (2); Big Compress 6–10 | his way 2; Compress 8 | held |
+| M, full report (addendum 4) | line 4 missed on Medium as braced; Big Compress 8–12, Crouch 10–16 | missed (16 / 14); 10, 14 | held |
+
+**The prediction that failed most** was that taking the added lean out at the release (`-stick`) would remove some of the
+falls after it: it removed none. The lean asked is above the body for most of the 0.2 s whichever way the added part
+leaves.
+
+## 13. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
+
+1. **6d (the aim), a new note (3.8d):** for the same stick the balance's steady turn plans 11 % (Compress) and 20 % (the
+   tuck) less ankle torque than tall's, so less roll (38.2 / 34.1° against 42.8°) and a slower turn (48.3 / 43.1 against
+   54.2 deg/s) at 9.5 m/s, rail 0.35 rad, the full stick. Scaling the deep lean by the torque ratio gives the deep aim
+   tall's roll and yaw rate within 0.2 %.
+2. **A switch note beside it:** "`?leanMetres=moment|height|…-stick|…-body` (3.8d, off by default): while Compress or the
+   crouch is held, the lean asked × k so the deep body puts tall's moment on the board. `moment` (k 1.06–1.17 Compress,
+   1.13–1.35 tuck at 9–10.5 m/s; 1 below 5 m/s): Compress +3.7° by 2.5 s against braced, half the gap to tall, 10 balance
+   falls against 9, Crouch 14 against 6. `height` (the leg's ratio, held by the cap): Compress +10.6°, the gap closed, 13
+   falls. `-body` (the lean held to the body's at the release): Compress 8 falls, +1.0°." Described as a switch.
+3. **"What goes wrong in Compress and Crouch (measured)", a new item (3.8d):** at the release the lean asked eases down
+   from above the body for about 0.2 s; the balance keeps leaning the body in; with a larger ask the moment reaches
+   100–130 N·m, the board goes over its rail and the pair rolls over: the falls after the turn, his "After a turn".
+4. **The long turn (3.8d):** with 2.0 s of stick, braced falls 20 / 20 / 18 of 36 (tall / Compress / Crouch),
+   9 / 9 / 8 of them while the stick is still held (tS 2.1–2.7).
+5. **"What to change", option F (3.8c's "the lean asked in metres")**: tested; it turns the deep stances and costs the
+   return. The open part is the return on the board's state.
+6. **The dip (5c)**: built in as a diagnostic (`?turnDip=on`): Compress +2.0°, 5 falls, one slow ride lost inside the
+   stance change; his ride: "it does increase but also makes it more unstable because of the quick stance change".
+
+## 14. What is not done
+
+- **No arm passes rule 9.** Nothing is served; serving is the coordinator's.
+- **The return the deep turn needs is not built.** The two returns here are on the stick (`-stick`) and on the body's
+  lean (`-body`); the one the rows point to is on the board's state (keep the moment until the board is on its rail,
+  then take it off before the pair goes over). Not designed here, because it is a new controller law with its own
+  registration.
+- **The falls inside a long steer** (§6: braced 9 of 36 in Compress before tS 3.0) are measured, not traced.
+- **The arms' tall is braced's by construction**, checked on seed 1 only (`M-tall`, 6,728 rows equal) and by the unit
+  test on flat water.
+- **The quick report was not run on its own after each change.** Its 26 test-wave rides were read from the full reports
+  (the switch-off full report's 26 of 26 identical to `baseline-quick.json`), as in 3.8a–3.8c; between changes the braced
+  control and the unit tests stood in for it.
+- **How the Surfer Moves is not edited here** (§13 lists the edits).
+- **The water-physics advisor was not consulted**: no new question about the board in the water came up (the board
+  answers the moment as 3.8c measured).
+
+## 15. Where everything is
+
+- **This folder** (`docs/research/stability/lean-metres/`): `BRIEF.md`; `REGISTRATION.md` (`e29a002a` with the build;
+  addenda 1–4: his "After a turn", the `-body` return `3718d3cb`, his dip ride, the chosen arm `f235fd1e`); this README;
+  `metres-probe.ts` (3.8c's `lean-probe.ts` with the two switches in `RIDER_KEYS` and the `o` row's `mK`, `mX`, `mS`,
+  `dC`); `steady-metres.ts` (the aim per stance and the moment ratio by speed); `byte-check.txt`; `tools/`:
+  `arms.py` (the lines per stance), `mech.py` (the chain against braced), `regs.py` (a full report's regressions and line
+  4), `samerows.py`, `same.py`, `queue.py`, `full.sh`, the trace readers `one2.py`, `falls.py`, `peek.py`, and 3.8c's
+  `compare.py`, `load.py` (its cache moved to this scratch), `lines.py`, `chain.py`, `paired.py`, `report_on.py`.
+- **The code:** `src/physics/AttachedRider.ts` (`AttachedRiderOptions.leanMetres`, `turnDip`; `metresLean`; the dip in
+  `compressAsked` and `prepareBank`; `LEAN_METRES_MAX`, `TURN_DIP_RISE`; `metresProbe`), `src/physics/predictiveBalance.ts`
+  (`PredictiveController.momentRatio`), the plumbing (`RideSession.ts`, `SurfZoneSimulation.ts`, `SurfZoneRunner.ts`,
+  `PhysicalMode.leanMetresSwitch`, `main.ts`'s online pin, `scripts/stability-ride.ts`'s `RIDER_KEYS`), and
+  `src/physics/leanMetres.test.ts`.
+- **The raw rows** (`<scratch>/38d/`, `<scratch>` =
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
+  - `runs/<run>/big_s{1,2,3}.jsonl` (+ `.log`, `rides.jsonl`, `report.md`) for `M`, `H`, `Mr`, `Hr`, `Mb`, `Hb`, `D`,
+    `ctl-braced`, `M-tall` (seed 1), `braced-long`, `Mb-long`, `M-long`; `runs/braced38a` and `runs/today36z` link 3.8a's
+    rows (read only);
+  - `full-off/`, `full-Mb/`, `full-M/`: the full reports' rides, `rides.jsonl`, `report.md`; `full-*.out`, `full.log`;
+  - `bin/` (`probe.mjs` from `e29a002a` for M, H, Mr, Hr, D, the control, M-tall and braced-long; `probe2.mjs` from
+    `3718d3cb` for Mb, Hb, Mb-long, M-long; `stability-report.mjs` for the labels); `rep/` (the report's bundles at
+    `67dc79f1`); `jobs*.txt`, `queue*.log`; `out/` (every reader's output); `byte.txt`, `byte.log`; `explore/steady.mjs`.
+- **Recompute:**
+  - `cd <scratch>/38d; EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&leanMetres=moment' python3 -I <tools>/arms.py runs/M`
+    (each arm with its own switch; the long turns with `REF=<scratch>/38d/runs/braced-long END=3.0 HEND=3.0`);
+  - `WINS=1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0 python3 -I <tools>/mech.py runs/M runs/braced38a`;
+  - `python3 -I <tools>/regs.py full-M <old scratch>/38a/full-on <worktree>/docs/research/stability/baseline-full.json`;
+  - `python3 -I <tools>/samerows.py runs/ctl-braced runs/braced38a`;
+    `SCRIPTS=none:left,none:right SEEDS=1 python3 -I <tools>/samerows.py runs/M-tall runs/braced38a`;
+  - `python3 -I <tools>/same.py full-off <worktree>/docs/research/stability/baseline-full.json <worktree>/docs/research/stability/baseline-quick.json`.
+  - `<old scratch>` = `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`.

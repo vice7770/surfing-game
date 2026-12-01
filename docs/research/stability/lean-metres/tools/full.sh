@@ -10,4 +10,5 @@ cd $W
 mkdir -p $A/full-$1
 echo "$(stamp) full $1 start (jobs $2, extra '&cueLater=on&plantFloor=6$3')" | tee -a $A/full.log
 node $A/rep/stability-report.mjs --mode full --jobs $2 --extra "&cueLater=on&plantFloor=6$3" --out $A/full-$1 --baseline $W/docs/research/stability/baseline-full.json > $A/full-$1.out 2>&1
-echo "$(stamp) full $1 exit $?" | tee -a $A/full.log; touch $A/full-$1.ended
+rc=$?  # 3.8d: read before $(stamp) runs; the runs of this round logged stamp's 0, the report's own last line is the exit
+echo "$(stamp) full $1 exit $rc" | tee -a $A/full.log; touch $A/full-$1.ended
