@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
-- **Status, 2026-12-01, about 22:25 UTC (the wave track).**
+- **Status, 2026-12-01, about 22:15 UTC (the wave track).**
   - **T6 fails; the builder stopped as the brief says** (`claude/thrown-lip` `3a746351`, README `docs/research/thrown-lip/README.md`;
     the brief's local path removed in `3fc9c813`).
     - **Pass:** the face (at least 60° for 0.5 s at 96 % of 1909 stations), the ledger (exact: 0 % starved, 0 clamps, worst residual
