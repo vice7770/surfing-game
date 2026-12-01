@@ -60,3 +60,45 @@ compared.
 
 Any bar that fails. Then I stop, name the cause from the consult's §7 (starvation, the double-counted breaking energy,
 the release table) or what the run shows, and change no constant to pass.
+
+## Run 3: the case's frame from the throw (registered 2026-12-01, 22:43 UTC, before run 3)
+
+**His ruling** (about 22:40 UTC, on the advisor's addendum, `../water-physics/thrown-lip-consult.md`, "T6's frame"):
+after the lip is thrown, the drawn tube moves at the Basilisk case's own pace.
+
+**The build** (under `?thrownLip=on` only; the default game byte-identical). In `CrashCurve.prepareAnchors`, a thrown
+point on its pace (τ ≥ 0, before `jetUntil`) keeps its shift at the throw, moved by its case's own crest travel since
+then less the paced point's travel along its ray: δ(τ) = δ(τ₀) + [c(τ) − c(τ₀)] − (S(τ) − S(τ₀))·n. It is written to the
+point's kept shift (`anchorShift`), so the crash's slices, the drawing, the contact and the records all read it. No
+constant changes. Everything else is run 2's build.
+
+**Run 3's input**: run 2's exactly (the probe, the switches, Big, mid tide, calm, CPU stage 2, seed 1, 21–90 s).
+
+**The new join bar** (provisional, the coordinator's): per station, the gap between the drawn and the sea's 0.3 H face
+crossings along its ray (drawn minus sea), from the throw to touchdown. **Its change, median, at most 0.25 m**; the
+5–95 % band reported. My reader: the sea's η along the ray from the station's crest point, sampled every 0.05 m from
+−2 to +12 m; its crest the highest within ±2 m, its trough the lowest ahead of the crest; the crossing the first point
+ahead of the crest at trough + 0.3 H. The drawn one the same on the drawn surface (crest to the front landmark, the lower
+face once overturned), from the front backwards. Also reported: the sea's and the drawn crossings' pace from the throw
+to 0.8 case-s, and the step at the seam (the sea above the drawn surface at the drawn toe) at touchdown.
+
+**The advisor's predictions for option 2** (addendum §3): lip-path time median 0.93–1.03 s, 85–95 % of stations within
+0.1 s; place marginal (median 7.6–8.0 m, about 40–75 % in); tube area at stages 0.6 and 0.8 in band at 80 % or more
+(W/L and tilt uncertain); jet water 0.9–1.05 of the case's; face and ledger unchanged; neighbours about unchanged; the
+sea's face crossing back to about 4.8–5.2 m/s; the rows at 0.86–0.91 C.
+
+**My predictions:**
+- **Lip path: time passes** (median 0.92–1.00 s, at least 85 % within 0.1 s); **place fails** (median 7.2–7.9 m, under
+  60 % in): phase 1's first rows to come down are the root rows on the cavity's back wall, 0.6–0.8 m short of the case's
+  tip.
+- **Tube**: area in band at stages 0.6 and 0.8 for 70–90 % of stations. **Shape at stage 0.4 fails again** (W/L and
+  tilt): a void of about 0.005 H² there is a few centimetres across, so its diameter and tilt are set by the sampling.
+- **Jet water**: 0.85–1.05 of the case's, a pass.
+- **Face, ledger, flight, clear water**: unchanged passes. **Neighbours**: the release-time staircase stays near 87 %
+  within 0.02 s (it belongs to the clocks), so it fails the registered 90 % again.
+- **Join bar**: uncertain. With the lip off the sea's crossing ran 4.82 against the case's 4.76 m/s (the advisor), a
+  change of about 0.05 m over the open time; T6's landings push the sea's face, so I expect 0.1–0.4 m, median, and
+  the sea's crossing at 4.9–5.4 m/s. The seam step at touchdown 0.05–0.2 m.
+- **Cost**: unchanged, about 0.3 ms a step for the thrown lip.
+
+**What stops me**: as before. Any registered bar that fails; then I diagnose and change no constant.
