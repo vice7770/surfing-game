@@ -4,6 +4,36 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 23:30 UTC (the surfer track).**
+  - **3.8d is reviewed: no arm passes rule 9, and nothing is served.**
+    - The evidence is `claude/lean-metres` `ed6e1082`.
+    - My review is its README §16 (`91cdb462`, then `a5f71279`), with my readers in `review/`.
+    - The consult-log entry is `claude/the-record` `341203ec`.
+    - **The aim asks the deep stances for less.** For the same stick, the balance's steady turn holds 11 % (Compress)
+      and 20 % (the tuck) less ankle torque than tall's.
+    - **`?leanMetres=moment` (M) is a trade.** Compress turns +3.7° against braced by tS 2.5 (21 of 22 rides), half its
+      gap to tall. It has 10 balance falls against 9, and Crouch 14 against 6. The Big set has 61 balance falls,
+      against braced's 52 and today's 77.
+    - **`height` (H)** closes the gap (+10.6°), with 13 and 14 falls. **`-body` (Mb)** gets 8 falls by giving back the
+      turn (+1.0°).
+    - **The long turn** (2 s of stick): braced falls 20 / 20 / 18 of 36, about half while the stick is still held.
+    - **My correction (§16.3):** the falls after the turn are decided by the board's state at the release, not by the
+      lean asked staying above the body. In the deep stances, the moment at 70 N·m or more with the roll at 25° or more
+      at tS 2.0 falls 4 of 4 (braced), 11 of 11 (M), 10 of 11 (Mb) and 16 of 19 (H). Below both, it falls 1 of 36,
+      1 of 26, 0 of 19 and 0 of 21. On the rides below 25°, M's extra turn stays (+3.0°).
+    - **Line 3** is read on every ride from now on, as the handoff words it. Both arms miss it on Crouch turns.
+  - **3.8e is running: keep the deep turn's extra lean, and stop the board before the edge.**
+    - It was dispatched at about 23:20 UTC under rule 8, with the brief at `claude/roll-edge` `48c8a9e2` (from
+      `a5f71279`), in the worktree `.claude/worktrees/roll-edge`. Opus runs it at high effort.
+    - The consult-log entry is `4c7c004b`.
+    - **The design:** while a deep stance and the stick are held, the lean asked stops pushing once the board nears
+      the edge. The arms are E-M, E-H, E-braced and a margin arm.
+    - Its raw rows go in `<new scratch>/38e/`.
+  - **His rulings are unchanged:** the ankle by height; the 0.25 s reading; braced as a default; the damping's size. A
+    feel ride of M (`?legTwist=braced&leanMetres=moment`, not passing) is his to ask for.
+  - **The page is version 26.**
+  - **Ports:** 5184 (braced) and 5185 (D1) stay up for his rides.
+  - **`<new scratch>`** is `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`.
 - **Status, 2026-12-01, about 23:15 UTC (the wave track).**
   - **T6 runs 3 and 4 (the case's pace after the throw) fail; the builder stopped** (`claude/thrown-lip` `a4fd3a56`). The frame holds
     (the drawn crest is 1.02× the case's). Recomputed by me from run 4's JSON:
