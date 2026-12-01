@@ -89,7 +89,7 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
 
 ## Threads to pick up
 
-- **The thrown lip on the live pool sea** (the owner's direction, 2026-11-30; planned, not started).
+- **The thrown lip on the live pool sea** (the owner's direction, 2026-11-30; reopened 2026-12-01, branch `claude/thrown-lip`).
   - **What he asked for:** "a dynamic alternative to tube placemenent of the Basilisk approach ... When the wave reachs its curl stage, the particle or other library is added to the existing wave and with a func calculates its trajectory to simulate a wave tube", drawn as water.
   - **Site:** the wave pool only ("is more stable"). No Canyon, and no other beach.
   - **What it is:** prototype D ([D-report.md](notes/round7-wave-methods/D-report.md), 2026-10-01) run on the live sea. That is route D4 and test T6 of the [2026-11-12 ranking](../wave-strategy-alternatives/README.md).
@@ -116,8 +116,14 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
       - cost measured on the M4 Pro, with 2 ms as the target.
     - **Staircase run:** if the pool can take an oblique feed (the 11-12 plan's T3 used two directions 15° apart), add one.
     - **After it passes:** a URL switch, off by default, with the default byte-identical. Then the owner's ride; no wave round ships without it.
-  - **His calls still open:** whether a measured launch rule counts as physics, and when to run the test. The wave track is parked, and he has put the movement first since 2026-11-17.
-  - **Done so far:** nothing is built. The advisor consult and the code map for this thread were stopped on 2026-11-30 to save usage. Restart them from the study's notes if they are needed.
+  - **His calls, answered on 2026-12-01 (about 19:55 UTC), through the coordinator's questions:**
+    - **When:** now. He asked "can we start on the previous wave work we discussed" and chose "Thrown lip (the tube)" over the waves' speed. The wave track is open again, beside the surfer track.
+    - **The launch rule:** "Yes, measured (Recommended)". The question was whether the lip may leave the crest at the speed measured in real breaking waves (about the crest's own speed) although our sea's crest water moves at a third to a half of that. The option's terms:
+      - the speed comes from the Basilisk cases and published measurements (about 1.0–1.2 C);
+      - the lip's water and momentum are taken out of the sea, so nothing is created;
+      - gravity stays 9.81;
+      - any other force is a named real force with its reaction, like the swept barrel's Basilisk shapes.
+  - **Done so far:** nothing is built. On 2026-12-01 the coordinator restarted the advisor consult and the code map on `claude/thrown-lip`, from `884cbe14`.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
