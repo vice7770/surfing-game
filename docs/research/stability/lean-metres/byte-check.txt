@@ -1,0 +1,7 @@
+byte start 22:24:06 at 7a2268ef
+byte exit 0 22:28:48
+spun up on the CPU in 32.2 s; kept in /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38d/state-byte.bin
+canyon medium, 64 components, 400 × 451 = 180400 cells, render 401 × 511, solver t 22.000
+ms p50/p95 over 3600 steps: breaking 0.94/1.06, roller 0.51/0.63, front 0.00/0.00, lip 0.02/0.02, foam 1.80/2.01, airSources 0.04/0.06, aeration 0.86/0.99, contact 0.00/0.00, board 0.50/0.71, bubbles 0.12/0.15, spray 0.22/0.31, sounds 0.00/0.00, snapshotFields 3.06/3.32, snapshot 3.47/3.77, summary 0.29/0.35
+  CPU stages per step (step − water + snapshot + summary): 9.01/9.85; water (CPU solver, not timed on the device) 57.3
+  hashes: snapshots a367d938f15fa934, state 9e5831f80e38abd9

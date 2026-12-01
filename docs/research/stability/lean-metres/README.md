@@ -229,9 +229,31 @@ again. Compress only; the same bench (§2). `out/arms-D.out`, `out/mech-D.out`.*
 
 *The same bench with `TURN_FOR=2.0`, `HOLD=6`: the stick ±1 from tS 1.0 to 3.0. Inside the steer: fellAt ≤ 3.0; after
 the release: later. H by tS 3.0. Reference `braced-long` (every script, this round's probe). Reader `tools/arms.py` with
-`REF=runs/braced-long END=3.0 HEND=3.0`; outputs `out/arms-braced-long.out`, `out/arms-Mb-long.out`, `out/arms-M-long.out`.*
+`REF=runs/braced-long END=3.0 HEND=3.0`; outputs `out/arms-braced-long.out`, `out/arms-Mb-long.out`, `out/arms-M-long.out`.
+Mb rode it as the chosen arm (addendum 4), M beside it. Until tS 3.0 the two are the same ride (the `-body` part acts
+only once the stick is let go), so their H by 3.0 is the same.*
 
-(filled below)
+| run | stance | balance falls (in / after) | H by 3.0 vs braced-long (pairs; up/down) | H by 3.0, all up: run / braced-long (n) | gap to braced-long's tall, same rides: run / braced-long (n) |
+| --- | --- | --- | --- | --- | --- |
+| braced-long | tall | 20 (9 / 11) | — | 58.9 (15) | — |
+| braced-long | Compress | 20 (9 / 11) | — | 35.0 (16) | −21.1 (14) |
+| braced-long | Crouch | 18 (8 / 10) | — | 21.7 (17) | −20.3 (14) |
+| M-long | Compress | 20 (**12** / 8) | **+6.0** (13; 12/1) | 33.0 (13) | +0.2 / −17.2 (11) |
+| M-long | Crouch | 20 (**13** / 7) | +8.6 (12; 7/5) | 25.0 (12) | +1.8 / −17.4 (9) |
+| Mb-long | Compress | 19 (**12** / 7) | +6.0 (13; 12/1) | 33.0 (13) | +0.2 / −17.2 (11) |
+| Mb-long | Crouch | 20 (**13** / 7) | +8.7 (12; 7/5) | 25.1 (12) | +1.8 / −17.4 (9) |
+
+*Balance-fall times (s), Compress: braced-long 2.13–2.68 (9), then 3.17–5.32 (11); M-long 2.10–2.98 (12), then
+3.17–3.38 (7) and 4.02; Mb-long the same 12, then 3.22–3.38 (6) and 4.20.*
+
+- **The long turn falls more for every stance, braced included**: tall 20 of 36, Compress 20, Crouch 18 (the 1 s bench:
+  13, 9, 6). Most of the long turn's falls come between tS 2.1 and 2.7, while the stick is still held: on the long turn
+  the steer itself goes over, as his recording did ("wiped out" about 1 s after the turn, the board far over).
+- **The moment's k turns the long turn more** (Compress +6.0° by 3.0, 12 of 13 rides up; Crouch +8.6°) and moves the
+  falls into the steer: Compress 12 inside against 9, 8 after against 11. The gap to tall on the rides still up closes
+  (+0.2° against −17.2°), but on 11 rides of 36: the survivors.
+- **`-body` takes one fall off after the release** (Compress 7 against M's 8) on the long turn. It does not touch the
+  falls inside a long steer.
 
 ## 7. The full reports (line 4) and the regressions
 
@@ -249,3 +271,71 @@ the release: later. H by tS 3.0. Reference `braced-long` (every script, this rou
 | The online pin | `main.ts` carries `leanMetres: undefined, turnDip: undefined` beside `ankleLever` |
 
 (the switch-off full report and the byte check: filled below)
+
+## 9. For Vicente
+
+- **What I changed.** When you hold Compress or Crouch and steer, the balance now asks for more lean (only behind a
+  switch). The amount is set so the low body pushes the board as hard as standing tall does for the same stick.
+- **Why.** I found that the balance itself plans a weaker turn for the low stances: about 11 % less push on the board in
+  Compress and 20 % less in Crouch, for the same stick. Asking about 12 % (Compress) or 23 % (Crouch) more lean fixes
+  that plan.
+- **What it does to the turn.** It works. Compress turns about 4° more by 2.5 s, on 21 of 22 rides, and half of its gap
+  to standing tall goes away. Asking even more lean (about 1.5 times, as 3.8c suggested) turns Compress about 11° more
+  and closes the gap to tall completely.
+- **What it costs.** More falls just after the turn, when you let go of the stick: Compress 10 instead of 9 with the
+  small ask, 13 with the big one; Crouch 14 instead of 6. This is the same place where your wobble and your fall came.
+- **Why it falls there.** When you let go of the stick, the balance's lean target comes down slowly, and for about a
+  fifth of a second it is still above the body. So the balance keeps pushing the body into the turn. The board goes
+  over its rail and the surfer and the board roll over together.
+- **What I tried for that.** (1) Take the extra lean away first: no change. (2) Never ask for more lean than the body
+  already has once you let go: Compress falls 8 instead of 9, but then it turns only 1° more than now. The turn after
+  you let go is lost with it.
+- **The long turn, like your ride (2 s of stick).** Every version falls more on a long turn, including the one you ride
+  now (20 of 36 in Compress). With the extra lean, Compress turns 6° more by 3 s and falls the same number of times, but
+  more of the falls come while still turning.
+- **The dip built into Compress** (let go for a quarter of a second when you start to steer): on the bench it turns 2°
+  more and falls less (5 instead of 9), but one slow ride in the foam fell during the stance change. You felt the same
+  thing by hand. It is only a test; I do not offer it.
+- **Nothing passes your four tests.** Two of the designs come close in different ways: one turns more and falls once more
+  (line 1 missed by one); one falls less but does not turn more (line 2 missed).
+- **Your decisions** are in §11.
+
+## 10. Findings
+
+1. **The balance's aim plans less moment for the deep stances.** At the stick's full lean its steady turn holds 11 %
+   (Compress) and 20 % (the tuck) less ankle torque than tall's, so less roll and a slower turn (§1.1). Scaling the deep
+   lean by the torque ratio gives the deep aim tall's roll and yaw rate within 0.2 %: in the aim, the moment and the
+   metres are one target.
+2. **The moment's k works through the chain.** Compress: the lean asked +5–7°, e +0.5–0.9°, cPA +5–8 mm, M +4–8 N·m,
+   the rail +1–5°, H +3.7° (21 of 22 up), the gap to tall on the same rides −12.8 → −6.1° (§1.3, §2.2). No turn the
+   wrong way first (the heading at tS 1.25–1.5 within 0.1°).
+3. **The height's k closes the gap** (Compress +10.6°, gap +0.1° on the same rides), its lean held by the speed's cap at
+   64–69° (§2.2).
+4. **The cost is after the release.** Every arm that turns more falls more after the stick is let go, and the tuck most
+   (Crouch 14 against 6 in M and H). The lean asked eases down from above the body for about 0.2 s; the balance keeps
+   leaning the body in; the moment reaches 100–130 N·m and the board goes over its rail with the body (§4.1).
+5. **Taking the added lean out first does not help** (M-r 11, H-r 13). **Holding the lean to the body's at the release
+   does, by giving back the turn** (Mb: 8 falls, +1.0°); with the height's lean it does not (Hb 12) (§4.2).
+6. **Half of the deep turn's gain comes after the release** (M: +0.8° by tS 2.0, +3.1° by 2.5), so a return that takes
+   the moment off at the release takes the gain off too.
+7. **On the long turn (2.0 s of stick) every stance falls more, braced included** (20 / 20 / 18 of 36), most of them while
+   the stick is still held; the moment's k turns Compress +6.0° by tS 3.0 and moves falls from after the release into the
+   steer (12 / 8 against 9 / 11) (§6).
+8. **The dip built in** steadies Compress on the bench (5 falls) and turns it +2.0°, but loses one slow ride inside the
+   stance change, which agrees with his ride (§5).
+9. **The moment's k is 1 at the slow end** (below 5 m/s), so M and M-r keep braced's slow-end rides on the bench
+   (Big s3 w3); H, H-r, Mb and Hb lose its Crouch-left ride in the foam (§3).
+
+## 11. What is his to decide
+
+1. **Whether the deep stances should be asked for the lean in metres at all** (rule 10: the balance may shape the lean).
+   The moment's k (`?leanMetres=moment`) is a turn he could feel: +3.7° in Compress, half the gap to tall. It is a trade
+   (10 falls against 9, Crouch 14 against 6) and does not pass rule 9.
+2. **Whether to ride an arm for feel**, each labelled as not passing: `?legTwist=braced&leanMetres=moment` (a sharper
+   Compress, a less steady Crouch), or `…&leanMetres=height` (the gap to tall closed, falls after the turn). Serving is
+   the coordinator's; nothing was served.
+3. **Whether the next round designs the return on the board's state** (keep the moment until the board is on its rail,
+   then take it off before the pair goes over), §4.2. That is a controller round under rule 10, with the falls inside a
+   long steer (§6) beside it.
+4. **The dip**: Ruling C keeps Compress held; the built-in dip stays a diagnostic.
+5. **The 0.25 s rule's reading** (open since 3.8b): the rides at exactly 0.25 s are listed in §7.
