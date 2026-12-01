@@ -1,0 +1,175 @@
+# The thrown lip on the live pool sea: the advisor's consult (2026-12-01)
+
+Asked by the coordinator for the owner's thread "The thrown lip on the live pool sea" (ONBOARDING.md), after his ruling "Yes, measured (Recommended)". Wave pool only.
+Branch `claude/thrown-lip` at 4c4b983a (main 1a29a6c7 plus the Rapier study). No game code was changed.
+Tags: [M] measured here or in our runs, [C] read in the code, [S] sourced and opened, [KB] the knowledge base, [R] reasoned, [P] provisional.
+
+## The answers, one line each
+
+1. **The fall.** No force is missing from the flight. Water that has left the root falls at g. What falls slower is water still held in the crest's root, by the crest's own pressure gradient (0.39–0.5 g at a steep crest). Model that hold by when each row is released, not by a force on flying points. The 0.58–0.71 g figure is a fit to the tip landmark, which is not a piece of water.
+2. **The face.** A lip thrown at 1.0–1.2 C from our 13–18° face lands 0.3–0.5 m ahead of its crest about 0.3 s after release. It makes no tube. The face is gentle because the Kennedy breaking onset fires at 23° on the pool and then holds the face down. The grid, the shallow-water switch and the reef are not the cause. No sourced closure goes steeper. The only source of a 60–90° face and a raised root is the Basilisk case.
+3. **The launch.** Rows of points are released per crest station, on the station's own clock. Each row takes its water and its whole momentum from the sea. The extra speed over the sea's crest water comes from a named force, the jet's thrust, and its reaction lands on the crest's water column. White starts only at touchdown.
+4. **The rider.** Yes, today's inelastic exchange carries over as it is. Two inputs need changing: the struck mass, and the sheet patch that is offered.
+5. **The bars.** Most stand. Four are re-specified so that they measure water, not landmarks. Three are added. The staircase run comes free, because the default pool crest is already oblique to the grid.
+6. **The owner's call.** T6 can pass only as a hybrid: the case's face and root for the last 1.6 s, and the lip thrown live from that root. Whether that is still his "dynamic alternative" is his decision.
+
+## 1. The fall
+
+**The tip landmark is not water** [M]. Fitted over the open time, the tip landmark of the four pool cases "falls" at −0.59 g (`big`, L13), −0.04 g (straight small, L13), +0.62 g (knee big, L14) and −0.12 g (knee-face big, L14). A sign change is not a force. The landmark is the forward-most point and slides along the surface, so its vertical motion is not material. The library table's 0.58–0.71 g (`barrel-library.md`, "The contact") is the same kind of fit.
+
+**The water at the throw is rising** [M]. In the cases' velocity files (`pool-tube-flow/data`), the water at the tip rises at +0.9 to +1.8 m/s when the face goes vertical. It moves forward at 0.81–0.99 C. Our `PlungingLip.launch` sets vy = 0 (`src/wave/PlungingLip.ts:733`) [C]. Suppose a point leaves rising at 1.0–1.8 m/s and drops 2 m under g. Read as √(2Δy/a) from the throw, that path gives a = 0.57–0.73 g [R]. That alone reproduces the old figure.
+
+**Re-flying the cases at g** [M]. Points were launched from the case's own tip, at the case's own water velocity, under 9.81 m/s². Their landings were compared with the case's touchdown, measured relative to the crest at the throw:
+
+| Case (pool bed) | Open time | Launched at the throw | Launched after the hold |
+|---|---|---|---|
+| `big`, straight, L13 (the ref-size game case) | 0.98 s | lands 0.32–0.37 s early, 2.9–3.1 m short | from 0.36 s on: 0.00–0.10 s early, 0.2–0.6 m off |
+| knee big, L14 (the default bed) | 1.66 s | from 0.2–0.6 s: 1.0–1.2 s early, 4–6 m short | from 1.22–1.42 s: 0.15–0.22 s early, under 0.6 m off |
+| knee-face big, L14 | 1.54 s | 0.7–1.0 s early, 4.4–6 m short | from 1.12–1.30 s: 0.10–0.22 s early, 0.1–0.5 m short |
+| straight small, L13 | 1.49 s | 0.9–1.0 s early, about 7 m short | from 1.12–1.30 s: 0.05–0.25 s off, 0.8–2.6 m off |
+
+- After its hold, the water flies at g to within a few frames of the case [M]. The strong plunger holds its root for about 0.3 s, the three weaker ones for 1.1–1.3 s [M].
+- Method: velocities 1.5 cells under the surface; landing on the case's lower face (throat to front); frames every 0.025 √(h0/g). These are rough [M]. The few launches that never met the face are dropped.
+
+**The force that holds the root** [S]. At the crest of the almost-highest wave, a particle's vertical acceleration is 0.388 g. In the far field it tends to ½ g, the Stokes corner flow ([Longuet-Higgins & Fox 1977](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/theory-of-the-almosthighest-wave-the-inner-solution/F0B47A76B016D439AEAE76E02C70D076)). The free surface stays at air pressure, but in a thick crest the pressure rises steeply just below it. That pressure gradient carries part of the water's weight. Its reaction pushes down and back on the wave body. In a thin sheet both faces are at air pressure, so the water falls freely. [Chang & Liu 1998](https://researchoutput.ncku.edu.tw/zh/publications/velocity-acceleration-and-vorticity-under-a-breaking-wave/) measured the overturning jet entering the water at 1.1 g, 88° downward (lab, H 14.5 cm, depth 20 cm).
+
+**Surface tension is in the cases, not in the sea** [S][R]. The cases run at Bond number 1000, which makes σ about 200 N/m at h0 = 4.5 m, against 0.073 N/m for sea water. The [Taylor–Culick](https://en.wikipedia.org/wiki/Taylor%E2%80%93Culick_speed) speed √(2σ/ρh) at which a free rim pulls back is then 2.1–3.2 m/s for a 4–9 cm tip. For sea water it is about 0.04 m/s. So the cases' lips are thick and fall short. The Bo 4000 rerun threw 12–24 % further [KB, `pool-lip-and-flow-2026-11-13.md` §1]. This force is real but a modelling choice, so do not add it. Correct the yardstick instead (§6).
+
+**How to model it** [R]:
+- Flying points feel g = 9.81 and nothing else. Air drag on a 5 cm sheet at 6 m/s is about 4 % of its weight, and it would push on air that we do not track. Leave it out.
+- The hold is the release schedule. Each row leaves the root at the time, place and velocity the case gives, scaled by Froude to the station's height. Its w is rising early and falling late.
+- Until release, a row's water is sea water and stays in the sea's ledger. Its weight is the sea's hydrostatic load, so the hold's reaction is already in the sea [R].
+- Vertical momentum is not tracked in a depth-averaged sea, so a launch's w has its reaction on the bed. The ledger is exact for mass and horizontal momentum only. Say so in the bar.
+
+## 2. The face
+
+**Why a gentle face gives no tube** [R]. In the wave's frame, a lip launched at u_L moves forward at (u_L − C). Over a flight of 0.65–0.85 s (a 2 m drop, w0 between 0 and +1.8 m/s), the ruled 1.0–1.2 C gives a reach of 0–0.2 C·t, which is 0–1.4 m at C = 6–8 m/s. To land beyond the foot of a face of angle θ, it needs H / tan θ. On an 18° face that is 6.2 m, four to eight times the reach. Worked through, the point meets an 18° face 0.34–0.50 m ahead and 0.11–0.16 m below its crest, 0.28–0.31 s after release. The cavity is about 0.01 H², against the case's 0.05–0.16 H² at the same stage. To land at the trough, the face must be at least 55–68° (tan θ ≥ H/reach). That is the cases' 64–90°, and it is why T6's 60° bar is right.
+
+**What caps our face: measured on the live pool** [M]. Probe: `?poolSize=ref` with the owner's ride switches, Big swell, mid tide, calm, CPU stage 2, 1 m cells, 21–75 s, the reef's barrel section (s 40–200 m). There were 325 fresh Kennedy onsets.
+
+| | Median (5–95 %, max) |
+|---|---|
+| Face at the onset cell | **23.4°** (18.3–27.7, 28.5) |
+| Kennedy's slope there, atan(0.65 √(g d) / c) | **23.0°** (17.7–27.6, 28.5) |
+| Steepest face in the column in the 2 s before onset | 24.7° (19.1–27.7, **28.7**) |
+| Steepest rising face in the 1 s after onset | 25.9° (20.5–30.3, 32.8) |
+| Breaking cells, all steps | 15° (p99 28°, p99.9 31°) |
+| Still depth at onset; crest η/d | 1.71 m (1.00–2.00); 0.56 (0.37–0.72) |
+| Crest still dispersive at onset | 279 of 325 |
+
+- **The cause is the breaking closure.** In a travelling face the rise rate is c·tan θ, so Kennedy's onset, dη/dt > 0.65 √(g d), is a slope limit. It fires at 23°, exactly where the face is, and nothing steeper exists before it. The eddy viscosity then holds the face at 15–28° (`src/wave/BoussinesqSolver.ts:520-525`; `BREAKING_ONSET.pool = 0.65`, `src/wave/SurfZoneSimulation.ts:1164`) [C][M]. This confirms the knowledge base's inference in `breaking.md` ("the face clamp").
+- **Not the shallow-water switch.** The crest is still dispersive at 86 % of onsets, at η/d 0.56 against the switch's 0.8 [M].
+- **Not the grid.** A 23° face of 2 m spans 4–5 cells, which is resolved. A slope limit does not change with the cell size [R]. So 0.5 m cells (D1) would not lift it.
+- **Not the reef.** The cases on the same beds reach 64–90° [KB, ruling 17].
+- **Not a constant we can turn.** 0.65 is already Kennedy's value and the top of the range we use. FUNWAVE notes that later work (Choi et al. 2018) sets the onset *lower*, not higher ([FUNWAVE docs](https://fengyanshi.github.io/build/html/wavebreaking.html)) [S]. A higher onset is a hidden rule.
+
+**The physical ways to a steep face at the throw, cheapest first** [R]:
+
+| Way | Reaches 60°? | Cost | Rule status |
+|---|---|---|---|
+| F1. The case's face and root over the last ~1.6 s, swept along the crest (built: `tubeForm=early`, C2 `?wave=library`) | Yes on the swept surface. On the 1 m nodes C2 holds 47° at −0.75…−0.25 τ and 54° at the throw (the bridge caps the nodes at 50°) [KB, c2-step5e §4] | As today | Sourced shape, like the swept barrel |
+| F2. A displaced root driven by the case's surface velocities, per station (prototype D with a measured rule) | Possibly. D reached 65° with tuned steepening [KB] | 10–20 days | Sourced kinematics; tangling risk |
+| F3. The streamline (Bernoulli) rule on our own crest | No. Our crest stands about 0.95 m above still water at onset; u = C − √(C² − 2gη) gives about 0.3 C there | Small | Physical, but our crest is too low |
+| F4. 0.5 m cells (D1) | No: the onset slope is the same | About 8× in the zone | Physical |
+| F5. Switching Kennedy off over the throw | No. The crest goes hydrostatic at 0.8 d and becomes a bore smeared over 2–3 cells, which is 35–40° at 2 m [R] | Small | Unsourced, and the energy is not lost |
+| F6. A layered or 2D slice solver | Yes in principle | 5–15× or seconds a step [KB] | Physical; out of budget |
+
+**May the sheet's root form the cavity's back wall?** Yes, physically. In a real plunger the back wall is the overturning face, and its water streams up into the jet [R]. But the root is held by the crest's pressure, not flying. A ballistic root falls 0.3–1.2 s early (table above). So the root may form the back wall only if its shape and motion come from the case (F1 or F2), with its water left in the sea's ledger until each row is released. Ballistic points cannot hold a vertical wall.
+
+## 3. The launch (the T6 design)
+
+- **Stations, not columns.** Space stations every 0.5 m along the sub-cell crest line (`crestLine=top`, `src/wave/barrel/BreakingFront.ts:468`). Fit each station's clock along the front with the slice clock's 2 m biweight (`CLOCK.smoothing`, `src/wave/barrel/sliceClock.ts:13`). One throw per 1 m column is the staircase: ruling 17 measured the middle of three neighbours 0.47 m off their line (`SweptCrash.ts` pace) [KB].
+- **Onset per station.** The swept barrel's throw (τ = 0 at the station), where `breakerForm` says jet: the local ξ, with the submerged-crest rule (`src/wave/CrestKinematics.ts:28-31`) [C]. Along the ray the pool's face is 1:21.6, so ξ ≈ 0.4, the plunging/spilling boundary. Square to the reef it is 1:9.5, which gives ξ ≈ 0.9 [R]. This is why the knee cases hold their root for so long.
+- **Speed.** Read it from the case per row, scaled by Froude. At the throw the tip water moves at 0.81–0.99 C, rising at +0.9 to +1.8 m/s. Late rows move at 1.0–1.6 C, falling [M]. The median is near 1.0–1.1 C, which is the ruled range. Chang & Liu's 1.68 C peak is the same late tip [S].
+- **Thickness and water.** Thickness is not set. It comes out of each row's water and the sheet's stretching. Yardsticks [KB, `pool-lip-and-flow-2026-11-13.md`]:
+  - the tip is 4 cm, capillary-limited in the cases;
+  - mid-sheet is 0.045–0.046 H at 0.1 s (L13 and L14), which is the "0.045 H" of the brief;
+  - jet water at the last open frame is 0.185 H² (L13, Bo 1000) and 0.158 H² (L14, Bo 4000).
+- **The release table** (new, offline, no game code). For each case, frame by frame from the face going vertical to touchdown, list:
+  - the water added to the jet beyond its root (lip_lib's jet area);
+  - the root's place;
+  - the water velocity there (the velocity files).
+  Scale the table by Froude per station. This is the measured rule.
+- **Water out of the sea.** Each row is taken by `drawFromCrest` (`src/wave/PlungingLip.ts:616-679`), from the cells round the station (bilinear, then outward along its ray). The cap is at most `SOURCE_SHARE` of each cell. Count starved water, and require it to be under 5 % (§6).
+- **Momentum out of the sea, with the reaction placed.** Today the momentum the rings' forward flow cannot give is only counted (`momentumClamps`, `unplacedMomentum`, `src/wave/PlungingLip.ts:674-675`). Under the ruling that would create momentum.
+  - Take the whole V·u_L. First take the rings' forward flow, as now.
+  - Take the remainder as the reaction of a named force: the jet's thrust, ṁ(u_L − u_sea). It is the crest's pressure pushing the jet forward and the crest's water column back.
+  - Place it on the cells within ±H of the station along its ray, by depth, over that row's release step.
+  - Widen the band rather than reverse a cell's flow. Thin reversed cells are where the solver blows up (`solver-stability.md`) [KB].
+  - Size, at H = 2 m [R]: about 1,200 N·s per 0.5 m station per throw. Spread over about 5 t of crest water, that slows it by about 0.2 m/s.
+- **Energy.** A launch faster than the water it comes from adds kinetic energy: about +6 kJ per metre of crest at H = 2 m. A 2 m bore dissipates about 60 kW per metre [R, order of magnitude]. The gain is about a tenth of a second's breaking loss, which is where the real energy comes from. Report it at every launch; do not gate on it [P].
+- **Touchdown.** Landing follows today's path (`land`, `deposit`, `src/wave/PlungingLip.ts:1224-1310`):
+  - Water and horizontal momentum go to the landing cells, spread along the travel.
+  - Vertical momentum goes to turbulence.
+  - 30 % splashes up (provisional), and the plunge zone holds shallow water.
+  - The void closes and traps the air between the sheet and the face (as `setSweptVoid`).
+  - A row turns white where and when it lands (ruling 36, decision 3), never by age in the air. `LipSheetMesh` whitens by age today (`FOAM_AGE`, `src/scene/LipSheetMesh.ts:15`), and that must not apply to this sheet.
+
+## 4. The rider
+
+- **The exchange is unchanged** [C]. `resolveLipContact` (`src/physics/AttachedRider.ts:3289-3333`) gives the body an impulse along the contact normal. The parcel takes −J. The body's Δv is capped. `forEachContactNear` hands the change back to the vertices by weight (`src/wave/PlungingLip.ts:1110-1165`). All of it is float64, in the worker, in the same step: `SurfZoneRunner.afterWater` strikes after `session.step` (`src/wave/SurfZoneRunner.ts:753-783`).
+- **The sheet must offer what is drawn.** Offer the drawn triangles (rows × stations), each with a stable id (row, station), barycentric velocity, and the weights back to its three vertices. Today's offer is links between strip parcels, one per 1 m column, and that is not what a station sheet draws.
+- **The struck mass.** Today it is 5 % of a parcel, `LIP_CONTACT_FRACTION` (provisional, `src/physics/DetachedSurfer.ts:145`). For a sheet, use the water the part intercepts: ρ × local thickness × the part's projected area, capped by the patch's own water [R]. A 0.1 m sheet on a torso of 0.15 m² is 15 kg. At 6 m/s that is about 90 N·s, inside the 9–440 N·s band (central 100) of the Rapier study §4 [KB].
+- **Dedupe.** `struckBy` clears only at the mount (`src/physics/AttachedRider.ts:2892`). With stable patch ids each patch strikes once, which is right for a curtain passing through.
+- **One water.** The drawn sheet is float32 in the snapshot and the contact is float64. That is under 0.04 mm apart at 300 m [R]. At the pool today the lip's strikes are off, because the swept contact owns the curl (`src/wave/SurfZoneRunner.ts:781-783`). Under the switch, the thrown sheet must own the falling lip and the swept contact only the root and face, so nothing strikes twice.
+
+## 5. The code map
+
+| Part | Where |
+|---|---|
+| The pool's live sea | `src/wave/pool.ts:411` (`POOL_STRAIGHT`), `:534` (`POOL_REF`); config `surfZoneConfigFor` and `poolRefConfig` (`src/game/PhysicalMode.ts:412`) |
+| Breaking (the face cap) | `src/wave/BoussinesqSolver.ts:486-531` (Kennedy), `:11` (switch 0.8), `:32` (plunge zone); `src/wave/SurfZoneSimulation.ts:1164` |
+| `breakerForm`, crest motion | `src/wave/CrestKinematics.ts:28-31`, `:64-88` |
+| Throws today | `SurfZoneSimulation.throwLip` (`:2671`); at swept spots it returns at `:2673`, and the barrel throws on its own clock (`src/wave/barrel/SweptCrash.ts`, `BreakingFront.ts`) |
+| Stations and clocks | `src/wave/barrel/BreakingFront.ts` (`crestLine`), `sliceClock.ts` (`CLOCK`), `faceAnchor.ts` |
+| The case face and root (F1) | `src/wave/barrel/sweptLoft.ts`, `tubeSeam.ts`, `sweptContact.ts`; `src/wave/library/` (C2) |
+| The ledger | `PlungingLip.drawFromCrest` (`src/wave/PlungingLip.ts:616`), `launch` (`:687`), `step` (`:944`), `land` (`:1224`), `deposit` (`:1294`), `setSweptVoid` (`:815`), `exportState` (`:538`) |
+| Drawing | `src/scene/LipSheetMesh.ts:40` (`buildLipSheet`), `src/scene/water/richLip.ts`, `PhysicalMode.lipSheet` (`:1576`); snapshot `LIP_STRIDE` (`src/wave/SurfZoneRunner.ts:45`) |
+| The rider | `AttachedRider.strikeBy` / `resolveLipContact` (`src/physics/AttachedRider.ts:3280-3333`), `DetachedSurfer.strikeBy` (`:595`), `LIP_CONTACT` (`:173`), `RideSession.strike` (`src/physics/RideSession.ts:643`) |
+| T6 harness | A probe like `wave-strategy-alternatives/c2-step5e-face.ts`, bundled with rolldown and run in node. Build: `physicalSettingsFor('pool', {swell:'big', waves:'barrel'})`, `surfZoneConfigFor`, `new SurfZoneSimulation(config, 'spun-up', barrel)`, with `location.search` = the owner's ride switches plus the new switch. This consult's face probe spun up in 26 s and ran 54 s of sea in 2.7 min, in one process on a shared machine [M] |
+| Yardsticks | `pool-tube-runs/data` (`big` and small, L13), `pool-tube-runs-bo4k/data` (`big`, L14, Bo 4000), `pool-tube-runs-2/data` (knee and knee-face, L14), `pool-tube-flow/data` (velocities); tools `pool-lip-and-flow-2026-11-13/tools/lip_lib.py` (`stage`) and `velocity_look.py` |
+
+The default 1.8 m Barrel draws the Canyon's a38 (`DEFAULT_POOL_TUBE_CASE`, `src/wave/barrel/barrelLibrary.ts:73`). At `?poolSize=ref` it draws `big` [C]. So T6 runs at ref, against `big`.
+
+## 6. The T6 bars
+
+| Bar | Was | Now | Why |
+|---|---|---|---|
+| Lip path | within 0.1 s and 0.3 m | Each station's touchdown time within 0.1 s of the case's. Its landing place, relative to the crest at the throw, within 0.3 m of the Bo 4000 L14 `big`, or up to 25 % of the reach beyond the Bo 1000 case | The tip landmark is not water; Bo 1000 lips fall short [M][KB] |
+| Face | ≥ 60° for 0.5 s | Unchanged. Read the steepest point along the ray, on the surface the rider meets (swept or sheet), not on the 1 m nodes | §2: 55–68° is needed to clear the face [R]; the nodes cap at 50° [KB] |
+| Tube | area ±0.05 H², W/L ±0.1, tilt ±5° | The same, at matched stages 0.4 / 0.6 / 0.8 (lip_lib `stage`), inside the band between `big` L13 and L14 Bo 4000 (0.004–0.012, 0.055–0.090, 0.109–0.159 H²) widened by 0.02 H² | plunge_measure's touchdown frame reads different instants (knee L14 gives 0.03 H²) [KB] |
+| Jet water | 0.10–0.22 H² | The same, read as lip_lib reads it at the last open frame, and within ±20 % of the case | L13 0.185, L14 0.158 H² [KB] |
+| Neighbours | 0.05 m (P) | The same, plus a release-time step of at most 0.02 s between stations 0.5 m apart (P) | The staircase is in time as well as place |
+| Ledger | exact | At every launch, strike and landing: Δsea + Δsheet + Δbody = 0 for mass and horizontal momentum, to float64 round-off. Zero clamps, zero unplaced momentum, starved water under 5 %. Vertical momentum goes to the bed (stated) | §3 |
+| Cost | 2 ms on the M4 Pro | The same, measured, not a gate. About 3,600 points, 7,000 triangles [R] | |
+| *New:* the flight | | g = 9.81 and no other force on a flying point (a code check) | His ruling |
+| *New:* clear water | | No white on a row before it lands | Ruling 36 |
+| *New:* energy | | Reported at each launch; landings and strikes never add any | §3 |
+| Staircase run | add an oblique feed | Not needed. The default pool crest is already oblique to the grid: the reef is at 40° and the wave at 39° at the feed, 27–30° on the platform (`src/wave/pool.ts:388-446`) [C] | |
+
+## 7. Anything else that would stop T6
+
+1. **The face** (§2). T6 cannot pass on the live sea's face. Fix: F1, which needs the owner's decision (§8).
+2. **The sea's crest is below the case's root.** At −0.25 to 0 s the case's crest stands 0.42 m above the sea's, and the case is 1.15× its height (ruling 17) [KB]. Rows drawn from the lower sea crest may starve. Fix: measure the starvation. The swept barrel already keys its cases on the foot crest.
+3. **Breaking energy counted twice.** The sea's eddy viscosity goes on damping water whose energy is now in the jet [KB, Rapier study §3]. Fix: report it in T6. Ease the viscosity under released rows only if the ledger shows a loss.
+4. **The release table does not exist yet.** It is an offline script on the cases' library and velocity files, about a day [R].
+5. **The provisional strike numbers** (5 %, 8 m/s cap). Replace the 5 % by the intercepted mass for the sheet. Keep the cap.
+6. **Online.** The sheet must be in the sea's handover state (`exportState`) and deterministic, like `LipState` today.
+7. **The default bed is a weak plunger.** On the knee bed the case itself lands 0.27 m from the face, with 0.31 m of usable clearance (`pool-tube-runs-2/decision.md`) [KB]. A perfect T6 there gives a small tube. The ledge floor (`?poolFloor=ledge`) gives 1.8–2.8× more.
+
+## 8. For the owner
+
+- **Call 1: the hybrid.** Our sea cannot make the face. Its breaking model stops it at 23°, and no sourced setting goes steeper. A thrown lip can still be real physics from the root onward: the release at the measured speed, the flight at g, the water and momentum out of and back into the sea, and the strike on the rider. But the curl's face and root for the last 1.6 s would come from the Basilisk case, as the swept barrel's do now. Is that still the dynamic tube he asked for? Or does he stop T6?
+- **Call 2: the release table.** His ruling named the launch speed. The cases measure each row's time, place, speed and rise together. On the weak pool beds the late rows leave at 1.2–1.6 C. Do the cases' own rows count under "Yes, measured", or must every row stay within 1.0–1.2 C? I would take the cases' rows: they are the same source.
+
+## Sources
+
+- [Chang & Liu 1998, Phys. Fluids 10, 327](https://researchoutput.ncku.edu.tw/zh/publications/velocity-acceleration-and-vorticity-under-a-breaking-wave/) (abstract): jet tip 1.68 C (linear theory); the jet enters at 1.1 g, 88° down [S, lab].
+- [Longuet-Higgins & Fox 1977, JFM 80](https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/theory-of-the-almosthighest-wave-the-inner-solution/F0B47A76B016D439AEAE76E02C70D076) (abstract): crest particle acceleration 0.388 g; ½ g in the far field [S, theory].
+- [FUNWAVE-TVD, wave breaking](https://fengyanshi.github.io/build/html/wavebreaking.html): Kennedy's 0.65 and 0.15 √(gh), δ 1.2, switch 0.8; Choi et al. 2018 lower the onset [S].
+- [Taylor–Culick speed](https://en.wikipedia.org/wiki/Taylor%E2%80%93Culick_speed): √(2σ/ρh), after Taylor 1959 and Culick 1960 [S].
+- Knowledge base: `breaking.md` (the face clamp), `pool-lip-and-flow-2026-11-13.md`, `pool-tube-flow/README.md`, `barrel-library.md`, ruling 17, `c2-step5e.md`, `rapier-tube-layer.md`, `pool-tube-runs-2/decision.md`, Erinin et al. 2023 and Mostert et al. 2022 as cited there.
+- This consult's measurements [M]:
+  - The landmark fits and the ballistic re-flights: four pool cases, from their library and velocity files, standard-library Python.
+  - The face probe: the live pool at `?poolSize=ref`, a throwaway bundle kept in the session's scratchpad.
+  - Neither is committed. Both are re-runnable from the description above.
