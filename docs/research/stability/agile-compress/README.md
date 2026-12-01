@@ -247,8 +247,8 @@ by its model.**
 | The deletions against the base (`git diff aab0c5a6 HEAD -- src scripts`) | 10, each a line replaced in place (the plumbing's lists, the weights' spread, the braced damping line and the two `plantAt` calls that now take `...twist`) |
 | This branch's bundle with `&legTwist=braced` against 3.8a's `fix-braced` rows | 162 of 162 rides equal in every f, o and w field (106,189 rows) |
 | The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (15:55–15:59 UTC; `byte-check.txt`) |
-| The switches off: the full report (`--mode full --jobs 3`, bundles from `e4b7345b`) | FULL_OFF |
-| … its test-wave rides against `baseline-quick.json` | QUICK_OFF |
+| The switches off: the full report (`--mode full --jobs 3`, bundles from `e4b7345b`) | exit 0, 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json` in every field** (`tools/same.py`); 15:54–16:34 UTC, 39.1 min |
+| … its test-wave rides against `baseline-quick.json` | **26 of 26 identical to `baseline-quick.json`** in every field |
 
 ## 7. For Vicente
 
@@ -359,6 +359,8 @@ code's value.
 - **Lever A** (the aim's turn) was registered and not built, with its reason (§2.3).
 - **Not served, not ridden.** Nothing was served for his ride. How the Surfer Moves is not edited (§10 lists the edits).
 - **The water-physics advisor was not consulted:** no question about the water came up.
+- **The quick report was not run on its own** after each change. Its 26 test-wave lines were read from each full report
+  (they are the quick report's processes), as in 3.8a. The Big bench runs stood in for the quick run between changes.
 
 ## 12. Where everything is
 
