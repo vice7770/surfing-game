@@ -116,7 +116,7 @@ this branch's bundle: `ctl-braced`).*
   baselines, the byte check at the reference, the gain lock 5 of 5 with its file unchanged, 3.8b's twist-picture lock,
   `tsc -b` clean, and every knob and switch inert when off.
 
-## Addendum 1 (2026-12-01, about 17:45 UTC): the fix test named, after CF-A was read and before any fix ride
+## Addendum 1 (2026-12-01, about 17:40 UTC): the fix test named, after CF-A was read and before any fix ride
 
 **Read before this addendum:** CF-A's rows and lines (`out/lines-cfA.out`, `out/chain-cfA.out`, `out/paired-cfA.out`),
 and the braced control (`ctl-braced`: 106,189 of 106,189 f, o and w rows equal to 3.8a's `fix-braced`). **Not read:**
