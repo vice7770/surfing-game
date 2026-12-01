@@ -2351,6 +2351,28 @@ export class PredictiveController {
   }
 
   /**
+   * **Step 3.8d: the moment tall's steady turn holds, over the one this stance's holds, for the same lean asked**
+   * (`AttachedRiderOptions.leanMetres: 'moment'`; `docs/research/stability/lean-metres/README.md`). Read-only: called only
+   * by that switch, it blends the depth-0 design (the `'tall'` scratch, which only `EntryTuning.aim` also uses) and this
+   * depth's (the main scratch, which `tick` refills before it reads it), and changes nothing `tick` reads.
+   *
+   * The steady turn is linear in the lean (`tick`'s 'tan' space scales its angles by bank / tan(bank) alike), so per unit of
+   * lean the ankle's torque it holds is k (θ − φ − δ) = k (1 − x₀ − x₈), k the ankle's stiffness. The rider's moment on
+   * the board is that torque (3.8c §1.3: M = the load × the centre of mass's offset inside the felt vertical), so the
+   * ratio is the lean, in this stance, that puts tall's moment on the board: about 1.12 in Compress and 1.26 in the tuck
+   * at 9.5 m/s. The same ankle k at every depth (the shipped body), so k cancels.
+   */
+  momentRatio(speed: number, depth: number, rail: number): number {
+    const tall = this.blend(speed, 0, rail, false, 'tall');
+    const t = steadyTurn(tall.phi, tall.gamma, 1, 0);
+    const own = this.blend(speed, depth, rail);
+    const o = steadyTurn(own.phi, own.gamma, 1, 0);
+    const lt = 1 - t.x[0] - t.x[8];
+    const lo = 1 - o.x[0] - o.x[8];
+    return lo > 1e-6 && lt > 0 ? lt / lo : 1;
+  }
+
+  /**
    * **Step 3.6j: the free reference** (`TurnFirst`; README §0.2). The state the balance holds, with the board's yaw rate and
    * slip the prediction's own (x̂₄, x̂₅; free, so the feedback's yaw-rate and slip columns act on nothing), the upper body
    * turning with the board (ω_u = x̂₄: the twist rate nothing), the roll's and the bank's rates nothing, the twist the twist

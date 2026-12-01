@@ -441,6 +441,14 @@ export interface SurfZoneConfig {
    */
   ankleLever?: 'body' | 'on';
   /**
+   * Step 3.8d (`RideSessionOptions.leanMetres`; `docs/research/stability/lean-metres/`): while Compress or the crouch is
+   * held, the balance is asked for the lean that puts standing tall's moment on the board. The `?leanMetres=…` dev switch,
+   * opt-in, and pinned off in the online rooms.
+   */
+  leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick';
+  /** Step 3.8d (`RideSessionOptions.turnDip`): the dip built into Compress at the turn's entry; `?turnDip=on`, a diagnostic, never served. */
+  turnDip?: 'on';
+  /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,
    * `AttachedRiderOptions.trunk`, `RIG_SWITCHES.trunk`). The new surfer's hip rotor turns the mass model's own

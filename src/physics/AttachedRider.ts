@@ -413,6 +413,10 @@ const ANKLE_DAMPING = 80;
  * across ankle keeps its 800 N·m/rad. Below it the switch scales the ankle's spring and damper by L / ANKLE_LEVER_TALL.
  */
 export const ANKLE_LEVER_TALL = 0.846;
+/** Step 3.8d (`leanMetres`): the largest k, a guard on the factor itself (the tuck's height ratio is about 2.2). */
+const LEAN_METRES_MAX = 2.5;
+/** Step 3.8d (`turnDip`, a diagnostic): how long Compress is let go as the stick starts a turn, s. */
+const TURN_DIP_RISE = 0.25;
 const BANK_GAIN = 7.4;
 const BANK_RATE_GAIN = 3.6;
 const BALANCE_LAG = 0.01;
@@ -1655,6 +1659,31 @@ export interface AttachedRiderOptions {
    * the balance's picture (`DesignWeights.ankleLever`: the plant's ankle at each knot's height by the same law).
    */
   ankleLever?: 'body' | 'on';
+  /**
+   * **Step 3.8d: the lean asked in metres** (`?leanMetres=…`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/lean-metres/README.md`). While Compress or the crouch is held, the lean the balance is asked
+   * (`PredictiveController.tick`'s bank, and so its whole steady turn) is the stick's lean × k, so the deep body is asked to
+   * put on the board the moment standing tall puts there for the same stick: the moment is the load × the centre of mass's
+   * offset inside the felt vertical (3.8c), and a lower body needs a larger angle for the same metres. Tall (no deep stance
+   * asked) keeps today's ask. k is blended by the stance's ask (min(1, crouch + Compress)); the lean stays within the
+   * turn the speed can hold (`leanProbe.cap`) or the stick's own lean, whichever is larger; the schedule's rail is the
+   * stick's (tall's moment, tall's rail).
+   * - `'moment'`: k = `PredictiveController.momentRatio`, the ankle torque tall's steady turn holds per unit lean over this
+   *   stance's (about 1.12 in Compress, 1.26 in the tuck at 9.5 m/s).
+   * - `'height'`: k = ANKLE_LEVER_TALL / L, L the leg's length now (about 1.57 in Compress, 2.2 in the tuck): the angle × the
+   *   height ratio, 3.8c's "1.5× and 2.1×".
+   * - `'…-stick'` (the return designed with it): the added lean is the stick's, k − 1 times the smaller of the lean asked and
+   *   the stick's own ask now; let the stick go and the added lean goes first, at the lean's own pace (`leanPace`), and the
+   *   rest comes back as today's. Without it the added lean follows the lean asked down.
+   * No motor, bound, gain, weight or sense changes: only the lean the balance is asked.
+   */
+  leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick';
+  /**
+   * **Step 3.8d: the dip built into Compress, a diagnostic only** (`?turnDip=on`, never served; the owner's Ruling C keeps
+   * Compress a held stance). As the stick leaves its deadband with Compress held (and not the crouch or Snap), Compress is
+   * let go for TURN_DIP_RISE s and then pressed again: 3.8c's CF-D as a behaviour of the stance, not the player's keys.
+   */
+  turnDip?: 'on';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2515,6 +2544,17 @@ export class AttachedRider {
   private readonly legDampShare: number;
   /** Step 3.8c (`ankleLever`): the across ankle's impedance × min(1, L / ANKLE_LEVER_TALL) in the body; false by default. */
   private readonly ankleLevered: boolean;
+  /** Step 3.8d (`leanMetres`): its law, whether the added lean is the stick's, the added lean now (rad, the rider's sign), the stick's own ask now. */
+  private readonly metresMode?: 'moment' | 'height';
+  private readonly metresStick: boolean = false;
+  private metresExtra = 0;
+  private metresStickAsk = 0;
+  /** Step 3.8d (read-only, for probes): k on the last tick, the added lean (rad, the rider's sign) and the lean sent to the balance. */
+  readonly metresProbe = { k: 1, extra: 0, sent: 0 };
+  /** Step 3.8d (`turnDip`): on; the dip's clock (s since the stick left its deadband with Compress held, −1 idle) and whether the stick was out. */
+  private readonly dipOn: boolean = false;
+  private dipClock = -1;
+  private dipSteerOut = false;
   private readonly legChain: boolean;
   private readonly legBraced: boolean;
   /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
@@ -2999,6 +3039,11 @@ export class AttachedRider {
     this.legBraced = options.legTwist === 'braced';
     this.legDampShare = this.legBraced && options.legTwistDamp === '0.5' ? 0.5 : this.legBraced && options.legTwistDamp === '1' ? 1 : 0;
     this.ankleLevered = options.ankleLever === 'body' || options.ankleLever === 'on';
+    // Step 3.8d: read only as the four values; anything else leaves both undefined/false.
+    if (options.leanMetres === 'moment' || options.leanMetres === 'moment-stick') this.metresMode = 'moment';
+    else if (options.leanMetres === 'height' || options.leanMetres === 'height-stick') this.metresMode = 'height';
+    if (options.leanMetres === 'moment-stick' || options.leanMetres === 'height-stick') this.metresStick = true;
+    if (options.turnDip === 'on') this.dipOn = true;
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -3187,6 +3232,8 @@ export class AttachedRider {
 
   private get compressAsked(): number {
     const snap = this.snapping;
+    // Step 3.8d (`turnDip`, a diagnostic): Compress let go while the dip's rise runs. Off, the clock is −1 and nothing changes.
+    if (this.dipClock >= 0 && this.dipClock < TURN_DIP_RISE) return 0;
     return snap > 0 ? this.compress * (1 - snap) : this.compress;
   }
 
@@ -4186,6 +4233,8 @@ export class AttachedRider {
       // reference, eased as the bank's. The line held on its own (`holdLine`, a heading loop of the old rider's) is left
       // out: as a reference it rang with the board's yaw and grew (docs/research/new-rider/3.2 Part 5).
       const own = Math.max(-most, Math.min(most, wantOwn));
+      // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
+      if (this.metresMode) this.metresStickAsk = own;
       // Step 3.2q's lean hold was applied here and is gone (see `leanHeld`'s note): the lean the player asks for is
       // again the steer's own, eased at `leanPace`, as it was in 3.2p.
       const towardOwn = (own - this.leanAsked) * (1 - Math.exp(-h / REFERENCE_TIME));
@@ -4204,6 +4253,14 @@ export class AttachedRider {
         if (this.deckFelt) felt.applyQuaternion(board.orientation);
         this.feltLean = feltLeanAbout(felt, this.heading, this.feltTurn);
       }
+    }
+    // Step 3.8d (`turnDip`, a diagnostic): the dip's clock. It starts as the stick leaves its deadband with Compress held
+    // (not the crouch, not Snap), and stops when the stick comes back inside it. Off, nothing here runs.
+    if (this.dipOn) {
+      const out = Math.abs(this.steer) > STEER_DEADBAND;
+      if (out && !this.dipSteerOut && this.compress > 0 && this.crouch <= 0 && this.snapping <= 0) this.dipClock = 0;
+      else if (this.dipClock >= 0) this.dipClock = out ? this.dipClock + h : -1;
+      this.dipSteerOut = out;
     }
     // Read-only, for probes (step 3.3f): the cap, the lean asked after it, the speed it is built on and the plane.
     this.leanProbe.cap = most;
@@ -4298,6 +4355,32 @@ export class AttachedRider {
    */
   private hipDrive(human: HumanBalance): number {
     return this.hipCapture !== 0 ? this.hipCapture * human.sensedCaptureHip : 0;
+  }
+
+  /**
+   * Step 3.8d (`leanMetres`): the lean the balance is asked, on its own tick, for the lean `lean` (rad, the rider's sign).
+   * The added lean (k − 1) × the lean (or × the stick's share of it, `'…-stick'`) moves at most the lean's own pace per tick,
+   * which binds only when k or the stick changes faster than the lean; the total stays within the larger of the cap the
+   * speed holds and the stick's lean itself.
+   */
+  private metresLean(lean: number, speed: number, rail: number): number {
+    const deep = Math.min(1, Math.max(0, this.crouchAsked) + Math.max(0, this.compressAsked));
+    let k = 1;
+    if (deep > 0) {
+      const full = this.metresMode === 'height' ? ANKLE_LEVER_TALL / Math.max(0.3, this.legLength)
+        : this.predictor.momentRatio(speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, rail);
+      k = 1 + (Math.max(1, Math.min(LEAN_METRES_MAX, full)) - 1) * deep;
+    }
+    const side = Math.sign(lean);
+    const base = this.metresStick ? side * Math.min(Math.abs(lean), Math.max(0, side * this.metresStickAsk)) : lean;
+    const step = this.leanPace * CONTROL_STEP;
+    this.metresExtra += Math.max(-step, Math.min(step, (k - 1) * base - this.metresExtra));
+    const bound = Math.max(Math.abs(lean), this.leanProbe.cap);
+    const sent = Math.max(-bound, Math.min(bound, lean + this.metresExtra));
+    this.metresProbe.k = k;
+    this.metresProbe.extra = this.metresExtra;
+    this.metresProbe.sent = sent;
+    return sent;
   }
 
   /**
@@ -4412,6 +4495,8 @@ export class AttachedRider {
       if (this.flows) this.flowRelease();
       if (this.plannedTurn) [leanIn, twistIn] = this.planTick(this.plannedTurn);
       if (this.flows) this.flowLean = leanIn;
+      // Step 3.8d (`leanMetres`): the deep stances asked for tall's moment. Off, `leanIn` is untouched, bit for bit.
+      if (this.metresMode) leanIn = this.metresLean(leanIn, speed, rail);
       const u = this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -4828,6 +4913,10 @@ export class AttachedRider {
     this.pitchRateSense = 0;
     this.twistAsked = 0;
     this.leanAsked = 0;
+    this.metresExtra = 0;
+    this.metresStickAsk = 0;
+    this.dipClock = -1;
+    this.dipSteerOut = false;
     this.entryOn = false;
     this.tiltAsked = 0;
     this.feltLean = 0;
