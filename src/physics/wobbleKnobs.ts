@@ -36,6 +36,14 @@
  *   drop to the tuck; 0 takes the drop away from every stance (−1, off).
  * - `twistDamp`, `ankleDamp`: the twist joint's passive damping (`TWIST_DAMPING`, 3 N·m·s/rad) and the ankle's
  *   (`HUMAN_ANKLE_DAMPING`, 80 N·m·s/rad) × this, in the body only (the balance's picture keeps today's) (1, off).
+ *
+ * **Step 3.8c's physical counterfactual** (`docs/research/stability/deep-lean/README.md`), the same rules:
+ * - `ankleLever`: ≥ 0, m: the across ankle's passive spring and damper in the body (`HUMAN_ANKLE_STIFFNESS` 800
+ *   N·m/rad, `HUMAN_ANKLE_DAMPING` 80 N·m·s/rad, both in the solve's own diagonal and in the torque) × min(1, L / this),
+ *   L the leg's length now (`legLength`, the centre of mass's height over the feet along the leg). At tall's standing
+ *   length (0.846 m) every lower body keeps tall's ratio of the ankle's stiffness to the weight's toppling stiffness
+ *   m g L (1.32), where today the same 800 is 1.32 m g L tall, 2.0 in Compress and 2.8 in the tuck. The balance's
+ *   picture keeps today's 800 / 80; the legs' twist (`legTwist`) keeps the ankle's 800 (−1, off).
  */
 export const WOBBLE = {
   knee: 1,
@@ -52,11 +60,13 @@ export const WOBBLE = {
   travelTo: -1,
   twistDamp: 1,
   ankleDamp: 1,
+  ankleLever: -1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
 export function wobbleOff(): boolean {
   return WOBBLE.knee === 1 && WOBBLE.ankleGain === 1 && WOBBLE.twistGain === 1 && WOBBLE.senseShift === 0 && WOBBLE.fins === 1
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
-    && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1;
+    && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
+    && WOBBLE.ankleLever < 0;
 }

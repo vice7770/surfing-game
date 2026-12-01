@@ -4279,6 +4279,11 @@ export class AttachedRider {
     return this.hipCapture !== 0 ? this.hipCapture * human.sensedCaptureHip : 0;
   }
 
+  /** Step 3.8c's diagnostic knob (`wobbleKnobs.ts`, `ankleLever`): the across ankle's impedance scale, min(1, L / L₀). */
+  private ankleLeverScale(): number {
+    return Math.min(1, this.legLength / Math.max(1e-6, WOBBLE.ankleLever));
+  }
+
   /**
    * The new surfer standing free (step 3.2e, the advisor's ruling 29i): balance by prediction (`PredictiveController`,
    * 3.2d's design). On its own clock (CONTROL_STEP of simulated time, whatever the frame or the substeps), the controller
@@ -4410,7 +4415,14 @@ export class AttachedRider {
     const ankleShare = Math.max(-HIP_SHARE * ANKLE_REST_RANGE, Math.min(HIP_SHARE * ANKLE_REST_RANGE, lean));
     this.humanSwingStep(h, -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human), stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
-    this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp)) * relative, this.bank.angle - roll);
+    if (WOBBLE.ankleLever >= 0) {
+      // Step 3.8c's diagnostic knob (`ankleLever`; off by default, read by no address): the ankle's impedance × L / L₀.
+      const s = this.ankleLeverScale();
+      const c = (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp) * s;
+      this.setAnkle(HUMAN_ANKLE_STIFFNESS * s * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * s * h + c) * relative, this.bank.angle - roll);
+    } else {
+      this.setAnkle(HUMAN_ANKLE_STIFFNESS * (this.bank.angle - roll - this.ankleRest) + (HUMAN_ANKLE_STIFFNESS * h + (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp)) * relative, this.bank.angle - roll);
+    }
     tb.active += (this.heldTwist - tb.active) * (1 - Math.exp(-h / MOTOR_LAG));
   }
 
@@ -5486,7 +5498,13 @@ export class AttachedRider {
     const ankleK = free ? HUMAN_ANKLE_STIFFNESS : ANKLE_STIFFNESS;
     // Step 3.8a's diagnostic knob (`ankleDamp`; identity by default, read by no address).
     const ankleC = free ? (WOBBLE.ankleDamp === 1 ? HUMAN_ANKLE_DAMPING : HUMAN_ANKLE_DAMPING * WOBBLE.ankleDamp) : ANKLE_DAMPING;
-    system[7 * N + 7] += this.banking ? m + (h * (ankleK * h + ankleC)) / (length * length) : 1;
+    if (free && WOBBLE.ankleLever >= 0) {
+      // Step 3.8c's diagnostic knob (`ankleLever`; off by default, read by no address): the same scale as the torque's.
+      const s = this.ankleLeverScale();
+      system[7 * N + 7] += this.banking ? m + (h * (ankleK * s * h + ankleC * s)) / (length * length) : 1;
+    } else {
+      system[7 * N + 7] += this.banking ? m + (h * (ankleK * h + ankleC)) / (length * length) : 1;
+    }
     // The momentum the constraint must supply: v_rider' = v' + w' x carried + drive + up s'' + across u'.
     const mismatch = cross(this.boardSpin, b, this.scratch).add(this.boardVelocity).add(this.drive)
       .addScaledVector(n, this.leg.rate).addScaledVector(t, this.bankSpeed);
