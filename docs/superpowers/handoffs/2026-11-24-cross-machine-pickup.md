@@ -4,6 +4,20 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 19:35 UTC.**
+  - **He rode D1 on port 5185:** "its improving now the posture looks good, the turn is still quite slow its not as agile
+    on the turn yet. But the posture and balance is getting close, on a bigger wave there was wobble once and the surfer
+    fell".
+    - **The turn's speed is the gap he feels.** D1's +5° in Compress, against the braced legs, does not read to him as
+      agile.
+    - **His fall:** a wobble on a bigger wave. The bots traced one way D1 wobbles: after a Compress turn, its twist command
+      rings between its ±100 N·m bounds at about 2.5 Hz (3.8b README §5.3, `tw-catch:compress:left`). Whether his fall
+      was this is not known.
+  - **Done:** his words are relayed to the 3.8c builder, with its brief unchanged. The page is version 23, with his ride
+    under `?twistPicture=on`.
+  - **He offered to record gameplay.** Asked for: one D1 ride on a big wave with two or three Compress turns, kept
+    running through any wobble and fall, saved into the project folder.
+  - **3.8c is still running.** Its interim commits run to `1769b76b` on `claude/deep-lean`, not reviewed.
 - **Status, 2026-12-01, about 18:45 UTC.**
   - **D1 is served for his feel ride** (his word "Yes, serve it"). Port 5185 runs `claude/agile-compress` `63f2979a`
     (dev server `breakline-agile-compress`). It does not pass rule 9, so it is for feel only.
