@@ -173,3 +173,72 @@ The default 1.8 m Barrel draws the Canyon's a38 (`DEFAULT_POOL_TUBE_CASE`, `src/
   - The landmark fits and the ballistic re-flights: four pool cases, from their library and velocity files, standard-library Python.
   - The face probe: the live pool at `?poolSize=ref`, a throwaway bundle kept in the session's scratchpad.
   - Neither is committed. Both are re-runnable from the description above.
+
+## T6's frame (2026-12-01)
+
+Asked by the coordinator after T6 run 2 failed on the lip path, the tube and the jet water (`docs/research/thrown-lip/README.md`, "Why it fails"). Branch `claude/thrown-lip` at 3fc9c813. No game code changed.
+
+**Measured for this addendum** [M]. Three throwaway probes, one process at a time, not committed: the T6 config (`?poolSize=ref` with his ride switches, `tubeForm=early`), Big, mid tide, calm, CPU stage 2, seed 1, 21–50 s of sea, with the thrown lip on (765 stations; 258 front points) and off (259 front points). Speeds are per real second, along each station's ray at its throw, from the throw to 0.7–0.8 case-s. They are given at station scale (h0 3.39 m median), except where marked h0 4.5.
+
+### 1. The diagnosis: right mechanism, but the split is wrong
+
+- **The mechanism holds** [C][M]. The drawn profile is placed at K = S + (δ − c) n (`src/wave/barrel/crashCurve.ts:221-230`). Its x is the case's fixed frame. The rows fly at the case's fixed-frame speeds from the drawn root (`src/wave/thrownLip/ThrownLip.ts:292-313`). With the lip on, every drawn landmark runs the same amount ahead of its case speed (h0 4.5): crest 8.47 against 6.34, root 8.21 against 6.07, the 0.3 H face crossing 7.58 against 5.44. That is a pure translation of +2.13–2.15 m/s, about 1.85 m/s at station scale.
+- **The clock is not involved.** dτ/dt is 1.01 (1.00–1.03), within the thrown cap of 1.25 (`src/wave/barrel/sliceClock.ts:428-433`).
+- **Correction 1: the sea's "1.10" comes from T6, not from the sea.**
+  - With the lip off, the paced crest point (`src/wave/barrel/SweptCrash.ts:275-280`, `:514-539`) runs at 5.54 m/s (3.33–6.30) against the case's own crest at 5.47 (5.06–5.65): 1.01×.
+  - With the lip off, the sea's 0.3 H face crossing runs at 4.82 against the case's crossing at 4.76.
+  - With the lip on, the same point runs at 5.94, and the sea's face crossing at 6.61 (my reader; the anchor's drawn crossing agrees within 0.01 m/s).
+- **Correction 2: the anchor's own part is a catch-up.**
+  - With the lip off, the kept shift still grows 1.0–1.2 m/s after the throw. The drawn crest runs at 6.41 against 5.47.
+  - At the throw, the drawn crossing sits 0.80 m behind the sea's (my reader, which may carry its own offset of about 0.1–0.5 m). By 0.7 s the gap is 0.14 m.
+  - The continuity cap (`ANCHOR_CONTINUITY.crestWide`, `src/wave/barrel/faceAnchor.ts:320`, applied at `:429-437`) held 42 % of the anchor's steps in the first 0.35 s. So the anchor is still arriving when the lip is thrown.
+- **So the 1.85 m/s is two halves, and they form a loop** [M][R].
+  - About 0.94 m/s is the swept barrel's anchor finishing its catch-up.
+  - About 0.94 m/s is T6 acting on the sea. Rows land about 0.2 s after release, on the sea's face, and return their water and forward momentum there. The take is also spread over 0.3–0.8 s instead of all at the throw. The sea's face then runs about 1.8 m/s faster, and the anchor follows it faithfully.
+  - Each step feeds the next: early landings → a faster sea face → a faster drawn frame → earlier landings. The mechanism is inferred; the effect is measured.
+
+### 2. Which frame is physically right
+
+The rows' ground velocity is the physical quantity. It carries the momentum into the ledger, lands at a place, and strikes the rider. The case measures it. Galilean invariance does not hold here: the bed and the sea's own water fix a frame. The undisturbed sea's crest moves at the case's own pace. So the right frame is **the case's own frame from the throw**.
+
+| Option | Frame velocity added to the rows' geometry | Momentum source | Verdict |
+|---|---|---|---|
+| 1. Rows in the drawn frame | +1.85 m/s (5–95 % 0.6–2.5) per row; it rises over the open time, about 1.6 → 2.5 m/s at h0 4.5 | About +30 % per row, from the rings and then the thrust. Launch energy about 2× run 2's 3.0 MJ, from ½ρV(u − u_sea)² [R] | **No.** 1.85 m/s of each row's speed is not measured (rule 11). It is half anchor artefact and half T6 feedback, and it locks the loop in |
+| 2. The case's pace after the throw (the profile origin frozen at the throw) | 0. Rows and the drawing share phase 1's frame (96 % inside the case's sheet) | As run 2: rings 2161 m⁴/s, thrust 8.9 m⁴/s | **Yes**, behind `?thrownLip=on` |
+| (a) Scale by crest speed | About +0.5 m/s chased, not removed | About +10 % per row | **No.** With the lip off, Froude scaling by h0 already matches the sea's crest (1.01×). Scaling by the sea's C would chase T6's own feedback and break Froude similarity unless lengths scale too |
+| (b) Stop the shift; the crest rides the paced point | Paced point minus the case's crest: median +0.07 m/s (off) or +0.47 (on); 5–95 % about −2.1 to +0.8 | As run 2 (or ± the same spread if the rows are released relative to it) | Option 2's median with the paced point's spread. Worse in the tails |
+
+### 3. Predictions (registered before any rerun) and costs
+
+- **Option 2** [R; basis: phase 1, and the off-run speeds above].
+  - **Bars:**
+    - Lip path time: median 0.93–1.03 s; 85–95 % within 0.1 s.
+    - Place: median 7.6–8.0 m. Marginal, about 40–75 % in, because phase 1's first row is 0.31 m behind the case's tip at the last clean frame.
+    - Tube area at 0.6 and 0.8: inside the band at ≥ 80 %. W/L and tilt are uncertain.
+    - Jet water: 0.9–1.05 of the case's, a pass.
+    - Face: passes, unchanged.
+    - Neighbours: about unchanged; the release-time staircase belongs to the clocks, not the frame.
+    - Ledger: unchanged.
+    - The sea's face crossing falls back toward 4.8–5.2 m/s.
+  - **Rider:** the swept contact and the drawing move together at the case's pace (one water kept). The face he rides keeps its place relative to the sea's face from the throw, about 0.3–0.7 m behind the sea's 0.3 H crossing [R]. Today that gap closes within about 0.7 s.
+  - **Risk:** if T6 still pushes the sea's face, the sea's toe pokes ahead of the case's face. The rider would see a shelf at the foot and meet a step of up to about 0.2 m at the seam (gap × tan 15–23°).
+  - **Rows' speeds:** as measured, 0.86–0.91 C (C = 8.1 m/s at h0 4.5).
+  - **Build:** about a day [R]. In `CrashCurve.prepareAnchors`, under the switch only, a thrown point's shift becomes its shift at the throw, moved by the case's own crest displacement less the paced point's. Every consumer then reads that same shift. Add a join bar: the change in the drawn-minus-sea crossing gap from the throw to touchdown, median at most 0.25 m [P]. The default game should stay byte-identical.
+- **Option 1** [R].
+  - **Bars:**
+    - Lip path place: fails by construction. The ground-frame landing moves about +2 m (h0 4.5) beyond the case's 8.03 m.
+    - Lip path time: about 0.9–1.0 s.
+    - Tube and jet water: near the case's. The early rows lag the accelerating frame by about 0.2 m.
+    - Thrust: grows wherever the rings cannot supply the extra momentum.
+  - **Rider:** the tube runs at 1.34× the case's pace, as today. Strikes come about 1.85 m/s faster.
+  - **Rows' speeds:**
+    - On `big` the rows go from 7.0–7.35 m/s to 7.7–10.2 (h0 4.5), that is 0.95–1.26 C.
+    - The weak beds' 1.21–1.46 C rows would reach about 1.5–1.7 C, past the cases' measured 1.6 C.
+  - **Build:** about half a day in `ThrownLip.release`.
+- **(a)** [R]: rows ×1.10 still trail the drawn root. The lip path, tube and jet water still fail, with perhaps a quarter of the gap closed. Rows go to 0.95–1.0 C.
+- **(b)** [R]: like option 2 at the median. Stations whose paced point is slow or fast drift 1–2 m from their rows by touchdown. Expect 70–85 % within 0.1 s on time. The tube passes only in part.
+
+### 4. For the owner
+
+- **Recommendation:** option 2, behind `?thrownLip=on` only. The rows keep the case's measured speeds, and the drawn face and root move at the case's own pace from the throw. Rerun T6 with the join bar registered first.
+- **His question, plainly:** "Once the lip is thrown, may the drawn tube move at the Basilisk case's own speed instead of following the sea's face? The lip then flies at the speed the case measured, and the tube's face may sit up to about half a metre behind the sea's face, checked by a new bar. The other way, the tube keeps following the sea, and the lip must fly about 2 m/s faster than anything measured."
