@@ -387,3 +387,104 @@ code's value.
 - **Recompute:** `EXTRA='<the run's address>' python3 -I tools/lines.py runs/<run>` (labels by
   `bin/stability-report.mjs --mode full --only big --reuse`), and
   `python3 -I tools/report_on.py full-<run> <baseline-full.json>`.
+
+## 13. The coordinator's review (Claude Opus 5.5, 2026-12-01, about 16:40 UTC)
+
+*Signed by the Claude coordinator. My readers are in `review/` (`p7.py`, `p8.py`, `p9.py`), written apart from the
+builder's tools. They take labels from each run's `rides.jsonl`, and H from the o rows' `hdg` (world frame, tS 1.0 → 2.5,
+toward the steer by the ride's own ask), paired with 3.6j's off rows and labels.*
+
+### 13.1 Reproduced
+
+Big seeds 1–3, the 36 full-stick turns per stance. Each cell reads: balance falls; lasting; lost against today; H against today / against `braced` (median, pairs in brackets).
+
+| run | tall | Compress | Crouch |
+| --- | --- | --- | --- |
+| `braced` | 13; 9; 1; −0.68 (19) | 9; 15; 0; −0.78 (15) | 6; 18; 0; −5.37 (10) |
+| D1 `pic` | 14; 8; 1; −4.33 / +5.71 | 11; 13; 0; −0.22 / +5.05 | 10; 14; 0; −2.89 / −0.83 |
+| S1 λ 0.5 | 14; 8; 1; −5.37 / +5.47 | 12; 12; 0; −0.40 / +3.58 | 11; 13; 0; −1.22 / −0.68 |
+| S2 λ 1 | 14; 8; 1; −5.92 / +3.54 | 13; 11; 0; −0.39 / +5.03 | 17; 7; 0; −2.66 / −0.51 |
+| `half-est` | 10; 12; 1; −8.48 / +0.25 | 7; 17; 0; +0.55 / −0.75 | 5; 19; 0; −6.46 / −1.02 |
+| `half-gains` | 16; 6; 1; −3.60 / +7.20 | 12; 11; 1; +1.42 / +6.35 | 10; 13; 1; −1.34 / +0.80 |
+
+- **Every number in §3 reproduces,** including the pair counts, the medians of the rides up at 2.5 and the deep-minus-tall
+  turns.
+- **One split differs, and it is not material.** My reader splits D1's Compress falls 3 inside the steer and 8 after; §3.1
+  says 4 / 7. The ride is `big:s1:w9:compress:left`, which falls at tS 2.000, the steer's last frame.
+- **The control.** `ctl-braced` and 3.8a's `fix-braced` have 106,192 f, o and w lines byte-identical and in the same
+  order. §6 counts 106,189; the identity holds.
+- **Line 4,** read by my own reader from `full-pic`, `full-est`, 3.8a's `full-on` and `baseline-full.json`:
+  - **Medium balance falls:** 15 / 14 (D1), 15 / 14 (`half-est`) and 16 / 14 (`braced`). The other groups match §5.1.
+  - **The switch-off full report:** 227 of 227 rides identical to `baseline-full.json` in every field, and 26 of 26 to
+    `baseline-quick.json`.
+
+### 13.2 The controls I ran
+
+- `tsc -b` is clean.
+- `vitest run src/physics/stabilityGains src/physics/twistPicture` passes 13 of 13.
+- `git diff aab0c5a6 HEAD -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` is empty.
+- The online pin in `main.ts` carries `twistPicture: undefined, legTwistDamp: undefined`.
+- The byte check's hashes are the reference's, `a367d938f15fa934` / `9e5831f80e38abd9`, the same as 3.8a's.
+
+### 13.3 A note on the report's own rule (no change made)
+
+- **The two counts differ.** My regression reader counts 17 for D1 where the report counts 15.
+- **The two extra rides fall exactly 0.25 s sooner,** which is 15 frames:
+  - `big:s3:w6:none:right`, 2.833 → 2.583 s;
+  - `big:s3:w6:snap:left`, 2.367 → 2.117 s.
+- **The code and the rule's wording disagree.** `stability-report.ts` counts a fall as sooner only when it comes strictly
+  more than 0.25 s sooner (`c.fellAt < b.fellAt − LATER`). `CLAUDE.md` and the code's own comment say "0.25 s or more".
+- **It changes no verdict here.** Changing either side changes the agreed system, so that is Vicente's. I record it.
+
+### 13.4 The two findings that steer the next round, checked per ride
+
+*Method: o rows; for each ride, the median over the window, then the median over the rides; only rides still up at the
+window's end; values toward the steer.*
+
+- **Finding 7, the stance gap, holds per ride** (tS 1.75–2.25):
+  - **The balance asks the same lean in every stance and run.** The aim's bank (`rBank`) is 49.9°, with a paired
+    difference of 0.0.
+  - **The achieved bank, deep against tall on the same wave and side** (Compress / Crouch): −10.5 / −8.9° today,
+    −5.8 / −6.5° with `braced`, −9.4 / −8.8° with D1.
+  - **The rail, the same way:** −13.1 / −13.3°, −8.2 / −9.7° and −11.6 / −13.3°.
+  - **The ankle command toward the steer** sits 2.7–5.8° further outward in the deep stances than standing tall
+    (paired).
+  - **So the deep body is asked for the same lean and gets less of it.** The gap is in the body's reach, not in the aim.
+- **Finding 5, the aim far ahead of the board, holds** (tS 1.5–2.0):
+  - **The aim's yaw rate (`rYaw`)** is 40–46 deg/s in every run and stance.
+  - **The predicted board's (`pYaw`)** is 9.7 / 1.2 / −0.8 deg/s under `braced` (tall / Compress / Crouch), and
+    16.0 / 7.7 / 3.9 under D1.
+  - **These per-ride numbers sit a little off §2.3's pooled ones** (38–42 deg/s; 15.5 / 3.2 / 0.5). The claim stands.
+
+### 13.5 Verdict
+
+- **I accept the round's evidence. No design passes rule 9.**
+  - **D1** misses lines 1, 2 and 4.
+  - **`half-est`** meets lines 1–3 in Compress and misses line 4. It slows standing tall by 8.5° and Crouch by 6.5°, so it
+    is not "more agile".
+- **The round answers its question in the negative.** A balance designed for the braced twist trades the stance's
+  stability for the turn: the picture's model steadies, its gains turn, and together they mostly cancel.
+- **The deep turn's gap to tall is not in the twist.** It is 11–15° by tS 2.5 in every design, today's included. Asked
+  for the same lean, the deep body gets 6–10° less bank and 8–13° less rail.
+
+### 13.6 For his ride, and his rulings
+
+- **For his ride:** I offer D1 for feel, labelled as not passing. In the bots' Big test it turns Compress about 5° further
+  than the braced legs alone by tS 2.5, with 11 balance falls of 36 against 9.
+- **The other two halves:**
+  - `half-gains` turns Compress further (+6.35° against `braced`), but it loses a lasting ride;
+  - `half-est` is the steadiest, but it is not more agile.
+- **His rulings, unchanged:**
+  - the braced legs as a default;
+  - the damping's size. Finding 6 bears on it: lowering the tuck's damping to 12 takes Crouch from 10 to 17 falls under
+    the picture.
+- **The edits for How the Surfer Moves (§10)** are applied on `claude/ride-everything` in the page's next version.
+
+### 13.7 Next (rule 8)
+
+- **3.8c is a physics root-cause round on the deep stance's lean and rail.** Its question: why does the deep body, asked
+  for the same lean, bank 6–10° less and get 8–13° less rail, with the ankle pushing outward?
+- **The don't-retry list grows by this round's designs:**
+  - the picture of the braced twist;
+  - its two halves;
+  - the damping sensitivity.
