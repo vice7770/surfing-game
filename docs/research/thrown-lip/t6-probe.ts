@@ -71,6 +71,9 @@ interface Rec {
   pace: number[];
   /** At the throw and at 0.8 case-s: [τ, the drawn crest along the throw's ray, the sea's crest point along it]. */
   track: number[][];
+  /** The join: [τ, drawn crossing, sea crossing] (world along the throw's ray) at the throw, at 0.8 case-s and at touchdown; the seam step at touchdown, m. */
+  join: number[][];
+  seam?: number;
 }
 const recs = new Map<string, Rec>();
 const seaHeight = (x: number, z: number) => solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
@@ -184,6 +187,35 @@ function tubeAt(s: LipStation, rows: { row: number; along: number; above: number
   return { stage: arc / H, H, ...shape(poly) };
 }
 
+/** The sea's 0.3 H face crossing along station s's ray from its crest point, world along `ray` (NaN without one). */
+function seaCrossing(s: LipStation, rx: number, rz: number): number {
+  const at = (d: number) => seaHeight(s.x + d * s.rayX, s.z + d * s.rayZ);
+  let crestD = 0; let crestY = -Infinity;
+  for (let d = -2; d <= 2; d += 0.05) { const y = at(d); if (y > crestY) { crestY = y; crestD = d; } }
+  let trough = Infinity;
+  for (let d = crestD; d <= 12; d += 0.05) trough = Math.min(trough, at(d));
+  const level = trough + 0.3 * (crestY - trough);
+  for (let d = crestD; d <= 12; d += 0.05) {
+    if (at(d) <= level) return (s.x + d * s.rayX) * rx + (s.z + d * s.rayZ) * rz;
+  }
+  return NaN;
+}
+/** The drawn surface's 0.3 H crossing (crest to front, searched from the front backwards), world along `ray`. */
+function drawnCrossing(s: LipStation, rx: number, rz: number): number {
+  let crestY = -Infinity; let trough = Infinity;
+  for (let k = LANDMARK.crest; k <= LANDMARK.front; k += 1) { const y = drawnY(s, k); crestY = Math.max(crestY, y); trough = Math.min(trough, y); }
+  const level = trough + 0.3 * (crestY - trough);
+  for (let k = LANDMARK.front; k > LANDMARK.crest; k -= 1) {
+    const y0 = drawnY(s, k - 1); const y1 = drawnY(s, k);
+    if (y0 >= level && y1 < level) {
+      const t = (y0 - level) / (y0 - y1);
+      const along = s.profile[2 * (k - 1)] + t * (s.profile[2 * k] - s.profile[2 * (k - 1)]);
+      return (s.anchorX + along * s.rayX) * rx + (s.anchorZ + along * s.rayZ) * rz;
+    }
+  }
+  return NaN;
+}
+
 // ---------------------------------------------------------------- the run
 const STEP = 1 / 60;
 let steps = 0;
@@ -210,7 +242,7 @@ while (solver.time < UNTIL) {
     n += 1;
     let r = recs.get(s.key);
     if (!r) {
-      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [], track: [] };
+      r = { key: s.key, front: s.a.front, sigma: s.a.sigma + s.share * (s.b.sigma - s.a.sigma), scale: s.scale, throwTime: NaN, throwX: NaN, throwZ: NaN, rayX: s.rayX, rayZ: s.rayZ, face: [], release: new Map(), tube: [undefined, undefined, undefined], seaCrest: [], drawnCrest: [], pace: [], track: [], join: [] };
       recs.set(s.key, r);
     }
     if (Number.isNaN(r.throwTime) && s.tau >= 0) {
@@ -223,6 +255,18 @@ while (solver.time < UNTIL) {
         const crestW = (s.anchorX + s.profile[2 * LANDMARK.crest] * s.rayX) * r.rayX + (s.anchorZ + s.profile[2 * LANDMARK.crest] * s.rayZ) * r.rayZ;
         r.track.push([s.tau, crestW, s.x * r.rayX + s.z * r.rayZ]);
       }
+    }
+    if (Number.isFinite(r.throwTime) && r.join.length < 3 && n % 2 === 0) {
+      const unitJ = Math.sqrt(s.scale / CASE_H0);
+      const want = r.join.length === 0 ? 0 : r.join.length === 1 ? 0.8 * unitJ : s.touchdown;
+      if (s.tau >= want && (r.join.length !== 1 || s.tau < s.touchdown)) {
+        r.join.push([s.tau, drawnCrossing(s, r.rayX, r.rayZ), seaCrossing(s, r.rayX, r.rayZ)]);
+        if (r.join.length === 3) {
+          const toe = s.profile[2 * LANDMARK.toe];
+          const x = s.anchorX + toe * s.rayX; const z = s.anchorZ + toe * s.rayZ;
+          r.seam = seaHeight(x, z) - (still + s.profile[2 * LANDMARK.toe + 1]);
+        }
+      } else if (r.join.length === 1 && s.tau >= s.touchdown) r.join.push([NaN, NaN, NaN]);
     }
     if (n % EVERY !== 0) continue;
     if (s.tau >= -1.6 && s.tau <= s.touchdown) r.face.push([s.tau, steepest(s)]);
@@ -402,6 +446,19 @@ const seaPace = tracked.map((r) => (r.track[1][2] - r.track[0][2]) / (r.track[1]
 const casePace = tracked.map((r) => 6.23 * Math.sqrt(r.scale / CASE_H0));
 console.log(`\nTHE DRAWN FRAME (diagnostic): from the throw to 0.8 case-s, along the station's ray at its throw, m/s`);
 console.log(`  the drawn crest ${band(drawnPace)}; the sea's crest point ${band(seaPace)}; the case's own crest, Froude-scaled (6.23 m/s at h0 4.5) ${band(casePace)}; drawn over case ${band(drawnPace.map((v, i) => v / casePace[i]))}`);
+
+// The join (provisional bar) and the face crossings' pace.
+const joined = all.filter((r) => r.join.length === 3 && r.join.every((j) => Number.isFinite(j[1])) && Number.isFinite(r.join[0][2]) && Number.isFinite(r.join[2][2]));
+const gap0 = joined.map((r) => r.join[0][1] - r.join[0][2]);
+const gap1 = joined.map((r) => r.join[2][1] - r.join[2][2]);
+const change = joined.map((r, i) => Math.abs(gap1[i] - gap0[i]));
+const paced = all.filter((r) => r.join.length >= 2 && Number.isFinite(r.join[1][0]));
+const seaPaceJ = paced.map((r) => (r.join[1][2] - r.join[0][2]) / (r.join[1][0] - r.join[0][0]));
+const drawnPaceJ = paced.map((r) => (r.join[1][1] - r.join[0][1]) / (r.join[1][0] - r.join[0][0]));
+console.log(`\nJOIN (provisional): the gap between the drawn and the sea's 0.3 H face crossings along the ray, drawn minus sea, m`);
+console.log(`  at the throw ${band(gap0)}; at touchdown ${band(gap1)}; its change |Δ| ${band(change)} (bar: median ≤ 0.25 m); signed change ${band(gap1.map((g, i) => g - gap0[i]))}`);
+console.log(`  the crossings' pace from the throw to 0.8 case-s, m/s: sea ${band(seaPaceJ)}; drawn ${band(drawnPaceJ)}`);
+console.log(`  the seam at touchdown, the sea above the drawn surface at the drawn toe, m: ${band(all.map((r) => r.seam ?? NaN))}`);
 
 // Ledger, energy, cost.
 const L = thrown.ledger;

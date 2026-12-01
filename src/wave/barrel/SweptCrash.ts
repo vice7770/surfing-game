@@ -211,6 +211,8 @@ export class SweptCrash {
     this.thrown = thrown;
     this.track = face?.track === true;
     this.geometry = new CrashCurve(library, slope, face);
+    // T6's frame (his ruling, 2026-12-01): with the thrown lip, the drawn tube moves at its case's own pace after the throw.
+    if (thrown) this.geometry.caseFrame = true;
     this.anchoring = face !== undefined && face.anchor && (face.continuity || face.wallFlow) && library.options.geometry !== 'bounded-C';
     this.guard = face?.guard === true && library.options.geometry !== 'bounded-C';
     if (this.guard) this.counts.returned = 0;
