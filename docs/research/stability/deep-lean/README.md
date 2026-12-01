@@ -629,3 +629,92 @@ a cost he must weigh. **Fixed by `on`** (braced's regressions that it removes): 
 - **Recompute:** `EXTRA='<the run's address>' python3 -I tools/lines.py runs/<run>`; `python3 -I tools/chain.py
   runs/<run>`; `python3 -I tools/paired.py runs/braced38a [runs/<deep run>]`; `python3 -I tools/report_on.py full-<arm>
   <baseline-full.json>`; `python3 -I tools/samerows.py runs/ctl-braced runs/braced38a`.
+
+## 14. The coordinator's review (Claude Opus 5.5, 2026-12-01, about 19:45 UTC)
+
+*Read with my own readers, written from the rows and not from `tools/`: `review/p7c.py` (the lines per stance and run),
+`review/p10.py` (the chain, the pairs and the board's step), `review/p11.py` (the switch-off report, line 4 and the
+regressions) and `review/p12.py` (the braced control).*
+
+### 14.1 Reproduced
+
+- **§2 and §5.2, every cell**, for braced, `on`, `body` (CF-A), CF-B and CF-D. That covers:
+  - balance falls inside and after the steer;
+  - lasting rides, and rides lost against today and against braced;
+  - H against today and against braced, with pairs, up and down;
+  - the H of every ride still up;
+  - the gap to the run's own tall and to braced's tall.
+
+  All are equal, and §5.1's rule 9 lines follow from them.
+- **§1.1 and §1.2, from the rows.** In every window and pair count these are equal: the aim's bank, the ankle's rest, the
+  body on its deck, cPA, the load, M, the bank, the rail, the yaw rate and the heading. e is within 0.3° (I take ride
+  medians where §1.1 takes every frame), and cH is within 0.02 m.
+- **§1.3.** The rail binned by M is within 0.4°, and a few frames, in every cell.
+  - **The fit of M on lL·cPA**, on my frame set (tS 1.0–2.5, attached and standing, 8.5–10.5 m/s): slope 1.05 / 1.09 /
+    1.12 and r 0.80 / 0.90 / 0.95 (tall / Compress / tuck).
+  - The README has 0.72–0.88 and 0.77–0.85, on its own set. The claim holds on both.
+- **§1.5's arithmetic checks:** the ratios to m g L, the net stiffness per metre and the static millimetres.
+- **§6 and §7:**
+  - The switch-off full report is identical to `baseline-full.json` in 227 of 227 rides, every field.
+  - `ctl-braced` equals 3.8a's `fix-braced` in 106,189 of 106,189 f, o and w rows.
+  - Line 4 by group equals §6.1 and §6.3: Medium 14 / 16 / 17 / 17, his way 0 / 2 / 3 / 3 (today / braced / `on` /
+    `body`).
+  - The regressions are 16 rides (braced), 22 rides on 25 lines (`on`) and 26 on 28 (`body`), by the report's own rule:
+    a balance fall now, after a fall of any cause in the baseline. My first count used only balance falls in both, and
+    missed `big:s3:w3:snap:left`.
+- **The code** (`git diff fe5dacfe bb4b4f55 -- src`):
+  - the ankle's spring and damper are scaled in the torque and in the solve's diagonal;
+  - `on` adds the picture's ankle, by the same law, at each knot;
+  - the switch is off by default and pinned off online, and the knob sits at its identity;
+  - no motor, bound, gain weight or sense changes (rule 2).
+
+### 14.2 Notes
+
+- **The picture's law is close to the body's, not the same.** The body scales by the leg's length now over 0.846 m.
+  The picture scales by the stance table's height over 0.84 m.
+- **The strict 0.25 s rule, again.** Under `CLAUDE.md`'s "0.25 s or more", `on` has one more regression:
+  `tw-catch:snap:straight` falls exactly 0.25 s sooner (3.42 against 3.67 s). No verdict changes. The reading is
+  Vicente's, open since 3.8b.
+
+### 14.3 One correction: the order of the first two causes
+
+- **The rail's gap opens at tS 1.75–2.0**: Compress −11.3°, the tuck −12.8° (§1.2).
+- **In that window the deep weight sits as far inside as tall's, or further:** cPA +0.015 / +0.001 m, e +3.1 / +3.9°.
+  The deep feet carry 99–111 N less.
+- **So, when tall's board goes over the step, the deep moment is short because of tall's load.** Tall's knee drop is
+  being caught (cause 2). It is not short because the deep weight sits fewer metres in.
+- **Fewer metres is the shortfall around that window:**
+  - before it, at tS 1.5–1.75: −0.024 / −0.027 m, with the rails within 0.5–2.6°;
+  - after it, at tS 2.0–2.25.
+- **So the two causes are one mechanism in two phases,** and neither alone closes the gap.
+  - The dip (CF-D) gives Compress tall's moment and rail through tS 2.0, and +1.9°.
+  - A softer body (CF-A) gives the deep moment tall's through tS 1.75 and +5.9°, while tall gains +7.3°.
+
+  I would rank them together.
+- **The conclusion does not change.** The deep turn's gap is in what the balance asks and holds (the lean in degrees)
+  and in the drop's timing. It is not in the body's physics.
+
+### 14.4 The verdict
+
+- **No arm passes rule 9.** `on` misses lines 2, 3 and 4. `body` misses lines 1, 3 and 4.
+- **`on` gives the steadiest set of Big turns measured** (10 / 6 / 4). But it turns no faster, and it falls more at the
+  slow end of a ride, which is his rule 5's regime. I do not offer it as a default.
+- **`body` turns faster by about as much as D1 did** (+5.9° against D1's +5.05°). He felt D1's turn as still slow. I
+  do not offer it for feel.
+- **Nothing is served.**
+
+### 14.5 What is his, and what is next
+
+- **His rulings:**
+  - whether the across ankle may follow the body's height (no source measured a crouched ankle);
+  - the reading of the 0.25 s rule.
+- **A technique he can try today, with no change:** let go of Compress just before steering, and press it again about
+  0.2 s into the turn. CF-D: +1.9°, 7 balance falls against 9. It fits his Ruling C: Compress stays held, and a dip is
+  an addition.
+- **Next (rule 8, the coordinator's to plan):** what the balance asks the deep stances for.
+  - Ask for the lean in metres, not degrees: about 1.5× the angle in Compress and 2.1× in the tuck.
+  - Keep the drop's timing beside it.
+  - Handle the return after the release, where 3.6u's B and 3.6w went over.
+  - Judge it by rule 9 and his ride.
+
+  The dispatch waits for the read of his recording of D1 (2026-12-01, 19:37 UTC).
