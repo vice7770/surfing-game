@@ -18,6 +18,9 @@
   - **Next:** brief one wave builder for T6 (headless first, one process slot), then a switch, off by default, for his
     ride.
 - **Status, 2026-12-01, about 19:55 UTC (the surfer track; a separate session now runs the wave track).**
+  - **His answer, about 20:00 UTC:** asked "Did the wobble come right after a turn?", he chose "After a turn". It agrees
+    with his recording (the wipe-out about 1 s after the turn) and with the bench (the deep falls come after the steer).
+    It was relayed to the 3.8d builder: the return after the release is where his wobble is, half of the design.
   - **3.8c is reviewed: no arm passes rule 9, and the cause is found.** The evidence is `claude/deep-lean` `bb4b4f55`. My
     review is its README §14 (`66a0da05`), with my readers in `review/`. The consult-log entry is `claude/the-record`
     `f926fd88`.
