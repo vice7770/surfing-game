@@ -4,6 +4,15 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 18:45 UTC.**
+  - **D1 is served for his feel ride** (his word "Yes, serve it"). Port 5185 runs `claude/agile-compress` `63f2979a`
+    (dev server `breakline-agile-compress`). It does not pass rule 9, so it is for feel only.
+    - **Checked at about 18:43 UTC:** the page loads with no console error, and in the page `legTwist` reads `braced` and
+      `twistPicture` reads `on`.
+    - **D1:** `http://localhost:5185/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&legTwist=braced&twistPicture=on`
+    - **What the bots found:** Compress turns about 5° further by 2.5 s than with the braced legs alone, and falls a
+      little more (11 against 9 of 36).
+  - **Port 5184 still serves the braced legs** (`claude/lower-stance` `aab0c5a6`). 3.8c is still running.
 - **Status, 2026-12-01, about 16:50 UTC.**
   - **3.8b is done and reviewed: no design passes rule 9.** The evidence is `claude/agile-compress` `5ed275b4`; the review
     is its README §13 (`63f2979a`); the consult log entry is `c3e2e739`.
