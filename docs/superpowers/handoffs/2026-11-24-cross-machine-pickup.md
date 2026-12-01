@@ -4,6 +4,16 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-01, about 20:45 UTC (the wave track).**
+  - **The advisor's consult is done** (`claude/thrown-lip` `5f754045`, `docs/research/water-physics/thrown-lip-consult.md`). It found:
+    - no force is missing from the lip's flight: the root's hold is modelled by when each row is released;
+    - our sea's Kennedy onset holds the face at about 23°, so no tube is possible from the live face alone.
+  - **His calls (about 20:30 UTC):** "Yes, the hybrid (Recommended)" (the case's face and root for the last 1.6 s, the lip live from
+    the root) and "Yes, the cases' rows (Recommended)" (the release table follows the cases, late rows up to 1.6 C). Both are
+    in rule 11 of the standing handoff.
+  - **Running: the T6 builder** (Opus, high), from the brief `docs/research/thrown-lip/BRIEF.md` (`19d5ae6e`). It works in three
+    phases: the release table offline, then T6 headless behind a switch against the consult's bars, then (if T6 passes) ready for
+    his ride. At most 2 game processes.
 - **Status, 2026-12-01, about 20:00 UTC (the wave track, reopened).**
   - **His word:** "can we start on the previous wave work we discussed". He chose "Thrown lip (the tube)", the
     thread planned on 2026-11-30 (wave pool only), over the waves' speed.

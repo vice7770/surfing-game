@@ -50,6 +50,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - the lip's water and momentum leave the sea through its ledger, so nothing is created;
    - gravity stays 9.81;
    - any other force is a named real force with its reaction, as the swept barrel's Basilisk shapes are physics.
+   - **Two further calls, 2026-12-01 (about 20:30 UTC),** on the water advisor's consult (`claude/thrown-lip` `5f754045`):
+     - **The hybrid:** "Yes, the hybrid (Recommended)". Our sea's breaking onset holds the face at about 23°, so for the last 1.6 s before the
+       throw the Basilisk case gives the face and the root, as the swept barrel does. From the root on, the lip is live.
+     - **The release rows:** "Yes, the cases' rows (Recommended)". Each row leaves as the case measured it, Froude-scaled, including late
+       rows at 1.2–1.6 C on the weak beds.
 
 ## Surfer track — where it actually is
 
