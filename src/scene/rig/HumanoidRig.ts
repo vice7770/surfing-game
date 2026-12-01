@@ -403,7 +403,10 @@ export const RIG_DETAIL = {
    *   `hinge`° (it folded the chest over the toes: on the toes' rail on top of the lean, on the heels' against it), and
    *   the drawn trunk (the spine's base to the neck) is kept within `line`° of the physics' lean line across the board
    *   (the pelvis to the torso's centre) and within the key pose's `tiltMost` of upright, both eased over `ease`°: the
-   *   reach bend passed them (the heels' side 72° against the physics' 38°).
+   *   reach bend passed them (the heels' side 72° against the physics' 38°). `turnTrunk: 'into'` (`?flows=three`): the
+   *   same, by the larger of the turn's weight and twice the stick's look (`RiderVisualState.steer`), and not dropped
+   *   in the deep Crouch: the key pose's fold over the toes had the trunk arc out of every heel-side turn; and the
+   *   drawn trunk folded at least `forward`° toward the nose (the physics' line leans back toward the tail in Crouch).
    * - `turnLead: 'on'`: the stick (`RiderVisualState.steer`), followed at `follow` rad/s (0.1 s behind), turns the head
    *   `head`° into the turn; followed again (0.1 s later) the chest `chest`°; again, the hips `hips`°; and it counts as
    *   `turn` of a full turn for the turn's pose (`StanceBlend.turn`), so the pose starts with the stick and the measured
@@ -412,7 +415,7 @@ export const RIG_DETAIL = {
    *   the water is the back hand's and the front arm points where the board goes: `pointReach` of the arm from its
    *   shoulder along the nose, turned into the turn by `pointLead` s of the turn rate (`pointMost`° at most), `pointDrop` m below it.
    */
-  turnBody: { hinge: 12, line: 10, ease: 4, follow: 20, head: 35, chest: 24, hips: 14, turn: 0.5, pointReach: 0.85, pointLead: 0.3, pointMost: 40, pointDrop: 0.05 },
+  turnBody: { hinge: 12, line: 10, ease: 4, forward: 10, follow: 20, head: 35, chest: 24, hips: 14, turn: 0.5, pointReach: 0.85, pointLead: 0.3, pointMost: 40, pointDrop: 0.05 },
   snapArms: { trailSwing: 55, depthFrom: 0.6, depthFull: 0.9, rollFrom: 10, rollFull: 25, climbFrom: 0.3, climbFull: 1, railOut: 0.08, along: 0.2 },
   /** The tube's grabbing wrist over its rail's edge, m (the hand's thickness on the rail). */
   grabAbove: 0.035,
@@ -1417,7 +1420,14 @@ export class HumanoidRig {
     if (this.physicsTrunk) wanted = 0;
     // In a turn the trunk leans with the body's line rather than folding over the toes (`turnTrunk`), by the turn's weight;
     // not in the tube's crouch, folded under the lip with a hand on the rail.
-    this.leanIn = RIG_SWITCHES.turnTrunk === 'lean' && state.phase === 'standing' ? state.standingBlend * this.stages.weights.turn * (1 - this.stages.weights.tube) : 0;
+    this.leanIn = state.phase !== 'standing' ? 0
+      : RIG_SWITCHES.turnTrunk === 'lean' ? state.standingBlend * this.stages.weights.turn * (1 - this.stages.weights.tube)
+      // `'into'` (`?flows=three`, 2026-12-01, the owner's "the trunk folding"): from the stick's look (`steer`, full
+      // at half the stick's ask), not only the turn's weight, which comes ~0.4 s after the stick with the key pose
+      // folding the chest over the toes - outside a heel-side turn - until then; and in the deep Crouch too, which the
+      // stage reader takes for the tube's crouch by its depth alone (its weight 1 on open water).
+      : RIG_SWITCHES.turnTrunk === 'into' ? state.standingBlend * Math.max(this.stages.weights.turn, Math.min(1, 2 * Math.abs(Number.isFinite(state.steer) ? state.steer : 0)))
+      : 0;
     if (this.leanIn > 0) wanted += (Math.min(wanted, (RIG_DETAIL.turnBody.hinge * Math.PI) / 180) - wanted) * this.leanIn;
     unhinged.up.copy(this.up);
     unhinged.hipsForward.copy(this.hipsForward);
@@ -2160,23 +2170,35 @@ export class HumanoidRig {
     // No less than the physics' own trunk is from upright: a rider going over is drawn going over.
     const most = Math.max((this.pose.tiltMost * Math.PI) / 180, Math.acos(Math.max(-1, Math.min(1, line.y / line.length()))));
     const trunk = () => this.bones.get(BONES.neck)!.getWorldPosition(L.neck).sub(this.bones.get(BONES.spine[0])!.getWorldPosition(L.base));
+    const inward = RIG_SWITCHES.turnTrunk === 'into' && Number.isFinite(state.steer) ? Math.sign(state.steer) : 0;
     // The chest turns about twice what the trunk's line does (the lower spine stays with the hips): a few passes settle it.
     for (let pass = 0; pass < 3; pass += 1) {
       const t = L.trunk.copy(trunk());
       if (t.lengthSq() < 1e-10) return;
       const off = Math.atan2(t.dot(across), t.y) - wanted;
-      const kept = Math.sign(off) * softCap(Math.abs(off), within, band);
+      // `'into'`: no band on the turn's outside (the stick's way: + toward the board's left), the trunk no further out
+      // than the physics' own line.
+      const kept = inward !== 0 && off * inward < 0 ? 0 : Math.sign(off) * softCap(Math.abs(off), within, band);
       const turn = this.leanIn * 1.6 * (off - kept);
       // + about the nose turns the up toward the board's right.
       if (Math.abs(turn) > 1e-5) this.orientSpine(chestUp.applyAxisAngle(nose, turn));
-      const now = pass === 0 && Math.abs(turn) <= 1e-5 ? t : L.trunk.copy(trunk());
+      // `'into'`: and folded toward the nose (the front foot) by at least `forward`°, not back over the tail as the
+      // physics' line is in the deep stances (his photos: the chest down over the front foot, the hips back).
+      let fold = 0;
+      if (RIG_SWITCHES.turnTrunk === 'into') {
+        const f = L.trunk.copy(trunk());
+        fold = this.leanIn * Math.max(0, (turnBody.forward * Math.PI) / 180 - Math.atan2(f.dot(nose), f.y));
+        // + about the board's left turns the up toward the nose.
+        if (fold > 1e-5) this.orientSpine(chestUp.applyAxisAngle(across, fold));
+      }
+      const now = pass === 0 && Math.abs(turn) <= 1e-5 && fold <= 1e-5 ? t : L.trunk.copy(trunk());
       const tilt = Math.acos(Math.max(-1, Math.min(1, now.y / now.length())));
       const over = this.leanIn * 1.6 * (tilt - softCap(tilt, most, band));
       if (over > 1e-5) {
         const axis = L.axis.crossVectors(now, WORLD_UP);
         if (axis.lengthSq() > 1e-10) this.orientSpine(chestUp.applyAxisAngle(axis.normalize(), over));
       }
-      if (Math.abs(turn) <= 1e-5 && over <= 1e-5) break;
+      if (Math.abs(turn) <= 1e-5 && over <= 1e-5 && fold <= 1e-5) break;
     }
   }
 

@@ -1368,7 +1368,7 @@ export function armCarrySwitch(search?: string): { armCarry?: 'on' | 'rest' } {
  * Vicente's three-flow surfer, part 1. His flow 3, the reactions, drawn only: `AttachedRider`'s arm carriage driven by the
  * plan's asked lean, the lead hand at the water, the arms' brace from the judge's reserve, and on the rig the head and
  * body led into the plan's turn (`RIG_SWITCHES.turnLead` reading the snapshot's `look`) with the trunk folding with the
- * turn (`turnTrunk: 'lean'`). His flow 1's way in: the planner, with the shipped library, which is empty. His flow 2, the
+ * turn (`turnTrunk: 'into'`). His flow 1's way in: the planner, with the shipped library, which is empty. His flow 2, the
  * judge, unchanged. Anything else, and an online room, today's surfer.
  */
 export function flowsSwitch(search?: string): { flows?: 'three' } {
@@ -2180,7 +2180,7 @@ export class PhysicalMode {
     // body is the address's own `?turnBody` switches, exactly as without it.
     this.flowsThree = config.flows === 'three';
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
-      this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'lean' as const } : {});
+      this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'into' as const } : {});
     this.storm = swell.storm;
     this.practice = settings.source === 'practice';
     const { init } = host;

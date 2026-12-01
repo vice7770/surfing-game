@@ -23,6 +23,8 @@ export const RIG_SWITCHES: RigSwitches = {};
  * `snapArms: 'old'` as above. The turning body (2026-11-10, the owner's "the movement of the surfer is very off"; the
  * study in docs/research/turn-body-2026-11-10), each opt-in and drawn only:
  * - `turnTrunk: 'lean'` (`?turnTrunk=lean`): in a turn the trunk leans with the physics' lean line, not folded over the toes.
+ *   `'into'` (set by `?flows=three` only): the same, from the stick's look (`turnLead`) before the board turns, and in
+ *   the deep Crouch too (see `HumanoidRig`'s `turnBody`).
  * - `turnLead: 'on'` (`?turnLead=on`): the stick (`RiderVisualState.steer`) turns the head, then the chest, then the hips,
  *   and starts the turn's pose, before the board comes round. Another player's stick is not on the wire (0): as before.
  * - `cutbackHand: 'back'` (`?cutbackHand=back`): in a frontside cutback the back hand reaches for the water, the front arm
@@ -37,7 +39,7 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   mass-position correction and one owner of it. Without `?rider=new` there is no rotor to read, so the switch is
  *   not set and the drawing is unchanged.
  */
-export interface RigSwitches { snapArms?: 'old'; turnTrunk?: 'lean'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
