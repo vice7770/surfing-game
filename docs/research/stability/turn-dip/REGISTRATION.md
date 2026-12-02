@@ -1,6 +1,6 @@
 # 3.8n registration: three dip designs, the benches, and my predictions
 
-*The builder (Claude Opus 5.5), round 3.8n, 2026-12-02, written 22:38–22:50 UTC, before any Canyon row. Branch
+*The builder (Claude Opus 5.5), round 3.8n, 2026-12-02, written 22:30–22:39 UTC and pushed at 22:39 (`cd6d089c`), before any Canyon row. Branch
 `claude/turn-dip`; the build is this commit. Brief: `BRIEF.md`.*
 
 ## 0. What I had seen before writing this (disclosed)
