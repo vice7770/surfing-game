@@ -17,6 +17,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **2026-12-02, about 09:29 UTC:** asked whether the surfer should stay up after a long full turn into the flat
      bottom of the wave, with no turn back up the face (3.8h's slow end after the turn), he chose **"Yes, he should"**.
      So this bar covers the slow end after a long turn too.
+   - **2026-12-02, about 14:10 UTC: "Physics decides."** 3.8i then found that after a long turn the board slows on the
+     flat bottom to 1–2 m/s and the pair rolls over even upright. Asked whether, when the board almost stops, physics
+     should decide or he should stay up anyway, he chose **"Physics decides"**. So where the board crawls, where a real
+     shortboard sinks under a standing surfer (below about 2–3 m/s), a fall is physics and allowed. The work keeps the board
+     fast so it does not get there. This answers the first of "TWO CALLS ONLY THE OWNER CAN MAKE" below.
 6. Their test spot is **Canyon with `?canyonWaves=true`**, spilling waves. Not the pool.
 7. Two parallel tracks (surfer + wave), **one agent each**, model `opus`, effort by difficulty.
 8. **The coordinator plans and runs the surfer rounds itself** (2026-11-28, until he says otherwise).
@@ -439,6 +444,8 @@ Waterplane shift — **yes** (and it goes to **zero** once a 25.75 L board under
 ### TWO CALLS ONLY THE OWNER CAN MAKE
 
 1. **Does the board keep sinking below ≈3 m/s as physics says it must, or does it carry a rider slower than physics allows** so that the slow positioning they want is rideable? This is a game-design call dressed as a physics one.
+   - **Answered 2026-12-02, about 14:10 UTC: "Physics decides"** (rule 5's note). The board is not made to carry him where a
+     real one would sink.
 2. **Does `?hull=rail` become the default?** It is the only route to the measured buried-rail suction and to a curve that droops at large rail.
 
 Sources: NACA TN 4187 (fig. 14(a) read from the NTRS scan); Sadati, Zeraatgar & Babuei 2022 carrying Brown & Klosinski's PMM roll moments; Katayama, Fujimoto & Ikeda 2006. **Honest limit: nobody has measured a surfboard-proportioned planing surface under a standing rider at `Fn_∇` 0.5–3.** TN 4187 has the right section at C_V 7–18 against our 0.6–3.0; the PMM series has the right Froude band at 15–30° of deadrise. **They extrapolate through the same law and agree with each other — that agreement, not either number, is the warrant.**
