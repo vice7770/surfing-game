@@ -1,0 +1,10 @@
+# 3.8n: one process per sea and seed, the arms as variants (README §2). Big: b1 (1 s turn, hold 5) and b2 (2 s, hold 6) for
+# D1 (on), D2 (sink), D3 (sink-lean); seed 1 also reruns A0 braced on both benches (the control against 3.8l's rows).
+# Medium: m8 = his way steered (hisway:left|right) plus hisway and the twin, held to 8 s, A0 and the three arms, every seed.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|b1/braced-ctl=@1,5;b1/D1=&turnDip=on@1,5;b1/D2=&turnDip=sink@1,5;b1/D3=&turnDip=sink-lean@1,5;b2/braced-ctl=@2,6;b2/D1=&turnDip=on@2,6;b2/D2=&turnDip=sink@2,6;b2/D3=&turnDip=sink-lean@2,6|1|big||||
+.|b1/D1=&turnDip=on@1,5;b1/D2=&turnDip=sink@1,5;b1/D3=&turnDip=sink-lean@1,5;b2/D1=&turnDip=on@2,6;b2/D2=&turnDip=sink@2,6;b2/D3=&turnDip=sink-lean@2,6|2|big||||
+.|b1/D1=&turnDip=on@1,5;b1/D2=&turnDip=sink@1,5;b1/D3=&turnDip=sink-lean@1,5;b2/D1=&turnDip=on@2,6;b2/D2=&turnDip=sink@2,6;b2/D3=&turnDip=sink-lean@2,6|3|big||||
+.|m8/braced=@1,8;m8/D1=&turnDip=on@1,8;m8/D2=&turnDip=sink@1,8;m8/D3=&turnDip=sink-lean@1,8|1|medium|hisway:left,hisway:right,hisway,twin|||
+.|m8/braced=@1,8;m8/D1=&turnDip=on@1,8;m8/D2=&turnDip=sink@1,8;m8/D3=&turnDip=sink-lean@1,8|2|medium|hisway:left,hisway:right,hisway,twin|||
+.|m8/braced=@1,8;m8/D1=&turnDip=on@1,8;m8/D2=&turnDip=sink@1,8;m8/D3=&turnDip=sink-lean@1,8|3|medium|hisway:left,hisway:right,hisway,twin|||

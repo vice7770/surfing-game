@@ -1,0 +1,162 @@
+# 3.8n: the surfer sinks into each turn on his own (rule 13)
+
+*Builder: Claude Opus 5.5, high effort, 2026-12-02. Branch `claude/turn-dip`, from `claude/pitch-ledger` `426bdc0e`.
+Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`cd6d089c` with the build, pushed 22:39 UTC, before any Canyon row).
+Labels: **M** measured (a row, a run, a test), **I** inferred.*
+
+**The answer, in seven lines** (rule 9 is judged on b1, the 1 s turn; everything paired with braced on the same rides).
+- **No design passes rule 9.** D1 (3.8d's let-go, ported) meets lines 1 and 2 and misses line 3 by one ride; D2 and D3 (the
+  clip's sink) meet line 1 and miss lines 2 and 3 (§3, §7). FULL-REPORT LINE.
+- **The sink is steadier and slower.** Compress falls 7 times of 36 against 9, but turns 7.0° less by tS 2.5 (D2, 21 pairs,
+  17 down). Standing tall sinking to Compress's depth falls 11 times against 13 and turns 3.8° less (**M**).
+- **Why (M):** the dip turns the board in a little sooner (+3.2° in tS 1.4–1.7, 24 of 26 rides up), then the tuck cannot
+  put the board on its rail. For the same lean asked and sent, the tuck's moment on the board is 16 N·m lower in tS
+  1.7–2.0 and 25 N·m lower in 2.0–2.3 (29–33 against 45–57 N·m), under 3.8c's 55–60 N·m step: the rail stays 10° flatter,
+  the yaw rate is 11–26°/s lower, and the run-on after the release is 7° shorter (§4).
+- **D3's extra lean** (k about 1.12 while the dip runs) gives standing tall's dip its turn back (+2.1° by tS 2.5, the
+  run-on +2.7°), but not Compress's: the tuck's moment is still 13–24 N·m short (§4).
+- **D1** reproduces 3.8d's rows exactly (23,615 of 23,615): Compress 5 falls of 36, +2.0° by tS 2.5, one slow ride lost in the
+  foam inside the stance change (§3).
+- **The dip's shape matches the clip's order but not its depth or its rail:** down in 0.38–0.48 s, at the low 0.4–0.5 s, home
+  1.5–1.65 s after the onset; the hips at 53 % (tall's dip, in the clip's 45–55 %) and 38 % (Compress's, below it); but at
+  the low the board is flat (rail 3–6° in Compress's dip) where the clip's rider has it on its rail (§5).
+- **His way (m8, steered):** the sink adds no fall below 4 m/s (8 and 9 against 10) but brings five (D2) and six (D3) falls
+  0.65–1.8 s sooner, at 3–6 m/s, most just after the release; D1 brings five sooner too, three of them at a crawl (§6). Nothing here is ready for his ride.
+
+## 1. The designs
+
+One switch, `?turnDip=…`, off by default, pinned off online (`main.ts`; `turnDip.test.ts` reads it), carried by
+`scripts/stability-ride.ts` (`RIDER_KEYS`, unchanged since 3.8d). Code: `src/physics/AttachedRider.ts` (`dipStep`,
+`dipLeanAsk`, the dip's lines in `prepareLeg`, `TURN_DIP_LOW`, `TURN_DIP_RETURN`, `TURN_DIP_HOME`), the type in
+`RideSession.ts` and `SurfZoneSimulation.ts`, the parse in `PhysicalMode.leanMetresSwitch`.
+
+| arm | value | what it does |
+| --- | --- | --- |
+| A0 | none | braced, his address (`…&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced`) |
+| D1 | `on` | 3.8d's port, unchanged: as the stick leaves its deadband with Compress held, Compress is let go for 0.25 s, then pressed again |
+| D2 | `sink` | the clip's dip: at the stick's onset the legs' target goes to the next rung below the stance held (tall → 0.30 m, Compress → 0.45 m), holds to 0.7 s after the onset or the stick's return, then eases back over 0.6 s to the stance held, never above it |
+| D3 | `sink-lean` | D2, and while the dip is alive the lean asked × momentRatio(the legs' depth) / momentRatio(the stance held) (rule 10) |
+
+- **Crouch:** with `deepen=on` the crouch key is already the tuck (0.45 m), the last rung of the ladder and of the plant.
+  It has no rung below, so no design changes it (**M**: the crouch rides of every arm equal A0's, §6).
+- **Snap:** no dip fires under Snap, and Snap held ends one (**M**: unit test; the Snap rides of the full report).
+- **Physics only (rule 2):** the dip moves the target the legs' own motors follow. The descent takes Compress's existing
+  leg rules (load-paced, no crouch hold), the rise is caught as letting Compress go is (`projectionCatch`). The stance's
+  room is keyed on the dip's depth; the balance's plant reads the depth reached through its four rungs (`stanceDeep`
+  ships on). No force, motor, bound, gain, weight or sense is added or changed.
+- **Rule 12:** the target is never shallower than the stance held, and the tall projection (`EXTENSION_TALL`) never fires
+  out of a dip (the dip is not Compress let go).
+
+## 2. The benches as run (M)
+
+- **Probe:** 3.8l's `pitch-probe.ts`, unchanged, bundled from `cd6d089c` (`<scratch>/38n/bin/dip-probe.mjs`). One process per
+  sea and seed, the arms as variants on the same water. Queue `tools/queue.py`, jobs `jobs-main.txt`, log `out/queue-main.log`
+  (22:39–23:29 UTC, at most 4 of mine and 7 machine-wide at each start).
+- **Big** (Hs 2.4 m, Tp 14 s), seeds 1–3, tall / Compress / Crouch × left / right / straight and the twin: b1 (stick tS 1.0–2.0,
+  hold 5) and b2 (stick 1.0–3.0, hold 6), D1, D2, D3. A0 = 3.8l's `b1/braced` and `b2/braced` rows (§8: equal to my rerun).
+- **m8:** Medium (Hs 1.4 m, Tp 11 s), seeds 1–3, `hisway:left|right` (Compress from 0.2 s, the trim released at 4.4 m/s, the
+  stick tS 1.0–2.0), `hisway` and the twin, held to 8 s; A0 and the three arms. 3.8l's `m8` was the unsteered `hisway`
+  only (its `st` is 0 on every row), so it could carry no dip; its rows are the control here (§8).
+- **Labels:** the report's own cause rule (`tools/label.sh`: `stability-report.mjs --mode full --only big|med --reuse`, each arm
+  with its own `--extra`). My braced labels equal 3.8k's file for file.
+- **Readers:** `tools/dip_bench.py` (falls, H, run-on, vS, lean, the dip; `out/bench-{b1,b2,m8}.out`), `tools/windows.py`
+  (the chain by window; `out/windows-*.out`), `tools/m8_falls.py` (`out/m8-falls.out`), `tools/samerows.py`.
+
+## 3. Rule 9 and both goals, b1 (the 1 s turn), per stance (M)
+
+*Balance falls inside the steer / after the release (of 36 turns per stance); H the paired heading toward the steer from
+tS 1.0, median (pairs; up/down); the run-on H(REL + 0.5) − H(REL); lost = rides lasting with braced that fall.*
+
+| arm | stance | balance falls | H by tS 2.0 | H by tS 2.5 | run-on | vS at REL+0.5 / +1.5 (m/s) | lost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| braced | tall / Compress / Crouch | 0/13, 0/9, 0/6 | — | — | — | — | — |
+| D1 `on` | tall, Crouch | identical to braced (every row) | | | | | 0 |
+| D1 `on` | Compress | **0/5** | +4.88 (25; 24/1) | **+2.00** (21; 11/10) | −2.46 | −0.33 / −0.21 | 1 |
+| D2 `sink` | tall | 0/11 | −1.93 (28; 7/21) | −3.75 (20; 3/17) | −0.95 | +0.21 / +0.15 | 1 |
+| D2 `sink` | Compress | **0/7** | −0.73 (25; 11/14) | **−7.03** (21; 4/17) | −6.92 | −0.09 / −0.14 | 3 |
+| D3 `sink-lean` | tall | 1/13 | −0.88 (27; 12/15) | +2.14 (20; 13/7) | +2.67 | +0.17 / +0.04 | 2 |
+| D3 `sink-lean` | Compress | **0/7** | −0.69 (26; 12/14) | **−6.07** (21; 3/18) | −6.93 | −0.13 / −0.20 | 3 |
+| D2, D3 | Crouch | identical to braced (every row: no rung below the tuck) | | | | | 0 |
+
+- **Rule 9 on b1:** D1 lines 1 ✓ (5 ≤ 9), 2 ✓ (+2.00), 3 ✗ (`big:s3:w3:compress:right`, whitewater at tS 1.50, inside the
+  stance change; 3.8d's own ride). D2 lines 1 ✓ (7), 2 ✗ (−7.03), 3 ✗ (4: `s1:w11:compress:right` 4.92, `s1:w6:compress:left`
+  4.78, `s1:w9:none:left` 2.10, `s3:w7:compress:right` 2.25). D3 lines 1 ✓ (7), 2 ✗ (−6.07), 3 ✗ (5: the same Compress three,
+  `s1:w9:none:left` 2.08, `s2:w6:none:left` 4.50).
+- **Rides each arm saves** (falling with braced, lasting with it): D1 4, D2 8, D3 6.
+- **Straight rides:** every arm's 54 straight rides equal braced's row for row, and no dip clock runs on any of them (the
+  trigger never fires on a straight ride).
+
+**b2, the 2 s turn** (REL 3.0; falls inside / after):
+
+| arm | tall | Compress | Crouch | Compress H by tS 2.5 / 3.0 | Compress run-on | tall H by tS 2.5 / 3.0 | lost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| braced | 9/11 | 9/11 | 8/10 | — | — | — | — |
+| D1 | 9/11 | 6/12 | 8/10 | +1.12 / **+7.65** (14; 12/2) | −6.59 (11) | 0 / 0 | 0 |
+| D2 | 9/12 | 8/11 | 8/10 | −6.18 / −4.02 (11; 3/8) | −13.39 (10) | −3.84 / −12.89 | 3 |
+| D3 | 9/12 | 7/12 | 8/10 | −5.84 / −2.76 (12; 4/8) | −18.63 (9) | +2.59 / +0.63 | 2 |
+
+- On b2 the sink costs Compress its turn **while the stick is still held** (−6.2° by tS 2.5, the release at 3.0), so the loss is
+  the dip's, not the release's (§4).
+
+## 4. Why the sink turns Compress less (M, b1; `out/windows-b1*.out`, b2 the same in `out/windows-b2*.out`)
+
+Window means per ride, paired with braced (median of the difference; up/down), Compress, D2:
+
+| tS | the legs (m, below the stance) | feet's load (N) | rider's moment `pM` (N·m) | rail (°) | yaw rate (°/s) | heading gained (°) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.0–1.2 | 0.333 (+0.034), going down | +21 (34/0) | −0.1 | −0.0 | +0.4 | +0.07 |
+| 1.2–1.4 | 0.412 (+0.112) | −37 (0/26) | −2.3 | −0.5 | +1.8 | +0.37 |
+| 1.4–1.7 | 0.445 (+0.145), the low | +46 (26/0) | −5.3 | −2.1 | +6.4 | **+3.15** (24/2) |
+| 1.7–2.0 | 0.442, the return starts | −23 | **−15.9** (0/25) | **−10.0** (0/25) | −10.6 | −2.09 |
+| 2.0–2.3 | 0.377, rising | −46 | **−24.8** | −9.7 | **−26.3** | **−6.27** (0/21) |
+| 2.3–2.6 | 0.313, home | −49 | −18.1 | −2.4 | −6.7 | −1.95 |
+
+- The lean asked (`ask`) and the lean the balance tracks (`rBank`) are the same as braced's in every window (+0): the stick and
+  the balance ask the tuck for the same lean. The body leans 9° less after tS 1.7 (bank −9.2, 0/25).
+- So the deficit is the moment: at the same lean, the tuck's lower body puts 30–45 % less moment on the board than Compress
+  does (29–33 against 45–57 N·m), and the board does not step onto its rail (3.8c: the step at 55–60 N·m). The turn then
+  waits for the board.
+- **I:** this is 3.8d §1.1's finding (the balance asks the tuck for 20 % less moment than tall's) and 3.8c's (the same angle is
+  fewer metres over the rail), now as the depth changes within one turn; the measured deficit (30–45 %) is larger than the
+  plan's ratio says (about 10 % tuck against Compress), so a lean scaled by the plan's ratio (D3) cannot close it.
+- **D3** (`out/windows-b1-moment.out`): the lean tracked is +3.1, +5.1, +5.8° higher in tS 1.2–2.0 (k about 1.12, **I** from
+  `rBank`/`ask`); the moment is still −3.6, −12.9, −23.5 N·m and the rail −2.0, −9.8, −9.7°. Standing tall's dip (to Compress's
+  depth) needs less: with D3 its moment is +2.8 to +7.9 N·m over braced from tS 1.7, its rail +1.7 to +2.6°, and its turn +2.1°.
+- **D1, the opposite order** (`out/windows-b1.out`): the legs rise in tS 1.0–1.4 (the board unloaded by 25 N, then +74 N as the
+  drop is caught), and drop back to Compress at tS 1.7–2.0 with +80 N on the feet: the rail +4.8°, the yaw rate +19°/s, +5.9° of
+  heading in that window (24/1). Loaded as the board rolls in, the rail is set; unloaded into a tuck, it is not.
+
+## 5. The dip against the clip (M rows; the hips' share I)
+
+| | onset depth | low | 90 % of the way | at the low | home (clock ends) | hips at the deepest | largest yaw rate after the onset |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D2 tall (b1) | 0.001 m | 0.300 (deepest 0.311) | +0.48 s | 0.38 s | +1.65 s | 53 % | +0.76 s (braced +0.84) |
+| D2 Compress (b1) | 0.299 | 0.450 (0.449) | +0.38 s | 0.47 s | +1.50 s | 38 % | +0.60 s (braced +0.67) |
+| D3 | as D2 (tall 53 %, Compress 38 %) | | | | | | |
+| D1 Compress (b1) | 0.296 | rises, then 0.329 | +0.78 s (back down) | 0.27 s | +1.00 s | 51 % | +0.72 s |
+| the clip (video read 31) | tall, 70–85 % | 45–55 % | about 0.4 s | up to about 0.4 s | about 0.8 s back up | 45–55 % | the low at the turn's entry |
+
+- The order and the times are the clip's: down in 0.4–0.5 s, a low of 0.4–0.5 s, back over about 1 s; the low lands before the
+  largest yaw rate. Braced's own Compress sinks to 0.311 m in that window by the balance's knee drop alone; braced's tall to
+  0.252 m.
+- **Two misses:** Compress's dip goes to 38 %, below the clip's 45–55 % band (tall's dip lands in it); and at the clip's low the
+  board is on its rail with the body leaning 20–30° in the image, where the game's Compress dip sits on a nearly flat board
+  (rail 2.6° median through the steer, 3.3° in tS 1.7–2.0; braced 13°) and leans 9° less after tS 1.7.
+- The hips' share is (0.78 − depth) / 0.88 with the leg's rest for the hip (the spring's sag not counted): an inference.
+
+## 6. His way, steered (m8; `out/bench-m8.out`, `out/m8-falls.out`) (M)
+
+26 steered rides per arm (13 waves × left/right). None lasts 8 s in any arm, braced included, so line 3 cannot be read here.
+
+| arm | balance falls by 5 s / 8 s | of them below 4 m/s (0.25 s before) | falls 0.25 s or more sooner than braced | H by tS 2.5 | run-on |
+| --- | --- | --- | --- | --- | --- |
+| braced | 7 / 12 | 10 | — | — | — |
+| D1 | 11 / 12 | 9 | 5 (at 1.9, 3.2, 6.8, −0.3, −0.5 m/s) | +0.46 (16; 8/8) | −8.03 |
+| D2 | 9 / 13 | 8 | 5 (at 3.5–6.1 m/s), and `s2:w5:hisway:right` whitewater → balance at 2.25 s | −1.59 (18; 8/10) | −1.46 |
+| D3 | 8 / 13 | 9 | 6 (at 3.0–6.0 m/s: the same five and `s3:w12:left` 5.67 → 5.02 s), and the same whitewater → balance | −0.25 (18; 9/9) | −2.07 |
+
+- The sooner falls of D2 and D3 come 0.7–1.8 s after the release (`s1:w6:left` 3.55 → 2.75 s, `s2:w2` left and right 4.55 / 4.38
+  → 2.78 / 2.80 s, `s2:w11` left and right 3.82 / 4.13 → 2.90 / 3.12 s), at 3.5–6 m/s: rule 5's slow end, where a Compress
+  rider must not fall. **The sink fails rule 5 on his way.** D1's sooner falls are three at a crawl (physics', his ruling of
+  14:40) and two at 3.2 and 6.8 m/s.
+- The unsteered `hisway` rows of every arm equal braced's (no stick, no dip).

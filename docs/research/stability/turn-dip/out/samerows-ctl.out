@@ -1,0 +1,12 @@
+s1 f: 10531 of 10531 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 o: 10493 of 10493 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 w: 10493 of 10493 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 b: 10493 of 10493 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 p: 10493 of 10493 rows identical on the shared fields; in the reference only 0; in the run only 0
+all: 52503 of 52503
+s1 f: 10118 of 10118 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 o: 10070 of 10070 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 w: 10070 of 10070 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 b: 10070 of 10070 rows identical on the shared fields; in the reference only 0; in the run only 0
+s1 p: 10070 of 10070 rows identical on the shared fields; in the reference only 0; in the run only 0
+all: 50398 of 50398
