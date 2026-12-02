@@ -33,6 +33,21 @@
     - **The film tool:** the dev recorder's filming patch is committed there as a dev feature (`4619499b`).
     - **Not merged:** no merge into main without his word.
   - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
+- **Status, 2026-12-02, about 14:43 UTC (the surfer track): "Physics decides"; 3.8k running; 3.8l queued.**
+  - **His ruling (about 14:40 UTC):** "Physics decides." Where the board crawls (below about 2–3 m/s, where a real shortboard
+    sinks under a standing surfer) a fall is physics; the work keeps the board fast. Recorded under rule 5 and as the answer
+    to the handoff's first "call only the owner can make" (`56926ea1`, time `a8596323`).
+  - **3.8k is running: let the hips go at the release, Compress and Crouch only.**
+    - The brief is `claude/hips-release` `070d4034`. Its base `7620d590` merges `claude/dry-legs` `09213553` and
+      `claude/long-exit` `f33893e4`, so it has the braced baseline, the dry legs and 3.8i's exit knobs. Opus runs it at
+      high effort, within 8 game processes. The consult-log entry is `claude/the-record` `11d9ae7e`.
+    - Arms: braced, `hipsRelease`, `hipsRelease` with `deckHollow=dry`, and `dry` alone. Judged by rule 9 against braced and
+      the full reports.
+    - Its raw rows go in `<new scratch>/38k/`.
+  - **3.8l is queued until after the 5-hour usage window resets (15:30 UTC):** why the board rides nose-up (a measurement of
+    the board's pitch balance; speed everywhere).
+  - **Still his:** a feel ride of `&deckHollow=dry`, and whether it becomes normal.
+  - **How the Surfer Moves is at version 35,** republished to the same page.
 - **Status, 2026-12-02, about 14:08 UTC (the surfer track): 3.8i reviewed; no round running.**
   - **3.8i is reviewed: no arm passes, and nothing is served.**
     - The evidence is `claude/long-exit` `c0dd639b`. My review is its README §15 (`abf48b45`, times `f33893e4`), with my
