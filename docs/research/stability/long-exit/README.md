@@ -320,17 +320,22 @@ one or two Compress slow ends (`s1:w6:compress:right`). The body does come down 
 the board slows, the turn dies sooner, and the tuck reaches 4 m/s leaning in further. And where an arm did get the body
 upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over anyway.
 
-## 10. For Vicente *(draft; part 2 pending)*
+## 10. For Vicente
 
 - I tried ways to bring him up after a long turn, all starting when you let go of the stick: bringing his lean back
   faster, his hips (held still, let go, or keeping his shoulders where they are), his weight centred front to back, and the
   board's dry pocket for his legs. He stays low in Compress the whole time, as you asked.
 - None of them keeps him up at the slow end. The best get him upright before the board slows. But after a long turn the
   board keeps slowing on the flat bottom, down to walking speed, and then he and the board roll over slowly anyway.
+- Then the computer searched many ways out (about 4,800 tries), using only what his body can do. On the four turns that had
+  already turned far along the bottom when you let go, nothing kept him up. On the two turns that had not turned much yet, a
+  way out exists: drop the lean quickly, even a little the other way, and turn the hips toward the turn.
 - Two small things. Letting his hips go for a moment after the turn makes the board turn on less, and two Compress falls at
   speed went away. The dry pocket dries the tuck's legs, keeps a little more speed, and the falls come a bit later.
 - After a long turn his weight is already a little forward (4 cm), not back. Centring it means leaning back a little, and that
   changed nothing.
+- So the slow end is not about how he leaves the turn. It is the board crawling at the bottom. To stay up there, the board
+  must keep its speed, or the balance must learn to hold a crawling board.
 - Nothing changed in the game you ride.
 
 ## 11. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
@@ -348,24 +353,31 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
      second and changes nothing.
    - The dry pocket (`?deckHollow=on`): the tuck's legs take half the water, the board keeps 0.2–0.3 m/s more, he comes up
      straighter, and every slow end still falls, about 0.2 s later.
-   - Even when he reaches 4 m/s upright, the board keeps slowing to 1–2 m/s and he rolls over with it." *(plus part 2's line)*
+   - Even when he reaches 4 m/s upright, the board keeps slowing to 1–2 m/s and he rolls over with it.
+   - A search of about 4,800 ways out, within the body's limits: none keeps him up once the board has turned 45–70° along the
+     flat bottom when you let go; on the two turns that had barely turned, dropping the lean fast (even a little the other
+     way) with the hips toward the turn keeps him up."
 3. **In "What is open" (the 3.8h line):** replace "Running: 3.8i, …" with: "3.8i: no change to the way out alone keeps him up
    at the slow end; the board crawling at 1–2 m/s rolls him over whatever his lean. The levers left: keeping the board's speed
-   (3.8j's dry legs, the route) or a balance that holds a crawling board." *(plus part 2's line)*
+   (3.8j's dry legs, the route) or a balance that holds a crawling board. The search found ways out only on turns that had
+   not yet turned along the bottom when you let go."
 
-## 12. What is his to decide *(draft)*
+## 12. What is his to decide
 
-1. **Whether the slow end after a long turn is the balance's to hold or the board's to avoid.** No change to the way out keeps
-   him up once the board crawls at 1–2 m/s on the flat bottom (§4.4). Two roads are left, both his to open: a balance that
-   can hold a crawling board (3.6a part 2's open question: no valid slow-board picture yet; `plantFloor=6`), or keeping the
-   board fast enough not to crawl there (3.8j's dry legs are one piece of that; the route, a turn back up the face, is the
-   other, and his 09:29 ruling asks for the turn without it).
-2. **Whether E-twist-drop's effect is worth a design round:** letting the hips go for 0.3 s after the release cut the run-on
-   3.5° and saved two Compress falls at speed on the long turn. It saved no slow end. *(Its full report: pending.)*
-3. His rulings still open, unchanged: the ankle by height, the 0.25 s reading, the damping's size; the deck hollow's default
+1. **Which road to the slow end after a long turn.** No way out keeps him up once the board crawls at 1–2 m/s on the flat
+   bottom (parts 1 and 2). Two roads are left, both need his word: a balance that can hold a crawling board (3.6a part 2's open
+   question: no valid slow-board picture yet; the balance reads the water at 6 m/s below 6 m/s, `plantFloor=6`), or keeping the
+   board from crawling there (3.8j's dry legs are one piece; a turn back up the face is the other, and his 09:29 ruling asks for
+   the long turn without it).
+2. **Whether the exit that exists is worth a design round:** on the two turns that had not turned far by the release, a fast
+   drop of the lean (past zero) with the hips toward the turn keeps him up. Under rule 10 a plan may shape the lean and the
+   twist; it would not touch the slow end, and 3.6x's lesson (one plan per side does not transfer) applies.
+3. **E-twist-drop** (the hips let go for 0.3 s after the release): two Compress falls at speed fewer on the long turn, no slow
+   end saved. *(Its full report: §6.)*
+4. His rulings still open, unchanged: the ankle by height, the 0.25 s reading, the damping's size; the deck hollow's default
    (3.8j).
 
-## 13. What is not done *(draft)*
+## 13. What is not done
 
 - **No design and nothing served.** Every arm is a probe-only knob or drive option, at identity by default and read by no
   address.
@@ -376,8 +388,14 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
 - **No arm helped, so no 1 s turn (`b1`) ran.**
 - **The load point is not in `bl`'s rows** (3.8h's probe did not print it); it is read on `idc` (the same physics,
   138,578 of 138,578 rows equal).
+- **Part 2 searched Compress only** (the brief's six cases); no Crouch or tall search. With two cases where an exit exists, no
+  law can be read; their lasting plans share a direction (cosine +0.52), their best plans do not (−0.07).
+- **`s3:w7:compress:right`'s exit "lasts" by the bench's hold**: its best replay reaches 4 m/s at 5.63 s at 15° of bank, 0.37 s
+  before the hold ends at 6.0 s; what happens after the hold is not measured.
+- **The exit search scores lasting rides by their lowest reserve after the release:** on `s3:w6:compress:right` every lasting
+  ride touched 0, so the search's choice among them is by order, not margin.
 
-## 14. Where everything is *(draft)*
+## 14. Where everything is
 
 - **This folder** (`docs/research/stability/long-exit/`): `BRIEF.md`; `REGISTRATION.md` (`38777cca`; amendment 1 `da8bd75c`;
   amendment 2 `4c9ab68c`); this README; `exit-probe.ts` (the probe, v2 since 10:00); `exit-search.ts` and `restore.ts` (part 2);
