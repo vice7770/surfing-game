@@ -1,0 +1,22 @@
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/runs/hollow against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/../38h/runs/bl: rows before REL 3.0: 13676 of 98300 equal on the reference's fields; rides equal before REL: 11 of 162
+  rides that differ at all: 154; the earliest first difference at tS 0; first differences before REL: 151
+    big:s1:w11:compress:left first difference at tS 0
+    big:s1:w11:compress:right first difference at tS 0
+    big:s1:w11:compress:straight first difference at tS 0
+    big:s1:w11:crouch:left first difference at tS 0
+    big:s1:w11:crouch:right first difference at tS 0
+    big:s1:w11:crouch:straight first difference at tS 0
+    big:s1:w11:none:left first difference at tS 0
+    big:s1:w11:none:right first difference at tS 0
+    big:s1:w11:none:straight first difference at tS 0
+    big:s1:w13:compress:left first difference at tS 0
+    big:s1:w13:compress:right first difference at tS 0
+    big:s1:w13:compress:straight first difference at tS 0
+    big:s1:w13:crouch:left first difference at tS 0
+    big:s1:w13:crouch:right first difference at tS 0
+    big:s1:w13:crouch:straight first difference at tS 0
+    big:s1:w13:none:left first difference at tS 0
+    big:s1:w13:none:right first difference at tS 0
+    big:s1:w13:none:straight first difference at tS 0
+    big:s1:w5:compress:left first difference at tS 1.3667
+    big:s1:w5:compress:right first difference at tS 1.3333
