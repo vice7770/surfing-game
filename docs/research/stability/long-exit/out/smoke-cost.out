@@ -1,0 +1,5 @@
+{"kind":"placed","wave":7,"placed":125.5,"seaTime":329.5348,"wall":676.365}
+{"kind":"cost","gen":0,"seaMs":73757,"rideMs":9724,"steps":751,"rideSteps":3494,"riders":5}
+{"kind":"restore","gen":1,"wrote":603,"same":17218,"missing":0,"first":[]}
+{"kind":"cost","gen":1,"seaMs":76021,"rideMs":8847,"steps":751,"rideSteps":3530,"riders":5}
+{"kind":"done","seconds":844.841}

@@ -1,0 +1,45 @@
+== s1w11.jsonl: seed 1 wave 11, lambda 16, sigma 0.3, rides 400
+   control compress:left: generations 22, restored ones identical to the first 21 of 21; the control falls at 4.71666666667042
+   restores 22, with missing values 0
+   search big:s1:w11:compress:left rng 1: 352 rides, 0 last to the hold; best score 558.333
+   search big:s1:w11:compress:left rng 2: 352 rides, 0 last to the hold; best score 533.333
+== s1w6-a.jsonl: seed 1 wave 6, lambda 16, sigma 0.3, rides 400
+   control compress:left: generations 25, restored ones identical to the first 24 of 24; the control falls at 3.3666666666664753
+   control compress:right: generations 25, restored ones identical to the first 24 of 24; the control falls at 3.8833333333331126
+   restores 24, with missing values 0
+   search big:s1:w6:compress:left rng 1: 400 rides, 0 last to the hold; best score 336.782
+   search big:s1:w6:compress:right rng 1: 400 rides, 0 last to the hold; best score 551.667
+== s1w6-b.jsonl: seed 1 wave 6, lambda 16, sigma 0.3, rides 400
+   control compress:left: generations 25, restored ones identical to the first 24 of 24; the control falls at 3.3666666666664753
+   control compress:right: generations 25, restored ones identical to the first 24 of 24; the control falls at 3.8833333333331126
+   restores 24, with missing values 0
+   search big:s1:w6:compress:left rng 2: 400 rides, 0 last to the hold; best score 336.762
+   search big:s1:w6:compress:right rng 2: 400 rides, 0 last to the hold; best score 541.667
+== s2w6.jsonl: seed 2 wave 6, lambda 16, sigma 0.3, rides 400
+   control compress:left: generations 22, restored ones identical to the first 21 of 21; the control falls at 5.3166666666663644
+   restores 22, with missing values 0
+   search big:s2:w6:compress:left rng 1: 352 rides, 0 last to the hold; best score 561.667
+   search big:s2:w6:compress:left rng 2: 352 rides, 0 last to the hold; best score 568.333
+== s3w6.jsonl: seed 3 wave 6, lambda 16, sigma 0.3, rides 400
+   control compress:right: generations 13, restored ones identical to the first 12 of 12; the control falls at 3.71666666666799
+   restores 13, with missing values 0
+   search big:s3:w6:compress:right rng 1: 208 rides, 144 last to the hold; best score 4000.000
+   search big:s3:w6:compress:right rng 2: 208 rides, 104 last to the hold; best score 4000.000
+== s3w7.jsonl: seed 3 wave 7, lambda 16, sigma 0.3, rides 400
+   control compress:right: generations 13, restored ones identical to the first 12 of 12; the control falls at 4.983333333332865
+   restores 13, with missing values 0
+   search big:s3:w7:compress:right rng 1: 208 rides, 78 last to the hold; best score 4000.000
+   search big:s3:w7:compress:right rng 2: 208 rides, 55 last to the hold; best score 4000.000
+
+== the best ride per case (over its searches)
+   big:s1:w11:compress:left: score 558.333 (falls at 5.58), ride 176 of search rng 1; lowest reserve after REL 0; H at REL 53.509000000000015, run-on 34.0; vS at REL+0.5 5.261; entry |bank| 13.748
+   big:s1:w6:compress:left: score 336.782 (falls at 3.37), ride 121 of search rng 1; lowest reserve after REL 0.11573; H at REL 70.45299999999997, run-on None; vS at REL+0.5 None; entry |bank| 70
+   big:s1:w6:compress:right: score 551.667 (falls at 5.52), ride 373 of search rng 1; lowest reserve after REL 0; H at REL 60.04599999999999, run-on 39.1; vS at REL+0.5 3.972; entry |bank| 6.248
+   big:s2:w6:compress:left: score 568.333 (falls at 5.68), ride 29 of search rng 2; lowest reserve after REL 0; H at REL 44.89499999999998, run-on 38.6; vS at REL+0.5 6.977; entry |bank| 5.748
+   big:s3:w6:compress:right: score 4000.000 (LASTS), ride 16 of search rng 1; lowest reserve after REL 0; H at REL 4.550999999999931, run-on 43.7; vS at REL+0.5 7.802; entry |bank| None
+   big:s3:w7:compress:right: score 4000.000 (LASTS), ride 59 of search rng 1; lowest reserve after REL 0.22926; H at REL 27.007000000000062, run-on 6.6; vS at REL+0.5 9.188; entry |bank| 15.297
+   wrote /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/p2/replay-s1w6.plans.json: ['best:big:s1:w6:compress:left', 'best:big:s1:w6:compress:right']
+   wrote /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/p2/replay-s1w11.plans.json: ['best:big:s1:w11:compress:left']
+   wrote /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/p2/replay-s2w6.plans.json: ['best:big:s2:w6:compress:left']
+   wrote /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/p2/replay-s3w6.plans.json: ['best:big:s3:w6:compress:right']
+   wrote /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/p2/replay-s3w7.plans.json: ['best:big:s3:w7:compress:right']

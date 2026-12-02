@@ -1,0 +1,5 @@
+braced: tw-catch 11 tw-ride 13 med 16 big 52 | lasting 61
+3.8i-full-twdrop: tw-catch 11 tw-ride 12 med 15 big 50 | line 4 vs braced: met | line 3 vs braced: 0 lost []
+switch-off full vs the old baseline (the build the round ran): 227 of 227
+E-twist-drop vs the braced baseline: regression rides 20 lines 20 | snap among them 13
+Big Compress balance falls: twdrop 7 braced 9

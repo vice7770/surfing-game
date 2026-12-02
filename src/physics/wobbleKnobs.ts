@@ -59,6 +59,19 @@
  *   with their reaction on the water, and the reaching hand's drag, lift and yaw, `standingHand`) while the rider is
  *   upright; the board's water and every other phase are untouched. Any other value is the identity (1, off). It removes
  *   real forces, so it is a diagnostic only.
+ *
+ * **Step 3.8i's exit knobs** (`docs/research/stability/long-exit/README.md`), the same rules: probes only, never served,
+ * identity by default, every use guarded so the shipped expression runs unchanged at identity. Each acts only after the
+ * release: `AttachedRider`'s exit clock starts on the first substep with the stick back inside its deadband after a press,
+ * so until then a ride is today's, frame for frame. Neither widens a bound or adds a force:
+ * - `exitPace`: > 0, the lean asked's pace (`leanPace`, LEAN_IN_RATE's 1.4 rad/s) × this from the release on. With the stick
+ *   centred the lean asked only comes back toward the stick's own ask (0), so this is the lean's return pace (1, off).
+ * - `exitTwist`: the twist over the EXIT_TWIST_TICKS control ticks (0.3 s) from the release's first tick. 1: the hips'
+ *   twist command (the balance's `u[1]`, N·m) held at the command sent on the last tick before the release; 2: that
+ *   command set to 0 (the hips' active torque let go; the joint's passive spring and damper stay). Both are set before the
+ *   command's clamp, which still binds, and the filter and the predictor are fed the command sent, as always. 3: the twist
+ *   the balance is asked (`twistAsked`, its reference, 0 on his address) set to the twist body's own angle at the release,
+ *   within TWIST_BODY_RANGE (0, off).
  */
 export const WOBBLE = {
   knee: 1,
@@ -79,6 +92,8 @@ export const WOBBLE = {
   edgeAhead: -1,
   edgeReadout: 0,
   bodyWater: 1,
+  exitPace: 1,
+  exitTwist: 0,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -86,5 +101,6 @@ export function wobbleOff(): boolean {
   return WOBBLE.knee === 1 && WOBBLE.ankleGain === 1 && WOBBLE.twistGain === 1 && WOBBLE.senseShift === 0 && WOBBLE.fins === 1
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
-    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0;
+    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
+    && WOBBLE.exitPace === 1 && WOBBLE.exitTwist === 0;
 }

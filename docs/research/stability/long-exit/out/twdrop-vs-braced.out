@@ -1,0 +1,64 @@
+rides whose fate differs from braced (balance fall or not, or fell or not):
+   big:s3:w13:compress:right | braced balance 4.57 | arm lasts
+   big:s3:w6:compress:left | braced balance 2.55 | arm lasts
+   med:s3:w6:none:right | braced balance 4.77 | arm lasts
+   tw-ride:none:left | braced balance 4.03 | arm lasts
+balance falls in both, at a different time: 58
+   big:s1:w11:none:left | braced 4.87 | arm 4.90 | +0.03 s
+   big:s1:w11:none:right | braced 4.85 | arm 4.90 | +0.05 s
+   big:s1:w11:snap:left | braced 3.78 | arm 3.17 | -0.62 s
+   big:s1:w11:snap:right | braced 3.68 | arm 2.77 | -0.92 s
+   big:s1:w5:snap:right | braced 2.23 | arm 2.25 | +0.02 s
+   big:s1:w6:crouch:right | braced 4.78 | arm 4.65 | -0.13 s
+   big:s1:w6:none:left | braced 4.78 | arm 4.77 | -0.02 s
+   big:s1:w6:none:right | braced 4.65 | arm 4.57 | -0.08 s
+   big:s1:w6:snap:left | braced 4.70 | arm 4.07 | -0.63 s
+   big:s1:w6:snap:right | braced 3.30 | arm 3.82 | +0.52 s
+   big:s1:w9:compress:left | braced 2.23 | arm 2.15 | -0.08 s
+   big:s1:w9:crouch:left | braced 2.22 | arm 2.27 | +0.05 s
+   big:s1:w9:crouch:right | braced 2.25 | arm 2.58 | +0.33 s
+   big:s1:w9:none:right | braced 2.30 | arm 2.22 | -0.08 s
+   big:s1:w9:snap:left | braced 2.38 | arm 2.37 | -0.02 s
+   big:s1:w9:snap:right | braced 3.65 | arm 2.18 | -1.47 s
+   big:s2:w10:compress:left | braced 3.77 | arm 2.70 | -1.07 s
+   big:s2:w10:compress:right | braced 2.70 | arm 2.67 | -0.03 s
+   big:s2:w10:crouch:left | braced 3.70 | arm 3.40 | -0.30 s
+   big:s2:w10:none:right | braced 2.52 | arm 2.55 | +0.03 s
+   big:s2:w10:snap:left | braced 2.43 | arm 2.65 | +0.22 s
+   big:s2:w10:snap:right | braced 2.77 | arm 2.95 | +0.18 s
+   big:s2:w15:snap:left | braced 2.87 | arm 2.55 | -0.32 s
+   big:s2:w15:snap:right | braced 3.60 | arm 2.90 | -0.70 s
+   big:s2:w6:snap:left | braced 4.43 | arm 4.25 | -0.18 s
+   big:s2:w6:snap:right | braced 4.08 | arm 2.73 | -1.35 s
+   big:s3:w13:none:left | braced 2.95 | arm 2.87 | -0.08 s
+   big:s3:w13:none:right | braced 2.92 | arm 2.90 | -0.02 s
+   big:s3:w13:snap:left | braced 4.10 | arm 2.62 | -1.48 s
+   big:s3:w13:snap:right | braced 4.30 | arm 2.63 | -1.67 s
+   big:s3:w3:snap:left | braced 2.92 | arm 2.72 | -0.20 s
+   big:s3:w6:none:left | braced 2.82 | arm 2.83 | +0.02 s
+   big:s3:w6:none:right | braced 2.82 | arm 2.98 | +0.17 s
+   big:s3:w6:snap:left | braced 2.83 | arm 2.87 | +0.03 s
+   big:s3:w7:snap:left | braced 3.38 | arm 2.62 | -0.77 s
+   big:s3:w7:snap:right | braced 4.35 | arm 2.95 | -1.40 s
+   big:s3:w9:snap:left | braced 3.55 | arm 2.95 | -0.60 s
+   big:s3:w9:snap:right | braced 4.32 | arm 2.90 | -1.42 s
+   med:s1:w10:none:left | braced 3.97 | arm 4.13 | +0.17 s
+   med:s1:w10:none:right | braced 4.42 | arm 4.63 | +0.22 s
+   med:s1:w6:none:left | braced 3.33 | arm 3.62 | +0.28 s
+   med:s1:w6:none:right | braced 3.65 | arm 3.83 | +0.18 s
+   med:s2:w11:none:left | braced 3.75 | arm 3.87 | +0.12 s
+   med:s2:w11:none:right | braced 4.02 | arm 4.22 | +0.20 s
+   med:s2:w2:none:left | braced 3.90 | arm 4.12 | +0.22 s
+   med:s2:w2:none:right | braced 4.47 | arm 4.15 | -0.32 s
+   med:s2:w5:none:left | braced 2.42 | arm 2.45 | +0.03 s
+   med:s3:w12:none:right | braced 3.82 | arm 3.92 | +0.10 s
+   tw-catch:compress:left | braced 3.67 | arm 3.45 | -0.22 s
+   tw-catch:compress:right | braced 4.28 | arm 3.65 | -0.63 s
+   tw-catch:crouch:left | braced 3.43 | arm 3.40 | -0.03 s
+   tw-catch:crouch:right | braced 3.12 | arm 3.20 | +0.08 s
+   tw-catch:none:left | braced 3.82 | arm 3.73 | -0.08 s
+   tw-catch:none:right | braced 3.60 | arm 3.62 | +0.02 s
+   tw-catch:snap:right | braced 2.73 | arm 2.82 | +0.08 s
+   tw-ride:crouch:left | braced 3.57 | arm 3.42 | -0.15 s
+   tw-ride:crouch:right | braced 2.35 | arm 2.33 | -0.02 s
+   tw-ride:none:right | braced 2.42 | arm 2.37 | -0.05 s

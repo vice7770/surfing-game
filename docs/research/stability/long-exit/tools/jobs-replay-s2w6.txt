@@ -1,0 +1,1 @@
+replay-s2w6|MODE=replay;SEED=2;WAVE=6;PLANS=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/p2/replay-s2w6.plans.json;EXIT_STEP=0.2

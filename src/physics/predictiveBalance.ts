@@ -2028,6 +2028,13 @@ export class PredictiveController {
    */
   readonly planned = [0, 0];
   /**
+   * Step 3.8i (`WOBBLE.exitTwist` 1 and 2, probes only): when finite, the twist's command for the next tick, N·m, this
+   * file's signs, in place of the loop's own and before the clamp, which still binds; the filter and the predictor are fed
+   * the command sent. Set by `AttachedRider` only while that knob acts after the release; NaN otherwise, and then `tick`
+   * reads nothing here.
+   */
+  twistHeld = Number.NaN;
+  /**
    * Step 3.8g (`ahead`, read-only): when set (by `AttachedRider` only with `?rollEdge=ahead` or the `edgeReadout` knob),
    * each tick keeps a copy of the one-step model and the gains it used (Φ, Γ, K) and the clamps it applied, so `ahead` can
    * run the balance's own loop forward from `predicted`. False by default, and then `tick` copies nothing.
@@ -2079,6 +2086,7 @@ export class PredictiveController {
     this.feltSensed = 0;
     this.freeOn = false;
     this.planned[0] = 0; this.planned[1] = 0;
+    this.twistHeld = Number.NaN;
   }
 
   /** The nearest designs blended at a speed, depth and rail (clamped to the table): step 3.2f makes it eight. */
@@ -2345,6 +2353,9 @@ export class PredictiveController {
     // unless a probe's plan runs, and then nothing is added, bit for bit.
     if (this.planned[0] !== 0) u[0] += this.planned[0];
     if (this.planned[1] !== 0) u[1] += this.planned[1];
+    // Step 3.8i (`WOBBLE.exitTwist`, a probe's only): the twist's command set after the release, before its clamp. NaN
+    // unless that knob acts, and then nothing is read here, bit for bit.
+    if (!Number.isNaN(this.twistHeld)) u[1] = this.twistHeld;
     this.raw[0] = u[0]; this.raw[1] = u[1];
     const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     u[0] = Math.max(least, Math.min(most, u[0]));

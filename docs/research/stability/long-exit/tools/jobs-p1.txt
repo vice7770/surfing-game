@@ -1,0 +1,25 @@
+# 3.8i part 1 (registered at 38777cca): the eight arms on bl's address and drive (TURN_FOR=2, HOLD=6), seeds 1-3.
+pace2|exitPace=2|1
+pace2|exitPace=2|2
+pace2|exitPace=2|3
+pace4|exitPace=4|1
+pace4|exitPace=4|2
+pace4|exitPace=4|3
+twhold|exitTwist=1|1
+twhold|exitTwist=1|2
+twhold|exitTwist=1|3
+twdrop|exitTwist=2|1
+twdrop|exitTwist=2|2
+twdrop|exitTwist=2|3
+trim||1||||EXIT_TRIM=1
+trim||2||||EXIT_TRIM=1
+trim||3||||EXIT_TRIM=1
+hollow||1||&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=on
+hollow||2||&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=on
+hollow||3||&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=on
+twref|exitTwist=3|1
+twref|exitTwist=3|2
+twref|exitTwist=3|3
+rise||1||||EXIT_RISE=on
+rise||2||||EXIT_RISE=on
+rise||3||||EXIT_RISE=on
