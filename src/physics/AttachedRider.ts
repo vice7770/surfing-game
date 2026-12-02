@@ -443,6 +443,11 @@ const EDGE_AHEAD_LEVELS: Record<number, { roll: number; moment: number }> = {
 export const EDGE_AHEAD_READ = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4] as const;
 /** Step 3.8d (`turnDip`, a diagnostic): how long Compress is let go as the stick starts a turn, s. */
 const TURN_DIP_RISE = 0.25;
+/**
+ * Step 3.8i (the `exitTwist` knob, probes only; `wobbleKnobs.ts`): the control ticks from the release's first over which
+ * the knob sets the twist, 18 (0.3 s, the brief's).
+ */
+export const EXIT_TWIST_TICKS = 18;
 const BANK_GAIN = 7.4;
 const BANK_RATE_GAIN = 3.6;
 const BALANCE_LAG = 0.01;
@@ -2743,6 +2748,17 @@ export class AttachedRider {
   /** The lean the player asks for (the steer and the hand), eased as `bankReference`, rad: the new surfer's balance's reference (step 3.2e). */
   private leanAsked = 0;
   /**
+   * Step 3.8i (the exit knobs, probes only; `wobbleKnobs.ts` `exitPace`, `exitTwist`): the exit's state, kept on every
+   * standing ride and read only by those knobs. `exitPressed` once the stick has been past STEER_DEADBAND since the balance
+   * last reset; `exitClock` the time since it came back inside, s (−1 while it is out, and before the first press);
+   * `exitTicks` the control ticks since the release's first (−1 outside the exit); `exitTwistAt` what `exitTwist` holds,
+   * latched on that first tick (the command sent before it, N·m, the model's sign; or the twist body's angle, rad).
+   */
+  private exitPressed = false;
+  private exitClock = -1;
+  private exitTicks = -1;
+  private exitTwistAt = 0;
+  /**
    * **Step 3.6x, for a probe only** (`plannedTurn.ts`): a planned part on the balance's two commands and its asked lean and
    * twist, from the stick's first control tick past `STEER_DEADBAND`. No address sets it; undefined, nothing reads it.
    */
@@ -4320,6 +4336,12 @@ export class AttachedRider {
     const toward = (asked - this.bankReference) * (1 - Math.exp(-h / REFERENCE_TIME));
     this.bankReference += Math.max(-REFERENCE_RATE * h, Math.min(REFERENCE_RATE * h, toward));
     const wantOwn = this.steer * railRange + HAND_BEND * this.handBend * HOLD_BANK;
+    // Step 3.8i (the exit knobs, probes only): the exit's clock, kept on every ride and read only by `WOBBLE.exitPace` and
+    // `exitTwist`. It starts at 0 on the first substep with the stick back inside its deadband after a press.
+    if (Math.abs(this.steer) > STEER_DEADBAND) {
+      this.exitPressed = true;
+      this.exitClock = -1;
+    } else if (this.exitPressed) this.exitClock = this.exitClock < 0 ? 0 : this.exitClock + h;
     // Step 3.6x (a probe's plan only): the full stick's own ask now, the bound on the plan's total lean.
     if (this.plannedTurn) this.planLeanBound = Math.min(most, railRange);
     // Step 3.6z (`flows`): the full stick's ask now, read by the reactions only.
@@ -4335,7 +4357,9 @@ export class AttachedRider {
       // again the steer's own, eased at `leanPace`, as it was in 3.2p.
       const towardOwn = (own - this.leanAsked) * (1 - Math.exp(-h / REFERENCE_TIME));
       // Step 3.6b (`leanPace: 'stance'`): LEAN_IN_RATE's own derivation at the stance's height. Off, the pace as it ships.
-      const pace = this.leanPaceStance ? this.leanPace * stancePace(this.yawDepth, this.stanceDeepRow) : this.leanPace;
+      const shipped = this.leanPaceStance ? this.leanPace * stancePace(this.yawDepth, this.stanceDeepRow) : this.leanPace;
+      // Step 3.8i (`WOBBLE.exitPace`, a probe's only): × the knob from the release on. At 1, the pace as it ships.
+      const pace = WOBBLE.exitPace !== 1 && this.exitClock >= 0 ? shipped * WOBBLE.exitPace : shipped;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       // Step 3.6j (`turnFirst: 'on'`): the tilt the stick asks, steer × the ankles' range, gated and eased as the lean
       // asked is; and the felt vertical's lean now, from the capture point's own felt vector.
@@ -4659,6 +4683,17 @@ export class AttachedRider {
       // deadband, so the next press chooses again. Without a library entry it never set one, and nothing happens here.
       if (this.flows) this.flowRelease();
       if (this.plannedTurn) [leanIn, twistIn] = this.planTick(this.plannedTurn);
+      // Step 3.8i (`WOBBLE.exitTwist`, a probe's only): the exit's ticks, and over the first EXIT_TWIST_TICKS of them the
+      // twist the knob sets (`wobbleKnobs.ts`). At 0 nothing here is read or set, bit for bit.
+      if (WOBBLE.exitTwist !== 0) {
+        this.exitTicks = this.exitClock < 0 ? -1 : this.exitTicks + 1;
+        const on = this.exitTicks >= 0 && this.exitTicks < EXIT_TWIST_TICKS;
+        if (this.exitTicks === 0) {
+          this.exitTwistAt = WOBBLE.exitTwist === 3 ? Math.max(-TWIST_BODY_RANGE, Math.min(TWIST_BODY_RANGE, tb.angle)) : this.predictor.sent[1];
+        }
+        if (on && WOBBLE.exitTwist === 3) twistIn = this.exitTwistAt;
+        this.predictor.twistHeld = on && WOBBLE.exitTwist === 1 ? this.exitTwistAt : on && WOBBLE.exitTwist === 2 ? 0 : Number.NaN;
+      }
       if (this.flows) this.flowLean = leanIn;
       // Step 3.8d (`leanMetres`): the deep stances asked for tall's moment. Off, `leanIn` is untouched, bit for bit.
       if (this.metresMode) leanIn = this.metresLean(leanIn, speed, rail);
@@ -5082,6 +5117,10 @@ export class AttachedRider {
     this.pitchRateSense = 0;
     this.twistAsked = 0;
     this.leanAsked = 0;
+    this.exitPressed = false;
+    this.exitClock = -1;
+    this.exitTicks = -1;
+    this.exitTwistAt = 0;
     this.metresExtra = 0;
     this.metresStickAsk = 0;
     this.metresStickWant = 0;
