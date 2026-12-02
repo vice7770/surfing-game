@@ -4,6 +4,27 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 08:05 UTC (the surfer track): 3.8h reviewed; his answer needed before the next round.**
+  - **3.8h is reviewed: a measurement, no design, nothing served, the controls clean.**
+    - The evidence is `claude/after-turn` `a8ea4116`. My review is its README §16 (`ef511c45`; times `b9976629`), with my
+      readers in `review/`. The consult-log entry is `claude/the-record` `dc61e3a9`.
+    - **The finding:** after a 2 s turn, the board runs on along the wave's flat foot and loses about 3 m/s in the half
+      second after the release (the hull's pressure, the water on the deep body, the body moving on the board; the slope
+      gives nothing). Below 4 m/s he falls if he still leans: under 5° of bank 2 of 10 fall, at 20° or more all do. The
+      balance's picture is 13–17° of roll short there at 0.25 s.
+    - **The water on the deep body** is real (about 300 N along the track) but not the cause: kept dry, as a test only,
+      every slow-end ride still falls.
+    - **My corrections:** three of the 13 slow-end falls slow inside the roll-over itself; the "keeping" group is a speed
+      group; the picture's error depends on the band; my 3.8g speed line (corrected on `claude/edge-ahead` `dcb40844`).
+  - **The water-physics advisor is running** (dispatched about 08:01 UTC) on two questions: is about 300 N of water on a
+    low body and trailing hand physical, and is the hull's drag doubling as a slowing board flattens (planing hump drag)?
+    Its answer goes to `docs/research/stability/after-turn/advisor-drag.md` on `claude/after-turn`.
+  - **For the morning, two rulings:**
+    - whether the surfer should survive a long full turn into the flat bottom of the wave, with no turn back up (rule 5's
+      reading); it decides whether this slow end is the next target;
+    - braced as a default, unchanged.
+  - **No builder round runs** until he answers.
+  - **How the Surfer Moves is at version 29,** republished to the same page.
 - **Status, 2026-12-02, about 06:50 UTC (the surfer track): 3.8g reviewed, 3.8h running.**
   - **3.8g is reviewed: no arm passes rule 9, and nothing is served.**
     - The evidence is `claude/edge-ahead` `dc00a426`. My review is its README §16 (`54606d98`; item 5 `46c2e0c7`; times
