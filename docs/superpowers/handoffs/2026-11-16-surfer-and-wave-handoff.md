@@ -14,6 +14,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 5. **Their acceptance bar, set 2026-11-16 and unchanged:** *"In compress the surfer should not fall in the lower
    speed of getting positioning in a wave. Normal and maybe Crouch if the turn is too sharp but not compress,
    because the center of gravity is supposed to do that."* **100 %, not "fewer".** Tall may legitimately fall.
+   - **2026-12-02, about 09:29 UTC:** asked whether the surfer should stay up after a long full turn into the flat
+     bottom of the wave, with no turn back up the face (3.8h's slow end after the turn), he chose **"Yes, he should"**.
+     So this bar covers the slow end after a long turn too.
 6. Their test spot is **Canyon with `?canyonWaves=true`**, spilling waves. Not the pool.
 7. Two parallel tracks (surfer + wave), **one agent each**, model `opus`, effort by difficulty.
 8. **The coordinator plans and runs the surfer rounds itself** (2026-11-28, until he says otherwise).
