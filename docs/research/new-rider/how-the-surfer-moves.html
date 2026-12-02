@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 29, 2026-12-02: 3.8h (after a 2 s turn the board runs on
+     Function lines are from claude/turn-entry a1f22e33. Version 30, 2026-12-02: the water-physics advisor on 3.8h (the
+     tuck's legs meet water a real surfer's would not, because the standing legs do not see the board's dry hollow; the
+     slowing board's extra drag is real, the planing hump); version 29, 2026-12-02: 3.8h (after a 2 s turn the board runs on
      along the wave's flat foot and loses about 3 m/s in half a second; he falls when he still leans as it slows; the water on
      the deep body is real but not the cause); version 28, 2026-12-02: 3.8g (acting a quarter of a second ahead
      of the board comes in time, and after a 1 s turn the falls after you let go depend on the turn's last half second;
@@ -929,7 +931,8 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     <li><b>3.8h: the slow end after a 2 s turn.</b> (The bots' turns on the big waves, with the braced legs.)
       <ul>
         <li><b>The board does not climb.</b> After a 2 s turn it is at the bottom of the wave, going along it, where the water is almost flat. Nothing pushes it there.</li>
-        <li><b>It loses about 3 m/s in the half second after you let go:</b> to the board's own drag, to the water on the surfer's low body (in Compress and the tuck he touches the water when he leans far; standing tall he does not), and to his body moving forward on the slowing board. With his body kept dry, as a test only, the board kept about 0.5 m/s more and every fall stayed.</li>
+        <li><b>It loses about 3 m/s in the half second after you let go:</b> to the board's own drag, to the water on the surfer's low body, and to his body moving forward on the slowing board. With his body kept dry, as a test only, the board kept about 0.5 m/s more and every fall stayed.</li>
+        <li><b>The water-physics advisor checked both drags.</b> The board's extra drag as it slows is real: real boards drag more as they slow toward about 3 m/s. The water on the low body is mostly not real. In the game, the tuck's legs touch the water (about 215 N; Compress about 40 N), because the standing legs do not see the dry hollow behind a planing board. A real surfer's legs stay dry there; only a trailing hand touches. A fix exists (the board's dry hollow for the standing legs, with an air path at the tail), but it changes the default physics, so it is your call.</li>
         <li><b>He falls because he is still leaning when the board gets slow.</b> At 4 m/s he still leans about 19° into the turn. Then the turn stops, and board and body roll over together about 0.4 s later. When the board gets slow with him nearly upright, he mostly stays up (8 of 10).</li>
         <li><b>The balance does not see this coming:</b> a quarter of a second ahead, its picture of the slow board is 13–17° short of the roll-over.</li>
         <li>On the turns that survive the 2 s turn itself, it falls after you let go 21 times in 33. A 1 s turn on the same waves falls twice.</li>
@@ -1129,7 +1132,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li><b>3.8e put a limit on the lean while you hold the stick</b>, to stop the board before that point. On a 1 s turn it acts too late, because the board answers about a quarter of a second after the lean. On a 2 s turn it holds the board.</li>
           <li><b>3.8f checked the braced legs' few extra falls.</b> They are real and small: a slow-end roll-over that today also has, a little sooner, and one tall turn that today barely survives.</li>
           <li><b>3.8g acted a quarter of a second ahead.</b> It comes in time, and after a 1 s turn the board kept off its edge falls about half as often. But it cannot tell which turns need it, and on a 2 s turn it turns less.</li>
-          <li><b>3.8h measured the slow end after a 2 s turn.</b> The board runs on along the flat bottom of the wave and slows, and he falls when he is still leaning. Open: whether you want the surfer to survive a long full turn into the flat bottom of the wave, and if so, how he comes up before the board slows.</li>
+          <li><b>3.8h measured the slow end after a 2 s turn.</b> The board runs on along the flat bottom of the wave and slows, and he falls when he is still leaning. Open: whether you want the surfer to survive a long full turn into the flat bottom of the wave, and if so, how he comes up before the board slows. Also yours: whether the standing legs should stay dry over the board's hollow (worth about 0.5 m/s after a long tuck turn; no change in the falls).</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
         </ul></dd>

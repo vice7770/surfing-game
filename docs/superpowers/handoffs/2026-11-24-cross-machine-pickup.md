@@ -4,6 +4,20 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 08:38 UTC (the surfer track): the water-physics advisor answered 3.8h's two drag questions.**
+  - The answer is `claude/after-turn` `78296e81` (`docs/research/stability/after-turn/advisor-drag.md`), with my check at its
+    end and my corrections to the 3.8h review at `fa4e516e`. The consult-log entry is `claude/the-record` `efb82295`.
+  - **The water on the deep body is mostly the model's.** A real surfer's legs stay dry over the ventilated deck while the
+    board planes; only a trailing hand touches (20–45 N). In the game the tuck's standing legs see no dry hollow
+    (`?deckHollow=on` is off on his address) and meet about 215 N (Compress about 40 N). The fix, the hollow for the
+    standing legs plus a transom air path, changes the default physics: **his call.** It is worth about 0.5–0.7 m/s after a
+    long tuck turn and changes no fall.
+  - **The hull's extra drag as the board slows is physical** (the planing hump's front). Nothing changes in `hullForces`.
+  - **My correction:** "about 300 N" in the 3.8h review was a mean of per-ride means with the roll-over's frames in it.
+  - **For the morning, now three of his:** the long turn into the flats (rule 5's reading), braced as a default, and the
+    dry hollow for the standing legs.
+  - **How the Surfer Moves is at version 30,** republished to the same page. The advisor's consult-log row and sources are
+    added to `docs/research/water-physics/`.
 - **Status, 2026-12-02, about 08:04 UTC (the surfer track): 3.8h reviewed; his answer needed before the next round.**
   - **3.8h is reviewed: a measurement, no design, nothing served, the controls clean.**
     - The evidence is `claude/after-turn` `a8ea4116`. My review is its README §16 (`ef511c45`; times `b9976629`), with my
