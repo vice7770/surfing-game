@@ -124,7 +124,23 @@ His way never presses the stick, so the switch never starts its clock: **A1 = A0
 
 ### 3.4 The duration's sensitivity (A1 with `releaseFor` 0.2 and 0.4 s)
 
-*Pending: running at 19:10.*
+*The knob (probes only) sets the window to 12 or 24 control ticks; one process per knob and seed, b1 and b2 as variants on
+the same water as §3.1–3.2 (`KNOBS=releaseFor=…`; the A0 rows are the main runs', the same sea). Labels and readers as above;
+`out/sens-b1.out`, `out/sens-b2.out`. Run 15:14–19:37, so the wall times include the pause.*
+
+| window | b1 Compress balance falls (of 36) | b1 line 2: H by tS 2.5, Compress | b1 Crouch H by 2.5 | b1 H by 3.0, Compress | b2 Compress run-on | b2 Crouch run-on | lost (b1, b2) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 braced | 9 | — | — | — | — | — | — |
+| 0.2 s | 7 | −1.02° (23; 6 up, 17 down) | −0.18° | −0.38° | −1.06° (13; 2, 11) | −0.48° | 0, 0 |
+| **0.3 s (A1)** | **7** | **−1.88° (23; 2, 21)** | −1.03° | −0.40° | −3.52° (13; 0, 13) | −2.80° | 0, 0 |
+| 0.4 s | 6 | −1.68° (23; 4, 19) | −1.02° | −0.60° | −2.86° (13; 0, 13) | −2.74° | 0, 0 |
+
+- **Every window misses line 2** under his ruling; none loses a lasting ride on either bench; all three save the same two
+  Compress turns on each bench, and 0.4 s also saves `s2:w10:compress:left` (braced over at 3.77 s; 0.3 s brings that fall to
+  2.70 s, 0.2 s leaves it at 3.78 s).
+- **The cut is not monotone in the window:** 0.3 s cuts the run-on most on both benches. The tuck's `s2:w10:crouch:left` falls
+  sooner with every window (3.40, 3.40, 2.95 s against 3.70 s).
+- Falls after the release on b2 are 9 in Compress with every window (braced 11); tall and Snap are untouched by construction.
 
 ## 4. Rule 9's lines against braced
 
@@ -190,10 +206,11 @@ test-wave ride from the report's rows; vS, H, roll and bank as in §3; `out/regs
 2. **`big:s2:w10:crouch:left`, 3.40 s against 3.70 s (balance).** The same wave and the same pattern in the tuck: both swing to
    the outside after the release and roll over that way at 9–10 m/s; from tS 2.55 A1's outward roll runs 3–10° ahead of
    braced's (−47° against −40° at 3.15) and it goes over 0.30 s sooner.
-3. **`tw-catch:compress:right`, 3.65 s against 4.28 s (balance).** On the test wave, braced's fall is the slow end: the board
-   settles on its line (the course toward the steer 29° by tS 2.5, then steady) and crawls to 1.1 m/s before it rolls over at
-   4.28 s. A1's board turns less in the run-on (20° by tS 2.25 against braced's 16°, then 14° by 2.5 against 29°) and from tS
-   2.8 turns on again toward the steer by another 45°, at yaw rates of 30–65°/s, and goes over at 3.65 s at 3.5 m/s.
+3. **`tw-catch:compress:right`, 3.65 s against 4.28 s (balance).** On the test wave (the report's own rows; A1's rows equal
+   3.8i's E-twist-drop's, 220 of 220), braced's fall is the slow end: the course toward the steer reaches 29° by tS 2.5, settles
+   at 20–25° and the board crawls to 1.1 m/s before it rolls over at 4.28 s. A1's turns faster for a quarter second (20°
+   against 16° by tS 2.25), swings back (14° by 2.5, yaw −44°/s), then turns on toward the steer again from tS 2.8 at 30–65°/s
+   (to 66° by 3.6) and goes over at 3.65 s at 3.5 m/s.
 4. **`big:s3:w6:compress:right`, the lowest reserve 0.278 against 0.395; lasts in both.** Braced's lowest is at tS 0.18,
    before the stance. With the hips let go the run-on is cut (H 9.3° by tS 2.5 against 14.3°) and the board comes back toward
    level; the reserve dips to 0.278 at tS 2.58, just after the window, and recovers.

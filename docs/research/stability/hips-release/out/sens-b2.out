@@ -1,0 +1,163 @@
+== runs/b2 REL 3.0; arms braced, hr02, hr, hr04; rides braced 162, hr02 162, hr 162, hr04 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting), and the straight rides:
+  braced : none 9/11; 12; 2; 2 of 36 | compress 9/11; 12; 2; 2 of 36 | crouch 8/10; 12; 2; 4 of 36 | straight: balance 6, lasting 28 of 54
+  hr02   : none 9/11; 12; 2; 2 of 36 | compress 9/9; 12; 2; 4 of 36 | crouch 8/10; 12; 2; 4 of 36 | straight: balance 6, lasting 28 of 54
+  hr     : none 9/11; 12; 2; 2 of 36 | compress 9/9; 12; 2; 4 of 36 | crouch 8/10; 12; 2; 4 of 36 | straight: balance 6, lasting 28 of 54
+  hr04   : none 9/11; 12; 2; 2 of 36 | compress 9/9; 12; 2; 4 of 36 | crouch 8/10; 12; 2; 4 of 36 | straight: balance 6, lasting 28 of 54
+
+-- hr02 against braced
+  line 3 on the bench (rides lasting with braced that fall): 0
+  rides braced loses that last: 2: big:s3:w6:compress:right (balance 3.72), big:s3:w9:compress:left (balance 5.23)
+  rides whose fate or fall time differs (21):
+    big:s1:w11:compress:left: braced balance 4.72 / hr02 balance 4.55
+    big:s1:w11:compress:right: braced balance 4.05 / hr02 balance 4.17
+    big:s1:w11:crouch:left: braced balance 4.17 / hr02 balance 4.08
+    big:s1:w11:crouch:right: braced balance 4.23 / hr02 balance 4.08
+    big:s1:w6:compress:left: braced balance 3.37 / hr02 balance 3.35
+    big:s1:w6:compress:right: braced balance 3.88 / hr02 balance 3.87
+    big:s1:w6:crouch:left: braced balance 3.18 / hr02 balance 3.15
+    big:s1:w6:crouch:right: braced balance 3.78 / hr02 balance 3.77
+    big:s2:w6:compress:left: braced balance 5.32 / hr02 balance 5.27
+    big:s2:w6:compress:right: braced balance 4.28 / hr02 balance 4.30
+    big:s2:w6:crouch:left: braced balance 3.95 / hr02 balance 3.90
+    big:s3:w3:compress:left: braced whitewater 4.47 / hr02 whitewater 4.45
+    big:s3:w3:compress:right: braced whitewater 5.80 / hr02 whitewater 5.82
+    big:s3:w3:crouch:left: braced whitewater 4.43 / hr02 whitewater 4.42
+    big:s3:w6:compress:right: braced balance 3.72 / hr02 lasts
+    big:s3:w7:compress:right: braced balance 4.98 / hr02 balance 4.87
+    big:s3:w7:crouch:left: braced balance 3.23 / hr02 balance 5.10
+    big:s3:w7:crouch:right: braced balance 3.18 / hr02 balance 3.20
+    big:s3:w9:compress:left: braced balance 5.23 / hr02 lasts
+    big:s3:w9:compress:right: braced balance 4.70 / hr02 balance 4.72
+    big:s3:w9:crouch:right: braced balance 4.48 / hr02 balance 4.70
+  none:
+    H by tS 3.0 +0.00 (n 15, up 0, down 0, mean +0.00) deg
+    H by tS 3.5 +0.00 (n 8, up 0, down 0, mean +0.00) deg
+    H by tS 4.0 +0.00 (n 6, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 8, up 0, down 0, mean +0.00) deg
+    vS at tS 3.5 +0.00 (n 8, up 0, down 0, mean +0.00) m/s
+    vS at tS 4.5 +0.00 (n 4, up 0, down 0, mean +0.00) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 257 frames; elsewhere 0 of 6048
+  compress:
+    H by tS 3.0 +0.01 (n 16, up 9, down 1, mean +0.01) deg
+    H by tS 3.5 -1.05 (n 13, up 2, down 11, mean -3.83) deg
+    H by tS 4.0 -0.01 (n 11, up 5, down 6, mean +0.16) deg
+    the run-on H(REL+0.5)-H(REL) -1.06 (n 13, up 2, down 11, mean -3.84) deg
+    vS at tS 3.5 -0.02 (n 13, up 6, down 7, mean +0.05) m/s
+    vS at tS 4.5 -0.01 (n 8, up 3, down 5, mean -0.11) m/s
+    the switch on (hR): in the 18 frames from the release 170 of 263 frames; elsewhere 10 of 6761
+  crouch:
+    H by tS 3.0 +0.00 (n 17, up 7, down 4, mean +0.00) deg
+    H by tS 3.5 -0.47 (n 12, up 5, down 7, mean -1.54) deg
+    H by tS 4.0 +0.07 (n 10, up 5, down 5, mean -2.34) deg
+    the run-on H(REL+0.5)-H(REL) -0.48 (n 12, up 5, down 7, mean -1.55) deg
+    vS at tS 3.5 +0.02 (n 12, up 7, down 4, mean +0.01) m/s
+    vS at tS 4.5 -0.09 (n 5, up 0, down 4, mean -0.09) m/s
+    the switch on (hR): in the 18 frames from the release 167 of 254 frames; elsewhere 11 of 6676
+
+-- hr against braced
+  line 3 on the bench (rides lasting with braced that fall): 0
+  rides braced loses that last: 2: big:s3:w6:compress:right (balance 3.72), big:s3:w9:compress:left (balance 5.23)
+  rides whose fate or fall time differs (22):
+    big:s1:w11:compress:left: braced balance 4.72 / hr balance 4.45
+    big:s1:w11:compress:right: braced balance 4.05 / hr balance 4.23
+    big:s1:w11:crouch:left: braced balance 4.17 / hr balance 4.07
+    big:s1:w11:crouch:right: braced balance 4.23 / hr balance 4.08
+    big:s1:w6:compress:left: braced balance 3.37 / hr balance 3.35
+    big:s1:w6:compress:right: braced balance 3.88 / hr balance 3.87
+    big:s1:w6:crouch:left: braced balance 3.18 / hr balance 3.15
+    big:s1:w6:crouch:right: braced balance 3.78 / hr balance 3.77
+    big:s2:w6:compress:left: braced balance 5.32 / hr balance 5.20
+    big:s2:w6:compress:right: braced balance 4.28 / hr balance 4.33
+    big:s2:w6:crouch:left: braced balance 3.95 / hr balance 3.90
+    big:s3:w3:compress:left: braced whitewater 4.47 / hr whitewater 4.48
+    big:s3:w3:compress:right: braced whitewater 5.80 / hr whitewater 5.83
+    big:s3:w3:crouch:left: braced whitewater 4.43 / hr whitewater 4.40
+    big:s3:w3:crouch:right: braced whitewater 5.78 / hr whitewater 5.80
+    big:s3:w6:compress:right: braced balance 3.72 / hr lasts
+    big:s3:w7:compress:right: braced balance 4.98 / hr balance 4.92
+    big:s3:w7:crouch:left: braced balance 3.23 / hr balance 5.12
+    big:s3:w7:crouch:right: braced balance 3.18 / hr balance 3.20
+    big:s3:w9:compress:left: braced balance 5.23 / hr lasts
+    big:s3:w9:compress:right: braced balance 4.70 / hr balance 4.68
+    big:s3:w9:crouch:right: braced balance 4.48 / hr balance 4.80
+  none:
+    H by tS 3.0 +0.00 (n 15, up 0, down 0, mean +0.00) deg
+    H by tS 3.5 +0.00 (n 8, up 0, down 0, mean +0.00) deg
+    H by tS 4.0 +0.00 (n 6, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 8, up 0, down 0, mean +0.00) deg
+    vS at tS 3.5 +0.00 (n 8, up 0, down 0, mean +0.00) m/s
+    vS at tS 4.5 +0.00 (n 4, up 0, down 0, mean +0.00) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 257 frames; elsewhere 0 of 6048
+  compress:
+    H by tS 3.0 +0.01 (n 16, up 9, down 1, mean +0.01) deg
+    H by tS 3.5 -3.52 (n 13, up 0, down 13, mean -6.46) deg
+    H by tS 4.0 -0.12 (n 11, up 5, down 6, mean -0.30) deg
+    the run-on H(REL+0.5)-H(REL) -3.52 (n 13, up 0, down 13, mean -6.47) deg
+    vS at tS 3.5 +0.00 (n 13, up 6, down 6, mean +0.02) m/s
+    vS at tS 4.5 +0.00 (n 7, up 4, down 3, mean -0.55) m/s
+    the switch on (hR): in the 18 frames from the release 254 of 263 frames; elsewhere 10 of 6761
+  crouch:
+    H by tS 3.0 +0.00 (n 17, up 7, down 4, mean +0.00) deg
+    H by tS 3.5 -2.78 (n 12, up 2, down 10, mean -3.06) deg
+    H by tS 4.0 +0.11 (n 10, up 6, down 4, mean -1.18) deg
+    the run-on H(REL+0.5)-H(REL) -2.80 (n 12, up 2, down 10, mean -3.07) deg
+    vS at tS 3.5 +0.01 (n 12, up 7, down 4, mean +0.01) m/s
+    vS at tS 4.5 -0.31 (n 5, up 1, down 4, mean -0.24) m/s
+    the switch on (hR): in the 18 frames from the release 245 of 254 frames; elsewhere 11 of 6682
+
+-- hr04 against braced
+  line 3 on the bench (rides lasting with braced that fall): 0
+  rides braced loses that last: 2: big:s3:w6:compress:right (balance 3.72), big:s3:w9:compress:left (balance 5.23)
+  rides whose fate or fall time differs (21):
+    big:s1:w11:compress:left: braced balance 4.72 / hr04 balance 4.82
+    big:s1:w11:compress:right: braced balance 4.05 / hr04 balance 4.18
+    big:s1:w11:crouch:left: braced balance 4.17 / hr04 balance 4.05
+    big:s1:w11:crouch:right: braced balance 4.23 / hr04 balance 4.07
+    big:s1:w6:compress:left: braced balance 3.37 / hr04 balance 3.35
+    big:s1:w6:crouch:left: braced balance 3.18 / hr04 balance 3.15
+    big:s2:w6:compress:left: braced balance 5.32 / hr04 balance 5.20
+    big:s2:w6:compress:right: braced balance 4.28 / hr04 balance 4.40
+    big:s2:w6:crouch:left: braced balance 3.95 / hr04 balance 3.90
+    big:s2:w6:crouch:right: braced balance 4.12 / hr04 balance 4.10
+    big:s3:w3:compress:left: braced whitewater 4.47 / hr04 whitewater 4.52
+    big:s3:w3:compress:right: braced whitewater 5.80 / hr04 whitewater 5.87
+    big:s3:w3:crouch:left: braced whitewater 4.43 / hr04 whitewater 4.40
+    big:s3:w3:crouch:right: braced whitewater 5.78 / hr04 whitewater 5.75
+    big:s3:w6:compress:right: braced balance 3.72 / hr04 lasts
+    big:s3:w7:compress:right: braced balance 4.98 / hr04 balance 5.03
+    big:s3:w7:crouch:left: braced balance 3.23 / hr04 balance 5.37
+    big:s3:w7:crouch:right: braced balance 3.18 / hr04 balance 3.20
+    big:s3:w9:compress:left: braced balance 5.23 / hr04 lasts
+    big:s3:w9:compress:right: braced balance 4.70 / hr04 balance 4.65
+    big:s3:w9:crouch:right: braced balance 4.48 / hr04 balance 4.82
+  none:
+    H by tS 3.0 +0.00 (n 15, up 0, down 0, mean +0.00) deg
+    H by tS 3.5 +0.00 (n 8, up 0, down 0, mean +0.00) deg
+    H by tS 4.0 +0.00 (n 6, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 8, up 0, down 0, mean +0.00) deg
+    vS at tS 3.5 +0.00 (n 8, up 0, down 0, mean +0.00) m/s
+    vS at tS 4.5 +0.00 (n 4, up 0, down 0, mean +0.00) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 257 frames; elsewhere 0 of 6048
+  compress:
+    H by tS 3.0 +0.01 (n 16, up 9, down 1, mean +0.01) deg
+    H by tS 3.5 -2.85 (n 13, up 0, down 13, mean -5.76) deg
+    H by tS 4.0 -0.90 (n 11, up 3, down 8, mean -1.72) deg
+    the run-on H(REL+0.5)-H(REL) -2.86 (n 13, up 0, down 13, mean -5.77) deg
+    vS at tS 3.5 -0.06 (n 13, up 5, down 8, mean -0.04) m/s
+    vS at tS 4.5 +0.01 (n 8, up 5, down 3, mean -0.51) m/s
+    the switch on (hR): in the 18 frames from the release 263 of 263 frames; elsewhere 81 of 6794
+  crouch:
+    H by tS 3.0 +0.00 (n 17, up 7, down 4, mean +0.00) deg
+    H by tS 3.5 -2.71 (n 12, up 2, down 10, mean -3.30) deg
+    H by tS 4.0 +0.51 (n 10, up 8, down 2, mean -0.84) deg
+    the run-on H(REL+0.5)-H(REL) -2.74 (n 12, up 2, down 10, mean -3.31) deg
+    vS at tS 3.5 +0.02 (n 12, up 7, down 5, mean +0.00) m/s
+    vS at tS 4.5 -0.25 (n 5, up 0, down 5, mean -0.23) m/s
+    the switch on (hR): in the 18 frames from the release 254 of 254 frames; elsewhere 80 of 6693
+
+Rule 9 on this bench (A0 = braced):
+  hr02   : line 1 Compress balance falls 18 of 36 (braced 20); line 2 H by tS 2.5 +0.00 (n 21, up 0, down 0, mean +0.00); line 3 on the bench 0 lost
+  hr     : line 1 Compress balance falls 18 of 36 (braced 20); line 2 H by tS 2.5 +0.00 (n 21, up 0, down 0, mean +0.00); line 3 on the bench 0 lost
+  hr04   : line 1 Compress balance falls 18 of 36 (braced 20); line 2 H by tS 2.5 +0.00 (n 21, up 0, down 0, mean +0.00); line 3 on the bench 0 lost
