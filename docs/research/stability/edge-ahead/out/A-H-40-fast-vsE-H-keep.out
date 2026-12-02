@@ -1,0 +1,14 @@
+compress: the 5 fastest by E-H-keep (deg by T1 2.5): run / ref / braced
+  big:s1:w6:compress:left:   22.0 /   55.7 /   33.5
+  big:s2:w6:compress:left:   18.7 /   48.1 /   26.4
+  big:s1:w11:compress:left:   17.0 /   39.4 /   25.7
+  big:s2:w6:compress:right:   18.6 /   33.1 /   26.1
+  big:s1:w11:compress:right:   15.4 /   32.1 /   24.7
+  run further than braced on 0 of 5; run mean 18.3, ref 41.7, braced 27.3
+crouch: the 5 fastest by E-H-keep (deg by T1 2.5): run / ref / braced
+  big:s2:w6:crouch:right:   14.9 /   73.1 /   24.3
+  big:s2:w6:crouch:left:   16.0 /   71.5 /   25.4
+  big:s1:w6:crouch:right:   12.8 /   61.3 /   22.6
+  big:s1:w6:crouch:left:   21.5 /   58.1 /   30.2
+  big:s1:w11:crouch:left:   15.8 /   37.5 /   22.8
+  run further than braced on 0 of 5; run mean 16.2, ref 60.3, braced 25.1

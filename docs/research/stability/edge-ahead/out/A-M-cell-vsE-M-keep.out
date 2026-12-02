@@ -1,0 +1,17 @@
+the reference's rides IN the cell (up at 2.0 in both): 11
+  run in the cell: 2; falls after the release: ref 2, run 2
+  run out of the cell: 9; falls after the release: ref 9, run 1
+    big:s1:w6:crouch:left: ref roll 29.8 M 77 falls -> run roll 20.8 M 60 lasts
+    big:s1:w6:crouch:right: ref roll 27.2 M 75 falls -> run roll 19.6 M 62 lasts
+    big:s2:w10:crouch:left: ref roll 29.5 M 94 falls -> run roll 21.3 M 76 lasts
+    big:s2:w10:crouch:right: ref roll 29.8 M 95 falls -> run roll 21.4 M 76 lasts
+    big:s2:w6:crouch:left: ref roll 32.9 M 81 falls -> run roll 23.1 M 67 lasts
+    big:s2:w6:crouch:right: ref roll 33.0 M 84 falls -> run roll 25.0 M 71 lasts
+    big:s3:w13:compress:right: ref roll 26.3 M 94 falls -> run roll 21.4 M 85 falls
+    big:s3:w13:crouch:left: ref roll 32.8 M 99 falls -> run roll 23.1 M 83 lasts
+    big:s3:w13:crouch:right: ref roll 32.3 M 99 falls -> run roll 23.7 M 85 lasts
+the reference's rides OUT OF the cell (up at 2.0 in both): 39
+  run in the cell: 0; falls after the release: ref 0, run 0
+  run out of the cell: 39; falls after the release: ref 3, run 3
+up at 2.0 in the reference but not in the run: 0: []
+up at 2.0 in the run but not in the reference: 2: ['big:s1:w5:crouch:left', 'big:s1:w5:crouch:right']

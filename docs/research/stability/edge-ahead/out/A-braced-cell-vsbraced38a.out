@@ -1,0 +1,9 @@
+the reference's rides IN the cell (up at 2.0 in both): 4
+  run in the cell: 3; falls after the release: ref 3, run 3
+  run out of the cell: 1; falls after the release: ref 1, run 1
+    big:s1:w5:compress:right: ref roll 26.7 M 95 falls -> run roll 23.9 M 84 falls
+the reference's rides OUT OF the cell (up at 2.0 in both): 48
+  run in the cell: 0; falls after the release: ref 0, run 0
+  run out of the cell: 48; falls after the release: ref 2, run 3
+up at 2.0 in the reference but not in the run: 0: []
+up at 2.0 in the run but not in the reference: 0: []

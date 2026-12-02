@@ -1,0 +1,14 @@
+compress: the 5 fastest by H38d (deg by T1 2.5): run / ref / braced
+  big:s1:w6:compress:left:   32.0 /   82.7 /   33.5
+  big:s2:w6:compress:left:   28.4 /   70.5 /   26.4
+  big:s1:w11:compress:left:   25.7 /   55.1 /   25.7
+  big:s1:w11:compress:right:   23.8 /   48.7 /   24.7
+  big:s2:w6:compress:right:   23.1 /   48.3 /   26.1
+  run further than braced on 1 of 5; run mean 26.6, ref 61.1, braced 27.3
+crouch: the 5 fastest by H38d (deg by T1 2.5): run / ref / braced
+  big:s1:w6:crouch:right:   23.8 /   76.6 /   22.6
+  big:s1:w11:crouch:left:   28.3 /   67.4 /   22.8
+  big:s1:w11:crouch:right:   27.8 /   63.3 /   22.1
+  big:s2:w12:crouch:right:   33.2 /   33.2 /   23.0
+  big:s3:w9:crouch:right:   16.7 /   23.6 /   15.1
+  run further than braced on 5 of 5; run mean 25.9, ref 52.8, braced 21.1

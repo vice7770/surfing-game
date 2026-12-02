@@ -1,0 +1,26 @@
+the reference's rides IN the cell (up at 2.0 in both): 20
+  run in the cell: 2; falls after the release: ref 2, run 2
+  run out of the cell: 18; falls after the release: ref 11, run 0
+    big:s1:w11:compress:left: ref roll 28.6 M 73 lasts -> run roll 11.3 M 26 lasts
+    big:s1:w11:compress:right: ref roll 28.3 M 71 lasts -> run roll 10.7 M 24 lasts
+    big:s1:w6:compress:left: ref roll 33.1 M 84 lasts -> run roll 14.9 M 30 lasts
+    big:s1:w6:compress:right: ref roll 26.4 M 71 lasts -> run roll 11.4 M 26 lasts
+    big:s1:w6:crouch:left: ref roll 35.5 M 79 falls -> run roll 14.3 M 49 lasts
+    big:s1:w6:crouch:right: ref roll 34.4 M 88 falls -> run roll 10.4 M 43 lasts
+    big:s2:w10:compress:left: ref roll 29.7 M 100 falls -> run roll 14.2 M 63 lasts
+    big:s2:w10:compress:right: ref roll 26.4 M 104 falls -> run roll 10.7 M 48 lasts
+    big:s2:w10:crouch:left: ref roll 30.7 M 96 falls -> run roll 7.8 M 29 lasts
+    big:s2:w10:crouch:right: ref roll 31.2 M 99 falls -> run roll 8.3 M 35 lasts
+    big:s2:w6:compress:left: ref roll 30.8 M 90 lasts -> run roll 14.4 M 37 lasts
+    big:s2:w6:compress:right: ref roll 30.6 M 92 lasts -> run roll 14.9 M 38 lasts
+    big:s2:w6:crouch:left: ref roll 39.0 M 92 falls -> run roll 13.0 M 48 lasts
+    big:s2:w6:crouch:right: ref roll 39.2 M 91 falls -> run roll 12.6 M 45 lasts
+    big:s3:w13:compress:left: ref roll 29.0 M 103 falls -> run roll 11.3 M 48 lasts
+    big:s3:w13:compress:right: ref roll 28.4 M 107 lasts -> run roll 12.1 M 55 lasts
+    big:s3:w13:crouch:left: ref roll 34.4 M 103 falls -> run roll 8.6 M 36 lasts
+    big:s3:w13:crouch:right: ref roll 34.0 M 103 falls -> run roll 9.4 M 40 lasts
+the reference's rides OUT OF the cell (up at 2.0 in both): 30
+  run in the cell: 0; falls after the release: ref 0, run 0
+  run out of the cell: 30; falls after the release: ref 0, run 0
+up at 2.0 in the reference but not in the run: 0: []
+up at 2.0 in the run but not in the reference: 1: ['big:s1:w5:crouch:left']

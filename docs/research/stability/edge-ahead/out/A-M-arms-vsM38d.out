@@ -1,0 +1,12 @@
+# A-M (&cueLater=on&plantFloor=6&flows=three&legTwist=braced&leanMetres=moment&rollEdge=ahead); ref M38d; inside <= 2.0 s; H tS 1.0 -> 2.5
+
+| stance | balance (inside/after) | ref | today | lasts (ref, today) | lost vs today | lost vs ref | H vs today (n; up/down) | H vs ref (n; up/down) | vs tall, ref (n) | ref: deep vs its tall (n) | gap to the ref tall, common rides: run / ref (n) | H all up: run / ref (n) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| compress | 9 (0/9) | 10 (0/10) | 19 | 15 (14, 5) | 0 | 0 | 0.61 (15; 8/7) | -1.98 (22; 0/15) | None (0) | None (0) | None / None (0) | 20.95 / 20.18 (23/22) |
+| crouch | 6 (0/6) | 14 (2/12) | 20 | 18 (10, 4) | 0 | 0 | -7.42 (10; 3/7) | -3.86 (19; 0/12) | None (0) | None (0) | None / None (0) | 14.54 / 14.3 (23/19) |
+
+straight compress: balance 1 (ref 1), lasts 11 of 18
+straight crouch: balance 1 (ref 1), lasts 11 of 18
+
+rule 9 lines 1-3, compress: 1 balance 9 <= 9 met; 2 paired H vs today 0.61 >= 0 met; 3 lost 0 met
+rule 9 lines 1-3, crouch: 1 balance 6 <= 9 met; 2 paired H vs today -7.42 >= 0 missed; 3 lost 0 met
