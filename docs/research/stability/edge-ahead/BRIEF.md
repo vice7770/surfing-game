@@ -1,6 +1,6 @@
 # 3.8g brief: act ahead of the board
 
-*From the Claude coordinator (Opus 5.5), surfer track, 2026-12-02, about 02:35 UTC. Planned under rule 8 after the
+*From the Claude coordinator (Opus 5.5), surfer track, 2026-12-02, about 02:30 UTC. Planned under rule 8 after the
 reviews of 3.8e (`claude/roll-edge` README §14, `7ef99e1a`) and 3.8f (`claude/slow-end` README §14, `415f5579`).*
 
 > **Status:** planned and dispatched by the coordinator under rule 8 while Vicente sleeps. His ride, defaults, baseline,
