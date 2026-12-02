@@ -1,8 +1,10 @@
 # 3.8j registration: dry standing legs over a planing board (his rule 12)
 
-*Builder: Claude Opus 5.5, high effort. Written 2026-12-02, about 10:20–10:30 UTC, after the brief, the code and its unit
-tests, and **before any game process of this round ran**. The only rows read before this were earlier rounds' (3.8h's `bl`
-and `b1`, 3.8f's Medium, through their own outputs) and a flat-water exploration (`explore/flat.ts`, no sea, below).*
+*Builder: Claude Opus 5.5, high effort. Written 2026-12-02, 10:15–10:21 UTC, and pushed with the code at 10:21 UTC
+(`c4901b00`), after the brief, the code and its unit tests, and **before any game process of this round ran**. The only
+rows read before this were earlier rounds' (3.8h's `bl` and `b1`, 3.8f's Medium, through their own outputs) and a
+flat-water exploration (`explore/flat.ts`, no sea, below). (The header first said "about 10:20–10:30"; the commit time is
+the true one.) Amendment 1 (§6) follows, also before any run.*
 
 ## 0. What was read and run before this was written
 
@@ -140,3 +142,14 @@ budget. "Planing": vS ≥ 4 m/s (the planing latch's speed).*
 - **C6:** the switch-off quick report 26 of 26 and the switch-off full report 227 of 227 against the baseline the branch
   carries when they run (said which).
 - **C7:** the Canyon byte check at the reference.
+
+## 6. Amendment 1 (2026-12-02, about 10:30 UTC, before any game process of this round ran)
+
+**The machine was full** (8 game processes: 3.8i's 6, the baseline run's 2), so the runs are packed tighter. Nothing about
+the rule, the arms, the benches, the measures or the predictions changes:
+- **One process per sea and seed.** On Big, the 2 s turn and the 1 s turn ride side by side on the same water: the probe's
+  variants now carry their own stick length and hold (`name=extra@TURN_FOR,HOLD`; `b2/<arm>` at 2 s and 6 s, `b1/<arm>` at
+  1 s and 5 s), each with its own twin. On Medium the three arms ride his way to 8 s (`m8/<arm>`). Six processes instead of
+  nine; each arm's rows still go to its own folder in the original's format (`runs/<bench>/<arm>/`).
+- The riders read the water and never push it, so the two benches' riders do not meet. C1 (the braced variants against
+  3.8h's single-variant `bl` and `b1`, row for row) tests this as well as the switch.

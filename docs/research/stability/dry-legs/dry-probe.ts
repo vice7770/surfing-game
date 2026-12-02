@@ -5,7 +5,8 @@
  *    `extra` appended to his address and `EXTRA`. The sea is built from the base address (his address and `EXTRA`). Each
  *    variant's address is parsed through the game's own `surfZoneConfigFor`, and its rider options are taken from that
  *    config exactly as the original takes them (`RIDER_KEYS`). A variant whose config differs from the base's outside
- *    `RIDER_KEYS` stops the process. Every script rides once per variant, each with its own twin, on the same water (the
+ *    `RIDER_KEYS` stops the process. A variant may carry its own stick length and hold, `name=extra@TURN_FOR,HOLD`, and a
+ *    name with a slash (`b2/dry`) is a folder path. Every script rides once per variant, each with its own twin, on the same water (the
  *    riders read the water and never push it: `addReaction` is a no-op, as in the original). Each variant's rows go to
  *    its own file, `OUT_DIR/<variant>/<big|med>_s<SEED>.jsonl`, with its own `control`, `built`, `weights` and `done`
  *    rows, in the original's format, so each variant's folder reads as one run of the original. `BARE` is not supported.
@@ -240,12 +241,12 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
 /** The keys' ramp (`src/game/InputAxes.ts` AxisRamp, RAMP_TIME 0.2 s), per ride, for the shaped steers. */
 const RAMP_TIME = 0.2;
 const ramps = new WeakMap<object, { v: number }>();
-function stanceInput(script: Script, standing: boolean, since: number, held = standing, key?: object): Record<string, number> {
+function stanceInput(script: Script, standing: boolean, since: number, held = standing, key?: object, turnFor = TURN_FOR): Record<string, number> {
   const out: Record<string, number> = {};
   const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
   if (script.stance !== 'none' && held && since >= C_AT && !(script.letGo !== undefined && since >= TURN_AT - script.letGo) && !dipped) out[script.stance] = 1;
-  const span = script.pattern ? 2 * TURN_FOR : TURN_FOR;
-  const sign = script.pattern === 'rev' && since >= TURN_AT + TURN_FOR ? -1 : 1;
+  const span = script.pattern ? 2 * turnFor : turnFor;
+  const sign = script.pattern === 'rev' && since >= TURN_AT + turnFor ? -1 : 1;
   const target = script.steer !== 0 && standing && since >= TURN_AT && since < TURN_AT + span ? sign * script.steer : 0;
   if (script.shape === 'step' || key === undefined) {
     if (target !== 0) out.steer = target;
@@ -724,8 +725,14 @@ function organicMode(): void {
   const OUT_DIR = process.env.OUT_DIR;
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
-  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean }
-  const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((pair) => {
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number }
+  const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
+    // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
+    // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
+    const at = entry.indexOf('@');
+    const pair = at < 0 ? entry : entry.slice(0, at);
+    const [turnFor, hold] = at < 0 ? [TURN_FOR, HOLD] : entry.slice(at + 1).split(',').map(Number);
+    if (!(turnFor > 0) || !(hold > 0)) throw new Error(`variant ${entry}: @turnFor,hold`);
     const cut = pair.indexOf('=');
     const name = cut < 0 ? pair : pair.slice(0, cut);
     const vSearch = `${OWNER}${EXTRA}${cut < 0 ? '' : pair.slice(cut + 1)}`;
@@ -740,7 +747,7 @@ function organicMode(): void {
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
-    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false };
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold };
   });
   (globalThis as { location?: { search: string } }).location = { search };
   const emitTo = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
@@ -757,7 +764,7 @@ function organicMode(): void {
   const CUE_LATER = config.cueLater === 'on';
   const cueSample = createWaterSample();
   for (const v of variants) {
-    emitTo(v, { kind: 'control', mode: 'organic', knobs: KNOBS, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search: v.search, riderOptions: v.opts, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000, variant: v.name, variants: variants.map((x) => x.name), seaSearch: search });
+    emitTo(v, { kind: 'control', mode: 'organic', knobs: KNOBS, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search: v.search, riderOptions: v.opts, cAt: C_AT, turnAt: TURN_AT, turnFor: v.turnFor, hold: v.hold, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000, variant: v.name, variants: variants.map((x) => x.name), seaSearch: search });
     emitTo(v, { kind: 'built', switches: printedSwitches(v.search, v.config) });
   }
   interface Rider {
@@ -817,7 +824,7 @@ function organicMode(): void {
     if (pop) rider.popAt = t;
     const since = rider.standAt === undefined ? -1 : t - rider.standAt;
     const standing = session.phase === 'standing';
-    const stance = stanceInput(rider.script, standing, since, standing, session);
+    const stance = stanceInput(rider.script, standing, since, standing, session, rider.v.turnFor);
     const steer = stance.steer ?? 0;
     delete stance.steer;
     const trim = trimOf(rider.script, standing, since, session, water);
@@ -848,7 +855,7 @@ function organicMode(): void {
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
-    if (rider.standAt !== undefined && t - rider.standAt >= HOLD) rider.done = true;
+    if (rider.standAt !== undefined && t - rider.standAt >= rider.v.hold) rider.done = true;
     if (rider.passedAt !== undefined && t > rider.passedAt + 1) rider.done = true;
     if (rider.popAt === undefined && rider.standAt === undefined && t > TRIAL - 1) rider.done = true;
     if (rider.popAt !== undefined && rider.standAt === undefined && session.phase === 'prone' && t > rider.popAt + 3) rider.done = true;

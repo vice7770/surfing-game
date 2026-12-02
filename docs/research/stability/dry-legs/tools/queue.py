@@ -40,7 +40,8 @@ for line in open(jobs_file):
     bundle = p[6] or BUNDLE
     env_pairs = p[7]
     group = 'big' if swell == 'big' else 'med'
-    out_dir = f'{A}/runs/{name}'
+    # Job name '.': the variants' own names are the folders under runs/ (`b2/dry` -> runs/b2/dry/).
+    out_dir = f'{A}/runs' if name == '.' else f'{A}/runs/{name}'
     first = variants.split(';')[0].split('=')[0] if variants else 'base'
     marker = f'{out_dir}/{first}/{group}_s{seed}.jsonl'
     if os.path.exists(marker) and os.path.getsize(marker) > 0:
@@ -62,7 +63,11 @@ while pending or running:
         for pair in filter(None, env_pairs.split(',')):
             a, b = pair.split('=')
             env[a] = b
-        logf = open(f'{A}/logs/{name}_{group}_s{seed}.log', 'w')
+        if not variants:
+            # A single-variant bundle (3.8h's, for control C2): its rows to OUT, in out_dir/base/.
+            os.makedirs(f'{out_dir}/base', exist_ok=True)
+            env['OUT'] = f'{out_dir}/base/{group}_s{seed}.jsonl'
+        logf = open(f'{A}/logs/{"main" if name == "." else name}_{group}_s{seed}.log', 'w')
         proc = subprocess.Popen(['node', '--max-old-space-size=3200', bundle], env=env, stdout=logf, stderr=logf)
         running.append((proc, name, seed))
         log(f'start {name} s{seed} {swell} variants={variants!r} env={env_pairs!r} pid {proc.pid} (machine-wide {len(procs())})')
