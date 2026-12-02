@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TANK_SWELL_LIMITS, swellFor } from './PhysicalMode';
+import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor } from './PhysicalMode';
+import { thrownLipOn } from '../wave/SurfZoneSimulation';
 import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
@@ -186,6 +187,26 @@ describe('surf conditions', () => {
     const words = { units: 'metric' as const, scale: 'face' as const, surferHeight: 1.75 };
     expect(surfForecastText({ spot: 'pool', conditions: { ...conditions, waves: 'barrel' } }, words)).toContain('1.8');
     expect(surfForecastText({ spot: 'pool', conditions }, words)).toContain('1.5');
+  });
+
+  // The owner, 2026-12-02: the thrown lip as the Waves row's third choice, experimental, set through the config alone.
+  it("gives the Wave Pool's Thrown lip the Barrel's sea with the thrown lip and what it needs, and the Barrel nothing new", () => {
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const barrel = physicalSettingsFor('pool', { ...conditions, waves: 'barrel' }, water);
+    const thrown = physicalSettingsFor('pool', { ...conditions, waves: 'thrown' }, water);
+    expect(thrown).toEqual({ ...barrel, poolLip: 'thrown' });
+    expect(barrel).not.toHaveProperty('poolLip');
+    expect(surfForecastFor('pool', 'small', 'thrown')).toEqual(surfForecastFor('pool', 'small', 'barrel'));
+    expect(surfForecastFor('pool', 'big', 'thrown')).toEqual(surfForecastFor('pool', 'big', 'barrel'));
+    const barrelConfig = surfZoneConfigFor(barrel, 1, false);
+    const thrownConfig = surfZoneConfigFor(thrown, 1, false);
+    expect(barrelConfig.thrownLip).toBeUndefined();
+    expect(thrownConfig).toEqual({ ...barrelConfig, ...THROWN_LIP_CHOICE });
+    expect(thrownLipOn(thrownConfig)).toBe(true);
+    expect(thrownLipOn(barrelConfig)).toBe(false);
+    for (const swell of ['small', 'big'] as const) expect(thrownLipOn(surfZoneConfigFor(physicalSettingsFor('pool', { ...conditions, swell, waves: 'thrown' }, water), 1, false))).toBe(true);
+    // The thrown lip is the `big` case's: drawn from another case, the switch alone builds nothing.
+    expect(thrownLipOn({ ...barrelConfig, thrownLip: 'on' })).toBe(false);
   });
 
   it('shows the menu a different spot each time, on calm practice water', () => {

@@ -30,7 +30,7 @@ import { planSetRun, warmStart, type SetRunPlan } from './warmStart';
 import { BreakingFront, type FrontOptions } from './barrel/BreakingFront';
 import { BARREL_SPOTS, barrelSpotOf, tubeFootMax, type PoolReachSwitch } from './barrel/barrelSpots';
 import { tubeFaceOf, type TubeFace } from './barrel/faceAnchor';
-import type { PoolTubeCase, TubeShape } from './barrel/barrelLibrary';
+import { poolTubeCaseOf, type PoolTubeCase, type TubeShape } from './barrel/barrelLibrary';
 import type { HeldRule } from './barrel/heldJetStep';
 import { columnCrests, type CrestSample } from './barrel/crestOnset';
 import { LANDMARK, type ProfileLibrary } from './barrel/ProfileLibrary';
@@ -777,10 +777,11 @@ export interface SurfZoneConfig {
    */
   wave?: 'library';
   /**
-   * T6 (docs/research/thrown-lip), opt-in: 'on' (`?thrownLip=on`), the thrown lip on the 2 m pool's live sea (`poolSize`
-   * 'ref', the straight Barrel's swept crash): the case's face and root as the swept barrel draws them, and from the root
-   * on the lip as live rows by the measured release table, flying at g, their water and momentum out of and back into the
-   * sea (`ThrownLip`). Anywhere else, nothing. Online rooms pin it absent.
+   * The thrown lip (T6, docs/research/thrown-lip), opt-in: 'on' (the Wave Pool's experimental Thrown lip choice,
+   * `THROWN_LIP_CHOICE`, or `?thrownLip=on`), on the pool's straight Barrel drawn from its `big` case (`thrownLipOn`): the
+   * case's face and root as the swept barrel draws them, and from the root on the lip as live rows by the measured release
+   * table, flying at g, their water and momentum out of and back into the sea, drawn and struck as one sheet
+   * (`ThrownLip`). Anywhere else, nothing. Online rooms pin it absent.
    */
   thrownLip?: 'on';
   /**
@@ -940,6 +941,21 @@ export function sweptBarrelOn(config: Pick<SurfZoneConfig, 'spot' | 'sweptBarrel
  */
 export function sweptCrashOn(config: Pick<SurfZoneConfig, 'spot' | 'sweptBarrel' | 'sweptCrash' | 'canyonBed' | 'poolWaves' | 'poolBarrel'>): boolean {
   return sweptBarrelOn(config) && (config.sweptCrash ?? BARREL_SPOTS[config.spot]?.crash ?? true);
+}
+
+/**
+ * Whether a sea throws its lip live (`ThrownLip`; the Wave Pool's Thrown lip choice, or `?thrownLip=on`): asked for, on
+ * the pool's straight Barrel with its swept crash, and drawn from the pool's `big` case, whose release table it is
+ * (`THROWN_LIP_CHOICE` sets it; at `?poolSize=ref` it is the default). Anywhere else, nothing.
+ */
+export function thrownLipOn(config: Pick<SurfZoneConfig, 'spot' | 'thrownLip' | 'sweptBarrel' | 'sweptCrash' | 'canyonBed' | 'poolWaves' | 'poolBarrel' | 'poolTubeCase' | 'tubeShape'>): boolean {
+  return config.thrownLip === 'on' && config.spot === 'pool' && poolFloorOf(config) === 'straight' && sweptCrashOn(config)
+    && config.tubeShape !== 'bounded-C' && poolTubeCaseOf(config.poolTubeCase) === 'big';
+}
+
+/** The tube a sea's swept barrel draws and feels (`tubeFaceOf`), with the thrown lip's cut where `thrownLipOn`. */
+export function tubeFaceWith(face: TubeFace | undefined, config: Parameters<typeof thrownLipOn>[0]): TubeFace | undefined {
+  return face && thrownLipOn(config) ? { ...face, thrown: true } : face;
 }
 
 /** A crest joins a breaking front from this share of the edge's wave height above still water (provisional). */
@@ -1894,7 +1910,7 @@ export class SurfZoneSimulation {
       const record = barrelSpotOf(config)!;
       // The step 3 ruling at the pool (`TubeFace`): the thrown clock's cap, the lagged join, the crash's anchor. Its lagged
       // join keys on where the drawn case goes vertical: the lowest run scaled by Froude to the foot crest (`froude`).
-      const face = barrel?.options.geometry === 'bounded-C' ? undefined : tubeFaceOf(record.faceAnchor !== undefined, config);
+      const face = barrel?.options.geometry === 'bounded-C' ? undefined : tubeFaceWith(tubeFaceOf(record.faceAnchor !== undefined, config), config);
       const tables = face?.lag ? { ...record.onset, throwDepth: { ...record.onset.throwDepth, froude: true as const } } : record.onset;
       this.onsetTiming = onsetTiming(record.footDepth + config.tide, config.peakPeriod, config.barrelLag !== 'none', tables);
       this.tubeFace = face;
@@ -1930,8 +1946,8 @@ export class SurfZoneSimulation {
       this.front = new BreakingFront(config.fineSpacing ?? 1, this.onsetTiming, options, carrier);
       this.frontFrom = barrelFrontFrom(config, tank);
       if (barrel && slope !== undefined && crash) {
-        // T6 (`?thrownLip=on`): the lip thrown live from the drawn root, in the 2 m pool alone.
-        const thrown = config.thrownLip === 'on' && config.spot === 'pool' && poolRefOn(config) ? new ThrownLip(barrel, slope) : undefined;
+        // The thrown lip (the pool's Thrown lip choice, `?thrownLip=on`): live from the drawn root, where `thrownLipOn`.
+        const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam) : undefined;
         this.crash = new SweptCrash(barrel, slope, face, thrown);
         this.whitewater = new Float64Array(this.solver.h.length);
         if (config.afterTube === 'roller' && config.spot === 'pool') {

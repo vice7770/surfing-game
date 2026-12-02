@@ -511,7 +511,10 @@ class SurfGame {
     if (!room) return false;
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
-    const settings = physicalSettingsFor(room.spot, room.conditions, { stage: 2, compute: 'auto' });
+    // A room never carries the Wave Pool's experimental Thrown lip (the protocol refuses it; its sheet is not in the sea's
+    // handover): were one to, it runs the Barrel.
+    const conditions = room.conditions.waves === 'thrown' ? { ...room.conditions, waves: 'barrel' as const } : room.conditions;
+    const settings = physicalSettingsFor(room.spot, conditions, { stage: 2, compute: 'auto' });
     // 4–19 m beyond the solo start (`rideLineupOffset`: 15–30 m outside the break line, nearer at the Canyon's Big).
     const start = rideLineupOffset({ spot: room.spot, significantHeight: swellFor(settings).significantHeight, ...(settings.poolWaves ? { poolWaves: settings.poolWaves } : {}), ...startOutSwitch() });
     const spawn = { spawnAlong: (Math.random() - 0.5) * 40, spawnOut: start + 4 + Math.random() * 15 };

@@ -46,7 +46,11 @@ const DEG = 180 / Math.PI;
  */
 const CONTROL = arg('control', '');
 if (CONTROL === 'off' || CONTROL === 'norows') (ThrownLip.prototype as unknown as { release: () => void }).release = () => {};
-const settings = physicalSettingsFor('pool', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'barrel' } as never, { stage: 2, compute: 'cpu' } as never);
+// `--waves thrown --swell small|big --search ''`: the Waves row's Thrown lip choice at a menu size, its config set by the
+// choice alone (no URL switches); the defaults are T6's.
+const WAVES = arg('waves', 'barrel');
+const SWELL = arg('swell', 'big');
+const settings = physicalSettingsFor('pool', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday', waves: WAVES } as never, { stage: 2, compute: 'cpu' } as never);
 const config = surfZoneConfigFor(settings as never, 1, false, { stage: 2, compute: 'cpu' }) as SurfZoneConfig;
 const barrel = libraryFromBytes(readBarrelCases(config.spot, undefined, config.poolTubeCase), config.tubeShape, config.spot, config.heldRule);
 const t0 = Date.now();
@@ -56,7 +60,7 @@ const crashAny = sim.crash as unknown as { thrown?: ThrownLip; geometry: { slope
 const reader = CONTROL === 'off' && crashAny && !crashAny.thrown ? new ThrownLip(barrel, crashAny.geometry.slope) : undefined;
 const thrown = (sim.crash?.thrown ?? reader) as ThrownLip | undefined;
 console.log(`control ${CONTROL || 'none'}${reader ? ' (a detached station reader on the crash\'s slices)' : ''}`);
-console.log(`search ${SEARCH}`);
+console.log(`search ${SEARCH || '(none)'}; waves ${WAVES}, swell ${SWELL}`);
 console.log(`spun up to ${solver.time.toFixed(1)} s in ${((Date.now() - t0) / 1000).toFixed(0)} s wall; grid ${solver.nx} x ${solver.nz}, dx ${solver.dx}; poolSize ${config.poolSize ?? '-'}, case ${config.poolTubeCase}, crestLine ${config.crestLine ?? '-'}, thrownLip ${config.thrownLip ?? 'off'}`);
 if (!thrown) {
   console.log('no thrown lip: the switch is off or the crash is absent');
@@ -241,6 +245,12 @@ const crossCache = new Map<string, number>();
 const split = { faceW: 0, faceM: 0, aheadW: 0, aheadM: 0, noneW: 0, noneM: 0, noStationW: 0, noStationM: 0 };
 const started = Date.now();
 const startMs = thrown.stepMs;
+const sheetMs0 = thrown.sheetMs;
+const sheetStats = { steps: 0, triangles: 0, most: 0, points: 0 };
+const edges: number[] = [];
+const thick: number[] = [];
+/** The landings that added energy, for the record (the bar is none). */
+const adding: string[] = [];
 let crashMs0 = sim.crash!.updateMs;
 const rho = 1025;
 while (solver.time < UNTIL) {
@@ -250,6 +260,24 @@ while (solver.time < UNTIL) {
     reader.step(front.points, crashAny.runs, crashAny.slices, crashAny.live, crashAny.covered, solver, sim.lip, solver.restLevel, config.peakPeriod);
   }
   steps += 1;
+  // The sheet the page draws and the rider meets, built once a step as the game's snapshot does.
+  if (!reader) {
+    const built = thrown.sheet();
+    sheetStats.steps += 1;
+    sheetStats.triangles += built.count;
+    sheetStats.most = Math.max(sheetStats.most, built.count);
+    sheetStats.points = Math.max(sheetStats.points, thrown.count);
+    if (steps % 30 === 0) {
+      // The triangles' longest edges and thicknesses (a sliver is a join across stations that threw far apart in time).
+      const X = thrown.x, Y = thrown.y, Z = thrown.z;
+      const d = (p: number, q: number) => Math.hypot(X[p] - X[q], Y[p] - Y[q], Z[p] - Z[q]);
+      for (let n = 0; n < built.count; n += 1) {
+        const [a, b, c] = [built.a[n], built.b[n], built.c[n]];
+        edges.push(Math.max(d(a, b), d(b, c), d(c, a)));
+        thick.push(built.thickness[n]);
+      }
+    }
+  }
   const time = solver.time;
   // Stations: remember each one's frame and record the face, the jet water and the tube.
   const flying = new Map<string, { row: number; along: number; above: number; volume: number }[]>();
@@ -333,6 +361,10 @@ while (solver.time < UNTIL) {
         const m = e.volume * (e.vx * st.rayX + e.vz * st.rayZ);
         if (!Number.isFinite(c)) { split.noneW += e.volume; split.noneM += m; } else if (along <= c) { split.faceW += e.volume; split.faceM += m; } else { split.aheadW += e.volume; split.aheadM += m; }
       } else { split.noStationW += e.volume; split.noStationM += e.volume * Math.hypot(e.vx, e.vz); }
+      if (e.energy > 1e-6 * 0.5 * rho * e.volume * (e.vx * e.vx + e.vy * e.vy + e.vz * e.vz) && adding.length < 40) {
+        const sea = seaHeight(e.x, e.z);
+        adding.push(`t ${e.time.toFixed(3)} row ${e.row} face ${e.face} energy ${e.energy.toExponential(2)} J, volume ${e.volume.toExponential(2)} m³, y − sea ${(e.y - sea).toFixed(4)} m, v (${e.vx.toFixed(2)}, ${e.vy.toFixed(2)}, ${e.vz.toFixed(2)})`);
+      }
       const r = recs.get(e.station);
       if (r && !r.land && Number.isFinite(r.throwX) && r.track.length > 0) r.land = { t: e.time, along: e.x * r.rayX + e.z * r.rayZ - r.track[0][1], face: e.face, row: e.row };
     }
@@ -506,6 +538,11 @@ console.log(`  worst |Δsea + Δsheet|: water ${L.worstWater.toExponential(2)} m
 console.log(`  vertical momentum to the bed at launch ${f(L.verticalToBed, 2)}, to the turbulence at landing ${f(L.verticalToTurbulence, 2)} m⁴/s (stated, not tracked)`);
 console.log(`ENERGY: launches changed sea + jet by ${f(L.launchEnergy / 1e3, 1)} kJ in all (${f(L.launchEnergy / Math.max(1, L.rows), 1)} J a row); landings by ${f(L.landingEnergy / 1e3, 1)} kJ; landings that added energy ${L.landingsAddingEnergy} of ${L.landed}`);
 console.log(`  the breaking's eddy dissipation over the run: in the open stations' crest strips ${f(dissipation.strip / 1e3, 1)} kJ, elsewhere ${f(dissipation.elsewhere / 1e3, 1)} kJ; the jet's kinetic energy at launch ${f(dissipation.jetKinetic / 1e3, 1)} kJ`);
+for (const line of adding) console.log(`  added: ${line}`);
+for (const a of thrown.adding) console.log(`  added (ledger): t ${a.time.toFixed(3)} row ${a.row} face ${a.face} age ${a.age.toFixed(3)} s, +${a.energy.toExponential(2)} J of the jet's ${a.jet.toExponential(2)}, volume ${a.volume.toExponential(2)} m³, y − sea ${a.aboveSea.toFixed(4)} m, v (${a.vx.toFixed(2)}, ${a.vy.toFixed(2)}, ${a.vz.toFixed(2)})`);
+console.log(`  landings on a drawn surface under the sea's: ${L.landingsUnderSea} (the one-water fix: none); rows not thrown, their root under the sea: ${L.submergedRows} (${f(L.submergedWater, 3)} m³, ${f((100 * L.submergedWater) / Math.max(1e-9, L.asked + L.submergedWater), 2)} % of the table's water)`);
+console.log(`SHEET: ${f(sheetStats.triangles / Math.max(1, sheetStats.steps), 0)} triangles a step (most ${sheetStats.most}), points in flight at most ${sheetStats.points}; its build ${f((thrown.sheetMs - sheetMs0) / Math.max(1, sheetStats.steps), 3)} ms a step`);
+console.log(`  triangles' longest edge, m: ${band(edges)}; over 1 m ${edges.filter((e) => e > 1).length} of ${edges.length}; thickness, m: ${band(thick)}`);
 console.log(`COST: the thrown lip ${f((thrown.stepMs - startMs) / steps, 3)} ms a step (mean over ${steps}); the crash in all ${f((sim.crash!.updateMs - crashMs0) / steps, 3)} ms a step; this machine, one process, the probe's own reads excluded`);
 console.log(`SEA CREST against the drawn case's at the throw (m above still water): sea ${band(all.flatMap((r) => r.seaCrest))}, drawn ${band(all.flatMap((r) => r.drawnCrest))}`);
 if (OUT) writeFileSync(OUT, JSON.stringify({ search: SEARCH, until: UNTIL, steps, ledger: L, recs: all.map((r) => ({ ...r, release: [...r.release] })) }));

@@ -1,10 +1,13 @@
+import { Vector3 } from 'three';
 import { waveHeightAt } from '../CrestKinematics';
 import { GRAVITY } from '../dispersion';
 import type { FrontPoint } from '../barrel/BreakingFront';
 import type { CrashSlice } from '../barrel/crashCurve';
 import { LANDMARK, PROFILE_POINTS, type ProfileLibrary } from '../barrel/ProfileLibrary';
+import { seamBand, seamCourseWeight, seamHeightWeight, type TubeSeam } from '../barrel/tubeSeam';
 import { SOURCE_REACH, SOURCE_SHARE, type LipFlight, type PlungingLip } from '../PlungingLip';
 import type { ShallowWaterSolver } from '../ShallowWaterSolver';
+import { LIP_CONTACT, LIP_QUERY_MARGIN, type LipContactParcel, type LipParcelSource } from '../../physics/DetachedSurfer';
 import { RELEASE_BIG, RELEASE_COLUMNS } from './releaseTable';
 
 /**
@@ -21,10 +24,14 @@ import { RELEASE_BIG, RELEASE_COLUMNS } from './releaseTable';
  *   flow (as `PlungingLip.drawFromCrest`), then the remainder as the jet's thrust, a named force (the crest's pressure on
  *   the jet), whose reaction pushes back on the crest's water column within ±H of the station, by depth, never reversing
  *   a cell's flow (the band widens instead). Vertical momentum goes to the bed (a depth-averaged sea carries none).
- * - **Landing** (`land`): on the drawn face the rider meets (the case's lower face at the station's clock), or on the
- *   sea where no station draws one; its water and horizontal momentum go back to the sea's cells under it; the lip's own
- *   landing effects follow (`PlungingLip.onLand`: the foam, the air, the plunge zone). Its vertical momentum goes to the
- *   turbulence. A row is clear water until it lands: it carries no white of its own.
+ * - **Landing** (`land`): on the drawn face the rider sees and meets (the case's lower face at the station's clock, on
+ *   the seam blend's floor rule, so never under the sea: the one-water fix), or on the sea where no station draws one, at
+ *   the point its flight crosses that surface within the step; its water and horizontal momentum go back to the sea's
+ *   cells under it; the lip's own landing effects follow (`PlungingLip.onLand`: the foam, the air, the plunge zone). Its
+ *   vertical momentum goes to the turbulence. A row is clear water until it lands: it carries no white of its own.
+ * - **The sheet** (`sheet`): the rows of neighbouring stations joined row to row into triangles, each with a stable id;
+ *   the same triangles are drawn (`writeSheet`) and strike the rider (`forEachContactNear`, the lip's inelastic exchange
+ *   with the water the body part intercepts as the struck mass), and each strike's momentum stays in the sheet's rows.
  * Every launch and landing is checked: the sea's change plus the sheet's is zero in water and horizontal momentum, to
  * float64 round-off (`ledger`).
  */
@@ -36,6 +43,9 @@ export const THROWN_LIP = {
   /** The water's density, kg/m³, for the energy report only. */
   density: 1025,
 } as const;
+
+/** The page's sheet points (`ThrownLip.writeSheet`): x, y, z and thickness, m. */
+export const THROWN_SHEET_STRIDE = 4;
 
 /** The table's rows (`releaseTable.ts`): case units, Froude-scaled per station. */
 const ROWS = RELEASE_BIG.length / RELEASE_COLUMNS;
@@ -69,6 +79,8 @@ export interface LipStation {
   /** Its crest where its clock passed 0 (its throw), m: the place the lip-path bar reads from. */
   throwX: number;
   throwZ: number;
+  /** Its number (`StationMemory.num`). */
+  num: number;
 }
 
 /** What the ledger has seen since the start. */
@@ -101,6 +113,18 @@ export interface ThrownLedger {
   launchEnergy: number;
   landingEnergy: number;
   landingsAddingEnergy: number;
+  /** Rows not thrown because their root stood under the sea's surface (its water stays in the sea), and their water, m³. */
+  submergedRows: number;
+  submergedWater: number;
+  /** Landings on a drawn surface under the sea's (none under the one-water fix). */
+  landingsUnderSea: number;
+  /**
+   * Strikes on a body (`forEachContactNear`): how many, the sheet's momentum they changed (Σ|Δ|, m⁴/s; × the contact's
+   * density, N·s, is the impulse the bodies took), and the largest |Δsheet − Δpatch| at a strike, m⁴/s.
+   */
+  strikes: number;
+  strikeMomentum: number;
+  worstStrike: number;
 }
 
 /** A launch or landing, for the T6 probe (`record`). */
@@ -130,7 +154,7 @@ export interface ThrownEvent {
 const ledger = (): ThrownLedger => ({
   rows: 0, asked: 0, taken: 0, starved: 0, missedRows: 0, missedWater: 0, ringMomentum: 0, thrustMomentum: 0, unplacedMomentum: 0, clamps: 0, clampsX: 0,
   landed: 0, landedOnSea: 0, landedWater: 0, worstWater: 0, worstMomentum: 0, verticalToBed: 0, verticalToTurbulence: 0,
-  launchEnergy: 0, landingEnergy: 0, landingsAddingEnergy: 0,
+  launchEnergy: 0, landingEnergy: 0, landingsAddingEnergy: 0, landingsUnderSea: 0, submergedRows: 0, submergedWater: 0, strikes: 0, strikeMomentum: 0, worstStrike: 0,
 });
 
 /** A station's memory between steps. */
@@ -139,9 +163,26 @@ interface StationMemory {
   throwX: number;
   throwZ: number;
   seen: number;
+  /** Its number, never reused: the sheet's ids and joins. */
+  num: number;
 }
 
-export class ThrownLip {
+/** The sheet's triangles and their water, rebuilt once a step from the rows in flight (`ThrownLip.sheet`). */
+export interface ThrownSheet {
+  /** Triangles: their three points (slots in the lip's arrays) and their stable ids. */
+  count: number;
+  a: Int32Array;
+  b: Int32Array;
+  c: Int32Array;
+  id: Float64Array;
+  /** Each triangle's area, m², water, m³, and thickness, m; each point's thickness, m (0 where it is in no triangle). */
+  area: Float64Array;
+  water: Float64Array;
+  thickness: Float64Array;
+  pointThickness: Float64Array;
+}
+
+export class ThrownLip implements LipParcelSource {
   readonly ledger: ThrownLedger = ledger();
   /** This step's stations. */
   readonly stations: LipStation[] = [];
@@ -159,13 +200,31 @@ export class ThrownLip {
   launchX = new Float64Array(256);
   launchY = new Float64Array(256);
   launchZ = new Float64Array(256);
+  /** Where each point stood before the last step's flight (a strike sweeps from there). */
+  px = new Float64Array(256);
+  py = new Float64Array(256);
+  pz = new Float64Array(256);
+  /** Each point's station number (`StationMemory.num`). */
+  stationNum = new Int32Array(256);
   stationOf: string[] = [];
+  /** The first landings that added energy, whole (the probe reports them; the bar is none). */
+  readonly adding: { time: number; row: number; face: number; energy: number; jet: number; volume: number; aboveSea: number; vx: number; vy: number; vz: number; age: number }[] = [];
   /** With `record`, every launch and landing since the probe last emptied it. */
   readonly events: ThrownEvent[] = [];
   record = false;
   /** The thrown lip's own time, ms, summed over its steps (the cost bar). */
   stepMs = 0;
   private readonly memory = new Map<string, StationMemory>();
+  private stationCount = 0;
+  /** The sheet's joins: a station's number to its neighbour's along the crest, kept while either has rows in flight. */
+  private readonly nextOf = new Map<number, number>();
+  private readonly built: ThrownSheet = {
+    count: 0, a: new Int32Array(256), b: new Int32Array(256), c: new Int32Array(256), id: new Float64Array(256), area: new Float64Array(256),
+    water: new Float64Array(256), thickness: new Float64Array(256), pointThickness: new Float64Array(256),
+  };
+  private sheetStale = true;
+  /** The sheet's build, ms, summed (the cost report). */
+  sheetMs = 0;
   private readonly byKey = new Map<string, LipStation>();
   private readonly pool: LipStation[] = [];
   private lastTime = Number.NaN;
@@ -176,7 +235,8 @@ export class ThrownLip {
   private cellWeight = new Float64Array(0);
   private before = new Float64Array(0);
 
-  constructor(private readonly library: ProfileLibrary, private readonly slope: number) {}
+  /** `seam`: the swept barrel's seam blend (`TubeFace.seam`), whose floor rule the landing surface follows; absent, the sea's surface as a floor. */
+  constructor(private readonly library: ProfileLibrary, private readonly slope: number, private readonly seam?: TubeSeam) {}
 
   /**
    * One step, after the swept crash has sliced its live points (`SweptCrash.update`): the flight, the landings, the
@@ -194,6 +254,7 @@ export class ThrownLip {
     if (dt > 0) this.fly(dt, solver, lip, stillLevel);
     for (const s of this.stations) this.release(s, solver, period, time, stillLevel, dt);
     for (const [key, m] of this.memory) if (m.seen !== time && !this.byKey.has(key)) this.memory.delete(key);
+    this.sheetStale = true;
     this.stepMs += performance.now() - started;
   }
 
@@ -204,24 +265,35 @@ export class ThrownLip {
     const n = THROWN_LIP.stationsPerPair;
     let used = 0;
     for (let r = 0; r < runs.length; r += 2) {
+      // The last station built along this run, for the sheet's joins; a gap in the run breaks them.
+      let before = -1;
       for (let k = runs[r]; k + 1 < runs[r + 1]; k += 1) {
-        if (!live[k] || !live[k + 1] || covered[k] || covered[k + 1]) continue;
+        if (!live[k] || !live[k + 1] || covered[k] || covered[k + 1]) {
+          before = -1;
+          continue;
+        }
         const a = points[k];
         const b = points[k + 1];
         const sa = slices[k];
         const sb = slices[k + 1];
         const span = b.sigma - a.sigma;
-        if (!(span > 0)) continue;
+        if (!(span > 0)) {
+          before = -1;
+          continue;
+        }
         for (let j = 0; j < n; j += 1) {
           const f = j / n;
           const tau = a.tau + f * (b.tau - a.tau);
           // A station lives from 1.6 s before its throw (the case's face) until its drawn slice has faded.
           const touchdown = sa.touchdown + f * (sb.touchdown - sa.touchdown);
           const collapse = sa.collapse + f * (sb.collapse - sa.collapse);
-          if (tau > touchdown + collapse) continue;
+          if (tau > touchdown + collapse) {
+            before = -1;
+            continue;
+          }
           const s = this.pool[used] ?? (this.pool[used] = {
             key: '', a, b, share: 0, x: 0, z: 0, rayX: 0, rayZ: 1, tau: 0, width: 0, anchorX: 0, anchorZ: 0, scale: 0, weight: 0, endWeight: 0,
-            touchdown: 0, footHeight: 0, footDepth: 0, profile: new Float32Array(2 * PROFILE_POINTS), throwX: 0, throwZ: 0,
+            touchdown: 0, footHeight: 0, footDepth: 0, profile: new Float32Array(2 * PROFILE_POINTS), throwX: 0, throwZ: 0, num: -1,
           });
           used += 1;
           s.key = `${a.id}:${b.id}:${j}`;
@@ -249,10 +321,14 @@ export class ThrownLip {
           // Its crest at the throw: where the station's crest stood when its clock passed 0 (remembered from then).
           let m = this.memory.get(s.key);
           if (!m) {
-            m = { next: -1, throwX: Number.NaN, throwZ: Number.NaN, seen: time };
+            m = { next: -1, throwX: Number.NaN, throwZ: Number.NaN, seen: time, num: this.stationCount };
+            this.stationCount += 1;
             this.memory.set(s.key, m);
           }
           m.seen = time;
+          s.num = m.num;
+          if (before >= 0) this.nextOf.set(before, m.num);
+          before = m.num;
           if (Number.isNaN(m.throwX) && tau >= 0) {
             const za = a.jetBase ?? a.z;
             const zb = b.jetBase ?? b.z;
@@ -296,6 +372,12 @@ export class ThrownLip {
       const pz = s.anchorZ + along * s.rayZ;
       const surface = solver.sampleCentered(solver.h, px, pz) + solver.sampleCentered(solver.bed, px, pz);
       const py = surface + s.weight * (stillLevel + above - surface);
+      if (py < surface) {
+        // One water: a root under the sea's surface is the sea's water, so its row is not thrown (it stays in the sea).
+        this.ledger.submergedRows += 1;
+        this.ledger.submergedWater += volume;
+        continue;
+      }
       const u = row(r, 3) * speed;
       const w = row(r, 4) * speed;
       const taken = this.take(s, solver, period, volume, u, w, py);
@@ -317,6 +399,10 @@ export class ThrownLip {
       this.launchX[i] = px;
       this.launchY[i] = py;
       this.launchZ[i] = pz;
+      this.px[i] = px;
+      this.py[i] = py;
+      this.pz[i] = pz;
+      this.stationNum[i] = s.num;
       this.stationOf[i] = s.key;
       if (this.record) {
         this.events.push({
@@ -490,17 +576,36 @@ export class ThrownLip {
   private fly(dt: number, solver: ShallowWaterSolver, lip: PlungingLip, stillLevel: number): void {
     let i = 0;
     while (i < this.count) {
+      const vy0 = this.vy[i];
+      this.px[i] = this.x[i];
+      this.py[i] = this.y[i];
+      this.pz[i] = this.z[i];
       // Gravity, and nothing else: the only force on a flying point (the owner's rule 11; the T6 code check).
       this.vy[i] -= GRAVITY * dt;
       this.x[i] += this.vx[i] * dt;
-      this.y[i] += this.vy[i] * dt;
+      this.y[i] += vy0 * dt - 0.5 * GRAVITY * dt * dt;
       this.z[i] += this.vz[i] * dt;
       this.age[i] += dt;
       const s = this.byKey.get(this.stationOf[i]);
       const ground = s ? this.drawnSurface(s, this.x[i], this.z[i], solver, stillLevel) : Number.NaN;
       const sea = solver.sampleCentered(solver.h, this.x[i], this.z[i]) + solver.sampleCentered(solver.bed, this.x[i], this.z[i]);
       const under = Number.isFinite(ground) ? ground : sea;
-      if ((this.vy[i] < 0 && this.y[i] <= under) || this.age[i] > THROWN_LIP.maxFlight) {
+      if (this.vy[i] < 0 && this.y[i] <= under) {
+        // It meets the surface within this step: back along its own flight to where it crosses (g alone, exact), so
+        // it lands on the surface, not under it.
+        const drop = this.py[i] - under;
+        const root = vy0 * vy0 + 2 * GRAVITY * drop;
+        const t = drop > 0 && root >= 0 ? Math.min(dt, Math.max(0, (vy0 + Math.sqrt(root)) / GRAVITY)) : 0;
+        this.x[i] = this.px[i] + this.vx[i] * t;
+        this.y[i] = this.py[i] + vy0 * t - 0.5 * GRAVITY * t * t;
+        this.z[i] = this.pz[i] + this.vz[i] * t;
+        this.vy[i] = vy0 - GRAVITY * t;
+        this.age[i] += t - dt;
+        if (Number.isFinite(ground) && ground < sea - 1e-9) this.ledger.landingsUnderSea += 1;
+        this.land(i, solver, lip, Number.isFinite(ground));
+        continue;
+      }
+      if (this.age[i] > THROWN_LIP.maxFlight) {
         this.land(i, solver, lip, Number.isFinite(ground));
         continue;
       }
@@ -532,7 +637,13 @@ export class ThrownLip {
     }
     if (!Number.isFinite(above)) return Number.NaN;
     const sea = solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
-    return sea + s.weight * (stillLevel + above - sea);
+    // The one-water fix (the advisor's join addendum, (A)): the surface the rider sees and meets is the seam blend's
+    // (`SweptLoft.seamY`, its floor rule: every surface a row meets is the wave's floor, its back or its face), where the
+    // case's share α grows with its height over the sea and its slice's course, so it never lies under the sea.
+    const delta = s.weight * (stillLevel + above - sea);
+    if (!(delta > 0)) return sea;
+    const alpha = this.seam ? seamCourseWeight(s.tau, this.seam, s.footDepth) * seamHeightWeight(delta, seamBand(this.seam.band, s.footHeight)) : 1;
+    return sea + alpha * delta;
   }
 
   /** Point i comes down: its water and horizontal momentum back to the sea's cells under it (bilinear), then the lip's landing effects. */
@@ -559,7 +670,14 @@ export class ThrownLip {
     const jet = rho * volume * (0.5 * (vx * vx + vy * vy + vz * vz) + GRAVITY * y);
     const change = this.energyOfTouched(solver) - this.energyBefore(solver) - jet;
     this.ledger.landingEnergy += change;
-    if (change > 1e-6 * jet) this.ledger.landingsAddingEnergy += 1;
+    if (change > 1e-6 * jet) {
+      this.ledger.landingsAddingEnergy += 1;
+      // The first few, whole, for the record (the bar is none).
+      if (this.adding.length < 16) {
+        const sea = solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
+        this.adding.push({ time: solver.time, row: this.rowOf[i], face: onFace ? 1 : 0, energy: change, jet, volume, aboveSea: y - sea, vx, vy, vz, age: this.age[i] });
+      }
+    }
     this.endCells(solver);
     this.ledger.landed += 1;
     if (!onFace) this.ledger.landedOnSea += 1;
@@ -597,6 +715,7 @@ export class ThrownLip {
       this.vx = grow(this.vx); this.vy = grow(this.vy); this.vz = grow(this.vz);
       this.volume = grow(this.volume); this.age = grow(this.age); this.rowOf = grow(this.rowOf);
       this.launchX = grow(this.launchX); this.launchY = grow(this.launchY); this.launchZ = grow(this.launchZ);
+      this.px = grow(this.px); this.py = grow(this.py); this.pz = grow(this.pz); this.stationNum = grow(this.stationNum);
     }
     const i = this.count;
     this.count += 1;
@@ -611,10 +730,242 @@ export class ThrownLip {
       this.vx[i] = this.vx[last]; this.vy[i] = this.vy[last]; this.vz[i] = this.vz[last];
       this.volume[i] = this.volume[last]; this.age[i] = this.age[last]; this.rowOf[i] = this.rowOf[last];
       this.launchX[i] = this.launchX[last]; this.launchY[i] = this.launchY[last]; this.launchZ[i] = this.launchZ[last];
+      this.px[i] = this.px[last]; this.py[i] = this.py[last]; this.pz[i] = this.pz[last];
+      this.stationNum[i] = this.stationNum[last];
       this.stationOf[i] = this.stationOf[last];
     }
     this.count = last;
     this.stationOf.length = last;
+  }
+
+  // ---------------------------------------------------------------- the sheet: drawn and struck alike
+
+  /**
+   * The sheet this step: the rows of each pair of neighbouring stations joined row to row (row r to r + 1, station to
+   * its neighbour along the crest) into two triangles a quad, each kept where all three of its points are in flight.
+   * A triangle's id is stable while its points fly (station, row, half), and never meets a `PlungingLip` id (theirs are
+   * whole numbers). Each point's water is spread over a third of the triangles round it: a triangle's water is the
+   * shares its points give it, its thickness that water over its area.
+   */
+  sheet(): Readonly<ThrownSheet> {
+    if (!this.sheetStale) return this.built;
+    const started = performance.now();
+    this.sheetStale = false;
+    const out = this.built;
+    out.count = 0;
+    // Each station's points by row.
+    const byStation = new Map<number, Int32Array>();
+    for (let i = 0; i < this.count; i += 1) {
+      const num = this.stationNum[i];
+      let rows = byStation.get(num);
+      if (!rows) {
+        rows = new Int32Array(ROWS).fill(-1);
+        byStation.set(num, rows);
+      }
+      rows[this.rowOf[i]] = i;
+    }
+    // Joins whose stations have neither rows in flight nor a place this step go.
+    const current = new Set<number>();
+    for (const s of this.stations) current.add(s.num);
+    for (const [from, to] of this.nextOf) {
+      if (!byStation.has(from) && !current.has(from)) this.nextOf.delete(from);
+      else if (!byStation.has(to) && !current.has(to)) this.nextOf.delete(from);
+    }
+    if (out.pointThickness.length < this.x.length) out.pointThickness = new Float64Array(this.x.length);
+    const area = out.pointThickness;
+    area.fill(0, 0, this.count);
+    const triangle = (p: number, q: number, r: number, id: number) => {
+      if (p < 0 || q < 0 || r < 0) return;
+      const n = out.count;
+      if (n === out.a.length) {
+        const grow = <T extends Int32Array | Float64Array>(a: T): T => {
+          const b = new (a.constructor as new (n: number) => T)(2 * a.length);
+          b.set(a);
+          return b;
+        };
+        out.a = grow(out.a); out.b = grow(out.b); out.c = grow(out.c); out.id = grow(out.id); out.area = grow(out.area);
+        out.water = grow(out.water); out.thickness = grow(out.thickness);
+      }
+      out.a[n] = p;
+      out.b[n] = q;
+      out.c[n] = r;
+      out.id[n] = id;
+      const tri = this.areaOf(p, q, r);
+      out.area[n] = tri;
+      area[p] += tri / 3;
+      area[q] += tri / 3;
+      area[r] += tri / 3;
+      out.count += 1;
+    };
+    for (const [from, to] of this.nextOf) {
+      const a = byStation.get(from);
+      const b = byStation.get(to);
+      if (!a || !b) continue;
+      for (let r = 0; r + 1 < ROWS; r += 1) {
+        const base = -((from * ROWS + r) * 2) - 0.5;
+        triangle(a[r], b[r], a[r + 1], base);
+        triangle(b[r], b[r + 1], a[r + 1], base - 1);
+      }
+    }
+    // The water: each point's spread over a third of its triangles' area (`area` holds each point's share of area).
+    for (let n = 0; n < out.count; n += 1) {
+      const tri = out.area[n];
+      let water = 0;
+      for (const p of [out.a[n], out.b[n], out.c[n]]) water += area[p] > 0 ? (this.volume[p] * tri) / (3 * area[p]) : 0;
+      out.water[n] = water;
+      out.thickness[n] = tri > 1e-9 ? water / tri : 0;
+    }
+    for (let i = 0; i < this.count; i += 1) area[i] = area[i] > 1e-9 ? this.volume[i] / area[i] : 0;
+    this.sheetMs += performance.now() - started;
+    return out;
+  }
+
+  private areaOf(p: number, q: number, r: number): number {
+    const ux = this.x[q] - this.x[p], uy = this.y[q] - this.y[p], uz = this.z[q] - this.z[p];
+    const vx = this.x[r] - this.x[p], vy = this.y[r] - this.y[p], vz = this.z[r] - this.z[p];
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+    return 0.5 * Math.sqrt(cx * cx + cy * cy + cz * cz);
+  }
+
+  private readonly offer = {
+    id: 0, previousPosition: new Vector3(), position: new Vector3(), velocity: new Vector3(), volume: 0, radius: 0, struckMass: 0,
+  } satisfies LipContactParcel;
+  private readonly bary = new Float64Array(3);
+
+  /**
+   * The sheet's triangles within `reach` of a body part at `center` (`LipParcelSource`; the consult's §4): each offered at
+   * its closest point there, with its stable id, its points' velocity and swept start there, its water, half its
+   * thickness as its radius, and the struck mass: the water the part intercepts, ρ × its thickness × the part's projected
+   * area (a sphere of radius `reach` less the query's margin), capped by the triangle's own water (in place of
+   * `LIP_CONTACT.fraction`'s 5 % of a parcel). The exchange is the rider's own (`resolveLipContact`); the triangle's
+   * change of momentum goes back to its three points by the water each gave it, so the sheet keeps it to landing.
+   */
+  forEachContactNear(center: Vector3, reach: number, visit: (parcel: LipContactParcel) => void): void {
+    if (!Number.isFinite(center.x + center.y + center.z + reach) || this.count === 0) return;
+    const sheet = this.sheet();
+    const radius = Math.max(0, reach - LIP_QUERY_MARGIN);
+    const partArea = Math.PI * radius * radius;
+    const c = this.offer;
+    const b = this.bary;
+    for (let n = 0; n < sheet.count; n += 1) {
+      const water = sheet.water[n];
+      if (!(water > 0)) continue;
+      const p = [sheet.a[n], sheet.b[n], sheet.c[n]];
+      if (!this.closest(p[0], p[1], p[2], center, b)) continue;
+      const x = b[0] * this.x[p[0]] + b[1] * this.x[p[1]] + b[2] * this.x[p[2]];
+      const y = b[0] * this.y[p[0]] + b[1] * this.y[p[1]] + b[2] * this.y[p[2]];
+      const z = b[0] * this.z[p[0]] + b[1] * this.z[p[1]] + b[2] * this.z[p[2]];
+      if ((x - center.x) ** 2 + (y - center.y) ** 2 + (z - center.z) ** 2 > reach * reach) continue;
+      c.id = sheet.id[n];
+      c.position.set(x, y, z);
+      c.previousPosition.set(
+        b[0] * this.px[p[0]] + b[1] * this.px[p[1]] + b[2] * this.px[p[2]],
+        b[0] * this.py[p[0]] + b[1] * this.py[p[1]] + b[2] * this.py[p[2]],
+        b[0] * this.pz[p[0]] + b[1] * this.pz[p[1]] + b[2] * this.pz[p[2]],
+      );
+      const vx = b[0] * this.vx[p[0]] + b[1] * this.vx[p[1]] + b[2] * this.vx[p[2]];
+      const vy = b[0] * this.vy[p[0]] + b[1] * this.vy[p[1]] + b[2] * this.vy[p[2]];
+      const vz = b[0] * this.vz[p[0]] + b[1] * this.vz[p[1]] + b[2] * this.vz[p[2]];
+      c.velocity.set(vx, vy, vz);
+      c.volume = water;
+      c.radius = Math.max(0.02, 0.5 * sheet.thickness[n]);
+      c.struckMass = LIP_CONTACT.density * Math.min(water, sheet.thickness[n] * partArea);
+      visit(c);
+      const dvx = c.velocity.x - vx;
+      const dvy = c.velocity.y - vy;
+      const dvz = c.velocity.z - vz;
+      if (dvx === 0 && dvy === 0 && dvz === 0) continue;
+      // The triangle's water came from its points (`sheet`): point q gave it c = its thickness × a third of the
+      // triangle's area. It takes that water's share of the change: its velocity moves by (c / its water) × Δv, so
+      // Σ water × Δv over the points is the triangle's water × its Δv, the strike's reaction, exactly.
+      let gx = 0, gy = 0, gz = 0;
+      for (let k = 0; k < 3; k += 1) {
+        const q = p[k];
+        const gave = (sheet.pointThickness[q] * sheet.area[n]) / 3;
+        const f = this.volume[q] > 0 ? gave / this.volume[q] : 0;
+        this.vx[q] += f * dvx;
+        this.vy[q] += f * dvy;
+        this.vz[q] += f * dvz;
+        gx += this.volume[q] * f * dvx;
+        gy += this.volume[q] * f * dvy;
+        gz += this.volume[q] * f * dvz;
+      }
+      const ex = gx - water * dvx, ey = gy - water * dvy, ez = gz - water * dvz;
+      this.ledger.strikes += 1;
+      this.ledger.strikeMomentum += water * Math.sqrt(dvx * dvx + dvy * dvy + dvz * dvz);
+      this.ledger.worstStrike = Math.max(this.ledger.worstStrike, Math.sqrt(ex * ex + ey * ey + ez * ez));
+    }
+  }
+
+  /**
+   * The closest point of triangle (p, q, r) to `center`, as barycentric weights in `out` (Ericson, Real-Time Collision
+   * Detection, 5.1.5). False for a degenerate triangle.
+   */
+  private closest(p: number, q: number, r: number, center: Vector3, out: Float64Array): boolean {
+    const ax = this.x[p], ay = this.y[p], az = this.z[p];
+    const abx = this.x[q] - ax, aby = this.y[q] - ay, abz = this.z[q] - az;
+    const acx = this.x[r] - ax, acy = this.y[r] - ay, acz = this.z[r] - az;
+    const apx = center.x - ax, apy = center.y - ay, apz = center.z - az;
+    const d1 = abx * apx + aby * apy + abz * apz;
+    const d2 = acx * apx + acy * apy + acz * apz;
+    const set = (u: number, v: number, w: number) => { out[0] = u; out[1] = v; out[2] = w; return true; };
+    if (d1 <= 0 && d2 <= 0) return set(1, 0, 0);
+    const bpx = center.x - this.x[q], bpy = center.y - this.y[q], bpz = center.z - this.z[q];
+    const d3 = abx * bpx + aby * bpy + abz * bpz;
+    const d4 = acx * bpx + acy * bpy + acz * bpz;
+    if (d3 >= 0 && d4 <= d3) return set(0, 1, 0);
+    const vc = d1 * d4 - d3 * d2;
+    if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+      const v = d1 / (d1 - d3);
+      return set(1 - v, v, 0);
+    }
+    const cpx = center.x - this.x[r], cpy = center.y - this.y[r], cpz = center.z - this.z[r];
+    const d5 = abx * cpx + aby * cpy + abz * cpz;
+    const d6 = acx * cpx + acy * cpy + acz * cpz;
+    if (d6 >= 0 && d5 <= d6) return set(0, 0, 1);
+    const vb = d5 * d2 - d1 * d6;
+    if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+      const w = d2 / (d2 - d6);
+      return set(1 - w, 0, w);
+    }
+    const va = d3 * d6 - d5 * d4;
+    if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+      const w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+      return set(0, 1 - w, w);
+    }
+    const sum = va + vb + vc;
+    if (!(Math.abs(sum) > 1e-18)) return false;
+    const v = vb / sum;
+    const w = vc / sum;
+    return set(1 - v - w, v, w);
+  }
+
+  /**
+   * The sheet for the page (the same triangles the rider meets): `points` takes x, y, z and thickness (m) of every point
+   * in flight (`THROWN_SHEET_STRIDE`), `triangles` their three points' places in it. Returns how many of each it wrote;
+   * past either's capacity the rest is left out (a triangle past the points' too).
+   */
+  writeSheet(points: Float32Array, triangles: Uint32Array): { points: number; triangles: number } {
+    const sheet = this.sheet();
+    const pointCount = Math.min(this.count, Math.floor(points.length / THROWN_SHEET_STRIDE));
+    for (let i = 0; i < pointCount; i += 1) {
+      const o = i * THROWN_SHEET_STRIDE;
+      points[o] = this.x[i];
+      points[o + 1] = this.y[i];
+      points[o + 2] = this.z[i];
+      points[o + 3] = sheet.pointThickness[i];
+    }
+    let written = 0;
+    const cap = Math.floor(triangles.length / 3);
+    for (let n = 0; n < sheet.count && written < cap; n += 1) {
+      const a = sheet.a[n], b = sheet.b[n], c = sheet.c[n];
+      if (a >= pointCount || b >= pointCount || c >= pointCount) continue;
+      triangles[3 * written] = a;
+      triangles[3 * written + 1] = b;
+      triangles[3 * written + 2] = c;
+      written += 1;
+    }
+    return { points: pointCount, triangles: written };
   }
 
   /** The sheet's water in flight, m³. */

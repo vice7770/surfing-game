@@ -21,7 +21,7 @@ describe('surfModel', () => {
     const model = surfModel({ spot: 'pool', conditions: DEFAULT_CONDITIONS });
     expect(model.rows.map((row) => row.id)).toEqual(['waves', 'swell', 'time']);
     expect(model.rows[0].label).toBe('cond.waves');
-    expect(model.rows[0].options.map((option) => option.value)).toEqual(['training', 'barrel']);
+    expect(model.rows[0].options.map((option) => option.value)).toEqual(['training', 'barrel', 'thrown']);
     expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('training');
     expect(model.rows[1].label).toBe('cond.size');
     expect(model.rows[1].options.map((option) => option.value)).toEqual(['small', 'medium', 'big']);
@@ -39,5 +39,17 @@ describe('surfModel', () => {
     expect(big.rows[1].options.find((option) => option.selected)?.value).toBe('big');
     // The sea spots never show the pool's Waves row, whatever the conditions carry.
     expect(surfModel({ spot: 'reef', conditions: { ...DEFAULT_CONDITIONS, waves: 'barrel' } }).rows.map((row) => row.id)).toEqual(['swell', 'tide', 'wind', 'time']);
+  });
+
+  // The owner, 2026-12-02: the thrown lip as a third Waves choice, experimental, at the Barrel's sizes; solo only.
+  it("gives the Wave Pool's Thrown lip the Barrel's sizes, and never offers it online", () => {
+    const model = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, swell: 'big', waves: 'thrown' } });
+    expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('thrown');
+    expect(model.rows[0].options.find((option) => option.value === 'thrown')?.label).toBe('cond.waves.thrown');
+    expect(model.rows[1].options.map((option) => option.label)).toEqual(['cond.swell.barrel.small', 'cond.swell.barrel.big']);
+    expect(model.rows[1].options.find((option) => option.selected)?.value).toBe('big');
+    const online = surfModel({ spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'thrown' } }, { online: true });
+    expect(online.rows[0].options.map((option) => option.value)).toEqual(['training', 'barrel']);
+    expect(online.rows[0].options.find((option) => option.selected)?.value).toBe('barrel');
   });
 });

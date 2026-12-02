@@ -282,6 +282,38 @@ export class LipSheetMesh {
     if (sheet.indices.length > 0) geometry.computeVertexNormals();
   }
 
+  /** The thrown sheet's last build, ms (the cost report). */
+  thrownBuildMs = 0;
+
+  /**
+   * The thrown lip's sheet (the Wave Pool's Thrown lip; `ThrownLip.writeSheet`): its `count` points (x, y, z and thickness,
+   * `stride` floats each) and `triangleCount` triangles, drawn as they are, the very triangles the rider meets. Clear water
+   * in both looks: no foam by age (`FOAM_AGE` never applies), the white is where its rows land (the lip's landing foam).
+   */
+  showTriangles(points: Float32Array, count: number, stride: number, triangles: Uint32Array, triangleCount: number): void {
+    let sum = triangleCount;
+    for (let k = 0; k < count * stride; k += 1) sum += points[k];
+    if (points === this.built.parcels && count === this.built.count && sum === this.built.sum) return;
+    const started = performance.now();
+    this.built = { parcels: points, count, sum };
+    const positions = new Float32Array(count * 3);
+    const thickness = new Float32Array(count);
+    for (let i = 0; i < count; i += 1) {
+      positions[3 * i] = points[i * stride];
+      positions[3 * i + 1] = points[i * stride + 1];
+      positions[3 * i + 2] = points[i * stride + 2];
+      thickness[i] = points[i * stride + 3];
+    }
+    const geometry = this.mesh.geometry;
+    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    geometry.setAttribute('foam', new BufferAttribute(new Float32Array(count), 1));
+    geometry.setAttribute('thickness', new BufferAttribute(thickness, 1));
+    geometry.setIndex(new BufferAttribute(triangles.slice(0, triangleCount * 3), 1));
+    if (triangleCount > 0) geometry.computeVertexNormals();
+    else geometry.setAttribute('normal', new BufferAttribute(new Float32Array(count * 3), 3));
+    this.thrownBuildMs = performance.now() - started;
+  }
+
   dispose(): void {
     this.mesh.geometry.dispose();
     this.classicMaterial.dispose();

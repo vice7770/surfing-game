@@ -192,6 +192,12 @@ export interface TubeFace {
    * anchor, the clocks, the share's course, the crash and the library are untouched. Absent: off, exactly as before.
    */
   dug?: true;
+  /**
+   * The thrown lip (`SurfZoneConfig.thrownLip`, set only where `thrownLipOn` builds it; docs/research/thrown-lip): from
+   * the slice's first row's release on, the case's jet beyond its root is the thrown sheet's, so the loft (the drawing
+   * and the contact alike) keeps only the root and the face (`cutJet`): nothing is drawn or struck twice. Absent: off.
+   */
+  thrown?: true;
 }
 
 /**

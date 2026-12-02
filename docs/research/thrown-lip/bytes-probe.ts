@@ -7,6 +7,7 @@
  *   npx rolldown docs/research/thrown-lip/bytes-probe.ts -o <scratch>/bytes-new.mjs --format esm --platform node
  *   node <scratch>/bytes-new.mjs --spot canyon --until 40
  *   node <scratch>/bytes-new.mjs --spot pool --search '?poolSize=ref&tubeForm=early' --until 40
+ *   node <scratch>/bytes-new.mjs --spot pool --waves training --swell medium --until 40   (the default pool)
  */
 import { createHash } from 'node:crypto';
 import { surfZoneConfigFor } from '../../../src/game/PhysicalMode';
@@ -20,8 +21,10 @@ const SPOT = arg('spot', 'canyon');
 const SEARCH = arg('search', '');
 const UNTIL = Number(arg('until', '40'));
 (globalThis as unknown as { location: { search: string } }).location = { search: SEARCH };
+// `--waves training|barrel|thrown` (the pool's Waves row; default barrel) and `--swell` (default big at the pool).
+const WAVES = arg('waves', 'barrel');
 const conditions = SPOT === 'pool'
-  ? { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'barrel' }
+  ? { swell: arg('swell', 'big'), tide: 'mid', wind: 'calm', time: 'midday', ...(WAVES === 'training' ? {} : { waves: WAVES }) }
   : { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' };
 const settings = physicalSettingsFor(SPOT as never, conditions as never, { stage: 2, compute: 'cpu' } as never);
 const config = surfZoneConfigFor(settings as never, 1, false, { stage: 2, compute: 'cpu' }) as SurfZoneConfig;
@@ -37,7 +40,7 @@ const hashOf = () => {
   if (sim.crash) hash.update(JSON.stringify(sim.crash.counts));
   return hash.digest('hex').slice(0, 16);
 };
-console.log(`${SPOT} ${SEARCH || '(no switches)'}: spun up to ${solver.time.toFixed(2)} s, ${hashOf()}`);
+console.log(`${SPOT} ${SPOT === 'pool' ? `${conditions.swell} ${WAVES} ` : ''}${SEARCH || '(no switches)'}: spun up to ${solver.time.toFixed(2)} s, ${hashOf()}`);
 let next = Math.ceil(solver.time) + 1;
 while (solver.time < UNTIL) {
   sim.step(1 / 60);
