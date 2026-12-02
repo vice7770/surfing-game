@@ -24,8 +24,8 @@ the first game process started (10:30:58).*
   Compress balance falls 9 → 8, tall 13 → 10, the tuck 6 → 8: two rides of one wave roll over at the release, with `on`
   too, because the dry deck no longer catches the roll (§3.2, §4).
 - **Rule 9 against braced:** lines 1, 2 and 4 met (Compress 8 falls, +0.09°, no group worse: 88 balance falls against 92 in
-  the full report); line 3 missed by those two tuck rides. The full report has 22 regression lines (14 the faster board
-  reaching its fall sooner, 7 the dry deck's roll at the 1 s turn's release) and 63 improvement lines (§5).
+  the full report); line 3 missed by those two tuck rides. The full report has 22 regression lines (11 the faster board
+  reaching its fall sooner, 7 the dry deck's roll at the 1 s turn's release, 4 reserve lines) and 63 improvement lines (§5).
 - **It is a switch, off by default and pinned off online.** His ride decides whether it becomes normal (rule 12).
 
 ## 1. The question
@@ -272,13 +272,14 @@ rows beside each). 63 improvement lines and 7 other changes stand against them.
    4.10 and 4.30; `big:s2:w10:compress:left`, `big:s2:w10:crouch:left` 2.62 against 3.77 and 3.70). All go over 0.4–0.9 s
    after the release at 11.6–12.2 m/s, in every stance, so not through the legs. Traced on the bench (§3.2): the low rail's
    deck is in the hollow, so the deck's water (its friction and its deck-face pressure on the buried rail) no longer holds the
-   roll; braced's board stops at 34.5° and comes back, `dry`'s goes on to 52–54°. `on` does the same on those rides. These
+   roll; braced's board stops at 34.5° and comes back, `dry`'s goes on to 52–54°. On the bench `on` falls on all five of
+   these waves' Compress and tuck rides too, at the same times (2.62–2.93 s): it is the hollow, not the tail's path. These
    are 3.8d–3.8g's edge falls (the board too far over at the release) on two more waves: the lean's return is the balance's
    work, and the deck's water that caught it was not physical.
 2. **A faster board reaching its fall sooner, 7 rides** (tall and Snap on Big: `big:s1:w6:none:left` 4.52 against 4.78,
    `big:s1:w9:snap:right` 3.07 against 3.65, `big:s3:w6:none:right` 2.45 against 2.82, `big:s3:w7:snap:right` 3.32 against
    4.35; tall turns on Medium: `med:s2:w11:none:left`, `:right` 3.32 and 3.25 against 3.75 and 4.02, `med:s3:w6:none:right`
-   3.25 against 4.77). The legs take no water in these stances; the board is faster by 0.2–1.9 m/s at tS 2–3 (the drier deck),
+   3.25 against 4.77). The legs take no water in these stances; the board is faster by 0.3–1.9 m/s at tS 2–3 (the drier deck),
    turns up to 5.6° less by tS 2.0 on Medium's tall turns, and goes over sooner further along the wave.
 3. **The test wave standing and caught, 4 rides** (`tw-ride:compress:straight`, `tw-ride:hisway` 2.02 against 2.57,
    `tw-ride:none:straight` 2.18 against 2.57, `tw-catch:compress:right` 3.62 against 4.28). Every `tw-ride` ride falls in
@@ -289,8 +290,9 @@ rows beside each). 63 improvement lines and 7 other changes stand against them.
    builds, the second 0.7 s later with `dry`), and `big:s3:w6:compress:right` (lasts in both; with `dry` the board snaps round
    at 160°/s at 2.55 s, as on the bench's `s3:w6:crouch:right`, §3.1).
 
-So 14 of the 22 are the faster board (groups 2 and 3) and 7 are the dry deck's roll at the 1 s turn's release (group 1);
-the four reserve lines are falls in both builds or one ride at the edge.
+So 11 of the 22 are the faster board reaching its fall sooner (groups 2 and 3), 7 are the dry deck's roll at the 1 s turn's
+release (group 1), and the four reserve lines are falls in both builds or one ride at the edge. (The bench's `dry` rides on
+B1 fall at the same times as the report's: 2.62–2.88 s on these five; the probe is the report's ride code.)
 
 ## 6. The controls
 
