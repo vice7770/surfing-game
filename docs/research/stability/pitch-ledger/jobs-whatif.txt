@@ -1,0 +1,10 @@
+# 3.8l what-ifs (REGISTRATION.md §5): each knob alone, b1 and b2 braced as variants of one process per knob and seed; the
+# glide with each knob. Bundles built from 5647819c.
+w1|b2=@2,6;b1=@1,5|1|big|||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38l/bin/pitch-probe-w.mjs|KNOBS=buoyColumn=0.55
+w1|b2=@2,6;b1=@1,5|2|big|||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38l/bin/pitch-probe-w.mjs|KNOBS=buoyColumn=0.55
+w1|b2=@2,6;b1=@1,5|3|big|||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38l/bin/pitch-probe-w.mjs|KNOBS=buoyColumn=0.55
+w2|b2=@2,6;b1=@1,5|1|big|||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38l/bin/pitch-probe-w.mjs|KNOBS=rollWet=0.36338
+w2|b2=@2,6;b1=@1,5|2|big|||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38l/bin/pitch-probe-w.mjs|KNOBS=rollWet=0.36338
+w2|b2=@2,6;b1=@1,5|3|big|||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38l/bin/pitch-probe-w.mjs|KNOBS=rollWet=0.36338
+glide|w1||compress,none|10,9,8,7,6.5,6,5.5,5,4.5|buoyColumn=0.55
+glide|w2||compress,none|10,9,8,7,6.5,6,5.5,5,4.5|rollWet=0.36338

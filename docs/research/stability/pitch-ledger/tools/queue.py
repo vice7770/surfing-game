@@ -82,7 +82,7 @@ while pending or running:
         env = dict(os.environ, MODE='organic', SWELL=swell, SEED=str(seed), PERIODS='12', SCRIPTS=scripts, EXTRA=extra,
                    HOLD='5', TURN_AT='1', TURN_FOR='1', OUT_DIR=out_dir, VARIANTS=variants, KNOBS='')
         for pair in filter(None, env_pairs.split(',')):
-            a, b = pair.split('=')
+            a, b = pair.split('=', 1)
             env[a] = b
         if not variants:
             # A single-variant bundle (3.8h's, for control C2): its rows to OUT, in out_dir/base/.

@@ -56,22 +56,25 @@ def phase(fs, name):
         if name == 'rel+1.5': return steered and f['rel'] + 0.5 <= f['t'] < f['rel'] + 1.5
         if name == 'below 4': return f['t'] >= 1.0 and f['vS'] < 4
     return [f for f in fs if keep(f)]
-for folder in sys.argv[1:]:
-    fs = load(folder)
-    print(f'== {folder}  frames {len(fs)}  closure max {max((f["pcl"] for f in fs), default=0):.1e}  solved-apart substeps {sum(f["ap"] for f in fs)}')
-    print('phase      n    vS  roll | att  at  pitch | N/W  Nz    Gz    Cz    Lz    Bz    Lw   A    | law@Nz gap | moments mP mB mFt mFin mFr mRl mAm mCpl || pair gravity carry riderWater')
-    for name in ('straight', 'turn', 'rel+0.5', 'rel+1.5', 'below 4'):
-        p = phase(fs, name)
-        if len(p) < 20: print(f'{name:9s} {len(p):5d}'); continue
-        V = med(p, 'vS'); Nz = med(p, 'Nz'); N = med(p, 'N')
-        lw = law(V, Nz, N) if V >= 3 else float('nan')
-        a = med(p, 'att')
-        print(f'{name:9s} {len(p):5d} {V:5.2f} {med(p,"roll"):5.1f} | {a:5.2f} {med(p,"at"):5.2f} {med(p,"pitch"):5.2f} | {med(p,"NW"):4.2f} {Nz:5.3f} {med(p,"Gz"):5.3f} {med(p,"Cz"):5.3f} {med(p,"Lz"):5.3f} {med(p,"Bz"):5.3f} {med(p,"Lw"):4.2f} {med(p,"A"):5.3f} | '
-              f'{lw:5.2f} {a-lw:+5.2f} | ' + ' '.join(f'{med(p,k):6.1f}' for k in ('mP','mB','mFt','mFin','mFr','mRl','mAm','mCpl')) + ' || ' + ' '.join(f'{med(p,k):6.1f}' for k in ('pg','pc','pw')))
-    # The feet's centre by speed bin, steered rides after 1.0 s.
-    print('  by speed (t >= 1, steered): vS | n att Nz Gz Cz Lz roll N/W law@Nz gap')
-    for lo, hi in ((9, 13), (8, 9), (7, 8), (6, 7), (5, 6), (4, 5), (3, 4)):
-        p = [f for f in fs if f['t'] >= 1.0 and lo <= f['vS'] < hi and not f['script'].endswith('straight') and not (f['fell'] is not None and f['t'] > f['fell'] - 0.25)]
-        if len(p) < 20: continue
-        V = med(p, 'vS'); Nz = med(p, 'Nz'); N = med(p, 'N'); lw = law(V, Nz, N) if V >= 3 else float('nan'); a = med(p, 'att')
-        print(f'  {lo}-{hi} | {len(p):5d} {a:5.2f} {Nz:5.3f} {med(p,"Gz"):5.3f} {med(p,"Cz"):5.3f} {med(p,"Lz"):5.3f} {med(p,"roll"):5.1f} {med(p,"NW"):4.2f} {lw:5.2f} {a-lw:+5.2f}')
+def main():
+    for folder in sys.argv[1:]:
+        fs = load(folder)
+        print(f'== {folder}  frames {len(fs)}  closure max {max((f["pcl"] for f in fs), default=0):.1e}  solved-apart substeps {sum(f["ap"] for f in fs)}')
+        print('phase      n    vS  roll | att  at  pitch | N/W  Nz    Gz    Cz    Lz    Bz    Lw   A    | law@Nz gap | moments mP mB mFt mFin mFr mRl mAm mCpl || pair gravity carry riderWater')
+        for name in ('straight', 'turn', 'rel+0.5', 'rel+1.5', 'below 4'):
+            p = phase(fs, name)
+            if len(p) < 20: print(f'{name:9s} {len(p):5d}'); continue
+            V = med(p, 'vS'); Nz = med(p, 'Nz'); N = med(p, 'N')
+            lw = law(V, Nz, N) if V >= 3 else float('nan')
+            a = med(p, 'att')
+            print(f'{name:9s} {len(p):5d} {V:5.2f} {med(p,"roll"):5.1f} | {a:5.2f} {med(p,"at"):5.2f} {med(p,"pitch"):5.2f} | {med(p,"NW"):4.2f} {Nz:5.3f} {med(p,"Gz"):5.3f} {med(p,"Cz"):5.3f} {med(p,"Lz"):5.3f} {med(p,"Bz"):5.3f} {med(p,"Lw"):4.2f} {med(p,"A"):5.3f} | '
+                  f'{lw:5.2f} {a-lw:+5.2f} | ' + ' '.join(f'{med(p,k):6.1f}' for k in ('mP','mB','mFt','mFin','mFr','mRl','mAm','mCpl')) + ' || ' + ' '.join(f'{med(p,k):6.1f}' for k in ('pg','pc','pw')))
+        # The feet's centre by speed bin, steered rides after 1.0 s.
+        print('  by speed (t >= 1, steered): vS | n att Nz Gz Cz Lz roll N/W law@Nz gap')
+        for lo, hi in ((9, 13), (8, 9), (7, 8), (6, 7), (5, 6), (4, 5), (3, 4)):
+            p = [f for f in fs if f['t'] >= 1.0 and lo <= f['vS'] < hi and not f['script'].endswith('straight') and not (f['fell'] is not None and f['t'] > f['fell'] - 0.25)]
+            if len(p) < 20: continue
+            V = med(p, 'vS'); Nz = med(p, 'Nz'); N = med(p, 'N'); lw = law(V, Nz, N) if V >= 3 else float('nan'); a = med(p, 'att')
+            print(f'  {lo}-{hi} | {len(p):5d} {a:5.2f} {Nz:5.3f} {med(p,"Gz"):5.3f} {med(p,"Cz"):5.3f} {med(p,"Lz"):5.3f} {med(p,"roll"):5.1f} {med(p,"NW"):4.2f} {lw:5.2f} {a-lw:+5.2f}')
+if __name__ == '__main__':
+    main()
