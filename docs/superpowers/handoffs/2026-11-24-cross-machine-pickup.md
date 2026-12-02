@@ -4,6 +4,15 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 19:05 UTC (the wave track): the paused jobs resumed on his word; round 1's last test part running.**
+  - **His word (about 19:00 UTC):** "continue with the suspended processes".
+  - **Resumed at 19:01:35 UTC with SIGCONT,** after 3 h 24 min stopped: the lip round's last test part (vitest `src/wave`,
+    process group 25031) and the surfer's 3.8k (process group 36156). Both run on from where they stopped. The surfer session
+    was told and owns 3.8k.
+  - **Next on the lip:** `src/wave` must finish and pass (rule 1). A timeout right after the resume would be the pause's, so
+    only the files it hit would run again. Then the coordinator re-runs the sheet probe and the byte check on the branch head.
+  - **Still open for him:** the dark wedge's cause (asked, not answered), steadying the tube's slices (scope), his ride of the
+    strike, and the merge (only after `src/wave` passes, and only on his word).
 - **Status, 2026-12-02, about 15:50 UTC (the wave track): look round 1 built and reviewed; its last test part paused.**
   - **Films:** the coordinator filmed the Thrown lip choice (main `69d84f85`) for him with the dev recorder's watch mode, from a
     raised camera and from the front. A local patch, not committed, lets the recorder take the Waves choice and aim at the thrown
