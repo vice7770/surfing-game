@@ -194,8 +194,9 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
        - **Look round 1** (`claude/lip-smooth`, on his "Yes, start it"): A + B + C behind `?thrownSheet=smooth`, off by
          default. Built and checked, and rule 1 is complete. Folds 11.1 → 2.5 % (the 2 % bar is missed: the drawn tube's slices
          swing), row turn-backs 0.9 %, slivers 0.7 %. The ledger stays exact. The rider gets fewer, bigger strikes for the
-         same total. A large dark navy wedge stays on the smooth sheet, and its cause is not found. Not merged: the merge is
-         his word.
+         same total. A large dark navy wedge stays on the smooth sheet, and its cause is not found.
+       - **Merged on his word** ("Yes, merge it", about 20:43 UTC): main `62510505`, a fast-forward from `69d84f85`. The
+         switch stays off by default.
     2. **Later, his call when:** the Canyon's reef section. The wave spills, then a tube function driven by the beach's conditions
        (swell, tide, wind) makes the tube, so the tubes differ from wave to wave.
     - **Read before planning step 2:** the Canyon's reef bowl is the one place where our sea plunges by itself (20–30 m of crest;
