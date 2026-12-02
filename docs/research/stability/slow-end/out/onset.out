@@ -1,0 +1,55 @@
+| run | wave | today: falls (s), onset tS, vW at onset, rms bank 2.5-3.5 | braced: the same |
+| --- | --- | --- | --- |
+| g099 | s1 w6 | 5.47 balance, 4.62, 1.49, 0.55 | 4.63 balance, 4.20, 2.87, 0.57 |
+| g099 | s1 w10 | 6.22 lost board, 5.17, 1.50, 0.39 | 5.40 lost board, 4.57, 3.54, 0.50 |
+| g099 | s2 w1 | 3.63 balance, 2.85, 3.89, 23.34 | 3.40 balance, 2.58, 4.58, 25.60 |
+| g099 | s2 w2 | 5.10 balance, 4.60, 3.34, 0.54 | 5.08 balance, 4.55, 3.45, 0.63 |
+| g099 | s2 w5 | 2.70 balance, 2.50, 4.09, 44.69 | 2.33 balance, —, —, — |
+| g099 | s2 w6 | 5.22 balance, 4.65, 1.23, 0.20 | 5.55 lost board, 4.57, 0.59, 0.52 |
+| g099 | s2 w11 | 5.50 balance, 4.45, 1.64, 0.11 | 4.78 balance, 4.00, 3.38, 0.53 |
+| g099 | s3 w5 | 5.63 balance, 4.97, 0.90, 0.24 | 5.62 balance, 4.70, 1.47, 0.33 |
+| g099 | s3 w6 | 6.50 balance, 5.90, 1.09, 0.58 | 6.65 lost board, 5.75, 1.72, 0.30 |
+| g099 | s3 w12 | 6.37 lost board, 5.33, 1.20, 0.54 | 5.42 balance, 4.77, 3.04, 0.22 |
+| g1 | s1 w6 | 5.73 lost board, 4.62, 1.49, 0.55 | 4.63 balance, 4.20, 2.87, 0.57 |
+| g1 | s1 w10 | 6.20 lost board, 5.17, 1.50, 0.39 | 5.10 balance, 4.58, 3.50, 0.50 |
+| g1 | s2 w1 | 3.63 balance, 2.85, 3.89, 23.24 | 3.40 balance, 2.58, 4.58, 25.48 |
+| g1 | s2 w2 | 5.10 balance, 4.60, 3.34, 0.53 | 5.08 balance, 4.55, 3.45, 0.63 |
+| g1 | s2 w5 | 2.68 balance, 2.50, 4.09, 43.92 | 2.33 balance, —, —, — |
+| g1 | s2 w6 | 5.23 balance, 4.65, 1.24, 0.19 | 5.55 lost board, 4.57, 0.58, 0.51 |
+| g1 | s2 w11 | 5.50 balance, 4.45, 1.64, 0.11 | 4.78 balance, 4.00, 3.38, 0.53 |
+| g1 | s3 w5 | 5.75 balance, 5.00, 0.92, 0.24 | 5.62 balance, 4.70, 1.47, 0.33 |
+| g1 | s3 w6 | 6.50 balance, 5.90, 1.09, 0.58 | 6.63 lost board, 5.75, 1.72, 0.31 |
+| g1 | s3 w12 | 6.08 balance, 5.38, 1.02, 0.53 | 5.42 balance, 4.77, 3.04, 0.21 |
+| g1-e | s1 w6 | 5.72 lost board, 4.58, 1.61, 0.50 | 4.68 balance, 4.32, 2.47, 0.50 |
+| g1-e | s1 w10 | 6.25 lost board, 5.18, 1.44, 0.40 | 5.38 lost board, 4.53, 3.61, 0.48 |
+| g1-e | s2 w1 | 3.63 balance, 2.83, 3.93, 23.65 | 3.40 balance, 2.57, 4.60, 25.67 |
+| g1-e | s2 w2 | 5.10 balance, 4.60, 3.33, 0.67 | 5.13 balance, 4.35, 3.84, 0.92 |
+| g1-e | s2 w5 | 2.75 balance, 2.50, 4.09, 41.87 | 2.33 balance, —, —, — |
+| g1-e | s2 w6 | 5.65 lost board, 4.72, 1.01, 0.16 | 5.38 balance, 4.60, 0.31, 0.52 |
+| g1-e | s2 w11 | 5.40 balance, 4.62, 1.38, 0.13 | 5.42 balance, 4.58, 1.50, 0.08 |
+| g1-e | s3 w5 | 5.52 balance, 4.82, 1.10, 0.28 | 5.57 balance, 4.70, 1.38, 0.36 |
+| g1-e | s3 w6 | 6.50 balance, 5.90, 1.07, 0.57 | 6.67 lost board, 5.77, 1.69, 0.26 |
+| g1-e | s3 w12 | 6.43 lost board, 5.30, 1.23, 0.51 | 5.52 balance, 4.75, 3.09, 0.29 |
+| g1-l | s1 w6 | 5.60 lost board, 4.52, 1.77, 0.63 | 4.62 balance, 4.13, 3.04, 0.64 |
+| g1-l | s1 w10 | 5.90 balance, 5.13, 1.60, 0.43 | 5.38 balance, 4.52, 3.67, 0.67 |
+| g1-l | s2 w1 | 3.63 balance, 2.85, 3.91, 22.88 | 3.40 balance, 2.57, 4.62, 25.41 |
+| g1-l | s2 w2 | 5.08 balance, 4.60, 3.31, 0.54 | 5.33 balance, 4.62, 3.26, 0.62 |
+| g1-l | s2 w6 | 5.25 balance, 4.65, 1.41, 0.15 | 5.62 lost board, 4.55, 0.44, 0.51 |
+| g1-l | s2 w11 | 5.27 lost board, 4.30, 2.12, 0.18 | 4.75 balance, 3.93, 3.58, 0.61 |
+| g1-l | s3 w5 | 5.40 balance, 4.82, 0.98, 0.23 | 5.48 balance, 4.72, 1.50, 0.35 |
+| g1-l | s3 w6 | 6.50 balance, 5.90, 1.11, 0.58 | 6.63 lost board, 5.73, 1.78, 0.34 |
+| g1-l | s3 w12 | 6.07 balance, 5.38, 1.04, 0.53 | 5.65 balance, 4.83, 2.81, 0.23 |
+| g101 | s1 w6 | 5.73 lost board, 4.62, 1.49, 0.55 | 4.65 balance, 4.20, 2.87, 0.57 |
+| g101 | s1 w10 | 6.18 lost board, 5.15, 1.55, 0.39 | 5.42 lost board, 4.58, 3.50, 0.50 |
+| g101 | s2 w1 | 3.63 balance, 2.85, 3.89, 23.16 | 3.40 balance, 2.58, 4.58, 25.38 |
+| g101 | s2 w2 | 5.10 balance, 4.60, 3.34, 0.53 | 5.08 balance, 4.55, 3.45, 0.63 |
+| g101 | s2 w5 | 2.68 balance, 2.50, 4.10, 44.70 | 2.33 balance, —, —, — |
+| g101 | s2 w6 | 5.23 balance, 4.65, 1.25, 0.19 | 5.55 lost board, 4.57, 0.57, 0.50 |
+| g101 | s2 w11 | 5.50 balance, 4.45, 1.64, 0.11 | 4.78 balance, 4.00, 3.38, 0.53 |
+| g101 | s3 w5 | 5.73 balance, 5.25, 0.44, 0.24 | 5.62 lost board, 4.72, 1.42, 0.33 |
+| g101 | s3 w6 | 6.50 balance, 5.90, 1.09, 0.59 | 6.63 lost board, 5.75, 1.72, 0.31 |
+| g101 | s3 w12 | 6.35 balance, 5.42, 0.88, 0.53 | 5.42 balance, 4.77, 3.04, 0.21 |
+
+pairs (rides up past tS 2.5 in at least one): 49
+topple onset, braced - today: median -0.27 s over 45 pairs with both onsets (44 sooner, 1 later); speed at onset braced - today median +0.69 m/s
+rms bank tS 2.5-3.5, braced / today: median 1.17 over 45 pairs (34 larger)

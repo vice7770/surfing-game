@@ -1,0 +1,12 @@
+== today Med vs 38d full-off
+f rows: 39 of 39 rides identical; 7356 of 7356 rows
+labels (fell, fellAt, cause, lowest, cut, stood): 39 of 39 rides equal
+== today Big s3 none:left
+f rows: 6 of 6 rides identical; 1376 of 1376 rows
+labels (fell, fellAt, cause, lowest, cut, stood): 6 of 6 rides equal
+== braced Med vs 38a full-on
+f rows: 39 of 39 rides identical; 7302 of 7302 rows
+labels (fell, fellAt, cause, lowest, cut, stood): 39 of 39 rides equal
+== braced Big s3 none:left
+f rows: 6 of 6 rides identical; 1265 of 1265 rows
+labels (fell, fellAt, cause, lowest, cut, stood): 6 of 6 rides equal

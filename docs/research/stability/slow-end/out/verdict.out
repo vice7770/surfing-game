@@ -1,0 +1,122 @@
+## Per ride, per nudge (today | braced)
+
+| ride | nudge | today | braced | pair splits |
+| --- | --- | --- | --- | --- |
+| med:s1:w6:hisway | base | lasts, low 0.000 | falls +4.63 (balance), low 0.000 | yes |
+| med:s1:w6:hisway | a0.99 | lasts, low 0.000 | falls +4.63 (balance), low 0.000 | yes |
+| med:s1:w6:hisway | a1.01 | lasts, low 0.000 | falls +4.65 (balance), low 0.000 | yes |
+| med:s1:w6:hisway | early | lasts, low 0.000 | falls +4.68 (balance), low 0.000 | yes |
+| med:s1:w6:hisway | late | lasts, low 0.000 | falls +4.62 (balance), low 0.000 | yes |
+| med:s2:w11:hisway | base | lasts, low 0.000 | falls +4.78 (balance), low 0.000 | yes |
+| med:s2:w11:hisway | a0.99 | lasts, low 0.000 | falls +4.78 (balance), low 0.000 | yes |
+| med:s2:w11:hisway | a1.01 | lasts, low 0.000 | falls +4.78 (balance), low 0.000 | yes |
+| med:s2:w11:hisway | early | lasts, low 0.000 | lasts, low 0.000 | no |
+| med:s2:w11:hisway | late | lasts, low 0.000 | falls +4.75 (balance), low 0.000 | yes |
+| med:s1:w10:hisway | base | lasts, low 0.377 | lasts, low 0.130 | yes |
+| med:s1:w10:hisway | a0.99 | lasts, low 0.377 | lasts, low 0.123 | yes |
+| med:s1:w10:hisway | a1.01 | lasts, low 0.377 | lasts, low 0.136 | yes |
+| med:s1:w10:hisway | early | lasts, low 0.396 | lasts, low 0.081 | yes |
+| med:s1:w10:hisway | late | lasts, low 0.357 | lasts, low 0.061 | yes |
+| med:s2:w2:hisway | base | lasts, low 0.149 | lasts, low 0.034 | yes |
+| med:s2:w2:hisway | a0.99 | lasts, low 0.149 | lasts, low 0.032 | yes |
+| med:s2:w2:hisway | a1.01 | lasts, low 0.150 | lasts, low 0.037 | yes |
+| med:s2:w2:hisway | early | lasts, low 0.180 | lasts, low 0.000 | yes |
+| med:s2:w2:hisway | late | lasts, low 0.119 | lasts, low 0.045 | no |
+| big:s3:w6:none:left | base | lasts, low 0.038 | falls +2.82 (balance), low 0.000 | yes |
+| big:s3:w6:none:left | a0.99 | lasts, low 0.042 | falls +2.88 (balance), low 0.000 | yes |
+| big:s3:w6:none:left | a1.01 | lasts, low 0.025 | falls +2.80 (balance), low 0.000 | yes |
+
+## Verdicts
+
+- med:s1:w6:hisway: **real** (base splits; 4 of 4 nudges split)
+- med:s2:w11:hisway: **mixed** (base splits; 3 of 4 nudges split)
+- med:s1:w10:hisway: **real** (base splits; 4 of 4 nudges split)
+- med:s2:w2:hisway: **mixed** (base splits; 3 of 4 nudges split)
+- big:s3:w6:none:left: **real** (base splits; 2 of 2 nudges split)
+
+## Medium: balance falls (his way) and lasting, per run
+
+| run | today: balance (his way) / lasts | braced | bd05 | bd1 |
+| --- | --- | --- | --- | --- |
+| base | 14 (0) / 8 | 16 (2) / 6 | 16 (2) / 6 | 16 (2) / 6 |
+| a0.99 | 14 (0) / 8 | 16 (2) / 6 | — | — |
+| a1.01 | 14 (0) / 8 | 16 (2) / 6 | — | — |
+| early | 0 (0) / 8 (his way only) | 1 (1) / 7 (his way only) | — | — |
+| late | 0 (0) / 8 (his way only) | 2 (2) / 6 (his way only) | — | — |
+
+## Pooled his way on Medium over the base and four nudges
+
+- today: 0 balance falls, 40 last 5 s, of 65 ride-runs
+- braced: 9 balance falls, 31 last 5 s, of 65 ride-runs
+
+## The long hold (8 s), his way on Medium, today vs braced
+
+| nudge | wave | today falls at (s) | braced falls at (s) |
+| --- | --- | --- | --- |
+| base | s1 w6 | 5.7333 lost board | 4.6333 balance |
+| base | s1 w8 | 1.1333 lost board | 0.9167 balance |
+| base | s1 w10 | 6.2 lost board | 5.1 balance |
+| base | s2 w1 | 3.6333 balance | 3.4 balance |
+| base | s2 w2 | 5.1 balance | 5.0833 balance |
+| base | s2 w5 | 2.6833 balance | 2.3333 balance |
+| base | s2 w6 | 5.2333 balance | 5.55 lost board |
+| base | s2 w10 | 0.95 balance | 0.95 balance |
+| base | s2 w11 | 5.5 balance | 4.7833 balance |
+| base | s3 w5 | 5.75 balance | 5.6167 balance |
+| base | s3 w6 | 6.5 balance | 6.6333 lost board |
+| base | s3 w9 | 0.9167 balance | 0.8 balance |
+| base | s3 w12 | 6.0833 balance | 5.4167 balance |
+| a0.99 | s1 w6 | 5.4667 balance | 4.6333 balance |
+| a0.99 | s1 w8 | 1.1333 lost board | 0.9167 balance |
+| a0.99 | s1 w10 | 6.2167 lost board | 5.4 lost board |
+| a0.99 | s2 w1 | 3.6333 balance | 3.4 balance |
+| a0.99 | s2 w2 | 5.1 balance | 5.0833 balance |
+| a0.99 | s2 w5 | 2.7 balance | 2.3333 balance |
+| a0.99 | s2 w6 | 5.2167 balance | 5.55 lost board |
+| a0.99 | s2 w10 | 0.95 balance | 0.95 balance |
+| a0.99 | s2 w11 | 5.5 balance | 4.7833 balance |
+| a0.99 | s3 w5 | 5.6333 balance | 5.6167 balance |
+| a0.99 | s3 w6 | 6.5 balance | 6.65 lost board |
+| a0.99 | s3 w9 | 0.9167 balance | 0.8 balance |
+| a0.99 | s3 w12 | 6.3667 lost board | 5.4167 balance |
+| a1.01 | s1 w6 | 5.7333 lost board | 4.65 balance |
+| a1.01 | s1 w8 | 1.1333 lost board | 0.9167 balance |
+| a1.01 | s1 w10 | 6.1833 lost board | 5.4167 lost board |
+| a1.01 | s2 w1 | 3.6333 balance | 3.4 balance |
+| a1.01 | s2 w2 | 5.1 balance | 5.0833 balance |
+| a1.01 | s2 w5 | 2.6833 balance | 2.3333 balance |
+| a1.01 | s2 w6 | 5.2333 balance | 5.55 lost board |
+| a1.01 | s2 w10 | 0.95 balance | 0.95 balance |
+| a1.01 | s2 w11 | 5.5 balance | 4.7833 balance |
+| a1.01 | s3 w5 | 5.7333 balance | 5.6167 lost board |
+| a1.01 | s3 w6 | 6.5 balance | 6.6333 lost board |
+| a1.01 | s3 w9 | 0.9167 balance | 0.8 balance |
+| a1.01 | s3 w12 | 6.35 balance | 5.4167 balance |
+| early | s1 w6 | 5.7167 lost board | 4.6833 balance |
+| early | s1 w8 | 1.1333 lost board | 0.9167 balance |
+| early | s1 w10 | 6.25 lost board | 5.3833 lost board |
+| early | s2 w1 | 3.6333 balance | 3.4 balance |
+| early | s2 w2 | 5.1 balance | 5.1333 balance |
+| early | s2 w5 | 2.75 balance | 2.3333 balance |
+| early | s2 w6 | 5.65 lost board | 5.3833 balance |
+| early | s2 w10 | 1.05 balance | 1.05 balance |
+| early | s2 w11 | 5.4 balance | 5.4167 balance |
+| early | s3 w5 | 5.5167 balance | 5.5667 balance |
+| early | s3 w6 | 6.5 balance | 6.6667 lost board |
+| early | s3 w9 | 0.9 balance | 0.8 balance |
+| early | s3 w12 | 6.4333 lost board | 5.5167 balance |
+| late | s1 w6 | 5.6 lost board | 4.6167 balance |
+| late | s1 w8 | 1.1167 lost board | 0.9167 balance |
+| late | s1 w10 | 5.9 balance | 5.3833 balance |
+| late | s2 w1 | 3.6333 balance | 3.4 balance |
+| late | s2 w2 | 5.0833 balance | 5.3333 balance |
+| late | s2 w5 | 2.4333 balance | 2.3167 balance |
+| late | s2 w6 | 5.25 balance | 5.6167 lost board |
+| late | s2 w10 | 0.8167 balance | 0.8167 balance |
+| late | s2 w11 | 5.2667 lost board | 4.75 balance |
+| late | s3 w5 | 5.4 balance | 5.4833 balance |
+| late | s3 w6 | 6.5 balance | 6.6333 lost board |
+| late | s3 w9 | 0.9167 balance | 0.8 balance |
+| late | s3 w12 | 6.0667 balance | 5.65 balance |
+
+Pairs with a fall by 8 s: 65 (braced sooner 46, later 14, same 5); both last 8 s: 0; median braced - today: -0.21660000000000001
