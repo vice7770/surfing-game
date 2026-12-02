@@ -1,6 +1,6 @@
 # 3.8g: the edge keyed on the balance's own loop run forward
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-02 02:29 – __END__ UTC (times below are UTC). Branch `claude/edge-ahead`,
+*Builder: Claude Opus 5.5, high effort, 2026-12-02 02:29 – 06:35 UTC (an interim hand-back at 02:58; resumed on the coordinator's word at 03:57) (times below are UTC). Branch `claude/edge-ahead`,
 from the brief `2282a79f` (on `claude/roll-edge` `7ef99e1a`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (the
 levels' rule `a8afd762`, pushed before the read-out runs ended; the registration `ff742d8c`, before any arm's row;
 addendum 1 `1e8b0caf`, the chosen arm, before any long turn or full report was read).*
@@ -330,15 +330,15 @@ outputs `out/full4-A-H.out`, `out/regs-A-H.out`. Its 72 Big deep turns equal the
 | control | result |
 | --- | --- |
 | `./node_modules/.bin/tsc -b` | clean (the final code) |
-| The gain lock (`stabilityGains.test.ts`) and the touched suites, `vitest run` by path | __VITEST__ |
+| The gain lock (`stabilityGains.test.ts`) and the touched suites, `vitest run` by path | **16 files, 314 of 314** (05:05–05:07 UTC, each file alone; `out/vitest-files.out`): `edgeAhead` 5, `rollEdge` 7, the gain lock 5, `leanMetres` 8, `twistPicture` 8, `ankleLever` 6, `lowerStance` 4, `threeFlow` 7 and `.timing` 1, `PhysicalMode` 127 and `.barrel` 4, `RideSession` 28, `SurfZoneRunner` 45, `.device` 3, `.tube` 3, `predictiveBalance` 53. **`SurfZoneSimulation.test.ts` (106 tests) did not finish** within 25 or 55 min (its first 15 tests passed in a verbose run); this round changes only a type union in `SurfZoneSimulation.ts` |
 | The gain lock's files | unchanged: `git diff 7ef99e1a -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` is empty |
 | `edgeAhead.test.ts` (5 of 5) | τ = 0 is `keep` frame for frame and probe for probe (flat water, every stance, both sides, `moment` and `height`; and with the edge forced); the read-out inert frame for frame; `keepDesign` false by default; one tick ahead is Φ x̂ + Γ (u + b̂) with the command sent; the forward law reproduces the tick's reference (1e-10) and raw command (1e-9); tall untouched with `ahead`; the deep stances the plain arm until the first cut; the cut within the lean |
 | **Switch off = braced row for row** (ro-braced, the switch off with the read-out, every script, against 3.8a's `fix-braced`) | **106,189 of 106,189** f, o and w rows equal in order, the new columns left out (`out/samerows-robraced.out`) |
 | The read-out inert on the bench | ro-H = 3.8d's H, **65,013 of 65,013**; ro-M = 3.8d's M, **68,129 of 68,129** (`out/samerows-roH.out`, `-roM.out`) |
 | **`ahead` at τ = 0 = 3.8e's `keep` row for row** (`KNOBS=edgeAhead=0`; 3.8e's edge columns compared too, `KEEP_EDGE=1`) | A-H-0 = E-H-keep **67,763 of 67,763**; A-M-0 = E-M-keep **68,320 of 68,320** (`out/samerows-AH0.out`, `-AM0.out`) |
 | The switch-off full report (`--mode full --jobs 3`, the bundles from the final code) | the report's "Exit 0", 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json`** in every field, and its test-wave rides **26 of 26 identical to `baseline-quick.json`** (`tools/same.py`, `out/same-off.out`); 04:14–04:57 UTC, 42.6 min |
-| The switch-off quick report (`--mode quick --jobs 2`, the final code) | __QUICK__ |
-| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, built from the final code) | __BYTE__ |
+| The switch-off quick report (`--mode quick --jobs 2`, the final code) | the report's "Exit 0", 0 regressions, 0 improvements; **26 of 26 ride lines identical to `baseline-quick.json`** in every field (`out/same-quick-off.out`); 04:57–05:17 UTC, 20.2 min |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, built from the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (04:57–05:02 UTC, from `908d5bd8`, whose src is the final code; `byte-check.txt`) |
 | The online pin | `main.ts` carries `rollEdge: undefined` (unchanged); `rollEdgeSwitch` reads `ahead` only from a dev address |
 | Every arm's build | every run's `built` row printed `rollEdge` (and `leanMetres`) asked and built as requested; the knobs printed in every `control` row |
 
@@ -433,6 +433,8 @@ ones near the edge.
 - **The diagnostic D-H was not run:** A-H moved 18 of 20 rides out of the cell, so it was not needed (addendum 1).
 - **The quick report was run once, on the final code with the switch off**, not after each change; between changes the
   unit tests and the bench controls stood in.
+- **`SurfZoneSimulation.test.ts` did not finish** in the sweep (§8); the round's only change to that file's subject is the
+  type of `SurfZoneConfig.rollEdge`.
 - **How the Surfer Moves is not edited here** (§12 lists the edits). **The water-physics advisor was not consulted**: no
   question about the water came up.
 

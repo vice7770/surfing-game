@@ -10,3 +10,9 @@
 05:06:01 src/game/PhysicalMode.test.ts:  Test Files 1 passed (1)  Tests 127 passed (127) 
 05:06:06 src/physics/RideSession.test.ts:  Test Files 1 passed (1)  Tests 28 passed (28) 
 05:06:09 src/game/PhysicalMode.barrel.test.ts:  Test Files 1 passed (1)  Tests 4 passed (4) 
+05:06:11 src/wave/SurfZoneRunner.test.ts:  Test Files 1 passed (1)  Tests 45 passed (45) 
+05:06:59 src/wave/SurfZoneRunner.device.test.ts:  Test Files 1 passed (1)  Tests 3 passed (3) 
+05:07:01 src/wave/SurfZoneRunner.tube.test.ts:  Test Files 1 passed (1)  Tests 3 passed (3) 
+05:07:02 src/physics/predictiveBalance.test.ts:  Test Files 1 passed (1)  Tests 53 passed (53) 
+05:07:06 src/wave/SurfZoneSimulation.test.ts: TIMEOUT or no summary
+Wed Dec  2 05:32:06 UTC 2026
