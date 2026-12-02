@@ -486,7 +486,7 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
 
 ## 15. The coordinator's review
 
-*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 14:02–14:10 UTC. Every number here is from my own readers
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 14:02–14:07 UTC. Every number here is from my own readers
 (`review/`) on the builder's raw rows (`<scratch>/38i/`) and 3.8h's `bl`. Canyon Big seeds 1–3, his address with the braced
 legs, 3.8h's 2 s bench (the release REL at tS 3.0); vS the `o` row's speed through the water; headings in the world frame,
 toward the steer.*
@@ -532,5 +532,5 @@ toward the steer.*
 - **No arm passes, and nothing is served.** The slow end after a long turn is the board crawling at the flat foot, not the
   way out of the turn.
 - **What is left:** keep the board fast there (3.8j's dry legs, the hull's pitch balance, his route), or a balance that holds a
-  crawling board. The second meets the old open call in the handoff (step ten, 2026-11-17): a real shortboard sinks under a
+  crawling board. The second meets an old open call in the handoff ("TWO CALLS ONLY THE OWNER CAN MAKE", after step ten's answer): a real shortboard sinks under a
   standing rider below about 3 m/s, so carrying him there is a game-design choice, not physics. That call is his.
