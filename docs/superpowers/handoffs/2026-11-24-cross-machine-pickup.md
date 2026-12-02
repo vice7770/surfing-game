@@ -4,6 +4,20 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 10:00 UTC (the surfer track): his words for the way out (rule 12); 3.8j running beside 3.8i.**
+  - **His words (about 09:56 UTC), rule 12 in the handoff (`ab20d230`):** through the way out of a turn he stays low and
+    compressed, knees bent, the weight centred; while the board planes, the standing legs stay elevated and mostly dry.
+    That answers the dry-legs call: the advisor's fix is wanted, behind a switch until his ride.
+  - **Relayed to 3.8i** (`claude/long-exit`): no arm stands him up; E-trim centres his weight instead of pushing it fully
+    forward; every arm reports the water on the body.
+  - **3.8j is running: dry standing legs.**
+    - The brief is `claude/dry-legs` `e7e31df7` (from `claude/braced-baseline` `638ff522`), in `.claude/worktrees/dry-legs`.
+      Opus runs it at high effort, beside 3.8i, within 8 game processes in all. The consult-log entry is `62092184`.
+    - It builds the advisor's tail air path as a new value of the existing switch (for example `?deckHollow=dry`), off by
+      default and pinned off online, and measures braced, braced with `deckHollow=on` and braced with `dry` on the 2 s
+      turn, the 1 s turn and Medium his-way rides held to 8 s.
+    - Its raw rows go in `<new scratch>/38j/`. It merges the new baseline when I send its commit.
+  - **Running too:** 3.8i, and the braced baseline's report run (to about 11:00 UTC).
 - **Status, 2026-12-02, about 09:39 UTC (the surfer track): "braced is normal"; the baseline is moving.**
   - **His ruling (about 09:35 UTC):** "Yes, braced is normal." Recorded under rule 9 in the handoff (`3d8216a2`): "today"
     in rule 9's lines 2–4 now means his address with `&legTwist=braced`. Line 1's bar is unchanged. The code default is
