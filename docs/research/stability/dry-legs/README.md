@@ -97,7 +97,9 @@ same rides in every arm):
 | the deck's dry share, REL → +0.5 | 0 | 0.57 | **0.74** |
 
 Tall's legs take no water in any arm. Compress's remaining `Frw` with `dry` is the inside hand reaching to the water, by
-design (the advisor's 20–45 N; here about 10 N along the track).
+design (the advisor's 20–45 N; here about 10 N along the track). **The deck's dry share on every turn** (frames with deck
+under the surface line): through the turn `on` 0.40, `dry` 0.55; on every planing frame 0.33 and 0.59 (B1: 0.25 and 0.41
+through the turn, 0.19 and 0.59 planing).
 
 **Every turn, the tuck, by speed** (legs N, both dry; standing frames without the last 0.25 s before a fall):
 
