@@ -96,6 +96,21 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Dry legs:** while the board planes, the standing legs stay elevated and mostly dry. The advisor's fix (the board's
      dry hollow for the standing legs, plus an air path at the tail) is wanted. It is built behind a switch, and his ride
      decides the default (rule 3).
+13. **The surfer sinks into each turn on his own** (2026-12-02, about 22:24 UTC). Asked "Should the surfer sink into each
+   turn on his own when you steer?", he chose **"Yes, on its own"**.
+   - **What it settles:** Ruling C's open question (2026-11-17). The dip fires automatically when a turn starts, as every clip
+     read so far shows, not only on his input.
+   - **Why he was asked:** he sent a Short, "This is the agily im looking for" (video read 31, `claude/video-ref-setup`
+     `497de4f9`). It shows three tall-low-tall cycles in 2.5 s, the low at each turn's entry with the board on its rail and the
+     body leaning in. After his own ride he had said "the agility turn still an issue" and "the surfer still keeps his back
+     straight instead of leaning inside to cut the wave".
+   - **What stays:**
+     - Ruling C's held Compress and the deepen key (`?deepen=on`).
+     - His stick sets where and how hard to turn (rule 10).
+     - Physics only (rule 2): the dip moves the legs through their own motors.
+     - The dip springs back to the stance he holds; it does not stand him up past it (rule 12).
+   - **So** 3.8d's `?turnDip=on` stops being only a diagnostic. Designs of the dip are tested against braced by rule 9, and his
+     ride decides.
 
 ## Surfer track — where it actually is
 
