@@ -293,7 +293,7 @@ the twist back.
 | C2 A1's other rides = A0, A2's other rides = A3 | b2 **83,804** and **85,748**, b1 **79,285** and **81,804** rows (f, o, w, b), all equal; the switch's own tick counter `hT` left out (it counts after any release with the switch on) |
 | C2 on the full reports | A1: the 80 Compress and Crouch steer rides identical in every field to 3.8i's E-twist-drop's, the other 147 to the braced baseline's (227 of 227); A2: its 147 untouched rides identical to 3.8j's dry report's (`out/pred-check-*.out`) |
 | C3 m8: A1 = A0, A2 = A3 | **12,305 of 12,305** and **12,801 of 12,801** rows; labels 13 of 13 (`out/c3.out`) |
-| C4 the switch-off full report (227 of 227) and quick report (26 of 26) against the braced baseline | *pending* |
+| C4 the switch off, against the braced baseline | the full report (19:23:23–20:27:45, 64.3 min, no pause inside, `--jobs 2`): "Exit 0", 0 regressions, 0 improvements, **227 of 227** ride lines identical in every field to `baseline-full.json`, its test-wave rides **26 of 26** to `baseline-quick.json` (`out/c4-full.out`); the quick report on its own (20:28:11–20:50:33, 22.4 min, `--jobs 2`): "Exit 0", **26 of 26** identical to `baseline-quick.json` (`out/c4-quick.out`) |
 | C7 the printed builds | every variant and every report ride printed the asked switches; the labelling accepted every folder |
 
 ## 7. Prior attempts, and what is new here
