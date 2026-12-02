@@ -1,8 +1,8 @@
 # 3.8h registration: the slow end after the turn (a measurement)
 
-*Builder: Claude Opus 5.5, high effort. Written 2026-12-02, 07:05–07:20 UTC, after the brief's reading and a first pass on
-the existing rows (below), while this round's two runs were running, and **before any of their rows was read**. Committed
-and pushed before they are read.*
+*Builder: Claude Opus 5.5, high effort. Written 2026-12-02, 07:02–07:08 UTC (pushed `99d67d92` at 07:08), after the
+brief's reading and a first pass on the existing rows (below), while this round's two runs were running, and **before any
+of their rows was read**. (The header first said 07:05–07:20; the commit time is the true one.) Addendum 1 (§5) follows.*
 
 ## 0. What was read before this was written
 
@@ -119,3 +119,35 @@ turns only (`none:rev`, `compress:rev`, `crouch:rev`, `twin`), seeds 1–3; comp
 game's separation, checked against the report's on `bl`.
 - **Prediction:** if the route is the cause, the rides that slow on `bl` keep ≥ 2 m/s more speed at REL + 1.0 (median,
   paired) and at most half of them go below 4 m/s; if the turn's own state is the cause, they keep < 1 m/s more.
+
+## 5. Addendum 1 (07:29 UTC, after `bl` and `b1` were read, before the diagnostic's run)
+
+**What the rows showed (README §3, §4; `out/split-bl.out`, `out/dip.out`, `out/entry.out`).** §4's condition is not met:
+gravity is not the largest loss (on `bl`'s slow-end falls the slope gives +0.06 m/s in the first half second after the
+release), so **C-top is not run**. The largest loss there is new: **the water on the rider's body** (`Frw`), 1.28 of the
+3.07 m/s lost in that half second (the hull's pressure 0.98, the rider's motion on the board 0.62). Its source, read in the
+code: each body part's buoyancy and drag where it dips under the surface (`waterForces`) and, in Compress past 10° of bank,
+the inside hand reaching to the water (`standingHand`, a few tens of N by design). On the turns' standing frames it grows
+with the lean in the deep stances (mean −29 N along the track at 30–40° of bank, −103 N at 50–60°) and is about nothing
+standing tall at any lean. The lean when the board goes below 4 m/s also sorts the falls (balance falls 2 of 10 entering
+below 5° of bank, 7 of 7 at 20° or more).
+
+**So two causes stay confounded:** the body's drag in the water (which comes with the deep body's lean) and the lean itself.
+
+**D-dry, the diagnostic (probe only, never served).** A new knob, `bodyWater` (`wobbleKnobs.ts`, identity by default, read
+by no address; 0 leaves the standing body and its reaching hand dry; `bodyWater.test.ts`). `bl`'s address and drive with
+`KNOBS=bodyWater=0`, seeds 1–3, all ten scripts, the same bundle built from the changed src. Its rows must equal `bl`'s
+until the first standing frame on which `bl`'s body met the water (the knob's own control). Controls for the src change
+(the brief's Q5): the switch-off quick report 26 of 26 identical to `baseline-quick.json`, `tsc -b`, the gain lock and the
+knob's suites by path; and `bl` again from the new bundle on seed 1 (`bl-new`), row for row.
+
+**Prediction (before its rows):**
+- the slow-end rides keep more speed: on `bl`'s 13 slow-end balance falls, vS at REL + 0.5 higher by 1.0 m/s or more
+  (median, paired, rides up then in both);
+- fewer turns go below 4 m/s before a fall: 22 on `bl` → 12–18;
+- the deep turns' balance falls after the release: 21 on `bl` → 15–21 (fewer slow ends, but the dry body loses the hand's
+  support, so some falls come sooner);
+- tall changes little (its body takes almost no water): its falls after the release within ±2 of `bl`'s 11;
+- the turn: H by REL (deep, paired) +0 to +4° (less drag).
+If the slow-end falls do not drop by a third (13 → 8 or fewer among the same rides), the lean, not the body's drag, is
+what tips the rider over once slow.

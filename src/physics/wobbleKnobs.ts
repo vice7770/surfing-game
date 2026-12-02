@@ -52,6 +52,13 @@
  *   read now, the switch then `'keep'` row for row (−1, off: EDGE_AHEAD_TAU, 0.25 s). Read only with `rollEdge=ahead`.
  * - `edgeReadout`: 1 logs the key ahead at every horizon of EDGE_AHEAD_READ (`AttachedRider.aheadProbe`) while the stick
  *   is held, with the edge on or off; it reads only (0, off).
+ *
+ * **Step 3.8h's physical counterfactual** (`docs/research/stability/after-turn/README.md`), the same rules: probes only,
+ * never served, identity by default, the use guarded so the shipped expression runs unchanged at identity:
+ * - `bodyWater`: 0 takes the water off the standing body (`AttachedRider.waterForces`: each body part's buoyancy and drag,
+ *   with their reaction on the water, and the reaching hand's drag, lift and yaw, `standingHand`) while the rider is
+ *   upright; the board's water and every other phase are untouched. Any other value is the identity (1, off). It removes
+ *   real forces, so it is a diagnostic only.
  */
 export const WOBBLE = {
   knee: 1,
@@ -71,6 +78,7 @@ export const WOBBLE = {
   ankleLever: -1,
   edgeAhead: -1,
   edgeReadout: 0,
+  bodyWater: 1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -78,5 +86,5 @@ export function wobbleOff(): boolean {
   return WOBBLE.knee === 1 && WOBBLE.ankleGain === 1 && WOBBLE.twistGain === 1 && WOBBLE.senseShift === 0 && WOBBLE.fins === 1
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
-    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0;
+    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0;
 }

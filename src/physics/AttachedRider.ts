@@ -5348,7 +5348,11 @@ export class AttachedRider {
     const frame = this.upright ? this.bodyFrame : board.orientation;
     this.bodyAxis.set(0, 0, 1).applyQuaternion(board.orientation);
     const shelter = this.upright ? 1 : ALONG_BODY_SHELTER;
+    // Step 3.8h's diagnostic knob (`wobbleKnobs.ts`, `bodyWater`; identity by default, read by no address): 0 leaves the
+    // standing body's parts dry. At identity this guard is false and the loop runs as it ships.
+    const dryBody = WOBBLE.bodyWater === 0 && this.upright;
     for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+      if (dryBody) break;
       this.partWorld.set(this.parts[i * 3], this.parts[i * 3 + 1], this.parts[i * 3 + 2]).sub(this.localCenter).applyQuaternion(frame);
       const offset = this.localScratch.copy(this.partWorld);
       this.partWorld.add(this.position).addScaledVector(this.up, this.legFold(i));
@@ -5370,7 +5374,8 @@ export class AttachedRider {
     this.handLoad[0] = 0;
     this.handLoad[1] = 0;
     this.handYaw = 0;
-    if (this.upright && this.handSide !== 0) this.standingHand(h, board, water);
+    // Step 3.8h's knob (`bodyWater` 0): the reaching hand is the standing body's too, so it stays dry with the parts.
+    if (this.upright && this.handSide !== 0 && !dryBody) this.standingHand(h, board, water);
     // The player's sprint comes in over SPRINT_PADDLE_TIME while paddling lying down, and goes as it stops.
     this.paddleSprintShare += ((this.sprintPaddling ? 1 : 0) - this.paddleSprintShare) * Math.min(1, h / SPRINT_PADDLE_TIME);
     if (this.phase !== 'prone' || this.climbing || (!this.paddle && !this.sweeping)) {
