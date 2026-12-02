@@ -198,7 +198,7 @@ the probe bundled from this addendum's commit (`bin/probe2.mjs`). Check: their r
 | E-M-keep | 8–10 (0 / rest); within 0.5° of E-M's | within 1 of E-M's; within 0.5° |
 | E-H-keep | 8–11 (0 / rest), after-release 0–3 fewer than E-H's; +7 to +9.5° | 10–14; +5 to +7° |
 
-## Addendum 2, 2026-12-02 00:57 UTC: the chosen arm, and what runs next
+## Addendum 2, 2026-12-02 00:55 UTC: the chosen arm, and what runs next
 
 **Read before this:** the 1 s bench of every arm (E-M, E-H, E-braced, E-M-low, E-M-keep, E-H-keep; `out/<arm>-*.out`) and
 the tall check (E-tall). Not read: any long turn or full report of this round (the switch-off full report is running).

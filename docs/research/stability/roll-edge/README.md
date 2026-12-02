@@ -1,32 +1,235 @@
 # 3.8e: the board stopped before the edge while the stick is held
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-01 23:20 UTC – 2026-12-02. Branch `claude/roll-edge`, from the brief
-`48c8a9e2` (on `claude/lean-metres` `a5f71279`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md`.*
+*Builder: Claude Opus 5.5, high effort, 2026-12-01 23:20 UTC – 2026-12-02 (times below are UTC). Branch `claude/roll-edge`,
+from the brief `48c8a9e2` (on `claude/lean-metres` `a5f71279`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md`
+(`b15a4208`, before any arm's row; addendum 0, the balance's own moment on the control; addendum 1 `5b679cad`, `keep`,
+after E-M and E-H were read; addendum 2 `d968bcbd`, the chosen arm, before any long turn or full report).*
 
-(work in progress: the results sections are written as the rows come in)
+**The answer, in six lines.**
+- **The edge acts, but too late to change the board's state at the release.** Keyed on the board's roll and the rider's
+  moment as the balance predicts them now, it first acts at tS 1.83 (Compress, M's lean) and 1.70 (H's lean), and its cut
+  reaches the board's roll about 0.25 s later. On the 1 s bench the release (tS 2.0) comes first: the release table is
+  unchanged with M's lean (11 of 11 rides in the edge cell fall, as M) and barely changed with H's (13–14 of 20 against
+  16 of 19) (§3).
+- **E-M, the chosen arm, is M with one Compress fall fewer.** Compress 9 balance falls (all after the release) against
+  M's 10 and braced's 9, +3.73° against braced (M's own +3.73°); Crouch 14 against braced's 6, unchanged from M. It meets
+  rule 9's lines 1–3 on the bench, line 1 by one ride (`big:s1:w6:compress:left` lasts). On his two goals that is M's
+  trade with one ride moved, not a measured gain (§2).
+- **E-H-keep, the agility arm,** keeps most of H's turn (Compress +8.95° against braced, the gap to tall −3.9° against
+  braced's −12.8°) with 11 Compress falls against H's 13 and braced's 9, Crouch 12 against H's 14 and braced's 6: still
+  a trade (§2).
+- **E-braced changes nothing** (every count braced's) and **the margin arm E-M-low** turns less than E-M (+2.65°) with
+  the same falls (§2).
+- **`keep` fixes a flaw of mine after the release** (the edge's cut eased out faster than H's lean came down, so the lean
+  sent rose again, 50 → 58°); it is `on` frame for frame until the stick is let go (§1.3).
+- **The long turn and the full report:** §4 and §5.
 
 ## 1. The design, its key and its chain
 
 ### 1.1 The switch
 
-- **`?rollEdge=on|low|tall`** (off by default, pinned off online in `main.ts`). `AttachedRider.edgeLean`, called in
+- **`?rollEdge=on|low|tall|keep`** (off by default, pinned off online in `main.ts`). `AttachedRider.edgeLean`, called in
   `predictiveBank` on the balance's own tick after 3.8d's `metresLean` and before `PredictiveController.tick`. It changes
   only the lean handed to the balance: a reference change under rule 10, with `leanMetres` or alone.
 - **The key (rule 2): the balance's own prediction of now** (`predictor.predicted`, the model's signs, filled on its
   previous tick):
   - the board's roll toward the steer, −side × φ̂ (x₀);
   - the rider's moment on the board toward the steer, the model's ankle torque −side × [k (θ̂ − φ̂ − δ̂) + c (θ̂̇ − φ̂̇)]
-    (k 800 N·m/rad, c 80 N·m·s/rad, the body's own ankle);
+    (k 800 N·m/rad, c 80 N·m·s/rad, the body's own ankle; `rollModel.ts` books the same torque as the ankle's);
   - the body's own lean toward the steer, −side × θ̂ (x₂), which the lean sent is eased toward.
 - **When:** a deep stance asked (Compress or the crouch; `tall` adds standing tall, a check only), the stick past its
   deadband, and both the roll and the moment at or past the level. It lets go once either is a band below (2°, 5 N·m).
 - **What:** the lean sent is the lean (the stick's, or `leanMetres`' sent) less a cut toward the steer. While the edge is
-  on, the cut moves toward the lean less the body's own lean, at the lean's own pace (1.4 rad/s); otherwise back toward 0
-  at the same pace. The cut is never negative and never more than the lean, so the lean sent is never more than without
-  the switch, and never on the other side. After the release the edge is off, the cut eases out, and the lean sent
-  follows the stick down at or below M's.
-- **The levels** (registered from 3.8d's rows, `REGISTRATION.md` §0): `on` 22° and 65 N·m; `low` (the margin arm) 20°
-  and 60 N·m.
+  on, the cut moves toward the lean less the body's own lean, at the lean's own pace (1.4 rad/s); otherwise back toward
+  0 at the same pace. The cut is never negative and never more than the lean: the lean sent is never more than without the
+  switch, and never on the other side. `keep` (addendum 1): once the stick is let go, the cut comes out no faster than the
+  lean itself comes down, so the lean sent never rises after the release.
+- **The levels** (registered from 3.8d's rows, `REGISTRATION.md` §0 and addendum 0): `on` and `keep` 22° and 65 N·m;
+  `low` (the margin arm) 20° and 60 N·m.
 - **Why not hold the lean sent.** In 3.8d's rows the lean sent reaches 95 % of its top by tS 1.55–1.65 (medians), and the
-  board nears the edge at about tS 1.9: a hold at the edge would change almost nothing. The design eases the lean back
-  toward the body's instead (the brief's second form).
+  board nears the edge at about tS 1.9: a hold at the edge would change almost nothing.
+- **No motor, gain, weight, sense or bound changes; no default changes.**
+
+### 1.2 The key on the bench (the switch off: `ctl-M`, `ctl-braced`)
+
+*Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address `&cueLater=on&plantFloor=6&flows=three&legTwist=braced`
+(+ `&leanMetres=moment`), the full stick ±1 from tS 1.0 for 1.0 s, held to tS 5.0; the deep turns (Compress and Crouch,
+left and right), standing frames. `explore/e5.py`; `explore/e5-ctlM.out`, `e5-ctlbraced.out`.*
+
+- **The balance's predicted roll** tracks the board's (`pRoll − roll` at tS 1.5–2.0: median +0.3°, q10–q90 −2.5 to
+  +2.8°, 3.8d's M rows).
+- **The balance's predicted moment `pM`** against the rows' M = −side × qRid at tS 1.5–2.0: median −3.2 N·m (M) and −4.1
+  (braced), q10–q90 about ±22 N·m; at tS 2.0 the medians agree within 2–3 N·m (61.5 against 63.8 with M).
+- **What the key catches** (M's 14 falls after the release; rides that reach roll ≥ 22° with `pM` ≥ 65 N·m in tS 1.0–2.0):
+  12 of the 14 falls and 7 of the 36 lasting rides, first at tS 1.93 (median). Braced: 4 of its 6 falls and 1 lasting.
+
+### 1.3 The chain on the bench: the cut, then the board 0.25 s later
+
+*The rides the edge acted on (`edOn` = 1 on any frame), paired with the same ride without the edge (E-M with 3.8d's M,
+E-H and E-H-keep with 3.8d's H), median of the arm less the reference at each tS, toward the steer, world frame; in brackets
+the arm's own and the reference's. The lean sent (deg) is `mS` less the cut; bank, roll (deg); M = −side × qRid (N·m);
+the yaw rate (deg/s); H since tS 1.0 (deg). `tools/chain.py`; `out/E-M-chain.out`, `out/E-H-chain.out`,
+`out/E-H-keep-chain.out`.*
+
+| tS | E-H − H: lean sent | bank | roll | M | yaw rate | H | E-M − M: lean sent | roll | M |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.70 | −1.3 (67.6; 68.6) | 0.0 | 0.0 (22.9) | 0.0 (71.0) | +0.1 | 0.0 | 0.0 (64.2) | 0.0 (13.8) | 0.0 (61.6) |
+| 1.80 | −6.4 | −0.1 | 0.0 (23.3) | 0.0 | +1.9 | +0.1 | 0.0 | 0.0 (18.5) | 0.0 |
+| 1.90 | −12.7 | −0.5 | −0.0 (26.7) | +0.3 (83.9) | +4.6 | +0.3 | 0.0 | 0.0 (24.1) | 0.0 (74.3) |
+| 2.00 (the release) | −17.3 (49.7; 67.8) | −1.8 | −0.8 (30.1; 31.3) | +0.3 (90.3) | +6.0 | +0.7 | −5.2 (57.5; 62.5) | 0.0 (29.8) | +1.0 (83.9) |
+| 2.10 | −8.8 (58.1; 67.1) | −5.2 | −3.3 (31.0; 36.7) | −0.1 | −0.9 | +1.0 | 0.0 | −0.2 | −0.1 |
+| 2.20 | −8.2 | −11.3 | −10.5 (30.1; 45.4) | −13.4 (71.6; 88.0) | −8.7 | −0.6 | 0.0 | −0.4 | −0.4 |
+| 2.30 | −0.4 | −14.0 | −14.1 | −18.8 | −7.0 | −5.5 | 0.0 | −0.4 | −1.6 |
+| rides | 24–30 (of 30) | | | | | | 13–17 (of 19) | | |
+
+- **The cut acts at once on the lean sent and not on the board for about 0.25 s.** With H's lean the cut is −13° by tS
+  1.9; the body's bank falls behind from about 1.95 and the board's roll from 2.0, and the roll is 10° lower only by tS
+  2.2. The moment is unchanged through tS 2.1, then 13–19 N·m lower. Through the delay the yaw rate is a little higher
+  (+2 to +6 deg/s at tS 1.8–2.0) and H gains up to +1.0° by 2.1; after it the turn is slower (−5.5° by 2.3 on these rides).
+- **With M's lean the edge comes on later** (tS 1.83 Compress, 1.92 Crouch, medians) and the cut is only 5° by the
+  release; the board's state at the release is unchanged (roll +0.0°, M +1.0 N·m).
+- **The board's state at the release is set by the lean asked about 0.25 s before it.** A key on the state now acts after
+  that. This is the same delay 3.6v measured ("the turn runs at the rider's limits about 0.1 s after any kick"), plus the
+  body's own swing.
+- **After the release, without `keep`, the lean sent rose again with H's lean** (49.7° at tS 2.0, 58.1° at 2.1; the body
+  at 42–44°), because the cut eased out at the lean's pace while H's own lean, held at the speed's cap, came down more
+  slowly. With `keep` it stays at 47.4° through tS 2.1 and comes down with the stick (`out/E-H-keep-chain.out`). Until tS
+  1.99 E-M-keep's rows equal E-M's (36,569 of 36,569 f, o and w rows); the first difference is the tS 2.0 frame.
+
+## 2. The arms and rule 9's four lines
+
+*The bench of §1.2. Each arm rides the deep scripts and the twin; its tall is braced's by construction (the unit test; and
+E-tall, §2.4). Labels by the report's own cause rule (`stability-report.mjs --mode full --only big --reuse`, bundled from
+`b15a4208`'s src). H is the board's heading change toward the steer, tS 1.0 → 2.5 (the `o` row's `hdg`, world frame),
+paired over the rides up at 2.5 in both. Inside the steer: fellAt ≤ 2.0. Reader `tools/arms.py`; outputs
+`out/<arm>-arms.out` (against braced), `out/<arm>-arms-vsM.out` (against 3.8d's M).*
+
+### 2.1 Rule 9, lines 1–3, on the 36 Compress turns paired with today
+
+| arm | line 1: balance falls ≤ 9 (inside / after) | line 2: paired H vs today ≥ 0 (pairs; up/down) | line 3: no Compress turn lasting today lost | lines met |
+| --- | --- | --- | --- | --- |
+| braced (reference) | ✓ 9 (0 / 9) | ✗ −0.78 (15; 7/8) | ✓ 0 | 1, 3 |
+| M (3.8d) | ✗ 10 (0 / 10) | ✓ +1.72 (15; 9/6) | ✓ 0 | 2, 3 |
+| **E-M** (chosen) | ✓ 9 (0 / 9) | ✓ +1.72 (15; 9/6) | ✓ 0 | **1, 2, 3** |
+| E-M-keep | ✓ 9 (0 / 9) | ✓ +1.72 (15; 9/6) | ✓ 0 | 1, 2, 3 |
+| E-M-low (margin) | ✓ 9 (0 / 9) | ✓ +1.72 (15; 9/6) | ✓ 0 | 1, 2, 3 |
+| H (3.8d) | ✗ 13 (2 / 11) | ✓ +8.51 (16; 16/0) | ✗ 1 | 2 |
+| E-H | ✗ 11 (0 / 11) | ✓ +5.11 (16; 15/1) | ✓ 0 | 2, 3 |
+| E-H-keep | ✗ 11 (0 / 11) | ✓ +5.11 (16; 14/2) | ✓ 0 | 2, 3 |
+| E-braced | ✓ 9 (0 / 9) | ✗ −0.78 (15; 7/8) | ✓ 0 | 1, 3 |
+
+**The chosen arm** (registered rule: the most of lines 1–3, then the fewest Compress falls after the release, then the
+larger Compress H against braced): E-M, E-M-keep and E-M-low tie on lines and falls (9); E-M has the larger H (+3.73°
+against +3.72° and +2.65°). **Line 3 on every ride and line 4** need the full report: §5.
+
+### 2.2 Beside the lines: per stance, against braced and M, the gap to tall
+
+| arm | stance | balance falls (in/after) | lost vs braced | H vs braced (pairs; up/down) | H vs M | gap to braced's tall, same rides: arm / braced (n) | H on the rides below the edge (roll < 25° at tS 2.0) vs braced (n; up) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| braced | Compress | 9 (0/9) | — | — | −3.73 | −13.2 (22) | — |
+| braced | Crouch | 6 (0/6) | — | — | −3.42 | −14.5 (22) | — |
+| M | Compress | 10 (0/10) | 2 | +3.73 (22; 21/1) | — | −6.1 / −12.8 (21) | +3.0 (35; 32), both stances |
+| M | Crouch | 14 (2/12) | 8 | +3.42 (19; 16/3) | — | −8.7 / −14.1 (18) | |
+| **E-M** | Compress | **9 (0/9)** | 1 | **+3.73 (22; 21/1)** | 0.0 (22; 0/4) | **−6.1 / −12.8 (21)** | **+3.0 (35; 32)**, both stances; vs M +0.0 |
+| E-M | Crouch | 14 (2/12) | 8 | +3.42 (19; 16/3) | 0.0 (19; 0/4) | −8.7 / −14.1 (18) | |
+| E-M-keep | Compress | 9 (0/9) | 1 | +3.72 (22; 21/1) | — | −6.1 / −12.8 (21) | +3.0 (35; 32); vs M +0.0 |
+| E-M-keep | Crouch | 14 (2/12) | 8 | +3.42 (19; 16/3) | — | −8.7 / −14.1 (18) | |
+| E-M-low | Compress | 9 (0/9) | 1 | +2.65 (22; 20/2) | 0.0 (22; 0/8) | −8.9 / −12.8 (21) | +2.65 (36; 32); vs M +0.0 |
+| E-M-low | Crouch | 14 (2/12) | 8 | +3.42 (19; 16/3) | 0.0 (19; 0/6) | −8.7 / −14.1 (18) | |
+| H | Compress | 13 (2/11) | 5 | +10.56 (19; 19/0) | | +0.1 / −11.8 (18) | +6.3 (26; 26) |
+| H | Crouch | 14 (2/12) | 9 | +6.26 (16; 16/0) | | −7.3 / −14.4 (15) | |
+| E-H | Compress | 11 (0/11) | 4 | +8.95 (21; 21/0) | +5.05 (20; 18/2) | −2.0 / −12.8 (20) | +6.3 (26; 26) |
+| E-H | Crouch | 14 (2/12) | 9 | +6.57 (18; 18/0) | +3.12 (18; 17/1) | −6.6 / −13.8 (17) | |
+| E-H-keep | Compress | 11 (0/11) | 4 | +8.95 (21; 21/0) | | −3.9 / −12.8 (20) | +6.3 (26; 26) |
+| E-H-keep | Crouch | **12 (2/10)** | 7 | +6.64 (19; 19/0) | | −6.4 / −14.1 (18) | |
+| E-braced | Compress | 9 (0/9) | 0 | 0.0 (23; 0/0) | −3.73 | −13.2 / −13.2 (22) | 0.0 (45; 0) |
+| E-braced | Crouch | 6 (0/6) | 0 | 0.0 (23; 0/0) | −3.42 | −14.5 / −14.5 (22) | |
+
+*Straight rides: Compress and Crouch 1 balance fall each in every arm (braced 1 / 1): the stick asks no lean, the edge never
+acts. "Below the edge" from the coordinator's `review/p16d.py` (both deep stances pooled, the arm's own roll at tS 2.0);
+outputs `out/<arm>-p16d.out` (against braced) and `-p16d-vsM.out`.*
+
+### 2.3 How often the edge acted (`tools/edge.py`, `out/<arm>-edge.out`)
+
+| arm | stance | rides acted on (of 36) | first on, tS median (q10–q90) | time on, s | cut at tS 2.0, deg (largest) | at first on: roll / moment | falls after the release: acted / not |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E-M | Compress | 7 | 1.83 (1.28–1.98) | 0.15 | 9.0 (16.1) | 22.4° / 89 N·m | 2 of 6 / 6 of 22 |
+| E-M | Crouch | 12 | 1.92 (1.75–1.98) | 0.08 | 5.3 (10.9) | 22.6° / 102 N·m | 8 of 9 / 2 of 17 |
+| E-M-low | Compress | 12 | 1.78 (1.65–1.98) | 0.13 | 6.7 (21.4) | 20.5° / 77 N·m | 4 of 11 / 4 of 17 |
+| E-M-low | Crouch | 15 | 1.88 (1.73–1.95) | 0.10 | 6.0 (12.0) | 20.3° / 89 N·m | 8 of 12 / 2 of 14 |
+| E-H, E-H-keep | Compress | 15 | 1.70 (1.65–1.97) | 0.30 | 20–21 (26.7) | 22.6° / 87 N·m | 6 (keep 5) of 14 / 2 of 14 |
+| E-H, E-H-keep | Crouch | 15 | 1.68 (1.58–1.90) | 0.20 | 11–12 (26.7) | 22.4° / 96 N·m | 11 (keep 9) of 12 / 1 of 14 |
+| E-braced | Compress / Crouch | 3 / 4 | 1.95 / 1.90 | 0.07 / 0.12 | 4.0 / 2.8 | 22.4° / 121 N·m | 2 of 2, 2 of 3 |
+
+*Every ride came on once (episodes: one, at most two in E-M-low). On the 1 s bench the edge acts for 0.1–0.3 s before the
+stick is let go.*
+
+### 2.4 The tall check (E-tall, never chosen)
+
+*`&leanMetres=moment&rollEdge=tall`, `none:left,none:right` only, seeds 1–3, no twin (so no cause labels: the fall times
+are compared with braced's). `out/E-tall-*.out`, `out/samerows-Etall.out`.*
+
+- **Tall's rows change with `tall`**: 8,366 of 21,443 rows equal to braced's. The edge acted on 14 of 36 tall turns (first
+  at tS 1.82, cut 13° at 2.0). Of the 26 tall rides up at tS 2.0, 13 fall by any cause in tS 2.0–3.5, as braced's 13
+  (the run has no twin, so its falls carry no cause and the release table cannot be read on it). By the fall times, one
+  ride lasts (`s1:w6:none:left`, braced falls at 4.78 s), one falls 0.83 s later (`s2:w10:none:right`), the rest within
+  0.15 s of braced's; tall's H by 2.5 is −0.28° against braced (23 pairs; 0 up, 12 down).
+- So the arms' tall is braced's only because the edge is off in tall (`on`, `low`, `keep`), as the unit test checks frame
+  for frame. Tall was not the target and keeps today's design.
+
+## 3. The release table
+
+*As the coordinator's `review/p15d.py` and `p18d.py`, unchanged: the deep turns (Compress and Crouch pooled, left and
+right), rides up at tS 2.0, s1 w9 apart; the board's roll (the `o` row) and the rider's moment M = −side × qRid (the `w`
+row) at tS 2.0; a fall after the release is a balance fall after tS 2.0 and before 3.5. Falls / rides in the cell.
+Outputs `out/<arm>-p15d.out`, `out/<arm>-p18d.out`.*
+
+| arm | M ≥ 70 N·m and roll ≥ 25° (the edge cell) | M < 70 and roll < 25° | M ≥ 70, roll < 25° | M < 70, roll ≥ 25° |
+| --- | --- | --- | --- | --- |
+| braced | 4 of 4 | 1 of 36 | 1 of 9 | 0 of 3 |
+| E-braced | 4 of 4 | 1 of 36 | 1 of 9 | 0 of 3 |
+| M | 11 of 11 | 1 of 26 | 2 of 9 | 0 of 4 |
+| E-M | 11 of 11 | 1 of 26 | 2 of 9 | 0 of 4 |
+| E-M-keep | 11 of 11 | 1 of 26 | 2 of 9 | 0 of 4 |
+| E-M-low | 11 of 11 | 1 of 27 | 2 of 9 | 0 of 3 |
+| H | 16 of 19 | 0 of 21 | 0 of 6 | 1 of 2 |
+| E-H | 14 of 20 | 0 of 21 | 0 of 6 | 2 of 3 |
+| E-H-keep | 13 of 20 | 0 of 21 | 0 of 6 | 0 of 3 |
+
+| the board's roll at tS 2.0 | below 15° | 15–20° | 20–25° | 25–30° | 30° or more |
+| --- | --- | --- | --- | --- | --- |
+| braced, E-braced | 0 of 16 | 2 of 17 | 0 of 12 | 2 of 2 | 2 of 5 |
+| M, E-M, E-M-keep | 0 of 12 | 1 of 10 | 2 of 13 | 5 of 6 | 6 of 9 |
+| E-M-low | 0 of 12 | 1 of 10 | 2 of 14 | 5 of 5 | 6 of 9 |
+| H | 0 of 14 | 0 of 8 | 0 of 5 | 5 of 6 | 12 of 15 |
+| E-H | 0 of 14 | 0 of 8 | 0 of 5 | 4 of 9 | 12 of 14 |
+| E-H-keep | 0 of 14 | 0 of 8 | 0 of 5 | 3 of 9 | 10 of 14 |
+
+- **No arm moves a ride out of the edge cell.** With M's lean the cells are M's to the ride; E-M-low moves one ride from
+  25–30° to 20–25°. With H's lean the cell holds 20 rides against H's 19, and 13–14 of them fall against 16: the edge
+  softens what follows the release (later falls, two Compress rides that last) but does not keep the board from the edge.
+- **The cell still decides the falls after the release** in every arm (11 of 11 with M's lean), as 3.8d's review found.
+  It is still a correlation: this round could not move rides out of the cell to test it as a cause (§1.3).
+
+## 4. The long turn
+
+(running)
+
+## 5. The full report (line 4) and the regressions
+
+(running)
+
+## 6. Controls
+
+| control | result |
+| --- | --- |
+| `./node_modules/.bin/tsc -b` | clean |
+| The gain lock (`stabilityGains.test.ts`) | 5 of 5; its files unchanged (`git diff a5f71279 -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` empty) |
+| 3.8b's twist-picture lock, `ankleLever.test.ts`, `leanMetres.test.ts`, `lowerStance.test.ts`, `rollEdge.test.ts` | with the gain lock, 6 files, 37 of 37 (before `keep`); `rollEdge.test.ts` 7 of 7 with `keep` |
+| The switch inert when off (`rollEdge.test.ts`) | absent = undefined frame for frame (Compress, Crouch, tall, with `leanMetres=moment`); tall frame for frame with `on` and `low`, alone and with `moment` and `height`; deep rides are the plain arm until the first cut; the cut never negative nor more than the lean; `keep` is `on` while the stick is held |
+| `ctl-braced` (this probe, `&legTwist=braced`, every script) against 3.8a's `fix-braced` | **106,189 of 106,189** f, o and w rows equal in order (the new columns left out), labels identical (`out/samerows-ctlbraced.out`) |
+| `ctl-M` (this probe, `&legTwist=braced&leanMetres=moment`) against 3.8d's M | **68,129 of 68,129** rows equal, labels identical (`out/samerows-ctlM.out`) |
+| E-M-keep against E-M to tS 1.99 | 36,569 of 36,569 rows equal |
+| The online pin | `main.ts` carries `rollEdge: undefined` beside `leanMetres` and `turnDip` |
+| The switch-off full report, quick report, byte check | (running) |
+| Every arm's build | every run's `built` row printed `rollEdge` asked and built as requested |
