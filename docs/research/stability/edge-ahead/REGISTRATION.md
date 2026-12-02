@@ -215,7 +215,7 @@ the rides that would have lasted.*
 **The first trap:** I expect A-M and A-braced to fall into it (fewer or equal falls by turning less), and A-H to be a
 trade unless the edge cell's emptying is a cause (then fewer falls after the release at a turn still above braced's).
 
-## Addendum 1, 2026-12-02 04:05 UTC: the controls, the chosen arm, and what runs next
+## Addendum 1, 2026-12-02 04:00 UTC: the controls, the chosen arm, and what runs next
 
 **Read before this:** the 1 s bench of every arm and control (`out/<arm>-*.out`). Not read: the long turns (running since
 03:57 UTC) or any full report (none started).
