@@ -45,6 +45,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - the turn is no slower: the paired heading change by tS 2.5 has a median ≥ 0;
    - no ride that lasts today falls;
    - no group of the stability report gets more balance falls than today.
+   - **2026-12-02, about 09:35 UTC: "Yes, braced is normal."** Asked whether the braced legs should become the new
+     normal that new designs are tested against, he chose it. From then on, "today" in these lines means his address with
+     the braced legs (`&legTwist=braced`). The stability report's default build and its baseline move to the braced
+     legs (`claude/braced-baseline`; the old baseline is kept as `baseline-*-2026-11-25.json`). The first line's bar
+     (9 or fewer) is unchanged; the braced legs themselves have 9. The game's code default is unchanged: the address
+     carries the switch.
 
    Then his ride decides (rule 3). Line 1 stays the rule for small changes to today's balance.
 10. **A plan may shape the lean and twist the surfer goes for** (2026-11-29, about 21:15 UTC; the #215 boundary; he chose "Yes, stick sets the turn"). His stick says where and how hard to turn, and a planner may decide how the body leans and twists to make that turn.
