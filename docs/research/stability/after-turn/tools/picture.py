@@ -81,8 +81,10 @@ def main(run):
                     er = fr['kR'][k] - s[j]['roll']
                     eb = fr['kB'][k] - s[j]['bank']
                     pr = s[j0]['roll'] - s[j]['roll'] if 0 <= j0 < len(s) else None
-                per[band][h].append((er, eb, pr))
-                pool[band][h].append((er, eb, pr))
+                # The error toward the side the board is rolled to at the compared row (+ the model rolls further).
+                sg = 1 if s[j]['roll'] >= 0 else -1
+                per[band][h].append((er, eb, pr, sg * er))
+                pool[band][h].append((er, eb, pr, sg * er))
         if len(per['slow'][15]) >= 10 and len(per['speed'][15]) >= 10:
             paired.append((key, {b: {h: med([abs(x[0]) for x in per[b][h]]) for h in [0] + H} for b in per},
                            {b: {h: med([abs(x[2]) for x in per[b][h] if x[2] is not None]) for h in H} for b in per}))
@@ -91,9 +93,9 @@ def main(run):
         line = ' '.join(f'h{h:2d}: {med([abs(x[0]) for x in pool[b][h]]):5.2f}/{med([abs(x[1]) for x in pool[b][h]]):5.2f}'
                         + (f' (pers {med([abs(x[2]) for x in pool[b][h] if x[2] is not None]):5.2f})' if h else '') for h in [0] + H)
         print(f'    {b:5s} (n at h15 {len(pool[b][15])}): {line}')
-    print('  pooled signed bias (model - row), roll / bank, deg:')
+    print('  pooled signed bias (model - row), roll / bank, deg; and the roll error toward the side the board is rolled to:')
     for b in ('speed', 'slow'):
-        print(f'    {b:5s}: ' + ' '.join(f'h{h:2d}: {med([x[0] for x in pool[b][h]]):+5.2f}/{med([x[1] for x in pool[b][h]]):+5.2f}' for h in [0] + H))
+        print(f'    {b:5s}: ' + ' '.join(f'h{h:2d}: {med([x[0] for x in pool[b][h]]):+5.2f}/{med([x[1] for x in pool[b][h]]):+5.2f} (toward {med([x[3] for x in pool[b][h]]):+5.2f})' for h in [0] + H))
     print(f'  paired rides (>= 10 frames in each band): {len(paired)}')
     for h in [0] + H:
         ratios = [p[1]['slow'][h] / p[1]['speed'][h] for p in paired if p[1]['speed'][h] > 1e-6]

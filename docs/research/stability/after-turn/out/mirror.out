@@ -1,0 +1,22 @@
+big:s1:w11:compress    L S fall       R N fall       | w05 du -2.85/-3.13 Frw -0.03/-0.12 Fp -1.27/-1.13 rel -1.16/-1.51
+big:s1:w11:crouch      L S fall       R S fall       | w05 du -3.40/-3.17 Frw -1.20/-1.10 Fp -1.15/-1.13 rel -0.72/-0.61
+big:s1:w11:none        L N fall       R N fall       | w05 du -2.00/-1.79 Frw -0.39/-0.36 Fp -1.27/-1.23 rel -0.23/-0.06
+big:s1:w6:compress     L S fall       R S fall       | w05 du -5.32/-3.67 Frw -3.56/-0.49 Fp -1.08/-1.48 rel -0.63/-1.29
+big:s1:w6:crouch       L S fall       R S fall       | w05 du -5.01/-4.65 Frw -4.05/-1.90 Fp -0.28/-1.19 rel -0.41/-1.14
+big:s1:w6:none         L K fall       R N fall       | w05 du -0.84/-2.16 Frw -0.50/-1.42 Fp -0.41/-0.99 rel +0.28/+0.29
+big:s2:w15:compress    L K lasts      R K lasts      | w05 du -0.39/-0.58 Frw +0.00/+0.00 Fp -0.50/-0.47 rel -0.09/-0.11
+big:s2:w15:crouch      L K lasts      R K lasts      | w05 du -0.33/-0.46 Frw +0.00/+0.00 Fp -0.45/-0.42 rel -0.06/-0.04
+big:s2:w15:none        L K lasts      R K lasts      | w05 du -0.42/-0.83 Frw +0.00/+0.00 Fp -0.66/-0.69 rel -0.00/-0.14
+big:s2:w6:compress     L S fall       R N fall       | w05 du -1.92/-2.17 Frw +0.00/-0.11 Fp -0.91/-0.92 rel -0.63/-0.79
+big:s2:w6:crouch       L S fall       R S fall       | w05 du -3.60/-3.33 Frw -1.69/-1.38 Fp -1.09/-1.04 rel -0.53/-0.61
+big:s2:w6:none         L K fall       R K fall       | w05 du -0.11/-1.99 Frw -0.09/-0.77 Fp -0.01/-0.99 rel -0.62/-0.09
+big:s3:w3:compress     L W other      R W other      | w05 du -4.43/+5.12 Frw -0.01/+0.00 Fp -0.01/-0.66 rel -0.08/+0.02
+big:s3:w3:crouch       L W other      R W other      | w05 du -2.14/+5.23 Frw -0.06/-0.01 Fp +0.09/-0.44 rel -0.11/+0.27
+big:s3:w3:none         L W other      R W other      | w05 du +0.09/+0.43 Frw -0.03/-0.03 Fp +0.66/+0.78 rel -0.59/-0.15
+big:s3:w7:compress     L K fall       R S fall       | w05 du -1.09/-0.49 Frw +0.00/-0.00 Fp -0.18/-0.65 rel -0.74/+0.56
+big:s3:w7:crouch       L K fall       R K fall       | w05 du -0.44/-0.45 Frw +0.00/+0.00 Fp -0.13/-0.20 rel -0.02/-0.11
+big:s3:w7:none         L N fall       R S fall       | w05 du -0.27/-1.81 Frw +0.00/+0.00 Fp -0.44/-0.56 rel +0.73/-1.47
+big:s3:w9:compress     L N fall       R N fall       | w05 du -2.15/-2.84 Frw -0.03/-0.19 Fp -1.13/-1.30 rel -0.86/-1.15
+big:s3:w9:crouch       L K lasts      R N fall       | w05 du -1.50/-1.94 Frw -0.01/-0.11 Fp -0.80/-0.99 rel -0.63/-0.65
+big:s3:w9:none         L N fall       R N fall       | w05 du -1.91/-1.87 Frw +0.00/+0.00 Fp -0.99/-1.03 rel -0.53/-0.51
+21 mirror pairs up at the release on both sides; the same group on 15

@@ -2,19 +2,20 @@
 has (the reference's probe is older and prints fewer columns; a field it prints must be equal, and present, in the run's).
 The b rows (this round's) are not compared; they have no reference.
 
-usage: [SEEDS=1,2,3] python3 -I samerows.py <run dir> <reference dir>
+usage: [SEEDS=1,2,3] [KINDS=f,o,w] python3 -I samerows.py <run dir> <reference dir>   (KINDS=f,o,w,b to compare this round's b rows too)
 """
 import json
 import os
 import sys
 
 SEEDS = [int(s) for s in os.environ.get('SEEDS', '1,2,3').split(',')]
+KINDS = tuple('{"kind":"%s"' % k for k in os.environ.get('KINDS', 'f,o,w').split(','))
 
 
 def rows(p):
     out = []
     for line in open(p):
-        if not (line.startswith('{"kind":"f"') or line.startswith('{"kind":"o"') or line.startswith('{"kind":"w"')):
+        if not line.startswith(KINDS):
             continue
         d = json.loads(line)
         if 'script' not in d:

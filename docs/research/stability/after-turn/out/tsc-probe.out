@@ -1,0 +1,34 @@
+src/game/PhysicalMode.ts(174,48): error TS2339: Property 'gpu' does not exist on type 'Navigator'.
+src/wave/gpu/GpuBoussinesq.ts(197,28): error TS2552: Cannot find name 'GPUBuffer'. Did you mean 'Buffer'?
+src/wave/gpu/GpuBoussinesq.ts(198,26): error TS2552: Cannot find name 'GPUBuffer'. Did you mean 'Buffer'?
+src/wave/gpu/GpuBoussinesq.ts(199,25): error TS2552: Cannot find name 'GPUBuffer'. Did you mean 'Buffer'?
+src/wave/gpu/GpuBoussinesq.ts(201,19): error TS2552: Cannot find name 'GPUBuffer'. Did you mean 'Buffer'?
+src/wave/gpu/GpuBoussinesq.ts(205,29): error TS2552: Cannot find name 'GPUBuffer'. Did you mean 'Buffer'?
+src/wave/gpu/GpuBoussinesq.ts(206,43): error TS2304: Cannot find name 'GPUComputePipeline'.
+src/wave/gpu/GpuBoussinesq.ts(213,23): error TS2552: Cannot find name 'GPUBuffer'. Did you mean 'Buffer'?
+src/wave/gpu/GpuBoussinesq.ts(216,22): error TS2304: Cannot find name 'GPUBindGroup'.
+src/wave/gpu/GpuBoussinesq.ts(217,32): error TS2304: Cannot find name 'GPUBindGroupLayout'.
+src/wave/gpu/GpuBoussinesq.ts(254,75): error TS2304: Cannot find name 'GPUDevice'.
+src/wave/gpu/GpuBoussinesq.ts(254,94): error TS2304: Cannot find name 'GPUShaderModule'.
+src/wave/gpu/GpuBoussinesq.ts(259,21): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(259,46): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(260,90): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(267,92): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(267,118): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(274,35): error TS2304: Cannot find name 'GPUShaderStage'.
+src/wave/gpu/GpuBoussinesq.ts(275,35): error TS2304: Cannot find name 'GPUShaderStage'.
+src/wave/gpu/GpuBoussinesq.ts(276,35): error TS2304: Cannot find name 'GPUShaderStage'.
+src/wave/gpu/GpuBoussinesq.ts(277,35): error TS2304: Cannot find name 'GPUShaderStage'.
+src/wave/gpu/GpuBoussinesq.ts(278,35): error TS2304: Cannot find name 'GPUShaderStage'.
+src/wave/gpu/GpuBoussinesq.ts(289,19): error TS2304: Cannot find name 'GPUBindGroup'.
+src/wave/gpu/GpuBoussinesq.ts(303,39): error TS2304: Cannot find name 'GPUBuffer'.
+src/wave/gpu/GpuBoussinesq.ts(306,78): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(306,103): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(321,25): error TS2304: Cannot find name 'GPUBuffer'.
+src/wave/gpu/GpuBoussinesq.ts(367,93): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(367,118): error TS2304: Cannot find name 'GPUBufferUsage'.
+src/wave/gpu/GpuBoussinesq.ts(374,54): error TS2304: Cannot find name 'GPU'.
+src/wave/gpu/GpuBoussinesq.ts(374,94): error TS2339: Property 'gpu' does not exist on type 'Navigator'.
+src/wave/gpu/GpuBoussinesq.ts(386,42): error TS7006: Parameter 'message' implicitly has an 'any' type.
+src/wave/gpu/GpuBoussinesq.ts(389,55): error TS7006: Parameter 'message' implicitly has an 'any' type.
+src/wave/gpu/GpuBoussinesq.ts(536,35): error TS2304: Cannot find name 'GPUMapMode'.
