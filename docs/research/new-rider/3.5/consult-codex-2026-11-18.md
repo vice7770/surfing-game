@@ -7090,3 +7090,72 @@ Vicente said "Not now" to a feel ride of 3.8d's M (about 00:10 UTC). He went to 
 needed. His four open rulings wait for the morning.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8e and 3.8f reviewed: the board answers the lean 0.2–0.25 s later, and braced's slow-end losses are real
+
+*Both rounds handed back at about 02:10–02:15 UTC. 3.8e is `claude/roll-edge` `13a5ce57`, and my review is its README §14
+(`7ef99e1a`). 3.8f is `claude/slow-end` `4e7e3223`, and my review is its README §14 (`415f5579`). I checked both with my
+own readers, which are copied to each branch's `review/` folder.*
+
+**3.8e, the board stopped before the edge (a controller round under rule 10).**
+- **No arm passes rule 9.** Nothing is served.
+- **The finding:** the board answers the lean sent about 0.2–0.25 s later. My own measure, with H's lean:
+  - the cut passes 5° at tS 1.75 (median of 24 rides);
+  - the body's bank falls 2° behind 0.20 s later, and the board's roll 0.24 s later;
+  - at the release the roll is 1.3° lower, and at tS 2.2 it is 11° lower.
+- **On the 1 s turn** a limit on the board's state now comes too late. No arm moved a ride out of the edge cell, so the
+  cell is still a correlation. E-M is M with one ride moved, which is the null floor's size.
+- **On the 2 s turn** the limit holds the board at about 28°.
+  - With M's lean it gives the extra turn back: +0.3° (mean) against braced-long on the 13 Compress rides up in all three
+    runs, where M-long has +11.4°. That is the first trap.
+  - With H's lean and `keep`, Compress falls 19 times against braced-long's 20 (one ride) and turns +4.9° more (median).
+    That is agility at equal stability, on the long turn only.
+  - On the 1 s turn the same arm is a trade: Compress 11 falls against 9, Crouch 12 against 6.
+- **E-M's full report:** Medium 16 against 14 (braced's his-way rides), Big 60, 19 regressions (braced's 16 and M's three
+  Crouch rides). Line 3, read on every ride, loses 5.
+
+**3.8f, the slow end with the braced legs (a measurement).**
+- **Braced's losses are real, not luck.** The nudges were ±1 % ankle gain and his press one frame either side.
+  - `med:s1:w6:hisway` and `big:s3:w6:none:left` split under every nudge; `med:s2:w11:hisway` under 4 of 5.
+  - Medium has 16 balance falls against 14 under the base and both gain nudges. Pooled over five runs, his way has 9
+    balance falls against 0, of 65.
+- **Held to 8 s, every his-way Compress ride on Medium rolls over at 1–3 m/s, today too** (65 of 65 pairs). Braced starts
+  the roll 0.27 s sooner (44 of 45 pairs; 45 of 45 at a 10° threshold). The 5 s hold ends inside that window.
+- **The damping's size** (0.5 and 1) moves nothing.
+- **The Big edge ride is tall's return after the release.** Today's twist swings back and the board comes off its rail.
+  Braced's twist stays, and the rail holds.
+- **My corrections:**
+  - The larger twist torque is not settled by the rows: per pair, the torque per unit of lean is ×1.77, but the pooled
+    slope points the other way. So the builder's lever (the balance's picture of the twist) stays an inference.
+  - Context: the slow end sits where the balance's picture of the board is out of range. His address carries
+    `plantFloor=6`, the board leaves the plane below `PLANING_DROP` (3 m/s), and 3.6a part 2 found no valid slow-board
+    picture.
+
+**What they mean together.** Every design on the braced legs misses lines 3 and 4 on braced's own five rides. Whether
+braced becomes the default is his open ruling, and I put it to him in the morning.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8g dispatched: act ahead of the board
+
+*The brief is `claude/edge-ahead` `2282a79f`, from `claude/roll-edge` `7ef99e1a`. One Opus builder runs it at high effort,
+on at most 6 processes. I dispatched it at about 02:30 UTC under rule 8.*
+
+- **The question:** if the balance sees the board's state about a quarter second ahead, by running its own model
+  forward, can it keep the board out of the edge cell at the release while the stick is held? Do those rides then last,
+  and what does it cost in turn?
+- **The key:** the balance's own design, run forward in closed loop from its predicted state by τ.
+  - τ is registered from 3.8e's lag.
+  - At τ = 0 it must equal 3.8e's `keep` row for row.
+  - A read-out stage registers the key's accuracy, its selectivity and the levels before any arm's row.
+- **The arms:** H's lean (the main arm), M's lean, the key alone on braced, and a horizon sensitivity. A diagnostic for the
+  cell as a cause runs only if the main arm moves no ride out of it.
+- **The lines:**
+  - rule 9, with lines 3 and 4 read both against today and against braced;
+  - the release table, as the causal reading;
+  - both benches;
+  - the turn per arm, median and mean, with the first trap named.
+- **Prior attempts:** 3.7a chose a plan at the stick from the face ahead, and 3.7b and 3.7c added a learned reflex.
+  Neither keyed the lean on the balance's own model run forward.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
