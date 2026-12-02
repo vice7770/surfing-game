@@ -1,6 +1,6 @@
 # 3.8m registration: the tilted board's grip
 
-*The builder (Claude Opus 5.5), round 3.8m, 2026-12-02, written 21:53–21:58 UTC, before any Canyon row. Branch
+*The builder (Claude Opus 5.5), round 3.8m, 2026-12-02, written 21:53–21:54 UTC, before any Canyon row. Branch
 `claude/rail-wet`; the switch and the re-measured tables are `a21f973a`. Brief: `BRIEF.md`.*
 
 ## 0. What I had seen before writing this (disclosed)

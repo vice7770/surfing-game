@@ -1,0 +1,12 @@
+# 3.8m: one process per sea, seed and turn, the four arms as variants (A0 braced, A1 railWet, A2 + the re-measured plant,
+# A3 + the dry legs); Big b2 (2 s, hold 6) and b1 (1 s, hold 5), Medium m8 (his way held to 8 s). Folders runs/<bench>/<arm>/.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|b2/A0=@2,6;b2/A1=&railWet=on@2,6;b2/A2=&railWet=on&railPlant=wet@2,6;b2/A3=&railWet=on&railPlant=wet&deckHollow=dry@2,6|1|big||||
+.|b1/A0=@1,5;b1/A1=&railWet=on@1,5;b1/A2=&railWet=on&railPlant=wet@1,5;b1/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,5|1|big||||
+.|b2/A0=@2,6;b2/A1=&railWet=on@2,6;b2/A2=&railWet=on&railPlant=wet@2,6;b2/A3=&railWet=on&railPlant=wet&deckHollow=dry@2,6|2|big||||
+.|b1/A0=@1,5;b1/A1=&railWet=on@1,5;b1/A2=&railWet=on&railPlant=wet@1,5;b1/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,5|2|big||||
+.|b2/A0=@2,6;b2/A1=&railWet=on@2,6;b2/A2=&railWet=on&railPlant=wet@2,6;b2/A3=&railWet=on&railPlant=wet&deckHollow=dry@2,6|3|big||||
+.|b1/A0=@1,5;b1/A1=&railWet=on@1,5;b1/A2=&railWet=on&railPlant=wet@1,5;b1/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,5|3|big||||
+.|m8/A0=@1,8;m8/A1=&railWet=on@1,8;m8/A2=&railWet=on&railPlant=wet@1,8;m8/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,8|1|medium|hisway,twin|||
+.|m8/A0=@1,8;m8/A1=&railWet=on@1,8;m8/A2=&railWet=on&railPlant=wet@1,8;m8/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,8|2|medium|hisway,twin|||
+.|m8/A0=@1,8;m8/A1=&railWet=on@1,8;m8/A2=&railWet=on&railPlant=wet@1,8;m8/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,8|3|medium|hisway,twin|||
