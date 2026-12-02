@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor } from './PhysicalMode';
-import { thrownLipOn } from '../wave/SurfZoneSimulation';
+import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor, thrownSheetSwitch } from './PhysicalMode';
+import { thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
 import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
@@ -207,6 +207,24 @@ describe('surf conditions', () => {
     for (const swell of ['small', 'big'] as const) expect(thrownLipOn(surfZoneConfigFor(physicalSettingsFor('pool', { ...conditions, swell, waves: 'thrown' }, water), 1, false))).toBe(true);
     // The thrown lip is the `big` case's: drawn from another case, the switch alone builds nothing.
     expect(thrownLipOn({ ...barrelConfig, thrownLip: 'on' })).toBe(false);
+  });
+
+  // The look round 1 (docs/research/thrown-lip/look): `?thrownSheet=smooth`, off by default, only where the lip is thrown.
+  it("reads the Thrown lip's smooth sheet from the URL alone, and gives it to the tube only where the lip is thrown", () => {
+    expect(thrownSheetSwitch('?thrownSheet=smooth')).toEqual({ thrownSheet: 'smooth' });
+    expect(thrownSheetSwitch('?thrownSheet=SMOOTH')).toEqual({ thrownSheet: 'smooth' });
+    expect(thrownSheetSwitch('?thrownSheet=on')).toEqual({});
+    expect(thrownSheetSwitch('')).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'thrown' } as const;
+    const thrownConfig = surfZoneConfigFor(physicalSettingsFor('pool', conditions, water), 1, false);
+    expect(thrownConfig.thrownSheet).toBeUndefined();
+    expect(THROWN_LIP_CHOICE).not.toHaveProperty('thrownSheet');
+    const face = { anchor: true } as unknown as NonNullable<Parameters<typeof tubeFaceWith>[0]>;
+    expect(tubeFaceWith(face, thrownConfig)).toEqual({ ...face, thrown: true });
+    expect(tubeFaceWith(face, { ...thrownConfig, thrownSheet: 'smooth' })).toEqual({ ...face, thrown: true, thrownSheet: 'smooth' });
+    // Without the thrown lip the switch does nothing.
+    const barrelConfig = surfZoneConfigFor(physicalSettingsFor('pool', { ...conditions, waves: 'barrel' }, water), 1, false);
+    expect(tubeFaceWith(face, { ...barrelConfig, thrownSheet: 'smooth' })).toEqual(face);
   });
 
   it('shows the menu a different spot each time, on calm practice water', () => {

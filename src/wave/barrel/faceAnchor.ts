@@ -198,6 +198,11 @@ export interface TubeFace {
    * and the contact alike) keeps only the root and the face (`cutJet`): nothing is drawn or struck twice. Absent: off.
    */
   thrown?: true;
+  /**
+   * The thrown lip's look, round 1 (`SurfZoneConfig.thrownSheet`, only with `thrown`): the cut root's top corner rounded
+   * inside the cut (`cutJet`'s `round`), and the sheet's smooth build (`ThrownLip`). Absent: off.
+   */
+  thrownSheet?: 'smooth';
 }
 
 /**

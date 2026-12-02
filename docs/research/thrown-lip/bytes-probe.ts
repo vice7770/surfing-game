@@ -8,6 +8,8 @@
  *   node <scratch>/bytes-new.mjs --spot canyon --until 40
  *   node <scratch>/bytes-new.mjs --spot pool --search '?poolSize=ref&tubeForm=early' --until 40
  *   node <scratch>/bytes-new.mjs --spot pool --waves training --swell medium --until 40   (the default pool)
+ *   node <scratch>/bytes-new.mjs --spot pool --waves thrown --swell big --until 40   (the Thrown lip choice; its rows,
+ *   sheet and ledger hashed too)
  */
 import { createHash } from 'node:crypto';
 import { surfZoneConfigFor } from '../../../src/game/PhysicalMode';
@@ -15,6 +17,7 @@ import { physicalSettingsFor } from '../../../src/game/SurfConditions';
 import { libraryFromBytes } from '../../../src/wave/barrel/barrelLibrary';
 import { readBarrelCases } from '../../../src/wave/barrel/nodeBarrelCases';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../../../src/wave/SurfZoneSimulation';
+import { THROWN_SHEET_STRIDE } from '../../../src/wave/thrownLip/ThrownLip';
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
 const SPOT = arg('spot', 'canyon');
@@ -38,6 +41,18 @@ const hashOf = () => {
   for (const field of [solver.h, solver.qx, solver.qz]) hash.update(new Uint8Array(field.buffer, field.byteOffset, field.byteLength));
   hash.update(JSON.stringify(sim.lip.exportState()));
   if (sim.crash) hash.update(JSON.stringify(sim.crash.counts));
+  // The thrown lip, where it runs (added in the look round 1): its rows and the sheet the page draws. Absent elsewhere,
+  // so the hashes of the four seas without it are as before.
+  const thrown = sim.crash?.thrown;
+  if (thrown) {
+    for (const field of [thrown.x, thrown.y, thrown.z, thrown.vx, thrown.vy, thrown.vz, thrown.volume]) hash.update(new Uint8Array(field.buffer, field.byteOffset, 8 * thrown.count));
+    const points = new Float32Array(8192 * THROWN_SHEET_STRIDE);
+    const triangles = new Uint32Array(16384 * 3);
+    const written = thrown.writeSheet(points, triangles);
+    hash.update(new Uint8Array(points.buffer, 0, 4 * written.points * THROWN_SHEET_STRIDE));
+    hash.update(new Uint8Array(triangles.buffer, 0, 4 * written.triangles * 3));
+    hash.update(JSON.stringify(thrown.ledger));
+  }
   return hash.digest('hex').slice(0, 16);
 };
 console.log(`${SPOT} ${SPOT === 'pool' ? `${conditions.swell} ${WAVES} ` : ''}${SEARCH || '(no switches)'}: spun up to ${solver.time.toFixed(2)} s, ${hashOf()}`);

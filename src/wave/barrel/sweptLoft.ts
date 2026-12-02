@@ -1265,8 +1265,9 @@ export class SweptLoft {
       }
       const lookup = this.library.profileAt(query, profile);
       // The thrown lip (`TubeFace.thrown`): from the slice's first row's release, its jet is the thrown sheet's; the loft
-      // keeps the root and the face (`cutJet`), drawn and felt alike.
-      const cut = this.face?.thrown === true && tau >= releaseStart(lookup.scale) && cutJet(profile);
+      // keeps the root and the face (`cutJet`), drawn and felt alike; under `?thrownSheet=smooth` its top corner rounded.
+      const roundRoot = this.face?.thrownSheet === 'smooth';
+      const cut = this.face?.thrown === true && tau >= releaseStart(lookup.scale) && cutJet(profile, roundRoot);
       // The vertices' places on this profile's own curve under it; undefined: the library's own points.
       const arc: ArcPlaces | undefined = throwShare === throwShare && !lookup.analytic && arcRespace(profile, throwShare, this.arcLengths, this.arcSlots) ? this.arcSlots : undefined;
       const touchdown = lookup.touchdownSeconds;
@@ -1282,7 +1283,7 @@ export class SweptLoft {
         this.wallStep = wallEpsilon;
         query.seconds = tau + wallEpsilon;
         this.library.profileAt(query, this.wallProfile);
-        if (cut) cutJet(this.wallProfile);
+        if (cut) cutJet(this.wallProfile, roundRoot);
         query.seconds = tau;
         const rate = this.recordLerp(records, f, sigma, (k) => records[k * FRONT_STRIDE + FRONT_FIELD.tauRate]);
         wallRate = rate === rate ? rate : 1;

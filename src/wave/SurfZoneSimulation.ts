@@ -785,6 +785,13 @@ export interface SurfZoneConfig {
    */
   thrownLip?: 'on';
   /**
+   * The thrown lip's look, round 1 (`?thrownSheet=smooth`, off by default; docs/research/thrown-lip/look), where
+   * `thrownLipOn`: each row leaves at its own table time inside the step, the sheet's triangles are built on blocks of
+   * rows by release time, a join between stations whose throws stand far apart is not drawn (`ThrownLip`), and the cut
+   * root's top corner is rounded (`cutJet`). Drawn and struck alike. Absent: as before. Online rooms pin it absent.
+   */
+  thrownSheet?: 'smooth';
+  /**
    * The water light (ruling 25e, `src/scene/water/waterLight.ts`): Rich body gain 1 and display exposure 1.6. 'on'
    * (`?waterLight=on`) at any spot, 'off' (`?waterLight=off`) in the 2 m pool, where it is on by default. Drawn only:
    * the solver never reads it. Absent: the spot's default (on only with `poolSize` 'ref'). Online rooms pin it absent.
@@ -954,8 +961,9 @@ export function thrownLipOn(config: Pick<SurfZoneConfig, 'spot' | 'thrownLip' | 
 }
 
 /** The tube a sea's swept barrel draws and feels (`tubeFaceOf`), with the thrown lip's cut where `thrownLipOn`. */
-export function tubeFaceWith(face: TubeFace | undefined, config: Parameters<typeof thrownLipOn>[0]): TubeFace | undefined {
-  return face && thrownLipOn(config) ? { ...face, thrown: true } : face;
+export function tubeFaceWith(face: TubeFace | undefined, config: Parameters<typeof thrownLipOn>[0] & Pick<SurfZoneConfig, 'thrownSheet'>): TubeFace | undefined {
+  if (!face || !thrownLipOn(config)) return face;
+  return config.thrownSheet === 'smooth' ? { ...face, thrown: true, thrownSheet: 'smooth' } : { ...face, thrown: true };
 }
 
 /** A crest joins a breaking front from this share of the edge's wave height above still water (provisional). */
@@ -1947,7 +1955,7 @@ export class SurfZoneSimulation {
       this.frontFrom = barrelFrontFrom(config, tank);
       if (barrel && slope !== undefined && crash) {
         // The thrown lip (the pool's Thrown lip choice, `?thrownLip=on`): live from the drawn root, where `thrownLipOn`.
-        const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam) : undefined;
+        const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam, face.thrownSheet) : undefined;
         this.crash = new SweptCrash(barrel, slope, face, thrown);
         this.whitewater = new Float64Array(this.solver.h.length);
         if (config.afterTube === 'roller' && config.spot === 'pool') {

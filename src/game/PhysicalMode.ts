@@ -504,6 +504,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? waveSwitch() : {}),
     // `?thrownLip=on`: T6, the 2 m pool's lip thrown live from the drawn root (with `?poolSize=ref`), opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownLipSwitch() : {}),
+    // `?thrownSheet=smooth`: the thrown lip's look, round 1 (rows at their own times, a block sheet, no long joins, a
+    // rounded root), on the Thrown lip choice or under `?thrownLip=on`; opt-in.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownSheetSwitch() : {}),
     // The Waves row's experimental Thrown lip: the Barrel with the thrown lip and what it needs, set by the choice, not the
     // URL (after the URL's switches, so none of them takes away what the lip needs). Online rooms never run it.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' ? THROWN_LIP_CHOICE : {}),
@@ -875,6 +878,14 @@ export const THROWN_LIP_CHOICE: Partial<SurfZoneConfig> = {
  */
 export function thrownLipSwitch(search?: string): { thrownLip?: 'on' } {
   return devParam('thrownLip', search)?.trim().toLowerCase() === 'on' ? { thrownLip: 'on' } : {};
+}
+
+/**
+ * The `?thrownSheet=smooth` dev switch (`SurfZoneConfig.thrownSheet`; docs/research/thrown-lip/look): the thrown lip's
+ * look, round 1, wherever the thrown lip runs (`thrownLipOn`). Anything else: off. Online rooms pin it off.
+ */
+export function thrownSheetSwitch(search?: string): { thrownSheet?: 'smooth' } {
+  return devParam('thrownSheet', search)?.trim().toLowerCase() === 'smooth' ? { thrownSheet: 'smooth' } : {};
 }
 
 /**

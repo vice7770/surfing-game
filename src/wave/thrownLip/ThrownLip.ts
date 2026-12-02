@@ -42,7 +42,34 @@ export const THROWN_LIP = {
   maxFlight: 3,
   /** The water's density, kg/m³, for the energy report only. */
   density: 1025,
+  /**
+   * `?thrownSheet=smooth` (docs/research/thrown-lip/look): the sheet's blocks, √(h0/g) of release time each (the consult's
+   * 0.1 τ, about four of the pool table's rows); the first row, the overhang's, is a block of its own.
+   */
+  blockTau: 0.1,
+  /** `?thrownSheet=smooth`: a join whose two stations' throws stand further apart than this many station widths is not drawn. */
+  joinReach: 2.5,
+  /**
+   * `?thrownSheet=smooth`: a station's newest block whose rows span less than this share of `blockTau` joins the block
+   * before it (its strip runs on to the newest row), so no strip at the root is a row or two long.
+   */
+  youngBlock: 0.5,
 } as const;
+
+/**
+ * The parts of `?thrownSheet=smooth` (docs/research/thrown-lip/look), all on with the switch and all off without it; a
+ * probe may turn single parts off to measure them apart (`times`, `blocks` and `joins` only change the sheet's build and
+ * its rows' release, never the ledger's rules).
+ * - `times`: each row leaves at its own table time inside the step, from the root where it stood then (the root's place
+ *   between the last step's and this one's), and has flown since by g alone.
+ * - `blocks`: the triangles are built on blocks of rows by release time (`THROWN_LIP.blockTau`), not on every row.
+ * - `joins`: a join whose stations' throws stand more than `THROWN_LIP.joinReach` station widths apart is not drawn.
+ */
+export interface ThrownSheetParts {
+  times: boolean;
+  blocks: boolean;
+  joins: boolean;
+}
 
 /** The page's sheet points (`ThrownLip.writeSheet`): x, y, z and thickness, m. */
 export const THROWN_SHEET_STRIDE = 4;
@@ -50,6 +77,18 @@ export const THROWN_SHEET_STRIDE = 4;
 /** The table's rows (`releaseTable.ts`): case units, Froude-scaled per station. */
 const ROWS = RELEASE_BIG.length / RELEASE_COLUMNS;
 const row = (r: number, c: number) => RELEASE_BIG[r * RELEASE_COLUMNS + c];
+
+/**
+ * A row's block (`ThrownSheetParts.blocks`), by its release time, not its index: the first row (the overhang's, which
+ * leaves from its centroid) is block 0, and the rest from the first root row on fill blocks of `THROWN_LIP.blockTau`.
+ */
+function blockOfRow(r: number): number {
+  if (r === 0) return 0;
+  return 1 + Math.floor((row(r, 0) - row(1, 0)) / THROWN_LIP.blockTau + 1e-6);
+}
+
+/** The block sheet's triangle ids: room for this many blocks per station. */
+const BLOCK_SLOTS = 4096;
 
 /** One station this step: where it is, its drawn frame and its clock. */
 export interface LipStation {
@@ -165,6 +204,13 @@ interface StationMemory {
   seen: number;
   /** Its number, never reused: the sheet's ids and joins. */
   num: number;
+  /**
+   * `parts.times`: the step time its root places were last read, and those places (the drawn root's middle and the
+   * overhang's centroid, world x, y, z), for the next step's rows to leave from where the root stood at their time.
+   */
+  rootTime: number;
+  rootTau: number;
+  root: Float64Array;
 }
 
 /** The sheet's triangles and their water, rebuilt once a step from the rows in flight (`ThrownLip.sheet`). */
@@ -183,6 +229,8 @@ export interface ThrownSheet {
 }
 
 export class ThrownLip implements LipParcelSource {
+  /** A probe measuring `?thrownSheet=smooth`'s parts apart turns some off here before the sea is built; the game never sets it. */
+  static probeParts?: Partial<ThrownSheetParts>;
   readonly ledger: ThrownLedger = ledger();
   /** This step's stations. */
   readonly stations: LipStation[] = [];
@@ -225,6 +273,25 @@ export class ThrownLip implements LipParcelSource {
   private sheetStale = true;
   /** The sheet's build, ms, summed (the cost report). */
   sheetMs = 0;
+  /** `?thrownSheet=smooth`'s parts (`ThrownSheetParts`): all off without the switch. */
+  readonly parts: ThrownSheetParts;
+  /** Each point's release time, √(h0/g) from its station's throw (the table's own), and its block (`parts.blocks`). */
+  releaseTau = new Float64Array(256);
+  blockOf = new Int32Array(256);
+  /**
+   * `parts.joins`: each station's throw place and width by its number, while it has rows in flight or a place this step;
+   * and the joins the last sheet drew and left out (the probe's hole count).
+   */
+  private readonly stationThrow = new Map<number, { x: number; z: number; width: number }>();
+  readonly sheetJoins: [number, number][] = [];
+  joinsDropped = 0;
+  joinsDrawn = 0;
+  /** `parts.blocks`: each triangle's blocks (station, block) and the water each gave it; each block's rows and water. */
+  private readonly blockSheet = {
+    triBlock: new Int32Array(512), triGave: new Float64Array(512),
+    blockStart: new Int32Array(64), blockRows: new Int32Array(256), blockWater: new Float64Array(64), blockShare: new Float64Array(64), blocks: 0,
+  };
+  private previousTime = Number.NaN;
   private readonly byKey = new Map<string, LipStation>();
   private readonly pool: LipStation[] = [];
   private lastTime = Number.NaN;
@@ -235,8 +302,15 @@ export class ThrownLip implements LipParcelSource {
   private cellWeight = new Float64Array(0);
   private before = new Float64Array(0);
 
-  /** `seam`: the swept barrel's seam blend (`TubeFace.seam`), whose floor rule the landing surface follows; absent, the sea's surface as a floor. */
-  constructor(private readonly library: ProfileLibrary, private readonly slope: number, private readonly seam?: TubeSeam) {}
+  /**
+   * `seam`: the swept barrel's seam blend (`TubeFace.seam`), whose floor rule the landing surface follows; absent, the
+   * sea's surface as a floor. `sheet`: 'smooth' (`?thrownSheet=smooth`, `TubeFace.thrownSheet`) turns on every part of
+   * `ThrownSheetParts`; absent, none, exactly as before.
+   */
+  constructor(private readonly library: ProfileLibrary, private readonly slope: number, private readonly seam?: TubeSeam, sheet?: 'smooth') {
+    const on = sheet === 'smooth';
+    this.parts = { times: on, blocks: on, joins: on, ...(on ? ThrownLip.probeParts : {}) };
+  }
 
   /**
    * One step, after the swept crash has sliced its live points (`SweptCrash.update`): the flight, the landings, the
@@ -249,6 +323,7 @@ export class ThrownLip implements LipParcelSource {
     const started = performance.now();
     const time = solver.time;
     const dt = Number.isFinite(this.lastTime) ? Math.max(0, time - this.lastTime) : 0;
+    this.previousTime = this.lastTime;
     this.lastTime = time;
     this.buildStations(points, runs, slices, live, covered, time);
     if (dt > 0) this.fly(dt, solver, lip, stillLevel);
@@ -321,7 +396,7 @@ export class ThrownLip implements LipParcelSource {
           // Its crest at the throw: where the station's crest stood when its clock passed 0 (remembered from then).
           let m = this.memory.get(s.key);
           if (!m) {
-            m = { next: -1, throwX: Number.NaN, throwZ: Number.NaN, seen: time, num: this.stationCount };
+            m = { next: -1, throwX: Number.NaN, throwZ: Number.NaN, seen: time, num: this.stationCount, rootTime: Number.NaN, rootTau: Number.NaN, root: new Float64Array(6) };
             this.stationCount += 1;
             this.memory.set(s.key, m);
           }
@@ -337,6 +412,14 @@ export class ThrownLip implements LipParcelSource {
           }
           s.throwX = m.throwX;
           s.throwZ = m.throwZ;
+          if (this.parts.joins && Number.isFinite(m.throwX)) {
+            const known = this.stationThrow.get(m.num);
+            if (known) {
+              known.x = m.throwX;
+              known.z = m.throwZ;
+              known.width = s.width;
+            } else this.stationThrow.set(m.num, { x: m.throwX, z: m.throwZ, width: s.width });
+          }
           this.stations.push(s);
           this.byKey.set(s.key, s);
         }
@@ -357,6 +440,10 @@ export class ThrownLip implements LipParcelSource {
         this.ledger.missedWater += row(m.next, 5) * s.scale * s.scale * s.width * s.endWeight;
         m.next += 1;
       }
+    }
+    if (this.parts.times) {
+      this.releaseInTime(s, m, solver, period, time, stillLevel, dt, unit, speed);
+      return;
     }
     while (m.next < ROWS && row(m.next, 0) * unit <= s.tau) {
       const r = m.next;
@@ -404,6 +491,8 @@ export class ThrownLip implements LipParcelSource {
       this.pz[i] = pz;
       this.stationNum[i] = s.num;
       this.stationOf[i] = s.key;
+      this.releaseTau[i] = row(r, 0);
+      this.blockOf[i] = blockOfRow(r);
       if (this.record) {
         this.events.push({
           kind: 'launch', time, station: s.key, row: r, x: px, y: py, z: pz, vx: this.vx[i], vy: w, vz: this.vz[i], volume: taken,
@@ -411,6 +500,97 @@ export class ThrownLip implements LipParcelSource {
         });
       }
     }
+  }
+
+  /**
+   * `parts.times`: the rows due at station s this step, each at its own table time t inside the step. It leaves from the
+   * drawn root where it stood at t (the place between the last step's root and this one's, by the station's clock; on a
+   * station's first step, this one's), at the table's speed, and flies by g alone to the step's end, as `fly` would have
+   * flown it: its water and momentum leave the sea at launch exactly as a row's always have (`take`). A row's root under
+   * the sea's surface keeps its water in the sea, as before.
+   */
+  private releaseInTime(s: LipStation, m: StationMemory, solver: ShallowWaterSolver, period: number, time: number, stillLevel: number, dt: number, unit: number, speed: number): void {
+    // This step's root places: the root's middle and the overhang's centroid, world x, y, z (as the release has always read them).
+    if (m.next >= ROWS || s.tau < 0) return;
+    const here = this.rootPlaces(s, solver, stillLevel);
+    const previous = m.rootTime === this.previousTime && Number.isFinite(m.rootTau) && s.tau > m.rootTau ? m.root : undefined;
+    const previousTau = m.rootTau;
+    while (m.next < ROWS && row(m.next, 0) * unit <= s.tau) {
+      const r = m.next;
+      m.next += 1;
+      const volume = row(r, 5) * s.scale * s.scale * s.width * s.endWeight;
+      if (!(volume > 0)) continue;
+      // Its time inside the step, as the step's share since it (0 at the step's end), on the station's clock.
+      const due = row(r, 0) * unit;
+      const share = previous ? Math.min(1, Math.max(0, (s.tau - due) / (s.tau - previousTau))) : Math.min(1, Math.max(0, (s.tau - due) / Math.max(dt, 1e-9)));
+      const flown = share * dt;
+      // Where it leaves: the drawn root (its middle), or for the first row the overhang's centroid, where it stood then.
+      const o = r === 0 ? 3 : 0;
+      const lx = previous ? here[o] + share * (previous[o] - here[o]) : here[o];
+      const ly = previous ? here[o + 1] + share * (previous[o + 1] - here[o + 1]) : here[o + 1];
+      const lz = previous ? here[o + 2] + share * (previous[o + 2] - here[o + 2]) : here[o + 2];
+      const surface = solver.sampleCentered(solver.h, lx, lz) + solver.sampleCentered(solver.bed, lx, lz);
+      if (ly < surface) {
+        this.ledger.submergedRows += 1;
+        this.ledger.submergedWater += volume;
+        continue;
+      }
+      const u = row(r, 3) * speed;
+      const w = row(r, 4) * speed;
+      const taken = this.take(s, solver, period, volume, u, w, ly);
+      this.ledger.rows += 1;
+      this.ledger.asked += volume;
+      this.ledger.taken += taken;
+      this.ledger.starved += volume - taken;
+      if (!(taken > 0)) continue;
+      const i = this.add();
+      this.vx[i] = u * s.rayX;
+      this.vy[i] = w - GRAVITY * flown;
+      this.vz[i] = u * s.rayZ;
+      // Flown since its time by g alone (exact for g, as `fly`).
+      this.x[i] = lx + this.vx[i] * flown;
+      this.y[i] = ly + w * flown - 0.5 * GRAVITY * flown * flown;
+      this.z[i] = lz + this.vz[i] * flown;
+      this.volume[i] = taken;
+      this.age[i] = flown;
+      this.rowOf[i] = r;
+      this.launchX[i] = lx;
+      this.launchY[i] = ly;
+      this.launchZ[i] = lz;
+      this.px[i] = lx;
+      this.py[i] = ly;
+      this.pz[i] = lz;
+      this.stationNum[i] = s.num;
+      this.stationOf[i] = s.key;
+      this.releaseTau[i] = row(r, 0);
+      this.blockOf[i] = blockOfRow(r);
+      if (this.record) {
+        this.events.push({
+          kind: 'launch', time, station: s.key, row: r, x: lx, y: ly, z: lz, vx: this.vx[i], vy: w, vz: this.vz[i], volume: taken,
+          tau: s.tau, scale: s.scale, throwX: s.throwX, throwZ: s.throwZ, rayX: s.rayX, rayZ: s.rayZ, face: 0, energy: this.lastEnergy,
+        });
+      }
+    }
+    m.root.set(here);
+    m.rootTime = time;
+    m.rootTau = s.tau;
+  }
+
+  private readonly places = new Float64Array(6);
+
+  /** Station s's drawn root's middle and its overhang's centroid this step, world x, y, z each (as `release` places a row). */
+  private rootPlaces(s: LipStation, solver: ShallowWaterSolver, stillLevel: number): Float64Array {
+    const out = this.places;
+    for (let k = 0; k < 2; k += 1) {
+      const at = k === 0 ? rootMiddle(s.profile) : overhangCentroid(s.profile);
+      const x = s.anchorX + at[0] * s.rayX;
+      const z = s.anchorZ + at[0] * s.rayZ;
+      const surface = solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
+      out[3 * k] = x;
+      out[3 * k + 1] = surface + s.weight * (stillLevel + at[1] - surface);
+      out[3 * k + 2] = z;
+    }
+    return out;
   }
 
   private lastEnergy = 0;
@@ -716,6 +896,7 @@ export class ThrownLip implements LipParcelSource {
       this.volume = grow(this.volume); this.age = grow(this.age); this.rowOf = grow(this.rowOf);
       this.launchX = grow(this.launchX); this.launchY = grow(this.launchY); this.launchZ = grow(this.launchZ);
       this.px = grow(this.px); this.py = grow(this.py); this.pz = grow(this.pz); this.stationNum = grow(this.stationNum);
+      this.releaseTau = grow(this.releaseTau); this.blockOf = grow(this.blockOf);
     }
     const i = this.count;
     this.count += 1;
@@ -733,6 +914,8 @@ export class ThrownLip implements LipParcelSource {
       this.px[i] = this.px[last]; this.py[i] = this.py[last]; this.pz[i] = this.pz[last];
       this.stationNum[i] = this.stationNum[last];
       this.stationOf[i] = this.stationOf[last];
+      this.releaseTau[i] = this.releaseTau[last];
+      this.blockOf[i] = this.blockOf[last];
     }
     this.count = last;
     this.stationOf.length = last;
@@ -771,6 +954,24 @@ export class ThrownLip implements LipParcelSource {
       if (!byStation.has(from) && !current.has(from)) this.nextOf.delete(from);
       else if (!byStation.has(to) && !current.has(to)) this.nextOf.delete(from);
     }
+    if (this.parts.joins || this.parts.blocks) {
+      for (const num of this.stationThrow.keys()) if (!byStation.has(num) && !current.has(num)) this.stationThrow.delete(num);
+      this.sheetJoins.length = 0;
+      for (const [from, to] of this.nextOf) {
+        if (!byStation.has(from) || !byStation.has(to)) continue;
+        if (this.parts.joins && this.joinTooLong(from, to)) {
+          this.joinsDropped += 1;
+          continue;
+        }
+        this.joinsDrawn += 1;
+        this.sheetJoins.push([from, to]);
+      }
+      if (this.parts.blocks) {
+        this.blockBuild(out);
+        this.sheetMs += performance.now() - started;
+        return out;
+      }
+    }
     if (out.pointThickness.length < this.x.length) out.pointThickness = new Float64Array(this.x.length);
     const area = out.pointThickness;
     area.fill(0, 0, this.count);
@@ -801,6 +1002,7 @@ export class ThrownLip implements LipParcelSource {
       const a = byStation.get(from);
       const b = byStation.get(to);
       if (!a || !b) continue;
+      if (this.parts.joins && this.joinTooLong(from, to)) continue;
       for (let r = 0; r + 1 < ROWS; r += 1) {
         const base = -((from * ROWS + r) * 2) - 0.5;
         triangle(a[r], b[r], a[r + 1], base);
@@ -819,6 +1021,185 @@ export class ThrownLip implements LipParcelSource {
     this.sheetMs += performance.now() - started;
     return out;
   }
+
+  /** `parts.joins`: whether the join's stations' throws stand more than `THROWN_LIP.joinReach` of their mean width apart. */
+  private joinTooLong(from: number, to: number): boolean {
+    const a = this.stationThrow.get(from);
+    const b = this.stationThrow.get(to);
+    if (!a || !b) return false;
+    return Math.hypot(a.x - b.x, a.z - b.z) > THROWN_LIP.joinReach * 0.5 * (a.width + b.width);
+  }
+
+  /**
+   * `parts.blocks`: the sheet on blocks of rows (`blockOfRow`) instead of every row. Each station's block k runs from
+   * its oldest row in flight (its head) to the next block's head, or for the newest block to its newest row; neighbouring
+   * stations' block k join into a quad of two triangles, id stable per (station, block, half). A block's rows give
+   * their water to the triangles of its strip that touch its station, by a third of each triangle's area per point of
+   * that station it has (as a point's water today), and a strike's change goes back to the block's rows by their share
+   * of the water their block gave the triangle (`forEachContactNear`).
+   */
+  private blockBuild(out: ThrownSheet): void {
+    // Each station's blocks: head (oldest by release time), newest, and the block's water and rows.
+    const blockList = new Map<number, { head: number[]; newest: number[]; water: number[] }>();
+    for (let i = 0; i < this.count; i += 1) {
+      const num = this.stationNum[i];
+      let b = blockList.get(num);
+      if (!b) {
+        b = { head: [], newest: [], water: [] };
+        blockList.set(num, b);
+      }
+      const k = this.blockOf[i];
+      while (b.head.length <= k) {
+        b.head.push(-1);
+        b.newest.push(-1);
+        b.water.push(0);
+      }
+      const h = b.head[k];
+      if (h < 0 || this.releaseTau[i] < this.releaseTau[h]) b.head[k] = i;
+      const n = b.newest[k];
+      if (n < 0 || this.releaseTau[i] > this.releaseTau[n]) b.newest[k] = i;
+      b.water[k] += this.volume[i];
+    }
+    // A young newest block (its rows spanning under `THROWN_LIP.youngBlock` of a block) joins the block before it.
+    const merged = new Map<number, number>();
+    for (const [num, b] of blockList) {
+      let k = b.head.length - 1;
+      while (k >= 0 && b.head[k] < 0) k -= 1;
+      if (k < 1 || b.head[k - 1] < 0) continue;
+      if (this.releaseTau[b.newest[k]] - this.releaseTau[b.head[k]] >= THROWN_LIP.youngBlock * THROWN_LIP.blockTau - 1e-9) continue;
+      b.water[k - 1] += b.water[k];
+      b.newest[k - 1] = b.newest[k];
+      b.head[k] = -1;
+      b.newest[k] = -1;
+      b.water[k] = 0;
+      merged.set(num, k);
+    }
+    const end = (b: { head: number[]; newest: number[] }, k: number): number => {
+      if (k + 1 < b.head.length && b.head[k + 1] >= 0) return b.head[k + 1];
+      return b.newest[k] !== b.head[k] ? b.newest[k] : -1;
+    };
+    // The blocks (station, k) that give a triangle: their index, water and area share.
+    const bs = this.blockSheet;
+    bs.blocks = 0;
+    const blockIndex = new Map<number, number>();
+    const indexOf = (num: number, k: number, water: number): number => {
+      const key = num * BLOCK_SLOTS + k;
+      let n = blockIndex.get(key);
+      if (n === undefined) {
+        n = bs.blocks;
+        bs.blocks += 1;
+        if (n >= bs.blockWater.length) {
+          const grow = <T extends Int32Array | Float64Array>(a: T): T => {
+            const c = new (a.constructor as new (n: number) => T)(2 * a.length);
+            c.set(a);
+            return c;
+          };
+          bs.blockWater = grow(bs.blockWater);
+          bs.blockShare = grow(bs.blockShare);
+          bs.blockStart = grow(bs.blockStart);
+        }
+        bs.blockWater[n] = water;
+        bs.blockShare[n] = 0;
+        blockIndex.set(key, n);
+      }
+      return n;
+    };
+    const triangle = (p: number, q: number, r: number, id: number, blockA: number, countA: number, blockB: number): void => {
+      const n = out.count;
+      if (n === out.a.length) {
+        const grow = <T extends Int32Array | Float64Array>(a: T): T => {
+          const b = new (a.constructor as new (n: number) => T)(2 * a.length);
+          b.set(a);
+          return b;
+        };
+        out.a = grow(out.a); out.b = grow(out.b); out.c = grow(out.c); out.id = grow(out.id); out.area = grow(out.area);
+        out.water = grow(out.water); out.thickness = grow(out.thickness);
+      }
+      if (2 * n + 1 >= bs.triBlock.length) {
+        const tb = new Int32Array(2 * bs.triBlock.length);
+        tb.set(bs.triBlock);
+        bs.triBlock = tb;
+        const tg = new Float64Array(2 * bs.triGave.length);
+        tg.set(bs.triGave);
+        bs.triGave = tg;
+      }
+      out.a[n] = p;
+      out.b[n] = q;
+      out.c[n] = r;
+      out.id[n] = id;
+      const tri = this.areaOf(p, q, r);
+      out.area[n] = tri;
+      bs.triBlock[2 * n] = blockA;
+      bs.triBlock[2 * n + 1] = blockB;
+      // For now each block's share of the triangle's area (its points' thirds); the water below.
+      bs.triGave[2 * n] = (tri * countA) / 3;
+      bs.triGave[2 * n + 1] = (tri * (3 - countA)) / 3;
+      bs.blockShare[blockA] += bs.triGave[2 * n];
+      bs.blockShare[blockB] += bs.triGave[2 * n + 1];
+      out.count += 1;
+    };
+    for (const [from, to] of this.sheetJoins) {
+      const a = blockList.get(from);
+      const b = blockList.get(to);
+      if (!a || !b) continue;
+      const blocks = Math.min(a.head.length, b.head.length);
+      for (let k = 0; k < blocks; k += 1) {
+        const aHead = a.head[k];
+        const bHead = b.head[k];
+        if (aHead < 0 || bHead < 0) continue;
+        const aEnd = end(a, k);
+        const bEnd = end(b, k);
+        if (aEnd < 0 || bEnd < 0) continue;
+        const ia = indexOf(from, k, a.water[k]);
+        const ib = indexOf(to, k, b.water[k]);
+        const base = -((from * BLOCK_SLOTS + k) * 2) - 0.5;
+        triangle(aHead, bHead, aEnd, base, ia, 2, ib);
+        triangle(bHead, bEnd, aEnd, base - 1, ia, 1, ib);
+      }
+    }
+    // The water: each block's spread over its share of its triangles' area; each triangle's, the two blocks' gifts.
+    const pointWater = this.built.pointThickness.length >= this.count ? this.built.pointThickness : (this.built.pointThickness = new Float64Array(this.x.length));
+    pointWater.fill(0, 0, this.count);
+    const pointArea = this.pointAreaScratch.length >= this.count ? this.pointAreaScratch : (this.pointAreaScratch = new Float64Array(this.x.length));
+    pointArea.fill(0, 0, this.count);
+    for (let n = 0; n < out.count; n += 1) {
+      let water = 0;
+      for (let h = 0; h < 2; h += 1) {
+        const k = bs.triBlock[2 * n + h];
+        const share = bs.blockShare[k];
+        const gave = share > 0 ? (bs.blockWater[k] * bs.triGave[2 * n + h]) / share : 0;
+        bs.triGave[2 * n + h] = gave;
+        water += gave;
+      }
+      out.water[n] = water;
+      const tri = out.area[n];
+      out.thickness[n] = tri > 1e-9 ? water / tri : 0;
+      for (const p of [out.a[n], out.b[n], out.c[n]]) {
+        pointWater[p] += water;
+        pointArea[p] += tri;
+      }
+    }
+    // Each point's drawn thickness: its triangles' water over their area (0 where it is in no triangle).
+    for (let i = 0; i < this.count; i += 1) pointWater[i] = pointArea[i] > 1e-9 ? pointWater[i] / pointArea[i] : 0;
+    // Each block's rows, for the strike's hand-back.
+    const rowsOf = bs.blockRows.length >= this.count ? bs.blockRows : (bs.blockRows = new Int32Array(this.x.length));
+    if (bs.blockStart.length < bs.blocks + 1) bs.blockStart = new Int32Array(2 * (bs.blocks + 1));
+    const counts = new Int32Array(bs.blocks + 1);
+    const which = this.rowBlockScratch.length >= this.count ? this.rowBlockScratch : (this.rowBlockScratch = new Int32Array(this.x.length));
+    for (let i = 0; i < this.count; i += 1) {
+      const num = this.stationNum[i];
+      const k = merged.get(num) === this.blockOf[i] ? this.blockOf[i] - 1 : this.blockOf[i];
+      const n = blockIndex.get(num * BLOCK_SLOTS + k);
+      which[i] = n ?? -1;
+      if (n !== undefined) counts[n + 1] += 1;
+    }
+    for (let n = 0; n < bs.blocks; n += 1) counts[n + 1] += counts[n];
+    for (let n = 0; n <= bs.blocks; n += 1) bs.blockStart[n] = counts[n];
+    for (let i = 0; i < this.count; i += 1) if (which[i] >= 0) rowsOf[counts[which[i]]++] = i;
+  }
+
+  private pointAreaScratch = new Float64Array(0);
+  private rowBlockScratch = new Int32Array(0);
 
   private areaOf(p: number, q: number, r: number): number {
     const ux = this.x[q] - this.x[p], uy = this.y[q] - this.y[p], uz = this.z[q] - this.z[p];
@@ -879,7 +1260,27 @@ export class ThrownLip implements LipParcelSource {
       // triangle's area. It takes that water's share of the change: its velocity moves by (c / its water) × Δv, so
       // Σ water × Δv over the points is the triangle's water × its Δv, the strike's reaction, exactly.
       let gx = 0, gy = 0, gz = 0;
-      for (let k = 0; k < 3; k += 1) {
+      if (this.parts.blocks) {
+        // The block sheet: each of the triangle's two blocks gave it water; its rows take that share of the change, each by
+        // its own share of the block's water, so Σ water × Δv over them is again the triangle's water × its Δv.
+        const bs = this.blockSheet;
+        for (let h = 0; h < 2; h += 1) {
+          const k = bs.triBlock[2 * n + h];
+          const blockWater = bs.blockWater[k];
+          if (!(blockWater > 0)) continue;
+          const f = bs.triGave[2 * n + h] / blockWater;
+          for (let j = bs.blockStart[k]; j < bs.blockStart[k + 1]; j += 1) {
+            const q = bs.blockRows[j];
+            this.vx[q] += f * dvx;
+            this.vy[q] += f * dvy;
+            this.vz[q] += f * dvz;
+            gx += this.volume[q] * f * dvx;
+            gy += this.volume[q] * f * dvy;
+            gz += this.volume[q] * f * dvz;
+          }
+        }
+      }
+      for (let k = 0; k < 3 && !this.parts.blocks; k += 1) {
         const q = p[k];
         const gave = (sheet.pointThickness[q] * sheet.area[n]) / 3;
         const f = this.volume[q] > 0 ? gave / this.volume[q] : 0;
