@@ -139,8 +139,9 @@ load (`fSh`); each ride's mean over the window, frames within 0.25 s of a fall l
 
 - **E-pace2 and E-pace4: the lean's return pace is not the lever.**
   - The lean asked reaches 0 at REL + 0.4 s (×2) and + 0.2 s (×4), against + 0.7 s. On the deep turns that slow, the body
-    comes down faster at first (its bank at + 0.3 s 26.7° with ×2 and 25.9° with ×4, against 31.2°), then **stalls at
-    11–15° from + 0.5 s to + 0.8 s whatever the pace** (`bl` 15–18°), 11–17° past the lean asked (`out/release-pace*.out`).
+    comes down faster at first (its bank at + 0.3 s 26.7° with ×2 and 25.9° with ×4, against 31.2°), then **stays at
+    11–17° from + 0.5 s to + 0.8 s whatever the pace** (`bl` 15–18°), that far past the lean asked, which is 0 by then
+    (`out/release-pace*.out`).
   - The run-on shrinks (−3.0° and −4.3° in Compress, paired medians, none of 13 more), and the turn dies sooner.
   - Compress's lean at the 4 m/s entry drops (24.7° → 20.5° → 14.2°), Crouch's rises (13.1° → 30.4° → 35.1°: the tuck slows
     soonest, and with less run-on it reaches 4 m/s still leaning in), and the deep median rises (16.1° → 23.5° → 23.7°).
@@ -195,3 +196,116 @@ load (`fSh`); each ride's mean over the window, frames within 0.25 s of a fall l
   roll-over 3.8f found on every his-way ride held to 8 s on Medium ("today too"). None of the way-out levers here (the lean's
   pace, the hips' twist, his weight fore and aft, dry legs) keeps the board fast enough to avoid it, and none makes the
   balance hold a board at a crawl.
+
+## 5. Part 2: the exit search *(running)*
+
+*Amendment 2 (`REGISTRATION.md` §9; committed 11:19, on the remote 11:28 after a failed first push, before any search ran):
+3.6x's `PlannedTurn` timed from the release (knots at 0.2, 0.4, 0.6, 0.8 s; zero at 0 and 1.0 s), its four channels within
+3.6x's bounds and every game clamp; `exit-search.ts`; `bl`'s six Compress slow-end falls in six processes, two searches each
+(λ 16, σ₀ 0.3, 400 rides); lasting beats any fall; the complete restore; "exists" by a fresh replay identical to its search
+ride that lasts to the hold. Started 11:59 UTC.*
+
+- **Its cost, measured first** (`smoke`, s3 w7, λ 4, two generations, 11:03–11:17 UTC; its planned rides' outcomes not read;
+  `out/smoke-cost.out`, `out/smoke-ident.out`): reaching the wave 11.3 min (spin-up 81 s); a generation 84 s (the sea's 751
+  steps 74–76 s, the riders 1.8–1.9 s each); about 70 min a process of two searches. The control equals `bl`'s ride (600 of
+  600 rows on the shared fields); the restored generation's control equals the first's; the complete restore wrote 603 values,
+  found 17,218 the same and none missing. Nothing was cut.
+
+## 6. The full report *(pending)*
+
+E-twist-drop's (the arm first by the registered order; it helps none), `stability-report.mjs --mode full` from this round's
+bundles with `--ride-bundle exit-probe.mjs` (v2, `PROBE=off`, `KNOBS=exitTwist=2`) and `--extra
+'&cueLater=on&plantFloor=6&legTwist=braced'` given explicitly; lines 3 and 4 read against 3.8a's braced full report first (the
+new normal; the coordinator's braced baseline `claude/braced-baseline` `d5331fba` is 227 of 227 identical to it) and against
+the old normal (`baseline-full.json`) beside, with 3.8g's `full4.py`. Run in one-process pieces (`--only`), read whole with
+`--reuse`.
+
+## 7. The controls
+
+| control | result |
+| --- | --- |
+| Each knob at identity equals `bl`: the probe v1 from `38777cca`'s src, no knob, no option (`id`, seeds 1–3, 09:48–10:09 UTC), against 3.8h's `bl` in order on every field `bl` prints (`after-turn/tools/samerows.py`, KINDS f,o,w,b) | **138,578 of 138,578** rows; labels **162 of 162** identical (`out/samerows-id.out`, `out/samelabels-id.out`) |
+| The same for the probe v2 (the load-point columns) from `9a35efe9`'s src, the final src (`idc`, 10:06–10:31 UTC) | **138,578 of 138,578** rows; labels **162 of 162** (`out/samerows-idc.out`, `out/samelabels-idc.out`) |
+| Each exit arm's rows before the release (`tools/same_pre.py`) | 98,300 of 98,300 rows and 162 of 162 rides for each of the six exit arms; the first difference on every ride that differs at tS 3.0 (`out/pre-*.out`) |
+| The switch-off quick report, `38777cca`'s two bundles, `--mode quick --jobs 2` (09:48:52–10:15:24 UTC, 26.5 min) | "Exit 0", 0 regressions, **26 of 26** ride lines identical to `baseline-quick.json` (`out/same-quick-off.out`) |
+| The switch-off full report, `9a35efe9`'s bundles, the old normal build (as `baseline-full.json`) | *(running in pieces)* |
+| `tsc -b` | clean (09:47 UTC on `38777cca`'s src; 10:02 on `9a35efe9`'s) |
+| The gain lock and the touched suites, by path | 100 of 100 in 10 files at 09:47 (`exitKnobs` 5, `bodyWater`, `stabilityGains`, `plannedTurn`, `predictiveBalance`, `edgeAhead`, `lowerStance`, `ankleLever`, `rollEdge`, `threeFlow`; `out/vitest-1.out`); after the part 2 hook, `exitKnobs` (6), `plannedTurn`, the gain lock, `threeFlow`, `predictiveBalance`, `bodyWater`: 79 of 79 (`out/vitest-2.out`) |
+| `SurfZoneSimulation.test.ts`, in the background with a 4 h watchdog | **107 of 107 passed** in 6,799 s (**113.3 min**, 09:55:33–11:48:52 UTC), on the src it loaded at 09:55 (`38777cca`'s; the part 2 hook's edit came at 09:56) (`out/szs-vitest.out`) |
+| Part 2's machinery (the smoke) | the control equal to `bl`'s ride; the restore exact (above) |
+
+## 8. Prior attempts, and what is new here
+
+- **The lean's return after the release, all on the 1 s turn and against falls at speed:** 3.6p's `?afterSteer=body` and
+  `=pace` (half the return rate) gave 34 pooled falls each against 32; 3.6u's B and 3.6w's B′ went over after the release
+  (tamed only by a shorter stick); 3.8d's `-body` and `-stick` (the lean asked below the body from the release, and the late
+  falls still came: they are decided by the board's state at the release); 3.8e's `keep`. **New here:** the long turn's slow
+  end, and the pace run faster than today's (×2, ×4): asked up sooner, the body stays at 11–17° as the board slows.
+- **The twist after the release:** 3.8f found tall's Big edge ride is today's twist swinging back after the release while
+  braced's stays on the rail. **New:** the twist asked is 0 on every row of his address; the hips' command swings ±100 N·m in
+  the run-on; letting the hips go cuts the run-on 3.5° and saves two Compress falls at speed, holding them or asking for the
+  twist the body has does not.
+- **The trim:** his way's trim (+1 from the stand to 4.4 m/s) is the only trim the bench had ridden. **New:** the fore-aft
+  load point read in the rows: after a long turn it is already 4 cm ahead of the feet's middle, and the trim moves it about a
+  tenth as far as its target within half a second.
+- **The deck hollow** (`?deckHollow=on`, 2026-11-10, built for the Compress turn's drag) had never been ridden on the long
+  turn. 3.8h's D-dry (all the standing body's water off) saved none of the 13 slow ends. **New:** the hollow halves the tuck's
+  water, keeps 0.2–0.3 m/s and gets the slowing turns upright, and every slow end still falls, later.
+- **The slow end itself:** 3.8f (every his-way Compress ride on Medium held to 8 s rolls over at 1–3 m/s, today too) and 3.6a
+  part 2 (no valid slow-board plant; `plantFloor=6`). **New:** after a long turn the same roll-over takes every slow end that
+  reaches 4 m/s upright, under every arm (§4.4).
+- **Searches:** 3.6x searched plans from the press over 2.0 s on the 1 s turn (a plan per case exists in Compress, one plan
+  per side did not); 3.6y's library and 3.7a's look-ahead were not chosen. **New:** a search timed from the release, over the
+  first second, on the long turn's slow ends (§5).
+
+## 9. Predictions against results
+
+| # | predicted (`REGISTRATION.md` §5, amendment 1) | result | |
+| --- | --- | --- | --- |
+| E-pace2 | C-slow 5 (4–6), Crouch 5 (4–6), deep 19 (17–23), tall 10 (9–13); the entry lean lower by 3–8°; run-on −5 to +5°; vS −0.3 to +0.2 | 7, 6, 20, 12; deep entry +7.4° (Compress −4.2°); −3.0°; −0.05 | C-slow and the deep entry **refuted**; the rest held |
+| E-pace4 | 5 (4–6), 5 (4–6), 19 (16–24), 10 (8–13); entry lower by 4–10°; −8 to +8°; −0.4 to +0.2 | 7, 7, 20, 12; deep entry +7.6° (Compress −10.5°); −4.3°; −0.07 | C-slow, Crouch and the deep entry **refuted**; the rest held |
+| E-twist-hold | 6 (5–7), 6 (5–7), 22 (20–24), 11 (10–13); entry ±3°; run-on +0 to +6°; vS −0.3 to +0.1 | 6, 6, 21, 12; deep entry −3.8°; +0.3°; +0.04 | held but the entry (−3.8°, just past ±3°) |
+| E-twist-drop | 6 (5–7), 6 (5–7), 21 (19–23), 11 (10–13); entry ±3°; run-on −5 to +3°; vS ±0.2 | 6, 7, 19, 11; deep entry −3.2°; −3.5°; +0.00 | held but the entry (just past ±3°) |
+| E-twist-ref | 5 (4–6), 6 (5–7), 20 (18–22), 10 (9–12); entry ±4°; **run-on −2 to −10°**; vS 0 to +0.3 | 6, 6, 21, 12; −3.5°; +0.3°; −0.01 | **the run-on refuted** (its mechanism); the counts at their edges |
+| E-centre | 6 (5–6), 6 (5–6), 20 (19–22), 11 (10–12); vS −0.1 to +0.3 | 6, 6, 21, 11; +0.01 | held; its trims came out backward (§4.2), which the prediction did not foresee |
+| E-hollow | 6 (5–7), 6 (5–7), 20 (18–23), 11 (9–13); entry ±4°; run-on ±4°; vS 0 to +0.5; H by 3.0 0 to +3° | 6, 6, 21, 12; deep entry −4.9°; −2.8° / +2.4°; +0.23 / +0.26; −0.11° (paired median; up to 8–14° on single rides) | held but the entry (just past ±4°) |
+| overall | no arm reaches C-slow ≤ 1 (about 90 %); part 2 runs | none did; part 2 runs | held |
+
+**The prediction that failed most:** I expected the faster lean return to bring the body up before the slow speed and save
+one or two Compress slow ends (`s1:w6:compress:right`). The body does come down sooner at first, but it stays at 11–17° as
+the board slows, the turn dies sooner, and the tuck reaches 4 m/s leaning in further. And where an arm did get the body
+upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over anyway.
+
+## 10. For Vicente *(draft; part 2 pending)*
+
+- I tried ways to bring him up after a long turn, all starting when you let go of the stick: bringing his lean back
+  faster, his hips (held still, let go, or keeping his shoulders where they are), his weight centred front to back, and the
+  board's dry pocket for his legs. He stays low in Compress the whole time, as you asked.
+- None of them keeps him up at the slow end. The best get him upright before the board slows. But after a long turn the
+  board keeps slowing on the flat bottom, down to walking speed, and then he and the board roll over slowly anyway.
+- Two small things. Letting his hips go for a moment after the turn makes the board turn on less, and two Compress falls at
+  speed went away. The dry pocket dries the tuck's legs, keeps a little more speed, and the falls come a bit later.
+- After a long turn his weight is already a little forward (4 cm), not back. Centring it means leaning back a little, and that
+  changed nothing.
+- Nothing changed in the game you ride.
+
+## 11. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
+
+1. **In the 3.8h item's bullet "He falls because he is still leaning when the board gets slow":** after "he mostly stays up (8
+   of 10)", add: "After a long turn this is not enough: the board keeps slowing on the flat bottom, and even upright he goes
+   over once it crawls at 1–2 m/s (3.8i)."
+2. **Add a 3.8i item after 3.8h's:** "3.8i: the way out of a long turn. (The bots' 2 s turns on the big waves, with the braced
+   legs; changes that act only after you let go, as tests.)
+   - Bringing his lean back 2 or 4 times faster: his body comes down sooner at first, then stays at 11–17° as the board slows.
+     No fall saved.
+   - His hips: letting them go for 0.3 s cuts the board's run-on by 3.5° and saves two Compress falls at speed, but no slow
+     end. Holding them still makes the slow ends come sooner.
+   - His weight: after a long turn it already sits 4 cm ahead of the middle of his feet. Centring it moves it little in half a
+     second and changes nothing.
+   - The dry pocket (`?deckHollow=on`): the tuck's legs take half the water, the board keeps 0.2–0.3 m/s more, he comes up
+     straighter, and every slow end still falls, about 0.2 s later.
+   - Even when he reaches 4 m/s upright, the board keeps slowing to 1–2 m/s and he rolls over with it." *(plus part 2's line)*
+3. **In "What is open" (the 3.8h line):** replace "Running: 3.8i, …" with: "3.8i: no change to the way out alone keeps him up
+   at the slow end; the board crawling at 1–2 m/s rolls him over whatever his lean. The levers left: keeping the board's speed
+   (3.8j's dry legs, the route) or a balance that holds a crawling board." *(plus part 2's line)*
+
