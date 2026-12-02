@@ -14,6 +14,8 @@ import { surfZoneConfigFor } from '../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../src/game/SurfConditions';
 import { libraryFromBytes } from '../../../src/wave/barrel/barrelLibrary';
 import { readBarrelCases } from '../../../src/wave/barrel/nodeBarrelCases';
+import { Vector3 } from 'three';
+import { LIP_CONTACT, LIP_QUERY_MARGIN } from '../../../src/physics/DetachedSurfer';
 import { LANDMARK } from '../../../src/wave/barrel/ProfileLibrary';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../../../src/wave/SurfZoneSimulation';
 import { ThrownLip, type LipStation } from '../../../src/wave/thrownLip/ThrownLip';
@@ -248,6 +250,10 @@ const startMs = thrown.stepMs;
 const sheetMs0 = thrown.sheetMs;
 const sheetStats = { steps: 0, triangles: 0, most: 0, points: 0 };
 const edges: number[] = [];
+/** `--strike`: a still torso in the tube, struck by the sheet (the rider's exchange); its strikes, for the record. */
+const STRIKE = process.argv.includes('--strike');
+const struckBy = new Map<number, Set<number>>();
+const strikeLog = { impulse: [] as number[], mass: [] as number[], dv: [] as number[] };
 const thick: number[] = [];
 /** The landings that added energy, for the record (the bar is none). */
 const adding: string[] = [];
@@ -267,6 +273,40 @@ while (solver.time < UNTIL) {
     sheetStats.triangles += built.count;
     sheetStats.most = Math.max(sheetStats.most, built.count);
     sheetStats.points = Math.max(sheetStats.points, thrown.count);
+    if (STRIKE && steps % 3 === 0) {
+      // A torso held still in the tube (23 kg, 0.33 m, the rider's own part), at a few stations 0.3–0.8 s past their
+      // throw: 0.3 m ahead of the drawn throat and 0.5 m above it. Each triangle in reach strikes it once (its id), by
+      // the rider's exchange (`resolveLipContact`: the part's approach along the normal, the struck mass, the 8 m/s cap).
+      for (const st of thrown.stations) {
+        if (!(st.tau > 0.3 && st.tau < 0.8) || st.num % 7 !== 0) continue;
+        const along = st.profile[2 * LANDMARK.throat] + 0.3;
+        const above = st.profile[2 * LANDMARK.throat + 1] + 0.5;
+        const sea = seaHeight(st.anchorX + along * st.rayX, st.anchorZ + along * st.rayZ);
+        const body = new Vector3(st.anchorX + along * st.rayX, sea + st.weight * (still + above - sea), st.anchorZ + along * st.rayZ);
+        const mass = 23;
+        const radius = 0.33;
+        let ids = struckBy.get(st.num);
+        if (!ids) { ids = new Set(); struckBy.set(st.num, ids); }
+        const seen = ids;
+        thrown.forEachContactNear(body, radius + LIP_QUERY_MARGIN, (parcel) => {
+          if (seen.has(parcel.id)) return;
+          const n = new Vector3().subVectors(body, parcel.position);
+          const d = n.length();
+          if (d > radius + parcel.radius) return;
+          n.divideScalar(d > 1e-9 ? d : 1);
+          const approach = -parcel.velocity.dot(n);
+          if (approach >= 0) return;
+          const eff = Math.min(parcel.struckMass ?? 0, mass * 0.5);
+          if (!(eff > 0)) return;
+          const J = Math.min(-approach / (1 / mass + 1 / eff), mass * LIP_CONTACT.maxDeltaSpeed);
+          parcel.velocity.addScaledVector(n, -J / (LIP_CONTACT.density * parcel.volume));
+          seen.add(parcel.id);
+          strikeLog.impulse.push(J);
+          strikeLog.mass.push(parcel.struckMass ?? 0);
+          strikeLog.dv.push(J / mass);
+        });
+      }
+    }
     if (steps % 30 === 0) {
       // The triangles' longest edges and thicknesses (a sliver is a join across stations that threw far apart in time).
       const X = thrown.x, Y = thrown.y, Z = thrown.z;
@@ -543,6 +583,7 @@ for (const a of thrown.adding) console.log(`  added (ledger): t ${a.time.toFixed
 console.log(`  landings on a drawn surface under the sea's: ${L.landingsUnderSea} (the one-water fix: none); rows not thrown, their root under the sea: ${L.submergedRows} (${f(L.submergedWater, 3)} m³, ${f((100 * L.submergedWater) / Math.max(1e-9, L.asked + L.submergedWater), 2)} % of the table's water)`);
 console.log(`SHEET: ${f(sheetStats.triangles / Math.max(1, sheetStats.steps), 0)} triangles a step (most ${sheetStats.most}), points in flight at most ${sheetStats.points}; its build ${f((thrown.sheetMs - sheetMs0) / Math.max(1, sheetStats.steps), 3)} ms a step`);
 console.log(`  triangles' longest edge, m: ${band(edges)}; over 1 m ${edges.filter((e) => e > 1).length} of ${edges.length}; thickness, m: ${band(thick)}`);
+if (STRIKE) console.log(`STRIKES on a still torso (23 kg, 0.33 m) in the tube: ${strikeLog.impulse.length}; impulse a strike, N·s, ${band(strikeLog.impulse, 1)}; struck mass, kg, ${band(strikeLog.mass, 1)}; Δv a strike, m/s, ${band(strikeLog.dv, 2)}; the ledger's strikes ${L.strikes}, the sheet's momentum they changed ${f(L.strikeMomentum * LIP_CONTACT.density, 0)} N·s, worst |Δsheet − Δpatch| ${L.worstStrike.toExponential(2)} m⁴/s`);
 console.log(`COST: the thrown lip ${f((thrown.stepMs - startMs) / steps, 3)} ms a step (mean over ${steps}); the crash in all ${f((sim.crash!.updateMs - crashMs0) / steps, 3)} ms a step; this machine, one process, the probe's own reads excluded`);
 console.log(`SEA CREST against the drawn case's at the throw (m above still water): sea ${band(all.flatMap((r) => r.seaCrest))}, drawn ${band(all.flatMap((r) => r.drawnCrest))}`);
 if (OUT) writeFileSync(OUT, JSON.stringify({ search: SEARCH, until: UNTIL, steps, ledger: L, recs: all.map((r) => ({ ...r, release: [...r.release] })) }));

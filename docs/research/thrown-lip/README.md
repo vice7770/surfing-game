@@ -298,9 +298,100 @@ m⁴/s):
 - **My reader against the advisor's:** with the switch off I read the sea's crossing at 5.07 m/s; the advisor read
   4.82. The readers differ by about 0.25 m/s on the same sea.
 
+## The Thrown lip choice (2026-12-02): the pool's third Waves choice, to ride and judge
+
+*Builder: Claude Opus 5.5, high effort. Brief: [BRIEF-option.md](BRIEF-option.md). His request: "work overnight and
+merge that work into a main. Add that wave as a option in the pools option for waves". Not a T6 rerun: it is not judged
+on T6's bars, and the join is not fixed (the advisor found no design for it within rules 2 and 11).*
+
+### What is built
+
+- **The choice.** The Surf screen's Waves row reads Training, Barrel, **Thrown lip** (`'thrown'`, experimental). It rides
+  the Barrel's two sizes (1.5 and 1.8 m, from the size row) and forecast.
+  - `physicalSettingsFor` gives the Barrel's settings plus `poolLip: 'thrown'`.
+  - `switchedConfigFor` then sets `THROWN_LIP_CHOICE` (`PhysicalMode.ts`), after the URL's switches, so none of them
+    takes away what the lip needs:
+    - `thrownLip: 'on'`;
+    - `poolTubeCase: 'big'` and `heldRule: 'jet-step'`: the release table is the pool's 1.8 m Basilisk run's, so the
+      tube is drawn and felt from that run, Froude-scaled per slice, with its own held frame (ruling 16). The default
+      Barrel draws the Canyon's a38;
+    - `tubeForm: 'early'`, `tubeSeam: 'blend'`, `crestLine: 'top'` (what `?tubeForm=early` turns on): the case's face and
+      root, the seam blend, the crest line the stations stand on.
+  - No look switch is set (`wallBody`, `tubeLook`, `lipLook`, `afterTube`, `poolReach`): the lip needs none.
+  - `thrownLipOn` (`SurfZoneSimulation.ts`) builds the lip only on the pool's straight Barrel drawn from `big`, so
+    `?thrownLip=on` alone still needs `?poolSize=ref`, as before.
+- **Online: never.** The multiplayer screen does not offer it (`surfModel(..., { online: true })`), the protocol still
+  refuses it, `startOnline` would run the Barrel were a room to carry it, and the online pins still clear `thrownLip`.
+- **The cut** (`TubeFace.thrown`, `rootCut.ts`, `SweptLoft`). From a slice's first row's release, the loft lays the case's
+  jet beyond its root on the vertical through the throat. The drawing and the swept contact both read the loft, so they
+  keep only the root and the face, and nothing is drawn or struck twice.
+- **The sheet** (`ThrownLip.sheet`). The rows of neighbouring stations are joined row to row into triangles.
+  - Each triangle has a stable id (station number, row, half; fractional and negative, so it never meets a
+    `PlungingLip` id).
+  - Each point's water is spread over a third of its triangles' area. A triangle's thickness is its water over its area.
+  - The same triangles go to the page (`writeSheet`, the snapshot's `thrownPoints` and `thrownTriangles`; drawn by
+    `LipSheetMesh.showTriangles`, in both looks) and to the rider (`forEachContactNear`).
+  - It is clear water: no foam attribute (`FOAM_AGE` never applies). The white is the lip's landing foam
+    (`PlungingLip.onLand`), where and when a row lands.
+- **The strike** (`ThrownLip.forEachContactNear`; `resolveLipContact` unchanged).
+  - A triangle within reach is offered at its closest point to the body part, with its velocity there and its swept
+    start (the points' places before the step's flight).
+  - The struck mass is the water the part intercepts, ρ × the triangle's thickness × the part's projected area (a sphere
+    of the part's own radius), capped by the triangle's water (`LipContactParcel.struckMass`, optional; absent, the 5 %
+    as before).
+  - The 8 m/s cap stands. The triangle's change of momentum goes back to its three points by the water each gave it, so
+    Σ volume × Δv over them is the strike's reaction exactly (`ledger.worstStrike`).
+- **The one-water landing** (the join addendum's (A)). `drawnSurface` follows the seam blend's floor rule (`seamY`: the
+  case's share grows with its height over the sea and its slice's course; under the sea, the sea). A row lands where its
+  flight crosses that surface within the step: the crossing is solved exactly for g alone, and the flight's position is
+  now exact for g (it was the semi-implicit step). A row whose drawn root stands under the sea's surface is not thrown:
+  its water stays in the sea (`submergedRows`).
+
+### Headless, the choice per size
+
+Input: `t6-probe.ts --waves thrown --swell big|small --search ''` (the choice's own config, no URL switch), seed 1, CPU
+stage 2, spun up to 20.0 s, stepped at 1/60 s to 90.0 s (4201 steps). Times from each station's throw; places along its
+ray from the drawn crest at the throw. The tube reads are T6's readers, Froude-scaled to h0 4.5 m. Run 01:10–01:20 UTC on
+this shared machine (load about 12).
+
+| | 1.8 m (Big) | 1.5 m (Small) |
+|---|---|---|
+| Stations thrown | 1264, h0 3.06 m (2.79–3.33) | 1182, h0 2.38 m (2.21–2.70) |
+| Ledger | starved 0 %; 0 clamps; 0 unplaced; worst 1.7e-15 m³, 1.7e-15 m⁴/s | starved 0 %; 0 clamps; 0 unplaced; worst 1.5e-15 m³, 1.6e-15 m⁴/s |
+| Landings adding energy | **0 of 49 601** | **0 of 45 575** |
+| Landings under the sea | 0 | 0 |
+| Rows held in the sea (root under it) | 1149, 1.4 % of the table's water | 364, 0.6 % |
+| Tube, stage 0.6, one sheet thickness off the rows' mid-line (A/H²) | 0.0024 (case 0.055–0.090) | 0.0021 |
+| Tube, stage 0.6, the rows' mid-line (upper bound) | 0.079 | 0.078 |
+| Tube, stage 0.8, thickness off / mid-line | 0.031 / 0.110 (case 0.109–0.159) | 0.022 / 0.054 |
+| The seam at touchdown (sea over the drawn toe) | 0.67 m (0.43–1.09) | 0.57 m (0.33–0.92) |
+| First landing | 0.87 case-s, 6.7 m from the crest (case 0.98–1.0 s, 7.9–8.0 m) | 0.85 s, 6.6 m |
+| Sheet | 264 triangles a step (most 727); edges 0.24 m (none over 1 m); thickness 0.59 m (0.23–1.43) | 232 (most 956); 0.24 m; 0.49 m (0.16–1.26) |
+| Cost, one process | thrown lip 0.220 ms a step + sheet 0.043 (the crash in all 0.613) | 0.199 + 0.039 (0.542) |
+
+- **The tube is small at both sizes.** The rows bunch within about half a metre of the root (the sheet's thickness, 0.5 to
+  0.6 m at the median, says so), so one sheet thickness under their mid-line leaves almost no void. The mid-line's own
+  void, its upper bound, is about 0.08 H² at stage 0.6: about 0.2 m² at the 1.8 m wave. A crouched rider does not fit.
+- **The step at the foot** is the seam T6 measured: the sea's gentle face runs ahead of the drawn case and fills the
+  bottom half-metre of the tube; the rows land on the sea's face behind its 0.3 H crossing (no water ahead of it).
+- **The strike** (`--strike`, a still 23 kg, 0.33 m torso 0.3 m ahead of the drawn throat and 0.5 m above it, at
+  every seventh station from 0.3 to 0.8 s past its throw; 1.8 m, to 60 s): 14 997 strikes; impulse 6.0 N·s a strike
+  (0.3–18.3), struck mass 2.7 kg (0.2–9.3), Δv 0.26 m/s (0.01–0.80); the sheet's momentum they changed equals the
+  impulses, worst residual 1.1e-17 m⁴/s.
+
+### Seatbelts
+
+- **The default game byte-identical** (`bytes-probe.ts`, bundled from base `1a29a6c7`'s `src` and from this branch,
+  run from the repository root, seed 1, CPU, hashing h, qx, qz, the lip's handover state and the crash's tallies every
+  second to 40 s; `runs/bytes-choice.txt`): Canyon (Medium) `95ca223f8a7388cb`, the default pool (Training, Medium)
+  `05b08eae0bf4139d`, the Barrel at 1.8 m `30e04710469bc76d` and at 1.5 m `70d77f001cc3bc26`: each the same on both.
+- **No unpaired force**: every launch, landing and strike is checked over what it touched (the ledger's worst residuals
+  above, all at float64 round-off; 0 clamps, 0 unplaced).
+
 ## Not done
 
-- Phase 3 (the drawn sheet as `LipSheetMesh` triangles with stable ids, the rider's strike inputs, the knee bed and the
-  ledge floor side by side, the address and stills): T6 failed, so per the brief it was not started.
-- Splash-up at landing, the trapped air (`setSweptVoid`) and the sea handover (`exportState`) for the thrown sheet.
+- The drawn sheet's look is the lip's own materials on the rows' triangles; no tuning, and no stills study beyond the
+  browser check.
+- Splash-up at landing, the trapped air (`setSweptVoid`) and the sea handover (`exportState`) for the thrown sheet: the
+  choice is solo only.
 - A weak-bed release table past the jet's first contact with the face (phase 1).
