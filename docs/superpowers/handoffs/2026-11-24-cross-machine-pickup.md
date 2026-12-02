@@ -50,6 +50,18 @@
     - **Open for him:** whether to steady the tube's slices (scope), whether to find the dark wedge's cause next, his ride of
       the strike, and resuming the paused jobs. No merge before `src/wave` passes, and none without his word.
   - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
+- **Status, 2026-12-02, about 16:04 UTC (the surfer track): 3.8k paused on his word; its interim hand-back.**
+  - **Paused, not ended:** at his request ("suspend all of them") the orchestration session stopped 3.8k's process group
+    (pgid 36156) with SIGSTOP at 15:37 UTC. All its processes are in state T. Nothing is resumed or started (3.8l held)
+    until he says so; then `kill -CONT -36156`, and the queue finishes on its own.
+  - **The builder's interim hand-back** (`claude/hips-release` `8a00c924`; README marked INTERIM; not yet checked by me):
+    - `?hipsRelease=on` is built (Compress and Crouch only; tall, Snap and his way untouched), with 7 unit tests and the
+      controls so far clean.
+    - On the report's Big rides: Compress 7 balance falls against braced's 9, and no lasting Big ride lost.
+    - **Line 2 fails:** on the 1 s turn (seeds 1 and 3), the paired heading by tS 2.5 is −3.99° (14 pairs). All of it is the
+      run-on after the release, which the switch cuts. Before the release the rides are braced's, by construction.
+    - With the dry legs it also misses line 3.
+  - **A question for him:** should the board's turn after he lets go of the stick (the run-on) count as turn in line 2?
 - **Status, 2026-12-02, about 14:43 UTC (the surfer track): "Physics decides"; 3.8k running; 3.8l queued.**
   - **His ruling (about 14:40 UTC):** "Physics decides." Where the board crawls (below about 2–3 m/s, where a real shortboard
     sinks under a standing surfer) a fall is physics; the work keeps the board fast. Recorded under rule 5 and as the answer
