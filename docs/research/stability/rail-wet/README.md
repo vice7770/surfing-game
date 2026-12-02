@@ -321,7 +321,7 @@ description.*
 
 ## 15. The coordinator's review
 
-*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, written from 23:48 UTC. My own readers on the raw rows
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, written from 23:38 UTC. My own readers on the raw rows
 (`<scratch>/38m/`), saved with their outputs in `review/` (`r38m.py` is my 3.8k reader with this round's arms). I started no
 game process.*
 
