@@ -214,3 +214,18 @@ the rides that would have lasted.*
 
 **The first trap:** I expect A-M and A-braced to fall into it (fewer or equal falls by turning less), and A-H to be a
 trade unless the edge cell's emptying is a cause (then fewer falls after the release at a turn still above braced's).
+
+## Addendum 1, 2026-12-02 04:05 UTC: the controls, the chosen arm, and what runs next
+
+**Read before this:** the 1 s bench of every arm and control (`out/<arm>-*.out`). Not read: the long turns (running since
+03:57 UTC) or any full report (none started).
+
+- **The controls hold.** A-H-0 equals 3.8e's E-H-keep, 67,763 of 67,763 f, o and w rows in order, the edge's own columns
+  (`edOn`, `edR`, `edM`, `edC`, `pM`) and 3.8d's compared too; A-M-0 equals E-M-keep, 68,320 of 68,320; ro-braced
+  equals 3.8a's braced, 106,189 of 106,189 (`out/samerows-AH0.out`, `-AM0.out`, `-robraced.out`).
+- **The edge cell moved:** A-H leaves 2 of E-H-keep's 20 cell rides in the cell, so the conditional diagnostic D-H (§6)
+  is not run.
+- **The chosen arm by §5's rule:** A-H and A-M meet lines 1–3 on the bench (A-H Compress 7 balance falls, +3.19°
+  against today, none lost; A-M 9, +0.61°, none lost); A-braced and A-H-40 miss line 2 (−1.03°, −0.64°). The fewest
+  Compress balance falls after the release: **A-H** (7 against A-M's 9). So A-H gets the full report.
+- **The long turns** of A-H and A-M run as registered (§4); nothing else changes.
