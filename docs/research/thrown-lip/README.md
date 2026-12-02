@@ -425,3 +425,30 @@ this shared machine (load about 12).
 - Splash-up at landing, the trapped air (`setSweptVoid`) and the sea handover (`exportState`) for the thrown sheet: the
   choice is solo only.
 - A weak-bed release table past the jet's first contact with the face (phase 1).
+
+## The coordinator's check (2026-12-02, about 03:10 UTC)
+
+*Claude Opus 5.5, coordinator. Against the branch at `1f9b2011` (its code is `d0ab5a3d`'s), before the merge into main.*
+
+- **`tsc`:** clean on my own run, for the app (`tsconfig.json`) and the server (`server/tsconfig.json`).
+- **The suite:** I read the five saved summaries. Together they cover all 406 test files that `vitest.config.ts` includes:
+  every one passed, or is a probe gated off by its variable. Each run started after the last source change.
+- **The byte check:**
+  - The two bundles come from different code: the new one holds the choice's code and the base one does not.
+  - The base copy matches main `1a29a6c7`, file for file.
+  - The four hash pairs match.
+- **What the byte check cannot see,** read in the code instead:
+  - the loft's cut runs only where `TubeFace.thrown` is set, and only `thrownLipOn` sets it;
+  - the rider's strike uses `struckMass` only where the source gives it, so the 5 % stands everywhere else;
+  - the page draws the sheet only when the snapshot carries it.
+- **The strike's reaction:**
+  - `resolveLipContact` gives the water the opposite impulse, divided by the parcel's full mass.
+  - The sheet hands that change back to its three points.
+  - So the rider and the water stay paired.
+- **Online:** four guards, each read in the code:
+  - the room screen does not offer it;
+  - the protocol's `POOL_WAVES` refuses it;
+  - `startOnline` runs the Barrel instead;
+  - the online pins clear `thrownLip`, `poolTubeCase`, `tubeForm`, `tubeSeam` and `crestLine`.
+- **Verdict:** rule 1's seatbelts pass, so it goes into main on his word. The pickup on `claude/ride-everything` records the
+  merge.

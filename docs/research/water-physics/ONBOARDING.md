@@ -146,15 +146,35 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
       the tube's floor at the sea's height wherever the sea stands above it.
     - **The case's jet lands at the foot of its own face,** 0.75–1.05 m ahead of its 0.3 H crossing at h0 4.5 m.
   - **STOPPED, his call (2026-12-02, about 00:10 UTC):** "Stop it, keep the parts (Recommended)". Today's swept barrel stays.
-    - **Kept on this branch, not merged (merges are his):**
+    - **Kept on this branch (until his word to merge it, below):**
       - the release table and its tool (`docs/research/thrown-lip/`), with the 0.356 s hold, and the finding that the weak beds
         form no sheet before first contact;
       - the probe's join, seam and landing-split readers, to read today's barrel's floor lift first;
-      - `ThrownLip.ts` and the frame code (`CrashCurve.caseFrame`), left unmerged: the frame alone turns a 0.06 m seam into 0.52 m.
+      - `ThrownLip.ts` and the frame code (`CrashCurve.caseFrame`): the frame alone turns a 0.06 m seam into 0.52 m. They run only
+        in the Thrown lip choice (below) and under `?thrownLip=on` with `?poolSize=ref`.
     - **A possible later round, his call:** port the exact ledger and the thrust placement (`ThrownLip.take` and `thrust`) into
       `PlungingLip.drawFromCrest`, where the momentum the rings cannot give is only counted today. Behind a switch.
     - **Do not retry** the thrown lip on this sea without a sea that makes its own steep face (§2: the Kennedy onset holds it at
       about 23°). The hybrid's join cannot close, whichever frame the rows fly in.
+  - **The pool's Thrown lip choice, for main (2026-12-02, his word, about 00:20 UTC):** "from the wave stand point, is it possible
+    for you to work overnight and merge that work into a main. Add that wave as a option in the pools option for waves". Built
+    from [BRIEF-option.md](../thrown-lip/BRIEF-option.md) (code `d0ab5a3d`; the report is the thrown-lip README's "The Thrown lip
+    choice").
+    - **What it is:** the Wave Pool's Waves row reads Training, Barrel, Thrown lip (`'thrown'`, experimental, solo only). It is the
+      Barrel at its two sizes, with `THROWN_LIP_CHOICE` set through the config: the lip, the `big` case and `tubeForm=early`'s
+      parts. The lip is drawn and struck as one sheet, and turns white only where its rows land. Rows land on the drawn surface,
+      so no landing adds energy.
+    - **Its limits, as T6 measured:** the tube is small at both sizes (a rider does not fit), and the seam, about 0.6 m, stays at
+      the wave's foot. The join is not fixed.
+    - **Rule 1's seatbelts, checked by the coordinator:**
+      - `tsc` clean, app and server;
+      - the whole suite, 406 files in five parts, all passed on the final source;
+      - the byte probe identical to main `1a29a6c7` for the Canyon, the default pool and the Barrel at both sizes;
+      - the ledger exact at every launch, landing and strike.
+
+      Online rooms neither offer it nor run it.
+    - **The merge is his word.** The coordinator merges this branch into main after these checks; the pickup on
+      `claude/ride-everything` records it.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
