@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
-- **Status, 2026-12-02, about 13:05 UTC (the wave track): his first look at the Thrown lip, his plan, and the look consult.**
+- **Status, 2026-12-02, about 13:35 UTC (the wave track): look round 1 running.**
   - **Films:** the coordinator filmed the Thrown lip choice (main `69d84f85`) for him with the dev recorder's watch mode, from a
     raised camera and from the front. A local patch, not committed, lets the recorder take the Waves choice and aim at the thrown
     sheet. No ride film: main's surfer falls within 0.6–1.4 s from the pool's face and trough starts.
@@ -24,8 +24,15 @@
     - **The Canyon step:** a library of release tables picked by each wave's ξ, h0 and depth, after his word on the two
       2026-10-23 records and sourced bowl cases.
     - **The coordinator's check:** the cited code read; the probe rebuilt byte-identical, and every number reproduced.
-  - **Waiting:** his go for the first look round. No build starts before it.
-  - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`.
+  - **His go (about 13:25 UTC):** "Yes, start it", for the first look round (a smooth sheet, a rounded root, no flat panels).
+  - **Running: look round 1** on `claude/lip-smooth` (`.claude/worktrees/lip-smooth`), one Opus builder at high effort.
+    - **Brief:** `7a2ba2a0`, `docs/research/thrown-lip/look/BRIEF-round1.md`.
+    - **What it builds:** A, B and C behind `?thrownSheet=smooth`, off by default and pinned off online.
+    - **What it returns:** the consult's four bars; the ledger; rule 1, including the Thrown lip choice byte-identical with the
+      switch off; the cost; before-and-after films from three cameras; and F's two test stills.
+    - **The film tool:** the dev recorder's filming patch is committed there as a dev feature (`4619499b`).
+    - **Not merged:** no merge into main without his word.
+  - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
 - **Status, 2026-12-02, about 11:27 UTC (the surfer track): the braced baseline has landed.**
   - **`claude/braced-baseline` `d5331fba`:** the stability report's default build is `&cueLater=on&plantFloor=6&legTwist=braced`.
     The new `baseline-full.json` is 227 of 227 rides identical on every field to 3.8a's braced full report, and
