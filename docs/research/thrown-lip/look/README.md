@@ -231,8 +231,9 @@ joins left out. To 50 s of sea time, every 6th step, 300 frames.
 - **`tsc`:** clean for the app (`tsc -b`) and the server (`server/tsconfig.json`).
 - **The suite**, five parts, one worker each (`vitest run --maxWorkers=1 <paths>`), each to completion: `src/ui src/net
   src/audio src/devTools src/dev server scripts` 64 files, 545 tests and 2 expected fails; `src/scene` 96 files, 800 tests;
-  `src/game` 41 files, 485 tests (one new); `src/physics` 58 files, 638 tests and 21 expected fails. `src/wave` (started 14:34 UTC) was **not finished**: at 15:37
-  UTC the coordinator paused it on the owner's word (all heavy processes suspended). I claim no pass for it.
+  `src/game` 41 files, 485 tests (one new); `src/physics` 58 files, 638 tests and 21 expected fails; `src/wave` 110 files passed and 37 skipped (1310 tests passed,
+  43 skipped; the 37 are the probes gated on their variables). `src/wave` started at 14:34 UTC, was paused on the owner's
+  word from 15:37 UTC, and finished after its resume at 19:46 UTC, exit 0, with no timeout. All 406 test files ran.
 - **No unpaired force:** each launch and landing is checked over the cells it touched (above), and each strike's reaction
   goes back to the rows exactly (`worstStrike`; a new test with a strike in all three axes).
 - **The cost**, on this shared machine, one process:
@@ -304,7 +305,6 @@ You can try it with `?thrownSheet=smooth` on the Thrown lip.
 - **The fold bar is missed** (2.5 % against 2 %). Its cause is the slices' ray swinging (above). Steadying it is outside
   this round's scope.
 - The throat corner is not rounded (it is concave; rounding would add water).
-- The suite's `src/wave` part: paused before it finished (above).
 - The page's sheet build was not timed in the browser.
 - D, E, F's fix, G, the tube's size and the seam: not touched, as the brief says.
 
