@@ -211,7 +211,24 @@ the trim at +1 from the stand released once the speed allows, the steer ±1 from
 
 ## 8. Prior attempts and what is new
 
-<<PRIOR>>
+- **The 2026-11-10 drag study** (the old rider, flat water): trim 8° → 15° through a Compress turn, the body 0.19 m behind
+  mid-length, the pressure centre 0.14–0.17 m behind; the trim input held full halved the hull's pressure drag. Then the
+  body was the old rider's, carried plumb. *New here:* the two-body rider's feet sit at the stance middle on their own (his
+  pitch reference follows his felt push, so the line of force runs through the stance point); the level is the hull's law
+  at that load; his trim input moves the load forward (his way: 0.68 m through the turn, §4.3), and the advisor's game law gives about −3.4° per 0.1 m forward at 6 m/s and −1.7° at 9 m/s [its model].
+- **The board in the water** (ruling 27, 2026-11-12): the hull's drag equalled Savitsky's at 12 m/s, about 1.5× at 7 m/s.
+  *New here:* with the wetted beam and the rocker counted that 1.5× is the planform, not a fault (the advisor's §0).
+- **3.8h's advisor answer** (`claude/after-turn`, `advisor-drag.md` §2): "1.3–1.8× nose-higher than Savitsky; the load
+  0.2–0.37 m from the tail". **Withdrawn by the advisor at 19:40 UTC** (§1): it compared the axis attack with a
+  0.464 m flat plate. This round measured the load at 0.59–0.69 m.
+- **3.8i's E-trim / "his weight 4 cm ahead of the feet's middle"** (`claude/long-exit` §4.2, the contact's centre of
+  pressure `cpZ`): re-read in both datums on this round's b2 braced rows at REL → +0.5: the feet's centre and the weight
+  line along the effective gravity at 0.657 and 0.656 m (4 cm ahead of the middle, as 3.8i read), the centre of mass along
+  the deck's normal at 0.620 m (at the middle). In neither datum is his weight behind the middle. How the Surfer Moves'
+  "the hull's own balance, not his weight" is half right (§11).
+- **3.8j's dry legs:** the speed, not the pitch balance (§4.2).
+- *What is new:* the board's pitch booked by source with the feet measured, the exact pair attribution, the centres,
+  a held-speed glide, and the trim set against the game's own law at the measured load.
 
 ## 9. For Vicente
 

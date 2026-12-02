@@ -135,3 +135,12 @@ never served; each use guarded so the shipped expression runs unchanged at ident
 hold 6) as variants of one process per knob and seed (`KNOBS=buoyColumn=0.55` or `KNOBS=rollWet=0.363`), against this
 round's braced rows of the same seeds; and the glide bench with each knob. **Control:** the switch-off quick report gives
 26 of 26 against the braced baseline (the knobs are in `src`). No rule 9 verdict, no full report.
+
+**Amendment W1s** (20:40 UTC, after W1's rows, before W1s's). W1 as registered applied the column to every patch
+deeper than its slab in every phase, including a board lying under a paddling rider, whose deck is under water and not
+ventilated. Its Canyon rows therefore caught different waves (243 rides stood against the base's 162 on the same seeds):
+its speed, turn and fall comparisons pair different rides and are not read as W1's effect (README §6). The glide's W1 rows
+stand (the rider stands from the first frame). **W1s** is W1 applied only while a rider stands on the board
+(`BoardBody` passes the share to `patchForce` only then): the ventilated-deck regime the hypothesis is about. Its
+mechanism, predictions and reading rule are W1's. Rows: the same Canyon jobs (b1 and b2 braced, seeds 1–3, one process
+per seed). Because `src` changed again, the switch-off quick report is run again against the braced baseline.

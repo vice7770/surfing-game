@@ -64,7 +64,8 @@
  * **Step 3.8l's two** (`docs/research/stability/pitch-ledger/REGISTRATION.md` §5), the same rules: probes only, never
  * served, identity by default, every use guarded so the shipped expression runs unchanged at identity:
  * - `buoyColumn`: ≥ 0, the share of the water column under a ventilated deck that supports a patch whose bottom lies
- *   deeper than its own slab: ρ g A max(t × submerged, share × draft) in `patchForce` (−1, off: the slab's cap).
+ *   deeper than its own slab: ρ g A max(t × submerged, share × draft) in `patchForce`, while a rider stands on the board (amendment W1s; the first rows, W1, applied it prone too) (−1, off:
+ *   the slab's cap).
  * - `rollWet`: > 0, the rolled bottom's spray root: per station, each patch's depth for the bottom's wetting is raised
  *   by this × (the station's deepest patch depth − its own), where the station's low edge is under (`BoardBody`); 1 − 2/π
  *   is a wedge's (0, off).

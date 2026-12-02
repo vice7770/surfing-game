@@ -1,6 +1,5 @@
 import { SEAWATER_DENSITY } from './PhysicalSurfWater';
 import type { WaterSample } from './SurfWater';
-import { WOBBLE } from './wobbleKnobs';
 
 interface Vec { x: number; y: number; z: number }
 
@@ -284,7 +283,7 @@ function zero(v: Vec): void {
  */
 export function patchForce(
   patch: WorldPatch, water: WaterSample, relative: Vec, wettedLength: number, out: PatchForce, pressureScale = 1, submergedShareHere = 0, deckWet = 1, hullBuoyancy = 0,
-  wetLift = 0,
+  wetLift = 0, column = -1,
 ): PatchForce {
   zero(out.buoyancy);
   zero(out.pressure);
@@ -321,11 +320,11 @@ export function patchForce(
   // Aerated water (the wipeout spec, Part B): the hull floats, planes and drags in the mixture, ρ(1 − α).
   const density = WATER.density * (1 - (water.voidFraction ?? 0));
   let support = density * WATER.gravity * area * thickness * submerged;
-  // Step 3.8l's knob `buoyColumn` (−1 off): the column under a ventilated deck, at its share, where the bottom lies deeper
-  // than the slab.
-  if (WOBBLE.buoyColumn >= 0) {
+  // Step 3.8l's knob `buoyColumn` (`column`, the share; −1 off): the column under a ventilated deck, where the bottom lies
+  // deeper than the slab (`BoardBody` passes it only while a rider stands: amendment W1s).
+  if (column >= 0) {
     const draft = water.surfaceY - position.y;
-    if (draft > thickness) support = Math.max(support, density * WATER.gravity * area * WOBBLE.buoyColumn * draft);
+    if (draft > thickness) support = Math.max(support, density * WATER.gravity * area * column * draft);
   }
   if (water.buoyancyNormal !== undefined) {
     // Ruling 3's rank 5 (`WaterSample.buoyancyNormal`, the case's wall water past the slope clamp): along the surface's own

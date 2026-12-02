@@ -1465,8 +1465,11 @@ export class BoardBody implements BoardContactBody {
       const share = this.plateShareNow;
       this.plateShare[k] = share;
       const deckWet = this.hollowOpen ? this.hollowWetAt(this.alongBoard[k], sample.surfaceY - (patch.position.y - ny * patch.thickness), sample) : 1;
-      if (WOBBLE.rollWet > 0) patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull, this.wetLift[k]);
-      else patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull);
+      if (WOBBLE.rollWet > 0 || WOBBLE.buoyColumn >= 0) {
+        // Step 3.8l's knobs: the rolled bottom's wetting lift, and the column under the deck while a rider stands (W1s).
+        const column = WOBBLE.buoyColumn >= 0 && this.rider?.attached && this.rider.upright ? WOBBLE.buoyColumn : -1;
+        patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull, WOBBLE.rollWet > 0 ? this.wetLift[k] : 0, column);
+      } else patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull);
       submerged += force.submerged * patch.area * patch.thickness;
       wetted += force.wettedArea;
       const b = force.buoyancy;

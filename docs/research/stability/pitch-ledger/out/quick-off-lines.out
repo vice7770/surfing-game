@@ -1,0 +1,4 @@
+quick switch-off ride lines identical in every field to baseline-quick.json: 26 of 26 (baseline 26)
+**Regressions: 0.**
+**Improvements: 0** (not written into the baseline without `--update-baseline`).
+Wall time 23.1 min. Exit 0.
