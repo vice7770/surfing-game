@@ -205,6 +205,18 @@ after the release 75 % are dried, 13 % have no vent (the bar) and 12 % are seale
 2 % are dried, 70 % have no vent and 29 % are sealed or closing; on planing frames 59 % are dried. With `on`: 52 %, 2 % and
 24 % dried, the rest mostly with no vent (both rails under).
 
+**One slow-end ride, side by side** (`big:s1:w11:crouch:right`, B2, `out/trace-b2-s1w11cr.out`): with braced the legs take
+76–227 N from tS 2.8 to 3.4, vS falls from 8.4 to 4.4 m/s in 0.6 s, and the board rolls over at 4.23 s. With `dry` the
+legs take nothing to tS 4.0; vS is 5.4 m/s at REL + 0.5 against 3.9; at tS 4.1 (vS 4.3, d_T 0.28 m) the tail's path shuts,
+the legs take 212 N at once, and the board slows to a stop and rolls over at 5.33 s, 1.1 s later.
+
+**The bar is a step** (`tools/step.py`, `out/step.out`). When V/√(g·d_T) falls under 2.5 the rear stations flood in one
+frame. Of 564 shuts on the Big benches, 13 drop more than 50 N onto the legs at once, and 4 drop 0.47–1.24 kN; those four
+come 0.05–0.3 s before a wave or balance fall that is already under way (the board rolled 45–80°, the tail 0.3–0.5 m
+deep). On the slow ends of straight tuck rides that last, the step is 106–155 N. About half of the shuts open again within
+0.25 s (the bar met and missed from frame to frame). A real transom wets through a transitional range (Maki's regimes); a
+ramp over it would be a new constant, not in the advisor's rule (§12).
+
 ## 4. Rule 9's lines against braced (B1, the 36 Compress turns; lines 3 and 4 also on the full report)
 
 | line | `dry` | `on` |
@@ -318,13 +330,17 @@ as much again, through the turn as well as after it.
   step's mean from the rider's own impulses. They agree in sign and pattern; they are not the same instant.
 - **The seal clock** still closes a shallow deck sooner: it decides 12 % of the wet leg-frames after a long turn's release
   and 29 % below 4 m/s. It is the advisor's rule, kept as asked.
+- **The bar is a step, not a ramp** (§3.4): the rear deck floods in one frame when V/√(g·d_T) crosses 2.5, and the path
+  flickers near it. A ramp over the transitional range (Maki's regimes, as Haase et al. 2016 review them) would need its own
+  sourced constant: a question for the water advisor, and his ride will tell whether the step is felt.
 
 ## 13. Where everything is
 
 - **This folder** (`docs/research/stability/dry-legs/`): `BRIEF.md`; `REGISTRATION.md`; this README; `dry-probe.ts` (the
   probe); `explore/flat.ts` (the flat-water exploration); `tools/` (`queue.py`, `read-all.sh`, `early.sh`,
-  `report-when-free.sh`; `arms.py` the arms on a bench, `why.py` where a leg stays wet, `budgets.py` the speed budget per
-  arm, `trace.py` one ride side by side, `lines.py` rule 9's lines 3 and 4 and the regression lines on a full report,
+  `report-when-free.sh`, `after-dry.sh`; `arms.py` the arms on a bench, `why.py` where a leg stays wet, `budgets.py` the
+  speed budget per arm, `trace.py` one ride side by side, `step.py` the bar's step, `lines.py` rule 9's lines 3 and 4 and the
+  regression lines on a full report,
   `samemed.py`, `twins.py`, `peek.py`; 3.8h's `rows.py`, `budget.py`, `split.py`, `samerows.py`, `samelabels.py`, copied
   with the cache moved); `out/` (every reader's output).
 - **The code:** `src/physics/deckHollow.ts` (`TRANSOM`, `transomDry`), `src/physics/BoardBody.ts` (`placeHollow`,

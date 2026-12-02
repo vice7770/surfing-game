@@ -1,0 +1,10 @@
+== runs/b2/dry: 291 shuts of the tail's path, 131 open again within 0.25 s
+  compress   88 shuts: the legs' water changes by median   +0.0 N (q10   -4.9, min -722.7); their wet share by median +0.000; jumps beyond -50 N: 2
+  crouch    115 shuts: the legs' water changes by median   +0.0 N (q10  -24.0, min -1216.8); their wet share by median +0.000; jumps beyond -50 N: 7
+  none       88 shuts: the legs' water changes by median   +0.0 N (q10   +0.0, min   -0.2); their wet share by median +0.000; jumps beyond -50 N: 0
+== runs/b1/dry: 273 shuts of the tail's path, 138 open again within 0.25 s
+  compress   80 shuts: the legs' water changes by median   +0.0 N (q10   -0.4, min -700.2); their wet share by median +0.000; jumps beyond -50 N: 2
+  crouch    104 shuts: the legs' water changes by median   +0.0 N (q10  -15.1, min -1235.9); their wet share by median +0.000; jumps beyond -50 N: 4
+  none       89 shuts: the legs' water changes by median   +0.0 N (q10   +0.0, min   +0.0); their wet share by median +0.000; jumps beyond -50 N: 0
+== runs/m8/dry: 16 shuts of the tail's path, 5 open again within 0.25 s
+  hisway     16 shuts: the legs' water changes by median   -0.5 N (q10   -6.9, min   -9.9); their wet share by median +0.005; jumps beyond -50 N: 0
