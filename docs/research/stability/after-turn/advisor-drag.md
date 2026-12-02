@@ -210,7 +210,7 @@ The drag is N tan(attack) to within about 15 %. It doubles because the attack ri
 
 ## The coordinator's check
 
-*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, about 08:40 UTC. My readers: `review/r38h5.py` (the body's
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, about 08:36 UTC. My readers: `review/r38h5.py` (the body's
 water by stance) and a rerun of `advisor/hull_groups.py` (`review/adv_hull_groups.out`).*
 
 - **The code facts hold.** Each leg is one sphere of 7.5 kg at 950 kg/m³ (r 0.1235 m; `riderPosture.ts`), placed 0.35 m
@@ -223,7 +223,8 @@ water by stance) and a rerun of `advisor/hull_groups.py` (`review/adv_hull_group
     and 39;
   - with those frames: the tuck −321 N, Compress −137 N.
   - My review's "about 300 N" (README §16.1 and §16.3) was the mean of per-ride means, with the roll-over's own frames
-    in it. Outside the roll-over it is about 215 N in the tuck and 40 N in Compress.
+    in it. Outside the roll-over it is about 215 N in the tuck and 40 N in Compress. README §16 is corrected in the commit after this
+    one.
 - **The hull's table** reproduces from the advisor's own reader (`hull_groups.py`). Its Savitsky reference is the project's
   own implementation of his equations; I did not check Savitsky independently.
 - **What follows.**

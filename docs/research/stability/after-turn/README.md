@@ -502,7 +502,9 @@ bank and heading are in the world frame.*
   - S's height on the face is 0.12 at the release and 0.18 half a second later, on a face of 1.7°.
   - vW's change over the half second after the release: S −3.07 m/s, K −0.60 m/s.
   - The water on the rider's body along the level track, as a speed change over that half second: S −1.30 m/s (a mean of
-    −305 N), K −0.08 m/s.
+    −305 N), K −0.08 m/s. *Corrected after the advisor's answer (`advisor-drag.md`, "The coordinator's check"): −305 N
+    was the mean of per-ride means, with the roll-over's own frames in it. Pooled, without the last 0.25 s before the
+    fall, the slow-end tuck rides meet −215 N and the Compress rides −38 N.*
 - **B** (`r38h.py`, `r38h3.py`):
   - from the first frame below 4 m/s (the entry) to the fall, 0.38 s (median);
   - at the entry, toward the fall side, the bank 19.2° and the roll 17.0°; the lean asked 1.2°; the cap 19°;
@@ -566,8 +568,10 @@ bank and heading are in the world frame.*
     gives nothing.
   - Below 4 m/s, the rider falls if he still leans. The lean at the slow entry predicts the fall: 2 of 10 under 5°, every
     ride at 20° or more.
-  - The water on the deep body is real and large (about 300 N along the track on the slow-end rides). It is not what tips him
-    over: kept dry, every slow-end ride still falls.
+  - The water on the deep body is real in the game and large in the tuck: about 215 N along the track outside the
+    roll-over, and about 40 N in Compress (corrected from "about 300 N"; see §16.1). It is not what tips him over: kept
+    dry, every slow-end ride still falls. The water-physics advisor finds that a real surfer's legs would be dry there
+    (`advisor-drag.md`).
   - The 2 s full-stick turn causes this through the lean and the run-on it leaves at the release. His recorded turn is the
     same kind.
 - **No design and nothing served. The controls are clean.**
@@ -577,5 +581,7 @@ bank and heading are in the world frame.*
 - **Whether a long full turn into the flat foot of the wave, with no turn back up the face, is one the surfer should
   survive** (§13.1; how to read rule 5). It decides whether this slow end is a target.
 - **Whether the deep body may touch the water in a deep lean** (§13.2). It costs the board 0.5–0.7 m/s and decides no fall.
-  The water-physics advisor has the two water questions of §9 (dispatched at about 08:01 UTC).
+  The water-physics advisor's answer (`advisor-drag.md`): only the trailing hand should touch. The legs' water comes from
+  the standing legs not seeing the board's dry hollow. Its fix, the hollow for the standing legs plus a transom air path,
+  changes the default physics, so it is his call. The hull's extra drag as the board slows is physical.
 - His other rulings are unchanged: braced as a default, the ankle by height, the 0.25 s reading, the damping's size.
