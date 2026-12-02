@@ -1,0 +1,119 @@
+227 rides against /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/hips-release/docs/research/stability/baseline-full.json (227 rides, build &cueLater=on&plantFloor=6&legTwist=braced)
+  tw-catch: balance 11 / 11; wave 0 / 0; whitewater 0 / 0; lasted 2 / 2
+  tw-ride: balance 13 / 13; wave 0 / 0; whitewater 0 / 0; lasted 0 / 0
+  med: balance 16 / 16; wave 14 / 14; whitewater 3 / 3; lasted 6 / 6
+  big: balance 52 / 52; wave 54 / 54; whitewater 3 / 3; lasted 53 / 53
+    big none steer: balance 13 / 13
+    big compress steer: balance 9 / 9
+    big crouch steer: balance 6 / 6
+    big snap steer: balance 23 / 23
+line 3 (baseline lasting rides lost): 0
+regressions: 0
+improvements: 0
+other changes: 0
+
+against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/full-twdrop-vsbraced/rides.jsonl: 123 of 227 rides the same in stood, fell, fellAt, cause and lowest
+  big:s1:w11:none:left: balance 4.8667 / other balance 4.9
+  big:s1:w11:none:right: balance 4.85 / other balance 4.9
+  big:s1:w11:snap:left: balance 3.7833 / other balance 3.1667
+  big:s1:w11:snap:right: balance 3.6833 / other balance 2.7667
+  big:s1:w5:compress:left: balance 2.25 / other balance 2.25
+  big:s1:w5:compress:right: balance 2.2333 / other balance 2.2333
+  big:s1:w5:none:left: balance 2.25 / other balance 2.25
+  big:s1:w5:none:right: balance 2.2667 / other balance 2.2667
+  big:s1:w5:snap:left: balance 2.0833 / other balance 2.0833
+  big:s1:w5:snap:right: balance 2.2333 / other balance 2.25
+  big:s1:w6:compress:left: lasts / other lasts
+  big:s1:w6:compress:right: balance 4.6833 / other balance 4.6833
+  big:s1:w6:crouch:right: balance 4.7833 / other balance 4.65
+  big:s1:w6:none:left: balance 4.7833 / other balance 4.7667
+  big:s1:w6:none:right: balance 4.65 / other balance 4.5667
+  big:s1:w6:snap:left: balance 4.7 / other balance 4.0667
+  big:s1:w6:snap:right: balance 3.3 / other balance 3.8167
+  big:s1:w9:compress:left: balance 2.2333 / other balance 2.15
+  big:s1:w9:compress:right: balance 2.1333 / other balance 2.1333
+  big:s1:w9:crouch:left: balance 2.2167 / other balance 2.2667
+  big:s1:w9:crouch:right: balance 2.25 / other balance 2.5833
+  big:s1:w9:none:right: balance 2.3 / other balance 2.2167
+  big:s1:w9:snap:left: balance 2.3833 / other balance 2.3667
+  big:s1:w9:snap:right: balance 3.65 / other balance 2.1833
+  big:s2:w10:compress:left: balance 3.7667 / other balance 2.7
+  big:s2:w10:compress:right: balance 2.7 / other balance 2.6667
+  big:s2:w10:crouch:left: balance 3.7 / other balance 3.4
+  big:s2:w10:none:right: balance 2.5167 / other balance 2.55
+  big:s2:w10:snap:left: balance 2.4333 / other balance 2.65
+  big:s2:w10:snap:right: balance 2.7667 / other balance 2.95
+  big:s2:w12:compress:left: wave 2.4 / other wave 2.3667
+  big:s2:w12:compress:right: wave 3.6333 / other wave 3.6167
+  big:s2:w12:crouch:right: wave 3.4667 / other wave 3.6167
+  big:s2:w12:snap:left: wave 2.7167 / other wave 2.25
+  big:s2:w12:snap:right: wave 2.6333 / other wave 2.7333
+  big:s2:w15:none:left: lasts / other lasts
+  big:s2:w15:none:right: lasts / other lasts
+  big:s2:w15:snap:left: balance 2.8667 / other balance 2.55
+  big:s2:w15:snap:right: balance 3.6 / other balance 2.9
+  big:s2:w16:compress:left: wave 3.2833 / other wave 3.3333
+  big:s2:w16:compress:right: wave 3.6667 / other wave 3.8
+  big:s2:w16:crouch:right: wave 3.4167 / other wave 3.4333
+  big:s2:w16:none:left: wave 3.4167 / other wave 3.5
+  big:s2:w16:none:right: wave 3.6 / other wave 3.6167
+  big:s2:w16:snap:left: wave 3.1167 / other wave 3.0333
+  big:s2:w16:snap:right: wave 3.0333 / other wave 2.7333
+  big:s2:w5:none:left: wave 2.3167 / other wave 2.2833
+  big:s2:w5:none:right: wave 2.3167 / other wave 2.2833
+  big:s2:w6:none:right: lasts / other lasts
+  big:s2:w6:snap:left: balance 4.4333 / other balance 4.25
+  big:s2:w6:snap:right: balance 4.0833 / other balance 2.7333
+  big:s3:w13:compress:left: lasts / other lasts
+  big:s3:w13:compress:right: balance 4.5667 / other lasts
+  big:s3:w13:none:left: balance 2.95 / other balance 2.8667
+  big:s3:w13:none:right: balance 2.9167 / other balance 2.9
+  big:s3:w13:snap:left: balance 4.1 / other balance 2.6167
+  big:s3:w13:snap:right: balance 4.3 / other balance 2.6333
+  big:s3:w3:compress:right: lasts / other lasts
+  big:s3:w3:none:left: whitewater 3.4333 / other whitewater 3.4667
+  big:s3:w3:none:right: whitewater 2.9833 / other whitewater 3.0833
+  big:s3:w3:snap:left: balance 2.9167 / other balance 2.7167
+  big:s3:w3:snap:right: whitewater 2.8667 / other whitewater 2.8833
+  big:s3:w6:compress:left: balance 2.55 / other lasts
+  big:s3:w6:compress:right: lasts / other lasts
+  big:s3:w6:none:left: balance 2.8167 / other balance 2.8333
+  big:s3:w6:none:right: balance 2.8167 / other balance 2.9833
+  big:s3:w6:snap:left: balance 2.8333 / other balance 2.8667
+  big:s3:w6:snap:right: balance 2.05 / other balance 2.05
+  big:s3:w7:compress:left: lasts / other lasts
+  big:s3:w7:none:left: lasts / other lasts
+  big:s3:w7:none:right: lasts / other lasts
+  big:s3:w7:snap:left: balance 3.3833 / other balance 2.6167
+  big:s3:w7:snap:right: balance 4.35 / other balance 2.95
+  big:s3:w9:none:left: lasts / other lasts
+  big:s3:w9:none:right: lasts / other lasts
+  big:s3:w9:snap:left: balance 3.55 / other balance 2.95
+  big:s3:w9:snap:right: balance 4.3167 / other balance 2.9
+  med:s1:w10:none:left: balance 3.9667 / other balance 4.1333
+  med:s1:w10:none:right: balance 4.4167 / other balance 4.6333
+  med:s1:w6:none:left: balance 3.3333 / other balance 3.6167
+  med:s1:w6:none:right: balance 3.65 / other balance 3.8333
+  med:s2:w11:none:left: balance 3.75 / other balance 3.8667
+  med:s2:w11:none:right: balance 4.0167 / other balance 4.2167
+  med:s2:w1:none:left: wave 2.8667 / other wave 2.9167
+  med:s2:w1:none:right: wave 2.6333 / other wave 2.6667
+  med:s2:w2:none:left: balance 3.9 / other balance 4.1167
+  med:s2:w2:none:right: balance 4.4667 / other balance 4.15
+  med:s2:w5:none:left: balance 2.4167 / other balance 2.45
+  med:s2:w6:none:right: whitewater 2.9333 / other whitewater 2.8833
+  med:s3:w12:none:right: balance 3.8167 / other balance 3.9167
+  med:s3:w5:none:left: wave 3.1667 / other wave 3.2
+  med:s3:w6:none:right: balance 4.7667 / other lasts
+  tw-catch:compress:left: balance 3.6667 / other balance 3.45
+  tw-catch:compress:right: balance 4.2833 / other balance 3.65
+  tw-catch:crouch:left: balance 3.4333 / other balance 3.4
+  tw-catch:crouch:right: balance 3.1167 / other balance 3.2
+  tw-catch:none:left: balance 3.8167 / other balance 3.7333
+  tw-catch:none:right: balance 3.6 / other balance 3.6167
+  tw-catch:snap:right: balance 2.7333 / other balance 2.8167
+  tw-ride:compress:right: balance 4.8167 / other balance 4.8167
+  tw-ride:crouch:left: balance 3.5667 / other balance 3.4167
+  tw-ride:crouch:right: balance 2.35 / other balance 2.3333
+  tw-ride:none:left: balance 4.0333 / other lasts
+  tw-ride:none:right: balance 2.4167 / other balance 2.3667

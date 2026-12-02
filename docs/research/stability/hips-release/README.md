@@ -7,23 +7,29 @@ this session at 15:37:18 and resumed with SIGCONT at 19:01:35** (the orchestrati
 3 h 24 min). **Every wall-clock duration in this round's logs that spans 15:37–19:01 includes that pause.** No ride's physics
 depends on wall time: the riders step on the sea's fixed 1/60 s clock.*
 
-**Status: DRAFT while the queue runs** (the full reports, the duration's sensitivity and the switch-off report are still
-running at 19:10; §5, §6's C4 and §3.4 are filled when they end).
+**Status: done. No arm passes rule 9; the switch is dropped as a design; nothing is served.** No default, motor, gain,
+weight, sense or bound changed. The switch stays in this branch's code, off by default and pinned off online.
 
-**The answer so far, in seven lines.**
+**The answer, in eight lines.**
 - **The switch is E-twist-drop on the deep turns and nothing else.** On every Compress and Crouch turn its rows equal 3.8i's
-  `exitTwist=2` rows; on every other ride they equal braced's (§6).
-- **It keeps 3.8i's gains and drops its Snap cost.** 1 s turn: Compress balance falls 9 → 7 of 36, no lasting ride lost,
-  Snap and tall unchanged to the bit. 2 s turn: Compress falls after the release 11 → 9 (§3).
+  `exitTwist=2` rows; on every other ride they equal braced's, on the benches and in the full report (227 of 227 rides) (§5, §6).
+- **It keeps 3.8i's gains and drops its Snap cost.** 1 s turn: Compress balance falls 9 → 7 of 36, no lasting ride lost.
+  Full report: Big balance falls 50 against 52, lines 3 and 4 met, 6 regression lines, none of them Snap or tall (3.8i had 13
+  Snap lines). 2 s turn: Compress falls after the release 11 → 9 (§3, §5.1).
 - **It cuts the run-on**, the board's turn in the half second after the stick comes back: Compress −1.9° on the 1 s turn,
-  −3.5° on the 2 s turn. By one second after the release the gap has nearly closed (−0.4° and −0.1°) (§3).
+  −3.5° on the 2 s turn. One second after the release the gap is nearly closed (−0.4° and −0.1°) (§3).
 - **Vicente ruled (about 19:30 UTC) that the run-on counts as turn in line 2** ("Yes, it counts"; the handoff's rule 9 on
   `claude/ride-everything` `49c26ebd`). So line 2 stays as written, the paired heading by tS 2.5, and **A1 misses it: −1.88°**
-  (23 pairs, 2 up, 21 down). The switch is dropped as a design (§4).
-- **With the dry legs (A2) it misses line 2 (−3.87°) and line 3** (three 1 s rides lost: dry's two Crouch rides of
-  `s3:w13`, and `s3:w6:compress:right`, which lasts with braced, with A1 and with dry alone) (§4).
+  (23 pairs, 2 up, 21 down) (§4).
+- **With the dry legs (A2) it misses line 2 (−3.87°) and line 3** (three rides lost: dry's two Crouch rides of `s3:w13`, and
+  `s3:w6:compress:right`, which lasts with braced, with A1 and with dry alone). Its full report: Big 47 against 52, 26
+  regression lines, 20 of them dry's own (§4, §5.2).
+- **No window length passes:** 0.2 s and 0.4 s save the same Compress falls (7 and 6 of 36) and miss line 2 (−1.02°, −1.68°)
+  (§3.4).
 - **Medium his way never presses the stick**, so the switch never acts there: A1 is braced and A2 is dry, row for row (§3.3).
-- Nothing is served; no default, motor, gain, weight, sense or bound changed.
+- **The mechanism:** after the release the balance swings the hips' command to its ±100 N·m limit; that kick turns the board on
+  and winds the twist up. Letting it go for 0.3 s takes the kick away (`out/trace-b1-s3w6cl.out`): the falls it saves and the
+  turn it costs are the same run-on.
 
 ## 1. The question
 
@@ -153,8 +159,8 @@ the same water as §3.1–3.2 (`KNOBS=releaseFor=…`; the A0 rows are the main 
 | *information only:* H at the release (its last held frame) | = braced by construction (0 exactly, 56 of 56) | = dry's (57 of 57; dry acts from the stand) |
 | *information only:* the run-on, H(REL + 0.5) − H(REL) | −1.89° | −2.94° |
 | 3. no ride that lasts with braced falls (b1, every ride) | ✓ 0 | ✗ 3 (`s3:w13:crouch:left`, `:right`, `s3:w6:compress:right`) |
-| 3, the full report | *pending* (the Big rides: ✓ 0) | *pending* |
-| 4. no report group with more balance falls than braced | *pending* (Big ✓ 50 against 52) | *pending* |
+| 3, the full report (none of braced's 61 lasting rides falls) | ✓ 0 | ✗ 3 (the same three rides) |
+| 4. no report group with more balance falls than braced (tw-catch, tw-ride, Medium, Big) | ✓ 11 / 11, 13 / 13, 16 / 16, 50 / 52 | ✓ 10 / 11, 13 / 13, 16 / 16, 47 / 52 |
 
 **Line 2, his ruling.** Asked whether the board's turn after he lets go of the stick (the run-on) counts as turn in line 2,
 Vicente answered "Yes, it counts" (about 19:30 UTC; the handoff's rule 9, `49c26ebd`). So line 2 is the paired H by tS 2.5 as
@@ -285,7 +291,7 @@ the twist back.
 | C1 A3 = 3.8j's dry (so 3.8j's rows stand in) | b1 **143,664**, b2 **142,766**, m8 **12,801** rows, all equal; labels identical |
 | C2 A1's Compress and Crouch turns on b2 = 3.8i's `twdrop` (`exitTwist=2`) | **41,944 of 41,944** f, o and w rows on the common fields (left out as one probe's only: 3.8i's `cpT`, `cpZ`, `fHalf`, `fMid`, `fSh`, `xC`, `xT`; this probe's `hR`, `hT`) (`out/c2.out`) |
 | C2 A1's other rides = A0, A2's other rides = A3 | b2 **83,804** and **85,748**, b1 **79,285** and **81,804** rows (f, o, w, b), all equal; the switch's own tick counter `hT` left out (it counts after any release with the switch on) |
-| C2 on the report: A1's Big rides | the 72 Compress and Crouch steer rides identical in every field to 3.8i's E-twist-drop's; the 90 others to the braced baseline's |
+| C2 on the full reports | A1: the 80 Compress and Crouch steer rides identical in every field to 3.8i's E-twist-drop's, the other 147 to the braced baseline's (227 of 227); A2: its 147 untouched rides identical to 3.8j's dry report's (`out/pred-check-*.out`) |
 | C3 m8: A1 = A0, A2 = A3 | **12,305 of 12,305** and **12,801 of 12,801** rows; labels 13 of 13 (`out/c3.out`) |
 | C4 the switch-off full report (227 of 227) and quick report (26 of 26) against the braced baseline | *pending* |
 | C7 the printed builds | every variant and every report ride printed the asked switches; the labelling accepted every folder |
@@ -309,16 +315,17 @@ the twist back.
   delayed more than lost); the switch with the dry legs (it does not save dry's two Crouch rides and loses one more ride); line
   2 read three ways; the duration's sensitivity.
 
-## 8. For Vicente (draft)
+## 8. For Vicente
 
 - I built a test switch, `?hipsRelease=on`. When you let go of the stick in Compress or Crouch, his hips stop pushing for
   0.3 s. The hips' joint stays as it is, only their push stops. Standing tall and Snap are not changed.
 - In the bots' 1 s turns on the big waves, Compress falls go from 9 to 7 of 36. No ride that lasted now falls. Tall and Snap
-  are exactly the same as now.
+  are exactly the same as now. In the whole stability report: 50 balance falls against 52.
 - After you let go, the board turns a little less: about 2° less in the next half second. One second later the difference is
   almost gone (less than half a degree).
 - You said the turn after you let go counts. At 2.5 s the board has turned about 2° less, so the switch does not pass your
   rule 9. With the dry legs too, it does not pass, and three rides that lasted now fall.
+- I also tried 0.2 s and 0.4 s instead of 0.3 s. They save the same falls, and the turn is still slower at 2.5 s.
 - So the switch is dropped. Nothing is served.
 - On Medium, your way, nothing changes: you do not press the stick there.
 - Nothing changed in the game you ride.
@@ -327,7 +334,7 @@ the twist back.
 
 | # | predicted (`REGISTRATION.md` §6) | result | |
 | --- | --- | --- | --- |
-| A1, the full report = E-twist-drop on the deep turns, braced elsewhere | exact | the Big rides: 162 of 162 identical in every field; the rest *pending* | held so far |
+| A1, the full report = E-twist-drop on the deep turns, braced elsewhere: Big 50, Compress 7, none lost, the six named regression lines, no Snap or tall line; against the old normal braced's own three lost and 16 lines | exact | 227 of 227 rides identical in every field to the composition; every number as predicted | **held exactly** |
 | A1 b1 falls | Compress 0 / 7, Crouch 0 / 6, tall 0 / 13 | 0 / 7, 0 / 6, 0 / 13 | held |
 | A1 b2 | after REL tall 11, Compress 9, Crouch 10; run-on −3.5° (C), −2.8° (X) | 11, 9, 10; −3.52°, −2.80° | held |
 | **A1 line 2 fails** | −2.5° to −0.8° on `hdg` (the course said −1.68°) | **−1.88°** | held |
@@ -337,7 +344,7 @@ the twist back.
 | A2, dry's two `s3:w13` Crouch rides | at least one still falls (60 %), so line 3 missed | both fall; and `s3:w6:compress:right` is lost too | held; the third loss not foreseen |
 | A2 b2 | deep falls after REL 16–21; run-on −4° to −1°; vS +0.3 to +1.0, within ±0.2 of A3's | 19; **−4.90°**; +0.65 (A3 +0.64) | the run-on just past its range; the rest held |
 | A2 m8 | = A3 exactly | 12,801 of 12,801 rows | held |
-| A2 full report | Big 46–51, no group worse (70 %); 12–28 regression lines | *pending* | |
+| A2 full report | Big 46–51, no group worse (70 %); 12–28 regression lines | Big 47; no group worse; 26 lines | held |
 | Sensitivity | 0.2 s: falls 7–9, line 2 −1.5° to 0°; 0.4 s: 6–9, −3.5° to −1°; the heading cut monotone in the window (70 %) | 0.2 s: 7, −1.02°; 0.4 s: 6, −1.68°; 0.3 s cuts most (−1.88°; b2 −3.52° against −1.06° and −2.86°) | the ranges held; **monotone refuted** |
 
 ## 10. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
@@ -356,8 +363,8 @@ the twist back.
 4. **"What is open"**: replace "Running: 3.8k, letting his hips go for a moment when you let go of the stick, in Compress and
    Crouch only (…), alone and with the dry legs." with "3.8k: letting his hips go for a moment when you let go saves two
    Compress falls of 36 and changes nothing in tall or Snap, but the board turns about 2° less in the next half second. You
-   ruled that this turn counts (2 December), so it does not pass rule 9 and is dropped." *(The full report's numbers are
-   added when it ends.)*
+   ruled that this turn counts (2 December), so it does not pass rule 9 and is dropped. In the stability report: Big balance
+   falls 50 against 52, no ride that lasted now falls, and no Snap or tall ride changes.
 
 ## 11. What is his to decide
 
@@ -367,7 +374,18 @@ the twist back.
 
 ## 12. What is not done
 
-*Pending at 19:10: the full reports (§5), C4, the sensitivity (§3.4) and each regression line explained.*
+- **No feel ride and nothing served:** his ruling decided line 2 and the switch is dropped. It stays in this branch's code,
+  off by default and pinned off online, unmerged.
+- **The sensitivity ran A1 only, on the benches:** no window length was run with the dry legs or through a full report.
+- **The window's end on a faster, drier board** (A2's new losses, §5.2 group 3) is traced on two rides (`s3:w6:compress:right`
+  on the 1 s bench, and the test-wave rides from the report's own rows); no design that eases the hips back in at the window's
+  end was built or run (it would be a new design).
+- **The reserve-only regression lines** (A1's lines 4–6, A2's two wave-fall reserves) are explained from the rides' own rows;
+  they change no ride's fate.
+- **The registration's header says "about 15:00 UTC"**; it was written 14:50–14:54 and pushed at 14:54. Nothing in it was
+  changed after any game process started.
+- **The round was paused 15:37:18–19:01:35** from outside this session; an interim hand-back (`8a00c924`) went to the
+  coordinator during it. No run was restarted; every process resumed where it stopped.
 
 ## 13. Where everything is
 
@@ -377,9 +395,12 @@ the twist back.
 - **This folder:** `BRIEF.md`, `REGISTRATION.md`, this README, `hips-probe.ts`, `tools/` (`queue.py` and `jobs-main.txt` the
   launcher, `label.sh`, `read-all.sh` every reading at once, `bench.py` the benches, `full.py` a full report against a
   baseline, `pred_check.py` a report against its registered composition, `predict.py` the registration's A1 prediction,
-  `same_deep.py`, `samerows.py`, `samelabels.py` the row controls, `trace.py` one ride side by side), `out/`.
+  `regs.py` each regression line with its rows, `window.py` the switch's ticks and the heading at the release, `same_deep.py`,
+  `samerows.py`, `samelabels.py` the row controls, `trace.py` one ride side by side), `out/` (every reader's output; the
+  reports' own outputs as `report-full-*.out`).
 - **The raw rows:** `<scratch>/38k/` (`<scratch>` =
   `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
-  `runs/<b1|b2|m8>/<braced|hr|hrdry|dry|hr02|hr04>/`, `full-hr/`, `full-hrdry/`, `full-off/`, `pre/`, `byte/`, `bin/`
-  (`hips-probe.mjs`), `rep/` (the report's bundles), `logs/`, `queue-main.log`.
+  `runs/<b1|b2|m8>/<braced|hr|hrdry|dry|hr02|hr04>/`, `full-hr/`, `full-hrdry/`, `full-off/`, `quick-off/`, `pre/` (the
+  interim's labels on the finished seeds), `byte/`, `bin/` (`hips-probe.mjs`), `rep/` (the report's bundles), `logs/`,
+  `queue-main.log`, `jobs-main.txt`.
 - **Recompute:** `zsh docs/research/stability/hips-release/tools/read-all.sh`.
