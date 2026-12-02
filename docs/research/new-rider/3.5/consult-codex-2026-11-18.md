@@ -7681,3 +7681,52 @@ test and play?"
   correction of the nose-up claim.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8l reviewed; his ride of the dry legs; 3.8m started on the tilted board's grip
+
+**3.8l reviewed** (`claude/pitch-ledger` `426bdc0e`, README §15; the builder's final `7a8f2c23`). I reproduced it with my own
+readers on the raw rows:
+- **The closure:** at most 1.3 × 10⁻¹⁴ rad/s.
+- **The level:** the feet's push (+119 to +165 N·m) against the hull's pressure and buoyancy. The load point is at the
+  stance middle or ahead of it (0.59–0.69 m from the tail), never at the rear foot.
+- **Upright at 6–13 m/s,** the trim is the game's hull law at that load, inside the advisor's band: 6.3° at 9 m/s against
+  5–7.5°, and 11.7° at 6 m/s against 9–12°.
+- **Above the band in two places:**
+  - rolled and loaded: +1.1–1.7° at 35–60° of roll;
+  - below about 5 m/s: 2–6° over Savitsky at the wetted beam with the rocker (the builder's inference; I reproduced it).
+- **The what-ifs:**
+  - **W1s** (the water column under the deck while he stands) keeps +0.25 m/s after the 2 s turn. But it turns 1.3–2.6° less
+    in the deep stances, and tall and Crouch fall more.
+  - **W2** (the rolled bottom's wetting) turns +20° further in Compress on the 2 s turn and +7° on the 1 s turn. It also
+    brings more falls, and the board is 1 m/s slower after the 2 s turn. Its take-offs differ from braced's.
+- **My readings:**
+  - under W1s, the trim below 4 m/s depends on which rides are pooled;
+  - W2 costs falls and speed;
+  - W2 must be squared with 3.6k ("right for its rail", G 0.82–0.84) and with 3.2q (the heeled bottom's pressure is the
+    carve).
+- **Verdict:** accepted. Nothing changes in the game. The brief now carries a note on its withdrawn premise.
+
+**His ride** (port 5193, both builds, about 21:10 UTC):
+- "I playe them both The dry legs looks good. but the agility turn still an issue."
+- "the surfer still keeps his back straight instead of leaning inside to cut the wave".
+- **What it matches:**
+  - In the bots' 1 s turns, the body leans about 11° half a second in, while the lean asked is about 34° (my 2026-11-28
+    entry).
+  - Under `?flows=three` the drawn trunk adds at most about 12° inward (`turnBody.hinge`).
+  - A real bottom turn runs a rail of about 42° at 7.3 m/s (Forsyth 2024, as the advisor read it in 3.6k).
+- **The dry legs as normal** (rule 12: his ride decides) is put to him.
+
+**3.8m started (about 21:20 UTC): the tilted board's grip, with the water-physics advisor first.** W2 is the largest lever
+on the turn any round has measured, and a board that grips harder when tilted is what would let him lean inside.
+- **The advisor's questions:**
+  - Is the game's wetting of a heeled bottom too small at 15–45° of roll and C_V 2.5–4.5, and is W2's form and size
+    physical?
+  - How does it square with 3.6k's G 0.82–0.84?
+  - What lean can the turn hold, with today's grip and with corrected wetting?
+  - What term should be built, with what gate, what predictions and what risks (3.6k's deep-rail mode among them)?
+- **The build follows its answer:** behind a switch, gated to the standing rider as W1s was, and judged by rule 9 and by how
+  far he leans in.
+
+**Living docs:** the pickup, and How the Surfer Moves version 37.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
