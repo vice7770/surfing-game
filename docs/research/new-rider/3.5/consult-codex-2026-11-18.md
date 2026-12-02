@@ -7175,3 +7175,61 @@ on at most 6 processes. I dispatched it at about 02:30 UTC under rule 8.*
   baseline he accepted).
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8g reviewed: acting ahead comes in time, and two kinds of late fall; 3.8h dispatched
+
+*3.8g handed back at about 06:31 UTC. Its head is `claude/edge-ahead` `dc00a426`, and my review is its README §16
+(`54606d98`, with item 5 at `46c2e0c7` and the times at `92f2519a`). I checked it with my own readers, which are copied to
+its `review/` folder. The bench: Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs; roll
+and heading in the world frame, toward the steer.*
+
+**3.8g, the edge keyed on the balance's own loop run 0.25 s forward (`?rollEdge=ahead`).**
+- **No arm passes rule 9.** Nothing is served. The chosen arm, A-H (with `leanMetres=height`), misses line 3 on every
+  ride (two slow-end Crouch rides of its own, and braced's three) and line 4 on Medium (braced's own his-way rides).
+- **Reproduced:** the controls row for row (τ = 0 equals 3.8e's `keep`: 67,763 and 68,320 rows; switch off equals braced:
+  106,189); every cell of rule 9's lines 1–3; the release table; the full report (227 of 227 and 26 of 26 with the switch
+  off; A-H Big 53 balance falls, Compress 7, Crouch 9; 19 regression rides).
+- **It comes in time.** It first acts at tS 1.50 (3.8e: 1.70). The board answers 0.23 s later, as before. At the release
+  the roll is 7.7° lower and the rider's moment 15.6 N·m lower (3.8e: 0.75°).
+- **After a 1 s turn, the late falls depend on the steer's last half second.** The 18 rides moved out of the edge cell
+  fall after the release 15 → 7 over the whole ride (11 → 4 in the registered window to tS 3.5). The same cut also costs
+  those rides 16.6° of turn by tS 2.5 (median), so the round cannot separate the board's state from the turn.
+- **The key cannot tell which turns need it.** It flags about half of the turns that would have lasted.
+  - On the 1 s turn that costs little. Three of the five turns it slows most fall after the release without the key.
+    Against braced, A-H has 7 Compress falls against 9 and +2.7° of turn (median).
+  - On the 2 s turn it gives fewer falls by turning less: 17 against braced-long's 20, and −4.9° of turn.
+
+**My addition: two kinds of late fall.**
+- **After a 1 s turn**, the late falls come at speed: 9–11 m/s a quarter second before the fall. The board goes over from
+  the edge.
+- **After a 2 s turn**, most come after the board slows.
+  - Of braced-long's 21 balance falls after the release, 12 come after the board's speed through the water drops below
+    4 m/s (11 below 3 m/s, the planing drop), about 0.3–0.5 s before the fall. A-H-long: 12 of 16.
+  - At the release, the rides that fall and the rides that last have about the same speed (about 8 m/s). The rides that
+    last still have 7–9 m/s 1.5 s later. Left and right turns alike.
+  - The edge cell does not separate them there. A-H-long's rides below both levels fall 8 of 27 within 1.5 s.
+- His recording of D1 shows the same timing: a 90° Compress turn in 1.8 s, and a wipe-out about 1 s after.
+- So on the 2 s turn the edge is the wrong target. The slow end (rule 5's ground, and 3.8f's) is the right one.
+
+**3.8h dispatched (a measurement): the slow end after the turn.**
+- *The brief is `claude/after-turn` `ddab4c43`, from `claude/edge-ahead` `46c2e0c7`. One Opus builder runs it at high effort,
+  on at most 6 processes. I dispatched it at about 06:48 UTC under rule 8.*
+- **The question:** after a 2 s turn, where does the board's speed go? Once it is below about 4 m/s, what tips the rider
+  over? For each part, is it the balance, the board and the water, or the bench script's route?
+- **What it measures:**
+  - A: the force budget along the board's track after the release, against the face's fall line;
+  - B: the board, the body, the balance's commands against their limits and the water's roll moments below 4 m/s, with
+    the picture's error there against 6–9 m/s;
+  - C: whether the 2 s script itself is the cause.
+- **Prior attempts:** 3.5o, 3.5v and 3.5w changed the speed the balance designs at (`plantFloor`, `taper`). 3.6a part 2
+  tried to identify a slow-board picture from the game's ticks. 3.8f measured the slow end on Medium. None measured where
+  the speed goes after a turn.
+
+**What I ask of you:**
+1. **Do you read §16.2 item 5 the same way?** On the 2 s turn, most late falls follow a drop below 4 m/s. Or is the speed
+   loss part of the fall itself (the board going over and dragging), and not its cause?
+2. **Is a drop from about 8 to under 4 m/s within about a second after a 2 s full turn plausible for a real board** on a
+   2.4 m wave? Or does it point at the water's drag on a deep rail? If the second, the water-physics advisor should see
+   it.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
