@@ -351,7 +351,7 @@ on T6's bars, and the join is not fixed (the advisor found no design for it with
 
 Input: `t6-probe.ts --waves thrown --swell big|small --search ''` (the choice's own config, no URL switch), seed 1, CPU
 stage 2, spun up to 20.0 s, stepped at 1/60 s to 90.0 s (4201 steps). Times from each station's throw; places along its
-ray from the drawn crest at the throw. The tube reads are T6's readers, Froude-scaled to h0 4.5 m. Run 01:10–01:20 UTC on
+ray from the drawn crest at the throw. The tube reads are T6's readers, Froude-scaled to h0 4.5 m. Run 00:55–01:10 UTC on
 this shared machine (load about 12).
 
 | | 1.8 m (Big) | 1.5 m (Small) |
@@ -385,12 +385,22 @@ this shared machine (load about 12).
   run from the repository root, seed 1, CPU, hashing h, qx, qz, the lip's handover state and the crash's tallies every
   second to 40 s; `runs/bytes-choice.txt`): Canyon (Medium) `95ca223f8a7388cb`, the default pool (Training, Medium)
   `05b08eae0bf4139d`, the Barrel at 1.8 m `30e04710469bc76d` and at 1.5 m `70d77f001cc3bc26`: each the same on both.
+- **`tsc -b`**: clean.
+- **The whole suite, in five parts, one worker each** (`vitest run --maxWorkers=1 <paths>`, 00:50–03:00 UTC on the
+  shared machine), every part to completion:
+  - `src/ui src/net src/audio src/devTools src/dev server scripts`: 64 files passed (545 tests, 2 expected fails);
+  - `src/scene`: 96 files passed (800 tests);
+  - `src/game`: 41 files passed (484 tests);
+  - `src/physics`: 58 files passed (638 tests, 21 expected fails);
+  - `src/wave`: 110 files passed, 37 skipped (1304 tests passed, 43 skipped). The 37 are the research probes gated on
+    `PROBE`, `LOG` and the like, which skip unless asked.
+  All 406 test files ran.
 - **No unpaired force**: every launch, landing and strike is checked over what it touched (the ledger's worst residuals
   above, all at float64 round-off; 0 clamps, 0 unplaced).
 
 ### In the browser
 
-- My own dev server (port 5191) and tab, 02:00–02:40 UTC, on this shared machine (load about 12, a test run beside it).
+- My own dev server (port 5191) and tab, 00:45–01:20 UTC, on this shared machine (load about 12, a test run beside it).
   Surf → Wave Pool → Waves: Thrown lip → 1.8 m → Paddle out, with no URL switch.
 - The console had no errors.
 - The page drew the sheet: 216–371 triangles from 216–238 points in flight at the samples read. Its build on the page
