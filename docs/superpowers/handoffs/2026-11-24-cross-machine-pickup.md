@@ -33,6 +33,20 @@
     - **The film tool:** the dev recorder's filming patch is committed there as a dev feature (`4619499b`).
     - **Not merged:** no merge into main without his word.
   - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
+- **Status, 2026-12-02, about 13:57 UTC (the surfer track): 3.8j reviewed; 3.8i still running.**
+  - **3.8j is reviewed: dry standing legs** (`?deckHollow=dry`, a test switch, off by default and pinned off online).
+    - The evidence is `claude/dry-legs` `636c9e65`. My review is its README §14 (`fb84e294`, times `09213553`), with my
+      readers in `review/`. The consult-log entry is `claude/the-record` `0c408c23`.
+    - While the board planes the legs stay dry: on the 2 s turn's slow-end rides the tuck's water goes from −215 N to −0.5 N
+      (Compress −38 to −9.5, the hand). Below about 4–4.5 m/s the tail sinks and they get wet again.
+    - The board keeps more speed (+0.82 m/s half a second after a long turn's release, median), the turn is the same, and
+      the falls are about the same (88 balance falls against 92 in the full report).
+    - Rule 9 against braced: lines 1, 2 and 4 met; line 3 missed by `big:s3:w13:crouch:left` and `:right` (the dry deck no
+      longer catches the roll at a fast 1 s turn's release; `on` does the same). It does not pass.
+  - **His to decide:** a feel ride of `&deckHollow=dry` (nothing is served now; I start a server on his word), and whether
+    it becomes normal.
+  - **3.8i is still running** (`claude/long-exit`).
+  - **How the Surfer Moves is at version 33,** republished to the same page.
 - **Status, 2026-12-02, about 13:44 UTC (the surfer track): his feel-ride servers stopped, at his request.**
   - **His words:** "kill this ones im not irding". Ports 5184 (`claude/lower-stance`, the braced legs) and 5185
     (`claude/agile-compress`, D1) are stopped, their `npm run dev` wrappers too; both ports are free. Nothing serves his feel
