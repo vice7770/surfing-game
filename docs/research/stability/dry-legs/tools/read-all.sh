@@ -12,7 +12,8 @@ for bench in b2 b1 m8; do
   grp=big; [ $bench = m8 ] && grp=med
   for arm in braced on dry; do
     d=runs/$bench/$arm
-    [ -f $d/${grp}_s3.jsonl ] || continue
+    # Only a finished run (all three seeds' files closed with their done rows).
+    [ $(cat $d/${grp}_s1.jsonl $d/${grp}_s2.jsonl $d/${grp}_s3.jsonl 2>/dev/null | grep -c '"kind":"done"') -eq 3 ] || continue
     [ -f $d/rides.jsonl ] || node $A/bin/stability-report.mjs --mode full --only $grp --reuse --out $A/$d --extra "$(extra_of $arm)" > out/report-$bench-$arm.log 2>&1
   done
 done
