@@ -1,0 +1,62 @@
+# t6-probe.ts on this branch: --waves thrown --swell big --search '?thrownSheet=smooth' --until 90   (switch on)
+control none
+search ?thrownSheet=smooth; waves thrown, swell big
+spun up to 20.0 s in 17 s wall; grid 280 x 374, dx 1; poolSize -, case big, crestLine top, thrownLip on
+t 30.0 s: stations 51, flying 191, launched 6262, landed 6389; asked 38.63 taken 38.63 m3; wall 20 s
+t 40.0 s: stations 48, flying 177, launched 12470, landed 12611; asked 58.44 taken 58.44 m3; wall 40 s
+t 50.0 s: stations 45, flying 163, launched 18037, landed 18192; asked 74.12 taken 74.12 m3; wall 60 s
+t 60.0 s: stations 48, flying 168, launched 23955, landed 24105; asked 91.97 taken 91.97 m3; wall 80 s
+t 70.0 s: stations 51, flying 168, launched 30252, landed 30402; asked 113.54 taken 113.54 m3; wall 101 s
+t 80.0 s: stations 45, flying 217, launched 36326, landed 36427; asked 135.48 taken 135.48 m3; wall 121 s
+t 90.0 s: stations 48, flying 30, launched 41634, landed 41922; asked 151.74 taken 151.74 m3; wall 141 s
+
+## T6 bars: 1263 stations thrown, 4201 steps of 1/60 s to 90.0 s; wall 141 s
+
+LIP PATH (first row to land per station; case seconds and metres at h0 4.5 m, Froude-scaled by each station's h0 3.06 (5–95 % 2.79–3.33; n 1263) m)
+  touchdown, s from the station's throw: 0.858 (5–95 % 0.690–0.912; n 1234); case Bo1000 0.982, Bo4000 0.999; within 0.1 s: 389 of 1234
+  landing place along the ray from the drawn (case's) crest at the throw, m: 6.67 (5–95 % 5.08–7.05; n 1234); Bo4000 8.03 ± 0.3, Bo1000 7.87 to +25 % of its 1.36 m reach; within: 0 of 1234
+  first landings on a drawn face 1227, on the sea 7; the first to land is row 0 (5–95 % 0–0; n 1234)
+
+FACE (the steepest point of the drawn surface the rider meets, crest/throat to toe, along each station's ray; τ −1.6 s to touchdown)
+  longest span at ≥ 60°, s: 0.92 (5–95 % 0.81–0.97; n 1252); stations with ≥ 0.5 s: 1211 of 1252
+  steepest at the throw 90.0 (5–95 % 90.0–90.0; n 1252)°; at τ −0.5 s 41.3 (5–95 % 38.1–43.5; n 1228)°
+
+TUBE at matched stages (the sheet's underside, the drawn root and face; lip_lib's stage and void_polygon)
+  stage 0.4, the rows' mid-line (no thickness; a void's upper bound): reached by 1213; at τ 0.50 (5–95 % 0.46–0.53; n 1213) s; A/H² 0.0238 (5–95 % 0.0177–0.0252; n 1213) (1208 in)
+  stage 0.4: reached by 1218 of 1263; at τ 0.33 (5–95 % 0.31–0.36; n 1218) s; A/H² 0.0084 (5–95 % 0.0043–0.0103; n 1218) (band 0.0044–0.0124 ± 0.02: 1214 in); W/L 0.87 (5–95 % 0.69–0.95; n 1218) (0.436–0.489 ± 0.1: 36 in); tilt 42.5 (5–95 % 33.1–48.3; n 1218)° (16.9–20.7 ± 5: 17 in)
+  stage 0.6, the rows' mid-line (no thickness; a void's upper bound): reached by 1193; at τ 0.63 (5–95 % 0.59–0.76; n 1193) s; A/H² 0.0814 (5–95 % 0.0304–0.0872; n 1193) (1120 in)
+  stage 0.6: reached by 1206 of 1263; at τ 0.52 (5–95 % 0.40–0.58; n 1206) s; A/H² 0.0130 (5–95 % 0.0049–0.0266; n 1206) (band 0.0549–0.0903 ± 0.02: 13 in); W/L 0.81 (5–95 % 0.54–0.93; n 1206) (0.946–0.948 ± 0.1: 333 in); tilt 41.3 (5–95 % 16.0–70.9; n 1206)° (10.7–78 ± 5: 1167 in)
+  stage 0.8, the rows' mid-line (no thickness; a void's upper bound): reached by 1099; at τ 0.76 (5–95 % 0.70–0.83; n 1099) s; A/H² 0.0564 (5–95 % 0.0020–0.1495; n 1099) (464 in)
+  stage 0.8: reached by 1189 of 1263; at τ 0.66 (5–95 % 0.49–0.75; n 1189) s; A/H² 0.0588 (5–95 % 0.0073–0.0721; n 1189) (band 0.1086–0.159 ± 0.02: 0 in); W/L 0.49 (5–95 % 0.42–0.88; n 1189) (0.573–0.619 ± 0.1: 645 in); tilt 70.8 (5–95 % 24.2–79.8; n 1189)° (56.6–61.5 ± 5: 51 in)
+
+JET WATER at the case's last clean frame (0.931 s, Froude-scaled), the sheet's water in flight per metre against the case's overhang (0.652 m² at h0 4.5)
+  sheet over case: 0.81 (5–95 % 0.19–0.82; n 1245); within ±20 %: 822 of 1245; sheet per H² 0.0847 (5–95 % 0.0200–0.0860; n 1245) (case overhang 0.1043 H², lip_lib jet 0.135 H²)
+
+NEIGHBOURS (stations whose crests at the throw stand within 0.6 m along the crest)
+  landing place, the middle of three off its neighbours' line, m: 0.042 (5–95 % 0.006–0.127; n 1015); ≤ 0.05 m: 590 of 1015
+  landing place step between neighbours along the ray, m: 0.059 (5–95 % 0.005–0.285; n 1591)
+  release time, the middle of three off its neighbours' line for the same row, s: 0.0124 (5–95 % 0.0015–0.0289; n 34428); ≤ 0.02 s: 27726 of 34428
+  release-time step between neighbours for the same row (the peel's own), s: 0.0667 (5–95 % 0.0500–0.1333; n 53952)
+
+THE DRAWN FRAME (diagnostic): from the throw to 0.8 case-s, along the station's ray at its throw, m/s
+  the drawn crest 5.25 (5–95 % 4.92–5.46; n 1248); the sea's crest point 5.56 (5–95 % 5.20–6.06; n 1248); the case's own crest, Froude-scaled (6.23 m/s at h0 4.5) 5.14 (5–95 % 4.91–5.36; n 1248); drawn over case 1.02 (5–95 % 0.97–1.05; n 1248)
+
+JOIN (provisional): the gap between the drawn and the sea's 0.3 H face crossings along the ray, drawn minus sea, m
+  at the throw -0.45 (5–95 % -1.42–-0.15; n 991); at touchdown -1.55 (5–95 % -3.71–-0.91; n 991); its change |Δ| 1.08 (5–95 % 0.33–2.64; n 991) (bar: median ≤ 0.25 m); signed change -1.08 (5–95 % -2.64–-0.33; n 991)
+  the crossings' pace from the throw to 0.8 case-s, m/s: sea 6.07 (5–95 % 5.24–8.12; n 1025); drawn 4.48 (5–95 % 4.17–4.94; n 1025)
+  the seam at touchdown, the sea above the drawn surface at the drawn toe, m: 0.67 (5–95 % 0.44–1.09; n 1132)
+  where the rows land against the sea's 0.3 H crossing at that step (water m³; horizontal momentum along the ray, m⁴/s): behind it, on the sea's face and crest, 123.6 / 727.9; ahead of it 0.0 / 0.0; no crossing read 0.0 / 0.0; with no station (on the sea) 10.7 / 62.1 (speed)
+
+LEDGER (since the start; every launch and landing checked over the cells it touched)
+  rows 49428; water asked 151.766 m³, taken 151.766, starved 0.000 (0.00 %); rows a new station had passed 179 (0.461 m³)
+  landed 49397 (on the sea, no station: 6359), 151.581 m³; in flight now 0.185 m³
+  horizontal momentum taken: rings 1148.40, thrust's reaction 0.71 m⁴/s; clamps 0 (on x 0), unplaced 0.000000 m⁴/s
+  worst |Δsea + Δsheet|: water 1.53e-15 m³, momentum 1.63e-15 m⁴/s
+  vertical momentum to the bed at launch 147.78, to the turbulence at landing -341.31 m⁴/s (stated, not tracked)
+ENERGY: launches changed sea + jet by 1386.8 kJ in all (28.1 J a row); landings by -1645.0 kJ; landings that added energy 0 of 49397
+  the breaking's eddy dissipation over the run: in the open stations' crest strips 2180.3 kJ, elsewhere 60889.7 kJ; the jet's kinetic energy at launch 2453.0 kJ
+  landings on a drawn surface under the sea's: 0 (the one-water fix: none); rows not thrown, their root under the sea: 1252 (2.345 m³, 1.52 % of the table's water)
+SHEET: 79 triangles a step (most 210), points in flight at most 457; its build 0.044 ms a step
+  triangles' longest edge, m: 0.25 (5–95 % 0.18–0.46; n 11104); over 1 m 4 of 11104; thickness, m: 0.59 (5–95 % 0.26–1.32; n 11104)
+COST: the thrown lip 0.175 ms a step (mean over 4201); the crash in all 0.465 ms a step; this machine, one process, the probe's own reads excluded
+SEA CREST against the drawn case's at the throw (m above still water): sea 1.11 (5–95 % 0.91–1.34; n 1245), drawn 1.41 (5–95 % 1.28–1.53; n 1245)

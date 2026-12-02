@@ -1,0 +1,76 @@
+# sheet-probe-r1.ts, base 0ca9d978's src (bundled from a copy), Big 1.8 m, seed 1, CPU stage 2, to 50 s, every 6th step: node <bundle> 50
+spun up 20.0 s; thrownLip on; thrownSheet -; parts null
+{
+ "until": 50,
+ "frames": 300,
+ "meanTris": "264",
+ "meanPts": "189",
+ "interiorEdges": 104186,
+ "foldsPct": "11.1",
+ "creases45Pct": "24.2",
+ "vertsWeakNormalPct": "0.8",
+ "vertsNearZeroNormalPct": "0.0",
+ "isolatedPts": 1768,
+ "sliverPct": "20.0",
+ "steepTallTris": 0,
+ "rowDirReversalPct": "17.2",
+ "rowSpacing_m": [
+  "0.004",
+  "0.045",
+  "0.065"
+ ],
+ "row0to1_m": [
+  "0.148",
+  "0.233",
+  "0.397"
+ ],
+ "joinSpacing_m": [
+  "0.181",
+  "0.249",
+  "0.660",
+  "1.348"
+ ],
+ "longJoinsPct": "5.3",
+ "triRowReversalPct": "16.9",
+ "triRowSpacing_m": [
+  "0.004",
+  "0.045",
+  "0.075"
+ ],
+ "triTipStep_m": [
+  "0.148",
+  "0.233",
+  "0.397"
+ ],
+ "crossEdges_m": [
+  "0.210",
+  "0.264",
+  "0.350",
+  "0.717"
+ ],
+ "joinSameRow_m": [
+  "0.228",
+  "0.277",
+  "0.365",
+  "0.702"
+ ],
+ "joinSameRowOver1mPct": "0.00",
+ "joinsReadOnDifferentRowsPct": "37.1",
+ "crossEdgesOver1mPct": "0.00",
+ "joinsDroppedPerBuild": "0.00",
+ "joinsDrawnPerBuild": "0.00",
+ "stepMs": "0.159",
+ "sheetMsPerBuild": "0.0401",
+ "steps": 1801,
+ "reads": 300,
+ "ledger": {
+  "rows": 25891,
+  "starvedPct": "0.000",
+  "clamps": 0,
+  "unplaced": 0,
+  "worstWater": 1.5807667674838655e-15,
+  "worstMomentum": 1.6375789613221059e-15,
+  "landingsAddingEnergy": 0,
+  "submergedRows": 498
+ }
+}

@@ -143,3 +143,167 @@ blocks must handle row 0's different origin.
 **The film tool.** The round's branch commits the recorder's filming patch as a dev-only feature: the `waves` parameter, the
 thrown-sheet aim, `lift`, and stills every 3 s. Then every look round can film before and after from the same cameras. The
 patch runs only under `?record` and does not touch the game.
+
+## The builder's round 1 (Claude Opus 5.5, high effort, 2026-12-02, about 14:50 UTC)
+
+*Brief: [BRIEF-round1.md](BRIEF-round1.md). Branch `claude/lip-smooth`. His go: "Yes, start it". Scope: A, B and C behind
+`?thrownSheet=smooth`, off by default. Every run below: Big 1.8 m, seed 1, CPU stage 2, unless said. Raw outputs: [runs/](runs/).*
+
+### What is built
+
+- **The switch.** `?thrownSheet=smooth` sets `SurfZoneConfig.thrownSheet` (`thrownSheetSwitch`, `PhysicalMode.ts`). It is read
+  on the pool's Barrel and its Thrown lip choice, and it does anything only where the thrown lip runs (`tubeFaceWith` gives
+  `TubeFace.thrownSheet` only with `thrownLipOn`). `THROWN_LIP_CHOICE` does not set it. The online pins clear it, beside
+  `thrownLip` (`main.ts`).
+- **A1, rows at their own times** (`ThrownLip.releaseInTime`). A row due at table time t inside the step leaves from the drawn
+  root where it stood at t: the place between the last step's root and this step's, by the station's clock. Row 0 does the
+  same from the overhang's centroid. It then flies by g alone to the step's end (exact for g, as `fly`). Its water and
+  momentum leave the sea through `take` exactly as before; only the place it is drawn at the step's end changes. On a
+  station's first step there is no last place, so it flies from this step's place.
+- **A2, blocks** (`ThrownLip.blockBuild`). Rows are grouped by release time, not row index: row 0 (the overhang's) is block 0,
+  and the rest fill blocks of 0.1 √(h0/g) from the first root row (four of the pool table's rows).
+  - Each station's block k is drawn from its oldest row in flight to the next block's oldest row (the newest block: to its
+    newest row). Neighbouring stations' block k make one quad, two triangles, with ids stable per (station, block, half).
+  - Each block's water goes to its strip's triangles that touch its station, a third of a triangle's area for each of
+    that station's points in it (today's rule, applied to blocks). A strike's change goes back to the block's rows by
+    their share of the water their block gave that triangle, so Σ water × Δv is the strike's reaction exactly.
+  - **One change after the first measurement:** a station's newest block whose rows span under half a block is drawn
+    with the block before it (the strip runs to the newest row). Without it, the young strips at the root folded: folds
+    were 3.4 %, and 0.5 gave the fewest folds of 0.5, 0.75 and 1.
+  - The first block is row 0 alone, so its 0.15–0.40 m jump from row 1 is one strip of the sheet, not a sliver.
+  - `sheet()` feeds the page (`writeSheet`) and the rider (`forEachContactNear`) alike, so drawn and met change together.
+- **B, the rounded root** (`cutJet(p, round)`, `rootCut.ts`; both calls in `sweptLoft.ts` pass it under the switch). The top
+  corner, where the outer surface meets the vertical, becomes a quadratic curve from a point on the outer surface r behind
+  the corner (never behind the crest landmark) to (xt, top − r), r = ⅓ of the root's height. Every point is clamped on or
+  under the outer surface and on or behind the vertical. The points from there to the throat are laid by arc length, so
+  the landmarks and the point count stand. Where `cutJet` returns false, nothing is drawn or changed.
+- **C, no long joins** (`ThrownLip.joinTooLong`). A join whose stations' throws stand more than 2.5 of their mean station
+  width apart is not drawn. Its count is kept (`joinsDropped`).
+- **Kept general:** blocks by release time, not row count; the cut's rounding reads only the case profile; the parts can be
+  turned off one by one for a probe (`ThrownLip.probeParts`, which the game never sets).
+
+### The bars
+
+`sheet-probe-r1.ts` is a copy of the advisor's probe with reads added; the advisor's own reads are unchanged, and the
+copy run on base `0ca9d978`'s `src` reproduces his numbers exactly. Added: turn-backs and spacing among the rows the
+triangles use, every drawn edge between two stations, the same join read on a row both stations have, the cost, and the
+joins left out. To 50 s of sea time, every 6th step, 300 frames.
+
+| Measure | Today | A1 alone | A1 + A2 | A + B + C (the switch) | Bar |
+|---|---|---|---|---|---|
+| Fold edges | 11.1 % | 2.7 % | 2.5 % | **2.5 %** | ≤ 2 %: **missed** |
+| Row turn-backs, every row in flight (the advisor's read) | 17.2 % | 0.9 % | 0.9 % | 0.9 % | |
+| Row turn-backs among the triangulated rows | 16.9 % | 0.9 % | 0.8 % | **0.8 %** | ≤ 2 %: met |
+| Slivers | 20.0 % | 9.7 % | 0.7 % | **0.7 %** | ≤ 5 %: met |
+| Joins over 1 m, the advisor's read | 5.3 % | 5.6 % | 5.6 % | 5.6 % | 0: see below |
+| Joins over 1 m, read on a row both stations have | 0 | 0 | 0 | **0** | 0: met |
+| Drawn edges between stations over 1 m | 0 (max 0.72 m) | 0 | 0 | 0 (max 0.63 m) | |
+| Creases over 45° | 24.2 % | 11.6 % | 14.2 % | 14.2 % | |
+| Triangles a frame | 264 | 255 | 79 | 79 | |
+| Spacing of the triangulated rows (10 / 50 / 90 %) | 0.4 / 4.5 / 7.5 cm | 3.0 / 4.0 / 6.4 cm | 12 / 16 / 26 cm | 12 / 16 / 26 cm | |
+
+- **The two causes of the pleats.** Rows sharing a step was the larger: A1 alone took folds from 11.1 % to 2.7 % and
+  turn-backs from 17.2 % to 0.9 %. Blocks on top (A1 + A2) took slivers from 9.7 % to 0.7 % but folds only to 2.5 %.
+- **What is left is the root's motion.** I tracked one station from 36.5 s. Its root moves 0.08 m a step along its ray
+  and 0.03 m across it. Every few steps the station's ray (the crash slices' ray, `crashCurve.slice`) swings about 4° and
+  back: −0.337 → −0.381 → −0.335 → −0.405 in its x part. With the root 2–5 m out along the ray, the root then jumps 0.11–0.21 m
+  sideways in one step. The rows leaving then also fly about 0.4 m/s apart sideways. The remaining folds come in bursts
+  (frames read at 35–40 s and 45–50 s hold two thirds of them) and sit among neighbouring stations in those bursts. The
+  ray belongs to the swept barrel's slices, which this round may not touch. Using each block's water-weighted centre as its
+  corner instead of its oldest row only gave 2.2 %.
+- **The advisor's "joins over 1 m" read is not a drawing fault.** When station b has no row at a's first row, it compares
+  a's first row with b's first row: two different rows, a flight apart, which no triangle joins. That happens on 36–37 %
+  of the joins read. On a row both stations have, no join is over 1 m today or after, and no drawn edge between two
+  stations is over 1 m. C never fired in this run (0 joins left out, 13.6 drawn a build): on the pool's straight crest no
+  two joined stations threw over 2.5 widths apart. So C opens no holes here.
+- The along-flow edges: in the 90 s choice run 4 of 11 104 triangles have a longest edge over 1 m (today 0 of 37 159).
+
+### The ledger, rule 1 and the cost
+
+- **The ledger** (the choice table run, 90 s; the switch on): starved 0.00 %, 0 clamps, 0 unplaced, worst water
+  1.53e-15 m³ and momentum 1.63e-15 m⁴/s, 0 of 49 397 landings added energy. The strike run (60 s): worst |Δsheet − Δpatch|
+  1.35e-17 m⁴/s (today 1.06e-17). The sheet probe's runs agree (worst 1.53e-15 / 1.63e-15).
+- **Rule 1: the default game byte-identical** ([runs/bytes.txt](runs/bytes.txt)). `bytes-probe.ts` now also hashes the
+  thrown lip's rows, the sheet the page draws and its ledger, where it runs. Bundled from base `0ca9d978`'s `src` and from
+  this branch, to 40 s; all six pairs match: Canyon `95ca223f8a7388cb`, the default pool `05b08eae0bf4139d`, the Barrel 1.8 m
+  `30e04710469bc76d` and 1.5 m `70d77f001cc3bc26` (the four as recorded before), and the Thrown lip choice with the switch
+  off, 1.8 m `293bc508b7107f75` and 1.5 m `4c7d3e719db7d283`.
+- **`tsc`:** clean for the app (`tsc -b`) and the server (`server/tsconfig.json`).
+- **The suite**, five parts, one worker each (`vitest run --maxWorkers=1 <paths>`), each to completion: `src/ui src/net
+  src/audio src/devTools src/dev server scripts` 64 files, 545 tests and 2 expected fails; `src/scene` 96 files, 800 tests;
+  `src/game` 41 files, 485 tests (one new); `src/physics` 58 files, 638 tests and 21 expected fails. `src/wave` (started 14:34 UTC) was **not finished**: at 15:37
+  UTC the coordinator paused it on the owner's word (all heavy processes suspended). I claim no pass for it.
+- **No unpaired force:** each launch and landing is checked over the cells it touched (above), and each strike's reaction
+  goes back to the rows exactly (`worstStrike`; a new test with a strike in all three axes).
+- **The cost**, on this shared machine, one process:
+  - the thrown lip's step: 0.166 → 0.175 ms (choice run, 90 s); the sheet probe 0.159 → 0.170 ms;
+  - the sheet's build: 0.040 → 0.082 ms a build (sheet probe), 0.030 → 0.044 ms a step (choice run). The block build makes
+    small maps each step; it is still under a tenth of a millisecond;
+  - the page draws 79 triangles instead of 264 (most 210 instead of 727). I did not time the page's build: in the films
+    the page's build is not logged, and the T6 browser check found it under the browser's 0.1 ms timer at 264.
+
+### The choice table (reported, not gated)
+
+[runs/choice-big-off.txt](runs/choice-big-off.txt) reproduces the recorded choice table exactly (but the wall and cost);
+[runs/choice-big-on.txt](runs/choice-big-on.txt) has the switch on.
+
+| | Switch off | Switch on | Why |
+|---|---|---|---|
+| First landing | 0.867 case-s, 6.73 m | 0.858 case-s, 6.67 m | Row 0 now leaves at its own time, up to one step (0.017 s) before the step's end, and has flown since. |
+| Stage 0.6, one thickness off / mid-line (A/H²) | 0.0024 / 0.079 | 0.0130 / 0.081 | The readers find the stage by the underside's arc. The pleats made the arc longer, so stage 0.6 was read earlier in the flight (τ 0.44 s off, 0.52 s on). The void is read later, so it is larger. |
+| Stage 0.8, one thickness off / mid-line | 0.031 / 0.110 | 0.059 / 0.056 | The same arc effect. Both medians sit in very wide spreads (0.002–0.15), so I do not read a change of tube size from them. |
+| Strike impulse a strike (torso, 60 s) | 6.0 N·s (0.3–18.3), 14 997 strikes | 14.2 N·s (3.1–33.0), 6 626 strikes | A block triangle is about three times a row triangle, so each strike is one larger hit. The sheet's momentum the strikes changed: 106 732 → 104 557 N·s (−2 %). |
+| Struck mass | 2.7 kg | 7.9 kg | Capped by the triangle's own water, which is larger. |
+| Sheet thickness | 0.59 m (0.23–1.43) | 0.59 m (0.26–1.32) | The water and area are the same; the extremes from pleats are gone. |
+| Rows held in the sea | 1 149 (1.39 %) | 1 252 (1.52 %) | A row is now checked at the root where it stood at its time. |
+
+The rider will feel the strikes as fewer, larger hits for about the same total. That is a change in feel, and it is his to
+judge on a ride.
+
+### B, the rounded root
+
+Read on every station that had released, every 6th step, 20–40 s (2 832 reads; 1 893 cut):
+- the water removed by the rounding: 0.0053 m² per metre of crest (5–95 %: 0.0043–0.0059); never added;
+- the root's height 0.51 m (0.46–0.54), so r is about 0.17 m;
+- no point ahead of the vertical; the vertical's middle (where rows leave) on the drawn vertical in every read;
+- where the cut returns false (939 reads), the profile untouched.
+
+**The throat corner is not rounded.** In all 1 893 cut profiles the face below the throat turns forward from the vertical,
+by 7° at the median (5–33°). That corner is concave, so any rounding there would add drawn water, which the brief forbids.
+It is nearly straight anyway.
+
+### The films
+
+Made with the dev film tool, `?inpage&record&spot=pool&size=big&waves=thrown&watch=15`, the page's seed, `&graphics=medium`
+(Rich, CPU tier, 1280×720), from 14:26 to 14:49 UTC. Each film is in its own folder under the main checkout's
+`recordings/lip-smooth/` (not committed): `raised-off`, `raised-on`, `low-off`, `low-on`, `front-off`, `front-on`,
+`classic-raised-off`, `classic-raised-on`, `f-foam-simple`, `f-caustics-off`. Each holds `waves.mp4` (15 s) and stills at
+0, 3, 6, 9, 12 and 15 s. Contact sheets, off left and on right: `sheet-raised.jpg`, `sheet-low.jpg`, `sheet-front.jpg`,
+`sheet-classic-raised.jpg`, and `sheet-f-test.jpg` (the raised camera with the switch on: as is, Foam simple, Caustics off).
+The Classic pair and the F stills set the graphics in the page's saved settings, which I removed afterwards.
+
+**What the stills show** (my read): the low camera shows the root's rounded shoulder instead of the box's square top. In
+the raised and front cameras the dark navy shards are fewer, but not gone; at these distances the change is modest.
+The dark underside of the curl still shows where the sheet faces the camera.
+
+**F's test.** With Foam set to simple the cellular lace behind the break is gone; with Caustics off it stays. So the lace
+is the foam pattern (`foamPattern.ts`), as the consult thought likely.
+
+### For Vicente
+
+You can try it with `?thrownSheet=smooth` on the Thrown lip.
+- The lip leaves the wave from a rounded top now, not a square box.
+- The thrown sheet is built from fewer, larger pieces. Most saw-teeth and thin slivers are gone. Some dark folds are
+  still there. They come from the drawn wave turning its direction by a few degrees for a moment. Fixing that would mean
+  changing the tube itself, so I did not.
+- The water behind the break looks like lace because of the foam pattern. With Foam set to simple it goes away.
+- If the lip hits you, you will feel fewer hits, but each one is bigger. The total push is about the same.
+
+### Not done
+
+- **The fold bar is missed** (2.5 % against 2 %). Its cause is the slices' ray swinging (above). Steadying it is outside
+  this round's scope.
+- The throat corner is not rounded (it is concave; rounding would add water).
+- The suite's `src/wave` part: paused before it finished (above).
+- The page's sheet build was not timed in the browser.
+- D, E, F's fix, G, the tube's size and the seam: not touched, as the brief says.

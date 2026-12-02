@@ -1,0 +1,76 @@
+# sheet-probe-r1.ts on this branch: node <bundle> 50 --search '?thrownSheet=smooth' --parts times,blocks   (A1 and A2)
+spun up 20.0 s; thrownLip on; thrownSheet smooth; parts {"times":true,"blocks":true,"joins":false}
+{
+ "until": 50,
+ "frames": 300,
+ "meanTris": "79",
+ "meanPts": "183",
+ "interiorEdges": 28732,
+ "foldsPct": "2.5",
+ "creases45Pct": "14.2",
+ "vertsWeakNormalPct": "0.3",
+ "vertsNearZeroNormalPct": "0.0",
+ "isolatedPts": 35985,
+ "sliverPct": "0.7",
+ "steepTallTris": 0,
+ "rowDirReversalPct": "0.9",
+ "rowSpacing_m": [
+  "0.029",
+  "0.039",
+  "0.055"
+ ],
+ "row0to1_m": [
+  "0.142",
+  "0.233",
+  "0.396"
+ ],
+ "joinSpacing_m": [
+  "0.185",
+  "0.244",
+  "0.623",
+  "1.377"
+ ],
+ "longJoinsPct": "5.6",
+ "triRowReversalPct": "0.8",
+ "triRowSpacing_m": [
+  "0.123",
+  "0.160",
+  "0.258"
+ ],
+ "triTipStep_m": [
+  "0.144",
+  "0.233",
+  "0.396"
+ ],
+ "crossEdges_m": [
+  "0.195",
+  "0.263",
+  "0.340",
+  "0.627"
+ ],
+ "joinSameRow_m": [
+  "0.225",
+  "0.268",
+  "0.350",
+  "0.590"
+ ],
+ "joinSameRowOver1mPct": "0.00",
+ "joinsReadOnDifferentRowsPct": "35.6",
+ "crossEdgesOver1mPct": "0.00",
+ "joinsDroppedPerBuild": "0.00",
+ "joinsDrawnPerBuild": "13.57",
+ "stepMs": "0.168",
+ "sheetMsPerBuild": "0.0793",
+ "steps": 1801,
+ "reads": 300,
+ "ledger": {
+  "rows": 25838,
+  "starvedPct": "-0.000",
+  "clamps": 0,
+  "unplaced": 0,
+  "worstWater": 1.5300261058115439e-15,
+  "worstMomentum": 1.6289053439422219e-15,
+  "landingsAddingEnergy": 0,
+  "submergedRows": 551
+ }
+}

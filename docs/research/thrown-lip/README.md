@@ -346,6 +346,11 @@ on T6's bars, and the join is not fixed (the advisor found no design for it with
   flight crosses that surface within the step: the crossing is solved exactly for g alone, and the flight's position is
   now exact for g (it was the semi-implicit step). A row whose drawn root stands under the sea's surface is not thrown:
   its water stays in the sea (`submergedRows`).
+- **The look switch, `?thrownSheet=smooth`** (off by default; online rooms pin it off; added 2026-12-02 by the look round
+  1, [look/README.md](look/README.md)). Where the thrown lip runs: each row leaves at its own table time inside the step,
+  the sheet is built on blocks of rows by release time, a join between stations whose throws stand over 2.5 station
+  widths apart is not drawn, and the cut root's top corner is rounded inside the cut. Drawn and struck alike. Without the
+  switch the choice is byte-identical to the above.
 
 ### Headless, the choice per size
 
