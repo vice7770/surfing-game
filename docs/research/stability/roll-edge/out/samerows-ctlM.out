@@ -1,0 +1,4 @@
+seed 1: run 19552 rows, reference 19552, equal in order 19552
+seed 2: run 22295 rows, reference 22295, equal in order 22295
+seed 3: run 26282 rows, reference 26282, equal in order 26282
+all: 68129 of 68129 rows equal

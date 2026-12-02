@@ -1,0 +1,12 @@
+# E-braced (&cueLater=on&plantFloor=6&flows=three&legTwist=braced&rollEdge=on); ref braced38a; inside <= 2.0 s; H tS 1.0 -> 2.5
+
+| stance | balance (inside/after) | ref | today | lasts (ref, today) | lost vs today | lost vs ref | H vs today (n; up/down) | H vs ref (n; up/down) | vs tall, ref (n) | ref: deep vs its tall (n) | gap to the ref tall, common rides: run / ref (n) | H all up: run / ref (n) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| compress | 9 (0/9) | 9 (0/9) | 19 | 15 (15, 5) | 0 | 0 | -0.78 (15; 7/8) | 0.0 (23; 0/0) | -13.19 (22) | -13.19 (22) | -13.19 / -13.19 (22) | 17.38 / 17.38 (23/23) |
+| crouch | 6 (0/6) | 6 (0/6) | 20 | 18 (18, 4) | 0 | 0 | -5.37 (10; 3/7) | 0.0 (23; 0/0) | -14.5 (22) | -14.5 (22) | -14.5 / -14.5 (22) | 15.12 / 15.12 (23/23) |
+
+straight compress: balance 1 (ref 1), lasts 11 of 18
+straight crouch: balance 1 (ref 1), lasts 11 of 18
+
+rule 9 lines 1-3, compress: 1 balance 9 <= 9 met; 2 paired H vs today -0.78 >= 0 missed; 3 lost 0 met
+rule 9 lines 1-3, crouch: 1 balance 6 <= 9 met; 2 paired H vs today -5.37 >= 0 missed; 3 lost 0 met

@@ -1,0 +1,5 @@
+ctl-M: pM - M at tS 1.5-2.0: median -3.2, q10 -22.4, q90 +22.7 N m (n 1730 frames, 72 rides)
+  at tS 2.0: pM median 61.5, M median 63.8; pM-M median +2.7
+  R20: M0: 14 f, 22 l, t 1.86 | M60: 13 f, 12 l, t 1.88 | M65: 13 f, 11 l, t 1.89 | M70: 13 f, 10 l, t 1.90
+  R22: M0: 13 f, 14 l, t 1.90 | M60: 12 f, 9 l, t 1.90 | M65: 12 f, 7 l, t 1.93 | M70: 12 f, 6 l, t 1.93
+  R25: M0: 10 f, 5 l, t 1.95 | M60: 10 f, 1 l, t 1.95 | M65: 10 f, 1 l, t 1.95 | M70: 10 f, 1 l, t 1.95

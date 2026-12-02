@@ -1,0 +1,21 @@
+braced38a truth {'M>=70 r>=25': [4, 4], 'M<70 r<25': [1, 36], 'M>=70 r<25': [1, 9], 'M<70 r>=25': [0, 3]} | est {'Me>=70 pr>=25': [3, 6], 'Me>=70 pr<25': [2, 13], 'Me<70 pr<25': [1, 32], 'Me<70 pr>=25': [0, 1]} | Mest-M median -0.5 q10 -14.2 q90 30.1
+   pRoll>=20 & Mest>=60 by tS 2.0, lasts: 9/46; first times median 1.95
+   pRoll>=20 & Mest>=60 by tS 2.0, falls: 5/6; first times median 1.8666666666666667
+   pRoll>=22 & Mest>=60 by tS 2.0, lasts: 4/46; first times median 1.9083333333333332
+   pRoll>=22 & Mest>=60 by tS 2.0, falls: 4/6; first times median 1.9166666666666665
+   pRoll>=25 & Mest>=60 by tS 2.0, lasts: 3/46; first times median 1.95
+   pRoll>=25 & Mest>=60 by tS 2.0, falls: 3/6; first times median 1.95
+M truth {'M>=70 r>=25': [11, 11], 'M<70 r>=25': [0, 4], 'M<70 r<25': [1, 26], 'M>=70 r<25': [2, 9]} | est {'Me>=70 pr>=25': [10, 13], 'Me>=70 pr<25': [3, 16], 'Me<70 pr<25': [1, 20], 'Me<70 pr>=25': [0, 1]} | Mest-M median 2.8 q10 -22.6 q90 36.6
+   pRoll>=20 & Mest>=60 by tS 2.0, lasts: 17/36; first times median 1.9333333333333333
+   pRoll>=20 & Mest>=60 by tS 2.0, falls: 14/14; first times median 1.8916666666666666
+   pRoll>=22 & Mest>=60 by tS 2.0, lasts: 10/36; first times median 1.9666666666666666
+   pRoll>=22 & Mest>=60 by tS 2.0, falls: 12/14; first times median 1.9166666666666665
+   pRoll>=25 & Mest>=60 by tS 2.0, lasts: 3/36; first times median 1.95
+   pRoll>=25 & Mest>=60 by tS 2.0, falls: 10/14; first times median 1.95
+H truth {'M>=70 r>=25': [16, 19], 'M<70 r>=25': [1, 2], 'M<70 r<25': [0, 21], 'M>=70 r<25': [0, 6]} | est {'Me>=70 pr>=25': [16, 20], 'Me>=70 pr<25': [1, 13], 'Me<70 pr<25': [0, 13], 'Me<70 pr>=25': [0, 2]} | Mest-M median 8.4 q10 -28.6 q90 48.1
+   pRoll>=20 & Mest>=60 by tS 2.0, lasts: 14/31; first times median 1.7583333333333333
+   pRoll>=20 & Mest>=60 by tS 2.0, falls: 17/17; first times median 1.8
+   pRoll>=22 & Mest>=60 by tS 2.0, lasts: 8/31; first times median 1.6916666666666667
+   pRoll>=22 & Mest>=60 by tS 2.0, falls: 17/17; first times median 1.8
+   pRoll>=25 & Mest>=60 by tS 2.0, lasts: 5/31; first times median 1.7166666666666666
+   pRoll>=25 & Mest>=60 by tS 2.0, falls: 16/17; first times median 1.9

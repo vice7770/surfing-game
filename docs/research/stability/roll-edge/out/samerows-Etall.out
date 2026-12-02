@@ -1,0 +1,4 @@
+seed 1: run 6820 rows, reference 6728, equal in order 657; first difference at row 654: none:left w5 tS 1.8167
+seed 2: run 7130 rows, reference 6980, equal in order 2159; first difference at row 657: none:right w6 tS 1.8167
+seed 3: run 7493 rows, reference 7487, equal in order 5550; first difference at row 2818: none:right w7 tS 1.7833
+all: 8366 of 21443 rows equal

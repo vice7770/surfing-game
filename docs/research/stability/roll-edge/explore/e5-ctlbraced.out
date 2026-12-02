@@ -1,0 +1,5 @@
+ctl-braced: pM - M at tS 1.5-2.0: median -4.1, q10 -22.2, q90 +16.4 N m (n 1744 frames, 72 rides)
+  at tS 2.0: pM median 55.6, M median 57.5; pM-M median +2.1
+  R20: M0: 5 f, 13 l, t 1.85 | M60: 4 f, 7 l, t 1.90 | M65: 4 f, 7 l, t 1.95 | M70: 4 f, 6 l, t 1.92
+  R22: M0: 4 f, 7 l, t 1.87 | M60: 4 f, 3 l, t 1.90 | M65: 4 f, 1 l, t 1.93 | M70: 4 f, 1 l, t 1.93
+  R25: M0: 3 f, 5 l, t 1.93 | M60: 3 f, 1 l, t 1.97 | M65: 3 f, 1 l, t 1.97 | M70: 3 f, 1 l, t 1.97
