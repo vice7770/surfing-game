@@ -284,5 +284,141 @@ against braced-long and M-long. Outputs `out/E-H-keep-long-*.out`.*
 | `ctl-M` (this probe, `&legTwist=braced&leanMetres=moment`) against 3.8d's M | **68,129 of 68,129** rows equal, labels identical (`out/samerows-ctlM.out`) |
 | E-M-keep against E-M to tS 1.99 | 36,569 of 36,569 rows equal |
 | The online pin | `main.ts` carries `rollEdge: undefined` beside `leanMetres` and `turnDip` |
-| The switch-off full report, quick report, byte check | (running) |
+| The switch-off full report (`--mode full --jobs 3`, the bundles from `a59150a8`'s src) | the report's "Exit 0", 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json` in every field**, and its 26 test-wave rides **26 of 26 identical to `baseline-quick.json`** (`tools/same.py`, `out/same-off.out`); 00:40–01:27 UTC, 46.9 min |
+| The switch-off quick report (`--mode quick --jobs 2`, the bundles from the final code) | (running) |
+| The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, built from the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (01:34–01:40 UTC; `byte-check.txt`) |
 | Every arm's build | every run's `built` row printed `rollEdge` asked and built as requested |
+
+## 7. For Vicente
+
+- **What I tried.** When you hold Compress or Crouch and steer, the board rolls far onto its rail late in the turn. 3.8d
+  found that the rides that end the turn that far over fall just after you let go. This round adds a limit, behind a
+  switch: once the board is that far over while you still hold the stick, the balance stops leaning you further in and
+  eases your lean back toward where your body already is.
+- **What happened on the 1 s turn.** The limit does act, but too late. Your body and the board answer about a quarter of a
+  second after the balance changes its aim, and on a 1 s turn the board only reaches that point about 0.1–0.2 s before
+  you let go. So the board is just as far over when you let go, and those rides still fall.
+- **The numbers on the 1 s turn.** With 3.8d's extra lean (the chosen version): Compress falls 9 times of 36 instead of
+  10, and turns as much as before (about 4° more than the braced legs alone). Crouch is unchanged (14 falls). One ride
+  is not a real improvement: it is within the noise of the bots.
+- **On a long turn (2 s of stick, like your recorded ride).** Here the limit has time. It holds the board about 28° over
+  instead of letting it go to 55°. Compress falls 18 times instead of 20, but it turns the fast rides no further than the
+  braced legs alone: the extra turn is given back. That does not count as progress.
+- **The bigger extra lean with the limit** (3.8d's `height`, plus a fix of mine so the lean never rises again after you
+  let go): on the long turn Compress falls 19 times (the braced legs alone: 20) and turns about 5° more than the braced
+  legs. On the 1 s turn it falls 11 times against 9, with about 9° more turn. That is a trade on the short turn and a
+  small gain on both on the long one.
+- **The limit alone on the braced legs** changes nothing. **A lower limit** turns less with the same falls.
+- **Nothing passes your four tests** (§5). Your decisions are in §11.
+
+## 8. Findings
+
+1. **The board's state at the release is set by the lean asked about 0.25 s before it** (§1.3). With H's lean the edge's
+   cut is −13° by tS 1.9; the body falls behind from about 1.95 and the board's roll from 2.0; the roll is 10° lower only
+   by 2.2. A key on the board's state now acts after the state it should prevent.
+2. **On the 1 s bench the edge is too late to empty the edge cell.** With M's lean it first acts at tS 1.83 (Compress) and
+   1.92 (Crouch); the release table is M's ride for ride (11 of 11 in the cell fall). With H's lean (first at 1.70) the
+   cell holds 20 rides and 13–14 fall, against H's 16 of 19 (§3).
+3. **E-M meets rule 9's lines 1–3 on the bench by one ride** (`big:s1:w6:compress:left` lasts; M fell at 4.33 s), with
+   M's turn (+3.73° against braced) and M's Crouch (14 falls). It is M, not a measured gain (§2).
+4. **`keep` was needed.** Without it the edge's cut eased out after the release faster than H's own lean came down, and
+   the lean sent rose again (50 → 58° at tS 2.0–2.1, the body at 42–44°). With it Crouch falls 12 against 14 (E-H) on the
+   1 s bench (§1.3, §2.2).
+5. **On the long turn the edge holds the board at about 28°** (against M-long's 55° at tS 3.0) and removes the late-steer
+   falls (M-long's three at tS 2.90–2.98), but with M's lean it gives back the extra turn on the fast rides (mean +0.3°
+   against braced-long, M-long +11.4°): the first trap (§4).
+6. **With H's lean and `keep` the long turn is a little better than braced-long on both goals in Compress** (19 falls
+   against 20; +4.9° by tS 3.0), and a trade on the 1 s bench (§4.1).
+7. **The early falls of the long turn (tS 2.0–2.2) stay**: those boards pass 23° by tS 2.0, before any cut can reach them.
+8. **The edge alone on braced does nothing measurable** (every count braced's: it acted on 7 rides, late), and **the
+   margin arm** only turns less (+2.65° against +3.73°) (§2).
+9. **The balance's own predicted moment is unbiased but noisy** against the rows' moment (median −3 N·m, q10–q90 ±22
+   N·m at tS 1.5–2.0), and its predicted roll tracks the board's within ±2.5° (§1.2).
+
+## 9. Predictions against results (registered before each run was read)
+
+| run | predicted | result | |
+| --- | --- | --- | --- |
+| `ctl-braced`, `ctl-M` | equal to `fix-braced` and 3.8d's M row for row | 106,189 / 106,189 and 68,129 / 68,129 | held |
+| E-M | Compress 8–10 (0 / rest); H vs braced +2.0 to +3.7°; vs M −1.5 to 0°; Crouch 10–14, +2 to +3.5°; the edge cell 7–11 | 9 (0/9); +3.73°; 0.0°; 14, +3.42°; 11 | held, each at the edge of its range: **the edge changed almost nothing** |
+| E-M-low | 7–10; +1.5 to +3.5°; −2 to 0°; Crouch 9–13, +1.5 to +3°; cell 5–10 | 9; +2.65°; 0.0° (mean −1.1 against braced's pairing); 14, +3.42°; 11 | turn held; **Crouch and the cell refuted (M's)** |
+| E-H | 9–13 (0–2 / rest); +6 to +10°; Crouch 10–14, +4 to +6.5°; cell 12–18 | 11 (0/11); +8.95°; 14, +6.57°; 20 | held but **the cell (more rides in it)** |
+| E-braced | 7–9; −1 to 0°; Crouch 5–7; cell 2–4 | 9; 0.0°; 6; 4 | held |
+| E-tall | tall's rows differ; falls within ±3 of braced's | 8,366 of 21,443 rows equal; 13 of 26 fall after the release (any cause), braced 13 | held |
+| E-M-keep (addendum 1) | 8–10; within 0.5° of E-M; Crouch within 1 | 9; +3.72°; 14 | held |
+| E-H-keep (addendum 1) | 8–11, after-release 0–3 fewer than E-H's 11; +7 to +9.5°; Crouch 10–14, +5 to +7° | 11 (0 fewer); +8.95°; 12, +6.64° | held (the after-release falls at the edge of the range) |
+| E-M, long (addendum 2) | 14–20 (6–11 inside); +2 to +6° vs braced-long; −3 to 0° vs M-long; Crouch 14–20 | 18 (9 inside); +0.96° (median; mean +0.3 on the common rides); −0.32° (median; **mean −11.1°**); 19 | falls held; **the turn refuted by the mean: given back on the fast rides** |
+| E-H-keep, long (addendum 2) | 14–22 (5–11 inside); +4 to +10° | 19 (9 inside); +4.86° | held |
+| E-M, full report (addendum 2) | line 4 missed on Medium as braced; Big Compress 8–10, Crouch 12–16; regressions braced's 16 plus 2–4 Crouch | §5 | |
+
+**The prediction that failed most** was the registration's premise that the edge, acting on the board's state while the
+stick is held, would change that state by the release. It acts 0.1–0.3 s before the release and the board answers about
+0.25 s after the cut.
+
+## 10. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
+
+1. **Under step 8's switch notes, after `?leanMetres`:** "`?rollEdge=on|low|keep` (3.8e, on `claude/roll-edge`, with
+   `?legTwist=braced`, off by default): while Compress or Crouch and the stick are held, once the board is 22° onto its
+   rail with the surfer pushing 65 N·m (as the balance predicts them), the balance eases its lean back toward the body's.
+   On the 1 s turn it acts too late to matter (with `leanMetres=moment`: Compress 9 falls against 10, the same turn). On
+   the 2 s turn it holds the board at about 28° and takes two Compress falls off, but gives back the extra turn of the fast
+   rides; with `leanMetres=height&rollEdge=keep`, 19 falls against the braced legs' 20 and about 5° more turn." Described
+   as a switch.
+2. **In "What goes wrong in Compress and Crouch (measured)", the 3.8d item:** add "3.8e: the board's roll when you let go
+   is set by the lean asked about a quarter of a second before. A limit that waits until the board is far over acts too
+   late on a 1 s turn; on a 2 s turn it holds the board but slows the fast turns."
+3. **"What to change", option F (the lean asked in metres):** "the return on the board's state (3.8e): built and tested;
+   too late on the short turn, the first trap on the long one with the push's ratio, a small gain on both goals on the
+   long turn with the height's and `keep`. The open part is acting about 0.25 s ahead of the board (§11)."
+
+## 11. What is his to decide
+
+1. **Whether to ride E-H-keep for feel** (`?legTwist=braced&leanMetres=height&rollEdge=keep`), labelled as not passing:
+   on a long turn like his recording it falls a little less than the braced legs and turns about 5° more; on a 1 s turn it
+   turns about 9° more and falls more (11 against 9 in Compress). Serving is the coordinator's.
+2. **Whether the next round acts ahead of the board.** The finding says the lean asked about 0.25 s before the release
+   decides the board's state then. Two routes, both new controller laws with their own registration: a key on the
+   balance's prediction of the board 0.25 s ahead (its own model run forward, rule 2), or a lean asked shaped from the
+   turn's start so the board does not reach the edge (rule 10's plan). The look-ahead on the roll's rate alone, checked
+   on 3.8d's rows here, catches every fall but 23–28 of M's 36 lasting rides (`REGISTRATION.md` §0.1).
+3. **His rulings still open:** the ankle by height, the 0.25 s rule's reading, braced as a default and the damping's size
+   (unchanged by this round).
+
+## 12. What is not done
+
+- **No arm passes rule 9** (§5). Nothing is served.
+- **The release table could not test the edge cell as a cause**: no arm moved rides out of it on the 1 s bench (§3).
+- **E-H-keep has no full report** (only E-M, the chosen arm, has one) and **no H long turn to pair with** (3.8d did not run
+  one).
+- **E-tall has no cause labels** (it rode without the twin, as 3.8d's M-tall did); its falls are compared by time.
+- **The bench probes of E-M, E-H, E-braced, E-M-low, E-tall and the full reports' ride bundle were built from `a59150a8`'s
+  src, before `keep`**; `keep` adds lines that run only with `rollEdge=keep`, and E-M-keep's rows equal E-M's to tS 1.99.
+  The switch-off quick report and the byte check were built from the final code.
+- **How the Surfer Moves is not edited here** (§10 lists the edits).
+- **The water-physics advisor was not consulted**: no question about the water came up.
+
+## 13. Where everything is
+
+- **This folder** (`docs/research/stability/roll-edge/`): `BRIEF.md`; `REGISTRATION.md` (`b15a4208`; addendum 0 on
+  `ctl-M`; addendum 1 `5b679cad`, `keep`; addendum 2 `d968bcbd`, the chosen arm); this README; `edge-probe.ts` (3.8d's
+  `metres-probe.ts` with `rollEdge` in `RIDER_KEYS` and the `o` row's `edOn`, `edR`, `edM`, `edC`, `pM`); `tools/`:
+  `queue.py`, `full.sh`, `read-arm.sh` (every reader of one arm), `edge.py` (when the edge acted), `chain.py` (the
+  edge's chain, paired by ride), `three.py` (H paired over three runs, medians and means), `line3.py` (line 3 on every
+  ride), and 3.8d's `arms.py`, `mech.py` (reads the cut), `regs.py`, `same.py`, `samerows.py` (the new columns left out),
+  `compare.py`, `load.py`, `falls.py`, `one2.py`, `lines.py`, `paired.py`; `out/`: a copy of every reader's output.
+- **The code:** `src/physics/AttachedRider.ts` (`AttachedRiderOptions.rollEdge`; `edgeLean`; `ROLL_EDGE_ON`,
+  `ROLL_EDGE_LOW`, `ROLL_EDGE_BAND`; `edgeProbe`), the plumbing (`RideSession.ts`, `SurfZoneSimulation.ts`,
+  `SurfZoneRunner.ts`, `PhysicalMode.rollEdgeSwitch`, `main.ts`'s online pin, `scripts/stability-ride.ts`'s
+  `RIDER_KEYS`), and `src/physics/rollEdge.test.ts`.
+- **The raw rows** (`<scratch>/38e/`, `<scratch>` =
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
+  `runs/<run>/big_s{1,2,3}.jsonl` (+ `.log`, `rides.jsonl`, `report.md`) for `ctl-braced`, `ctl-M`, `E-M`, `E-H`,
+  `E-braced`, `E-M-low`, `E-M-keep`, `E-H-keep`, `E-tall`, `E-M-long`, `E-H-keep-long`; links to 3.8a's and 3.8d's runs
+  (`braced38a`, `today36z`, `M38d`, `H38d`, `Mb38d`, `braced-long38d`, `M-long38d`, `Mb-long38d`; read only);
+  `full-off/`, `full-E-M/`, `quick-off/` (the reports' rides, `rides.jsonl`, `report.md`), `*.out`, `full.log`; `bin/`
+  (`probe.mjs` from `a59150a8`, `probe2.mjs` from `5b679cad` for the `keep` arms, `stability-report.mjs` for the labels);
+  `rep/` (the reports' bundles from `a59150a8`'s src), `rep2/` (from the final code, the quick report); `bench.mjs`,
+  `byte.txt`; `jobs-*.txt`, `queue-*.log`; `explore/` (the registration's explorers and outputs); `out/`.
+- **Recompute:** `cd <scratch>/38e; <tools>/read-arm.sh E-M '&leanMetres=moment&rollEdge=on'` (each arm with its own
+  address); `python3 -I <tools>/chain.py runs/E-H runs/H38d`; `python3 -I <tools>/three.py runs/E-M-long runs/M-long38d
+  runs/braced-long38d`; `python3 -I <tools>/line3.py full-E-M <old scratch>/38a/full-on <worktree>/docs/research/stability/baseline-full.json`.
