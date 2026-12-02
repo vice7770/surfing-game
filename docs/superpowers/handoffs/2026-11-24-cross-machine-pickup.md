@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
-- **Status, 2026-12-02, about 13:35 UTC (the wave track): look round 1 running.**
+- **Status, 2026-12-02, about 15:40 UTC (the wave track): look round 1 paused on his word.**
   - **Films:** the coordinator filmed the Thrown lip choice (main `69d84f85`) for him with the dev recorder's watch mode, from a
     raised camera and from the front. A local patch, not committed, lets the recorder take the Waves choice and aim at the thrown
     sheet. No ride film: main's surfer falls within 0.6–1.4 s from the pool's face and trough starts.
@@ -32,6 +32,11 @@
       switch off; the cost; before-and-after films from three cameras; and F's two test stills.
     - **The film tool:** the dev recorder's filming patch is committed there as a dev feature (`4619499b`).
     - **Not merged:** no merge into main without his word.
+  - **Paused on his word (15:37 UTC):** "suspend all of them, is it possible to return to them where they were stopped".
+    - The round's last test part (vitest `src/wave`, 63 min in) and the surfer's 3.8k (its queue, both full reports and their
+      probes) are stopped with SIGSTOP, not killed. They continue where they stopped when he says so.
+    - The round's films, probes and byte checks were done before the pause.
+    - A restart of the computer would lose the paused jobs.
   - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
 - **Status, 2026-12-02, about 14:43 UTC (the surfer track): "Physics decides"; 3.8k running; 3.8l queued.**
   - **His ruling (about 14:40 UTC):** "Physics decides." Where the board crawls (below about 2–3 m/s, where a real shortboard
