@@ -3,7 +3,17 @@
 *Claude coordinator (Opus 5.5), surfer and wave tracks.*
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
-- One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
+  There are no PRs.
+- **Status, 2026-12-02, about 20:50 UTC (the wave track): look round 1 merged into main on his word; served for his play.**
+  - **His word (about 20:43 UTC):** "Yes, merge it", to "Merge look round 1 into main, with the smooth lip off by default?"
+  - **Merged:** main `62510505`, a fast-forward from `69d84f85`, checked with `ls-remote`. Its code is the tested code
+    (`3ce80a16`); the later commits are records. The switch stays off by default and pinned off online.
+  - **Served for his play** on port 5192 (`breakline-lip-smooth`: the `claude/lip-smooth` worktree, main's code):
+    `http://localhost:5192/?thrownSheet=smooth`, then the Wave Pool with Waves: Thrown lip.
+  - **His question (about 20:44 UTC):** "anything to test and play?" The surfer session was asked to serve its feel ride.
+  - **Still his:** steadying the tube's slices (the fold bar), the dark wedge's cause, and his ride of the strike.
+  - **Records:** the onboarding on `claude/lip-smooth` `6170d49d`.
 - **Status, 2026-12-02, about 19:50 UTC (the wave track): look round 1 fully checked; rule 1 complete; the merge is his word.**
   - **`src/wave` passed** after the resume: 110 test files passed and 37 skipped, 1 310 tests passed. It ran 14:34–19:46 UTC,
     including the 3 h 24 min pause, and nothing timed out. The whole suite: 369 files passed and 37 skipped of 406, and the
