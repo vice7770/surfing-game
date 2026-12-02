@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
-- **Status, 2026-12-02, about 08:05 UTC (the surfer track): 3.8h reviewed; his answer needed before the next round.**
+- **Status, 2026-12-02, about 08:04 UTC (the surfer track): 3.8h reviewed; his answer needed before the next round.**
   - **3.8h is reviewed: a measurement, no design, nothing served, the controls clean.**
     - The evidence is `claude/after-turn` `a8ea4116`. My review is its README §16 (`ef511c45`; times `b9976629`), with my
       readers in `review/`. The consult-log entry is `claude/the-record` `dc61e3a9`.
