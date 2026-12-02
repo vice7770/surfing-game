@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
-- **Status, 2026-12-02, about 12:50 UTC (the wave track): his first look at the Thrown lip, and his plan.**
+- **Status, 2026-12-02, about 13:05 UTC (the wave track): his first look at the Thrown lip, his plan, and the look consult.**
   - **Films:** the coordinator filmed the Thrown lip choice (main `69d84f85`) for him with the dev recorder's watch mode, from a
     raised camera and from the front. A local patch, not committed, lets the recorder take the Waves choice and aim at the thrown
     sheet. No ride film: main's surfer falls within 0.6–1.4 s from the pool's face and trough starts.
@@ -14,9 +14,18 @@
     1. Now: a stable, good-looking tube in the Wave Pool.
     2. Later, his call when: the Canyon's reef section tubes through a tube function driven by the beach's conditions, so the
        tubes differ from wave to wave.
-  - **Running:** the water-physics advisor (opus, high) on why the lip looks rough: each defect's cause, the fixes, their payoff,
-    cost and rule risk, and one first round. No build starts before his choice.
-  - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`.
+  - **The look consult** (water-physics advisor, opus, high; `claude/thrown-lip` `0ca9d978`,
+    `docs/research/thrown-lip/look/README.md`):
+    - **The causes:** the rows pleat, because two rows can leave one step from one point, 4.5 cm apart, and every row is a vertex.
+      The cut stands the root's front up as a box. Old joins make long flat panels.
+    - **Its first round:** A + B + C behind `?thrownSheet=smooth`, with bars of folds ≤ 2 % (today 11.1 %), row turn-backs ≤ 2 %
+      (17.2 %), slivers ≤ 5 % (20 %) and no joins over 1 m (5.3 %). The ledger stays exact and rule 1 holds.
+    - **Later:** D (the slab's drawn thickness, his call), F (the sea's lace: two test stills first), E and G (the spray round).
+    - **The Canyon step:** a library of release tables picked by each wave's ξ, h0 and depth, after his word on the two
+      2026-10-23 records and sourced bowl cases.
+    - **The coordinator's check:** the cited code read; the probe rebuilt byte-identical, and every number reproduced.
+  - **Waiting:** his go for the first look round. No build starts before it.
+  - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`.
 - **Status, 2026-12-02, about 11:27 UTC (the surfer track): the braced baseline has landed.**
   - **`claude/braced-baseline` `d5331fba`:** the stability report's default build is `&cueLater=on&plantFloor=6&legTwist=braced`.
     The new `baseline-full.json` is 227 of 227 rides identical on every field to 3.8a's braced full report, and
