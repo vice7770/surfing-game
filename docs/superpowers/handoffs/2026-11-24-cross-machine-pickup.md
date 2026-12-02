@@ -4,6 +4,18 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-02, about 00:25 UTC (the wave track): the thrown lip as a pool Waves option, for main.**
+  - **His word:** "from the wave stand point, is it possible for you to work overnight and merge that work into a main. Add that wave
+    as a option in the pools option for waves".
+  - **Running overnight:** one builder (Opus, high) from `docs/research/thrown-lip/BRIEF-option.md` (`claude/thrown-lip` `0160f496`).
+    It builds:
+    - a third Waves choice beside 'training' and 'barrel', not run online;
+    - the drawn thrown sheet, white only where a row lands;
+    - the rider's strike, with the intercepted water as the struck mass;
+    - the one-water landing fix;
+    - the seatbelts in full, the full suite included.
+  - **The merge:** after my checks, a fast-forward of main (`1a29a6c7`, an ancestor of the branch) to the branch, pushed. `gh` is not
+    installed, so there is no PR. If the push to main is refused, it waits for him.
 - **Status, 2026-12-02, about 00:20 UTC (the surfer track).**
   - **He went to bed at about 00:15 UTC** and asked whether any decision was needed. I said no. His four open rulings
     wait for the morning (the ankle by height, the 0.25 s reading, braced as a default, the damping's size).

@@ -63,6 +63,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        gentle face runs ahead of the case's (a 0.52 m seam with no rows, 0.74 m with them), and the water advisor found no design within
        rules 2 and 11. Today's swept barrel stays. The parts (the release table, the readers, the exact ledger) stay on
        `claude/thrown-lip`, not merged; porting the exact ledger to today's lip is a later round, his call.
+     - **Then his word to merge** (2026-12-02, about 00:20 UTC): "from the wave stand point, is it possible for you to work overnight
+       and merge that work into a main. Add that wave as a option in the pools option for waves". So the thrown lip becomes a third
+       Waves choice for the Wave Pool, offline only, to ride and judge. The merge into main is gated on rule 1's seatbelts, not on T6's
+       bars.
 
 ## Surfer track — where it actually is
 
