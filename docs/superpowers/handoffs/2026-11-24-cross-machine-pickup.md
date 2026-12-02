@@ -4,6 +4,16 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 11:28 UTC (the surfer track): the braced baseline has landed.**
+  - **`claude/braced-baseline` `d5331fba`:** the stability report's default build is `&cueLater=on&plantFloor=6&legTwist=braced`.
+    The new `baseline-full.json` is 227 of 227 rides identical on every field to 3.8a's braced full report, and
+    `baseline-quick.json` is 26 of 26 identical to its test-wave rides. The README's §12 records the move. The old baseline
+    is kept as `baseline-*-2026-11-25.json`.
+  - **Groups now:** tw-catch 11, tw-ride 13, Medium 16 (his way 2), Big 52; 61 rides last (the old normal: 11, 13, 14, 77;
+    37).
+  - **Both builders were sent the commit:** 3.8j merges it before its full report; 3.8i may, since its reading is the same.
+  - **The next surfer round starts from `claude/braced-baseline`** (or merges it).
+  - **How the Surfer Moves is at version 32,** republished to the same page: braced is normal, rule 12, 3.8j running.
 - **Status, 2026-12-02, about 10:00 UTC (the surfer track): his words for the way out (rule 12); 3.8j running beside 3.8i.**
   - **His words (about 09:56 UTC), rule 12 in the handoff (`ab20d230`):** through the way out of a turn he stays low and
     compressed, knees bent, the weight centred; while the board planes, the standing legs stay elevated and mostly dry.

@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 31, 2026-12-02: his ruling (the surfer should stay up
+     Function lines are from claude/turn-entry a1f22e33. Version 32, 2026-12-02: his ruling "braced is normal" (new designs
+     are tested against the braced legs; the stability baseline is theirs; the recent versions still miss rule 9 against
+     them) and his rule 12 (the way out of a turn stays low in Compress, the weight centred; the legs stay mostly dry while
+     the board planes; 3.8j running); version 31, 2026-12-02: his ruling (the surfer should stay up
      after a long full turn into the flat bottom of the wave); 3.8i running; version 30, 2026-12-02: the water-physics advisor on 3.8h (the
      tuck's legs meet water a real surfer's would not, because the standing legs do not see the board's dry hollow; the
      slowing board's extra drag is real, the planing hump); version 29, 2026-12-02: 3.8h (after a 2 s turn the board runs on
@@ -542,9 +545,9 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         </div>
       </div>
 
-      <div class="note">The braced legs' switches act here and stay off unless asked.
+      <div class="note">The braced legs are the normal now (your ruling, 2 December): every new design is tested against them, and the stability report's baseline is theirs. In the code they are still a switch, and your address carries it (<code>&amp;legTwist=braced</code>). The other switches here stay off unless asked.
         <ul>
-          <li><code>?legTwist=braced</code> (3.8a, on <code>claude/lower-stance</code>): the planted, bent legs resist the hips' twist, passively, more the deeper the stance. The twist's stiffness is about 32, 55 and 109 N·m/rad, and its damping 6.5, 13.6 and 29.7 N·m·s/rad, standing tall, in Compress and in the tuck. You rode it: "more stable, no wobble".
+          <li><b>The normal since 2 December.</b> <code>?legTwist=braced</code> (3.8a, on <code>claude/lower-stance</code>): the planted, bent legs resist the hips' twist, passively, more the deeper the stance. The twist's stiffness is about 32, 55 and 109 N·m/rad, and its damping 6.5, 13.6 and 29.7 N·m·s/rad, standing tall, in Compress and in the tuck. You rode it: "more stable, no wobble".
             <ul>
               <li><b>3.8f: its few extra falls are real, not luck</b> (they hold with the ankle's gain 1 % up or down and with your press one frame earlier or later), <b>and small.</b> Two are your-way rides on Medium at the slow end. Held to 8 s, every your-way ride there rolls over once the board slows to 1–3 m/s, today too; the braced legs start that roll about 0.27 s sooner. The third is a tall turn on a big wave that today barely survives: after you let go, the braced twist holds the board on its rail. The damping's size (<code>?legTwistDamp</code>) moves none of them.</li>
             </ul>
@@ -933,7 +936,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
       <ul>
         <li><b>The board does not climb.</b> After a 2 s turn it is at the bottom of the wave, going along it, where the water is almost flat. Nothing pushes it there.</li>
         <li><b>It loses about 3 m/s in the half second after you let go:</b> to the board's own drag, to the water on the surfer's low body, and to his body moving forward on the slowing board. With his body kept dry, as a test only, the board kept about 0.5 m/s more and every fall stayed.</li>
-        <li><b>The water-physics advisor checked both drags.</b> The board's extra drag as it slows is real: real boards drag more as they slow toward about 3 m/s. The water on the low body is mostly not real. In the game, the tuck's legs touch the water (about 215 N; Compress about 40 N), because the standing legs do not see the dry hollow behind a planing board. A real surfer's legs stay dry there; only a trailing hand touches. A fix exists (the board's dry hollow for the standing legs, with an air path at the tail), but it changes the default physics, so it is your call.</li>
+        <li><b>The water-physics advisor checked both drags.</b> The board's extra drag as it slows is real: real boards drag more as they slow toward about 3 m/s. The water on the low body is mostly not real. In the game, the tuck's legs touch the water (about 215 N; Compress about 40 N), because the standing legs do not see the dry hollow behind a planing board. A real surfer's legs stay dry there; only a trailing hand touches. A fix exists (the board's dry hollow for the standing legs, with an air path at the tail). You asked for it (2 December): 3.8j is building it behind a switch.</li>
         <li><b>He falls because he is still leaning when the board gets slow.</b> At 4 m/s he still leans about 19° into the turn. Then the turn stops, and board and body roll over together about 0.4 s later. When the board gets slow with him nearly upright, he mostly stays up (8 of 10).</li>
         <li><b>The balance does not see this coming:</b> a quarter of a second ahead, its picture of the slow board is 13–17° short of the roll-over.</li>
         <li>On the turns that survive the 2 s turn itself, it falls after you let go 21 times in 33. A 1 s turn on the same waves falls twice.</li>
@@ -1126,14 +1129,15 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         </ul></dd>
         <dt>What is open</dt>
         <dd><ul>
-          <li><b>The main line is now the physics.</b> 3.8a found why a lower stance fell more in a turn: the hips' twist had too little damping. Its braced legs (<code>?legTwist=braced</code>) make the lower stance the stable one. You rode them: "more stable, no wobble".</li>
+          <li><b>The main line is now the physics.</b> 3.8a found why a lower stance fell more in a turn: the hips' twist had too little damping. Its braced legs (<code>?legTwist=braced</code>) make the lower stance the stable one. You rode them: "more stable, no wobble". Since 2 December they are the normal every new design is tested against.</li>
+          <li><b>Against the braced legs, the recent versions still miss your rule 9.</b> For example 3.8g's look-ahead loses 6 rides that the braced legs keep (5 of them in Crouch, 1 in Compress) and adds one fall on the big waves. Nothing that failed before passes now.</li>
           <li><b>3.8b designed the balance for the braced legs.</b> Compress turns about 5° further, but falls a little more. No version passes your rule 9.</li>
           <li><b>3.8c found why the deep stance turns less:</b> it leans the same angle as standing tall, so its weight goes fewer metres over the rail, and it has no drop left (see "What goes wrong in Compress and Crouch", 3.8c). No change to the body alone closes it.</li>
           <li><b>3.8d tested the lean in metres</b> (option F). The low stances turn further, then fall more after you let go, because the board ends the turn too far over on its rail.</li>
           <li><b>3.8e put a limit on the lean while you hold the stick</b>, to stop the board before that point. On a 1 s turn it acts too late, because the board answers about a quarter of a second after the lean. On a 2 s turn it holds the board.</li>
           <li><b>3.8f checked the braced legs' few extra falls.</b> They are real and small: a slow-end roll-over that today also has, a little sooner, and one tall turn that today barely survives.</li>
           <li><b>3.8g acted a quarter of a second ahead.</b> It comes in time, and after a 1 s turn the board kept off its edge falls about half as often. But it cannot tell which turns need it, and on a 2 s turn it turns less.</li>
-          <li><b>3.8h measured the slow end after a 2 s turn.</b> The board runs on along the flat bottom of the wave and slows, and he falls when he is still leaning. You ruled (2 December): he should stay up. <b>Running: 3.8i,</b> the way out of a long turn: ways to bring him up before the board slows, acting only after you let go (the lean's pace, the hips' twist, your own trim forward, the board's dry hollow), then a search if none works. Also yours: whether the standing legs should stay dry over the board's hollow (worth about 0.5 m/s after a long tuck turn; no change in the falls).</li>
+          <li><b>3.8h measured the slow end after a 2 s turn.</b> The board runs on along the flat bottom of the wave and slows, and he falls when he is still leaning. You ruled (2 December): he should stay up. <b>Running: 3.8i,</b> the way out of a long turn: ways to bring him up before the board slows, acting only after you let go (the lean's pace, the hips' twist, your own trim forward, the board's dry hollow), then a search if none works. You also said (2 December) that on the way out he stays low in Compress, knees bent, his weight centred, and that his legs stay mostly dry while the board planes. <b>Running beside it: 3.8j,</b> the dry legs: the board's dry air pocket extended to the tail of a fast, nearly flat board, behind a switch.</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
         </ul></dd>
