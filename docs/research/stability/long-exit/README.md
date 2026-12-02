@@ -256,14 +256,43 @@ tS 6.0. H at REL: the heading turned toward the steer from tS 1.0 to the release
   lean asked (past zero) with the hips toward the turn. Where the board is already turned 45–70° and slowing, none does.**
   That is the same line 3.8h drew with the heading half a second after the release (every turn at 60° or more fell).
 
-## 6. The full report *(pending)*
+## 6. The full report: E-twist-drop's (it helps none)
 
-E-twist-drop's (the arm first by the registered order; it helps none), `stability-report.mjs --mode full` from this round's
-bundles with `--ride-bundle exit-probe.mjs` (v2, `PROBE=off`, `KNOBS=exitTwist=2`) and `--extra
-'&cueLater=on&plantFloor=6&legTwist=braced'` given explicitly; lines 3 and 4 read against 3.8a's braced full report first (the
-new normal; the coordinator's braced baseline `claude/braced-baseline` `d5331fba` is 227 of 227 identical to it) and against
-the old normal (`baseline-full.json`) beside, with 3.8g's `full4.py`. Run in one-process pieces (`--only`), read whole with
-`--reuse`.
+*`stability-report.mjs --mode full` from this round's bundles (`rep2`, `9a35efe9`'s src) with `--ride-bundle
+exit-probe-v2.mjs` (`PROBE=off`, `KNOBS=exitTwist=2`) and `--extra '&cueLater=on&plantFloor=6&legTwist=braced'` given
+explicitly; run in one-process pieces (`--only`, 13:17–13:58 UTC) and read whole (`--reuse`). The 1 s turn: the exit acts from
+tS 2.0. Against braced first: 3.8a's braced full report (`<old scratch>/38a/full-on/`, read only), which the coordinator's new
+braced baseline (`claude/braced-baseline` `d5331fba`) equals on 227 of 227 rides; the old normal (`baseline-full.json`) beside.
+`tools/full4.py`, `tools/regs.py`, `tools/same_nosteer.py`; `out/full4-twdrop.out`, `out/regs-twdrop.out`,
+`out/full-twdrop.out`, `out/full-twdrop-vsbraced.out`, `out/twdrop-vs-braced.out`, `out/twdrop-nosteer.out`.*
+
+- **The control:** every ride with no steer (41: his way, the straights, the twins) is identical to braced's in every field,
+  and so is every turn that comes off by tS 2.0 (42 of 42): the exit acts only after the release.
+- **Line 4 (balance falls by group): against braced met; against the old normal missed on Medium by braced's own two his-way
+  rides** (15 against 14; without braced's own, 13).
+
+  | group | old normal | braced | E-twist-drop |
+  | --- | --- | --- | --- |
+  | tw-catch | 11 | 11 | 11 |
+  | tw-ride | 13 | 13 | 12 |
+  | med | 14 | 16 | 15 |
+  | big | 77 | 52 | 50 |
+  | … big tall / Compress / Crouch / Snap / his way | 15 / 19 / 20 / 22 / 1 | 13 / 9 / 6 / 23 / 1 | 13 / **7** / 6 / 23 / 1 |
+
+- **Line 3:** against braced, no ride braced keeps is lost; against the old normal, three lost, all braced's own
+  (`big:s3:w6:none:left`, `med:s1:w6:hisway`, `med:s2:w11:hisway`).
+- **Four rides braced loses now last** (`big:s3:w6:compress:left`, `big:s3:w13:compress:right`, `med:s3:w6:none:right`,
+  `tw-ride:none:left`).
+- **But against braced by the report's own rule it has 20 regressions** (12 improvements): **13 Snap turns fall 0.3–1.7 s
+  sooner** (`big:s3:w13:snap:right` 4.30 → 2.63 s, `big:s1:w9:snap:right` 3.65 → 2.18 s, …), and `big:s2:w10:compress:left`
+  (3.77 → 2.70 s), `tw-catch:compress:right` (4.28 → 3.65), `big:s2:w10:crouch:left` (3.70 → 3.40), `med:s2:w2:none:right`
+  (4.47 → 4.15) fall sooner, and three lowest reserves drop by more than 0.1. Against the old normal, 19 regression lines: braced's
+  16 and three of its own, all Snap.
+- **So E-twist-drop is a trade, not a fix:** the hips let go for 0.3 s after the stick comes back help the Compress and tall
+  exits a little (Big Compress 9 → 7, four rides saved, none lost) and badly hurt Snap's: the same count of Snap falls comes
+  much sooner. My reading, not measured here: Snap's turn is the twist's own (`AttachedRider.snapAim`: the shoulders lead
+  and the hips take the board round through the feet), so letting the hips go after the stick comes back takes that away.
+  It is a diagnostic; it is not offered. *(It helped none of the long turn's slow ends.)*
 
 ## 7. The controls
 
@@ -374,7 +403,8 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
    drop of the lean (past zero) with the hips toward the turn keeps him up. Under rule 10 a plan may shape the lean and the
    twist; it would not touch the slow end, and 3.6x's lesson (one plan per side does not transfer) applies.
 3. **E-twist-drop** (the hips let go for 0.3 s after the release): two Compress falls at speed fewer on the long turn, no slow
-   end saved. *(Its full report: §6.)*
+   end saved; on the full report Big Compress 9 → 7 and no ride braced keeps lost, but 13 Snap turns fall 0.3–1.7 s sooner
+   (20 regressions against braced). A design round on the hips after the release would have to leave Snap's twist alone.
 4. His rulings still open, unchanged: the ankle by height, the 0.25 s reading, the damping's size; the deck hollow's default
    (3.8j).
 
