@@ -307,3 +307,70 @@ You can try it with `?thrownSheet=smooth` on the Thrown lip.
 - The suite's `src/wave` part: paused before it finished (above).
 - The page's sheet build was not timed in the browser.
 - D, E, F's fix, G, the tube's size and the seam: not touched, as the brief says.
+
+## The coordinator's check of round 1 (Claude Opus 5.5, 2026-12-02, about 15:45 UTC)
+
+He paused every heavy process at 15:37 UTC, so I started no runs. This check reads three things: the code, the saved runs in
+[runs/](runs/), and the films' stills. My own re-runs of the probes and the byte check wait for his word to resume.
+
+**The switch's wiring (code read):**
+- `thrownSheetSwitch()` is read only for the pool's Barrel settings.
+- `tubeFaceWith` adds `thrownSheet` only where `thrownLipOn`, and `THROWN_LIP_CHOICE` does not set it.
+- The online pins clear it, beside `thrownLip`.
+- `ThrownLip`'s parts are all off without it, and `cutJet`'s `round` defaults to false.
+
+**Rule 1 so far:**
+- `runs/bytes.txt`: the six pairs hash the same, base `0ca9d978` against `3ce80a16`. The pairs are the Canyon, the default pool,
+  the Barrel at 1.8 m and 1.5 m, and the Thrown lip with the switch off at both sizes.
+- The four finished suite parts ran after the last code change. The code is from 14:12 UTC, the parts ran 14:26–14:34 UTC, and
+  `155df74a` changes no code.
+- The `src/wave` part is paused, so rule 1 is not complete. Nothing merges before it passes.
+
+**The bars (`runs/sheet-*.txt`):**
+
+| Measure | Today | With the switch | Bar |
+|---|---|---|---|
+| Folds | 11.1 % | 2.5 % | 2 %: missed |
+| Row turn-backs (all rows) | 17.2 % | 0.9 % | 2 %: met |
+| Slivers | 20.0 % | 0.7 % | 5 %: met |
+| Triangles per frame | 264 | 79 | (none) |
+
+- **The joins over 1 m:** I read the advisor's probe. `ib = b[ra] ?? b[rb]` compares two different rows when station b lacks
+  a's first row, but the sheet only joins equal rows. The builder is right: no drawn join is over 1 m.
+
+**The ledger (`runs/choice-big-on.txt`):**
+- 0 starved, 0 clamps, 0 unplaced.
+- The worst water error is 1.53e-15 m³, and the worst momentum error 1.63e-15 m⁴/s.
+- 0 of 49 397 landings added energy, and none landed on a drawn surface under the sea.
+
+**The strike (`runs/choice-strike-*.txt`), with the switch on against off:**
+
+| Measure | Off | On |
+|---|---|---|
+| Strikes | 14 997 | 6 626 |
+| Median impulse | 6.0 N·s | 14.2 N·s |
+| Struck mass | 2.7 kg | 7.9 kg |
+| Δv on the still 23 kg torso, median (5–95 %) | 0.26 m/s (0.01–0.80) | 0.62 m/s (0.14–1.43) |
+| Total momentum changed | 106 732 N·s | 104 557 N·s (−2.0 %) |
+| Pairing, worst | 1.06e-17 | 1.35e-17 |
+
+This changes what the rider feels: fewer, bigger hits for the same total. His ride decides.
+
+**The films** (the contact sheets, plus full-resolution crops of front 3 s and raised 9 s):
+- The twisted zig-zag strips and the fine stripes inside the dark areas are gone, and the low camera's top is a little rounder.
+- **A large dark navy wedge remains** on the now-smooth sheet in the raised and front views. So the pleats were not its only
+  cause: from these angles, the sheet's own shading draws it dark. That wedge is now the main visible defect, and its cause is
+  not found yet.
+- **F:** in the builder's stills, Foam simple removes the cellular lace and Caustics off does not. The lace is the foam pattern
+  (`foamPattern.ts`).
+
+**Not checked:**
+- My own re-runs (paused on his word).
+- The page's build cost.
+- The Classic pair.
+
+**My summary for him:**
+- The numbers moved a lot. The look moved only a little: the strips and stripes went, and the dark wedge stayed.
+- The fold bar misses by 0.5 points, from the root's sideways jumps. Fixing that means steadying the drawn tube's slices,
+  which is his scope call.
+- The next most useful step is to find why the smooth sheet draws dark.
