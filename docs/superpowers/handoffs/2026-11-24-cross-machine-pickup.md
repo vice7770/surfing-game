@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 21:22 UTC (the surfer track): his ride of the dry legs; 3.8l reviewed; 3.8m started.**
+  - **His ride** (port 5193, both builds, about 21:10 UTC): "I playe them both The dry legs looks good. but the agility
+    turn still an issue." Then: "the surfer still keeps his back straight instead of leaning inside to cut the wave".
+    - **Put to him:** whether the dry legs become normal (rule 12). If yes, they become the base for new designs, the
+      stability baseline moves to them, and online rooms need their pin lifted.
+    - Port 5193 stays up.
+  - **3.8l reviewed** (`claude/pitch-ledger` `426bdc0e`, README §15): reproduced with my own readers.
+    - Upright at 6–13 m/s, the board's trim is the hull law's at the stance middle, inside the real band.
+    - It runs above the band rolled hard after a turn (+1.1–1.7°) and below about 5 m/s.
+    - Its what-ifs: W1s (the tail's water column while he stands) keeps 0.25 m/s after a long turn, at a cost in turn and
+      falls. W2 (the tilted bottom's wetting) turns 7–20° further, with more falls.
+    - Nothing changes in the game.
+  - **3.8m started** (about 21:20 UTC): the tilted board's grip, the lever that would let him lean inside.
+    - The water-physics advisor goes first: read-only, at most 2 game processes, and fewer than 7 machine-wide while he
+      plays.
+    - A build behind a switch follows its answer, gated to the standing rider and judged by rule 9 and by how far he
+      leans in.
+  - **Records:** the consult log `698eda34`; How the Surfer Moves version 37 (`76b01231`).
 - **Status, 2026-12-02, about 20:57 UTC (the surfer track): the dry legs served for his feel ride; 3.8k reviewed and dropped.**
   - **Served for his feel ride** (his question, about 20:44 UTC, relayed by the orchestration session: "anything to test
     and play?"). Port 5193 runs `claude/dry-legs` `09213553` (dev server `breakline-dry-legs`). It does not pass rule 9
