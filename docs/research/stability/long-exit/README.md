@@ -1,12 +1,34 @@
 # 3.8i: the way out of a long turn
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-02, from 09:32 UTC (times below are UTC). Branch `claude/long-exit`, from the
+*Builder: Claude Opus 5.5, high effort, 2026-12-02, 09:32–14:05 UTC (times below are UTC; part 1's runs 09:48–11:58, part
+2's 11:59–13:32, the full reports 11:49–13:58). Branch `claude/long-exit`, from the
 brief `5727d9af` (on `claude/after-turn` `fa4e516e`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`38777cca`, pushed
 09:54 before any arm ran; amendment 1 `da8bd75c`, 10:02, his rule 12, before any arm's row was read; amendment 2 `4c9ab68c`,
 committed 11:19 and on the remote 11:28, part 2's details, before any search ran).*
 
-**Status: work in progress (part 1 running).** This file is filled in as the arms finish; the sections marked *(pending)*
-are not yet measured.
+**Status: done; no design, nothing served.** Every arm is a probe-only knob or drive option, identity by default and read by
+no address.
+
+**The answer, in eight lines.**
+- **No change to the way out alone keeps Compress up at the slow end** (part 1, §4). Seven exits that act only after the
+  release (the lean's pace ×2 and ×4, the hips' twist held, let go or aimed at the body's own, his weight centred, the deck's dry
+  hollow) leave `bl`'s six Compress slow-end falls at 6–7 (C-slow) and Crouch's at 6–7.
+- **Asked up faster, the body comes down sooner, then stays at 11–17°** as the board slows; the run-on shrinks 3–4°, the turn
+  dies sooner, and the tuck reaches 4 m/s leaning in further (§4.3).
+- **Upright at 4 m/s is not enough** (§4.4): under every arm, each slow end that reaches 4 m/s nearly upright still goes over
+  0.4–1.3 s later, board and body together, on a board crawling at 0.5–3.9 m/s (mostly under 2): 3.8f's slow-end roll-over.
+- **His weight already sits 4 cm ahead of the feet's middle after a long turn** (§4.2), so centring it means trimming back; the
+  trim moves it 0.3 cm in its half second, and changes nothing.
+- **The dry hollow halves the tuck's water** (−39 against −93 N), keeps 0.2–0.3 m/s and gets the slowing turns upright; every
+  slow end still falls, about 0.2 s later.
+- **An exit search within the body's limits** (part 2, §5; 4,800 rides; every restore exact; every best replayed fresh and
+  identical) **finds no way out on the four turns that had turned 45–70° along the flat foot by the release** (0 of 3,200), and
+  finds one on the two that had barely turned (4.6° and 27°): a fast drop of the lean asked past zero with the hips toward the
+  turn (607 and 411 of 800 last; their lasting plans share a direction, cosine +0.52, not one plan).
+- **Letting the hips go for 0.3 s after the release (E-twist-drop)** cuts the run-on 3.5° and saves two Compress falls at speed;
+  on the full report Big Compress 9 → 7 with nothing braced keeps lost, but 13 Snap turns fall 0.3–1.7 s sooner (§6).
+- **So the slow end after a long turn is the crawling board's, not the way out's**: what is left is keeping the board fast
+  there, or a balance that holds a crawling board (§12).
 
 ## 1. The question
 
@@ -303,10 +325,12 @@ braced baseline (`claude/braced-baseline` `d5331fba`) equals on 227 of 227 rides
 | Each exit arm's rows before the release (`tools/same_pre.py`) | 98,300 of 98,300 rows and 162 of 162 rides for each of the six exit arms; the first difference on every ride that differs at tS 3.0 (`out/pre-*.out`) |
 | The switch-off quick report, `38777cca`'s two bundles, `--mode quick --jobs 2` (09:48:52–10:15:24 UTC, 26.5 min) | "Exit 0", 0 regressions, **26 of 26** ride lines identical to `baseline-quick.json` (`out/same-quick-off.out`) |
 | The switch-off full report, `9a35efe9`'s bundles (the final src), the old normal build (as `baseline-full.json`), run in one-process pieces (`--only`, 11:49–13:37 UTC) and read whole (`--reuse`) | "Exit 0", 0 regressions, **227 of 227** ride lines identical to `baseline-full.json` and its **26** test-wave lines to `baseline-quick.json` (the quick report on the final src) (`out/same-full-off.out`, `out/full-off.out`) |
-| `tsc -b` | clean (09:47 UTC on `38777cca`'s src; 10:02 on `9a35efe9`'s) |
-| The gain lock and the touched suites, by path | 100 of 100 in 10 files at 09:47 (`exitKnobs` 5, `bodyWater`, `stabilityGains`, `plannedTurn`, `predictiveBalance`, `edgeAhead`, `lowerStance`, `ankleLever`, `rollEdge`, `threeFlow`; `out/vitest-1.out`); after the part 2 hook, `exitKnobs` (6), `plannedTurn`, the gain lock, `threeFlow`, `predictiveBalance`, `bodyWater`: 79 of 79 (`out/vitest-2.out`) |
+| `tsc -b` | clean (09:47 UTC on `38777cca`'s src; 10:02 and 14:01 on `9a35efe9`'s, the final src; `out/tsc-final.out`) |
+| The gain lock and the touched suites, by path | 100 of 100 in 10 files at 09:47 (`exitKnobs` 5, `bodyWater`, `stabilityGains`, `plannedTurn`, `predictiveBalance`, `edgeAhead`, `lowerStance`, `ankleLever`, `rollEdge`, `threeFlow`; `out/vitest-1.out`); after the part 2 hook, `exitKnobs` (6), `plannedTurn`, the gain lock, `threeFlow`, `predictiveBalance`, `bodyWater`: 79 of 79 (`out/vitest-2.out`); on the final src at 14:01, the same ten files: 101 of 101 (`out/vitest-final.out`) |
 | `SurfZoneSimulation.test.ts`, in the background with a 4 h watchdog | **107 of 107 passed** in 6,799 s (**113.3 min**, 09:55:33–11:48:52 UTC), on the src it loaded at 09:55 (`38777cca`'s; the part 2 hook's edit came at 09:56) (`out/szs-vitest.out`) |
 | Part 2's machinery (the smoke) | the control equal to `bl`'s ride; the restore exact (above) |
+| Part 2's searches and replays | every first-generation control equal to `bl`'s ride on the shared fields (406, 468, 568, 640, 448, 600 rows), every restored control identical to the first (24 of 24 on each of 6 processes), no restored value missing; every best plan's fresh replay identical to its search ride (6 of 6), the replays' controls equal to `bl`'s rides (`out/part2-ident-*.out`, `out/part2-replay.out`) |
+| E-twist-drop's full report | the 41 rides with no steer identical to braced's in every field; the 42 turns off by tS 2.0 identical (`out/twdrop-nosteer.out`) |
 
 ## 8. Prior attempts, and what is new here
 
@@ -344,6 +368,7 @@ braced baseline (`claude/braced-baseline` `d5331fba`) equals on 227 of 227 rides
 | E-centre | 6 (5–6), 6 (5–6), 20 (19–22), 11 (10–12); vS −0.1 to +0.3 | 6, 6, 21, 11; +0.01 | held; its trims came out backward (§4.2), which the prediction did not foresee |
 | E-hollow | 6 (5–7), 6 (5–7), 20 (18–23), 11 (9–13); entry ±4°; run-on ±4°; vS 0 to +0.5; H by 3.0 0 to +3° | 6, 6, 21, 12; deep entry −4.9°; −2.8° / +2.4°; +0.23 / +0.26; −0.11° (paired median; up to 8–14° on single rides) | held but the entry (just past ±4°) |
 | overall | no arm reaches C-slow ≤ 1 (about 90 %); part 2 runs | none did; part 2 runs | held |
+| part 2 (amendment 2) | an exit exists on 2–4 of 6, not on `s1:w6:compress:left` and likely not on `s1:w11:compress:left`; where one exists it lowers the lean before 4 m/s (under 10°); no single shape recurs (cosines under 0.5) | exists on 2 of 6 (`s3:w6`, `s3:w7`), not on `s1:w6` left or `s1:w11` left; `s3:w6`'s best never reaches 4 m/s, `s3:w7`'s at 15°; lasting medians' cosine +0.52, the bests' −0.07 | the count and the two named cases **held**; "under 10°" refuted on `s3:w7`; the shape: the lasting directions share more than predicted |
 
 **The prediction that failed most:** I expected the faster lean return to bring the body up before the slow speed and save
 one or two Compress slow ends (`s1:w6:compress:right`). The body does come down sooner at first, but it stays at 11–17° as
@@ -378,7 +403,8 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
    - Bringing his lean back 2 or 4 times faster: his body comes down sooner at first, then stays at 11–17° as the board slows.
      No fall saved.
    - His hips: letting them go for 0.3 s cuts the board's run-on by 3.5° and saves two Compress falls at speed, but no slow
-     end. Holding them still makes the slow ends come sooner.
+     end. Holding them still makes the slow ends come sooner. On the 1 s turns of the full report, letting them go saves two
+     Compress falls of 36 but makes 13 Snap turns fall much sooner.
    - His weight: after a long turn it already sits 4 cm ahead of the middle of his feet. Centring it moves it little in half a
      second and changes nothing.
    - The dry pocket (`?deckHollow=on`): the tuck's legs take half the water, the board keeps 0.2–0.3 m/s more, he comes up
@@ -425,14 +451,21 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
   before the hold ends at 6.0 s; what happens after the hold is not measured.
 - **The exit search scores lasting rides by their lowest reserve after the release:** on `s3:w6:compress:right` every lasting
   ride touched 0, so the search's choice among them is by order, not margin.
+- **Only E-twist-drop has a full report** (the registered order's first; it helps none). Its knob acts after every release,
+  Snap's too, which the 2 s bench (no Snap scripts) did not show; a version that leaves Snap alone was not run.
+- **The pitch balance itself** (where the hull's pressure acts on the slow, nose-high board) was not measured; the advisor's
+  suggested pitch ledger is still open.
+- **The switch-off quick report ran on `38777cca`'s src**; the final src (`9a35efe9`, the part 2 hook) is covered by the
+  switch-off full report, whose 26 test-wave rides equal `baseline-quick.json`.
 
 ## 14. Where everything is
 
 - **This folder** (`docs/research/stability/long-exit/`): `BRIEF.md`; `REGISTRATION.md` (`38777cca`; amendment 1 `da8bd75c`;
   amendment 2 `4c9ab68c`); this README; `exit-probe.ts` (the probe, v2 since 10:00); `exit-search.ts` and `restore.ts` (part 2);
   `tools/` (`arms.py` the per-arm read, `table.py`, `same_pre.py` the pre-release control, `rows.py` the loader, `release.py`,
-  `centre_trims.py`, `ident_bl.py`, `part2.py`, `label.sh`, `full.sh`, `full4.py`, `regs.py`, `same.py`, `queue.py`,
-  `p2run.py`, the job files); `explore/` (`peek.py`, `twist0.py`, `view.py` read before the registration; `load.py`,
+  `centre_trims.py`, `ident_bl.py`, `part2.py` and `shapes.py` (part 2's read), `same_nosteer.py`, `label.sh`, `full.sh`,
+  `full4.py`, `regs.py`, `same.py`, the launchers `queue.py`, `p2run.py`, `cmdq.py` and `replay_watch.sh`, and the job files);
+  `explore/` (`peek.py`, `twist0.py`, `view.py` read before the registration; `load.py`,
   `sides.py`, `after_entry.py`); `out/` (every reader's output; `centre-trims.json`).
 - **The code:** `src/physics/wobbleKnobs.ts` (`exitPace`, `exitTwist`), `src/physics/AttachedRider.ts` (the exit's state and
   clock; the pace; the twist; `planTick`'s release time base), `src/physics/predictiveBalance.ts` (`twistHeld`),
@@ -440,7 +473,14 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
 - **The raw rows** (`<scratch>/38i/`, `<scratch>` =
   `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
   `runs/<arm>/big_s{1,2,3}.jsonl` with `rides.jsonl` (`id`, `idc`, `pace2`, `pace4`, `twhold`, `twdrop`, `twref`, `centre`,
-  `hollow`, `smoke`); `p2/` (the searches and replays); `full-off/`, `full-twdrop/` (the full reports); `bin/`
-  (`exit-probe.mjs` v1, `exit-probe-v2.mjs`, `exit-search.mjs`, `stability-report.mjs`); `rep/` and `rep2/` (the report's
-  bundles from `38777cca` and `9a35efe9`); `quick-off/`; the queue logs. 3.8h's `38h/` was only read.
+  `hollow`, `smoke`); `p2/` (the six searches `s1w6-a`, `s1w6-b`, `s1w11`, `s2w6`, `s3w6`, `s3w7` and the replays
+  `replay-s*w*.jsonl` with their `.plans.json`); `full-off/`, `full-twdrop/` and `full-twdrop-vsbraced/` (the full reports;
+  `braced-baseline-full.json`, the coordinator's braced baseline from `d5331fba`, used for the regressions against braced);
+  `bin/` (`exit-probe.mjs` v1, `exit-probe-v2.mjs`, `exit-search.mjs`, `stability-report.mjs`); `rep/` and `rep2/` (the
+  report's bundles from `38777cca` and `9a35efe9`); `quick-off/`; `centre-trims.json`; the queue logs (`queue-*.log`,
+  `p2run*.log`, `cmdq-*.log`, `cmdq/`). 3.8h's `38h/` was only read.
+- **Recompute:** `python3 -I tools/table.py <scratch>/38h/runs/bl <scratch>/38i/runs/<arm>=<label> …`;
+  `LIST=1 python3 -I tools/arms.py <scratch>/38h/runs/bl <scratch>/38i/runs/<arm>`; `python3 -I tools/part2.py search|replay
+  <scratch>/38i/p2`; `python3 -I tools/shapes.py <scratch>/38i/p2`; `python3 -I tools/full4.py <scratch>/38i/full-twdrop
+  <old scratch>/38a/full-on ../baseline-full.json`.
 
