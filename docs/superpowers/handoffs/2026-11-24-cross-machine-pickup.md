@@ -4,6 +4,16 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 19:50 UTC (the wave track): look round 1 fully checked; rule 1 complete; the merge is his word.**
+  - **`src/wave` passed** after the resume: 110 test files passed and 37 skipped, 1 310 tests passed. It ran 14:34–19:46 UTC,
+    including the 3 h 24 min pause, and nothing timed out. The whole suite: 369 files passed and 37 skipped of 406, and the
+    round adds no skip. `tsc` is clean for the app and the server.
+  - **The coordinator's re-runs** reproduce every saved run apart from timings: the sheet probe with the switch on and off
+    (folds 2.5 % and 11.1 %), the byte check (six pairs identical with the switch off), and the ledger and strike probes
+    (exact ledger; 6 626 strikes of 14.2 N·s median against 14 997 of 6.0).
+  - **Records:** `claude/lip-smooth` `62510505` (the look README's "After the resume", and the onboarding's step 1).
+  - **Still his:** merging round 1 behind its switch, off by default; steadying the tube's slices (the fold bar); finding the
+    dark wedge's cause; his ride of the strike.
 - **Status, 2026-12-02, about 19:31 UTC (the surfer track): his ruling "Yes, it counts"; 3.8k's switch dropped.**
   - **His ruling (about 19:30 UTC):** the board's turn after he lets go of the stick (the run-on) counts as turn in rule 9's
     second line. The line stays as written: the heading by tS 2.5. It is recorded under rule 9 in the handoff
