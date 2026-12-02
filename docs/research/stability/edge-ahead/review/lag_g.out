@@ -1,0 +1,30 @@
+A-H vs E-H-keep: acted before 2.0 on 44; first on at tS median +1.50 (n 44; q10-q90 +1.35 to +1.62); cut > 5 deg first at tS median +1.55 (n 39; q10-q90 +1.40 to +1.63)
+  lag cut -> board roll 2 deg lower: median +0.23 (n 38; q10-q90 +0.18 to +0.25) s;  -> body bank 2 deg lower: median +0.17 (n 38; q10-q90 +0.15 to +0.18) s
+  roll arm - ref at tS 2.0: median -7.68 (n 40; q10-q90 -16.37 to +0.39)
+  roll arm - ref at tS 2.2: median -6.04 (n 29; q10-q90 -26.36 to -1.19)
+  M arm - ref at tS 2.0: median -15.56 (n 40; q10-q90 -34.08 to -0.00)
+  M arm - ref at tS 2.2: median -10.84 (n 29; q10-q90 -43.11 to -0.00)
+A-H vs H38d: acted before 2.0 on 44; first on at tS median +1.50 (n 44; q10-q90 +1.35 to +1.62); cut > 5 deg first at tS median +1.55 (n 39; q10-q90 +1.40 to +1.63)
+  lag cut -> board roll 2 deg lower: median +0.23 (n 38; q10-q90 +0.18 to +0.25) s;  -> body bank 2 deg lower: median +0.17 (n 38; q10-q90 +0.15 to +0.18) s
+  roll arm - ref at tS 2.0: median -8.18 (n 38; q10-q90 -18.72 to +0.39)
+  roll arm - ref at tS 2.2: median -6.38 (n 26; q10-q90 -36.34 to -0.29)
+  M arm - ref at tS 2.0: median -17.41 (n 38; q10-q90 -40.90 to -0.00)
+  M arm - ref at tS 2.2: median -15.90 (n 26; q10-q90 -48.39 to -3.41)
+E-H-keep vs H38d: acted before 2.0 on 30; first on at tS median +1.70 (n 30; q10-q90 +1.60 to +1.95); cut > 5 deg first at tS median +1.75 (n 24; q10-q90 +1.65 to +1.93)
+  lag cut -> board roll 2 deg lower: median +0.25 (n 18; q10-q90 +0.12 to +0.27) s;  -> body bank 2 deg lower: median +0.20 (n 20; q10-q90 +0.13 to +0.22) s
+  roll arm - ref at tS 2.0: median -0.75 (n 24; q10-q90 -2.93 to +0.11)
+  roll arm - ref at tS 2.2: median -10.62 (n 15; q10-q90 -17.01 to +0.16)
+  M arm - ref at tS 2.0: median +0.47 (n 24; q10-q90 -8.73 to +3.70)
+  M arm - ref at tS 2.2: median -12.92 (n 15; q10-q90 -36.77 to +18.51)
+A-M vs E-M-keep: acted before 2.0 on 38; first on at tS median +1.58 (n 38; q10-q90 +1.53 to +1.65); cut > 5 deg first at tS median +1.64 (n 36; q10-q90 +1.60 to +1.72)
+  lag cut -> board roll 2 deg lower: median +0.22 (n 36; q10-q90 +0.20 to +0.25) s;  -> body bank 2 deg lower: median +0.15 (n 36; q10-q90 +0.15 to +0.17) s
+  roll arm - ref at tS 2.0: median -7.89 (n 34; q10-q90 -9.66 to -1.89)
+  roll arm - ref at tS 2.2: median -7.32 (n 29; q10-q90 -26.59 to -0.25)
+  M arm - ref at tS 2.0: median -15.01 (n 34; q10-q90 -28.77 to -0.73)
+  M arm - ref at tS 2.2: median -11.74 (n 29; q10-q90 -51.95 to -1.80)
+A-H-40 vs E-H-keep: acted before 2.0 on 40; first on at tS median +1.36 (n 40; q10-q90 +1.32 to +1.55); cut > 5 deg first at tS median +1.41 (n 40; q10-q90 +1.37 to +1.60)
+  lag cut -> board roll 2 deg lower: median +0.20 (n 40; q10-q90 +0.17 to +0.23) s;  -> body bank 2 deg lower: median +0.15 (n 40; q10-q90 +0.13 to +0.17) s
+  roll arm - ref at tS 2.0: median -15.57 (n 38; q10-q90 -24.61 to +2.66)
+  roll arm - ref at tS 2.2: median -19.94 (n 27; q10-q90 -42.94 to -9.84)
+  M arm - ref at tS 2.0: median -44.65 (n 38; q10-q90 -63.28 to -21.81)
+  M arm - ref at tS 2.2: median -41.33 (n 27; q10-q90 -85.76 to -10.76)

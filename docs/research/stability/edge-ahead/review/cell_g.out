@@ -1,0 +1,116 @@
+E-H-keep -> A-H: 50 rides up at 2.0 in both; ref cell 20; left in 2; moved out 18; others 30
+  ref cell (all)  n 20 | bal 2.0-3.5 ref 13 arm 6 | bal any time ref 17 arm 9 | any fall/cut ref 17 arm 9 | arm enters cell 2
+  left in         n  2 | bal 2.0-3.5 ref 2 arm 2 | bal any time ref 2 arm 2 | any fall/cut ref 2 arm 2 | arm enters cell 2
+  moved out       n 18 | bal 2.0-3.5 ref 11 arm 4 | bal any time ref 15 arm 7 | any fall/cut ref 15 arm 7 | arm enters cell 0
+  others          n 30 | bal 2.0-3.5 ref 0 arm 0 | bal any time ref 0 arm 2 | any fall/cut ref 9 arm 11 | arm enters cell 0
+  moved out: H by 2.5 arm - ref median -16.6 mean -22.0 (n 12; up/down 0/12); ref H median 43.7
+  moved out, ride by ride (ref roll/M -> arm roll/M; ref fall -> arm fall):
+    big:s1:w11:compress:left      28.6/ 73.0 ->  18.3/ 40.4 | balance@4.98   -> lasts          | H 39.4->25.7
+    big:s1:w11:compress:right     28.3/ 70.8 ->  19.7/ 43.5 | lasts          -> lasts          | H 32.1->23.8
+    big:s1:w6:compress:left       33.1/ 83.5 ->  23.4/ 47.0 | balance@3.58   -> lasts          | H 55.7->32.0
+    big:s1:w6:compress:right      26.4/ 70.8 ->  18.4/ 25.3 | balance@4.62   -> balance@4.62   | H 27.6->19.6
+    big:s1:w6:crouch:left         35.5/ 79.3 ->  20.0/ 65.2 | balance@3.07   -> lasts          | H 58.1->28.6
+    big:s1:w6:crouch:right        34.4/ 87.9 ->  19.8/ 68.1 | balance@2.77   -> balance@4.67   | H 61.3->23.8
+    big:s2:w10:compress:left      29.7/100.2 ->  21.9/ 84.7 | balance@2.12   -> lasts          | H -
+    big:s2:w10:compress:right     26.4/103.8 ->  18.8/ 75.3 | balance@2.70   -> balance@2.73   | H 25.7->22.7
+    big:s2:w10:crouch:left        30.7/ 96.1 ->  15.3/ 63.3 | balance@2.13   -> balance@3.63   | H -
+    big:s2:w10:crouch:right       31.2/ 99.0 ->  14.5/ 64.9 | balance@2.15   -> lasts          | H -
+    big:s2:w6:compress:left       30.8/ 89.8 ->  22.0/ 59.4 | balance@3.77   -> lasts          | H 48.1->28.4
+    big:s2:w6:compress:right      30.6/ 92.3 ->  21.5/ 53.3 | lasts          -> lasts          | H 33.1->23.1
+    big:s2:w6:crouch:left         39.0/ 92.5 ->  20.4/ 68.3 | balance@2.65   -> lasts          | H 71.5->21.7
+    big:s2:w6:crouch:right        39.2/ 90.8 ->  20.4/ 66.3 | balance@2.62   -> lasts          | H 73.1->20.7
+    big:s3:w13:compress:left      29.0/103.2 ->  18.5/ 70.9 | balance@2.22   -> balance@2.88   | H -
+    big:s3:w13:compress:right     28.4/107.2 ->  21.3/ 80.1 | lasts          -> lasts          | H 29.1->20.5
+    big:s3:w13:crouch:left        34.4/102.9 ->  18.0/ 77.2 | balance@2.20   -> balance@2.53   | H -
+    big:s3:w13:crouch:right       34.0/103.4 ->  15.7/ 66.4 | balance@2.20   -> balance@2.87   | H -
+  falls at tS >= 3.5 among these rides: ref 6 arm 7: arm [('big:s1:w11:crouch:left', 'balance', 4.58), ('big:s1:w11:crouch:right', 'balance', 4.52), ('big:s1:w6:compress:right', 'balance', 4.62), ('big:s1:w6:crouch:right', 'balance', 4.67), ('big:s2:w10:crouch:left', 'balance', 3.63), ('big:s2:w16:compress:right', 'wave', 3.52), ('big:s3:w3:crouch:left', 'whitewater', 4.38)]
+
+H38d -> A-H: 48 rides up at 2.0 in both; ref cell 19; left in 0; moved out 19; others 29
+  ref cell (all)  n 19 | bal 2.0-3.5 ref 16 arm 4 | bal any time ref 18 arm 8 | any fall/cut ref 18 arm 8 | arm enters cell 0
+  left in         n  0 | bal 2.0-3.5 ref 0 arm 0 | bal any time ref 0 arm 0 | any fall/cut ref 0 arm 0 | arm enters cell 0
+  moved out       n 19 | bal 2.0-3.5 ref 16 arm 4 | bal any time ref 18 arm 8 | any fall/cut ref 18 arm 8 | arm enters cell 0
+  others          n 29 | bal 2.0-3.5 ref 1 arm 0 | bal any time ref 1 arm 1 | any fall/cut ref 10 arm 10 | arm enters cell 0
+  moved out: H by 2.5 arm - ref median -34.2 mean -35.1 (n 8; up/down 0/8); ref H median 61.3
+  moved out, ride by ride (ref roll/M -> arm roll/M; ref fall -> arm fall):
+    big:s1:w11:compress:left      31.2/ 81.3 ->  18.3/ 40.4 | balance@3.02   -> lasts          | H 55.1->25.7
+    big:s1:w11:compress:right     31.6/ 81.1 ->  19.7/ 43.5 | balance@4.03   -> lasts          | H 48.7->23.8
+    big:s1:w11:crouch:left        29.8/ 70.3 ->  14.4/ 53.8 | balance@2.65   -> balance@4.58   | H 67.4->28.3
+    big:s1:w6:compress:left       34.8/ 90.8 ->  23.4/ 47.0 | balance@2.57   -> lasts          | H 82.7->32.0
+    big:s1:w6:compress:right      27.7/ 76.7 ->  18.4/ 25.3 | balance@4.40   -> balance@4.62   | H 36.5->19.6
+    big:s1:w6:crouch:left         41.7/ 90.6 ->  20.0/ 65.2 | balance@2.30   -> lasts          | H -
+    big:s1:w6:crouch:right        34.3/ 86.4 ->  19.8/ 68.1 | balance@2.57   -> balance@4.67   | H 76.6->23.8
+    big:s2:w10:compress:left      29.6/ 99.7 ->  21.9/ 84.7 | balance@2.12   -> lasts          | H -
+    big:s2:w10:compress:right     27.4/103.3 ->  18.8/ 75.3 | balance@2.17   -> balance@2.73   | H -
+    big:s2:w10:crouch:left        30.8/ 94.0 ->  15.3/ 63.3 | balance@2.12   -> balance@3.63   | H -
+    big:s2:w10:crouch:right       31.4/ 96.2 ->  14.5/ 64.9 | balance@2.12   -> lasts          | H -
+    big:s2:w6:compress:left       32.9/ 93.7 ->  22.0/ 59.4 | balance@2.57   -> lasts          | H 70.5->28.4
+    big:s2:w6:compress:right      32.9/ 98.0 ->  21.5/ 53.3 | lasts          -> lasts          | H 48.3->23.1
+    big:s2:w6:crouch:left         40.3/ 88.0 ->  20.4/ 68.3 | balance@2.25   -> lasts          | H -
+    big:s2:w6:crouch:right        39.6/ 86.4 ->  20.4/ 66.3 | balance@2.28   -> lasts          | H -
+    big:s3:w13:compress:left      28.9/102.5 ->  18.5/ 70.9 | balance@2.20   -> balance@2.88   | H -
+    big:s3:w13:compress:right     31.2/107.3 ->  21.3/ 80.1 | balance@2.20   -> lasts          | H -
+    big:s3:w13:crouch:left        34.6/ 99.9 ->  18.0/ 77.2 | balance@2.17   -> balance@2.53   | H -
+    big:s3:w13:crouch:right       34.5/ 99.7 ->  15.7/ 66.4 | balance@2.15   -> balance@2.87   | H -
+  falls at tS >= 3.5 among these rides: ref 4 arm 7: arm [('big:s1:w11:crouch:left', 'balance', 4.58), ('big:s1:w11:crouch:right', 'balance', 4.52), ('big:s1:w6:compress:right', 'balance', 4.62), ('big:s1:w6:crouch:right', 'balance', 4.67), ('big:s2:w10:crouch:left', 'balance', 3.63), ('big:s2:w16:compress:right', 'wave', 3.52), ('big:s3:w3:crouch:left', 'whitewater', 4.38)]
+
+E-M-keep -> A-M: 50 rides up at 2.0 in both; ref cell 11; left in 2; moved out 9; others 39
+  ref cell (all)  n 11 | bal 2.0-3.5 ref 11 arm 3 | bal any time ref 11 arm 5 | any fall/cut ref 11 arm 5 | arm enters cell 2
+  left in         n  2 | bal 2.0-3.5 ref 2 arm 2 | bal any time ref 2 arm 2 | any fall/cut ref 2 arm 2 | arm enters cell 2
+  moved out       n  9 | bal 2.0-3.5 ref 9 arm 1 | bal any time ref 9 arm 3 | any fall/cut ref 9 arm 3 | arm enters cell 0
+  others          n 39 | bal 2.0-3.5 ref 3 arm 3 | bal any time ref 6 arm 4 | any fall/cut ref 14 arm 12 | arm enters cell 0
+  moved out: H by 2.5 arm - ref median -37.0 mean -36.9 (n 4; up/down 0/4); ref H median 57.3
+  moved out, ride by ride (ref roll/M -> arm roll/M; ref fall -> arm fall):
+    big:s1:w6:crouch:left         29.8/ 77.2 ->  20.8/ 60.3 | balance@2.73   -> balance@4.92   | H 59.9->21.6
+    big:s1:w6:crouch:right        27.2/ 74.9 ->  19.6/ 61.6 | balance@3.07   -> balance@4.70   | H 48.7->15.2
+    big:s2:w10:crouch:left        29.5/ 93.5 ->  21.3/ 76.2 | balance@2.13   -> lasts          | H -
+    big:s2:w10:crouch:right       29.8/ 95.2 ->  21.4/ 76.4 | balance@2.15   -> lasts          | H -
+    big:s2:w6:crouch:left         32.9/ 81.2 ->  23.1/ 67.1 | balance@2.72   -> lasts          | H 58.6->18.5
+    big:s2:w6:crouch:right        33.0/ 83.9 ->  25.0/ 71.4 | balance@2.75   -> lasts          | H 56.1->20.4
+    big:s3:w13:compress:right     26.3/ 94.4 ->  21.4/ 85.2 | balance@2.50   -> balance@2.82   | H -
+    big:s3:w13:crouch:left        32.8/ 98.8 ->  23.1/ 83.4 | balance@2.20   -> lasts          | H -
+    big:s3:w13:crouch:right       32.3/ 99.2 ->  23.7/ 84.6 | balance@2.22   -> lasts          | H -
+  falls at tS >= 3.5 among these rides: ref 5 arm 5: arm [('big:s1:w6:compress:right', 'balance', 4.67), ('big:s1:w6:crouch:left', 'balance', 4.92), ('big:s1:w6:crouch:right', 'balance', 4.7), ('big:s2:w12:compress:right', 'wave', 3.65), ('big:s2:w16:compress:right', 'wave', 3.63)]
+
+E-H-keep -> A-H-40: 50 rides up at 2.0 in both; ref cell 20; left in 2; moved out 18; others 30
+  ref cell (all)  n 20 | bal 2.0-3.5 ref 13 arm 2 | bal any time ref 17 arm 5 | any fall/cut ref 17 arm 5 | arm enters cell 2
+  left in         n  2 | bal 2.0-3.5 ref 2 arm 2 | bal any time ref 2 arm 2 | any fall/cut ref 2 arm 2 | arm enters cell 2
+  moved out       n 18 | bal 2.0-3.5 ref 11 arm 0 | bal any time ref 15 arm 3 | any fall/cut ref 15 arm 3 | arm enters cell 0
+  others          n 30 | bal 2.0-3.5 ref 0 arm 0 | bal any time ref 0 arm 0 | any fall/cut ref 9 arm 9 | arm enters cell 0
+  moved out: H by 2.5 arm - ref median -25.8 mean -30.2 (n 12; up/down 0/12); ref H median 43.7
+  moved out, ride by ride (ref roll/M -> arm roll/M; ref fall -> arm fall):
+    big:s1:w11:compress:left      28.6/ 73.0 ->  11.3/ 25.6 | balance@4.98   -> lasts          | H 39.4->17.0
+    big:s1:w11:compress:right     28.3/ 70.8 ->  10.7/ 23.7 | lasts          -> lasts          | H 32.1->15.4
+    big:s1:w6:compress:left       33.1/ 83.5 ->  14.9/ 29.5 | balance@3.58   -> balance@4.85   | H 55.7->22.0
+    big:s1:w6:compress:right      26.4/ 70.8 ->  11.4/ 26.5 | balance@4.62   -> balance@4.68   | H 27.6->14.9
+    big:s1:w6:crouch:left         35.5/ 79.3 ->  14.3/ 48.8 | balance@3.07   -> balance@4.90   | H 58.1->21.5
+    big:s1:w6:crouch:right        34.4/ 87.9 ->  10.4/ 43.2 | balance@2.77   -> lasts          | H 61.3->12.8
+    big:s2:w10:compress:left      29.7/100.2 ->  14.2/ 63.1 | balance@2.12   -> lasts          | H -
+    big:s2:w10:compress:right     26.4/103.8 ->  10.7/ 48.5 | balance@2.70   -> lasts          | H 25.7->8.4
+    big:s2:w10:crouch:left        30.7/ 96.1 ->   7.8/ 29.1 | balance@2.13   -> lasts          | H -
+    big:s2:w10:crouch:right       31.2/ 99.0 ->   8.3/ 34.9 | balance@2.15   -> lasts          | H -
+    big:s2:w6:compress:left       30.8/ 89.8 ->  14.4/ 36.6 | balance@3.77   -> lasts          | H 48.1->18.7
+    big:s2:w6:compress:right      30.6/ 92.3 ->  14.9/ 37.5 | lasts          -> lasts          | H 33.1->18.6
+    big:s2:w6:crouch:left         39.0/ 92.5 ->  13.0/ 47.9 | balance@2.65   -> lasts          | H 71.5->16.0
+    big:s2:w6:crouch:right        39.2/ 90.8 ->  12.6/ 45.0 | balance@2.62   -> lasts          | H 73.1->14.9
+    big:s3:w13:compress:left      29.0/103.2 ->  11.3/ 48.0 | balance@2.22   -> lasts          | H -
+    big:s3:w13:compress:right     28.4/107.2 ->  12.1/ 54.6 | lasts          -> lasts          | H 29.1->12.1
+    big:s3:w13:crouch:left        34.4/102.9 ->   8.6/ 36.4 | balance@2.20   -> lasts          | H -
+    big:s3:w13:crouch:right       34.0/103.4 ->   9.4/ 40.2 | balance@2.20   -> lasts          | H -
+  falls at tS >= 3.5 among these rides: ref 6 arm 5: arm [('big:s1:w6:compress:left', 'balance', 4.85), ('big:s1:w6:compress:right', 'balance', 4.68), ('big:s1:w6:crouch:left', 'balance', 4.9), ('big:s2:w16:compress:right', 'wave', 3.52), ('big:s3:w3:crouch:left', 'whitewater', 4.38)]
+
+braced38a -> A-braced: 52 rides up at 2.0 in both; ref cell 4; left in 3; moved out 1; others 48
+  ref cell (all)  n  4 | bal 2.0-3.5 ref 4 arm 4 | bal any time ref 4 arm 4 | any fall/cut ref 4 arm 4 | arm enters cell 3
+  left in         n  3 | bal 2.0-3.5 ref 3 arm 3 | bal any time ref 3 arm 3 | any fall/cut ref 3 arm 3 | arm enters cell 3
+  moved out       n  1 | bal 2.0-3.5 ref 1 arm 1 | bal any time ref 1 arm 1 | any fall/cut ref 1 arm 1 | arm enters cell 0
+  others          n 48 | bal 2.0-3.5 ref 2 arm 3 | bal any time ref 7 arm 7 | any fall/cut ref 15 arm 15 | arm enters cell 0
+  moved out, ride by ride (ref roll/M -> arm roll/M; ref fall -> arm fall):
+    big:s1:w5:compress:right      26.7/ 94.9 ->  23.9/ 83.9 | balance@2.23   -> balance@2.25   | H -
+  falls at tS >= 3.5 among these rides: ref 8 arm 7: arm [('big:s1:w6:compress:left', 'balance', 4.9), ('big:s1:w6:compress:right', 'balance', 4.65), ('big:s1:w6:crouch:right', 'balance', 4.73), ('big:s2:w10:crouch:left', 'balance', 3.7), ('big:s2:w12:compress:right', 'wave', 3.63), ('big:s2:w16:compress:right', 'wave', 3.67), ('big:s2:w16:crouch:left', 'wave', 3.52)]
+
+braced38a -> A-H: 51 rides up at 2.0 in both; ref cell 3; left in 3; moved out 0; others 48
+  ref cell (all)  n  3 | bal 2.0-3.5 ref 3 arm 3 | bal any time ref 3 arm 3 | any fall/cut ref 3 arm 3 | arm enters cell 3
+  left in         n  3 | bal 2.0-3.5 ref 3 arm 3 | bal any time ref 3 arm 3 | any fall/cut ref 3 arm 3 | arm enters cell 3
+  moved out       n  0 | bal 2.0-3.5 ref 0 arm 0 | bal any time ref 0 arm 0 | any fall/cut ref 0 arm 0 | arm enters cell 0
+  others          n 48 | bal 2.0-3.5 ref 2 arm 4 | bal any time ref 7 arm 9 | any fall/cut ref 15 arm 18 | arm enters cell 0
+  moved out, ride by ride (ref roll/M -> arm roll/M; ref fall -> arm fall):
+  falls at tS >= 3.5 among these rides: ref 8 arm 7: arm [('big:s1:w11:crouch:left', 'balance', 4.58), ('big:s1:w11:crouch:right', 'balance', 4.52), ('big:s1:w6:compress:right', 'balance', 4.62), ('big:s1:w6:crouch:right', 'balance', 4.67), ('big:s2:w10:crouch:left', 'balance', 3.63), ('big:s2:w16:compress:right', 'wave', 3.52), ('big:s3:w3:crouch:left', 'whitewater', 4.38)]

@@ -462,5 +462,95 @@ ones near the edge.
   E-H-keep '&leanMetres=height&rollEdge=keep'`; `python3 -I <tools>/cell.py runs/A-H runs/E-H-keep`;
   `python3 -I <tools>/full4.py full-A-H <old scratch>/38a/full-on <worktree>/docs/research/stability/baseline-full.json`.
 
+## 16. The coordinator's review
 
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 06:32–06:55 UTC. Every number here is from my own readers
+(`review/`, run from `<scratch>/review38g/`) on the builder's raw rows (`<scratch>/38g/`) and the reference runs. The bench:
+Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs, the full stick from tS 1.0 for 1.0 s
+(the long turn: 2.0 s). The board's roll and heading in the world frame (`o` rows), toward the steer; M = −side × qRid
+(`w` rows), N·m.*
 
+### 16.1 What I reproduced
+
+- **The controls, row for row on every field the reference row has** (`rowcmp_g.py`): A-H-0 = E-H-keep, 67,763 of
+  67,763, and A-M-0 = E-M-keep, 68,320 of 68,320, the edge columns included; ro-braced = 3.8a's braced, 106,189 of
+  106,189; ro-H = 3.8d's H, 65,013 of 65,013; ro-M = 3.8d's M, 68,129 of 68,129.
+- **Rule 9's lines 1–3 per arm** (`p7e.py`, the reference 3.8a's braced): every cell of §4.1 and §4.2. A-H: Compress 7
+  balance falls, none inside the steer; the paired H by tS 2.5 +3.19° against today (16 pairs; 11 up, 5 down) and +3.16°
+  against braced (23; 18/5); no Compress turn that lasts today lost. Crouch 9 (one at tS 2.0), two lost against today.
+- **The release table, cell for cell** (`p18d.py`, §5), and the registered window of the ride-by-ride table
+  (`cell_g.py`): 18 of E-H-keep's 20 cell rides moved out, and their falls in tS 2.0–3.5 go 11 → 4; with M's lean 9 → 1; at
+  0.40 s 11 → 0.
+- **The chain** (`lag_g.py`; the 44 deep turns the key acted on before tS 2.0, paired with E-H-keep's same ride): first on
+  at tS 1.50 (median; q10–q90 1.35–1.62), the cut past 5° at 1.55; the body's bank 2° lower 0.17 s later, the board's roll
+  0.23 s later; at the release the roll 7.7° lower and M 15.6 N·m lower. 3.8e's E-H-keep against H on the same measure:
+  first on at 1.70, the roll 0.75° lower at the release.
+- **The turn** (`three_g.py`, §4.3, §6): A-H against E-H-keep −3.60° median, −5.58° mean (21 rides up in all three);
+  against braced +2.69 / +3.48; the five fastest 26.6 / 41.7 / 27.3°. A-H-long against braced-long −1.54 / −4.17 (14 rides);
+  its five fastest 36.5 / 51.8 / 48.2°.
+- **The long turn's lines** (`p7e.py`, END = HEND = 3.0, the reference braced-long): A-H-long Compress 17 balance falls
+  (7 inside), −4.88° against braced-long (16; 6/10); A-M-long 18, −4.64°; E-H-keep-long 19, +4.86°; braced-long 20.
+- **The full report** (`p11g.py`, §7): the switch-off full report 227 of 227 ride lines identical to `baseline-full.json`,
+  its test-wave rides 26 of 26 to `baseline-quick.json`, the switch-off quick report 26 of 26. A-H: Medium 16 balance falls
+  (his way 2), Big 53 (Compress 7, Crouch 9); line 3 on every ride 5 lost, 2 of them beyond braced's own; line 4 against
+  braced met in every group (Medium 14 against 14); 19 regression rides on 20 lines, 15 of braced's 16 kept and
+  `big:s2:w16:crouch:left` fixed; reading "0.25 s or more" adds none. A-H's 72 Big deep turns equal the bench's labels,
+  72 of 72.
+- **`tsc -b`** clean. **Vitest by path**, `edgeAhead`, `rollEdge`, the gain lock and `leanMetres`: 25 of 25 (06:38 UTC).
+- **The code, against rules 2 and 10.**
+  - `ahead` reads only the balance's own `predicted`, the last tick's Φ, Γ, K, clamps and bias, and the command already
+    sent. No other source and no oracle.
+  - On his address, `tick`'s reference is the plain 'tan' steady turn: none of `waterHeel`, `faceTrim`, `holdLine`,
+    `turnGains`, the entry, the calm turn, the slip aim or the tuning is on. That is the loop `ahead` runs.
+  - The action only lowers the lean asked, never past the lean or to the other side. The stick still sets the turn.
+  - `keepDesign` is false unless `ahead` or the read-out knob is on. With the switch off, the rows are braced's.
+  - The forward run holds this tick's design (its speed, depth and rail) for the whole 0.25 s. This is a simplification;
+    the read-out's bias measures its cost.
+
+### 16.2 Corrections and additions
+
+1. **The cell as a cause, over the whole ride.** The registered window stops at tS 3.5. Over the whole ride, the 18 moved
+   rides' balance falls after the release go **15 → 7** (E-H-keep → A-H). Three of A-H's seven come after 3.5 (3.63, 4.62
+   and 4.67 s), as four of E-H-keep's fifteen did. On all 20 of E-H-keep's cell rides: 13 → 6 in the window, 17 → 9 over
+   the ride. With M's lean: 9 → 1 and 9 → 3. At 0.40 s: 11 → 0 and 15 → 3. **The finding holds, at about half the falls
+   rather than two thirds.**
+2. **What "a cause" means here.** The intervention is the lean sent from about tS 1.5. It changes the board's state at the
+   release and the turn on the same rides, together. The 12 moved rides up at tS 2.5 in both turn 16.6° less by 2.5
+   (median; mean 22.0°; none turns more), from a median of 43.7°. So the round shows two things. The late falls depend on
+   the lean in the steer's last half second, not on the wave alone. And the edge cell marks that lean. It cannot separate
+   the board's state at the release from the turn, because one cut sets both. The cell's edge is not sharp either: A-H's
+   rides with M ≥ 70 N·m and the roll below 25° fall 3 of 8 (E-H-keep's, 0 of 6).
+3. **The fast rides, read with their fates.** By the registered rule, A-H is the first trap on its fast rides. Its five
+   fastest Compress turns (fastest with E-H-keep) turn 26.6°, against braced's 27.3°; "further than braced" is 1 or 2 of 5,
+   with one tie at 25.7°. But three of those five fall after the release without the key (E-H-keep at 3.58, 3.77 and
+   4.98 s; four of five with 3.8d's H). All five last with A-H, as with braced. Against braced on the 1 s bench, A-H is
+   better on both goals by the median: 7 against 9 Compress falls (two rides, just past the null floor of one), and +2.7°
+   median, +3.5° mean of turn. On the fast rides it equals braced. **On the 1 s bench, the turn it gives back mostly ended in
+   a fall.**
+4. **On the 2 s turn the trade is real.** A-H-long falls 17 times against braced-long's 20, and turns less: −4.88° paired
+   (16 pairs; 6 up, 10 down), and −1.5° median, −4.2° mean on the 14 rides up in all three. Its five fastest turn 36.5°
+   against 48.2°. Braced-long's five fastest all fall (3.88–5.23 s) and two of A-H-long's last, so part of this is again turn
+   into a fall. But the median and the mean both drop. The 2 s turn is the one nearer his own riding (his recording: a 90°
+   Compress turn in 1.8 s). **There, the key ahead gives fewer falls by turning less.**
+5. **`SurfZoneSimulation.test.ts`** did not finish for the builder, and I did not run it. The round changes only a type in
+   its subject, and the switch-off full report and the byte check show the runtime unchanged. It stays a gap.
+
+### 16.3 Verdict
+
+- **No arm passes rule 9.** A-H misses line 3 on every ride (two slow-end Crouch rides of its own, and braced's three) and
+  line 4 on Medium (braced's own his-way rides). Nothing is served.
+- **The question is answered.** Acting a quarter second ahead comes in time: the board's roll is 7.7° lower at the
+  release. The late falls depend on the steer's last half second: the same waves, kept off the edge, fall after the
+  release about half as often (15 → 7 of 18).
+- **The key cannot tell which turns need it.** It flags about half of the turns that would have lasted. On the 1 s turn
+  that costs little, because most of the turn it gives back ended in a fall. On the 2 s turn it gives fewer falls by
+  turning less.
+- **Both goals, A-H in Compress:** on the 1 s turn, against braced, 7 falls against 9 and +2.7° of turn (median); on the
+  2 s turn, 17 falls against 20 and −4.9° of turn.
+
+### 16.4 His to decide
+
+- **His rulings, unchanged by this round:** braced as a default (3.8f), the ankle by height, the reading of the 0.25 s rule
+  and the damping's size.
+- **A-H's feel ride** (`&legTwist=braced&leanMetres=height&rollEdge=ahead`) is his to ask for. I do not offer it now: on
+  the 2 s turn, the one he rides, it turns less than the braced legs.

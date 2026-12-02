@@ -1,0 +1,5 @@
+A-H-0 vs E-H-keep: 67763 of 67763 rows equal on the reference's fields; run's extra fields ['aOn']
+A-M-0 vs E-M-keep: 68320 of 68320 rows equal on the reference's fields; run's extra fields ['aOn']
+ro-braced vs braced38a: 106189 of 106189 rows equal on the reference's fields; run's extra fields ['aM10', 'aM15', 'aM20', 'aM25', 'aM30', 'aM40', 'aOn', 'aR10', 'aR15', 'aR20', 'aR25', 'aR30', 'aR40', 'copX', 'dC', 'edC', 'edM', 'edOn', 'edR', 'lLen', 'mK', 'mS', 'mX', 'pM']
+ro-H vs H38d: 65013 of 65013 rows equal on the reference's fields; run's extra fields ['aM10', 'aM15', 'aM20', 'aM25', 'aM30', 'aM40', 'aOn', 'aR10', 'aR15', 'aR20', 'aR25', 'aR30', 'aR40', 'edC', 'edM', 'edOn', 'edR', 'pM']
+ro-M vs M38d: 68129 of 68129 rows equal on the reference's fields; run's extra fields ['aM10', 'aM15', 'aM20', 'aM25', 'aM30', 'aM40', 'aOn', 'aR10', 'aR15', 'aR20', 'aR25', 'aR30', 'aR40', 'edC', 'edM', 'edOn', 'edR', 'pM']

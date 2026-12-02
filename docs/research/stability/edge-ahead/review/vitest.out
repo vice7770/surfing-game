@@ -1,0 +1,10 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/edge-ahead
+
+
+ Test Files  4 passed (4)
+      Tests  25 passed (25)
+   Start at  06:38:33
+   Duration  9.97s (tests 82%, transform 12%, import 6%)
+
+vitest exit 0

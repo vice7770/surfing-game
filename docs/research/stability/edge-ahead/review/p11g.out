@@ -1,0 +1,41 @@
+switch-off full vs baseline-full: 227 of 227 identical; differing []; missing 0; extra 0
+switch-off full's test-wave rides vs baseline-quick: 26 of 26 identical
+switch-off quick vs baseline-quick: 26 of 26 identical; rides 26
+A-H full: 227 rides; missing vs baseline 0
+
+balance falls / lasting by group: today | braced | A-H
+  tw-catch  11/2 | 11/2 | 11/2
+  tw-ride   13/0 | 13/0 | 13/0
+  med       14/8 (his way 0) | 16/6 (his way 2) | 16/6 (his way 2)
+  big       77/27 | 52/53 | 53/51
+big by stance (balance falls): today | braced | A-H
+  none      15 | 13 | 13
+  compress  19 | 9 | 7
+  crouch    20 | 6 | 9
+  snap      22 | 23 | 23
+  hisway    1 | 1 | 1
+
+line 4 against braced (A-H with braced's own lost rides scored as today):
+  tw-catch  A-H less braced's own losses 11; today 11
+  tw-ride   A-H less braced's own losses 13; today 13
+  med       A-H less braced's own losses 14; today 14
+  big       A-H less braced's own losses 52; today 77
+
+line 3, every ride: today lasts 37; A-H loses 5: ['big:s1:w11:crouch:left', 'big:s3:w3:crouch:left', 'big:s3:w6:none:left', 'med:s1:w6:hisway', 'med:s2:w11:hisway']
+  braced loses 3: ['big:s3:w6:none:left', 'med:s1:w6:hisway', 'med:s2:w11:hisway']
+  A-H beyond braced's own: ['big:s1:w11:crouch:left', 'big:s3:w3:crouch:left']; braced's that A-H keeps: []
+    big:s1:w11:crouch:left {'fell': (False, True), 'fellAt': (None, 4.5833), 'cause': (None, 'balance'), 'lowest': (0.0433, 0)}
+    big:s3:w3:crouch:left {'fell': (False, True), 'fellAt': (None, 4.3833), 'cause': (None, 'whitewater'), 'lowest': (0.2356, 0.0084)}
+    big:s3:w6:none:left {'fell': (False, True), 'fellAt': (None, 2.8167), 'cause': (None, 'balance'), 'lowest': (0.0381, 0)}
+    med:s1:w6:hisway {'fell': (False, True), 'fellAt': (None, 4.6333), 'cause': (None, 'balance'), 'lowest': (0, 0)}
+    med:s2:w11:hisway {'fell': (False, True), 'fellAt': (None, 4.7833), 'cause': (None, 'balance'), 'lowest': (0, 0)}
+
+braced: 16 regression rides (16 lines)
+A-H: strict 19 rides (20 lines); ">= 0.25" adds []
+  braced's kept: 15 of 16 | fixed: ['big:s2:w16:crouch:left']
+  own: big:s1:w11:crouch:left ['lasted, now falls'] {'fell': (False, True), 'fellAt': (None, 4.5833), 'cause': (None, 'balance'), 'lowest': (0.0433, 0)}
+  own: big:s3:w3:crouch:left ['lasted, now falls', 'reserve 0.236->0.008'] {'fell': (False, True), 'fellAt': (None, 4.3833), 'cause': (None, 'whitewater'), 'lowest': (0.2356, 0.0084)}
+  own: big:s3:w3:compress:left ['reserve 0.350->0.136'] {'fell': (False, False), 'fellAt': (None, None), 'cause': (None, None), 'lowest': (0.3501, 0.1355)}
+  own: tw-catch:crouch:right ['0.28 s sooner'] {'fell': (True, True), 'fellAt': (3.3, 3.0167), 'cause': ('balance', 'balance'), 'lowest': (0.021, 0.0552)}
+
+A-H full's Big deep turns vs the bench's labels: 72 of 72 equal on stood, fell, cause, fellAt; differing []

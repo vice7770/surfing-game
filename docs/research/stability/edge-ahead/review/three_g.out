@@ -1,0 +1,75 @@
+== bench, A-H vs E-H-keep vs braced
+compress: 21 rides up at 2.5 in all three | arm - nokey median -3.60 mean -5.58 | arm - braced median +2.69 mean +3.48
+   five fastest by nokey: arm 26.6 nokey 41.7 braced 27.3; arm further than braced 2 of 5
+     big:s1:w6:compress:left      arm  32.0 (lasts         ) nokey  55.7 (balance@3.58  ) braced  33.5 (lasts)
+     big:s2:w6:compress:left      arm  28.4 (lasts         ) nokey  48.1 (balance@3.77  ) braced  26.4 (lasts)
+     big:s1:w11:compress:left     arm  25.7 (lasts         ) nokey  39.4 (balance@4.98  ) braced  25.7 (lasts)
+     big:s2:w6:compress:right     arm  23.1 (lasts         ) nokey  33.1 (lasts         ) braced  26.1 (lasts)
+     big:s1:w11:compress:right    arm  23.8 (lasts         ) nokey  32.1 (lasts         ) braced  24.7 (lasts)
+crouch: 19 rides up at 2.5 in all three | arm - nokey median -4.96 mean -11.25 | arm - braced median +2.08 mean +2.32
+   five fastest by nokey: arm 24.6 nokey 60.3 braced 25.1; arm further than braced 2 of 5
+     big:s2:w6:crouch:right       arm  20.7 (lasts         ) nokey  73.1 (balance@2.62  ) braced  24.3 (lasts)
+     big:s2:w6:crouch:left        arm  21.7 (lasts         ) nokey  71.5 (balance@2.65  ) braced  25.4 (lasts)
+     big:s1:w6:crouch:right       arm  23.8 (balance@4.67  ) nokey  61.3 (balance@2.77  ) braced  22.6 (balance@4.78)
+     big:s1:w6:crouch:left        arm  28.6 (lasts         ) nokey  58.1 (balance@3.07  ) braced  30.2 (lasts)
+     big:s1:w11:crouch:left       arm  28.3 (balance@4.58  ) nokey  37.5 (lasts         ) braced  22.8 (lasts)
+== bench, A-H vs H (3.8d) vs braced
+compress: 19 rides up at 2.5 in all three | arm - nokey median -3.60 mean -11.09 | arm - braced median +2.69 mean +3.78
+   five fastest by nokey: arm 26.6 nokey 61.1 braced 27.3; arm further than braced 2 of 5
+     big:s1:w6:compress:left      arm  32.0 (lasts         ) nokey  82.7 (balance@2.57  ) braced  33.5 (lasts)
+     big:s2:w6:compress:left      arm  28.4 (lasts         ) nokey  70.5 (balance@2.57  ) braced  26.4 (lasts)
+     big:s1:w11:compress:left     arm  25.7 (lasts         ) nokey  55.1 (balance@3.02  ) braced  25.7 (lasts)
+     big:s1:w11:compress:right    arm  23.8 (lasts         ) nokey  48.7 (balance@4.03  ) braced  24.7 (lasts)
+     big:s2:w6:compress:right     arm  23.1 (lasts         ) nokey  48.3 (lasts         ) braced  26.1 (lasts)
+crouch: 16 rides up at 2.5 in all three | arm - nokey median -2.29 mean -9.66 | arm - braced median +2.59 mean +3.31
+   five fastest by nokey: arm 25.9 nokey 52.8 braced 21.1; arm further than braced 5 of 5
+     big:s1:w6:crouch:right       arm  23.8 (balance@4.67  ) nokey  76.6 (balance@2.57  ) braced  22.6 (balance@4.78)
+     big:s1:w11:crouch:left       arm  28.3 (balance@4.58  ) nokey  67.4 (balance@2.65  ) braced  22.8 (lasts)
+     big:s1:w11:crouch:right      arm  27.8 (balance@4.52  ) nokey  63.3 (balance@2.73  ) braced  22.1 (lasts)
+     big:s2:w12:crouch:right      arm  33.2 (wave@2.95     ) nokey  33.2 (wave@2.95     ) braced  23.0 (wave@3.47)
+     big:s3:w9:crouch:right       arm  16.7 (lasts         ) nokey  23.6 (lasts         ) braced  15.1 (lasts)
+== bench, A-M vs E-M-keep vs braced
+compress: 22 rides up at 2.5 in all three | arm - nokey median -1.98 mean -3.51 | arm - braced median +0.87 mean +1.55
+   five fastest by nokey: arm 28.4 nokey 37.3 braced 26.4; arm further than braced 4 of 5
+     big:s3:w13:compress:left     arm  28.4 (balance@3.07  ) nokey  39.0 (balance@2.53  ) braced  25.1 (lasts)
+     big:s2:w6:compress:right     arm  28.2 (lasts         ) nokey  38.5 (lasts         ) braced  26.1 (lasts)
+     big:s1:w6:compress:left      arm  30.0 (lasts         ) nokey  38.0 (lasts         ) braced  33.5 (lasts)
+     big:s2:w6:compress:left      arm  27.5 (lasts         ) nokey  37.9 (lasts         ) braced  26.4 (lasts)
+     big:s2:w10:compress:left     arm  28.1 (balance@2.60  ) nokey  33.2 (balance@2.63  ) braced  20.9 (balance@3.77)
+crouch: 19 rides up at 2.5 in all three | arm - nokey median -3.86 mean -10.12 | arm - braced median -0.18 mean -1.34
+   five fastest by nokey: arm 19.9 nokey 51.4 braced 25.1; arm further than braced 1 of 5
+     big:s1:w6:crouch:left        arm  21.6 (balance@4.92  ) nokey  59.9 (balance@2.73  ) braced  30.2 (lasts)
+     big:s2:w6:crouch:left        arm  18.5 (lasts         ) nokey  58.6 (balance@2.72  ) braced  25.4 (lasts)
+     big:s2:w6:crouch:right       arm  20.4 (lasts         ) nokey  56.1 (balance@2.75  ) braced  24.3 (lasts)
+     big:s1:w6:crouch:right       arm  15.2 (balance@4.70  ) nokey  48.7 (balance@3.07  ) braced  22.6 (balance@4.78)
+     big:s1:w11:crouch:left       arm  23.9 (lasts         ) nokey  34.1 (balance@4.82  ) braced  22.8 (lasts)
+== long, A-H-long vs E-H-keep-long vs braced-long (H by 3.0)
+compress: 14 rides up at 3.0 in all three | arm - nokey median -7.91 mean -8.18 | arm - braced median -1.54 mean -4.17
+   five fastest by nokey: arm 36.5 nokey 51.8 braced 48.2; arm further than braced 0 of 5
+     big:s1:w11:compress:left     arm  41.4 (balance@4.42  ) nokey  58.3 (balance@4.25  ) braced  53.5 (balance@4.72)
+     big:s3:w9:compress:left      arm  29.8 (lasts         ) nokey  54.3 (balance@4.83  ) braced  41.8 (balance@5.23)
+     big:s1:w6:compress:right     arm  50.4 (balance@4.40  ) nokey  49.7 (balance@4.30  ) braced  60.0 (balance@3.88)
+     big:s2:w6:compress:right     arm  29.2 (balance@5.68  ) nokey  49.6 (balance@4.47  ) braced  43.4 (balance@4.28)
+     big:s3:w9:compress:right     arm  31.7 (lasts         ) nokey  47.0 (balance@5.75  ) braced  42.1 (balance@4.70)
+crouch: 11 rides up at 3.0 in all three | arm - nokey median -12.71 mean -11.07 | arm - braced median -1.49 mean -5.43
+   five fastest by nokey: arm 31.2 nokey 50.6 braced 43.3; arm further than braced 1 of 5
+     big:s1:w11:crouch:left       arm  40.6 (balance@4.23  ) nokey  58.9 (balance@4.25  ) braced  58.5 (balance@4.17)
+     big:s1:w11:crouch:right      arm  39.6 (balance@4.22  ) nokey  57.0 (balance@4.35  ) braced  57.5 (balance@4.23)
+     big:s3:w9:crouch:left        arm  26.7 (lasts         ) nokey  50.6 (balance@3.92  ) braced  40.7 (lasts)
+     big:s3:w9:crouch:right       arm  26.8 (lasts         ) nokey  47.8 (balance@4.20  ) braced  41.2 (balance@4.48)
+     big:s3:w7:crouch:right       arm  22.2 (balance@3.25  ) nokey  38.6 (balance@3.18  ) braced  18.7 (balance@3.18)
+== long, A-M-long vs M-long vs braced-long
+compress: 13 rides up at 3.0 in all three | arm - nokey median -7.18 mean -17.44 | arm - braced median -1.42 mean -6.06
+   five fastest by nokey: arm 34.9 nokey 74.5 braced 50.0; arm further than braced 0 of 5
+     big:s1:w11:compress:right    arm  37.2 (balance@4.73  ) nokey  82.5 (balance@3.38  ) braced  52.5 (balance@4.05)
+     big:s1:w11:compress:left     arm  38.1 (balance@4.62  ) nokey  81.5 (balance@3.30  ) braced  53.5 (balance@4.72)
+     big:s1:w6:compress:right     arm  35.7 (balance@4.52  ) nokey  79.4 (balance@3.37  ) braced  60.0 (balance@3.88)
+     big:s3:w9:compress:right     arm  32.1 (lasts         ) nokey  65.1 (balance@3.27  ) braced  42.1 (balance@4.70)
+     big:s3:w9:compress:left      arm  31.1 (lasts         ) nokey  64.0 (balance@3.23  ) braced  41.8 (balance@5.23)
+crouch: 12 rides up at 3.0 in all three | arm - nokey median -11.31 mean -16.96 | arm - braced median -1.30 mean -4.64
+   five fastest by nokey: arm 27.0 nokey 63.1 braced 36.2; arm further than braced 2 of 5
+     big:s1:w11:crouch:left       arm  33.1 (balance@4.88  ) nokey 100.3 (balance@3.02  ) braced  58.5 (balance@4.17)
+     big:s3:w9:crouch:right       arm  26.1 (lasts         ) nokey  72.2 (balance@3.22  ) braced  41.2 (balance@4.48)
+     big:s3:w9:crouch:left        arm  25.7 (lasts         ) nokey  68.6 (balance@3.43  ) braced  40.7 (lasts)
+     big:s3:w7:crouch:left        arm  27.7 (balance@5.78  ) nokey  39.0 (balance@3.38  ) braced  21.7 (balance@3.23)
+     big:s3:w7:crouch:right       arm  22.3 (balance@3.23  ) nokey  35.5 (balance@3.10  ) braced  18.7 (balance@3.18)

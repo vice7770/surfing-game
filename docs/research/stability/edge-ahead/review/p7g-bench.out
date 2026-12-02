@@ -1,0 +1,22 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38g/runs/A-H  (END 2.0, HEND 2.5, REF fix-braced)
+  compress n 36 miss 0 | bal 7 (<END 0/7; <=END 0) | lasts 17 | lost vs today 0 vs ref 1 | H vs today +3.19 (16; 11/5) | vs ref +3.16 (23; 18/5) | all-up +23.36 (24; 24/0) | vs ref tall (2-way) -10.36 (22; 2/20) | same rides arm -10.36 (22; 2/20) ref -13.19 (22; 1/21)
+  crouch   n 36 miss 0 | bal 9 (<END 1/8; <=END 1) | lasts 14 | lost vs today 2 vs ref 5 | H vs today -1.69 (10; 5/5) | vs ref +1.21 (23; 17/6) | all-up +17.12 (24; 24/0) | vs ref tall (2-way) -13.35 (22; 1/21) | same rides arm -13.35 (22; 1/21) ref -14.50 (22; 1/21)
+     lost vs today: ['big:s1:w11:crouch:left', 'big:s3:w3:crouch:left']
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38g/runs/A-M  (END 2.0, HEND 2.5, REF fix-braced)
+  compress n 36 miss 0 | bal 9 (<END 0/9; <=END 0) | lasts 15 | lost vs today 0 vs ref 1 | H vs today +0.61 (15; 8/7) | vs ref +1.13 (23; 19/4) | all-up +20.95 (23; 23/0) | vs ref tall (2-way) -10.28 (22; 2/20) | same rides arm -10.28 (22; 2/20) ref -13.19 (22; 1/21)
+  crouch   n 36 miss 0 | bal 6 (<END 0/6; <=END 0) | lasts 18 | lost vs today 0 vs ref 1 | H vs today -7.42 (10; 3/7) | vs ref -0.34 (23; 9/14) | all-up +14.54 (23; 23/0) | vs ref tall (2-way) -18.78 (22; 0/22) | same rides arm -18.78 (22; 0/22) ref -14.50 (22; 1/21)
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38g/runs/A-H-40  (END 2.0, HEND 2.5, REF fix-braced)
+  compress n 36 miss 0 | bal 6 (<END 0/6; <=END 0) | lasts 18 | lost vs today 0 vs ref 1 | H vs today -0.64 (16; 8/8) | vs ref -5.86 (23; 7/16) | all-up +15.49 (24; 24/0) | vs ref tall (2-way) -20.14 (22; 2/20) | same rides arm -20.14 (22; 2/20) ref -13.19 (22; 1/21)
+  crouch   n 36 miss 0 | bal 4 (<END 0/4; <=END 1) | lasts 19 | lost vs today 1 vs ref 2 | H vs today -7.26 (10; 4/6) | vs ref -4.28 (23; 8/15) | all-up +12.15 (24; 24/0) | vs ref tall (2-way) -22.73 (22; 1/21) | same rides arm -22.73 (22; 1/21) ref -14.50 (22; 1/21)
+     lost vs today: ['big:s3:w3:crouch:left']
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38g/runs/A-braced  (END 2.0, HEND 2.5, REF fix-braced)
+  compress n 36 miss 0 | bal 9 (<END 0/9; <=END 0) | lasts 15 | lost vs today 0 vs ref 1 | H vs today -1.03 (15; 6/9) | vs ref -0.22 (23; 3/12) | all-up +16.87 (23; 23/0) | vs ref tall (2-way) -14.80 (22; 1/21) | same rides arm -14.80 (22; 1/21) ref -13.19 (22; 1/21)
+  crouch   n 36 miss 0 | bal 6 (<END 0/6; <=END 0) | lasts 18 | lost vs today 0 vs ref 0 | H vs today -8.67 (10; 3/7) | vs ref -0.17 (23; 0/12) | all-up +14.46 (23; 23/0) | vs ref tall (2-way) -15.67 (22; 1/21) | same rides arm -15.67 (22; 1/21) ref -14.50 (22; 1/21)
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38g/runs/E-H-keep  (END 2.0, HEND 2.5, REF fix-braced)
+  compress n 36 miss 0 | bal 11 (<END 0/11; <=END 0) | lasts 13 | lost vs today 0 vs ref 4 | H vs today +5.11 (16; 14/2) | vs ref +8.95 (21; 21/0) | all-up +25.73 (22; 22/0) | vs ref tall (2-way) -3.92 (20; 5/15) | same rides arm -3.92 (20; 5/15) ref -12.77 (20; 1/19)
+  crouch   n 36 miss 0 | bal 12 (<END 2/10; <=END 2) | lasts 11 | lost vs today 2 vs ref 7 | H vs today +4.16 (10; 8/2) | vs ref +6.64 (19; 19/0) | all-up +17.54 (19; 19/0) | vs ref tall (2-way) -6.42 (18; 5/13) | same rides arm -6.42 (18; 5/13) ref -14.09 (18; 1/17)
+     lost vs today: ['big:s2:w6:crouch:right', 'big:s3:w3:crouch:left']
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38g/runs/E-M-keep  (END 2.0, HEND 2.5, REF fix-braced)
+  compress n 36 miss 0 | bal 9 (<END 0/9; <=END 0) | lasts 15 | lost vs today 0 vs ref 1 | H vs today +1.72 (15; 9/6) | vs ref +3.72 (22; 21/1) | all-up +20.18 (22; 22/0) | vs ref tall (2-way) -6.14 (21; 3/18) | same rides arm -6.14 (21; 3/18) ref -12.78 (21; 1/20)
+  crouch   n 36 miss 0 | bal 14 (<END 2/12; <=END 2) | lasts 10 | lost vs today 2 vs ref 8 | H vs today +1.04 (10; 6/4) | vs ref +3.42 (19; 16/3) | all-up +14.30 (19; 19/0) | vs ref tall (2-way) -8.65 (18; 4/14) | same rides arm -8.65 (18; 4/14) ref -14.09 (18; 1/17)
+     lost vs today: ['big:s1:w11:crouch:left', 'big:s2:w6:crouch:right']
