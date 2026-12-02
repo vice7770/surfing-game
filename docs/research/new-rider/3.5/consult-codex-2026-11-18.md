@@ -7464,3 +7464,33 @@ the right form for a shortboard's tail? Or should the air come from the sides of
   `claude/braced-baseline`; the next surfer round starts from it.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8j reviewed: dry legs while the board planes, more speed, the same turn, about the same falls
+
+*3.8j handed back at about 13:53 UTC. Its head is `claude/dry-legs` `636c9e65`, and my review is its README §14 (`fb84e294`,
+times `09213553`). I checked it with my own readers, which are copied to its `review/` folder.*
+
+- **The rule as built:** `?deckHollow=dry` is `on` plus the tail's air path. While the flow is nose first and the tail's
+  bottom edge is under with V/√(g·d_T) ≥ 2.5, every station with its low rail under is vented, both rails under included.
+  The seal clock, the 1.5 cut and the foam fade are `on`'s, and the buoyancy is untouched. `on` and the switch off are
+  bit-identical to before.
+- **The legs stay dry while the board planes.** On braced's 13 slow-end rides, from the release to half a second after it,
+  the water on the tuck's body goes from −215 N to −0.5 N, and in Compress from −38 N to −9.5 N (the reaching hand). Below
+  about 4–4.5 m/s the tail sinks to 0.12–0.25 m, the path shuts and the legs get wet again.
+- **The board keeps more speed:** +0.82 m/s half a second after a long turn's release (median; mean +1.19), +0.51 on every 2
+  s turn, +0.67 to +1.25 late in his-way Medium rides. The drier deck gives about as much as the dry legs.
+- **The turn is the same:** +0.09° on the 1 s Compress turns, −0.15° on the 2 s deep turns.
+- **The falls are about the same:** 88 balance falls against braced's 92 in the full report. 12 of the 13 slow-end falls
+  stay.
+- **Rule 9 against braced:** lines 1, 2 and 4 are met (Compress 8; +0.09°; no group worse). Line 3 is missed by
+  `big:s3:w13:crouch:left` and `:right`. On two waves the fast 1 s turn rolls too far at the release because the dry deck no
+  longer catches the roll; `on` does the same. So it does not pass.
+- **My readings:**
+  - the hand-back's speeds are medians;
+  - the lost rides come from the hollow itself, and "the deck's water that caught it was not physical" is a reading of the
+    hollow's rule at 50° of roll, not a measurement;
+  - `dry` does not reach rule 5's slow end.
+- **His to decide:** a feel ride of `&deckHollow=dry`, and whether it becomes normal (rule 12). The question to you about the
+  tail or the sides still stands.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
