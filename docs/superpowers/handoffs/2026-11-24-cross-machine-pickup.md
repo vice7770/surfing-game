@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 21:39 UTC (the surfer track): 3.8m's advisor answered; the build dispatched.**
+  - **The advisor's answer** (knowledge base `19b3ad42`; checked by me):
+    - The game under-wets a tilted board's bottom. The wetting should shrink as the roll grows (Zhao & Faltinsen).
+    - The shipped hull pushes back against tilting 1.4–1.5× harder than the corrected one (lab), and 1.5–3× too hard against
+      TN 4187 (inferred).
+    - 3.8l's W2 turned further mostly through a deeper rail after the release.
+    - The lean a turn holds follows the rail: today's 17–20° of rail holds 14–17° of lean.
+    - The risk: the deep rail rings harder at 6–7 m/s.
+  - **3.8m's build is running** (`claude/rail-wet`, brief `be933e66`; Opus at high effort):
+    - `?railWet=on`, gated to the standing rider and the planing patches; the balance's plant re-measured under the switch.
+    - Arms: braced; +railWet; +railWet with the re-measured plant; and that with the dry legs.
+    - b1, b2, m8, the full report and the deep-rail lab; rule 9 against braced.
+    - At most 6 processes of its own, and fewer than 7 machine-wide while he plays.
+  - **Still put to him:** the dip at turn entry (automatic or his input), and the dry legs as normal.
+  - **Records:** consult log `c567a082`.
 - **Status, 2026-12-02, about 21:33 UTC (the surfer track): his recording and his reference clip read; the dip question put to him.**
   - **His recording** (his play at about 21:18 UTC; read from exact frames, `<scratch>/rec38m/read.md`, key frames checked by
     me): Compress throughout; one left turn of about 90° in about 2.3 s; the trunk folds forward, then straightens, with no
