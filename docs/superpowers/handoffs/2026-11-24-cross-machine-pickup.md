@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
-- **Status, 2026-12-02, about 23:54 UTC (the surfer track): the grippier board served for his feel ride.**
+- **Status, 2026-12-02, about 23:53 UTC (the surfer track): the grippier board served for his feel ride.**
   - **His word (about 23:52 UTC):** "Yes, serve it", to "Want to ride the grippier board for feel?". It is 3.8m's A1, which
     does not pass rule 9, so it is for feel only.
   - **Port 5194** runs `claude/rail-wet` `8ab92260` (dev server `breakline-rail-wet`; the code is `a21f973a`).
