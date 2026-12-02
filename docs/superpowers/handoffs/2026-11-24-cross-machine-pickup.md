@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
-- **Status, 2026-12-02, about 20:52 UTC (the surfer track): the dry legs served for his feel ride; 3.8k handed back.**
+- **Status, 2026-12-02, about 20:58 UTC (the surfer track): the dry legs served for his feel ride; 3.8k reviewed and dropped.**
   - **Served for his feel ride** (his question, about 20:44 UTC, relayed by the orchestration session: "anything to test
     and play?"). Port 5193 runs `claude/dry-legs` `09213553` (dev server `breakline-dry-legs`). It does not pass rule 9
     (line 3: two Crouch rides on one Big wave fall), so it is for feel; his ride decides whether it becomes normal (rule 12).
@@ -18,9 +18,14 @@
       a long turn (the bots: about 0.5–0.8 m/s, medians); the same turn; about the same falls.
   - **The machine:** 3.8l runs 7 headless game processes and was asked to stay at 7 or fewer while he plays, so his game
     is the 8th.
-  - **3.8k handed back** (`claude/hips-release` `1f6ff605`, its README final): the switch is dropped, since neither arm
-    passes rule 9 under his ruling (A1 misses line 2 at −1.88°; A2 misses lines 2 and 3). The switch-off reports match
-    the braced baseline (227 of 227, and 26 of 26). My review is next.
+  - **3.8k reviewed** (`claude/hips-release` `841106c8`, README §14; the builder's final `1f6ff605`): reproduced with my own
+    readers. Neither arm passes rule 9 under his ruling: A1 misses line 2 (−1.88° by tS 2.5, all of it run-on), A2 misses
+    lines 2 and 3. A1 saves two Compress falls of 36 and changes no tall or Snap ride. The switch-off reports match the braced
+    baseline on every stored field (227 of 227, and 26 of 26). The switch is dropped, unmerged and off; the next exit design
+    must keep the run-on. Nothing of it is his to decide.
+  - **Records:** consult log `72ff8669`; How the Surfer Moves version 36 (`76b5d137`: 3.8k, and the advisor's correction of
+    the nose-up claim).
+  - **3.8l runs on** (the pitch ledger; now a measurement of whether the board's trim sits above the real range at all).
 - **Status, 2026-12-02, about 20:50 UTC (the wave track): look round 1 merged into main on his word; served for his play.**
   - **His word (about 20:43 UTC):** "Yes, merge it", to "Merge look round 1 into main, with the smooth lip off by default?"
   - **Merged:** main `62510505`, a fast-forward from `69d84f85`, checked with `ls-remote`. Its code is the tested code
