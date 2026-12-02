@@ -7587,3 +7587,26 @@ wetted length, buoyancy and the fins), with the advisor's candidates. Speed ever
   line, but not the feet's centre of pressure with the pitch ankle's torque.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · His ruling "Yes, it counts": the run-on is turn; 3.8k's switch dropped
+
+**His ruling (about 19:30 UTC):** asked whether the board's turn after he lets go of the stick (the run-on) counts as turn
+in rule 9's second line, he chose **"Yes, it counts"**.
+- It is recorded under rule 9 in the handoff (`claude/ride-everything` `49c26ebd`).
+- Line 2 stays as written: the paired heading by tS 2.5. On the 1 s turn that includes the half second after the release.
+
+**So 3.8k's `?hipsRelease=on` fails line 2 and is dropped as a design.**
+- My first check of the builder's finished bench rows (the 1 s turn, organic seeds 1–3, his address with the braced
+  legs, paired with braced):
+  - Compress H by 2.5: −1.88° median (23 pairs, 2 up and 21 down);
+  - H by 2.0, the release: ±0.00;
+  - the run-on: −1.89°;
+  - balance falls tall/Compress/Crouch 13/7/6 against 13/9/6, and no lasting ride lost.
+- By seed: s1 −3.99 (4 pairs), s2 −1.63 (9), s3 −3.59 (10). The interim's −3.99° was seeds 1 and 3 only.
+- With the dry legs it also loses three lasting rides (`big:s3:w6:compress:right` and the `s3:w13` Crouch pair).
+- The round still finishes its full reports and the switch-off control. The review follows.
+
+**What it settles for later rounds:** the run-on is turn. An exit design that cuts the run-on to save falls fails his line
+2, however many falls it saves. The falls at speed after a 1 s turn need a cause that keeps the run-on.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
