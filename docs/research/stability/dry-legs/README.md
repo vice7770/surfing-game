@@ -7,7 +7,8 @@ the first game process started (10:30:58).*
 
 **The answer, in eight lines.**
 - **Yes, while the board planes the legs stay dry.** With `?deckHollow=dry`, both legs are under 5 % wet on 95–100 % of the
-  planing frames (vS ≥ 4 m/s) in every stance (§3).
+  planing frames (vS ≥ 4 m/s) in every stance; braced is at 89–99 % there already, and the difference is where it matters:
+  at 4–6 m/s (the tuck 0.53–0.82 → 0.76–0.95) and after a long turn's release (§3).
 - **After a long turn the tuck's legs go from about 218 N of water to none.** In the half second after the release of the
   2 s turn, on braced's 13 slow-end rides, the water on the tuck's legs along the track is −218 N with braced, −95 N with
   `on` and −0.5 N with `dry`; in Compress −29, −21 and 0 N (the reaching hand keeps about 10 N, by design) (§3.1).
