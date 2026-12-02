@@ -1,0 +1,18 @@
+- big:s1:w5:compress:right: lowest reserve 0.035 against 0.163
+    arm: balance 2.23; lowest 0.0351 (rows 0.035 at 2.22); 2.00: H  11.1 roll -26.7 bank -39.4 vS 12.10; 2.25: off; 2.50: off; max |roll| after REL 39.1; at the last frame: lim margin vW 11.65
+    ref: balance 2.23; lowest 0.1628 (rows 0.163 at 2.22); 2.00: H  11.1 roll -26.7 bank -39.4 vS 12.10; 2.25: off; 2.50: off; max |roll| after REL 38.4; at the last frame: lim margin vW 11.742
+- big:s2:w10:crouch:left: falls sooner, 3.40 against 3.70 s
+    arm: balance 3.40; lowest 0 (rows 0.000 at 0.62); 2.00: H   5.7 roll  19.3 bank  32.4 vS 11.74; 2.25: H  20.4 roll  34.5 bank  37.3 vS  8.63; 2.50: H  24.0 roll -21.6 bank -16.8 vS 10.37; max |roll| after REL 71.0; at the last frame: lim margin vW 8.894
+    ref: balance 3.70; lowest 0 (rows 0.000 at 0.62); 2.00: H   5.7 roll  19.3 bank  32.4 vS 11.74; 2.25: H  20.5 roll  32.8 bank  35.9 vS  8.59; 2.50: H  22.6 roll -20.5 bank -14.3 vS 10.36; max |roll| after REL 77.6; at the last frame: lim margin vW 4.8
+- big:s2:w10:compress:left: falls sooner, 2.70 against 3.77 s
+    arm: balance 2.70; lowest 0 (rows 0.000 at 2.23); 2.00: H   5.3 roll  20.8 bank  30.7 vS 11.82; 2.25: H  21.6 roll  29.4 bank  31.5 vS  8.60; 2.50: H  19.0 roll -11.8 bank  -1.2 vS 10.18; max |roll| after REL 32.2; at the last frame: lim margin vW 11.164
+    ref: balance 3.77; lowest 0 (rows 0.000 at 2.23); 2.00: H   5.2 roll  20.8 bank  30.7 vS 11.81; 2.25: H  21.6 roll  30.6 bank  32.6 vS  8.63; 2.50: H  20.9 roll -13.3 bank  -3.3 vS 10.22; max |roll| after REL 88.8; at the last frame: lim margin vW 5.086
+- big:s2:w16:crouch:right: lowest reserve 0.000 against 0.193
+    arm: wave 3.43; lowest 0 (rows 0.000 at 3.35); 2.00: H   6.6 roll   1.8 bank  -3.7 vS  7.62; 2.25: H   4.2 roll -12.2 bank  -9.9 vS  6.42; 2.50: H  10.2 roll -13.9 bank -15.3 vS  6.35; max |roll| after REL 89.4; at the last frame: lim posture vW 2.915
+    ref: wave 3.42; lowest 0.1933 (rows 0.035 at 3.35); 2.00: H   6.6 roll   1.8 bank  -3.7 vS  7.62; 2.25: H   4.6 roll -11.4 bank  -9.2 vS  6.41; 2.50: H   9.7 roll -14.2 bank -15.2 vS  6.34; max |roll| after REL 89.3; at the last frame: lim posture vW 2.972
+- big:s3:w6:compress:right: lowest reserve 0.278 against 0.395
+    arm: lasts; lowest 0.2778 (rows 0.278 at 2.58); 2.00: H   7.4 roll -13.1 bank -17.7 vS  7.00; 2.25: H  17.5 roll  -7.4 bank  -8.7 vS  7.28; 2.50: H   9.3 roll  -4.4 bank  -7.3 vS  8.10; max |roll| after REL 14.4; at the last frame: lim knee vW 8.931
+    ref: lasts; lowest 0.3948 (rows 0.395 at 0.18); 2.00: H   7.4 roll -13.1 bank -17.7 vS  7.00; 2.25: H  16.1 roll -10.9 bank -10.7 vS  7.29; 2.50: H  14.3 roll   1.5 bank  -1.9 vS  7.92; max |roll| after REL 15.1; at the last frame: lim knee vW 8.963
+- tw-catch:compress:right: falls sooner, 3.65 against 4.28 s
+    arm: balance 3.65; lowest 0.0097 (rows 0.010 at 3.63); 2.00: course   8.5 vW  7.10; 2.25: course  20.0 vW  7.13; 2.50: course  13.9 vW  6.03; at the last frame: lim margin vW 3.493
+    ref: balance 4.28; lowest 0 (rows 0.000 at 4.27); 2.00: course   8.5 vW  7.10; 2.25: course  15.9 vW  7.16; 2.50: course  29.1 vW  6.13; at the last frame: lim margin vW 1.094

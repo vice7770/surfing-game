@@ -1,0 +1,26 @@
+227 rides against /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/hips-release/docs/research/stability/baseline-full.json (227 rides, build &cueLater=on&plantFloor=6&legTwist=braced)
+  tw-catch: balance 11 / 11; wave 0 / 0; whitewater 0 / 0; lasted 2 / 2
+  tw-ride: balance 13 / 13; wave 0 / 0; whitewater 0 / 0; lasted 0 / 0
+  med: balance 16 / 16; wave 14 / 14; whitewater 3 / 3; lasted 6 / 6
+  big: balance 50 / 52; wave 54 / 54; whitewater 3 / 3; lasted 55 / 53
+    big none steer: balance 13 / 13
+    big compress steer: balance 7 / 9
+    big crouch steer: balance 6 / 6
+    big snap steer: balance 23 / 23
+line 3 (baseline lasting rides lost): 0
+regressions: 6
+  big:s1:w5:compress:right: lowest reserve 0.035, baseline 0.163
+  big:s2:w10:crouch:left: falls sooner, +3.40 s against +3.70 s (balance)
+  big:s2:w10:compress:left: falls sooner, +2.70 s against +3.77 s (balance)
+  big:s2:w16:crouch:right: lowest reserve 0.000, baseline 0.193
+  big:s3:w6:compress:right: lowest reserve 0.278, baseline 0.395
+  tw-catch:compress:right: falls sooner, +3.65 s against +4.28 s (balance)
+improvements: 7
+  big:s1:w6:compress:left: lowest reserve 0.240, baseline 0.049
+  big:s1:w9:crouch:right: falls later, +2.58 s against +2.25 s
+  big:s1:w9:compress:right: lowest reserve 0.156, baseline 0.027
+  big:s3:w6:compress:left: lowest reserve 0.395, baseline 0.000
+  big:s3:w6:compress:left: fell at +2.55 s in the baseline, now lasts 5 s
+  big:s3:w13:compress:right: lowest reserve 0.276, baseline 0.000
+  big:s3:w13:compress:right: fell at +4.57 s in the baseline, now lasts 5 s
+other changes: 0

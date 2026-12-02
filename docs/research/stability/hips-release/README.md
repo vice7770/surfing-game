@@ -17,8 +17,9 @@ running at 19:10; §5, §6's C4 and §3.4 are filled when they end).
   Snap and tall unchanged to the bit. 2 s turn: Compress falls after the release 11 → 9 (§3).
 - **It cuts the run-on**, the board's turn in the half second after the stick comes back: Compress −1.9° on the 1 s turn,
   −3.5° on the 2 s turn. By one second after the release the gap has nearly closed (−0.4° and −0.1°) (§3).
-- **Rule 9's line 2 as written (heading by tS 2.5) reads that cut as a slower turn: −1.88°, so A1 misses it.** At the release
-  the heading is braced's by construction; Vicente's open question decides which reading counts (§4).
+- **Vicente ruled (about 19:30 UTC) that the run-on counts as turn in line 2** ("Yes, it counts"; the handoff's rule 9 on
+  `claude/ride-everything` `49c26ebd`). So line 2 stays as written, the paired heading by tS 2.5, and **A1 misses it: −1.88°**
+  (23 pairs, 2 up, 21 down). The switch is dropped as a design (§4).
 - **With the dry legs (A2) it misses line 2 (−3.87°) and line 3** (three 1 s rides lost: dry's two Crouch rides of
   `s3:w13`, and `s3:w6:compress:right`, which lasts with braced, with A1 and with dry alone) (§4).
 - **Medium his way never presses the stick**, so the switch never acts there: A1 is braced and A2 is dry, row for row (§3.3).
@@ -133,28 +134,81 @@ His way never presses the stick, so the switch never starts its clock: **A1 = A0
 | --- | --- | --- |
 | 1. Compress balance falls ≤ 9 (braced 9) | ✓ **7** | ✓ 8 |
 | 2. as written: paired H by tS 2.5, median ≥ 0 | ✗ **−1.88°** (23; 2 up, 21 down) | ✗ **−3.87°** (22; 3, 19) |
-| 2'. at the release: H by REL (its last held frame) | = braced by construction (0 exactly, 56 of 56) | = dry's (57 of 57; dry acts from the stand) |
-| the run-on beside both: H(REL + 0.5) − H(REL) | −1.89° | −2.94° |
+| *information only:* H at the release (its last held frame) | = braced by construction (0 exactly, 56 of 56) | = dry's (57 of 57; dry acts from the stand) |
+| *information only:* the run-on, H(REL + 0.5) − H(REL) | −1.89° | −2.94° |
 | 3. no ride that lasts with braced falls (b1, every ride) | ✓ 0 | ✗ 3 (`s3:w13:crouch:left`, `:right`, `s3:w6:compress:right`) |
 | 3, the full report | *pending* (the Big rides: ✓ 0) | *pending* |
 | 4. no report group with more balance falls than braced | *pending* (Big ✓ 50 against 52) | *pending* |
 
-**Line 2, his open question.** Vicente has been asked whether the board's turn after the stick comes back (the run-on) counts
-as turn in line 2. He has not answered, and this round decides neither reading:
-- **As written** (H by tS 2.5, which on the 1 s turn includes the first half second after the release), A1 misses line 2 by
-  −1.88°.
-- **At the release** (H by tS 2.0), A1 equals braced. **That reading is equal to braced by construction for any change that
-  acts only after the release**, so it cannot tell such a change from today's turn; it says only that the turn while the stick
-  is held is untouched.
-- **The run-on beside both:** −1.89° (1 s turn), −3.52° (2 s turn). It is the whole of line 2's difference, and by one second
-  after the release the heading gap is −0.40° (1 s turn) and −0.12° (2 s turn).
+**Line 2, his ruling.** Asked whether the board's turn after he lets go of the stick (the run-on) counts as turn in line 2,
+Vicente answered "Yes, it counts" (about 19:30 UTC; the handoff's rule 9, `49c26ebd`). So line 2 is the paired H by tS 2.5 as
+written, which on the 1 s turn includes the first half second after the release:
+- **A1: −1.88°** (23 pairs; 2 up, 21 down; by seed: s1 −3.99° (4 pairs), s2 −1.63° (9), s3 −3.59° (10)). **Missed.**
+- **A2: −3.87°** (22 pairs; 3 up, 19 down; s1 −3.07°, s2 −4.85°, s3 −1.75°). **Missed.**
+- *Information only, not the line:* at the release (the last frame with the stick held) the heading is braced's to the bit,
+  56 of 56 deep turns. That reading is equal to braced by construction for any change that acts only after the release, so
+  it cannot tell such a change from today's turn. The run-on is −1.89° (1 s turn) and −3.52° (2 s turn); it is the whole of
+  line 2's difference, and one second after the release the gap is −0.40° (1 s turn) and −0.12° (2 s turn).
+
+**Verdict: neither arm passes rule 9.** A1 misses line 2; A2 misses lines 2 and 3. The switch is dropped as a design and
+nothing is served.
 
 ## 5. The full reports and their regressions
 
-*Pending (A1's and A2's full reports were stopped with the round and are finishing). Already read: A1's 162 Big rides equal
-the registered composition in every field (the 72 Compress and Crouch steer rides 3.8i's E-twist-drop's, the 90 others the
-braced baseline's; `out/pre-full-hr-big.out`): Big balance falls 50 against 52 (tall 13 and 13, Compress 7 and 9, Crouch 6
-and 6, Snap 23 and 23), no Big ride that lasts with braced lost, and so no Snap or tall regression on Big.*
+*`stability-report.mjs --mode full --jobs 2`, this branch's bundles (`rep/`, from `fb670f6e`), `--extra
+'&cueLater=on&plantFloor=6&legTwist=braced&hipsRelease=on'` (A1) and `…&hipsRelease=on&deckHollow=dry` (A2), against the braced
+baseline (`baseline-full.json`; the old normal `baseline-full-2026-11-25.json` beside). The report's Big rides are the 1 s
+turn's drive with Snap and his way added. Run from the queue: A1 14:54–19:31:59, A2 from 15:09:22; **both wall times include
+the pause 15:37:18–19:01:35** (A1's printed "Wall time 276.9 min" is about 72.6 min of running). `tools/full.py`,
+`tools/pred_check.py`, `tools/regs.py`; `out/full-*-vsbraced.out`, `out/full-*-vsold.out`, `out/pred-check-*.out`,
+`out/regs-*.out`.*
+
+### 5.1 A1 (`hipsRelease`): exactly the registered composition
+
+- **Every ride is the prediction:** the 80 Compress and Crouch steer rides (Big 72, test wave 8) are identical in every field to
+  3.8i's E-twist-drop's, and the other 147 to the braced baseline's (`out/pred-check-hr.out`). So no tall, Snap, his-way or
+  straight ride moves anywhere in the report.
+- **Groups (line 4), A1 against braced:** test wave catch 11 / 11, ride 13 / 13, Medium 16 / 16, **Big 50 / 52** (tall 13 / 13,
+  **Compress 7 / 9**, Crouch 6 / 6, Snap 23 / 23). **Line 4 met.** Lasting 5 s: Big 55 against 53, the rest equal.
+- **Line 3 met:** none of braced's 61 lasting rides falls. Two braced falls now last: `big:s3:w6:compress:left` (2.55 s) and
+  `big:s3:w13:compress:right` (4.57 s).
+- **The report's verdict:** "Exit 1", **6 regression lines** against braced (the registered six, no other), 7 improvement lines,
+  no other change.
+- **Against the old normal:** line 3 misses by braced's own three (`big:s3:w6:none:left`, `med:s1:w6:hisway`,
+  `med:s2:w11:hisway`) and line 4 on Medium 16 against 14 (braced's own); its 16 regression lines are braced's own against the
+  old normal, line for line (`out/braced-vsold.out`); A1 adds two improvements.
+
+**The six regression lines, each explained** (the 1 s bench's rows of the same rides, `runs/b1/hr` and `runs/b1/braced`; the
+test-wave ride from the report's rows; vS, H, roll and bank as in §3; `out/regs-hr.out`, `out/trace-b1-*.out`):
+
+1. **`big:s2:w10:compress:left`, falls sooner, 2.70 s against 3.77 s (balance).** A 1 s turn at 11.7 m/s that swings back hard
+   after the release in both arms: the board rolls on to 30–32° at tS 2.15–2.25, then whips to the other rail (−8° to −11° by
+   tS 2.45–2.55) while the hips' command sits at its +100 N·m limit in both (the window had ended at 2.30). Braced's body comes
+   back to 17° of bank and survives that second swing; A1's comes to 21° and goes over at 2.70 at 11.2 m/s (reserve 0.13).
+   Braced goes over on the third swing, to the outside (roll −89°) at 3.77 s. A fall at speed in both; the switch moves it one
+   swing earlier.
+2. **`big:s2:w10:crouch:left`, 3.40 s against 3.70 s (balance).** The same wave and the same pattern in the tuck: both swing to
+   the outside after the release and roll over that way at 9–10 m/s; from tS 2.55 A1's outward roll runs 3–10° ahead of
+   braced's (−47° against −40° at 3.15) and it goes over 0.30 s sooner.
+3. **`tw-catch:compress:right`, 3.65 s against 4.28 s (balance).** On the test wave, braced's fall is the slow end: the board
+   settles on its line (the course toward the steer 29° by tS 2.5, then steady) and crawls to 1.1 m/s before it rolls over at
+   4.28 s. A1's board turns less in the run-on (20° by tS 2.25 against braced's 16°, then 14° by 2.5 against 29°) and from tS
+   2.8 turns on again toward the steer by another 45°, at yaw rates of 30–65°/s, and goes over at 3.65 s at 3.5 m/s.
+4. **`big:s3:w6:compress:right`, the lowest reserve 0.278 against 0.395; lasts in both.** Braced's lowest is at tS 0.18,
+   before the stance. With the hips let go the run-on is cut (H 9.3° by tS 2.5 against 14.3°) and the board comes back toward
+   level; the reserve dips to 0.278 at tS 2.58, just after the window, and recovers.
+5. **`big:s1:w5:compress:right`, the lowest reserve 0.035 against 0.163.** The same balance fall at the same frame in both (tS
+   2.23, 11.7 m/s, 0.23 s after the release); the lower reserve is on the fall's own last frame (tS 2.22).
+6. **`big:s2:w16:crouch:right`, the lowest reserve 0 against 0.193.** A wave fall in both (the prone twin below 3.6 m/s), at
+   3.43 and 3.42 s, the board rolled to 89°; A1's reserve touches 0 at 3.35, where braced's is 0.035.
+
+So two lines are a fall at speed on one wave that swings hard after the release (lines 1 and 2), one is a test-wave ride whose
+board turns on again after the window (3), and three are reserve dips on rides whose fate does not change (4–6). **No Snap or
+tall ride has a regression line** (3.8i's 13 Snap lines are gone, by construction and by the rows).
+
+### 5.2 A2 (`hipsRelease` + `deckHollow=dry`)
+
+*Pending: running at 19:33.*
 
 ## 6. The controls
 
@@ -199,11 +253,11 @@ and 6, Snap 23 and 23), no Big ride that lasts with braced lost, and so no Snap 
   are exactly the same as now.
 - After you let go, the board turns a little less: about 2° less in the next half second. One second later the difference is
   almost gone (less than half a degree).
-- Your rule 9 asks that the turn is not slower at 2.5 s. At 2.5 s it is about 2° slower, so the switch does not pass that line.
-  At the moment you let go, the turn is exactly the same as now. You were asked which one counts; I did not decide it.
-- With the dry legs too, it does not pass: three rides that lasted now fall.
+- You said the turn after you let go counts. At 2.5 s the board has turned about 2° less, so the switch does not pass your
+  rule 9. With the dry legs too, it does not pass, and three rides that lasted now fall.
+- So the switch is dropped. Nothing is served.
 - On Medium, your way, nothing changes: you do not press the stick there.
-- Nothing changed in the game you ride. To try it: add `&hipsRelease=on` to your address.
+- Nothing changed in the game you ride.
 
 ## 9. Predictions against results
 
@@ -233,21 +287,19 @@ and 6, Snap 23 and 23), no Big ride that lasts with braced lost, and so no Snap 
 3. **Add a 3.8k item after 3.8i's:** "3.8k: let the hips go when you let go, in Compress and Crouch only. (The bots' 1 s and
    2 s turns on the big waves, with the braced legs.) Compress falls 9 → 7 of 36 on the 1 s turns, no ride that lasted now
    falls, tall and Snap exactly as now. The board turns about 2° less in the half second after you let go; one second later
-   the gap is under half a degree. It does not pass your rule 9 as written: at 2.5 s the turn is about 2° behind. At the moment
-   you let go it is exactly today's. With the dry legs it also loses three rides that lasted."
+   the gap is under half a degree. You ruled that the turn after you let go counts, so at 2.5 s the turn is about 2° behind and
+   it does not pass your rule 9. With the dry legs it also loses three rides that lasted. The switch is dropped."
 4. **"What is open"**: replace "Running: 3.8k, letting his hips go for a moment when you let go of the stick, in Compress and
    Crouch only (…), alone and with the dry legs." with "3.8k: letting his hips go for a moment when you let go saves two
-   Compress falls of 36 and changes nothing in tall or Snap, but the board turns about 2° less in the next half second, so it
-   misses rule 9's line 2 as written. Yours: whether the turn after you let go counts in that line." *(The full report's
-   numbers are added when it ends.)*
+   Compress falls of 36 and changes nothing in tall or Snap, but the board turns about 2° less in the next half second. You
+   ruled that this turn counts (2 December), so it does not pass rule 9 and is dropped." *(The full report's numbers are
+   added when it ends.)*
 
 ## 11. What is his to decide
 
-1. **Line 2's reading** (asked by the coordinator, not answered): does the board's turn after the stick comes back count as
-   turn? As written (tS 2.5), A1 misses line 2 by −1.88°; at the release it is braced's by construction.
-2. **A feel ride of `&hipsRelease=on`** on his address with the braced legs, if he wants one (rule 3): the board stops turning
-   a little sooner after he lets go in Compress and Crouch.
-3. Unchanged and still his: whether `?deckHollow=dry` becomes normal (3.8j), and the open calls in the handoff.
+- **Nothing from this round.** His ruling (about 19:30 UTC, "Yes, it counts": the run-on is turn) settled line 2, the one
+  question this round raised. Under it neither arm passes rule 9, the switch is dropped as a design, and nothing is served.
+- Unchanged and still his: whether `?deckHollow=dry` becomes normal (3.8j), and the open calls in the handoff.
 
 ## 12. What is not done
 
