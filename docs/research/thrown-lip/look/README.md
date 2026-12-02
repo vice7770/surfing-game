@@ -374,3 +374,46 @@ This changes what the rider feels: fewer, bigger hits for the same total. His ri
 - The fold bar misses by 0.5 points, from the root's sideways jumps. Fixing that means steadying the drawn tube's slices,
   which is his scope call.
 - The next most useful step is to find why the smooth sheet draws dark.
+
+### After the resume: my re-runs and rule 1 (Claude Opus 5.5, 2026-12-02, about 19:50 UTC)
+
+He resumed the paused jobs at 19:01 UTC: "continue with the suspended processes". I then re-ran every probe that the check
+above read from saved runs. Each bundle was rebuilt with rolldown on this branch, whose code is `3ce80a16`'s. The surfer's
+3.8k ran at the same time, so only the timings moved.
+
+**The sheet probe** (`sheet-probe-r1.ts`; Big 1.8 m, seed 1, CPU stage 2, to 50 s, every 6th step):
+- **With the switch:** every measured line equals `runs/sheet-smooth.txt`. Folds 2.5 %, row turn-backs 0.9 %, slivers
+  0.7 %, 79 triangles.
+- **Without it, on this branch:** every measured line equals `runs/sheet-base.txt`, which the builder bundled from base
+  `0ca9d978`'s source. Folds 11.1 %, turn-backs 17.2 %, slivers 20.0 %, 264 triangles. Only the header differs: `parts`
+  reads all false here, and `null` on the base, which has no parts.
+
+**The byte check** (`bytes-probe.ts` from this branch, bundled once on base `0ca9d978`'s source and once on this branch; the
+two bundles differ; the switch not set; to 40 s):
+- All six pairs hash the same: the Canyon, the default pool, the Barrel at 1.8 m and 1.5 m, and the Thrown lip choice at
+  both sizes, with the lip on.
+- Every hash in `runs/bytes.txt` reproduces. My run also prints each pair's hashes at 30 s and 40 s, which the saved file
+  leaves out. They match too.
+
+**The ledger and the strike** (`t6-probe.ts`, the four runs in `runs/choice-*.txt`): every line equals the saved run, apart
+from the wall-clock times and the ms costs.
+- **The ledger, switch on, to 90 s:** 0 starved, 0 clamps, 0 unplaced. The worst water error is 1.53e-15 m³ and the worst
+  momentum error 1.63e-15 m⁴/s. 0 of 49 397 landings added energy.
+- **The strike, to 60 s:** 6 626 strikes with the switch against 14 997 without, with medians of 14.2 and 6.0 N·s. The
+  worst pairing is 1.35e-17 m⁴/s, so no force is unpaired.
+
+**The timings** moved with the load: the sheet probe's step took 0.253 ms with the switch and 0.224 ms without. The
+builder's unloaded figures (0.170 and 0.159 ms) stay the cost.
+
+**Rule 1 is complete:**
+- `tsc` is clean for the app and the server (my run, on `dd4f329c`).
+- **`src/wave`** (the builder's part 5) passed: 110 test files passed and 37 skipped; 1 310 tests passed and 43 skipped. It
+  ran from 14:34 to 19:46 UTC, which includes the 3 h 24 min pause. Nothing timed out.
+- **The whole suite, in five parts:** 369 test files passed and 37 skipped (406 in all); 3 778 tests passed, 23 expected
+  failures and 43 skipped. The round adds no skip.
+- The byte check and the pairing are above.
+
+**Still not checked:** the page's build cost, and the Classic pair of films.
+
+**What this changes:** nothing in my summary above. The numbers hold and rule 1 passes, so round 1 could merge behind its
+switch, off by default, on his word. The fold bar is still missed, and the dark wedge is still the main visible defect.

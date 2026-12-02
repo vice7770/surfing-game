@@ -188,8 +188,14 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
     canyon beach add a tube in the reef section. SO the wave will be spitting then it will star a tube function based ont he
     conditions of the beach". Earlier in the same exchange: "support also inconsistent tubing ... Not right now but maybe a func
     that supports that".
-    1. **Now:** a stable, good-looking tube in the Wave Pool (the Thrown lip choice). The advisor's look consult (opus, high) is
-       finding why it looks rough; no build starts before his choice.
+    1. **Now:** a stable, good-looking tube in the Wave Pool (the Thrown lip choice).
+       - **The look consult** (`docs/research/thrown-lip/look/README.md`): the rows pleat, the cut stands the root up as a box,
+         and old joins make long flat panels.
+       - **Look round 1** (`claude/lip-smooth`, on his "Yes, start it"): A + B + C behind `?thrownSheet=smooth`, off by
+         default. Built and checked, and rule 1 is complete. Folds 11.1 → 2.5 % (the 2 % bar is missed: the drawn tube's slices
+         swing), row turn-backs 0.9 %, slivers 0.7 %. The ledger stays exact. The rider gets fewer, bigger strikes for the
+         same total. A large dark navy wedge stays on the smooth sheet, and its cause is not found. Not merged: the merge is
+         his word.
     2. **Later, his call when:** the Canyon's reef section. The wave spills, then a tube function driven by the beach's conditions
        (swell, tide, wind) makes the tube, so the tubes differ from wave to wave.
     - **Read before planning step 2:** the Canyon's reef bowl is the one place where our sea plunges by itself (20–30 m of crest;
