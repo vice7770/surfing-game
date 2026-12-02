@@ -1,0 +1,5 @@
+seed 1: run 642 hisway f rows, reference 636, equal on the reference's fields 636
+seed 2: run 1332 hisway f rows, reference 1296, equal on the reference's fields 1296
+seed 3: run 1112 hisway f rows, reference 954, equal on the reference's fields 954
+all: 2886 of the reference's 2886 f rows equal (this run holds to 8 s, so it has more rows after 5 s)
+labels: 13 of 13 his-way rides equal on stood, fell by 5 s, fellAt and cause

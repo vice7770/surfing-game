@@ -1,0 +1,13 @@
+10:30:58 start . s1 big variants='b2/braced=@2,6;b2/on=&deckHollow=on@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/on=&deckHollow=on@1,5;b1/dry=&deckHollow=dry@1,5' env='' pid 51141 (machine-wide 8)
+10:35:26 start . s2 big variants='b2/braced=@2,6;b2/on=&deckHollow=on@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/on=&deckHollow=on@1,5;b1/dry=&deckHollow=dry@1,5' env='' pid 52548 (machine-wide 8)
+10:36:21 start . s3 big variants='b2/braced=@2,6;b2/on=&deckHollow=on@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/on=&deckHollow=on@1,5;b1/dry=&deckHollow=dry@1,5' env='' pid 52824 (machine-wide 8)
+10:48:59 start . s1 medium variants='m8/braced=@1,8;m8/on=&deckHollow=on@1,8;m8/dry=&deckHollow=dry@1,8' env='' pid 56935 (machine-wide 8)
+11:03:21 end . s1 exit 0
+11:04:32 end . s1 exit 0
+11:04:32 start . s2 medium variants='m8/braced=@1,8;m8/on=&deckHollow=on@1,8;m8/dry=&deckHollow=dry@1,8' env='' pid 61500 (machine-wide 8)
+11:14:05 end . s3 exit 0
+11:14:06 start . s3 medium variants='m8/braced=@1,8;m8/on=&deckHollow=on@1,8;m8/dry=&deckHollow=dry@1,8' env='' pid 64221 (machine-wide 8)
+11:15:49 end . s2 exit 0
+11:19:19 end . s2 exit 0
+11:27:29 end . s3 exit 0
+11:27:39 all done

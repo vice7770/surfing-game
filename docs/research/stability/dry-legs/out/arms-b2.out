@@ -1,0 +1,219 @@
+== runs/b2 REL 3.0 H_AT 3.0; arms braced, on, dry; rides: braced 162, on 162, dry 162
+braced's slow-end falls (S): 13 (12 deep)
+
+M1/M2. The water along the track (N, pooled frames, mean) and the legs' wet share; the deck's dry share in the hollow
+  arm    set      stance    phase  frames | legs   body   Frw   | legs wet (line) | both dry (line) | deck dry (frames)
+  braced turns    none      turn    3203 |   -4.0   -5.5   -5.9 | 0.021 (0.021) | 0.92 (0.92) | 0.00 (2996)
+  on     turns    none      turn    3172 |   -2.4   -2.5   -2.8 | 0.017 (0.018) | 0.93 (0.93) | 0.43 (2960)
+  dry    turns    none      turn    3121 |   -2.2   -4.3   -5.2 | 0.011 (0.015) | 0.95 (0.94) | 0.55 (2900)
+  braced turns    none      w05      257 |   -0.0   -0.0   -0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (257)
+  on     turns    none      w05      315 |   -0.0   -0.0   -0.0 | 0.001 (0.001) | 0.98 (0.98) | 0.61 (315)
+  dry    turns    none      w05      311 |   -0.8   -0.8   -0.8 | 0.011 (0.012) | 0.92 (0.92) | 0.76 (311)
+  braced turns    none      slow     942 |   -0.5   -0.5   -0.5 | 0.015 (0.015) | 0.89 (0.89) | 0.00 (942)
+  on     turns    none      slow     952 |   -0.5   -0.5   -0.5 | 0.015 (0.015) | 0.89 (0.89) | 0.03 (952)
+  dry    turns    none      slow    1033 |   -0.3   -0.3   -0.3 | 0.010 (0.010) | 0.91 (0.91) | 0.24 (1033)
+  braced turns    none      plane   5176 |   -5.9   -6.3   -7.5 | 0.005 (0.005) | 0.98 (0.98) | 0.00 (4226)
+  on     turns    none      plane   5266 |   -1.1   -1.6   -2.1 | 0.002 (0.004) | 0.99 (0.98) | 0.37 (4312)
+  dry    turns    none      plane   5229 |   -1.1   -2.6   -3.5 | 0.002 (0.006) | 0.99 (0.98) | 0.59 (4234)
+  braced turns    compress  turn    3186 |  -12.4  -14.9  -15.8 | 0.041 (0.041) | 0.89 (0.89) | 0.00 (2922)
+  on     turns    compress  turn    3186 |   -9.5  -12.2  -13.0 | 0.037 (0.039) | 0.90 (0.89) | 0.41 (2922)
+  dry    turns    compress  turn    3252 |   -5.6   -5.9   -6.2 | 0.035 (0.038) | 0.90 (0.89) | 0.56 (2989)
+  braced turns    compress  w05      395 |  -11.7  -11.9  -20.6 | 0.008 (0.008) | 0.85 (0.85) | 0.00 (395)
+  on     turns    compress  w05      399 |   -8.5   -9.8  -20.0 | 0.004 (0.007) | 0.98 (0.96) | 0.53 (399)
+  dry    turns    compress  w05      450 |   -2.8   -2.8   -9.9 | 0.004 (0.005) | 0.96 (0.95) | 0.69 (450)
+  braced turns    compress  slow     968 |  -13.3  -13.3  -13.8 | 0.092 (0.092) | 0.60 (0.60) | 0.00 (968)
+  on     turns    compress  slow    1021 |  -14.7  -15.9  -16.2 | 0.109 (0.110) | 0.60 (0.60) | 0.04 (1021)
+  dry    turns    compress  slow     917 |   -8.0   -8.1   -8.5 | 0.074 (0.074) | 0.67 (0.67) | 0.24 (917)
+  braced turns    compress  plane   5663 |  -10.9  -12.5  -14.1 | 0.011 (0.011) | 0.96 (0.96) | 0.00 (4559)
+  on     turns    compress  plane   5688 |   -6.1   -8.4   -9.8 | 0.009 (0.013) | 0.97 (0.96) | 0.33 (4579)
+  dry    turns    compress  plane   6147 |   -2.9   -3.9   -4.9 | 0.005 (0.007) | 0.98 (0.97) | 0.59 (5015)
+  braced turns    crouch    turn    3226 |  -23.5  -31.6  -32.6 | 0.080 (0.080) | 0.78 (0.78) | 0.00 (2895)
+  on     turns    crouch    turn    3174 |  -18.9  -27.1  -27.7 | 0.068 (0.072) | 0.80 (0.78) | 0.36 (2833)
+  dry    turns    crouch    turn    3240 |   -9.9  -15.4  -16.0 | 0.062 (0.068) | 0.81 (0.79) | 0.53 (2894)
+  braced turns    crouch    w05      360 |  -93.2  -93.2  -93.7 | 0.082 (0.082) | 0.50 (0.50) | 0.00 (360)
+  on     turns    crouch    w05      360 |  -40.0  -40.0  -40.0 | 0.048 (0.082) | 0.72 (0.53) | 0.49 (357)
+  dry    turns    crouch    w05      373 |   -4.3   -4.3   -4.2 | 0.024 (0.085) | 0.95 (0.53) | 0.69 (371)
+  braced turns    crouch    slow    1083 |  -43.2  -47.2  -48.1 | 0.201 (0.201) | 0.33 (0.33) | 0.00 (1079)
+  on     turns    crouch    slow    1021 |  -33.1  -33.3  -34.2 | 0.171 (0.173) | 0.34 (0.34) | 0.05 (1017)
+  dry    turns    crouch    slow     958 |  -35.9  -32.8  -34.0 | 0.208 (0.212) | 0.37 (0.37) | 0.21 (958)
+  braced turns    crouch    plane   5497 |  -18.3  -19.7  -20.7 | 0.017 (0.017) | 0.92 (0.92) | 0.00 (4476)
+  on     turns    crouch    plane   5550 |  -13.3  -16.8  -17.6 | 0.015 (0.020) | 0.93 (0.91) | 0.28 (4511)
+  dry    turns    crouch    plane   5822 |   -6.0   -9.2   -9.9 | 0.010 (0.022) | 0.95 (0.89) | 0.59 (4731)
+  braced turns    all       turn    9615 |  -13.3  -17.4  -18.1 | 0.048 (0.048) | 0.86 (0.86) | 0.00 (8813)
+  on     turns    all       turn    9532 |  -10.3  -13.9  -14.5 | 0.040 (0.043) | 0.88 (0.87) | 0.40 (8715)
+  dry    turns    all       turn    9613 |   -6.0   -8.5   -9.1 | 0.037 (0.040) | 0.88 (0.88) | 0.55 (8783)
+  braced turns    all       w05     1012 |  -37.7  -37.8  -41.4 | 0.032 (0.032) | 0.77 (0.77) | 0.00 (1012)
+  on     turns    all       w05     1074 |  -16.6  -17.1  -20.9 | 0.018 (0.030) | 0.89 (0.82) | 0.54 (1071)
+  dry    turns    all       w05     1134 |   -2.8   -2.8   -5.6 | 0.013 (0.033) | 0.95 (0.80) | 0.71 (1132)
+  braced turns    all       slow    2993 |  -20.1  -21.5  -22.0 | 0.107 (0.107) | 0.59 (0.59) | 0.00 (2989)
+  on     turns    all       slow    2994 |  -16.5  -16.9  -17.3 | 0.100 (0.101) | 0.60 (0.60) | 0.04 (2990)
+  dry    turns    all       slow    2908 |  -14.5  -13.5  -14.0 | 0.095 (0.097) | 0.65 (0.65) | 0.23 (2908)
+  braced turns    all       plane  16336 |  -11.8  -13.0  -14.2 | 0.011 (0.011) | 0.95 (0.95) | 0.00 (13261)
+  on     turns    all       plane  16504 |   -6.9   -9.0  -10.0 | 0.009 (0.013) | 0.96 (0.95) | 0.33 (13402)
+  dry    turns    all       plane  17198 |   -3.4   -5.3   -6.2 | 0.005 (0.012) | 0.97 (0.95) | 0.59 (13980)
+  braced S        none      turn     120 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (108)
+  on     S        none      turn     120 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.64 (108)
+  dry    S        none      turn     120 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.65 (106)
+  braced S        none      w05       30 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (30)
+  on     S        none      w05       30 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.63 (30)
+  dry    S        none      w05       30 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.73 (30)
+  braced S        none      slow      42 |   -0.2   -0.2   -0.2 | 0.002 (0.002) | 1.00 (1.00) | 0.00 (42)
+  braced S        none      plane    239 |   -0.0   -0.0   -0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (196)
+  on     S        none      plane    283 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.48 (239)
+  dry    S        none      plane    280 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.63 (235)
+  braced S        compress  turn     720 |   -0.0   -0.0   -0.4 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (692)
+  on     S        compress  turn     720 |    0.0    0.0   -0.2 | 0.000 (0.000) | 1.00 (1.00) | 0.51 (692)
+  dry    S        compress  turn     720 |   -0.0   -0.0   -0.3 | 0.000 (0.000) | 1.00 (1.00) | 0.63 (698)
+  braced S        compress  w05      155 |  -28.6  -29.2  -39.1 | 0.011 (0.011) | 0.79 (0.79) | 0.00 (155)
+  on     S        compress  w05      158 |  -21.1  -24.4  -38.4 | 0.005 (0.012) | 0.97 (0.91) | 0.62 (158)
+  dry    S        compress  w05      150 |   -0.0   -0.0   -9.8 | 0.000 (0.001) | 1.00 (1.00) | 0.71 (150)
+  braced S        compress  slow      85 |  -74.5  -74.5  -76.3 | 0.317 (0.317) | 0.00 (0.00) | 0.00 (85)
+  on     S        compress  slow     137 |  -60.5  -69.6  -69.7 | 0.381 (0.381) | 0.00 (0.00) | 0.02 (137)
+  dry    S        compress  slow      93 |  -13.4  -13.4  -14.8 | 0.132 (0.132) | 0.32 (0.32) | 0.04 (93)
+  braced S        compress  plane   1409 |  -20.3  -25.3  -27.8 | 0.013 (0.013) | 0.93 (0.93) | 0.00 (1215)
+  on     S        compress  plane   1419 |   -7.7  -13.9  -16.0 | 0.005 (0.013) | 0.96 (0.94) | 0.40 (1225)
+  dry    S        compress  plane   1578 |   -5.9   -9.4  -11.8 | 0.004 (0.008) | 0.97 (0.96) | 0.61 (1385)
+  braced S        crouch    turn     720 |  -16.1  -17.2  -19.4 | 0.005 (0.005) | 0.95 (0.95) | 0.00 (704)
+  on     S        crouch    turn     720 |   -0.0   -0.0   -0.0 | 0.000 (0.003) | 1.00 (0.96) | 0.54 (704)
+  dry    S        crouch    turn     720 |   -0.0   -0.1   -0.1 | 0.000 (0.005) | 1.00 (0.98) | 0.73 (706)
+  braced S        crouch    w05      150 | -218.1 -218.1 -219.4 | 0.131 (0.131) | 0.14 (0.14) | 0.00 (150)
+  on     S        crouch    w05      150 |  -94.7  -94.7  -94.9 | 0.065 (0.145) | 0.61 (0.15) | 0.50 (150)
+  dry    S        crouch    w05      140 |   -0.5   -0.5   -0.5 | 0.000 (0.120) | 1.00 (0.16) | 0.78 (140)
+  braced S        crouch    slow      86 | -200.8 -240.1 -245.0 | 0.431 (0.431) | 0.00 (0.00) | 0.00 (86)
+  on     S        crouch    slow      54 | -119.1 -119.3 -121.4 | 0.272 (0.288) | 0.00 (0.00) | 0.10 (54)
+  dry    S        crouch    slow      81 | -134.3  -95.4  -95.9 | 0.701 (0.704) | 0.00 (0.00) | 0.03 (81)
+  braced S        crouch    plane   1243 |  -43.8  -46.2  -47.4 | 0.022 (0.022) | 0.86 (0.86) | 0.00 (1085)
+  on     S        crouch    plane   1287 |  -27.6  -35.5  -37.7 | 0.021 (0.035) | 0.92 (0.84) | 0.42 (1129)
+  dry    S        crouch    plane   1379 |  -10.7  -20.6  -22.2 | 0.010 (0.035) | 0.96 (0.82) | 0.70 (1221)
+  braced S        all       turn    1560 |   -7.5   -8.0   -9.1 | 0.002 (0.002) | 0.98 (0.98) | 0.00 (1504)
+  on     S        all       turn    1560 |   -0.0   -0.0   -0.1 | 0.000 (0.001) | 1.00 (0.98) | 0.53 (1504)
+  dry    S        all       turn    1560 |   -0.0   -0.0   -0.2 | 0.000 (0.002) | 1.00 (0.99) | 0.68 (1510)
+  braced S        all       w05      335 | -110.9 -111.2 -116.3 | 0.064 (0.064) | 0.52 (0.52) | 0.00 (335)
+  on     S        all       w05      338 |  -51.9  -53.4  -60.0 | 0.031 (0.070) | 0.81 (0.58) | 0.57 (338)
+  dry    S        all       w05      320 |   -0.2   -0.2   -4.8 | 0.000 (0.053) | 1.00 (0.63) | 0.74 (320)
+  braced S        all       slow     213 | -110.9 -126.7 -129.4 | 0.301 (0.301) | 0.20 (0.20) | 0.00 (213)
+  on     S        all       slow     191 |  -77.1  -83.6  -84.4 | 0.350 (0.355) | 0.00 (0.00) | 0.05 (191)
+  dry    S        all       slow     174 |  -69.7  -51.6  -52.5 | 0.397 (0.398) | 0.17 (0.17) | 0.03 (174)
+  braced S        all       plane   2891 |  -28.7  -32.2  -33.9 | 0.016 (0.016) | 0.90 (0.90) | 0.00 (2496)
+  on     S        all       plane   2989 |  -15.5  -21.9  -23.8 | 0.011 (0.021) | 0.95 (0.90) | 0.42 (2593)
+  dry    S        all       plane   3237 |   -7.4  -13.4  -15.2 | 0.006 (0.019) | 0.97 (0.91) | 0.65 (2841)
+  braced straight none      slow     681 |   -1.4   -1.4   -1.8 | 0.031 (0.031) | 0.83 (0.83) | 0.00 (681)
+  on     straight none      slow     716 |   -1.0   -1.1   -1.3 | 0.065 (0.065) | 0.79 (0.79) | 0.01 (716)
+  dry    straight none      slow     677 |    0.3    0.3    0.4 | 0.010 (0.010) | 0.93 (0.93) | 0.23 (677)
+  braced straight none      plane   3938 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (3295)
+  on     straight none      plane   3932 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.00 (3285)
+  dry    straight none      plane   4178 |    0.0    0.0    0.0 | 0.000 (0.000) | 1.00 (1.00) | 0.65 (3517)
+  braced straight compress  slow     617 |  -34.3  -34.3  -35.2 | 0.124 (0.124) | 0.46 (0.46) | 0.00 (617)
+  on     straight compress  slow     618 |  -34.7  -34.7  -35.7 | 0.122 (0.123) | 0.47 (0.46) | 0.04 (618)
+  dry    straight compress  slow     473 |  -20.5  -20.5  -21.0 | 0.083 (0.084) | 0.57 (0.57) | 0.17 (473)
+  braced straight compress  plane   4224 |   -2.9   -3.0   -3.2 | 0.005 (0.005) | 0.98 (0.98) | 0.00 (3521)
+  on     straight compress  plane   4209 |   -1.0   -1.0   -1.3 | 0.003 (0.003) | 0.99 (0.99) | 0.00 (3507)
+  dry    straight compress  plane   4440 |   -0.7   -0.7   -0.8 | 0.001 (0.002) | 0.99 (0.99) | 0.67 (3726)
+  braced straight crouch    slow     804 |  -67.0  -54.2  -55.9 | 0.310 (0.310) | 0.22 (0.22) | 0.00 (802)
+  on     straight crouch    slow     805 |  -65.6  -56.1  -57.1 | 0.313 (0.316) | 0.22 (0.22) | 0.04 (803)
+  dry    straight crouch    slow     516 |  -55.8  -54.9  -55.7 | 0.197 (0.202) | 0.34 (0.34) | 0.18 (516)
+  braced straight crouch    plane   4029 |  -10.1  -10.3  -10.8 | 0.010 (0.010) | 0.90 (0.90) | 0.00 (3374)
+  on     straight crouch    plane   4022 |   -7.5   -7.5   -7.8 | 0.008 (0.008) | 0.90 (0.90) | 0.00 (3368)
+  dry    straight crouch    plane   4399 |   -1.3   -1.3   -1.5 | 0.002 (0.008) | 0.98 (0.91) | 0.68 (3734)
+  braced straight all       slow    2102 |  -36.1  -31.3  -32.3 | 0.165 (0.165) | 0.49 (0.49) | 0.00 (2100)
+  on     straight all       slow    2139 |  -35.1  -31.5  -32.2 | 0.175 (0.176) | 0.48 (0.48) | 0.03 (2137)
+  dry    straight all       slow    1666 |  -22.9  -22.7  -23.0 | 0.089 (0.090) | 0.64 (0.64) | 0.20 (1666)
+  braced straight all       plane  12191 |   -4.3   -4.5   -4.7 | 0.005 (0.005) | 0.96 (0.96) | 0.00 (10190)
+  on     straight all       plane  12163 |   -2.8   -2.8   -3.0 | 0.004 (0.004) | 0.96 (0.96) | 0.00 (10160)
+  dry    straight all       plane  13017 |   -0.7   -0.7   -0.8 | 0.001 (0.004) | 0.99 (0.97) | 0.67 (10977)
+
+M2. The tail: V/sqrt(g d_T) and the path open, by vS band (standing frames, every script)
+  braced vS    6-99 : frames  22724, path open 0.00, bar met 1.00, tF median 12.22, d_T median 0.054 m (q90 0.125), hollow open 0.00
+  braced vS    5-6  : frames   3552, path open 0.00, bar met 1.00, tF median 6.80, d_T median 0.062 m (q90 0.174), hollow open 0.00
+  braced vS    4-5  : frames   2251, path open 0.00, bar met 0.93, tF median 4.91, d_T median 0.145 m (q90 0.249), hollow open 0.00
+  braced vS  3.5-4  : frames   1246, path open 0.00, bar met 0.70, tF median 2.98, d_T median 0.168 m (q90 0.310), hollow open 0.00
+  braced vS    0-3.5: frames   4198, path open 0.00, bar met 0.33, tF median 1.81, d_T median 0.296 m (q90 0.520), hollow open 0.00
+  on     vS    6-99 : frames  23008, path open 0.00, bar met 1.00, tF median 12.20, d_T median 0.054 m (q90 0.122), hollow open 0.85
+  on     vS    5-6  : frames   3522, path open 0.00, bar met 1.00, tF median 6.57, d_T median 0.064 m (q90 0.181), hollow open 0.88
+  on     vS    4-5  : frames   2137, path open 0.00, bar met 0.92, tF median 5.03, d_T median 0.149 m (q90 0.255), hollow open 0.96
+  on     vS  3.5-4  : frames   1273, path open 0.00, bar met 0.71, tF median 3.00, d_T median 0.165 m (q90 0.313), hollow open 0.99
+  on     vS    0-3.5: frames   4170, path open 0.00, bar met 0.34, tF median 1.82, d_T median 0.292 m (q90 0.523), hollow open 0.99
+  dry    vS    6-99 : frames  23888, path open 0.89, bar met 1.00, tF median 12.39, d_T median 0.053 m (q90 0.118), hollow open 0.85
+  dry    vS    5-6  : frames   3963, path open 0.87, bar met 1.00, tF median 6.03, d_T median 0.095 m (q90 0.190), hollow open 0.89
+  dry    vS    4-5  : frames   2364, path open 0.89, bar met 0.93, tF median 4.35, d_T median 0.160 m (q90 0.266), hollow open 0.96
+  dry    vS  3.5-4  : frames   1230, path open 0.73, bar met 0.73, tF median 3.13, d_T median 0.152 m (q90 0.317), hollow open 1.00
+  dry    vS    0-3.5: frames   3738, path open 0.39, bar met 0.40, tF median 1.99, d_T median 0.262 m (q90 0.448), hollow open 0.99
+
+M1 by speed: the legs along the track (N), their wet share and both-dry share, by vS band (every stance's frames, not the last 0.25 s before a fall)
+  compress braced 6-99:    -1 N 0.004 0.99 (7477) | 5-6:    -1 N 0.002 0.99 (1325) | 4-5:    -3 N 0.015 0.90 (821) | 3.5-4:   -13 N 0.029 0.75 (405) | 0-3.5:   -25 N 0.121 0.51 (1045)
+  compress on     6-99:    -1 N 0.003 0.99 (7577) | 5-6:    -0 N 0.002 0.99 (1307) | 4-5:    -1 N 0.016 0.89 (743) | 3.5-4:   -11 N 0.029 0.75 (417) | 0-3.5:   -26 N 0.134 0.51 (1092)
+  compress dry    6-99:    -1 N 0.002 0.99 (8071) | 5-6:    -2 N 0.002 0.99 (1458) | 4-5:    -1 N 0.005 0.93 (825) | 3.5-4:    -8 N 0.021 0.79 (390) | 0-3.5:   -15 N 0.100 0.58 (951)
+  crouch   braced 6-99:    -5 N 0.006 0.96 (7474) | 5-6:   -21 N 0.021 0.82 (1154) | 4-5:   -39 N 0.060 0.53 (685) | 3.5-4:   -43 N 0.085 0.48 (423) | 0-3.5:   -59 N 0.288 0.25 (1327)
+  crouch   on     6-99:    -3 N 0.005 0.97 (7559) | 5-6:   -18 N 0.020 0.82 (1110) | 4-5:   -34 N 0.052 0.51 (675) | 3.5-4:   -32 N 0.070 0.50 (410) | 0-3.5:   -53 N 0.275 0.25 (1276)
+  crouch   dry    6-99:    -1 N 0.003 0.99 (7789) | 5-6:    -1 N 0.005 0.95 (1395) | 4-5:   -10 N 0.031 0.76 (790) | 3.5-4:   -33 N 0.070 0.51 (384) | 0-3.5:   -48 N 0.238 0.33 (993)
+  none     braced 6-99:    -0 N 0.001 0.99 (7186) | 5-6:    -0 N 0.001 1.00 (946) | 4-5:    -0 N 0.001 1.00 (682) | 3.5-4:    -0 N 0.000 1.00 (403) | 0-3.5:    -1 N 0.020 0.88 (1125)
+  none     on     6-99:    -0 N 0.000 1.00 (7258) | 5-6:    -1 N 0.002 0.99 (991) | 4-5:    -2 N 0.003 0.99 (632) | 3.5-4:    -0 N 0.001 1.00 (418) | 0-3.5:    -0 N 0.036 0.87 (1126)
+  none     dry    6-99:    -0 N 0.000 1.00 (7396) | 5-6:    -0 N 0.002 0.99 (1021) | 4-5:    -0 N 0.001 0.99 (687) | 3.5-4:    -0 N 0.001 1.00 (420) | 0-3.5:     0 N 0.008 0.93 (1143)
+
+M3. vS at REL + 0.5 and REL + 1.5, paired with braced (rides up then in both): arm - braced, median (pairs; up/down)
+  on   S     REL+0.5: deep braced  5.18, on  6.07, difference +0.50 m/s (mean +0.56; 10 pairs; up 8, down 2)
+  on   S     REL+0.5: none braced  5.81, on  6.79, difference +0.98 m/s (mean +0.98; 1 pairs; up 1, down 0)
+  on   S     REL+0.5: all  braced  5.28, on  6.39, difference +0.52 m/s (mean +0.60; 11 pairs; up 9, down 2)
+  on   S     REL+1.5: deep braced  2.53, on  3.13, difference +0.60 m/s (mean +0.60; 2 pairs; up 2, down 0)
+  on   S     REL+1.5: none braced  2.00, on  5.08, difference +3.07 m/s (mean +3.07; 1 pairs; up 1, down 0)
+  on   S     REL+1.5: all  braced  2.00, on  3.65, difference +0.88 m/s (mean +1.42; 3 pairs; up 3, down 0)
+  on   turns REL+0.5: deep braced  6.33, on  6.67, difference +0.24 m/s (mean +0.41; 24 pairs; up 22, down 2)
+  on   turns REL+0.5: none braced  6.03, on  6.61, difference +0.09 m/s (mean +0.20; 8 pairs; up 5, down 3)
+  on   turns REL+0.5: all  braced  6.17, on  6.67, difference +0.22 m/s (mean +0.36; 32 pairs; up 27, down 5)
+  on   turns REL+1.5: deep braced  6.25, on  6.99, difference +0.19 m/s (mean +0.63; 11 pairs; up 11, down 0)
+  on   turns REL+1.5: none braced  7.26, on  7.38, difference +0.82 m/s (mean +1.04; 4 pairs; up 3, down 1)
+  on   turns REL+1.5: all  braced  7.23, on  6.99, difference +0.31 m/s (mean +0.74; 15 pairs; up 14, down 1)
+  dry  S     REL+0.5: deep braced  5.18, dry  5.74, difference +0.81 m/s (mean +0.94; 10 pairs; up 8, down 2)
+  dry  S     REL+0.5: none braced  5.81, dry  9.51, difference +3.70 m/s (mean +3.70; 1 pairs; up 1, down 0)
+  dry  S     REL+0.5: all  braced  5.28, dry  6.10, difference +0.82 m/s (mean +1.19; 11 pairs; up 9, down 2)
+  dry  S     REL+1.5: deep braced  2.53, dry  3.70, difference +1.17 m/s (mean +1.17; 2 pairs; up 2, down 0)
+  dry  S     REL+1.5: none braced  2.00, dry  5.53, difference +3.53 m/s (mean +3.53; 1 pairs; up 1, down 0)
+  dry  S     REL+1.5: all  braced  2.00, dry  3.92, difference +1.76 m/s (mean +1.96; 3 pairs; up 3, down 0)
+  dry  turns REL+0.5: deep braced  6.33, dry  7.21, difference +0.73 m/s (mean +1.24; 24 pairs; up 22, down 2)
+  dry  turns REL+0.5: none braced  6.03, dry  7.81, difference +0.24 m/s (mean +0.66; 8 pairs; up 7, down 1)
+  dry  turns REL+0.5: all  braced  6.17, dry  7.21, difference +0.51 m/s (mean +1.10; 32 pairs; up 29, down 3)
+  dry  turns REL+1.5: deep braced  6.25, dry  7.05, difference +0.80 m/s (mean +1.51; 11 pairs; up 11, down 0)
+  dry  turns REL+1.5: none braced  7.26, dry  7.55, difference +0.90 m/s (mean +1.26; 4 pairs; up 3, down 1)
+  dry  turns REL+1.5: all  braced  7.23, dry  7.05, difference +0.88 m/s (mean +1.45; 15 pairs; up 14, down 1)
+
+M4. H by tS 3.0 (since tS 1.0, toward the steer, deg) and the run-on H(REL+0.5) - H(REL), paired with braced
+  on   compress: H braced  35.0, on  33.2, difference -0.11 (mean -0.36; 16 pairs; up 8, down 8) | run-on braced  30.6, on  27.2, difference -2.83 (13)
+  on   crouch  : H braced  40.0, on  36.9, difference -0.05 (mean +0.37; 15 pairs; up 7, down 8) | run-on braced  18.9, on  24.0, difference +2.37 (11)
+  on   deep    : H braced  40.0, on  36.9, difference -0.05 (mean -0.01; 31 pairs; up 15, down 16) | run-on braced  20.0, on  25.8, difference -0.22 (24)
+  on   none    : H braced  58.9, on  56.1, difference -0.41 (mean -1.43; 15 pairs; up 7, down 8) | run-on braced  28.9, on  30.5, difference +0.08 (8)
+  dry  compress: H braced  35.0, dry  38.5, difference -0.36 (mean +0.61; 16 pairs; up 7, down 9) | run-on braced  30.6, dry  30.3, difference +0.50 (13)
+  dry  crouch  : H braced  40.0, dry  37.4, difference +1.03 (mean +0.76; 15 pairs; up 8, down 7) | run-on braced  18.9, dry  20.7, difference +5.11 (11)
+  dry  deep    : H braced  40.0, dry  37.8, difference -0.15 (mean +0.68; 31 pairs; up 15, down 16) | run-on braced  20.0, dry  29.2, difference +1.39 (24)
+  dry  none    : H braced  61.1, dry  59.4, difference -0.81 (mean -2.71; 14 pairs; up 6, down 8) | run-on braced  28.9, dry  31.4, difference +0.34 (8)
+
+M5. Falls by stance (turns; the report's causes): balance inside the steer (fellAt <= REL) / after; other causes; lasting; the slow-end falls
+  none     braced:  36 turns, balance  9 / 11, other 14, lasting  2; slow-end falls  1
+  none     on    :  36 turns, balance  9 / 12, other 14, lasting  1; slow-end falls  3
+  none     dry   :  36 turns, balance 10 / 10, other 14, lasting  2; slow-end falls  1
+  compress braced:  36 turns, balance  9 / 11, other 14, lasting  2; slow-end falls  6
+  compress on    :  36 turns, balance  8 / 12, other 14, lasting  2; slow-end falls  4
+  compress dry   :  36 turns, balance  9 / 10, other 12, lasting  5; slow-end falls  3
+  crouch   braced:  36 turns, balance  8 / 10, other 14, lasting  4; slow-end falls  6
+  crouch   on    :  36 turns, balance  9 /  9, other 14, lasting  4; slow-end falls  5
+  crouch   dry   :  36 turns, balance 10 /  9, other 12, lasting  5; slow-end falls  5
+  braced's 13 slow-end falls with on: 13 still fall by balance (s1:w11:compress:left balance 5.25, s1:w11:crouch:left balance 3.88, s1:w11:crouch:right balance 4.25, s1:w6:compress:left balance 3.38, s1:w6:compress:right balance 4.75, s1:w6:crouch:left balance 3.20, s1:w6:crouch:right balance 4.05, s2:w6:compress:left balance 5.47, s2:w6:crouch:left balance 3.93, s2:w6:crouch:right balance 4.05, s3:w6:compress:right balance 4.00, s3:w7:compress:right balance 4.02, s3:w7:none:right balance 4.72)
+  braced's 13 slow-end falls with dry: 12 still fall by balance (s1:w11:compress:left balance 5.02, s1:w11:crouch:left balance 4.48, s1:w11:crouch:right balance 5.33, s1:w6:compress:left balance 3.23, s1:w6:compress:right balance 4.38, s1:w6:crouch:left balance 3.12, s1:w6:crouch:right balance 4.55, s2:w6:compress:left balance 5.63, s2:w6:crouch:left balance 3.58, s2:w6:crouch:right balance 4.25, s3:w6:compress:right lasts, s3:w7:compress:right balance 4.27, s3:w7:none:right balance 4.67)
+
+Line 3 on the bench (every ride): lasting with braced, falling with the arm
+  on: lost 2 s2:w15:none:left (balance 5.98), s3:w6:crouch:right (balance 2.90) | won 2 s1:w11:crouch:straight, s3:w6:crouch:left
+  dry: lost 1 s3:w6:crouch:right (balance 2.85) | won 9 s1:w11:compress:straight, s1:w11:crouch:straight, s1:w11:none:straight, s3:w3:compress:left, s3:w3:compress:right, s3:w3:crouch:left, s3:w3:crouch:right, s3:w3:crouch:straight, s3:w6:compress:right
+
+The slow-end rides (braced S): vS at REL, +0.5, +1.5; fate; the legs along the track REL..+0.5 (N)
+  s1:w11:compress:left     | braced  8.1  5.3  1.7 balance 4.72   legs    -4 | on  8.0  5.8  2.6 balance 5.25   legs     0 | dry  8.3  6.1  3.5 balance 5.02   legs     0
+  s1:w11:crouch:left       | braced  7.3  3.7    -   balance 4.17   legs  -183 | on  8.4  3.9    -   balance 3.88   legs  -173 | dry  8.5  5.4    -   balance 4.48   legs    -1
+  s1:w11:crouch:right      | braced  7.3  3.9    -   balance 4.23   legs  -167 | on  8.4  4.1    -   balance 4.25   legs  -158 | dry  8.5  5.4  2.1 balance 5.33   legs    -1
+  s1:w6:compress:left      | braced  8.5    -      -   balance 3.37   legs  -167 | on  8.7    -      -   balance 3.38   legs    -0 | dry  8.8    -      -   balance 3.23   legs    -  
+  s1:w6:compress:right     | braced  7.8  4.1    -   balance 3.88   legs   -57 | on  8.0  4.8  1.5 balance 4.75   legs    -0 | dry  8.2  4.9    -   balance 4.38   legs    -0
+  s1:w6:crouch:left        | braced  7.6    -      -   balance 3.18   legs    -   | on  8.5    -      -   balance 3.20   legs    -   | dry  8.4    -      -   balance 3.12   legs    -  
+  s1:w6:crouch:right       | braced  7.6  3.0    -   balance 3.78   legs  -289 | on  8.1  4.3    -   balance 4.05   legs  -136 | dry  7.9  5.3  2.9 balance 4.55   legs    -1
+  s2:w6:compress:left      | braced  8.7  6.8  3.3 balance 5.32   legs     0 | on  8.8  7.3  3.7 balance 5.47   legs     0 | dry  8.9  7.5  3.9 balance 5.63   legs     0
+  s2:w6:crouch:left        | braced  8.7  5.1    -   balance 3.95   legs  -248 | on  8.8  6.4    -   balance 3.93   legs    -6 | dry  8.7  4.8    -   balance 3.58   legs    -0
+  s2:w6:crouch:right       | braced  8.7  5.4    -   balance 4.12   legs  -203 | on  8.8  7.0    -   balance 4.05   legs    -0 | dry  8.7  6.7    -   balance 4.25   legs    -0
+  s3:w6:compress:right     | braced  9.2  8.4    -   balance 3.72   legs   -50 | on  9.3  7.8    -   balance 4.00   legs  -111 | dry  9.4  9.1  8.6 lasts          legs     0
+  s3:w7:compress:right     | braced 10.2  9.7  6.8 balance 4.98   legs     0 | on 10.5  9.4    -   balance 4.02   legs     0 | dry 10.5  9.6    -   balance 4.27   legs     0
+  s3:w7:none:right         | braced  8.0  5.8  2.0 balance 4.92   legs     0 | on 11.1  6.8  5.1 balance 4.72   legs     0 | dry 11.1  9.5  5.5 balance 4.67   legs     0

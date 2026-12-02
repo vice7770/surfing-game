@@ -1,0 +1,16 @@
+== braced's slow-end rides (S), window turn (rides up at the release in all three arms)
+  braced n 13 du  -0.07 = slope +2.26 Fp -2.04 Ffr -1.44 Ffin -0.46 Frl -0.00 Ffro +0.00 Frw -0.24 rel +0.52 wch +1.29 rest +0.04
+  on     n 13 du  +0.47 = slope +2.21 Fp -2.13 Ffr -1.16 Ffin -0.46 Frl -0.00 Ffro +0.00 Frw -0.00 rel +0.50 wch +1.49 rest +0.02
+  dry    n 13 du  +0.40 = slope +2.17 Fp -2.14 Ffr -1.10 Ffin -0.47 Frl -0.00 Ffro +0.00 Frw -0.01 rel +0.44 wch +1.50 rest +0.02
+== braced's slow-end rides (S), window w05 (rides up at the release in all three arms)
+  braced n 13 du  -3.07 = slope +0.06 Fp -0.98 Ffr -0.25 Ffin -0.05 Frl -0.00 Ffro +0.00 Frw -1.28 rel -0.62 wch +0.05 rest +0.02
+  on     n 13 du  -2.78 = slope +0.06 Fp -1.17 Ffr -0.21 Ffin -0.08 Frl -0.00 Ffro +0.00 Frw -0.76 rel -0.54 wch -0.15 rest +0.07
+  dry    n 13 du  -2.29 = slope +0.06 Fp -1.04 Ffr -0.19 Ffin -0.08 Frl -0.00 Ffro +0.00 Frw -0.65 rel -0.41 wch +0.02 rest +0.02
+== every turn up at the release, window turn (rides up at the release in all three arms)
+  braced n 44 du  +0.03 = slope +2.64 Fp -1.84 Ffr -1.40 Ffin -0.44 Frl -0.01 Ffro -0.35 Frw -0.10 rel +0.32 wch +1.17 rest +0.04
+  on     n 44 du  +0.28 = slope +2.60 Fp -1.85 Ffr -1.14 Ffin -0.44 Frl -0.01 Ffro -0.32 Frw -0.03 rel +0.29 wch +1.16 rest +0.03
+  dry    n 44 du  +0.89 = slope +2.54 Fp -1.85 Ffr -1.06 Ffin -0.45 Frl -0.01 Ffro -0.22 Frw -0.01 rel +0.28 wch +1.68 rest +0.01
+== every turn up at the release, window w05 (rides up at the release in all three arms)
+  braced n 44 du  -1.54 = slope +0.11 Fp -0.67 Ffr -0.25 Ffin -0.07 Frl -0.00 Ffro -0.01 Frw -0.47 rel -0.39 wch +0.21 rest -0.01
+  on     n 44 du  -1.39 = slope +0.11 Fp -0.80 Ffr -0.20 Ffin -0.07 Frl -0.00 Ffro -0.00 Frw -0.24 rel -0.39 wch +0.20 rest +0.01
+  dry    n 44 du  -1.52 = slope +0.12 Fp -0.78 Ffr -0.20 Ffin -0.08 Frl -0.00 Ffro -0.00 Frw -0.23 rel -0.37 wch +0.02 rest +0.02

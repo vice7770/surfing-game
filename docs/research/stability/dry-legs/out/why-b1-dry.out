@@ -1,0 +1,17 @@
+== runs/b1/dry: legs wet by the surface line (L[0] > 0.05), and what the hollow does with them
+  none     turn :    142 leg-frames wet by the line | dry 0.00 shut 0.00 outboard 0.04 no vent 0.79 sealed 0.17 closing 0.00 below deck 0.00
+  none     w05  :     14 leg-frames wet by the line | dry 0.00 shut 0.00 outboard 0.00 no vent 0.00 sealed 0.00 closing 1.00 below deck 0.00
+  none     slow :    122 leg-frames wet by the line | dry 0.00 shut 0.00 outboard 0.00 no vent 0.84 sealed 0.02 closing 0.14 below deck 0.00
+  none     plane:     30 leg-frames wet by the line | dry 0.30 shut 0.00 outboard 0.20 no vent 0.00 sealed 0.00 closing 0.43 below deck 0.07
+  compress turn :    257 leg-frames wet by the line | dry 0.03 shut 0.00 outboard 0.00 no vent 0.65 sealed 0.11 closing 0.22 below deck 0.00
+  compress w05  :    107 leg-frames wet by the line | dry 0.15 shut 0.00 outboard 0.00 no vent 0.12 sealed 0.71 closing 0.02 below deck 0.00
+  compress slow :    421 leg-frames wet by the line | dry 0.00 shut 0.00 outboard 0.00 no vent 0.76 sealed 0.16 closing 0.09 below deck 0.00
+  compress plane:    166 leg-frames wet by the line | dry 0.18 shut 0.00 outboard 0.00 no vent 0.11 sealed 0.34 closing 0.37 below deck 0.00
+  crouch   turn :    620 leg-frames wet by the line | dry 0.03 shut 0.01 outboard 0.05 no vent 0.31 sealed 0.33 closing 0.24 below deck 0.03
+  crouch   w05  :    139 leg-frames wet by the line | dry 0.09 shut 0.00 outboard 0.00 no vent 0.07 sealed 0.27 closing 0.55 below deck 0.01
+  crouch   slow :    941 leg-frames wet by the line | dry 0.04 shut 0.00 outboard 0.00 no vent 0.53 sealed 0.19 closing 0.23 below deck 0.01
+  crouch   plane:    578 leg-frames wet by the line | dry 0.45 shut 0.00 outboard 0.00 no vent 0.03 sealed 0.09 closing 0.38 below deck 0.04
+  all      turn :   1019 leg-frames wet by the line | dry 0.03 shut 0.00 outboard 0.04 no vent 0.46 sealed 0.25 closing 0.20 below deck 0.02
+  all      w05  :    260 leg-frames wet by the line | dry 0.11 shut 0.00 outboard 0.00 no vent 0.09 sealed 0.44 closing 0.36 below deck 0.01
+  all      slow :   1484 leg-frames wet by the line | dry 0.03 shut 0.00 outboard 0.00 no vent 0.62 sealed 0.17 closing 0.18 below deck 0.00
+  all      plane:    774 leg-frames wet by the line | dry 0.39 shut 0.00 outboard 0.01 no vent 0.05 sealed 0.14 closing 0.38 below deck 0.03

@@ -1,0 +1,46 @@
+== runs/m8 REL 3.0 H_AT 3.0; arms braced, on, dry; rides: braced 13, on 13, dry 13
+braced's slow-end falls (S): 0 (0 deep)
+
+M1/M2. The water along the track (N, pooled frames, mean) and the legs' wet share; the deck's dry share in the hollow
+  arm    set      stance    phase  frames | legs   body   Frw   | legs wet (line) | both dry (line) | deck dry (frames)
+  braced hisway   all       slow     758 |  -22.1   -8.3   -8.4 | 0.338 (0.338) | 0.27 (0.27) | 0.00 (758)
+  on     hisway   all       slow     737 |  -20.7   -3.4   -3.8 | 0.340 (0.340) | 0.27 (0.27) | 0.01 (737)
+  dry    hisway   all       slow     615 |  -31.4  -17.7  -19.6 | 0.261 (0.261) | 0.31 (0.31) | 0.20 (615)
+  braced hisway   all       plane   2140 |   -0.7   -0.7   -0.8 | 0.007 (0.007) | 0.97 (0.97) | 0.00 (2076)
+  on     hisway   all       plane   2156 |   -0.6   -0.6   -0.8 | 0.007 (0.007) | 0.97 (0.97) | 0.01 (2090)
+  dry    hisway   all       plane   2410 |   -0.4   -0.4   -0.5 | 0.007 (0.008) | 0.97 (0.97) | 0.70 (2340)
+
+M2. The tail: V/sqrt(g d_T) and the path open, by vS band (standing frames, every script)
+  braced vS    6-99 : frames   1214, path open 0.00, bar met 1.00, tF median 7.62, d_T median 0.092 m (q90 0.141), hollow open 0.00
+  braced vS    5-6  : frames    432, path open 0.00, bar met 1.00, tF median 5.11, d_T median 0.132 m (q90 0.203), hollow open 0.00
+  braced vS    4-5  : frames    494, path open 0.00, bar met 0.80, tF median 3.28, d_T median 0.201 m (q90 0.288), hollow open 0.00
+  braced vS  3.5-4  : frames    193, path open 0.00, bar met 0.39, tF median 2.08, d_T median 0.305 m (q90 0.408), hollow open 0.00
+  braced vS    0-3.5: frames    606, path open 0.00, bar met 0.17, tF median 0.79, d_T median 0.552 m (q90 0.925), hollow open 0.00
+  on     vS    6-99 : frames   1223, path open 0.00, bar met 1.00, tF median 7.62, d_T median 0.092 m (q90 0.141), hollow open 0.99
+  on     vS    5-6  : frames    431, path open 0.00, bar met 1.00, tF median 5.06, d_T median 0.131 m (q90 0.202), hollow open 0.96
+  on     vS    4-5  : frames    502, path open 0.00, bar met 0.80, tF median 3.25, d_T median 0.203 m (q90 0.287), hollow open 0.98
+  on     vS  3.5-4  : frames    195, path open 0.00, bar met 0.41, tF median 2.10, d_T median 0.305 m (q90 0.409), hollow open 1.00
+  on     vS    0-3.5: frames    585, path open 0.00, bar met 0.17, tF median 0.76, d_T median 0.560 m (q90 0.944), hollow open 1.00
+  dry    vS    6-99 : frames   1385, path open 0.99, bar met 1.00, tF median 8.12, d_T median 0.087 m (q90 0.126), hollow open 0.99
+  dry    vS    5-6  : frames    481, path open 0.97, bar met 1.00, tF median 5.03, d_T median 0.131 m (q90 0.183), hollow open 0.96
+  dry    vS    4-5  : frames    544, path open 0.78, bar met 0.80, tF median 3.34, d_T median 0.203 m (q90 0.297), hollow open 0.98
+  dry    vS  3.5-4  : frames    232, path open 0.41, bar met 0.41, tF median 2.18, d_T median 0.289 m (q90 0.359), hollow open 1.00
+  dry    vS    0-3.5: frames    535, path open 0.16, bar met 0.16, tF median 0.93, d_T median 0.510 m (q90 0.903), hollow open 1.00
+
+M1 by speed: the legs along the track (N), their wet share and both-dry share, by vS band (every stance's frames, not the last 0.25 s before a fall)
+  hisway   braced 6-99:    -0 N 0.000 1.00 (1214) | 5-6:    -0 N 0.001 1.00 (432) | 4-5:    -3 N 0.024 0.88 (487) | 3.5-4:   -12 N 0.096 0.43 (192) | 0-3.5:   -29 N 0.417 0.26 (484)
+  hisway   on     6-99:    -0 N 0.000 1.00 (1223) | 5-6:    -0 N 0.000 1.00 (431) | 4-5:    -3 N 0.022 0.89 (490) | 3.5-4:   -11 N 0.094 0.44 (194) | 0-3.5:   -28 N 0.434 0.24 (476)
+  hisway   dry    6-99:     0 N 0.000 1.00 (1385) | 5-6:     0 N 0.000 1.00 (481) | 4-5:    -2 N 0.024 0.89 (534) | 3.5-4:   -16 N 0.063 0.47 (227) | 0-3.5:   -40 N 0.377 0.21 (388)
+
+M5 (Medium, his way): balance falls by 5 s and by 8 s; other causes; lasting 8 s
+  braced: 13 rides, balance by 5 s 2, by 8 s 6 (at 4.63, 4.78, 5.08, 5.10, 5.42, 6.63), other 7, lasting 8 s 0
+  on    : 13 rides, balance by 5 s 2, by 8 s 6 (at 4.52, 4.65, 5.08, 5.42, 5.48, 6.67), other 7, lasting 8 s 0
+  dry   : 13 rides, balance by 5 s 2, by 8 s 7 (at 4.78, 4.93, 5.15, 5.30, 5.40, 6.13, 6.52), other 6, lasting 8 s 0
+  on against braced, rides whose fate or fall time differs: med:s1:w10:hisway braced balance 5.10 / on balance 5.42, med:s1:w6:hisway braced balance 4.63 / on balance 4.65, med:s1:w8:hisway braced wave 0.92 / on wave 0.90, med:s2:w10:hisway braced wave 0.95 / on wave 0.90, med:s2:w11:hisway braced balance 4.78 / on balance 4.52, med:s2:w5:hisway braced whitewater 2.33 / on whitewater 2.37, med:s2:w6:hisway braced whitewater 5.55 / on whitewater 5.38, med:s3:w12:hisway braced balance 5.42 / on balance 5.48, med:s3:w5:hisway braced wave 5.62 / on wave 5.48, med:s3:w6:hisway braced balance 6.63 / on balance 6.67
+    vS at tS 4.0: braced 4.06, on 4.05, difference -0.00 (8 pairs)
+    vS at tS 5.0: braced 1.49, on 1.50, difference +0.01 (6 pairs)
+    vS at tS 6.0: braced 0.37, on 0.49, difference +0.12 (1 pairs)
+  dry against braced, rides whose fate or fall time differs: med:s1:w10:hisway braced balance 5.10 / dry balance 5.40, med:s1:w6:hisway braced balance 4.63 / dry balance 4.78, med:s1:w8:hisway braced wave 0.92 / dry wave 0.90, med:s2:w10:hisway braced wave 0.95 / dry wave 0.88, med:s2:w11:hisway braced balance 4.78 / dry balance 4.93, med:s2:w1:hisway braced wave 3.40 / dry wave 3.75, med:s2:w2:hisway braced balance 5.08 / dry balance 5.15, med:s2:w5:hisway braced whitewater 2.33 / dry whitewater 3.17, med:s2:w6:hisway braced whitewater 5.55 / dry balance 5.30, med:s3:w12:hisway braced balance 5.42 / dry balance 6.13, med:s3:w5:hisway braced wave 5.62 / dry wave 5.57, med:s3:w6:hisway braced balance 6.63 / dry balance 6.52
+    vS at tS 4.0: braced 4.06, dry 5.24, difference +0.67 (8 pairs)
+    vS at tS 5.0: braced 1.49, dry 3.08, difference +1.25 (6 pairs)
+    vS at tS 6.0: braced 0.37, dry 1.55, difference +1.18 (1 pairs)

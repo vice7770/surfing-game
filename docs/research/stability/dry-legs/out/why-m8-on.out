@@ -1,0 +1,5 @@
+== runs/m8/on: legs wet by the surface line (L[0] > 0.05), and what the hollow does with them
+  hisway   slow :    729 leg-frames wet by the line | dry 0.00 shut 0.00 outboard 0.02 no vent 0.91 sealed 0.06 closing 0.00 below deck 0.00
+  hisway   plane:     88 leg-frames wet by the line | dry 0.01 shut 0.00 outboard 0.00 no vent 0.82 sealed 0.00 closing 0.17 below deck 0.00
+  all      slow :    729 leg-frames wet by the line | dry 0.00 shut 0.00 outboard 0.02 no vent 0.91 sealed 0.06 closing 0.00 below deck 0.00
+  all      plane:     88 leg-frames wet by the line | dry 0.01 shut 0.00 outboard 0.00 no vent 0.82 sealed 0.00 closing 0.17 below deck 0.00

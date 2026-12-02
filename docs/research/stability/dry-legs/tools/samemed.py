@@ -29,9 +29,9 @@ for s in (1, 2, 3):
         if not ok and first is None:
             first = k
     print(f'seed {s}: run {len(a)} hisway f rows, reference {len(b)}, equal on the reference\'s fields {eq}' + ('' if first is None else f'; first difference at wave {first[0]} tS {first[1]}'))
-    tot += max(len(a), len(b))
+    tot += len(b)
     same += eq
-print(f'all: {same} of {tot} f rows equal')
+print(f'all: {same} of the reference\'s {tot} f rows equal (this run holds to 8 s, so it has more rows after 5 s)')
 la = {json.loads(l)['id']: json.loads(l) for l in open(f'{sys.argv[1]}/rides.jsonl')}
 lb = {json.loads(l)['id']: json.loads(l) for l in open(f'{sys.argv[2]}/rides-med.jsonl')}
 keys = [k for k in lb if k.endswith(':hisway')]
