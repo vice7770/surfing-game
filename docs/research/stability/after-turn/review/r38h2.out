@@ -1,0 +1,15 @@
+(a) K with falls allowed: 16 (deep 10, tall 6); of them balance falls by REL+1.5: 8, later: 0
+(b) at the entry, per S ride: heading rate, course rate (deg/s, world sign), bank (deg), vS:
+    big:s1:w6:compress:left      hdg rate   +98.7  crs rate   +19.7  bank  +70.0  vS 3.70  lean held: by heading 33.0, by course  7.4
+    big:s1:w6:compress:right     hdg rate   -46.2  crs rate   -17.8  bank  -24.7  vS 4.00  lean held: by heading 18.2, by course  7.2
+    big:s1:w6:crouch:left        hdg rate  +155.6  crs rate  +180.0  bank  +70.0  vS 3.63  lean held: by heading 45.1, by course 49.3
+    big:s1:w6:crouch:right       hdg rate   -65.0  crs rate  -101.9  bank  -33.0  vS 3.87  lean held: by heading 24.1, by course 35.1
+    big:s1:w11:compress:left     hdg rate   -31.5  crs rate   -76.4  bank   -9.6  vS 3.93  lean held: by heading 12.4, by course 28.1
+    big:s1:w11:crouch:left       hdg rate   +14.1  crs rate  -265.0  bank   +9.8  vS 3.91  lean held: by heading  5.6, by course 61.5
+    big:s1:w11:crouch:right      hdg rate    +8.5  crs rate  +315.8  bank   -7.0  vS 3.95  lean held: by heading  3.4, by course 65.7
+    big:s2:w6:compress:left      hdg rate   -18.6  crs rate   -19.5  bank   -7.4  vS 3.99  lean held: by heading  7.5, by course  7.9
+    big:s2:w6:crouch:left        hdg rate   +11.1  crs rate  -151.9  bank  +19.2  vS 3.95  lean held: by heading  4.5, by course 46.9
+    big:s2:w6:crouch:right       hdg rate    +3.9  crs rate   +33.3  bank  -13.1  vS 3.97  lean held: by heading  1.6, by course 13.2
+    big:s3:w6:compress:right     hdg rate  -203.1  crs rate  +151.6  bank  -70.0  vS 3.88  lean held: by heading 54.5, by course 46.3
+    big:s3:w7:none:right         hdg rate   +36.8  crs rate   +19.6  bank  +15.6  vS 3.89  lean held: by heading 14.3, by course  7.7
+    big:s3:w7:compress:right     hdg rate   -12.8  crs rate   +31.1  bank  -41.4  vS 3.63  lean held: by heading  4.7, by course 11.3

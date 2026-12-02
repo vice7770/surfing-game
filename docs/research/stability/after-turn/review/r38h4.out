@@ -1,0 +1,6 @@
+groups (s1 w9 out): S 13, K 15
+  S: height on the face at REL 0.12, at REL+0.5 0.18; face slope at REL 1.7 deg; track from the fall line 54 deg; vW change REL -> REL+0.5 (or the fall): mean -3.07 m/s; the water on the body along the track: mean -305 N, as a speed change -1.30 m/s
+  K: height on the face at REL 0.19, at REL+0.5 0.13; face slope at REL 4.7 deg; track from the fall line 23 deg; vW change REL -> REL+0.5 (or the fall): mean -0.60 m/s; the water on the body along the track: mean -20 N, as a speed change -0.08 m/s
+the track against the wave's travel direction (dX, dZ) at REL and REL+0.5, deg (0 = shoreward, 90 = along the crest):
+  S: at REL median 45 (n 13), at REL+0.5 median 69 (n 11)
+  K: at REL median 17 (n 15), at REL+0.5 median 28 (n 8)

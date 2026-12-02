@@ -1,0 +1,5 @@
+S rides 13 ; in dry, balance falls: 13 ; fall time dry - bl median 0.083
+bl balance falls after the release: deep 21 tall 11 (rides up at 3.0: 33 deep, 15 tall)
+dry balance falls after the release: deep 19 tall 11 (rides up at 3.0: 31 deep, 15 tall)
+S, vS at REL+0.5 paired 11 : bl mean 5.56 dry mean 6.27 diff mean 0.71 higher in dry 9
+S, vW at REL+0.5 paired 11 : bl mean 5.7 dry mean 6.38 diff mean 0.68 higher in dry 9

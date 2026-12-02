@@ -1,0 +1,24 @@
+(c) the entry table, the builder's reading: balance falls / (balance + up) [other causes]:
+   0-5: bl 2/5 [3] | b1 0/5 [4] | both 2/10
+   5-10: bl 4/5 [2] | b1 0/3 [2] | both 4/8
+   10-20: bl 4/4 [1] | b1 1/2 [2] | both 5/6
+   20-: bl 7/7 [3] | b1 0/0 [11] | both 7/7
+   bl S-type rides (balance fall after the entry): |bank| at the entry, entry -> fall (s): [('big:s1:w6:compress:left', 70, 0.05), ('big:s1:w6:crouch:left', 70, 0.1), ('big:s3:w6:compress:right', 70, 0.1), ('big:s3:w7:compress:right', 41.4, 0.27), ('big:s1:w6:crouch:right', 33.0, 0.38), ('big:s1:w6:compress:right', 24.7, 0.37), ('big:s2:w6:crouch:left', 19.2, 0.32), ('big:s3:w7:none:right', 15.6, 0.93), ('big:s2:w6:crouch:right', 13.1, 0.43), ('big:s1:w11:crouch:left', 9.8, 0.72), ('big:s1:w11:compress:left', 9.6, 0.67), ('big:s2:w6:compress:left', 7.4, 1.28), ('big:s1:w11:crouch:right', 7.0, 0.77)]
+   of them already past 60 deg at the entry: 3; the fall within 0.1 s: 3
+(d) median |roll error|, bl turns after the release (band, offset in frames, sign): n, median
+    ('slow', 'kP', -1) 790 34.83
+    ('slow', 'kP', 1) 790 3.72
+    ('slow', -1, -1) 538 28.02
+    ('slow', -1, 1) 538 16.86
+    ('slow', 0, -1) 522 27.80
+    ('slow', 0, 1) 522 17.41
+    ('slow', 1, -1) 506 27.83
+    ('slow', 1, 1) 506 18.36
+    ('speed', 'kP', -1) 1689 13.49
+    ('speed', 'kP', 1) 1689 0.69
+    ('speed', -1, -1) 1476 8.64
+    ('speed', -1, 1) 1476 3.25
+    ('speed', 0, -1) 1461 8.47
+    ('speed', 0, 1) 1461 3.41
+    ('speed', 1, -1) 1445 8.44
+    ('speed', 1, 1) 1445 3.58

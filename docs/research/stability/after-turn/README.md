@@ -477,3 +477,105 @@ the board only 0.5 m/s and no fall when I took it away (§7).
   `quick-off.out` (the switch-off quick report); `jobs-*.txt`, `queue-*.log`; `out/`.
 - **Recompute:** `zsh tools/read-all.sh`; `REL=3.0 LIST=1 python3 -I tools/split.py <scratch>/38h/runs/bl`;
   `LEFT=1.0 python3 -I tools/entry.py <scratch>/38h/runs/bl:3.0:6 <scratch>/38h/runs/b1:2.0:5`.
+
+## 16. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 07:53–08:05 UTC. Every number here is from my own readers
+(`review/`, run from `<scratch>/review38h/`) on the builder's raw rows (`<scratch>/38h/`). Canyon Big Hs 2.4 m Tp 14 s,
+organic seeds 1–3, his address with the braced legs. `bl` is the 2 s turn (the release at tS 3.0), `b1` the 1 s turn (tS
+2.0). vS is the `o` row's speed through the water along the heading; vW the `f` row's level speed through the water. Roll,
+bank and heading are in the world frame.*
+
+### 16.1 What I reproduced
+
+- **The controls** (`rowcmp_g.py`, on every field the reference prints): `bl` = 3.8d's `braced-long`, 103,965 of 103,965;
+  `b1` = 3.8a's `fix-braced`, 106,189 of 106,189. The labels 162 of 162 on each. `bl-new` = `bl` on seed 1, 40,328 of 40,328
+  f, o, w and b lines byte for byte. The switch-off quick report 26 of 26 identical to `baseline-quick.json`. `tsc -b`
+  clean; vitest by path (`bodyWater`, the gain lock, `edgeAhead`) 13 of 13 (07:59 UTC).
+- **The builder's slip:** the placeholder file in the main checkout is gone, and the main checkout's `git status` shows only
+  its usual untracked files.
+- **The code:** the `bodyWater` knob is guarded. It is 1 by default, read by no address, and `wobbleOff` covers it. At 0 it
+  skips the standing body's water and the reaching hand. It removes real forces, so it is a diagnostic only.
+- **The groups** (`r38h.py`, `r38h4.py`; s1 w9 left out, as the builder does): S 13 (12 deep, 1 tall), K 15.
+  - S at the release: H 53.5°, 82.6° half a second later; vS 8.1 m/s; the board's roll 45° toward the steer. K: vS 10.0
+    m/s, roll 17°, H 30.8° half a second after the release.
+  - S's height on the face is 0.12 at the release and 0.18 half a second later, on a face of 1.7°.
+  - vW's change over the half second after the release: S −3.07 m/s, K −0.60 m/s.
+  - The water on the rider's body along the level track, as a speed change over that half second: S −1.30 m/s (a mean of
+    −305 N), K −0.08 m/s.
+- **B** (`r38h.py`, `r38h3.py`):
+  - from the first frame below 4 m/s (the entry) to the fall, 0.38 s (median);
+  - at the entry, toward the fall side, the bank 19.2° and the roll 17.0°; the lean asked 1.2°; the cap 19°;
+  - the ankle at its bound on 0.42 of the 369 frames below 4 m/s from the entry to the fall (pooled), 0.65 on the median
+    ride;
+  - the entry table, read the builder's way (the fate while still below 4 m/s; other causes out of the denominator): 2 of
+    10 under 5°, 4 of 8 at 5–10°, 5 of 6 at 10–20°, 7 of 7 at 20° or more.
+- **C** (`r38h.py`): 33 deep pairs up at both releases (32 with s1 w9 out); balance falls after the release 21 on the 2 s
+  turn against 2 on the 1 s turn; H half a second after the release 60.8° against 15.9°. On `bl`, every turn at H ≥ 60° half
+  a second after the release falls (14 of 14 deep, 4 of 4 tall).
+- **D-dry** (`dry_h.out`): all 13 slow-end rides still fall by balance, 0.08 s later (median). Deep balance falls after the
+  release 21 → 19 (31 deep turns up at the release in `dry`, 33 in `bl`); tall 11 → 11.
+
+### 16.2 Corrections and additions
+
+1. **K is a speed group, not a lasting one.** K is the turns that keep vS ≥ 6 m/s to REL + 1.5 or to their fall. Of the 16
+   such turns (s1 w9 included), 8 fall by balance within 1.5 s, at speed, from the edge, mostly tall. Only 8 (6 deep, 2
+   tall) keep their speed and are still up at REL + 1.5. The budget's S-against-K comparison still holds as a comparison of
+   speed.
+2. **Three of the 13 slow-end falls cross 4 m/s inside the roll-over itself.** Their bank is 70° at the entry, and they fall
+   0.05–0.10 s later (`s1:w6:compress:left`, `s1:w6:crouch:left`, `s3:w6:compress:right`). For these three, the slowing is
+   part of the fall, not its cause. The other ten fall 0.27–1.28 s after the entry. Four of those ten enter nearly upright
+   (7–10° of bank) and still fall, 0.67–1.28 s later. So the lean at the entry predicts the fall well. The 7 of 7 at 20° or
+   more includes the three already going over: without them, 4 of 4.
+3. **The turn rate at the entry is not a clean number.** The heading's rate and the course's rate differ widely on the same
+   frames (for example +99 against +20 deg/s), because the slowing board skids and spins. So "36 deg/s, which holds about
+   15° of the lean" depends on which rate is read. I would not quote "10° more than the turn holds".
+4. **"95° from the fall line" is the track through the water** (the board's velocity less the water's flow). Over the ground,
+   S's track at the release is 54° from the local fall line, whose direction is loose on a 1.7° face. It is 45° from the
+   wave's travel at the release and 69° half a second later (K: 17° and 28°). The reading holds: S runs on along the wave's
+   flat foot, and K heads down the face.
+5. **The picture's error depends on the band.** The builder's 6–9 m/s band is every standing frame at that speed: the steady
+   turn included, and the straight scripts too. There the roll error 0.25 s ahead is 1.0°. On the turns after the release
+   only, I read 3.3° at 6–9 m/s and 17° below 4 m/s (a one-frame offset changes these by 0.3°). The picture is far worse below
+   4 m/s either way, but "22 times" depends on the band: after the release it is about 5 times.
+6. **D-dry's speed.** My paired vS half a second after the release, on the same 11 rides, is +0.71 m/s (5.56 → 6.27; vW
+   +0.68), higher on 9 of 11. The builder reads +0.49. Either way it is below the registered +1.0, and every slow-end ride
+   still falls.
+7. **C, in context.** The 32 pairs are the deep turns that survive the 2 s steer. Over all 72 deep turns, the 2 s turn has 17
+   balance falls inside the steer and 21 after; the 1 s turn has none inside and 15 after. So the 1 s turn's late falls (the
+   edge, at speed) are mostly on waves where the 2 s turn already fell inside the steer.
+8. **My 3.8g addition needs this round's correction** (§8). The turns that keep their speed were faster at the release (vS
+   10.0 against 8.1 m/s), because they turned less. My "about 8 m/s, in falls and in rides that last" compared the falls with
+   all the rest.
+9. **Prior attempts on the lever the builder names**, the lean's return after the release:
+   - 3.8d's `-body` and `-stick` (the lean asked never above the body's, or the extra lean taken out first) did not help
+     without giving back the turn;
+   - 3.8e's `keep`;
+   - 3.6u and 3.6w: B's over-lean after the release, tamed only by a shorter stick;
+   - 3.6p: the catch.
+
+   All of them were on the 1 s turn, against falls at speed. None was designed for the slow end after a long turn. But the
+   ankle sits at its bound on 40 % of the slow frames, and for 0.40 s of the 1.12 s from the release to the fall. So on a
+   slowing board the body may not come up faster, whatever the lean asked does. That is open.
+
+### 16.3 Verdict
+
+- **The round answers its question.**
+  - After a 2 s turn, the board ends at the flat foot of the wave and runs on along it. In the half second after the release
+    it loses about 3 m/s, to the hull's pressure, the water on the deep body and the body moving on the board. The slope
+    gives nothing.
+  - Below 4 m/s, the rider falls if he still leans. The lean at the slow entry predicts the fall: 2 of 10 under 5°, every
+    ride at 20° or more.
+  - The water on the deep body is real and large (about 300 N along the track on the slow-end rides). It is not what tips him
+    over: kept dry, every slow-end ride still falls.
+  - The 2 s full-stick turn causes this through the lean and the run-on it leaves at the release. His recorded turn is the
+    same kind.
+- **No design and nothing served. The controls are clean.**
+
+### 16.4 His to decide
+
+- **Whether a long full turn into the flat foot of the wave, with no turn back up the face, is one the surfer should
+  survive** (§13.1; how to read rule 5). It decides whether this slow end is a target.
+- **Whether the deep body may touch the water in a deep lean** (§13.2). It costs the board 0.5–0.7 m/s and decides no fall.
+  The water-physics advisor has the two water questions of §9 (dispatched at about 08:01 UTC).
+- His other rulings are unchanged: braced as a default, the ankle by height, the 0.25 s reading, the damping's size.
