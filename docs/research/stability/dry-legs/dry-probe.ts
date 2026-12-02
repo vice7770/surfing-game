@@ -22,7 +22,8 @@
  *      `Fbod` the seven parts, `Fhd` the two hands (`Frw`, the original's, stays the last substep's whole force);
  *    - each leg's wet share (slots 5 and 6, `RIDER_PARTS`): `L5`, `L6` = [the sphere's wet share as the surface line says,
  *      the share `applyWater` gives with the hollow, the hollow's own share at the leg (1 wet, 0 open; null when the leg
- *      is not over the deck or the hollow is shut), the leg's board z (m)], rebuilt at the step's end with
+ *      is not over the deck, the hollow is shut or the surface is below the deck plane there), the leg's board z (m), 1/0
+ *      over the deck with the hollow open], rebuilt at the step's end with
  *      `waterForces`' own geometry (`partWorld`, `legFold`, `overHollow`, `applyWater`).
  *
  * **3.8h: `turn-probe.ts`** is 3.8g's `ahead-probe.ts` with two read-only additions and nothing else changed. Organic mode
@@ -514,14 +515,16 @@ function legWet(rd: Any, board: Any, water: SurfWater, i: number): (number | nul
   const local = board.toLocal(hPart, hLocal);
   const z = local.z;
   const s = water.sampleAt(hPart.x, hPart.y, hPart.z, hSample);
-  if (!s.wet || s.outsideDomain) return [0, 0, null, r(z, 3)];
+  if (!s.wet || s.outsideDomain) return [0, 0, null, r(z, 3), 0];
   const bottom = Math.min(s.surfaceY, s.waterFloorY ?? -Infinity);
   const wet0 = sphereWet(s.surfaceY - hPart.y, radius) - (Number.isFinite(bottom) ? sphereWet(bottom - hPart.y, radius) : 0);
   let wet = wet0;
   let share: number | null = null;
+  let over = 0;
   const shape = board.shape;
   const half = shape.curves.width(Math.min(1, Math.max(0, z / shape.length + 0.5))) / 2;
   if (rd.upright && board.hollowOpen && Math.abs(z) < shape.length / 2 && Math.abs(local.x) <= half) {
+    over = 1;
     hUp.set(0, 1, 0).applyQuaternion(board.orientation);
     const deck = board.toWorld(local.setY(deckHeight(shape, z)), hDeck);
     const hollowY = deck.y - ((hPart.x - deck.x) * hUp.x + (hPart.z - deck.z) * hUp.z) / hUp.y;
@@ -530,7 +533,7 @@ function legWet(rd: Any, board: Any, water: SurfWater, i: number): (number | nul
       if (share < 1) wet = share * wet + (1 - share) * sphereWet(hollowY - hPart.y, radius);
     }
   }
-  return [r(wet0, 4), r(wet, 4), share === null ? null : r(share, 4), r(z, 3)];
+  return [r(wet0, 4), r(wet, 4), share === null ? null : r(share, 4), r(z, 3), over];
 }
 function hollowColumns(rd: Any, board: Any, water: SurfWater): Record<string, unknown> {
   let mask = 0;
