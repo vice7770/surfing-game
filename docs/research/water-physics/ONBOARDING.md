@@ -91,7 +91,8 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
 
 - **The thrown lip on the live pool sea** (the owner's direction, 2026-11-30; reopened 2026-12-01, branch `claude/thrown-lip`).
   - **What he asked for:** "a dynamic alternative to tube placemenent of the Basilisk approach ... When the wave reachs its curl stage, the particle or other library is added to the existing wave and with a func calculates its trajectory to simulate a wave tube", drawn as water.
-  - **Site:** the wave pool only ("is more stable"). No Canyon, and no other beach.
+  - **Site:** the wave pool only ("is more stable"). No Canyon, and no other beach. On 2026-12-02 his plan added the Canyon's
+    reef section as a later step (see "His plan for the wave track" below).
   - **What it is:** prototype D ([D-report.md](notes/round7-wave-methods/D-report.md), 2026-10-01) run on the live sea. That is route D4 and test T6 of the [2026-11-12 ranking](../wave-strategy-alternatives/README.md).
   - **Design to test.** The launch values are sourced, not tuned.
     - **When:** at each crest station's onset, where `breakerForm` says jet.
@@ -175,6 +176,25 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
       Online rooms neither offer it nor run it.
     - **The merge is his word.** The coordinator merges this branch into main after these checks; the pickup on
       `claude/ride-everything` records it.
+    - **Merged** (2026-12-02, about 03:05 UTC): main `69d84f85`, a fast-forward.
+  - **His first look, from films (2026-12-02):**
+    - **How the films were made:** the dev recorder's watch mode (`src/dev/rideRecorder.ts`), with a local patch that is not
+      committed. The stock recorder cannot take the Waves choice, and its watch camera waits for `PlungingLip` parcels, which the
+      thrown sheet does not throw. The patch aims at the sheet's points and raises the camera.
+    - **No ride film:** main's surfer falls within 0.6–1.4 s from the pool's face and trough starts, so the recorder saves no ride.
+    - **His words** (about 12:40 UTC): "the speed and consistency looks good. But the wave is really rough, can we work on the way
+      it looks".
+  - **His plan for the wave track (2026-12-02, about 12:45 UTC):** "my idea was to work on a stable wave in wave pool, then in the
+    canyon beach add a tube in the reef section. SO the wave will be spitting then it will star a tube function based ont he
+    conditions of the beach". Earlier in the same exchange: "support also inconsistent tubing ... Not right now but maybe a func
+    that supports that".
+    1. **Now:** a stable, good-looking tube in the Wave Pool (the Thrown lip choice). The advisor's look consult (opus, high) is
+       finding why it looks rough; no build starts before his choice.
+    2. **Later, his call when:** the Canyon's reef section. The wave spills, then a tube function driven by the beach's conditions
+       (swell, tide, wind) makes the tube, so the tubes differ from wave to wave.
+    - **Read before planning step 2:** the Canyon's reef bowl is the one place where our sea plunges by itself (20–30 m of crest;
+      the Rapier study), which is what the "Do not retry" line above asks for. Two records of that bowl from 2026-10-23 conflict;
+      settle them first.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
