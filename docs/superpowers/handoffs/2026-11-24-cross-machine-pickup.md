@@ -4,6 +4,39 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-02, about 02:30 UTC (the surfer track): 3.8e and 3.8f reviewed, 3.8g running.**
+  - **3.8e is reviewed: no arm passes rule 9, and nothing is served.**
+    - The evidence is `claude/roll-edge` `13a5ce57`. My review is its README §14 (`7ef99e1a`), with my readers in
+      `review/`. The consult-log entry is `claude/the-record` `1a9080cf`.
+    - **The finding:** the board answers the lean sent about 0.2–0.25 s later. With H's lean, the cut passes 5° at
+      tS 1.75; the bank follows 0.20 s later and the roll 0.24 s later. So a limit keyed on the board's state now
+      (`?rollEdge`) is late on the 1 s turn: no ride left the edge cell, and E-M is M with one ride moved.
+    - **On the 2 s turn** the limit holds the board at about 28°. With M's lean it gives back the turn (the first trap).
+      With `leanMetres=height&rollEdge=keep`, Compress falls 19 against braced-long's 20 and turns +4.9° more: agility
+      at equal stability, on the long turn only. On the 1 s turn that arm is a trade (Compress 11 against 9).
+    - **E-M's full report:** Medium 16 against 14, Big 60, 19 regressions (braced's 16 and M's three Crouch rides);
+      line 3 on every ride loses 5.
+  - **3.8f is reviewed: braced's slow-end losses are real.**
+    - The evidence is `claude/slow-end` `4e7e3223`. My review is its README §14 (`415f5579`), with my readers in
+      `review/`.
+    - `med:s1:w6:hisway` and `big:s3:w6:none:left` fall with braced under every nudge, and `med:s2:w11:hisway` under
+      4 of 5. The damping's size (0.5 and 1) moves nothing.
+    - Held to 8 s, every his-way Compress ride on Medium rolls over at 1–3 m/s, today too; braced starts it 0.27 s
+      sooner. That regime sits below `plantFloor=6` and `PLANING_DROP`, where 3.6a part 2 found no valid slow-board
+      picture.
+    - **So every braced design misses rule 9's lines 3 and 4 on braced's own five rides** until he rules on braced as a
+      default.
+  - **3.8g is running: act ahead of the board.**
+    - The brief is `claude/edge-ahead` `2282a79f` (from `7ef99e1a`), in `.claude/worktrees/edge-ahead`. Opus runs it at
+      high effort, on at most 6 processes. The consult-log entry is `1a9080cf`.
+    - The edge is keyed on the balance's own model run forward by the measured lag, with `keep`. A read-out stage comes
+      first. The arms use H's and M's lean and the key alone. Lines 3 and 4 are read against today and against braced.
+    - Its raw rows go in `<new scratch>/38g/`.
+  - **For the morning:** his ruling on braced as a default, now with 3.8f's evidence. A feel ride of
+    `?legTwist=braced&leanMetres=height&rollEdge=keep` is his to ask for, labelled as not passing.
+  - **How the Surfer Moves is at version 27,** republished to the same page.
+  - **A note on the scratchpads:** the old scratchpad's `36j` rows were cleaned. Today's Big rows with `flows=three` are in
+    `<old scratch>/36z/big-three/`, and my readers use them.
 - **Status, 2026-12-02, about 00:25 UTC (the wave track): the thrown lip as a pool Waves option, for main.**
   - **His word:** "from the wave stand point, is it possible for you to work overnight and merge that work into a main. Add that wave
     as a option in the pools option for waves".

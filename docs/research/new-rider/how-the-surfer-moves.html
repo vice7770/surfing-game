@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 26, 2026-12-01: 3.8d (the balance's aim asks the low
+     Function lines are from claude/turn-entry a1f22e33. Version 27, 2026-12-02: 3.8e (the board answers the lean about
+     a quarter of a second later, so a limit on its state now comes too late on a 1 s turn; on a 2 s turn it holds the
+     board; ?rollEdge) and 3.8f (the braced legs' extra slow-end falls are real and small; held to 8 s every your-way ride
+     rolls over at 1–3 m/s, today too); 3.8g running; version 26, 2026-12-01: 3.8d (the balance's aim asks the low
      stances for less push; asked for standing tall's push they turn further and fall more after the turn, and those falls
      are decided before the stick is let go; ?leanMetres; 3.8e running); version 25, 2026-12-01: his ride of the dip by hand (it turns
      more, but the quick stance change makes it less stable); version 24, 2026-12-01: 3.8c (the low body leans the same angle
@@ -533,7 +536,11 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
 
       <div class="note">The braced legs' switches act here and stay off unless asked.
         <ul>
-          <li><code>?legTwist=braced</code> (3.8a, on <code>claude/lower-stance</code>): the planted, bent legs resist the hips' twist, passively, more the deeper the stance. The twist's stiffness is about 32, 55 and 109 N·m/rad, and its damping 6.5, 13.6 and 29.7 N·m·s/rad, standing tall, in Compress and in the tuck. You rode it: "more stable, no wobble".</li>
+          <li><code>?legTwist=braced</code> (3.8a, on <code>claude/lower-stance</code>): the planted, bent legs resist the hips' twist, passively, more the deeper the stance. The twist's stiffness is about 32, 55 and 109 N·m/rad, and its damping 6.5, 13.6 and 29.7 N·m·s/rad, standing tall, in Compress and in the tuck. You rode it: "more stable, no wobble".
+            <ul>
+              <li><b>3.8f: its few extra falls are real, not luck</b> (they hold with the ankle's gain 1 % up or down and with your press one frame earlier or later), <b>and small.</b> Two are your-way rides on Medium at the slow end. Held to 8 s, every your-way ride there rolls over once the board slows to 1–3 m/s, today too; the braced legs start that roll about 0.27 s sooner. The third is a tall turn on a big wave that today barely survives: after you let go, the braced twist holds the board on its rail. The damping's size (<code>?legTwistDamp</code>) moves none of them.</li>
+            </ul>
+          </li>
           <li><code>?twistPicture=on</code> (3.8b, on <code>claude/agile-compress</code>, only with <code>?legTwist=braced</code>): the balance's picture of the body gets the same braced twist, so its filter, prediction and gains are built for it.
             <ul>
               <li><b>The bots' full-stick turns on the big waves:</b> they fall 14, 11 and 10 times of 36 (standing tall, Compress, Crouch), against 13, 9 and 6 with the braced legs alone. Compress turns about 5° further by 2.5 s.</li>
@@ -555,6 +562,13 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
               <li><b><code>height</code>:</b> about 1.5 and 2.2 times the angle, held by the speed's limit. Compress turns 10.6° further and the gap to standing tall closes, with 13 falls.</li>
               <li><b>The way back</b> (<code>=moment-body</code>): after you let go, it never asks for more lean than the body has. Compress falls 8 times, but turns only 1° further. <code>-stick</code> (the extra lean taken out first) changes nothing.</li>
               <li><code>?turnDip=on</code> builds the dip into Compress. It is a test only (your Ruling C).</li>
+              <li>None passes your rule 9, and none is served.</li>
+            </ul>
+          </li>
+          <li><code>?rollEdge=on</code>, <code>=low</code> or <code>=keep</code> (3.8e, on <code>claude/roll-edge</code>, with <code>?legTwist=braced</code>): while Compress or Crouch and the stick are held, once the board is 22° onto its rail with the surfer pushing 65 N·m on it (as the balance predicts them now), the balance eases its lean back toward the body's own. With <code>keep</code>, the lean never rises again after you let go.
+            <ul>
+              <li><b>On the 1 s turn it acts too late.</b> The board answers about a quarter of a second after the lean changes. With <code>leanMetres=moment</code>, Compress falls 9 times of 36 against 10, with the same turn: one ride, within the bots' noise.</li>
+              <li><b>On a 2 s turn it holds the board at about 28°.</b> With <code>leanMetres=moment</code> it takes two Compress falls off, but slows the fast turns back to the braced legs'. With <code>leanMetres=height&amp;rollEdge=keep</code>, Compress falls 19 times against the braced legs' 20 and turns about 5° more.</li>
               <li>None passes your rule 9, and none is served.</li>
             </ul>
           </li>
@@ -878,6 +892,19 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li><b>A long turn falls more,</b> as in your recorded ride. With 2 s of full stick the braced legs fall 20, 20 and 18 times of 36 (standing tall, Compress, Crouch), about half of them while the stick is still held.</li>
       </ul>
     </li>
+    <li><b>3.8e: the board answers the lean about a quarter of a second later.</b> (The same bots' turns, with a limit that eases the lean while the stick is held, <code>?rollEdge</code>.)
+      <ul>
+        <li>When the balance eases the lean, the body follows about 0.2 s later and the board's roll about 0.25 s later. So a limit that waits until the board is far over acts too late on a 1 s turn: the board is just as far over when you let go.</li>
+        <li>On a 2 s turn the limit has time and holds the board at about 28°. With the push's ratio it slows the fast turns back to the braced legs'. With the height's ratio and <code>keep</code> it falls as often as the braced legs and turns about 5° more.</li>
+        <li>Whether ending the turn far over is the cause of the falls, or only comes with them, is still untested: no version kept a ride out of that state on the 1 s turn.</li>
+      </ul>
+    </li>
+    <li><b>3.8f: the slow end of a ride.</b> (Medium, your way, the bots' Compress ride held to 8 s instead of 5.)
+      <ul>
+        <li>Every ride rolls over once the board slows to 1–3 m/s, today too, between 5.1 and 6.7 s after the stand. The 5 s test stops inside that window.</li>
+        <li>There the balance reads the water under the board as at 6 m/s (<code>plantFloor=6</code>), and no picture of the slow board has been found yet (3.6a).</li>
+      </ul>
+    </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
       <ul>
         <li>A search tried up to 400 planned movements for each ride, in the game's own physics, inside every limit of the body (Canyon Big, your address, the bots' full-stick turn).</li>
@@ -1069,7 +1096,9 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li><b>3.8b designed the balance for the braced legs.</b> Compress turns about 5° further, but falls a little more. No version passes your rule 9.</li>
           <li><b>3.8c found why the deep stance turns less:</b> it leans the same angle as standing tall, so its weight goes fewer metres over the rail, and it has no drop left (see "What goes wrong in Compress and Crouch", 3.8c). No change to the body alone closes it.</li>
           <li><b>3.8d tested the lean in metres</b> (option F). The low stances turn further, then fall more after you let go, because the board ends the turn too far over on its rail.</li>
-          <li><b>Running: 3.8e.</b> Keep the extra turn, and stop the board before that point while you still hold the stick.</li>
+          <li><b>3.8e put a limit on the lean while you hold the stick</b>, to stop the board before that point. On a 1 s turn it acts too late, because the board answers about a quarter of a second after the lean. On a 2 s turn it holds the board.</li>
+          <li><b>3.8f checked the braced legs' few extra falls.</b> They are real and small: a slow-end roll-over that today also has, a little sooner, and one tall turn that today barely survives.</li>
+          <li><b>Running: 3.8g.</b> The same limit, acting about a quarter of a second ahead, from the balance's own prediction of the board.</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
         </ul></dd>
@@ -1077,7 +1106,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Tested in 3.8d: the low stances turn further, then fall more after you let go; 3.8e running</span>F. The lean asked in metres, not degrees.</h3>
+      <h3><span class="badge next">Tested in 3.8d and 3.8e: the low stances turn further, then fall more after you let go; 3.8g running</span>F. The lean asked in metres, not degrees.</h3>
       <dl>
         <dt>What changes</dt>
         <dd>In a turn, the balance asks the low stances for the push standing tall makes, not for its angle: about 1.5 times the angle in Compress and 2.1 times in the tuck. The way back after you let go is designed with it. Your stick still sets the turn (rule 10).</dd>
@@ -1094,8 +1123,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li>The falls come after you let go, on the rides whose board ended the turn far over on its rail. Neither way back tried (taking the extra lean out first, or never more lean than the body has) helped without giving back the turn.</li>
           <li>Not passing your rule 9, and not served. You can ask to ride <code>?leanMetres=moment</code> for feel.</li>
         </ul></dd>
+        <dt>What 3.8e found</dt>
+        <dd><ul>
+          <li>A limit that stops pushing once the board is far over, while you still hold the stick, acts too late on a 1 s turn: the board answers about a quarter of a second after the lean changes.</li>
+          <li>On a 2 s turn it holds the board. With the height's ratio and <code>keep</code>, it falls as often as the braced legs and turns about 5° more. On a 1 s turn the same version falls more (Compress 11 of 36 against 9).</li>
+          <li>Not passing your rule 9, and not served. You can ask to ride <code>?leanMetres=height&amp;rollEdge=keep</code> for feel.</li>
+        </ul></dd>
         <dt>What is open</dt>
-        <dd>Stopping the board before it rolls that far while you still hold the stick, and keeping the extra turn: round 3.8e, running.</dd>
+        <dd>Acting about a quarter of a second ahead of the board, from the balance's own prediction, so the board ends the turn less far over while the extra turn stays: round 3.8g, running.</dd>
       </dl>
     </div>
 
