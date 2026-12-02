@@ -423,6 +423,14 @@ const LEAN_METRES_MAX = 2.5;
 const ROLL_EDGE_ON = { roll: (22 * Math.PI) / 180, moment: 65 };
 const ROLL_EDGE_LOW = { roll: (20 * Math.PI) / 180, moment: 60 };
 const ROLL_EDGE_BAND = { roll: (2 * Math.PI) / 180, moment: 5 };
+/**
+ * Step 3.8g (`rollEdge: 'ahead'`): the horizon the edge's key is run forward by, s — the board's roll answering the lean
+ * sent about 0.24 s later (3.8e's chain, the coordinator's own measure, `roll-edge/README.md` §14.1), on the tick grid (15
+ * ticks). The `edgeAhead` knob (probes only, `wobbleKnobs.ts`) sets another horizon; 0 is 3.8e's key, read now.
+ */
+export const EDGE_AHEAD_TAU = 0.25;
+/** Step 3.8g (the `edgeReadout` knob, probes only): the horizons the read-out logs, s. */
+export const EDGE_AHEAD_READ = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4] as const;
 /** Step 3.8d (`turnDip`, a diagnostic): how long Compress is let go as the stick starts a turn, s. */
 const TURN_DIP_RISE = 0.25;
 const BANK_GAIN = 7.4;
@@ -1712,9 +1720,14 @@ export interface AttachedRiderOptions {
    * - `'keep'` (registration addendum 1): `'on'`, and once the stick is let go the lean sent never rises while the cut eases
    *   out: the cut comes out only as fast as the stick's own lean comes down, so the lean asked follows the stick down from
    *   where the edge left it. While the stick is held, `'on'` bit for bit.
+   * - `'ahead'` (step 3.8g, `docs/research/stability/edge-ahead/README.md`): `'keep'`, with the key — the board's roll and
+   *   the rider's moment toward the steer — read from the balance's own loop run forward by EDGE_AHEAD_TAU
+   *   (`PredictiveController.ahead`: its model, its gains, its clamps and its law, from `predicted`, with the lean and
+   *   twist asked held at their values now) in place of `predicted` itself. The body's own lean the cut eases toward is
+   *   still `predicted`'s. At a horizon of 0 (the `edgeAhead` knob) it is `'keep'`, row for row.
    * No motor, bound, gain, weight or sense changes: only the lean the balance is asked, and only ever lowered.
    */
-  rollEdge?: 'on' | 'low' | 'tall' | 'keep';
+  rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2600,6 +2613,19 @@ export class AttachedRider {
   private edgeSide = 0;
   /** Step 3.8e (read-only, for probes): the edge on (1/0), the board's roll and the rider's moment toward the steer as the balance predicts them (rad, N·m), the cut (rad). */
   readonly edgeProbe = { on: 0, roll: 0, moment: 0, cut: 0 };
+  /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
+  private readonly edgeAheadSteps: number = -1;
+  private readonly edgeAheadAt: number[] = [];
+  private readonly edgeAheadOut: number[][] = [];
+  /**
+   * Step 3.8g (read-only, for probes; the `edgeReadout` knob): whether the read-out ran this tick (1/0; the stick past its
+   * deadband), and the board's roll (rad) and the rider's moment (N·m) at each of EDGE_AHEAD_READ's horizons, the rider's
+   * sign (+ toward the board's +x, as `bank`; the model's values negated), from the balance's own loop run forward with
+   * the lean asked before any edge. Computed with the edge on or off; it changes nothing.
+   */
+  readonly aheadProbe = { on: 0, roll: EDGE_AHEAD_READ.map(() => 0), moment: EDGE_AHEAD_READ.map(() => 0) };
+  private readonly aheadReadAt: number[] = EDGE_AHEAD_READ.map((t) => Math.round(t / CONTROL_STEP));
+  private readonly aheadReadOut: number[][] = [];
   private readonly legChain: boolean;
   private readonly legBraced: boolean;
   /** Step 3.8a: the chain's added twist stiffness the latest substep, N·m/rad (a read-out for probes; 0 off). */
@@ -3091,10 +3117,15 @@ export class AttachedRider {
     if (options.leanMetres === 'moment-body' || options.leanMetres === 'height-body') this.metresBody = true;
     if (options.turnDip === 'on') this.dipOn = true;
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
-    if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
+    if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep' || options.rollEdge === 'ahead') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
     if (options.rollEdge === 'tall') this.edgeTall = true;
-    if (options.rollEdge === 'keep') this.edgeKeep = true;
+    if (options.rollEdge === 'keep' || options.rollEdge === 'ahead') this.edgeKeep = true;
+    // Step 3.8g: the horizon in ticks (the knob's, probes only, or EDGE_AHEAD_TAU); 0 leaves the key `predicted` itself.
+    if (options.rollEdge === 'ahead') {
+      this.edgeAheadSteps = Math.max(0, Math.round((WOBBLE.edgeAhead >= 0 ? WOBBLE.edgeAhead : EDGE_AHEAD_TAU) / CONTROL_STEP));
+      this.edgeAheadAt.push(this.edgeAheadSteps);
+    }
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -3195,6 +3226,8 @@ export class AttachedRider {
       : entry ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry)
       : tuning ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning)
       : new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights);
+    // Step 3.8g: the controller keeps its model, gains and clamps for `ahead` only with the key ahead or the read-out.
+    if (this.edgeAheadSteps > 0 || WOBBLE.edgeReadout > 0) this.predictor.keepDesign = true;
     this.leanPace = options.balance?.leanRate ?? LEAN_IN_RATE;
     this.leanPaceStance = options.leanPace === 'stance';
     this.rateSense = options.balance?.rateSense ?? 'canal';
@@ -4452,16 +4485,23 @@ export class AttachedRider {
    * than the lean itself, so the lean sent is never more than `lean` and never on the other side. A cut of 0 returns `lean`
    * itself, bit for bit.
    */
-  private edgeLean(lean: number): number {
+  private edgeLean(lean: number, twist: number): number {
     const levels = this.edgeLevels!;
     const side = Math.sign(lean);
     if (side !== this.edgeSide) { this.edgeCut = 0; this.edgeOn = false; this.edgeSide = side; this.edgeLast = 0; }
-    const x = this.predictor.predicted;
-    const roll = -side * x[0];
-    const body = -side * x[2];
-    const moment = -side * (HUMAN_ANKLE_STIFFNESS * (x[2] - x[0] - x[8]) + HUMAN_ANKLE_DAMPING * (x[3] - x[1]));
     const deep = this.edgeTall || Math.max(0, this.crouchAsked) + Math.max(0, this.compressAsked) > 0;
     const held = Math.abs(this.steer) > STEER_DEADBAND;
+    const now = this.predictor.predicted;
+    // Step 3.8g (`'ahead'`): the key from the balance's own loop run forward (the lean and twist asked held), only while it
+    // can act; otherwise, and at a horizon of 0, `predicted` itself, as 3.8e.
+    let x: readonly number[] = now;
+    if (this.edgeAheadSteps > 0 && deep && held && side !== 0) {
+      this.predictor.ahead(-lean, -twist, this.edgeAheadAt, this.edgeAheadOut);
+      x = this.edgeAheadOut[0];
+    }
+    const roll = -side * x[0];
+    const body = -side * now[2];
+    const moment = -side * (HUMAN_ANKLE_STIFFNESS * (x[2] - x[0] - x[8]) + HUMAN_ANKLE_DAMPING * (x[3] - x[1]));
     if (!deep || !held || side === 0) this.edgeOn = false;
     else if (this.edgeOn) this.edgeOn = roll >= levels.roll - ROLL_EDGE_BAND.roll && moment >= levels.moment - ROLL_EDGE_BAND.moment;
     else this.edgeOn = roll >= levels.roll && moment >= levels.moment;
@@ -4478,6 +4518,22 @@ export class AttachedRider {
     this.edgeProbe.moment = moment;
     this.edgeProbe.cut = this.edgeCut;
     return this.edgeCut === 0 ? lean : lean - side * this.edgeCut;
+  }
+
+  /**
+   * Step 3.8g (the `edgeReadout` knob, probes only): the balance's own loop run forward from `predicted` with the lean
+   * `lean` and the twist `twist` asked (the rider's signs) held, its board's roll and rider's moment at each of
+   * EDGE_AHEAD_READ's horizons into `aheadProbe` (the rider's sign). Only while the stick is past its deadband; reads only.
+   */
+  private aheadRead(lean: number, twist: number): void {
+    const p = this.aheadProbe;
+    p.on = Math.abs(this.steer) > STEER_DEADBAND ? 1 : 0;
+    if (!p.on) return;
+    this.predictor.ahead(-lean, -twist, this.aheadReadAt, this.aheadReadOut);
+    this.aheadReadOut.forEach((x, i) => {
+      p.roll[i] = -x[0];
+      p.moment[i] = -(HUMAN_ANKLE_STIFFNESS * (x[2] - x[0] - x[8]) + HUMAN_ANKLE_DAMPING * (x[3] - x[1]));
+    });
   }
 
   /**
@@ -4595,7 +4651,9 @@ export class AttachedRider {
       // Step 3.8d (`leanMetres`): the deep stances asked for tall's moment. Off, `leanIn` is untouched, bit for bit.
       if (this.metresMode) leanIn = this.metresLean(leanIn, speed, rail);
       // Step 3.8e (`rollEdge`): the board stopped before the edge while the stick is held. Off, `leanIn` is untouched.
-      if (this.edgeLevels) leanIn = this.edgeLean(leanIn);
+      // Step 3.8g (the `edgeReadout` knob, probes only): the key ahead logged at every horizon, before any edge; reads only.
+      if (WOBBLE.edgeReadout > 0) this.aheadRead(leanIn, twistIn);
+      if (this.edgeLevels) leanIn = this.edgeLean(leanIn, twistIn);
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

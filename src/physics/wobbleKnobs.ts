@@ -45,6 +45,14 @@
  *   m g L (1.32), where today the same 800 is 1.32 m g L tall, 2.0 in Compress and 2.8 in the tuck. The balance's
  *   picture keeps today's 800 / 80; the legs' twist (`legTwist`) keeps the ankle's 800 (−1, off).
  */
+/**
+ * **Step 3.8g's two** (`docs/research/stability/edge-ahead/README.md`), the same rules: probes only, never served, identity
+ * by default. Neither changes the body, the balance's design, its gains or its senses:
+ * - `edgeAhead`: ≥ 0, s, the horizon `?rollEdge=ahead`'s key is run forward by (`AttachedRider.edgeLean`); 0 is 3.8e's key
+ *   read now, the switch then `'keep'` row for row (−1, off: EDGE_AHEAD_TAU, 0.25 s). Read only with `rollEdge=ahead`.
+ * - `edgeReadout`: 1 logs the key ahead at every horizon of EDGE_AHEAD_READ (`AttachedRider.aheadProbe`) while the stick
+ *   is held, with the edge on or off; it reads only (0, off).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -61,6 +69,8 @@ export const WOBBLE = {
   twistDamp: 1,
   ankleDamp: 1,
   ankleLever: -1,
+  edgeAhead: -1,
+  edgeReadout: 0,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -68,5 +78,5 @@ export function wobbleOff(): boolean {
   return WOBBLE.knee === 1 && WOBBLE.ankleGain === 1 && WOBBLE.twistGain === 1 && WOBBLE.senseShift === 0 && WOBBLE.fins === 1
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
-    && WOBBLE.ankleLever < 0;
+    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0;
 }

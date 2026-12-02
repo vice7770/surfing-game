@@ -2027,6 +2027,13 @@ export class PredictiveController {
    * nothing.
    */
   readonly planned = [0, 0];
+  /**
+   * Step 3.8g (`ahead`, read-only): when set (by `AttachedRider` only with `?rollEdge=ahead` or the `edgeReadout` knob),
+   * each tick keeps a copy of the one-step model and the gains it used (Φ, Γ, K) and the clamps it applied, so `ahead` can
+   * run the balance's own loop forward from `predicted`. False by default, and then `tick` copies nothing.
+   */
+  keepDesign = false;
+  private kept?: { phi: Mat; gamma: Mat; k: Mat; least: number; most: number; twist: number };
 
   constructor(weights?: DesignWeights, turn: 'linear' | 'tan' = 'tan', turnWeights?: DesignWeights, tuning?: CommandTuning, entry?: EntryTuning, turnFirst?: TurnFirst, slipAim?: SlipAim, calm?: CalmTurn) {
     // Step 3.6s (`'loose'`, `'both'`): the designs' weights with the slip's cost relaxed; otherwise the caller's, as they ship.
@@ -2342,6 +2349,8 @@ export class PredictiveController {
     const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     u[0] = Math.max(least, Math.min(most, u[0]));
     u[1] = Math.max(-limits.twist, Math.min(limits.twist, u[1]));
+    // Step 3.8g (`keepDesign`, off by default): a copy of this tick's model, gains and clamps, for `ahead`. Reads only.
+    if (this.keepDesign) this.kept = { phi: d.phi.map((r) => r.slice()), gamma: d.gamma.map((r) => r.slice()), k: gains.map((r) => r.slice()), least, most, twist: limits.twist };
     this.commands.push(u);
     if (this.commands.length > N + 1) this.commands.shift();
     this.sent[0] = u[0]; this.sent[1] = u[1];
@@ -2370,6 +2379,57 @@ export class PredictiveController {
     const lt = 1 - t.x[0] - t.x[8];
     const lo = 1 - o.x[0] - o.x[8];
     return lo > 1e-6 && lt > 0 ? lt / lo : 1;
+  }
+
+  /**
+   * **Step 3.8g: the balance's own loop run forward** (`AttachedRiderOptions.rollEdge: 'ahead'`;
+   * `docs/research/stability/edge-ahead/README.md`). Read-only: it changes nothing `tick` reads. From `predicted` (the state
+   * the last tick predicted for its own time), with the model, the gains and the clamps that tick used (`keepDesign`), the
+   * command that tick sent first (it is already on its way), then the balance's own law each tick after: the reference the
+   * steady turn for `bankAsked` and `twistAsked` held (this file's signs; the 'tan' space as `tick`'s default path), the
+   * command u = ref.u − b̂ − K (x − ref.x) within the same clamps, and x ← Φ x + Γ (u + b̂), b̂ the bias that tick used.
+   * `at` lists the ticks ahead (ascending, ≥ 0); `out[i]` receives the state `at[i]` ticks after `predicted` (at 0, a copy
+   * of `predicted` itself). Returns false, every `out[i]` a copy of `predicted`, until a tick has kept its design.
+   * The reference here is `tick`'s plain steady turn: none of the opt-in references (`turnFirst`, `slipAim`, `CalmTurn`,
+   * `EntryTuning`, `holdLine`, `waterHeel`, `faceTrim`) and no `CommandTuning` are carried, so it is the loop as his
+   * address runs it.
+   */
+  ahead(bankAsked: number, twistAsked: number, at: readonly number[], out: number[][]): boolean {
+    const kept = this.kept;
+    const n = kept ? kept.phi.length : N_STATE;
+    const x = this.predicted.slice(0, n);
+    let i = 0;
+    while (i < at.length && (!kept || at[i] <= 0)) { out[i] = x.slice(); i += 1; }
+    if (!kept) return false;
+    const { phi, gamma, k } = kept;
+    const b = [this.bias[0], this.bias[1]];
+    let ref: { x: number[]; u: number[] };
+    if (this.turn === 'tan' && Math.abs(bankAsked) > 1e-6) {
+      const t = steadyTurn(phi, gamma, Math.tan(bankAsked), twistAsked);
+      const f = bankAsked / Math.tan(bankAsked);
+      ref = { x: t.x.map((v, j) => (j === 0 || j === 2 || j === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] };
+    } else ref = steadyTurn(phi, gamma, bankAsked, twistAsked);
+    const u = [0, 0];
+    const next = new Array<number>(n).fill(0);
+    for (let s = 1; i < at.length; s += 1) {
+      if (s === 1) { u[0] = this.sent[0]; u[1] = this.sent[1]; } else {
+        for (let q = 0; q < N_COMMAND; q += 1) {
+          let c = ref.u[q] - b[q];
+          for (let j = 0; j < n; j += 1) c -= k[q][j] * (x[j] - ref.x[j]);
+          u[q] = c;
+        }
+        u[0] = Math.max(kept.least, Math.min(kept.most, u[0]));
+        u[1] = Math.max(-kept.twist, Math.min(kept.twist, u[1]));
+      }
+      for (let r = 0; r < n; r += 1) {
+        let c = gamma[r][0] * (u[0] + b[0]) + gamma[r][1] * (u[1] + b[1]);
+        for (let j = 0; j < n; j += 1) c += phi[r][j] * x[j];
+        next[r] = c;
+      }
+      for (let r = 0; r < n; r += 1) x[r] = next[r];
+      while (i < at.length && at[i] === s) { out[i] = x.slice(); i += 1; }
+    }
+    return true;
   }
 
   /**
