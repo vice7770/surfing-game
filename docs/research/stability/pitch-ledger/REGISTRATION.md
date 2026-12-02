@@ -94,6 +94,44 @@ geometric wetting.
 
 ## 5. What-ifs
 
-None registered yet. At most two, each registered here before its rows, only on a term the ledger names, from the
-advisor's list: the buoyancy over a ventilated deck at 0.55 of the column; the weight line along the effective gravity;
-the rolled wetted length. None is run if the benches sit inside the band.
+*Registered 20:12–20:20 UTC, after the glide bench (version 2) and the Canyon rows of §2 were read and before any
+what-if row.* What the rows showed (README §4): the feet's centre sits at or ahead of the stance middle everywhere
+planing (0.59–0.69 m); the trim is within ±1° of the game law at that load point when upright, and inside the band at
+6–13 m/s. It sits **above** the band in two places: **(a)** rolled and loaded right after the release (b2's
+REL → REL + 0.5, roll 27°, N/W 1.25: 1.4–1.9° over the upright game law at the measured load, the advisor's rolled
+under-wetting), and **(b)** below about 5.5 m/s (the glide: 15.2° at 5 m/s, 17.9° at 4.5 m/s against about 11.5–13°
+for Savitsky at the wetted beam plus the rocker), where the tail drafts 17–26 cm under a slab 3–5 cm thick (the buoyancy
+cap). So two what-ifs, one per place, each on a term the ledger books (the buoyancy's moment and centre; the wetted
+length and area). Both are probe-only knobs in `src/physics/wobbleKnobs.ts`: identity by default, read by no address,
+never served; each use guarded so the shipped expression runs unchanged at identity.
+
+**W1, `buoyColumn` = 0.55: the water column under a ventilated deck.**
+- **Mechanism:** in `patchForce`, a patch whose bottom lies deeper than its own slab (draft d = surface − bottom > the
+  slab's thickness) is supported by ρ g A × max(t × submerged, 0.55 d) in place of the slab's ρ g A t: the column under
+  the dry deck, at Savitsky's buoyant share of the full prism (the advisor's §3, a one-point inference). Its point of
+  action is the slab's, as today. Both arms; a counterfactual, not a proposal.
+- **Predicted:** the glide's trim at 6 m/s −1.0 to −1.5° (the advisor's law: 12.0 → 10.7°), at 5 m/s −1.5 to −3°, at
+  9 m/s within 0.3°; the feet's centre unchanged (±0.02 m). On the Canyon: below 5.5 m/s −1.5 to −3°; REL → REL + 0.5
+  on the 2 s turn −0.3 to −1°; the speed kept: vS at REL + 0.5 +0.05 to +0.15 m/s and at REL + 1.5 +0.1 to +0.3 m/s
+  (paired medians); the straight ride's speed within 0.1 m/s; the turn (H by tS 2.5 on the 1 s turn, by 3.0 on the 2 s)
+  within ±0.5°; the falls within ±2 per stance.
+- **Reading rule:** the buoyancy cap is a term of the nose-up running at the slow end if the trim below 5.5 m/s drops by
+  1.5° or more toward the band with the load point unchanged (±0.02 m). If it drops by less than 0.5°, it is not.
+
+**W2, `rollWet` = 1 − 2/π (0.363): the rolled bottom's spray root.**
+- **Mechanism:** per station, where the station's lowest patch (the low rail) is under the surface by d_low, every
+  patch's depth for the **bottom's wetting only** is raised by 0.363 (d_low − d): the water climbs the rolled bottom as it
+  does a wedge of deadrise equal to the roll (TN 4187; Savitsky's chine offset is 2/π of the geometric one, the
+  advisor's §3). It enters `patchForce`'s bottom share (pressure, friction, the wetted area) and the strip shares of
+  `placePressure` (the spray-root distribution), never the buoyancy's volume. Upright it is zero (d_low − d = 0 across a
+  level station). Both arms; a counterfactual.
+- **Predicted:** REL → REL + 0.5 on the 2 s turn (roll 27°): the trim −1 to −2° toward the upright law, the wetted area
+  +20 to +35 %; the turn phase (roll 7–12°) −0.3 to −1°; the glide unchanged (±0.1°); vS at REL + 0.5 +0.1 to +0.25 m/s
+  and at REL + 1.5 +0.1 to +0.3 m/s; the turn's H within ±1°; the falls within ±2 per stance.
+- **Reading rule:** the rolled wetting is the term above the band after the release if the rolled phases' gap to the
+  upright law falls by 1° or more with the load point unchanged (±0.02 m). Less than 0.3°: it is not.
+
+**Rows:** each knob alone, his address with the braced legs, Canyon Big seeds 1–3 with b1 (1 s turn, hold 5) and b2 (2 s,
+hold 6) as variants of one process per knob and seed (`KNOBS=buoyColumn=0.55` or `KNOBS=rollWet=0.363`), against this
+round's braced rows of the same seeds; and the glide bench with each knob. **Control:** the switch-off quick report gives
+26 of 26 against the braced baseline (the knobs are in `src`). No rule 9 verdict, no full report.
