@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
-- **Status, 2026-12-02, about 21:22 UTC (the surfer track): his ride of the dry legs; 3.8l reviewed; 3.8m started.**
+- **Status, 2026-12-02, about 21:21 UTC (the surfer track): his ride of the dry legs; 3.8l reviewed; 3.8m started.**
   - **His ride** (port 5193, both builds, about 21:10 UTC): "I playe them both The dry legs looks good. but the agility
     turn still an issue." Then: "the surfer still keeps his back straight instead of leaning inside to cut the wave".
     - **Put to him:** whether the dry legs become normal (rule 12). If yes, they become the base for new designs, the
