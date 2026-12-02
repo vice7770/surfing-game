@@ -480,7 +480,7 @@ the board only 0.5 m/s and no fall when I took it away (§7).
 
 ## 16. The coordinator's review
 
-*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 07:53–08:05 UTC. Every number here is from my own readers
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 07:53–08:02 UTC. Every number here is from my own readers
 (`review/`, run from `<scratch>/review38h/`) on the builder's raw rows (`<scratch>/38h/`). Canyon Big Hs 2.4 m Tp 14 s,
 organic seeds 1–3, his address with the braced legs. `bl` is the 2 s turn (the release at tS 3.0), `b1` the 1 s turn (tS
 2.0). vS is the `o` row's speed through the water along the heading; vW the `f` row's level speed through the water. Roll,
