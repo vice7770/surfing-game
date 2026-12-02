@@ -4,6 +4,30 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 06:50 UTC (the surfer track): 3.8g reviewed, 3.8h running.**
+  - **3.8g is reviewed: no arm passes rule 9, and nothing is served.**
+    - The evidence is `claude/edge-ahead` `dc00a426`. My review is its README §16 (`54606d98`; item 5 `46c2e0c7`; times
+      `92f2519a`), with my readers in `review/`. The consult-log entry is `claude/the-record` `b0f30cb2`.
+    - **The finding:** acting a quarter second ahead comes in time. The key (`?rollEdge=ahead`, the balance's own loop run
+      0.25 s forward) acts at tS 1.50, and at the release the roll is 7.7° lower. After a 1 s turn, the late falls depend
+      on the steer's last half second: the 18 rides kept off the edge fall 15 → 7. But the key also flags about half of
+      the turns that would have lasted.
+    - **Both goals, A-H in Compress** (`leanMetres=height&rollEdge=ahead`): on the 1 s turn, 7 falls against braced's 9
+      and +2.7° of turn (median); on the 2 s turn, 17 against 20 and −4.9°.
+    - **Its full report:** Big 53 balance falls; line 3 on every ride loses 5 (two its own slow-end Crouch rides); line 4
+      misses Medium by braced's own; 19 regression rides.
+  - **My addition: on the 2 s turn, most late falls come after the board slows below 4 m/s** (12 of braced-long's 21,
+    about 0.3–0.5 s before the fall), not from the edge. That is the slow end, rule 5's ground. His recording has the
+    same timing.
+  - **3.8h is running: the slow end after the turn (a measurement, no design arm).**
+    - The brief is `claude/after-turn` `ddab4c43` (from `46c2e0c7`), in `.claude/worktrees/after-turn`. Opus runs it at
+      high effort, on at most 6 processes. Dispatched at about 06:48 UTC.
+    - It measures where the speed goes after a 2 s turn, what tips the rider over below 4 m/s, and whether the bench's
+      2 s script is the cause.
+    - Its raw rows go in `<new scratch>/38h/`.
+  - **For the morning:** his ruling on braced as a default, unchanged. I do not offer A-H's feel ride: on the 2 s turn,
+    the one he rides, it turns less than the braced legs.
+  - **How the Surfer Moves is at version 28,** republished to the same page.
 - **Status, 2026-12-02, about 03:10 UTC (the wave track): the Thrown lip is in main.**
   - **Main is at `69d84f85`,** a fast-forward from `1a29a6c7`, verified with `git ls-remote`. It is `claude/thrown-lip`'s
     head: the builder's code (`d0ab5a3d`), its report (`1f9b2011`) and my check (`69d84f85`, README "The coordinator's

@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 27, 2026-12-02: 3.8e (the board answers the lean about
+     Function lines are from claude/turn-entry a1f22e33. Version 28, 2026-12-02: 3.8g (acting a quarter of a second ahead
+     of the board comes in time, and after a 1 s turn the falls after you let go depend on the turn's last half second;
+     the look-ahead cannot tell which turns need it; after a 2 s turn most late falls come after the board slows below
+     4 m/s; ?rollEdge=ahead); 3.8h running; version 27, 2026-12-02: 3.8e (the board answers the lean about
      a quarter of a second later, so a limit on its state now comes too late on a 1 s turn; on a 2 s turn it holds the
      board; ?rollEdge) and 3.8f (the braced legs' extra slow-end falls are real and small; held to 8 s every your-way ride
      rolls over at 1–3 m/s, today too); 3.8g running; version 26, 2026-12-01: 3.8d (the balance's aim asks the low
@@ -572,6 +575,15 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
               <li>None passes your rule 9, and none is served.</li>
             </ul>
           </li>
+          <li><code>?rollEdge=ahead</code> (3.8g, on <code>claude/edge-ahead</code>, with <code>?legTwist=braced</code>): the same limit as <code>keep</code>, but it looks a quarter of a second ahead. The balance runs its own picture of the board and the body forward by 0.25 s, with the lean you ask held, and acts once the board would be 27° onto its rail with the surfer pushing 60 N·m on it.
+            <ul>
+              <li><b>It comes in time.</b> It acts about 0.2 s sooner than <code>keep</code>, and the board ends a 1 s turn about 8° less far over.</li>
+              <li><b>With <code>leanMetres=height</code>, on the 1 s turn:</b> Compress falls 7 times of 36 against the braced legs' 9, and turns about 3° more (median). Its fastest turns turn as the braced legs' do.</li>
+              <li><b>On a 2 s turn:</b> 17 falls against 20, and about 5° less turn.</li>
+              <li>It cannot tell the turns that would fall from the good ones: it also slows about half of the turns that would have lasted.</li>
+              <li>None passes your rule 9, and none is served.</li>
+            </ul>
+          </li>
         </ul>
       </div>
 
@@ -896,13 +908,20 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
       <ul>
         <li>When the balance eases the lean, the body follows about 0.2 s later and the board's roll about 0.25 s later. So a limit that waits until the board is far over acts too late on a 1 s turn: the board is just as far over when you let go.</li>
         <li>On a 2 s turn the limit has time and holds the board at about 28°. With the push's ratio it slows the fast turns back to the braced legs'. With the height's ratio and <code>keep</code> it falls as often as the braced legs and turns about 5° more.</li>
-        <li>Whether ending the turn far over is the cause of the falls, or only comes with them, is still untested: no version kept a ride out of that state on the 1 s turn.</li>
+        <li>Whether ending the turn far over is the cause of the falls, or only comes with them, was untested here: no version kept a ride out of that state on the 1 s turn. 3.8g tested it (below).</li>
       </ul>
     </li>
     <li><b>3.8f: the slow end of a ride.</b> (Medium, your way, the bots' Compress ride held to 8 s instead of 5.)
       <ul>
         <li>Every ride rolls over once the board slows to 1–3 m/s, today too, between 5.1 and 6.7 s after the stand. The 5 s test stops inside that window.</li>
         <li>There the balance reads the water under the board as at 6 m/s (<code>plantFloor=6</code>), and no picture of the slow board has been found yet (3.6a).</li>
+      </ul>
+    </li>
+    <li><b>3.8g: two kinds of fall after you let go.</b> (The same bots' turns, with the limit acting a quarter of a second ahead, <code>?rollEdge=ahead</code>.)
+      <ul>
+        <li><b>After a 1 s turn, the falls come at speed, from the board far over on its rail.</b> Acting a quarter of a second ahead keeps the board about 8° less far over when you let go. The same turns then fall about half as often: 7 of 18 instead of 15. So ending the turn far over is a cause, not only a sign. But the same change also turns those rides less, so the two cannot be told apart.</li>
+        <li><b>The look-ahead cannot tell which turns need it.</b> It also slows about half of the turns that would have lasted.</li>
+        <li><b>After a 2 s turn, most falls come after the board slows.</b> In 12 of the braced legs' 21 falls after you let go, the board drops below 4 m/s about 0.3–0.5 s before the fall. When you let go, the turns that fall and the turns that last have the same speed, about 8 m/s. Keeping the board off its edge does not reach these falls. That is the slow end again (3.8f). Your recorded ride has the same timing: the wipe-out came about 1 s after a 1.8 s turn.</li>
       </ul>
     </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
@@ -1098,7 +1117,8 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li><b>3.8d tested the lean in metres</b> (option F). The low stances turn further, then fall more after you let go, because the board ends the turn too far over on its rail.</li>
           <li><b>3.8e put a limit on the lean while you hold the stick</b>, to stop the board before that point. On a 1 s turn it acts too late, because the board answers about a quarter of a second after the lean. On a 2 s turn it holds the board.</li>
           <li><b>3.8f checked the braced legs' few extra falls.</b> They are real and small: a slow-end roll-over that today also has, a little sooner, and one tall turn that today barely survives.</li>
-          <li><b>Running: 3.8g.</b> The same limit, acting about a quarter of a second ahead, from the balance's own prediction of the board.</li>
+          <li><b>3.8g acted a quarter of a second ahead.</b> It comes in time, and after a 1 s turn the board kept off its edge falls about half as often. But it cannot tell which turns need it, and on a 2 s turn it turns less.</li>
+          <li><b>After a 2 s turn, most falls come after the board slows below 4 m/s:</b> the slow end. <b>Running: 3.8h,</b> a measurement of where the speed goes after the turn, and what tips the surfer over once the board is slow.</li>
           <li>How the surfer finds its plan in one try. The game's own physics is about a thousand times too slow to search inside the game, so the plan must be learned beforehand from many waves, or made with a fast model of the board on the rail.</li>
           <li>Your rule 10 (2026-11-29): the plan may shape the lean and twist; your stick sets where and how hard to turn.</li>
         </ul></dd>
@@ -1106,7 +1126,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Tested in 3.8d and 3.8e: the low stances turn further, then fall more after you let go; 3.8g running</span>F. The lean asked in metres, not degrees.</h3>
+      <h3><span class="badge next">Tested in 3.8d, 3.8e and 3.8g: the low stances turn further, then fall more after you let go; acting ahead helps after a 1 s turn only</span>F. The lean asked in metres, not degrees.</h3>
       <dl>
         <dt>What changes</dt>
         <dd>In a turn, the balance asks the low stances for the push standing tall makes, not for its angle: about 1.5 times the angle in Compress and 2.1 times in the tuck. The way back after you let go is designed with it. Your stick still sets the turn (rule 10).</dd>
@@ -1129,8 +1149,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li>On a 2 s turn it holds the board. With the height's ratio and <code>keep</code>, it falls as often as the braced legs and turns about 5° more. On a 1 s turn the same version falls more (Compress 11 of 36 against 9).</li>
           <li>Not passing your rule 9, and not served. You can ask to ride <code>?leanMetres=height&amp;rollEdge=keep</code> for feel.</li>
         </ul></dd>
+        <dt>What 3.8g found</dt>
+        <dd><ul>
+          <li>Acting a quarter of a second ahead, from the balance's own picture, comes in time. The board ends a 1 s turn about 8° less far over, and those turns fall about half as often after you let go.</li>
+          <li>But it cannot tell which turns need it, so it slows about half of the good turns too. With the height's ratio, on a 1 s turn Compress falls 7 times of 36 against the braced legs' 9 and turns about 3° more. On a 2 s turn it falls 17 times against 20 and turns about 5° less.</li>
+          <li>Not passing your rule 9, and not served.</li>
+        </ul></dd>
         <dt>What is open</dt>
-        <dd>Acting about a quarter of a second ahead of the board, from the balance's own prediction, so the board ends the turn less far over while the extra turn stays: round 3.8g, running.</dd>
+        <dd>A look-ahead that can tell the turns that would fall from the good ones. And the slow end: after a 2 s turn most falls come after the board slows below 4 m/s, which no limit on the lean reaches. Round 3.8h, running, measures it.</dd>
       </dl>
     </div>
 
