@@ -159,4 +159,104 @@ Window means per ride, paired with braced (median of the difference; up/down), C
   → 2.78 / 2.80 s, `s2:w11` left and right 3.82 / 4.13 → 2.90 / 3.12 s), at 3.5–6 m/s: rule 5's slow end, where a Compress
   rider must not fall. **The sink fails rule 5 on his way.** D1's sooner falls are three at a crawl (physics', his ruling of
   14:40) and two at 3.2 and 6.8 m/s.
-- The unsteered `hisway` rows of every arm equal braced's (no stick, no dip).
+- **m8 as the straight-ride control** (the coordinator's reading; REGISTRATION note 1): the unsteered `hisway` never presses the
+  stick, so no dip fires; every arm's `hisway` rows equal braced's, 12,305 of 12,305 f, o, w and b rows each
+  (`out/samerows-m8-straight.out`). The steered `hisway:left|right` above is the extra bench, registered before any row.
+
+## 7. The full reports (line 4) and the regressions
+
+(PENDING)
+
+## 8. Controls
+
+(PENDING: the quick and full reports with the switch off)
+
+| control | result |
+| --- | --- |
+| A0 rerun in this build (seed 1, b1 and b2) against 3.8l's braced rows | identical: b1 52,503 of 52,503 rows, b2 50,398 of 50,398 (f, o, w, b, p) (`out/samerows-ctl.out`) |
+| D1 against 3.8d's `D` rows (Compress left, right, straight; seeds 1–3) | identical: 23,615 of 23,615 f and o rows on the shared fields (`out/samerows-D1-38d.out`) |
+| m8's unsteered `hisway` (braced) against 3.8l's `m8/braced` | identical: 6,159 of 6,159 (`out/samerows-m8-hisway.out`) |
+| m8's unsteered `hisway`, each arm against braced (the straight-ride control) | identical: 12,305 of 12,305 for D1, D2 and D3 (`out/samerows-m8-straight.out`) |
+| the trigger | no dip clock on any straight ride of any arm; every straight and Crouch ride of D2 and D3 equals braced's (`out/bench-*.out`); Snap: the unit test (and the full report's Snap rides, §7) |
+| Canyon byte check, fresh spin-up, 3,600 steps, this build | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: the reference (`out/byte-check.out`) |
+| `tsc -b` | clean |
+| touched suites by path (`turnDip`, `leanMetres`, `stabilityGains` (the gain lock), `PhysicalMode`, `AttachedRider`, `AttachedRider.deepCrouch`, `RideSession`) | 319 passed, 8 expected fails (`out/vitest-1.out`) |
+
+## 9. For Vicente
+
+- You asked for the surfer to sink into each turn on his own. I built it two ways and tested 3.8d's old dip beside them.
+- **The sink (D2):** when you push the stick, his legs go one step lower (tall → Compress depth, Compress → the tuck), stay
+  there about half a second, then come back to the stance you hold. It looks like your clip's timing.
+- **It makes him steadier, but the turn is slower.** In Compress he falls 7 times in 36 turns instead of 9, but turns 7° less.
+- **Why:** in the tuck, the same lean pushes the board less. The board does not tip onto its rail, so it turns late. Your clip's
+  rider has the board on its rail at his lowest point. Ours does not get there.
+- **D3** (the sink with more lean) fixes this for standing tall, but not for Compress.
+- **His way, slow:** the sink makes five or six rides fall about 1 s sooner, at 3–6 m/s, just after the turn. That breaks your
+  rule 5.
+- **3.8d's old dip (D1)** still turns 2° more with 5 falls, but loses the same slow ride in the foam, and it also brings falls sooner
+  on your way.
+- **Nothing is ready for your ride.** Next idea: sink into the turn only once the board is already on its rail, or sink less
+  (to the middle of the gap), so the push stays high enough to tip the board.
+
+## 10. Predictions against results (REGISTRATION §5)
+
+| prediction | result |
+| --- | --- |
+| D1 reproduces 3.8d's rows; 5 falls, +2.0°, one ride lost | **met exactly** (23,615 of 23,615 rows; 5; +2.00; `s3:w3:compress:right`) |
+| D2: 90 % at +0.45–0.6 s (tall), +0.3–0.4 s (Compress) | met: +0.48 and +0.38 s |
+| D2: hips 53–56 % (tall), 37–39 % (Compress) | met: 53.3 % and 37.6 % |
+| D2: the low before the largest yaw rate | met (the low +0.38–0.48 s; the yaw peak +0.60–0.76 s) |
+| D2 Compress H by 2.5 +0 to +4°; falls 7–12 | **wrong on the turn** (−7.03°); falls met (7) |
+| D2 tall H −3 to +5°; falls 10–14 | met (−3.75; 11) |
+| D2 run-on within ±2° | **wrong** for Compress (−6.92); met for tall (−0.95) |
+| D2 bank during the steer +1 to +4° | **wrong**: Compress −1.15°, tall +0.16° (after the release −8.7 and −4.2°) |
+| D2 vS within ±0.3 m/s | met |
+| D2 rides lost 0–2 | **wrong**: 4 (D3 5) |
+| D3 H +0.5 to +2° over D2 | met for Compress (+1.0); tall +5.9 over D2 |
+| m8: falls by 8 s within ±1 of A0's | met (12 / 12 / 13 / 13); but the falls come sooner (not predicted) |
+| no arm passes all four lines; D1 meets 1 and 2 and misses 3 | met |
+
+## 11. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
+
+1. **The switches list** (where `?turnDip=on` is "a test only (your Ruling C)", in the 3.8d entry): `?turnDip=on` is now D1 of
+   3.8n, and rule 13 replaces Ruling C's open question. Add `?turnDip=sink` and `?turnDip=sink-lean` (3.8n, on
+   `claude/turn-dip`, with `?legTwist=braced`): what they do (§1) and the result in plain words (§9): steadier (Compress 7
+   falls of 36), 7° slower, the board stays off its rail in the tuck; D3 helps standing tall only; his way falls sooner; not
+   served.
+2. **`prepareLeg()` (the legs' chip):** one sentence: with `?turnDip=sink`, the legs' target goes one rung lower at the
+   stick's onset and comes back to the stance held (`dipStep`), at the legs' own pace.
+3. **The "Beside it" paragraph on the dip:** after "On 2 December you ruled that the surfer sinks into each turn on his own…",
+   add 3.8n's result: the measured reason the sink is slower (the tuck's moment 30–45 % lower at the same lean, under the
+   55–60 N·m step; §4), and that the dip's timing matches the clip but its low does not put the board on the rail (§5).
+4. **The numbers it quotes:** none of the page's numbers is re-measured by this round (3.8d's dip rows reproduce exactly).
+
+## 12. What is his to decide
+
+- Nothing is offered for his ride: no arm passes rule 9, and D2/D3 fail rule 5 on his way (§6).
+- Whether a next round should try the sink **after** the rail is set (the order of D1: unload, then load as the board rolls
+  in), or a shallower sink, is the coordinator's to plan (rule 8).
+
+## 13. What is not done
+
+- The full reports for D3 (it misses line 2 on b1, so it is not required by the brief). FULL-REPORT NOTE.
+- No speed-gated variant (the registration's named follow-up): the sink's sooner falls on his way come at 3–6 m/s, above any
+  gate that would leave the Big turns untouched, so a gate would not have fixed them (**I**).
+- No timing sweep of `TURN_DIP_LOW` or `TURN_DIP_RETURN` (one design each, as registered).
+
+## 14. Where everything is
+
+- **This folder:** `BRIEF.md`, `REGISTRATION.md`, this README, `jobs-main.txt`, `vitest.probe.config.ts`, `explore/flat.test.ts`
+  (the flat-water development runs), `tools/` (`queue.py`, `label.sh`, `controls.sh`, `dip_bench.py`, `windows.py`,
+  `m8_falls.py`, `samerows.py`), `out/` (every reader's output, the queue log, the byte check, the tests).
+- **The probe:** 3.8l's `../pitch-ledger/pitch-probe.ts`, unchanged.
+- **The code:** `src/physics/AttachedRider.ts` (`TurnDip`, `TURN_DIP_LOW`, `TURN_DIP_RETURN`, `TURN_DIP_HOME`, `dipStep`,
+  `dipLeanAsk`, the dip's lines in `prepareLeg`, `dipProbe`), `src/physics/RideSession.ts`, `src/wave/SurfZoneSimulation.ts`,
+  `src/game/PhysicalMode.ts` (`leanMetresSwitch`), `src/physics/turnDip.test.ts`. `main.ts` already pins `turnDip: undefined`.
+- **Raw rows** (`<scratch>/38n/`, `<scratch>` =
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
+  `runs/{b1,b2}/{braced,braced-ctl,D1,D2,D3}/big_s*.jsonl` and `rides.jsonl` (`braced` links 3.8l's rows), `runs/m8/{braced,D1,D2,D3}/med_s*.jsonl`;
+  `bin/dip-probe.mjs`, `rep/` (the report's bundles), `byte/`, `quick-off/`, `full-*/`, `logs/`, `out/`, `explore/`.
+- **Recompute:** `cd <scratch>/38n; zsh <tools>/label.sh; REL=2.0 python3 -I <tools>/dip_bench.py runs/b1 D1 D2 D3`
+  (`REL=3.0 … runs/b2`; `GROUP=med REL=2.0 … runs/m8`); `python3 -I <tools>/windows.py runs/b1/D2 runs/b1/braced`
+  (`FIELDS=pM,ask,rBank,rail,gain` for §4's moment); `python3 -I <tools>/m8_falls.py runs/m8`;
+  `SCRIPTS=compress:left,compress:right,compress:straight python3 -I <tools>/samerows.py runs/b1/D1 ../38d/runs/D`.

@@ -117,3 +117,14 @@ arm, and the Snap rides of the full report, identical to A0's).
   no ride that lasts with A0 falls below 4 m/s in D2 or D3.
 - **Rule 9:** my expectation is that no arm passes all four lines. D1 meets lines 1 and 2 against braced (5 falls, +2.0°)
   and misses line 3 (the one lost ride). D2 and D3: lines 1 and 2 possible, line 3 the risk.
+
+## Note 1 (23:37 UTC, after every bench row was read): the coordinator's m8 correction
+
+The coordinator wrote (about 23:35): the m8 bench's `hisway` script sends no steer, so the brief's "His way (m8: Compress
+held, the steer, the trim release) now gets the dip too" is wrong as written; m8 is the straight-ride control (the dip must
+leave it row-identical to braced), and his way with a steer is a registered extra bench if wanted. **This registration
+already did both before any Canyon row** (§2: "3.8l's `m8` ran the `hisway` script, which never steers … Here m8 is
+`hisway:left` and `hisway:right` … plus `hisway`"), so no amendment to the rows is needed. Read so: **m8's unsteered `hisway`
+is the straight-ride control** (every arm's rows equal braced's: 12,305 of 12,305 f, o, w and b rows for each of D1, D2 and
+D3, `out/samerows-m8-straight.out`; and braced's equal 3.8l's, 6,159 of 6,159), and **`hisway:left|right` is the extra
+bench, his way steered** (README §6).
