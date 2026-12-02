@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
-- **Status, 2026-12-02, about 23:48 UTC (the surfer track): 3.8m reviewed, no arm passes; 3.8n runs on.**
+- **Status, 2026-12-02, about 23:47 UTC (the surfer track): 3.8m reviewed, no arm passes; 3.8n runs on.**
   - **3.8m reviewed** (`claude/rail-wet` `8ab92260`, README §15; the builder's final `0507fc6c`). I reproduced it with my own
     readers.
     - **`?railWet=on` alone (A1):** +6.3° by tS 2.5 on the 1 s Compress turn and about +15° on the 2 s turn. But balance falls
