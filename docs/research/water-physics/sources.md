@@ -206,3 +206,13 @@ The pages below were opened, not just searched; the full notes tag every finding
 - [D'Ambrosio 2020](https://pdfs.semanticscholar.org/f0e6/f889c6dfd8d1398ed2bacb323ed53c02d196.pdf), fig. 7a again: the chord angle at equilibrium against the load point at 6 m/s, read off the plot.
 - Coaching, not measurement: Rapture Camps' speed-generation, snap, bottom-turn and carving pages (https://www.rapturecamps.com/learn-to-surf/surf-maneuvers/); 55/45 front going down the face, 80/20–90/10 back at a snap.
 - Opened without a usable number: Brandner & Walker 2004 (the download was blocked); Giljarhus et al. 2022 (a skier's drag as relative values only).
+
+## The rolled bottom's spray root (surfer-track consult, 2026-12-02, step 3.8m)
+
+- [Iafrati 2013, arXiv 1212.6699](https://arxiv.org/pdf/1212.6699): a 2D water-entry solver for wedges. Its Table 1 sets its
+  results beside Zhao & Faltinsen's self-similar solution: the spray root's height η_max is 0.5556, 0.5087, 0.4243 and 0.2866 at
+  10, 20, 30 and 40° of deadrise (the Z&F column). Opened.
+- Zhao & Faltinsen 1993, *J. Fluid Mech.* 246, water entry of two-dimensional bodies: the source of those η_max values, used
+  through Iafrati's table and not opened.
+- NACA TN 4187 (already listed): a rolled flat plate wets like a wedge whose deadrise is the roll angle. It is measured only to ±15°
+  of roll and C_V 7–18; this round's use at 20–45° and C_V 3–4.5 is an extrapolation.
