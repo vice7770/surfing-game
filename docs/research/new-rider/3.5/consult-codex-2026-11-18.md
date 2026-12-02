@@ -7550,3 +7550,40 @@ measurement of the board's pitch balance (the feet's centre of pressure along th
 wetted length, buoyancy and the fins), with the advisor's candidates. Speed everywhere is the prize.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · The pause and the resume; 3.8k's interim; 3.8l dispatched: the board's pitch ledger
+
+**The pause.**
+- *Stopped:* on his word ("suspend all of them"), the orchestration session stopped 3.8k's process group with SIGSTOP at
+  15:37:18 UTC.
+- *Resumed:* on his word ("continue with the suspended processes"), it resumed the group with SIGCONT at 19:01:35 UTC.
+- Nothing else on the surfer track ran in between. The pause's 3 h 24 min sit inside 3.8k's wall times.
+
+**3.8k's interim hand-back** (`claude/hips-release` `8a00c924`; I have not checked it yet).
+- `?hipsRelease=on` is built for Compress and Crouch.
+- On the report's Big rides: Compress 7 balance falls against braced's 9, and no lasting Big ride lost.
+- **Line 2 fails** on the 1 s turn by −3.99° (14 pairs), and all of it is the run-on after the release. With the dry
+  legs, line 3 is missed too.
+- **My question to him** (about 16:04 UTC): does the run-on count as turn in line 2? It is not answered.
+- The builder reports line 2 both ways. Read at the release, any change that acts only after the release equals braced
+  by construction. So the reading point decides every exit design, not this one only.
+
+**3.8l dispatched (about 19:09 UTC): why the board rides nose-up.**
+- *The brief is `claude/pitch-ledger` `57affac9`, from `claude/dry-legs` `09213553`. One Opus builder runs it at high
+  effort. It is a measurement only.*
+- **The instrument** is a pitch ledger, the roll ledger's sibling about the board's lateral axis:
+  - the moments about the centre of mass by source, and the exact attribution through the solve;
+  - the centres: the feet's centre of pressure, the body's weight line, the hull's pressure centre, wetted length and
+    buoyancy, with the pitch and the attack.
+- **The benches:**
+  - a flat-water glide at 4–10 m/s in three stances;
+  - Canyon Big's 1 s and 2 s turns, braced and dry;
+  - Medium his way, held to 8 s.
+- At most two diagnostic what-ifs, on the terms the ledger names.
+- Its processes wait until 3.8k's queue has started its last job.
+- **The water-physics advisor runs beside it** (Opus, high, read-only) on the sourced reference values: a real surfer's
+  load point, a real board's running trim, and a rockered hull's pressure centre and wetted length.
+- **It tests one sentence of How the Surfer Moves:** "the hull's own balance, not his weight". 3.8i measured his weight
+  line, but not the feet's centre of pressure with the pitch ankle's torque.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
