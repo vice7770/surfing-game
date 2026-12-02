@@ -93,8 +93,7 @@ the yaw rate (deg/s); H since tS 1.0 (deg). `tools/chain.py`; `out/E-M-chain.out
 - **With M's lean the edge comes on later** (tS 1.83 Compress, 1.92 Crouch, medians) and the cut is only 5° by the
   release; the board's state at the release is unchanged (roll +0.0°, M +1.0 N·m).
 - **The board's state at the release is set by the lean asked about 0.25 s before it.** A key on the state now acts after
-  that. This is the same delay 3.6v measured ("the turn runs at the rider's limits about 0.1 s after any kick"), plus the
-  body's own swing.
+  that. The balance's own sensing delay is 0.1 s (`PREDICT_DELAY`); the rest is the body's and the board's response.
 - **After the release, without `keep`, the lean sent rose again with H's lean** (49.7° at tS 2.0, 58.1° at 2.1; the body
   at 42–44°), because the cut eased out at the lean's pace while H's own lean, held at the speed's cap, came down more
   slowly. With `keep` it stays at 47.4° through tS 2.1 and comes down with the stick (`out/E-H-keep-chain.out`). Until tS
@@ -104,7 +103,7 @@ the yaw rate (deg/s); H since tS 1.0 (deg). `tools/chain.py`; `out/E-M-chain.out
 
 *The bench of §1.2. Each arm rides the deep scripts and the twin; its tall is braced's by construction (the unit test; and
 E-tall, §2.4). Labels by the report's own cause rule (`stability-report.mjs --mode full --only big --reuse`, bundled from
-`b15a4208`'s src). H is the board's heading change toward the steer, tS 1.0 → 2.5 (the `o` row's `hdg`, world frame),
+`a59150a8`'s src). H is the board's heading change toward the steer, tS 1.0 → 2.5 (the `o` row's `hdg`, world frame),
 paired over the rides up at 2.5 in both. Inside the steer: fellAt ≤ 2.0. Reader `tools/arms.py`; outputs
 `out/<arm>-arms.out` (against braced), `out/<arm>-arms-vsM.out` (against 3.8d's M).*
 
@@ -130,8 +129,8 @@ against +3.72° and +2.65°). **Line 3 on every ride and line 4** need the full 
 
 | arm | stance | balance falls (in/after) | lost vs braced | H vs braced (pairs; up/down) | H vs M | gap to braced's tall, same rides: arm / braced (n) | H on the rides below the edge (roll < 25° at tS 2.0) vs braced (n; up) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| braced | Compress | 9 (0/9) | — | — | −3.73 | −13.2 (22) | — |
-| braced | Crouch | 6 (0/6) | — | — | −3.42 | −14.5 (22) | — |
+| braced | Compress | 9 (0/9) | — | — | — | −13.2 (22) | — |
+| braced | Crouch | 6 (0/6) | — | — | — | −14.5 (22) | — |
 | M | Compress | 10 (0/10) | 2 | +3.73 (22; 21/1) | — | −6.1 / −12.8 (21) | +3.0 (35; 32), both stances |
 | M | Crouch | 14 (2/12) | 8 | +3.42 (19; 16/3) | — | −8.7 / −14.1 (18) | |
 | **E-M** | Compress | **9 (0/9)** | 1 | **+3.73 (22; 21/1)** | 0.0 (22; 0/4) | **−6.1 / −12.8 (21)** | **+3.0 (35; 32)**, both stances; vs M +0.0 |
@@ -146,8 +145,8 @@ against +3.72° and +2.65°). **Line 3 on every ride and line 4** need the full 
 | E-H | Crouch | 14 (2/12) | 9 | +6.57 (18; 18/0) | +3.12 (18; 17/1) | −6.6 / −13.8 (17) | |
 | E-H-keep | Compress | 11 (0/11) | 4 | +8.95 (21; 21/0) | | −3.9 / −12.8 (20) | +6.3 (26; 26) |
 | E-H-keep | Crouch | **12 (2/10)** | 7 | +6.64 (19; 19/0) | | −6.4 / −14.1 (18) | |
-| E-braced | Compress | 9 (0/9) | 0 | 0.0 (23; 0/0) | −3.73 | −13.2 / −13.2 (22) | 0.0 (45; 0) |
-| E-braced | Crouch | 6 (0/6) | 0 | 0.0 (23; 0/0) | −3.42 | −14.5 / −14.5 (22) | |
+| E-braced | Compress | 9 (0/9) | 0 | 0.0 (23; 0/0) | −3.73 (22; 1/21) | −13.2 / −13.2 (22) | 0.0 (45; 0) |
+| E-braced | Crouch | 6 (0/6) | 0 | 0.0 (23; 0/0) | −3.42 (19; 3/16) | −14.5 / −14.5 (22) | |
 
 *Straight rides: Compress and Crouch 1 balance fall each in every arm (braced 1 / 1): the stick asks no lean, the edge never
 acts. "Below the edge" from the coordinator's `review/p16d.py` (both deep stances pooled, the arm's own roll at tS 2.0);
@@ -209,7 +208,7 @@ Outputs `out/<arm>-p15d.out`, `out/<arm>-p18d.out`.*
 | E-H | 0 of 14 | 0 of 8 | 0 of 5 | 4 of 9 | 12 of 14 |
 | E-H-keep | 0 of 14 | 0 of 8 | 0 of 5 | 3 of 9 | 10 of 14 |
 
-- **No arm moves a ride out of the edge cell.** With M's lean the cells are M's to the ride; E-M-low moves one ride from
+- **No arm moves a ride out of the edge cell.** With M's lean the four cells hold M's counts; E-M-low moves one ride from
   25–30° to 20–25°. With H's lean the cell holds 20 rides against H's 19, and 13–14 of them fall against 16: the edge
   softens what follows the release (later falls, two Compress rides that last) but does not keep the board from the edge.
 - **The cell still decides the falls after the release** in every arm (11 of 11 with M's lean), as 3.8d's review found.
