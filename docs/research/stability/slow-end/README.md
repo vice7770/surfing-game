@@ -361,3 +361,92 @@ Nothing new. These results feed his open rulings:
   - `python3 -I tools/verdict.py split runs`;
   - `python3 -I tools/same.py split/g1-today <38d>/full-off med`;
   - `python3 -I tools/onset.py runs`.
+
+## 14. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, about 02:25 UTC. I checked the round with my own readers,
+which read only the raw rows and none of the builder's tools. They are copied with their outputs to `review/`
+(`r38f.py`, `r38f2.py`, `r38f4.py`; `r38f3.out` is the Big edge trace and the base run's 8 s ranges).*
+
+### 14.1 What I reproduced
+
+- **The controls (§2.1).** My reader compares the probe's base rows with the reference reports. The 5 s window includes
+  the frame of the `h5` marker, as the report's own window does.
+  - Today's rows against 3.8d's `full-off`: 45 of 45 rides (Medium 39, Big s3 `none:left` 6) and 8,732 of 8,732 `f` rows
+    are identical.
+  - Braced's rows against 3.8a's `full-on`: 45 of 45 rides and 8,567 of 8,567 rows.
+- **The labels.** I compared all 412 labels the report's code wrote in `split/` with my own, read from the raw rows.
+  Standing, falling, the fall's time and the lowest reserve all agree. The cause is the report's own (it uses the twin),
+  so I did not recompute it.
+- **The per-ride table (§3) and the verdicts (§4)** reproduce cell for cell.
+- **The Medium falls (§4.1)** reproduce:
+  - **The base run:** today 14 (his way 0); braced, `bd05` and `bd1` 16 (2) each.
+  - **Each `ankleGain` nudge:** 14 against 16.
+  - **His way with the press moved:** 0 against 1 (one frame earlier) and 0 against 2 (one frame later).
+- **The pooled reading (§4.2)** reproduces.
+  - His way has 0 balance falls today against 9 with braced, of 65 ride-runs each. 40 against 31 last 5 s.
+  - All 65 pairs fall by 8 s. Braced falls 0.217 s sooner (median), sooner on 46 pairs, later on 14, at the same time
+    on 5. The registered −0.25 s line is missed, so "partly" stands.
+- **The slow end (§5.2)** reproduces.
+  - The onset of the topple: braced −0.267 s against today (sooner on 44 of 45 pairs), at +0.69 m/s more speed.
+  - **The reading does not hang on its 5° threshold.** At 10° it is −0.217 s, sooner on 45 of 45, at +0.64 m/s.
+  - The lean carried, |bank| rms over tS 2.5–3.5: ×1.17 (larger on 34 of 45).
+  - The active twist torque (`twAct`), rms over tS 3.0–4.0: ×2.35 (31 of 40). The twist's angle: ×1.04 (21 of 40).
+- **The traces.** The s2 w11 window (§5.1) and the Big edge ride (§5.3) reproduce. The raw rows carry `twA` in radians;
+  the README quotes degrees (0.53–0.71 rad is 31–41°).
+- **Finding 5's citation of 3.8b** matches `agile-compress/README.md` at `63f2979a` (lines 210–213).
+  - D1 holds `med:s1:w6:hisway` to +5.02 s (the report counts that as a fall).
+  - D1 lasts `med:s2:w11:hisway` and fixes both reserve drops.
+  - D1's `big:s3:w6:none:left` still falls (+2.65 s).
+
+### 14.2 Corrections and context
+
+1. **The 8 s fall ranges in §5.2 are the base run's.** Today's 8 go over at 5.10–6.50 s, braced's 6 at 5.08–6.63 s. Over
+   all five runs the ranges are 5.08–6.50 s (40 rides) and 5.08–6.67 s (31).
+2. **The twist torque is not settled by these rows.** Finding 5 reads braced's ×2.35 torque "for the same twist angle"
+   as the balance working against a stiffer twist than it pictures. Part of the ×2.35 goes with braced's larger lean in
+   that window: the torque grows with the bank in both (on s2 w11, braced 7 N·m at 5° of bank and 51 at 36°; today 10
+   at 9° and 59 at 52°). Part of it does not:
+   - per pair, braced's torque per unit of lean (rms over rms) is ×1.77 (larger on 29 of 40);
+   - the pooled slope of torque on bank points the other way (today 1.81, braced 0.88 N·m per degree).
+
+   So the torque is not a simple function of the lean, and these rows cannot say what it means for the picture.
+   Finding 5 stays an inference. Its one piece of support is 3.8b's single D1 run.
+3. **Context the README does not give.** The slow end lies where the balance's picture of the board is known to be out of
+   its range:
+   - his address carries `plantFloor=6` (3.5v: the balance's loop ran unstable below a 4.5 m/s schedule after a slow
+     stand), so at 1–3 m/s the balance designs for the board at 6 m/s;
+   - below `PLANING_DROP` (3 m/s) the board leaves the plane, and the stick's lean cap is exactly 0 (the consult log's
+     early entries on the planing latch);
+   - 3.6a part 2 (2026-11-25) identified no picture of the slow board from the game's own ticks that passed its own
+     controls, so the gain lock stays at 5–8 m/s. Its dispatch already named this fall: after the stick is released,
+     the board drops below about 4 m/s and rolls out, with the ankle range unused.
+
+   So the slow-end roll-over is today's as well as braced's. It belongs to that known gap, not to the braced legs alone.
+4. **Rule 5.** His bar reads "In compress the surfer should not fall in the lower speed of getting positioning in a wave"
+   (100 %, not fewer). §5.2 shows that every his-way Compress ride on Medium goes over at 1–3 m/s once the wave leaves
+   it, today too. That regime is the end of the ride, not the start. Whether his bar covers it is his reading. I tell
+   him; I ask nothing.
+
+### 14.3 The verdict
+
+- **The round answers its question.**
+  - Braced's losses on these rides are real, not luck. `med:s1:w6:hisway` and `big:s3:w6:none:left` fall under every
+    nudge, and `med:s2:w11:hisway` under 4 of 5.
+  - The damping's size (0.5 and 1) does not move them.
+- **Every design built on the braced legs therefore misses rule 9's lines 3 and 4 on these rides** until something
+  changes them, or until Vicente makes braced the default and the baseline moves with it. That is his open ruling,
+  which this round informs.
+- **Two mechanisms, both small.**
+  - On Medium: the slow-end roll-over that today also has, started about a quarter second sooner.
+  - On Big: tall's return after the release, with the braced twist holding the board on its rail where today's swings
+    free.
+- **Nothing was served.** No default, bound, motor or baseline changed.
+
+### 14.4 What follows
+
+- **His ruling on braced as a default** now has its evidence for the slow rides. I put it to him in the morning as one
+  question, with this round's numbers beside the Big gains (Big balance falls 52 against today's 77; Compress 9 against
+  19; Crouch 6 against 20, from 3.8a's full report).
+- **No new round on the slow end now.** D1 under these nudges and a slow-board picture stay open. A slow-board picture
+  would meet 3.6a part 2's finding first.

@@ -1,0 +1,19 @@
+today/none:left
+  1.00 roll=-3.1 rail=-3.8 bank=-1.6 twA=0.4 twAct=-6.1 twT=4.9 chain=0.0 cPA=-0.012 cSA=0.16 vW=5.65 res=0.646 kn=0.646 lim=knee
+  1.50 roll=11.0 rail=9.5 bank=12.0 twA=0.6 twAct=-3.7 twT=7.6 chain=0.0 cPA=0.043 cSA=0.57 vW=5.88 res=0.509 kn=0.771 lim=margin
+  2.00 roll=36.2 rail=39.4 bank=33.7 twA=0.3 twAct=10.6 twT=11.7 chain=0.0 cPA=0.053 cSA=0.36 vW=7.21 res=0.474 kn=0.474 lim=knee
+  2.20 roll=34.3 rail=43.2 bank=27.1 twA=-0.2 twAct=-20.9 twT=-31.2 chain=0.0 cPA=0.050 cSA=-0.99 vW=7.22 res=0.038 kn=0.038 lim=knee
+  2.25 roll=25.3 rail=35.0 bank=21.9 twA=-0.2 twAct=-69.5 twT=-74.2 chain=0.0 cPA=0.059 cSA=-0.89 vW=6.66 res=0.090 kn=0.090 lim=knee
+  2.50 roll=16.8 rail=24.6 bank=16.3 twA=0.5 twAct=41.9 twT=52.4 chain=0.0 cPA=0.025 cSA=-0.25 vW=5.71 res=0.654 kn=0.695 lim=margin
+  2.75 roll=1.4 rail=9.9 bank=9.2 twA=0.7 twAct=5.7 twT=28.1 chain=0.0 cPA=0.151 cSA=0.12 vW=6.84 res=0.568 kn=0.569 lim=margin
+  3.00 roll=2.0 rail=11.1 bank=4.3 twA=0.7 twAct=-19.9 twT=-8.0 chain=0.0 cPA=0.033 cSA=-0.57 vW=7.14 res=0.599 kn=0.599 lim=knee
+braced/none:left
+  1.00 roll=-3.2 rail=-3.2 bank=-3.2 twA=0.2 twAct=-2.7 twT=4.9 chain=11.7 cPA=-0.024 cSA=-0.05 vW=5.65 res=0.643 kn=0.643 lim=knee
+  1.50 roll=8.3 rail=6.8 bank=10.0 twA=0.5 twAct=-14.5 twT=2.5 chain=11.8 cPA=0.047 cSA=0.70 vW=5.64 res=0.427 kn=0.731 lim=margin
+  2.00 roll=36.3 rail=39.1 bank=36.1 twA=0.3 twAct=11.8 twT=11.8 chain=27.7 cPA=0.079 cSA=0.71 vW=7.29 res=0.427 kn=0.427 lim=knee
+  2.20 roll=40.7 rail=50.3 bank=32.3 twA=-0.3 twAct=7.5 twT=-42.4 chain=36.0 cPA=0.077 cSA=-1.08 vW=7.39 res=0.000 kn=0.000 lim=knee
+  2.25 roll=30.7 rail=41.3 bank=26.5 twA=-0.4 twAct=-59.8 twT=-83.4 chain=37.2 cPA=0.078 cSA=-0.94 vW=6.72 res=0.000 kn=0.000 lim=knee
+  2.50 roll=23.5 rail=32.7 bank=23.5 twA=0.1 twAct=88.0 twT=66.2 chain=23.9 cPA=0.001 cSA=-0.19 vW=5.23 res=0.631 kn=0.631 lim=knee
+  2.75 roll=30.0 rail=38.9 bank=29.0 twA=-0.2 twAct=65.8 twT=57.8 chain=18.9 cPA=0.067 cSA=1.41 vW=6.44 res=0.000 kn=0.821 lim=margin
+base today 8 lasting 5 s; 8 s falls 5.1 6.5 none-fall 0
+base braced 6 lasting 5 s; 8 s falls 5.0833 6.6333 none-fall 0

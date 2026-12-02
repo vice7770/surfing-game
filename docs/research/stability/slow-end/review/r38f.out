@@ -1,0 +1,53 @@
+== 1. the five rides (5 s label; lowest) ==
+med:s1:w6:hisway g1      today: lasts, low 0.000 [8s: +5.73] | braced: falls +4.63 (balance), low 0.000 [8s: +4.63] | bd05: falls +4.65 (balance), low 0.000 [8s: +4.65] | bd1: falls +4.65 (balance), low 0.000 [8s: +4.65]
+med:s1:w6:hisway g099    today: lasts, low 0.000 [8s: +5.47] | braced: falls +4.63 (balance), low 0.000 [8s: +4.63]
+med:s1:w6:hisway g101    today: lasts, low 0.000 [8s: +5.73] | braced: falls +4.65 (balance), low 0.000 [8s: +4.65]
+med:s1:w6:hisway g1-e    today: lasts, low 0.000 [8s: +5.72] | braced: falls +4.68 (balance), low 0.000 [8s: +4.68]
+med:s1:w6:hisway g1-l    today: lasts, low 0.000 [8s: +5.60] | braced: falls +4.62 (balance), low 0.000 [8s: +4.62]
+med:s2:w11:hisway g1      today: lasts, low 0.000 [8s: +5.50] | braced: falls +4.78 (balance), low 0.000 [8s: +4.78] | bd05: falls +4.80 (balance), low 0.000 [8s: +4.80] | bd1: falls +4.80 (balance), low 0.000 [8s: +4.80]
+med:s2:w11:hisway g099    today: lasts, low 0.000 [8s: +5.50] | braced: falls +4.78 (balance), low 0.000 [8s: +4.78]
+med:s2:w11:hisway g101    today: lasts, low 0.000 [8s: +5.50] | braced: falls +4.78 (balance), low 0.000 [8s: +4.78]
+med:s2:w11:hisway g1-e    today: lasts, low 0.000 [8s: +5.40] | braced: lasts, low 0.000 [8s: +5.42]
+med:s2:w11:hisway g1-l    today: lasts, low 0.000 [8s: +5.27] | braced: falls +4.75 (balance), low 0.000 [8s: +4.75]
+med:s1:w10:hisway g1      today: lasts, low 0.377 [8s: +6.20] | braced: lasts, low 0.130 [8s: +5.10] | bd05: lasts, low 0.137 [8s: +5.10] | bd1: lasts, low 0.145 [8s: +5.10]
+med:s1:w10:hisway g099    today: lasts, low 0.377 [8s: +6.22] | braced: lasts, low 0.124 [8s: +5.40]
+med:s1:w10:hisway g101    today: lasts, low 0.377 [8s: +6.18] | braced: lasts, low 0.136 [8s: +5.42]
+med:s1:w10:hisway g1-e    today: lasts, low 0.396 [8s: +6.25] | braced: lasts, low 0.081 [8s: +5.38]
+med:s1:w10:hisway g1-l    today: lasts, low 0.357 [8s: +5.90] | braced: lasts, low 0.061 [8s: +5.38]
+med:s2:w2:hisway g1      today: lasts, low 0.149 [8s: +5.10] | braced: lasts, low 0.034 [8s: +5.08] | bd05: lasts, low 0.037 [8s: +5.08] | bd1: lasts, low 0.039 [8s: +5.07]
+med:s2:w2:hisway g099    today: lasts, low 0.149 [8s: +5.10] | braced: lasts, low 0.032 [8s: +5.08]
+med:s2:w2:hisway g101    today: lasts, low 0.150 [8s: +5.10] | braced: lasts, low 0.037 [8s: +5.08]
+med:s2:w2:hisway g1-e    today: lasts, low 0.180 [8s: +5.10] | braced: lasts, low 0.000 [8s: +5.13]
+med:s2:w2:hisway g1-l    today: lasts, low 0.119 [8s: +5.08] | braced: lasts, low 0.045 [8s: +5.33]
+big:s3:w6:none:left g1      today: lasts, low 0.038 | braced: falls +2.82 (balance), low 0.000 | bd05: falls +2.82 (balance), low 0.000 | bd1: falls +2.80 (balance), low 0.000
+big:s3:w6:none:left g099    today: lasts, low 0.042 | braced: falls +2.88 (balance), low 0.000
+big:s3:w6:none:left g101    today: lasts, low 0.025 | braced: falls +2.80 (balance), low 0.000
+
+== 2. Medium balance falls per run (his way) / lasting / wave / whitewater ==
+g1     today   rides 105 stood 39 balance 14 (his way 0) lasting 8 other {'wave': 14, 'whitewater': 3}
+g1     braced  rides 105 stood 39 balance 16 (his way 2) lasting 6 other {'wave': 14, 'whitewater': 3}
+g1     bd05    rides 105 stood 39 balance 16 (his way 2) lasting 6 other {'wave': 14, 'whitewater': 3}
+g1     bd1     rides 105 stood 39 balance 16 (his way 2) lasting 6 other {'wave': 14, 'whitewater': 3}
+g099   today   rides 105 stood 39 balance 14 (his way 0) lasting 8 other {'wave': 14, 'whitewater': 3}
+g099   braced  rides 105 stood 39 balance 16 (his way 2) lasting 6 other {'wave': 14, 'whitewater': 3}
+g101   today   rides 105 stood 39 balance 14 (his way 0) lasting 8 other {'wave': 14, 'whitewater': 3}
+g101   braced  rides 105 stood 39 balance 16 (his way 2) lasting 6 other {'wave': 14, 'whitewater': 3}
+g1-e   today   rides 35 stood 13 balance 0 (his way 0) lasting 8 other {'wave': 4, 'whitewater': 1}
+g1-e   braced  rides 35 stood 13 balance 1 (his way 1) lasting 7 other {'wave': 4, 'whitewater': 1}
+g1-l   today   rides 35 stood 13 balance 0 (his way 0) lasting 8 other {'wave': 4, 'whitewater': 1}
+g1-l   braced  rides 35 stood 13 balance 2 (his way 2) lasting 6 other {'wave': 4, 'whitewater': 1}
+
+== 3. pooled his-way (5 runs): balance falls / lasts ==
+today 65 balance 0 lasts 40
+braced 65 balance 9 lasts 31
+
+== 4. long hold (8 s) on his way ==
+pairs 65, both fall by 8 s 65; braced-today fall time median -0.217 s (46 sooner, 14 later, 5 same)
+today lasting-5s rides fall at 5.08-6.50 s (n=40); braced 5.08-6.67 (n=31)
+
+== 5. controls: f rows vs reference ==
+today: rides 45/45 identical; f rows 8732/8732; first diffs []
+braced: rides 45/45 identical; f rows 8567/8567; first diffs []
+
+== 6. split labels (report code) vs mine, all runs ==
+labels compared 412, differing 0
