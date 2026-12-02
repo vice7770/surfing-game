@@ -433,7 +433,7 @@ as much again, through the turn as well as after it.
 
 ## 14. The coordinator's review
 
-*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 13:53–13:58 UTC. Every number here is from my own readers
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 13:53–13:56 UTC. Every number here is from my own readers
 (`review/`) on the builder's raw rows (`<scratch>/38j/`). Canyon Big seeds 1–3 and Medium his way, his address with the
 braced legs; `b1` the 1 s turn (release at tS 2.0), `b2` the 2 s turn (tS 3.0); vS the `o` row's speed through the water;
 headings and the body's water along the level track in the world frame.*
