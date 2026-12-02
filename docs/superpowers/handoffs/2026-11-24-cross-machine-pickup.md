@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 20:52 UTC (the surfer track): the dry legs served for his feel ride; 3.8k handed back.**
+  - **Served for his feel ride** (his question, about 20:44 UTC, relayed by the orchestration session: "anything to test
+    and play?"). Port 5193 runs `claude/dry-legs` `09213553` (dev server `breakline-dry-legs`). It does not pass rule 9
+    (line 3: two Crouch rides on one Big wave fall), so it is for feel; his ride decides whether it becomes normal (rule 12).
+    - **Checked at about 20:48 UTC:** the page loads with no console error, and in the page `deckHollow` reads `dry`,
+      `legTwist` `braced` and `flows` `three`.
+    - **The dry legs:** `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry`
+    - **Today, to compare (the braced legs):** the same address without `&deckHollow=dry`.
+    - **What to try:** Surf, Canyon, Swell: Big; Compress (R2) as usual; long turns (the stick held about 2 s), either
+      side, then on toward the flat water. **What to feel for:** the legs dry while the board planes, and more speed after
+      a long turn (the bots: about 0.5–0.8 m/s, medians); the same turn; about the same falls.
+  - **The machine:** 3.8l runs 7 headless game processes and was asked to stay at 7 or fewer while he plays, so his game
+    is the 8th.
+  - **3.8k handed back** (`claude/hips-release` `1f6ff605`, its README final): the switch is dropped, since neither arm
+    passes rule 9 under his ruling (A1 misses line 2 at −1.88°; A2 misses lines 2 and 3). The switch-off reports match
+    the braced baseline (227 of 227, and 26 of 26). My review is next.
 - **Status, 2026-12-02, about 20:50 UTC (the wave track): look round 1 merged into main on his word; served for his play.**
   - **His word (about 20:43 UTC):** "Yes, merge it", to "Merge look round 1 into main, with the smooth lip off by default?"
   - **Merged:** main `62510505`, a fast-forward from `69d84f85`, checked with `ls-remote`. Its code is the tested code
