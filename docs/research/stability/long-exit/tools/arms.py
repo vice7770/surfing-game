@@ -1,6 +1,6 @@
 """3.8i part 1: each arm against the reference (3.8h's `bl`, the 2 s turn), on the registered measures (REGISTRATION.md §3).
 
-usage: [REL=3.0] [HOLD=6] [LIST=1] python3 -I arms.py <reference run dir> <arm run dir>[=<label>] ...
+usage: [REL=3.0] [HOLD=6] [LIST=1] [SEEDS=1,2,3] python3 -I arms.py <reference run dir> <arm run dir>[=<label>] ...
 
 Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1-3, the turns (tall `none`, Compress, Crouch; left and right). Labels: each
 run's rides.jsonl (the report's own cause rule). "Up at the release": stood, no fall at or before REL, a standing frame
@@ -36,6 +36,7 @@ from rows import load_run, side_of, stance_of, standing  # noqa: E402
 
 REL = float(os.environ.get('REL', 3.0))
 HOLD = float(os.environ.get('HOLD', 6))
+SEEDS = tuple(int(x) for x in os.environ.get('SEEDS', '1,2,3').split(','))
 STANCES = ('compress', 'crouch', 'none')
 
 
@@ -54,7 +55,7 @@ def wrap(d):
 
 
 def per_ride(run):
-    rides, labels, _ = load_run(run)
+    rides, labels, _ = load_run(run, seeds=SEEDS)
     out = {}
     for key, frames in rides.items():
         stc, side = stance_of(key), side_of(key)
@@ -87,6 +88,7 @@ def per_ride(run):
             r['aSat'] = [fr.get('aSat', 0) for fr in win]
             r['twSat'] = [1 if ('kRaw' in fr and 'kLimT' in fr and fr['kRaw'] and abs(fr['kRaw'][1]) > fr['kLimT'] + 1e-6) else 0 for fr in win]
             r['bank0'] = side * near(s, REL)['bank']
+            r['vS0'] = near(s, REL)['vS']
             # Amendment 1: the water on the body (b row) and the load point (v2's w row), REL to REL + 0.5.
             along, size = [], []
             lp, fs = [], []
@@ -155,6 +157,10 @@ def table(ref, arm, label, ref_label):
               f'arm less ref median {med(dv):+.2f} m/s (n {len(dv)}, higher on {sum(d > 0 for d in dv)});')
         print(f'      the run-on H(REL+0.5) - H(REL) {med([ro(A[k]) for k in br]):.1f} vs {med([ro(R[k]) for k in br]):.1f} deg, less ref median {med(drun):+.1f} (n {len(drun)}, more on {sum(d > 0 for d in drun)});'
               f' H by REL less ref median {med(dh0):+.2f}, max |d| {max([abs(d) for d in dh0], default=float("nan")):.2f} deg')
+        dv0 = [A[k]['vS0'] - R[k]['vS0'] for k in both]
+        db0 = [A[k]['bank0'] - R[k]['bank0'] for k in both]
+        if any(abs(x) > 1e-9 for x in dv0 + db0):
+            print(f'      the state at REL differs (the arm acts before it): vS less ref median {med(dv0):+.2f} m/s, bank toward the steer less ref median {med(db0):+.1f} deg')
         fa = [x for r in upA for x in r['frwAlong']]
         fz = [x for r in upA for x in r['frwSize']]
         ra = [x for r in R.values() if r['up'] for x in r['frwAlong']]
@@ -169,7 +175,9 @@ def table(ref, arm, label, ref_label):
             print(f'    the load point REL to REL+0.5 (median over rides): cpZ - fMid {med(ld) * 100:+.1f} cm, front share {med([r["front"] for r in upA if r.get("front") is not None]):.3f} (n {len(ld)})')
         sat = [x for r in upA for x in r['aSat']]
         tw = [x for r in upA for x in r['twSat']]
-        print(f'    REL to REL+0.5: ankle at its bound {sum(sat) / max(1, len(sat)):.2f} of {len(sat)} frames; twist past its limit {sum(tw) / max(1, len(tw)):.2f}')
+        rsat = [x for r in R.values() if r['up'] for x in r['aSat']]
+        rtw = [x for r in R.values() if r['up'] for x in r['twSat']]
+        print(f'    REL to REL+0.5: ankle at its bound {sum(sat) / max(1, len(sat)):.2f} of {len(sat)} frames (ref {sum(rsat) / max(1, len(rsat)):.2f}); twist past its limit {sum(tw) / max(1, len(tw)):.2f} (ref {sum(rtw) / max(1, len(rtw)):.2f})')
     deepA = sum(r['balAfter'] for r in arm.values() if r['stance'] != 'none')
     deepR = sum(r['balAfter'] for r in ref.values() if r['stance'] != 'none')
     print(f'  deep balance falls after REL: {deepA} (ref {deepR}); tall {sum(r["balAfter"] for r in arm.values() if r["stance"] == "none")} (ref {sum(r["balAfter"] for r in ref.values() if r["stance"] == "none")})')

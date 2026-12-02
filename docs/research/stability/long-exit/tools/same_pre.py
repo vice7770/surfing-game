@@ -1,6 +1,6 @@
 """3.8i control (REGISTRATION.md §4): an arm's rows before the release against the reference's, ride by ride.
 
-usage: [REL=3.0] [KINDS=f,o,w,b] python3 -I same_pre.py <arm run dir> <reference run dir>
+usage: [REL=3.0] [KINDS=f,o,w,b] [SEEDS=1,2,3] python3 -I same_pre.py <arm run dir> <reference run dir>
 
 Per ride (seed, wave, script) and row kind, the rows with tS < REL in both, keyed by tS: equal on every field the
 reference's row has (the arm's probe prints a few more). Then, per ride, the first tS at which any row of any kind differs
@@ -13,6 +13,7 @@ from collections import defaultdict
 
 REL = float(os.environ.get('REL', 3.0))
 KINDS = os.environ.get('KINDS', 'f,o,w,b').split(',')
+SEEDS = [int(x) for x in os.environ.get('SEEDS', '1,2,3').split(',')]
 
 
 def rows(p):
@@ -30,7 +31,7 @@ def rows(p):
 tot_rows = eq_rows = rides_eq = rides = 0
 early = []
 firsts = []
-for s in (1, 2, 3):
+for s in SEEDS:
     pa, pb = f'{sys.argv[1]}/big_s{s}.jsonl', f'{sys.argv[2]}/big_s{s}.jsonl'
     if not (os.path.exists(pa) and os.path.exists(pb)):
         continue
