@@ -4,6 +4,19 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 19:32 UTC (the surfer track): his ruling "Yes, it counts"; 3.8k's switch dropped.**
+  - **His ruling (about 19:30 UTC):** the board's turn after he lets go of the stick (the run-on) counts as turn in rule 9's
+    second line. The line stays as written: the heading by tS 2.5. It is recorded under rule 9 in the handoff
+    (`49c26ebd`).
+  - **So 3.8k's `?hipsRelease=on` fails line 2, and it is dropped as a design.**
+    - My first check of the finished bench rows (the 1 s turn, all three seeds, paired with braced): Compress H by
+      2.5 −1.88° median (23 pairs, 21 of them lower), all of it the run-on.
+    - Compress balance falls 7 against 9, and no lasting ride lost.
+    - With the dry legs it also loses three rides.
+  - **The round still finishes:** its full reports and the switch-off control complete the record and the regression list.
+    Then I review it.
+  - **Ahead:** an exit design that cuts the run-on fails his line 2. The run-on is turn.
+  - **3.8l runs on** (the nose-up board; `claude/pitch-ledger` `57affac9`), with the water-physics advisor beside it.
 - **Status, 2026-12-02, about 19:10 UTC (the surfer track): 3.8k resumed on his word; 3.8l running.**
   - **3.8k runs on.** The orchestration session resumed its process group (36156) at 19:01:35 UTC on his word ("continue
     with the suspended processes"), after 3 h 24 min stopped.
