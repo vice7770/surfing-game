@@ -1,0 +1,76 @@
+== 1-2. Canyon Big, braced
+b2: frames 34612, closure max |pcl| 1.3e-14, |psp| 3.6e-15
+  straight 0.5-1.0   n  4809 vS  6.36 roll   1.4 att  9.13 N/W 0.69 Nz 0.590 Gz 0.581 Cz 0.558 Lz 0.657 | law  8.10 gap +1.03 | mFt +159.3 mP  -75.9 mB  -21.6 mFin   -0.8 mFr   -0.9 mHip   +0.0 mCpl   +0.0 mGy   +0.0
+  REL -> +0.5        n  1021 vS  7.75 roll  26.9 att 10.11 N/W 1.25 Nz 0.657 Gz 0.656 Cz 0.620 Lz 0.691 | law  8.70 gap +1.41 | mFt +138.6 mP -115.8 mB  -22.5 mFin   -0.8 mFr   -2.4 mHip   +0.0 mCpl   -0.1 mGy   -0.1
+  REL+0.5 -> +1.5    n  1355 vS  6.29 roll   8.1 att  9.03 N/W 0.98 Nz 0.652 Gz 0.651 Cz 0.616 Lz 0.691 | law  9.70 gap -0.67 | mFt +129.0 mP  -88.9 mB  -34.8 mFin   -0.7 mFr   -1.9 mHip   +0.0 mCpl   -0.1 mGy   +0.0
+  roll 0-5, 6-10 m/s n  2434 vS  8.49 roll   1.2 att  5.73 N/W 0.94 Nz 0.617 Gz 0.608 Cz 0.582 Lz 0.669 | law  6.70 gap -0.97 | mFt +153.5 mP  -97.5 mB  -31.0 mFin   -1.1 mFr   -2.1 mHip   +0.0 mCpl   +0.0 mGy   -0.0
+  roll 35-60, 6-10 m/s n  1089 vS  8.40 roll  43.2 att  9.82 N/W 1.28 Nz 0.650 Gz 0.651 Cz 0.622 Lz 0.677 | law  8.10 gap +1.72 | mFt +166.3 mP -133.8 mB  -17.4 mFin   -0.8 mFr   -2.2 mHip   +0.0 mCpl   +0.0 mGy   +0.1
+b1: frames 35367, closure max |pcl| 7.8e-15, |psp| 3.6e-15
+  straight 0.5-1.0   n  4809 vS  6.36 roll   1.4 att  9.13 N/W 0.69 Nz 0.590 Gz 0.581 Cz 0.558 Lz 0.657 | law  8.10 gap +1.03 | mFt +159.3 mP  -75.9 mB  -21.6 mFin   -0.8 mFr   -0.9 mHip   +0.0 mCpl   +0.0 mGy   +0.0
+  REL -> +0.5        n  2069 vS  9.51 roll  19.0 att  6.85 N/W 1.21 Nz 0.687 Gz 0.679 Cz 0.633 Lz 0.713 | law  5.90 gap +0.95 | mFt +122.3 mP  -96.7 mB  -23.9 mFin   -1.4 mFr   -2.9 mHip   +0.0 mCpl   -0.1 mGy   -0.0
+  REL+0.5 -> +1.5    n  3517 vS  8.37 roll   3.9 att  6.22 N/W 0.99 Nz 0.666 Gz 0.657 Cz 0.616 Lz 0.711 | law  6.10 gap +0.12 | mFt +119.6 mP  -79.9 mB  -33.0 mFin   -1.1 mFr   -2.5 mHip   +0.0 mCpl   -0.0 mGy   +0.0
+  roll 0-5, 6-10 m/s n  5206 vS  8.45 roll   1.4 att  5.87 N/W 0.98 Nz 0.626 Gz 0.618 Cz 0.592 Lz 0.677 | law  6.90 gap -1.03 | mFt +147.4 mP  -96.8 mB  -34.3 mFin   -1.1 mFr   -2.4 mHip   +0.0 mCpl   +0.0 mGy   +0.0
+  roll 35-60, 6-10 m/s n   159 vS  9.35 roll  39.3 att  7.31 N/W 1.25 Nz 0.693 Gz 0.688 Cz 0.610 Lz 0.718 | law  6.20 gap +1.11 | mFt +128.3 mP  -93.3 mB  -14.2 mFin   -0.9 mFr   -2.7 mHip   -0.0 mCpl   +0.3 mGy   +0.2
+== 3. the glide, Compress
+braced2: rows 6399, closure max |pcl| 2.2e-15
+    10 n 300 v  9.99 L+B  737 att  5.63 Nz 0.616 | law  5.80 gap -0.17 | Sav b=0.318 lcg Lz  5.24 lcg L+B  5.40 (+1.2..1.9 rocker) | mFt +153.4 mP -118.4 mB  -30.8 mFr   -3.0 mFin   -1.5 mAm   +0.3 mRad   +0.0 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     9 n 300 v  9.10 L+B  739 att  6.31 Nz 0.615 | law  6.50 gap -0.19 | Sav b=0.326 lcg Lz  5.86 lcg L+B  6.07 (+1.2..1.9 rocker) | mFt +154.2 mP -116.9 mB  -33.7 mFr   -2.7 mFin   -1.3 mAm   +0.3 mRad   -0.0 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     8 n 300 v  7.96 L+B  739 att  7.51 Nz 0.615 | law  7.70 gap -0.19 | Sav b=0.338 lcg Lz  6.78 lcg L+B  7.07 (+1.2..1.9 rocker) | mFt +154.5 mP -114.2 mB  -37.1 mFr   -2.4 mFin   -1.0 mAm   +0.2 mRad   +0.0 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     7 n 300 v  6.94 L+B  740 att  9.20 Nz 0.615 | law  9.50 gap -0.30 | Sav b=0.349 lcg Lz  7.84 lcg L+B  8.24 (+1.2..1.9 rocker) | mFt +155.1 mP -113.2 mB  -39.6 mFr   -2.0 mFin   -0.7 mAm   +0.3 mRad   +0.1 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+   6.5 n 300 v  6.41 L+B  739 att 10.42 Nz 0.614 | law 10.70 gap -0.28 | Sav b=0.354 lcg Lz  8.48 lcg L+B  8.96 (+1.2..1.9 rocker) | mFt +155.9 mP -113.2 mB  -40.6 mFr   -1.7 mFin   -0.6 mAm   +0.1 mRad   +0.1 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     6 n 136 v  5.86 L+B  771 att 11.68 Nz 0.608 | law 13.30 gap -1.62 | Sav b=0.362 lcg Lz  9.43 lcg L+B  9.98 (+1.2..1.9 rocker) | mFt +165.3 mP -115.6 mB  -42.6 mFr   -1.6 mFin   -0.5 mAm   +2.1 mRad   -6.8 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+   5.5 n 152 v  5.46 L+B  740 att 13.26 Nz 0.616 | law 14.10 gap -0.84 | Sav b=0.359 lcg Lz  9.70 lcg L+B 10.39 (+1.2..1.9 rocker) | mFt +156.5 mP -109.7 mB  -42.2 mFr   -1.4 mFin   -0.4 mAm   -1.0 mRad   -1.7 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     5 n 136 v  4.99 L+B  734 att 15.17 Nz 0.618 | law 16.50 gap -1.33 | Sav b=0.360 lcg Lz 10.31 lcg L+B 11.06 (+1.2..1.9 rocker) | mFt +154.4 mP -107.2 mB  -42.8 mFr   -1.3 mFin   -0.4 mAm   -1.1 mRad   -1.7 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+   4.5 n  58 v  4.53 L+B  723 att 17.90 Nz 0.615 | law 19.90 gap -2.00 | Sav b=0.344 lcg Lz 10.96 lcg L+B 11.90 (+1.2..1.9 rocker) | mFt +157.1 mP -106.9 mB  -42.2 mFr   -1.1 mFin   -0.3 mAm   -1.7 mRad   -4.9 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+dry2: rows 6992, closure max |pcl| 2.9e-15
+    10 n 300 v 10.11 L+B  739 att  5.57 Nz 0.616 | law  5.70 gap -0.13 | Sav b=0.316 lcg Lz  5.19 lcg L+B  5.34 (+1.2..1.9 rocker) | mFt +154.0 mP -119.9 mB  -30.3 mFr   -2.5 mFin   -1.6 mAm   +0.2 mRad   -0.0 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     9 n 300 v  9.09 L+B  740 att  6.35 Nz 0.615 | law  6.50 gap -0.15 | Sav b=0.325 lcg Lz  5.90 lcg L+B  6.11 (+1.2..1.9 rocker) | mFt +154.7 mP -118.0 mB  -33.6 mFr   -2.0 mFin   -1.3 mAm   +0.2 mRad   -0.0 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     8 n 300 v  8.00 L+B  740 att  7.51 Nz 0.616 | law  7.70 gap -0.19 | Sav b=0.336 lcg Lz  6.80 lcg L+B  7.09 (+1.2..1.9 rocker) | mFt +155.0 mP -115.6 mB  -36.9 mFr   -1.6 mFin   -1.0 mAm   +0.1 mRad   +0.0 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     7 n 300 v  6.88 L+B  740 att  9.37 Nz 0.615 | law  9.60 gap -0.23 | Sav b=0.348 lcg Lz  7.96 lcg L+B  8.38 (+1.2..1.9 rocker) | mFt +155.5 mP -114.3 mB  -39.5 mFr   -1.3 mFin   -0.7 mAm   +0.1 mRad   +0.1 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+   6.5 n 300 v  6.40 L+B  740 att 10.47 Nz 0.615 | law 10.80 gap -0.33 | Sav b=0.353 lcg Lz  8.53 lcg L+B  9.02 (+1.2..1.9 rocker) | mFt +156.1 mP -114.1 mB  -40.4 mFr   -1.1 mFin   -0.6 mAm   -0.0 mRad   +0.1 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     6 n 167 v  5.80 L+B  756 att 12.02 Nz 0.612 | law 13.10 gap -1.08 | Sav b=0.369 lcg Lz  9.23 lcg L+B  9.80 (+1.2..1.9 rocker) | mFt +160.9 mP -114.4 mB  -42.0 mFr   -0.9 mFin   -0.5 mAm   +0.9 mRad   -3.7 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+   5.5 n 153 v  5.48 L+B  739 att 13.18 Nz 0.617 | law 13.90 gap -0.72 | Sav b=0.361 lcg Lz  9.65 lcg L+B 10.31 (+1.2..1.9 rocker) | mFt +155.6 mP -110.0 mB  -42.0 mFr   -0.8 mFin   -0.4 mAm   -0.6 mRad   -1.7 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+     5 n 119 v  4.90 L+B  736 att 15.78 Nz 0.620 | law 17.00 gap -1.22 | Sav b=0.365 lcg Lz 10.34 lcg L+B 11.10 (+1.2..1.9 rocker) | mFt +153.6 mP -108.0 mB  -42.6 mFr   -0.7 mFin   -0.3 mAm   -0.5 mRad   -1.5 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+   4.5 n  75 v  4.52 L+B  720 att 18.07 Nz 0.622 | law 19.30 gap -1.23 | Sav b=0.366 lcg Lz 10.27 lcg L+B 11.21 (+1.2..1.9 rocker) | mFt +151.3 mP -103.3 mB  -41.9 mFr   -0.7 mFin   -0.3 mAm   -2.4 mRad   -2.8 mGy   +0.0 mHip   +0.0 mCpl   +0.0
+== 4. the what-ifs against braced
+w1s b2: rides stood 162 / base 162; closure max |pcl| 1.4e-14
+  H by 3.0 compress     -1.31 (15 pairs; 2 up, 13 down)
+  vS REL+0.5            +0.25 (33 pairs; 29 up, 4 down)
+  vS REL+1.5            +0.26 (18 pairs; 16 up, 2 down)
+  H by 3.0 crouch       -2.55 (15 pairs; 1 up, 14 down)
+  H by 3.0 none         -0.67 (15 pairs; 4 up, 11 down)
+  balance falls tall/Compress/Crouch: {'none': 39, 'compress': 37, 'crouch': 40} / base {'none': 34, 'compress': 41, 'crouch': 33}
+  trim at 5-6 m/s: 12.09 against 12.75 (-0.67)
+  trim at 4-5 m/s: 14.93 against 16.02 (-1.09)
+  trim at 0-4 m/s: 21.06 against 22.00 (-0.94)
+w1s b1: rides stood 162 / base 162; closure max |pcl| 9.3e-15
+  vS REL+0.5            +0.02 (67 pairs; 61 up, 6 down)
+  vS REL+1.5            +0.04 (54 pairs; 44 up, 9 down)
+  H by 2.5 compress     -0.25 (22 pairs; 4 up, 18 down)
+  H by 2.5 crouch       -0.59 (22 pairs; 1 up, 21 down)
+  H by 2.5 none         -0.16 (23 pairs; 8 up, 15 down)
+  balance falls tall/Compress/Crouch: {'none': 29, 'compress': 27, 'crouch': 24} / base {'none': 24, 'compress': 28, 'crouch': 19}
+  trim at 5-6 m/s: 11.95 against 12.66 (-0.71)
+  trim at 4-5 m/s: 15.02 against 16.24 (-1.21)
+  trim at 0-4 m/s: 19.89 against 22.27 (-2.37)
+w2 b2: rides stood 153 / base 162; closure max |pcl| 8.9e-15
+  H by 3.0 compress    +20.25 (16 pairs; 13 up, 3 down)
+  H by 3.0 none         +8.72 (11 pairs; 10 up, 1 down)
+  vS REL+0.5            -1.01 (13 pairs; 0 up, 13 down)
+  vS REL+1.5            -1.04 (4 pairs; 0 up, 4 down)
+  H by 3.0 crouch      +14.94 (10 pairs; 6 up, 4 down)
+  balance falls tall/Compress/Crouch: {'none': 34, 'compress': 44, 'crouch': 40} / base {'none': 34, 'compress': 41, 'crouch': 33}
+  trim at 5-6 m/s: 12.48 against 12.75 (-0.28)
+  trim at 4-5 m/s: 16.40 against 16.02 (+0.39)
+  trim at 0-4 m/s: 19.99 against 22.00 (-2.01)
+w2 b1: rides stood 153 / base 162; closure max |pcl| 6.9e-15
+  vS REL+0.5            -0.03 (64 pairs; 31 up, 33 down)
+  vS REL+1.5            -0.17 (42 pairs; 14 up, 28 down)
+  H by 2.5 compress     +7.03 (23 pairs; 19 up, 4 down)
+  H by 2.5 crouch       +8.03 (22 pairs; 19 up, 3 down)
+  H by 2.5 none         +5.28 (19 pairs; 15 up, 4 down)
+  balance falls tall/Compress/Crouch: {'none': 26, 'compress': 34, 'crouch': 30} / base {'none': 24, 'compress': 28, 'crouch': 19}
+  trim at 5-6 m/s: 12.50 against 12.66 (-0.16)
+  trim at 4-5 m/s: 16.88 against 16.24 (+0.65)
+  trim at 0-4 m/s: 20.60 against 22.27 (-1.67)
+python3 -I r38l.py  83.58s user 0.98s system 99% cpu 1:24.91 total

@@ -8,6 +8,11 @@
 
 ## Why
 
+> **Note (the coordinator, 2026-12-02, after the round):** the water-physics advisor withdrew this section's "1.3–1.8×"
+> and "the load 0.2–0.37 m from the tail" at about 19:40 UTC, before any row (the README's §1; the knowledge base,
+> `claude/ride-everything` `7761ea45`). Measured, the load sits at the stance middle and the trim is inside the physical
+> band upright at 6–13 m/s (README §5 and §15).
+
 - **His rulings:**
   - "Physics decides" (rule 5's note): where the board crawls, a fall is physics. The work keeps the board fast.
   - Rule 12: on the way out of a turn he stays low in Compress, his weight centred, his legs mostly dry while the board

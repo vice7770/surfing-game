@@ -8,6 +8,7 @@ round: nothing changes in the game by default, nothing is served.*
 > its feet load the stance middle and the hull's law at that load puts the trim inside the physical band. It runs 1–2°
 > above the band when rolled hard and loaded after a turn (the game's geometric wetting of a rolled bottom) and 1–2.5°
 > above below about 5 m/s (the buoyancy's slab cap under the deck). Nothing changes in the game by default.
+> **Reviewed** by the coordinator (§15): reproduced with its own readers; the answer accepted.
 
 ## 1. The question
 
@@ -415,3 +416,70 @@ take-offs differed and are read as indications only. The glide is clean (the rid
   folder `38l/advisor/` is its own (`answer.md`, `game_hull_2d.py`).
 - **Processes:** at most 8 machine-wide until 20:50 UTC, then at most 7 (the coordinator's cap while he plays): every job
   of mine had started by 20:41, and the second quick report (2 at a time) started at 20:49 with 6 running.
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, written from 21:18 UTC. My own readers on the raw rows
+(`<scratch>/38l/`), saved with their outputs in `review/`. The advisor's 2D copy of the game's hull law
+(`game_hull_2d.py`) and its Savitsky reference are used as they are; I checked that the copy applies the measured load (the
+rider's mass is read at each call). I started no game process.*
+
+### 15.1 Reproduced
+
+- **The closure** (`review/r38l.py`, `r38l.out`): the pair attribution against the solve is at most 1.3 × 10⁻¹⁴ rad/s on
+  b2 and 7.8 × 10⁻¹⁵ on b1 (the partition 3.6 × 10⁻¹⁵), 2.2–2.9 × 10⁻¹⁵ on the glide, and 0.7–1.4 × 10⁻¹⁴ on the what-ifs.
+- **Canyon Big, braced, by phase** (§4.2): the straight 9.13° against the law's 8.10° (+1.03°); b2's REL → +0.5 10.11° at
+  roll 26.9° and N/W 1.25 against 8.70° (+1.41°), then −0.67°; b1's +0.95°, then +0.12°. The counts, speeds, rolls and
+  centres are §4.2's.
+- **The gap by roll** (6–10 m/s, steered): at 0–5° −0.97° (b2) and −1.03° (b1); at 35–60° +1.72° and +1.11°.
+- **3.8i's "4 cm ahead"** (b2, REL → +0.5): the feet 0.657 m, the weight line along the effective gravity 0.656 m, the centre
+  of mass along the deck's normal 0.620 m.
+- **The glide, Compress, braced and `dry`** (§4.1): every attack, load point and law value to the printed digit. The
+  moments: the feet +153 to +165 N·m (the 6 m/s row, the bench's least steady, reads +165, outside §4.1's "+152 to +160"),
+  the pressure −107 to −120, the buoyancy −31 to −43; everything else under 3 N·m where the speed held steady (the added
+  mass and radiation reach −7 at 4.5–6 m/s).
+- **The what-ifs, paired with braced** (§6; the heading wrapped to ±180°, which changed no pair):
+  - W1s, the 2 s turn: +0.25 m/s at REL + 0.5 (33 pairs; 29 up) and +0.26 at REL + 1.5 (18; 16 up); H by 3.0 −1.31°
+    Compress (15; 2 up), −2.55° Crouch (1 up), −0.67° tall; balance falls 39 / 37 / 40 against 34 / 41 / 33. The 1 s turn:
+    +0.02 and +0.04 m/s; H by 2.5 −0.25 / −0.59 / −0.16°; falls 29 / 27 / 24 against 24 / 28 / 19.
+  - W2, the 2 s turn: H by 3.0 +20.25° Compress (16 pairs; 13 up), +14.94° Crouch, +8.72° tall; vS at REL + 0.5 −1.01 m/s
+    (13; none up); falls 34 / 44 / 40 against 34 / 41 / 33. The 1 s turn: H by 2.5 +7.03 / +8.03 / +5.28°; falls 26 / 34 /
+    30 against 24 / 28 / 19. 153 rides stood against 162.
+- **The controls:** both switch-off quick reports (`5647819c` and `a1d3a9a8`) equal `baseline-quick.json` on all 28 of its
+  fields, 26 of 26 (`review/basecmp.out`). The probe's b2 rows equal 3.8j's, f, o, w and b on their common fields: braced
+  138,578 and `dry` 142,766 of as many (`review/samerows_spot.out`).
+
+### 15.2 Not re-run by me
+
+- `tsc` and vitest (C5), the byte check (C2), the unit test's on/off digests (C1), b1's and m8's row identity, and the
+  ungated W1 arm.
+
+### 15.3 Readings of my own
+
+1. **Under W1s the trim below 4 m/s depends on the rides pooled.** On the steered rides alone it drops 0.9° (b2) and 2.4°
+   (b1); §6's phase pools every script and gives 3.9° and 1.7°. The clean measures are the glide (−1.9 to −2.6° below
+   5.5 m/s) and the 4–5 m/s bins (−1.1 and −1.2°).
+2. **The band below 5 m/s is the builder's inference, and it reproduces.** Savitsky at the wetted beam (0.34–0.36 m) gives
+   10.3–11.0° at 4.5–5 m/s with the hull's pressure centre as the load point, and 11.1–11.9° with the load's centre; adding
+   the rocker's 1.2–1.9° gives 11.5–13.8°. The game's 15.2° and 17.9° sit 2–6° above that. The game's own steady law there
+   is higher still (16.5° and 19.9°), so the slow end's nose-up is in the hull law, in the slab cap's regime, as §5 says.
+3. **W2's extra turn comes with falls and lost speed.** On the 1 s turn Compress falls 34 times against 28 and Crouch 30
+   against 19. After the 2 s turn the board has turned about 20° further and is 1 m/s slower half a second after the
+   release. §9 names only the turn. The take-offs differ, so these are indications.
+4. **W2 must be squared with 3.6k and 3.2q.** 3.2q's consult found that the heeled bottom's pressure is the carve.
+   3.6k's advisor found the shipped board turning at about 0.82 of a coordinated turn for its rail (1.39 deg/s per degree at
+   40° and 7 m/s), "right for its rail". W2 changes how much of that heeled bottom is wet, so it acts on the carve itself.
+   Whether its extra turn is grip the game lacks, or more than a real board has, is for the advisor before any build.
+
+### 15.4 Verdict
+
+- **I accept the round's answer.** Upright at 6–13 m/s, the board's trim is the game's hull law at the stance middle, and
+  it is inside the physical band. It runs above the band when rolled hard and loaded (+1.1–1.7°, from the rolled bottom's
+  geometric wetting) and below about 5 m/s (1–2.5° of it from the slab cap). Nothing in the game changes.
+- **The brief's premise** (1.3–1.8× nose-higher; the load 0.2–0.37 m from the tail) was withdrawn before any row.
+  `BRIEF.md` now carries a note.
+- **Next:** Vicente rode the dry legs at about 21:10 UTC: "The dry legs looks good. but the agility turn still an issue",
+  and "the surfer still keeps his back straight instead of leaning inside to cut the wave". W2 is the largest lever on the
+  turn any round has measured, and a board that grips harder when tilted is what would let him lean inside. So it is the
+  next work: the advisor first, then a build behind a switch, gated to the standing rider, judged by rule 9 and by how far he
+  leans in.

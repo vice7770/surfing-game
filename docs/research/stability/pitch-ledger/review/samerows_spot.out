@@ -1,0 +1,6 @@
+b2 braced s1: 3.8l rows 40328, 3.8j rows 40328, common 40328, equal on common fields 40328
+b2 braced s2: 3.8l rows 46447, 3.8j rows 46447, common 46447, equal on common fields 46447
+b2 braced s3: 3.8l rows 51803, 3.8j rows 51803, common 51803, equal on common fields 51803
+b2 dry s1: 3.8l rows 41429, 3.8j rows 41429, common 41429, equal on common fields 41429
+b2 dry s2: 3.8l rows 47723, 3.8j rows 47723, common 47723, equal on common fields 47723
+b2 dry s3: 3.8l rows 53614, 3.8j rows 53614, common 53614, equal on common fields 53614
