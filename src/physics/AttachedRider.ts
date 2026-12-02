@@ -1744,6 +1744,18 @@ export interface AttachedRiderOptions {
    * No motor, bound, gain, weight or sense changes: only the lean the balance is asked, and only ever lowered.
    */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
+  /**
+   * **Step 3.8k: the hips let go at the release, in Compress and the crouch** (`?hipsRelease=on`, opt-in, off by default and
+   * pinned off online; `docs/research/stability/hips-release/README.md`). 3.8i's E-twist-drop (`WOBBLE.exitTwist = 2`) as a
+   * ridable switch for the deep stances only. From the release (the exit clock's first substep with the stick back inside
+   * STEER_DEADBAND after a press) and for EXIT_TWIST_TICKS control ticks (0.3 s; the `releaseFor` knob, probes only, moves
+   * it), on each tick while Compress or the crouch is held and Snap is not, the hips' active twist command (the balance's
+   * `u[1]`) is 0: `twistHeld`, set before the command's clamp, which still binds, and the filter and the predictor are fed
+   * the command sent. The joint's passive spring and damper stay. Tall and Snap are untouched, and so is every tick outside
+   * the window. No force is added (rule 2): an active torque is taken away for a moment; the balance may shape the twist
+   * (rule 10); the stance stays as he holds it (rule 12).
+   */
+  hipsRelease?: 'on';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2629,6 +2641,13 @@ export class AttachedRider {
   private edgeSide = 0;
   /** Step 3.8e (read-only, for probes): the edge on (1/0), the board's roll and the rider's moment toward the steer as the balance predicts them (rad, N·m), the cut (rad). */
   readonly edgeProbe = { on: 0, roll: 0, moment: 0, cut: 0 };
+  /** Step 3.8k (`hipsRelease`): on. */
+  private readonly hipsLetGo: boolean = false;
+  /**
+   * Step 3.8k (read-only, for probes): with `hipsRelease`, on the last control tick whether the switch set the twist's command
+   * to 0 (1/0), and the exit's ticks then (−1 outside an exit). 0 and −1 with the switch off.
+   */
+  readonly hipsProbe = { on: 0, ticks: -1 };
   /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
   private readonly edgeAheadSteps: number = -1;
   private readonly edgeAheadAt: number[] = [];
@@ -3150,6 +3169,8 @@ export class AttachedRider {
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
     if (options.rollEdge === 'tall') this.edgeTall = true;
     if (options.rollEdge === 'keep' || options.rollEdge === 'ahead') this.edgeKeep = true;
+    // Step 3.8k: read only as 'on'; anything else leaves the hips as today.
+    if (options.hipsRelease === 'on') this.hipsLetGo = true;
     // Step 3.8g: the horizon in ticks (the knob's, probes only, or EDGE_AHEAD_TAU); 0 leaves the key `predicted` itself.
     if (options.rollEdge === 'ahead') {
       this.edgeAheadSteps = Math.max(0, Math.round((WOBBLE.edgeAhead >= 0 ? WOBBLE.edgeAhead : EDGE_AHEAD_TAU) / CONTROL_STEP));
@@ -4688,14 +4709,26 @@ export class AttachedRider {
       if (this.plannedTurn) [leanIn, twistIn] = this.planTick(this.plannedTurn);
       // Step 3.8i (`WOBBLE.exitTwist`, a probe's only): the exit's ticks, and over the first EXIT_TWIST_TICKS of them the
       // twist the knob sets (`wobbleKnobs.ts`). At 0 nothing here is read or set, bit for bit.
-      if (WOBBLE.exitTwist !== 0) {
+      // Step 3.8k (`hipsRelease`): the same ticks; over the first EXIT_TWIST_TICKS of them (the `releaseFor` knob's, probes
+      // only), on each tick while Compress or the crouch is held and Snap is not, the hips' active twist command is 0. The
+      // knob, when set, wins. With the switch off and the knob at 0, nothing here is read or set, bit for bit.
+      if (WOBBLE.exitTwist !== 0 || this.hipsLetGo) {
         this.exitTicks = this.exitClock < 0 ? -1 : this.exitTicks + 1;
-        const on = this.exitTicks >= 0 && this.exitTicks < EXIT_TWIST_TICKS;
-        if (this.exitTicks === 0) {
-          this.exitTwistAt = WOBBLE.exitTwist === 3 ? Math.max(-TWIST_BODY_RANGE, Math.min(TWIST_BODY_RANGE, tb.angle)) : this.predictor.sent[1];
+        if (WOBBLE.exitTwist !== 0) {
+          const on = this.exitTicks >= 0 && this.exitTicks < EXIT_TWIST_TICKS;
+          if (this.exitTicks === 0) {
+            this.exitTwistAt = WOBBLE.exitTwist === 3 ? Math.max(-TWIST_BODY_RANGE, Math.min(TWIST_BODY_RANGE, tb.angle)) : this.predictor.sent[1];
+          }
+          if (on && WOBBLE.exitTwist === 3) twistIn = this.exitTwistAt;
+          this.predictor.twistHeld = on && WOBBLE.exitTwist === 1 ? this.exitTwistAt : on && WOBBLE.exitTwist === 2 ? 0 : Number.NaN;
+        } else {
+          const span = WOBBLE.releaseFor >= 0 ? Math.round(WOBBLE.releaseFor / CONTROL_STEP) : EXIT_TWIST_TICKS;
+          const deep = this.snapping <= 0 && (this.crouchAsked > 0 || this.compressAsked > 0);
+          const on = deep && this.exitTicks >= 0 && this.exitTicks < span;
+          this.predictor.twistHeld = on ? 0 : Number.NaN;
+          this.hipsProbe.on = on ? 1 : 0;
+          this.hipsProbe.ticks = this.exitTicks;
         }
-        if (on && WOBBLE.exitTwist === 3) twistIn = this.exitTwistAt;
-        this.predictor.twistHeld = on && WOBBLE.exitTwist === 1 ? this.exitTwistAt : on && WOBBLE.exitTwist === 2 ? 0 : Number.NaN;
       }
       if (this.flows) this.flowLean = leanIn;
       // Step 3.8d (`leanMetres`): the deep stances asked for tall's moment. Off, `leanIn` is untouched, bit for bit.

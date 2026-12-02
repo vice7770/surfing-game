@@ -1,0 +1,18 @@
+# 3.8k: one process per sea and seed; on Big the 2 s turn (b2) and the 1 s turn (b1) side by side, each arm a variant with its
+# own stick length and hold (name=extra@TURN_FOR,HOLD); Medium his way held to 8 s (m8). Then the full reports, then the
+# duration's sensitivity (A1 only, KNOBS=releaseFor), then the switch-off full report (the control).
+probe|main|b2/braced=@2,6;b2/hr=&hipsRelease=on@2,6;b2/hrdry=&hipsRelease=on&deckHollow=dry@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/hr=&hipsRelease=on@1,5;b1/hrdry=&hipsRelease=on&deckHollow=dry@1,5;b1/dry=&deckHollow=dry@1,5|1|big||
+probe|main|b2/braced=@2,6;b2/hr=&hipsRelease=on@2,6;b2/hrdry=&hipsRelease=on&deckHollow=dry@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/hr=&hipsRelease=on@1,5;b1/hrdry=&hipsRelease=on&deckHollow=dry@1,5;b1/dry=&deckHollow=dry@1,5|2|big||
+probe|main|b2/braced=@2,6;b2/hr=&hipsRelease=on@2,6;b2/hrdry=&hipsRelease=on&deckHollow=dry@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/hr=&hipsRelease=on@1,5;b1/hrdry=&hipsRelease=on&deckHollow=dry@1,5;b1/dry=&deckHollow=dry@1,5|3|big||
+probe|main|m8/braced=@1,8;m8/hr=&hipsRelease=on@1,8;m8/hrdry=&hipsRelease=on&deckHollow=dry@1,8;m8/dry=&deckHollow=dry@1,8|1|medium|hisway,twin|
+probe|main|m8/braced=@1,8;m8/hr=&hipsRelease=on@1,8;m8/hrdry=&hipsRelease=on&deckHollow=dry@1,8;m8/dry=&deckHollow=dry@1,8|2|medium|hisway,twin|
+probe|main|m8/braced=@1,8;m8/hr=&hipsRelease=on@1,8;m8/hrdry=&hipsRelease=on&deckHollow=dry@1,8;m8/dry=&deckHollow=dry@1,8|3|medium|hisway,twin|
+report|hr|2|&hipsRelease=on
+report|hrdry|2|&hipsRelease=on&deckHollow=dry
+probe|sens02|b2/hr02=&hipsRelease=on@2,6;b1/hr02=&hipsRelease=on@1,5|1|big||KNOBS=releaseFor=0.2
+probe|sens04|b2/hr04=&hipsRelease=on@2,6;b1/hr04=&hipsRelease=on@1,5|1|big||KNOBS=releaseFor=0.4
+probe|sens02|b2/hr02=&hipsRelease=on@2,6;b1/hr02=&hipsRelease=on@1,5|2|big||KNOBS=releaseFor=0.2
+probe|sens04|b2/hr04=&hipsRelease=on@2,6;b1/hr04=&hipsRelease=on@1,5|2|big||KNOBS=releaseFor=0.4
+probe|sens02|b2/hr02=&hipsRelease=on@2,6;b1/hr02=&hipsRelease=on@1,5|3|big||KNOBS=releaseFor=0.2
+probe|sens04|b2/hr04=&hipsRelease=on@2,6;b1/hr04=&hipsRelease=on@1,5|3|big||KNOBS=releaseFor=0.4
+report|off|2|

@@ -1,0 +1,195 @@
+
+## against braced (baseline-full.json)
+tw-catch: balance 11 / 11
+tw-ride: balance 13 / 13
+med: balance 16 / 16
+big: balance 50 / 52
+  big none steer: balance 13 / 13
+  big compress steer: balance 7 / 9
+  big crouch steer: balance 6 / 6
+  big snap steer: balance 23 / 23
+line 3 (lasting lost): 0
+regressions: 6
+  big:s1:w5:compress:right: lowest 0.035 against 0.163
+  big:s2:w10:crouch:left: sooner 3.40 against 3.70 (balance)
+  big:s2:w10:compress:left: sooner 2.70 against 3.77 (balance)
+  big:s2:w16:crouch:right: lowest 0.000 against 0.193
+  big:s3:w6:compress:right: lowest 0.278 against 0.395
+  tw-catch:compress:right: sooner 3.65 against 4.28 (balance)
+improvements: 7
+  big:s1:w6:compress:left: lowest 0.240 against 0.049
+  big:s1:w9:crouch:right: later 2.58 against 2.25
+  big:s1:w9:compress:right: lowest 0.156 against 0.027
+  big:s3:w6:compress:left: lowest 0.395 against 0.000
+  big:s3:w6:compress:left: now lasts
+  big:s3:w13:compress:right: lowest 0.276 against 0.000
+  big:s3:w13:compress:right: now lasts
+other: 0
+
+## against the old normal (2026-11-25)
+tw-catch: balance 11 / 11
+tw-ride: balance 13 / 13
+med: balance 16 / 14
+big: balance 50 / 77
+  big none steer: balance 13 / 15
+  big compress steer: balance 7 / 19
+  big crouch steer: balance 6 / 20
+  big snap steer: balance 23 / 22
+line 3 (lasting lost): 3
+  big:s3:w6:none:left: lasted, now falls at 2.8167 (balance)
+  med:s1:w6:hisway: lasted, now falls at 4.6333 (balance)
+  med:s2:w11:hisway: lasted, now falls at 4.7833 (balance)
+regressions: 16
+  big:s1:w8:snap:right: lowest 0.000 against 0.112
+  big:s1:w9:none:right: sooner 2.30 against 3.48 (balance)
+  big:s2:w12:crouch:left: lowest 0.000 against 0.128
+  big:s2:w16:crouch:left: lowest 0.000 against 0.160
+  big:s3:w6:none:left: lasted, now falls at 2.8167 (balance)
+  big:s3:w6:snap:right: sooner 2.05 against 2.37 (balance)
+  med:s1:w6:hisway: lasted, now falls at 4.6333 (balance)
+  med:s1:w10:hisway: lowest 0.130 against 0.377
+  med:s2:w2:hisway: lowest 0.034 against 0.149
+  med:s2:w11:hisway: lasted, now falls at 4.7833 (balance)
+  med:s3:w6:none:left: sooner 3.15 against 3.90 (balance)
+  tw-catch:snap:right: lowest 0.000 against 0.192
+  tw-ride:none:right: sooner 2.42 against 4.57 (balance)
+  tw-ride:crouch:straight: sooner 1.53 against 4.50 (balance)
+  tw-ride:compress:straight: sooner 2.57 against 4.82 (balance)
+  tw-ride:hisway: sooner 2.57 against 4.82 (balance)
+improvements: 114
+  big:s1:w5:none:left: lowest 0.111 against 0.000
+  big:s1:w5:none:right: later 2.27 against 1.88
+  big:s1:w5:compress:left: later 2.25 against 1.52
+  big:s1:w5:compress:right: later 2.23 against 1.78
+  big:s1:w5:snap:right: later 2.23 against 1.92
+  big:s1:w6:none:left: later 4.78 against 3.15
+  big:s1:w6:none:right: later 4.65 against 4.32
+  big:s1:w6:crouch:left: now lasts
+  big:s1:w6:crouch:right: later 4.65 against 2.28
+  big:s1:w6:compress:left: lowest 0.240 against 0.027
+  big:s1:w6:compress:left: now lasts
+  big:s1:w6:snap:left: later 4.70 against 2.25
+  big:s1:w6:snap:right: later 3.30 against 1.87
+  big:s1:w9:none:left: now lasts
+  big:s1:w9:crouch:left: later 2.27 against 1.87
+  big:s1:w9:crouch:right: later 2.58 against 1.90
+  big:s1:w9:compress:left: later 2.15 against 1.55
+  big:s1:w9:compress:right: lowest 0.156 against 0.000
+  big:s1:w9:snap:right: later 3.65 against 2.95
+  big:s1:w11:none:left: later 4.87 against 3.60
+  big:s1:w11:none:right: later 4.85 against 3.77
+  big:s1:w11:crouch:right: now lasts
+  big:s1:w11:compress:left: lowest 0.337 against 0.000
+  big:s1:w11:compress:left: now lasts
+  big:s1:w11:snap:left: later 3.78 against 1.85
+  big:s1:w11:snap:right: later 3.68 against 2.27
+  big:s2:w5:none:left: later 2.32 against 1.48
+  big:s2:w5:none:right: later 2.32 against 1.48
+  big:s2:w6:none:left: now lasts
+  big:s2:w6:none:right: lowest 0.218 against 0.000
+  big:s2:w6:none:right: now lasts
+  big:s2:w6:crouch:left: now lasts
+  big:s2:w6:compress:left: lowest 0.365 against 0.000
+  big:s2:w6:compress:left: now lasts
+  big:s2:w6:compress:right: lowest 0.365 against 0.265
+  big:s2:w6:snap:left: later 4.43 against 1.87
+  big:s2:w6:snap:right: later 4.08 against 2.15
+  big:s2:w10:none:right: later 2.52 against 2.18
+  big:s2:w10:crouch:left: later 3.40 against 1.55
+  big:s2:w10:crouch:right: now lasts
+  big:s2:w10:compress:left: later 2.70 against 1.58
+  big:s2:w10:compress:right: later 2.67 against 1.88
+  big:s2:w10:snap:left: later 2.43 against 2.00
+  big:s2:w10:snap:right: later 2.77 against 2.07
+  big:s2:w12:crouch:right: lowest 0.112 against 0.000
+  big:s2:w12:crouch:right: later 3.62 against 3.00
+  big:s2:w12:compress:right: later 3.62 against 3.23
+  big:s2:w15:crouch:left: now lasts
+  big:s2:w15:crouch:right: now lasts
+  big:s2:w15:compress:left: lowest 0.305 against 0.044
+  big:s2:w15:compress:left: now lasts
+  big:s2:w15:compress:right: lowest 0.305 against 0.187
+  big:s2:w15:snap:left: later 2.87 against 2.28
+  big:s2:w15:snap:right: later 3.60 against 2.98
+  big:s2:w16:snap:left: later 3.12 against 2.62
+  big:s3:w6:crouch:left: lowest 0.174 against 0.000
+  big:s3:w6:crouch:left: now lasts
+  big:s3:w6:crouch:right: lowest 0.174 against 0.000
+  big:s3:w6:crouch:right: now lasts
+  big:s3:w6:compress:left: lowest 0.395 against 0.000
+  big:s3:w6:compress:left: now lasts
+  big:s3:w6:compress:right: lowest 0.278 against 0.000
+  big:s3:w6:compress:right: now lasts
+  big:s3:w6:snap:left: later 2.83 against 2.37
+  big:s3:w7:none:left: lowest 0.242 against 0.082
+  big:s3:w7:crouch:left: lowest 0.155 against 0.000
+  big:s3:w7:crouch:left: now lasts
+  big:s3:w7:crouch:right: lowest 0.155 against 0.000
+  big:s3:w7:crouch:right: now lasts
+  big:s3:w7:compress:left: lowest 0.305 against 0.000
+  big:s3:w7:compress:left: now lasts
+  big:s3:w7:compress:right: lowest 0.264 against 0.000
+  big:s3:w7:compress:right: now lasts
+  big:s3:w7:snap:left: later 3.38 against 2.07
+  big:s3:w7:snap:right: later 4.35 against 2.22
+  big:s3:w9:none:left: lowest 0.280 against 0.138
+  big:s3:w9:none:right: lowest 0.183 against 0.000
+  big:s3:w9:crouch:left: now lasts
+  big:s3:w9:crouch:right: now lasts
+  big:s3:w9:compress:left: lowest 0.322 against 0.000
+  big:s3:w9:compress:left: now lasts
+  big:s3:w9:compress:right: lowest 0.322 against 0.000
+  big:s3:w9:compress:right: now lasts
+  big:s3:w9:snap:right: later 4.32 against 2.17
+  big:s3:w10:none:left: later 1.77 against 1.33
+  big:s3:w10:none:right: later 1.77 against 1.33
+  big:s3:w13:none:left: later 2.95 against 2.32
+  big:s3:w13:none:right: later 2.92 against 2.35
+  big:s3:w13:crouch:left: now lasts
+  big:s3:w13:crouch:right: now lasts
+  big:s3:w13:compress:left: lowest 0.325 against 0.000
+  big:s3:w13:compress:left: now lasts
+  big:s3:w13:compress:right: lowest 0.276 against 0.000
+  big:s3:w13:compress:right: now lasts
+  big:s3:w13:snap:left: later 4.10 against 2.03
+  big:s3:w13:snap:right: later 4.30 against 1.88
+  med:s2:w2:none:left: later 3.90 against 3.18
+  med:s2:w2:none:right: later 4.47 against 3.12
+  med:s2:w11:none:left: later 3.75 against 3.00
+  med:s2:w11:none:right: later 4.02 against 2.98
+  med:s3:w6:none:right: later 4.77 against 4.27
+  med:s3:w12:none:left: later 4.28 against 4.02
+  tw-catch:none:left: later 3.82 against 3.50
+  tw-catch:crouch:left: later 3.40 against 1.80
+  tw-catch:compress:right: later 3.65 against 3.10
+  tw-catch:snap:left: later 3.17 against 1.90
+  tw-catch:snap:right: later 2.73 against 2.38
+  tw-ride:none:left: later 4.03 against 3.67
+  tw-ride:crouch:left: later 3.42 against 1.67
+  tw-ride:crouch:right: later 2.33 against 1.92
+  tw-ride:compress:straight: lowest 0.117 against 0.000
+  tw-ride:compress:right: later 4.82 against 1.48
+  tw-ride:snap:straight: lowest 0.111 against 0.000
+  tw-ride:hisway: lowest 0.117 against 0.000
+other: 15
+  big:s1:w8:crouch:left: sooner 1.52 against 1.82 (wave)
+  big:s1:w8:crouch:right: sooner 1.52 against 1.82 (wave)
+  big:s1:w8:snap:left: sooner 1.57 against 1.90 (wave)
+  big:s2:w12:crouch:left: sooner 2.33 against 2.87 (wave)
+  big:s2:w12:compress:left: sooner 2.37 against 2.83 (wave)
+  big:s2:w16:crouch:left: sooner 3.52 against 3.87 (wave)
+  big:s2:w16:crouch:right: sooner 3.43 against 3.78 (wave)
+  big:s2:w16:compress:left: sooner 3.33 against 3.73 (wave)
+  big:s3:w3:none:left: sooner 3.43 against 4.17 (whitewater)
+  big:s3:w3:none:right: sooner 2.98 against 3.67 (whitewater)
+  big:s3:w3:snap:right: sooner 2.87 against 3.50 (whitewater)
+  med:s2:w5:hisway: sooner 2.33 against 2.68 (whitewater)
+  med:s2:w6:none:left: sooner 1.93 against 3.18 (whitewater)
+  med:s2:w6:none:right: sooner 2.93 against 3.97 (whitewater)
+  med:s3:w5:none:right: sooner 2.63 against 3.03 (wave)
+
+course change toward the steer from tS 1.0 to 2.0, A1 (=E-twist-drop) less braced, Big Compress turns up in both: n 28, median +0.02 deg, up 15, down 5
+
+course change toward the steer from tS 1.0 to 2.5, A1 (=E-twist-drop) less braced, Big Compress turns up in both: n 23, median -1.68 deg, up 3, down 20
+
+course change toward the steer from tS 1.0 to 3.0, A1 (=E-twist-drop) less braced, Big Compress turns up in both: n 20, median -0.33 deg, up 7, down 13

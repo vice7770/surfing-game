@@ -609,6 +609,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...leanMetresSwitch(),
     // `?rollEdge=on|low|tall|keep|ahead`: while a deep stance and the stick are held, the lean asked eased back toward the body's own once the board nears the edge (step 3.8e, `docs/research/stability/roll-edge/`); opt-in.
     ...rollEdgeSwitch(),
+    // `?hipsRelease=on`: the hips' active twist let go for 0.3 s from the release while Compress or the crouch is held, tall and Snap untouched (step 3.8k, `docs/research/stability/hips-release/`); opt-in.
+    ...hipsReleaseSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1427,6 +1429,16 @@ export function leanMetresSwitch(search?: string): { leanMetres?: 'moment' | 'he
 export function rollEdgeSwitch(search?: string): { rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead' } {
   const v = devParam('rollEdge', search)?.trim().toLowerCase();
   return v === 'on' || v === 'low' || v === 'tall' || v === 'keep' || v === 'ahead' ? { rollEdge: v } : {};
+}
+
+/**
+ * The `?hipsRelease=on` dev switch (`SurfZoneConfig.hipsRelease`, step 3.8k; `docs/research/stability/hips-release/`): opt-in.
+ * From the release of the stick, for 0.3 s, while Compress or the crouch is held (and not Snap), the hips' active twist
+ * torque is let go; the joint's passive spring and damper stay (`AttachedRiderOptions.hipsRelease`). Anything else, and an
+ * online room, today's hips.
+ */
+export function hipsReleaseSwitch(search?: string): { hipsRelease?: 'on' } {
+  return devParam('hipsRelease', search)?.trim().toLowerCase() === 'on' ? { hipsRelease: 'on' } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

@@ -450,6 +450,8 @@ export interface SurfZoneConfig {
   turnDip?: 'on';
   /** Step 3.8e (`RideSessionOptions.rollEdge`; `docs/research/stability/roll-edge/`): the board stopped before the edge while the stick is held; `?rollEdge=on|low|tall|keep` (3.8g: `ahead`, `docs/research/stability/edge-ahead/`), opt-in, pinned off in the online rooms. */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
+  /** Step 3.8k (`RideSessionOptions.hipsRelease`; `docs/research/stability/hips-release/`): the hips let go for 0.3 s at the release while Compress or the crouch is held; `?hipsRelease=on`, opt-in, pinned off in the online rooms. */
+  hipsRelease?: 'on';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,

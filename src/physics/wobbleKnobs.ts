@@ -72,6 +72,12 @@
  *   command's clamp, which still binds, and the filter and the predictor are fed the command sent, as always. 3: the twist
  *   the balance is asked (`twistAsked`, its reference, 0 on his address) set to the twist body's own angle at the release,
  *   within TWIST_BODY_RANGE (0, off).
+ *
+ * **Step 3.8k's sensitivity knob** (`docs/research/stability/hips-release/README.md`), the same rules: probes only, never
+ * served, identity by default, the use guarded so the shipped expression runs unchanged at identity:
+ * - `releaseFor`: ≥ 0, s: the window `?hipsRelease=on` lets the hips go for, round(this / CONTROL_STEP) control ticks from
+ *   the release's first, in place of EXIT_TWIST_TICKS (−1, off: 18 ticks, 0.3 s). Read only with the switch on, and only
+ *   while `exitTwist` is 0.
  */
 export const WOBBLE = {
   knee: 1,
@@ -94,6 +100,7 @@ export const WOBBLE = {
   bodyWater: 1,
   exitPace: 1,
   exitTwist: 0,
+  releaseFor: -1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -102,5 +109,5 @@ export function wobbleOff(): boolean {
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
-    && WOBBLE.exitPace === 1 && WOBBLE.exitTwist === 0;
+    && WOBBLE.exitPace === 1 && WOBBLE.exitTwist === 0 && WOBBLE.releaseFor < 0;
 }

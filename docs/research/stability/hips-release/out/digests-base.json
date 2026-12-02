@@ -1,0 +1,38 @@
+{
+ "none:turn": {
+  "digest": "e7f78076f8112123",
+  "frames": 129,
+  "release": 60
+ },
+ "none:straight": {
+  "digest": "18a8d165229efa9e",
+  "frames": 90
+ },
+ "compress:turn": {
+  "digest": "c8258a56611b7ba0",
+  "frames": 132,
+  "release": 60
+ },
+ "compress:straight": {
+  "digest": "d829c364924cabed",
+  "frames": 90
+ },
+ "crouch:turn": {
+  "digest": "389cf9c1a46bff96",
+  "frames": 132,
+  "release": 60
+ },
+ "crouch:straight": {
+  "digest": "abd985a90a911048",
+  "frames": 90
+ },
+ "snap:turn": {
+  "digest": "13289817c5754de0",
+  "frames": 130,
+  "release": 60
+ },
+ "snap:straight": {
+  "digest": "63ee6301e955796f",
+  "frames": 90
+ }
+}

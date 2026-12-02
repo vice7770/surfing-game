@@ -201,6 +201,8 @@ export interface RideSessionOptions {
   turnDip?: 'on';
   /** Step 3.8e (`AttachedRiderOptions.rollEdge`): the board stopped before the edge while the stick is held (`?rollEdge=on|low|tall|keep`, 3.8g's `ahead`); by default today's ask. */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
+  /** Step 3.8k (`AttachedRiderOptions.hipsRelease`): the hips let go for 0.3 s at the release while Compress or the crouch is held (`?hipsRelease=on`); by default today's hips. */
+  hipsRelease?: 'on';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -409,6 +411,7 @@ export class RideSession {
       ...(options.leanMetres ? { leanMetres: options.leanMetres } : {}),
       ...(options.turnDip ? { turnDip: options.turnDip } : {}),
       ...(options.rollEdge ? { rollEdge: options.rollEdge } : {}),
+      ...(options.hipsRelease ? { hipsRelease: options.hipsRelease } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),
