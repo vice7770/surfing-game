@@ -1,15 +1,16 @@
 # 3.8h: the slow end after the turn (a measurement)
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-02, 06:48 – DRY_END UTC (times below are UTC). Branch `claude/after-turn`,
+*Builder: Claude Opus 5.5, high effort, 2026-12-02, 06:48 – 07:51 UTC (times below are UTC; the runs `bl` and `b1` 07:01–07:18, the diagnostic 07:30–07:47, the quick report 07:30–07:51). Branch `claude/after-turn`,
 from the brief `ddab4c43` (on `claude/edge-ahead` `46c2e0c7`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`99d67d92`,
 pushed at 07:08 before any of this round's rows was read; addendum 1 `9514542b`, 07:30, before the diagnostic's run).*
 
 **The answer, in eight lines.**
 - **After a 2 s turn the board is not climbing.** It ends the turn at the foot of the wave, heading along it (95° from the
   fall line, on a face of about 2°). The slope gives nothing, and the wave comes on (§3).
-- **The speed goes in the first half second after the release:** 3.1 m/s, against 0.6 on the rides that keep it. **The
-  water on the rider's body takes 40 %** (the low body dips in as it leans), **the hull's pressure 31 %**, the rider's
-  motion on the board 19 % and the hull's friction 8 % (§3.2).
+- **The speed goes in the first half second after the release:** 3.1 m/s, against 0.6 on the rides that keep it. In the
+  budget **the water on the rider's body takes 40 %** (the low body dips in as it leans), **the hull's pressure 31 %**, the
+  rider's motion on the board 19 % and the hull's friction 8 % (§3.2). Kept dry, the board keeps only 0.5 m/s of the
+  body's share; the rest moves into the body's own motion on the board (§7).
 - **The deep body takes that water drag, standing tall does not.** It grows with the lean: about 30 N along the track at
   30–40° of bank, 100 N at 50–60°; tall about nothing at any lean (§3.3).
 - **What tips him over below 4 m/s is the lean he still carries.** The board drops below 4 m/s only 0.38 s before the fall
@@ -23,7 +24,10 @@ pushed at 07:08 before any of this round's rows was read; addendum 1 `9514542b`,
 - **The bench's 2 s script is a cause through the heading and the lean it leaves.** On the same waves, the deep turns fall
   after the release 20 times in 32 on the 2 s turn and 2 times on the 1 s turn. The slow-end turns end the stick at H 54° and
   run on to 83° within half a second (§6). His own recorded turn is about this long, so it is not a bench artefact.
-- **D-dry** DRY_LINE
+- **Keeping the standing body dry does not keep him up** (a diagnostic, never served). All 13 slow-end rides still fall (5 now
+  before the board gets below 4 m/s), the deep falls after the release go 21 → 19 and tall 11 → 11, and the turn is
+  unchanged. The board keeps only 0.5 m/s more at REL + 0.5 s. The water on the body is real, but the lean tips him over
+  (§7).
 
 ## 1. The question
 
@@ -76,7 +80,7 @@ The stance from tS 0.2, the full stick ±1 from tS 1.0. Labels by the report's o
 | `b1` against 3.8a's `fix-braced` | **106,189 of 106,189** (`out/samerows-b1.out`) |
 | The labels (`rides.jsonl`), ride for ride, every field (`tools/samelabels.py`) | 162 of 162 on each (`out/samelabels-*.out`) |
 | The budget's closure: the pair's momentum change M ΔV/Δt against the forces booked and M g, per frame (`tools/budget.py`) | \|R\| / M g median 0.0008, q90 0.005 on `bl` (0.0008, 0.002 on `b1`); above 0.05 on 1.6 % of `bl`'s steps (0.9 % on `b1`), 71 % (82 %) of them within 0.2 s of a fall. Along the track the residual is +0.02 m/s on the windows read (§3) |
-| The src change (addendum 1, the knob only) | BLNEW_LINE |
+| The src change (addendum 1: the `bodyWater` knob, identity by default, read by no address) | the switch-off quick report from `9514542b`'s bundles (`--mode quick --jobs 2`, 07:30–07:51 UTC, 20.5 min): the report's "Exit 0", 0 regressions, **26 of 26 ride lines identical to `baseline-quick.json`** in every field (`tools/samequick.py`, `out/same-quick-off.out`); `tsc -b` clean; by path `bodyWater` 3 / 3, the gain lock 5 / 5, `lowerStance` 4 / 4, `ankleLever` 6 / 6, `edgeAhead` 5 / 5 (`out/vitest.out`); the new bundle at identity = `bl` (§7.1); the baselines and the gain lock's files unchanged |
 
 ## 3. A: where the speed goes
 
@@ -123,7 +127,8 @@ the rider's motion on the board (−(m_r/M) e·Δ(v_r − v_b)), the water's own
 second after the release, −2.47 m/s in all): the water on the rider's body **−1.18**, the hull's pressure **−0.53**, the
 rider's motion on the board **−0.51**, the slope −0.18, the water's own change −0.09; friction, fins and rails nothing.
 During the turn S already gains 1.6 m/s less than K: the slope −0.76 (S turned along the wave sooner), the water's own
-change −0.42, the hull's pressure −0.38, the body's water −0.24.
+change −0.42, the hull's pressure −0.38, the body's water −0.24. **A budget term is not a cause:** §7 takes the body's water
+away, and the board then keeps only 0.49 of its 1.28 m/s (the body moves ahead of the board more instead).
 
 - **Gravity is not the largest loss** (P-A1 refuted). After the release it gives S +0.06 m/s; the board sits on the flat
   foot of the face. The rails and fins take 2 % (P-A1's ≤ 20 %: held).
@@ -179,7 +184,8 @@ that way, the roll ledger's moments turned to the same side. "The entry": the fi
 | fall − 0.25 s (n 10) | 2.3 | 36° / 34° | +86 | −3 | −1° | +31° | 0.21 | 3 of 10 on / 0° / 0° |
 | fall − 0.1 s (n 12) | 2.1 | 60° / 62° | +156 | −6 | −2° | +46° | — | 5 of 12 on / 0° / 0° |
 
-- **The board drops below 4 m/s only 0.38 s before the fall** (median; q10 0.10 s).
+- **The board drops below 4 m/s only 0.38 s before the fall** (median; q10 0.10 s). The falls come 1.1 s after the release
+  (median; 0.2–2.3 s), as his recorded wipe-out did (about 1 s after a 1.8 s turn).
 - **At the entry the body still leans 19° into the turn**, with the board under it at 17°. The stick's lean is gone (1°
   asked). The board's turn, still 36 deg/s, holds about 15° of that lean.
 - **Then the turn dies** (the yaw rate near 0 from 0.5 s before the fall). The water's side force falls from 0.95 of what
@@ -245,6 +251,7 @@ guess.*
 - **Paired by ride** (33 rides with 10 frames or more in each band on the 2 s turn): the error below 4 m/s is 22 times the
   error at speed at 0.25 s (2 times or more on 31 of 33; P-B2 held). Much of that is the roll-over's own speed: against
   persistence the picture's skill drops from −0.10 at speed to −0.28 below 4 m/s.
+- **The body's bank** reads the same way: 0.25 s ahead, 11.3° below 4 m/s against 0.9° at 6–9 m/s (`out/picture-bl.out`).
 - **The picture does not see the roll-over coming.** 0.25 s ahead it puts the board 13° less far over than it goes. Below
   6 m/s the balance reads the water at 6 m/s (`plantFloor=6`), and its forward run holds the lean asked (0 there) and
   expects its own correction to work.
@@ -253,8 +260,9 @@ guess.*
 
 - **By the brief's measure (standing below 4 m/s for 1 s or more):** on the 2 s turn 8 rides: the five `big:s3:w3` rides
   (a slow wave, the board in foam, then whitewater falls), two straight rides (`s1:w11:crouch:straight`, then a balance fall
-  at 5.95 s; `s2:w16:none:straight`, then the wave's fall), and `big:s2:w6:compress:left` (1.00 s, then a fall at 5.32 s). On the 1 s turn 5: `big:s3:w3:compress:left` and `crouch:left`
-  last 1.92 s below 4 m/s; three are the wave's (`s2:w12`, `s2:w16`).
+  at 5.95 s; `s2:w16:none:straight`, then the wave's fall), and `big:s2:w6:compress:left` (1.00 s, then a fall at 5.32 s).
+  On the 1 s turn 5: `big:s3:w3:compress:left` and `crouch:left` last 1.92 s below 4 m/s; three are the wave's (`s2:w12`,
+  `s2:w16`).
 - **What differs: they enter the slow speed upright.** All but one enter at |bank| under 10° (`big:s3:w3:compress:left` on
   the 1 s turn first dips below 4 m/s at 12.6°); on its long slow stretch from tS 3.1 it rides 1.5 s at 0–3° of roll in foam
   (void fraction 0.2–0.7) before tipping as the ride ends (`tools/trace.py`).
@@ -288,7 +296,50 @@ guess.*
 
 ## 7. D-dry: the water off the standing body (addendum 1)
 
-DRY_SECTION
+*`bl`'s address and drive with `KNOBS=bodyWater=0` (each body part's water and the reaching hand's, while the rider is
+upright), seeds 1–3, the bundle from `9514542b`; against `bl` ride for ride (`tools/dry.py`, `out/dry.out`). Registered
+in addendum 1 (`9514542b`, 07:30) before its run.*
+
+### 7.1 The knob's controls
+
+- **The new bundle at identity** (`bl-new`, seed 1) equals `bl`: 40,328 of 40,328 f, o, w and b rows, byte for byte on every
+  line but the control row (its knob list now names `bodyWater`) and the done row's wall time (`out/samerows-blnew.out`).
+- **`dry` against `bl`:** 124 of 162 rides are equal frame for frame up to the first frame with water on `bl`'s body
+  (22,731 of 25,736 frames). The other 38 part sooner, for two reasons found in the rows:
+  - the knob acts from the pop-up's landing on ("upright" covers the landing as well as standing), and on four waves
+    (`s1:w8`, `s1:w13`, `s2:w5`, `s3:w6`: 36 rides) the body touched the water in the landing, so the stand itself differs
+    (vW at the stand by up to 0.018 m/s; on `s2:w5` one frame later, by 0.0001 m/s);
+  - on 2 rides the body touched the water inside a step and was dry again at its end (the `b` row prints the last
+    substep's force).
+
+  The registered control ("equal until the first standing frame with water on the body") is met on 124 rides and explained
+  on the other 38. One of `bl`'s 13 slow-end rides is on a wave with a changed stand (`s3:w6:compress:right`).
+- **The src change:** the switch-off quick report, `tsc -b` and the suites (§2.3).
+
+### 7.2 The registered lines
+
+| line (addendum 1) | predicted | result | |
+| --- | --- | --- | --- |
+| vS at REL + 0.5 on `bl`'s 13 slow-end falls, paired (11 up in both) | +1.0 m/s or more | **+0.49 m/s** (5.28 → 5.81; higher on 9) | **refuted** |
+| turns below 4 m/s before a fall | 22 → 12–18 | 17 | held |
+| deep balance falls after the release | 21 → 15–21 | 19 (`s3:w6:crouch:left`, `s3:w9:compress:left` no longer fall after it) | held |
+| tall balance falls after the release | 11 ± 2 | 11 | held |
+| the turn, deep, paired | +0 to +4° by REL | H by 3.0: mean +0.1°, median 0 (3 up, 9 down); by 2.5: +0.4°, 0 (10 up, 6 down) | held at its floor |
+| the slow-end falls among the same rides; 8 or fewer read as "the body's drag matters" | — | **8 of 13** | the line is met by its letter; see below |
+
+### 7.3 The reading
+
+- **The 5 rides that left the slow-end group still fall by balance**, now before the board gets below 4 m/s
+  (`s1:w6:compress:left` at 3.42 s, `s1:w6:crouch:left` 3.12, `s3:w6:compress:right` 3.62, `s2:w6:crouch:right` 4.02,
+  `s3:w7:compress:right` 4.12). **All 13 still fall**, 0.08 s later (median; 8 later, 4 sooner, 1 the same).
+- **So the registered rule's line is met by its letter, but its reading does not follow.** Dry, he falls as often and at
+  about the same time. What the water on the body changes is how slow the board is when he goes over.
+- **The budget's term overstated the body's water.** It was 1.28 m/s of the first half second; dry, the board keeps 0.49 m/s
+  of it, and the body moves ahead of the board more instead (the rider's motion −1.02 m/s against −0.62; `out/dry.out` §3).
+  The drag acted on the body first, and the board felt part of it.
+- **The turn is unchanged.**
+- **So the water on the deep body is real and costs the board about 0.5 m/s in the half second after the release, but it
+  is not what tips him over. The lean is** (§4).
 
 ## 8. Prior attempts, and what is new here
 
@@ -299,7 +350,8 @@ DRY_SECTION
   falls happen, against the rows: 13° of roll 0.25 s ahead, always short of the roll-over.
 - **3.6p: the falls after the 1 s steer** (the run-on, "it climbs, loses its speed and rolls over with the rider at 2–5 m/s",
   read from the face's tilt and the along-deck force). **New:** on the 2 s turn the board does not climb; a full budget along
-  the track; the water on the deep body as the largest loss; the lean at the slow entry as the decider.
+  the track; the water on the deep body (the budget's largest term; dry, 0.5 m/s and no fall); the lean at the slow entry
+  as the decider.
 - **3.8f: the slow end on Medium, his way** (straight Compress rides rolling over at 1–3 m/s by 8 s, braced 0.27 s sooner).
   **New:** the same roll-over after a turn starts with the turn's lean still on (19° at the entry against 6° on the straight
   rides here), so it comes 0.38 s after the 4 m/s line (the straight rides here: 0.64 s).
@@ -317,7 +369,7 @@ DRY_SECTION
 | The lean is still on when the board slows (§4) | How the lean comes back after the release, and how fast the body follows it (the lean asked's pace, the body past the falling reference, the catch of 3.6p) | **The surfer track's** (the lean; rule 10: a plan may shape the lean) |
 | The ankle at its bound in the roll-over; the picture short of the roll-over by 13° at 0.25 s (§4.2, §4.5) | A picture of the slow board; the balance's design below 6 m/s (`plantFloor`) | The surfer track's (3.6a part 2's open question) |
 | The run-on after the release (38° in 0.5 s) leaves the board along the wave's foot (§3.1, §6) | The same lean return; and the route itself | The surfer track's (the return); **his** (the stick's route: a 2 s full stick with no top turn) |
-| The water on the deep body (40 % of the half second's loss; tall none) (§3.3) | The deep stance's body geometry (the parts' heights, the reaching hand) and the drag on a body part skimming the face | **The surfer track's** (the body) and **a question for the water-physics advisor** (is 100–300 N on a low hip or knee at 8 m/s in a 45–55° lean right?) |
+| The water on the deep body (40 % of the half second's loss in the budget; tall none; **dry, the board keeps 0.5 m/s and every fall stays**) (§3.3, §7) | The deep stance's body geometry (the parts' heights, the reaching hand) and the drag on a body part skimming the face. Not a fall lever | The surfer track's (the body) and **a question for the water-physics advisor** (is 100–300 N on a low hip or knee at 8 m/s in a 45–55° lean right?) |
 | The hull's pressure drag doubles as the board comes off its rail (§3.2) | The hull's planing drag as it slows and flattens | **A question for the water-physics advisor** (the wave track's) |
 | The slope gives nothing at the foot of the wave (§3.1) | Where the turn ends on the wave | His (the route); the bench's (the 2 s script reproduces his turn) |
 
@@ -326,14 +378,14 @@ DRY_SECTION
 - I looked at what happens after a long turn, like the one in your recording.
 - The board does not climb the wave. After a 2 s turn it is at the bottom of the wave, going along it. There the water is
   almost flat, so nothing pushes it.
-- It loses about 3 m/s in half a second. Most of that is the water on the surfer's body: in Compress and the tuck his low
-  body touches the water when he leans far. The board's own drag is most of the rest. Standing tall, the body does not touch
-  the water.
+- It loses about 3 m/s in half a second: the board's own drag, the water on his low body when he leans far (in Compress
+  and the tuck), and his body moving forward on the slowing board. Standing tall, the body does not touch the water.
 - He falls because he is still leaning when the board gets slow. At 4 m/s he still leans about 20° into the turn. A slow
   board cannot hold that lean, so he and the board roll over together.
 - When he gets slow standing nearly straight, he usually stays up (8 of 10 times).
 - After a 1 s turn the same waves almost never throw him: he is upright again before the board slows.
-- DRY_VICENTE
+- As a test only, I kept his body out of the water. The board kept a little more speed, but he fell just as often. So the
+  touching water is not why he falls. The lean is.
 - Nothing changed in the game you ride.
 
 ## 11. Predictions against results
@@ -351,10 +403,11 @@ DRY_SECTION
 | P-B3 | buoyancy the largest righting moment; the rider the tipping one | the hull's pressure −16.5 N·m against buoyancy −0.8; the rider +21.2 | buoyancy **refuted** |
 | P-B4 | ≥ 3 rides up ≥ 1 s below 4 m/s, entering flatter | 8 and 5 (most then fall to whitewater or the wave); all but one enter under 10° of bank | held |
 | P-C1 | the 1 s turn at H ≥ 60° on ≤ 3 deep turns; the slowing share rises with H; the 1 s turn's slow rides climb too | 0 deep turns; the balance falls rise with H (0 / 4 → 13 / 13), the slowing share does not; no climb on either bench | partly held |
-DRY_PRED
+| D-dry | vS at REL + 0.5 +1.0 m/s or more; below 4 m/s 12–18; deep falls 15–21; tall 9–13; turn +0 to +4°; the rule (8 or fewer slow-end falls) | +0.49 m/s; 17; 19; 11; +0.1° (median 0); 8 of 13, but all 13 still fall | **the speed refuted**; the counts held; the rule met by its letter, its reading not (§7.3) |
 
 **The prediction that failed most:** I expected the board to climb the face and gravity to take the speed, as 3.6p read on
-the 1 s turn. It sits at the flat foot of the wave instead, and the water on the deep body is the largest single loss.
+the 1 s turn. It sits at the flat foot of the wave instead. And the budget's largest term, the water on the deep body, cost
+the board only 0.5 m/s and no fall when I took it away (§7).
 
 ## 12. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
 
@@ -364,15 +417,15 @@ the 1 s turn. It sits at the flat foot of the wave instead, and the water on the
    speed at about 10 m/s: they turned less (3.8h)". Then add a 3.8h item:
    "3.8h: the slow end after a 2 s turn. (The bots' turns on the big waves, with the braced legs.)
    - The board does not climb. After a 2 s turn it is at the foot of the wave, going along it, where the face is almost flat.
-   - It loses about 3 m/s in the half second after you let go: 40 % to the water on the surfer's body (the low body touches
-     the water when it leans far; standing tall it does not), 31 % to the board's own drag, 19 % to the body moving ahead of
-     the slowing board.
+   - It loses about 3 m/s in the half second after you let go, to the board's own drag, to the water on the surfer's body
+     (the low body touches the water when it leans far; standing tall it does not) and to the body moving ahead of the
+     slowing board. With the body kept dry, as a test only, the board kept 0.5 m/s more and every fall stayed.
    - It falls because the lean is still on. At 4 m/s the body still leans about 19° into the turn, and the turn that held it
      stops. Board and body roll over together about 0.4 s later. Rides that reach 4 m/s nearly upright mostly stay up (8 of
      10).
    - On the same waves the 1 s turn falls after you let go 2 times in 32 deep turns, the 2 s turn 20 times."
 2. **In "What is open":** "the slow end after the turn" is measured (3.8h): its open parts are the lean's return after the
-   release, the deep body's water drag (DRY_OPEN) and a picture of the slow board.
+   release, the deep body's water drag (real but small: about 0.5 m/s, and not what tips him over) and a picture of the slow board.
 3. **If the coordinator wants it in the chain:** step 8's water forces could name the body's own water (`waterForces`: the
    parts' buoyancy and drag, and the reaching hand) as a force on the rider in deep leans.
 
@@ -382,7 +435,8 @@ the 1 s turn. It sits at the flat foot of the wave instead, and the water on the
    turn. Rule 5 asks Compress not to fall at "the lower speed of getting positioning in a wave"; this slow end comes after a
    turn, at the foot of the wave, with the lean still on. Whether his bar covers it is his reading.
 2. **Whether the deep body may touch the water in a deep lean** (the reaching hand is by design; the hips and legs dipping
-   are the body model's geometry). DRY_DECIDE
+   are the body model's geometry). D-dry shows it costs the board about 0.5 m/s and decides no fall, so it is a question of
+   how it looks and feels, not of the falls.
 3. His rulings still open (unchanged by this round): braced as a default, the ankle by height, the 0.25 s rule's reading,
    the damping's size.
 
@@ -395,11 +449,15 @@ the 1 s turn. It sits at the flat foot of the wave instead, and the water on the
 - **The 1 s turn's slow ends are few** (8 balance falls after slowing, 5 of them tall); its budget is read, not split further.
 - **The picture's error is read against the rows with the lean asked held**; the forward run does not include the
   commands' later corrections (the registered measure; 3.8g's read-out has the same limit).
-- **The probe was bundled, not type-checked** (`tsc -b` covers the src, not the docs folder; the rows' controls stand in).
+- **The probe is outside `tsc -b`** (it covers the src). Checked alone with the repo's options, the probe has no error of its
+  own; the run reports 34 errors in two src files that need the WebGPU types the src include brings (`out/tsc-probe.out`).
 - **The `b` row's rider water force is the last substep's** (the board's forces are the step's mean); the budget's residual
   (+0.02 m/s on the windows) bounds the effect.
 - **`SurfZoneSimulation.test.ts` and the other long suites were not run**; the src change is one guarded knob.
-- DRY_NOTDONE
+- **D-dry's knob also acts in the landing** (the rider is "upright" from the landing), so on four waves the stand itself
+  moved a little; a knob for the standing frames only would be cleaner. It was not rebuilt: the reading (all 13 still fall)
+  does not hang on those waves (one slow-end ride is on them).
+- **No D-dry on the 1 s turn,** and no full report for it (it is a diagnostic, not an arm).
 
 ## 15. Where everything is
 
@@ -407,13 +465,13 @@ the 1 s turn. It sits at the flat foot of the wave instead, and the water on the
   `9514542b`); this README; `turn-probe.ts`; `tools/` (`rows.py` the loader, `samerows.py`, `samelabels.py`, `budget.py` the
   budget and the closure, `split.py` the groups' budgets, `slow.py` B, `entry.py` the entry lean, `picture.py`, `route.py`
   C, `reach.py` the wave frame and the body's water per ride, `release.py`, `timeline.py`, `trace.py` one ride's trace,
-  `first.py`, `queue.py`, `read-all.sh`); `explore/` (`hbins.py`, `dip.py`, `mirror.py`, `groups.py`); `out/` (every
-  reader's output).
+  `dry.py` D-dry against `bl`, `samequick.py` the quick report's control, `first.py`, `queue.py`, `read-all.sh`);
+  `explore/` (`hbins.py`, `dip.py`, `mirror.py`, `groups.py`, `bound.py`); `out/` (every reader's output).
 - **The code:** `src/physics/wobbleKnobs.ts` (`bodyWater`), `src/physics/AttachedRider.ts` (`waterForces`: the guarded knob),
   `src/physics/bodyWater.test.ts`.
 - **The raw rows** (`<scratch>/38h/`, `<scratch>` =
   `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
-  `runs/bl`, `runs/b1`, `runs/dry`, `runs/bl-new` (`big_s{1,2,3}.jsonl`, `.log`, `rides.jsonl`, `report.md`), with links to
+  `runs/bl`, `runs/b1`, `runs/dry` (`big_s{1,2,3}.jsonl`, `.log`, `rides.jsonl`, `report.md`) and `runs/bl-new` (seed 1), with links to
   the reference runs (`braced-long38d`, `braced38a` and 3.8g's); `bin/` (`turn-probe.mjs` from `99d67d92`,
   `turn-probe-9514542b.mjs`, `stability-report.mjs`); `rep/` (the report's bundles from `9514542b`); `quick-off/` and
   `quick-off.out` (the switch-off quick report); `jobs-*.txt`, `queue-*.log`; `out/`.
