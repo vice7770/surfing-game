@@ -9,8 +9,9 @@
  *
  * Between about 4 and 8 m/s the hull's drag falls as the speed rises (the planing hump's back), so a still face holds no
  * speed there: the speed runs away from its equilibrium within seconds (measured, README §4.1). So the face's angle is a
- * slow loop on the speed: θ = θ₀ + K_P (v* − v̄) + K_I ∫(v* − v̄), v̄ the speed low-passed over 0.25 s (below the board's
- * 2 Hz pitch), K_P 4°/(m/s), K_I 1°/(m/s·s), rate-limited to LIMIT (2°/s); θ₀ the last speed's angle (fastest first). The board
+ * slow loop on the speed: θ = θ₀ + K_P (v* − v̄) + K_I ∫(v* − v̄), v̄ the speed low-passed over SMOOTH (1 s, well
+ * below the board's 1.5–2 Hz pitch), K_P 2.5°/(m/s), K_I 0.5°/(m/s·s), rate-limited to LIMIT (1°/s); (version 1, run at
+ * 19:40, had 0.25 s, 4°, 1° and 2°/s, and chattered in a 1.5 Hz limit cycle with the board's pitch: README §4.1); θ₀ the last speed's angle (fastest first). The board
  * is placed LEAD (1 m/s) faster than the target, since it slows on the flat start. The rider
  * reads the face's normal into his pitch reference, so the loop is kept slow and its θ is logged every frame (`th`,
  * `thR` its rate): rows with |θ̇| > 0.5°/s are left out of the means by the readers. Rows: every frame of
@@ -49,7 +50,10 @@ const STANCES = (process.env.STANCES ?? 'none,compress,crouch').split(',');
 const RAMP = Number(process.env.RAMP ?? 1.5);
 const READ = Number(process.env.READ ?? 5);
 const LEAD = Number(process.env.LEAD ?? 1);
-const LIMIT = Number(process.env.LIMIT ?? 2) / DEG;
+const LIMIT = Number(process.env.LIMIT ?? 1) / DEG;
+const SMOOTH = Number(process.env.SMOOTH ?? 1);
+const GAIN_P = Number(process.env.GAIN_P ?? 2.5) / DEG;
+const GAIN_I = Number(process.env.GAIN_I ?? 0.5) / DEG;
 const END = Number(process.env.END ?? 10);
 const KNOBS: Record<string, number> = {};
 for (const pair of (process.env.KNOBS ?? '').split(',').filter(Boolean)) {
@@ -124,8 +128,8 @@ function ride(stance: string, target: number, start: number): { fell: number | n
   let rate = 0;
   let smooth = target;
   let integral = 0;
-  const KP = 4 / DEG;
-  const KI = 1 / DEG;
+  const KP = GAIN_P;
+  const KI = GAIN_I;
   const ts: number[] = [];
   const vs: number[] = [];
   for (let n = 0; n < Math.round(END / STEP); n += 1) {
@@ -137,7 +141,7 @@ function ride(stance: string, target: number, start: number): { fell: number | n
     const v = board.velocity.length();
     last = v;
     // The face's angle for the next frame: the loop on the speed, faded in over the ramp, pivoted under the board.
-    smooth += (v - smooth) * (1 - Math.exp(-STEP / 0.25));
+    smooth += (v - smooth) * (1 - Math.exp(-STEP / SMOOTH));
     const error = target - smooth;
     if (t >= RAMP) integral += error * STEP;
     const x = Math.min(1, (t + STEP) / RAMP);

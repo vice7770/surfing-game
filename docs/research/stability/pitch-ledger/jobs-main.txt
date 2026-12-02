@@ -1,0 +1,11 @@
+# 3.8l: the glide bench (braced, dry), then one process per sea and seed, as 3.8j's amendment 1: on Big the 2 s (b2) and
+# the 1 s (b1) turns side by side, braced and dry; Medium his way held to 8 s (m8), braced and dry. Folders runs/<bench>/<arm>/.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?    or    glide|name|EXTRA|STANCES|SPEEDS|KNOBS
+glide|braced||||
+glide|dry|&deckHollow=dry|||
+.|b2/braced=@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/dry=&deckHollow=dry@1,5|1|big||||
+.|b2/braced=@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/dry=&deckHollow=dry@1,5|2|big||||
+.|b2/braced=@2,6;b2/dry=&deckHollow=dry@2,6;b1/braced=@1,5;b1/dry=&deckHollow=dry@1,5|3|big||||
+.|m8/braced=@1,8;m8/dry=&deckHollow=dry@1,8|1|medium|hisway,twin|||
+.|m8/braced=@1,8;m8/dry=&deckHollow=dry@1,8|2|medium|hisway,twin|||
+.|m8/braced=@1,8;m8/dry=&deckHollow=dry@1,8|3|medium|hisway,twin|||

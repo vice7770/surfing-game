@@ -1,6 +1,6 @@
 # 3.8l registration: the pitch ledger's datums and my predictions
 
-*The builder (Claude Opus 5.5), round 3.8l, 2026-12-02, written 19:39–19:50 UTC, before any Canyon row and before the
+*The builder (Claude Opus 5.5), round 3.8l, 2026-12-02, written 19:39–19:40 UTC, before any Canyon row and before the
 glide bench's registered runs. Branch `claude/pitch-ledger`; the instrument is `6ce4b66b` plus the weight-line datum
 (this commit).*
 
