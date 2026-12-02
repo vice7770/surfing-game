@@ -1,6 +1,6 @@
 # 3.8g: the edge keyed on the balance's own loop run forward
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-02 02:29 – 06:35 UTC (an interim hand-back at 02:58; resumed on the coordinator's word at 03:57) (times below are UTC). Branch `claude/edge-ahead`,
+*Builder: Claude Opus 5.5, high effort, 2026-12-02 02:29 – 06:31 UTC (an interim hand-back at 02:58; resumed on the coordinator's word at 03:57) (times below are UTC). Branch `claude/edge-ahead`,
 from the brief `2282a79f` (on `claude/roll-edge` `7ef99e1a`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (the
 levels' rule `a8afd762`, pushed before the read-out runs ended; the registration `ff742d8c`, before any arm's row;
 addendum 1 `1e8b0caf`, the chosen arm, before any long turn or full report was read).*
