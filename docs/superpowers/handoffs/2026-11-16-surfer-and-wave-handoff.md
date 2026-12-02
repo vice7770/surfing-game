@@ -17,7 +17,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **2026-12-02, about 09:29 UTC:** asked whether the surfer should stay up after a long full turn into the flat
      bottom of the wave, with no turn back up the face (3.8h's slow end after the turn), he chose **"Yes, he should"**.
      So this bar covers the slow end after a long turn too.
-   - **2026-12-02, about 14:10 UTC: "Physics decides."** 3.8i then found that after a long turn the board slows on the
+   - **2026-12-02, about 14:40 UTC: "Physics decides."** 3.8i then found that after a long turn the board slows on the
      flat bottom to 1–2 m/s and the pair rolls over even upright. Asked whether, when the board almost stops, physics
      should decide or he should stay up anyway, he chose **"Physics decides"**. So where the board crawls, where a real
      shortboard sinks under a standing surfer (below about 2–3 m/s), a fall is physics and allowed. The work keeps the board
@@ -444,7 +444,7 @@ Waterplane shift — **yes** (and it goes to **zero** once a 25.75 L board under
 ### TWO CALLS ONLY THE OWNER CAN MAKE
 
 1. **Does the board keep sinking below ≈3 m/s as physics says it must, or does it carry a rider slower than physics allows** so that the slow positioning they want is rideable? This is a game-design call dressed as a physics one.
-   - **Answered 2026-12-02, about 14:10 UTC: "Physics decides"** (rule 5's note). The board is not made to carry him where a
+   - **Answered 2026-12-02, about 14:40 UTC: "Physics decides"** (rule 5's note). The board is not made to carry him where a
      real one would sink.
 2. **Does `?hull=rail` become the default?** It is the only route to the measured buried-rail suction and to a curve that droops at large rail.
 
