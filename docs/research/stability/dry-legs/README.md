@@ -15,9 +15,10 @@ the first game process started (10:30:58).*
 - **The board keeps more speed.** On those rides vS half a second after the release is +0.82 m/s with `dry` (median, 11
   pairs; `on` +0.52); on every 2 s turn +0.51, every 1 s turn +0.23, and late in his-way Medium rides +0.7 to +1.3 m/s.
   The drier deck's skin friction gives about as much of it as the dry legs (§3.1, §3.3).
-- **Below about 4 m/s the legs get wet again, as the rule says.** The game's tail then sits 0.15–0.30 m deep (twice the
-  advisor's real board), so V/√(g·d_T) falls under 2.5 and the tail's air path shuts: open on 85–90 % of frames at 4–6 m/s,
-  73–79 % at 3.5–4 and 39–41 % below 3.5 on Big (§3.4).
+- **Below about 4 m/s the legs get wet again, as the rule says.** The slowing board's tail sinks (median 0.12–0.16 m at
+  4–5 m/s, 0.25 m below 3.5), so V/√(g·d_T) falls under 2.5 and the tail's air path shuts: open on 85–90 % of frames at
+  4–6 m/s, 73–79 % at 3.5–4 and 39–41 % below 3.5 on Big. The advisor's "floods only below about 2.5 m/s" held the tail at
+  0.1 m (§3.4).
 - **The turn is unchanged:** heading by tS 2.5 on the 1 s turn, Compress +0.09° (paired median, 23 pairs); by 3.0 on the
   2 s turn, the deep stances −0.15° (31 pairs) (§3).
 - **The falls barely move.** 12 of braced's 13 slow-end falls still fall by balance, a median 0.2 s later. On the 1 s turn
@@ -57,10 +58,12 @@ The advisor's numbers: 2.5 (the transom bar) and the kept 1.5, 2.3 and 0.6. My r
 the deepest strip's; only with the flow nose first; "from the tail forward to the entry" needs no test of its own (the
 entry is the first station from the nose with a rail under); the seal clock runs from the entry, as asked.
 
-**No registered form was changed.** The code showed one thing about the advisor's numbers: the game's slow board sits
-nose-higher than a real one, so its tail is deeper (median 0.15–0.26 m at 3.5–5 m/s, where the advisor's Savitsky estimate
-was 0.10–0.13 m) and the bar binds from about 4.5 m/s down rather than 2.5 (§3.4). That is the advisor's rule on the game's
-own trim, not a reason to change the rule; the trim is advisor-drag §2's open question.
+**No registered form was changed.** The runs showed one thing about the advisor's numbers: as the board slows its tail
+sinks (median 0.07–0.10 m at 5–6 m/s, about the advisor's Savitsky estimate of 0.10–0.13 m at 5.5–6 m/s; 0.12–0.16 m at
+4–5 m/s; 0.25 m below 3.5 m/s), so the bar binds from about 4.5 m/s down, not 2.5: the advisor's figure held the tail at
+0.1 m (§3.4). That is the advisor's rule on the game's own trim, not a reason to change the rule; the trim's level is
+advisor-drag §2's open question. (The registration's flat-water exploration had read the tail about twice as deep; on the
+wave it is not.)
 
 `?deckHollow=on` and the switch off are unchanged to the bit (§6). Off by default; `main.ts` pins `deckHollow` off online.
 
@@ -324,8 +327,8 @@ B1 fall at the same times as the report's: 2.62–2.88 s on these five; the prob
   tail's path.
 - **New here:** the tail's air path, so the slow, nose-high, nearly level board is vented; the legs' wet share and the
   deck's share in the hollow measured on the benches; `on` and `dry` on the same water as braced; the speed split between
-  the deck and the legs (about half each); the game's tail depth as the board slows (about twice a real board's), which
-  puts the bar near 4.5 m/s; and the dry deck's own effect on the roll at the release (two tuck rides).
+  the deck and the legs (about half each); the tail's depth as the board slows, which puts the bar near 4.5 m/s rather than
+  the advisor's 2.5; and the dry deck's own effect on the roll at the release (the edge falls on two waves).
 
 ## 8. For Vicente
 
