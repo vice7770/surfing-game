@@ -1,0 +1,20 @@
+S turn 2.0-3.0   v 9-12 n  507 roll   25 attack   6.7 | Savitsky tau(LCG .615/.50)  3.8/ 4.3 | N/W 1.09 Fp    95 N  Ffr   55 | Fp / (N tan tau_Sav.615) 1.72 | implied LCG 0.21 m | wet 0.24
+S turn 2.0-3.0   v 8-9 n  230 roll   38 attack   8.5 | Savitsky tau(LCG .615/.50)  4.4/ 5.0 | N/W 1.06 Fp   110 N  Ffr   42 | Fp / (N tan tau_Sav.615) 1.71 | implied LCG 0.20 m | wet 0.23
+S turn 2.0-3.0   v 7-8 n   52 roll   15 attack   9.0 | Savitsky tau(LCG .615/.50)  4.2/ 4.9 | N/W 0.81 Fp    52 N  Ffr   33 | Fp / (N tan tau_Sav.615) 1.16 | implied LCG 0.20 m | wet 0.25
+S REL..+0.5      v 9-12 n   69 roll   37 attack   7.1 | Savitsky tau(LCG .615/.50)  3.6/ 4.1 | N/W 1.07 Fp    97 N  Ffr   48 | Fp / (N tan tau_Sav.615) 1.75 | implied LCG 0.20 m | wet 0.20
+S REL..+0.5      v 8-9 n   69 roll   45 attack  10.0 | Savitsky tau(LCG .615/.50)  5.2/ 5.9 | N/W 1.18 Fp   129 N  Ffr   42 | Fp / (N tan tau_Sav.615) 1.59 | implied LCG 0.20 m | wet 0.23
+S REL..+0.5      v 7-8 n   56 roll   45 attack  10.7 | Savitsky tau(LCG .615/.50)  7.2/ 8.3 | N/W 1.36 Fp   135 N  Ffr   49 | Fp / (N tan tau_Sav.615) 1.13 | implied LCG 0.30 m | wet 0.32
+S REL..+0.5      v 6-7 n   57 roll   32 attack  12.5 | Savitsky tau(LCG .615/.50)  8.4/ 9.9 | N/W 1.28 Fp   172 N  Ffr   46 | Fp / (N tan tau_Sav.615) 1.26 | implied LCG 0.36 m | wet 0.39
+S REL..+0.5      v 5-6 n   52 roll   25 attack  13.9 | Savitsky tau(LCG .615/.50)  8.7/10.7 | N/W 1.13 Fp   217 N  Ffr   35 | Fp / (N tan tau_Sav.615) 1.71 | implied LCG 0.37 m | wet 0.36
+S REL..+0.5      v 4-5 n   33 roll   25 attack  17.6 | Savitsky tau(LCG .615/.50)  8.3/11.3 | N/W 0.76 Fp   164 N  Ffr   20 | Fp / (N tan tau_Sav.615) 1.77 | implied LCG 0.27 m | wet 0.35
+S REL..+0.5      v 3-4 n   11 roll   34 attack  20.7 | Savitsky tau(LCG .615/.50)  7.8/11.3 | N/W 0.67 Fp   155 N  Ffr   15 | Fp / (N tan tau_Sav.615) 2.12 | implied LCG 0.27 m | wet 0.36
+S REL+0.5..+1.0  v 8-9 n    9 roll   28 attack  10.8 | Savitsky tau(LCG .615/.50)  6.9/ 7.9 | N/W 1.60 Fp   203 N  Ffr   60 | Fp / (N tan tau_Sav.615) 1.42 | implied LCG 0.28 m | wet 0.32
+S REL+0.5..+1.0  v 7-8 n   15 roll   14 attack  10.3 | Savitsky tau(LCG .615/.50)  5.8/ 6.7 | N/W 1.07 Fp   147 N  Ffr   45 | Fp / (N tan tau_Sav.615) 1.80 | implied LCG 0.23 m | wet 0.30
+S REL+0.5..+1.0  v 6-7 n   38 roll   18 attack  13.2 | Savitsky tau(LCG .615/.50)  6.3/ 7.5 | N/W 0.88 Fp   117 N  Ffr   37 | Fp / (N tan tau_Sav.615) 1.74 | implied LCG 0.20 m | wet 0.40
+S REL+0.5..+1.0  v 5-6 n   26 roll    9 attack  16.6 | Savitsky tau(LCG .615/.50)  8.9/10.9 | N/W 1.02 Fp   193 N  Ffr   26 | Fp / (N tan tau_Sav.615) 1.52 | implied LCG 0.27 m | wet 0.40
+S REL+0.5..+1.0  v 4-5 n   64 roll    9 attack  17.6 | Savitsky tau(LCG .615/.50)  9.0/11.6 | N/W 0.89 Fp   193 N  Ffr   23 | Fp / (N tan tau_Sav.615) 1.79 | implied LCG 0.32 m | wet 0.40
+S REL+0.5..+1.0  v 3-4 n   43 roll   27 attack  22.5 | Savitsky tau(LCG .615/.50)  8.3/12.1 | N/W 0.72 Fp   192 N  Ffr   13 | Fp / (N tan tau_Sav.615) 2.50 | implied LCG 0.27 m | wet 0.36
+K turn 2.0-3.0   v 9-12 n  758 roll   17 attack   5.7 | Savitsky tau(LCG .615/.50)  3.2/ 3.6 | N/W 0.99 Fp    64 N  Ffr   56 | Fp / (N tan tau_Sav.615) 1.60 | implied LCG 0.23 m | wet 0.25
+K turn 2.0-3.0   v 8-9 n  117 roll   27 attack   7.8 | Savitsky tau(LCG .615/.50)  4.5/ 5.2 | N/W 1.07 Fp    91 N  Ffr   45 | Fp / (N tan tau_Sav.615) 1.63 | implied LCG 0.21 m | wet 0.26
+K turn 2.0-3.0   v 7-8 n   28 roll    5 attack   7.0 | Savitsky tau(LCG .615/.50)  3.9/ 4.5 | N/W 0.69 Fp    27 N  Ffr   28 | Fp / (N tan tau_Sav.615) 0.81 | implied LCG 0.20 m | wet 0.27
+K REL..+0.5      v 9-12 n  216 roll   17 attack   6.2 | Savitsky tau(LCG .615/.50)  3.2/ 3.7 | N/W 0.95 Fp    69 N  Ffr   51 | Fp / (N tan tau_Sav.615) 1.75 | implied LCG 0.20 m | wet 0.23
