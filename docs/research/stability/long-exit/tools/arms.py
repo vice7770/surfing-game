@@ -88,7 +88,10 @@ def per_ride(run):
             r['aSat'] = [fr.get('aSat', 0) for fr in win]
             r['twSat'] = [1 if ('kRaw' in fr and 'kLimT' in fr and fr['kRaw'] and abs(fr['kRaw'][1]) > fr['kLimT'] + 1e-6) else 0 for fr in win]
             r['bank0'] = side * near(s, REL)['bank']
-            r['vS0'] = near(s, REL)['vS']
+            # The state on the last frame before the release (an exit-only arm is identical there by construction).
+            pre = [fr for fr in s if fr['tS'] < REL - 1e-9]
+            r['vS0'] = pre[-1]['vS'] if pre else None
+            r['bankPre'] = side * pre[-1]['bank'] if pre else None
             # Amendment 1: the water on the body (b row) and the load point (v2's w row), REL to REL + 0.5.
             along, size = [], []
             lp, fs = [], []
@@ -140,6 +143,13 @@ def table(ref, arm, label, ref_label):
                 print(f'      {k}: ref fell {ref[k]["fell"]:.2f} | arm: {st_}{sl}')
             for k in new:
                 print(f'      new: {k}: balance fall at {A[k]["fell"]:.2f}, below 4 from {A[k]["entry"]:.2f} at |bank| {A[k]["entryBank"]:.1f}')
+        # Every balance fall after REL: the reference's that the arm keeps up (or turns into another fate), and the arm's new ones.
+        gone = sorted(k for k, r in R.items() if r['balAfter'] and not (k in A and A[k]['balAfter']))
+        came = sorted(k for k, r in A.items() if r['balAfter'] and not (k in R and R[k]['balAfter']))
+        if gone or came:
+            fate = lambda r: 'not up at REL' if not r['up'] else (f'{r["cause"]} fall at {r["fell"]:.2f}' if r['fell'] else 'lasts')
+            print(f'    balance falls after REL the arm no longer has: {len(gone)} ' + '; '.join(f'{k} ({fate(A[k]) if k in A else "missing"})' for k in gone)
+                  + f' | new: {len(came)} ' + '; '.join(f'{k} at {A[k]["fell"]:.2f} (ref {fate(R[k]) if k in R else "missing"})' for k in came))
         # The lean at the entry: every ride that enters, and the slow-end falls alone.
         ent = [r['entryBank'] for r in upA if r.get('entry') is not None]
         entS = [r['entryBank'] for r in upA if r.get('slowFall')]
@@ -157,10 +167,15 @@ def table(ref, arm, label, ref_label):
               f'arm less ref median {med(dv):+.2f} m/s (n {len(dv)}, higher on {sum(d > 0 for d in dv)});')
         print(f'      the run-on H(REL+0.5) - H(REL) {med([ro(A[k]) for k in br]):.1f} vs {med([ro(R[k]) for k in br]):.1f} deg, less ref median {med(drun):+.1f} (n {len(drun)}, more on {sum(d > 0 for d in drun)});'
               f' H by REL less ref median {med(dh0):+.2f}, max |d| {max([abs(d) for d in dh0], default=float("nan")):.2f} deg')
-        dv0 = [A[k]['vS0'] - R[k]['vS0'] for k in both]
-        db0 = [A[k]['bank0'] - R[k]['bank0'] for k in both]
+        dv0 = [A[k]['vS0'] - R[k]['vS0'] for k in both if A[k]['vS0'] is not None and R[k]['vS0'] is not None]
+        db0 = [A[k]['bankPre'] - R[k]['bankPre'] for k in both if A[k]['bankPre'] is not None and R[k]['bankPre'] is not None]
         if any(abs(x) > 1e-9 for x in dv0 + db0):
-            print(f'      the state at REL differs (the arm acts before it): vS less ref median {med(dv0):+.2f} m/s, bank toward the steer less ref median {med(db0):+.1f} deg')
+            print(f'      the state on the last frame before REL differs (the arm acts before the release): vS less ref median {med(dv0):+.2f} m/s, '
+                  f'bank toward the steer less ref median {med(db0):+.1f} deg (n {len(dv0)})')
+        # The reference's slow-end falls: their fall time in the arm against the reference's (later = longer up).
+        dt = [A[k]['fell'] - R[k]['fell'] for k in S_here if k in A and A[k]['up'] and A[k]['balAfter'] and R[k]['fell'] is not None]
+        if dt:
+            print(f'      the ref\'s S rides still falling: fall time less the ref\'s median {med(dt):+.2f} s (later on {sum(d > 0.009 for d in dt)}, sooner on {sum(d < -0.009 for d in dt)})')
         fa = [x for r in upA for x in r['frwAlong']]
         fz = [x for r in upA for x in r['frwSize']]
         ra = [x for r in R.values() if r['up'] for x in r['frwAlong']]

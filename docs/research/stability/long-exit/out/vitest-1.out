@@ -1,0 +1,10 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/long-exit
+
+
+ Test Files  10 passed (10)
+      Tests  100 passed (100)
+   Start at  09:47:15
+   Duration  11.17s (tests 74%, transform 19%, import 7%)
+
+./node_modules/.bin/vitest run src/physics/exitKnobs.test.ts           39.45s user 1.15s system 357% cpu 11.359 total

@@ -1,0 +1,4 @@
+compress: n 16; offset cpZ - fMid median +4.3 cm (q10 +1.0, q90 +17.0); fHalf 0.315 m; trims: none 2, at +-1 3, median -0.68
+crouch: n 17; offset cpZ - fMid median +3.7 cm (q10 -0.4, q90 +12.3); fHalf 0.315 m; trims: none 2, at +-1 4, median -0.59
+none: n 15; offset cpZ - fMid median +8.1 cm (q10 -5.3, q90 +13.6); fHalf 0.315 m; trims: none 0, at +-1 11, median -1.00
+44 rides with a trim written to /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38i/out/centre-trims-check.json

@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/long-exit
+
+
+ Test Files  6 passed (6)
+      Tests  79 passed (79)
+   Start at  10:02:20
+   Duration  7.33s (tests 67%, transform 25%, import 8%)
+
