@@ -541,6 +541,8 @@ Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced le
      board's speed through the water drops below 4 m/s (median 0.48 s before the fall) and 10 below 3 m/s, the planing
      drop. Braced-long: 12 of 21 and 11 of 21. The speed is about 8 m/s at the release in falls and in rides that last;
      the rides that last still have 7–9 m/s 1.5 s later. Left and right turns alike (braced-long 10 of 15 and 11 of 18).
+     *Corrected by 3.8h (`claude/after-turn` README §8 and §16.2 item 8): the rides that keep their speed were faster at
+     the release (vS 10.0 against 8.1 m/s) because they turned less; "about 8 m/s" compared the falls with all the rest.*
    - **On the 1 s bench the late falls come at speed:** 9–11 m/s a quarter second before the fall (braced, A-H,
      E-H-keep).
    - **So two kinds of late fall.** After a 1 s turn, the board goes over at speed from the edge, and acting ahead helps.
