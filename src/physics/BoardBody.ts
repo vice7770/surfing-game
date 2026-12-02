@@ -4,7 +4,7 @@ import type { BoardContactBody } from './DetachedSurfer';
 import { RAIL_BAND, buildBoardShape, type BoardShape } from './boardShape';
 import { THRUSTER, createFinForce, finForce, type FinSpec } from './finForces';
 import { hollowWetShare, railDepth, transomDry } from './deckHollow';
-import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, submergedShare, wettedShare, type WorldPatch } from './hullForces';
+import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, submergedShare, wettedShare, type PatchForce, type WorldPatch } from './hullForces';
 import { bankLedger } from './bankLedger';
 import { WOBBLE } from './wobbleKnobs';
 import { solveLinear } from './legSpring';
@@ -391,6 +391,62 @@ export class BoardBody implements BoardContactBody {
   readonly roll = {
     buoyancy: 0, pressure: 0, addedMass: 0, radiation: 0, friction: 0, bed: 0, fins: 0, rails: 0, froth: 0, suction: 0, gyro: 0, rider: 0, total: 0,
   };
+  /**
+   * **The pitch ledger (step 3.8l, a measurement tool and not part of the sim): who PITCHES the board, per source, in
+   * N·m, and where along the board each load acts.** The roll ledger's sibling one axis over
+   * (`docs/research/stability/pitch-ledger/README.md`).
+   *
+   * **The datum.** Each moment is a mean over the latest step, N·m, about **the board's own lateral axis through its
+   * centre of mass**, taken as the world vector `−(rotation[0], rotation[3], rotation[6])` (board −x) at the substep that
+   * books it. **Positive lifts the nose** (board +z toward board +y): the axis is `forward × up`. As the roll ledger's,
+   * the axis is the instantaneous one, so projecting every source and the board's own angular impulse on it is exact.
+   *
+   * - The water's entries (`buoyancy` … `gyro`) are booked at the same sites and with the same split as the roll
+   *   ledger's: the explicit totals at assembly, the implicit pressure, radiation and added mass in the settle loop,
+   *   the foils' implicit halves in `settleFoils`, ruling 3's wall push and `plateWall` at their own sites, the bed
+   *   outside the solve. `total` is the board's own `I·Δω` on the axis.
+   * - `rider` is the residual, `total` less every water entry and the gyroscopic term, exactly as the roll ledger's.
+   * - `feet` is **measured, not a residual**: `−arm × J` of the rider's own contact impulse `J` (`AttachedRider.finish`),
+   *   the push along the line of force through the body's centre of mass, which meets the deck at the feet's centre of
+   *   pressure. `hip` is the pitch hip's couple on the board (`StandingBody.hip`). `couples = rider − feet − hip` is what
+   *   is left: the swing's, the twist's, the hand's and the yaw coupling's moments about this axis, and the solve-apart
+   *   substeps' difference. It is the board-alone view's closure.
+   *
+   * `centres` are means over the step, each weighted by its own load: along the board **from the tail**, m (the board
+   * frame's z + length / 2), the pressure's and the buoyancy's normal loads along the board's up (N), the feet's normal
+   * load and shear (N, the board's up and forward), the wetted bottom area (m²), the strip wetted length
+   * (`wettedLength`, m) and the wetted span's ends, the pressure-weighted local attack of the wetted bottom (deg: each
+   * patch's own flow angle into its own face, `asin(v_rel·n/|v_rel|)`), and the rider's centre of mass and stance point.
+   *
+   * Only filled while `pitchLedger` is on, so the default game pays one branch per substep and nothing else; read by
+   * nothing in the game (`pitchLedger.test.ts`).
+   */
+  static pitchLedger = false;
+  readonly pitch = {
+    buoyancy: 0, pressure: 0, addedMass: 0, radiation: 0, friction: 0, bed: 0, fins: 0, rails: 0, froth: 0, suction: 0, gyro: 0, rider: 0, total: 0,
+    feet: 0, hip: 0, couples: 0,
+  };
+  readonly pitchCentres = {
+    /** The pressure's normal load along the board's up (N, explicit + implicit) and its centre from the tail (m). */
+    lift: 0, liftAt: 0,
+    /** The buoyancy's load along the board's up (N) and its centre (m). */
+    buoy: 0, buoyAt: 0,
+    /** The feet's normal load (N), its centre of pressure (m), their shear along the board's forward (N). */
+    feet: 0, feetAt: 0, shear: 0,
+    /** The rider's centre of mass and stance point along the board (m), the step's mean while standing. */
+    body: 0, base: 0, standing: 0,
+    /** Wetted bottom area (m²), the strip wetted length (m) and the wetted span's aft and fore ends (m). */
+    wetArea: 0, wetLength: 0, wetAft: 0, wetFore: 0,
+    /** The pressure-weighted local attack of the wetted bottom (deg). */
+    attack: 0,
+    /** Substeps whose rider was solved apart (`pushBoard`, `pushCapped`). */
+    apart: 0,
+  };
+  /** Accumulators for `pitchCentres`, reset each step. */
+  private readonly pitchSums = new Float64Array(18);
+  /** The board frame's z of the tail, m, and of the composite centre of mass (for `pitchCentres`). */
+  private readonly tailZ: number;
+  private readonly massZ: number;
   /** Hull volume under water and wetted bottom area at the latest substep. */
   submergedVolume = 0;
   wettedArea = 0;
@@ -595,6 +651,8 @@ export class BoardBody implements BoardContactBody {
     center.y /= this.mass;
     center.z /= this.mass;
     this.boardOffset = { x: board.x - center.x, y: board.y - center.y, z: board.z - center.z };
+    this.tailZ = -shape.length / 2;
+    this.massZ = center.z;
     // Parallel axis: the board's own tensor, moved to the composite centre, plus the payload points.
     const inertia = [...shape.inertia];
     const addPoint = (mass: number, r: Vec) => {
@@ -889,6 +947,11 @@ export class BoardBody implements BoardContactBody {
     for (const force of Object.values(this.forces)) force.set(0, 0, 0);
     if (BoardBody.yawLedger) for (const key of Object.keys(this.yaw) as (keyof BoardBody['yaw'])[]) this.yaw[key] = 0;
     if (BoardBody.rollLedger) for (const key of Object.keys(this.roll) as (keyof BoardBody['roll'])[]) this.roll[key] = 0;
+    if (BoardBody.pitchLedger) {
+      for (const key of Object.keys(this.pitch) as (keyof BoardBody['pitch'])[]) this.pitch[key] = 0;
+      this.pitchSums.fill(0);
+      this.pitchCentres.apart = 0;
+    }
     if (bankLedger.on) bankLedger.begin();
     this.rider?.beginStep();
     this.substepsTaken = 0;
@@ -914,6 +977,7 @@ export class BoardBody implements BoardContactBody {
       q.rider = q.total - (q.buoyancy + q.pressure + q.addedMass + q.radiation + q.friction + q.bed + q.fins + q.rails + q.froth + q.suction + q.gyro);
       for (const key of Object.keys(q) as (keyof BoardBody['roll'])[]) q[key] *= inverseDt;
     }
+    if (BoardBody.pitchLedger) this.closePitch(inverseDt);
     if (bankLedger.on) bankLedger.close(dt);
     this.rider?.endStep(dt, water, this);
     for (let k = 0; k < this.count; k += 1) {
@@ -1101,6 +1165,11 @@ export class BoardBody implements BoardContactBody {
         if (fin) this.roll.fins += about;
         else this.roll.rails += about;
       }
+      if (BoardBody.pitchLedger) {
+        const about = impulse * this.pitchOf(cx, cy, cz);
+        if (fin) this.pitch.fins += about;
+        else this.pitch.rails += about;
+      }
       this.foilReaction[k * 3] += impulse * nx;
       this.foilReaction[k * 3 + 1] += impulse * ny;
       this.foilReaction[k * 3 + 2] += impulse * nz;
@@ -1157,6 +1226,100 @@ export class BoardBody implements BoardContactBody {
    */
   private rollOf(tx: number, ty: number, tz: number): number {
     return tx * this.rotation[2] + ty * this.rotation[5] + tz * this.rotation[8];
+  }
+
+  /**
+   * A world torque (or angular impulse) resolved about the board's own lateral axis — the pitch ledger's datum
+   * (`pitch`): board frame −x in the world, `−(rotation[0], rotation[3], rotation[6])`, positive lifting the nose.
+   * Public so the rider can book its own share (`AttachedRider.finish`); it reads, never writes.
+   */
+  pitchOf(tx: number, ty: number, tz: number): number {
+    return -(tx * this.rotation[0] + ty * this.rotation[3] + tz * this.rotation[6]);
+  }
+
+  /** Step 3.8l: a world point's place along the board, the board frame's z (m), read-only (`toLocal`'s z without its scratch). */
+  alongOf(world: Readonly<Vec>): number {
+    const r = this.rotation;
+    return (world.x - this.position.x) * r[2] + (world.y - this.position.y) * r[5] + (world.z - this.position.z) * r[8] + this.shape.centerOfMass.z;
+  }
+
+  /** Step 3.8l: one patch's explicit loads and places into `pitchCentres` (read-only; `patchForce`'s output as it is). */
+  private pitchPatch(k: number, h: number, relative: Vec, force: PatchForce): void {
+    const r = this.rotation;
+    const ux = r[1];
+    const uy = r[4];
+    const uz = r[7];
+    const sums = this.pitchSums;
+    const at = this.alongBoard[k] - this.tailZ;
+    const p = force.pressure;
+    const lift = p.x * ux + p.y * uy + p.z * uz;
+    sums[0] += h * lift;
+    sums[1] += h * lift * at;
+    const b = force.buoyancy;
+    const buoy = b.x * ux + b.y * uy + b.z * uz;
+    if (buoy !== 0) {
+      const c = this.centerOfMass;
+      const bp = force.buoyancyPoint;
+      const along = (bp.x - c.x) * r[2] + (bp.y - c.y) * r[5] + (bp.z - c.z) * r[8] + this.massZ - this.tailZ;
+      sums[2] += h * buoy;
+      sums[3] += h * buoy * along;
+    }
+    if (lift > 0) {
+      const nx = this.normal[k * 3];
+      const ny = this.normal[k * 3 + 1];
+      const nz = this.normal[k * 3 + 2];
+      const speed = Math.sqrt(relative.x * relative.x + relative.y * relative.y + relative.z * relative.z);
+      if (speed > 0) {
+        const into = Math.max(-1, Math.min(1, (relative.x * nx + relative.y * ny + relative.z * nz) / speed));
+        sums[14] += h * lift * Math.asin(into);
+        sums[15] += h * lift;
+      }
+    }
+  }
+
+  /**
+   * Step 3.8l: the rider's own share of the pitch ledger, booked by `AttachedRider.finish` after the solve: the moment
+   * of its contact impulse on the board (`−arm × J`, N·m·s on the ledger's axis), the pitch hip's couple (N·m·s), and
+   * the feet's normal and shear impulses (N·s along the board's up and forward) with the centre of pressure, the body's
+   * centre of mass and the stance point, each along the board in the board frame (z, m). Read-only.
+   */
+  bookPitchRider(feet: number, hip: number, normal: number, shear: number, cop: number, body: number, base: number, h: number, apart: boolean): void {
+    this.pitch.feet += feet;
+    this.pitch.hip += hip;
+    const sums = this.pitchSums;
+    sums[4] += normal;
+    sums[5] += normal * (cop - this.tailZ);
+    sums[6] += shear;
+    sums[7] += h * (body - this.tailZ);
+    sums[8] += h * (base - this.tailZ);
+    sums[9] += h;
+    if (apart) this.pitchCentres.apart += 1;
+  }
+
+  /** Step 3.8l: the step closes: the ledger's entries become means over it, the centres load-weighted means. */
+  private closePitch(inverseDt: number): void {
+    const q = this.pitch;
+    q.rider = q.total - (q.buoyancy + q.pressure + q.addedMass + q.radiation + q.friction + q.bed + q.fins + q.rails + q.froth + q.suction + q.gyro);
+    q.couples = q.rider - q.feet - q.hip;
+    for (const key of Object.keys(q) as (keyof BoardBody['pitch'])[]) q[key] *= inverseDt;
+    const s = this.pitchSums;
+    const c = this.pitchCentres;
+    const ratio = (a: number, b: number) => (b !== 0 ? a / b : Number.NaN);
+    c.lift = s[0] * inverseDt;
+    c.liftAt = ratio(s[1], s[0]);
+    c.buoy = s[2] * inverseDt;
+    c.buoyAt = ratio(s[3], s[2]);
+    c.feet = s[4] * inverseDt;
+    c.feetAt = ratio(s[5], s[4]);
+    c.shear = s[6] * inverseDt;
+    c.body = ratio(s[7], s[9]);
+    c.base = ratio(s[8], s[9]);
+    c.standing = s[9] * inverseDt;
+    c.wetArea = s[10] * inverseDt;
+    c.wetLength = s[11] * inverseDt;
+    c.wetAft = ratio(s[12], s[16]);
+    c.wetFore = ratio(s[13], s[16]);
+    c.attack = (ratio(s[14], s[15]) * 180) / Math.PI;
   }
 
   private substep(h: number, water: SurfWater): void {
@@ -1269,6 +1432,7 @@ export class BoardBody implements BoardContactBody {
       totals.bty += bz * b.x - bx * b.z;
       totals.btz += bx * b.y - by * b.x;
       const p = force.pressure;
+      if (BoardBody.pitchLedger) this.pitchPatch(k, h, relative, force);
       totals.px += p.x;
       totals.py += p.y;
       totals.pz += p.z;
@@ -1447,6 +1611,7 @@ export class BoardBody implements BoardContactBody {
         waterTz += push * cz;
         // Ruling 3's wall push is the one `waterT` entry with no settle-loop twin, so the roll ledger books it here.
         if (BoardBody.rollLedger) this.roll.addedMass += push * this.rollOf(cx, cy, cz);
+        if (BoardBody.pitchLedger) this.pitch.addedMass += push * this.pitchOf(cx, cy, cz);
         // Step 3.6c: the closed yaw ledger books it here as well (`yawLedgerClosed`).
         if (BoardBody.yawLedger && BoardBody.yawLedgerClosed) {
           this.yaw.addedMass += push * cy;
@@ -1465,6 +1630,16 @@ export class BoardBody implements BoardContactBody {
     }
     this.submergedVolume = submerged;
     this.wettedArea = wetted;
+    if (BoardBody.pitchLedger) {
+      const sums = this.pitchSums;
+      sums[10] += h * wetted;
+      sums[11] += h * wettedLength;
+      if (wetMax >= wetMin) {
+        sums[12] += h * (wetMin - this.stationLength / 2 - this.tailZ);
+        sums[13] += h * (wetMax + this.stationLength / 2 - this.tailZ);
+        sums[16] += h;
+      }
+    }
     this.plateInertia(system);
     if (this.wallAny) {
       waterX += this.plateWall[0];
@@ -1474,6 +1649,7 @@ export class BoardBody implements BoardContactBody {
       waterTy += this.plateWall[4];
       waterTz += this.plateWall[5];
       if (BoardBody.rollLedger) this.roll.addedMass += this.rollOf(this.plateWall[3], this.plateWall[4], this.plateWall[5]);
+      if (BoardBody.pitchLedger) this.pitch.addedMass += this.pitchOf(this.plateWall[3], this.plateWall[4], this.plateWall[5]);
       // Step 3.6c: the closed yaw ledger books it here as well (`yawLedgerClosed`).
       if (BoardBody.yawLedger && BoardBody.yawLedgerClosed) {
         this.yaw.addedMass += this.plateWall[4];
@@ -1547,6 +1723,20 @@ export class BoardBody implements BoardContactBody {
       // here: a bare board heeled 20° in still water books `rider` = **0.086 N·m on a total of 0.463** with `waterT`
       // in, and **0.0000 on 0.463** with it out (step 3.3h's positive control, `rollLedger.test.ts`). The two `waterT`
       // entries that have no settle twin — ruling 3's wall push and `plateWall` — are booked at their own sites above.
+    }
+    if (BoardBody.pitchLedger) {
+      // Step 3.8l, the pitch ledger: the roll ledger's explicit entries on the board's lateral axis, `waterT` left out
+      // for the same reason (its settle twin carries it).
+      const q = this.pitch;
+      q.buoyancy += h * this.pitchOf(totals.btx, totals.bty, totals.btz);
+      q.pressure += h * this.pitchOf(totals.ptx, totals.pty, totals.ptz);
+      q.friction += h * this.pitchOf(totals.ftx, totals.fty, totals.ftz);
+      q.fins += h * this.pitchOf(ft[3], ft[4], ft[5]);
+      q.rails += h * this.pitchOf(ft[9], ft[10], ft[11]);
+      q.froth += h * this.pitchOf(frothTx, frothTy, frothTz);
+      q.gyro -= h * this.pitchOf(gyro[0], gyro[1], gyro[2]);
+      // The bank ledger's pair attribution about the same axis (`bankLedger.pitch`), read in `coupleStanding`.
+      if (bankLedger.on && bankLedger.pitch) bankLedger.setPitchAxis(-this.rotation[0], -this.rotation[3], -this.rotation[6]);
     }
     for (let i = 0; i < 3; i += 1) {
       system[i * 6 + i] += this.mass;
@@ -1668,6 +1858,15 @@ export class BoardBody implements BoardContactBody {
         this.roll.radiation += radiated * this.rollOf(sx, sy, sz);
         this.roll.addedMass += inertia * this.rollOf(sx, sy, sz);
       }
+      if (BoardBody.pitchLedger) {
+        this.pitch.pressure += pressure * this.pitchOf(cx, cy, cz);
+        this.pitch.radiation += radiated * this.pitchOf(sx, sy, sz);
+        this.pitch.addedMass += inertia * this.pitchOf(sx, sy, sz);
+        // The implicit pressure's normal load and its place, into the pressure's centre (`pitchCentres.lift`).
+        const lift = pressure * (nx * this.rotation[1] + ny * this.rotation[4] + nz * this.rotation[7]);
+        this.pitchSums[0] += lift;
+        this.pitchSums[1] += lift * (this.alongBoard[k] - this.tailZ);
+      }
       this.reaction[k * 3] += pressure * nx + water * ux;
       this.reaction[k * 3 + 1] += pressure * ny + water * uy;
       this.reaction[k * 3 + 2] += pressure * nz + water * uz;
@@ -1698,6 +1897,7 @@ export class BoardBody implements BoardContactBody {
       // in the game — and it never showed because the suction measures 0.0 N through every ride (Part 19 §1 item 2).
       if (BoardBody.yawLedger) this.yaw.suction += h * totals.sty;
       if (BoardBody.rollLedger) this.roll.suction += h * this.rollOf(totals.stx, totals.sty, totals.stz);
+      if (BoardBody.pitchLedger) this.pitch.suction += h * this.pitchOf(totals.stx, totals.sty, totals.stz);
     }
     if (frothX !== 0 || frothZ !== 0) {
       this.work.froth += h * (frothX * avx + frothZ * avz + frothTx * awx + frothTy * awy + frothTz * awz);
@@ -1705,6 +1905,14 @@ export class BoardBody implements BoardContactBody {
       this.forces.froth.z += h * frothZ;
     }
     if (BoardBody.yawLedger) this.yaw.total += I[3] * dwx + I[4] * dwy + I[5] * dwz;
+    // Step 3.8l: the same angular impulse on the pitch ledger's datum.
+    if (BoardBody.pitchLedger) {
+      this.pitch.total += this.pitchOf(
+        I[0] * dwx + I[1] * dwy + I[2] * dwz,
+        I[3] * dwx + I[4] * dwy + I[5] * dwz,
+        I[6] * dwx + I[7] * dwy + I[8] * dwz,
+      );
+    }
     // The board's own angular impulse about its long axis: (I·Δω) resolved on the roll ledger's datum.
     if (BoardBody.rollLedger) {
       this.roll.total += this.rollOf(
@@ -2103,6 +2311,11 @@ export class BoardBody implements BoardContactBody {
       this.roll.bed += about;
       this.roll.total += about;
     }
+    if (BoardBody.pitchLedger) {
+      const about = this.pitchOf(ry * iz - rz * iy, rz * ix - rx * iz, rx * iy - ry * ix);
+      this.pitch.bed += about;
+      this.pitch.total += about;
+    }
   }
 
   private impulseAt(rx: number, ry: number, rz: number, ix: number, iy: number, iz: number): void {
@@ -2310,6 +2523,7 @@ export class BoardBody implements BoardContactBody {
       this.forces.addedMass.z += inertia * nz;
       if (BoardBody.yawLedger) this.yaw.addedMass += inertia * cy;
       if (BoardBody.rollLedger) this.roll.addedMass += inertia * this.rollOf(cx, cy, cz);
+      if (BoardBody.pitchLedger) this.pitch.addedMass += inertia * this.pitchOf(cx, cy, cz);
       // The water takes the heave's impulse back, shared by the station's patches.
       const list = stationPatches[i];
       for (const k of list) {

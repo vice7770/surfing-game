@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import type { BoardBody } from './BoardBody';
+import { BoardBody } from './BoardBody';
 import { REFERENCE_RIDER } from './boardReference';
 import { LIP_CONTACT, LIP_QUERY_MARGIN, type LipContactParcel, type LipParcelSource } from './DetachedSurfer';
 import type { BoardShape } from './boardShape';
@@ -6207,6 +6207,21 @@ export class AttachedRider {
     board.work.rider -= contact.dot(boardBefore.add(boardAfter).multiplyScalar(0.5));
     if (twistWork !== 0) this.work.contact += twistWork;
     if (this.windowed) this.recordPower(h, board.work.rider + this.work.contact - ledger - driveShare);
+    // Step 3.8l, the pitch ledger (read-only): the contact's moment on the board about its lateral axis (`−arm × J`,
+    // the push along the line of force), the pitch hip's couple as `coupleStanding` put it on the board's rows, and the
+    // feet's loads and places along the board. Recomputed beside the lines above and never through them.
+    if (BoardBody.pitchLedger && this.upright) {
+      const a = this.arm;
+      const feet = board.pitchOf(-(a.y * contact.z - a.z * contact.y), -(a.z * contact.x - a.x * contact.z), -(a.x * contact.y - a.y * contact.x));
+      const hipTorque = free && this.feasible ? this.standingBody.hip.torque : 0;
+      const t = this.across;
+      const hip = hipTorque !== 0 ? board.pitchOf(-h * hipTorque * t.x, -h * hipTorque * t.y, -h * hipTorque * t.z) : 0;
+      const up = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
+      const normal = contact.x * up.x + contact.y * up.y + contact.z * up.z;
+      const ahead = this.scratch2.set(0, 0, 1).applyQuaternion(board.orientation);
+      const shear = -(contact.x * ahead.x + contact.y * ahead.y + contact.z * ahead.z);
+      board.bookPitchRider(feet, hip, normal, shear, this.contact.centreOfPressure.z, board.alongOf(this.position), this.base.z, h, !this.feasible);
+    }
     this.stepImpulse.add(contact);
     // The new surfer: the body's own push through the feet (the soles' sense), for the pitch reference's slow trim.
     if (this.newRider && this.upright) this.bodyPush.addScaledVector(this.scratch2.copy(contact).divideScalar(h).sub(this.bodyPush), 1 - Math.exp(-h / SPECIFIC_FORCE_TIME));

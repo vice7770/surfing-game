@@ -1,0 +1,13 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/pitch-ledger
+
+
+ Test Files  8 passed (8)
+      Tests  74 passed (74)
+   Start at  19:31:23
+   Duration  4.43s (tests 48%, transform 36%, import 16%)
+
+  Transform  transforming modules took 6.32s · 36% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

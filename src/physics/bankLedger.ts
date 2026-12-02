@@ -121,6 +121,8 @@ const response = new Float64Array(MAX);
 
 let factored = false;
 let order = 0;
+/** Step 3.8l: the board's own lateral axis (nose-up positive), set by `BoardBody` each substep while `pitch` is on. */
+const pitchAxis = new Float64Array(3);
 
 function factor(a: Float64Array, n: number, piv: Int32Array = pivots): boolean {
   for (let i = 0; i < n; i += 1) piv[i] = i;
@@ -331,6 +333,32 @@ export const bankLedger = {
    *
    * Only filled while `on`, like everything else here, and read by nothing in the game.
    */
+  /**
+   * **Step 3.8l: the pitch ledger's pair view** (`docs/research/stability/pitch-ledger/README.md`), filled only while
+   * `on` and `pitch` are both true. The same partition of `b` and the same LU, read about **the board's own lateral
+   * axis**, nose up positive (`BoardBody.pitch`'s datum, set each substep by `setPitchAxis`):
+   * - `pitchMoment` / `pitchMomentTotal` — each source's entry on the board's rows 3–5, as a moment about that axis
+   *   through the board's centre of mass, N·m, the step's mean. Rows 3–5 are the **pair's** angular momentum (the
+   *   rider is carried on them), so the rider's weight enters here as its own moment, `arm × m g` (`gravity`: the body's
+   *   weight line), and its motion over the carry as `carry`; the feet's push is internal to the pair and has no entry.
+   * - `pitchAccel` / `pitchAccelTotal` — the board's pitch acceleration per source, rad/s², the step's mean, exact
+   *   through `A⁻¹` as `deck` is about the roll axis. `pitchClosure` is the max over substeps of
+   *   `|Σ_source − A⁻¹ b|` on that axis, rad/s (the attribution's positive control); `pitchSplit` the partition's,
+   *   N·m·s.
+   */
+  pitch: false,
+  pitchMoment: zeroes(),
+  pitchMomentTotal: 0,
+  pitchAccel: zeroes(),
+  pitchAccelTotal: 0,
+  pitchClosure: 0,
+  pitchSplit: 0,
+  /** Step 3.8l: the axis the pitch view reads this substep (`BoardBody`, before the rider couples in). */
+  setPitchAxis(x: number, y: number, z: number): void {
+    pitchAxis[0] = x;
+    pitchAxis[1] = y;
+    pitchAxis[2] = z;
+  },
   moment: zeroes(),
   momentTotal: 0,
   diagonal: 0,
@@ -348,7 +376,13 @@ export const bankLedger = {
       this.deck[key] = 0;
       this.moment[key] = 0;
       this.boardMoment[key] = 0;
+      this.pitchMoment[key] = 0;
+      this.pitchAccel[key] = 0;
     }
+    this.pitchMomentTotal = 0;
+    this.pitchAccelTotal = 0;
+    this.pitchClosure = 0;
+    this.pitchSplit = 0;
     this.momentTotal = 0;
     this.diagonal = 0;
     this.coupling = 0;
@@ -474,6 +508,16 @@ export const bankLedger = {
       if (off > this.split) this.split = off;
     }
     substitute(lu, n, whole, 0, total);
+    const pitched = this.pitch;
+    const px = pitchAxis[0];
+    const py = pitchAxis[1];
+    const pz = pitchAxis[2];
+    if (pitched) {
+      this.pitchMomentTotal += whole[3] * px + whole[4] * py + whole[5] * pz;
+      this.pitchAccelTotal += total[3] * px + total[4] * py + total[5] * pz;
+    }
+    let sumPitch = 0;
+    let sumPitchMoment = 0;
     // **Step 3.4i: the moment budget, off the same `b`, the same `A` and the same solution.** The board's roll row
     // first, because it is read whether or not the body is banking; then the body's own row and its exact split into
     // the diagonal and the coupling, which is the budget's inertial term.
@@ -508,6 +552,11 @@ export const bankLedger = {
       // Step 3.4i: the moments are the right-hand side itself, so they are booked before the `continue` that skips
       // a source with no entry at all — an all-zero source books zero, which is the honest reading of it.
       this.boardMoment[keyM] += parts[s * MAX + 3] * rx + parts[s * MAX + 4] * ry + parts[s * MAX + 5] * rz;
+      if (pitched) {
+        const about = parts[s * MAX + 3] * px + parts[s * MAX + 4] * py + parts[s * MAX + 5] * pz;
+        this.pitchMoment[keyM] += about;
+        sumPitchMoment += about;
+      }
       if (banking && n > 7) {
         const own = parts[s * MAX + 7] * length;
         this.moment[keyM] += own;
@@ -521,6 +570,11 @@ export const bankLedger = {
       this.relative[key] += relative;
       this.deck[key] += deck;
       this.own[key] += relative + deck;
+      if (pitched) {
+        const nose = solution[3] * px + solution[4] * py + solution[5] * pz;
+        this.pitchAccel[key] += nose;
+        sumPitch += nose;
+      }
       sumRelative += relative;
       sumDeck += deck;
     }
@@ -529,6 +583,12 @@ export const bankLedger = {
       Math.abs(sumDeck - (total[3] * rx + total[4] * ry + total[5] * rz)),
     );
     if (gap > this.closure) this.closure = gap;
+    if (pitched) {
+      const offPitch = Math.abs(sumPitch - (total[3] * px + total[4] * py + total[5] * pz));
+      if (offPitch > this.pitchClosure) this.pitchClosure = offPitch;
+      const offMoment = Math.abs(sumPitchMoment - (whole[3] * px + whole[4] * py + whole[5] * pz));
+      if (offMoment > this.pitchSplit) this.pitchSplit = offMoment;
+    }
     // Step 3.4i: the moments' own partition, in N·m·s, against the whole row the game assembled.
     if (banking && n > 7) {
       const offM = Math.abs(sumMoment - whole[7] * length);
@@ -654,7 +714,11 @@ export const bankLedger = {
       // Step 3.4i: an impulse-moment over the step becomes the step's mean moment, N·m.
       this.moment[key] *= inverse;
       this.boardMoment[key] *= inverse;
+      this.pitchMoment[key] *= inverse;
+      this.pitchAccel[key] *= inverse;
     }
+    this.pitchMomentTotal *= inverse;
+    this.pitchAccelTotal *= inverse;
     this.momentTotal *= inverse;
     this.diagonal *= inverse;
     this.coupling *= inverse;
