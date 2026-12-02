@@ -627,6 +627,17 @@ export interface SurfZoneConfig {
    */
   deckHollow?: 'on' | 'dry';
   /**
+   * 'on': a standing rider's rolled bottom wets up toward its low edge as a wedge's spray root does, sized by the roll
+   * (step 3.8m; `RideSessionOptions.railWet`). Every spot. The `?railWet=on` dev switch, opt-in, to test; online rooms
+   * run the default.
+   */
+  railWet?: 'on';
+  /**
+   * 'wet': the balance's water tables re-measured on the board with `railWet` (step 3.8m; `RideSessionOptions.railPlant`).
+   * The `?railPlant=wet` dev switch, opt-in, to test; online rooms run the default.
+   */
+  railPlant?: 'wet';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */

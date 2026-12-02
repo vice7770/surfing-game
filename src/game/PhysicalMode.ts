@@ -666,6 +666,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?deckHollow=on`: a banked planing board's deck, and the standing rider's legs over it, stay dry in the open hollow behind the low rail's entry (deck-hollow), opt-in, to ride.
     // `?deckHollow=dry` (3.8j): the same plus the tail's air path, so the slow, nose-high board's legs stay dry while it planes.
     ...deckHollowSwitch(),
+    // `?railWet=on` (3.8m): a standing rider's rolled bottom wets up toward its low edge, sized by the roll, opt-in, to test.
+    // `?railPlant=wet` (3.8m): the balance's water tables as re-measured on that board, opt-in, to test.
+    ...railWetSwitches(),
     // `?boardSpray=off`: no spray off the boards, as before board-spray, for A/Bs.
     ...boardSpraySwitch(),
     // `?lipVeil=on`: a plunging lip throws Erinin's veil and the breaker's air carries it (C2 step 5g), opt-in, to look at.
@@ -1757,6 +1760,19 @@ export function cueLaterSwitch(search?: string): { cueLater?: 'on' } {
 export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' } {
   const value = devParam('deckHollow', search)?.trim().toLowerCase();
   return value === 'on' ? { deckHollow: 'on' } : value === 'dry' ? { deckHollow: 'dry' } : {};
+}
+
+/**
+ * The `?railWet=on` and `?railPlant=wet` dev switches (`SurfZoneConfig.railWet`, `railPlant`; step 3.8m, the tilted
+ * board's grip): opt-in, read only at those values. `railWet`: while a rider stands, each station's rolled bottom wets
+ * up toward its low edge as a wedge's spray root does, sized by the roll (`hullForces`' `RAIL_WET`). `railPlant`: the
+ * balance's water tables (`PLANT_SPEEDS_WET`, `RAIL_PLANT_WET`) as re-measured on that board. Off by default, pinned off
+ * online.
+ */
+export function railWetSwitches(search?: string): { railWet?: 'on'; railPlant?: 'wet' } {
+  const wet = devParam('railWet', search)?.trim().toLowerCase();
+  const plant = devParam('railPlant', search)?.trim().toLowerCase();
+  return { ...(wet === 'on' ? { railWet: 'on' as const } : {}), ...(plant === 'wet' ? { railPlant: 'wet' as const } : {}) };
 }
 
 /**

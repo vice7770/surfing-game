@@ -293,6 +293,16 @@ export interface RideSessionOptions {
    * `?deckHollow=on` dev switch); 'dry' (3.8j, `?deckHollow=dry`), 'on' plus the tail's air path; by default as before.
    */
   deckHollow?: 'on' | 'dry';
+  /**
+   * The rolled bottom's spray root, sized by roll, while the rider stands (step 3.8m, `BoardBodyOptions.railWet`):
+   * 'on' (the `?railWet=on` dev switch); by default as before.
+   */
+  railWet?: 'on';
+  /**
+   * The balance's water tables re-measured on the board with `railWet` (step 3.8m, `AttachedRiderOptions.railPlant`):
+   * 'wet' (the `?railPlant=wet` dev switch); by default the shipped tables.
+   */
+  railPlant?: 'wet';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }
@@ -372,6 +382,7 @@ export class RideSession {
     this.board = new BoardBody({
       ...(options.shape ? { shape: options.shape } : {}), ...(options.duckBody === 'old' ? { submerged: 'old' as const } : {}),
       ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}),
+      ...(options.railWet ? { railWet: options.railWet } : {}),
       ...(options.hull ? { hull: options.hull } : {}), ...(options.railSuction ? { railSuction: options.railSuction } : {}),
       ...(options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}),
     });
@@ -415,6 +426,7 @@ export class RideSession {
       ...(options.riderBody ? { riderBody: options.riderBody } : {}),
       ...(options.riderCost ? { riderCost: options.riderCost } : {}),
       ...(options.plantFloor ? { plantFloor: options.plantFloor } : {}),
+      ...(options.railPlant ? { railPlant: options.railPlant } : {}),
       ...(options.plantSpeed ? { plantSpeed: options.plantSpeed } : {}),
       ...(options.faceTrim ? { faceTrim: options.faceTrim } : {}),
       ...(options.holdLine ? { holdLine: options.holdLine } : {}),

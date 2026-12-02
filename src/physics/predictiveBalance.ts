@@ -285,6 +285,54 @@ export const RAIL_PLANT: Record<string, RailPlant> = {
   '9|40': { roll: [-488.9,-1247.6,47.4], slip: [-766,-537.2,314.5], yaw: [-52.5,-22.4,1.8], rate: [44.8,13.7,-4.8], trimYaw: -0.6924, trimSlipDeg: -7.919, pull: 0.757 },
 };
 export const RAIL_SPEEDS = [5, 7, 9];
+/**
+ * **Step 3.8m (`DesignWeights.railPlant: 'wet'`, `?railPlant=wet`): the same two tables re-measured on the board with
+ * `railWet` on** (the rolled bottom's spray root, `hullForces`' `RAIL_WET`), by the same lab and the same reduction:
+ * `PLANT_SPEEDS_WET` by the roll-plant lab's part `captive` (the derivatives at 1° of roll, 1° of slip, −0.1 rad/s of yaw
+ * rate, and the mean of 0.2 and 0.5 rad/s of roll rate about the deck), `RAIL_PLANT_WET` by `rail-dig/settled.probe.ts`
+ * PART=free. Each cell is **the shipped cell plus the difference the switch makes in this round's lab** (switch on minus
+ * switch off, both measured on today's code), so the method's own drift since the shipped tables were measured does not
+ * enter (`docs/research/stability/rail-wet/README.md` §3 has the control and the rows). `drag`, `trimYaw`,
+ * `trimSlipDeg` and `pull` follow the same rule. A measurement of the board, not a retune: no motor, bound, gain, weight
+ * or sense changes. Read only under the switch.
+ */
+export const PLANT_SPEEDS_WET: Record<string, LabPlant> = {
+  '4': { roll: [-37.2, -177.6, -268.7], slip: [143.8, 343.8, -63], yaw: [-18.7, 43, -61.3], rate: [-7.69, -8, -4.33], drag: 0.2312 },
+  '4.5': { roll: [-84.8, -326.6, -302.5], slip: [41.3, 550, -191.4], yaw: [-3.8, 31, -32.5], rate: [-3.52, -12, -1.51], drag: 0.2312 },
+  '5': { roll: [-60.8, -366.7, -239.5], slip: [-28.6, 704.7, -272.7], yaw: [-3.3, 37, -30], rate: [-1.63, -13.9, -0.84], drag: 0.2312 },
+  '5.5': { roll: [-70.4, -383.9, -236.1], slip: [-95.1, 865.2, -354.1], yaw: [-5.1, 43, -30.7], rate: [-0.27, -15.55, -0.43], drag: 0.2212 },
+  '6': { roll: [-81.3, -401, -234.9], slip: [-161, 1031.3, -411.4], yaw: [-7.6, 50, -31.7], rate: [0.87, -17, -0.62], drag: 0.2112 },
+  '6.5': { roll: [-85.4, -406.8, -232.6], slip: [-226.3, 1203.2, -458.9], yaw: [-10.3, 56, -32.6], rate: [1.79, -18.35, -1.24], drag: 0.2011 },
+  '7': { roll: [-86.6, -418.2, -229.2], slip: [-296.2, 1398, -530.6], yaw: [-13.1, 63, -34.5], rate: [2.63, -19.55, -1.52], drag: 0.191 },
+  '7.5': { roll: [-74, -435.4, -163.3], slip: [-369, 1627.2, -641.7], yaw: [-16.2, 70, -38.2], rate: [3.31, -21.1, -1.28], drag: 0.1882 },
+  '8': { roll: [-83.6, -401.1, -183.4], slip: [-452.6, 1776.2, -662.9], yaw: [-19.3, 75, -37.5], rate: [4.27, -21.55, -2.19], drag: 0.1855 },
+  '8.5': { roll: [-116.9, -435.5, -237.2], slip: [-536.9, 2079.8, -829.6], yaw: [-22.2, 83, -43.6], rate: [4.92, -23.9, -1.43], drag: 0.1828 },
+  '9': { roll: [-100.8, -435.5, -244.1], slip: [-573, 2234.5, -775.2], yaw: [-21.5, 86, -40.7], rate: [4.92, -24, -2.62], drag: 0.18 },
+  '9.5': { roll: [-136.9, -401.1, -293.4], slip: [-702.4, 2475.2, -842.2], yaw: [-26.9, 92, -41.3], rate: [6.14, -25.1, -3.99], drag: 0.1821 },
+  '10': { roll: [-139.8, -446.9, -271.5], slip: [-781.5, 2790.3, -1020.4], yaw: [-28.7, 99, -47.4], rate: [6.5, -26.9, -3], drag: 0.1842 },
+  '10.5': { roll: [-114, -435.4, -246.4], slip: [-833.7, 2962.2, -930.5], yaw: [-28.3, 102, -43.5], rate: [6.58, -27.45, -4.12], drag: 0.1863 },
+  '11': { roll: [-149, -401.1, -329.5], slip: [-966.6, 3242.9, -998.1], yaw: [-33.1, 108, -44], rate: [7.57, -28.45, -5.56], drag: 0.1884 },
+  '11.5': { roll: [-155.3, -435.5, -344.9], slip: [-1038.8, 3558.1, -1127.6], yaw: [-33.6, 114, -48.3], rate: [7.68, -29.9, -4.89], drag: 0.1904 },
+  '12': { roll: [-134.1, -412.5, -339.2], slip: [-1115.5, 3741.4, -1006.1], yaw: [-34.4, 117, -43.3], rate: [8.01, -30.1, -6.15], drag: 0.1925 },
+};
+export const RAIL_PLANT_WET: Record<string, RailPlant> = {
+  '5|0': { roll: [-60.8,-364.3,-241.9], slip: [-28.5,712,-278.7], yaw: [-3.3,9.3,-7.7], rate: [-1.5,-14.1,-0.6], trimYaw: 0, trimSlipDeg: 0, pull: null },
+  '5|10': { roll: [-36.2,-464.5,-74.6], slip: [-121.3,521,-153.3], yaw: [-5.6,9.5,-7.6], rate: [-0.2,-7.7,-4.3], trimYaw: -0.2947, trimSlipDeg: -3.55, pull: 0.852 },
+  '5|15': { roll: [-82.9,-605.2,-10.7], slip: [-176.5,318.1,-5.8], yaw: [-7.6,8.2,-6.6], rate: [0.4,-0.3,-6.9], trimYaw: -0.4525, trimSlipDeg: -5.332, pull: 0.861 }, // the difference not settled in one arm or both: ['roll']
+  '5|20': { roll: [-182.2,-712.3,-19.4], slip: [-348.7,58.9,86.9], yaw: [-10.4,4.4,-4.2], rate: [2.7,3.4,-4.8], trimYaw: -0.6209, trimSlipDeg: -7.136, pull: 0.869 }, // the difference not settled in one arm or both: ['slip']
+  '7|0': { roll: [-86.4,-413.3,-231.3], slip: [-296.2,1408.7,-539.5], yaw: [-13.1,46.1,-21], rate: [2.8,-19.8,-1.3], trimYaw: 0, trimSlipDeg: 0, pull: null },
+  '7|10': { roll: [-85.5,-487.1,-126.7], slip: [-387.9,912.7,-191.8], yaw: [-17.8,24.9,-4.4], rate: [3.3,-16.9,-1.8], trimYaw: -0.2241, trimSlipDeg: -1.501, pull: 0.907 }, // the difference not settled in one arm or both: ['roll', 'yaw', 'rate']
+  '7|15': { roll: [-108.1,-579.3,-29.6], slip: [-546.2,338.2,168.4], yaw: [-25.5,7.1,-0.5], rate: [3.5,-9.4,-7.9], trimYaw: -0.333, trimSlipDeg: -2.316, pull: 0.887 }, // the difference not settled in one arm or both: ['roll', 'slip', 'yaw', 'rate']
+  '7|20': { roll: [-160.4,-731.4,0.8], slip: [-590,-253.7,533.5], yaw: [-30.6,-0.9,0], rate: [6.5,0.8,-8.9], trimYaw: -0.4487, trimSlipDeg: -3.14, pull: 0.88 }, // the difference not settled in one arm or both: ['slip']
+  '7|30': { roll: [-349.5,-1003,22.7], slip: [-857.6,-849.1,572], yaw: [-39.8,-15.4,1.7], rate: [20.7,12.4,-6.9], trimYaw: -0.6888, trimSlipDeg: -5.42, pull: 0.851 }, // the difference not settled in one arm or both: ['roll', 'slip', 'rate']
+  '7|40': { roll: [-371.4,-1212.7,70.8], slip: [-868.7,-831.6,457.2], yaw: [-34.8,-24.9,2.5], rate: [33.9,9.2,2.8], trimYaw: -1.1416, trimSlipDeg: -8.905, pull: 0.971 }, // the difference not settled in one arm or both: ['roll', 'slip', 'yaw', 'rate']
+  '9|0': { roll: [-108.8,-421.6,-239.8], slip: [-598.6,2278.4,-839.6], yaw: [-23.6,71.8,-29.3], rate: [5.4,-24.6,-2.3], trimYaw: 0, trimSlipDeg: 0, pull: null }, // the difference not settled in one arm or both: ['roll']
+  '9|10': { roll: [-114.9,-436.6,-188.5], slip: [-703.4,1430.5,-88.1], yaw: [-28.4,44.1,-7], rate: [7,-15.8,-7.2], trimYaw: -0.1721, trimSlipDeg: -0.894, pull: 0.895 }, // the difference not settled in one arm or both: ['slip']
+  '9|15': { roll: [-131.5,-557.5,-51.2], slip: [-818.8,520.2,444.4], yaw: [-29.7,-2.1,14], rate: [10.4,-7.5,-10.2], trimYaw: -0.2527, trimSlipDeg: -1.429, pull: 0.865 }, // the difference not settled in one arm or both: ['roll', 'slip']
+  '9|20': { roll: [-166.3,-675,24.3], slip: [-771.3,-247.6,790.5], yaw: [-38.1,-2.4,4.8], rate: [10.6,5.4,-17], trimYaw: -0.3341, trimSlipDeg: -2.176, pull: 0.842 }, // the difference not settled in one arm or both: ['roll', 'rate']
+  '9|30': { roll: [-257.5,-1015.6,107.2], slip: [-767.8,-679.9,655], yaw: [-43.2,-25,11.8], rate: [26.2,3.4,-6.9], trimYaw: -0.5166, trimSlipDeg: -4.211, pull: 0.821 }, // the difference not settled in one arm or both: ['slip']
+  '9|40': { roll: [-380.4,-1252.1,66.1], slip: [-1073.3,-658.1,375.9], yaw: [-54.3,-12.2,1.7], rate: [33.1,0.9,-6], trimYaw: -0.723, trimSlipDeg: -7.559, pull: 0.79 }, // the difference not settled in one arm or both: ['roll', 'slip', 'yaw', 'rate']
+};
 export const RAIL_ANGLES = [0, 10, 15, 20, 30, 40];
 /** The largest rail the table has at a speed, rad (5 m/s stalls above 20°). */
 export function railLimit(speed: number): number {
@@ -296,8 +344,8 @@ export function railLimit(speed: number): number {
  * table (`PLANT_SPEEDS`, all 17 speeds) is left exactly as it was, and the rail only adds. Linear in the rail between
  * the table's angles and in the speed between 5, 7 and 9 m/s, held outside.
  */
-export function railCorrection(speed: number, rail: number): { roll: number[]; slip: number[]; yaw: number[]; rate: number[] } {
-  return correctionIn(RAIL_PLANT, speed, rail);
+export function railCorrection(speed: number, rail: number, table: Record<string, RailPlant> = RAIL_PLANT): { roll: number[]; slip: number[]; yaw: number[]; rate: number[] } {
+  return correctionIn(table, speed, rail);
 }
 /** The twelve derivatives a rail table carries, in the lab's axes (`railCorrection`'s and `frozenCorrection`'s shape). */
 type Twelve = { roll: number[]; slip: number[]; yaw: number[]; rate: number[] };
@@ -336,7 +384,7 @@ function correctionIn<T extends Twelve>(table: Record<string, T>, speed: number,
   return { roll: mix('roll'), slip: mix('slip'), yaw: mix('yaw'), rate: mix('rate') };
 }
 /** The turn's pull over what the rail's own lean would balance (`pull`), at a speed and rail: 1 at no rail. */
-export function railPull(speed: number, rail: number): number {
+export function railPull(speed: number, rail: number, table: Record<string, RailPlant> = RAIL_PLANT): number {
   const deg = (Math.min(railLimit(speed), Math.abs(rail)) * 180) / Math.PI;
   if (deg <= 0) return 1;
   const v = Math.max(RAIL_SPEEDS[0], Math.min(RAIL_SPEEDS[RAIL_SPEEDS.length - 1], speed));
@@ -348,8 +396,8 @@ export function railPull(speed: number, rail: number): number {
   const fa = (deg - RAIL_ANGLES[j]) / (RAIL_ANGLES[j + 1] - RAIL_ANGLES[j]);
   const one = (sp: number, angle: number): number => {
     let a = Math.max(10, angle);
-    while (a > 10 && !RAIL_PLANT[`${sp}|${a}`]) a -= 10;
-    return RAIL_PLANT[`${sp}|${a}`]?.pull ?? 0.85;
+    while (a > 10 && !table[`${sp}|${a}`]) a -= 10;
+    return table[`${sp}|${a}`]?.pull ?? 0.85;
   };
   const a = one(RAIL_SPEEDS[i], RAIL_ANGLES[j]) + fa * (one(RAIL_SPEEDS[i], RAIL_ANGLES[j + 1]) - one(RAIL_SPEEDS[i], RAIL_ANGLES[j]));
   const b = one(RAIL_SPEEDS[i + 1], RAIL_ANGLES[j]) + fa * (one(RAIL_SPEEDS[i + 1], RAIL_ANGLES[j + 1]) - one(RAIL_SPEEDS[i + 1], RAIL_ANGLES[j]));
@@ -726,8 +774,8 @@ export function stanceAt(depth: number, deep = false): { height: number; lower: 
  * table's first speed makes the lookup land on the next **measured** row instead — no row is invented, and nothing at
  * or above the floor moves. README Part 13.
  */
-export function labAt(speed: number, floor?: number): LabPlant {
-  const speeds = Object.keys(PLANT_SPEEDS).map(Number).sort((x, y) => x - y);
+export function labAt(speed: number, floor?: number, table: Record<string, LabPlant> = PLANT_SPEEDS): LabPlant {
+  const speeds = Object.keys(table).map(Number).sort((x, y) => x - y);
   if (speeds.length === 0) throw new Error('no plant table');
   // A floor outside the table, or not a number at all, is the table's own first speed: the lookup must not be able to
   // return a NaN plant because a caller handed it one (`Number(null) === 0`, and 0 would simply be the shipped floor).
@@ -736,8 +784,8 @@ export function labAt(speed: number, floor?: number): LabPlant {
   const v = Math.max(lowest, Math.min(speeds[speeds.length - 1], speed));
   let i = 0;
   while (i < speeds.length - 2 && v > speeds[i + 1]) i += 1;
-  const lo = PLANT_SPEEDS[String(speeds[i])];
-  const hi = PLANT_SPEEDS[String(speeds[i + 1])];
+  const lo = table[String(speeds[i])];
+  const hi = table[String(speeds[i + 1])];
   const f = speeds[i + 1] === speeds[i] ? 0 : (v - speeds[i]) / (speeds[i + 1] - speeds[i]);
   const mix = (a: number[], b: number[]) => a.map((x, k) => x + f * (b[k] - x));
   return { roll: mix(lo.roll, hi.roll), slip: mix(lo.slip, hi.slip), yaw: mix(lo.yaw, hi.yaw), rate: mix(lo.rate, hi.rate), drag: lo.drag + f * (hi.drag - lo.drag) };
@@ -750,7 +798,7 @@ const DRAG_AT_7 = Math.sin((11.01 * Math.PI) / 180);
  * 3.2c's plant at a speed and stance: `YawPlant` and `TwistPlant`. `scales` multiplies the water's twelve derivatives
  * (the robustness gate); `feetScale` the along-board force the feet carry (step 3.2e's errors by contributor).
  */
-export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean } = {}): { y: YawPlant; t: TwistPlant } {
+export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean; railPlant?: 'wet' } = {}): { y: YawPlant; t: TwistPlant } {
   // Step 3.4m (`?plantFloor`): the lowest row of `PLANT_SPEEDS` the water's twelve derivatives may be read at. Only
   // the table lookup moves — `speed` itself still enters the kinematic rows, the rail correction, the board's inertia
   // and the heave plant at its true value, as it always did.
@@ -758,13 +806,16 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
   // the rail correction, the held and heave tables); the floor clamps after it. The drag the feet carry, the board's
   // game-measured inertia and the kinematic V stay at `speed`. Omitted, every read below is the shipped one.
   const water = opts.tableSpeed ?? speed;
-  const lab = labAt(water, opts.plantFloor);
-  const drag = opts.tableSpeed === undefined ? lab.drag : labAt(speed, opts.plantFloor).drag;
+  // Step 3.8m (`railPlant: 'wet'`): the two free tables as re-measured with `railWet`; omitted, the shipped ones.
+  const speedsTable = opts.railPlant === 'wet' ? PLANT_SPEEDS_WET : PLANT_SPEEDS;
+  const railTable = opts.railPlant === 'wet' ? RAIL_PLANT_WET : RAIL_PLANT;
+  const lab = labAt(water, opts.plantFloor, speedsTable);
+  const drag = opts.tableSpeed === undefined ? lab.drag : labAt(speed, opts.plantFloor, speedsTable).drag;
   const s = opts.scales ?? new Array<number>(12).fill(1);
   // Step 3.2f: the rail's own correction (`railCorrection`), so the schedule covers carving as it covers speed and stance.
   // Step 3.2p: `sink` reads the HELD table instead (`frozenCorrection`) and carries the board's heave and pitch as four
   // more states, which is the only consistent pair: the free table has the re-trim folded in already.
-  const c = opts.sink ? frozenCorrection(water, opts.rail ?? 0) : railCorrection(water, opts.rail ?? 0);
+  const c = opts.sink ? frozenCorrection(water, opts.rail ?? 0) : railCorrection(water, opts.rail ?? 0, railTable);
   const scaled = { roll: lab.roll.map((x, k) => (x + c.roll[k]) * s[k]), slip: lab.slip.map((x, k) => (x + c.slip[k]) * s[3 + k]), yaw: lab.yaw.map((x, k) => (x + c.yaw[k]) * s[6 + k]), rate: lab.rate.map((x, k) => (x + c.rate[k]) * s[9 + k]) };
   // Step 3.5b (shipped since 3.5c): the ladder reads the tuck's row too, so a depth past 0.30 m is no longer clamped
   // onto Compress's pendulum, inertia and bank limit. Omitted, the three rows and the 0.30 m clamp as they shipped.
@@ -1124,6 +1175,13 @@ export interface DesignWeights {
    * height. A model correction that follows the body; no motor, bound, gain weight or sense changes. Omitted: today's.
    */
   ankleLever?: boolean;
+  /**
+   * **Step 3.8m: the water's two free tables as re-measured on the board with `railWet`** (`?railPlant=wet`;
+   * `PLANT_SPEEDS_WET`, `RAIL_PLANT_WET`, and the turn's pull read from the latter by the rider's rail ask). A change of
+   * plant, not of controller, the shape of `plantFloor`: no motor, bound, gain weight or sense changes. The held tables
+   * (`FROZEN_PLANT`, `heaveSense`) are not re-measured and stay the shipped ones. Omitted: the shipped tables.
+   */
+  railPlant?: 'wet';
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1649,21 +1707,24 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     const twist: { twistStiffness: number; twistDamping: number } | undefined = legs ? { twistStiffness: legs.stiffness, twistDamping: legs.damping } : undefined;
     // Step 3.8c (`ankleLever`): the ankle by the body's law at each knot. Omitted, nothing is spread and the call is the shipped one.
     const lever: { ankleLever: true } | undefined = w.ankleLever ? { ankleLever: true } : undefined;
+    // Step 3.8m (`railPlant: 'wet'`): the re-measured free tables. Omitted, the shipped call below. (The measured and
+    // deep pictures' own calls do not carry it: those switches and this one are not ridden together.)
+    const wet: { railPlant: 'wet' } | undefined = w.railPlant === 'wet' ? { railPlant: 'wet' } : undefined;
     const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
       : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
-      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...wet });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     // Step 3.8b (`twistLegsPart`, a diagnostic): one half of the design on the legs' picture, the other on today's twist.
     if (twist && w.twistLegsPart !== undefined) {
-      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...wet });
       const other = WOBBLE.designDelay < 0 ? design(today.y, today.t, w) : design(today.y, today.t, w, WOBBLE.designDelay * CONTROL_STEP);
       d = w.twistLegsPart === 'estimate' ? { ...d, k: other.k } : { ...other, k: d.k };
     }
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
       // The gains stay the shipped ones, designed on the free plant, with no gain on the four board states: the rider
       // feels and anticipates the board, and does not try to steer it. `DesignWeights.heaveGains` has the measurement.
-      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
+      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...wet });
       const gains = WOBBLE.designDelay < 0 ? design(ten.y, ten.t, { ...w, heaveSense: false })
         : design(ten.y, ten.t, { ...w, heaveSense: false }, WOBBLE.designDelay * CONTROL_STEP);
       const pad = new Array<number>(d.phi.length - N_STATE).fill(0);
