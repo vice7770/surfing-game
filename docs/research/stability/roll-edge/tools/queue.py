@@ -23,7 +23,7 @@ def machine_count():
 
 def mine_count():
     out = subprocess.run(['ps', 'ax', '-o', 'command'], capture_output=True, text=True).stdout
-    return sum(1 for l in out.splitlines() if l.split(' ')[0].endswith('node') and '/38e/bin/' in l)
+    return sum(1 for l in out.splitlines() if l.split(' ')[0].endswith('node') and ('/38e/bin/' in l or '/38e/rep/' in l or '/38e/bench' in l))  # 3.8e: the probe runs, the reports' rides and the byte check
 
 
 def log(msg):

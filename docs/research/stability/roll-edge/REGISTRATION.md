@@ -197,3 +197,26 @@ the probe bundled from this addendum's commit (`bin/probe2.mjs`). Check: their r
 | --- | --- | --- |
 | E-M-keep | 8–10 (0 / rest); within 0.5° of E-M's | within 1 of E-M's; within 0.5° |
 | E-H-keep | 8–11 (0 / rest), after-release 0–3 fewer than E-H's; +7 to +9.5° | 10–14; +5 to +7° |
+
+## Addendum 2, 2026-12-02 00:57 UTC: the chosen arm, and what runs next
+
+**Read before this:** the 1 s bench of every arm (E-M, E-H, E-braced, E-M-low, E-M-keep, E-H-keep; `out/<arm>-*.out`) and
+the tall check (E-tall). Not read: any long turn or full report of this round (the switch-off full report is running).
+
+**The chosen arm by §3's rule:** E-M, E-M-low and E-M-keep each meet rule 9's lines 1–3 on the bench (Compress 9 balance
+falls, all after the release; +1.72° against today; no Compress turn lasting today lost); E-H and E-H-keep meet lines 2
+and 3 (11 falls); E-braced meets lines 1 and 3 (−0.78°). The fewest Compress falls after the release ties at 9; the larger
+Compress H against braced is **E-M** (+3.73°, against E-M-keep +3.72° and E-M-low +2.65°). So E-M rides the long turn and
+the full report, as registered. E-M meets line 1 by one ride against M (`big:s1:w6:compress:left` lasts); it is reported
+as that, not as a measured gain.
+
+**Added, not chosen by the rule:** E-H-keep (the agility arm with the release fixed: Compress +8.95° against braced, 11
+falls; Crouch 12 against E-H's 14) rides the long turn too if the processes allow, so the agility arm has its long turn.
+
+**Predictions** (the long turn: the full stick for 2.0 s, held to tS 6.0; inside the steer fellAt ≤ 3.0):
+
+| run | Compress: balance falls (in / after); H by 3.0 vs braced-long; vs M-long | Crouch: falls (in / after) |
+| --- | --- | --- |
+| E-M, long | 14–20 (6–11 / rest), against M-long's 20 (12 / 8); +2 to +6° vs braced-long, −3 to 0° vs M-long | 14–20 (8–12 inside), M-long 20 (13 / 7) |
+| E-H-keep, long | 14–22 (5–11 / rest); +4 to +10° vs braced-long | 14–22 |
+| E-M, full report | line 4 missed on Medium as braced (his way 2); Big Compress 8–10, Crouch 12–16; regressions braced's 16 plus 2–4 Crouch | |
