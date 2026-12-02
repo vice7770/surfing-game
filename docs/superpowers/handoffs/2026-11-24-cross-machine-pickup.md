@@ -33,6 +33,24 @@
     - **The film tool:** the dev recorder's filming patch is committed there as a dev feature (`4619499b`).
     - **Not merged:** no merge into main without his word.
   - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
+- **Status, 2026-12-02, about 14:08 UTC (the surfer track): 3.8i reviewed; no round running.**
+  - **3.8i is reviewed: no arm passes, and nothing is served.**
+    - The evidence is `claude/long-exit` `c0dd639b`. My review is its README §15 (`abf48b45`, times `f33893e4`), with my
+      readers in `review/`.
+    - **The finding:** no change to the way out alone keeps Compress up at the slow end after a long turn. Even upright at
+      4 m/s, the board keeps slowing on the flat foot to 0.5–3.9 m/s and the pair rolls over 0.4–1.3 s later.
+    - **Part 2's search** (6 Compress cases, 800 rides each): exits exist only where the board had turned little by the
+      release (4.6° and 27°; 607 and 411 rides last). None of the 3,200 lasts where it had turned 45–70°.
+    - **E-twist-drop** (the hips' twist dropped at the release) saves two Compress falls at speed and loses no lasting ride
+      in its full report (Big 50 against braced's 52), but 13 Snap turns fall sooner. A Compress-and-Crouch-only version
+      did not run.
+    - After a long turn his weight already sits about 4 cm ahead of the feet's middle: the board's nose-up running is the
+      hull's pitch balance, not his weight.
+  - **For him:** the old open call (the handoff's "TWO CALLS ONLY THE OWNER CAN MAKE", 1): when the board crawls below about
+    2–3 m/s, a real shortboard sinks under a standing surfer. Physics (he may fall there, and we keep the board fast), or
+    carried anyway (game design)? Also still his: a feel ride of `&deckHollow=dry`, and whether it becomes normal.
+  - **No surfer round is running.** The next one waits for his call.
+  - **How the Surfer Moves is at version 34,** republished to the same page.
 - **Status, 2026-12-02, about 13:57 UTC (the surfer track): 3.8j reviewed; 3.8i still running.**
   - **3.8j is reviewed: dry standing legs** (`?deckHollow=dry`, a test switch, off by default and pinned off online).
     - The evidence is `claude/dry-legs` `636c9e65`. My review is its README §14 (`fb84e294`, times `09213553`), with my
