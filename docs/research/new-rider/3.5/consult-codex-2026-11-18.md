@@ -7797,3 +7797,31 @@ YouTube Short he chose, 0–5 s; his words: "do you see how the surfer sets up h
 - **Not in it:** the dip at turn entry. That question is with him.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · His rule 13: the surfer sinks into each turn on his own; 3.8n dispatched
+
+**His ruling (about 22:24 UTC):** asked "Should the surfer sink into each turn on his own when you steer?", he chose **"Yes, on
+its own"**. It is recorded as rule 13 in the handoff (`claude/ride-everything` `3df2a9d1`).
+- **It answers Ruling C's open question** (2026-11-17, "ask before building"): the dip fires automatically at turn entry, as
+  every clip read so far shows.
+- **What stays:** Ruling C's held Compress and the deepen key; his stick sets the turn (rule 10); physics only (rule 2); the
+  dip comes back to the stance he holds, never above it (rule 12).
+- **So** 3.8d's `?turnDip=on` stops being only a diagnostic. In 3.8d it gave +2.0° by tS 2.5 and 5 falls of 36 against
+  braced's 9, and lost one slow ride inside the stance change.
+
+**3.8n dispatched under rule 8** (`claude/turn-dip`, brief `2a8b13bf`, from `426bdc0e`, 3.8m's base; Opus at high effort):
+- **Up to three designs behind `?turnDip`:**
+  - D1, 3.8d's ported;
+  - D2, the clip's dip: the held stance deepened at the steer's onset (tall to Compress's depth, Compress to the tuck's),
+    a short low, then a designed return (3.5b refuted a free self-release);
+  - D3, a justified variant.
+- **The legs' own motors** move the dip.
+- **The benches:** b1, b2 and m8, and the full report.
+- **The dip's timeline** is set against video read 31 (tall to low about 0.4 s, low to tall about 0.8 s).
+- **Judged by** rule 9 against braced, with both goals and the lean.
+- **The machine:** 3.8m runs beside it, at most 6 + 4 processes and under 7 machine-wide.
+- **A combination round** follows if both pass their lines: the dip's low is where the tilted board's grip matters.
+
+**Living docs:** How the Surfer Moves version 38; the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
