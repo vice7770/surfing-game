@@ -1,0 +1,24 @@
+braced-long38d  REL 3.0: 21 balance falls after the release, at REL + 1.05 s (median)
+   vS at fall -1.0 / -0.5 / -0.25 s: 8.01 / 5.69 / 5.17 m/s
+   roll toward the steer at fall -1.0 / -0.5 / -0.25 s: +15.6 / +19.1 / +16.4 deg
+   vS < 4 m/s before the fall: 12 of 21, lead median 0.37 s | vS < 3 m/s: 11 of 21, lead median 0.28 s
+A-H-long        REL 3.0: 16 balance falls after the release, at REL + 1.41 s (median)
+   vS at fall -1.0 / -0.5 / -0.25 s: 6.58 / 5.58 / 3.96 m/s
+   roll toward the steer at fall -1.0 / -0.5 / -0.25 s: +6.3 / +24.1 / +40.0 deg
+   vS < 4 m/s before the fall: 12 of 16, lead median 0.48 s | vS < 3 m/s: 10 of 16, lead median 0.37 s
+E-H-keep-long   REL 3.0: 16 balance falls after the release, at REL + 1.25 s (median)
+   vS at fall -1.0 / -0.5 / -0.25 s: 6.92 / 5.47 / 5.10 m/s
+   roll toward the steer at fall -1.0 / -0.5 / -0.25 s: +9.3 / +22.0 / +38.0 deg
+   vS < 4 m/s before the fall: 8 of 16, lead median 0.30 s | vS < 3 m/s: 4 of 16, lead median 0.32 s
+braced38a       REL 2.0: 11 balance falls after the release, at REL + 0.70 s (median)
+   vS at fall -1.0 / -0.5 / -0.25 s: 10.97 / 9.43 / 9.18 m/s
+   roll toward the steer at fall -1.0 / -0.5 / -0.25 s: +3.5 / +14.5 / +25.8 deg
+   vS < 4 m/s before the fall: 3 of 11, lead median 0.52 s | vS < 3 m/s: 3 of 11, lead median 0.23 s
+A-H             REL 2.0: 12 balance falls after the release, at REL + 0.88 s (median)
+   vS at fall -1.0 / -0.5 / -0.25 s: 10.59 / 10.51 / 10.78 m/s
+   roll toward the steer at fall -1.0 / -0.5 / -0.25 s: +3.9 / +22.0 / +41.7 deg
+   vS < 4 m/s before the fall: 5 of 12, lead median 0.52 s | vS < 3 m/s: 4 of 12, lead median 0.35 s
+E-H-keep        REL 2.0: 17 balance falls after the release, at REL + 0.62 s (median)
+   vS at fall -1.0 / -0.5 / -0.25 s: 9.26 / 10.62 / 10.26 m/s
+   roll toward the steer at fall -1.0 / -0.5 / -0.25 s: +3.3 / +19.0 / +33.7 deg
+   vS < 4 m/s before the fall: 7 of 17, lead median 0.15 s | vS < 3 m/s: 6 of 17, lead median 0.11 s

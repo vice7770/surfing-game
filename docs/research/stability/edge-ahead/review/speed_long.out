@@ -1,0 +1,24 @@
+braced-long38d  REL 3.0
+   fall<1.5   n 16 | vS at REL median  8.61 (q10  7.34) | vS at fall / REL+1.5 median  2.90 | in cell 6
+   fall later n  5 | vS at REL median  8.71 (q10  8.12) | vS at fall / REL+1.5 median  4.29 | in cell 3
+   other      n 12 | vS at REL median  7.48 (q10 -1.66) | vS at fall / REL+1.5 median  6.93 | in cell 1
+A-H-long        REL 3.0
+   fall<1.5   n  9 | vS at REL median  7.65 (q10  6.45) | vS at fall / REL+1.5 median  3.42 | in cell 0
+   fall later n  7 | vS at REL median  8.34 (q10  7.45) | vS at fall / REL+1.5 median  3.48 | in cell 1
+   other      n 17 | vS at REL median  8.18 (q10  2.19) | vS at fall / REL+1.5 median  8.58 | in cell 0
+E-H-keep-long   REL 3.0
+   fall<1.5   n 13 | vS at REL median  7.96 (q10  7.16) | vS at fall / REL+1.5 median  3.93 | in cell 3
+   fall later n  3 | vS at REL median  7.85 (q10  7.65) | vS at fall / REL+1.5 median  5.07 | in cell 0
+   other      n 12 | vS at REL median  8.81 (q10  2.19) | vS at fall / REL+1.5 median  8.17 | in cell 2
+braced38a       REL 2.0
+   fall<1.5   n  6 | vS at REL median 12.14 (q10  7.05) | vS at fall / REL+1.5 median 11.60 | in cell 4
+   fall later n  5 | vS at REL median 11.67 (q10 10.23) | vS at fall / REL+1.5 median  8.02 | in cell 0
+   other      n 41 | vS at REL median  9.67 (q10  6.12) | vS at fall / REL+1.5 median  7.92 | in cell 0
+A-H             REL 2.0
+   fall<1.5   n  7 | vS at REL median 11.64 (q10 11.52) | vS at fall / REL+1.5 median 10.93 | in cell 3
+   fall later n  5 | vS at REL median  9.93 (q10  9.15) | vS at fall / REL+1.5 median  5.71 | in cell 0
+   other      n 39 | vS at REL median  9.21 (q10  4.43) | vS at fall / REL+1.5 median  7.77 | in cell 0
+E-H-keep        REL 2.0
+   fall<1.5   n 13 | vS at REL median 11.78 (q10 10.26) | vS at fall / REL+1.5 median  8.81 | in cell 13
+   fall later n  4 | vS at REL median 10.35 (q10  9.83) | vS at fall / REL+1.5 median  6.24 | in cell 4
+   other      n 33 | vS at REL median  9.15 (q10  4.43) | vS at fall / REL+1.5 median  7.27 | in cell 3

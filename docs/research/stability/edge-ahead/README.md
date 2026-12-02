@@ -532,7 +532,21 @@ Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced le
    against 48.2°. Braced-long's five fastest all fall (3.88–5.23 s) and two of A-H-long's last, so part of this is again turn
    into a fall. But the median and the mean both drop. The 2 s turn is the one nearer his own riding (his recording: a 90°
    Compress turn in 1.8 s). **There, the key ahead gives fewer falls by turning less.**
-5. **`SurfZoneSimulation.test.ts`** did not finish for the builder, and I did not run it. The round changes only a type in
+5. **On the 2 s turn, the edge cell is not what decides the late falls** (`rel_long.py`, `speed_long.py`, `slow_seq.py`;
+   the release at tS 3.0; falls after it within 1.5 s, and over the ride).
+   - **The cell does not separate them there.** A-H-long has 27 of its 33 rides up at the release below both levels, and
+     8 of those 27 still fall within 1.5 s (12 over the ride). Braced-long's rides below both levels fall 4 of 13. On the
+     1 s bench the same cell falls 1 of 39 (A-H) and 1 of 36 (braced).
+   - **Most of them come after the board slows.** Of A-H-long's 16 balance falls after the release, 12 come after the
+     board's speed through the water drops below 4 m/s (median 0.48 s before the fall) and 10 below 3 m/s, the planing
+     drop. Braced-long: 12 of 21 and 11 of 21. The speed is about 8 m/s at the release in falls and in rides that last;
+     the rides that last still have 7–9 m/s 1.5 s later. Left and right turns alike (braced-long 10 of 15 and 11 of 18).
+   - **On the 1 s bench the late falls come at speed:** 9–11 m/s a quarter second before the fall (braced, A-H,
+     E-H-keep).
+   - **So two kinds of late fall.** After a 1 s turn, the board goes over at speed from the edge, and acting ahead helps.
+     After a 2 s turn, the board mostly slows toward the planing drop first: the slow end, rule 5's ground and 3.8f's.
+     Keeping the board off the edge does not reach those. I have not measured why the board slows.
+6. **`SurfZoneSimulation.test.ts`** did not finish for the builder, and I did not run it. The round changes only a type in
    its subject, and the switch-off full report and the byte check show the runtime unchanged. It stays a gap.
 
 ### 16.3 Verdict
@@ -547,6 +561,7 @@ Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced le
   turning less.
 - **Both goals, A-H in Compress:** on the 1 s turn, against braced, 7 falls against 9 and +2.7° of turn (median); on the
   2 s turn, 17 falls against 20 and −4.9° of turn.
+- **On the 2 s turn the late falls are mostly the slow end** (§16.2 item 5). The edge is the wrong target there.
 
 ### 16.4 His to decide
 
