@@ -334,11 +334,14 @@ B1 fall at the same times as the report's: 2.62–2.88 s on these five; the prob
   220 N to almost nothing.
 - The board keeps more speed: about 0.8 m/s more half a second after a long turn, and about 0.2–0.5 m/s after other turns.
   On Medium, your way, it keeps about 0.7–1.2 m/s more near the end of the ride.
-- The turn is the same: the same heading, within a third of a degree.
+- The turn is the same: the same heading, within about a degree.
 - The falls barely change. At the slow end he still falls, a little later. Below about 4 m/s the board's tail sits deep,
   the air path closes and the legs get wet again. That water is real.
-- One new fall: on one wave, a tuck turn now rolls too far when you let go, because the dry deck no longer holds the roll.
-  A real board's deck is dry there too, so this is the balance's work, not the water's.
+- Over the whole stability report: 88 balance falls against 92 now; 2 rides that lasted now fall, 9 that fell now last.
+- One kind of fall gets worse: on two waves, a fast short turn rolls too far when you let go, because the dry deck no
+  longer holds the roll. Two tuck rides that lasted now fall, and five other rides fall sooner. A real board's deck is dry
+  there too, so this is the balance's work, not the water's.
+- On some rides the faster board simply reaches its fall sooner.
 - Nothing changed in the game you ride. To try it, add `&deckHollow=dry` to your address. Your ride decides if it becomes
   normal.
 
@@ -351,7 +354,7 @@ B1 fall at the same times as the report's: 2.62–2.88 s on these five; the prob
 | P3 | S rides' vS at REL + 0.5: `dry` +0.3 to +0.7 m/s; `on` less | `dry` **+0.82** (mean +1.19); `on` +0.52 | **refuted** (more: the drier deck adds about as much as the legs, and the board reaches the release faster) |
 | P4 | ≥ 75 % of braced's slow-end falls still fall; deep after-release balance falls ± 3, tall ± 2 | 12 of 13 (92 %); deep 21 → 19; tall 11 → 10 | held |
 | P5 | H within ±1° (deep, paired), the run-on within ±2° | B2 −0.15°, B1 +0.13°; run-on +1.39° and +0.38° | held |
-| P6 | rule 9 on B1: Compress 9 ± 2; line 2 a toss; line 3 not met; line 4 uncertain | 8; +0.09°; not met on the benches (three tuck rides); line 4 §5 | held |
+| P6 | rule 9 on B1: Compress 9 ± 2; line 2 a toss; line 3 not met; line 4 uncertain | 8; +0.09°; line 3 not met (two tuck rides of one wave, on the bench and in the full report); line 4 met (88 balance falls against 92, no group worse) | held |
 | P7 | M8: the slow-end roll-overs stay; his-way balance falls by 8 s within ± 1; Compress's legs take little water | all stay; 6 → 7; the legs about 0 while planing, −22 to −31 N below 4 m/s | held |
 | P8 | the deck's dry share REL → +0.5 on S: `dry` ≥ 0.6, `on` ≤ 0.3 | `dry` 0.74; `on` **0.57** | `dry` held; `on` **refuted** (just after the release the board is still rolled, one rail out, so `on` vents) |
 
