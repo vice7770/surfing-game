@@ -164,3 +164,36 @@ predicted moment (the model's ankle torque, spring and damper, from `predicted`)
 - **The levels stand as registered** (`on` 22° / 65 N·m: 12 of 14 falls, 7 lasting rides; `low` 20° / 60 N·m: 13 of 14,
   12 lasting). Nothing in the code changes.
 - `ctl-braced` was still running when this was written; it is reported with the controls.
+
+## Addendum 1, 2026-12-02 00:10 UTC: `keep`, after E-M and E-H were read
+
+**Read before this:** E-M's and E-H's bench rows (`out/E-M-*.out`, `out/E-H-*.out`, the chain `tools/chain.py`). Not read:
+E-braced, E-M-low, E-tall, any long turn or full report.
+
+**What they showed.**
+- **The edge acts, but its effect on the board comes about 0.25 s after the cut.** On the rides it acted on, paired with
+  the same rides without it, the cut reaches −5° (E-M) and −17° (E-H) at tS 2.0; the body's bank and the board's roll
+  are unchanged until tS 1.95–2.05 and then fall behind (E-H: roll −0.8° at 2.0, −3.3° at 2.1, −14° at 2.3).
+- **After the release, my implementation lets the lean sent rise again** where the plain lean is still high. With H's
+  lean (held at the speed's cap) the lean sent goes from 49.7° at tS 2.0 to 58.1° at 2.1 (H itself: 67.8 → 67.1) while
+  the body is at 42–44°: the cut eases out at the lean's pace faster than H's own lean comes down, so the balance is
+  again asked to lean the body in after the release. This is not what the brief asked ("after the release, the lean
+  asked follows the stick down") and not what §1 meant by "follows the stick down".
+
+**The fix, `rollEdge=keep`** (built after that read, before any of its rows; `AttachedRider.edgeLean`): `on`'s levels and
+`on` bit for bit while the stick is held; once the stick is let go, the cut comes out no faster than the lean itself comes
+down, so the lean sent never rises after the release and follows the stick down from where the edge left it. It is not
+3.8d's `-stick` or `-body` (they change the return of the lean asked; this only stops the edge's own cut from unwinding
+upward). The unit test checks both (`rollEdge.test.ts`, 7 of 7).
+
+**Runs:** E-M-keep (`&leanMetres=moment&rollEdge=keep`) and E-H-keep (`&leanMetres=height&rollEdge=keep`), the same bench,
+the probe bundled from this addendum's commit (`bin/probe2.mjs`). Check: their rows to tS 2.0 equal E-M's and E-H's.
+
+**The chosen arm's rule (§3) now reads over E-M, E-H, E-braced, E-M-low, E-M-keep and E-H-keep**, unchanged otherwise.
+
+**Predictions:**
+
+| run | Compress: balance falls (in / after); H vs braced | Crouch: falls; H vs braced |
+| --- | --- | --- |
+| E-M-keep | 8–10 (0 / rest); within 0.5° of E-M's | within 1 of E-M's; within 0.5° |
+| E-H-keep | 8–11 (0 / rest), after-release 0–3 fewer than E-H's; +7 to +9.5° | 10–14; +5 to +7° |

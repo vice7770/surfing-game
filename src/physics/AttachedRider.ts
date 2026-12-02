@@ -1709,9 +1709,12 @@ export interface AttachedRiderOptions {
    * - `'on'`: the edge at 22° and 65 N·m (registered from 3.8d's rows, `roll-edge/REGISTRATION.md`).
    * - `'low'`: the margin arm, one step lower: 20° and 60 N·m.
    * - `'tall'`: `'on'`'s levels in every stance, tall included: a check only, never chosen.
+   * - `'keep'` (registration addendum 1): `'on'`, and once the stick is let go the lean sent never rises while the cut eases
+   *   out: the cut comes out only as fast as the stick's own lean comes down, so the lean asked follows the stick down from
+   *   where the edge left it. While the stick is held, `'on'` bit for bit.
    * No motor, bound, gain, weight or sense changes: only the lean the balance is asked, and only ever lowered.
    */
-  rollEdge?: 'on' | 'low' | 'tall';
+  rollEdge?: 'on' | 'low' | 'tall' | 'keep';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2589,6 +2592,9 @@ export class AttachedRider {
   /** Step 3.8e (`rollEdge`): the edge's levels (rad, N·m; undefined off), whether tall is included, the edge's state, its cut (rad, ≥ 0, toward the steer) and the side it was taken on. */
   private readonly edgeLevels?: { roll: number; moment: number };
   private readonly edgeTall: boolean = false;
+  /** Step 3.8e (`'keep'`): after the release the lean sent never rises while the cut eases out; the last lean sent toward the steer (rad). */
+  private readonly edgeKeep: boolean = false;
+  private edgeLast = 0;
   private edgeOn = false;
   private edgeCut = 0;
   private edgeSide = 0;
@@ -3085,9 +3091,10 @@ export class AttachedRider {
     if (options.leanMetres === 'moment-body' || options.leanMetres === 'height-body') this.metresBody = true;
     if (options.turnDip === 'on') this.dipOn = true;
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
-    if (options.rollEdge === 'on' || options.rollEdge === 'tall') this.edgeLevels = ROLL_EDGE_ON;
+    if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
     if (options.rollEdge === 'tall') this.edgeTall = true;
+    if (options.rollEdge === 'keep') this.edgeKeep = true;
     this.planLibrary = this.flows ? checkPlanLibrary(options.planLibrary ?? (SHIPPED_PLAN_LIBRARY as PlanLibrary)) : undefined;
     this.trunkMass = options.trunk === 'mass';
     this.newSubsteps = options.standingSubsteps ?? NEW_STANDING_SUBSTEPS;
@@ -4448,7 +4455,7 @@ export class AttachedRider {
   private edgeLean(lean: number): number {
     const levels = this.edgeLevels!;
     const side = Math.sign(lean);
-    if (side !== this.edgeSide) { this.edgeCut = 0; this.edgeOn = false; this.edgeSide = side; }
+    if (side !== this.edgeSide) { this.edgeCut = 0; this.edgeOn = false; this.edgeSide = side; this.edgeLast = 0; }
     const x = this.predictor.predicted;
     const roll = -side * x[0];
     const body = -side * x[2];
@@ -4461,7 +4468,11 @@ export class AttachedRider {
     const most = Math.max(0, side * lean);
     const want = this.edgeOn ? Math.max(0, most - Math.max(0, body)) : 0;
     const step = this.leanPace * CONTROL_STEP;
-    this.edgeCut = Math.min(most, Math.max(0, this.edgeCut + Math.max(-step, Math.min(step, want - this.edgeCut))));
+    let cut = Math.max(0, this.edgeCut + Math.max(-step, Math.min(step, want - this.edgeCut)));
+    // `'keep'`: the stick let go, the cut comes out no faster than the lean itself comes down, so the lean sent never rises.
+    if (this.edgeKeep && !held && this.edgeCut > 0) cut = Math.max(cut, most - this.edgeLast);
+    this.edgeCut = Math.min(most, cut);
+    if (this.edgeKeep) this.edgeLast = most - this.edgeCut;
     this.edgeProbe.on = this.edgeOn ? 1 : 0;
     this.edgeProbe.roll = roll;
     this.edgeProbe.moment = moment;
@@ -5009,6 +5020,7 @@ export class AttachedRider {
     this.edgeOn = false;
     this.edgeCut = 0;
     this.edgeSide = 0;
+    this.edgeLast = 0;
     this.entryOn = false;
     this.tiltAsked = 0;
     this.feltLean = 0;

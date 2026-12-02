@@ -44,6 +44,7 @@ describe('step 3.8e: the board stopped before the edge while the stick is held (
     expect(rollEdgeSwitch('?rollEdge=on')).toEqual({ rollEdge: 'on' });
     expect(rollEdgeSwitch('?rollEdge=LOW')).toEqual({ rollEdge: 'low' });
     expect(rollEdgeSwitch('?rollEdge=tall')).toEqual({ rollEdge: 'tall' });
+    expect(rollEdgeSwitch('?rollEdge=keep')).toEqual({ rollEdge: 'keep' });
     expect(rollEdgeSwitch('?rollEdge=1')).toEqual({});
     expect(rollEdgeSwitch('')).toEqual({});
   });
@@ -130,5 +131,37 @@ describe('step 3.8e: the board stopped before the edge while the stick is held (
     const cut = firstCut(tall);
     expect(tall.frames.slice(0, cut)).toEqual(off.frames.slice(0, cut));
     expect(tall.edge.some((x) => x.roll !== 0)).toBe(true);
+  });
+
+  it('`keep` is `on` while the stick is held, and after the release its lean sent never rises while the cut eases out', () => {
+    const deg = Math.PI / 180;
+    const drive = (edge: 'on' | 'keep') => {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 10));
+      const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, leanMetres: 'height', rollEdge: edge });
+      board.attach(rider);
+      const water = new PlaneWater();
+      for (let i = 0; i < 18; i += 1) board.step(STEP, water);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const x = (rider as any).predictor.predicted as number[];
+      const frames: number[][] = [];
+      const sent: number[] = [];
+      for (let n = 0; n < 150 && rider.attached; n += 1) {
+        const t = n * STEP;
+        Object.assign(rider, { steer: t >= 1.0 && t < 2.0 ? 1 : 0, compress: t >= 0.2 ? 1 : 0 });
+        board.step(STEP, water);
+        // As above: the balance's prediction written at the edge from tS 1.4, the body at 25°.
+        if (t >= 1.4 && t < 2.2) { x[0] = -22 * deg; x[2] = -25 * deg; x[8] = 5 * deg; x[1] = 0; x[3] = 0; }
+        frames.push([...board.position.toArray(), ...board.orientation.toArray(), rider.bank.angle]);
+        sent.push(rider.metresProbe.sent - rider.edgeProbe.cut);
+      }
+      return { frames, sent };
+    };
+    const on = drive('on');
+    const keep = drive('keep');
+    const release = Math.round(2.0 / STEP);
+    expect(keep.frames.slice(0, release)).toEqual(on.frames.slice(0, release));
+    // After the release, while the cut is still out, the lean sent never rises (toward the steer).
+    for (let i = release + 1; i < keep.sent.length; i += 1) expect(keep.sent[i]).toBeLessThanOrEqual(keep.sent[i - 1] + 1e-12);
   });
 });
