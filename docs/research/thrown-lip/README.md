@@ -388,6 +388,26 @@ this shared machine (load about 12).
 - **No unpaired force**: every launch, landing and strike is checked over what it touched (the ledger's worst residuals
   above, all at float64 round-off; 0 clamps, 0 unplaced).
 
+### In the browser
+
+- My own dev server (port 5191) and tab, 02:00–02:40 UTC, on this shared machine (load about 12, a test run beside it).
+  Surf → Wave Pool → Waves: Thrown lip → 1.8 m → Paddle out, with no URL switch.
+- The console had no errors.
+- The page drew the sheet: 216–371 triangles from 216–238 points in flight at the samples read. Its build on the page
+  was under the browser's 0.1 ms timer; the worker's thrown lip read 0.1–0.3 ms a step (`SurfZoneStatus.thrownLipMs`,
+  kept as the one user-timing entry `breakline:thrown-lip`).
+- Stills (not committed): the menu, a ride on the face, and the drawn sheet close up after a wipeout under it.
+
+### For Vicente
+
+- **How to choose it:** Surf → Wave Pool → Waves: **Thrown lip** → 1.5 m or 1.8 m → Paddle out. It is solo only;
+  online rooms do not offer it.
+- **What you will see:** the Barrel's wave, but once the lip leaves, the curl is live water thrown from the wave's root:
+  a clear sheet that falls under gravity and turns white only where it lands. It strikes you if you are under it.
+- **What to expect:** the tube is small at both sizes; you will not fit inside it, because the sheet stays bunched
+  near the root. At the foot of the wave there is a step of about half a metre, where the pool's own water runs ahead of
+  the drawn wave and fills the bottom of the tube.
+
 ## Not done
 
 - The drawn sheet's look is the lip's own materials on the rows' triangles; no tuning, and no stills study beyond the
