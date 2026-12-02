@@ -213,7 +213,60 @@ Outputs `out/<arm>-p15d.out`, `out/<arm>-p18d.out`.*
 
 ## 4. The long turn
 
-(running)
+*The same bench with `TURN_FOR=2.0`, `HOLD=6`: the stick ±1 from tS 1.0 to 3.0. Inside the steer: fellAt ≤ 3.0; after the
+release: later. H by tS 3.0 (tS 1.0 → 3.0), paired over the rides up at 3.0 in both. References 3.8d's `braced-long` and
+`M-long` (read only). `tools/arms.py` with `END=3.0 HEND=3.0`; outputs `out/E-M-long-arms.out` (against braced-long),
+`-arms-vsM.out` (against M-long), `-edge.out`, `-chain.out`.*
+
+| run | stance | balance falls (in / after) | H by 3.0 vs braced-long (pairs; up/down) | H by 3.0 vs M-long | lasts | gap to braced-long's tall, same rides: run / braced-long (n) |
+| --- | --- | --- | --- | --- | --- | --- |
+| braced-long | Compress | 20 (9 / 11) | — | | 2 | −21.1 (14) |
+| braced-long | Crouch | 18 (8 / 10) | — | | 4 | −20.3 (14) |
+| M-long | Compress | 20 (12 / 8) | +6.0 (13; 12/1) | — | | +0.2 / −17.2 (11) |
+| M-long | Crouch | 20 (13 / 7) | +8.6 (12; 7/5) | — | | +1.8 / −17.4 (9) |
+| **E-M-long** | Compress | **18 (9 / 9)** | +0.96 (16; 10/6) | **−0.32 (13; 2/7)** | 4 | −20.9 / −21.1 (14) |
+| **E-M-long** | Crouch | 19 (12 / 7) | +8.41 (13; 8/5) | 0.0 (12; 3/4) | 3 | −8.2 / −17.8 (10) |
+
+*Balance-fall times (s), Compress: E-M-long 2.13–2.65 (9), then 3.17–5.25 (9); M-long 2.10–2.98 (12), then 3.17–4.02 (8);
+braced-long 2.13–2.68 (9), then 3.17–5.32 (11).*
+
+- **On the long turn the edge holds the board at about 28° while the stick stays held.** On the rides it acted on (44 of
+  72 deep turns; first at tS 2.03 in Compress, q10–q90 1.78–2.72; on for 0.37 s; up to 4 times per ride), paired with
+  M-long: the cut −10° at tS 2.2; the roll −2° at 2.4, −5° at 2.6, −8° at 2.8, −12° at 3.0 (28.8° against 54.8°); the
+  moment 5–9 N·m lower; the yaw rate up to 4.5 deg/s lower; H by 3.0 −1.4° on the rides up in both (`out/E-M-long-chain.out`).
+- **It takes M-long's three late-steer Compress falls (tS 2.90–2.98) and moves the falls after the release later**
+  (3.17–5.25 s against 3.17–4.02). Compress 18 balance falls against M-long's 20 and braced-long's 20; inside the steer 9,
+  braced-long's count, against M-long's 12. Crouch 19 (12 inside) against 20 (13).
+- **The early falls stay** (tS 2.10–2.15, 4 in Compress and 6 in Crouch, as M-long's): the board is already past 23° by tS
+  2.0, before the edge's cut can reach it (§1.3).
+- **On the turn it gives back M's extra turn in Compress** (`tools/three.py`, `out/E-M-long-three.out`; the 13 Compress
+  rides up at tS 3.0 in E-M-long, M-long and braced-long). M-long turns them +6.0° (median) and +11.4° (mean) more than
+  braced-long; E-M-long turns them +0.8° and +0.3°. The median against M-long (−0.3°) hides it: the edge leaves the slow
+  rides alone and cuts the five fast ones back to braced's (`s1:w11` both sides, `s1:w6:right`, `s3:w9` both sides: M-long
+  64–83°, E-M-long 38–53°, braced-long 42–60°). The gap to tall on the same rides is braced-long's (−20.9 against −21.1°).
+  Crouch: +7.5° (median) and +7.1° (mean) against braced-long, M-long's +8.6° and +12.3°.
+- **So on the long turn E-M is the first trap**: two Compress falls fewer than M-long (and than braced-long) by turning
+  its fastest rides no further than braced. The three Compress rides it keeps up that M-long loses turn +15.4° against
+  braced-long (median), so the survivors are not all slow ones.
+
+### 4.1 E-H-keep's long turn (added, not chosen by the rule)
+
+*The same long turn, `&leanMetres=height&rollEdge=keep`. There is no H long turn from 3.8d to pair it with; it is read
+against braced-long and M-long. Outputs `out/E-H-keep-long-*.out`.*
+
+| run | stance | balance falls (in / after) | H by 3.0 vs braced-long (pairs; up/down) | vs M-long | the 13 (Compress) / 11 (Crouch) rides up in all three: vs braced-long, median / mean | gap to braced-long's tall, same rides (n) |
+| --- | --- | --- | --- | --- | --- | --- |
+| E-H-keep-long | Compress | **19 (9 / 10)** | **+4.86 (14; 10/4)** | −0.46 (13; 6/7) | +4.8 / +3.8 (M-long +6.0 / +11.4) | −15.2 / −19.2 (12) |
+| E-H-keep-long | Crouch | 18 (12 / 6) | +6.37 (12; 9/3) | +0.53 (11; 7/4) | +6.6 / +7.4 (M-long +8.8 / +13.5) | −9.8 / −17.8 (10) |
+
+*Balance-fall times (s), Compress: 2.03–2.97 (9), then 3.20–5.75 (10).*
+
+- **On the long turn E-H-keep is the one arm a little better than braced on both goals in Compress**: 19 balance falls
+  against braced-long's 20 (9 inside the steer, as braced-long), and +4.9° by tS 3.0 (median over 14 pairs; +3.8° mean
+  over the rides up in all three). It turns less than M-long on the fast rides (mean −7.5° against M-long), and Crouch
+  falls 18 (12 inside against braced-long's 8), with +6.4°.
+- On the 1 s bench the same arm is a trade (11 Compress falls against braced's 9, +8.95°). The two benches disagree; the
+  long turn is the one like his recorded ride.
 
 ## 5. The full report (line 4) and the regressions
 
