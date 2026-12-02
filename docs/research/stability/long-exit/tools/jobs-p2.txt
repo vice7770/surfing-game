@@ -1,0 +1,7 @@
+# 3.8i part 2 (amendment 2): the exit search on bl's six Compress slow-end falls, two generator seeds per case; s1 w6's two cases split by seed (3.6x's s1 w5 split).
+s1w6-a|MODE=search;SEED=1;WAVE=6;SEARCHES=compress:left#1#0,compress:right#1#0;LAMBDA=16;SIGMA=0.3;RIDES=400;RESTORE=complete;EXIT_STEP=0.2
+s1w6-b|MODE=search;SEED=1;WAVE=6;SEARCHES=compress:left#2#0,compress:right#2#0;LAMBDA=16;SIGMA=0.3;RIDES=400;RESTORE=complete;EXIT_STEP=0.2
+s1w11|MODE=search;SEED=1;WAVE=11;SEARCHES=compress:left#1#0,compress:left#2#0;LAMBDA=16;SIGMA=0.3;RIDES=400;RESTORE=complete;EXIT_STEP=0.2
+s2w6|MODE=search;SEED=2;WAVE=6;SEARCHES=compress:left#1#0,compress:left#2#0;LAMBDA=16;SIGMA=0.3;RIDES=400;RESTORE=complete;EXIT_STEP=0.2
+s3w6|MODE=search;SEED=3;WAVE=6;SEARCHES=compress:right#1#0,compress:right#2#0;LAMBDA=16;SIGMA=0.3;RIDES=400;RESTORE=complete;EXIT_STEP=0.2
+s3w7|MODE=search;SEED=3;WAVE=7;SEARCHES=compress:right#1#0,compress:right#2#0;LAMBDA=16;SIGMA=0.3;RIDES=400;RESTORE=complete;EXIT_STEP=0.2

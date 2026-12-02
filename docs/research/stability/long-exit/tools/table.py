@@ -37,10 +37,11 @@ def stats(ref, arm, stc):
 if __name__ == '__main__':
     ref = arms.per_ride(sys.argv[1])
     rows = [('ref (bl)', ref)] + [(a.partition('=')[2] or os.path.basename(a.partition('=')[0]), arms.per_ride(a.partition('=')[0])) for a in sys.argv[2:]]
-    print('| arm | C-slow (still + new) | X-slow | deep falls after REL | tall | entry |bank| C / X | vS REL+0.5 C / X | run-on C / X | H by REL max |d| | body water C / X |')
+    print('| arm | C-slow (still + new) | X-slow | deep falls after REL | tall | entry |bank| C / X / deep | vS REL+0.5 C / X | run-on C / X | H by REL max |d| | body water C / X |')
     print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
     for name, arm in rows:
         c, x, t = (stats(ref, arm, s) for s in ('compress', 'crouch', 'none'))
+        deep = arms.med([r['entryBank'] for r in arm.values() if r['stance'] != 'none' and r['up'] and r.get('entry') is not None])
         print(f'| {name} | {c["slow"]} ({c["still"]} + {c["new"]}) | {x["slow"]} ({x["still"]} + {x["new"]}) | {c["bal"] + x["bal"]} (C {c["bal"]}, X {x["bal"]}) | {t["bal"]} |'
-              f' {c["ent"]:.1f}° / {x["ent"]:.1f}° | {c["dv"]:+.2f} / {x["dv"]:+.2f} m/s | {c["drun"]:+.1f}° / {x["drun"]:+.1f}° | {max(c["dh0"], x["dh0"], t["dh0"]):.2f}° |'
+              f' {c["ent"]:.1f}° / {x["ent"]:.1f}° / {deep:.1f}° | {c["dv"]:+.2f} / {x["dv"]:+.2f} m/s | {c["drun"]:+.1f}° / {x["drun"]:+.1f}° | {max(c["dh0"], x["dh0"], t["dh0"]):.2f}° |'
               f' {c["frw"]:+.0f} / {x["frw"]:+.0f} N |')

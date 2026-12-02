@@ -1,0 +1,4 @@
+# 3.8i identity control: the exit probe from this round's src with every exit knob at identity and no exit option; bl's address and drive.
+id||1
+id||2
+id||3

@@ -1,0 +1,47 @@
+== E-twdrop against bl (REL 3.0)
+  Compress: up at REL 16 (ref 16); balance falls after REL 9 (ref 11)
+    slow-end falls, registered count: 6 = the ref's 6 S rides still falling by balance after REL 5 + new slow-end falls 1 | by the S rule alone 6
+      big:s1:w11:compress:left: ref fell 4.72 | arm: balance fall at 4.45, below 4 m/s from 4.05 at |bank| 2.8
+      big:s1:w6:compress:left: ref fell 3.37 | arm: balance fall at 3.35, below 4 m/s from 3.32 at |bank| 70.0
+      big:s1:w6:compress:right: ref fell 3.88 | arm: balance fall at 3.87, below 4 m/s from 3.53 at |bank| 24.4
+      big:s2:w6:compress:left: ref fell 5.32 | arm: balance fall at 5.20, below 4 m/s from 4.03 at |bank| 9.1
+      big:s3:w6:compress:right: ref fell 3.72 | arm: lasts, never below 4 m/s
+      big:s3:w7:compress:right: ref fell 4.98 | arm: balance fall at 4.92, below 4 m/s from 4.40 at |bank| 10.9
+      new: big:s1:w11:compress:right: balance fall at 4.23, below 4 from 4.18 at |bank| 68.3
+    balance falls after REL the arm no longer has: 2 big:s3:w6:compress:right (lasts); big:s3:w9:compress:left (lasts) | new: 0 
+    |bank| at the 4 m/s entry: median 10.9 (n 9; ref 24.7, n 9); on the slow-end falls 17.7 (n 6)
+    paired with the ref (up at REL in both: 16): vS at REL+0.5 6.44 vs 6.50, arm less ref median +0.00 m/s (n 13, higher on 6);
+      the run-on H(REL+0.5) - H(REL) 24.3 vs 30.6 deg, less ref median -3.5 (n 13, more on 0); H by REL less ref median +0.01, max |d| 0.03 deg
+      the ref's S rides still falling: fall time less the ref's median -0.07 s (later on 0, sooner on 5)
+    the water on his body REL to REL+0.5 (pooled frames, not the last 0.25 s before a fall): along the track -14.2 N, size 17.0 N (n 409); ref -17.2 N, 20.2 N (n 407); on the ref's S rides -24.0 vs -30.7 N
+    the load point REL to REL+0.5 (median over rides): cpZ - fMid +3.8 cm, front share 0.560 (n 14)
+    REL to REL+0.5: ankle at its bound 0.27 of 437 frames (ref 0.28); twist past its limit 0.07 (ref 0.09)
+  Crouch: up at REL 17 (ref 17); balance falls after REL 10 (ref 10)
+    slow-end falls, registered count: 7 = the ref's 6 S rides still falling by balance after REL 6 + new slow-end falls 1 | by the S rule alone 7
+      big:s1:w11:crouch:left: ref fell 4.17 | arm: balance fall at 4.07, below 4 m/s from 3.43 at |bank| 11.0
+      big:s1:w11:crouch:right: ref fell 4.23 | arm: balance fall at 4.08, below 4 m/s from 3.43 at |bank| 8.2
+      big:s1:w6:crouch:left: ref fell 3.18 | arm: balance fall at 3.15, below 4 m/s from 3.08 at |bank| 70.0
+      big:s1:w6:crouch:right: ref fell 3.78 | arm: balance fall at 3.77, below 4 m/s from 3.40 at |bank| 33.3
+      big:s2:w6:crouch:left: ref fell 3.95 | arm: balance fall at 3.90, below 4 m/s from 3.60 at |bank| 22.7
+      big:s2:w6:crouch:right: ref fell 4.12 | arm: balance fall at 4.12, below 4 m/s from 3.68 at |bank| 12.9
+      new: big:s3:w7:crouch:left: balance fall at 5.12, below 4 from 4.80 at |bank| 39.3
+    |bank| at the 4 m/s entry: median 17.8 (n 10; ref 13.1, n 9); on the slow-end falls 22.7 (n 7)
+    paired with the ref (up at REL in both: 17): vS at REL+0.5 5.86 vs 5.88, arm less ref median +0.01 m/s (n 12, higher on 7);
+      the run-on H(REL+0.5) - H(REL) 8.8 vs 14.8 deg, less ref median -2.8 (n 12, more on 2); H by REL less ref median +0.00, max |d| 0.04 deg
+      the ref's S rides still falling: fall time less the ref's median -0.04 s (later on 0, sooner on 5)
+    the water on his body REL to REL+0.5 (pooled frames, not the last 0.25 s before a fall): along the track -87.9 N, size 89.8 N (n 403); ref -92.8 N, 94.8 N (n 372); on the ref's S rides -222.9 vs -217.4 N
+    the load point REL to REL+0.5 (median over rides): cpZ - fMid +2.9 cm, front share 0.547 (n 13)
+    REL to REL+0.5: ankle at its bound 0.38 of 427 frames (ref 0.41); twist past its limit 0.09 (ref 0.16)
+  tall: up at REL 15 (ref 15); balance falls after REL 11 (ref 11)
+    slow-end falls, registered count: 2 = the ref's 1 S rides still falling by balance after REL 1 + new slow-end falls 1 | by the S rule alone 2
+      big:s3:w7:none:right: ref fell 4.92 | arm: balance fall at 5.17, below 4 m/s from 4.02 at |bank| 1.2
+      new: big:s3:w7:none:left: balance fall at 5.53, below 4 from 4.93 at |bank| 11.1
+    |bank| at the 4 m/s entry: median 11.1 (n 5; ref 16.4, n 4); on the slow-end falls 6.1 (n 2)
+    paired with the ref (up at REL in both: 15): vS at REL+0.5 5.95 vs 6.03, arm less ref median -0.08 m/s (n 8, higher on 2);
+      the run-on H(REL+0.5) - H(REL) 24.6 vs 28.9 deg, less ref median -0.7 (n 8, more on 2); H by REL less ref median +0.00, max |d| 0.02 deg
+      the ref's S rides still falling: fall time less the ref's median +0.25 s (later on 1, sooner on 0)
+    the water on his body REL to REL+0.5 (pooled frames, not the last 0.25 s before a fall): along the track -0.3 N, size 0.4 N (n 285); ref -0.0 N, 0.0 N (n 263); on the ref's S rides +0.0 vs +0.0 N
+    the load point REL to REL+0.5 (median over rides): cpZ - fMid +6.4 cm, front share 0.601 (n 14)
+    REL to REL+0.5: ankle at its bound 0.56 of 400 frames (ref 0.52); twist past its limit 0.08 (ref 0.14)
+  deep balance falls after REL: 19 (ref 21); tall 11 (ref 11)
+
