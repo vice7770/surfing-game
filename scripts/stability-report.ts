@@ -6,7 +6,7 @@
  * prints a Markdown table per group and a JSON line per ride; compares the run against the committed baseline and exits
  * 1 on a regression (2 on a refused build or a failed ride). Read only: nothing here reaches the physics.
  *
- *   --mode quick|full   (default quick)        --extra '&cueLater=on&plantFloor=6' (the ride build, the default)
+ *   --mode quick|full   (default quick)        --extra '&cueLater=on&plantFloor=6&legTwist=braced' (the ride build, the default; braced from 2026-12-02)
  *   --jobs <1-4>        (default 4)             --out <dir> (default dist/stability/<mode>-<time>)
  *   --baseline <file>   (default docs/research/stability/baseline-<mode>.json)
  *   --update-baseline   write this run as the baseline (and its .md)      --only <id prefix>  a subset (no comparison)
@@ -44,7 +44,8 @@ const option = (name: string): string | undefined => {
 const flag = (name: string): boolean => argv.includes(`--${name}`);
 const MODE = (option('mode') ?? 'quick') as 'quick' | 'full';
 if (MODE !== 'quick' && MODE !== 'full') throw new Error(`--mode quick|full, not ${MODE}`);
-const EXTRA = option('extra') ?? '&cueLater=on&plantFloor=6';
+// 2026-12-02, Vicente's ruling "Yes, braced is normal": the braced legs are the build every design is tested against.
+const EXTRA = option('extra') ?? '&cueLater=on&plantFloor=6&legTwist=braced';
 const JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 4)));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const OUT = option('out') ?? join('dist', 'stability', `${MODE}-${stamp}`);
