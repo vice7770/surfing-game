@@ -464,7 +464,7 @@ ones near the edge.
 
 ## 16. The coordinator's review
 
-*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 06:32–06:55 UTC. Every number here is from my own readers
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 06:32–06:45 UTC (3.8h dispatched at 06:50 from `46c2e0c7`). Every number here is from my own readers
 (`review/`, run from `<scratch>/review38g/`) on the builder's raw rows (`<scratch>/38g/`) and the reference runs. The bench:
 Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs, the full stick from tS 1.0 for 1.0 s
 (the long turn: 2.0 s). The board's roll and heading in the world frame (`o` rows), toward the steer; M = −side × qRid
