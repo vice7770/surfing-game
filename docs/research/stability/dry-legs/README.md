@@ -307,7 +307,7 @@ B1 fall at the same times as the report's: 2.62–2.88 s on these five; the prob
 | C4. The twins | identical across the three arms in all nine files (`out/twins.out`) |
 | C5. `tsc -b`; the probe alone with the repo's options | clean (10:15); the probe with the node and WebGPU types, clean |
 | C5. The gain lock and the touched suites, `vitest run` by path | `deckHollow` 11/11, the gain lock 5/5, `PhysicalMode` 127/127, `BoardBody` 21/21, `RideSession` 28/28, `hullForces` 16/16, `duckDive` 13 + 4 expected fails, `lowerStance` 4/4, `bodyWater` 3/3 (10:21–10:22, `out/vitest-1.out`) |
-| C6. The switch-off reports against the branch's baseline (the braced one, `d5331fba`, after the merge) | PENDING (running from 12:43 UTC) |
+| C6. The switch-off reports against the branch's baseline (the braced one, `d5331fba`, after the merge): `--mode full --jobs 2`, the default build (`&cueLater=on&plantFloor=6&legTwist=braced`), this branch's bundles | the report's "Exit 0", **0 regressions, 0 improvements**; **227 of 227 ride lines identical in every field to `baseline-full.json`**, and its test-wave rides **26 of 26 identical to `baseline-quick.json`** (`tools/lines.py`, `out/lines-full-off.out`); the raw ride files 33 of 33, **67,344 of 67,344 rows** (f, tw, stand, summary) identical in order to 3.8a's braced full report (`tools/sameraw.py`, `out/sameraw-off.out`); 12:43–13:52 UTC, 68.5 min (`out/report-full-off.md`, `out/after-dry.log`). The quick report's 26 rides ran inside this full run, not as a separate quick run right after the src change (the machine was full then) |
 | C7. The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, this branch's bundle) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (12:38–12:43 UTC, `out/byte-check.out`) |
 | Every arm's build | every `built` row printed the asked switches as built (`deckHollow` absent, `on`, `dry`); the report's labelling accepted each folder's printed build |
 
@@ -392,7 +392,8 @@ as much again, through the turn as well as after it.
 
 ## 12. What is not done
 
-- PENDING (the switch-off reports).
+- **The quick report did not run on its own right after the src change** (10:21): the machine was full, and its 26
+  test-wave rides ran inside the switch-off full report (C6) and inside the `dry` full report instead.
 - **C2's in-game run** (the base bundle's `on` against the `on` variant on one seed) was not run: the unit test's digests
   cover it, as the brief allows, and the machine was full.
 - **No reviewer has looked at the rule as built.** The coordinator asked Codex whether the tail's path or the sides of a
@@ -413,7 +414,9 @@ as much again, through the turn as well as after it.
   `report-when-free.sh`, `after-dry.sh`; `arms.py` the arms on a bench, `why.py` where a leg stays wet, `budgets.py` the
   speed budget per arm, `trace.py` one ride side by side, `step.py` the bar's step, `lines.py` rule 9's lines 3 and 4 and the
   regression lines on a full report,
-  `samemed.py`, `twins.py`, `peek.py`; 3.8h's `rows.py`, `budget.py`, `split.py`, `samerows.py`, `samelabels.py`, copied
+  `regs.py` each regression line with its rows, `fullpair.py` the report's turn and speed paired, `sameraw.py` raw ride
+  files against a reference, `samemed.py`, `twins.py`, `peek.py`; 3.8h's `rows.py`, `budget.py`, `split.py`, `samerows.py`,
+  `samelabels.py`, copied
   with the cache moved); `out/` (every reader's output).
 - **The code:** `src/physics/deckHollow.ts` (`TRANSOM`, `transomDry`), `src/physics/BoardBody.ts` (`placeHollow`,
   `tailDepth`, `bottomDepth`, `hollowTailDepth`, `hollowTailOpen`), the switch in `src/game/PhysicalMode.ts`
@@ -422,7 +425,8 @@ as much again, through the turn as well as after it.
 - **The raw rows** (`<scratch>/38j/`, `<scratch>` =
   `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
   `runs/b2/<arm>/`, `runs/b1/<arm>/`, `runs/m8/<arm>/` (`big_s{1,2,3}.jsonl` or `med_s{1,2,3}.jsonl`, `rides.jsonl`,
-  `report.md`); `full-dry/` (the full report for `dry`); `bin/` (`dry-probe.mjs`, `stability-report.mjs`); `rep/` (the
-  report's bundles from this branch); `logs/`, `queue-main.log`, `out/`.
+  `report.md`); `full-dry/` and `full-off/` (the full reports, `dry` and the switch off); `byte/` (the byte check);
+  `bin/` (`dry-probe.mjs`, `stability-report.mjs`); `rep/` (the report's bundles from this branch); `logs/`,
+  `queue-main.log`, `after-dry.log`, `out/`.
 - **Recompute:** `zsh tools/read-all.sh`; `REL=3.0 python3 -I tools/budgets.py <scratch>/38j/runs/b2`;
   `STEP=6 FROM=0.9 TO=2.8 python3 -I tools/trace.py <scratch>/38j/runs/b1 big:s3:w13:crouch:left`.
