@@ -1,0 +1,7 @@
+byte check start 21:52:42 machine-wide 0
+quick off start 21:52:42 machine-wide 1
+byte check exit 0 21:57:18
+spun up on the CPU in 30.6 s; kept in /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38m/byte/state
+  hashes: snapshots a367d938f15fa934, state 9e5831f80e38abd9
+quick off exit 0 22:13:16
+controls done 22:13:16

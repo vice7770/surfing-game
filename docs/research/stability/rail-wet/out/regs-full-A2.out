@@ -1,0 +1,7 @@
+94 regression lines on 80 rides
+by kind and steer: {('sooner', 'turned'): 48, ('lasted-then-falls', 'turned'): 26, ('reserve', 'turned'): 19, ('reserve', 'straight'): 1}
+the new fall time of the 74 fall lines: {'2.0-3.0 (the first second after the release)': 57, '>=3.0': 16, '<2.0 (in the stick)': 1}
+their causes: {'balance': 73, 'whitewater': 1}
+by group: {'big': 76, 'med': 11, 'tw-catch': 5, 'tw-ride': 2}
+by stance: {'none': 39, 'crouch': 17, 'compress': 21, 'snap': 17}
+straight lines: [('reserve', 'straight', 1.4, 'balance', 'tw-ride:snap:straight')]

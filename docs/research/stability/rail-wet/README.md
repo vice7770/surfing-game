@@ -4,7 +4,12 @@
 Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (21:53–21:54 UTC, pushed 21:53:55 as `984be0dc`, before any Canyon
 row). A test switch: nothing changes in the game by default, nothing is served.*
 
-> **Status (22:41 UTC):** the arms are read; the full reports (switch off, and A2) are running. No arm passes rule 9.
+> **Status (23:35 UTC):** done; measured. **No arm passes rule 9.** The spray-root wetting alone (A1) turns further
+> (+6.3° by tS 2.5 on the 1 s Compress turn, +14.5° by the end of the 2 s turn) for 11 Compress falls in 36 against 9. With
+> the balance's plant re-measured on the new hull (A2), the body follows the 50° lean ask faster than the rail can hold and
+> goes over to the inside about 1.3 s into the stick: +17° of turn, 15 falls in 36, and 94 regression lines on its full
+> report (big 75 balance falls against 52). The dry legs on top (A3) change the speed, not the falls. The switches off: the
+> quick report 26/26 and the full report 227/227 identical to the braced baseline; the byte check at the reference.
 
 ## 1. The switch (`?railWet=on`) and the plant (`?railPlant=wet`)
 
@@ -180,22 +185,54 @@ the reading inferred.*
 | --- | --- | --- | --- |
 | 1. ≤ 9 balance falls on the 36 b1 Compress turns | ✗ 11 | ✗ 15 | ✗ 15 |
 | 2. paired H by 2.5 on them, median ≥ 0 | ✓ +6.33° | ✓ +16.95° | ✓ +17.33° |
-| 3. no ride that lasts in A0 falls (b1, b2, m8; the full report) | ✗ 13 + 4 + 0 | ✗ 26 + 7 + 0@@L3A2@@ | ✗ 25 + 7 + 0 |
-| 4. no report group worse | not run (fails line 1) | @@L4A2@@ | not run (fails line 1) |
+| 3. no ride that lasts in A0 falls (b1, b2, m8; the full report) | ✗ 13 + 4 + 0 | ✗ 26 + 7 + 0 + the full report 26 (25 balance) | ✗ 25 + 7 + 0 |
+| 4. no report group worse | not run (fails line 1) | ✗ big 75 / 52 (med 15 / 16, tw-catch 11 / 11, tw-ride 10 / 13) | not run (fails line 1) |
 
 **No arm passes rule 9.** Both goals: A1 turns further (+6° on the 1 s turn, +14.5° by the end of the 2 s turn in
 Compress) for two more Compress falls and seven more Crouch falls on b1, and 0.7 m/s after the 2 s turn. A2 and A3 turn
 much further (+17° on the 1 s turn) and fall much more (15 of 36; on the 2 s turn nearly every turn's fall comes during
 the stick).
 
-@@FULL@@
+## 7. The full stability report for A2
+
+*`stability-report.mjs --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&railWet=on&railPlant=wet'`,
+this branch's bundles (`a21f973a`), from the worktree against the braced baseline (`d5331fba`); 22:30–23:33 UTC; the
+report's "Exit 1" (regressions). `out/report-full-A2.md`; `tools/lines.py` (`out/lines-full-A2.out`), `tools/regs.py`
+(`out/regs-full-A2.out`). Measured. A1 and A3 fail line 1 on b1, so they have no full report (the brief's rule).*
+
+| group | balance falls, A2 / braced | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 10 / 13 | 0 / 0 | 0 / 0 | 3 / 0 |
+| med | 15 / 16 | 14 / 14 | 3 / 3 | 7 / 6 |
+| big | **75 / 52** | 54 / 54 | 5 / 3 | **28 / 53** |
+
+- **Line 4 fails** (big 75 against 52). **Line 3 fails:** 26 rides that last with braced fall (25 balance, 1 whitewater),
+  all on the Big turns; 5 the other way (3 of them tw-ride, the test wave's straight-ish rides).
+- **The 94 regression lines (80 rides), explained:**
+  - **93 of 94 are on steered rides** (tall, Compress, Crouch and Snap, left and right): 26 lasted-then-falls, 48 balance
+    falls 0.25 s or more sooner, 19 lowest reserves 0.10 lower.
+  - **Of the 74 fall lines, 73 are balance falls and 57 come in the first second after the release** (the report's stick
+    is 1 s from tS 1.0, so the release is at 2.0 s; 16 come later, 1 in the stick). This is §5's mechanism: the balance on
+    the wet plant leans the body past what the rail holds, and the body keeps going over after the release (b1's trace:
+    43° of body at tS 2.25 against A0's 23°).
+  - By group: big 76, med 11 (all tall turns, `none:left|right`), tw-catch 5, tw-ride 2. By stance: tall 39, Compress 21,
+    Crouch 17, Snap 17.
+  - **The one straight line** is `tw-ride:snap:straight`: its lowest reserve 0.000 against 0.111, both rides balance falls
+    (1.40 s against 1.30 s). Snap's own rolling on the test wave rolls the board a few degrees, where the switch already
+    acts (r ≈ 0.36 at small roll) and the wet straight table is 20–30% softer in roll [inferred].
+  - The 19 reserve lines on steered rides: 14 are rides that also fall sooner or newly; `big:s1:w9:compress:left` falls
+    at the same time as braced (2.23 s, balance) with its reserve at 0 against 0.104; 2 Compress rides still last
+    (`big:s3:w6:compress:right` 0.287 against 0.395, `big:s3:w7:compress:left` 0.236 against 0.362); 2 Crouch rides end in
+    the wave as braced's do (`s2:w12`, `s2:w16`). All are the deeper lean after the release on a turned ride.
+- **Every regression is the arm's own mechanism; none is a fault of the build** [measured counts, inferred cause].
 
 ## 8. The controls
 
 | control | result |
 | --- | --- |
 | C1. The switches off, the quick report (`--jobs 2`, the default build, this branch's bundles from `a21f973a`) | Exit 0, 0 regressions, 0 improvements; **26 of 26 rides identical on all 28 baseline fields** to `baseline-quick.json` (braced, `d5331fba`) (21:52–22:13 UTC; `out/report-quick-off.md`, `tools/basecmp.py`, `out/basecmp-quick-off.out`) |
-| C2. The switches off, the full report | @@C2@@ |
+| C2. The switches off, the full report | `--mode full --jobs 2`, 22:26–23:28 UTC, 61.8 min: Exit 0, 0 regressions, 0 improvements; **227 of 227 rides identical on all 30 baseline fields** to `baseline-full.json` (`out/report-full-off.md`, `out/basecmp-full-off.out`) |
 | C3. The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, from `a21f973a`) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (21:52–21:57 UTC; `out/byte-check.out`) |
 | C4. A0's rows against 3.8l's braced rows (f, o, w, b, row for row) | b1 141,556 of 141,556; b2 138,578 of 138,578; m8 12,305 of 12,305: **all equal** (`out/samerows-*.out`) |
 | C5. The gates | the unit test: a paddling ride with the switch is the same to the bit; a standing one differs; a riderless (game) board is the same to the bit; the probes' riderless board lifts > 1 cm at 6 m/s and < 0.2 mm settled at rest. On the Canyon every arm stood on the same 162 rides with the same stand times (the take-offs are untouched) |

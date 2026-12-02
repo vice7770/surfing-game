@@ -1,0 +1,19 @@
+21:54:22 start . s1 big variants='b2/A0=@2,6;b2/A1=&railWet=on@2,6;b2/A2=&railWet=on&railPlant=wet@2,6;b2/A3=&railWet=on&railPlant=wet&deckHollow=dry@2,6' env='' pid 32849 (machine-wide 4)
+21:54:25 start . s1 big variants='b1/A0=@1,5;b1/A1=&railWet=on@1,5;b1/A2=&railWet=on&railPlant=wet@1,5;b1/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,5' env='' pid 32891 (machine-wide 5)
+21:54:28 start . s2 big variants='b2/A0=@2,6;b2/A1=&railWet=on@2,6;b2/A2=&railWet=on&railPlant=wet@2,6;b2/A3=&railWet=on&railPlant=wet&deckHollow=dry@2,6' env='' pid 32968 (machine-wide 6)
+21:57:23 start . s2 big variants='b1/A0=@1,5;b1/A1=&railWet=on@1,5;b1/A2=&railWet=on&railPlant=wet@1,5;b1/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,5' env='' pid 33725 (machine-wide 6)
+22:12:12 start . s3 big variants='b2/A0=@2,6;b2/A1=&railWet=on@2,6;b2/A2=&railWet=on&railPlant=wet@2,6;b2/A3=&railWet=on&railPlant=wet&deckHollow=dry@2,6' env='' pid 37669 (machine-wide 6)
+22:13:26 start . s3 big variants='b1/A0=@1,5;b1/A1=&railWet=on@1,5;b1/A2=&railWet=on&railPlant=wet@1,5;b1/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,5' env='' pid 38047 (machine-wide 6)
+22:15:00 end . s1 exit 0
+22:15:00 start . s1 medium variants='m8/A0=@1,8;m8/A1=&railWet=on@1,8;m8/A2=&railWet=on&railPlant=wet@1,8;m8/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,8' env='' pid 38351 (machine-wide 6)
+22:15:13 end . s1 exit 0
+22:15:13 start . s2 medium variants='m8/A0=@1,8;m8/A1=&railWet=on@1,8;m8/A2=&railWet=on&railPlant=wet@1,8;m8/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,8' env='' pid 38389 (machine-wide 6)
+22:19:08 end . s2 exit 0
+22:19:08 start . s3 medium variants='m8/A0=@1,8;m8/A1=&railWet=on@1,8;m8/A2=&railWet=on&railPlant=wet@1,8;m8/A3=&railWet=on&railPlant=wet&deckHollow=dry@1,8' env='' pid 39173 (machine-wide 6)
+22:21:51 end . s2 exit 0
+22:26:01 end . s1 exit 0
+22:26:41 end . s2 exit 0
+22:30:31 end . s3 exit 0
+22:35:32 end . s3 exit 0
+22:36:52 end . s3 exit 0
+22:37:02 all done
