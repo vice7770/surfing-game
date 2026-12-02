@@ -430,3 +430,59 @@ as much again, through the turn as well as after it.
   `queue-main.log`, `after-dry.log`, `out/`.
 - **Recompute:** `zsh tools/read-all.sh`; `REL=3.0 python3 -I tools/budgets.py <scratch>/38j/runs/b2`;
   `STEP=6 FROM=0.9 TO=2.8 python3 -I tools/trace.py <scratch>/38j/runs/b1 big:s3:w13:crouch:left`.
+
+## 14. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 13:53–13:58 UTC. Every number here is from my own readers
+(`review/`) on the builder's raw rows (`<scratch>/38j/`). Canyon Big seeds 1–3 and Medium his way, his address with the
+braced legs; `b1` the 1 s turn (release at tS 2.0), `b2` the 2 s turn (tS 3.0); vS the `o` row's speed through the water;
+headings and the body's water along the level track in the world frame.*
+
+### 14.1 What I reproduced
+
+- **The controls:** `b2`'s braced = 3.8h's `bl`, 103,965 of 103,965 f, o and w rows on the reference's fields; `b1`'s braced
+  = 3.8h's `b1`, 106,189 of 106,189; the labels 162 of 162 on each. The switch-off full report against the braced baseline:
+  227 of 227 ride lines identical, its test-wave rides 26 of 26. `tsc -b` clean; vitest by path (`deckHollow`, the gain lock,
+  `bodyWater`) 19 of 19.
+- **The code:** `dry` only adds `tail` to the vent test in `placeHollow`; with `on` the tail term is false, and with the
+  switch off `placeHollow` does not run. The ventilation rule is the advisor's sourced inference (rule 2).
+- **The 1 s turn** (`r38j.py`): balance falls tall/Compress/Crouch, braced 13/9/6, `on` 11/8/8, `dry` 10/8/8. Compress H by tS
+  2.5 against braced +0.09° (23 pairs; 12 up, 11 down). No Compress turn that lasts with braced is lost.
+- **The 2 s turn**, braced's 13 slow-end rides, from the release to half a second after it (pooled, without the last 0.25 s
+  before a fall):
+  - the water on the body along the track: braced Compress −37.8 N, tuck −215.0 N; `on` −37.2 and −91.0; `dry` −9.5 (the
+    reaching hand) and −0.5;
+  - the slow-end rides that still fall by balance: 13, 13 and 12;
+  - balance falls after the release, deep and tall: 21 and 11, 21 and 12, 19 and 10;
+  - deep H by tS 3.0 against braced: −0.15° (31 pairs).
+- **The speed** (`r38j2.py`), `dry` against braced: on the slow-end rides at REL + 0.5, median +0.82 m/s (mean +1.19; 11
+  pairs); on every turn +0.51 (mean +1.10; 32 pairs); at REL + 1.5 +0.88 (mean +1.45; 15 pairs). vW agrees. `on`: +0.52,
+  +0.22 and +0.31.
+- **Medium his way, held to 8 s** (`m8_j.out`): balance falls 6 → 7; vS at tS 4 +0.67 m/s and at tS 5 +1.25 (medians).
+- **The full report** (`rule9_braced.py`): `dry` Big 49, Medium 16, test wave 10 and 13, against braced's 52, 16, 11 and 13,
+  so line 4 is met. Line 3: two of braced's lasting rides fall, `big:s3:w13:crouch:left` and `:right`.
+
+### 14.2 Readings
+
+1. **The speed figures in the hand-back are medians.** The means are larger (+1.19, +1.10, +1.45 m/s), because a few rides
+   keep much more speed.
+2. **The rides lost or falling sooner on two waves** (s3 w13 and s2 w10) come from the hollow itself: `on` does the same.
+   The builder reads that the deck's water that used to catch the roll "was not physical". That rests on the hollow's rule
+   at about 50° of roll (the 2026-11-10 consult). I accept it as the hollow's consequence, but it is a reading of a model,
+   not a measurement of a real board.
+3. **At the slow end the legs get wet again.** Below about 4–4.5 m/s the tail sinks to 0.12–0.25 m and the air path shuts.
+   So `dry` keeps the legs dry while the board planes, as rule 12 asks. It does not reach the slow end of rule 5.
+
+### 14.3 Verdict
+
+- **It does what rule 12 asks:** dry legs while the board planes, and the same turn. The board keeps about 0.5–0.8 m/s more
+  (medians), most after a long turn.
+- **The falls are about the same.** The full report has 88 balance falls against braced's 92. The slow-end falls stay.
+- **Rule 9 against braced:** lines 1, 2 and 4 are met. Line 3 is missed by two Crouch rides on one wave. Rule 5 lets Crouch
+  fall "if the turn is too sharp", but the line is the line: it does not pass. Nothing is served without his word.
+
+### 14.4 His to decide
+
+- **A feel ride** of `&deckHollow=dry` on his address with the braced legs. I can serve it when he wants to ride.
+- **Whether it becomes normal** (rule 12: his ride decides). Online rooms pin it off, so online parity would need the pin
+  lifted at the same time.

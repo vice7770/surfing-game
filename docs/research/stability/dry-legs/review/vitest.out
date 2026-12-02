@@ -1,0 +1,10 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/dry-legs
+
+
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  13:55:48
+   Duration  3.00s (tests 63%, transform 24%, import 13%)
+
+vitest exit 0

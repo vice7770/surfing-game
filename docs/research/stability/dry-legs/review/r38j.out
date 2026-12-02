@@ -1,0 +1,11 @@
+== 1. the 1 s turn (b1)
+  braced balance falls tall/Compress/Crouch 13/9/6 | Compress H by 2.5 vs braced +0.00 (23; 0/0) | braced's lasting Compress turns lost 0 []
+  on     balance falls tall/Compress/Crouch 11/8/8 | Compress H by 2.5 vs braced +0.25 (23; 14/9) | braced's lasting Compress turns lost 1 ['big:s3:w3:compress:left']
+  dry    balance falls tall/Compress/Crouch 10/8/8 | Compress H by 2.5 vs braced +0.09 (23; 12/11) | braced's lasting Compress turns lost 0 []
+== 2. the 2 s turn (b2)
+  braced S rides: 13 (deep 12)
+  braced body water along the track (N, pooled, REL..+0.5 less 0.25 s before a fall): compress -37.8 (161), crouch -215.0 (155), none +0.0 (31) | S still falling by balance 13 of 13 | balance falls after the release (rides up at 3.0): deep 21, tall 11
+  on     body water along the track (N, pooled, REL..+0.5 less 0.25 s before a fall): compress -37.2 (164), crouch -91.0 (155), none +0.0 (31) | S still falling by balance 13 of 13 | balance falls after the release (rides up at 3.0): deep 21, tall 12
+         vS vs braced: S at REL+0.5 mean +0.60 (11 pairs); every turn at REL+0.5 mean +0.36 (32), at REL+1.5 mean +0.74 (15) | deep H by 3.0 vs braced -0.05 (31; 15/16)
+  dry    body water along the track (N, pooled, REL..+0.5 less 0.25 s before a fall): compress -9.5 (155), crouch -0.5 (145), none +0.0 (31) | S still falling by balance 12 of 13 | balance falls after the release (rides up at 3.0): deep 19, tall 10
+         vS vs braced: S at REL+0.5 mean +1.19 (11 pairs); every turn at REL+0.5 mean +1.10 (32), at REL+1.5 mean +1.45 (15) | deep H by 3.0 vs braced -0.15 (31; 15/16)

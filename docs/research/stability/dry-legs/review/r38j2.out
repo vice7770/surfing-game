@@ -1,0 +1,8 @@
+on   S          t 3.5: vS mean +0.60 median +0.52 (n 11) | vW mean +0.57 median +0.51 (n 11)
+on   S          t 4.5: vS mean +1.42 median +0.88 (n 3) | vW mean +1.37 median +0.86 (n 3)
+on   every turn t 3.5: vS mean +0.36 median +0.22 (n 32) | vW mean +0.35 median +0.20 (n 32)
+on   every turn t 4.5: vS mean +0.74 median +0.31 (n 15) | vW mean +0.73 median +0.32 (n 15)
+dry  S          t 3.5: vS mean +1.19 median +0.82 (n 11) | vW mean +1.20 median +0.91 (n 11)
+dry  S          t 4.5: vS mean +1.96 median +1.76 (n 3) | vW mean +1.87 median +1.75 (n 3)
+dry  every turn t 3.5: vS mean +1.10 median +0.51 (n 32) | vW mean +0.99 median +0.50 (n 32)
+dry  every turn t 4.5: vS mean +1.45 median +0.88 (n 15) | vW mean +1.28 median +0.88 (n 15)
