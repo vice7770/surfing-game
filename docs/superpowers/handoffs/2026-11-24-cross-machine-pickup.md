@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 23:48 UTC (the surfer track): 3.8m reviewed, no arm passes; 3.8n runs on.**
+  - **3.8m reviewed** (`claude/rail-wet` `8ab92260`, README §15; the builder's final `0507fc6c`). I reproduced it with my own
+    readers.
+    - **`?railWet=on` alone (A1):** +6.3° by tS 2.5 on the 1 s Compress turn and about +15° on the 2 s turn. But balance falls
+      tall / Compress / Crouch are 13 / 11 / 13 against 13 / 9 / 6, and 13 lasting rides are lost. It misses lines 1 and 3.
+    - **With the re-measured plant (A2):** +17°, but falls 22 / 15 / 15, and the full report's Big group has 75 balance falls
+      against 52. It misses lines 1, 3 and 4. The dry legs on top (A3) change the speed, not the falls.
+    - **My reading:** during the steer nothing changes in the lean (body 10–12°, board 7–9°, every arm). The extra lean and
+      turn come after the release, where the body passes the lean asked and falls.
+    - The switches stay unmerged, off by default.
+  - **Offered to him:** a feel ride of A1, labelled as not passing. No server runs for it until he says yes.
+  - **3.8n is still running** (the dip into each turn).
+  - **Records:** How the Surfer Moves version 39 (`937a8cca`).
 - **Status, 2026-12-02, about 22:27 UTC (the surfer track): his rule 13; 3.8n dispatched beside 3.8m.**
   - **His ruling (about 22:24 UTC):** "Yes, on its own", to "Should the surfer sink into each turn on his own when you
     steer?". It is recorded as rule 13 in the handoff (`3df2a9d1`) and answers Ruling C's open question: the dip fires
