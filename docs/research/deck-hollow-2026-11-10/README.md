@@ -200,6 +200,9 @@ stick corrects the line and so the carry acts a little, read 7.3 → 7.4 and 7.5
   where the drag peaks. The advisor's row says the hollow is real "while it has an air path (the high rail **or the
   tail** above the surface)"; a board planing fast with a dry transom would vent over the tail. The build tests the
   rails only, station by station. This is the main reason the result is 0.66 and not the what-if's 0.72.
+  *Addendum, 2026-12-02 (3.8j, `docs/research/stability/dry-legs/README.md`):* `?deckHollow=dry` adds the tail's air
+  path, the water advisor's rule of that day: while the tail's bottom edge is under at V/√(g·d_T) ≥ 2.5, a station with
+  both rails under is vented too. `?deckHollow=on` is unchanged.
 - **The hull's nose-high trim** (0.13–0.18 g of pressure drag). Untouched; now 60–70 % of the turn's drag.
 - **The Froude test is a step.** At 1.5 the share jumps between the hollow's value and 1. No blend was added because
   that would need a new constant. No jump was seen to cause a fall in these runs, but it was not looked for.
