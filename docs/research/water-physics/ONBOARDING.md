@@ -138,7 +138,23 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
     case's own pace, and the rows keep their measured speeds. The tube's face then stays where it was at the throw (typically about
     0.8 m behind the sea's face) instead of catching up. A new join bar limits how much that gap changes. This applies under
     `?thrownLip=on` only.
-  - **Next:** the same builder adds the join bar to the registration, builds the frame change, and reruns T6 (run 3).
+  - **Runs 3 and 4 and the controls (2026-12-01, `a4fd3a56`, `af109e94`):** the case's pace holds (the drawn crest is 1.02× the case's),
+    but the join fails. The sea's face runs ahead of the case's face, even with no rows (seam 0.52 m), and the rows push it further
+    (seam 0.74 m, sea crossing 6.0 m/s). Every row lands behind the sea's 0.3 H crossing, on its face. The advisor's join addendum
+    ("T6's join", `853524c7`) found no design within rules 2 and 11, and its cause is §2's gentle bore. Two lessons:
+    - **The right join bar is the floor lift** (the seam), not the gap change. With `tubeForm=early` the seam blend draws and collides
+      the tube's floor at the sea's height wherever the sea stands above it.
+    - **The case's jet lands at the foot of its own face,** 0.75–1.05 m ahead of its 0.3 H crossing at h0 4.5 m.
+  - **STOPPED, his call (2026-12-02, about 00:10 UTC):** "Stop it, keep the parts (Recommended)". Today's swept barrel stays.
+    - **Kept on this branch, not merged (merges are his):**
+      - the release table and its tool (`docs/research/thrown-lip/`), with the 0.356 s hold, and the finding that the weak beds
+        form no sheet before first contact;
+      - the probe's join, seam and landing-split readers, to read today's barrel's floor lift first;
+      - `ThrownLip.ts` and the frame code (`CrashCurve.caseFrame`), left unmerged: the frame alone turns a 0.06 m seam into 0.52 m.
+    - **A possible later round, his call:** port the exact ledger and the thrust placement (`ThrownLip.take` and `thrust`) into
+      `PlungingLip.drawFromCrest`, where the momentum the rings cannot give is only counted today. Behind a switch.
+    - **Do not retry** the thrown lip on this sea without a sea that makes its own steep face (§2: the Kennedy onset holds it at
+      about 23°). The hybrid's join cannot close, whichever frame the rows fly in.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.
