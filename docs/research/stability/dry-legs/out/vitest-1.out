@@ -1,0 +1,28 @@
+== src/physics/deckHollow.test.ts 10:21:11
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+== src/physics/stabilityGains.test.ts 10:21:17
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+== src/game/PhysicalMode.test.ts 10:21:20
+ Test Files  1 passed (1)
+      Tests  127 passed (127)
+== src/physics/BoardBody.test.ts 10:21:28
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+== src/physics/RideSession.test.ts 10:21:34
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+== src/physics/hullForces.test.ts 10:21:40
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+== src/physics/duckDive.test.ts 10:21:42
+ Test Files  1 passed (1)
+      Tests  13 passed | 4 expected fail (17)
+== src/physics/lowerStance.test.ts 10:21:47
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+== src/physics/bodyWater.test.ts 10:21:52
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+vitest done 10:21:56

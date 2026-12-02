@@ -147,6 +147,27 @@ def main(bench):
             print(f'  {a:6s} vS {lo:>4}-{hi:<3}: frames {len(frs):6d}, path open {mean([fr["tO"] for fr in frs]):.2f}, bar met {mean([1 if x >= 2.5 else 0 for x in tf]):.2f}, '
                   f'tF median {med(tf):.2f}, d_T median {med(td):.3f} m (q90 {sorted(td)[int(0.9 * len(td))] if td else float("nan"):.3f}), hollow open {mean([fr["hO"] for fr in frs]):.2f}')
 
+    # M1 by speed: the legs' water and wet share on every standing frame (not the last 0.25 s before a fall), by vS band.
+    print('\nM1 by speed: the legs along the track (N), their wet share and both-dry share, by vS band (every stance\'s frames, not the last 0.25 s before a fall)')
+    for stc in (('compress',), ('crouch',), ('none',), ('hisway',)):
+        for a in ARMS:
+            rides, labels = data[a]
+            cells = []
+            for lo, hi in bands:
+                frs = []
+                for key, frames in rides.items():
+                    if key.endswith(':twin') or stance_of(key) not in stc:
+                        continue
+                    lab = labels.get(key)
+                    if not lab or not lab.get('stood'):
+                        continue
+                    frs += [fr for fr in phase_frames(frames, lab, 'all') if lo <= fr['vS'] < hi and fr['tS'] <= (lab['fellAt'] - 0.25 if lab.get('fell') else 1e9)]
+                if frs:
+                    m = frame_stats(frs)
+                    cells.append(f'{lo}-{hi}: {fmt(m["legs"], "%5.0f")} N {fmt(m["wet"], "%.3f")} {fmt(m["dry"], "%.2f")} ({m["n"]})')
+            if cells:
+                print(f'  {stc[0]:8s} {a:6s} ' + ' | '.join(cells))
+
     if GROUP != 'big':
         return falls_med(data)
 

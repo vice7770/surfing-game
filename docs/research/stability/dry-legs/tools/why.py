@@ -60,7 +60,7 @@ def main(arm):
             for key, frames in rides.items():
                 if key.endswith(':twin') or (stc != 'all' and stance_of(key) != stc):
                     continue
-                if GROUP == 'big' and ph in ('turn', 'w05') and side_of(key) == 0:
+                if ph in ('turn', 'w05') and (GROUP != 'big' or side_of(key) == 0):
                     continue
                 lab = labels.get(key)
                 if not lab or not lab.get('stood'):
