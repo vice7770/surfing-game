@@ -664,6 +664,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // 3.5u), opt-in, to ride.
     ...cueLaterSwitch(),
     // `?deckHollow=on`: a banked planing board's deck, and the standing rider's legs over it, stay dry in the open hollow behind the low rail's entry (deck-hollow), opt-in, to ride.
+    // `?deckHollow=dry` (3.8j): the same plus the tail's air path, so the slow, nose-high board's legs stay dry while it planes.
     ...deckHollowSwitch(),
     // `?boardSpray=off`: no spray off the boards, as before board-spray, for A/Bs.
     ...boardSpraySwitch(),
@@ -1750,9 +1751,12 @@ export function cueLaterSwitch(search?: string): { cueLater?: 'on' } {
  * The `?deckHollow=on` dev switch (`SurfZoneConfig.deckHollow`, deck-hollow 2026-11-10, the Compress turn's drag): opt-in,
  * every spot's banked planing board keeps its deck, and the standing rider's legs over it, dry below the surface line
  * while the hollow behind the low rail's entry is open, where by default they are wet wherever the surface is above them.
+ * `?deckHollow=dry` (3.8j, Vicente's rule 12): `on` plus the tail's air path (`TRANSOM`), so the slow, nose-high board's
+ * standing legs stay dry while it planes. Opt-in, to ride.
  */
-export function deckHollowSwitch(search?: string): { deckHollow?: 'on' } {
-  return devParam('deckHollow', search)?.trim().toLowerCase() === 'on' ? { deckHollow: 'on' } : {};
+export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' } {
+  const value = devParam('deckHollow', search)?.trim().toLowerCase();
+  return value === 'on' ? { deckHollow: 'on' } : value === 'dry' ? { deckHollow: 'dry' } : {};
 }
 
 /**

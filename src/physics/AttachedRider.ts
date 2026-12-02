@@ -5476,7 +5476,7 @@ export class AttachedRider {
 
   /**
    * The hollow over a banked planing deck (deck-hollow, 2026-11-10; `HOLLOW`'s note; only on a board with
-   * `deckHollow: 'on'`): whether the standing rider's part at `partWorld` is over the deck, inside its planform (a part
+   * `deckHollow: 'on'` or `'dry'`): whether the standing rider's part at `partWorld` is over the deck, inside its planform (a part
    * outboard of the rail is in the water), and if so the deck plane's height straight under it, for `applyWater`.
    */
   private overHollow(board: BoardBody): void {

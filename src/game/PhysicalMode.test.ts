@@ -2018,13 +2018,22 @@ describe('PhysicalMode', () => {
   it('keeps the hollow over a banked deck with `?deckHollow=on` (an opt-in dev switch), and rides as before otherwise', () => {
     expect(deckHollowSwitch('?deckHollow=on')).toEqual({ deckHollow: 'on' });
     expect(deckHollowSwitch('?deckHollow=ON')).toEqual({ deckHollow: 'on' });
-    for (const search of ['', '?deckHollow', '?deckHollow=', '?deckHollow=off', '?agile=on']) expect(deckHollowSwitch(search), search).toEqual({});
+    // 3.8j: `?deckHollow=dry`, the hollow plus the tail's air path (Vicente's rule 12), its own value of the same switch.
+    expect(deckHollowSwitch('?deckHollow=dry')).toEqual({ deckHollow: 'dry' });
+    expect(deckHollowSwitch('?deckHollow=Dry')).toEqual({ deckHollow: 'dry' });
+    for (const search of ['', '?deckHollow', '?deckHollow=', '?deckHollow=off', '?deckHollow=wet', '?deckHollow=dryer', '?agile=on']) expect(deckHollowSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     try {
       vi.stubGlobal('location', { search: '?deckHollow=on' });
       for (const spot of ['point', 'pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).deckHollow, spot).toBe('on');
       }
+      expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { deckHollow: undefined }).deckHollow).toBeUndefined();
+      vi.stubGlobal('location', { search: '?deckHollow=dry' });
+      for (const spot of ['point', 'pool', 'canyon'] as const) {
+        expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).deckHollow, spot).toBe('dry');
+      }
+      // Online rooms pin it off (`main.ts`), whatever the value.
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { deckHollow: undefined }).deckHollow).toBeUndefined();
       vi.stubGlobal('location', { search: '' });
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).deckHollow).toBeUndefined();

@@ -288,8 +288,11 @@ export interface RideSessionOptions {
   slipEnd?: 'release';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
-  /** The hollow over a banked planing deck (deck-hollow, 2026-11-10; `BoardBodyOptions.deckHollow`): 'on' (the `?deckHollow=on` dev switch); by default as before. */
-  deckHollow?: 'on';
+  /**
+   * The hollow over a banked planing deck (deck-hollow, 2026-11-10; `BoardBodyOptions.deckHollow`): 'on' (the
+   * `?deckHollow=on` dev switch); 'dry' (3.8j, `?deckHollow=dry`), 'on' plus the tail's air path; by default as before.
+   */
+  deckHollow?: 'on' | 'dry';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }

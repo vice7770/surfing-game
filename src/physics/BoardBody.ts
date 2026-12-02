@@ -3,7 +3,7 @@ import type { AttachedRider } from './AttachedRider';
 import type { BoardContactBody } from './DetachedSurfer';
 import { RAIL_BAND, buildBoardShape, type BoardShape } from './boardShape';
 import { THRUSTER, createFinForce, finForce, type FinSpec } from './finForces';
-import { hollowWetShare, railDepth } from './deckHollow';
+import { hollowWetShare, railDepth, transomDry } from './deckHollow';
 import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, submergedShare, wettedShare, type WorldPatch } from './hullForces';
 import { bankLedger } from './bankLedger';
 import { WOBBLE } from './wobbleKnobs';
@@ -76,8 +76,11 @@ export interface BoardBodyOptions {
    * The hollow over a banked planing deck (deck-hollow, 2026-11-10; `HOLLOW`'s note), opt-in: 'on' keeps the deck, and
    * an upright rider's parts over it, dry below the surface line while the hollow behind the low rail's entry is open
    * (the `?deckHollow=on` dev switch, to ride). By default as before: wet wherever the sampled surface is above them.
+   * `'dry'` (3.8j, `?deckHollow=dry`): `'on'` plus the tail's air path (`TRANSOM`): while the tail's bottom edge is under
+   * at V/√(g·d_T) ≥ 2.5, a station whose rails are both under is vented too, so the slow, nose-high, nearly level board
+   * keeps its standing legs dry while it planes.
    */
-  deckHollow?: 'on';
+  deckHollow?: 'on' | 'dry';
   /**
    * The hull's cross-section (step 3.2u, `?hull=rail`), opt-in: `'rail'` gives the board a real rail band with its own
    * normals and the band's suction (`BoardShape`'s `RAIL_BAND`, `hullForces`' `RAIL_SUCTION`), in place of the single
@@ -397,12 +400,20 @@ export class BoardBody implements BoardContactBody {
   substepsTaken = 0;
 
   /**
-   * The hollow over the deck at the latest substep (`deckHollow: 'on'`; `placeHollow`): whether one can stand, where
-   * along the board the low rail goes under (board frame z, m), the water's speed along the board, m/s, and each
-   * station's air path (its low rail's deck edge under the surface, its high rail's above).
+   * The hollow over the deck at the latest substep (`deckHollow: 'on'` or `'dry'`; `placeHollow`): whether one can stand,
+   * where along the board the low rail goes under (board frame z, m), the water's speed along the board, m/s, and each
+   * station's air path (its low rail's deck edge under the surface, its high rail's above; with `'dry'`, also both under
+   * while the tail's air path is open).
    */
   hollowOpen = false;
+  /**
+   * The tail's air path at the latest substep (`deckHollow: 'dry'`, 3.8j; `TRANSOM`): the tail's bottom edge under the
+   * surface, m (−∞ out of the water), and whether the path is open. Read only; 0 and false on every other board.
+   */
+  hollowTailDepth = 0;
+  hollowTailOpen = false;
   private readonly hollow: boolean;
+  private readonly hollowTail: boolean;
   private hollowEntry = 0;
   private hollowSpeed = 0;
   private readonly hollowVent: Uint8Array;
@@ -565,7 +576,8 @@ export class BoardBody implements BoardContactBody {
     this.shape = shape;
     this.substeps = options.substeps ?? 4;
     this.plate = options.submerged !== 'old';
-    this.hollow = options.deckHollow === 'on';
+    this.hollow = options.deckHollow === 'on' || options.deckHollow === 'dry';
+    this.hollowTail = options.deckHollow === 'dry';
     this.buoyHull = options.buoyFrame === 'hull' ? 1 : 0;
     this.mass = shape.mass + payloads.reduce((sum, payload) => sum + payload.mass, 0);
     this.inverseMass = 1 / this.mass;
@@ -1901,15 +1913,30 @@ export class BoardBody implements BoardContactBody {
    * - each rail's deck edge is placed against the surface sampled at its own patches (`railDepth`);
    * - the hollow opens where the lower one first goes under, between that station and the one ahead of it (the board's
    *   end, if the first station is already under);
-   * - a station has its air path while its low rail is under and its high rail is out. Both under: no vent, wet.
+   * - a station has its air path while its low rail is under and its high rail is out. Both under: no vent, wet;
+   * - with `deckHollow: 'dry'` (3.8j, `TRANSOM`), also while the board runs nose first and the tail's air path is open
+   *   (the tail's bottom edge under, V/√(g·d_T) ≥ 2.5): then a station whose rails are both under is vented too. Every
+   *   such station lies between the tail and the entry, since the entry is the first station from the nose with a rail
+   *   under. The seal clock still runs from the entry, and the Froude cut still applies at each station's own depth.
    */
   private placeHollow(): void {
     this.hollowOpen = false;
     const { rider, stationPatches, stationLength, rotation } = this;
+    if (this.hollowTail) {
+      this.hollowTailOpen = false;
+      this.hollowTailDepth = 0;
+    }
     if (!rider?.attached || !rider.upright || !(rotation[4] > 0) || this.alongFlow === 0) return;
     const noseFirst = this.alongFlow > 0;
     const lead = noseFirst ? 1 : -1;
     const n = stationPatches.length;
+    // 3.8j: the tail's air path, only on `'dry'` (so `'on'` reads exactly as it did) and only with the flow nose first.
+    let tail = false;
+    if (this.hollowTail && noseFirst) {
+      this.hollowTailDepth = this.tailDepth();
+      tail = transomDry(this.alongFlow, this.hollowTailDepth);
+      this.hollowTailOpen = tail;
+    }
     let entry = Number.NaN;
     let before = 0;
     for (let i = 0; i < n; i += 1) {
@@ -1919,7 +1946,7 @@ export class BoardBody implements BoardContactBody {
       const left = railDepth(this.deckDepth(list[0]), this.deckDepth(list[Math.min(1, last)]));
       const right = railDepth(this.deckDepth(list[last]), this.deckDepth(list[Math.max(0, last - 1)]));
       const low = Math.max(left, right);
-      this.hollowVent[s] = low > 0 && Math.min(left, right) < 0 ? 1 : 0;
+      this.hollowVent[s] = low > 0 && (Math.min(left, right) < 0 || tail) ? 1 : 0;
       if (Number.isNaN(entry) && low > 0) {
         const z = this.alongBoard[list[0]];
         entry = i === 0 || !Number.isFinite(before) ? z + (lead * stationLength) / 2 : z + (lead * stationLength * low) / (low - before);
@@ -1930,6 +1957,28 @@ export class BoardBody implements BoardContactBody {
     this.hollowEntry = entry;
     this.hollowSpeed = Math.abs(this.alongFlow);
     this.hollowOpen = true;
+  }
+
+  /**
+   * How far the tail's bottom edge lies under the surface, m (−∞ out of the water; 3.8j, `TRANSOM`): along each strip,
+   * the bottom's depth at the tail station's patch, carried half a station aft to the board's end by the slope to the
+   * next station's patch (`railDepth`'s rule, along the board); the deepest strip's, so a banked tail reads its low
+   * corner. The depths are taken against the surface sampled at each patch's own bottom point.
+   */
+  private tailDepth(): number {
+    let deepest = -Infinity;
+    for (const strip of this.strips) {
+      if (strip.length < 2) continue;
+      deepest = Math.max(deepest, railDepth(this.bottomDepth(strip[0]), this.bottomDepth(strip[1])));
+    }
+    return deepest;
+  }
+
+  /** How far patch `k`'s bottom lies under the surface sampled there, m (−∞ out of the water). */
+  private bottomDepth(k: number): number {
+    const sample = this.samples[k];
+    if (!sample.wet || sample.outsideDomain) return -Infinity;
+    return sample.surfaceY - this.point[k * 3 + 1];
   }
 
   /** How far patch `k`'s deck lies under the surface sampled at the patch, m (−∞ out of the water). */

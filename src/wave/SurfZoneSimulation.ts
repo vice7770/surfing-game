@@ -622,9 +622,10 @@ export interface SurfZoneConfig {
   /**
    * 'on': the riders' boards keep their deck, and a standing rider's legs over it, dry below the surface line while the
    * hollow behind a banked planing board's low rail is open (deck-hollow, 2026-11-10; `RideSessionOptions.deckHollow`).
-   * Every spot. The `?deckHollow=on` dev switch, opt-in, to ride; online rooms run the default.
+   * 'dry' (3.8j): 'on' plus the tail's air path, so the slow, nose-high board's standing legs stay dry while it planes.
+   * Every spot. The `?deckHollow=on` and `?deckHollow=dry` dev switches, opt-in, to ride; online rooms run the default.
    */
-  deckHollow?: 'on';
+  deckHollow?: 'on' | 'dry';
   /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
