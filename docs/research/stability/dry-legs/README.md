@@ -140,7 +140,9 @@ the tuck +1.03°, tall −0.81°. The run-on H(REL + 0.5) − H(REL), deep: +1.3
 - The deep balance falls after the release: braced 21, `on` 21, `dry` 19. The deep stances' other causes (whitewater,
   wave): 28, 28, 24.
 - Rides lasting with braced and falling with the arm (every script): `dry` 1 (`s3:w6:crouch:right`, balance at 2.85 s,
-  inside the steer), and 9 the other way; `on` 2 and 2.
+  inside the steer), and 9 the other way; `on` 2 and 2. `s3:w6:crouch:right` is a ride at the edge (braced's lowest
+  reserve 0.17, yaw swings of ±60°/s): with `dry` the legs are dry in both arms, the board is 0.2–0.3 m/s faster, and at
+  2.7 s it snaps round at 129°/s and goes over (`out/trace-b2-s3w6cr.out`).
 
 ### 3.2 B1, the 1 s turn (the stick for 1.0 s, held to 5 s; REL = 2.0)
 
