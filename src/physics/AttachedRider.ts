@@ -443,6 +443,21 @@ const EDGE_AHEAD_LEVELS: Record<number, { roll: number; moment: number }> = {
 export const EDGE_AHEAD_READ = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4] as const;
 /** Step 3.8d (`turnDip`, a diagnostic): how long Compress is let go as the stick starts a turn, s. */
 const TURN_DIP_RISE = 0.25;
+/**
+ * Step 3.8n (`turnDip: 'sink'` and `'sink-lean'`, the owner's rule 13; `docs/research/stability/turn-dip/`): the dip into
+ * each turn. From the stick's onset the legs' depth target is the next rung below the stance held then (tall to Compress's
+ * CROUCH_DEPTH, Compress to the tuck's MANUAL_CROUCH_DEPTH) for TURN_DIP_LOW s, or until the stick comes back inside its
+ * deadband if that is sooner; then it comes back to the stance held over TURN_DIP_RETURN s (a smoothstep). The legs reach
+ * the target at their own pace (Compress's), so the descent is theirs (about 0.3–0.45 s, the clip's 0.4 s), and the low
+ * lasts what is left of TURN_DIP_LOW (the clip's up to 0.4 s). The return's span is the clip's low-to-tall (about 0.8 s
+ * through the turn, video read 31) less the part the legs' catch takes on their own.
+ */
+const TURN_DIP_LOW = 0.7;
+const TURN_DIP_RETURN = 0.6;
+/** Step 3.8n: the dip ends once its return is over and the legs are within this of the stance held's target, m. */
+const TURN_DIP_HOME = 0.005;
+/** The dip's design: 3.8d's let-go (`'on'`), or the sink (`'sink'`, and `'sink-lean'` with the lean kept in metres). */
+export type TurnDip = 'on' | 'sink' | 'sink-lean';
 const BANK_GAIN = 7.4;
 const BANK_RATE_GAIN = 3.6;
 const BALANCE_LAG = 0.01;
@@ -1712,8 +1727,18 @@ export interface AttachedRiderOptions {
    * **Step 3.8d: the dip built into Compress, a diagnostic only** (`?turnDip=on`, never served; the owner's Ruling C keeps
    * Compress a held stance). As the stick leaves its deadband with Compress held (and not the crouch or Snap), Compress is
    * let go for TURN_DIP_RISE s and then pressed again: 3.8c's CF-D as a behaviour of the stance, not the player's keys.
+   *
+   * **Step 3.8n: the surfer sinks into each turn on his own** (the owner's rule 13; opt-in, off by default and pinned off
+   * online; `docs/research/stability/turn-dip/README.md`). As the stick leaves its deadband (not under Snap), the legs'
+   * depth target goes to the next rung below the stance held (tall → Compress's 0.30 m, Compress → the tuck's 0.45 m; the
+   * crouch, with `deepen` already the tuck, has no rung below and is left as it is), holds there (TURN_DIP_LOW), and comes
+   * back to the stance held (TURN_DIP_RETURN), never above it. The legs move by their own motors at Compress's pace and
+   * rise no faster than their catch (`projectionCatch`); the balance's plant reads the depth the legs reach (its four rungs).
+   * - `'sink'` (D2): the dip alone; the lean asked is the stick's.
+   * - `'sink-lean'` (D3): the dip, and while it runs the lean the balance is asked keeps the moment of the stance held:
+   *   × `momentRatio` at the depth the legs have reached over `momentRatio` at the stance held (rule 10).
    */
-  turnDip?: 'on';
+  turnDip?: TurnDip;
   /**
    * **Step 3.8e: the board stopped before the edge while the stick is held** (`?rollEdge=…`, opt-in, off by default and
    * pinned off online; `docs/research/stability/roll-edge/README.md`). While a deep stance (Compress or the crouch) and the
@@ -2613,6 +2638,23 @@ export class AttachedRider {
   private readonly dipOn: boolean = false;
   private dipClock = -1;
   private dipSteerOut = false;
+  /**
+   * Step 3.8n (`turnDip: 'sink'`, `'sink-lean'`): the sink on (and the lean kept with it); the clock (`dipClock`, s since the
+   * onset, −1 idle) is shared with 3.8d's; the clock at the return's start (−1 before it), the low's depth (m, latched at the
+   * onset), and the dip's share now (1 at the low, eased to 0 by the return's end), read by `prepareLeg`.
+   */
+  private readonly dipSink: boolean = false;
+  private readonly dipLean: boolean = false;
+  private dipReturnAt = -1;
+  private dipLow = 0;
+  private dipShare = 0;
+  /** Step 3.8n: the stance held from the keys this substep (m, before the dip), and whether the legs are back at its target. */
+  private dipStance = 0;
+  private dipHome = false;
+  /** Step 3.8n (`'sink-lean'`): the added lean now (rad, the rider's sign), moved at the lean's own pace per tick. */
+  private dipLeanExtra = 0;
+  /** Step 3.8n (read-only, for probes): the dip's share, its low (m), the leg's target with it (m, ≥ 0 down) and `'sink-lean'`'s k. */
+  readonly dipProbe = { share: 0, low: 0, target: 0, k: 1 };
   /** Step 3.8e (`rollEdge`): the edge's levels (rad, N·m; undefined off), whether tall is included, the edge's state, its cut (rad, ≥ 0, toward the steer) and the side it was taken on. */
   private readonly edgeLevels?: { roll: number; moment: number };
   private readonly edgeTall: boolean = false;
@@ -3127,6 +3169,8 @@ export class AttachedRider {
     if (options.leanMetres === 'moment-stick' || options.leanMetres === 'height-stick') this.metresStick = true;
     if (options.leanMetres === 'moment-body' || options.leanMetres === 'height-body') this.metresBody = true;
     if (options.turnDip === 'on') this.dipOn = true;
+    if (options.turnDip === 'sink' || options.turnDip === 'sink-lean') this.dipSink = true;
+    if (options.turnDip === 'sink-lean') this.dipLean = true;
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
@@ -4358,6 +4402,8 @@ export class AttachedRider {
       else if (this.dipClock >= 0) this.dipClock = out ? this.dipClock + h : -1;
       this.dipSteerOut = out;
     }
+    // Step 3.8n (`turnDip: 'sink'`, `'sink-lean'`): the sink's clock and share. Off, nothing here runs.
+    if (this.dipSink) this.dipStep(h);
     // Read-only, for probes (step 3.3f): the cap, the lean asked after it, the speed it is built on and the plane.
     this.leanProbe.cap = most;
     this.leanProbe.ask = this.predictive ? this.leanAsked : this.bankReference;
@@ -4451,6 +4497,73 @@ export class AttachedRider {
    */
   private hipDrive(human: HumanBalance): number {
     return this.hipCapture !== 0 ? this.hipCapture * human.sensedCaptureHip : 0;
+  }
+
+  /**
+   * Step 3.8n (`turnDip: 'sink'`, `'sink-lean'`): the dip's clock and share, each substep. It starts as the stick leaves its
+   * deadband (not under Snap) when the stance held has a rung below it, latching that rung as the low; a new onset during
+   * the return starts it again. The share is 1 until TURN_DIP_LOW s or the stick's return inside its deadband, whichever is
+   * first, then eases to 0 over TURN_DIP_RETURN s; the dip ends once the share is 0 and the legs are back at the stance
+   * held. Snap ends it at once.
+   */
+  private dipStep(h: number): void {
+    const out = Math.abs(this.steer) > STEER_DEADBAND;
+    const onset = out && !this.dipSteerOut;
+    this.dipSteerOut = out;
+    if (this.snapping > 0) {
+      this.dipClock = -1;
+      this.dipReturnAt = -1;
+      this.dipShare = 0;
+    } else if (onset && (this.dipClock < 0 || this.dipReturnAt >= 0)) {
+      const held = this.dipStance;
+      const low = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
+      if (low > held + 1e-6) {
+        this.dipClock = 0;
+        this.dipReturnAt = -1;
+        this.dipLow = low;
+        this.dipHome = false;
+      }
+    } else if (this.dipClock >= 0) this.dipClock += h;
+    if (this.dipClock < 0) {
+      this.dipShare = 0;
+    } else {
+      if (this.dipReturnAt < 0 && (!out || this.dipClock >= TURN_DIP_LOW)) this.dipReturnAt = this.dipClock;
+      if (this.dipReturnAt < 0) this.dipShare = 1;
+      else {
+        const x = Math.min(1, (this.dipClock - this.dipReturnAt) / TURN_DIP_RETURN);
+        this.dipShare = 1 - x * x * (3 - 2 * x);
+        if (x >= 1 && this.dipHome) {
+          this.dipClock = -1;
+          this.dipReturnAt = -1;
+        }
+      }
+    }
+    this.dipProbe.share = this.dipShare;
+    this.dipProbe.low = this.dipClock >= 0 ? this.dipLow : 0;
+  }
+
+  /**
+   * Step 3.8n (`turnDip: 'sink-lean'`): the lean the balance is asked, on its own tick, for the lean `lean` (rad, the
+   * rider's sign). While the dip is alive, k = `momentRatio` at the depth the legs have reached over `momentRatio` at the
+   * stance held, so the lower body is asked for the moment of the stance he holds; otherwise k = 1. The added lean
+   * (k − 1) × the lean moves at most the lean's own pace per tick, and the total stays within the larger of the cap the
+   * speed holds and the lean itself. With k = 1 and nothing added, `lean` itself, bit for bit.
+   */
+  private dipLeanAsk(lean: number, speed: number, rail: number): number {
+    let k = 1;
+    if (this.dipClock >= 0) {
+      const now = WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth;
+      if (now > this.dipStance + 1e-6) {
+        k = this.predictor.momentRatio(speed, now, rail) / Math.max(1e-6, this.predictor.momentRatio(speed, this.dipStance, rail));
+        k = Math.max(1, Math.min(LEAN_METRES_MAX, k));
+      }
+    }
+    const step = this.leanPace * CONTROL_STEP;
+    this.dipLeanExtra += Math.max(-step, Math.min(step, (k - 1) * lean - this.dipLeanExtra));
+    this.dipProbe.k = k;
+    if (this.dipLeanExtra === 0) return lean;
+    const bound = Math.max(Math.abs(lean), this.leanProbe.cap);
+    return Math.max(-bound, Math.min(bound, lean + this.dipLeanExtra));
   }
 
   /**
@@ -4662,6 +4775,8 @@ export class AttachedRider {
       if (this.flows) this.flowLean = leanIn;
       // Step 3.8d (`leanMetres`): the deep stances asked for tall's moment. Off, `leanIn` is untouched, bit for bit.
       if (this.metresMode) leanIn = this.metresLean(leanIn, speed, rail);
+      // Step 3.8n (`turnDip: 'sink-lean'`): the dip's lower body asked for the moment of the stance held. Off, untouched.
+      if (this.dipLean) leanIn = this.dipLeanAsk(leanIn, speed, rail);
       // Step 3.8e (`rollEdge`): the board stopped before the edge while the stick is held. Off, `leanIn` is untouched.
       // Step 3.8g (the `edgeReadout` knob, probes only): the key ahead logged at every horizon, before any edge; reads only.
       if (WOBBLE.edgeReadout > 0) this.aheadRead(leanIn, twistIn);
@@ -5087,6 +5202,12 @@ export class AttachedRider {
     this.metresStickWant = 0;
     this.dipClock = -1;
     this.dipSteerOut = false;
+    this.dipReturnAt = -1;
+    this.dipLow = 0;
+    this.dipShare = 0;
+    this.dipStance = 0;
+    this.dipHome = false;
+    this.dipLeanExtra = 0;
     this.edgeOn = false;
     this.edgeCut = 0;
     this.edgeSide = 0;
@@ -5249,6 +5370,12 @@ export class AttachedRider {
     if (flexing) this.fromFlex = true;
     else if (held > 0) this.fromFlex = false;
     let asked = -(flexing ? flex : held) * CROUCH_DEPTH;
+    // Step 3.8n (`turnDip: 'sink'`, `'sink-lean'`): the dip deepens the target from the stance held toward its low, never
+    // above the stance held. Off (or idle), the share is 0 and `asked` is as it ships.
+    // The dip is alive from its onset until the legs are back at the stance held (`dipStep`), and its rise is caught.
+    this.dipStance = -asked;
+    const dipping = this.dipSink && this.dipClock >= 0 && snap <= 0;
+    if (dipping) asked -= Math.max(0, this.dipLow + asked) * this.dipShare;
     // Step 3.8a's diagnostic knob (`wobbleKnobs.ts`, `depthCap`; off by default, read by no address).
     if (WOBBLE.depthCap >= 0) asked = Math.max(asked, -WOBBLE.depthCap);
     // The new surfer standing (step 3.2): the stance held keys the balance's room; the balance's own knee drop
@@ -5288,11 +5415,12 @@ export class AttachedRider {
     const down = rest < this.leg.rest;
     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
     // The flex yields to the load as Compress does.
-    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing;
+    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || dipping;
     const accelerationLimit = !down ? EXTEND_ACCELERATION
       : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
     // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
-    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) ? projectionCatch(this.mass, this.legStiffness) : Infinity;
+    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping)
+      ? projectionCatch(this.mass, this.legStiffness) : Infinity;
     const speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
     const hold = this.banking && !compressing
@@ -5306,6 +5434,10 @@ export class AttachedRider {
     // Up to the riding stance, or over it as far as the projection's aim (EXTENSION_TALL); settling, down from where it is.
     const tallest = Math.max(0, rest, this.leg.rest);
     this.leg.rest = Math.max(-deepest, Math.min(tallest, this.leg.rest + this.restRate * h));
+    if (dipping) {
+      this.dipHome = this.dipShare <= 0 && this.leg.rest >= rest - TURN_DIP_HOME;
+      this.dipProbe.target = -rest;
+    }
     // Feet on a deck only push: compressing, the legs fold no faster than the body falls onto them, so a board
     // dropping or rolling away from under the rider unloads the feet rather than being pulled up by them.
     const slack = this.leg.extension - this.legLoad / this.legStiffness;

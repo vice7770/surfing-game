@@ -446,8 +446,8 @@ export interface SurfZoneConfig {
    * opt-in, and pinned off in the online rooms.
    */
   leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick' | 'moment-body' | 'height-body';
-  /** Step 3.8d (`RideSessionOptions.turnDip`): the dip built into Compress at the turn's entry; `?turnDip=on`, a diagnostic, never served. */
-  turnDip?: 'on';
+  /** Step 3.8d (`RideSessionOptions.turnDip`): the dip built into Compress at the turn's entry; `?turnDip=on`, a diagnostic, never served. Step 3.8n (`docs/research/stability/turn-dip/`): `?turnDip=sink|sink-lean`, the surfer sinks into each turn on his own (rule 13); opt-in, pinned off in the online rooms. */
+  turnDip?: 'on' | 'sink' | 'sink-lean';
   /** Step 3.8e (`RideSessionOptions.rollEdge`; `docs/research/stability/roll-edge/`): the board stopped before the edge while the stick is held; `?rollEdge=on|low|tall|keep` (3.8g: `ahead`, `docs/research/stability/edge-ahead/`), opt-in, pinned off in the online rooms. */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
   /**
