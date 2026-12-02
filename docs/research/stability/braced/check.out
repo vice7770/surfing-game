@@ -1,0 +1,5 @@
+new full: '&cueLater=on&plantFloor=6&legTwist=braced' full 2026-12-02T10:50:35.084Z 227 | new quick: '&cueLater=on&plantFloor=6&legTwist=braced' quick 2026-12-02T11:18:12.494Z 26
+new full vs 3.8a braced full-on: 227 of 227 identical on every field; differing 0; missing 0; extra 0
+new quick vs the new full report's test-wave rides: 26 of 26 identical
+old normal (2026-11-25) tw-catch 11 tw-ride 13 med 14 big 77 | lasting 37
+new (braced) tw-catch 11 tw-ride 13 med 16 big 52 | lasting 61
