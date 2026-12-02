@@ -7766,3 +7766,34 @@ YouTube Short he chose, 0–5 s; his words: "do you see how the surfer sets up h
 - 3.8m (the tilted board's grip) runs on beside it. The low with the board on its rail is where the grip matters.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8m: the advisor finds the tilted board under-wetted and too stiff to tip; the build dispatched
+
+**The advisor's answer** (`<scratch>/38m/advisor/answer.md`; recorded in the water-physics knowledge base, `claude/ride-everything`
+`19b3ad42`):
+- **The wetting.** The game under-wets a heeled bottom. W2's form is TN 4187's rolled plate, which wets like a wedge. Its size
+  should fall with roll: r = 1 − 1/(1 + η_max), giving 0.36, 0.34, 0.30 and 0.22 at 10–40° (Zhao & Faltinsen, via Iafrati 2013
+  Table 1).
+- **The righting.** The shipped hull's righting moment about the feet is 1.4–1.5× the spray-root version's at 20–30° of rail
+  (lab). Against TN 4187 the shipped hull rights a heeled board 1.5–3× too hard (inferred, at C_V 3–4.5 against TN 4187's 7–18).
+- **W2's +20°** is mostly a deeper rail after the release: 35.5° against 26.9° on the 2 s turn, but only +2.1° during the steer.
+- **The lean.** A turn holds a lean of tan θ = G·tan(rail), so today's 17–20° of rail holds 14–17°. His 34° ask needs about
+  38–40° of rail.
+- **The risk.** 3.6k's deep-rail mode rings harder at 6–7 m/s.
+
+**My check:**
+- Iafrati's Table 1 (the Z&F column: 0.5556, 0.5087, 0.4243, 0.2866), the lab's righting moments and turn rates, and the roll
+  medians all reproduce.
+- **One correction:** the answer set the body's lean at tS 1.5 against the rail's later mean. At the same moment (tS 1.5),
+  Compress's body leans 10.8° on a rail of 8.2°. So the rail lags the body, as 3.8e found (the board answers 0.2–0.25 s later).
+
+**The build is dispatched under rule 8** (`claude/rail-wet`, brief `be933e66`, from `426bdc0e`; Opus at high effort):
+- **The switch:** `?railWet=on`, the roll-sized spray-root wetting, gated to the standing rider and the planing patches.
+- **The balance's plant:** re-measured under the switch with 3.3's `plant.ts` method. This is a measurement of the board, not
+  a retune.
+- **The arms:** braced; +railWet; +railWet with the re-measured plant; and that with the dry legs.
+- **The benches:** b1, b2 and m8; the full report; and 3.6k's roll-plant lab for the deep-rail mode at 6–9 m/s.
+- **Judged by** rule 9 against braced, with both goals and the lean reported.
+- **Not in it:** the dip at turn entry. That question is with him.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
