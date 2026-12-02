@@ -369,10 +369,12 @@ as much again, through the turn as well as after it.
    about 4.5 m/s." Name `BoardBody.placeHollow`, `tailDepth` and `deckHollow.ts` (`TRANSOM`).
 2. **The 3.8h item** ("The water on the low body is mostly not real … A fix exists … it is your call"): add "3.8j built it as
    a test switch (`?deckHollow=dry`): the legs stay dry while the board planes (about 220 N to nothing in the tuck after a
-   long turn), the board keeps about 0.8 m/s more, the turn is the same, and the falls barely move."
+   long turn), the board keeps about 0.8 m/s more, the turn is the same, and the falls barely move (88 balance falls against
+   92 in the stability report); on two waves a fast short turn now rolls too far at the release, because the dry deck no
+   longer holds the roll."
 3. **"What is open"**, the 3.8i line's "Also yours: whether the standing legs should stay dry over the board's hollow":
    replace with "Yours: whether `?deckHollow=dry` becomes normal (3.8j: dry legs while planing, more speed, the same turn,
-   about the same falls, one new edge fall on one wave)."
+   about the same falls; two tuck rides of one wave lost at the edge)."
 4. Numbers measured again: braced's tuck −218 N and Compress −29 N on the legs (−39 N on the whole body) reproduce 3.8h's
    −215 N and −38 N; nothing on the page changes.
 
