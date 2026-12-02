@@ -59,6 +59,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        Under `?thrownLip=on`, the drawn tube moves at the case's own pace once the lip is thrown, and the rows keep their measured
        speeds. The tube's face stays where it was at the throw (typically about 0.8 m behind the sea's face) instead of catching up;
        a join bar limits how much that gap changes.
+     - **T6 stopped** (2026-12-02, about 00:10 UTC): "Stop it, keep the parts (Recommended)". The case's pace held, but the sea's
+       gentle face runs ahead of the case's (a 0.52 m seam with no rows, 0.74 m with them), and the water advisor found no design within
+       rules 2 and 11. Today's swept barrel stays. The parts (the release table, the readers, the exact ledger) stay on
+       `claude/thrown-lip`, not merged; porting the exact ledger to today's lip is a later round, his call.
 
 ## Surfer track — where it actually is
 

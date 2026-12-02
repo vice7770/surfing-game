@@ -4,6 +4,14 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-02, about 00:15 UTC (the wave track): the thrown lip is stopped, his call.**
+  - **The advisor's join addendum** (`claude/thrown-lip` `853524c7`) found no design within rules 2 and 11. Our sea's face is a gentle
+    bore that runs ahead of the case's steep face, by metres at some stations. A drawing held to the case lets the sea fill the tube's
+    floor and catch the jet; a drawing that follows the sea leaves the measured rows behind.
+  - **His answer:** "Stop it, keep the parts (Recommended)". Today's swept barrel stays. Everything is on `claude/thrown-lip`
+    (`e4f21750`), unmerged. The onboarding note there lists what is kept and the do-not-retry.
+  - **A later round, his call:** the exact ledger and the thrust placement ported into today's `PlungingLip`, behind a switch.
+  - **No wave builder is running.**
 - **Status, 2026-12-01, about 23:30 UTC (the surfer track).**
   - **3.8d is reviewed: no arm passes rule 9, and nothing is served.**
     - The evidence is `claude/lean-metres` `ed6e1082`.
