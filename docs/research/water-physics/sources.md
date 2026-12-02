@@ -195,3 +195,14 @@ The pages below were opened, not just searched; the full notes tag every finding
 - [Kapryan & Weinstein 1952, NACA TN 2804](https://ntrs.nasa.gov/api/citations/19930083524/downloads/19930083524.pdf): a planing surface with 20° deadrise at speed coefficients 3–25; characteristics depend only on the lift coefficient at a given trim; the centre of pressure at 0.67 of the mean wetted length up to 18°; resistance equal to load × tan(trim) at 18° or more.
 - [Bilinauskaite et al. 2013, *BioMed Res. Int.* 140487](https://pmc.ncbi.nlm.nih.gov/articles/PMC3638706/): CFD of scanned swimmers' hands, their areas (0.005–0.013 m²) and forces (tables 2 and 3); used for the trailing hand's drag.
 - [Oggiano & Pierella 2018, *Proceedings* 2(6) 309](https://mdpi-res.com/d_attachment/proceedings/proceedings-02-00309/article_deploy/proceedings-02-00309.pdf): three shortboards at 4 and 8 m/s; the bottom's pressure peak fixed at 0.72 m from the tail; a lower angle of attack lowers the drag.
+
+## A real surfer's load point and a real board's trim (surfer-track consult, 2026-12-02, step 3.8l)
+
+- [Borgonovo-Santos et al. 2021, *Sensors* 21(5) 1783](https://pmc.ncbi.nlm.nih.gov/articles/PMC7961430/): 23 surfers popping up on laboratory force plates; the front foot took 61 ± 19 % of the peak force and 72 ± 8 % over the whole landing. The nearest measurement to a riding load split; the foot spacing the game uses (0.63 m) is from here.
+- [Lestrade et al. 2015, ISBS Poitiers](https://ojs.ub.uni-konstanz.de/cpa/article/view/6478/5845): a force plate under the front foot only; no shares in the text.
+- [Van Der Sandt et al. 2026, *Biomechanics* 6(2) 36](https://www.mdpi.com/2673-7078/6/2/36): a scoping review of surfing biomechanics; no study measures foot shares or the centre of pressure while riding.
+- [Weiss et al. 2025, *Multibody System Dynamics*, doi 10.1007/s11044-025-10071-3](https://d-nb.info/1369161786/34): a multibody surfer model; no foot shares.
+- [Paine 1974, BE thesis, University of Sydney](https://www.vdrsyd.com/filechute/paine_surf_thesis1974.pdf): a tank attempt at surfboard trim; the models porpoised with the load aft and were stable with it forward; a concave surface made the board less stable in pitch.
+- [D'Ambrosio 2020](https://pdfs.semanticscholar.org/f0e6/f889c6dfd8d1398ed2bacb323ed53c02d196.pdf), fig. 7a again: the chord angle at equilibrium against the load point at 6 m/s, read off the plot.
+- Coaching, not measurement: Rapture Camps' speed-generation, snap, bottom-turn and carving pages (https://www.rapturecamps.com/learn-to-surf/surf-maneuvers/); 55/45 front going down the face, 80/20–90/10 back at a snap.
+- Opened without a usable number: Brandner & Walker 2004 (the download was blocked); Giljarhus et al. 2022 (a skier's drag as relative values only).
