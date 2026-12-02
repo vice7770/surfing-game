@@ -14,7 +14,7 @@ than the new gain-lock test changes.
 
     npm run report:stability                      # quick: the test wave only
     npm run report:stability -- --mode full       # quick plus the Canyon rides
-    npm run report:stability -- --extra '&cueLater=on'      # another build (default '&cueLater=on&plantFloor=6')
+    npm run report:stability -- --extra '&cueLater=on'      # another build (default '&cueLater=on&plantFloor=6&legTwist=braced', §12)
     npm run report:stability -- --update-baseline # write this run as the baseline (only when asked)
 
 Options: `--jobs <n>` (processes at once, default 4, at most 4), `--out <dir>` (where the per-ride files go, default
@@ -28,7 +28,7 @@ requested one) or a ride process failed.
 ## 2. The address and the build check
 
 His address, `?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on`, plus the ride
-build's switches, `--extra`, default `&cueLater=on&plantFloor=6`. Every ride process parses the address through the
+build's switches, `--extra`, default `&cueLater=on&plantFloor=6&legTwist=braced` since 2026-12-02 (§12; before, `&cueLater=on&plantFloor=6`). Every ride process parses the address through the
 game's own `surfZoneConfigFor` and prints back, from the config it built, every requested switch (`canyonWaves=true` as
 `canyonBed: 'b'`), and from the rider's predictor its `plantFloor`, `plantSpeed` and whole weights. **The report refuses a
 ride whose printed switches are not the requested ones** (exit 2).
@@ -219,6 +219,9 @@ full step input), so I read no more into it. In both, every steer throws him and
 
 ### 8.2 The baselines
 
+**Since 2026-12-02 the baselines are the braced legs' (§12).** The table below is the first baseline's (2026-11-25, build
+`&cueLater=on&plantFloor=6`, now `baseline-*-2026-11-25.json`); §12 has the braced one's.
+
 `baseline-quick.md` and `baseline-full.md` list every ride. The summary below is recomputed from `baseline-full.json`
 by `checks/summary.py`. Times are s after the stand; the reserve is `balanceReserve` (0–1); "toward" is signed toward
 the steer; course is the ground track's (world, deg); yaw is the board's (world, deg/s). "Lowest reserve" is over the
@@ -329,3 +332,68 @@ game's own ticks.
 - The bar's UI (a later piece), part 2 of the gains (below 5 m/s), and skills in the benchmark.
 - The quick mode's 5–8 min: it takes 10.2 min (§7.1).
 - A fall's axis or limit name is in the frame rows (`lim`) but not in the tables.
+
+## 12. The baseline moves to the braced legs (2026-12-02)
+
+*The Claude coordinator (Opus 5.5), surfer track, 2026-12-02, about 11:20 UTC. Branch `claude/braced-baseline`.*
+
+- **His ruling** (about 09:35 UTC; rule 9 in the handoff on `claude/ride-everything`, `3d8216a2`): asked whether the braced
+  legs should become the new normal that new designs are tested against, he chose **"Yes, braced is normal"**. `CLAUDE.md`
+  moves the baseline when he accepts.
+- **The tool:** `--extra` now defaults to `&cueLater=on&plantFloor=6&legTwist=braced` (`scripts/stability-report.ts`,
+  `638ff522`). The game's code default is unchanged: his address carries the switch.
+- **The run:** `npm run report:stability -- --mode full --jobs 2 --update-baseline`, then `--mode quick`, from `638ff522`
+  (the src of `claude/after-turn` `fa4e516e` with the tool's new default), 09:36–11:18 UTC (73.8 and 27.6 min). Both
+  exited 0.
+- **Controls** (`braced/check.out`):
+  - the new `baseline-full.json`: 227 of 227 rides identical on every field to 3.8a's braced full report
+    (`<old scratch>/38a/full-on/`), against which every braced reading since 3.8a was made;
+  - the new `baseline-quick.json`: 26 of 26 identical to the full run's test-wave rides.
+- **What moved**, balance falls by group:
+
+  | group | the old normal (2026-11-25) | braced (now) |
+  | --- | --- | --- |
+  | tw-catch | 11 | 11 |
+  | tw-ride | 13 | 13 |
+  | med | 14 | 16 (his way 2) |
+  | big | 77 | 52 |
+  | rides that last 5 s | 37 | 61 |
+
+- **The old baseline is kept** as `baseline-full-2026-11-25.json` and `baseline-quick-2026-11-25.json` (and their `.md`).
+  To read a run against the old normal: `--baseline docs/research/stability/baseline-full-2026-11-25.json --extra
+  '&cueLater=on&plantFloor=6'`.
+- **Rule 9 re-read against braced** (`braced/rule9_braced.py`, `.out`): 3.8d's M, 3.8e's E-M and 3.8g's A-H all miss lines 3
+  and 4 against braced (A-H: Big 53 against 52, and 6 of braced's 61 lasting rides lost). Nothing that failed passes now.
+- **The braced baseline's summary** (`checks/summary.py` on the new `baseline-full.json`; `braced/summary.md`):
+
+| group | drive | rides | lasted 5 s | cut | falls: balance / wave / whitewater | fell ≤ 3 s | lowest reserve, median (lasting rides) | red s, median | warning s, median (range) | recovery s, median (n back / fell first / censored) | course +0.5 / +1.0 deg toward, median | peak yaw deg/s toward, median |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tw-catch | none straight | 1 | 0 | 0 | 1 / 0 / 0 | 0 | — | 0.10 | 0.10 (0.10–0.10) |  |  |  |
+| tw-catch | none steer | 2 | 0 | 0 | 2 / 0 / 0 | 0 | — | 0.50 | 0.27 (0.22–0.32) | 0.07 (2 / 0 / 0) | -1.09 / 31.67 | 127.00 |
+| tw-catch | crouch straight | 1 | 0 | 0 | 1 / 0 / 0 | 0 | — | 0.37 | 0.00 (0.00–0.00) |  |  |  |
+| tw-catch | crouch steer | 2 | 0 | 0 | 2 / 0 / 0 | 0 | — | 0.39 | 0.12 (0.10–0.15) | 0.00 (2 / 0 / 0) | 0.15 / 9.84 | 63.99 |
+| tw-catch | compress straight | 1 | 1 | 0 | 0 / 0 / 0 | 0 | 0.00 | 0.47 | — (—) |  |  |  |
+| tw-catch | compress steer | 2 | 0 | 0 | 2 / 0 / 0 | 0 | — | 0.12 | 0.12 (0.12–0.12) | 0.00 (2 / 0 / 0) | -1.30 / 8.24 | 58.07 |
+| tw-catch | snap straight | 1 | 0 | 0 | 1 / 0 / 0 | 0 | — | 0.10 | 0.10 (0.10–0.10) |  |  |  |
+| tw-catch | snap steer | 2 | 0 | 0 | 2 / 0 / 0 | 1 | — | 0.30 | 0.30 (0.23–0.37) | 0.00 (2 / 0 / 0) | 1.62 / 13.79 | 86.53 |
+| tw-catch | his way | 1 | 1 | 0 | 0 / 0 / 0 | 0 | 0.00 | 0.47 | — (—) |  |  |  |
+| tw-catch | all | 13 | 2 | 0 | 11 / 0 / 0 | 1 | 0.00 | 0.37 | 0.12 (0.00–0.37) | 0.00 (8 / 0 / 0) | -1.14 / 11.79 | 68.60 |
+| tw-ride | none straight | 1 | 0 | 0 | 1 / 0 / 0 | — | — | 0.32 | 0.27 (0.27–0.27) |  |  |  |
+| tw-ride | none steer | 2 | 0 | 0 | 2 / 0 / 0 | — | — | 0.57 | 0.16 (0.02–0.30) | 0.03 (2 / 0 / 0) | -2.02 / 13.96 | 124.39 |
+| tw-ride | crouch straight | 1 | 0 | 0 | 1 / 0 / 0 | — | — | 0.13 | 0.03 (0.03–0.03) |  |  |  |
+| tw-ride | crouch steer | 2 | 0 | 0 | 2 / 0 / 0 | — | — | 0.38 | 0.15 (0.02–0.28) | 0.00 (2 / 0 / 0) | 1.92 / 14.39 | 120.34 |
+| tw-ride | compress straight | 1 | 0 | 0 | 1 / 0 / 0 | — | — | 0.25 | 0.05 (0.05–0.05) |  |  |  |
+| tw-ride | compress steer | 2 | 0 | 0 | 2 / 0 / 0 | — | — | 0.22 | 0.12 (0.12–0.12) | 0.00 (1 / 1 / 0) | -4.65 / 30.32 | 83.81 |
+| tw-ride | snap straight | 1 | 0 | 0 | 1 / 0 / 0 | — | — | 0.18 | 0.07 (0.07–0.07) |  |  |  |
+| tw-ride | snap steer | 2 | 0 | 0 | 2 / 0 / 0 | — | — | 0.25 | 0.13 (0.12–0.15) | — (0 / 2 / 0) | — / — | 157.56 |
+| tw-ride | his way | 1 | 0 | 0 | 1 / 0 / 0 | — | — | 0.25 | 0.05 (0.05–0.05) |  |  |  |
+| tw-ride | all | 13 | 0 | 0 | 13 / 0 / 0 | — | — | 0.25 | 0.12 (0.02–0.30) | 0.00 (5 / 3 / 0) | -2.02 / 28.25 | 83.81 |
+| med | his way | 13 | 6 | 0 | 2 / 4 / 1 | 4 | 0.08 | 0.15 | 0.15 (0.08–0.43) |  |  |  |
+| med | none steer | 26 | 0 | 0 | 14 / 10 / 2 | 13 | — | 0.33 | 0.23 (0.05–0.47) | 0.03 (18 / 8 / 0) | -0.59 / 16.42 | 100.78 |
+| med | all | 39 | 6 | 0 | 16 / 14 / 3 | 17 | 0.08 | 0.25 | 0.22 (0.05–0.47) | 0.03 (18 / 8 / 0) | -0.59 / 16.42 | 100.78 |
+| big | his way | 18 | 11 | 0 | 1 / 6 / 0 | 5 | 0.34 | 0.03 | 0.13 (0.10–0.32) |  |  |  |
+| big | none steer | 36 | 9 | 0 | 13 / 12 / 2 | 20 | 0.16 | 0.37 | 0.28 (0.03–0.58) | 0.00 (26 / 10 / 0) | -0.17 / 9.16 | 75.23 |
+| big | crouch steer | 36 | 18 | 0 | 6 / 12 / 0 | 13 | 0.05 | 0.23 | 0.12 (0.00–0.30) | 0.00 (28 / 8 / 0) | -0.32 / 4.37 | 40.75 |
+| big | compress steer | 36 | 15 | 0 | 9 / 12 / 0 | 15 | 0.34 | 0.10 | 0.13 (0.03–0.55) | 0.00 (28 / 8 / 0) | -1.10 / 4.85 | 46.06 |
+| big | snap steer | 36 | 0 | 0 | 23 / 12 / 1 | 20 | — | 0.36 | 0.18 (0.02–0.68) | 0.00 (26 / 10 / 0) | -0.32 / 9.45 | 95.78 |
+| big | all | 162 | 53 | 0 | 52 / 54 / 3 | 73 | 0.24 | 0.23 | 0.17 (0.00–0.68) | 0.00 (108 / 36 / 0) | -0.43 / 7.64 | 59.22 |
