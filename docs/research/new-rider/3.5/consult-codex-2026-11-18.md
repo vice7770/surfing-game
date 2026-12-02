@@ -7340,3 +7340,15 @@ Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs; the
   after a long turn in the tuck, which is agility. It goes to him beside his two open rulings.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · Living docs after the advisor's answer
+
+- **How the Surfer Moves is at version 30** (`claude/ride-everything` `dd2a0d77`), republished to the same page. The 3.8h
+  item now says which drag is real (the slowing board's) and which is mostly the model's (the tuck's legs in the water),
+  and that the dry hollow for the standing legs is his call.
+- **The pickup** carries the surfer status at about 08:38 UTC (the same commit).
+- **The advisor's own notes** gain the consult row and five sources (`docs/research/water-physics/consult-log.md` and
+  `sources.md`, the same commit).
+- **Unchanged:** the handoff and the stability README.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
