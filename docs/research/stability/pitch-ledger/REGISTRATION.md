@@ -94,7 +94,7 @@ geometric wetting.
 
 ## 5. What-ifs
 
-*Registered 20:12–20:20 UTC, after the glide bench (version 2) and the Canyon rows of §2 were read and before any
+*Registered 20:12 UTC, after the glide bench (version 2) and the Canyon rows of §2 were read and before any
 what-if row.* What the rows showed (README §4): the feet's centre sits at or ahead of the stance middle everywhere
 planing (0.59–0.69 m); the trim is within ±1° of the game law at that load point when upright, and inside the band at
 6–13 m/s. It sits **above** the band in two places: **(a)** rolled and loaded right after the release (b2's

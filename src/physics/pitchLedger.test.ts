@@ -7,6 +7,7 @@ import { BoardBody } from './BoardBody';
 import { PlaneWater } from './PlaneWater';
 import { RideSession } from './RideSession';
 import { BANK_SOURCES, bankLedger } from './bankLedger';
+import { WOBBLE, wobbleOff } from './wobbleKnobs';
 
 /**
  * **Step 3.8l: the pitch ledger** (`BoardBody.pitch`, `BoardBody.pitchCentres`, and the bank ledger's pitch view,
@@ -145,5 +146,19 @@ describe('the pitch ledger (step 3.8l)', () => {
       const f = (x: number, d = 1) => x.toFixed(d);
       console.log(`t ${f(r.t, 2)} total ${f(r.total)} water ${f(r.water)} rider ${f(r.rider)} feet ${f(r.feet)} hip ${f(r.hip)} couples ${f(r.couples)} | pair M ${f(r.momentTotal)} a ${f(r.accelTotal, 2)} | lift ${f(r.lift, 0)} @ ${f(r.liftAt, 3)} buoyAt ${f(r.buoyAt, 3)} feet ${f(r.feetN, 0)} @ ${f(r.feetAt, 3)} body ${f(r.body, 3)} base ${f(r.base, 3)} wet ${f(r.wetAft, 2)}-${f(r.wetFore, 2)} L ${f(r.wetLength, 2)} attack ${f(r.attack, 1)} apart ${r.apart}`);
     }
+  });
+
+  it("3.8l's what-if knobs are off by default and act only when set", () => {
+    expect(wobbleOff()).toBe(true);
+    for (const [key, value] of [['buoyColumn', 0.55], ['rollWet', 1 - 2 / Math.PI]] as const) {
+      (WOBBLE as Record<string, number>)[key] = value;
+      try {
+        expect(ride(false, FRAMES).digest).not.toBe(off.digest);
+      } finally {
+        (WOBBLE as Record<string, number>)[key] = key === 'buoyColumn' ? -1 : 0;
+      }
+    }
+    expect(wobbleOff()).toBe(true);
+    expect(ride(false, FRAMES).digest).toBe(off.digest);
   });
 });

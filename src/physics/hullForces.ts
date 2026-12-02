@@ -1,5 +1,6 @@
 import { SEAWATER_DENSITY } from './PhysicalSurfWater';
 import type { WaterSample } from './SurfWater';
+import { WOBBLE } from './wobbleKnobs';
 
 interface Vec { x: number; y: number; z: number }
 
@@ -283,6 +284,7 @@ function zero(v: Vec): void {
  */
 export function patchForce(
   patch: WorldPatch, water: WaterSample, relative: Vec, wettedLength: number, out: PatchForce, pressureScale = 1, submergedShareHere = 0, deckWet = 1, hullBuoyancy = 0,
+  wetLift = 0,
 ): PatchForce {
   zero(out.buoyancy);
   zero(out.pressure);
@@ -305,7 +307,8 @@ export function patchForce(
   if (!water.wet || water.outsideDomain) return out;
   // A near-vertical band facet's deck is not along its own normal (the advisor's trap 1): the station's own up instead.
   const deckY = band ? position.y + band.up.y * thickness : position.y - normal.y * thickness;
-  const bottom = wettedShare(water.surfaceY - position.y);
+  // Step 3.8l's knob `rollWet` (`wetLift`, m; 0 off): the bottom's wetting only, never the slab's volume.
+  const bottom = wetLift === 0 ? wettedShare(water.surfaceY - position.y) : wettedShare(water.surfaceY - position.y + wetLift);
   // `deckWet`: the deck's wet share where it lies under the surface line in a planing board's open hollow (`hollowWetShare`).
   const deck = wettedShare(water.surfaceY - deckY) * deckWet;
   if (bottom === 0 && deck === 0) return out;
@@ -317,7 +320,13 @@ export function patchForce(
   out.submerged = submerged;
   // Aerated water (the wipeout spec, Part B): the hull floats, planes and drags in the mixture, ρ(1 − α).
   const density = WATER.density * (1 - (water.voidFraction ?? 0));
-  const support = density * WATER.gravity * area * thickness * submerged;
+  let support = density * WATER.gravity * area * thickness * submerged;
+  // Step 3.8l's knob `buoyColumn` (−1 off): the column under a ventilated deck, at its share, where the bottom lies deeper
+  // than the slab.
+  if (WOBBLE.buoyColumn >= 0) {
+    const draft = water.surfaceY - position.y;
+    if (draft > thickness) support = Math.max(support, density * WATER.gravity * area * WOBBLE.buoyColumn * draft);
+  }
   if (water.buoyancyNormal !== undefined) {
     // Ruling 3's rank 5 (`WaterSample.buoyancyNormal`, the case's wall water past the slope clamp): along the surface's own
     // normal at the clamp's size, so under an overhang it points down and out, as the water there accelerates downward

@@ -678,6 +678,7 @@ export class BoardBody implements BoardContactBody {
     this.area = new Float64Array(count);
     this.thickness = new Float64Array(count);
     this.alongBoard = new Float64Array(count);
+    this.wetLift = new Float64Array(count);
     shape.patches.forEach((patch, k) => {
       this.local.set([patch.position.x - center.x, patch.position.y - center.y, patch.position.z - center.z], k * 3);
       this.localNormal.set([patch.normal.x, patch.normal.y, patch.normal.z], k * 3);
@@ -1243,6 +1244,27 @@ export class BoardBody implements BoardContactBody {
     return -(tx * this.rotation[0] + ty * this.rotation[3] + tz * this.rotation[6]);
   }
 
+  /** Step 3.8l's knob `rollWet`: each patch's lift of its bottom's wetting depth this substep (m; zero with the knob off). */
+  private readonly wetLift: Float64Array;
+
+  /** Step 3.8l's knob `rollWet`: per station, `rollWet` × (the station's deepest patch depth − the patch's), where it is under. */
+  private liftWetting(): void {
+    const { samples, point } = this;
+    this.wetLift.fill(0);
+    for (const list of this.stationPatches) {
+      let low = -Infinity;
+      for (const k of list) {
+        const sample = samples[k];
+        if (sample.wet && !sample.outsideDomain) low = Math.max(low, sample.surfaceY - point[k * 3 + 1]);
+      }
+      if (!(low > 0)) continue;
+      for (const k of list) {
+        const sample = samples[k];
+        if (sample.wet && !sample.outsideDomain) this.wetLift[k] = WOBBLE.rollWet * (low - (sample.surfaceY - point[k * 3 + 1]));
+      }
+    }
+  }
+
   /** Step 3.8l: a world point's height in the board frame, its y (m), read-only. */
   heightOf(world: Readonly<Vec>): number {
     const r = this.rotation;
@@ -1357,6 +1379,17 @@ export class BoardBody implements BoardContactBody {
         wetMax = Math.max(wetMax, this.alongBoard[k]);
       }
     }
+    // Step 3.8l's knob `rollWet` (0 off): each station's rolled bottom wets up toward its low edge (`wetLift`).
+    if (WOBBLE.rollWet > 0) {
+      this.liftWetting();
+      for (let k = 0; k < count; k += 1) {
+        const sample = samples[k];
+        if (sample.wet && !sample.outsideDomain && wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) > 0) {
+          wetMin = Math.min(wetMin, this.alongBoard[k]);
+          wetMax = Math.max(wetMax, this.alongBoard[k]);
+        }
+      }
+    }
     const wettedLength = wetMax >= wetMin ? wetMax - wetMin + this.stationLength : this.stationLength;
     this.placePressure();
     if (this.hollow) this.placeHollow();
@@ -1432,7 +1465,8 @@ export class BoardBody implements BoardContactBody {
       const share = this.plateShareNow;
       this.plateShare[k] = share;
       const deckWet = this.hollowOpen ? this.hollowWetAt(this.alongBoard[k], sample.surfaceY - (patch.position.y - ny * patch.thickness), sample) : 1;
-      patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull);
+      if (WOBBLE.rollWet > 0) patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull, this.wetLift[k]);
+      else patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull);
       submerged += force.submerged * patch.area * patch.thickness;
       wetted += force.wettedArea;
       const b = force.buoyancy;
@@ -1985,7 +2019,8 @@ export class BoardBody implements BoardContactBody {
     let shares = 0;
     for (let k = 0; k < this.count; k += 1) {
       const sample = samples[k];
-      const share = sample.wet && !sample.outsideDomain ? wettedShare(sample.surfaceY - point[k * 3 + 1]) : 0;
+      const share = sample.wet && !sample.outsideDomain
+        ? (WOBBLE.rollWet > 0 ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
       if (!(share > 0)) continue;
       shares += share;
       const rx = arm[k * 3];
@@ -2008,7 +2043,8 @@ export class BoardBody implements BoardContactBody {
       for (let i = 0; i < n; i += 1) {
         const k = strip[noseFirst ? n - 1 - i : i];
         const sample = samples[k];
-        this.stripShares[i] = sample.wet && !sample.outsideDomain ? wettedShare(sample.surfaceY - point[k * 3 + 1]) : 0;
+        this.stripShares[i] = sample.wet && !sample.outsideDomain
+          ? (WOBBLE.rollWet > 0 ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
         this.stripBeams[i] = this.beam[k];
       }
       planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales);

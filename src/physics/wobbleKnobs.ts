@@ -60,6 +60,15 @@
  *   upright; the board's water and every other phase are untouched. Any other value is the identity (1, off). It removes
  *   real forces, so it is a diagnostic only.
  */
+/**
+ * **Step 3.8l's two** (`docs/research/stability/pitch-ledger/REGISTRATION.md` §5), the same rules: probes only, never
+ * served, identity by default, every use guarded so the shipped expression runs unchanged at identity:
+ * - `buoyColumn`: ≥ 0, the share of the water column under a ventilated deck that supports a patch whose bottom lies
+ *   deeper than its own slab: ρ g A max(t × submerged, share × draft) in `patchForce` (−1, off: the slab's cap).
+ * - `rollWet`: > 0, the rolled bottom's spray root: per station, each patch's depth for the bottom's wetting is raised
+ *   by this × (the station's deepest patch depth − its own), where the station's low edge is under (`BoardBody`); 1 − 2/π
+ *   is a wedge's (0, off).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -79,6 +88,8 @@ export const WOBBLE = {
   edgeAhead: -1,
   edgeReadout: 0,
   bodyWater: 1,
+  buoyColumn: -1,
+  rollWet: 0,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -86,5 +97,6 @@ export function wobbleOff(): boolean {
   return WOBBLE.knee === 1 && WOBBLE.ankleGain === 1 && WOBBLE.twistGain === 1 && WOBBLE.senseShift === 0 && WOBBLE.fins === 1
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
-    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0;
+    && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
+    && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0;
 }

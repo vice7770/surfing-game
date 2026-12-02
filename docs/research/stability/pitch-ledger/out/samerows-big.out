@@ -1,0 +1,42 @@
+-- b1/braced vs 3.8j
+seed 1: run 42010 rows, reference 42010, equal in order on the reference's fields 42010
+seed 2: run 46372 rows, reference 46372, equal in order on the reference's fields 46372
+seed 3: run 53174 rows, reference 53174, equal in order on the reference's fields 53174
+all: 141556 of 141556 rows equal
+-- b1/dry vs 3.8j
+seed 1: run 42604 rows, reference 42604, equal in order on the reference's fields 42604
+seed 2: run 46940 rows, reference 46940, equal in order on the reference's fields 46940
+seed 3: run 54120 rows, reference 54120, equal in order on the reference's fields 54120
+all: 143664 of 143664 rows equal
+-- b2/braced vs 3.8j
+seed 1: run 40328 rows, reference 40328, equal in order on the reference's fields 40328
+seed 2: run 46447 rows, reference 46447, equal in order on the reference's fields 46447
+seed 3: run 51803 rows, reference 51803, equal in order on the reference's fields 51803
+all: 138578 of 138578 rows equal
+-- b2/dry vs 3.8j
+seed 1: run 41429 rows, reference 41429, equal in order on the reference's fields 41429
+seed 2: run 47723 rows, reference 47723, equal in order on the reference's fields 47723
+seed 3: run 53614 rows, reference 53614, equal in order on the reference's fields 53614
+all: 142766 of 142766 rows equal
+-- b1/braced vs 3.8h b1 (f,o,w)
+FileNotFoundError: [Errno 2] No such file or directory: '38h/runs/b1/base/big_s1.jsonl'
+38h/runs/b1:
+big_s1.jsonl
+big_s1.log
+big_s2.jsonl
+big_s2.log
+big_s3.jsonl
+big_s3.log
+report.md
+rides.jsonl
+
+-- b1/braced vs 3.8h b1 (f,o,w,b)
+seed 1: run 42010 rows, reference 42010, equal in order on the reference's fields 42010
+seed 2: run 46372 rows, reference 46372, equal in order on the reference's fields 46372
+seed 3: run 53174 rows, reference 53174, equal in order on the reference's fields 53174
+all: 141556 of 141556 rows equal
+-- b2/braced vs 3.8h bl (f,o,w,b)
+seed 1: run 40328 rows, reference 40328, equal in order on the reference's fields 40328
+seed 2: run 46447 rows, reference 46447, equal in order on the reference's fields 46447
+seed 3: run 51803 rows, reference 51803, equal in order on the reference's fields 51803
+all: 138578 of 138578 rows equal
