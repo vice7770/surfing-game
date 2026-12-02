@@ -4,6 +4,19 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 12:50 UTC (the wave track): his first look at the Thrown lip, and his plan.**
+  - **Films:** the coordinator filmed the Thrown lip choice (main `69d84f85`) for him with the dev recorder's watch mode, from a
+    raised camera and from the front. A local patch, not committed, lets the recorder take the Waves choice and aim at the thrown
+    sheet. No ride film: main's surfer falls within 0.6–1.4 s from the pool's face and trough starts.
+  - **His words:** "the speed and consistency looks good. But the wave is really rough, can we work on the way it looks".
+  - **His plan:** "my idea was to work on a stable wave in wave pool, then in the canyon beach add a tube in the reef section. SO
+    the wave will be spitting then it will star a tube function based ont he conditions of the beach".
+    1. Now: a stable, good-looking tube in the Wave Pool.
+    2. Later, his call when: the Canyon's reef section tubes through a tube function driven by the beach's conditions, so the
+       tubes differ from wave to wave.
+  - **Running:** the water-physics advisor (opus, high) on why the lip looks rough: each defect's cause, the fixes, their payoff,
+    cost and rule risk, and one first round. No build starts before his choice.
+  - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`.
 - **Status, 2026-12-02, about 11:27 UTC (the surfer track): the braced baseline has landed.**
   - **`claude/braced-baseline` `d5331fba`:** the stability report's default build is `&cueLater=on&plantFloor=6&legTwist=braced`.
     The new `baseline-full.json` is 227 of 227 rides identical on every field to 3.8a's braced full report, and
