@@ -30,7 +30,8 @@
       the edge. The arms are E-M, E-H, E-braced and a margin arm.
     - Its raw rows go in `<new scratch>/38e/`.
   - **His rulings are unchanged:** the ankle by height; the 0.25 s reading; braced as a default; the damping's size. A
-    feel ride of M (`?legTwist=braced&leanMetres=moment`, not passing) is his to ask for.
+    feel ride of M (`?legTwist=braced&leanMetres=moment`, not passing) is his to ask for. Offered, he answered "Not now"
+    (about 00:10 UTC 12-02), so it is not served and not offered again unless M changes.
   - **The page is version 26.**
   - **Ports:** 5184 (braced) and 5185 (D1) stay up for his rides.
   - **`<new scratch>`** is `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`.
