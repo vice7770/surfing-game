@@ -1,0 +1,45 @@
+22 regression lines
+- big:s1:w5:compress:right: lowest reserve 0.10 lower. run balance at 2.17, lowest 0.0068 at 2.15; reference balance at 2.23, lowest 0.1628 at 2.2167
+    vW at the stand/1/2/3/4 s: run 5.86 10.35 12.16   -     -   | reference 5.86 10.35 12.11   -     -   | course by 1.5/2.0 s: run -0.22/8.25 reference -0.07/8.57; yaw peak run 38.09 reference 47.59
+- big:s1:w6:none:left: balance 0.25 s sooner. run balance at 4.52, lowest 0 at 4.2; reference balance at 4.78, lowest 0 at 4.4833
+    vW at the stand/1/2/3/4 s: run 5.20 9.08 10.76 7.93 5.60 | reference 5.13 9.03 10.32 7.59 5.27 | course by 1.5/2.0 s: run 0.51/15.19 reference 0.73/15.74; yaw peak run 94.42 reference 73.49
+- big:s1:w9:snap:right: balance 0.25 s sooner. run balance at 3.07, lowest 0 at 2.1167; reference balance at 3.65, lowest 0 at 2.8167
+    vW at the stand/1/2/3/4 s: run 6.39 10.42 10.40 8.52   -   | reference 6.39 10.41 10.46 6.66   -   | course by 1.5/2.0 s: run -0.63/9.56 reference -0.72/7.42; yaw peak run 106.47 reference 98.23
+- big:s2:w10:compress:left: balance 0.25 s sooner. run balance at 2.62, lowest 0 at 2.2333; reference balance at 3.77, lowest 0 at 2.2333
+    vW at the stand/1/2/3/4 s: run 5.74 8.58 12.05   -     -   | reference 5.75 8.57 11.82 9.26   -   | course by 1.5/2.0 s: run -3.58/4.49 reference -3.49/3.94; yaw peak run 104.3 reference 108.92
+- big:s2:w10:crouch:left: balance 0.25 s sooner. run balance at 2.62, lowest 0 at 0.6167; reference balance at 3.70, lowest 0 at 0.6167
+    vW at the stand/1/2/3/4 s: run 5.74 8.57 11.87   -     -   | reference 5.75 8.51 11.75 9.98   -   | course by 1.5/2.0 s: run -1.86/3.47 reference -1.61/3.84; yaw peak run 120.56 reference 107.07
+- big:s2:w12:crouch:right: lowest reserve 0.10 lower. run wave at 3.22, lowest 0.0247 at 3.15; reference wave at 3.47, lowest 0.1288 at 0.7333
+    vW at the stand/1/2/3/4 s: run 5.66 4.56 8.12 0.47   -   | reference 5.66 4.41 7.46 0.66   -   | course by 1.5/2.0 s: run 1.92/15.61 reference 1.99/20.08; yaw peak run 74.25 reference 85.77
+- big:s2:w16:crouch:right: lowest reserve 0.10 lower. run wave at 4.10, lowest 0 at 4.0333; reference wave at 3.42, lowest 0.1933 at 3.3167
+    vW at the stand/1/2/3/4 s: run 4.84 4.79 7.75 5.42 2.17 | reference 4.94 4.63 7.63 3.69   -   | course by 1.5/2.0 s: run 0.62/3.19 reference 0.25/2.45; yaw peak run 32.53 reference 53.91
+- big:s3:w13:compress:right: balance 0.25 s sooner. run balance at 2.88, lowest 0.1965 at 2.8667; reference balance at 4.57, lowest 0 at 4.55
+    vW at the stand/1/2/3/4 s: run 5.33 8.51 11.89   -     -   | reference 5.30 8.50 11.68 9.91 7.44 | course by 1.5/2.0 s: run -2.77/4.14 reference -3.14/4.01; yaw peak run 68.34 reference 46.22
+- big:s3:w13:crouch:left: lasting -> falls. run balance at 2.77, lowest 0 at 0.6167; reference lasts, lowest 0 at 0.6333
+    vW at the stand/1/2/3/4 s: run 5.33 8.51 11.85   -     -   | reference 5.30 8.44 11.69 10.31 8.60 | course by 1.5/2.0 s: run -1.87/4.04 reference -1.65/4.36; yaw peak run 81.36 reference 48.81
+- big:s3:w13:crouch:right: lasting -> falls. run balance at 2.72, lowest 0 at 0.6167; reference lasts, lowest 0 at 0.6333
+    vW at the stand/1/2/3/4 s: run 5.33 8.51 11.82   -     -   | reference 5.30 8.44 11.68 9.85 8.03 | course by 1.5/2.0 s: run -0.48/4.75 reference -0.42/4.87; yaw peak run 90.19 reference 54.33
+- big:s3:w13:snap:left: balance 0.25 s sooner. run balance at 2.37, lowest 0.0508 at 2.35; reference balance at 4.10, lowest 0 at 3.8667
+    vW at the stand/1/2/3/4 s: run 5.33 8.79 11.61   -     -   | reference 5.30 8.78 11.59 9.64 3.24 | course by 1.5/2.0 s: run -0.6/8.27 reference -0.45/8.63; yaw peak run 99.2 reference 99.56
+- big:s3:w13:snap:right: balance 0.25 s sooner. run balance at 2.75, lowest 0 at 2.6167; reference balance at 4.30, lowest 0.0554 at 2.5167
+    vW at the stand/1/2/3/4 s: run 5.33 8.79 11.72   -     -   | reference 5.30 8.78 11.76 9.33 5.83 | course by 1.5/2.0 s: run 0.36/5.87 reference 0.33/6.54; yaw peak run 136.6 reference 91.34
+- big:s3:w6:compress:right: lowest reserve 0.10 lower. run lasts, lowest 0.1261 at 2.55; reference lasts, lowest 0.3948 at 0.1833
+    vW at the stand/1/2/3/4 s: run 4.43 5.66 7.22 9.30 9.78 | reference 4.50 5.58 7.01 9.05 9.79 | course by 1.5/2.0 s: run 1.37/4.95 reference 1.61/5.69; yaw peak run 159.54 reference 42.35
+- big:s3:w6:none:right: balance 0.25 s sooner. run balance at 2.45, lowest 0.1459 at 2.1333; reference balance at 2.82, lowest 0 at 2.2667
+    vW at the stand/1/2/3/4 s: run 4.43 5.86 7.71   -     -   | reference 4.50 5.65 7.07   -     -   | course by 1.5/2.0 s: run -1.38/12.55 reference -0.44/10.58; yaw peak run 143.39 reference 167.36
+- big:s3:w7:snap:right: balance 0.25 s sooner. run balance at 3.32, lowest 0.0411 at 3.1667; reference balance at 4.35, lowest 0 at 3.3167
+    vW at the stand/1/2/3/4 s: run 4.58 7.63 9.68 10.16   -   | reference 4.65 7.59 9.48 9.84 6.86 | course by 1.5/2.0 s: run 2.08/10.87 reference 1.96/10.76; yaw peak run 91.58 reference 79.99
+- med:s2:w11:none:left: balance 0.25 s sooner. run balance at 3.32, lowest 0 at 3.2333; reference balance at 3.75, lowest 0 at 3.5667
+    vW at the stand/1/2/3/4 s: run 6.22 9.63 7.97 6.20   -   | reference 6.23 9.38 7.55 5.18   -   | course by 1.5/2.0 s: run -1.21/20.68 reference -1.01/25.37; yaw peak run 99.2 reference 96.85
+- med:s2:w11:none:right: balance 0.25 s sooner. run balance at 3.25, lowest 0 at 3.1833; reference balance at 4.02, lowest 0 at 3.8833
+    vW at the stand/1/2/3/4 s: run 6.22 9.63 8.01 6.46   -   | reference 6.23 9.38 7.58 5.37 1.40 | course by 1.5/2.0 s: run -0.96/19.19 reference -0.17/24.82; yaw peak run 97.6 reference 94.6
+- med:s3:w6:none:right: balance 0.25 s sooner. run balance at 3.25, lowest 0 at 2.4833; reference balance at 4.77, lowest 0 at 2.1167
+    vW at the stand/1/2/3/4 s: run 4.32 5.68 7.91 7.71   -   | reference 4.36 5.14 8.01 6.07 4.67 | course by 1.5/2.0 s: run -4.03/14.1 reference -4.07/15.74; yaw peak run 98.28 reference 146.34
+- tw-catch:compress:right: balance 0.25 s sooner. run balance at 3.62, lowest 0.04 at 3.6; reference balance at 4.28, lowest 0 at 4.2667
+    vW at the stand/1/2/3/4 s: run 5.12 8.08 7.49 6.09   -   | reference 5.21 7.95 7.10 5.39 2.28 | course by 1.5/2.0 s: run -1.78/11.46 reference -1.99/8.52; yaw peak run 56.44 reference 67.05
+- tw-ride:compress:straight: balance 0.25 s sooner. run balance at 2.02, lowest 0.0515 at 2; reference balance at 2.57, lowest 0.1172 at 2.55
+    vW at the stand/1/2/3/4 s: run 7.53 8.07 9.76   -     -   | reference 7.53 7.96 8.42   -     -  
+- tw-ride:hisway: balance 0.25 s sooner. run balance at 2.02, lowest 0.0515 at 2; reference balance at 2.57, lowest 0.1172 at 2.55
+    vW at the stand/1/2/3/4 s: run 7.53 8.07 9.76   -     -   | reference 7.53 7.96 8.42   -     -  
+- tw-ride:none:straight: balance 0.25 s sooner. run balance at 2.18, lowest 0 at 2.1167; reference balance at 2.57, lowest 0 at 2.4833
+    vW at the stand/1/2/3/4 s: run 7.53 8.25 9.38   -     -   | reference 7.53 8.08 8.62   -     -  

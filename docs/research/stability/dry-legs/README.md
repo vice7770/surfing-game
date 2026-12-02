@@ -23,8 +23,9 @@ the first game process started (10:30:58).*
 - **The falls barely move.** 12 of braced's 13 slow-end falls still fall by balance, a median 0.2 s later. On the 1 s turn
   Compress balance falls 9 → 8, tall 13 → 10, the tuck 6 → 8: two rides of one wave roll over at the release, with `on`
   too, because the dry deck no longer catches the roll (§3.2, §4).
-- **Rule 9 against braced:** lines 1 and 2 met (Compress 8 falls, +0.09°); line 3 missed on the bench (those two tuck
-  rides); line 4 and the full report: §5.
+- **Rule 9 against braced:** lines 1, 2 and 4 met (Compress 8 falls, +0.09°, no group worse: 88 balance falls against 92 in
+  the full report); line 3 missed by those two tuck rides. The full report has 22 regression lines (14 the faster board
+  reaching its fall sooner, 7 the dry deck's roll at the 1 s turn's release) and 63 improvement lines (§5).
 - **It is a switch, off by default and pinned off online.** His ride decides whether it becomes normal (rule 12).
 
 ## 1. The question
@@ -228,12 +229,68 @@ ramp over it would be a new constant, not in the advisor's rule (§12).
 | --- | --- | --- |
 | 1. Compress balance falls ≤ 9 (braced 9: 0 / 9) | ✓ **8** (0 / 8) | ✓ 8 (0 / 8) |
 | 2. the paired H by tS 2.5 on the Compress turns, median ≥ 0 | ✓ **+0.09°** (23; 12 up, 11 down) | ✓ +0.25° (23; 14 / 9) |
-| 3. no ride that lasts with braced falls (every ride) | ✗ on the benches: B1 `s3:w13:crouch:left`, `:right`; B2 `s3:w6:crouch:right`; the full report §5 | ✗ 4 on B1 and 2 on B2; no full report |
-| 4. no group of the report with more balance falls than braced | §5 | not run |
+| 3. no ride that lasts with braced falls (every ride) | ✗ the full report: 2 (`big:s3:w13:crouch:left`, `:right`); on the benches the same two on B1 and `s3:w6:crouch:right` on B2 | ✗ 4 on B1 and 2 on B2; no full report |
+| 4. no group of the report with more balance falls than braced | ✓ big 49 / 52, med 16 / 16, tw-catch 10 / 11, tw-ride 13 / 13 | not run |
+
+**`dry` meets lines 1, 2 and 4 and misses line 3 by two rides of one wave, so it does not pass rule 9.** Rule 9 is the bar for
+a new design; `dry` is a physics correction, so the lines are reported as the brief asks. His ride decides (rule 3).
 
 ## 5. The full stability report for `dry`
 
-PENDING.
+*`stability-report.mjs --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry'`, the bundles
+from this branch (`rep/`, src as `c4901b00`), run from the worktree after the merge, so against the braced baseline
+(`d5331fba`, build `&cueLater=on&plantFloor=6&legTwist=braced`; its 227 rides are 3.8a's braced full report's, field for
+field, so 3.8a's raw rows stand in for it in `regs.py`); 11:27–12:38 UTC, 71.0 min; the report's "Exit 1" (regressions).
+Outputs `out/report-full-dry.md`, `out/full-dry.log`, `out/rides-full-dry.jsonl`; `tools/lines.py` (`out/lines-full-dry.out`),
+`tools/regs.py` (`out/regs-full-dry.out`), `tools/fullpair.py` (`out/fullpair-dry.out`).*
+
+**Balance falls by group (rule 9's line 4), and the rest:**
+
+| group | balance falls, `dry` / braced | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- |
+| tw-catch | 10 / 11 | 0 / 0 | 0 / 0 | 3 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| med | 16 / 16 | 14 / 14 | 2 / 3 | 7 / 6 |
+| big | **49 / 52** | 54 / 54 | 1 / 3 | **58 / 53** |
+
+- **Line 4 is met:** no group has more balance falls than braced (88 against 92 in all).
+- **Line 3 is missed by two rides:** `big:s3:w13:crouch:left` and `:right` last with braced and fall at 2.77 and 2.72 s (the
+  B1 rides of §3.2: the report's Big rides are the 1 s turn). Nine go the other way (`big:s1:w11:none:left`, `:right`,
+  `big:s2:w6:snap:left`, `:right`, `big:s3:w3:none:left`, `big:s3:w6:compress:left`, `big:s3:w6:none:left`,
+  `med:s2:w2:none:left`, `tw-catch:none:straight`).
+- **The report's own turn and speed, paired with braced** (`fullpair.py`): the course change by +1.0 s on Big, the median
+  difference per stance −0.12° to −0.01° (28 pairs each); the speed through the water at tS 2.0 +0.09 to +0.19 m/s (higher
+  on 22–28 of 28) and at tS 3.0 +0.21 to +0.28 m/s; Medium tall +0.25 and +1.02 m/s, course −0.44°.
+- **Against the old normal** (`baseline-*-2026-11-25.json`), beside it: line 3 misses on `med:s1:w6:hisway` and
+  `med:s2:w11:hisway` (braced's own two, 3.8f), line 4 on Medium 16 against 14 (braced's own), and 33 rides go the other way.
+
+**The 22 regression lines against braced, each explained** (the stability system's rule; `regs.py` puts the report's own
+rows beside each). 63 improvement lines and 7 other changes stand against them.
+
+1. **The fast 1 s turn's edge at the release, 7 rides on two waves** (`big:s3:w13:crouch:left`, `:right` lasting → falling
+   at 2.77 and 2.72 s; `big:s3:w13:compress:right` 2.88 against 4.57; `big:s3:w13:snap:left`, `:right` 2.37 and 2.75 against
+   4.10 and 4.30; `big:s2:w10:compress:left`, `big:s2:w10:crouch:left` 2.62 against 3.77 and 3.70). All go over 0.4–0.9 s
+   after the release at 11.6–12.2 m/s, in every stance, so not through the legs. Traced on the bench (§3.2): the low rail's
+   deck is in the hollow, so the deck's water (its friction and its deck-face pressure on the buried rail) no longer holds the
+   roll; braced's board stops at 34.5° and comes back, `dry`'s goes on to 52–54°. `on` does the same on those rides. These
+   are 3.8d–3.8g's edge falls (the board too far over at the release) on two more waves: the lean's return is the balance's
+   work, and the deck's water that caught it was not physical.
+2. **A faster board reaching its fall sooner, 7 rides** (tall and Snap on Big: `big:s1:w6:none:left` 4.52 against 4.78,
+   `big:s1:w9:snap:right` 3.07 against 3.65, `big:s3:w6:none:right` 2.45 against 2.82, `big:s3:w7:snap:right` 3.32 against
+   4.35; tall turns on Medium: `med:s2:w11:none:left`, `:right` 3.32 and 3.25 against 3.75 and 4.02, `med:s3:w6:none:right`
+   3.25 against 4.77). The legs take no water in these stances; the board is faster by 0.2–1.9 m/s at tS 2–3 (the drier deck),
+   turns up to 5.6° less by tS 2.0 on Medium's tall turns, and goes over sooner further along the wave.
+3. **The test wave standing and caught, 4 rides** (`tw-ride:compress:straight`, `tw-ride:hisway` 2.02 against 2.57,
+   `tw-ride:none:straight` 2.18 against 2.57, `tw-catch:compress:right` 3.62 against 4.28). Every `tw-ride` ride falls in
+   both builds; with `dry` the board accelerates faster down the face (9.4–9.8 against 8.4–8.6 m/s at tS 2.0) and reaches its
+   fall sooner.
+4. **The lowest reserve 0.10 lower, 4 rides:** `big:s1:w5:compress:right` (both fall by balance, 2.17 against 2.23 s; the
+   minimum is the fall's own frame), `big:s2:w12:crouch:right` and `big:s2:w16:crouch:right` (both wave falls in both
+   builds, the second 0.7 s later with `dry`), and `big:s3:w6:compress:right` (lasts in both; with `dry` the board snaps round
+   at 160°/s at 2.55 s, as on the bench's `s3:w6:crouch:right`, §3.1).
+
+So 14 of the 22 are the faster board (groups 2 and 3) and 7 are the dry deck's roll at the 1 s turn's release (group 1);
+the four reserve lines are falls in both builds or one ride at the edge.
 
 ## 6. The controls
 
@@ -245,8 +302,8 @@ PENDING.
 | C4. The twins | identical across the three arms in all nine files (`out/twins.out`) |
 | C5. `tsc -b`; the probe alone with the repo's options | clean (10:15); the probe with the node and WebGPU types, clean |
 | C5. The gain lock and the touched suites, `vitest run` by path | `deckHollow` 11/11, the gain lock 5/5, `PhysicalMode` 127/127, `BoardBody` 21/21, `RideSession` 28/28, `hullForces` 16/16, `duckDive` 13 + 4 expected fails, `lowerStance` 4/4, `bodyWater` 3/3 (10:21–10:22, `out/vitest-1.out`) |
-| C6. The switch-off reports against the branch's baseline (the braced one, `d5331fba`, after the merge) | PENDING |
-| C7. The Canyon byte check | PENDING |
+| C6. The switch-off reports against the branch's baseline (the braced one, `d5331fba`, after the merge) | PENDING (running from 12:43 UTC) |
+| C7. The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, this branch's bundle) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (12:38–12:43 UTC, `out/byte-check.out`) |
 | Every arm's build | every `built` row printed the asked switches as built (`deckHollow` absent, `on`, `dry`); the report's labelling accepted each folder's printed build |
 
 ## 7. Prior attempts, and what is new here
@@ -325,7 +382,7 @@ as much again, through the turn as well as after it.
 
 ## 12. What is not done
 
-- PENDING (the full report, the switch-off reports, the byte check).
+- PENDING (the switch-off reports).
 - **C2's in-game run** (the base bundle's `on` against the `on` variant on one seed) was not run: the unit test's digests
   cover it, as the brief allows, and the machine was full.
 - **No reviewer has looked at the rule as built.** The coordinator asked Codex whether the tail's path or the sides of a

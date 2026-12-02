@@ -1,0 +1,57 @@
+== against braced (the new baseline): 227 rides in the run, 227 in the reference, 227 in both
+  line 3 (lasting in the reference, falling in the run): 2 (balance 2)
+    big:s3:w13:crouch:left: balance 2.77, lowest 0 (reference lowest 0)
+    big:s3:w13:crouch:right: balance 2.72, lowest 0 (reference lowest 0)
+  the other way (falling in the reference, lasting in the run): 9: big:s1:w11:none:left, big:s1:w11:none:right, big:s2:w6:snap:left, big:s2:w6:snap:right, big:s3:w3:none:left, big:s3:w6:compress:left, big:s3:w6:none:left, med:s2:w2:none:left, tw-catch:none:straight
+  line 4, balance falls by group (run / reference), and every cause:
+    big      : balance  49 /  52 ok   | wave 54 / 54 | whitewater 1 / 3 | lasting 58 / 53
+    med      : balance  16 /  16 ok   | wave 14 / 14 | whitewater 2 / 3 | lasting 7 / 6
+    tw-catch : balance  10 /  11 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 3 / 2
+    tw-ride  : balance  13 /  13 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 0 / 0
+  regression lines (the report's rule): 22 rides; lasting-then-falling 2, balance 0.25 s sooner 16, lowest reserve 0.10 lower 4
+    sooner big:s1:w6:none:left: balance 4.52 against balance 4.78
+    sooner big:s1:w9:snap:right: balance 3.07 against balance 3.65
+    sooner big:s2:w10:compress:left: balance 2.62 against balance 3.77
+    sooner big:s2:w10:crouch:left: balance 2.62 against balance 3.70
+    sooner big:s3:w13:compress:right: balance 2.88 against balance 4.57
+    sooner big:s3:w13:snap:left: balance 2.37 against balance 4.10
+    sooner big:s3:w13:snap:right: balance 2.75 against balance 4.30
+    sooner big:s3:w6:none:right: balance 2.45 against balance 2.82
+    sooner big:s3:w7:snap:right: balance 3.32 against balance 4.35
+    sooner med:s2:w11:none:left: balance 3.32 against balance 3.75
+    sooner med:s2:w11:none:right: balance 3.25 against balance 4.02
+    sooner med:s3:w6:none:right: balance 3.25 against balance 4.77
+    sooner tw-catch:compress:right: balance 3.62 against balance 4.28
+    sooner tw-ride:compress:straight: balance 2.02 against balance 2.57
+    sooner tw-ride:hisway: balance 2.02 against balance 2.57
+    sooner tw-ride:none:straight: balance 2.18 against balance 2.57
+    lower big:s1:w5:compress:right: 0.0068 against 0.1628 (balance 2.17; reference balance 2.23)
+    lower big:s2:w12:crouch:right: 0.0247 against 0.1288 (wave 3.22; reference wave 3.47)
+    lower big:s2:w16:crouch:right: 0 against 0.1933 (wave 4.10; reference wave 3.42)
+    lower big:s3:w6:compress:right: 0.1261 against 0.3948 (lasts; reference lasts)
+  ride lines identical in every field: 3 of 227
+== against the old normal (2026-11-25): 227 rides in the run, 227 in the reference, 227 in both
+  line 3 (lasting in the reference, falling in the run): 2 (balance 2)
+    med:s1:w6:hisway: balance 4.78, lowest 0.0251 (reference lowest 0)
+    med:s2:w11:hisway: balance 4.93, lowest 0 (reference lowest 0)
+  the other way (falling in the reference, lasting in the run): 33: big:s1:w11:compress:left, big:s1:w11:crouch:right, big:s1:w11:none:left, big:s1:w11:none:right, big:s1:w6:compress:left, big:s1:w6:crouch:left, big:s1:w9:none:left, big:s2:w10:crouch:right, big:s2:w15:compress:left, big:s2:w15:crouch:left, big:s2:w15:crouch:right, big:s2:w6:compress:left, big:s2:w6:crouch:left, big:s2:w6:none:left, big:s2:w6:none:right, big:s2:w6:snap:left, big:s2:w6:snap:right, big:s3:w13:compress:left, big:s3:w3:none:left, big:s3:w6:compress:left, big:s3:w6:compress:right, big:s3:w6:crouch:left, big:s3:w6:crouch:right, big:s3:w7:compress:left, big:s3:w7:compress:right, big:s3:w7:crouch:left, big:s3:w7:crouch:right, big:s3:w9:compress:left, big:s3:w9:compress:right, big:s3:w9:crouch:left, big:s3:w9:crouch:right, med:s2:w2:none:left, tw-catch:none:straight
+  line 4, balance falls by group (run / reference), and every cause:
+    big      : balance  49 /  77 ok   | wave 54 / 54 | whitewater 1 / 4 | lasting 58 / 27
+    med      : balance  16 /  14 MORE | wave 14 / 14 | whitewater 2 / 3 | lasting 7 / 8
+    tw-catch : balance  10 /  11 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 3 / 2
+    tw-ride  : balance  13 /  13 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 0 / 0
+  regression lines (the report's rule): 15 rides; lasting-then-falling 2, balance 0.25 s sooner 10, lowest reserve 0.10 lower 3
+    sooner big:s1:w9:none:right: balance 2.82 against balance 3.48
+    sooner big:s3:w6:none:right: balance 2.45 against balance 2.83
+    sooner big:s3:w6:snap:right: balance 2.07 against balance 2.37
+    sooner med:s3:w12:none:right: balance 3.72 against balance 4.02
+    sooner med:s3:w6:none:right: balance 3.25 against balance 4.27
+    sooner tw-ride:compress:straight: balance 2.02 against balance 4.82
+    sooner tw-ride:crouch:straight: balance 1.47 against balance 4.50
+    sooner tw-ride:hisway: balance 2.02 against balance 4.82
+    sooner tw-ride:none:right: balance 3.52 against balance 4.57
+    sooner tw-ride:none:straight: balance 2.18 against balance 2.48
+    lower big:s1:w8:snap:right: 0 against 0.1117 (wave 1.63; reference wave 1.60)
+    lower big:s2:w16:crouch:left: 0.0149 against 0.1601 (wave 4.35; reference wave 3.87)
+    lower tw-catch:snap:right: 0 against 0.1918 (balance 2.82; reference balance 2.38)
+  ride lines identical in every field: 1 of 227
