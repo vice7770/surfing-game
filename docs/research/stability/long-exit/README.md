@@ -2,7 +2,8 @@
 
 *Builder: Claude Opus 5.5, high effort, 2026-12-02, from 09:32 UTC (times below are UTC). Branch `claude/long-exit`, from the
 brief `5727d9af` (on `claude/after-turn` `fa4e516e`). Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`38777cca`, pushed
-09:54 before any arm ran; amendment 1 `da8bd75c`, 10:02, his rule 12, before any arm's row was read).*
+09:54 before any arm ran; amendment 1 `da8bd75c`, 10:02, his rule 12, before any arm's row was read; amendment 2 `4c9ab68c`,
+committed 11:19 and on the remote 11:28, part 2's details, before any search ran).*
 
 **Status: work in progress (part 1 running).** This file is filled in as the arms finish; the sections marked *(pending)*
 are not yet measured.
@@ -129,8 +130,8 @@ load (`fSh`); each ride's mean over the window, frames within 0.25 s of a fall l
   clamp) on 11 of 15 tall turns (`tools/centre_trims.py`, `out/centre-trims.out`, `out/centre-trims.json`).
 - **So the nose-high slow board is not his weight sitting back.** The advisor's "as if the load sat 0.2–0.37 m from the tail"
   is the hull's pitch balance read in Savitsky's terms; his own load point is 4 cm ahead of the middle (0.65 m from the tail)
-  at the release. The pitch comes from the hull's side (its pressure centre and wetted length, the advisor's other
-  candidates).
+  at the release. That points to the hull's side of the pitch balance (its pressure centre and wetted length, the advisor's
+  other candidates); this round did not measure it.
 - **The trim reaches little:** full trim moves the pitch ankle's target by TRIM_PRESSURE × half the feet's span = 0.2 × 0.315
   m = 6.3 cm; in E-centre the target moved back 3.7 cm (Compress) and the load point 0.3 cm in the trim's half second
   (+3.5 cm against `idc`'s +3.8), then 1.5 cm in the half second after it (+4.1 against +5.6) (`out/load-centre.out`).
@@ -240,7 +241,7 @@ tS 6.0. H at REL: the heading turned toward the steer from tS 1.0 to the release
   speed; E-twist-drop alone saved `s3:w6:compress:right` in part 1.
 - **What the lasting plans do** (`out/part2-shapes.out`; x = value / bound, toward the turn's side; knots at 0.2, 0.4, 0.6, 0.8 s):
   - the lean asked dropped past zero at once: its first knot's lasting median −0.78 (−39°) on s3 w6 and −0.79 on s3 w7; every
-    s3 w6 ride with that knot positive fell (0 of all such), 79 % with it negative lasted; on s3 w7 6 % against 54 %;
+    s3 w6 ride with that knot positive fell, and 79 % with it negative lasted; on s3 w7 6 % against 54 % lasted;
   - the hips' twist toward the turn's side: +0.66 at 0.2 s on s3 w6; +0.76, +0.70, +0.78 through 0.6 s on s3 w7 (with it
     negative 11–18 % last there, positive 54–55 %);
   - the ankle and the twist asked matter less (lasting shares within 0.6–0.8 either way on s3 w6);
