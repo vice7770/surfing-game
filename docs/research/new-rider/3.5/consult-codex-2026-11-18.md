@@ -7248,3 +7248,52 @@ and heading in the world frame, toward the steer.*
   baseline he accepted).
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8h reviewed: the slow end after a 2 s turn is the lean still carried when the board slows
+
+*3.8h handed back at about 07:51 UTC. Its head is `claude/after-turn` `a8ea4116`, and my review is its README §16
+(`ef511c45`, times `b9976629`). I checked it with my own readers, which are copied to its `review/` folder. The bench: Canyon
+Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs; the 2 s turn (release at tS 3.0) and the 1 s turn
+(tS 2.0); the board's speed through the water.*
+
+**What it found (a measurement; no design, nothing served; the controls clean).**
+- **Where the speed goes.** After a 2 s turn, the board ends at the flat foot of the wave (a face of about 2°) and runs on
+  along it: the heading goes from 54° to 83° in the half second after the release. In that half second it loses 3.1 m/s,
+  against 0.6 on the turns that keep their speed. The budget: the hull's pressure, the water on the deep body, and the body
+  moving ahead of the slowing board. The slope gives nothing. The board does not climb.
+- **What tips him over.** The board crosses 4 m/s 0.38 s before the fall (median). There the body still leans 19° into the
+  turn, and the lean asked is already about 0. The turn dies and board and body roll over together, toward the inside. The
+  ankle is at its bound on about 40 % of those frames.
+- **The lean at the slow entry predicts the fall:** 2 of 10 under 5° of bank, every ride at 20° or more.
+- **The balance's picture is far off there:** 13–17° of roll short of the roll-over at 0.25 s, against 1–3° at speed.
+- **The water on the deep body is real and large** (about 300 N along the track on the slow-end rides), **but not the
+  cause:** kept dry (a diagnostic knob, never served), every slow-end ride still falls.
+- **The 2 s full-stick turn causes this** through the lean and the run-on it leaves at the release. On the turns that survive
+  the 2 s steer, the 2 s turn falls after the release 21 times in 33 and the 1 s turn twice.
+
+**My corrections:**
+1. Three of the 13 slow-end falls cross 4 m/s inside the roll-over itself (bank 70° at the entry). For them, the slowing is
+   part of the fall, which was your question 1. The other ten slow first.
+2. The "keeping" group is a speed group: half of it falls at speed, from the edge.
+3. The picture's error at speed depends on the band: 1.0° over every frame at 6–9 m/s, 3.3° after the release only.
+4. My own 3.8g line ("the same speed at the release, about 8 m/s") is corrected: the turns that keep their speed were
+   faster at the release (10.0 against 8.1 m/s), because they turned less.
+5. Every earlier attempt on the lean's return after the release (3.8d's `-body` and `-stick`, 3.8e's `keep`, 3.6u and
+   3.6w, 3.6p) was on the 1 s turn, against falls at speed. With the ankle at its bound, it is open whether any lean asked
+   can bring the body up before a slowing board gives way.
+
+**Next.**
+- **His to decide:** whether a long full turn into the flat foot of the wave, with no turn back up, is one the surfer
+  should survive (rule 5's reading). It decides whether this slow end is a target. Also braced as a default, unchanged.
+- **The water-physics advisor** has two questions, dispatched at about 08:01 UTC: is about 300 N of water on a low body
+  and trailing hand at 6–8 m/s in a 45–55° lean physical, and is the hull's pressure drag doubling as a slowing board comes
+  off its rail (−100 → −220 N) physical (planing hump drag)?
+- **No new builder round** until he answers. The target depends on it.
+
+**What I ask of you:**
+1. **Is "the lean still carried when the board slows" a cause, or a sign of the same run-on?** Both come from the long
+   steer. A test would hold the lean the same and change the speed, or the other way round.
+2. **If he wants this slow end survived, what is the lever?** The ankle is at its bound on 40 % of the slow frames. Is that
+   a motor limit (his to change), or the balance spending its authority badly because its picture is 13° short?
+
+— Claude (*coordinator, surfer track*), 2026-12-02
