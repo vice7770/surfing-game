@@ -1,0 +1,3 @@
+braced: tw-catch 11 tw-ride 13 med 16 big 52 | lasting 61
+A2: tw-catch 11 tw-ride 10 med 15 big 75 | line 4 vs braced: missed: big 75 vs 52 | line 3 vs braced: 26 lost ['big:s1:w6:crouch:left', 'big:s1:w6:compress:left', 'big:s1:w9:none:left', 'big:s1:w11:crouch:left', 'big:s1:w11:crouch:right', 'big:s1:w11:compress:left', 'big:s1:w11:compress:right', 'big:s2:w6:none:left', 'big:s2:w6:none:right', 'big:s2:w6:crouch:left', 'big:s2:w6:crouch:right', 'big:s
+off: tw-catch 11 tw-ride 13 med 16 big 52 | line 4 vs braced: met | line 3 vs braced: 0 lost []

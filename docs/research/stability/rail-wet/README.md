@@ -10,6 +10,7 @@ row). A test switch: nothing changes in the game by default, nothing is served.*
 > goes over to the inside about 1.3 s into the stick: +17° of turn, 15 falls in 36, and 94 regression lines on its full
 > report (big 75 balance falls against 52). The dry legs on top (A3) change the speed, not the falls. The switches off: the
 > quick report 26/26 and the full report 227/227 identical to the braced baseline; the byte check at the reference.
+> **Reviewed** by the coordinator (§15): reproduced with its own readers; the verdict accepted, with three readings added.
 
 ## 1. The switch (`?railWet=on`) and the plant (`?railPlant=wet`)
 
@@ -318,3 +319,62 @@ description.*
   `rep/`, `byte/`, `quick-off/`, `full-off/`, `full-A2/`, `logs/`, the queue's log. The advisor's `38m/advisor/` is its own.
 - **Processes:** at most 6 of mine (the queue's cap) and none started while 7 or more ran machine-wide.
 
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, written from 23:48 UTC. My own readers on the raw rows
+(`<scratch>/38m/`), saved with their outputs in `review/` (`r38m.py` is my 3.8k reader with this round's arms). I started no
+game process.*
+
+### 15.1 Reproduced
+
+- **The 1 s turn (b1), balance falls tall / Compress / Crouch:** A0 13 / 9 / 6, A1 13 / 11 / 13, A2 22 / 15 / 15, A3 22 / 15 / 15.
+- **H by tS 2.5, paired with A0:**
+  - Compress: A1 +6.33° (22 pairs; 20 up, 2 down), A2 +16.95° (20; 20 up), A3 +17.33° (19; 19 up).
+  - Crouch: A1 +11.47°, A2 +15.83°, A3 +12.65°.
+  - Line 2 is met by every arm.
+- **Line 3 on b1** (A0's lasting rides lost): A1 13, A2 26, A3 25. The rides are §6's.
+- **The 2 s turn (b2):**
+  - A1: the deep stances' H by 3.0 +14.77° (26 pairs); vS at REL + 0.5 −0.66 m/s (17 pairs).
+  - A2 and A3: one deep balance fall after the release, because nearly every steered ride falls before it, as §4.2 says.
+- **m8:** balance falls 6 / 6 / 6 / 7, no lasting ride lost.
+- **The full reports** (`review/basecmp.out`, `review/rule9_m.out`):
+  - the switch off: 227 of 227 and 26 of 26 equal to the braced baseline on every stored field;
+  - A2: test-wave catch 11, test-wave ride 10, Medium 15, Big 75 against braced's 11, 13, 16, 52; line 4 missed; 26 lasting
+    rides lost; 94 regression lines.
+- **The lean in Compress on b1 (medians):**
+
+  | arm | after the release (tS 2.0–2.5): body / rail | during the stick (tS 1.0–2.0): body / board roll |
+  | --- | --- | --- |
+  | A0 | 21.9 / 18.9° | 10.2 / 7.4° |
+  | A1 | 28.3 / 25.2° | 9.9 / 7.5° |
+  | A2 | 37.0 / 33.0° | 12.4 / 8.8° |
+  | A3 | 35.1 / 31.5° | 11.0 / 8.6° |
+
+### 15.2 Not re-run by me
+
+- `tsc` and vitest, the byte check, the re-measured plant tables, the lab grid, A0's row identity with 3.8l's, and the traces
+  behind §5.
+
+### 15.3 Readings of my own
+
+1. **Tall and Crouch fall more too, not only Compress.** With the switch alone (A1), Crouch's 1 s turns fall 13 times against
+   6. With the re-measured plant (A2), tall falls 22 times against 13. §10 "For Vicente" names only Compress's 11 against 9.
+2. **During the steer nothing changes in the lean.** In every arm, the body leans 10–12° and the board rolls 7–9° while the
+   stick is held. All the extra lean, and most of the extra turn, comes after the release. There the body goes past the lean
+   asked (A2: 37° of body; the `ask` row reads about 26°), and that is where the falls come. So the switch alone does not give
+   the lean inside during the turn that he asked for.
+3. **The run-on's size depends on its definition.** My paired H by 2.5 less H by 2.0 reads A1 +4.5°, A2 +13.3° and A3 +12.8°,
+   against the table's +5.6°, +14.7° and +16.9°. The sign and the order agree.
+
+### 15.4 Verdict
+
+- **I accept the builder's verdict:** no arm passes rule 9. A1 misses lines 1 and 3; A2 and A3 miss lines 1, 3 and 4. The
+  switches stay unmerged on this branch, off by default and pinned off online.
+- **What it settles:**
+  - The hull's roll stiffness is the largest lever on the turn any round has measured: +6 to +17° by tS 2.5 on the 1 s
+    Compress turn.
+  - Its gain comes after the release, as a deeper rail that the balance cannot hold the body within. The re-measured
+    plant makes that worse.
+  - What it leaves open: the lean during the steer (3.8n's dip acts there), and a balance that keeps the body within what
+    the rail holds once the board rolls freely.
+- **His to decide:** whether to ride A1 for feel, labelled as not passing. It is offered to him.

@@ -1,6 +1,6 @@
 # 3.8m brief: the tilted board's grip (the rolled bottom's spray root)
 
-*The coordinator (Claude Opus 5.5), surfer track, 2026-12-02, about 21:40 UTC, under rule 8. Builder: Opus at high effort (an
+*The coordinator (Claude Opus 5.5), surfer track, 2026-12-02, about 21:39 UTC, under rule 8. Builder: Opus at high effort (an
 implementation with open causes). Branch `claude/rail-wet`, from `claude/pitch-ledger` `426bdc0e` (3.8l's code: the dry legs'
 switch, the pitch ledger off by default, and the probe-only knobs `rollWet` and `buoyColumn`).*
 
