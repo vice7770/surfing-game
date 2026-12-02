@@ -56,6 +56,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      legs (`claude/braced-baseline`; the old baseline is kept as `baseline-*-2026-11-25.json`). The first line's bar
      (9 or fewer) is unchanged; the braced legs themselves have 9. The game's code default is unchanged: the address
      carries the switch.
+   - **2026-12-02, about 19:30 UTC: "Yes, it counts."** Asked whether the board's turn after he lets go of the stick
+     (the run-on) should count as turn in the second line, he chose it.
+     - So the second line stays as written. The heading by tS 2.5 includes the turn the board keeps making after the
+       release; on the 1 s turn the release is at tS 2.0.
+     - A change that cuts the run-on makes the turn slower. 3.8k's `?hipsRelease=on` fails this line for that reason: on
+       the 1 s turn, Compress's median is −1.9° (23 pairs, all three seeds; the coordinator's first check).
 
    Then his ride decides (rule 3). Line 1 stays the rule for small changes to today's balance.
 10. **A plan may shape the lean and twist the surfer goes for** (2026-11-29, about 21:15 UTC; the #215 boundary; he chose "Yes, stick sets the turn"). His stick says where and how hard to turn, and a planner may decide how the body leans and twists to make that turn.
