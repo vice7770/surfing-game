@@ -7,5 +7,5 @@ W=/Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/pitch-led
 count() { ps ax -o command | grep -E "node .*max-old-space-size" | grep -v grep | wc -l | tr -d ' ' }
 until [ $(count) -le $((8 - JOBS)) ]; do sleep 15; done
 echo "start $(date -u +%H:%M:%S) machine-wide $(count): --mode $MODE --jobs $JOBS --extra '$EXTRA' --out $OUT"
-cd $W && node $S/38l/rep/stability-report.mjs --mode $MODE --jobs $JOBS --extra "$EXTRA" --out $OUT
+cd $W && node $S/38l/${REP:-rep}/stability-report.mjs --mode $MODE --jobs $JOBS --extra "$EXTRA" --out $OUT
 echo "exit $? $(date -u +%H:%M:%S)"

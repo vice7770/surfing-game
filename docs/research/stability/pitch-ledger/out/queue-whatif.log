@@ -1,0 +1,17 @@
+20:14:05 start w1 s1 big variants='b2=@2,6;b1=@1,5' env='KNOBS=buoyColumn=0.55' pid 6075 (machine-wide 5)
+20:14:08 start w1 s2 big variants='b2=@2,6;b1=@1,5' env='KNOBS=buoyColumn=0.55' pid 6079 (machine-wide 6)
+20:14:11 start w1 s3 big variants='b2=@2,6;b1=@1,5' env='KNOBS=buoyColumn=0.55' pid 6096 (machine-wide 7)
+20:14:14 start w2 s1 big variants='b2=@2,6;b1=@1,5' env='KNOBS=rollWet=0.36338' pid 6110 (machine-wide 8)
+20:32:56 end w2 s1 exit 0
+20:32:57 start w2 s2 big variants='b2=@2,6;b1=@1,5' env='KNOBS=rollWet=0.36338' pid 10049 (machine-wide 8)
+20:34:10 end w1 s1 exit 0
+20:34:10 start w2 s3 big variants='b2=@2,6;b1=@1,5' env='KNOBS=rollWet=0.36338' pid 10243 (machine-wide 8)
+20:35:54 start glide w1 extra='' knobs='buoyColumn=0.55' pid 10600 (machine-wide 8)
+20:36:07 end glide w1 s0 exit 0
+20:36:08 start glide w2 extra='' knobs='rollWet=0.36338' pid 10630 (machine-wide 8)
+20:36:31 end w1 s3 exit 0
+20:36:31 end glide w2 s0 exit 0
+20:37:31 end w1 s2 exit 0
+20:53:51 end w2 s2 exit 0
+20:54:21 end w2 s3 exit 0
+20:54:31 all done
