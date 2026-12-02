@@ -4,6 +4,19 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 09:33 UTC (the surfer track): his ruling on the long turn; 3.8i running.**
+  - **His ruling (about 09:29 UTC):** the surfer should stay up after a long full turn into the flat bottom of the wave
+    ("Yes, he should"). It is recorded under rule 5 in the handoff (`cd5a956a`). Rule 5's scope stands: Compress 100 %,
+    Crouch "maybe if the turn is too sharp", tall may fall.
+  - **3.8i is running: the way out of a long turn.**
+    - The brief is `claude/long-exit` `5727d9af` (from `claude/after-turn` `fa4e516e`), in `.claude/worktrees/long-exit`.
+      Opus runs it at high effort, on at most 6 processes. The consult-log entry is `claude/the-record` `91b5ce3f`.
+    - Part 1: diagnostic exits acting only after the release (the lean's pace ×2 and ×4, the twist held or dropped, his
+      trim forward, `?deckHollow=on`). Part 2, only if none brings Compress's slow-end falls to at most 1: an exit search
+      with 3.6x's hook.
+    - Its raw rows go in `<new scratch>/38i/`.
+  - **Still his:** braced as a default, and the dry hollow for the standing legs.
+  - **How the Surfer Moves is at version 31,** republished to the same page.
 - **Status, 2026-12-02, about 08:38 UTC (the surfer track): the water-physics advisor answered 3.8h's two drag questions.**
   - The answer is `claude/after-turn` `78296e81` (`docs/research/stability/after-turn/advisor-drag.md`), with my check at its
     end and my corrections to the 3.8h review at `fa4e516e`. The consult-log entry is `claude/the-record` `efb82295`.
