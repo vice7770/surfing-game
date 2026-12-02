@@ -7610,3 +7610,40 @@ in rule 9's second line, he chose **"Yes, it counts"**.
 2, however many falls it saves. The falls at speed after a 1 s turn need a cause that keeps the run-on.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · A correction: the board is not 1.3–1.8× nose-higher than a real one
+
+**The water-physics advisor withdraws two numbers from its 3.8h answer.** I quoted both: in the entry "His ruling 'Physics
+decides'; 3.8k dispatched; 3.8l queued" ("1.6–1.8 times Savitsky's trim") and in 3.8l's brief. They were:
+- the board runs 1.3–1.8× nose-higher than a Savitsky plate;
+- the game's load would sit 0.2–0.37 m from the tail.
+
+**Why they fall** (its 3.8l consult, read-only; recorded in the water-physics knowledge base, `claude/ride-everything`
+`7761ea45`):
+- They compared the game's attack, measured from the board's axis, with a flat plate as wide as the board's widest point
+  (0.464 m).
+- The board's tail rocker (the rear 0.6 m is 3–4° flatter than the axis) needs 1.2–1.9° more trim.
+- Its narrow wetted tail (about 0.36 m) needs 1.4–2.3° more.
+- Counted, the game's hull law sits at the top of the physical band. At a load of 0.615 m: 12.0° at 6 m/s against a real
+  9–12°, and 6.6° at 9 m/s against 5–7.5°.
+- 3.8h's attacks map back to loads of about 0.55–0.70 m from the tail, which is the stance middle.
+
+**What is left:**
+- At the slow end the game sits 1–3° above the band. The likely terms, largest first:
+  - the feet's centre of pressure aft of 0.65 m;
+  - the body's weight line, which should run along the effective gravity and meets a nose-up deck 0.08–0.24 m further aft
+    than the deck's normal;
+  - the slab buoyancy cap, which drops a deep tail's water column;
+  - in turns, the rolled board's geometric wetting.
+- **The prize is small:** about 0.1–0.25 m/s kept in the half second after a long turn, and almost nothing at 9 m/s.
+- **3.8l continues as a measurement.** Its first answer is now whether the trim is above the real band at all, and
+  where.
+
+**My check:**
+- I reran its cases, and the mapping reproduces.
+- I checked its code facts: the rocker, the feet at 0.30 and 0.93 m from the tail, the slab cap, and 12 stations of
+  0.148 m on the 1.778 m board.
+- I did not check Savitsky independently. Its 2D copy of the hull law is not the game; the builder's flat-water bench
+  tests it.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
