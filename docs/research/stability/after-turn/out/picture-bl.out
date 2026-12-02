@@ -1,0 +1,17 @@
+== bl REL 3.0
+  alignment: offset -1 row: median |predicted roll - roll| 0.829 deg (n 7338)
+  alignment: offset +0 row: median |predicted roll - roll| 1.012 deg (n 7338)
+  alignment: offset +1 row: median |predicted roll - roll| 1.297 deg (n 7311)
+  chosen offset -1
+  pooled (all frames in the band), median |error| roll / bank, and persistence |error| roll, deg:
+    speed (n at h15 12095): h 0:  0.32/ 0.21 h 6:  0.67/ 0.54 (pers  0.42) h 9:  0.85/ 0.71 (pers  0.62) h12:  0.96/ 0.84 (pers  0.78) h15:  1.00/ 0.90 (pers  0.87)
+    slow  (n at h15 1228): h 0:  2.53/ 1.80 h 6:  5.41/ 4.89 (pers  3.53) h 9:  7.72/ 6.84 (pers  5.21) h12: 10.56/ 8.93 (pers  6.89) h15: 13.20/11.26 (pers  8.64)
+  pooled signed bias (model - row), roll / bank, deg:
+    speed: h 0: +0.01/+0.00 h 6: +0.01/+0.00 h 9: +0.01/+0.00 h12: +0.02/+0.02 h15: +0.03/+0.04
+    slow : h 0: -0.06/-0.08 h 6: -0.22/-0.20 h 9: -0.30/-0.26 h12: -0.43/-0.39 h15: -0.60/-0.48
+  paired rides (>= 10 frames in each band): 33
+    h 0: slow/speed ratio of the median |roll error| per ride: median 20.02, >= 2 on 30 of 33
+    h 6: slow/speed ratio of the median |roll error| per ride: median 19.22, >= 2 on 30 of 33 | skill against persistence: speed -0.04, slow -0.47
+    h 9: slow/speed ratio of the median |roll error| per ride: median 19.23, >= 2 on 30 of 33 | skill against persistence: speed -0.06, slow -0.32
+    h12: slow/speed ratio of the median |roll error| per ride: median 20.08, >= 2 on 30 of 33 | skill against persistence: speed -0.08, slow -0.26
+    h15: slow/speed ratio of the median |roll error| per ride: median 22.48, >= 2 on 31 of 33 | skill against persistence: speed -0.10, slow -0.28

@@ -1,0 +1,29 @@
+== bl: standing turn frames tS 1.0 to the fall - 0.25 s
+  deep |bank| [ 0,10) n  3424: |Frw| > 20 N on 0.033 of frames; mean |Frw|    4.9 N; mean along the track   -3.2 N; q90 |Frw|    5.5; vW median  8.0
+  deep |bank| [10,20) n  1836: |Frw| > 20 N on 0.117 of frames; mean |Frw|   18.9 N; mean along the track  -15.0 N; q90 |Frw|   27.7; vW median  8.0
+  deep |bank| [20,30) n  1486: |Frw| > 20 N on 0.170 of frames; mean |Frw|   21.3 N; mean along the track  -15.4 N; q90 |Frw|   94.4; vW median 10.1
+  deep |bank| [30,40) n   969: |Frw| > 20 N on 0.213 of frames; mean |Frw|   38.1 N; mean along the track  -28.5 N; q90 |Frw|  175.6; vW median  9.1
+  deep |bank| [40,50) n   545: |Frw| > 20 N on 0.297 of frames; mean |Frw|   55.4 N; mean along the track  -42.1 N; q90 |Frw|  185.2; vW median  8.6
+  deep |bank| [50,60) n   130: |Frw| > 20 N on 0.685 of frames; mean |Frw|  127.5 N; mean along the track -103.0 N; q90 |Frw|  351.4; vW median  8.4
+  deep |bank| [60,70) n    41: |Frw| > 20 N on 0.659 of frames; mean |Frw|  297.9 N; mean along the track -211.6 N; q90 |Frw|  949.4; vW median  8.8
+  tall |bank| [ 0,10) n  1213: |Frw| > 20 N on 0.002 of frames; mean |Frw|    0.1 N; mean along the track   -0.1 N; q90 |Frw|    0.0; vW median  7.9
+  tall |bank| [10,20) n   675: |Frw| > 20 N on 0.009 of frames; mean |Frw|    1.8 N; mean along the track   -1.2 N; q90 |Frw|    0.0; vW median  8.6
+  tall |bank| [20,30) n   756: |Frw| > 20 N on 0.009 of frames; mean |Frw|    3.4 N; mean along the track   -2.5 N; q90 |Frw|    0.7; vW median  9.3
+  tall |bank| [30,40) n   613: |Frw| > 20 N on 0.021 of frames; mean |Frw|    1.5 N; mean along the track   -0.9 N; q90 |Frw|    0.0; vW median  9.7
+  tall |bank| [40,50) n   277: |Frw| > 20 N on 0.040 of frames; mean |Frw|    2.0 N; mean along the track   -1.9 N; q90 |Frw|    0.0; vW median  8.8
+  tall |bank| [50,60) n   145: |Frw| > 20 N on 0.000 of frames; mean |Frw|    0.0 N; mean along the track   +0.0 N; q90 |Frw|    0.0; vW median  8.9
+  tall |bank| [60,70) n    23: |Frw| > 20 N on 0.000 of frames; mean |Frw|    0.2 N; mean along the track   -0.2 N; q90 |Frw|    0.1; vW median  8.2
+== b1: standing turn frames tS 1.0 to the fall - 0.25 s
+  deep |bank| [ 0,10) n  6741: |Frw| > 20 N on 0.088 of frames; mean |Frw|    7.9 N; mean along the track   -6.2 N; q90 |Frw|   13.7; vW median  8.2
+  deep |bank| [10,20) n  2047: |Frw| > 20 N on 0.122 of frames; mean |Frw|   15.6 N; mean along the track  -11.2 N; q90 |Frw|   42.8; vW median  8.8
+  deep |bank| [20,30) n  1129: |Frw| > 20 N on 0.169 of frames; mean |Frw|   23.9 N; mean along the track  -15.3 N; q90 |Frw|  120.2; vW median  9.3
+  deep |bank| [30,40) n   541: |Frw| > 20 N on 0.176 of frames; mean |Frw|   30.4 N; mean along the track  -19.5 N; q90 |Frw|  134.8; vW median 10.0
+  deep |bank| [40,50) n   176: |Frw| > 20 N on 0.352 of frames; mean |Frw|   81.3 N; mean along the track  -49.9 N; q90 |Frw|  218.6; vW median 10.9
+  deep |bank| [50,60) n    39: |Frw| > 20 N on 0.538 of frames; mean |Frw|  191.1 N; mean along the track   -6.8 N; q90 |Frw|  794.8; vW median  9.5
+  deep |bank| [60,70) n    17: |Frw| > 20 N on 1.000 of frames; mean |Frw|  472.8 N; mean along the track  -89.2 N; q90 |Frw|  754.0; vW median  8.7
+  tall |bank| [ 0,10) n  2372: |Frw| > 20 N on 0.003 of frames; mean |Frw|    0.4 N; mean along the track   -0.2 N; q90 |Frw|    0.0; vW median  7.8
+  tall |bank| [10,20) n   920: |Frw| > 20 N on 0.004 of frames; mean |Frw|    1.6 N; mean along the track   -1.2 N; q90 |Frw|    0.0; vW median  7.8
+  tall |bank| [20,30) n   658: |Frw| > 20 N on 0.009 of frames; mean |Frw|    3.2 N; mean along the track   -2.5 N; q90 |Frw|    0.0; vW median  9.0
+  tall |bank| [30,40) n   489: |Frw| > 20 N on 0.041 of frames; mean |Frw|    2.1 N; mean along the track   -1.4 N; q90 |Frw|    0.4; vW median  9.7
+  tall |bank| [40,50) n    98: |Frw| > 20 N on 0.061 of frames; mean |Frw|    2.6 N; mean along the track   -2.4 N; q90 |Frw|    4.0; vW median 10.9
+  tall |bank| [50,60) n    15: |Frw| > 20 N on 0.067 of frames; mean |Frw|    2.6 N; mean along the track   -2.4 N; q90 |Frw|   17.7; vW median 11.8

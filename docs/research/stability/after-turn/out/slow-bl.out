@@ -1,0 +1,77 @@
+== bl REL 3.0: 50 rides below 4 m/s after REL while standing; balance falls after that: 19 (13 turns)
+  turns: n 13; time below 4 before the fall 0.38 s (q10 0.10); toward the turn's inside 11 of 13
+    rel (n 13): roll  +45.2 bank  +43.4 roll-bank   -0.4 (|.|<10: 12/13) rollRate   -25.6 bankRate   -13.7 | vS  8.12 vW  8.14 | planing 13/13 cap  56.2 ask +50.0 | capture across +0.015 m, its speed -0.23 m/s | yaw  +91.2 deg/s, coordinated lean +52.8, bank past it  +0.4
+    a4  (n 13): roll  +17.0 bank  +19.2 roll-bank   +1.1 (|.|<10: 11/13) rollRate   -13.6 bankRate    -8.6 | vS  3.91 vW  4.03 | planing 13/13 cap  19.1 ask  +1.2 | capture across +0.007 m, its speed -0.06 m/s | yaw  +36.3 deg/s, coordinated lean +14.6, bank past it +10.4
+    m50 (n  5): roll  +24.1 bank  +22.6 roll-bank   +1.4 (|.|<10: 5/5) rollRate   +74.6 bankRate   +65.8 | vS  3.00 vW  3.27 | planing 4/5 cap  11.6 ask  +0.0 | capture across +0.132 m, its speed +0.50 m/s | yaw   -4.7 deg/s, coordinated lean  -1.4, bank past it +27.2
+    m25 (n 10): roll  +36.4 bank  +33.9 roll-bank   +1.3 (|.|<10: 10/10) rollRate   +86.1 bankRate   +75.1 | vS  2.34 vW  2.92 | planing 3/10 cap   0.0 ask  +0.0 | capture across +0.252 m, its speed +0.50 m/s | yaw   -3.1 deg/s, coordinated lean  -1.0, bank past it +30.5
+    m10 (n 12): roll  +60.2 bank  +61.8 roll-bank   +5.2 (|.|<10: 7/12) rollRate  +156.1 bankRate  +141.6 | vS  2.10 vW  2.36 | planing 5/12 cap   0.0 ask  +0.0 | capture across +0.297 m, its speed +1.03 m/s | yaw   -5.5 deg/s, coordinated lean  -1.7, bank past it +45.6
+    rel the water's side force toward the fall (N): sum  +522.5 against the lean's need  +700.0 (sum/need +0.71) | Fb   -0.7 Fp +598.4 Ffr   -6.6 Ffin   -8.0 Frl   -6.4 Fam   +1.3 Frad   -0.1
+    a4  the water's side force toward the fall (N): sum  +133.0 against the lean's need  +258.6 (sum/need +0.95) | Fb   -7.0 Fp +151.8 Ffr   -0.8 Ffin   +8.5 Frl   +0.3 Fam   +2.6 Frad   -0.9
+    m50 the water's side force toward the fall (N): sum  +142.2 against the lean's need  +308.7 (sum/need +0.49) | Fb  -13.4 Fp +145.6 Ffr   -1.0 Ffin   -3.9 Frl   -0.7 Fam   +7.5 Frad   -5.2
+    m25 the water's side force toward the fall (N): sum    +9.5 against the lean's need  +509.1 (sum/need +0.21) | Fb  -17.4 Fp +107.6 Ffr   -0.4 Ffin   +9.4 Frl   +0.2 Fam   +7.9 Frad   -2.4
+    shares of the frames below 4: ankle at its bound 0.65; twist raw past its limit 0.02; hip at its range 0.00; latch off 0.53; cap 0 0.53
+    roll moments toward the fall, mean of the last 0.5 s (N m): rBuoy    -0.8 rPress   -16.5 rRails    +0.0 rFins    -0.4 rRider   +21.2 rTot    +0.1 | |twist delivered|  41.9 N m (its limit 100.0)
+  deep turns: n 12; time below 4 before the fall 0.37 s (q10 0.10); toward the turn's inside 11 of 12
+    rel (n 12): roll  +45.4 bank  +45.7 roll-bank   +0.2 (|.|<10: 11/12) rollRate   -20.5 bankRate   -12.7 | vS  8.33 vW  8.38 | planing 12/12 cap  57.5 ask +50.0 | capture across +0.018 m, its speed -0.15 m/s | yaw  +94.3 deg/s, coordinated lean +53.3, bank past it  -0.4
+    a4  (n 12): roll  +21.4 bank  +22.0 roll-bank   +2.4 (|.|<10: 10/12) rollRate    -7.0 bankRate    -7.6 | vS  3.92 vW  3.99 | planing 12/12 cap  19.2 ask  +4.9 | capture across +0.018 m, its speed -0.04 m/s | yaw  +35.6 deg/s, coordinated lean +14.5, bank past it +12.4
+    m50 (n  4): roll  +28.9 bank  +28.7 roll-bank   +1.1 (|.|<10: 4/4) rollRate   +68.8 bankRate   +50.4 | vS  3.13 vW  3.14 | planing 3/4 cap  12.6 ask  +0.1 | capture across +0.104 m, its speed +0.35 m/s | yaw   +1.7 deg/s, coordinated lean  +0.6, bank past it +28.9
+    m25 (n  9): roll  +29.4 bank  +26.5 roll-bank   +1.3 (|.|<10: 9/9) rollRate   +78.5 bankRate   +58.1 | vS  2.71 vW  2.94 | planing 3/9 cap   0.0 ask  +0.0 | capture across +0.153 m, its speed +0.42 m/s | yaw  -12.5 deg/s, coordinated lean  -4.0, bank past it +32.6
+    m10 (n 11): roll  +53.6 bank  +60.7 roll-bank   +5.7 (|.|<10: 6/11) rollRate  +152.1 bankRate  +141.6 | vS  2.13 vW  2.37 | planing 5/11 cap   0.0 ask  +0.0 | capture across +0.282 m, its speed +1.01 m/s | yaw   -8.8 deg/s, coordinated lean  -2.9, bank past it +45.9
+    rel the water's side force toward the fall (N): sum  +526.3 against the lean's need  +760.8 (sum/need +0.74) | Fb   -0.7 Fp +608.4 Ffr   -7.4 Ffin   -8.0 Frl   -7.1 Fam   +0.8 Frad   -0.1
+    a4  the water's side force toward the fall (N): sum   +56.9 against the lean's need  +300.0 (sum/need +0.70) | Fb   -7.7 Fp +141.0 Ffr   -1.2 Ffin   +2.6 Frl   -0.2 Fam   +5.0 Frad   -1.5
+    m50 the water's side force toward the fall (N): sum  +153.9 against the lean's need  +412.2 (sum/need +0.51) | Fb  -13.6 Fp +160.3 Ffr   -1.3 Ffin   -1.1 Frl   -1.1 Fam   -1.4 Frad   -6.3
+    m25 the water's side force toward the fall (N): sum   -72.5 against the lean's need  +369.7 (sum/need +0.08) | Fb  -17.5 Fp  +96.0 Ffr   -0.4 Ffin  +10.6 Frl   +0.6 Fam   +8.5 Frad   -2.6
+    shares of the frames below 4: ankle at its bound 0.70; twist raw past its limit 0.01; hip at its range 0.00; latch off 0.55; cap 0 0.55
+    roll moments toward the fall, mean of the last 0.5 s (N m): rBuoy    -0.6 rPress   -14.9 rRails    +0.0 rFins    -0.6 rRider   +20.6 rTot    -0.0 | |twist delivered|  32.8 N m (its limit 100.0)
+  tall turns: n 1; time below 4 before the fall 0.93 s (q10 0.93); toward the turn's inside 0 of 1
+    rel (n  1): roll  -36.0 bank  -35.2 roll-bank   -0.8 (|.|<10: 1/1) rollRate  -140.7 bankRate   -27.0 | vS  8.02 vW  8.12 | planing 1/1 cap  55.5 ask -50.0 | capture across -0.158 m, its speed -0.38 m/s | yaw  -68.5 deg/s, coordinated lean -44.7, bank past it  +9.5
+    a4  (n  1): roll  +11.8 bank  +15.6 roll-bank   -3.8 (|.|<10: 1/1) rollRate   -57.5 bankRate   -41.2 | vS  3.89 vW  4.47 | planing 1/1 cap  18.9 ask  -0.0 | capture across -0.098 m, its speed -0.51 m/s | yaw  +49.0 deg/s, coordinated lean +21.3, bank past it  -5.7
+    m50 (n  1): roll  +24.1 bank  +20.9 roll-bank   +3.2 (|.|<10: 1/1) rollRate   +93.4 bankRate   +69.0 | vS  1.62 vW  3.39 | planing 1/1 cap   3.4 ask  +0.0 | capture across +0.291 m, its speed +0.88 m/s | yaw   -5.9 deg/s, coordinated lean  -2.0, bank past it +22.9
+    m25 (n  1): roll  +45.2 bank  +41.2 roll-bank   +4.0 (|.|<10: 1/1) rollRate   +93.8 bankRate  +111.5 | vS  1.75 vW  2.90 | planing 0/1 cap   0.0 ask  +0.0 | capture across +0.539 m, its speed +1.32 m/s | yaw  +51.5 deg/s, coordinated lean +14.9, bank past it +26.3
+    m10 (n  1): roll  +66.8 bank  +62.9 roll-bank   +3.9 (|.|<10: 1/1) rollRate  +212.7 bankRate  +178.2 | vS  1.54 vW  2.35 | planing 0/1 cap   0.0 ask  +0.0 | capture across +0.795 m, its speed +1.91 m/s | yaw  +85.5 deg/s, coordinated lean +19.7, bank past it +43.2
+    rel the water's side force toward the fall (N): sum  -369.1 against the lean's need  -523.4 (sum/need +0.71) | Fb   +3.2 Fp -367.6 Ffr   +0.7 Ffin  -16.9 Frl   +4.2 Fam   +7.5 Frad   -0.4
+    a4  the water's side force toward the fall (N): sum  +316.5 against the lean's need  +206.6 (sum/need +1.53) | Fb   +7.6 Fp +278.5 Ffr   -0.8 Ffin  +43.9 Frl   +4.5 Fam  -17.6 Frad   -0.7
+    m50 the water's side force toward the fall (N): sum  +138.8 against the lean's need  +282.7 (sum/need +0.49) | Fb   +9.3 Fp +145.6 Ffr   -0.8 Ffin  -19.0 Frl   +1.4 Fam   +7.5 Frad   -5.2
+    m25 the water's side force toward the fall (N): sum  +212.7 against the lean's need  +648.5 (sum/need +0.33) | Fb   +5.6 Fp +203.6 Ffr   +0.8 Ffin   +4.9 Frl   -3.8 Fam   +3.4 Frad   -1.9
+    shares of the frames below 4: ankle at its bound 0.18; twist raw past its limit 0.84; hip at its range 0.00; latch off 0.36; cap 0 0.36
+    roll moments toward the fall, mean of the last 0.5 s (N m): rBuoy    -4.1 rPress   -24.0 rRails    +0.1 rFins    +0.4 rRider   +29.3 rTot    +0.1 | |twist delivered| 100.0 N m (its limit 100.0)
+  straight: n 6; time below 4 before the fall 0.64 s (q10 0.42); toward the turn's inside 0 of 0
+    rel (n  6): roll   +1.0 bank   +1.0 roll-bank   -0.0 (|.|<10: 6/6) rollRate    -0.3 bankRate    +0.3 | vS  8.04 vW  8.03 | planing 6/6 cap  55.6 ask  +0.0 | capture across +0.000 m, its speed -0.00 m/s | yaw   +2.7 deg/s, coordinated lean  +2.2, bank past it  -1.1
+    a4  (n  6): roll   +6.6 bank   +6.1 roll-bank   +0.2 (|.|<10: 6/6) rollRate   +11.6 bankRate   +16.7 | vS  3.99 vW  3.98 | planing 6/6 cap  19.8 ask  +0.0 | capture across +0.044 m, its speed +0.14 m/s | yaw   +9.0 deg/s, coordinated lean  +3.7, bank past it  +2.2
+    m50 (n  4): roll  +12.3 bank  +11.2 roll-bank   +1.1 (|.|<10: 4/4) rollRate   +26.9 bankRate   +39.0 | vS  3.22 vW  3.23 | planing 3/4 cap  13.3 ask  +0.0 | capture across +0.092 m, its speed +0.31 m/s | yaw   +6.7 deg/s, coordinated lean  +2.2, bank past it  +6.6
+    m25 (n  6): roll  +38.6 bank  +35.7 roll-bank   +2.1 (|.|<10: 5/6) rollRate   +69.4 bankRate   +91.8 | vS  2.72 vW  2.78 | planing 2/6 cap   0.0 ask  +0.0 | capture across +0.258 m, its speed +0.83 m/s | yaw  -14.2 deg/s, coordinated lean  -3.1, bank past it +35.5
+    m10 (n  6): roll  +51.5 bank  +60.9 roll-bank   +4.3 (|.|<10: 4/6) rollRate  +100.1 bankRate   +63.1 | vS  1.58 vW  1.91 | planing 1/6 cap   0.0 ask  +0.0 | capture across +0.569 m, its speed +1.64 m/s | yaw   -4.9 deg/s, coordinated lean  -0.6, bank past it +55.8
+    rel the water's side force toward the fall (N): sum   +11.6 against the lean's need   +13.2 (sum/need +0.85) | Fb   +1.0 Fp  +10.8 Ffr   -0.2 Ffin   -0.0 Frl   -0.3 Fam   -0.0 Frad   +0.2
+    a4  the water's side force toward the fall (N): sum   +59.7 against the lean's need   +79.4 (sum/need +0.67) | Fb   +2.4 Fp  +48.9 Ffr   -0.6 Ffin   +7.6 Frl   -0.3 Fam   +0.2 Frad   +1.0
+    m50 the water's side force toward the fall (N): sum   +69.7 against the lean's need  +146.5 (sum/need +0.67) | Fb   +2.0 Fp  +55.3 Ffr   -0.3 Ffin  +10.8 Frl   +0.4 Fam   -0.0 Frad   +1.0
+    m25 the water's side force toward the fall (N): sum  +130.7 against the lean's need  +537.6 (sum/need +0.34) | Fb   +4.0 Fp +109.6 Ffr   -0.6 Ffin  +12.5 Frl   +0.8 Fam   -0.1 Frad   +0.4
+    shares of the frames below 4: ankle at its bound 0.22; twist raw past its limit 0.15; hip at its range 0.00; latch off 0.51; cap 0 0.51
+    roll moments toward the fall, mean of the last 0.5 s (N m): rBuoy    -0.8 rPress    -7.7 rRails    -0.0 rFins    -1.2 rRider   +15.2 rTot    +0.1 | |twist delivered|  49.5 N m (its limit  99.0)
+  counterexamples (standing below 4 m/s for 1 s or more): 8
+    big:s1:w11:crouch:straight   1.28 s below 4; fate fall 5.95; at entry roll   +0.2 bank   +0.2 vS 3.93; after: max |roll| 51.5 max |bank| 70.0
+    big:s2:w16:none:straight     1.02 s below 4; fate wave 4.17; at entry roll   -0.1 bank   -0.3 vS 3.93; after: max |roll| 81.9 max |bank| 70.0
+    big:s2:w6:compress:left      1.00 s below 4; fate fall 5.32; at entry roll   -8.4 bank   -7.4 vS 3.99; after: max |roll| 95.3 max |bank| 70.0
+    big:s3:w3:compress:left      1.37 s below 4; fate whitewater 4.47; at entry roll   +3.8 bank   +5.4 vS 2.46; after: max |roll| 60.5 max |bank| 70.0
+    big:s3:w3:compress:right     1.25 s below 4; fate whitewater 5.80; at entry roll   +1.2 bank   -1.4 vS 2.62; after: max |roll| 65.1 max |bank| 70.0
+    big:s3:w3:crouch:left        1.37 s below 4; fate whitewater 4.43; at entry roll   -1.2 bank   +3.6 vS 3.74; after: max |roll| 60.7 max |bank| 70.0
+    big:s3:w3:crouch:right       1.45 s below 4; fate whitewater 5.78; at entry roll   +2.2 bank   -0.9 vS 2.09; after: max |roll| 62.2 max |bank| 70.0
+    big:s3:w3:crouch:straight    1.55 s below 4; fate whitewater 6.00; at entry roll   -1.5 bank   -3.2 vS 1.65; after: max |roll| 63.1 max |bank| 70.0
+   big:s1:w11:compress:left     t4 4.05 fell 4.72 (0.67 s) inside True | at t4 roll   -8.8 bank   -9.6 | -0.25 roll   -4.2 bank   -5.5 | aSat 0.00 twLim 0.00 hipLim 0.00 | dhdg   +4.5
+   big:s1:w11:compress:straight t4 5.02 fell 5.78 (0.77 s) inside None | at t4 roll   +5.1 bank   +4.9 | -0.25 roll  +44.4 bank  +40.0 | aSat 0.28 twLim 0.17 hipLim 0.00 | dhdg  +22.6
+   big:s1:w11:crouch:left       t4 3.45 fell 4.17 (0.72 s) inside True | at t4 roll  +17.0 bank   +9.8 | -0.25 roll  +67.8 bank  +66.4 | aSat 0.81 twLim 0.02 hipLim 0.00 | dhdg  +25.1
+   big:s1:w11:crouch:right      t4 3.47 fell 4.23 (0.77 s) inside True | at t4 roll  +10.7 bank   +7.0 | -0.25 roll  +70.4 bank  +69.4 | aSat 0.74 twLim 0.09 hipLim 0.00 | dhdg  +28.0
+   big:s1:w11:crouch:straight   t4 4.65 fell 5.95 (1.30 s) inside None | at t4 roll   +0.2 bank   +0.2 | -0.25 roll  +43.7 bank  +58.4 | aSat 0.19 twLim 0.18 hipLim 0.00 | dhdg  +16.1
+   big:s1:w11:none:straight     t4 5.00 fell 5.68 (0.68 s) inside None | at t4 roll   +3.1 bank   +2.8 | -0.25 roll  +15.1 bank  +12.9 | aSat 0.02 twLim 0.12 hipLim 0.00 | dhdg  +21.2
+   big:s1:w6:compress:left      t4 3.32 fell 3.37 (0.05 s) inside True | at t4 roll  +78.6 bank  +70.0 | -0.25 roll   +nan bank   +nan | aSat 1.00 twLim 1.00 hipLim 0.00 | dhdg   +2.9
+   big:s1:w6:compress:right     t4 3.52 fell 3.88 (0.37 s) inside True | at t4 roll  +25.8 bank  +24.7 | -0.25 roll  +28.1 bank  +26.5 | aSat 0.27 twLim 0.00 hipLim 0.00 | dhdg  +12.8
+   big:s1:w6:compress:straight  t4 4.22 fell 4.63 (0.42 s) inside None | at t4 roll  +19.0 bank  +18.3 | -0.25 roll  +33.5 bank  +31.4 | aSat 0.24 twLim 0.12 hipLim 0.00 | dhdg  +24.3
+   big:s1:w6:crouch:left        t4 3.08 fell 3.18 (0.10 s) inside True | at t4 roll  +89.9 bank  +70.0 | -0.25 roll   +nan bank   +nan | aSat 1.00 twLim 0.67 hipLim 0.00 | dhdg   +9.6
+   big:s1:w6:crouch:right       t4 3.40 fell 3.78 (0.38 s) inside True | at t4 roll  +39.0 bank  +33.0 | -0.25 roll  +29.4 bank  +24.7 | aSat 0.65 twLim 0.00 hipLim 0.39 | dhdg  +19.1
+   big:s1:w6:crouch:straight    t4 4.13 fell 4.60 (0.47 s) inside None | at t4 roll  +22.2 bank  +22.3 | -0.25 roll  +50.9 bank  +48.9 | aSat 0.50 twLim 0.07 hipLim 0.00 | dhdg  +24.8
+   big:s1:w6:none:straight      t4 4.20 fell 4.80 (0.60 s) inside None | at t4 roll   +8.0 bank   +7.3 | -0.25 roll  +23.1 bank  +19.9 | aSat 0.03 twLim 0.25 hipLim 0.00 | dhdg  +16.6
+   big:s2:w6:compress:left      t4 4.03 fell 5.32 (1.28 s) inside False | at t4 roll   +8.4 bank   +7.4 | -0.25 roll  +61.2 bank  +55.9 | aSat 0.19 twLim 0.32 hipLim 0.00 | dhdg  -18.8
+   big:s2:w6:crouch:left        t4 3.63 fell 3.95 (0.32 s) inside True | at t4 roll  +14.7 bank  +19.2 | -0.25 roll  +16.3 bank  +20.6 | aSat 0.26 twLim 0.00 hipLim 0.00 | dhdg   -2.8
+   big:s2:w6:crouch:right       t4 3.68 fell 4.12 (0.43 s) inside True | at t4 roll   +7.6 bank  +13.1 | -0.25 roll  +16.4 bank  +15.8 | aSat 0.15 twLim 0.00 hipLim 0.00 | dhdg   -0.6
+   big:s3:w6:compress:right     t4 3.62 fell 3.72 (0.10 s) inside True | at t4 roll  +88.9 bank  +70.0 | -0.25 roll   +nan bank   +nan | aSat 1.00 twLim 0.00 hipLim 0.00 | dhdg   +7.2
+   big:s3:w7:compress:right     t4 4.72 fell 4.98 (0.27 s) inside True | at t4 roll  +41.7 bank  +41.4 | -0.25 roll  +43.3 bank  +42.9 | aSat 1.00 twLim 0.38 hipLim 0.00 | dhdg   -2.4
+   big:s3:w7:none:right         t4 3.98 fell 4.92 (0.93 s) inside False | at t4 roll  +11.8 bank  +15.6 | -0.25 roll  +45.2 bank  +41.2 | aSat 0.18 twLim 0.84 hipLim 0.00 | dhdg  -15.5
