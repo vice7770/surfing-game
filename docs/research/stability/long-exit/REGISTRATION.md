@@ -228,3 +228,43 @@ was stopped at 09:58 and restarted at 10:00 with the changes below; `pace2` seed
 4. **Unchanged:** the other arms, the measures, the controls, the predictions and the reading rules; "helps" and the part 2
    condition (§6). With E-rise gone there are seven arms: E-pace2, E-pace4, E-twist-hold, E-twist-drop, E-centre, E-hollow
    and E-twist-ref.
+
+## 9. Amendment 2 (2026-12-02, about 11:20 UTC): part 2's details, before any search runs
+
+*Written after E-pace2, E-pace4 and E-centre were read (C-slow 7, 7 and 6) and while E-twist-hold, -drop, -ref and E-hollow
+run. **Part 2 starts only once all seven arms are read and none has C-slow ≤ 1** (§6); if one has, part 2 does not run.*
+
+- **The hook** (`src`, committed at `9a35efe9`; `exitKnobs.test.ts`): `PlannedTurn(values, { from: 'release', step: 0.2 })`.
+  Its clock starts on the first control tick with the stick back inside STEER_DEADBAND after a press, on the side the stick
+  was pressed to; four knots per channel at 0.2, 0.4, 0.6 and 0.8 s, zero at 0 and 1.0 s; 3.6x's four channels toward the
+  turn's side, each within its bound (the ankle's command ±0.25 rad, the twist's command ±100 N·m, the lean asked ±50°, the
+  twist asked ±0.87 rad), and every game clamp binds the totals (the lean asked within the full stick's ask at the speed then,
+  the ankle's range and the rail's bite with the overflow to the hip, the twist's limit and the feet's grip). Rule 12: the
+  stance is not a channel; Compress stays held to the hold's end.
+- **The probe:** `exit-search.ts` (3.6x's `search.ts` plus: the plans from the release; the score below; the release
+  measures in the outcome; `RIDER_KEYS` with the switches since 3.6x). His address with the braced legs, `bl`'s drive.
+- **The cases:** `bl`'s six Compress slow-end falls, by wave: s1 w6 (left and right; split in two processes by generator
+  seed, as 3.6x split s1 w5), s1 w11 (left), s2 w6 (left), s3 w6 (right), s3 w7 (right): six processes. Two searches per case
+  (generator seeds 1 and 2), CMA-ES λ 16, σ₀ 0.3, 400 rides each (3.6x's).
+- **The score:** a ride that lasts to the hold (no fall, last standing frame at tS ≥ 6.0): 4000 + 0.001 × its lowest balance
+  reserve from REL on; a fall at tS T: 100 T + that reserve; never stood: −1.
+- **The restore:** the complete restore (`RESTORE=complete`, 3.6x's amendment 5) on every wave. A search counts only if every
+  restored generation's control is identical to the first generation's (its `ctl` rows), and the first generation's control
+  equals `bl`'s ride on every shared field (`tools/ident_bl.py`).
+- **"Exists":** the case's best plan, replayed fresh (`MODE=replay`: a new process, the sea from its start, no restore),
+  lasts to the hold, and its stand, f and o rows equal its search ride's in every field (the `rid` tag left out). **"Not
+  found":** both searches of 400 rides without a lasting ride.
+- **Reported** (`tools/part2.py`): per case, exists or not; for the best plan, the lean at the 4 m/s entry, the run-on, vS at
+  REL + 0.5, the ankle at its bound and the twist at its limit from REL to REL + 1.0, and the plan's parts sent; whether one
+  shape recurs across the cases that exist (the plans' signs per channel and their cosines).
+- **The cost, measured before any search** (`smoke`, the search probe on s3 w7, λ 4, two generations, 11:03–11:17 UTC; its
+  planned rides' outcomes were not read): reaching the wave 11.3 min (spin-up 81 s); a generation 84 s (the sea's 751 steps
+  74–76 s; the riders 1.8–1.9 s each). The control was identical to `bl`'s ride (600 of 600 rows on the shared fields) and the
+  restored generation's control to the first's; the complete restore wrote 603 values and found 17,218 the same, none missing.
+  **So a process of 2 searches (32 riders and its controls) costs about 75 + 34 × 1.9 ≈ 140 s a generation, 25 generations
+  ≈ 60 min, plus 5–12 min to its wave: about 70 min, six processes at once.** Under the 6 h cap; nothing is cut. If the
+  machine gives fewer than six slots (another round shares it), the wall time grows, not the searches.
+- **Predictions (before any search number):** an exit exists on 2–4 of the 6 cases, not on `s1:w6:compress:left` (the body
+  past 60° at the release, over 0.37 s later) and likely not on `s1:w11:compress:left` (the board stalls under the breaking
+  wave); where one exists it lowers the lean before the board slows (the entry's |bank| under 10°), and no single shape
+  recurs (cosines under 0.5), as in 3.6x.
