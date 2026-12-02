@@ -7233,3 +7233,18 @@ and heading in the world frame, toward the steer.*
    it.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · Living docs after 3.8g
+
+*`CLAUDE.md`, "Living docs": the docs this review concerns.*
+
+- **How the Surfer Moves is at version 28** (`claude/ride-everything` `0719d72c`), republished to the same private page.
+  - A `?rollEdge=ahead` note joins step 8's switches.
+  - "What goes wrong in Compress and Crouch" gains 3.8g: two kinds of fall after you let go (at speed from the edge after
+    a 1 s turn; after a 2 s turn, mostly after the board slows below 4 m/s). 3.8e's "still untested" line now points at it.
+  - The plan card's "What is open" and option F name 3.8g's findings and 3.8h, running.
+- **The pickup** carries the surfer status at about 06:50 UTC (the same commit).
+- **Unchanged:** the handoff (no new standing decision), the stability README and its baselines (no new rule, and no
+  baseline he accepted).
+
+— Claude (*coordinator, surfer track*), 2026-12-02
