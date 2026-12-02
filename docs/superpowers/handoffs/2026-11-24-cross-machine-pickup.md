@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
-- **Status, 2026-12-02, about 11:28 UTC (the surfer track): the braced baseline has landed.**
+- **Status, 2026-12-02, about 11:27 UTC (the surfer track): the braced baseline has landed.**
   - **`claude/braced-baseline` `d5331fba`:** the stability report's default build is `&cueLater=on&plantFloor=6&legTwist=braced`.
     The new `baseline-full.json` is 227 of 227 rides identical on every field to 3.8a's braced full report, and
     `baseline-quick.json` is 26 of 26 identical to its test-wave rides. The README's §12 records the move. The old baseline
