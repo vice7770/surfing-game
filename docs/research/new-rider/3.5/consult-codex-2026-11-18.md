@@ -7730,3 +7730,39 @@ on the turn any round has measured, and a board that grips harder when tilted is
 **Living docs:** the pickup, and How the Surfer Moves version 37.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · His recording read, and video read 31: the set-up he wants is the tall-low-tall rhythm
+
+**His recording** (his play at about 21:18 UTC, 10.7 s, a 3840×2076 screen recording; a Sonnet read of exact AVFoundation
+frames, `<scratch>/rec38m/read.md`; I checked its key frames myself):
+- Compress from the stand (3.2 s) to the fall; one left turn, about 90° from 3.9 to 6.2 s; the speed 36 → 17 km/h.
+- The trunk folds about 40–45° forward early (4.8 s) and straightens to near vertical (6.4–7.4 s), with no inward lean. The
+  board looks nearly flat through the turn. He falls at about 8.4 s in the whitewater.
+- The balance bar went red only about 0.3 s before the fall.
+- **Correction to the read:** it reported an address bar showing the build; no frame shows one, so the build (the dry legs or
+  braced) is unknown. At 7.99 s the board's thin outline may be the view, not roll.
+
+**Video read 31** (`claude/video-ref-setup` `497de4f9`, `docs/research/new-rider/3.8/video-ref-31-setup.md`; the
+YouTube Short he chose, 0–5 s; his words: "do you see how the surfer sets up his wave. This is the agily im looking for"):
+- Drone, 1080×1920, 60 fps; the rider 100–130 px tall; the slow-motion factor could not be found (assumed 1× on low
+  confidence).
+- **Three tall-low-tall cycles in 2.9–5.5 s**, a period of about 0.8–1.1 s: low at 3.2 (the drop), tall at 4.0, low at 4.4
+  (the bottom turn's entry, the board on its rail), tall at 5.0 (arms out at shoulder height on every tall beat).
+- Tall to low in about 0.4 s; the turn from low to tall in about 0.8 s.
+- The lean comes with the low: about 20–30° in the image at 4.4 s (±20°; not readable in the wave's frame). Tall, the back is
+  straight.
+- **I checked four frames myself** in the reader's tab, with each frame's time stamped at the reached seek: 3.2 low and folded,
+  4.0 tall, 4.4 low with the front arm reaching and the deck showing, 5.0 tall with the arms out.
+- **The reader's "not at all" rows:** the sequenced unfold (hips and legs, then shoulders, then head); the trunk's fold and
+  lean moving apart from the leg depth; the hips back over the rear foot at the low; the arms out on every tall beat.
+
+**What it means:**
+- The agility he points at is the rhythm the handoff has recorded since November: "the low comes at turn entry, tall on
+  both sides, tall → low → tall in 1–1.5 real s". His play holds Compress throughout, so the game's surfer never cycles.
+- 3.8d's built-in dip, a diagnostic, gave +2.0° of turn and 5 falls of 36 against braced's 9. His own hand dip felt
+  unstable ("the quick stance change").
+- The question the handoff has carried as "ask, do not assume" since November: should the dip fire automatically at turn
+  entry, or only on his input? **I put it to him now**, since he named this movement as the agility he wants.
+- 3.8m (the tilted board's grip) runs on beside it. The low with the board on its rail is where the grip matters.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
