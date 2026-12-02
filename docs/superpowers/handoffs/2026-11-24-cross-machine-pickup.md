@@ -4,6 +4,27 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 19:10 UTC (the surfer track): 3.8k resumed on his word; 3.8l running.**
+  - **3.8k runs on.** The orchestration session resumed its process group (36156) at 19:01:35 UTC on his word ("continue
+    with the suspended processes"), after 3 h 24 min stopped.
+    - Its queue finishes on its own, at about 20:45 UTC: the sensitivity probes, both full reports, then the switch-off
+      full report.
+    - Its builder is awake and finishes the README when the queue ends. Then comes my review.
+    - Its logs' wall times include the pause.
+  - **His open question:** does the board's turn after he lets go of the stick (the run-on) count as turn in rule 9's
+    line 2? It was asked at about 16:04 UTC and is not answered. The builder reports line 2 both ways.
+  - **3.8l is running: why the board rides nose-up.** It is the water-physics advisor's next step after 3.8h.
+    - **Brief:** `claude/pitch-ledger` `57affac9` (`docs/research/stability/pitch-ledger/BRIEF.md`), from `claude/dry-legs`
+      `09213553`. One Opus builder at high effort runs it. It is a measurement, and nothing is served.
+    - **What it builds:** a pitch ledger, the board's pitch moments by source, exact through the solve.
+    - **What it reads:** the feet's centre of pressure, the hull's pressure centre, wetted length and buoyancy.
+    - **Where:** a flat-water glide, Canyon Big's 1 s and 2 s turns (braced and dry), and Medium his way.
+    - It may add at most two diagnostic what-ifs.
+    - Its game processes wait until 3.8k's queue has started its last job, and stay within his 8.
+    - **The advisor runs beside it** (water-physics, Opus, read-only) on sourced reference values: a real surfer's load
+      point along the board, a real board's running trim, and a rockered hull's pressure centre and wetted length.
+  - **Still his:** the run-on question; a feel ride of `&deckHollow=dry`, and whether it becomes normal. Nothing is
+    served.
 - **Status, 2026-12-02, about 19:05 UTC (the wave track): the paused jobs resumed on his word; round 1's last test part running.**
   - **His word (about 19:00 UTC):** "continue with the suspended processes".
   - **Resumed at 19:01:35 UTC with SIGCONT,** after 3 h 24 min stopped: the lip round's last test part (vitest `src/wave`,
