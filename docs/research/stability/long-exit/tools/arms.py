@@ -21,6 +21,10 @@ Per arm and stance:
   and the arm's own medians beside.
 - the limits after the release (REL to REL + 0.5, standing frames, deep): the share with the ankle's command at its bound
   (`aSat`) and with the twist's raw command past its limit (|kRaw[1]| > kLimT).
+- amendment 1: the water on his body (the `b` row's `Frw`, N), from REL to REL + 0.5 without the last 0.25 s before a fall,
+  pooled over frames: its mean along the board's level track through the water (- a drag) and its mean size; and the
+  fore-aft load point where the run has it (the probe's v2): each ride's mean `cpZ` - `fMid` (m, + toward the nose) and
+  front share `fSh` over REL to REL + 0.5, medians over rides.
 """
 import math
 import os
@@ -83,6 +87,25 @@ def per_ride(run):
             r['aSat'] = [fr.get('aSat', 0) for fr in win]
             r['twSat'] = [1 if ('kRaw' in fr and 'kLimT' in fr and fr['kRaw'] and abs(fr['kRaw'][1]) > fr['kLimT'] + 1e-6) else 0 for fr in win]
             r['bank0'] = side * near(s, REL)['bank']
+            # Amendment 1: the water on the body (b row) and the load point (v2's w row), REL to REL + 0.5.
+            along, size = [], []
+            lp, fs = [], []
+            for fr in win:
+                if fell is not None and fr['tS'] >= fell - 0.25:
+                    continue
+                if 'Frw' in fr and 'vb' in fr and 'w' in fr and isinstance(fr['w'], list):
+                    ux, uz = fr['vb'][0] - fr['w'][0], fr['vb'][2] - fr['w'][2]
+                    n = math.hypot(ux, uz)
+                    F = fr['Frw']
+                    if n > 1e-6 and None not in F:
+                        along.append((F[0] * ux + F[2] * uz) / n)
+                        size.append(math.sqrt(F[0] ** 2 + F[1] ** 2 + F[2] ** 2))
+                if fr.get('cpZ') is not None and fr.get('fMid') is not None:
+                    lp.append(fr['cpZ'] - fr['fMid'])
+                    fs.append(fr['fSh'])
+            r['frwAlong'], r['frwSize'] = along, size
+            r['load'] = sum(lp) / len(lp) if lp else None
+            r['front'] = sum(fs) / len(fs) if fs else None
         out[key] = r
     return out
 
@@ -132,6 +155,18 @@ def table(ref, arm, label, ref_label):
               f'arm less ref median {med(dv):+.2f} m/s (n {len(dv)}, higher on {sum(d > 0 for d in dv)});')
         print(f'      the run-on H(REL+0.5) - H(REL) {med([ro(A[k]) for k in br]):.1f} vs {med([ro(R[k]) for k in br]):.1f} deg, less ref median {med(drun):+.1f} (n {len(drun)}, more on {sum(d > 0 for d in drun)});'
               f' H by REL less ref median {med(dh0):+.2f}, max |d| {max([abs(d) for d in dh0], default=float("nan")):.2f} deg')
+        fa = [x for r in upA for x in r['frwAlong']]
+        fz = [x for r in upA for x in r['frwSize']]
+        ra = [x for r in R.values() if r['up'] for x in r['frwAlong']]
+        rz = [x for r in R.values() if r['up'] for x in r['frwSize']]
+        fS = [x for k in S_here if k in A and A[k]['up'] for x in A[k]['frwAlong']]
+        rS = [x for k in S_here for x in R[k]['frwAlong']]
+        mean = lambda xs: sum(xs) / len(xs) if xs else float('nan')
+        print(f'    the water on his body REL to REL+0.5 (pooled frames, not the last 0.25 s before a fall): along the track {mean(fa):+.1f} N, size {mean(fz):.1f} N (n {len(fa)});'
+              f' ref {mean(ra):+.1f} N, {mean(rz):.1f} N (n {len(ra)}); on the ref\'s S rides {mean(fS):+.1f} vs {mean(rS):+.1f} N')
+        ld = [r['load'] for r in upA if r.get('load') is not None]
+        if ld:
+            print(f'    the load point REL to REL+0.5 (median over rides): cpZ - fMid {med(ld) * 100:+.1f} cm, front share {med([r["front"] for r in upA if r.get("front") is not None]):.3f} (n {len(ld)})')
         sat = [x for r in upA for x in r['aSat']]
         tw = [x for r in upA for x in r['twSat']]
         print(f'    REL to REL+0.5: ankle at its bound {sum(sat) / max(1, len(sat)):.2f} of {len(sat)} frames; twist past its limit {sum(tw) / max(1, len(tw)):.2f}')

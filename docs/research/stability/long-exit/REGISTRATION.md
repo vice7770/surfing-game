@@ -189,3 +189,42 @@ median over the rides that enter) Compress 24.7°, Crouch 13.1°.*
   generation's (amendment 5's complete restore where the plain one is not exact); every best plan replayed fresh.
 - **"Exists":** the fresh replay lasts to the hold (tS 6.0), with the turn by 3.0 unchanged, identical to its search ride.
 - **The cost** is sized from one ride's measured cost before the searches start; the cap is about 6 h at 6 processes.
+
+## 8. Amendment 1 (2026-12-02, 09:58–10:02 UTC): his rule 12, before any arm's row is read
+
+*Written after the coordinator relayed Vicente's guidance of about 09:56 UTC (now rule 12 in the handoff,
+`claude/ride-everything` `ab20d230`): "I recommend maintaining a low, compressed athletic stance with knees bent and weight
+centered—and yes, keeping your legs elevated and mostly dry above the water's surface is essential for speed, stability,
+and control." When it arrived, only `pace2` seed 1 had started (09:54:40) and no arm's row had been read. The first queue
+was stopped at 09:58 and restarted at 10:00 with the changes below; `pace2` seed 1 kept running.*
+
+1. **E-rise is withdrawn.** It let the stance go at the release, and rule 12 keeps the stance low and compressed through
+   the way out: no arm stands him up. It never ran.
+2. **E-trim is replaced by E-centre: his weight centred over the feet's middle, not pushed forward.** E-trim (+1 for 0.5 s)
+   never ran.
+   - **The load point is read in the rows** with the probe's v2 (`exit-probe.ts` §(4), read-only columns, the same
+     physics): the contact's centre of pressure along the board `cpZ`, the front foot's share `fSh`, the feet's middle
+     `fMid`, half their span `fHalf`, and the trim's target `cpT`. Every arm queued after 10:00 runs on v2.
+   - **Without an arm:** `idc`, v2 with no knob, seeds 1–3 (first in the queue). It is also v2's identity control against
+     `bl` (§4 item 1).
+   - **E-centre's trim, per ride, computed from `idc`'s own rows by this rule and nothing else:** over the standing frames
+     from REL to REL + 0.5 s, the mean offset of the load point from the feet's middle, o = mean(`cpZ` − `fMid`) (m, + toward
+     the nose). The trim moves the pitch ankle's target by trim × TRIM_PRESSURE (0.2) × `fHalf`, so the trim that centres it
+     is **−o / (0.2 × `fHalf`), clamped to ±1**, sent from REL for 0.5 s (`EXIT_TRIM_FILE`). A ride whose offset is within
+     ±0.01 m gets no trim (it is centred already). If the clamp binds on most turns, the trim cannot centre the load, and
+     that is the finding; the ride is still run at ±1.
+   - **Reported:** the load point (the median over rides of each ride's mean `cpZ` − `fMid`, and of `fSh`) from REL to REL
+     + 0.5 s, with the arm (E-centre) and without it (`idc`), by stance; and vS at REL + 0.5, the hull's attack if it moves
+     (the `b` row's board axes against the flow), beside E-centre's falls.
+   - **Its prediction:** C-slow 6 (5–6), Crouch's 6 (5–6), deep falls after the release 20 (19–22), tall 11 (10–12); vS at
+     REL + 0.5 (deep, paired) −0.1 to +0.3 m/s. If the load already sits within ±0.01 m of the middle on most turns, E-centre
+     is today's ride there and changes nothing.
+   - **Its reading:** as E-trim's (§6), with the load point beside: if the load moves to the middle and neither the speed
+     nor the falls move, where his weight sits fore and aft is not the lever at the slow end.
+3. **The water on his body (the `b` row's `Frw`) is reported for every arm**, with `bl`'s beside: its mean along the board's
+   level track through the water (N, − a drag) and its mean size, from REL to REL + 0.5 s, without the last 0.25 s before a
+   fall (the coordinator's correction to 3.8h), by stance. E-hollow is the direction he wants for the legs; the advisor's
+   transom air path is not built here (a separate round, 3.8j).
+4. **Unchanged:** the other arms, the measures, the controls, the predictions and the reading rules; "helps" and the part 2
+   condition (§6). With E-rise gone there are seven arms: E-pace2, E-pace4, E-twist-hold, E-twist-drop, E-centre, E-hollow
+   and E-twist-ref.

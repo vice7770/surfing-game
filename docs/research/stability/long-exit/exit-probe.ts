@@ -11,6 +11,11 @@
  *  (3) The read-only `o` row carries the exit's clock and ticks (`xC` s, `xT`; `AttachedRider.exitClock`, `exitTicks`, −1
  *    outside the exit; `xT` counts only while the `exitTwist` knob is set) and the control row the options. The exit knobs
  *    themselves (`exitPace`, `exitTwist`) are `KNOBS` like every other (`src/physics/wobbleKnobs.ts`).
+ *  (4) Amendment 1 (rule 12, his weight centred): the read-only `w` row carries the fore-aft load point: `cpZ` the contact's
+ *    centre of pressure along the board (`contact.centreOfPressure.z`, m, board +z to the nose), `fSh` the front foot's
+ *    share of the load (`contact.frontShare`), `fMid` the feet's middle ((front + rear) / 2, m), `fHalf` half the feet's
+ *    span (m) and `cpT` the trim's target (`copTarget.z`, m); and `EXIT_TRIM_FILE` (a JSON map ride key → trim, `big:s<seed>:w<wave>:<script>`)
+ *    gives each ride its own trim from REL for EXIT_TRIM_FOR s in place of EXIT_TRIM (E-centre: the trim that centres it).
  *
  * **3.8h: `turn-probe.ts`** is 3.8g's `ahead-probe.ts` with two read-only additions and nothing else changed. Organic mode
  * only, with PROBE on (the default); the f, o and w rows are the original's, field for field and in order.
@@ -142,7 +147,7 @@
  *   env MODE=organic SWELL=medium SEED=1 PERIODS=12 SCRIPTS=hisway EXTRA=… OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
  */
 import '../../../../scripts/stability-location';
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
@@ -182,6 +187,9 @@ const DIP_BACK = Number(process.env.DIP_BACK ?? 0.2);
 const EXIT_TRIM = Number(process.env.EXIT_TRIM ?? 0);
 const EXIT_TRIM_FOR = Number(process.env.EXIT_TRIM_FOR ?? 0.5);
 const EXIT_RISE = process.env.EXIT_RISE === 'on';
+// 3.8i amendment 1: a trim per ride (E-centre), set on the ride's session at its stand; unset, EXIT_TRIM as above.
+const EXIT_TRIM_BY_RIDE: Record<string, number> = process.env.EXIT_TRIM_FILE ? JSON.parse(readFileSync(process.env.EXIT_TRIM_FILE, 'utf8')) : {};
+const exitTrimOf = new WeakMap<object, number>();
 const OUT = process.env.OUT;
 if (OUT) writeFileSync(OUT, '');
 // 3.6c: the diagnostic knobs, set before anything is built.
@@ -258,10 +266,13 @@ function stanceInput(script: Script, standing: boolean, since: number, held = st
 const vSample = createWaterSample();
 const released = new WeakSet<object>();
 function trimOf(script: Script, standing: boolean, since: number, session: RideSession, water: SurfWater): number {
-  // 3.8i (`EXIT_TRIM`): the player's trim from the release for EXIT_TRIM_FOR s, on scripts with a steer.
-  if (EXIT_TRIM !== 0 && script.trim !== 'release' && script.steer !== 0 && standing) {
+  // 3.8i (`EXIT_TRIM`, or amendment 1's `EXIT_TRIM_FILE`): the player's trim from the release for EXIT_TRIM_FOR s, on
+  // scripts with a steer.
+  const own = exitTrimOf.get(session);
+  const exitTrim = own ?? EXIT_TRIM;
+  if (exitTrim !== 0 && script.trim !== 'release' && script.steer !== 0 && standing) {
     const rel = TURN_AT + (script.pattern ? 2 * TURN_FOR : TURN_FOR);
-    return since >= rel && since < rel + EXIT_TRIM_FOR ? EXIT_TRIM : 0;
+    return since >= rel && since < rel + EXIT_TRIM_FOR ? exitTrim : 0;
   }
   if (!standing || since < 0 || script.trim !== 'release') return 0;
   if (released.has(session)) return 0;
@@ -400,6 +411,8 @@ function wobbleRow(session: RideSession, step: number): Record<string, unknown> 
     hd: r(held, 4), yd: r(yd, 4), kt: r(stanceRoom(held, rd.stanceReach).kneeTravel, 4), ktY: r(stanceRoom(yd, rd.stanceReach).kneeTravel, 4), kn: r(rd.human.knees, 4),
     vx: r(local.x, 4), vz: r(local.z, 4), pfX: r(pf.x, 4), pfY: r(pf.y, 4), pfZ: r(pf.z, 4), ffin: r(board.forces.fins.length(), 2), nS: rd.predictor?.senses?.length ?? null, step,
     copX: r(rd.contact.centreOfPressure.x, 5), lLen: r(rd.legLength, 5),
+    // 3.8i amendment 1: the fore-aft load point (read only).
+    cpZ: r(rd.contact.centreOfPressure.z, 5), fSh: r(rd.contact.frontShare, 4), fMid: r((rd.feet.front + rd.feet.rear) / 2, 5), fHalf: r((rd.feet.front - rd.feet.rear) / 2, 5), cpT: r(rd.copTarget.z, 5),
   };
 }
 const qa = new Vector3();
@@ -658,7 +671,7 @@ function organicMode(): void {
   const startZ = focus.z - rideLineupOffset(config);
   const CUE_LATER = config.cueLater === 'on';
   const cueSample = createWaterSample();
-  emit({ kind: 'control', mode: 'organic', knobs: KNOBS, exitTrim: EXIT_TRIM, exitTrimFor: EXIT_TRIM_FOR, exitRise: EXIT_RISE, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search, riderOptions: opts, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000 });
+  emit({ kind: 'control', mode: 'organic', knobs: KNOBS, exitTrim: EXIT_TRIM, exitTrimFor: EXIT_TRIM_FOR, exitRise: EXIT_RISE, exitTrimFile: process.env.EXIT_TRIM_FILE ?? null, exitTrimRides: Object.keys(EXIT_TRIM_BY_RIDE).length, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search, riderOptions: opts, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000 });
   emit({ kind: 'built', switches: printedSwitches(search, config) });
   interface Rider {
     script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
@@ -731,6 +744,9 @@ function organicMode(): void {
     session.step(STEP, water, input);
     if (session.phase === 'standing' && rider.standAt === undefined) {
       rider.standAt = t;
+      // 3.8i amendment 1: this ride's own exit trim, if the file names it.
+      const own = EXIT_TRIM_BY_RIDE[`${SWELL}:s${SEED}:w${trial.index}:${rider.script.name}`];
+      if (own !== undefined) exitTrimOf.set(session, own);
       emit({ kind: 'stand', script: rider.script.name, wave: trial.index, t: r(t), sea: r(trial.placed + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
       if (!weights) {
         weights = true;
