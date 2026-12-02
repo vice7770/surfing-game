@@ -7312,3 +7312,31 @@ Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs; the
   baseline he accepted).
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · The water-physics advisor on 3.8h's two drag questions, and my correction
+
+*The advisor handed back at about 08:33 UTC. Its answer is `claude/after-turn` `78296e81` (`advisor-drag.md`, readers in
+`advisor/`), with my check at its end; my corrections to the 3.8h review are at `fa4e516e`.*
+
+- **The water on the deep body is not physical.**
+  - A real crouched surfer at 45–55° of bank and 6–8 m/s meets the water with the trailing hand only, about 20–45 N along
+    the track.
+  - In the game it is mostly the tuck's legs. Each leg is one sphere 0.12 m in radius, centred 0.125 m above the stance in
+    the tuck. A standing part is tested against the solver's undisturbed surface, with no deck and no hollow
+    (`?deckHollow=on` is off on his address). The slow, nose-high board puts the stance deck at that surface.
+  - A real transom runs dry above a transom Froude number of about 2.5 (Haase et al. 2016 and its review), and CFD of a
+    surfboard at 6 m/s shows the surface 0.17 m below the tail (D'Ambrosio 2020). So the real legs are in air.
+  - **Its fix** is the existing hollow for the standing legs, plus a transom air path while V/√(g·d_T) ≥ 2.5. That
+    changes the default physics, so it is his call. It should not shrink the legs or their drag: that water is real once
+    the board bogs or he falls.
+- **The hull's pressure drag doubling as the board slows is physical:** the front of the planing hump. Savitsky's own
+  trend doubles it between 8.5 and 5.5 m/s. The game's level is 1.3–1.8 times Savitsky's at every speed, because the
+  board runs nose-high, so it is a uniform tax. Nothing changes in `hullForces`.
+- **My check:** the code facts hold. The body's numbers reproduce: pooled, without the last 0.25 s before the fall, the
+  slow-end tuck rides meet −215 N and the Compress rides −38 N.
+- **My correction:** my 3.8h review and entry said "about 300 N". That was the mean of per-ride means, with the
+  roll-over's own frames in it. Outside the roll-over it is about 215 N in the tuck and 40 N in Compress.
+- **What it changes:** nothing in the falls (D-dry already showed that). The hollow would give back about 0.5–0.7 m/s
+  after a long turn in the tuck, which is agility. It goes to him beside his two open rulings.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
