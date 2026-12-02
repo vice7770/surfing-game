@@ -7825,3 +7825,42 @@ its own"**. It is recorded as rule 13 in the handoff (`claude/ride-everything` `
 **Living docs:** How the Surfer Moves version 38; the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · 3.8m reviewed: the tilted board's grip turns further, but the extra lean comes after the release
+
+**3.8m reviewed** (`claude/rail-wet` `8ab92260`, README §15; the builder's final `0507fc6c`). I reproduced it with my own
+readers (the bots' turns on Canyon Big, organic seeds 1–3, his address with the braced legs, paired with braced):
+- **The switch alone, `?railWet=on` (A1):**
+  - +6.33° by tS 2.5 on the 1 s Compress turn (22 pairs; 20 up), and +14.8° by tS 3.0 on the 2 s turn's deep stances.
+  - Balance falls, tall / Compress / Crouch: 13 / 11 / 13 against 13 / 9 / 6.
+  - 13 lasting rides lost. It misses rule 9's lines 1 and 3.
+- **With the re-measured plant (A2):**
+  - +16.95° (20 pairs, all up), but falls 22 / 15 / 15.
+  - The full report's Big group has 75 balance falls against 52, 26 lasting rides are lost, and there are 94 regression lines.
+  - It misses lines 1, 3 and 4. The dry legs on top (A3) change the speed, not the falls.
+- **The lab:** the board's righting at 20–30° of rail falls 16–39%. At 7 m/s it rings at 30° and 40° (0.07 → 0.68 and
+  0.08 → 2.66 rad/s peak to peak).
+- **The controls:** the switch off equals the braced baseline on every stored field, full and quick.
+
+**My readings:**
+1. **Tall and Crouch fall more too,** not only Compress. The README's "For Vicente" named only Compress.
+2. **During the steer nothing changes in the lean.** In every arm the body leans 10–12° and the board rolls 7–9°. The extra
+   lean comes after the release (body 28–37° against braced's 22°), past the lean asked (about 26°), and the falls come
+   there.
+3. **The run-on's size depends on its definition.** The sign and the order agree.
+
+**What it settles:**
+- The hull's roll stiffness is the largest lever on the turn measured so far, +6 to +17° by tS 2.5.
+- Its gain comes after the release, as a deeper rail that the balance cannot hold the body within.
+- It does not give the lean inside during the steer that he asked for. 3.8n's dip acts there.
+
+**Next:**
+- 3.8n reports.
+- Then a round on the lean after the release on the corrected hull, the body held within what the rail holds (tan θ = G·tan
+  rail), and the combination with the dip.
+
+**Offered to him:** a feel ride of A1, labelled as not passing.
+
+**Living docs:** How the Surfer Moves version 39; the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-02
