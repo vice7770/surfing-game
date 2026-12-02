@@ -197,7 +197,7 @@ load (`fSh`); each ride's mean over the window, frames within 0.25 s of a fall l
   pace, the hips' twist, his weight fore and aft, dry legs) keeps the board fast enough to avoid it, and none makes the
   balance hold a board at a crawl.
 
-## 5. Part 2: the exit search *(running)*
+## 5. Part 2: the exit search
 
 *Amendment 2 (`REGISTRATION.md` §9; committed 11:19, on the remote 11:28 after a failed first push, before any search ran):
 3.6x's `PlannedTurn` timed from the release (knots at 0.2, 0.4, 0.6, 0.8 s; zero at 0 and 1.0 s), its four channels within
@@ -210,6 +210,50 @@ ride that lasts to the hold. Started 11:59 UTC.*
   steps 74–76 s, the riders 1.8–1.9 s each); about 70 min a process of two searches. The control equals `bl`'s ride (600 of
   600 rows on the shared fields); the restored generation's control equals the first's; the complete restore wrote 603 values,
   found 17,218 the same and none missing. Nothing was cut.
+- **Its controls:** all six processes ran 25 generations; on every wave every restored generation's control is identical to
+  the first's (24 of 24), the complete restore found no value missing (24 of 24 restores), and the first generation's control
+  equals `bl`'s ride on every shared field (406, 468, 568, 640, 448 and 600 rows; `out/part2-ident-*.out`). The searches ran
+  11:59–13:20 UTC (the s3 processes from 12:14, when slots freed).
+
+### 5.1 Where an exit exists
+
+*Canyon Big, his address with the braced legs, `bl`'s drive; two searches of 400 rides per case; a ride "lasts" with no fall to
+tS 6.0. H at REL: the heading turned toward the steer from tS 1.0 to the release (world), `bl`'s and every plan's alike.
+`tools/part2.py` (`out/part2-search.out`, `out/part2-replay-*.out`), `tools/shapes.py` (`out/part2-shapes.out`).*
+
+| case | `bl` | H at REL, vS at REL | rides that last (of 400, seeds 1 / 2) | the best plan | fresh replay |
+| --- | --- | --- | --- | --- | --- |
+| `s1:w6:compress:left` | over at 3.37 (the body at 66° at the release) | 70.5°, 8.5 m/s | 0 / 0 | over at 3.37 | identical; over at 3.37 → **not found** |
+| `s1:w6:compress:right` | over at 3.88 (the classic slow end) | 60.0°, 7.8 m/s | 0 / 0 | over at 5.52 (upright at 4 m/s, 6.2°) | identical; over at 5.52 → **not found** |
+| `s2:w6:compress:left` | over at 5.32 (the slow topple outward) | 44.9°, 8.7 m/s | 0 / 0 | over at 5.68 (5.7° at 4 m/s) | identical; over at 5.68 → **not found** |
+| `s1:w11:compress:left` | over at 4.72 (the stall under the wave) | 53.5°, 8.1 m/s | 0 / 0 | over at 5.58 (13.7° at 4 m/s) | identical; over at 5.58 → **not found** |
+| `s3:w6:compress:right` | over at 3.72 (the body in to 70° at 9–10 m/s) | **4.6°**, 9.2 m/s | **322 / 285** | lasts (lowest reserve after the release 0) | identical; lasts → **exists** |
+| `s3:w7:compress:right` | over at 4.98 (the re-lean at 7 m/s) | **27.0°**, 10.2 m/s | **223 / 188** | lasts (lowest reserve 0.229) | identical; lasts → **exists** (it reaches 4 m/s at 5.63 s at 15°, 0.37 s before the hold ends) |
+
+- **No plan keeps him up on the four cases that had turned 45–70° by the release:** 0 of 3,200 rides. The best plans only
+  delay the fall, by up to 1.64 s (none on `s1:w6:compress:left`, already going over at the release), and on the other three
+  they bring him upright before 4 m/s (5.7–13.7°) and he still goes over. This is part 1's §4.4 again,
+  now over the body's whole range of exits: once the board has turned 45–70° along the flat foot by the release, no exit
+  within the body's limits keeps him up.
+- **Plans keep him up on the two cases that had barely turned by the release** (4.6° and 27°, still at 9–10 m/s): 607 and 411
+  of 800 rides last. These are the two of `bl`'s six that cross 4 m/s only inside their own roll-over or after a re-lean at
+  speed; E-twist-drop alone saved `s3:w6:compress:right` in part 1.
+- **What the lasting plans do** (`out/part2-shapes.out`; x = value / bound, toward the turn's side; knots at 0.2, 0.4, 0.6, 0.8 s):
+  - the lean asked dropped past zero at once: its first knot's lasting median −0.78 (−39°) on s3 w6 and −0.79 on s3 w7; every
+    s3 w6 ride with that knot positive fell (0 of all such), 79 % with it negative lasted; on s3 w7 6 % against 54 %;
+  - the hips' twist toward the turn's side: +0.66 at 0.2 s on s3 w6; +0.76, +0.70, +0.78 through 0.6 s on s3 w7 (with it
+    negative 11–18 % last there, positive 54–55 %);
+  - the ankle and the twist asked matter less (lasting shares within 0.6–0.8 either way on s3 w6);
+  - the two cases' lasting medians have a cosine of +0.52: a shared direction (the lean asked to zero or past it at the
+    release, the hips toward the turn), not one plan. The two best plans themselves have a cosine of −0.07.
+- **The two best plans, replayed** (`out/part2-replay.out`): on `s3:w6:compress:right` the board then turns on 43.7° in the half
+  second (`bl` 56°, into its fall), keeps 7.8 m/s at REL + 0.5 and never drops below 4 m/s to the hold; the ankle is at its
+  bound on 0.07 of the frames from REL to REL + 1.0, the twist at its limit on 0.15. On `s3:w7:compress:right` the lean asked
+  is held 33–50° to the turn's outside through the second (its four knots −0.94, −0.66, −1.00, −0.71) with the hips pushing
+  toward the turn (+89 and +86 N·m at 0.2 and 0.4 s): the run-on is 6.6° (`bl` 14.8°), vS 9.2 m/s at REL + 0.5.
+- **So an exit exists where the turn has not yet put the board along the flat foot at the release, and is a sharp drop of the
+  lean asked (past zero) with the hips toward the turn. Where the board is already turned 45–70° and slowing, none does.**
+  That is the same line 3.8h drew with the heading half a second after the release (every turn at 60° or more fell).
 
 ## 6. The full report *(pending)*
 
@@ -308,4 +352,46 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
 3. **In "What is open" (the 3.8h line):** replace "Running: 3.8i, …" with: "3.8i: no change to the way out alone keeps him up
    at the slow end; the board crawling at 1–2 m/s rolls him over whatever his lean. The levers left: keeping the board's speed
    (3.8j's dry legs, the route) or a balance that holds a crawling board." *(plus part 2's line)*
+
+## 12. What is his to decide *(draft)*
+
+1. **Whether the slow end after a long turn is the balance's to hold or the board's to avoid.** No change to the way out keeps
+   him up once the board crawls at 1–2 m/s on the flat bottom (§4.4). Two roads are left, both his to open: a balance that
+   can hold a crawling board (3.6a part 2's open question: no valid slow-board picture yet; `plantFloor=6`), or keeping the
+   board fast enough not to crawl there (3.8j's dry legs are one piece of that; the route, a turn back up the face, is the
+   other, and his 09:29 ruling asks for the turn without it).
+2. **Whether E-twist-drop's effect is worth a design round:** letting the hips go for 0.3 s after the release cut the run-on
+   3.5° and saved two Compress falls at speed on the long turn. It saved no slow end. *(Its full report: pending.)*
+3. His rulings still open, unchanged: the ankle by height, the 0.25 s reading, the damping's size; the deck hollow's default
+   (3.8j).
+
+## 13. What is not done *(draft)*
+
+- **No design and nothing served.** Every arm is a probe-only knob or drive option, at identity by default and read by no
+  address.
+- **E-rise (the stance let go at the release) and E-trim (+1 for 0.5 s) never ran** (rule 12; amendment 1).
+- **E-hollow could not meet the first control** (it acts from the stand); no exit-only hollow was built.
+- **E-centre's trims centre the weight only in their target:** the load point moved 0.3 cm in the half second; a trim held
+  longer, or a closed loop on the load point, was not tried.
+- **No arm helped, so no 1 s turn (`b1`) ran.**
+- **The load point is not in `bl`'s rows** (3.8h's probe did not print it); it is read on `idc` (the same physics,
+  138,578 of 138,578 rows equal).
+
+## 14. Where everything is *(draft)*
+
+- **This folder** (`docs/research/stability/long-exit/`): `BRIEF.md`; `REGISTRATION.md` (`38777cca`; amendment 1 `da8bd75c`;
+  amendment 2 `4c9ab68c`); this README; `exit-probe.ts` (the probe, v2 since 10:00); `exit-search.ts` and `restore.ts` (part 2);
+  `tools/` (`arms.py` the per-arm read, `table.py`, `same_pre.py` the pre-release control, `rows.py` the loader, `release.py`,
+  `centre_trims.py`, `ident_bl.py`, `part2.py`, `label.sh`, `full.sh`, `full4.py`, `regs.py`, `same.py`, `queue.py`,
+  `p2run.py`, the job files); `explore/` (`peek.py`, `twist0.py`, `view.py` read before the registration; `load.py`,
+  `sides.py`, `after_entry.py`); `out/` (every reader's output; `centre-trims.json`).
+- **The code:** `src/physics/wobbleKnobs.ts` (`exitPace`, `exitTwist`), `src/physics/AttachedRider.ts` (the exit's state and
+  clock; the pace; the twist; `planTick`'s release time base), `src/physics/predictiveBalance.ts` (`twistHeld`),
+  `src/physics/plannedTurn.ts` (the timing), `src/physics/exitKnobs.test.ts`.
+- **The raw rows** (`<scratch>/38i/`, `<scratch>` =
+  `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`):
+  `runs/<arm>/big_s{1,2,3}.jsonl` with `rides.jsonl` (`id`, `idc`, `pace2`, `pace4`, `twhold`, `twdrop`, `twref`, `centre`,
+  `hollow`, `smoke`); `p2/` (the searches and replays); `full-off/`, `full-twdrop/` (the full reports); `bin/`
+  (`exit-probe.mjs` v1, `exit-probe-v2.mjs`, `exit-search.mjs`, `stability-report.mjs`); `rep/` and `rep2/` (the report's
+  bundles from `38777cca` and `9a35efe9`); `quick-off/`; the queue logs. 3.8h's `38h/` was only read.
 

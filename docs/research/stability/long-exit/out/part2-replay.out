@@ -1,0 +1,29 @@
+== the fresh replays (a new process, the sea from its start, no restore)
+   best:big:s1:w11:compress:left: replay falls at 5.58; identical to its search ride: True -> no
+      H at REL 53.5, run-on 34.0, vS at REL+0.5 5.261, entry below 4 m/s at 4.0333 with |bank| 13.748; REL to REL+1: ankle at its bound 0.36, twist at its limit 0.30
+      the plan sent (median |part|, frames + / -): ankle 0.017 (40/19); twist 8.43 (24/35); lean 6.64 (44/15); twistAsked 0.181 (56/3)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle -0.34 +0.22 +0.04 +0.07 | twist -0.25 -0.56 +0.01 +0.02 | lean +0.16 -0.23 +0.13 +0.50 | twistAsked +0.30 +0.40 -0.06 +0.38
+   best:big:s1:w6:compress:left: replay falls at 3.37; identical to its search ride: True -> no
+      H at REL 70.5, run-on None, vS at REL+0.5 None, entry below 4 m/s at 3.3167 with |bank| 70; REL to REL+1: ankle at its bound 0.95, twist at its limit 0.59
+      the plan sent (median |part|, frames + / -): ankle 0.0796 (20/0); twist 79.2 (20/0); lean 12.9 (20/0); twistAsked 0.528 (0/20)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle +0.68 -0.25 +0.31 -0.15 | twist +1.00 +1.00 -0.76 +0.50 | lean +0.55 -0.19 +0.20 +0.93 | twistAsked -1.00 -0.26 +0.68 +0.38
+   best:big:s1:w6:compress:right: replay falls at 5.52; identical to its search ride: True -> no
+      H at REL 60.0, run-on 39.06400000000002, vS at REL+0.5 3.972, entry below 4 m/s at 3.5 with |bank| 6.248; REL to REL+1: ankle at its bound 0.23, twist at its limit 0.02
+      the plan sent (median |part|, frames + / -): ankle 0.0484 (22/37); twist 10.9 (31/28); lean 20.7 (33/26); twistAsked 0.69 (29/30)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle +0.08 -0.57 +0.40 -0.74 | twist -0.03 +0.75 +0.23 -0.16 | lean -0.96 -0.23 +1.00 +0.28 | twistAsked +1.00 +0.82 -0.98 -0.95
+   best:big:s2:w6:compress:left: replay falls at 5.68; identical to its search ride: True -> no
+      H at REL 44.9, run-on 38.59299999999999, vS at REL+0.5 6.977, entry below 4 m/s at 3.9667 with |bank| 5.748; REL to REL+1: ankle at its bound 0.26, twist at its limit 0.02
+      the plan sent (median |part|, frames + / -): ankle 0.0299 (57/2); twist 22.6 (43/16); lean 5.47 (19/40); twistAsked 0.209 (20/39)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle +0.34 +0.01 -0.00 +0.29 | twist +0.11 +0.34 +0.72 -0.42 | lean +0.24 -0.15 -0.09 -0.15 | twistAsked -0.65 +0.15 +0.37 -0.37
+   best:big:s3:w6:compress:right: replay LASTS; identical to its search ride: True -> EXISTS
+      H at REL 4.6, run-on 43.678, vS at REL+0.5 7.802, entry below 4 m/s at None with |bank| None; REL to REL+1: ankle at its bound 0.07, twist at its limit 0.15
+      the plan sent (median |part|, frames + / -): ankle 0.0413 (25/34); twist 10.6 (20/39); lean 8.64 (41/18); twistAsked 0.0928 (44/15)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle +0.42 +0.04 -0.33 -0.11 | twist +0.17 -0.20 +0.04 -0.35 | lean -0.56 +0.42 +0.07 +0.23 | twistAsked +0.03 -0.15 +0.26 +0.59
+   best:big:s3:w7:compress:right: replay LASTS; identical to its search ride: True -> EXISTS
+      H at REL 27.0, run-on 6.586999999999989, vS at REL+0.5 9.188, entry below 4 m/s at 5.6333 with |bank| 15.297; REL to REL+1: ankle at its bound 0.02, twist at its limit 0.00
+      the plan sent (median |part|, frames + / -): ankle 0.0469 (23/36); twist 22.1 (59/0); lean 37.4 (0/59); twistAsked 0.212 (28/31)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle +0.50 -0.03 -0.19 -0.25 | twist +0.89 +0.86 +0.08 +0.14 | lean -0.94 -0.66 -1.00 -0.71 | twistAsked +0.29 +0.22 -0.37 -0.55
+
+== does one shape recur? cosine between the existing plans (x = value / bound)
+   best:big:s3:w6:compress:right: +1.00 -0.07
+   best:big:s3:w7:compress:right: -0.07 +1.00

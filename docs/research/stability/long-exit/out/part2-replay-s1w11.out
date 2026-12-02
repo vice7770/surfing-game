@@ -1,0 +1,5 @@
+== the fresh replays (a new process, the sea from its start, no restore)
+   best:big:s1:w11:compress:left: replay falls at 5.58; identical to its search ride: True -> no
+      H at REL 53.5, run-on 34.0, vS at REL+0.5 5.261, entry below 4 m/s at 4.0333 with |bank| 13.748; REL to REL+1: ankle at its bound 0.36, twist at its limit 0.30
+      the plan sent (median |part|, frames + / -): ankle 0.017 (40/19); twist 8.43 (24/35); lean 6.64 (44/15); twistAsked 0.181 (56/3)
+      the plan (x = value / bound, knots at 0.2, 0.4, 0.6, 0.8 s): ankle -0.34 +0.22 +0.04 +0.07 | twist -0.25 -0.56 +0.01 +0.02 | lean +0.16 -0.23 +0.13 +0.50 | twistAsked +0.30 +0.40 -0.06 +0.38
