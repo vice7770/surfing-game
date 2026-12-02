@@ -1,0 +1,20 @@
+== tw-catch:crouch:left
+  braced balance 3.43    lowest 0.051; 1.5: crs  -2.4 yaw   18.6 vW  7.71; 2.0: crs   9.9 yaw   21.4 vW  6.44; 2.25: crs  17.6 yaw   43.7 vW  6.51; 2.5: crs  29.1 yaw   52.5 vW  5.28; 3.0: crs  35.1 yaw   15.2 vW  3.45; last up 3.42 vW 1.929 lim margin
+  A1     balance 3.40    lowest 0.052; 1.5: crs  -2.4 yaw   18.6 vW  7.71; 2.0: crs   9.9 yaw   21.4 vW  6.44; 2.25: crs  17.5 yaw   38.9 vW  6.50; 2.5: crs  26.6 yaw   34.5 vW  5.17; 3.0: crs  35.5 yaw   21.3 vW  3.62; last up 3.38 vW 2.136 lim margin
+  dry    balance 3.88    lowest 0.034; 1.5: crs  -2.2 yaw    9.6 vW  8.17; 2.0: crs  25.3 yaw  139.0 vW  7.58; 2.25: crs  -9.6 yaw -153.0 vW  7.30; 2.5: crs  18.6 yaw  106.7 vW  6.29; 3.0: crs  13.4 yaw   30.9 vW  5.76; last up 3.87 vW 2.935 lim margin
+  A2     balance 2.25    lowest 0.010; 1.5: crs  -2.2 yaw    9.6 vW  8.17; 2.0: crs  25.3 yaw  139.0 vW  7.58; 2.25: off; 2.5: off; 3.0: off; last up 2.23 vW 6.615 lim margin
+== tw-catch:compress:left
+  braced balance 3.67    lowest 0.017; 1.5: crs  -0.6 yaw    7.1 vW  8.16; 2.0: crs   8.0 yaw    3.1 vW  7.16; 2.25: crs  14.9 yaw   18.1 vW  7.01; 2.5: crs  25.2 yaw   44.9 vW  6.52; 3.0: crs  29.9 yaw   15.3 vW  5.38; last up 3.65 vW 4.253 lim margin
+  A1     balance 3.45    lowest 0.002; 1.5: crs  -0.6 yaw    7.1 vW  8.16; 2.0: crs   8.0 yaw    3.1 vW  7.16; 2.25: crs  19.0 yaw   46.2 vW  7.05; 2.5: crs  15.8 yaw  -21.2 vW  6.30; 3.0: crs  30.0 yaw   51.3 vW  5.87; last up 3.43 vW 4.502 lim margin
+  dry    balance 3.57    lowest 0.004; 1.5: crs  -0.5 yaw    7.9 vW  8.35; 2.0: crs  10.8 yaw   16.3 vW  7.50; 2.25: crs  15.3 yaw    8.0 vW  7.15; 2.5: crs   9.2 yaw  -42.3 vW  6.70; 3.0: crs  21.7 yaw   46.3 vW  6.11; last up 3.55 vW 5.746 lim margin
+  A2     balance 3.40    lowest 0.015; 1.5: crs  -0.5 yaw    7.9 vW  8.35; 2.0: crs  10.8 yaw   16.3 vW  7.50; 2.25: crs  14.8 yaw   -1.4 vW  7.20; 2.5: crs   6.1 yaw  -29.8 vW  6.69; 3.0: crs  25.2 yaw   51.9 vW  6.11; last up 3.38 vW 6.128 lim margin
+== tw-ride:crouch:left
+  braced balance 3.57    lowest 0.000; 1.5: crs -31.6 yaw  -24.2 vW  7.74; 2.0: crs -16.1 yaw   44.2 vW  7.92; 2.25: crs -11.8 yaw   30.9 vW  6.73; 2.5: crs -13.3 yaw    7.7 vW  6.00; 3.0: crs  -2.9 yaw    0.2 vW  4.67; last up 3.55 vW 3.819 lim margin
+  A1     balance 3.42    lowest 0.040; 1.5: crs -31.6 yaw  -24.2 vW  7.74; 2.0: crs -15.8 yaw   51.1 vW  7.93; 2.25: crs -19.7 yaw  -76.2 vW  6.48; 2.5: crs -13.0 yaw   37.4 vW  5.94; 3.0: crs  19.7 yaw   75.9 vW  4.06; last up 3.40 vW 1.383 lim margin
+  dry    balance 4.30    lowest 0.061; 1.5: crs -32.9 yaw  -23.8 vW  8.04; 2.0: crs -16.9 yaw  130.1 vW  8.90; 2.25: crs -12.1 yaw    2.3 vW  7.44; 2.5: crs -14.9 yaw  -43.8 vW  6.88; 3.0: crs -27.3 yaw  -46.6 vW  6.24; last up 4.28 vW 3.485 lim margin
+  A2     balance 3.10    lowest 0.036; 1.5: crs -32.9 yaw  -23.8 vW  8.04; 2.0: crs -16.8 yaw  133.7 vW  8.91; 2.25: crs -20.5 yaw  -70.3 vW  7.49; 2.5: crs -10.3 yaw   26.8 vW  6.88; 3.0: crs  19.7 yaw   84.2 vW  6.54; last up 3.08 vW 6.25 lim margin
+== tw-ride:compress:right
+  braced balance 4.82    lowest 0.025; 1.5: crs  18.9 yaw   73.9 vW  8.47; 2.0: crs  30.3 yaw   36.4 vW  8.45; 2.25: crs  43.7 yaw   70.1 vW  8.19; 2.5: crs  38.9 yaw  -60.5 vW  7.04; 3.0: crs  43.7 yaw   -2.3 vW  6.70; last up 4.80 vW 1.594 lim margin
+  A1     balance 4.82    lowest 0.013; 1.5: crs  18.9 yaw   73.9 vW  8.47; 2.0: crs  30.4 yaw   38.4 vW  8.45; 2.25: crs  43.3 yaw   64.6 vW  8.19; 2.5: crs  37.7 yaw  -63.1 vW  6.96; 3.0: crs  43.5 yaw   -2.0 vW  6.65; last up 4.80 vW 1.565 lim margin
+  dry    balance 4.72    lowest 0.000; 1.5: crs  18.5 yaw   70.3 vW  8.63; 2.0: crs  30.8 yaw   39.6 vW  8.76; 2.25: crs  43.6 yaw   66.6 vW  8.67; 2.5: crs  63.6 yaw   77.9 vW  7.75; 3.0: crs  57.1 yaw  -28.4 vW  6.99; last up 4.70 vW 3.309 lim margin
+  A2     balance 4.23    lowest 0.000; 1.5: crs  18.5 yaw   70.3 vW  8.63; 2.0: crs  30.8 yaw   40.1 vW  8.76; 2.25: crs  42.2 yaw   56.1 vW  8.64; 2.5: crs  63.9 yaw   94.6 vW  8.01; 3.0: crs  60.9 yaw  -41.7 vW  6.66; last up 4.22 vW 4.785 lim margin

@@ -223,9 +223,56 @@ So two lines are a fall at speed on one wave that swings hard after the release 
 board turns on again after the window (3), and three are reserve dips on rides whose fate does not change (4–6). **No Snap or
 tall ride has a regression line** (3.8i's 13 Snap lines are gone, by construction and by the rows).
 
-### 5.2 A2 (`hipsRelease` + `deckHollow=dry`)
+### 5.2 A2 (`hipsRelease` + `deckHollow=dry`): dry's report, with the switch on the deep turns
 
-*Pending: running at 19:33.*
+- **Composition:** the 147 rides that are not Compress or Crouch steer rides are identical in every field to 3.8j's dry
+  report (`out/pred-check-hrdry.out`); of the 80 deep steer rides, 54 have dry's fate and fall time.
+- **Groups (line 4), A2 against braced:** test wave catch 10 / 11, ride 13 / 13, Medium 16 / 16, **Big 47 / 52** (tall 10 / 13,
+  Compress 8 / 9, Crouch 6 / 6, Snap 22 / 23). **Line 4 met.** Lasting 5 s: Big 60 against 53, test wave catch 3 against 2,
+  Medium 7 against 6. On the deep steer rides of Big, against dry: balance falls 14 against 16, lasting 34 against 32.
+- **Line 3 missed by three rides:** `big:s3:w6:compress:right` (2.47 s), `big:s3:w13:crouch:left` (2.78) and `:right` (2.72).
+- **The report's verdict:** "Exit 1", **26 regression lines** (dry alone 22), 61 improvement lines, 8 other changes.
+- **Against the old normal:** line 3 misses by braced's own two his-way rides (`med:s1:w6:hisway`, `med:s2:w11:hisway`; dry
+  keeps `big:s3:w6:none:left`), line 4 on Medium 16 against 14 (braced's own); Big 47 against 77; 16 regression lines
+  (`out/full-hrdry-vsold.out`).
+
+**The 26 regression lines, each explained** (`out/full-hrdry-vsbraced.out`, `out/full-dry-vsbraced.out`, `out/tw-a2.out`,
+`out/trace-b1-s3w6cr.out`):
+
+1. **Twelve are dry's own, on rides the switch never touches** (tall, Snap, straight and his way; identical in every field to
+   3.8j's dry report, and the same lines there): `big:s1:w6:none:left`, `big:s3:w6:none:right`, `med:s2:w11:none:left`,
+   `:right`, `med:s3:w6:none:right`, `big:s1:w9:snap:right`, `big:s3:w7:snap:right` (the faster board reaching its fall
+   sooner, 3.8j §5 group 2), `big:s3:w13:snap:left`, `:right` (the dry deck's roll at the 1 s turn's release, 3.8j group 1),
+   `tw-ride:none:straight`, `tw-ride:compress:straight`, `tw-ride:hisway` (the test wave's faster board, 3.8j group 3). **These
+   are A2's only Snap and tall lines.**
+2. **Eight are dry's lines on deep turns that the switch leaves standing** (the same ride and the same line in dry's report,
+   the numbers within 0.1 s or 0.04 of reserve): `big:s2:w10:compress:left` (2.62 s, dry's 2.62) and `:crouch:left` (2.63,
+   dry 2.62), `big:s3:w13:compress:right` (2.97, dry 2.88), `big:s3:w13:crouch:left` (2.78, dry 2.77) and `:right` (2.72, dry
+   2.72), `tw-catch:compress:right` (3.52, dry 3.62, A1 3.65), and two reserve lines on wave falls in every arm
+   (`big:s2:w12:crouch:right` 0.017, dry 0.025; `big:s2:w16:crouch:right` 0.039, dry 0). The dry deck's roll at the 1 s
+   turn's release (3.8j's group 1) is not tamed by the hips letting go: s3 w13 and s2 w10 still go over 0.6–0.8 s after the
+   release.
+3. **Six are new with the switch on dry** (five rides; dry has no line on them):
+   - `big:s3:w6:compress:right`, lost (2.47 s) and its reserve (0 against 0.395). It lasts with braced, A1 and dry. On the 1 s
+     bench at 7 m/s, with the hips let go the dry board comes back off its rail faster and further (roll +6° to +8° at tS
+     2.30–2.35, where dry alone stays at −1° to +1°) while the body lags (bank −0.2° to −3.9°); when the window ends the
+     balance takes the twist back at its −100 N·m limit, then swings to +84 to +100 N·m, and he goes over at 2.47 s (the reserve
+     at 0 from tS 2.40). A1 on braced reaches only +4.8° and recovers.
+   - `tw-catch:crouch:left`, 2.25 s against 3.43 s (dry 3.88, A1 3.40): with the dry deck the tuck's board is whipping round at
+     the release (yaw +139°/s at tS 2.0, −153°/s at 2.25, in dry too); dry rides through it, A2 goes over in it at 2.25 s at
+     6.6 m/s.
+   - `tw-catch:compress:left`, 3.40 against 3.67 (dry 3.57, A1 3.45): it falls in all four arms; each change alone moves it
+     0.1–0.2 s sooner, together 0.27 s.
+   - `tw-ride:crouch:left`, 3.10 against 3.57 (dry 4.30, A1 3.42): as A1's test-wave ride in §5.1, after the window the board
+     swings back (yaw −70°/s at tS 2.25) and then turns on toward the steer at up to 84°/s; with dry's speed it goes over at
+     6.3 m/s.
+   - `tw-ride:compress:right`, 4.23 against 4.82 (dry 4.72, A1 4.82): with dry the board turns on further after the release (64°
+     by tS 2.5 against braced's 39°), with the switch faster still (yaw 95°/s at 2.5), and goes over at 4.8 m/s, 0.5 s before
+     dry's slow-end fall at 3.3 m/s.
+
+So of A2's 26 lines, 20 are dry's (12 on rides the switch never touches, 8 on deep turns it does not change), and 6 are the
+switch on the dry board: the board, faster and drier, comes back or turns on harder after the window, when the balance takes
+the twist back.
 
 ## 6. The controls
 
@@ -291,7 +338,7 @@ tall ride has a regression line** (3.8i's 13 Snap lines are gone, by constructio
 | A2 b2 | deep falls after REL 16–21; run-on −4° to −1°; vS +0.3 to +1.0, within ±0.2 of A3's | 19; **−4.90°**; +0.65 (A3 +0.64) | the run-on just past its range; the rest held |
 | A2 m8 | = A3 exactly | 12,801 of 12,801 rows | held |
 | A2 full report | Big 46–51, no group worse (70 %); 12–28 regression lines | *pending* | |
-| Sensitivity | 0.2 s: falls 7–9, line 2 −1.5° to 0°; 0.4 s: 6–9, −3.5° to −1°; monotone (70 %) | *pending* | |
+| Sensitivity | 0.2 s: falls 7–9, line 2 −1.5° to 0°; 0.4 s: 6–9, −3.5° to −1°; the heading cut monotone in the window (70 %) | 0.2 s: 7, −1.02°; 0.4 s: 6, −1.68°; 0.3 s cuts most (−1.88°; b2 −3.52° against −1.06° and −2.86°) | the ranges held; **monotone refuted** |
 
 ## 10. The edits How the Surfer Moves needs (for the coordinator; the page lives on `claude/ride-everything`)
 

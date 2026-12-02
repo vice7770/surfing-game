@@ -1,0 +1,150 @@
+227 rides against /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/hips-release/docs/research/stability/baseline-full.json (227 rides, build &cueLater=on&plantFloor=6&legTwist=braced)
+  tw-catch: balance 10 / 11; wave 0 / 0; whitewater 0 / 0; lasted 3 / 2
+  tw-ride: balance 13 / 13; wave 0 / 0; whitewater 0 / 0; lasted 0 / 0
+  med: balance 16 / 16; wave 14 / 14; whitewater 2 / 3; lasted 7 / 6
+  big: balance 47 / 52; wave 54 / 54; whitewater 1 / 3; lasted 60 / 53
+    big none steer: balance 10 / 13
+    big compress steer: balance 8 / 9
+    big crouch steer: balance 6 / 6
+    big snap steer: balance 22 / 23
+line 3 (baseline lasting rides lost): 3
+  big:s3:w6:compress:right: lasted 5 s in the baseline, now falls at +2.47 s (balance)
+  big:s3:w13:crouch:left: lasted 5 s in the baseline, now falls at +2.78 s (balance)
+  big:s3:w13:crouch:right: lasted 5 s in the baseline, now falls at +2.72 s (balance)
+regressions: 26
+  big:s1:w6:none:left: falls sooner, +4.52 s against +4.78 s (balance)
+  big:s1:w9:snap:right: falls sooner, +3.07 s against +3.65 s (balance)
+  big:s2:w10:crouch:left: falls sooner, +2.63 s against +3.70 s (balance)
+  big:s2:w10:compress:left: falls sooner, +2.62 s against +3.77 s (balance)
+  big:s2:w12:crouch:right: lowest reserve 0.017, baseline 0.129
+  big:s2:w16:crouch:right: lowest reserve 0.039, baseline 0.193
+  big:s3:w6:none:right: falls sooner, +2.45 s against +2.82 s (balance)
+  big:s3:w6:compress:right: lasted 5 s in the baseline, now falls at +2.47 s (balance)
+  big:s3:w6:compress:right: lowest reserve 0.000, baseline 0.395
+  big:s3:w7:snap:right: falls sooner, +3.32 s against +4.35 s (balance)
+  big:s3:w13:crouch:left: lasted 5 s in the baseline, now falls at +2.78 s (balance)
+  big:s3:w13:crouch:right: lasted 5 s in the baseline, now falls at +2.72 s (balance)
+  big:s3:w13:compress:right: falls sooner, +2.97 s against +4.57 s (balance)
+  big:s3:w13:snap:left: falls sooner, +2.37 s against +4.10 s (balance)
+  big:s3:w13:snap:right: falls sooner, +2.75 s against +4.30 s (balance)
+  med:s2:w11:none:left: falls sooner, +3.32 s against +3.75 s (balance)
+  med:s2:w11:none:right: falls sooner, +3.25 s against +4.02 s (balance)
+  med:s3:w6:none:right: falls sooner, +3.25 s against +4.77 s (balance)
+  tw-catch:crouch:left: falls sooner, +2.25 s against +3.43 s (balance)
+  tw-catch:compress:left: falls sooner, +3.40 s against +3.67 s (balance)
+  tw-catch:compress:right: falls sooner, +3.52 s against +4.28 s (balance)
+  tw-ride:none:straight: falls sooner, +2.18 s against +2.57 s (balance)
+  tw-ride:crouch:left: falls sooner, +3.10 s against +3.57 s (balance)
+  tw-ride:compress:straight: falls sooner, +2.02 s against +2.57 s (balance)
+  tw-ride:compress:right: falls sooner, +4.23 s against +4.82 s (balance)
+  tw-ride:hisway: falls sooner, +2.02 s against +2.57 s (balance)
+improvements: 61
+  big:s1:w6:none:right: falls later, +4.95 s against +4.65 s
+  big:s1:w6:compress:left: lowest reserve 0.321, baseline 0.049
+  big:s1:w6:snap:right: falls later, +3.70 s against +3.30 s
+  big:s1:w9:none:right: falls later, +2.82 s against +2.30 s
+  big:s1:w9:crouch:left: fell at +2.22 s in the baseline, now lasts 5 s
+  big:s1:w9:crouch:right: fell at +2.25 s in the baseline, now lasts 5 s
+  big:s1:w9:compress:left: fell at +2.23 s in the baseline, now lasts 5 s
+  big:s1:w11:none:left: lowest reserve 0.243, baseline 0.000
+  big:s1:w11:none:left: fell at +4.87 s in the baseline, now lasts 5 s
+  big:s1:w11:none:right: lowest reserve 0.241, baseline 0.000
+  big:s1:w11:none:right: fell at +4.85 s in the baseline, now lasts 5 s
+  big:s1:w11:snap:left: falls later, +4.55 s against +3.78 s
+  big:s1:w11:snap:right: falls later, +4.17 s against +3.68 s
+  big:s1:w13:compress:left: falls later, +1.83 s against +1.43 s
+  big:s1:w13:compress:right: falls later, +2.37 s against +1.48 s
+  big:s2:w6:none:left: lowest reserve 0.221, baseline 0.000
+  big:s2:w6:snap:left: fell at +4.43 s in the baseline, now lasts 5 s
+  big:s2:w6:snap:right: lowest reserve 0.174, baseline 0.000
+  big:s2:w6:snap:right: fell at +4.08 s in the baseline, now lasts 5 s
+  big:s2:w10:none:right: falls later, +2.80 s against +2.52 s
+  big:s2:w10:snap:right: falls later, +4.05 s against +2.77 s
+  big:s2:w12:crouch:left: lowest reserve 0.126, baseline 0.000
+  big:s2:w15:snap:right: lowest reserve 0.136, baseline 0.018
+  big:s2:w16:hisway: falls later, +4.43 s against +3.87 s
+  big:s2:w16:none:left: falls later, +3.98 s against +3.42 s
+  big:s2:w16:none:right: falls later, +3.87 s against +3.60 s
+  big:s2:w16:crouch:left: falls later, +4.62 s against +3.52 s
+  big:s2:w16:crouch:right: falls later, +4.22 s against +3.42 s
+  big:s2:w16:compress:left: falls later, +4.22 s against +3.28 s
+  big:s2:w16:compress:right: falls later, +4.05 s against +3.67 s
+  big:s3:w3:none:left: fell at +3.43 s in the baseline, now lasts 5 s
+  big:s3:w3:none:right: falls later, +3.88 s against +2.98 s
+  big:s3:w3:snap:left: falls later, +3.72 s against +2.92 s
+  big:s3:w6:none:left: fell at +2.82 s in the baseline, now lasts 5 s
+  big:s3:w6:none:right: lowest reserve 0.146, baseline 0.000
+  big:s3:w6:compress:left: lowest reserve 0.199, baseline 0.000
+  big:s3:w6:compress:left: fell at +2.55 s in the baseline, now lasts 5 s
+  big:s3:w6:snap:left: falls later, +3.32 s against +2.83 s
+  big:s3:w7:snap:left: falls later, +4.55 s against +3.38 s
+  big:s3:w9:snap:left: falls later, +4.25 s against +3.55 s
+  med:s1:w10:hisway: lowest reserve 0.361, baseline 0.130
+  med:s1:w10:none:left: falls later, +4.70 s against +3.97 s
+  med:s1:w10:none:right: falls later, +4.88 s against +4.42 s
+  med:s2:w1:hisway: falls later, +3.75 s against +3.40 s
+  med:s2:w1:none:left: falls later, +3.18 s against +2.87 s
+  med:s2:w1:none:right: falls later, +3.28 s against +2.63 s
+  med:s2:w2:hisway: lowest reserve 0.313, baseline 0.034
+  med:s2:w2:none:left: fell at +3.90 s in the baseline, now lasts 5 s
+  med:s2:w5:hisway: falls later, +3.17 s against +2.33 s
+  med:s2:w6:hisway: lowest reserve 0.215, baseline 0.000
+  med:s2:w6:none:left: falls later, +4.62 s against +1.93 s
+  med:s2:w6:none:right: falls later, +3.35 s against +2.93 s
+  med:s3:w5:none:right: falls later, +3.40 s against +2.63 s
+  med:s3:w6:none:left: falls later, +3.77 s against +3.15 s
+  med:s3:w12:none:left: falls later, +4.90 s against +4.28 s
+  tw-catch:none:straight: fell at +4.67 s in the baseline, now lasts 5 s
+  tw-catch:crouch:right: falls later, +3.40 s against +3.12 s
+  tw-ride:none:right: falls later, +3.52 s against +2.42 s
+  tw-ride:crouch:right: lowest reserve 0.138, baseline 0.000
+  tw-ride:crouch:right: falls later, +4.70 s against +2.35 s
+  tw-ride:snap:left: lowest reserve 0.127, baseline 0.000
+other changes: 8
+  big:s1:w8:hisway: falls sooner, +1.27 s against +1.53 s (wave)
+  big:s2:w5:none:left: falls sooner, +2.02 s against +2.32 s (wave)
+  big:s2:w5:none:right: falls sooner, +2.02 s against +2.32 s (wave)
+  big:s2:w12:crouch:right: falls sooner, +3.18 s against +3.47 s (wave)
+  big:s2:w12:compress:right: falls sooner, +3.25 s against +3.63 s (wave)
+  big:s2:w12:snap:left: falls sooner, +2.33 s against +2.72 s (wave)
+  big:s3:w3:snap:right: cause whitewater -> balance
+  med:s2:w6:none:left: cause whitewater -> balance
+
+against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38j/full-dry/rides.jsonl: 190 of 227 rides the same in stood, fell, fellAt, cause and lowest
+  big:s1:w13:compress:right: wave 2.3667 / other wave 2.45
+  big:s1:w5:compress:left: balance 2.1667 / other balance 2.1667
+  big:s1:w5:compress:right: balance 2.15 / other balance 2.1667
+  big:s1:w6:compress:left: lasts / other lasts
+  big:s1:w6:compress:right: balance 4.8 / other balance 4.7833
+  big:s1:w6:crouch:right: balance 4.7667 / other balance 4.7667
+  big:s1:w9:compress:left: lasts / other balance 2.2167
+  big:s1:w9:compress:right: balance 2.1833 / other balance 2.1167
+  big:s1:w9:crouch:left: lasts / other balance 2.2833
+  big:s1:w9:crouch:right: lasts / other balance 2.2667
+  big:s2:w10:compress:right: balance 2.6 / other balance 3.0667
+  big:s2:w10:crouch:left: balance 2.6333 / other balance 2.6167
+  big:s2:w12:compress:left: wave 2.6333 / other wave 2.6667
+  big:s2:w12:compress:right: wave 3.25 / other wave 3.2667
+  big:s2:w12:crouch:left: wave 2.4667 / other wave 2.4667
+  big:s2:w12:crouch:right: wave 3.1833 / other wave 3.2167
+  big:s2:w16:compress:left: wave 4.2167 / other wave 4.2
+  big:s2:w16:compress:right: wave 4.05 / other wave 4
+  big:s2:w16:crouch:left: wave 4.6167 / other wave 4.35
+  big:s2:w16:crouch:right: wave 4.2167 / other wave 4.1
+  big:s2:w6:compress:right: lasts / other lasts
+  big:s3:w13:compress:left: lasts / other lasts
+  big:s3:w13:compress:right: balance 2.9667 / other balance 2.8833
+  big:s3:w13:crouch:left: balance 2.7833 / other balance 2.7667
+  big:s3:w3:compress:left: lasts / other lasts
+  big:s3:w3:compress:right: lasts / other lasts
+  big:s3:w6:compress:left: lasts / other lasts
+  big:s3:w6:compress:right: balance 2.4667 / other lasts
+  big:s3:w7:compress:left: lasts / other lasts
+  big:s3:w7:compress:right: lasts / other lasts
+  tw-catch:compress:left: balance 3.4 / other balance 3.5667
+  tw-catch:compress:right: balance 3.5167 / other balance 3.6167
+  tw-catch:crouch:left: balance 2.25 / other balance 3.8833
+  tw-catch:crouch:right: balance 3.4 / other balance 3.9333
+  tw-ride:compress:right: balance 4.2333 / other balance 4.7167
+  tw-ride:crouch:left: balance 3.1 / other balance 4.3
+  tw-ride:crouch:right: balance 4.7 / other balance 4.7333
