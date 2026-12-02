@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 22:27 UTC (the surfer track): his rule 13; 3.8n dispatched beside 3.8m.**
+  - **His ruling (about 22:24 UTC):** "Yes, on its own", to "Should the surfer sink into each turn on his own when you
+    steer?". It is recorded as rule 13 in the handoff (`3df2a9d1`) and answers Ruling C's open question: the dip fires
+    automatically at turn entry. Ruling C's held Compress, rule 10's stick, rule 2's physics and rule 12's low way out stay.
+  - **3.8n is running** (`claude/turn-dip`, brief `2a8b13bf`, from `426bdc0e`, 3.8m's base; Opus at high effort):
+    - Up to three dip designs behind `?turnDip`: D1 is 3.8d's port; D2 is the clip's dip (the held stance deepened at the
+      steer's onset, a short low, a designed return); D3 is a justified variant.
+    - The legs' own motors move the dip.
+    - b1, b2, m8 and the full report; the dip's timeline against video read 31; rule 9 against braced.
+    - At most 4 processes of its own.
+  - **3.8m is still running** (at most 6 processes). Together the two stay under 7 machine-wide.
+  - **Still put to him:** whether the dry legs become normal.
+  - **Records:** How the Surfer Moves version 38 (`caa4e51b`).
 - **Status, 2026-12-02, about 21:39 UTC (the surfer track): 3.8m's advisor answered; the build dispatched.**
   - **The advisor's answer** (knowledge base `19b3ad42`; checked by me):
     - The game under-wets a tilted board's bottom. The wetting should shrink as the roll grows (Zhao & Faltinsen).
