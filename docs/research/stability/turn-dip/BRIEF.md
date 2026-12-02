@@ -1,6 +1,6 @@
 # 3.8n brief: the surfer sinks into each turn on his own (rule 13)
 
-*The coordinator (Claude Opus 5.5), surfer track, 2026-12-02, about 22:30 UTC, under rule 8 and his rule 13. Builder: Opus at
+*The coordinator (Claude Opus 5.5), surfer track, 2026-12-02, about 22:26 UTC, under rule 8 and his rule 13. Builder: Opus at
 high effort (an implementation with open causes). Branch `claude/turn-dip`, from `claude/pitch-ledger` `426bdc0e`, the same base
 as 3.8m (`claude/rail-wet`), so the two can be combined later.*
 
