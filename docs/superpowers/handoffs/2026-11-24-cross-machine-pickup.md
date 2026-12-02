@@ -33,6 +33,13 @@
     - **The film tool:** the dev recorder's filming patch is committed there as a dev feature (`4619499b`).
     - **Not merged:** no merge into main without his word.
   - **Records:** the onboarding on `claude/thrown-lip` `1ed7cac0`; the consult and check `0ca9d978`; the brief `7a2ba2a0`.
+- **Status, 2026-12-02, about 13:44 UTC (the surfer track): his feel-ride servers stopped, at his request.**
+  - **His words:** "kill this ones im not irding". Ports 5184 (`claude/lower-stance`, the braced legs) and 5185
+    (`claude/agile-compress`, D1) are stopped, their `npm run dev` wrappers too; both ports are free. Nothing serves his feel
+    rides now. To serve one again: `npm run dev -- --port <port> --strictPort` in that worktree, or `preview_start`.
+  - **He kept the limit of 8 game processes** ("Keep the limit at 8"), after seeing all 7 running were in use (3.8i 5,
+    3.8j 2).
+  - **Running:** 3.8i (its full report) and 3.8j (its full report).
 - **Status, 2026-12-02, about 11:27 UTC (the surfer track): the braced baseline has landed.**
   - **`claude/braced-baseline` `d5331fba`:** the stability report's default build is `&cueLater=on&plantFloor=6&legTwist=braced`.
     The new `baseline-full.json` is 227 of 227 rides identical on every field to 3.8a's braced full report, and
