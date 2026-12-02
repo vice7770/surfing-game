@@ -4,6 +4,20 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 09:39 UTC (the surfer track): "braced is normal"; the baseline is moving.**
+  - **His ruling (about 09:35 UTC):** "Yes, braced is normal." Recorded under rule 9 in the handoff (`3d8216a2`): "today"
+    in rule 9's lines 2–4 now means his address with `&legTwist=braced`. Line 1's bar is unchanged. The code default is
+    unchanged; his address carries the switch.
+  - **The baseline is moving** on `claude/braced-baseline` (`638ff522`, from `claude/after-turn` `fa4e516e`): the report's
+    default build is `&cueLater=on&plantFloor=6&legTwist=braced`, and the old baseline is kept as
+    `baseline-*-2026-11-25.json`. A fresh full and quick run with `--update-baseline` started at about 09:37 UTC (2
+    processes; rows in `<new scratch>/braced-baseline/`). I check it against 3.8a's braced full report before committing.
+    The next surfer round starts from it.
+  - **Rule 9 re-read against braced** (consult log `6f1ecb09`): 3.8d's M, 3.8e's E-M and 3.8g's A-H all miss lines 3 and
+    4 (A-H: 6 of braced's 61 lasting rides lost, Big 53 against 52). Nothing that failed passes now.
+  - **3.8i's builder** was told to read against braced first, with the old normal beside it.
+  - **Still his:** the dry hollow for the standing legs.
+  - **How the Surfer Moves** gets "braced is normal" once the baseline lands.
 - **Status, 2026-12-02, about 09:33 UTC (the surfer track): his ruling on the long turn; 3.8i running.**
   - **His ruling (about 09:29 UTC):** the surfer should stay up after a long full turn into the flat bottom of the wave
     ("Yes, he should"). It is recorded under rule 5 in the handoff (`cd5a956a`). Rule 5's scope stands: Compress 100 %,
