@@ -4,7 +4,7 @@
 `09213553`. Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (19:39–19:40 UTC, before any Canyon row). A measurement
 round: nothing changes in the game by default, nothing is served.*
 
-> **Status (21:1x UTC):** done; measured only. The game's board is not nose-higher than a real one upright at 6–13 m/s:
+> **Status (21:10 UTC):** done; measured only. The game's board is not nose-higher than a real one upright at 6–13 m/s:
 > its feet load the stance middle and the hull's law at that load puts the trim inside the physical band. It runs 1–2°
 > above the band when rolled hard and loaded after a turn (the game's geometric wetting of a rolled bottom) and 1–2.5°
 > above below about 5 m/s (the buoyancy's slab cap under the deck). Nothing changes in the game by default.
@@ -24,8 +24,8 @@ check at 0.35 m before its answer gave the same: 4.7° against 3.3° at 10 m/s; 
 
 ## 2. The instrument
 
-The roll ledger's sibling about the board's lateral axis, in three parts. Off by default; the default game pays one
-branch per substep; with it on the ride is the same to the bit (§7).
+The roll ledger's sibling about the board's lateral axis, in three parts. Off by default; the default game pays a flag
+check at each booking site (one per hull patch in the patch loop); with it on the ride is the same to the bit (§7).
 
 - **The board-alone moments** (`BoardBody.pitch`, commit `6ce4b66b`): N·m, the step's mean, about the board's own lateral
   axis through its centre of mass (the world vector −board x), **positive lifting the nose**. The water's entries are
@@ -307,7 +307,7 @@ take-offs differed and are read as indications only. The glide is clean (the rid
 | C3. The closure (the pair attribution against the solve) | max 1.7 × 10⁻¹⁴ rad/s over every substep of every bench (§3); the unit test asserts < 10⁻⁹ |
 | C4. The probe's rows against the earlier rounds', f, o, w, b, row for row on their fields | b1 braced = 3.8h `b1` and 3.8j: 141,556 of 141,556; b2 braced = 3.8h `bl` and 3.8j: 138,578 of 138,578; b1 `dry` 143,664, b2 `dry` 142,766 of 3.8j's; m8 braced 12,305 and `dry` 12,801 of 3.8j's: **all equal** (`out/samerows-big.out`, `out/samerows-m8.out`) |
 | C5. `tsc -b`; the gain lock and the touched suites by path | clean; 9 suites 103 / 103 (`pitchLedger`, `bankLedger`, `rollLedger`, `yawLedgerClosed`, the gain lock `stabilityGains`, `BoardBody`, `hullForces`, `deckHollow`, `RideSession`; `out/vitest-2.out`), and 6 suites 69 / 69 after amendment W1s (`out/vitest-3.out`) |
-| C6. The switch-off quick report against the braced baseline (the knobs are in `src`) | on `5647819c`: Exit 0, 0 regressions, 0 improvements, **26 of 26 ride lines identical in every field to `baseline-quick.json`** (20:13–20:37 UTC, `out/quick-off-lines.out`, `out/report-quick-off.md`); on `a1d3a9a8` (after W1s): <<QUICK2>> |
+| C6. The switch-off quick report against the braced baseline (the knobs are in `src`) | on `5647819c`: Exit 0, 0 regressions, 0 improvements, **26 of 26 ride lines identical in every field to `baseline-quick.json`** (20:13–20:37 UTC, `out/quick-off-lines.out`, `out/report-quick-off.md`); on `a1d3a9a8` (after W1s): Exit 0, 0 regressions, 0 improvements, **26 of 26 identical in every field** (20:49–21:10 UTC, `out/quick-off2-lines.out`, `out/report-quick-off2.md`). The later commits change only comments and docs in `src` |
 
 ## 8. Prior attempts and what is new
 

@@ -1,3 +1,7 @@
 20:41:26 start w1s s1 big variants='b2=@2,6;b1=@1,5' env='KNOBS=buoyColumn=0.55' pid 11694 (machine-wide 5)
 20:41:29 start w1s s2 big variants='b2=@2,6;b1=@1,5' env='KNOBS=buoyColumn=0.55' pid 11702 (machine-wide 6)
 20:41:32 start w1s s3 big variants='b2=@2,6;b1=@1,5' env='KNOBS=buoyColumn=0.55' pid 11713 (machine-wide 7)
+20:59:55 end w1s s1 exit 0
+21:01:56 end w1s s3 exit 0
+21:02:06 end w1s s2 exit 0
+21:02:16 all done

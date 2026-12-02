@@ -418,8 +418,8 @@ export class BoardBody implements BoardContactBody {
    * (`wettedLength`, m) and the wetted span's ends, the pressure-weighted local attack of the wetted bottom (deg: each
    * patch's own flow angle into its own face, `asin(v_rel·n/|v_rel|)`), and the rider's centre of mass and stance point.
    *
-   * Only filled while `pitchLedger` is on, so the default game pays one branch per substep and nothing else; read by
-   * nothing in the game (`pitchLedger.test.ts`).
+   * Only filled while `pitchLedger` is on, so the default game pays a flag check at each booking site (one per patch in
+   * the hull loop) and nothing else; read by nothing in the game (`pitchLedger.test.ts`).
    */
   static pitchLedger = false;
   readonly pitch = {
