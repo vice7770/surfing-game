@@ -4,6 +4,18 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Nothing is merged, and there are no PRs.
+- **Status, 2026-12-02, about 00:20 UTC (the surfer track).**
+  - **He went to bed at about 00:15 UTC** and asked whether any decision was needed. I said no. His four open rulings
+    wait for the morning (the ankle by height, the 0.25 s reading, braced as a default, the damping's size).
+  - **3.8f is running beside 3.8e: the slow end with the braced legs (a measurement, no `src` change).**
+    - The brief is `claude/slow-end` `ed4762c1`, from `a5f71279`, in `.claude/worktrees/slow-end`. Opus runs it at
+      high effort, on at most 2 processes. The consult-log entry is `42865191`.
+    - **Why:** braced loses `med:s1:w6:hisway` and `med:s2:w11:hisway` (today lasts them with a reserve of 0.000) and
+      tips `big:s3:w6:none:left`. That costs every braced design rule 9's lines 3 and 4.
+    - **What it measures:** braced under the null floor's nudges against today; the damping's size (`?legTwistDamp`);
+      a trace. Each ride gets a verdict, "real" or "edge".
+    - Its raw rows go in `<new scratch>/38f/`.
+  - **3.8e is still running** (`claude/roll-edge`).
 - **Status, 2026-12-02, about 00:15 UTC (the wave track): the thrown lip is stopped, his call.**
   - **The advisor's join addendum** (`claude/thrown-lip` `853524c7`) found no design within rules 2 and 11. Our sea's face is a gentle
     bore that runs ahead of the case's steep face, by metres at some stations. A drawing held to the case lets the sea fill the tube's
