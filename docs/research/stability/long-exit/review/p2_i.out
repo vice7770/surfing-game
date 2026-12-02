@@ -1,0 +1,19 @@
+s1w11 compress:left: 800 planned rides in 2 search(es), 0 last | best score 558.3 lasts False fellAt 5.583333333337777 heading at the release 53.509000000000015
+s1w6 compress:left: 800 planned rides in 1 search(es), 0 last | best score 336.8 lasts False fellAt 3.3666666666664753 heading at the release 70.45299999999997
+s1w6 compress:right: 800 planned rides in 1 search(es), 0 last | best score 551.7 lasts False fellAt 5.516666666666353 heading at the release 60.04599999999999
+s2w6 compress:left: 800 planned rides in 2 search(es), 0 last | best score 568.3 lasts False fellAt 5.68333333333301 heading at the release 44.89499999999998
+s3w6 compress:right: 800 planned rides in 2 search(es), 607 last | best score 4000.0 lasts True fellAt None heading at the release 4.550999999999931
+s3w7 compress:right: 800 planned rides in 2 search(es), 411 last | best score 4000.0 lasts True fellAt None heading at the release 27.007000000000062
+replays (fresh sea):
+   replay-s1w11.jsonl {'script': 'compress:left', 'lasts': False, 'fellAt': 4.71666666667042, 'cause': 'balance', 'hash': 'edaa583411ee5b3391d54e6203d84d2335a6f6cc'}
+   replay-s1w11.jsonl {'script': 'compress:left', 'lasts': False, 'fellAt': 5.583333333337777, 'cause': 'lost board', 'hash': 'a55f3dd3cd4553bc0274fe489dce6d6a3eb30a25'}
+   replay-s1w6.jsonl {'script': 'compress:left', 'lasts': False, 'fellAt': 3.3666666666664753, 'cause': 'balance', 'hash': 'd2ca5ab2d9630c60f63dde6a25ed333aa0813fce'}
+   replay-s1w6.jsonl {'script': 'compress:right', 'lasts': False, 'fellAt': 3.8833333333331126, 'cause': 'balance', 'hash': '96c378b938bb6b02d8347341e6bed735899d369e'}
+   replay-s1w6.jsonl {'script': 'compress:left', 'lasts': False, 'fellAt': 3.3666666666664753, 'cause': 'balance', 'hash': '7985a8621160e607322342f57bf85a611f65f39d'}
+   replay-s1w6.jsonl {'script': 'compress:right', 'lasts': False, 'fellAt': 5.516666666666353, 'cause': 'lost board', 'hash': '22e6b7ca67c486301d09ad8a9836ad9428ab22b2'}
+   replay-s2w6.jsonl {'script': 'compress:left', 'lasts': False, 'fellAt': 5.3166666666663644, 'cause': 'lost board', 'hash': '21112539cc6a395d1ccd89b1b6e66bd26afba7d4'}
+   replay-s2w6.jsonl {'script': 'compress:left', 'lasts': False, 'fellAt': 5.68333333333301, 'cause': 'balance', 'hash': '7171fa8855ca14da1be28d506fefee49d92d7f10'}
+   replay-s3w6.jsonl {'script': 'compress:right', 'lasts': False, 'fellAt': 3.71666666666799, 'cause': 'balance', 'hash': 'b191601de10ab7e93f364645b2eb2fe9bf70d62d'}
+   replay-s3w6.jsonl {'script': 'compress:right', 'lasts': True, 'fellAt': None, 'cause': None, 'hash': '771d4571a1235c46b38158d082410c9ac12a48ec'}
+   replay-s3w7.jsonl {'script': 'compress:right', 'lasts': False, 'fellAt': 4.983333333332865, 'cause': 'balance', 'hash': 'be35514675e463786f8e78d2ef7559efa7a2b1a5'}
+   replay-s3w7.jsonl {'script': 'compress:right', 'lasts': True, 'fellAt': None, 'cause': None, 'hash': '22cf9f215302985ea2e0f261174ed1f95f172790'}

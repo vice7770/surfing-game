@@ -484,3 +484,53 @@ upright before 4 m/s (E-hollow, E-twist-hold), the board's crawl took him over a
   <scratch>/38i/p2`; `python3 -I tools/shapes.py <scratch>/38i/p2`; `python3 -I tools/full4.py <scratch>/38i/full-twdrop
   <old scratch>/38a/full-on ../baseline-full.json`.
 
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, 14:02–14:10 UTC. Every number here is from my own readers
+(`review/`) on the builder's raw rows (`<scratch>/38i/`) and 3.8h's `bl`. Canyon Big seeds 1–3, his address with the braced
+legs, 3.8h's 2 s bench (the release REL at tS 3.0); vS the `o` row's speed through the water; headings in the world frame,
+toward the steer.*
+
+### 15.1 What I reproduced
+
+- **The controls** (`r38i.py`): the knobs at identity (`id`, `idc`) equal `bl` on every f, o and w row (103,965 of 103,965)
+  and every label (162 of 162). Every exit arm equals `bl` before the release (73,744 of 73,744 rows). The hollow arm
+  differs from the stand, as it should.
+- **Part 1, every cell of the table** (§4): the falls after the release by stance (`bl` 11/10/11; E-twist-drop 9/10/11;
+  E-hollow 12/9/12), C-slow and X-slow (6 and 6 for `bl`; 6–7 on every arm), the lean at the 4 m/s entry, vS at REL + 0.5 and
+  the run-on, paired with `bl`.
+- **Part 2** (`p2_i.out`, from the search's own ride rows): 800 planned rides per case. 607 and 411 last on
+  `s3:w6:compress:right` and `s3:w7:compress:right` (heading at the release 4.6° and 27.0°). None of the 3,200 lasts on the
+  four cases that had turned 44.9–70.5° by the release. The fresh replays: the two exits last, and the four best plans fall
+  (balance, or the board lost at 5.3–5.7 s).
+- **E-twist-drop's full report** (`rule9_i.out`), against the braced baseline: test wave 11 and 12, Medium 15, Big 50
+  (braced 11, 13, 16, 52), so line 4 is met; none of braced's 61 lasting rides is lost; Big Compress 7 against 9; 20
+  regression lines by the report's rule, 13 of them Snap turns.
+- **The code:** the exit knobs and the planned-turn hook's time base are probe-only, identity by default, read by no
+  address. The builder's own `tsc -b`, the ten touched suites (101 of 101) and `SurfZoneSimulation.test.ts` (107 of 107 in
+  113 min) stand. I did not rerun them.
+
+### 15.2 Readings
+
+1. **The answer holds.** The way out after a long turn does not decide the slow end. Even arms that bring him nearly upright
+   at 4 m/s (E-twist-hold: 5.7° in Compress) still fall: the board keeps slowing on the flat foot, to 0.5–3.9 m/s, and the pair
+   rolls over 0.4–1.3 s later. This refines 3.8h's entry table: an upright entry helps only where the board gets its speed back,
+   as on the 1 s turn.
+2. **The search draws a line at how far the board has turned.** Exits exist only where the board had turned little by the
+   release (4.6° and 27°). None exists from 45–70°. That is the long turn's own heading: the turn itself, not the way out,
+   puts the board where it will stall.
+3. **E-twist-drop is worth a second look as its own design.** It saves two Compress falls at speed on the 2 s turn and two on
+   the 1 s full report, loses no lasting ride, and leaves the turn while the stick is held unchanged. But it also acts on
+   Snap turns, which then fall sooner (13 regressions). A version for Compress and Crouch only, with rule 9's lines 1 and 2
+   read on the 1 s bench, did not run.
+4. **"Centred" meant trimming back.** After a long turn his weight already sits about 4 cm ahead of the feet's middle. So the
+   board's nose-high running (the advisor's 3.8h §2) is not his weight's place: it is the hull's own pitch balance. That
+   points the advisor's "measure the pitch ledger first" at the hull.
+
+### 15.3 Verdict
+
+- **No arm passes, and nothing is served.** The slow end after a long turn is the board crawling at the flat foot, not the
+  way out of the turn.
+- **What is left:** keep the board fast there (3.8j's dry legs, the hull's pitch balance, his route), or a balance that holds a
+  crawling board. The second meets the old open call in the handoff (step ten, 2026-11-17): a real shortboard sinks under a
+  standing rider below about 3 m/s, so carrying him there is a game-design choice, not physics. That call is his.
