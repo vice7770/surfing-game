@@ -1,0 +1,288 @@
+== runs/b1 REL 2.0; arms braced, hr, hrdry, dry; rides braced 162, hr 162, hrdry 162, dry 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting), and the straight rides:
+  braced : none 0/13; 12; 2; 9 of 36 | compress 0/9; 12; 0; 15 of 36 | crouch 0/6; 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  hr     : none 0/13; 12; 2; 9 of 36 | compress 0/7; 12; 0; 17 of 36 | crouch 0/6; 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  hrdry  : none 0/10; 12; 1; 13 of 36 | compress 0/8; 12; 0; 16 of 36 | crouch 0/6; 12; 0; 18 of 36 | straight: balance 3, lasting 33 of 54
+  dry    : none 0/10; 12; 1; 13 of 36 | compress 0/8; 12; 0; 16 of 36 | crouch 0/8; 12; 0; 16 of 36 | straight: balance 3, lasting 33 of 54
+
+-- hr against braced
+  line 3 on the bench (rides lasting with braced that fall): 0
+  rides braced loses that last: 2: big:s3:w13:compress:right (balance 4.57), big:s3:w6:compress:left (balance 2.55)
+  rides whose fate or fall time differs (15):
+    big:s1:w6:crouch:right: braced balance 4.78 / hr balance 4.65
+    big:s1:w9:compress:left: braced balance 2.23 / hr balance 2.15
+    big:s1:w9:crouch:left: braced balance 2.22 / hr balance 2.27
+    big:s1:w9:crouch:right: braced balance 2.25 / hr balance 2.58
+    big:s2:w10:compress:left: braced balance 3.77 / hr balance 2.70
+    big:s2:w10:compress:right: braced balance 2.70 / hr balance 2.67
+    big:s2:w10:crouch:left: braced balance 3.70 / hr balance 3.40
+    big:s2:w12:compress:left: braced wave 2.40 / hr wave 2.37
+    big:s2:w12:compress:right: braced wave 3.63 / hr wave 3.62
+    big:s2:w12:crouch:right: braced wave 3.47 / hr wave 3.62
+    big:s2:w16:compress:left: braced wave 3.28 / hr wave 3.33
+    big:s2:w16:compress:right: braced wave 3.67 / hr wave 3.80
+    big:s2:w16:crouch:right: braced wave 3.42 / hr wave 3.43
+    big:s3:w13:compress:right: braced balance 4.57 / hr lasts
+    big:s3:w6:compress:left: braced balance 2.55 / hr lasts
+  none:
+    H by tS 2.0 +0.00 (n 28, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 16, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    vS at tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) m/s
+    vS at tS 3.5 +0.00 (n 14, up 0, down 0, mean +0.00) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 496 frames; elsewhere 0 of 6560
+  compress:
+    H by tS 2.0 +0.00 (n 28, up 15, down 4, mean +0.01) deg
+    H by tS 2.5 -1.88 (n 23, up 2, down 21, mean -2.60) deg
+    H by tS 3.0 -0.40 (n 20, up 8, down 12, mean -0.81) deg
+    the run-on H(REL+0.5)-H(REL) -1.89 (n 23, up 2, down 21, mean -2.61) deg
+    vS at tS 2.5 +0.00 (n 23, up 12, down 11, mean +0.03) m/s
+    vS at tS 3.5 -0.00 (n 19, up 9, down 10, mean -0.02) m/s
+    the switch on (hR): in the 18 frames from the release 456 of 474 frames; elsewhere 20 of 7257
+  crouch:
+    H by tS 2.0 +0.00 (n 28, up 15, down 4, mean +0.01) deg
+    H by tS 2.5 -1.03 (n 23, up 6, down 17, mean -1.07) deg
+    H by tS 3.0 -0.54 (n 23, up 5, down 18, mean -0.31) deg
+    the run-on H(REL+0.5)-H(REL) -1.03 (n 23, up 6, down 17, mean -1.07) deg
+    vS at tS 2.5 +0.02 (n 23, up 16, down 6, mean +0.04) m/s
+    vS at tS 3.5 +0.00 (n 20, up 12, down 8, mean -0.01) m/s
+    the switch on (hR): in the 18 frames from the release 461 of 480 frames; elsewhere 20 of 7466
+
+-- hrdry against braced
+  line 3 on the bench (rides lasting with braced that fall): 3
+    big:s3:w13:crouch:left: balance 2.78
+    big:s3:w13:crouch:right: balance 2.72
+    big:s3:w6:compress:right: balance 2.47
+  rides braced loses that last: 9: big:s1:w11:none:left (balance 4.87), big:s1:w11:none:right (balance 4.85), big:s1:w9:compress:left (balance 2.23), big:s1:w9:crouch:left (balance 2.22), big:s1:w9:crouch:right (balance 2.25), big:s3:w3:none:left (whitewater 3.43), big:s3:w3:none:straight (whitewater 1.90), big:s3:w6:compress:left (balance 2.55), big:s3:w6:none:left (balance 2.82)
+  rides whose fate or fall time differs (85):
+    big:s1:w11:none:left: braced balance 4.87 / hrdry lasts
+    big:s1:w11:none:right: braced balance 4.85 / hrdry lasts
+    big:s1:w13:compress:left: braced wave 1.43 / hrdry wave 1.83
+    big:s1:w13:compress:right: braced wave 1.48 / hrdry wave 2.37
+    big:s1:w13:compress:straight: braced wave 1.42 / hrdry wave 1.82
+    big:s1:w13:crouch:left: braced wave 1.53 / hrdry wave 1.68
+    big:s1:w13:crouch:right: braced wave 1.57 / hrdry wave 1.77
+    big:s1:w13:crouch:straight: braced wave 1.53 / hrdry wave 1.65
+    big:s1:w13:none:left: braced wave 1.68 / hrdry wave 1.73
+    big:s1:w13:none:right: braced wave 1.68 / hrdry wave 1.73
+    big:s1:w13:none:straight: braced wave 1.68 / hrdry wave 1.73
+    big:s1:w5:compress:left: braced balance 2.25 / hrdry balance 2.17
+    big:s1:w5:compress:right: braced balance 2.23 / hrdry balance 2.15
+    big:s1:w5:crouch:left: braced balance 2.15 / hrdry balance 2.12
+    big:s1:w5:crouch:right: braced balance 2.13 / hrdry balance 2.10
+    big:s1:w5:none:left: braced balance 2.25 / hrdry balance 2.18
+    big:s1:w5:none:right: braced balance 2.27 / hrdry balance 2.22
+    big:s1:w6:compress:right: braced balance 4.68 / hrdry balance 4.80
+    big:s1:w6:compress:straight: braced balance 4.63 / hrdry balance 4.70
+    big:s1:w6:crouch:right: braced balance 4.78 / hrdry balance 4.77
+    big:s1:w6:crouch:straight: braced balance 4.60 / hrdry balance 4.72
+    big:s1:w6:none:left: braced balance 4.78 / hrdry balance 4.52
+    big:s1:w6:none:right: braced balance 4.65 / hrdry balance 4.95
+    big:s1:w6:none:straight: braced balance 4.80 / hrdry balance 4.90
+    big:s1:w8:compress:left: braced wave 1.48 / hrdry wave 1.30
+    big:s1:w8:compress:right: braced wave 1.48 / hrdry wave 1.30
+    big:s1:w8:compress:straight: braced wave 1.48 / hrdry wave 1.30
+    big:s1:w8:crouch:left: braced wave 1.52 / hrdry wave 1.43
+    big:s1:w8:crouch:right: braced wave 1.52 / hrdry wave 1.43
+    big:s1:w8:crouch:straight: braced wave 1.52 / hrdry wave 1.43
+    big:s1:w8:none:left: braced wave 1.48 / hrdry wave 1.47
+    big:s1:w8:none:right: braced wave 1.48 / hrdry wave 1.47
+    big:s1:w8:none:straight: braced wave 1.48 / hrdry wave 1.47
+    big:s1:w9:compress:left: braced balance 2.23 / hrdry lasts
+    big:s1:w9:compress:right: braced balance 2.13 / hrdry balance 2.18
+    big:s1:w9:crouch:left: braced balance 2.22 / hrdry lasts
+    big:s1:w9:crouch:right: braced balance 2.25 / hrdry lasts
+    big:s1:w9:none:right: braced balance 2.30 / hrdry balance 2.82
+    big:s2:w10:compress:left: braced balance 3.77 / hrdry balance 2.62
+    big:s2:w10:compress:right: braced balance 2.70 / hrdry balance 2.60
+    big:s2:w10:crouch:left: braced balance 3.70 / hrdry balance 2.63
+    big:s2:w10:none:left: braced balance 2.57 / hrdry balance 2.68
+    big:s2:w10:none:right: braced balance 2.52 / hrdry balance 2.80
+    big:s2:w12:compress:left: braced wave 2.40 / hrdry wave 2.63
+    big:s2:w12:compress:right: braced wave 3.63 / hrdry wave 3.25
+    big:s2:w12:compress:straight: braced wave 2.20 / hrdry wave 2.22
+    big:s2:w12:crouch:left: braced wave 2.33 / hrdry wave 2.47
+    big:s2:w12:crouch:right: braced wave 3.47 / hrdry wave 3.18
+    big:s2:w12:crouch:straight: braced wave 2.15 / hrdry wave 2.22
+    big:s2:w16:compress:left: braced wave 3.28 / hrdry wave 4.22
+    big:s2:w16:compress:right: braced wave 3.67 / hrdry wave 4.05
+    big:s2:w16:compress:straight: braced wave 3.87 / hrdry wave 4.43
+    big:s2:w16:crouch:left: braced wave 3.52 / hrdry wave 4.62
+    big:s2:w16:crouch:right: braced wave 3.42 / hrdry wave 4.22
+    big:s2:w16:crouch:straight: braced wave 3.65 / hrdry wave 4.20
+    big:s2:w16:none:left: braced wave 3.42 / hrdry wave 3.98
+    big:s2:w16:none:right: braced wave 3.60 / hrdry wave 3.87
+    big:s2:w16:none:straight: braced wave 4.17 / hrdry wave 4.32
+    big:s2:w5:compress:left: braced wave 1.43 / hrdry wave 1.35
+    big:s2:w5:compress:right: braced wave 1.43 / hrdry wave 1.35
+    big:s2:w5:compress:straight: braced wave 1.43 / hrdry wave 1.35
+    big:s2:w5:crouch:left: braced wave 1.48 / hrdry wave 1.57
+    big:s2:w5:crouch:right: braced wave 1.48 / hrdry wave 1.57
+    big:s2:w5:crouch:straight: braced wave 1.48 / hrdry wave 1.57
+    big:s2:w5:none:left: braced wave 2.32 / hrdry wave 2.02
+    big:s2:w5:none:right: braced wave 2.32 / hrdry wave 2.02
+    big:s2:w5:none:straight: braced wave 2.32 / hrdry wave 2.02
+    big:s3:w10:compress:left: braced wave 1.40 / hrdry wave 1.42
+    big:s3:w10:compress:right: braced wave 1.40 / hrdry wave 1.42
+    big:s3:w10:compress:straight: braced wave 1.40 / hrdry wave 1.42
+    big:s3:w10:crouch:left: braced wave 1.43 / hrdry wave 1.55
+    big:s3:w10:crouch:right: braced wave 1.43 / hrdry wave 1.55
+    big:s3:w10:crouch:straight: braced wave 1.43 / hrdry wave 1.55
+    big:s3:w13:compress:right: braced balance 4.57 / hrdry balance 2.97
+    big:s3:w13:crouch:left: braced lasts / hrdry balance 2.78
+    big:s3:w13:crouch:right: braced lasts / hrdry balance 2.72
+    big:s3:w13:none:left: braced balance 2.95 / hrdry balance 2.90
+    big:s3:w13:none:right: braced balance 2.92 / hrdry balance 2.85
+    big:s3:w3:none:left: braced whitewater 3.43 / hrdry lasts
+    big:s3:w3:none:right: braced whitewater 2.98 / hrdry whitewater 3.88
+    big:s3:w3:none:straight: braced whitewater 1.90 / hrdry lasts
+    big:s3:w6:compress:left: braced balance 2.55 / hrdry lasts
+    big:s3:w6:compress:right: braced lasts / hrdry balance 2.47
+    big:s3:w6:none:left: braced balance 2.82 / hrdry lasts
+    big:s3:w6:none:right: braced balance 2.82 / hrdry balance 2.45
+  none:
+    H by tS 2.0 +0.11 (n 28, up 15, down 13, mean +0.09) deg
+    H by tS 2.5 -0.28 (n 22, up 10, down 12, mean -2.16) deg
+    H by tS 3.0 -0.64 (n 16, up 6, down 10, mean -1.85) deg
+    the run-on H(REL+0.5)-H(REL) -0.31 (n 22, up 11, down 11, mean -2.27) deg
+    vS at tS 2.5 +0.28 (n 22, up 21, down 1, mean +0.59) m/s
+    vS at tS 3.5 +0.43 (n 14, up 14, down 0, mean +0.77) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 454 frames; elsewhere 0 of 6941
+  compress:
+    H by tS 2.0 -0.01 (n 28, up 13, down 15, mean -0.04) deg
+    H by tS 2.5 -3.87 (n 22, up 3, down 19, mean -2.78) deg
+    H by tS 3.0 +0.13 (n 18, up 10, down 8, mean -2.12) deg
+    the run-on H(REL+0.5)-H(REL) -2.94 (n 22, up 3, down 19, mean -2.65) deg
+    vS at tS 2.5 +0.27 (n 22, up 22, down 0, mean +0.33) m/s
+    vS at tS 3.5 +0.34 (n 16, up 15, down 1, mean +0.83) m/s
+    the switch on (hR): in the 18 frames from the release 475 of 495 frames; elsewhere 21 of 7232
+  crouch:
+    H by tS 2.0 +0.05 (n 28, up 14, down 14, mean +0.12) deg
+    H by tS 2.5 -1.26 (n 23, up 9, down 14, mean -0.77) deg
+    H by tS 3.0 -0.09 (n 20, up 9, down 11, mean -1.12) deg
+    the run-on H(REL+0.5)-H(REL) -0.68 (n 23, up 11, down 12, mean -0.63) deg
+    vS at tS 2.5 +0.32 (n 23, up 21, down 2, mean +0.31) m/s
+    vS at tS 3.5 +0.26 (n 18, up 18, down 0, mean +0.78) m/s
+    the switch on (hR): in the 18 frames from the release 459 of 479 frames; elsewhere 20 of 7593
+
+-- dry against braced
+  line 3 on the bench (rides lasting with braced that fall): 2
+    big:s3:w13:crouch:left: balance 2.77
+    big:s3:w13:crouch:right: balance 2.72
+  rides braced loses that last: 6: big:s1:w11:none:left (balance 4.87), big:s1:w11:none:right (balance 4.85), big:s3:w3:none:left (whitewater 3.43), big:s3:w3:none:straight (whitewater 1.90), big:s3:w6:compress:left (balance 2.55), big:s3:w6:none:left (balance 2.82)
+  rides whose fate or fall time differs (84):
+    big:s1:w11:none:left: braced balance 4.87 / dry lasts
+    big:s1:w11:none:right: braced balance 4.85 / dry lasts
+    big:s1:w13:compress:left: braced wave 1.43 / dry wave 1.83
+    big:s1:w13:compress:right: braced wave 1.48 / dry wave 2.45
+    big:s1:w13:compress:straight: braced wave 1.42 / dry wave 1.82
+    big:s1:w13:crouch:left: braced wave 1.53 / dry wave 1.68
+    big:s1:w13:crouch:right: braced wave 1.57 / dry wave 1.77
+    big:s1:w13:crouch:straight: braced wave 1.53 / dry wave 1.65
+    big:s1:w13:none:left: braced wave 1.68 / dry wave 1.73
+    big:s1:w13:none:right: braced wave 1.68 / dry wave 1.73
+    big:s1:w13:none:straight: braced wave 1.68 / dry wave 1.73
+    big:s1:w5:compress:left: braced balance 2.25 / dry balance 2.17
+    big:s1:w5:compress:right: braced balance 2.23 / dry balance 2.17
+    big:s1:w5:crouch:left: braced balance 2.15 / dry balance 2.12
+    big:s1:w5:crouch:right: braced balance 2.13 / dry balance 2.10
+    big:s1:w5:none:left: braced balance 2.25 / dry balance 2.18
+    big:s1:w5:none:right: braced balance 2.27 / dry balance 2.22
+    big:s1:w6:compress:right: braced balance 4.68 / dry balance 4.78
+    big:s1:w6:compress:straight: braced balance 4.63 / dry balance 4.70
+    big:s1:w6:crouch:right: braced balance 4.78 / dry balance 4.77
+    big:s1:w6:crouch:straight: braced balance 4.60 / dry balance 4.72
+    big:s1:w6:none:left: braced balance 4.78 / dry balance 4.52
+    big:s1:w6:none:right: braced balance 4.65 / dry balance 4.95
+    big:s1:w6:none:straight: braced balance 4.80 / dry balance 4.90
+    big:s1:w8:compress:left: braced wave 1.48 / dry wave 1.30
+    big:s1:w8:compress:right: braced wave 1.48 / dry wave 1.30
+    big:s1:w8:compress:straight: braced wave 1.48 / dry wave 1.30
+    big:s1:w8:crouch:left: braced wave 1.52 / dry wave 1.43
+    big:s1:w8:crouch:right: braced wave 1.52 / dry wave 1.43
+    big:s1:w8:crouch:straight: braced wave 1.52 / dry wave 1.43
+    big:s1:w8:none:left: braced wave 1.48 / dry wave 1.47
+    big:s1:w8:none:right: braced wave 1.48 / dry wave 1.47
+    big:s1:w8:none:straight: braced wave 1.48 / dry wave 1.47
+    big:s1:w9:compress:left: braced balance 2.23 / dry balance 2.22
+    big:s1:w9:compress:right: braced balance 2.13 / dry balance 2.12
+    big:s1:w9:crouch:left: braced balance 2.22 / dry balance 2.28
+    big:s1:w9:crouch:right: braced balance 2.25 / dry balance 2.27
+    big:s1:w9:none:right: braced balance 2.30 / dry balance 2.82
+    big:s2:w10:compress:left: braced balance 3.77 / dry balance 2.62
+    big:s2:w10:compress:right: braced balance 2.70 / dry balance 3.07
+    big:s2:w10:crouch:left: braced balance 3.70 / dry balance 2.62
+    big:s2:w10:none:left: braced balance 2.57 / dry balance 2.68
+    big:s2:w10:none:right: braced balance 2.52 / dry balance 2.80
+    big:s2:w12:compress:left: braced wave 2.40 / dry wave 2.67
+    big:s2:w12:compress:right: braced wave 3.63 / dry wave 3.27
+    big:s2:w12:compress:straight: braced wave 2.20 / dry wave 2.22
+    big:s2:w12:crouch:left: braced wave 2.33 / dry wave 2.47
+    big:s2:w12:crouch:right: braced wave 3.47 / dry wave 3.22
+    big:s2:w12:crouch:straight: braced wave 2.15 / dry wave 2.22
+    big:s2:w16:compress:left: braced wave 3.28 / dry wave 4.20
+    big:s2:w16:compress:right: braced wave 3.67 / dry wave 4.00
+    big:s2:w16:compress:straight: braced wave 3.87 / dry wave 4.43
+    big:s2:w16:crouch:left: braced wave 3.52 / dry wave 4.35
+    big:s2:w16:crouch:right: braced wave 3.42 / dry wave 4.10
+    big:s2:w16:crouch:straight: braced wave 3.65 / dry wave 4.20
+    big:s2:w16:none:left: braced wave 3.42 / dry wave 3.98
+    big:s2:w16:none:right: braced wave 3.60 / dry wave 3.87
+    big:s2:w16:none:straight: braced wave 4.17 / dry wave 4.32
+    big:s2:w5:compress:left: braced wave 1.43 / dry wave 1.35
+    big:s2:w5:compress:right: braced wave 1.43 / dry wave 1.35
+    big:s2:w5:compress:straight: braced wave 1.43 / dry wave 1.35
+    big:s2:w5:crouch:left: braced wave 1.48 / dry wave 1.57
+    big:s2:w5:crouch:right: braced wave 1.48 / dry wave 1.57
+    big:s2:w5:crouch:straight: braced wave 1.48 / dry wave 1.57
+    big:s2:w5:none:left: braced wave 2.32 / dry wave 2.02
+    big:s2:w5:none:right: braced wave 2.32 / dry wave 2.02
+    big:s2:w5:none:straight: braced wave 2.32 / dry wave 2.02
+    big:s3:w10:compress:left: braced wave 1.40 / dry wave 1.42
+    big:s3:w10:compress:right: braced wave 1.40 / dry wave 1.42
+    big:s3:w10:compress:straight: braced wave 1.40 / dry wave 1.42
+    big:s3:w10:crouch:left: braced wave 1.43 / dry wave 1.55
+    big:s3:w10:crouch:right: braced wave 1.43 / dry wave 1.55
+    big:s3:w10:crouch:straight: braced wave 1.43 / dry wave 1.55
+    big:s3:w13:compress:right: braced balance 4.57 / dry balance 2.88
+    big:s3:w13:crouch:left: braced lasts / dry balance 2.77
+    big:s3:w13:crouch:right: braced lasts / dry balance 2.72
+    big:s3:w13:none:left: braced balance 2.95 / dry balance 2.90
+    big:s3:w13:none:right: braced balance 2.92 / dry balance 2.85
+    big:s3:w3:none:left: braced whitewater 3.43 / dry lasts
+    big:s3:w3:none:right: braced whitewater 2.98 / dry whitewater 3.88
+    big:s3:w3:none:straight: braced whitewater 1.90 / dry lasts
+    big:s3:w6:compress:left: braced balance 2.55 / dry lasts
+    big:s3:w6:none:left: braced balance 2.82 / dry lasts
+    big:s3:w6:none:right: braced balance 2.82 / dry balance 2.45
+  none:
+    H by tS 2.0 +0.11 (n 28, up 15, down 13, mean +0.09) deg
+    H by tS 2.5 -0.28 (n 22, up 10, down 12, mean -2.16) deg
+    H by tS 3.0 -0.64 (n 16, up 6, down 10, mean -1.85) deg
+    the run-on H(REL+0.5)-H(REL) -0.31 (n 22, up 11, down 11, mean -2.27) deg
+    vS at tS 2.5 +0.28 (n 22, up 21, down 1, mean +0.59) m/s
+    vS at tS 3.5 +0.43 (n 14, up 14, down 0, mean +0.77) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 454 frames; elsewhere 0 of 6941
+  compress:
+    H by tS 2.0 -0.02 (n 28, up 13, down 15, mean -0.04) deg
+    H by tS 2.5 +0.09 (n 23, up 12, down 11, mean +0.57) deg
+    H by tS 3.0 +0.17 (n 19, up 11, down 8, mean -1.70) deg
+    the run-on H(REL+0.5)-H(REL) +0.26 (n 23, up 13, down 10, mean +0.76) deg
+    vS at tS 2.5 +0.18 (n 23, up 23, down 0, mean +0.30) m/s
+    vS at tS 3.5 +0.26 (n 17, up 17, down 0, mean +0.82) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 486 frames; elsewhere 0 of 7249
+  crouch:
+    H by tS 2.0 +0.04 (n 28, up 14, down 14, mean +0.11) deg
+    H by tS 2.5 +0.32 (n 23, up 15, down 7, mean +0.45) deg
+    H by tS 3.0 +0.08 (n 20, up 11, down 9, mean -2.10) deg
+    the run-on H(REL+0.5)-H(REL) +0.58 (n 23, up 18, down 5, mean +0.61) deg
+    vS at tS 2.5 +0.34 (n 23, up 22, down 1, mean +0.25) m/s
+    vS at tS 3.5 +0.27 (n 18, up 17, down 0, mean +0.75) m/s
+    the switch on (hR): in the 18 frames from the release 0 of 474 frames; elsewhere 0 of 7246
+
+Rule 9 on this bench (A0 = braced):
+  hr     : line 1 Compress balance falls 7 of 36 (braced 9); line 2 H by tS 2.5 -1.88 (n 23, up 2, down 21, mean -2.60); line 3 on the bench 0 lost
+  hrdry  : line 1 Compress balance falls 8 of 36 (braced 9); line 2 H by tS 2.5 -3.87 (n 22, up 3, down 19, mean -2.78); line 3 on the bench 3 lost
+  dry    : line 1 Compress balance falls 8 of 36 (braced 9); line 2 H by tS 2.5 +0.09 (n 23, up 12, down 11, mean +0.57); line 3 on the bench 2 lost

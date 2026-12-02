@@ -1,0 +1,18 @@
+== b2 braced vs 3.8j braced
+seed 1: run 40328 rows, reference 40328, equal in order on the reference's fields 40328
+seed 2: run 46447 rows, reference 46447, equal in order on the reference's fields 46447
+seed 3: run 51803 rows, reference 51803, equal in order on the reference's fields 51803
+all: 138578 of 138578 rows equal
+162 rides in the run, 162 in the reference, 162 identical in every field
+== b2 dry vs 3.8j dry
+seed 1: run 41429 rows, reference 41429, equal in order on the reference's fields 41429
+seed 2: run 47723 rows, reference 47723, equal in order on the reference's fields 47723
+seed 3: run 53614 rows, reference 53614, equal in order on the reference's fields 53614
+all: 142766 of 142766 rows equal
+162 rides in the run, 162 in the reference, 162 identical in every field
+== b2 braced vs 3.8h bl
+seed 1: run 40328 rows, reference 40328, equal in order on the reference's fields 40328
+seed 2: run 46447 rows, reference 46447, equal in order on the reference's fields 46447
+seed 3: run 51803 rows, reference 51803, equal in order on the reference's fields 51803
+all: 138578 of 138578 rows equal
+162 rides in the run, 162 in the reference, 162 identical in every field

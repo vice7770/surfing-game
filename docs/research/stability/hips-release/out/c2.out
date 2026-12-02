@@ -1,0 +1,26 @@
+== b2 hr deep turns vs 3.8i twdrop (f,o,w, common fields)
+seed 1: 10911 rows, equal in order on the common fields 10911
+seed 2: 14528 rows, equal in order on the common fields 14528
+seed 3: 16505 rows, equal in order on the common fields 16505
+all: 41944 of 41944 rows equal; fields in one row only (not compared): ['cpT', 'cpZ', 'fHalf', 'fMid', 'fSh', 'hR', 'hT', 'xC', 'xT']; left out: []
+== b2 hr tall and straight rides vs b2 braced (f,o,w,b)
+seed 1: 25688 rows, equal in order on the common fields 25688
+seed 2: 27055 rows, equal in order on the common fields 27055
+seed 3: 31061 rows, equal in order on the common fields 31061
+all: 83804 of 83804 rows equal; fields in one row only (not compared): []; left out: ['hT']
+== b2 hrdry tall and straight rides vs b2 dry (f,o,w,b)
+seed 1: 25845 rows, equal in order on the common fields 25845
+seed 2: 27279 rows, equal in order on the common fields 27279
+seed 3: 32624 rows, equal in order on the common fields 32624
+all: 85748 of 85748 rows equal; fields in one row only (not compared): []; left out: ['hT']
+== b1 hr tall and straight rides vs b1 braced
+seed 1: 25380 rows, equal in order on the common fields 25380
+seed 2: 25493 rows, equal in order on the common fields 25493
+seed 3: 28412 rows, equal in order on the common fields 28412
+all: 79285 of 79285 rows equal; fields in one row only (not compared): []; left out: ['hT']
+== b1 hrdry tall and straight rides vs b1 dry
+seed 1: 25710 rows, equal in order on the common fields 25710
+seed 2: 25897 rows, equal in order on the common fields 25897
+seed 3: 30197 rows, equal in order on the common fields 30197
+all: 81804 of 81804 rows equal; fields in one row only (not compared): []; left out: ['hT']
+== b2 hr deep turns before the release vs braced: see bench.py's H by REL
