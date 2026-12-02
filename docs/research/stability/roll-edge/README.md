@@ -80,7 +80,7 @@ the yaw rate (deg/s); H since tS 1.0 (deg). `tools/chain.py`; `out/E-M-chain.out
 | 2.10 | −8.8 (58.1; 67.1) | −5.2 | −3.3 (31.0; 36.7) | −0.1 | −0.9 | +1.0 | 0.0 | −0.2 | −0.1 |
 | 2.20 | −8.2 | −11.3 | −10.5 (30.1; 45.4) | −13.4 (71.6; 88.0) | −8.7 | −0.6 | 0.0 | −0.4 | −0.4 |
 | 2.30 | −0.4 | −14.0 | −14.1 | −18.8 | −7.0 | −5.5 | 0.0 | −0.4 | −1.6 |
-| rides | 24–30 (of 30) | | | | | | 13–17 (of 19) | | |
+| rides up in both | 28 at tS 1.7, 24 at 2.0, 12 at 2.3 (of 30 acted on) | | | | | | 17 at 1.7, 15 at 2.0, 9 at 2.3 (of 19) | | |
 
 - **The cut acts at once on the lean sent and not on the board for about 0.25 s.** With H's lean the cut is −13° by tS
   1.9; the body's bank falls behind from about 1.95 and the board's roll from 2.0, and the roll is 10° lower only by tS
@@ -285,7 +285,7 @@ against braced-long and M-long. Outputs `out/E-H-keep-long-*.out`.*
 | E-M-keep against E-M to tS 1.99 | 36,569 of 36,569 rows equal |
 | The online pin | `main.ts` carries `rollEdge: undefined` beside `leanMetres` and `turnDip` |
 | The switch-off full report (`--mode full --jobs 3`, the bundles from `a59150a8`'s src) | the report's "Exit 0", 0 regressions, 0 improvements; **227 of 227 ride lines identical to `baseline-full.json` in every field**, and its 26 test-wave rides **26 of 26 identical to `baseline-quick.json`** (`tools/same.py`, `out/same-off.out`); 00:40–01:27 UTC, 46.9 min |
-| The switch-off quick report (`--mode quick --jobs 2`, the bundles from the final code) | (running) |
+| The switch-off quick report (`--mode quick --jobs 2`, the bundles from the final code, `rep2/`) | the report's "Exit 0", 0 regressions, 0 improvements; **26 of 26 ride lines identical to `baseline-quick.json`** in every field (`out/same-quick-off.out`); 01:36–02:00 UTC, 23.4 min |
 | The Canyon byte check (`scripts/m1-cpu-bench.ts`, prelude `?canyonWaves=true`, `--spot canyon --steps 3600`, a fresh state, built from the final code) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: **at the reference** (01:34–01:40 UTC; `byte-check.txt`) |
 | Every arm's build | every run's `built` row printed `rollEdge` asked and built as requested |
 
@@ -394,6 +394,9 @@ stick is held, would change that state by the release. It acts 0.1–0.3 s befor
 - **The bench probes of E-M, E-H, E-braced, E-M-low, E-tall and the full reports' ride bundle were built from `a59150a8`'s
   src, before `keep`**; `keep` adds lines that run only with `rollEdge=keep`, and E-M-keep's rows equal E-M's to tS 1.99.
   The switch-off quick report and the byte check were built from the final code.
+- **The quick report was run once, on the final code with the switch off** (26 of 26 identical), not after each change;
+  between changes the controls (`ctl-braced`, `ctl-M`, E-M-keep against E-M) and the unit tests stood in. The chosen arm's
+  26 test-wave rides are read in its full report (§5).
 - **How the Surfer Moves is not edited here** (§10 lists the edits).
 - **The water-physics advisor was not consulted**: no question about the water came up.
 
