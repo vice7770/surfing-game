@@ -4,7 +4,7 @@
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
-- **Status, 2026-12-02, about 19:32 UTC (the surfer track): his ruling "Yes, it counts"; 3.8k's switch dropped.**
+- **Status, 2026-12-02, about 19:31 UTC (the surfer track): his ruling "Yes, it counts"; 3.8k's switch dropped.**
   - **His ruling (about 19:30 UTC):** the board's turn after he lets go of the stick (the run-on) counts as turn in rule 9's
     second line. The line stays as written: the heading by tS 2.5. It is recorded under rule 9 in the handoff
     (`49c26ebd`).
