@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
-- **Status, 2026-12-02, about 20:58 UTC (the surfer track): the dry legs served for his feel ride; 3.8k reviewed and dropped.**
+- **Status, 2026-12-02, about 20:57 UTC (the surfer track): the dry legs served for his feel ride; 3.8k reviewed and dropped.**
   - **Served for his feel ride** (his question, about 20:44 UTC, relayed by the orchestration session: "anything to test
     and play?"). Port 5193 runs `claude/dry-legs` `09213553` (dev server `breakline-dry-legs`). It does not pass rule 9
     (line 3: two Crouch rides on one Big wave fall), so it is for feel; his ride decides whether it becomes normal (rule 12).
