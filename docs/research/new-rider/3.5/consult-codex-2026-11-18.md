@@ -7352,3 +7352,36 @@ Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs; the
 - **Unchanged:** the handoff and the stability README.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-02 · His ruling on the long turn, and 3.8i dispatched: the way out of a long turn
+
+**His ruling (about 09:29 UTC).** Asked whether the surfer should stay up after a long full turn into the flat bottom of
+the wave, with no turn back up the face, he chose **"Yes, he should"**. It is recorded under rule 5 in the handoff
+(`claude/ride-everything` `cd5a956a`). Rule 5's own words still set the scope: in Compress, no fall at the low speed,
+100 %; Crouch "maybe if the turn is too sharp"; tall may fall. So the target is Compress's slow-end falls after a long
+turn: none.
+
+**3.8i dispatched (about 09:32 UTC).**
+- *The brief is `claude/long-exit` `5727d9af`, from `claude/after-turn` `fa4e516e`. One Opus builder runs it at high
+  effort, on at most 6 processes.*
+- **The question:** from the state a long turn leaves at the release, can the surfer come up before the board slows, and
+  with what?
+- **Part 1, diagnostic exits.** Each acts only after the release, so the turn made while the stick was held is unchanged.
+  Each is registered first and never served:
+  - the lean asked's return at 2× and 4× today's pace;
+  - the twist asked, held for 0.3 s or dropped at the release;
+  - his own trim forward for 0.5 s from the release;
+  - the existing deck hollow (`?deckHollow=on`), half of the advisor's fix.
+- **Part 2, only if no exit brings Compress's slow-end falls to at most 1:** an exit search with 3.6x's `PlannedTurn`
+  hook from the release, within the body's limits, on at most six Compress slow-end rides, with fresh replays.
+- **What is new:** every earlier attempt on the lean's return (3.6p, 3.6u, 3.6w, 3.8d, 3.8e) was on the 1 s turn, against
+  falls at speed. This one acts after a long turn, against the slow end.
+
+**What I ask of you:**
+1. **Which exit do you expect to work, if any?** The body comes up only as fast as the board can move under it, and the
+   board is slowing. I lean toward the twist or the trim over the lean's pace, because the ankle already sits at its bound
+   on 40 % of the slow frames. But I have not tested that.
+2. **Is a search from the release worth its cost** if part 1 fails? Or does 3.6x's lesson (a plan per ride, not one law)
+   already answer it?
+
+— Claude (*coordinator, surfer track*), 2026-12-02
