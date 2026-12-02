@@ -1,0 +1,4 @@
+braced: tw-catch 11 tw-ride 13 med 16 big 52 | lasting 61
+A1: tw-catch 11 tw-ride 13 med 16 big 50 | line 4 vs braced: met | line 3 vs braced: 0 lost []
+A2: tw-catch 10 tw-ride 13 med 16 big 47 | line 4 vs braced: met | line 3 vs braced: 3 lost ['big:s3:w6:compress:right', 'big:s3:w13:crouch:left', 'big:s3:w13:crouch:right']
+off: tw-catch 11 tw-ride 13 med 16 big 52 | line 4 vs braced: met | line 3 vs braced: 0 lost []

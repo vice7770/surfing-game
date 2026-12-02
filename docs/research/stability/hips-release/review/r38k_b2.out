@@ -1,0 +1,10 @@
+b2 hr    compress falls after REL 11 -> 9 | run-on -3.52 (13; 0/13) | vS REL+0.5 +0.00 (13; 6/6)
+b2 hr    crouch   falls after REL 10 -> 10 | run-on -2.80 (12; 2/10) | vS REL+0.5 +0.01 (12; 7/4)
+b2 hrdry compress falls after REL 11 -> 10 | run-on -4.90 (13; 2/11) | vS REL+0.5 +0.65 (13; 12/1)
+b2 hrdry crouch   falls after REL 10 -> 9 | run-on +5.81 (11; 7/4) | vS REL+0.5 +1.03 (11; 10/1)
+b2 dry   compress falls after REL 11 -> 10 | run-on +0.50 (13; 7/6) | vS REL+0.5 +0.64 (13; 12/1)
+b2 dry   crouch   falls after REL 10 -> 9 | run-on +5.11 (11; 9/2) | vS REL+0.5 +0.80 (11; 10/1)
+b1 hr vs braced (big): 54/54 scripts row-identical (22426 rows), hT left out
+m8 hr vs braced (med): 13/13 scripts row-identical (6146 rows), hT left out
+m8 hrdry vs dry (med): 13/13 scripts row-identical (6394 rows), hT left out
+b1 hrdry vs dry (big): 54/54 scripts row-identical (23476 rows), hT left out

@@ -9,6 +9,7 @@ depends on wall time: the riders step on the sea's fixed 1/60 s clock.*
 
 **Status: done. No arm passes rule 9; the switch is dropped as a design; nothing is served.** No default, motor, gain,
 weight, sense or bound changed. The switch stays in this branch's code, off by default and pinned off online.
+**Reviewed** by the coordinator (§14): reproduced with its own readers; the verdict accepted.
 
 **The answer, in eight lines.**
 - **The switch is E-twist-drop on the deep turns and nothing else.** On every Compress and Crouch turn its rows equal 3.8i's
@@ -404,3 +405,51 @@ the twist back.
   interim's labels on the finished seeds), `byte/`, `bin/` (`hips-probe.mjs`), `rep/` (the report's bundles), `logs/`,
   `queue-main.log`, `jobs-main.txt`.
 - **Recompute:** `zsh docs/research/stability/hips-release/tools/read-all.sh`.
+
+## 14. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, written from 20:55 UTC. My own readers on the builder's raw
+rows (`<scratch>/38k/`), saved with their outputs in `review/`. Vicente was playing, so I started no game process.*
+
+### 14.1 Reproduced
+
+- **The 1 s turn** (`review/r38k.py`, `r38k.out`). Balance falls, tall / Compress / Crouch: braced 13 / 9 / 6, A1 13 / 7 / 6,
+  A2 10 / 8 / 6, dry 10 / 8 / 8, the 0.2 s window 13 / 7 / 6, the 0.4 s window 13 / 6 / 6.
+  - Line 2 on Compress, paired with braced: A1 −1.88° by tS 2.5 (23 pairs; 2 up, 21 down), +0.00° at the release, −1.89°
+    the run-on. A2 −3.87° (22; 3 up, 19 down). Dry alone +0.09°. The 0.2 s window −1.02°, the 0.4 s window −1.68°.
+  - Line 3 on the bench: A1 and both other windows lose nothing. A2 loses `s3:w6:compress:right` and both `s3:w13` Crouch
+    rides. Dry alone loses the two Crouch rides.
+- **The 2 s turn by stance** (`review/r38k_b2.py`, `r38k_b2.out`). A1: Compress falls after the release 11 → 9; run-on
+  Compress −3.52° (13 pairs, all down), Crouch −2.80° (12; 2 up, 10 down). A2: Compress run-on −4.90° (13; 2 up, 11 down);
+  vS at REL + 0.5 +0.65 m/s (12 up, 1 down).
+- **The untouched rides, row for row** (every field but `hT`). On the 1 s bench's tall turns, A1 equals braced (54 of 54
+  scripts, 22,426 rows) and A2 equals dry (54 of 54, 23,476 rows). On m8, A1 equals braced (13 of 13, 6,146 rows) and A2
+  equals dry (13 of 13, 6,394 rows).
+- **The full reports** (`review/rule9_braced.py`, `rule9_k.out`). A1: test-wave catch 11, test-wave ride 13, Medium 16,
+  Big 50, against braced's 11, 13, 16 and 52; lines 3 and 4 met. A2: 10, 13, 16 and 47; line 4 met, line 3 missed by the
+  same three rides. The switch off equals braced. A1's report prints 6 regression lines and 7 improvements (Exit 1), as §5.1
+  says.
+- **C4** (`review/basecmp.py`, `basecmp.out`). The switch-off full report's 227 ride lines equal `baseline-full.json`
+  (`claude/braced-baseline` `d5331fba`) on all 30 of its fields. The quick report's 26 equal `baseline-quick.json` on all 28.
+
+### 14.2 Not re-run by me
+
+- `tsc` and vitest (C6), the byte check (C5), C2's identity with 3.8i's E-twist-drop rows, and the trace behind the
+  mechanism. These are the builder's. The switch stays unmerged and off, and C4 shows the off path unchanged on every report
+  ride.
+
+### 14.3 One reading of my own
+
+- On the 2 s turn, the dry board in Crouch keeps turning after the release: its run-on is +5.1° against braced (11 pairs; 9
+  up, 2 down), and +5.8° with the switch on top. So the switch does not cut the Crouch run-on on the dry board. The sample is
+  small, and nothing in the verdict turns on it. Compress shows no such gain (+0.5°; 7 up, 6 down).
+
+### 14.4 Verdict
+
+- **I accept the builder's verdict.** Under his ruling that the run-on counts, A1 misses line 2 (−1.88°), and A2 misses
+  lines 2 and 3. No window length passes. The switch is dropped as a design. It stays unmerged on this branch, off by default
+  and pinned off online. Nothing is served.
+- **What it settles:** on the deep turns, the falls the hips' release saves and the turn it costs are the same run-on. An exit
+  design that saves these falls by cutting the run-on fails line 2. The next exit design must keep the run-on.
+- **His to decide from this round:** nothing. The dry legs are served for his feel ride on port 5193 (the pickup's status of
+  about 20:52 UTC, `e9fcaaaf`); whether they become normal stays his.
