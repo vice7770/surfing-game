@@ -6218,9 +6218,18 @@ export class AttachedRider {
       const hip = hipTorque !== 0 ? board.pitchOf(-h * hipTorque * t.x, -h * hipTorque * t.y, -h * hipTorque * t.z) : 0;
       const up = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
       const normal = contact.x * up.x + contact.y * up.y + contact.z * up.z;
-      const ahead = this.scratch2.set(0, 0, 1).applyQuaternion(board.orientation);
+      const ahead = this.localScratch.set(0, 0, 1).applyQuaternion(board.orientation);
       const shear = -(contact.x * ahead.x + contact.y * ahead.y + contact.z * ahead.z);
-      board.bookPitchRider(feet, hip, normal, shear, this.contact.centreOfPressure.z, board.alongOf(this.position), this.base.z, h, !this.feasible);
+      // The weight line along the effective gravity, −(J/h + water)/m, from the centre of mass to the deck.
+      const along = board.alongOf(this.position);
+      const height = board.heightOf(this.position) - deckHeight(this.shape, along);
+      const gx = -(contact.x / h + this.waterForce.x);
+      const gy = -(contact.y / h + this.waterForce.y);
+      const gz = -(contact.z / h + this.waterForce.z);
+      const gUp = gx * up.x + gy * up.y + gz * up.z;
+      const gAhead = gx * ahead.x + gy * ahead.y + gz * ahead.z;
+      const line = gUp < 0 ? along + (height * gAhead) / -gUp : Number.NaN;
+      board.bookPitchRider(feet, hip, normal, shear, this.contact.centreOfPressure.z, along, this.base.z, Number.isFinite(line) ? line : along, h, !this.feasible);
     }
     this.stepImpulse.add(contact);
     // The new surfer: the body's own push through the feet (the soles' sense), for the pitch reference's slow trim.

@@ -435,6 +435,12 @@ export class BoardBody implements BoardContactBody {
     feet: 0, feetAt: 0, shear: 0,
     /** The rider's centre of mass and stance point along the board (m), the step's mean while standing. */
     body: 0, base: 0, standing: 0,
+    /**
+     * The body's weight line along the effective gravity (g less the body's acceleration, `−(J/h + water)/m`), from the
+     * centre of mass down to the deck, where it meets it (m from the tail, load-weighted as `feetAt`); `body` is the
+     * same centre of mass along the deck's normal (the advisor's two datums, README §2).
+     */
+    line: 0,
     /** Wetted bottom area (m²), the strip wetted length (m) and the wetted span's aft and fore ends (m). */
     wetArea: 0, wetLength: 0, wetAft: 0, wetFore: 0,
     /** The pressure-weighted local attack of the wetted bottom (deg). */
@@ -1237,6 +1243,12 @@ export class BoardBody implements BoardContactBody {
     return -(tx * this.rotation[0] + ty * this.rotation[3] + tz * this.rotation[6]);
   }
 
+  /** Step 3.8l: a world point's height in the board frame, its y (m), read-only. */
+  heightOf(world: Readonly<Vec>): number {
+    const r = this.rotation;
+    return (world.x - this.position.x) * r[1] + (world.y - this.position.y) * r[4] + (world.z - this.position.z) * r[7] + this.shape.centerOfMass.y;
+  }
+
   /** Step 3.8l: a world point's place along the board, the board frame's z (m), read-only (`toLocal`'s z without its scratch). */
   alongOf(world: Readonly<Vec>): number {
     const r = this.rotation;
@@ -1283,7 +1295,7 @@ export class BoardBody implements BoardContactBody {
    * the feet's normal and shear impulses (N·s along the board's up and forward) with the centre of pressure, the body's
    * centre of mass and the stance point, each along the board in the board frame (z, m). Read-only.
    */
-  bookPitchRider(feet: number, hip: number, normal: number, shear: number, cop: number, body: number, base: number, h: number, apart: boolean): void {
+  bookPitchRider(feet: number, hip: number, normal: number, shear: number, cop: number, body: number, base: number, line: number, h: number, apart: boolean): void {
     this.pitch.feet += feet;
     this.pitch.hip += hip;
     const sums = this.pitchSums;
@@ -1293,6 +1305,7 @@ export class BoardBody implements BoardContactBody {
     sums[7] += h * (body - this.tailZ);
     sums[8] += h * (base - this.tailZ);
     sums[9] += h;
+    sums[17] += normal * (line - this.tailZ);
     if (apart) this.pitchCentres.apart += 1;
   }
 
@@ -1315,6 +1328,7 @@ export class BoardBody implements BoardContactBody {
     c.body = ratio(s[7], s[9]);
     c.base = ratio(s[8], s[9]);
     c.standing = s[9] * inverseDt;
+    c.line = ratio(s[17], s[4]);
     c.wetArea = s[10] * inverseDt;
     c.wetLength = s[11] * inverseDt;
     c.wetAft = ratio(s[12], s[16]);
