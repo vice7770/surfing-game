@@ -1,0 +1,78 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38m/runs/m8: REL 2, hold 8, H by 2.5; arms A0 (13 labels, 13 stood with o rows), A1 (13 labels, 13 stood with o rows), A2 (13 labels, 13 stood with o rows), A3 (13 labels, 13 stood with o rows)
+
+Falls (balance, within the hold; the report's labels), by stance; stood rides:
+  A0: hisway 6 of 13 (after REL on turns 0; other causes 7; lasted 0)
+  A1: hisway 6 of 13 (after REL on turns 0; other causes 7; lasted 0)
+  A2: hisway 6 of 13 (after REL on turns 0; other causes 7; lasted 0)
+  A3: hisway 7 of 13 (after REL on turns 0; other causes 6; lasted 0)
+
+Rule 9 line 3 (lasts in A0, falls in the arm; every script):
+  A1: balance 0, any cause 0 of 0: 
+      and the other way (falls in A0, lasts in A1): 0: 
+  A2: balance 0, any cause 0 of 0: 
+      and the other way (falls in A0, lasts in A2): 0: 
+  A3: balance 0, any cause 0 of 0: 
+      and the other way (falls in A0, lasts in A3): 0: 
+
+H by tS 2.5 (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 
+
+the run-on, REL -> REL + 0.5 (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 
+
+the run-on, REL -> REL + 1.0 (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 
+
+H from tS 1.0 to REL + 1.0 (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 
+
+vS at REL + 0.5 (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 
+
+vS at REL + 1.5 (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 
+
+The lean (deg, toward the steer; pooled frames of rides stood in both arms; medians): body bank | rail | the lean the turn holds atan(vS psi'/g)
+  steer tS 1.0 -> REL:
+    A0: 
+    A1: 
+    A2: 
+    A3: 
+  REL -> REL + 0.5:
+    A0: 
+    A1: 
+    A2: 
+    A3: 
+
+His way (m8): balance falls by 5 s and by 8 s, and vS at tS 3, 5 and 8 (paired with A0):
+  A0: 13 stood; balance falls by 5 s 2, by 8 s 6; lasted 8 s 0
+  A1: 13 stood; balance falls by 5 s 2, by 8 s 6; lasted 8 s 0
+  A2: 13 stood; balance falls by 5 s 1, by 8 s 6; lasted 8 s 0
+  A3: 13 stood; balance falls by 5 s 1, by 8 s 7; lasted 8 s 0
+
+vS at tS 3.0, his way (arm - A0; median, pairs, up/down):
+  A1: hisway +0.00 (9; 5/4); all +0.00 (9)
+  A2: hisway +0.02 (9; 7/2); all +0.02 (9)
+  A3: hisway +0.56 (9; 9/0); all +0.56 (9)
+
+vS at tS 5.0, his way (arm - A0; median, pairs, up/down):
+  A1: hisway +0.07 (5; 4/1); all +0.07 (5)
+  A2: hisway +0.13 (6; 5/1); all +0.13 (6)
+  A3: hisway +1.27 (6; 6/0); all +1.27 (6)
+
+vS at tS 8.0, his way (arm - A0; median, pairs, up/down):
+  A1: 
+  A2: 
+  A3: 

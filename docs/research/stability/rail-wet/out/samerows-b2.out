@@ -1,0 +1,4 @@
+seed 1: run 40328 rows, reference 40328, equal in order on the reference's fields 40328
+seed 2: run 46447 rows, reference 46447, equal in order on the reference's fields 46447
+seed 3: run 51803 rows, reference 51803, equal in order on the reference's fields 51803
+all: 138578 of 138578 rows equal

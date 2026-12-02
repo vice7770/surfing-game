@@ -1,0 +1,68 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38m/runs/b1: REL 2, hold 5, H by 2.5; arms A0 (162 labels, 162 stood with o rows), A1 (162 labels, 162 stood with o rows), A2 (162 labels, 162 stood with o rows), A3 (162 labels, 162 stood with o rows)
+
+Falls (balance, within the hold; the report's labels), by stance; stood rides:
+  A0: compress 10 of 54 (after REL on turns 9; other causes 18; lasted 26); crouch 7 of 54 (after REL on turns 6; other causes 18; lasted 29); none 14 of 54 (after REL on turns 13; other causes 21; lasted 19)
+  A1: compress 12 of 54 (after REL on turns 11; other causes 19; lasted 23); crouch 14 of 54 (after REL on turns 13; other causes 19; lasted 21); none 14 of 54 (after REL on turns 13; other causes 21; lasted 19)
+  A2: compress 16 of 54 (after REL on turns 15; other causes 18; lasted 20); crouch 16 of 54 (after REL on turns 15; other causes 19; lasted 19); none 23 of 54 (after REL on turns 22; other causes 21; lasted 10)
+  A3: compress 16 of 54 (after REL on turns 15; other causes 18; lasted 20); crouch 16 of 54 (after REL on turns 15; other causes 18; lasted 20); none 22 of 54 (after REL on turns 22; other causes 20; lasted 12)
+
+Rule 9 line 1 (balance falls on the Compress turns):
+  A0: 9 of 36
+  A1: 11 of 36
+  A2: 15 of 36
+  A3: 15 of 36
+
+Rule 9 line 3 (lasts in A0, falls in the arm; every script):
+  A1: balance 11, any cause 13 of 74: s1:w6:compress:left@4.40(balance), s1:w11:compress:left@4.82(balance), s1:w6:crouch:left@3.65(balance), s1:w11:crouch:left@4.42(balance), s1:w11:crouch:right@4.65(balance), s2:w6:crouch:left@3.83(balance), s2:w10:crouch:right@2.80(balance), s2:w6:none:left@3.77(balance), s3:w3:compress:left@4.72(whitewater), s3:w13:compress:left@2.58(balance), s3:w3:crouch:left@4.43(whitewater), s3:w13:crouch:left@2.37(balance), s3:w13:crouch:right@2.38(balance)
+      and the other way (falls in A0, lasts in A1): 2: s1:w9:none:right, s3:w6:compress:left
+  A2: balance 25, any cause 26 of 74: s1:w6:compress:left@2.88(balance), s1:w11:compress:left@2.52(balance), s1:w11:compress:right@2.55(balance), s1:w6:crouch:left@2.45(balance), s1:w11:crouch:left@2.23(balance), s1:w11:crouch:right@2.23(balance), s1:w9:none:left@2.18(balance), s2:w6:compress:left@3.87(balance), s2:w6:compress:right@4.12(balance), s2:w6:crouch:left@3.10(balance), s2:w6:crouch:right@3.52(balance), s2:w10:crouch:right@2.15(balance), s2:w6:none:left@2.77(balance), s2:w15:none:left@3.07(balance), s2:w6:none:right@2.87(balance), s2:w15:none:right@2.93(balance), s3:w9:compress:left@3.55(balance), s3:w13:compress:left@2.33(balance), s3:w3:crouch:left@4.52(whitewater), s3:w9:crouch:left@4.22(balance), s3:w13:crouch:left@2.23(balance), s3:w13:crouch:right@2.22(balance), s3:w7:none:left@3.22(balance), s3:w9:none:left@2.75(balance), s3:w7:none:right@3.18(balance), s3:w9:none:right@3.08(balance)
+      and the other way (falls in A0, lasts in A2): 1: s3:w6:compress:left
+  A3: balance 25, any cause 25 of 74: s1:w6:compress:left@2.63(balance), s1:w11:compress:left@2.72(balance), s1:w11:compress:right@2.80(balance), s1:w6:crouch:left@2.43(balance), s1:w11:crouch:left@2.43(balance), s1:w11:crouch:right@2.47(balance), s1:w9:none:left@2.18(balance), s2:w6:compress:left@2.75(balance), s2:w6:compress:right@2.88(balance), s2:w6:crouch:left@2.38(balance), s2:w6:crouch:right@2.37(balance), s2:w10:crouch:right@2.12(balance), s2:w6:none:left@2.47(balance), s2:w15:none:left@3.20(balance), s2:w6:none:right@2.47(balance), s2:w15:none:right@3.10(balance), s3:w9:compress:left@3.48(balance), s3:w13:compress:left@2.25(balance), s3:w9:crouch:left@3.32(balance), s3:w13:crouch:left@2.18(balance), s3:w13:crouch:right@2.18(balance), s3:w7:none:left@2.93(balance), s3:w9:none:left@2.70(balance), s3:w7:none:right@3.35(balance), s3:w9:none:right@2.95(balance)
+      and the other way (falls in A0, lasts in A3): 2: s1:w6:none:straight, s3:w6:compress:left
+
+H by tS 2.5 (arm - A0; median, pairs, up/down):
+  A1: compress +6.33 (22; 20/2); crouch +11.47 (20; 18/2); none +7.12 (21; 18/3); all +7.14 (63)
+  A2: compress +16.95 (20; 20/0); crouch +15.83 (16; 15/1); none +34.97 (13; 12/1); all +19.29 (49)
+  A3: compress +17.33 (19; 19/0); crouch +14.67 (15; 12/3); none +30.99 (16; 14/2); all +20.15 (50)
+
+the run-on, REL -> REL + 0.5 (arm - A0; median, pairs, up/down):
+  A1: compress +4.53 (22; 21/1); crouch +8.74 (20; 19/1); none +5.41 (21; 19/2); all +5.56 (63)
+  A2: compress +13.28 (20; 19/1); crouch +12.05 (16; 14/2); none +31.86 (13; 11/2); all +14.73 (49)
+  A3: compress +12.78 (19; 17/2); crouch +13.45 (15; 13/2); none +29.17 (16; 14/2); all +16.90 (50)
+
+the run-on, REL -> REL + 1.0 (arm - A0; median, pairs, up/down):
+  A1: compress +5.91 (17; 15/2); crouch +9.84 (18; 15/3); none +5.20 (16; 13/3); all +5.91 (51)
+  A2: compress +20.52 (14; 13/1); crouch +14.80 (14; 12/2); none +56.02 (6; 6/0); all +19.12 (34)
+  A3: compress +10.14 (13; 8/5); crouch +8.69 (13; 9/4); none -1.00 (7; 3/4); all +8.69 (33)
+
+H from tS 1.0 to REL + 1.0 (arm - A0; median, pairs, up/down):
+  A1: compress +7.87 (17; 15/2); crouch +9.21 (18; 15/3); none +7.36 (16; 14/2); all +7.65 (51)
+  A2: compress +22.71 (14; 13/1); crouch +16.74 (14; 12/2); none +59.47 (6; 6/0); all +21.08 (34)
+  A3: compress +13.05 (13; 9/4); crouch +8.85 (13; 9/4); none +4.55 (7; 5/2); all +8.85 (33)
+
+vS at REL + 0.5 (arm - A0; median, pairs, up/down):
+  A1: compress -0.03 (22; 9/13); crouch -0.08 (20; 6/14); none -0.09 (21; 9/12); all -0.07 (63)
+  A2: compress -0.18 (20; 5/15); crouch -0.31 (16; 2/14); none -0.46 (13; 1/12); all -0.30 (49)
+  A3: compress +0.13 (19; 12/7); crouch +0.08 (15; 9/6); none -0.07 (16; 7/9); all +0.08 (50)
+
+vS at REL + 1.5 (arm - A0; median, pairs, up/down):
+  A1: compress -0.20 (16; 4/12); crouch -0.31 (17; 4/13); none -0.14 (14; 5/9); all -0.20 (47)
+  A2: compress -0.69 (11; 2/9); crouch -0.55 (12; 2/10); none -0.28 (1; 0/1); all -0.65 (24)
+  A3: compress -0.05 (11; 5/6); crouch +0.12 (10; 5/5); none +1.56 (1; 1/0); all +0.07 (22)
+
+vS at tS 3.0, straight rides (arm - A0; median, pairs, up/down):
+  A1: compress -0.00 (13; 5/7); crouch +0.01 (13; 8/5); none +0.00 (12; 6/6); all +0.00 (38)
+  A2: compress -0.01 (13; 4/9); crouch +0.00 (13; 7/6); none -0.01 (12; 5/7); all -0.01 (38)
+  A3: compress +0.20 (13; 13/0); crouch +0.20 (13; 13/0); none +0.18 (12; 11/1); all +0.20 (38)
+
+The lean (deg, toward the steer; pooled frames of rides stood in both arms; medians): body bank | rail | the lean the turn holds atan(vS psi'/g)
+  steer tS 1.0 -> REL:
+    A0: compress   9.6 |   6.6 |   5.8 (n 1762); crouch   9.4 |   5.3 |   5.0 (n 1783); none  10.0 |   8.1 |   4.0 (n 1822)
+    A1: compress   9.8 |   7.2 |   6.8 (n 1654); crouch  10.3 |   6.6 |   5.2 (n 1717); none   9.9 |   8.9 |   4.8 (n 1772)
+    A2: compress  11.7 |   8.3 |   6.9 (n 1756); crouch  11.6 |   7.2 |   4.9 (n 1751); none  11.5 |  10.2 |   8.6 (n 1614)
+    A3: compress  10.8 |   7.8 |   5.8 (n 1832); crouch  11.6 |   7.1 |   4.8 (n 1776); none  11.5 |  10.1 |   7.7 (n 1719)
+  REL -> REL + 0.5:
+    A0: compress  21.8 |  18.8 |  24.5 (n 684); crouch  19.3 |  14.3 |  17.2 (n 695); none  29.5 |  28.3 |  29.6 (n 677)
+    A1: compress  28.2 |  25.3 |  30.6 (n 655); crouch  26.6 |  21.9 |  24.3 (n 621); none  34.7 |  31.6 |  35.2 (n 656)
+    A2: compress  37.1 |  33.1 |  40.2 (n 606); crouch  35.4 |  27.4 |  26.8 (n 488); none  55.0 |  52.1 |  57.4 (n 392)
+    A3: compress  35.1 |  31.6 |  40.9 (n 591); crouch  34.1 |  27.3 |  27.1 (n 494); none  51.9 |  49.9 |  54.5 (n 426)

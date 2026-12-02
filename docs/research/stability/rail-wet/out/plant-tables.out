@@ -1,0 +1,107 @@
+
+C. the switch off, this lab today, against the shipped tables:
+  PLANT_SPEEDS      4: 12/12 within 1% (or 0.15); largest rate[2] measured -4.20 shipped -4.33 (3.0%)
+  PLANT_SPEEDS    4.5: 11/12 within 1% (or 0.15); largest rate[0] measured -3.34 shipped -3.52 (5.0%)
+  PLANT_SPEEDS      5: 11/12 within 1% (or 0.15); largest rate[0] measured -1.45 shipped -1.63 (10.7%)
+  PLANT_SPEEDS    5.5: 11/12 within 1% (or 0.15); largest rate[0] measured -0.09 shipped -0.27 (18.0%)
+  PLANT_SPEEDS      6: 12/12 within 1% (or 0.15); largest rate[0] measured 1.01 shipped 0.87 (14.0%)
+  PLANT_SPEEDS    6.5: 11/12 within 1% (or 0.15); largest rate[0] measured 1.94 shipped 1.79 (8.7%)
+  PLANT_SPEEDS      7: 12/12 within 1% (or 0.15); largest rate[0] measured 2.75 shipped 2.63 (4.8%)
+  PLANT_SPEEDS    7.5: 11/12 within 1% (or 0.15); largest rate[0] measured 3.49 shipped 3.31 (5.4%)
+  PLANT_SPEEDS      8: 11/12 within 1% (or 0.15); largest rate[2] measured -2.30 shipped -2.19 (5.0%)
+  PLANT_SPEEDS    8.5: 12/12 within 1% (or 0.15); largest rate[2] measured -1.50 shipped -1.43 (4.9%)
+  PLANT_SPEEDS      9: 12/12 within 1% (or 0.15); largest rate[2] measured -2.51 shipped -2.62 (4.2%)
+  PLANT_SPEEDS    9.5: 12/12 within 1% (or 0.15); largest rate[0] measured 6.25 shipped 6.14 (1.7%)
+  PLANT_SPEEDS     10: 12/12 within 1% (or 0.15); largest rate[2] measured -3.09 shipped -3.00 (3.0%)
+  PLANT_SPEEDS   10.5: 12/12 within 1% (or 0.15); largest rate[2] measured -4.19 shipped -4.12 (1.7%)
+  PLANT_SPEEDS     11: 12/12 within 1% (or 0.15); largest rate[2] measured -5.60 shipped -5.56 (0.7%)
+  PLANT_SPEEDS   11.5: 12/12 within 1% (or 0.15); largest rate[2] measured -4.99 shipped -4.89 (2.0%)
+  PLANT_SPEEDS     12: 12/12 within 1% (or 0.15); largest rate[2] measured -6.21 shipped -6.15 (1.0%)
+  RAIL_PLANT    5|0: 12/12 within 1% (or 0.15); largest roll[0] measured -97.90 shipped -97.90 (0.0%)
+  RAIL_PLANT   5|10: 12/12 within 1% (or 0.15); largest yaw[1] measured 9.70 shipped 9.80 (1.0%)
+  RAIL_PLANT   5|15:  9/12 within 1% (or 0.15); largest roll[2] measured -66.80 shipped -67.80 (1.5%)
+  RAIL_PLANT   5|20: 12/12 within 1% (or 0.15); largest slip[1] measured 106.60 shipped 107.10 (0.5%)
+  RAIL_PLANT    7|0: 12/12 within 1% (or 0.15); largest roll[0] measured -103.60 shipped -103.60 (0.0%)
+  RAIL_PLANT   7|10:  3/12 within 1% (or 0.15); largest rate[2] measured -7.30 shipped -4.30 (69.8%)
+  RAIL_PLANT   7|15: 12/12 within 1% (or 0.15); largest slip[2] measured 130.70 shipped 131.00 (0.2%)
+  RAIL_PLANT   7|20: 12/12 within 1% (or 0.15); largest rate[1] measured -1.50 shipped -1.40 (7.1%)
+  RAIL_PLANT   7|30:  9/12 within 1% (or 0.15); largest roll[2] measured 54.40 shipped 39.60 (37.4%)
+  RAIL_PLANT   7|40:  3/12 within 1% (or 0.15); largest yaw[1] measured 0.60 shipped -3.40 (117.6%)
+  RAIL_PLANT    9|0:  9/12 within 1% (or 0.15); largest rate[2] measured -2.50 shipped -2.40 (4.2%)
+  RAIL_PLANT   9|10:  9/12 within 1% (or 0.15); largest slip[2] measured -121.50 shipped -127.80 (4.9%)
+  RAIL_PLANT   9|15: 12/12 within 1% (or 0.15); largest roll[0] measured -151.40 shipped -151.40 (0.0%)
+  RAIL_PLANT   9|20: 12/12 within 1% (or 0.15); largest slip[1] measured -151.70 shipped -151.60 (0.1%)
+  RAIL_PLANT   9|30:  8/12 within 1% (or 0.15); largest slip[1] measured -632.70 shipped -547.50 (15.6%)
+  RAIL_PLANT   9|40:  6/12 within 1% (or 0.15); largest yaw[0] measured -47.10 shipped -52.50 (10.3%)
+
+The switch on minus off (this lab):
+      4: roll [0, 0, 0]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    4.5: roll [13.2, 0, 19.5]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+      5: roll [37.2, -5.7, 70.5]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    5.5: roll [28.1, 0, 63.6]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+      6: roll [24.1, -5.7, 61.9]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    6.5: roll [22.3, -5.7, 63.6]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+      7: roll [18.3, -5.7, 56.1]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    7.5: roll [-5.2, -5.7, -20.1]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+      8: roll [14.9, 0, 44.1]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    8.5: roll [-4.6, 5.7, -8]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+      9: roll [21.2, -17.2, 82.5]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    9.5: roll [6.9, 0, 24.6]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+     10: roll [1.1, -5.7, 11.5]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+   10.5: roll [21.8, -28.6, 103.7]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+     11: roll [8, 0, 27.5]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+   11.5: roll [10.3, -11.5, 43]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+     12: roll [26.9, -17.2, 109.4]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]
+    5|0: roll [37.1, -3.6, 70.7]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]  trimYaw +0.0000 slip +0.000 pull -
+   5|10: roll [-4.4, -9.7, 6]  slip [-1.9, 0, 13.7]  yaw [-0.1, -0.3, 0.1]  rate [0.6, 1.2, -1]  trimYaw -0.0022 slip -0.037 pull +0.007
+   5|15: roll [23, -52.2, 57.1]  slip [40.3, 68, -49.7]  yaw [1.1, 0.4, 0.8]  rate [-2.7, 1.9, -3.9]  trimYaw +0.0002 slip -0.046 pull +0.000  not settled: ['roll']
+   5|20: roll [-10.9, -79, 62.4]  slip [-40.7, -48.2, 10.9]  yaw [2.2, -4, 4.2]  rate [1.8, 1.5, -3]  trimYaw -0.0306 slip +0.086 pull +0.042  not settled: ['slip']
+    7|0: roll [17.2, -4.5, 51.2]  slip [0, 0, 0]  yaw [0, 0, 0]  rate [0, 0, 0]  trimYaw +0.0000 slip +0.000 pull -
+   7|10: roll [0.7, -32, 7.4]  slip [18.9, -23.7, 20.7]  yaw [-0.1, -3.4, 4.2]  rate [-0.4, -4.1, 2.5]  trimYaw -0.0077 slip +0.002 pull +0.031  not settled: ['roll', 'yaw', 'rate']
+   7|15: roll [-2.6, 8.2, 15.3]  slip [-31.9, -66.7, 37.4]  yaw [-0.8, -8.1, 6.7]  rate [-2, -3.9, -1.7]  trimYaw -0.0117 slip -0.030 pull +0.031  not settled: ['roll', 'slip', 'yaw', 'rate']
+   7|20: roll [13.1, 27.4, -39.7]  slip [57.1, -66.1, 46.6]  yaw [-4.7, 10.4, -12.9]  rate [-3.3, 2.2, -4]  trimYaw -0.0178 slip +0.174 pull +0.035  not settled: ['slip']
+   7|30: roll [-36.6, -14.7, -16.9]  slip [31, -54.4, 39.2]  yaw [3, -7.6, 5.9]  rate [8.8, 8, -3.3]  trimYaw -0.0110 slip +0.216 pull +0.013  not settled: ['roll', 'slip', 'rate']
+   7|40: roll [-148, -61.5, 10.5]  slip [-500.3, -255.5, 34.7]  yaw [4.1, -21.5, 8.1]  rate [28.6, 3, 7]  trimYaw -0.1731 slip +0.183 pull +0.147  not settled: ['roll', 'slip', 'yaw', 'rate']
+    9|0: roll [12.5, -4.4, 44.7]  slip [1.7, 4, -6]  yaw [-0.1, 0.3, 0.1]  rate [0, 0, 0.1]  trimYaw +0.0000 slip +0.000 pull -  not settled: ['roll']
+   9|10: roll [-20.4, -30.9, -42.2]  slip [14.5, -151.3, 39.7]  yaw [1.3, -1.7, 2.7]  rate [0.3, 1.1, -0.6]  trimYaw -0.0058 slip +0.001 pull +0.030  not settled: ['slip']
+   9|15: roll [19.9, -68.3, 33.4]  slip [-52.5, -69.2, -184.8]  yaw [4.3, -19.4, 4.4]  rate [0.3, 2.9, -3]  trimYaw -0.0105 slip +0.091 pull +0.036  not settled: ['roll', 'slip']
+   9|20: roll [58.8, -18.2, 3.6]  slip [124.7, -96, 50]  yaw [0.9, 3.2, -8.4]  rate [-5.7, 10.8, -10.2]  trimYaw -0.0147 slip +0.149 pull +0.037  not settled: ['roll', 'rate']
+   9|30: roll [165, -30.3, 30.6]  slip [123.6, -132.4, 129.2]  yaw [3.2, -7.2, 6.1]  rate [-8.4, -3.4, -0.7]  trimYaw -0.0288 slip +0.526 pull +0.046  not settled: ['slip']
+   9|40: roll [108.5, -4.5, 18.7]  slip [-307.3, -120.9, 61.4]  yaw [-1.8, 10.2, -0.1]  rate [-11.7, -12.8, -1.2]  trimYaw -0.0306 slip +0.360 pull +0.033  not settled: ['roll', 'slip', 'yaw', 'rate']
+
+PLANT_SPEEDS_WET (shipped + on - off):
+  '4': { roll: [-37.2, -177.6, -268.7], slip: [143.8, 343.8, -63], yaw: [-18.7, 43, -61.3], rate: [-7.69, -8, -4.33], drag: 0.2312 },
+  '4.5': { roll: [-84.8, -326.6, -302.5], slip: [41.3, 550, -191.4], yaw: [-3.8, 31, -32.5], rate: [-3.52, -12, -1.51], drag: 0.2312 },
+  '5': { roll: [-60.8, -366.7, -239.5], slip: [-28.6, 704.7, -272.7], yaw: [-3.3, 37, -30], rate: [-1.63, -13.9, -0.84], drag: 0.2312 },
+  '5.5': { roll: [-70.4, -383.9, -236.1], slip: [-95.1, 865.2, -354.1], yaw: [-5.1, 43, -30.7], rate: [-0.27, -15.55, -0.43], drag: 0.2212 },
+  '6': { roll: [-81.3, -401, -234.9], slip: [-161, 1031.3, -411.4], yaw: [-7.6, 50, -31.7], rate: [0.87, -17, -0.62], drag: 0.2112 },
+  '6.5': { roll: [-85.4, -406.8, -232.6], slip: [-226.3, 1203.2, -458.9], yaw: [-10.3, 56, -32.6], rate: [1.79, -18.35, -1.24], drag: 0.2011 },
+  '7': { roll: [-86.6, -418.2, -229.2], slip: [-296.2, 1398, -530.6], yaw: [-13.1, 63, -34.5], rate: [2.63, -19.55, -1.52], drag: 0.191 },
+  '7.5': { roll: [-74, -435.4, -163.3], slip: [-369, 1627.2, -641.7], yaw: [-16.2, 70, -38.2], rate: [3.31, -21.1, -1.28], drag: 0.1882 },
+  '8': { roll: [-83.6, -401.1, -183.4], slip: [-452.6, 1776.2, -662.9], yaw: [-19.3, 75, -37.5], rate: [4.27, -21.55, -2.19], drag: 0.1855 },
+  '8.5': { roll: [-116.9, -435.5, -237.2], slip: [-536.9, 2079.8, -829.6], yaw: [-22.2, 83, -43.6], rate: [4.92, -23.9, -1.43], drag: 0.1828 },
+  '9': { roll: [-100.8, -435.5, -244.1], slip: [-573, 2234.5, -775.2], yaw: [-21.5, 86, -40.7], rate: [4.92, -24, -2.62], drag: 0.18 },
+  '9.5': { roll: [-136.9, -401.1, -293.4], slip: [-702.4, 2475.2, -842.2], yaw: [-26.9, 92, -41.3], rate: [6.14, -25.1, -3.99], drag: 0.1821 },
+  '10': { roll: [-139.8, -446.9, -271.5], slip: [-781.5, 2790.3, -1020.4], yaw: [-28.7, 99, -47.4], rate: [6.5, -26.9, -3], drag: 0.1842 },
+  '10.5': { roll: [-114, -435.4, -246.4], slip: [-833.7, 2962.2, -930.5], yaw: [-28.3, 102, -43.5], rate: [6.58, -27.45, -4.12], drag: 0.1863 },
+  '11': { roll: [-149, -401.1, -329.5], slip: [-966.6, 3242.9, -998.1], yaw: [-33.1, 108, -44], rate: [7.57, -28.45, -5.56], drag: 0.1884 },
+  '11.5': { roll: [-155.3, -435.5, -344.9], slip: [-1038.8, 3558.1, -1127.6], yaw: [-33.6, 114, -48.3], rate: [7.68, -29.9, -4.89], drag: 0.1904 },
+  '12': { roll: [-134.1, -412.5, -339.2], slip: [-1115.5, 3741.4, -1006.1], yaw: [-34.4, 117, -43.3], rate: [8.01, -30.1, -6.15], drag: 0.1925 },
+
+RAIL_PLANT_WET (shipped + on - off):
+  '5|0': { roll: [-60.8,-364.3,-241.9], slip: [-28.5,712,-278.7], yaw: [-3.3,9.3,-7.7], rate: [-1.5,-14.1,-0.6], trimYaw: 0, trimSlipDeg: 0, pull: null },
+  '5|10': { roll: [-36.2,-464.5,-74.6], slip: [-121.3,521,-153.3], yaw: [-5.6,9.5,-7.6], rate: [-0.2,-7.7,-4.3], trimYaw: -0.2947, trimSlipDeg: -3.55, pull: 0.852 },
+  '5|15': { roll: [-82.9,-605.2,-10.7], slip: [-176.5,318.1,-5.8], yaw: [-7.6,8.2,-6.6], rate: [0.4,-0.3,-6.9], trimYaw: -0.4525, trimSlipDeg: -5.332, pull: 0.861 },
+  '5|20': { roll: [-182.2,-712.3,-19.4], slip: [-348.7,58.9,86.9], yaw: [-10.4,4.4,-4.2], rate: [2.7,3.4,-4.8], trimYaw: -0.6209, trimSlipDeg: -7.136, pull: 0.869 },
+  '7|0': { roll: [-86.4,-413.3,-231.3], slip: [-296.2,1408.7,-539.5], yaw: [-13.1,46.1,-21], rate: [2.8,-19.8,-1.3], trimYaw: 0, trimSlipDeg: 0, pull: null },
+  '7|10': { roll: [-85.5,-487.1,-126.7], slip: [-387.9,912.7,-191.8], yaw: [-17.8,24.9,-4.4], rate: [3.3,-16.9,-1.8], trimYaw: -0.2241, trimSlipDeg: -1.501, pull: 0.907 },
+  '7|15': { roll: [-108.1,-579.3,-29.6], slip: [-546.2,338.2,168.4], yaw: [-25.5,7.1,-0.5], rate: [3.5,-9.4,-7.9], trimYaw: -0.333, trimSlipDeg: -2.316, pull: 0.887 },
+  '7|20': { roll: [-160.4,-731.4,0.8], slip: [-590,-253.7,533.5], yaw: [-30.6,-0.9,0], rate: [6.5,0.8,-8.9], trimYaw: -0.4487, trimSlipDeg: -3.14, pull: 0.88 },
+  '7|30': { roll: [-349.5,-1003,22.7], slip: [-857.6,-849.1,572], yaw: [-39.8,-15.4,1.7], rate: [20.7,12.4,-6.9], trimYaw: -0.6888, trimSlipDeg: -5.42, pull: 0.851 },
+  '7|40': { roll: [-371.4,-1212.7,70.8], slip: [-868.7,-831.6,457.2], yaw: [-34.8,-24.9,2.5], rate: [33.9,9.2,2.8], trimYaw: -1.1416, trimSlipDeg: -8.905, pull: 0.971 },
+  '9|0': { roll: [-108.8,-421.6,-239.8], slip: [-598.6,2278.4,-839.6], yaw: [-23.6,71.8,-29.3], rate: [5.4,-24.6,-2.3], trimYaw: 0, trimSlipDeg: 0, pull: null },
+  '9|10': { roll: [-114.9,-436.6,-188.5], slip: [-703.4,1430.5,-88.1], yaw: [-28.4,44.1,-7], rate: [7,-15.8,-7.2], trimYaw: -0.1721, trimSlipDeg: -0.894, pull: 0.895 },
+  '9|15': { roll: [-131.5,-557.5,-51.2], slip: [-818.8,520.2,444.4], yaw: [-29.7,-2.1,14], rate: [10.4,-7.5,-10.2], trimYaw: -0.2527, trimSlipDeg: -1.429, pull: 0.865 },
+  '9|20': { roll: [-166.3,-675,24.3], slip: [-771.3,-247.6,790.5], yaw: [-38.1,-2.4,4.8], rate: [10.6,5.4,-17], trimYaw: -0.3341, trimSlipDeg: -2.176, pull: 0.842 },
+  '9|30': { roll: [-257.5,-1015.6,107.2], slip: [-767.8,-679.9,655], yaw: [-43.2,-25,11.8], rate: [26.2,3.4,-6.9], trimYaw: -0.5166, trimSlipDeg: -4.211, pull: 0.821 },
+  '9|40': { roll: [-380.4,-1252.1,66.1], slip: [-1073.3,-658.1,375.9], yaw: [-54.3,-12.2,1.7], rate: [33.1,0.9,-6], trimYaw: -0.723, trimSlipDeg: -7.559, pull: 0.79 },
