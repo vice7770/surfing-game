@@ -134,7 +134,8 @@ def main():
         nc = sum(c for *_, c in R_)
         ncf = sum(c and a for _, _, a, c in R_)
         print(f' (2) selectivity: {len(R_)} rides up at tS 2.0 (s1 w9 apart), {nf} fall after the release, {nl} last; edge cell {nc} ({ncf} fall)')
-        for R, Ml in ((22, 65), (25, 70), (28, 80), (30, 90), (33, 100), (35, 110)):
+        grid = [tuple(map(int, g.split(":"))) for g in os.environ["GRID"].split(",")] if os.environ.get("GRID") else ((22, 65), (25, 70), (28, 80), (30, 90), (33, 100), (35, 110))
+        for R, Ml in grid:
             print(f'   R {R} deg, M {Ml} N m:')
             for name, key in keys(R, Ml).items():
                 fc = lc = cc = cc175 = 0

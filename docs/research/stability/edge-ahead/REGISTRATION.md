@@ -1,6 +1,6 @@
 # 3.8g registration: the edge keyed on the balance's own loop run forward
 
-*Builder: Claude Opus 5.5, high effort. Written 2026-12-02, __WRITTEN__ UTC, after the code was built and its unit tests
+*Builder: Claude Opus 5.5, high effort. Written 2026-12-02, 02:20–02:58 UTC, after the code was built and its unit tests
 passed and after the read-out stage was read, and **before any arm's row existed**. Committed and pushed before the first
 arm's run starts.*
 
@@ -13,7 +13,58 @@ arm's run starts.*
   rides again (the controls in §0.3), with the new columns. Reader `explore/r1.py`; outputs `explore/r1-*.out`.
 - **No row of any arm** (A-H, A-M, A-braced, the sensitivity arm, the τ = 0 controls, any long turn or full report).
 
-__READOUT__
+### 0.1 The read-out stage (the switch off, `KNOBS=edgeReadout=1`; read 02:54–02:57 UTC)
+
+*Canyon Big Hs 2.4 m Tp 14 s, organic seeds 1–3, his address with the braced legs and `&leanMetres=height` (ro-H) or
+`&leanMetres=moment` (ro-M); the full stick ±1 from tS 1.0 for 1.0 s, held to tS 5.0; the deep turns (Compress and Crouch,
+left and right), toward the steer, the board's roll in the world frame (the `o` row), the rider's moment M = −side × qRid
+(the `w` row). The read-out at row i is computed on row i's tick from row i−1's prediction, so at horizon h it is the
+model's state at row i−1+60h, and it is compared with the rows there. `explore/r1.py`; `explore/r1-roH.out`,
+`r1-roM.out`, `r1-levels.out`; the levels `explore/r2.py`, `r2.out`.*
+
+**The controls first:** ro-H against 3.8d's H, **65,013 of 65,013** f, o and w rows equal in order; ro-M against 3.8d's M,
+**68,129 of 68,129** (`tools/samerows.py`, the new columns left out; `out/samerows-roH.out`, `-roM.out`). The read-out
+changes nothing it reads. (ro-braced, the third, was still running when this was written; it is the switch-off control
+against 3.8a's braced, reported with the controls.)
+
+**(1) The key's accuracy** (the key less the rows at its own time; median, q10–q90):
+
+| key | roll, tS 1.0–2.0: H / M | roll, tS 1.5–2.0: H / M | M (N·m), tS 1.0–2.0: H / M | M, tS 1.5–2.0: H / M |
+| --- | --- | --- | --- | --- |
+| now (3.8e) | −0.1 (−3.3, +3.3) / −0.0 (−2.7, +3.0) | +0.3 / +0.3 | −4.3 (−27, +29) / −4.6 (−23, +21) | −1.4 / −3.9 |
+| ahead 0.10 s | +1.0 (−6.4, +10.6) / +0.9 | +2.3 / +2.5 | −1.4 / −1.5 | +8.9 / +5.4 |
+| ahead 0.15 s | +2.1 / +1.9 | +4.2 / +4.4 | −4.0 / −3.5 | +12.6 / +8.2 |
+| ahead 0.20 s | +3.8 / +3.2 | +6.5 / +6.6 | −4.1 / −5.2 | +17.2 / +10.4 |
+| **ahead 0.25 s** | **+5.4 (−7.3, +20.8) / +4.5 (−5.7, +18.0)** | +9.1 / +8.7 | **−3.7 (−35, +38) / −5.9 (−29, +31)** | +20.0 / +14.5 |
+| ahead 0.30 s | +7.0 / +5.7 | +11.4 / +10.3 | −4.0 / −5.6 | +24.7 / +17.4 |
+| **ahead 0.40 s** | **+8.8 (−9.2, +25.7) / +6.4 (−6.7, +22.9)** | +13.8 / +12.0 | **−4.7 (−41, +46) / −7.1 (−34, +40)** | +24.0 / +21.2 |
+
+- **The loop run forward reads the roll high, more so the longer it looks** (+5° at 0.25 s, +9° late in the steer), and its
+  spread grows to q90 +21°. The model holds the lean asked and runs to the steady turn of that lean; the board in the game
+  lags it. The moment is unbiased over the steer but reads high late in it.
+
+**(2) The key's selectivity** (rides up at tS 2.0, s1 w9 apart; a fall after the release is a balance fall in tS
+2.0–3.5; H: 17 falls, 31 lasting, the edge cell 19 rides of which 16 fall; M: 14, 36, 11 of 11). Falls caught / lasting
+rides flagged, the first tS (median), and the edge cell's rides flagged by tS 1.75:
+
+| key | H | M |
+| --- | --- | --- |
+| now, 22° / 65 N·m (3.8e's) | 17 / 6, 1.72; 10 of 19 by 1.75 | 10 / 6, 1.93; 0 of 11 |
+| now, 27° / 60 | 11 / 4, 1.87; 2 of 19 | 5 / 1, 1.98; 0 of 11 |
+| **ahead 0.25 s, 27° / 60** (the registered levels, §3.2) | **17 / 17, 1.50; 19 of 19** | **13 / 21, 1.58; 11 of 11** |
+| ahead 0.40 s, 30° / 60 (§3.2) | 17 / 15, 1.35; 19 of 19 | 13 / 21, 1.52; 11 of 11 |
+| ahead 0.25 s, 22° / 65 (unbiased levels not used) | 17 / 17, 1.44 | 13 / 21, 1.53 |
+| §0.1's rate look-ahead 0.25 s, 27° / 60 | 17 / 15, 1.60; 14 of 19 | 13 / 17, 1.78; 5 of 11 |
+
+- **The key ahead is early and catches every fall** (H 17 of 17, M 13 of 14) and every edge-cell ride by tS 1.75, about
+  0.35–0.4 s before 3.8e's key.
+- **It is not selective:** it also flags 17 of H's 31 lasting rides and 21 of M's 36, more than the rate look-ahead
+  (15, 17) and far more than 3.8e's key now (6, 6). Over the grid (`r1-*.out`), levels high enough to spare the lasting
+  rides at 0.25 s (35° / 110 N·m: H 13 falls, 9 lasting) also lose falls and come later. **The forward loop, holding the
+  lean asked, sends most deep turns to the edge**, because the steady turn of the lean asked is past it; what separates
+  the rides that fall is how fast the board gets there, and that the loop does not see.
+- **So the arms will cut most deep turns** at about tS 1.5–1.6. The cut eases the lean sent toward the body's own lean,
+  so it should cost turn on the rides that would have lasted. This is the first trap's risk, registered here.
 
 ## 1. The design
 
@@ -70,7 +121,7 @@ the rest of `rollEdge`; `AttachedRider.edgeLean`).
 
 ## 3. The levels
 
-### 3.1 The rule (written at 02:45 UTC, before the read-out runs ended)
+### 3.1 The rule (written at 02:43 UTC, before the read-out runs ended; pushed in `a8afd762`)
 
 *When I wrote this rule I had read one partial thing: the accuracy reader run on ro-H's first 8 deep turns (seed 3, part
 of the run), to test the reader. It showed the key ahead reading the roll high (about +4.5° at 0.25 s over tS 1.0–2.0). I
@@ -84,6 +135,16 @@ had read no selectivity (no labels existed) and no other run's rows.*
   (0.25 s, 0.40 s) gets its own; at τ = 0 the levels are 3.8e's (the control).
 - **The band** (2°, 5 N·m) is 3.8e's.
 - **Selectivity is reported, not used to choose.** The rule does not tune the levels on the falls.
+
+### 3.2 The levels the rule gives (`explore/r2.py`, `r2.out`)
+
+| horizon | the key's median bias (roll; moment), tS 1.0–2.0, H and M pooled | the levels |
+| --- | --- | --- |
+| 0.25 s (A-H, A-M, A-braced) | +4.98° (6,932 frames); −5.14 N·m | **27°, 60 N·m** |
+| 0.40 s (A-H-40) | +7.53° (6,366); −6.02 N·m | **30°, 60 N·m** |
+| 0 (the controls) | — | 3.8e's 22°, 65 N·m |
+
+The code carries them as `EDGE_AHEAD_LEVELS` (by the horizon's ticks: 15 and 24); any other knob horizon reads 3.8e's.
 
 ## 4. The arms (each on the base `&cueLater=on&plantFloor=6&flows=three&legTwist=braced`)
 
@@ -135,4 +196,21 @@ with the cut of `keep` started by the clock at tS 1.75 (0.25 s before the bench'
 whatever the key). It is the causal test of the cell, not a design: a real rider's release is not known. It is built only
 if needed, as a probe-only knob, and registered in an addendum before its rows.
 
-__PREDICTIONS__
+## 7. Predictions (before any arm's row)
+
+*The key flags most deep turns at tS 1.5–1.6, so the cut reaches the lean sent by about 1.7 and the board by about 1.95: in
+time, this time. I expect the edge cell to empty in part, the falls after the release to drop, and the turn to drop on
+the rides that would have lasted.*
+
+| arm | Compress: balance falls (in / after); H vs braced; H vs the same lean without the key | Crouch: falls; H vs braced | the edge cell at the release (rides; falls) |
+| --- | --- | --- | --- |
+| A-H | 5–11 (0–2 / rest); +2 to +8°; −7 to −1° vs E-H-keep | 7–13; +2 to +6° | 8–16 of about 20; falls in it 50–90 % |
+| A-M | 5–9; −1 to +3°; −4 to 0° vs E-M-keep | 8–14; 0 to +3° | 3–10 (E-M-keep 11) |
+| A-braced | 6–9; −2 to 0° | 4–7; −2 to 0° | 1–4 (braced 4) |
+| A-H-40 | 4–11; 0 to +7°; −9 to −1° vs E-H-keep | 6–13; +1 to +6° | 6–15 |
+| A-H-0, A-M-0 | equal to E-H-keep and E-M-keep row for row | | |
+| A-H, long turn | 14–21 (5–11 inside); 0 to +5° vs braced-long; −5 to 0° vs E-H-keep-long | 14–20 | — |
+| the chosen arm's full report | line 4 missed on Medium (braced's his way 2); line 3 on every ride missed (braced's three at least); 16–22 regressions | | |
+
+**The first trap:** I expect A-M and A-braced to fall into it (fewer or equal falls by turning less), and A-H to be a
+trade unless the edge cell's emptying is a cause (then fewer falls after the release at a turn still above braced's).

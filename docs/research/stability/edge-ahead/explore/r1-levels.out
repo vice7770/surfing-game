@@ -1,0 +1,26 @@
+ (2) selectivity: 48 rides up at tS 2.0 (s1 w9 apart), 17 fall after the release, 31 last; edge cell 19 (16 fall)
+   R 27 deg, M 60 N m:
+             now: falls 11/17, lasting 4/31, first tS 1.87 (q10 1.73); edge cell flagged 14/19, by tS 1.75 2/19
+      ahead 0.25: falls 17/17, lasting 17/31, first tS 1.50 (q10 1.35); edge cell flagged 19/19, by tS 1.75 19/19
+      ahead 0.40: falls 17/17, lasting 15/31, first tS 1.33 (q10 1.28); edge cell flagged 19/19, by tS 1.75 19/19
+       rate 0.20: falls 17/17, lasting 15/31, first tS 1.62 (q10 1.53); edge cell flagged 19/19, by tS 1.75 13/19
+       rate 0.25: falls 17/17, lasting 15/31, first tS 1.60 (q10 1.53); edge cell flagged 19/19, by tS 1.75 14/19
+   R 30 deg, M 60 N m:
+             now: falls 7/17, lasting 2/31, first tS 1.95 (q10 1.78); edge cell flagged 9/19, by tS 1.75 0/19
+      ahead 0.25: falls 17/17, lasting 16/31, first tS 1.53 (q10 1.40); edge cell flagged 19/19, by tS 1.75 19/19
+      ahead 0.40: falls 17/17, lasting 15/31, first tS 1.35 (q10 1.30); edge cell flagged 19/19, by tS 1.75 19/19
+       rate 0.20: falls 17/17, lasting 15/31, first tS 1.63 (q10 1.53); edge cell flagged 19/19, by tS 1.75 11/19
+       rate 0.25: falls 17/17, lasting 15/31, first tS 1.62 (q10 1.53); edge cell flagged 19/19, by tS 1.75 13/19
+ (2) selectivity: 50 rides up at tS 2.0 (s1 w9 apart), 14 fall after the release, 36 last; edge cell 11 (11 fall)
+   R 27 deg, M 60 N m:
+             now: falls 5/14, lasting 1/36, first tS 1.98 (q10 1.92); edge cell flagged 5/11, by tS 1.75 0/11
+      ahead 0.25: falls 13/14, lasting 21/36, first tS 1.58 (q10 1.55); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.40: falls 13/14, lasting 21/36, first tS 1.48 (q10 1.45); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 12/14, lasting 17/36, first tS 1.82 (q10 1.67); edge cell flagged 11/11, by tS 1.75 2/11
+       rate 0.25: falls 13/14, lasting 17/36, first tS 1.78 (q10 1.63); edge cell flagged 11/11, by tS 1.75 5/11
+   R 30 deg, M 60 N m:
+             now: falls 2/14, lasting 0/36, first tS 1.98 (q10 1.98); edge cell flagged 2/11, by tS 1.75 0/11
+      ahead 0.25: falls 13/14, lasting 21/36, first tS 1.62 (q10 1.58); edge cell flagged 11/11, by tS 1.75 10/11
+      ahead 0.40: falls 13/14, lasting 21/36, first tS 1.52 (q10 1.48); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 12/14, lasting 12/36, first tS 1.86 (q10 1.67); edge cell flagged 11/11, by tS 1.75 2/11
+       rate 0.25: falls 12/14, lasting 17/36, first tS 1.83 (q10 1.63); edge cell flagged 11/11, by tS 1.75 2/11

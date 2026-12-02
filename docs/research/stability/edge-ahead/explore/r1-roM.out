@@ -1,0 +1,78 @@
+== ro-M (72 deep turns)
+ (1) accuracy, the key less the rows at its own time, tS 1.0-2.0:
+      now (3.8e): roll  -0.0 deg (q10  -2.7, q90  +3.0; n 3853) | M   -4.6 N m (q10  -22.6, q90  +21.3; n 3853)
+    ahead 0.10 s: roll  +0.9 deg (q10  -5.2, q90  +8.8; n 3703) | M   -1.5 N m (q10  -22.8, q90  +23.9; n 3703)
+    ahead 0.15 s: roll  +1.9 deg (q10  -5.7, q90 +12.4; n 3642) | M   -3.5 N m (q10  -24.7, q90  +26.2; n 3642)
+    ahead 0.20 s: roll  +3.2 deg (q10  -5.7, q90 +15.7; n 3566) | M   -5.2 N m (q10  -27.4, q90  +28.7; n 3566)
+    ahead 0.25 s: roll  +4.5 deg (q10  -5.7, q90 +18.0; n 3482) | M   -5.9 N m (q10  -29.1, q90  +30.8; n 3482)
+    ahead 0.30 s: roll  +5.7 deg (q10  -5.8, q90 +19.4; n 3398) | M   -5.6 N m (q10  -30.5, q90  +33.5; n 3398)
+    ahead 0.40 s: roll  +6.4 deg (q10  -6.7, q90 +22.9; n 3226) | M   -7.1 N m (q10  -34.0, q90  +40.4; n 3226)
+     tS 1.5-2.0:
+      now (3.8e): roll  +0.3 deg (q10  -2.3, q90  +2.7; n 1730) | M   -3.9 N m (q10  -22.1, q90  +21.1; n 1730)
+    ahead 0.10 s: roll  +2.5 deg (q10  -4.5, q90  +9.0; n 1672) | M   +5.4 N m (q10  -22.4, q90  +29.3; n 1672)
+    ahead 0.15 s: roll  +4.4 deg (q10  -5.1, q90 +13.5; n 1659) | M   +8.2 N m (q10  -24.0, q90  +34.2; n 1659)
+    ahead 0.20 s: roll  +6.6 deg (q10  -5.4, q90 +17.3; n 1631) | M  +10.4 N m (q10  -25.1, q90  +38.1; n 1631)
+    ahead 0.25 s: roll  +8.7 deg (q10  -6.1, q90 +20.8; n 1595) | M  +14.5 N m (q10  -25.5, q90  +39.9; n 1595)
+    ahead 0.30 s: roll +10.3 deg (q10  -7.2, q90 +22.7; n 1559) | M  +17.4 N m (q10  -24.0, q90  +41.2; n 1559)
+    ahead 0.40 s: roll +12.0 deg (q10  -8.2, q90 +26.7; n 1483) | M  +21.2 N m (q10  -22.9, q90  +48.6; n 1483)
+ (2) selectivity: 50 rides up at tS 2.0 (s1 w9 apart), 14 fall after the release, 36 last; edge cell 11 (11 fall)
+   R 22 deg, M 65 N m:
+             now: falls 10/14, lasting 6/36, first tS 1.93 (q10 1.78); edge cell flagged 10/11, by tS 1.75 0/11
+      ahead 0.10: falls 13/14, lasting 18/36, first tS 1.78 (q10 1.63); edge cell flagged 11/11, by tS 1.75 3/11
+      ahead 0.15: falls 13/14, lasting 21/36, first tS 1.65 (q10 1.60); edge cell flagged 11/11, by tS 1.75 10/11
+      ahead 0.20: falls 13/14, lasting 21/36, first tS 1.58 (q10 1.55); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.25: falls 13/14, lasting 21/36, first tS 1.53 (q10 1.50); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.30: falls 13/14, lasting 21/36, first tS 1.50 (q10 1.47); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.40: falls 13/14, lasting 21/36, first tS 1.45 (q10 1.40); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 13/14, lasting 14/36, first tS 1.75 (q10 1.60); edge cell flagged 11/11, by tS 1.75 5/11
+       rate 0.25: falls 13/14, lasting 14/36, first tS 1.75 (q10 1.60); edge cell flagged 11/11, by tS 1.75 7/11
+   R 25 deg, M 70 N m:
+             now: falls 9/14, lasting 1/36, first tS 1.97 (q10 1.90); edge cell flagged 9/11, by tS 1.75 0/11
+      ahead 0.10: falls 12/14, lasting 13/36, first tS 1.87 (q10 1.70); edge cell flagged 11/11, by tS 1.75 1/11
+      ahead 0.15: falls 13/14, lasting 20/36, first tS 1.75 (q10 1.62); edge cell flagged 11/11, by tS 1.75 6/11
+      ahead 0.20: falls 13/14, lasting 21/36, first tS 1.63 (q10 1.58); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.25: falls 13/14, lasting 21/36, first tS 1.57 (q10 1.55); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.30: falls 13/14, lasting 21/36, first tS 1.52 (q10 1.50); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.40: falls 13/14, lasting 21/36, first tS 1.48 (q10 1.43); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 13/14, lasting 12/36, first tS 1.83 (q10 1.72); edge cell flagged 11/11, by tS 1.75 2/11
+       rate 0.25: falls 13/14, lasting 12/36, first tS 1.82 (q10 1.72); edge cell flagged 11/11, by tS 1.75 2/11
+   R 28 deg, M 80 N m:
+             now: falls 4/14, lasting 1/36, first tS 2.00 (q10 1.93); edge cell flagged 4/11, by tS 1.75 0/11
+      ahead 0.10: falls 10/14, lasting 2/36, first tS 1.93 (q10 1.87); edge cell flagged 10/11, by tS 1.75 0/11
+      ahead 0.15: falls 12/14, lasting 11/36, first tS 1.87 (q10 1.68); edge cell flagged 11/11, by tS 1.75 1/11
+      ahead 0.20: falls 13/14, lasting 16/36, first tS 1.70 (q10 1.62); edge cell flagged 11/11, by tS 1.75 8/11
+      ahead 0.25: falls 13/14, lasting 21/36, first tS 1.62 (q10 1.57); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.30: falls 13/14, lasting 21/36, first tS 1.58 (q10 1.55); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.40: falls 13/14, lasting 21/36, first tS 1.52 (q10 1.48); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 12/14, lasting 7/36, first tS 1.88 (q10 1.75); edge cell flagged 11/11, by tS 1.75 1/11
+       rate 0.25: falls 13/14, lasting 7/36, first tS 1.87 (q10 1.75); edge cell flagged 11/11, by tS 1.75 2/11
+   R 30 deg, M 90 N m:
+             now: falls 2/14, lasting 0/36, first tS 1.98 (q10 1.98); edge cell flagged 2/11, by tS 1.75 0/11
+      ahead 0.10: falls 8/14, lasting 1/36, first tS 1.93 (q10 1.63); edge cell flagged 8/11, by tS 1.75 0/11
+      ahead 0.15: falls 11/14, lasting 5/36, first tS 1.90 (q10 1.63); edge cell flagged 11/11, by tS 1.75 0/11
+      ahead 0.20: falls 12/14, lasting 14/36, first tS 1.81 (q10 1.62); edge cell flagged 11/11, by tS 1.75 2/11
+      ahead 0.25: falls 13/14, lasting 19/36, first tS 1.67 (q10 1.60); edge cell flagged 11/11, by tS 1.75 10/11
+      ahead 0.30: falls 13/14, lasting 19/36, first tS 1.61 (q10 1.57); edge cell flagged 11/11, by tS 1.75 11/11
+      ahead 0.40: falls 13/14, lasting 21/36, first tS 1.55 (q10 1.52); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 10/14, lasting 3/36, first tS 1.88 (q10 1.75); edge cell flagged 9/11, by tS 1.75 1/11
+       rate 0.25: falls 10/14, lasting 7/36, first tS 1.92 (q10 1.75); edge cell flagged 9/11, by tS 1.75 1/11
+   R 33 deg, M 100 N m:
+             now: falls 0/14, lasting 0/36, first tS 0.00 (q10 0.00); edge cell flagged 0/11, by tS 1.75 0/11
+      ahead 0.10: falls 4/14, lasting 0/36, first tS 1.98 (q10 1.97); edge cell flagged 4/11, by tS 1.75 0/11
+      ahead 0.15: falls 5/14, lasting 1/36, first tS 1.94 (q10 1.62); edge cell flagged 5/11, by tS 1.75 0/11
+      ahead 0.20: falls 8/14, lasting 4/36, first tS 1.89 (q10 1.63); edge cell flagged 8/11, by tS 1.75 0/11
+      ahead 0.25: falls 12/14, lasting 13/36, first tS 1.87 (q10 1.62); edge cell flagged 11/11, by tS 1.75 1/11
+      ahead 0.30: falls 12/14, lasting 19/36, first tS 1.68 (q10 1.60); edge cell flagged 11/11, by tS 1.75 9/11
+      ahead 0.40: falls 13/14, lasting 19/36, first tS 1.60 (q10 1.55); edge cell flagged 11/11, by tS 1.75 11/11
+       rate 0.20: falls 10/14, lasting 2/36, first tS 1.95 (q10 1.77); edge cell flagged 9/11, by tS 1.75 0/11
+       rate 0.25: falls 10/14, lasting 2/36, first tS 1.93 (q10 1.75); edge cell flagged 9/11, by tS 1.75 1/11
+   R 35 deg, M 110 N m:
+             now: falls 0/14, lasting 0/36, first tS 0.00 (q10 0.00); edge cell flagged 0/11, by tS 1.75 0/11
+      ahead 0.10: falls 1/14, lasting 0/36, first tS 2.00 (q10 2.00); edge cell flagged 1/11, by tS 1.75 0/11
+      ahead 0.15: falls 4/14, lasting 0/36, first tS 1.98 (q10 1.97); edge cell flagged 4/11, by tS 1.75 0/11
+      ahead 0.20: falls 4/14, lasting 1/36, first tS 1.92 (q10 1.60); edge cell flagged 4/11, by tS 1.75 0/11
+      ahead 0.25: falls 7/14, lasting 2/36, first tS 1.92 (q10 1.60); edge cell flagged 7/11, by tS 1.75 0/11
+      ahead 0.30: falls 9/14, lasting 10/36, first tS 1.80 (q10 1.62); edge cell flagged 9/11, by tS 1.75 0/11
+      ahead 0.40: falls 13/14, lasting 19/36, first tS 1.62 (q10 1.58); edge cell flagged 11/11, by tS 1.75 10/11
+       rate 0.20: falls 6/14, lasting 1/36, first tS 1.97 (q10 1.77); edge cell flagged 6/11, by tS 1.75 0/11
+       rate 0.25: falls 6/14, lasting 1/36, first tS 1.97 (q10 1.73); edge cell flagged 6/11, by tS 1.75 1/11

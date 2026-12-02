@@ -120,7 +120,7 @@ describe('step 3.8g: the edge keyed on the balance\'s own loop run forward (`rol
       const n0 = kept.phi.length;
       const xh = pr.predicted.slice(0, n0) as number[];
       const out: number[][] = [];
-      expect(pr.ahead(-rider.leanAsked, -rider.twistAsked, [0, 1], out)).toBe(true);
+      expect(pr.ahead(pr.reference.x[2], pr.reference.x[6], [0, 1], out)).toBe(true);
       expect(out[0]).toEqual(xh);
       for (let r = 0; r < n0; r += 1) {
         let c = kept.gamma[r][0] * (pr.sent[0] + pr.bias[0]) + kept.gamma[r][1] * (pr.sent[1] + pr.bias[1]);
