@@ -5,7 +5,7 @@ from the brief `48c8a9e2` (on `claude/lean-metres` `a5f71279`). Brief: `BRIEF.md
 (`b15a4208`, before any arm's row; addendum 0, the balance's own moment on the control; addendum 1 `5b679cad`, `keep`,
 after E-M and E-H were read; addendum 2 `d968bcbd`, the chosen arm, before any long turn or full report).*
 
-**The answer, in six lines.**
+**The answer, in seven lines.**
 - **The edge acts, but too late to change the board's state at the release.** Keyed on the board's roll and the rider's
   moment as the balance predicts them now, it first acts at tS 1.83 (Compress, M's lean) and 1.70 (H's lean), and its cut
   reaches the board's roll about 0.25 s later. On the 1 s bench the release (tS 2.0) comes first: the release table is
@@ -22,7 +22,11 @@ after E-M and E-H were read; addendum 2 `d968bcbd`, the chosen arm, before any l
   the same falls (§2).
 - **`keep` fixes a flaw of mine after the release** (the edge's cut eased out faster than H's lean came down, so the lean
   sent rose again, 50 → 58°); it is `on` frame for frame until the stick is let go (§1.3).
-- **The long turn and the full report:** §4 and §5.
+- **On the long turn (2 s of stick) the edge has time:** it holds the board at about 28° and E-M falls 18 times in
+  Compress against M-long's 20, but by turning its fast rides no further than braced (the first trap). E-H-keep falls 19
+  against braced-long's 20 and turns +4.9° more: the only arm a little better than braced on both goals there (§4).
+- **No arm passes rule 9.** E-M's full report misses line 3 read on every ride (M's two Crouch turns, and braced's three)
+  and line 4 on Medium (braced's two his-way rides); 19 regressions, braced's 16 and three of M's (§5).
 
 ## 1. The design, its key and its chain
 
@@ -270,7 +274,56 @@ against braced-long and M-long. Outputs `out/E-H-keep-long-*.out`.*
 
 ## 5. The full report (line 4) and the regressions
 
-(running)
+*`npm run report:stability`'s two bundles built from `a59150a8`'s src (`rep/`; `rollEdge=on`'s code is the same in the
+final code), `--mode full --jobs 3 --extra '&cueLater=on&plantFloor=6&legTwist=braced&leanMetres=moment&rollEdge=on'`,
+against `baseline-full.json`; 01:27–02:11 UTC, 43.2 min; the report's own last line "Exit 1" (regressions). Braced is
+3.8a's switch-on full report (`<old scratch>/38a/full-on/`), M 3.8d's `full-M`. Readers `tools/regs.py` and
+`tools/line3.py`; outputs `out/regs-E-M.out`, `out/line3-E-M.out`. Its 72 Big deep turns equal the bench's E-M labels
+ride for ride.*
+
+### 5.1 Line 4: balance falls by group (today / braced / M / E-M)
+
+| group | today | braced | M | E-M |
+| --- | --- | --- | --- | --- |
+| tw-catch | 11 | 11 | 11 | 11 |
+| tw-ride | 13 | 13 | 13 | 13 |
+| **med** | **14** | 16 | 16 | **16** (his way 0 / 2 / 2 / 2) |
+| big | 77 | 52 | 61 | **60** |
+| … tall / Compress / Crouch / Snap / his way | 15 / 19 / 20 / 22 / 1 | 13 / 9 / 6 / 23 / 1 | 13 / 10 / 14 / 23 / 1 | 13 / **9** / 14 / 23 / 1 |
+
+**Line 4 misses on Medium by braced's own two his-way rides** (`med:s1:w6:hisway`, `med:s2:w11:hisway`): his way rides
+Compress straight, the stick asks no lean, and the edge never acts.
+
+### 5.2 Line 3 on every ride, as the handoff words it
+
+- **Today lasts 37 rides; E-M loses 5:** braced's own three (`big:s3:w6:none:left` at 2.82 s, `med:s1:w6:hisway` at 4.63,
+  `med:s2:w11:hisway` at 4.78) and two of its own, M's two Crouch turns: `big:s1:w11:crouch:left` (falls at 4.82 s) and
+  `big:s2:w6:crouch:right` (2.75 s).
+- **The Compress-turn reading:** 0 lost (line 3 met there, as on the bench).
+
+### 5.3 The regressions
+
+**19 regression lines on 19 rides** (braced 16 on 16, M 20 on 20). E-M keeps all 16 of braced's and fixes none of them;
+it has three of M's four new ones and not the fourth. **No ride falls exactly 0.25 s sooner** than the baseline.
+
+| ride | today | braced | M | E-M | why |
+| --- | --- | --- | --- | --- | --- |
+| the 16 of braced's (the test wave's placed start 4, Snap 3, `big:s3:w6:none:left`, `big:s1:w9:none:right`, `big:s2:w12` and `w16:crouch:left`, Medium his way 4, `med:s3:w6:none:left`) | | | the same | the same | **Braced's** (3.8a §5, 3.8c §6.2, 3.8d §7.2): tall, Snap, straight and slow rides, where neither `leanMetres` nor the edge asks anything |
+| `big:s1:w6:crouch:left` | +4.87 | lasts | +2.68 | +2.72 | **M's, the return.** The edge came on at tS 1.95 and cut 5°; the board was at 29.8° at the release; it goes over 0.04 s later than M's |
+| `big:s2:w6:crouch:right` | lasts | lasts | +2.70 | +2.75 | **M's, the return**, the same wave's other side: the edge from tS 1.90, cut 9°, the board at 33.0° at the release |
+| `big:s1:w11:crouch:left` | lasts | lasts | +4.82 | +4.82 | **M's, the slow end** (3.8d §7.2): the edge never came on (the board at 22.9° at the release); the pair goes over at 1.4–1.5 m/s |
+| `big:s1:w6:compress:left` | +4.77 | lasts | +4.33 | **lasts** | **M's regression gone**: the edge from tS 1.83, cut up to 14.7°, the board at 26.1° at the release; the one ride that gives E-M line 1 |
+
+- **The slow end** (Big s3 w3, Compress and Crouch): lasts in every arm, with M's lowest reserves (0.351, 0.242). **The
+  straight rides** are braced's. **The test wave's 26 rides** are braced's (11 and 13 balance falls).
+
+### 5.4 Rule 9, all four lines
+
+| arm | line 1 | line 2 | line 3 (every ride; Compress turns) | line 4 | passes |
+| --- | --- | --- | --- | --- | --- |
+| M (3.8d) | ✗ 10 | ✓ +1.72° | ✗ 5 (2 own); ✓ 0 | ✗ Medium 16 / 14 | no |
+| **E-M** | ✓ 9 | ✓ +1.72° | ✗ 5 (2 own, M's Crouch turns); ✓ 0 | ✗ Medium 16 / 14 (braced's his way) | **no** |
+| the other arms (bench only) | E-M-keep, E-M-low, E-braced ✓ | E-braced ✗ | Compress turns ✓ for all; every ride not run | not run | no |
 
 ## 6. Controls
 
@@ -278,7 +331,7 @@ against braced-long and M-long. Outputs `out/E-H-keep-long-*.out`.*
 | --- | --- |
 | `./node_modules/.bin/tsc -b` | clean |
 | The gain lock (`stabilityGains.test.ts`) | 5 of 5; its files unchanged (`git diff a5f71279 -- src/physics/stabilityGains.test.ts docs/research/stability/gains.json` empty) |
-| 3.8b's twist-picture lock, `ankleLever.test.ts`, `leanMetres.test.ts`, `lowerStance.test.ts`, `rollEdge.test.ts` | with the gain lock, 6 files, 37 of 37 (before `keep`); `rollEdge.test.ts` 7 of 7 with `keep` |
+| The touched suites on the final code, `vitest run` by path (`ankleLever`, `leanMetres`, `lowerStance`, `rollEdge`, `stabilityGains`, `threeFlow`, `threeFlow.timing`, `twistPicture`, `PhysicalMode`, `PhysicalMode.barrel`, `RideSession`, `SurfZoneRunner`, `.device`, `.tube`) | **14 files, 256 of 256** (`out/vitest.out`, 02:12 UTC); the gain lock 5 of 5, 3.8b's twist-picture lock, `ankleLever.test.ts` and `leanMetres.test.ts` among them; `rollEdge.test.ts` 7 of 7 |
 | The switch inert when off (`rollEdge.test.ts`) | absent = undefined frame for frame (Compress, Crouch, tall, with `leanMetres=moment`); tall frame for frame with `on` and `low`, alone and with `moment` and `height`; deep rides are the plain arm until the first cut; the cut never negative nor more than the lean; `keep` is `on` while the stick is held |
 | `ctl-braced` (this probe, `&legTwist=braced`, every script) against 3.8a's `fix-braced` | **106,189 of 106,189** f, o and w rows equal in order (the new columns left out), labels identical (`out/samerows-ctlbraced.out`) |
 | `ctl-M` (this probe, `&legTwist=braced&leanMetres=moment`) against 3.8d's M | **68,129 of 68,129** rows equal, labels identical (`out/samerows-ctlM.out`) |
@@ -349,7 +402,7 @@ against braced-long and M-long. Outputs `out/E-H-keep-long-*.out`.*
 | E-H-keep (addendum 1) | 8–11, after-release 0–3 fewer than E-H's 11; +7 to +9.5°; Crouch 10–14, +5 to +7° | 11 (0 fewer); +8.95°; 12, +6.64° | held (the after-release falls at the edge of the range) |
 | E-M, long (addendum 2) | 14–20 (6–11 inside); +2 to +6° vs braced-long; −3 to 0° vs M-long; Crouch 14–20 | 18 (9 inside); +0.96° (median; mean +0.3 on the common rides); −0.32° (median; **mean −11.1°**); 19 | falls held; **the turn refuted by the mean: given back on the fast rides** |
 | E-H-keep, long (addendum 2) | 14–22 (5–11 inside); +4 to +10° | 19 (9 inside); +4.86° | held |
-| E-M, full report (addendum 2) | line 4 missed on Medium as braced; Big Compress 8–10, Crouch 12–16; regressions braced's 16 plus 2–4 Crouch | §5 | |
+| E-M, full report (addendum 2) | line 4 missed on Medium as braced; Big Compress 8–10, Crouch 12–16; regressions braced's 16 plus 2–4 Crouch | missed (16 / 14); 9, 14; 16 + 3 Crouch | held |
 
 **The prediction that failed most** was the registration's premise that the edge, acting on the board's state while the
 stick is held, would change that state by the release. It acts 0.1–0.3 s before the release and the board answers about

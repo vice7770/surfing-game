@@ -1,0 +1,7 @@
+# line 3 on every ride: full-E-M
+rides lasting today: 37; lost in the arm: 5 (braced loses 3)
+  braced's own (3): big:s3:w6:none:left (balance at 2.82 s); med:s1:w6:hisway (balance at 4.63 s); med:s2:w11:hisway (balance at 4.78 s)
+  the arm's own (2): big:s1:w11:crouch:left (balance at 4.82 s); big:s2:w6:crouch:right (balance at 2.75 s)
+  braced's lost that the arm keeps: []
+Compress-turn reading (the 36 Big compress:left|right): lost 0: []
+M (3.8d) loses 5: own ['big:s1:w11:crouch:left', 'big:s2:w6:crouch:right']

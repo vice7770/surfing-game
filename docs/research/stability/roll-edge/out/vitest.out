@@ -1,0 +1,8 @@
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/roll-edge
+
+
+ Test Files  14 passed (14)
+      Tests  256 passed (256)
+   Start at  02:12:31
+   Duration  46.10s (tests 80%, transform 14%, import 5%)
+
