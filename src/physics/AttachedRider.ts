@@ -2755,6 +2755,8 @@ export class AttachedRider {
    * latched on that first tick (the command sent before it, N·m, the model's sign; or the twist body's angle, rad).
    */
   private exitPressed = false;
+  /** Step 3.8i (part 2, a probe's plan from the release): the side the stick was last pressed to (±1; 0 before a press). */
+  private exitSide = 0;
   private exitClock = -1;
   private exitTicks = -1;
   private exitTwistAt = 0;
@@ -4340,6 +4342,7 @@ export class AttachedRider {
     // `exitTwist`. It starts at 0 on the first substep with the stick back inside its deadband after a press.
     if (Math.abs(this.steer) > STEER_DEADBAND) {
       this.exitPressed = true;
+      this.exitSide = Math.sign(this.steer);
       this.exitClock = -1;
     } else if (this.exitPressed) this.exitClock = this.exitClock < 0 ? 0 : this.exitClock + h;
     // Step 3.6x (a probe's plan only): the full stick's own ask now, the bound on the plan's total lean.
@@ -4818,7 +4821,11 @@ export class AttachedRider {
     const planned = this.predictor.planned;
     planned[0] = 0; planned[1] = 0;
     plan.now.fill(0);
-    if (plan.ticks < 0 && Math.abs(this.steer) > STEER_DEADBAND) { plan.ticks = 0; plan.side = Math.sign(this.steer); }
+    // Step 3.8i (part 2): a plan from the release starts on the first tick with the stick back inside its deadband after a
+    // press, on the side it was pressed to; 3.6x's on the stick's first tick past it, as before.
+    if (plan.ticks < 0 && plan.from === 'release') {
+      if (this.exitClock >= 0 && this.exitSide !== 0) { plan.ticks = 0; plan.side = this.exitSide; }
+    } else if (plan.ticks < 0 && Math.abs(this.steer) > STEER_DEADBAND) { plan.ticks = 0; plan.side = Math.sign(this.steer); }
     if (plan.ticks < 0) return [this.leanAsked, this.twistAsked];
     const tau = plan.ticks * CONTROL_STEP;
     plan.ticks += 1;
@@ -5118,6 +5125,7 @@ export class AttachedRider {
     this.twistAsked = 0;
     this.leanAsked = 0;
     this.exitPressed = false;
+    this.exitSide = 0;
     this.exitClock = -1;
     this.exitTicks = -1;
     this.exitTwistAt = 0;

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AttachedRider, EXIT_TWIST_TICKS, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
 import { PlaneWater } from './PlaneWater';
+import { PLAN_BOUNDS, PLAN_FREE, PLAN_VALUES, PlannedTurn } from './plannedTurn';
 import { WOBBLE, wobbleOff } from './wobbleKnobs';
 
 const STEP = 1 / 60;
@@ -19,17 +20,19 @@ type Any = any;
  * board's pose and motion, the body's centre, velocity and bank, attached; and beside them the lean asked (rad) and the
  * twist's command before its clamp (`raw[1]`, N·m) and sent. `release` is the first frame with the stick back at 0.
  */
-function ride(seconds = 2.2) {
+function ride(seconds = 2.2, plan?: PlannedTurn) {
   const board = new BoardBody();
   board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 10));
   const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS });
   board.attach(rider);
+  if (plan) rider.plannedTurn = plan;
   const water = new PlaneWater();
   for (let i = 0; i < 18; i += 1) board.step(STEP, water);
   const frames: number[][] = [];
   const ask: number[] = [];
   const raw: number[] = [];
   const sent: number[] = [];
+  const parts: number[][] = [];
   let release = -1;
   let last = 0;
   for (let n = 0; n < Math.round(seconds / STEP) && rider.attached; n += 1) {
@@ -45,8 +48,9 @@ function ride(seconds = 2.2) {
     ask.push(r.leanAsked);
     raw.push(r.predictor.raw[1]);
     sent.push(r.predictor.sent[1]);
+    if (plan) parts.push([...plan.now]);
   }
-  return { frames, ask, raw, sent, release };
+  return { frames, ask, raw, sent, parts, release, plan };
 }
 
 describe('step 3.8i: the exit knobs (probes only)', () => {
@@ -127,5 +131,30 @@ describe('step 3.8i: the exit knobs (probes only)', () => {
     WOBBLE.exitPace = 4;
     WOBBLE.exitTwist = 2;
     expect(straight()).toEqual(today);
+  });
+
+  it('part 2: a planned turn from the release starts its clock there, on the press\'s side, over 1.0 s at 0.2 s knots', () => {
+    const today = ride();
+    const r = today.release;
+    // A plan of zeros from the release rides as today, bit for bit.
+    const zeros = ride(2.2, new PlannedTurn(new Array(PLAN_VALUES).fill(0), { from: 'release', step: 0.2 }));
+    expect(zeros.frames).toEqual(today.frames);
+    // A full plan (each channel's knots at half its bound): today's ride until the release's frame, its clock started there.
+    const values = PLAN_BOUNDS.flatMap((b) => new Array(PLAN_FREE).fill(0.5 * b));
+    const plan = new PlannedTurn(values, { from: 'release', step: 0.2 });
+    expect(plan.span).toBeCloseTo(1.0, 12);
+    const run = ride(2.2, plan);
+    expect(run.frames.slice(0, r + 1)).toEqual(today.frames.slice(0, r + 1));
+    expect(run.frames).not.toEqual(today.frames);
+    expect(run.plan!.side).toBe(1);
+    // Its parts are 0 before the release and on the release's own tick (τ = 0), then the plan's own.
+    for (let k = 0; k <= r; k += 1) expect(run.parts[k]).toEqual([0, 0, 0, 0]);
+    expect(run.parts[r + 1][1]).toBeCloseTo(plan.partAt(1, 1 / 60), 12);
+    expect(run.parts[r + 1][1]).toBeGreaterThan(0);
+    // The default timing is 3.6x's (2.0 s at 0.4 s knots, from the press).
+    const press = new PlannedTurn(values);
+    expect(press.from).toBe('press');
+    expect(press.span).toBe(2.0);
+    expect(press.partAt(1, 0.2)).toBe(0.5 * 100 * 0.5);
   });
 });

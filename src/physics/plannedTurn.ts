@@ -18,6 +18,12 @@
  *
  * No address builds one: only a probe sets `AttachedRider.plannedTurn`. With none, or with every value 0, the rider adds
  * nothing anywhere, bit for bit.
+ *
+ * **Step 3.8i (`docs/research/stability/long-exit/`, part 2): the time base.** By default (`from: 'press'`, `step` PLAN_STEP)
+ * the plan is 3.6x's, bit for bit. `from: 'release'` starts its clock on the first control tick with the stick back inside
+ * `STEER_DEADBAND` after a press (the rider's exit clock), on the side the stick was pressed; `step` sets the knots'
+ * spacing, so the window is (PLAN_FREE + 1) × step (0.2 s: 1.0 s from the release). The channels, bounds and clamps are
+ * unchanged.
  */
 
 /** Seconds between knots. */
@@ -36,17 +42,28 @@ export const PLAN_VALUES = PLAN_CHANNELS.length * PLAN_FREE;
  */
 export const PLAN_BOUNDS = [0.25, 100, (50 * Math.PI) / 180, 0.87] as const;
 
+/** Step 3.8i: when a plan's clock starts (`'press'`, 3.6x's, or `'release'`) and its knots' spacing, s. */
+export interface PlanTiming { from?: 'press' | 'release'; step?: number }
+
 export class PlannedTurn {
   /** The values, channel-major (`[channel × PLAN_FREE + knot]`), toward the steer, each within its bound. */
   readonly values: Float64Array;
+  /** Step 3.8i: when the clock starts, the knots' spacing (s) and the window (s); 3.6x's by default. */
+  readonly from: 'press' | 'release';
+  readonly step: number;
+  readonly span: number;
   /** Control ticks since the stick's first tick (−1 before it), and the stick's side then (±1). Kept by the rider. */
   ticks = -1;
   side = 0;
   /** The part of each channel on the rider's latest tick (toward the steer, before the rider's own clamps; for probes). */
   readonly now = [0, 0, 0, 0];
 
-  constructor(values: ArrayLike<number>) {
+  constructor(values: ArrayLike<number>, timing: PlanTiming = {}) {
     if (values.length !== PLAN_VALUES) throw new Error(`a planned turn takes ${PLAN_VALUES} values, not ${values.length}`);
+    this.from = timing.from ?? 'press';
+    this.step = timing.step ?? PLAN_STEP;
+    if (!(this.step > 0)) throw new Error('a planned turn takes a positive knot spacing');
+    this.span = this.step === PLAN_STEP ? PLAN_SPAN : (PLAN_FREE + 1) * this.step;
     this.values = new Float64Array(PLAN_VALUES);
     for (let c = 0; c < PLAN_CHANNELS.length; c += 1) {
       const bound = PLAN_BOUNDS[c];
@@ -58,10 +75,10 @@ export class PlannedTurn {
     }
   }
 
-  /** The planned part of `channel` at `tau` s after the stick's first tick: linear between the knots, 0 outside (0, PLAN_SPAN). */
+  /** The planned part of `channel` at `tau` s after the clock's start: linear between the knots, 0 outside (0, `span`). */
   partAt(channel: number, tau: number): number {
-    if (!(tau > 0) || tau >= PLAN_SPAN) return 0;
-    const x = tau / PLAN_STEP;
+    if (!(tau > 0) || tau >= this.span) return 0;
+    const x = tau / this.step;
     const i = Math.min(PLAN_FREE, Math.floor(x));
     const f = x - i;
     const knot = (j: number): number => (j <= 0 || j > PLAN_FREE ? 0 : this.values[channel * PLAN_FREE + j - 1]);
