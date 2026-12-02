@@ -477,3 +477,100 @@ stick is held, would change that state by the release. It acts 0.1–0.3 s befor
 - **Recompute:** `cd <scratch>/38e; <tools>/read-arm.sh E-M '&leanMetres=moment&rollEdge=on'` (each arm with its own
   address); `python3 -I <tools>/chain.py runs/E-H runs/H38d`; `python3 -I <tools>/three.py runs/E-M-long runs/M-long38d
   runs/braced-long38d`; `python3 -I <tools>/line3.py full-E-M <old scratch>/38a/full-on <worktree>/docs/research/stability/baseline-full.json`.
+
+## 14. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-02, about 02:30 UTC. I checked the round with my own readers.
+They are copied with their outputs to `review/`:*
+- *`p7e.py` is 3.8d's `p7d.py` (rule 9's lines 1–3, per stance). It now reads today's `o` rows from
+  `<old scratch>/36z/big-three/`, because the `36j` rows it used were cleaned from the scratchpad. Those rows are today
+  with `flows=three`, frame-identical on Big (3.6z, 3.8a). Their labels equal the old ones on standing, fall, time and
+  cause for 252 of 252 rides; the lowest reserve differs on 7, which this reader does not use.*
+- *`p18d.py` is the release table. `lag_e.py` is my own measure of the chain. `three_e.py` checks the long turn's given-back
+  turn. `p11e.py` reads the full reports. `p12e.py` compares rows with 3.8a's.*
+
+### 14.1 What I reproduced
+
+- **The bench (§2.1, §2.2).** Every count and paired median reproduces for braced, M, H, E-M, E-M-keep, E-M-low, E-H,
+  E-H-keep and E-braced (`review/p7e-bench.out`). Among them:
+  - **E-M:** Compress 9 balance falls (0 inside the steer, 9 after); H +1.72° against today (15 pairs, 9 up and 6 down)
+    and +3.73° against braced (22; 21/1); Crouch 14, as M.
+  - **E-H-keep:** Compress 11 (0/11), +8.95° against braced; Crouch 12, +6.64°.
+  - **E-braced:** every count is braced's.
+- **The release table (§3)** reproduces cell for cell (`review/p18e.out`). The edge cell holds 11 of 11 falls with E-M,
+  as with M; 14 of 20 with E-H; 13 of 20 with E-H-keep (H: 16 of 19).
+- **The chain (§1.3), by my own measure** (`review/lag_e.out`). I took the deep turns the edge acted on before the release
+  and paired each with the same ride without the edge, reading the board's roll toward the steer (deg).
+  - **With H's lean:** the cut passes 5° at tS 1.75 (median of 24 rides). The body's bank is 2° lower 0.20 s later
+    (19 rides), and the board's roll 0.24 s later (18).
+  - **At the release** the roll is only 1.3° lower (20 rides). At tS 2.2 it is 11.0° lower (13).
+  - **With M's lean:** the cut passes 5° only at tS 1.92 (10 rides), and the roll at the release is unchanged (+0.1°,
+    8 rides).
+  - **So the finding stands:** about 0.2–0.25 s pass between the lean sent and the board's roll.
+- **The long turn (§4)** reproduces. Its counts match, and so do its medians against braced-long and M-long
+  (`review/p7e-long.out`).
+  - **The given-back turn** (`review/three_e.out`): on the 13 Compress rides up at tS 3.0 in all three runs, E-M-long
+    turns +0.8° (median) and +0.3° (mean) more than braced-long. M-long turns +6.0° and +11.4° more.
+  - **E-H-keep-long** turns +4.8° (median) and +3.8° (mean) more than braced-long on the same rides.
+  - **The five fast rides** turn 64–83° with M-long, 38–53° with E-M-long and 42–60° with braced-long.
+- **The full report (§5)** reproduces (`review/p11e.out`).
+  - The switch-off full report is 227 of 227 lines identical to the baseline, and both switch-off quick reports are 26 of
+    26.
+  - E-M: Medium 16 balance falls (his way 2), Big 60. M has 61, braced 52 and today 77.
+  - By stance: tall 13, Compress 9, Crouch 14, Snap 23.
+  - 19 regressions on 19 rides: braced's 16, and M's three Crouch rides. M's `big:s1:w6:compress:left` is gone. The
+    "0.25 s or more" reading adds none.
+  - Line 3, read on every ride, loses 5.
+- **The control `ctl-braced`:** 106,189 of 106,189 rows equal to `fix-braced`, with the probe's new fields left out
+  (`review/p12e-ctlbraced.out`).
+- **The tests:** `tsc -b` is clean. `vitest run` by path passes 4 files and 28 tests (`rollEdge`, `leanMetres`, the gain
+  lock `stabilityGains`, `twistPicture`).
+- **The code** obeys rule 2 and rule 10.
+  - It reads only the balance's own prediction.
+  - It lowers only the lean handed to the balance, never below zero and never to the other side.
+  - Off, the lean is untouched, and the switch is pinned off online.
+  - One cosmetic slip: `const u =this.turnFirstMode` in `predictiveBank` lost a space on a line the round did not
+    otherwise change.
+
+### 14.2 Readings
+
+1. **E-M's line 1 is one ride.** `big:s1:w6:compress:left` falls at 4.33 s with M and lasts with E-M. That is the size of
+   the null floor (one ride), so I count it as no change, as the builder does.
+2. **E-H-keep on the long turn is a turn gain, not a stability gain.** Its 19 Compress balance falls against braced-long's
+   20 are also one ride. So on the long turn it is as stable as the braced legs, and it turns +4.9° (Compress) and
+   +6.4° (Crouch) more by tS 3.0.
+   - Its Crouch falls equal braced-long's (18 and 18), but more of them come inside the steer (12 against 8).
+   - On the 1 s turn the same arm is a trade: Compress 11 against 9, and Crouch 12 against 6.
+3. **`keep` came after E-M and E-H were read.** It was registered (addendum 1) before its own rows, and its rows equal
+   `on`'s while the stick is held. I accept it.
+4. **Prior attempts** (my rule: check what he already rode or rejected). A key on the state ahead has relatives:
+   - 3.7a chose an open-loop plan at the stick, using the face ahead: "still not chosen";
+   - 3.7b and 3.7c corrected the body's commands with a learned reflex: "not with this reflex" (it rescued early falls
+     and slowed good rides);
+   - this round's §0.1 checked a look-ahead on the roll's rate alone: it caught every fall, and also 23–28 of 36
+     lasting rides.
+
+   None keyed the lean on the balance's own model run forward. The branch name `claude/look-ahead` is 3.7a's.
+
+### 14.3 The verdict
+
+- **No arm passes rule 9. Nothing is served.**
+- **The new finding** is that the board's state at the release is set by the lean sent about 0.2–0.25 s before it.
+  - A limit keyed on the board's state now comes too late on the 1 s turn.
+  - On the 2 s turn it holds the board. With M's lean it gives the turn back (the first trap).
+  - With H's lean and `keep`, the 2 s turn is as stable as the braced legs and turns about 5° more.
+- **The edge cell is still only a correlation.** No arm moved rides out of it.
+- **On his two goals:**
+  - On the 1 s turn, nothing gains in stability while keeping the turn: E-M is M.
+  - On the 2 s turn, E-H-keep gains agility at equal stability.
+- **Lines 3 and 4** also miss for every arm on braced's own rides. 3.8f found those losses real (`claude/slow-end`
+  README §14).
+
+### 14.4 What follows
+
+- **3.8g** acts ahead of the board, on the measured lag. It keys the edge on the balance's own model run forward. It
+  is built on E-H-keep's lean and read on both benches, with the release table as the causal test of the edge cell.
+  The dispatch is in the consult log.
+- **His feel ride of E-H-keep** (`&legTwist=braced&leanMetres=height&rollEdge=keep`) stays his to ask for, labelled
+  as not passing.
+- **His rulings stay open:** the ankle by height, the 0.25 s reading, braced as a default and the damping's size.

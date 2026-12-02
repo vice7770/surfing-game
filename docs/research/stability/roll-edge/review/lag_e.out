@@ -1,0 +1,9 @@
+E-H vs H: acted before 2.0 on 30; cut > 5 deg first at tS median +1.75 (n 24; q10-q90 +1.65 to +1.93)
+  lag cut -> board roll 2 deg lower: median +0.24 (n 18; q10-q90 +0.12 to +0.27) s;  -> body bank 2 deg lower: median +0.20 (n 19; q10-q90 +0.13 to +0.22) s
+  roll arm - ref toward the steer at tS 2.0: median -1.31 (n 20; q10-q90 -2.93 to +0.11) deg; at 2.2: median -10.99 (n 13; q10-q90 -16.72 to -3.02) deg
+E-H-keep vs H: acted before 2.0 on 30; cut > 5 deg first at tS median +1.75 (n 24; q10-q90 +1.65 to +1.93)
+  lag cut -> board roll 2 deg lower: median +0.25 (n 18; q10-q90 +0.12 to +0.27) s;  -> body bank 2 deg lower: median +0.20 (n 20; q10-q90 +0.13 to +0.22) s
+  roll arm - ref toward the steer at tS 2.0: median -1.31 (n 20; q10-q90 -2.93 to +0.11) deg; at 2.2: median -11.02 (n 13; q10-q90 -17.01 to -3.04) deg
+E-M vs M: acted before 2.0 on 19; cut > 5 deg first at tS median +1.92 (n 10; q10-q90 +1.82 to +2.00)
+  lag cut -> board roll 2 deg lower: median +0.42 (n 4; q10-q90 +0.22 to +0.52) s;  -> body bank 2 deg lower: median +0.17 (n 5; q10-q90 +0.17 to +0.23) s
+  roll arm - ref toward the steer at tS 2.0: median +0.09 (n 8; q10-q90 -0.41 to +0.31) deg; at 2.2: median -1.51 (n 4; q10-q90 -6.36 to -0.74) deg
