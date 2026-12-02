@@ -66,7 +66,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - **Then his word to merge** (2026-12-02, about 00:20 UTC): "from the wave stand point, is it possible for you to work overnight
        and merge that work into a main. Add that wave as a option in the pools option for waves". So the thrown lip becomes a third
        Waves choice for the Wave Pool, offline only, to ride and judge. The merge into main is gated on rule 1's seatbelts, not on T6's
-       bars.
+       bars. **Merged** (2026-12-02, about 03:05 UTC): main `69d84f85`, a fast-forward, after the coordinator checked the seatbelts.
 
 ## Surfer track — where it actually is
 

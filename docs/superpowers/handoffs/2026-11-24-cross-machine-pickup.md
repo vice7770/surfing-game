@@ -3,7 +3,23 @@
 *Claude coordinator (Opus 5.5), surfer and wave tracks.*
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
-- Nothing is merged, and there are no PRs.
+- One merge since then: the Wave Pool's Thrown lip into main (2026-12-02, below). There are no PRs.
+- **Status, 2026-12-02, about 03:10 UTC (the wave track): the Thrown lip is in main.**
+  - **Main is at `69d84f85`,** a fast-forward from `1a29a6c7`, verified with `git ls-remote`. It is `claude/thrown-lip`'s
+    head: the builder's code (`d0ab5a3d`), its report (`1f9b2011`) and my check (`69d84f85`, README "The coordinator's
+    check" and the water-physics ONBOARDING).
+  - **What he gets:** Surf → Wave Pool → Waves: **Thrown lip** → 1.5 m or 1.8 m. It is the Barrel with the lip thrown live,
+    solo only.
+  - **Rule 1's seatbelts, checked by me:**
+    - `tsc` clean, on my own run, for the app and the server;
+    - the whole suite, 406 files in five parts, all passed on the final source (the builder's saved summaries, read);
+    - the byte probe identical to `1a29a6c7` for the Canyon, the default pool and the Barrel at both sizes, with the two
+      bundles checked to come from the right code;
+    - the ledger exact at every launch, landing and strike.
+  - **What he will see:** a small tube at both sizes, too small to fit in, and a step of about 0.6 m at the wave's foot.
+    The join is not fixed.
+  - **For the morning:** his ride of the Thrown lip (rule 3). The builder's stills are poor, so his ride is the first
+    real look.
 - **Status, 2026-12-02, about 02:30 UTC (the surfer track): 3.8e and 3.8f reviewed, 3.8g running.**
   - **3.8e is reviewed: no arm passes rule 9, and nothing is served.**
     - The evidence is `claude/roll-edge` `13a5ce57`. My review is its README §14 (`7ef99e1a`), with my readers in
