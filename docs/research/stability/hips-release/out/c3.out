@@ -1,0 +1,12 @@
+== m8 hr vs braced
+seed 1: run 2559 rows, reference 2559, equal in order on the reference's fields 2559
+seed 2: run 5310 rows, reference 5310, equal in order on the reference's fields 5310
+seed 3: run 4436 rows, reference 4436, equal in order on the reference's fields 4436
+all: 12305 of 12305 rows equal
+13 rides in the run, 13 in the reference, 13 identical in every field
+== m8 hrdry vs dry
+seed 1: run 2663 rows, reference 2663, equal in order on the reference's fields 2663
+seed 2: run 5570 rows, reference 5570, equal in order on the reference's fields 5570
+seed 3: run 4568 rows, reference 4568, equal in order on the reference's fields 4568
+all: 12801 of 12801 rows equal
+13 rides in the run, 13 in the reference, 13 identical in every field

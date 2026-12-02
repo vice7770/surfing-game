@@ -1,0 +1,44 @@
+== runs/m8 (Medium, his way held to 8 s); arms braced, hr, hrdry, dry
+  braced : 13 rides, balance by 5 s 2, by 8 s 6, other causes 7, lasting 8 s 0
+  hr     : 13 rides, balance by 5 s 2, by 8 s 6, other causes 7, lasting 8 s 0
+  hrdry  : 13 rides, balance by 5 s 2, by 8 s 7, other causes 6, lasting 8 s 0
+  dry    : 13 rides, balance by 5 s 2, by 8 s 7, other causes 6, lasting 8 s 0
+  hr against braced: rides whose fate differs 0
+    vS at tS 4.0 +0.00 (n 8, up 0, down 0, mean +0.00) m/s
+    vS at tS 5.0 +0.00 (n 6, up 0, down 0, mean +0.00) m/s
+    vS at tS 6.0 +0.00 (n 1, up 0, down 0, mean +0.00) m/s
+    the switch on (hR) on any frame: 0
+  hrdry against braced: rides whose fate differs 12
+    med:s1:w10:hisway: braced balance 5.10 / hrdry balance 5.40
+    med:s1:w6:hisway: braced balance 4.63 / hrdry balance 4.78
+    med:s1:w8:hisway: braced wave 0.92 / hrdry wave 0.90
+    med:s2:w10:hisway: braced wave 0.95 / hrdry wave 0.88
+    med:s2:w11:hisway: braced balance 4.78 / hrdry balance 4.93
+    med:s2:w1:hisway: braced wave 3.40 / hrdry wave 3.75
+    med:s2:w2:hisway: braced balance 5.08 / hrdry balance 5.15
+    med:s2:w5:hisway: braced whitewater 2.33 / hrdry whitewater 3.17
+    med:s2:w6:hisway: braced whitewater 5.55 / hrdry balance 5.30
+    med:s3:w12:hisway: braced balance 5.42 / hrdry balance 6.13
+    med:s3:w5:hisway: braced wave 5.62 / hrdry wave 5.57
+    med:s3:w6:hisway: braced balance 6.63 / hrdry balance 6.52
+    vS at tS 4.0 +0.67 (n 8, up 8, down 0, mean +1.44) m/s
+    vS at tS 5.0 +1.25 (n 6, up 6, down 0, mean +1.10) m/s
+    vS at tS 6.0 +1.18 (n 1, up 1, down 0, mean +1.18) m/s
+    the switch on (hR) on any frame: 0
+  dry against braced: rides whose fate differs 12
+    med:s1:w10:hisway: braced balance 5.10 / dry balance 5.40
+    med:s1:w6:hisway: braced balance 4.63 / dry balance 4.78
+    med:s1:w8:hisway: braced wave 0.92 / dry wave 0.90
+    med:s2:w10:hisway: braced wave 0.95 / dry wave 0.88
+    med:s2:w11:hisway: braced balance 4.78 / dry balance 4.93
+    med:s2:w1:hisway: braced wave 3.40 / dry wave 3.75
+    med:s2:w2:hisway: braced balance 5.08 / dry balance 5.15
+    med:s2:w5:hisway: braced whitewater 2.33 / dry whitewater 3.17
+    med:s2:w6:hisway: braced whitewater 5.55 / dry balance 5.30
+    med:s3:w12:hisway: braced balance 5.42 / dry balance 6.13
+    med:s3:w5:hisway: braced wave 5.62 / dry wave 5.57
+    med:s3:w6:hisway: braced balance 6.63 / dry balance 6.52
+    vS at tS 4.0 +0.67 (n 8, up 8, down 0, mean +1.44) m/s
+    vS at tS 5.0 +1.25 (n 6, up 6, down 0, mean +1.10) m/s
+    vS at tS 6.0 +1.18 (n 1, up 1, down 0, mean +1.18) m/s
+    the switch on (hR) on any frame: 0

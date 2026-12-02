@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/hips-release
+
+
+ Test Files  7 passed (7)
+      Tests  164 passed (164)
+   Start at  14:54:31
+   Duration  11.21s (tests 74%, transform 19%, import 7%)
+
