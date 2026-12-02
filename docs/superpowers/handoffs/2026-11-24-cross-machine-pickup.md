@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 23:54 UTC (the surfer track): the grippier board served for his feel ride.**
+  - **His word (about 23:52 UTC):** "Yes, serve it", to "Want to ride the grippier board for feel?". It is 3.8m's A1, which
+    does not pass rule 9, so it is for feel only.
+  - **Port 5194** runs `claude/rail-wet` `8ab92260` (dev server `breakline-rail-wet`; the code is `a21f973a`).
+    - **Checked at about 23:53 UTC:** the page loads with no console error. In the page, `railWet` reads `on`, `legTwist`
+      `braced` and `flows` `three`.
+    - **The grippier board:** `http://localhost:5194/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&railWet=on`
+    - **Today, to compare:** the same address without `&railWet=on`. Port 5193 still serves the dry legs.
+    - **What the bots found:** +6° on a 1 s Compress turn and about +15° on a 2 s one. Balance falls tall / Compress / Crouch
+      were 13 / 11 / 13 against 13 / 9 / 6. The extra lean and turn come after the release.
+  - **The machine:** 3.8n runs 4 game processes; his game makes 5.
 - **Status, 2026-12-02, about 23:47 UTC (the surfer track): 3.8m reviewed, no arm passes; 3.8n runs on.**
   - **3.8m reviewed** (`claude/rail-wet` `8ab92260`, README §15; the builder's final `0507fc6c`). I reproduced it with my own
     readers.
