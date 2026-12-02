@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-02, about 21:33 UTC (the surfer track): his recording and his reference clip read; the dip question put to him.**
+  - **His recording** (his play at about 21:18 UTC; read from exact frames, `<scratch>/rec38m/read.md`, key frames checked by
+    me): Compress throughout; one left turn of about 90° in about 2.3 s; the trunk folds forward, then straightens, with no
+    lean to the inside; the board nearly flat; 36 → 17 km/h; the fall at about 8.4 s. The build cannot be told from it.
+  - **Video read 31** (`claude/video-ref-setup` `497de4f9`; his Short, 0–5 s: "This is the agily im looking for"): three
+    tall-low-tall cycles in 2.5 s, the low at each turn's entry with the board on its rail and the body leaning in about
+    20–30° in the image, tall between turns with the arms out. Four frames checked by me.
+  - **Put to him:** should the dip into each turn fire on its own when he steers, or only on his input? This is the handoff's
+    open question since November ("ask, do not assume"). 3.8d's built-in dip, a diagnostic, gave +2.0° of turn and 5 falls
+    of 36 against 9.
+  - **Still put to him:** whether the dry legs become normal.
+  - **3.8m** (the tilted board's grip, the advisor first) runs on.
+  - **Records:** the consult log `27140607`.
 - **Status, 2026-12-02, about 21:21 UTC (the surfer track): his ride of the dry legs; 3.8l reviewed; 3.8m started.**
   - **His ride** (port 5193, both builds, about 21:10 UTC): "I playe them both The dry legs looks good. but the agility
     turn still an issue." Then: "the surfer still keeps his back straight instead of leaning inside to cut the wave".
