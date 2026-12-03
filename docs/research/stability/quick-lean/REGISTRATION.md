@@ -154,7 +154,7 @@ by the gate. U2d (the sink + pace on dry) against A0d: 7 against 8, +0.12°, 3 l
 - **Q6:** The U3 read: most sooner falls classed "after the release" (p 0.6), because U3's entry on his way turned no further
   (−0.08°) yet fell sooner.
 
-## 9. The coordinator's ruling, about 13:36 UTC (registered by the builder at 13:35 UTC on the clock here, before any of its rows)
+## 9. The coordinator's ruling, about 13:36 UTC (registered by the builder at 13:34 UTC on the clock here, before any of its rows)
 
 *The coordinator's ruling, relayed to the builder after the b1 read (`feece43a`); the builder records it and adds nothing to
 it.*
