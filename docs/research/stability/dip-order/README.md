@@ -122,7 +122,7 @@ Window medians, paired with braced (the lean asked and tracked are braced's in e
 
 ## 6. The full report for E3 (line 4) and its regressions
 
-*Pending at the time of writing (started 04:21 UTC, `--jobs 2`); see the hand-back and the next commit.*
+*Running at the hand-back (started 04:21 UTC, `--jobs 2`, into `<scratch>/38q/full-E3/`). Also running: the held-out check of E3's gate (REGISTRATION note 1: b1 on Big seeds 4 and 5, braced, D1, E3, into `<scratch>/38q/runs/h1/`). Neither is read here.*
 
 ## 7. His way (m8) and controls
 
@@ -149,8 +149,8 @@ Window medians, paired with braced (the lean asked and tracked are braced's in e
 | braced, D1 and D2 rerun in this build (seed 1, b1) against 3.8n's rows | identical: 21,024 of 21,024, 21,295 of 21,295, 21,382 of 21,382 `f` and `o` rows (`out/samerows-ctl.out`) |
 | E3 against its registered composition | every ride equal to D1's (onset ≥ 7.5 m/s) or braced's on every shared `f` and `o` field: b1 78 + 84, b2 78 + 84, m8 12 + 27 (`out/e3-check-*.out`) |
 | straight and crouch rides | every arm's equal to braced's on b1 and b2 (54 of 54 straight; crouch every row) |
-| the quick report, switch off | *pending at the time of writing* |
-| the Canyon byte check | *pending at the time of writing* |
+| the quick report, switch off (03:44–04:28 UTC) | 26 of 26 ride lines identical in every field to the braced baseline, 0 regressions (`out/quick-off-lines.out`, `out/report-quick-off.md`) |
+| the Canyon byte check (fresh spin-up, 3,600 steps, 04:28–04:33 UTC) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: the reference (`out/byte-check.out`) |
 | `tsc -b` | clean |
 | touched suites by path (`turnDip`, `dipOrder`, `leanMetres`, `stabilityGains`, `PhysicalMode`, `AttachedRider*`, `RideSession`) | 328 passed, 8 expected fails (`out/vitest-1.out`) |
 
