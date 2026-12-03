@@ -55,6 +55,20 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 13:59 UTC (the surfer track): 3.8u reviewed; How the Surfer Moves version 47.**
+  - **3.8u** (`claude/entry-pace` `6dcc9301`; my review is README §15, `bd8a5bcb`): no arm passes.
+    - My readers reproduce the benches and the full reports against the braced baseline:
+      - U2: Big 51 against 52, 16 regression items;
+      - U3: Big 54 against 52, 28 sooner falls (25 tall, 3 Compress);
+      - the quick report with the switch off: 26 of 26.
+    - U3 in Compress is the first entry change that turns further on Big waves with fewer falls. Its cost comes after the release.
+  - **How the Surfer Moves version 47** (`5599fc62`, published): `prepareBank`'s note, the switch list, the findings list and
+    option F.
+  - **Consult log** `e5179067`.
+  - **3.8v is running:**
+    - P (braced) on held-out seeds 4–5 and in its full report;
+    - m8, the reversal bench, b2 and the byte check.
+  - **The ride list is unchanged:** the reverse turn with the dry legs first.
 - **Status, 2026-12-03, about 13:34 UTC (the surfer track): 3.8v's b1 read. With the dry legs, the quick lean-in fails; on the
   braced legs it goes on to new waves.**
   - **Pd** (dry + `?entryPace=pace-compress`) on b1, read by the builder and by my reader (`<scratch>/38v-review/r38v_b1.py`):
