@@ -1,0 +1,13 @@
+b1 A0 s1: 13199 rows rerun, 13199 saved, 0 differ; {'tw': 2794, 'stand': 12, 'f': 2078, 'o': 2069, 'w': 2069, 'b': 2069, 'r': 2069, 'summary': 39}
+b1 A0 s2: 16337 rows rerun, 16337 saved, 0 differ; {'tw': 3544, 'stand': 12, 'f': 2553, 'o': 2545, 'w': 2545, 'b': 2545, 'r': 2545, 'summary': 48}
+b1 A0 s3: 18465 rows rerun, 18465 saved, 0 differ; {'tw': 3385, 'stand': 12, 'f': 3009, 'o': 3005, 'w': 3005, 'b': 3005, 'r': 3005, 'summary': 39}
+b1 U3 s1: 13079 rows rerun, 13079 saved, 0 differ; {'tw': 2794, 'stand': 12, 'f': 2054, 'o': 2045, 'w': 2045, 'b': 2045, 'r': 2045, 'summary': 39}
+b1 U3 s2: 15922 rows rerun, 15922 saved, 0 differ; {'tw': 3544, 'stand': 12, 'f': 2470, 'o': 2462, 'w': 2462, 'b': 2462, 'r': 2462, 'summary': 48}
+b1 U3 s3: 19338 rows rerun, 19338 saved, 0 differ; {'tw': 3385, 'stand': 12, 'f': 3182, 'o': 3180, 'w': 3180, 'b': 3180, 'r': 3180, 'summary': 39}
+m8 A0 s1: 8506 rows rerun, 8506 saved, 0 differ; {'tw': 2693, 'stand': 6, 'f': 1159, 'o': 1153, 'w': 1153, 'b': 1153, 'r': 1153, 'summary': 36}
+m8 A0 s2: 15245 rows rerun, 15245 saved, 0 differ; {'tw': 3963, 'stand': 12, 'f': 2257, 'o': 2245, 'w': 2245, 'b': 2245, 'r': 2245, 'summary': 33}
+m8 A0 s3: 12871 rows rerun, 12871 saved, 0 differ; {'tw': 3919, 'stand': 8, 'f': 1788, 'o': 1780, 'w': 1780, 'b': 1780, 'r': 1780, 'summary': 36}
+m8 U3 s1: 8436 rows rerun, 8436 saved, 0 differ; {'tw': 2693, 'stand': 6, 'f': 1145, 'o': 1139, 'w': 1139, 'b': 1139, 'r': 1139, 'summary': 36}
+m8 U3 s2: 15190 rows rerun, 15190 saved, 0 differ; {'tw': 3963, 'stand': 12, 'f': 2246, 'o': 2234, 'w': 2234, 'b': 2234, 'r': 2234, 'summary': 33}
+m8 U3 s3: 12586 rows rerun, 12586 saved, 0 differ; {'tw': 3919, 'stand': 8, 'f': 1731, 'o': 1723, 'w': 1723, 'b': 1723, 'r': 1723, 'summary': 36}
+ALL EQUAL

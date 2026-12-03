@@ -1,0 +1,119 @@
+# 3.8y place reader: map Cz, band B (/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38y/lab/band-low-all.json)
+
+## The mapping's proof on one game frame: big:s1:w5:compress:left tS 1.9833
+
+p row: Cz 0.6602 (from the tail), Gz 0.7208, Nz 0.7324, Sz 0.615, hC 0.51496, L 1.778, xr [-124.513407, -0.120656, -144.739451], xc [-124.855166, -0.540296, -144.53589], q [-0.0358733, 0.01330517, -0.23525, 0.9711815], scz -0.056038
+by hand: (xr - xc) . forward(q) + scz = -0.217789 m (board frame z); Cz - L/2 = -0.228800; difference +1.10e-02
+
+## b1 A0: 36 steered rides with standing rows
+
+H by tS 2.5 thirds: 7 rides each of 23 with H; least H <= 13.5 deg, most H >= 25.1 deg
+
+| group | rides | deep window | in | behind | ahead | no band | off grid | shallow | median z (Cz) | median outside | median vW | median rail |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 7 | 2 | 0 | 1 | 0 | 0 | 1 | 5 | -0.250 | -0.122 | 5.32 | 35.7 |
+| (b) turn most (top third) | 7 | 4 | 0 | 0 | 0 | 0 | 4 | 3 | -0.238 | - | 10.50 | 31.9 |
+| (c) balance falls after the release | 9 | 6 | 0 | 0 | 0 | 0 | 6 | 3 | -0.225 | - | 10.65 | 34.0 |
+| (d) last the hold | 15 | 3 | 0 | 0 | 0 | 0 | 3 | 12 | -0.243 | - | 9.51 | 30.2 |
+| all steered | 36 | 17 | 0 | 2 | 0 | 0 | 15 | 19 | -0.239 | -0.177 | 7.40 | 35.2 |
+
+### What sets his place in the deep window (medians over rides of each ride's window median; m, z frame)
+
+| group | Cz | Gz | Nz | Sz - feet middle | Cz - Sz (posture) | Nz - Sz (trim reach) | trim | hC | pitch | pitch to surface | Lz | Gz - Lz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | -0.250 | -0.144 | -0.164 | +0.000 | +0.024 | +0.110 | +0.00 | 0.551 | +7.4 | +11.2 | -0.056 | -0.060 |
+| (b) turn most (top third) | -0.238 | -0.194 | -0.192 | +0.000 | +0.036 | +0.082 | +0.00 | 0.534 | +5.7 | +6.5 | -0.172 | -0.030 |
+| (c) balance falls after the release | -0.225 | -0.180 | -0.176 | +0.000 | +0.049 | +0.098 | +0.00 | 0.517 | +4.4 | +6.5 | -0.169 | -0.016 |
+| (d) last the hold | -0.243 | -0.207 | -0.198 | +0.000 | +0.031 | +0.076 | +0.00 | 0.543 | +7.3 | +6.5 | -0.174 | -0.035 |
+| all steered | -0.239 | -0.196 | -0.198 | +0.000 | +0.035 | +0.076 | +0.00 | 0.545 | +6.5 | +7.1 | -0.174 | -0.015 |
+
+### Descriptive: the board's pitch to the surface against the lab's early pitch on the places that pull (frames)
+
+| group | on-grid frames | below the band (flatter) | in | above (nose higher) | no band | median pitch | median lab band |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 4 | 4 | 0 | 0 | 0 | -0.6 | +7.6 |
+| (b) turn most (top third) | 0 | 0 | 0 | 0 | 0 | - | - |
+| (c) balance falls after the release | 0 | 0 | 0 | 0 | 0 | - | - |
+| (d) last the hold | 0 | 0 | 0 | 0 | 0 | - | - |
+| all steered | 16 | 16 | 0 | 0 | 0 | +2.9 | +7.6 |
+
+### The balance falls after the release: the window fellAt - 0.5 to - 0.25 s
+
+| ride | fellAt | frames | in | behind | ahead | no band | off grid | shallow (rail < 27.5) | median z | median vW | median rail | Gz | Nz | pitch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big:s1:w5:compress:left | 2.25 | 16 | 0 | 0 | 0 | 0 | 2 | 14 | -0.223 | 12.26 | 22.5 | -0.155 | -0.144 | +1.6 |
+| big:s1:w5:compress:right | 2.23 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.222 | 12.25 | 21.2 | -0.150 | -0.138 | +0.9 |
+| big:s1:w6:compress:right | 4.68 | 16 | 0 | 0 | 0 | 0 | 2 | 14 | -0.240 | 3.47 | 19.3 | -0.257 | -0.291 | +23.7 |
+| big:s1:w9:compress:left | 2.23 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.211 | 8.10 | 11.7 | -0.113 | -0.101 | +1.6 |
+| big:s1:w9:compress:right | 2.13 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.228 | 8.02 | 17.9 | -0.132 | -0.120 | -2.1 |
+| big:s2:w10:compress:left | 3.77 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.299 | 9.58 | -43.1 | -0.259 | -0.272 | +7.4 |
+| big:s2:w10:compress:right | 2.70 | 16 | 0 | 0 | 0 | 0 | 4 | 12 | -0.218 | 10.75 | 19.4 | -0.148 | -0.138 | +3.3 |
+| big:s3:w6:compress:left | 2.55 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.293 | 7.34 | 21.2 | -0.288 | -0.278 | -7.3 |
+| big:s3:w13:compress:right | 4.57 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.279 | 6.07 | 7.3 | -0.262 | -0.255 | +5.5 |
+
+falls by ride verdict: {'in': 0, 'behind': 0, 'ahead': 0, 'noband': 0, 'off': 3, 'shallow': 6}
+
+### The pull's sag on the bench (Compress turns with a deep window; G after the deep rail is set)
+
+| after | n | G (path through water) median [IQR] | G (yaw rate) median | rail median | the lab at the matched cell and place: median |
+| --- | --- | --- | --- | --- | --- |
+| +0.1 s | 17 | 0.75 [0.30, 1.24] | 0.36 | 35.3 | 0.95 (1) |
+| +0.25 s | 13 | 0.29 [-0.36, 1.01] | 1.11 | 33.6 | 0.97 (1) |
+| +0.5 s | 5 | 0.42 [0.09, 0.89] | 0.71 | 12.8 | 0.70 (1) |
+| +1.0 s | 3 | 1.44 [-, -] | 0.92 | 5.1 | 0.86 (1) |
+
+## b1 U3: 36 steered rides with standing rows
+
+H by tS 2.5 thirds: 7 rides each of 23 with H; least H <= 18.6 deg, most H >= 28.4 deg
+
+| group | rides | deep window | in | behind | ahead | no band | off grid | shallow | median z (Cz) | median outside | median vW | median rail |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 7 | 1 | 0 | 0 | 0 | 0 | 1 | 6 | -0.236 | - | 3.15 | 44.8 |
+| (b) turn most (top third) | 7 | 6 | 0 | 0 | 0 | 0 | 6 | 1 | -0.249 | - | 10.01 | 31.9 |
+| (c) balance falls after the release | 7 | 6 | 0 | 0 | 0 | 0 | 6 | 1 | -0.213 | - | 9.76 | 28.6 |
+| (d) last the hold | 17 | 6 | 0 | 0 | 0 | 0 | 6 | 11 | -0.249 | - | 10.06 | 30.4 |
+| all steered | 36 | 20 | 1 | 1 | 0 | 0 | 18 | 16 | -0.234 | -0.176 | 8.59 | 33.2 |
+
+### What sets his place in the deep window (medians over rides of each ride's window median; m, z frame)
+
+| group | Cz | Gz | Nz | Sz - feet middle | Cz - Sz (posture) | Nz - Sz (trim reach) | trim | hC | pitch | pitch to surface | Lz | Gz - Lz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | -0.236 | -0.240 | -0.281 | +0.000 | +0.038 | -0.007 | +0.00 | 0.554 | +23.6 | +22.3 | -0.284 | +0.043 |
+| (b) turn most (top third) | -0.249 | -0.209 | -0.205 | +0.000 | +0.025 | +0.069 | +0.00 | 0.538 | +5.5 | +6.7 | -0.180 | -0.032 |
+| (c) balance falls after the release | -0.213 | -0.158 | -0.151 | +0.000 | +0.061 | +0.123 | +0.00 | 0.521 | +3.3 | +6.7 | -0.155 | -0.020 |
+| (d) last the hold | -0.249 | -0.209 | -0.200 | +0.000 | +0.025 | +0.074 | +0.00 | 0.534 | +5.3 | +6.6 | -0.178 | -0.032 |
+| all steered | -0.234 | -0.194 | -0.200 | +0.000 | +0.040 | +0.074 | +0.00 | 0.538 | +5.3 | +6.9 | -0.178 | -0.024 |
+
+### Descriptive: the board's pitch to the surface against the lab's early pitch on the places that pull (frames)
+
+| group | on-grid frames | below the band (flatter) | in | above (nose higher) | no band | median pitch | median lab band |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 0 | 0 | 0 | 0 | 0 | - | - |
+| (b) turn most (top third) | 0 | 0 | 0 | 0 | 0 | - | - |
+| (c) balance falls after the release | 0 | 0 | 0 | 0 | 0 | - | - |
+| (d) last the hold | 0 | 0 | 0 | 0 | 0 | - | - |
+| all steered | 6 | 6 | 0 | 0 | 0 | -0.6 | +9.9 |
+
+### The balance falls after the release: the window fellAt - 0.5 to - 0.25 s
+
+| ride | fellAt | frames | in | behind | ahead | no band | off grid | shallow (rail < 27.5) | median z | median vW | median rail | Gz | Nz | pitch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big:s1:w5:compress:left | 2.08 | 16 | 0 | 0 | 0 | 0 | 5 | 11 | -0.227 | 12.35 | 25.3 | -0.161 | -0.148 | -0.7 |
+| big:s1:w5:compress:right | 2.07 | 16 | 0 | 0 | 0 | 0 | 6 | 10 | -0.228 | 12.32 | 25.8 | -0.163 | -0.151 | -0.6 |
+| big:s1:w6:compress:right | 4.72 | 16 | 0 | 0 | 0 | 0 | 2 | 14 | -0.241 | 3.72 | 19.8 | -0.253 | -0.281 | +21.3 |
+| big:s1:w9:compress:left | 2.12 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.230 | 8.22 | 24.4 | -0.156 | -0.144 | -1.6 |
+| big:s1:w9:compress:right | 2.13 | 16 | 0 | 0 | 0 | 0 | 4 | 12 | -0.228 | 8.07 | 25.0 | -0.152 | -0.141 | -1.2 |
+| big:s2:w10:compress:left | 3.02 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.183 | 10.40 | -20.6 | -0.077 | -0.067 | +1.2 |
+| big:s2:w10:compress:right | 2.70 | 16 | 0 | 0 | 0 | 0 | 7 | 9 | -0.223 | 9.81 | 25.3 | -0.172 | -0.161 | +3.2 |
+
+falls by ride verdict: {'in': 0, 'behind': 0, 'ahead': 0, 'noband': 0, 'off': 5, 'shallow': 2}
+
+### The pull's sag on the bench (Compress turns with a deep window; G after the deep rail is set)
+
+| after | n | G (path through water) median [IQR] | G (yaw rate) median | rail median | the lab at the matched cell and place: median |
+| --- | --- | --- | --- | --- | --- |
+| +0.1 s | 19 | 1.08 [0.33, 1.27] | 1.13 | 34.0 | - (0) |
+| +0.25 s | 18 | 0.36 [0.11, 1.31] | 1.05 | 33.4 | - (0) |
+| +0.5 s | 7 | 0.81 [0.43, 1.07] | 1.19 | 18.4 | - (0) |
+| +1.0 s | 7 | 1.05 [0.77, 1.56] | -0.29 | 4.2 | - (0) |
+

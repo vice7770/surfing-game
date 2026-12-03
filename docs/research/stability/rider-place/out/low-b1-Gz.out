@@ -1,0 +1,201 @@
+# 3.8y place reader: map Gz, band B (/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38y/lab/band-low-all.json)
+
+## The mapping's proof on one game frame: big:s1:w5:compress:left tS 1.9833
+
+p row: Cz 0.6602 (from the tail), Gz 0.7208, Nz 0.7324, Sz 0.615, hC 0.51496, L 1.778, xr [-124.513407, -0.120656, -144.739451], xc [-124.855166, -0.540296, -144.53589], q [-0.0358733, 0.01330517, -0.23525, 0.9711815], scz -0.056038
+by hand: (xr - xc) . forward(q) + scz = -0.217789 m (board frame z); Cz - L/2 = -0.228800; difference +1.10e-02
+
+## b1 A0: 36 steered rides with standing rows
+
+H by tS 2.5 thirds: 7 rides each of 23 with H; least H <= 13.5 deg, most H >= 25.1 deg
+
+| group | rides | deep window | in | behind | ahead | no band | off grid | shallow | median z (Gz) | median outside | median vW | median rail |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 7 | 2 | 1 | 1 | 0 | 0 | 0 | 5 | -0.144 | +0.000 | 5.32 | 35.7 |
+| (b) turn most (top third) | 7 | 4 | 0 | 0 | 0 | 3 | 1 | 3 | -0.194 | - | 10.50 | 31.9 |
+| (c) balance falls after the release | 9 | 6 | 0 | 0 | 0 | 5 | 1 | 3 | -0.180 | -0.172 | 10.65 | 34.0 |
+| (d) last the hold | 15 | 3 | 0 | 0 | 0 | 2 | 1 | 12 | -0.207 | - | 9.51 | 30.2 |
+| all steered | 36 | 17 | 1 | 1 | 1 | 7 | 7 | 19 | -0.196 | +0.000 | 7.40 | 35.2 |
+
+### What sets his place in the deep window (medians over rides of each ride's window median; m, z frame)
+
+| group | Cz | Gz | Nz | Sz - feet middle | Cz - Sz (posture) | Nz - Sz (trim reach) | trim | hC | pitch | pitch to surface | Lz | Gz - Lz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | -0.250 | -0.144 | -0.164 | +0.000 | +0.024 | +0.110 | +0.00 | 0.551 | +7.4 | +11.2 | -0.056 | -0.060 |
+| (b) turn most (top third) | -0.238 | -0.194 | -0.192 | +0.000 | +0.036 | +0.082 | +0.00 | 0.534 | +5.7 | +6.5 | -0.172 | -0.030 |
+| (c) balance falls after the release | -0.225 | -0.180 | -0.176 | +0.000 | +0.049 | +0.098 | +0.00 | 0.517 | +4.4 | +6.5 | -0.169 | -0.016 |
+| (d) last the hold | -0.243 | -0.207 | -0.198 | +0.000 | +0.031 | +0.076 | +0.00 | 0.543 | +7.3 | +6.5 | -0.174 | -0.035 |
+| all steered | -0.239 | -0.196 | -0.198 | +0.000 | +0.035 | +0.076 | +0.00 | 0.545 | +6.5 | +7.1 | -0.174 | -0.015 |
+
+### Descriptive: the board's pitch to the surface against the lab's early pitch on the places that pull (frames)
+
+| group | on-grid frames | below the band (flatter) | in | above (nose higher) | no band | median pitch | median lab band |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 15 | 7 | 0 | 6 | 2 | +21.9 | +18.3 |
+| (b) turn most (top third) | 73 | 0 | 0 | 0 | 73 | +6.2 | - |
+| (c) balance falls after the release | 82 | 0 | 0 | 2 | 80 | +6.2 | +3.1 |
+| (d) last the hold | 42 | 0 | 0 | 0 | 42 | +6.1 | - |
+| all steered | 170 | 37 | 0 | 8 | 125 | +6.0 | +4.8 |
+
+### The balance falls after the release: the window fellAt - 0.5 to - 0.25 s
+
+| ride | fellAt | frames | in | behind | ahead | no band | off grid | shallow (rail < 27.5) | median z | median vW | median rail | Gz | Nz | pitch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big:s1:w5:compress:left | 2.25 | 16 | 0 | 0 | 0 | 2 | 0 | 14 | -0.155 | 12.26 | 22.5 | -0.155 | -0.144 | +1.6 |
+| big:s1:w5:compress:right | 2.23 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.150 | 12.25 | 21.2 | -0.150 | -0.138 | +0.9 |
+| big:s1:w6:compress:right | 4.68 | 16 | 0 | 0 | 0 | 0 | 2 | 14 | -0.257 | 3.47 | 19.3 | -0.257 | -0.291 | +23.7 |
+| big:s1:w9:compress:left | 2.23 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.113 | 8.10 | 11.7 | -0.113 | -0.101 | +1.6 |
+| big:s1:w9:compress:right | 2.13 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.132 | 8.02 | 17.9 | -0.132 | -0.120 | -2.1 |
+| big:s2:w10:compress:left | 3.77 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.259 | 9.58 | -43.1 | -0.259 | -0.272 | +7.4 |
+| big:s2:w10:compress:right | 2.70 | 16 | 0 | 0 | 0 | 4 | 0 | 12 | -0.148 | 10.75 | 19.4 | -0.148 | -0.138 | +3.3 |
+| big:s3:w6:compress:left | 2.55 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.288 | 7.34 | 21.2 | -0.288 | -0.278 | -7.3 |
+| big:s3:w13:compress:right | 4.57 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.262 | 6.07 | 7.3 | -0.262 | -0.255 | +5.5 |
+
+falls by ride verdict: {'in': 0, 'behind': 0, 'ahead': 0, 'noband': 2, 'off': 1, 'shallow': 6}
+
+### The pull's sag on the bench (Compress turns with a deep window; G after the deep rail is set)
+
+| after | n | G (path through water) median [IQR] | G (yaw rate) median | rail median | the lab at the matched cell and place: median |
+| --- | --- | --- | --- | --- | --- |
+| +0.1 s | 17 | 0.75 [0.30, 1.24] | 0.36 | 35.3 | 0.84 (6) |
+| +0.25 s | 13 | 0.29 [-0.36, 1.01] | 1.11 | 33.6 | 0.62 (5) |
+| +0.5 s | 5 | 0.42 [0.09, 0.89] | 0.71 | 12.8 | 0.69 (4) |
+| +1.0 s | 3 | 1.44 [-, -] | 0.92 | 5.1 | 0.67 (3) |
+
+### Every ride
+
+| ride | label | H 2.5 | max rail | start | verdict Cz | verdict Gz | z Cz | z Gz | vW | rail | cell |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big:s1:w5:compress:left | balance@2.25 | - | 40.8 | 1.9833 | noband | noband | -0.238 | -0.188 | 11.98 | 35.2 | 12|40 |
+| big:s1:w5:compress:right | balance@2.2333 | - | 38.3 | 2.0167 | noband | noband | -0.239 | -0.185 | 11.87 | 34.4 | 12|30 |
+| big:s1:w6:compress:left | last | +33.5 | 72.5 | 2.2 | noband | noband | -0.250 | -0.207 | 9.51 | 27.1 | None |
+| big:s1:w6:compress:right | balance@4.6833 | +25.9 | 70.0 | 4.4167 | off | off | -0.212 | -0.175 | 2.66 | 46.9 | None |
+| big:s1:w8:compress:left | wave@1.4833 | - | 92.7 | 1.05 | off | off | -0.187 | -0.197 | 1.94 | 60.8 | None |
+| big:s1:w8:compress:right | wave@1.4833 | - | -22.3 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w9:compress:left | balance@2.2333 | - | 19.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w9:compress:right | balance@2.1333 | - | 19.9 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w11:compress:left | last | +25.7 | 22.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w11:compress:right | last | +24.7 | 22.5 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w13:compress:left | wave@1.4333 | - | 63.2 | 1.1167 | off | off | -0.195 | -0.216 | 2.54 | 44.2 | None |
+| big:s1:w13:compress:right | wave@1.4833 | - | -16.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w5:compress:left | wave@1.4333 | - | 66.2 | 1.1 | off | off | -0.333 | -0.321 | 1.71 | 42.8 | None |
+| big:s2:w5:compress:right | wave@1.4333 | - | -21.9 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w6:compress:left | last | +26.4 | 26.3 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w6:compress:right | last | +26.1 | 27.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w10:compress:left | balance@3.7667 | +20.9 | 34.4 | 2.0833 | noband | noband | -0.201 | -0.144 | 9.53 | 22.1 | None |
+| big:s2:w10:compress:right | balance@2.7 | +15.4 | 32.6 | 2.1167 | noband | noband | -0.208 | -0.091 | 9.64 | 12.7 | None |
+| big:s2:w12:compress:left | wave@2.4 | - | 66.5 | 1.8667 | behind | ahead | -0.313 | +0.063 | 7.86 | 55.5 | 8|45 |
+| big:s2:w12:compress:right | wave@3.6333 | +11.3 | 30.6 | 1.4833 | behind | behind | -0.255 | -0.046 | 7.40 | 27.6 | 7|30 |
+| big:s2:w15:compress:left | last | +12.3 | 16.9 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w15:compress:right | last | +13.5 | 14.8 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w16:compress:left | wave@3.2833 | +13.1 | 73.0 | 2.9167 | behind | in | -0.245 | -0.243 | 3.24 | 43.9 | None |
+| big:s2:w16:compress:right | wave@3.6667 | +15.4 | 67.8 | 3.4167 | off | off | -0.211 | -0.202 | 2.34 | 46.4 | None |
+| big:s3:w3:compress:left | last | +13.7 | 40.8 | 4.8833 | off | off | -0.243 | -0.391 | 2.35 | 34.3 | None |
+| big:s3:w3:compress:right | last | +17.4 | 24.0 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w6:compress:left | balance@2.55 | +6.8 | 23.2 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w6:compress:right | last | +14.3 | 18.0 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w7:compress:left | last | +13.3 | 17.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w7:compress:right | last | +10.2 | 22.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w9:compress:left | last | +18.9 | 19.0 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w9:compress:right | last | +18.4 | 19.2 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w10:compress:left | wave@1.4 | - | 64.6 | 1.1667 | off | off | -0.388 | -0.479 | 0.34 | 43.8 | None |
+| big:s3:w10:compress:right | wave@1.4 | - | -14.7 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w13:compress:left | last | +25.1 | 30.9 | 2.1833 | noband | noband | -0.237 | -0.192 | 11.49 | 30.2 | 11|30 |
+| big:s3:w13:compress:right | balance@4.5667 | +26.6 | 47.0 | 2.1 | noband | noband | -0.239 | -0.196 | 11.65 | 33.6 | 12|30 |
+
+## b1 U3: 36 steered rides with standing rows
+
+H by tS 2.5 thirds: 7 rides each of 23 with H; least H <= 18.6 deg, most H >= 28.4 deg
+
+| group | rides | deep window | in | behind | ahead | no band | off grid | shallow | median z (Gz) | median outside | median vW | median rail |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 7 | 1 | 1 | 0 | 0 | 0 | 0 | 6 | -0.240 | - | 3.15 | 44.8 |
+| (b) turn most (top third) | 7 | 6 | 0 | 0 | 0 | 5 | 1 | 1 | -0.209 | - | 10.01 | 31.9 |
+| (c) balance falls after the release | 7 | 6 | 0 | 1 | 0 | 4 | 1 | 1 | -0.158 | -0.172 | 9.76 | 28.6 |
+| (d) last the hold | 17 | 6 | 0 | 0 | 0 | 6 | 0 | 11 | -0.209 | - | 10.06 | 30.4 |
+| all steered | 36 | 20 | 1 | 1 | 2 | 10 | 6 | 16 | -0.194 | -0.085 | 8.59 | 33.2 |
+
+### What sets his place in the deep window (medians over rides of each ride's window median; m, z frame)
+
+| group | Cz | Gz | Nz | Sz - feet middle | Cz - Sz (posture) | Nz - Sz (trim reach) | trim | hC | pitch | pitch to surface | Lz | Gz - Lz |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | -0.236 | -0.240 | -0.281 | +0.000 | +0.038 | -0.007 | +0.00 | 0.554 | +23.6 | +22.3 | -0.284 | +0.043 |
+| (b) turn most (top third) | -0.249 | -0.209 | -0.205 | +0.000 | +0.025 | +0.069 | +0.00 | 0.538 | +5.5 | +6.7 | -0.180 | -0.032 |
+| (c) balance falls after the release | -0.213 | -0.158 | -0.151 | +0.000 | +0.061 | +0.123 | +0.00 | 0.521 | +3.3 | +6.7 | -0.155 | -0.020 |
+| (d) last the hold | -0.249 | -0.209 | -0.200 | +0.000 | +0.025 | +0.074 | +0.00 | 0.534 | +5.3 | +6.6 | -0.178 | -0.032 |
+| all steered | -0.234 | -0.194 | -0.200 | +0.000 | +0.040 | +0.074 | +0.00 | 0.538 | +5.3 | +6.9 | -0.178 | -0.024 |
+
+### Descriptive: the board's pitch to the surface against the lab's early pitch on the places that pull (frames)
+
+| group | on-grid frames | below the band (flatter) | in | above (nose higher) | no band | median pitch | median lab band |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) turn least (bottom third of H by tS 2.5) | 6 | 0 | 0 | 6 | 0 | +23.2 | +18.3 |
+| (b) turn most (top third) | 115 | 0 | 0 | 0 | 115 | +6.6 | - |
+| (c) balance falls after the release | 67 | 0 | 0 | 5 | 62 | +5.8 | +3.1 |
+| (d) last the hold | 141 | 0 | 0 | 0 | 141 | +6.6 | - |
+| all steered | 224 | 10 | 0 | 11 | 203 | +6.5 | +12.3 |
+
+### The balance falls after the release: the window fellAt - 0.5 to - 0.25 s
+
+| ride | fellAt | frames | in | behind | ahead | no band | off grid | shallow (rail < 27.5) | median z | median vW | median rail | Gz | Nz | pitch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big:s1:w5:compress:left | 2.08 | 16 | 0 | 0 | 0 | 5 | 0 | 11 | -0.161 | 12.35 | 25.3 | -0.161 | -0.148 | -0.7 |
+| big:s1:w5:compress:right | 2.07 | 16 | 0 | 0 | 0 | 6 | 0 | 10 | -0.163 | 12.32 | 25.8 | -0.163 | -0.151 | -0.6 |
+| big:s1:w6:compress:right | 4.72 | 16 | 0 | 0 | 0 | 0 | 2 | 14 | -0.253 | 3.72 | 19.8 | -0.253 | -0.281 | +21.3 |
+| big:s1:w9:compress:left | 2.12 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.156 | 8.22 | 24.4 | -0.156 | -0.144 | -1.6 |
+| big:s1:w9:compress:right | 2.13 | 16 | 0 | 4 | 0 | 0 | 0 | 12 | -0.152 | 8.07 | 25.0 | -0.152 | -0.141 | -1.2 |
+| big:s2:w10:compress:left | 3.02 | 16 | 0 | 0 | 0 | 0 | 0 | 16 | -0.077 | 10.40 | -20.6 | -0.077 | -0.067 | +1.2 |
+| big:s2:w10:compress:right | 2.70 | 16 | 0 | 0 | 0 | 7 | 0 | 9 | -0.172 | 9.81 | 25.3 | -0.172 | -0.161 | +3.2 |
+
+falls by ride verdict: {'in': 0, 'behind': 1, 'ahead': 0, 'noband': 3, 'off': 1, 'shallow': 2}
+
+### The pull's sag on the bench (Compress turns with a deep window; G after the deep rail is set)
+
+| after | n | G (path through water) median [IQR] | G (yaw rate) median | rail median | the lab at the matched cell and place: median |
+| --- | --- | --- | --- | --- | --- |
+| +0.1 s | 19 | 1.08 [0.33, 1.27] | 1.13 | 34.0 | 0.83 (7) |
+| +0.25 s | 18 | 0.36 [0.11, 1.31] | 1.05 | 33.4 | 0.62 (7) |
+| +0.5 s | 7 | 0.81 [0.43, 1.07] | 1.19 | 18.4 | 0.70 (5) |
+| +1.0 s | 7 | 1.05 [0.77, 1.56] | -0.29 | 4.2 | 0.68 (5) |
+
+### Every ride
+
+| ride | label | H 2.5 | max rail | start | verdict Cz | verdict Gz | z Cz | z Gz | vW | rail | cell |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| big:s1:w5:compress:left | balance@2.0833 | - | 43.9 | 1.7667 | noband | noband | -0.231 | -0.175 | 12.23 | 35.2 | 12|40 |
+| big:s1:w5:compress:right | balance@2.0667 | - | 47.1 | 1.7333 | noband | noband | -0.233 | -0.180 | 12.36 | 37.7 | 12|40 |
+| big:s1:w6:compress:left | last | +43.4 | 66.8 | 1.9667 | noband | noband | -0.245 | -0.205 | 10.10 | 33.2 | 10|30 |
+| big:s1:w6:compress:right | balance@4.7167 | +28.7 | 70.7 | 4.45 | off | off | -0.215 | -0.167 | 2.89 | 47.3 | None |
+| big:s1:w8:compress:left | wave@1.4833 | - | 92.7 | 1.05 | off | off | -0.187 | -0.197 | 1.94 | 60.8 | None |
+| big:s1:w8:compress:right | wave@1.4833 | - | -22.3 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w9:compress:left | balance@2.1167 | - | 27.5 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w9:compress:right | balance@2.1333 | - | 28.2 | 1.6667 | behind | behind | -0.197 | -0.069 | 8.43 | 6.8 | None |
+| big:s1:w11:compress:left | last | +34.9 | 27.6 | 2.2333 | noband | noband | -0.263 | -0.227 | 8.75 | 25.1 | None |
+| big:s1:w11:compress:right | last | +33.6 | 27.2 | - | shallow | shallow | - | - | - | - | - |
+| big:s1:w13:compress:left | wave@1.4333 | - | 63.7 | 1.1167 | off | off | -0.195 | -0.215 | 2.50 | 42.3 | None |
+| big:s1:w13:compress:right | wave@1.5 | - | -16.4 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w5:compress:left | wave@1.4333 | - | 66.2 | 1.1 | off | off | -0.333 | -0.321 | 1.71 | 42.8 | None |
+| big:s2:w5:compress:right | wave@1.4333 | - | -21.9 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w6:compress:left | last | +35.0 | 32.5 | 2.1333 | noband | noband | -0.253 | -0.213 | 9.99 | 30.1 | 10|30 |
+| big:s2:w6:compress:right | last | +35.5 | 33.2 | 2.1 | noband | noband | -0.253 | -0.215 | 10.02 | 30.7 | 10|30 |
+| big:s2:w10:compress:left | balance@3.0167 | +27.2 | 35.0 | 2.0833 | noband | noband | -0.206 | -0.148 | 10.16 | 22.0 | None |
+| big:s2:w10:compress:right | balance@2.7 | +22.9 | 34.6 | 2.1333 | noband | noband | -0.212 | -0.146 | 9.36 | 16.4 | None |
+| big:s2:w12:compress:left | wave@1.95 | - | 36.0 | 1.9 | in | ahead | -0.053 | +0.104 | 4.51 | 32.8 | 5|30 |
+| big:s2:w12:compress:right | wave@3.4667 | +27.6 | 31.0 | 1.5 | behind | ahead | -0.258 | -0.046 | 7.40 | 26.8 | None |
+| big:s2:w15:compress:left | last | +13.3 | 15.7 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w15:compress:right | last | +14.9 | 14.3 | - | shallow | shallow | - | - | - | - | - |
+| big:s2:w16:compress:left | wave@3.3167 | +17.4 | 73.7 | 2.9667 | behind | in | -0.236 | -0.240 | 3.15 | 44.8 | None |
+| big:s2:w16:compress:right | wave@3.6167 | +19.9 | 68.3 | 3.35 | off | off | -0.213 | -0.184 | 2.70 | 46.0 | None |
+| big:s3:w3:compress:left | last | +16.2 | 27.3 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w3:compress:right | last | +18.6 | 24.9 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w6:compress:left | last | +25.0 | 26.1 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w6:compress:right | last | +19.4 | 19.2 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w7:compress:left | last | +14.2 | 16.6 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w7:compress:right | last | +11.6 | 16.3 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w9:compress:left | last | +20.5 | 18.7 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w9:compress:right | last | +19.6 | 17.6 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w10:compress:left | wave@1.4 | - | 64.6 | 1.1667 | off | off | -0.388 | -0.479 | 0.34 | 43.8 | None |
+| big:s3:w10:compress:right | wave@1.4 | - | -14.7 | - | shallow | shallow | - | - | - | - | - |
+| big:s3:w13:compress:left | last | +26.6 | 30.4 | 2.1833 | noband | noband | -0.237 | -0.191 | 11.43 | 29.5 | 11|30 |
+| big:s3:w13:compress:right | last | +28.4 | 35.5 | 2.1167 | noband | noband | -0.238 | -0.197 | 11.55 | 33.2 | 12|30 |
+
