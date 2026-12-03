@@ -55,6 +55,22 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 12:18 UTC (the surfer track): 3.8u's interim read again; 3.8v dispatched (the quick lean-in in
+  Compress, with the reverse turn, as one ride build).**
+  - **3.8u** (`claude/entry-pace` interim `81579394`; full reports still running): my reader (`<scratch>/38u-review/r38u.py`)
+    reproduces the builder's numbers. No arm passes. U3 (the doubled lean pace alone at the stick's onset) is the best Compress
+    entry so far:
+    - b1: +4.28° by tS 2.5 (23 pairs, 23 up), 7 falls against 9;
+    - b2: +3.79° (21 pairs, 21 up);
+    - every lost ride was tall, so composed to Compress only it loses none on b1 or b2;
+    - on his way on Medium waves: 5 sooner falls at 3 m/s or more, and no faster turn.
+  - **3.8v** (`claude/quick-lean`, brief `8e5e0942`; Opus at high effort): `?entryPace=pace-compress` merged with 3.8t's
+    `?reverseDip=sink-pace-compress` on the dry legs.
+    - The ride candidate is PRd: his address + `&deckHollow=dry&reverseDip=sink-pace-compress&entryPace=pace-compress`.
+    - Its lines: rule 9, the pair's interaction, held-out seeds 4–5, its full report, and a rule 5 read.
+    - If it passes, it joins the ride list. If he asks before the benches end, it can be served from `.claude/worktrees/quick-lean`
+      on his direct word, as unreviewed.
+  - **Not to retry:** a faster return at the release (3.8i, 3.6p), and the half sink at the entry (3.8u).
 - **Status, 2026-12-03, about 12:06 UTC (the surfer track): his ride later; the server is stopped; the ride list.**
   - **His words** (relayed verbatim, about 11:53 UTC): "I wont be able to try for a couple hours continue with all the work for
     movement. I will try everything developed after".
