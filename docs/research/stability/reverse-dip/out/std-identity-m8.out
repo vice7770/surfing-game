@@ -1,0 +1,15 @@
+Thu Dec  3 05:54:49 UTC 2026
+== m8 sink-pace vs 3.8l braced
+s3: rows 4436, equal 4436, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 12305, equal 12305, missing 0, fired rows 0
+== m8 3.8l braced vs sink-pace (hisway)
+s3: rows 4436, equal 4436, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 12305, equal 12305, missing 0, fired rows 0
+== m8 up-pace vs 3.8l braced
+s3: rows 4436, equal 4436, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 12305, equal 12305, missing 0, fired rows 0
+== m8 3.8l braced vs up-pace (hisway)
+s3: rows 4436, equal 4436, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 12305, equal 12305, missing 0, fired rows 0
+
+[exited with code 0]

@@ -8,6 +8,16 @@ s1: rows 5239, equal 5239, missing in the reference 0, rows with bf.n or rv.n !=
 s2: rows 6284, equal 6284, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 s3: rows 7212, equal 7212, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 all: rows 18735, equal 18735, missing 0, fired rows 0
+== C2 b1 dry-sink: reversal rides to t_rev against 3.8o dry
+s1: rows 15060, equal 15060, missing in the reference 0, rows with bf.n or rv.n != 0: 2636
+s2: rows 18040, equal 18040, missing in the reference 0, rows with bf.n or rv.n != 0: 3344
+s3: rows 18030, equal 18030, missing in the reference 0, rows with bf.n or rv.n != 0: 4638
+all: rows 51130, equal 51130, missing 0, fired rows 10618
+== C2 b1 dry-sink: compress:left whole against 3.8o dry
+s1: rows 5274, equal 5274, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 6269, equal 6269, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 7956, equal 7956, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 19499, equal 19499, missing 0, fired rows 0
 == C2 b1 sink-pace: reversal rides to t_rev against 3.8o braced
 s1: rows 14460, equal 14460, missing in the reference 0, rows with bf.n or rv.n != 0: 2355
 s2: rows 18040, equal 18040, missing in the reference 0, rows with bf.n or rv.n != 0: 3349
@@ -18,6 +28,16 @@ s1: rows 5239, equal 5239, missing in the reference 0, rows with bf.n or rv.n !=
 s2: rows 6284, equal 6284, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 s3: rows 7212, equal 7212, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 all: rows 18735, equal 18735, missing 0, fired rows 0
+== C2 b1 dry-sink-pace: reversal rides to t_rev against 3.8o dry
+s1: rows 15060, equal 15060, missing in the reference 0, rows with bf.n or rv.n != 0: 2465
+s2: rows 18040, equal 18040, missing in the reference 0, rows with bf.n or rv.n != 0: 3572
+s3: rows 18030, equal 18030, missing in the reference 0, rows with bf.n or rv.n != 0: 4255
+all: rows 51130, equal 51130, missing 0, fired rows 10292
+== C2 b1 dry-sink-pace: compress:left whole against 3.8o dry
+s1: rows 5274, equal 5274, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 6269, equal 6269, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 7956, equal 7956, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 19499, equal 19499, missing 0, fired rows 0
 == C2 b1 up-pace: reversal rides to t_rev against 3.8o braced
 s1: rows 14460, equal 14460, missing in the reference 0, rows with bf.n or rv.n != 0: 2109
 s2: rows 18040, equal 18040, missing in the reference 0, rows with bf.n or rv.n != 0: 2787
@@ -28,6 +48,16 @@ s1: rows 5239, equal 5239, missing in the reference 0, rows with bf.n or rv.n !=
 s2: rows 6284, equal 6284, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 s3: rows 7212, equal 7212, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 all: rows 18735, equal 18735, missing 0, fired rows 0
+== C2 b1 dry-up-pace: reversal rides to t_rev against 3.8o dry
+s1: rows 15060, equal 15060, missing in the reference 0, rows with bf.n or rv.n != 0: 2276
+s2: rows 18040, equal 18040, missing in the reference 0, rows with bf.n or rv.n != 0: 2936
+s3: rows 18030, equal 18030, missing in the reference 0, rows with bf.n or rv.n != 0: 3644
+all: rows 51130, equal 51130, missing 0, fired rows 8856
+== C2 b1 dry-up-pace: compress:left whole against 3.8o dry
+s1: rows 5274, equal 5274, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 6269, equal 6269, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 7956, equal 7956, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 19499, equal 19499, missing 0, fired rows 0
 == C2 b2 sink: reversal rides to t_rev against 3.8o braced
 s1: rows 11730, equal 11730, missing in the reference 0, rows with bf.n or rv.n != 0: 603
 s2: rows 12630, equal 12630, missing in the reference 0, rows with bf.n or rv.n != 0: 1470
@@ -38,6 +68,16 @@ s1: rows 4641, equal 4641, missing in the reference 0, rows with bf.n or rv.n !=
 s2: rows 6215, equal 6215, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 s3: rows 5801, equal 5801, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 all: rows 16657, equal 16657, missing 0, fired rows 0
+== C2 b2 dry-sink: reversal rides to t_rev against 3.8o dry
+s1: rows 10830, equal 10830, missing in the reference 0, rows with bf.n or rv.n != 0: 712
+s2: rows 16230, equal 16230, missing in the reference 0, rows with bf.n or rv.n != 0: 1744
+s3: rows 17130, equal 17130, missing in the reference 0, rows with bf.n or rv.n != 0: 1907
+all: rows 44190, equal 44190, missing 0, fired rows 4363
+== C2 b2 dry-sink: compress:left whole against 3.8o dry
+s1: rows 4726, equal 4726, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 6645, equal 6645, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 6120, equal 6120, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 17491, equal 17491, missing 0, fired rows 0
 == C2 b2 sink-pace: reversal rides to t_rev against 3.8o braced
 s1: rows 11730, equal 11730, missing in the reference 0, rows with bf.n or rv.n != 0: 742
 s2: rows 12630, equal 12630, missing in the reference 0, rows with bf.n or rv.n != 0: 1402
@@ -48,6 +88,16 @@ s1: rows 4641, equal 4641, missing in the reference 0, rows with bf.n or rv.n !=
 s2: rows 6215, equal 6215, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 s3: rows 5801, equal 5801, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 all: rows 16657, equal 16657, missing 0, fired rows 0
+== C2 b2 dry-sink-pace: reversal rides to t_rev against 3.8o dry
+s1: rows 10830, equal 10830, missing in the reference 0, rows with bf.n or rv.n != 0: 647
+s2: rows 16230, equal 16230, missing in the reference 0, rows with bf.n or rv.n != 0: 1620
+s3: rows 17130, equal 17130, missing in the reference 0, rows with bf.n or rv.n != 0: 1891
+all: rows 44190, equal 44190, missing 0, fired rows 4158
+== C2 b2 dry-sink-pace: compress:left whole against 3.8o dry
+s1: rows 4726, equal 4726, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 6645, equal 6645, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 6120, equal 6120, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 17491, equal 17491, missing 0, fired rows 0
 == C2 b2 up-pace: reversal rides to t_rev against 3.8o braced
 s1: rows 11730, equal 11730, missing in the reference 0, rows with bf.n or rv.n != 0: 756
 s2: rows 12630, equal 12630, missing in the reference 0, rows with bf.n or rv.n != 0: 1201
@@ -58,3 +108,13 @@ s1: rows 4641, equal 4641, missing in the reference 0, rows with bf.n or rv.n !=
 s2: rows 6215, equal 6215, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 s3: rows 5801, equal 5801, missing in the reference 0, rows with bf.n or rv.n != 0: 0
 all: rows 16657, equal 16657, missing 0, fired rows 0
+== C2 b2 dry-up-pace: reversal rides to t_rev against 3.8o dry
+s1: rows 10830, equal 10830, missing in the reference 0, rows with bf.n or rv.n != 0: 662
+s2: rows 16230, equal 16230, missing in the reference 0, rows with bf.n or rv.n != 0: 1516
+s3: rows 17130, equal 17130, missing in the reference 0, rows with bf.n or rv.n != 0: 1554
+all: rows 44190, equal 44190, missing 0, fired rows 3732
+== C2 b2 dry-up-pace: compress:left whole against 3.8o dry
+s1: rows 4726, equal 4726, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 6645, equal 6645, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 6120, equal 6120, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 17491, equal 17491, missing 0, fired rows 0

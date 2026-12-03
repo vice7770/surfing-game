@@ -1,0 +1,75 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38r/runs/b2/dry-sink against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b2/dry (TURN_FOR 2.0, seeds (1, 2, 3)): stood 108 / 108
+
+## tall (36 rides stood in both)
+  falls: braced balance 10 / 8 / 1 (within the hold 19), every cause 33, other 14, lasting 3
+         arm    balance 10 / 8 / 1 (within the hold 19), every cause 33, other 14, lasting 3
+  balance falls from t_rev by side (braced): old side 9, new side 0
+  balance falls from t_rev by side (arm): old side 9, new side 0
+  lasting rides lost: 0 []; gained: 0 []
+  yaw rate 0       braced   +0.45 (7)  arm   +0.42 (6)  paired -0.01 [-0.02, +0.00] (6; 1 up, 3 down)
+  yaw rate 20      braced   +0.43 (6)  arm   +0.44 (6)  paired +0.01 [-0.02, +0.02] (6; 3 up, 2 down)
+  bank 0           braced   +0.89 (6)  arm   +0.88 (6)  paired -0.02 [-0.03, +0.00] (6; 0 up, 3 down)
+  rail 0           braced   +0.91 (6)  arm   +0.90 (6)  paired +0.00 [-0.03, +0.00] (6; 0 up, 2 down)
+  H0.25            braced  -21.27 (13)  arm  -20.75 (13)  paired -0.22 [-0.32, +0.52] (13; 5 up, 8 down)
+  H0.5             braced  -19.64 (10)  arm  -17.94 (10)  paired +1.86 [+1.07, +1.93] (10; 8 up, 2 down)
+  H1.0             braced  -22.33 (8)  arm  -16.07 (8)  paired +4.14 [+3.30, +8.88] (8; 7 up, 1 down)
+  H old extra      braced  -29.88 (14)  arm  -28.68 (14)  paired +2.39 [+0.34, +4.04] (14; 11 up, 3 down)
+  rail old extra   braced   -5.44 (14)  arm   -4.43 (14)  paired +0.39 [+0.00, +0.97] (14; 10 up, 3 down)
+  read-out: reversals seen on 14 of 14 rides up at t_rev; the sink ran on 14 (lows [0.15]); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.103 arm 0.103 m, paired +0.000 [+0.000, +0.000] (14; 0 up, 0 down); leg force braced 963 arm 963 N, paired +0 [+0, +0] (14; 0 up, 0 down)
+  legs A  : depth braced 0.084 arm 0.093 m, paired +0.007 [+0.006, +0.008] (13; 13 up, 0 down); leg force braced 1063 arm 1011 N, paired -50 [-52, -47] (13; 0 up, 13 down)
+  legs B  : depth braced 0.073 arm 0.128 m, paired +0.057 [+0.051, +0.063] (12; 12 up, 0 down); leg force braced 1078 arm 949 N, paired -168 [-180, -150] (12; 0 up, 12 down)
+  legs C  : depth braced 0.076 arm 0.184 m, paired +0.109 [+0.091, +0.113] (10; 10 up, 0 down); leg force braced 972 arm 1039 N, paired +33 [+14, +79] (10; 8 up, 2 down)
+  legs D  : depth braced 0.124 arm 0.209 m, paired +0.095 [+0.059, +0.111] (8; 8 up, 0 down); leg force braced 661 arm 677 N, paired +28 [-0, +68] (8; 5 up, 3 down)
+  legs: lowest leg force in [0, 0.5) s braced 863 arm 743 N, paired -22 [-146, +57] (13; 5 up, 8 down)
+  LINES: 1 heading +1.0 met (+4.14, n 8); 2 old-way gain met (+2.39); 3 balance falls met (19 vs 19); 4 lasting met (0 lost; 3 vs 3 lasting) -> PASSES
+
+## Compress (36 rides stood in both)
+  falls: braced balance 9 / 6 / 4 (within the hold 19), every cause 33, other 14, lasting 3
+         arm    balance 9 / 7 / 3 (within the hold 19), every cause 33, other 14, lasting 3
+  balance falls from t_rev by side (braced): old side 4, new side 6
+  balance falls from t_rev by side (arm): old side 4, new side 6
+  lasting rides lost: 0 []; gained: 0 []
+  yaw rate 0       braced   +0.49 (16)  arm   +0.47 (16)  paired -0.01 [-0.05, +0.00] (16; 2 up, 8 down)
+  yaw rate 20      braced   +0.52 (15)  arm   +0.48 (16)  paired -0.02 [-0.07, +0.00] (15; 1 up, 11 down)
+  bank 0           braced   +0.72 (14)  arm   +0.70 (14)  paired -0.01 [-0.03, +0.00] (14; 1 up, 7 down)
+  rail 0           braced   +0.68 (13)  arm   +0.73 (14)  paired -0.02 [-0.07, +0.02] (13; 4 up, 8 down)
+  H0.25            braced  -15.29 (15)  arm  -15.53 (15)  paired -0.04 [-0.22, +0.22] (15; 7 up, 8 down)
+  H0.5             braced  -29.79 (15)  arm  -26.69 (15)  paired +1.25 [+0.74, +3.56] (15; 13 up, 2 down)
+  H1.0             braced  -18.55 (14)  arm  -16.43 (15)  paired +2.21 [+1.22, +5.10] (14; 13 up, 1 down)
+  H old extra      braced  -32.04 (18)  arm  -30.59 (18)  paired +1.13 [+0.00, +2.92] (18; 13 up, 4 down)
+  rail old extra   braced   -5.85 (18)  arm   -3.89 (18)  paired +0.53 [+0.07, +1.43] (18; 15 up, 1 down)
+  read-out: reversals seen on 18 of 18 rides up at t_rev; the sink ran on 18 (lows [0.375]); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.303 arm 0.303 m, paired +0.000 [+0.000, +0.000] (17; 0 up, 0 down); leg force braced 842 arm 837 N, paired +0 [+0, +0] (17; 0 up, 0 down)
+  legs A  : depth braced 0.303 arm 0.310 m, paired +0.007 [+0.007, +0.007] (15; 15 up, 0 down); leg force braced 875 arm 834 N, paired -45 [-57, -41] (15; 0 up, 15 down)
+  legs B  : depth braced 0.304 arm 0.344 m, paired +0.041 [+0.039, +0.041] (15; 15 up, 0 down); leg force braced 938 arm 822 N, paired -115 [-118, -97] (15; 0 up, 15 down)
+  legs C  : depth braced 0.303 arm 0.370 m, paired +0.067 [+0.065, +0.068] (15; 15 up, 0 down); leg force braced 880 arm 938 N, paired +48 [-4, +67] (15; 11 up, 4 down)
+  legs D  : depth braced 0.318 arm 0.382 m, paired +0.064 [+0.061, +0.070] (14; 14 up, 0 down); leg force braced 702 arm 702 N, paired +10 [-14, +18] (14; 10 up, 4 down)
+  legs: lowest leg force in [0, 0.5) s braced 632 arm 568 N, paired -60 [-103, +22] (15; 5 up, 9 down)
+  LINES: 1 heading +1.0 met (+2.21, n 14); 2 old-way gain met (+1.13); 3 balance falls met (19 vs 19); 4 lasting met (0 lost; 3 vs 3 lasting) -> PASSES
+  Compress left first: H1.0 paired +5.07 [+2.29, +8.23] (5; 5 up, 0 down)
+  Compress right first: H1.0 paired +1.54 [+0.54, +2.79] (9; 8 up, 1 down)
+
+## Crouch (36 rides stood in both)
+  falls: braced balance 10 / 10 / 0 (within the hold 20), every cause 34, other 14, lasting 2
+         arm    balance 10 / 10 / 0 (within the hold 20), every cause 34, other 14, lasting 2
+  balance falls from t_rev by side (braced): old side 6, new side 4
+  balance falls from t_rev by side (arm): old side 6, new side 4
+  lasting rides lost: 0 []; gained: 0 []
+  yaw rate 0       braced   +0.48 (13)  arm   +0.48 (13)  paired +0.00 [+0.00, +0.00] (13; 0 up, 0 down)
+  yaw rate 20      braced   +0.52 (12)  arm   +0.52 (12)  paired +0.00 [+0.00, +0.00] (12; 0 up, 0 down)
+  bank 0           braced   +0.70 (10)  arm   +0.70 (10)  paired +0.00 [+0.00, +0.00] (10; 0 up, 0 down)
+  rail 0           braced   +0.70 (10)  arm   +0.70 (10)  paired +0.00 [+0.00, +0.00] (10; 0 up, 0 down)
+  H0.25            braced  -18.62 (14)  arm  -18.62 (14)  paired +0.00 [+0.00, +0.00] (14; 0 up, 0 down)
+  H0.5             braced  -28.96 (14)  arm  -28.96 (14)  paired +0.00 [+0.00, +0.00] (14; 0 up, 0 down)
+  H1.0             braced  -12.81 (10)  arm  -12.81 (10)  paired +0.00 [+0.00, +0.00] (10; 0 up, 0 down)
+  H old extra      braced  -21.47 (17)  arm  -21.47 (17)  paired +0.00 [+0.00, +0.00] (17; 0 up, 0 down)
+  rail old extra   braced   -6.16 (17)  arm   -6.16 (17)  paired +0.00 [+0.00, +0.00] (17; 0 up, 0 down)
+  read-out: reversals seen on 17 of 17 rides up at t_rev; the sink ran on 0 (lows []); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.450 arm 0.450 m, paired +0.000 [+0.000, +0.000] (16; 0 up, 0 down); leg force braced 840 arm 840 N, paired +0 [+0, +0] (16; 0 up, 0 down)
+  legs A  : depth braced 0.450 arm 0.450 m, paired +0.000 [+0.000, +0.000] (14; 0 up, 0 down); leg force braced 773 arm 773 N, paired +0 [+0, +0] (14; 0 up, 0 down)
+  legs B  : depth braced 0.450 arm 0.450 m, paired +0.000 [+0.000, +0.000] (14; 0 up, 0 down); leg force braced 853 arm 853 N, paired +0 [+0, +0] (14; 0 up, 0 down)
+  legs C  : depth braced 0.450 arm 0.450 m, paired +0.000 [+0.000, +0.000] (10; 0 up, 0 down); leg force braced 793 arm 793 N, paired +0 [+0, +0] (10; 0 up, 0 down)
+  legs D  : depth braced 0.450 arm 0.450 m, paired +0.000 [+0.000, +0.000] (10; 0 up, 0 down); leg force braced 719 arm 719 N, paired +0 [+0, +0] (10; 0 up, 0 down)
+  legs: lowest leg force in [0, 0.5) s braced 579 arm 579 N, paired +0 [+0, +0] (14; 0 up, 0 down)
+  LINES: 1 heading +1.0 missed (+0.00, n 10); 2 old-way gain missed (+0.00); 3 balance falls met (20 vs 20); 4 lasting met (0 lost; 2 vs 2 lasting) -> fails

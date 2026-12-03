@@ -4,7 +4,7 @@
 `e1d8c603`. Brief: `BRIEF.md` (`5eb6ce45`). Registration: `REGISTRATION.md`, pushed at 04:50 UTC (`75f2fd3b`, with the
 switch), before any Canyon row. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** running (05:49 UTC): the reversal bench braced, C1–C4 and the standard b1 and b2 read; m8, the dry bench and the arms' quick reports still running.
+> **Status:** running (06:21 UTC): the reversal bench braced and dry, C1–C4, the standard b1, b2 and m8 read; the arms' quick reports and the wave suites still running.
 
 ## 0. The answer
 
@@ -28,6 +28,10 @@ switch), before any Canyon row. Every claim is marked **[M]** measured or **[I]*
    85–117 N (about 10–14 %) off the leg's force in 0.1–0.25 s after the reversal, then loads 50–60 N more in 0.25–0.5 s.
    [I] That is a short, light unweighting; the lean asked's pace, not the body's weight, still sets when the body comes
    over (V1's crossings move 0.02 s).
+6. **On the dry legs (`&deckHollow=dry`), V2 meets all four lines in Compress on both turns.** [M] b1: heading at +1.0 s
+   +15.1° (19 of 19 up), balance falls 9 → 6, lasting 15 → 18, none lost; b2: +20.7° (14 of 14 up), 19 → 19, none lost.
+   V1 dry meets all four on b2 and misses line 4 on b1 by one ride. [I] The braced legs are rule 9's normal, so this pass
+   depends on his ruling on the dry legs (3.8j), which is his (§6, §13).
 
 ## 1. The design (REGISTRATION.md §2)
 
@@ -149,7 +153,29 @@ ride's window mean, then the median; paired arm − braced. Windows from t_rev.*
 
 ## 6. The dry bench (`&deckHollow=dry`, against 3.8o's dry rows)
 
-DRY_SECTION
+*`out/design-b1|b2-dry-<arm>.out`; run 05:45–06:16 UTC; braced is 3.8o's dry rows (C2 shows every arm's dry prefixes and
+`compress:left` equal to them).* [M]
+
+| Compress, dry | balance falls | lasting (lost, gained) | side | bank 0 | H +0.5 | H +1.0 | old-way gain | lines 1 2 3 4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b1 dry braced | 9 | 15 | 7 / 2 | 0.85 s | −12.4° | −15.2° | −17.0° | |
+| b1 V1 sink | 8 | 16 (1, 2) | 6 / 2 | −0.02 s | +1.0° | +1.5° (19; 18, 1) | +0.6° | ✓ ✓ ✓ ✗ |
+| **b1 V2 sink-pace** | **6** | **18 (0, 3)** | 4 / 2 | −0.34 s | +0.7° | **+15.1°** (19; 19, 0) | +0.9° | **✓ ✓ ✓ ✓** |
+| b1 V3 up-pace | 12 | 10 (8, 3) | | | | +14.7° (17) | −3.4° | ✓ ✗ ✗ ✗ |
+| b2 dry braced | 19 | 3 | 4 / 6 | 0.72 s | −29.8° | −18.6° | −32.0° | |
+| b2 V1 sink | 19 | 3 (0, 0) | 4 / 6 | −0.01 s | +1.3° | +2.2° (14; 13, 1) | +1.1° | ✓ ✓ ✓ ✓ |
+| **b2 V2 sink-pace** | **19** | **3 (0, 0)** | 3 / 7 | −0.23 s | +1.1° | **+20.7°** (14; 14, 0) | +2.2° | **✓ ✓ ✓ ✓** |
+| b2 V3 up-pace | 20 | 2 (2, 1) | | | | −0.3° (13; 6, 7) | −6.7° | ✗ ✗ ✗ ✗ |
+
+- **On the dry legs, V2 meets all four lines in Compress on both turns** [M]: b1 balance falls 9 → 6 and lasting 15 → 18
+  with none lost; b2 19 → 19 with none lost (its falls come sooner: 10 during the reversed stick and 0 after, against 6
+  and 4). The heading at +1.0 s gains 15–21° on every ride up in both (19 of 19, 14 of 14).
+- **V1 on the dry legs** [M]: meets all four on b2 and misses line 4 on b1 by one ride (s2 w10 `:revR` lost, two gained).
+- **Tall and Crouch, dry** [M]: V1 tall b1 misses line 4 by one ride (s3 w6 `:rev`), meets all four on b2; V2 tall b1 loses
+  6 lasting rides (9 → 14 balance falls), b2 one. Crouch: V1 braced's rows; V2 = the pace alone, b1 2 lost and 2 gained.
+- [I] So the same arm reads differently on the two legs: on the braced legs (today's normal by rule 9) V2's three b1 losses
+  are W1's; on the dry legs it loses none in Compress and gains three. The dry legs are not his normal yet (3.8j: his feel
+  ride and the default are his), so the dry pass is conditional on that ruling.
 
 ## 7. Controls
 
@@ -159,14 +185,21 @@ DRY_SECTION
 | C0: the touched suites by path | `stabilityGains` (the gain lock), `AttachedRider`, `AttachedRider.deepCrouch`, `RideSession`, `predictiveBalance`, `PhysicalMode`, `boardFirst`, `reverseDip`: 8 files, 370 passed, 8 expected fails (`it.fails`, as before) (`38r/vitest-physics.out`); WAVE_SUITES |
 | The unit test `reverseDip.test.ts` | off: 16 flat-water rides (4 stances × straight, a turn, a reversal each side) frame for frame as at `525646bb`; on, each arm: straight, single turn and every Snap ride frame for frame, nothing fires; a reversal is today's to the reversed stick; the sink's low (0.15 m tall, 0.375 m Compress), the legs' target never above the stance held on any frame; the tuck untouched by `sink`; the let-go only in Compress, 0.25 s; the doubled pace only with `sink-pace` and `up-pace`; the sink returns and ends; a press after more than 0.25 s centred is not a reversal |
 | C1: the switch off = 3.8o, seed 1, b1 and b2 | every f, o, w, b and r row equal: 36,964 and 32,092 rows (`out/controls-c1.out`) |
-| C2: each arm's reversal rides = braced to t_rev, and its `compress:left` whole, every seed | REV_C2 (`out/controls-c2.out`) |
-| C3: the quick report, switch off, against the braced baseline | QUICK_OFF |
+| C2: each arm's reversal rides = braced to t_rev, and its `compress:left` whole, every seed | all equal, every arm, both benches: reversal prefixes 50,530 (b1) and 43,290 (b2) rows per arm, `compress:left` 18,735 and 16,657; `rv.n` 0 on every `compress:left` row (`out/controls-c2.out`) |
+| C3: the quick report, switch off, against the braced baseline | 26 of 26 rides identical on every baseline field (`tools/quickcmp.py`, `out/quick-cmp.out`); the report: 0 regressions, 0 improvements; run 04:55–05:39 UTC (`38r/rep/quick-off.out`) |
 | C4: the Canyon byte check | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: the reference, exactly (`out/byte-check.out`; bundle from `75f2fd3b`) |
 | The trigger never fires without a reversal | `rv.n` 0 on every row of `compress:left` (C2) and of the standard benches (§8) |
 
 ## 8. Rule 9 on the standard benches
 
-STD_SECTION
+- **b1, b2 and m8 with `sink-pace` and with `up-pace`** (between them every part of every arm; before the trigger the
+  three arms run the same code, C2) against 3.8l's braced rows, every f, o, w and b row of every script and seed: b1
+  141,556 of 141,556 rows equal for each arm, b2 138,578 of 138,578, m8 12,305 of 12,305; read the other way (every
+  braced row has its equal), the same counts; `rv.n` 0 on every row (`out/std-identity-b1b2.out`, `out/std-identity-m8.out`).
+  Run 05:18–05:54 UTC. [M]
+- **The quick report** with each arm: QUICK_ARMS
+- So rule 9's four lines are met by identity on the standard benches: none of them reverses the stick, so no ride there
+  changes. The design's own lines (§3) are what decide.
 
 ## 9. Predictions against results
 
@@ -201,21 +234,68 @@ STD_SECTION
 - **The sink with a faster lean:** the board turns much quicker the new way (about 16° more after one second), and it is
   better than the faster lean alone (fewer falls, two more rides that last). But three rides that last today fall on the
   short turn.
+- **With your dry legs (the 3.8j switch):** the sink with the faster lean passes every line in Compress on both turns:
+  about 15–21° more turned after one second, fewer falls on the short turn (6 against 9), and no ride that lasts today
+  falls. With today's legs it does not pass.
 - **Letting Compress go (standing up a moment):** worse. He pushes up first, the board turns the old way, and many more
   rides fall. So unloading down is right; unloading up is not.
 - Nothing changed in your game. The switch is off.
 
 ## 12. The edits How the Surfer Moves needs (the page lives on `claude/ride-everything`)
 
-EDITS_SECTION
+1. **Step 5c, the stance's depth** (`prepareLeg()`): add "A test switch, off unless asked: `?reverseDip=sink|sink-pace|up-pace`
+   (3.8r, on `claude/reverse-dip`; `AttachedRider.reverseDipStick`, read in `prepareLeg` and `compressAsked`). When you
+   reverse the stick, the legs sink half a rung below the stance you hold (tall to 0.15 m, Compress to 0.375 m) for 0.7 s
+   and come back over 0.6 s; `sink-pace` also doubles the lean's pace for the reversal; `up-pace`, a test only, lets
+   Compress go for a quarter second instead."
+2. **Add a 3.8r item after 3.8p's:** "3.8r: sink when you reverse (the bots' reversals on the big waves, with the braced
+   legs; a test switch, `?reverseDip`). Sinking about 7 cm takes 10–14 % of his weight off the board for about 0.15 s.
+   Alone, the reverse turn is about 2° further round one second after you reverse, with no more falls on the 1 s turn (8
+   of 36 in Compress against 9) and one more on the 2 s turn. With the lean's pace doubled too, about 16° further round,
+   with fewer falls than the faster lean alone, but three rides that last today fall on the 1 s turn. Letting Compress go
+   (rising) instead turns the board the old way first and many more rides fall. Unloading down is the lever. With the dry
+   legs (3.8j) the sink with the faster lean meets every line in Compress on both turns (about 15–21° further round, 6
+   falls of 36 instead of 9 on the 1 s turn); with the braced legs it does not."
+3. **"What is open"**: replace "**Running: 3.8r,** the reverse turn through the body: when you reverse, a quick, shallow
+   sink unloads the board so his lean can cross over sooner." with "**3.8r** tried the reverse turn through the body: a
+   shallow sink when you reverse is a little quicker and no less stable on the 1 s turn, one ride short on the 2 s turn;
+   with a faster lean it turns about 16° further but loses three rides that last; on the dry legs that pair passes in
+   Compress on both turns."
+4. **The measured problems** (the 3.8o line): append "A shallow sink at the reversal helps a little and makes a faster
+   lean cheaper (3.8r); rising instead makes it worse."
+5. **The options:** after the 3.8p option, add "The reverse turn through the body (3.8r, built as `?reverseDip`,
+   measured): the sink alone meets the lines on the 1 s turn only; with the doubled pace the board turns far more but
+   loses W1's rides on the braced legs; on the dry legs it meets all four lines in Compress on both turns. Next candidates: the pace's own losses (which waves and why), or a pace between × 1 and × 2 with
+   the sink."
+- Line numbers: the new code is on `claude/reverse-dip` only; no function the page names moves on `claude/ride-everything`.
 
 ## 13. What is his to decide
 
-DECIDE_SECTION
+- On the braced legs (rule 9's normal) no arm passes the brief's lines in Compress on both turns. On the dry legs V2
+  (`&deckHollow=dry&reverseDip=sink-pace`) does (§6). Whether that is ready for his ride is the coordinator's call, and
+  whether the dry legs become normal is his (3.8j). No default, bound, motor or baseline changes here.
+- If the coordinator wants his feel of the nearest arm, it is V1, `&reverseDip=sink` on his address: it meets the lines on
+  the 1 s turn and misses the 2 s turn's by one ride each (§3). V2 (`&reverseDip=sink-pace`) is the one that turns
+  quickly, and it loses three lasting rides on the 1 s turn. Neither is recommended over the other here; that is the
+  coordinator's and his call.
+- V3 answered its question (unloading up is not the lever), so rule 12 is not put to him.
 
 ## 14. What is not done
 
-NOTDONE_SECTION
+- His way reversed (`hisway:rev`) was not ridden (3.8o's C4: equal to Compress at the table's digits), as in 3.8p.
+- No pace-only arm on the dry legs: 3.8o's W1 has braced rows only, so V2's dry pass is not split into the sink's part and
+  the pace's part there (§4 splits it on the braced legs).
+- The standard benches and the quick report were run on the braced legs only. With the dry legs they would be the dry
+  legs' own rows by the same identity (the trigger never fires without a reversal) [I]; not run.
+- The window was not swept (the 0.7 s low and 0.6 s return are 3.8q's E2's), nor the sink's start (a later start, at the
+  lean asked's crossing, would be a fourth value), nor the depth (the full rung), nor a pace between × 1 and × 2.
+- Why W1's three b1 waves (seed 3, waves 6 and 7) fall with the faster lean on the braced legs and not on the dry legs was
+  not read.
+- The keyboard's 0.2 s ramp: the benches flick the stick, so the trigger's 0.25 s was never near its limit (as 3.8p).
+- The full stability report was not run: every standard bench and the quick reports are identical, so rule 9 needs no
+  more (REGISTRATION.md §5).
+- The interim commit `76417b2c` said "running (05:49 UTC)" in this README's status, 42 s ahead of the clock at that
+  commit (05:48:18); corrected to 05:48 in the next commit.
 
 ## 15. Where everything is
 
