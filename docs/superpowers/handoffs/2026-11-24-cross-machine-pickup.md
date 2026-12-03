@@ -3,8 +3,15 @@
 *Claude coordinator (Opus 5.5), surfer and wave tracks.*
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
-- Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
-  There are no PRs.
+- Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
+  dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-03, about 10:08 UTC (the wave track): the dark wedge fix merged into main on his word.**
+  - **His word (about 10:07 UTC):** "Yes, merge it", to "Merge the dark-wedge fix into main, off by default?"
+  - **Merged:** main `ef78cb8f`, a fast-forward from `62510505`, checked with `ls-remote`. Its code is the tested code
+    (`42d94356`); the later commits are records. `?lipShade=slab` stays off by default and pinned off online.
+  - **Records:** the onboarding on `claude/lip-wedge` `e33e8ab1`, one records commit ahead of main.
+  - **Still his:** his look at the lip with `?thrownSheet=smooth&lipShade=slab` (it may read too faint); the tube's slices; his
+    ride of the strike.
 - **Morning note, 2026-12-03, about 03:20 UTC (the wave track): the dark wedge's cause is found and fixed behind a switch; the
   merge is yours.**
   - **The cause:** the game drew the lip almost solid (0.91 opaque at its usual 0.59 m), in the colour of very deep water, and
