@@ -209,3 +209,44 @@ regressions and 0 improvements (`out/quick-cmp.out`; run 08:11–08:48 UTC).
   `runs/h/{b1,b2}/{A0,A0d,V2,V2d}/big_s4-5.jsonl`; `runs/t/{b1,b2}/{V2dD1,D1d}/big_s1-3.jsonl` and the `*-ctl` seed-1
   reruns; `runs/s/b1/{A0d,V2dD1,D1d}/big_s1-3.jsonl` and `D1-ctl/big_s1.jsonl`;
   `runs/w/{hw1,hw2}/{A0d,V2d}/{med,big}_s1-3.jsonl`; `rep/quick-off/`; `bin/`, `logs/`, `queue.log`, `queue-a1.log`, `out/`.
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 08:50 UTC. My own reading of the held-out rows
+(`<scratch>/38s/runs/h/`), saved in `review/held-out-coordinator.out`. I started no game process.*
+
+### 15.1 Reproduced (the held-out seeds 4–5; reversal rides, 14 per arm and stance; falls over the hold by the probe's own cause)
+
+| bench | stance | arm vs base | falls | lasting | lost | new way at +1.0 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| b1 | Compress | V2d vs A0d | 6 vs 6 | 8 vs 8 | 0 | +14.5° (8; 8 up) |
+| b1 | Compress | V2 vs A0 | 5 vs 4 | 9 vs 10 | 1 | +12.6° (10; 10 up) |
+| b1 | tall | V2d vs A0d | 6 vs 2 | 8 vs 11 | 3 | +16.5° |
+| b1 | tall | V2 vs A0 | 6 vs 2 | 8 vs 12 | 4 | +17.5° |
+| b2 | Compress | V2d vs A0d | 14 vs 13 | 0 vs 1 | 1 | +22.5° (5; 5 up) |
+| b2 | Compress | V2 vs A0 | 13 vs 13 | 1 vs 1 | 0 | +22.7° |
+
+- These agree with §1: V2d in Compress holds on b1 and misses by one ride on b2, and braced V2 is the mirror.
+- Standing tall, V2 triples the falls on b1 (2 → 6). The turn gain is real in every stance; the tall falls are V2's cost.
+
+### 15.2 Not re-run by me
+
+- His way reversed (§2), the D1 combination (§3), and the controls. These are the builder's.
+
+### 15.3 Readings of my own
+
+1. **V2 belongs to the deep stances.** In Compress it turns the board 12–23° further the new way, on held-out waves too, without
+   more falls on the 1 s turn. Standing tall it costs rides, on seeds 1–3 as well. A stance gate would keep the gain and drop the
+   cost by construction.
+2. **His way after a long reversal** falls sooner at 2–5 m/s, because the board turns further and reaches its slow end sooner. That is
+   inferred, not measured. His ruling "Physics decides" (2026-12-02) lets a crawling board fall, but rule 5's low-speed line is
+   still his to read here.
+3. **The entry dip adds nothing on the dry legs:** D1's braced gain does not carry over.
+
+### 15.4 Verdict
+
+- **Accepted:** V2d is confirmed on held-out waves for Compress. It stays the reverse-turn candidate for his ride, used in Compress.
+- **Next, under rule 8:** gate V2 to Compress (3.8t), so a tall reversal stays as today.
+- **For him:**
+  - whether the long-reversal falls at 2–5 m/s on his way count against rule 5;
+  - the dry legs' default.

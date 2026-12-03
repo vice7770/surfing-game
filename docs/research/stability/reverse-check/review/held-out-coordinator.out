@@ -1,0 +1,8 @@
+held-out b1 compress V2  vs A0 : rides 14, falls 5 vs 4, lasting 9 vs 10, lost 1, new way +1.0 +12.6 (10; 10 up)
+held-out b1 compress V2d vs A0d: rides 14, falls 6 vs 6, lasting 8 vs 8, lost 0, new way +1.0 +14.5 (8; 8 up)
+held-out b1 none     V2  vs A0 : rides 14, falls 6 vs 2, lasting 8 vs 12, lost 4, new way +1.0 +17.5 (8; 8 up)
+held-out b1 none     V2d vs A0d: rides 14, falls 6 vs 2, lasting 8 vs 11, lost 3, new way +1.0 +16.5 (10; 10 up)
+held-out b2 compress V2  vs A0 : rides 14, falls 13 vs 13, lasting 1 vs 1, lost 0, new way +1.0 +22.7 (5; 5 up)
+held-out b2 compress V2d vs A0d: rides 14, falls 14 vs 13, lasting 0 vs 1, lost 1, new way +1.0 +22.5 (5; 5 up)
+held-out b2 none     V2  vs A0 : rides 14, falls 13 vs 13, lasting 1 vs 0, lost 0, new way +1.0 +23.4 (2; 2 up)
+held-out b2 none     V2d vs A0d: rides 14, falls 11 vs 11, lasting 0 vs 1, lost 1, new way +1.0 +36.2 (5; 5 up)
