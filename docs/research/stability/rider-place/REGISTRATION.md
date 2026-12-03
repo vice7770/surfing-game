@@ -161,3 +161,24 @@ answers whether the band moves when the rider is as low as the game's.
 - **Q3.** In the A0 deep windows his place (`Cz`) is between −0.30 and −0.20, behind the band on most on-grid rides (p 0.55).
 - **Q4.** His `Gz` lies further back than his `Cz` in the deep window (p 0.6).
 - **Q5.** The bench's G sags at about 0.5 s, as the lab's does (p 0.4).
+
+## 10. Amendment A (17:13 UTC, after the lab grid's off rows were read and before any bench row was read)
+
+**What had been read.** The off arm's 81 lab cells (`<scratch>/38y/lab/off.jsonl`, run 17:10–17:11 UTC; `out/band-off.out`).
+The bench reruns were running; none of their rows had been opened.
+
+**What the lab rows showed that the registration did not foresee.** In the lab, the point rider's load line `Gz` lies 0.07 to
+0.44 m behind his centre of mass `Cz`. He stands 0.85 m over the deck, and the board rides 2–22° nose up. So the check in §4,
+"z = `Gz` − 0.889 judged against the band of §2", compares unlike things: the band's places are centres of mass, not load
+lines. As written it decides nothing. It is still reported, marked as such.
+
+**Added (the `Cz` rule of §4 is unchanged and stays the mapping):**
+1. **The load-line band.** For each cell, each place that pulls has a load line: its `Gz` over the hold's first 0.5 s (`e`),
+   the same span as the game's deep window. The load-line band's pieces run from the lowest pulling place's line to the
+   highest's. Each end reaches half the gap to the neighbouring place's line (or half the cell's mean gap at the grid's end),
+   as the ± 0.025 m does for the places. The game's `Gz` is judged against this band by §4's frame and ride rules. The wider
+   band (the places that hold) is carried over the same way.
+2. **The height check (§7) names the mapping that carries over.** It reports how far the band moves, read in `Cz` and read in
+   `Gz`, when the point rider is lowered to the game's Compress height. If one reading moves by at least 0.05 m less than the
+   other at the median over the check's cells, that reading carries over between heights. Its verdict is the one "For Vicente"
+   states first; the other is given beside it. If neither moves less by 0.05 m, both verdicts are given as equal.
