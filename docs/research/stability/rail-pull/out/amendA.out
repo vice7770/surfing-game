@@ -1,0 +1,210 @@
+## A. shared columns, amendment run vs registered run
+off 28/28 identical []
+wet 28/28 identical []
+free 28/28 identical []
+
+## A. why lost (the registered rule on the per-frame trace): support if draft > 0.25 m or vertSum < 0.9 before |slip| 15 deg; else yaw (yaw rate ahead of path) or path
+off 4 20 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+off 4 30 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+off 4 40 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+off 4 45 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+off 5 30 lost after 2.4 s: support (draft 0.251 m at 0.167 s, before slip 15 at 0.25 s)
+off 5 40 lost after 0.32 s: support (draft 0.258 m at 0.117 s, before slip 15 at 0.167 s)
+off 5 45 lost after 0.27 s: support (draft 0.253 m at 0.083 s, before slip 15 at 0.117 s)
+off 6 40 lost after 2.4 s: yaw (yaw 1.98 vs path 1.48 rad/s over the 0.25 s before slip 15 at 0.183 s; largest into-turn moment: pressure +57.3 N.m; tail moments {'pressure': 57.26, 'buoyancy': 0, 'friction': -34.51, 'fins': -12.02, 'rails': -8.4})
+off 6 45 lost after 1.8 s: yaw (yaw 2.09 vs path 1.29 rad/s over the 0.25 s before slip 15 at 0.033 s; largest into-turn moment: pressure +60.8 N.m; tail moments {'pressure': 60.83, 'buoyancy': 0, 'friction': -41.94, 'fins': -9.77, 'rails': -8.25})
+wet 4 20 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+wet 4 30 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+wet 4 40 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+wet 4 45 lost after 0 s: lost before the hold (the settle/ramp: see the debug trace)
+wet 5 30 lost after 1.63 s: support (draft 0.253 m at 0.217 s, before slip 15 at 0.25 s)
+wet 5 40 lost after 0.3 s: support (draft 0.255 m at 0.133 s, before slip 15 at 0.167 s)
+wet 5 45 lost after 0.25 s: support (draft 0.257 m at 0.1 s, before slip 15 at 0.133 s)
+wet 6 40 lost after 1.72 s: yaw (yaw 2.16 vs path 1.49 rad/s over the 0.25 s before slip 15 at 0.167 s; largest into-turn moment: pressure +61.0 N.m; tail moments {'pressure': 61.05, 'buoyancy': 0, 'friction': -37.73, 'fins': -13.63, 'rails': -8.11})
+wet 6 45 lost after 0.93 s: yaw (yaw 2.24 vs path 1.52 rad/s over the 0.25 s before slip 15 at 0.067 s; largest into-turn moment: pressure +51.3 N.m; tail moments {'pressure': 51.3, 'buoyancy': 0, 'friction': -33.25, 'fins': -7.77, 'rails': -7.68})
+free 4 20 lost after 1.03 s: support (draft 0.366 m at 0 s, before slip 15 at 0.017 s)
+free 4 30 lost after 1.45 s: path (yaw 0.00 vs path 0.00 rad/s over the 0.25 s before slip 15 at 0 s; largest into-turn moment: pressure +33.6 N.m; tail moments {'pressure': 33.58, 'buoyancy': 3.17, 'friction': -17.54, 'fins': -9.06, 'rails': -17.99})
+free 4 40 lost after 0.37 s: support (draft 0.288 m at 0 s, before slip 15 at 0.267 s)
+free 4 45 lost after 0.53 s: support (draft 0.281 m at 0 s, before slip 15 at - s)
+free 5 30 lost after 2.38 s: support (draft 0.251 m at 0.2 s, before slip 15 at 0.333 s)
+free 5 40 lost after 0.38 s: support (draft 0.263 m at 0.133 s, before slip 15 at 0.2 s)
+free 5 45 lost after 0.3 s: support (draft 0.264 m at 0.1 s, before slip 15 at 0.15 s)
+free 6 40 lost after 2.38 s: support (draft 0.251 m at 0.25 s, before slip 15 at 0.883 s)
+free 6 45 lost after 1.82 s: yaw (yaw 2.17 vs path 1.80 rad/s over the 0.25 s before slip 15 at 0.167 s; largest into-turn moment: pressure +53.1 N.m; tail moments {'pressure': 53.13, 'buoyancy': 12.67, 'friction': -45.69, 'fins': -8.14, 'rails': -10.09})
+
+## B. the pull rise: G from the path turn rate at 0.1/0.25/0.5/1/2 s after the rail is reached, then steady G
+-- off
+5 20 | 0.82 0.94 0.84 0.85 0.88 | 0.823
+5 30 | 0.92 1.21 0.65 1.23 0.10 | lost
+5 40 | 1.00 1.35 - - - | lost
+5 45 | 1.04 - - - - | lost
+6 20 | 0.87 1.04 0.87 0.88 0.82 | 0.861
+6 30 | 1.06 1.23 0.55 0.76 0.99 | 0.866
+6 40 | 1.17 1.31 0.42 1.22 -0.03 | lost
+6 45 | 1.21 1.30 0.40 1.57 - | lost
+7 20 | 0.92 1.07 0.77 0.84 0.87 | 0.845
+7 30 | 1.13 1.04 0.70 0.78 0.82 | 0.839
+7 40 | 1.18 1.04 0.65 0.65 0.84 | 0.824
+7 45 | 1.21 1.08 0.56 0.59 1.04 | 0.846
+8 20 | 0.90 0.98 0.74 0.83 0.82 | 0.824
+8 30 | 1.15 0.94 0.81 0.76 0.74 | 0.802
+8 40 | 1.29 0.79 0.89 0.95 0.66 | 0.774
+8 45 | 1.31 0.78 0.84 0.88 0.96 | 0.772
+9 20 | 1.01 0.82 0.77 0.80 0.81 | 0.805
+9 30 | 1.12 0.71 0.75 0.81 0.83 | 0.789
+9 40 | 1.16 0.83 0.71 0.83 0.91 | 0.756
+9 45 | 1.27 0.79 0.87 1.25 0.87 | 0.756
+-- wet
+5 20 | 0.85 0.97 0.82 0.81 0.81 | 0.870
+5 30 | 0.92 1.24 0.55 1.12 - | lost
+5 40 | 1.00 1.39 - - - | lost
+5 45 | 1.03 - - - - | lost
+6 20 | 0.90 1.06 0.79 0.85 0.88 | 0.877
+6 30 | 1.07 1.28 0.51 0.61 0.86 | 0.865
+6 40 | 1.23 1.42 0.26 1.25 - | lost
+6 45 | 1.28 1.42 0.23 - - | lost
+7 20 | 0.94 1.01 0.83 0.90 0.90 | 0.877
+7 30 | 1.14 1.13 0.71 0.75 0.91 | 0.858
+7 40 | 1.25 1.13 0.57 0.56 0.87 | 0.835
+7 45 | 1.32 1.12 0.50 0.50 1.09 | 0.848
+8 20 | 0.94 0.98 0.74 0.85 0.87 | 0.870
+8 30 | 1.22 0.90 0.77 0.91 0.87 | 0.825
+8 40 | 1.32 0.71 1.02 0.90 0.88 | 0.840
+8 45 | 1.33 0.67 1.04 1.03 0.62 | 0.803
+9 20 | 1.06 0.92 0.70 0.75 0.85 | 0.842
+9 30 | 1.08 0.85 0.80 0.83 0.81 | 0.821
+9 40 | 1.28 0.73 0.89 0.84 0.71 | 0.778
+9 45 | 1.35 0.69 0.93 0.84 0.81 | 0.773
+-- free
+5 20 | 0.89 1.08 0.82 0.89 0.94 | 0.909
+5 30 | 0.94 1.26 0.68 1.27 0.03 | lost
+5 40 | 1.04 1.43 - - - | lost
+5 45 | 1.10 1.38 - - - | lost
+6 20 | 0.94 1.09 0.87 0.89 0.98 | 0.881
+6 30 | 1.09 1.22 0.66 0.88 0.99 | 0.916
+6 40 | 1.18 1.32 0.47 1.21 -0.02 | lost
+6 45 | 1.21 1.34 0.47 1.64 - | lost
+7 20 | 0.87 1.06 0.80 0.86 0.90 | 0.871
+7 30 | 1.14 1.07 0.73 0.86 0.84 | 0.861
+7 40 | 1.28 1.05 0.69 0.64 0.87 | 0.861
+7 45 | 1.30 1.05 0.63 0.56 0.98 | 0.874
+8 20 | 1.05 0.90 0.84 0.85 0.84 | 0.845
+8 30 | 1.13 0.88 0.86 0.78 0.86 | 0.822
+8 40 | 1.25 0.86 0.89 0.97 0.67 | 0.788
+8 45 | 1.32 0.83 0.85 0.95 1.07 | 0.801
+9 20 | 1.03 0.88 0.79 0.82 0.82 | 0.823
+9 30 | 1.19 0.70 0.75 0.85 0.74 | 0.798
+9 40 | 1.28 0.67 0.94 0.67 0.75 | 0.781
+9 45 | 1.26 0.66 0.97 0.75 0.91 | 0.784
+
+## C. torque-held roll: G (on the roll held), state, roll held, couple, v_buoy, v_wInert, g_buoy, g_press, g_fins; free vs off
+(5, 20) | off lost@0.48 
+        | free lost@0.42 
+(5, 30) | off lost@0.28 
+        | free lost@0.5 
+(5, 40) | off lost@0.23 
+        | free lost@0.4 
+(5, 45) | off lost@0.22 
+        | free lost@0.37 
+(6, 20) | off G 0.865 r roll 20.0 cpl +2 vB 0.144 vWI 0.035 gB 0.000 gP 0.815 gF 0.062 slip -4.5 
+        | free G 0.904 s roll 20.0 cpl +14 vB 0.128 vWI 0.231 gB 0.123 gP 0.653 gF 0.136 slip -4.3   gain +0.039 of gap 0.135
+(6, 30) | off lost@0.83 
+        | free lost@0.8 
+(6, 40) | off lost@0.37 
+        | free lost@0.35 
+(6, 45) | off lost@0.38 
+        | free lost@0.35 
+(7, 20) | off G 0.858 s roll 20.0 cpl +15 vB 0.118 vWI 0.207 gB 0.000 gP 0.694 gF 0.169 slip -3.9 
+        | free G 0.886 s roll 19.9 cpl +21 vB 0.115 vWI 0.298 gB 0.112 gP 0.609 gF 0.173 slip -3.4   gain +0.028 of gap 0.142
+(7, 30) | off lost@1.42 
+        | free lost@4.72 
+(7, 40) | off lost@0.87 
+        | free lost@0.98 
+(7, 45) | off lost@0.35 
+        | free lost@0.38 
+(8, 20) | off G 0.837 s roll 19.9 cpl +26 vB 0.095 vWI 0.280 gB 0.000 gP 0.650 gF 0.195 slip -3.4 
+        | free G 0.863 s roll 19.9 cpl +34 vB 0.087 vWI 0.348 gB 0.085 gP 0.590 gF 0.193 slip -3.1   gain +0.026 of gap 0.163
+(8, 30) | off G 0.835 r roll 29.9 cpl +19 vB 0.080 vWI 0.261 gB 0.000 gP 0.699 gF 0.119 slip -6.1 
+        | free G 0.763 r roll 29.9 cpl +24 vB 0.065 vWI 0.325 gB 0.064 gP 0.625 gF 0.112 slip -5.8   gain -0.072 of gap 0.165
+(8, 40) | off lost@1.45 
+        | free lost@2.68 
+(8, 45) | off lost@1.05 
+        | free lost@1.82 
+(9, 20) | off G 0.819 s roll 19.9 cpl +39 vB 0.070 vWI 0.329 gB 0.000 gP 0.626 gF 0.198 slip -3.2 
+        | free G 0.843 s roll 19.9 cpl +46 vB 0.063 vWI 0.375 gB 0.062 gP 0.588 gF 0.198 slip -3.1   gain +0.024 of gap 0.181
+(9, 30) | off G 0.801 r roll 29.9 cpl +26 vB 0.062 vWI 0.294 gB 0.000 gP 0.681 gF 0.112 slip -5.6 
+        | free G 0.787 s roll 29.9 cpl +30 vB 0.051 vWI 0.343 gB 0.050 gP 0.638 gF 0.107 slip -5.5   gain -0.014 of gap 0.199
+(9, 40) | off lost@3.77 
+        | free lost@7.02 
+(9, 45) | off lost@2.1 
+        | free lost@2.18 
+
+## D. the rider moved forward (constraint hold): G or lost, pitch
+-- off riderZ -0.15
+3 20 | lost@0
+3 30 | lost@0
+3 40 | lost@0
+3 45 | lost@0
+4 20 | G 0.853 s pitch 25.8 draft 0.455 slip -8.2 vB 0.233 vWI -0.189
+4 30 | lost@1.53
+4 40 | lost@0.62
+4 45 | lost@0.38
+5 20 | G 0.912 s pitch 15.2 draft 0.286 slip -3.8 vB 0.229 vWI -0.160
+5 30 | G 0.956 r pitch 16.2 draft 0.342 slip -6.2 vB 0.247 vWI -0.244
+5 40 | lost@1.5
+5 45 | lost@0.7
+6 20 | G 0.895 s pitch 9.8 draft 0.184 slip -2.5 vB 0.202 vWI -0.064
+6 30 | G 0.937 r pitch 11.3 draft 0.251 slip -3.8 vB 0.233 vWI -0.196
+6 40 | G 0.973 r pitch 11.8 draft 0.292 slip -6.2 vB 0.247 vWI -0.250
+6 45 | G 1.091 r pitch 13.7 draft 0.376 slip -9.7 vB 0.245 vWI -0.466
+-- free riderZ -0.15
+3 20 | lost@0.15
+3 30 | lost@0.07
+3 40 | lost@0.02
+3 45 | lost@0
+4 20 | G 0.969 r pitch 20.7 draft 0.403 slip -5.0 vB 0.226 vWI -0.055
+4 30 | lost@3.57
+4 40 | lost@0.77
+4 45 | lost@0.38
+5 20 | G 0.985 s pitch 12.4 draft 0.256 slip -1.9 vB 0.223 vWI -0.013
+5 30 | G 0.995 s pitch 13.5 draft 0.308 slip -3.7 vB 0.218 vWI -0.050
+5 40 | lost@1.55
+5 45 | lost@1.62
+6 20 | G 0.969 s pitch 8.3 draft 0.180 slip -1.1 vB 0.214 vWI 0.027
+6 30 | G 0.964 s pitch 9.2 draft 0.218 slip -2.3 vB 0.199 vWI 0.017
+6 40 | G 1.001 r pitch 10.0 draft 0.276 slip -3.9 vB 0.198 vWI -0.050
+6 45 | G 0.987 r pitch 12.5 draft 0.366 slip -5.7 vB 0.177 vWI -0.306
+-- off riderZ 0
+3 20 | lost@0.35
+3 30 | lost@0.18
+3 40 | lost@0.07
+3 45 | lost@0
+4 20 | lost@2.25
+4 30 | lost@0.78
+4 40 | lost@0.37
+4 45 | lost@0.2
+5 20 | G 0.965 s pitch 14.1 draft 0.363 slip -1.4 vB 0.302 vWI -0.285
+5 30 | G 1.024 r pitch 16.5 draft 0.491 slip -3.3 vB 0.328 vWI -0.404
+5 40 | lost@0.67
+5 45 | lost@0.5
+6 20 | G 0.956 s pitch 9.0 draft 0.242 slip -0.4 vB 0.288 vWI -0.252
+6 30 | G 1.010 s pitch 10.9 draft 0.332 slip -1.2 vB 0.312 vWI -0.369
+6 40 | lost@0.87
+6 45 | lost@0.62
+-- free riderZ 0
+3 20 | lost@0
+3 30 | lost@0
+3 40 | lost@0
+3 45 | lost@0
+4 20 | G 1.057 s pitch 19.6 draft 0.599 slip -1.8 vB 0.309 vWI -0.122
+4 30 | lost@1.02
+4 40 | lost@0.57
+4 45 | lost@0.38
+5 20 | G 1.060 s pitch 11.0 draft 0.341 slip +0.8 vB 0.302 vWI -0.098
+5 30 | lost@1.22
+5 40 | lost@0.62
+5 45 | lost@0.47
+6 20 | G 1.031 s pitch 6.8 draft 0.219 slip +1.1 vB 0.286 vWI -0.065
+6 30 | G 1.100 r pitch 9.6 draft 0.463 slip -0.3 vB 0.301 vWI -0.114
+6 40 | lost@0.72
+6 45 | lost@0.57

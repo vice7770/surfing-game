@@ -1,0 +1,194 @@
+## G, state (s steady / r ringing), slip deg
+v rail | off | wet | hull | free | freewet
+3 20 | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s
+3 30 | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s
+3 40 | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s
+3 45 | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.00s
+4 20 | lost@0.00s | lost@0.00s | lost@0.00s | lost@1.03s | lost@0.75s
+4 30 | lost@0.00s | lost@0.00s | lost@0.00s | lost@1.45s | lost@1.57s
+4 40 | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.37s | lost@0.38s
+4 45 | lost@0.00s | lost@0.00s | lost@0.00s | lost@0.53s | lost@0.37s
+5 20 | 0.823 r slip-7.2 | 0.870 r slip-7.1 | 0.836 r slip-7.3 | 0.909 r slip-5.4 | 0.932 r slip-5.5
+5 30 | lost@2.40s | lost@1.63s | lost@2.38s | lost@2.38s | lost@2.33s
+5 40 | lost@0.32s | lost@0.30s | lost@0.32s | lost@0.38s | lost@0.35s
+5 45 | lost@0.27s | lost@0.25s | lost@0.27s | lost@0.30s | lost@0.30s
+6 20 | 0.861 r slip-4.5 | 0.877 r slip-4.5 | 0.870 r slip-4.3 | 0.881 r slip-3.4 | 0.929 s slip-3.5
+6 30 | 0.866 r slip-7.3 | 0.865 r slip-7.2 | 0.887 r slip-7.2 | 0.916 r slip-5.9 | 0.897 r slip-5.7
+6 40 | lost@2.40s | lost@1.72s | lost@2.43s | lost@2.38s | lost@1.62s
+6 45 | lost@1.80s | lost@0.93s | lost@1.03s | lost@1.82s | lost@0.98s
+7 20 | 0.845 s slip-3.3 | 0.877 s slip-3.1 | 0.855 s slip-3.2 | 0.871 r slip-2.7 | 0.906 s slip-2.5
+7 30 | 0.839 s slip-5.6 | 0.858 r slip-5.3 | 0.842 s slip-5.5 | 0.861 r slip-4.7 | 0.880 r slip-4.6
+7 40 | 0.824 s slip-9.1 | 0.835 r slip-7.6 | 0.833 r slip-8.8 | 0.861 r slip-7.0 | 0.936 r slip-7.3
+7 45 | 0.846 r slip-10.4 | 0.848 r slip-10.1 | 0.826 r slip-9.9 | 0.874 r slip-9.1 | 0.872 r slip-8.9
+8 20 | 0.824 s slip-2.7 | 0.870 s slip-2.5 | 0.833 s slip-2.5 | 0.845 s slip-2.2 | 0.889 s slip-2.1
+8 30 | 0.802 r slip-5.0 | 0.825 r slip-4.6 | 0.829 r slip-4.8 | 0.822 r slip-4.4 | 0.844 r slip-4.1
+8 40 | 0.774 r slip-8.4 | 0.840 r slip-7.6 | 0.817 r slip-8.3 | 0.788 r slip-7.6 | 0.847 r slip-7.1
+8 45 | 0.772 r slip-10.1 | 0.803 r slip-9.5 | 0.794 r slip-10.0 | 0.801 r slip-9.1 | 0.806 r slip-8.8
+9 20 | 0.805 s slip-2.3 | 0.842 s slip-2.2 | 0.815 s slip-2.2 | 0.823 s slip-2.0 | 0.858 s slip-2.0
+9 30 | 0.789 r slip-4.7 | 0.821 r slip-4.2 | 0.794 r slip-4.6 | 0.798 r slip-4.3 | 0.820 r slip-4.0
+9 40 | 0.756 r slip-8.0 | 0.778 r slip-7.6 | 0.754 r slip-7.8 | 0.781 r slip-7.6 | 0.803 r slip-7.2
+9 45 | 0.756 r slip-9.2 | 0.773 r slip-9.3 | 0.767 r slip-9.1 | 0.784 r slip-9.3 | 0.798 r slip-8.8
+
+## the split (held cells): vertical share of W and share of G per group; buoyancy along hull up; pressure tilt; sumG
+-- off
+v rail | G | v_press g_press | v_buoy g_buoy buoyUp | v_wInert | g_fins g_rails g_fric | pressTilt sumG | draft pitch yawPP
+3 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+5 20 | 0.823 | 0.871 0.814 | 0.146 0.000 0.130 | -0.002 | 0.040 -0.004 -0.009 | 0.935 0.842 | 0.242 18.6 0.57
+5 30 | LOST 2.4s tail: slip -10.07 yaw 1.565 path 1.029 draft 0.2848 vSum 1.071 v_press 1.057 v_buoy 0.164 v_wI -0.366 | yawM press 20.7 buoy 0 fric -15.14 fins 0.56 rails -6.69 | g press 0.917 buoy 0 fins 0.049 sumG 0.92
+5 40 | LOST 0.32s tail: slip -16.43 yaw 3.027 path 1.805 draft 0.2841 vSum 1.215 v_press 1.258 v_buoy 0.218 v_wI -0.688 | yawM press 58.74 buoy 0 fric -30.16 fins -6.5 rails -10.69 | g press 1.129 buoy 0 fins 0.033 sumG 1.11
+5 45 | LOST 0.27s tail: slip -17.39 yaw 3.387 path 2.079 draft 0.2963 vSum 1.159 v_press 1.25 v_buoy 0.236 v_wI -1.005 | yawM press 72.38 buoy 0 fric -39.09 fins -5.88 rails -14.73 | g press 1.139 buoy 0 fins -0.007 sumG 1.073
+6 20 | 0.861 | 0.842 0.822 | 0.136 0.000 0.125 | 0.034 | 0.053 -0.004 -0.007 | 0.976 0.863 | 0.164 12.3 0.36
+6 30 | 0.866 | 0.858 0.832 | 0.136 0.000 0.114 | 0.011 | 0.034 -0.006 -0.008 | 0.970 0.852 | 0.184 13.0 0.92
+6 40 | LOST 2.4s tail: slip -11.43 yaw 1.717 path 1.282 draft 0.2331 vSum 1.067 v_press 0.999 v_buoy 0.181 v_wI -0.434 | yawM press 57.26 buoy 0 fric -34.51 fins -12.02 rails -8.4 | g press 0.887 buoy 0 fins 0.102 sumG 0.946
+6 45 | LOST 1.8s tail: slip -12.64 yaw 1.71 path 1.384 draft 0.2631 vSum 0.997 v_press 0.944 v_buoy 0.185 v_wI -0.502 | yawM press 60.83 buoy 0 fric -41.94 fins -9.77 rails -8.25 | g press 0.831 buoy 0 fins 0.07 sumG 0.858
+7 20 | 0.845 | 0.812 0.801 | 0.129 0.000 0.120 | 0.075 | 0.058 -0.006 -0.006 | 0.987 0.848 | 0.128 9.3 0.00
+7 30 | 0.839 | 0.826 0.812 | 0.113 0.000 0.097 | 0.082 | 0.042 -0.006 -0.007 | 0.983 0.842 | 0.138 10.0 0.07
+7 40 | 0.824 | 0.839 0.816 | 0.105 0.000 0.079 | 0.081 | 0.024 -0.005 -0.007 | 0.972 0.828 | 0.146 10.5 0.08
+7 45 | 0.846 | 0.876 0.850 | 0.118 0.000 0.082 | 0.031 | 0.014 -0.006 -0.009 | 0.970 0.849 | 0.162 10.4 0.77
+8 20 | 0.824 | 0.781 0.775 | 0.108 0.000 0.101 | 0.126 | 0.062 -0.006 -0.005 | 0.992 0.827 | 0.098 7.5 0.00
+8 30 | 0.802 | 0.800 0.789 | 0.091 0.000 0.078 | 0.128 | 0.036 -0.005 -0.006 | 0.986 0.814 | 0.108 8.4 0.52
+8 40 | 0.774 | 0.811 0.790 | 0.081 0.000 0.061 | 0.120 | 0.016 -0.004 -0.007 | 0.975 0.795 | 0.118 9.6 1.10
+8 45 | 0.772 | 0.821 0.797 | 0.083 0.000 0.058 | 0.100 | 0.009 -0.004 -0.007 | 0.970 0.794 | 0.123 9.6 1.39
+9 20 | 0.805 | 0.781 0.777 | 0.085 0.000 0.079 | 0.146 | 0.042 -0.007 -0.004 | 0.994 0.808 | 0.079 6.6 0.00
+9 30 | 0.789 | 0.777 0.767 | 0.074 0.000 0.064 | 0.162 | 0.026 -0.004 -0.005 | 0.988 0.784 | 0.091 7.8 0.40
+9 40 | 0.756 | 0.803 0.785 | 0.063 0.000 0.047 | 0.149 | 0.007 -0.003 -0.006 | 0.978 0.783 | 0.094 8.6 0.92
+9 45 | 0.756 | 0.768 0.742 | 0.061 0.000 0.042 | 0.097 | 0.008 -0.005 -0.007 | 0.967 0.738 | 0.096 8.6 3.25
+-- wet
+v rail | G | v_press g_press | v_buoy g_buoy buoyUp | v_wInert | g_fins g_rails g_fric | pressTilt sumG | draft pitch yawPP
+3 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+5 20 | 0.870 | 0.910 0.854 | 0.137 0.000 0.122 | -0.035 | 0.035 -0.004 -0.009 | 0.937 0.875 | 0.230 18.7 0.64
+5 30 | LOST 1.63s tail: slip -10.21 yaw 1.522 path 1.025 draft 0.2612 vSum 1.048 v_press 1.038 v_buoy 0.149 v_wI -0.316 | yawM press 21.07 buoy 0 fric -14.27 fins -0.04 rails -5.54 | g press 0.914 buoy 0 fins 0.041 sumG 0.915
+5 40 | LOST 0.3s tail: slip -15.39 yaw 3.214 path 1.807 draft 0.2613 vSum 1.191 v_press 1.257 v_buoy 0.202 v_wI -0.776 | yawM press 63.92 buoy 0 fric -31.42 fins -6.54 rails -11.59 | g press 1.137 buoy 0 fins 0.029 sumG 1.111
+5 45 | LOST 0.25s tail: slip -15.78 yaw 3.551 path 2.04 draft 0.2767 vSum 1.114 v_press 1.234 v_buoy 0.224 v_wI -1.185 | yawM press 76.73 buoy 0 fric -41.39 fins -4.21 rails -16.08 | g press 1.139 buoy 0 fins -0.023 sumG 1.053
+6 20 | 0.877 | 0.858 0.838 | 0.119 0.000 0.109 | 0.037 | 0.055 -0.003 -0.007 | 0.976 0.882 | 0.150 12.3 0.10
+6 30 | 0.865 | 0.907 0.877 | 0.122 0.000 0.103 | -0.019 | 0.038 -0.007 -0.009 | 0.967 0.900 | 0.173 13.3 2.00
+6 40 | LOST 1.72s tail: slip -10.68 yaw 1.672 path 1.246 draft 0.2375 vSum 1.044 v_press 0.966 v_buoy 0.178 v_wI -0.49 | yawM press 61.05 buoy 0 fric -37.73 fins -13.63 rails -8.11 | g press 0.854 buoy 0 fins 0.112 sumG 0.92
+6 45 | LOST 0.93s tail: slip -13.22 yaw 1.899 path 1.555 draft 0.2179 vSum 1.077 v_press 1.05 v_buoy 0.159 v_wI -0.397 | yawM press 51.3 buoy 0 fric -33.25 fins -7.77 rails -7.68 | g press 0.969 buoy 0 fins 0.028 sumG 0.962
+7 20 | 0.877 | 0.850 0.840 | 0.111 0.000 0.103 | 0.054 | 0.053 -0.006 -0.005 | 0.989 0.881 | 0.114 9.1 0.07
+7 30 | 0.858 | 0.855 0.842 | 0.098 0.000 0.084 | 0.055 | 0.034 -0.007 -0.006 | 0.984 0.863 | 0.123 9.7 0.68
+7 40 | 0.835 | 0.850 0.827 | 0.105 0.000 0.079 | -0.052 | 0.021 -0.009 -0.009 | 0.973 0.830 | 0.143 10.4 2.66
+7 45 | 0.848 | 0.909 0.880 | 0.111 0.000 0.077 | 0.009 | 0.017 -0.006 -0.009 | 0.968 0.881 | 0.154 10.5 1.89
+8 20 | 0.870 | 0.841 0.835 | 0.089 0.000 0.083 | 0.083 | 0.048 -0.007 -0.004 | 0.993 0.872 | 0.086 7.2 0.00
+8 30 | 0.825 | 0.834 0.824 | 0.079 0.000 0.068 | 0.102 | 0.029 -0.005 -0.005 | 0.988 0.843 | 0.095 7.9 0.52
+8 40 | 0.840 | 0.846 0.829 | 0.074 0.000 0.056 | 0.101 | 0.014 -0.004 -0.006 | 0.980 0.833 | 0.104 8.4 0.93
+8 45 | 0.803 | 0.832 0.810 | 0.075 0.000 0.053 | 0.090 | 0.006 -0.004 -0.007 | 0.974 0.805 | 0.110 8.8 1.38
+9 20 | 0.842 | 0.820 0.815 | 0.071 0.000 0.067 | 0.120 | 0.040 -0.006 -0.004 | 0.995 0.845 | 0.068 6.1 0.00
+9 30 | 0.821 | 0.815 0.808 | 0.061 0.000 0.053 | 0.136 | 0.020 -0.004 -0.005 | 0.990 0.819 | 0.074 6.8 0.14
+9 40 | 0.778 | 0.807 0.791 | 0.053 0.000 0.041 | 0.142 | 0.004 -0.002 -0.006 | 0.981 0.788 | 0.080 7.9 0.72
+9 45 | 0.773 | 0.813 0.793 | 0.054 0.000 0.038 | 0.139 | 0.002 -0.002 -0.006 | 0.975 0.786 | 0.086 8.2 1.01
+-- hull
+v rail | G | v_press g_press | v_buoy g_buoy buoyUp | v_wInert | g_fins g_rails g_fric | pressTilt sumG | draft pitch yawPP
+3 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+5 20 | 0.836 | 0.850 0.795 | 0.143 0.011 0.130 | 0.023 | 0.051 -0.003 -0.009 | 0.936 0.846 | 0.233 18.1 0.29
+5 30 | LOST 2.38s tail: slip -9.72 yaw 1.576 path 1.03 draft 0.2799 vSum 1.064 v_press 1.038 v_buoy 0.161 v_wI -0.365 | yawM press 20.95 buoy 1.13 fric -15.38 fins 0.39 rails -7.04 | g press 0.904 buoy 0.012 fins 0.052 sumG 0.92
+5 40 | LOST 0.32s tail: slip -16.28 yaw 3.06 path 1.815 draft 0.2798 vSum 1.217 v_press 1.238 v_buoy 0.214 v_wI -0.665 | yawM press 57.38 buoy 2.8 fric -30.49 fins -7.1 rails -10.66 | g press 1.113 buoy 0.014 fins 0.041 sumG 1.117
+5 45 | LOST 0.27s tail: slip -17.56 yaw 3.419 path 2.101 draft 0.2917 vSum 1.171 v_press 1.239 v_buoy 0.23 v_wI -0.959 | yawM press 69.84 buoy 3.18 fric -39.16 fins -6.78 rails -14.51 | g press 1.128 buoy 0.012 fins 0.002 sumG 1.085
+6 20 | 0.870 | 0.829 0.811 | 0.149 0.029 0.141 | 0.037 | 0.048 -0.007 -0.007 | 0.979 0.874 | 0.172 12.0 0.11
+6 30 | 0.887 | 0.837 0.812 | 0.132 0.022 0.119 | 0.047 | 0.045 -0.006 -0.008 | 0.971 0.865 | 0.179 12.5 0.96
+6 40 | LOST 2.43s tail: slip -11.17 yaw 1.672 path 1.264 draft 0.2402 vSum 1.059 v_press 0.972 v_buoy 0.182 v_wI -0.445 | yawM press 58.5 buoy 1.36 fric -36.44 fins -13 rails -8.35 | g press 0.859 buoy 0.009 fins 0.111 sumG 0.933
+6 45 | LOST 1.03s tail: slip -14.43 yaw 1.932 path 1.657 draft 0.2418 vSum 1.154 v_press 1.098 v_buoy 0.171 v_wI -0.224 | yawM press 47.62 buoy 1.88 fric -31.98 fins -8.61 rails -6.56 | g press 1.006 buoy 0.012 fins 0.038 sumG 1.025
+7 20 | 0.855 | 0.787 0.778 | 0.125 0.033 0.121 | 0.104 | 0.059 -0.006 -0.006 | 0.988 0.858 | 0.124 9.0 0.00
+7 30 | 0.842 | 0.809 0.795 | 0.108 0.021 0.099 | 0.105 | 0.043 -0.006 -0.007 | 0.983 0.846 | 0.134 9.7 0.06
+7 40 | 0.833 | 0.829 0.807 | 0.106 0.018 0.090 | 0.093 | 0.024 -0.005 -0.007 | 0.974 0.837 | 0.150 10.3 0.14
+7 45 | 0.826 | 0.839 0.816 | 0.112 0.015 0.089 | 0.035 | 0.011 -0.006 -0.008 | 0.972 0.828 | 0.161 10.3 1.31
+8 20 | 0.833 | 0.759 0.754 | 0.105 0.038 0.103 | 0.150 | 0.055 -0.006 -0.005 | 0.993 0.836 | 0.096 7.3 0.00
+8 30 | 0.829 | 0.787 0.777 | 0.087 0.022 0.081 | 0.141 | 0.031 -0.006 -0.006 | 0.987 0.818 | 0.107 8.3 0.51
+8 40 | 0.817 | 0.807 0.788 | 0.076 0.017 0.067 | 0.139 | 0.017 -0.005 -0.007 | 0.976 0.810 | 0.117 9.3 1.11
+8 45 | 0.794 | 0.821 0.796 | 0.078 0.013 0.064 | 0.116 | 0.009 -0.004 -0.007 | 0.970 0.807 | 0.122 9.4 1.39
+9 20 | 0.815 | 0.767 0.763 | 0.082 0.038 0.082 | 0.161 | 0.028 -0.008 -0.004 | 0.995 0.817 | 0.078 6.5 0.00
+9 30 | 0.794 | 0.769 0.760 | 0.071 0.022 0.068 | 0.174 | 0.020 -0.005 -0.005 | 0.988 0.792 | 0.091 7.7 0.40
+9 40 | 0.754 | 0.786 0.770 | 0.058 0.013 0.052 | 0.154 | 0.003 -0.003 -0.006 | 0.979 0.776 | 0.094 8.5 0.93
+9 45 | 0.767 | 0.762 0.737 | 0.057 0.009 0.047 | 0.107 | 0.008 -0.005 -0.007 | 0.967 0.742 | 0.096 8.6 3.19
+-- free
+v rail | G | v_press g_press | v_buoy g_buoy buoyUp | v_wInert | g_fins g_rails g_fric | pressTilt sumG | draft pitch yawPP
+3 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 20 | LOST 1.03s tail: slip -11.26 yaw 0.121 path -0.748 draft 0.3761 vSum 1.044 v_press 0.849 v_buoy 0.139 v_wI 0.091 | yawM press -6.88 buoy 1.6 fric 4.15 fins -6 rails 0.92 | g press -0.66 buoy -0.099 fins -0.102 sumG -0.849
+4 30 | LOST 1.45s tail: slip -6.56 yaw 1.362 path 1.26 draft 0.466 vSum 0.922 v_press 0.928 v_buoy 0.164 v_wI -0.603 | yawM press 33.58 buoy 3.17 fric -17.54 fins -9.06 rails -17.99 | g press 0.917 buoy 0.148 fins -0.079 sumG 0.904
+4 40 | LOST 0.37s tail: slip -12.21 yaw 2.616 path 1.784 draft 0.4026 vSum 0.921 v_press 0.968 v_buoy 0.168 v_wI -0.894 | yawM press 47.79 buoy 5.85 fric -23.31 fins -4.13 rails -16.17 | g press 0.912 buoy 0.146 fins -0.115 sumG 0.88
+4 45 | LOST 0.53s tail: slip -1.5 yaw 2.512 path 2.264 draft 0.597 vSum 0.832 v_press 0.934 v_buoy 0.194 v_wI -1.381 | yawM press 84.31 buoy 18.56 fric -42.02 fins -29.11 rails -34.95 | g press 1 buoy 0.184 fins -0.143 sumG 0.951
+5 20 | 0.909 | 0.813 0.785 | 0.146 0.135 0.159 | 0.052 | 0.012 -0.007 -0.009 | 0.965 0.917 | 0.231 16.3 0.18
+5 30 | LOST 2.38s tail: slip -4.79 yaw 1.631 path 1.044 draft 0.2898 vSum 1.011 v_press 0.973 v_buoy 0.15 v_wI -0.513 | yawM press 30.15 buoy 1.87 fric -20.02 fins 1.55 rails -13.11 | g press 0.877 buoy 0.134 fins -0.002 sumG 0.934
+5 40 | LOST 0.38s tail: slip -16.19 yaw 3.071 path 1.962 draft 0.2917 vSum 1.298 v_press 1.192 v_buoy 0.17 v_wI -0.383 | yawM press 52.61 buoy 6.89 fric -31.64 fins -5.71 rails -10.31 | g press 1.065 buoy 0.148 fins 0.046 sumG 1.208
+5 45 | LOST 0.3s tail: slip -16.7 yaw 3.514 path 2.271 draft 0.301 vSum 1.235 v_press 1.181 v_buoy 0.171 v_wI -0.723 | yawM press 64.35 buoy 12.25 fric -41.76 fins -6.07 rails -15.57 | g press 1.082 buoy 0.151 fins 0 sumG 1.173
+6 20 | 0.881 | 0.778 0.768 | 0.138 0.133 0.148 | 0.093 | 0.020 -0.010 -0.007 | 0.987 0.905 | 0.162 11.2 0.54
+6 30 | 0.916 | 0.794 0.779 | 0.125 0.120 0.145 | 0.089 | 0.014 -0.010 -0.008 | 0.981 0.895 | 0.181 11.8 0.98
+6 40 | LOST 2.38s tail: slip -9.44 yaw 1.834 path 1.363 draft 0.239 vSum 1.082 v_press 0.927 v_buoy 0.144 v_wI -0.321 | yawM press 52.91 buoy 9.15 fric -37.32 fins -10.68 rails -10.19 | g press 0.844 buoy 0.13 fins 0.08 sumG 1.005
+6 45 | LOST 1.82s tail: slip -10.41 yaw 1.827 path 1.482 draft 0.273 vSum 1.015 v_press 0.879 v_buoy 0.138 v_wI -0.393 | yawM press 53.13 buoy 12.67 fric -45.69 fins -8.14 rails -10.09 | g press 0.794 buoy 0.123 fins 0.051 sumG 0.919
+7 20 | 0.871 | 0.751 0.745 | 0.118 0.116 0.126 | 0.141 | 0.030 -0.009 -0.005 | 0.992 0.877 | 0.119 8.6 0.11
+7 30 | 0.861 | 0.759 0.750 | 0.107 0.104 0.124 | 0.149 | 0.022 -0.008 -0.006 | 0.989 0.862 | 0.138 9.3 0.11
+7 40 | 0.861 | 0.802 0.790 | 0.096 0.093 0.126 | 0.105 | 0.001 -0.010 -0.008 | 0.984 0.867 | 0.158 9.8 0.39
+7 45 | 0.874 | 0.812 0.794 | 0.087 0.083 0.122 | 0.106 | 0.002 -0.008 -0.008 | 0.978 0.863 | 0.161 10.0 0.77
+8 20 | 0.845 | 0.734 0.730 | 0.101 0.100 0.108 | 0.176 | 0.031 -0.008 -0.005 | 0.995 0.848 | 0.095 7.1 0.00
+8 30 | 0.822 | 0.759 0.751 | 0.076 0.074 0.088 | 0.175 | 0.014 -0.007 -0.005 | 0.989 0.827 | 0.105 8.2 0.12
+8 40 | 0.788 | 0.775 0.760 | 0.064 0.062 0.083 | 0.163 | 0.002 -0.006 -0.006 | 0.980 0.811 | 0.118 9.3 1.11
+8 45 | 0.801 | 0.773 0.754 | 0.060 0.058 0.085 | 0.142 | -0.001 -0.006 -0.007 | 0.975 0.798 | 0.122 9.2 1.56
+9 20 | 0.823 | 0.753 0.749 | 0.079 0.078 0.084 | 0.176 | 0.012 -0.009 -0.004 | 0.996 0.826 | 0.077 6.4 0.00
+9 30 | 0.798 | 0.746 0.738 | 0.063 0.062 0.073 | 0.198 | 0.008 -0.006 -0.005 | 0.990 0.797 | 0.089 7.6 0.47
+9 40 | 0.781 | 0.775 0.760 | 0.048 0.046 0.062 | 0.185 | -0.002 -0.003 -0.006 | 0.980 0.795 | 0.093 8.4 1.09
+9 45 | 0.784 | 0.765 0.746 | 0.042 0.041 0.059 | 0.178 | -0.005 -0.003 -0.006 | 0.975 0.772 | 0.094 8.6 1.54
+-- freewet
+v rail | G | v_press g_press | v_buoy g_buoy buoyUp | v_wInert | g_fins g_rails g_fric | pressTilt sumG | draft pitch yawPP
+3 20 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 30 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 40 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+3 45 | LOST 0s tail: slip 0 yaw 0 path 0 draft 0 vSum 0 v_press 0 v_buoy 0 v_wI 0 | yawM press 0 buoy 0 fric 0 fins 0 rails 0 | g press 0 buoy 0 fins 0 sumG 0
+4 20 | LOST 0.75s tail: slip -11.09 yaw 1.083 path 0.724 draft 0.3755 vSum 1.015 v_press 0.901 v_buoy 0.145 v_wI -0.135 | yawM press 9.49 buoy -1.54 fric -5.31 fins -0.16 rails -2.66 | g press 0.726 buoy 0.107 fins 0.02 sumG 0.822
+4 30 | LOST 1.57s tail: slip -0.41 yaw 1.24 path 1.399 draft 0.5173 vSum 0.876 v_press 0.954 v_buoy 0.168 v_wI -0.873 | yawM press 44.53 buoy 5.15 fric -22.57 fins -15.85 rails -26.35 | g press 1.056 buoy 0.168 fins -0.112 sumG 1.005
+4 40 | LOST 0.38s tail: slip -12.86 yaw 2.558 path 1.758 draft 0.3803 vSum 0.914 v_press 0.959 v_buoy 0.157 v_wI -0.832 | yawM press 48.02 buoy 3.74 fric -22.57 fins -4.05 rails -14.41 | g press 0.895 buoy 0.136 fins -0.104 sumG 0.867
+4 45 | LOST 0.37s tail: slip -10.81 yaw 2.974 path 2.032 draft 0.4203 vSum 0.854 v_press 0.937 v_buoy 0.171 v_wI -1.297 | yawM press 59.85 buoy 11.65 fric -35.62 fins -2.52 rails -23.31 | g press 0.903 buoy 0.152 fins -0.138 sumG 0.841
+5 20 | 0.932 | 0.845 0.816 | 0.131 0.121 0.142 | 0.031 | 0.008 -0.008 -0.009 | 0.965 0.928 | 0.214 16.6 0.56
+5 30 | LOST 2.33s tail: slip -4.48 yaw 1.729 path 1.058 draft 0.2681 vSum 1.043 v_press 1.001 v_buoy 0.133 v_wI -0.466 | yawM press 27.18 buoy 0.57 fric -19.09 fins 1.82 rails -10.99 | g press 0.873 buoy 0.116 fins 0.027 sumG 0.948
+5 40 | LOST 0.35s tail: slip -15.15 yaw 3.192 path 1.945 draft 0.2693 vSum 1.265 v_press 1.198 v_buoy 0.155 v_wI -0.474 | yawM press 58.44 buoy 4.36 fric -31.96 fins -5.58 rails -11.2 | g press 1.081 buoy 0.137 fins 0.033 sumG 1.197
+5 45 | LOST 0.3s tail: slip -15.68 yaw 3.662 path 2.217 draft 0.2918 vSum 1.193 v_press 1.174 v_buoy 0.165 v_wI -0.857 | yawM press 70.89 buoy 11.45 fric -44.47 fins -4.29 rails -17.01 | g press 1.079 buoy 0.147 fins -0.014 sumG 1.145
+6 20 | 0.929 | 0.830 0.819 | 0.117 0.113 0.125 | 0.064 | 0.015 -0.007 -0.006 | 0.987 0.934 | 0.147 11.5 0.00
+6 30 | 0.897 | 0.834 0.819 | 0.104 0.100 0.121 | 0.069 | 0.011 -0.009 -0.007 | 0.982 0.914 | 0.161 11.9 1.04
+6 40 | LOST 1.62s tail: slip -8.98 yaw 1.872 path 1.349 draft 0.2155 vSum 1.06 v_press 0.939 v_buoy 0.129 v_wI -0.311 | yawM press 52.32 buoy 4.82 fric -34.09 fins -7.86 rails -9.59 | g press 0.868 buoy 0.118 fins 0.055 sumG 0.994
+6 45 | LOST 0.98s tail: slip -12.33 yaw 2.025 path 1.688 draft 0.2221 vSum 1.135 v_press 1.018 v_buoy 0.117 v_wI -0.199 | yawM press 52.47 buoy 2.63 fric -34.45 fins -8.03 rails -7.83 | g press 0.949 buoy 0.107 fins 0.023 sumG 1.043
+7 20 | 0.906 | 0.809 0.803 | 0.103 0.101 0.110 | 0.097 | 0.020 -0.010 -0.005 | 0.994 0.909 | 0.109 8.7 0.00
+7 30 | 0.880 | 0.809 0.800 | 0.085 0.083 0.099 | 0.111 | 0.015 -0.008 -0.006 | 0.989 0.884 | 0.120 9.2 0.78
+7 40 | 0.936 | 0.847 0.830 | 0.084 0.081 0.110 | 0.080 | 0.016 -0.009 -0.008 | 0.980 0.910 | 0.141 9.7 1.80
+7 45 | 0.872 | 0.857 0.835 | 0.082 0.078 0.116 | 0.077 | 0.007 -0.008 -0.009 | 0.975 0.903 | 0.155 10.2 2.10
+8 20 | 0.889 | 0.807 0.803 | 0.084 0.083 0.089 | 0.118 | 0.020 -0.010 -0.004 | 0.996 0.892 | 0.084 7.0 0.00
+8 30 | 0.844 | 0.793 0.786 | 0.067 0.066 0.078 | 0.146 | 0.013 -0.007 -0.005 | 0.991 0.853 | 0.093 7.6 0.56
+8 40 | 0.847 | 0.806 0.792 | 0.056 0.055 0.073 | 0.147 | 0.003 -0.005 -0.006 | 0.983 0.838 | 0.103 8.3 0.93
+8 45 | 0.806 | 0.799 0.781 | 0.054 0.053 0.077 | 0.138 | -0.003 -0.005 -0.007 | 0.978 0.819 | 0.111 8.6 1.29
+9 20 | 0.858 | 0.792 0.789 | 0.066 0.065 0.070 | 0.151 | 0.020 -0.008 -0.004 | 0.996 0.862 | 0.066 6.0 0.05
+9 30 | 0.820 | 0.783 0.776 | 0.052 0.051 0.060 | 0.174 | 0.008 -0.005 -0.005 | 0.991 0.827 | 0.073 6.7 0.17
+9 40 | 0.803 | 0.785 0.771 | 0.041 0.040 0.054 | 0.174 | -0.002 -0.003 -0.006 | 0.983 0.801 | 0.080 7.7 0.77
+9 45 | 0.798 | 0.778 0.761 | 0.038 0.037 0.054 | 0.170 | -0.004 -0.003 -0.006 | 0.978 0.785 | 0.084 8.1 1.13
+
+## the registered decision (deep cells 4-6 m/s x 30, 40, 45)
+4 30: off lost; free lost -> not
+4 40: off lost; free lost -> not
+4 45: off lost; free lost -> not
+5 30: off lost; free lost -> not
+5 40: off lost; free lost -> not
+5 45: off lost; free lost -> not
+6 30: G_off 0.866 > 0.85, not low
+6 40: off lost; free lost -> not
+6 45: off lost; free lost -> not
+low-or-lost: 8; direction main cause on 0; need 6 -> STOP

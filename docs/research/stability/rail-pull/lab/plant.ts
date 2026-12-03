@@ -1,6 +1,8 @@
 // 3.8x (rail-pull): 3.8m's `rail-wet/lab/plant.ts` copied byte for byte, with one addition: BUOYFRAME=hull builds the
 // board with step 3.3d's `buoyFrame: 'hull'` (the support turned onto the hull's normal by its dry-deck and planing gates;
 // with the probe knob WOBBLE.buoyUngated = 1, by the planing gate alone). With BUOYFRAME unset the lab is 3.8m's.
+// Amendment A (C): a second addition, `Hold.rollTorque`, a PD couple about the board's long axis applied each substep in
+// place of the roll constraint (unused unless set; `torqueSum` books what it applied).
 //
 // 3.8m (rail-wet): a copy of `../../../new-rider/roll-plant/plant.ts` with three changes and nothing else: (1) the
 // imports' paths; (2) RAILWET=on builds the board with `railWet: 'on'` and lets it act on this riderless board
@@ -20,6 +22,7 @@ import { WATER, createPatchForce, patchForce, wettedShare } from '../../../../..
 import { createWaterSample, type SurfWater, type WaterSample } from '../../../../../src/physics/SurfWater';
 
 export const STEP = 1 / 60;
+const wrapAngle = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 export const DEG = 180 / Math.PI;
 const G = 9.81;
 
@@ -83,6 +86,8 @@ export interface Hold {
   heaveRate?: number;
   /** A pitch rate imposed each substep (rad/s, nose up +), about the board's lateral axis through its centre of mass. */
   pitchRate?: number;
+  /** 3.8x amendment A (C): the roll held by a PD couple about the board's long axis (N·m/rad, N·m·s/rad), not a constraint. */
+  rollTorque?: { target: number; kp: number; kd: number };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -231,6 +236,21 @@ export class Lab {
       w.addScaledVector(left, -hold.pitchRate);
     }
     (board as Any).syncPosition();
+    if (hold.rollTorque) {
+      // 3.8x: a couple ±J along the board's up at ±d along its left: torque 2dJ about its forward axis (left × up = fwd).
+      const { target, kp, kd } = hold.rollTorque;
+      const e2 = euler(board.orientation);
+      const c = eulerRates(board.orientation, board.angularVelocity).c;
+      const tau = -kp * (wrapAngle(e2.roll - target)) - kd * c;
+      this.torqueSum += tau * this.h;
+      const d = 0.2;
+      const lft = new Vector3(1, 0, 0).applyQuaternion(board.orientation);
+      const upv = new Vector3(0, 1, 0).applyQuaternion(board.orientation);
+      const J = (tau * this.h) / (2 * d);
+      const cm = board.centerOfMass;
+      (board as Any).applyImpulse(upv.clone().multiplyScalar(J), cm.clone().addScaledVector(lft, d));
+      (board as Any).applyImpulse(upv.clone().multiplyScalar(-J), cm.clone().addScaledVector(lft, -d));
+    }
     if (hold.push) {
       const at = board.toWorld(hold.push.at, new Vector3());
       const dir = new Vector3(hold.push.forward ? 0 : 1, 0, hold.push.forward ? 1 : 0).applyQuaternion(q);
@@ -240,6 +260,8 @@ export class Lab {
 
   /** The substep about to be taken, s (the push's impulse). */
   private h = 0;
+  /** 3.8x: the roll couple's impulse summed (N·m·s); the probe reads and clears it. */
+  torqueSum = 0;
 
   /** Every contributor's impulse in the substep just taken, into the ledger (as the solver applied it). */
   private account(h: number): void {
