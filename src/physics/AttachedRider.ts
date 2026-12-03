@@ -458,6 +458,21 @@ const REVERSE_DIP_LOW = 0.7;
 const REVERSE_DIP_RETURN = 0.6;
 const REVERSE_DIP_HOME = 0.005;
 /**
+ * **Step 3.8u (`entryPace`): the turn's entry through the body** (`docs/research/stability/entry-pace/`, its REGISTRATION.md).
+ * At the stick's onset from centre (past the deadband from inside it, not a reversal by BOARD_FIRST_CROSS, Snap not held)
+ * the legs' depth target sinks as 3.8q's E2 (`?turnDip=sink-half` on `claude/dip-order`): from the stance held toward
+ * ENTRY_SINK_HALF of the gap to the next rung below it (tall to 0.15 m, Compress to 0.375 m; the tuck has none), held
+ * ENTRY_SINK_LOW s or until the stick is back inside the deadband, back to the stance held over ENTRY_SINK_RETURN s (a
+ * smoothstep), never above it; it ends once the legs are within ENTRY_SINK_HOME of the stance held's target. These are E2's
+ * values (3.8n's TURN_DIP_LOW, TURN_DIP_RETURN, TURN_DIP_HOME and 3.8q's TURN_DIP_HALF), and 3.8r's REVERSE_DIP_* are the same.
+ */
+const ENTRY_SINK_HALF = 0.5;
+const ENTRY_SINK_LOW = 0.7;
+const ENTRY_SINK_RETURN = 0.6;
+const ENTRY_SINK_HOME = 0.005;
+/** Step 3.8u: the arms of `?entryPace=…` (`AttachedRiderOptions.entryPace`). */
+export type EntryPace = 'sink-pace' | 'compress' | 'pace';
+/**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
  * rides read out with the switch off; `edge-ahead/REGISTRATION.md` §3), rounded to 1° and 5 N·m: +5.0° and −5.1 N·m at
@@ -1797,6 +1812,18 @@ export interface AttachedRiderOptions {
    * No motor, bound, gain, weight or sense changes. A straight ride, a single turn, a release and Snap are today's.
    */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
+  /**
+   * **Step 3.8u: the turn's entry through the body** (`?entryPace=…`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/entry-pace/`). At the stick's onset from centre (past the deadband from inside it; not within
+   * BOARD_FIRST_CROSS of leaving the other side, so never at a reversal; Snap not held), when the stance held has a rung
+   * below it (tall or Compress; never the tuck):
+   * - `'sink-pace'` (U1): 3.8q's E2 sink (ENTRY_SINK_*), and the lean asked's pace doubled from the onset until it reaches
+   *   the stick's ask or the stick is back inside the deadband (3.8r's V2 rule, at the entry instead of the reversal).
+   * - `'compress'` (U2): U1, only when Compress is held at the onset (not the crouch). Standing tall, today's entry.
+   * - `'pace'` (U3, a diagnostic): U1's doubled pace without the sink, on U1's onsets.
+   * No motor, bound, gain, weight or sense changes. A straight ride, a reversal, a release and Snap are today's.
+   */
+  entryPace?: EntryPace;
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2729,6 +2756,34 @@ export class AttachedRider {
    * while Compress is let go, `pc` 1 while the pace is doubled.
    */
   readonly reverseDipProbe = { n: 0, sd: 0, sh: 0, low: 0, tg: 0, up: 0, pc: 0 };
+  /** Step 3.8u (`entryPace`): the arm (undefined off), its parts (the sink, the doubled pace) and U2's Compress gate. */
+  private readonly entryPace?: EntryPace;
+  private readonly epSink: boolean = false;
+  private readonly epPaced: boolean = false;
+  private readonly epCompressOnly: boolean = false;
+  /** Step 3.8u: the stick past the deadband last substep; its last side past it and the time since it left it (s). */
+  private epOut = false;
+  private epLastSide = 0;
+  private epSinceOut = Infinity;
+  /** Step 3.8u: the pace doubled now; the onset's side (the rider's sign, 0 once the stick left it). */
+  private epPace = false;
+  private epSide = 0;
+  /**
+   * Step 3.8u: the sink's clock (s since the onset, −1 idle), the clock at the return's start (−1 before it), the low (m,
+   * latched at the onset), the share now (1 at the low, eased to 0 by the return's end), the stance held this substep before
+   * any sink (m, from `prepareLeg`) and whether the legs are back at its target.
+   */
+  private epClock = -1;
+  private epReturnAt = -1;
+  private epLow = 0;
+  private epShare = 0;
+  private epStance = 0;
+  private epHome = false;
+  /**
+   * Step 3.8u (read-only, for probes): `n` onsets the switch acted on so far, `sh` the sink's share, `low` its low (m, 0
+   * idle), `tg` the legs' target with it (m, ≥ 0 down), `pc` 1 while the pace is doubled.
+   */
+  readonly entryPaceProbe = { n: 0, sh: 0, low: 0, tg: 0, pc: 0 };
   /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
   private readonly edgeAheadSteps: number = -1;
   private readonly edgeAheadAt: number[] = [];
@@ -3240,6 +3295,14 @@ export class AttachedRider {
       this.rdSink = options.reverseDip !== 'up-pace';
       this.rdPaced = options.reverseDip !== 'sink';
       this.rdUpOn = options.reverseDip === 'up-pace';
+    }
+    // Step 3.8u: read only as its three values; anything else leaves the entry as it ships. The probe-only knob
+    // `entryNoPace` (`wobbleKnobs.ts`, read by no address) takes U1's pace away: U1's sink alone, 3.8q's E2 (the port control).
+    if (options.entryPace === 'sink-pace' || options.entryPace === 'compress' || options.entryPace === 'pace') {
+      this.entryPace = options.entryPace;
+      this.epSink = options.entryPace !== 'pace';
+      this.epPaced = WOBBLE.entryNoPace === 0;
+      this.epCompressOnly = options.entryPace === 'compress';
     }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
@@ -4458,10 +4521,15 @@ export class AttachedRider {
       // Step 3.8r (`reverseDip`): the reversal's trigger, its sink's and let-go's clocks; with `'sink-pace'` and
       // `'up-pace'` the pace doubled for it. Off, nothing is read or written.
       if (this.reverseDip) this.reverseDipStick(h);
-      const pace = this.bfPace || this.rdPace ? 2 * paced : paced;
+      // Step 3.8u (`entryPace`): the onset's trigger, the sink's clock; with `'sink-pace'`, `'compress'` and `'pace'` the
+      // pace doubled for the entry. Off, nothing is read or written.
+      if (this.entryPace) this.entryPaceStick(h);
+      const pace = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
+      if (this.epPace && Math.abs(own - this.leanAsked) < 1e-9) this.epPace = false;
+      if (this.entryPace) this.entryPaceProbe.pc = this.epPace ? 1 : 0;
       if (this.reverseDip) this.reverseDipProbe.pc = this.rdPace ? 1 : 0;
       if (this.boardFirst) this.boardFirstProbe.pc = this.bfPace ? 1 : 0;
       // Step 3.6j (`turnFirst: 'on'`): the tilt the stick asks, steer × the ankles' range, gated and eased as the lean
@@ -5013,6 +5081,85 @@ export class AttachedRider {
     p.sd = 0; p.sh = 0; p.low = 0; p.up = 0; p.pc = 0;
   }
 
+  /**
+   * **Step 3.8u: the entry's trigger and the sink's clock** (`entryPace`), on each substep before the lean asked moves. The
+   * onset is the stick past its deadband from inside it (3.8n's and 3.8q's `dipStep`), except when it left the other side
+   * no more than BOARD_FIRST_CROSS ago (a reversal, 3.8p's and 3.8r's trigger, left alone), and not under Snap. At an onset
+   * with a rung below the stance held (and with `'compress'` only while Compress is held, not the crouch) the pace doubles
+   * (not with the knob `entryNoPace`) and, but for `'pace'`, the sink starts (E2's restart rule: idle or in its return).
+   * The stick leaving the onset's side (back inside its deadband, as on a single turn, or straight over to the other side)
+   * ends the doubled pace and starts the sink's return; Snap ends both at once.
+   */
+  private entryPaceStick(h: number): void {
+    const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
+    const out = side !== 0;
+    let onset = out && !this.epOut && this.snapping <= 0;
+    if (onset && this.epLastSide === -side && this.epSinceOut <= BOARD_FIRST_CROSS) onset = false;
+    this.epOut = out;
+    if (out) {
+      this.epLastSide = side;
+      this.epSinceOut = 0;
+    } else this.epSinceOut += h;
+    // The stick off the onset's side (back inside the deadband, or straight over to the other side): the pace is the
+    // shipped one again and the sink's hold ends.
+    const left = this.epSide !== 0 && side !== this.epSide;
+    if (left) {
+      this.epSide = 0;
+      this.epPace = false;
+    }
+    const held = this.epStance;
+    const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
+    const gated = !this.epCompressOnly || (this.compress > 0 && this.crouch <= 0);
+    if (this.snapping > 0) {
+      this.epClock = -1;
+      this.epReturnAt = -1;
+      this.epShare = 0;
+      this.epPace = false;
+      this.epSide = 0;
+    } else if (onset && rung > held + 1e-6 && gated) {
+      this.entryPaceProbe.n += 1;
+      this.epSide = side;
+      this.epPace = this.epPaced;
+      if (this.epSink && (this.epClock < 0 || this.epReturnAt >= 0)) {
+        this.epClock = 0;
+        this.epReturnAt = -1;
+        this.epLow = held + ENTRY_SINK_HALF * (rung - held);
+        this.epHome = false;
+      } else if (this.epClock >= 0) this.epClock += h;
+    } else if (this.epClock >= 0) this.epClock += h;
+    if (this.epClock < 0) this.epShare = 0;
+    else {
+      if (this.epReturnAt < 0 && (left || !out || this.epClock >= ENTRY_SINK_LOW)) this.epReturnAt = this.epClock;
+      if (this.epReturnAt < 0) this.epShare = 1;
+      else {
+        const x = Math.min(1, (this.epClock - this.epReturnAt) / ENTRY_SINK_RETURN);
+        this.epShare = 1 - x * x * (3 - 2 * x);
+        if (x >= 1 && this.epHome) {
+          this.epClock = -1;
+          this.epReturnAt = -1;
+        }
+      }
+    }
+    const p = this.entryPaceProbe;
+    p.sh = this.epShare;
+    p.low = this.epClock >= 0 ? this.epLow : 0;
+  }
+
+  /** Step 3.8u: the entry and its clocks forgotten (a fall, a landing). */
+  private entryPaceReset(): void {
+    this.epOut = false;
+    this.epLastSide = 0;
+    this.epSinceOut = Infinity;
+    this.epPace = false;
+    this.epSide = 0;
+    this.epClock = -1;
+    this.epReturnAt = -1;
+    this.epShare = 0;
+    this.epHome = false;
+    const p = this.entryPaceProbe;
+    p.sh = 0; p.low = 0; p.tg = 0; p.pc = 0;
+  }
+
   private flowRelease(): void {
     const inside = Math.abs(this.steer) <= STEER_DEADBAND;
     if (this.flowOwned && this.plannedTurn && this.plannedTurn.ticks >= 0 && this.plannedTurn.ticks * CONTROL_STEP >= PLAN_SPAN && inside) {
@@ -5386,6 +5533,8 @@ export class AttachedRider {
     if (this.boardFirst) this.boardFirstReset(5);
     // Step 3.8r: the reversal forgotten.
     if (this.reverseDip) this.reverseDipReset();
+    // Step 3.8u: the entry forgotten.
+    if (this.entryPace) this.entryPaceReset();
     this.metresExtra = 0;
     this.metresStickAsk = 0;
     this.metresStickWant = 0;
@@ -5553,6 +5702,8 @@ export class AttachedRider {
     if (flexing) this.fromFlex = true;
     else if (held > 0) this.fromFlex = false;
     let asked = -(flexing ? flex : held) * CROUCH_DEPTH;
+    // Step 3.8u (`entryPace`): the stance held this substep, before any sink, read by the next onset.
+    if (this.entryPace) this.epStance = -asked;
     // Step 3.8r (`reverseDip: 'sink'`, `'sink-pace'`): the sink at the reversal deepens the target from the stance held
     // toward its low, never above the stance held (3.8n's and 3.8q's placement). Off (or idle), `asked` is as it ships.
     const rdDipping = this.rdSink && this.rdClock >= 0 && snap <= 0;
@@ -5560,6 +5711,11 @@ export class AttachedRider {
       this.rdStance = -asked;
       if (rdDipping) asked -= Math.max(0, this.rdLow + asked) * this.rdShare;
     }
+    // Step 3.8u (`entryPace: 'sink-pace'`, `'compress'`): the sink at the entry, placed as 3.8q's E2 (`dipStep`'s share on
+    // the gap from the target to the low), never above the stance held. Off (or idle), `asked` is as it ships.
+    const epDipping = this.epSink && this.epClock >= 0 && snap <= 0;
+    if (epDipping) asked -= Math.max(0, this.epLow + asked) * this.epShare;
+    const dipping = rdDipping || epDipping;
     // Step 3.8a's diagnostic knob (`wobbleKnobs.ts`, `depthCap`; off by default, read by no address).
     if (WOBBLE.depthCap >= 0) asked = Math.max(asked, -WOBBLE.depthCap);
     // The new surfer standing (step 3.2): the stance held keys the balance's room; the balance's own knee drop
@@ -5599,11 +5755,11 @@ export class AttachedRider {
     const down = rest < this.leg.rest;
     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
     // The flex yields to the load as Compress does.
-    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || rdDipping;
+    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || dipping;
     const accelerationLimit = !down ? EXTEND_ACCELERATION
       : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
     // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
-    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && rdDipping)
+    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping)
       ? projectionCatch(this.mass, this.legStiffness) : Infinity;
     const speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
@@ -5621,6 +5777,10 @@ export class AttachedRider {
     if (rdDipping) {
       this.rdHome = this.rdShare <= 0 && this.leg.rest >= rest - REVERSE_DIP_HOME;
       this.reverseDipProbe.tg = -rest;
+    }
+    if (epDipping) {
+      this.epHome = this.epShare <= 0 && this.leg.rest >= rest - ENTRY_SINK_HOME;
+      this.entryPaceProbe.tg = -rest;
     }
     // Feet on a deck only push: compressing, the legs fold no faster than the body falls onto them, so a board
     // dropping or rolling away from under the rider unloads the feet rather than being pulled up by them.

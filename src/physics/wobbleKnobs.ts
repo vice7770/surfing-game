@@ -70,6 +70,12 @@
  *   by this × (the station's deepest patch depth − its own), where the station's low edge is under (`BoardBody`); 1 − 2/π
  *   is a wedge's (0, off).
  */
+/**
+ * **Step 3.8u's one** (`docs/research/stability/entry-pace/REGISTRATION.md`), the same rules (probes only, never served,
+ * identity by default):
+ * - `entryNoPace`: 1 takes the doubled pace out of `?entryPace=…`, so `sink-pace` is the entry's sink alone, 3.8q's E2
+ *   (`?turnDip=sink-half` on `claude/dip-order`): the port control (0, off).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -91,6 +97,7 @@ export const WOBBLE = {
   bodyWater: 1,
   buoyColumn: -1,
   rollWet: 0,
+  entryNoPace: 0,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -99,5 +106,5 @@ export function wobbleOff(): boolean {
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
-    && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0;
+    && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0;
 }

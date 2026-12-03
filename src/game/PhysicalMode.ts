@@ -613,6 +613,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardFirstSwitch(),
     // `?reverseDip=sink|sink-pace|up-pace`: at the stick's reversal the legs sink half a rung and come back (`sink`), with the lean's pace x2 for the reversal (`sink-pace`), or Compress let go for 0.25 s with the pace x2 (`up-pace`, a diagnostic) (step 3.8r, `docs/research/stability/reverse-dip/`); opt-in.
     ...reverseDipSwitch(),
+    // `?entryPace=sink-pace|compress|pace`: at the stick's onset from centre the legs sink half a rung (3.8q's E2) with the lean's pace x2 for the entry (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic) (step 3.8u, `docs/research/stability/entry-pace/`); opt-in.
+    ...entryPaceSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1455,6 +1457,18 @@ export function boardFirstSwitch(search?: string): { boardFirst?: 'hips' | 'feet
 export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink-pace' | 'up-pace' } {
   const v = devParam('reverseDip', search)?.trim().toLowerCase();
   return v === 'sink' || v === 'sink-pace' || v === 'up-pace' ? { reverseDip: v } : {};
+}
+
+/**
+ * The `?entryPace=sink-pace|compress|pace` dev switch (`SurfZoneConfig.entryPace`, step 3.8u;
+ * `docs/research/stability/entry-pace/`): opt-in. At the stick's onset from centre the legs' target sinks half a rung below
+ * the stance held and comes back to it (3.8q's E2), with the lean asked's pace doubled for the entry (`sink-pace`); the same
+ * only when Compress is held (`compress`); or the doubled pace without the sink (`pace`, a diagnostic)
+ * (`AttachedRiderOptions.entryPace`). Anything else, and an online room, today's rider.
+ */
+export function entryPaceSwitch(search?: string): { entryPace?: 'sink-pace' | 'compress' | 'pace' } {
+  const v = devParam('entryPace', search)?.trim().toLowerCase();
+  return v === 'sink-pace' || v === 'compress' || v === 'pace' ? { entryPace: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
