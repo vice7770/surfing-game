@@ -1,0 +1,4 @@
+s1: rows 54116, equal 54116, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s2: rows 58056, equal 58056, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s3: rows 67097, equal 67097, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 179269, equal 179269, missing 0, fired rows 0

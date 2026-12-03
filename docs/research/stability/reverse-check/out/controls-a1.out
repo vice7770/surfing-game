@@ -1,0 +1,8 @@
+== A1 control: prefix b1 V2d+D1 = D1d to t_rev
+all: rows 49930, equal 49930, missing 0, fired rows 9998
+== A1 control: b1 D1d = A0d (3.8o dry) on tall and Crouch reversals and compress:left? (D1 acts only in Compress)
+all: rows 75258, equal 75258, missing 0, fired rows 0
+== A1 control: prefix b2 V2d+D1 = D1d to t_rev
+all: rows 43290, equal 43290, missing 0, fired rows 3964
+== A1 control: b2 D1d = A0d (3.8o dry) on tall and Crouch reversals and compress:left? (D1 acts only in Compress)
+all: rows 66052, equal 66052, missing 0, fired rows 0

@@ -1,0 +1,15 @@
+== s/b1/V2dD1 against s/b1/A0d, seeds (1, 2, 3): 162 rides stood in both (base 162, arm 162)
+  tall turns      rides  36 | balance falls base  10 arm  10 | every fall 23 / 23 | lasting 13 / 13 (lost 0, gained 0) | sooner 0
+                  heading by tS 2.5, arm - base: median +0.00 (n 23; up 0, down 0, equal 23)
+  Compress turns  rides  36 | balance falls base   8 arm   8 | every fall 20 / 20 | lasting 16 / 16 (lost 3, gained 3) | sooner 3
+                  heading by tS 2.5, arm - base: median +2.41 (n 21; up 13, down 8, equal 0)
+    lost big:s1:w6:compress:left: arm balance 4.58
+    lost big:s3:w13:compress:left: arm balance 3.63
+    lost big:s3:w6:compress:left: arm balance 2.47
+    sooner big:s1:w6:compress:left: arm 4.58, base lasts
+    sooner big:s3:w13:compress:left: arm 3.63, base lasts
+    sooner big:s3:w6:compress:left: arm 2.47, base lasts
+  Crouch turns    rides  36 | balance falls base   8 arm   8 | every fall 20 / 20 | lasting 16 / 16 (lost 0, gained 0) | sooner 0
+                  heading by tS 2.5, arm - base: median +0.00 (n 23; up 0, down 0, equal 23)
+  straight        rides  54 | balance falls base   3 arm   3 | every fall 21 / 21 | lasting 33 / 33 (lost 0, gained 0) | sooner 0
+  rule 9 on the bench: line 1 (Compress 8 <= half of 8) missed; line 2 met; line 3 missed; line 4 met

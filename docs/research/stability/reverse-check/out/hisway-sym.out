@@ -1,0 +1,4 @@
+w/hw1/V2d vs w/hw1/A0d med: balance falls 0.25 s+ sooner in the arm 4, later 4; sooner at the arm's 3-5 m/s 3 ['med:s1:w10:hisway:revR', 'med:s2:w11:hisway:revR', 'med:s2:w2:hisway:revR'], below 3 m/s 0
+w/hw2/V2d vs w/hw2/A0d med: balance falls 0.25 s+ sooner in the arm 5, later 0; sooner at the arm's 3-5 m/s 2 ['med:s2:w2:hisway:rev', 'med:s3:w12:hisway:revR'], below 3 m/s 1
+w/hw1/V2d vs w/hw1/A0d big: balance falls 0.25 s+ sooner in the arm 6, later 5; sooner at the arm's 3-5 m/s 1 ['big:s1:w6:hisway:revR'], below 3 m/s 4
+w/hw2/V2d vs w/hw2/A0d big: balance falls 0.25 s+ sooner in the arm 9, later 0; sooner at the arm's 3-5 m/s 3 ['big:s1:w11:hisway:rev', 'big:s1:w6:hisway:revR', 'big:s2:w15:hisway:revR'], below 3 m/s 2

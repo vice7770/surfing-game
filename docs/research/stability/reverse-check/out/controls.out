@@ -1,0 +1,123 @@
+== C3: V2 b1 seed 1 = 3.8r's
+s1: rows 37010, equal 37010, missing in the reference 0, rows with bf.n or rv.n != 0: 2355
+all: rows 37010, equal 37010, missing 0, fired rows 2355
+== C3: V2d b1 seed 1 = 3.8r's
+s1: rows 37832, equal 37832, missing in the reference 0, rows with bf.n or rv.n != 0: 2465
+all: rows 37832, equal 37832, missing 0, fired rows 2465
+== C3: V2d b2 seed 1 = 3.8r's
+s1: rows 32712, equal 32712, missing in the reference 0, rows with bf.n or rv.n != 0: 647
+all: rows 32712, equal 32712, missing 0, fired rows 647
+== C2: D1 braced b1 seed 1 = 3.8q's D1-ctl
+s1: rows 42553, equal 42553, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 42553, equal 42553, missing 0, fired rows 0
+== C2: D1 braced b1 seed 1 = 3.8n's D1
+s1: rows 42553, equal 42553, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 42553, equal 42553, missing 0, fired rows 0
+== prefix b1 V2 = A0 to t_rev, seeds 4-5
+s4: rows 12660, equal 12660, missing in the reference 0, rows with bf.n or rv.n != 0: 2998
+s5: rows 7200, equal 7200, missing in the reference 0, rows with bf.n or rv.n != 0: 2172
+all: rows 19860, equal 19860, missing 0, fired rows 5170
+== compress:left b1 V2 = A0, seeds 4-5
+s4: rows 5111, equal 5111, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s5: rows 3396, equal 3396, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 8507, equal 8507, missing 0, fired rows 0
+== prefix b1 A0d = A0 to t_rev, seeds 4-5
+s4: rows 12060, equal 0, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s5: rows 7200, equal 288, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 19260, equal 288, missing 0, fired rows 0
+  first differences: s4 f none:rev w1 tS 0: ['crs', 'gr', 'kn', 'mg', 'ps', 'res', 'vG', 'vW']
+  first differences: s4 o none:rev w1 tS 0: ['bank', 'bankRate', 'cap', 'hdg', 'rBuoy', 'rFins', 'rPress', 'rRails']
+  first differences: s4 w none:rev w1 tS 0: ['aT', 'ank', 'cA', 'cAl', 'cFA', 'cH', 'cM', 'cOA']
+  first differences: s4 b none:rev w1 tS 0: ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad', 'Frl', 'L5']
+  first differences: s4 r none:rev w1 tS 0: ['bh', 'bm', 'bmT', 'brd', 'brdT', 'cl', 'cpl', 'diag']
+== compress:left b1 A0d = A0, seeds 4-5
+s4: rows 4207, equal 0, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s5: rows 3356, equal 48, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 7563, equal 48, missing 0, fired rows 0
+  first differences: s4 f compress:left w1 tS 0: ['crs', 'gr', 'kn', 'mg', 'ps', 'res', 'vG', 'vW']
+  first differences: s4 o compress:left w1 tS 0: ['bank', 'bankRate', 'cap', 'hdg', 'rBuoy', 'rFins', 'rPress', 'rRails']
+  first differences: s4 w compress:left w1 tS 0: ['aT', 'ank', 'cA', 'cAl', 'cFA', 'cH', 'cM', 'cOA']
+  first differences: s4 b compress:left w1 tS 0: ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad', 'Frl', 'L5']
+  first differences: s4 r compress:left w1 tS 0: ['bh', 'bm', 'bmT', 'brd', 'brdT', 'cl', 'cpl', 'diag']
+== prefix b1 V2d = A0d to t_rev, seeds 4-5
+s4: rows 12060, equal 12060, missing in the reference 0, rows with bf.n or rv.n != 0: 2659
+s5: rows 7200, equal 7200, missing in the reference 0, rows with bf.n or rv.n != 0: 2172
+all: rows 19260, equal 19260, missing 0, fired rows 4831
+== compress:left b1 V2d = A0d, seeds 4-5
+s4: rows 4207, equal 4207, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s5: rows 3356, equal 3356, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 7563, equal 7563, missing 0, fired rows 0
+== prefix b1 V2d+D1 = V2d to t_rev (where D1 has not fired, it differs from the onset)
+s1: rows 15060, equal 12360, missing in the reference 0, rows with bf.n or rv.n != 0: 2640
+s2: rows 16840, equal 14440, missing in the reference 0, rows with bf.n or rv.n != 0: 3253
+s3: rows 18030, equal 15030, missing in the reference 0, rows with bf.n or rv.n != 0: 4105
+all: rows 49930, equal 41830, missing 0, fired rows 9998
+  first differences: s1 f compress:rev w5 tS 1.0167: ['crs', 'gr', 'kn', 'mg', 'res', 'vG', 'vW', 'yaw']
+  first differences: s1 o compress:rev w5 tS 1.0167: ['bank', 'bankRate', 'cap', 'dC', 'dep', 'rFins', 'rRider', 'roll']
+  first differences: s1 w compress:rev w5 tS 1.0167: ['aT', 'ank', 'cA', 'cAl', 'cFA', 'cM', 'cOA', 'cPA']
+  first differences: s1 b compress:rev w5 tS 1.0167: ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad', 'Frl', 'bf']
+  first differences: s1 r compress:rev w5 tS 1.0167: ['bh', 'bm', 'bmT', 'brd', 'brdT', 'cl', 'cpl', 'diag']
+== prefix b2 V2 = A0 to t_rev, seeds 4-5
+s4: rows 16255, equal 16255, missing in the reference 0, rows with bf.n or rv.n != 0: 1623
+s5: rows 10800, equal 10800, missing in the reference 0, rows with bf.n or rv.n != 0: 728
+all: rows 27055, equal 27055, missing 0, fired rows 2351
+== compress:left b2 V2 = A0, seeds 4-5
+s4: rows 3669, equal 3669, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s5: rows 2973, equal 2973, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 6642, equal 6642, missing 0, fired rows 0
+== prefix b2 A0d = A0 to t_rev, seeds 4-5
+s4: rows 14445, equal 0, missing in the reference 109, rows with bf.n or rv.n != 0: 0
+s5: rows 10800, equal 288, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 25245, equal 288, missing 109, fired rows 0
+  first differences: s4 f none:rev w1 tS 0: ['crs', 'gr', 'kn', 'mg', 'ps', 'res', 'vG', 'vW']
+  first differences: s4 o none:rev w1 tS 0: ['bank', 'bankRate', 'cap', 'hdg', 'rBuoy', 'rFins', 'rPress', 'rRails']
+  first differences: s4 w none:rev w1 tS 0: ['aT', 'ank', 'cA', 'cAl', 'cFA', 'cH', 'cM', 'cOA']
+  first differences: s4 b none:rev w1 tS 0: ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad', 'Frl', 'L5']
+  first differences: s4 r none:rev w1 tS 0: ['bh', 'bm', 'bmT', 'brd', 'brdT', 'cl', 'cpl', 'diag']
+== compress:left b2 A0d = A0, seeds 4-5
+s4: rows 3424, equal 0, missing in the reference 25, rows with bf.n or rv.n != 0: 0
+s5: rows 3203, equal 48, missing in the reference 325, rows with bf.n or rv.n != 0: 0
+all: rows 6627, equal 48, missing 350, fired rows 0
+  first differences: s4 f compress:left w1 tS 0: ['crs', 'gr', 'kn', 'mg', 'ps', 'res', 'vG', 'vW']
+  first differences: s4 o compress:left w1 tS 0: ['bank', 'bankRate', 'cap', 'hdg', 'rBuoy', 'rFins', 'rPress', 'rRails']
+  first differences: s4 w compress:left w1 tS 0: ['aT', 'ank', 'cA', 'cAl', 'cFA', 'cH', 'cM', 'cOA']
+  first differences: s4 b compress:left w1 tS 0: ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad', 'Frl', 'L5']
+  first differences: s4 r compress:left w1 tS 0: ['bh', 'bm', 'bmT', 'brd', 'brdT', 'cl', 'cpl', 'diag']
+== prefix b2 V2d = A0d to t_rev, seeds 4-5
+s4: rows 14445, equal 14445, missing in the reference 0, rows with bf.n or rv.n != 0: 1114
+s5: rows 10800, equal 10800, missing in the reference 0, rows with bf.n or rv.n != 0: 1062
+all: rows 25245, equal 25245, missing 0, fired rows 2176
+== compress:left b2 V2d = A0d, seeds 4-5
+s4: rows 3424, equal 3424, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+s5: rows 3203, equal 3203, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 6627, equal 6627, missing 0, fired rows 0
+== prefix b2 V2d+D1 = V2d to t_rev (where D1 has not fired, it differs from the onset)
+s1: rows 11730, equal 8730, missing in the reference 244, rows with bf.n or rv.n != 0: 669
+s2: rows 15330, equal 11730, missing in the reference 114, rows with bf.n or rv.n != 0: 1618
+s3: rows 16230, equal 12630, missing in the reference 0, rows with bf.n or rv.n != 0: 1677
+all: rows 43290, equal 33090, missing 358, fired rows 3964
+  first differences: s1 f compress:rev w6 tS 1.0167: ['crs', 'gr', 'kn', 'mg', 'res', 'vG', 'vW', 'yaw']
+  first differences: s1 o compress:rev w6 tS 1.0167: ['bankRate', 'cap', 'dC', 'dep', 'rFins', 'vS', 'yAm', 'yPress']
+  first differences: s1 w compress:rev w6 tS 1.0167: ['cAl', 'cFA', 'cM', 'cPA', 'cR', 'cSA', 'cTA', 'cW']
+  first differences: s1 b compress:rev w6 tS 1.0167: ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad', 'bf', 'bu']
+  first differences: s1 r compress:rev w6 tS 1.0167: ['brd', 'cl', 'cpl', 'diag', 'dk', 'dkT', 'own', 'ownT']
+== prefix hw1 med V2d = A0d to t_rev
+s1: rows 2410, equal 2410, missing in the reference 0, rows with bf.n or rv.n != 0: 607
+s2: rows 6040, equal 6040, missing in the reference 0, rows with bf.n or rv.n != 0: 1145
+s3: rows 3620, equal 3620, missing in the reference 0, rows with bf.n or rv.n != 0: 848
+all: rows 12070, equal 12070, missing 0, fired rows 2600
+== prefix hw2 med V2d = A0d to t_rev
+s1: rows 3610, equal 3610, missing in the reference 0, rows with bf.n or rv.n != 0: 238
+s2: rows 7230, equal 7230, missing in the reference 0, rows with bf.n or rv.n != 0: 367
+s3: rows 4515, equal 4515, missing in the reference 0, rows with bf.n or rv.n != 0: 260
+all: rows 15355, equal 15355, missing 0, fired rows 865
+== prefix hw1 big V2d = A0d to t_rev
+s1: rows 5420, equal 5420, missing in the reference 0, rows with bf.n or rv.n != 0: 813
+s2: rows 6010, equal 6010, missing in the reference 0, rows with bf.n or rv.n != 0: 2061
+s3: rows 6010, equal 6010, missing in the reference 0, rows with bf.n or rv.n != 0: 2735
+all: rows 17440, equal 17440, missing 0, fired rows 5609
+== prefix hw2 big V2d = A0d to t_rev
+s1: rows 3610, equal 3610, missing in the reference 0, rows with bf.n or rv.n != 0: 244
+s2: rows 6310, equal 6310, missing in the reference 0, rows with bf.n or rv.n != 0: 780
+s3: rows 6310, equal 6310, missing in the reference 0, rows with bf.n or rv.n != 0: 924
+all: rows 16230, equal 16230, missing 0, fired rows 1948

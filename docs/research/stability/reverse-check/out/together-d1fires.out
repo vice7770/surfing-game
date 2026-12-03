@@ -1,0 +1,8 @@
+== t/b1/V2dD1 (TURN_FOR 1.0)
+  tall      rides  28 | D1 onset before t_rev   0, from t_rev   0 (at +[] s) | V2 sink  26, pace  26 | both on together   0
+  Compress  rides  27 | D1 onset before t_rev  27, from t_rev   0 (at +[] s) | V2 sink  27, pace  27 | both on together   0
+  Crouch    rides  28 | D1 onset before t_rev   0, from t_rev   0 (at +[] s) | V2 sink   0, pace  28 | both on together   0
+== t/b2/V2dD1 (TURN_FOR 2.0)
+  tall      rides  14 | D1 onset before t_rev   0, from t_rev   0 (at +[] s) | V2 sink  14, pace  14 | both on together   0
+  Compress  rides  17 | D1 onset before t_rev  17, from t_rev   0 (at +[] s) | V2 sink  17, pace  17 | both on together   0
+  Crouch    rides  17 | D1 onset before t_rev   0, from t_rev   0 (at +[] s) | V2 sink   0, pace  17 | both on together   0
