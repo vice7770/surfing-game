@@ -55,6 +55,24 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 23:32 UTC (the surfer track): 3.8z reviewed; the app's worktree guard; 3.9b dispatched; How the Surfer
+  Moves version 52.**
+  - **3.8z** (`claude/carve-forward`; my review is README §15, `2e49cfa8`): no arm passes.
+    - The 25° gate never opens, because the Compress steer peaks near 20° of rail.
+    - `f15-steer` fails b1: 10 falls against 9, 5 rides lost. His place lags the shift by about a second.
+    - On his way it gives +6° and more speed kept, but 5 falls come sooner.
+  - **The guard.** Since about 21:50 the app refuses writes inside `.claude/worktrees/` for this session and its builders.
+    - Every round now works in a worktree under my scratchpad (`<scratch>/wt/<name>`), detached, and pushes to its branch. The consult
+      log also goes through `<scratch>/wt/record`.
+    - Do not write inside `.claude/worktrees/`.
+  - **3.9b** (`claude/stance-forward`; brief at `<scratch>/39b-brief/BRIEF.md`, committed by the builder; Opus at high effort; at most 5
+    processes): `?stanceFwd=5|10|15`.
+  - **3.9a** is finishing in its own scratch worktree.
+  - **How the Surfer Moves version 52** (`5b7142eb`) is published through the new artifacts server:
+    - slug `afdd1fdd-5074-4666-9eb8-4ac5a4372cfb`;
+    - build with `build2.py`, a complete document;
+    - publish with `publish_files`.
+  - **Consult log:** `b0876e46`.
 - **Status, 2026-12-03, about 21:39 UTC (the surfer track): he is done; 3.8z resumed, 3.9a started.**
   - **His words,** relayed, answering "Are you done testing for now?": "Yes, I'm done".
   - The orchestration session stopped its 5193 server; ports 5192–5195 are free. All 8 slots are the surfer track's; the wave track
