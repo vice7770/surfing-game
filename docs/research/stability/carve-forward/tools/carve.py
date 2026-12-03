@@ -94,7 +94,7 @@ def per_ride(rid, fr, lab, bands):
     rec = {'id': rid, 'lab': lab}
     gate = [k for k in ks if fr[k]['tS'] >= 1.0 - 1e-9 and abs(fr[k]['f'].get('st') or 0) > 0.05 and s * fr[k]['o']['rail'] > GATE]
     rec['gate'] = len(gate)
-    on = [k for k in ks if (fr[k]['o'].get('ct') or {}).get('on')]
+    on = [k for k in ks if (fr[k]['o'].get('ct') or {}).get('on') or (fr[k]['o'].get('ct') or {}).get('sh', 0) > 0]
     rec['on'] = len(on)
     rec['shMax'] = max(((fr[k]['o'].get('ct') or {}).get('sh', 0) for k in ks), default=0)
     rec['dz'] = med([fr[k]['o']['ct']['dz'] for k in on]) if on else None

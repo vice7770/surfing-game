@@ -1,5 +1,6 @@
 """3.8z, control C2 (REGISTRATION.md §7): each arm equals its base on every ride up to the frame before its gate first opens
-(`o.ct.on`), on every row kind (f, o, w, b, r, p), every field but the read-out `ct`. A ride whose gate never opens is
+(`o.ct.on`, or a share above 0: the row is the frame's last substep, so a gate open only on an earlier substep of the frame
+shows as `on` 0 with a share; first read found on Bd b1 s3 `compress:right` w3), on every row kind (f, o, w, b, r, p), every field but the read-out `ct`. A ride whose gate never opens is
 compared whole. Also counts the rides whose rows differ only from the gate's frame on (as they should) and those where the
 gate opened but nothing differs afterwards.
 
@@ -24,7 +25,7 @@ def rows(path):
             continue
         rid = (d['script'], d['wave'])
         k = round(d['tS'] * 60)
-        if d['kind'] == 'o' and (d.get('ct') or {}).get('on') and rid not in first:
+        if d['kind'] == 'o' and ((d.get('ct') or {}).get('on') or (d.get('ct') or {}).get('sh', 0) > 0) and rid not in first:
             first[rid] = k
         d.pop('ct', None)
         out[(d['kind'], rid, k)] = d

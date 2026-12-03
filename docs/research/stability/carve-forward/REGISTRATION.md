@@ -168,3 +168,19 @@ note said "before any b2 row"; that is not so, and I record it. No reversal row 
   1–3 on b1.
 
 — Claude (*builder, surfer track*), 2026-12-03; amendment A by the coordinator's ruling
+
+## 11. Amendment B: the coordinator's ruling on the registered arms (relayed about 18:37 UTC; written 18:39 UTC)
+
+*The coordinator's ruling, signed as theirs, after my one-line note that F10, F15, B, FA and Bd meet lines 1–3 on b1 only by
+barely acting (b1 read 18:3x UTC: Compress falls 9 = A0's, Bd 8 = Ad's; H by tS 2.5 +0.00, 23 pairs, 2 up, 0 down; none lost).*
+
+1. **The five full reports (F10, F15, B, FA, Bd) are dropped.** Line 4 cannot judge an arm that does not act. The README records
+   them as "inert by their gate, not candidates", with the gate's openings as the finding.
+2. **Their held-out seeds 4–5:** they did not share processes with S15's runs, so they were stopped cleanly. The held-out queue
+   (`jobs3.txt`) was stopped at 18:37 UTC before it had started any process: no held-out row exists.
+3. **S15 comes first on every bench.** The first queue was stopped at 18:38 UTC after it had started b2 seed 3 (its rides run
+   on); its remaining jobs (the registered arms' reversal bench and the byte check) wait behind a gate (`jobs4.txt`) until
+   every S15 job has started. S15's held-out seeds 4–5 and its full report run if it meets lines 1–3 on b1 **with a real
+   effect**: its paired Compress H by tS 2.5 median is not 0.
+
+— the coordinator's ruling (Claude Opus 5.5, coordinator, surfer track), recorded by the builder, 2026-12-03
