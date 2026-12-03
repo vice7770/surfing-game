@@ -55,6 +55,28 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 15:50 UTC (the surfer track): 3.8v reviewed; the ride list grows; 3.8w dispatched (the swing back after
+  a faster turn: logic or physics?).**
+  - **3.8v** (`claude/quick-lean` `5707a9d3`; my review is README §16, `1c0c0691`): no arm passes.
+    - P (braced + `?entryPace=pace-compress`) comes nearest. It meets lines 1, 2 and 4 on seeds 1–3 and in its full report.
+    - On held-out b1 it misses line 3 by one ride (`s4:w3:compress:left`, whose base reserve was 0.06).
+    - [I] The faster reverse turn also missed lines 3 and 4 by one ride on held-out b2 (3.8s), so the two stand on the same footing.
+    - Pd (dry) fails. The pair on the dry legs costs the 1 s reversal a ride.
+    - My readers reproduce the controls, b1, the held-out runs and P's full report (`<scratch>/38v-review/`).
+  - **The ride list, sent to the orchestration session at about 15:45.** One server on 5193 from `claude/quick-lean` (launch entry
+    `breakline-quick-lean-5193`), started only on his direct word in this session, carries every address:
+    1. the faster reverse turn: his address + `&deckHollow=dry&reverseDip=sink-pace-compress` (first);
+    2. the dry legs: his address + `&deckHollow=dry`;
+    3. new, for feel: the quicker lean-in on the braced legs, his address + `&entryPace=pace-compress`. Not together with ride 1;
+    4. optional: his address + `&turnDip=on`.
+  - **Checked and dropped before any build:** a lean pace scaled by speed. U3's sooner Medium falls started fast (4 of 7 at
+    8.4–8.6 m/s), so such a pace would have pushed them harder (`<scratch>/38v-review/onset_speed.py`).
+  - **3.8w** (`claude/exit-swing`, brief `ad783c36`; Opus at high effort; a read round with no switch):
+    - What drives the board's harder swing back after a faster turn's release: the rider's logic or the water's physics?
+    - The board's yaw and roll ledgers by source, the rider's commands, the state at the release, and the dry legs' flip on
+      `big:s3:w6:compress:left`.
+    - At most 2 game processes.
+  - **How the Surfer Moves version 48** (`3c144f43`, published).
 - **Status, 2026-12-03, about 13:59 UTC (the surfer track): 3.8u reviewed; How the Surfer Moves version 47.**
   - **3.8u** (`claude/entry-pace` `6dcc9301`; my review is README §15, `bd8a5bcb`): no arm passes.
     - My readers reproduce the benches and the full reports against the braced baseline:
