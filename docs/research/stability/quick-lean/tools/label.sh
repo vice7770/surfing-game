@@ -6,7 +6,7 @@
 S=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad
 A=$S/38v
 B='&cueLater=on&plantFloor=6&flows=three&legTwist=braced'
-extra_of() { case $1 in Ad) echo "$B&deckHollow=dry";; Pd) echo "$B&deckHollow=dry&entryPace=pace-compress";; Rd) echo "$B&deckHollow=dry&reverseDip=sink-pace-compress";; PRd) echo "$B&deckHollow=dry&entryPace=pace-compress&reverseDip=sink-pace-compress";; P) echo "$B&entryPace=pace-compress";; esac }
+extra_of() { case $1 in Ad) echo "$B&deckHollow=dry";; Pd) echo "$B&deckHollow=dry&entryPace=pace-compress";; Rd) echo "$B&deckHollow=dry&reverseDip=sink-pace-compress";; PRd) echo "$B&deckHollow=dry&entryPace=pace-compress&reverseDip=sink-pace-compress";; P) echo "$B&entryPace=pace-compress";; A0) echo "$B";; esac }
 setopt nullglob
 cd $A
 mkdir -p out

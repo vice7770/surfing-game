@@ -47,5 +47,11 @@ r|b1/Pd=&deckHollow=dry&entryPace=pace-compress@1,5;b1/PRd=&deckHollow=dry&entry
 r|b1/Pd=&deckHollow=dry&entryPace=pace-compress@1,5;b1/PRd=&deckHollow=dry&entryPace=pace-compress&reverseDip=sink-pace-compress@1,5;b2/Pd=&deckHollow=dry&entryPace=pace-compress@2,6;b2/PRd=&deckHollow=dry&entryPace=pace-compress&reverseDip=sink-pace-compress@2,6|5|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,compress:left,twin|||
 r|b1/Ad=&deckHollow=dry@1,5;b1/Rd=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Ad=&deckHollow=dry@2,6;b2/Rd=&deckHollow=dry&reverseDip=sink-pace-compress@2,6|4|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,compress:left,twin|||
 endgate
-# 7. PRd's full stability report (--mode full --jobs 2, started once 2 fit under both caps), against the braced baseline and 3.8j's dry report.
-cmd|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/full-PRd.log|cd /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/quick-lean/docs/research/stability/quick-lean/tools && zsh controls.sh full-PRd > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/full-PRd.log 2>&1
+# 7. (dropped by the coordinator's ruling, about 13:36 UTC: PRd's full report; Pd fails lines 1 and 3, so line 4 cannot change the verdict.)
+# 8. The coordinator's ruling (about 13:36 UTC; REGISTRATION.md §9), registered before any of these rows: P (braced + &entryPace=pace-compress)
+#    against A0 (braced) on held-out Big seeds 4-5, b1 and b2 single turns, both on the same water; then P's full report against the braced baseline.
+h|b1/A0=@1,5;b1/P=&entryPace=pace-compress@1,5|4|big||||
+h|b1/A0=@1,5;b1/P=&entryPace=pace-compress@1,5|5|big||||
+h|b2/A0=@2,6;b2/P=&entryPace=pace-compress@2,6|4|big||||
+h|b2/A0=@2,6;b2/P=&entryPace=pace-compress@2,6|5|big||||
+cmd|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/full-P.log|cd /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/quick-lean/docs/research/stability/quick-lean/tools && zsh controls.sh full-P > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/full-P.log 2>&1

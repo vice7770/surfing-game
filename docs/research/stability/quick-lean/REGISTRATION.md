@@ -153,3 +153,22 @@ by the gate. U2d (the sink + pace on dry) against A0d: 7 against 8, +0.12°, 3 l
 - **Q5:** Rule 5 on m8: Pd brings 3–6 sooner balance falls at ≥ 3 m/s (p 0.7), as U3 did (5).
 - **Q6:** The U3 read: most sooner falls classed "after the release" (p 0.6), because U3's entry on his way turned no further
   (−0.08°) yet fell sooner.
+
+## 9. The coordinator's ruling, about 13:36 UTC (registered by the builder at 13:35 UTC on the clock here, before any of its rows)
+
+*The coordinator's ruling, relayed to the builder after the b1 read (`feece43a`); the builder records it and adds nothing to
+it.*
+
+- **Held-out gate:** Pd misses rule 9's lines 1 and 3 on b1 (10 Compress balance falls against Ad's 8; two lasting rides lost),
+  so the gate file says `skip` and Pd's and PRd's held-out runs (§3.6) are dropped.
+- **PRd's full report is dropped.** Pd fails lines 1 and 3, so line 4 cannot change the verdict.
+- **Added: P on held-out Big seeds 4–5.** P (braced + `&entryPace=pace-compress`) against A0 (braced), b1 and b2 single
+  turns, both arms on the same water in one process per bench and seed (`jobs.txt` §8). P meets lines 1–3 on b1 seeds 1–3 by
+  composition (3.8u's U3 in Compress, A0 elsewhere: 7 against 9, +4.28°, none lost), which is the gate 3.8u registered for
+  its own held-out run. Read by lines 1–3 against A0, with line 1's bar scaled as §5 (a quarter of the Compress turns stood).
+- **Added: P's full stability report** (`--mode full --jobs 2`, `tools/controls.sh full-P`) against the braced baseline
+  (`baseline-full.json`), as P's line 4: no group with more balance falls; the report's own regressions listed.
+- **Kept as registered:** m8, the reversal bench and his way reversed (with the Ad and Rd reference controls), b2 and the
+  byte check.
+- **Caps:** at most 4 game processes; 6 once 3.8u's full reports end, never at 8 or more machine-wide.
+- **The README keeps Pd and P apart:** the dry legs flip the entry pace's result.
