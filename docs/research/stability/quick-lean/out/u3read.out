@@ -1,0 +1,52 @@
+== U3 against A0 in /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/ref/m8: the sooner balance falls on his way steered, the path to each (REGISTRATION.md §6)
+
+med:s2:w11:hisway:left: A0 balance 3.82 -> U3 balance 3.53 (vS 0.25 s before 5.331); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.42 -> 0.28 s; lowest reserve 0.36836 -> 0.33496
+   tS 1.25: H -3.0->-5.0  bank 4.0->8.1  line 0.2->-0.1  rail 2.1->4.6  pM 14.9->27.1  vS 8.26->8.27  res 0.592->0.608
+   tS 1.50: H -1.2->0.8  bank 11.1->18.2  line -5.5->13.8  rail 6.9->13.6  pM 29.1->47.1  vS 8.83->8.87  res 0.435->0.420
+   tS 2.00: H 12.0->19.0  bank 17.9->16.9  line 22.5->19.2  rail 15.4->15.1  pM 23.1->9.2  vS 7.84->7.57  res 0.459->0.495
+   tS 2.50: H 19.8->19.5  bank 1.9->0.0  line -20.6->-30.9  rail -1.2->-4.6  pM -14.6->24.5  vS 6.31->6.53  res 0.577->0.533
+
+med:s2:w11:hisway:right: A0 balance 4.13 -> U3 balance 3.68 (vS 0.25 s before 4.775); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.52 -> 0.27 s; lowest reserve 0.36838 -> 0.34651
+   tS 1.25: H -1.3->-3.4  bank 4.1->8.1  line -3.7->-5.3  rail 2.3->4.5  pM 9.6->22.2  vS 8.25->8.25  res 0.594->0.612
+   tS 1.50: H 0.1->1.9  bank 11.7->18.6  line 5.4->19.7  rail 8.2->14.5  pM 28.9->47.7  vS 8.83->8.88  res 0.432->0.421
+   tS 2.00: H 13.7->18.9  bank 17.5->14.7  line 21.3->11.8  rail 15.0->11.8  pM 20.6->13.8  vS 7.82->7.53  res 0.471->0.513
+   tS 2.50: H 20.8->18.0  bank 2.1->1.8  line -19.0->-30.3  rail -1.1->-1.6  pM -12.2->17.4  vS 6.39->6.69  res 0.577->0.519
+
+med:s2:w2:hisway:left: A0 balance 4.55 -> U3 balance 4.20 (vS 0.25 s before 2.186); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.42 -> 0.35 s; lowest reserve 0.34764 -> 0.34764
+   tS 1.25: H -2.3->-4.5  bank 3.4->7.2  line -10.7->-15.4  rail 1.7->3.6  pM 13.3->28.4  vS 7.86->7.87  res 0.602->0.587
+   tS 1.50: H -0.3->1.7  bank 8.8->15.2  line -1.9->17.4  rail 7.2->13.8  pM 15.0->24.9  vS 8.56->8.57  res 0.461->0.448
+   tS 2.00: H 8.4->12.7  bank 13.4->12.4  line 12.9->8.7  rail 10.5->10.7  pM 24.7->13.5  vS 7.93->7.61  res 0.488->0.541
+   tS 2.50: H 11.4->7.0  bank 1.3->4.4  line -13.9->-17.8  rail -1.9->5.8  pM 17.8->-5.9  vS 3.50->3.41  res 0.565->0.562
+
+med:s2:w2:hisway:right: A0 balance 4.38 -> U3 balance 3.78 (vS 0.25 s before 5.606); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.38 -> 0.32 s; lowest reserve 0.34764 -> 0.34764
+   tS 1.25: H -2.4->-4.6  bank 4.3->8.1  line -3.2->-7.7  rail 2.0->3.9  pM 15.7->30.5  vS 7.87->7.89  res 0.599->0.596
+   tS 1.50: H 0.2->2.2  bank 10.1->16.5  line -3.8->15.7  rail 6.0->12.9  pM 20.5->29.0  vS 8.56->8.58  res 0.464->0.450
+   tS 2.00: H 12.0->16.5  bank 16.0->14.8  line 22.4->11.2  rail 12.2->11.1  pM 28.1->16.6  vS 8.00->7.69  res 0.480->0.536
+   tS 2.50: H 19.5->16.1  bank 2.0->2.8  line -12.1->-33.5  rail -3.0->0.4  pM 24.0->9.3  vS 7.25->7.21  res 0.537->0.514
+
+med:s3:w12:hisway:left: A0 balance 5.67 -> U3 balance 5.02 (vS 0.25 s before 3.153); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.47 -> 0.48 s; lowest reserve 0.3944 -> 0.39442
+   tS 1.25: H -0.2->-1.8  bank 5.3->8.4  line -0.5->1.5  rail 3.4->4.6  pM 15.1->32.7  vS 5.54->5.58  res 0.603->0.605
+   tS 1.50: H -0.2->0.9  bank 11.1->14.1  line 5.7->7.8  rail 8.0->11.0  pM 23.5->30.8  vS 6.12->6.17  res 0.532->0.513
+   tS 2.00: H 14.6->16.4  bank 18.6->18.1  line 17.4->15.2  rail 20.6->20.1  pM 5.3->5.9  vS 4.73->4.68  res 0.411->0.422
+   tS 2.50: H 17.4->18.5  bank 1.7->2.1  line -3.8->-2.7  rail 0.6->1.6  pM -21.0->-17.8  vS 2.32->2.29  res 0.519->0.517
+
+med:s3:w12:hisway:right: A0 balance 5.18 -> U3 balance 4.93 (vS 0.25 s before 2.455); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.38 -> 0.37 s; lowest reserve 0.39369 -> 0.3821
+   tS 1.25: H -3.5->-4.9  bank 1.8->5.0  line -2.9->0.2  rail -0.8->0.8  pM 14.1->28.4  vS 5.50->5.50  res 0.603->0.602
+   tS 1.50: H -2.6->-1.6  bank 11.2->14.9  line 7.4->10.3  rail 7.7->11.6  pM 21.8->26.6  vS 6.04->6.07  res 0.546->0.536
+   tS 2.00: H 15.3->18.6  bank 18.3->17.7  line 17.6->14.5  rail 19.9->18.9  pM -3.1->0.1  vS 4.87->4.84  res 0.393->0.402
+   tS 2.50: H 16.6->18.2  bank 1.8->2.6  line -3.3->-2.6  rail 1.3->2.9  pM -19.0->-9.9  vS 3.17->3.31  res 0.524->0.528
+
+med:s3:w6:hisway:right: A0 balance 5.48 -> U3 balance 4.77 (vS 0.25 s before 3.911); RELEASE
+   ahead of the pull over tS 1.0-2.0: 0.50 -> 0.40 s; lowest reserve 0.39526 -> 0.3465
+   tS 1.25: H -3.5->-5.0  bank 0.7->3.4  line -2.2->-1.6  rail 0.4->1.3  pM 14.8->29.6  vS 5.49->5.47  res 0.523->0.528
+   tS 1.50: H -5.6->-4.7  bank 8.8->12.0  line 4.4->7.3  rail 6.0->9.6  pM 23.2->23.9  vS 6.30->6.30  res 0.561->0.568
+   tS 2.00: H 15.6->20.9  bank 12.6->11.4  line 42.1->40.3  rail 23.7->23.1  pM -48.1->-46.4  vS 7.30->7.08  res 0.442->0.457
+   tS 2.50: H 32.7->32.6  bank 4.6->-3.5  line -4.2->-21.9  rail 15.8->10.3  pM -1.5->-8.6  vS 7.18->7.12  res 0.353->0.409
+
+classes: {'ENTRY': 0, 'RELEASE': 7}

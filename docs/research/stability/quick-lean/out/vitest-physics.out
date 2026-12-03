@@ -1,0 +1,10 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/quick-lean
+
+
+ Test Files  10 passed (10)
+      Tests  390 passed | 8 expected fail (398)
+   Start at  12:44:20
+   Duration  45.67s (tests 90%, transform 8%, import 3%)
+
+exit 0
