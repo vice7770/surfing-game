@@ -1,0 +1,7 @@
+06:21:30 start s1 big variants='b2/dry-w1=&deckHollow=dry@2,6,2;b1/dry-w1=&deckHollow=dry@1,5,2' env='' pid 96390 (mine 4, machine 4)
+06:33:38 start s2 big variants='b2/dry-w1=&deckHollow=dry@2,6,2;b1/dry-w1=&deckHollow=dry@1,5,2' env='' pid 99414 (mine 4, machine 4)
+06:37:03 end b2/dry-w1=&deckHollow=dry@2,6,2;b1/dry-w1=&deckHollow=dry@1,5,2 s1 exit 0
+06:37:03 start s3 big variants='b2/dry-w1=&deckHollow=dry@2,6,2;b1/dry-w1=&deckHollow=dry@1,5,2' env='' pid 427 (mine 4, machine 4)
+06:51:06 end b2/dry-w1=&deckHollow=dry@2,6,2;b1/dry-w1=&deckHollow=dry@1,5,2 s2 exit 0
+06:54:16 end b2/dry-w1=&deckHollow=dry@2,6,2;b1/dry-w1=&deckHollow=dry@1,5,2 s3 exit 0
+06:54:26 all done

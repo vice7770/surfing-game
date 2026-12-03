@@ -1,0 +1,6 @@
+== A1 control b1
+all: rows 51130, equal 51130, missing 0, fired rows 0
+all: rows 19499, equal 19499, missing 0, fired rows 0
+== A1 control b2
+all: rows 44190, equal 44190, missing 0, fired rows 0
+all: rows 17491, equal 17491, missing 0, fired rows 0
