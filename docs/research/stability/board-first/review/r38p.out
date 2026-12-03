@@ -1,0 +1,16 @@
+b1 braced(3.8o)  : Compress reversal rides 36, balance falls 21, lasting 15
+b1 braced        : Compress reversal rides 12, balance falls 10, lasting 2 | new-way H at +0.5 +0.0 (n 4; 0 up) | new-way H at +1.0 +0.0 (n 4; 0 up)
+b1 dry-feet      : Compress reversal rides 36, balance falls 32, lasting 3 | new-way H at +0.5 -1.0 (n 9; 2 up) | new-way H at +1.0 -0.9 (n 7; 2 up)
+b1 dry-hips      : Compress reversal rides 36, balance falls 27, lasting 9 | new-way H at +0.5 -4.8 (n 21; 2 up) | new-way H at +1.0 -5.4 (n 18; 3 up)
+b1 dry-pace      : Compress reversal rides 36, balance falls 32, lasting 4 | new-way H at +0.5 -2.5 (n 9; 1 up) | new-way H at +1.0 +10.3 (n 6; 5 up)
+b1 feet          : Compress reversal rides 36, balance falls 32, lasting 4 | new-way H at +0.5 -1.1 (n 9; 0 up) | new-way H at +1.0 -1.6 (n 7; 0 up)
+b1 hips          : Compress reversal rides 36, balance falls 25, lasting 11 | new-way H at +0.5 -5.1 (n 22; 2 up) | new-way H at +1.0 -2.7 (n 18; 3 up)
+b1 pace          : Compress reversal rides 36, balance falls 34, lasting 2 | new-way H at +0.5 -4.9 (n 9; 0 up) | new-way H at +1.0 +19.7 (n 6; 6 up)
+b2 braced(3.8o)  : Compress reversal rides 36, balance falls 33, lasting 3
+b2 braced        : Compress reversal rides 12, balance falls 12, lasting 0 | new-way H at +0.5 -0.0 (n 3; 0 up) | new-way H at +1.0 +0.0 (n 2; 0 up)
+b2 dry-feet      : Compress reversal rides 36, balance falls 36, lasting 0 | new-way H at +0.5 -5.9 (n 2; 0 up) | new-way H at +1.0 -5.6 (n 2; 1 up)
+b2 dry-hips      : Compress reversal rides 36, balance falls 34, lasting 2 | new-way H at +0.5 -5.4 (n 12; 2 up) | new-way H at +1.0 -7.2 (n 9; 3 up)
+b2 dry-pace      : Compress reversal rides 36, balance falls 36, lasting 0 | new-way H at +0.5 -8.6 (n 2; 0 up) | new-way H at +1.0 +12.1 (n 2; 1 up)
+b2 feet          : Compress reversal rides 36, balance falls 36, lasting 0 | new-way H at +0.5 -1.0 (n 5; 1 up) | new-way H at +1.0 -0.6 (n 3; 1 up)
+b2 hips          : Compress reversal rides 36, balance falls 34, lasting 2 | new-way H at +0.5 -4.7 (n 13; 2 up) | new-way H at +1.0 -0.9 (n 10; 2 up)
+b2 pace          : Compress reversal rides 36, balance falls 36, lasting 0 | new-way H at +0.5 -2.0 (n 6; 1 up) | new-way H at +1.0 +3.3 (n 2; 1 up)

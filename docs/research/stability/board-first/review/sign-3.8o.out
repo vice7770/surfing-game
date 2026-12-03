@@ -1,0 +1,3 @@
+Compress reversal rides, b2 braced: frames 7003; Pearson r(kSent[1], jTw) = -0.370; same-sign share 0.32
+  compress:rev around the reversal (tS 2.75-3.25): median kSent[1] +20.93, median jTw +0.0145 (n 211)
+  compress:revR around the reversal (tS 2.75-3.25): median kSent[1] -22.50, median jTw +0.0017 (n 270)

@@ -4,7 +4,7 @@
 `f62bb603`. Brief: `BRIEF.md` (`525646bb`) and the coordinator's note of about 02:00 UTC. Registration: `REGISTRATION.md`,
 pushed at 02:12 UTC (`a937cb5d`), before any Canyon row. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** done, 04:35 UTC. Measured. Nothing passes; nothing is served; the switch stays off by default and
+> **Status:** done, 04:35 UTC. **Reviewed** by the coordinator (§15): reproduced; accepted. Measured. Nothing passes; nothing is served; the switch stays off by default and
 > pinned off online. Rule 9 by identity on the standard benches: b1, b2 and m8 row for row as 3.8l's braced rows, and the quick report 26 of 26 identical to the braced baseline with the switch off and with each arm. Controls all met (§7).
 
 ## 0. The answer
@@ -323,3 +323,54 @@ all toward the old side.
   `runs/std/b1|b2|m8/pace/`, `bin/` (bundles, `built.txt`), `rep/` (the report's bundles and runs), `byte/`, `explore/`
   (the flat-water rides before the registration), `logs/`, `queue.log`, `out/`.
 
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 04:38 UTC. My own readers on the raw rows (`<scratch>/38p/`,
+`<scratch>/38o/`), with their outputs in `review/`. I started no game process.*
+
+### 15.1 Reproduced
+
+- **The sign** (`review/sign-3.8o.out`):
+  - The code sets the hips' active torque to the controller's command negated (`this.heldTwist = -u[1]`,
+    `AttachedRider.ts:4740`).
+  - On 3.8o's braced Compress reversal rides (b2, 7,003 frames), the command `kSent[1]` and the joint's torque on the board
+    `jTw` correlate at r = −0.37 and share a sign on only 32 % of frames.
+  - Around the reversal (tS 2.75–3.25) the command reads +20.9 N·m on the left-first rides, so its active torque pushes the
+    board the new way. The joint's total torque (with the twist spring) does not.
+  - So §1's correction of my 3.8o review holds; I record it there.
+- **Compress reversal rides, my count** (`review/r38p.out`; balance falls within the hold, of 36; the new-way heading paired with
+  3.8o's braced rows):
+
+  | bench | arm | balance falls | lasting | new-way heading at +0.5 s | at +1.0 s |
+  | --- | --- | --- | --- | --- | --- |
+  | b1 | braced | 21 | 15 | — | — |
+  | b1 | hips | 25 | 11 | −5.1° (22 pairs; 2 up) | −2.7° (18; 3 up) |
+  | b1 | feet | 32 | 4 | −1.1° (9) | −1.6° (7) |
+  | b1 | pace | 34 | 2 | −4.9° (9) | +19.7° (6; 6 up) |
+  | b2 | braced | 33 | 3 | — | — |
+  | b2 | hips | 34 | 2 | −4.7° (13) | −0.9° (10) |
+
+  - These agree with §3's lasting counts, 15 → 11, 4 and 2, and with its +1.0 s figures. My fall counts cover the whole hold,
+    §3's a narrower window, and both rise.
+  - The dry arms show the same picture.
+
+### 15.2 Not re-run by me
+
+- The ledgers of §4, the fall sides of §5, the controls of §7, and the identity of the standard benches in §8. These are the
+  builder's.
+
+### 15.3 Readings of my own
+
+1. **The board cannot lead while the old turn holds his lean.** That is the round's answer, and the dynamics agree: pushing the
+   board's yaw the new way first leans his body further into the old turn, and that lean turns the board back.
+2. **The footage points at the body, not the board.** In V10 the top turn happens under a body folded low over the deck. In
+   video read 31 the turns change during the tall beat, between the lows. So the reversal needs the body to leave its lean
+   quickly, unloaded. A quick sink (unloading downward) or a rise (unloading upward) are the two candidates. Rule 12 keeps him
+   low, so the sink comes first.
+
+### 15.4 Verdict
+
+- **I accept the builder's verdict:** no arm passes, and nothing is served. The switch stays unmerged and off by default.
+- **Next (3.8r, under rule 8 and his "dont wait for my feedback"):** the reversal through the body. At the stick's reversal, a
+  quick sink unloads the board and lowers his centre of mass, with the lean's pace doubled for the reversal. An up-unloading
+  variant runs beside it as a diagnostic, because of rule 12.
