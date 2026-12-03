@@ -1,0 +1,9 @@
+# 3.8o: the reversal benches, Canyon Big seeds 1-3; per seed one process for the 2 s turn (b2: TURN_FOR 2, hold 6) and one
+# for the 1 s turn (b1: TURN_FOR 1, hold 5), each braced and dry. Scripts: tools/queue.py SCRIPTS. Folders runs/<bench>/<arm>/.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|b2/braced=@2,6;b2/dry=&deckHollow=dry@2,6|1|big||||
+.|b2/braced=@2,6;b2/dry=&deckHollow=dry@2,6|2|big||||
+.|b2/braced=@2,6;b2/dry=&deckHollow=dry@2,6|3|big||||
+.|b1/braced=@1,5;b1/dry=&deckHollow=dry@1,5|1|big||||
+.|b1/braced=@1,5;b1/dry=&deckHollow=dry@1,5|2|big||||
+.|b1/braced=@1,5;b1/dry=&deckHollow=dry@1,5|3|big||||
