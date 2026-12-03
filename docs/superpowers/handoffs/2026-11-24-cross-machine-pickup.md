@@ -55,6 +55,20 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 16:59 UTC (the surfer track): 3.8x reviewed (STOP); 3.8y dispatched (where the surfer stands in a deep
+  turn).**
+  - **3.8x** (`claude/rail-pull` `915bbd64`; my review is README §12, `08f86a45`): the support's direction is not the cause.
+    - It holds none of the 8 low or lost deep cells (G +0.01 to +0.09). Nothing was built.
+    - At 6 m/s on a 40–45° rail the board holds a real cutback's pull (G 0.97–1.09, a 39–48° lean) only with the point rider at
+      −0.15 m. It is lost at −0.30 m (the registered place), and lost again at 0.00 m.
+    - The pull sags to G 0.40–0.65 about 0.5 s after a deep rail is set.
+  - **How the Surfer Moves version 50** (`9c0d2b8b`); consult log.
+  - **3.8y** (`claude/rider-place`, brief `e4fc6851`; Opus at high effort; probes only):
+    - the game's surfer's load on the lab's axis in deep Compress turns and at the after-turn falls;
+    - the band at 0.05 m steps;
+    - in or out of the band, and what sets his place;
+    - the pull's sag on the bench.
+  - **The ride list is unchanged** (sent about 15:45). Nothing is served.
 - **Status, 2026-12-03, about 16:29 UTC (the surfer track): the advisor's answer; 3.8x dispatched (the turn's pull on a deep rail).**
   - **The water-physics advisor** (consult log `49071a59`):
     - the fins' swing back after the release is physical;
