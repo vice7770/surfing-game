@@ -5,6 +5,13 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-03, about 00:01 UTC (the surfer track): 3.8n paused while he plays.**
+  - **His words (about 23:59 UTC):** "the game is too slow there must be a bunch of proccess runing the game is very slow".
+  - **What ran:** four of 3.8n's report rides at about 100 % CPU each; the machine's load was about 9.5 on 14 cores.
+  - **Paused, not killed** (SIGSTOP, 00:00–00:01 UTC): the rides 63469, 65003, 68803 and 69067, and the report drivers 63466
+    and 65002. The builder was told to start nothing until "resume". I resume them (SIGCONT) when he says so, or when he
+    stops playing. They continue where they stopped, and the physics is unchanged (the sea's fixed clock).
+  - **Still served:** 5194 (the grippier board) and 5193 (the dry legs). My YouTube tab in the browser pane is closed.
 - **Status, 2026-12-02, about 23:53 UTC (the surfer track): the grippier board served for his feel ride.**
   - **His word (about 23:52 UTC):** "Yes, serve it", to "Want to ride the grippier board for feel?". It is 3.8m's A1, which
     does not pass rule 9, so it is for feel only.
