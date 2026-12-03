@@ -1,0 +1,10 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/reverse-deep
+
+
+ Test Files  8 passed (8)
+      Tests  373 passed | 8 expected fail (381)
+   Start at  08:54:59
+   Duration  43.26s (tests 91%, transform 7%, import 2%)
+
+exit 0

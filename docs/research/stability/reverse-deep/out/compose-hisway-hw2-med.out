@@ -1,0 +1,8 @@
+run 38t/runs/w/hw2/Cd
+V2 38s/runs/w/hw2/V2d
+base 38s/runs/w/hw2/A0d
+seeds [1, 2, 3] med
+script vs reference              rides     rows    equal missing  o rows gate acted  o rows rv.n>0
+hisway:rev vs v2                    13    11658    11658       0                415            422
+hisway:revR vs v2                   13    11863    11863       0                443            443
+all: rows 23521, equal 23521, missing 0, differ 0

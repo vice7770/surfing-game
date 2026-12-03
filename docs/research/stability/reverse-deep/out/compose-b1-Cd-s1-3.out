@@ -1,0 +1,13 @@
+run 38t/runs/r/b1/Cd
+V2 38r/runs/b1/dry-sink-pace
+base 38o/runs/b1/dry
+seeds [1, 2, 3] big
+script vs reference              rides     rows    equal missing  o rows gate acted  o rows rv.n>0
+compress:left vs base               18    19499    19499       0                  0              0
+compress:rev vs v2                  18    20063    20063       0                918           1973
+compress:revR vs v2                 18    19450    19450       0                923           1840
+crouch:rev vs base                  18    18141    18141       0                  0           1568
+crouch:revR vs base                 18    19600    19600       0                  0           1855
+none:rev vs base                    18    19664    19664       0                  0           1891
+none:revR vs base                   18    17853    17853       0                  0           1528
+all: rows 134270, equal 134270, missing 0, differ 0

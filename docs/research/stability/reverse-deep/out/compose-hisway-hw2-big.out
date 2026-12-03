@@ -1,0 +1,8 @@
+run 38t/runs/w/hw2/Cd
+V2 38s/runs/w/hw2/V2d
+base 38s/runs/w/hw2/A0d
+seeds [1, 2, 3] big
+script vs reference              rides     rows    equal missing  o rows gate acted  o rows rv.n>0
+hisway:rev vs v2                    18    17198    17198       0                591            757
+hisway:revR vs v2                   18    19588    19588       0                774           1191
+all: rows 36786, equal 36786, missing 0, differ 0
