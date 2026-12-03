@@ -7,8 +7,8 @@ S=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6f
 A=$S/38u
 W=/Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/entry-pace
 B='&cueLater=on&plantFloor=6&legTwist=braced'
-all() { ps ax -o command | grep -E "^node .*max-old-space-size" | grep -v grep | wc -l | tr -d ' ' }
-mine() { ps ax -o command | grep -E "^node .*max-old-space-size" | grep -v grep | grep -c '/38u/' | tr -d ' ' }
+all() { ps ax -o command | grep -E "(^|/)node .*max-old-space-size" | grep -v grep | wc -l | tr -d ' ' }
+mine() { ps ax -o command | grep -E "(^|/)node .*max-old-space-size" | grep -v grep | grep -c '/38u/' | tr -d ' ' }
 cap() { [ -f $A/caps ] && cut -d' ' -f1 $A/caps || echo 4 }
 room() { until [ $(( $(mine) + $1 )) -le $(cap) ] && [ $(( $(all) + $1 )) -le 7 ]; do sleep 20; done }
 JOBS=${JOBS:-2}

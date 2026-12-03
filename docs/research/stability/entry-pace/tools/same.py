@@ -2,11 +2,12 @@
 for field.
 
 usage: [SEEDS=1,2,3] [GROUP=big] python3 -I same.py <run dir> <reference dir> [--scripts a,b] [--stances none,crouch]
-       [--before 1.0] [--kinds f,o,w,b,r]
+       [--before 1.0] [--kinds f,o,w,b,r] [--ignore dC]
 
 Every row of the run of the kinds asked (default f, o, w, b, r; r only where the reference has r rows) is matched to the
 reference's row of the same kind, script, wave and tS and compared on every field but the `o` row's `ep`, `bf` and `rv`
-(read-outs absent on a rider without their switch). `--before T`: only rows with tS < T. `--scripts`: only these scripts;
+(read-outs absent on a rider without their switch), and any `--ignore` fields (the port control: 3.8q's E2 wrote its
+sink's clock into the `o` row's `dC`, the read-out of 3.8n's `dipClock`; this round's sink keeps its own clock, so `dC` is −1). `--before T`: only rows with tS < T. `--scripts`: only these scripts;
 `--stances`: only scripts of these stances. Prints the rows compared, equal, differing (the first five), missing.
 """
 import json
@@ -15,8 +16,8 @@ import sys
 
 SEEDS = [int(s) for s in os.environ.get('SEEDS', '1,2,3').split(',')]
 GROUP = os.environ.get('GROUP', 'big')
-IGNORE = {'ep', 'bf', 'rv'}
 args = sys.argv[1:]
+IGNORE = {'ep', 'bf', 'rv'} | (set(args[args.index('--ignore') + 1].split(',')) if '--ignore' in args else set())
 run_dir, ref_dir = args[0], args[1]
 
 

@@ -1,0 +1,16 @@
+runs/b1/E2ctl against ../38q/runs/b1/E2 (seeds [1], kinds ('f', 'o', 'w', 'b'), before inf, scripts all, stances all): 42906 rows, 41148 equal, 1758 differ, 0 missing in the reference
+  s1 ('o', 'none:left', 5, 1.0167): ['dC']
+  s1 ('o', 'none:right', 5, 1.0167): ['dC']
+  s1 ('o', 'compress:left', 5, 1.0167): ['dC']
+  s1 ('o', 'compress:right', 5, 1.0167): ['dC']
+  s1 ('o', 'none:left', 5, 1.0333): ['dC']
+runs/b2/A0 against ../38n/runs/b2/braced (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 138578 rows, 138578 equal, 0 differ, 0 missing in the reference
+runs/b2/U1 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'none:straight', 'twin'], stances all): 107338 rows, 107338 equal, 0 differ, 0 missing in the reference
+runs/b2/U1 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/U2 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'none:straight', 'twin'], stances all): 107338 rows, 107338 equal, 0 differ, 0 missing in the reference
+runs/b2/U2 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/U3 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'none:straight', 'twin'], stances all): 107338 rows, 107338 equal, 0 differ, 0 missing in the reference
+runs/b2/U3 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/U2 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances ['none']): 55248 rows, 55248 equal, 0 differ, 0 missing in the reference
+runs/b2/U2d against runs/b2/A0d (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances ['crouch', 'none', 'twin']): 117005 rows, 117005 equal, 0 differ, 0 missing in the reference
+runs/b1/E2ctl against ../38q/runs/b1/E2 (seeds [1], kinds ('f', 'o', 'w', 'b'), before inf, scripts all, stances all): 42906 rows, 42906 equal, 0 differ, 0 missing in the reference
