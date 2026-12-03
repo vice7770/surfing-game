@@ -49,8 +49,9 @@ One switch, `?turnDip=…`, off by default, pinned off online (`main.ts`; `turnD
 
 ## 2. The benches as run (M)
 
-- **The pause:** at 00:00–00:01 UTC on 2026-12-03 the coordinator paused this round's game processes (SIGSTOP) while Vicente
-  played, the full reports' rides among them. Physics steps on the sea's fixed clock, so a pause changes no row, only the
+- **The pause:** from 00:00–00:01 to 00:32 UTC on 2026-12-03 the coordinator paused this round's game processes (SIGSTOP, then
+  SIGCONT) while Vicente played: the full reports' rides and drivers. Every wall-clock time or duration of the full
+  reports below includes about 31 minutes of that pause. Physics steps on the sea's fixed clock, so a pause changes no row, only the
   wall-clock times in the logs.
 
 - **Probe:** 3.8l's `pitch-probe.ts`, unchanged, bundled from `cd6d089c` (`<scratch>/38n/bin/dip-probe.mjs`). One process per
@@ -174,7 +175,40 @@ Window means per ride, paired with braced (median of the difference; up/down), C
 
 ## 7. The full reports (line 4) and the regressions
 
-(PENDING)
+*`npm run report:stability`'s bundles from `cd6d089c` (`<scratch>/38n/rep/`), `--mode full`, the baseline's build
+(`&cueLater=on&plantFloor=6&legTwist=braced`) plus the arm's switch; read against `baseline-full.json` (braced, `d5331fba`)
+with 3.8l's `lines.py` and 3.8k's `regs.py` (copied to `tools/`).*
+
+**D2 (`sink`)** (`out/report-full-D2.md`, `out/full-D2-lines.out`, `out/full-D2-regs.out`; 23:41–00:57 UTC, 75.2 min of wall
+time including the 31-minute pause, 3 jobs):
+
+| group | balance falls (D2 / baseline) | wave | whitewater | lasting |
+| --- | --- | --- | --- | --- |
+| big | 48 / 52 | 54 / 54 | 3 / 3 | 57 / 53 |
+| med | 16 / 16 | 14 / 14 | 3 / 3 | 6 / 6 |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+- **Line 4 met** (no group more balance falls). **Line 3 missed:** the same four Big rides the bench loses (the report's Big
+  rides fall as the bench's do). 8 Big rides falling in the baseline last with D2.
+- **The trigger in the report:** all 54 Snap rides and all 21 unsteered `hisway` rides equal the baseline in every field (75 of
+  75): the dip never fires in Snap or without the stick.
+- **The regressions, all explained** (18 report lines on 17 rides):
+  - **Big Compress, the §4 chain (8 rides):** three lost (`s1:w6:left` 4.78, `s1:w11:right` 4.92, `s3:w7:right` 2.25), one
+    sooner (`s2:w10:left` 2.53 against 3.77), four lowest reserves 0.10–0.31 lower on rides that last (`s1:w11:left`,
+    `s2:w6` left and right, `s3:w6:right`). In every one the course is 4–19° behind the baseline's at tS 2.5 (at 2.25 for `s3:w7`) (the
+    board rolls in late out of the tuck), and the low reserve or the fall comes as the rider turns late, after the release.
+  - **Big tall `s1:w9:left` (lost, 2.10):** the baseline's own ride reaches a reserve of 0 at tS 1.90 and survives; D2's
+    reaches 0 at 2.02 and falls. A borderline ride.
+  - **Medium tall turns, five rides 0.25–0.67 s sooner** (`s2:w11` left and right, `s2:w2:right`, `s3:w12:left`,
+    `s3:w6:right`): standing tall's dip at about 7 m/s; the course at tS 2.0 is from 4° ahead to 12° behind, the board slows to 2–4 m/s
+    after the release and the rider falls at 3.5–4.1 s against 3.75–4.77 s. The group's count is unchanged (16 / 16): the
+    same rides fall, sooner.
+  - **The test wave, three rides sooner** (`tw-catch:none:left` 3.40 against 3.82, `tw-catch:compress:right` 3.23 against
+    4.28, `tw-ride:compress:right` 2.62 against 4.82): the course at tS 2.0 is from 1° ahead to 19° behind, and the board turns
+    late (the same chain); the falls come 0.4–2.2 s sooner.
+
+(D1 and the switch-off full report: PENDING)
 
 ## 8. Controls
 

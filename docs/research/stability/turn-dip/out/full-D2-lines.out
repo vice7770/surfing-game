@@ -1,0 +1,27 @@
+== against baseline-full: 227 rides in the run, 227 in the reference, 227 in both
+  line 3 (lasting in the reference, falling in the run): 4 (balance 4)
+    big:s1:w11:compress:right: balance 4.92, lowest 0.0069 (reference lowest 0.3366)
+    big:s1:w6:compress:left: balance 4.78, lowest 0.0714 (reference lowest 0.0487)
+    big:s1:w9:none:left: balance 2.10, lowest 0 (reference lowest 0)
+    big:s3:w7:compress:right: balance 2.25, lowest 0.0582 (reference lowest 0.2643)
+  the other way (falling in the reference, lasting in the run): 8: big:s1:w5:compress:left, big:s1:w5:compress:right, big:s1:w6:none:left, big:s2:w10:compress:right, big:s3:w13:compress:right, big:s3:w13:none:left, big:s3:w6:compress:left, big:s3:w6:none:right
+  line 4, balance falls by group (run / reference), and every cause:
+    big      : balance  48 /  52 ok   | wave 54 / 54 | whitewater 3 / 3 | lasting 57 / 53
+    med      : balance  16 /  16 ok   | wave 14 / 14 | whitewater 3 / 3 | lasting 6 / 6
+    tw-catch : balance  11 /  11 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 2 / 2
+    tw-ride  : balance  13 /  13 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 0 / 0
+  regression lines (the report's rule): 17 rides; lasting-then-falling 4, balance 0.25 s sooner 9, lowest reserve 0.10 lower 6
+    sooner big:s2:w10:compress:left: balance 2.53 against balance 3.77
+    sooner med:s2:w11:none:left: balance 3.50 against balance 3.75
+    sooner med:s2:w11:none:right: balance 3.53 against balance 4.02
+    sooner med:s2:w2:none:right: balance 3.80 against balance 4.47
+    sooner med:s3:w12:none:left: balance 3.98 against balance 4.28
+    sooner med:s3:w6:none:right: balance 4.13 against balance 4.77
+    sooner tw-catch:compress:right: balance 3.23 against balance 4.28
+    sooner tw-catch:none:left: balance 3.40 against balance 3.82
+    sooner tw-ride:compress:right: balance 2.62 against balance 4.82
+    lower big:s1:w11:compress:left: 0.0262 against 0.3366 (lasts; reference lasts)
+    lower big:s2:w6:compress:left: 0.1434 against 0.3647 (lasts; reference lasts)
+    lower big:s2:w6:compress:right: 0.144 against 0.3647 (lasts; reference lasts)
+    lower big:s3:w6:compress:right: 0.2366 against 0.3948 (lasts; reference lasts)
+  ride lines identical in every field: 129 of 227

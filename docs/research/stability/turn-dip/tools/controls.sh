@@ -8,7 +8,9 @@ W=/Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/turn-dip
 B='&cueLater=on&plantFloor=6&legTwist=braced'
 all() { ps ax -o command | grep -E "node .*max-old-space-size" | grep -v grep | wc -l | tr -d ' ' }
 mine() { ps ax -o command | grep -E "node .*max-old-space-size" | grep -v grep | grep -c '/38n/' | tr -d ' ' }
-room() { until [ $(( $(mine) + $1 )) -le 4 ] && [ $(( $(all) + $1 )) -le 7 ]; do sleep 20; done }
+surfer() { ps ax -o command | grep -E "node .*max-old-space-size" | grep -v grep | grep -cE '/scratchpad/38[no]/' | tr -d ' ' }
+# The coordinator's caps (2026-12-03, about 00:40 UTC): mine at most 4; the surfer track (38n and 38o) at most 6; machine-wide at most 7 (stricter than its 8).
+room() { until [ $(( $(mine) + $1 )) -le 4 ] && [ $(( $(surfer) + $1 )) -le 6 ] && [ $(( $(all) + $1 )) -le 7 ]; do sleep 20; done }
 JOBS=${JOBS:-2}
 for step in "$@"; do
   case $step in

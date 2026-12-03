@@ -1,0 +1,54 @@
+- big:s1:w6:compress:left: lasting ride lost
+    arm: balance 4.78; lowest 0.0714 (rows 0.071 at 4.70); 2.00: course   6.7 vW 10.03; 2.25: course   8.2 vW  8.90; 2.50: course  18.9 vW  9.22; at the last frame: lim margin vW 2.526
+    ref: lasts; lowest 0.0487 (rows 0.049 at 5.02); 2.00: course  10.4 vW 10.48; 2.25: course  19.3 vW  9.99; 2.50: course  32.4 vW  9.30; at the last frame: lim margin vW 3.281
+- big:s1:w9:none:left: lasting ride lost
+    arm: balance 2.10; lowest 0 (rows 0.000 at 2.02); 2.00: course  -3.2 vW 10.22; 2.25: off; 2.50: off; at the last frame: lim margin vW 9.518
+    ref: lasts; lowest 0 (rows 0.000 at 1.90); 2.00: course   8.7 vW 10.47; 2.25: course  11.9 vW 10.67; 2.50: course  16.2 vW 10.02; at the last frame: lim grip vW 2.406
+- big:s1:w11:compress:left: lowest reserve 0.026 against 0.337
+    arm: lasts; lowest 0.0262 (rows 0.026 at 5.00); 2.00: course   3.3 vW  9.51; 2.25: course  10.4 vW  8.32; 2.50: course  21.6 vW  8.53; at the last frame: lim margin vW 2.424
+    ref: lasts; lowest 0.3366 (rows 0.337 at 0.97); 2.00: course   9.6 vW  9.91; 2.25: course  17.7 vW  9.24; 2.50: course  25.7 vW  8.90; at the last frame: lim knee vW 2.989
+- big:s1:w11:compress:right: lasting ride lost
+    arm: balance 4.92; lowest 0.0069 (rows 0.007 at 4.90); 2.00: course   6.1 vW  9.47; 2.25: course  13.9 vW  7.91; 2.50: course  13.4 vW  8.60; at the last frame: lim margin vW 2.743
+    ref: lasts; lowest 0.3366 (rows 0.337 at 0.97); 2.00: course   9.6 vW  9.92; 2.25: course  17.9 vW  9.21; 2.50: course  26.1 vW  8.89; at the last frame: lim knee vW 1.834
+- big:s1:w11:compress:right: lowest reserve 0.007 against 0.337
+    arm: balance 4.92; lowest 0.0069 (rows 0.007 at 4.90); 2.00: course   6.1 vW  9.47; 2.25: course  13.9 vW  7.91; 2.50: course  13.4 vW  8.60; at the last frame: lim margin vW 2.743
+    ref: lasts; lowest 0.3366 (rows 0.337 at 0.97); 2.00: course   9.6 vW  9.92; 2.25: course  17.9 vW  9.21; 2.50: course  26.1 vW  8.89; at the last frame: lim knee vW 1.834
+- big:s2:w6:compress:left: lowest reserve 0.143 against 0.365
+    arm: lasts; lowest 0.1434 (rows 0.143 at 1.48); 2.00: course   3.0 vW 10.14; 2.25: course   7.8 vW  9.33; 2.50: course  19.6 vW  9.45; at the last frame: lim knee vW 3.049
+    ref: lasts; lowest 0.3647 (rows 0.365 at 0.17); 2.00: course   8.5 vW 10.56; 2.25: course  16.8 vW 10.21; 2.50: course  26.9 vW  9.68; at the last frame: lim knee vW 4.767
+- big:s2:w6:compress:right: lowest reserve 0.144 against 0.365
+    arm: lasts; lowest 0.144 (rows 0.144 at 1.50); 2.00: course   5.6 vW 10.14; 2.25: course  10.8 vW  8.86; 2.50: course  10.2 vW  9.45; at the last frame: lim knee vW 1.455
+    ref: lasts; lowest 0.3647 (rows 0.365 at 0.17); 2.00: course   7.4 vW 10.57; 2.25: course  16.7 vW 10.23; 2.50: course  26.3 vW  9.63; at the last frame: lim knee vW 4.778
+- big:s2:w10:compress:left: falls sooner, 2.53 against 3.77 s
+    arm: balance 2.53; lowest 0 (rows 0.000 at 2.48); 2.00: course   2.2 vW 11.35; 2.25: course  13.7 vW  7.95; 2.50: course  -8.6 vW 10.15; at the last frame: lim margin vW 10.047
+    ref: balance 3.77; lowest 0 (rows 0.000 at 2.23); 2.00: course   3.9 vW 11.82; 2.25: course  19.5 vW  8.66; 2.50: course  10.3 vW 10.39; at the last frame: lim margin vW 5.086
+- big:s3:w6:compress:right: lowest reserve 0.237 against 0.395
+    arm: lasts; lowest 0.2366 (rows 0.237 at 2.73); 2.00: course   4.9 vW  7.03; 2.25: course   4.8 vW  7.41; 2.50: course   2.4 vW  8.16; at the last frame: lim knee vW 8.948
+    ref: lasts; lowest 0.3948 (rows 0.395 at 0.18); 2.00: course   5.7 vW  7.01; 2.25: course  13.5 vW  7.29; 2.50: course  12.2 vW  7.92; at the last frame: lim knee vW 8.963
+- big:s3:w7:compress:right: lasting ride lost
+    arm: balance 2.25; lowest 0.0582 (rows 0.058 at 2.23); 2.00: course   9.1 vW  9.96; 2.25: course   0.8 vW 10.08; 2.50: off; at the last frame: lim margin vW 9.997
+    ref: lasts; lowest 0.2643 (rows 0.264 at 1.53); 2.00: course   5.6 vW 10.51; 2.25: course  11.0 vW 10.35; 2.50: course  10.9 vW 10.99; at the last frame: lim knee vW 5.453
+- big:s3:w7:compress:right: lowest reserve 0.058 against 0.264
+    arm: balance 2.25; lowest 0.0582 (rows 0.058 at 2.23); 2.00: course   9.1 vW  9.96; 2.25: course   0.8 vW 10.08; 2.50: off; at the last frame: lim margin vW 9.997
+    ref: lasts; lowest 0.2643 (rows 0.264 at 1.53); 2.00: course   5.6 vW 10.51; 2.25: course  11.0 vW 10.35; 2.50: course  10.9 vW 10.99; at the last frame: lim knee vW 5.453
+- med:s2:w2:none:right: falls sooner, 3.80 against 4.47 s
+    arm: balance 3.80; lowest 0 (rows 0.000 at 2.57); 2.00: course  13.2 vW  7.27; 2.25: course  32.1 vW  7.44; 2.50: course  31.7 vW  3.94; at the last frame: lim margin vW 1.718
+    ref: balance 4.47; lowest 0 (rows 0.000 at 4.40); 2.00: course  21.3 vW  7.76; 2.25: course  28.9 vW  6.89; 2.50: course  25.6 vW  2.90; at the last frame: lim margin vW 2.153
+- med:s2:w11:none:right: falls sooner, 3.53 against 4.02 s
+    arm: balance 3.53; lowest 0 (rows 0.000 at 3.42); 2.00: course  12.5 vW  6.93; 2.25: course  32.9 vW  7.09; 2.50: course  38.5 vW  6.59; at the last frame: lim margin vW 3.551
+    ref: balance 4.02; lowest 0 (rows 0.000 at 3.88); 2.00: course  24.8 vW  7.58; 2.25: course  30.2 vW  6.31; 2.50: course  31.8 vW  5.07; at the last frame: lim margin vW 1.404
+- med:s3:w6:none:right: falls sooner, 4.13 against 4.77 s
+    arm: balance 4.13; lowest 0 (rows 0.000 at 3.88); 2.00: course  14.3 vW  7.58; 2.25: course  33.9 vW  6.79; 2.50: course  36.3 vW  5.14; at the last frame: lim margin vW 3.972
+    ref: balance 4.77; lowest 0 (rows 0.000 at 2.12); 2.00: course  15.7 vW  8.01; 2.25: course  35.6 vW  6.67; 2.50: course  23.1 vW  4.43; at the last frame: lim margin vW 2.219
+- med:s3:w12:none:left: falls sooner, 3.98 against 4.28 s
+    arm: balance 3.98; lowest 0 (rows 0.000 at 3.67); 2.00: course  18.6 vW  4.92; 2.25: course  22.9 vW  6.59; 2.50: course  22.6 vW  2.95; at the last frame: lim margin vW 2.702
+    ref: balance 4.28; lowest 0 (rows 0.000 at 4.13); 2.00: course  14.5 vW  5.38; 2.25: course  27.9 vW  7.91; 2.50: course  23.2 vW  3.29; at the last frame: lim margin vW 2.973
+- tw-catch:none:left: falls sooner, 3.40 against 3.82 s
+    arm: balance 3.40; lowest 0 (rows 0.000 at 3.25); 2.00: course   9.9 vW  6.44; 2.25: course  18.8 vW  6.90; 2.50: course  35.7 vW  6.69; at the last frame: lim margin vW 4.508
+    ref: balance 3.82; lowest 0 (rows 0.000 at 3.70); 2.00: course  28.5 vW  7.60; 2.25: course  33.1 vW  5.56; 2.50: course  33.5 vW  5.11; at the last frame: lim margin vW 2.859
+- tw-catch:compress:right: falls sooner, 3.23 against 4.28 s
+    arm: balance 3.23; lowest 0 (rows 0.000 at 3.20); 2.00: course   9.5 vW  6.62; 2.25: course  25.8 vW  6.91; 2.50: course  27.9 vW  5.70; at the last frame: lim margin vW 3.474
+    ref: balance 4.28; lowest 0 (rows 0.000 at 4.27); 2.00: course   8.5 vW  7.10; 2.25: course  15.9 vW  7.16; 2.50: course  29.1 vW  6.13; at the last frame: lim margin vW 1.094
+- tw-ride:compress:right: falls sooner, 2.62 against 4.82 s
+    arm: balance 2.62; lowest 0.0882 (rows 0.088 at 2.05); 2.00: course  14.3 vW  7.86; 2.25: course  34.5 vW  8.46; 2.50: course  66.7 vW  6.77; at the last frame: lim margin vW 3.198
+    ref: balance 4.82; lowest 0.0252 (rows 0.025 at 4.80); 2.00: course  30.3 vW  8.45; 2.25: course  43.7 vW  8.19; 2.50: course  38.9 vW  7.04; at the last frame: lim margin vW 1.594
