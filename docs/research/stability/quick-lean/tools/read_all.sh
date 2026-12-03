@@ -88,7 +88,11 @@ for part in ${@:-ctl-b1 b1}; do
       done
     done ;;
   h)  # The coordinator's ruling (REGISTRATION.md §9): P against A0 (braced) on held-out Big seeds 4-5, b1 and b2.
-    SEEDS="4 5" zsh $T/label.sh h/b1 h/b2 > $O/label-h.out 2>&1
+    {  # the report's job list holds seeds 1-3 only, so seeds 4-5 are labelled by ride.py's copy of its rule (label_py.py),
+       # checked first against the report's own labels on seeds 1-3 (702 rides)
+      for d in runs/b1/Pd runs/b2/Pd runs/b1/Ad ref/b1/A0 ref/b1/U3; do python3 -I $T/label_py.py $A/$d 1,2,3 --check; done
+      for b in b1 b2; do for v in A0 P; do python3 -I $T/label_py.py $A/runs/h/$b/$v 4,5; done; done
+    } > $O/label-h.out 2>&1
     {
       for b in b1 b2; do print "== C2: P h/$b = A0 before tS 1.0, seeds 4-5"; SEEDS=4,5 python3 -I $T/same.py $A/runs/h/$b/P $A/runs/h/$b/A0 --before 1.0
         print "== C4: P h/$b = A0 off Compress"; SEEDS=4,5 python3 -I $T/same.py $A/runs/h/$b/P $A/runs/h/$b/A0 --scripts none:left,none:right,none:straight,crouch:left,crouch:right,crouch:straight,compress:straight,twin; done
