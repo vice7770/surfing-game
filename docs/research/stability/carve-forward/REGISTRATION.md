@@ -139,4 +139,32 @@ at 8 or more machine-wide; the caps re-read from `<scratch>/38z/caps`. Jobs in `
 | P6 | FA changes the tall or crouched balance falls on b1 by 2 or more | 0.5 |
 | P7 | No arm changes the after-turn roll-over count on m8 by more than 2 | 0.6 |
 
-— Claude (*builder, surfer track*), 2026-12-03
+## 10. Amendment A: `f15-steer` (the coordinator's ruling, about 18:1x UTC; written 18:23 UTC)
+
+*The coordinator's ruling, relayed to me at about 18:21 UTC, after my one-line note of seed 1's gate read. Written after b1 and
+m8 seed 1 were read for the gate only (`ct.on` counts and the rail in the stick; no line, no fall count, no heading read), after
+b1 seeds 2–3 and m8 seeds 2–3 had run, and after b2 seeds 1 and 2 had started (18:08 and 18:20 UTC; not read). The coordinator's
+note said "before any b2 row"; that is not so, and I record it. No reversal row exists yet, and no `f15-steer` row exists.*
+
+- **The finding that led to it** [M, seed 1]: the registered gate (rail past 25° toward the stick) almost never opens in a carve.
+  On m8 seed 1 it never opens (his way's rail in the stick peaks at 18–22°). On b1 seed 1 it opens on 4 of 12 Compress turns,
+  about 0.2 s each: once at 12 m/s at the stick's end, three times as the board rolls over at 2–3 m/s (rail 37–90°), in the fall.
+  The median greatest rail in the stick is 19.9°. The coordinator: the 25° gate was the brief's error.
+- **The arm `S15` = `&carveTrim=f15-steer`** (a diagnostic; code `?carveTrim=f15-steer`, this commit): f15's 0.15 m, Compress held
+  (not the crouch), Snap not held, standing upright, the stick past STEER_DEADBAND, **and the board planing**, with no rail
+  condition. "Planing" is the rider's own latch (`AttachedRider.planing`, `planingStep`: on above PLANING_SPEED, off below
+  PLANING_DROP, the board's speed through the water), the measure the bank's ask already uses. It eases in and out at the same
+  0.2 s; on the release or when planing stops it eases back to today's (rule 12). The registered arms are unchanged.
+- **Unit test** (`carveTrim.test.ts`, the 7th): off Compress and on a straight ride it is today's; in a Compress turn at 10 m/s
+  on flat water (planing throughout) the gate is exactly the stick, the ride is today's before it, the share reaches 1, and it
+  is back to today's within 0.2 s of the release.
+- **Its benches:** b1 and b2 seeds 1–3, m8, the reversal bench (Compress), as §3, in their own processes (`jobs2.txt`, the probe
+  rebuilt from this commit into `38z/bin2/`). Its base is A0 from the registered runs, on the same water: the sea is built the
+  same in every process (C4: A0 here equals 3.8y's A0 row for row). Control C2 is read against that A0. Its held-out seeds 4–5
+  and its full report run if it meets lines 1–3 on b1, as §3. The lines are §5's.
+- **Also reported, by the ruling:** the registered arms' gate openings as a finding (how often and where the rail passes 25°
+  in the stick, and in falls); and the lab's 20° and 30° rows by place from 3.8y's `band-off.out` in the README.
+- **Prediction** (P8, p 0.5): S15 turns Compress further by tS 2.5 than A0 (paired median > 0) on b1. P9 (p 0.4): S15 meets lines
+  1–3 on b1.
+
+— Claude (*builder, surfer track*), 2026-12-03; amendment A by the coordinator's ruling

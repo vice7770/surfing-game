@@ -456,8 +456,8 @@ export interface SurfZoneConfig {
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
   /** Step 3.8u (`RideSessionOptions.entryPace`; `docs/research/stability/entry-pace/`): at the stick's onset from centre the legs sink half a rung with the lean's pace doubled (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic), or that doubled pace only with Compress held (`pace-compress`, step 3.8v); `?entryPace=sink-pace|compress|pace|pace-compress`, opt-in, pinned off in the online rooms. */
   entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
-  /** Step 3.8z (`RideSessionOptions.carveTrim`; `docs/research/stability/carve-forward/`): on a rail past 25° toward the stick with the stick held (and Compress held, but for `f15-all`), the trim's target for the feet's pressure moves forward 0.10 m, 0.15 m or by 3.8y's band for the speed; `?carveTrim=f10|f15|band|f15-all`, opt-in, pinned off in the online rooms. */
-  carveTrim?: 'f10' | 'f15' | 'band' | 'f15-all';
+  /** Step 3.8z (`RideSessionOptions.carveTrim`; `docs/research/stability/carve-forward/`): on a rail past 25° toward the stick with the stick held (and Compress held, but for `f15-all`), the trim's target for the feet's pressure moves forward 0.10 m, 0.15 m or by 3.8y's band for the speed; `?carveTrim=f10|f15|band|f15-all|f15-steer`, opt-in, pinned off in the online rooms. */
+  carveTrim?: 'f10' | 'f15' | 'band' | 'f15-all' | 'f15-steer';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,

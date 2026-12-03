@@ -481,6 +481,8 @@ export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
  * stick released, Snap, the stance changed) it eases back to today's target at the same pace (rule 12); a fall or a landing
  * drops it at once. Nothing else changes: the trim's reach is widened only while carving, between the feet.
  * - CARVE_SHIFT, m: `'f10'` 0.10, `'f15'` and `'f15-all'` 0.15.
+ * - `'f15-steer'` (amendment A, the coordinator's ruling, a diagnostic): 0.15 m with Compress held, on a gate with no rail
+ *   condition: the stick held while the board planes (`planing`, PLANING_SPEED / PLANING_DROP's latch, `planingStep`).
  * - `'band'`: CARVE_BAND, the shift by the board's speed through the water along its heading (`prepareBank`'s `speed`),
  *   linear between its knots and flat outside them: 3.8y's band (`band-off.out`, the rider at 0.915 m) at 40–45° of rail,
  *   its middle (6 m/s −0.15 m, 7 m/s −0.10 m; at 5 m/s no place holds, so 6's) less his place in a deep turn today (3.8y,
@@ -488,10 +490,10 @@ export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
  */
 const CARVE_RAIL = (25 * Math.PI) / 180;
 const CARVE_EASE = 0.2;
-const CARVE_SHIFT = { f10: 0.1, f15: 0.15, 'f15-all': 0.15 } as const;
+const CARVE_SHIFT = { f10: 0.1, f15: 0.15, 'f15-all': 0.15, 'f15-steer': 0.15 } as const;
 const CARVE_BAND: readonly (readonly [number, number])[] = [[6, 0.09], [7, 0.14]];
 /** Step 3.8z: the arms of `?carveTrim=…` (`AttachedRiderOptions.carveTrim`). */
-export type CarveTrim = 'f10' | 'f15' | 'band' | 'f15-all';
+export type CarveTrim = 'f10' | 'f15' | 'band' | 'f15-all' | 'f15-steer';
 /**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
@@ -1854,7 +1856,9 @@ export interface AttachedRiderOptions {
    * Snap not, the trim's target for the feet's pressure moves forward (eased over CARVE_EASE), and back as the gate closes:
    * - `'f10'`: 0.10 m, with Compress held (not the crouch); `'f15'`: 0.15 m, the same;
    * - `'band'`: CARVE_BAND's shift by the board's speed, the same gate;
-   * - `'f15-all'` (a diagnostic): 0.15 m in every stance.
+   * - `'f15-all'` (a diagnostic): 0.15 m in every stance;
+   * - `'f15-steer'` (amendment A, a diagnostic): 0.15 m with Compress held, gated on the stick held while the board planes
+   *   (`planing`), with no rail condition.
    * No motor, bound, gain, weight or sense changes. A straight ride, a shallow rail, Snap and the release are today's.
    */
   carveTrim?: CarveTrim;
@@ -2823,6 +2827,8 @@ export class AttachedRider {
   /** Step 3.8z (`carveTrim`): the arm (undefined off), and whether its gate needs Compress held. */
   private readonly carveTrim?: CarveTrim;
   private readonly ctCompressOnly: boolean = false;
+  /** Step 3.8z, amendment A (`'f15-steer'`): the gate is the stick held while planing, with no rail condition. */
+  private readonly ctSteer: boolean = false;
   /** Step 3.8z: the shift's share now (0 today's target, 1 the full shift), eased at 1 / CARVE_EASE per second. */
   private ctShare = 0;
   /**
@@ -3355,9 +3361,10 @@ export class AttachedRider {
       this.epCompressOnly = options.entryPace === 'compress' || options.entryPace === 'pace-compress';
     }
     // Step 3.8z: read only as its four values; anything else leaves the trim's target as it ships.
-    if (options.carveTrim === 'f10' || options.carveTrim === 'f15' || options.carveTrim === 'band' || options.carveTrim === 'f15-all') {
+    if (options.carveTrim === 'f10' || options.carveTrim === 'f15' || options.carveTrim === 'band' || options.carveTrim === 'f15-all' || options.carveTrim === 'f15-steer') {
       this.carveTrim = options.carveTrim;
       this.ctCompressOnly = options.carveTrim !== 'f15-all';
+      this.ctSteer = options.carveTrim === 'f15-steer';
     }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
@@ -7320,10 +7327,12 @@ export class AttachedRider {
       const [lo, hi] = [CARVE_BAND[0], CARVE_BAND[CARVE_BAND.length - 1]];
       const x = Math.min(1, Math.max(0, (speed - lo[0]) / (hi[0] - lo[0])));
       shift = lo[1] + x * (hi[1] - lo[1]);
-    } else shift = CARVE_SHIFT[this.carveTrim as 'f10' | 'f15' | 'f15-all'];
+    } else shift = CARVE_SHIFT[this.carveTrim as 'f10' | 'f15' | 'f15-all' | 'f15-steer'];
     const standing = this.upright && this.phase === 'standing';
     const stance = !this.ctCompressOnly || (this.compress > 0 && this.crouch <= 0);
-    const open = standing && held && toward > CARVE_RAIL && this.snapping <= 0 && stance;
+    // Amendment A (`'f15-steer'`): no rail condition; the board planing instead (the bank's own latch, `planingStep`).
+    const deep = this.ctSteer ? this.planing : toward > CARVE_RAIL;
+    const open = standing && held && deep && this.snapping <= 0 && stance;
     if (!standing) this.ctShare = 0;
     else this.ctShare = Math.max(0, Math.min(1, this.ctShare + (open ? h : -h) / CARVE_EASE));
     p.on = open ? 1 : 0;

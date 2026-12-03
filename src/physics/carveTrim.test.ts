@@ -151,6 +151,31 @@ describe('step 3.8z: weight forward in a carve (`?carveTrim=f10|f15|band|f15-all
     expect(opened).toBeGreaterThan(0);
   });
 
+  it('amendment A, f15-steer: the gate is the stick held while planing (no rail condition), Compress only; today\'s before the stick and off Compress', () => {
+    expect(carveTrimSwitch('?carveTrim=f15-steer')).toEqual({ carveTrim: 'f15-steer' });
+    for (const key of Object.keys(TODAY)) {
+      const [stance, drive] = key.split(':') as [Stance, Drive];
+      if (!(drive === 'straight' || stance !== 'compress')) continue;
+      const r = ride(stance, drive, { carveTrim: 'f15-steer' });
+      expect(digest(r.frames), `f15-steer ${key}`).toBe(TODAY[key][0]);
+      expect(r.probe.every((p) => p.on === 0 && p.sh === 0), `f15-steer ${key}`).toBe(true);
+    }
+    for (const side of [1, -1]) {
+      const today = ride('compress', 'turn', {}, 2.5, side);
+      const r = ride('compress', 'turn', { carveTrim: 'f15-steer' }, 2.5, side);
+      // At 10 m/s on flat water the board planes throughout: the gate is the stick (0.5 s to 1.0 s), from its first frame.
+      for (const [i, p] of r.probe.entries()) expect(p.on, `${side} ${i}`).toBe(Math.abs(stick('turn', i * STEP, side)) > 0.05 ? 1 : 0);
+      expect(digest(r.frames.slice(0, 30))).toBe(digest(today.frames.slice(0, 30)));
+      for (const [i, p] of r.probe.entries()) {
+        expect(p.sv).toBe(0.15);
+        expect(r.target[i]).toBeCloseTo(p.sh * 0.15, 12);
+      }
+      expect(Math.max(...r.probe.map((p) => p.sh))).toBe(1);
+      const back = 60 + Math.ceil(0.2 / STEP) + 1;
+      expect(r.probe.slice(back).every((p) => p.sh === 0)).toBe(true);
+    }
+  });
+
   it('on: a fall or a landing drops the share at once; the trim held adds to the shift', () => {
     const board = new BoardBody();
     board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 10));
