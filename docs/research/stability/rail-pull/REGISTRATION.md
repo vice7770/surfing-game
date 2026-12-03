@@ -98,3 +98,32 @@ Rule 9 against A0, per arm:
 Held-out seeds 4–5 (b1, b2) and the full report for any arm meeting lines 1–3. **Also reported:** rule 5 on m8 (falls 0.25 s
 or more sooner, each with its speed); the Compress body's bank at +0.5 and +1.0 s and at the steer's peak; the roll-over
 after a turn on m8 (how many, when, at what speed).
+
+## 5. Amendment A (16:38 UTC, after the registered lab's rows were read; it changes no registered line)
+
+**What had been read.** The five arms' rows (`<scratch>/38x/lab/`, run 16:34–16:37 UTC). The first free and freewet runs
+were void: the shell (zsh) passed `BUOYFRAME=hull BUOYGATE=none` as one word, so they ran the off arm (moved to
+`lab/bad-zsh/`); both re-ran correctly. **The registered decision reads STOP** (8 low-or-lost deep cells; the free arm holds
+none of the 7 lost ones; 6|30 is held at G 0.866, not low). That decision stands. The rows also showed:
+- 3 and 4 m/s are lost on the hold's first frame in every arm: in the straight settle the board, with the point rider 0.30 m
+  behind mid-length, rides up to 43° nose-up and 0.48 m deep at 4 m/s, and spins during the ramp (a debug trace,
+  `lab/debug.probe.ts`).
+- The deep 5–6 m/s cells are lost with the yaw rate ahead of the path's turn; the registered "why" rule needs a finer trace
+  than the probe's 0.25 s one.
+- An untilted vertical row besides the buoyancy: the water-inertia row (added mass and radiation on the surface normal),
+  0–0.16 W, which grows in the free arm as the buoyancy tilts. With the roll held by a constraint that resets the roll rate
+  each substep, the solver's implicit water terms answer a roll change that never happens: possibly a lab artefact.
+
+**Added, descriptive only (none of these changes the build decision; if B or C contradicts it, I report that and the
+coordinator decides):**
+- **A. The why-rule at full resolution.** The same probe with the trace at every frame (`TRACE=1`) for the lost cells; the
+  registered rule applied to it. The shared columns must equal the first run's.
+- **B. The pull's rise.** For every cell, G from the path's turn rate at 0.1, 0.25, 0.5, 1 and 2 s after the rail is reached
+  (±0.05 s), off, wet and free: how long the steady pull takes to build, beside the rides' G at the falls (3.8w, 0.28–0.53).
+- **C. The roll held by a torque, not a constraint** (`ROLLHOLD=torque`): after the same settle, the rail reached and held by
+  a stiff PD couple about the board's long axis (3 Hz on the rigid rider's roll inertia, damping ratio 0.7; the rider's
+  ankles), so the solver sees no reset. G read with the mean roll actually held. Arms off and free, 5–9 m/s × 20–45°.
+  Reported: G, the water-inertia row, the buoyancy row, and whether the free arm closes at least half the gap on held cells
+  and holds the lost deep cells.
+- **D. The rider moved forward at 3–6 m/s** (`RIDERZ` = −0.15 and 0.0 m against the registered −0.30), off and free: does a
+  4 m/s turn exist at all with the rider where the board can plane?
