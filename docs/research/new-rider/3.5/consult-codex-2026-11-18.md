@@ -8036,3 +8036,22 @@ on Compress reversal rides (36 per arm) against 3.8o's rows. Falls are counted o
 **Living docs:** How the Surfer Moves version 44; the pickup's morning note (`645a8363`).
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8s reviewed: V2 holds on held-out waves in Compress; it costs standing tall; 3.8t gates it
+
+**3.8s reviewed** (`claude/reverse-check` `6c26edca`, README §15; the builder's final `3ee4a7a1`). I read its held-out rows
+myself, on seeds 4–5, b1:
+- **Compress, V2 on the dry legs:** +14.5° at +1.0 s (8 of 8 up), falls 6 against 6, none lost.
+- **Standing tall:** V2 triples the falls (2 → 6) and loses 3–4 lasting rides, as on seeds 1–3.
+- **b2, Compress V2d:** +22.5°, one ride lost.
+- **The builder's other benches:**
+  - his way reversed: after a 2 s reversal, 14 falls 0.25 s or more sooner, 8 of them below 5 m/s;
+  - V2d with D1: no gain over V2d, because D1's braced gain does not carry to the dry legs.
+- **Verdict:** V2d stays the reverse-turn candidate for his ride, used in Compress.
+- **Still for him:** the long-reversal sooner falls on his way at 2–5 m/s, under rule 5 and his "Physics decides"; and the dry legs'
+  default.
+
+**3.8t dispatched under rule 8** (`claude/reverse-deep`, brief `ce7c9ec9`; Opus at medium effort): V2 firing only when Compress is
+held at the reversal, checked by composition row for row.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
