@@ -8084,3 +8084,50 @@ reversal.
 **Living docs:** How the Surfer Moves version 46; the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · His ride later; 3.8u's interim read again; 3.8v dispatched (the quick lean-in in Compress with the reverse turn)
+
+**His ride later** (relayed, about 11:53 UTC): "I wont be able to try for a couple hours continue with all the work for movement. I
+will try everything developed after".
+- The 5193 server was stopped at 12:06 UTC and 3.8u's rides resumed.
+- The ride list for his return is in the pickup (`687282ae`) and went to the orchestration session:
+  1. the Compress-only reverse turn with the dry legs, first;
+  2. today's surfer with the dry legs, to compare;
+  3. 3.8d's dip, optional.
+- All three come from one server on 5193 built from `claude/reverse-deep`, started only on his direct word in my session.
+
+**3.8u's interim** (`claude/entry-pace` `81579394`): my own reader (`<scratch>/38u-review/r38u.py`) reproduces the builder's b1, b2
+and m8 numbers. No arm passes. Two readings matter for the next round:
+- **U3, the doubled pace alone,** is the best Compress entry so far:
+  - b1: Compress +4.28° by tS 2.5 (23 pairs, 23 up), 7 falls against 9;
+  - b2: +3.79° (21 pairs, 21 up);
+  - every ride it lost was standing tall.
+- **Composed to Compress only** (U3's Compress rows, braced's elsewhere), my reader finds b1 13/7/6 falls with none lost, and none
+  lost on b2.
+- **The cost is on his way, Medium waves:**
+  - 5 balance falls 0.25 s or more sooner at 3 m/s or more (7 in all);
+  - no faster turn (−0.08°).
+- **The September lean-in study** (`docs/research/lean-in-study.md`) found that "a body that leans faster than its turn pulls falls
+  in". [I] That fits the Medium-wave cost.
+- **Two designs are not to be retried:**
+  - a faster return at the release (3.8i's E-pace2 and E-pace4, and 3.6p: it cuts the run-on and saves no falls);
+  - the half sink at the entry (3.8u's U1 and U2).
+
+**3.8v dispatched under rule 8** (`claude/quick-lean`, brief `8e5e0942`; Opus at high effort, because a merge into the rider's code
+and the two switches' interaction are open).
+- **The build:** `?entryPace=pace-compress` (U3's pace with U2's Compress gate) is merged with 3.8t's `?reverseDip=sink-pace-compress`
+  on the dry legs. The arms are Ad, Pd, Rd and PRd, plus P by composition.
+- **The lines:**
+  - rule 9 for Pd;
+  - the pair's interaction on the reversal bench and on b1 and b2;
+  - held-out seeds 4–5;
+  - PRd's full report;
+  - a rule 5 read;
+  - the lean numbers he asked for.
+- **A read with no new runs:** do U3's sooner falls on Medium waves start at the entry or after the release?
+- **For his ride:** PRd is the candidate, if it passes. The builder sends a line when PRd builds, so it can be served if he asks before
+  the benches end.
+
+**Living docs:** the pickup. How the Surfer Moves changes at 3.8u's review.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
