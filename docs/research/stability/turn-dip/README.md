@@ -239,7 +239,8 @@ beside 3.8o's runs; after the pause):
   reading it; at its end the shell read the shifted file and started the same full report a second time at 02:24 into the same
   folder. I stopped it at 03:02. The first run's `rides.jsonl` and `report.md` (both written 02:24) are the record; the second
   run had rewritten `big_s1.jsonl` and `big_s2.jsonl` with the same build and truncated `big_s3.jsonl`, so I reran `big:s3` alone
-  into `<scratch>/38n/full-off-s3/` to restore its raw rows (CHECK-S3).
+  into `<scratch>/38n/full-off-s3/` (03:02–03:18 UTC): its 54 ride lines equal the first run's and the baseline's in every
+  field, and its `big_s3.jsonl` now stands in `full-off/` (the truncated file kept beside it as `big_s3.truncated-by-the-duplicate.jsonl`).
 - **The switch off, the quick report** (`out/report-quick-off.md`, `out/quick-off-lines.out`; 23:28–23:41 UTC): 26 of 26 ride
   lines identical in every field, 0 regressions.
 
