@@ -14,6 +14,13 @@
  *    inertia term and the coupling (the stance point's acceleration under the feet); `cl` the closure (rad/s), `sp` the
  *    partition's (N·m·s), `rs` the residual against the game's solve, `st`, `apt` the substeps decided and solved apart;
  *    `rdp` the roll compliance `rollDeckPer` and `bh` the body's held roll inertia `bodyHeld` (kg·m²).
+ *  (4) **Amendment A1's what-ifs** (REGISTRATION.md §8): a variant may carry a third number, `name=extra@TURN_FOR,HOLD,K`:
+ *    while a reversal ride's stick is reversed (the steps with since ≥ TURN_AT + TURN_FOR and < TURN_AT + 2 × TURN_FOR,
+ *    exactly the steps `stanceInput` sends the reversed stick on), the rider's lean pace (`AttachedRider.leanPace`, the
+ *    lean asked's rate limit, LEAN_IN_RATE 1.4 rad/s) is K times its own; on every other step, and on every ride that is
+ *    not a reversal, it is its own. K = 1 (the default) never writes it. K = Infinity makes the ask the eased step
+ *    (REFERENCE_TIME's 0.05 s filter only). A probe-only knob, never served: it changes the game's state, so it is a
+ *    diagnostic, not a design.
  *  (3) **The `p` row only with `PITCH=on`** (default off, to keep the files small). The pitch ledger stays switched on as
  *    3.8l's (it reads only), so every other row is computed exactly as 3.8l's.
  * The controls: the f, o, w and b rows of the rides both rounds share (`compress:left`) equal 3.8l's row for row, and each
@@ -824,14 +831,17 @@ function organicMode(): void {
   const OUT_DIR = process.env.OUT_DIR;
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
-  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number }
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number }
   const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
     // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
     // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
     const at = entry.indexOf('@');
     const pair = at < 0 ? entry : entry.slice(0, at);
-    const [turnFor, hold] = at < 0 ? [TURN_FOR, HOLD] : entry.slice(at + 1).split(',').map(Number);
+    const [turnFor, hold, paceRaw] = at < 0 ? [TURN_FOR, HOLD, 1] : entry.slice(at + 1).split(',').map(Number);
     if (!(turnFor > 0) || !(hold > 0)) throw new Error(`variant ${entry}: @turnFor,hold`);
+    // 3.8o amendment A1: the reversal's lean pace × paceK (1, absent, is the identity and never writes).
+    const paceK = paceRaw === undefined || Number.isNaN(paceRaw) ? 1 : paceRaw;
+    if (!(paceK > 0)) throw new Error(`variant ${entry}: paceK must be > 0`);
     const cut = pair.indexOf('=');
     const name = cut < 0 ? pair : pair.slice(0, cut);
     const vSearch = `${OWNER}${EXTRA}${cut < 0 ? '' : pair.slice(cut + 1)}`;
@@ -846,7 +856,7 @@ function organicMode(): void {
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
-    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold };
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK };
   });
   (globalThis as { location?: { search: string } }).location = { search };
   const emitTo = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
@@ -863,7 +873,7 @@ function organicMode(): void {
   const CUE_LATER = config.cueLater === 'on';
   const cueSample = createWaterSample();
   for (const v of variants) {
-    emitTo(v, { kind: 'control', mode: 'organic', knobs: KNOBS, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search: v.search, riderOptions: v.opts, cAt: C_AT, turnAt: TURN_AT, turnFor: v.turnFor, hold: v.hold, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000, variant: v.name, variants: variants.map((x) => x.name), seaSearch: search });
+    emitTo(v, { kind: 'control', mode: 'organic', knobs: KNOBS, paceK: v.paceK, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search: v.search, riderOptions: v.opts, cAt: C_AT, turnAt: TURN_AT, turnFor: v.turnFor, hold: v.hold, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000, variant: v.name, variants: variants.map((x) => x.name), seaSearch: search });
     emitTo(v, { kind: 'built', switches: printedSwitches(v.search, v.config) });
   }
   interface Rider {
@@ -902,6 +912,8 @@ function organicMode(): void {
       });
     }
   };
+  // 3.8o amendment A1: each rider's own lean pace, read once before the knob first writes it.
+  const basePace = new WeakMap<object, number>();
   const stepRider = (rider: Rider, t: number, trial: Trial): void => {
     const { session } = rider;
     const board = session.board;
@@ -928,6 +940,14 @@ function organicMode(): void {
     delete stance.steer;
     const trim = trimOf(rider.script, standing, since, session, water);
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
+    // 3.8o amendment A1: the reversal's lean pace (only with paceK ≠ 1, only on a reversal ride).
+    if (rider.v.paceK !== 1 && rider.script.pattern === 'rev') {
+      const rd = session.rider as Any;
+      let base = basePace.get(rd);
+      if (base === undefined) { base = rd.leanPace as number; basePace.set(rd, base); }
+      const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
+      rd.leanPace = reversed ? base * rider.v.paceK : base;
+    }
     session.step(STEP, water, input);
     const emit = (line: unknown): void => emitTo(rider.v, line);
     if (session.phase === 'standing' && rider.standAt === undefined) {

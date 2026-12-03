@@ -134,3 +134,40 @@ both sides pooled, medians:
   ankle authority per lean, 3.8c).
 - P9. `dry` against braced: the same response times within 0.05 s (the legs' water is not on the roll path).
 - P10. Balance falls during or after the reversal on at least a third of the Compress b2 rides that stood through t_rev.
+
+## 8. Amendment A1: the two what-ifs (registered 00:54 UTC, before any of their rows)
+
+**What had been read when this was written.** One wave of the main bench while it ran: seed 2, wave 6, b2 braced, every
+reversal script (`tools/reverse.py`'s `per_ride` and `window_means` on a copy of the partial file, without labels). On
+that wave, Compress both sides: the ask crosses zero at 0.63 s, the yaw rate at 0.57–0.62 s, the rail at 0.60–0.70 s, the
+bank at 0.65–0.77 s, while the bank rate turns the new way at 0.10–0.12 s; the ask runs from −50° (the old way) at
+−47 / −37 / −21° in windows A / B / C, which is LEAN_IN_RATE (1.4 rad/s = 80°/s, `AttachedRider.leanPace`) across the
+100° from one rail's ask to the other's: 50° / 80°/s = 0.625 s to cross zero. Through A–B the yaw rate grows the old way
+(−40 → −64 to −70°/s) and the rail goes 6–7° further onto the old rail; the yaw ledger's rider residual turns the board
+the old way (−62 → −95 N·m) against the hull's pressure (+53 → +91); the deck's roll acceleration from the ankle is the
+old way (−320 to −360 rad/s²). So the first thing that holds the reversal is the ask's own pace; whether the body and board
+can follow a faster ask, and at what cost, is what the what-ifs ask (3.6l measured the same two pieces on the turn's entry,
+on its own picture only: R1 the ask as a step, R2 the ask at twice LEAN_IN_RATE).
+
+**The knob** (`reverse-probe.ts` change 4): while a reversal ride's stick is reversed, the rider's lean pace is K × its
+own; on every other step and every other ride it is its own; K = 1 never writes it.
+- **W1** K = 2 (the reversal's ask at 2.8 rad/s: it crosses zero at about 0.31 s);
+- **W2** K = Infinity (the reversal's ask an eased step: REFERENCE_TIME's 0.05 s filter only).
+
+**Benches.** b2 and b1, braced only, Canyon Big seeds 1–3, scripts `none:rev`, `none:revR`, `compress:rev`,
+`compress:revR`, `crouch:rev`, `crouch:revR`, `compress:left`, `twin` (his way left out: on the wave read it equals Compress
+row for row; checked on the whole main bench, §5). One process per seed with the four variants `w1/b2`, `w2/b2`, `w1/b1`,
+`w2/b1` (`jobs-whatif.txt`). Read with `tools/reverse.py` as the main bench, and paired ride by ride against braced
+(`tools/whatif.py`: each event time and H at +0.5/+1.0, what-if − braced, and the falls).
+
+**Controls.** The rows of `compress:left` and each reversal's rows up to t_rev equal braced's (C1, C2 against this round's
+braced, since the knob acts only after t_rev).
+
+**Predictions** (Compress b2, paired medians against braced):
+- W1: the ask crosses zero 0.25–0.35 s sooner; the yaw rate, the rail and the bank cross 0.1–0.3 s sooner; H by +1.0 s
+  5–15° more the new way; the old-way excursion of the rail and the heading no smaller.
+- W2: the ask crosses within 0.1 s; the yaw rate, rail and bank cross 0.2–0.45 s sooner, but each by less than the ask
+  (the body and board have their own lag: the bank rate already turns at about 0.1 s); the old-way excursion larger
+  (the wrong way first, 3.6l's R1: −26 to −50°/s more on the entry); balance falls during or after the reversal up.
+- If the yaw rate's and rail's crossings move by less than a third of the ask's in W2, the ask's pace is not the main
+  hold-up and the body and board are; if they move by more than two thirds, it is.

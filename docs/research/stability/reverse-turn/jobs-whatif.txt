@@ -1,0 +1,6 @@
+# 3.8o amendment A1: the reversal's lean pace x2 (w1) and as an eased step (w2), braced, Big seeds 1-3; b2 and b1 in one
+# process per seed. The bundle is reverse-probe-w.mjs (the probe with change 4). Folders runs/w1/b2/ etc.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|w1/b2=@2,6,2;w2/b2=@2,6,Infinity;w1/b1=@1,5,2;w2/b1=@1,5,Infinity|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,compress:left,twin||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/bin/reverse-probe-w.mjs|
+.|w1/b2=@2,6,2;w2/b2=@2,6,Infinity;w1/b1=@1,5,2;w2/b1=@1,5,Infinity|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,compress:left,twin||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/bin/reverse-probe-w.mjs|
+.|w1/b2=@2,6,2;w2/b2=@2,6,Infinity;w1/b1=@1,5,2;w2/b1=@1,5,Infinity|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,compress:left,twin||/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/bin/reverse-probe-w.mjs|
