@@ -8131,3 +8131,37 @@ and the two switches' interaction are open).
 **Living docs:** the pickup. How the Surfer Moves changes at 3.8u's review.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8u reviewed: the faster lean at the entry; 3.8v's dry-legs half fails; How the Surfer Moves v47
+
+**3.8u reviewed** (`claude/entry-pace` `6dcc9301`; my review is README §15, `bd8a5bcb`). No arm passes.
+- **My readers** (`<scratch>/38u-review/`) reproduce every bench number on b1, b2 and m8. Against `claude/braced-baseline`'s
+  `baseline-full.json`:
+  - **U2:** Big 51 against 52, so line 4 is met. 16 regression items on 12 rides.
+  - **U3:** Big 54 against 52, so line 4 is missed. 28 sooner falls: 25 standing tall, 3 in Compress.
+  - **The quick report with the switch off:** 26 of 26 equal to the baseline.
+- **A correction to my own reader:** I first counted 27 sooner falls for U3, by reading "0.25 s or more sooner" as strictly more.
+  The rule is inclusive, and the builder's 28 is right.
+- **What I take from it:**
+  - The doubled pace at the entry is the first entry change that turns Compress further on the big waves with fewer falls (U3 in
+    Compress: +4.28°, 23 pairs all up, 7 falls against 9).
+  - The sink is not its safety at the entry, unlike at a reversal.
+  - Its cost comes after the release. On his way on Medium waves, all 7 of U3's sooner falls start after the release.
+  - [I] The next entry design should be judged at the exit.
+
+**3.8v's interim** (`claude/quick-lean` `feece43a`; my controls in `<scratch>/38v-review/spot.py`, 0 differing rows in each):
+- **With the dry legs,** `?entryPace=pace-compress` (Pd) fails b1's lines 1 and 3: Compress falls 10 against 8, and the two w6 left
+  turns are lost. My reader agrees. PRd equals Pd row for row on b1, so the dry ride candidate fails.
+- **My ruling, about 13:33:** PRd's full report dropped. Added for P (the braced legs + `pace-compress`, U3 in Compress only, which
+  meets lines 1–3 on b1 by composition): held-out seeds 4–5 and its full report.
+- [I] **The dry legs flip the entry pace's result.** The reverse turn passes on the dry legs; the entry pace passes on the braced
+  legs.
+
+**Two times I wrote ahead of the clock,** in the pickup and in a message to the orchestration session, are corrected: about 13:33
+and 13:34, not 13:36 and 13:37.
+
+**Living docs:**
+- How the Surfer Moves version 47 (`5599fc62`): `prepareBank`'s note, the switch list, the findings list and option F.
+- The pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
