@@ -216,3 +216,16 @@ The pages below were opened, not just searched; the full notes tag every finding
   through Iafrati's table and not opened.
 - NACA TN 4187 (already listed): a rolled flat plate wets like a wedge whose deadrise is the roll angle. It is measured only to ±15°
   of roll and C_V 7–18; this round's use at 20–45° and C_V 3–4.5 is an extrapolation.
+
+## The board's skin friction and the planing drag split (surfer-track consult, 2026-12-03, step 3.9a)
+
+- [ITTC Recommended Procedure 7.5-02-05-01, *High Speed Marine Vehicles Resistance Test*, 2017, revision 03](https://www.ittc.info/media/8063/75-02-05-01.pdf):
+  for planing craft, friction from the ITTC 1957 line on the **running** wetted area (§3.6.1, §4.3); form factors for transom
+  sterns "assumed (1+k) = 1.0" (§3.6.3); spray-covered area commonly left out of the viscous drag (§4.3); turbulence
+  stimulation below Re 5×10⁶ on the mean or effective wetted length (§2). Opened.
+- [Faltinsen 2005, *Hydrodynamics of High-Speed Marine Vehicles*, Cambridge University Press](https://dn710607.ca.archive.org/0/items/9780323065849Pathophysiology_20181026_2305/9780521845687_Hydrodynamics_of_High_Speed_Marine_Vehicles.pdf):
+  eq. 2.3–2.4 (R_V = ½ρC_F S U², ITTC 1957); §4 (the transom runs dry and leaves a hollow; Doctors' Fr_T ≈ 2.5 as the dry
+  transom's lower bound); §9.2 (flow separation at the chines and transom); §9.3.1 (Savitsky's worked example: friction on the
+  wetted bottom, Re on the keel's wetted length, plus the lift-induced Δ tan τ). Opened.
+- Savitsky 1964, *Marine Technology* 1(1) 71–95: the drag split used through Faltinsen's restatement; the original was not
+  opened (TU Delft embargoed, DTIC blocked).
