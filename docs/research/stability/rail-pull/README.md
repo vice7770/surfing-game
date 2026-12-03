@@ -216,3 +216,52 @@ same answer as the registered lab.
 - `REGISTRATION.md` (§2 the rule, §5 amendment A), `lab/` (probes), `tools/table.py` (the table and the decision),
   `tools/amendA.py` (amendment A), `out/` (`table.out`, `amendA.out`, `debug-4-5.out`, rows `lab/`, `labA/`, `labC/`,
   `labD/`). Scratch: `<scratch>/38x/` (`port/`, `lab/`, `labA/`, `labC/`, `labD/`, `quick-38x/`).
+
+## 12. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 16:57 UTC.*
+
+**Verdict: STOP, as registered.** The support's direction is not the main cause of the weak pull on a deep rail.
+- The free arm holds none of the 8 low or lost deep cells.
+- G moves by +0.01 to +0.09.
+- Nothing was built. No default changes.
+
+### 12.1 What I checked
+
+**The registered lab.**
+- The off arm's held cells at 6–9 m/s equal 3.8m's table (`claude/rail-wet` README §3): 6 m/s 20° 0.861, 6 m/s 30° 0.866, 7–9
+  m/s 0.756–0.846.
+- The 6 m/s 40–45° cells are lost in both.
+
+**Amendment D, recomputed from the saved rows** (`<scratch>/38x/labD/off0.jsonl`, `off-0.15.jsonl`).
+- My G and lean, atan(v × yaw / g) over tan(rail), equal the files' on every held cell.
+- With the rider at −0.15 m, 6 m/s at 40° turns 76.5°/s (lean 39.2°, G 0.973), and at 45° 102.2°/s (lean 47.5°, G 1.091).
+- [I] That is the field data's cutback, 2.1 rad in 1.1 s at 5.7 m/s, about a 48° lean.
+
+**A correction to the summary's emphasis.** The band is narrow, and forward is not simply better. Amendment D's own table, at 6 m/s
+on a 40–45° rail:
+- the rider at −0.30 m (registered): lost;
+- the rider at −0.15 m: holds;
+- the rider at 0.00 m: lost again.
+
+So a deep 6 m/s turn holds in a narrow band of the rider's place along the board. [M, on one lab: the point rider, a held rail,
+flat water] At 5 m/s on 40–45°, and past 20° at 4 m/s, no place tried holds. [M]
+
+### 12.2 What I take from it
+
+1. **The board model can pull a real cutback.** It has G about 1 at 6 m/s on 40–45° of rail. But it does so only with the rider's
+   weight in a narrow band along the board.
+   - [I] Outside that band the planing pressure's into-turn yaw moment, +57 to +61 N·m, outruns the fins and the friction, and the
+     board spins in or the low rail digs.
+2. **The pull also swings after a deep rail is set** (amendment B): G 1.0–1.3 at 0.1–0.25 s, then 0.40–0.65 at about 0.5 s.
+   - [I] That trough matches the G the advisor read at the bench's falls.
+3. **The game's own surfer's place along the board in a deep turn was never measured against this band.**
+   - 3.8i measured his load point at the release on the 2 s turn, 4 cm ahead of the stance's middle.
+   - 3.8l read the pitch by source.
+   - Neither mapped the rider onto the lab's coordinates.
+   - **That is the next measurement:**
+     - the game's load point, the board's pitch and the planing pressure's centre during deep Compress turns and at the falls,
+       on the lab's axis;
+     - the lab's band at finer steps.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
