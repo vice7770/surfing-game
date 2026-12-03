@@ -55,6 +55,23 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 21:25 UTC (the surfer track): the speed. The screen reads ground speed; 3.9a prepared, waiting for him to
+  finish.**
+  - **The HUD's km/h** is the board's ground speed (`SurfZoneRunner.ts:1232`), not its speed through the water (`throughWater`, `:1032`).
+    The orchestration session read this.
+  - **My first read** (`<scratch>/speed-review/hud_vs_water.py`, 3.8u's braced rows):
+    - On the face the screen reads 30–50 % above the speed through the water: at the stand 23 against 16 km/h on m8, and 28 against
+      19 on b1; at tS 1.0, 31 against 23 and 36 against 27.
+    - After the turn they agree.
+    - On b1 the speed through the water falls from about 37 km/h at the release to about 19 at tS 5.
+    - Sent to the orchestration session for him.
+  - **3.9a** (`claude/speed-read`, brief `3bc99bbe`; Opus at high effort; probes only):
+    - the screen against the water, and which speed the eye sees;
+    - the take-off against the old rider;
+    - what slows him after a turn, force by force, against Savitsky and the knowledge base;
+    - his place's worth in speed, in 3.8x's lab running straight.
+    - It starts no process until my "resume".
+  - **Paused:** 3.8z (vitest 32356 and 32357, SIGSTOP). Resume both when he is done.
 - **Status, 2026-12-03, about 21:22 UTC (the surfer track): his feel verdict on the ride list.**
   - **His words,** relayed by the orchestration session, about 21:00 UTC, verbatim: "it is getting better, the turns are faster and no
     degradation of balance. It is still not good, and the turn is not faster enough. for the 4. for now i cannot let go of the stance
