@@ -65,9 +65,9 @@
   - **My controls** (`<scratch>/38v-review/spot.py`, b1 seed 1): PRd = Pd, Rd = Ad, Pd = Ad off Compress, P = 3.8u's U3 in
     Compress and A0 elsewhere, Ad = 3.8u's A0d. Each has 0 differing rows.
   - **The builder's read of U3's sooner Medium falls:** all 7 start after the release.
-  - **My ruling** (about 13:36): PRd's full report dropped. Added: P (braced + `pace-compress`) on held-out seeds 4–5 (b1, b2),
+  - **My ruling** (about 13:33; first written as 13:36, ahead of the clock): PRd's full report dropped. Added: P (braced + `pace-compress`) on held-out seeds 4–5 (b1, b2),
     and P's full report as line 4. On the braced legs, P meets lines 1–3 on b1 by composition (7 against 9, +4.28°, none lost).
-  - **The ride list stands** (the reverse turn with the dry legs first). It went to the orchestration session at 13:37.
+  - **The ride list stands** (the reverse turn with the dry legs first). It went to the orchestration session at about 13:34 (first written as 13:37, ahead of the clock).
   - [I] **A finding to keep:** the dry legs flip the entry pace's result. The reverse turn passes on the dry legs; the entry pace
     passes on the braced legs.
 - **Status, 2026-12-03, about 12:18 UTC (the surfer track): 3.8u's interim read again; 3.8v dispatched (the quick lean-in in
