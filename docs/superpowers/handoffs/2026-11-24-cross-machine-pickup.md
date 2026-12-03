@@ -55,6 +55,14 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 11:51 UTC (the surfer track): the Compress-only reverse turn is served on 5193.**
+  - **His word, here (about 11:50 UTC):** "Yes, serve it", to "Want to ride the Compress-only reverse turn?".
+  - **Port 5193** runs `claude/reverse-deep` `940c8a0d` (dev server `breakline-reverse-deep-5193`).
+    - **Checked at about 11:51 UTC:** no console error. In the page, `reverseDip` reads `sink-pace-compress`, `deckHollow` `dry`,
+      `legTwist` `braced` and `flows` `three`.
+    - **The ride:** `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&reverseDip=sink-pace-compress`.
+      To compare, use the same address without `&reverseDip=sink-pace-compress`.
+  - **3.8u is paused** (SIGSTOP on its queue, rides and tests) while he plays, and resumes when he is done.
 - **Status, 2026-12-03, about 11:40 UTC (the surfer track): 3.8t done; the reverse-turn candidate now acts in Compress only.**
   - **3.8t** (`claude/reverse-deep` `940c8a0d`, reviewed with my own spot check): `?reverseDip=sink-pace-compress`.
     - A Compress reversal is exactly V2. A reversal standing tall or in Crouch is exactly today's (721,779 rows compared).
