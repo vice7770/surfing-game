@@ -55,6 +55,22 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 12:06 UTC (the surfer track): his ride later; the server is stopped; the ride list.**
+  - **His words** (relayed verbatim, about 11:53 UTC): "I wont be able to try for a couple hours continue with all the work for
+    movement. I will try everything developed after".
+  - **Server stopped** at 12:06 UTC. 3.8u is resumed. Nothing is served.
+  - **The ride list for his return.** One server on 5193 from `claude/reverse-deep` (launch entry `breakline-reverse-deep-5193`),
+    each candidate chosen by its address. It is served on his direct word in this session. Take Surf, Canyon, Swell: Big.
+    1. **First: the faster reverse turn** (Compress only, with the dry legs), `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&reverseDip=sink-pace-compress`.
+       - **Try:** hold R2 for Compress, cut one way, then push the stick the other way.
+       - **Feel for:** a quick little sink, and the board coming round the other way much sooner. The bots got 15–20° more one
+         second after the reversal. Standing tall or in Crouch it is today's.
+       - It passes on the bench with the dry legs.
+    2. **To compare: today's with the dry legs**, `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry`.
+    3. **Optional: 3.8d's dip at a turn's start** (not passing), `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&turnDip=on`.
+       - **Feel for:** in Compress, a quick let-go and press again as you start to steer. It turns a little more and falls less on
+         the bench, and you may feel the stance change.
+    - **3.8u's faster turn start** joins the list if its round passes.
 - **Status, 2026-12-03, about 11:51 UTC (the surfer track): the Compress-only reverse turn is served on 5193.**
   - **His word, here (about 11:50 UTC):** "Yes, serve it", to "Want to ride the Compress-only reverse turn?".
   - **Port 5193** runs `claude/reverse-deep` `940c8a0d` (dev server `breakline-reverse-deep-5193`).
