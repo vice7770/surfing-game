@@ -1,0 +1,427 @@
+
+=== V-m8 (dry): Pd against Ad. primary (the arm falls 0.25 s or more sooner, after REL): 4; comparison: 16
+
+med:s2:w6:hisway:left [PRIMARY] Ad balance +5.50 -> Pd +4.87; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw +38->+54 deg/s  rail +7.6->+11.0  roll +6.7->+9.9  bank +9.7->+11.6  ask +32.7->+32.8  hips cmd -13->-24
+   tS 2.25: yaw +6->-8 deg/s  rail +3.7->+3.0  roll +3.1->+2.4  bank +7.5->+9.0  ask +12.6->+12.8  hips cmd +35->+61
+   tS 2.5: yaw -49->-119 deg/s  rail -4.1->-8.3  roll -4.5->-8.9  bank +0.1->-4.6  ask +0.2->+0.2  hips cmd +26->-22
+   tS 3.0: yaw -1->-8 deg/s  rail +0.4->-3.4  roll +0.0->-3.8  bank -0.6->-4.3  ask +0.0->+0.0  hips cmd -25->-33
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -4.9/-8.0/-3.1 [HULL -0.4 FOILS -2.4 OTHER -0.3] RIDER +3.4 twAct -8.4/-7.3/+1.1 twT +2.6 yTot +0.36
+      deck roll rad/s2 diff: T +0.8 WATER -4.4 [press -3.5 rails +0.0 buoy -0.2] PASS -5.6 [ankle pas -6.6 carry +0.0 grav +0.1 leg +1.1 yawC -0.2] CMD +10.9 [ankle cmd +11.1 swing +0.0]
+      board roll N.m diff: WATER -4.3 [press -2.8 rails -0.0 fins -0.3 buoy -0.2] RIDER(M) +4.3 | state base/arm: bank +10.7/+12.6 roll +10.9/+12.4 rail +11.6/+13.2 yaw +20/+22 vS +5.65/+5.73
+      commands base/arm: ask +26.6/+31.7 rBank +26.3/+31.2 aRest +0.02/-0.01 deg  aT +11.7/+15.7  hips cmd -7.6/-5.7  swT -0.3/-0.5  M +14.7/+19.1
+   W1 (30/30 fr; apart 0.00/0.27) yaw N.m base/arm/diff: WATER -6.8/-11.1/-4.2 [HULL -0.9 FOILS -3.5 OTHER +0.1] RIDER +3.2 twAct -26.5/-28.9/-2.4 twT -3.3 yTot -1.08
+      deck roll rad/s2 diff: T +2.0 WATER +5.3 [press +0.7 rails -0.1 buoy +0.2] PASS +32.9 [ankle pas +28.3 carry +0.0 grav +0.1 leg +3.9 yawC +0.7] CMD -36.3 [ankle cmd -37.0 swing +0.2]
+      board roll N.m diff: WATER +6.6 [press +2.0 rails +0.0 fins -0.4 buoy +0.1] RIDER(M) -6.6 | state base/arm: bank +4.7/+4.2 roll +2.9/+2.8 rail +3.6/+3.6 yaw +3/+7 vS +7.35/+7.14
+      commands base/arm: ask +14.0/+14.2 rBank +15.0/+15.2 aRest +1.71/+2.03 deg  aT +1.9/-6.7  hips cmd -30.2/-36.7  swT -0.2/-2.7  M +3.0/-3.6
+   W2 (60/60 fr; apart 0.00/0.13) yaw N.m base/arm/diff: WATER -3.6/-3.0/+0.6 [HULL -0.4 FOILS +1.0 OTHER -0.0] RIDER -0.8 twAct -20.9/-22.4/-1.6 twT -0.6 yTot -0.21
+      deck roll rad/s2 diff: T +1.6 WATER +2.9 [press -0.3 rails -0.1 buoy +0.4] PASS +10.7 [ankle pas +6.4 carry +0.0 grav +0.0 leg +4.2 yawC +0.1] CMD -12.0 [ankle cmd -12.6 swing +0.1]
+      board roll N.m diff: WATER +3.4 [press +1.9 rails -0.0 fins +0.1 buoy +0.3] RIDER(M) -3.4 | state base/arm: bank +2.2/+1.1 roll +1.0/+0.1 rail +1.5/+0.8 yaw -0/+0 vS +7.33/+7.21
+      commands base/arm: ask +7.0/+7.1 rBank +7.5/+7.6 aRest +0.55/+0.75 deg  aT +3.5/-0.8  hips cmd -22.1/-23.6  swT -0.1/-0.9  M +4.1/+0.7
+   WF (157/157 fr; apart 0.00/0.05) yaw N.m base/arm/diff: WATER -1.0/+7.7/+8.7 [HULL +5.6 FOILS +3.1 OTHER -0.0] RIDER -8.9 twAct -19.5/-26.1/-6.6 twT -0.7 yTot -0.20
+      deck roll rad/s2 diff: T -0.0 WATER +6.8 [press +3.0 rails -0.0 buoy +0.7] PASS +1.7 [ankle pas -0.3 carry +0.0 grav -0.1 leg +2.0 yawC +0.1] CMD -8.5 [ankle cmd -8.3 swing +0.0]
+      board roll N.m diff: WATER +6.5 [press +4.0 rails -0.0 fins +0.4 buoy +0.7] RIDER(M) -6.5 | state base/arm: bank +0.9/-3.7 roll +0.4/-4.0 rail +0.9/-3.6 yaw -0/-5 vS +5.98/+5.91
+      commands base/arm: ask +2.7/+2.7 rBank +2.9/+2.9 aRest +0.21/+0.60 deg  aT +1.7/-5.0  hips cmd -19.7/-27.1  swT +0.0/-0.2  M +2.0/-4.5
+
+med:s3:w12:hisway:left [PRIMARY] Ad balance +6.52 -> Pd +5.60; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw +41->+37 deg/s  rail +24.7->+23.4  roll +22.9->+21.3  bank +22.6->+21.7  ask +30.7->+29.9  hips cmd +2->+2
+   tS 2.25: yaw +19->+9 deg/s  rail +14.3->+11.9  roll +12.3->+9.8  bank +11.3->+9.8  ask +10.7->+9.9  hips cmd -21->-21
+   tS 2.5: yaw -15->-11 deg/s  rail +0.8->+1.4  roll -0.5->+0.0  bank +2.9->+2.8  ask +0.1->+0.1  hips cmd -5->-11
+   tS 3.0: yaw +6->+3 deg/s  rail +0.7->+0.1  roll +0.1->-0.6  bank +0.1->-0.0  ask +0.0->+0.0  hips cmd -10->-8
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -34.4/-40.4/-6.0 [HULL -3.3 FOILS -2.9 OTHER +0.2] RIDER +5.8 twAct +2.3/+1.1/-1.3 twT +0.9 yTot -0.19
+      deck roll rad/s2 diff: T +0.2 WATER -6.8 [press -6.3 rails -0.0 buoy -0.3] PASS +11.0 [ankle pas +11.1 carry +0.0 grav +0.1 leg -0.2 yawC -0.1] CMD -3.9 [ankle cmd -3.4 swing +0.0]
+      board roll N.m diff: WATER -2.3 [press -2.5 rails -0.0 fins -0.3 buoy -0.2] RIDER(M) +2.3 | state base/arm: bank +19.3/+21.0 roll +18.6/+20.0 rail +19.4/+21.2 yaw +34/+36 vS +5.80/+5.78
+      commands base/arm: ask +37.8/+37.8 rBank +38.0/+38.1 aRest -2.36/-2.15 deg  aT +32.9/+35.1  hips cmd +2.7/+1.8  swT +0.0/+0.0  M +34.6/+36.9
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -29.6/-25.8/+3.8 [HULL +3.5 FOILS +0.6 OTHER -0.3] RIDER -3.7 twAct -6.6/-9.5/-3.0 twT +0.7 yTot +0.14
+      deck roll rad/s2 diff: T +0.3 WATER +1.6 [press +1.8 rails -0.0 buoy +0.2] PASS +7.4 [ankle pas +8.3 carry +0.0 grav -0.1 leg -0.7 yawC -0.1] CMD -8.8 [ankle cmd -9.0 swing +0.0]
+      board roll N.m diff: WATER -1.0 [press -0.4 rails +0.0 fins +0.1 buoy +0.2] RIDER(M) +1.0 | state base/arm: bank +12.3/+11.2 roll +11.6/+10.2 rail +13.5/+12.2 yaw +15/+10 vS +3.95/+3.85
+      commands base/arm: ask +12.5/+11.9 rBank +13.4/+12.8 aRest +0.76/+0.74 deg  aT +9.8/+11.0  hips cmd -6.6/-9.8  swT +0.0/+0.0  M +10.9/+11.9
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -15.1/-13.4/+1.7 [HULL +1.4 FOILS +0.6 OTHER -0.2] RIDER -1.7 twAct -9.0/-12.6/-3.6 twT -0.3 yTot -0.00
+      deck roll rad/s2 diff: T +0.0 WATER +1.9 [press +1.6 rails +0.0 buoy +0.1] PASS +5.6 [ankle pas +5.7 carry +0.0 grav -0.0 leg -0.1 yawC -0.0] CMD -7.4 [ankle cmd -7.4 swing +0.0]
+      board roll N.m diff: WATER +0.6 [press +0.4 rails +0.0 fins +0.1 buoy +0.1] RIDER(M) -0.6 | state base/arm: bank +6.9/+6.4 roll +6.5/+6.0 rail +7.8/+7.5 yaw +6/+5 vS +4.42/+4.21
+      commands base/arm: ask +6.2/+5.9 rBank +6.7/+6.4 aRest +0.02/+0.07 deg  aT +5.9/+5.6  hips cmd -9.4/-13.0  swT +0.0/+0.0  M +6.9/+6.3
+   WF (201/201 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -3.5/-8.5/-4.9 [HULL -3.3 FOILS -1.4 OTHER -0.2] RIDER +5.1 twAct -11.6/-8.8/+2.8 twT +1.2 yTot +0.13
+      deck roll rad/s2 diff: T +0.9 WATER -4.4 [press -2.7 rails -0.0 buoy -0.2] PASS -3.9 [ankle pas -5.9 carry +0.0 grav +0.1 leg +2.0 yawC -0.1] CMD +9.2 [ankle cmd +9.1 swing +0.0]
+      board roll N.m diff: WATER -3.1 [press -1.2 rails +0.0 fins -0.2 buoy -0.2] RIDER(M) +3.1 | state base/arm: bank +1.7/+4.8 roll +1.6/+4.9 rail +2.1/+5.8 yaw +1/+1 vS +4.93/+4.64
+      commands base/arm: ask +1.9/+1.8 rBank +2.0/+1.9 aRest +0.04/-0.54 deg  aT +1.8/+5.1  hips cmd -11.7/-8.1  swT +0.0/+0.0  M +2.2/+5.3
+
+med:s3:w6:hisway:left [PRIMARY] Ad balance +5.20 -> Pd +2.12; W1 class - (roll logic None, yaw logic None)
+   tS 2.0: yaw -27->-85 deg/s  rail +10.9->+20.2  roll +10.2->+20.0  bank +18.1->+30.7  ask +50.0->+49.7  hips cmd +34->+100
+   tS 2.25: yaw -38->- deg/s  rail -0.1->-  roll -3.0->-  bank -5.6->-  ask +29.9->-  hips cmd -100->-
+   tS 2.5: yaw +66->- deg/s  rail -0.5->-  roll -1.3->-  bank +0.7->-  ask +9.9->-  hips cmd +100->-
+   tS 3.0: yaw -53->- deg/s  rail -15.3->-  roll -15.4->-  bank -19.6->-  ask +0.0->-  hips cmd -81->-
+   W0 (30/30 fr; apart 0.00/0.40) yaw N.m base/arm/diff: WATER -31.4/-53.7/-22.3 [HULL -10.5 FOILS -11.7 OTHER -0.1] RIDER +21.1 twAct -32.4/-28.9/+3.5 twT +3.2 yTot -1.22
+      deck roll rad/s2 diff: T +6.7 WATER -15.5 [press -17.4 rails +0.3 buoy -0.4] PASS +79.4 [ankle pas +87.8 carry +0.0 grav +0.3 leg -7.9 yawC -0.8] CMD -57.2 [ankle cmd -58.8 swing +1.4]
+      board roll N.m diff: WATER -5.0 [press -3.2 rails +0.0 fins -1.4 buoy -0.2] RIDER(M) +5.2 | state base/arm: bank +15.8/+19.5 roll +14.8/+18.5 rail +14.8/+19.3 yaw +21/+14 vS +7.43/+7.38
+      commands base/arm: ask +48.3/+49.0 rBank +48.0/+48.8 aRest -0.32/-0.12 deg  aT +32.7/+39.0  hips cmd -34.3/-27.4  swT -1.9/-22.9  M +32.9/+38.0
+   W1: -
+   W2: -
+   WF: -
+
+med:s3:w6:hisway:right [PRIMARY] Ad balance +5.55 -> Pd +4.98; W1 class MIXED (roll logic False, yaw logic False)
+   tS 2.0: yaw +14->-44 deg/s  rail +8.7->+18.1  roll +5.6->+16.5  bank +9.5->+25.9  ask +50.0->+49.8  hips cmd -55->+100
+   tS 2.25: yaw +16->+64 deg/s  rail +0.5->+35.4  roll -1.7->+30.7  bank +3.9->+24.4  ask +29.9->+29.8  hips cmd -33->-100
+   tS 2.5: yaw -27->+61 deg/s  rail +0.3->+21.4  roll -0.7->+17.2  bank +3.6->+18.6  ask +9.9->+9.7  hips cmd +1->-34
+   tS 3.0: yaw -6->+5 deg/s  rail +0.7->+9.9  roll +0.3->+6.1  bank +3.1->+7.6  ask +0.0->+0.0  hips cmd -42->+5
+   W0 (30/30 fr; apart 0.00/0.10) yaw N.m base/arm/diff: WATER -25.3/-48.1/-22.8 [HULL -3.6 FOILS -18.3 OTHER -1.0] RIDER +21.1 twAct -26.8/-31.4/-4.6 twT +5.2 yTot -1.71
+      deck roll rad/s2 diff: T +6.3 WATER -16.2 [press -14.5 rails +0.9 buoy -0.2] PASS -31.2 [ankle pas -23.9 carry +0.0 grav +0.2 leg -6.7 yawC -0.8] CMD +53.6 [ankle cmd +52.4 swing +0.2]
+      board roll N.m diff: WATER -5.3 [press -1.5 rails -0.0 fins -2.3 buoy +0.0] RIDER(M) +5.5 | state base/arm: bank +14.2/+16.2 roll +14.0/+15.0 rail +15.7/+17.4 yaw +35/+16 vS +7.44/+7.34
+      commands base/arm: ask +48.3/+49.0 rBank +47.9/+48.9 aRest -1.99/-0.49 deg  aT +32.0/+41.2  hips cmd -31.2/-30.2  swT +1.9/-25.4  M +33.8/+39.3
+   W1 (30/30 fr; apart 0.00/0.43) yaw N.m base/arm/diff: WATER -28.6/-77.4/-48.8 [HULL -51.7 FOILS +1.8 OTHER +1.1] RIDER +52.1 twAct -61.3/-1.2/+60.0 twT -6.5 yTot +3.30
+      deck roll rad/s2 diff: T +10.0 WATER -52.8 [press -63.8 rails +0.8 buoy -5.2] PASS +95.8 [ankle pas +83.0 carry +0.0 grav +1.5 leg +8.4 yawC +2.9] CMD -33.0 [ankle cmd -31.5 swing +4.5]
+      board roll N.m diff: WATER -37.8 [press -34.5 rails +0.3 fins +0.4 buoy -3.5] RIDER(M) +37.5 | state base/arm: bank +4.0/+26.2 roll -1.1/+28.1 rail +1.1/+31.7 yaw -13/+59 vS +7.71/+7.68
+      commands base/arm: ask +30.6/+30.4 rBank +31.7/+31.6 aRest +4.71/-0.58 deg  aT +9.6/-34.3  hips cmd -58.7/+0.7  swT -3.9/+40.3  M +7.1/+44.6
+   W2 (60/60 fr; apart 0.00/0.22) yaw N.m base/arm/diff: WATER -11.8/-50.0/-38.3 [HULL -24.9 FOILS -14.7 OTHER +1.3] RIDER +39.3 twAct -55.9/-10.9/+45.0 twT +1.7 yTot +0.99
+      deck roll rad/s2 diff: T +5.1 WATER -25.4 [press -25.7 rails +0.1 buoy -2.7] PASS +65.8 [ankle pas +60.2 carry +0.0 grav +0.7 leg +3.9 yawC +1.0] CMD -35.3 [ankle cmd -34.4 swing +2.3]
+      board roll N.m diff: WATER -22.4 [press -17.1 rails +0.1 fins -1.7 buoy -2.5] RIDER(M) +22.3 | state base/arm: bank +4.4/+17.9 roll +1.9/+16.9 rail +3.3/+20.8 yaw -2/+29 vS +7.75/+7.13
+      commands base/arm: ask +16.1/+16.0 rBank +16.8/+16.7 aRest +1.62/+0.83 deg  aT +10.5/-6.7  hips cmd -55.6/-10.9  swT -0.8/+16.1  M +10.3/+32.6
+   WF (164/164 fr; apart 0.00/0.08) yaw N.m base/arm/diff: WATER -10.3/-24.3/-13.9 [HULL -8.3 FOILS -7.1 OTHER +1.4] RIDER +14.3 twAct -42.8/-5.5/+37.3 twT -0.1 yTot +0.35
+      deck roll rad/s2 diff: T +1.6 WATER -22.4 [press -19.2 rails +0.1 buoy -2.4] PASS +19.4 [ankle pas +12.4 carry +0.0 grav +0.3 leg +6.3 yawC +0.3] CMD +4.7 [ankle cmd +5.2 swing +0.7]
+      board roll N.m diff: WATER -15.5 [press -12.0 rails +0.0 fins -0.8 buoy -1.8] RIDER(M) +15.5 | state base/arm: bank +4.8/+11.0 roll +3.4/+10.3 rail +3.9/+16.0 yaw +2/+15 vS +6.95/+5.74
+      commands base/arm: ask +5.9/+5.8 rBank +6.2/+6.1 aRest +0.74/-0.30 deg  aT +8.8/+9.2  hips cmd -42.1/-5.0  swT -0.2/+6.0  M +8.7/+24.2
+
+med:s1:w10:hisway:left [comp] Ad balance +5.20 -> Pd +5.42; W1 class LOGIC (roll logic True, yaw logic False)
+   tS 2.0: yaw +31->+22 deg/s  rail +15.7->+15.3  roll +14.0->+13.3  bank +14.6->+14.5  ask +25.6->+25.3  hips cmd -13->-25
+   tS 2.25: yaw -40->-29 deg/s  rail -1.7->+0.7  roll -2.8->-0.6  bank +3.4->+4.2  ask +5.5->+5.3  hips cmd +6->-3
+   tS 2.5: yaw -28->-5 deg/s  rail -0.1->+3.0  roll -0.9->+1.8  bank -1.1->+0.9  ask +0.0->+0.0  hips cmd -37->-36
+   tS 3.0: yaw +4->-5 deg/s  rail -0.2->-1.6  roll -0.5->-2.0  bank -0.9->-1.6  ask +0.0->+0.0  hips cmd -24->-19
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -31.7/-44.4/-12.7 [HULL -9.8 FOILS -3.1 OTHER +0.2] RIDER +12.3 twAct +1.2/-0.3/-1.6 twT -0.6 yTot -0.42
+      deck roll rad/s2 diff: T -0.3 WATER -14.0 [press -13.9 rails +0.1 buoy -0.4] PASS +12.7 [ankle pas +11.3 carry +0.0 grav +0.3 leg +1.1 yawC +0.1] CMD +0.9 [ankle cmd +1.5 swing +0.0]
+      board roll N.m diff: WATER -2.2 [press -3.5 rails -0.0 fins -0.4 buoy -0.4] RIDER(M) +2.2 | state base/arm: bank +18.7/+21.9 roll +18.0/+21.0 rail +18.9/+22.4 yaw +39/+46 vS +5.53/+5.58
+      commands base/arm: ask +35.7/+36.5 rBank +36.1/+37.0 aRest -1.72/-1.46 deg  aT +28.8/+30.7  hips cmd +2.1/-0.0  swT +0.0/+0.0  M +31.2/+33.4
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -14.7/-12.7/+2.1 [HULL +0.5 FOILS +2.2 OTHER -0.5] RIDER -1.6 twAct -15.0/-14.9/+0.0 twT +1.4 yTot +0.44
+      deck roll rad/s2 diff: T +1.0 WATER -5.4 [press -4.6 rails +0.0 buoy -0.4] PASS -5.7 [ankle pas -5.3 carry +0.0 grav +0.0 leg -0.3 yawC -0.0] CMD +12.0 [ankle cmd +12.4 swing -0.0]
+      board roll N.m diff: WATER -7.1 [press -4.5 rails +0.0 fins +0.2 buoy -0.3] RIDER(M) +7.2 | state base/arm: bank +4.8/+5.7 roll +2.5/+3.2 rail +3.8/+4.7 yaw +2/-2 vS +6.18/+5.84
+      commands base/arm: ask +8.8/+8.6 rBank +9.6/+9.4 aRest +2.10/+1.60 deg  aT -1.2/+6.2  hips cmd -18.4/-16.7  swT -0.0/+0.0  M -0.9/+6.2
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -6.1/-5.8/+0.3 [HULL +0.5 FOILS +0.0 OTHER -0.3] RIDER -0.3 twAct -16.9/-18.3/-1.4 twT +0.0 yTot -0.00
+      deck roll rad/s2 diff: T +0.4 WATER -2.2 [press -1.7 rails +0.0 buoy -0.4] PASS +0.6 [ankle pas +1.0 carry +0.0 grav +0.0 leg -0.5 yawC +0.0] CMD +2.0 [ankle cmd +2.4 swing -0.0]
+      board roll N.m diff: WATER -3.3 [press -2.5 rails +0.0 fins +0.0 buoy -0.3] RIDER(M) +3.3 | state base/arm: bank +1.8/+2.5 roll +0.7/+1.3 rail +1.6/+2.3 yaw -1/-2 vS +6.94/+6.78
+      commands base/arm: ask +4.4/+4.3 rBank +4.8/+4.7 aRest +1.02/+1.01 deg  aT -1.2/+2.0  hips cmd -17.5/-18.6  swT -0.0/+0.0  M -1.2/+2.1
+   WF (177/177 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -6.6/-2.1/+4.5 [HULL +3.5 FOILS +1.0 OTHER -0.0] RIDER -4.6 twAct -13.8/-18.4/-4.7 twT -0.4 yTot -0.05
+      deck roll rad/s2 diff: T -0.3 WATER +3.0 [press +1.8 rails -0.0 buoy +0.2] PASS +0.1 [ankle pas +1.7 carry +0.0 grav -0.1 leg -1.5 yawC +0.0] CMD -3.4 [ankle cmd -3.3 swing -0.0]
+      board roll N.m diff: WATER +1.2 [press +0.3 rails -0.0 fins +0.1 buoy +0.2] RIDER(M) -1.2 | state base/arm: bank +3.2/+1.1 roll +3.0/+0.7 rail +3.5/+1.3 yaw +1/-1 vS +5.94/+5.93
+      commands base/arm: ask +1.5/+1.5 rBank +1.6/+1.6 aRest -0.01/+0.25 deg  aT +2.5/+1.3  hips cmd -13.3/-18.4  swT -0.0/+0.0  M +2.6/+1.4
+
+med:s1:w10:hisway:right [comp] Ad balance +5.28 -> Pd +5.25; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw +22->-2 deg/s  rail +10.6->+8.5  roll +9.5->+7.1  bank +11.0->+9.6  ask +24.1->+23.3  hips cmd -25->-34
+   tS 2.25: yaw -17->+11 deg/s  rail +0.5->+3.5  roll +0.0->+2.8  bank +4.3->+3.4  ask +4.0->+3.3  hips cmd +11->-40
+   tS 2.5: yaw -16->+4 deg/s  rail +0.2->+0.2  roll +0.1->+0.0  bank +0.2->+0.1  ask +0.0->+0.0  hips cmd -19->-25
+   tS 3.0: yaw -3->-3 deg/s  rail -1.2->-1.1  roll -1.1->-1.0  bank -1.0->-0.8  ask +0.0->+0.0  hips cmd -25->-21
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -29.1/-38.8/-9.7 [HULL -6.1 FOILS -3.7 OTHER +0.1] RIDER +9.1 twAct -6.7/-9.5/-2.8 twT -0.4 yTot -0.59
+      deck roll rad/s2 diff: T +0.3 WATER -8.8 [press -9.3 rails +0.1 buoy -0.1] PASS +18.0 [ankle pas +18.9 carry +0.0 grav +0.2 leg -1.1 yawC +0.1] CMD -8.9 [ankle cmd -8.7 swing +0.0]
+      board roll N.m diff: WATER -2.1 [press -3.0 rails -0.0 fins -0.4 buoy -0.2] RIDER(M) +2.1 | state base/arm: bank +16.5/+18.6 roll +15.4/+17.0 rail +16.2/+18.2 yaw +33/+36 vS +5.43/+5.45
+      commands base/arm: ask +34.9/+35.4 rBank +35.3/+35.9 aRest -0.90/-0.20 deg  aT +23.7/+25.7  hips cmd -7.4/-10.8  swT +0.0/+0.0  M +25.6/+27.6
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -10.7/-8.4/+2.3 [HULL +1.0 FOILS +1.3 OTHER -0.1] RIDER -1.6 twAct -19.3/-21.5/-2.1 twT +1.7 yTot +0.63
+      deck roll rad/s2 diff: T +0.4 WATER -2.4 [press -2.9 rails +0.0 buoy +0.1] PASS +4.7 [ankle pas +4.0 carry +0.0 grav -0.0 leg +0.7 yawC -0.0] CMD -1.8 [ankle cmd -2.4 swing +0.0]
+      board roll N.m diff: WATER -2.2 [press -1.3 rails +0.0 fins +0.1 buoy +0.1] RIDER(M) +2.3 | state base/arm: bank +4.3/+4.1 roll +2.2/+2.0 rail +2.8/+2.8 yaw -5/-8 vS +6.44/+6.15
+      commands base/arm: ask +7.8/+7.4 rBank +8.6/+8.1 aRest +1.46/+1.13 deg  aT +3.8/+6.4  hips cmd -20.6/-20.8  swT +0.0/+0.0  M +3.9/+6.1
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -4.7/-3.3/+1.5 [HULL +0.6 FOILS +0.9 OTHER -0.0] RIDER -1.3 twAct -20.0/-23.5/-3.5 twT -0.1 yTot +0.14
+      deck roll rad/s2 diff: T -0.1 WATER -0.8 [press -1.1 rails +0.0 buoy +0.1] PASS +1.1 [ankle pas +1.1 carry +0.0 grav -0.0 leg +0.0 yawC +0.0] CMD -0.4 [ankle cmd -0.8 swing +0.0]
+      board roll N.m diff: WATER -0.6 [press -0.5 rails +0.0 fins +0.1 buoy +0.0] RIDER(M) +0.6 | state base/arm: bank +1.8/+1.6 roll +0.8/+0.6 rail +1.0/+1.0 yaw -5/-6 vS +7.11/+6.94
+      commands base/arm: ask +3.9/+3.7 rBank +4.3/+4.0 aRest +0.78/+0.57 deg  aT +1.6/+2.3  hips cmd -20.3/-23.7  swT +0.0/+0.0  M +1.6/+2.2
+   WF (180/180 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -5.1/-5.8/-0.7 [HULL -0.6 FOILS -0.1 OTHER -0.0] RIDER +0.8 twAct -15.6/-17.5/-1.9 twT +0.2 yTot +0.07
+      deck roll rad/s2 diff: T +0.1 WATER -1.9 [press -1.5 rails +0.0 buoy -0.1] PASS +0.8 [ankle pas -0.3 carry +0.0 grav +0.0 leg +1.0 yawC -0.0] CMD +1.2 [ankle cmd +1.1 swing +0.0]
+      board roll N.m diff: WATER -0.8 [press -0.4 rails +0.0 fins -0.0 buoy -0.1] RIDER(M) +0.8 | state base/arm: bank +2.5/+3.1 roll +2.2/+2.9 rail +2.2/+3.0 yaw -1/-1 vS +5.98/+5.94
+      commands base/arm: ask +1.3/+1.2 rBank +1.4/+1.3 aRest +0.06/-0.09 deg  aT +2.8/+3.7  hips cmd -15.2/-16.8  swT +0.0/+0.0  M +2.8/+3.6
+
+med:s1:w6:hisway:left [comp] Ad balance +3.60 -> Pd +3.72; W1 class PHYSICS (roll logic False, yaw logic False)
+   tS 2.0: yaw +33->-21 deg/s  rail +12.8->+7.6  roll +12.3->+6.9  bank +13.1->+15.5  ask +50.0->+48.9  hips cmd -63->-38
+   tS 2.25: yaw +6->-10 deg/s  rail +1.4->+11.7  roll +1.0->+11.2  bank +6.6->+13.8  ask +29.9->+28.8  hips cmd -44->-72
+   tS 2.5: yaw -37->+25 deg/s  rail +3.6->+14.7  roll +3.5->+14.3  bank +5.7->+13.3  ask +9.9->+8.8  hips cmd -51->-66
+   tS 3.0: yaw +47->+17 deg/s  rail +24.7->+15.0  roll +24.7->+14.4  bank +26.2->+15.9  ask +0.0->+0.0  hips cmd -36->-39
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -13.6/-32.0/-18.5 [HULL -10.3 FOILS -8.1 OTHER -0.1] RIDER +17.1 twAct -37.2/-44.4/-7.2 twT +0.2 yTot -1.31
+      deck roll rad/s2 diff: T -0.7 WATER -5.6 [press -4.5 rails -0.1 buoy -0.7] PASS +58.7 [ankle pas +49.4 carry +0.0 grav +0.3 leg +9.1 yawC -0.1] CMD -53.8 [ankle cmd -53.3 swing +0.2]
+      board roll N.m diff: WATER +4.8 [press +2.2 rails -0.0 fins -1.0 buoy -0.3] RIDER(M) -4.8 | state base/arm: bank +14.7/+18.1 roll +13.3/+15.9 rail +13.9/+16.7 yaw +24/+31 vS +7.88/+7.84
+      commands base/arm: ask +48.4/+49.9 rBank +48.1/+49.9 aRest -1.33/+1.33 deg  aT +29.9/+25.6  hips cmd -37.8/-45.4  swT +0.0/-2.5  M +31.8/+27.0
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -25.9/-24.6/+1.4 [HULL -6.4 FOILS +7.5 OTHER +0.2] RIDER +0.3 twAct -63.5/-45.5/+17.9 twT -0.2 yTot +1.65
+      deck roll rad/s2 diff: T -3.0 WATER -17.2 [press -10.2 rails +0.4 buoy -2.0] PASS -65.4 [ankle pas -55.2 carry +0.0 grav +0.2 leg -10.1 yawC -0.3] CMD +79.5 [ankle cmd +82.5 swing -0.2]
+      board roll N.m diff: WATER -19.9 [press -16.6 rails +0.1 fins +0.9 buoy -2.2] RIDER(M) +19.8 | state base/arm: bank +7.6/+15.1 roll +3.4/+11.8 rail +3.8/+12.3 yaw +2/+18 vS +7.05/+7.08
+      commands base/arm: ask +30.6/+29.5 rBank +31.7/+30.6 aRest +3.80/-0.51 deg  aT +9.4/+26.9  hips cmd -62.9/-45.6  swT +0.0/+1.9  M +7.9/+27.7
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -19.0/-23.7/-4.7 [HULL -1.6 FOILS -3.3 OTHER +0.1] RIDER +4.9 twAct -55.2/-46.4/+8.9 twT +2.9 yTot +0.17
+      deck roll rad/s2 diff: T +0.1 WATER -1.4 [press +1.1 rails -0.1 buoy -1.0] PASS -5.8 [ankle pas -5.5 carry +0.0 grav +0.0 leg -0.1 yawC -0.2] CMD +7.3 [ankle cmd +8.4 swing -0.1]
+      board roll N.m diff: WATER -4.4 [press -3.0 rails +0.0 fins -0.4 buoy -0.9] RIDER(M) +4.4 | state base/arm: bank +11.4/+14.2 roll +9.4/+11.5 rail +9.5/+11.9 yaw +8/+14 vS +6.69/+6.54
+      commands base/arm: ask +16.1/+15.4 rBank +16.8/+16.1 aRest +0.78/+0.40 deg  aT +18.1/+22.3  hips cmd -54.5/-45.4  swT +0.0/+1.3  M +18.3/+22.7
+   WF (81/81 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -31.9/-27.6/+4.2 [HULL +5.3 FOILS -1.2 OTHER +0.1] RIDER -4.0 twAct -46.3/-41.2/+5.1 twT +1.3 yTot +0.21
+      deck roll rad/s2 diff: T -0.2 WATER +15.7 [press +14.9 rails -0.2 buoy -0.2] PASS -25.0 [ankle pas -21.1 carry +0.0 grav -0.4 leg -3.4 yawC -0.0] CMD +9.1 [ankle cmd +9.0 swing -0.1]
+      board roll N.m diff: WATER -0.6 [press +0.4 rails -0.0 fins -0.1 buoy -0.5] RIDER(M) +0.6 | state base/arm: bank +17.4/+15.9 roll +15.4/+13.7 rail +15.6/+14.3 yaw +18/+17 vS +6.45/+6.02
+      commands base/arm: ask +11.9/+11.4 rBank +12.5/+11.9 aRest +0.43/-0.03 deg  aT +22.8/+23.2  hips cmd -44.7/-39.7  swT +0.0/+1.0  M +23.2/+23.8
+
+med:s1:w6:hisway:right [comp] Ad balance +3.72 -> Pd +3.50; W1 class LOGIC (roll logic True, yaw logic False)
+   tS 2.0: yaw +4->-58 deg/s  rail +9.3->+6.9  roll +9.5->+7.2  bank +12.6->+17.3  ask +50.0->+49.5  hips cmd -59->-5
+   tS 2.25: yaw +38->+4 deg/s  rail +3.7->+5.9  roll +3.9->+6.0  bank +6.6->+3.1  ask +29.9->+29.5  hips cmd -82->-100
+   tS 2.5: yaw -50->+103 deg/s  rail -3.3->+27.8  roll -3.1->+28.2  bank +0.8->+24.0  ask +9.9->+9.4  hips cmd -62->+63
+   tS 3.0: yaw +47->+49 deg/s  rail +22.0->+29.0  roll +22.2->+29.2  bank +22.4->+31.2  ask +0.0->+0.0  hips cmd -33->+23
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -10.6/-31.5/-20.9 [HULL -6.3 FOILS -14.6 OTHER -0.0] RIDER +19.6 twAct -38.2/-48.4/-10.2 twT +2.2 yTot -1.29
+      deck roll rad/s2 diff: T +2.9 WATER -0.4 [press +2.9 rails -0.3 buoy -0.2] PASS +75.1 [ankle pas +69.5 carry +0.0 grav +0.2 leg +5.5 yawC -0.1] CMD -71.8 [ankle cmd -72.4 swing +0.8]
+      board roll N.m diff: WATER +2.8 [press +3.0 rails -0.0 fins -1.8 buoy +0.0] RIDER(M) -2.7 | state base/arm: bank +13.9/+16.1 roll +13.2/+13.8 rail +12.8/+13.6 yaw +19/+18 vS +7.86/+7.81
+      commands base/arm: ask +48.4/+50.0 rBank +48.1/+50.0 aRest -0.39/+2.79 deg  aT +22.7/+22.2  hips cmd -42.2/-50.8  swT +0.0/-10.5  M +24.9/+22.2
+   W1 (30/30 fr; apart 0.00/0.73) yaw N.m base/arm/diff: WATER -29.9/-33.2/-3.3 [HULL -1.5 FOILS -1.6 OTHER -0.2] RIDER +6.6 twAct -59.9/-24.1/+35.8 twT +9.9 yTot +3.34
+      deck roll rad/s2 diff: T +11.4 WATER -23.5 [press -17.3 rails +0.3 buoy -1.2] PASS +21.4 [ankle pas +34.6 carry +0.0 grav +0.2 leg -11.2 yawC -2.2] CMD +13.5 [ankle cmd +16.9 swing -0.3]
+      board roll N.m diff: WATER -28.0 [press -16.2 rails +0.1 fins -0.2 buoy -1.5] RIDER(M) +28.2 | state base/arm: bank +6.9/+13.8 roll +3.2/+9.9 rail +3.0/+9.7 yaw +9/-1 vS +7.14/+7.15
+      commands base/arm: ask +30.6/+30.1 rBank +31.7/+31.3 aRest +3.66/+0.11 deg  aT +5.2/+23.2  hips cmd -59.3/-11.6  swT -0.5/+2.9  M +3.4/+31.6
+   W2 (60/60 fr; apart 0.00/0.43) yaw N.m base/arm/diff: WATER -15.1/-37.6/-22.6 [HULL -13.8 FOILS -8.7 OTHER -0.1] RIDER +23.0 twAct -54.0/-24.9/+29.2 twT -1.9 yTot +0.39
+      deck roll rad/s2 diff: T +3.3 WATER -24.4 [press -23.2 rails +0.6 buoy -2.8] PASS +47.7 [ankle pas +39.2 carry +0.0 grav +0.8 leg +7.8 yawC -0.1] CMD -20.0 [ankle cmd -16.6 swing +0.1]
+      board roll N.m diff: WATER -13.3 [press -8.6 rails +0.1 fins -0.9 buoy -1.5] RIDER(M) +13.3 | state base/arm: bank +8.5/+18.5 roll +6.7/+17.0 rail +6.4/+16.8 yaw +4/+22 vS +6.75/+6.63
+      commands base/arm: ask +16.1/+15.8 rBank +16.8/+16.5 aRest +0.55/-0.27 deg  aT +14.0/+14.8  hips cmd -52.6/-22.2  swT +0.0/+7.9  M +13.8/+27.1
+   WF (75/75 fr; apart 0.00/0.35) yaw N.m base/arm/diff: WATER -23.5/-43.5/-20.0 [HULL -12.6 FOILS -7.4 OTHER -0.0] RIDER +20.3 twAct -49.3/-19.7/+29.6 twT -0.6 yTot +0.31
+      deck roll rad/s2 diff: T +3.5 WATER -38.6 [press -33.5 rails +0.4 buoy -2.6] PASS +60.5 [ankle pas +47.5 carry +0.0 grav +1.1 leg +12.2 yawC -0.3] CMD -18.5 [ankle cmd -15.4 swing +0.0]
+      board roll N.m diff: WATER -11.9 [press -7.7 rails +0.1 fins -0.8 buoy -1.2] RIDER(M) +11.9 | state base/arm: bank +12.4/+22.1 roll +10.7/+20.5 rail +10.4/+20.2 yaw +14/+27 vS +6.59/+6.39
+      commands base/arm: ask +12.9/+12.6 rBank +13.5/+13.2 aRest +0.40/-0.16 deg  aT +17.4/+19.2  hips cmd -47.6/-16.7  swT +0.1/+6.5  M +17.3/+29.2
+
+med:s2:w11:hisway:left [comp] Ad balance +4.08 -> Pd +4.03; W1 class LOGIC (roll logic True, yaw logic False)
+   tS 2.0: yaw +36->+39 deg/s  rail +17.0->+22.4  roll +17.0->+22.3  bank +20.0->+25.1  ask +48.7->+48.7  hips cmd -39->-34
+   tS 2.25: yaw +26->+33 deg/s  rail +10.8->+11.9  roll +10.8->+11.8  bank +11.8->+12.6  ask +28.6->+28.6  hips cmd -74->-85
+   tS 2.5: yaw +10->+20 deg/s  rail +3.7->+4.4  roll +3.8->+4.5  bank +6.3->+6.4  ask +8.6->+8.6  hips cmd -39->-42
+   tS 3.0: yaw +14->+17 deg/s  rail +8.4->+8.1  roll +8.4->+8.1  bank +8.3->+7.6  ask +0.0->+0.0  hips cmd -42->-44
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -13.9/-34.1/-20.2 [HULL -17.5 FOILS -2.7 OTHER -0.0] RIDER +19.8 twAct -26.7/-23.5/+3.2 twT -0.2 yTot -0.41
+      deck roll rad/s2 diff: T -1.2 WATER -41.3 [press -39.0 rails +0.8 buoy -1.2] PASS +4.2 [ankle pas +1.5 carry +0.0 grav +0.9 leg +1.6 yawC +0.1] CMD +35.9 [ankle cmd +38.9 swing +0.0]
+      board roll N.m diff: WATER -6.9 [press -7.6 rails +0.1 fins -0.2 buoy -0.6] RIDER(M) +6.9 | state base/arm: bank +18.2/+26.2 roll +15.6/+23.7 rail +15.7/+23.9 yaw +23/+38 vS +8.39/+8.45
+      commands base/arm: ask +48.7/+50.0 rBank +48.5/+50.0 aRest -0.40/-1.18 deg  aT +39.3/+45.4  hips cmd -27.7/-24.4  swT +0.0/+0.0  M +41.5/+48.4
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -30.0/-36.9/-6.9 [HULL -2.4 FOILS -4.5 OTHER +0.0] RIDER +7.1 twAct -43.9/-41.5/+2.3 twT +1.2 yTot +0.18
+      deck roll rad/s2 diff: T +0.9 WATER -5.6 [press -4.4 rails +0.0 buoy -0.2] PASS +3.1 [ankle pas +0.2 carry +0.0 grav +0.2 leg +2.7 yawC -0.1] CMD +3.4 [ankle cmd +4.1 swing +0.2]
+      board roll N.m diff: WATER -0.2 [press +0.3 rails -0.0 fins -0.5 buoy -0.2] RIDER(M) +0.2 | state base/arm: bank +13.1/+15.2 roll +10.1/+11.9 rail +10.1/+12.0 yaw +20/+23 vS +7.44/+7.28
+      commands base/arm: ask +29.3/+29.3 rBank +30.4/+30.4 aRest +1.77/+1.91 deg  aT +16.8/+16.8  hips cmd -43.4/-40.3  swT +0.0/-2.2  M +16.8/+17.0
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -18.9/-21.4/-2.5 [HULL -0.6 FOILS -1.9 OTHER +0.0] RIDER +2.5 twAct -44.7/-44.2/+0.5 twT +0.8 yTot +0.04
+      deck roll rad/s2 diff: T +0.5 WATER -2.4 [press -2.2 rails -0.0 buoy -0.0] PASS +3.1 [ankle pas +0.2 carry +0.0 grav +0.1 leg +2.8 yawC -0.0] CMD -0.2 [ankle cmd +0.2 swing +0.0]
+      board roll N.m diff: WATER +1.4 [press +1.2 rails -0.0 fins -0.2 buoy -0.0] RIDER(M) -1.4 | state base/arm: bank +9.3/+9.9 roll +7.2/+7.7 rail +7.2/+7.7 yaw +7/+7 vS +7.02/+6.87
+      commands base/arm: ask +15.3/+15.3 rBank +16.0/+16.0 aRest +0.82/+1.01 deg  aT +13.2/+11.6  hips cmd -44.8/-44.1  swT +0.0/-0.0  M +13.2/+11.8
+   WF (107/107 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -23.9/-25.5/-1.6 [HULL -0.7 FOILS -0.8 OTHER +0.0] RIDER +1.6 twAct -36.1/-35.3/+0.8 twT +0.3 yTot +0.03
+      deck roll rad/s2 diff: T +0.3 WATER -3.5 [press -3.2 rails +0.0 buoy -0.1] PASS +1.2 [ankle pas -2.0 carry +0.0 grav +0.1 leg +3.2 yawC -0.0] CMD +2.6 [ankle cmd +3.0 swing +0.0]
+      board roll N.m diff: WATER +0.7 [press +0.6 rails +0.0 fins -0.1 buoy +0.0] RIDER(M) -0.7 | state base/arm: bank +12.7/+13.3 roll +11.2/+12.0 rail +11.2/+12.1 yaw +13/+14 vS +6.26/+6.12
+      commands base/arm: ask +8.6/+8.6 rBank +9.0/+9.0 aRest +0.13/+0.14 deg  aT +16.2/+15.4  hips cmd -35.2/-34.3  swT +0.0/+0.1  M +16.5/+15.8
+
+med:s2:w11:hisway:right [comp] Ad balance +4.45 -> Pd +4.22; W1 class MIXED (roll logic False, yaw logic False)
+   tS 2.0: yaw +32->+38 deg/s  rail +16.4->+22.8  roll +16.4->+22.7  bank +19.7->+25.4  ask +48.7->+48.7  hips cmd -39->-33
+   tS 2.25: yaw +25->+38 deg/s  rail +10.5->+12.1  roll +10.5->+12.0  bank +11.5->+12.5  ask +28.6->+28.6  hips cmd -74->-85
+   tS 2.5: yaw +13->+23 deg/s  rail +3.9->+3.9  roll +4.1->+3.8  bank +6.4->+6.2  ask +8.6->+8.6  hips cmd -36->-34
+   tS 3.0: yaw +12->+8 deg/s  rail +7.4->+5.0  roll +7.6->+5.0  bank +7.6->+4.8  ask +0.0->+0.0  hips cmd -39->-39
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -15.2/-34.3/-19.1 [HULL -16.9 FOILS -2.2 OTHER -0.0] RIDER +18.8 twAct -25.9/-22.4/+3.5 twT -0.2 yTot -0.27
+      deck roll rad/s2 diff: T -1.0 WATER -43.3 [press -40.9 rails +0.8 buoy -1.1] PASS +7.4 [ankle pas +6.1 carry +0.0 grav +0.9 leg +0.2 yawC +0.2] CMD +34.9 [ankle cmd +37.9 swing +0.0]
+      board roll N.m diff: WATER -8.2 [press -8.6 rails +0.1 fins -0.2 buoy -0.5] RIDER(M) +8.1 | state base/arm: bank +18.6/+26.5 roll +16.2/+24.1 rail +16.2/+24.3 yaw +25/+39 vS +8.40/+8.46
+      commands base/arm: ask +48.7/+50.0 rBank +48.5/+50.0 aRest -0.28/-1.06 deg  aT +38.0/+45.3  hips cmd -27.5/-23.6  swT +0.0/+0.0  M +40.3/+48.4
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -29.2/-38.7/-9.5 [HULL -3.6 FOILS -5.9 OTHER -0.0] RIDER +9.6 twAct -42.6/-40.5/+2.1 twT +2.1 yTot +0.11
+      deck roll rad/s2 diff: T +0.9 WATER -4.9 [press -3.5 rails +0.0 buoy -0.1] PASS +6.6 [ankle pas +4.0 carry +0.0 grav +0.2 leg +2.4 yawC -0.0] CMD -0.8 [ankle cmd -0.1 swing +0.2]
+      board roll N.m diff: WATER +0.8 [press +1.1 rails -0.0 fins -0.7 buoy -0.2] RIDER(M) -0.8 | state base/arm: bank +12.9/+15.1 roll +9.7/+11.7 rail +9.7/+11.8 yaw +18/+22 vS +7.47/+7.31
+      commands base/arm: ask +29.3/+29.3 rBank +30.4/+30.4 aRest +1.80/+2.21 deg  aT +17.2/+16.6  hips cmd -41.6/-38.6  swT +0.0/-3.0  M +17.2/+16.4
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -18.6/-21.6/-2.9 [HULL -0.3 FOILS -2.7 OTHER +0.0] RIDER +2.9 twAct -43.9/-43.9/+0.0 twT +1.2 yTot -0.04
+      deck roll rad/s2 diff: T +0.4 WATER -1.6 [press -1.7 rails -0.0 buoy +0.1] PASS +7.7 [ankle pas +3.9 carry +0.0 grav +0.1 leg +3.7 yawC -0.0] CMD -5.7 [ankle cmd -5.3 swing +0.0]
+      board roll N.m diff: WATER +3.1 [press +2.6 rails -0.0 fins -0.3 buoy +0.1] RIDER(M) -3.1 | state base/arm: bank +9.0/+9.1 roll +6.9/+6.8 rail +6.8/+6.9 yaw +6/+6 vS +7.07/+6.94
+      commands base/arm: ask +15.3/+15.3 rBank +16.0/+16.0 aRest +0.88/+1.25 deg  aT +12.8/+9.7  hips cmd -43.8/-43.7  swT +0.0/-0.0  M +12.8/+9.7
+   WF (118/118 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -23.1/-22.2/+1.0 [HULL -1.2 FOILS +2.1 OTHER +0.0] RIDER -0.8 twAct -37.7/-35.8/+1.9 twT +1.0 yTot +0.15
+      deck roll rad/s2 diff: T +0.7 WATER -5.3 [press -5.1 rails +0.0 buoy +0.1] PASS -4.8 [ankle pas -8.4 carry +0.0 grav +0.1 leg +3.5 yawC -0.0] CMD +10.9 [ankle cmd +10.8 swing +0.0]
+      board roll N.m diff: WATER -0.7 [press -0.3 rails +0.0 fins +0.2 buoy +0.0] RIDER(M) +0.7 | state base/arm: bank +10.1/+11.0 roll +8.2/+9.6 rail +8.2/+10.1 yaw +14/+11 vS +6.13/+5.98
+      commands base/arm: ask +7.8/+7.8 rBank +8.1/+8.1 aRest +0.88/+0.32 deg  aT +13.0/+13.0  hips cmd -37.2/-34.9  swT +0.0/+0.1  M +12.4/+13.1
+
+med:s2:w1:hisway:left [comp] Ad wave +3.58 -> Pd +3.63; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw +3->+33 deg/s  rail +8.3->+16.3  roll +9.9->+17.9  bank +11.9->+17.4  ask +43.0->+49.9  hips cmd -11->-25
+   tS 2.25: yaw +27->+57 deg/s  rail +9.4->+12.0  roll +11.4->+14.4  bank +14.2->+15.9  ask +22.9->+29.9  hips cmd -17->-47
+   tS 2.5: yaw +18->+8 deg/s  rail +9.1->+4.6  roll +10.9->+6.8  bank +11.2->+8.8  ask +3.0->+9.8  hips cmd -51->-52
+   tS 3.0: yaw +12->+5 deg/s  rail +13.2->+8.8  roll +14.6->+10.6  bank +14.6->+9.9  ask +0.0->+0.0  hips cmd -10->-28
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -2.6/-3.3/-0.7 [HULL -0.8 FOILS +0.3 OTHER -0.1] RIDER +1.2 twAct -18.5/-22.3/-3.8 twT +1.0 yTot +0.55
+      deck roll rad/s2 diff: T +0.2 WATER -6.1 [press -3.4 rails +0.1 buoy -0.5] PASS -6.0 [ankle pas -1.7 carry +0.0 grav +0.1 leg -4.3 yawC -0.0] CMD +12.3 [ankle cmd +13.7 swing +0.0]
+      board roll N.m diff: WATER -8.7 [press -6.4 rails +0.0 fins +0.1 buoy -0.7] RIDER(M) +8.7 | state base/arm: bank +4.8/+7.6 roll +3.1/+5.5 rail +1.7/+4.1 yaw -6/-4 vS +7.83/+7.85
+      commands base/arm: ask +22.3/+34.1 rBank +21.2/+32.7 aRest +1.54/+0.66 deg  aT +10.6/+18.8  hips cmd -19.5/-23.8  swT +0.0/+0.0  M +10.1/+18.7
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -29.2/-44.7/-15.5 [HULL -7.0 FOILS -8.5 OTHER +0.0] RIDER +14.9 twAct -19.6/-30.7/-11.1 twT +1.1 yTot -0.52
+      deck roll rad/s2 diff: T +0.2 WATER +2.1 [press +2.2 rails +0.0 buoy -0.1] PASS +27.4 [ankle pas +23.6 carry +0.0 grav +0.2 leg +3.5 yawC +0.1] CMD -29.3 [ankle cmd -28.8 swing +0.2]
+      board roll N.m diff: WATER +6.1 [press +4.2 rails -0.0 fins -1.0 buoy -0.2] RIDER(M) -6.1 | state base/arm: bank +13.7/+15.7 roll +13.1/+15.1 rail +11.3/+12.9 yaw +34/+47 vS +6.70/+6.68
+      commands base/arm: ask +23.6/+30.6 rBank +24.7/+31.7 aRest -0.88/+0.46 deg  aT +15.5/+9.8  hips cmd -20.5/-31.2  swT +0.7/-2.1  M +16.4/+10.3
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -27.0/-30.0/-3.0 [HULL -0.8 FOILS -2.1 OTHER -0.1] RIDER +2.8 twAct -18.9/-32.2/-13.3 twT +0.3 yTot -0.25
+      deck roll rad/s2 diff: T +0.1 WATER +4.3 [press +2.6 rails +0.0 buoy +0.4] PASS +9.5 [ankle pas +6.1 carry +0.0 grav +0.0 leg +3.3 yawC +0.0] CMD -13.7 [ankle cmd -13.2 swing +0.0]
+      board roll N.m diff: WATER +6.2 [press +4.6 rails -0.0 fins -0.3 buoy +0.3] RIDER(M) -6.2 | state base/arm: bank +12.4/+11.4 roll +11.4/+10.3 rail +9.7/+8.3 yaw +20/+20 vS +5.99/+5.98
+      commands base/arm: ask +12.0/+16.1 rBank +12.6/+16.8 aRest -0.15/+0.49 deg  aT +14.1/+8.2  hips cmd -18.4/-32.0  swT -0.0/+0.1  M +14.4/+8.2
+   WF (80/80 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -30.2/-29.6/+0.6 [HULL +1.2 FOILS -0.5 OTHER -0.1] RIDER -0.8 twAct -12.6/-27.8/-15.2 twT -0.3 yTot -0.20
+      deck roll rad/s2 diff: T -0.3 WATER +6.6 [press +4.1 rails +0.0 buoy +0.5] PASS +7.7 [ankle pas +5.5 carry +0.0 grav -0.1 leg +2.2 yawC +0.0] CMD -14.5 [ankle cmd -14.1 swing +0.0]
+      board roll N.m diff: WATER +6.0 [press +4.3 rails -0.0 fins -0.0 buoy +0.4] RIDER(M) -6.0 | state base/arm: bank +14.9/+12.7 roll +14.3/+12.2 rail +12.7/+10.2 yaw +18/+17 vS +5.55/+5.52
+      commands base/arm: ask +9.0/+12.0 rBank +9.4/+12.6 aRest -0.76/-0.19 deg  aT +16.5/+10.7  hips cmd -10.9/-26.7  swT -0.1/+0.2  M +16.9/+10.9
+
+med:s2:w1:hisway:right [comp] Ad wave +3.72 -> Pd +3.67; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw -2->+29 deg/s  rail +9.6->+17.1  roll +8.0->+15.6  bank +10.6->+15.7  ask +42.8->+49.9  hips cmd -12->-31
+   tS 2.25: yaw +32->+70 deg/s  rail +7.7->+8.3  roll +7.0->+8.2  bank +10.5->+10.8  ask +22.7->+29.9  hips cmd -26->-64
+   tS 2.5: yaw -6->-2 deg/s  rail +3.0->-4.4  roll +2.8->-4.5  bank +4.9->-0.3  ask +2.9->+9.8  hips cmd -48->-64
+   tS 3.0: yaw +13->-29 deg/s  rail +10.4->-16.2  roll +10.2->-16.3  bank +9.1->-17.4  ask +0.0->+0.0  hips cmd -24->-61
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -0.6/-0.5/+0.1 [HULL -0.5 FOILS +0.7 OTHER -0.1] RIDER +0.5 twAct -22.8/-27.4/-4.7 twT +0.1 yTot +0.57
+      deck roll rad/s2 diff: T -0.5 WATER -6.0 [press -3.3 rails +0.1 buoy -0.4] PASS -13.7 [ankle pas -7.3 carry +0.0 grav +0.1 leg -6.5 yawC +0.0] CMD +19.2 [ankle cmd +20.8 swing +0.0]
+      board roll N.m diff: WATER -8.5 [press -6.5 rails +0.0 fins +0.1 buoy -0.7] RIDER(M) +8.5 | state base/arm: bank +3.4/+6.3 roll +1.1/+3.8 rail +2.5/+5.2 yaw -11/-8 vS +7.82/+7.81
+      commands base/arm: ask +22.1/+34.5 rBank +21.0/+33.1 aRest +2.05/+1.00 deg  aT +13.0/+21.0  hips cmd -23.1/-29.2  swT +0.0/+0.0  M +12.2/+20.7
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -26.8/-48.0/-21.2 [HULL -5.3 FOILS -15.9 OTHER -0.0] RIDER +20.9 twAct -27.2/-41.4/-14.2 twT +3.1 yTot -0.36
+      deck roll rad/s2 diff: T +0.1 WATER +2.6 [press +3.8 rails -0.1 buoy -0.2] PASS +28.7 [ankle pas +18.3 carry +0.0 grav +0.2 leg +10.0 yawC +0.3] CMD -31.2 [ankle cmd -30.0 swing +0.3]
+      board roll N.m diff: WATER +11.1 [press +8.7 rails -0.0 fins -2.0 buoy +0.1] RIDER(M) -11.1 | state base/arm: bank +10.0/+10.8 roll +8.4/+8.7 rail +9.3/+9.2 yaw +31/+47 vS +6.60/+6.50
+      commands base/arm: ask +23.4/+30.6 rBank +24.5/+31.7 aRest +0.58/+2.66 deg  aT +12.0/+2.5  hips cmd -28.2/-42.0  swT +0.6/-4.7  M +11.6/+0.5
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -18.5/-15.5/+3.0 [HULL +6.2 FOILS -3.2 OTHER +0.0] RIDER -3.6 twAct -27.0/-51.6/-24.6 twT +1.3 yTot -0.61
+      deck roll rad/s2 diff: T -0.6 WATER +17.5 [press +11.7 rails -0.2 buoy +1.9] PASS +16.1 [ankle pas +14.6 carry +0.0 grav -0.2 leg +1.7 yawC +0.1] CMD -34.2 [ankle cmd -33.5 swing -0.0]
+      board roll N.m diff: WATER +16.5 [press +11.8 rails -0.1 fins -0.4 buoy +1.4] RIDER(M) -16.5 | state base/arm: bank +7.7/+0.7 roll +6.5/-1.3 rail +7.1/-0.9 yaw +11/+6 vS +5.90/+5.84
+      commands base/arm: ask +11.9/+16.1 rBank +12.5/+16.8 aRest +0.08/+2.12 deg  aT +10.3/-5.0  hips cmd -26.8/-53.1  swT +0.0/+0.3  M +10.1/-6.4
+   WF (85/85 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -22.8/+2.8/+25.6 [HULL +21.8 FOILS +3.8 OTHER +0.0] RIDER -26.1 twAct -22.3/-62.4/-40.0 twT +0.6 yTot -0.51
+      deck roll rad/s2 diff: T -2.4 WATER +39.5 [press +28.0 rails -0.2 buoy +2.7] PASS +18.5 [ankle pas +25.1 carry +0.0 grav -0.9 leg -5.8 yawC +0.1] CMD -60.5 [ankle cmd -59.9 swing -0.0]
+      board roll N.m diff: WATER +24.4 [press +16.6 rails -0.1 fins +0.5 buoy +2.0] RIDER(M) -24.5 | state base/arm: bank +10.0/-8.2 roll +9.3/-9.6 rail +9.8/-9.5 yaw +17/+6 vS +5.40/+5.27
+      commands base/arm: ask +8.4/+11.3 rBank +8.8/+11.9 aRest -0.26/+2.36 deg  aT +12.4/-11.3  hips cmd -21.3/-64.2  swT -0.0/+0.2  M +11.9/-12.6
+
+med:s2:w2:hisway:left [comp] Ad balance +4.70 -> Pd +4.63; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw +17->+5 deg/s  rail +12.0->+12.4  roll +10.7->+10.8  bank +15.4->+15.9  ask +50.0->+50.0  hips cmd -43->-56
+   tS 2.25: yaw +11->+30 deg/s  rail +9.4->+9.2  roll +8.1->+7.7  bank +11.1->+10.5  ask +29.9->+29.9  hips cmd -58->-66
+   tS 2.5: yaw +0->-29 deg/s  rail +1.8->-0.3  roll +0.7->-1.7  bank +2.8->+2.6  ask +9.9->+9.9  hips cmd -81->-60
+   tS 3.0: yaw +18->+24 deg/s  rail +7.2->+7.5  roll +7.0->+7.0  bank +5.3->+8.4  ask +0.0->+0.0  hips cmd -53->-48
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -11.1/-25.2/-14.2 [HULL -11.2 FOILS -2.9 OTHER -0.1] RIDER +13.7 twAct -33.2/-35.9/-2.8 twT -0.2 yTot -0.53
+      deck roll rad/s2 diff: T -0.8 WATER -12.8 [press -10.9 rails +0.2 buoy -0.9] PASS +16.9 [ankle pas +16.7 carry +0.0 grav +0.4 leg -0.3 yawC +0.1] CMD -5.0 [ankle cmd -3.2 swing +0.0]
+      board roll N.m diff: WATER -2.5 [press -3.6 rails +0.0 fins -0.3 buoy -0.5] RIDER(M) +2.5 | state base/arm: bank +14.7/+19.4 roll +11.8/+16.4 rail +13.0/+17.8 yaw +16/+26 vS +8.29/+8.29
+      commands base/arm: ask +48.4/+50.0 rBank +48.1/+50.0 aRest +0.73/+0.80 deg  aT +34.8/+36.9  hips cmd -34.4/-37.7  swT +0.0/+0.0  M +36.0/+38.5
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -23.5/-26.6/-3.1 [HULL +4.2 FOILS -7.5 OTHER +0.2] RIDER +2.9 twAct -51.3/-61.0/-9.7 twT +3.5 yTot -0.16
+      deck roll rad/s2 diff: T +2.1 WATER +3.1 [press +3.4 rails -0.1 buoy +0.4] PASS +26.7 [ankle pas +23.3 carry +0.0 grav +0.0 leg +3.6 yawC -0.2] CMD -27.7 [ankle cmd -28.1 swing +0.0]
+      board roll N.m diff: WATER +4.5 [press +5.5 rails -0.0 fins -0.9 buoy +0.2] RIDER(M) -4.5 | state base/arm: bank +10.8/+10.0 roll +7.5/+6.0 rail +8.8/+7.6 yaw +15/+9 vS +7.87/+7.13
+      commands base/arm: ask +30.6/+30.6 rBank +31.7/+31.7 aRest +1.36/+2.79 deg  aT +18.4/+14.7  hips cmd -53.3/-61.8  swT +0.0/+0.0  M +18.7/+14.3
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -11.5/-12.9/-1.3 [HULL -2.1 FOILS +0.7 OTHER +0.1] RIDER +1.4 twAct -53.1/-59.0/-5.9 twT -1.6 yTot +0.11
+      deck roll rad/s2 diff: T -0.5 WATER -2.1 [press -1.0 rails +0.1 buoy -0.7] PASS -1.7 [ankle pas -1.1 carry +0.0 grav +0.1 leg -0.7 yawC -0.0] CMD +3.4 [ankle cmd +3.8 swing +0.0]
+      board roll N.m diff: WATER -2.2 [press -2.0 rails +0.0 fins +0.1 buoy -0.6] RIDER(M) +2.2 | state base/arm: bank +6.2/+8.1 roll +4.0/+6.1 rail +4.9/+7.3 yaw +0/+5 vS +7.64/+6.31
+      commands base/arm: ask +16.1/+16.1 rBank +16.8/+16.8 aRest +0.64/+0.53 deg  aT +12.9/+14.6  hips cmd -53.3/-59.1  swT +0.0/+0.0  M +13.0/+15.2
+   WF (143/143 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -17.9/-20.1/-2.3 [HULL -1.6 FOILS -0.7 OTHER +0.1] RIDER +2.3 twAct -41.7/-45.9/-4.3 twT +0.2 yTot +0.06
+      deck roll rad/s2 diff: T +0.2 WATER -5.3 [press -4.2 rails +0.0 buoy -0.4] PASS +2.9 [ankle pas -0.4 carry +0.0 grav +0.1 leg +3.3 yawC -0.1] CMD +2.6 [ankle cmd +2.9 swing +0.0]
+      board roll N.m diff: WATER -0.7 [press -0.3 rails +0.0 fins -0.1 buoy -0.2] RIDER(M) +0.7 | state base/arm: bank +9.8/+11.1 roll +8.3/+9.6 rail +8.5/+10.1 yaw +9/+10 vS +6.61/+6.04
+      commands base/arm: ask +6.8/+6.8 rBank +7.1/+7.1 aRest +0.24/+0.20 deg  aT +14.8/+15.3  hips cmd -40.7/-44.7  swT +0.0/+0.0  M +15.0/+15.7
+
+med:s2:w2:hisway:right [comp] Ad balance +4.87 -> Pd +4.65; W1 class LOGIC (roll logic False, yaw logic True)
+   tS 2.0: yaw +30->+16 deg/s  rail +14.1->+14.2  roll +14.4->+14.2  bank +18.4->+19.0  ask +50.0->+50.0  hips cmd -40->-48
+   tS 2.25: yaw +19->+19 deg/s  rail +10.8->+10.2  roll +10.8->+9.9  bank +13.6->+13.1  ask +29.9->+29.9  hips cmd -51->-59
+   tS 2.5: yaw +19->-6 deg/s  rail +4.1->+1.6  roll +4.0->+1.4  bank +5.9->+4.0  ask +9.9->+9.9  hips cmd -49->-77
+   tS 3.0: yaw +2->+16 deg/s  rail +4.1->+6.3  roll +4.2->+6.5  bank +2.7->+5.6  ask +0.0->+0.0  hips cmd -50->-59
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -15.1/-30.2/-15.0 [HULL -11.9 FOILS -3.2 OTHER +0.1] RIDER +14.5 twAct -30.0/-32.7/-2.8 twT -0.4 yTot -0.55
+      deck roll rad/s2 diff: T -0.9 WATER -14.5 [press -12.9 rails +0.3 buoy -0.9] PASS +16.6 [ankle pas +16.2 carry +0.0 grav +0.5 leg -0.2 yawC +0.1] CMD -3.0 [ankle cmd -1.1 swing +0.0]
+      board roll N.m diff: WATER -2.5 [press -3.8 rails +0.0 fins -0.3 buoy -0.5] RIDER(M) +2.4 | state base/arm: bank +16.8/+21.8 roll +14.3/+19.1 rail +13.5/+18.6 yaw +22/+33 vS +8.32/+8.35
+      commands base/arm: ask +48.4/+50.0 rBank +48.1/+50.0 aRest +0.14/+0.30 deg  aT +35.9/+37.9  hips cmd -30.8/-34.1  swT +0.0/+0.0  M +37.3/+39.7
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -27.0/-28.4/-1.3 [HULL +4.1 FOILS -5.4 OTHER +0.0] RIDER +1.2 twAct -46.6/-53.2/-6.6 twT +2.6 yTot -0.16
+      deck roll rad/s2 diff: T +0.6 WATER +2.0 [press +2.6 rails -0.2 buoy +0.2] PASS +11.2 [ankle pas +9.1 carry +0.0 grav -0.0 leg +2.3 yawC -0.2] CMD -12.5 [ankle cmd -12.6 swing +0.0]
+      board roll N.m diff: WATER +3.0 [press +3.1 rails -0.0 fins -0.7 buoy +0.1] RIDER(M) -2.9 | state base/arm: bank +13.4/+12.8 roll +10.4/+9.3 rail +10.4/+9.5 yaw +20/+17 vS +7.94/+7.88
+      commands base/arm: ask +30.6/+30.6 rBank +31.7/+31.7 aRest +1.11/+1.82 deg  aT +20.7/+18.0  hips cmd -47.4/-54.9  swT +0.0/+0.0  M +21.2/+18.3
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -16.1/-15.0/+1.2 [HULL +0.0 FOILS +1.1 OTHER -0.0] RIDER -1.0 twAct -48.9/-54.0/-5.2 twT -0.8 yTot +0.19
+      deck roll rad/s2 diff: T -0.3 WATER -2.1 [press -1.4 rails -0.0 buoy -0.4] PASS -1.3 [ankle pas -1.7 carry +0.0 grav +0.0 leg +0.4 yawC -0.1] CMD +3.1 [ankle cmd +3.3 swing +0.0]
+      board roll N.m diff: WATER -1.8 [press -1.8 rails +0.0 fins +0.1 buoy -0.3] RIDER(M) +1.8 | state base/arm: bank +7.3/+8.1 roll +5.0/+5.9 rail +5.1/+6.0 yaw +3/+4 vS +7.68/+7.62
+      commands base/arm: ask +16.1/+16.1 rBank +16.8/+16.8 aRest +0.89/+0.70 deg  aT +11.8/+13.5  hips cmd -49.1/-54.4  swT +0.0/+0.0  M +11.8/+13.6
+   WF (144/144 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -17.6/-20.1/-2.6 [HULL -1.6 FOILS -1.0 OTHER +0.0] RIDER +2.6 twAct -40.9/-43.1/-2.2 twT +0.9 yTot +0.04
+      deck roll rad/s2 diff: T +0.5 WATER -5.0 [press -3.6 rails -0.0 buoy -0.5] PASS +6.8 [ankle pas +3.8 carry +0.0 grav +0.1 leg +2.9 yawC -0.0] CMD -1.2 [ankle cmd -1.3 swing +0.0]
+      board roll N.m diff: WATER -2.1 [press -1.2 rails -0.0 fins -0.1 buoy -0.2] RIDER(M) +2.1 | state base/arm: bank +8.4/+9.9 roll +6.9/+8.2 rail +6.6/+8.0 yaw +11/+11 vS +6.61/+6.56
+      commands base/arm: ask +6.7/+6.7 rBank +7.0/+7.0 aRest +0.53/+0.59 deg  aT +11.9/+13.8  hips cmd -40.5/-42.2  swT +0.0/+0.0  M +11.7/+13.7
+
+med:s2:w5:hisway:left [comp] Ad whitewater +2.23 -> Pd +2.13; W1 class - (roll logic None, yaw logic None)
+   tS 2.0: yaw +72->+67 deg/s  rail +45.3->+58.8  roll +41.4->+53.9  bank +36.2->+50.1  ask +7.0->+0.0  hips cmd +100->+79
+   tS 2.25: yaw -->- deg/s  rail -->-  roll -->-  bank -->-  ask -->-  hips cmd -->-
+   tS 2.5: yaw -->- deg/s  rail -->-  roll -->-  bank -->-  ask -->-  hips cmd -->-
+   tS 3.0: yaw -->- deg/s  rail -->-  roll -->-  bank -->-  ask -->-  hips cmd -->-
+   W0 (30/30 fr; apart 0.00/0.03) yaw N.m base/arm/diff: WATER -16.0/-20.3/-4.3 [HULL -3.3 FOILS -0.8 OTHER -0.2] RIDER +4.3 twAct +27.4/+35.8/+8.4 twT +1.3 yTot -0.02
+      deck roll rad/s2 diff: T -0.2 WATER -22.5 [press -17.9 rails +0.2 buoy -0.7] PASS -25.6 [ankle pas -31.9 carry +0.0 grav +0.7 leg +6.0 yawC -0.5] CMD +47.9 [ankle cmd +48.1 swing +0.0]
+      board roll N.m diff: WATER -3.2 [press -3.4 rails +0.0 fins -0.1 buoy -0.4] RIDER(M) +3.2 | state base/arm: bank +19.6/+26.6 roll +21.9/+29.6 rail +24.1/+32.3 yaw +29/+37 vS +3.23/+2.99
+      commands base/arm: ask +2.3/+1.3 rBank +2.5/+1.7 aRest -4.30/-4.67 deg  aT +22.4/+23.7  hips cmd +32.9/+40.9  swT +1.3/+2.1  M +28.0/+31.2
+   W1: -
+   W2: -
+   WF: -
+
+med:s2:w5:hisway:right [comp] Ad whitewater +2.35 -> Pd +2.25; W1 class - (roll logic None, yaw logic None)
+   tS 2.0: yaw +50->+51 deg/s  rail +32.5->+43.1  roll +31.7->+41.5  bank +28.0->+37.7  ask +6.0->+0.0  hips cmd +70->+61
+   tS 2.25: yaw +58->- deg/s  rail +60.0->-  roll +57.0->-  bank +53.9->-  ask +0.0->-  hips cmd +100->-
+   tS 2.5: yaw -->- deg/s  rail -->-  roll -->-  bank -->-  ask -->-  hips cmd -->-
+   tS 3.0: yaw -->- deg/s  rail -->-  roll -->-  bank -->-  ask -->-  hips cmd -->-
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -13.0/-16.8/-3.8 [HULL -1.5 FOILS -2.0 OTHER -0.3] RIDER +4.0 twAct +12.9/+20.7/+7.8 twT +1.9 yTot +0.20
+      deck roll rad/s2 diff: T +0.7 WATER -12.2 [press -8.7 rails +0.1 buoy -0.6] PASS -8.7 [ankle pas -12.6 carry +0.0 grav +0.3 leg +4.0 yawC -0.4] CMD +21.6 [ankle cmd +22.4 swing +0.0]
+      board roll N.m diff: WATER -5.3 [press -4.0 rails +0.0 fins -0.3 buoy -0.6] RIDER(M) +5.3 | state base/arm: bank +14.9/+20.2 roll +16.3/+21.8 rail +15.9/+21.9 yaw +18/+25 vS +3.10/+2.99
+      commands base/arm: ask +2.0/+0.7 rBank +2.1/+1.0 aRest -2.91/-3.41 deg  aT +18.2/+22.2  hips cmd +17.1/+25.7  swT +0.1/+0.0  M +22.4/+27.7
+   W1: -
+   W2: -
+   WF: -
+
+med:s2:w6:hisway:right [comp] Ad balance +4.95 -> Pd +4.95; W1 class LOGIC (roll logic True, yaw logic True)
+   tS 2.0: yaw -1->+24 deg/s  rail +5.0->+7.9  roll +4.7->+7.3  bank +9.6->+11.4  ask +30.4->+34.1  hips cmd +12->-3
+   tS 2.25: yaw -17->-19 deg/s  rail +2.9->+2.0  roll +2.7->+1.7  bank +4.8->+6.5  ask +10.3->+14.0  hips cmd -33->-2
+   tS 2.5: yaw -8->-33 deg/s  rail +1.0->-1.4  roll +1.0->-1.6  bank +1.4->+0.1  ask +0.1->+0.3  hips cmd -38->-27
+   tS 3.0: yaw +4->+5 deg/s  rail +1.0->+1.7  roll +1.2->+1.9  bank +0.8->+1.1  ask +0.0->+0.0  hips cmd -22->-29
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -8.3/-10.3/-2.0 [HULL -0.0 FOILS -1.7 OTHER -0.3] RIDER +2.5 twAct -12.5/-12.3/+0.1 twT +1.3 yTot +0.49
+      deck roll rad/s2 diff: T +0.3 WATER -5.4 [press -4.7 rails +0.0 buoy -0.3] PASS +10.6 [ankle pas +9.0 carry +0.0 grav +0.1 leg +1.6 yawC -0.1] CMD -4.9 [ankle cmd -4.6 swing +0.0]
+      board roll N.m diff: WATER -4.6 [press -3.7 rails -0.0 fins -0.2 buoy -0.3] RIDER(M) +4.6 | state base/arm: bank +9.7/+12.1 roll +9.5/+11.7 rail +9.9/+12.1 yaw +15/+20 vS +5.31/+5.71
+      commands base/arm: ask +25.4/+31.4 rBank +25.1/+30.9 aRest +0.74/+0.60 deg  aT +8.1/+12.1  hips cmd -13.6/-12.6  swT +0.0/+0.0  M +10.6/+15.1
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -5.7/-7.4/-1.7 [HULL +0.6 FOILS -2.4 OTHER +0.0] RIDER +1.0 twAct -16.8/-26.7/-9.9 twT -2.6 yTot -0.75
+      deck roll rad/s2 diff: T -0.5 WATER +1.9 [press +1.2 rails -0.0 buoy +0.1] PASS +6.4 [ankle pas +7.7 carry +0.0 grav -0.0 leg -1.3 yawC -0.0] CMD -8.8 [ankle cmd -8.9 swing +0.0]
+      board roll N.m diff: WATER +3.7 [press +1.1 rails -0.0 fins -0.3 buoy -0.1] RIDER(M) -3.7 | state base/arm: bank +5.7/+5.8 roll +4.1/+3.9 rail +4.3/+4.3 yaw +8/+7 vS +7.15/+7.11
+      commands base/arm: ask +12.2/+15.2 rBank +13.1/+16.3 aRest -0.04/+0.77 deg  aT +8.7/+4.8  hips cmd -18.8/-30.7  swT +0.0/+0.0  M +11.0/+7.3
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -3.3/-3.4/-0.1 [HULL +1.1 FOILS -1.2 OTHER -0.0] RIDER -0.1 twAct -18.3/-24.9/-6.7 twT +0.1 yTot -0.14
+      deck roll rad/s2 diff: T +0.2 WATER +0.2 [press -0.0 rails -0.0 buoy +0.2] PASS +2.8 [ankle pas +3.4 carry +0.0 grav -0.0 leg -0.5 yawC -0.0] CMD -2.8 [ankle cmd -2.8 swing +0.0]
+      board roll N.m diff: WATER +0.8 [press +0.4 rails -0.0 fins -0.2 buoy +0.0] RIDER(M) -0.8 | state base/arm: bank +3.1/+2.9 roll +2.2/+1.7 rail +2.2/+1.9 yaw +1/-1 vS +7.25/+7.21
+      commands base/arm: ask +6.1/+7.6 rBank +6.6/+8.2 aRest +0.03/+0.33 deg  aT +5.3/+4.5  hips cmd -18.7/-25.8  swT +0.0/+0.0  M +6.3/+5.5
+   WF (162/162 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -5.2/-6.2/-1.0 [HULL -0.2 FOILS -0.8 OTHER +0.0] RIDER +0.9 twAct -14.5/-19.0/-4.5 twT +0.1 yTot -0.04
+      deck roll rad/s2 diff: T +0.1 WATER -0.7 [press -0.4 rails -0.0 buoy +0.0] PASS +1.3 [ankle pas +1.9 carry +0.0 grav +0.0 leg -0.6 yawC -0.0] CMD -0.5 [ankle cmd -0.7 swing +0.0]
+      board roll N.m diff: WATER -0.5 [press -0.4 rails -0.0 fins -0.1 buoy -0.1] RIDER(M) +0.5 | state base/arm: bank +3.3/+3.7 roll +2.9/+3.3 rail +2.9/+3.4 yaw +2/+2 vS +5.92/+5.81
+      commands base/arm: ask +2.3/+2.8 rBank +2.4/+3.0 aRest -0.19/-0.11 deg  aT +4.6/+5.1  hips cmd -14.1/-18.6  swT +0.0/+0.0  M +5.0/+5.6
+
+med:s3:w12:hisway:right [comp] Ad balance +5.45 -> Pd +6.30; W1 class LOGIC (roll logic True, yaw logic False)
+   tS 2.0: yaw +43->+35 deg/s  rail +23.4->+21.9  roll +21.4->+19.4  bank +21.7->+20.8  ask +31.6->+31.8  hips cmd -6->-12
+   tS 2.25: yaw +14->-6 deg/s  rail +10.4->+8.3  roll +8.3->+6.0  bank +9.2->+8.0  ask +11.6->+11.8  hips cmd -23->-33
+   tS 2.5: yaw -5->-5 deg/s  rail +0.9->+3.8  roll -0.4->+2.2  bank +2.4->+3.6  ask +0.2->+0.2  hips cmd -5->-22
+   tS 3.0: yaw -1->-1 deg/s  rail -1.3->+0.2  roll -2.1->-0.8  bank -1.5->-0.1  ask +0.0->+0.0  hips cmd -10->-13
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -36.8/-46.7/-9.9 [HULL -7.6 FOILS -2.6 OTHER +0.4] RIDER +9.7 twAct -1.2/-1.6/-0.4 twT -0.7 yTot -0.23
+      deck roll rad/s2 diff: T -0.5 WATER -17.0 [press -16.9 rails +0.2 buoy -0.4] PASS +7.6 [ankle pas +7.8 carry +0.0 grav +0.3 leg -0.6 yawC +0.1] CMD +9.0 [ankle cmd +9.1 swing +0.0]
+      board roll N.m diff: WATER -4.0 [press -4.9 rails +0.0 fins -0.3 buoy -0.3] RIDER(M) +4.0 | state base/arm: bank +19.7/+22.5 roll +18.9/+21.6 rail +19.6/+22.8 yaw +40/+46 vS +5.80/+5.86
+      commands base/arm: ask +37.7/+38.4 rBank +37.9/+38.6 aRest -2.18/-2.10 deg  aT +34.1/+37.7  hips cmd -0.2/-0.6  swT +0.0/+0.0  M +35.7/+39.7
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -27.0/-23.7/+3.3 [HULL +3.2 FOILS +0.4 OTHER -0.3] RIDER -3.2 twAct -12.4/-13.8/-1.4 twT +1.3 yTot +0.13
+      deck roll rad/s2 diff: T +0.4 WATER +0.6 [press +1.5 rails -0.0 buoy +0.1] PASS -0.5 [ankle pas +0.5 carry +0.0 grav -0.0 leg -0.8 yawC -0.2] CMD +0.4 [ankle cmd +0.1 swing +0.0]
+      board roll N.m diff: WATER -2.3 [press -0.6 rails -0.0 fins +0.0 buoy +0.1] RIDER(M) +2.3 | state base/arm: bank +10.8/+10.2 roll +8.9/+7.9 rail +10.8/+10.1 yaw +9/+3 vS +4.30/+4.30
+      commands base/arm: ask +13.2/+13.3 rBank +14.1/+14.3 aRest +1.72/+1.44 deg  aT +10.1/+12.4  hips cmd -11.8/-14.1  swT +0.0/+0.0  M +10.4/+12.7
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -13.3/-12.5/+0.8 [HULL +1.5 FOILS -0.6 OTHER -0.1] RIDER -0.8 twAct -15.5/-17.4/-1.9 twT +0.9 yTot +0.07
+      deck roll rad/s2 diff: T +0.5 WATER -1.1 [press -0.5 rails -0.0 buoy -0.1] PASS +3.7 [ankle pas +3.5 carry +0.0 grav -0.0 leg +0.2 yawC -0.1] CMD -2.1 [ankle cmd -2.2 swing +0.0]
+      board roll N.m diff: WATER -2.1 [press -1.3 rails +0.0 fins -0.1 buoy -0.1] RIDER(M) +2.2 | state base/arm: bank +5.8/+6.0 roll +4.9/+4.9 rail +6.4/+6.6 yaw +4/+2 vS +4.70/+4.13
+      commands base/arm: ask +6.6/+6.7 rBank +7.1/+7.2 aRest +0.50/+0.56 deg  aT +4.7/+6.9  hips cmd -16.0/-17.6  swT +0.0/+0.0  M +5.2/+7.4
+   WF (192/192 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER +0.9/-2.4/-3.3 [HULL -1.6 FOILS -1.7 OTHER +0.0] RIDER +3.4 twAct -20.8/-18.2/+2.6 twT +0.4 yTot +0.13
+      deck roll rad/s2 diff: T +0.5 WATER -4.0 [press -2.4 rails -0.0 buoy -0.3] PASS +2.0 [ankle pas +1.2 carry +0.0 grav +0.1 leg +0.8 yawC -0.0] CMD +2.5 [ankle cmd +2.5 swing +0.0]
+      board roll N.m diff: WATER -4.7 [press -3.1 rails +0.0 fins -0.2 buoy -0.3] RIDER(M) +4.7 | state base/arm: bank -0.9/+1.5 roll -1.3/+1.1 rail -0.5/+2.4 yaw -2/+1 vS +5.05/+4.38
+      commands base/arm: ask +2.1/+2.1 rBank +2.2/+2.2 aRest +0.45/+0.15 deg  aT -1.6/+3.0  hips cmd -21.4/-18.2  swT +0.0/+0.0  M -1.5/+3.2
+
+med:s3:w5:hisway:left [comp] Ad wave +3.58 -> Pd +3.68; W1 class LOGIC (roll logic True, yaw logic True)
+   tS 2.0: yaw +22->+6 deg/s  rail +13.3->+10.3  roll +12.8->+9.7  bank +18.5->+18.3  ask +47.3->+44.6  hips cmd -14->+18
+   tS 2.25: yaw +24->+1 deg/s  rail +19.1->+13.3  roll +18.6->+12.7  bank +21.4->+17.0  ask +27.2->+24.6  hips cmd -18->-29
+   tS 2.5: yaw +38->+25 deg/s  rail +23.4->+17.5  roll +22.1->+16.1  bank +21.5->+15.4  ask +7.2->+4.5  hips cmd -23->-72
+   tS 3.0: yaw +29->+33 deg/s  rail +23.3->+19.8  roll +21.0->+17.6  bank +23.1->+18.2  ask +0.0->+0.0  hips cmd +4->-30
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -21.7/-34.0/-12.3 [HULL -5.2 FOILS -7.2 OTHER +0.1] RIDER +11.5 twAct -34.1/-44.7/-10.6 twT -2.0 yTot -0.78
+      deck roll rad/s2 diff: T +0.6 WATER -1.1 [press -0.7 rails +0.0 buoy -0.2] PASS +8.9 [ankle pas +4.9 carry +0.0 grav +0.2 leg +3.6 yawC +0.2] CMD -7.2 [ankle cmd -7.3 swing +0.8]
+      board roll N.m diff: WATER +3.7 [press +2.1 rails -0.0 fins -0.8 buoy -0.3] RIDER(M) -3.7 | state base/arm: bank +13.7/+15.6 roll +11.8/+14.2 rail +12.1/+14.8 yaw +20/+26 vS +7.30/+7.26
+      commands base/arm: ask +47.5/+48.8 rBank +47.3/+49.0 aRest +1.81/+2.58 deg  aT +22.3/+19.2  hips cmd -32.1/-41.9  swT -3.4/-12.4  M +22.4/+18.7
+   W1 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -29.5/-21.9/+7.6 [HULL +7.6 FOILS -0.1 OTHER +0.2] RIDER -7.4 twAct -26.8/-34.2/-7.4 twT +1.2 yTot +0.27
+      deck roll rad/s2 diff: T -1.0 WATER +14.6 [press +11.4 rails -0.1 buoy +1.0] PASS -14.6 [ankle pas -15.8 carry +0.0 grav -0.3 leg +1.7 yawC -0.2] CMD -1.0 [ankle cmd -2.1 swing -0.8]
+      board roll N.m diff: WATER +5.8 [press +5.6 rails -0.0 fins -0.0 buoy +0.3] RIDER(M) -5.8 | state base/arm: bank +20.9/+17.4 roll +18.9/+15.0 rail +19.6/+15.8 yaw +29/+26 vS +6.76/+6.63
+      commands base/arm: ask +27.9/+25.2 rBank +29.0/+26.4 aRest -1.51/-1.29 deg  aT +29.7/+23.6  hips cmd -28.4/-37.9  swT +3.8/+11.1  M +31.8/+26.0
+   W2 (60/60 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -33.5/-23.6/+9.9 [HULL +7.3 FOILS +2.5 OTHER +0.1] RIDER -9.7 twAct -23.2/-32.0/-8.9 twT +0.8 yTot +0.26
+      deck roll rad/s2 diff: T -0.2 WATER +13.3 [press +8.3 rails -0.0 buoy +0.8] PASS -14.8 [ankle pas -18.0 carry +0.0 grav -0.3 leg +3.7 yawC -0.1] CMD +1.3 [ankle cmd -0.2 swing -0.5]
+      board roll N.m diff: WATER +4.7 [press +4.4 rails -0.0 fins +0.3 buoy +0.5] RIDER(M) -4.7 | state base/arm: bank +20.7/+16.2 roll +18.5/+13.8 rail +19.7/+15.1 yaw +28/+20 vS +5.42/+5.18
+      commands base/arm: ask +14.4/+12.9 rBank +15.1/+13.5 aRest -0.32/-0.20 deg  aT +29.7/+24.8  hips cmd -22.9/-32.6  swT +2.3/+6.9  M +31.3/+26.6
+   WF (80/80 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -39.7/-29.0/+10.7 [HULL +8.2 FOILS +2.2 OTHER +0.3] RIDER -10.6 twAct -14.3/-25.6/-11.2 twT -0.1 yTot +0.14
+      deck roll rad/s2 diff: T -0.4 WATER +18.2 [press +12.9 rails -0.1 buoy +0.8] PASS -5.8 [ankle pas -6.5 carry +0.0 grav -0.5 leg +1.1 yawC -0.0] CMD -12.8 [ankle cmd -14.6 swing -0.3]
+      board roll N.m diff: WATER +4.3 [press +3.7 rails -0.0 fins +0.3 buoy +0.5] RIDER(M) -4.3 | state base/arm: bank +23.0/+17.9 roll +21.3/+16.0 rail +22.9/+17.7 yaw +30/+24 vS +4.86/+4.69
+      commands base/arm: ask +10.8/+9.7 rBank +11.3/+10.1 aRest -1.00/-0.66 deg  aT +30.8/+26.4  hips cmd -13.0/-24.9  swT +1.7/+5.2  M +32.4/+28.1
+
+med:s3:w5:hisway:right [comp] Ad wave +3.63 -> Pd +3.85; W1 class MIXED (roll logic False, yaw logic False)
+   tS 2.0: yaw +24->+19 deg/s  rail +12.9->+6.6  roll +13.0->+6.6  bank +18.2->+15.9  ask +47.4->+43.3  hips cmd -22->+44
+   tS 2.25: yaw +27->-95 deg/s  rail +19.0->+3.2  roll +19.2->+3.3  bank +21.8->+11.6  ask +27.3->+23.3  hips cmd -16->-15
+   tS 2.5: yaw +38->+36 deg/s  rail +22.1->+11.3  roll +21.4->+10.5  bank +21.0->+6.7  ask +7.3->+3.3  hips cmd -22->-100
+   tS 3.0: yaw +10->+49 deg/s  rail +19.3->+12.6  roll +17.6->+11.4  bank +19.9->+11.9  ask +0.0->+0.0  hips cmd -7->-46
+   W0 (30/30 fr; apart 0.00/0.00) yaw N.m base/arm/diff: WATER -22.6/-48.0/-25.3 [HULL -4.1 FOILS -21.3 OTHER +0.1] RIDER +25.1 twAct -32.5/-47.0/-14.5 twT +2.6 yTot -0.24
+      deck roll rad/s2 diff: T +0.5 WATER -0.2 [press +3.2 rails -0.1 buoy +0.1] PASS +24.4 [ankle pas +19.1 carry +0.0 grav +0.1 leg +5.3 yawC -0.1] CMD -23.7 [ankle cmd -24.6 swing +1.3]
+      board roll N.m diff: WATER +8.3 [press +7.0 rails -0.0 fins -2.5 buoy -0.0] RIDER(M) -8.3 | state base/arm: bank +13.6/+14.2 roll +11.2/+12.4 rail +11.2/+12.5 yaw +18/+29 vS +7.28/+7.21
+      commands base/arm: ask +47.4/+48.4 rBank +47.2/+48.6 aRest +2.02/+3.39 deg  aT +22.0/+16.2  hips cmd -30.6/-43.3  swT -2.5/-21.2  M +21.9/+13.6
+   W1 (30/30 fr; apart 0.00/0.07) yaw N.m base/arm/diff: WATER -30.5/-6.4/+24.1 [HULL +13.6 FOILS +10.3 OTHER +0.2] RIDER -24.1 twAct -27.1/-31.6/-4.5 twT -3.2 yTot -0.06
+      deck roll rad/s2 diff: T -3.0 WATER +27.9 [press +16.0 rails +0.2 buoy +1.9] PASS -56.9 [ankle pas -63.1 carry +0.0 grav -0.5 leg +6.7 yawC +0.0] CMD +25.9 [ankle cmd +22.8 swing -2.2]
+      board roll N.m diff: WATER +16.2 [press +12.7 rails +0.0 fins +1.3 buoy +1.3] RIDER(M) -16.3 | state base/arm: bank +20.9/+12.0 roll +19.0/+9.9 rail +19.0/+10.0 yaw +30/+18 vS +6.79/+6.57
+      commands base/arm: ask +28.0/+23.9 rBank +29.1/+25.1 aRest -1.36/-1.53 deg  aT +29.1/+10.6  hips cmd -28.5/-38.5  swT +2.8/+26.8  M +31.0/+14.7
+   W2 (60/60 fr; apart 0.00/0.03) yaw N.m base/arm/diff: WATER -32.8/-12.2/+20.5 [HULL +10.6 FOILS +10.1 OTHER -0.1] RIDER -20.3 twAct -24.1/-30.2/-6.1 twT -1.3 yTot +0.23
+      deck roll rad/s2 diff: T +0.7 WATER +22.9 [press +11.6 rails +0.1 buoy +1.7] PASS -49.7 [ankle pas -54.9 carry +0.0 grav -0.5 leg +5.7 yawC -0.0] CMD +27.5 [ankle cmd +24.5 swing -1.1]
+      board roll N.m diff: WATER +12.2 [press +10.6 rails +0.0 fins +1.3 buoy +1.4] RIDER(M) -12.2 | state base/arm: bank +19.8/+11.1 roll +17.4/+9.0 rail +18.1/+9.6 yaw +25/+9 vS +5.48/+5.09
+      commands base/arm: ask +14.5/+12.2 rBank +15.2/+12.8 aRest -0.04/+0.00 deg  aT +28.8/+16.2  hips cmd -23.7/-29.9  swT +1.7/+13.2  M +30.3/+18.1
+   WF (83/83 fr; apart 0.00/0.02) yaw N.m base/arm/diff: WATER -38.4/-17.0/+21.4 [HULL +12.9 FOILS +8.5 OTHER +0.0] RIDER -21.7 twAct -14.6/-26.7/-12.1 twT -3.2 yTot -0.25
+      deck roll rad/s2 diff: T -0.4 WATER +34.1 [press +22.3 rails +0.1 buoy +2.0] PASS -30.3 [ankle pas -30.3 carry +0.0 grav -0.6 leg +0.6 yawC +0.1] CMD -4.2 [ankle cmd -6.3 swing -0.8]
+      board roll N.m diff: WATER +14.5 [press +11.4 rails +0.0 fins +1.1 buoy +1.3] RIDER(M) -14.5 | state base/arm: bank +21.7/+11.8 roll +19.9/+10.2 rail +21.0/+10.9 yaw +26/+12 vS +4.34/+3.91
+      commands base/arm: ask +10.5/+8.8 rBank +11.0/+9.2 aRest -0.97/-0.17 deg  aT +31.1/+16.3  hips cmd -13.2/-27.0  swT +1.2/+10.6  M +32.7/+18.1
+
+--- V-m8 primary (4 pairs): W1 classes {'LOGIC': 2, 'PHYSICS': 0, 'MIXED': 1, '-': 1}
+   W0 median diff: yaw WATER -14.1 (0/4 +) HULL -3.4 FOILS -7.3 OTHER -0.2 RIDER +13.4 twAct -0.1 (2/4 +) hips cmd +1.5 | deck T +3.5 (4/4 +) WATER -11.2 PASS +2.7 CMD +3.5 (2/4 +) ankle cmd +3.8 swing +0.1 | ask +0.7 bank +1.9 roll +1.5 rail +1.8 yaw -2 aRest +0.21 M +4.8
+   W1 median diff: yaw WATER -4.2 (1/3 +) HULL -0.9 FOILS +0.6 OTHER +0.1 RIDER +3.2 twAct -2.4 (1/3 +) hips cmd -3.2 | deck T +2.0 (3/3 +) WATER +1.6 PASS +32.9 CMD -33.0 (0/3 +) ankle cmd -31.5 swing +0.2 | ask -0.2 bank -0.5 roll -0.2 rail -0.0 yaw +4 aRest -0.02 M +1.0
+   W2 median diff: yaw WATER +0.6 (2/3 +) HULL -0.4 FOILS +0.6 OTHER -0.0 RIDER -0.8 twAct -1.6 (1/3 +) hips cmd -1.5 | deck T +1.6 (3/3 +) WATER +1.9 PASS +10.7 CMD -12.0 (0/3 +) ankle cmd -12.6 swing +0.1 | ask -0.1 bank -0.5 roll -0.5 rail -0.4 yaw +0 aRest +0.05 M -0.6
+   WF median diff: yaw WATER -4.9 (1/3 +) HULL -3.3 FOILS -1.4 OTHER -0.0 RIDER +5.1 twAct +2.8 (2/3 +) hips cmd +3.6 | deck T +0.9 (2/3 +) WATER -4.4 PASS +1.7 CMD +4.7 (2/3 +) ankle cmd +5.2 swing +0.0 | ask -0.0 bank +3.1 roll +3.4 rail +3.7 yaw +0 aRest -0.57 M +3.1
+
+--- V-m8 comparison (16 pairs): W1 classes {'LOGIC': 11, 'PHYSICS': 1, 'MIXED': 2, '-': 2}
+   W0 median diff: yaw WATER -12.5 (1/16 +) HULL -6.2 FOILS -2.8 OTHER -0.0 RIDER +11.9 twAct -2.8 (5/16 +) hips cmd -3.2 | deck T -0.3 (7/16 +) WATER -10.5 PASS +9.7 CMD -1.0 (8/16 +) ankle cmd +0.2 swing +0.0 | ask +1.3 bank +3.0 roll +2.6 rail +3.0 yaw +7 aRest +0.08 M +2.8
+   W1 median diff: yaw WATER -1.5 (6/14 +) HULL +0.5 FOILS -2.0 OTHER +0.0 RIDER +1.1 twAct -3.3 (5/14 +) hips cmd -4.9 | deck T +0.4 (10/14 +) WATER +1.2 PASS +5.5 CMD -0.9 (6/14 +) ankle cmd -1.1 swing +0.0 | ask +0.0 bank +0.4 roll +0.1 rail -0.0 yaw -3 aRest +0.18 M -1.9
+   W2 median diff: yaw WATER +0.1 (7/14 +) HULL +0.3 FOILS -0.9 OTHER -0.0 RIDER -0.2 twAct -4.3 (4/14 +) hips cmd -4.3 | deck T +0.2 (9/14 +) WATER -1.2 PASS +1.9 CMD -0.3 (6/14 +) ankle cmd -0.5 swing +0.0 | ask +0.0 bank +0.2 roll -0.1 rail +0.2 yaw -1 aRest +0.05 M -0.1
+   WF median diff: yaw WATER -0.1 (7/14 +) HULL -0.4 FOILS -0.6 OTHER +0.0 RIDER -0.0 twAct -3.2 (5/14 +) hips cmd -2.9 | deck T +0.1 (8/14 +) WATER -1.3 PASS +1.3 CMD -0.9 (6/14 +) ankle cmd -1.0 swing +0.0 | ask +0.0 bank +0.5 roll +0.5 rail +0.6 yaw -1 aRest +0.04 M +0.6

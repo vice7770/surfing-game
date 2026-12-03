@@ -1,0 +1,24 @@
+primary W1 {'-': 1, 'LOGIC': 11, 'MIXED': 2, 'PHYSICS': 2}
+U-m8 primary W1 {'LOGIC': 7}
+primary WF {'-': 1, 'LOGIC': 13, 'PHYSICS': 2}
+U-m8 primary WF {'LOGIC': 7}
+comparison W1 {'-': 10, 'LOGIC': 62, 'MIXED': 9, 'PHYSICS': 7}
+U-m8 comparison W1 {'-': 2, 'LOGIC': 11}
+comparison WF {'-': 10, 'LOGIC': 65, 'MIXED': 11, 'PHYSICS': 2}
+U-m8 comparison WF {'-': 2, 'LOGIC': 10, 'MIXED': 1}
+V-m8 primary W1 {'-': 1, 'LOGIC': 2, 'MIXED': 1}
+V-m8 primary WF {'-': 1, 'LOGIC': 3}
+V-m8 comparison W1 {'-': 2, 'LOGIC': 11, 'MIXED': 2, 'PHYSICS': 1}
+V-m8 comparison WF {'-': 2, 'LOGIC': 12, 'MIXED': 2}
+U-b1 primary W1 {'MIXED': 1}
+U-b1 primary WF {'LOGIC': 1}
+U-b1 comparison W1 {'-': 4, 'LOGIC': 15, 'MIXED': 5, 'PHYSICS': 2}
+U-b1 comparison WF {'-': 4, 'LOGIC': 19, 'MIXED': 2, 'PHYSICS': 1}
+V-b1 primary W1 {'LOGIC': 2, 'PHYSICS': 1}
+V-b1 primary WF {'LOGIC': 2, 'PHYSICS': 1}
+V-b1 comparison W1 {'-': 2, 'LOGIC': 18, 'MIXED': 2, 'PHYSICS': 2}
+V-b1 comparison WF {'-': 2, 'LOGIC': 16, 'MIXED': 6}
+H-b1 primary W1 {'PHYSICS': 1}
+H-b1 primary WF {'PHYSICS': 1}
+H-b1 comparison W1 {'LOGIC': 7, 'PHYSICS': 2}
+H-b1 comparison WF {'LOGIC': 8, 'PHYSICS': 1}

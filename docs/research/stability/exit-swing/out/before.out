@@ -1,0 +1,10 @@
+U-m8 primary (7): roll rate at REL arm - base median -12.5 deg/s (6/7 faster off the rail); roll change 1.8-2.0 arm - base -3.3 deg (7/7 more); fins yaw impulse REL->least rail base/arm median -11.0/-11.5 N.m.s
+U-m8 comparison (13): roll rate at REL arm - base median +10.6 deg/s (3/13 faster off the rail); roll change 1.8-2.0 arm - base -0.8 deg (8/13 more); fins yaw impulse REL->least rail base/arm median -0.4/-0.8 N.m.s
+V-m8 primary (4): roll rate at REL arm - base median +73.7 deg/s (2/4 faster off the rail); roll change 1.8-2.0 arm - base +6.4 deg (1/4 more); fins yaw impulse REL->least rail base/arm median -7.1/-4.0 N.m.s
+V-m8 comparison (16): roll rate at REL arm - base median -14.6 deg/s (9/16 faster off the rail); roll change 1.8-2.0 arm - base -2.7 deg (11/16 more); fins yaw impulse REL->least rail base/arm median -4.7/-4.8 N.m.s
+U-b1 primary (1): roll rate at REL arm - base median +4.0 deg/s (0/1 faster off the rail); roll change 1.8-2.0 arm - base -3.6 deg (1/1 more); fins yaw impulse REL->least rail base/arm median -7.6/-8.6 N.m.s
+U-b1 comparison (26): roll rate at REL arm - base median -2.2 deg/s (14/26 faster off the rail); roll change 1.8-2.0 arm - base -0.5 deg (15/26 more); fins yaw impulse REL->least rail base/arm median -6.5/-7.0 N.m.s
+V-b1 primary (3): roll rate at REL arm - base median -2.3 deg/s (2/3 faster off the rail); roll change 1.8-2.0 arm - base -1.0 deg (2/3 more); fins yaw impulse REL->least rail base/arm median -7.6/-3.7 N.m.s
+V-b1 comparison (24): roll rate at REL arm - base median +0.3 deg/s (11/24 faster off the rail); roll change 1.8-2.0 arm - base -0.5 deg (13/24 more); fins yaw impulse REL->least rail base/arm median -5.9/-5.7 N.m.s
+H-b1 primary (1): roll rate at REL arm - base median -86.0 deg/s (1/1 faster off the rail); roll change 1.8-2.0 arm - base -13.6 deg (1/1 more); fins yaw impulse REL->least rail base/arm median -7.1/-5.9 N.m.s
+H-b1 comparison (9): roll rate at REL arm - base median -1.6 deg/s (5/9 faster off the rail); roll change 1.8-2.0 arm - base -0.6 deg (5/9 more); fins yaw impulse REL->least rail base/arm median -7.5/-8.2 N.m.s

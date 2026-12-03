@@ -1,0 +1,191 @@
+
+=== U-m8 (braced) U3 vs A0: primary 7
+
+med:s2:w11:hisway:left: A0 falls 3.82, U3 falls 3.53
+   A0: REL  yaw +30 roll +15.2 rail +15.4 bank +17.9 ask +48.7 aRest +0.85 hips -46 M +27.7 vS +7.84
+   A0: swing: least rail -1.8 at +0.57 s; least yaw -34 deg/s at +0.52 s
+   A0: F-.25 (3.28) yaw +22 roll +19.1 rail +19.2 bank +20.7 ask +0.0 aRest -0.05 hips -20 M +26.6 vS +4.91; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +7.1
+      phase 1 (35 fr, 35 whole): deck roll-rate change rad/s: T +0.11 = WATER +3.23 + PASS +22.76 (ankle passive +28.66) + CMD -25.88 (ankle cmd -24.61); yaw impulse N.m.s: WATER -17.78 (FOILS -12.33 HULL -5.46) twist active -31.17 twist whole +5.09 rider +17.33
+      phase 2 (42 fr, 42 whole): deck roll-rate change rad/s: T +0.62 = WATER -4.53 + PASS -4.77 (ankle passive +1.19) + CMD +9.92 (ankle cmd +9.82); yaw impulse N.m.s: WATER -7.67 (FOILS +1.93 HULL -9.60) twist active -29.63 twist whole -1.46 rider +8.11
+   U3: REL  yaw +26 roll +14.9 rail +15.1 bank +16.9 ask +48.7 aRest +1.28 hips -62 M +21.9 vS +7.57
+   U3: swing: least rail -5.3 at +0.45 s; least yaw -58 deg/s at +0.57 s
+   U3: F-.25 (3.28) yaw +54 roll +43.4 rail +43.7 bank +44.7 ask +0.0 aRest -1.67 hips -2 M +40.7 vS +5.33; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +11.8
+      phase 1 (28 fr, 28 whole): deck roll-rate change rad/s: T +0.63 = WATER +3.62 + PASS +23.54 (ankle passive +27.35) + CMD -26.53 (ankle cmd -25.56); yaw impulse N.m.s: WATER -15.42 (FOILS -13.24 HULL -2.21) twist active -29.87 twist whole +6.71 rider +14.93
+      phase 2 (49 fr, 49 whole): deck roll-rate change rad/s: T +1.68 = WATER -24.72 + PASS -3.27 (ankle passive +2.85) + CMD +29.66 (ankle cmd +30.52); yaw impulse N.m.s: WATER -17.21 (FOILS +1.77 HULL -18.97) twist active -34.03 twist whole -1.49 rider +18.07
+
+med:s2:w11:hisway:right: A0 falls 4.13, U3 falls 3.68
+   A0: REL  yaw +28 roll +14.8 rail +15.0 bank +17.5 ask +48.7 aRest +2.13 hips -50 M +24.7 vS +7.82
+   A0: swing: least rail -1.5 at +0.57 s; least yaw -36 deg/s at +0.52 s
+   A0: F-.25 (3.43) yaw +27 roll +9.1 rail +9.6 bank +12.6 ask +0.0 aRest +2.72 hips -34 M +8.8 vS +4.72; last frame bank +61.5 (+ = over to the inside of the turn); body - force line over the last 1 s +3.6
+      phase 1 (35 fr, 35 whole): deck roll-rate change rad/s: T +0.38 = WATER +3.17 + PASS +18.57 (ankle passive +24.29) + CMD -21.36 (ankle cmd -20.11); yaw impulse N.m.s: WATER -17.37 (FOILS -12.24 HULL -5.13) twist active -30.19 twist whole +4.70 rider +16.94
+      phase 2 (51 fr, 51 whole): deck roll-rate change rad/s: T -0.08 = WATER -2.88 + PASS +3.46 (ankle passive +10.28) + CMD -0.66 (ankle cmd +0.05); yaw impulse N.m.s: WATER -14.45 (FOILS -4.26 HULL -10.24) twist active -35.87 twist whole -1.73 rider +14.88
+   U3: REL  yaw +16 roll +11.6 rail +11.8 bank +14.7 ask +48.7 aRest +2.20 hips -62 M +24.1 vS +7.53
+   U3: swing: least rail -3.4 at +0.42 s; least yaw -50 deg/s at +0.53 s
+   U3: F-.25 (3.43) yaw +46 roll +42.9 rail +44.3 bank +45.5 ask +0.0 aRest -1.16 hips +16 M +39.7 vS +4.78; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +8.2
+      phase 1 (26 fr, 26 whole): deck roll-rate change rad/s: T +0.62 = WATER +2.71 + PASS +22.08 (ankle passive +26.45) + CMD -24.17 (ankle cmd -23.36); yaw impulse N.m.s: WATER -13.63 (FOILS -11.90 HULL -1.78) twist active -27.45 twist whole +6.44 rider +13.27
+      phase 2 (60 fr, 60 whole): deck roll-rate change rad/s: T +1.53 = WATER -32.41 + PASS +20.44 (ankle passive +27.32) + CMD +13.50 (ankle cmd +15.12); yaw impulse N.m.s: WATER -36.66 (FOILS -6.96 HULL -29.71) twist active -38.45 twist whole -0.47 rider +37.40
+
+med:s2:w2:hisway:left: A0 falls 4.55, U3 falls 4.20
+   A0: REL  yaw +16 roll +9.1 rail +10.5 bank +13.4 ask +50.0 aRest +4.06 hips -52 M +23.6 vS +7.93
+   A0: swing: least rail -2.5 at +0.45 s; least yaw -45 deg/s at +0.55 s
+   A0: F-.25 (3.95) yaw +21 roll +15.2 rail +15.5 bank +16.1 ask +0.0 aRest -0.39 hips -24 M +20.0 vS +4.82; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +2.9
+      phase 1 (28 fr, 28 whole): deck roll-rate change rad/s: T +0.38 = WATER +4.16 + PASS +20.87 (ankle passive +28.26) + CMD -24.64 (ankle cmd -23.70); yaw impulse N.m.s: WATER -13.87 (FOILS -11.43 HULL -2.42) twist active -29.26 twist whole +5.44 rider +13.55
+      phase 2 (89 fr, 89 whole): deck roll-rate change rad/s: T +0.56 = WATER -5.12 + PASS +1.31 (ankle passive +13.06) + CMD +4.36 (ankle cmd +4.87); yaw impulse N.m.s: WATER -15.22 (FOILS -2.20 HULL -13.05) twist active -74.35 twist whole -0.99 rider +15.58
+   U3: REL  yaw +11 roll +9.0 rail +10.7 bank +12.4 ask +50.0 aRest +3.00 hips -71 M +24.8 vS +7.61
+   U3: swing: least rail -5.3 at +0.35 s; least yaw -64 deg/s at +0.45 s
+   U3: F-.25 (3.95) yaw +37 roll +41.8 rail +44.0 bank +41.1 ask +0.0 aRest -4.26 hips +29 M +41.3 vS +2.19; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +16.3
+      phase 1 (22 fr, 22 whole): deck roll-rate change rad/s: T +0.52 = WATER +3.10 + PASS +26.19 (ankle passive +30.63) + CMD -28.77 (ankle cmd -28.18); yaw impulse N.m.s: WATER -13.31 (FOILS -13.62 HULL +0.07) twist active -28.65 twist whole +6.79 rider +12.85
+      phase 2 (95 fr, 95 whole): deck roll-rate change rad/s: T +1.63 = WATER -41.07 + PASS +9.22 (ankle passive +14.57) + CMD +33.47 (ankle cmd +35.19); yaw impulse N.m.s: WATER -38.37 (FOILS -8.61 HULL -29.82) twist active -52.94 twist whole -0.11 rider +39.21
+
+med:s2:w2:hisway:right: A0 falls 4.38, U3 falls 3.78
+   A0: REL  yaw +29 roll +12.5 rail +12.2 bank +16.0 ask +50.0 aRest +2.17 hips -48 M +27.4 vS +8.00
+   A0: swing: least rail -3.4 at +0.52 s; least yaw -44 deg/s at +0.63 s
+   A0: F-.25 (3.53) yaw +23 roll +12.6 rail +12.4 bank +14.9 ask +0.0 aRest +1.15 hips -37 M +16.2 vS +5.70; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +4.5
+      phase 1 (32 fr, 32 whole): deck roll-rate change rad/s: T +0.12 = WATER +4.89 + PASS +18.08 (ankle passive +27.54) + CMD -22.85 (ankle cmd -21.62); yaw impulse N.m.s: WATER -15.81 (FOILS -10.84 HULL -5.04) twist active -31.48 twist whole +5.03 rider +15.42
+      phase 2 (60 fr, 60 whole): deck roll-rate change rad/s: T +0.21 = WATER -2.88 + PASS +4.04 (ankle passive +15.82) + CMD -0.94 (ankle cmd +0.09); yaw impulse N.m.s: WATER -14.15 (FOILS -1.96 HULL -12.09) twist active -48.19 twist whole -1.20 rider +14.46
+   U3: REL  yaw +14 roll +11.1 rail +11.1 bank +14.8 ask +50.0 aRest +2.96 hips -65 M +26.1 vS +7.69
+   U3: swing: least rail -3.8 at +0.38 s; least yaw -52 deg/s at +0.48 s
+   U3: F-.25 (3.53) yaw +28 roll +43.8 rail +44.7 bank +45.4 ask +0.0 aRest -2.69 hips -0 M +46.7 vS +5.61; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +7.4
+      phase 1 (24 fr, 24 whole): deck roll-rate change rad/s: T +0.44 = WATER +3.77 + PASS +21.81 (ankle passive +27.93) + CMD -25.14 (ankle cmd -24.25); yaw impulse N.m.s: WATER -13.38 (FOILS -11.97 HULL -1.51) twist active -29.12 twist whole +5.72 rider +13.05
+      phase 2 (68 fr, 68 whole): deck roll-rate change rad/s: T +1.66 = WATER -38.85 + PASS +30.87 (ankle passive +48.81) + CMD +9.64 (ankle cmd +12.91); yaw impulse N.m.s: WATER -37.87 (FOILS -4.30 HULL -33.32) twist active -50.62 twist whole +0.18 rider +38.45
+
+med:s3:w12:hisway:left: A0 falls 5.67, U3 falls 5.02
+   A0: REL  yaw +37 roll +18.8 rail +20.6 bank +18.6 ask +28.3 aRest -2.26 hips +4 M +26.3 vS +4.73
+   A0: swing: least rail +0.4 at +0.98 s; least yaw -18 deg/s at +0.55 s
+   A0: F-.25 (4.77) yaw -9 roll -3.7 rail -3.5 bank -4.1 ask +0.0 aRest -0.36 hips -21 M -3.7 vS +3.08; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -0.4
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T +0.11 = WATER -1.40 + PASS +0.93 (ankle passive +1.44) + CMD +0.58 (ankle cmd +1.27); yaw impulse N.m.s: WATER -9.89 (FOILS -3.36 HULL -4.94) twist active -11.97 twist whole +0.65 rider +9.65
+      phase 2 (106 fr, 106 whole): deck roll-rate change rad/s: T +0.17 = WATER +2.74 + PASS +1.70 (ankle passive -1.39) + CMD -4.27 (ankle cmd -3.87); yaw impulse N.m.s: WATER +7.79 (FOILS +1.27 HULL +6.49) twist active -33.69 twist whole +0.87 rider -7.92
+   U3: REL  yaw +33 roll +18.0 rail +20.1 bank +18.1 ask +27.7 aRest -2.37 hips -1 M +26.3 vS +4.68
+   U3: swing: least rail +1.2 at +0.98 s; least yaw -17 deg/s at +0.57 s
+   U3: F-.25 (4.77) yaw +32 roll +49.0 rail +52.1 bank +44.2 ask +0.0 aRest -6.40 hips +56 M +35.0 vS +3.15; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +9.9
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T +0.16 = WATER -1.37 + PASS +0.77 (ankle passive +1.26) + CMD +0.77 (ankle cmd +1.51); yaw impulse N.m.s: WATER -9.74 (FOILS -3.52 HULL -4.38) twist active -13.74 twist whole +0.38 rider +9.49
+      phase 2 (106 fr, 106 whole): deck roll-rate change rad/s: T +2.53 = WATER -19.21 + PASS -13.76 (ankle passive -21.46) + CMD +35.50 (ankle cmd +35.12); yaw impulse N.m.s: WATER -18.57 (FOILS -4.94 HULL -13.43) twist active -8.92 twist whole +3.77 rider +19.09
+
+med:s3:w12:hisway:right: A0 falls 5.18, U3 falls 4.93
+   A0: REL  yaw +37 roll +17.9 rail +19.9 bank +18.3 ask +29.3 aRest -0.71 hips -7 M +19.6 vS +4.87
+   A0: swing: least rail +1.0 at +0.42 s; least yaw -18 deg/s at +0.33 s
+   A0: F-.25 (4.68) yaw +1 roll +17.7 rail +19.5 bank +16.1 ask +0.0 aRest -2.69 hips +23 M +17.2 vS +3.51; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +1.8
+      phase 1 (26 fr, 26 whole): deck roll-rate change rad/s: T +0.48 = WATER -0.25 + PASS +6.88 (ankle passive +7.76) + CMD -6.15 (ankle cmd -5.33); yaw impulse N.m.s: WATER -9.54 (FOILS -4.45 HULL -4.83) twist active -6.38 twist whole +1.05 rider +9.18
+      phase 2 (135 fr, 135 whole): deck roll-rate change rad/s: T +1.07 = WATER -4.01 + PASS -2.64 (ankle passive -4.98) + CMD +7.72 (ankle cmd +7.59); yaw impulse N.m.s: WATER -3.78 (FOILS -2.63 HULL -1.00) twist active -38.46 twist whole +0.81 rider +3.99
+   U3: REL  yaw +30 roll +16.5 rail +18.9 bank +17.7 ask +29.2 aRest +0.14 hips -10 M +19.1 vS +4.84
+   U3: swing: least rail +2.0 at +0.98 s; least yaw -14 deg/s at +0.32 s
+   U3: F-.25 (4.68) yaw +5 roll +49.7 rail +54.1 bank +46.0 ask +0.0 aRest -5.31 hips +81 M +32.7 vS +2.46; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +14.9
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T +0.61 = WATER -2.04 + PASS +5.91 (ankle passive +6.68) + CMD -3.26 (ankle cmd -2.34); yaw impulse N.m.s: WATER -9.36 (FOILS -4.89 HULL -4.03) twist active -17.19 twist whole +1.37 rider +9.20
+      phase 2 (101 fr, 101 whole): deck roll-rate change rad/s: T +2.48 = WATER -26.37 + PASS -8.66 (ankle passive -13.41) + CMD +37.50 (ankle cmd +37.02); yaw impulse N.m.s: WATER -28.69 (FOILS -9.82 HULL -18.71) twist active -0.94 twist whole +4.33 rider +28.93
+
+med:s3:w6:hisway:right: A0 falls 5.48, U3 falls 4.77
+   A0: REL  yaw +70 roll +19.1 rail +23.7 bank +12.6 ask +50.0 aRest +0.11 hips -100 M -23.0 vS +7.30
+   A0: swing: least rail -1.1 at +0.60 s; least yaw -171 deg/s at +0.62 s
+   A0: F-.25 (4.52) yaw -24 roll -10.7 rail -8.9 bank -11.5 ask +0.0 aRest +0.49 hips -20 M -15.0 vS +2.81; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -1.2
+      phase 1 (37 fr, 10 whole): deck roll-rate change rad/s: T +3.90 = WATER +6.05 + PASS +15.58 (ankle passive +20.38) + CMD -17.73 (ankle cmd -17.87); yaw impulse N.m.s: WATER -33.52 (FOILS -20.53 HULL -14.50) twist active -17.57 twist whole -2.57 rider +31.65
+      phase 2 (114 fr, 110 whole): deck roll-rate change rad/s: T +2.84 = WATER +2.50 + PASS +12.05 (ankle passive +11.80) + CMD -11.70 (ankle cmd -10.86); yaw impulse N.m.s: WATER +8.68 (FOILS -3.79 HULL +12.66) twist active -15.17 twist whole +6.00 rider -7.66
+   U3: REL  yaw +67 roll +17.5 rail +23.1 bank +11.4 ask +49.7 aRest +2.33 hips -100 M -26.7 vS +7.08
+   U3: swing: least rail -8.1 at +0.62 s; least yaw -175 deg/s at +0.62 s
+   U3: F-.25 (4.52) yaw -65 roll -45.9 rail -47.6 bank -46.6 ask +0.0 aRest +4.35 hips -89 M -45.8 vS +3.91; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -4.0
+      phase 1 (38 fr, 8 whole): deck roll-rate change rad/s: T +4.17 = WATER +2.96 + PASS +17.45 (ankle passive +19.71) + CMD -16.24 (ankle cmd -16.48); yaw impulse N.m.s: WATER -27.54 (FOILS -20.98 HULL -8.16) twist active -18.71 twist whole -1.05 rider +25.59
+      phase 2 (113 fr, 107 whole): deck roll-rate change rad/s: T -1.47 = WATER +34.75 + PASS +3.33 (ankle passive -19.29) + CMD -39.54 (ankle cmd -42.56); yaw impulse N.m.s: WATER +53.12 (FOILS +10.44 HULL +42.82) twist active -35.64 twist whole +3.74 rider -52.37
+
+=== V-m8 (dry) Pd vs Ad: primary 4
+
+med:s2:w6:hisway:left: Ad falls 5.50, Pd falls 4.87
+   Ad: REL  yaw +38 roll +6.7 rail +7.6 bank +9.7 ask +32.7 aRest -1.78 hips -13 M +21.8 vS +2.51
+   Ad: swing: least rail -4.1 at +0.50 s; least yaw -61 deg/s at +0.47 s
+   Ad: F-.25 (4.62) yaw +5 roll +2.7 rail +3.5 bank +2.6 ask +0.0 aRest -0.21 hips -12 M +4.9 vS +3.41; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +0.4
+      phase 1 (31 fr, 31 whole): deck roll-rate change rad/s: T -0.19 = WATER +0.59 + PASS +6.50 (ankle passive +10.23) + CMD -7.28 (ankle cmd -5.86); yaw impulse N.m.s: WATER -3.43 (FOILS -2.60 HULL -0.54) twist active -13.62 twist whole -0.78 rider +2.80
+      phase 2 (126 fr, 126 whole): deck roll-rate change rad/s: T +0.22 = WATER -3.42 + PASS -2.38 (ankle passive -3.47) + CMD +6.02 (ankle cmd +6.07); yaw impulse N.m.s: WATER +0.93 (FOILS -1.41 HULL +2.12) twist active -37.32 twist whole +2.57 rider -0.52
+   Pd: REL  yaw +54 roll +9.9 rail +11.0 bank +11.6 ask +32.8 aRest -3.92 hips -24 M +20.2 vS +2.57
+   Pd: swing: least rail -8.6 at +0.52 s; least yaw -119 deg/s at +0.50 s
+   Pd: F-.25 (4.62) yaw -17 roll -27.4 rail -27.6 bank -25.5 ask +0.0 aRest +3.80 hips -68 M -24.4 vS +3.23; last frame bank -58.3 (+ = over to the inside of the turn); body - force line over the last 1 s -5.4
+      phase 1 (32 fr, 24 whole): deck roll-rate change rad/s: T +1.37 = WATER +2.41 + PASS +21.11 (ankle passive +22.13) + CMD -22.15 (ankle cmd -21.49); yaw impulse N.m.s: WATER -5.81 (FOILS -4.59 HULL -1.00) twist active -16.34 twist whole -2.40 rider +4.58
+      phase 2 (125 fr, 125 whole): deck roll-rate change rad/s: T -1.46 = WATER +11.77 + PASS -11.42 (ankle passive -14.78) + CMD -1.81 (ankle cmd -0.58); yaw impulse N.m.s: WATER +26.03 (FOILS +8.68 HULL +17.24) twist active -51.99 twist whole +2.36 rider -25.53
+
+med:s3:w12:hisway:left: Ad falls 6.52, Pd falls 5.60
+   Ad: REL  yaw +41 roll +22.9 rail +24.7 bank +22.6 ask +30.7 aRest -1.92 hips +2 M +34.4 vS +4.99
+   Ad: swing: least rail +0.7 at +0.98 s; least yaw -19 deg/s at +0.58 s
+   Ad: F-.25 (5.35) yaw +5 roll +1.0 rail +2.2 bank +1.3 ask +0.0 aRest +0.39 hips -3 M +8.6 vS +2.44; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +0.1
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T +0.20 = WATER -13.74 + PASS +7.13 (ankle passive +0.74) + CMD +6.82 (ankle cmd +8.57); yaw impulse N.m.s: WATER -15.09 (FOILS -4.89 HULL -9.48) twist active -9.01 twist whole +0.73 rider +14.81
+      phase 2 (141 fr, 141 whole): deck roll-rate change rad/s: T +0.04 = WATER -3.66 + PASS +5.55 (ankle passive +1.63) + CMD -1.84 (ankle cmd -1.87); yaw impulse N.m.s: WATER +3.21 (FOILS -1.07 HULL +3.66) twist active -29.71 twist whole +0.09 rider -3.22
+   Pd: REL  yaw +37 roll +21.3 rail +23.4 bank +21.7 ask +29.9 aRest -1.63 hips +2 M +34.9 vS +4.91
+   Pd: swing: least rail +0.3 at +0.98 s; least yaw -17 deg/s at +0.38 s
+   Pd: F-.25 (5.35) yaw +7 roll +50.4 rail +54.1 bank +45.3 ask +0.0 aRest -5.67 hips +67 M +14.8 vS +2.25; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +10.2
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T +0.24 = WATER -11.84 + PASS +12.71 (ankle passive +6.48) + CMD -0.63 (ankle cmd +1.18); yaw impulse N.m.s: WATER -13.35 (FOILS -4.33 HULL -8.10) twist active -12.57 twist whole +0.44 rider +13.07
+      phase 2 (141 fr, 141 whole): deck roll-rate change rad/s: T +2.92 = WATER -20.38 + PASS -12.26 (ankle passive -22.95) + CMD +35.55 (ankle cmd +35.22); yaw impulse N.m.s: WATER -15.07 (FOILS -6.33 HULL -8.80) twist active -16.92 twist whole +4.33 rider +15.49
+
+med:s3:w6:hisway:left: Ad falls 5.20, Pd falls 2.12
+   Ad: no frame after REL
+   Pd: no frame after REL
+
+med:s3:w6:hisway:right: Ad falls 5.55, Pd falls 4.98
+   Ad: REL  yaw +14 roll +5.6 rail +8.7 bank +9.5 ask +50.0 aRest +6.80 hips -55 M +4.2 vS +7.67
+   Ad: swing: least rail -2.8 at +0.43 s; least yaw -39 deg/s at +0.42 s
+   Ad: F-.25 (4.73) yaw +15 roll +11.1 rail +11.0 bank +12.1 ask +0.0 aRest -0.02 hips -17 M +15.6 vS +5.09; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +2.2
+      phase 1 (27 fr, 27 whole): deck roll-rate change rad/s: T +1.52 = WATER -0.28 + PASS +39.50 (ankle passive +41.55) + CMD -37.69 (ankle cmd -37.81); yaw impulse N.m.s: WATER -13.97 (FOILS -14.60 HULL +0.43) twist active -28.26 twist whole +7.92 rider +13.51
+      phase 2 (137 fr, 137 whole): deck roll-rate change rad/s: T +0.25 = WATER -15.81 + PASS +10.33 (ankle passive +18.50) + CMD +5.73 (ankle cmd +8.07); yaw impulse N.m.s: WATER -14.26 (FOILS -2.02 HULL -12.08) twist active -88.83 twist whole -1.10 rider +14.66
+   Pd: REL  yaw -44 roll +16.5 rail +18.1 bank +25.9 ask +49.8 aRest -2.64 hips +100 M +79.2 vS +7.21
+   Pd: swing: least rail +5.9 at +0.70 s; least yaw -44 deg/s at +0.00 s
+   Pd: F-.25 (4.73) yaw +11 roll +26.1 rail +36.0 bank +23.9 ask +0.0 aRest -5.53 hips +41 M +34.0 vS +2.74; last frame bank +53.7 (+ = over to the inside of the turn); body - force line over the last 1 s +4.9
+      phase 1 (43 fr, 30 whole): deck roll-rate change rad/s: T +4.24 = WATER -19.02 + PASS +70.53 (ankle passive +68.72) + CMD -47.27 (ankle cmd -46.08); yaw impulse N.m.s: WATER -45.32 (FOILS -16.97 HULL -28.28) twist active -8.08 twist whole +3.27 rider +45.87
+      phase 2 (121 fr, 121 whole): deck roll-rate change rad/s: T +1.55 = WATER -52.10 + PASS +24.84 (ankle passive +18.52) + CMD +28.81 (ankle cmd +31.03); yaw impulse N.m.s: WATER -21.03 (FOILS -19.10 HULL -5.94) twist active -7.03 twist whole +3.30 rider +21.36
+
+=== U-b1 (braced) U3 vs A0: primary 1
+
+big:s2:w10:compress:left: A0 falls 3.77, U3 falls 3.02
+   A0: REL  yaw +36 roll +20.8 rail +21.4 bank +30.7 ask +48.7 aRest +4.06 hips -21 M +80.0 vS +11.81
+   A0: swing: least rail -12.2 at +0.50 s; least yaw -167 deg/s at +0.52 s
+   A0: F-.25 (2.77) yaw +42 roll +12.9 rail +13.6 bank +19.8 ask +0.1 aRest -5.58 hips -46 M +25.4 vS +11.66; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +0.8
+      phase 1 (31 fr, 14 whole): deck roll-rate change rad/s: T -1.51 = WATER -35.67 + PASS +7.30 (ankle passive +33.95) + CMD +26.85 (ankle cmd +30.03); yaw impulse N.m.s: WATER -19.68 (FOILS -8.83 HULL -10.34) twist active -15.24 twist whole -6.89 rider +18.27
+      phase 2 (15 fr, 0 whole): yaw impulse WATER -7.25 twist active +3.66
+   U3: REL  yaw +27 roll +19.3 rail +20.2 bank +30.0 ask +48.7 aRest +4.58 hips -22 M +78.7 vS +11.70
+   U3: swing: least rail -24.0 at +0.75 s; least yaw -120 deg/s at +0.55 s
+   U3: F-.25 (2.77) yaw -9 roll -28.3 rail -27.3 bank -31.9 ask +0.1 aRest +2.43 hips -100 M -85.4 vS +10.97; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -6.9
+      phase 1 (46 fr, 19 whole): deck roll-rate change rad/s: T -7.95 = WATER -21.00 + PASS -15.47 (ankle passive -14.72) + CMD +28.52 (ankle cmd +32.98); yaw impulse N.m.s: WATER -25.05 (FOILS -12.28 HULL -12.27) twist active -21.64 twist whole +4.49 rider +25.09
+
+=== V-b1 (dry) Pd vs Ad: primary 3
+
+big:s1:w6:compress:left: Ad lasts, Pd falls 4.40
+   Ad: REL  yaw +24 roll +22.9 rail +22.3 bank +31.5 ask +50.0 aRest +4.12 hips -14 M +68.6 vS +10.64
+   Ad: swing: least rail +9.9 at +0.98 s; least yaw +9 deg/s at +0.73 s
+   Ad: F-.25 (4.15) yaw +8 roll +2.4 rail +3.6 bank +2.4 ask +0.0 aRest -0.28 hips +10 M +6.9 vS +6.09; last frame bank +11.1 (+ = over to the inside of the turn); body - force line over the last 1 s +0.9
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T -0.78 = WATER -116.93 + PASS +183.74 (ankle passive +247.55) + CMD -67.58 (ankle cmd -52.89); yaw impulse N.m.s: WATER -43.92 (FOILS -8.26 HULL -35.58) twist active -0.59 twist whole +2.10 rider +43.77
+      phase 2 (69 fr, 69 whole): deck roll-rate change rad/s: T +0.20 = WATER -9.26 + PASS +7.51 (ankle passive +11.61) + CMD +1.95 (ankle cmd +3.69); yaw impulse N.m.s: WATER -11.41 (FOILS -2.80 HULL -8.54) twist active +9.66 twist whole -0.40 rider +11.40
+   Pd: REL  yaw +30 roll +30.0 rail +29.7 bank +39.3 ask +50.0 aRest +3.98 hips -11 M +82.0 vS +10.61
+   Pd: swing: least rail +19.0 at +0.98 s; least yaw +22 deg/s at +0.73 s
+   Pd: F-.25 (4.15) yaw -3 roll +40.5 rail +55.8 bank +40.5 ask +0.0 aRest -2.64 hips +79 M +38.6 vS +5.21; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +6.9
+      phase 1 (60 fr, 60 whole): deck roll-rate change rad/s: T -1.02 = WATER -238.26 + PASS +286.45 (ankle passive +343.52) + CMD -49.21 (ankle cmd -36.03); yaw impulse N.m.s: WATER -62.50 (FOILS -7.64 HULL -54.89) twist active +9.84 twist whole +1.26 rider +62.39
+      phase 2 (69 fr, 68 whole): deck roll-rate change rad/s: T +2.75 = WATER -86.77 + PASS +79.99 (ankle passive +51.43) + CMD +9.53 (ankle cmd +19.43); yaw impulse N.m.s: WATER -31.34 (FOILS -8.58 HULL -19.73) twist active +36.53 twist whole +2.41 rider +31.39
+
+big:s2:w10:compress:right: Ad falls 3.07, Pd falls 2.67
+   Ad: REL  yaw +20 roll +19.3 rail +20.1 bank +30.6 ask +48.7 aRest +5.14 hips -9 M +81.7 vS +11.87
+   Ad: swing: least rail +6.8 at +0.40 s; least yaw -63 deg/s at +0.40 s
+   Ad: F-.25 (2.42) yaw -83 roll +4.0 rail +5.1 bank +11.3 ask +15.2 aRest +12.31 hips -69 M +15.1 vS +10.79; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +0.5
+      phase 1 (25 fr, 18 whole): deck roll-rate change rad/s: T -3.65 = WATER -50.92 + PASS +37.30 (ankle passive +61.09) + CMD +9.97 (ankle cmd +14.53); yaw impulse N.m.s: WATER -20.69 (FOILS -3.54 HULL -17.15) twist active -7.70 twist whole -3.40 rider +20.04
+   Pd: REL  yaw +19 roll +21.3 rail +22.5 bank +33.0 ask +48.7 aRest +5.45 hips -14 M +83.0 vS +11.84
+   Pd: swing: least rail +12.1 at +0.40 s; least yaw -33 deg/s at +0.40 s
+   Pd: F-.25 (2.42) yaw -64 roll +8.2 rail +9.8 bank +15.2 ask +15.2 aRest +10.98 hips -92 M +8.2 vS +10.72; last frame bank +29.5 (+ = over to the inside of the turn); body - force line over the last 1 s -0.0
+      phase 1 (25 fr, 12 whole): deck roll-rate change rad/s: T -2.59 = WATER -54.32 + PASS +57.34 (ankle passive +80.57) + CMD -5.61 (ankle cmd -2.85); yaw impulse N.m.s: WATER -22.80 (FOILS -3.39 HULL -19.57) twist active -5.85 twist whole -2.38 rider +22.34
+
+big:s3:w6:compress:left: Ad lasts, Pd falls 2.35
+   Ad: REL  yaw +55 roll +20.3 rail +22.4 bank +20.8 ask +48.0 aRest -8.42 hips -20 M +68.5 vS +7.44
+   Ad: swing: least rail +22.4 at +0.00 s; least yaw +43 deg/s at +0.08 s
+   Ad: F-.25 (2.10) yaw +35 roll +18.3 rail +21.7 bank +15.8 ask +40.0 aRest -2.54 hips -68 M +43.6 vS +7.34; last frame bank +4.4 (+ = over to the inside of the turn); body - force line over the last 1 s -0.0
+      phase 1 (1 fr, 1 whole): deck roll-rate change rad/s: T -0.08 = WATER -1.73 + PASS -6.34 (ankle passive -3.52) + CMD +7.99 (ankle cmd +7.95); yaw impulse N.m.s: WATER -0.61 (FOILS +0.04 HULL -0.64) twist active -0.22 twist whole -0.15 rider +0.62
+      phase 2 (5 fr, 5 whole): deck roll-rate change rad/s: T -1.45 = WATER -6.90 + PASS -38.70 (ankle passive -25.14) + CMD +44.15 (ankle cmd +43.89); yaw impulse N.m.s: WATER -2.71 (FOILS +1.22 HULL -3.98) twist active -1.93 twist whole -1.38 rider +2.68
+   Pd: REL  yaw +64 roll +23.7 rail +26.8 bank +24.9 ask +47.7 aRest -9.82 hips +0 M +78.8 vS +7.43
+   Pd: swing: least rail +26.8 at +0.00 s; least yaw +64 deg/s at +0.00 s
+   Pd: F-.25 (2.10) yaw +76 roll +21.6 rail +26.7 bank +17.0 ask +39.7 aRest -10.55 hips -53 M +50.6 vS +7.38; last frame bank +24.2 (+ = over to the inside of the turn); body - force line over the last 1 s -0.7
+      phase 1 (1 fr, 1 whole): deck roll-rate change rad/s: T -0.05 = WATER -2.68 + PASS -7.54 (ankle passive -4.59) + CMD +10.17 (ankle cmd +10.18); yaw impulse N.m.s: WATER -0.91 (FOILS -0.12 HULL -0.79) twist active -0.00 twist whole +0.03 rider +0.95
+      phase 2 (5 fr, 5 whole): deck roll-rate change rad/s: T -1.75 = WATER -10.73 + PASS -55.71 (ankle passive -42.15) + CMD +64.68 (ankle cmd +65.22); yaw impulse N.m.s: WATER -3.45 (FOILS +1.12 HULL -4.74) twist active -0.22 twist whole -0.58 rider +3.66
+
+=== H-b1 (braced) P vs A0: primary 1
+
+big:s4:w3:compress:left: A0 lasts, P falls 2.68
+   A0: REL  yaw +73 roll +20.6 rail +20.6 bank +28.6 ask +49.0 aRest -7.95 hips +100 M +101.5 vS +7.30
+   A0: swing: least rail +10.8 at +0.38 s; least yaw -76 deg/s at +0.37 s
+   A0: F-.25 (2.43) yaw +1 roll +11.6 rail +12.8 bank +22.4 ask +14.2 aRest -1.33 hips +85 M +105.5 vS +5.18; last frame bank -1.5 (+ = over to the inside of the turn); body - force line over the last 1 s +9.9
+      phase 1 (24 fr, 13 whole): deck roll-rate change rad/s: T +2.81 = WATER +0.02 + PASS +33.27 (ankle passive +31.32) + CMD -30.48 (ankle cmd -30.33); yaw impulse N.m.s: WATER -16.85 (FOILS -10.89 HULL -6.73) twist active -7.78 twist whole -5.86 rider +16.17
+      phase 2 (2 fr, 2 whole): deck roll-rate change rad/s: T +0.93 = WATER -0.85 + PASS +3.38 (ankle passive +3.46) + CMD -1.60 (ankle cmd -1.57); yaw impulse N.m.s: WATER -0.72 (FOILS -0.06 HULL -0.40) twist active +0.45 twist whole +2.47 rider +1.09
+   P: REL  yaw +20 roll +0.4 rail -0.2 bank +15.8 ask +45.1 aRest +1.55 hips +100 M +59.9 vS +6.69
+   P: swing: least rail -0.2 at +0.00 s; least yaw +20 deg/s at +0.00 s
+   P: F-.25 (2.43) yaw +120 roll +34.3 rail +37.0 bank +31.8 ask +10.4 aRest +10.31 hips -56 M -32.8 vS +9.69; last frame bank +5.9 (+ = over to the inside of the turn); body - force line over the last 1 s +0.2
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.67 twist active +0.21
+      phase 2 (25 fr, 1 whole): deck roll-rate change rad/s: T -0.17 = WATER -5.26 + PASS +4.19 (ankle passive +2.34) + CMD +0.90 (ankle cmd +1.06); yaw impulse N.m.s: WATER -12.61 (FOILS +0.78 HULL -13.35) twist active +6.25 twist whole -9.83 rider +13.40

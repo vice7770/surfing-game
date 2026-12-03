@@ -1,0 +1,171 @@
+
+=== D-b1 (braced (3.8a)) M vs braced: primary 4
+
+big:s1:w6:compress:left: braced lasts, M falls 4.33
+   braced: REL  yaw +22 roll +21.2 rail +20.7 bank +29.3 ask +50.0 aRest +4.52 hips -18 M +58.5 vS +10.47
+   braced: swing: least rail +4.6 at +0.98 s; least yaw -1 deg/s at +0.98 s
+   braced: F-.25 (4.08) yaw +17 roll +7.2 rail +7.7 bank +7.8 ask +0.0 aRest -0.23 hips +4 M +14.1 vS +5.78; last frame bank +58.1 (+ = over to the inside of the turn); body - force line over the last 1 s +1.0
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -33.03 twist active -7.39
+      phase 2 (65 fr, 0 whole): yaw impulse WATER -11.70 twist active -1.18
+   M: REL  yaw +30 roll +26.1 rail +25.7 bank +35.4 ask +50.0 aRest +5.16 hips -19 M +68.6 vS +10.51
+   M: swing: least rail +14.9 at +0.98 s; least yaw +24 deg/s at +0.82 s
+   M: F-.25 (4.08) yaw +38 roll +33.7 rail +47.5 bank +33.0 ask +0.0 aRest -2.30 hips +50 M +26.9 vS +5.21; last frame bank +66.2 (+ = over to the inside of the turn); body - force line over the last 1 s +3.8
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -59.71 twist active +3.64
+      phase 2 (65 fr, 0 whole): yaw impulse WATER -21.00 twist active +18.89
+
+big:s2:w10:compress:left: braced falls 3.77, M falls 2.63
+   braced: REL  yaw +36 roll +20.8 rail +21.4 bank +30.7 ask +48.7 aRest +4.06 hips -21 M +80.0 vS +11.81
+   braced: swing: least rail +15.8 at +0.37 s; least yaw +34 deg/s at +0.05 s
+   braced: F-.25 (2.38) yaw +45 roll +9.8 rail +11.7 bank +5.2 ask +17.9 aRest +5.49 hips -100 M -157.4 vS +10.63; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -4.4
+      phase 1 (23 fr, 0 whole): yaw impulse WATER -13.32 twist active -3.83
+   M: REL  yaw +41 roll +24.0 rail +24.8 bank +35.9 ask +48.7 aRest +5.85 hips -24 M +88.7 vS +11.89
+   M: swing: least rail +24.8 at +0.00 s; least yaw +39 deg/s at +0.05 s
+   M: F-.25 (2.38) yaw +72 roll +28.1 rail +30.6 bank +20.6 ask +17.9 aRest +0.76 hips -100 M -14.0 vS +9.55; last frame bank +14.9 (+ = over to the inside of the turn); body - force line over the last 1 s -2.0
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.66 twist active -0.36
+      phase 2 (22 fr, 0 whole): yaw impulse WATER -22.35 twist active +1.66
+
+big:s3:w13:compress:left: braced lasts, M falls 2.53
+   braced: REL  yaw +20 roll +18.6 rail +19.6 bank +28.9 ask +48.7 aRest +6.01 hips -24 M +74.3 vS +11.69
+   braced: swing: least rail +19.6 at +0.00 s; least yaw +20 deg/s at +0.00 s
+   braced: F-.25 (2.28) yaw +40 roll +29.0 rail +30.1 bank +38.8 ask +25.9 aRest +3.49 hips -9 M +96.8 vS +11.72; last frame bank +1.2 (+ = over to the inside of the turn); body - force line over the last 1 s +0.1
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.55 twist active -0.42
+      phase 2 (16 fr, 0 whole): yaw impulse WATER -9.89 twist active -3.48
+   M: REL  yaw +23 roll +23.2 rail +24.3 bank +35.6 ask +48.7 aRest +7.48 hips -23 M +86.1 vS +11.74
+   M: swing: least rail +24.3 at +0.00 s; least yaw +23 deg/s at +0.00 s
+   M: F-.25 (2.28) yaw +71 roll +43.8 rail +45.2 bank +55.7 ask +25.9 aRest +4.80 hips +1 M +119.2 vS +12.00; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +0.6
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.80 twist active -0.44
+      phase 2 (16 fr, 0 whole): yaw impulse WATER -14.78 twist active -2.72
+
+big:s3:w13:compress:right: braced falls 4.57, M falls 2.50
+   braced: REL  yaw +31 roll +21.6 rail +22.0 bank +32.1 ask +48.7 aRest +3.95 hips -10 M +84.1 vS +11.67
+   braced: swing: least rail +22.0 at +0.00 s; least yaw +31 deg/s at +0.00 s
+   braced: F-.25 (2.25) yaw +41 roll +31.0 rail +31.8 bank +41.8 ask +28.6 aRest +4.83 hips -5 M +102.6 vS +11.78; last frame bank +36.0 (+ = over to the inside of the turn); body - force line over the last 1 s +1.0
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.56 twist active -0.17
+      phase 2 (14 fr, 0 whole): yaw impulse WATER -9.25 twist active -2.43
+   M: REL  yaw +41 roll +26.3 rail +26.9 bank +38.7 ask +48.7 aRest +5.58 hips -12 M +94.4 vS +11.79
+   M: swing: least rail +26.9 at +0.00 s; least yaw +41 deg/s at +0.00 s
+   M: F-.25 (2.25) yaw +75 roll +44.5 rail +45.7 bank +57.7 ask +28.6 aRest +6.03 hips +5 M +131.1 vS +12.08; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +1.4
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.75 twist active -0.21
+      phase 2 (14 fr, 0 whole): yaw impulse WATER -13.46 twist active -2.00
+
+=== W-b1 (braced (3.8m)) A1 vs A0: primary 5
+
+big:s1:w11:compress:left: A0 lasts, A1 falls 4.82
+   A0: REL  yaw +22 roll +18.3 rail +18.8 bank +25.5 ask +48.7 aRest +3.60 hips -24 M +53.6 vS +9.91
+   A0: swing: least rail +3.8 at +0.98 s; least yaw -6 deg/s at +0.73 s
+   A0: F-.25 (4.57) yaw +2 roll +2.5 rail +3.7 bank +2.9 ask +0.0 aRest -0.16 hips -10 M +6.5 vS +4.56; last frame bank +12.5 (+ = over to the inside of the turn); body - force line over the last 1 s +0.2
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -23.77 twist active -20.05
+      phase 2 (94 fr, 0 whole): yaw impulse WATER -2.27 twist active -27.83
+   A1: REL  yaw +35 roll +23.3 rail +23.9 bank +29.9 ask +48.7 aRest +2.99 hips -15 M +49.7 vS +10.01
+   A1: swing: least rail +10.4 at +0.98 s; least yaw +6 deg/s at +0.72 s
+   A1: F-.25 (4.57) yaw +20 roll +29.1 rail +37.0 bank +29.1 ask +0.0 aRest -3.12 hips +47 M +40.0 vS +3.27; last frame bank +61.8 (+ = over to the inside of the turn); body - force line over the last 1 s +2.5
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -43.80 twist active -5.73
+      phase 2 (94 fr, 0 whole): yaw impulse WATER -25.79 twist active +12.07
+
+big:s1:w6:compress:left: A0 lasts, A1 falls 4.40
+   A0: REL  yaw +22 roll +21.2 rail +20.7 bank +29.3 ask +50.0 aRest +4.52 hips -18 M +58.5 vS +10.47
+   A0: swing: least rail +4.6 at +0.98 s; least yaw -1 deg/s at +0.98 s
+   A0: F-.25 (4.15) yaw +19 roll +7.5 rail +8.4 bank +8.3 ask +0.0 aRest +0.04 hips +4 M +14.2 vS +5.67; last frame bank +58.1 (+ = over to the inside of the turn); body - force line over the last 1 s +0.6
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -33.03 twist active -7.39
+      phase 2 (69 fr, 0 whole): yaw impulse WATER -12.49 twist active -0.93
+   A1: REL  yaw +31 roll +25.1 rail +24.8 bank +32.9 ask +50.0 aRest +4.16 hips -11 M +57.8 vS +10.52
+   A1: swing: least rail +15.6 at +0.98 s; least yaw +9 deg/s at +0.75 s
+   A1: F-.25 (4.15) yaw +37 roll +27.8 rail +40.8 bank +30.4 ask +0.0 aRest +0.07 hips +65 M +36.3 vS +4.64; last frame bank +54.9 (+ = over to the inside of the turn); body - force line over the last 1 s -1.0
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -52.15 twist active +3.91
+      phase 2 (69 fr, 0 whole): yaw impulse WATER -38.79 twist active +29.17
+
+big:s2:w10:compress:left: A0 falls 3.77, A1 falls 2.92
+   A0: REL  yaw +36 roll +20.8 rail +21.4 bank +30.7 ask +48.7 aRest +4.06 hips -21 M +80.0 vS +11.81
+   A0: swing: least rail -12.2 at +0.50 s; least yaw -167 deg/s at +0.52 s
+   A0: F-.25 (2.67) yaw +80 roll +0.6 rail +1.3 bank +18.1 ask +0.4 aRest -11.50 hips +98 M +76.3 vS +10.72; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +3.2
+      phase 1 (31 fr, 0 whole): yaw impulse WATER -19.68 twist active -15.24
+      phase 2 (9 fr, 0 whole): yaw impulse WATER -3.39 twist active +0.54
+   A1: REL  yaw +34 roll +24.5 rail +25.4 bank +35.2 ask +48.7 aRest +5.73 hips -14 M +77.4 vS +11.86
+   A1: swing: least rail +25.4 at +0.00 s; least yaw -11 deg/s at +0.57 s
+   A1: F-.25 (2.67) yaw +158 roll +47.6 rail +50.7 bank +43.6 ask +0.4 aRest +2.32 hips +87 M +20.8 vS +7.08; last frame bank +48.2 (+ = over to the inside of the turn); body - force line over the last 1 s +3.7
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.73 twist active -0.25
+      phase 2 (39 fr, 0 whole): yaw impulse WATER -38.41 twist active +9.18
+
+big:s3:w13:compress:left: A0 lasts, A1 falls 2.58
+   A0: REL  yaw +20 roll +18.6 rail +19.6 bank +28.9 ask +48.7 aRest +6.01 hips -24 M +74.3 vS +11.69
+   A0: swing: least rail +19.6 at +0.00 s; least yaw +20 deg/s at +0.00 s
+   A0: F-.25 (2.33) yaw +39 roll +29.5 rail +30.5 bank +39.4 ask +21.9 aRest +3.60 hips -6 M +97.7 vS +11.65; last frame bank +1.2 (+ = over to the inside of the turn); body - force line over the last 1 s -0.1
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.55 twist active -0.42
+      phase 2 (19 fr, 0 whole): yaw impulse WATER -12.08 twist active -3.92
+   A1: REL  yaw +35 roll +25.7 rail +27.0 bank +36.6 ask +48.7 aRest +5.83 hips -14 M +81.2 vS +11.79
+   A1: swing: least rail +27.0 at +0.00 s; least yaw +35 deg/s at +0.02 s
+   A1: F-.25 (2.33) yaw +51 roll +42.3 rail +43.7 bank +54.5 ask +21.9 aRest +4.12 hips +19 M +118.7 vS +11.69; last frame bank +68.5 (+ = over to the inside of the turn); body - force line over the last 1 s -0.2
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.84 twist active -0.24
+      phase 2 (19 fr, 0 whole): yaw impulse WATER -21.35 twist active -0.66
+
+big:s3:w13:compress:right: A0 falls 4.57, A1 falls 2.80
+   A0: REL  yaw +31 roll +21.6 rail +22.0 bank +32.1 ask +48.7 aRest +3.95 hips -10 M +84.1 vS +11.67
+   A0: swing: least rail +22.0 at +0.00 s; least yaw +31 deg/s at +0.00 s
+   A0: F-.25 (2.55) yaw +44 roll +36.5 rail +37.5 bank +44.9 ask +4.5 aRest -0.60 hips +4 M +104.8 vS +11.11; last frame bank +36.0 (+ = over to the inside of the turn); body - force line over the last 1 s +0.3
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.56 twist active -0.17
+      phase 2 (32 fr, 0 whole): yaw impulse WATER -27.49 twist active -0.42
+   A1: REL  yaw +25 roll +24.5 rail +25.2 bank +35.4 ask +48.7 aRest +6.21 hips -9 M +78.8 vS +11.70
+   A1: swing: least rail +25.2 at +0.00 s; least yaw +25 deg/s at +0.00 s
+   A1: F-.25 (2.55) yaw +85 roll +53.5 rail +54.7 bank +63.7 ask +4.5 aRest +1.02 hips +16 M +133.7 vS +11.43; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +1.6
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -0.71 twist active -0.21
+      phase 2 (32 fr, 0 whole): yaw impulse WATER -41.49 twist active +6.48
+
+=== B-36u (shipped Nov-29 (3.6u)) B vs off: primary 5
+
+big:s1:w11:compress:left: off falls 3.77, B falls 2.67
+   off: REL  yaw -8 roll +23.4 rail +24.1 bank +33.8 ask +48.7 aRest +6.60 hips -10 M +59.7 vS +9.76
+   off: swing: least rail +24.1 at +0.00 s; least yaw -14 deg/s at +0.08 s
+   off: F-.25 (2.42) yaw +138 roll +45.9 rail +46.7 bank +50.0 ask +15.2 aRest -1.27 hips +22 M +103.5 vS +9.64; last frame bank +53.9 (+ = over to the inside of the turn); body - force line over the last 1 s +11.8
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -1.09 twist active -0.29
+      phase 2 (24 fr, 0 whole): yaw impulse WATER -22.84 twist active +6.49
+   B: REL  yaw +103 roll +40.8 rail +41.7 bank +51.9 ask +48.7 aRest +7.41 hips +4 M +111.3 vS +10.56
+   B: swing: least rail +41.7 at +0.00 s; least yaw +28 deg/s at +0.13 s
+   B: F-.25 (2.42) yaw +232 roll +67.4 rail +68.7 bank +70.0 ask +15.2 aRest -0.02 hips +46 M +111.0 vS +8.95; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +7.1
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -2.40 twist active -0.13
+      phase 2 (24 fr, 0 whole): yaw impulse WATER -62.58 twist active +11.17
+
+big:s1:w11:compress:right: off lasts, B falls 3.35
+   off: REL  yaw +30 roll +22.0 rail +22.4 bank +30.7 ask +48.7 aRest +7.64 hips -26 M +44.3 vS +9.97
+   off: swing: least rail +1.1 at +0.92 s; least yaw -30 deg/s at +0.52 s
+   off: F-.25 (3.10) yaw +13 roll +2.6 rail +2.7 bank +2.1 ask +0.0 aRest -0.95 hips -20 M +1.6 vS +7.31; last frame bank +20.6 (+ = over to the inside of the turn); body - force line over the last 1 s +5.7
+      phase 1 (56 fr, 0 whole): yaw impulse WATER -28.61 twist active -13.81
+      phase 2 (10 fr, 0 whole): yaw impulse WATER -0.20 twist active -1.52
+   B: REL  yaw +106 roll +38.6 rail +39.2 bank +50.2 ask +48.7 aRest +7.12 hips +3 M +109.0 vS +10.48
+   B: swing: least rail -31.1 at +0.98 s; least yaw -77 deg/s at +0.98 s
+   B: F-.25 (3.10) yaw -62 roll -53.8 rail -46.8 bank -46.9 ask +0.0 aRest +10.35 hips -35 M -33.0 vS +5.36; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -7.7
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -92.78 twist active +5.62
+      phase 2 (6 fr, 0 whole): yaw impulse WATER +4.55 twist active -2.80
+
+big:s1:w6:compress:right: off falls 4.65, B falls 2.58
+   off: REL  yaw +34 roll +20.9 rail +22.4 bank +31.6 ask +50.0 aRest +9.24 hips -18 M +38.7 vS +10.45
+   off: swing: least rail +17.3 at +0.32 s; least yaw +16 deg/s at +0.13 s
+   off: F-.25 (2.33) yaw +29 roll +15.6 rail +16.3 bank +22.7 ask +23.3 aRest +4.29 hips -31 M +49.2 vS +8.87; last frame bank +56.9 (+ = over to the inside of the turn); body - force line over the last 1 s +1.4
+      phase 1 (20 fr, 0 whole): yaw impulse WATER -18.71 twist active -2.92
+   B: REL  yaw +79 roll +37.6 rail +39.3 bank +52.4 ask +50.0 aRest +9.52 hips +20 M +116.8 vS +10.76
+   B: swing: least rail +39.3 at +0.00 s; least yaw +0 deg/s at +0.13 s
+   B: F-.25 (2.33) yaw +171 roll +71.6 rail +71.9 bank +70.0 ask +23.3 aRest -0.09 hips +26 M +84.8 vS +9.79; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +8.0
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -2.79 twist active -0.07
+      phase 2 (19 fr, 0 whole): yaw impulse WATER -43.40 twist active +10.00
+
+big:s2:w15:compress:right: off lasts, B falls 4.15
+   off: REL  yaw +11 roll +16.8 rail +18.9 bank +26.2 ask +48.7 aRest +3.85 hips -18 M +67.7 vS +9.78
+   off: swing: least rail -0.3 at +0.43 s; least yaw -45 deg/s at +0.43 s
+   off: F-.25 (3.90) yaw -9 roll -2.9 rail -2.0 bank -3.4 ask +0.0 aRest -0.14 hips -11 M -8.9 vS +9.29; last frame bank -0.7 (+ = over to the inside of the turn); body - force line over the last 1 s +3.1
+      phase 1 (27 fr, 0 whole): yaw impulse WATER -16.63 twist active -12.62
+      phase 2 (87 fr, 0 whole): yaw impulse WATER +4.13 twist active -26.11
+   B: REL  yaw +79 roll +36.5 rail +38.6 bank +46.9 ask +48.7 aRest -2.14 hips +9 M +123.0 vS +10.44
+   B: swing: least rail -17.8 at +0.98 s; least yaw -52 deg/s at +0.52 s
+   B: F-.25 (3.90) yaw -66 roll -54.9 rail -56.6 bank -61.9 ask +0.0 aRest -0.26 hips -30 M -90.1 vS +8.50; last frame bank -70.0 (+ = over to the inside of the turn); body - force line over the last 1 s -2.9
+      phase 1 (60 fr, 0 whole): yaw impulse WATER -52.93 twist active -14.17
+      phase 2 (54 fr, 0 whole): yaw impulse WATER +65.20 twist active -16.47
+
+big:s2:w6:compress:right: off lasts, B falls 2.60
+   off: REL  yaw +13 roll +18.7 rail +19.7 bank +29.9 ask +50.0 aRest +9.27 hips -23 M +53.2 vS +10.52
+   off: swing: least rail +16.2 at +0.33 s; least yaw +13 deg/s at +0.00 s
+   off: F-.25 (2.35) yaw +16 roll +14.4 rail +15.3 bank +22.5 ask +21.9 aRest +4.94 hips -19 M +48.1 vS +9.63; last frame bank +0.1 (+ = over to the inside of the turn); body - force line over the last 1 s +1.3
+      phase 1 (21 fr, 0 whole): yaw impulse WATER -15.87 twist active -3.12
+   B: REL  yaw +69 roll +40.5 rail +41.6 bank +54.9 ask +50.0 aRest +2.89 hips +38 M +126.0 vS +11.03
+   B: swing: least rail +41.6 at +0.00 s; least yaw +69 deg/s at +0.00 s
+   B: F-.25 (2.35) yaw +142 roll +59.7 rail +61.9 bank +70.0 ask +21.9 aRest +0.14 hips +100 M +131.1 vS +8.21; last frame bank +70.0 (+ = over to the inside of the turn); body - force line over the last 1 s +2.4
+      phase 1 (1 fr, 0 whole): yaw impulse WATER -2.58 twist active +0.24
+      phase 2 (20 fr, 0 whole): yaw impulse WATER -67.92 twist active +10.67

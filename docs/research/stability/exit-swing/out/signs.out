@@ -1,0 +1,24 @@
+big:s2:w10:compress:left /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/ref/b1/A0 frames 226 sd 1 label {'fell': True, 'cause': 'balance', 'fellAt': 3.7667}
+built switches row absent here; control riderOptions keys: ['deepen', 'feltFrame', 'flows', 'legTwist', 'plantFloor', 'rider', 'riderBody', 'stanceReach']
+stick around REL: [(1.8333333333333333, 1), (1.85, 1), (1.8666666666666667, 1), (1.8833333333333333, 1), (1.9, 1), (1.9166666666666667, 1), (1.9333333333333333, 1), (1.95, 1), (1.9666666666666666, 1), (1.9833333333333334, 1), (2.0, 0), (2.0166666666666666, 0), (2.033333333333333, 0), (2.05, 0), (2.066666666666667, 0), (2.0833333333333335, 0)]
+(i) w.yTot vs 0.449*d(w.om)/dt: corr +0.956; slope +0.906; o.yTot=w.yTot max diff 0.005
+(i-b) f.yaw / (w.om*57.3) at a few frames: [1.0, 1.0, 1.0, 1.0]
+(ii) r.dkT vs d(w.p)/dt: corr -0.136; slope -1.963
+(ii-b) w.qTot/0.026 vs d(w.p)/dt: corr +0.988; slope +0.973
+(ii-c) d(o.roll)/dt vs w.p (deg/s): corr -0.987; slope -1.005
+  tS 1.0: sd*roll -0.7 sd*rail +0.1 sd*bank -0.7 sd*ask +1.3 sd*yaw +1.1 sd*hdg -0.8  M=-sd*qRid -2.0 sd*pM -8.3
+  tS 1.25: sd*roll +2.3 sd*rail +2.2 sd*bank +4.4 sd*ask +21.4 sd*yaw +15.9 sd*hdg -2.7  M=-sd*qRid +35.6 sd*pM +15.2
+  tS 1.5: sd*roll +3.9 sd*rail +3.5 sd*bank +10.2 sd*ask +41.4 sd*yaw -6.7 sd*hdg -3.0  M=-sd*qRid +45.0 sd*pM +27.2
+  tS 1.75: sd*roll +10.6 sd*rail +11.0 sd*bank +18.1 sd*ask +49.9 sd*yaw +5.9 sd*hdg +1.9  M=-sd*qRid +47.9 sd*pM +46.1
+  tS 2.0: sd*roll +20.8 sd*rail +21.4 sd*bank +30.7 sd*ask +48.7 sd*yaw +36.3 sd*hdg +4.5  M=-sd*qRid +80.0 sd*pM +96.4
+  tS 2.25: sd*roll +30.6 sd*rail +32.2 sd*bank +32.6 sd*ask +28.6 sd*yaw +104.0 sd*hdg +20.8  M=-sd*qRid +72.6 sd*pM +65.2
+  tS 2.5: sd*roll -13.3 sd*rail -12.2 sd*bank -3.3 sd*ask +8.6 sd*yaw -160.3 sd*hdg +20.1  M=-sd*qRid -4.8 sd*pM -50.0
+  tS 1.1: w.twAct -14.95 o.twAct -14.96 o.tw -16.86 w.twT -3.84 jTw/sH -4.18 w.yRid -0.66 r.dk.twist None r.dk.yawCouple 0.463
+  tS 1.5: w.twAct -23.08 o.twAct -23.08 o.tw -8.38 w.twT +9.35 jTw/sH +7.02 w.yRid +13.80 r.dk.twist None r.dk.yawCouple -1.029
+  tS 2.1: w.twAct +2.70 o.twAct +2.71 o.tw -1.24 w.twT +14.16 jTw/sH +13.82 w.yRid +29.96 r.dk.twist None r.dk.yawCouple -4.638
+  tS 2.4: w.twAct -74.76 o.twAct -74.77 o.tw -100.00 w.twT -54.42 jTw/sH -55.47 w.yRid +11.57 r.dk.twist None r.dk.yawCouple 4.716
+  tS 1.1: w.aT -4.21 800*(bank-roll-aRest) -26.03 w.ank(rad) -0.0019 o.bank(rad) -0.0019 aRest +0.04963 o.aRest +0.04963 dk.ankle -9.497 bm.ankle 5.25
+  tS 1.5: w.aT +48.35 800*(bank-roll-aRest) +28.47 w.ank(rad) +0.1772 o.bank(rad) +0.1772 aRest +0.07299 o.aRest +0.07299 dk.ankle 75.686 bm.ankle -45.57
+  tS 2.1: w.aT +79.97 800*(bank-roll-aRest) +167.19 w.ank(rad) +0.6145 o.bank(rad) +0.6145 aRest -0.09587 o.aRest -0.09587 dk.ankle 311.354 bm.ankle -79.48
+  tS 2.4: w.aT -46.09 800*(bank-roll-aRest) -158.90 w.ank(rad) +0.0307 o.bank(rad) +0.0308 aRest +0.13958 o.aRest +0.13958 dk.ankle -42.522 bm.ankle 64.6
+dk keys seen: ['addedMass', 'ankle', 'buoyancy', 'carry', 'fins', 'friction', 'gravity', 'gyro', 'hand', 'leg', 'pitch', 'pressure', 'rails', 'riderWater', 'swing', 'weight', 'yawCouple']
