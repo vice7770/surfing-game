@@ -615,6 +615,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...reverseDipSwitch(),
     // `?entryPace=sink-pace|compress|pace|pace-compress`: at the stick's onset from centre the legs sink half a rung (3.8q's E2) with the lean's pace x2 for the entry (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic) (step 3.8u, `docs/research/stability/entry-pace/`), or the doubled pace alone only with Compress held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`); opt-in.
     ...entryPaceSwitch(),
+    // `?stanceFwd=5|10|15`: both feet, the stance point and the feet's pressure target sit 5, 10 or 15 cm further toward the nose (step 3.9b, `docs/research/stability/stance-forward/`); opt-in.
+    ...stanceFwdSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1471,6 +1473,16 @@ export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink
 export function entryPaceSwitch(search?: string): { entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress' } {
   const v = devParam('entryPace', search)?.trim().toLowerCase();
   return v === 'sink-pace' || v === 'compress' || v === 'pace' || v === 'pace-compress' ? { entryPace: v } : {};
+}
+
+/**
+ * The `?stanceFwd=5|10|15` dev switch (`SurfZoneConfig.stanceFwd`, step 3.9b; `docs/research/stability/stance-forward/`):
+ * opt-in. Both feet, and with them the stance point, the upright postures, the support and the feet's pressure target, sit
+ * 5, 10 or 15 cm further toward the nose (`AttachedRiderOptions.stanceFwd`). Anything else, and an online room, today's stance.
+ */
+export function stanceFwdSwitch(search?: string): { stanceFwd?: '5' | '10' | '15' } {
+  const v = devParam('stanceFwd', search)?.trim();
+  return v === '5' || v === '10' || v === '15' ? { stanceFwd: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

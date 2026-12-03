@@ -472,6 +472,8 @@ const ENTRY_SINK_RETURN = 0.6;
 const ENTRY_SINK_HOME = 0.005;
 /** Step 3.8u: the arms of `?entryPace=…` (`AttachedRiderOptions.entryPace`). */
 export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
+/** Step 3.9b: the arms of `?stanceFwd=…` (`AttachedRiderOptions.stanceFwd`): cm toward the nose. */
+export type StanceFwd = '5' | '10' | '15';
 /**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
@@ -1828,6 +1830,14 @@ export interface AttachedRiderOptions {
    * No motor, bound, gain, weight or sense changes. A straight ride, a reversal, a release and Snap are today's.
    */
   entryPace?: EntryPace;
+  /**
+   * **Step 3.9b: the stance further forward** (`?stanceFwd=5|10|15`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/stance-forward/`): both feet, and with them the stance point, the upright postures, the
+   * support and the feet's pressure target (the middle of the feet plus the trim's), sit 5, 10 or 15 cm further toward
+   * the nose (`riderPosture.stanceFeet`'s `forward`). The spacing (0.63 m) is kept and the front foot stays on the deck.
+   * A geometric change: no motor, bound, gain, weight or sense changes. Anything else, today's stance.
+   */
+  stanceFwd?: StanceFwd;
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2764,6 +2774,8 @@ export class AttachedRider {
   readonly reverseDipProbe = { n: 0, sd: 0, sh: 0, low: 0, tg: 0, up: 0, pc: 0 };
   /** Step 3.8u (`entryPace`): the arm (undefined off), its parts (the sink, the doubled pace) and U2's Compress gate. */
   private readonly entryPace?: EntryPace;
+  /** Step 3.9b (`stanceFwd`): how far the stance sits forward of today's, m (0 off). */
+  readonly stanceForward: number = 0;
   private readonly epSink: boolean = false;
   private readonly epPaced: boolean = false;
   private readonly epCompressOnly: boolean = false;
@@ -3313,6 +3325,8 @@ export class AttachedRider {
       this.epPaced = WOBBLE.entryNoPace === 0;
       this.epCompressOnly = options.entryPace === 'compress' || options.entryPace === 'pace-compress';
     }
+    // Step 3.9b: read only as its three values; anything else leaves the stance where it ships.
+    if (options.stanceFwd === '5' || options.stanceFwd === '10' || options.stanceFwd === '15') this.stanceForward = Number(options.stanceFwd) / 100;
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
@@ -3445,17 +3459,17 @@ export class AttachedRider {
     this.sprintArea = this.feathers ? SPRINT_PADDLE_AREA : SPRINT_PADDLE_AREA_BROADSIDE;
     this.partMasses = riderPartMasses(this.mass);
     this.partVolumes = riderPartVolumes(this.mass);
-    this.feet = stanceFeet(shape);
-    const pose = riderPose(shape, this.posePhase(), this.stance);
+    this.feet = stanceFeet(shape, this.stanceForward);
+    const pose = riderPose(shape, this.posePhase(), this.stance, this.stanceForward);
     this.parts = pose.parts.slice();
     this.fromParts = pose.parts.slice();
     this.support = pose.support;
-    const lying = postureCenter(riderPose(shape, 'prone', this.stance).parts, this.partMasses);
+    const lying = postureCenter(riderPose(shape, 'prone', this.stance, this.stanceForward).parts, this.partMasses);
     this.proneHeight = lying.y - deckHeight(shape, lying.z);
     const ducks = (stance: StanceName) => {
       const press = duckPose(shape, 'duckPress', stance);
       const knee = duckPose(shape, 'duckKnee', stance);
-      const prone = postureCenter(riderPose(shape, 'prone', stance).parts, this.partMasses);
+      const prone = postureCenter(riderPose(shape, 'prone', stance, this.stanceForward).parts, this.partMasses);
       const pressed = postureCenter(press.parts, this.partMasses);
       const kneeling = postureCenter(knee.parts, this.partMasses);
       return {
@@ -3578,7 +3592,7 @@ export class AttachedRider {
   private beginTransition(phase: RiderPhase, duration: number, board?: BoardBody): void {
     this.fromParts.set(this.parts);
     // The new support's centre is where the centre of pressure is expected until the contact says otherwise.
-    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance);
+    const { support } = riderPose(this.shape, phase === 'recover' ? 'prone' : phase, this.stance, this.stanceForward);
     this.desiredCop.x = this.smoothedCop.x = (support.xMin + support.xMax) / 2;
     this.desiredCop.z = this.smoothedCop.z = (support.zMin + support.zMax) / 2;
     // Changing between lying rigid and standing upright, restate where the parts
@@ -7127,7 +7141,7 @@ export class AttachedRider {
 
   /** The posture's parts, centre of mass and support for the current phase. */
   private updatePosture(): void {
-    const pose = riderPose(this.shape, this.posePhase(), this.stance);
+    const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
     this.postureRate.set(0, 0, 0);
     if (this.phaseDuration > 0 && this.climbing) {
       // Climbing on: across and along the board on a minimum-jerk path over the first CLIMB_ACROSS of the time, up (the
