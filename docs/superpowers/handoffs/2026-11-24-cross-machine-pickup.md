@@ -41,6 +41,15 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note, continued (about 05:38 UTC): the dip's second round is done.**
+  - **3.8q** (`claude/dip-order` `84c53895`, checked by me, including its last checks on new waves): nothing passes.
+    - Sinking half way makes him steadier (standing tall 7 falls in 36 instead of 13), but turns no faster.
+    - 3.8d's older dip, limited to fast turns, looked like a pass on the waves it was tuned on, but did not hold up on new
+      waves.
+    - 3.8d's dip as it was still helps on the new waves: 3 falls instead of 4, about 1° more turn, nothing lost there. Its costs
+      remain: one slow ride in the foam, and sooner falls at a crawl your way.
+  - **Still running:** 3.8r, the reverse turn through his body.
+  - **Records:** How the Surfer Moves version 43 (`c373afb2`).
 - **Morning note, continued (about 04:40 UTC): turning the board first fails; the next try is through his body.**
   - **The board-first reverse turn** (3.8p, `claude/board-first` `e1d8c603`, checked by me):
     - With his hips pushing the board the new way when you reverse, the board turns the new way for a tenth of a second, then
