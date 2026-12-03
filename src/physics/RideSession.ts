@@ -198,7 +198,7 @@ export interface RideSessionOptions {
   /** Step 3.8d (`AttachedRiderOptions.leanMetres`): the deep stances asked for tall's moment (`?leanMetres=…`); by default today's ask. */
   leanMetres?: 'moment' | 'height' | 'moment-stick' | 'height-stick' | 'moment-body' | 'height-body';
   /** Step 3.8d (`AttachedRiderOptions.turnDip`): the dip built into Compress at the turn's entry, a diagnostic (`?turnDip=on`); step 3.8n: the sink into each turn (`?turnDip=sink|sink-lean`). */
-  turnDip?: 'on' | 'sink' | 'sink-lean';
+  turnDip?: 'on' | 'sink' | 'sink-lean' | 'sink-rail' | 'sink-half' | 'on-fast';
   /** Step 3.8e (`AttachedRiderOptions.rollEdge`): the board stopped before the edge while the stick is held (`?rollEdge=on|low|tall|keep`, 3.8g's `ahead`); by default today's ask. */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */

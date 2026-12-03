@@ -456,8 +456,29 @@ const TURN_DIP_LOW = 0.7;
 const TURN_DIP_RETURN = 0.6;
 /** Step 3.8n: the dip ends once its return is over and the legs are within this of the stance held's target, m. */
 const TURN_DIP_HOME = 0.005;
-/** The dip's design: 3.8d's let-go (`'on'`), or the sink (`'sink'`, and `'sink-lean'` with the lean kept in metres). */
-export type TurnDip = 'on' | 'sink' | 'sink-lean';
+/**
+ * Step 3.8q (`turnDip: 'sink-rail'`, `docs/research/stability/dip-order/`): the sink waits for the board's rail. The stick's
+ * onset arms it; it starts once the board's rail toward the steer (the rail the balance reads, `prepareBank`) reaches
+ * TURN_DIP_RAIL, or TURN_DIP_WAIT s after the onset if that is sooner, so every turn still gets its dip (rule 13). 8° is the
+ * rail braced's Compress board passes on its way onto the rail, at +0.53 s median of the 1 s turn (3.8n's braced rows); the
+ * sink then reaches its low with the board already rolled in. 0.6 s is about the 90th percentile of that crossing (+0.63 s).
+ */
+const TURN_DIP_RAIL = (8 * Math.PI) / 180;
+const TURN_DIP_WAIT = 0.6;
+/** Step 3.8q (`turnDip: 'sink-half'`): the share of the gap to the next rung the shallower sink goes (tall to 0.15 m, Compress to 0.375 m). */
+const TURN_DIP_HALF = 0.5;
+/**
+ * Step 3.8q (`turnDip: 'on-fast'`): 3.8d's let-go only when the board's speed through the water at the stick's onset (the
+ * balance's own `speed`) is at least this, m/s (rule 5). Set between the onset speeds of 3.8n's D1 losses (the foam ride
+ * 5.83 m/s; his way's sooner falls 5.56-6.43 m/s) and of its gains (8.49-10.19 m/s): their midpoint, 7.46, rounded.
+ */
+const TURN_DIP_GATE = 7.5;
+/**
+ * The dip's design: 3.8d's let-go (`'on'`), or the sink (`'sink'`, and `'sink-lean'` with the lean kept in metres); step
+ * 3.8q: the sink once the rail is set (`'sink-rail'`), a sink half as deep (`'sink-half'`), and 3.8d's let-go only when
+ * the board is fast (`'on-fast'`).
+ */
+export type TurnDip = 'on' | 'sink' | 'sink-lean' | 'sink-rail' | 'sink-half' | 'on-fast';
 const BANK_GAIN = 7.4;
 const BANK_RATE_GAIN = 3.6;
 const BALANCE_LAG = 0.01;
@@ -1737,6 +1758,15 @@ export interface AttachedRiderOptions {
    * - `'sink'` (D2): the dip alone; the lean asked is the stick's.
    * - `'sink-lean'` (D3): the dip, and while it runs the lean the balance is asked keeps the moment of the stance held:
    *   × `momentRatio` at the depth the legs have reached over `momentRatio` at the stance held (rule 10).
+   *
+   * **Step 3.8q: the dip's order and depth** (rule 13, second round; opt-in, off by default and pinned off online;
+   * `docs/research/stability/dip-order/README.md`):
+   * - `'sink-rail'` (E1): `'sink'`, but the onset only arms it; the sink starts once the board's rail toward the steer
+   *   reaches TURN_DIP_RAIL (or TURN_DIP_WAIT s after the onset), and its hold and return run from that start. The stick
+   *   back inside its deadband before the start disarms it.
+   * - `'sink-half'` (E2): `'sink'` to half the gap to the next rung (TURN_DIP_HALF: tall to 0.15 m, Compress to 0.375 m).
+   * - `'on-fast'` (E3): 3.8d's `'on'`, only when the board's speed through the water at the onset is at least
+   *   TURN_DIP_GATE (rule 5); otherwise no dip on that press.
    */
   turnDip?: TurnDip;
   /**
@@ -2645,6 +2675,11 @@ export class AttachedRider {
    */
   private readonly dipSink: boolean = false;
   private readonly dipLean: boolean = false;
+  /** Step 3.8q: `'sink-rail'` on and its wait (s since the onset armed it, −1 idle); `'sink-half'` on; `'on-fast'`'s gate (m/s; −∞ for `'on'`). */
+  private readonly dipRail: boolean = false;
+  private dipWait = -1;
+  private readonly dipHalf: boolean = false;
+  private readonly dipGate: number = -Infinity;
   private dipReturnAt = -1;
   private dipLow = 0;
   private dipShare = 0;
@@ -3168,9 +3203,12 @@ export class AttachedRider {
     else if (options.leanMetres === 'height' || options.leanMetres === 'height-stick' || options.leanMetres === 'height-body') this.metresMode = 'height';
     if (options.leanMetres === 'moment-stick' || options.leanMetres === 'height-stick') this.metresStick = true;
     if (options.leanMetres === 'moment-body' || options.leanMetres === 'height-body') this.metresBody = true;
-    if (options.turnDip === 'on') this.dipOn = true;
-    if (options.turnDip === 'sink' || options.turnDip === 'sink-lean') this.dipSink = true;
+    if (options.turnDip === 'on' || options.turnDip === 'on-fast') this.dipOn = true;
+    if (options.turnDip === 'on-fast') this.dipGate = TURN_DIP_GATE;
+    if (options.turnDip === 'sink' || options.turnDip === 'sink-lean' || options.turnDip === 'sink-rail' || options.turnDip === 'sink-half') this.dipSink = true;
     if (options.turnDip === 'sink-lean') this.dipLean = true;
+    if (options.turnDip === 'sink-rail') this.dipRail = true;
+    if (options.turnDip === 'sink-half') this.dipHalf = true;
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
@@ -4398,12 +4436,13 @@ export class AttachedRider {
     // (not the crouch, not Snap), and stops when the stick comes back inside it. Off, nothing here runs.
     if (this.dipOn) {
       const out = Math.abs(this.steer) > STEER_DEADBAND;
-      if (out && !this.dipSteerOut && this.compress > 0 && this.crouch <= 0 && this.snapping <= 0) this.dipClock = 0;
+      // Step 3.8q (`'on-fast'`): only with the board's speed through the water at the onset at least the gate; `'on'`'s is −∞.
+      if (out && !this.dipSteerOut && this.compress > 0 && this.crouch <= 0 && this.snapping <= 0 && speed >= this.dipGate) this.dipClock = 0;
       else if (this.dipClock >= 0) this.dipClock = out ? this.dipClock + h : -1;
       this.dipSteerOut = out;
     }
     // Step 3.8n (`turnDip: 'sink'`, `'sink-lean'`): the sink's clock and share. Off, nothing here runs.
-    if (this.dipSink) this.dipStep(h);
+    if (this.dipSink) this.dipStep(h, rail);
     // Read-only, for probes (step 3.3f): the cap, the lean asked after it, the speed it is built on and the plane.
     this.leanProbe.cap = most;
     this.leanProbe.ask = this.predictive ? this.leanAsked : this.bankReference;
@@ -4505,18 +4544,35 @@ export class AttachedRider {
    * the return starts it again. The share is 1 until TURN_DIP_LOW s or the stick's return inside its deadband, whichever is
    * first, then eases to 0 over TURN_DIP_RETURN s; the dip ends once the share is 0 and the legs are back at the stance
    * held. Snap ends it at once.
+   *
+   * Step 3.8q: with `'sink-rail'` the onset arms the sink (`dipWait`) and the start comes once the board's rail `rail` (rad,
+   * `prepareBank`'s) toward the steer reaches TURN_DIP_RAIL, or at TURN_DIP_WAIT; the stick back inside its deadband or
+   * Snap disarms it. Until the start nothing differs from the switch off (the clock stays −1). With `'sink-half'` the low
+   * is the stance held plus TURN_DIP_HALF of the gap to the next rung.
    */
-  private dipStep(h: number): void {
+  private dipStep(h: number, rail: number): void {
     const out = Math.abs(this.steer) > STEER_DEADBAND;
     const onset = out && !this.dipSteerOut;
     this.dipSteerOut = out;
+    let start = onset;
+    if (this.dipRail) {
+      start = false;
+      if (this.snapping > 0 || !out) this.dipWait = -1;
+      else if (onset) this.dipWait = 0;
+      else if (this.dipWait >= 0) this.dipWait += h;
+      if (this.dipWait >= 0 && (Math.sign(this.steer) * rail >= TURN_DIP_RAIL || this.dipWait >= TURN_DIP_WAIT - 1e-9)) {
+        start = true;
+        this.dipWait = -1;
+      }
+    }
     if (this.snapping > 0) {
       this.dipClock = -1;
       this.dipReturnAt = -1;
       this.dipShare = 0;
-    } else if (onset && (this.dipClock < 0 || this.dipReturnAt >= 0)) {
+    } else if (start && (this.dipClock < 0 || this.dipReturnAt >= 0)) {
       const held = this.dipStance;
-      const low = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
+      const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
+      const low = this.dipHalf ? held + TURN_DIP_HALF * (rung - held) : rung;
       if (low > held + 1e-6) {
         this.dipClock = 0;
         this.dipReturnAt = -1;
@@ -5208,6 +5264,7 @@ export class AttachedRider {
     this.dipStance = 0;
     this.dipHome = false;
     this.dipLeanExtra = 0;
+    this.dipWait = -1;
     this.edgeOn = false;
     this.edgeCut = 0;
     this.edgeSide = 0;
