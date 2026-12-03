@@ -4,7 +4,7 @@
 Brief: `BRIEF.md` (`f16479c5`). Registration: `REGISTRATION.md`, pushed at 07:02 UTC (`cc5ce087`) before any Canyon row;
 amendment A1 pushed at 07:52 UTC (`78758eaa`) before its rows. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** written from 08:28 UTC. Measured. Every bench is read; the quick report (switch off) is in §7. Nothing is served,
+> **Status:** done, 08:49 UTC. Measured. Every bench is read and every control is met (§7). Nothing is served,
 > and no default changes. `src` and `scripts` are not changed: D1 (`?turnDip=on`) was already on this branch (§1).
 
 ## 0. The answer
@@ -140,7 +140,7 @@ Seeds 1–3, 36 Compress turns, against A0d:
 
 | control | result |
 | --- | --- |
-| C1: the quick report, every switch off, against the braced baseline | see the line below the table |
+| C1: the quick report, every switch off, against the braced baseline | 26 of 26 identical, 0 regressions (below) |
 | C2: D1 braced, seed 1, b1 = 3.8q's D1 rows (the port) | 42,553 of 42,553 rows equal, against 3.8q's `D1-ctl` and 3.8n's `D1` (`out/controls.out`) |
 | C3: V2 (b1) and V2d (b1, b2), seed 1 = 3.8r's | 37,010, 37,832 and 32,712 rows, all equal |
 | Prefixes to t_rev, held-out | V2 = A0 and V2d = A0d on every reversal prefix (b1 19,860 and 19,260 rows; b2 27,055 and 25,245) and `compress:left` whole |
@@ -149,7 +149,8 @@ Seeds 1–3, 36 Compress turns, against A0d:
 | C4: V2d+D1 = D1d on single turns | 179,269 rows equal, `rv.n` 0 |
 | The Canyon byte check | not run: `src` unchanged, bundles byte-identical to 3.8r's (its C4 met the reference) |
 
-C1: QUICK_PENDING
+C1 [M]: the quick report with every switch off, 26 of 26 rides identical to the braced baseline on every field; the report shows 0
+regressions and 0 improvements (`out/quick-cmp.out`; run 08:11–08:48 UTC).
 
 ## 8. Predictions against results
 
