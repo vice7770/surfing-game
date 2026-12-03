@@ -4,6 +4,8 @@
 Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`cd6d089c` with the build, pushed 22:39 UTC, before any Canyon row).
 Labels: **M** measured (a row, a run, a test), **I** inferred.*
 
+**Reviewed** by the coordinator (§15): reproduced; the verdict accepted.
+
 **The answer, in seven lines** (rule 9 is judged on b1, the 1 s turn; everything paired with braced on the same rides).
 - **No design passes rule 9.** D1 (3.8d's let-go, ported) meets lines 1 and 2 and misses line 3 by one ride; D2 and D3 (the
   clip's sink) meet line 1 and miss lines 2 and 3 (§3, §7). Line 4 is met by both full reports run (D1, D2), and the switch off
@@ -333,3 +335,46 @@ beside 3.8o's runs; after the pause):
   (`REL=3.0 … runs/b2`; `GROUP=med REL=2.0 … runs/m8`); `python3 -I <tools>/windows.py runs/b1/D2 runs/b1/braced`
   (`FIELDS=pM,ask,rBank,rail,gain` for §4's moment); `python3 -I <tools>/m8_falls.py runs/m8`;
   `SCRIPTS=compress:left,compress:right,compress:straight python3 -I <tools>/samerows.py runs/b1/D1 ../38d/runs/D`.
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 03:21 UTC. My own reader on the raw rows
+(`<scratch>/38n/`), saved with its output in `review/` (`r38n.py` is my 3.8k reader with this round's arms). I started no game
+process.*
+
+### 15.1 Reproduced
+
+- **The 1 s turn (b1), balance falls tall / Compress / Crouch:** braced 13 / 9 / 6, D1 13 / 5 / 6, D2 11 / 7 / 6, D3 14 / 7 / 6.
+  Crouch is untouched, as designed.
+- **Compress, paired with braced:**
+  - D1: H by tS 2.5 +2.00° (21 pairs; 11 up, 10 down); the run-on −2.46°; vS at 2.5 −0.33 m/s.
+  - D2: −7.03° (21; 4 up, 17 down); the run-on −6.92°; vS −0.09 m/s.
+  - D3: −6.07° (21; 3 up, 18 down); the run-on −6.93°.
+- **Line 3 on b1:** D1 loses `big:s3:w3:compress:right`. D2 loses 4 rides and D3 loses 5, as §3 names.
+- **The 2 s turn:** the deep stances' balance falls after the release are braced 21, D1 22, D2 21, D3 22, which is §3's Compress
+  count plus Crouch's 10. My pooled deep H by 3.0 reads +0.00, because Crouch's unchanged pairs carry the median. §3's
+  Compress-only −6.2° is the reading to quote.
+- **m8, all 39 rides of each arm (steered and unsteered):** balance falls 18 / 18 / 19 / 19. That is §6's steered 12 / 12 / 13 / 13
+  plus the 6 unsteered falls, identical in every arm.
+
+### 15.2 Not re-run by me
+
+- The moment deficit behind §4 (29–33 against 45–57 N·m), the dip's timeline and depth (§5), the m8 falls coming sooner (§6),
+  the full reports' lines, the controls, and the incident's rerun (§8). These are the builder's.
+
+### 15.3 Readings of my own
+
+1. **The dip's timing is right; its low is in the wrong place.** The low lands where the clip's does in time (+0.38–0.48 s), but
+   the board is nearly flat there (rail about 3°). The clip's rider has the board on its rail at his lowest point. In the game,
+   sinking takes away the push that tips the board (3.8c's finding, met again).
+2. **D1 is the only design that helps both goals:** 5 falls against 9, +2.0°. It misses line 3 by the one slow ride in the foam
+   inside the stance change, the instability he felt when he did the dip by hand.
+
+### 15.4 Verdict
+
+- **I accept the builder's verdict:** no design passes rule 9, and nothing is served. The switches stay unmerged, off by
+  default.
+- **What it settles:** a deeper body at turn entry, as built, cannot tip the board. The low has to come with the rail: the
+  feet or the hips must set the rail, or the sink must come once the rail is set.
+- **Next, under rule 8:** the dip's order and depth (sinking once the board is on its rail, and a shallower sink), beside 3.8p's
+  board-first reversal.

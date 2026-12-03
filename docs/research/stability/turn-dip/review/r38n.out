@@ -1,0 +1,26 @@
+== 1. the 1 s turn (b1), REL 2.0
+  braced seeds in labels: [1, 2, 3]; rides 162
+  braced seeds [1, 2, 3] rides 162 | balance falls tall/Compress/Crouch 13/9/6 | line 3 (braced lasting, any script, lost): 0 []
+  D1     seeds [1, 2, 3] rides 162 | balance falls tall/Compress/Crouch 13/5/6 | line 3 (braced lasting, any script, lost): 1 ['big:s3:w3:compress:right']
+         compress H by 2.5 +2.00 (21; 11/10) | H by 2.0 +4.88 (25; 24/1) | run-on -2.46 (21; 9/12) | vS at 2.5 -0.33 (21; 2/19)
+         crouch   H by 2.5 +0.00 (23; 0/0) | H by 2.0 +0.00 (28; 0/0) | run-on +0.00 (23; 0/0) | vS at 2.5 +0.00 (23; 0/0)
+  D2     seeds [1, 2, 3] rides 162 | balance falls tall/Compress/Crouch 11/7/6 | line 3 (braced lasting, any script, lost): 4 ['big:s1:w6:compress:left', 'big:s1:w9:none:left', 'big:s1:w11:compress:right', 'big:s3:w7:compress:right']
+         compress H by 2.5 -7.03 (21; 4/17) | H by 2.0 -0.73 (25; 11/14) | run-on -6.92 (21; 4/17) | vS at 2.5 -0.09 (21; 6/15)
+         crouch   H by 2.5 +0.00 (23; 0/0) | H by 2.0 +0.00 (28; 0/0) | run-on +0.00 (23; 0/0) | vS at 2.5 +0.00 (23; 0/0)
+  D3     seeds [1, 2, 3] rides 162 | balance falls tall/Compress/Crouch 14/7/6 | line 3 (braced lasting, any script, lost): 5 ['big:s1:w6:compress:left', 'big:s1:w9:none:left', 'big:s1:w11:compress:right', 'big:s2:w6:none:left', 'big:s3:w7:compress:right']
+         compress H by 2.5 -6.07 (21; 3/18) | H by 2.0 -0.69 (26; 12/14) | run-on -6.93 (21; 4/17) | vS at 2.5 -0.13 (21; 4/17)
+         crouch   H by 2.5 +0.00 (23; 0/0) | H by 2.0 +0.00 (28; 0/0) | run-on +0.00 (23; 0/0) | vS at 2.5 +0.00 (23; 0/0)
+== 2. the 2 s turn (b2), REL 3.0
+  braced seeds [1, 2, 3] | balance falls after the release (rides up at 3.0): deep 21, tall 11
+  D1     seeds [1, 2, 3] | balance falls after the release (rides up at 3.0): deep 22, tall 11
+         deep H by 3.0 +0.00 (31; 12/2) | deep run-on +0.00 (23; 1/10) | vS every turn REL+0.5 +0.00 (31; 5/6) REL+1.5 +0.00 (13; 3/1)
+  D2     seeds [1, 2, 3] | balance falls after the release (rides up at 3.0): deep 21, tall 12
+         deep H by 3.0 +0.00 (28; 3/8) | deep run-on +0.00 (22; 2/8) | vS every turn REL+0.5 +0.00 (26; 8/6) REL+1.5 +0.00 (8; 1/2)
+  D3     seeds [1, 2, 3] | balance falls after the release (rides up at 3.0): deep 22, tall 12
+         deep H by 3.0 +0.00 (29; 4/8) | deep run-on +0.00 (21; 1/8) | vS every turn REL+0.5 +0.00 (26; 7/7) REL+1.5 +0.00 (10; 2/3)
+== 3. Medium his way held to 8 s (m8)
+  braced rides 39 balance falls 18 | braced lasting lost 0 []
+  D1     rides 39 balance falls 18 | braced lasting lost 0 []
+  D2     rides 39 balance falls 19 | braced lasting lost 0 []
+  D3     rides 39 balance falls 19 | braced lasting lost 0 []
+python3 -I r38n.py  4.84s user 0.57s system 96% cpu 5.606 total
