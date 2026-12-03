@@ -7927,3 +7927,30 @@ this evidence.
 **Living docs:** How the Surfer Moves version 40; the pickup's morning note.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8n reviewed: the dip's timing is right, its low is flat; 3.8q dispatched
+
+**3.8n reviewed** (`claude/turn-dip` `d9a46108`, README §15; the builder's final `cb767463`). I reproduced it with my own reader:
+- **The 1 s turn, balance falls tall / Compress / Crouch:** braced 13 / 9 / 6, D1 13 / 5 / 6, D2 11 / 7 / 6, D3 14 / 7 / 6.
+- **Compress H by tS 2.5:** D1 +2.00° (11 up, 10 down); D2 −7.03° (4 up, 17 down); D3 −6.07°.
+- **Line 3:** D1 loses one ride, D2 four, D3 five.
+- **The builder's mechanism:** at the same lean, the tuck's moment on the board is 16–25 N·m lower, under 3.8c's 55–60 N·m
+  step, so the rail stays about 10° flatter.
+- **My readings:**
+  - The dip's timing matches the clip (low at +0.38–0.48 s), but its low comes with the board nearly flat. The clip's rider
+    has it on its rail.
+  - D1 alone helps both goals (5 falls against 9, +2.0°) and misses line 3 by the one slow ride in the foam inside the stance
+    change.
+- **Verdict:** no design passes. Nothing is served.
+
+**3.8q dispatched under rule 8, rule 13 and his "dont wait for my feedback"** (`claude/dip-order`, brief `031d634b`, from
+`d9a46108`; Opus at high effort):
+- E1: the sink once the rail is set.
+- E2: a shallower sink, half a rung.
+- E3: D1 with a speed gate (rule 5).
+- **Judged by** rule 9 against braced, and rule 5 on his way steered.
+- **The caps:** the surfer track keeps to 6 game processes, 3.8p and 3.8q together.
+
+**Living docs:** How the Surfer Moves version 41; the pickup's morning note.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
