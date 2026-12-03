@@ -55,6 +55,24 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 16:15 UTC (the surfer track): 3.8w reviewed (not settled); the water-physics advisor asked about the
+  slow roll-over after a turn.**
+  - **3.8w** (`claude/exit-swing` `425c4673`; my review is README §15, `19119414`): logic or physics is not settled.
+    - The registered rule does not separate (LOGIC on 11 of 16 primaries, and on 62 of 88 comparisons).
+    - The direct test was not run.
+    - **My correction:** the builder read the base over the arm's frames. Before its own fall, the base on Medium waves his way
+      mostly goes over the inside too. So the faster entry brings the base's own roll-over after a turn 0.3–0.7 s sooner, at
+      4.5–5.5 m/s.
+    - 3.8d's release rule does not hold on new waves. The dry legs' flip ride is a 3 Hz wobble.
+  - **How the Surfer Moves version 49** (`0f163b69`, published); consult log `c0f2d3c3`.
+  - **The water-physics advisor, asked at about 16:20 (Opus, high):**
+    - Is the fins' swing back as the rail lets go real?
+    - At 2–6 m/s, does a real board and rider rolled 20–45° go over the inside as the board slows?
+    - Does 3.8m's corrected righting give what it should?
+    - Which model term, if any, is wrong?
+    - Its answer decides whether the next round is a 3.6x-style rescue search after the release (logic) or a question for him (rule 5
+      against "Physics decides").
+  - **The ride list is unchanged** (sent about 15:45). Nothing is served.
 - **Status, 2026-12-03, about 15:50 UTC (the surfer track): 3.8v reviewed; the ride list grows; 3.8w dispatched (the swing back after
   a faster turn: logic or physics?).**
   - **3.8v** (`claude/quick-lean` `5707a9d3`; my review is README §16, `1c0c0691`): no arm passes.
