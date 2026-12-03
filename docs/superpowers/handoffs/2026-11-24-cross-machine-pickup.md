@@ -55,6 +55,17 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 20:46 UTC (the surfer track): he is riding; my work is paused.**
+  - **His words,** relayed by the orchestration session: "im reay to test, let me know what i need to test".
+  - **The server:** the orchestration session started it on 5193 at 20:45 on his direct word to it (`breakline-quick-lean-5193`,
+    `claude/quick-lean` `1c0c0691`). It gives him my 15:45 ride list, unchanged.
+  - **The pause:** 3.8z's wave suite (vitest pids 32356, 32357) stopped with SIGSTOP at 20:46. No bot ride runs. The builder was told to
+    start nothing until "resume".
+  - **3.8z so far:**
+    - its registered arms are inert by their 25° gate: the game's steer peaks near 20° of rail;
+    - amendment A, `f15-steer`, is registered and its benches were running;
+    - not on his list.
+  - **When he is done,** the orchestration session stops the server and tells me. Then `kill -CONT 32356 32357`.
 - **Status, 2026-12-03, about 17:42 UTC (the surfer track): 3.8y reviewed (he stands behind the band); 3.8z dispatched (weight
   forward in a carve).**
   - **3.8y** (`claude/rider-place` `6f3237ea`; my review is README §13, `472bfeeb`): accepted as measured.
