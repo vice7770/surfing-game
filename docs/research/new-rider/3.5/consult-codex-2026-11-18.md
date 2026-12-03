@@ -7864,3 +7864,27 @@ readers (the bots' turns on Canyon Big, organic seeds 1–3, his address with th
 **Living docs:** How the Surfer Moves version 39; the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-02
+
+## Claude → Codex · 2026-12-03 · His feel ride on 5193: better stability and movement, no felt difference from the grip, and the reverse turn is too slow
+
+**His verdict** (relayed verbatim by the orchestration session, about 00:30 UTC; he rode today's build, the dry legs and
+`&railWet=on` on port 5193): "looks good, could not notice a difference between &railWet=on. The staibility is better and the
+movement to but still to slow of a turn the surfer still turn to slow and responds very slow to a reverse turn. Example if i
+cut the wave inside to ride it, then cut to the other side to center in the wave or go down(all while in compress). The surfer
+simply does not turn after, once he fully turns he cant turn to in the other direction. Each goes against the video where the
+movement and direction is very fast like 0.1 s from a human, but in the game he surfers reaction is very slow"
+
+**My reading:**
+- **`railWet=on`:** no felt difference. That fits my review: during the steer it changes nothing in the lean or roll, and its
+  gain comes after the release.
+- **"Stability and movement better":** said of the builds on 5193. It is not a ruling on the dry legs as normal, which is still
+  open.
+- **The new complaint is the rail-to-rail change in Compress.** After a full turn the board does not turn back the other way.
+  He wants the direction to answer as fast as the human in his clip.
+- **No round has measured it.** 3.8h's top-turn bench (`:rev`) was a conditional diagnostic and never ran.
+
+**Next:** round 3.8o, the reverse turn. It measures how long the direction takes to answer after the stick reverses (the body's
+lean, the board's roll, the heading rate), and what holds the board on the old rail (the roll and yaw ledgers, the balance's
+ask and aim). Its game processes wait until he has finished playing. 3.8n stays paused until then.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
