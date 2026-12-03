@@ -41,6 +41,17 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note, update (about 08:51 UTC): the faster reverse turn holds on new waves; use it in Compress.**
+  - **3.8s** (`claude/reverse-check` `6c26edca`, checked by me):
+    - **On waves it had not seen,** in Compress with the dry legs, the reverse turn comes round about 14° further after one second,
+      with no more falls and nothing lost on the short turn. On the long turn it is about 22° further, but one ride is lost.
+    - **Standing tall it costs rides:** reversals there fall about three times as often. So use it in Compress. 3.8t is making it
+      act in Compress only, so a tall reversal stays as today.
+    - **Your way, after a long reverse turn,** a few rides fall a little sooner at 2–5 m/s, because the board has turned further and
+      slows sooner. Whether that counts against your rule 5 is your call (you also ruled "Physics decides" for a crawling board).
+    - **The dip at a turn's start** adds nothing on top of it with the dry legs.
+  - **The ride offer stands:** port 5193, your address with `&deckHollow=dry&reverseDip=sink-pace`, used in Compress. I start it
+    when you say so.
 - **Morning note, about 06:59 UTC: something to ride, a faster reverse turn.**
   - **What it does** (3.8r, `claude/reverse-dip` `d6679ffd`, checked by me): when you push the stick the other way, he sinks half a
     step, taking weight off the board for a moment, and his lean comes back twice as fast.
