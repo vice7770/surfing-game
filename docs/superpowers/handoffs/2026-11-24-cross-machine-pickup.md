@@ -55,6 +55,21 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 17:42 UTC (the surfer track): 3.8y reviewed (he stands behind the band); 3.8z dispatched (weight
+  forward in a carve).**
+  - **3.8y** (`claude/rider-place` `6f3237ea`; my review is README §13, `472bfeeb`): accepted as measured.
+    - In every deep turn the surfer stands about 0.21–0.25 m behind the board's middle, over his feet's middle (−0.274 m), with no
+      trim.
+    - That is behind the band where a deep rail holds: about −0.20 to 0.00 m at 5–6 m/s, moving forward with speed.
+    - At 2–5 m/s no place holds.
+  - **How the Surfer Moves version 51** (`c5d02dca`); consult log.
+  - **3.8z** (`claude/carve-forward`, brief `248b4488`; Opus at high effort; at most 6 processes):
+    - `?carveTrim=f10|f15|band|f15-all`: while the rail is deep and the stick is held, the feet's pressure target moves forward
+      toward the band, and eases back on the way out;
+    - Compress only, except the diagnostic value;
+    - braced, and `band` also with the dry legs;
+    - rule 9, rule 5, the lean, the speed and the pull.
+  - **The ride list is unchanged** (sent about 15:45). Nothing is served.
 - **Status, 2026-12-03, about 16:59 UTC (the surfer track): 3.8x reviewed (STOP); 3.8y dispatched (where the surfer stands in a deep
   turn).**
   - **3.8x** (`claude/rail-pull` `915bbd64`; my review is README §12, `08f86a45`): the support's direction is not the cause.
