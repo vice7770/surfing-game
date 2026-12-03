@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-03, about 00:31 UTC (both tracks): his play session ended; the game servers are stopped.**
+  - **His words (about 00:30 UTC):** "Yes, I'm done", to "Are you done playing for now?" The orchestration session stopped
+    5192 (the smooth lip, main's code) and 5193 (the grip build); 5194 was already off. All three ports are free.
+  - **His feel-ride verdict on 5193** went verbatim to the surfer session: no felt difference with `&railWet=on`; stability
+    and movement better; the reverse turn in Compress far too slow ("once he fully turns he cant turn to in the other
+    direction"; a human answers in about 0.1 s). The surfer track records it in its block.
+  - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
+  - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
+    the dark wedge.
 - **Status, 2026-12-03, about 00:17 UTC (the surfer track): the grip build moved to port 5193 on his word.**
   - **His words:** he reported that 5194 was "messed up" (the surfer in a random area, the beach a different shape, very low
     fps), while 5193 with the same URL was fine. Asked by the orchestration session "Move the grip build onto 5193, where your
