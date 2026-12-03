@@ -162,7 +162,7 @@ answers whether the band moves when the rider is as low as the game's.
 - **Q4.** His `Gz` lies further back than his `Cz` in the deep window (p 0.6).
 - **Q5.** The bench's G sags at about 0.5 s, as the lab's does (p 0.4).
 
-## 10. Amendment A (17:13 UTC, after the lab grid's off rows were read and before any bench row was read)
+## 10. Amendment A (17:12 UTC, after the lab grid's off rows were read and before any bench row was read)
 
 **What had been read.** The off arm's 81 lab cells (`<scratch>/38y/lab/off.jsonl`, run 17:10–17:11 UTC; `out/band-off.out`).
 The bench reruns were running; none of their rows had been opened.
