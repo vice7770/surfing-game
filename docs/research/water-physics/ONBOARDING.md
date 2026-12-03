@@ -201,7 +201,9 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
          for my feedback", 2026-12-03): the wedge was the sheet drawn nearly opaque in deep-water navy (`richLipBody`), with
          no light through it from these views; not round 1's. The fix, `?lipShade=slab` (off by default), draws the sheet as a
          slab of the pool's water, so the wave behind shows through. Only drawing changes. Rule 1 is complete. The lip may now
-         read too faint (no refraction, no torn edge). Not merged: the merge is his word.
+         read too faint (no refraction, no torn edge).
+       - **Merged on his word** ("Yes, merge it", 2026-12-03, about 10:07 UTC): main `ef78cb8f`, a fast-forward from
+         `62510505`. `?lipShade=slab` stays off by default.
     2. **Later, his call when:** the Canyon's reef section. The wave spills, then a tube function driven by the beach's conditions
        (swell, tide, wind) makes the tube, so the tubes differ from wave to wave.
     - **Read before planning step 2:** the Canyon's reef bowl is the one place where our sea plunges by itself (20–30 m of crest;
