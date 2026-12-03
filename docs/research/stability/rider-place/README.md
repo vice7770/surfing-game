@@ -323,3 +323,52 @@ b1 Compress turns with a deep window, G after the rail first reaches 27.5° (`ou
   - `MAP=Cz DETAIL=1 python3 -I place.py $A/lab/band-off.json b1 m8`;
   - the extended read with `GRID=ext LAB=$A/lab/all.jsonl` and `band-all.json`;
   - the lowered rider with `low-all.jsonl` and `band-low-all.json`.
+
+## 13. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 17:40 UTC.*
+
+**Verdict: accepted as measured.** The game's surfer stands about 0.21–0.25 m behind the board's middle in every deep turn. That is
+behind the band where a deep rail holds at 5–10 m/s.
+
+### 13.1 What I checked
+
+- **The stance, in the code.** `riderPosture.stanceFeet` puts the rear foot at −L/2 + 0.30 and the front foot 0.63 m ahead of it.
+  Their middle is −0.274 m for this 1.778 m board, as the README says.
+- **The rerun's equality control** (`out/same.out`): b1 and m8, A0 and U3, seeds 1–3, ALL EQUAL. The last files show 0 rows
+  differing.
+- **The band** (`out/band-off.out`) agrees with 3.8x where they overlap. At 6 m/s on 40°:
+  - −0.30 is lost;
+  - −0.15 holds at G 0.973;
+  - 0.00 is lost.
+  At 6 m/s on 45° only −0.15 holds (G 1.091).
+- **The place read** (`out/place-b1-Cz.out`): b1 A0's median place over the 36 steered rides is −0.239 m. In each group the
+  median is −0.225 to −0.250.
+
+### 13.2 Caveats the builder states, which I accept
+
+- **The game-frame proof** misses the registered 1e-4 by 1.1 cm: −0.2178 by hand against −0.2288 from the ledger.
+  - The builder infers a booking lag inside the substep.
+  - Every verdict is the same with `Ch` or `Cz`, and 1 cm is small against a band 0.05–0.25 m wide.
+- **Most deep windows fall outside the registered 5–7 m/s grid.**
+  - b1 reaches 27.5° of rail at 9.5–12 m/s.
+  - m8 reaches it at 2–5 m/s, 40–60°: the slow-end roll-over.
+  - So the in-or-out read rests on 20 on-grid rides. Amendment B's grid, which extends past them, is descriptive and was written after
+    seed 1's rows.
+
+### 13.3 What I take from it
+
+1. **The deep carve is lost behind the band** at 6–10 m/s. [M in the lab; M for his place; I for the link]
+   - The band moves forward with speed:
+     - about −0.20 to 0.00 m at 5–6 m/s;
+     - about −0.15 to +0.05 m at 7 m/s;
+     - about 0 to +0.05 m at 8–10 m/s, descriptive.
+   - He stands at about −0.24 m with the trim at 0. Full forward trim reaches only about 6 cm.
+2. **The slow-end roll-over is outside every band.** At 2–5 m/s on 40–60° of rail no place holds.
+   - [I] That is the physical slow end the water-physics advisor described. Where "Physics decides" ends and rule 5 begins is his call.
+3. **The next design follows from 1: weight forward in a carve.** While the rail is deep, move the feet's pressure target forward
+   toward the band, short of its front edge.
+   - The feet's span allows it: the front foot is at +0.041 m.
+   - Whether it should act on its own, as rule 13's sink does, or by his trim, is his call for the ride. A switch tests it first.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
