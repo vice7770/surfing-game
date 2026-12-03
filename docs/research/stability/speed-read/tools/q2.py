@@ -35,7 +35,7 @@ def stand_read(info, key):
     out = {'vG': d['vG'], 'vW': d['vW'], 'ff': d.get('ff'), 'aoc': d.get('aoc'), 'fh': d.get('fh'), 'slope': math.degrees(math.atan(sig)) if sig is not None else None,
            'todayToStand': sx['stand'] - sx['today'] if sx['today'] is not None else None, 'cueToStand': sx['stand'] - sx['cue'] if sx['cue'] is not None else None,
            'popToStand': sx['stand'] - sx['pop'] if sx['pop'] is not None else None, 'standT': sx['stand']}
-    for t in (1.0, 2.0):
+    for t in (1.0, 2.0, 3.0, 4.5):
         e = at(rows, t, 0.02)
         out[f'vG{t}'] = e['vG'] if e else None
         out[f'vW{t}'] = e['vW'] if e else None
@@ -64,7 +64,8 @@ def show_pairs(bench, A, B, scripts, label):
     rows = [('vG at the stand (km/h)', 'vG', KMH), ('vW at the stand (km/h)', 'vW', KMH), ('height on the face ff at the stand', 'ff', 1), ('metres ahead of the crest at the stand', 'aoc', 1),
             ('face height fh at the stand (m)', 'fh', 1), ('slope along the track at the stand (deg)', 'slope', 1), ('catch (window open) -> stand (s)', 'todayToStand', 1),
             ('cue -> stand (s)', 'cueToStand', 1), ('pop -> stand (s)', 'popToStand', 1), ('stand, s since placed', 'standT', 1),
-            ('vG at tS 1.0 (km/h)', 'vG1.0', KMH), ('vW at tS 1.0 (km/h)', 'vW1.0', KMH), ('vG at tS 2.0 (km/h)', 'vG2.0', KMH), ('vW at tS 2.0 (km/h)', 'vW2.0', KMH)]
+            ('vG at tS 1.0 (km/h)', 'vG1.0', KMH), ('vW at tS 1.0 (km/h)', 'vW1.0', KMH), ('vG at tS 2.0 (km/h)', 'vG2.0', KMH), ('vW at tS 2.0 (km/h)', 'vW2.0', KMH),
+            ('vG at tS 3.0 (km/h; descriptive)', 'vG3.0', KMH), ('vW at tS 3.0 (km/h; descriptive)', 'vW3.0', KMH), ('vG at tS 4.5 (km/h; descriptive)', 'vG4.5', KMH), ('vW at tS 4.5 (km/h; descriptive)', 'vW4.5', KMH)]
     for name, k, s in rows:
         a = [A[x][k] * s if A[x][k] is not None else None for x in keys]
         b = [B[x][k] * s if B[x][k] is not None else None for x in keys]
@@ -81,7 +82,7 @@ def show_budget(bench, A, B, keys, label):
     terms = ['du', 'slope', 'Fp', 'Fb', 'Ffr', 'Ffin', 'Frl', 'Fam', 'Frad', 'Fr', 'as', 'cy', 'lo', 'rel', 'wch', 'res']
     print('| window | n | ' + ' | '.join(f'{t} first / second / diff' for t in terms) + ' |')
     print('| --- | --- | ' + ' | '.join('---' for _ in terms) + ' |')
-    for w in ('b01', 'b12'):
+    for w in ('b01', 'b12', 'b25'):
         ks = [k for k in keys if A[k][w] and B[k][w]]
         if not ks:
             continue
@@ -121,5 +122,10 @@ if __name__ == '__main__':
             show_pairs(bench, reads[A], reads[B], tuple(s for s in allscripts), f'{A} - {B}, every script, at the stand')
             keys = show_pairs(bench, reads[A], reads[B], STRAIGHT, f'{A} - {B}, straight scripts')
             show_budget(bench, reads[A], reads[B], keys, f'{A} - {B}, straight scripts')
+            # Descriptive (added after the registered rows were read, about 23:30 UTC): the turns paired, where the old
+            # rider's CARVE_CARRY acts (the stick 1.0-2.0 s), at tS 1.0 / 2.0 and their budget over 1-2 and 2-5.
+            turns = tuple(s for s in allscripts if s not in STRAIGHT)
+            tkeys = show_pairs(bench, reads[A], reads[B], turns, f'{A} - {B}, turn scripts (descriptive)')
+            show_budget(bench, reads[A], reads[B], tkeys, f'{A} - {B}, turn scripts (descriptive)')
         for var in ('O', 'Ol'):
             show_work(bench, reads[var], var)

@@ -1,0 +1,7 @@
+b1 s1: 15268 rows rerun, 15268 saved, 0 differ; {'tw': 2794, 'stand': 12, 'f': 2078, 'o': 2069, 'w': 2069, 'b': 2069, 'p': 2069, 'r': 2069, 'summary': 39}
+b1 s2: 18882 rows rerun, 18882 saved, 0 differ; {'tw': 3544, 'stand': 12, 'f': 2553, 'o': 2545, 'w': 2545, 'b': 2545, 'p': 2545, 'r': 2545, 'summary': 48}
+b1 s3: 21470 rows rerun, 21470 saved, 0 differ; {'tw': 3385, 'stand': 12, 'f': 3009, 'o': 3005, 'w': 3005, 'b': 3005, 'p': 3005, 'r': 3005, 'summary': 39}
+m8 s1: 9659 rows rerun, 9659 saved, 0 differ; {'tw': 2693, 'stand': 6, 'f': 1159, 'o': 1153, 'w': 1153, 'b': 1153, 'p': 1153, 'r': 1153, 'summary': 36}
+m8 s2: 17490 rows rerun, 17490 saved, 0 differ; {'tw': 3963, 'stand': 12, 'f': 2257, 'o': 2245, 'w': 2245, 'b': 2245, 'p': 2245, 'r': 2245, 'summary': 33}
+m8 s3: 14651 rows rerun, 14651 saved, 0 differ; {'tw': 3919, 'stand': 8, 'f': 1788, 'o': 1780, 'w': 1780, 'b': 1780, 'p': 1780, 'r': 1780, 'summary': 36}
+6 files read: ALL EQUAL

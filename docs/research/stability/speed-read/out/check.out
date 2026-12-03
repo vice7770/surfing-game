@@ -1,0 +1,10 @@
+C4 b1 N: 20415 frames, 0 beyond 6e-4 m/s (worst 5.00e-04)
+C3 b1 N: 20282 steps, |R|/Mg median 0.0007 q90 0.0013; |res| per step median 0.00007 q90 0.00016 m/s
+C4 b1 N2: 6886 frames, 0 beyond 6e-4 m/s (worst 5.00e-04)
+C3 b1 N2: 6816 steps, |R|/Mg median 0.0008 q90 0.0019; |res| per step median 0.00007 q90 0.00017 m/s
+C3 b1 O: 28769 steps, |R|/Mg median 0.0006 q90 0.0015; |res| per step median 0.00006 q90 0.00017 m/s
+C3 b1 Ol: 24505 steps, |R|/Mg median 0.0006 q90 0.0016; |res| per step median 0.00006 q90 0.00017 m/s
+C4 m8 N: 14117 frames, 0 beyond 6e-4 m/s (worst 5.00e-04)
+C3 m8 N: 13987 steps, |R|/Mg median 0.0007 q90 0.0013; |res| per step median 0.00007 q90 0.00016 m/s
+C3 m8 O: 25465 steps, |R|/Mg median 0.0006 q90 0.0014; |res| per step median 0.00006 q90 0.00015 m/s
+C3 m8 Ol: 20451 steps, |R|/Mg median 0.0006 q90 0.0014; |res| per step median 0.00006 q90 0.00015 m/s

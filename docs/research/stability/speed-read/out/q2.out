@@ -1,0 +1,538 @@
+b1 N: 90 rides with s rows, 90 stood
+b1 O: 130 rides with s rows, 125 stood
+b1 Ol: 90 rides with s rows, 90 stood
+
+### b1: N against Ol
+
+#### b1: N - Ol, every script, at the stand, 90 pairs (scripts compress:left, compress:right, compress:straight, hisway, none:straight)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.40 | 28.68 | -0.28 [-0.64..+0.71] | 55 of 90 |
+| vW at the stand (km/h) | 18.78 | 19.53 | -0.28 [-0.64..+0.71] | 55 of 90 |
+| height on the face ff at the stand | 0.78 | 0.78 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| metres ahead of the crest at the stand | 3.06 | 3.06 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| face height fh at the stand (m) | 2.48 | 2.48 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| slope along the track at the stand (deg) | -15.88 | -15.89 | +0.00 [-0.00..+0.00] | 35 of 90 |
+| catch (window open) -> stand (s) | 1.58 | 1.58 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| stand, s since placed | 7.58 | 7.58 | +0.00 [+0.00..+0.00] | 0 of 90 |
+| vG at tS 1.0 (km/h) | 35.99 | 35.35 | +0.16 [-0.16..+0.58] | 32 of 89 |
+| vW at tS 1.0 (km/h) | 28.21 | 26.96 | +0.02 [-0.31..+0.54] | 44 of 89 |
+| vG at tS 2.0 (km/h) | 36.97 | 35.12 | +0.08 [-4.28..+0.34] | 32 of 69 |
+| vW at tS 2.0 (km/h) | 36.68 | 35.82 | +0.08 [-5.05..+0.46] | 30 of 69 |
+| vG at tS 3.0 (km/h; descriptive) | 32.76 | 31.49 | -0.16 [-2.22..+0.27] | 32 of 57 |
+| vW at tS 3.0 (km/h; descriptive) | 32.17 | 31.79 | -0.10 [-2.57..+0.29] | 30 of 57 |
+| vG at tS 4.5 (km/h; descriptive) | 22.56 | 22.11 | -0.58 [-1.28..-0.12] | 42 of 50 |
+| vW at tS 4.5 (km/h; descriptive) | 22.95 | 22.23 | -0.42 [-1.13..+0.02] | 37 of 50 |
+
+#### b1: N - Ol, straight scripts, 54 pairs (scripts compress:straight, none:straight, hisway)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.40 | 28.68 | -0.28 [-0.64..+0.71] | 33 of 54 |
+| vW at the stand (km/h) | 18.78 | 19.53 | -0.28 [-0.64..+0.71] | 33 of 54 |
+| height on the face ff at the stand | 0.78 | 0.78 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| metres ahead of the crest at the stand | 3.06 | 3.06 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| face height fh at the stand (m) | 2.48 | 2.48 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| slope along the track at the stand (deg) | -15.88 | -15.89 | +0.00 [-0.00..+0.00] | 21 of 54 |
+| catch (window open) -> stand (s) | 1.58 | 1.58 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| stand, s since placed | 7.58 | 7.58 | +0.00 [+0.00..+0.00] | 0 of 54 |
+| vG at tS 1.0 (km/h) | 35.99 | 35.35 | +0.13 [-0.16..+0.58] | 20 of 53 |
+| vW at tS 1.0 (km/h) | 28.21 | 26.96 | +0.02 [-0.31..+0.55] | 26 of 53 |
+| vG at tS 2.0 (km/h) | 37.42 | 34.71 | +0.33 [+0.12..+0.51] | 6 of 41 |
+| vW at tS 2.0 (km/h) | 36.67 | 34.08 | +0.31 [+0.10..+0.64] | 5 of 41 |
+| vG at tS 3.0 (km/h; descriptive) | 32.98 | 30.60 | +0.12 [-0.25..+0.31] | 16 of 38 |
+| vW at tS 3.0 (km/h; descriptive) | 32.74 | 31.52 | +0.18 [-0.31..+0.30] | 14 of 38 |
+| vG at tS 4.5 (km/h; descriptive) | 22.26 | 22.08 | -0.39 [-0.77..-0.10] | 29 of 35 |
+| vW at tS 4.5 (km/h; descriptive) | 24.14 | 22.30 | -0.34 [-0.66..+0.07] | 25 of 35 |
+
+#### b1: N - Ol, straight scripts, the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 54 | +1.47 / +1.46 / +0.01 | +2.59 / +2.60 / -0.01 | -0.58 / -0.52 / -0.05 | -0.01 / -0.01 / -0.00 | -0.30 / -0.30 / +0.00 | -0.13 / -0.13 / +0.01 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.02 / -0.02 / -0.00 | -0.00 / -0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.14 / +0.04 / +0.10 | +0.05 / +0.08 / -0.02 | +0.00 / +0.00 / -0.00 |
+| b12 | 53 | +1.10 / +1.00 / +0.10 | +1.62 / +1.75 / -0.13 | -0.56 / -0.69 / +0.13 | +0.01 / +0.01 / +0.00 | -0.61 / -0.59 / -0.02 | -0.19 / -0.20 / +0.00 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / +0.00 | +0.00 / +0.00 / +0.00 | -0.14 / -0.05 / -0.09 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.13 / -0.00 / +0.13 | +1.07 / +1.07 / -0.00 | -0.00 / -0.00 / +0.00 |
+| b25 | 41 | -4.22 / -3.86 / -0.37 | +0.51 / +0.86 / -0.35 | -2.74 / -2.80 / +0.06 | +0.03 / +0.03 / -0.00 | -1.87 / -2.06 / +0.19 | -0.53 / -0.53 / +0.01 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / -0.00 | +0.00 / +0.00 / -0.00 | -0.16 / -0.07 / -0.08 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.15 / +0.04 / -0.19 | +0.71 / +0.73 / -0.01 | -0.00 / +0.04 / -0.04 |
+
+#### b1: N - Ol, turn scripts (descriptive), 36 pairs (scripts compress:left, compress:right)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.40 | 28.68 | -0.28 [-0.64..+0.71] | 22 of 36 |
+| vW at the stand (km/h) | 18.78 | 19.53 | -0.28 [-0.64..+0.71] | 22 of 36 |
+| height on the face ff at the stand | 0.78 | 0.78 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| metres ahead of the crest at the stand | 3.06 | 3.06 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| face height fh at the stand (m) | 2.48 | 2.48 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| slope along the track at the stand (deg) | -15.88 | -15.89 | +0.00 [-0.00..+0.00] | 14 of 36 |
+| catch (window open) -> stand (s) | 1.58 | 1.58 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| stand, s since placed | 7.58 | 7.58 | +0.00 [+0.00..+0.00] | 0 of 36 |
+| vG at tS 1.0 (km/h) | 35.79 | 35.36 | +0.19 [-0.16..+0.56] | 12 of 36 |
+| vW at tS 1.0 (km/h) | 27.22 | 26.97 | -0.00 [-0.31..+0.53] | 18 of 36 |
+| vG at tS 2.0 (km/h) | 36.69 | 41.27 | -4.80 [-6.01..-2.50] | 26 of 28 |
+| vW at tS 2.0 (km/h) | 36.84 | 39.89 | -5.26 [-5.74..-4.10] | 25 of 28 |
+| vG at tS 3.0 (km/h; descriptive) | 30.21 | 31.49 | -4.16 [-5.25..-1.28] | 16 of 19 |
+| vW at tS 3.0 (km/h; descriptive) | 30.56 | 31.94 | -4.25 [-5.79..-1.75] | 16 of 19 |
+| vG at tS 4.5 (km/h; descriptive) | 23.03 | 22.80 | -4.51 [-7.72..-2.00] | 13 of 15 |
+| vW at tS 4.5 (km/h; descriptive) | 21.91 | 20.56 | -5.36 [-7.28..-0.39] | 12 of 15 |
+
+#### b1: N - Ol, turn scripts (descriptive), the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 36 | +1.51 / +1.47 / +0.04 | +2.61 / +2.60 / +0.01 | -0.54 / -0.52 / -0.02 | -0.01 / -0.01 / -0.00 | -0.30 / -0.30 / -0.00 | -0.13 / -0.13 / +0.00 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.02 / -0.02 / -0.00 | -0.00 / -0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.16 / +0.05 / +0.11 | +0.05 / +0.07 / -0.02 | -0.00 / -0.00 / +0.00 |
+| b12 | 36 | +1.21 / +2.33 / -1.11 | +1.60 / +1.64 / -0.04 | -0.55 / -0.95 / +0.40 | +0.01 / +0.00 / +0.00 | -0.59 / -0.56 / -0.04 | -0.19 / -0.19 / -0.00 | -0.00 / -0.01 / +0.01 | -0.01 / -0.01 / -0.00 | +0.00 / -0.00 / +0.00 | -0.09 / -0.09 / -0.01 | +0.00 / -0.01 / +0.01 | +0.00 / +1.28 / -1.28 | +0.00 / -0.00 / +0.00 | +0.16 / +0.37 / -0.20 | +1.15 / +1.10 / +0.05 | -0.00 / -0.01 / +0.01 |
+| b25 | 28 | -3.58 / -4.77 / +1.19 | +0.70 / +0.99 / -0.29 | -2.05 / -2.42 / +0.37 | +0.02 / +0.02 / +0.00 | -1.32 / -1.65 / +0.33 | -0.37 / -0.49 / +0.12 | -0.01 / -0.02 / +0.01 | -0.01 / -0.00 / -0.00 | -0.00 / +0.00 / -0.00 | -0.34 / -0.19 / -0.14 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.21 / -0.96 / +0.74 | -0.02 / -0.06 / +0.04 | +0.08 / +0.05 / +0.03 |
+
+### b1: N against O
+
+#### b1: N - O, every script, at the stand, 90 pairs (scripts compress:left, compress:right, compress:straight, hisway, none:straight)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.40 | 26.37 | +1.68 [+1.03..+2.49] | 10 of 90 |
+| vW at the stand (km/h) | 18.78 | 17.42 | +1.35 [+0.13..+2.59] | 20 of 90 |
+| height on the face ff at the stand | 0.78 | 0.81 | -0.03 [-0.06..+0.00] | 65 of 90 |
+| metres ahead of the crest at the stand | 3.06 | 2.69 | +0.27 [+0.06..+0.55] | 15 of 90 |
+| face height fh at the stand (m) | 2.48 | 2.51 | -0.01 [-0.07..+0.01] | 65 of 90 |
+| slope along the track at the stand (deg) | -15.88 | -15.77 | +0.47 [-0.73..+0.89] | 35 of 90 |
+| catch (window open) -> stand (s) | 1.58 | 1.20 | +0.38 [+0.33..+0.42] | 0 of 90 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 90 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 90 |
+| stand, s since placed | 7.58 | 7.12 | +0.38 [+0.33..+0.42] | 0 of 90 |
+| vG at tS 1.0 (km/h) | 35.99 | 33.77 | +1.74 [-0.63..+2.54] | 24 of 89 |
+| vW at tS 1.0 (km/h) | 28.21 | 24.97 | +1.90 [-1.70..+3.97] | 32 of 89 |
+| vG at tS 2.0 (km/h) | 36.97 | 36.53 | -1.55 [-3.72..+0.12] | 50 of 69 |
+| vW at tS 2.0 (km/h) | 36.68 | 32.34 | +0.26 [-2.66..+2.32] | 34 of 69 |
+| vG at tS 3.0 (km/h; descriptive) | 32.76 | 30.62 | -1.95 [-3.92..-0.97] | 46 of 52 |
+| vW at tS 3.0 (km/h; descriptive) | 32.17 | 31.73 | -2.08 [-4.06..-0.85] | 42 of 52 |
+| vG at tS 4.5 (km/h; descriptive) | 22.56 | 24.11 | -2.60 [-3.79..-1.99] | 44 of 46 |
+| vW at tS 4.5 (km/h; descriptive) | 22.95 | 23.33 | -2.57 [-3.38..-0.19] | 38 of 46 |
+
+#### b1: N - O, straight scripts, 54 pairs (scripts compress:straight, none:straight, hisway)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.40 | 26.37 | +1.68 [+1.03..+2.49] | 6 of 54 |
+| vW at the stand (km/h) | 18.78 | 17.42 | +1.35 [+0.13..+2.59] | 12 of 54 |
+| height on the face ff at the stand | 0.78 | 0.81 | -0.03 [-0.06..+0.00] | 39 of 54 |
+| metres ahead of the crest at the stand | 3.06 | 2.69 | +0.27 [+0.06..+0.55] | 9 of 54 |
+| face height fh at the stand (m) | 2.48 | 2.51 | -0.01 [-0.07..+0.01] | 39 of 54 |
+| slope along the track at the stand (deg) | -15.88 | -15.77 | +0.47 [-0.73..+0.89] | 21 of 54 |
+| catch (window open) -> stand (s) | 1.58 | 1.20 | +0.38 [+0.33..+0.42] | 0 of 54 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 54 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 54 |
+| stand, s since placed | 7.58 | 7.12 | +0.38 [+0.33..+0.42] | 0 of 54 |
+| vG at tS 1.0 (km/h) | 35.99 | 33.64 | +1.78 [-0.54..+2.65] | 14 of 53 |
+| vW at tS 1.0 (km/h) | 28.21 | 24.96 | +2.01 [-1.70..+3.97] | 18 of 53 |
+| vG at tS 2.0 (km/h) | 37.42 | 35.49 | -0.28 [-1.56..+0.64] | 24 of 41 |
+| vW at tS 2.0 (km/h) | 36.67 | 30.83 | +1.56 [-0.05..+2.46] | 11 of 41 |
+| vG at tS 3.0 (km/h; descriptive) | 32.98 | 30.82 | -1.75 [-3.30..-0.97] | 33 of 38 |
+| vW at tS 3.0 (km/h; descriptive) | 32.74 | 31.82 | -1.85 [-3.68..-0.68] | 30 of 38 |
+| vG at tS 4.5 (km/h; descriptive) | 22.26 | 24.10 | -2.44 [-3.36..-1.99] | 35 of 35 |
+| vW at tS 4.5 (km/h; descriptive) | 24.14 | 24.31 | -2.55 [-3.31..-0.91] | 31 of 35 |
+
+#### b1: N - O, straight scripts, the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 54 | +1.47 / +1.50 / -0.03 | +2.59 / +2.70 / -0.11 | -0.58 / -0.53 / -0.04 | -0.01 / -0.02 / +0.00 | -0.30 / -0.26 / -0.03 | -0.13 / -0.11 / -0.02 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.02 / -0.03 / +0.01 | -0.00 / -0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.14 / +0.07 / +0.07 | +0.05 / -0.11 / +0.16 | +0.00 / +0.00 / +0.00 |
+| b12 | 53 | +1.10 / +0.92 / +0.18 | +1.62 / +2.28 / -0.67 | -0.56 / -0.62 / +0.06 | +0.01 / -0.00 / +0.01 | -0.61 / -0.50 / -0.11 | -0.19 / -0.18 / -0.01 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / -0.00 | +0.00 / -0.00 / +0.00 | -0.14 / -0.00 / -0.14 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.13 / +0.00 / +0.13 | +1.07 / +0.35 / +0.72 | -0.00 / +0.00 / -0.00 |
+| b25 | 41 | -4.22 / -2.71 / -1.51 | +0.51 / +1.30 / -0.79 | -2.74 / -2.62 / -0.12 | +0.03 / +0.03 / -0.01 | -1.87 / -2.18 / +0.31 | -0.53 / -0.59 / +0.06 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / +0.00 | +0.00 / +0.00 / -0.00 | -0.16 / -0.05 / -0.10 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.15 / +0.02 / -0.17 | +0.71 / +1.61 / -0.89 | -0.00 / -0.00 / -0.00 |
+
+#### b1: N - O, turn scripts (descriptive), 36 pairs (scripts compress:left, compress:right)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.40 | 26.37 | +1.68 [+1.03..+2.49] | 4 of 36 |
+| vW at the stand (km/h) | 18.78 | 17.42 | +1.35 [+0.13..+2.59] | 8 of 36 |
+| height on the face ff at the stand | 0.78 | 0.81 | -0.03 [-0.06..+0.00] | 26 of 36 |
+| metres ahead of the crest at the stand | 3.06 | 2.69 | +0.27 [+0.06..+0.55] | 6 of 36 |
+| face height fh at the stand (m) | 2.48 | 2.51 | -0.01 [-0.07..+0.01] | 26 of 36 |
+| slope along the track at the stand (deg) | -15.88 | -15.77 | +0.47 [-0.73..+0.89] | 14 of 36 |
+| catch (window open) -> stand (s) | 1.58 | 1.20 | +0.38 [+0.33..+0.42] | 0 of 36 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 36 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 36 |
+| stand, s since placed | 7.58 | 7.12 | +0.38 [+0.33..+0.42] | 0 of 36 |
+| vG at tS 1.0 (km/h) | 35.79 | 33.77 | +1.55 [-0.68..+2.43] | 10 of 36 |
+| vW at tS 1.0 (km/h) | 27.22 | 25.26 | +1.88 [-1.70..+3.96] | 14 of 36 |
+| vG at tS 2.0 (km/h) | 36.69 | 40.64 | -3.93 [-6.67..-2.86] | 26 of 28 |
+| vW at tS 2.0 (km/h) | 36.84 | 37.99 | -3.44 [-5.84..-0.75] | 23 of 28 |
+| vG at tS 3.0 (km/h; descriptive) | 30.21 | 27.07 | -5.37 [-6.91..-1.20] | 13 of 14 |
+| vW at tS 3.0 (km/h; descriptive) | 30.56 | 21.24 | -4.66 [-5.14..-1.95] | 12 of 14 |
+| vG at tS 4.5 (km/h; descriptive) | 23.03 | 24.18 | -7.80 [-9.88..-0.71] | 9 of 11 |
+| vW at tS 4.5 (km/h; descriptive) | 21.91 | 21.42 | -5.90 [-8.08..+4.14] | 7 of 11 |
+
+#### b1: N - O, turn scripts (descriptive), the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 36 | +1.51 / +1.52 / -0.00 | +2.61 / +2.69 / -0.09 | -0.54 / -0.52 / -0.02 | -0.01 / -0.02 / +0.00 | -0.30 / -0.26 / -0.04 | -0.13 / -0.11 / -0.02 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.02 / -0.03 / +0.01 | -0.00 / -0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.16 / +0.08 / +0.08 | +0.05 / -0.11 / +0.16 | -0.00 / -0.00 / +0.00 |
+| b12 | 36 | +1.21 / +2.26 / -1.04 | +1.60 / +2.11 / -0.51 | -0.55 / -0.92 / +0.37 | +0.01 / -0.00 / +0.01 | -0.59 / -0.48 / -0.12 | -0.19 / -0.18 / -0.02 | -0.00 / -0.01 / +0.01 | -0.01 / -0.00 / -0.00 | +0.00 / -0.00 / +0.01 | -0.09 / -0.07 / -0.02 | +0.00 / -0.01 / +0.01 | +0.00 / +1.38 / -1.38 | +0.00 / +0.00 / +0.00 | +0.16 / +0.34 / -0.18 | +1.15 / +0.41 / +0.74 | -0.00 / -0.01 / +0.01 |
+| b25 | 28 | -3.58 / -3.81 / +0.23 | +0.70 / +1.02 / -0.32 | -2.05 / -1.77 / -0.28 | +0.02 / +0.01 / +0.01 | -1.32 / -1.36 / +0.03 | -0.37 / -0.42 / +0.05 | -0.01 / -0.04 / +0.03 | -0.01 / -0.00 / -0.00 | -0.00 / +0.00 / -0.00 | -0.34 / -0.32 / -0.02 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.21 / -1.16 / +0.95 | -0.02 / +0.25 / -0.27 | +0.08 / +0.00 / +0.08 |
+
+### b1: Ol against O
+
+#### b1: Ol - O, every script, at the stand, 90 pairs (scripts compress:left, compress:right, compress:straight, hisway, none:straight)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.68 | 26.37 | +2.15 [+0.97..+2.52] | 15 of 90 |
+| vW at the stand (km/h) | 19.53 | 17.42 | +1.78 [+0.65..+2.75] | 20 of 90 |
+| height on the face ff at the stand | 0.78 | 0.81 | -0.03 [-0.06..+0.00] | 65 of 90 |
+| metres ahead of the crest at the stand | 3.06 | 2.69 | +0.27 [+0.06..+0.55] | 15 of 90 |
+| face height fh at the stand (m) | 2.48 | 2.51 | -0.01 [-0.07..+0.01] | 65 of 90 |
+| slope along the track at the stand (deg) | -15.89 | -15.77 | +0.47 [-0.73..+0.89] | 35 of 90 |
+| catch (window open) -> stand (s) | 1.58 | 1.20 | +0.38 [+0.33..+0.42] | 0 of 90 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 90 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 90 |
+| stand, s since placed | 7.58 | 7.12 | +0.38 [+0.33..+0.42] | 0 of 90 |
+| vG at tS 1.0 (km/h) | 35.35 | 33.77 | +1.52 [+0.05..+2.22] | 19 of 90 |
+| vW at tS 1.0 (km/h) | 26.96 | 24.97 | +1.72 [-1.93..+4.08] | 31 of 90 |
+| vG at tS 2.0 (km/h) | 35.12 | 36.53 | -0.87 [-1.95..+0.59] | 55 of 87 |
+| vW at tS 2.0 (km/h) | 35.82 | 32.34 | +1.24 [-0.53..+2.71] | 31 of 87 |
+| vG at tS 3.0 (km/h; descriptive) | 31.49 | 30.62 | -1.50 [-2.29..-0.55] | 60 of 68 |
+| vW at tS 3.0 (km/h; descriptive) | 31.79 | 31.73 | -1.37 [-2.65..+0.82] | 46 of 68 |
+| vG at tS 4.5 (km/h; descriptive) | 22.11 | 24.11 | -2.01 [-2.51..-1.25] | 65 of 68 |
+| vW at tS 4.5 (km/h; descriptive) | 22.23 | 23.33 | -1.72 [-2.51..-0.59] | 60 of 68 |
+
+#### b1: Ol - O, straight scripts, 54 pairs (scripts compress:straight, none:straight, hisway)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.68 | 26.37 | +2.15 [+0.97..+2.52] | 9 of 54 |
+| vW at the stand (km/h) | 19.53 | 17.42 | +1.78 [+0.65..+2.75] | 12 of 54 |
+| height on the face ff at the stand | 0.78 | 0.81 | -0.03 [-0.06..+0.00] | 39 of 54 |
+| metres ahead of the crest at the stand | 3.06 | 2.69 | +0.27 [+0.06..+0.55] | 9 of 54 |
+| face height fh at the stand (m) | 2.48 | 2.51 | -0.01 [-0.07..+0.01] | 39 of 54 |
+| slope along the track at the stand (deg) | -15.89 | -15.77 | +0.47 [-0.73..+0.89] | 21 of 54 |
+| catch (window open) -> stand (s) | 1.58 | 1.20 | +0.38 [+0.33..+0.42] | 0 of 54 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 54 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 54 |
+| stand, s since placed | 7.58 | 7.12 | +0.38 [+0.33..+0.42] | 0 of 54 |
+| vG at tS 1.0 (km/h) | 35.35 | 33.64 | +1.51 [+0.05..+2.27] | 11 of 54 |
+| vW at tS 1.0 (km/h) | 26.96 | 24.96 | +1.72 [-1.83..+4.08] | 19 of 54 |
+| vG at tS 2.0 (km/h) | 34.71 | 35.49 | -1.45 [-2.26..+0.19] | 37 of 54 |
+| vW at tS 2.0 (km/h) | 34.08 | 30.83 | +0.99 [-0.65..+2.36] | 22 of 54 |
+| vG at tS 3.0 (km/h; descriptive) | 30.60 | 30.82 | -1.64 [-2.42..-0.88] | 42 of 47 |
+| vW at tS 3.0 (km/h; descriptive) | 31.52 | 31.82 | -2.06 [-3.04..-0.54] | 37 of 47 |
+| vG at tS 4.5 (km/h; descriptive) | 22.08 | 24.10 | -1.97 [-2.51..-1.42] | 47 of 47 |
+| vW at tS 4.5 (km/h; descriptive) | 22.30 | 24.31 | -1.93 [-2.89..-1.26] | 45 of 47 |
+
+#### b1: Ol - O, straight scripts, the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 54 | +1.46 / +1.50 / -0.04 | +2.60 / +2.70 / -0.09 | -0.52 / -0.53 / +0.01 | -0.01 / -0.02 / +0.00 | -0.30 / -0.26 / -0.03 | -0.13 / -0.11 / -0.02 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.02 / -0.03 / +0.02 | -0.00 / -0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.04 / +0.07 / -0.04 | +0.08 / -0.11 / +0.19 | +0.00 / +0.00 / +0.00 |
+| b12 | 54 | +1.03 / +0.84 / +0.19 | +1.75 / +2.28 / -0.53 | -0.69 / -0.62 / -0.07 | +0.01 / -0.00 / +0.01 | -0.59 / -0.50 / -0.09 | -0.20 / -0.18 / -0.01 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / -0.00 | +0.00 / -0.00 / +0.00 | -0.05 / -0.00 / -0.05 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / -0.00 | +1.14 / +0.31 / +0.83 | -0.00 / +0.00 / -0.00 |
+| b25 | 54 | -2.98 / -2.20 / -0.78 | +1.28 / +1.54 / -0.27 | -2.90 / -2.63 / -0.27 | +0.02 / +0.02 / +0.00 | -1.69 / -1.76 / +0.07 | -0.43 / -0.46 / +0.03 | -0.01 / -0.01 / +0.00 | -0.01 / -0.01 / +0.00 | +0.00 / -0.00 / +0.00 | -0.07 / -0.09 / +0.03 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.04 / -0.04 / +0.08 | +0.85 / +1.52 / -0.67 | +0.03 / +0.00 / +0.03 |
+
+#### b1: Ol - O, turn scripts (descriptive), 36 pairs (scripts compress:left, compress:right)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 28.68 | 26.37 | +2.15 [+0.97..+2.52] | 6 of 36 |
+| vW at the stand (km/h) | 19.53 | 17.42 | +1.78 [+0.65..+2.75] | 8 of 36 |
+| height on the face ff at the stand | 0.78 | 0.81 | -0.03 [-0.06..+0.00] | 26 of 36 |
+| metres ahead of the crest at the stand | 3.06 | 2.69 | +0.27 [+0.06..+0.55] | 6 of 36 |
+| face height fh at the stand (m) | 2.48 | 2.51 | -0.01 [-0.07..+0.01] | 26 of 36 |
+| slope along the track at the stand (deg) | -15.89 | -15.77 | +0.47 [-0.73..+0.89] | 14 of 36 |
+| catch (window open) -> stand (s) | 1.58 | 1.20 | +0.38 [+0.33..+0.42] | 0 of 36 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 36 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 36 |
+| stand, s since placed | 7.58 | 7.12 | +0.38 [+0.33..+0.42] | 0 of 36 |
+| vG at tS 1.0 (km/h) | 35.36 | 33.77 | +1.55 [+0.06..+2.22] | 8 of 36 |
+| vW at tS 1.0 (km/h) | 26.97 | 25.26 | +1.71 [-1.95..+4.08] | 12 of 36 |
+| vG at tS 2.0 (km/h) | 41.27 | 40.64 | -0.62 [-1.41..+0.74] | 18 of 33 |
+| vW at tS 2.0 (km/h) | 39.89 | 37.99 | +1.40 [-0.01..+4.31] | 9 of 33 |
+| vG at tS 3.0 (km/h; descriptive) | 31.49 | 27.07 | -0.97 [-2.09..-0.17] | 18 of 21 |
+| vW at tS 3.0 (km/h; descriptive) | 31.94 | 21.24 | +0.65 [-0.64..+3.35] | 9 of 21 |
+| vG at tS 4.5 (km/h; descriptive) | 22.80 | 24.18 | -2.16 [-2.51..-0.80] | 18 of 21 |
+| vW at tS 4.5 (km/h; descriptive) | 20.56 | 21.42 | -1.29 [-2.28..+0.33] | 15 of 21 |
+
+#### b1: Ol - O, turn scripts (descriptive), the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 36 | +1.47 / +1.52 / -0.05 | +2.60 / +2.69 / -0.10 | -0.52 / -0.52 / +0.00 | -0.01 / -0.02 / +0.00 | -0.30 / -0.26 / -0.03 | -0.13 / -0.11 / -0.02 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.02 / -0.03 / +0.02 | -0.00 / -0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.05 / +0.08 / -0.03 | +0.07 / -0.11 / +0.18 | -0.00 / -0.00 / +0.00 |
+| b12 | 36 | +2.33 / +2.26 / +0.07 | +1.64 / +2.11 / -0.47 | -0.95 / -0.92 / -0.03 | +0.00 / -0.00 / +0.01 | -0.56 / -0.48 / -0.08 | -0.19 / -0.18 / -0.02 | -0.01 / -0.01 / +0.00 | -0.01 / -0.00 / -0.00 | -0.00 / -0.00 / +0.00 | -0.09 / -0.07 / -0.02 | -0.01 / -0.01 / +0.00 | +1.28 / +1.38 / -0.10 | -0.00 / +0.00 / -0.00 | +0.37 / +0.34 / +0.03 | +1.10 / +0.41 / +0.69 | -0.01 / -0.01 / -0.00 |
+| b25 | 33 | -4.10 / -3.17 / -0.93 | +1.44 / +1.26 / +0.18 | -2.81 / -1.92 / -0.89 | +0.01 / +0.01 / +0.00 | -1.46 / -1.21 / -0.24 | -0.43 / -0.38 / -0.05 | -0.02 / -0.04 / +0.02 | -0.00 / -0.00 / -0.00 | -0.00 / -0.00 / -0.00 | -0.15 / -0.30 / +0.15 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.81 / -0.97 / +0.16 | +0.12 / +0.41 / -0.29 | +0.04 / +0.00 / +0.04 |
+
+#### b1: O, the old rider's three pushes (the work ledger)
+| scripts | window | n | assist J (m/s) | carry J (m/s) | leanOut J (m/s) | rides with any push |
+| --- | --- | --- | --- | --- | --- | --- |
+| straight | b01 | 74 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b12 | 66 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b25 | 46 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| turns | b01 | 50 | +0.0 (+0.000); mean -0.000 | +0.1 (+0.000); mean +0.001 | +0.0 (+0.000); mean +0.000 | 13 |
+| turns | b12 | 38 | -0.1 (-0.000); mean -0.111 | +1406.9 (+1.956); mean +1.657 | +0.0 (+0.000); mean +0.000 | 36 |
+| turns | b25 | 23 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+
+#### b1: Ol, the old rider's three pushes (the work ledger)
+| scripts | window | n | assist J (m/s) | carry J (m/s) | leanOut J (m/s) | rides with any push |
+| --- | --- | --- | --- | --- | --- | --- |
+| straight | b01 | 54 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b12 | 54 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b25 | 46 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| turns | b01 | 36 | +0.0 (+0.000); mean -0.000 | +0.1 (+0.000); mean +0.001 | +0.0 (+0.000); mean +0.000 | 8 |
+| turns | b12 | 33 | +2.1 (+0.003); mean -0.050 | +1460.1 (+1.915); mean +1.599 | +0.0 (+0.000); mean +0.000 | 29 |
+| turns | b25 | 27 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+m8 N: 70 rides with s rows, 65 stood
+m8 O: 105 rides with s rows, 100 stood
+m8 Ol: 70 rides with s rows, 65 stood
+
+### m8: N against Ol
+
+#### m8: N - Ol, every script, at the stand, 65 pairs (scripts compress:straight, hisway, hisway:left, hisway:right, none:straight)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 23.34 | 24.93 | -0.08 [-0.92..+0.83] | 40 of 65 |
+| vW at the stand (km/h) | 16.09 | 17.75 | -0.08 [-0.92..+0.84] | 40 of 65 |
+| height on the face ff at the stand | 0.71 | 0.71 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| metres ahead of the crest at the stand | 2.96 | 2.96 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| face height fh at the stand (m) | 1.59 | 1.59 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| slope along the track at the stand (deg) | -16.06 | -16.07 | -0.00 [-0.01..+0.01] | 35 of 65 |
+| catch (window open) -> stand (s) | 1.72 | 1.72 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| stand, s since placed | 8.92 | 8.92 | +0.00 [+0.00..+0.00] | 0 of 65 |
+| vG at tS 1.0 (km/h) | 30.78 | 29.89 | +0.63 [+0.14..+1.15] | 12 of 51 |
+| vW at tS 1.0 (km/h) | 23.15 | 20.28 | +0.63 [+0.10..+1.11] | 12 of 51 |
+| vG at tS 2.0 (km/h) | 27.06 | 27.89 | -0.13 [-3.29..+0.34] | 27 of 49 |
+| vW at tS 2.0 (km/h) | 24.43 | 24.71 | -0.12 [-6.61..+0.62] | 30 of 49 |
+| vG at tS 3.0 (km/h; descriptive) | 21.41 | 21.39 | -0.26 [-2.32..+0.54] | 24 of 42 |
+| vW at tS 3.0 (km/h; descriptive) | 22.11 | 21.42 | -0.22 [-1.90..+0.59] | 25 of 42 |
+| vG at tS 4.5 (km/h; descriptive) | 12.56 | 14.22 | -1.87 [-4.07..-1.35] | 24 of 27 |
+| vW at tS 4.5 (km/h; descriptive) | 12.58 | 13.59 | -2.95 [-4.29..-1.50] | 24 of 27 |
+
+#### m8: N - Ol, straight scripts, 39 pairs (scripts compress:straight, none:straight, hisway)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 23.34 | 24.93 | -0.08 [-0.92..+0.83] | 24 of 39 |
+| vW at the stand (km/h) | 16.09 | 17.75 | -0.08 [-0.92..+0.84] | 24 of 39 |
+| height on the face ff at the stand | 0.71 | 0.71 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| metres ahead of the crest at the stand | 2.96 | 2.96 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| face height fh at the stand (m) | 1.59 | 1.59 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| slope along the track at the stand (deg) | -16.06 | -16.07 | -0.00 [-0.01..+0.01] | 21 of 39 |
+| catch (window open) -> stand (s) | 1.72 | 1.72 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| stand, s since placed | 8.92 | 8.92 | +0.00 [+0.00..+0.00] | 0 of 39 |
+| vG at tS 1.0 (km/h) | 30.99 | 29.88 | +0.78 [+0.15..+1.38] | 6 of 31 |
+| vW at tS 1.0 (km/h) | 23.15 | 19.86 | +0.79 [+0.11..+1.22] | 6 of 31 |
+| vG at tS 2.0 (km/h) | 27.06 | 26.41 | +0.32 [+0.00..+0.63] | 7 of 29 |
+| vW at tS 2.0 (km/h) | 24.43 | 23.61 | +0.22 [-0.12..+0.64] | 13 of 29 |
+| vG at tS 3.0 (km/h; descriptive) | 21.71 | 20.80 | -0.16 [-0.44..+0.46] | 15 of 26 |
+| vW at tS 3.0 (km/h; descriptive) | 22.11 | 21.42 | -0.13 [-0.38..+0.46] | 16 of 26 |
+| vG at tS 4.5 (km/h; descriptive) | 10.94 | 13.97 | -1.82 [-4.07..-1.35] | 18 of 20 |
+| vW at tS 4.5 (km/h; descriptive) | 12.66 | 13.68 | -2.04 [-4.17..-1.40] | 17 of 20 |
+
+#### m8: N - Ol, straight scripts, the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 39 | +0.66 / +0.61 / +0.04 | +2.23 / +2.33 / -0.10 | -0.87 / -0.91 / +0.04 | -0.01 / -0.01 / -0.00 | -0.35 / -0.36 / +0.01 | -0.10 / -0.10 / +0.00 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / +0.00 | -0.01 / -0.01 / -0.00 | -0.11 / -0.01 / -0.10 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.25 / +0.00 / +0.25 | -0.18 / -0.17 / -0.02 | -0.01 / +0.00 / -0.01 |
+| b12 | 31 | -0.36 / -0.11 / -0.25 | +1.34 / +1.41 / -0.07 | -1.14 / -1.14 / +0.00 | +0.02 / +0.03 / -0.00 | -0.66 / -0.64 / -0.02 | -0.14 / -0.14 / +0.00 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / -0.00 | -0.00 / -0.00 / +0.00 | -0.00 / -0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.24 / -0.03 / -0.21 | +0.62 / +0.62 / -0.00 | +0.00 / -0.00 / +0.00 |
+| b25 | 29 | -4.24 / -3.79 / -0.45 | +0.82 / +1.52 / -0.70 | -3.69 / -4.25 / +0.56 | +0.05 / +0.05 / -0.00 | -0.91 / -1.16 / +0.25 | -0.20 / -0.21 / +0.01 | -0.00 / -0.00 / +0.00 | +0.00 / -0.00 / +0.00 | +0.01 / +0.02 / -0.00 | -0.28 / -0.24 / -0.04 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.14 / +0.02 / +0.12 | -0.37 / +0.31 / -0.68 | +0.23 / +0.19 / +0.04 |
+
+#### m8: N - Ol, turn scripts (descriptive), 26 pairs (scripts hisway:left, hisway:right)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 23.34 | 24.93 | -0.08 [-0.92..+0.83] | 16 of 26 |
+| vW at the stand (km/h) | 16.09 | 17.75 | -0.08 [-0.92..+0.84] | 16 of 26 |
+| height on the face ff at the stand | 0.71 | 0.71 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| metres ahead of the crest at the stand | 2.96 | 2.96 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| face height fh at the stand (m) | 1.59 | 1.59 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| slope along the track at the stand (deg) | -16.06 | -16.07 | -0.00 [-0.01..+0.01] | 14 of 26 |
+| catch (window open) -> stand (s) | 1.72 | 1.72 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| stand, s since placed | 8.92 | 8.92 | +0.00 [+0.00..+0.00] | 0 of 26 |
+| vG at tS 1.0 (km/h) | 30.72 | 29.97 | +0.48 [-0.14..+1.06] | 6 of 20 |
+| vW at tS 1.0 (km/h) | 23.11 | 21.35 | +0.47 [-0.16..+1.10] | 6 of 20 |
+| vG at tS 2.0 (km/h) | 27.35 | 32.50 | -3.59 [-7.01..-2.47] | 20 of 20 |
+| vW at tS 2.0 (km/h) | 24.72 | 30.56 | -6.72 [-7.67..-2.60] | 17 of 20 |
+| vG at tS 3.0 (km/h; descriptive) | 21.37 | 22.83 | -1.40 [-4.46..+1.15] | 9 of 16 |
+| vW at tS 3.0 (km/h; descriptive) | 22.18 | 21.23 | -1.23 [-2.67..+2.52] | 9 of 16 |
+| vG at tS 4.5 (km/h; descriptive) | 15.78 | 15.02 | -1.87 [-4.19..-0.18] | 6 of 7 |
+| vW at tS 4.5 (km/h; descriptive) | 11.90 | 12.58 | -5.39 [-6.35..-3.17] | 7 of 7 |
+
+#### m8: N - Ol, turn scripts (descriptive), the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 26 | +0.51 / +0.67 / -0.16 | +2.24 / +2.27 / -0.03 | -0.83 / -0.81 / -0.02 | -0.01 / -0.01 / -0.00 | -0.36 / -0.36 / -0.00 | -0.10 / -0.10 / -0.00 | -0.00 / -0.00 / -0.00 | -0.01 / -0.01 / -0.00 | -0.01 / -0.00 / -0.00 | -0.12 / -0.01 / -0.11 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.12 / -0.06 / +0.18 | -0.23 / -0.15 / -0.08 | -0.01 / +0.00 / -0.01 |
+| b12 | 20 | -0.01 / +1.49 / -1.50 | +1.35 / +1.22 / +0.13 | -1.15 / -1.07 / -0.08 | +0.02 / +0.02 / +0.00 | -0.66 / -0.69 / +0.03 | -0.15 / -0.16 / +0.02 | -0.00 / -0.01 / +0.01 | -0.01 / -0.01 / -0.00 | -0.00 / -0.00 / +0.00 | -0.01 / -0.03 / +0.02 | +0.00 / -0.02 / +0.02 | +0.00 / +1.48 / -1.48 | +0.00 / -0.00 / +0.00 | -0.02 / +0.41 / -0.42 | +0.76 / +0.50 / +0.27 | -0.00 / -0.01 / +0.01 |
+| b25 | 20 | -3.50 / -5.30 / +1.80 | +0.64 / +0.57 / +0.07 | -2.00 / -3.07 / +1.07 | +0.03 / +0.01 / +0.03 | -0.77 / -1.12 / +0.35 | -0.12 / -0.22 / +0.10 | -0.01 / -0.07 / +0.06 | +0.00 / -0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.41 / -0.47 / +0.05 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.06 / -0.47 / +0.41 | -1.14 / -0.46 / -0.68 | +0.39 / +0.01 / +0.38 |
+
+### m8: N against O
+
+#### m8: N - O, every script, at the stand, 65 pairs (scripts compress:straight, hisway, hisway:left, hisway:right, none:straight)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 23.34 | 23.66 | +1.69 [+0.86..+2.82] | 5 of 65 |
+| vW at the stand (km/h) | 16.09 | 15.55 | +1.65 [+1.14..+2.40] | 10 of 65 |
+| height on the face ff at the stand | 0.71 | 0.78 | -0.05 [-0.08..-0.04] | 55 of 65 |
+| metres ahead of the crest at the stand | 2.96 | 2.38 | +0.37 [+0.17..+0.50] | 10 of 65 |
+| face height fh at the stand (m) | 1.59 | 1.59 | -0.01 [-0.03..-0.00] | 50 of 65 |
+| slope along the track at the stand (deg) | -16.06 | -15.91 | +0.48 [-0.16..+0.75] | 20 of 65 |
+| catch (window open) -> stand (s) | 1.72 | 1.20 | +0.52 [+0.40..+0.77] | 0 of 65 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 65 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 65 |
+| stand, s since placed | 8.92 | 8.40 | +0.52 [+0.40..+0.77] | 0 of 65 |
+| vG at tS 1.0 (km/h) | 30.78 | 28.19 | +2.42 [-0.12..+3.80] | 13 of 51 |
+| vW at tS 1.0 (km/h) | 23.15 | 20.53 | +1.60 [+0.48..+4.32] | 10 of 51 |
+| vG at tS 2.0 (km/h) | 27.06 | 28.65 | -1.73 [-5.29..-0.15] | 38 of 49 |
+| vW at tS 2.0 (km/h) | 24.43 | 24.93 | -2.29 [-7.28..+0.20] | 35 of 49 |
+| vG at tS 3.0 (km/h; descriptive) | 21.41 | 23.26 | -2.94 [-4.50..-1.83] | 36 of 42 |
+| vW at tS 3.0 (km/h; descriptive) | 22.11 | 21.02 | -2.31 [-4.32..+1.52] | 29 of 42 |
+| vG at tS 4.5 (km/h; descriptive) | 12.56 | 15.42 | -5.62 [-7.28..-4.42] | 25 of 27 |
+| vW at tS 4.5 (km/h; descriptive) | 12.58 | 14.43 | -5.68 [-7.52..-4.59] | 24 of 27 |
+
+#### m8: N - O, straight scripts, 39 pairs (scripts compress:straight, none:straight, hisway)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 23.34 | 23.66 | +1.69 [+0.86..+2.82] | 3 of 39 |
+| vW at the stand (km/h) | 16.09 | 15.55 | +1.65 [+1.14..+2.40] | 6 of 39 |
+| height on the face ff at the stand | 0.71 | 0.78 | -0.05 [-0.08..-0.04] | 33 of 39 |
+| metres ahead of the crest at the stand | 2.96 | 2.38 | +0.37 [+0.17..+0.50] | 6 of 39 |
+| face height fh at the stand (m) | 1.59 | 1.59 | -0.01 [-0.03..-0.00] | 30 of 39 |
+| slope along the track at the stand (deg) | -16.06 | -15.91 | +0.48 [-0.16..+0.75] | 12 of 39 |
+| catch (window open) -> stand (s) | 1.72 | 1.20 | +0.52 [+0.40..+0.77] | 0 of 39 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 39 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 39 |
+| stand, s since placed | 8.92 | 8.40 | +0.52 [+0.40..+0.77] | 0 of 39 |
+| vG at tS 1.0 (km/h) | 30.99 | 28.12 | +2.57 [+0.56..+4.14] | 7 of 31 |
+| vW at tS 1.0 (km/h) | 23.15 | 19.89 | +1.95 [+0.63..+4.32] | 6 of 31 |
+| vG at tS 2.0 (km/h) | 27.06 | 26.48 | -0.96 [-1.95..+0.48] | 21 of 29 |
+| vW at tS 2.0 (km/h) | 24.43 | 21.61 | -1.48 [-3.49..+0.07] | 21 of 29 |
+| vG at tS 3.0 (km/h; descriptive) | 21.71 | 23.26 | -2.89 [-4.31..-2.01] | 24 of 26 |
+| vW at tS 3.0 (km/h; descriptive) | 22.11 | 21.12 | -2.55 [-4.72..+4.06] | 19 of 26 |
+| vG at tS 4.5 (km/h; descriptive) | 10.94 | 15.36 | -5.59 [-6.62..-4.48] | 20 of 20 |
+| vW at tS 4.5 (km/h; descriptive) | 12.66 | 14.22 | -5.70 [-7.12..-4.91] | 20 of 20 |
+
+#### m8: N - O, straight scripts, the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 39 | +0.66 / +0.90 / -0.24 | +2.23 / +2.41 / -0.18 | -0.87 / -0.83 / -0.05 | -0.01 / -0.03 / +0.02 | -0.35 / -0.30 / -0.05 | -0.10 / -0.08 / -0.02 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / +0.00 | -0.01 / -0.02 / +0.01 | -0.11 / -0.00 / -0.11 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.25 / +0.06 / +0.19 | -0.18 / -0.15 / -0.03 | -0.01 / +0.00 / -0.01 |
+| b12 | 31 | -0.36 / +0.24 / -0.60 | +1.34 / +1.72 / -0.38 | -1.14 / -1.07 / -0.07 | +0.02 / +0.01 / +0.01 | -0.66 / -0.54 / -0.11 | -0.14 / -0.13 / -0.01 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / +0.00 | -0.00 / -0.01 / +0.01 | -0.00 / -0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.24 / -0.03 / -0.21 | +0.62 / +0.45 / +0.17 | +0.00 / -0.00 / +0.00 |
+| b25 | 29 | -4.24 / -2.97 / -1.27 | +0.82 / +1.45 / -0.63 | -3.69 / -3.53 / -0.16 | +0.05 / +0.06 / -0.01 | -0.91 / -1.33 / +0.42 | -0.20 / -0.26 / +0.06 | -0.00 / -0.00 / +0.00 | +0.00 / -0.00 / +0.00 | +0.01 / +0.01 / +0.00 | -0.28 / -0.14 / -0.15 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.14 / +0.05 / +0.09 | -0.37 / +0.77 / -1.14 | +0.23 / -0.00 / +0.23 |
+
+#### m8: N - O, turn scripts (descriptive), 26 pairs (scripts hisway:left, hisway:right)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 23.34 | 23.66 | +1.69 [+0.86..+2.82] | 2 of 26 |
+| vW at the stand (km/h) | 16.09 | 15.55 | +1.65 [+1.14..+2.40] | 4 of 26 |
+| height on the face ff at the stand | 0.71 | 0.78 | -0.05 [-0.08..-0.04] | 22 of 26 |
+| metres ahead of the crest at the stand | 2.96 | 2.38 | +0.37 [+0.17..+0.50] | 4 of 26 |
+| face height fh at the stand (m) | 1.59 | 1.59 | -0.01 [-0.03..-0.00] | 20 of 26 |
+| slope along the track at the stand (deg) | -16.06 | -15.91 | +0.48 [-0.16..+0.75] | 8 of 26 |
+| catch (window open) -> stand (s) | 1.72 | 1.20 | +0.52 [+0.40..+0.77] | 0 of 26 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 26 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 26 |
+| stand, s since placed | 8.92 | 8.40 | +0.52 [+0.40..+0.77] | 0 of 26 |
+| vG at tS 1.0 (km/h) | 30.72 | 28.19 | +2.39 [-0.12..+2.91] | 6 of 20 |
+| vW at tS 1.0 (km/h) | 23.11 | 20.74 | +1.58 [+0.48..+4.21] | 4 of 20 |
+| vG at tS 2.0 (km/h) | 27.35 | 32.88 | -5.57 [-7.93..-3.37] | 17 of 20 |
+| vW at tS 2.0 (km/h) | 24.72 | 28.45 | -7.58 [-8.54..+0.21] | 14 of 20 |
+| vG at tS 3.0 (km/h; descriptive) | 21.37 | 22.27 | -3.30 [-5.96..+0.64] | 12 of 16 |
+| vW at tS 3.0 (km/h; descriptive) | 22.18 | 20.14 | -1.57 [-4.07..+1.52] | 10 of 16 |
+| vG at tS 4.5 (km/h; descriptive) | 15.78 | 17.34 | -6.89 [-8.78..+7.83] | 5 of 7 |
+| vW at tS 4.5 (km/h; descriptive) | 11.90 | 16.23 | -4.53 [-11.10..+5.40] | 4 of 7 |
+
+#### m8: N - O, turn scripts (descriptive), the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 26 | +0.51 / +1.18 / -0.67 | +2.24 / +2.37 / -0.14 | -0.83 / -0.69 / -0.14 | -0.01 / -0.03 / +0.02 | -0.36 / -0.30 / -0.06 | -0.10 / -0.08 / -0.02 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / -0.00 | -0.01 / -0.02 / +0.01 | -0.12 / -0.00 / -0.12 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.12 / +0.09 / +0.03 | -0.23 / +0.03 / -0.26 | -0.01 / -0.00 / -0.01 |
+| b12 | 20 | -0.01 / +2.01 / -2.02 | +1.35 / +1.56 / -0.21 | -1.15 / -1.09 / -0.06 | +0.02 / +0.01 / +0.02 | -0.66 / -0.59 / -0.07 | -0.15 / -0.15 / -0.00 | -0.00 / -0.01 / +0.00 | -0.01 / -0.01 / +0.00 | -0.00 / -0.01 / +0.01 | -0.01 / -0.05 / +0.04 | +0.00 / -0.01 / +0.01 | +0.00 / +1.45 / -1.45 | +0.00 / +0.00 / +0.00 | -0.02 / +0.40 / -0.42 | +0.76 / +0.56 / +0.20 | -0.00 / -0.01 / +0.01 |
+| b25 | 20 | -3.50 / -5.18 / +1.68 | +0.64 / +0.14 / +0.51 | -2.00 / -2.18 / +0.18 | +0.03 / +0.00 / +0.03 | -0.77 / -1.14 / +0.37 | -0.12 / -0.23 / +0.11 | -0.01 / -0.09 / +0.08 | +0.00 / +0.00 / +0.00 | +0.00 / -0.00 / +0.00 | -0.41 / -0.55 / +0.14 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.06 / -0.63 / +0.57 | -1.14 / -0.50 / -0.64 | +0.39 / +0.00 / +0.38 |
+
+### m8: Ol against O
+
+#### m8: Ol - O, every script, at the stand, 65 pairs (scripts compress:straight, hisway, hisway:left, hisway:right, none:straight)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 24.93 | 23.66 | +1.84 [+1.33..+2.45] | 5 of 65 |
+| vW at the stand (km/h) | 17.75 | 15.55 | +1.52 [+0.71..+2.91] | 5 of 65 |
+| height on the face ff at the stand | 0.71 | 0.78 | -0.05 [-0.08..-0.04] | 55 of 65 |
+| metres ahead of the crest at the stand | 2.96 | 2.38 | +0.37 [+0.17..+0.50] | 10 of 65 |
+| face height fh at the stand (m) | 1.59 | 1.59 | -0.01 [-0.03..-0.00] | 50 of 65 |
+| slope along the track at the stand (deg) | -16.07 | -15.91 | +0.47 [-0.17..+0.75] | 20 of 65 |
+| catch (window open) -> stand (s) | 1.72 | 1.20 | +0.52 [+0.40..+0.77] | 0 of 65 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 65 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 15 of 65 |
+| stand, s since placed | 8.92 | 8.40 | +0.52 [+0.40..+0.77] | 0 of 65 |
+| vG at tS 1.0 (km/h) | 29.89 | 28.19 | +1.36 [-0.04..+2.28] | 16 of 62 |
+| vW at tS 1.0 (km/h) | 20.28 | 20.53 | +1.36 [+0.36..+3.04] | 15 of 62 |
+| vG at tS 2.0 (km/h) | 27.89 | 28.65 | -1.15 [-2.18..-0.38] | 45 of 58 |
+| vW at tS 2.0 (km/h) | 24.71 | 24.93 | -1.34 [-3.40..+0.16] | 43 of 58 |
+| vG at tS 3.0 (km/h; descriptive) | 21.39 | 23.26 | -2.19 [-2.99..-0.87] | 43 of 53 |
+| vW at tS 3.0 (km/h; descriptive) | 21.42 | 21.02 | -2.18 [-2.97..+0.69] | 36 of 53 |
+| vG at tS 4.5 (km/h; descriptive) | 14.22 | 15.42 | -2.73 [-4.04..-0.81] | 39 of 45 |
+| vW at tS 4.5 (km/h; descriptive) | 13.59 | 14.43 | -3.04 [-4.31..-1.00] | 41 of 45 |
+
+#### m8: Ol - O, straight scripts, 39 pairs (scripts compress:straight, none:straight, hisway)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 24.93 | 23.66 | +1.84 [+1.33..+2.45] | 3 of 39 |
+| vW at the stand (km/h) | 17.75 | 15.55 | +1.52 [+0.71..+2.91] | 3 of 39 |
+| height on the face ff at the stand | 0.71 | 0.78 | -0.05 [-0.08..-0.04] | 33 of 39 |
+| metres ahead of the crest at the stand | 2.96 | 2.38 | +0.37 [+0.17..+0.50] | 6 of 39 |
+| face height fh at the stand (m) | 1.59 | 1.59 | -0.01 [-0.03..-0.00] | 30 of 39 |
+| slope along the track at the stand (deg) | -16.07 | -15.91 | +0.47 [-0.17..+0.75] | 12 of 39 |
+| catch (window open) -> stand (s) | 1.72 | 1.20 | +0.52 [+0.40..+0.77] | 0 of 39 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 39 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 9 of 39 |
+| stand, s since placed | 8.92 | 8.40 | +0.52 [+0.40..+0.77] | 0 of 39 |
+| vG at tS 1.0 (km/h) | 29.88 | 28.12 | +1.05 [-0.04..+3.05] | 10 of 38 |
+| vW at tS 1.0 (km/h) | 19.86 | 19.89 | +1.60 [+0.37..+3.22] | 9 of 38 |
+| vG at tS 2.0 (km/h) | 26.41 | 26.48 | -1.14 [-2.18..+0.14] | 27 of 36 |
+| vW at tS 2.0 (km/h) | 23.61 | 21.61 | -1.53 [-4.60..+1.19] | 27 of 36 |
+| vG at tS 3.0 (km/h; descriptive) | 20.80 | 23.26 | -2.43 [-2.87..-0.87] | 27 of 32 |
+| vW at tS 3.0 (km/h; descriptive) | 21.42 | 21.12 | -2.26 [-2.85..+3.66] | 23 of 32 |
+| vG at tS 4.5 (km/h; descriptive) | 13.97 | 15.36 | -2.70 [-4.01..-0.81] | 25 of 27 |
+| vW at tS 4.5 (km/h; descriptive) | 13.68 | 14.22 | -3.04 [-4.31..-1.64] | 26 of 27 |
+
+#### m8: Ol - O, straight scripts, the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 39 | +0.61 / +0.90 / -0.28 | +2.33 / +2.41 / -0.08 | -0.91 / -0.83 / -0.08 | -0.01 / -0.03 / +0.02 | -0.36 / -0.30 / -0.06 | -0.10 / -0.08 / -0.02 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / +0.00 | -0.01 / -0.02 / +0.02 | -0.01 / -0.00 / -0.01 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.06 / -0.06 | -0.17 / -0.15 / -0.02 | +0.00 / +0.00 / +0.00 |
+| b12 | 38 | -0.22 / +0.24 / -0.46 | +1.40 / +1.64 / -0.24 | -1.17 / -1.09 / -0.07 | +0.02 / +0.01 / +0.01 | -0.54 / -0.49 / -0.06 | -0.12 / -0.11 / -0.01 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / +0.00 | -0.00 / -0.01 / +0.00 | -0.14 / -0.05 / -0.10 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.04 / -0.03 / -0.00 | +0.60 / +0.65 / -0.04 | -0.00 / -0.00 / -0.00 |
+| b25 | 36 | -3.22 / -2.71 / -0.52 | +1.58 / +2.00 / -0.42 | -3.86 / -3.84 / -0.02 | +0.05 / +0.05 / -0.00 | -1.01 / -1.19 / +0.18 | -0.18 / -0.22 / +0.04 | -0.00 / -0.00 / -0.00 | -0.00 / -0.00 / +0.00 | +0.02 / +0.01 / +0.01 | -0.25 / -0.17 / -0.08 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.06 / +0.05 / +0.02 | +0.23 / +0.61 / -0.38 | +0.19 / +0.07 / +0.12 |
+
+#### m8: Ol - O, turn scripts (descriptive), 26 pairs (scripts hisway:left, hisway:right)
+| quantity | first, median | second, median | paired difference first - second, median [q25..q75] | pairs below zero |
+| --- | --- | --- | --- | --- |
+| vG at the stand (km/h) | 24.93 | 23.66 | +1.84 [+1.33..+2.45] | 2 of 26 |
+| vW at the stand (km/h) | 17.75 | 15.55 | +1.52 [+0.71..+2.91] | 2 of 26 |
+| height on the face ff at the stand | 0.71 | 0.78 | -0.05 [-0.08..-0.04] | 22 of 26 |
+| metres ahead of the crest at the stand | 2.96 | 2.38 | +0.37 [+0.17..+0.50] | 4 of 26 |
+| face height fh at the stand (m) | 1.59 | 1.59 | -0.01 [-0.03..-0.00] | 20 of 26 |
+| slope along the track at the stand (deg) | -16.07 | -15.91 | +0.47 [-0.17..+0.75] | 8 of 26 |
+| catch (window open) -> stand (s) | 1.72 | 1.20 | +0.52 [+0.40..+0.77] | 0 of 26 |
+| cue -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 26 |
+| pop -> stand (s) | 1.20 | 1.20 | +0.00 [+0.00..+0.00] | 6 of 26 |
+| stand, s since placed | 8.92 | 8.40 | +0.52 [+0.40..+0.77] | 0 of 26 |
+| vG at tS 1.0 (km/h) | 29.97 | 28.19 | +1.37 [+0.00..+2.28] | 6 of 24 |
+| vW at tS 1.0 (km/h) | 21.35 | 20.74 | +1.34 [+0.36..+3.04] | 6 of 24 |
+| vG at tS 2.0 (km/h) | 32.50 | 32.88 | -1.19 [-1.62..-0.38] | 18 of 22 |
+| vW at tS 2.0 (km/h) | 30.56 | 28.45 | -0.80 [-2.35..+0.16] | 16 of 22 |
+| vG at tS 3.0 (km/h; descriptive) | 22.83 | 22.27 | -1.62 [-3.46..-0.51] | 16 of 21 |
+| vW at tS 3.0 (km/h; descriptive) | 21.23 | 20.14 | -1.11 [-3.67..+0.51] | 13 of 21 |
+| vG at tS 4.5 (km/h; descriptive) | 15.02 | 17.34 | -3.45 [-4.26..-0.70] | 14 of 18 |
+| vW at tS 4.5 (km/h; descriptive) | 12.58 | 16.23 | -1.45 [-4.75..-0.42] | 15 of 18 |
+
+#### m8: Ol - O, turn scripts (descriptive), the level budget paired (m/s over the window; means, which sum)
+| window | n | du first / second / diff | slope first / second / diff | Fp first / second / diff | Fb first / second / diff | Ffr first / second / diff | Ffin first / second / diff | Frl first / second / diff | Fam first / second / diff | Frad first / second / diff | Fr first / second / diff | as first / second / diff | cy first / second / diff | lo first / second / diff | rel first / second / diff | wch first / second / diff | res first / second / diff |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b01 | 26 | +0.67 / +1.18 / -0.51 | +2.27 / +2.37 / -0.11 | -0.81 / -0.69 / -0.11 | -0.01 / -0.03 / +0.02 | -0.36 / -0.30 / -0.05 | -0.10 / -0.08 / -0.02 | -0.00 / -0.00 / +0.00 | -0.01 / -0.01 / -0.00 | -0.00 / -0.02 / +0.01 | -0.01 / -0.00 / -0.01 | +0.00 / +0.00 / -0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.06 / +0.09 / -0.15 | -0.15 / +0.03 / -0.18 | +0.00 / -0.00 / +0.00 |
+| b12 | 24 | +1.07 / +1.58 / -0.51 | +1.23 / +1.49 / -0.26 | -1.07 / -1.10 / +0.02 | +0.01 / +0.00 / +0.01 | -0.60 / -0.54 / -0.06 | -0.14 / -0.13 / -0.01 | -0.01 / -0.01 / -0.00 | -0.01 / -0.01 / +0.00 | -0.00 / -0.01 / +0.00 | -0.26 / -0.15 / -0.11 | -0.01 / -0.01 / -0.00 | +1.24 / +1.31 / -0.06 | -0.00 / +0.00 / -0.00 | +0.40 / +0.39 / +0.01 | +0.39 / +0.48 / -0.09 | -0.01 / -0.01 / +0.00 |
+| b25 | 22 | -4.95 / -5.02 / +0.07 | +0.52 / +0.33 / +0.19 | -2.87 / -2.31 / -0.56 | +0.00 / +0.00 / +0.00 | -1.03 / -1.06 / +0.03 | -0.20 / -0.22 / +0.01 | -0.07 / -0.08 / +0.02 | -0.00 / +0.00 / -0.00 | +0.00 / -0.00 / +0.00 | -0.50 / -0.53 / +0.03 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | +0.00 / +0.00 / +0.00 | -0.40 / -0.65 / +0.24 | -0.41 / -0.48 / +0.08 | +0.01 / -0.01 / +0.02 |
+
+#### m8: O, the old rider's three pushes (the work ledger)
+| scripts | window | n | assist J (m/s) | carry J (m/s) | leanOut J (m/s) | rides with any push |
+| --- | --- | --- | --- | --- | --- | --- |
+| straight | b01 | 56 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b12 | 43 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b25 | 30 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| turns | b01 | 40 | +0.0 (+0.000); mean -0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| turns | b12 | 28 | +0.0 (+0.000); mean -0.072 | +784.4 (+1.654); mean +1.376 | +0.0 (+0.000); mean +0.000 | 24 |
+| turns | b25 | 18 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+
+#### m8: Ol, the old rider's three pushes (the work ledger)
+| scripts | window | n | assist J (m/s) | carry J (m/s) | leanOut J (m/s) | rides with any push |
+| --- | --- | --- | --- | --- | --- | --- |
+| straight | b01 | 38 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b12 | 37 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| straight | b25 | 28 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |
+| turns | b01 | 24 | +0.0 (+0.000); mean -0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 2 |
+| turns | b12 | 22 | +3.8 (+0.009); mean -0.084 | +1061.9 (+1.777); mean +1.541 | +0.0 (+0.000); mean +0.000 | 22 |
+| turns | b25 | 15 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | +0.0 (+0.000); mean +0.000 | 0 |

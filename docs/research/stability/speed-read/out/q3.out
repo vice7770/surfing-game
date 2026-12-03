@@ -1,0 +1,173 @@
+
+### b1 N, Compress turns, after the release: 24 rides, tS 2.0-5.0 (or 0.25 s before a fall)
+| window | n | dur s | du | slope | Fp | Fb | Ffr | Ffin | Frl | Fam | Frad | Ffro | Fbed | Fsuc | Fr | rel | wch | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all | 24 | 2.33 | -3.71 | +0.79 | -2.28 | +0.03 | -1.49 | -0.41 | -0.01 | -0.01 | +0.00 | -0.06 | +0.00 | +0.00 | -0.11 | -0.23 | -0.02 | +0.09 |
+| 2.0-2.5 | 24 | 0.48 | -0.80 | +0.43 | -0.55 | +0.01 | -0.39 | -0.11 | -0.00 | -0.00 | -0.00 | -0.04 | +0.00 | +0.00 | -0.02 | -0.07 | -0.05 | +0.00 |
+| 2.5-5.0 | 21 | 2.12 | -3.32 | +0.42 | -1.98 | +0.02 | -1.26 | -0.34 | -0.01 | -0.00 | +0.00 | -0.02 | +0.00 | +0.00 | -0.11 | -0.18 | +0.03 | +0.10 |
+
+Mean force along the track (N, + pushes on; medians over rides of the window's mean):
+| Fb | Fp | Fam | Frad | Ffr | Fbed | Ffin | Frl | Ffro | Fsuc | Fr | as | cy | lo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| +0.8 | -74.8 | -0.1 | +0.0 | -49.8 | +0.0 | -12.2 | -0.0 | +0.0 | +0.0 | -0.4 | +0.0 | +0.0 | +0.0 |
+
+Closure: |R|/Mg median 0.0007, q90 0.0015 over 3360 steps; the residual per ride median 0.000 m/s
+
+Against real drag (3360 frames; the window's per-ride means, then the median over rides):
+- speed through the water: median 7.93 m/s (28.6 km/h) [6.79-9.12]; load / W 1.02
+- hull pressure + buoyancy along the surface: 74.1 N; Savitsky at its own local attack 116.7 N; game / Savitsky median 0.77 [0.71-0.82] (too big above 1.15)
+- the axis attack (frames in the band's speeds, load 0.85-1.15 W; 23 rides): 7.6 deg against the band 7.4-10.1; over the top by median -1.5 deg [-2.1..-1.0] (too high above +1); the excess pressure drag 0.0 N (mean 3.2)
+- friction 49.8 N; ITTC on the game's own wetted area 32.7 N; ratio 1.51 [1.39-1.60] (too big above 1.3)
+- fins 12.2 N; skin-and-form reference 11.5 N; ratio 1.12 (too big above 2, straight only)
+- rails 0.0 N; added mass 0.1 N; radiation -0.0 N
+- the water on the body 0.4 N [0.0-5.8], q90 over rides 27.4 N (too big above 45 N)
+- the hull's total / load at vW 5.5-6.5 m/s (14 rides): 0.206 [0.204-0.219] against D'Ambrosio 0.18-0.21 (too big above 0.24)
+
+| vW bin m/s | frames | axis attack median | local attack | band | hull P+B / Savitsky | total / load | body N |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2-3 | 72 | 6.9 | 20.1 | - | -0.47 | -0.140 | 4.5 |
+| 3-4 | 133 | 15.2 | 14.6 | - | 0.56 | 0.219 | 0.2 |
+| 4-5 | 176 | 16.2 | 15.7 | 11.5-12.8 | 0.72 | 0.240 | 1.0 |
+| 5-6 | 188 | 12.4 | 11.8 | 9.7-12.2 | 0.81 | 0.221 | -0.0 |
+| 6-7 | 424 | 9.2 | 8.6 | 8.2-11.1 | 0.80 | 0.187 | -0.0 |
+| 7-8 | 370 | 7.7 | 7.2 | 6.9-9.6 | 0.82 | 0.179 | -0.0 |
+| 8-9 | 636 | 5.9 | 5.6 | 5.6-8.1 | 0.81 | 0.173 | -0.0 |
+| 9-10 | 627 | 5.5 | 5.2 | - | 0.83 | 0.177 | -0.0 |
+| 10-11 | 474 | 4.9 | 5.1 | - | 0.82 | 0.182 | -0.0 |
+| 11-12 | 110 | 5.8 | 6.6 | - | 0.83 | 0.190 | -0.0 |
+
+### m8 N, his-way turns, after the release: 18 rides, tS 2.0-5.0 (or 0.25 s before a fall)
+| window | n | dur s | du | slope | Fp | Fb | Ffr | Ffin | Frl | Fam | Frad | Ffro | Fbed | Fsuc | Fr | rel | wch | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all | 18 | 1.96 | -3.81 | +0.67 | -2.33 | +0.04 | -0.83 | -0.14 | -0.01 | +0.00 | +0.00 | -0.03 | +0.00 | +0.00 | -0.20 | -0.16 | -1.24 | +0.41 |
+| 2.0-2.5 | 18 | 0.50 | -1.28 | +0.24 | -0.63 | +0.01 | -0.30 | -0.05 | -0.00 | -0.00 | -0.00 | -0.02 | +0.00 | +0.00 | -0.07 | -0.11 | -0.36 | +0.00 |
+| 2.5-5.0 | 17 | 1.54 | -2.67 | +0.46 | -1.81 | +0.03 | -0.56 | -0.09 | -0.01 | +0.00 | +0.00 | -0.02 | +0.00 | +0.00 | -0.14 | -0.05 | -0.93 | +0.43 |
+
+Mean force along the track (N, + pushes on; medians over rides of the window's mean):
+| Fb | Fp | Fam | Frad | Ffr | Fbed | Ffin | Frl | Ffro | Fsuc | Fr | as | cy | lo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| +1.5 | -101.1 | +0.1 | +0.2 | -32.3 | +0.0 | -6.0 | -0.1 | +0.0 | +0.0 | -2.6 | +0.0 | +0.0 | +0.0 |
+
+Closure: |R|/Mg median 0.0007, q90 0.0014 over 2113 steps; the residual per ride median 0.130 m/s
+
+Against real drag (2113 frames; the window's per-ride means, then the median over rides):
+- speed through the water: median 5.58 m/s (20.1 km/h) [4.73-5.77]; load / W 1.00
+- hull pressure + buoyancy along the surface: 99.0 N; Savitsky at its own local attack 156.7 N; game / Savitsky median 0.66 [0.52-0.73] (too big above 1.15)
+- the axis attack (frames in the band's speeds, load 0.85-1.15 W; 18 rides): 10.5 deg against the band 8.9-11.5; over the top by median -0.9 deg [-2.0..-0.6] (too high above +1); the excess pressure drag 7.6 N (mean 7.6)
+- friction 32.3 N; ITTC on the game's own wetted area 19.0 N; ratio 1.86 [1.59-2.26] (too big above 1.3)
+- fins 6.0 N; skin-and-form reference 6.3 N; ratio 0.94 (too big above 2, straight only)
+- rails 0.1 N; added mass -0.1 N; radiation -0.2 N
+- the water on the body 2.6 N [0.2-8.4], q90 over rides 36.6 N (too big above 45 N)
+- the hull's total / load at vW 5.5-6.5 m/s (18 rides): 0.198 [0.193-0.201] against D'Ambrosio 0.18-0.21 (too big above 0.24)
+
+| vW bin m/s | frames | axis attack median | local attack | band | hull P+B / Savitsky | total / load | body N |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2-3 | 189 | 7.3 | 15.4 | - | 0.42 | 0.133 | 0.4 |
+| 3-4 | 243 | 13.5 | 14.5 | - | 0.63 | 0.203 | -0.0 |
+| 4-5 | 241 | 16.2 | 16.5 | 11.5-12.7 | 0.73 | 0.252 | 0.1 |
+| 5-6 | 359 | 12.4 | 12.3 | 9.9-12.2 | 0.77 | 0.220 | -0.0 |
+| 6-7 | 595 | 9.4 | 9.4 | 8.5-11.4 | 0.79 | 0.189 | -0.0 |
+| 7-8 | 330 | 7.4 | 7.7 | 7.1-9.9 | 0.82 | 0.184 | -0.0 |
+
+### b1 N, straight (compress:straight + hisway): 26 rides, tS 2.0-5.0 (or 0.25 s before a fall)
+| window | n | dur s | du | slope | Fp | Fb | Ffr | Ffin | Frl | Fam | Frad | Ffro | Fbed | Fsuc | Fr | rel | wch | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all | 26 | 2.85 | -4.05 | +0.56 | -2.84 | +0.03 | -2.01 | -0.57 | -0.00 | -0.01 | +0.00 | -0.03 | +0.00 | +0.00 | -0.05 | -0.04 | +0.92 | -0.00 |
+
+Mean force along the track (N, + pushes on; medians over rides of the window's mean):
+| Fb | Fp | Fam | Frad | Ffr | Fbed | Ffin | Frl | Ffro | Fsuc | Fr | as | cy | lo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| +0.6 | -71.4 | -0.2 | +0.0 | -55.1 | +0.0 | -16.8 | -0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 | +0.0 |
+
+Closure: |R|/Mg median 0.0006, q90 0.0011 over 4440 steps; the residual per ride median 0.000 m/s
+
+Against real drag (4440 frames; the window's per-ride means, then the median over rides):
+- speed through the water: median 8.81 m/s (31.7 km/h) [7.17-9.21]; load / W 1.01
+- hull pressure + buoyancy along the surface: 70.8 N; Savitsky at its own local attack 81.2 N; game / Savitsky median 0.82 [0.78-0.84] (too big above 1.15)
+- the axis attack (frames in the band's speeds, load 0.85-1.15 W; 24 rides): 8.6 deg against the band 7.6-10.2; over the top by median -1.4 deg [-1.7..-1.0] (too high above +1); the excess pressure drag 1.1 N (mean 4.8)
+- friction 55.1 N; ITTC on the game's own wetted area 43.0 N; ratio 1.41 [1.34-1.49] (too big above 1.3)
+- fins 16.8 N; skin-and-form reference 14.1 N; ratio 1.15 (too big above 2, straight only)
+- rails 0.0 N; added mass 0.2 N; radiation -0.0 N
+- the water on the body 0.0 N [0.0-0.0], q90 over rides 2.2 N (too big above 10 N)
+- the hull's total / load at vW 5.5-6.5 m/s (20 rides): 0.202 [0.195-0.205] against D'Ambrosio 0.18-0.21 (too big above 0.24)
+
+| vW bin m/s | frames | axis attack median | local attack | band | hull P+B / Savitsky | total / load | body N |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2-3 | 48 | 27.1 | 27.9 | - | 0.59 | 0.326 | 83.3 |
+| 3-4 | 102 | 19.7 | 20.9 | - | 0.68 | 0.280 | 20.0 |
+| 4-5 | 154 | 15.8 | 15.1 | 11.5-12.7 | 0.73 | 0.237 | -0.0 |
+| 5-6 | 356 | 12.6 | 12.0 | 9.9-12.2 | 0.81 | 0.216 | -0.0 |
+| 6-7 | 532 | 9.8 | 9.0 | 8.3-11.2 | 0.83 | 0.194 | -0.0 |
+| 7-8 | 560 | 8.0 | 7.2 | 7.0-9.8 | 0.85 | 0.182 | -0.0 |
+| 8-9 | 736 | 5.9 | 5.5 | 5.5-8.1 | 0.84 | 0.176 | -0.0 |
+| 9-10 | 1042 | 5.0 | 4.8 | - | 0.84 | 0.176 | -0.0 |
+| 10-11 | 628 | 4.3 | 4.1 | - | 0.84 | 0.181 | -0.0 |
+| 11-12 | 280 | 3.6 | 3.9 | - | 0.86 | 0.188 | -0.0 |
+
+### m8 N, straight (hisway + compress:straight): 18 rides, tS 2.0-5.0 (or 0.25 s before a fall)
+| window | n | dur s | du | slope | Fp | Fb | Ffr | Ffin | Frl | Fam | Frad | Ffro | Fbed | Fsuc | Fr | rel | wch | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all | 18 | 2.64 | -4.56 | +0.86 | -3.97 | +0.06 | -1.01 | -0.22 | -0.00 | +0.00 | +0.02 | -0.03 | +0.00 | +0.00 | -0.23 | -0.08 | -0.28 | +0.33 |
+
+Mean force along the track (N, + pushes on; medians over rides of the window's mean):
+| Fb | Fp | Fam | Frad | Ffr | Fbed | Ffin | Frl | Ffro | Fsuc | Fr | as | cy | lo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| +1.8 | -132.7 | +0.1 | +0.5 | -26.4 | +0.0 | -5.7 | -0.0 | +0.0 | +0.0 | -8.3 | +0.0 | +0.0 | +0.0 |
+
+Closure: |R|/Mg median 0.0007, q90 0.0012 over 2850 steps; the residual per ride median 0.000 m/s
+
+Against real drag (2850 frames; the window's per-ride means, then the median over rides):
+- speed through the water: median 4.97 m/s (17.9 km/h) [4.62-5.38]; load / W 0.96
+- hull pressure + buoyancy along the surface: 131.3 N; Savitsky at its own local attack 193.7 N; game / Savitsky median 0.72 [0.71-0.74] (too big above 1.15)
+- the axis attack (frames in the band's speeds, load 0.85-1.15 W; 18 rides): 10.9 deg against the band 9.2-11.7; over the top by median -0.6 deg [-1.1..+0.3] (too high above +1); the excess pressure drag 12.2 N (mean 17.2)
+- friction 26.4 N; ITTC on the game's own wetted area 16.7 N; ratio 1.55 [1.51-2.15] (too big above 1.3)
+- fins 5.7 N; skin-and-form reference 5.4 N; ratio 0.99 (too big above 2, straight only)
+- rails 0.0 N; added mass -0.1 N; radiation -0.5 N
+- the water on the body 8.3 N [2.0-14.3], q90 over rides 17.6 N (too big above 10 N)
+- the hull's total / load at vW 5.5-6.5 m/s (18 rides): 0.196 [0.192-0.222] against D'Ambrosio 0.18-0.21 (too big above 0.24)
+
+| vW bin m/s | frames | axis attack median | local attack | band | hull P+B / Savitsky | total / load | body N |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2-3 | 232 | 33.6 | 35.9 | - | 0.50 | 0.386 | 107.3 |
+| 3-4 | 408 | 22.8 | 23.9 | - | 0.66 | 0.307 | -1.5 |
+| 4-5 | 451 | 17.6 | 17.3 | 11.6-12.8 | 0.72 | 0.260 | 0.2 |
+| 5-6 | 434 | 12.7 | 12.4 | 10.0-12.3 | 0.77 | 0.216 | -0.0 |
+| 6-7 | 600 | 9.1 | 8.8 | 8.3-11.2 | 0.79 | 0.185 | -0.0 |
+| 7-8 | 437 | 6.9 | 6.9 | 6.9-9.7 | 0.80 | 0.175 | -0.0 |
+| 8-9 | 38 | 6.2 | 6.3 | 6.3-8.9 | 0.82 | 0.171 | -0.0 |
+
+### b1 N2, Compress turns, after the release (descriptive): 14 rides, tS 3.0-6.0 (or 0.25 s before a fall)
+| window | n | dur s | du | slope | Fp | Fb | Ffr | Ffin | Frl | Fam | Frad | Ffro | Fbed | Fsuc | Fr | rel | wch | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| all | 14 | 1.54 | -3.53 | +0.50 | -1.91 | +0.01 | -0.73 | -0.17 | -0.01 | -0.00 | -0.00 | -0.01 | +0.00 | +0.00 | -0.32 | -0.58 | -0.42 | +0.13 |
+| 3.0-3.5 | 14 | 0.47 | -1.42 | +0.17 | -0.83 | +0.00 | -0.28 | -0.07 | -0.00 | -0.00 | -0.00 | -0.01 | +0.00 | +0.00 | -0.12 | -0.45 | +0.19 | -0.02 |
+| 3.5-6.0 | 12 | 1.24 | -2.46 | +0.39 | -1.27 | +0.00 | -0.52 | -0.12 | -0.01 | -0.00 | -0.00 | -0.00 | +0.00 | +0.00 | -0.24 | -0.15 | -0.71 | +0.17 |
+
+Mean force along the track (N, + pushes on; medians over rides of the window's mean):
+| Fb | Fp | Fam | Frad | Ffr | Fbed | Ffin | Frl | Ffro | Fsuc | Fr | as | cy | lo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| +0.1 | -131.8 | -0.0 | +0.0 | -34.4 | +0.0 | -7.9 | -0.4 | +0.0 | +0.0 | -13.2 | +0.0 | +0.0 | +0.0 |
+
+Closure: |R|/Mg median 0.0008, q90 0.0022 over 1291 steps; the residual per ride median 0.000 m/s
+
+Against real drag (1291 frames; the window's per-ride means, then the median over rides):
+- speed through the water: median 6.09 m/s (21.9 km/h) [5.16-8.26]; load / W 1.13
+- hull pressure + buoyancy along the surface: 131.4 N; Savitsky at its own local attack 180.8 N; game / Savitsky median 0.68 [0.61-0.75] (too big above 1.15)
+- the axis attack (frames in the band's speeds, load 0.85-1.15 W; 10 rides): 11.7 deg against the band 8.9-11.8; over the top by median -0.3 deg [-1.7..+1.0] (too high above +1); the excess pressure drag 11.5 N (mean 19.4)
+- friction 34.4 N; ITTC on the game's own wetted area 20.3 N; ratio 1.63 [1.42-1.66] (too big above 1.3)
+- fins 7.9 N; skin-and-form reference 7.2 N; ratio 0.96 (too big above 2, straight only)
+- rails 0.4 N; added mass 0.0 N; radiation -0.0 N
+- the water on the body 13.2 N [6.8-44.8], q90 over rides 71.0 N (too big above 45 N)
+- the hull's total / load at vW 5.5-6.5 m/s (9 rides): 0.253 [0.176-0.258] against D'Ambrosio 0.18-0.21 (too big above 0.24)
+
+| vW bin m/s | frames | axis attack median | local attack | band | hull P+B / Savitsky | total / load | body N |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2-3 | 142 | 3.9 | 16.6 | - | -0.41 | -0.116 | 4.3 |
+| 3-4 | 41 | 27.7 | 27.4 | - | 0.65 | 0.356 | 9.6 |
+| 4-5 | 121 | 16.6 | 16.9 | 11.6-12.8 | 0.66 | 0.240 | 6.3 |
+| 5-6 | 159 | 11.4 | 12.2 | 10.3-12.3 | 0.61 | 0.185 | -0.0 |
+| 6-7 | 174 | 10.5 | 10.7 | 8.1-11.0 | 0.80 | 0.204 | -0.0 |
+| 7-8 | 193 | 9.2 | 8.7 | 7.2-10.0 | 0.81 | 0.192 | -0.0 |
+| 8-9 | 198 | 7.2 | 6.5 | 6.0-8.6 | 0.83 | 0.184 | -0.0 |
+| 9-10 | 162 | 5.5 | 5.6 | - | 0.84 | 0.180 | -0.0 |
+| 10-11 | 65 | 6.4 | 6.5 | - | 0.85 | 0.190 | -0.0 |
