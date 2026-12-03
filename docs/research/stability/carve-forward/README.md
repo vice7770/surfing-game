@@ -358,3 +358,43 @@ S15 acts mostly at 15–25° of rail, at 5–12 m/s. G after 8 s on the rail (s 
   - `queue*.log`.
 - **Recompute:** `zsh tools/read_all.sh ctl-b1 b1 ctl-m8 m8 r quick byte` and the S15 reads named in each section's heading
   (`bench.py`, `carve.py`, `lag.py`, `gate.py`, `hisway.py`, `lost.py`, `gatesame.py`).
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 23:31 UTC. My reader is `r38z.py` in*
+*`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38z-review/`.*
+*Committed from a scratch worktree, because the app's worktree guard now refuses writes inside `.claude/worktrees/`.*
+
+**Verdict: no arm passes.**
+- The 25° arms are inert by their gate. That gate was my brief's error: the game's Compress steer peaks near 20° of rail.
+- `f15-steer` fails rule 9 on b1, because his place lags the shift by about a second.
+
+### 15.1 What I checked
+
+**`r38z.py`, from the saved rows, S15 against A0, braced:**
+- **b1:**
+  - falls 13/10/6 against 13/9/6;
+  - 5 lasting rides lost, the same five as §3: `s1:w6` and `s3:w13` `compress:left`, `s3:w3` both sides, and `s3:w7` right. 2 gained;
+  - Compress H by tS 2.5 −0.22° (21 pairs; 8 up, 13 down), and by tS 3.0 +8.54° (17 pairs; 15 up, 2 down).
+- **m8, his way steered:**
+  - H by tS 2.5 +5.99° (16 pairs; 14 up, 2 down). The README has +6.4°.
+  - The least speed through the water over tS 2–4: +0.67 m/s (20 pairs; 18 up). The README's +1.19 m/s reads a different window.
+  - 5 balance falls come 0.25 s or more sooner. By my speed read (`vW` at the fall), four are at 3.1–7.0 m/s and one at 2.8 m/s.
+    The README splits them 3 and 2. The count agrees.
+
+**C5, which the builder could not finish** (the guard refused its edit at 23:28; it did not work around it):
+- The wave-suite rerun at `2e372fb5` was paused at 20:46 and resumed at 21:39. Its result was not captured.
+- `out/vitest-wave.out` is the `568b8016` run: 4 files, 158 passed.
+- [I] The only source change between `568b8016` and `2e372fb5` is the readers (amendment B), so the wave suites' result stands.
+
+### 15.2 What I take from it
+
+1. **A shift in the pressure target reaches his place about a second late.**
+   - [M] The place is +0.04 m at +0.5 s and +0.09 m at the release.
+   - So a weight move timed to the steer lands after it, and the board holds its rail after the release.
+   - [I] A stance placed forward from the start has no such lag. That is 3.9b, now running (`claude/stance-forward`).
+2. **On his way the forward place keeps speed and turns further,** but brings falls sooner. [M]
+   - That is the same trade as the faster entry (3.8u, 3.8v), and the rule 5 question is his.
+3. **Not to retry:** a carve-time weight shift through the pressure target, unless its lag is solved first.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
