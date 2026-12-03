@@ -1,7 +1,10 @@
+import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderChunk, ShaderLib } from 'three';
 import { describe, expect, it } from 'vitest';
 import { LIP_STRIDE } from '../wave/SurfZoneRunner';
-import { LipSheetMesh, buildLipSheet } from './LipSheetMesh';
-import { LIP_SUBDIVISIONS, buildRichLipSheet } from './water/richLip';
+import { LipSheetMesh, buildLipSheet, lipShadeSwitch } from './LipSheetMesh';
+import { setHazeLand } from './water/hazeLand';
+import { LIP_SUBDIVISIONS, buildRichLipSheet, lipSlabKept } from './water/richLip';
+import { SPOT_OPTICS } from './waterOptics';
 
 /** Parcels of strips in the snapshot's layout: x, y, z, column, index, launch time, age. */
 function strips(...defs: { column: number; launchTime: number; indices?: number[]; kind?: number }[]): { parcels: Float32Array; count: number } {
@@ -110,3 +113,89 @@ describe('lip sheet mesh', () => {
     expect(Math.max(...sheet.foam)).toBeGreaterThan(Math.min(...sheet.foam));
   });
 });
+
+/** One thrown sheet: two triangles over four points, x, y, z and thickness each (`ThrownLip.writeSheet`'s layout). */
+function thrownSheet(): { points: Float32Array; triangles: Uint32Array } {
+  const points = new Float32Array([0, 2, 0, 0.6, 1, 2, 0, 0.6, 0, 1.5, 0.8, 0.5, 1, 1.5, 0.8, 0.5]);
+  return { points, triangles: new Uint32Array([0, 2, 1, 1, 2, 3]) };
+}
+
+/** The Rich lip's fragment program as three would build it from `material`. */
+function richProgram(lip: LipSheetMesh, slab: boolean): { fragmentShader: string; uniforms: Record<string, unknown> } {
+  const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+  (slab ? lip.richSlabMaterial : lip.richMaterial).onBeforeCompile(shader as never, undefined as never);
+  return shader;
+}
+
+describe('the thrown sheet as a slab (?lipShade=slab, the wedge round)', () => {
+  it('reads the switch: slab, else off', () => {
+    expect(lipShadeSwitch('?lipShade=slab')).toEqual({ lipShade: 'slab' });
+    expect(lipShadeSwitch('?lipShade=SLAB ')).toEqual({ lipShade: 'slab' });
+    expect(lipShadeSwitch('?lipShade=on')).toEqual({});
+    expect(lipShadeSwitch('')).toEqual({});
+  });
+
+  it('draws the thrown sheet with the look\'s own material when off, and the slab only when on, in either look', () => {
+    for (const look of ['classic', 'rich'] as const) {
+      const lip = new LipSheetMesh();
+      lip.setLook(look);
+      const base = lip.mesh.material;
+      const { points, triangles } = thrownSheet();
+      lip.showTriangles(points, 4, 4, triangles, 2);
+      expect(lip.mesh.material).toBe(base);
+      lip.setShade(true);
+      lip.showTriangles(points, 4, 4, triangles, 2);
+      expect(lip.mesh.material).not.toBe(base);
+      if (look === 'rich') expect(lip.mesh.material).toBe(lip.richSlabMaterial);
+      // The same triangles either way: the switch changes drawing only.
+      expect(Array.from(lip.mesh.geometry.getIndex()!.array)).toEqual(Array.from(triangles));
+      // A parcels lip afterwards draws as before.
+      const { parcels, count } = strips({ column: 4, launchTime: 1 });
+      lip.update(parcels, count, 1);
+      expect(lip.mesh.material).toBe(base);
+    }
+  });
+
+  it('blends the slab so the drawn background comes through: dst (1 - alpha) plus the sheet\'s own light', () => {
+    const lip = new LipSheetMesh();
+    expect(lip.richMaterial.blending).not.toBe(CustomBlending);
+    const slab = lip.richSlabMaterial;
+    expect([slab.blending, slab.blendSrc, slab.blendDst]).toEqual([CustomBlending, OneFactor, OneMinusSrcAlphaFactor]);
+    expect([slab.transparent, slab.depthWrite]).toEqual([true, false]);
+  });
+
+  it('builds the slab program from the Rich lip\'s, with only its body, fog and haze changed', () => {
+    for (const haze of ['off', 'pixel', 'vertex'] as const) {
+      setHazeLand(haze);
+      const lip = new LipSheetMesh();
+      const off = richProgram(lip, false);
+      const on = richProgram(lip, true);
+      expect(off.fragmentShader).toContain('diffuseColor.a = mix( max( 0.55, 1.0 - exp( -4.0 * vLipThickness ) ), 0.97, vLipFoam );');
+      expect(on.fragmentShader).not.toContain('-4.0 * vLipThickness');
+      expect(on.fragmentShader).not.toContain('lipSkyward');
+      expect(on.fragmentShader).toContain('diffuseColor.a = mix( 1.0 - lipKept, 0.97, vLipFoam );');
+      expect(off.fragmentShader).toContain('#include <fog_fragment>');
+      expect(on.fragmentShader).not.toContain('#include <fog_fragment>');
+      expect(on.fragmentShader).toContain('fogColor * gl_FragColor.a');
+      if (haze !== 'off') expect(on.fragmentShader).toMatch(/[hH]azeLand\.rgb \* gl_FragColor\.a/);
+      expect(Object.keys(on.uniforms)).toEqual(Object.keys(off.uniforms));
+    }
+    setHazeLand({ on: true, route: undefined });
+    // Three's fog chunk still has the line the slab's fog rewrites.
+    expect(ShaderChunk.fog_fragment).toContain('mix( gl_FragColor.rgb, fogColor, fogFactor )');
+  });
+
+  it('lets a real lip\'s light through: the pool\'s 0.6 m slab is mostly glass, a grazing one a mirror', () => {
+    const pool = SPOT_OPTICS.pool;
+    // Face on: e^{-ct} over 0.6 m of the pool's water (c about 0.39, 0.11, 0.06 per m) through two faces.
+    expect(lipSlabKept(pool, 0.6, 1)).toBeGreaterThan(0.85);
+    expect(lipSlabKept(pool, 0.6, 1)).toBeLessThan(0.95);
+    // Thicker keeps less; murkier water keeps less; grazing, Fresnel takes it.
+    expect(lipSlabKept(pool, 1.4, 1)).toBeLessThan(lipSlabKept(pool, 0.6, 1));
+    expect(lipSlabKept(SPOT_OPTICS.beach, 0.6, 1)).toBeLessThan(0.4);
+    expect(lipSlabKept(pool, 0.6, 0.02)).toBeLessThan(0.2);
+    // No water, no loss but the faces'.
+    expect(lipSlabKept(pool, 0, 1)).toBeCloseTo((1 - 0.0204) ** 2, 3);
+  });
+});
+

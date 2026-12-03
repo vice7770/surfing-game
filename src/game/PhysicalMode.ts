@@ -24,7 +24,7 @@ import { BubblePoints } from '../scene/BubblePoints';
 import { SprayPoints } from '../scene/SprayPoints';
 import { SpraySheetMesh } from '../scene/SpraySheetMesh';
 import { BoardFanMesh } from '../scene/BoardFanMesh';
-import { LipSheetMesh } from '../scene/LipSheetMesh';
+import { LipSheetMesh, lipShadeSwitch } from '../scene/LipSheetMesh';
 import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
 import { PhysicalSurfaceSource } from '../scene/PhysicalSurfaceSource';
 import { SpectatorCamera, type FollowTarget } from '../scene/SpectatorCamera';
@@ -507,6 +507,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?thrownSheet=smooth`: the thrown lip's look, round 1 (rows at their own times, a block sheet, no long joins, a
     // rounded root), on the Thrown lip choice or under `?thrownLip=on`; opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownSheetSwitch() : {}),
+    // `?lipShade=slab`: the thrown lip's sheet drawn as a slab of the pool's water (the wedge round); drawn only, opt-in.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? lipShadeSwitch() : {}),
     // The Waves row's experimental Thrown lip: the Barrel with the thrown lip and what it needs, set by the choice, not the
     // URL (after the URL's switches, so none of them takes away what the lip needs). Online rooms never run it.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' ? THROWN_LIP_CHOICE : {}),
@@ -1915,6 +1917,7 @@ export class PhysicalMode {
     water.setOptics(SPOT_OPTICS[settings.spot]);
     this.farField.setOptics(SPOT_OPTICS[settings.spot]);
     this.lipSheet.setOptics(SPOT_OPTICS[settings.spot]);
+    this.lipSheet.setShade(config.lipShade === 'slab');
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.

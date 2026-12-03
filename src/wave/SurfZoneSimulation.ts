@@ -792,6 +792,12 @@ export interface SurfZoneConfig {
    */
   thrownSheet?: 'smooth';
   /**
+   * The thrown lip's sheet drawn as a slab of the spot's water (`?lipShade=slab`, off by default;
+   * docs/research/thrown-lip/look, the wedge round; `LipSheetMesh.setShade`): what lies behind it shows through.
+   * Drawn only: the solver never reads it. Absent: as before. Online rooms pin it absent.
+   */
+  lipShade?: 'slab';
+  /**
    * The water light (ruling 25e, `src/scene/water/waterLight.ts`): Rich body gain 1 and display exposure 1.6. 'on'
    * (`?waterLight=on`) at any spot, 'off' (`?waterLight=off`) in the 2 m pool, where it is on by default. Drawn only:
    * the solver never reads it. Absent: the spot's default (on only with `poolSize` 'ref'). Online rooms pin it absent.

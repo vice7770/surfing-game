@@ -1,7 +1,8 @@
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshPhysicalMaterial, ShaderMaterial, Vector3 } from 'three';
+import { AddEquation, BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, Mesh, MeshPhysicalMaterial, OneFactor, OneMinusSrcAlphaFactor, ShaderChunk, ShaderMaterial, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
+import { devParam } from '../devTools';
 import { LINK_TIME } from '../wave/PlungingLip';
 import { LIP_STRIDE } from '../wave/SurfZoneRunner';
-import { LIP_SUBDIVISIONS, RICH_LIP_REFLECTION, buildRichLipSheet, richLipBeginVertex, richLipBody, richLipFragmentPars, richLipVertexPars } from './water/richLip';
+import { LIP_SUBDIVISIONS, RICH_LIP_REFLECTION, SLAB_LUMINANCE, buildRichLipSheet, richLipBeginVertex, richLipBody, richLipFragmentPars, richLipSlabBody, richLipVertexPars } from './water/richLip';
 import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
 import { RICH_SHEET_GLITTER, glitterProgramKey, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -9,10 +10,20 @@ import { hazeLandKey, hazeLandRoute, onHazeLandChange, withHazeLand } from './wa
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { RICH_BASE_ROUGHNESS } from './water/specular';
 import type { WaterLook } from './water/waterLook';
-import { WATER_IOR, applyOptics, applySun, createOpticsUniforms, type WaterOptics } from './waterOptics';
+import { WATER_IOR, applyOptics, applySun, beamAttenuation, createOpticsUniforms, type WaterOptics } from './waterOptics';
 
 /** Lip water whitens to foam over this long in the air, s. */
 const FOAM_AGE = 0.6;
+
+/**
+ * The `?lipShade=slab` dev switch (`SurfZoneConfig.lipShade`; docs/research/thrown-lip/look, the wedge round): the thrown
+ * lip's sheet drawn as a slab of the spot's water that lets what lies behind it show through (`richLipSlabBody`, and the
+ * Classic `classicSlabFragment`), in place of a near-opaque sheet of bottomless-water colour (the dark navy wedge).
+ * Drawn only: the solver never reads it. Anything else: off. Online rooms pin it off.
+ */
+export function lipShadeSwitch(search?: string): { lipShade?: 'slab' } {
+  return devParam('lipShade', search)?.trim().toLowerCase() === 'slab' ? { lipShade: 'slab' } : {};
+}
 
 export interface LipSheetGeometry {
   positions: Float32Array;
@@ -139,6 +150,65 @@ void main() {
 }
 `;
 
+/** The Classic lip's thrown sheet as a slab (`?lipShade=slab`): its thickness per point, as the Rich lip reads it. */
+const classicSlabVertex = /* glsl */ `
+attribute float foam;
+attribute float thickness;
+varying float vFoam;
+varying float vThickness;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vFoam = foam;
+  vThickness = thickness;
+  vNormal = normalize( normal );
+  vec4 world = modelMatrix * vec4( position, 1.0 );
+  vWorld = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}
+`;
+
+/**
+ * The Classic thrown sheet as a slab (`?lipShade=slab`): Classic's own colours and Fresnel, but as opaque as its water
+ * is thick, as the Rich slab (`richLipSlabBody`): the light behind it kept is e^{−ct} over the refracted path (one
+ * share by luminance) through both faces, (1 − F)²; the rest is the sky's reflection F and Classic's body colour.
+ */
+const classicSlabFragment = /* glsl */ `
+uniform vec3 sunDirection;
+uniform vec3 skyColor;
+uniform vec3 deepColor;
+uniform vec3 glowColor;
+uniform vec3 foamColor;
+uniform vec3 slabAttenuation;
+varying float vFoam;
+varying float vThickness;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vec3 view = normalize( cameraPosition - vWorld );
+  float facing = abs( dot( normalize( vNormal ), view ) );
+  float fresnel = 0.02 + 0.98 * pow( 1.0 - facing, 5.0 );
+  float refracted = sqrt( 1.0 - ( 1.0 - facing * facing ) / ( ${WATER_IOR} * ${WATER_IOR} ) );
+  vec3 reach = exp( -slabAttenuation * vThickness / max( 0.2, refracted ) );
+  float kept = dot( reach, vec3( ${SLAB_LUMINANCE.map((w) => w.toFixed(4)).join(', ')} ) ) * ( 1.0 - fresnel ) * ( 1.0 - fresnel );
+  float alpha = max( 1.0 - kept, 1e-3 );
+  float through = pow( max( dot( -view, normalize( sunDirection ) ), 0.0 ), 3.0 );
+  vec3 body = mix( deepColor, glowColor, 0.35 + 0.65 * through );
+  vec3 color = ( fresnel * skyColor + max( 0.0, alpha - fresnel ) * body ) / alpha;
+  color = mix( color, foamColor, vFoam * vFoam );
+  gl_FragColor = vec4( color, mix( alpha, 0.96, vFoam ) );
+}
+`;
+
+/** Three's fog, fading only the light a slab adds (its colour scaled by alpha: the background behind is fogged already). */
+const SLAB_FOG = ShaderChunk.fog_fragment.replace('mix( gl_FragColor.rgb, fogColor, fogFactor )', 'mix( gl_FragColor.rgb, fogColor * gl_FragColor.a, fogFactor )');
+
+/** Replace `target` in `source` exactly once, or throw. */
+function swapOnce(source: string, target: string, replacement: string): string {
+  if (source.split(target).length !== 2) throw new Error(`the slab lip needs ${target} once`);
+  return source.replace(target, () => replacement);
+}
+
 /**
  * Draws the physical mode's lip sheet (plan P7): the surface `buildLipSheet`
  * makes from the snapshot's parcels, shaded as thin water (Fresnel, light
@@ -149,6 +219,12 @@ export class LipSheetMesh {
   /** G9: the lip in the Rich look, lit like the Rich water (its sky, sun and optics). */
   readonly richMaterial: MeshPhysicalMaterial;
   private readonly classicMaterial: ShaderMaterial;
+  /** `?lipShade=slab`: the thrown sheet's Rich material, blended ONE, ONE_MINUS_SRC_ALPHA (`richLipSlabBody`). */
+  readonly richSlabMaterial: MeshPhysicalMaterial;
+  /** `?lipShade=slab`: the thrown sheet's Classic material (`classicSlabFragment`). */
+  private readonly classicSlabMaterial: ShaderMaterial;
+  /** Whether the thrown sheet draws as a slab (`setShade`). */
+  private slab = false;
   private readonly richUniforms: Record<string, { value: unknown }> = {
     ...createOpticsUniforms(),
     // The Rich body gain, shared by every sheet (`richBodyGain`: 4, or the water light's 1).
@@ -180,38 +256,71 @@ export class LipSheetMesh {
       depthWrite: false,
     });
     this.classicMaterial = material;
+    this.classicSlabMaterial = new ShaderMaterial({
+      uniforms: { ...material.uniforms, slabAttenuation: { value: new Vector3() } },
+      vertexShader: classicSlabVertex,
+      fragmentShader: classicSlabFragment,
+      side: DoubleSide,
+      transparent: true,
+      depthWrite: false,
+    });
     this.richMaterial = new MeshPhysicalMaterial({
       color: '#ffffff', roughness: RICH_BASE_ROUGHNESS, metalness: 0, ior: WATER_IOR, side: DoubleSide, transparent: true, depthWrite: false,
     });
-    this.richMaterial.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, this.richUniforms);
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${richLipVertexPars}`)
-        .replace('#include <begin_vertex>', richLipBeginVertex);
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${richLipFragmentPars}\n${waterGlitterPars}`)
-        .replace('#include <color_fragment>', '')
-        // The sun's glitter about the lip's own normal, from the screen-space term alone, matte as it foams (item 5).
-        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>${RICH_SHEET_GLITTER}`)
-        .replace('#include <emissivemap_fragment>', `${richLipBody}\nwaterGlitterCover = vLipFoam;`)
-        .replace('#include <lights_fragment_maps>', RICH_LIP_REFLECTION)
-        .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true));
-      // The horizon haze over the lip, as over the water behind it (the haze-land follow-up).
-      const haze = hazeLandRoute('lip', 'rich');
-      if (haze) {
-        Object.assign(shader.uniforms, horizonHazeUniforms);
-        withHazeLand(shader, { route: haze, pixelToward: 'vLipWorld - cameraPosition' });
-      }
-    };
+    this.richMaterial.onBeforeCompile = (shader) => this.compileRich(shader, false);
     this.richMaterial.customProgramCacheKey = () => `breakline-lip-rich${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
+    this.richSlabMaterial = new MeshPhysicalMaterial({
+      color: '#ffffff', roughness: RICH_BASE_ROUGHNESS, metalness: 0, ior: WATER_IOR, side: DoubleSide, transparent: true, depthWrite: false,
+      // The light kept from behind is the drawn background: dst (1 − alpha), plus the sheet's own light unweighted.
+      blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
+      blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
+    });
+    this.richSlabMaterial.onBeforeCompile = (shader) => this.compileRich(shader, true);
+    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;
+      this.richSlabMaterial.needsUpdate = true;
     });
     onHazeLandChange(() => {
       this.richMaterial.needsUpdate = true;
+      this.richSlabMaterial.needsUpdate = true;
     });
     this.mesh = new Mesh(new BufferGeometry(), material);
     this.mesh.frustumCulled = false;
+  }
+
+  /** The Rich lip's program: `richLipBody`, or for the thrown sheet as a slab `richLipSlabBody` with its fog and haze. */
+  private compileRich(shader: WebGLProgramParametersWithUniforms, slab: boolean): void {
+    Object.assign(shader.uniforms, this.richUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${richLipVertexPars}`)
+      .replace('#include <begin_vertex>', richLipBeginVertex);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${richLipFragmentPars}\n${waterGlitterPars}`)
+      .replace('#include <color_fragment>', '')
+      // The sun's glitter about the lip's own normal, from the screen-space term alone, matte as it foams (item 5).
+      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>${RICH_SHEET_GLITTER}`)
+      .replace('#include <emissivemap_fragment>', `${slab ? richLipSlabBody : richLipBody}\nwaterGlitterCover = vLipFoam;`)
+      .replace('#include <lights_fragment_maps>', RICH_LIP_REFLECTION)
+      .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true));
+    // The horizon haze over the lip, as over the water behind it (the haze-land follow-up).
+    const haze = hazeLandRoute('lip', 'rich');
+    if (haze) {
+      Object.assign(shader.uniforms, horizonHazeUniforms);
+      withHazeLand(shader, { route: haze, pixelToward: 'vLipWorld - cameraPosition' });
+    }
+    if (!slab) return;
+    // The fog and the land haze fade only the light the slab adds: the background it lets through is faded already.
+    shader.fragmentShader = swapOnce(shader.fragmentShader, '#include <fog_fragment>', SLAB_FOG);
+    if (haze === 'vertex') shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, vHazeLand.rgb, vHazeLand.a )', 'mix( gl_FragColor.rgb, vHazeLand.rgb * gl_FragColor.a, vHazeLand.a )');
+    else if (haze) shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, hazeLand.rgb, hazeLand.a )', 'mix( gl_FragColor.rgb, hazeLand.rgb * gl_FragColor.a, hazeLand.a )');
+  }
+
+  /** `?lipShade=slab` (`lipShadeSwitch`): the thrown sheet (`showTriangles`) draws as a slab of the spot's water. */
+  setShade(slab: boolean): void {
+    if (slab === this.slab) return;
+    this.slab = slab;
+    this.built.count = -1;
   }
 
   /** Graphics setting (G9): the Classic sheet, or the Rich lip. */
@@ -240,6 +349,7 @@ export class LipSheetMesh {
   /** The spot's water optics (the Rich lip's body and the light through it). */
   setOptics(optics: WaterOptics): void {
     applyOptics(this.richUniforms, optics);
+    (this.classicSlabMaterial.uniforms.slabAttenuation.value as Vector3).fromArray(beamAttenuation(optics));
   }
 
   /**
@@ -259,6 +369,9 @@ export class LipSheetMesh {
       parcels = this.splashes;
       count = kept;
     }
+    // A slab drawn for a thrown sheet before (`showTriangles`) gives way to the look's own material.
+    const base = this.currentLook === 'rich' ? this.richMaterial : this.classicMaterial;
+    if (this.mesh.material !== base) this.mesh.material = base;
     // The page draws several frames per snapshot: rebuild only when the parcels changed.
     let sum = 0;
     for (let k = 0; k < count * LIP_STRIDE; k += 1) sum += parcels[k];
@@ -291,6 +404,10 @@ export class LipSheetMesh {
    * in both looks: no foam by age (`FOAM_AGE` never applies), the white is where its rows land (the lip's landing foam).
    */
   showTriangles(points: Float32Array, count: number, stride: number, triangles: Uint32Array, triangleCount: number): void {
+    // `?lipShade=slab`: the thrown sheet as a slab of the spot's water; off, the look's own material, as before.
+    const rich = this.currentLook === 'rich';
+    const shown = this.slab ? (rich ? this.richSlabMaterial : this.classicSlabMaterial) : (rich ? this.richMaterial : this.classicMaterial);
+    if (this.mesh.material !== shown) this.mesh.material = shown;
     let sum = triangleCount;
     for (let k = 0; k < count * stride; k += 1) sum += points[k];
     if (points === this.built.parcels && count === this.built.count && sum === this.built.sum) return;
@@ -318,5 +435,7 @@ export class LipSheetMesh {
     this.mesh.geometry.dispose();
     this.classicMaterial.dispose();
     this.richMaterial.dispose();
+    this.classicSlabMaterial.dispose();
+    this.richSlabMaterial.dispose();
   }
 }
