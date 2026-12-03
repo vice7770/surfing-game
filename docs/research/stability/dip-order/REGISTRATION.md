@@ -105,3 +105,14 @@ braced's.
 - **b2:** the same signs. **m8:** E1 and E2 bring 2–5 falls 0.25 s or more sooner (as D2's five, fewer for E2), so rule 5 likely
   fails for them.
 - **Rule 9:** I expect E3 to meet lines 1–3 on b1 (in sample) and E1 and E2 to miss line 2.
+
+## Note 1 (written about 04:33 UTC, after b1, b2 and m8 were read; before any row of what it registers): a held-out check of E3's gate
+
+- **Why:** E3 met rule 9's lines 1–3 on b1 exactly as composed, but its gate (7.5 m/s) was fitted on those rides. Seeds 4 and 5 of
+  Canyon Big have never been run by any arm in this track that I know of, and I have read no row of them.
+- **What:** b1 (stick tS 1.0–2.0, hold 5) on Canyon Big seeds 4 and 5, the same scripts, three variants: braced, D1 (`on`) and E3
+  (`on-fast`), one process per seed (jobs `jobs-heldout.txt`), into `<scratch>/38q/runs/h1/`. Read with the same readers: rule 9's
+  lines 1–3 on the Compress turns against braced, D1 beside it, and E3's rides against its composition.
+- **Predictions:** E3's rides each equal D1's (onset ≥ 7.5 m/s) or braced's; E3's Compress balance falls ≤ braced's; the paired H
+  by tS 2.5 median ≥ 0; no ride lost by E3. D1, ungated, loses at least one ride there or not, as chance gives (I do not predict
+  it). If E3 loses a ride at an onset of 7.5 m/s or more, the gate does not carry and E3's pass on b1 is in sample only.

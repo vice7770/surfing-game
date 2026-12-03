@@ -1,0 +1,4 @@
+# 3.8q note 1: the held-out check of E3's gate - b1 on Canyon Big seeds 4 and 5, braced, D1 and E3.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|h1/braced=@1,5;h1/D1=&turnDip=on@1,5;h1/E3=&turnDip=on-fast@1,5|4|big||||
+.|h1/braced=@1,5;h1/D1=&turnDip=on@1,5;h1/E3=&turnDip=on-fast@1,5|5|big||||
