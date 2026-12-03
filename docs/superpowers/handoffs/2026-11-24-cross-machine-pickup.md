@@ -5,6 +5,13 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-03, about 10:12 UTC (both tracks): his word, "no wave work only movement".**
+  - **His words:** "Yes, start it", to the orchestration session's "Ride the new reverse turn now?". Asked whether he meant
+    the ride or the lip's torn-edge plan, he answered "no wave work only movement".
+  - **The wave track is paused on his word:** no wave rounds and no wave game processes until he says otherwise. Nothing of it
+    runs. All 8 slots go to the surfer track. The lip's open items (his look, the torn edge, the slices, the strike) wait.
+  - **The surfer track:** the surfer session was asked to serve 3.8r's reverse turn on port 5193 (free at 10:11 UTC) for his
+    ride, and to drop its bot processes while he plays.
 - **Status, 2026-12-03, about 10:08 UTC (the wave track): the dark wedge fix merged into main on his word.**
   - **His word (about 10:07 UTC):** "Yes, merge it", to "Merge the dark-wedge fix into main, off by default?"
   - **Merged:** main `ef78cb8f`, a fast-forward from `62510505`, checked with `ls-remote`. Its code is the tested code
