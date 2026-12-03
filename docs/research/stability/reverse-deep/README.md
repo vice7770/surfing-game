@@ -119,3 +119,20 @@ Runs: 08:54–11:36 UTC, at most 3 game processes of mine, through one queue (`t
 - Scratch (`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38t/`):
   `runs/r/{b1,b2}/{C,Cd}/big_s1-5.jsonl`, `runs/w/{hw1,hw2}/Cd/{med,big}_s1-3.jsonl`, `rep/quick-{off,on}/`, `byte/`, `bin/`,
   `logs/`, `queue.log`.
+
+## The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 11:39 UTC. My own spot check on the raw rows
+(`review/spot-coordinator.out`). I started no game process.*
+
+- **Reproduced (b1, seed 1, the dry legs; every f, o, b and w row on every field but `rv` and `bf`):**
+  - Compress reversals equal 3.8r's `dry-sink-pace`: 8,433 of 8,433 rows.
+  - Tall reversals equal 3.8o's `dry`: 9,252 of 9,252.
+  - Crouch reversals equal 3.8o's `dry`: 8,397 of 8,397.
+  - So the gate is V2 where Compress is held at the reversal and today's ride elsewhere, as §2 reports over 721,779 rows.
+- **Not re-run by me:** the full composition (§2), the quick reports, the byte check and the suites.
+- **Verdict: accepted.**
+  - `&deckHollow=dry&reverseDip=sink-pace-compress` keeps V2's Compress result (3.8r, and 3.8s's held-out waves).
+  - It drops V2's cost standing tall by construction.
+  - It replaces `sink-pace` as the reverse-turn candidate for his ride.
+  - His to decide: the ride; whether his way's sooner falls after a long reversal count against rule 5; the dry legs' default.
