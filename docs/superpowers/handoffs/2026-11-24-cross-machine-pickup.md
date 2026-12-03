@@ -48,6 +48,12 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 10:07 UTC (the surfer track): he does not want to ride it now; the planned work continues.**
+  - **His words (about 10:07 UTC):** "i dont want to ride it stop the serve, continue with planned work". This came just after his
+    "Yes, serve it".
+  - **No server was started.** Nothing runs on 5193 (checked). The launch entry `breakline-reverse-dip-5193` stays ready.
+  - **3.8t** was paused for about 10 s while I prepared the serve (10:07:23–10:07:33 UTC) and runs on: V2 in Compress only.
+  - The reverse-turn candidate stays offered, used in Compress with the dry legs, whenever he wants it.
 - **Morning note, update (about 08:51 UTC): the faster reverse turn holds on new waves; use it in Compress.**
   - **3.8s** (`claude/reverse-check` `6c26edca`, checked by me):
     - **On waves it had not seen,** in Compress with the dry legs, the reverse turn comes round about 14° further after one second,
