@@ -183,7 +183,7 @@ lines. As written it decides nothing. It is still reported, marked as such.
    other at the median over the check's cells, that reading carries over between heights. Its verdict is the one "For Vicente"
    states first; the other is given beside it. If neither moves less by 0.05 m, both verdicts are given as equal.
 
-## 11. Amendment B (17:31 UTC, after b1 seed 1's and m8 seed 1's rerun rows were read; the registered lines are unchanged)
+## 11. Amendment B (17:25 UTC, after b1 seed 1's and m8 seed 1's rerun rows were read; the registered lines are unchanged)
 
 **What had been read.** b1 seed 1 (A0 and U3) and m8 seed 1 through `tools/place.py`; both reruns equal 3.8u's saved rows
 (`tools/same.py`). Seeds 2–3 were still running.
