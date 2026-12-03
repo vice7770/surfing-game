@@ -1,0 +1,81 @@
+"""3.8p run queue (3.8o's, paths moved to 38p, the board probe, the surfer track's cap).
+
+Jobs 'name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?', one game process each (the probe bundle on Canyon, its rows to
+38p/runs/<variant>/<big|med>_s<seed>.jsonl when name is '.', else 38p/runs/<name>/<variant>/...). A job starts only while
+  - fewer than MINE of this round's processes run (node with --max-old-space-size whose command holds /38p/),
+  - fewer than SURFER surfer-track processes run (the same, holding /38n/ or /38p/), and
+  - fewer than LIMIT game processes run machine-wide (node with --max-old-space-size).
+A job whose first variant's file exists and is not empty is skipped.
+
+usage: python3 -I queue.py <jobs file> [MINE=3] [SURFER=6] [LIMIT=8]
+"""
+import os
+import subprocess
+import sys
+import time
+
+A = '/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38p'
+SCRIPTS = 'none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,compress:left,twin'
+BASE = '&cueLater=on&plantFloor=6&flows=three&legTwist=braced'
+jobs_file = sys.argv[1]
+MINE = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+SURFER = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+LIMIT = int(sys.argv[4]) if len(sys.argv) > 4 else 8
+BUNDLE = os.environ.get('BUNDLE', f'{A}/bin/board-probe.mjs')
+
+
+def procs():
+    out = subprocess.run(['ps', 'ax', '-o', 'command'], capture_output=True, text=True).stdout
+    return [l for l in out.splitlines() if l.split(' ')[0].endswith('node') and 'max-old-space-size' in l]
+
+
+def counts():
+    p = procs()
+    return sum('/38p/' in l for l in p), sum('/38p/' in l or '/38n/' in l for l in p), len(p)
+
+
+def log(msg):
+    print(time.strftime('%H:%M:%S', time.gmtime()), msg, flush=True)
+
+
+pending = []
+for line in open(jobs_file):
+    line = line.strip()
+    if not line or line.startswith('#'):
+        continue
+    p = line.split('|') + [''] * 8
+    name, variants, seed, swell = p[0], p[1], p[2], p[3] or 'big'
+    group = 'big' if swell == 'big' else 'med'
+    out_dir = f'{A}/runs' if name == '.' else f'{A}/runs/{name}'
+    first = variants.split(';')[0].split('=')[0]
+    marker = f'{out_dir}/{first}/{group}_s{seed}.jsonl'
+    if os.path.exists(marker) and os.path.getsize(marker) > 0:
+        log(f'skip {variants} s{seed} (exists)')
+        continue
+    pending.append((name, variants, seed, swell, p[4] or SCRIPTS, p[5] or BASE, p[6] or BUNDLE, p[7], out_dir, group))
+
+running = []
+while pending or running:
+    for job in running[:]:
+        if job[0].poll() is not None:
+            log(f'end {job[1]} s{job[2]} exit {job[0].returncode}')
+            running.remove(job)
+    while pending:
+        mine, surfer, machine = counts()
+        if mine >= MINE or surfer >= SURFER or machine >= LIMIT:
+            break
+        name, variants, seed, swell, scripts, extra, bundle, env_pairs, out_dir, group = pending.pop(0)
+        os.makedirs(out_dir, exist_ok=True)
+        env = dict(os.environ, MODE='organic', SWELL=swell, SEED=str(seed), PERIODS='12', SCRIPTS=scripts, EXTRA=extra,
+                   HOLD='5', TURN_AT='1', TURN_FOR='1', OUT_DIR=out_dir, VARIANTS=variants, KNOBS='')
+        for pair in filter(None, env_pairs.split(',')):
+            k, v = pair.split('=', 1)
+            env[k] = v
+        tag = variants.split(';')[0].split('=')[0].replace('/', '-')
+        logf = open(f'{A}/logs/{tag}_{group}_s{seed}.log', 'w')
+        proc = subprocess.Popen(['node', '--max-old-space-size=3200', bundle], env=env, stdout=logf, stderr=logf)
+        running.append((proc, variants, seed))
+        log(f'start s{seed} {swell} variants={variants!r} env={env_pairs!r} pid {proc.pid} (mine {mine + 1}, surfer {surfer + 1}, machine {machine + 1})')
+        time.sleep(3)
+    time.sleep(10)
+log('all done')

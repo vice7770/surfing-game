@@ -450,6 +450,8 @@ export interface SurfZoneConfig {
   turnDip?: 'on';
   /** Step 3.8e (`RideSessionOptions.rollEdge`; `docs/research/stability/roll-edge/`): the board stopped before the edge while the stick is held; `?rollEdge=on|low|tall|keep` (3.8g: `ahead`, `docs/research/stability/edge-ahead/`), opt-in, pinned off in the online rooms. */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
+  /** Step 3.8p (`RideSessionOptions.boardFirst`; `docs/research/stability/board-first/`): at the stick's reversal the hips (and the feet) act the new way for a window; `?boardFirst=hips|feet|pace`, opt-in, pinned off in the online rooms. */
+  boardFirst?: 'hips' | 'feet' | 'pace';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,

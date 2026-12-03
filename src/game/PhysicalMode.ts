@@ -609,6 +609,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...leanMetresSwitch(),
     // `?rollEdge=on|low|tall|keep|ahead`: while a deep stance and the stick are held, the lean asked eased back toward the body's own once the board nears the edge (step 3.8e, `docs/research/stability/roll-edge/`); opt-in.
     ...rollEdgeSwitch(),
+    // `?boardFirst=hips|feet|pace`: at the stick's reversal the hips' twist (and with `feet` the ankles) act the new way for a window, `pace` adds the lean's pace x2 for the reversal (step 3.8p, `docs/research/stability/board-first/`); opt-in.
+    ...boardFirstSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1427,6 +1429,18 @@ export function leanMetresSwitch(search?: string): { leanMetres?: 'moment' | 'he
 export function rollEdgeSwitch(search?: string): { rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead' } {
   const v = devParam('rollEdge', search)?.trim().toLowerCase();
   return v === 'on' || v === 'low' || v === 'tall' || v === 'keep' || v === 'ahead' ? { rollEdge: v } : {};
+}
+
+/**
+ * The `?boardFirst=hips|feet|pace` dev switch (`SurfZoneConfig.boardFirst`, step 3.8p; `docs/research/stability/board-first/`):
+ * opt-in. When the stick crosses from one side through its deadband to the other (a reversal), the hips' twist command
+ * acts the new way at its present limit for a window (`hips`); with `feet` the ankles' command also rolls the deck toward
+ * the new rail within its present bound, under a guard; `pace` is `feet` with the lean asked's pace doubled for the
+ * reversal only (`AttachedRiderOptions.boardFirst`). Anything else, and an online room, today's rider.
+ */
+export function boardFirstSwitch(search?: string): { boardFirst?: 'hips' | 'feet' | 'pace' } {
+  const v = devParam('boardFirst', search)?.trim().toLowerCase();
+  return v === 'hips' || v === 'feet' || v === 'pace' ? { boardFirst: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

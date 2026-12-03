@@ -1,0 +1,5 @@
+# 3.8p: the reversal bench, dry (&deckHollow=dry), the three arms, b2 and b1, Canyon Big seeds 1-3; read against 3.8o's dry rows.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5|1|big||||
+.|b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5|2|big||||
+.|b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5|3|big||||

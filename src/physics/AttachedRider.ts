@@ -430,6 +430,19 @@ const ROLL_EDGE_BAND = { roll: (2 * Math.PI) / 180, moment: 5 };
  */
 export const EDGE_AHEAD_TAU = 0.25;
 /**
+ * **Step 3.8p (`boardFirst`): the board-first reversal** (`docs/research/stability/board-first/`, its REGISTRATION.md).
+ * - BOARD_FIRST_CROSS, s: a reversal is the stick past its deadband on one side and then on the other with no more than
+ *   this between (inside the deadband). A pad flicked through centre spends one or two frames inside; the keys' ramp
+ *   (RAMP_TIME 0.2 s for a full stick) crosses the ±0.05 deadband in 0.02 s; a release and a press the other way within a
+ *   quarter second is a reversal by intent, while the old turn's run-on still turns the board (3.8k: about 0.5 s).
+ * - BOARD_FIRST_CAP, s: the window's longest. The hips' full torque swings the upper body through its twist range in
+ *   about this time (the registration's §2), and real top turns take 0.17 s of video time (V10).
+ * - BOARD_FIRST_DELAY, control ticks: the board's yaw rate the window ends on, as the rider feels it (BALANCE_DELAY late).
+ */
+export const BOARD_FIRST_CROSS = 0.25;
+export const BOARD_FIRST_CAP = 0.3;
+const BOARD_FIRST_DELAY = 6;
+/**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
  * rides read out with the switch off; `edge-ahead/REGISTRATION.md` §3), rounded to 1° and 5 N·m: +5.0° and −5.1 N·m at
@@ -1739,6 +1752,22 @@ export interface AttachedRiderOptions {
    * No motor, bound, gain, weight or sense changes: only the lean the balance is asked, and only ever lowered.
    */
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
+  /**
+   * **Step 3.8p: the board-first reversal** (`?boardFirst=…`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/board-first/`). A reversal is the stick past its deadband on one side and then on the other
+   * within BOARD_FIRST_CROSS, Snap not held; a release to centre, a single turn and a straight ride never make one. From
+   * the reversal's first control tick, for a window that ends once the board's yaw rate, as the rider feels it
+   * (BOARD_FIRST_DELAY ticks late), has turned the new way, or at BOARD_FIRST_CAP, or when the stick leaves the new side
+   * or Snap is pressed:
+   * - `'hips'` (R1): the hips' twist command is the new way at its present limit (the clamp's min(TWIST_BODY_TORQUE,
+   *   grip)), in place of the balance's own; its reaction yaws the board the new way and the upper body the old way.
+   * - `'feet'` (R2): R1, and the ankles' rest command at its present bound toward the old side, so the ankle's torque
+   *   rolls the deck toward the new rail (its reaction leans the body the old way), while the body's lean over the deck
+   *   as the rider feels it is under the ankle's rest range the old way (the guard; past it the feet stop driving).
+   * - `'pace'` (R3): R2, and the lean asked's pace doubled from the reversal until the lean asked reaches the stick's.
+   * The balance's lean aim, its gains and every bound are today's; the filter and the predictor are fed the commands sent.
+   */
+  boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2624,6 +2653,24 @@ export class AttachedRider {
   private edgeSide = 0;
   /** Step 3.8e (read-only, for probes): the edge on (1/0), the board's roll and the rider's moment toward the steer as the balance predicts them (rad, N·m), the cut (rad). */
   readonly edgeProbe = { on: 0, roll: 0, moment: 0, cut: 0 };
+  /** Step 3.8p (`boardFirst`): the arm (undefined off); the stick's last side past the deadband and the time since it left it (s). */
+  private readonly boardFirst?: 'hips' | 'feet' | 'pace';
+  private bfLastSide = 0;
+  private bfSinceOut = 0;
+  /** Step 3.8p: the reversal's new side (the rider's sign, 0 none), the window's ticks (−1 shut), whether the pace is doubled. */
+  private bfSide = 0;
+  private bfTicks = -1;
+  private bfPace = false;
+  /** Step 3.8p: the board's yaw rate (rad/s, the up axis) and the body's lean over the deck (rad) on the last control ticks, newest last. */
+  private readonly bfYaw: number[] = [];
+  private readonly bfAnkle: number[] = [];
+  /**
+   * Step 3.8p (read-only, for probes): `on` 1 while the window holds the hips, `ft` 1 while the feet drive (R2, R3), `pc` 1
+   * while the pace is doubled, `tk` the window's ticks, `sd` the new side, `fy` the felt yaw rate the new way (rad/s), `fa`
+   * the felt lean over the deck the old way (rad), `end` why the last window shut (1 the yaw rate, 2 the cap, 3 the stick,
+   * 4 Snap, 5 down), `n` reversals so far.
+   */
+  readonly boardFirstProbe = { on: 0, ft: 0, pc: 0, tk: -1, sd: 0, fy: 0, fa: 0, end: 0, n: 0 };
   /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
   private readonly edgeAheadSteps: number = -1;
   private readonly edgeAheadAt: number[] = [];
@@ -3127,6 +3174,8 @@ export class AttachedRider {
     if (options.leanMetres === 'moment-stick' || options.leanMetres === 'height-stick') this.metresStick = true;
     if (options.leanMetres === 'moment-body' || options.leanMetres === 'height-body') this.metresBody = true;
     if (options.turnDip === 'on') this.dipOn = true;
+    // Step 3.8p: read only as its three values; anything else leaves the reversal as it ships.
+    if (options.boardFirst === 'hips' || options.boardFirst === 'feet' || options.boardFirst === 'pace') this.boardFirst = options.boardFirst;
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
@@ -4335,8 +4384,14 @@ export class AttachedRider {
       // again the steer's own, eased at `leanPace`, as it was in 3.2p.
       const towardOwn = (own - this.leanAsked) * (1 - Math.exp(-h / REFERENCE_TIME));
       // Step 3.6b (`leanPace: 'stance'`): LEAN_IN_RATE's own derivation at the stance's height. Off, the pace as it ships.
-      const pace = this.leanPaceStance ? this.leanPace * stancePace(this.yawDepth, this.stanceDeepRow) : this.leanPace;
+      const paced = this.leanPaceStance ? this.leanPace * stancePace(this.yawDepth, this.stanceDeepRow) : this.leanPace;
+      // Step 3.8p (`boardFirst`): the reversal's trigger, on every substep; with `'pace'` the pace doubled for it. Off,
+      // nothing is read or written and `pace` is the pace as it ships.
+      if (this.boardFirst) this.boardFirstStick(h);
+      const pace = this.bfPace ? 2 * paced : paced;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
+      if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
+      if (this.boardFirst) this.boardFirstProbe.pc = this.bfPace ? 1 : 0;
       // Step 3.6j (`turnFirst: 'on'`): the tilt the stick asks, steer × the ankles' range, gated and eased as the lean
       // asked is; and the felt vertical's lean now, from the capture point's own felt vector.
       if (this.turnFirstMode === 'on') {
@@ -4666,6 +4721,8 @@ export class AttachedRider {
       // Step 3.8g (the `edgeReadout` knob, probes only): the key ahead logged at every horizon, before any edge; reads only.
       if (WOBBLE.edgeReadout > 0) this.aheadRead(leanIn, twistIn);
       if (this.edgeLevels) leanIn = this.edgeLean(leanIn, twistIn);
+      // Step 3.8p (`boardFirst`): inside the reversal's window, the hips' (and the feet's) commands held the new way.
+      if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -4713,6 +4770,90 @@ export class AttachedRider {
    * today's own ask where that is larger, and the total twist asked within TWIST_BODY_RANGE; a part that is 0 adds
    * nothing and clamps nothing.
    */
+  /**
+   * **Step 3.8p: the reversal's trigger** (`boardFirst`), on each substep before the lean asked moves. The stick past its
+   * deadband on the side opposite to the last side it was past, within BOARD_FIRST_CROSS of leaving that side and with
+   * Snap not held, opens the window on the new side (and, with `'pace'`, doubles the lean's pace). The window and the
+   * pace shut once the stick leaves the new side; Snap shuts the window.
+   */
+  private boardFirstStick(h: number): void {
+    const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
+    const p = this.boardFirstProbe;
+    if (this.bfSide !== 0 && side !== this.bfSide) {
+      if (this.bfTicks >= 0) p.end = 3;
+      this.bfTicks = -1;
+      this.bfPace = false;
+      this.bfSide = 0;
+    }
+    if (this.snapping > 0 && this.bfTicks >= 0) { this.bfTicks = -1; p.end = 4; }
+    if (side === 0) {
+      this.bfSinceOut += h;
+      return;
+    }
+    if (this.bfLastSide === -side && this.bfSinceOut <= BOARD_FIRST_CROSS && this.snapping <= 0) {
+      this.bfSide = side;
+      this.bfTicks = 0;
+      this.bfPace = this.boardFirst === 'pace';
+      p.n += 1;
+    }
+    this.bfLastSide = side;
+    this.bfSinceOut = 0;
+  }
+
+  /**
+   * **Step 3.8p: one control tick of the board-first window** (`boardFirst`). Keeps the board's yaw rate (`turn`, rad/s
+   * about the up axis, + toward the board's +x) and the body's lean over the deck (rad) as the rider feels them,
+   * BOARD_FIRST_DELAY ticks late. While the window is open it ends on the felt yaw rate the new way, at BOARD_FIRST_CAP,
+   * or not at all; open, the twist's command is held the new way at `twistLimit` (this file's rider signs: the active
+   * torque + yaws the board's nose toward +x, and the controller's command is its negative), and under `'feet'` and
+   * `'pace'` the ankle's rest is held at `range` toward the old side while the felt lean over the deck the old way is under
+   * `range`. Shut, the controller's held commands are NaN and it runs its own loop.
+   */
+  private boardFirstTick(turn: number, roll: number, range: number, twistLimit: number): void {
+    const p = this.boardFirstProbe;
+    this.bfYaw.push(turn);
+    this.bfAnkle.push(this.bank.angle - roll);
+    if (this.bfYaw.length > BOARD_FIRST_DELAY + 1) { this.bfYaw.shift(); this.bfAnkle.shift(); }
+    const feltYaw = this.bfYaw[0];
+    const feltAnkle = this.bfAnkle[0];
+    const held = this.predictor.held;
+    let feet = false;
+    if (this.bfTicks >= 0) {
+      const s = this.bfSide;
+      if (this.bfTicks > 0 && s * feltYaw > 0) { this.bfTicks = -1; p.end = 1; }
+      else if (this.bfTicks * CONTROL_STEP >= BOARD_FIRST_CAP - 1e-9) { this.bfTicks = -1; p.end = 2; }
+      if (this.bfTicks >= 0) {
+        held[1] = -s * twistLimit;
+        // The guard: the feet drive only while the body's lean over the deck the old way, as the rider feels it, is under
+        // the ankle's rest range (past it the ankle's rest could not bring the body back over the feet).
+        feet = this.boardFirst !== 'hips' && -s * feltAnkle < range;
+        held[0] = feet ? s * range : Number.NaN;
+        this.bfTicks += 1;
+      }
+    }
+    if (this.bfTicks < 0) { held[0] = Number.NaN; held[1] = Number.NaN; }
+    p.on = this.bfTicks >= 0 ? 1 : 0;
+    p.ft = feet ? 1 : 0;
+    p.tk = this.bfTicks;
+    p.sd = this.bfSide;
+    p.fy = this.bfSide * feltYaw;
+    p.fa = -this.bfSide * feltAnkle;
+  }
+
+  /** Step 3.8p: the reversal and its senses forgotten (a fall, a landing); `end` the probe's reason if a window was open. */
+  private boardFirstReset(end: number): void {
+    if (this.bfTicks >= 0) this.boardFirstProbe.end = end;
+    this.bfLastSide = 0;
+    this.bfSinceOut = 0;
+    this.bfSide = 0;
+    this.bfTicks = -1;
+    this.bfPace = false;
+    this.bfYaw.length = 0;
+    this.bfAnkle.length = 0;
+    const p = this.boardFirstProbe;
+    p.on = 0; p.ft = 0; p.pc = 0; p.tk = -1;
+  }
+
   private flowRelease(): void {
     const inside = Math.abs(this.steer) <= STEER_DEADBAND;
     if (this.flowOwned && this.plannedTurn && this.plannedTurn.ticks >= 0 && this.plannedTurn.ticks * CONTROL_STEP >= PLAN_SPAN && inside) {
@@ -5082,6 +5223,8 @@ export class AttachedRider {
     this.pitchRateSense = 0;
     this.twistAsked = 0;
     this.leanAsked = 0;
+    // Step 3.8p: the reversal forgotten (the controller's held commands are cleared by its own reset).
+    if (this.boardFirst) this.boardFirstReset(5);
     this.metresExtra = 0;
     this.metresStickAsk = 0;
     this.metresStickWant = 0;

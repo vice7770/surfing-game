@@ -1,0 +1,9 @@
+# 3.8p: the standard benches with boardFirst=pace (every part of the design): 3.8l's b1 and b2 scripts on Canyon Big, and m8
+# (Canyon B Medium, his way, hold 8), seeds 1-3; read against 3.8l's braced rows (rule 9 by identity). Folders runs/std/<bench>/pace/.
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+std|b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6|1|big|none:left,none:right,compress:left,compress:right,crouch:left,crouch:right,none:straight,compress:straight,crouch:straight,twin|||
+std|b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6|2|big|none:left,none:right,compress:left,compress:right,crouch:left,crouch:right,none:straight,compress:straight,crouch:straight,twin|||
+std|b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6|3|big|none:left,none:right,compress:left,compress:right,crouch:left,crouch:right,none:straight,compress:straight,crouch:straight,twin|||
+std|m8/pace=&boardFirst=pace@1,8|1|medium|hisway,twin|||
+std|m8/pace=&boardFirst=pace@1,8|2|medium|hisway,twin|||
+std|m8/pace=&boardFirst=pace@1,8|3|medium|hisway,twin|||

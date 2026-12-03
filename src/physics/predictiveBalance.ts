@@ -2028,6 +2028,13 @@ export class PredictiveController {
    */
   readonly planned = [0, 0];
   /**
+   * Step 3.8p (`AttachedRiderOptions.boardFirst`): when finite, the command for the next tick in place of the loop's own,
+   * this file's signs, before the clamps, which still bind (`held[0]` the ankle's rest, rad; `held[1]` the twist's torque,
+   * N·m); the filter and the predictor are fed the command sent, as always. Set by `AttachedRider` only inside the
+   * board-first window at a reversal; NaN otherwise, and then `tick` reads nothing here.
+   */
+  readonly held = [Number.NaN, Number.NaN];
+  /**
    * Step 3.8g (`ahead`, read-only): when set (by `AttachedRider` only with `?rollEdge=ahead` or the `edgeReadout` knob),
    * each tick keeps a copy of the one-step model and the gains it used (Φ, Γ, K) and the clamps it applied, so `ahead` can
    * run the balance's own loop forward from `predicted`. False by default, and then `tick` copies nothing.
@@ -2079,6 +2086,7 @@ export class PredictiveController {
     this.feltSensed = 0;
     this.freeOn = false;
     this.planned[0] = 0; this.planned[1] = 0;
+    this.held[0] = Number.NaN; this.held[1] = Number.NaN;
   }
 
   /** The nearest designs blended at a speed, depth and rail (clamped to the table): step 3.2f makes it eight. */
@@ -2345,6 +2353,10 @@ export class PredictiveController {
     // unless a probe's plan runs, and then nothing is added, bit for bit.
     if (this.planned[0] !== 0) u[0] += this.planned[0];
     if (this.planned[1] !== 0) u[1] += this.planned[1];
+    // Step 3.8p (`boardFirst`): inside its window, the command held in place of the loop's, before the clamps. NaN
+    // otherwise, and then nothing is read here, bit for bit.
+    if (!Number.isNaN(this.held[0])) u[0] = this.held[0];
+    if (!Number.isNaN(this.held[1])) u[1] = this.held[1];
     this.raw[0] = u[0]; this.raw[1] = u[1];
     const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     u[0] = Math.max(least, Math.min(most, u[0]));
