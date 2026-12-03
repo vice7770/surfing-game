@@ -14,6 +14,18 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 00:33 UTC (the surfer track): he went to bed; the night's surfer work.**
+  - **His words** (relayed verbatim, about 00:35 UTC): "you can start the work again, Im going to bed. Do you have enough work for
+    the night?"
+  - **Running tonight:**
+    - 3.8n, the dip into each turn (rule 13);
+    - 3.8o, the reverse turn, measured;
+    - a Sonnet reader collecting real surfers' direction-change timings from the footage reads on file
+      (`<scratch>/38o-ref/direction-changes.md`).
+  - **The machine:** with his game off, the cap is 8 game processes machine-wide, at most 4 each for 3.8n and 3.8o.
+  - **Overnight, under rule 8:** each round is reviewed with my own readers. Then the follow-up the evidence supports: a fix round
+    if 3.8o finds one clear cause, otherwise the combination of the dip, the grip and the lean after the release.
+  - **The morning note** goes here, plain, with anything he should ride or decide.
 - **Status, 2026-12-03, about 00:32 UTC (the surfer track): he is done playing; 3.8n resumed, 3.8o released.**
   - **His word** (relayed verbatim by the orchestration session): "Yes, I'm done", to "Are you done playing for now?". The
     orchestration session stopped its servers on 5192 and 5193. No game server runs now.
