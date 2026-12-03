@@ -6,7 +6,8 @@ Labels: **M** measured (a row, a run, a test), **I** inferred.*
 
 **The answer, in seven lines** (rule 9 is judged on b1, the 1 s turn; everything paired with braced on the same rides).
 - **No design passes rule 9.** D1 (3.8d's let-go, ported) meets lines 1 and 2 and misses line 3 by one ride; D2 and D3 (the
-  clip's sink) meet line 1 and miss lines 2 and 3 (§3, §7). FULL-REPORT LINE.
+  clip's sink) meet line 1 and miss lines 2 and 3 (§3, §7). Line 4 is met by both full reports run (D1, D2), and the switch off
+  leaves the game as it was (the quick report 26 of 26, the full 227 of 227, the Canyon bytes; §8).
 - **The sink is steadier and slower.** Compress falls 7 times of 36 against 9, but turns 7.0° less by tS 2.5 (D2, 21 pairs,
   17 down). Standing tall sinking to Compress's depth falls 11 times against 13 and turns 3.8° less (**M**).
 - **Why (M):** the dip turns the board in a little sooner (+3.2° in tS 1.4–1.7, 24 of 26 rides up), then the tuck cannot
@@ -208,11 +209,39 @@ time including the 31-minute pause, 3 jobs):
     4.28, `tw-ride:compress:right` 2.62 against 4.82): the course at tS 2.0 is from 1° ahead to 19° behind, and the board turns
     late (the same chain); the falls come 0.4–2.2 s sooner.
 
-(D1 and the switch-off full report: PENDING)
+**D1 (`on`)** (`out/report-full-D1.md`, `out/full-D1-lines.out`, `out/full-D1-regs.out`; 00:57–03:01 UTC, 123 min, 1 job,
+beside 3.8o's runs; after the pause):
+
+| group | balance falls (D1 / baseline) | wave | whitewater | lasting |
+| --- | --- | --- | --- | --- |
+| big | 48 / 52 | 54 / 54 | 4 / 3 | 56 / 53 |
+| med | 16 / 16 | 14 / 14 | 3 / 3 | 6 / 6 |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+- **Line 4 met; line 3 missed by one ride** (`big:s3:w3:compress:right`, whitewater at 1.50: 3.8d's ride). Four Compress rides
+  falling in the baseline last with D1. D1 changes only Compress (every tall, Crouch, Snap and `hisway` ride is the baseline's:
+  187 of 227 ride lines identical in every field, the 40 others all Compress).
+- **The regressions, all explained** (15 report lines on 14 rides): **twelve lowest reserves lower on Compress rides that still
+  last** (by 0.10–0.25), every one at tS 1.07–1.90, inside D1's stance change (the let-go at the onset, the drop caught at about
+  1.75–1.9 s); the lost ride (its reserve reaches 0 at 1.47, in the stance change, and the foam takes it at 1.50); and two test-wave
+  Compress turns that fall 1.2 and 1.3 s sooner (`tw-catch:compress:right` 3.08 against 4.28, `tw-ride:compress:right` 3.48
+  against 4.82), their reserve at 0 from 2.28 and 3.45 s. Four Big Compress wave falls also come sooner (the report's "other
+  changes": `s2:w12` and `s2:w16`).
+- **So D1 by rule 9:** lines 1 (5 ≤ 9), 2 (+2.00) and 4 met, line 3 missed by one ride; and it brings his way's falls sooner
+  (§6). As 3.8d found, it is not offered.
 
 ## 8. Controls
 
-(PENDING: the quick and full reports with the switch off)
+- **The switch off, the full report** (`out/report-full-off.md`, `out/full-off-lines.out`; 23:47–02:24 UTC, 1 job, the
+  31-minute pause inside): 227 of 227 ride lines identical in every field to the braced baseline, 0 regressions, every group
+  equal. **A slip of mine:** I edited `tools/controls.sh` (the coordinator's surfer-track cap) while this run's `zsh` was still
+  reading it; at its end the shell read the shifted file and started the same full report a second time at 02:24 into the same
+  folder. I stopped it at 03:02. The first run's `rides.jsonl` and `report.md` (both written 02:24) are the record; the second
+  run had rewritten `big_s1.jsonl` and `big_s2.jsonl` with the same build and truncated `big_s3.jsonl`, so I reran `big:s3` alone
+  into `<scratch>/38n/full-off-s3/` to restore its raw rows (CHECK-S3).
+- **The switch off, the quick report** (`out/report-quick-off.md`, `out/quick-off-lines.out`; 23:28–23:41 UTC): 26 of 26 ride
+  lines identical in every field, 0 regressions.
 
 | control | result |
 | --- | --- |
@@ -281,7 +310,7 @@ time including the 31-minute pause, 3 jobs):
 
 ## 13. What is not done
 
-- The full reports for D3 (it misses line 2 on b1, so it is not required by the brief). FULL-REPORT NOTE.
+- The full report for D3 (it misses line 2 on b1, so the brief does not require it).
 - No speed-gated variant (the registration's named follow-up): the sink's sooner falls on his way come at 3–6 m/s, above any
   gate that would leave the Big turns untouched, so a gate would not have fixed them (**I**).
 - No timing sweep of `TURN_DIP_LOW` or `TURN_DIP_RETURN` (one design each, as registered).

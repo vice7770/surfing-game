@@ -1,0 +1,10 @@
+== against baseline-full: 227 rides in the run, 227 in the reference, 227 in both
+  line 3 (lasting in the reference, falling in the run): 0
+  the other way (falling in the reference, lasting in the run): 0: 
+  line 4, balance falls by group (run / reference), and every cause:
+    big      : balance  52 /  52 ok   | wave 54 / 54 | whitewater 3 / 3 | lasting 53 / 53
+    med      : balance  16 /  16 ok   | wave 14 / 14 | whitewater 3 / 3 | lasting 6 / 6
+    tw-catch : balance  11 /  11 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 2 / 2
+    tw-ride  : balance  13 /  13 ok   | wave 0 / 0 | whitewater 0 / 0 | lasting 0 / 0
+  regression lines (the report's rule): 0 rides; lasting-then-falling 0, balance 0.25 s sooner 0, lowest reserve 0.10 lower 0
+  ride lines identical in every field: 227 of 227
