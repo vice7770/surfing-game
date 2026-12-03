@@ -8165,3 +8165,41 @@ and 13:34, not 13:36 and 13:37.
 - The pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8v reviewed: the quick lean-in nearly passes on the braced legs, fails on the dry legs; its cost is after the release
+
+**3.8v reviewed** (`claude/quick-lean` `5707a9d3`; my review is README §16, `1c0c0691`). No arm passes.
+
+**My readers** are in `<scratch>/38v-review/`.
+- **`spot.py`** reproduces the seed-1 controls, each with 0 differing rows: PRd = Pd, Rd = Ad, P = U3/A0 by composition, and
+  Ad = 3.8u's A0d.
+- **`r38v_b1.py`** reproduces Pd's b1 read. With the dry legs:
+  - Compress falls 10 against 8, and the two w6 left turns are lost;
+  - +2.82° (22 pairs, 22 up).
+- **`r38v_h.py`** reads P on held-out seeds 4–5. The labels agree with the probe's own summaries on 261 of 261 rides per folder.
+  - b1: +3.45° (9 of 10 up), Compress falls 2 → 3, one lasting ride lost (`s4:w3:compress:left`);
+  - b2: +3.33°, 11 → 11, none lost.
+- **`full38v.py`** reads P's full report:
+  - Big 50 against 52, and the other groups equal, so line 4 is met;
+  - the 34 rides that differ are all Compress, and all 42 Compress rides equal 3.8u's full-U3;
+  - 3 Compress falls come sooner.
+- **Not re-read by me:** the reversal bench, his way reversed, m8 for Pd, and the class of U3's sooner falls.
+
+**What it shows:**
+- **P,** the braced legs with `?entryPace=pace-compress`, comes nearest. It meets lines 1, 2 and 4, and misses line 3 on held-out b1
+  by one ride whose base reserve was already 0.06. Rule 5, his way on Medium, is his call. It is offered to him for feel.
+- **The dry legs flip the entry pace's result,** one ride each way.
+- **On the dry legs the pair does not add up on the 1 s reversal:** one more fall and one ride lost against Rd.
+- **The sooner Medium falls start after the release** (the builder's registered rule). The body is not ahead of its pull. The board
+  has turned 2–7° further by the release, then swings back harder.
+- [I] This is the same exit failure as every faster turn so far.
+
+**The incident:** from 14:21 to 14:41 UTC the queue ran the dropped dry held-out jobs, because it read "skip:" as "go". Their rows
+are unread and were moved aside, not deleted. The gate is fixed.
+
+**Living docs:**
+- How the Surfer Moves version 48 (`3c144f43`, published);
+- the pickup;
+- a 5193 launch entry, `breakline-quick-lean-5193`, which carries every ride on his list.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
