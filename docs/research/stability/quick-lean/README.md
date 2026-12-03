@@ -5,7 +5,7 @@ Brief: `BRIEF.md` (`8e5e0942`). Build: `02611e6c`. Registration: `REGISTRATION.m
 before any Canyon row. The coordinator's ruling (§9 of it) pushed at 13:34 UTC (`798a4ae6`, `09926bf7`) before any of its
 rows. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** STATUS_LINE
+> **Status:** done, 15:41 UTC. Measured. No arm passes. Pd (the dry legs) fails rule 9 on b1. P (the braced legs) meets the bench lines on seeds 1–3 and its full report's groups, but loses one lasting ride on the held-out seeds (line 3). PRd fails the pair's lines on the 1 s reversal. Nothing is served, and no default changes.
 
 ## 0. The answer
 
@@ -16,7 +16,7 @@ rows. Every claim is marked **[M]** measured or **[I]** inferred.*
 2. **On today's braced legs, the same switch passes the bench lines on the 1 s turn.** [M by composition, and on seed 1 by a
    real run] P (braced + `pace-compress`) is 3.8u's U3 in Compress and A0 elsewhere: 7 falls against 9, +4.28° (23 of 23 up),
    none lost, 2 gained. The dry legs flip the entry pace's result, and on one ride exactly: `big:s3:w6:compress:left`
-   falls with A0 and lasts with P, but lasts with Ad and falls with Pd. HELDOUT_LINE
+   falls with A0 and lasts with P, but lasts with Ad and falls with Pd. On the held-out Big seeds 4–5, P turns +3.45° (b1, 9 of 10 up) and +3.33° (b2), but on b1 it loses one lasting left turn (`s4:w3`, whose base reserve was already 0.06), so line 3 is missed there. Its full report has no group worse (Big 50 balance falls against 52), with 3 report regressions, all Compress falls that come sooner after the release.
 3. **The quick lean-in and the faster reverse turn do not add up on the 1 s reversal.** [M] PRd against Rd (3.8t's
    candidate) on the reversal bench, Compress, b1: the new-way heading at +1.0 s is −0.02° (10 up, 10 down), balance falls
    are 7 against 6, and one lasting ride is lost (`big:s3:w6:compress:rev`). R1–R3 are all missed. On b2 they are all met
@@ -63,7 +63,7 @@ His address with the braced legs, organic Canyon, `PERIODS=12`, the probe `../en
 - His way reversed: 13:48–14:21 UTC.
 - b2: 14:02–14:40 UTC.
 - The byte check: 14:21–14:26 UTC.
-- P's held-out seeds and P's full report: from 14:41 UTC.
+- P's held-out seeds: 14:41–15:00 UTC. P's full report: 14:42–15:40 UTC.
 
 Labels come from the report's own cause rule (`tools/label.sh`). The readers are `tools/bench.py`, `hisway.py`, `lost.py`,
 `sides.py`, `rdesign.py`, `rlost.py`, `hisway_rev.py`, `u3read.py`, `compose_p.py`, `same.py` and `quickcmp.py`, all rerun
@@ -227,7 +227,46 @@ or more sooner):
 
 ## 8. P on held-out seeds, and P's full report (the coordinator's ruling, REGISTRATION.md §9)
 
-P_SECTION
+**Held-out Big seeds 4–5, P against A0, both on the same water** (`out/held-b1-P.out`, `out/held-b2-P.out`,
+`out/held-lost-b1-P.out`) [M]. Labels for seeds 4–5 come from `tools/label_py.py`, which is `ride.py`'s copy of the report's
+cause rule. The report's own job list holds seeds 1–3 only. Checked first: 702 of 702 rides on seeds 1–3 are labelled as the
+report labels them (`out/label-h.out`).
+
+| bench | tall | Compress (of 14 stood) | Crouch | Compress H by tS 2.5 | lost / gained | lines 1 2 3 (4 on the bench) |
+| --- | --- | --- | --- | --- | --- | --- |
+| b1 | = | 2 → 3 | = | +3.45° (10; 9/1) | 1 / 0 | ✓ (≤ 3) ✓ ✗ (✗) |
+| b2 | = | 11 → 11 | = | +3.33° (10; 9/1) | 0 / 0 | ✗ (base 11) ✓ ✓ (✓) |
+
+- The lost ride is `big:s4:w3:compress:left`. It lasts with A0, whose lowest reserve was already 0.06 at tS 1.93, and falls with
+  P at 2.68 s. With P it is flat at the release (rail −0.2° against 20.6° at tS 2.0). It then rolls hard onto its rail (56.8°
+  against 27.2° at tS 2.25), with a moment of 72 against 32 N·m.
+- The lean on seeds 4–5 is the same as on seeds 1–3: +4.2° at +0.25 s and +5.5° at +0.5 s (8.6 → 15.2). The wrong way is
+  −14.6 → −24.4 deg/s.
+- Controls: P = A0 before tS 1.0 (18,900 rows on each bench) and off Compress (64,099 and 64,620 rows).
+
+**P's full stability report against the braced baseline** (`out/full-P-against-baseline.out`, `out/full-P-cmp.out`;
+14:42–15:40 UTC, `--jobs 2`) [M]:
+
+| group | balance falls (P / baseline) | lasted 5 s |
+| --- | --- | --- |
+| tw-catch | 11 / 11 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 |
+| med | 16 / 16 | 6 / 6 |
+| big | 50 / 52 | 55 / 53 |
+
+- **Line 4 is met:** no group has more balance falls.
+- **193 of 227 rides are identical to the baseline** on every field. The 34 that differ are all Compress rides, and each of
+  the 42 Compress rides is identical to 3.8u's full report for U3 (`<scratch>/38u/full-U3`) on every field. So the report is
+  U3's in Compress and today's elsewhere, as the composition says.
+- **Regressions: 3.** Each is a Compress balance fall that comes sooner, and each comes after the release:
+  - `big:s2:w10:compress:left`: 3.77 → 3.02 s. This is the b1 bench ride above.
+  - `tw-catch:compress:right`: 4.28 → 3.88 s. The stick is released at 2.0 s, and the fall comes 1.9 s later.
+  - `tw-ride:compress:right`: 4.82 → 4.03 s. The fall comes 2.0 s after the release.
+  - [I] These are the same path as the sooner Medium falls in §7.
+- **Improvements: 5**, among them two lasting rides gained: `big:s3:w6:compress:left` and `big:s3:w13:compress:right`.
+- [I] By rule 9, P meets lines 1, 2 and 4 on seeds 1–3, line 4 on the report, and lines 1–2 on the held-out seeds. It misses
+  line 3 there by one ride. Rule 5 is its own: on m8, P is U3 (his way is Compress), with 5 sooner balance falls at 3 m/s or
+  more (3.8u).
 
 ## 9. Controls
 
@@ -262,7 +301,7 @@ P_SECTION
   further after a second and a half.
 - With the dry legs it falls more: 10 falls in 36 Compress turns instead of 8, and two left turns that used to last now fall.
   So it does not pass your rule.
-- With the legs you ride today (braced), the same switch did better: 7 falls instead of 9, nothing lost. HELDOUT_PLAIN
+- With the legs you ride today (braced), the same switch did better: 7 falls instead of 9, nothing lost. On new waves it turned further again, but one left turn that used to last now falls.
 - Together with the faster reverse turn, the quick lean-in takes back a little of what the reverse turn gained on the short
   reverse. On the long reverse it is the same.
 - On your own way of riding, a few falls come sooner, all after you let go of the turn, not as you start it.
@@ -272,9 +311,10 @@ P_SECTION
 
 1. **The switches list:** the `?entryPace` item already names `=pace-compress` (3.8v). Add: "With the dry legs it turns
    Compress about 3° further but falls more (10 against 8 of 36 on the 1 s turn, two left turns lost). With the braced legs
-   it is 3.8u's pace-only result in Compress (7 against 9, none lost)." PAGE_HELDOUT
-2. **The 3.8u item (line 1054):** replace "With today's braced legs it is being checked on new waves" with the held-out
-   result (§8).
+   it is 3.8u's pace-only result in Compress (7 against 9, none lost)." On new waves (Big seeds 4–5) P turns +3.3–3.5° further and loses one left turn on the 1 s turn; its full report has 3 regressions, all Compress falls after the release.
+2. **The 3.8u item (line 1054):** replace "With today's braced legs it is being checked on new waves" with "With the braced
+   legs it turns about 3.4° further on new waves too, but one left turn of 14 that lasted now falls; its full report has no
+   group worse and 3 Compress falls that come sooner after you let go."
 3. **The reverse turn (3.8t's item, line 1045):** add "3.8v: with the quick lean-in on as well, the short reverse loses
    what the lean-in costs (one ride more falls of 36, the reverse's extra turn unchanged); the long reverse is unchanged."
 4. **`prepareBank()` (the lean's pace):** add one sentence: "3.8v: the sooner falls the doubled entry pace brings on his
@@ -292,7 +332,8 @@ P_SECTION
 - **Rule 5.** His way's sooner falls after the release (2 at ≥ 3 m/s on m8; 3–7 per read on his way reversed) are his to
   read, with "Physics decides" for those below 3 m/s.
 - **Whether to ride PRd.** It fails the pair's lines on the short reverse. Rd alone remains the reverse-turn candidate.
-  P (braced) is the entry candidate if the held-out seeds and the full report hold (§8).
+  P (braced) is the best entry so far. It holds the turn on new waves and its report has no group worse, but it loses one
+  lasting left turn on the held-out seeds, and its sooner falls after the release are his to read under rule 5 (§8).
 
 ## 14. What is not done
 
@@ -300,7 +341,7 @@ P_SECTION
 - PRd's full report (dropped by the coordinator's ruling).
 - Pd's full report (not registered as run; PRd = Pd wherever there is no reversal).
 - The cause of the dry legs' flip on `w6` left turns is not measured; there is no ledger of the board's roll by source.
-- NOT_DONE_EXTRA
+- The two test-wave regressions of P's full report (`tw-catch|tw-ride:compress:right`) are read only by their timing (falls about 1.9 s after the release); no ledger was read.
 
 ## 15. Where everything is
 

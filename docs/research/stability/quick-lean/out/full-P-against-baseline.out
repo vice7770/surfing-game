@@ -1,0 +1,25 @@
+## Against the baseline (full, build `&cueLater=on&plantFloor=6&legTwist=braced`, 2026-12-02T10:50:35.084Z)
+
+**This run's build is `&cueLater=on&plantFloor=6&legTwist=braced&entryPace=pace-compress`, not the baseline's.**
+
+| group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| med | 16 / 16 | 14 / 14 | 3 / 3 | 6 / 6 |
+| big | 50 / 52 | 54 / 54 | 3 / 3 | 55 / 53 |
+
+**Regressions: 3.**
+- FAIL big:s2:w10:compress:left: falls sooner, +3.02 s against +3.77 s (balance)
+- FAIL tw-catch:compress:right: falls sooner, +3.88 s against +4.28 s (balance)
+- FAIL tw-ride:compress:right: falls sooner, +4.03 s against +4.82 s (balance)
+
+**Improvements: 5** (not written into the baseline without `--update-baseline`).
+- big:s3:w6:compress:left: lowest reserve 0.395, baseline 0.000
+- big:s3:w6:compress:left: fell at +2.55 s in the baseline, now lasts 5 s
+- big:s3:w13:compress:right: lowest reserve 0.302, baseline 0.000
+- big:s3:w13:compress:right: fell at +4.57 s in the baseline, now lasts 5 s
+- tw-ride:compress:left: falls later, +2.18 s against +1.62 s
+
+**Other changes: 1.**
+- big:s2:w12:compress:left: falls sooner, +1.95 s against +2.40 s
