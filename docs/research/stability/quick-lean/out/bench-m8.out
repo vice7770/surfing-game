@@ -1,0 +1,48 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/read/m8 (med, seeds [1, 2, 3]) REL 2.0; base Ad; arms Pd; labelled rides Ad 39, Pd 39
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  Ad    : hisway 0/14 (= 14); 10; 2; 0 of 26 | straight: balance 7, lasting 0 of 13
+  Pd    : hisway 0/15 (= 15); 10; 1; 0 of 26 | straight: balance 7, lasting 0 of 13
+
+-- Pd against Ad
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (19):
+    med:s1:w10:hisway:left: Ad balance 5.20 / Pd balance 5.42
+    med:s1:w10:hisway:right: Ad balance 5.28 / Pd balance 5.25
+    med:s1:w6:hisway:left: Ad balance 3.60 / Pd balance 3.72
+    med:s1:w6:hisway:right: Ad balance 3.72 / Pd balance 3.50
+    med:s2:w11:hisway:left: Ad balance 4.08 / Pd balance 4.03
+    med:s2:w11:hisway:right: Ad balance 4.45 / Pd balance 4.22
+    med:s2:w1:hisway:left: Ad wave 3.58 / Pd wave 3.63
+    med:s2:w1:hisway:right: Ad wave 3.72 / Pd wave 3.67
+    med:s2:w2:hisway:left: Ad balance 4.70 / Pd balance 4.63
+    med:s2:w2:hisway:right: Ad balance 4.87 / Pd balance 4.65
+    med:s2:w5:hisway:left: Ad whitewater 2.23 / Pd balance 2.13
+    med:s2:w5:hisway:right: Ad whitewater 2.35 / Pd whitewater 2.25
+    med:s2:w6:hisway:left: Ad balance 5.50 / Pd balance 4.87
+    med:s3:w12:hisway:left: Ad balance 6.52 / Pd balance 5.60
+    med:s3:w12:hisway:right: Ad balance 5.45 / Pd balance 6.30
+    med:s3:w5:hisway:left: Ad wave 3.58 / Pd wave 3.68
+    med:s3:w5:hisway:right: Ad wave 3.63 / Pd wave 3.85
+    med:s3:w6:hisway:left: Ad balance 5.20 / Pd balance 2.12
+    med:s3:w6:hisway:right: Ad balance 5.55 / Pd balance 4.98
+  hisway: 26 steer rides; the switch acted on 20; o rows equal to the base's on 0
+    H by tS 2.00 +3.39 (n 20, up 17, down 3, mean +3.05) deg
+    H by tS 2.50 +3.16 (n 17, up 16, down 1, mean +5.68) deg
+    H by tS 3.00 +2.38 (n 17, up 13, down 4, mean +3.95) deg
+    the run-on H(REL+0.5)-H(REL) -0.49 (n 17, up 8, down 9, mean +2.41) deg
+    +0.25 s: bank +3.45 (n 20, up 20, down 0, mean +3.15) deg [3.6 -> 6.9]; rail +1.58 (n 20, up 20, down 0, mean +1.56) deg [1.5 -> 3.3]; depth +0.00 (n 20, up 1, down 0, mean +0.00) m
+    +0.50 s: bank +5.05 (n 20, up 20, down 0, mean +4.77) deg [9.7 -> 15.4]; rail +5.84 (n 20, up 18, down 2, mean +5.15) deg [8.2 -> 13.8]; depth +0.00 (n 20, up 13, down 0, mean +0.00) m
+    +1.00 s: bank +2.17 (n 20, up 14, down 6, mean +3.99) deg [16.8 -> 17.9]; rail +1.59 (n 20, up 12, down 8, mean +2.72) deg [12.9 -> 15.8]; depth +0.00 (n 20, up 19, down 0, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +5.07 (n 20, up 18, down 2, mean +4.95) deg [18.5 -> 22.7]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +3.56 (n 20, up 15, down 5, mean +4.00) deg [17.3 -> 21.2]
+    the steer's peak (tS 1.0-REL): peak rail +3.66 (n 20, up 18, down 2, mean +5.00) deg [18.5 -> 22.6]
+    ask at tS 1.10 +8.02 (n 20, up 20, down 0, mean +8.37) deg
+    ask at tS 1.25 +16.19 (n 20, up 20, down 0, mean +13.84) deg
+    ask at tS 1.50 +3.59 (n 20, up 15, down 5, mean +4.41) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -10.35 (n 20, up 0, down 20, mean -10.89) deg/s [base -16.23 -> -25.72]; least H -1.67 (n 20, up 0, down 20, mean -1.58) deg [base -2.154 -> -3.732]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.217 s median (base 0.000)
+
+Rule 9 on this bench against Ad (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  Pd    : line 1 15 of 26 (base 14) MISSED; line 2 H by tS 2.5 +3.16 (n 17, up 16, down 1, mean +5.68) met; line 3 0 lost met; line 4 (bench) hisway 14 -> 15 MISSED

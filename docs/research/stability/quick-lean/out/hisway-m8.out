@@ -1,0 +1,14 @@
+Ad     steered: 26 stood; balance 14, wave 10, whitewater 2; balance by 5 s 7
+Pd     steered: 26 stood; balance 15, wave 10, whitewater 1; balance by 5 s 11
+PRd    steered: 26 stood; balance 15, wave 10, whitewater 1; balance by 5 s 11
+
+-- Pd against Ad: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 2 (rule 5 MISSED); sooner below 3 m/s: 2; later: 1; H by tS 2.5 median +3.16 (n 17, up 16)
+    med:s2:w6:hisway:left balance 5.50 -> balance 4.87 (vS 0.25 s before 3.231; base 0.57)
+    med:s3:w6:hisway:left balance 5.20 -> balance 2.12 (vS 0.25 s before 7.366; base 3.324)
+    (crawl) med:s3:w12:hisway:left balance 6.52 -> balance 5.60 (vS 0.25 s before 2.247; base 0.08)
+    (crawl) med:s3:w6:hisway:right balance 5.55 -> balance 4.98 (vS 0.25 s before 2.737; base 0.699)
+-- PRd against Ad: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 2 (rule 5 MISSED); sooner below 3 m/s: 2; later: 1; H by tS 2.5 median +3.16 (n 17, up 16)
+    med:s2:w6:hisway:left balance 5.50 -> balance 4.87 (vS 0.25 s before 3.231; base 0.57)
+    med:s3:w6:hisway:left balance 5.20 -> balance 2.12 (vS 0.25 s before 7.366; base 3.324)
+    (crawl) med:s3:w12:hisway:left balance 6.52 -> balance 5.60 (vS 0.25 s before 2.247; base 0.08)
+    (crawl) med:s3:w6:hisway:right balance 5.55 -> balance 4.98 (vS 0.25 s before 2.737; base 0.699)

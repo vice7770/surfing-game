@@ -1,6 +1,6 @@
 #!/bin/zsh
 # 3.8v: every reader of the round, from the raw rows, into <scratch>/38v/out/ (README). usage: zsh read_all.sh [part ...]
-# parts: ctl-b1 b1 ctl-m8 m8 ctl-r r ctl-w w ctl-b2 b2 ctl-h h quick
+# parts: ctl-b1 b1 ctl-m8 m8 ctl-r r ctl-w w ctl-b2 b2 h quick full
 # The read folders (<scratch>/38v/read/<bench>/<arm>) link each arm to its rows: the reused references under ref/ (only after
 # their control, ctl-*, shows them equal) and this round's runs under runs/.
 S=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad
@@ -87,24 +87,17 @@ for part in ${@:-ctl-b1 b1}; do
         python3 -I $T/hisway_rev.py $A/ref/w/$h/Ad $A/runs/w/$h/PRd $tf $g > $O/hwrev-$h-$g-PRd-vs-Ad.out 2>&1
       done
     done ;;
-  ctl-h)
-    {
-      for b in b1 b2; do print "== PRd h/$b = Pd, seeds 4-5"; SEEDS=4,5 python3 -I $T/same.py $A/runs/h/$b/PRd $A/runs/h/$b/Pd; done
-      for b in b1 b2; do
-        print "== C5: Ad r/$b seed 4 = 3.8s's A0d"; SEEDS=4 python3 -I $T/same.py $A/runs/r/$b/Ad $A/ref/r/$b/Ad
-        print "== C5: Rd r/$b seed 4 = 3.8t's Cd"; SEEDS=4 python3 -I $T/same.py $A/runs/r/$b/Rd $A/ref/r/$b/Rd
-      done
-    } > $O/controls-h.out 2>&1 ;;
-  h)
+  h)  # The coordinator's ruling (REGISTRATION.md §9): P against A0 (braced) on held-out Big seeds 4-5, b1 and b2.
     SEEDS="4 5" zsh $T/label.sh h/b1 h/b2 > $O/label-h.out 2>&1
-    for b in b1 b2; do
-      rel=2.0; [ $b = b2 ] && rel=3.0
-      REL=$rel SEEDS=4,5 python3 -I $T/bench.py $A/runs/h/$b Ad Pd PRd > $O/held-$b.out 2>&1
-    done
-    for b tf in b1 1 b2 2; do
-      SEEDS=4,5 python3 -I $T/rdesign.py $A/ref/r/$b/Rd $A/runs/r/$b/PRd $tf > $O/held-rev-$b-PRd-vs-Rd.out 2>&1
-      SEEDS=4,5 python3 -I $T/rdesign.py $A/ref/r/$b/Ad $A/runs/r/$b/Pd $tf > $O/held-rev-$b-Pd-vs-Ad.out 2>&1
-    done ;;
+    {
+      for b in b1 b2; do print "== C2: P h/$b = A0 before tS 1.0, seeds 4-5"; SEEDS=4,5 python3 -I $T/same.py $A/runs/h/$b/P $A/runs/h/$b/A0 --before 1.0
+        print "== C4: P h/$b = A0 off Compress"; SEEDS=4,5 python3 -I $T/same.py $A/runs/h/$b/P $A/runs/h/$b/A0 --scripts none:left,none:right,none:straight,crouch:left,crouch:right,crouch:straight,compress:straight,twin; done
+    } > $O/controls-h.out 2>&1
+    REL=2.0 SEEDS=4,5 python3 -I $T/bench.py $A/runs/h/b1 A0 P > $O/held-b1-P.out 2>&1
+    REL=3.0 SEEDS=4,5 python3 -I $T/bench.py $A/runs/h/b2 A0 P > $O/held-b2-P.out 2>&1 ;;
+  full)
+    cd $W && python3 -I $T/quickcmp.py $A/full-P docs/research/stability/baseline-full.json > $O/full-P-cmp.out 2>&1
+    sed -n '/## Against the baseline/,$p' $A/full-P/report.md > $O/full-P-against-baseline.out 2>&1 ;;
   quick)
     cd $W && python3 -I $T/quickcmp.py $A/rep/quick-off docs/research/stability/baseline-quick.json > $O/quick-cmp.out 2>&1 ;;
   esac

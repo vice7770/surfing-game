@@ -1,0 +1,36 @@
+== b2 none: PRd against Rd
+== b2 compress: PRd against Rd
+big:s1:w11:compress:rev
+   braced during  balance    fell 4.4667 (t_rev 2.9833; +1.48 s) vS@rev 8.375
+   arm    during  balance    fell 4.7667 (t_rev 2.9833; +1.78 s) vS@rev 8.077
+big:s1:w6:compress:rev
+   braced during  balance    fell 3.25 (t_rev 3; +0.25 s) vS@rev 8.827
+   arm    before  balance    fell 2.9667 (t_rev None; +nan s) vS@rev None
+big:s1:w6:compress:revR
+   braced during  balance    fell 4.2333 (t_rev 3; +1.23 s) vS@rev 8.164
+   arm    during  balance    fell 3.3833 (t_rev 3; +0.38 s) vS@rev 8.27
+big:s2:w12:compress:rev
+   braced before  wave       fell 2.7 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 2.2833 (t_rev None; +nan s) vS@rev None
+big:s2:w16:compress:rev
+   braced during  wave       fell 4.3333 (t_rev 2.9833; +1.35 s) vS@rev 4.737
+   arm    during  wave       fell 3.9333 (t_rev 2.9833; +0.95 s) vS@rev 4.627
+big:s2:w6:compress:rev
+   braced during  balance    fell 4.4667 (t_rev 3; +1.47 s) vS@rev 8.872
+   arm    during  balance    fell 3.3167 (t_rev 3; +0.32 s) vS@rev 8.962
+big:s2:w6:compress:revR
+   braced during  balance    fell 4.1 (t_rev 3; +1.10 s) vS@rev 8.779
+   arm    during  balance    fell 3.4167 (t_rev 3; +0.42 s) vS@rev 8.874
+big:s3:w3:compress:rev
+   braced after   whitewater fell 5.7167 (t_rev 2.9833; +2.73 s) vS@rev 8.677
+   arm    after   whitewater fell 5.4 (t_rev 2.9833; +2.42 s) vS@rev 8.62
+big:s3:w6:compress:rev
+   braced before  balance    fell 2.7 (t_rev None; +nan s) vS@rev None
+   arm    before  balance    fell 2.35 (t_rev None; +nan s) vS@rev None
+big:s3:w7:compress:revR
+   braced during  balance    fell 4.6333 (t_rev 3; +1.63 s) vS@rev 10.452
+   arm    during  balance    fell 4.9167 (t_rev 3; +1.92 s) vS@rev 10.695
+big:s3:w9:compress:rev
+   braced during  balance    fell 4.7667 (t_rev 2.9833; +1.78 s) vS@rev 8.505
+   arm    during  balance    fell 4.4833 (t_rev 2.9833; +1.50 s) vS@rev 8.392
+== b2 crouch: PRd against Rd

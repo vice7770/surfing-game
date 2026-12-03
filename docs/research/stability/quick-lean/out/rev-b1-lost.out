@@ -1,0 +1,12 @@
+== b1 none: PRd against Rd
+== b1 compress: PRd against Rd
+big:s1:w5:compress:revR
+   braced during  balance    fell 2.15 (t_rev 2; +0.15 s) vS@rev 12.15
+   arm    before  balance    fell 1.9833 (t_rev None; +nan s) vS@rev None
+big:s2:w12:compress:rev
+   braced after   wave       fell 3.5333 (t_rev 1.9833; +1.55 s) vS@rev 8.759
+   arm    during  wave       fell 2.3667 (t_rev 1.9833; +0.38 s) vS@rev 8.79
+big:s3:w6:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 7.373
+   arm    during  balance    fell 2.5667 (t_rev 1.9833; +0.58 s) vS@rev 7.356
+== b1 crouch: PRd against Rd
