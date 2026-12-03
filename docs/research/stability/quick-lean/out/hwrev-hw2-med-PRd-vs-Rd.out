@@ -1,0 +1,48 @@
+== w/hw2/PRd against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/ref/w/hw2/Rd, med, seeds (1, 2, 3), TURN_FOR 2.0: 26 rides stood in both (base 26, arm 26)
+  falls (any cause)        base  26  arm  26
+  balance falls            base  14  arm  15
+  falls at vS < 5 m/s      base  17  arm  19
+  lasting                  base   0  arm   0
+  lasting lost 0, gained 0
+  rule 5: low-speed falls the arm has that the base has not (or 0.25 s+ sooner): 7
+  balance falls 0.25 s or more sooner than the base (or where the base does not fall): 3
+    med:s1:w10:hisway:revR [new-low,sooner]: base balance 4.67 (+1.68 s from t_rev), vS 4.156 | arm balance 4.38 (+1.40 s from t_rev), vS 4.106
+    med:s1:w6:hisway:revR [new-low]: base balance 3.13 (+0.13 s from t_rev), vS 5.744 | arm balance 3.15 (+0.15 s from t_rev), vS 4.82
+    med:s2:w11:hisway:rev [new-low]: base balance 3.28 (+0.30 s from t_rev), vS 5.287 | arm balance 3.38 (+0.40 s from t_rev), vS 3.817
+    med:s2:w11:hisway:revR [new-low]: base balance 3.28 (+0.30 s from t_rev), vS 6.82 | arm balance 3.52 (+0.53 s from t_rev), vS 2.979
+    med:s2:w5:hisway:rev [new-low]: base whitewater 2.25 (no reversal), vS 5.428 | arm balance 2.13 (no reversal), vS 3.177
+    med:s2:w6:hisway:rev [sooner]: base balance 4.25 (+1.25 s from t_rev), vS -0.339 | arm balance 3.63 (+0.63 s from t_rev), vS 5.573
+    med:s3:w5:hisway:rev [new-low]: base wave 3.08 (+0.08 s from t_rev), vS 5.215 | arm wave 3.33 (+0.33 s from t_rev), vS 3.314
+    med:s3:w6:hisway:rev [sooner]: base balance 2.87 (no reversal), vS 6.621 | arm balance 2.12 (no reversal), vS 7.272
+    med:s3:w6:hisway:revR [new-low]: base balance 4.28 (+1.28 s from t_rev), vS 6.899 | arm balance 4.97 (+1.97 s from t_rev), vS 1.232
+  H0.5         paired arm - base median +5.92 (n 10; up 7, down 3); base median -12.62
+  H1.0         paired arm - base median -1.85 (n 7; up 3, down 4); base median +7.35
+  H old extra  paired arm - base median -2.44 (n 17; up 7, down 10); base median -13.89
+  vS at the fall, median: base 4.13 (n 26), arm 3.36 (n 26)
+  every ride (base | arm):
+    med:s1:w10:hisway:rev: balance 5.12 (+2.13 s from t_rev), vS 1.483 | balance 5.12 (+2.13 s from t_rev), vS 2.208
+    med:s1:w10:hisway:revR: balance 4.67 (+1.68 s from t_rev), vS 4.156 | balance 4.38 (+1.40 s from t_rev), vS 4.106
+    med:s1:w6:hisway:rev: balance 3.08 (+0.08 s from t_rev), vS 5.516 | balance 3.18 (+0.18 s from t_rev), vS 5.146
+    med:s1:w6:hisway:revR: balance 3.13 (+0.13 s from t_rev), vS 5.744 | balance 3.15 (+0.15 s from t_rev), vS 4.82
+    med:s1:w8:hisway:rev: wave 0.90 (no reversal), vS 1.775 | wave 0.90 (no reversal), vS 1.775
+    med:s1:w8:hisway:revR: wave 0.90 (no reversal), vS 1.775 | wave 0.90 (no reversal), vS 1.775
+    med:s2:w10:hisway:rev: wave 0.88 (no reversal), vS 0.888 | wave 0.88 (no reversal), vS 0.888
+    med:s2:w10:hisway:revR: wave 0.88 (no reversal), vS 0.888 | wave 0.88 (no reversal), vS 0.888
+    med:s2:w11:hisway:rev: balance 3.28 (+0.30 s from t_rev), vS 5.287 | balance 3.38 (+0.40 s from t_rev), vS 3.817
+    med:s2:w11:hisway:revR: balance 3.28 (+0.30 s from t_rev), vS 6.82 | balance 3.52 (+0.53 s from t_rev), vS 2.979
+    med:s2:w1:hisway:rev: wave 3.23 (+0.23 s from t_rev), vS 4.105 | wave 3.43 (+0.43 s from t_rev), vS 4.332
+    med:s2:w1:hisway:revR: wave 3.70 (+0.70 s from t_rev), vS 1.492 | wave 3.62 (+0.62 s from t_rev), vS 2.845
+    med:s2:w2:hisway:rev: balance 4.37 (+1.37 s from t_rev), vS 3.821 | balance 4.27 (+1.27 s from t_rev), vS 5.606
+    med:s2:w2:hisway:revR: balance 4.00 (+1.00 s from t_rev), vS 1.58 | balance 4.22 (+1.22 s from t_rev), vS 5.934
+    med:s2:w5:hisway:rev: whitewater 2.25 (no reversal), vS 5.428 | balance 2.13 (no reversal), vS 3.177
+    med:s2:w5:hisway:revR: whitewater 2.43 (no reversal), vS 4.687 | whitewater 2.25 (no reversal), vS 2.586
+    med:s2:w6:hisway:rev: balance 4.25 (+1.25 s from t_rev), vS -0.339 | balance 3.63 (+0.63 s from t_rev), vS 5.573
+    med:s2:w6:hisway:revR: balance 4.10 (+1.10 s from t_rev), vS 5.202 | balance 4.22 (+1.22 s from t_rev), vS 5.054
+    med:s3:w12:hisway:rev: balance 4.70 (+1.72 s from t_rev), vS 2.986 | balance 4.60 (+1.62 s from t_rev), vS 3.563
+    med:s3:w12:hisway:revR: balance 4.18 (+1.20 s from t_rev), vS 4.62 | balance 4.17 (+1.18 s from t_rev), vS 5.064
+    med:s3:w5:hisway:rev: wave 3.08 (+0.08 s from t_rev), vS 5.215 | wave 3.33 (+0.33 s from t_rev), vS 3.314
+    med:s3:w5:hisway:revR: wave 3.13 (+0.13 s from t_rev), vS 4.224 | wave 3.28 (+0.28 s from t_rev), vS 3.403
+    med:s3:w6:hisway:rev: balance 2.87 (no reversal), vS 6.621 | balance 2.12 (no reversal), vS 7.272
+    med:s3:w6:hisway:revR: balance 4.28 (+1.28 s from t_rev), vS 6.899 | balance 4.97 (+1.97 s from t_rev), vS 1.232
+    med:s3:w9:hisway:rev: wave 0.80 (no reversal), vS -0.92 | wave 0.80 (no reversal), vS -0.92
+    med:s3:w9:hisway:revR: wave 0.80 (no reversal), vS -0.92 | wave 0.80 (no reversal), vS -0.92

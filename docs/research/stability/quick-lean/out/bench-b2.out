@@ -1,0 +1,98 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v/read/b2 (big, seeds [1, 2, 3]) REL 3.0; base Ad; arms Pd, PRd; labelled rides Ad 162, Pd 162, PRd 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  Ad    : none 10/10 (= 20); 12; 2; 2 of 36 | compress 9/10 (= 19); 12; 0; 5 of 36 | crouch 10/9 (= 19); 12; 0; 5 of 36 | straight: balance 3, lasting 32 of 54
+  Pd    : none 10/10 (= 20); 12; 2; 2 of 36 | compress 10/8 (= 18); 12; 0; 6 of 36 | crouch 10/9 (= 19); 12; 0; 5 of 36 | straight: balance 3, lasting 32 of 54
+  PRd   : none 10/10 (= 20); 12; 2; 2 of 36 | compress 10/8 (= 18); 12; 0; 6 of 36 | crouch 10/9 (= 19); 12; 0; 5 of 36 | straight: balance 3, lasting 32 of 54
+
+-- Pd against Ad
+  lasting rides lost: 0
+  lasting rides gained: 1: big:s3:w9:compress:left (balance 4.72)
+  rides whose fate or fall time differs (20):
+    big:s1:w11:compress:left: Ad balance 5.02 / Pd balance 4.70
+    big:s1:w11:compress:right: Ad balance 4.23 / Pd balance 4.28
+    big:s1:w5:compress:left: Ad balance 2.17 / Pd balance 2.00
+    big:s1:w5:compress:right: Ad balance 2.15 / Pd balance 1.98
+    big:s1:w6:compress:left: Ad balance 3.23 / Pd balance 2.97
+    big:s1:w6:compress:right: Ad balance 4.38 / Pd balance 3.37
+    big:s1:w9:compress:right: Ad balance 2.12 / Pd balance 2.15
+    big:s2:w10:compress:right: Ad balance 2.62 / Pd balance 2.63
+    big:s2:w12:compress:left: Ad wave 2.70 / Pd wave 2.28
+    big:s2:w12:compress:right: Ad wave 3.13 / Pd wave 3.28
+    big:s2:w16:compress:left: Ad wave 3.77 / Pd wave 3.70
+    big:s2:w16:compress:right: Ad wave 3.93 / Pd wave 3.98
+    big:s2:w6:compress:left: Ad balance 5.63 / Pd balance 3.32
+    big:s2:w6:compress:right: Ad balance 4.57 / Pd balance 3.42
+    big:s3:w13:compress:left: Ad balance 2.40 / Pd balance 2.42
+    big:s3:w13:compress:right: Ad balance 2.38 / Pd balance 2.40
+    big:s3:w6:compress:left: Ad balance 2.70 / Pd balance 2.35
+    big:s3:w7:compress:right: Ad balance 4.27 / Pd balance 4.05
+    big:s3:w9:compress:left: Ad balance 4.72 / Pd lasts
+    big:s3:w9:compress:right: Ad balance 4.57 / Pd balance 4.55
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.50 +3.07 (n 20, up 20, down 0, mean +5.20) deg
+    H by tS 3.00 +2.44 (n 17, up 14, down 3, mean +6.98) deg
+    H by tS 3.50 +0.96 (n 12, up 7, down 5, mean +1.84) deg
+    H by tS 4.00 -0.65 (n 10, up 4, down 6, mean +2.94) deg
+    the run-on H(REL+0.5)-H(REL) -1.61 (n 12, up 5, down 7, mean -2.65) deg
+    +0.25 s: bank +3.83 (n 36, up 30, down 0, mean +3.03) deg [4.2 -> 8.1]; rail +1.64 (n 36, up 30, down 0, mean +1.53) deg [1.6 -> 3.3]; depth +0.00 (n 36, up 1, down 0, mean +0.00) m
+    +0.50 s: bank +5.17 (n 30, up 30, down 0, mean +5.64) deg [10.6 -> 16.0]; rail +4.54 (n 30, up 29, down 1, mean +4.76) deg [6.6 -> 10.3]; depth +0.01 (n 30, up 23, down 0, mean +0.01) m
+    +1.00 s: bank +2.33 (n 27, up 21, down 6, mean +3.78) deg [26.5 -> 23.2]; rail +2.40 (n 27, up 19, down 8, mean +4.09) deg [20.1 -> 21.7]; depth +0.00 (n 27, up 15, down 9, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +1.04 (n 36, up 22, down 7, mean +4.40) deg [42.8 -> 43.9]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.92 (n 36, up 21, down 9, mean +3.45) deg [29.8 -> 33.6]
+    the steer's peak (tS 1.0-REL): peak rail +1.95 (n 36, up 23, down 7, mean +5.05) deg [34.5 -> 37.1]
+    ask at tS 1.10 +9.13 (n 36, up 30, down 0, mean +7.22) deg
+    ask at tS 1.25 +20.05 (n 36, up 30, down 0, mean +13.33) deg
+    ask at tS 1.50 +8.51 (n 30, up 26, down 3, mean +6.06) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -8.95 (n 36, up 0, down 30, mean -7.90) deg/s [base -13.80 -> -21.81]; least H -1.59 (n 36, up 1, down 27, mean -1.24) deg [base -2.077 -> -3.802]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.283 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+-- PRd against Ad
+  lasting rides lost: 0
+  lasting rides gained: 1: big:s3:w9:compress:left (balance 4.72)
+  rides whose fate or fall time differs (20):
+    big:s1:w11:compress:left: Ad balance 5.02 / PRd balance 4.70
+    big:s1:w11:compress:right: Ad balance 4.23 / PRd balance 4.28
+    big:s1:w5:compress:left: Ad balance 2.17 / PRd balance 2.00
+    big:s1:w5:compress:right: Ad balance 2.15 / PRd balance 1.98
+    big:s1:w6:compress:left: Ad balance 3.23 / PRd balance 2.97
+    big:s1:w6:compress:right: Ad balance 4.38 / PRd balance 3.37
+    big:s1:w9:compress:right: Ad balance 2.12 / PRd balance 2.15
+    big:s2:w10:compress:right: Ad balance 2.62 / PRd balance 2.63
+    big:s2:w12:compress:left: Ad wave 2.70 / PRd wave 2.28
+    big:s2:w12:compress:right: Ad wave 3.13 / PRd wave 3.28
+    big:s2:w16:compress:left: Ad wave 3.77 / PRd wave 3.70
+    big:s2:w16:compress:right: Ad wave 3.93 / PRd wave 3.98
+    big:s2:w6:compress:left: Ad balance 5.63 / PRd balance 3.32
+    big:s2:w6:compress:right: Ad balance 4.57 / PRd balance 3.42
+    big:s3:w13:compress:left: Ad balance 2.40 / PRd balance 2.42
+    big:s3:w13:compress:right: Ad balance 2.38 / PRd balance 2.40
+    big:s3:w6:compress:left: Ad balance 2.70 / PRd balance 2.35
+    big:s3:w7:compress:right: Ad balance 4.27 / PRd balance 4.05
+    big:s3:w9:compress:left: Ad balance 4.72 / PRd lasts
+    big:s3:w9:compress:right: Ad balance 4.57 / PRd balance 4.55
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.50 +3.07 (n 20, up 20, down 0, mean +5.20) deg
+    H by tS 3.00 +2.44 (n 17, up 14, down 3, mean +6.98) deg
+    H by tS 3.50 +0.96 (n 12, up 7, down 5, mean +1.84) deg
+    H by tS 4.00 -0.65 (n 10, up 4, down 6, mean +2.94) deg
+    the run-on H(REL+0.5)-H(REL) -1.61 (n 12, up 5, down 7, mean -2.65) deg
+    +0.25 s: bank +3.83 (n 36, up 30, down 0, mean +3.03) deg [4.2 -> 8.1]; rail +1.64 (n 36, up 30, down 0, mean +1.53) deg [1.6 -> 3.3]; depth +0.00 (n 36, up 1, down 0, mean +0.00) m
+    +0.50 s: bank +5.17 (n 30, up 30, down 0, mean +5.64) deg [10.6 -> 16.0]; rail +4.54 (n 30, up 29, down 1, mean +4.76) deg [6.6 -> 10.3]; depth +0.01 (n 30, up 23, down 0, mean +0.01) m
+    +1.00 s: bank +2.33 (n 27, up 21, down 6, mean +3.78) deg [26.5 -> 23.2]; rail +2.40 (n 27, up 19, down 8, mean +4.09) deg [20.1 -> 21.7]; depth +0.00 (n 27, up 15, down 9, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +1.04 (n 36, up 22, down 7, mean +4.40) deg [42.8 -> 43.9]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.92 (n 36, up 21, down 9, mean +3.45) deg [29.8 -> 33.6]
+    the steer's peak (tS 1.0-REL): peak rail +1.95 (n 36, up 23, down 7, mean +5.05) deg [34.5 -> 37.1]
+    ask at tS 1.10 +9.13 (n 36, up 30, down 0, mean +7.22) deg
+    ask at tS 1.25 +20.05 (n 36, up 30, down 0, mean +13.33) deg
+    ask at tS 1.50 +8.51 (n 30, up 26, down 3, mean +6.06) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -8.95 (n 36, up 0, down 30, mean -7.90) deg/s [base -13.80 -> -21.81]; least H -1.59 (n 36, up 1, down 27, mean -1.24) deg [base -2.077 -> -3.802]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.283 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+Rule 9 on this bench against Ad (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  Pd    : line 1 18 of 36 (base 19) MISSED; line 2 H by tS 2.5 +3.07 (n 20, up 20, down 0, mean +5.20) met; line 3 0 lost met; line 4 (bench) none worse met
+  PRd   : line 1 18 of 36 (base 19) MISSED; line 2 H by tS 2.5 +3.07 (n 20, up 20, down 0, mean +5.20) met; line 3 0 lost met; line 4 (bench) none worse met

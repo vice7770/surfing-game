@@ -1,0 +1,6 @@
+Pd Compress left: balance 10 -> 9; lost 0, gained 1; H 2.0 +2.14 (n 13, up 13, down 0, mean +3.17); H 2.5 +2.65 (n 9, up 9, down 0, mean +5.02)
+    tS 2.0: bank +1.67 (n 13, up 11, down 2, mean +2.92); rail +2.30 (n 13, up 9, down 4, mean +3.05); pM +2.46 (n 13, up 8, down 5, mean +4.11)
+    tS 2.25: bank +0.09 (n 12, up 6, down 6, mean +3.81); rail +0.92 (n 12, up 8, down 4, mean +3.80); pM +6.39 (n 12, up 8, down 4, mean +3.86)
+Pd Compress right: balance 9 -> 9; lost 0, gained 0; H 2.0 +3.43 (n 14, up 12, down 2, mean +4.21); H 2.5 +5.16 (n 11, up 11, down 0, mean +5.35)
+    tS 2.0: bank +2.62 (n 14, up 10, down 4, mean +4.58); rail +3.07 (n 14, up 10, down 4, mean +5.05); pM +1.69 (n 14, up 8, down 6, mean +9.29)
+    tS 2.25: bank +4.50 (n 13, up 10, down 3, mean +12.36); rail +4.77 (n 13, up 10, down 3, mean +12.93); pM +7.71 (n 13, up 10, down 3, mean +42.19)

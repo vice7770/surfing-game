@@ -99,7 +99,7 @@ while pending or running:
             if not os.path.exists(path):
                 break
             pending.pop(0)
-            word = (open(path).read().split() or [''])[0]
+            word = (open(path).read().split() or [''])[0].strip(':;,.').lower()
             log(f'gate {path}: {word}')
             if word == 'skip':
                 while pending and pending[0][0] != 'endgate':
