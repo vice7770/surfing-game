@@ -1794,9 +1794,11 @@ export interface AttachedRiderOptions {
    *   stick leaves the new side (3.8p's `pace` part, without the hips and the feet).
    * - `'up-pace'` (V3, a diagnostic, never a design under rule 12): with Compress held (not the crouch), Compress let go
    *   for TURN_DIP_RISE s from the reversal and pressed again (3.8d's let-go), with the pace doubled as V2.
+   * - `'sink-pace-compress'` (step 3.8t, `docs/research/stability/reverse-deep/`): V2 exactly, firing only when Compress is
+   *   held (not the crouch) on the reversal's frame; any other reversal (tall, the crouch) does nothing, as today's rider.
    * No motor, bound, gain, weight or sense changes. A straight ride, a single turn, a release and Snap are today's.
    */
-  reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
+  reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2701,8 +2703,10 @@ export class AttachedRider {
    */
   readonly boardFirstProbe = { on: 0, ft: 0, pc: 0, tk: -1, sd: 0, fy: 0, fa: 0, end: 0, n: 0 };
   /** Step 3.8r (`reverseDip`): the arm (undefined off), its parts (the sink, the doubled pace, the let-go). */
-  private readonly reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
+  private readonly reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
   private readonly rdSink: boolean = false;
+  /** Step 3.8t (`'sink-pace-compress'`): V2 only at a reversal with Compress held (not the crouch). */
+  private readonly rdCompressOnly: boolean = false;
   private readonly rdPaced: boolean = false;
   private readonly rdUpOn: boolean = false;
   /** Step 3.8r: the stick's last side past the deadband, the time since it left it (s), the reversal's new side (0 none). */
@@ -3235,11 +3239,13 @@ export class AttachedRider {
     // Step 3.8p: read only as its three values; anything else leaves the reversal as it ships.
     if (options.boardFirst === 'hips' || options.boardFirst === 'feet' || options.boardFirst === 'pace') this.boardFirst = options.boardFirst;
     // Step 3.8r: read only as its three values; anything else leaves the reversal as it ships.
-    if (options.reverseDip === 'sink' || options.reverseDip === 'sink-pace' || options.reverseDip === 'up-pace') {
+    if (options.reverseDip === 'sink' || options.reverseDip === 'sink-pace' || options.reverseDip === 'up-pace' || options.reverseDip === 'sink-pace-compress') {
       this.reverseDip = options.reverseDip;
       this.rdSink = options.reverseDip !== 'up-pace';
       this.rdPaced = options.reverseDip !== 'sink';
       this.rdUpOn = options.reverseDip === 'up-pace';
+      // Step 3.8t: V2's parts (the sink and the doubled pace), gated at the reversal to Compress held.
+      this.rdCompressOnly = options.reverseDip === 'sink-pace-compress';
     }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
@@ -4932,7 +4938,9 @@ export class AttachedRider {
    * within BOARD_FIRST_CROSS of leaving that side, Snap not held. At a reversal the sink starts (if the stance held has a
    * rung below it), the pace doubles (`'sink-pace'`, `'up-pace'`) and, with Compress held and not the crouch, Compress is
    * let go (`'up-pace'`). The stick leaving the new side starts the sink's return, ends the let-go and the doubled pace;
-   * Snap ends all three at once. A new reversal during the return starts the sink again.
+   * Snap ends all three at once. A new reversal during the return starts the sink again. With `'sink-pace-compress'`
+   * (step 3.8t) a reversal without Compress held (not the crouch) on its frame is counted and does nothing else: no
+   * sink, no doubled pace, and a sink already running goes on as it was.
    */
   private reverseDipStick(h: number): void {
     const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
@@ -4956,6 +4964,10 @@ export class AttachedRider {
       this.rdShare = 0;
       this.rdUp = -1;
       this.rdPace = false;
+    } else if (reversal && this.rdCompressOnly && !(this.compress > 0 && this.crouch <= 0)) {
+      // Step 3.8t: the gate closed (standing tall or in the crouch): counted only; the clocks run on as without it.
+      p.n += 1;
+      if (this.rdClock >= 0) this.rdClock += h;
     } else if (reversal) {
       this.rdSide = side;
       p.n += 1;

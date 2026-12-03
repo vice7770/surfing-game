@@ -174,3 +174,57 @@ describe('step 3.8r: the reverse turn through the body (`?reverseDip=sink|sink-p
     }
   });
 });
+
+describe('step 3.8t: the reverse turn in Compress only (`?reverseDip=sink-pace-compress`)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is read as its value, off by default and pinned off online', () => {
+    expect(reverseDipSwitch('?reverseDip=sink-pace-compress')).toEqual({ reverseDip: 'sink-pace-compress' });
+    expect(reverseDipSwitch('?reverseDip=SINK-PACE-COMPRESS')).toEqual({ reverseDip: 'sink-pace-compress' });
+    for (const search of ['?reverseDip=compress', '?reverseDip=sink-compress', '?reverseDip=sink-pace-crouch']) expect(reverseDipSwitch(search), search).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const settings = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    vi.stubGlobal('location', { search: '?canyonWaves=true&reverseDip=sink-pace-compress' });
+    expect(surfZoneConfigFor(settings, 5, false).reverseDip).toBe('sink-pace-compress');
+    expect(surfZoneConfigFor(settings, 5, false, { reverseDip: undefined }).reverseDip).toBeUndefined();
+  });
+
+  it('a straight ride, a single turn and every Snap ride are today\'s, frame for frame, and nothing fires', () => {
+    for (const key of Object.keys(TODAY)) {
+      const [stance, drive] = key.split(':') as [Stance, Drive];
+      if (!(drive === 'straight' || drive === 'turn' || stance === 'snap')) continue;
+      const r = ride(stance, drive, { reverseDip: 'sink-pace-compress' });
+      expect(digest(r.frames), key).toBe(TODAY[key][0]);
+      expect(r.frames.length, key).toBe(TODAY[key][1]);
+      expect(r.probe.every(idle), key).toBe(true);
+    }
+  });
+
+  it('the gate: a Compress reversal is V2\'s (`sink-pace`) frame for frame; a tall or crouch reversal is today\'s, frame for frame', () => {
+    for (const stance of ['none', 'compress', 'crouch'] as Stance[]) {
+      for (const drive of ['rev', 'revR'] as Drive[]) {
+        const key = `${stance}:${drive}`;
+        const r = ride(stance, drive, { reverseDip: 'sink-pace-compress' }, 3.5);
+        const at = r.reversal;
+        expect(at, key).toBe(60);
+        // The trigger sees the reversal in every stance (the count), whatever the gate.
+        expect(r.probe[at].n, key).toBe(1);
+        if (stance === 'compress') {
+          const v2 = ride(stance, drive, { reverseDip: 'sink-pace' }, 3.5);
+          expect(digest(r.frames), key).toBe(digest(v2.frames));
+          expect(r.frames.length, key).toBe(v2.frames.length);
+          expect(r.probe, key).toEqual(v2.probe);
+          expect(r.probe[at].pc, key).toBe(1);
+          expect(r.probe[at].sh, key).toBe(1);
+          expect(digest(r.frames), key).not.toBe(digest(ride(stance, drive, {}, 3.5).frames));
+        } else {
+          const today = ride(stance, drive, {}, 3.5);
+          expect(digest(r.frames), key).toBe(digest(today.frames));
+          expect(r.frames.length, key).toBe(today.frames.length);
+          // No sink, no doubled pace, no let-go on any frame.
+          expect(r.probe.every((p) => p.sh === 0 && p.pc === 0 && p.up === 0 && p.low === 0), key).toBe(true);
+        }
+      }
+    }
+  });
+});

@@ -611,7 +611,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...rollEdgeSwitch(),
     // `?boardFirst=hips|feet|pace`: at the stick's reversal the hips' twist (and with `feet` the ankles) act the new way for a window, `pace` adds the lean's pace x2 for the reversal (step 3.8p, `docs/research/stability/board-first/`); opt-in.
     ...boardFirstSwitch(),
-    // `?reverseDip=sink|sink-pace|up-pace`: at the stick's reversal the legs sink half a rung and come back (`sink`), with the lean's pace x2 for the reversal (`sink-pace`), or Compress let go for 0.25 s with the pace x2 (`up-pace`, a diagnostic) (step 3.8r, `docs/research/stability/reverse-dip/`); opt-in.
+    // `?reverseDip=sink|sink-pace|up-pace|sink-pace-compress` (the last: `sink-pace` in Compress only, step 3.8t): at the stick's reversal the legs sink half a rung and come back (`sink`), with the lean's pace x2 for the reversal (`sink-pace`), or Compress let go for 0.25 s with the pace x2 (`up-pace`, a diagnostic) (step 3.8r, `docs/research/stability/reverse-dip/`); opt-in.
     ...reverseDipSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
@@ -1450,11 +1450,12 @@ export function boardFirstSwitch(search?: string): { boardFirst?: 'hips' | 'feet
  * `docs/research/stability/reverse-dip/`): opt-in. At the stick's reversal (3.8p's trigger) the legs' target sinks half a
  * rung below the stance held and comes back to it (`sink`); `sink-pace` adds the lean asked's pace doubled for the
  * reversal; `up-pace`, a diagnostic, lets Compress go for 0.25 s and presses it again, with the pace doubled
- * (`AttachedRiderOptions.reverseDip`). Anything else, and an online room, today's rider.
+ * (`AttachedRiderOptions.reverseDip`). `sink-pace-compress` (step 3.8t, `docs/research/stability/reverse-deep/`) is
+ * `sink-pace` firing only when Compress is held at the reversal. Anything else, and an online room, today's rider.
  */
-export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink-pace' | 'up-pace' } {
+export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress' } {
   const v = devParam('reverseDip', search)?.trim().toLowerCase();
-  return v === 'sink' || v === 'sink-pace' || v === 'up-pace' ? { reverseDip: v } : {};
+  return v === 'sink' || v === 'sink-pace' || v === 'up-pace' || v === 'sink-pace-compress' ? { reverseDip: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

@@ -204,7 +204,7 @@ export interface RideSessionOptions {
   /** Step 3.8p (`AttachedRiderOptions.boardFirst`): at the stick's reversal the hips (and the feet) act the new way for a window (`?boardFirst=hips|feet|pace`); by default today's rider. */
   boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.8r (`AttachedRiderOptions.reverseDip`): at the stick's reversal the reverse turn through the body (`?reverseDip=sink|sink-pace|up-pace`); by default today's rider. */
-  reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
+  reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
