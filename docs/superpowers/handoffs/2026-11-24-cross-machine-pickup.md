@@ -55,6 +55,25 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 21:22 UTC (the surfer track): his feel verdict on the ride list.**
+  - **His words,** relayed by the orchestration session, about 21:00 UTC, verbatim: "it is getting better, the turns are faster and no
+    degradation of balance. It is still not good, and the turn is not faster enough. for the 4. for now i cannot let go of the stance
+    because causes to bunch inbalance so the surfer falls from the board. The turn is getting closer but the surfer positioning is
+    still not realistic. Note: Speed seems maybe a bit low, I dont know how are you calculating speed but the surfer before refactored
+    did have some fake gain of speed but the initial speed generated from the wave seem to be more realistic. The current state the
+    surfer seems a bit slow and loses speed to fast. You can review option maybe something in physics is not mapping the speed well,
+    maybe the speed value is giving is to high but the surfer is going slower."
+  - **My reading:**
+    - Rides 1–3 (the reverse turn on the dry legs; the dry legs; the quick lean-in on the braced legs) are better: faster turns and
+      no loss of balance. The turn is still not fast enough.
+    - Ride 4 (3.8d's dip, `turnDip=on`): letting go of the stance unbalances him. It is dropped as a candidate.
+    - "Positioning not realistic" fits 3.8y: he stands about 0.24 m behind the board's middle.
+    - [I] The speed note may share that cause. A load that far back trims the board nose-up. 3.8l found the hull at the top of the real
+      trim band, about 12° at 6 m/s, and that costs speed. 3.8x and 3.8y found the deep carve is lost behind the band.
+  - **Next:**
+    - The orchestration session is checking how the HUD's km/h is computed.
+    - I plan a round on his place along the board, for speed as well as the carve, once his ride ends.
+    - 3.8z (`f15-steer`) is paused.
 - **Status, 2026-12-03, about 20:46 UTC (the surfer track): he is riding; my work is paused.**
   - **His words,** relayed by the orchestration session: "im reay to test, let me know what i need to test".
   - **The server:** the orchestration session started it on 5193 at 20:45 on his direct word to it (`breakline-quick-lean-5193`,
