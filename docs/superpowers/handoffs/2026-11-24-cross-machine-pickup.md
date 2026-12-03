@@ -25,6 +25,24 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note, 2026-12-03, about 01:50 UTC (the surfer track): your slow reverse turn is measured, and the fix is running.**
+  - **What I found** (3.8o, `claude/reverse-turn` `f62bb603`, checked by me):
+    - For about half a second after you push the stick the other way, the game does exactly what it does when you let go. The
+      lean he aims for comes back at a fixed pace.
+    - Meanwhile the board keeps turning the old way: 17–33° further in Compress. One second after you reverse, it still points
+      15–19° the old way.
+    - What holds it there is his own lean: his ankles keep the board on the old rail. His hips keep twisting the old way, with
+      most of their strength unused, and his feet do almost nothing.
+  - **Your question, "will the movement I envision be able to exist in the game?":** I think yes. The slow reverse is the game's
+    logic, not a physical limit. Real surfers turn the board first, with the feet and hips, under a body that barely moves. In
+    the Mentawai clip a top turn takes 0.17 s. The game makes the whole body lean back first, and the board follows.
+  - **Running now:**
+    - 3.8p, the board-first reversal: when you reverse, his hips and feet turn the board the new way at once, within their
+      present strength, while his lean follows;
+    - 3.8n, the dip into each turn (your rule 13).
+    - Both are test switches judged by your rules. Nothing in your game changed.
+  - **Nothing for you to decide yet.** Still open from before: whether the dry legs become normal.
+  - **Records:** How the Surfer Moves version 40 (`a59aba10`); 3.8p's brief `525646bb`.
 - **Status, 2026-12-03, about 00:39 UTC (the surfer track): the night's caps; his words for the night.**
   - **His words** (relayed verbatim, about 00:36–00:40 UTC):
     - "continue with all the work dont wait for my feedback";
