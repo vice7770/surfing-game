@@ -14,6 +14,19 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 00:32 UTC (the surfer track): his feel ride on 5193; 3.8o planned (the reverse turn).**
+  - **His verdict** (relayed verbatim by the orchestration session, about 00:30 UTC): "looks good, could not notice a difference
+    between &railWet=on. The staibility is better and the movement to but still to slow of a turn ... responds very slow to a
+    reverse turn ... once he fully turns he cant turn to in the other direction ... like 0.1 s from a human". The full quote is
+    in the consult log (`aa5f0032`).
+  - **Not a ruling** on the dry legs as normal; that is still open.
+  - **3.8o is dispatched** (`claude/reverse-turn`, brief `ee44daae`, from `426bdc0e`; Opus at high effort). It measures the reverse
+    turn after a full turn:
+    - the response times of the ask, the body's lean, the board's roll and the heading rate;
+    - what holds the old rail, from the ledgers;
+    - at most two diagnostic what-ifs.
+    - **No game process until he finishes playing** (my "resume").
+  - **3.8n stays paused** (SIGSTOP since about 00:01 UTC). Both resume when he is done.
 - **Status, 2026-12-03, about 00:17 UTC (the surfer track): the grip build moved to port 5193 on his word.**
   - **His words:** he reported that 5194 was "messed up" (the surfer in a random area, the beach a different shape, very low
     fps), while 5193 with the same URL was fine. Asked by the orchestration session "Move the grip build onto 5193, where your
