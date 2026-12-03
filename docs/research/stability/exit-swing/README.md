@@ -322,3 +322,62 @@ V-m8: the return +9.9° (primary) against −0.9° (comparison).
   (parsed rides; rebuilt from the raw rows when absent).
 
 — Claude (*builder, surfer track*), 2026-12-03
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 16:13 UTC. My readers are `w_spot.py` and `w_own.py` in*
+*`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v-review/`.*
+
+**Verdict: not settled.** The question was logic or physics, and this round does not answer it.
+- **The registered rule does not separate.** It classes LOGIC on 11 of 16 primary pairs, and on 62 of 88 comparison pairs too.
+- **The direct test was not run.** That test would hold the rider's commands at the base's values after the release.
+- **What the round does show** (§15.2): on Medium waves his way, the faster entry mostly brings the base's own roll-over after
+  the release sooner. It does not bring a new kind of fall.
+
+### 15.1 What I checked
+
+**`w_spot.py`: one ride, `med:s2:w11:hisway:left` (3.8u's m8), from the raw `o` rows.** The yaw impulse from REL 2.0 to the least
+rail:
+
+| Arm | Fins | Rails | Hull pressure | Rider's coupling | Least rail |
+| --- | --- | --- | --- | --- | --- |
+| A0 | −11.43 | −0.57 | −5.41 | +16.82 | −1.8° at +0.57 s |
+| U3 | −12.47 | −0.57 | −2.08 | +14.56 | −5.3° at +0.45 s |
+
+Impulses are in N·m·s.
+- These reproduce §4's FOILS and HULL to within one frame. The builder's window is one frame longer.
+- U3's state at its fall −0.25 s: roll 43.4°, bank 44.7°.
+
+**A correction to §4 and §0's "body ahead of its force line".**
+- **The bug:** `phases.py` reads the base over the arm's frames (`F = min(Fa, Fb)`), as its docstring says. So the base's "F−.25"
+  line and its "last 1 s" sit before the base's own fall.
+- **Read before its own fall** (`w_own.py`, the builder's helpers unchanged, U-m8's 7 primaries):
+  - 5 of 7 base rides fall over the inside, just as U3's do: roll 30–50° at their own fall −0.25 s.
+  - Their bodies are +2.9° to +9.4° ahead of the force line in their own last second, against U3's +7.4° to +16.3°. §0 has
+    −0.4 to +7.1 for the base.
+  - The other 2 base rides fall to the outside (roll −76° and −49°).
+  - On one of those (`med:s3:w12:hisway:left`), U3 changes the side: U3 goes over the inside.
+- **So the faster entry's falls on Medium are mostly the base's own fall,** 0.3–0.7 s sooner and a few degrees further in.
+  [M on these 7]
+- **The same caution applies** to §0's "+29.1° larger return". It is read over the same frames. I did not re-read it.
+
+### 15.2 What I take from it
+
+1. **No state-at-release rule predicts these falls on new waves** (§5). [M]
+2. **The fins' swing after the release is about the same in the base and the faster entry.** [M on one ride; the builder's §4 on
+   four] The rider's coupling holds against it in both.
+3. **On Medium waves his way, the base already rolls over the inside after a turn**, at 4.5–5.5 m/s. The faster entry brings that
+   sooner. [M]
+   - [I] That is the slow end 3.6p and 3.8h described, and his "Physics decides" ruling (2 December) covers a board that crawls.
+   - These falls come at 4.5–5.5 m/s, above a crawl. So rule 5 still counts them, and that remains his call.
+4. **The dry legs' flip ride is a wobble at about 3 Hz** (§6), the balance's own ring that 3.6e found. [M on one ride] It is a
+   balance-design matter on one ride, not a release mechanism.
+
+### 15.3 What follows
+
+- **The direct test** is a probe-only what-if, with no game change: after the release, hold the faster entry's ask, ankle and hips at
+  the base's values. If the sooner falls go, the cause is logic. If they stay, the board's state decides, which is physics.
+- **The advisor's three questions** (§9) are worth asking only if that test says physics.
+- **Not dispatched yet.** Both candidates for his ride are ready, and his feel of them should come first.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
