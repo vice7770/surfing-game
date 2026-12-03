@@ -5,7 +5,7 @@ the brief `d783a66a`. Registration: `REGISTRATION.md`, pushed 16:34:00 UTC as `5
 amendment A (descriptive diagnostics, after the registered rows) pushed 16:38 UTC as `02b49527`. A lab measurement: nothing
 changes in the game, nothing is served, no bench was run.*
 
-> **Status:** done; measured. **The registered decision reads STOP.** The support's direction is not the main cause of a weak
+> **Status (16:56 UTC):** done; measured. **The registered decision reads STOP.** The support's direction is not the main cause of a weak
 > pull in the lab: turning the hydrostatic support fully onto the hull's normal (no gate at all) adds 0.01–0.09 to G on the
 > cells that hold (4–49 % of the gap, mostly 10–20 %) and holds none of the 7 deep cells that are lost. No correction was
 > built and no bench was run, as the brief says. What the lab names instead is below (§4).
@@ -23,7 +23,8 @@ changes in the game, nothing is served, no bench was run.*
   `tools/` (`table.py`, `amendA.py`). Rows and tables in `out/`.
 - **Checks** [M]: the port reproduces 3.8m's saved lab rows byte for byte on 8 cells (7 and 9 m/s × 20° and 40°, off and on);
   the amendment's runs equal the registered runs on every shared column (84 of 84 rows); `tsc -b` clean;
-  `hullForces.test.ts` + `BoardBody.test.ts` 37/37; the quick stability report: see §6.
+  `hullForces.test.ts` + `BoardBody.test.ts` 37/37; the quick stability report 26 of 26 rides identical to the braced
+  baseline (§6).
 
 ## 2. The lab (3.8m's procedure)
 
@@ -157,7 +158,8 @@ same answer as the registered lab.
 
 - The port: 8 of 8 of 3.8m's rows byte-identical [M]. The amendment's runs: 84 of 84 rows equal on every shared column [M].
 - The game: the ported switch is not plumbed and the knob is at identity, so nothing reaches a ride [M: grep]. The quick
-  stability report: **QUICK_RESULT** [M].
+  stability report (16:42–16:55 UTC, braced build, `out/quick-report.md`): 0 regressions, and 26 of 26 rides identical to
+  the braced baseline row for row [M].
 - `tsc -b` clean; `hullForces.test.ts` and `BoardBody.test.ts` 37/37 [M].
 - An incident: the first free and freewet runs were void (zsh passed two environment assignments as one word, so they ran the
   off arm; kept in `<scratch>/38x/lab/bad-zsh/`); both re-ran correctly before the decision was read [M].
