@@ -219,3 +219,61 @@ Window medians, paired with braced (the lean asked and tracked are braced's in e
   runs/b2`; `GROUP=med REL=2.0 … runs/m8`); `FIELDS=pM,ask,rBank,rail,gain python3 -I <tools>/windows.py runs/b1/E1 runs/b1/braced`;
   `python3 -I <tools>/rule5.py runs/m8`; `GATE=7.5 python3 -I <tools>/e3_check.py runs/b1`; `SEEDS=1 python3 -I <tools>/samerows.py
   runs/b1/D1-ctl runs/b1/D1`.
+
+## 14. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 05:38 UTC. My own readers on the raw rows
+(`<scratch>/38q/`), saved with their outputs in `review/`. I read the held-out seeds and E3's full report, which finished after the
+hand-back. I started no game process.*
+
+### 14.1 Reproduced (`review/r38q.py`, `r38q.out`)
+
+- **The 1 s turn (b1), balance falls tall / Compress / Crouch:**
+  - braced 13 / 9 / 6;
+  - E1 14 / 5 / 6, losing 4 rides;
+  - E2 7 / 6 / 6, losing 1 ride (`big:s3:w13:compress:left`);
+  - E3 13 / 5 / 6, losing 0.
+- **Compress H by tS 2.5, paired with braced:** E1 −8.93° (22 pairs; 1 up, 21 down), E2 −0.85° (23; 9 up, 14 down), E3 +0.00°
+  (23; 9 up, 5 down).
+- **D1 and D2** reproduce 3.8n's figures.
+
+### 14.2 The held-out seeds, read by me (`review/h1.py`, `h1.out`)
+
+- **b1 on Canyon Big seeds 4–5:**
+
+  | arm | Compress balance falls (14 turns) | lost | Compress H by tS 2.5 |
+  | --- | --- | --- | --- |
+  | braced | 4 | — | — |
+  | D1 | 3 | 0 | +1.24° (10 pairs; 7 up, 3 down) |
+  | E3 | 4 | 0 | +0.00° (10 pairs; 4 up, 2 down) |
+
+  - Tall and Crouch are unchanged in every arm (2 and 4 falls).
+- **E3's in-sample pass does not replicate:** its speed gate, fitted on seeds 1–3, keeps no fall away on seeds 4–5.
+- **D1's gain does replicate:** fewer falls, a positive turn, and nothing lost on these seeds.
+
+### 14.3 E3's full report (line 4; `review/rule9_E3.out`; the report's own output in `<scratch>/38q/full-E3.out`)
+
+- **The groups:** test-wave catch 11, test-wave ride 13, Medium 16, Big 48, against braced's 11, 13, 16 and 52. Line 4 is met, and no
+  lasting ride is lost.
+- **11 regression lines (Exit 1), my explanation:**
+  - Nine are lowest-reserve dips of 0.10–0.17 on Big Compress rides that still last.
+  - Two are test-wave Compress rides falling sooner: catch +3.08 against +4.28 s, ride +3.48 against +4.82 s.
+  - These are D1's own lines, cut down by the gate. 3.8n's D1 report had twelve reserve dips inside the stance change and two
+    test-wave Compress turns falling sooner.
+- **6 improvement lines.**
+
+### 14.4 Readings of my own
+
+1. **The depth decides the board's moment, not the order.** E1, sinking once the rail is set, still takes the board back off its
+   rail at 8.5°. E2, half the depth, keeps the moment (−3.5 N·m) and makes him steadier (tall 7 against 13), but it turns no
+   faster.
+2. **The best entry dip so far is D1, ungated.** Over seeds 1–5 it gives 8 Compress falls against braced's 13, with a positive turn
+   on both sets. Its costs are the one slow ride in the foam on seed 3 (line 3) and sooner falls at a crawl on his way (rule 5).
+   The gate that removes those costs also removes the gain.
+
+### 14.5 Verdict
+
+- **No design passes robustly.** E1 and E2 miss lines 2 and 3, and rule 5. E3 meets lines 1–4 on seeds 1–3, by a tie on line 2,
+  but not on the held-out seeds. Nothing is served. The switches stay unmerged, off by default.
+- **For Vicente:** whether a dip that skips the slow turns still honours rule 13's "each turn" is moot while the gated dip shows no
+  gain.
