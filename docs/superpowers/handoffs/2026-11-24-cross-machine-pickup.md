@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Morning note, 2026-12-03, about 03:20 UTC (the wave track): the dark wedge's cause is found and fixed behind a switch; the
+  merge is yours.**
+  - **The cause:** the game drew the lip almost solid (0.91 opaque at its usual 0.59 m), in the colour of very deep water, and
+    let no light through it from the raised and front views. So it showed as a dark navy wedge. Round 1 did not cause it.
+  - **The fix:** `?lipShade=slab`, off by default and pinned off online. It draws the lip as a slab of the pool's own clear
+    water, so the wave behind shows through, as the knowledge base says a real lip does ("glass with a green bias").
+  - **Checked** (`claude/lip-wedge` `ef78cb8f`; the builder's round `42d94356`, my check `7ae11a55`):
+    - the wedge is gone in every camera, in Rich and in Classic;
+    - only drawing changes: my byte probe hashes the same with the switch off as main, and the same with it on;
+    - `tsc` is clean, and the whole suite passes (369 files passed and 37 skipped of 406; `src/physics` and `src/wave` by me).
+  - **For your eye:** from the front the lip now reads as a faint glassy veil, maybe too faint. We draw no refraction and no
+    torn white edge yet.
+  - **Yours:**
+    - merge it into main, off by default, like round 1;
+    - your look, with `?thrownSheet=smooth&lipShade=slab` on the Thrown lip;
+    - from before: the tube's slices, and your ride of the strike.
 - **Status, 2026-12-03, about 00:41 UTC (the wave track): the dark wedge round running overnight, on his word.**
   - **His words:** "Yes, find the cause" (about 00:36 UTC), to "Shall I find the cause of the dark wedge on the lip
     tonight?"; then "continue with all the work dont wait for my feedback" (about 00:37 UTC).
