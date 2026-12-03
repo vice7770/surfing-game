@@ -182,3 +182,25 @@ lines. As written it decides nothing. It is still reported, marked as such.
    `Gz`, when the point rider is lowered to the game's Compress height. If one reading moves by at least 0.05 m less than the
    other at the median over the check's cells, that reading carries over between heights. Its verdict is the one "For Vicente"
    states first; the other is given beside it. If neither moves less by 0.05 m, both verdicts are given as equal.
+
+## 11. Amendment B (17:31 UTC, after b1 seed 1's and m8 seed 1's rerun rows were read; the registered lines are unchanged)
+
+**What had been read.** b1 seed 1 (A0 and U3) and m8 seed 1 through `tools/place.py`; both reruns equal 3.8u's saved rows
+(`tools/same.py`). Seeds 2–3 were still running.
+
+**What they showed.**
+1. **The deep windows on b1 are off the lab's grid.** The rail reaches 27.5° at 9.5–12 m/s through the water (about the
+   release), or after the board has slowed to 2–3 m/s. No seed-1 window frame falls in 4.5–7.5 m/s. So the registered rule
+   will mostly answer "off the grid".
+2. **The proof on one frame misses its 1e-4 m.** The hand recomputation from the `p` row's end-of-step values,
+   (x_rider − x_board)·forward(q) + the shape's z, sits 0.6–1.3 cm ahead of the ledger's `Cz` − 0.889. The gap grows with the
+   board's speed (about 2 substeps × the speed along the board). [I] The ledger books the rider's place within the substep
+   with a lag against the board's pose.
+
+**Added, descriptive (these did not exist before the rows; the registered rule and its verdicts stand as written):**
+1. **The grid extended** to 4, 8, 9, 10, 11 and 12 m/s, with the same 9 places and 3 rails and the same rules. It makes
+   `out/band-ext.out` and a second band file. The in-or-out rule of §4 is then read again with the speed matched to the
+   nearest of 4–12 m/s (frames under 3.5 m/s and from 12.5 m/s up are off the grid). These reads are reported as the
+   extension's, beside the registered ones.
+2. **The end-of-step place `Ch`**, the hand recomputation, is judged beside `Cz` by the same rule. The two differ by at most
+   1.3 cm against the rule's 2.5 cm margins.
