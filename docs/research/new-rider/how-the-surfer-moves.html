@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 49, 2026-12-03: 3.8w reviewed (what moves the board after you
+     Function lines are from claude/turn-entry a1f22e33. Version 50, 2026-12-03: 3.8x (the turn's pull on a deep rail, measured on
+     the board alone: the floating force's direction is a small part; at 6 m/s a 40-45 deg rail holds a real cutback's pull, but
+     only with the rider's weight in a narrow band along the board; the pull sags about half a second after a deep rail is set);
+     version 49, 2026-12-03: 3.8w reviewed (what moves the board after you
      let go a faster turn: the fins swing it back, about the same with or without the faster lean; on Medium waves your way
      already rolls over the inside after a turn, and the faster lean brings that sooner; logic or physics not settled; 3.8d's
      release rule does not hold on new waves); version 48, 2026-12-03: 3.8v reviewed (?entryPace=pace-compress, the faster
@@ -872,6 +875,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     <li>The stick does not turn the board. It asks for a lean (5e).</li>
     <li>The balance then rolls the board with the ankle, and twists the upper body, toward the steady turn its picture predicts for that lean (6d–6e).</li>
     <li>The board turns because its rail and fins meet the water at an angle (4).</li>
+    <li>Its pull lies along its tilted bottom (the planing pressure). The floating force and the water's inertia push straight up. Together they keep the pull at 0.76–0.87 of a full rail's in a held turn at 5–9 m/s (3.8x).</li>
     <li>So the turn needs two things to agree: the balance's picture of how the board will turn, and how the water really turns it.</li>
   </ul>
 </section>
@@ -1060,6 +1064,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>On your way of riding on Medium waves, every version makes falls come sooner, after you let go, and turns no faster. Nothing passes your rule 9.</li>
         <li>3.8v made it act in Compress only (<code>?entryPace=pace-compress</code>). With the dry legs it fails: Compress falls 10 times against 8, and two left turns are lost. With today's braced legs it turns about 3.4° further on new waves too, but one left turn that lasted now falls; its full report has no group worse, and 3 Compress falls come sooner after you let go. You can ask to ride it for feel: your address with <code>&amp;entryPace=pace-compress</code>.</li>
         <li>3.8w read what moves the board after you let go. The fins swing it back as the rail lets go, about the same with or without the faster lean, and the surfer's coupling holds against them. On your way on Medium waves the surfer already rolls over the inside a few seconds after a turn, at 4.5–5.5 m/s; the faster lean brings that 0.3–0.7 s sooner and a few degrees further in. Whether that is the surfer's logic or the water's physics is not settled; a direct test would hold his commands as today's after you let go.</li>
+        <li>3.8x measured the board alone in a held turn. Pointing its floating force along the tilted board, as the water-physics advisor suspected, adds only 1–10 % to the pull and saves none of the lost turns. At 5–6 m/s on a 30–45° rail the test board is lost by spinning its nose in and digging its rail, while it pulls as hard as a real board. With the rider's weight 15 cm further forward than the test's usual place, it holds a 40–45° rail at 6 m/s with the pull of a real cutback (about 48° of lean); 15 cm further forward again, it is lost again. So the deep turn needs the weight in a narrow band along the board. On a deep rail the pull also sags to about half for a moment, about half a second after the rail is set. Where the game's own surfer stands in a deep turn has not been measured against that band yet.</li>
       </ul>
     </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
