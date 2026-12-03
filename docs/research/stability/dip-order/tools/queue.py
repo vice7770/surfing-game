@@ -6,7 +6,7 @@ at most MINE of this round's processes at once, and a new one only while fewer t
 
 Glide jobs: 'glide|name|EXTRA|STANCES|SPEEDS|KNOBS', rows to 38q/glide/<name>.jsonl.
 
-usage: python3 -I queue.py <jobs file> [MINE] [LIMIT]
+usage: [TRACK=8] python3 -I queue.py <jobs file> [MINE] [LIMIT]
 """
 import os
 import subprocess
@@ -19,6 +19,8 @@ BASE = '&cueLater=on&plantFloor=6&flows=three&legTwist=braced'
 jobs_file = sys.argv[1]
 MINE = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 LIMIT = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+# The surfer track's cap (/38q/ and /38p/): 6 until about 03:45 UTC, then 8 on the coordinator's word (the wave track idle).
+TRACK = int(os.environ.get('TRACK', 8))
 BUNDLE = os.environ.get('BUNDLE', f'{A}/bin/dip-probe.mjs')
 GLIDE = os.environ.get('GLIDE', f'{A}/bin/glide.mjs')
 
@@ -66,7 +68,7 @@ while pending or running:
         if q[0].poll() is not None:
             log(f'end {q[1]} s{q[2]} exit {q[0].returncode}')
             running.remove(q)
-    while pending and sum(1 for l in procs() if '/38q/' in l) < MINE and sum(1 for l in procs() if '/38q/' in l or '/38p/' in l) < 6 and len(procs()) < LIMIT:
+    while pending and sum(1 for l in procs() if '/38q/' in l) < MINE and sum(1 for l in procs() if '/38q/' in l or '/38p/' in l) < TRACK and len(procs()) < LIMIT:
         job = pending.pop(0)
         if job[0] == 'glide':
             _, gname, gextra, stances, speeds, knobs, out = job

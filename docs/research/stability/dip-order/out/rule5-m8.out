@@ -1,0 +1,29 @@
+D1: 5 balance falls 0.25 s or more sooner than braced, 4 of them below 4 m/s 0.25 s before
+  s1:w10:hisway:left balance 4.88 (vS -0.125) -> 4.02 (vS 1.863)
+  s1:w10:hisway:right balance 5.05 (vS 2.865) -> 4.65 (vS 3.19)
+  s3:w12:hisway:left balance 5.67 (vS 0.714) -> 4.73 (vS -0.317)
+  s3:w12:hisway:right balance 5.18 (vS 2.41) -> 3.82 (vS -0.522)
+  s3:w6:hisway:right balance 5.48 (vS 0.005) -> 3.60 (vS 6.847)
+D2: 5 balance falls 0.25 s or more sooner than braced, 1 of them below 4 m/s 0.25 s before
+  s1:w6:hisway:left balance 3.55 (vS 2.256) -> 2.75 (vS 4.709)
+  s2:w11:hisway:left balance 3.82 (vS 4.573) -> 2.90 (vS 6.099)
+  s2:w11:hisway:right balance 4.13 (vS 1.833) -> 3.12 (vS 5.25)
+  s2:w2:hisway:left balance 4.55 (vS 1.711) -> 2.78 (vS 3.541)
+  s2:w2:hisway:right balance 4.38 (vS 4.69) -> 2.80 (vS 4.016)
+E1: 7 balance falls 0.25 s or more sooner than braced, 4 of them below 4 m/s 0.25 s before
+  s1:w6:hisway:right balance 3.90 (vS 0.83) -> 3.63 (vS 1.429)
+  s2:w11:hisway:left balance 3.82 (vS 4.573) -> 3.35 (vS 5.108)
+  s2:w2:hisway:right balance 4.38 (vS 4.69) -> 4.12 (vS 0.287)
+  s3:w12:hisway:left balance 5.67 (vS 0.714) -> 4.73 (vS -1.314)
+  s3:w12:hisway:right balance 5.18 (vS 2.41) -> 4.85 (vS 2.308)
+  s3:w6:hisway:left balance 5.27 (vS 3.557) -> 3.37 (vS 7.297)
+  s3:w6:hisway:right balance 5.48 (vS 0.005) -> 4.13 (vS 4.866)
+E2: 7 balance falls 0.25 s or more sooner than braced, 3 of them below 4 m/s 0.25 s before
+  s1:w6:hisway:left balance 3.55 (vS 2.256) -> 3.15 (vS 5.347)
+  s1:w6:hisway:right balance 3.90 (vS 0.83) -> 3.62 (vS 3.843)
+  s2:w11:hisway:right balance 4.13 (vS 1.833) -> 3.35 (vS 4.798)
+  s2:w2:hisway:right balance 4.38 (vS 4.69) -> 3.00 (vS 6.882)
+  s3:w12:hisway:left balance 5.67 (vS 0.714) -> 5.12 (vS 2.475)
+  s3:w12:hisway:right balance 5.18 (vS 2.41) -> 4.90 (vS 1.427)
+  s3:w6:hisway:left balance 5.27 (vS 3.557) -> 3.00 (vS 5.93)
+E3: 0 balance falls 0.25 s or more sooner than braced, 0 of them below 4 m/s 0.25 s before
