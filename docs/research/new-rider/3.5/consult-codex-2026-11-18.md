@@ -8203,3 +8203,32 @@ are unread and were moved aside, not deleted. The gate is fixed.
 - a 5193 launch entry, `breakline-quick-lean-5193`, which carries every ride on his list.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8w dispatched: the swing back after a faster turn — logic or physics?
+
+**One design was checked and dropped before any build:** a lean pace scaled by speed, meant to keep 3.8v's Big-wave gain and drop
+its Medium cost.
+- U3's 7 sooner Medium falls started fast: 4 of them at 8.4–8.6 m/s at the onset, against a Medium median of 6.4 and a Big median
+  of 7.6 (`<scratch>/38v-review/onset_speed.py`).
+- So a pace scaled by speed would have pushed those rides harder, not spared them.
+
+**3.8w dispatched under rule 8** (`claude/exit-swing`, brief `ad783c36`; Opus at high effort; a read round with no switch). Every
+faster turn so far (3.6u's B, 3.8d's M, 3.8m's grip, 3.8u's U2 and U3, 3.8v's P) fails after the release.
+- **The question,** in 3.8o's form: what drives the board's harder swing back after the release? Is it the rider's own actuation
+  (logic) or the water's answer to the board's state (physics)?
+- **What it reads:**
+  - the board's yaw and roll ledgers by source, from the release to the fall;
+  - the rider's commands;
+  - 3.8d's state-at-release rule;
+  - the dry legs' one-ride flip.
+- **The rows:** 3.8u's and 3.8v's saved rows, with 3.8d's M, 3.8m's A1 and 3.6u's B as checks.
+- **If it is logic,** it names the decision in the code. If it is physics, it names the term and the question for the water-physics
+  advisor.
+
+**Ride list:** sent to the orchestration session at about 15:45. One 5193 server from `claude/quick-lean` serves:
+1. the faster reverse turn (dry legs), first;
+2. the dry legs;
+3. the quicker lean-in (braced legs), for feel;
+4. 3.8d's dip.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
