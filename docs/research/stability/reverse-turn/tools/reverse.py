@@ -160,6 +160,11 @@ def per_ride(ride, turn_for):
     t_rev = reversal_at(frames, s1)
     lab = ride.label or {}
     out = {'id': ride.id, 'stance': stance_of(ride.script), 's1': s1, 't_rev': t_rev, 'label': lab}
+    fell = lab.get('fell')
+    t_ph = t_rev if t_rev is not None else 1 + turn_for - STEP
+    out['phase'] = None if not lab.get('stood') else ('lasts' if lab.get('lasts') else 'cut' if not fell else
+                                                      'before' if lab['fellAt'] <= t_ph + 1e-9 else
+                                                      'during' if lab['fellAt'] < t_ph + STEP + turn_for - 1e-9 else 'after')
     if t_rev is None:
         return out
     standing = [f for f in frames if 'res' in f]
@@ -190,10 +195,6 @@ def per_ride(ride, turn_for):
     for key in ('vS', 'yaw', 'rail', 'bank', 'ask'):
         v = get(a, key) if a else None
         out[f'{key}@rev'] = None if v is None else v * s_new
-    fell = lab.get('fell')
-    out['phase'] = None if not lab.get('stood') else ('lasts' if lab.get('lasts') else 'cut' if not fell else
-                                                      'before' if lab['fellAt'] < t_rev - 1e-9 else
-                                                      'during' if lab['fellAt'] < t_rev + STEP + turn_for - 1e-9 else 'after')
     return out
 
 

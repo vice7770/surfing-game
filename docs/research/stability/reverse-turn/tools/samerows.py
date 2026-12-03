@@ -30,9 +30,9 @@ def rows(path, scripts):
     return out
 
 
-def same(a, b):
-    """a (this round's) equals b (3.8l's) on every field b has."""
-    return all(k in a and a[k] == v for k, v in b.items())
+def same(a, b, skip=()):
+    """a (this round's) equals b (3.8l's) on every field b has (but `skip`: the script's name, in C2)."""
+    return all(k in skip or (k in a and a[k] == v) for k, v in b.items())
 
 
 all_c1 = [0, 0]
@@ -71,7 +71,7 @@ for s in SEEDS:
                 if a is None and b is None:
                     continue
                 n += 1
-                if a is not None and b is not None and same(a, b):
+                if a is not None and b is not None and same(a, b, ('script',)):
                     m += 1
                 elif len(bad) < 3:
                     bad.append((kind, script, wave, tick))
