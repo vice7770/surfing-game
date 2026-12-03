@@ -1,4 +1,4 @@
-"""3.8v (3.8u's, with the steer's peak added before any 3.8v row): the arms on one single-turn bench against their base (REGISTRATION.md §4-5). 3.8q's `dip_bench.py`, re-cut for
+"""3.8z: "the switch acted" also counts the carve's read-out (`o.ct`, a share above 0). 3.8v (3.8u's, with the steer's peak added before any 3.8v row): the arms on one single-turn bench against their base (REGISTRATION.md §4-5). 3.8q's `dip_bench.py`, re-cut for
 this round: each arm paired with its own base (U1, U2, U3 with A0; U2d with A0d), per stance, both goals.
 
 usage: REL=2.0 [SEEDS=1,2,3] [GROUP=big] python3 -I bench.py <bench dir> <base> <arm> [<arm> ...]
@@ -174,7 +174,7 @@ def main(bench, base, arms):
         print(f'  rides whose fate or fall time differs ({len(diff)}):' + ''.join(f'\n    {k}: {base} {fate(bl[k])} / {a} {fate(lab.get(k))}' for k in diff))
         for s in STANCES:
             ks = [k for k in bl if stance_of(k) == s and side(k)]
-            fired = sum(1 for k in ks if any((r.get('ep') or {}).get('n', 0) > 0 for r in o.get(k, {}).values()))
+            fired = sum(1 for k in ks if any((r.get('ep') or {}).get('n', 0) > 0 or (r.get('ct') or {}).get('sh', 0) > 0 for r in o.get(k, {}).values()))  # 3.8z: the carve's share too
             same = sum(1 for k in ks if o.get(k) == bo.get(k))
             print(f'  {s}: {len(ks)} steer rides; the switch acted on {fired}; o rows equal to the base\'s on {same}')
             if fired == 0:

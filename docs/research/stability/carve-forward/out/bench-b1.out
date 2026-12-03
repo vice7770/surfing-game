@@ -1,0 +1,90 @@
+== runs/b1 (big, seeds [1, 2, 3]) REL 2.0; base A0; arms F10, F15, B, FA; labelled rides A0 162, F10 162, F15 162, B 162, FA 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  A0    : none 0/13 (= 13); 12; 2; 9 of 36 | compress 0/9 (= 9); 12; 0; 15 of 36 | crouch 0/6 (= 6); 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  F10   : none 0/13 (= 13); 12; 2; 9 of 36 | compress 0/9 (= 9); 12; 0; 15 of 36 | crouch 0/6 (= 6); 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  F15   : none 0/13 (= 13); 12; 2; 9 of 36 | compress 0/9 (= 9); 12; 0; 15 of 36 | crouch 0/6 (= 6); 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  B     : none 0/13 (= 13); 12; 2; 9 of 36 | compress 0/9 (= 9); 12; 0; 15 of 36 | crouch 0/6 (= 6); 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  FA    : none 0/13 (= 13); 12; 2; 9 of 36 | compress 0/9 (= 9); 12; 0; 15 of 36 | crouch 0/6 (= 6); 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+
+-- F10 against A0
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (3):
+    big:s1:w13:compress:left: A0 wave 1.43 / F10 wave 1.42
+    big:s1:w8:compress:left: A0 wave 1.48 / F10 wave 1.50
+    big:s2:w12:compress:right: A0 wave 3.63 / F10 wave 3.47
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+-- F15 against A0
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (3):
+    big:s1:w13:compress:left: A0 wave 1.43 / F15 wave 1.42
+    big:s1:w8:compress:left: A0 wave 1.48 / F15 wave 1.50
+    big:s2:w12:compress:right: A0 wave 3.63 / F15 wave 3.27
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+-- B against A0
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (3):
+    big:s1:w13:compress:left: A0 wave 1.43 / B wave 1.42
+    big:s1:w8:compress:left: A0 wave 1.48 / B wave 1.50
+    big:s2:w12:compress:right: A0 wave 3.63 / B wave 3.52
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+-- FA against A0
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (16):
+    big:s1:w11:none:left: A0 balance 4.87 / FA balance 4.78
+    big:s1:w11:none:right: A0 balance 4.85 / FA balance 4.63
+    big:s1:w13:compress:left: A0 wave 1.43 / FA wave 1.42
+    big:s1:w13:none:left: A0 wave 1.68 / FA wave 1.72
+    big:s1:w5:none:left: A0 balance 2.25 / FA balance 2.27
+    big:s1:w6:none:left: A0 balance 4.78 / FA balance 4.17
+    big:s1:w6:none:right: A0 balance 4.65 / FA balance 4.37
+    big:s1:w8:compress:left: A0 wave 1.48 / FA wave 1.50
+    big:s1:w9:none:right: A0 balance 2.30 / FA balance 2.72
+    big:s2:w10:none:right: A0 balance 2.52 / FA balance 2.50
+    big:s2:w12:compress:right: A0 wave 3.63 / FA wave 3.27
+    big:s2:w12:crouch:right: A0 wave 3.47 / FA wave 2.95
+    big:s3:w3:none:left: A0 whitewater 3.43 / FA whitewater 3.58
+    big:s3:w3:none:right: A0 whitewater 2.98 / FA whitewater 3.37
+    big:s3:w6:none:left: A0 balance 2.82 / FA balance 2.78
+    big:s3:w6:none:right: A0 balance 2.82 / FA balance 3.02
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+Rule 9 on this bench against A0 (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  F10   : line 1 9 of 36 (base 9) met; line 2 H by tS 2.5 +0.00 (n 23, up 2, down 0, mean +0.28) met; line 3 0 lost met; line 4 (bench) none worse met
+  F15   : line 1 9 of 36 (base 9) met; line 2 H by tS 2.5 +0.00 (n 23, up 2, down 0, mean +0.44) met; line 3 0 lost met; line 4 (bench) none worse met
+  B     : line 1 9 of 36 (base 9) met; line 2 H by tS 2.5 +0.00 (n 23, up 2, down 0, mean +0.30) met; line 3 0 lost met; line 4 (bench) none worse met
+  FA    : line 1 9 of 36 (base 9) met; line 2 H by tS 2.5 +0.00 (n 23, up 2, down 0, mean +0.44) met; line 3 0 lost met; line 4 (bench) none worse met
+
+#### Bd against Ad
+== runs/b1 (big, seeds [1, 2, 3]) REL 2.0; base Ad; arms Bd; labelled rides Ad 162, Bd 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  Ad    : none 0/10 (= 10); 12; 1; 13 of 36 | compress 0/8 (= 8); 12; 0; 16 of 36 | crouch 0/8 (= 8); 12; 0; 16 of 36 | straight: balance 3, lasting 33 of 54
+  Bd    : none 0/10 (= 10); 12; 1; 13 of 36 | compress 0/8 (= 8); 12; 0; 16 of 36 | crouch 0/8 (= 8); 12; 0; 16 of 36 | straight: balance 3, lasting 33 of 54
+
+-- Bd against Ad
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (1):
+    big:s2:w12:compress:right: Ad wave 3.27 / Bd wave 3.28
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  compress: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+
+Rule 9 on this bench against Ad (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  Bd    : line 1 8 of 36 (base 8) met; line 2 H by tS 2.5 +0.00 (n 24, up 3, down 1, mean +0.21) met; line 3 0 lost met; line 4 (bench) none worse met

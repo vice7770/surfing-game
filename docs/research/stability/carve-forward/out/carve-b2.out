@@ -1,0 +1,119 @@
+# 3.8z carve reader: runs/b2, base A0, arms ['F15', 'S15'], group big, seeds [1, 2, 3], release tS 3.0
+
+## compress
+
+| arm | stood | gate frames > 0 (rides) | ct.on rides | first open tS (median) | greatest share (median) | shift added (median, m) | rail peak to release | place in gate frames | place with share > 0.5 | deep window: n, place | in / behind / ahead / no band / off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 36 | 25 | 0 | - | - | - | 36.9 | - | - | 27, - | 0 / 0 / 0 / 0 / 0 |
+| F15 | 36 | 25 | 25 | 2.13 | 1.00 | +0.138 | 39.7 | - | - | 27, - | 0 / 0 / 0 / 0 / 0 |
+| S15 | 36 | 25 | 30 | 1.00 | 1.00 | +0.150 | 45.6 | - | - | 25, - | 0 / 0 / 0 / 0 / 0 |
+
+**The place, paired arm - base** (gate frames: rides where both have them; deep window: rides where both have it)
+
+- F15: gate frames -; deep window -
+- S15: gate frames -; deep window -
+
+**The pull: G from the path, after the rail first reaches 27.5 deg toward the steer** (median [n]; paired arm - base)
+
+| arm | rides with a deep rail | first tS (median) | +0.1 s | +0.25 s | +0.5 s | +1.0 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| A0 | 27 | 2.22 | 0.95 [27] | 0.79 [24] | 0.96 [12] | 1.29 [9] |
+| F15 | 27 | 2.22 | 0.95 [27] | 0.74 [24] | 0.91 [12] | 1.30 [10] |
+| S15 | 25 | 2.17 | 0.84 [25] | 0.69 [24] | 0.91 [13] | 0.28 [7] |
+- F15 - A0: +0.1 s -0.005 (27; 6/19); +0.25 s -0.017 (24; 5/17); +0.5 s -0.038 (12; 1/10); +1.0 s -0.017 (9; 4/5)
+- S15 - A0: +0.1 s -0.074 (23; 7/13); +0.25 s -0.092 (20; 4/14); +0.5 s -0.174 (8; 2/6); +1.0 s -0.850 (2; 0/2)
+
+**The speed and the rail** (o.vS, m/s; the rail toward the steer, deg), median; paired arm - base (median (pairs; up/down))
+
+| arm | vS 2.0 | vS 2.5 | vS 3.0 | vS 4.0 | least vS from the release | rail 1.5 | rail 2.0 | rail 2.5 | rail 3.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 10.23 | 9.09 | 8.61 | 5.13 | 2.90 | 6.9 | 19.0 | 18.4 | 36.3 |
+| F15 | 10.23 | 9.09 | 8.64 | 5.39 | 2.92 | 6.9 | 19.0 | 18.4 | 40.4 |
+| S15 | 10.19 | 9.40 | 8.41 | 7.92 | 3.09 | 6.6 | 19.6 | 29.5 | 62.1 |
+- F15 - A0: vS 2.0 +0.000 (28; 0/2); vS 2.5 +0.000 (21; 3/8); vS 3.0 +0.000 (16; 5/7); vS 4.0 +0.000 (10; 4/3); least vS +0.003 (16; 8/4); rail 1.5 +0.000 (28; 0/0); rail 2.0 +0.000 (28; 2/0)
+- S15 - A0: vS 2.0 -0.082 (25; 5/20); vS 2.5 +0.191 (19; 13/6); vS 3.0 +0.066 (12; 7/5); vS 4.0 -1.474 (1; 0/1); least vS -0.330 (12; 4/8); rail 1.5 -0.166 (26; 8/18); rail 2.0 +1.188 (25; 22/3)
+
+**The after-turn roll-over** (balance falls at or after the release with |rail| >= 40 deg and vS < 5 m/s at fellAt - 0.25 s)
+
+- A0: 3 of 11 balance falls after the release; s2:w6:compress:left at 5.32 s, 0.77 m/s, 50 deg, s3:w7:compress:right at 4.98 s, 3.33 m/s, 53 deg, s3:w9:compress:right at 4.70 s, 4.31 m/s, 44 deg
+- F15: 1 of 10 balance falls after the release; s3:w7:compress:right at 4.95 s, 3.69 m/s, 42 deg
+- S15: 0 of 9 balance falls after the release; 
+
+## crouch
+
+| arm | stood | gate frames > 0 (rides) | ct.on rides | first open tS (median) | greatest share (median) | shift added (median, m) | rail peak to release | place in gate frames | place with share > 0.5 | deep window: n, place | in / behind / ahead / no band / off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 36 | 23 | 0 | - | - | - | 41.4 | - | - | 25, - | 0 / 0 / 0 / 0 / 0 |
+| F15 | 36 | 23 | 0 | - | - | - | 41.4 | - | - | 25, - | 0 / 0 / 0 / 0 / 0 |
+| S15 | 36 | 23 | 0 | - | - | - | 41.4 | - | - | 25, - | 0 / 0 / 0 / 0 / 0 |
+
+**The place, paired arm - base** (gate frames: rides where both have them; deep window: rides where both have it)
+
+- F15: gate frames -; deep window -
+- S15: gate frames -; deep window -
+
+**The pull: G from the path, after the rail first reaches 27.5 deg toward the steer** (median [n]; paired arm - base)
+
+| arm | rides with a deep rail | first tS (median) | +0.1 s | +0.25 s | +0.5 s | +1.0 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| A0 | 25 | 2.15 | 0.81 [25] | 0.59 [23] | 1.06 [11] | -0.60 [9] |
+| F15 | 25 | 2.15 | 0.81 [25] | 0.59 [23] | 1.06 [11] | -0.60 [9] |
+| S15 | 25 | 2.15 | 0.81 [25] | 0.59 [23] | 1.06 [11] | -0.60 [9] |
+- F15 - A0: +0.1 s +0.000 (25; 0/0); +0.25 s +0.000 (23; 0/0); +0.5 s +0.000 (11; 0/0); +1.0 s +0.000 (9; 0/0)
+- S15 - A0: +0.1 s +0.000 (25; 0/0); +0.25 s +0.000 (23; 0/0); +0.5 s +0.000 (11; 0/0); +1.0 s +0.000 (9; 0/0)
+
+**The speed and the rail** (o.vS, m/s; the rail toward the steer, deg), median; paired arm - base (median (pairs; up/down))
+
+| arm | vS 2.0 | vS 2.5 | vS 3.0 | vS 4.0 | least vS from the release | rail 1.5 | rail 2.0 | rail 2.5 | rail 3.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 10.12 | 9.04 | 8.39 | 6.50 | 2.65 | 6.0 | 18.6 | 14.3 | 38.6 |
+| F15 | 10.12 | 9.04 | 8.39 | 6.50 | 2.65 | 6.0 | 18.6 | 14.3 | 38.6 |
+| S15 | 10.12 | 9.04 | 8.39 | 6.50 | 2.65 | 6.0 | 18.6 | 14.3 | 38.6 |
+- F15 - A0: vS 2.0 +0.000 (28; 0/0); vS 2.5 +0.000 (21; 0/0); vS 3.0 +0.000 (17; 0/0); vS 4.0 +0.000 (10; 0/0); least vS +0.000 (17; 0/0); rail 1.5 +0.000 (32; 0/0); rail 2.0 +0.000 (28; 0/0)
+- S15 - A0: vS 2.0 +0.000 (28; 0/0); vS 2.5 +0.000 (21; 0/0); vS 3.0 +0.000 (17; 0/0); vS 4.0 +0.000 (10; 0/0); least vS +0.000 (17; 0/0); rail 1.5 +0.000 (32; 0/0); rail 2.0 +0.000 (28; 0/0)
+
+**The after-turn roll-over** (balance falls at or after the release with |rail| >= 40 deg and vS < 5 m/s at fellAt - 0.25 s)
+
+- A0: 2 of 10 balance falls after the release; s1:w11:crouch:left at 4.17 s, 1.97 m/s, 79 deg, s1:w11:crouch:right at 4.23 s, 1.84 m/s, 82 deg
+- F15: 2 of 10 balance falls after the release; s1:w11:crouch:left at 4.17 s, 1.97 m/s, 79 deg, s1:w11:crouch:right at 4.23 s, 1.84 m/s, 82 deg
+- S15: 2 of 10 balance falls after the release; s1:w11:crouch:left at 4.17 s, 1.97 m/s, 79 deg, s1:w11:crouch:right at 4.23 s, 1.84 m/s, 82 deg
+
+## none
+
+| arm | stood | gate frames > 0 (rides) | ct.on rides | first open tS (median) | greatest share (median) | shift added (median, m) | rail peak to release | place in gate frames | place with share > 0.5 | deep window: n, place | in / behind / ahead / no band / off |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 36 | 30 | 0 | - | - | - | 48.6 | - | - | 30, - | 0 / 0 / 0 / 0 / 0 |
+| F15 | 36 | 30 | 0 | - | - | - | 48.6 | - | - | 30, - | 0 / 0 / 0 / 0 / 0 |
+| S15 | 36 | 30 | 0 | - | - | - | 48.6 | - | - | 30, - | 0 / 0 / 0 / 0 / 0 |
+
+**The place, paired arm - base** (gate frames: rides where both have them; deep window: rides where both have it)
+
+- F15: gate frames -; deep window -
+- S15: gate frames -; deep window -
+
+**The pull: G from the path, after the rail first reaches 27.5 deg toward the steer** (median [n]; paired arm - base)
+
+| arm | rides with a deep rail | first tS (median) | +0.1 s | +0.25 s | +0.5 s | +1.0 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| A0 | 30 | 1.86 | 0.97 [30] | 0.73 [26] | 0.89 [18] | 1.08 [15] |
+| F15 | 30 | 1.86 | 0.97 [30] | 0.73 [26] | 0.89 [18] | 1.08 [15] |
+| S15 | 30 | 1.86 | 0.97 [30] | 0.73 [26] | 0.89 [18] | 1.08 [15] |
+- F15 - A0: +0.1 s +0.000 (30; 0/0); +0.25 s +0.000 (26; 0/0); +0.5 s +0.000 (18; 0/0); +1.0 s +0.000 (15; 0/0)
+- S15 - A0: +0.1 s +0.000 (30; 0/0); +0.25 s +0.000 (26; 0/0); +0.5 s +0.000 (18; 0/0); +1.0 s +0.000 (15; 0/0)
+
+**The speed and the rail** (o.vS, m/s; the rail toward the steer, deg), median; paired arm - base (median (pairs; up/down))
+
+| arm | vS 2.0 | vS 2.5 | vS 3.0 | vS 4.0 | least vS from the release | rail 1.5 | rail 2.0 | rail 2.5 | rail 3.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 9.98 | 9.06 | 8.02 | 5.91 | 5.52 | 8.6 | 26.1 | 36.6 | 46.8 |
+| F15 | 9.98 | 9.06 | 8.02 | 5.91 | 5.52 | 8.6 | 26.1 | 36.6 | 46.8 |
+| S15 | 9.98 | 9.06 | 8.02 | 5.91 | 5.52 | 8.6 | 26.1 | 36.6 | 46.8 |
+- F15 - A0: vS 2.0 +0.000 (28; 0/0); vS 2.5 +0.000 (21; 0/0); vS 3.0 +0.000 (15; 0/0); vS 4.0 +0.000 (6; 0/0); least vS +0.000 (15; 0/0); rail 1.5 +0.000 (32; 0/0); rail 2.0 +0.000 (28; 0/0)
+- S15 - A0: vS 2.0 +0.000 (28; 0/0); vS 2.5 +0.000 (21; 0/0); vS 3.0 +0.000 (15; 0/0); vS 4.0 +0.000 (6; 0/0); least vS +0.000 (15; 0/0); rail 1.5 +0.000 (32; 0/0); rail 2.0 +0.000 (28; 0/0)
+
+**The after-turn roll-over** (balance falls at or after the release with |rail| >= 40 deg and vS < 5 m/s at fellAt - 0.25 s)
+
+- A0: 3 of 11 balance falls after the release; s3:w7:none:right at 4.92 s, 1.75 m/s, 42 deg, s3:w9:none:left at 4.23 s, 4.94 m/s, 48 deg, s3:w9:none:right at 4.28 s, 4.72 m/s, 53 deg
+- F15: 3 of 11 balance falls after the release; s3:w7:none:right at 4.92 s, 1.75 m/s, 42 deg, s3:w9:none:left at 4.23 s, 4.94 m/s, 48 deg, s3:w9:none:right at 4.28 s, 4.72 m/s, 53 deg
+- S15: 3 of 11 balance falls after the release; s3:w7:none:right at 4.92 s, 1.75 m/s, 42 deg, s3:w9:none:left at 4.23 s, 4.94 m/s, 48 deg, s3:w9:none:right at 4.28 s, 4.72 m/s, 53 deg
+

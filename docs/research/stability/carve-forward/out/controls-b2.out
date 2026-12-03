@@ -1,0 +1,11 @@
+runs/b2/F10 against runs/b2/A0 (seeds [1, 2, 3]): before the gate 164276 rows, 164276 equal, 0 differ, 0 missing; 25 rides opened the gate, 0 of them unchanged after it
+runs/b2/F10 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/F15 against runs/b2/A0 (seeds [1, 2, 3]): before the gate 164276 rows, 164276 equal, 0 differ, 0 missing; 25 rides opened the gate, 0 of them unchanged after it
+runs/b2/F15 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/B against runs/b2/A0 (seeds [1, 2, 3]): before the gate 164276 rows, 164276 equal, 0 differ, 0 missing; 25 rides opened the gate, 0 of them unchanged after it
+runs/b2/B against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/FA against runs/b2/A0 (seeds [1, 2, 3]): before the gate 145066 rows, 145066 equal, 0 differ, 0 missing; 78 rides opened the gate, 0 of them unchanged after it
+runs/b2/FA against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/S15 against runs/b2/A0 (seeds [1, 2, 3]): before the gate 150533 rows, 150533 equal, 0 differ, 0 missing; 30 rides opened the gate, 0 of them unchanged after it
+runs/b2/S15 against runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 48558 rows, 48558 equal, 0 differ, 0 missing in the reference
+runs/b2/Bd against runs/b2/Ad (seeds [1, 2, 3]): before the gate 167056 rows, 167056 equal, 0 differ, 0 missing; 25 rides opened the gate, 0 of them unchanged after it

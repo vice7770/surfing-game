@@ -34,8 +34,8 @@ for part in "$@"; do
     for b in b1 b2; do
       tf=1; [ $b = b2 ] && tf=2
       {
-        for a in $ARMS Bd; do base=A0; [ $a = Bd ] && base=Ad; print "### $a against $base"; python3 -I $T/rdesign.py $A/runs/r/$b/$base $A/runs/r/$b/$a $tf; print "#### rides changed"; python3 -I $T/rlost.py $A/runs/r/$b/$base $A/runs/r/$b/$a $tf compress; done
-        for a in $ARMS; do print "== C2: $a = A0 before tS 1.0"; python3 -I $T/same.py $A/runs/r/$b/$a $A/runs/r/$b/A0 --before 1.0; done
+        for a in $ARMS S15 Bd; do base=A0; [ $a = Bd ] && base=Ad; print "### $a against $base"; python3 -I $T/rdesign.py $A/runs/r/$b/$base $A/runs/r/$b/$a $tf; print "#### rides changed"; python3 -I $T/rlost.py $A/runs/r/$b/$base $A/runs/r/$b/$a $tf compress; done
+        for a in $ARMS S15; do print "== C2: $a = A0 before tS 1.0"; python3 -I $T/same.py $A/runs/r/$b/$a $A/runs/r/$b/A0 --before 1.0; done
       } > $O/rev-$b.out 2>&1
     done ;;
   h)

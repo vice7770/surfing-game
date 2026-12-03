@@ -1,0 +1,28 @@
+== C2/C3: F10 = A0 up to its gate
+runs/m8/F10 against runs/m8/A0 (seeds [1, 2, 3]): before the gate 46661 rows, 46661 equal, 0 differ, 0 missing; 4 rides opened the gate, 0 of them unchanged after it
+== C2/C3: F15 = A0 up to its gate
+runs/m8/F15 against runs/m8/A0 (seeds [1, 2, 3]): before the gate 46661 rows, 46661 equal, 0 differ, 0 missing; 4 rides opened the gate, 0 of them unchanged after it
+== C2/C3: B = A0 up to its gate
+runs/m8/B against runs/m8/A0 (seeds [1, 2, 3]): before the gate 46661 rows, 46661 equal, 0 differ, 0 missing; 4 rides opened the gate, 0 of them unchanged after it
+== C2/C3: FA = A0 up to its gate
+runs/m8/FA against runs/m8/A0 (seeds [1, 2, 3]): before the gate 46661 rows, 46661 equal, 0 differ, 0 missing; 4 rides opened the gate, 0 of them unchanged after it
+== C2/C3: Bd = Ad up to its gate
+runs/m8/Bd against runs/m8/Ad (seeds [1, 2, 3]): before the gate 50850 rows, 50850 equal, 0 differ, 0 missing; 3 rides opened the gate, 0 of them unchanged after it
+== C2: F10 = A0 before tS 1.0
+runs/m8/F10 against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 13689 rows, 13689 equal, 0 differ, 0 missing in the reference
+== C2: F15 = A0 before tS 1.0
+runs/m8/F15 against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 13689 rows, 13689 equal, 0 differ, 0 missing in the reference
+== C2: B = A0 before tS 1.0
+runs/m8/B against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 13689 rows, 13689 equal, 0 differ, 0 missing in the reference
+== C2: FA = A0 before tS 1.0
+runs/m8/FA against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 13689 rows, 13689 equal, 0 differ, 0 missing in the reference
+== C2: Bd = Ad before tS 1.0
+runs/m8/Bd against runs/m8/Ad (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 13599 rows, 13599 equal, 0 differ, 0 missing in the reference
+== C3: F10 = A0 on the rides it does not act in
+runs/m8/F10 against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'hisway', 'none:left', 'none:right', 'none:straight', 'twin'], stances all): 15378 rows, 15378 equal, 0 differ, 0 missing in the reference
+== C3: F15 = A0 on the rides it does not act in
+runs/m8/F15 against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'hisway', 'none:left', 'none:right', 'none:straight', 'twin'], stances all): 15378 rows, 15378 equal, 0 differ, 0 missing in the reference
+== C3: B = A0 on the rides it does not act in
+runs/m8/B against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'hisway', 'none:left', 'none:right', 'none:straight', 'twin'], stances all): 15378 rows, 15378 equal, 0 differ, 0 missing in the reference
+== C4: A0 m8 = 3.8y's A0 (his way steered and the twin, every seed)
+runs/m8/A0 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38y/runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before inf, scripts ['hisway:left', 'hisway:right', 'twin'], stances all): 31094 rows, 31094 equal, 0 differ, 0 missing in the reference

@@ -1,0 +1,3 @@
+runs/b1/S15 against runs/b1/A0 (seeds [1, 2, 3]): before the gate 180517 rows, 180517 equal, 0 differ, 0 missing; 30 rides opened the gate, 0 of them unchanged after it
+runs/b1/S15 against runs/b1/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 58269 rows, 58269 equal, 0 differ, 0 missing in the reference
+runs/b1/S15 against runs/b1/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:straight', 'crouch:left', 'crouch:right', 'crouch:straight', 'none:left', 'none:right', 'none:straight', 'twin'], stances all): 138807 rows, 138807

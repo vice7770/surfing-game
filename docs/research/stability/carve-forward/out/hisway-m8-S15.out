@@ -1,0 +1,12 @@
+A0     steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 7
+S15    steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 11
+F15    steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 8
+
+-- S15 against A0: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 3 (rule 5 MISSED); sooner below 3 m/s: 2; later: 0; H by tS 2.5 median +6.40 (n 16, up 14)
+    med:s1:w6:hisway:left balance 3.55 -> balance 3.07 (vS 0.25 s before 5.801; base 2.256)
+    med:s3:w6:hisway:left balance 5.27 -> balance 2.47 (vS 0.25 s before 7.696; base 3.557)
+    med:s3:w6:hisway:right balance 5.48 -> balance 2.43 (vS 0.25 s before 7.507; base 0.005)
+    (crawl) med:s3:w12:hisway:left balance 5.67 -> balance 4.67 (vS 0.25 s before -0.02; base 0.714)
+    (crawl) med:s3:w12:hisway:right balance 5.18 -> balance 4.68 (vS 0.25 s before 0.316; base 2.41)
+-- F15 against A0: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 1 (rule 5 MISSED); sooner below 3 m/s: 0; later: 0; H by tS 2.5 median +0.00 (n 18, up 0)
+    med:s3:w6:hisway:left balance 5.27 -> balance 3.90 (vS 0.25 s before 6.56; base 3.557)

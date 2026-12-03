@@ -1,0 +1,10 @@
+
+ RUN  v5.0.1 /Users/vicentealmeida/Documents/Codex/surfing-game/.claude/worktrees/carve-forward
+
+
+ Test Files  12 passed (12)
+      Tests  401 passed | 8 expected fail (409)
+   Start at  19:37:22
+   Duration  66.49s (tests 96%, import 2%, transform 2%)
+
+exit 0

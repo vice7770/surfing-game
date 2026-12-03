@@ -1,0 +1,52 @@
+# 3.8z gate read: runs/b1/A0, big, seeds [1, 2, 3]
+
+## compress: 36 steered rides stood; greatest rail in the stick median 19.5 deg [15.0, 25.7]; past 25 deg on 9 (6 within 0.5 s of their fall; 2 of them fall by balance)
+
+- big:s1:w5:compress:left: first at tS 1.93, 12.22 m/s, 5 frames open; fate balance at 2.25 s (within 0.5 s of the fall)
+- big:s1:w5:compress:right: first at tS 1.98, 12.10 m/s, 2 frames open; fate balance at 2.23 s (within 0.5 s of the fall)
+- big:s1:w8:compress:left: first at tS 1.03, 2.56 m/s, 27 frames open; fate wave at 1.48 s (within 0.5 s of the fall)
+- big:s1:w13:compress:left: first at tS 1.10, 3.06 m/s, 20 frames open; fate wave at 1.43 s (within 0.5 s of the fall)
+- big:s2:w5:compress:left: first at tS 1.07, 1.90 m/s, 22 frames open; fate wave at 1.43 s (within 0.5 s of the fall)
+- big:s2:w12:compress:left: first at tS 1.83, 5.38 m/s, 10 frames open; fate wave at 2.40 s
+- big:s2:w12:compress:right: first at tS 1.43, 3.54 m/s, 22 frames open; fate wave at 3.63 s
+- big:s3:w3:compress:left: first at tS 1.90, 5.48 m/s, 6 frames open; fate lasts
+- big:s3:w10:compress:left: first at tS 1.15, 0.43 m/s, 15 frames open; fate wave at 1.40 s (within 0.5 s of the fall)
+
+## crouch: 36 steered rides stood; greatest rail in the stick median 19.0 deg [11.1, 22.8]; past 25 deg on 8 (7 within 0.5 s of their fall; 2 of them fall by balance)
+
+- big:s1:w5:crouch:left: first at tS 1.87, 12.19 m/s, 9 frames open; fate balance at 2.15 s (within 0.5 s of the fall)
+- big:s1:w5:crouch:right: first at tS 1.87, 12.17 m/s, 9 frames open; fate balance at 2.13 s (within 0.5 s of the fall)
+- big:s1:w8:crouch:left: first at tS 1.10, 2.13 m/s, 25 frames open; fate wave at 1.52 s (within 0.5 s of the fall)
+- big:s1:w13:crouch:left: first at tS 1.10, 2.78 m/s, 26 frames open; fate wave at 1.53 s (within 0.5 s of the fall)
+- big:s2:w5:crouch:left: first at tS 1.02, 1.99 m/s, 28 frames open; fate wave at 1.48 s (within 0.5 s of the fall)
+- big:s2:w12:crouch:left: first at tS 1.87, 2.14 m/s, 8 frames open; fate wave at 2.33 s (within 0.5 s of the fall)
+- big:s2:w12:crouch:right: first at tS 1.60, 2.64 m/s, 24 frames open; fate wave at 3.47 s
+- big:s3:w10:crouch:left: first at tS 1.02, 0.81 m/s, 25 frames open; fate wave at 1.43 s (within 0.5 s of the fall)
+
+## none: 34 steered rides stood; greatest rail in the stick median 28.4 deg [23.2, 33.6]; past 25 deg on 24 (6 within 0.5 s of their fall; 11 of them fall by balance)
+
+- big:s1:w5:none:left: first at tS 1.80, 12.38 m/s, 13 frames open; fate balance at 2.25 s (within 0.5 s of the fall)
+- big:s1:w5:none:right: first at tS 1.82, 12.17 m/s, 12 frames open; fate balance at 2.27 s (within 0.5 s of the fall)
+- big:s1:w6:none:left: first at tS 1.82, 10.67 m/s, 12 frames open; fate balance at 4.78 s
+- big:s1:w6:none:right: first at tS 1.83, 10.65 m/s, 11 frames open; fate balance at 4.65 s
+- big:s1:w8:none:left: first at tS 1.25, 1.95 m/s, 14 frames open; fate wave at 1.48 s (within 0.5 s of the fall)
+- big:s1:w9:none:left: first at tS 1.75, 8.43 m/s, 6 frames open; fate lasts
+- big:s1:w9:none:right: first at tS 1.73, 8.41 m/s, 7 frames open; fate balance at 2.30 s
+- big:s1:w11:none:left: first at tS 1.82, 10.11 m/s, 11 frames open; fate balance at 4.87 s
+- big:s1:w11:none:right: first at tS 1.78, 10.10 m/s, 13 frames open; fate balance at 4.85 s
+- big:s1:w13:none:left: first at tS 1.23, 2.60 m/s, 27 frames open; fate wave at 1.68 s (within 0.5 s of the fall)
+- big:s2:w6:none:left: first at tS 1.83, 10.80 m/s, 11 frames open; fate lasts
+- big:s2:w6:none:right: first at tS 1.82, 10.82 m/s, 12 frames open; fate lasts
+- big:s2:w5:none:right: first at tS 1.87, -0.58 m/s, 9 frames open; fate wave at 2.32 s (within 0.5 s of the fall)
+- big:s2:w10:none:right: first at tS 1.82, 11.59 m/s, 11 frames open; fate balance at 2.52 s
+- big:s2:w15:none:left: first at tS 1.82, 9.87 m/s, 6 frames open; fate lasts
+- big:s3:w3:none:left: first at tS 1.88, 5.08 m/s, 7 frames open; fate whitewater at 3.43 s
+- big:s3:w3:none:right: first at tS 1.68, 4.78 m/s, 19 frames open; fate whitewater at 2.98 s
+- big:s3:w6:none:left: first at tS 1.87, 6.70 m/s, 8 frames open; fate balance at 2.82 s
+- big:s3:w6:none:right: first at tS 1.85, 6.71 m/s, 9 frames open; fate balance at 2.82 s
+- big:s3:w7:none:right: first at tS 1.78, 9.69 m/s, 10 frames open; fate lasts
+- big:s3:w9:none:left: first at tS 1.85, 9.26 m/s, 7 frames open; fate lasts
+- big:s3:w9:none:right: first at tS 1.78, 9.14 m/s, 7 frames open; fate lasts
+- big:s3:w10:none:right: first at tS 1.35, -0.38 m/s, 25 frames open; fate wave at 1.77 s (within 0.5 s of the fall)
+- big:s3:w13:none:right: first at tS 1.83, 11.48 m/s, 10 frames open; fate balance at 2.92 s
+

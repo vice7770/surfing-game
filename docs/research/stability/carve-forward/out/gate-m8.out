@@ -1,0 +1,9 @@
+# 3.8z gate read: runs/m8/A0, med, seeds [1, 2, 3]
+
+## hisway: 20 steered rides stood; greatest rail in the stick median 18.8 deg [16.9, 21.7]; past 25 deg on 4 (2 within 0.5 s of their fall; 2 of them fall by balance)
+
+- med:s2:w5:hisway:left: first at tS 1.78, 2.67 m/s, 14 frames open; fate whitewater at 2.28 s (within 0.5 s of the fall)
+- med:s2:w5:hisway:right: first at tS 1.85, 4.36 m/s, 10 frames open; fate whitewater at 2.30 s (within 0.5 s of the fall)
+- med:s3:w6:hisway:left: first at tS 1.83, 7.45 m/s, 10 frames open; fate balance at 5.27 s
+- med:s3:w6:hisway:right: first at tS 1.87, 7.62 m/s, 8 frames open; fate balance at 5.48 s
+

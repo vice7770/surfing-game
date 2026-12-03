@@ -1,0 +1,3 @@
+runs/m8/S15 against runs/m8/A0 (seeds [1, 2, 3]): before the gate 27661 rows, 27661 equal, 0 differ, 0 missing; 20 rides opened the gate, 0 of them unchanged after it
+runs/m8/S15 against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before 1.0, scripts all, stances all): 13689 rows, 13689 equal, 0 differ, 0 missing in the reference
+runs/m8/S15 against runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['hisway', 'twin'], stances all): 15378 rows, 15378 equal, 0 differ, 0 missing in the reference
