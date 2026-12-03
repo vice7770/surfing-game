@@ -1,6 +1,6 @@
 # 3.8o registration: the reverse turn (rail to rail in Compress)
 
-*The builder (Claude Opus 5.5), surfer track, 2026-12-03, written 00:36–00:42 UTC, before any Canyon row of this round. Brief:
+*The builder (Claude Opus 5.5), surfer track, 2026-12-03, written 00:36–00:41 UTC and pushed at 00:41 UTC (`49a95573`), before any Canyon row of this round. Brief:
 `BRIEF.md`. Branch `claude/reverse-turn` from `claude/pitch-ledger` `426bdc0e`. A measurement round: nothing in `src`
 changes for the benches below, nothing changes in the game by default, nothing is served.*
 
