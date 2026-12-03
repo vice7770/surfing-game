@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 47, 2026-12-03: 3.8u reviewed (?entryPace, the lean's
+     Function lines are from claude/turn-entry a1f22e33. Version 48, 2026-12-03: 3.8v reviewed (?entryPace=pace-compress, the faster
+     lean in Compress only: with the braced legs the best Compress entry so far, 3-4 deg further with no more falls on the big
+     waves, but one ride lost on new waves; with the dry legs it fails; with the faster reverse turn it costs the short reverse a
+     ride; its sooner falls on his way come after the release); version 47, 2026-12-03: 3.8u reviewed (?entryPace, the lean's
      pace doubled when a turn starts: in Compress about 4 deg further on the big waves with fewer falls, but standing tall it
      costs rides, the sink does not help at the start of a turn, and on his way on Medium waves the falls come sooner; nothing
      passes); 3.8v running (?entryPace=pace-compress: with the dry legs it fails the 1 s turn); version 46, 2026-12-03: 3.8t (the faster reverse turn in Compress only:
@@ -431,7 +434,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                   <li>The left stick asks steer × 50° of lean (<code>RAIL_RANGE</code>).</li>
                   <li>The ask is capped at the lean a 4.5 m-radius turn holds at this speed (<code>TURN_RADIUS</code>): 38° at 5.9 m/s.</li>
                   <li>It is eased in at no more than 1.4 rad/s (<code>LEAN_IN_RATE</code>), giving <code>leanAsked</code>.</li>
-                  <li>A test switch, <code>?entryPace</code> (3.8u, 3.8v), doubles this pace for about 0.3 s when you start a turn. In Compress he leans in about 8° more by half a second, but the board first swings 8–15°/s further the wrong way, as 3.6l predicted. It is not served.</li>
+                  <li>A test switch, <code>?entryPace</code> (3.8u, 3.8v), doubles this pace for about 0.3 s when you start a turn. In Compress he leans in about 8° more by half a second, but the board first swings 8–15°/s further the wrong way, as 3.6l predicted. The falls it brings sooner on your way come after you let go, when the board swings back harder, not at the start (3.8v). It is not served.</li>
                   <li>The same pace applies when you reverse the stick. From a full lean one way (50°) to the other is 100°, so the lean asked crosses upright about 0.63 s after you reverse, and until about then the surfer and the board move exactly as if you had let go (3.8o, measured on Canyon Big in every stance).</li>
                 </ul>
               </div>
@@ -631,7 +634,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <ul>
               <li><b><code>pace</code> (the faster lean alone):</b> in Compress the board is about 4° further round 1.5 s into the turn, on 23 of 23 rides, with 7 falls of 36 against 9. Standing tall it falls 17 times against 13 and loses 4 rides that lasted.</li>
               <li><b>With the sink</b> (<code>sink-pace</code>, <code>compress</code>): Compress turns less than with the faster lean alone, and left turns go over after you let go.</li>
-              <li><b><code>pace-compress</code></b> (the faster lean in Compress only): with the dry legs it falls 10 times against 8 and loses two left turns. With the braced legs it is being checked on new waves.</li>
+              <li><b><code>pace-compress</code></b> (the faster lean in Compress only): with the dry legs it turns Compress about 3° further but falls 10 times against 8 and loses two left turns. With the braced legs it is the faster lean alone in Compress: 7 falls against 9, none lost, and on new waves about 3.4° further, but one left turn that lasted now falls. Its full report has no group worse, with 3 Compress falls that come sooner after you let go.</li>
               <li>On your way of riding on Medium waves, every version makes 4–7 falls come sooner. With the faster lean alone, all 7 start after you let go. None passes your rule 9, and none is served.</li>
             </ul>
           </li>
@@ -1043,6 +1046,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>The sink is what makes the faster lean safe: the faster lean alone swings the board the old way first. Rising instead of sinking makes it worse. So it goes down, as in your clips, and your rule 12 still holds.</li>
         <li>It only acts when you reverse; every other ride is exactly as today. Ready for your ride, with the dry legs.</li>
         <li>3.8s checked it on waves it had not seen: in Compress it holds (about 14° further after one second, nothing lost on the short turn). Standing tall it costs rides (reversals fall about three times as often), so it is for Compress; 3.8t made it act in Compress only (<code>?reverseDip=sink-pace-compress</code>): a Compress reversal is exactly the faster reverse turn, and a reversal standing tall or in Crouch is exactly today's. Your way, after a long reverse, a few rides fall a little sooner at 2–5 m/s.</li>
+        <li>3.8v: with the quicker lean-in on as well (dry legs), the short reverse falls once more of 36 and loses one ride, and its turn the new way is about the same. So the two are separate rides for now.</li>
       </ul>
     </li>
     <li><b>3.8u: the faster lean when you start a turn.</b> (The bots' turns on the big waves and your way on Medium waves; a test switch, <code>?entryPace</code>.)
@@ -1051,7 +1055,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>The board first swings further the wrong way, as 3.6l said it would, then turns further: in Compress about 4° further on the big waves, on 23 of 23 rides, with 7 falls of 36 instead of 9.</li>
         <li>Standing tall it falls more (17 of 36 against 13) and loses rides. The half-step sink that made the reverse turn safe does not help here: Compress turns less, and left turns go over after you let go.</li>
         <li>On your way of riding on Medium waves, every version makes falls come sooner, after you let go, and turns no faster. Nothing passes your rule 9.</li>
-        <li>3.8v made it act in Compress only (<code>?entryPace=pace-compress</code>). With the dry legs it fails: Compress falls 10 times against 8, and two left turns are lost. With today's braced legs it is being checked on new waves.</li>
+        <li>3.8v made it act in Compress only (<code>?entryPace=pace-compress</code>). With the dry legs it fails: Compress falls 10 times against 8, and two left turns are lost. With today's braced legs it turns about 3.4° further on new waves too, but one left turn that lasted now falls; its full report has no group worse, and 3 Compress falls come sooner after you let go. You can ask to ride it for feel: your address with <code>&amp;entryPace=pace-compress</code>.</li>
       </ul>
     </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
@@ -1290,7 +1294,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <dd><ul>
           <li>The lean coming in twice as fast when you start a turn turns Compress about 4° further on the big waves, with fewer falls (7 of 36 against 9). Standing tall it falls more, and on your way on Medium waves the falls come sooner after you let go.</li>
           <li>The half-step sink that made the reverse turn safe does not help at the start of a turn, probably because the board is still flat there and the sink unloads it before it is on its rail.</li>
-          <li>Not passing your rule 9, and not served. 3.8v checks the faster lean in Compress only.</li>
+          <li>3.8v: in Compress only, with the braced legs, it is the best Compress entry so far (3–4° further, no more falls on the big waves in the full report), but it lost one ride on new waves. With the dry legs it fails. Not passing your rule 9, and not served.</li>
         </ul></dd>
         <dt>What is open</dt>
         <dd>A look-ahead that can tell the turns that would fall from the good ones. And the slow end: after a 2 s turn most falls come after the board slows below 4 m/s, which no limit on the lean reaches. 3.8h measured it: he falls when he still leans as the board slows.</dd>
