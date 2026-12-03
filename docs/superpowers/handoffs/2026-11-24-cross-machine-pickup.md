@@ -55,6 +55,43 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note for Vicente (the surfer track; written 2026-12-03 from about 23:36 UTC; 3.9b's result is added when it lands).**
+  - **What ran tonight:**
+    - 3.8z: weight forward in a carve.
+    - 3.9a: the speed.
+    - 3.9b: the whole stance moved forward. It is still running.
+  - **The speed on the screen is real, but it runs high on the wave's face.**
+    - The km/h shown is the board's speed over the ground.
+    - On the face the water itself flows toward the shore under him. So the number reads 35–50 % above the board's speed through the water.
+      Right after standing on a Big wave it shows about 29 km/h while the board moves about 19 through the water.
+    - The ripples and foam you watch drift with the water, so your eye sees about the slower speed.
+    - After a turn the two agree.
+    - So "the speed value is too high but the surfer is going slower" is right.
+  - **The take-off is the old surfer's, given the same cue.** The old one felt faster for two reasons:
+    - Its cue came about 0.4 s sooner, nearer the crest, and it caught more waves (25 of 42 against 18). The later cue in your address
+      was added to stop him stalling at the crest.
+    - The old surfer got about 5 km/h free on every Compress turn, from a force with no source. That force was removed on purpose.
+  - **What slows him after a turn:** mostly the board's hull pushing water, then friction.
+    - The friction looks 1.4–1.9 times too high.
+    - It is worth about 1–2 km/h over a few seconds.
+  - **Where he stands:** about 24 cm behind the board's middle in every turn.
+    - In the test tank, standing 10–15 cm further forward lets a deep carve hold, and saves speed at 5–6 m/s.
+    - Moving his weight forward only while you steer (3.8z) does not work: his weight gets there about a second late, after you let go, and
+      he falls more.
+    - 3.9b moves the whole stance forward instead. Result: pending.
+  - **Rides to try** (one server on 5193 from `claude/quick-lean`, started on your word):
+    1. The faster reverse turn with the dry legs: `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&reverseDip=sink-pace-compress`.
+    2. The dry legs alone: `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry`.
+    3. The quicker lean-in on today's legs: `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&entryPace=pace-compress`.
+    - Ride 4 (the dip) is dropped, as you said.
+    - 3.9b's forward stance joins the list if it passes.
+  - **Your decisions:**
+    - (a) Which speed the screen shows: over the ground, as GPS reports for real surfers, or through the water, as you see it and as makes
+      the board plane.
+    - (b) The cue: keep the later one, with no crest stalls, or try the old one, earlier with more speed from the wave but some stalls.
+    - (c) May the water-physics advisor check the friction, before any change behind a switch?
+    - (d) Still open: the dry legs as normal; and where "Physics decides" ends and rule 5 begins (the advisor says about 3.5–4 m/s).
+  - **Usage:** the weekly limit was 85 % at about 23:34 UTC, and it resets on 8 December. Nothing new starts past 95 % until you say.
 - **Status, 2026-12-03, about 23:32 UTC (the surfer track): 3.8z reviewed; the app's worktree guard; 3.9b dispatched; How the Surfer
   Moves version 52.**
   - **3.8z** (`claude/carve-forward`; my review is README §15, `2e49cfa8`): no arm passes.
