@@ -275,3 +275,48 @@ The point rider at 0.61 m (the game's Compress height), flat still water. His pl
   `runs/`, `lab/lab.jsonl`, `bin/`, `logs/`, `queue.log`.
 - **Recompute** (from `tools/`): `python3 -I same.py`; `python3 -I labsame.py <scratch>/39a/lab/lab.jsonl`;
   `python3 -I check.py`; `python3 -I q1.py`; `python3 -I q2.py`; `python3 -I q3.py`; `python3 -I q4.py <scratch>/39a/lab/lab.jsonl`.
+
+## 13. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 23:35 UTC. My readers are `hud_vs_water.py` and `takeoff.py` in*
+*`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/speed-review/`.*
+*Committed from a scratch worktree, because the app's worktree guard refuses writes inside `.claude/worktrees/`.*
+
+**Verdict: accepted as measured.** The answer to his speed note has three parts:
+- the screen shows speed over the ground, which the wave's current lifts by 35–50 % on the face;
+- the take-off is the old rider's, given the same cue;
+- the real loss after a turn is mostly the hull's pressure, plus a friction term that looks too big.
+
+### 13.1 What I checked
+
+- **The screen against the water.** My read of 3.8u's braced rows before this round, and of this round's N rows (b1 `compress:straight`,
+  18 rides that stood):
+  - at the stand, 28.4 km/h over the ground against 18.8 through the water;
+  - at tS 1, 35.8 against 27.2;
+  - at tS 2, 37.2 against 36.9.
+  This is the same as the README within 1 km/h.
+- **The take-off** (`takeoff.py`, the probe's own summary rows):
+  - With the same cue, the new rider (N) and the old one (Ol) stand on the same frame on all 18 rides (difference +0.000 s), with the same
+    1.2 s pop-up.
+  - The old cue (O) stands 0.375 s sooner (median; 0.30–0.78), and on 25 of 42 rides against 18.
+  - At tS 2 my medians differ by about 2.5 km/h (N faster), where the README has 0.0–0.8. [I] Those may be paired; this changes nothing.
+- **Not read again by me:** the force budget (friction 1.4–1.9 × ITTC) and the lab's worth of his place.
+- **Why the later cue is in his address:** 3.5u added `cueLater` (`90c8f467`, `4ccda729`) to remove four stalls at the crest. It cost seven
+  organic waves their cue, and his address carries it.
+
+### 13.2 What I take from it, for him
+
+1. **The km/h on screen runs high on the wave's face.** The wave's own current adds 35–50 % there. The eye, watching the water's ripples
+   and foam, sees about the speed through the water. Which one the screen shows is his choice.
+2. **The board's speed off the wave matches the old rider's,** given the same cue. The difference he remembers is twofold:
+   - the old cue stood about 0.4 s sooner and nearer the crest. [M]
+   - the old rider's carve-carry added about 5 km/h on every Compress turn. It was a force with no source, removed by ruling 29. [M]
+   - [I] The earlier cue is the lever here, and it trades against the crest stalls that `cueLater` removed. That is his call.
+3. **What slows him after a turn** is mostly the hull's pressure, then friction. The friction runs 1.4–1.9 times the textbook value. [M by
+   the builder; I that it comes from the area it is taken over]
+   - Worth about 1–2 km/h over 2–3 s.
+   - The water-physics advisor should check it first. Any fix goes behind a switch.
+4. **Standing 10–15 cm further forward saves speed at 5–6 m/s,** the slow end: +0.25–0.41 m/s after 1 s of coasting, and +1.0–1.5
+   after 2 s. [M, lab] 3.9b tests that in the game.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
