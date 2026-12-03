@@ -8264,3 +8264,44 @@ on his feel of the two candidates.
 - the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · The advisor on the slow roll-over after a turn; 3.8x dispatched (the turn's pull on a deep rail)
+
+**The water-physics advisor** (its consult log row `49071a59`, `docs/research/water-physics/consult-log.md` on `claude/ride-everything`)
+answered 3.8w's questions.
+- **The fins' swing back is physical** [sourced, TN 4187: the planing bottom's side force falls with the rail]. The game's fins are if
+  anything weak: Helmbold's slope on the fin's own aspect ratio, 0.034/deg, against Brandner & Walker's measured 0.05/deg, and a
+  stall at 18° against a measured 12–14°.
+- **What starts the swing** is the hull's over-hard righting, which 3.8m's `?railWet=on` corrects.
+- **Falls below about 3–3.5 m/s are physical:** the board is sinking.
+- **At 4.5–6 m/s on a 40–45° rail the game's turn is too weak** [inferred].
+  - G is 0.28–0.53 at the falls, against about 1.
+  - Shormann & in het Panhuis 2020 measured a 73 kg rider on the game's reference board: cutbacks of 2.1 rad in 1.1 s at 5.7 m/s,
+    about 11 m/s² of pull, enough for a 48° lean.
+- **Its suspect is the support's direction,** always straight up, plus a board floating too deep: 0.085 m against Savitsky's 0.056 m
+  at 7.5 m/s.
+
+**What I checked:**
+- **The code:** `hullForces.ts`'s support points along the water normal, and 3.3d's `?buoyFrame=hull` turns it onto the hull only by
+  the deck's dry share.
+- **The history** (check-prior-attempts):
+  - 3.3d's switch "prevented none" of the falls (6–8 % of its effect past 60° of roll);
+  - the 3.5 sweeps found it inert;
+  - the handoff's Savitsky note judged a wetted-length support "physically right" but not a fall fix.
+- **3.8m's own lab:**
+  - at 7–9 m/s, G is 0.77–0.87;
+  - at 6 m/s, 40–45° was lost (past 30° of slip);
+  - 4–5 m/s was never run.
+- [I] **One possible story ties it together.** 3.8m's grip let the board roll onto its rail; the surfer then went over because the turn
+  at that rail cannot hold the lean.
+
+**3.8x dispatched under rule 8** (`claude/rail-pull`, brief `d783a66a`; Opus at high effort):
+1. 3.8m's lab extended to 4, 5 and 6 m/s and 20–45° of rail, with the support split by direction, off and with `railWet=on`;
+2. against the field data and TN 4187;
+3. a correction behind a new switch only if the lab, by its registered rule, says the direction is the main cause, then the bench
+   (rule 9, rule 5, the after-turn roll-over).
+- 3.3d's failure is named as the thing not to repeat.
+
+**For him, when he is back:** where "Physics decides" ends and rule 5 begins. The advisor puts it at about 3.5–4 m/s at 30–45° of bank.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
