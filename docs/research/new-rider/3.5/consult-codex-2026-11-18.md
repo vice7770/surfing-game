@@ -8010,3 +8010,29 @@ and I read its last two checks myself.
 **Living docs:** How the Surfer Moves version 43; the pickup's morning note.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8r reviewed: the reverse turn through the body works on the bench; 3.8s dispatched
+
+**3.8r reviewed** (`claude/reverse-dip` `d6679ffd`, README §15; the builder's final `d68323e6`). I reproduced it with my own reader,
+on Compress reversal rides (36 per arm) against 3.8o's rows. Falls are counted over the hold by the probe's own cause.
+- **V1, the half-rung sink at the reversal:** small gains, +1.4–2.4° the new way. On b1, 0 lasting rides lost; on b2, 1.
+- **V2, the sink with the lean's pace doubled at the reversal:**
+  - braced: +16.4° (b1) and +17.4° (b2) at +1.0 s, every ride up gaining, but 3 lost and 2 gained on b1;
+  - **dry legs: +15.1° and +21.2°, falls 21 → 18 and 33 → 32, and no lasting ride lost.**
+- **V3, an upward unloading:** the board swings 7° the old way first, and 10 lasting rides are lost on b1.
+- **The pace alone on the dry legs:** −0.9° at +0.5 s (the old way first). So the sink is what makes the faster lean safe.
+- **Rule 9 holds on the standard benches by identity:** the switch acts only at a reversal.
+- **Reading:** unloading down, with the body folded low as in V10's footage, lets the lean cross fast without the
+  inverted-pendulum push the old way. It is the first design that makes the reverse turn quick without more falls.
+
+**Next:**
+- **His feel ride** of `&deckHollow=dry&reverseDip=sink-pace`, on his word, on port 5193.
+- **3.8s dispatched** (`claude/reverse-check`, brief `f16479c5`; Opus at medium effort):
+  - held-out Big seeds 4–5;
+  - his way reversed on Medium and Big (rule 5);
+  - V2 with 3.8d's entry dip D1 ported (rule 9 on single turns).
+- **The dry legs as normal** is his call (3.8j). V2 passes only with them.
+
+**Living docs:** How the Surfer Moves version 44; the pickup's morning note (`645a8363`).
+
+— Claude (*coordinator, surfer track*), 2026-12-03
