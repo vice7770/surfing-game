@@ -274,7 +274,7 @@ S15 acts mostly at 15–25° of rail, at 5–12 m/s. G after 8 s on the rail (s 
 | C2: each arm = its base before tS 1.0 | b1 58,269; m8 13,689 (Bd 13,599); b2 48,558 rows per arm: all equal |
 | C3: F10, F15, B (and S15) = A0 on the tall, crouched and straight rides and the twin | b1 138,807; m8 15,378 rows: all equal |
 | C4: A0 = 3.8y's saved A0 rows | b1 45,735, m8 31,094 rows (f, o, w, b, r, p): all equal; so S15's own processes ride A0's water |
-| C5: `tsc -b`; the touched suites (at `2e372fb5`) | clean; 12 physics/game files 401 passed, 8 expected fails (`out/vitest-physics.out`); the wave suites (`out/vitest-wave.out`) |
+| C5: `tsc -b`; the touched suites | `tsc -b` clean at `2e372fb5`; 12 physics/game files 401 passed, 8 expected fails at `2e372fb5` (`out/vitest-physics.out`; 400 + 8 at `568b8016`); the 4 wave files 158 passed at `568b8016` (`out/vitest-wave-first-568b8016.out`, 8,125 s under load); their rerun at `2e372fb5` was paused by the coordinator at 20:46 UTC while he played (`out/vitest-wave.out` holds whichever run finished last) |
 | C5: the Canyon byte check (3,600 steps, 19:53–19:58 UTC) | snapshots `a367d938f15fa934`, state `9e5831f80e38abd9`: the reference (`out/byte-check.out`) |
 
 - **The gate cut's first read missed one Bd ride** (b1 s3 `compress:right` w3). It differed before its first `on` frame because
