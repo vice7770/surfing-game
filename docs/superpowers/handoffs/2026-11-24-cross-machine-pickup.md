@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-03, about 00:17 UTC (the surfer track): the grip build moved to port 5193 on his word.**
+  - **His words:** he reported that 5194 was "messed up" (the surfer in a random area, the beach a different shape, very low
+    fps), while 5193 with the same URL was fine. Asked by the orchestration session "Move the grip build onto 5193, where your
+    settings are saved?", he said "Yes, move it". It was moved at about 00:16 UTC.
+  - **Port 5193 now runs** `.claude/worktrees/rail-wet` (`claude/rail-wet` `8ab92260`; dev server `breakline-rail-wet-5193`,
+    started by the orchestration session). It carries the dry legs' switch too, so his three addresses are on 5193:
+    - today's: his address;
+    - the dry legs: `&deckHollow=dry`;
+    - the grip: `&railWet=on`.
+  - **Port 5194 is off.** My `breakline-dry-legs` and `breakline-rail-wet` stay stopped while he plays.
+  - **The likely cause,** the orchestration session's reading and not proven: his browser keeps the game's settings per address
+    (`breakline.settings.v1`), so a new port starts fresh. If the surfer still jumps on 5193 with `railWet=on`, it is the build.
+  - **3.8n stays paused** (since about 00:01 UTC).
 - **Status, 2026-12-03, about 00:01 UTC (the surfer track): 3.8n paused while he plays.**
   - **His words (about 23:59 UTC):** "the game is too slow there must be a bunch of proccess runing the game is very slow".
   - **What ran:** four of 3.8n's report rides at about 100 % CPU each; the machine's load was about 9.5 on 14 cores.
