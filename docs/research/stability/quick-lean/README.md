@@ -355,3 +355,92 @@ report labels them (`out/label-h.out`).
   - `read/` (the read folders);
   - `full-P/`, `rep/quick-off/`, `byte/`, `void-heldout/` (unread), `queue*.log`.
 - **Recompute:** `zsh tools/read_all.sh ctl-b1 b1 ctl-m8 m8 ctl-r r ctl-w w ctl-b2 b2 h full quick`.
+
+## 16. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 15:44 UTC. My readers are in*
+*`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38v-review/`.*
+
+**Verdict: no arm passes.** P, the braced legs with `?entryPace=pace-compress`, comes nearest. It meets lines 1, 2 and 4 on
+seeds 1–3 and in its full report. On the held-out seeds it misses line 3 by one ride. Rule 5 on his way on Medium waves is his
+call.
+
+### 16.1 What I checked with my own readers
+
+**`spot.py` (b1, seed 1, every `f`, `o`, `w`, `b` and `r` field but the read-outs).** Each of these has 0 differing rows:
+- PRd = Pd (52,972 rows);
+- Rd = Ad (53,246);
+- Pd = Ad off Compress (35,749);
+- P = 3.8u's U3 in Compress (17,017) and A0 elsewhere (35,366);
+- Ad = 3.8u's A0d (53,246).
+
+In Compress, Pd differs from Ad on 6,857 of 17,527 rows, as it should.
+
+**`r38v_b1.py` (b1, seeds 1–3, PRd = Pd against Ad).**
+- Falls 10/10/8 against 10/8/8.
+- Lost: `s1:w6` and `s3:w6` `compress:left`. Gained: `s2:w16:compress:right`.
+- Compress H by tS 2.5: +2.82° (22 pairs, 22 up); the run-on +1.34°.
+- The body +3.83° at +0.25 s and +5.17° at +0.5 s.
+- The wrong way: −11.25 deg/s paired.
+
+**`r38v_h.py` (held-out seeds 4–5, P against A0).**
+- The labels (`tools/label_py.py`) agree with the probe's own summary rows on fell or not, on 261 of 261 rides in each of the
+  four folders.
+- b1:
+  - Compress falls 2 → 3; tall and Crouch unchanged;
+  - lost `big:s4:w3:compress:left`, gained none;
+  - H by tS 2.5 +3.45° (10 pairs; 9 up, 1 down).
+- b2: falls 11 → 11, none lost, +3.33° (10 pairs; 9 up, 1 down).
+- No ride outside Compress changes fate.
+
+**`full38v.py` (P's full report against `claude/braced-baseline`'s `baseline-full.json`).**
+- Big balance falls 50 against 52; Medium and the test wave equal. So line 4 is met.
+- The 34 rides that differ are all Compress rides.
+- All 42 Compress rides equal 3.8u's full-U3 in every field.
+- 3 regressions, by the inclusive rule, all Compress falls that come sooner:
+  - `big:s2:w10:compress:left` (3.77 → 3.02 s);
+  - `tw-catch:compress:right` (4.28 → 3.88);
+  - `tw-ride:compress:right` (4.82 → 4.03).
+- 2 lasting rides gained: `big:s3:w6:compress:left` and `big:s3:w13:compress:right`.
+
+**Not read again by me.** These stand as the builder's reads:
+- the reversal bench and his way reversed (§5);
+- m8 for Pd (§6);
+- the class of U3's sooner Medium falls (§7, by the registered rule).
+
+### 16.2 The incident
+
+From 14:21 to 14:41 UTC the queue ran the dropped dry held-out jobs, because it read a gate file that began "skip:" as "go".
+- The builder found it, stopped them, and moved their partial rows unread to `38v/void-heldout/`, with nothing deleted.
+- The gate word is now alone on its first line, and the queue strips punctuation from it.
+- No result here uses those rows.
+- It cost about 20 minutes of the machine.
+
+### 16.3 What I take from it
+
+1. **The braced legs and the dry legs disagree on the entry pace.** [M]
+   - On the braced legs, the doubled pace in Compress turns 3.3–4.3° further, on seeds 1–3 and on new waves, with Big falls
+     equal or fewer.
+   - On the dry legs it turns about as much, but costs the two w6 left turns.
+   - [I] The case is one ride flipping each way, so the cause is a property of those turns, not a general cost.
+2. **The faster entry's cost comes after the release.** [M by the registered rule]
+   - The body is not ahead of its pull during the steer.
+   - The board has turned further by the release, and then swings back harder.
+   - [I] This is the same exit failure as every faster turn so far (3.6u's B, 3.8d's M, 3.8m's grip, U2's left turns). The next
+     round measures that swing back rather than designing another entry.
+3. **On the dry legs, the two switches do not add up on the 1 s reversal** (the builder's read): the entry's extra turn costs the
+   reversal its new-way gain.
+   - [I] For his ride they are offered as separate addresses, not together.
+
+### 16.4 For Vicente
+
+Nothing is served.
+- **The ride list keeps the faster reverse turn with the dry legs first.**
+- **Added for feel, if he asks:** the quicker lean-in on today's braced legs, at his address + `&entryPace=pace-compress`.
+  - It nearly passes: about 3–4° more turn in Compress, with no more falls on Big waves in the full report.
+  - On new waves it lost one ride that was already close to falling.
+  - On his own way on Medium waves, falls come sooner after he lets go.
+- **One server built from `claude/quick-lean` carries every address on the list.** Rd there equals 3.8t's Cd, per the builder's
+  seed-1 controls, which I did not re-run.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
