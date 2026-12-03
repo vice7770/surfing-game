@@ -41,6 +41,23 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note, continued (about 04:40 UTC): turning the board first fails; the next try is through his body.**
+  - **The board-first reverse turn** (3.8p, `claude/board-first` `e1d8c603`, checked by me):
+    - With his hips pushing the board the new way when you reverse, the board turns the new way for a tenth of a second, then
+      swings back harder. In Compress, 11 of 36 rides last instead of 15.
+    - With his feet too, he goes over the outside of the new turn: 4 last.
+    - With a faster lean too, the few rides still up turn about 20° further, but only 2 last.
+    - **Why:** he is still leaning 20–40° into the old turn, and the old turn is what holds him up. Turn the board first and he
+      falls further into the old side.
+    - In your clips the surfer reverses folded low over the board, not leaning.
+  - **The dip's second round** (3.8q, checked by me; its last checks still run):
+    - The depth decides the push on the board. Sinking all the way takes the board off its rail.
+    - Sinking half way keeps most of the push and makes him steadier: standing tall falls 7 times in 36 instead of 13, and
+      Compress 6 instead of 9. But it turns no faster.
+  - **Running now:** 3.8r, the reverse turn through his body. When you reverse, a quick, shallow sink unloads the board so his
+    lean can cross over sooner, with and without a faster lean. A rise instead of a sink runs beside it as a test only, because
+    your rule 12 keeps him low.
+  - **Records:** How the Surfer Moves version 42 (`324107b5`). 3.8o's review carries a signed correction about the hips (`65dd4720`).
 - **Morning note, continued (about 03:22 UTC): the dip into each turn is tested, and its second round is running.**
   - **What I found** (3.8n, `claude/turn-dip` `d9a46108`, checked by me):
     - **The sink you asked for** has your clip's timing, with the low about 0.4 s after you steer. But in the game it makes the
@@ -60,8 +77,9 @@
       lean he aims for comes back at a fixed pace.
     - Meanwhile the board keeps turning the old way: 17–33° further in Compress. One second after you reverse, it still points
       15–19° the old way.
-    - What holds it there is his own lean: his ankles keep the board on the old rail. His hips keep twisting the old way, with
-      most of their strength unused, and his feet do almost nothing.
+    - What holds it there is his own lean: his ankles keep the board on the old rail. His hips keep the twist of the old turn,
+      with most of their strength unused; their push already turns the board a little the new way (corrected at about 04:40 UTC
+      after 3.8p measured the sign), and his feet do almost nothing.
   - **Your question, "will the movement I envision be able to exist in the game?":** I think yes. The slow reverse is the game's
     logic, not a physical limit. Real surfers turn the board first, with the feet and hips, under a body that barely moves. In
     the Mentawai clip a top turn takes 0.17 s. The game makes the whole body lean back first, and the board follows.
