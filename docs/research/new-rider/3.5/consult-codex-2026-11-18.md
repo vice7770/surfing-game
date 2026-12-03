@@ -7888,3 +7888,42 @@ lean, the board's roll, the heading rate), and what holds the board on the old r
 ask and aim). Its game processes wait until he has finished playing. 3.8n stays paused until then.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8o reviewed: the slow reverse is the design's logic; 3.8p dispatched (board first)
+
+**3.8o reviewed** (`claude/reverse-turn` `f62bb603`, README §15; the builder's final `c3994da6`). I reproduced it with my own
+readers:
+- **A reversal is a release** until the lean asked first differs, a median 0.567 s after the stick reverses (the stick's own
+  `want` echo left out). `LEAN_IN_RATE` is 1.4 rad/s and governs both.
+- **Compress after the reversal:**
+  - the yaw rate turns at 0.50 s (1 s turn) and 0.52 s (2 s turn);
+  - the bank crosses zero at 0.85 and 0.75 s, and the rail at 0.88 and 0.72 s;
+  - at +1.0 s the heading is still 15.2° and 18.7° the old way, and the largest old-way gain is 17° and 32°.
+- **The what-ifs:** with the reversal's lean at twice the pace, and as a step, the 1 s turn's lasting Compress rides go 15 → 12 → 3
+  of 36.
+- **The builder's ledgers:**
+  - the body's lean holds the old rail through the ankle's spring, while the ankle's command is near zero;
+  - the rider's coupling holds the old turn;
+  - the hips' command stays the old way, at −17 to −40 N·m of ±100.
+- **My reading:** the slow reverse is the design's logic (a fixed lean pace that treats a reversal as a release, and a body-first
+  route), not a physical limit.
+- **The footage:** a compilation of every timed direction change in the reads (`<scratch>/38o-ref/direction-changes.md`). No
+  read shows a reversal at 0.1 s. Gaps between turns are about 0.4–0.5 s of video time. In V10 (checked) the top turn takes
+  0.17 s under a body that "does not change at all".
+
+**3.8p dispatched under rule 8, rule 10 and his "dont wait for my feedback"** (`claude/board-first`, brief `525646bb`, from
+`f62bb603`; Opus at high effort):
+- **The designs:** at the stick's reversal, R1 turns the hips' twist the new way; R2 adds the feet rolling the deck; R3 adds
+  3.8o's doubled lean pace for reversals only. All stay within today's limits.
+- **The judgement:** per-stance lines on 3.8o's reversal bench, and rule 9 by identity on the standard benches.
+- **I sent it the prior attempts:** 3.6j's A (the full version fell over the outside rail, 41 of 47) and 3.6l's A2 (feet steering
+  as the ankle's rest). R2 must register a guard against rolling the board out from under a body still leaned into the old
+  turn.
+- **The caps:** the surfer track keeps to 6 game processes while the wave track runs.
+
+**His question** ("will the movement I envision be able to exist in the game?"): the morning note in the pickup says yes, on
+this evidence.
+
+**Living docs:** How the Surfer Moves version 40; the pickup's morning note.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
