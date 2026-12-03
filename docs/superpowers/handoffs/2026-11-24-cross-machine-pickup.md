@@ -55,6 +55,10 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 23:37 UTC (the surfer track): his usage ruling.**
+  - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
+  - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
+  - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
 - **Morning note for Vicente (the surfer track; written 2026-12-03 from about 23:36 UTC; 3.9b's result is added when it lands).**
   - **What ran tonight:**
     - 3.8z: weight forward in a carve.
