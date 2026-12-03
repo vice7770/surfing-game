@@ -1,0 +1,6 @@
+== C1 b1: the switch off (seed 1) against 3.8o braced, every f o w b r row, every script
+s1: rows 36964, equal 36964, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 36964, equal 36964, missing 0, fired rows 0
+== C1 b2: the switch off (seed 1) against 3.8o braced, every f o w b r row, every script
+s1: rows 32092, equal 32092, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 32092, equal 32092, missing 0, fired rows 0

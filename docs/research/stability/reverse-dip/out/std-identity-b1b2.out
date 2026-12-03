@@ -1,0 +1,26 @@
+== b1 sink-pace vs 3.8l braced
+s3: rows 53174, equal 53174, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 141556, equal 141556, missing 0, fired rows 0
+== b1 3.8l braced vs sink-pace
+s3: rows 53174, equal 53174, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 141556, equal 141556, missing 0, fired rows 0
+== b2 sink-pace vs 3.8l braced
+s3: rows 51803, equal 51803, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 138578, equal 138578, missing 0, fired rows 0
+== b2 3.8l braced vs sink-pace
+s3: rows 51803, equal 51803, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 138578, equal 138578, missing 0, fired rows 0
+== b1 up-pace vs 3.8l braced
+s3: rows 53174, equal 53174, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 141556, equal 141556, missing 0, fired rows 0
+== b1 3.8l braced vs up-pace
+s3: rows 53174, equal 53174, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 141556, equal 141556, missing 0, fired rows 0
+== b2 up-pace vs 3.8l braced
+s3: rows 51803, equal 51803, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 138578, equal 138578, missing 0, fired rows 0
+== b2 3.8l braced vs up-pace
+s3: rows 51803, equal 51803, missing in the reference 0, rows with bf.n or rv.n != 0: 0
+all: rows 138578, equal 138578, missing 0, fired rows 0
+
+[exited with code 0]
