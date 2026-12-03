@@ -55,6 +55,12 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 21:39 UTC (the surfer track): he is done; 3.8z resumed, 3.9a started.**
+  - **His words,** relayed, answering "Are you done testing for now?": "Yes, I'm done".
+  - The orchestration session stopped its 5193 server; ports 5192–5195 are free. All 8 slots are the surfer track's; the wave track
+    stays paused.
+  - **3.8z:** its vitest (32356, 32357) got SIGCONT at 21:39, and its cap is now 4.
+  - **3.9a:** told "resume", cap 4, machine-wide 8.
 - **Status, 2026-12-03, about 21:25 UTC (the surfer track): the speed. The screen reads ground speed; 3.9a prepared, waiting for him to
   finish.**
   - **The HUD's km/h** is the board's ground speed (`SurfZoneRunner.ts:1232`), not its speed through the water (`throughWater`, `:1032`).
