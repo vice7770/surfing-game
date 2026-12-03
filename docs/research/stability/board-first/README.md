@@ -4,8 +4,8 @@
 `f62bb603`. Brief: `BRIEF.md` (`525646bb`) and the coordinator's note of about 02:00 UTC. Registration: `REGISTRATION.md`,
 pushed at 02:12 UTC (`a937cb5d`), before any Canyon row. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** done, @@DONE@@ UTC. Measured. Nothing passes; nothing is served; the switch stays off by default and
-> pinned off online. Rule 9 by identity on the standard benches: @@R9SHORT@@
+> **Status:** done, 04:35 UTC. Measured. Nothing passes; nothing is served; the switch stays off by default and
+> pinned off online. Rule 9 by identity on the standard benches: b1, b2 and m8 row for row as 3.8l's braced rows, and the quick report 26 of 26 identical to the braced baseline with the switch off and with each arm. Controls all met (§7).
 
 ## 0. The answer
 
@@ -63,7 +63,7 @@ pushed at 02:12 UTC (`a937cb5d`), before any Canyon row. Every claim is marked *
   `tools/falltimes.py`, `out/falltimes.out`.
 - **Read with care** [M]: the heading at +1.0 s and the crossings are over the rides still up then, so an arm that drops
   rides early is read on its survivors (the n beside each). The most old-way gain is read up to the fall, so a ride that
-  falls at 0.2 s has had little time to go the old way: R2's and R3's "old-way gain shrinks" is mostly that.
+  falls at 0.2 s has had little time to go the old way: [I] R2's and R3's "old-way gain shrinks" is mostly that.
 
 ## 3. Each arm against braced, per stance
 
@@ -208,7 +208,7 @@ all toward the old side.
 | control | result |
 | --- | --- |
 | C0: `tsc -b` | clean (02:11 and 03:13 UTC) |
-| C0: the touched suites by path | `stabilityGains` (the gain lock), `AttachedRider`, `AttachedRider.deepCrouch`, `RideSession`, `predictiveBalance`, `PhysicalMode`, `boardFirst`: 7 files, 364 passed, 8 expected fails (`it.fails`, as before) (`38p/vitest-physics.out`); `SurfZoneRunner`, `SurfZoneSimulation`: @@WAVESUITE@@ |
+| C0: the touched suites by path | `stabilityGains` (the gain lock), `AttachedRider`, `AttachedRider.deepCrouch`, `RideSession`, `predictiveBalance`, `PhysicalMode`, `boardFirst`: 7 files, 364 passed, 8 expected fails (`it.fails`, as before) (`38p/vitest-physics.out`); `SurfZoneRunner`, `SurfZoneSimulation`: 2 files, 152 passed (`38p/vitest-wave.out`; 93 min under load) |
 | The unit test `boardFirst.test.ts` | off: 16 flat-water rides (4 stances × straight, a turn, a reversal each side) frame for frame as at `525646bb`; on: straight, single turn and every Snap ride frame for frame, nothing opens; a reversal is today's to the reversed stick, then the window opens on its first tick, holds the hips at the limit the new way, shuts by the cap; the hips' sign on both sides; a press after more than 0.25 s centred is not a reversal |
 | C1: the switch off = 3.8o, seed 1, b1 and b2 | every f, o, w, b and r row equal: 36,964 and 32,092 rows (`out/controls-s1.out`) |
 | C2: each arm's reversal rides = braced to t_rev, and its `compress:left` whole, every seed, braced and dry | 24 checks, 784,566 rows, all equal; `bf.n` 0 on every `compress:left` row (`out/controls-c2.out`) |
@@ -222,7 +222,7 @@ all toward the old side.
   C2) against 3.8l's braced rows, every f, o, w and b row of every script and seed: b1 141,556 of 141,556 rows equal, b2
   138,578 of 138,578, m8 12,305 of 12,305; the row counts match both ways; `bf.n` 0 on every row (`out/std-identity.out`).
   Run 02:38–03:12 UTC.
-- **The quick report**, each arm against the braced baseline: @@QUICKARMS@@
+- **The quick report**, each arm against the braced baseline: `hips`, `feet` and `pace` each 26 of 26 rides identical on every baseline field, 0 regressions (`out/quick-cmp.out`; run 03:47–04:35 UTC, one job each). The full report was not owed (nothing differs).
 - So rule 9's four lines are met by identity on the standard benches: no ride there changes, because none of them reverses
   the stick. The design's own lines (§3) are what it fails.
 
@@ -304,7 +304,11 @@ all toward the old side.
 - No pace-only arm with the hips (R1 + the pace without the feet); 3.8o's W1 is the pace alone.
 - The window's end and cap were not swept (0.3 s registered; R1 shut on the felt yaw rate at 0.13 s on b1).
 - The keyboard's 0.2 s ramp: the benches flick the stick (a step), so the trigger's 0.25 s was never near its limit.
-@@NOTDONE@@
+- Deviations from the registration, logistics only: the arms' quick reports ran with one job each (the coordinator's new
+  cap of 4 of mine arrived while the switch-off report ran), and from 3.8q's start my processes were counted with 3.8q's,
+  not 3.8n's (`out/quick*.log`).
+- The full stability report was not run: every standard bench and the quick report are identical, so rule 9 needs no more
+  (REGISTRATION.md §5).
 
 ## 14. Where everything is
 
