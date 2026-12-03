@@ -55,6 +55,24 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 16:29 UTC (the surfer track): the advisor's answer; 3.8x dispatched (the turn's pull on a deep rail).**
+  - **The water-physics advisor** (consult log `49071a59`):
+    - the fins' swing back after the release is physical;
+    - the over-hard righting starts it, and `railWet=on` corrects that;
+    - falls below about 3–3.5 m/s are physical (the board sinks);
+    - at 4.5–6 m/s on a 40–45° rail the game's turn is too weak: G 0.3–0.5 against about 1, by the field data of Shormann & in het
+      Panhuis 2020;
+    - its suspect is the support's direction, always straight up.
+  - **My checks:**
+    - the code, which matches;
+    - 3.3d's `?buoyFrame=hull`, which fades by the deck's dry share and "prevented none";
+    - 3.8m's lab: G 0.77–0.87 at 7–9 m/s, the steady turn lost at 6 m/s 40–45°, and 4–5 m/s never run.
+  - **3.8x** (`claude/rail-pull`, brief `d783a66a`; Opus at high effort; at most 4 processes):
+    - the lab at 4, 5 and 6 m/s and 20–45°, with the support split by direction, off and with `railWet=on`;
+    - a correction behind a new switch only if the lab says the direction is the cause;
+    - then the bench.
+  - **For him when he is back:** the ride list (unchanged since about 15:45), and where "Physics decides" ends and rule 5 begins. The
+    advisor puts it at about 3.5–4 m/s.
 - **Status, 2026-12-03, about 16:15 UTC (the surfer track): 3.8w reviewed (not settled); the water-physics advisor asked about the
   slow roll-over after a turn.**
   - **3.8w** (`claude/exit-swing` `425c4673`; my review is README §15, `19119414`): logic or physics is not settled.
