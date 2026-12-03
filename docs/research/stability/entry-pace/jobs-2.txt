@@ -1,0 +1,6 @@
+# 3.8u, the conditional jobs (REGISTRATION.md §3), written after b1 seeds 1-3 were read and before any of these rows:
+# - held-out seeds 4-5: no arm meets lines 1, 2 and 3 on b1 against its base (U1 7 lost, U2 5, U3 4, U2d 3), so none is run;
+# - the full report for every arm that meets lines 1 and 2 on b1: all four do (U1, U2, U3 against A0; U2d against A0d).
+#   Run by tools/controls.sh (each --jobs 2, started only with room under the caps), in this order: the candidates U2 and U2d
+#   first, then U1 and U3 (both already miss lines 3 and 4 on the bench).
+# zsh tools/controls.sh full-U2 full-U2d full-U1 full-U3
