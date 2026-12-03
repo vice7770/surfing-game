@@ -127,19 +127,30 @@ every arm.*
 
 | arm | line 1 (b1 ≤ 9) | line 2 (b1 H by tS 2.5 ≥ 0) | line 3 (no lasting ride lost) | line 4 (report groups) | rule 5 | held-out |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1 | ✓ 8 | ✓ +1.92° | ✗ 7 | FULL_U1 | ✗ 3 | not run |
-| U2 | ✓ 8 | ✓ +1.92° | ✗ 5 | FULL_U2 | ✗ 3 | not run |
+| U1 | ✓ 8 | ✓ +1.92° | ✗ 7 | not run (ruling below) | ✗ 3 | not run |
+| U2 | ✓ 8 | ✓ +1.92° | ✗ 5 (the bench's five, also in the report) | ✓ Big 51/52, Medium 16/16, test-wave catch 11/11, ride 13/13 | ✗ 3 | not run | ✗ 3 | not run |
 | U3 | ✓ 7 | ✓ +4.28° | ✗ 4 | FULL_U3 | ✗ 5 | not run |
-| U2d (vs A0d) | ✓ 7 | ✓ +0.12° | ✗ 3 | FULL_U2D | ✗ 3 | not run |
+| U2d (vs A0d) | ✓ 7 | ✓ +0.12° | ✗ 3 | not run (ruling below) | ✗ 3 | not run |
 
 - **Held-out seeds 4–5:** not run. The registration runs them for an arm that meets lines 1–3 on b1, and none does.
-- **The full reports** (registered for every arm meeting lines 1 and 2: all four): FULL_SECTION
+- **The full reports** (registered for every arm meeting lines 1 and 2: all four; run for U2 and U3 only, by the ruling below):
+  - **U2** [M] (`--mode full --jobs 2`, 11:33–12:46 UTC; `out/report-full-U2.md`, `out/lines-full-U2.out`): balance falls by group
+    Big 51 against the braced baseline's 52, Medium 16/16, test-wave catch 11/11, ride 13/13: line 4 met. Line 3: the bench's
+    five Compress left turns (four balance, one whitewater), and five rides gained. The report prints 16 regression lines (Exit 1) on 12 rides and
+    11 improvement lines (the report's rule): the 5 lost; balance falls 0.25 s or more sooner on `big:s1:w5:compress:left` (1.98 against 2.25 s),
+    `big:s2:w10:compress:left` (2.53 against 3.77), and the test wave's `tw-catch:compress:right` (3.57 against 4.28) and
+    `tw-ride:compress:right` (3.58 against 4.82); lowest reserve more than 0.10 lower on 7 rides (two of them lasting in both).
+    `tw-ride:compress:left` falls later (4.53 against 1.62 s). 187 of 227 ride lines identical in every field.
+  - **U3**: FULL_U3_SECTION
+- *Coordinator's ruling, 2026-12-03 about 12:20 UTC: full reports only for U2 and U3; U1 and U2d fail line 3, so line 4 cannot
+  change their verdict.* (Recorded by the builder; the queued `controls.sh full-U2d full-U1` was stopped at 12:20 UTC before it
+  had started either report.)
 
 ## 7. Controls
 
 | control | result |
 | --- | --- |
-| C1: the quick report, every switch off, against the braced baseline | QUICK_RESULT |
+| C1: the quick report, every switch off, against the braced baseline | 26 of 26 rides identical on every baseline field; 0 regressions, 0 improvements (11:30–12:25 UTC; `out/quick-cmp.out`) |
 | C2: the port, U1 with `entryNoPace=1` = 3.8q's E2 (seed 1, b1) | 42,906 of 42,906 `f`, `o`, `w`, `b` rows equal but for `o.dC` (3.8n's dip clock read-out, which E2 wrote and this sink does not; −1 on every row here) (`out/controls-b2-port.out`) |
 | C3: the bases = earlier rounds' rows | A0 = 3.8n's braced: b1 141,556, b2 138,578, m8 33,043 rows equal; A0d = 3.8s's A0d (b1) 179,559 rows equal |
 | C4: every arm = its base on the straight rides, the twin and Crouch; U2, U2d = base standing tall; every arm = base before tS 1.0; U2 = U1 in Compress | all equal: b1 103,500 / 56,100 / 48,558 / 61,468; U2d 119,117; b2 107,338 / 55,248 / 48,558; U2d 117,005; m8 unsteered and twin 15,378 (U2d 15,998), before tS 1.0 11,409 (`out/controls-b1.out`, `out/controls-b2-port.out`) |
