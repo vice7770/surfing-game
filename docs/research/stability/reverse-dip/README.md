@@ -335,3 +335,63 @@ ride's window mean, then the median; paired arm − braced. Windows from t_rev.*
 - Scratch (`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38r/`):
   `runs/b1|b2/<arm>/big_s1-3.jsonl` (the reversal bench; `braced` seed 1 only, the control), `runs/b1|b2/dry-<arm>/`,
   `runs/std/b1|b2|m8/<arm>/`, `bin/`, `rep/` (the quick reports), `byte/`, `explore/`, `logs/`, `queue.log`, `out/`.
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 06:58 UTC. My own reader on the raw rows (`<scratch>/38r/`,
+against 3.8o's braced and dry rows), saved with its output in `review/`. I started no game process.*
+
+### 15.1 Reproduced (`review/r38r.py`, `r38r.out`; Compress reversal rides, 36 per arm)
+
+- **How I counted:** balance falls over the whole hold, by the probe's own summary cause. Those counts sit above §3's, which use the
+  report's labels; the direction of every change agrees.
+- **b1, the 1 s turn:**
+
+  | arm | balance falls | lasting | lost / gained | new way at +0.5 s | new way at +1.0 s |
+  | --- | --- | --- | --- | --- | --- |
+  | braced | 21 | 15 | — | — | — |
+  | V1 `sink` | 20 | 16 | 0 / 1 | +1.4° (23; 15 up) | +1.7° (20; 19 up) |
+  | V2 `sink-pace` | 22 | 14 | 3 / 2 | +0.9° | +16.4° (19; 19 up) |
+  | V3 `up-pace` | 30 | 6 | 10 / 1 | −7.4° (20; 0 up) | +17.0° |
+  | dry | 21 | 15 | — | — | — |
+  | dry, the pace alone (A1) | 20 | 16 | 1 / 2 | −0.9° (24; 5 up) | +12.0° |
+  | dry V1 | 20 | 16 | 1 / 2 | +1.1° | +1.4° |
+  | **dry V2** | **18** | **18** | **0 / 3** | **+1.0°** | **+15.1° (19; 19 up)** |
+
+- **b2, the 2 s turn:**
+
+  | arm | balance falls | lasting | lost / gained | new way at +0.5 s | new way at +1.0 s |
+  | --- | --- | --- | --- | --- | --- |
+  | braced | 33 | 3 | — | — | — |
+  | V1 | 33 | 2 | 1 / 0 | +2.4° | +2.3° |
+  | V2 | 32 | 4 | 1 / 2 | +1.1° | +17.4° (11; 11 up) |
+  | V3 | 33 | 2 | 1 / 0 | −7.3° | −0.3° |
+  | **dry V2** | **32** | **3** | **0 / 0** | **+1.6°** | **+21.2° (14; 14 up)** |
+
+- These agree with §3's figures within about 1°, and with its lost and gained rides.
+
+### 15.2 Not re-run by me
+
+- The legs' depth and the feet's load through the reversal, the identity of the standard benches, the quick reports, the byte
+  check and the suites. These are the builder's.
+
+### 15.3 Readings of my own
+
+1. **The first design that makes the reverse turn quick without more falls:** the half-rung sink at the reversal with the doubled
+   lean pace (V2). Its +15–21° new-way heading one second after the reversal comes with every ride up gaining. On the dry legs it
+   keeps every lasting ride on both turns and loses fewer rides on b1.
+2. **The sink is what makes the pace safe.** The pace alone swings the board the old way first (−0.9° at +0.5 s on the dry legs,
+   5 of 24 up). With the sink the board starts the new way (+1.0°, 16 of 24 up).
+3. **Unloading down, not up,** is the lever. V3's rise loads the legs first, and the board swings 7° the old way. So rule 12 and
+   the footage (a body folded low) agree.
+4. **On the braced legs V2 is close, not through:** 3 rides lost and 2 gained on b1. On the dry legs it passes. The difference
+   follows the dry legs' extra speed, inferred from 3.8j's speed figures.
+
+### 15.4 Verdict
+
+- **Accepted.** V2 on the dry legs (`&deckHollow=dry&reverseDip=sink-pace`) meets the round's four lines in Compress on both turn
+  lengths. Rule 9 holds on the standard benches by identity, because the switch acts only at a reversal.
+- **It is ready for his feel ride,** labelled as the reverse-turn candidate. It needs his dry legs, whose default is his own call
+  (3.8j).
+- **Not yet checked:** held-out seeds, his own way reversed, and the entry dip together with it. The next round checks them while he
+  rides.

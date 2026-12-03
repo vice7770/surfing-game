@@ -1,0 +1,18 @@
+b1 braced        : rides 36, balance falls 21, lasting 15
+b1 sink          : rides 36, balance falls 20, lasting 16, lost 0, gained 1 | new way +0.5: +1.4 (23; 15 up) | new way +1.0: +1.7 (20; 19 up)
+b1 sink-pace     : rides 36, balance falls 22, lasting 14, lost 3, gained 2 | new way +0.5: +0.9 (23; 15 up) | new way +1.0: +16.4 (19; 19 up)
+b1 up-pace       : rides 36, balance falls 30, lasting 6, lost 10, gained 1 | new way +0.5: -7.4 (20; 0 up) | new way +1.0: +17.0 (17; 17 up)
+b1 dry           : rides 36, balance falls 21, lasting 15
+b1 dry-w1        : rides 36, balance falls 20, lasting 16, lost 1, gained 2 | new way +0.5: -0.9 (24; 5 up) | new way +1.0: +12.0 (19; 17 up)
+b1 dry-sink      : rides 36, balance falls 20, lasting 16, lost 1, gained 2 | new way +0.5: +1.1 (24; 18 up) | new way +1.0: +1.4 (19; 18 up)
+b1 dry-sink-pace : rides 36, balance falls 18, lasting 18, lost 0, gained 3 | new way +0.5: +1.0 (24; 16 up) | new way +1.0: +15.1 (19; 19 up)
+b1 dry-up-pace   : rides 36, balance falls 24, lasting 10, lost 8, gained 3 | new way +0.5: -6.8 (24; 1 up) | new way +1.0: +15.8 (17; 17 up)
+b2 braced        : rides 36, balance falls 33, lasting 3
+b2 sink          : rides 36, balance falls 33, lasting 2, lost 1, gained 0 | new way +0.5: +2.4 (12; 11 up) | new way +1.0: +2.3 (11; 9 up)
+b2 sink-pace     : rides 36, balance falls 32, lasting 4, lost 1, gained 2 | new way +0.5: +1.1 (12; 10 up) | new way +1.0: +17.4 (11; 11 up)
+b2 up-pace       : rides 36, balance falls 33, lasting 2, lost 1, gained 0 | new way +0.5: -7.3 (13; 3 up) | new way +1.0: -0.3 (10; 5 up)
+b2 dry           : rides 36, balance falls 33, lasting 3
+b2 dry-w1        : rides 36, balance falls 33, lasting 3, lost 0, gained 0 | new way +0.5: -2.1 (15; 2 up) | new way +1.0: +17.1 (13; 13 up)
+b2 dry-sink      : rides 36, balance falls 32, lasting 3, lost 0, gained 0 | new way +0.5: +2.0 (15; 13 up) | new way +1.0: +1.8 (14; 12 up)
+b2 dry-sink-pace : rides 36, balance falls 32, lasting 3, lost 0, gained 0 | new way +0.5: +1.6 (15; 12 up) | new way +1.0: +21.2 (14; 14 up)
+b2 dry-up-pace   : rides 36, balance falls 33, lasting 2, lost 2, gained 1 | new way +0.5: -8.2 (15; 0 up) | new way +1.0: +0.9 (13; 7 up)
