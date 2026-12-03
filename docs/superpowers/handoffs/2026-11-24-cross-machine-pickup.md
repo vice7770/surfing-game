@@ -55,6 +55,21 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 10:15 UTC (the surfer track): the reverse-turn ride is served on 5193.**
+  - **His words, in order:**
+    - "i dont want to ride it stop the serve, continue with planned work" (about 10:07 UTC, here);
+    - "Yes, start it" and "no wave work only movement" (to the orchestration session);
+    - "Yes, serve it" (here, about 10:15 UTC).
+    - The serve waited for his word here, because the session's permission check would not act on a relayed word against his
+      last direct one.
+  - **Port 5193** runs `claude/reverse-dip` `d6679ffd` (dev server `breakline-reverse-dip-5193`).
+    - **Checked at about 10:16 UTC:** no console error. In the page, `reverseDip` reads `sink-pace`, `deckHollow` `dry`, `legTwist`
+      `braced` and `flows` `three`.
+    - **The ride:** `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&reverseDip=sink-pace`.
+      To compare, use the same address without `&reverseDip=sink-pace`.
+    - **Use it in Compress.** Standing tall it costs rides; 3.8t, the Compress-only version, is paused.
+  - **3.8t is paused** (SIGSTOP on its queue, rides and test) while he plays, and resumes when he is done.
+  - **The wave track is stopped** on his word ("no wave work only movement"). All 8 slots are the surfer track's.
 - **Status, 2026-12-03, about 10:07 UTC (the surfer track): he does not want to ride it now; the planned work continues.**
   - **His words (about 10:07 UTC):** "i dont want to ride it stop the serve, continue with planned work". This came just after his
     "Yes, serve it".
