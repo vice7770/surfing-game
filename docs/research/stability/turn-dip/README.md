@@ -49,6 +49,10 @@ One switch, `?turnDip=…`, off by default, pinned off online (`main.ts`; `turnD
 
 ## 2. The benches as run (M)
 
+- **The pause:** at 00:00–00:01 UTC on 2026-12-03 the coordinator paused this round's game processes (SIGSTOP) while Vicente
+  played, the full reports' rides among them. Physics steps on the sea's fixed clock, so a pause changes no row, only the
+  wall-clock times in the logs.
+
 - **Probe:** 3.8l's `pitch-probe.ts`, unchanged, bundled from `cd6d089c` (`<scratch>/38n/bin/dip-probe.mjs`). One process per
   sea and seed, the arms as variants on the same water. Queue `tools/queue.py`, jobs `jobs-main.txt`, log `out/queue-main.log`
   (22:39–23:29 UTC, at most 4 of mine and 7 machine-wide at each start).
@@ -82,6 +86,11 @@ tS 1.0, median (pairs; up/down); the run-on H(REL + 0.5) − H(REL); lost = ride
   stance change; 3.8d's own ride). D2 lines 1 ✓ (7), 2 ✗ (−7.03), 3 ✗ (4: `s1:w11:compress:right` 4.92, `s1:w6:compress:left`
   4.78, `s1:w9:none:left` 2.10, `s3:w7:compress:right` 2.25). D3 lines 1 ✓ (7), 2 ✗ (−6.07), 3 ✗ (5: the same Compress three,
   `s1:w9:none:left` 2.08, `s2:w6:none:left` 4.50).
+- **The rides lost, read** (`tools/lost.py`, `out/lost-b1.out`, `out/lost-b2.out`): D2's and D3's three Compress losses are the
+  §4 chain ride by ride. At the release (tS 2.0) braced's board is at 19–21° of roll, the sink's at 2–6° with the legs still at
+  0.42 m; the board rolls in late, after the release, and the rider falls at 2.25–2.28 s (`s3:w7`) or late in the hold, near
+  4.7–4.9 s (`s1:w6`, `s1:w11`). The tall loss `s1:w9:none:left` is a ride braced itself barely lasts (its lowest reserve is
+  0 at tS 1.90); D3's `s2:w6:none:left` falls at 4.50 after turning 9° more than braced by tS 2.5. D1's one loss is 3.8d's.
 - **Rides each arm saves** (falling with braced, lasting with it): D1 4, D2 8, D3 6.
 - **Straight rides:** every arm's 54 straight rides equal braced's row for row, and no dip clock runs on any of them (the
   trigger never fires on a straight ride).

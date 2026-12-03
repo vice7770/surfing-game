@@ -1,0 +1,33 @@
+== b1 D1
+- big:s3:w3:compress:right: braced lasts (lowest 0.3488), D1 whitewater at 1.50 (lowest 0)
+    braced : 1.50: H   0.9 roll  12.0 bank  14.3 legs 0.30 vS 5.68 | 2.00: H  15.6 roll  21.6 bank  21.1 legs 0.30 vS 5.06 | 2.25: H  21.3 roll  10.2 bank  10.2 legs 0.30 vS 4.57 | 2.50: H  17.4 roll  -0.8 bank   2.6 legs 0.30 vS 3.68 | lowest reserve 0.349 at 3.02
+    D1     : 1.50 off | 2.00 off | 2.25 off | 2.50 off | lowest reserve 0.000 at 1.47
+== b1 D2
+- big:s1:w11:compress:right: braced lasts (lowest 0.3366), D2 balance at 4.92 (lowest 0.0069)
+    braced : 1.50: H  -0.1 roll   7.7 bank  12.1 legs 0.30 vS 10.29 | 2.00: H   9.9 roll  18.9 bank  26.1 legs 0.31 vS 9.92 | 2.25: H  16.9 roll  22.0 bank  27.3 legs 0.30 vS 9.21 | 2.50: H  24.7 roll  15.0 bank  19.8 legs 0.30 vS 8.89 | lowest reserve 0.337 at 0.97
+    D2     : 1.50: H   3.1 roll   8.0 bank  13.3 legs 0.45 vS 10.11 | 2.00: H   7.9 roll   2.2 bank  10.6 legs 0.42 vS 9.46 | 2.25: H  10.8 roll   8.9 bank   9.5 legs 0.34 vS 7.90 | 2.50: H   9.3 roll   7.2 bank  10.1 legs 0.30 vS 8.60 | lowest reserve 0.007 at 4.90
+- big:s1:w6:compress:left: braced lasts (lowest 0.0487), D2 balance at 4.78 (lowest 0.0714)
+    braced : 1.50: H   1.0 roll   9.0 bank  13.0 legs 0.30 vS 10.41 | 2.00: H  12.1 roll  21.2 bank  29.3 legs 0.31 vS 10.47 | 2.25: H  20.4 roll  30.4 bank  35.6 legs 0.31 vS 9.99 | 2.50: H  33.5 roll  26.3 bank  30.0 legs 0.30 vS 9.30 | lowest reserve 0.049 at 5.02
+    D2     : 1.50: H   4.5 roll   7.8 bank  12.8 legs 0.45 vS 10.29 | 2.00: H   9.6 roll   2.9 bank  12.4 legs 0.42 vS 10.02 | 2.25: H   7.1 roll  20.6 bank  23.9 legs 0.35 vS 8.89 | 2.50: H  19.7 roll  25.7 bank  28.0 legs 0.31 vS 9.22 | lowest reserve 0.071 at 4.70
+- big:s1:w9:none:left: braced lasts (lowest 0), D2 balance at 2.10 (lowest 0)
+    braced : 1.50: H   0.0 roll   7.9 bank  11.9 legs 0.09 vS 11.67 | 2.00: H  19.6 roll  -8.6 bank  -3.0 legs 0.24 vS 10.29 | 2.25: H   9.4 roll  11.0 bank  11.1 legs 0.27 vS 10.65 | 2.50: H  15.1 roll   5.4 bank   5.9 legs 0.24 vS 10.02 | lowest reserve 0.000 at 1.90
+    D2     : 1.50: H   0.4 roll   8.3 bank  14.4 legs 0.28 vS 11.63 | 2.00: H   7.8 roll  -2.2 bank   8.5 legs 0.27 vS 10.06 | 2.25 off | 2.50 off | lowest reserve 0.000 at 2.02
+- big:s3:w7:compress:right: braced lasts (lowest 0.2643), D2 balance at 2.25 (lowest 0.0582)
+    braced : 1.50: H  -4.6 roll   1.8 bank   9.5 legs 0.30 vS 8.71 | 2.00: H   3.7 roll  20.3 bank  27.4 legs 0.33 vS 10.51 | 2.25: H  11.7 roll   7.0 bank  16.3 legs 0.33 vS 10.34 | 2.50: H  10.2 roll   1.9 bank   7.2 legs 0.32 vS 10.99 | lowest reserve 0.264 at 1.53
+    D2     : 1.50: H  -4.4 roll   3.6 bank  12.2 legs 0.44 vS 8.80 | 2.00: H   9.5 roll   5.1 bank   7.9 legs 0.43 vS 9.95 | 2.25 off | 2.50 off | lowest reserve 0.058 at 2.23
+== b1 D3
+- big:s1:w11:compress:right: braced lasts (lowest 0.3366), D3 balance at 4.88 (lowest 0.0416)
+    braced : 1.50: H  -0.1 roll   7.7 bank  12.1 legs 0.30 vS 10.29 | 2.00: H   9.9 roll  18.9 bank  26.1 legs 0.31 vS 9.92 | 2.25: H  16.9 roll  22.0 bank  27.3 legs 0.30 vS 9.21 | 2.50: H  24.7 roll  15.0 bank  19.8 legs 0.30 vS 8.89 | lowest reserve 0.337 at 0.97
+    D3     : 1.50: H   4.1 roll   7.9 bank  13.6 legs 0.45 vS 10.10 | 2.00: H   6.2 roll   6.2 bank  15.9 legs 0.42 vS 9.49 | 2.25: H  12.8 roll  13.6 bank  14.9 legs 0.34 vS 8.01 | 2.50: H  12.9 roll   2.3 bank   8.3 legs 0.30 vS 8.38 | lowest reserve 0.042 at 4.87
+- big:s1:w6:compress:left: braced lasts (lowest 0.0487), D3 balance at 4.73 (lowest 0.0658)
+    braced : 1.50: H   1.0 roll   9.0 bank  13.0 legs 0.30 vS 10.41 | 2.00: H  12.1 roll  21.2 bank  29.3 legs 0.31 vS 10.47 | 2.25: H  20.4 roll  30.4 bank  35.6 legs 0.31 vS 9.99 | 2.50: H  33.5 roll  26.3 bank  30.0 legs 0.30 vS 9.30 | lowest reserve 0.049 at 5.02
+    D3     : 1.50: H   5.4 roll   7.3 bank  12.7 legs 0.45 vS 10.28 | 2.00: H  10.0 roll   4.7 bank  14.7 legs 0.42 vS 9.99 | 2.25: H   8.3 roll  22.8 bank  26.3 legs 0.35 vS 8.86 | 2.50: H  22.0 roll  29.3 bank  31.8 legs 0.31 vS 9.29 | lowest reserve 0.066 at 4.58
+- big:s1:w9:none:left: braced lasts (lowest 0), D3 balance at 2.08 (lowest 0)
+    braced : 1.50: H   0.0 roll   7.9 bank  11.9 legs 0.09 vS 11.67 | 2.00: H  19.6 roll  -8.6 bank  -3.0 legs 0.24 vS 10.29 | 2.25: H   9.4 roll  11.0 bank  11.1 legs 0.27 vS 10.65 | 2.50: H  15.1 roll   5.4 bank   5.9 legs 0.24 vS 10.02 | lowest reserve 0.000 at 1.90
+    D3     : 1.50: H   0.1 roll   9.2 bank  15.9 legs 0.28 vS 11.64 | 2.00: H   7.5 roll  -2.1 bank   9.6 legs 0.29 vS 9.91 | 2.25 off | 2.50 off | lowest reserve 0.000 at 2.02
+- big:s2:w6:none:left: braced lasts (lowest 0), D3 balance at 4.50 (lowest 0)
+    braced : 1.50: H   0.1 roll  11.3 bank  12.7 legs 0.07 vS 10.51 | 2.00: H  15.7 roll  30.3 bank  35.1 legs 0.25 vS 10.73 | 2.25: H  23.6 roll  32.3 bank  39.0 legs 0.22 vS 9.89 | 2.50: H  39.1 roll  38.1 bank  38.4 legs 0.15 vS 9.91 | lowest reserve 0.000 at 4.88
+    D3     : 1.50: H   0.8 roll  11.7 bank  15.6 legs 0.27 vS 10.69 | 2.00: H  18.4 roll  29.0 bank  38.0 legs 0.28 vS 10.36 | 2.25: H  27.5 roll  41.5 bank  44.3 legs 0.16 vS 10.12 | 2.50: H  48.0 roll  37.0 bank  38.9 legs 0.07 vS 9.57 | lowest reserve 0.000 at 4.23
+- big:s3:w7:compress:right: braced lasts (lowest 0.2643), D3 balance at 2.28 (lowest 0.0894)
+    braced : 1.50: H  -4.6 roll   1.8 bank   9.5 legs 0.30 vS 8.71 | 2.00: H   3.7 roll  20.3 bank  27.4 legs 0.33 vS 10.51 | 2.25: H  11.7 roll   7.0 bank  16.3 legs 0.33 vS 10.34 | 2.50: H  10.2 roll   1.9 bank   7.2 legs 0.32 vS 10.99 | lowest reserve 0.264 at 1.53
+    D3     : 1.50: H  -4.5 roll   4.0 bank  12.9 legs 0.44 vS 8.79 | 2.00: H   9.5 roll   4.5 bank   8.5 legs 0.42 vS 9.94 | 2.25: H  -0.7 roll  16.1 bank  32.6 legs 0.36 vS 10.13 | 2.50 off | lowest reserve 0.089 at 2.27
