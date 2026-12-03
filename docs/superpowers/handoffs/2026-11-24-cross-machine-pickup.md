@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Two merges since then, both into main on 2026-12-02 (below): the Wave Pool's Thrown lip, and the lip's look round 1.
   There are no PRs.
+- **Status, 2026-12-03, about 00:41 UTC (the wave track): the dark wedge round running overnight, on his word.**
+  - **His words:** "Yes, find the cause" (about 00:36 UTC), to "Shall I find the cause of the dark wedge on the lip
+    tonight?"; then "continue with all the work dont wait for my feedback" (about 00:37 UTC).
+  - **Running:** one Opus builder at high effort on `claude/lip-wedge` (`.claude/worktrees/lip-wedge`, from `6170d49d`;
+    brief `86f46270`, `docs/research/thrown-lip/look/BRIEF-wedge.md`). Dev server port 5195 (`breakline-lip-wedge`).
+    - **Phase 1:** find why the smooth sheet draws a dark navy wedge from the raised and front cameras, one change at a time
+      with A/B stills (normals and winding, the underside, transparent self-overlap, shadows, the pool's water light).
+    - **Phase 2,** without waiting for him: if the cause is clear and a fix is honest to a real lip, a drawing-only fix behind
+      a new dev switch, off by default and pinned off online; the sim's bytes identical with it on and off.
+  - **Processes:** the wave track at most 2; the surfer track was asked to keep 6 machine-wide.
+  - **Not merged:** the coordinator reviews in the morning; the merge is his word.
 - **Status, 2026-12-03, about 00:31 UTC (both tracks): his play session ended; the game servers are stopped.**
   - **His words (about 00:30 UTC):** "Yes, I'm done", to "Are you done playing for now?" The orchestration session stopped
     5192 (the smooth lip, main's code) and 5193 (the grip build); 5194 was already off. All three ports are free.
