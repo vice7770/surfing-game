@@ -8305,3 +8305,39 @@ answered 3.8w's questions.
 **For him, when he is back:** where "Physics decides" ends and rule 5 begins. The advisor puts it at about 3.5–4 m/s at 30–45° of bank.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8x reviewed: the floating force's direction is not the cause; a deep rail holds a real cutback only in a narrow band of the rider's place; 3.8y dispatched
+
+**3.8x reviewed** (`claude/rail-pull` `915bbd64`; my review is README §12, `08f86a45`). It stops, as registered.
+- **The support pointed along the hull with no gate** holds none of the 8 low or lost deep cells, and moves G by only +0.01 to +0.09.
+- **The off arm's held cells** equal 3.8m's lab table.
+- **The lab's support split:**
+  - the planing pressure lies along the rolled bottom;
+  - the slab buoyancy and the water's inertia push straight up;
+  - together they set the held turn's G at 0.76–0.87.
+
+**Amendment D, recomputed by me from the saved rows.** At 6 m/s on a 40–45° rail:
+
+| Rider's place | Result |
+| --- | --- |
+| −0.30 m (registered) | lost |
+| −0.15 m | holds at G 0.97–1.09 (76.5 and 102.2 deg/s, a 39.2° and 47.5° lean) |
+| 0.00 m | lost again |
+
+- [I] The −0.15 m result is the field data's cutback, about 48°.
+- **My correction to the emphasis:** the band is narrow; forward is not simply better.
+- Lost cells go by yaw and a digging rail, while the pull is near real: the planing pressure's into-turn moment, +57 to +61 N·m,
+  against the fins and friction.
+- The pull sags to G 0.40–0.65 about 0.5 s after a deep rail is set. [I] That is the size the advisor read at the bench's falls.
+
+**3.8y dispatched under rule 8** (`claude/rider-place`, brief `e4fc6851`; Opus at high effort; probes only). It measures:
+- where the game's surfer's load sits on the lab's axis in deep Compress turns and at the falls after a turn;
+- the band at 0.05 m steps (5–7 m/s, 30–45°);
+- whether he is in or out of the band, and what sets his place;
+- the pull's sag on the bench.
+
+**Living docs:**
+- How the Surfer Moves version 50 (`9c0d2b8b`): "Where the turn comes from" and the 3.8u item;
+- the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
