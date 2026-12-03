@@ -1,6 +1,6 @@
 # 3.8n: the surfer sinks into each turn on his own (rule 13)
 
-*Builder: Claude Opus 5.5, high effort, 2026-12-02 22:26 UTC to 2026-12-03 03:20 UTC (paused 00:00–00:32 by the coordinator). Branch `claude/turn-dip`, from `claude/pitch-ledger` `426bdc0e`.
+*Builder: Claude Opus 5.5, high effort, 2026-12-02 22:26 UTC to 2026-12-03 03:19 UTC (paused 00:00–00:32 by the coordinator). Branch `claude/turn-dip`, from `claude/pitch-ledger` `426bdc0e`.
 Brief: `BRIEF.md`. Registration: `REGISTRATION.md` (`cd6d089c` with the build, pushed 22:39 UTC, before any Canyon row).
 Labels: **M** measured (a row, a run, a test), **I** inferred.*
 
