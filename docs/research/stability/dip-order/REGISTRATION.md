@@ -106,7 +106,7 @@ braced's.
   fails for them.
 - **Rule 9:** I expect E3 to meet lines 1–3 on b1 (in sample) and E1 and E2 to miss line 2.
 
-## Note 1 (written about 04:33 UTC, after b1, b2 and m8 were read; before any row of what it registers): a held-out check of E3's gate
+## Note 1 (written 04:31–04:32 UTC, pushed 04:32 as `a73ee0a7`, after b1, b2 and m8 were read; before any row of what it registers): a held-out check of E3's gate
 
 - **Why:** E3 met rule 9's lines 1–3 on b1 exactly as composed, but its gate (7.5 m/s) was fitted on those rides. Seeds 4 and 5 of
   Canyon Big have never been run by any arm in this track that I know of, and I have read no row of them.
