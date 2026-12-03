@@ -14,6 +14,11 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 00:32 UTC (the surfer track): he is done playing; 3.8n resumed, 3.8o released.**
+  - **His word** (relayed verbatim by the orchestration session): "Yes, I'm done", to "Are you done playing for now?". The
+    orchestration session stopped its servers on 5192 and 5193. No game server runs now.
+  - **3.8n resumed** at 00:32 UTC (SIGCONT on every process I had paused at 00:00–00:01 UTC). Its builder was told.
+  - **3.8o was told "resume":** at most 3 game processes, after its registration; with 3.8n's 4, fewer than 8 machine-wide.
 - **Status, 2026-12-03, about 00:32 UTC (the surfer track): his feel ride on 5193; 3.8o planned (the reverse turn).**
   - **His verdict** (relayed verbatim by the orchestration session, about 00:30 UTC): "looks good, could not notice a difference
     between &railWet=on. The staibility is better and the movement to but still to slow of a turn ... responds very slow to a
