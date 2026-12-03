@@ -55,6 +55,21 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 13:34 UTC (the surfer track): 3.8v's b1 read. With the dry legs, the quick lean-in fails; on the
+  braced legs it goes on to new waves.**
+  - **Pd** (dry + `?entryPace=pace-compress`) on b1, read by the builder and by my reader (`<scratch>/38v-review/r38v_b1.py`):
+    - Compress 10 balance falls against Ad's 8;
+    - 2 lasting rides lost (`big:s1:w6` and `big:s3:w6` `compress:left`);
+    - +2.82° by tS 2.5 (22 pairs, 22 up), and the body +5.2° at +0.5 s.
+    - So it fails lines 1 and 3. PRd = Pd row for row on b1, so the dry ride candidate fails, and the held-out gate closed.
+  - **My controls** (`<scratch>/38v-review/spot.py`, b1 seed 1): PRd = Pd, Rd = Ad, Pd = Ad off Compress, P = 3.8u's U3 in
+    Compress and A0 elsewhere, Ad = 3.8u's A0d. Each has 0 differing rows.
+  - **The builder's read of U3's sooner Medium falls:** all 7 start after the release.
+  - **My ruling** (about 13:36): PRd's full report dropped. Added: P (braced + `pace-compress`) on held-out seeds 4–5 (b1, b2),
+    and P's full report as line 4. On the braced legs, P meets lines 1–3 on b1 by composition (7 against 9, +4.28°, none lost).
+  - **The ride list stands** (the reverse turn with the dry legs first). It went to the orchestration session at 13:37.
+  - [I] **A finding to keep:** the dry legs flip the entry pace's result. The reverse turn passes on the dry legs; the entry pace
+    passes on the braced legs.
 - **Status, 2026-12-03, about 12:18 UTC (the surfer track): 3.8u's interim read again; 3.8v dispatched (the quick lean-in in
   Compress, with the reverse turn, as one ride build).**
   - **3.8u** (`claude/entry-pace` interim `81579394`; full reports still running): my reader (`<scratch>/38u-review/r38u.py`)
