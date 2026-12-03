@@ -97,3 +97,16 @@ process per sea and seed, the arms as variants on the same water. Rows to `<scra
 - P3 (together): on the reversal bench V2d+D1 is within ±2 balance falls of V2d in Compress and keeps the +15–21°; on single
   turns V2d+D1 equals D1d row for row, and D1d against A0d repeats D1's braced sign (fewer Compress falls, the turn ≥ 0) but
   not half the falls (line 1 misses).
+
+## 8. Amendment A1: D1 alone on the dry legs, on the reversal bench (a supplementary read; written from 07:53 UTC, before any of its rows)
+
+- **Why:** on the reversal bench V2d+D1 against V2d (3.8r's rows) gives Compress b1 balance falls 6 → 8, three lasting rides
+  lost (all left-first, `compress:rev`) and one gained, and the old-way gain −1.9° (`out/together-b1-vs-V2d.out`). D1 fires
+  only at the first stick's onset, never at the reversal, and never while V2's sink runs (`out/together-d1fires.out`). So
+  the cost may be D1's own (its entry on the first turn), not a fight with V2. On the single turns D1d loses three left-turn
+  Compress rides of its own (`out/single-D1d.out`).
+- **What:** D1d (`&deckHollow=dry&turnDip=on`) on the reversal bench, Canyon Big seeds 1–3, b1 (`@1,5`) and b2 (`@2,6`),
+  `jobs-a1.txt`, the same queue rules (at most 4 of my processes in all).
+- **The read:** `design.py` D1d − A0d (3.8o's dry rows): D1's own cost on these rides; and V2d+D1 − D1d: V2's effect with D1
+  on, against V2d − A0d (3.8r). It decides nothing on its own; the registered lines (§5) are unchanged.
+- **Control:** D1d's reversal rides equal A0d's to the first stick's onset (tS 1.0), and V2d+D1's equal D1d's to t_rev.
