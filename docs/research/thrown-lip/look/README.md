@@ -577,3 +577,51 @@ flap at the tip at 0 s is gone. Classic: its dark teal blade at 3 s is gone.
 - No refraction and no red tint through the sheet (above).
 - The cost not measured in the browser (above).
 - `src/wave` and `src/physics` not run (above).
+
+## The coordinator's check of the wedge round (Claude Opus 5.5, 2026-12-03, about 03:20 UTC)
+
+I checked the builder's evidence on `42d94356`. Every check below is my own unless it says otherwise.
+
+**The cause, read in the code at base `6170d49d`** (`src/scene/water/richLip.ts`, `richLipBody`):
+- `diffuseColor.a = mix( max( 0.55, 1.0 - exp( -4.0 * vLipThickness ) ), 0.97, vLipFoam )`. So the sheet is 0.65 opaque at
+  0.26 m, 0.91 at 0.59 m and 0.99 at 1.32 m. I recomputed all three.
+- The body is `waterDeepReflectance * waterBodyGain`, the colour of bottomless water.
+- The only light through the sheet is the sky's, gated by `lipSkyward`. The raised and front cameras look down onto the
+  sheet, so nothing comes through.
+- So these views see a nearly solid navy sheet: the wedge. It is the drawing, not the pleats, and the switch-off films show it
+  too.
+
+**The fix** (`richLipSlabBody`, `lipSlabKept`):
+- It reuses the game's own water optics (`beamAttenuation`, `refractedCosine`, `schlickFresnel`), as the swept barrel's sheet
+  does.
+- It keeps e^{−ct} of the light behind the sheet over the refracted path, through two faces, (1 − F)².
+- It adds the sheet's own backscatter, R∞ (1 − e^{−2ct}), its Fresnel reflection and the sun's crest light.
+- No light is invented.
+- It follows the knowledge base's "glass with a green bias" (`lip-thickness-and-foam-2026-11-13.md` §2). The one stated
+  approximation is a single luminance share, so the slight red loss is not drawn.
+
+**The stills** (`sheet-front.jpg`, `sheet-raised.jpg`, in the gitignored `recordings/lip-wedge/`):
+- The navy wedge is gone in all six moments of both cameras.
+- With the fix, the lip reads as a faint glassy veil.
+- From the front it may read too faint for his eye: we draw no refraction and no torn white edge (defect E). His look decides.
+
+**Rule 1:**
+- **`tsc`:** clean for the app and the server (my run).
+- **The byte probe, my run** (`bytes-probe.ts` rebuilt on `42d94356`, to 40 s):
+  - With the switch off, the six pairs hash as base: Canyon `95ca223f8a7388cb`, default pool `05b08eae0bf4139d`, Barrel 1.8 m
+    `30e04710469bc76d`, Barrel 1.5 m `70d77f001cc3bc26`, Thrown lip 1.8 m `293bc508b7107f75`, Thrown lip 1.5 m
+    `4c7d3e719db7d283`.
+  - `?lipShade=slab` hashes the same at both sizes, and `?thrownSheet=smooth` with and without it hashes the same
+    (`84c24a126c61f56a`). So the switch changes only drawing.
+- **The suite, all five parts:**
+  - **My runs on `42d94356`:** `src/physics` 58 files, 638 tests passed and 21 expected fails. `src/wave` 110 files passed and
+    37 skipped, 1 310 tests passed. It ran 01:40–03:18 UTC.
+  - **The builder's runs on the final code:** `src/scene` 96 files and 805 tests; `src/game` 41 files and 485 tests; the first
+    part 64 files, 545 tests and 2 expected fails.
+  - **In all:** 369 files passed and 37 skipped of 406.
+- **The online pin:** `lipShade: undefined` beside `thrownSheet` in `main.ts`.
+
+**Not checked:** the drawing cost in the browser.
+
+**My summary for him:** the wedge's cause is found and fixed behind `?lipShade=slab`, off by default. Only the picture
+changes. Rule 1 passes. The lip now looks like clear water and may look too faint. Merging is his word.
