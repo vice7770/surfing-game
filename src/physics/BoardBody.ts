@@ -4,7 +4,7 @@ import type { BoardContactBody } from './DetachedSurfer';
 import { RAIL_BAND, buildBoardShape, type BoardShape } from './boardShape';
 import { THRUSTER, createFinForce, finForce, type FinSpec } from './finForces';
 import { hollowWetShare, railDepth, transomDry } from './deckHollow';
-import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, submergedShare, wettedShare, type PatchForce, type WorldPatch } from './hullForces';
+import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, railWetShare, submergedShare, wettedShare, type PatchForce, type WorldPatch } from './hullForces';
 import { bankLedger } from './bankLedger';
 import { WOBBLE } from './wobbleKnobs';
 import { solveLinear } from './legSpring';
@@ -108,6 +108,13 @@ export interface BoardBodyOptions {
    * switch; ignored without `hull: 'rail'`, where the side faces are on already.
    */
   railFaces?: 'on';
+  /**
+   * **The rolled bottom's spray root, sized by roll** (step 3.8m, `?railWet=on`), opt-in: while a rider stands on the
+   * board (`AttachedRider.attached && upright`), each station's rolled bottom wets up toward its low edge as a wedge's
+   * spray root does (`liftWetting`, `hullForces`' `RAIL_WET`), on a planing station only (`F_d²/(1 + F_d²)`). The slab's
+   * volume and the low rail are untouched. By default as before: a rolled bottom wets only where it lies under the surface.
+   */
+  railWet?: 'on';
 }
 
 /**
@@ -557,6 +564,15 @@ export class BoardBody implements BoardContactBody {
    * is dry and the patch planes, 0 — the default — to leave it on the water-surface normal everywhere, as before.
    */
   private readonly buoyHull: number;
+  /** Step 3.8m (`railWet: 'on'`): the rolled bottom's spray root while a rider stands (`liftWetting`). */
+  private readonly railWet: boolean;
+  /**
+   * Step 3.8m, **probes only**: the roll-plant lab's board carries its rider as a payload, with no `AttachedRider` to stand,
+   * so the lab sets this to let `railWet` act on a riderless board. Never set by the game; false by default.
+   */
+  static railWetRiderless = false;
+  /** Whether the bottom's wetting is lifted this substep (step 3.8l's knob `rollWet`, or 3.8m's `railWet` while he stands). */
+  private lifting = false;
   /**
    * Whether it may meet the water as a submerged plate now (duck-two-body): its owner's say. A board a swimmer holds keeps
    * the hull law the hold and the climb were calibrated on, as one with the rigid rider on it does.
@@ -641,6 +657,7 @@ export class BoardBody implements BoardContactBody {
     this.hollow = options.deckHollow === 'on' || options.deckHollow === 'dry';
     this.hollowTail = options.deckHollow === 'dry';
     this.buoyHull = options.buoyFrame === 'hull' ? 1 : 0;
+    this.railWet = options.railWet === 'on';
     this.mass = shape.mass + payloads.reduce((sum, payload) => sum + payload.mass, 0);
     this.inverseMass = 1 / this.mass;
     const maxThickness = Math.max(...shape.patches.map((patch) => patch.thickness));
@@ -1247,20 +1264,56 @@ export class BoardBody implements BoardContactBody {
   /** Step 3.8l's knob `rollWet`: each patch's lift of its bottom's wetting depth this substep (m; zero with the knob off). */
   private readonly wetLift: Float64Array;
 
-  /** Step 3.8l's knob `rollWet`: per station, `rollWet` × (the station's deepest patch depth − the patch's), where it is under. */
+  /**
+   * Step 3.8l's knob `rollWet`: per station, `rollWet` × (the station's deepest patch depth − the patch's), where it is under.
+   * Step 3.8m (`railWet: 'on'`, the knob at 0): the same lift with the share sized by the station's roll against the
+   * local surface (`railWetShare`, φ from the board's lateral axis against the surface normal at the station's low
+   * patch) and gated to a planing station by the Froude share `F_d²/(1 + F_d²)` on the station's keel depth (its deepest
+   * patch's depth) and that patch's speed through the water, so a floating or slow board keeps the shipped wetting.
+   */
   private liftWetting(): void {
     const { samples, point } = this;
     this.wetLift.fill(0);
+    const sized = !(WOBBLE.rollWet > 0);
     for (const list of this.stationPatches) {
       let low = -Infinity;
+      let lowAt = -1;
       for (const k of list) {
         const sample = samples[k];
-        if (sample.wet && !sample.outsideDomain) low = Math.max(low, sample.surfaceY - point[k * 3 + 1]);
+        if (sample.wet && !sample.outsideDomain) {
+          const depth = sample.surfaceY - point[k * 3 + 1];
+          if (depth > low) {
+            low = depth;
+            lowAt = k;
+          }
+        }
       }
       if (!(low > 0)) continue;
+      let share = WOBBLE.rollWet;
+      if (sized) {
+        // The station's deadrise against the local surface: the board's lateral axis (rotation's first column) on the
+        // surface's normal, (−∂η/∂x, 1, −∂η/∂z) normalised, as the buoyancy's own direction reads it.
+        const sample = samples[lowAt];
+        const r = this.rotation;
+        const nl = Math.hypot(sample.slopeX, 1, sample.slopeZ);
+        const across = Math.abs(-r[0] * sample.slopeX + r[3] - r[6] * sample.slopeZ) / nl;
+        const roll = Math.asin(Math.min(1, across));
+        // The planing share on the keel's depth: 0 at rest, ≈1 planing (`HULL_BUOYANCY`'s group).
+        const { arm, velocity: v, angularVelocity: w } = this;
+        const rx = arm[lowAt * 3];
+        const ry = arm[lowAt * 3 + 1];
+        const rz = arm[lowAt * 3 + 2];
+        const ux = v.x + w.y * rz - w.z * ry - sample.flowX;
+        const uy = v.y + w.z * rx - w.x * rz - sample.flowY;
+        const uz = v.z + w.x * ry - w.y * rx - sample.flowZ;
+        const vsq = ux * ux + uy * uy + uz * uz;
+        const planing = vsq > 0 ? vsq / (vsq + WATER.gravity * low) : 0;
+        share = railWetShare(roll) * planing;
+        if (!(share > 0)) continue;
+      }
       for (const k of list) {
         const sample = samples[k];
-        if (sample.wet && !sample.outsideDomain) this.wetLift[k] = WOBBLE.rollWet * (low - (sample.surfaceY - point[k * 3 + 1]));
+        if (sample.wet && !sample.outsideDomain) this.wetLift[k] = share * (low - (sample.surfaceY - point[k * 3 + 1]));
       }
     }
   }
@@ -1380,7 +1433,9 @@ export class BoardBody implements BoardContactBody {
       }
     }
     // Step 3.8l's knob `rollWet` (0 off): each station's rolled bottom wets up toward its low edge (`wetLift`).
-    if (WOBBLE.rollWet > 0) {
+    // Step 3.8m (`railWet: 'on'`): the same, sized by roll, only while a rider stands (`liftWetting`).
+    this.lifting = WOBBLE.rollWet > 0 || (this.railWet && (this.rider ? this.rider.attached && this.rider.upright : BoardBody.railWetRiderless));
+    if (this.lifting) {
       this.liftWetting();
       for (let k = 0; k < count; k += 1) {
         const sample = samples[k];
@@ -1465,10 +1520,11 @@ export class BoardBody implements BoardContactBody {
       const share = this.plateShareNow;
       this.plateShare[k] = share;
       const deckWet = this.hollowOpen ? this.hollowWetAt(this.alongBoard[k], sample.surfaceY - (patch.position.y - ny * patch.thickness), sample) : 1;
-      if (WOBBLE.rollWet > 0 || WOBBLE.buoyColumn >= 0) {
-        // Step 3.8l's knobs: the rolled bottom's wetting lift, and the column under the deck while a rider stands (W1s).
+      if (this.lifting || WOBBLE.buoyColumn >= 0) {
+        // Step 3.8l's knobs: the rolled bottom's wetting lift, and the column under the deck while a rider stands (W1s);
+        // step 3.8m's `railWet` takes the lift's path.
         const column = WOBBLE.buoyColumn >= 0 && this.rider?.attached && this.rider.upright ? WOBBLE.buoyColumn : -1;
-        patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull, WOBBLE.rollWet > 0 ? this.wetLift[k] : 0, column);
+        patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull, this.lifting ? this.wetLift[k] : 0, column);
       } else patchForce(patch, sample, relative, wettedLength, force, this.pressureScale[k], share, deckWet, this.buoyHull);
       submerged += force.submerged * patch.area * patch.thickness;
       wetted += force.wettedArea;
@@ -2023,7 +2079,7 @@ export class BoardBody implements BoardContactBody {
     for (let k = 0; k < this.count; k += 1) {
       const sample = samples[k];
       const share = sample.wet && !sample.outsideDomain
-        ? (WOBBLE.rollWet > 0 ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
+        ? (this.lifting ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
       if (!(share > 0)) continue;
       shares += share;
       const rx = arm[k * 3];
@@ -2047,7 +2103,7 @@ export class BoardBody implements BoardContactBody {
         const k = strip[noseFirst ? n - 1 - i : i];
         const sample = samples[k];
         this.stripShares[i] = sample.wet && !sample.outsideDomain
-          ? (WOBBLE.rollWet > 0 ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
+          ? (this.lifting ? wettedShare(sample.surfaceY - point[k * 3 + 1] + this.wetLift[k]) : wettedShare(sample.surfaceY - point[k * 3 + 1])) : 0;
         this.stripBeams[i] = this.beam[k];
       }
       planingScales(this.stripShares, this.stationLength, this.stripBeams, along * along, this.stripScales);

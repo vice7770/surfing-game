@@ -76,6 +76,13 @@
  * - `entryNoPace`: 1 takes the doubled pace out of `?entryPace=…`, so `sink-pace` is the entry's sink alone, 3.8q's E2
  *   (`?turnDip=sink-half` on `claude/dip-order`): the port control (0, off).
  */
+/**
+ * **Step 3.8x's one** (`docs/research/stability/rail-pull/REGISTRATION.md`), the same rules (probes only, never served,
+ * identity by default, the use guarded so the shipped expression runs unchanged at identity):
+ * - `buoyUngated`: 1 drops step 3.3d's dry-deck gate from `buoyFrame: 'hull'` (`patchForce`'s `(1 − deck)`), so the
+ *   hydrostatic support turns onto the hull's normal by the planing share alone, buried deck or not: the lab's "direction
+ *   alone" diagnostic. Read only where `buoyFrame: 'hull'` is on (0, off).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -98,6 +105,7 @@ export const WOBBLE = {
   buoyColumn: -1,
   rollWet: 0,
   entryNoPace: 0,
+  buoyUngated: 0,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -106,5 +114,6 @@ export function wobbleOff(): boolean {
     && WOBBLE.designDepth < 0 && WOBBLE.splitDepth < 0 && WOBBLE.designDelay < 0 && WOBBLE.captureDelay < 0
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
-    && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0;
+    && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
+    && WOBBLE.buoyUngated === 0;
 }

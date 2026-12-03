@@ -1,5 +1,6 @@
 import { SEAWATER_DENSITY } from './PhysicalSurfWater';
 import type { WaterSample } from './SurfWater';
+import { WOBBLE } from './wobbleKnobs';
 
 interface Vec { x: number; y: number; z: number }
 
@@ -258,6 +259,39 @@ export const HULL_BUOYANCY = {
   floor: 1e-6,
 } as const;
 
+/**
+ * **The rolled bottom's spray root, sized by roll** (step 3.8m, `?railWet=on`, opt-in; the water-physics advisor's 3.8m
+ * consult, `docs/research/stability/rail-wet/README.md`). A flat plate rolled by φ meets the water as a wedge of deadrise
+ * φ (NACA TN 4187 [sourced]); the wedge's spray root climbs above the still water by η_max × the keel's depth, so a
+ * patch at height h over its station's low edge wets while h ≤ (1 + η_max)·d. In `BoardBody.liftWetting`'s form (each
+ * patch's wetting depth raised by r × (the station's deepest depth − its own)) that is **r = 1 − 1/(1 + η_max)**.
+ *
+ * `eta` is η_max against the deadrise (deg): 0° Wagner's π/2 − 1; 7.5–40° Zhao & Faltinsen 1993's self-similar values
+ * as Iafrati 2013 Table 1 gives them [sourced]; 60° = 0 is the advisor's provisional end (past it the 3.2s cross-flow
+ * regime applies) [inferred]. **Interpolation:** η_max linear in the deadrise between rows, then r from it; 0 past
+ * 60°. So r = 0.363 at 0°, 0.357 at 10°, 0.337 at 20°, 0.298 at 30°, 0.223 at 40°, 0.125 at 50°, 0 at 60°.
+ */
+export const RAIL_WET = {
+  /** [deadrise deg, η_max] rows. */
+  eta: [[0, Math.PI / 2 - 1], [7.5, 0.562], [10, 0.5556], [20, 0.5087], [30, 0.4243], [40, 0.2866], [60, 0]] as const,
+} as const;
+
+/** `RAIL_WET`'s share r(φ) at a roll of `roll` rad (its magnitude): 1 − 1/(1 + η_max(φ)); 0 past the last row. */
+export function railWetShare(roll: number): number {
+  const deg = (Math.abs(roll) * 180) / Math.PI;
+  const rows = RAIL_WET.eta;
+  if (!(deg < rows[rows.length - 1][0])) return 0;
+  for (let i = 1; i < rows.length; i += 1) {
+    if (deg <= rows[i][0]) {
+      const [a, ea] = rows[i - 1];
+      const [b, eb] = rows[i];
+      const eta = ea + ((eb - ea) * (deg - a)) / (b - a);
+      return 1 - 1 / (1 + eta);
+    }
+  }
+  return 0;
+}
+
 function zero(v: Vec): void {
   v.x = 0;
   v.y = 0;
@@ -357,7 +391,8 @@ export function patchForce(
     // `support > 0` on a wet bottom, but a deck-wetted patch can, and there the dry share is 0 anyway.
     const head = WATER.gravity * Math.max(depth, 0);
     const planing = vsq > 0 ? vsq / (vsq + head) : 0;
-    const share = hullBuoyancy * (1 - deck) * planing;
+    // Step 3.8x's probe knob `buoyUngated` (0 off): the dry-deck gate dropped, the planing share alone.
+    const share = WOBBLE.buoyUngated === 1 ? hullBuoyancy * planing : hullBuoyancy * (1 - deck) * planing;
     out.hullShare = share;
     if (share > 0) {
       const hullLen = Math.hypot(upX, upY, upZ);
