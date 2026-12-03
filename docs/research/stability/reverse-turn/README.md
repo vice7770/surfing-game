@@ -422,3 +422,13 @@ over by the new turn; in the game the body's lean must come back first (paced by
 - **Next, under rule 10:** a design round on a board-first reversal. At the stick's reversal the hips and the feet act the new
   way, within their present limits, while the lean keeps its pace. It is judged on this round's reversal bench, with rule 9 on
   the standard benches.
+
+### 15.5 A correction to this review (the coordinator, 2026-12-03, from 04:38 UTC, after 3.8p)
+
+- §15.3's "the hips keep most of their twist unused, pointed the old way" is wrong about the direction. The text above stands
+  as written; this note corrects it.
+- The controller's twist command is labelled "+ for a left turn", but the code puts its negative on the board
+  (`heldTwist = -u[1]`, `AttachedRider.ts:4740`; 3.8p §1 and §15.1).
+- So at a reversal from a left turn, the command, which reads +21 N·m (the old way in §4's label), pushes the board the **new**
+  way. The twist spring wound up by the old turn holds the joint's total torque the old way.
+- Most of the hips' strength is still unused. 3.8p drove the command to its limit, and the reversal got slower, not faster.
