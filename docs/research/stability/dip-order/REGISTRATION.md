@@ -1,6 +1,6 @@
 # 3.8q registration: the dip's order and depth, three designs, the benches and my predictions
 
-*The builder (Claude Opus 5.5), round 3.8q, 2026-12-03, written 03:31–03:40 UTC, pushed before any Canyon row. Branch
+*The builder (Claude Opus 5.5), round 3.8q, 2026-12-03, written 03:24–03:32 UTC, pushed at 03:32 UTC (`35e9251e`) before any Canyon row. Branch
 `claude/dip-order`; the build is `a20dd697` (bundles in `<scratch>/38q/{bin,rep,byte}`, built 03:31:11 UTC from it). Brief:
 `BRIEF.md`. Labels: **M** measured, **I** inferred.*
 
