@@ -1,0 +1,7 @@
+full-U2 start 11:33:50 machine-wide 2, mine 2: --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&entryPace=compress'
+12:20 UTC: lane B (controls.sh full-U2d full-U1, pid 76508) stopped before it started any report, on the coordinator's ruling
+full-U3 start 12:47:35 machine-wide 4, mine 0: --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&entryPace=pace'
+full-U3 exit 1 13:53:42
+- med:s3:w5:none:right: falls sooner, +2.03 s against +2.63 s
+
+Wall time 66.1 min. Exit 1.

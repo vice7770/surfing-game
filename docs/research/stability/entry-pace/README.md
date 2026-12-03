@@ -5,7 +5,9 @@ Brief: `BRIEF.md` (`fd070e65`). Registration: `REGISTRATION.md`, pushed at 10:28
 Canyon row; the readers at `37be5d4b`; the conditional jobs (`jobs-2.txt`) at 11:05 UTC (`b4c9f649`), after b1 was read and
 before any of their rows. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** STATUS_LINE
+> **Status:** done, 13:54 UTC. Measured. No arm passes: every arm misses line 3 on b1 and rule 5 on his way; U3 also misses
+> line 4 (the full report's Big group, 54 against 52). The controls are met (§7). Nothing is served, and no default changes:
+> the switch is off by default and pinned off online.
 
 ## 0. The answer
 
@@ -25,12 +27,15 @@ before any of their rows. Every claim is marked **[M]** measured or **[I]** infe
    on b1: Compress 8 falls against 9, H by tS 2.5 +1.92° (23; 13 up, 10 down), 5 lasting Compress rides lost and 5 gained,
    tall and Crouch row for row braced's. U2d against A0d: 7 against 8, +0.12° (24; 12/12), 3 lost, 4 gained.
 5. **Its losses are all left turns, and its gains right turns.** [M] U2 left: falls 4 → 7, 5 lost, H by tS 2.5 +8.5°; U2 right:
-   falls 5 → 1, 4 gained, H −5.1° (the rail at the release −10.8°). The lost left turns turn 10–24° further by tS 2.5 and go
+   falls 5 → 1, 4 gained, H −5.1° (the rail at the release −10.8°). Four of the five lost left turns turn 8–24° further by tS 2.5 and go
    over late (bank 36–52° against 20–39° at tS 2.25–2.5, the moment 89–135 N·m; falls at 2.9–5.0 s): 3.6u's B and 3.8d's M
    again. U3 has no such asymmetry. [I] Why the sink splits by side is not measured here.
 6. **Rule 5 is missed by every arm** [M]: on his way steered (m8), U1, U2 and U2d each bring 3 balance falls 0.25 s or more
    sooner at 3.1–7.1 m/s (U3 5), and none loses a lasting ride. His way turns +4.1° further by tS 2.5 with U2 (16 of 18 up).
-7. **So no arm passes.** [I] The doubled pace at the entry turns the Compress board further, but through the wrong way and
+7. **The full reports** [M]: U2 meets line 4 (Big 51 against 52, the other groups equal; 16 regression lines on 12 rides, the
+   five lost among them); U3 misses it (Big 54 against 52; 38 regression lines, 25 of its 28 sooner falls standing tall). U1's
+   and U2d's were not run (the coordinator's ruling, §6).
+8. **So no arm passes.** [I] The doubled pace at the entry turns the Compress board further, but through the wrong way and
    with the over-lean after the release that every faster entry so far has had; the half sink does not pay for it at the
    entry as it did at the reversal.
 
@@ -56,7 +61,7 @@ before any of their rows. Every claim is marked **[M]** measured or **[I]** infe
 His address with the braced legs (`…&flows=three&legTwist=braced`), organic Canyon, `PERIODS=12`, the probe `entry-probe.ts`
 (bundle `<scratch>/38u/bin/`), one process per bench, sea and seed with the six variants on the same water (A0, A0d, U1,
 U2, U3, U2d). b1 Big seeds 1–3 10:28–11:04 UTC; m8 Medium seeds 1–3 10:29–11:14; b2 11:01–11:36; the port control
-11:14–11:30; the byte check 11:30–11:34; the quick report from 11:30; the full reports from 11:33 (§6). Labels: the report's
+11:14–11:30; the byte check 11:30–11:34; the quick report 11:30–12:25; the full reports U2 11:33–12:46 and U3 12:47–13:53 (§6). Labels: the report's
 own cause rule (`tools/label.sh`). Readers: `tools/bench.py`, `hisway.py`, `lost.py`, `sides.py`, `same.py`, `quickcmp.py`,
 `lines.py`, `regs.py`; outputs in `out/`.
 
@@ -129,7 +134,7 @@ every arm.*
 | --- | --- | --- | --- | --- | --- | --- |
 | U1 | ✓ 8 | ✓ +1.92° | ✗ 7 | not run (ruling below) | ✗ 3 | not run |
 | U2 | ✓ 8 | ✓ +1.92° | ✗ 5 (the bench's five, also in the report) | ✓ Big 51/52, Medium 16/16, test-wave catch 11/11, ride 13/13 | ✗ 3 | not run | ✗ 3 | not run |
-| U3 | ✓ 7 | ✓ +4.28° | ✗ 4 | FULL_U3 | ✗ 5 | not run |
+| U3 | ✓ 7 | ✓ +4.28° | ✗ 4 (all tall) | ✗ Big 54/52; Medium, test wave equal | ✗ 5 | not run |
 | U2d (vs A0d) | ✓ 7 | ✓ +0.12° | ✗ 3 | not run (ruling below) | ✗ 3 | not run |
 
 - **Held-out seeds 4–5:** not run. The registration runs them for an arm that meets lines 1–3 on b1, and none does.
@@ -141,7 +146,13 @@ every arm.*
     `big:s2:w10:compress:left` (2.53 against 3.77), and the test wave's `tw-catch:compress:right` (3.57 against 4.28) and
     `tw-ride:compress:right` (3.58 against 4.82); lowest reserve more than 0.10 lower on 7 rides (two of them lasting in both).
     `tw-ride:compress:left` falls later (4.53 against 1.62 s). 187 of 227 ride lines identical in every field.
-  - **U3**: FULL_U3_SECTION
+  - **U3** [M] (12:47–13:53 UTC; `out/report-full-U3.md`, `out/lines-full-U3.out`): Big 54 against 52 (line 4 missed), Medium
+    16/16, test-wave catch 11/11, ride 13/13. Line 3: the bench's four tall rides; two Compress rides gained. The report prints 38
+    regression lines (Exit 1) on 36 rides and 7 improvement lines. Of the 28 sooner balance falls, 25 are standing tall (Big,
+    Medium and the test wave, 0.3–2.3 s sooner) and 3 are Compress: `big:s2:w10:compress:left` (3.02 against 3.77 s),
+    `tw-catch:compress:right` (3.88 against 4.28) and `tw-ride:compress:right` (4.03 against 4.82). Every lower-reserve line is a
+    tall ride. 143 of 227 ride lines identical. [I] So U3's report cost is the tall stance's; in Compress it carries three
+    sooner falls, the same test-wave pair as U2's and as 3.8n's D1.
 - *Coordinator's ruling, 2026-12-03 about 12:20 UTC: full reports only for U2 and U3; U1 and U2d fail line 3, so line 4 cannot
   change their verdict.* (Recorded by the builder; the queued `controls.sh full-U2d full-U1` was stopped at 12:20 UTC before it
   had started either report.)
@@ -210,7 +221,8 @@ every arm.*
 
 ## 12. What is his, and the coordinator's
 
-- [I] **U3 in Compress only** (the doubled pace, no sink, gated as U2) is the one reading this round leaves open: in Compress
+- [I] **U3 in Compress only** (the doubled pace, no sink, gated as U2; the coordinator's 3.8v, `?entryPace=pace-compress`) is the
+  one reading this round leaves open: in Compress
   U3 turned +4.3° (23 of 23 up) with no Compress ride lost on b1 or b2 (its losses, 4 and 2, are all tall), but it fails rule 5 on m8 (5 sooner falls,
   all on his way in Compress, so a Compress gate would keep them). It was not an arm (the brief's three values).
 - Whether his way's sooner falls at 3–7 m/s count against rule 5 is his (rule 5 and "Physics decides").
@@ -219,7 +231,9 @@ every arm.*
 
 - Held-out seeds (no arm qualified).
 - The cause of the sink's left/right split (§3) is not measured: no ledger of the board's roll by source was read.
-- NOT_DONE_EXTRA
+- The full reports for U1 and U2d (the coordinator's 12:20 ruling, §6).
+- U3 in Compress only (U3's Compress rows with braced's elsewhere) is not an arm here; the coordinator's 3.8v builds it
+  (`?entryPace=pace-compress`, `claude/quick-lean`).
 
 ## 14. Where everything is
 
