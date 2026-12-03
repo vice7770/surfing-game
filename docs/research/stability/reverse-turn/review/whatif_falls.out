@@ -1,0 +1,6 @@
+b1 braced    : Compress rev rides stood 36, balance falls within the hold 21, lasting 15
+b1 K=2 (w1)  : Compress rev rides stood 36, balance falls within the hold 23, lasting 12
+b1 K=inf (w2): Compress rev rides stood 36, balance falls within the hold 33, lasting 3
+b2 braced    : Compress rev rides stood 36, balance falls within the hold 33, lasting 3
+b2 K=2 (w1)  : Compress rev rides stood 36, balance falls within the hold 34, lasting 2
+b2 K=inf (w2): Compress rev rides stood 36, balance falls within the hold 35, lasting 1

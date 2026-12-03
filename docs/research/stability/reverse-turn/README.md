@@ -5,7 +5,7 @@
 amendment A1 (the what-ifs) pushed 00:55 UTC (`8d99bdbc`), before any of its rows. A measurement round: nothing in `src`
 changes, nothing changes in the game, nothing is served. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** done, 01:44 UTC; measured only. The reversal's first 0.58 s are a release; the lean asked's pace (1.4 rad/s) sets when the body and the rail come over. Doubling that pace for the reversal turns the board 9–13° more the new way by +1.0 s, but more rides fall; making it a step whips the board the old way first and doubles the falls. Nothing changes in the game.
+> **Status:** done, 01:44 UTC; measured only. **Reviewed** by the coordinator (§15): reproduced; accepted. The reversal's first 0.58 s are a release; the lean asked's pace (1.4 rad/s) sets when the body and the rail come over. Doubling that pace for the reversal turns the board 9–13° more the new way by +1.0 s, but more rides fall; making it a step whips the board the old way first and doubles the falls. Nothing changes in the game.
 
 ## 0. The answer in five lines
 
@@ -374,3 +374,51 @@ over by the new turn; in the game the body's lean must come back first (paced by
 - Scratch (`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/`):
   `runs/b2|b1/braced|dry/big_s1-3.jsonl` (main), `runs/w1|w2/b2|b1/` (the what-ifs), `bin/` (bundles, `built.txt`),
   `logs/`, `queue-main.log`, `queue-whatif.log`, `out/`.
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, the surfer track's coordinator, 2026-12-03, written from 01:48 UTC. My own readers on the raw rows
+(`<scratch>/38o/`, 3.8l's `<scratch>/38l/`), saved with their outputs in `review/`. I started no game process.*
+
+### 15.1 Reproduced
+
+- **A reversal is a release, to about 0.57 s** (`review/r38o.py`, `r38o.out`).
+  - I compared each `:rev` ride with 3.8l's release-only ride on the same seed and wave. I left out `want`, the stick's own echo,
+    which differs from the reversal's first frame. The first o-row field to differ is the lean asked (`ask`).
+  - It differs at a median 0.567 s after the stick reverses, on every bench and stance I read: b2 4, 3 and 4 rides; b1 12, 11
+    and 12. A few b1 rides part sooner (at the least 0.00–0.28 s after the reversal).
+  - `LEAN_IN_RATE` is 1.4 (`AttachedRider.ts:658`).
+- **Compress after the reversal** (`:rev` and `:revR` pooled; my own crossing definitions, with the yaw rate a centred 0.05 s
+  difference of `hdg`):
+
+  | bench | yaw rate turns | bank crosses zero | rail crosses zero | heading at +1.0 s, old way | most old-way gain |
+  | --- | --- | --- | --- | --- | --- |
+  | b1 braced | 0.50 s | 0.85 s | 0.88 s | +15.2° | +17.0° |
+  | b2 braced | 0.52 s | 0.75 s | 0.72 s | +18.7° | +32.4° |
+
+  - The dry legs are within 0.04–0.13 s.
+  - These agree with §3 within 0.07 s on the yaw crossing and within 0.02 s elsewhere.
+- **The what-ifs' falls** (`review/whatif_falls.out`; my count: balance falls within the hold, on the 36 Compress reversal rides):
+  - the 1 s turn: 21, 23 and 33 (base, twice the pace, a step), with 15, 12 and 3 lasting;
+  - the 2 s turn: 33, 34 and 35, with 3, 2 and 1 lasting.
+  - The step's 15 → 3 reproduces. The README's "9 → 12" counts a narrower window than mine; both rise.
+
+### 15.2 Not re-run by me
+
+- The roll and yaw ledgers' attributions (§4), C3's closure, and the f, w and b rows of C1 and C2. I compared only o rows.
+
+### 15.3 Readings of my own
+
+1. **Much of the reversal benches' falling is the release's.** On b1, 21 of the 36 Compress reversal rides fall within the hold,
+   and until the ask crosses zero the reversal is the release.
+2. **The answer to his question, in one line:** the slow reverse is the design's logic, not a physical limit.
+   - The lean asked has a fixed pace, which treats a reversal as a release.
+   - The board's route is body first.
+   - The hips keep most of their twist unused, pointed the old way, and the ankle's own command is near zero (§4).
+
+### 15.4 Verdict
+
+- **Accepted.** Nothing changes in the game.
+- **Next, under rule 10:** a design round on a board-first reversal. At the stick's reversal the hips and the feet act the new
+  way, within their present limits, while the lean keeps its pace. It is judged on this round's reversal bench, with rule 9 on
+  the standard benches.

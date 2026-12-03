@@ -1,0 +1,12 @@
+== 1. the reversal against the release (first differing o row, minus REL)
+  b2 compress: vs 3.8l release 0.567 s (n 4; min 0.567) | vs own compress:left 0.567 s (n 4)
+  b2 none    : vs 3.8l release 0.567 s (n 3; min 0.567)
+  b2 crouch  : vs 3.8l release 0.567 s (n 4; min 0.567)
+  b1 compress: vs 3.8l release 0.567 s (n 12; min 0.133) | vs own compress:left 0.567 s (n 12)
+  b1 none    : vs 3.8l release 0.567 s (n 11; min 0.283)
+  b1 crouch  : vs 3.8l release 0.567 s (n 12; min 0.000)
+== 2. Compress after REL (rev and revR pooled; old way +)
+  b1 braced: yaw rate crosses zero 0.50 s (n 25) | bank 0 0.85 (n 21) | rail 0 0.88 (n 23) | heading at +1.0 +15.2 deg old way (n 20) | most old way +17.0 deg
+  b1 dry   : yaw rate crosses zero 0.37 s (n 27) | bank 0 0.84 (n 22) | rail 0 0.86 (n 24) | heading at +1.0 +14.2 deg old way (n 20) | most old way +16.5 deg
+  b2 braced: yaw rate crosses zero 0.52 s (n 12) | bank 0 0.75 (n 10) | rail 0 0.72 (n 10) | heading at +1.0 +18.7 deg old way (n 11) | most old way +32.4 deg
+  b2 dry   : yaw rate crosses zero 0.45 s (n 15) | bank 0 0.71 (n 14) | rail 0 0.67 (n 13) | heading at +1.0 +16.9 deg old way (n 14) | most old way +31.0 deg
