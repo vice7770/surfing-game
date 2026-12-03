@@ -197,6 +197,11 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
          same total. A large dark navy wedge stays on the smooth sheet, and its cause is not found.
        - **Merged on his word** ("Yes, merge it", about 20:43 UTC): main `62510505`, a fast-forward from `69d84f85`. The
          switch stays off by default.
+       - **The dark wedge round** (`claude/lip-wedge`, on his "Yes, find the cause" and "continue with all the work dont wait
+         for my feedback", 2026-12-03): the wedge was the sheet drawn nearly opaque in deep-water navy (`richLipBody`), with
+         no light through it from these views; not round 1's. The fix, `?lipShade=slab` (off by default), draws the sheet as a
+         slab of the pool's water, so the wave behind shows through. Only drawing changes. Rule 1 is complete. The lip may now
+         read too faint (no refraction, no torn edge). Not merged: the merge is his word.
     2. **Later, his call when:** the Canyon's reef section. The wave spills, then a tube function driven by the beach's conditions
        (swell, tide, wind) makes the tube, so the tubes differ from wave to wave.
     - **Read before planning step 2:** the Canyon's reef bowl is the one place where our sea plunges by itself (20–30 m of crest;
