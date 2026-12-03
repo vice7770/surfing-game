@@ -63,7 +63,7 @@
     - The serve waited for his word here, because the session's permission check would not act on a relayed word against his
       last direct one.
   - **Port 5193** runs `claude/reverse-dip` `d6679ffd` (dev server `breakline-reverse-dip-5193`).
-    - **Checked at about 10:16 UTC:** no console error. In the page, `reverseDip` reads `sink-pace`, `deckHollow` `dry`, `legTwist`
+    - **Checked at about 10:15 UTC:** no console error. In the page, `reverseDip` reads `sink-pace`, `deckHollow` `dry`, `legTwist`
       `braced` and `flows` `three`.
     - **The ride:** `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&reverseDip=sink-pace`.
       To compare, use the same address without `&reverseDip=sink-pace`.
