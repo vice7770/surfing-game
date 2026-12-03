@@ -41,6 +41,24 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note, about 06:59 UTC: something to ride, a faster reverse turn.**
+  - **What it does** (3.8r, `claude/reverse-dip` `d6679ffd`, checked by me): when you push the stick the other way, he sinks half a
+    step, taking weight off the board for a moment, and his lean comes back twice as fast.
+    - One second after you reverse, the board points 15–21° further the new way than today.
+    - Every ride that stays up gains.
+    - With the dry legs, in Compress, it falls no more than today and keeps every ride that lasted (on the short turn, 18 of 36
+      rides last instead of 15).
+    - It acts only when you reverse; every other ride is exactly as today.
+  - **Why it works:** the sink is what makes the faster lean safe. The faster lean alone swings the board the old way first.
+    Rising instead of sinking is worse, so it goes down, as in your clips, and your rule 12 holds.
+  - **To ride it:** tell me, and I start it on port 5193 (where your settings are saved). Your address with
+    `&deckHollow=dry&reverseDip=sink-pace`, and without `&reverseDip=sink-pace` to compare.
+    - **Try:** in Compress, cut one way, then push the stick the other way.
+    - **Feel for:** a quick little sink, and the board coming round the other way much sooner.
+  - **It needs the dry legs.** With today's legs it is close but loses a few rides. Whether the dry legs become normal is your
+    call (you said "The dry legs looks good").
+  - **Running now:** 3.8s checks it on new waves, your own way with a reverse, and together with the dip at a turn's start.
+  - **Records:** How the Surfer Moves version 44 (`dbb47f6c`).
 - **Morning note, continued (about 05:38 UTC): the dip's second round is done.**
   - **3.8q** (`claude/dip-order` `84c53895`, checked by me, including its last checks on new waves): nothing passes.
     - Sinking half way makes him steadier (standing tall 7 falls in 36 instead of 13), but turns no faster.
