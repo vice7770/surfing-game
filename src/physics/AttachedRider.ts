@@ -473,6 +473,26 @@ const ENTRY_SINK_HOME = 0.005;
 /** Step 3.8u: the arms of `?entryPace=…` (`AttachedRiderOptions.entryPace`). */
 export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
 /**
+ * **Step 3.8z (`carveTrim`): weight forward in a carve** (`docs/research/stability/carve-forward/`, its REGISTRATION.md).
+ * While the rider stands, the stick is past STEER_DEADBAND, the board's rail toward the stick's side (its roll off the face
+ * under it, `prepareBank`'s `rail`) is past CARVE_RAIL and Snap is not held (and, but for `'f15-all'`, Compress is held,
+ * not the crouch: 3.8t's gate), the trim's target for the feet's pressure along the board (`copTarget.z`, TRIM_PRESSURE's)
+ * moves forward by the arm's shift, eased in and out linearly over CARVE_EASE s. Off the gate (the rail coming off, the
+ * stick released, Snap, the stance changed) it eases back to today's target at the same pace (rule 12); a fall or a landing
+ * drops it at once. Nothing else changes: the trim's reach is widened only while carving, between the feet.
+ * - CARVE_SHIFT, m: `'f10'` 0.10, `'f15'` and `'f15-all'` 0.15.
+ * - `'band'`: CARVE_BAND, the shift by the board's speed through the water along its heading (`prepareBank`'s `speed`),
+ *   linear between its knots and flat outside them: 3.8y's band (`band-off.out`, the rider at 0.915 m) at 40–45° of rail,
+ *   its middle (6 m/s −0.15 m, 7 m/s −0.10 m; at 5 m/s no place holds, so 6's) less his place in a deep turn today (3.8y,
+ *   b1 A0's median `Cz` −0.24 m), never past the band's front edge at 45° (6 m/s −0.15, 7 m/s −0.05).
+ */
+const CARVE_RAIL = (25 * Math.PI) / 180;
+const CARVE_EASE = 0.2;
+const CARVE_SHIFT = { f10: 0.1, f15: 0.15, 'f15-all': 0.15 } as const;
+const CARVE_BAND: readonly (readonly [number, number])[] = [[6, 0.09], [7, 0.14]];
+/** Step 3.8z: the arms of `?carveTrim=…` (`AttachedRiderOptions.carveTrim`). */
+export type CarveTrim = 'f10' | 'f15' | 'band' | 'f15-all';
+/**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
  * rides read out with the switch off; `edge-ahead/REGISTRATION.md` §3), rounded to 1° and 5 N·m: +5.0° and −5.1 N·m at
@@ -1828,6 +1848,16 @@ export interface AttachedRiderOptions {
    * No motor, bound, gain, weight or sense changes. A straight ride, a reversal, a release and Snap are today's.
    */
   entryPace?: EntryPace;
+  /**
+   * **Step 3.8z: weight forward in a carve** (`?carveTrim=…`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/carve-forward/`). While standing on a rail past CARVE_RAIL toward the stick, the stick held and
+   * Snap not, the trim's target for the feet's pressure moves forward (eased over CARVE_EASE), and back as the gate closes:
+   * - `'f10'`: 0.10 m, with Compress held (not the crouch); `'f15'`: 0.15 m, the same;
+   * - `'band'`: CARVE_BAND's shift by the board's speed, the same gate;
+   * - `'f15-all'` (a diagnostic): 0.15 m in every stance.
+   * No motor, bound, gain, weight or sense changes. A straight ride, a shallow rail, Snap and the release are today's.
+   */
+  carveTrim?: CarveTrim;
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2790,6 +2820,17 @@ export class AttachedRider {
    * idle), `tg` the legs' target with it (m, ≥ 0 down), `pc` 1 while the pace is doubled.
    */
   readonly entryPaceProbe = { n: 0, sh: 0, low: 0, tg: 0, pc: 0 };
+  /** Step 3.8z (`carveTrim`): the arm (undefined off), and whether its gate needs Compress held. */
+  private readonly carveTrim?: CarveTrim;
+  private readonly ctCompressOnly: boolean = false;
+  /** Step 3.8z: the shift's share now (0 today's target, 1 the full shift), eased at 1 / CARVE_EASE per second. */
+  private ctShare = 0;
+  /**
+   * Step 3.8z (read-only, for probes): `on` 1 while the gate is open, `sh` the share, `sv` the full shift for this
+   * substep (m), `dz` the shift added to the trim's target (m, `sh × sv`), `rl` the rail toward the stick (deg; 0 with the
+   * stick centred), `v` the board's speed through the water along its heading (m/s).
+   */
+  readonly carveTrimProbe = { on: 0, sh: 0, sv: 0, dz: 0, rl: 0, v: 0 };
   /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
   private readonly edgeAheadSteps: number = -1;
   private readonly edgeAheadAt: number[] = [];
@@ -3312,6 +3353,11 @@ export class AttachedRider {
       this.epSink = options.entryPace === 'sink-pace' || options.entryPace === 'compress';
       this.epPaced = WOBBLE.entryNoPace === 0;
       this.epCompressOnly = options.entryPace === 'compress' || options.entryPace === 'pace-compress';
+    }
+    // Step 3.8z: read only as its four values; anything else leaves the trim's target as it ships.
+    if (options.carveTrim === 'f10' || options.carveTrim === 'f15' || options.carveTrim === 'band' || options.carveTrim === 'f15-all') {
+      this.carveTrim = options.carveTrim;
+      this.ctCompressOnly = options.carveTrim !== 'f15-all';
     }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
@@ -7255,6 +7301,40 @@ export class AttachedRider {
     return shifted / this.mass;
   }
 
+  /**
+   * **Step 3.8z: the carve's shift** (`carveTrim`), m forward, to add to the trim's target this substep. The rail and the
+   * speed are `prepareBank`'s, read from the board and the face under it now (the heading as the latest substep left it).
+   * Not standing upright it is 0 at once; otherwise the share eases toward 1 with the gate open and toward 0 with it shut.
+   */
+  private carveTrimStep(h: number, board: BoardBody): number {
+    const p = this.carveTrimProbe;
+    const side = this.scratch.set(1, 0, 0).applyQuaternion(this.heading);
+    const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
+    const rail = Math.atan2(boardUp.dot(side), boardUp.y) - Math.atan2(this.waterUp.dot(side), this.waterUp.y);
+    const forward = this.localScratch.set(0, 0, 1).applyQuaternion(this.heading);
+    const speed = board.velocity.dot(forward) - this.waterFlow.x * forward.x - this.waterFlow.z * forward.z;
+    const held = Math.abs(this.steer) > STEER_DEADBAND;
+    const toward = held ? rail * Math.sign(this.steer) : 0;
+    let shift: number;
+    if (this.carveTrim === 'band') {
+      const [lo, hi] = [CARVE_BAND[0], CARVE_BAND[CARVE_BAND.length - 1]];
+      const x = Math.min(1, Math.max(0, (speed - lo[0]) / (hi[0] - lo[0])));
+      shift = lo[1] + x * (hi[1] - lo[1]);
+    } else shift = CARVE_SHIFT[this.carveTrim as 'f10' | 'f15' | 'f15-all'];
+    const standing = this.upright && this.phase === 'standing';
+    const stance = !this.ctCompressOnly || (this.compress > 0 && this.crouch <= 0);
+    const open = standing && held && toward > CARVE_RAIL && this.snapping <= 0 && stance;
+    if (!standing) this.ctShare = 0;
+    else this.ctShare = Math.max(0, Math.min(1, this.ctShare + (open ? h : -h) / CARVE_EASE));
+    p.on = open ? 1 : 0;
+    p.sh = this.ctShare;
+    p.sv = shift;
+    p.dz = this.ctShare * shift;
+    p.rl = (toward * 180) / Math.PI;
+    p.v = speed;
+    return this.ctShare * shift;
+  }
+
   /** Move the body toward putting the centre of pressure where the rider wants it, within its reach. */
   private balanceStep(h: number, board: BoardBody): void {
     const reach = this.upright ? STANDING_SHIFT : PRONE_SHIFT;
@@ -7264,6 +7344,8 @@ export class AttachedRider {
     // Standing, W/S set the pressure the rider holds along the board (TRIM_PRESSURE); landing and lying, the middle.
     this.copTarget.z = this.upright && this.phase === 'standing'
       ? (Math.max(-1, Math.min(1, this.trim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2 : 0;
+    // Step 3.8z (`carveTrim`): on a deep rail with the stick held, the pressure forward; Snap's blend below takes it over.
+    if (this.carveTrim) this.copTarget.z += this.carveTrimStep(h, board);
     // Snap: the pressure onto the back foot, over the fins (SNAP_PRESSURE), held closer (SNAP_FREEDOM).
     const snap = this.snapping;
     // Snap's rail change (`snapCross: 'on'`): the weight waits until the body is over the board.

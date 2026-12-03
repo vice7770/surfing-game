@@ -615,6 +615,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...reverseDipSwitch(),
     // `?entryPace=sink-pace|compress|pace|pace-compress`: at the stick's onset from centre the legs sink half a rung (3.8q's E2) with the lean's pace x2 for the entry (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic) (step 3.8u, `docs/research/stability/entry-pace/`), or the doubled pace alone only with Compress held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`); opt-in.
     ...entryPaceSwitch(),
+    // `?carveTrim=f10|f15|band|f15-all`: on a rail past 25° toward the stick with the stick held (and Compress held, but for `f15-all`), the trim's target for the feet's pressure moves forward 0.10 m, 0.15 m or by 3.8y's band for the board's speed, eased in and out over 0.2 s (step 3.8z, `docs/research/stability/carve-forward/`); opt-in.
+    ...carveTrimSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1471,6 +1473,18 @@ export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink
 export function entryPaceSwitch(search?: string): { entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress' } {
   const v = devParam('entryPace', search)?.trim().toLowerCase();
   return v === 'sink-pace' || v === 'compress' || v === 'pace' || v === 'pace-compress' ? { entryPace: v } : {};
+}
+
+/**
+ * The `?carveTrim=f10|f15|band|f15-all` dev switch (`SurfZoneConfig.carveTrim`, step 3.8z;
+ * `docs/research/stability/carve-forward/`): opt-in. While standing on a rail past 25° toward the stick, with the stick held,
+ * Snap not held and Compress held (not the crouch; `f15-all` in every stance), the trim's target for the feet's pressure
+ * along the board moves forward 0.10 m (`f10`), 0.15 m (`f15`, `f15-all`) or by 3.8y's band for the board's speed (`band`),
+ * eased in and back out over 0.2 s (`AttachedRiderOptions.carveTrim`). Anything else, and an online room, today's rider.
+ */
+export function carveTrimSwitch(search?: string): { carveTrim?: 'f10' | 'f15' | 'band' | 'f15-all' } {
+  const v = devParam('carveTrim', search)?.trim().toLowerCase();
+  return v === 'f10' || v === 'f15' || v === 'band' || v === 'f15-all' ? { carveTrim: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
