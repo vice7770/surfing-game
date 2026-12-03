@@ -41,6 +41,19 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Morning note, continued (about 03:22 UTC): the dip into each turn is tested, and its second round is running.**
+  - **What I found** (3.8n, `claude/turn-dip` `d9a46108`, checked by me):
+    - **The sink you asked for** has your clip's timing, with the low about 0.4 s after you steer. But in the game it makes the
+      turn slower: Compress turns 7° less, with 7 falls in 36 turns instead of 9.
+    - **The reason:** crouched deeper, the same lean pushes the board about a third less. So the board stays nearly flat at the
+      low, where your clip's surfer has it on its rail.
+    - **3.8d's older dip** (let Compress go for a quarter of a second, then press again) turns 2° more with 5 falls instead of 9.
+      But it loses one slow ride in the foam during the stance change, the wobble you felt when you did it by hand.
+    - Nothing passes your rule 9, so nothing is served.
+  - **Running now:**
+    - 3.8q: sinking once the board is on its rail, a shallower sink, and 3.8d's dip kept off at low speed;
+    - 3.8p, the board-first reversal.
+  - **Records:** How the Surfer Moves version 41 (`8832bced`); 3.8q's brief `031d634b`.
 - **Morning note, 2026-12-03, about 01:50 UTC (the surfer track): your slow reverse turn is measured, and the fix is running.**
   - **What I found** (3.8o, `claude/reverse-turn` `f62bb603`, checked by me):
     - For about half a second after you push the stick the other way, the game does exactly what it does when you let go. The
