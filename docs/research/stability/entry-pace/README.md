@@ -246,3 +246,76 @@ every arm.*
 - Recompute: `cd <scratch>/38u; REL=2.0 python3 -I <tools>/bench.py runs/b1 A0 U1 U2 U3` (`A0d U2d`; `REL=3.0 … runs/b2`);
   `python3 -I <tools>/hisway.py runs/m8 A0 U1 U2 U3`; `SEEDS=1 python3 -I <tools>/same.py runs/b1/E2ctl ../38q/runs/b1/E2 --kinds
   f,o,w,b --ignore dC`.
+
+## 15. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-03, written from 13:56 UTC. My readers are in*
+*`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38u-review/`.*
+
+**Verdict: no arm passes.** The reading this round leaves open, U3 in Compress only, went to 3.8v.
+
+### 15.1 What I checked with my own readers
+
+**`r38u.py`: b1, b2 and m8, from the saved rows.** Every bench number in §3–§5 reproduces.
+
+| Arm | b1 falls (tall/Compress/Crouch) | b1 rides lost | b1 rides gained | Compress H by tS 2.5 |
+| --- | --- | --- | --- | --- |
+| A0 | 13/9/6 | — | — | — |
+| U1 | 14/8/6 | 7 (5 Compress, 2 tall) | 6 | +1.92° (23 pairs; 13 up, 10 down) |
+| U2 | 13/8/6 | 5 Compress | 5 | +1.92° |
+| U3 | 17/7/6 | 4 tall | 2 Compress | +4.28° (23 pairs; 23 up, 0 down) |
+| U2d vs A0d | 10/7/8 | 3 | — | +0.12° |
+
+- **b2:** U1 and U2 lose nothing; U3 loses 2 tall rides.
+- **m8:**
+  - U3 turns −0.08° and brings 7 sooner falls.
+  - My speed read also puts 5 of them at 3 m/s or more.
+  - U1 and U2 bring 4 sooner falls.
+  - [I] The split by speed depends on which speed is read: `vS` through the water, against the builder's.
+
+**The composition U3c** (U3's Compress rows, A0's elsewhere), read by me:
+- b1: falls 13/7/6, none lost, 2 gained, +4.28°.
+- b2: none lost, +3.79° (21 pairs; 21 up, 0 down).
+- So it meets lines 1–3 on b1.
+
+**`full38u.py`: the full reports against `claude/braced-baseline`'s `baseline-full.json` (`d5331fba`).**
+- **U2:** Big 51 against 52, and every other group equal. It has 16 regression items on 12 rides:
+  - 5 lasting rides lost;
+  - 4 sooner falls, all Compress;
+  - 7 with a lower reserve.
+  - So U2 meets line 4.
+- **U3:** Big 54 against 52, so it misses line 4. It has:
+  - 28 sooner balance falls: 25 standing tall, and 3 in Compress (`big:s2:w10:compress:left`, `tw-catch:compress:right`,
+    `tw-ride:compress:right`);
+  - 4 lasting rides lost, all tall;
+  - 7 with a lower reserve.
+- **The quick report with the switch off:** 26 of 26 equal to the baseline, with no regression.
+
+**A correction to my own reader, not to the builder.**
+- My first count of U3's sooner falls was 27. I had read "0.25 s or more sooner" as strictly more.
+- The rule is inclusive: `big:s1:w5:none:left` falls exactly 0.25 s sooner. The builder's 28 is right.
+- Its items add to 39 on 36 rides, while the report prints 38 lines. [I] One ride's two items share a line. This changes nothing.
+
+### 15.2 What I take from it
+
+1. **The doubled pace at the entry is the first entry change that turns Compress further on Big waves with fewer falls** (U3 in
+   Compress). [M] At the entry, the sink is not its safety, unlike at a reversal.
+2. **Its cost comes after the release.** [M]
+   - On Medium waves his way, all 7 sooner falls start after the release (3.8v's read of these rows).
+   - U2's left-turn over-lean is 3.6u's B and 3.8d's M again.
+   - [I] So the next entry design should be judged at the exit.
+3. **The September lean-in study's reading holds in the new rider.** [I] The board first turns further the wrong way. A body that
+   leans faster than its turn pulls falls when the turn slows, which it does on Medium waves.
+
+### 15.3 What followed
+
+3.8v (`claude/quick-lean`) built `?entryPace=pace-compress`.
+- **With the dry legs** it fails b1's lines 1 and 3: Compress falls 10 against 8, and the two w6 left turns are lost. So the dry
+  legs flip the entry pace's result.
+- **On the braced legs** (P = U3c), its held-out seeds and its full report are running.
+
+### 15.4 For Vicente
+
+Nothing from this round is served or proposed for his ride. §11's edits go to How the Surfer Moves.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
