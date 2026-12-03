@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 48, 2026-12-03: 3.8v reviewed (?entryPace=pace-compress, the faster
+     Function lines are from claude/turn-entry a1f22e33. Version 49, 2026-12-03: 3.8w reviewed (what moves the board after you
+     let go a faster turn: the fins swing it back, about the same with or without the faster lean; on Medium waves your way
+     already rolls over the inside after a turn, and the faster lean brings that sooner; logic or physics not settled; 3.8d's
+     release rule does not hold on new waves); version 48, 2026-12-03: 3.8v reviewed (?entryPace=pace-compress, the faster
      lean in Compress only: with the braced legs the best Compress entry so far, 3-4 deg further with no more falls on the big
      waves, but one ride lost on new waves; with the dry legs it fails; with the faster reverse turn it costs the short reverse a
      ride; its sooner falls on his way come after the release); version 47, 2026-12-03: 3.8u reviewed (?entryPace, the lean's
@@ -434,7 +437,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                   <li>The left stick asks steer × 50° of lean (<code>RAIL_RANGE</code>).</li>
                   <li>The ask is capped at the lean a 4.5 m-radius turn holds at this speed (<code>TURN_RADIUS</code>): 38° at 5.9 m/s.</li>
                   <li>It is eased in at no more than 1.4 rad/s (<code>LEAN_IN_RATE</code>), giving <code>leanAsked</code>.</li>
-                  <li>A test switch, <code>?entryPace</code> (3.8u, 3.8v), doubles this pace for about 0.3 s when you start a turn. In Compress he leans in about 8° more by half a second, but the board first swings 8–15°/s further the wrong way, as 3.6l predicted. The falls it brings sooner on your way come after you let go, when the board swings back harder, not at the start (3.8v). It is not served.</li>
+                  <li>A test switch, <code>?entryPace</code> (3.8u, 3.8v), doubles this pace for about 0.3 s when you start a turn. In Compress he leans in about 8° more by half a second, but the board first swings 8–15°/s further the wrong way, as 3.6l predicted. The falls it brings sooner on your way come after you let go, not at the start: on Medium waves your way already rolls over the inside after a turn as the board slows, and the faster lean brings that sooner (3.8v, 3.8w). It is not served.</li>
                   <li>The same pace applies when you reverse the stick. From a full lean one way (50°) to the other is 100°, so the lean asked crosses upright about 0.63 s after you reverse, and until about then the surfer and the board move exactly as if you had let go (3.8o, measured on Canyon Big in every stance).</li>
                 </ul>
               </div>
@@ -952,7 +955,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     <li><b>3.8d: the falls after the turn are decided before you let go.</b> (The bots' full-stick turns on the big waves, with the braced legs, and with the balance asking the low stances for standing tall's push.)
       <ul>
         <li><b>Asked for standing tall's push, the low stances turn further:</b> Compress 3.7° further by 2.5 s with the push's ratio, and 10.6° with the height's.</li>
-        <li><b>They fall more after you let go, and Crouch most.</b> During the turn the board rolls further onto its rail. The surfer may end the turn with the board rolled 25° or more and pushing on it with 70 N·m or more. Then the surfer and the board roll over together within about a second: 4 of 4 such rides with the braced legs alone, 11 of 11 with the push's ratio. Below 25° and 70 N·m almost none fall (1 of 36, 1 of 26). Standing tall copes better from there (5 of 8).</li>
+        <li><b>They fall more after you let go, and Crouch most.</b> During the turn the board rolls further onto its rail. The surfer may end the turn with the board rolled 25° or more and pushing on it with 70 N·m or more. Then the surfer and the board roll over together within about a second: 4 of 4 such rides with the braced legs alone, 11 of 11 with the push's ratio. Below 25° and 70 N·m almost none fall (1 of 36, 1 of 26). Standing tall copes better from there (5 of 8). On 3.8u's and 3.8v's rides this rule catches only 7 of 24 falls within 1.5 s of letting go, with 6 false alarms, and none of the later falls on your way (3.8w).</li>
         <li><b>Easing the lean when you let go comes too late.</b> The rides already rolled that far fall anyway. Holding the lean to the body's own as you let go cut the falls only by giving back the turn.</li>
         <li><b>The extra turn does not need those rides.</b> On the rides that end the turn below 25°, the low stances still turn 3° (the push's ratio) to 6° (the height's) further than the braced legs alone.</li>
         <li><b>A long turn falls more,</b> as in your recorded ride. With 2 s of full stick the braced legs fall 20, 20 and 18 times of 36 (standing tall, Compress, Crouch), about half of them while the stick is still held.</li>
@@ -1056,6 +1059,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>Standing tall it falls more (17 of 36 against 13) and loses rides. The half-step sink that made the reverse turn safe does not help here: Compress turns less, and left turns go over after you let go.</li>
         <li>On your way of riding on Medium waves, every version makes falls come sooner, after you let go, and turns no faster. Nothing passes your rule 9.</li>
         <li>3.8v made it act in Compress only (<code>?entryPace=pace-compress</code>). With the dry legs it fails: Compress falls 10 times against 8, and two left turns are lost. With today's braced legs it turns about 3.4° further on new waves too, but one left turn that lasted now falls; its full report has no group worse, and 3 Compress falls come sooner after you let go. You can ask to ride it for feel: your address with <code>&amp;entryPace=pace-compress</code>.</li>
+        <li>3.8w read what moves the board after you let go. The fins swing it back as the rail lets go, about the same with or without the faster lean, and the surfer's coupling holds against them. On your way on Medium waves the surfer already rolls over the inside a few seconds after a turn, at 4.5–5.5 m/s; the faster lean brings that 0.3–0.7 s sooner and a few degrees further in. Whether that is the surfer's logic or the water's physics is not settled; a direct test would hold his commands as today's after you let go.</li>
       </ul>
     </li>
     <li><b>3.6x: the falls are not at the body's limits.</b>
