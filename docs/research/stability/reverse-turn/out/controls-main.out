@@ -1,0 +1,40 @@
+== b2/braced
+seed 1 C1: 3714 of 3714 rows equal (this round 3714, 3.8l 3714)
+seed 1 C2: 19631 of 19631 prefix rows equal
+seed 2 C1: 4973 of 4973 rows equal (this round 4973, 3.8l 4973)
+seed 2 C2: 22214 of 22214 prefix rows equal
+seed 3 C1: 4642 of 4642 rows equal (this round 4642, 3.8l 4642)
+seed 3 C2: 22875 of 22875 prefix rows equal
+all: C1 13329 of 13329; C2 64720 of 64720
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b2/braced: C3 r rows 30402, max closure 1.33e-14 rad/s, max partition 3.55e-15 N·m·s, max residual 0.00e+00; rows with substeps solved apart 2265
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b2/braced: C4 his way = Compress on 31807 of 35118 row keys
+== b2/dry
+seed 1 C1: 3782 of 3782 rows equal (this round 3782, 3.8l 3782)
+seed 1 C2: 19796 of 19796 prefix rows equal
+seed 2 C1: 5317 of 5317 rows equal (this round 5317, 3.8l 5317)
+seed 2 C2: 22326 of 22326 prefix rows equal
+seed 3 C1: 4897 of 4897 rows equal (this round 4897, 3.8l 4897)
+seed 3 C2: 22585 of 22585 prefix rows equal
+all: C1 13996 of 13996; C2 64707 of 64707
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b2/dry: C3 r rows 31434, max closure 8.88e-15 rad/s, max partition 3.55e-15 N·m·s, max residual 0.00e+00; rows with substeps solved apart 2054
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b2/dry: C4 his way = Compress on 33472 of 36983 row keys
+== b1/braced
+seed 1 C1: 4192 of 4192 rows equal (this round 4192, 3.8l 4192)
+seed 1 C2: 15984 of 15984 prefix rows equal
+seed 2 C1: 5028 of 5028 rows equal (this round 5028, 3.8l 5028)
+seed 2 C2: 16294 of 16294 prefix rows equal
+seed 3 C1: 5770 of 5770 rows equal (this round 5770, 3.8l 5770)
+seed 3 C2: 16638 of 16638 prefix rows equal
+all: C1 14990 of 14990; C2 48916 of 48916
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b1/braced: C3 r rows 34218, max closure 7.99e-15 rad/s, max partition 3.55e-15 N·m·s, max residual 0.00e+00; rows with substeps solved apart 1385
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b1/braced: C4 his way = Compress on 34615 of 37926 row keys
+== b1/dry
+seed 1 C1: 4220 of 4220 rows equal (this round 4220, 3.8l 4220)
+seed 1 C2: 16175 of 16175 prefix rows equal
+seed 2 C1: 5016 of 5016 rows equal (this round 5016, 3.8l 5016)
+seed 2 C2: 16294 of 16294 prefix rows equal
+seed 3 C1: 6365 of 6365 rows equal (this round 6365, 3.8l 6365)
+seed 3 C2: 16702 of 16702 prefix rows equal
+all: C1 15601 of 15601; C2 49171 of 49171
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b1/dry: C3 r rows 34245, max closure 7.11e-15 rad/s, max partition 3.55e-15 N·m·s, max residual 0.00e+00; rows with substeps solved apart 1514
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b1/dry: C4 his way = Compress on 34865 of 38376 row keys

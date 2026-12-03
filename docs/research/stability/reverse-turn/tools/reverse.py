@@ -194,7 +194,7 @@ def per_ride(ride, turn_for):
         out['H old extra'] = low
     for key in ('vS', 'yaw', 'rail', 'bank', 'ask'):
         v = get(a, key) if a else None
-        out[f'{key}@rev'] = None if v is None else v * s_new
+        out[f'{key}@rev'] = None if v is None else v if key == 'vS' else v * s_new
     return out
 
 

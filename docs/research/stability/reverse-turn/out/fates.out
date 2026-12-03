@@ -1,0 +1,28 @@
+== b2 braced
+tall: (release fate, reversal fate) counts: balance->balance 11, lasts->balance 1, lasts->lasts 1, other->other 2
+   both balance falls: reversal − release fall time [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.083, 0.117, 0.183, 0.333]
+Compress: (release fate, reversal fate) counts: balance->balance 10, balance->lasts 1, lasts->lasts 2, other->other 3
+   both balance falls: reversal − release fall time [0.0, 0.0, 0.0, 0.05, 0.05, 0.05, 0.083, 0.167, 0.233, 1.183]
+Crouch: (release fate, reversal fate) counts: balance->balance 10, lasts->balance 1, lasts->lasts 3, other->other 3
+   both balance falls: reversal − release fall time [-0.167, -0.017, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.083, 0.133]
+== b2 dry
+tall: (release fate, reversal fate) counts: balance->balance 9, balance->lasts 1, lasts->lasts 2, other->other 2
+   both balance falls: reversal − release fall time [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.167, 0.733]
+Compress: (release fate, reversal fate) counts: balance->balance 10, lasts->lasts 3, lasts->other 2, other->other 3
+   both balance falls: reversal − release fall time [0.0, 0.0, 0.067, 0.083, 0.133, 0.133, 0.183, 0.383, 0.467, 1.167]
+Crouch: (release fate, reversal fate) counts: balance->balance 9, lasts->balance 1, lasts->lasts 2, lasts->other 2, other->other 3
+   both balance falls: reversal − release fall time [-0.583, -0.183, -0.05, -0.017, 0.0, 0.0, 0.0, 0.0, 0.35]
+== b1 braced
+tall: (release fate, reversal fate) counts: balance->balance 11, balance->lasts 2, lasts->balance 3, lasts->lasts 6, other->other 6
+   both balance falls: reversal − release fall time [-0.383, -0.383, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.133, 1.25, 1.95]
+Compress: (release fate, reversal fate) counts: balance->balance 8, balance->lasts 1, lasts->balance 1, lasts->lasts 14, other->other 4
+   both balance falls: reversal − release fall time [-0.817, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.017]
+Crouch: (release fate, reversal fate) counts: balance->balance 5, balance->lasts 1, lasts->lasts 18, other->other 4
+   both balance falls: reversal − release fall time [0.0, 0.0, 0.0, 0.0, 0.017]
+== b1 dry
+tall: (release fate, reversal fate) counts: balance->balance 9, balance->lasts 1, lasts->lasts 13, other->other 5
+   both balance falls: reversal − release fall time [-0.117, -0.017, 0.0, 0.0, 0.0, 0.0, 0.0, 1.117, 1.367]
+Compress: (release fate, reversal fate) counts: balance->balance 7, balance->lasts 1, lasts->balance 2, lasts->lasts 14, other->other 5
+   both balance falls: reversal − release fall time [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.85]
+Crouch: (release fate, reversal fate) counts: balance->balance 8, lasts->balance 1, lasts->lasts 15, other->other 4
+   both balance falls: reversal − release fall time [-0.017, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.033]

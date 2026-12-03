@@ -1,0 +1,28 @@
+== b2 braced
+none: first difference after t_rev 0.583 s median [0.567, 0.583] over 6 rides (9 never differ)
+   fields that differ first: o.ask 6
+compress: first difference after t_rev 0.583 s median [0.183, 0.583] over 12 rides (4 never differ)
+   fields that differ first: o.ask 12
+crouch: first difference after t_rev 0.583 s median [0.333, 0.583] over 10 rides (7 never differ)
+   fields that differ first: o.ask 10
+== b2 dry
+none: first difference after t_rev 0.583 s median [0.017, 0.583] over 10 rides (4 never differ)
+   fields that differ first: o.ask 9, f.crs 1, f.res 1, f.kn 1, f.mg 1, f.yaw 1, f.gr 1, o.sRail 1, o.pBank 1, o.pM 1, o.twAct 1, o.uT 1
+compress: first difference after t_rev 0.583 s median [0.233, 0.583] over 15 rides (3 never differ)
+   fields that differ first: o.ask 15
+crouch: first difference after t_rev 0.583 s median [0.300, 0.583] over 12 rides (5 never differ)
+   fields that differ first: o.ask 12
+== b1 braced
+none: first difference after t_rev 0.583 s median [0.300, 0.583] over 21 rides (7 never differ)
+   fields that differ first: o.ask 21, o.tw 1, o.pYaw 1, o.uRaw 1, o.uT 1, o.uA 1, o.aRest 1, o.rBank 1, o.aRaw 1, o.sRail 1, o.twAct 1, o.rYaw 1
+compress: first difference after t_rev 0.583 s median [0.150, 0.583] over 24 rides (4 never differ)
+   fields that differ first: o.ask 24
+crouch: first difference after t_rev 0.583 s median [0.017, 0.583] over 24 rides (4 never differ)
+   fields that differ first: o.ask 22, f.yaw 2, f.mg 1, f.res 1, f.crs 1, f.kn 1, f.gr 1, f.vW 1, o.rRoll 1, o.tw 1, o.pYaw 1, o.uT 1
+== b1 dry
+none: first difference after t_rev 0.583 s median [0.383, 0.583] over 23 rides (5 never differ)
+   fields that differ first: o.ask 22, f.yaw 1, f.crs 1
+compress: first difference after t_rev 0.583 s median [0.133, 0.583] over 23 rides (6 never differ)
+   fields that differ first: o.ask 23, o.rBank 1, o.uT 1, o.uA 1, o.tw 1, o.aRest 1, o.pRoll 1, o.rYaw 1, o.pYaw 1, o.uRaw 1, o.aRaw 1, o.rRoll 1
+crouch: first difference after t_rev 0.583 s median [0.017, 0.583] over 24 rides (4 never differ)
+   fields that differ first: o.ask 24
