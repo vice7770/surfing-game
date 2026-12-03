@@ -98,7 +98,7 @@ process per sea and seed, the arms as variants on the same water. Rows to `<scra
   turns V2d+D1 equals D1d row for row, and D1d against A0d repeats D1's braced sign (fewer Compress falls, the turn ≥ 0) but
   not half the falls (line 1 misses).
 
-## 8. Amendment A1: D1 alone on the dry legs, on the reversal bench (a supplementary read; written from 07:53 UTC, before any of its rows)
+## 8. Amendment A1: D1 alone on the dry legs, on the reversal bench (a supplementary read; written from 07:52 UTC, pushed 07:52 in `78758eaa`, before any of its rows; the 07:53 first written was ahead of the clock)
 
 - **Why:** on the reversal bench V2d+D1 against V2d (3.8r's rows) gives Compress b1 balance falls 6 → 8, three lasting rides
   lost (all left-first, `compress:rev`) and one gained, and the old-way gain −1.9° (`out/together-b1-vs-V2d.out`). D1 fires
