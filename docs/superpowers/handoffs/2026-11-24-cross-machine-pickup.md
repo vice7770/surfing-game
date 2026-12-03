@@ -55,6 +55,20 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 23:50 UTC (the surfer track): the friction answered; 3.9c dispatched (the deck dry with the hull's support).**
+  - **The water-physics advisor** (knowledge base `6e739c74`): all of 3.9a's friction excess, 1.4–1.9 × ITTC, is the deck counted wet.
+    - Friction is taken over `(bottom + deck) × faceArea` (`hullForces.ts:472`). `deckWet` is 1 unless the dry hollow is open
+      (`BoardBody.ts:1522`). I read both lines.
+    - The same wet deck keeps the support vertical, so pressure drag is low by about as much. Today's total drag is right only because
+      the two errors cancel.
+    - In its lab, the deck dry alone (the dry legs) sits 9–15 % under Savitsky. The deck dry with `buoyFrame=hull` is within 3 % at every
+      speed, gains no speed after a turn, and costs a little at the slow end.
+    - [I] So the dry legs should not become normal without the hull's support. That bears on his decision 3.
+  - **3.9c** (`claude/deck-pair`, brief at `<scratch>/39c-brief/BRIEF.md`; Opus at high effort; at most 3 processes):
+    - A0, D (`&deckHollow=dry`) and DH (`&deckHollow=dry&buoyFrame=hull`) in the game;
+    - the forces against ITTC and W tan α, rule 9, rule 5 under ruling 4, the speed, and the roll after the release;
+    - the full report for DH.
+  - **Usage:** 86 % weekly at 23:50.
 - **Status, 2026-12-03, about 23:46 UTC (the surfer track): his answers to the morning note's decisions.**
   - **When:** relayed by the orchestration session as his picks, received shortly before 23:46 UTC. The relay's "about 00:15 UTC" was
     ahead of the clock.
