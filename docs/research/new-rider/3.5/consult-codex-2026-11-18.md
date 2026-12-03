@@ -8055,3 +8055,32 @@ myself, on seeds 4–5, b1:
 held at the reversal, checked by composition row for row.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-03 · 3.8t reviewed: the reverse-turn candidate in Compress only; his serve requests; 3.8u started
+
+**3.8t reviewed** (`claude/reverse-deep` `940c8a0d`). `?reverseDip=sink-pace-compress` fires V2 only when Compress is held at the
+reversal.
+- **The builder's composition:** 721,779 reversal-bench rows and 135,411 of his way, none differing.
+- **My spot check** (b1 seed 1, dry):
+  - Compress reversals equal 3.8r's `dry-sink-pace` (8,433 rows);
+  - tall and Crouch reversals equal 3.8o's `dry` (9,252 and 8,397).
+- **So it keeps V2's Compress result** and drops its cost standing tall by construction. It is now the candidate for his ride.
+
+**The serve, in order** (all times UTC):
+- 07:00: the candidate offered.
+- About 10:07, here: "Yes, serve it", then "i dont want to ride it stop the serve, continue with planned work". No server was started.
+- Relayed by the orchestration session: "Yes, start it" and "no wave work only movement". This session's permission check refused to
+  start a server on a relayed word against his last direct one, and I asked him here.
+- About 10:15, here: "Yes, serve it". Served on 5193 and checked in the page.
+- About 10:17, relayed: "im not playing close those and continue the surfer movement work". The server was stopped and the bot rides
+  resumed. He has not ridden it yet.
+
+**3.8u started** (`claude/entry-pace`, brief `fd070e65`; Opus at high effort): the turn's entry through the body.
+- U1: the half-rung sink with the doubled lean pace at the stick's onset;
+- U2: the same in Compress only;
+- U3: the pace alone, as a diagnostic.
+- Braced and dry. Rule 9 and rule 5.
+
+**Living docs:** How the Surfer Moves version 46; the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-03
