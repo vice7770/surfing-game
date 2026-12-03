@@ -55,6 +55,18 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 10:18 UTC (the surfer track): he is not playing; the server is stopped; 3.8u started.**
+  - **His words** (relayed verbatim by the orchestration session, about 10:17 UTC): "im not playing close those and continue the
+    surfer movement work".
+  - **The 5193 server is stopped,** at 10:17 UTC. 3.8t (the reverse turn in Compress only) is resumed. Nothing is served.
+  - **3.8u started** (`claude/entry-pace`, brief `fd070e65`, from `6c26edca`; Opus at high effort): the turn's entry through the
+    body.
+    - **The design:** at the stick's onset, the half-rung sink with the lean's pace doubled. U1 in every stance, U2 in Compress
+      only, and U3, the pace without the sink, as a diagnostic. Braced and dry.
+    - **Why:** the lean's fixed pace (`LEAN_IN_RATE`) also slows the entry. At reversals the sink is what made the doubled pace
+      safe (3.8r, 3.8s). At entry only the halves had been tried.
+    - **Judged by:** rule 9, rule 5 on his way steered, and the held-out seeds for an arm that passes.
+  - **All 8 slots are the surfer track's;** the wave track is paused on his word. 3.8t runs 3 game processes and 3.8u up to 4.
 - **Status, 2026-12-03, about 10:15 UTC (the surfer track): the reverse-turn ride is served on 5193.**
   - **His words, in order:**
     - "i dont want to ride it stop the serve, continue with planned work" (about 10:07 UTC, here);
