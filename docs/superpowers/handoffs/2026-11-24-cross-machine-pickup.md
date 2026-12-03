@@ -14,6 +14,18 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 00:39 UTC (the surfer track): the night's caps; his words for the night.**
+  - **His words** (relayed verbatim, about 00:36–00:40 UTC):
+    - "continue with all the work dont wait for my feedback";
+    - "I dont need a date, I just need to knwo if you think the movement I invision will be able to exist in the game?"
+    - The orchestration session answers the second. The morning note says whether the reverse turn is held back by a limit or
+      by the design's logic.
+  - **The caps:** the wave track runs tonight (`claude/lip-wedge`, at most 2 game processes). So the surfer track keeps to 6
+    machine-wide, counting 3.8n's and 3.8o's together, and never starts one while 8 run. Both builders were told.
+  - **The reference for 3.8o:** a compilation of real direction changes from the footage reads
+    (`<scratch>/38o-ref/direction-changes.md`). No read shows a reversal at 0.1 s. One turn's end to the next turn's start is
+    about 0.4–0.5 s of video time, and a bottom-climb-top chain 0.84–1.10 s. In V10, checked by me, the top turn takes 0.17 s
+    with the board swinging under a body that "does not change at all".
 - **Status, 2026-12-03, about 00:33 UTC (the surfer track): he went to bed; the night's surfer work.**
   - **His words** (relayed verbatim, about 00:35 UTC): "you can start the work again, Im going to bed. Do you have enough work for
     the night?"
