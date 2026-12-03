@@ -443,6 +443,21 @@ export const BOARD_FIRST_CROSS = 0.25;
 export const BOARD_FIRST_CAP = 0.3;
 const BOARD_FIRST_DELAY = 6;
 /**
+ * **Step 3.8r (`reverseDip`): the reverse turn through the body** (`docs/research/stability/reverse-dip/`, its REGISTRATION.md).
+ * At the stick's reversal (3.8p's trigger, BOARD_FIRST_CROSS) the legs' depth target sinks from the stance held toward
+ * REVERSE_DIP_HALF of the gap to the next rung below it (3.8q's E2: tall to 0.15 m, Compress to 0.375 m; the tuck has no
+ * rung below), holds there for REVERSE_DIP_LOW s or until the stick leaves the new side, then comes back to the stance held
+ * over REVERSE_DIP_RETURN s (a smoothstep), never above it. The legs reach the target at their own pace, as 3.8n's sink.
+ * - REVERSE_DIP_LOW: 3.8n's TURN_DIP_LOW, the low 3.8q's E2 ran with. A reversal's lean asked crosses zero 0.63 s after the
+ *   stick (3.8o, at LEAN_IN_RATE) and about 0.32 s with the pace doubled, so the low covers the crossing either way.
+ * - REVERSE_DIP_RETURN: 3.8n's TURN_DIP_RETURN (the clip's low-to-tall less the legs' catch).
+ * - REVERSE_DIP_HOME, m: the dip ends once its return is over and the legs are within this of the stance held's target.
+ */
+const REVERSE_DIP_HALF = 0.5;
+const REVERSE_DIP_LOW = 0.7;
+const REVERSE_DIP_RETURN = 0.6;
+const REVERSE_DIP_HOME = 0.005;
+/**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
  * rides read out with the switch off; `edge-ahead/REGISTRATION.md` §3), rounded to 1° and 5 N·m: +5.0° and −5.1 N·m at
@@ -1768,6 +1783,20 @@ export interface AttachedRiderOptions {
    * The balance's lean aim, its gains and every bound are today's; the filter and the predictor are fed the commands sent.
    */
   boardFirst?: 'hips' | 'feet' | 'pace';
+  /**
+   * **Step 3.8r: the reverse turn through the body** (`?reverseDip=…`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/reverse-dip/`). At the stick's reversal (3.8p's trigger: past the deadband on one side, then
+   * on the other within BOARD_FIRST_CROSS, Snap not held):
+   * - `'sink'` (V1): the legs' depth target sinks toward the half rung below the stance held (REVERSE_DIP_HALF), holds
+   *   REVERSE_DIP_LOW s or until the stick leaves the new side, and comes back to the stance held over REVERSE_DIP_RETURN
+   *   s, never above it (rule 12). The legs move by their own motors at Compress's pace and rise no faster than their catch.
+   * - `'sink-pace'` (V2): V1, and the lean asked's pace doubled from the reversal until it reaches the stick's ask or the
+   *   stick leaves the new side (3.8p's `pace` part, without the hips and the feet).
+   * - `'up-pace'` (V3, a diagnostic, never a design under rule 12): with Compress held (not the crouch), Compress let go
+   *   for TURN_DIP_RISE s from the reversal and pressed again (3.8d's let-go), with the pace doubled as V2.
+   * No motor, bound, gain, weight or sense changes. A straight ride, a single turn, a release and Snap are today's.
+   */
+  reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2671,6 +2700,35 @@ export class AttachedRider {
    * 4 Snap, 5 down), `n` reversals so far.
    */
   readonly boardFirstProbe = { on: 0, ft: 0, pc: 0, tk: -1, sd: 0, fy: 0, fa: 0, end: 0, n: 0 };
+  /** Step 3.8r (`reverseDip`): the arm (undefined off), its parts (the sink, the doubled pace, the let-go). */
+  private readonly reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
+  private readonly rdSink: boolean = false;
+  private readonly rdPaced: boolean = false;
+  private readonly rdUpOn: boolean = false;
+  /** Step 3.8r: the stick's last side past the deadband, the time since it left it (s), the reversal's new side (0 none). */
+  private rdLastSide = 0;
+  private rdSinceOut = 0;
+  private rdSide = 0;
+  /** Step 3.8r: the pace doubled now; the let-go's clock (s since the reversal, −1 idle). */
+  private rdPace = false;
+  private rdUp = -1;
+  /**
+   * Step 3.8r: the sink's clock (s since the reversal, −1 idle), the clock at the return's start (−1 before it), the low
+   * (m, latched at the reversal), the share now (1 at the low, eased to 0 by the return's end), the stance held this
+   * substep before the sink (m, from `prepareLeg`) and whether the legs are back at its target.
+   */
+  private rdClock = -1;
+  private rdReturnAt = -1;
+  private rdLow = 0;
+  private rdShare = 0;
+  private rdStance = 0;
+  private rdHome = false;
+  /**
+   * Step 3.8r (read-only, for probes): `n` reversals so far, `sd` the last reversal's new side (the rider's sign, 0 once the
+   * stick left it), `sh` the sink's share, `low` its low (m, 0 idle), `tg` the legs' target with it (m, ≥ 0 down), `up` 1
+   * while Compress is let go, `pc` 1 while the pace is doubled.
+   */
+  readonly reverseDipProbe = { n: 0, sd: 0, sh: 0, low: 0, tg: 0, up: 0, pc: 0 };
   /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
   private readonly edgeAheadSteps: number = -1;
   private readonly edgeAheadAt: number[] = [];
@@ -3176,6 +3234,13 @@ export class AttachedRider {
     if (options.turnDip === 'on') this.dipOn = true;
     // Step 3.8p: read only as its three values; anything else leaves the reversal as it ships.
     if (options.boardFirst === 'hips' || options.boardFirst === 'feet' || options.boardFirst === 'pace') this.boardFirst = options.boardFirst;
+    // Step 3.8r: read only as its three values; anything else leaves the reversal as it ships.
+    if (options.reverseDip === 'sink' || options.reverseDip === 'sink-pace' || options.reverseDip === 'up-pace') {
+      this.reverseDip = options.reverseDip;
+      this.rdSink = options.reverseDip !== 'up-pace';
+      this.rdPaced = options.reverseDip !== 'sink';
+      this.rdUpOn = options.reverseDip === 'up-pace';
+    }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
@@ -3379,6 +3444,8 @@ export class AttachedRider {
     const snap = this.snapping;
     // Step 3.8d (`turnDip`, a diagnostic): Compress let go while the dip's rise runs. Off, the clock is −1 and nothing changes.
     if (this.dipClock >= 0 && this.dipClock < TURN_DIP_RISE) return 0;
+    // Step 3.8r (`reverseDip: 'up-pace'`, a diagnostic): Compress let go at the reversal. Off, the clock is −1.
+    if (this.rdUp >= 0 && this.rdUp < TURN_DIP_RISE) return 0;
     return snap > 0 ? this.compress * (1 - snap) : this.compress;
   }
 
@@ -4388,9 +4455,14 @@ export class AttachedRider {
       // Step 3.8p (`boardFirst`): the reversal's trigger, on every substep; with `'pace'` the pace doubled for it. Off,
       // nothing is read or written and `pace` is the pace as it ships.
       if (this.boardFirst) this.boardFirstStick(h);
-      const pace = this.bfPace ? 2 * paced : paced;
+      // Step 3.8r (`reverseDip`): the reversal's trigger, its sink's and let-go's clocks; with `'sink-pace'` and
+      // `'up-pace'` the pace doubled for it. Off, nothing is read or written.
+      if (this.reverseDip) this.reverseDipStick(h);
+      const pace = this.bfPace || this.rdPace ? 2 * paced : paced;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
+      if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
+      if (this.reverseDip) this.reverseDipProbe.pc = this.rdPace ? 1 : 0;
       if (this.boardFirst) this.boardFirstProbe.pc = this.bfPace ? 1 : 0;
       // Step 3.6j (`turnFirst: 'on'`): the tilt the stick asks, steer × the ankles' range, gated and eased as the lean
       // asked is; and the felt vertical's lean now, from the capture point's own felt vector.
@@ -4854,6 +4926,93 @@ export class AttachedRider {
     p.on = 0; p.ft = 0; p.pc = 0; p.tk = -1;
   }
 
+  /**
+   * **Step 3.8r: the reversal's trigger and clocks** (`reverseDip`), on each substep before the lean asked moves. The
+   * trigger is 3.8p's (`boardFirstStick`): the stick past its deadband on the side opposite to the last side it was past,
+   * within BOARD_FIRST_CROSS of leaving that side, Snap not held. At a reversal the sink starts (if the stance held has a
+   * rung below it), the pace doubles (`'sink-pace'`, `'up-pace'`) and, with Compress held and not the crouch, Compress is
+   * let go (`'up-pace'`). The stick leaving the new side starts the sink's return, ends the let-go and the doubled pace;
+   * Snap ends all three at once. A new reversal during the return starts the sink again.
+   */
+  private reverseDipStick(h: number): void {
+    const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
+    const p = this.reverseDipProbe;
+    let reversal = false;
+    if (this.rdSide !== 0 && side !== this.rdSide) {
+      this.rdSide = 0;
+      this.rdPace = false;
+      this.rdUp = -1;
+      if (this.rdClock >= 0 && this.rdReturnAt < 0) this.rdReturnAt = this.rdClock;
+    }
+    if (side === 0) this.rdSinceOut += h;
+    else {
+      if (this.rdLastSide === -side && this.rdSinceOut <= BOARD_FIRST_CROSS && this.snapping <= 0) reversal = true;
+      this.rdLastSide = side;
+      this.rdSinceOut = 0;
+    }
+    if (this.snapping > 0) {
+      this.rdClock = -1;
+      this.rdReturnAt = -1;
+      this.rdShare = 0;
+      this.rdUp = -1;
+      this.rdPace = false;
+    } else if (reversal) {
+      this.rdSide = side;
+      p.n += 1;
+      this.rdPace = this.rdPaced;
+      if (this.rdUpOn && this.compress > 0 && this.crouch <= 0) this.rdUp = 0;
+      if (this.rdSink) {
+        const held = this.rdStance;
+        const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
+        const low = held + REVERSE_DIP_HALF * (rung - held);
+        if (rung > held + 1e-6) {
+          this.rdClock = 0;
+          this.rdReturnAt = -1;
+          this.rdLow = low;
+          this.rdHome = false;
+        }
+      }
+    } else {
+      if (this.rdClock >= 0) this.rdClock += h;
+      if (this.rdUp >= 0) {
+        this.rdUp += h;
+        if (this.rdUp >= TURN_DIP_RISE) this.rdUp = -1;
+      }
+    }
+    if (this.rdClock < 0) this.rdShare = 0;
+    else {
+      if (this.rdReturnAt < 0 && this.rdClock >= REVERSE_DIP_LOW - 1e-9) this.rdReturnAt = this.rdClock;
+      if (this.rdReturnAt < 0) this.rdShare = 1;
+      else {
+        const x = Math.min(1, (this.rdClock - this.rdReturnAt) / REVERSE_DIP_RETURN);
+        this.rdShare = 1 - x * x * (3 - 2 * x);
+        if (x >= 1 && this.rdHome) {
+          this.rdClock = -1;
+          this.rdReturnAt = -1;
+        }
+      }
+    }
+    p.sd = this.rdSide;
+    p.sh = this.rdShare;
+    p.low = this.rdClock >= 0 ? this.rdLow : 0;
+    p.up = this.rdUp >= 0 ? 1 : 0;
+  }
+
+  /** Step 3.8r: the reversal and its clocks forgotten (a fall, a landing). */
+  private reverseDipReset(): void {
+    this.rdLastSide = 0;
+    this.rdSinceOut = 0;
+    this.rdSide = 0;
+    this.rdPace = false;
+    this.rdUp = -1;
+    this.rdClock = -1;
+    this.rdReturnAt = -1;
+    this.rdShare = 0;
+    this.rdHome = false;
+    const p = this.reverseDipProbe;
+    p.sd = 0; p.sh = 0; p.low = 0; p.up = 0; p.pc = 0;
+  }
+
   private flowRelease(): void {
     const inside = Math.abs(this.steer) <= STEER_DEADBAND;
     if (this.flowOwned && this.plannedTurn && this.plannedTurn.ticks >= 0 && this.plannedTurn.ticks * CONTROL_STEP >= PLAN_SPAN && inside) {
@@ -5225,6 +5384,8 @@ export class AttachedRider {
     this.leanAsked = 0;
     // Step 3.8p: the reversal forgotten (the controller's held commands are cleared by its own reset).
     if (this.boardFirst) this.boardFirstReset(5);
+    // Step 3.8r: the reversal forgotten.
+    if (this.reverseDip) this.reverseDipReset();
     this.metresExtra = 0;
     this.metresStickAsk = 0;
     this.metresStickWant = 0;
@@ -5392,6 +5553,13 @@ export class AttachedRider {
     if (flexing) this.fromFlex = true;
     else if (held > 0) this.fromFlex = false;
     let asked = -(flexing ? flex : held) * CROUCH_DEPTH;
+    // Step 3.8r (`reverseDip: 'sink'`, `'sink-pace'`): the sink at the reversal deepens the target from the stance held
+    // toward its low, never above the stance held (3.8n's and 3.8q's placement). Off (or idle), `asked` is as it ships.
+    const rdDipping = this.rdSink && this.rdClock >= 0 && snap <= 0;
+    if (this.rdSink) {
+      this.rdStance = -asked;
+      if (rdDipping) asked -= Math.max(0, this.rdLow + asked) * this.rdShare;
+    }
     // Step 3.8a's diagnostic knob (`wobbleKnobs.ts`, `depthCap`; off by default, read by no address).
     if (WOBBLE.depthCap >= 0) asked = Math.max(asked, -WOBBLE.depthCap);
     // The new surfer standing (step 3.2): the stance held keys the balance's room; the balance's own knee drop
@@ -5431,11 +5599,12 @@ export class AttachedRider {
     const down = rest < this.leg.rest;
     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
     // The flex yields to the load as Compress does.
-    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing;
+    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || rdDipping;
     const accelerationLimit = !down ? EXTEND_ACCELERATION
       : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
     // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
-    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) ? projectionCatch(this.mass, this.legStiffness) : Infinity;
+    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && rdDipping)
+      ? projectionCatch(this.mass, this.legStiffness) : Infinity;
     const speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
     const hold = this.banking && !compressing
@@ -5449,6 +5618,10 @@ export class AttachedRider {
     // Up to the riding stance, or over it as far as the projection's aim (EXTENSION_TALL); settling, down from where it is.
     const tallest = Math.max(0, rest, this.leg.rest);
     this.leg.rest = Math.max(-deepest, Math.min(tallest, this.leg.rest + this.restRate * h));
+    if (rdDipping) {
+      this.rdHome = this.rdShare <= 0 && this.leg.rest >= rest - REVERSE_DIP_HOME;
+      this.reverseDipProbe.tg = -rest;
+    }
     // Feet on a deck only push: compressing, the legs fold no faster than the body falls onto them, so a board
     // dropping or rolling away from under the rider unloads the feet rather than being pulled up by them.
     const slack = this.leg.extension - this.legLoad / this.legStiffness;

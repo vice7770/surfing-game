@@ -452,6 +452,8 @@ export interface SurfZoneConfig {
   rollEdge?: 'on' | 'low' | 'tall' | 'keep' | 'ahead';
   /** Step 3.8p (`RideSessionOptions.boardFirst`; `docs/research/stability/board-first/`): at the stick's reversal the hips (and the feet) act the new way for a window; `?boardFirst=hips|feet|pace`, opt-in, pinned off in the online rooms. */
   boardFirst?: 'hips' | 'feet' | 'pace';
+  /** Step 3.8r (`RideSessionOptions.reverseDip`; `docs/research/stability/reverse-dip/`): at the stick's reversal the legs sink half a rung (`sink`), with the lean's pace doubled (`sink-pace`), or Compress let go for 0.25 s with the pace doubled (`up-pace`, a diagnostic); `?reverseDip=sink|sink-pace|up-pace`, opt-in, pinned off in the online rooms. */
+  reverseDip?: 'sink' | 'sink-pace' | 'up-pace';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,

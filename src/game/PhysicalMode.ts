@@ -611,6 +611,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...rollEdgeSwitch(),
     // `?boardFirst=hips|feet|pace`: at the stick's reversal the hips' twist (and with `feet` the ankles) act the new way for a window, `pace` adds the lean's pace x2 for the reversal (step 3.8p, `docs/research/stability/board-first/`); opt-in.
     ...boardFirstSwitch(),
+    // `?reverseDip=sink|sink-pace|up-pace`: at the stick's reversal the legs sink half a rung and come back (`sink`), with the lean's pace x2 for the reversal (`sink-pace`), or Compress let go for 0.25 s with the pace x2 (`up-pace`, a diagnostic) (step 3.8r, `docs/research/stability/reverse-dip/`); opt-in.
+    ...reverseDipSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1441,6 +1443,18 @@ export function rollEdgeSwitch(search?: string): { rollEdge?: 'on' | 'low' | 'ta
 export function boardFirstSwitch(search?: string): { boardFirst?: 'hips' | 'feet' | 'pace' } {
   const v = devParam('boardFirst', search)?.trim().toLowerCase();
   return v === 'hips' || v === 'feet' || v === 'pace' ? { boardFirst: v } : {};
+}
+
+/**
+ * The `?reverseDip=sink|sink-pace|up-pace` dev switch (`SurfZoneConfig.reverseDip`, step 3.8r;
+ * `docs/research/stability/reverse-dip/`): opt-in. At the stick's reversal (3.8p's trigger) the legs' target sinks half a
+ * rung below the stance held and comes back to it (`sink`); `sink-pace` adds the lean asked's pace doubled for the
+ * reversal; `up-pace`, a diagnostic, lets Compress go for 0.25 s and presses it again, with the pace doubled
+ * (`AttachedRiderOptions.reverseDip`). Anything else, and an online room, today's rider.
+ */
+export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink-pace' | 'up-pace' } {
+  const v = devParam('reverseDip', search)?.trim().toLowerCase();
+  return v === 'sink' || v === 'sink-pace' || v === 'up-pace' ? { reverseDip: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
