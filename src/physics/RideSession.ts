@@ -205,6 +205,8 @@ export interface RideSessionOptions {
   boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.8r (`AttachedRiderOptions.reverseDip`): at the stick's reversal the reverse turn through the body (`?reverseDip=sink|sink-pace|up-pace`); by default today's rider. */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
+  /** Step 3.8u (`AttachedRiderOptions.entryPace`): at the stick's onset from centre the turn's entry through the body (`?entryPace=sink-pace|compress|pace|pace-compress`); by default today's rider. */
+  entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -415,6 +417,7 @@ export class RideSession {
       ...(options.rollEdge ? { rollEdge: options.rollEdge } : {}),
       ...(options.boardFirst ? { boardFirst: options.boardFirst } : {}),
       ...(options.reverseDip ? { reverseDip: options.reverseDip } : {}),
+      ...(options.entryPace ? { entryPace: options.entryPace } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),
