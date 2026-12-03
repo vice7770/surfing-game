@@ -1,0 +1,11 @@
+# 3.8q: one process per sea and seed, the arms as variants (REGISTRATION.md §2). Big: b1 (1 s turn, hold 5) and b2 (2 s, hold 6)
+# for E1 (sink-rail), E2 (sink-half), E3 (on-fast). Controls on seed 1, b1: braced, D1 and D2 rerun in this build against 3.8n's rows.
+# Medium: m8 = his way steered (hisway:left|right) plus hisway and the twin, held to 8 s, the three arms, every seed (braced, D1, D2: 3.8n's).
+# name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+.|b1/E1=&turnDip=sink-rail@1,5;b1/E2=&turnDip=sink-half@1,5;b1/E3=&turnDip=on-fast@1,5;b2/E1=&turnDip=sink-rail@2,6;b2/E2=&turnDip=sink-half@2,6;b2/E3=&turnDip=on-fast@2,6|1|big||||
+.|b1/E1=&turnDip=sink-rail@1,5;b1/E2=&turnDip=sink-half@1,5;b1/E3=&turnDip=on-fast@1,5;b2/E1=&turnDip=sink-rail@2,6;b2/E2=&turnDip=sink-half@2,6;b2/E3=&turnDip=on-fast@2,6|2|big||||
+.|b1/E1=&turnDip=sink-rail@1,5;b1/E2=&turnDip=sink-half@1,5;b1/E3=&turnDip=on-fast@1,5;b2/E1=&turnDip=sink-rail@2,6;b2/E2=&turnDip=sink-half@2,6;b2/E3=&turnDip=on-fast@2,6|3|big||||
+.|b1/braced-ctl=@1,5;b1/D1-ctl=&turnDip=on@1,5;b1/D2-ctl=&turnDip=sink@1,5|1|big||||
+.|m8/E1=&turnDip=sink-rail@1,8;m8/E2=&turnDip=sink-half@1,8;m8/E3=&turnDip=on-fast@1,8|1|medium|hisway:left,hisway:right,hisway,twin|||
+.|m8/E1=&turnDip=sink-rail@1,8;m8/E2=&turnDip=sink-half@1,8;m8/E3=&turnDip=on-fast@1,8|2|medium|hisway:left,hisway:right,hisway,twin|||
+.|m8/E1=&turnDip=sink-rail@1,8;m8/E2=&turnDip=sink-half@1,8;m8/E3=&turnDip=on-fast@1,8|3|medium|hisway:left,hisway:right,hisway,twin|||

@@ -1,0 +1,189 @@
+== runs/b1 (big) REL 2.0; arms braced, D1, D2; rides braced 162, D1 162, D2 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting), and the straight rides:
+  braced : none 0/13; 12; 2; 9 of 36 | compress 0/9; 12; 0; 15 of 36 | crouch 0/6; 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  D1     : none 0/13; 12; 2; 9 of 36 | compress 0/5; 12; 1; 18 of 36 | crouch 0/6; 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  D2     : none 0/11; 12; 2; 11 of 36 | compress 0/7; 12; 0; 17 of 36 | crouch 0/6; 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+
+-- D1 against braced
+  line 3 on the bench (rides lasting with braced that fall): 1
+    big:s3:w3:compress:right: whitewater 1.50
+  rides braced loses that last: 4: big:s1:w9:compress:left (balance 2.23), big:s2:w10:compress:left (balance 3.77), big:s2:w10:compress:right (balance 2.70), big:s3:w13:compress:right (balance 4.57)
+  rides whose fate or fall time differs (22):
+    big:s1:w13:compress:left: braced wave 1.43 / D1 wave 1.38
+    big:s1:w13:compress:right: braced wave 1.48 / D1 wave 1.43
+    big:s1:w5:compress:left: braced balance 2.25 / D1 balance 2.22
+    big:s1:w5:compress:right: braced balance 2.23 / D1 balance 2.20
+    big:s1:w6:compress:right: braced balance 4.68 / D1 balance 4.63
+    big:s1:w8:compress:left: braced wave 1.48 / D1 wave 1.30
+    big:s1:w8:compress:right: braced wave 1.48 / D1 wave 1.30
+    big:s1:w9:compress:left: braced balance 2.23 / D1 lasts
+    big:s1:w9:compress:right: braced balance 2.13 / D1 balance 2.20
+    big:s2:w10:compress:left: braced balance 3.77 / D1 lasts
+    big:s2:w10:compress:right: braced balance 2.70 / D1 lasts
+    big:s2:w12:compress:left: braced wave 2.40 / D1 wave 1.25
+    big:s2:w12:compress:right: braced wave 3.63 / D1 wave 1.23
+    big:s2:w16:compress:left: braced wave 3.28 / D1 wave 2.92
+    big:s2:w16:compress:right: braced wave 3.67 / D1 wave 2.95
+    big:s2:w5:compress:left: braced wave 1.43 / D1 wave 1.38
+    big:s2:w5:compress:right: braced wave 1.43 / D1 wave 1.38
+    big:s3:w10:compress:left: braced wave 1.40 / D1 wave 1.37
+    big:s3:w10:compress:right: braced wave 1.40 / D1 wave 1.37
+    big:s3:w13:compress:right: braced balance 4.57 / D1 lasts
+    big:s3:w3:compress:right: braced lasts / D1 whitewater 1.50
+    big:s3:w6:compress:left: braced balance 2.55 / D1 balance 2.52
+  straight rides whose o rows equal braced's: 54 of 54; a dip clock on a straight ride: 0 frames
+  none:
+    H by tS 2.0 +0.00 (n 28, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 16, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 16, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    vS at tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) m/s
+    vS at tS 3.5 +0.00 (n 14, up 0, down 0, mean +0.00) m/s
+    bank toward the steer, the steer +0.00 (n 34, up 0, down 0, mean +0.00) deg; the arm's own median 10.93
+    bank toward the steer, REL -> +0.5 +0.00 (n 27, up 0, down 0, mean +0.00) deg; the arm's own median 31.47
+    rail toward the steer, the steer +0.00 (n 34, up 0, down 0, mean +0.00) deg; the arm's own median 8.28
+    rail toward the steer, REL -> +0.5 +0.00 (n 27, up 0, down 0, mean +0.00) deg; the arm's own median 31.32
+  compress:
+    H by tS 2.0 +4.88 (n 25, up 24, down 1, mean +5.27) deg
+    H by tS 2.5 +2.00 (n 21, up 11, down 10, mean +3.14) deg
+    H by tS 3.0 +2.22 (n 17, up 12, down 5, mean +1.61) deg
+    H by tS 2.5 +2.00 (n 21, up 11, down 10, mean +3.14) deg
+    H by tS 3.0 +2.22 (n 17, up 12, down 5, mean +1.61) deg
+    the run-on H(REL+0.5)-H(REL) -2.46 (n 21, up 9, down 12, mean -1.91) deg
+    vS at tS 2.5 -0.33 (n 21, up 2, down 19, mean -0.31) m/s
+    vS at tS 3.5 -0.21 (n 17, up 3, down 14, mean -0.21) m/s
+    bank toward the steer, the steer -0.30 (n 34, up 15, down 19, mean -0.51) deg; the arm's own median 10.02
+    bank toward the steer, REL -> +0.5 +0.31 (n 21, up 12, down 9, mean -1.30) deg; the arm's own median 17.74
+    rail toward the steer, the steer +0.57 (n 34, up 22, down 12, mean +0.08) deg; the arm's own median 6.06
+    rail toward the steer, REL -> +0.5 +0.45 (n 21, up 13, down 8, mean +0.21) deg; the arm's own median 18.20
+    the start (36 rides): +0.00 s from the stick's onset (10-90 % 0.00-0.02), the rail then -0.0 deg; the deepest at tS 0.97
+    at the deepest: rail 17.5 deg (braced 16.4, paired +0.3), moment 50.2 N m (braced 56.4, paired +0.0); over the low: rail 16.0 (braced 12.7, paired +3.5), moment 42.5 (braced 43.4, paired +3.1)
+    the dip (36 rides): depth at the onset 0.296 m, the low 0.300, the deepest 0.329; 90 % at +0.78 s; at the low 0.27 s; home at +1.00 s; hips at the deepest 51.3 % (the clip 45-55 %); the largest yaw rate at +0.72 s (braced: +0.67 s)
+    braced's own depth over the same window: the deepest 0.311 m
+  crouch:
+    H by tS 2.0 +0.00 (n 28, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    vS at tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) m/s
+    vS at tS 3.5 +0.00 (n 21, up 0, down 0, mean +0.00) m/s
+    bank toward the steer, the steer +0.00 (n 36, up 0, down 0, mean +0.00) deg; the arm's own median 9.84
+    bank toward the steer, REL -> +0.5 +0.00 (n 24, up 0, down 0, mean +0.00) deg; the arm's own median 22.93
+    rail toward the steer, the steer +0.00 (n 36, up 0, down 0, mean +0.00) deg; the arm's own median 4.77
+    rail toward the steer, REL -> +0.5 +0.00 (n 24, up 0, down 0, mean +0.00) deg; the arm's own median 16.20
+
+-- D2 against braced
+  line 3 on the bench (rides lasting with braced that fall): 4
+    big:s1:w11:compress:right: balance 4.92
+    big:s1:w6:compress:left: balance 4.78
+    big:s1:w9:none:left: balance 2.10
+    big:s3:w7:compress:right: balance 2.25
+  rides braced loses that last: 8: big:s1:w5:compress:left (balance 2.25), big:s1:w5:compress:right (balance 2.23), big:s1:w6:none:left (balance 4.78), big:s2:w10:compress:right (balance 2.70), big:s3:w13:compress:right (balance 4.57), big:s3:w13:none:left (balance 2.95), big:s3:w6:compress:left (balance 2.55), big:s3:w6:none:right (balance 2.82)
+  rides whose fate or fall time differs (50):
+    big:s1:w11:compress:right: braced lasts / D2 balance 4.92
+    big:s1:w11:none:left: braced balance 4.87 / D2 balance 4.92
+    big:s1:w11:none:right: braced balance 4.85 / D2 balance 4.97
+    big:s1:w13:compress:left: braced wave 1.43 / D2 wave 1.55
+    big:s1:w13:compress:right: braced wave 1.48 / D2 wave 1.63
+    big:s1:w13:none:left: braced wave 1.68 / D2 wave 1.75
+    big:s1:w13:none:right: braced wave 1.68 / D2 wave 1.75
+    big:s1:w5:compress:left: braced balance 2.25 / D2 lasts
+    big:s1:w5:compress:right: braced balance 2.23 / D2 lasts
+    big:s1:w5:none:left: braced balance 2.25 / D2 balance 2.17
+    big:s1:w5:none:right: braced balance 2.27 / D2 balance 2.20
+    big:s1:w6:compress:left: braced lasts / D2 balance 4.78
+    big:s1:w6:compress:right: braced balance 4.68 / D2 balance 4.63
+    big:s1:w6:none:left: braced balance 4.78 / D2 lasts
+    big:s1:w6:none:right: braced balance 4.65 / D2 balance 4.78
+    big:s1:w8:compress:left: braced wave 1.48 / D2 wave 1.47
+    big:s1:w8:compress:right: braced wave 1.48 / D2 wave 1.47
+    big:s1:w8:none:left: braced wave 1.48 / D2 wave 1.63
+    big:s1:w8:none:right: braced wave 1.48 / D2 wave 1.63
+    big:s1:w9:compress:left: braced balance 2.23 / D2 balance 2.25
+    big:s1:w9:compress:right: braced balance 2.13 / D2 balance 2.00
+    big:s1:w9:none:left: braced lasts / D2 balance 2.10
+    big:s1:w9:none:right: braced balance 2.30 / D2 balance 2.07
+    big:s2:w10:compress:left: braced balance 3.77 / D2 balance 2.53
+    big:s2:w10:compress:right: braced balance 2.70 / D2 lasts
+    big:s2:w10:none:left: braced balance 2.57 / D2 balance 2.47
+    big:s2:w10:none:right: braced balance 2.52 / D2 balance 2.80
+    big:s2:w12:compress:left: braced wave 2.40 / D2 wave 1.20
+    big:s2:w12:compress:right: braced wave 3.63 / D2 wave 1.18
+    big:s2:w16:compress:left: braced wave 3.28 / D2 wave 3.65
+    big:s2:w16:compress:right: braced wave 3.67 / D2 wave 3.82
+    big:s2:w16:none:left: braced wave 3.42 / D2 wave 3.87
+    big:s2:w16:none:right: braced wave 3.60 / D2 wave 3.80
+    big:s2:w5:compress:left: braced wave 1.43 / D2 wave 1.57
+    big:s2:w5:compress:right: braced wave 1.43 / D2 wave 1.57
+    big:s2:w5:none:left: braced wave 2.32 / D2 wave 2.08
+    big:s2:w5:none:right: braced wave 2.32 / D2 wave 2.08
+    big:s3:w10:compress:left: braced wave 1.40 / D2 wave 1.52
+    big:s3:w10:compress:right: braced wave 1.40 / D2 wave 1.52
+    big:s3:w10:none:left: braced wave 1.77 / D2 wave 1.70
+    big:s3:w10:none:right: braced wave 1.77 / D2 wave 1.70
+    big:s3:w13:compress:right: braced balance 4.57 / D2 lasts
+    big:s3:w13:none:left: braced balance 2.95 / D2 lasts
+    big:s3:w13:none:right: braced balance 2.92 / D2 balance 4.18
+    big:s3:w3:none:left: braced whitewater 3.43 / D2 whitewater 2.50
+    big:s3:w3:none:right: braced whitewater 2.98 / D2 whitewater 3.28
+    big:s3:w6:compress:left: braced balance 2.55 / D2 lasts
+    big:s3:w6:none:left: braced balance 2.82 / D2 balance 3.27
+    big:s3:w6:none:right: braced balance 2.82 / D2 lasts
+    big:s3:w7:compress:right: braced lasts / D2 balance 2.25
+  straight rides whose o rows equal braced's: 54 of 54; a dip clock on a straight ride: 0 frames
+  none:
+    H by tS 2.0 -1.93 (n 28, up 7, down 21, mean -2.08) deg
+    H by tS 2.5 -3.75 (n 20, up 3, down 17, mean -4.68) deg
+    H by tS 3.0 -6.02 (n 14, up 2, down 12, mean -8.45) deg
+    H by tS 2.5 -3.75 (n 20, up 3, down 17, mean -4.68) deg
+    H by tS 3.0 -6.02 (n 14, up 2, down 12, mean -8.45) deg
+    the run-on H(REL+0.5)-H(REL) -0.95 (n 20, up 8, down 12, mean -3.17) deg
+    vS at tS 2.5 +0.21 (n 20, up 14, down 6, mean +0.38) m/s
+    vS at tS 3.5 +0.15 (n 13, up 9, down 4, mean +0.30) m/s
+    bank toward the steer, the steer +0.16 (n 34, up 18, down 16, mean +0.20) deg; the arm's own median 10.55
+    bank toward the steer, REL -> +0.5 -4.18 (n 22, up 2, down 20, mean -4.48) deg; the arm's own median 27.51
+    rail toward the steer, the steer -1.15 (n 34, up 9, down 25, mean -0.80) deg; the arm's own median 6.93
+    rail toward the steer, REL -> +0.5 -2.31 (n 22, up 3, down 19, mean -3.83) deg; the arm's own median 29.45
+    the start (34 rides): +0.00 s from the stick's onset (10-90 % 0.00-0.02), the rail then -0.0 deg; the deepest at tS 0.75
+    at the deepest: rail 21.0 deg (braced 20.0, paired +1.6), moment 58.8 N m (braced 63.4, paired -5.6); over the low: rail 18.0 (braced 19.3, paired -0.5), moment 54.2 (braced 58.2, paired -2.9)
+    the dip (34 rides): depth at the onset 0.001 m, the low 0.300, the deepest 0.311; 90 % at +0.48 s; at the low 0.38 s; home at +1.65 s; hips at the deepest 53.3 % (the clip 45-55 %); the largest yaw rate at +0.76 s (braced: +0.84 s)
+    braced's own depth over the same window: the deepest 0.252 m
+  compress:
+    H by tS 2.0 -0.73 (n 25, up 11, down 14, mean -0.07) deg
+    H by tS 2.5 -7.03 (n 21, up 4, down 17, mean -8.37) deg
+    H by tS 3.0 -6.89 (n 18, up 1, down 17, mean -10.32) deg
+    H by tS 2.5 -7.03 (n 21, up 4, down 17, mean -8.37) deg
+    H by tS 3.0 -6.89 (n 18, up 1, down 17, mean -10.32) deg
+    the run-on H(REL+0.5)-H(REL) -6.92 (n 21, up 4, down 17, mean -8.03) deg
+    vS at tS 2.5 -0.09 (n 21, up 6, down 15, mean -0.07) m/s
+    vS at tS 3.5 -0.14 (n 17, up 4, down 13, mean -0.21) m/s
+    bank toward the steer, the steer -1.15 (n 34, up 9, down 25, mean -0.83) deg; the arm's own median 8.43
+    bank toward the steer, REL -> +0.5 -8.66 (n 21, up 1, down 20, mean -10.49) deg; the arm's own median 12.56
+    rail toward the steer, the steer -2.06 (n 34, up 6, down 28, mean -2.00) deg; the arm's own median 2.58
+    rail toward the steer, REL -> +0.5 -8.47 (n 21, up 2, down 19, mean -10.11) deg; the arm's own median 7.23
+    the start (36 rides): +0.00 s from the stick's onset (10-90 % 0.00-0.02), the rail then -0.0 deg; the deepest at tS 0.70
+    at the deepest: rail 1.6 deg (braced 12.7, paired -9.3), moment 13.0 N m (braced 41.2, paired -20.5); over the low: rail 4.3 (braced 11.0, paired -5.4), moment 30.7 (braced 39.2, paired -10.1)
+    the dip (36 rides): depth at the onset 0.299 m, the low 0.450, the deepest 0.449; 90 % at +0.38 s; at the low 0.47 s; home at +1.50 s; hips at the deepest 37.6 % (the clip 45-55 %); the largest yaw rate at +0.60 s (braced: +0.67 s)
+    braced's own depth over the same window: the deepest 0.311 m
+  crouch:
+    H by tS 2.0 +0.00 (n 28, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    H by tS 3.0 +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 23, up 0, down 0, mean +0.00) deg
+    vS at tS 2.5 +0.00 (n 23, up 0, down 0, mean +0.00) m/s
+    vS at tS 3.5 +0.00 (n 21, up 0, down 0, mean +0.00) m/s
+    bank toward the steer, the steer +0.00 (n 36, up 0, down 0, mean +0.00) deg; the arm's own median 9.84
+    bank toward the steer, REL -> +0.5 +0.00 (n 24, up 0, down 0, mean +0.00) deg; the arm's own median 22.93
+    rail toward the steer, the steer +0.00 (n 36, up 0, down 0, mean +0.00) deg; the arm's own median 4.77
+    rail toward the steer, REL -> +0.5 +0.00 (n 24, up 0, down 0, mean +0.00) deg; the arm's own median 16.20
+
+Rule 9 on this bench (A0 = braced; line 1 on the 36 Compress turns, line 2 the paired H by tS 2.5, line 3 the bench):
+  D1     : line 1 balance falls 5 of 36 (braced 9); line 2 H by tS 2.5 +2.00 (n 21, up 11, down 10, mean +3.14); line 3 on the bench 1 lost
+  D2     : line 1 balance falls 7 of 36 (braced 9); line 2 H by tS 2.5 -7.03 (n 21, up 4, down 17, mean -8.37); line 3 on the bench 4 lost

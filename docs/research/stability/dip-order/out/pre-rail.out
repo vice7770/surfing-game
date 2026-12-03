@@ -1,0 +1,70 @@
+== (1) braced b1: the rail toward the steer after the onset (tS 1.0), per stance
+  none: 36 rides
+    rail >=  4 deg by REL: 30 rides (none 6); time from the onset median 0.32 s (10-90 % 0.23-0.35); the moment then 21.0 N m
+    rail >=  6 deg by REL: 30 rides (none 6); time from the onset median 0.37 s (10-90 % 0.33-0.42); the moment then 21.8 N m
+    rail >=  8 deg by REL: 30 rides (none 6); time from the onset median 0.42 s (10-90 % 0.37-0.62); the moment then 29.1 N m
+    rail >= 10 deg by REL: 30 rides (none 6); time from the onset median 0.48 s (10-90 % 0.40-0.65); the moment then 34.6 N m
+    rail >= 12 deg by REL: 28 rides (none 8); time from the onset median 0.65 s (10-90 % 0.43-0.70); the moment then 53.1 N m
+    the largest yaw rate inside the steer at +0.85 s (10-90 % 0.48-0.98)
+    +0.0-0.2 s: rail median  -0.1 deg, moment   1.4 N m (34 rides)
+    +0.2-0.4 s: rail median   3.1 deg, moment  16.0 N m (34 rides)
+    +0.4-0.7 s: rail median  10.5 deg, moment  34.5 N m (34 rides)
+    +0.7-1.0 s: rail median  24.1 deg, moment  71.0 N m (30 rides)
+  compress: 36 rides
+    rail >=  4 deg by REL: 32 rides (none 4); time from the onset median 0.35 s (10-90 % 0.00-0.53); the moment then 21.3 N m
+    rail >=  6 deg by REL: 32 rides (none 4); time from the onset median 0.43 s (10-90 % 0.00-0.58); the moment then 34.2 N m
+    rail >=  8 deg by REL: 32 rides (none 4); time from the onset median 0.53 s (10-90 % 0.00-0.63); the moment then 39.4 N m
+    rail >= 10 deg by REL: 31 rides (none 5); time from the onset median 0.58 s (10-90 % 0.00-0.70); the moment then 42.7 N m
+    rail >= 12 deg by REL: 30 rides (none 6); time from the onset median 0.63 s (10-90 % 0.00-0.90); the moment then 49.9 N m
+    the largest yaw rate inside the steer at +0.67 s (10-90 % 0.38-0.90)
+    +0.0-0.2 s: rail median   0.1 deg, moment   1.9 N m (36 rides)
+    +0.2-0.4 s: rail median   2.8 deg, moment  13.5 N m (36 rides)
+    +0.4-0.7 s: rail median   8.7 deg, moment  32.8 N m (34 rides)
+    +0.7-1.0 s: rail median  15.1 deg, moment  49.5 N m (28 rides)
+
+== (2) the speed through the water at the onset (o.vS at tS 1.0) and the fates
+  b1 Compress turns: vS at the onset median 7.83 (min 1.01, 10 % 2.66, 90 % 10.19)
+    big:s1:w13:compress:left: vS 3.185, braced wave 1.43, D1 wave 1.38
+    big:s1:w13:compress:right: vS 3.185, braced wave 1.48, D1 wave 1.43
+    big:s1:w5:compress:left: vS 10.344, braced balance 2.25, D1 balance 2.22
+    big:s1:w5:compress:right: vS 10.344, braced balance 2.23, D1 balance 2.20
+    big:s1:w6:compress:right: vS 8.936, braced balance 4.68, D1 balance 4.63
+    big:s1:w8:compress:left: vS 2.662, braced wave 1.48, D1 wave 1.30
+    big:s1:w8:compress:right: vS 2.662, braced wave 1.48, D1 wave 1.30
+    big:s1:w9:compress:left: vS 10.185, braced balance 2.23, D1 lasts
+    big:s1:w9:compress:right: vS 10.185, braced balance 2.13, D1 balance 2.20
+    big:s2:w10:compress:left: vS 8.56, braced balance 3.77, D1 lasts
+    big:s2:w10:compress:right: vS 8.56, braced balance 2.70, D1 lasts
+    big:s2:w12:compress:left: vS 4.649, braced wave 2.40, D1 wave 1.25
+    big:s2:w12:compress:right: vS 4.649, braced wave 3.63, D1 wave 1.23
+    big:s2:w16:compress:left: vS 4.979, braced wave 3.28, D1 wave 2.92
+    big:s2:w16:compress:right: vS 4.979, braced wave 3.67, D1 wave 2.95
+    big:s2:w5:compress:left: vS 2.122, braced wave 1.43, D1 wave 1.38
+    big:s2:w5:compress:right: vS 2.122, braced wave 1.43, D1 wave 1.38
+    big:s3:w10:compress:left: vS 1.008, braced wave 1.40, D1 wave 1.37
+    big:s3:w10:compress:right: vS 1.008, braced wave 1.40, D1 wave 1.37
+    big:s3:w13:compress:right: vS 8.493, braced balance 4.57, D1 lasts
+    big:s3:w3:compress:right: vS 5.83, braced lasts, D1 whitewater 1.50
+    big:s3:w6:compress:left: vS 5.573, braced balance 2.55, D1 balance 2.52
+  m8 braced steered: vS at the onset median 6.43 (min 4.08, max 8.56); 26 rides
+  m8 D1 steered: vS at the onset median 6.43 (min 4.08, max 8.57); 26 rides
+    med:s1:w10:hisway:left: vS at onset 6.431, braced balance 4.88, D1 balance 4.02
+    med:s1:w10:hisway:right: vS at onset 6.431, braced balance 5.05, D1 balance 4.65
+    med:s1:w6:hisway:left: vS at onset 8.177, braced balance 3.55, D1 balance 3.50
+    med:s1:w6:hisway:right: vS at onset 8.177, braced balance 3.90, D1 balance 3.78
+    med:s2:w11:hisway:left: vS at onset 8.569, braced balance 3.82, D1 balance 3.73
+    med:s2:w11:hisway:right: vS at onset 8.569, braced balance 4.13, D1 balance 4.12
+    med:s2:w1:hisway:left: vS at onset 4.078, braced wave 2.75, D1 wave 2.73
+    med:s2:w1:hisway:right: vS at onset 4.078, braced wave 2.95, D1 wave 3.03
+    med:s2:w2:hisway:left: vS at onset 8.422, braced balance 4.55, D1 balance 4.42
+    med:s2:w2:hisway:right: vS at onset 8.422, braced balance 4.38, D1 balance 4.82
+    med:s2:w5:hisway:left: vS at onset 4.561, braced whitewater 2.28, D1 whitewater 2.23
+    med:s2:w5:hisway:right: vS at onset 4.561, braced whitewater 2.30, D1 whitewater 2.27
+    med:s2:w6:hisway:left: vS at onset 5.702, braced whitewater 4.08, D1 whitewater 1.48
+    med:s2:w6:hisway:right: vS at onset 5.702, braced whitewater 4.27, D1 whitewater 1.47
+    med:s3:w12:hisway:left: vS at onset 6.414, braced balance 5.67, D1 balance 4.73
+    med:s3:w12:hisway:right: vS at onset 6.415, braced balance 5.18, D1 balance 3.82
+    med:s3:w5:hisway:left: vS at onset 7.588, braced wave 3.15, D1 wave 3.27
+    med:s3:w5:hisway:right: vS at onset 7.588, braced wave 3.32, D1 wave 3.22
+    med:s3:w6:hisway:left: vS at onset 5.561, braced balance 5.27, D1 balance 5.08
+    med:s3:w6:hisway:right: vS at onset 5.561, braced balance 5.48, D1 balance 3.60
