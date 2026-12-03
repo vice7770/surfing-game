@@ -4,7 +4,7 @@
 `e1d8c603`. Brief: `BRIEF.md` (`5eb6ce45`). Registration: `REGISTRATION.md`, pushed at 04:50 UTC (`75f2fd3b`, with the
 switch), before any Canyon row. Every claim is marked **[M]** measured or **[I]** inferred.*
 
-> **Status:** running (06:21 UTC): the reversal bench braced and dry, C1–C4, the standard b1, b2 and m8 read; the arms' quick reports and the wave suites still running.
+> **Status:** running (06:20 UTC): the reversal bench braced and dry, C1–C4, the standard b1, b2 and m8 read; the arms' quick reports and the wave suites still running.
 
 ## 0. The answer
 
@@ -295,7 +295,8 @@ ride's window mean, then the median; paired arm − braced. Windows from t_rev.*
 - The full stability report was not run: every standard bench and the quick reports are identical, so rule 9 needs no
   more (REGISTRATION.md §5).
 - The interim commit `76417b2c` said "running (05:49 UTC)" in this README's status, 42 s ahead of the clock at that
-  commit (05:48:18); corrected to 05:48 in the next commit.
+  commit (05:48:18); corrected to 05:48 in the next commit. The second interim commit `60fcb66b` said "running (06:21 UTC)",
+  14 s ahead (06:20:46); corrected to 06:20.
 
 ## 15. Where everything is
 

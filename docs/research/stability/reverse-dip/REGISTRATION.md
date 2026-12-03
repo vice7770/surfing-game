@@ -147,3 +147,16 @@ same way, against 3.8o's dry rows. V3 is read the same way but cannot pass as a 
 - P3 (V3): more balance falls than V2 in Compress on b1.
 - P4: no arm passes all four lines in Compress on both b1 and b2.
 - P5: the standard benches and the quick reports are identical (the trigger never fires).
+
+## 8. Amendment A1: the pace alone on the dry legs (a supplementary read; written from 06:21 UTC, before any of its rows)
+
+- **Why:** on the dry bench V2 (the sink and the doubled pace) met all four lines in Compress on b1 and b2 (README §6). On
+  the braced legs V2 was split against 3.8o's W1 (the pace alone, its rows), but W1 has no dry rows, so the dry pass is not
+  yet split into the sink's part and the pace's part.
+- **What:** 3.8o's W1 on the dry legs, with this round's probe (it carries 3.8o's what-if knob unchanged: a variant
+  `name=extra@TURN_FOR,HOLD,K` with K = 2 doubles the lean pace while a reversal ride's stick is reversed). Variants
+  `b2/dry-w1=&deckHollow=dry@2,6,2` and `b1/dry-w1=&deckHollow=dry@1,5,2`, Canyon Big seeds 1–3, the same scripts, one
+  process per seed (`jobs-a1.txt`), at most 4 of my processes in all.
+- **The read:** `design.py` with 3.8o's dry rows as the base (W1 dry − braced dry), and with W1 dry as the base for V2 dry
+  (V2 − W1, the sink's part on the dry legs). It decides nothing on its own; the registered lines (§5) are unchanged.
+- **Control:** each W1 dry ride equals 3.8o's dry ride to t_rev (`same.py --prefix`), and `compress:left` whole.
