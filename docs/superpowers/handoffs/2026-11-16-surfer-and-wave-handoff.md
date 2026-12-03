@@ -22,7 +22,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      should decide or he should stay up anyway, he chose **"Physics decides"**. So where the board crawls, where a real
      shortboard sinks under a standing surfer (below about 2–3 m/s), a fall is physics and allowed. The work keeps the board
      fast so it does not get there. This answers the first of "TWO CALLS ONLY THE OWNER CAN MAKE" below.
-   - **2026-12-04, about 00:15 UTC: the boundary, "3.5–4 m/s, as advised".** Relayed by the orchestration session, as his pick on "Below
+   - **2026-12-03, shortly before 23:46 UTC: the boundary, "3.5–4 m/s, as advised".** Relayed by the orchestration session, whose "about
+     00:15 UTC" was ahead of the clock. It was his pick on "Below
      what speed is a fall just physics, so the surfer is allowed to fall? … about 3.5–4 m/s".
      - A fall with the board below about 3.5–4 m/s (13–14 km/h) is physics, and allowed.
      - Above that, this bar and its 09:29 note hold: he should stay up, including after a long turn.
