@@ -55,6 +55,17 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 23:46 UTC (the surfer track): his answers to the morning note's decisions.**
+  - **When:** relayed by the orchestration session as his picks, received shortly before 23:46 UTC. The relay's "about 00:15 UTC" was
+    ahead of the clock.
+  - **His four picks:**
+    1. **The screen's speed:** "Over the ground (Recommended)". The HUD stays ground speed.
+    2. **The cue:** "Try the old cue first (Recommended)". He will ride both, his address with and without `&cueLater=on`, before deciding.
+       The server starts on his word, through the orchestration session.
+    3. **The dry legs as normal:** "Not yet (Recommended)". It is decided after tonight's 3.9b (stance forward) and friction results.
+    4. **The physics boundary:** "3.5–4 m/s, as advised (Recommended)". This is a standing ruling in the handoff under rule 5 (`4177bc23`).
+       A fall below about 3.5–4 m/s (13–14 km/h) is physics; above it, rule 5 holds.
+  - **The friction:** the water-physics advisor is checking it now, under rule 8.
 - **Status, 2026-12-03, about 23:37 UTC (the surfer track): his usage ruling.**
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
