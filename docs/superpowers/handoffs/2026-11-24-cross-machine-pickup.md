@@ -55,6 +55,16 @@
   - **The surfer track's paused 3.8n jobs** may resume now; the surfer session was told.
   - **The wave track:** he gave no verdict on the smooth lip this time. Its look and strike ride stay his, with the slices and
     the dark wedge.
+- **Status, 2026-12-03, about 11:40 UTC (the surfer track): 3.8t done; the reverse-turn candidate now acts in Compress only.**
+  - **3.8t** (`claude/reverse-deep` `940c8a0d`, reviewed with my own spot check): `?reverseDip=sink-pace-compress`.
+    - A Compress reversal is exactly V2. A reversal standing tall or in Crouch is exactly today's (721,779 rows compared).
+    - The switch-off and switch-on quick reports are identical to the baseline, and the byte check is at the reference.
+  - **The ride, when he wants it:** port 5193 (launch entry `breakline-reverse-deep-5193`), his address with
+    `&deckHollow=dry&reverseDip=sink-pace-compress`. To compare, use it without `&reverseDip=...`. It needs his direct word in this
+    session.
+  - **Still his:** the ride; his way's sooner falls after a long reversal (rule 5 against "Physics decides"); the dry legs' default.
+  - **3.8u is running** (the turn's entry through the body).
+  - **Records:** How the Surfer Moves version 46 (`299fe606`).
 - **Status, 2026-12-03, about 10:18 UTC (the surfer track): he is not playing; the server is stopped; 3.8u started.**
   - **His words** (relayed verbatim by the orchestration session, about 10:17 UTC): "im not playing close those and continue the
     surfer movement work".
