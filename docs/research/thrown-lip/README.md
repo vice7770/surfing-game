@@ -351,6 +351,11 @@ on T6's bars, and the join is not fixed (the advisor found no design for it with
   the sheet is built on blocks of rows by release time, a join between stations whose throws stand over 2.5 station
   widths apart is not drawn, and the cut root's top corner is rounded inside the cut. Drawn and struck alike. Without the
   switch the choice is byte-identical to the above.
+- **The shade switch, `?lipShade=slab`** (off by default; online rooms pin it off; added 2026-12-03 by the wedge round,
+  [look/README.md](look/README.md)). Drawn only: the thrown sheet is shaded as a slab of the pool's own water, so what
+  lies behind it shows through, as through a real lip of clear water. It takes away the dark navy wedge. It works with
+  or without `?thrownSheet=smooth`, in Rich and in Classic. The sim, the rows and the triangles the rider meets are the
+  same with it on or off.
 
 ### Headless, the choice per size
 

@@ -1,0 +1,83 @@
+# bytes-probe.ts (docs/research/thrown-lip), bundled with rolldown from base 6170d49d's src (base) and from this branch's working tree (new), run one at a time from the worktree root to 40 s, 2026-12-03. The switch-on runs: this branch with ?lipShade=slab, and ?thrownSheet=smooth with and without it.
+# started 01:13:13 UTC
+## --spot canyon --until 40 (no switches)
+base: canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+base:   t 30.02 s 364640d3c7775a4f
+base:   t 40.02 s 1cd0bbfd5b911494
+base: canyon: every second's hash, hashed: 95ca223f8a7388cb; thrown lip absent
+new: canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+new:   t 30.02 s 364640d3c7775a4f
+new:   t 40.02 s 1cd0bbfd5b911494
+new: canyon: every second's hash, hashed: 95ca223f8a7388cb; thrown lip absent
+## --spot pool --waves training --swell medium --until 40 (no switches)
+base: pool medium training (no switches): spun up to 20.00 s, e027c58b8895e905
+base:   t 30.02 s 13a4b887d506cff9
+base:   t 40.02 s 1525afb81b29d47b
+base: pool: every second's hash, hashed: 05b08eae0bf4139d; thrown lip absent
+new: pool medium training (no switches): spun up to 20.00 s, e027c58b8895e905
+new:   t 30.02 s 13a4b887d506cff9
+new:   t 40.02 s 1525afb81b29d47b
+new: pool: every second's hash, hashed: 05b08eae0bf4139d; thrown lip absent
+## --spot pool --waves barrel --swell big --until 40 (no switches)
+base: pool big barrel (no switches): spun up to 20.00 s, b02f0d3805cc1124
+base:   t 30.02 s 794f415dffa50868
+base:   t 40.02 s a5e117d4cac3d211
+base: pool: every second's hash, hashed: 30e04710469bc76d; thrown lip absent
+new: pool big barrel (no switches): spun up to 20.00 s, b02f0d3805cc1124
+new:   t 30.02 s 794f415dffa50868
+new:   t 40.02 s a5e117d4cac3d211
+new: pool: every second's hash, hashed: 30e04710469bc76d; thrown lip absent
+## --spot pool --waves barrel --swell small --until 40 (no switches)
+base: pool small barrel (no switches): spun up to 20.00 s, c905801037322f2f
+base:   t 30.02 s 1df2a436eca26e49
+base:   t 40.02 s 7e80c02ffaa4ed5e
+base: pool: every second's hash, hashed: 70d77f001cc3bc26; thrown lip absent
+new: pool small barrel (no switches): spun up to 20.00 s, c905801037322f2f
+new:   t 30.02 s 1df2a436eca26e49
+new:   t 40.02 s 7e80c02ffaa4ed5e
+new: pool: every second's hash, hashed: 70d77f001cc3bc26; thrown lip absent
+## --spot pool --waves thrown --swell big --until 40 (no switches)
+base: pool big thrown (no switches): spun up to 20.00 s, 3b86e4896affdadc
+base:   t 30.02 s c9de945a8ded8e52
+base:   t 40.02 s 20db1f036fd16690
+base: pool: every second's hash, hashed: 293bc508b7107f75; thrown lip ON
+new: pool big thrown (no switches): spun up to 20.00 s, 3b86e4896affdadc
+new:   t 30.02 s c9de945a8ded8e52
+new:   t 40.02 s 20db1f036fd16690
+new: pool: every second's hash, hashed: 293bc508b7107f75; thrown lip ON
+## --spot pool --waves thrown --swell small --until 40 (no switches)
+base: pool small thrown (no switches): spun up to 20.00 s, 13b520c591c1f0f4
+base:   t 30.02 s 49f8fa6f375455ce
+base:   t 40.02 s 92c6928d8230418c
+base: pool: every second's hash, hashed: 4c7d3e719db7d283; thrown lip ON
+new: pool small thrown (no switches): spun up to 20.00 s, 13b520c591c1f0f4
+new:   t 30.02 s 49f8fa6f375455ce
+new:   t 40.02 s 92c6928d8230418c
+new: pool: every second's hash, hashed: 4c7d3e719db7d283; thrown lip ON
+## --spot pool --waves thrown --swell big --until 40: the switch on, this branch
+new ?lipShade=slab: pool big thrown ?lipShade=slab: spun up to 20.00 s, 3b86e4896affdadc
+new ?lipShade=slab:   t 30.02 s c9de945a8ded8e52
+new ?lipShade=slab:   t 40.02 s 20db1f036fd16690
+new ?lipShade=slab: pool: every second's hash, hashed: 293bc508b7107f75; thrown lip ON
+new ?thrownSheet=smooth: pool big thrown ?thrownSheet=smooth: spun up to 20.00 s, 8c804ce0047f624b
+new ?thrownSheet=smooth:   t 30.02 s 93c512e7ea515aef
+new ?thrownSheet=smooth:   t 40.02 s 08ef51a6a43b85ca
+new ?thrownSheet=smooth: pool: every second's hash, hashed: 84c24a126c61f56a; thrown lip ON
+new ?thrownSheet=smooth&lipShade=slab: pool big thrown ?thrownSheet=smooth&lipShade=slab: spun up to 20.00 s, 8c804ce0047f624b
+new ?thrownSheet=smooth&lipShade=slab:   t 30.02 s 93c512e7ea515aef
+new ?thrownSheet=smooth&lipShade=slab:   t 40.02 s 08ef51a6a43b85ca
+new ?thrownSheet=smooth&lipShade=slab: pool: every second's hash, hashed: 84c24a126c61f56a; thrown lip ON
+## --spot pool --waves thrown --swell small --until 40: the switch on, this branch
+new ?lipShade=slab: pool small thrown ?lipShade=slab: spun up to 20.00 s, 13b520c591c1f0f4
+new ?lipShade=slab:   t 30.02 s 49f8fa6f375455ce
+new ?lipShade=slab:   t 40.02 s 92c6928d8230418c
+new ?lipShade=slab: pool: every second's hash, hashed: 4c7d3e719db7d283; thrown lip ON
+new ?thrownSheet=smooth: pool small thrown ?thrownSheet=smooth: spun up to 20.00 s, 408dc1c27d1c1761
+new ?thrownSheet=smooth:   t 30.02 s 83c34db2817f5c04
+new ?thrownSheet=smooth:   t 40.02 s 90ad76bdb80b2a3f
+new ?thrownSheet=smooth: pool: every second's hash, hashed: 19477ab704633e4f; thrown lip ON
+new ?thrownSheet=smooth&lipShade=slab: pool small thrown ?thrownSheet=smooth&lipShade=slab: spun up to 20.00 s, 408dc1c27d1c1761
+new ?thrownSheet=smooth&lipShade=slab:   t 30.02 s 83c34db2817f5c04
+new ?thrownSheet=smooth&lipShade=slab:   t 40.02 s 90ad76bdb80b2a3f
+new ?thrownSheet=smooth&lipShade=slab: pool: every second's hash, hashed: 19477ab704633e4f; thrown lip ON
+# finished 01:34:38 UTC

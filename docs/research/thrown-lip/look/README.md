@@ -417,3 +417,163 @@ builder's unloaded figures (0.170 and 0.159 ms) stay the cost.
 
 **What this changes:** nothing in my summary above. The numbers hold and rule 1 passes, so round 1 could merge behind its
 switch, off by default, on his word. The fold bar is still missed, and the dark wedge is still the main visible defect.
+
+## The builder's wedge round (Claude Opus 5.5, high effort, 2026-12-03, about 00:40–01:40 UTC)
+
+*Brief: [BRIEF-wedge.md](BRIEF-wedge.md). Branch `claude/lip-wedge`, from `86f46270`. His words: "Yes, find the cause", then
+"continue with all the work dont wait for my feedback". Every film: the dev film tool in watch mode,
+`?inpage&record&spot=pool&size=big&waves=thrown`, the page's seed, Rich at Medium (`&graphics=medium`), CPU tier,
+1280×720. The films and sheets are in the main checkout's `recordings/lip-wedge/` (not committed).*
+
+### The cause
+
+**The thrown sheet is drawn as an almost opaque sheet of bottomless-water colour.** The dark navy wedge is the whole
+thrown sheet, seen from its front.
+
+- **The opacity** (`richLip.ts`, `richLipBody`, the line `diffuseColor.a = mix( max( 0.55, 1.0 - exp( -4.0 *
+  vLipThickness ) ), 0.97, vLipFoam )`). It lets e^{−4t} of the background through: 4 per metre, whatever the water. The
+  thrown sheet's water is 0.59 m thick at the median (0.26–1.32, round 1's table). So the sheet is 0.906 opaque at the
+  median, 0.647 at 0.26 m and 0.995 at 1.32 m. The pool's own water attenuates a beam by 0.39, 0.11 and 0.06 per metre
+  (650, 550, 450 nm; `beamAttenuation`, pool turbidity 0.05). Over 0.59 m it keeps 0.79, 0.94 and 0.96 of the light. A
+  real lip that thick is glass with a green bias (`docs/research/water-physics/lip-thickness-and-foam-2026-11-13.md`
+  §2). The `−4` came with the parcel lips at the other spots (G9); it does not read the spot's water.
+- **The colour** (`richLipBody`: `diffuseColor.rgb = waterDeepReflectance * waterBodyGain`). It is R∞ of bottomless
+  pool water, 0.0013 / 0.0101 / 0.070, times the body gain 4: (0.005, 0.041, 0.281). Lit by the sun and the sky, that
+  is deep navy.
+- **Nothing lights it from behind in these views.** The sky's light through the lip is added only where the view ray
+  points up (`lipSkyward = smoothstep( -0.1, 0.2, lipThrough.y )`). The raised and front cameras look down onto the
+  sheet, so it adds nothing. The sun's crest light needs the sun behind the lip. The sheet faces these cameras, so its
+  Fresnel reflection is about 2 %.
+- **The same wedge without round 1's switch.** With `?thrownSheet=smooth` off, the wedge is in the same place, with the
+  pleats' shading over it. So it is not round 1's doing.
+
+**What it is not** (each from the A/B stills, unless said):
+- **Not the winding or the normals.** Front faces drawn red and back faces blue: the whole wedge is red and uniform.
+  These cameras see the sheet's front, and every triangle in it is wound the same way.
+- **Not the underside.** The same still: no back face is in view.
+- **Not transparent self-overlap.** The diffuse light alone, drawn opaque, is already the same navy, so one layer is
+  that dark by itself. Where the curl lies over itself, the layers only stack the same colour.
+- **Not shadows** (code read). The sheet casts none (`castShadow` is false) and receives none: High's `surfaces`
+  shadows go only to the sea, the seabed and the far field (`main.ts`, `shadowSurfaces`).
+- **Not the water light (ruling 25e) or the land haze.** The specular-only and emissive-only stills are black where
+  the wedge is. The land haze adds nothing nearer than 25 m (`HAZE_NEAR`), and these cameras stand 7–15 m from the
+  lip. The water light's body gain would only scale the navy.
+- **Not the body colour as the sheet thickens.** The colour is the same at every thickness; the thickness sets only the
+  opacity.
+
+### The A/B stills
+
+All from the front camera (`side=0&shoreward=14&lift=2`) at 3 s, the same seed, cropped to the lip, one change each.
+The changes are a local patch, kept as [wedge-debug.patch](wedge-debug.patch) (`?lipDebug=…`; it applies to base
+`6170d49d`'s `LipSheetMesh.ts`; not part of the branch's code). Contact sheet: `recordings/lip-wedge/sheet-diag-front3.jpg`;
+crops in `recordings/lip-wedge/crops/`.
+
+| Still | Change | What it shows |
+|---|---|---|
+| `diag-off-base` | `?thrownSheet` off | The wedge, with the pleats' shading |
+| `diag-on-base` | `?thrownSheet=smooth`, as is | The wedge (round 1's `front3-on`, reproduced) |
+| `diag-face` | front faces red, back faces blue | All red: the sheet's front, one winding |
+| `diag-normal` | the world normal as a colour | Smooth, no flipped patches |
+| `diag-diffuse` | the diffuse light only, opaque | The same navy as the wedge |
+| `diag-spec` | the specular light only | Black: no sky reflected at this angle |
+| `diag-emis` | the emitted light only (sun and sky through) | Black: no light through |
+| `diag-body` | the body as a slab's own backscatter, R∞ (1 − e^{−2ct}), the opacity as is | Darker still: the opacity hides what is behind |
+| `diag-alpha` | the opacity as a slab's, 1 − e^{−ct}, the colour as is | The wedge is gone: the face behind shows through |
+| `diag-slab` | the fix | The wedge is gone |
+
+### The fix: `?lipShade=slab`
+
+Off by default; online rooms pin it off (`main.ts`, beside `thrownSheet`). Drawn only.
+- **The switch.** `lipShadeSwitch` (`LipSheetMesh.ts`) sets `SurfZoneConfig.lipShade`, read on the pool's Barrel and its
+  Thrown lip choice. `PhysicalMode` passes it to `LipSheetMesh.setShade`. The solver never reads it.
+- **What it draws.** Only the thrown sheet (`showTriangles`) changes material; the parcel lips at the other spots keep
+  theirs. In Rich it is `richLipSlabBody` (`richLip.ts`), on a second `MeshPhysicalMaterial`:
+  - the view ray crosses the sheet's thickness, lengthened by its refracted angle (at least 0.2), t, as the swept
+    barrel's sheet does (`sweptSheetBody`);
+  - the light behind comes through as e^{−ct} of the pool's own water and (1 − F)² through the two faces. That share is
+    the drawn background itself: the material blends ONE, ONE_MINUS_SRC_ALPHA with alpha = 1 − that share. So nothing
+    behind the sheet is modelled;
+  - the sheet's own light is added on top: its backscatter R∞ (1 − e^{−2ct}) lit as the body is (two-flux, as
+    `sweptSheetBody`), its Fresnel reflection of the sky (three's specular, as before) and the sun's crest light when the
+    sun is behind (as before);
+  - the sky sampled through the lip is dropped: the real background is there now;
+  - the fog and the land haze fade only the added light (their colour is scaled by alpha), because the background is
+    faded already.
+- **Classic** gets the same opacity on a second `ShaderMaterial` (`classicSlabFragment`): its own colours and Fresnel,
+  with alpha 1 − e^{−ct}(1 − F)².
+- **The numbers** for the pool's water (`lipSlabKept`, tested): alpha 0.128 face on at 0.59 m (it was 0.906), 0.080 at
+  0.26 m and 0.220 at 1.32 m; at 60° 0.205 at 0.59 m; at a grazing cosine of 0.1 it is 0.860, because the faces reflect.
+- **One approximation.** The share kept is one number for the three channels, weighted by luminance. A real 0.59 m lip
+  also takes more red (0.79 against 0.94 in green), a slight cyan tint, which this does not draw.
+- **Honest to a real lip.** It is the knowledge base's rule for the outer face: "sky reflection plus transmission"
+  (`lip-thickness-and-foam-2026-11-13.md` §3), and its numbers (§2). It adds no white and no colour of its own.
+
+**What he will see.** The navy wedge is gone in all three cameras and in Classic. The thrown sheet now reads as clear
+water: from the front it is faint, a glassy veil over the face, with the tube's own shading behind it. A real clear
+lip shows itself more than this one does, through refraction (the face behind bent by the curved sheet) and its torn,
+white edge. This switch draws neither: no refraction (a parallel slab bends nothing, but a curved lip does), and the
+torn edge is defect E, kept for the spray round.
+
+### The checks
+
+- **`tsc`:** clean for the app (`tsc -b`, exit 0) and the server (`tsc -p server/tsconfig.json --noEmit`, exit 0).
+- **The tests**, each part with one worker (`vitest run --maxWorkers=1 <paths>`), each run to completion on the final
+  code, exit 0:
+  - `src/scene`: 96 files, 805 tests passed (round 1's 800, plus 5 new in `LipSheetMesh.test.ts`);
+  - `src/game`: 41 files, 485 tests passed;
+  - `src/ui src/net src/audio src/devTools src/dev server scripts`: 64 files, 545 tests passed and 2 expected fails.
+  - **Not run: `src/wave` and `src/physics`.** This round changes no code there. `src/wave` gains one optional field on
+    `SurfZoneConfig`, a type and a comment that the solver never reads; `tsc` checks it, and the byte probe below shows
+    the sim unchanged. `src/wave` took about 1 h 50 min of running in round 1.
+  - The new tests: the switch's parsing; the thrown sheet keeps the look's own material when off and takes the slab only
+    when on, with the same triangles, and a parcels lip afterwards goes back to its own; the slab's blending; the slab
+    program changes only the body, the fog and the haze (every haze route); and `lipSlabKept` against the pool's water.
+  - **The switch-off program is the base's.** A one-off check (not committed) built the Rich lip's program from this
+    branch and from base `6170d49d`'s `LipSheetMesh.ts` and `richLip.ts`, for each haze route: the vertex and fragment
+    programs, the uniforms, the cache key, and the Classic material's shaders and blending are identical.
+- **The byte probe** ([runs/bytes-wedge.txt](runs/bytes-wedge.txt); `bytes-probe.ts` bundled from base `6170d49d`'s `src`
+  and from this branch; to 40 s; the 30 s and 40 s hashes and the hash of every second's hash):
+  - **The switch off, base against this branch:** all six pairs hash the same. Canyon `95ca223f8a7388cb`, the default
+    pool `05b08eae0bf4139d`, the Barrel at 1.8 m `30e04710469bc76d` and 1.5 m `70d77f001cc3bc26`, the Thrown lip choice
+    at 1.8 m `293bc508b7107f75` and 1.5 m `4c7d3e719db7d283`. These are the hashes in round 1's `runs/bytes.txt`.
+  - **The switch on:** the Thrown lip choice with `?lipShade=slab` hashes as without it, at both sizes
+    (`293bc508b7107f75`, `4c7d3e719db7d283`). With `?thrownSheet=smooth`, adding `?lipShade=slab` changes nothing either:
+    `84c24a126c61f56a` at 1.8 m and `19477ab704633e4f` at 1.5 m, both ways. The probe hashes the rows, the sheet the page
+    draws (and the rider meets) and the ledger, so the switch changes none of them.
+- **The cost.** Not measured in the browser. By the code: the same triangles and the same page build
+  (`showTriangles` is unchanged but for choosing the material). The Rich slab program drops one environment-map lookup
+  (the sky through the lip) and adds about a dozen arithmetic operations (three exponentials, a square root, a dot);
+  the Classic slab adds about as many. Turning the switch on compiles one more program the first time the sheet draws.
+
+### The films
+
+Each in its own folder under the main checkout's `recordings/lip-wedge/`, with `waves.mp4` (15 s) and stills at 0, 3, 6, 9,
+12 and 15 s: `raised-base`, `raised-slab` (`side=12&shoreward=8&lift=4`), `low-base`, `low-slab` (the defaults),
+`front-base`, `front-slab` (`side=0&shoreward=14&lift=2`), all with `?thrownSheet=smooth`, Rich at Medium; and the Classic
+pair `classic-raised-base`, `classic-raised-slab` (Medium with the Classic look set in the page's saved settings, removed
+afterwards). Contact sheets, without the fix on the left and with it on the right: `sheet-raised.jpg`, `sheet-low.jpg`,
+`sheet-front.jpg`, `sheet-classic-raised.jpg`; and the phase 1 stills, `sheet-diag-front3.jpg`. The phase 1 films
+(`diag-*`) are 4 s each.
+
+**My read of the sheets.** Raised: the navy blade at 0–15 s is gone; the curl behind it shows through, a little darker
+where the tube is. Front: the wedge at 0, 3, 9 and 15 s is gone; the lip is a faint glassy line. Low: the small navy
+flap at the tip at 0 s is gone. Classic: its dark teal blade at 3 s is gone.
+
+### For Vicente
+
+- I found the cause of the dark wedge. The thrown sheet was drawn almost solid (about 90 % opaque), in the colour of
+  very deep water.
+- A real lip of clear water this thick is almost like glass. You see the wave behind it.
+- I made a new switch: `?lipShade=slab`. With it, the sheet lets the wave behind it show through. The dark wedge is
+  gone.
+- The switch only changes the picture. The water and the hits on the rider are the same.
+- The lip now looks faint from the front. A real lip also bends the light and has a torn white edge. We do not draw
+  those yet.
+- To try it: the Thrown lip with `?lipShade=slab` (and `?thrownSheet=smooth` if you like).
+
+### Not done
+
+- Not merged; the merge is his word, after the coordinator's review.
+- No refraction and no red tint through the sheet (above).
+- The cost not measured in the browser (above).
+- `src/wave` and `src/physics` not run (above).
