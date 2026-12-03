@@ -1,0 +1,25 @@
+02:12:27 start s1 big variants='b2/hips=&boardFirst=hips@2,6;b2/feet=&boardFirst=feet@2,6;b2/pace=&boardFirst=pace@2,6;b1/hips=&boardFirst=hips@1,5;b1/feet=&boardFirst=feet@1,5;b1/pace=&boardFirst=pace@1,5;b2/braced=@2,6;b1/braced=@1,5' env='' pid 13935 (mine 1, surfer 3, machine 3)
+02:12:30 start s2 big variants='b2/hips=&boardFirst=hips@2,6;b2/feet=&boardFirst=feet@2,6;b2/pace=&boardFirst=pace@2,6;b1/hips=&boardFirst=hips@1,5;b1/feet=&boardFirst=feet@1,5;b1/pace=&boardFirst=pace@1,5' env='' pid 13956 (mine 2, surfer 4, machine 4)
+02:12:33 start s3 big variants='b2/hips=&boardFirst=hips@2,6;b2/feet=&boardFirst=feet@2,6;b2/pace=&boardFirst=pace@2,6;b1/hips=&boardFirst=hips@1,5;b1/feet=&boardFirst=feet@1,5;b1/pace=&boardFirst=pace@1,5' env='' pid 13961 (mine 3, surfer 5, machine 5)
+02:38:48 end b2/hips=&boardFirst=hips@2,6;b2/feet=&boardFirst=feet@2,6;b2/pace=&boardFirst=pace@2,6;b1/hips=&boardFirst=hips@1,5;b1/feet=&boardFirst=feet@1,5;b1/pace=&boardFirst=pace@1,5;b2/braced=@2,6;b1/braced=@1,5 s1 exit 0
+02:38:49 start s1 big variants='b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6' env='' pid 21926 (mine 3, surfer 5, machine 5)
+02:39:12 end b2/hips=&boardFirst=hips@2,6;b2/feet=&boardFirst=feet@2,6;b2/pace=&boardFirst=pace@2,6;b1/hips=&boardFirst=hips@1,5;b1/feet=&boardFirst=feet@1,5;b1/pace=&boardFirst=pace@1,5 s3 exit 0
+02:39:12 start s2 big variants='b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6' env='' pid 22028 (mine 3, surfer 5, machine 5)
+02:41:06 end b2/hips=&boardFirst=hips@2,6;b2/feet=&boardFirst=feet@2,6;b2/pace=&boardFirst=pace@2,6;b1/hips=&boardFirst=hips@1,5;b1/feet=&boardFirst=feet@1,5;b1/pace=&boardFirst=pace@1,5 s2 exit 0
+02:41:06 start s3 big variants='b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6' env='' pid 22526 (mine 3, surfer 5, machine 5)
+02:57:07 end b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6 s1 exit 0
+02:57:07 start s1 medium variants='m8/pace=&boardFirst=pace@1,8' env='' pid 27816 (mine 3, surfer 5, machine 5)
+03:00:11 end b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6 s2 exit 0
+03:00:11 start s2 medium variants='m8/pace=&boardFirst=pace@1,8' env='' pid 28538 (mine 3, surfer 5, machine 5)
+03:01:45 end b1/pace=&boardFirst=pace@1,5;b2/pace=&boardFirst=pace@2,6 s3 exit 0
+03:01:45 start s3 medium variants='m8/pace=&boardFirst=pace@1,8' env='' pid 28992 (mine 3, surfer 4, machine 4)
+03:07:31 end m8/pace=&boardFirst=pace@1,8 s1 exit 0
+03:07:31 start s1 big variants='b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5' env='' pid 30569 (mine 3, surfer 4, machine 4)
+03:10:35 end m8/pace=&boardFirst=pace@1,8 s2 exit 0
+03:10:35 start s2 big variants='b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5' env='' pid 31462 (mine 3, surfer 4, machine 4)
+03:11:59 end m8/pace=&boardFirst=pace@1,8 s3 exit 0
+03:11:59 start s3 big variants='b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5' env='' pid 31901 (mine 3, surfer 4, machine 4)
+03:29:23 end b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5 s1 exit 0
+03:36:43 end b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5 s3 exit 0
+03:37:13 end b2/dry-hips=&deckHollow=dry&boardFirst=hips@2,6;b2/dry-feet=&deckHollow=dry&boardFirst=feet@2,6;b2/dry-pace=&deckHollow=dry&boardFirst=pace@2,6;b1/dry-hips=&deckHollow=dry&boardFirst=hips@1,5;b1/dry-feet=&deckHollow=dry&boardFirst=feet@1,5;b1/dry-pace=&deckHollow=dry&boardFirst=pace@1,5 s2 exit 0
+03:37:23 all done

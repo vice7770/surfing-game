@@ -1,0 +1,15 @@
+== b1: boardFirst=pace against 3.8l braced, every f o w b row, every script
+s1: rows 42010, equal 42010, missing in the reference 0, rows with bf.n != 0: 0
+s2: rows 46372, equal 46372, missing in the reference 0, rows with bf.n != 0: 0
+s3: rows 53174, equal 53174, missing in the reference 0, rows with bf.n != 0: 0
+all: rows 141556, equal 141556, missing 0, fired rows 0
+== b2: boardFirst=pace against 3.8l braced, every f o w b row, every script
+s1: rows 40328, equal 40328, missing in the reference 0, rows with bf.n != 0: 0
+s2: rows 46447, equal 46447, missing in the reference 0, rows with bf.n != 0: 0
+s3: rows 51803, equal 51803, missing in the reference 0, rows with bf.n != 0: 0
+all: rows 138578, equal 138578, missing 0, fired rows 0
+== m8: boardFirst=pace against 3.8l braced
+s1: rows 2559, equal 2559, missing in the reference 0, rows with bf.n != 0: 0
+s2: rows 5310, equal 5310, missing in the reference 0, rows with bf.n != 0: 0
+s3: rows 4436, equal 4436, missing in the reference 0, rows with bf.n != 0: 0
+all: rows 12305, equal 12305, missing 0, fired rows 0

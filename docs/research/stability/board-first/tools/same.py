@@ -4,7 +4,7 @@ usage: [SEEDS=1,2,3] [GROUP=big] python3 -I same.py <run variant dir> <reference
        [--map rev:left]
 
 Every f, o, w, b and r row of the run (r only where the reference has r rows) is matched to the reference's row of the same
-kind, script, wave and tS and compared on every field but `bf` (the board-first read-out, absent on a rider without the
+kind, script, wave and tS and compared on every field but the `o` row's `bf` (the board-first read-out, absent on a rider without the
 switch). `--prefix`: only reversal rides (`:rev`, `:revR`), only rows up to and including t_rev (the last frame with the
 first stick), against the reference's same script (C2). `--scripts`: only these scripts. `--map rev:left`: a run's
 `<stance>:rev` against the reference's `<stance>:left` (and `:revR` against `:right`), for the prefix against 3.8l.
@@ -92,8 +92,8 @@ for seed in SEEDS:
         if other is None:
             miss += 1
             continue
-        a = {x: v for x, v in d.items() if x not in IGNORE and x != 'script'}
-        b = {x: v for x, v in other.items() if x not in IGNORE and x != 'script'}
+        a = {x: v for x, v in d.items() if not (k == 'o' and x in IGNORE) and x != 'script'}
+        b = {x: v for x, v in other.items() if not (k == 'o' and x in IGNORE) and x != 'script'}
         if a == b:
             eq += 1
         elif len(firsts) < 5:

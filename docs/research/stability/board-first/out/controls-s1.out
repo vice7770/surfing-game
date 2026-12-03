@@ -1,0 +1,28 @@
+== C1 b1 (switch off, seed 1, every f o w b r row against 3.8o)
+all: rows 36964, equal 36964, missing 0, fired rows 0
+== C1 b2 (switch off, seed 1, every f o w b r row against 3.8o)
+all: rows 32092, equal 32092, missing 0, fired rows 0
+== C2 prefix b1/hips (reversal rides to t_rev)
+all: rows 14460, equal 14460, missing 0, fired rows 2084
+== C2 whole compress:left b1/hips
+all: rows 5239, equal 5239, missing 0, fired rows 0
+== C2 prefix b1/feet (reversal rides to t_rev)
+all: rows 14460, equal 14460, missing 0, fired rows 658
+== C2 whole compress:left b1/feet
+all: rows 5239, equal 5239, missing 0, fired rows 0
+== C2 prefix b1/pace (reversal rides to t_rev)
+all: rows 14460, equal 14460, missing 0, fired rows 393
+== C2 whole compress:left b1/pace
+all: rows 5239, equal 5239, missing 0, fired rows 0
+== C2 prefix b2/hips (reversal rides to t_rev)
+all: rows 11730, equal 11730, missing 0, fired rows 506
+== C2 whole compress:left b2/hips
+all: rows 4641, equal 4641, missing 0, fired rows 0
+== C2 prefix b2/feet (reversal rides to t_rev)
+all: rows 11730, equal 11730, missing 0, fired rows 307
+== C2 whole compress:left b2/feet
+all: rows 4641, equal 4641, missing 0, fired rows 0
+== C2 prefix b2/pace (reversal rides to t_rev)
+all: rows 11730, equal 11730, missing 0, fired rows 330
+== C2 whole compress:left b2/pace
+all: rows 4641, equal 4641, missing 0, fired rows 0

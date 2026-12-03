@@ -10,7 +10,7 @@ stood (`:rev`, `:revR`; the report's own labels, `ride.py`):
   standing frame: `old` (the old turn's inside, the new turn's outside) or `new`;
 - the events and headings (3.8o's `reverse.per_ride`), paired arm − braced on the rides both have: median [quartiles] (n;
   up, down);
-- the window (`bf`): rides whose window opened, its ticks, the feet's ticks, how it shut; the hips' command toward the
+- the window (the `o` row's `bf`, read as `o.bf`): rides whose window opened, its ticks, the feet's ticks, how it shut; the hips' command toward the
   board's new yaw (−kSent[1] × s_new, N·m), the share of frames at its limit (within 0.5 N·m of kLimT), the ankle's
   command (kSent[0] × s_new, rad), over windows A [0, 0.1), B [0.1, 0.25), C [0.25, 0.5) s, median over rides;
 - the lines (§5): 1 the heading at +1.0 s paired median > 0; 2 the most old-way gain paired median > 0 (less old way);
@@ -67,7 +67,7 @@ def window(ride, d):
     if t_rev is None:
         return out
     for f in R.ordered(ride):
-        bf = f.get('bf')
+        bf = f.get('o.bf')
         if not isinstance(bf, dict) or f['tS'] < t_rev - 1e-9:
             continue
         if bf.get('on'):

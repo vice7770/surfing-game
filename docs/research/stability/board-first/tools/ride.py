@@ -26,7 +26,8 @@ TWIN_LINE = 3.6
 FROTH_LINE = -0.1
 KINDS = ('f', 'o', 'w', 'b', 'r')
 RENAME = {('w', 'twA'): 'w.twA', ('w', 'twAct'): 'w.twAct', ('w', 'sw'): 'w.sw', ('w', 'yd'): 'w.yd', ('w', 'kn'): 'w.kn',
-          ('w', 'aRest'): 'w.aRest', ('r', 'st'): 'r.st', ('b', 'at'): 'b.at', ('o', 'yRails'): 'o.yRails'}
+          ('w', 'aRest'): 'w.aRest', ('r', 'st'): 'r.st', ('b', 'at'): 'b.at', ('o', 'yRails'): 'o.yRails',
+          ('o', 'bf'): 'o.bf'}  # 3.8p: the o row's board-first read-out (a `bf` vector exists in another row)
 SKIP = {'kind', 'script', 'wave', 'tS'}
 
 

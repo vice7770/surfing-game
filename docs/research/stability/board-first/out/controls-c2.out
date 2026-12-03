@@ -1,0 +1,48 @@
+== C2 all seeds prefix b1/hips
+all: rows 50530, equal 50530, missing 0, fired rows 9006
+== C2 all seeds compress:left b1/hips
+all: rows 18735, equal 18735, missing 0, fired rows 0
+== C2 dry prefix b1/dry-hips
+all: rows 51130, equal 51130, missing 0, fired rows 8562
+== C2 dry compress:left b1/dry-hips
+all: rows 19499, equal 19499, missing 0, fired rows 0
+== C2 all seeds prefix b1/feet
+all: rows 50530, equal 50530, missing 0, fired rows 4336
+== C2 all seeds compress:left b1/feet
+all: rows 18735, equal 18735, missing 0, fired rows 0
+== C2 dry prefix b1/dry-feet
+all: rows 51130, equal 51130, missing 0, fired rows 4195
+== C2 dry compress:left b1/dry-feet
+all: rows 19499, equal 19499, missing 0, fired rows 0
+== C2 all seeds prefix b1/pace
+all: rows 50530, equal 50530, missing 0, fired rows 3558
+== C2 all seeds compress:left b1/pace
+all: rows 18735, equal 18735, missing 0, fired rows 0
+== C2 dry prefix b1/dry-pace
+all: rows 51130, equal 51130, missing 0, fired rows 3857
+== C2 dry compress:left b1/dry-pace
+all: rows 19499, equal 19499, missing 0, fired rows 0
+== C2 all seeds prefix b2/hips
+all: rows 43290, equal 43290, missing 0, fired rows 3503
+== C2 all seeds compress:left b2/hips
+all: rows 16657, equal 16657, missing 0, fired rows 0
+== C2 dry prefix b2/dry-hips
+all: rows 44190, equal 44190, missing 0, fired rows 3670
+== C2 dry compress:left b2/dry-hips
+all: rows 17491, equal 17491, missing 0, fired rows 0
+== C2 all seeds prefix b2/feet
+all: rows 43290, equal 43290, missing 0, fired rows 1623
+== C2 all seeds compress:left b2/feet
+all: rows 16657, equal 16657, missing 0, fired rows 0
+== C2 dry prefix b2/dry-feet
+all: rows 44190, equal 44190, missing 0, fired rows 1534
+== C2 dry compress:left b2/dry-feet
+all: rows 17491, equal 17491, missing 0, fired rows 0
+== C2 all seeds prefix b2/pace
+all: rows 43290, equal 43290, missing 0, fired rows 1628
+== C2 all seeds compress:left b2/pace
+all: rows 16657, equal 16657, missing 0, fired rows 0
+== C2 dry prefix b2/dry-pace
+all: rows 44190, equal 44190, missing 0, fired rows 1382
+== C2 dry compress:left b2/dry-pace
+all: rows 17491, equal 17491, missing 0, fired rows 0

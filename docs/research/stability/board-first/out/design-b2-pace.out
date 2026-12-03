@@ -1,0 +1,63 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38p/runs/b2/pace against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38o/runs/b2/braced (TURN_FOR 2.0, seeds (1, 2, 3)): stood 108 / 108
+
+## tall (36 rides stood in both)
+  falls: braced balance 9 / 10 / 2 (within the hold 21), other 14, lasting 1
+         arm    balance 9 / 13 / 0 (within the hold 22), other 14, lasting 0
+  balance falls from t_rev by side (braced): old side 10, new side 2
+  balance falls from t_rev by side (arm): old side 12, new side 1
+  lasting rides lost: 1 ['big:s2:w15:none:revR']; gained: 0
+  yaw rate 0       braced   +0.65 (7)  arm   +0.13 (10)  paired -0.48 [-0.62, +0.00] (7; 1 up, 5 down)
+  yaw rate 20      braced   +0.93 (7)  arm   +0.13 (3)  paired +0.00 (3; 1 up, 1 down)
+  bank 0           braced   +0.88 (4)  arm   +0.15 (1)  paired -0.93 (1; 0 up, 1 down)
+  rail 0           braced   +0.40 (5)  arm   +0.05 (2)  paired +0.00 (2; 0 up, 0 down)
+  H0.25            braced  -19.32 (13)  arm   -0.83 (4)  paired -1.09 [-2.13, +11.46] (4; 1 up, 3 down)
+  H0.5             braced  -29.03 (8)  arm   -4.14 (2)  paired +0.87 (1; 1 up, 0 down)
+  H1.0             braced  -36.66 (6)  arm   +0.21 (1)  paired +51.16 (1; 1 up, 0 down)
+  H old extra      braced  -26.96 (15)  arm   -6.72 (15)  paired +25.90 [+13.08, +42.70] (15; 14 up, 1 down)
+  rail old extra   braced  -14.24 (15)  arm   -0.02 (15)  paired +11.31 [+2.42, +17.45] (15; 14 up, 1 down)
+  window: opened on 15 of 36; ticks median 9; feet ticks median 9; pace ticks median 10; shut by {None: 11, 1: 4} (1 yaw, 2 cap, 3 stick, 4 Snap, 5 down, None not seen)
+  commands (braced): A: hips +6.2 N·m, at limit 0.00, ankle -0.216 rad (n 13); B: hips +24.9 N·m, at limit 0.00, ankle -0.103 rad (n 10); C: hips +26.4 N·m, at limit 0.00, ankle -0.001 rad (n 6)
+  commands (arm): A: hips +69.6 N·m, at limit 0.46, ankle +0.025 rad (n 4); B: hips +59.0 N·m, at limit 0.44, ankle -0.012 rad (n 2); C: hips -0.0 N·m, at limit 0.00, ankle -0.210 rad (n 2)
+  LINES: 1 heading +1.0 met (+51.16, n 1); 2 old-way gain met (+25.90); 3 balance falls missed (22 vs 21); 4 lasting missed (1 lost) -> fails
+
+## Compress (36 rides stood in both)
+  falls: braced balance 9 / 7 / 3 (within the hold 19), other 14, lasting 3
+         arm    balance 9 / 13 / 0 (within the hold 22), other 14, lasting 0
+  balance falls from t_rev by side (braced): old side 7, new side 3
+  balance falls from t_rev by side (arm): old side 12, new side 1
+  lasting rides lost: 3 ['big:s2:w15:compress:rev', 'big:s2:w15:compress:revR', 'big:s3:w9:compress:rev']; gained: 0
+  yaw rate 0       braced   +0.58 (14)  arm   +0.09 (14)  paired -0.42 [-0.45, +0.00] (13; 0 up, 8 down)
+  yaw rate 20      braced   +0.67 (13)  arm   +0.12 (10)  paired -0.40 [-0.47, +0.00] (9; 0 up, 5 down)
+  bank 0           braced   +0.76 (10)  arm   +0.55 (2)  paired -0.15 (2; 0 up, 2 down)
+  rail 0           braced   +0.72 (10)  arm   +0.39 (2)  paired -0.10 (2; 0 up, 2 down)
+  H0.25            braced  -16.55 (14)  arm   -5.63 (8)  paired +2.43 [-1.29, +15.42] (8; 4 up, 4 down)
+  H0.5             braced  -31.69 (13)  arm  -24.76 (6)  paired -1.84 [-3.11, -0.18] (6; 1 up, 5 down)
+  H1.0             braced  -20.51 (11)  arm   +3.31 (2)  paired +3.16 (2; 1 up, 1 down)
+  H old extra      braced  -33.16 (16)  arm   -7.77 (16)  paired +5.72 [-1.53, +36.97] (16; 9 up, 5 down)
+  rail old extra   braced   -4.25 (16)  arm   -5.05 (16)  paired +0.04 [-0.82, +3.80] (16; 8 up, 7 down)
+  window: opened on 16 of 36; ticks median 11.0; feet ticks median 11.0; pace ticks median 14.5; shut by {1: 11, None: 5} (1 yaw, 2 cap, 3 stick, 4 Snap, 5 down, None not seen)
+  commands (braced): A: hips +17.4 N·m, at limit 0.00, ankle -0.076 rad (n 14); B: hips +18.7 N·m, at limit 0.00, ankle -0.059 rad (n 13); C: hips +31.3 N·m, at limit 0.00, ankle +0.005 rad (n 13)
+  commands (arm): A: hips +80.0 N·m, at limit 0.83, ankle +0.167 rad (n 7); B: hips +19.5 N·m, at limit 0.11, ankle -0.077 rad (n 6); C: hips +12.9 N·m, at limit 0.07, ankle -0.090 rad (n 5)
+  LINES: 1 heading +1.0 met (+3.16, n 2); 2 old-way gain met (+5.72); 3 balance falls missed (22 vs 19); 4 lasting missed (3 lost) -> fails
+  Compress left first: H1.0 paired -2.75 (1; 0 up, 1 down)
+  Compress right first: H1.0 paired +9.07 (1; 1 up, 0 down)
+
+## Crouch (36 rides stood in both)
+  falls: braced balance 8 / 11 / 0 (within the hold 19), other 14, lasting 3
+         arm    balance 8 / 12 / 1 (within the hold 21), other 14, lasting 1
+  balance falls from t_rev by side (braced): old side 9, new side 2
+  balance falls from t_rev by side (arm): old side 12, new side 1
+  lasting rides lost: 2 ['big:s2:w15:crouch:rev', 'big:s2:w15:crouch:revR']; gained: 0
+  yaw rate 0       braced   +0.42 (15)  arm   +0.10 (15)  paired -0.17 [-0.52, +0.00] (15; 0 up, 10 down)
+  yaw rate 20      braced   +0.55 (15)  arm   +0.13 (12)  paired -0.38 [-0.75, +0.00] (12; 0 up, 8 down)
+  bank 0           braced   +0.65 (7)  arm   +0.40 (3)  paired -0.02 (3; 0 up, 2 down)
+  rail 0           braced   +0.70 (7)  arm   +0.00 (3)  paired +0.00 (3; 0 up, 1 down)
+  H0.25            braced  -13.60 (12)  arm   -4.46 (13)  paired +3.20 [+2.18, +11.20] (12; 10 up, 2 down)
+  H0.5             braced  -16.18 (12)  arm   -9.27 (6)  paired -0.44 [-0.45, -0.29] (5; 1 up, 4 down)
+  H1.0             braced  -10.58 (10)  arm   -2.59 (5)  paired +1.53 [+0.42, +2.94] (4; 3 up, 1 down)
+  H old extra      braced  -10.55 (17)  arm   -6.50 (17)  paired +2.53 [+0.00, +11.65] (17; 11 up, 3 down)
+  rail old extra   braced   -1.66 (17)  arm   -9.39 (17)  paired -4.03 [-7.36, +0.00] (17; 4 up, 10 down)
+  window: opened on 17 of 36; ticks median 10; feet ticks median 10; pace ticks median 21; shut by {1: 12, None: 3, 2: 2} (1 yaw, 2 cap, 3 stick, 4 Snap, 5 down, None not seen)
+  commands (braced): A: hips +29.8 N·m, at limit 0.00, ankle -0.017 rad (n 12); B: hips +34.2 N·m, at limit 0.00, ankle +0.017 rad (n 12); C: hips +20.6 N·m, at limit 0.00, ankle +0.006 rad (n 12)
+  commands (arm): A: hips +81.5 N·m, at limit 0.83, ankle +0.179 rad (n 10); B: hips +56.8 N·m, at limit 0.78, ankle +0.139 rad (n 7); C: hips +10.9 N·m, at limit 0.10, ankle -0.037 rad (n 6)
+  LINES: 1 heading +1.0 met (+1.53, n 4); 2 old-way gain met (+2.53); 3 balance falls missed (21 vs 19); 4 lasting missed (2 lost) -> fails
