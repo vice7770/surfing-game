@@ -228,6 +228,14 @@ export interface PhysicalSurfWaterOptions {
    */
   surfaceMotion?: 'old';
   /**
+   * 'kinematic' (3.9g, the `?flowW=kinematic` dev switch, opt-in; knowledge base 94b19159): the water's upward flow from
+   * continuity with the depth-mean current `u`, w(z) = −u·∇h at the bed and ∂η/∂t + u·∇η at the surface (the kinematic
+   * conditions; ∇h the still depth's, here u·∇bed), the surface's share by the regime's own vertical weight (linear in
+   * shallow and bore water) and the bed's by the rest. Absent: ∂η/∂t × that weight alone, as before (too large by |u|·|∇η|
+   * on a front face, where u runs shoreward and η falls shoreward).
+   */
+  flowW?: 'kinematic';
+  /**
    * 'old': the plain surface's heights read as before pool-barrel-perf (2026-11-06; the `?plainHeight=old` dev switch): each
    * sample gathers its 16 nodes again and weighs them through `catmullRomWeights`' arrays. By default a sample inside a
    * cache scope whose stencil is the last one's keeps its nodes, and the weights are computed inline: the same bits.
@@ -539,6 +547,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         aeration: simulation.aeration, materialAt: simulation.spot.materialAt ? (x, z) => simulation.spot.materialAt!(x, z) : undefined,
         ...(roller ? { roller } : {}),
         ...(simulation.config.surfaceMotion ? { surfaceMotion: simulation.config.surfaceMotion } : {}),
+        ...(simulation.config.flowW ? { flowW: simulation.config.flowW } : {}),
         ...(simulation.config.plainHeight ? { plainHeight: simulation.config.plainHeight } : {}),
         ...(simulation.config.froth ? { froth: simulation.config.froth } : {}),
       });
@@ -562,6 +571,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.wallFlow && simulation.tubeFace.seam && simulation.tubeFace.dug ? { sweptDug: true } : {}),
       ...(roller && felt ? { roller } : {}),
       ...(simulation.config.surfaceMotion ? { surfaceMotion: simulation.config.surfaceMotion } : {}),
+      ...(simulation.config.flowW ? { flowW: simulation.config.flowW } : {}),
       ...(simulation.config.plainHeight ? { plainHeight: simulation.config.plainHeight } : {}),
       ...(simulation.config.froth ? { froth: simulation.config.froth } : {}),
     });
@@ -708,7 +718,17 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     }
     out.flowX = u * horizontal;
     out.flowZ = w * horizontal;
-    out.flowY = rise * vertical;
+    if (this.options.flowW === 'kinematic') {
+      // 3.9g: continuity with a depth-uniform u gives w = −u·∇h − (z + h)∇·u, linear in depth: at the bed u·∇bed, at the
+      // surface ∂η/∂t + u·∇η (∂η/∂t = −∇·(D u) = −D∇·u − u·∇D, D = η − bed). Each end weighed as the regime weighs height.
+      const bedX = this.gradient(bed, x, z, 'x');
+      const bedZ = this.gradient(bed, x, z, 'z');
+      const etaX = this.gradient(h, x, z, 'x') + bedX;
+      const etaZ = this.gradient(h, x, z, 'z') + bedZ;
+      const atSurface = rise + u * etaX + w * etaZ;
+      const atBed = u * bedX + w * bedZ;
+      out.flowY = atSurface * vertical + atBed * (1 - vertical);
+    } else out.flowY = rise * vertical;
     if (roller && roller.lensAt(x, z, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);

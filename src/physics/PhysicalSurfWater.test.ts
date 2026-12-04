@@ -338,6 +338,70 @@ describe('PhysicalSurfWater', () => {
     expect(water.sampleAt(0.1, solver.bed[0], 0.3, out).flowY).toBeCloseTo(0, 9);
   });
 
+  // 3.9g (`flowW: 'kinematic'`, knowledge base 94b19159): the upward flow from both kinematic conditions, ∂η/∂t + u·∇η at
+  // the surface and u·∇bed at the bed; without it ∂η/∂t alone, as before.
+  describe('the kinematic upward flow (`flowW: \'kinematic\'`)', () => {
+    /** A 3 m channel whose bed and depth vary along x, the current `u` uniform, in both the default and the kinematic water. */
+    function sloped(depthAt: (x: number) => number, u: number) {
+      const solver = new ShallowWaterSolver({ nx: 20, xMin: -10, dx: 1, zEdges: uniformEdges(-10, 10, 20), xBoundary: 'open' }, () => 3);
+      for (let iz = 0; iz < solver.nz; iz += 1) {
+        for (let ix = 0; ix < solver.nx; ix += 1) {
+          const i = iz * solver.nx + ix;
+          solver.h[i] = depthAt(solver.xCenters[ix]);
+          solver.qx[i] = solver.h[i] * u;
+        }
+      }
+      return {
+        solver,
+        today: new PhysicalSurfWater(solver, { peakPeriod: 10 }),
+        kinematic: new PhysicalSurfWater(solver, { peakPeriod: 10, flowW: 'kinematic' }),
+      };
+    }
+    const flowY = (water: PhysicalSurfWater, y: number) => water.sampleAt(0.1, y, 0.3, createWaterSample()).flowY;
+
+    it('is zero in still water either way', () => {
+      const { solver, today, kinematic } = sloped(() => 3, 0);
+      for (const y of [-3, -1.5, 0, 2]) {
+        expect(flowY(today, y)).toBe(0);
+        expect(flowY(kinematic, y)).toBe(0);
+      }
+      expect(solver.bed[0]).toBe(-3);
+    });
+
+    it('carries a uniform current over a sloping surface on a flat bed without lifting it (today lifts it by −u·∇η)', () => {
+      // Flat bed at −3, the surface rising 0.1 m per metre along +x, u = 1 m/s: ∂η/∂t = −∂(hu)/∂x = −0.1, u·∇η = +0.1.
+      const { solver, today, kinematic } = sloped((x) => 3 + 0.1 * x, 1);
+      for (let i = 0; i < solver.h.length; i += 1) solver.bed[i] = -3;
+      const surface = today.sampleAt(0.1, 5, 0.3, createWaterSample()).surfaceY;
+      expect(flowY(today, surface)).toBeCloseTo(-0.1, 9);
+      for (const y of [-3, -2, surface - 0.5, surface, surface + 1]) expect(flowY(kinematic, y)).toBeCloseTo(0, 9);
+    });
+
+    it('follows a sloping bed: a uniform current up a 1 in 10 bed under a level surface rises 0.1 m/s at every height', () => {
+      // The bed rising 0.1 m per metre along +x under a level surface at 0, u = 1 m/s: ∂η/∂t = −∂(hu)/∂x = +0.1 and
+      // u·∇η = 0 at the surface; u·∇bed = +0.1 at the bed. Today 0 at the bed and +0.1 only at the surface.
+      const { solver, today, kinematic } = sloped((x) => 3 - 0.1 * x, 1);
+      for (let iz = 0; iz < solver.nz; iz += 1) {
+        for (let ix = 0; ix < solver.nx; ix += 1) solver.bed[iz * solver.nx + ix] = -3 + 0.1 * solver.xCenters[ix];
+      }
+      const bottom = -3 + 0.1 * 0.1;
+      expect(flowY(today, bottom)).toBeCloseTo(0, 9);
+      expect(flowY(today, 0)).toBeCloseTo(0.1, 9);
+      for (const y of [bottom, bottom + 1, bottom + 2, 0]) expect(flowY(kinematic, y)).toBeCloseTo(0.1, 9);
+    });
+
+    it('leaves today\'s water exactly as it was without the option', () => {
+      const { solver, today } = sloped((x) => 3 + 0.05 * x + 0.02 * Math.sin(x), 1.3);
+      const twin = new PhysicalSurfWater(solver, { peakPeriod: 10, flowW: undefined });
+      for (const [x, y, z] of [[0.1, -1, 0.3], [-4.2, 0.1, 2.5], [6.7, -2.5, -3.1]]) {
+        const a = today.sampleAt(x, y, z, createWaterSample());
+        const b = twin.sampleAt(x, y, z, createWaterSample());
+        expect(Object.is(a.flowY, b.flowY)).toBe(true);
+        expect(a.flowY).not.toBe(0);
+      }
+    });
+  });
+
   // popup-moving-face (2026-10-29): the bodies integrate over the step that brought the water to its state, so a moving
   // face must be sampled where it was at each substep's time, not held at the step's end through it.
   it('moves its surface back through the step at its rise rate, to where the step found it, unless held (`surfaceMotion: \'old\'`)', () => {

@@ -28,6 +28,8 @@
  *      pressure load N and centre m from the tail, buoyancy N, wetted area m², wetted length m, pressure-weighted local attack
  *      deg), `pit` the board's pitch to the horizontal (deg, nose up +), `rol` its roll (deg, the board's +x up +), `bf`, `bu` its forward and up axes (world, unit),
  *      `st`, `tr`, `sc` the stick, trim and stance sent.
+ *      3.9g: with `?flowW=kinematic` in the sea's address, also `w0y`, the upward flow today's water (the switch off) gives
+ *      at the same point and sample time, from a twin `PhysicalSurfWater` over the same simulation; absent otherwise.
  *  (4) **A read-only `sx` row per rider at the end:** `today` (the take-off window first open: the game's `inTakeOffWindow`
  *    or the pop-up cue), `arr` (the crest first within 0.5 m), `cue`, `pop`, `stand`, `fell`, all s since placed.
  *
@@ -923,7 +925,14 @@ function meanCurrent(phys: Any, x: number, z: number): [number, number] | null {
   phys.weights.set(keepWeights);
   return [u, w];
 }
+/** 3.9g: today's water (`flowW` off) over the same simulation, when the sea's address has `?flowW=kinematic`. */
+let twinWater: PhysicalSurfWater | undefined;
+const twinSample = createWaterSample();
 const sAxis = new Vector3();
+function twinFlowY(phys: Any, p: Vector3): number {
+  twinWater!.setSampleTime(phys.sampleTime);
+  return twinWater!.sampleAt(p.x, p.y, p.z, twinSample).flowY;
+}
 function speedRow(session: RideSession, water: SurfWater, phys: Any, frame: WaveFrame | undefined, t: number, standAt: number | undefined, input: Record<string, unknown>): Record<string, unknown> {
   const rd = session.rider as Any;
   const board = session.board as Any;
@@ -953,6 +962,7 @@ function speedRow(session: RideSession, water: SurfWater, phys: Any, frame: Wave
     t: r(t), tS: standAt === undefined ? null : r(t - standAt), ph: session.phase, at: rd.attached ? 1 : 0,
     vb: v3(v, 4), vr: v3(rd.velocity, 4), mb: r(board.mass, 3), mr: r(rd.mass, 3),
     w: [r(w[0], 4), r(w[1], 4), r(w[2], 4)], ub: [r(ub[0], 4), r(ub[1], 4)], rg: out ? 'out' : smp.regime, hdg: r(hdg, 5),
+    ...(twinWater ? { w0y: out ? 0 : r(twinFlowY(phys, p), 4) } : {}),
     vG: r(Math.hypot(v.x, v.z), 4), vW: r(Math.hypot(v.x - w[0], v.z - w[2]), 4),
     vH: r((v.x - w[0]) * Math.sin(hdg) + (v.z - w[2]) * Math.cos(hdg), 4), vU: r(Math.hypot(v.x - ub[0], v.z - ub[1]), 4),
     sl: [r(smp.slopeX, 5), r(smp.slopeZ, 5)], sy: r(smp.surfaceY - p.y, 4), brk: r(smp.breaking, 3),
@@ -1042,6 +1052,11 @@ function organicMode(): void {
   const wall = Date.now();
   const sim = new SurfZoneSimulation(config);
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
+  if ((config as Record<string, unknown>).flowW) {
+    const today = Object.create(sim) as SurfZoneSimulation;
+    Object.defineProperty(today, 'config', { value: { ...sim.config, flowW: undefined } });
+    twinWater = PhysicalSurfWater.forSimulation(today, undefined, 1);
+  }
   const water: SurfWater = {
     sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
     addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset),

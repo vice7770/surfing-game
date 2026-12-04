@@ -126,6 +126,12 @@ export interface SurfZoneConfig {
    */
   surfaceMotion?: 'old';
   /**
+   * 'kinematic': the water's upward flow from both kinematic conditions, ∂η/∂t + u·∇η at the surface and −u·∇h at the bed
+   * (3.9g; `PhysicalSurfWaterOptions.flowW`); by default ∂η/∂t alone. The `?flowW=kinematic` dev switch, opt-in, for
+   * A/Bs. Every spot's bodies; online rooms run the default.
+   */
+  flowW?: 'kinematic';
+  /**
    * 'old': the plain surface's heights read as before pool-barrel-perf (2026-11-06; `PhysicalSurfWaterOptions.plainHeight`):
    * every sample gathers its 16 render nodes again and weighs them through arrays. By default a sample in a cache scope
    * (the swept contact's build, the bodies' step) that needs the last sample's nodes keeps them: the same bits, faster.

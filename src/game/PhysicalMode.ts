@@ -522,6 +522,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...strokeSwitch(),
     // `?surfaceMotion=old`: the sea's surface held still through the bodies' step, as before popup-moving-face, for A/Bs.
     ...surfaceMotionSwitch(),
+    // `?flowW=kinematic` (3.9g): the water's upward flow with u·∇η at the surface and −u·∇h at the bed, opt-in, for A/Bs.
+    ...flowWSwitch(),
     // `?plainHeight=old`: the water's heights gathered for every sample, as before pool-barrel-perf (the same bits, slower).
     ...plainHeightSwitch(),
     // `?waterLight=on|off`: the water light (ruling 25e) at any spot, or off in the 2 m pool; drawn only (`waterLightOn`).
@@ -1005,6 +1007,15 @@ export function contactRowsSwitch(search?: string): { contactRows?: 'old' } {
  */
 export function surfaceMotionSwitch(search?: string): { surfaceMotion?: 'old' } {
   return devParam('surfaceMotion', search)?.trim().toLowerCase() === 'old' ? { surfaceMotion: 'old' } : {};
+}
+
+/**
+ * The `?flowW=kinematic` dev switch (`SurfZoneConfig.flowW`, 3.9g, the water-physics advisor's finding 94b19159): every
+ * spot's boards and riders feel the water's upward flow from both kinematic conditions, ∂η/∂t + u·∇η at the surface and
+ * −u·∇h at the bed, linear between in shallow water, in place of ∂η/∂t alone. Opt-in; 'kinematic', else nothing.
+ */
+export function flowWSwitch(search?: string): { flowW?: 'kinematic' } {
+  return devParam('flowW', search)?.trim().toLowerCase() === 'kinematic' ? { flowW: 'kinematic' } : {};
 }
 
 /**
