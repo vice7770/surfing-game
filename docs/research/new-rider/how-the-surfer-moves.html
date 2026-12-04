@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 53, 2026-12-03: 3.9a (the speed: the screen's km/h is the speed
+     Function lines are from claude/turn-entry a1f22e33. Version 54, 2026-12-04: 3.9b (the stance forward, ?stanceFwd: more lean,
+     more turn and more speed on Medium waves while steering, but the board keeps its rail after the release and he goes over;
+     nothing passes; the exit is what every faster turn fails on); version 53, 2026-12-03: 3.9a (the speed: the screen's km/h is the speed
      over the ground, 35-50 % above the speed through the water on the face; the take-off is the old rider's with the same cue;
      what slows him after a turn; standing forward saves speed at 5-6 m/s); version 52, 2026-12-03: 3.8z (weight forward in a carve: a deep-rail gate
      never opens, since the Compress steer peaks near 20 deg of rail; moving the weight forward while steering reaches his place
@@ -1081,6 +1083,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>3.8x measured the board alone in a held turn. Pointing its floating force along the tilted board, as the water-physics advisor suspected, adds only 1–10 % to the pull and saves none of the lost turns. At 5–6 m/s on a 30–45° rail the test board is lost by spinning its nose in and digging its rail, while it pulls as hard as a real board. With the rider's weight 15 cm further forward than the test's usual place, it holds a 40–45° rail at 6 m/s with the pull of a real cutback (about 48° of lean); 15 cm further forward again, it is lost again. So the deep turn needs the weight in a narrow band along the board. On a deep rail the pull also sags to about half for a moment, about half a second after the rail is set. Where the game's own surfer stands in a deep turn has not been measured against that band yet.</li>
         <li>3.8y measured where the game's surfer stands in a deep turn: about 0.24 m behind the board's middle, over the middle of his feet, in every turn and every fall. The Compress posture moves him 2–6 cm, and the bots never trim. In the test, a 40–45° rail at 5–7 m/s pulls a real cutback only with the weight 0.05–0.25 m further forward, in a band that moves forward with speed (to about the board's middle at 8–10 m/s); the game's surfer is behind it. Most of his deep rails come at 9.5–12 m/s, or after the board slows to 2–5 m/s, where no place holds. The half-second sag belongs to a weight set too far back. Next: weight forward in a carve, behind a switch.</li>
         <li>3.8z tried moving his weight forward during the carve, through the feet's pressure target. His weight follows such a shift about a second late, so it lands after you let go and the board then holds its rail: more falls, and the reverse turn about 12° slower. A stance placed forward from the start has no such lag; that is 3.9b, running.</li>
+        <li><b>3.9b moved the whole stance forward</b> (<code>?stanceFwd=5|10|15</code>, behind a switch).
+          <ul>
+            <li>His weight now sits where the test tank says a deep carve holds, with no lag. While you steer in Compress he leans in more (about 5° more after a second at 10 cm, 7° at 15 cm) and turns further.</li>
+            <li>On Medium waves he keeps more speed: about 1.4 km/h more going straight, and up to about 4 km/h more at the slowest point after a turn. On Big waves it costs a little.</li>
+            <li>But when you let go of the stick the board keeps its rail, and he goes over: on the 1 s turn, 15 falls of 36 against 9 at 10 cm, and 19 rides that lasted are lost. The faster reverse turn also gets slower.</li>
+            <li>So the turn's start and the lean are no longer the problem. The exit is: the board must leave its rail when you let go, and it does not. That is the next thing to solve.</li>
+          </ul>
+        </li>
         <li><b>3.9a measured the speed</b>, after you said he seems slow and loses speed too fast.
           <ul>
             <li>The km/h on the screen is his speed over the ground. On the wave's face the water itself flows toward the shore under him, so the screen reads 35–50 % above his speed through the water: right after standing, about 29 km/h on Big waves where the board moves 19 km/h through the water. After the turn the two agree. The ripples and foam you watch drift with the water, so your eye sees about the speed through the water. Which one the screen shows is your choice.</li>
