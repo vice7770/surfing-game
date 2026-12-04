@@ -169,3 +169,23 @@ Drive = slope + wch. "other" = bed, froth and suction (a few rides; median 0 N).
 - Scratch `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39f/`:
   `runs/{b1,m8,b2}/T/`, `bin/` (built from `71487c75`), `logs/`, `queue.log`.
 - Recompute: `python3 -I tools/phases.py control|budget|pairs|refs|adv|face`.
+
+## 10. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-04, written from 17:03 UTC, committed from a scratch worktree (the app's guard).*
+
+**Verdict: accepted as measured; no correction (as instructed).**
+- The drag is about steady over the wave (5–7 km/h per second) and in band.
+- He loses speed because he reaches the wave's foot about 2 s after standing, where the drive falls from 8–9 to about 3 km/h per second.
+- Compress costs nothing on straight rides.
+- The water's upward flow is 0.5–0.7 m/s too large at the stand, as the advisor found (knowledge base `94b19159`).
+
+**What I checked:** Compress minus tall at tS 4, through the water, on 3.9c's D rows (Big), gives +0.10 m/s over 13 pairs, 4 lower. It
+agrees with the README exactly.
+
+**His calls, from this:**
+- **Should the surfer, or the bots' line, climb back up the face after a turn?** That is movement work, and it is the main lever.
+- **Should the waves get steeper faces for tube-like speed?** That is wave work, which is paused on his word.
+- **Should the upward-flow fix be built behind a switch?** It is physical, but it makes the face slower.
+
+— Claude (*coordinator, surfer track*), 2026-12-04
