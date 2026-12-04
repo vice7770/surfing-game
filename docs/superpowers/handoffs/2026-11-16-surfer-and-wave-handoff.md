@@ -104,6 +104,19 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Dry legs:** while the board planes, the standing legs stay elevated and mostly dry. The advisor's fix (the board's
      dry hollow for the standing legs, plus an air path at the tail) is wanted. It is built behind a switch, and his ride
      decides the default (rule 3).
+   - **2026-12-04, shortly before 12:42 UTC: the dry legs are normal.** Relayed by the orchestration session, his words: "Yes, make them
+     normal". He was answering "Make the dry legs the normal version now?", after 3.9c.
+     - **3.9c** (`claude/deck-pair`): the dry legs fix the wet-deck friction to 1.08–1.12 × ITTC, and keep about 2 km/h more after a
+       turn. They still lose 3.8j's two Crouch rides.
+     - **What changes:**
+       - rule 9's "today" is the braced legs with the dry legs (`&legTwist=braced&deckHollow=dry`);
+       - the stability report's default build adds `&deckHollow=dry`;
+       - the baseline moves to that build.
+     - **When:** the weekly usage limit was at 94 % at 15:33 UTC and his stop line is 95 %. So the baseline lands after the 2026-12-08
+       reset. It will come from 3.8j's dry full report with a full control, or a fresh run. Until then, rounds read braced and dry side
+       by side.
+     - **The game's own default** (`?deckHollow` off, pinned off online) is unchanged. His ride address carries `&deckHollow=dry`, as it
+       carries `&legTwist=braced`. Changing the code default is a further step, and it is his call.
 13. **The surfer sinks into each turn on his own** (2026-12-02, about 22:24 UTC). Asked "Should the surfer sink into each
    turn on his own when you steer?", he chose **"Yes, on its own"**.
    - **What it settles:** Ruling C's open question (2026-11-17). The dip fires automatically when a turn starts, as every clip
