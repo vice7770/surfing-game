@@ -171,7 +171,7 @@ counted), none started at 8 or more machine-wide; caps re-read from `<scratch>/3
 
 — Claude (*builder, surfer track*), 2026-12-04
 
-## 12. After b1 (written from 11:52 UTC, after b1's rows were read and before any further row) [M]
+## 12. After b1 (written from 11:50 UTC, after b1's rows were read and before any further row) [M]
 
 - **The gate:** no arm meets lines 1–3 on b1 (`out/bench-b1.out`): R1 13 / +7.20° / 17 lost; R2 15 / +8.09° / 8 lost; R3 7 /
   +0.49° / **1 lost** (`big:s1:w6:compress:left`, A0 lasts with its lowest reserve 0.049 at 5.02 s; R3 falls at 4.90 s, 2.9 s
