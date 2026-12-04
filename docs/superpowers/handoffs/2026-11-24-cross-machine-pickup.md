@@ -84,6 +84,17 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 17:03 UTC (the surfer track): the drag answered. He loses speed at the wave's foot, not to drag.**
+  - **The advisor** (knowledge base `94b19159`) and **3.9f** (`claude/speed-budget` `083f0c3d`; my review `411e1b93`):
+    - the water's drag is steady and right: 5–7 km/h each second;
+    - about 2 s after standing he reaches the wave's bottom, where the push falls from 8–9 to about 3 km/h each second;
+    - Compress costs nothing on straight rides;
+    - the board's water rises 0.5–0.7 m/s too fast on the face (a model error; fixing it slows the face).
+  - **His calls:**
+    1. Should the surfer, or the bots' line, climb back up the face after a turn? That is movement, and the main lever.
+    2. Steeper faces for tube speed? That is wave work, paused.
+    3. The flow fix?
+  - **Docs:** How the Surfer Moves version 57; consult log `587dd351`.
 - **Status, 2026-12-04, about 16:28 UTC (the surfer track): he is done; the stop raised to 99 %; 3.9f started (the speed budget).**
   - **His words,** relayed, shortly before 16:26 UTC: "Yes, I'm done" (the 5193 server stopped at 16:26); and "go to 99%".
   - **So:** no new round, builder or advisor once the weekly limit passes 99 %. It was 95 % at 16:28 UTC.
