@@ -44,7 +44,11 @@ def procs():
 
 def counts():
     p = procs()
-    return sum('/39b/' in l for l in p), len(p)
+    # 3.9b: a stability report's parent counts as one of mine too (its rides run one after another, so between two rides
+    # the plain count drops and an extra job could start: seen at 23:48 UTC, six of mine for three minutes).
+    out = subprocess.run(['ps', 'ax', '-o', 'command'], capture_output=True, text=True).stdout
+    reports = sum(1 for l in out.splitlines() if 'stability-report.mjs' in l and '/39b/' in l and 'zsh' not in l.split(' ')[0])
+    return sum('/39b/' in l for l in p) + reports, len(p) + reports
 
 
 def log(msg):

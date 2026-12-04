@@ -1,0 +1,70 @@
+== C2: F5 against A0, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/F5 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/A0 (med, seeds [1, 2, 3]): 140 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 21; the phase at the first differing row: 
+  rides whose standing f rows differ: 39 of 140; at the first row tS 0: 39
+    (1, 6, 'hisway'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:left'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:right'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 8, 'hisway'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+    (1, 8, 'hisway:left'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+== C2: F10 against A0, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/F10 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/A0 (med, seeds [1, 2, 3]): 140 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 21; the phase at the first differing row: 
+  rides whose standing f rows differ: 39 of 140; at the first row tS 0: 39
+    (1, 6, 'hisway'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:left'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:right'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 8, 'hisway'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+    (1, 8, 'hisway:left'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+== C2: F15 against A0, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/F15 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/A0 (med, seeds [1, 2, 3]): 140 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 21; the phase at the first differing row: 
+  rides whose standing f rows differ: 39 of 140; at the first row tS 0: 39
+    (1, 6, 'hisway'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:left'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:right'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 8, 'hisway'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+    (1, 8, 'hisway:left'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+== C2: F10d against A0, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/F10d against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/A0 (med, seeds [1, 2, 3]): 140 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 21; the phase at the first differing row: 
+  rides whose standing f rows differ: 39 of 140; at the first row tS 0: 39
+    (1, 6, 'hisway'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:left'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:right'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 8, 'hisway'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+    (1, 8, 'hisway:left'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+== C2: F10d against Ad
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/F10d against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/Ad (med, seeds [1, 2, 3]): 140 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 21; the phase at the first differing row: 
+  rides whose standing f rows differ: 39 of 140; at the first row tS 0: 39
+    (1, 6, 'hisway'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:left'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:right'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 8, 'hisway'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+    (1, 8, 'hisway:left'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'ps']
+== C2: Ad against A0
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/Ad against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/A0 (med, seeds [1, 2, 3]): 140 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 21; the phase at the first differing row: 
+  rides whose standing f rows differ: 39 of 140; at the first row tS 0: 39
+    (1, 6, 'hisway'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:left'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 6, 'hisway:right'): tS 0 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (1, 8, 'hisway'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'res']
+    (1, 8, 'hisway:left'): tS 0 ['crs', 'fr', 'gr', 'kn', 'mg', 'res']
+== C3: A0 m8 = 3.8z's A0 (hisway:left,hisway:right,twin; f,o,w,b,r,p)
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/A0 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38z/runs/m8/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before inf, scripts ['hisway:left', 'hisway:right', 'twin'], stances all): 31094 rows, 31094 equal, 0 differ, 0 missing in the reference
+== C3: Ad m8 = 3.8z's Ad (hisway:left,hisway:right,twin; f,o,w,b,r,p)
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/m8/Ad against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38z/runs/m8/Ad (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r', 'p'), before inf, scripts ['hisway:left', 'hisway:right', 'twin'], stances all): 33626 rows, 33626 equal, 0 differ, 0 missing in the reference

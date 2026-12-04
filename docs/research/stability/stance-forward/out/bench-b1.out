@@ -1,0 +1,892 @@
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/b1 (big, seeds [1, 2, 3]) REL 2.0; base A0; arms F5, F10, F15, F10d; labelled rides A0 162, F5 162, F10 162, F15 162, F10d 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  A0    : none 0/13 (= 13); 12; 2; 9 of 36 | compress 0/9 (= 9); 12; 0; 15 of 36 | crouch 0/6 (= 6); 12; 0; 18 of 36 | straight: balance 3, lasting 32 of 54
+  F5    : none 0/13 (= 13); 12; 2; 9 of 36 | compress 1/11 (= 12); 12; 0; 12 of 36 | crouch 0/11 (= 11); 12; 0; 13 of 36 | straight: balance 3, lasting 32 of 54
+  F10   : none 0/16 (= 16); 12; 2; 6 of 36 | compress 1/14 (= 15); 12; 0; 9 of 36 | crouch 0/12 (= 12); 12; 0; 12 of 36 | straight: balance 4, lasting 32 of 54
+  F15   : none 3/19 (= 22); 12; 2; 0 of 36 | compress 4/16 (= 20); 12; 0; 4 of 36 | crouch 0/13 (= 13); 12; 0; 11 of 36 | straight: balance 5, lasting 31 of 54
+  F10d  : none 0/18 (= 18); 12; 2; 4 of 36 | compress 1/11 (= 12); 12; 0; 12 of 36 | crouch 0/10 (= 10); 12; 0; 14 of 36 | straight: balance 3, lasting 33 of 54
+
+-- F5 against A0
+  lasting rides lost: 11
+    big:s1:w6:compress:left: balance 4.60
+    big:s1:w6:crouch:left: balance 4.37
+    big:s1:w9:none:left: balance 2.20
+    big:s2:w6:none:left: balance 3.40
+    big:s3:w13:compress:left: balance 3.05
+    big:s3:w13:crouch:left: balance 2.93
+    big:s3:w13:crouch:right: balance 2.78
+    big:s3:w6:compress:right: balance 2.37
+    big:s3:w6:crouch:left: balance 2.42
+    big:s3:w6:crouch:right: balance 2.52
+    big:s3:w7:compress:right: balance 1.70
+  lasting rides gained: 3: big:s3:w6:compress:left (balance 2.55), big:s3:w6:none:left (balance 2.82), big:s3:w6:none:right (balance 2.82)
+  rides whose fate or fall time differs (95):
+    big:s1:w11:none:left: A0 balance 4.87 / F5 balance 3.48
+    big:s1:w11:none:right: A0 balance 4.85 / F5 balance 3.62
+    big:s1:w13:compress:left: A0 wave 1.43 / F5 wave 1.57
+    big:s1:w13:compress:right: A0 wave 1.48 / F5 wave 1.63
+    big:s1:w13:compress:straight: A0 wave 1.42 / F5 wave 1.53
+    big:s1:w13:crouch:left: A0 wave 1.53 / F5 wave 1.63
+    big:s1:w13:crouch:right: A0 wave 1.57 / F5 wave 1.72
+    big:s1:w13:crouch:straight: A0 wave 1.53 / F5 wave 1.57
+    big:s1:w13:none:left: A0 wave 1.68 / F5 wave 1.63
+    big:s1:w13:none:right: A0 wave 1.68 / F5 wave 1.63
+    big:s1:w13:none:straight: A0 wave 1.68 / F5 wave 1.63
+    big:s1:w5:compress:left: A0 balance 2.25 / F5 balance 2.23
+    big:s1:w5:compress:right: A0 balance 2.23 / F5 balance 2.22
+    big:s1:w5:crouch:left: A0 balance 2.15 / F5 balance 2.18
+    big:s1:w5:crouch:right: A0 balance 2.13 / F5 balance 2.18
+    big:s1:w5:none:left: A0 balance 2.25 / F5 balance 2.33
+    big:s1:w5:none:right: A0 balance 2.27 / F5 balance 2.22
+    big:s1:w6:compress:left: A0 lasts / F5 balance 4.60
+    big:s1:w6:compress:right: A0 balance 4.68 / F5 balance 4.48
+    big:s1:w6:compress:straight: A0 balance 4.63 / F5 balance 4.82
+    big:s1:w6:crouch:left: A0 lasts / F5 balance 4.37
+    big:s1:w6:crouch:right: A0 balance 4.78 / F5 balance 4.95
+    big:s1:w6:crouch:straight: A0 balance 4.60 / F5 balance 4.95
+    big:s1:w6:none:left: A0 balance 4.78 / F5 balance 3.27
+    big:s1:w6:none:right: A0 balance 4.65 / F5 balance 3.47
+    big:s1:w6:none:straight: A0 balance 4.80 / F5 balance 4.85
+    big:s1:w8:compress:left: A0 wave 1.48 / F5 wave 1.72
+    big:s1:w8:compress:right: A0 wave 1.48 / F5 wave 1.72
+    big:s1:w8:compress:straight: A0 wave 1.48 / F5 wave 1.72
+    big:s1:w8:none:left: A0 wave 1.48 / F5 wave 1.60
+    big:s1:w8:none:right: A0 wave 1.48 / F5 wave 1.60
+    big:s1:w8:none:straight: A0 wave 1.48 / F5 wave 1.60
+    big:s1:w9:compress:right: A0 balance 2.13 / F5 balance 2.20
+    big:s1:w9:crouch:left: A0 balance 2.22 / F5 balance 2.15
+    big:s1:w9:crouch:right: A0 balance 2.25 / F5 balance 2.17
+    big:s1:w9:none:left: A0 lasts / F5 balance 2.20
+    big:s1:w9:none:right: A0 balance 2.30 / F5 balance 2.20
+    big:s2:w10:compress:left: A0 balance 3.77 / F5 balance 2.65
+    big:s2:w10:compress:right: A0 balance 2.70 / F5 balance 2.68
+    big:s2:w10:crouch:left: A0 balance 3.70 / F5 balance 3.15
+    big:s2:w10:none:left: A0 balance 2.57 / F5 balance 2.63
+    big:s2:w10:none:right: A0 balance 2.52 / F5 balance 2.55
+    big:s2:w12:compress:left: A0 wave 2.40 / F5 wave 1.33
+    big:s2:w12:compress:right: A0 wave 3.63 / F5 wave 1.33
+    big:s2:w12:compress:straight: A0 wave 2.20 / F5 wave 1.37
+    big:s2:w12:crouch:left: A0 wave 2.33 / F5 wave 2.32
+    big:s2:w12:crouch:right: A0 wave 3.47 / F5 wave 3.33
+    big:s2:w12:crouch:straight: A0 wave 2.15 / F5 wave 2.42
+    big:s2:w12:none:left: A0 wave 0.95 / F5 wave 0.98
+    big:s2:w12:none:right: A0 wave 0.95 / F5 wave 0.98
+    big:s2:w12:none:straight: A0 wave 0.95 / F5 wave 0.98
+    big:s2:w16:compress:left: A0 wave 3.28 / F5 wave 3.17
+    big:s2:w16:compress:right: A0 wave 3.67 / F5 wave 3.43
+    big:s2:w16:compress:straight: A0 wave 3.87 / F5 wave 3.80
+    big:s2:w16:crouch:left: A0 wave 3.52 / F5 wave 3.18
+    big:s2:w16:crouch:right: A0 wave 3.42 / F5 wave 3.17
+    big:s2:w16:crouch:straight: A0 wave 3.65 / F5 wave 3.58
+    big:s2:w16:none:left: A0 wave 3.42 / F5 wave 3.00
+    big:s2:w16:none:right: A0 wave 3.60 / F5 wave 3.62
+    big:s2:w16:none:straight: A0 wave 4.17 / F5 wave 4.03
+    big:s2:w5:compress:left: A0 wave 1.43 / F5 wave 1.28
+    big:s2:w5:compress:right: A0 wave 1.43 / F5 wave 1.28
+    big:s2:w5:compress:straight: A0 wave 1.43 / F5 wave 1.28
+    big:s2:w5:crouch:left: A0 wave 1.48 / F5 wave 1.50
+    big:s2:w5:crouch:right: A0 wave 1.48 / F5 wave 1.50
+    big:s2:w5:crouch:straight: A0 wave 1.48 / F5 wave 1.50
+    big:s2:w5:none:left: A0 wave 2.32 / F5 wave 1.37
+    big:s2:w5:none:right: A0 wave 2.32 / F5 wave 1.37
+    big:s2:w5:none:straight: A0 wave 2.32 / F5 wave 1.37
+    big:s2:w6:none:left: A0 lasts / F5 balance 3.40
+    big:s3:w10:compress:left: A0 wave 1.40 / F5 wave 1.22
+    big:s3:w10:compress:right: A0 wave 1.40 / F5 wave 1.22
+    big:s3:w10:compress:straight: A0 wave 1.40 / F5 wave 1.22
+    big:s3:w10:crouch:left: A0 wave 1.43 / F5 wave 1.35
+    big:s3:w10:crouch:right: A0 wave 1.43 / F5 wave 1.35
+    big:s3:w10:crouch:straight: A0 wave 1.43 / F5 wave 1.35
+    big:s3:w10:none:left: A0 wave 1.77 / F5 wave 1.38
+    big:s3:w10:none:right: A0 wave 1.77 / F5 wave 1.38
+    big:s3:w10:none:straight: A0 wave 1.77 / F5 wave 1.38
+    big:s3:w13:compress:left: A0 lasts / F5 balance 3.05
+    big:s3:w13:compress:right: A0 balance 4.57 / F5 balance 2.90
+    big:s3:w13:crouch:left: A0 lasts / F5 balance 2.93
+    big:s3:w13:crouch:right: A0 lasts / F5 balance 2.78
+    big:s3:w13:none:left: A0 balance 2.95 / F5 balance 2.80
+    big:s3:w13:none:right: A0 balance 2.92 / F5 balance 2.67
+    big:s3:w3:none:left: A0 whitewater 3.43 / F5 whitewater 3.35
+    big:s3:w3:none:right: A0 whitewater 2.98 / F5 whitewater 3.13
+    big:s3:w3:none:straight: A0 whitewater 1.90 / F5 whitewater 3.00
+    big:s3:w6:compress:left: A0 balance 2.55 / F5 lasts
+    big:s3:w6:compress:right: A0 lasts / F5 balance 2.37
+    big:s3:w6:crouch:left: A0 lasts / F5 balance 2.42
+    big:s3:w6:crouch:right: A0 lasts / F5 balance 2.52
+    big:s3:w6:none:left: A0 balance 2.82 / F5 lasts
+    big:s3:w6:none:right: A0 balance 2.82 / F5 lasts
+    big:s3:w7:compress:right: A0 lasts / F5 balance 1.70
+  none: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -1.16 (n 26, up 8, down 18, mean -1.02) deg
+    H by tS 2.50 +3.37 (n 22, up 16, down 6, mean +1.99) deg
+    H by tS 3.00 +9.81 (n 14, up 14, down 0, mean +11.94) deg
+    the run-on H(REL+0.5)-H(REL) +3.15 (n 22, up 18, down 4, mean +2.86) deg
+    +0.25 s: bank +0.06 (n 34, up 18, down 16, mean +0.10) deg [4.2 -> 4.3]; rail +0.10 (n 34, up 18, down 16, mean +0.09) deg [1.4 -> 1.3]; depth +0.00 (n 34, up 4, down 8, mean +0.01) m
+    +0.50 s: bank -0.48 (n 28, up 9, down 19, mean -0.42) deg [11.3 -> 11.1]; rail -0.58 (n 28, up 6, down 22, mean -0.78) deg [8.6 -> 9.4]; depth -0.00 (n 28, up 12, down 16, mean -0.01) m
+    +1.00 s: bank +1.71 (n 26, up 19, down 7, mean +1.97) deg [32.5 -> 34.1]; rail +0.80 (n 26, up 18, down 8, mean +1.52) deg [26.1 -> 27.2]; depth +0.00 (n 26, up 14, down 11, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +0.83 (n 34, up 20, down 12, mean +0.92) deg [32.5 -> 34.1]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.80 (n 34, up 22, down 12, mean +0.95) deg [27.4 -> 28.5]
+    the steer's peak (tS 1.0-REL): peak rail +0.54 (n 34, up 21, down 13, mean +1.19) deg [28.4 -> 29.2]
+    ask at tS 1.10 +0.00 (n 34, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 34, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 28, up 6, down 0, mean +0.63) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -1.38 (n 34, up 14, down 20, mean -4.85) deg/s [base -18.87 -> -20.56]; least H +0.04 (n 34, up 17, down 15, mean +0.27) deg [base -3.336 -> -3.285]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.31 (n 25, up 9, down 16, mean -0.23) deg
+    H by tS 2.50 +1.63 (n 20, up 18, down 2, mean +1.73) deg
+    H by tS 3.00 +5.04 (n 16, up 15, down 1, mean +6.35) deg
+    the run-on H(REL+0.5)-H(REL) +1.83 (n 20, up 18, down 2, mean +1.83) deg
+    +0.25 s: bank +0.03 (n 34, up 17, down 17, mean +0.03) deg [4.3 -> 4.2]; rail +0.01 (n 34, up 17, down 17, mean +0.06) deg [1.5 -> 1.7]; depth +0.00 (n 34, up 2, down 6, mean +0.00) m
+    +0.50 s: bank +0.11 (n 26, up 14, down 12, mean +0.23) deg [10.4 -> 10.8]; rail -0.17 (n 26, up 11, down 15, mean -0.04) deg [6.9 -> 6.8]; depth +0.00 (n 26, up 3, down 0, mean +0.00) m
+    +1.00 s: bank +2.28 (n 25, up 22, down 3, mean +1.57) deg [24.2 -> 25.3]; rail +1.43 (n 25, up 21, down 4, mean +1.80) deg [19.0 -> 19.9]; depth +0.00 (n 25, up 14, down 9, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +1.90 (n 36, up 27, down 8, mean +0.10) deg [24.2 -> 24.6]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +1.00 (n 36, up 22, down 14, mean -1.16) deg [19.3 -> 19.7]
+    the steer's peak (tS 1.0-REL): peak rail +1.39 (n 36, up 24, down 12, mean -0.30) deg [19.5 -> 19.9]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.01) deg
+    ask at tS 1.25 +0.00 (n 34, up 6, down 0, mean +0.41) deg
+    ask at tS 1.50 +0.00 (n 26, up 6, down 0, mean +0.41) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -0.88 (n 36, up 15, down 21, mean -1.26) deg/s [base -12.49 -> -15.51]; least H +0.00 (n 36, up 17, down 16, mean +0.46) deg [base -2.066 -> -2.197]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.34 (n 28, up 11, down 17, mean -0.20) deg
+    H by tS 2.50 +0.35 (n 22, up 12, down 9, mean +0.38) deg
+    H by tS 3.00 +3.27 (n 19, up 16, down 3, mean +6.90) deg
+    the run-on H(REL+0.5)-H(REL) +0.99 (n 22, up 13, down 9, mean +0.37) deg
+    +0.25 s: bank +0.01 (n 36, up 18, down 18, mean +0.27) deg [4.2 -> 4.2]; rail -0.06 (n 36, up 17, down 19, mean +0.21) deg [1.5 -> 1.6]; depth +0.00 (n 36, up 2, down 6, mean -0.01) m
+    +0.50 s: bank +0.00 (n 32, up 16, down 15, mean +0.46) deg [10.5 -> 10.9]; rail -0.17 (n 32, up 14, down 18, mean +0.39) deg [6.0 -> 5.6]; depth +0.00 (n 32, up 4, down 0, mean +0.00) m
+    +1.00 s: bank +0.33 (n 28, up 18, down 10, mean -0.08) deg [23.5 -> 21.1]; rail +0.41 (n 28, up 17, down 11, mean -0.30) deg [18.6 -> 19.0]; depth +0.00 (n 28, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +0.43 (n 36, up 23, down 11, mean -1.02) deg [24.0 -> 23.9]
+    the steer's peak (tS 1.0-REL): rail at the peak bank -0.10 (n 36, up 15, down 21, mean -3.02) deg [19.7 -> 19.9]
+    the steer's peak (tS 1.0-REL): peak rail +0.11 (n 36, up 19, down 17, mean +0.21) deg [19.7 -> 20.0]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.39) deg
+    ask at tS 1.25 +0.00 (n 36, up 6, down 0, mean +0.25) deg
+    ask at tS 1.50 +0.00 (n 32, up 10, down 0, mean +0.33) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -0.01 (n 36, up 18, down 18, mean +0.04) deg/s [base -10.27 -> -9.81]; least H +0.01 (n 36, up 18, down 15, mean +0.05) deg [base -1.284 -> -1.276]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+-- F10 against A0
+  lasting rides lost: 19
+    big:s1:w11:compress:left: balance 4.57
+    big:s1:w11:crouch:left: balance 4.68
+    big:s1:w11:crouch:right: balance 4.63
+    big:s1:w6:compress:left: balance 3.37
+    big:s1:w6:crouch:left: balance 3.37
+    big:s1:w9:none:left: balance 2.23
+    big:s1:w9:none:straight: balance 1.87
+    big:s2:w6:compress:left: balance 4.13
+    big:s2:w6:crouch:left: balance 4.60
+    big:s2:w6:none:left: balance 2.95
+    big:s2:w6:none:right: balance 2.98
+    big:s3:w13:compress:left: balance 2.58
+    big:s3:w13:crouch:left: balance 2.58
+    big:s3:w13:crouch:right: balance 2.57
+    big:s3:w6:compress:right: balance 2.37
+    big:s3:w6:crouch:left: balance 2.42
+    big:s3:w7:compress:right: balance 1.58
+    big:s3:w9:none:left: balance 3.45
+    big:s3:w9:none:right: balance 4.20
+  lasting rides gained: 4: big:s2:w10:crouch:left (balance 3.70), big:s3:w3:none:straight (whitewater 1.90), big:s3:w6:none:left (balance 2.82), big:s3:w6:none:right (balance 2.82)
+  rides whose fate or fall time differs (105):
+    big:s1:w11:compress:left: A0 lasts / F10 balance 4.57
+    big:s1:w11:crouch:left: A0 lasts / F10 balance 4.68
+    big:s1:w11:crouch:right: A0 lasts / F10 balance 4.63
+    big:s1:w11:none:left: A0 balance 4.87 / F10 balance 3.03
+    big:s1:w11:none:right: A0 balance 4.85 / F10 balance 3.13
+    big:s1:w13:compress:left: A0 wave 1.43 / F10 wave 1.48
+    big:s1:w13:compress:right: A0 wave 1.48 / F10 wave 1.55
+    big:s1:w13:compress:straight: A0 wave 1.42 / F10 wave 1.55
+    big:s1:w13:crouch:left: A0 wave 1.53 / F10 wave 1.47
+    big:s1:w13:crouch:right: A0 wave 1.57 / F10 wave 1.50
+    big:s1:w13:crouch:straight: A0 wave 1.53 / F10 wave 1.40
+    big:s1:w13:none:left: A0 wave 1.68 / F10 wave 1.55
+    big:s1:w13:none:right: A0 wave 1.68 / F10 wave 1.55
+    big:s1:w13:none:straight: A0 wave 1.68 / F10 wave 1.55
+    big:s1:w5:compress:left: A0 balance 2.25 / F10 balance 2.22
+    big:s1:w5:compress:right: A0 balance 2.23 / F10 balance 2.18
+    big:s1:w5:none:left: A0 balance 2.25 / F10 balance 2.30
+    big:s1:w5:none:right: A0 balance 2.27 / F10 balance 2.20
+    big:s1:w6:compress:left: A0 lasts / F10 balance 3.37
+    big:s1:w6:compress:right: A0 balance 4.68 / F10 balance 3.75
+    big:s1:w6:compress:straight: A0 balance 4.63 / F10 balance 4.68
+    big:s1:w6:crouch:left: A0 lasts / F10 balance 3.37
+    big:s1:w6:crouch:right: A0 balance 4.78 / F10 balance 3.95
+    big:s1:w6:crouch:straight: A0 balance 4.60 / F10 balance 4.65
+    big:s1:w6:none:left: A0 balance 4.78 / F10 balance 2.98
+    big:s1:w6:none:right: A0 balance 4.65 / F10 balance 2.90
+    big:s1:w6:none:straight: A0 balance 4.80 / F10 balance 4.83
+    big:s1:w8:compress:left: A0 wave 1.48 / F10 wave 2.13
+    big:s1:w8:compress:right: A0 wave 1.48 / F10 wave 2.13
+    big:s1:w8:compress:straight: A0 wave 1.48 / F10 wave 2.13
+    big:s1:w8:crouch:left: A0 wave 1.52 / F10 wave 2.07
+    big:s1:w8:crouch:right: A0 wave 1.52 / F10 wave 2.07
+    big:s1:w8:crouch:straight: A0 wave 1.52 / F10 wave 2.07
+    big:s1:w8:none:left: A0 wave 1.48 / F10 wave 2.03
+    big:s1:w8:none:right: A0 wave 1.48 / F10 wave 2.03
+    big:s1:w8:none:straight: A0 wave 1.48 / F10 wave 2.03
+    big:s1:w9:compress:left: A0 balance 2.23 / F10 balance 2.22
+    big:s1:w9:compress:right: A0 balance 2.13 / F10 balance 2.22
+    big:s1:w9:crouch:left: A0 balance 2.22 / F10 balance 2.15
+    big:s1:w9:crouch:right: A0 balance 2.25 / F10 balance 2.17
+    big:s1:w9:none:left: A0 lasts / F10 balance 2.23
+    big:s1:w9:none:right: A0 balance 2.30 / F10 balance 2.18
+    big:s1:w9:none:straight: A0 lasts / F10 balance 1.87
+    big:s2:w10:compress:left: A0 balance 3.77 / F10 balance 4.38
+    big:s2:w10:compress:right: A0 balance 2.70 / F10 balance 2.48
+    big:s2:w10:crouch:left: A0 balance 3.70 / F10 lasts
+    big:s2:w10:none:left: A0 balance 2.57 / F10 balance 2.60
+    big:s2:w10:none:right: A0 balance 2.52 / F10 balance 2.83
+    big:s2:w12:compress:left: A0 wave 2.40 / F10 wave 1.30
+    big:s2:w12:compress:right: A0 wave 3.63 / F10 wave 1.28
+    big:s2:w12:compress:straight: A0 wave 2.20 / F10 wave 1.25
+    big:s2:w12:crouch:left: A0 wave 2.33 / F10 wave 2.12
+    big:s2:w12:crouch:right: A0 wave 3.47 / F10 wave 3.30
+    big:s2:w12:crouch:straight: A0 wave 2.15 / F10 wave 2.43
+    big:s2:w12:none:left: A0 wave 0.95 / F10 wave 0.90
+    big:s2:w12:none:right: A0 wave 0.95 / F10 wave 0.90
+    big:s2:w12:none:straight: A0 wave 0.95 / F10 wave 0.90
+    big:s2:w16:compress:left: A0 wave 3.28 / F10 wave 3.08
+    big:s2:w16:compress:right: A0 wave 3.67 / F10 wave 3.23
+    big:s2:w16:compress:straight: A0 wave 3.87 / F10 wave 3.75
+    big:s2:w16:crouch:left: A0 wave 3.52 / F10 wave 3.07
+    big:s2:w16:crouch:right: A0 wave 3.42 / F10 wave 3.10
+    big:s2:w16:crouch:straight: A0 wave 3.65 / F10 wave 3.58
+    big:s2:w16:none:left: A0 wave 3.42 / F10 wave 2.93
+    big:s2:w16:none:right: A0 wave 3.60 / F10 wave 3.15
+    big:s2:w16:none:straight: A0 wave 4.17 / F10 wave 4.18
+    big:s2:w5:compress:left: A0 wave 1.43 / F10 wave 1.38
+    big:s2:w5:compress:right: A0 wave 1.43 / F10 wave 1.38
+    big:s2:w5:compress:straight: A0 wave 1.43 / F10 wave 1.38
+    big:s2:w5:crouch:left: A0 wave 1.48 / F10 wave 1.65
+    big:s2:w5:crouch:right: A0 wave 1.48 / F10 wave 1.65
+    big:s2:w5:crouch:straight: A0 wave 1.48 / F10 wave 1.65
+    big:s2:w5:none:left: A0 wave 2.32 / F10 wave 1.50
+    big:s2:w5:none:right: A0 wave 2.32 / F10 wave 1.50
+    big:s2:w5:none:straight: A0 wave 2.32 / F10 wave 1.50
+    big:s2:w6:compress:left: A0 lasts / F10 balance 4.13
+    big:s2:w6:crouch:left: A0 lasts / F10 balance 4.60
+    big:s2:w6:none:left: A0 lasts / F10 balance 2.95
+    big:s2:w6:none:right: A0 lasts / F10 balance 2.98
+    big:s3:w10:compress:left: A0 wave 1.40 / F10 wave 1.12
+    big:s3:w10:compress:right: A0 wave 1.40 / F10 wave 1.12
+    big:s3:w10:compress:straight: A0 wave 1.40 / F10 wave 1.12
+    big:s3:w10:crouch:left: A0 wave 1.43 / F10 wave 1.40
+    big:s3:w10:crouch:right: A0 wave 1.43 / F10 wave 1.40
+    big:s3:w10:crouch:straight: A0 wave 1.43 / F10 wave 1.40
+    big:s3:w10:none:left: A0 wave 1.77 / F10 wave 1.17
+    big:s3:w10:none:right: A0 wave 1.77 / F10 wave 1.17
+    big:s3:w10:none:straight: A0 wave 1.77 / F10 wave 1.17
+    big:s3:w13:compress:left: A0 lasts / F10 balance 2.58
+    big:s3:w13:compress:right: A0 balance 4.57 / F10 balance 2.73
+    big:s3:w13:crouch:left: A0 lasts / F10 balance 2.58
+    big:s3:w13:crouch:right: A0 lasts / F10 balance 2.57
+    big:s3:w13:none:left: A0 balance 2.95 / F10 balance 2.68
+    big:s3:w13:none:right: A0 balance 2.92 / F10 balance 2.55
+    big:s3:w3:none:left: A0 whitewater 3.43 / F10 whitewater 3.12
+    big:s3:w3:none:right: A0 whitewater 2.98 / F10 whitewater 3.28
+    big:s3:w3:none:straight: A0 whitewater 1.90 / F10 lasts
+    big:s3:w6:compress:left: A0 balance 2.55 / F10 balance 2.40
+    big:s3:w6:compress:right: A0 lasts / F10 balance 2.37
+    big:s3:w6:crouch:left: A0 lasts / F10 balance 2.42
+    big:s3:w6:none:left: A0 balance 2.82 / F10 lasts
+    big:s3:w6:none:right: A0 balance 2.82 / F10 lasts
+    big:s3:w7:compress:right: A0 lasts / F10 balance 1.58
+    big:s3:w9:none:left: A0 lasts / F10 balance 3.45
+    big:s3:w9:none:right: A0 lasts / F10 balance 4.20
+  none: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.44 (n 26, up 9, down 17, mean -1.29) deg
+    H by tS 2.50 +6.12 (n 22, up 17, down 5, mean +5.34) deg
+    H by tS 3.00 +14.42 (n 10, up 10, down 0, mean +19.45) deg
+    the run-on H(REL+0.5)-H(REL) +7.01 (n 22, up 17, down 5, mean +6.39) deg
+    +0.25 s: bank +0.26 (n 32, up 19, down 13, mean +0.21) deg [4.2 -> 4.3]; rail +0.24 (n 32, up 18, down 14, mean +0.20) deg [1.4 -> 1.5]; depth +0.00 (n 32, up 6, down 6, mean -0.00) m
+    +0.50 s: bank -0.65 (n 28, up 9, down 19, mean -0.67) deg [11.3 -> 10.8]; rail -1.39 (n 28, up 8, down 20, mean -1.32) deg [8.6 -> 8.5]; depth +0.00 (n 28, up 16, down 12, mean -0.01) m
+    +1.00 s: bank +4.92 (n 26, up 24, down 2, mean +4.88) deg [32.5 -> 32.0]; rail +4.52 (n 26, up 23, down 3, mean +4.41) deg [26.1 -> 28.2]; depth +0.01 (n 26, up 16, down 10, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +3.62 (n 34, up 25, down 7, mean +1.82) deg [32.5 -> 32.0]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +2.72 (n 34, up 23, down 11, mean +1.12) deg [27.4 -> 29.7]
+    the steer's peak (tS 1.0-REL): peak rail +3.53 (n 34, up 22, down 12, mean +1.32) deg [28.4 -> 31.4]
+    ask at tS 1.10 +0.00 (n 34, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 32, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 28, up 6, down 0, mean +1.34) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -3.12 (n 34, up 13, down 21, mean -3.85) deg/s [base -18.87 -> -21.88]; least H -0.14 (n 34, up 16, down 18, mean +0.58) deg [base -3.336 -> -2.799]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 +0.34 (n 25, up 15, down 10, mean +1.41) deg
+    H by tS 2.50 +5.56 (n 18, up 18, down 0, mean +6.22) deg
+    H by tS 3.00 +14.34 (n 16, up 16, down 0, mean +13.99) deg
+    the run-on H(REL+0.5)-H(REL) +4.89 (n 18, up 17, down 1, mean +5.64) deg
+    +0.25 s: bank +0.19 (n 34, up 20, down 14, mean +0.04) deg [4.3 -> 3.9]; rail +0.16 (n 34, up 19, down 15, mean +0.12) deg [1.5 -> 1.6]; depth +0.00 (n 34, up 4, down 4, mean +0.00) m
+    +0.50 s: bank +0.49 (n 26, up 19, down 7, mean +0.92) deg [10.4 -> 11.6]; rail +0.57 (n 26, up 18, down 8, mean +0.48) deg [6.9 -> 7.2]; depth +0.00 (n 26, up 6, down 0, mean +0.00) m
+    +1.00 s: bank +4.62 (n 25, up 21, down 4, mean +5.20) deg [24.2 -> 29.2]; rail +5.06 (n 25, up 23, down 2, mean +6.63) deg [19.0 -> 23.2]; depth +0.00 (n 25, up 18, down 5, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +3.97 (n 36, up 28, down 8, mean +1.98) deg [24.2 -> 29.0]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +4.31 (n 36, up 25, down 11, mean +1.27) deg [19.3 -> 22.7]
+    the steer's peak (tS 1.0-REL): peak rail +4.30 (n 36, up 26, down 10, mean +1.26) deg [19.5 -> 22.7]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.01) deg
+    ask at tS 1.25 +0.00 (n 34, up 4, down 2, mean +0.65) deg
+    ask at tS 1.50 +0.00 (n 26, up 6, down 0, mean +0.60) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -2.14 (n 36, up 15, down 21, mean -4.23) deg/s [base -12.49 -> -16.39]; least H +0.00 (n 36, up 17, down 17, mean +0.57) deg [base -2.066 -> -2.007]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.33 (n 28, up 11, down 17, mean -0.42) deg
+    H by tS 2.50 +4.11 (n 22, up 21, down 1, mean +4.39) deg
+    H by tS 3.00 +12.78 (n 20, up 18, down 2, mean +13.38) deg
+    the run-on H(REL+0.5)-H(REL) +4.10 (n 22, up 21, down 1, mean +4.34) deg
+    +0.25 s: bank -0.19 (n 36, up 16, down 20, mean -0.05) deg [4.2 -> 3.9]; rail -0.09 (n 36, up 17, down 19, mean -0.01) deg [1.5 -> 1.4]; depth +0.00 (n 36, up 8, down 4, mean -0.02) m
+    +0.50 s: bank +0.37 (n 30, up 19, down 11, mean +0.41) deg [10.5 -> 11.3]; rail +0.31 (n 30, up 18, down 12, mean +0.22) deg [6.0 -> 6.1]; depth +0.00 (n 30, up 2, down 0, mean +0.00) m
+    +1.00 s: bank +2.75 (n 28, up 21, down 7, mean +1.61) deg [23.5 -> 22.8]; rail +3.00 (n 28, up 22, down 6, mean +0.84) deg [18.6 -> 21.9]; depth +0.00 (n 28, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +2.38 (n 36, up 25, down 10, mean -0.37) deg [24.0 -> 22.8]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +2.84 (n 36, up 24, down 12, mean -3.16) deg [19.7 -> 22.5]
+    the steer's peak (tS 1.0-REL): peak rail +2.32 (n 36, up 25, down 11, mean +2.11) deg [19.7 -> 22.5]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.39) deg
+    ask at tS 1.25 +0.00 (n 36, up 6, down 0, mean +0.72) deg
+    ask at tS 1.50 +0.00 (n 30, up 8, down 0, mean +0.54) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.66 (n 36, up 21, down 15, mean +0.18) deg/s [base -10.27 -> -8.56]; least H +0.03 (n 36, up 19, down 15, mean +0.28) deg [base -1.284 -> -1.228]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+-- F15 against A0
+  lasting rides lost: 30
+    big:s1:w11:compress:left: balance 3.18
+    big:s1:w11:compress:right: balance 3.75
+    big:s1:w11:crouch:left: balance 2.87
+    big:s1:w11:crouch:right: balance 2.90
+    big:s1:w6:compress:left: balance 2.95
+    big:s1:w6:crouch:left: balance 2.88
+    big:s1:w9:none:left: balance 3.77
+    big:s1:w9:none:straight: balance 1.87
+    big:s2:w10:none:straight: balance 2.38
+    big:s2:w15:compress:left: balance 3.90
+    big:s2:w15:none:left: balance 3.28
+    big:s2:w15:none:right: balance 3.63
+    big:s2:w6:compress:left: balance 3.27
+    big:s2:w6:compress:right: balance 4.35
+    big:s2:w6:crouch:left: balance 3.02
+    big:s2:w6:crouch:right: balance 3.02
+    big:s2:w6:none:left: balance 2.78
+    big:s2:w6:none:right: balance 2.58
+    big:s3:w13:compress:left: balance 2.57
+    big:s3:w13:crouch:left: balance 2.47
+    big:s3:w13:crouch:right: balance 2.45
+    big:s3:w6:compress:right: balance 2.58
+    big:s3:w6:crouch:right: balance 2.72
+    big:s3:w7:compress:left: balance 1.83
+    big:s3:w7:compress:right: balance 1.72
+    big:s3:w7:none:left: balance 1.68
+    big:s3:w7:none:right: balance 1.53
+    big:s3:w9:compress:left: balance 3.23
+    big:s3:w9:none:left: balance 2.90
+    big:s3:w9:none:right: balance 3.27
+  lasting rides gained: 2: big:s2:w10:crouch:left (balance 3.70), big:s3:w3:none:straight (whitewater 1.90)
+  rides whose fate or fall time differs (116):
+    big:s1:w11:compress:left: A0 lasts / F15 balance 3.18
+    big:s1:w11:compress:right: A0 lasts / F15 balance 3.75
+    big:s1:w11:crouch:left: A0 lasts / F15 balance 2.87
+    big:s1:w11:crouch:right: A0 lasts / F15 balance 2.90
+    big:s1:w11:none:left: A0 balance 4.87 / F15 balance 2.75
+    big:s1:w11:none:right: A0 balance 4.85 / F15 balance 2.72
+    big:s1:w13:compress:left: A0 wave 1.43 / F15 wave 1.52
+    big:s1:w13:compress:right: A0 wave 1.48 / F15 wave 1.53
+    big:s1:w13:compress:straight: A0 wave 1.42 / F15 wave 1.53
+    big:s1:w13:crouch:left: A0 wave 1.53 / F15 wave 1.47
+    big:s1:w13:crouch:right: A0 wave 1.57 / F15 wave 1.67
+    big:s1:w13:crouch:straight: A0 wave 1.53 / F15 wave 1.45
+    big:s1:w13:none:left: A0 wave 1.68 / F15 wave 1.60
+    big:s1:w13:none:right: A0 wave 1.68 / F15 wave 1.55
+    big:s1:w13:none:straight: A0 wave 1.68 / F15 wave 1.60
+    big:s1:w5:compress:left: A0 balance 2.25 / F15 balance 2.18
+    big:s1:w5:compress:right: A0 balance 2.23 / F15 balance 2.17
+    big:s1:w5:crouch:left: A0 balance 2.15 / F15 balance 2.17
+    big:s1:w5:none:left: A0 balance 2.25 / F15 balance 2.22
+    big:s1:w5:none:right: A0 balance 2.27 / F15 balance 2.17
+    big:s1:w6:compress:left: A0 lasts / F15 balance 2.95
+    big:s1:w6:compress:right: A0 balance 4.68 / F15 balance 3.37
+    big:s1:w6:compress:straight: A0 balance 4.63 / F15 balance 4.58
+    big:s1:w6:crouch:left: A0 lasts / F15 balance 2.88
+    big:s1:w6:crouch:right: A0 balance 4.78 / F15 balance 2.95
+    big:s1:w6:crouch:straight: A0 balance 4.60 / F15 balance 4.50
+    big:s1:w6:none:left: A0 balance 4.78 / F15 balance 2.58
+    big:s1:w6:none:right: A0 balance 4.65 / F15 balance 2.75
+    big:s1:w6:none:straight: A0 balance 4.80 / F15 balance 4.75
+    big:s1:w8:compress:left: A0 wave 1.48 / F15 wave 1.92
+    big:s1:w8:compress:right: A0 wave 1.48 / F15 wave 1.92
+    big:s1:w8:compress:straight: A0 wave 1.48 / F15 wave 1.92
+    big:s1:w8:crouch:left: A0 wave 1.52 / F15 wave 2.10
+    big:s1:w8:crouch:right: A0 wave 1.52 / F15 wave 2.10
+    big:s1:w8:crouch:straight: A0 wave 1.52 / F15 wave 2.10
+    big:s1:w8:none:left: A0 wave 1.48 / F15 wave 1.98
+    big:s1:w8:none:right: A0 wave 1.48 / F15 wave 1.98
+    big:s1:w8:none:straight: A0 wave 1.48 / F15 wave 1.98
+    big:s1:w9:compress:left: A0 balance 2.23 / F15 balance 2.22
+    big:s1:w9:compress:right: A0 balance 2.13 / F15 balance 2.20
+    big:s1:w9:crouch:left: A0 balance 2.22 / F15 balance 2.18
+    big:s1:w9:crouch:right: A0 balance 2.25 / F15 balance 2.17
+    big:s1:w9:none:left: A0 lasts / F15 balance 3.77
+    big:s1:w9:none:straight: A0 lasts / F15 balance 1.87
+    big:s2:w10:compress:left: A0 balance 3.77 / F15 balance 1.43
+    big:s2:w10:compress:right: A0 balance 2.70 / F15 balance 1.77
+    big:s2:w10:crouch:left: A0 balance 3.70 / F15 lasts
+    big:s2:w10:none:left: A0 balance 2.57 / F15 balance 1.55
+    big:s2:w10:none:right: A0 balance 2.52 / F15 balance 2.85
+    big:s2:w10:none:straight: A0 lasts / F15 balance 2.38
+    big:s2:w12:compress:left: A0 wave 2.40 / F15 wave 1.27
+    big:s2:w12:compress:right: A0 wave 3.63 / F15 wave 1.25
+    big:s2:w12:compress:straight: A0 wave 2.20 / F15 wave 1.23
+    big:s2:w12:crouch:left: A0 wave 2.33 / F15 wave 1.88
+    big:s2:w12:crouch:right: A0 wave 3.47 / F15 wave 3.02
+    big:s2:w12:crouch:straight: A0 wave 2.15 / F15 wave 2.03
+    big:s2:w12:none:left: A0 wave 0.95 / F15 wave 1.28
+    big:s2:w12:none:right: A0 wave 0.95 / F15 wave 1.27
+    big:s2:w12:none:straight: A0 wave 0.95 / F15 wave 1.27
+    big:s2:w15:compress:left: A0 lasts / F15 balance 3.90
+    big:s2:w15:none:left: A0 lasts / F15 balance 3.28
+    big:s2:w15:none:right: A0 lasts / F15 balance 3.63
+    big:s2:w16:compress:left: A0 wave 3.28 / F15 wave 3.08
+    big:s2:w16:compress:right: A0 wave 3.67 / F15 wave 3.13
+    big:s2:w16:compress:straight: A0 wave 3.87 / F15 wave 3.88
+    big:s2:w16:crouch:left: A0 wave 3.52 / F15 wave 2.95
+    big:s2:w16:crouch:right: A0 wave 3.42 / F15 wave 2.95
+    big:s2:w16:crouch:straight: A0 wave 3.65 / F15 wave 3.47
+    big:s2:w16:none:left: A0 wave 3.42 / F15 wave 2.87
+    big:s2:w16:none:right: A0 wave 3.60 / F15 wave 2.90
+    big:s2:w16:none:straight: A0 wave 4.17 / F15 wave 4.12
+    big:s2:w5:compress:left: A0 wave 1.43 / F15 wave 1.05
+    big:s2:w5:compress:right: A0 wave 1.43 / F15 wave 1.05
+    big:s2:w5:compress:straight: A0 wave 1.43 / F15 wave 1.05
+    big:s2:w5:crouch:left: A0 wave 1.48 / F15 wave 1.00
+    big:s2:w5:crouch:right: A0 wave 1.48 / F15 wave 1.00
+    big:s2:w5:crouch:straight: A0 wave 1.48 / F15 wave 1.00
+    big:s2:w5:none:left: A0 wave 2.32 / F15 wave 1.13
+    big:s2:w5:none:right: A0 wave 2.32 / F15 wave 1.13
+    big:s2:w5:none:straight: A0 wave 2.32 / F15 wave 1.13
+    big:s2:w6:compress:left: A0 lasts / F15 balance 3.27
+    big:s2:w6:compress:right: A0 lasts / F15 balance 4.35
+    big:s2:w6:crouch:left: A0 lasts / F15 balance 3.02
+    big:s2:w6:crouch:right: A0 lasts / F15 balance 3.02
+    big:s2:w6:none:left: A0 lasts / F15 balance 2.78
+    big:s2:w6:none:right: A0 lasts / F15 balance 2.58
+    big:s3:w10:compress:left: A0 wave 1.40 / F15 wave 1.07
+    big:s3:w10:compress:right: A0 wave 1.40 / F15 wave 1.07
+    big:s3:w10:compress:straight: A0 wave 1.40 / F15 wave 1.07
+    big:s3:w10:crouch:left: A0 wave 1.43 / F15 wave 1.05
+    big:s3:w10:crouch:right: A0 wave 1.43 / F15 wave 1.05
+    big:s3:w10:crouch:straight: A0 wave 1.43 / F15 wave 1.05
+    big:s3:w10:none:left: A0 wave 1.77 / F15 wave 1.10
+    big:s3:w10:none:right: A0 wave 1.77 / F15 wave 1.10
+    big:s3:w10:none:straight: A0 wave 1.77 / F15 wave 1.10
+    big:s3:w13:compress:left: A0 lasts / F15 balance 2.57
+    big:s3:w13:compress:right: A0 balance 4.57 / F15 balance 2.45
+    big:s3:w13:crouch:left: A0 lasts / F15 balance 2.47
+    big:s3:w13:crouch:right: A0 lasts / F15 balance 2.45
+    big:s3:w13:none:left: A0 balance 2.95 / F15 balance 2.48
+    big:s3:w13:none:right: A0 balance 2.92 / F15 balance 2.45
+    big:s3:w3:none:left: A0 whitewater 3.43 / F15 whitewater 2.93
+    big:s3:w3:none:right: A0 whitewater 2.98 / F15 whitewater 2.60
+    big:s3:w3:none:straight: A0 whitewater 1.90 / F15 lasts
+    big:s3:w6:compress:left: A0 balance 2.55 / F15 balance 2.47
+    big:s3:w6:compress:right: A0 lasts / F15 balance 2.58
+    big:s3:w6:crouch:right: A0 lasts / F15 balance 2.72
+    big:s3:w6:none:left: A0 balance 2.82 / F15 balance 4.88
+    big:s3:w6:none:right: A0 balance 2.82 / F15 balance 3.85
+    big:s3:w7:compress:left: A0 lasts / F15 balance 1.83
+    big:s3:w7:compress:right: A0 lasts / F15 balance 1.72
+    big:s3:w7:none:left: A0 lasts / F15 balance 1.68
+    big:s3:w7:none:right: A0 lasts / F15 balance 1.53
+    big:s3:w9:compress:left: A0 lasts / F15 balance 3.23
+    big:s3:w9:none:left: A0 lasts / F15 balance 2.90
+    big:s3:w9:none:right: A0 lasts / F15 balance 3.27
+  none: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -1.48 (n 23, up 6, down 17, mean -1.41) deg
+    H by tS 2.50 +11.09 (n 18, up 16, down 2, mean +7.65) deg
+    H by tS 3.00 +23.19 (n 4, up 4, down 0, mean +24.14) deg
+    the run-on H(REL+0.5)-H(REL) +14.46 (n 18, up 15, down 3, mean +9.25) deg
+    +0.25 s: bank +0.38 (n 30, up 19, down 11, mean +0.38) deg [4.2 -> 4.2]; rail +0.26 (n 30, up 16, down 14, mean +0.35) deg [1.4 -> 1.8]; depth +0.00 (n 30, up 5, down 6, mean -0.01) m
+    +0.50 s: bank -0.67 (n 28, up 9, down 19, mean -0.41) deg [11.3 -> 10.6]; rail -1.74 (n 28, up 9, down 19, mean -1.25) deg [8.6 -> 8.1]; depth +0.00 (n 28, up 15, down 13, mean +0.00) m
+    +1.00 s: bank +8.06 (n 23, up 21, down 2, mean +7.65) deg [32.5 -> 36.0]; rail +7.52 (n 23, up 21, down 2, mean +7.53) deg [26.1 -> 31.9]; depth +0.01 (n 23, up 16, down 7, mean +0.02) m
+    the steer's peak (tS 1.0-REL): peak bank +4.46 (n 34, up 22, down 10, mean +0.16) deg [32.5 -> 33.5]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +3.83 (n 34, up 23, down 11, mean -1.14) deg [27.4 -> 30.8]
+    the steer's peak (tS 1.0-REL): peak rail +3.11 (n 34, up 22, down 12, mean -0.94) deg [28.4 -> 31.6]
+    ask at tS 1.10 +0.00 (n 32, up 2, down 0, mean +0.58) deg
+    ask at tS 1.25 +0.00 (n 30, up 2, down 0, mean +0.95) deg
+    ask at tS 1.50 +0.00 (n 28, up 8, down 0, mean +2.75) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -1.84 (n 34, up 15, down 19, mean -5.37) deg/s [base -18.87 -> -20.32]; least H +0.03 (n 34, up 17, down 15, mean +0.55) deg [base -3.336 -> -3.072]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 +0.62 (n 22, up 14, down 8, mean +1.38) deg
+    H by tS 2.50 +9.34 (n 16, up 15, down 1, mean +9.32) deg
+    H by tS 3.00 +29.83 (n 13, up 13, down 0, mean +27.07) deg
+    the run-on H(REL+0.5)-H(REL) +8.22 (n 16, up 15, down 1, mean +8.59) deg
+    +0.25 s: bank +0.01 (n 31, up 16, down 15, mean -0.11) deg [4.3 -> 4.0]; rail +0.00 (n 31, up 16, down 15, mean -0.16) deg [1.5 -> 1.6]; depth +0.00 (n 31, up 7, down 3, mean -0.00) m
+    +0.50 s: bank +0.81 (n 25, up 15, down 10, mean +1.69) deg [10.4 -> 12.0]; rail +0.92 (n 25, up 16, down 9, mean +1.13) deg [6.9 -> 8.1]; depth +0.00 (n 25, up 10, down 0, mean +0.00) m
+    +1.00 s: bank +7.12 (n 22, up 21, down 1, mean +7.59) deg [24.2 -> 32.3]; rail +8.40 (n 22, up 21, down 1, mean +9.33) deg [19.0 -> 27.2]; depth +0.01 (n 22, up 17, down 4, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +6.76 (n 36, up 29, down 6, mean +4.94) deg [24.2 -> 32.3]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +6.21 (n 36, up 26, down 10, mean +0.69) deg [19.3 -> 25.4]
+    the steer's peak (tS 1.0-REL): peak rail +6.80 (n 36, up 27, down 9, mean +1.59) deg [19.5 -> 26.1]
+    ask at tS 1.10 +0.00 (n 32, up 2, down 0, mean +0.01) deg
+    ask at tS 1.25 +0.00 (n 31, up 4, down 1, mean +0.80) deg
+    ask at tS 1.50 +0.00 (n 25, up 6, down 0, mean +0.90) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -5.47 (n 36, up 10, down 26, mean -9.49) deg/s [base -12.49 -> -18.49]; least H -0.01 (n 36, up 15, down 18, mean +0.57) deg [base -2.066 -> -2.103]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.05 (n 27, up 13, down 14, mean +0.75) deg
+    H by tS 2.50 +6.01 (n 21, up 18, down 3, mean +6.23) deg
+    H by tS 3.00 +10.99 (n 14, up 14, down 0, mean +16.40) deg
+    the run-on H(REL+0.5)-H(REL) +6.00 (n 21, up 17, down 4, mean +5.38) deg
+    +0.25 s: bank -0.02 (n 32, up 15, down 17, mean +0.14) deg [4.2 -> 3.7]; rail -0.14 (n 32, up 15, down 17, mean +0.13) deg [1.5 -> 1.4]; depth +0.00 (n 32, up 12, down 0, mean +0.00) m
+    +0.50 s: bank +1.18 (n 31, up 25, down 6, mean +1.33) deg [10.5 -> 11.1]; rail +1.09 (n 31, up 24, down 7, mean +1.66) deg [6.0 -> 6.3]; depth +0.00 (n 31, up 3, down 0, mean +0.00) m
+    +1.00 s: bank +4.68 (n 27, up 24, down 3, mean +3.95) deg [23.5 -> 26.5]; rail +4.43 (n 27, up 23, down 4, mean +3.67) deg [18.6 -> 23.0]; depth +0.00 (n 27, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +4.55 (n 34, up 28, down 5, mean +1.59) deg [24.0 -> 28.9]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +3.49 (n 34, up 27, down 7, mean -0.00) deg [19.7 -> 23.4]
+    the steer's peak (tS 1.0-REL): peak rail +4.32 (n 34, up 28, down 6, mean -0.45) deg [19.7 -> 23.7]
+    ask at tS 1.10 +0.00 (n 32, up 2, down 0, mean +0.43) deg
+    ask at tS 1.25 +0.00 (n 32, up 6, down 0, mean +1.11) deg
+    ask at tS 1.50 +0.00 (n 31, up 8, down 1, mean +0.64) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.09 (n 34, up 18, down 16, mean +2.44) deg/s [base -10.27 -> -9.73]; least H -0.03 (n 34, up 14, down 17, mean +0.42) deg [base -1.284 -> -1.330]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+-- F10d against A0
+  lasting rides lost: 14
+    big:s1:w6:compress:left: balance 3.05
+    big:s1:w6:crouch:left: balance 2.77
+    big:s1:w9:none:left: balance 2.20
+    big:s2:w6:crouch:left: balance 4.93
+    big:s2:w6:none:left: balance 2.83
+    big:s2:w6:none:right: balance 3.00
+    big:s3:w13:compress:left: balance 2.50
+    big:s3:w13:crouch:left: balance 2.43
+    big:s3:w13:crouch:right: balance 2.45
+    big:s3:w6:compress:right: balance 2.35
+    big:s3:w6:crouch:left: balance 2.52
+    big:s3:w7:compress:right: balance 1.55
+    big:s3:w9:none:left: balance 3.83
+    big:s3:w9:none:right: balance 4.53
+  lasting rides gained: 3: big:s2:w10:compress:right (balance 2.70), big:s2:w10:crouch:left (balance 3.70), big:s3:w3:none:straight (whitewater 1.90)
+  rides whose fate or fall time differs (98):
+    big:s1:w11:none:left: A0 balance 4.87 / F10d balance 3.15
+    big:s1:w11:none:right: A0 balance 4.85 / F10d balance 3.05
+    big:s1:w13:compress:left: A0 wave 1.43 / F10d wave 1.63
+    big:s1:w13:compress:right: A0 wave 1.48 / F10d wave 1.83
+    big:s1:w13:compress:straight: A0 wave 1.42 / F10d wave 1.67
+    big:s1:w13:crouch:left: A0 wave 1.53 / F10d wave 1.72
+    big:s1:w13:crouch:right: A0 wave 1.57 / F10d wave 1.78
+    big:s1:w13:none:left: A0 wave 1.68 / F10d wave 1.67
+    big:s1:w13:none:right: A0 wave 1.68 / F10d wave 1.67
+    big:s1:w13:none:straight: A0 wave 1.68 / F10d wave 1.67
+    big:s1:w5:compress:left: A0 balance 2.25 / F10d balance 2.15
+    big:s1:w5:compress:right: A0 balance 2.23 / F10d balance 2.13
+    big:s1:w5:crouch:left: A0 balance 2.15 / F10d balance 2.13
+    big:s1:w5:crouch:right: A0 balance 2.13 / F10d balance 2.12
+    big:s1:w5:none:left: A0 balance 2.25 / F10d balance 2.23
+    big:s1:w5:none:right: A0 balance 2.27 / F10d balance 2.15
+    big:s1:w6:compress:left: A0 lasts / F10d balance 3.05
+    big:s1:w6:compress:right: A0 balance 4.68 / F10d balance 3.63
+    big:s1:w6:compress:straight: A0 balance 4.63 / F10d balance 4.78
+    big:s1:w6:crouch:left: A0 lasts / F10d balance 2.77
+    big:s1:w6:crouch:right: A0 balance 4.78 / F10d balance 3.37
+    big:s1:w6:crouch:straight: A0 balance 4.60 / F10d balance 4.73
+    big:s1:w6:none:left: A0 balance 4.78 / F10d balance 2.83
+    big:s1:w6:none:right: A0 balance 4.65 / F10d balance 2.97
+    big:s1:w6:none:straight: A0 balance 4.80 / F10d balance 4.93
+    big:s1:w8:compress:left: A0 wave 1.48 / F10d wave 1.60
+    big:s1:w8:compress:right: A0 wave 1.48 / F10d wave 1.60
+    big:s1:w8:compress:straight: A0 wave 1.48 / F10d wave 1.60
+    big:s1:w8:crouch:left: A0 wave 1.52 / F10d wave 1.43
+    big:s1:w8:crouch:right: A0 wave 1.52 / F10d wave 1.43
+    big:s1:w8:crouch:straight: A0 wave 1.52 / F10d wave 1.43
+    big:s1:w8:none:left: A0 wave 1.48 / F10d wave 1.65
+    big:s1:w8:none:right: A0 wave 1.48 / F10d wave 1.65
+    big:s1:w8:none:straight: A0 wave 1.48 / F10d wave 1.65
+    big:s1:w9:compress:left: A0 balance 2.23 / F10d balance 2.20
+    big:s1:w9:compress:right: A0 balance 2.13 / F10d balance 2.22
+    big:s1:w9:crouch:left: A0 balance 2.22 / F10d balance 2.18
+    big:s1:w9:crouch:right: A0 balance 2.25 / F10d balance 2.17
+    big:s1:w9:none:left: A0 lasts / F10d balance 2.20
+    big:s1:w9:none:right: A0 balance 2.30 / F10d balance 2.18
+    big:s2:w10:compress:left: A0 balance 3.77 / F10d balance 2.95
+    big:s2:w10:compress:right: A0 balance 2.70 / F10d lasts
+    big:s2:w10:crouch:left: A0 balance 3.70 / F10d lasts
+    big:s2:w10:none:left: A0 balance 2.57 / F10d balance 3.00
+    big:s2:w10:none:right: A0 balance 2.52 / F10d balance 2.78
+    big:s2:w12:compress:left: A0 wave 2.40 / F10d wave 3.30
+    big:s2:w12:compress:right: A0 wave 3.63 / F10d wave 2.80
+    big:s2:w12:compress:straight: A0 wave 2.20 / F10d wave 2.10
+    big:s2:w12:crouch:left: A0 wave 2.33 / F10d wave 2.70
+    big:s2:w12:crouch:right: A0 wave 3.47 / F10d wave 3.37
+    big:s2:w12:crouch:straight: A0 wave 2.15 / F10d wave 2.27
+    big:s2:w12:none:left: A0 wave 0.95 / F10d wave 1.45
+    big:s2:w12:none:right: A0 wave 0.95 / F10d wave 1.37
+    big:s2:w12:none:straight: A0 wave 0.95 / F10d wave 1.35
+    big:s2:w16:compress:left: A0 wave 3.28 / F10d wave 3.07
+    big:s2:w16:compress:right: A0 wave 3.67 / F10d wave 3.98
+    big:s2:w16:compress:straight: A0 wave 3.87 / F10d wave 4.23
+    big:s2:w16:crouch:left: A0 wave 3.52 / F10d wave 2.95
+    big:s2:w16:crouch:right: A0 wave 3.42 / F10d wave 3.13
+    big:s2:w16:crouch:straight: A0 wave 3.65 / F10d wave 4.15
+    big:s2:w16:none:left: A0 wave 3.42 / F10d wave 3.65
+    big:s2:w16:none:right: A0 wave 3.60 / F10d wave 4.22
+    big:s2:w16:none:straight: A0 wave 4.17 / F10d wave 4.78
+    big:s2:w5:compress:left: A0 wave 1.43 / F10d wave 1.75
+    big:s2:w5:compress:right: A0 wave 1.43 / F10d wave 1.75
+    big:s2:w5:compress:straight: A0 wave 1.43 / F10d wave 1.75
+    big:s2:w5:crouch:left: A0 wave 1.48 / F10d wave 1.92
+    big:s2:w5:crouch:right: A0 wave 1.48 / F10d wave 1.92
+    big:s2:w5:crouch:straight: A0 wave 1.48 / F10d wave 1.92
+    big:s2:w5:none:left: A0 wave 2.32 / F10d wave 2.53
+    big:s2:w5:none:right: A0 wave 2.32 / F10d wave 2.53
+    big:s2:w5:none:straight: A0 wave 2.32 / F10d wave 2.53
+    big:s2:w6:crouch:left: A0 lasts / F10d balance 4.93
+    big:s2:w6:none:left: A0 lasts / F10d balance 2.83
+    big:s2:w6:none:right: A0 lasts / F10d balance 3.00
+    big:s3:w10:compress:left: A0 wave 1.40 / F10d wave 1.17
+    big:s3:w10:compress:right: A0 wave 1.40 / F10d wave 1.17
+    big:s3:w10:compress:straight: A0 wave 1.40 / F10d wave 1.17
+    big:s3:w10:none:left: A0 wave 1.77 / F10d wave 1.22
+    big:s3:w10:none:right: A0 wave 1.77 / F10d wave 1.22
+    big:s3:w10:none:straight: A0 wave 1.77 / F10d wave 1.22
+    big:s3:w13:compress:left: A0 lasts / F10d balance 2.50
+    big:s3:w13:compress:right: A0 balance 4.57 / F10d balance 2.63
+    big:s3:w13:crouch:left: A0 lasts / F10d balance 2.43
+    big:s3:w13:crouch:right: A0 lasts / F10d balance 2.45
+    big:s3:w13:none:left: A0 balance 2.95 / F10d balance 2.37
+    big:s3:w13:none:right: A0 balance 2.92 / F10d balance 2.27
+    big:s3:w3:none:left: A0 whitewater 3.43 / F10d whitewater 4.88
+    big:s3:w3:none:right: A0 whitewater 2.98 / F10d whitewater 3.52
+    big:s3:w3:none:straight: A0 whitewater 1.90 / F10d lasts
+    big:s3:w6:compress:left: A0 balance 2.55 / F10d balance 2.40
+    big:s3:w6:compress:right: A0 lasts / F10d balance 2.35
+    big:s3:w6:crouch:left: A0 lasts / F10d balance 2.52
+    big:s3:w6:none:left: A0 balance 2.82 / F10d balance 2.62
+    big:s3:w6:none:right: A0 balance 2.82 / F10d balance 3.97
+    big:s3:w7:compress:right: A0 lasts / F10d balance 1.55
+    big:s3:w9:none:left: A0 lasts / F10d balance 3.83
+    big:s3:w9:none:right: A0 lasts / F10d balance 4.53
+  none: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -1.27 (n 28, up 9, down 19, mean -1.52) deg
+    H by tS 2.50 +5.96 (n 20, up 14, down 6, mean +4.08) deg
+    H by tS 3.00 +10.04 (n 11, up 9, down 2, mean +11.27) deg
+    the run-on H(REL+0.5)-H(REL) +9.62 (n 20, up 14, down 6, mean +5.57) deg
+    +0.25 s: bank +0.18 (n 32, up 19, down 13, mean +0.22) deg [4.2 -> 4.3]; rail +0.24 (n 32, up 19, down 13, mean +0.20) deg [1.4 -> 1.6]; depth +0.00 (n 32, up 6, down 4, mean -0.01) m
+    +0.50 s: bank -0.54 (n 30, up 12, down 18, mean -0.56) deg [11.3 -> 11.0]; rail -1.37 (n 30, up 9, down 21, mean -1.29) deg [8.6 -> 8.3]; depth +0.01 (n 30, up 17, down 11, mean -0.01) m
+    +1.00 s: bank +6.24 (n 28, up 25, down 3, mean +5.10) deg [32.5 -> 32.4]; rail +3.93 (n 28, up 24, down 4, mean +3.86) deg [26.1 -> 29.3]; depth +0.00 (n 28, up 18, down 10, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +4.22 (n 34, up 25, down 7, mean +2.39) deg [32.5 -> 31.6]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +1.87 (n 34, up 22, down 12, mean +0.86) deg [27.4 -> 29.3]
+    the steer's peak (tS 1.0-REL): peak rail +2.22 (n 34, up 25, down 9, mean +0.95) deg [28.4 -> 30.4]
+    ask at tS 1.10 +0.00 (n 34, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 32, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 30, up 6, down 0, mean +1.60) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -3.58 (n 34, up 12, down 22, mean -4.50) deg/s [base -18.87 -> -20.38]; least H -0.10 (n 34, up 16, down 17, mean +0.55) deg [base -3.336 -> -2.967]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.16 (n 27, up 12, down 15, mean +0.49) deg
+    H by tS 2.50 +5.26 (n 19, up 18, down 1, mean +7.56) deg
+    H by tS 3.00 +11.44 (n 15, up 13, down 2, mean +10.26) deg
+    the run-on H(REL+0.5)-H(REL) +5.04 (n 19, up 18, down 1, mean +6.93) deg
+    +0.25 s: bank +0.12 (n 34, up 18, down 16, mean +0.11) deg [4.3 -> 4.2]; rail +0.12 (n 34, up 19, down 15, mean +0.15) deg [1.5 -> 1.7]; depth +0.00 (n 34, up 0, down 8, mean -0.00) m
+    +0.50 s: bank +0.63 (n 28, up 20, down 8, mean +0.94) deg [10.4 -> 11.8]; rail +0.48 (n 28, up 20, down 8, mean +0.38) deg [6.9 -> 7.4]; depth +0.00 (n 28, up 8, down 0, mean +0.00) m
+    +1.00 s: bank +5.12 (n 27, up 23, down 4, mean +4.68) deg [24.2 -> 29.6]; rail +5.36 (n 27, up 23, down 4, mean +5.06) deg [19.0 -> 23.1]; depth +0.01 (n 27, up 22, down 3, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +4.37 (n 36, up 29, down 6, mean +3.63) deg [24.2 -> 28.6]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +4.21 (n 36, up 26, down 10, mean +2.69) deg [19.3 -> 23.0]
+    the steer's peak (tS 1.0-REL): peak rail +4.61 (n 36, up 27, down 9, mean +3.12) deg [19.5 -> 23.0]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.01) deg
+    ask at tS 1.25 +0.00 (n 34, up 6, down 0, mean +0.86) deg
+    ask at tS 1.50 +0.00 (n 28, up 8, down 0, mean +1.05) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -2.72 (n 36, up 15, down 21, mean -4.81) deg/s [base -12.49 -> -16.70]; least H +0.00 (n 36, up 17, down 16, mean +0.60) deg [base -2.066 -> -1.940]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.21 (n 28, up 12, down 16, mean -0.08) deg
+    H by tS 2.50 +2.35 (n 21, up 18, down 3, mean +3.26) deg
+    H by tS 3.00 +8.88 (n 18, up 14, down 4, mean +8.12) deg
+    the run-on H(REL+0.5)-H(REL) +2.64 (n 21, up 18, down 3, mean +3.43) deg
+    +0.25 s: bank -0.12 (n 36, up 14, down 22, mean +0.33) deg [4.2 -> 4.1]; rail -0.10 (n 36, up 16, down 20, mean +0.30) deg [1.5 -> 1.5]; depth +0.00 (n 36, up 12, down 4, mean -0.01) m
+    +0.50 s: bank +0.42 (n 30, up 20, down 10, mean +0.87) deg [10.5 -> 11.5]; rail +0.31 (n 30, up 18, down 12, mean +0.47) deg [6.0 -> 6.1]; depth +0.00 (n 30, up 2, down 0, mean +0.00) m
+    +1.00 s: bank +3.27 (n 28, up 21, down 7, mean +2.60) deg [23.5 -> 24.9]; rail +2.98 (n 28, up 22, down 6, mean +2.38) deg [18.6 -> 21.7]; depth +0.00 (n 28, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +2.67 (n 36, up 26, down 8, mean +1.31) deg [24.0 -> 25.9]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +1.78 (n 36, up 26, down 10, mean +0.74) deg [19.7 -> 22.2]
+    the steer's peak (tS 1.0-REL): peak rail +2.00 (n 36, up 24, down 12, mean +4.00) deg [19.7 -> 22.2]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.39) deg
+    ask at tS 1.25 +0.00 (n 36, up 6, down 0, mean +0.95) deg
+    ask at tS 1.50 +0.00 (n 30, up 10, down 0, mean +1.01) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.27 (n 36, up 19, down 17, mean -0.18) deg/s [base -10.27 -> -9.13]; least H +0.00 (n 36, up 17, down 16, mean +0.20) deg [base -1.284 -> -1.228]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+Rule 9 on this bench against A0 (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  F5    : line 1 12 of 36 (base 9) MISSED; line 2 H by tS 2.5 +1.63 (n 20, up 18, down 2, mean +1.73) met; line 3 11 lost MISSED; line 4 (bench) compress 9 -> 12, crouch 6 -> 11 MISSED
+  F10   : line 1 15 of 36 (base 9) MISSED; line 2 H by tS 2.5 +5.56 (n 18, up 18, down 0, mean +6.22) met; line 3 19 lost MISSED; line 4 (bench) none 13 -> 16, compress 9 -> 15, crouch 6 -> 12, straight 3 -> 4 MISSED
+  F15   : line 1 20 of 36 (base 9) MISSED; line 2 H by tS 2.5 +9.34 (n 16, up 15, down 1, mean +9.32) met; line 3 30 lost MISSED; line 4 (bench) none 13 -> 22, compress 9 -> 20, crouch 6 -> 13, straight 3 -> 5 MISSED
+  F10d  : line 1 12 of 36 (base 9) MISSED; line 2 H by tS 2.5 +5.26 (n 19, up 18, down 1, mean +7.56) met; line 3 14 lost MISSED; line 4 (bench) none 13 -> 18, compress 9 -> 12, crouch 6 -> 10 MISSED
+
+#### F10d against Ad
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/b1 (big, seeds [1, 2, 3]) REL 2.0; base Ad; arms F10d; labelled rides Ad 162, F10d 162
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  Ad    : none 0/10 (= 10); 12; 1; 13 of 36 | compress 0/8 (= 8); 12; 0; 16 of 36 | crouch 0/8 (= 8); 12; 0; 16 of 36 | straight: balance 3, lasting 33 of 54
+  F10d  : none 0/18 (= 18); 12; 2; 4 of 36 | compress 1/11 (= 12); 12; 0; 12 of 36 | crouch 0/10 (= 10); 12; 0; 14 of 36 | straight: balance 3, lasting 33 of 54
+
+-- F10d against Ad
+  lasting rides lost: 17
+    big:s1:w11:none:left: balance 3.15
+    big:s1:w11:none:right: balance 3.05
+    big:s1:w6:compress:left: balance 3.05
+    big:s1:w6:crouch:left: balance 2.77
+    big:s1:w9:none:left: balance 2.20
+    big:s2:w6:crouch:left: balance 4.93
+    big:s2:w6:none:left: balance 2.83
+    big:s2:w6:none:right: balance 3.00
+    big:s3:w13:compress:left: balance 2.50
+    big:s3:w3:none:left: whitewater 4.88
+    big:s3:w6:compress:left: balance 2.40
+    big:s3:w6:compress:right: balance 2.35
+    big:s3:w6:crouch:left: balance 2.52
+    big:s3:w6:none:left: balance 2.62
+    big:s3:w7:compress:right: balance 1.55
+    big:s3:w9:none:left: balance 3.83
+    big:s3:w9:none:right: balance 4.53
+  lasting rides gained: 2: big:s2:w10:compress:right (balance 3.07), big:s2:w10:crouch:left (balance 2.62)
+  rides whose fate or fall time differs (98):
+    big:s1:w11:none:left: Ad lasts / F10d balance 3.15
+    big:s1:w11:none:right: Ad lasts / F10d balance 3.05
+    big:s1:w13:compress:left: Ad wave 1.83 / F10d wave 1.63
+    big:s1:w13:compress:right: Ad wave 2.45 / F10d wave 1.83
+    big:s1:w13:compress:straight: Ad wave 1.82 / F10d wave 1.67
+    big:s1:w13:crouch:left: Ad wave 1.68 / F10d wave 1.72
+    big:s1:w13:crouch:right: Ad wave 1.77 / F10d wave 1.78
+    big:s1:w13:crouch:straight: Ad wave 1.65 / F10d wave 1.53
+    big:s1:w13:none:left: Ad wave 1.73 / F10d wave 1.67
+    big:s1:w13:none:right: Ad wave 1.73 / F10d wave 1.67
+    big:s1:w13:none:straight: Ad wave 1.73 / F10d wave 1.67
+    big:s1:w5:compress:left: Ad balance 2.17 / F10d balance 2.15
+    big:s1:w5:compress:right: Ad balance 2.17 / F10d balance 2.13
+    big:s1:w5:crouch:left: Ad balance 2.12 / F10d balance 2.13
+    big:s1:w5:crouch:right: Ad balance 2.10 / F10d balance 2.12
+    big:s1:w5:none:left: Ad balance 2.18 / F10d balance 2.23
+    big:s1:w5:none:right: Ad balance 2.22 / F10d balance 2.15
+    big:s1:w6:compress:left: Ad lasts / F10d balance 3.05
+    big:s1:w6:compress:right: Ad balance 4.78 / F10d balance 3.63
+    big:s1:w6:compress:straight: Ad balance 4.70 / F10d balance 4.78
+    big:s1:w6:crouch:left: Ad lasts / F10d balance 2.77
+    big:s1:w6:crouch:right: Ad balance 4.77 / F10d balance 3.37
+    big:s1:w6:crouch:straight: Ad balance 4.72 / F10d balance 4.73
+    big:s1:w6:none:left: Ad balance 4.52 / F10d balance 2.83
+    big:s1:w6:none:right: Ad balance 4.95 / F10d balance 2.97
+    big:s1:w6:none:straight: Ad balance 4.90 / F10d balance 4.93
+    big:s1:w8:compress:left: Ad wave 1.30 / F10d wave 1.60
+    big:s1:w8:compress:right: Ad wave 1.30 / F10d wave 1.60
+    big:s1:w8:compress:straight: Ad wave 1.30 / F10d wave 1.60
+    big:s1:w8:none:left: Ad wave 1.47 / F10d wave 1.65
+    big:s1:w8:none:right: Ad wave 1.47 / F10d wave 1.65
+    big:s1:w8:none:straight: Ad wave 1.47 / F10d wave 1.65
+    big:s1:w9:compress:left: Ad balance 2.22 / F10d balance 2.20
+    big:s1:w9:compress:right: Ad balance 2.12 / F10d balance 2.22
+    big:s1:w9:crouch:left: Ad balance 2.28 / F10d balance 2.18
+    big:s1:w9:crouch:right: Ad balance 2.27 / F10d balance 2.17
+    big:s1:w9:none:left: Ad lasts / F10d balance 2.20
+    big:s1:w9:none:right: Ad balance 2.82 / F10d balance 2.18
+    big:s2:w10:compress:left: Ad balance 2.62 / F10d balance 2.95
+    big:s2:w10:compress:right: Ad balance 3.07 / F10d lasts
+    big:s2:w10:crouch:left: Ad balance 2.62 / F10d lasts
+    big:s2:w10:none:left: Ad balance 2.68 / F10d balance 3.00
+    big:s2:w10:none:right: Ad balance 2.80 / F10d balance 2.78
+    big:s2:w12:compress:left: Ad wave 2.67 / F10d wave 3.30
+    big:s2:w12:compress:right: Ad wave 3.27 / F10d wave 2.80
+    big:s2:w12:compress:straight: Ad wave 2.22 / F10d wave 2.10
+    big:s2:w12:crouch:left: Ad wave 2.47 / F10d wave 2.70
+    big:s2:w12:crouch:right: Ad wave 3.22 / F10d wave 3.37
+    big:s2:w12:crouch:straight: Ad wave 2.22 / F10d wave 2.27
+    big:s2:w12:none:left: Ad wave 0.95 / F10d wave 1.45
+    big:s2:w12:none:right: Ad wave 0.95 / F10d wave 1.37
+    big:s2:w12:none:straight: Ad wave 0.95 / F10d wave 1.35
+    big:s2:w16:compress:left: Ad wave 4.20 / F10d wave 3.07
+    big:s2:w16:compress:right: Ad wave 4.00 / F10d wave 3.98
+    big:s2:w16:compress:straight: Ad wave 4.43 / F10d wave 4.23
+    big:s2:w16:crouch:left: Ad wave 4.35 / F10d wave 2.95
+    big:s2:w16:crouch:right: Ad wave 4.10 / F10d wave 3.13
+    big:s2:w16:crouch:straight: Ad wave 4.20 / F10d wave 4.15
+    big:s2:w16:none:left: Ad wave 3.98 / F10d wave 3.65
+    big:s2:w16:none:right: Ad wave 3.87 / F10d wave 4.22
+    big:s2:w16:none:straight: Ad wave 4.32 / F10d wave 4.78
+    big:s2:w5:compress:left: Ad wave 1.35 / F10d wave 1.75
+    big:s2:w5:compress:right: Ad wave 1.35 / F10d wave 1.75
+    big:s2:w5:compress:straight: Ad wave 1.35 / F10d wave 1.75
+    big:s2:w5:crouch:left: Ad wave 1.57 / F10d wave 1.92
+    big:s2:w5:crouch:right: Ad wave 1.57 / F10d wave 1.92
+    big:s2:w5:crouch:straight: Ad wave 1.57 / F10d wave 1.92
+    big:s2:w5:none:left: Ad wave 2.02 / F10d wave 2.53
+    big:s2:w5:none:right: Ad wave 2.02 / F10d wave 2.53
+    big:s2:w5:none:straight: Ad wave 2.02 / F10d wave 2.53
+    big:s2:w6:crouch:left: Ad lasts / F10d balance 4.93
+    big:s2:w6:none:left: Ad lasts / F10d balance 2.83
+    big:s2:w6:none:right: Ad lasts / F10d balance 3.00
+    big:s3:w10:compress:left: Ad wave 1.42 / F10d wave 1.17
+    big:s3:w10:compress:right: Ad wave 1.42 / F10d wave 1.17
+    big:s3:w10:compress:straight: Ad wave 1.42 / F10d wave 1.17
+    big:s3:w10:crouch:left: Ad wave 1.55 / F10d wave 1.43
+    big:s3:w10:crouch:right: Ad wave 1.55 / F10d wave 1.43
+    big:s3:w10:crouch:straight: Ad wave 1.55 / F10d wave 1.43
+    big:s3:w10:none:left: Ad wave 1.77 / F10d wave 1.22
+    big:s3:w10:none:right: Ad wave 1.77 / F10d wave 1.22
+    big:s3:w10:none:straight: Ad wave 1.77 / F10d wave 1.22
+    big:s3:w13:compress:left: Ad lasts / F10d balance 2.50
+    big:s3:w13:compress:right: Ad balance 2.88 / F10d balance 2.63
+    big:s3:w13:crouch:left: Ad balance 2.77 / F10d balance 2.43
+    big:s3:w13:crouch:right: Ad balance 2.72 / F10d balance 2.45
+    big:s3:w13:none:left: Ad balance 2.90 / F10d balance 2.37
+    big:s3:w13:none:right: Ad balance 2.85 / F10d balance 2.27
+    big:s3:w3:none:left: Ad lasts / F10d whitewater 4.88
+    big:s3:w3:none:right: Ad whitewater 3.88 / F10d whitewater 3.52
+    big:s3:w6:compress:left: Ad lasts / F10d balance 2.40
+    big:s3:w6:compress:right: Ad lasts / F10d balance 2.35
+    big:s3:w6:crouch:left: Ad lasts / F10d balance 2.52
+    big:s3:w6:none:left: Ad lasts / F10d balance 2.62
+    big:s3:w6:none:right: Ad balance 2.45 / F10d balance 3.97
+    big:s3:w7:compress:right: Ad lasts / F10d balance 1.55
+    big:s3:w9:none:left: Ad lasts / F10d balance 3.83
+    big:s3:w9:none:right: Ad lasts / F10d balance 4.53
+  none: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -1.42 (n 28, up 10, down 18, mean -1.61) deg
+    H by tS 2.50 +6.76 (n 19, up 18, down 1, mean +7.45) deg
+    H by tS 3.00 +12.15 (n 12, up 11, down 1, mean +15.30) deg
+    the run-on H(REL+0.5)-H(REL) +8.29 (n 19, up 18, down 1, mean +8.84) deg
+    +0.25 s: bank +0.25 (n 32, up 19, down 13, mean +0.20) deg [4.2 -> 4.3]; rail +0.21 (n 32, up 20, down 12, mean +0.18) deg [1.5 -> 1.6]; depth +0.00 (n 32, up 4, down 6, mean -0.01) m
+    +0.50 s: bank -0.55 (n 30, up 9, down 21, mean -0.67) deg [11.6 -> 11.0]; rail -1.22 (n 30, up 9, down 21, mean -1.19) deg [9.0 -> 8.3]; depth +0.01 (n 30, up 17, down 13, mean +0.00) m
+    +1.00 s: bank +4.70 (n 28, up 25, down 3, mean +4.62) deg [31.6 -> 32.4]; rail +4.36 (n 28, up 24, down 4, mean +3.88) deg [25.2 -> 29.3]; depth +0.00 (n 28, up 16, down 12, mean -0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +4.51 (n 34, up 28, down 6, mean +1.67) deg [31.6 -> 31.6]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +2.99 (n 34, up 24, down 10, mean +0.76) deg [27.5 -> 29.3]
+    the steer's peak (tS 1.0-REL): peak rail +2.86 (n 34, up 26, down 8, mean +1.29) deg [28.2 -> 30.4]
+    ask at tS 1.10 +0.00 (n 34, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 32, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 30, up 6, down 0, mean +1.16) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -3.75 (n 34, up 10, down 24, mean -4.81) deg/s [base -17.13 -> -20.38]; least H -0.07 (n 34, up 16, down 17, mean +0.12) deg [base -3.220 -> -2.967]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 +0.07 (n 27, up 15, down 12, mean +0.56) deg
+    H by tS 2.50 +4.95 (n 20, up 18, down 2, mean +6.01) deg
+    H by tS 3.00 +11.46 (n 16, up 15, down 1, mean +13.27) deg
+    the run-on H(REL+0.5)-H(REL) +4.42 (n 20, up 18, down 2, mean +5.71) deg
+    +0.25 s: bank +0.12 (n 34, up 18, down 16, mean +0.14) deg [4.2 -> 4.2]; rail +0.14 (n 34, up 19, down 15, mean +0.19) deg [1.6 -> 1.7]; depth +0.00 (n 34, up 0, down 4, mean -0.00) m
+    +0.50 s: bank +0.43 (n 30, up 21, down 9, mean +0.85) deg [10.6 -> 11.8]; rail +0.46 (n 30, up 20, down 10, mean +0.38) deg [6.6 -> 7.4]; depth +0.00 (n 30, up 9, down 0, mean +0.00) m
+    +1.00 s: bank +3.83 (n 27, up 21, down 6, mean +3.68) deg [26.5 -> 29.6]; rail +4.59 (n 27, up 22, down 5, mean +4.47) deg [20.1 -> 23.1]; depth +0.01 (n 27, up 22, down 3, mean +0.01) m
+    the steer's peak (tS 1.0-REL): peak bank +3.46 (n 36, up 27, down 9, mean +2.95) deg [26.7 -> 28.6]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +3.90 (n 36, up 26, down 10, mean +2.45) deg [20.2 -> 23.0]
+    the steer's peak (tS 1.0-REL): peak rail +4.28 (n 36, up 26, down 10, mean +3.19) deg [20.4 -> 23.0]
+    ask at tS 1.10 +0.00 (n 36, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 34, up 6, down 0, mean +0.22) deg
+    ask at tS 1.50 +0.00 (n 30, up 10, down 0, mean +1.30) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -2.13 (n 36, up 15, down 21, mean -5.14) deg/s [base -13.80 -> -16.70]; least H +0.00 (n 36, up 16, down 17, mean +0.16) deg [base -2.077 -> -1.940]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 36; o rows equal to the base's on 0
+    H by tS 2.00 -0.39 (n 28, up 8, down 20, mean -0.18) deg
+    H by tS 2.50 +2.98 (n 21, up 17, down 4, mean +3.29) deg
+    H by tS 3.00 +7.63 (n 17, up 15, down 2, mean +8.70) deg
+    the run-on H(REL+0.5)-H(REL) +2.51 (n 21, up 18, down 3, mean +3.30) deg
+    +0.25 s: bank -0.11 (n 36, up 15, down 21, mean +0.17) deg [4.2 -> 4.1]; rail -0.17 (n 36, up 15, down 21, mean +0.22) deg [1.5 -> 1.5]; depth +0.00 (n 36, up 12, down 2, mean -0.01) m
+    +0.50 s: bank +0.39 (n 32, up 21, down 11, mean +0.19) deg [10.4 -> 11.5]; rail +0.21 (n 32, up 19, down 13, mean +0.01) deg [6.0 -> 6.1]; depth +0.00 (n 32, up 0, down 2, mean -0.00) m
+    +1.00 s: bank +1.94 (n 28, up 20, down 8, mean +1.54) deg [22.1 -> 24.9]; rail +1.91 (n 28, up 20, down 8, mean +1.55) deg [19.7 -> 21.7]; depth +0.00 (n 28, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +0.87 (n 36, up 22, down 12, mean +0.22) deg [22.6 -> 25.9]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.95 (n 36, up 22, down 14, mean -0.35) deg [20.6 -> 22.2]
+    the steer's peak (tS 1.0-REL): peak rail +1.18 (n 36, up 24, down 12, mean +3.16) deg [20.7 -> 22.2]
+    ask at tS 1.10 +0.00 (n 36, up 2, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 36, up 6, down 0, mean +0.69) deg
+    ask at tS 1.50 +0.00 (n 32, up 10, down 0, mean +0.31) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -0.24 (n 36, up 17, down 19, mean -1.77) deg/s [base -8.94 -> -9.13]; least H +0.01 (n 36, up 18, down 15, mean -0.03) deg [base -1.290 -> -1.228]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+Rule 9 on this bench against Ad (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  F10d  : line 1 12 of 36 (base 8) MISSED; line 2 H by tS 2.5 +4.95 (n 20, up 18, down 2, mean +6.01) met; line 3 17 lost MISSED; line 4 (bench) none 10 -> 18, compress 8 -> 12, crouch 8 -> 10 MISSED
