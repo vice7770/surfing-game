@@ -1,0 +1,13 @@
+D (3.8j full-dry) against the braced baseline: lasting rides lost 2, gained 9
+   lost big:s3:w13:crouch:left balance 2.7667
+   lost big:s3:w13:crouch:right balance 2.7167
+   rides with no stand: 0 []
+DH against the braced baseline: lasting rides lost 7, gained 24
+   lost big:s2:w10:crouch:right balance 2.7
+   lost big:s3:w7:none:left wave 3.35
+   lost big:s3:w7:none:right wave 4.6333
+   lost med:s1:w10:hisway whitewater 2.4167
+   lost med:s2:w6:hisway wave 2.35
+   lost med:s3:w6:hisway no stand
+   lost med:s3:w12:hisway whitewater 2.4333
+   rides with no stand: 39 ['big:s1:w13', 'big:s1:w8', 'big:s3:w10', 'med:s1:w8', 'med:s2:w5', 'med:s3:w6', 'med:s3:w9']

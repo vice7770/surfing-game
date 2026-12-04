@@ -34,7 +34,7 @@ the hull's normal).
    | | line 1 (b1 Compress falls ≤ 9) | line 2 (H by tS 2.5 ≥ 0) | line 3 (no lasting ride lost) | line 4 (no group worse) |
    | --- | --- | --- | --- | --- |
    | **D**, b1 | ✓ 8 of 36 | ✓ +0.09° | ✗ 2 lost (`s3:w13:crouch:left|right`) | bench ✗ (Crouch 6 → 8); full report ✓ (3.8j's, control equal) |
-   | **DH**, b1 | ✓ 3 of 30 stood | ✗ −2.42° (7 up, 16 down) | ✗ 4 lost | bench ✓; full report: §6 |
+   | **DH**, b1 | ✓ 3 of 30 stood | ✗ −2.42° (7 up, 16 down) | ✗ 4 lost | bench ✓; full report ✓ by count (but 39 rides not caught, 7 lasting lost; §6) |
    | D, b2 | ✗ 19 (A0 20) | ✓ +0.44° | ✗ 1 lost | ✗ (Crouch 18 → 19) |
    | DH, b2 | ✗ 13 of 30 (A0 20) | ✗ −1.02° (by tS 3.0 −6.97°) | ✗ 1 lost | ✓ |
 
@@ -76,7 +76,7 @@ the hull's normal).
 One queue (`tools/queue.py`, `jobs.txt`; at most 3 of mine; the machine at 8 at most, 3.9b running 5):
 - b1: 23:58–00:21 UTC. m8: 00:21–00:36. The reversal bench: 00:35–01:24. b2: 00:51–01:24.
 - D's report controls: `big:s1` alone 01:09–01:23; the quick report 01:10–01:50.
-- DH's full report (`--jobs 2`): from 01:24.
+- DH's full report (`--jobs 2`): 01:24–02:21.
 - Held-out seeds 4–5: **not run.** Neither arm met lines 1–3 on b1, so the gate files say `skip` (written 00:22).
 Readers: `tools/` (`forces.py`, `speeds.py`, `roll.py`, `rule5.py`, `bench.py`, `rdesign.py`, `prestand.py`, `paddle.py`,
 `buoyshare.py`, `vs_b2.py`, `samerep.py`, `same.py`), all called from `tools/read_all.sh`; outputs in `out/`.
@@ -259,7 +259,35 @@ the support it was meant to.
 - **D:** 3.8j's `full-dry` (control C2 equal): balance falls big 49 / 52, med 16 / 16, tw-catch 10 / 11, tw-ride 13 / 13 —
   line 4 met; 22 regression lines, explained in 3.8j's README §5 (11 the faster board reaching its fall sooner, 7 the dry
   deck's roll at the 1 s release, 4 reserve lines) [M].
-- **DH:** FULL-DH-PENDING
+- **DH** (`--mode full --jobs 2`, 01:24–02:21 UTC, 57.0 min, the report's "Exit 1"; `out/full-DH-against-baseline.out`,
+  `out/full-lost.out`) [M]:
+
+  | group | rides with a stand (DH / baseline) | balance falls (DH / baseline) | wave | whitewater | lasted 5 s |
+  | --- | --- | --- | --- | --- | --- |
+  | tw-catch | 13 / 13 | 9 / 11 | 0 / 0 | 0 / 0 | 4 / 2 |
+  | tw-ride | 13 / 13 | 12 / 13 | 0 / 0 | 0 / 0 | 1 / 0 |
+  | med | **27 / 39** | 7 / 16 | 11 / 14 | 6 / 3 | 3 / 6 |
+  | big | **135 / 162** | 34 / 52 | 31 / 54 | 0 / 3 | 70 / 53 |
+
+  - **Line 4 is met** by the count: no group has more balance falls. But 39 rides have no stand at all (big `s1:w8`,
+    `s1:w13`, `s3:w10`; med `s1:w8`, `s2:w5`, `s3:w6`, `s3:w9`): their falls are not counted, so the count flatters DH.
+  - **Line 3 against the baseline: 7 lasting rides lost** (`big:s2:w10:crouch:right` balance 2.70 s;
+    `big:s3:w7:none:left|right` wave 3.35 and 4.63 s; `med:s1:w10:hisway` whitewater 2.42; `med:s2:w6:hisway` wave 2.35;
+    `med:s3:w6:hisway` no stand; `med:s3:w12:hisway` whitewater 2.43), 24 gained. D (3.8j's): 2 lost, 9 gained.
+  - **The 24 regression lines, by kind:**
+    1. **Snap falls sooner, 6 lines** (`big:s1:w6:snap:left`, `s1:w9:snap:right`, `s3:w6:snap:left`, `s3:w9:snap:right`,
+       `s3:w13:snap:left`, `tw-catch:snap:left`; 0.4–1.4 s sooner). [I] Snap's quick roll against the stiffer roll DH
+       gives the board; not traced.
+    2. **Lasting rides lost, 7 lines, with 3 reserve lines on the same rides** (above). Five are his way on Medium or tall
+       on `big:s3:w7`, rides whose take-off DH moved (later stand, 3 m/s slower at tS 1.5 on `s3:w7`, §4.1); one is a Medium
+       wave DH does not catch; one (`big:s2:w10:crouch:right`) is an edge ride.
+    3. **Falls sooner, 3 lines**: `big:s2:w10:crouch:left` 2.68 against 3.70 s (3.8j's named ride; D 2.62),
+       `tw-catch:compress:right` 3.92 against 4.28 (D's too), `tw-ride:crouch:left` 3.23 against 3.57.
+    4. **The lowest reserve 0.10 lower, 5 lines**: `big:s2:w16:crouch:right` (a wave fall in both, later with DH),
+       `big:s3:w7:compress:left` (lasts in both), and the three `tw-ride` straight rides (fall in both).
+  - 83 improvement lines stand against them (most: big rides that now last or fall later, the smaller turns).
+  - [I] DH's report is a different take-off with a stiffer, smaller turn; its fewer balance falls come with 39 rides not
+    caught and 7 lasting rides lost.
 
 ## 7. Predictions against results
 
