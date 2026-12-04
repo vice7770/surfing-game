@@ -84,6 +84,16 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 19:17 UTC (the surfer track): his new requirement, a 1.5 m wave is enough for a stable speed (handoff
+  rule 15).**
+  - Relayed, shortly before 19:16 UTC, and to be assigned. His words are in the handoff's rule 15. His suspect is "the water mass".
+  - Folded into the advisor's read-only check as question 6 (amendment A, about 19:18 UTC):
+    - which bench is the 1.5 m wave;
+    - the water's flow on the face and how much of its push reaches the board, in the game against a real 1.5 m wave;
+    - the face's steepness in a real 1.5 m wave's pocket against the game's;
+    - where a real surfer rides to keep speed, against the foot where ours ends up;
+    - and what 3.9g's corrected water changes.
+  - If the wave's shape must change, it comes back to him as a decision. Steeper faces stay paused.
 - **Status, 2026-12-04, about 19:15 UTC (the surfer track): his choice on 3.9g is (c), the water-physics advisor first.**
   - Relayed: shortly before 19:13 UTC he picked "C: ask the advisor first (Recommended)". The question set out (a), (b), (c) and
     "skip it for now".

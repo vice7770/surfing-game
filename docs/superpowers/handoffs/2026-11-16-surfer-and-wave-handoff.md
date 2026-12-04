@@ -142,6 +142,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What it means:** the surfer may begin leaving the turn as the player eases the stick back, before it is centred. A released
      gamepad stick snaps back to centre in a few hundredths of a second, so the cue is the player's easing.
    - **What stays:** rule 10 (the stick sets the turn), rule 12 (the way out keeps Compress low, weight centred) and rule 13.
+15. **A 1.5 m wave is enough for a stable speed** (2026-12-04, shortly before 19:16 UTC, relayed by the orchestration session; he
+   asked for it to be assigned). His words: "to let you know that people do surf in small waves this wave should be enough to
+   fulffill all my requests. The size of 1.5 m is enough for the surfer to move and not lose speed, maybe its the water mass, not
+   sure but this need to be assign. I dont need to surfer 3meter waves to have stable speed".
+   - **What it means:** on the game's 1.5 m waves the surfer must be able to move and keep a stable speed, as real surfers do on
+     small waves. A bigger wave is not the answer.
+   - **His suspect:** "the water mass", the wave's moving water and its push on the board. Not yet checked.
+   - **Assigned:** the water-physics advisor's read-only check answers why first (3.9g's follow-up, his pick C). Steeper faces stay
+     paused ("Not now"). If the wave's shape must change, that comes back to him as a decision.
 
 ## Surfer track — where it actually is
 
