@@ -84,6 +84,15 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 15:28 UTC (the surfer track): his rule 14 ("Yes, start before"); 3.9e dispatched (leave the turn early).**
+  - **His answer,** direct in this session, to "Should the surfer start his exit before you let go of the stick?": "Yes, start before".
+    It is rule 14 in the handoff (`96f53248`).
+  - **3.9e** (`claude/exit-early`, brief at `<scratch>/39e-brief/BRIEF.md`; Opus at high effort; lean; at most 6 processes):
+    - an eased-release stick script, a ramp of about 0.3 s, because a released gamepad stick snaps back;
+    - `?exitEarly=x1|x2`: 3.9d's ankle-push lever, triggered when the stick starts easing back, in Compress;
+    - x2 adds the forward stance;
+    - judged against the eased base X0.
+  - **Usage:** 93 % weekly at 13:43. If it passes 95 %, the builder stops at a clean point.
 - **Status, 2026-12-04, about 13:43 UTC (the surfer track): 3.9d reviewed. The exit needs his design call; no new round, weekly usage at
   92 %.**
   - **3.9d** (`claude/carve-release` `6bd1b61c`; my review is README §11, `3bc9fa91`): no arm passes.
