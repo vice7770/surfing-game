@@ -84,6 +84,13 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 18:14 UTC (the surfer track): 3.9g reviewed and signed; How the Surfer Moves is at version 58.**
+  - My review: `claude/flow-fix` `b56de8e8` (README §8). My readers (scratch `39g-review/`) confirm the catch counts, the flow
+    residual (+0.027 m/s), C1 and the quick report's 10 regressions.
+  - Correction to the 3.9g status below: around the stand the upward flow is 0.46–0.57 m/s lower (0.47 at the stand's instant,
+    0.57 over the 1.2 s pop-up).
+  - The page (artifact version `1796408065-712d`): the 3.9g entry, and the 3.9c line on the pressure drag now answered.
+  - Waiting: his choice (a, b or c). Usage 97 % weekly at 17:59; his stop is 99 %.
 - **Status, 2026-12-04, about 17:57 UTC (the surfer track): 3.9g done. The flow fix is right, but it breaks the take-off.**
   - **The switch:** `claude/flow-fix` `61dbf43c`; `?flowW=kinematic`, off by default and pinned off online. Off equals today byte for byte.
   - **It fixes the flow:**

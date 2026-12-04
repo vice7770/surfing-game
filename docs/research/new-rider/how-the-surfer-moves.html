@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 57, 2026-12-04: 3.9f and the advisor (the drag is steady and right;
+     Function lines are from claude/turn-entry a1f22e33. Version 58, 2026-12-04: 3.9g (the board's upward water flow fixed behind ?flowW=kinematic: the pressure under the board matches the
+     textbook, but the catch breaks, 2 of 42 Big waves against 18; his choice of next step); version 57, 2026-12-04: 3.9f and the advisor (the drag is steady and right;
      he loses speed at the wave's foot, where the push falls; Compress costs nothing on straight rides); version 56, 2026-12-04: 3.9d (the exit: the ankles' own push moves his
      weight back 10 cm in 0.32 s; back at the release steadies the 1 s turn but costs elsewhere; falls in the first quarter second
      after the release are out of reach of anything done at the release; nothing passes); version 55, 2026-12-04: 3.9c (the board's friction: the deck was counted wet;
@@ -1088,6 +1089,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>3.8x measured the board alone in a held turn. Pointing its floating force along the tilted board, as the water-physics advisor suspected, adds only 1–10 % to the pull and saves none of the lost turns. At 5–6 m/s on a 30–45° rail the test board is lost by spinning its nose in and digging its rail, while it pulls as hard as a real board. With the rider's weight 15 cm further forward than the test's usual place, it holds a 40–45° rail at 6 m/s with the pull of a real cutback (about 48° of lean); 15 cm further forward again, it is lost again. So the deep turn needs the weight in a narrow band along the board. On a deep rail the pull also sags to about half for a moment, about half a second after the rail is set. Where the game's own surfer stands in a deep turn has not been measured against that band yet.</li>
         <li>3.8y measured where the game's surfer stands in a deep turn: about 0.24 m behind the board's middle, over the middle of his feet, in every turn and every fall. The Compress posture moves him 2–6 cm, and the bots never trim. In the test, a 40–45° rail at 5–7 m/s pulls a real cutback only with the weight 0.05–0.25 m further forward, in a band that moves forward with speed (to about the board's middle at 8–10 m/s); the game's surfer is behind it. Most of his deep rails come at 9.5–12 m/s, or after the board slows to 2–5 m/s, where no place holds. The half-second sag belongs to a weight set too far back. Next: weight forward in a carve, behind a switch.</li>
         <li>3.8z tried moving his weight forward during the carve, through the feet's pressure target. His weight follows such a shift about a second late, so it lands after you let go and the board then holds its rail: more falls, and the reverse turn about 12° slower. A stance placed forward from the start has no such lag; that is 3.9b, running.</li>
+        <li><b>3.9g fixed how fast the water rises under the board</b>, behind a switch (<code>?flowW=kinematic</code>, on <code>claude/flow-fix</code>; off, and not for riding yet).
+          <ul>
+            <li>The game made the water under the board rise as fast as the wave's surface rises at a fixed spot. But on the face the water also flows toward the shore, down the slope, so under the board it rises less. The fix counts that: about 0.5 m/s less rise around the stand.</li>
+            <li>With it, the pressure under the board matches a real board's: 0.93–1.14 of the textbook on the face, where today it is 0.3–0.6.</li>
+            <li>But with it on, the surfer can hardly catch a wave: he stands on 2 of 42 big waves instead of 18, and on 2 of 35 medium waves instead of 13. When he stands he is slower through the water (15 km/h against 19 on big waves) and falls within about a second.</li>
+            <li>So the wrong water was helping him catch the wave: the catch, its speed cue and the pop-up were tuned on it. The next step is yours: the fix only once he is standing and planing, so the catch stays as today; or re-tune the catch on the right water; or ask the water-physics advisor first.</li>
+          </ul>
+        </li>
         <li><b>3.9f measured where his speed goes</b>, after you said there is too much drag.
           <ul>
             <li>The water's drag is about right, and about the same everywhere on the wave: it takes 5–7 km/h each second.</li>
@@ -1108,7 +1117,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <li>The game counted the board's deck as wet wherever it lay under the water line, so the friction was 1.4–1.9 times the textbook value. The dry legs (<code>?deckHollow=dry</code>) fix it: 1.08–1.12 times, and the board keeps about 0.5 m/s more after a turn.</li>
             <li>With the dry legs the turn is the same and the falls about the same; the two Crouch rides on one wave still roll over when you let go.</li>
             <li>Adding the hull's own support (<code>&amp;buoyFrame=hull</code>) did not reach the right pressure drag, made the paddle slower, and missed some waves. It is not offered.</li>
-            <li>The board's pressure drag on the wave is still short of the textbook in every version (0.7–0.9 of it). Why is the next question for the advisor.</li>
+            <li>The board's pressure drag on the wave is still short of the textbook in every version (0.7–0.9 of it). The advisor found why: the water under the board rose too fast on the face. 3.9g's switch fixes that (above).</li>
           </ul>
         </li>
         <li><b>3.9b moved the whole stance forward</b> (<code>?stanceFwd=5|10|15</code>, behind a switch).
