@@ -84,6 +84,22 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 17:57 UTC (the surfer track): 3.9g done. The flow fix is right, but it breaks the take-off.**
+  - **The switch:** `claude/flow-fix` `61dbf43c`; `?flowW=kinematic`, off by default and pinned off online. Off equals today byte for byte.
+  - **It fixes the flow:**
+    - the upward flow is 0.53–0.60 m/s lower at the stand;
+    - the pressure ratio Dp ÷ (L tan axis) goes from 0.30–0.60 to 0.93–1.14, against the lab's 1.00;
+    - so the advisor's diagnosis is confirmed.
+  - **But the bot almost never catches a wave:**
+    - 2 of 42 Big waves stand, against 18 today;
+    - each stand falls within about 1 s;
+    - the stand is slower: 15 against 19 km/h on Big.
+    - [I] The surplus flow was paying for the take-off.
+  - **Not ready to ride; his choice of next step:**
+    - (a) the fix only once he is standing and planing, so the catch stays as today;
+    - (b) re-tune the catch on the corrected water, which is bigger;
+    - (c) the advisor first, on what a real catch gets on a 17° face.
+  - The climb-back (3.9h) waits for his choice and for usage.
 - **Status, 2026-12-04, about 17:14 UTC (the surfer track): his three picks.** Relayed, shortly before 17:14 UTC.
   1. **Climbing back up the face after a turn:** "Yes, work on it (Recommended)". This is movement work, behind an off-by-default switch.
   2. **Steeper wave faces:** "Not now (Recommended)". The wave track stays paused.
