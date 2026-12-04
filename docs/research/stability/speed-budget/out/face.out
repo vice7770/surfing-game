@@ -1,0 +1,51 @@
+
+### b1 tall straight [T] ff: tS 0 0.78 (n 18); tS 1 0.56 (n 17); tS 2 0.12 (n 13); tS 3 0.05 (n 13); tS 4 0.03 (n 13); tS 5 0.01 (n 11)
+
+### b1 Compress straight [T] ff: tS 0 0.78 (n 18); tS 1 0.53 (n 18); tS 2 0.12 (n 13); tS 3 0.01 (n 13); tS 4 0.03 (n 13); tS 5 0.01 (n 11)
+
+### b1 his way straight [T] ff: tS 0 0.78 (n 18); tS 1 0.53 (n 18); tS 2 0.12 (n 13); tS 3 0.01 (n 13); tS 4 0.03 (n 13); tS 5 0.01 (n 11)
+
+### b1 his-way turns [T] ff: tS 0 0.78 (n 36); tS 1 0.53 (n 36); tS 2 0.15 (n 24); tS 3 0.16 (n 20); tS 4 0.04 (n 17); tS 5 0.01 (n 16)
+
+### b1 tall turns (3.9c D) [D] ff: tS 0 0.78 (n 36); tS 1 0.56 (n 34); tS 2 0.16 (n 24); tS 3 0.16 (n 18); tS 4 0.07 (n 15); tS 5 0.25 (n 13)
+
+### b1 Compress turns (3.9c D) [D] ff: tS 0 0.78 (n 36); tS 1 0.53 (n 36); tS 2 0.15 (n 25); tS 3 0.16 (n 20); tS 4 0.04 (n 17); tS 5 0.01 (n 16)
+
+### b2 tall turns [T] ff: tS 0 0.78 (n 36); tS 1 0.56 (n 34); tS 2 0.16 (n 24); tS 3 0.13 (n 13); tS 4 0.14 (n 6); tS 5 0.19 (n 3)
+
+### b2 Compress turns [T] ff: tS 0 0.78 (n 36); tS 1 0.53 (n 36); tS 2 0.15 (n 25); tS 3 0.18 (n 15); tS 4 0.13 (n 12); tS 5 0.02 (n 6)
+
+### m8 tall straight [T] ff: tS 0 0.71 (n 13); tS 1 0.37 (n 10); tS 2 0.10 (n 10); tS 3 0.01 (n 9); tS 4 0.00 (n 8); tS 5 0.03 (n 5)
+
+### m8 Compress straight [T] ff: tS 0 0.71 (n 13); tS 1 0.36 (n 11); tS 2 0.10 (n 10); tS 3 0.01 (n 9); tS 4 0.00 (n 8); tS 5 0.03 (n 5)
+
+### m8 his way straight [T] ff: tS 0 0.71 (n 13); tS 1 0.35 (n 10); tS 2 0.10 (n 10); tS 3 0.01 (n 9); tS 4 0.00 (n 8); tS 5 0.03 (n 5)
+
+### m8 his-way turns [T] ff: tS 0 0.71 (n 26); tS 1 0.35 (n 20); tS 2 0.07 (n 19); tS 3 0.02 (n 18); tS 4 0.00 (n 11); tS 5 0.06 (n 5)
+
+### b1: all groups pooled, 34498 standing steps; speed lost in all (sum of negative steps) 1008 m/s
+| ff bin | share of frames | vW km/h median | du/dt km/h/s | drive (slope+wch) | drag (forces) | rel+res | share of all the speed lost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.0-0.1 | 0.29 | 32.6 | -4.03 | +2.71 | -6.52 | -0.22 | 0.35 |
+| 0.1-0.2 | 0.11 | 36.2 | -2.26 | +4.78 | -6.92 | -0.12 | 0.14 |
+| 0.2-0.4 | 0.18 | 32.4 | +2.49 | +8.33 | -6.14 | +0.30 | 0.14 |
+| 0.4-0.6 | 0.16 | 28.0 | +3.67 | +8.05 | -4.91 | +0.53 | 0.12 |
+| 0.6-1.0 | 0.26 | 20.7 | +3.35 | +7.99 | -4.95 | +0.31 | 0.24 |
+
+### m8: all groups pooled, 14203 standing steps; speed lost in all (sum of negative steps) 510 m/s
+| ff bin | share of frames | vW km/h median | du/dt km/h/s | drive (slope+wch) | drag (forces) | rel+res | share of all the speed lost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.0-0.1 | 0.47 | 22.4 | -4.38 | +2.73 | -7.16 | +0.05 | 0.51 |
+| 0.1-0.2 | 0.08 | 26.7 | +0.14 | +6.50 | -6.74 | +0.38 | 0.08 |
+| 0.2-0.4 | 0.21 | 22.5 | -3.71 | +3.10 | -6.31 | -0.50 | 0.21 |
+| 0.4-0.6 | 0.10 | 22.1 | +5.29 | +7.73 | -4.49 | +2.05 | 0.08 |
+| 0.6-1.0 | 0.15 | 15.6 | +2.41 | +8.25 | -6.76 | +0.92 | 0.12 |
+
+### b2: all groups pooled, 12724 standing steps; speed lost in all (sum of negative steps) 409 m/s
+| ff bin | share of frames | vW km/h median | du/dt km/h/s | drive (slope+wch) | drag (forces) | rel+res | share of all the speed lost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.0-0.1 | 0.19 | 31.8 | -3.98 | +3.37 | -7.07 | -0.28 | 0.27 |
+| 0.1-0.2 | 0.14 | 35.1 | -3.33 | +3.87 | -6.79 | -0.40 | 0.19 |
+| 0.2-0.4 | 0.18 | 33.5 | +3.10 | +9.34 | -6.74 | +0.49 | 0.14 |
+| 0.4-0.6 | 0.18 | 28.3 | +4.29 | +8.55 | -4.75 | +0.49 | 0.13 |
+| 0.6-1.0 | 0.31 | 20.6 | +3.35 | +8.02 | -5.01 | +0.34 | 0.27 |

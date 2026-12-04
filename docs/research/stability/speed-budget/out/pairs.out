@@ -1,0 +1,76 @@
+
+### b1: compress:straight minus none:straight (same seed and wave)
+pairs stood: 18
+vW: tS 1: compress:straight 28.3 vs none:straight 28.6 km/h, paired -0.08 m/s (-0.3 km/h; n 17; down 12); tS 2: compress:straight 37.3 vs none:straight 36.8 km/h, paired +0.07 m/s (+0.2 km/h; n 13; down 2); tS 3: compress:straight 34.3 vs none:straight 33.2 km/h, paired +0.08 m/s (+0.3 km/h; n 13; down 1); tS 4: compress:straight 29.1 vs none:straight 29.1 km/h, paired +0.10 m/s (+0.4 km/h; n 13; down 4); tS 5: compress:straight 22.9 vs none:straight 20.2 km/h, paired +0.11 m/s (+0.4 km/h; n 11; down 2)
+
+after standing tS 0-2 [0.0-2.0], 18 pairs; none:straight levels: atk 6.71 deg, pit -9.65, Gz -0.294 m, Nz -0.284, Lz -0.224; compress:straight: atk 6.25, pit -10.04, Gz -0.296, Nz -0.287, Lz -0.222
+  paired compress:straight - none:straight: atk -0.414 (n 18, down 16) deg; pit -0.294 (n 18, down 15) deg; Gz +0.005 (n 18, down 6) m; Nz +0.004 (n 18, down 6) m; Lz +0.007 (n 18, down 6) m
+  paired terms (m/s over the window; N): du +0.086 (+3.3 N); slope -0.024 (-0.9 N); wch +0.008 (+0.3 N); Fp +0.130 (+4.9 N); Ffr -0.007 (-0.3 N); Ffin -0.004 (-0.2 N); Frl -0.000 (-0.0 N); Fr +0.000 (+0.0 N); Fam -0.000 (-0.0 N); Frad +0.001 (+0.0 N); Fb +0.001 (+0.0 N); other +0.000 (+0.0 N); rel -0.033 (-1.2 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -0.28, wch +0.09, Fp +1.51, Ffr -0.08, Ffin -0.05, Frl -0.00, Fr +0.00, Fam -0.00, Frad +0.01, Fb +0.01, other +0.00, rel -0.38, res -0.00
+
+straight trim tS 2-5 [2.0-5.0], 13 pairs; none:straight levels: atk 6.05 deg, pit 7.11, Gz -0.241 m, Nz -0.234, Lz -0.186; compress:straight: atk 5.71, pit 6.80, Gz -0.250, Nz -0.243, Lz -0.198
+  paired compress:straight - none:straight: atk -0.211 (n 13, down 12) deg; pit -0.111 (n 13, down 7) deg; Gz -0.009 (n 13, down 11) m; Nz -0.010 (n 13, down 11) m; Lz -0.012 (n 13, down 11) m
+  paired terms (m/s over the window; N): du +0.111 (+2.8 N); slope -0.025 (-0.6 N); wch -0.017 (-0.6 N); Fp +0.114 (+2.9 N); Ffr +0.023 (+0.6 N); Ffin -0.008 (-0.2 N); Frl +0.000 (+0.0 N); Fr +0.000 (+0.0 N); Fam +0.000 (+0.0 N); Frad -0.000 (-0.0 N); Fb -0.001 (-0.0 N); other +0.000 (+0.0 N); rel +0.038 (+1.0 N); res +0.000 (+0.0 N)
+  share of the paired du: slope -0.23, wch -0.15, Fp +1.03, Ffr +0.21, Ffin -0.07, Frl +0.00, Fr +0.00, Fam +0.00, Frad -0.00, Fb -0.01, other +0.00, rel +0.34, res +0.00
+
+tS 0.2-5 [0.2-5.0], 18 pairs; none:straight levels: atk 6.74 deg, pit -0.16, Gz -0.264 m, Nz -0.254, Lz -0.205; compress:straight: atk 6.44, pit -0.28, Gz -0.270, Nz -0.259, Lz -0.206
+  paired compress:straight - none:straight: atk -0.270 (n 18, down 18) deg; pit -0.163 (n 18, down 12) deg; Gz -0.007 (n 18, down 13) m; Nz -0.006 (n 18, down 13) m; Lz -0.006 (n 18, down 13) m
+  paired terms (m/s over the window; N): du +0.128 (+2.1 N); slope -0.051 (-1.3 N); wch -0.001 (-0.0 N); Fp +0.220 (+3.6 N); Ffr +0.003 (+0.1 N); Ffin -0.012 (-0.2 N); Frl +0.000 (+0.0 N); Fr +0.000 (+0.0 N); Fam +0.000 (+0.0 N); Frad +0.001 (+0.0 N); Fb -0.000 (-0.0 N); other +0.000 (+0.0 N); rel -0.003 (-0.0 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -0.40, wch -0.01, Fp +1.72, Ffr +0.02, Ffin -0.09, Frl +0.00, Fr +0.00, Fam +0.00, Frad +0.01, Fb -0.00, other +0.00, rel -0.02, res -0.00
+
+### b1: hisway minus none:straight (same seed and wave)
+pairs stood: 18
+vW: tS 1: hisway 28.3 vs none:straight 28.6 km/h, paired -0.08 m/s (-0.3 km/h; n 17; down 12); tS 2: hisway 37.3 vs none:straight 36.8 km/h, paired +0.07 m/s (+0.2 km/h; n 13; down 2); tS 3: hisway 34.3 vs none:straight 33.2 km/h, paired +0.08 m/s (+0.3 km/h; n 13; down 1); tS 4: hisway 29.1 vs none:straight 29.1 km/h, paired +0.10 m/s (+0.4 km/h; n 13; down 4); tS 5: hisway 22.9 vs none:straight 20.2 km/h, paired +0.11 m/s (+0.4 km/h; n 11; down 2)
+
+after standing tS 0-2 [0.0-2.0], 18 pairs; none:straight levels: atk 6.71 deg, pit -9.65, Gz -0.294 m, Nz -0.284, Lz -0.224; hisway: atk 6.25, pit -10.04, Gz -0.296, Nz -0.287, Lz -0.222
+  paired hisway - none:straight: atk -0.414 (n 18, down 15) deg; pit -0.294 (n 18, down 15) deg; Gz +0.007 (n 18, down 5) m; Nz +0.007 (n 18, down 5) m; Lz +0.010 (n 18, down 5) m
+  paired terms (m/s over the window; N): du +0.086 (+3.3 N); slope -0.024 (-0.9 N); wch +0.008 (+0.3 N); Fp +0.130 (+4.9 N); Ffr -0.009 (-0.4 N); Ffin -0.003 (-0.1 N); Frl -0.000 (-0.0 N); Fr +0.000 (+0.0 N); Fam -0.000 (-0.0 N); Frad +0.001 (+0.1 N); Fb +0.001 (+0.0 N); other +0.000 (+0.0 N); rel -0.033 (-1.2 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -0.28, wch +0.09, Fp +1.51, Ffr -0.10, Ffin -0.03, Frl -0.00, Fr +0.00, Fam -0.00, Frad +0.01, Fb +0.01, other +0.00, rel -0.38, res -0.00
+
+straight trim tS 2-5 [2.0-5.0], 13 pairs; none:straight levels: atk 6.05 deg, pit 7.11, Gz -0.241 m, Nz -0.234, Lz -0.186; hisway: atk 5.71, pit 6.80, Gz -0.250, Nz -0.243, Lz -0.198
+  paired hisway - none:straight: atk -0.211 (n 13, down 12) deg; pit -0.111 (n 13, down 7) deg; Gz -0.009 (n 13, down 11) m; Nz -0.010 (n 13, down 11) m; Lz -0.012 (n 13, down 11) m
+  paired terms (m/s over the window; N): du +0.111 (+2.8 N); slope -0.025 (-0.6 N); wch -0.017 (-0.6 N); Fp +0.114 (+2.9 N); Ffr +0.023 (+0.6 N); Ffin -0.008 (-0.2 N); Frl +0.000 (+0.0 N); Fr +0.000 (+0.0 N); Fam +0.000 (+0.0 N); Frad -0.000 (-0.0 N); Fb -0.001 (-0.0 N); other +0.000 (+0.0 N); rel +0.038 (+1.0 N); res +0.000 (+0.0 N)
+  share of the paired du: slope -0.23, wch -0.15, Fp +1.03, Ffr +0.21, Ffin -0.07, Frl +0.00, Fr +0.00, Fam +0.00, Frad -0.00, Fb -0.01, other +0.00, rel +0.34, res +0.00
+
+tS 0.2-5 [0.2-5.0], 18 pairs; none:straight levels: atk 6.74 deg, pit -0.16, Gz -0.264 m, Nz -0.254, Lz -0.202; hisway: atk 6.44, pit -0.28, Gz -0.265, Nz -0.257, Lz -0.206
+  paired hisway - none:straight: atk -0.270 (n 18, down 17) deg; pit -0.163 (n 18, down 12) deg; Gz -0.006 (n 18, down 12) m; Nz -0.006 (n 18, down 12) m; Lz -0.006 (n 18, down 12) m
+  paired terms (m/s over the window; N): du +0.136 (+2.1 N); slope -0.075 (-1.3 N); wch -0.001 (-0.0 N); Fp +0.220 (+3.6 N); Ffr -0.002 (-0.0 N); Ffin -0.012 (-0.2 N); Frl +0.000 (+0.0 N); Fr +0.000 (+0.0 N); Fam +0.000 (+0.0 N); Frad +0.001 (+0.0 N); Fb -0.000 (-0.0 N); other +0.000 (+0.0 N); rel -0.003 (-0.0 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -0.56, wch -0.01, Fp +1.62, Ffr -0.01, Ffin -0.09, Frl +0.00, Fr +0.00, Fam +0.00, Frad +0.01, Fb -0.00, other +0.00, rel -0.02, res -0.00
+
+### m8: compress:straight minus none:straight (same seed and wave)
+pairs stood: 13
+vW: tS 1: compress:straight 23.5 vs none:straight 24.5 km/h, paired -0.28 m/s (-1.0 km/h; n 10; down 7); tS 2: compress:straight 26.7 vs none:straight 26.2 km/h, paired +0.26 m/s (+0.9 km/h; n 10; down 4); tS 3: compress:straight 25.3 vs none:straight 22.8 km/h, paired -0.00 m/s (-0.0 km/h; n 9; down 5); tS 4: compress:straight 18.9 vs none:straight 17.5 km/h, paired +0.24 m/s (+0.9 km/h; n 8; down 2); tS 5: compress:straight 12.2 vs none:straight 12.5 km/h, paired -0.10 m/s (-0.4 km/h; n 3; down 2)
+
+after standing tS 0-2 [0.0-2.0], 13 pairs; none:straight levels: atk 10.06 deg, pit -2.59, Gz -0.273 m, Nz -0.265, Lz -0.203; compress:straight: atk 9.34, pit -2.66, Gz -0.275, Nz -0.269, Lz -0.213
+  paired compress:straight - none:straight: atk -0.526 (n 13, down 11) deg; pit -0.401 (n 13, down 11) deg; Gz +0.002 (n 13, down 6) m; Nz +0.002 (n 13, down 6) m; Lz +0.004 (n 13, down 6) m
+  paired terms (m/s over the window; N): du +0.047 (+1.8 N); slope -0.079 (-3.0 N); wch +0.005 (+0.2 N); Fp +0.199 (+9.3 N); Ffr +0.002 (+0.3 N); Ffin -0.003 (-0.1 N); Frl +0.000 (+0.0 N); Fr +0.000 (+0.0 N); Fam +0.001 (+0.1 N); Frad +0.001 (+0.1 N); Fb +0.001 (+0.0 N); other +0.000 (+0.0 N); rel -0.068 (-4.4 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -1.68, wch +0.11, Fp +4.22, Ffr +0.05, Ffin -0.06, Frl +0.00, Fr +0.00, Fam +0.02, Frad +0.02, Fb +0.02, other +0.00, rel -1.44, res -0.00
+
+straight trim tS 2-5 [2.0-5.0], 9 pairs; none:straight levels: atk 13.54 deg, pit 12.25, Gz -0.270 m, Nz -0.264, Lz -0.216; compress:straight: atk 12.67, pit 11.89, Gz -0.265, Nz -0.263, Lz -0.220
+  paired compress:straight - none:straight: atk -0.557 (n 9, down 7) deg; pit -0.093 (n 9, down 7) deg; Gz +0.005 (n 9, down 4) m; Nz +0.002 (n 9, down 4) m; Lz -0.004 (n 9, down 5) m
+  paired terms (m/s over the window; N): du -0.101 (-2.5 N); slope -0.095 (-2.4 N); wch +0.043 (+1.3 N); Fp +0.199 (+5.7 N); Ffr -0.009 (-0.2 N); Ffin -0.010 (-0.3 N); Frl +0.000 (+0.0 N); Fr -0.187 (-4.9 N); Fam -0.003 (-0.1 N); Frad -0.004 (-0.1 N); Fb -0.009 (-0.2 N); other +0.000 (+0.0 N); rel +0.005 (+0.1 N); res -0.000 (-0.0 N)
+  share of the paired du: slope +0.94, wch -0.43, Fp -1.98, Ffr +0.09, Ffin +0.09, Frl -0.00, Fr +1.85, Fam +0.03, Frad +0.04, Fb +0.09, other -0.00, rel -0.05, res +0.00
+
+tS 0.2-5 [0.2-5.0], 12 pairs; none:straight levels: atk 12.68 deg, pit 6.25, Gz -0.268 m, Nz -0.262, Lz -0.207; compress:straight: atk 11.40, pit 5.93, Gz -0.270, Nz -0.265, Lz -0.212
+  paired compress:straight - none:straight: atk -0.908 (n 12, down 11) deg; pit -0.625 (n 12, down 10) deg; Gz +0.001 (n 12, down 6) m; Nz -0.001 (n 12, down 6) m; Lz -0.004 (n 12, down 9) m
+  paired terms (m/s over the window; N): du +0.069 (+1.3 N); slope -0.126 (-2.9 N); wch +0.031 (+0.5 N); Fp +0.344 (+10.6 N); Ffr +0.001 (+0.0 N); Ffin -0.009 (-0.2 N); Frl -0.000 (-0.0 N); Fr -0.114 (-2.5 N); Fam -0.001 (-0.0 N); Frad -0.001 (-0.0 N); Fb -0.004 (-0.1 N); other +0.000 (+0.0 N); rel -0.063 (-1.1 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -1.82, wch +0.45, Fp +4.96, Ffr +0.01, Ffin -0.13, Frl -0.00, Fr -1.64, Fam -0.02, Frad -0.01, Fb -0.06, other +0.00, rel -0.90, res -0.00
+
+### m8: hisway minus none:straight (same seed and wave)
+pairs stood: 13
+vW: tS 1: hisway 23.5 vs none:straight 24.5 km/h, paired -0.27 m/s (-1.0 km/h; n 10; down 7); tS 2: hisway 26.7 vs none:straight 26.2 km/h, paired +0.04 m/s (+0.1 km/h; n 10; down 4); tS 3: hisway 25.3 vs none:straight 22.8 km/h, paired -0.00 m/s (-0.0 km/h; n 9; down 5); tS 4: hisway 18.9 vs none:straight 17.5 km/h, paired +0.25 m/s (+0.9 km/h; n 8; down 2); tS 5: hisway 12.1 vs none:straight 12.5 km/h, paired -0.13 m/s (-0.5 km/h; n 3; down 2)
+
+after standing tS 0-2 [0.0-2.0], 13 pairs; none:straight levels: atk 10.06 deg, pit -2.59, Gz -0.273 m, Nz -0.265, Lz -0.203; hisway: atk 9.19, pit -2.66, Gz -0.272, Nz -0.269, Lz -0.208
+  paired hisway - none:straight: atk -0.526 (n 13, down 11) deg; pit -0.401 (n 13, down 11) deg; Gz +0.005 (n 13, down 6) m; Nz +0.005 (n 13, down 6) m; Lz +0.004 (n 13, down 6) m
+  paired terms (m/s over the window; N): du +0.023 (+0.9 N); slope -0.079 (-3.0 N); wch -0.007 (-0.3 N); Fp +0.192 (+9.3 N); Ffr +0.004 (+0.3 N); Ffin -0.006 (-0.2 N); Frl +0.000 (+0.0 N); Fr +0.000 (+0.0 N); Fam +0.001 (+0.1 N); Frad +0.001 (+0.1 N); Fb +0.001 (+0.0 N); other +0.000 (+0.0 N); rel -0.123 (-4.6 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -3.40, wch -0.30, Fp +8.29, Ffr +0.17, Ffin -0.25, Frl +0.00, Fr +0.00, Fam +0.06, Frad +0.04, Fb +0.04, other +0.00, rel -5.29, res -0.00
+
+straight trim tS 2-5 [2.0-5.0], 10 pairs; none:straight levels: atk 14.12 deg, pit 11.57, Gz -0.266 m, Nz -0.261, Lz -0.212; hisway: atk 12.87, pit 11.23, Gz -0.264, Nz -0.261, Lz -0.216
+  paired hisway - none:straight: atk -0.513 (n 10, down 7) deg; pit -0.068 (n 10, down 7) deg; Gz +0.002 (n 10, down 5) m; Nz -0.001 (n 10, down 5) m; Lz -0.005 (n 10, down 6) m
+  paired terms (m/s over the window; N): du -0.099 (-2.5 N); slope -0.093 (-2.4 N); wch +0.056 (+1.5 N); Fp +0.180 (+4.9 N); Ffr -0.005 (-0.1 N); Ffin -0.007 (-0.3 N); Frl +0.000 (+0.0 N); Fr -0.156 (-4.2 N); Fam -0.002 (-0.1 N); Frad -0.003 (-0.1 N); Fb -0.007 (-0.2 N); other +0.000 (+0.0 N); rel -0.155 (-4.7 N); res -0.000 (-0.0 N)
+  share of the paired du: slope +0.95, wch -0.57, Fp -1.82, Ffr +0.05, Ffin +0.07, Frl -0.00, Fr +1.58, Fam +0.02, Frad +0.03, Fb +0.07, other -0.00, rel +1.57, res +0.00
+
+tS 0.2-5 [0.2-5.0], 12 pairs; none:straight levels: atk 12.68 deg, pit 6.25, Gz -0.268 m, Nz -0.262, Lz -0.207; hisway: atk 11.40, pit 5.93, Gz -0.269, Nz -0.264, Lz -0.212
+  paired hisway - none:straight: atk -0.793 (n 12, down 11) deg; pit -0.625 (n 12, down 10) deg; Gz +0.001 (n 12, down 5) m; Nz -0.000 (n 12, down 6) m; Lz -0.003 (n 12, down 9) m
+  paired terms (m/s over the window; N): du +0.082 (+1.3 N); slope -0.126 (-3.2 N); wch +0.031 (+0.5 N); Fp +0.329 (+8.9 N); Ffr +0.002 (+0.1 N); Ffin -0.012 (-0.2 N); Frl +0.000 (+0.0 N); Fr -0.119 (-2.0 N); Fam -0.001 (-0.0 N); Frad -0.001 (-0.0 N); Fb -0.005 (-0.1 N); other +0.000 (+0.0 N); rel -0.078 (-1.7 N); res -0.000 (-0.0 N)
+  share of the paired du: slope -1.54, wch +0.38, Fp +4.01, Ffr +0.02, Ffin -0.14, Frl +0.00, Fr -1.45, Fam -0.01, Frad -0.01, Fb -0.06, other +0.00, rel -0.95, res -0.00

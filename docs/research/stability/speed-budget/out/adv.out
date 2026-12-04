@@ -1,0 +1,50 @@
+| bench | group | phase | n | Dp/(L tan axis) | Dp/(L tan atk) | ub.sl m/s median [q25-q75] | w[1] m/s median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| b1 | tall straight | stand (pop->stand) | 18 | 0.41 | 0.45 | -0.68 [-0.75 -0.57] | +1.86 |
+| b1 | tall straight | after standing tS 0-2 | 18 | 0.42 | 0.47 | -0.41 [-0.53 -0.29] | +1.66 |
+| b1 | tall straight | straight trim tS 2-5 | 13 | 0.93 | 0.96 | -0.00 [-0.01 -0.00] | +0.06 |
+| b1 | tall straight | tS 0-1 | 18 | 0.32 | 0.37 | -0.58 [-0.66 -0.49] | +1.98 |
+| b1 | Compress straight | stand (pop->stand) | 18 | 0.41 | 0.45 | -0.68 [-0.75 -0.57] | +1.86 |
+| b1 | Compress straight | after standing tS 0-2 | 18 | 0.41 | 0.46 | -0.39 [-0.51 -0.29] | +1.66 |
+| b1 | Compress straight | straight trim tS 2-5 | 13 | 0.89 | 0.95 | -0.00 [-0.01 -0.00] | +0.06 |
+| b1 | Compress straight | tS 0-1 | 18 | 0.30 | 0.34 | -0.57 [-0.66 -0.48] | +1.98 |
+| b1 | his way straight | stand (pop->stand) | 18 | 0.41 | 0.45 | -0.68 [-0.75 -0.57] | +1.86 |
+| b1 | his way straight | after standing tS 0-2 | 18 | 0.41 | 0.46 | -0.39 [-0.51 -0.29] | +1.66 |
+| b1 | his way straight | straight trim tS 2-5 | 13 | 0.89 | 0.95 | -0.00 [-0.01 -0.00] | +0.06 |
+| b1 | his way straight | tS 0-1 | 18 | 0.30 | 0.34 | -0.57 [-0.66 -0.48] | +1.98 |
+| b1 | his-way turns | stand (pop->stand) | 36 | 0.41 | 0.45 | -0.68 [-0.75 -0.56] | +1.86 |
+| b1 | his-way turns | turn (stick held) | 32 | 0.60 | 0.56 | -0.20 [-0.34 -0.05] | +1.31 |
+| b1 | his-way turns | after the turn (3 s) | 24 | 0.92 | 0.92 | -0.00 [-0.04 +0.01] | +0.28 |
+| b1 | his-way turns | tS 0-1 | 36 | 0.30 | 0.34 | -0.57 [-0.67 -0.48] | +1.98 |
+| b1 | tall turns (3.9c D) | stand (pop->stand) | 36 | 0.41 | 0.45 | -0.68 [-0.75 -0.56] | +1.86 |
+| b1 | tall turns (3.9c D) | turn (stick held) | 34 | 0.61 | 0.56 | -0.25 [-0.36 -0.05] | +1.29 |
+| b1 | tall turns (3.9c D) | after the turn (3 s) | 24 | 0.93 | 0.89 | +0.00 [-0.03 +0.03] | +0.48 |
+| b1 | tall turns (3.9c D) | tS 0-1 | 36 | 0.32 | 0.37 | -0.58 [-0.66 -0.48] | +1.98 |
+| b1 | Compress turns (3.9c D) | stand (pop->stand) | 36 | 0.41 | 0.45 | -0.68 [-0.75 -0.56] | +1.86 |
+| b1 | Compress turns (3.9c D) | turn (stick held) | 32 | 0.60 | 0.56 | -0.20 [-0.35 -0.05] | +1.31 |
+| b1 | Compress turns (3.9c D) | after the turn (3 s) | 25 | 0.92 | 0.92 | +0.00 [-0.03 +0.02] | +0.27 |
+| b1 | Compress turns (3.9c D) | tS 0-1 | 36 | 0.30 | 0.34 | -0.57 [-0.67 -0.48] | +1.98 |
+| b2 | tall turns | stand (pop->stand) | 36 | 0.41 | 0.45 | -0.68 [-0.75 -0.56] | +1.86 |
+| b2 | tall turns | turn (stick held) | 34 | 0.76 | 0.69 | -0.15 [-0.25 -0.04] | +1.10 |
+| b2 | tall turns | after the turn (3 s) | 12 | 0.89 | 0.81 | +0.00 [-0.05 +0.02] | +0.60 |
+| b2 | tall turns | tS 0-1 | 36 | 0.32 | 0.37 | -0.58 [-0.66 -0.48] | +1.98 |
+| b2 | Compress turns | stand (pop->stand) | 36 | 0.41 | 0.45 | -0.68 [-0.75 -0.56] | +1.86 |
+| b2 | Compress turns | turn (stick held) | 32 | 0.73 | 0.68 | -0.13 [-0.23 -0.05] | +1.14 |
+| b2 | Compress turns | after the turn (3 s) | 15 | 0.90 | 0.88 | +0.00 [-0.03 +0.01] | +0.26 |
+| b2 | Compress turns | tS 0-1 | 36 | 0.30 | 0.34 | -0.57 [-0.67 -0.48] | +1.98 |
+| m8 | tall straight | stand (pop->stand) | 13 | 0.60 | 0.56 | -0.49 [-0.55 -0.39] | +1.56 |
+| m8 | tall straight | after standing tS 0-2 | 13 | 0.74 | 0.70 | -0.25 [-0.33 -0.13] | +1.14 |
+| m8 | tall straight | straight trim tS 2-5 | 10 | 0.90 | 0.91 | -0.00 [-0.01 +0.00] | +0.11 |
+| m8 | tall straight | tS 0-1 | 13 | 0.60 | 0.58 | -0.33 [-0.45 -0.26] | +1.38 |
+| m8 | Compress straight | stand (pop->stand) | 13 | 0.60 | 0.56 | -0.49 [-0.55 -0.39] | +1.56 |
+| m8 | Compress straight | after standing tS 0-2 | 13 | 0.60 | 0.68 | -0.24 [-0.34 -0.13] | +1.14 |
+| m8 | Compress straight | straight trim tS 2-5 | 9 | 0.89 | 0.92 | -0.00 [-0.01 +0.00] | +0.09 |
+| m8 | Compress straight | tS 0-1 | 13 | 0.57 | 0.58 | -0.33 [-0.42 -0.26] | +1.38 |
+| m8 | his way straight | stand (pop->stand) | 13 | 0.60 | 0.56 | -0.49 [-0.55 -0.39] | +1.56 |
+| m8 | his way straight | after standing tS 0-2 | 13 | 0.58 | 0.67 | -0.24 [-0.34 -0.13] | +1.14 |
+| m8 | his way straight | straight trim tS 2-5 | 10 | 0.89 | 0.92 | -0.00 [-0.01 +0.00] | +0.09 |
+| m8 | his way straight | tS 0-1 | 13 | 0.57 | 0.58 | -0.33 [-0.44 -0.26] | +1.38 |
+| m8 | his-way turns | stand (pop->stand) | 26 | 0.60 | 0.56 | -0.49 [-0.55 -0.39] | +1.56 |
+| m8 | his-way turns | turn (stick held) | 20 | 0.74 | 0.78 | -0.04 [-0.18 -0.00] | +0.65 |
+| m8 | his-way turns | after the turn (3 s) | 18 | 0.92 | 0.92 | -0.00 [-0.00 +0.00] | +0.11 |
+| m8 | his-way turns | tS 0-1 | 26 | 0.57 | 0.58 | -0.33 [-0.44 -0.26] | +1.38 |

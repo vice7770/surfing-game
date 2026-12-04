@@ -1,0 +1,122 @@
+
+### b1 tall straight [T]: 18 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 18 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| after standing tS 0-2 | 18 | 2.00 | 19.2->34.8 | 28.8->35.8 | +3.95 (+143 N) | +8.11 (+178 N) | +1.35 (+58 N) | -2.43 (-41 N) | -1.47 (-30 N) | -0.60 (-13 N) | -0.00 (-0 N) | -0.00 (+0 N) | -0.04 (-1 N) | -0.04 (-0 N) | -0.02 (+0 N) | -0.87 (+0 N) | -0.03 (+3 N) | +0.00 (+0 N) |
+|  top drags: Fp -2.43, Ffr -1.47, other -0.87; drive (slope+wch) +9.46 km/h/s; per-ride residual median 0.000 m/s |
+| straight trim tS 2-5 | 13 | 3.00 | 36.9->19.9 | 37.3->19.6 | -5.25 (-129 N) | +0.55 (-1 N) | +0.46 (+2 N) | -3.53 (-67 N) | -2.01 (-46 N) | -0.71 (-17 N) | -0.00 (-0 N) | -0.00 (+0 N) | -0.01 (-0 N) | -0.00 (-0 N) | +0.03 (+1 N) | -0.06 (+0 N) | -0.03 (-2 N) | +0.05 (-0 N) |
+|  top drags: Fp -3.53, Ffr -2.01, Ffin -0.71; drive (slope+wch) +1.02 km/h/s; per-ride residual median 0.000 m/s |
+
+### b1 Compress straight [T]: 18 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 18 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| after standing tS 0-2 | 18 | 2.00 | 19.2->34.9 | 28.8->35.8 | +4.51 (+137 N) | +8.11 (+180 N) | +1.62 (+60 N) | -2.11 (-39 N) | -1.52 (-32 N) | -0.60 (-14 N) | -0.00 (-0 N) | -0.10 (+0 N) | -0.04 (-1 N) | -0.04 (-0 N) | -0.02 (+0 N) | -1.24 (+0 N) | +0.45 (+7 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.11, Ffr -1.52, other -1.24; drive (slope+wch) +9.73 km/h/s; per-ride residual median 0.000 m/s |
+| straight trim tS 2-5 | 13 | 3.00 | 37.3->21.1 | 38.1->20.4 | -4.87 (-126 N) | +0.46 (-2 N) | +1.03 (+6 N) | -3.46 (-66 N) | -2.05 (-47 N) | -0.75 (-17 N) | -0.00 (-0 N) | -0.09 (+0 N) | -0.01 (-0 N) | -0.00 (-0 N) | +0.02 (+1 N) | -0.00 (+0 N) | -0.02 (-1 N) | -0.00 (-0 N) |
+|  top drags: Fp -3.46, Ffr -2.05, Ffin -0.75; drive (slope+wch) +1.49 km/h/s; per-ride residual median 0.000 m/s |
+
+### b1 his way straight [T]: 18 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 18 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| after standing tS 0-2 | 18 | 2.00 | 19.2->34.9 | 28.8->35.8 | +4.61 (+137 N) | +8.09 (+180 N) | +1.62 (+60 N) | -2.02 (-38 N) | -1.52 (-32 N) | -0.60 (-14 N) | -0.00 (-0 N) | -0.07 (+0 N) | -0.04 (-1 N) | -0.04 (-0 N) | -0.02 (+0 N) | -1.27 (+0 N) | +0.49 (+6 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.02, Ffr -1.52, other -1.27; drive (slope+wch) +9.71 km/h/s; per-ride residual median 0.000 m/s |
+| straight trim tS 2-5 | 13 | 3.00 | 37.3->21.1 | 38.1->20.4 | -4.87 (-126 N) | +0.46 (-2 N) | +1.03 (+6 N) | -3.46 (-66 N) | -2.05 (-47 N) | -0.75 (-17 N) | -0.00 (-0 N) | -0.09 (+0 N) | -0.01 (-0 N) | -0.00 (-0 N) | +0.02 (+1 N) | -0.00 (+0 N) | -0.02 (-1 N) | -0.00 (-0 N) |
+|  top drags: Fp -3.46, Ffr -2.05, Ffin -0.75; drive (slope+wch) +1.49 km/h/s; per-ride residual median 0.000 m/s |
+
+### b1 his-way turns [T]: 36 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 36 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| turn (stick held) | 32 | 1.00 | 28.3->36.1 | 36.4->37.2 | +5.25 (+123 N) | +6.68 (+137 N) | +3.86 (+101 N) | -2.40 (-45 N) | -2.05 (-47 N) | -0.81 (-18 N) | -0.01 (-0 N) | -0.04 (+0 N) | -0.03 (-1 N) | +0.01 (+0 N) | +0.04 (+1 N) | -1.17 (+0 N) | +1.17 (+17 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.40, Ffr -2.05, other -1.17; drive (slope+wch) +10.54 km/h/s; per-ride residual median 0.000 m/s |
+| after the turn (3 s) | 24 | 3.00 | 36.5->22.6 | 37.1->23.2 | -5.82 (-122 N) | +1.45 (+21 N) | +0.58 (+19 N) | -4.04 (-84 N) | -1.87 (-40 N) | -0.70 (-15 N) | -0.01 (-0 N) | -0.33 (+0 N) | -0.01 (-0 N) | +0.00 (+0 N) | +0.04 (+1 N) | -0.15 (+0 N) | -0.76 (-5 N) | -0.02 (+0 N) |
+|  top drags: Fp -4.04, Ffr -1.87, Ffin -0.70; drive (slope+wch) +2.04 km/h/s; per-ride residual median 0.000 m/s |
+
+### b1 tall turns (3.9c D) [D]: 36 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 36 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| turn (stick held) | 34 | 1.00 | 28.5->36.4 | 36.1->36.6 | +3.70 (+98 N) | +5.94 (+125 N) | +3.04 (+77 N) | -2.84 (-52 N) | -1.76 (-38 N) | -0.73 (-16 N) | -0.01 (-0 N) | -0.00 (+0 N) | -0.03 (-0 N) | -0.00 (+0 N) | +0.01 (+1 N) | -0.66 (+0 N) | +0.74 (+7 N) | -0.00 (+0 N) |
+|  top drags: Fp -2.84, Ffr -1.76, Ffin -0.73; drive (slope+wch) +8.98 km/h/s; per-ride residual median 0.000 m/s |
+| after the turn (3 s) | 24 | 3.00 | 36.6->21.7 | 37.1->22.1 | -7.01 (-147 N) | +2.28 (+31 N) | -0.08 (-10 N) | -4.69 (-95 N) | -1.76 (-36 N) | -0.66 (-13 N) | -0.03 (-0 N) | -0.01 (+0 N) | -0.01 (-0 N) | -0.00 (-0 N) | +0.04 (+1 N) | -0.06 (+0 N) | -2.04 (-9 N) | +0.00 (+0 N) |
+|  top drags: Fp -4.69, Ffr -1.76, Ffin -0.66; drive (slope+wch) +2.20 km/h/s; per-ride residual median 0.001 m/s |
+
+### b1 Compress turns (3.9c D) [D]: 36 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 36 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| turn (stick held) | 32 | 1.00 | 28.3->36.1 | 36.4->37.2 | +4.53 (+123 N) | +6.90 (+143 N) | +3.99 (+101 N) | -2.68 (-49 N) | -2.02 (-47 N) | -0.82 (-18 N) | -0.01 (-0 N) | -0.16 (+0 N) | -0.03 (-1 N) | +0.00 (+0 N) | +0.03 (+1 N) | -1.01 (+0 N) | +0.33 (+12 N) | -0.00 (+0 N) |
+|  top drags: Fp -2.68, Ffr -2.02, other -1.01; drive (slope+wch) +10.89 km/h/s; per-ride residual median 0.000 m/s |
+| after the turn (3 s) | 25 | 3.00 | 35.9->22.6 | 36.1->22.3 | -6.12 (-123 N) | +1.37 (+16 N) | +0.56 (+17 N) | -4.07 (-84 N) | -1.80 (-39 N) | -0.70 (-15 N) | -0.01 (-0 N) | -0.41 (+0 N) | -0.01 (-0 N) | +0.00 (+0 N) | +0.03 (+1 N) | -0.14 (+0 N) | -0.94 (-6 N) | -0.02 (-0 N) |
+|  top drags: Fp -4.07, Ffr -1.80, Ffin -0.70; drive (slope+wch) +1.93 km/h/s; per-ride residual median 0.000 m/s |
+
+### b2 tall turns [T]: 36 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 36 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| turn (stick held) | 34 | 1.54 | 28.5->30.5 | 36.1->30.9 | +0.85 (+9 N) | +4.74 (+104 N) | +2.28 (+54 N) | -3.66 (-76 N) | -1.71 (-38 N) | -0.70 (-17 N) | -0.02 (-0 N) | -0.00 (+0 N) | -0.02 (-1 N) | -0.01 (+0 N) | +0.01 (+1 N) | -0.54 (+0 N) | +0.49 (+17 N) | -0.00 (+0 N) |
+|  top drags: Fp -3.66, Ffr -1.71, Ffin -0.70; drive (slope+wch) +7.02 km/h/s; per-ride residual median 0.000 m/s |
+| after the turn (3 s) | 12 | 1.13 | 30.8->21.6 | 32.4->24.6 | -10.29 (-231 N) | +0.40 (+1 N) | -1.31 (-3 N) | -5.09 (-118 N) | -1.47 (-34 N) | -0.39 (-9 N) | -0.06 (-0 N) | -0.01 (+0 N) | -0.00 (-0 N) | +0.00 (+0 N) | +0.01 (+0 N) | -0.04 (+0 N) | -2.37 (-76 N) | +0.03 (+0 N) |
+|  top drags: Fp -5.09, Ffr -1.47, Ffin -0.39; drive (slope+wch) -0.90 km/h/s; per-ride residual median 0.000 m/s |
+
+### b2 Compress turns [T]: 36 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 36 | 1.20 | 13.2->18.9 | 21.7->28.3 | +4.26 (+101 N) | +9.24 (+200 N) | -1.12 (-10 N) | -1.83 (-35 N) | -0.77 (-16 N) | -0.26 (-6 N) | -0.01 (-0 N) | -0.26 (-4 N) | -0.01 (+0 N) | -0.20 (-4 N) | -0.12 (-2 N) | -0.07 (+0 N) | -0.32 (-7 N) | -0.00 (-0 N) |
+|  top drags: Fp -1.83, Ffr -0.77, Ffin -0.26; drive (slope+wch) +8.12 km/h/s; per-ride residual median 0.000 m/s |
+| turn (stick held) | 32 | 1.93 | 28.3->31.6 | 36.4->32.6 | +1.27 (+42 N) | +5.37 (+125 N) | +2.97 (+67 N) | -3.26 (-62 N) | -1.93 (-42 N) | -0.81 (-18 N) | -0.01 (-0 N) | -0.27 (-0 N) | -0.02 (-1 N) | +0.00 (+0 N) | +0.03 (+1 N) | -0.72 (+0 N) | -0.05 (+1 N) | -0.03 (+0 N) |
+|  top drags: Fp -3.26, Ffr -1.93, Ffin -0.81; drive (slope+wch) +8.34 km/h/s; per-ride residual median 0.000 m/s |
+| after the turn (3 s) | 15 | 1.47 | 31.7->18.1 | 30.2->20.7 | -8.08 (-183 N) | +0.71 (+12 N) | -0.90 (-12 N) | -5.51 (-114 N) | -1.29 (-27 N) | -0.43 (-10 N) | -0.02 (-0 N) | -0.41 (-8 N) | -0.00 (-0 N) | -0.00 (+0 N) | +0.01 (+0 N) | -0.00 (+0 N) | -0.52 (-10 N) | +0.28 (+0 N) |
+|  top drags: Fp -5.51, Ffr -1.29, Ffin -0.43; drive (slope+wch) -0.18 km/h/s; per-ride residual median 0.000 m/s |
+
+### m8 tall straight [T]: 14 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 13 | 1.20 | 13.1->15.9 | 19.8->23.3 | +4.21 (+70 N) | +9.10 (+199 N) | +0.67 (+6 N) | -2.60 (-53 N) | -0.91 (-19 N) | -0.22 (-5 N) | -0.02 (-0 N) | -0.68 (-11 N) | +0.01 (+0 N) | -0.19 (-4 N) | -0.17 (-4 N) | -0.32 (+0 N) | -0.44 (-6 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.60, Ffr -0.91, Fr -0.68; drive (slope+wch) +9.77 km/h/s; per-ride residual median 0.000 m/s |
+| after standing tS 0-2 | 13 | 2.00 | 15.6->24.1 | 23.0->27.0 | +0.52 (+48 N) | +7.19 (+163 N) | +0.45 (+37 N) | -4.32 (-67 N) | -1.38 (-32 N) | -0.43 (-10 N) | -0.00 (-0 N) | -0.56 (+0 N) | -0.02 (-0 N) | -0.03 (-0 N) | +0.01 (+1 N) | -0.55 (+0 N) | +0.16 (+9 N) | +0.00 (+0 N) |
+|  top drags: Fp -4.32, Ffr -1.38, Fr -0.56; drive (slope+wch) +7.64 km/h/s; per-ride residual median 0.000 m/s |
+| straight trim tS 2-5 | 10 | 2.95 | 25.9->10.4 | 27.6->11.1 | -5.21 (-120 N) | +1.07 (+13 N) | +0.88 (+4 N) | -5.99 (-120 N) | -1.07 (-23 N) | -0.31 (-6 N) | -0.00 (-0 N) | -0.01 (+0 N) | +0.00 (+0 N) | +0.01 (+0 N) | +0.05 (+1 N) | -0.29 (+0 N) | +0.46 (+9 N) | -0.01 (+0 N) |
+|  top drags: Fp -5.99, Ffr -1.07, Ffin -0.31; drive (slope+wch) +1.94 km/h/s; per-ride residual median 0.000 m/s |
+
+### m8 Compress straight [T]: 14 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 13 | 1.20 | 13.1->15.9 | 19.8->23.3 | +4.21 (+70 N) | +9.10 (+199 N) | +0.67 (+6 N) | -2.60 (-53 N) | -0.91 (-19 N) | -0.22 (-5 N) | -0.02 (-0 N) | -0.68 (-11 N) | +0.01 (+0 N) | -0.19 (-4 N) | -0.17 (-4 N) | -0.32 (+0 N) | -0.44 (-6 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.60, Ffr -0.91, Fr -0.68; drive (slope+wch) +9.77 km/h/s; per-ride residual median 0.000 m/s |
+| after standing tS 0-2 | 13 | 2.00 | 15.6->17.4 | 23.0->27.6 | -0.39 (+29 N) | +6.90 (+160 N) | -0.40 (+10 N) | -3.75 (-60 N) | -1.35 (-32 N) | -0.42 (-10 N) | -0.00 (-0 N) | -0.59 (+0 N) | -0.02 (-0 N) | -0.02 (-0 N) | +0.01 (+1 N) | -1.02 (+0 N) | +0.27 (+9 N) | +0.00 (+0 N) |
+|  top drags: Fp -3.75, Ffr -1.35, other -1.02; drive (slope+wch) +6.51 km/h/s; per-ride residual median 0.000 m/s |
+| straight trim tS 2-5 | 9 | 3.00 | 27.3->11.4 | 29.1->10.4 | -5.05 (-131 N) | +0.48 (+9 N) | +1.75 (+7 N) | -5.59 (-122 N) | -1.09 (-23 N) | -0.33 (-7 N) | -0.00 (-0 N) | -0.30 (-5 N) | +0.00 (+0 N) | +0.01 (+0 N) | +0.04 (+1 N) | -0.00 (+0 N) | -0.02 (+0 N) | -0.00 (-0 N) |
+|  top drags: Fp -5.59, Ffr -1.09, Ffin -0.33; drive (slope+wch) +2.23 km/h/s; per-ride residual median 0.000 m/s |
+
+### m8 his way straight [T]: 14 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 13 | 1.20 | 13.1->15.9 | 19.8->23.3 | +4.21 (+70 N) | +9.10 (+199 N) | +0.67 (+6 N) | -2.60 (-53 N) | -0.91 (-19 N) | -0.22 (-5 N) | -0.02 (-0 N) | -0.68 (-11 N) | +0.01 (+0 N) | -0.19 (-4 N) | -0.17 (-4 N) | -0.32 (+0 N) | -0.44 (-6 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.60, Ffr -0.91, Fr -0.68; drive (slope+wch) +9.77 km/h/s; per-ride residual median 0.000 m/s |
+| after standing tS 0-2 | 13 | 2.00 | 15.6->17.3 | 23.0->27.6 | -0.50 (+15 N) | +6.90 (+160 N) | -0.62 (+1 N) | -3.75 (-60 N) | -1.36 (-32 N) | -0.43 (-10 N) | -0.00 (-0 N) | -0.55 (+0 N) | -0.02 (-0 N) | -0.03 (-0 N) | +0.01 (+1 N) | -0.70 (+0 N) | +0.04 (+9 N) | -0.00 (+0 N) |
+|  top drags: Fp -3.75, Ffr -1.36, other -0.70; drive (slope+wch) +6.28 km/h/s; per-ride residual median 0.000 m/s |
+| straight trim tS 2-5 | 10 | 2.95 | 26.5->11.7 | 28.4->10.7 | -4.15 (-106 N) | +1.15 (+10 N) | +2.20 (+14 N) | -5.59 (-120 N) | -1.08 (-22 N) | -0.32 (-7 N) | -0.00 (-0 N) | -0.27 (-5 N) | +0.00 (-0 N) | +0.01 (+0 N) | +0.04 (+1 N) | -0.34 (+0 N) | +0.07 (+1 N) | -0.00 (-0 N) |
+|  top drags: Fp -5.59, Ffr -1.08, other -0.34; drive (slope+wch) +3.35 km/h/s; per-ride residual median 0.000 m/s |
+
+### m8 his-way turns [T]: 28 rides with s rows
+| phase | n | dur s | vW start->end km/h | vG start->end km/h | du | slope | wch | Fp | Ffr | Ffin | Frl | Fr | Fam | Frad | Fb | other | rel | res |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stand (pop->stand) | 26 | 1.20 | 13.1->15.9 | 19.8->23.3 | +4.21 (+70 N) | +9.10 (+199 N) | +0.67 (+6 N) | -2.60 (-53 N) | -0.91 (-19 N) | -0.22 (-5 N) | -0.02 (-0 N) | -0.68 (-11 N) | +0.01 (+0 N) | -0.19 (-4 N) | -0.17 (-4 N) | -0.32 (+0 N) | -0.44 (-6 N) | -0.00 (-0 N) |
+|  top drags: Fp -2.60, Ffr -0.91, Fr -0.68; drive (slope+wch) +9.77 km/h/s; per-ride residual median 0.000 m/s |
+| turn (stick held) | 20 | 1.00 | 23.3->26.0 | 30.9->28.4 | -1.52 (-48 N) | +4.59 (+88 N) | +0.36 (+34 N) | -3.85 (-77 N) | -1.80 (-40 N) | -0.57 (-13 N) | -0.01 (-0 N) | -0.02 (+0 N) | -0.01 (-0 N) | -0.00 (-0 N) | +0.09 (+2 N) | -0.35 (+0 N) | +0.05 (+2 N) | +0.00 (+0 N) |
+|  top drags: Fp -3.85, Ffr -1.80, Ffin -0.57; drive (slope+wch) +4.95 km/h/s; per-ride residual median 0.000 m/s |
+| after the turn (3 s) | 18 | 2.53 | 27.0->13.1 | 28.9->14.2 | -5.05 (-114 N) | +0.56 (+10 N) | +0.93 (+8 N) | -4.86 (-111 N) | -1.17 (-26 N) | -0.29 (-7 N) | -0.01 (-0 N) | -0.13 (-2 N) | +0.00 (+0 N) | +0.00 (+0 N) | +0.05 (+1 N) | -0.01 (+0 N) | -0.16 (-3 N) | +0.03 (+0 N) |
+|  top drags: Fp -4.86, Ffr -1.17, Ffin -0.29; drive (slope+wch) +1.49 km/h/s; per-ride residual median 0.000 m/s |
+
+C2 closure |R|/Mg median 0.0007, q90 0.0015 (70085 steps)

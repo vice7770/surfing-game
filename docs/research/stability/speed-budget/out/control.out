@@ -1,0 +1,8 @@
+b1 s1: 18 rides shared, rows equal 5433, differ 0
+b1 s2: 18 rides shared, rows equal 5415, differ 0
+b1 s3: 18 rides shared, rows equal 6089, differ 0
+m8 s1: 15 rides shared, rows equal 4321, differ 0
+m8 s2: 30 rides shared, rows equal 8910, differ 0
+m8 s3: 25 rides shared, rows equal 6892, differ 0
+b2 s1: 24 rides shared, rows equal 5475, differ 0
+C1: 42535 of 42535 rows equal, 0 differ; first differing: []
