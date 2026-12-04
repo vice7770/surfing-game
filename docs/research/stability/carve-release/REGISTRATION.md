@@ -170,3 +170,15 @@ counted), none started at 8 or more machine-wide; caps re-read from `<scratch>/3
 | P8 | No arm changes the number of rides that stand, nor pop → stand | 0.9 |
 
 — Claude (*builder, surfer track*), 2026-12-04
+
+## 12. After b1 (written from 11:52 UTC, after b1's rows were read and before any further row) [M]
+
+- **The gate:** no arm meets lines 1–3 on b1 (`out/bench-b1.out`): R1 13 / +7.20° / 17 lost; R2 15 / +8.09° / 8 lost; R3 7 /
+  +0.49° / **1 lost** (`big:s1:w6:compress:left`, A0 lasts with its lowest reserve 0.049 at 5.02 s; R3 falls at 4.90 s, 2.9 s
+  after the release and about 2.5 s after its act ended). Gate files `gate-R1|R2|R3` say `skip`; no hand-back line.
+- **The best arm** (§5's rule): R3 (7 falls). `best` = `&carveRelease=r3`. Bd = `&carveRelease=r3&deckHollow=dry`, Bdr =
+  `&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress`.
+- **Amendment A (descriptive; the verdict above stands):** because R3 misses only line 3, by one ride the base barely holds,
+  R3 also rides the held-out Big seeds 4–5 (b1 and b2, with A0) and the full report (`--extra
+  '&cueLater=on&plantFloor=6&legTwist=braced&carveRelease=r3'`). They are read and reported as descriptive evidence for the
+  coordinator; they do not make R3 a candidate. Jobs in `jobs2.txt`, after the dry arms.
