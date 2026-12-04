@@ -86,3 +86,58 @@ D = 3.9c's). K = the same with `&flowW=kinematic`. Outputs in `out/`; reader `to
 - This folder: `REGISTRATION.md`, `README.md`, `jobs.txt`, `tools/`, `out/`.
 - Scratch `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39g/`:
   `runs/{b1,m8}/K/`, `runs/ctl/`, `runs/b1/D` (link to 3.9c's), `quick-K/`, `bin/`, `rep/` (built from `c13296a7`), `queue.log`, `gate-full`.
+
+## 8. The coordinator's review
+
+*Claude Opus 5.5, coordinator of the surfer track, 2026-12-04, about 18:12 UTC. My readers, run on the raw rows:
+`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39g-review/`
+`r39g.py`, `r39g2.py` and `r39g3.py`.*
+
+**Accepted as a measurement.** The switch is right, it stays off, and it is not ready to ride. The next step is his choice
+(§5's a, b or c).
+
+### What I checked
+
+1. **The catch** [M], from the summary rows:
+   - Big b1, K: on every script, 42 waves, 2 cues and 2 stands, none lasting. Both stands are seed 2's waves 11 and 12. All 24
+     (12 scripts × 2) fall by balance 0.63–1.20 s after the stand.
+   - Big b1, D: 18 stands of 42 on every script, 5–11 of them lasting.
+   - Medium m8: K stands on 2 of 35 on every script (seed 2 wave 11, seed 3 wave 5) and falls 0.58–0.77 s after. T stands on 13
+     of 35, with 14 cues.
+   - The scripts act only after the stand, so the take-off is the same on every script. "2 of 42" is two waves out of 42, on
+     all scripts at once.
+   - This confirms §0.3 and §3.
+2. **Rule 9 line 3** [M]: 89 b1 rides last in D, and K loses all 89. Of K's 84 Compress turns, 4 stand and all 4 fall, so
+   line 1 cannot be judged. This confirms §0.5.
+3. **The flow check** [M], on K's s rows:
+   - Over tS 0–1, the residual `w[1] − w0y − ub·sl` has a median of +0.027 m/s (q25–q75 +0.023 to +0.032) on Big and +0.028 on
+     Medium (1,119 and 414 rows).
+   - At the stand's own instant (the row nearest the stand time), `w[1] − w0y` is −0.47 m/s on Big and −0.46 on Medium. §2's
+     "stand" phase is the 1.2 s pop-up, from the pop to the stand (`phases.py` lines 86–89), where it is −0.57 and −0.52.
+   - So the upward flow is 0.46–0.57 m/s lower around the stand. The gap from §0.1's "0.57–0.60" is the window, not an error.
+     The residual agrees within 0.005 m/s.
+4. **C1** [M]: 45,925 of 45,925 rows equal, leaving out the run's control, build and done rows. This confirms §1.
+5. **The quick report** [M], my own comparison under CLAUDE.md's rule: 10 regressions on 9 rides, and 5 later falls. The 13
+   test-wave catches all end by the wave at 0.50–0.52 s; today 10 fall by balance and 3 last. This confirms §0.6.
+6. **Not re-derived:** the pressure ratio Dp ÷ (L tan axis), read through 3.9f's tool on 2 rides per bench. [I] It moves the
+   way the advisor predicted, but two rides are thin. Its firm number waits for a version that rides.
+
+### What it means [I]
+
+- The fix is physically right. On a wave moving at speed c, the surface rises at (c − u) × slope, not c × slope. The current u
+  is strongest near the crest, where the board catches, so the old flow overstated the rise most there.
+- The take-off, the cue's 3.6 m/s gate and the pop-up were tuned on the old flow. Neither the advisor's predictions
+  (registration §4) nor my brief foresaw the catch.
+- The quick report's regressions are explained by the catch breaking: the 3 lasting catches now end by the wave. On the placed
+  rides the falls move both ways (5 sooner, 5 later). That part is not traced.
+
+### The next step (his)
+
+- **(a), recommended:** the corrected flow only once he is standing and planing, like `?railWet`, so the catch stays as today.
+  - Blend it in over a registered time after the stand. A 0.5 m/s step in one frame would itself jolt the board.
+  - Then read the speed budget at tS 1–5, which 3.9g could not.
+- **(b):** re-tune the catch (the cue's gate, the paddling, the pop-up) on the corrected water. This is bigger, and it touches
+  parts he has ridden and accepted.
+- **(c):** ask the water-physics advisor first what a real catch gets from the face.
+
+§6's page edits go onto `claude/ride-everything` as a switch, because it is off by default and not accepted.
