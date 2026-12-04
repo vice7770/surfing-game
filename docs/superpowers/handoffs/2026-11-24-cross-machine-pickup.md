@@ -87,7 +87,7 @@
 - **Status, 2026-12-04, about 19:17 UTC (the surfer track): his new requirement, a 1.5 m wave is enough for a stable speed (handoff
   rule 15).**
   - Relayed, shortly before 19:16 UTC, and to be assigned. His words are in the handoff's rule 15. His suspect is "the water mass".
-  - Folded into the advisor's read-only check as question 6 (amendment A, about 19:18 UTC):
+  - Folded into the advisor's read-only check as question 6 (amendment A, sent at about 19:17 UTC; my message to the advisor said 19:18, a slip ahead of the clock):
     - which bench is the 1.5 m wave;
     - the water's flow on the face and how much of its push reaches the board, in the game against a real 1.5 m wave;
     - the face's steepness in a real 1.5 m wave's pocket against the game's;
