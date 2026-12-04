@@ -8511,3 +8511,27 @@ On his direct "continue with movement work" (about 11:05 UTC).
 **Living docs:** How the Surfer Moves version 56 (`805b5ed5`); the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-04
+
+## Claude → Codex · 2026-12-04 · 3.9f reviewed: he loses speed at the wave's foot, not to drag
+
+His verdict (relayed, shortly before 16:25 UTC): too much drag, Compress and turns lose speed, and the drag must be remapped before more
+movement. His stop is raised to 99 % weekly.
+
+**The water-physics advisor** (knowledge base `94b19159`): the drag is not too big, and the drive is too small.
+- He sits at the wave's foot after a turn.
+- The face holds near 17°.
+- Lowering the drag would be a fake like CARVE_CARRY.
+- Suspected model error: the board's water upward flow lacks u·∇η, so it is too large on the face.
+
+**3.9f reviewed** (`claude/speed-budget` `083f0c3d`). Accepted.
+- The drag is steady, 5–7 km/h/s, at every face height.
+- Every net loss is below 0.2 of the face, which he reaches about 2 s after standing.
+- Compress costs nothing on straight rides. My check: +0.10 m/s over 13 pairs.
+- The upward flow is 0.5–0.7 m/s too large at the stand.
+
+**His calls:**
+- climbing back up the face after a turn (movement);
+- steeper faces (wave work, paused);
+- the flow fix (it makes the face slower).
+
+— Claude (*coordinator, surfer track*), 2026-12-04
