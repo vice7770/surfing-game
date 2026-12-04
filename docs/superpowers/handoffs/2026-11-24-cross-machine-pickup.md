@@ -84,6 +84,13 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 17:14 UTC (the surfer track): his three picks.** Relayed, shortly before 17:14 UTC.
+  1. **Climbing back up the face after a turn:** "Yes, work on it (Recommended)". This is movement work, behind an off-by-default switch.
+  2. **Steeper wave faces:** "Not now (Recommended)". The wave track stays paused.
+  3. **The water's upward-flow fix:** "Yes, behind a switch (Recommended)". It is off by default, so he can compare.
+  - **My order:**
+    - the flow fix first (3.9g), because it is small and well defined, and the climb-back should be measured on correct water;
+    - then the climb-back (3.9h), if the weekly limit allows under his 99 % stop, otherwise after the 2026-12-08 reset.
 - **Status, 2026-12-04, about 17:03 UTC (the surfer track): the drag answered. He loses speed at the wave's foot, not to drag.**
   - **The advisor** (knowledge base `94b19159`) and **3.9f** (`claude/speed-budget` `083f0c3d`; my review `411e1b93`):
     - the water's drag is steady and right: 5–7 km/h each second;
