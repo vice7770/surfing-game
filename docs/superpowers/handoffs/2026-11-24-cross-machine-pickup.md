@@ -84,6 +84,15 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 15:33 UTC (the surfer track): the dry legs are normal; the baseline lands after the reset.**
+  - **His words,** relayed by the orchestration session, shortly before 12:42 UTC: "Yes, make them normal". They are in the handoff under
+    rule 12.
+  - **So:** rule 9's "today" is braced plus dry, the report's default build adds `&deckHollow=dry`, and the baseline moves to that build.
+  - **When:** the weekly limit was 94 % at 15:33 UTC, against his 95 % stop line, so the baseline lands after the 2026-12-08 reset.
+    - The source is 3.8j's dry full report with a full control, or a fresh run.
+    - Until then, rounds read braced and dry side by side.
+  - **The ride address** keeps `&deckHollow=dry`. The game's code default is unchanged; changing it is his call.
+  - **3.9e** (running) was registered on braced. Its review reads the dry case where its rows allow.
 - **Status, 2026-12-04, about 15:28 UTC (the surfer track): his rule 14 ("Yes, start before"); 3.9e dispatched (leave the turn early).**
   - **His answer,** direct in this session, to "Should the surfer start his exit before you let go of the stick?": "Yes, start before".
     It is rule 14 in the handoff (`96f53248`).
