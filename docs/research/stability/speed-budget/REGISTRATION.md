@@ -81,3 +81,19 @@ the water-physics advisor's answer.*
   (b1, m8); tall and Compress turns (b1 from 3.9c's D if C1, b2).
 - Where the speed goes: the top three drag terms by km/h per second per phase; the drive's share.
 - No correction is built until the coordinator sends the advisor's answer.
+
+## 8. Amendment, 16:37 UTC, on the coordinator's message with the advisor's answer (consult log `94b19159`); before any of it is read
+
+Descriptive, no verdict lines; read from the same rows (T, and 3.9c's D for the b1 tall and Compress turns if C1 holds).
+No correction is built in this round (the coordinator).
+
+- **A1 the pressure on the wave against the lab:** per frame `Dp ÷ (L × tan axis)` (`Dp` the hull pressure's drag along the
+  track, `L` its load, `axis` from `q3.frame_ref`, frames at vW ≥ 3 m/s and axis > 0.5°), beside `Dp ÷ (L × tan atk)`;
+  per ride the window's mean, the median per bench, group and phase, against the flat lab's 1.00 (3.9c §3).
+- **A2 the upward flow:** per frame the corrected upward flow `w[1] + ub · sl` (`ub` the depth-averaged current [x, z],
+  `sl` the surface's slope [x, z], the s row's) against `w[1]`: the median of `ub · sl` (m/s) per phase; at the stand (S)
+  and over tS 0–1 especially. Sign: + means the game's `w[1]` is too small by that much, − too large.
+- **A3 the height on the face:** `ff` (0 the trough, 1 the crest) through the ride: its median at tS 0, 1, 2, 3, 4, 5 per
+  group; and the budget pooled by `ff` bin (0–0.1, 0.1–0.2, 0.2–0.4, 0.4–0.6, 0.6–1.0) over all standing frames of T's
+  rides on each bench: per bin the frames' share, the mean du/dt, the drive (slope + wch) and the drag (the forces' sum),
+  in km/h per second, and the share of all the speed lost that is lost in the bin.
