@@ -1,0 +1,6 @@
+runs/b1/A0: 162 rides; Wall time 0.0 min. Exit 0.
+grep: out/label-b1-F10.log: No such file or directory
+runs/b1/F10: 162 rides; 
+runs/b1/R1: 162 rides; Wall time 0.0 min. Exit 0.
+runs/b1/R2: 162 rides; Wall time 0.0 min. Exit 0.
+runs/b1/R3: 162 rides; Wall time 0.0 min. Exit 0.

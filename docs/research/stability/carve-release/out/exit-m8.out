@@ -1,0 +1,154 @@
+## R1 against A0 (REL 2.0; med; 26 / 26 steer rides)
+| quantity | base median | arm median | paired (pairs; up/down) |
+| --- | --- | --- | --- |
+| rail+0.25 | +10.15 | +17.23 | +5.12 (19; 16/3) |
+| rail+0.5 | +4.96 | +5.25 | +1.02 (17; 10/7) |
+| rail+1.0 | +5.73 | +10.25 | +3.12 (14; 11/3) |
+| bank+0.25 | +13.09 | +15.82 | +4.56 (19; 15/4) |
+| bank+0.5 | +3.90 | +7.37 | +2.78 (17; 15/2) |
+| bank+1.0 | +8.05 | +8.40 | +2.54 (14; 9/5) |
+| Cz+0.0 | -0.243 | -0.162 | +0.087 (20; 20/0) |
+| Cz+0.1 | -0.248 | -0.154 | +0.090 (20; 20/0) |
+| Cz+0.2 | -0.254 | -0.182 | +0.060 (19; 19/0) |
+| Cz+0.3 | -0.260 | -0.242 | +0.001 (17; 9/8) |
+| Cz+0.5 | -0.259 | -0.285 | -0.025 (17; 5/12) |
+| Cz+1.0 | -0.272 | -0.251 | +0.015 (14; 13/1) |
+| N+0.0 | +0.061 | +0.069 | +0.011 (20; 14/6) |
+| N+0.1 | +0.060 | +0.079 | +0.014 (20; 16/4) |
+| N+0.2 | +0.062 | +0.060 | -0.011 (19; 7/11) |
+| N+0.3 | +0.047 | -0.021 | -0.082 (17; 1/16) |
+| N+0.5 | +0.036 | -0.104 | -0.133 (17; 0/17) |
+| N+1.0 | +0.016 | -0.072 | -0.081 (14; 0/14) |
+| place moved REL -> +0.1 (arm - base) | | | +0.001 (20; 13/7) |
+| place moved REL -> +0.2 (arm - base) | | | -0.034 (19; 0/19) |
+| place moved REL -> +0.3 (arm - base) | | | -0.087 (17; 0/17) |
+| place moved REL -> +0.5 (arm - base) | | | -0.110 (17; 0/17) |
+| place moved REL -> +1.0 (arm - base) | | | -0.077 (14; 0/14) |
+
+roll-overs at the release (balance falls REL..REL+1.5 still banked toward the old steer >= 10 deg): base 0, arm 1
+balance falls after the release: base 12, arm 12
+the act: rides with a release acted on 20 of 26; ends {'cut': 6, 'flat': 12, None: 6, 'time': 2}; release phase median 0.3416666666666667 s; push frames median 12.0
+
+## R2 against A0 (REL 2.0; med; 26 / 26 steer rides)
+| quantity | base median | arm median | paired (pairs; up/down) |
+| --- | --- | --- | --- |
+| rail+0.25 | +10.15 | +19.72 | +6.79 (18; 15/3) |
+| rail+0.5 | +4.96 | +4.00 | -0.21 (16; 7/9) |
+| rail+1.0 | +5.73 | +4.29 | -0.48 (13; 6/7) |
+| bank+0.25 | +13.09 | +20.48 | +6.36 (18; 13/5) |
+| bank+0.5 | +3.90 | +7.48 | +4.18 (16; 12/4) |
+| bank+1.0 | +8.05 | +1.83 | -4.84 (13; 6/7) |
+| Cz+0.0 | -0.243 | -0.147 | +0.098 (18; 18/0) |
+| Cz+0.1 | -0.248 | -0.158 | +0.093 (18; 18/0) |
+| Cz+0.2 | -0.254 | -0.192 | +0.057 (18; 18/0) |
+| Cz+0.3 | -0.260 | -0.266 | -0.004 (16; 5/11) |
+| Cz+0.5 | -0.259 | -0.299 | -0.031 (16; 0/16) |
+| Cz+1.0 | -0.272 | -0.292 | -0.031 (13; 0/13) |
+| N+0.0 | +0.061 | +0.173 | +0.113 (18; 18/0) |
+| N+0.1 | +0.060 | +0.172 | +0.110 (18; 18/0) |
+| N+0.2 | +0.062 | +0.136 | +0.080 (18; 17/1) |
+| N+0.3 | +0.047 | +0.064 | +0.017 (16; 16/0) |
+| N+0.5 | +0.036 | -0.002 | -0.042 (16; 2/14) |
+| N+1.0 | +0.016 | -0.008 | -0.023 (13; 3/10) |
+| place moved REL -> +0.1 (arm - base) | | | -0.002 (18; 3/15) |
+| place moved REL -> +0.2 (arm - base) | | | -0.040 (18; 0/18) |
+| place moved REL -> +0.3 (arm - base) | | | -0.101 (16; 0/16) |
+| place moved REL -> +0.5 (arm - base) | | | -0.129 (16; 0/16) |
+| place moved REL -> +1.0 (arm - base) | | | -0.130 (13; 0/13) |
+
+roll-overs at the release (balance falls REL..REL+1.5 still banked toward the old steer >= 10 deg): base 0, arm 0
+balance falls after the release: base 12, arm 12
+the act: rides with a release acted on 18 of 26; ends {'flat': 12, None: 8, 'cut': 4, 'time': 2}; release phase median 0.42500000000000004 s; push frames median 24.0
+
+## R3 against A0 (REL 2.0; med; 26 / 26 steer rides)
+| quantity | base median | arm median | paired (pairs; up/down) |
+| --- | --- | --- | --- |
+| rail+0.25 | +10.15 | +10.23 | -0.89 (20; 4/16) |
+| rail+0.5 | +4.96 | +0.68 | -4.47 (18; 3/15) |
+| rail+1.0 | +5.73 | +2.95 | +0.35 (16; 11/5) |
+| bank+0.25 | +13.09 | +11.15 | -0.41 (20; 4/15) |
+| bank+0.5 | +3.90 | +2.27 | -2.58 (18; 5/13) |
+| bank+1.0 | +8.05 | +0.15 | +0.02 (16; 8/8) |
+| Cz+0.0 | -0.243 | -0.243 | +0.000 (20; 0/0) |
+| Cz+0.1 | -0.248 | -0.248 | +0.000 (20; 0/6) |
+| Cz+0.2 | -0.254 | -0.283 | -0.033 (20; 0/20) |
+| Cz+0.3 | -0.260 | -0.349 | -0.094 (18; 0/18) |
+| Cz+0.5 | -0.259 | -0.376 | -0.115 (18; 0/18) |
+| Cz+1.0 | -0.272 | -0.321 | -0.049 (16; 0/16) |
+| N+0.0 | +0.061 | +0.061 | +0.000 (20; 0/0) |
+| N+0.1 | +0.060 | +0.064 | +0.000 (20; 6/0) |
+| N+0.2 | +0.062 | +0.047 | -0.011 (20; 3/16) |
+| N+0.3 | +0.047 | -0.033 | -0.093 (18; 0/18) |
+| N+0.5 | +0.036 | -0.106 | -0.140 (18; 0/18) |
+| N+1.0 | +0.016 | -0.052 | -0.056 (16; 1/15) |
+| place moved REL -> +0.1 (arm - base) | | | +0.000 (20; 0/6) |
+| place moved REL -> +0.2 (arm - base) | | | -0.033 (20; 0/20) |
+| place moved REL -> +0.3 (arm - base) | | | -0.094 (18; 0/18) |
+| place moved REL -> +0.5 (arm - base) | | | -0.115 (18; 0/18) |
+| place moved REL -> +1.0 (arm - base) | | | -0.049 (16; 0/16) |
+
+roll-overs at the release (balance falls REL..REL+1.5 still banked toward the old steer >= 10 deg): base 0, arm 1
+balance falls after the release: base 12, arm 12
+the act: rides with a release acted on 20 of 26; ends {'flat': 14, None: 6, 'cut': 4, 'time': 2}; release phase median 0.25 s; push frames median 12.0
+
+## F10 against A0 (REL 2.0; med; 26 / 26 steer rides)
+| quantity | base median | arm median | paired (pairs; up/down) |
+| --- | --- | --- | --- |
+| rail+0.25 | +10.15 | +16.00 | +5.69 (19; 16/3) |
+| rail+0.5 | +4.96 | +7.45 | +5.54 (17; 16/1) |
+| rail+1.0 | +5.73 | +8.42 | +5.23 (14; 13/1) |
+| bank+0.25 | +13.09 | +16.09 | +4.87 (19; 16/3) |
+| bank+0.5 | +3.90 | +9.11 | +4.99 (17; 17/0) |
+| bank+1.0 | +8.05 | +8.07 | +5.02 (14; 11/3) |
+| Cz+0.0 | -0.243 | -0.162 | +0.087 (20; 20/0) |
+| Cz+0.1 | -0.248 | -0.154 | +0.090 (20; 20/0) |
+| Cz+0.2 | -0.254 | -0.150 | +0.096 (19; 19/0) |
+| Cz+0.3 | -0.260 | -0.158 | +0.094 (17; 17/0) |
+| Cz+0.5 | -0.259 | -0.168 | +0.094 (17; 17/0) |
+| Cz+1.0 | -0.272 | -0.198 | +0.081 (14; 14/0) |
+| N+0.0 | +0.061 | +0.069 | +0.011 (20; 14/6) |
+| N+0.1 | +0.060 | +0.079 | +0.008 (20; 13/7) |
+| N+0.2 | +0.062 | +0.067 | +0.005 (19; 12/7) |
+| N+0.3 | +0.047 | +0.053 | +0.010 (17; 14/3) |
+| N+0.5 | +0.036 | +0.035 | +0.007 (17; 12/5) |
+| N+1.0 | +0.016 | +0.009 | -0.000 (14; 7/7) |
+| place moved REL -> +0.1 (arm - base) | | | +0.001 (20; 13/7) |
+| place moved REL -> +0.2 (arm - base) | | | +0.001 (19; 13/6) |
+| place moved REL -> +0.3 (arm - base) | | | +0.003 (17; 10/7) |
+| place moved REL -> +0.5 (arm - base) | | | +0.003 (17; 11/6) |
+| place moved REL -> +1.0 (arm - base) | | | -0.014 (14; 1/13) |
+
+roll-overs at the release (balance falls REL..REL+1.5 still banked toward the old steer >= 10 deg): base 0, arm 2
+balance falls after the release: base 12, arm 12
+the act: rides with a release acted on 0 of 26; ends {None: 26}; release phase median None s; push frames median 0.0
+
+## R1 vs F10 against F10 (REL 2.0; med; 26 / 26 steer rides)
+| quantity | base median | arm median | paired (pairs; up/down) |
+| --- | --- | --- | --- |
+| rail+0.25 | +16.00 | +17.23 | -1.23 (19; 3/16) |
+| rail+0.5 | +7.45 | +5.25 | -5.67 (17; 3/14) |
+| rail+1.0 | +8.42 | +10.25 | -1.30 (14; 5/9) |
+| bank+0.25 | +16.09 | +15.82 | -0.50 (19; 5/14) |
+| bank+0.5 | +9.11 | +7.37 | -2.85 (17; 3/14) |
+| bank+1.0 | +8.07 | +8.40 | -1.62 (14; 3/10) |
+| Cz+0.0 | -0.162 | -0.162 | +0.000 (20; 0/0) |
+| Cz+0.1 | -0.154 | -0.154 | +0.000 (20; 0/6) |
+| Cz+0.2 | -0.150 | -0.182 | -0.032 (19; 0/19) |
+| Cz+0.3 | -0.158 | -0.242 | -0.092 (18; 0/18) |
+| Cz+0.5 | -0.168 | -0.285 | -0.112 (17; 0/17) |
+| Cz+1.0 | -0.198 | -0.251 | -0.061 (14; 0/14) |
+| N+0.0 | +0.069 | +0.069 | +0.000 (20; 0/0) |
+| N+0.1 | +0.079 | +0.079 | +0.000 (20; 6/0) |
+| N+0.2 | +0.067 | +0.060 | -0.013 (19; 1/18) |
+| N+0.3 | +0.053 | -0.021 | -0.087 (18; 0/17) |
+| N+0.5 | +0.035 | -0.104 | -0.137 (17; 0/17) |
+| N+1.0 | +0.009 | -0.072 | -0.081 (14; 0/14) |
+| place moved REL -> +0.1 (arm - base) | | | +0.000 (20; 0/6) |
+| place moved REL -> +0.2 (arm - base) | | | -0.032 (19; 0/19) |
+| place moved REL -> +0.3 (arm - base) | | | -0.092 (18; 0/18) |
+| place moved REL -> +0.5 (arm - base) | | | -0.112 (17; 0/17) |
+| place moved REL -> +1.0 (arm - base) | | | -0.061 (14; 0/14) |
+
+roll-overs at the release (balance falls REL..REL+1.5 still banked toward the old steer >= 10 deg): base 2, arm 1
+balance falls after the release: base 12, arm 12
+the act: rides with a release acted on 20 of 26; ends {'cut': 6, 'flat': 12, None: 6, 'time': 2}; release phase median 0.3416666666666667 s; push frames median 12.0

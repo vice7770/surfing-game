@@ -1,0 +1,37 @@
+== C2: R2 against A0, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/R2 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/A0 (big, seeds [1, 2, 3]): 420 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 36 of 420; at the first row tS 0: 0
+    (1, 5, 'compress:left'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 5, 'compress:right'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:left'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:right'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 8, 'compress:left'): tS 1.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+== C2: R3 against A0, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/R3 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/A0 (big, seeds [1, 2, 3]): 420 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 15 of 420; at the first row tS 0: 0
+    (1, 6, 'compress:left'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:right'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:left'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:right'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (2, 6, 'compress:left'): tS 3.1167 ['gr', 'kn', 'mg', 'res', 'vG', 'vW']
+== C2: R1 against 3.9b's F10, where it first differs
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/R1 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/F10 (big, seeds [1, 2, 3]): 420 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 7 of 420; at the first row tS 0: 0
+    (1, 11, 'compress:right'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+    (2, 15, 'compress:left'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (2, 15, 'compress:right'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (3, 3, 'compress:left'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (3, 3, 'compress:right'): tS 3.1 ['crs', 'gr', 'kn', 'm1', 'mg', 'res']
+== C3: A0 b2 = 3.9b's A0 (every script; f,o,w,b,r)
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/A0 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 173191 rows, 173191 equal, 0 differ, 0 missing in the reference
+== C3: A0 b2 = 3.9b's A0 (compress:left,compress:right,twin; f,o,w,b,r)
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/b2/A0 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/b2/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['compress:left', 'compress:right', 'twin'], stances all): 34294 rows, 34294 equal, 0 differ, 0 missing in the reference

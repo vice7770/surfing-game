@@ -1,0 +1,39 @@
+11:51:19 skip b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5 s1 (exists)
+11:51:19 skip b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5 s2 (exists)
+11:51:19 skip b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5 s3 (exists)
+11:51:19 skip m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8 s1 (exists)
+11:51:19 skip m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8 s2 (exists)
+11:51:19 skip m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8 s3 (exists)
+11:51:19 skip b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6 s1 (exists)
+11:51:19 skip b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6 s2 (exists)
+11:51:19 skip b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6 s3 (exists)
+11:51:19 skip b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5;b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6 s1 (exists)
+11:51:19 skip b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5;b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6 s2 (exists)
+11:51:19 skip b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5;b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6 s3 (exists)
+11:57:54 start cmd 'rm -rf /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/byte/state && node --max-old-space-size=3200 /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/byte/bench.mjs --spot canyon --steps 3600 --state /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/byte/state > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/byte/run.out 2>&1' pid 95320 (mine 5, machine 5 before it)
+12:01:52 start cmd "cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/carve-release && node /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/rep/stability-report.mjs --mode quick --jobs 1 --extra '&cueLater=on&plantFloor=6&legTwist=braced' --out /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/rep/quick-off > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/rep/quick-off.out 2>&1" pid 95683 (mine 5, machine 5 before it)
+12:02:48 end rm -rf /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-gam s- exit 0
+12:02:48 start s1 big variants='A0=@1,5;Ad=&deckHollow=dry@1,5;Bd=&carveRelease=r3&deckHollow=dry@1,5' env='PITCH=on,PLACE=on' pid 95780 (mine 5, machine 5)
+12:02:51 start s2 big variants='A0=@1,5;Ad=&deckHollow=dry@1,5;Bd=&carveRelease=r3&deckHollow=dry@1,5' env='PITCH=on,PLACE=on' pid 95784 (mine 6, machine 6)
+12:08:08 start s3 big variants='A0=@1,5;Ad=&deckHollow=dry@1,5;Bd=&carveRelease=r3&deckHollow=dry@1,5' env='PITCH=on,PLACE=on' pid 96333 (mine 6, machine 6)
+12:09:02 start s1 big variants='b1/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b1/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@2,6;b2/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@2,6' env='' pid 96407 (mine 6, machine 6)
+12:22:16 end A0=@1,5;Ad=&deckHollow=dry@1,5;Bd=&carveRelease=r3&deckHollow=dry@1,5 s1 exit 0
+12:22:16 start s2 big variants='b1/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b1/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@2,6;b2/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@2,6' env='' pid 98009 (mine 6, machine 6)
+12:24:20 end b1/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b1/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@2,6;b2/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@2,6 s1 exit 0
+12:24:20 start s3 big variants='b1/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b1/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@2,6;b2/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@2,6' env='' pid 98212 (mine 6, machine 6)
+12:25:24 end A0=@1,5;Ad=&deckHollow=dry@1,5;Bd=&carveRelease=r3&deckHollow=dry@1,5 s2 exit 0
+12:25:24 start s4 big variants='b1/A0=@1,5;b1/R3=&carveRelease=r3@1,5' env='' pid 98293 (mine 6, machine 6)
+12:30:01 end A0=@1,5;Ad=&deckHollow=dry@1,5;Bd=&carveRelease=r3&deckHollow=dry@1,5 s3 exit 0
+12:30:01 start s4 big variants='b2/A0=@2,6;b2/R3=&carveRelease=r3@2,6' env='' pid 98922 (mine 6, machine 6)
+12:39:21 end b1/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b1/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@2,6;b2/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@2,6 s2 exit 0
+12:39:22 start s5 big variants='b1/A0=@1,5;b1/R3=&carveRelease=r3@1,5' env='' pid 997 (mine 6, machine 6)
+12:41:36 end b1/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b1/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@1,5;b2/Adr=&deckHollow=dry&reverseDip=sink-pace-compress@2,6;b2/Bdr=&carveRelease=r3&deckHollow=dry&reverseDip=sink-pace-compress@2,6 s3 exit 0
+12:41:36 end b1/A0=@1,5;b1/R3=&carveRelease=r3@1,5 s4 exit 0
+12:41:36 start s5 big variants='b2/A0=@2,6;b2/R3=&carveRelease=r3@2,6' env='' pid 1204 (mine 5, machine 5)
+12:41:39 start cmd "cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/carve-release && node /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/rep/stability-report.mjs --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&carveRelease=r3' --out /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/rep/full-R3 > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/rep/full-R3.out 2>&1" pid 1207 (mine 5, machine 5 before it)
+12:42:14 end cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6 s- exit 0
+12:46:25 end b2/A0=@2,6;b2/R3=&carveRelease=r3@2,6 s4 exit 0
+12:57:05 end b1/A0=@1,5;b1/R3=&carveRelease=r3@1,5 s5 exit 0
+12:58:55 end b2/A0=@2,6;b2/R3=&carveRelease=r3@2,6 s5 exit 0
+13:38:56 end cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6 s- exit 1
+13:39:06 all done

@@ -1,0 +1,18 @@
+11:23:18 start s1 big variants='b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5' env='PITCH=on,PLACE=on' pid 90498 (mine 1, machine 1)
+11:23:21 start s2 big variants='b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5' env='PITCH=on,PLACE=on' pid 90506 (mine 2, machine 2)
+11:23:24 start s3 big variants='b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5' env='PITCH=on,PLACE=on' pid 90513 (mine 3, machine 3)
+11:23:27 start s1 medium variants='m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8' env='PITCH=on,PLACE=on' pid 90536 (mine 4, machine 4)
+11:23:30 start s2 medium variants='m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8' env='PITCH=on,PLACE=on' pid 90542 (mine 5, machine 5)
+11:23:33 start s3 medium variants='m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8' env='PITCH=on,PLACE=on' pid 90547 (mine 6, machine 6)
+11:36:16 end m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8 s1 exit 0
+11:36:16 start s1 big variants='b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6' env='PITCH=on,PLACE=on' pid 92818 (mine 6, machine 6)
+11:37:00 end m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8 s2 exit 0
+11:37:00 start s2 big variants='b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6' env='PITCH=on,PLACE=on' pid 92894 (mine 6, machine 6)
+11:37:03 start s3 big variants='b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6' env='PITCH=on,PLACE=on' pid 92897 (mine 6, machine 6)
+11:37:16 end m8/A0=@1,8;m8/R1=&carveRelease=r1@1,8;m8/R2=&carveRelease=r2@1,8;m8/R3=&carveRelease=r3@1,8 s3 exit 0
+11:44:42 end b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5 s1 exit 0
+11:44:42 start s1 big variants='b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5;b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6' env='' pid 93666 (mine 6, machine 6)
+11:47:27 end b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5 s3 exit 0
+11:47:27 start s2 big variants='b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5;b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6' env='' pid 93892 (mine 6, machine 6)
+11:48:51 end b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5 s2 exit 0
+11:48:52 start s3 big variants='b1/A0=@1,5;b1/R1=&carveRelease=r1@1,5;b1/R2=&carveRelease=r2@1,5;b1/R3=&carveRelease=r3@1,5;b2/A0=@2,6;b2/R1=&carveRelease=r1@2,6;b2/R2=&carveRelease=r2@2,6;b2/R3=&carveRelease=r3@2,6' env='' pid 94018 (mine 6, machine 6)

@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/carve-release
+
+
+ Test Files  11 passed (11)
+      Tests  230 passed | 11 expected fail (241)
+   Start at  11:23:50
+   Duration  46.25s (tests 95%, transform 3%, import 2%)
+
