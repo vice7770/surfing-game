@@ -1,4 +1,4 @@
-"""3.8u (3.8s's `same.py`, cut down): identity checks (REGISTRATION.md §6): the rows of one variant against another's, field
+"""3.9c (3.8v's, the `s` rows keyed by t too; 3.8u's, 3.8s's `same.py`, cut down): identity checks (REGISTRATION.md §6): the rows of one variant against another's, field
 for field.
 
 usage: [SEEDS=1,2,3] [GROUP=big] python3 -I same.py <run dir> <reference dir> [--scripts a,b] [--stances none,crouch]
@@ -44,9 +44,11 @@ def rows(path):
             continue
         d = json.loads(line)
         k = d.get('kind')
-        if k not in kinds or 'script' not in d or not want(d['script']) or d.get('tS', 0) >= before:
+        ts = d.get('tS')
+        if k not in kinds or 'script' not in d or not want(d['script']) or (ts if ts is not None else -1e9) >= before:
             continue
-        out[(k, d['script'], d['wave'], d['tS'])] = {x: y for x, y in d.items() if x not in IGNORE}
+        # 3.9c: the `s` rows run from the cue (tS null before the stand), so they are keyed by their `t` as well.
+        out[(k, d['script'], d['wave'], ts, d.get('t') if k == 's' else None)] = {x: y for x, y in d.items() if x not in IGNORE}
     return out
 
 
