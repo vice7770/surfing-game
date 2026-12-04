@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-04, about 19:26 UTC (both tracks): his direction - after the reset, the wave side first; movement waits.**
+  - **His words** (shortly before 19:26 UTC): "we are close to the limit, but once it refreshs the objective is too understand what
+    is needed from the wave side, without it is not worth it to keep giving feedback on the movement for now".
+  - **Before it** (shortly before 19:16 UTC, now rule 15 in the handoff): "people do surf in small waves this wave should be enough to
+    fulffill all my requests. The size of 1.5 m is enough for the surfer to move and not lose speed, maybe its the water mass ... I dont
+    need to surfer 3meter waves to have stable speed".
+  - **So, after the weekly reset (8 December, about 14:00 UTC; his stop is 99 %):**
+    1. The water-physics advisor's read-only check, run by the surfer session (his pick C on 3.9g, plus rule 15): why the game's 1.5 m
+       wave gives no stable speed (the water's flow and push on the board, the face's steepness near the break, where the surfer rides).
+    2. Then the wave track (this session) plans with him what the wave must give, from that answer.
+    3. Movement rounds (climbing back up the face, 3.9e's exit, the dry-legs baseline) wait until the wave side is understood.
+  - **The wave track's pause** ("no wave work only movement", 12-03) is superseded for understanding what the wave needs. Builds
+    still need his word.
 - **Status, 2026-12-03, about 10:12 UTC (both tracks): his word, "no wave work only movement".**
   - **His words:** "Yes, start it", to the orchestration session's "Ride the new reverse turn now?". Asked whether he meant
     the ride or the lip's torn-edge plan, he answered "no wave work only movement".
