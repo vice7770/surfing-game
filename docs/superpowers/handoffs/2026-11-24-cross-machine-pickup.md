@@ -97,6 +97,17 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 19:37 UTC (the surfer track): the advisor answered; the answer is for the wave side.**
+  - The answer, with my check: `docs/research/water-physics/notes/surfer-39g-catch/answer.md`. Its consult-log row is added.
+  - **The catch:** the old upward flow tipped the lying board's nose down the face, so the face pushed it in. On the corrected water it
+    stays level, then nose-up, gets no push and never drops in. Why it stays nose-up is not traced: the probe writes no rows while he
+    lies down. If he wants it later: a probe from the window to the cue, then a fix of the board's pitch behind a switch.
+  - **(a), the fix only once standing: no physical case.** It would keep a hidden push of 60–150 N.
+  - **The 1.5 m wave is Medium** (Hs 1.4 m, Tp 11 s). "The water mass" is not the cause; the face is. 17° is the slope of a wave that
+    has already broken, where a real face by the curl is near vertical at the top. On 17° he keeps speed only heading nearly straight
+    down, so he ends at the foot. A steeper face by the curl is the only sourced route to holding speed across a 1.5 m wave.
+  - My check confirms the matched wave, the wave heights and the prone shift. Correction: the +29° and −190 N come after the stand.
+  - How the Surfer Moves is at version 59. The answer is sent to the wave track, which plans the wave side with him after the reset.
 - **Status, 2026-12-04, about 19:27 UTC (the surfer track): his direction recorded; movement rounds stop until the wave side is understood.**
   - His words and the plan are in the "both tracks" status of about 19:26 UTC.
   - **The advisor's check is running now.** It started at about 19:17 UTC, with amendment A (rule 15's question). Its answer lands in
