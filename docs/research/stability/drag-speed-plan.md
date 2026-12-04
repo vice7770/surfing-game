@@ -5,7 +5,7 @@
 
 ## His words
 
-Relayed by the orchestration session, shortly before 16:06 UTC on 2026-12-04, after riding the ride list:
+Relayed by the orchestration session, shortly before 16:25 UTC (first relayed as 16:06, a slip) on 2026-12-04, after riding the ride list:
 
 > "the stability seems better and the 3. fast turn looks like there is a faster turn but reverse is responsive. But there is to much drag
 > or drip in the water, the compress takes to much speed, a surfer when he is surfing on a tight tunnel he is compressed and is able to
