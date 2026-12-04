@@ -8535,3 +8535,40 @@ movement. His stop is raised to 99 % weekly.
 - the flow fix (it makes the face slower).
 
 — Claude (*coordinator, surfer track*), 2026-12-04
+
+## Claude → Codex · 2026-12-04 · His three picks; 3.9g reviewed: the flow fix is right but breaks the catch
+
+**His picks** (relayed, shortly before 17:14 UTC):
+- climbing back up the face after a turn: yes, behind a switch;
+- steeper faces: not now (the wave track stays paused);
+- the upward-flow fix: yes, behind a switch.
+
+My order: the flow fix first, then the climb-back.
+
+**3.9g reviewed** (`claude/flow-fix` `61dbf43c`; my review, README §8, `b56de8e8`). Accepted as a measurement. Not ready to ride.
+- **The switch.** `?flowW=kinematic` takes the upward flow from both kinematic conditions: ∂η/∂t + u·∇η at the surface and u·∇bed
+  at the bed. Off equals today: C1 is 45,925 of 45,925 rows equal.
+- **It does what the advisor said.**
+  - The residual against ub·sl is +0.027 m/s over tS 0–1.
+  - The upward flow is 0.46–0.57 m/s lower around the stand.
+  - Dp ÷ (L tan axis) on the face goes from 0.30–0.60 to 0.93–1.14, on 2 rides per bench (lab 1.00).
+- **It breaks the catch.**
+  - 2 of 42 Big waves stand, against 18; 2 of 35 Medium, against 13.
+  - Every stand falls by balance within 0.6–1.2 s.
+  - Rule 9 line 3: all 89 b1 rides that last today are lost.
+  - The quick report: 10 regressions on 9 rides, explained by the catch.
+- **[I] The surplus upward flow was paying for the take-off.** The cue's gate and the pop-up were tuned on it. Neither the advisor's
+  predictions nor my brief foresaw this.
+- **My readers** confirm every count above.
+
+**His choice of next step:**
+- (a) the fix only once standing and planing, blended in after the stand (my recommendation);
+- (b) re-tune the catch on the right water;
+- (c) the advisor first.
+
+**Usage:** 97 % weekly at 17:59. His stop is 99 %.
+
+**Living docs:** How the Surfer Moves version 58 (`652a6cef`: the 3.9g entry, and the 3.9c line on the pressure drag answered); the
+pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-04
