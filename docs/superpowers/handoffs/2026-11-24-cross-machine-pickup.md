@@ -130,7 +130,18 @@
       - (b) you try the old cue first;
       - (d) the dry legs: not yet; below about 3.5–4 m/s a fall is physics.
     - **Also tonight:** the friction is the board's deck counted wet. It hides a pressure drag that is too low, so the dry legs should not
-      become normal without the hull's support. 3.9c measures the pair; its result comes in the morning.
+      become normal without the hull's support.
+    - **3.9c's result** (added at about 02:24 UTC):
+      - The dry legs fix the friction: 1.08–1.12 times the textbook value. The board keeps about 0.5 m/s (2 km/h) more after a turn. The
+        turn is the same.
+      - The two Crouch rides on one wave still roll over when you let go, the same two as before. So the dry legs still miss rule 9's
+        line 3 by those two.
+      - Adding the hull's support did not reach the right pressure drag, made the paddle slower and missed some waves. It is not offered.
+      - So for your decision (the dry legs as normal), the dry legs are now the physically better board for friction.
+    - **The one thread through tonight:** every faster or deeper turn, and those two Crouch rides, fail the same way. The board does not
+      leave its rail when you let go of the stick. That exit is the next problem to solve. It needs a careful design, so no round started
+      on it tonight.
+    - **Usage:** 89 % of the weekly limit at about 01:52 UTC. No new round started after 3.9c.
   - **Usage:** the weekly limit was 85 % at about 23:34 UTC, and it resets on 8 December. Nothing new starts past 95 % until you say.
 - **Status, 2026-12-03, about 23:32 UTC (the surfer track): 3.8z reviewed; the app's worktree guard; 3.9b dispatched; How the Surfer
   Moves version 52.**
