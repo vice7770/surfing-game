@@ -84,6 +84,17 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 19:15 UTC (the surfer track): his choice on 3.9g is (c), the water-physics advisor first.**
+  - Relayed: shortly before 19:13 UTC he picked "C: ask the advisor first (Recommended)". The question set out (a), (b), (c) and
+    "skip it for now".
+  - **Correction to my recommendation:** (a) runs two kinds of water, one while paddling and one once standing. That goes against
+    one water and rule 2 (physics only). I recommended (a) without flagging it. (a) now needs his explicit word.
+  - **The advisor, read-only** (my brief in scratch `39g-advisor/BRIEF.md`), on three questions:
+    - what push a real surfer gets when catching a wave on the game's 17° face;
+    - whether the catch failing on the corrected water is physical, or points at another gap (the paddling, the cue, the pop-up);
+    - whether the gentle face is the real cause. Steeper faces stay paused: "Not now", about 17:20 UTC.
+  - Then I bring him (a) or (b) with the answer. The fix stays off by default, and the climb-back (3.9h) follows.
+  - His 99 % stop holds; the weekly limit is at 97 % at 19:14.
 - **Status, 2026-12-04, about 18:14 UTC (the surfer track): 3.9g reviewed and signed; How the Surfer Moves is at version 58.**
   - My review: `claude/flow-fix` `b56de8e8` (README §8). My readers (scratch `39g-review/`) confirm the catch counts, the flow
     residual (+0.027 m/s), C1 and the quick report's 10 regressions.
