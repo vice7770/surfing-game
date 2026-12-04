@@ -1,0 +1,23 @@
+| group | balance falls arm / today | lasting arm / today |
+| --- | --- | --- |
+| tw-catch | 0 / 10 | 0 / 3 |
+| tw-ride | 13 / 13 | 0 / 0 |
+
+Regressions 10:
+- tw-catch:none:straight: lasted, now falls at 0.5 (wave)
+- tw-catch:compress:straight: lasted, now falls at 0.5167 (wave)
+- tw-catch:hisway: lasted, now falls at 0.5 (wave)
+- tw-ride:none:left: balance fall sooner, 2.73 against 4.07 s
+- tw-ride:none:right: balance fall sooner, 1.73 against 3.52 s
+- tw-ride:crouch:left: balance fall sooner, 1.27 against 4.30 s
+- tw-ride:crouch:right: balance fall sooner, 1.28 against 4.73 s
+- tw-ride:crouch:right: lowest reserve 0.000 against 0.138
+- tw-ride:compress:right: balance fall sooner, 1.42 against 4.72 s
+- tw-ride:snap:left: lowest reserve 0.000 against 0.127
+
+Improvements 5:
+- tw-ride:crouch:straight: falls later, 4.70 against 1.47 s
+- tw-ride:compress:straight: falls later, 4.88 against 2.02 s
+- tw-ride:snap:left: falls later, 2.45 against 1.30 s
+- tw-ride:snap:right: falls later, 2.95 against 1.35 s
+- tw-ride:hisway: falls later, 4.88 against 2.02 s

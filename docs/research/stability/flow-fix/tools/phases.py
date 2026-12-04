@@ -1,4 +1,5 @@
-"""3.9f 2.1-2.3: the speed budget by phase and term, tall against Compress, against real numbers (REGISTRATION.md §3-§6).
+"""3.9g (3.9f's reader; ROOT gains K = <scratch>/39g/runs, GROUPS are T against K on b1 and m8 his way, and two
+commands: `kin` the check (a) of REGISTRATION.md §3 and `speed` vW and vG at tS 0-5). 3.9f 2.1-2.3: the speed budget by phase and term, tall against Compress, against real numbers (REGISTRATION.md §3-§6).
 
 usage: python3 -I phases.py budget|pairs|refs|control   (roots: T <scratch>/39f/runs, D <scratch>/39c/runs)
 
@@ -20,7 +21,7 @@ import budget  # noqa: E402
 from q3 import band, frame_ref  # noqa: E402
 
 SC = '/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad'
-ROOT = {'T': f'{SC}/39f/runs', 'D': f'{SC}/39c/runs'}
+ROOT = {'T': f'{SC}/39f/runs', 'D': f'{SC}/39c/runs', 'K': f'{SC}/39g/runs'}
 GROUP = {'b1': 'big', 'b2': 'big', 'm8': 'med'}
 KMH = 3.6
 G = 9.81
@@ -146,20 +147,12 @@ def ride_terms(info, keys, phase, bench):
     return out
 
 
-GROUPS = [
-    ('b1', 'T', 'tall straight', ('none:straight',), 'SAT'),
-    ('b1', 'T', 'Compress straight', ('compress:straight',), 'SAT'),
-    ('b1', 'T', 'his way straight', ('hisway',), 'SAT'),
-    ('b1', 'T', 'his-way turns', ('hisway:left', 'hisway:right'), 'SUX'),
-    ('b1', 'D', 'tall turns (3.9c D)', ('none:left', 'none:right'), 'SUX'),
-    ('b1', 'D', 'Compress turns (3.9c D)', ('compress:left', 'compress:right'), 'SUX'),
-    ('b2', 'T', 'tall turns', ('none:left', 'none:right'), 'SUX'),
-    ('b2', 'T', 'Compress turns', ('compress:left', 'compress:right'), 'SUX'),
-    ('m8', 'T', 'tall straight', ('none:straight',), 'SAT'),
-    ('m8', 'T', 'Compress straight', ('compress:straight',), 'SAT'),
-    ('m8', 'T', 'his way straight', ('hisway',), 'SAT'),
-    ('m8', 'T', 'his-way turns', ('hisway:left', 'hisway:right'), 'SUX'),
-]
+GROUPS = []
+for _bench in ('b1', 'm8'):
+    for _name, _scripts, _ph in (('tall straight', ('none:straight',), 'SAT'), ('Compress straight', ('compress:straight',), 'SAT'),
+                                 ('his way straight', ('hisway',), 'SAT'), ('his-way turns', ('hisway:left', 'hisway:right'), 'SUX')):
+        for _arm in ('T', 'K'):
+            GROUPS.append((_bench, _arm, _name, _scripts, _ph))
 PHASE_NAME = {'S': 'stand (pop->stand)', 'A': 'after standing tS 0-2', 'T': 'straight trim tS 2-5', 'U': 'turn (stick held)', 'X': 'after the turn (3 s)'}
 _cache = {}
 
@@ -453,5 +446,81 @@ def cmd_face():
             print(f'| {lo:.1f}-{min(hi, 1.0):.1f} | {len(sel) / len(steps):.2f} | {med([x["fr"]["vW"] for x in sel]) * KMH:.1f} | {du:+.2f} | {dr:+.2f} | {dg:+.2f} | {rr:+.2f} | {ls / lost:.2f} |')
 
 
+def cmd_kin():
+    """§3 (a): on K's s rows, w[1] - w0y (the switch's change at the board) against ub.sl, per phase; the residual."""
+    print('| bench | group | phase | n rides | w[1]-w0y m/s | ub.sl m/s | residual median [q25 q75] | w0y | w[1] | regime shallow/bore/profile |')
+    print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+    for bench, arm, name, scripts, phases in GROUPS:
+        if arm != 'K':
+            continue
+        info = info_of(arm, bench)
+        keys = [k for k in info['rides'] if k[2] in scripts]
+        for ph in phases + ('0' if 'S' in phases else ''):
+            if ph == '0':
+                rt = {}
+                for k in keys:
+                    if not stood(info, k):
+                        continue
+                    w = budget.window(budget.steps(info['rides'][k]), 0.0, min(1.0, end_of(info, k, 1.0)))
+                    if len(w) >= 6:
+                        rt[k] = (None, w)
+            else:
+                rt = ride_terms(info, keys, ph, bench)
+            d, u, res, w0, w1, rg = [], [], [], [], [], {}
+            for k, (_, w) in rt.items():
+                xd, xu, xr, x0, x1 = [], [], [], [], []
+                for x in w:
+                    fr = x['fr']
+                    if fr.get('w0y') is None or not fr.get('ub') or not fr.get('sl'):
+                        continue
+                    us = fr['ub'][0] * fr['sl'][0] + fr['ub'][1] * fr['sl'][1]
+                    xd.append(fr['w'][1] - fr['w0y'])
+                    xu.append(us)
+                    xr.append(fr['w'][1] - fr['w0y'] - us)
+                    x0.append(fr['w0y'])
+                    x1.append(fr['w'][1])
+                    rg[fr.get('rg')] = rg.get(fr.get('rg'), 0) + 1
+                if xd:
+                    d.append(sum(xd) / len(xd)); u.append(sum(xu) / len(xu)); res.append(sum(xr) / len(xr))
+                    w0.append(sum(x0) / len(x0)); w1.append(sum(x1) / len(x1))
+            label = 'tS 0-1' if ph == '0' else PHASE_NAME[ph]
+            tot = sum(rg.values()) or 1
+            rgs = '/'.join(f"{rg.get(r, 0) / tot:.2f}" for r in ('shallow', 'bore', 'profile'))
+            print(f'| {bench} | {name} | {label} | {len(d)} | {med(d):+.3f} | {med(u):+.3f} | {med(res):+.3f} [{q(res, .25):+.3f} {q(res, .75):+.3f}] | {med(w0):+.2f} | {med(w1):+.2f} | {rgs} |')
+
+
+def cmd_speed():
+    """§3 2: vW and vG (the HUD) at tS 0-5, medians over the rides standing then (km/h), T against K, and the rides' count."""
+    print('| bench | group | arm | vW tS 0 / 1 / 2 / 3 / 4 / 5 km/h | vG tS 0 / 1 / 2 / 3 / 4 / 5 km/h | n at tS 0 / 5 |')
+    print('| --- | --- | --- | --- | --- | --- |')
+    for bench, arm, name, scripts, phases in GROUPS:
+        info = info_of(arm, bench)
+        keys = [k for k in info['rides'] if k[2] in scripts and stood(info, k)]
+        vw, vg, ns = [], [], []
+        for t in (0, 1, 2, 3, 4, 5):
+            v = [at(info['rides'][k], t) for k in keys if end_of(info, k, 99) >= t]
+            v = [d for d in v if d]
+            vw.append(med([d['vW'] for d in v]) * KMH)
+            vg.append(med([d['vG'] for d in v]) * KMH)
+            ns.append(len(v))
+        print(f"| {bench} | {name} | {arm} | {' / '.join(f'{x:.1f}' for x in vw)} | {' / '.join(f'{x:.1f}' for x in vg)} | {ns[0]} / {ns[-1]} |")
+        if arm == 'K':
+            base = info_of('T', bench)
+            dw, dg, nn = [], [], []
+            for t in (0, 1, 2, 3, 4, 5):
+                pw, pg = [], []
+                for k in keys:
+                    if k not in base['rides'] or not stood(base, k) or end_of(info, k, 99) < t or end_of(base, k, 99) < t:
+                        continue
+                    a1, a0 = at(info['rides'][k], t), at(base['rides'][k], t)
+                    if a1 and a0:
+                        pw.append(a1['vW'] - a0['vW'])
+                        pg.append(a1['vG'] - a0['vG'])
+                dw.append(med(pw) * KMH)
+                dg.append(med(pg) * KMH)
+                nn.append(len(pw))
+            print(f"| {bench} | {name} | K - T paired | {' / '.join(f'{x:+.1f}' for x in dw)} | {' / '.join(f'{x:+.1f}' for x in dg)} | {nn[0]} / {nn[-1]} pairs |")
+
+
 if __name__ == '__main__':
-    {'budget': cmd_budget, 'pairs': cmd_pairs, 'refs': cmd_refs, 'control': cmd_control, 'adv': cmd_adv, 'face': cmd_face}[sys.argv[1]]()
+    {'budget': cmd_budget, 'pairs': cmd_pairs, 'refs': cmd_refs, 'control': cmd_control, 'adv': cmd_adv, 'face': cmd_face, 'kin': cmd_kin, 'speed': cmd_speed}[sys.argv[1]]()
