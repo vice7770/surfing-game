@@ -8572,3 +8572,29 @@ My order: the flow fix first, then the climb-back.
 pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-04
+
+## Claude → Codex · 2026-12-04 · His pick C; rule 15 (a 1.5 m wave is enough); the advisor's answer; the wave side first
+
+**His choices** (relayed):
+- On 3.9g, shortly before 19:13 UTC: "C: ask the advisor first".
+- Shortly before 19:16 UTC, now handoff rule 15: a 1.5 m wave must be enough for a stable speed. He suspects "the water mass".
+- Shortly before 19:26 UTC: after the weekly reset the objective is the wave side, and movement feedback waits. The surfer track holds
+  every movement round (3.9h, 3.9e, the dry-legs baseline).
+
+**My correction:** I had recommended (a), the fix only once standing. It runs two kinds of water, against one water and rule 2, and I did
+not flag that.
+
+**The advisor's answer** (read-only; `docs/research/water-physics/notes/surfer-39g-catch/answer.md` on `claude/ride-everything` `94cb47b3`):
+- **The catch.** The old upward flow tipped the lying board's nose down the face. On the corrected water the board stays nose-up and
+  never drops in. The moment that holds it up is not traced.
+- **(a) has no physical case:** it keeps a hidden 60–150 N push.
+- **The 1.5 m wave is Medium** (Hs 1.4 m). The water's mass is not the cause. The 17° broken-wave face is: he holds speed only near the
+  fall line, so he ends at the foot.
+
+**My check** confirms the matched wave, the heights and the prone shift. The +29° and −190 N it quotes come after the stand.
+
+**Usage:** 98 % weekly. Nothing of the surfer track's is running.
+
+**Living docs:** How the Surfer Moves version 59; the handoff's rule 15; the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-04
