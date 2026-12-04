@@ -29,8 +29,8 @@ for part in ${@:-ctl-b1}; do
     link $A/read/$b $S/38u/runs/$b/A0 A0
     if [ $b = b1 ]; then link $A/read/$b $A/runs/$b/D D; else link $A/read/$b $S/38u/runs/$b/A0d D; fi
     link $A/read/$b $A/runs/$b/DH DH
-    REL=$rel python3 -I $T/bench.py $A/read/$b A0 D DH > $O/bench-$b.out 2>&1
-    REL=$rel python3 -I $T/bench.py $A/read/$b D DH > $O/bench-$b-DH-vs-D.out 2>&1
+    ALL=1 REL=$rel python3 -I $T/bench.py $A/read/$b A0 D DH > $O/bench-$b.out 2>&1
+    ALL=1 REL=$rel python3 -I $T/bench.py $A/read/$b D DH > $O/bench-$b-DH-vs-D.out 2>&1
     REL=$rel python3 -I $T/lost.py $A/read/$b A0 D > $O/lost-$b-D.out 2>&1
     REL=$rel python3 -I $T/lost.py $A/read/$b A0 DH > $O/lost-$b-DH.out 2>&1
     REL=$rel python3 -I $T/roll.py $A/read/$b A0 D DH > $O/roll-$b.out 2>&1
@@ -50,7 +50,7 @@ for part in ${@:-ctl-b1}; do
     link $A/read/m8 $A/runs/m8/A0ref A0; link $A/read/m8 $A/runs/m8/D D; link $A/read/m8 $A/runs/m8/DH DH
     GROUP=med python3 -I $T/rule5.py $A/read/m8 hisway A0 D DH > $O/rule5-m8.out 2>&1
     GROUP=med python3 -I $T/rule5.py $A/read/m8 hisway D DH > $O/rule5-m8-DH-vs-D.out 2>&1
-    GROUP=med REL=2.0 python3 -I $T/bench.py $A/read/m8 A0 D DH > $O/bench-m8.out 2>&1 ;;
+    ALL=1 GROUP=med REL=2.0 python3 -I $T/bench.py $A/read/m8 A0 D DH > $O/bench-m8.out 2>&1 ;;
   ctl-r)
     {
       for b in b1 b2; do
@@ -86,7 +86,7 @@ for part in ${@:-ctl-b1}; do
       link $A/read/h/$b $S/38v/runs/h/$b/A0 A0
       for v in D DH; do [ -d $A/runs/h/$b/$v ] && link $A/read/h/$b $A/runs/h/$b/$v $v; done
       arms=(); for v in D DH; do [ -d $A/runs/h/$b/$v ] && arms+=$v; done
-      [ ${#arms} -gt 0 ] && REL=$rel SEEDS=4,5 python3 -I $T/bench.py $A/read/h/$b A0 $arms > $O/held-$b.out 2>&1
+      [ ${#arms} -gt 0 ] && ALL=1 REL=$rel SEEDS=4,5 python3 -I $T/bench.py $A/read/h/$b A0 $arms > $O/held-$b.out 2>&1
     done ;;
   ctl-h)
     { for b in b1 b2; do print "== C6: A0 h/$b seed 4 = 3.8v's held-out A0"; SEEDS=4 python3 -I $T/same.py $A/runs/h/$b/A0 $S/38v/runs/h/$b/A0; done } > $O/controls-h.out 2>&1 ;;

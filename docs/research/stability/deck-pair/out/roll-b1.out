@@ -1,0 +1,19 @@
+== <scratch>/39c/read/b1 REL 2.0, seeds [1, 2, 3]; base A0
+
+Over at the release (balance fall REL+0.3..+1.0 s, greatest rail >= 45 deg), per stance; and the greatest rail's median over steered rides up at REL:
+  A0  : none 4 (rail 34.9, n 28) | compress 0 (rail 23.3, n 28) | crouch 0 (rail 22.7, n 28)
+  D   : none 3 (rail 36.6, n 28) | compress 0 (rail 24.5, n 29) | crouch 2 (rail 21.7, n 28)
+  DH  : none 2 (rail 26.8, n 28) | compress 1 (rail 20.3, n 27) | crouch 0 (rail 19.0, n 28)
+  D - A0, none: greatest rail paired +0.21 deg (n 28, up 15); newly over: 1 big:s1:w9:none:right
+  D - A0, compress: greatest rail paired +0.58 deg (n 28, up 20); newly over: 0 
+  D - A0, crouch: greatest rail paired +0.86 deg (n 28, up 18); newly over: 2 big:s3:w13:crouch:left, big:s3:w13:crouch:right
+  DH - A0, none: greatest rail paired -7.18 deg (n 28, up 7); newly over: 1 big:s1:w5:none:right
+  DH - A0, compress: greatest rail paired -2.05 deg (n 27, up 9); newly over: 1 big:s1:w5:compress:left
+  DH - A0, crouch: greatest rail paired -2.22 deg (n 28, up 8); newly over: 0 
+
+3.8j's named rides (7 went over with dry on the full report; those on this bench):
+  big:s3:w13:crouch:left: A0 lasts, rail 35.7; D balance 2.77, rail 55.9; DH lasts, rail 20.1
+  big:s3:w13:crouch:right: A0 lasts, rail 38.2; D balance 2.72, rail 61.1; DH lasts, rail 20.2
+  big:s3:w13:compress:right: A0 balance 4.57, rail 37.5; D balance 2.88, rail 44.1; DH lasts, rail 21.6
+  big:s2:w10:compress:left: A0 balance 3.77, rail 34.4; D balance 2.62, rail 34.6; DH lasts, rail 28.9
+  big:s2:w10:crouch:left: A0 balance 3.70, rail 36.5; D balance 2.62, rail 38.9; DH balance 2.68, rail 28.5

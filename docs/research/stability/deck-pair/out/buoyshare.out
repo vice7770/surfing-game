@@ -1,0 +1,20 @@
+
+b1 Compress turns, tS 2.0-5.0 (per ride means, medians over rides):
+  A0  rides 24: B 90 N (0.12 of the load); Db -0.8 N against B tan atk 12.8 N (realised -0.06); Dp 74.8 N against L tan atk 105.8 N
+  D   rides 25: B 82 N (0.11 of the load); Db -0.6 N against B tan atk 10.7 N (realised -0.07); Dp 84.4 N against L tan atk 98.5 N
+  DH  rides 27: B 83 N (0.11 of the load); Db +6.2 N against B tan atk 10.1 N (realised 0.50); Dp 78.1 N against L tan atk 85.7 N
+
+b1 straight, tS 2.0-5.0 (per ride means, medians over rides):
+  A0  rides 26: B 82 N (0.11 of the load); Db -0.6 N against B tan atk 9.6 N (realised -0.08); Dp 71.4 N against L tan atk 72.9 N
+  D   rides 26: B 78 N (0.10 of the load); Db -0.6 N against B tan atk 8.5 N (realised -0.07); Dp 66.4 N against L tan atk 67.9 N
+  DH  rides 28: B 84 N (0.11 of the load); Db +5.6 N against B tan atk 9.4 N (realised 0.51); Dp 69.8 N against L tan atk 76.2 N
+
+m8 his-way turns, tS 2.0-5.0 (per ride means, medians over rides):
+  A0  rides 20: B 111 N (0.15 of the load); Db -1.4 N against B tan atk 23.6 N (realised -0.05); Dp 97.9 N against L tan atk 128.8 N
+  D   rides 19: B 106 N (0.15 of the load); Db -1.1 N against B tan atk 23.2 N (realised -0.05); Dp 109.9 N against L tan atk 126.0 N
+  DH  rides 16: B 120 N (0.17 of the load); Db +10.5 N against B tan atk 31.2 N (realised 0.30); Dp 84.9 N against L tan atk 125.5 N
+
+m8 straight, tS 2.0-5.0 (per ride means, medians over rides):
+  A0  rides 20: B 112 N (0.18 of the load); Db -1.7 N against B tan atk 35.8 N (realised -0.05); Dp 132.7 N against L tan atk 155.7 N
+  D   rides 20: B 114 N (0.16 of the load); Db -0.8 N against B tan atk 26.9 N (realised -0.03); Dp 119.7 N against L tan atk 139.3 N
+  DH  rides 16: B 120 N (0.20 of the load); Db +11.5 N against B tan atk 41.0 N (realised 0.31); Dp 121.2 N against L tan atk 149.5 N

@@ -1,0 +1,107 @@
+== b2 compress: DH against A0
+big:s1:w11:compress:rev
+   braced during  balance    fell 4.7667 (t_rev 2.9833; +1.78 s) vS@rev 8.168
+   arm    after   balance    fell 5.4167 (t_rev 2.9833; +2.43 s) vS@rev 8.557
+big:s1:w11:compress:revR
+   braced during  balance    fell 4.1 (t_rev 2.9833; +1.12 s) vS@rev 8.131
+   arm    after   balance    fell 5.3833 (t_rev 2.9833; +2.40 s) vS@rev 8.525
+big:s1:w6:compress:rev
+   braced during  balance    fell 3.3667 (t_rev 3; +0.37 s) vS@rev 8.539
+   arm    after   balance    fell 5.4833 (t_rev 3; +2.48 s) vS@rev 9.218
+big:s1:w6:compress:revR
+   braced during  balance    fell 3.9333 (t_rev 3; +0.93 s) vS@rev 7.829
+   arm    during  balance    fell 4.6167 (t_rev 3; +1.62 s) vS@rev 8.773
+big:s1:w9:compress:rev
+   braced before  balance    fell 2.2167 (t_rev None; +nan s) vS@rev None
+   arm    during  balance    fell 4.5333 (t_rev 2.9833; +1.55 s) vS@rev 10.066
+big:s1:w9:compress:revR
+   braced before  balance    fell 2.1333 (t_rev None; +nan s) vS@rev None
+   arm    after   balance    fell 5.7167 (t_rev 2.9833; +2.73 s) vS@rev 10.005
+big:s2:w10:compress:rev
+   braced before  balance    fell 2.6833 (t_rev None; +nan s) vS@rev None
+   arm    after   balance    fell 5.6333 (t_rev 2.9833; +2.65 s) vS@rev 10.047
+big:s2:w10:compress:revR
+   braced before  balance    fell 2.6667 (t_rev None; +nan s) vS@rev None
+   arm    lasts   None       fell None (t_rev 2.9833; +nan s) vS@rev 10.962
+big:s2:w12:compress:rev
+   braced before  wave       fell 2.4 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 1.3333 (t_rev None; +nan s) vS@rev None
+big:s2:w12:compress:revR
+   braced during  wave       fell 3.05 (t_rev 2.9833; +0.07 s) vS@rev -1.748
+   arm    during  wave       fell 3.3333 (t_rev 2.9833; +0.35 s) vS@rev -0.864
+big:s2:w16:compress:rev
+   braced before  wave       fell 2.85 (t_rev None; +nan s) vS@rev None
+   arm    during  wave       fell 3.6667 (t_rev 2.9833; +0.68 s) vS@rev 4.823
+big:s2:w16:compress:revR
+   braced before  wave       fell 2.95 (t_rev None; +nan s) vS@rev None
+   arm    during  wave       fell 3.9833 (t_rev 2.9833; +1.00 s) vS@rev 5.263
+big:s2:w6:compress:rev
+   braced after   balance    fell 5.4833 (t_rev 3; +2.48 s) vS@rev 8.725
+   arm    lasts   None       fell None (t_rev 3; +nan s) vS@rev 9.276
+big:s2:w6:compress:revR
+   braced during  balance    fell 4.3667 (t_rev 3; +1.37 s) vS@rev 8.673
+   arm    lasts   None       fell None (t_rev 3; +nan s) vS@rev 9.273
+big:s3:w3:compress:rev
+   braced during  whitewater fell 4.4667 (t_rev 2.9833; +1.48 s) vS@rev 6.051
+   arm    lasts   None       fell None (t_rev 2.9833; +nan s) vS@rev 10.131
+big:s3:w3:compress:revR
+   braced after   whitewater fell 5.7167 (t_rev 2.9833; +2.73 s) vS@rev 2.541
+   arm    during  balance    fell 4.3833 (t_rev 2.9833; +1.40 s) vS@rev 10.825
+big:s3:w6:compress:rev
+   braced before  balance    fell 2.55 (t_rev None; +nan s) vS@rev None
+   arm    during  balance    fell 4.8167 (t_rev 2.9833; +1.83 s) vS@rev 4.831
+big:s3:w6:compress:revR
+   braced during  balance    fell 3.7167 (t_rev 2.9833; +0.73 s) vS@rev 9.174
+   arm    after   balance    fell 5.2333 (t_rev 2.9833; +2.25 s) vS@rev 5.036
+big:s3:w7:compress:rev
+   braced during  balance    fell 3.1667 (t_rev 3; +0.17 s) vS@rev 9.934
+   arm    lasts   None       fell None (t_rev 3; +nan s) vS@rev 5.288
+big:s3:w7:compress:revR
+   braced after   balance    fell 5.2167 (t_rev 3; +2.22 s) vS@rev 10.239
+   arm    lasts   None       fell None (t_rev 3; +nan s) vS@rev 6.112
+big:s3:w9:compress:revR
+   braced after   balance    fell 5.8833 (t_rev 2.9833; +2.90 s) vS@rev 8.714
+   arm    during  balance    fell 4.4833 (t_rev 2.9833; +1.50 s) vS@rev 8.755
+== b2 compress: D against A0
+big:s1:w11:compress:rev
+   braced during  balance    fell 4.7667 (t_rev 2.9833; +1.78 s) vS@rev 8.168
+   arm    after   balance    fell 5.1 (t_rev 2.9833; +2.12 s) vS@rev 8.375
+big:s1:w11:compress:revR
+   braced during  balance    fell 4.1 (t_rev 2.9833; +1.12 s) vS@rev 8.131
+   arm    during  balance    fell 4.3667 (t_rev 2.9833; +1.38 s) vS@rev 8.346
+big:s1:w13:compress:rev
+   braced before  wave       fell 1.4333 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 1.8333 (t_rev None; +nan s) vS@rev None
+big:s1:w13:compress:revR
+   braced before  wave       fell 1.4833 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 2.45 (t_rev None; +nan s) vS@rev None
+big:s1:w6:compress:revR
+   braced during  balance    fell 3.9333 (t_rev 3; +0.93 s) vS@rev 7.829
+   arm    during  balance    fell 4.85 (t_rev 3; +1.85 s) vS@rev 8.164
+big:s2:w12:compress:rev
+   braced before  wave       fell 2.4 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 2.7 (t_rev None; +nan s) vS@rev None
+big:s2:w16:compress:rev
+   braced before  wave       fell 2.85 (t_rev None; +nan s) vS@rev None
+   arm    during  wave       fell 3.8833 (t_rev 2.9833; +0.90 s) vS@rev 4.737
+big:s2:w16:compress:revR
+   braced before  wave       fell 2.95 (t_rev None; +nan s) vS@rev None
+   arm    during  wave       fell 4.0167 (t_rev 2.9833; +1.03 s) vS@rev 4.718
+big:s2:w6:compress:rev
+   braced after   balance    fell 5.4833 (t_rev 3; +2.48 s) vS@rev 8.725
+   arm    after   balance    fell 5.7667 (t_rev 3; +2.77 s) vS@rev 8.872
+big:s2:w6:compress:revR
+   braced during  balance    fell 4.3667 (t_rev 3; +1.37 s) vS@rev 8.673
+   arm    during  balance    fell 4.75 (t_rev 3; +1.75 s) vS@rev 8.779
+big:s3:w3:compress:rev
+   braced during  whitewater fell 4.4667 (t_rev 2.9833; +1.48 s) vS@rev 6.051
+   arm    after   whitewater fell 5.65 (t_rev 2.9833; +2.67 s) vS@rev 8.677
+big:s3:w6:compress:revR
+   braced during  balance    fell 3.7167 (t_rev 2.9833; +0.73 s) vS@rev 9.174
+   arm    lasts   None       fell None (t_rev 2.9833; +nan s) vS@rev 9.345
+big:s3:w9:compress:rev
+   braced lasts   None       fell None (t_rev 2.9833; +nan s) vS@rev 8.457
+   arm    after   balance    fell 5.1 (t_rev 2.9833; +2.12 s) vS@rev 8.505
+big:s3:w9:compress:revR
+   braced after   balance    fell 5.8833 (t_rev 2.9833; +2.90 s) vS@rev 8.714
+   arm    during  balance    fell 4.6333 (t_rev 2.9833; +1.65 s) vS@rev 8.666

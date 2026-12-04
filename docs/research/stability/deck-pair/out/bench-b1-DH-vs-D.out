@@ -1,0 +1,162 @@
+== <scratch>/39c/read/b1 (big, seeds [1, 2, 3]) REL 2.0; base D; arms DH; labelled rides D 180, DH 150
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  D     : none 0/10 (= 10); 12; 1; 13 of 36 | compress 0/8 (= 8); 12; 0; 16 of 36 | crouch 0/8 (= 8); 12; 0; 16 of 36 | straight: balance 4, lasting 44 of 72
+  DH    : none 0/6 (= 6); 8; 0; 16 of 30 | compress 0/3 (= 3); 6; 0; 21 of 30 | crouch 0/4 (= 4); 6; 0; 20 of 30 | straight: balance 1, lasting 47 of 60
+
+-- DH against D
+  lasting rides lost: 5
+    big:s2:w10:crouch:right: balance 2.70
+    big:s3:w6:compress:straight: balance 3.33
+    big:s3:w6:none:left: balance 2.95
+    big:s3:w7:none:left: wave 3.35
+    big:s3:w7:none:right: wave 4.63
+  lasting rides gained: 20: big:s1:w6:compress:right (balance 4.78), big:s1:w6:compress:straight (balance 4.70), big:s1:w6:crouch:right (balance 4.77), big:s1:w6:crouch:straight (balance 4.72), big:s1:w6:hisway (balance 4.70), big:s1:w6:none:left (balance 4.52), big:s1:w6:none:right (balance 4.95), big:s1:w6:none:straight (balance 4.90), big:s1:w9:compress:left (balance 2.22), big:s1:w9:compress:right (balance 2.12), big:s1:w9:crouch:left (balance 2.28), big:s1:w9:crouch:right (balance 2.27), big:s1:w9:none:right (balance 2.82), big:s2:w10:compress:left (balance 2.62), big:s3:w13:compress:right (balance 2.88), big:s3:w13:crouch:left (balance 2.77), big:s3:w13:crouch:right (balance 2.72), big:s3:w13:none:left (balance 2.90), big:s3:w13:none:right (balance 2.85), big:s3:w3:none:right (whitewater 3.88)
+  rides whose fate or fall time differs (96):
+    big:s1:w13:compress:left: D wave 1.83 / DH no stand
+    big:s1:w13:compress:right: D wave 2.45 / DH no stand
+    big:s1:w13:compress:straight: D wave 1.82 / DH no stand
+    big:s1:w13:crouch:left: D wave 1.68 / DH no stand
+    big:s1:w13:crouch:right: D wave 1.77 / DH no stand
+    big:s1:w13:crouch:straight: D wave 1.65 / DH no stand
+    big:s1:w13:hisway: D wave 1.72 / DH no stand
+    big:s1:w13:none:left: D wave 1.73 / DH no stand
+    big:s1:w13:none:right: D wave 1.73 / DH no stand
+    big:s1:w13:none:straight: D wave 1.73 / DH no stand
+    big:s1:w5:compress:left: D balance 2.17 / DH balance 2.73
+    big:s1:w5:compress:right: D balance 2.17 / DH balance 2.32
+    big:s1:w5:crouch:left: D balance 2.12 / DH balance 2.23
+    big:s1:w5:crouch:right: D balance 2.10 / DH balance 2.18
+    big:s1:w5:none:left: D balance 2.18 / DH balance 2.22
+    big:s1:w5:none:right: D balance 2.22 / DH balance 2.90
+    big:s1:w6:compress:right: D balance 4.78 / DH lasts
+    big:s1:w6:compress:straight: D balance 4.70 / DH lasts
+    big:s1:w6:crouch:right: D balance 4.77 / DH lasts
+    big:s1:w6:crouch:straight: D balance 4.72 / DH lasts
+    big:s1:w6:hisway: D balance 4.70 / DH lasts
+    big:s1:w6:none:left: D balance 4.52 / DH lasts
+    big:s1:w6:none:right: D balance 4.95 / DH lasts
+    big:s1:w6:none:straight: D balance 4.90 / DH lasts
+    big:s1:w8:compress:left: D wave 1.30 / DH no stand
+    big:s1:w8:compress:right: D wave 1.30 / DH no stand
+    big:s1:w8:compress:straight: D wave 1.30 / DH no stand
+    big:s1:w8:crouch:left: D wave 1.43 / DH no stand
+    big:s1:w8:crouch:right: D wave 1.43 / DH no stand
+    big:s1:w8:crouch:straight: D wave 1.43 / DH no stand
+    big:s1:w8:hisway: D wave 1.27 / DH no stand
+    big:s1:w8:none:left: D wave 1.47 / DH no stand
+    big:s1:w8:none:right: D wave 1.47 / DH no stand
+    big:s1:w8:none:straight: D wave 1.47 / DH no stand
+    big:s1:w9:compress:left: D balance 2.22 / DH lasts
+    big:s1:w9:compress:right: D balance 2.12 / DH lasts
+    big:s1:w9:crouch:left: D balance 2.28 / DH lasts
+    big:s1:w9:crouch:right: D balance 2.27 / DH lasts
+    big:s1:w9:none:right: D balance 2.82 / DH lasts
+    big:s2:w10:compress:left: D balance 2.62 / DH lasts
+    big:s2:w10:compress:right: D balance 3.07 / DH balance 2.72
+    big:s2:w10:crouch:left: D balance 2.62 / DH balance 2.68
+    big:s2:w10:crouch:right: D lasts / DH balance 2.70
+    big:s2:w10:none:left: D balance 2.68 / DH balance 2.63
+    big:s2:w10:none:right: D balance 2.80 / DH balance 2.60
+    big:s2:w12:compress:left: D wave 2.67 / DH wave 1.33
+    big:s2:w12:compress:right: D wave 3.27 / DH wave 3.25
+    big:s2:w12:compress:straight: D wave 2.22 / DH wave 2.47
+    big:s2:w12:crouch:left: D wave 2.47 / DH wave 2.35
+    big:s2:w12:crouch:right: D wave 3.22 / DH wave 3.23
+    big:s2:w12:crouch:straight: D wave 2.22 / DH wave 2.70
+    big:s2:w12:hisway: D wave 2.22 / DH wave 2.47
+    big:s2:w12:none:left: D wave 0.95 / DH wave 0.92
+    big:s2:w12:none:right: D wave 0.95 / DH wave 0.92
+    big:s2:w12:none:straight: D wave 0.95 / DH wave 0.92
+    big:s2:w16:compress:left: D wave 4.20 / DH wave 4.12
+    big:s2:w16:compress:right: D wave 4.00 / DH wave 4.08
+    big:s2:w16:compress:straight: D wave 4.43 / DH wave 4.23
+    big:s2:w16:crouch:left: D wave 4.35 / DH wave 4.42
+    big:s2:w16:crouch:right: D wave 4.10 / DH wave 4.62
+    big:s2:w16:crouch:straight: D wave 4.20 / DH wave 4.73
+    big:s2:w16:hisway: D wave 4.43 / DH wave 4.23
+    big:s2:w16:none:left: D wave 3.98 / DH wave 3.85
+    big:s2:w16:none:right: D wave 3.87 / DH wave 3.47
+    big:s2:w16:none:straight: D wave 4.32 / DH wave 4.25
+    big:s2:w5:compress:left: D wave 1.35 / DH wave 1.20
+    big:s2:w5:compress:right: D wave 1.35 / DH wave 1.20
+    big:s2:w5:compress:straight: D wave 1.35 / DH wave 1.20
+    big:s2:w5:crouch:left: D wave 1.57 / DH wave 1.20
+    big:s2:w5:crouch:right: D wave 1.57 / DH wave 1.20
+    big:s2:w5:crouch:straight: D wave 1.57 / DH wave 1.20
+    big:s2:w5:hisway: D wave 1.37 / DH wave 1.28
+    big:s2:w5:none:left: D wave 2.02 / DH wave 3.13
+    big:s2:w5:none:right: D wave 2.02 / DH wave 3.13
+    big:s2:w5:none:straight: D wave 2.02 / DH wave 3.13
+    big:s3:w10:compress:left: D wave 1.42 / DH no stand
+    big:s3:w10:compress:right: D wave 1.42 / DH no stand
+    big:s3:w10:compress:straight: D wave 1.42 / DH no stand
+    big:s3:w10:crouch:left: D wave 1.55 / DH no stand
+    big:s3:w10:crouch:right: D wave 1.55 / DH no stand
+    big:s3:w10:crouch:straight: D wave 1.55 / DH no stand
+    big:s3:w10:hisway: D wave 1.35 / DH no stand
+    big:s3:w10:none:left: D wave 1.77 / DH no stand
+    big:s3:w10:none:right: D wave 1.77 / DH no stand
+    big:s3:w10:none:straight: D wave 1.77 / DH no stand
+    big:s3:w13:compress:right: D balance 2.88 / DH lasts
+    big:s3:w13:crouch:left: D balance 2.77 / DH lasts
+    big:s3:w13:crouch:right: D balance 2.72 / DH lasts
+    big:s3:w13:none:left: D balance 2.90 / DH lasts
+    big:s3:w13:none:right: D balance 2.85 / DH lasts
+    big:s3:w3:none:right: D whitewater 3.88 / DH lasts
+    big:s3:w6:compress:straight: D lasts / DH balance 3.33
+    big:s3:w6:none:left: D lasts / DH balance 2.95
+    big:s3:w6:none:right: D balance 2.45 / DH balance 3.08
+    big:s3:w7:none:left: D lasts / DH wave 3.35
+    big:s3:w7:none:right: D lasts / DH wave 4.63
+  none: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+    H by tS 2.00 -1.35 (n 28, up 5, down 23, mean -1.80) deg
+    H by tS 2.50 -5.73 (n 23, up 6, down 17, mean -2.99) deg
+    H by tS 3.00 -6.77 (n 17, up 5, down 12, mean -4.32) deg
+    the run-on H(REL+0.5)-H(REL) -4.73 (n 23, up 7, down 16, mean -1.31) deg
+    +0.25 s: bank +0.01 (n 28, up 14, down 14, mean -0.10) deg [4.2 -> 4.0]; rail -0.09 (n 28, up 12, down 16, mean -0.04) deg [1.5 -> 1.3]; depth +0.00 (n 28, up 2, down 4, mean -0.00) m
+    +0.50 s: bank -0.66 (n 28, up 6, down 22, mean -0.68) deg [11.6 -> 10.6]; rail -0.80 (n 28, up 8, down 20, mean -0.61) deg [9.0 -> 8.3]; depth -0.01 (n 28, up 6, down 22, mean -0.01) m
+    +1.00 s: bank -5.12 (n 28, up 5, down 23, mean -4.29) deg [31.6 -> 23.1]; rail -5.51 (n 28, up 7, down 21, mean -4.19) deg [25.2 -> 19.2]; depth -0.02 (n 28, up 2, down 26, mean -0.05) m
+    the steer's peak (tS 1.0-REL): peak bank -4.57 (n 28, up 4, down 24, mean -7.03) deg [31.6 -> 24.6]
+    the steer's peak (tS 1.0-REL): rail at the peak bank -5.43 (n 28, up 5, down 23, mean -6.56) deg [27.5 -> 22.7]
+    the steer's peak (tS 1.0-REL): peak rail -2.72 (n 28, up 2, down 26, mean -6.11) deg [28.2 -> 24.2]
+    ask at tS 1.10 +0.00 (n 28, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 28, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 28, up 4, down 4, mean -0.77) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +1.13 (n 28, up 16, down 12, mean +0.60) deg/s [base -17.13 -> -17.48]; least H -0.04 (n 28, up 12, down 16, mean -0.02) deg [base -3.220 -> -3.259]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+    H by tS 2.00 -0.82 (n 27, up 6, down 21, mean -0.49) deg
+    H by tS 2.50 -1.47 (n 23, up 9, down 14, mean -0.12) deg
+    H by tS 3.00 -3.85 (n 20, up 5, down 15, mean -1.95) deg
+    the run-on H(REL+0.5)-H(REL) -0.81 (n 23, up 10, down 13, mean +0.41) deg
+    +0.25 s: bank -0.08 (n 28, up 13, down 15, mean -0.06) deg [4.2 -> 4.2]; rail +0.10 (n 28, up 17, down 11, mean +0.04) deg [1.6 -> 1.8]; depth +0.00 (n 28, up 6, down 2, mean +0.00) m
+    +0.50 s: bank -0.71 (n 27, up 7, down 20, mean -0.61) deg [10.6 -> 10.4]; rail -0.60 (n 27, up 6, down 21, mean -0.34) deg [6.6 -> 6.1]; depth +0.00 (n 27, up 1, down 1, mean -0.00) m
+    +1.00 s: bank -2.86 (n 27, up 5, down 22, mean -3.27) deg [26.5 -> 22.5]; rail -2.80 (n 27, up 7, down 20, mean -2.19) deg [20.1 -> 15.8]; depth -0.00 (n 27, up 6, down 19, mean -0.00) m
+    the steer's peak (tS 1.0-REL): peak bank -2.95 (n 30, up 5, down 25, mean -4.25) deg [26.7 -> 22.0]
+    the steer's peak (tS 1.0-REL): rail at the peak bank -3.20 (n 30, up 5, down 25, mean -4.12) deg [20.2 -> 16.6]
+    the steer's peak (tS 1.0-REL): peak rail -3.08 (n 30, up 5, down 25, mean -3.90) deg [20.4 -> 16.7]
+    ask at tS 1.10 +0.00 (n 30, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 28, up 2, down 4, mean -0.18) deg
+    ask at tS 1.50 +0.00 (n 27, up 4, down 5, mean -0.93) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -0.19 (n 30, up 14, down 16, mean +0.46) deg/s [base -13.80 -> -12.50]; least H +0.04 (n 30, up 15, down 14, mean -0.08) deg [base -2.077 -> -2.098]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 36 steer rides; the switch acted on 0; o rows equal to the base's on 0
+    H by tS 2.00 -0.51 (n 28, up 5, down 23, mean -0.34) deg
+    H by tS 2.50 -1.74 (n 23, up 7, down 16, mean -1.24) deg
+    H by tS 3.00 -1.66 (n 19, up 5, down 14, mean -0.20) deg
+    the run-on H(REL+0.5)-H(REL) -1.29 (n 23, up 8, down 15, mean -1.37) deg
+    +0.25 s: bank -0.26 (n 28, up 13, down 15, mean -0.10) deg [4.2 -> 4.0]; rail -0.01 (n 28, up 14, down 14, mean +0.01) deg [1.5 -> 1.5]; depth +0.00 (n 28, up 6, down 2, mean +0.00) m
+    +0.50 s: bank -0.54 (n 28, up 9, down 19, mean -0.65) deg [10.4 -> 9.9]; rail -0.54 (n 28, up 9, down 19, mean -0.39) deg [6.0 -> 5.1]; depth +0.00 (n 28, up 0, down 0, mean +0.00) m
+    +1.00 s: bank -2.05 (n 28, up 7, down 21, mean -2.32) deg [22.1 -> 21.3]; rail -2.38 (n 28, up 9, down 19, mean -1.36) deg [19.7 -> 15.0]; depth +0.00 (n 28, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank -2.28 (n 30, up 5, down 25, mean -4.08) deg [22.6 -> 21.3]
+    the steer's peak (tS 1.0-REL): rail at the peak bank -2.97 (n 30, up 7, down 23, mean -3.44) deg [20.6 -> 16.0]
+    the steer's peak (tS 1.0-REL): peak rail -2.95 (n 30, up 6, down 24, mean -3.03) deg [20.7 -> 16.0]
+    ask at tS 1.10 +0.00 (n 30, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 28, up 2, down 4, mean -0.23) deg
+    ask at tS 1.50 +0.00 (n 28, up 4, down 6, mean -1.55) deg
+    the wrong way in tS 1.0-1.3: least yaw rate -0.51 (n 30, up 13, down 17, mean -2.10) deg/s [base -8.94 -> -8.52]; least H -0.03 (n 30, up 13, down 15, mean -0.16) deg [base -1.290 -> -1.253]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+Rule 9 on this bench against D (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  DH    : line 1 3 of 30 (base 8) met; line 2 H by tS 2.5 -1.47 (n 23, up 9, down 14, mean -0.12) MISSED; line 3 5 lost MISSED; line 4 (bench) none worse met

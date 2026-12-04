@@ -177,7 +177,7 @@ def main(bench, base, arms):
             fired = sum(1 for k in ks if any((r.get('ep') or {}).get('n', 0) > 0 for r in o.get(k, {}).values()))
             same = sum(1 for k in ks if o.get(k) == bo.get(k))
             print(f'  {s}: {len(ks)} steer rides; the switch acted on {fired}; o rows equal to the base\'s on {same}')
-            if fired == 0:
+            if fired == 0 and not os.environ.get('ALL'):   # 3.9c: ALL=1 reads every stance (the switches have no read-out)
                 continue
             for t in sorted({REL, 2.5, 3.0, REL + 0.5, REL + 1.0}):
                 print('    ' + show(f'H by tS {t:.2f}', paired(bo, o, ks, lambda oo, k, t=t: H(oo, k, t))) + ' deg')

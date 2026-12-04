@@ -1,0 +1,176 @@
+== <scratch>/39c/read/m8 (med, seeds [1, 2, 3]) REL 2.0; base A0; arms D, DH; labelled rides A0 65, D 65, DH 45
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  A0    : hisway 0/12 (= 12); 10; 4; 0 of 26 | straight: balance 20, lasting 0 of 39
+  D     : hisway 0/14 (= 14); 10; 2; 0 of 26 | straight: balance 21, lasting 0 of 39
+  DH    : hisway 0/6 (= 6); 8; 4; 0 of 18 | straight: balance 9, lasting 0 of 27
+
+-- D against A0
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (59):
+    med:s1:w10:compress:straight: A0 balance 5.10 / D balance 5.45
+    med:s1:w10:hisway: A0 balance 5.10 / D balance 5.40
+    med:s1:w10:hisway:left: A0 balance 4.88 / D balance 5.20
+    med:s1:w10:hisway:right: A0 balance 5.05 / D balance 5.28
+    med:s1:w10:none:straight: A0 balance 5.15 / D balance 6.35
+    med:s1:w6:compress:straight: A0 balance 4.63 / D balance 4.78
+    med:s1:w6:hisway: A0 balance 4.63 / D balance 4.78
+    med:s1:w6:hisway:left: A0 balance 3.55 / D balance 3.60
+    med:s1:w6:hisway:right: A0 balance 3.90 / D balance 3.72
+    med:s1:w6:none:straight: A0 balance 4.48 / D balance 4.68
+    med:s1:w8:hisway: A0 wave 0.92 / D wave 0.90
+    med:s1:w8:hisway:left: A0 wave 0.92 / D wave 0.90
+    med:s1:w8:hisway:right: A0 wave 0.92 / D wave 0.90
+    med:s1:w8:none:straight: A0 wave 0.93 / D wave 0.92
+    med:s2:w10:hisway: A0 wave 0.95 / D wave 0.88
+    med:s2:w10:hisway:left: A0 wave 0.95 / D wave 0.88
+    med:s2:w10:hisway:right: A0 wave 0.95 / D wave 0.88
+    med:s2:w10:none:straight: A0 wave 0.72 / D wave 0.73
+    med:s2:w11:compress:straight: A0 balance 4.78 / D balance 4.93
+    med:s2:w11:hisway: A0 balance 4.78 / D balance 4.93
+    med:s2:w11:hisway:left: A0 balance 3.82 / D balance 4.08
+    med:s2:w11:hisway:right: A0 balance 4.13 / D balance 4.45
+    med:s2:w11:none:straight: A0 balance 4.42 / D balance 5.82
+    med:s2:w1:compress:straight: A0 wave 3.40 / D wave 3.75
+    med:s2:w1:hisway: A0 wave 3.40 / D wave 3.75
+    med:s2:w1:hisway:left: A0 wave 2.75 / D wave 3.58
+    med:s2:w1:hisway:right: A0 wave 2.95 / D wave 3.72
+    med:s2:w1:none:straight: A0 wave 3.23 / D wave 3.73
+    med:s2:w2:compress:straight: A0 balance 5.08 / D balance 5.15
+    med:s2:w2:hisway: A0 balance 5.08 / D balance 5.15
+    med:s2:w2:hisway:left: A0 balance 4.55 / D balance 4.70
+    med:s2:w2:hisway:right: A0 balance 4.38 / D balance 4.87
+    med:s2:w2:none:straight: A0 balance 5.08 / D balance 5.43
+    med:s2:w5:compress:straight: A0 balance 2.35 / D whitewater 2.32
+    med:s2:w5:hisway: A0 whitewater 2.33 / D whitewater 3.17
+    med:s2:w5:hisway:left: A0 whitewater 2.28 / D whitewater 2.23
+    med:s2:w5:hisway:right: A0 whitewater 2.30 / D whitewater 2.35
+    med:s2:w5:none:straight: A0 balance 2.08 / D whitewater 2.88
+    med:s2:w6:compress:straight: A0 whitewater 5.55 / D balance 5.30
+    med:s2:w6:hisway: A0 whitewater 5.55 / D balance 5.30
+    med:s2:w6:hisway:left: A0 whitewater 4.08 / D balance 5.50
+    med:s2:w6:hisway:right: A0 whitewater 4.27 / D balance 4.95
+    med:s2:w6:none:straight: A0 whitewater 1.82 / D balance 5.15
+    med:s3:w12:compress:straight: A0 balance 5.42 / D balance 6.12
+    med:s3:w12:hisway: A0 balance 5.42 / D balance 6.13
+    med:s3:w12:hisway:left: A0 balance 5.67 / D balance 6.52
+    med:s3:w12:hisway:right: A0 balance 5.18 / D balance 5.45
+    med:s3:w12:none:straight: A0 balance 5.32 / D balance 5.77
+    med:s3:w5:compress:straight: A0 wave 5.62 / D wave 5.57
+    med:s3:w5:hisway: A0 wave 5.62 / D wave 5.57
+    med:s3:w5:hisway:left: A0 wave 3.15 / D wave 3.58
+    med:s3:w5:hisway:right: A0 wave 3.32 / D wave 3.63
+    med:s3:w5:none:straight: A0 wave 4.37 / D wave 4.77
+    med:s3:w6:compress:straight: A0 balance 6.63 / D balance 6.55
+    med:s3:w6:hisway: A0 balance 6.63 / D balance 6.52
+    med:s3:w6:hisway:left: A0 balance 5.27 / D balance 5.20
+    med:s3:w6:hisway:right: A0 balance 5.48 / D balance 5.55
+    med:s3:w6:none:straight: A0 balance 6.65 / D balance 6.32
+    med:s3:w9:compress:straight: A0 wave 0.78 / D wave 0.80
+  hisway: 26 steer rides; the switch acted on 0; o rows equal to the base's on 0
+    H by tS 2.00 -0.25 (n 20, up 7, down 13, mean -2.12) deg
+    H by tS 2.50 -0.69 (n 18, up 7, down 11, mean -8.09) deg
+    H by tS 3.00 -3.98 (n 16, up 5, down 11, mean -5.89) deg
+    the run-on H(REL+0.5)-H(REL) -0.45 (n 18, up 8, down 10, mean -5.95) deg
+    +0.25 s: bank +0.00 (n 20, up 11, down 9, mean +0.04) deg [3.6 -> 3.6]; rail +0.08 (n 20, up 11, down 9, mean +0.08) deg [1.3 -> 1.5]; depth +0.00 (n 20, up 0, down 2, mean -0.00) m
+    +0.50 s: bank +0.31 (n 20, up 14, down 6, mean -0.61) deg [10.0 -> 9.7]; rail +0.26 (n 20, up 13, down 7, mean -0.59) deg [8.5 -> 8.2]; depth +0.00 (n 20, up 1, down 0, mean +0.00) m
+    +1.00 s: bank +1.43 (n 20, up 11, down 9, mean -1.13) deg [17.2 -> 16.8]; rail +1.15 (n 20, up 11, down 9, mean -2.86) deg [15.2 -> 12.9]; depth +0.00 (n 20, up 10, down 6, mean -0.00) m
+    the steer's peak (tS 1.0-REL): peak bank -0.16 (n 20, up 10, down 10, mean -1.47) deg [18.8 -> 18.5]
+    the steer's peak (tS 1.0-REL): rail at the peak bank -0.98 (n 20, up 9, down 11, mean -1.37) deg [18.7 -> 17.3]
+    the steer's peak (tS 1.0-REL): peak rail -0.95 (n 20, up 7, down 13, mean -2.13) deg [18.8 -> 18.5]
+    ask at tS 1.10 +0.00 (n 20, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 20, up 4, down 2, mean -0.51) deg
+    ask at tS 1.50 +0.48 (n 20, up 10, down 2, mean -2.78) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.52 (n 20, up 11, down 9, mean +1.28) deg/s [base -16.56 -> -16.23]; least H +0.04 (n 20, up 14, down 6, mean +0.13) deg [base -2.115 -> -2.154]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+-- DH against A0
+  lasting rides lost: 0
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (65):
+    med:s1:w10:compress:straight: A0 balance 5.10 / DH whitewater 2.40
+    med:s1:w10:hisway: A0 balance 5.10 / DH whitewater 2.42
+    med:s1:w10:hisway:left: A0 balance 4.88 / DH whitewater 3.50
+    med:s1:w10:hisway:right: A0 balance 5.05 / DH whitewater 2.70
+    med:s1:w10:none:straight: A0 balance 5.15 / DH whitewater 1.88
+    med:s1:w6:compress:straight: A0 balance 4.63 / DH balance 5.00
+    med:s1:w6:hisway: A0 balance 4.63 / DH balance 5.02
+    med:s1:w6:hisway:left: A0 balance 3.55 / DH balance 4.30
+    med:s1:w6:hisway:right: A0 balance 3.90 / DH balance 4.58
+    med:s1:w6:none:straight: A0 balance 4.48 / DH balance 5.07
+    med:s1:w8:compress:straight: A0 wave 0.90 / DH no stand
+    med:s1:w8:hisway: A0 wave 0.92 / DH no stand
+    med:s1:w8:hisway:left: A0 wave 0.92 / DH no stand
+    med:s1:w8:hisway:right: A0 wave 0.92 / DH no stand
+    med:s1:w8:none:straight: A0 wave 0.93 / DH no stand
+    med:s2:w10:compress:straight: A0 wave 1.42 / DH wave 0.95
+    med:s2:w10:hisway: A0 wave 0.95 / DH wave 0.82
+    med:s2:w10:hisway:left: A0 wave 0.95 / DH wave 0.82
+    med:s2:w10:hisway:right: A0 wave 0.95 / DH wave 0.82
+    med:s2:w10:none:straight: A0 wave 0.72 / DH wave 0.67
+    med:s2:w11:compress:straight: A0 balance 4.78 / DH balance 5.87
+    med:s2:w11:hisway: A0 balance 4.78 / DH balance 5.87
+    med:s2:w11:hisway:left: A0 balance 3.82 / DH balance 4.30
+    med:s2:w11:hisway:right: A0 balance 4.13 / DH balance 4.48
+    med:s2:w11:none:straight: A0 balance 4.42 / DH balance 5.58
+    med:s2:w1:compress:straight: A0 wave 3.40 / DH wave 3.57
+    med:s2:w1:hisway: A0 wave 3.40 / DH wave 3.57
+    med:s2:w1:hisway:left: A0 wave 2.75 / DH wave 3.40
+    med:s2:w1:hisway:right: A0 wave 2.95 / DH wave 3.23
+    med:s2:w1:none:straight: A0 wave 3.23 / DH wave 0.95
+    med:s2:w2:compress:straight: A0 balance 5.08 / DH balance 6.20
+    med:s2:w2:hisway: A0 balance 5.08 / DH balance 6.20
+    med:s2:w2:hisway:left: A0 balance 4.55 / DH balance 4.92
+    med:s2:w2:hisway:right: A0 balance 4.38 / DH balance 5.18
+    med:s2:w2:none:straight: A0 balance 5.08 / DH balance 6.22
+    med:s2:w5:compress:straight: A0 balance 2.35 / DH no stand
+    med:s2:w5:hisway: A0 whitewater 2.33 / DH no stand
+    med:s2:w5:hisway:left: A0 whitewater 2.28 / DH no stand
+    med:s2:w5:hisway:right: A0 whitewater 2.30 / DH no stand
+    med:s2:w5:none:straight: A0 balance 2.08 / DH no stand
+    med:s2:w6:compress:straight: A0 whitewater 5.55 / DH wave 2.38
+    med:s2:w6:hisway: A0 whitewater 5.55 / DH wave 2.35
+    med:s2:w6:hisway:left: A0 whitewater 4.08 / DH wave 5.13
+    med:s2:w6:hisway:right: A0 whitewater 4.27 / DH wave 2.60
+    med:s2:w6:none:straight: A0 whitewater 1.82 / DH wave 1.53
+    med:s3:w12:compress:straight: A0 balance 5.42 / DH whitewater 2.75
+    med:s3:w12:hisway: A0 balance 5.42 / DH whitewater 2.43
+    med:s3:w12:hisway:left: A0 balance 5.67 / DH whitewater 3.73
+    med:s3:w12:hisway:right: A0 balance 5.18 / DH whitewater 2.90
+    med:s3:w12:none:straight: A0 balance 5.32 / DH whitewater 2.22
+    med:s3:w5:compress:straight: A0 wave 5.62 / DH wave 5.50
+    med:s3:w5:hisway: A0 wave 5.62 / DH wave 5.50
+    med:s3:w5:hisway:left: A0 wave 3.15 / DH wave 3.90
+    med:s3:w5:hisway:right: A0 wave 3.32 / DH wave 3.82
+    med:s3:w5:none:straight: A0 wave 4.37 / DH wave 4.77
+    med:s3:w6:compress:straight: A0 balance 6.63 / DH no stand
+    med:s3:w6:hisway: A0 balance 6.63 / DH no stand
+    med:s3:w6:hisway:left: A0 balance 5.27 / DH no stand
+    med:s3:w6:hisway:right: A0 balance 5.48 / DH no stand
+    med:s3:w6:none:straight: A0 balance 6.65 / DH no stand
+    med:s3:w9:compress:straight: A0 wave 0.78 / DH no stand
+    med:s3:w9:hisway: A0 wave 0.80 / DH no stand
+    med:s3:w9:hisway:left: A0 wave 0.80 / DH no stand
+    med:s3:w9:hisway:right: A0 wave 0.80 / DH no stand
+    med:s3:w9:none:straight: A0 wave 0.77 / DH no stand
+  hisway: 26 steer rides; the switch acted on 0; o rows equal to the base's on 0
+    H by tS 2.00 -1.22 (n 16, up 4, down 12, mean -2.58) deg
+    H by tS 2.50 -0.72 (n 16, up 7, down 9, mean +1.26) deg
+    H by tS 3.00 -3.32 (n 11, up 2, down 9, mean -4.04) deg
+    the run-on H(REL+0.5)-H(REL) +1.50 (n 16, up 10, down 6, mean +3.83) deg
+    +0.25 s: bank -0.08 (n 16, up 7, down 9, mean -0.09) deg [3.6 -> 3.9]; rail -0.01 (n 16, up 8, down 8, mean +0.12) deg [1.3 -> 1.6]; depth +0.00 (n 16, up 2, down 2, mean +0.00) m
+    +0.50 s: bank -1.11 (n 16, up 5, down 11, mean -1.61) deg [10.0 -> 9.1]; rail -0.16 (n 16, up 7, down 9, mean -0.60) deg [8.5 -> 7.8]; depth +0.00 (n 16, up 1, down 1, mean +0.00) m
+    +1.00 s: bank -1.08 (n 16, up 6, down 10, mean -1.22) deg [17.2 -> 14.7]; rail -1.05 (n 16, up 6, down 10, mean -0.65) deg [15.2 -> 11.3]; depth +0.00 (n 16, up 4, down 4, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank -1.84 (n 16, up 4, down 12, mean -2.08) deg [18.8 -> 15.4]
+    the steer's peak (tS 1.0-REL): rail at the peak bank -2.09 (n 16, up 4, down 12, mean -1.61) deg [18.7 -> 13.5]
+    the steer's peak (tS 1.0-REL): peak rail -2.91 (n 16, up 2, down 14, mean -1.58) deg [18.8 -> 15.7]
+    ask at tS 1.10 +0.00 (n 16, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 16, up 2, down 6, mean -2.08) deg
+    ask at tS 1.50 -9.08 (n 16, up 0, down 8, mean -11.16) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +3.01 (n 16, up 9, down 7, mean -2.05) deg/s [base -16.56 -> -18.18]; least H +0.11 (n 16, up 9, down 7, mean -0.57) deg [base -2.115 -> -2.126]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+Rule 9 on this bench against A0 (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  D     : line 1 14 of 26 (base 12) MISSED; line 2 H by tS 2.5 -0.69 (n 18, up 7, down 11, mean -8.09) MISSED; line 3 0 lost met; line 4 (bench) hisway 12 -> 14 MISSED
+  DH    : line 1 6 of 18 (base 12) met; line 2 H by tS 2.5 -0.72 (n 16, up 7, down 9, mean +1.26) MISSED; line 3 0 lost met; line 4 (bench) none worse met

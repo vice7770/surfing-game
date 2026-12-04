@@ -1,0 +1,7 @@
+A0   compress steered: 36 stood; balance 9, lasts 15, wave 12
+D    compress steered: 36 stood; balance 8, lasts 16, wave 12
+DH   compress steered: 30 stood; balance 3, lasts 21, wave 6
+-- D against A0: lasting lost 0 [], gained 1; sooner balance falls at >= 3.5 m/s: 2 (rule 5 MISSED); at >= 4 m/s: 2; below 3.5 (physics): 0; later: 2
+    big:s3:w13:compress:right: balance 4.57 -> balance 2.88 (vS 0.25 s before 11.098; base 3.905)
+    big:s2:w10:compress:left: balance 3.77 -> balance 2.62 (vS 0.25 s before 10.867; base 9.183)
+-- DH against A0: lasting lost 0 [], gained 6; sooner balance falls at >= 3.5 m/s: 0 (rule 5 met); at >= 4 m/s: 0; below 3.5 (physics): 0; later: 7

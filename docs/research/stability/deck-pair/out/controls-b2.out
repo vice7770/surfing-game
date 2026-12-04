@@ -1,0 +1,11 @@
+== C1: A0 b2 seed 1 = 3.8u's A0
+<scratch>/39c/runs/b2/A0 against <scratch>/38u/runs/b2/A0 (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 50398 rows, 50398 equal, 0 differ, 0 missing in the reference
+== C2: D b2 seed 1 = 3.8u's A0d
+<scratch>/39c/runs/b2/D against <scratch>/38u/runs/b2/A0d (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 51775 rows, 51775 equal, 0 differ, 0 missing in the reference
+== C3: DH b2 = A0 before tS 1.0 (seed 1)
+<scratch>/39c/runs/b2/DH against <scratch>/39c/runs/b2/A0 (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before 1.0, scripts all, stances all): 10800 rows, 0 equal, 10800 differ, 0 missing in the reference
+  s1 ('f', 'none:left', 5, 0, None): ['crs', 'gr', 'kn', 'mg', 'ps', 'res']
+  s1 ('o', 'none:left', 5, 0, None): ['bank', 'bankRate', 'cap', 'hdg', 'rBuoy', 'rFins']
+  s1 ('w', 'none:left', 5, 0, None): ['aT', 'ank', 'cA', 'cAl', 'cFA', 'cH']
+  s1 ('b', 'none:left', 5, 0, None): ['Fam', 'Fb', 'Ffin', 'Ffr', 'Fp', 'Frad']
+  s1 ('r', 'none:left', 5, 0, None): ['bh', 'bm', 'bmT', 'brd', 'brdT', 'cl']

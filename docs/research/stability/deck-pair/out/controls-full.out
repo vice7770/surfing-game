@@ -1,0 +1,4 @@
+== (a) D's report job big:s1 = 3.8j's full-dry big_s1 (f, tw, stand, summary in order)
+<scratch>/39c/ctl-D-big/big_s1.jsonl against <scratch>/38j/full-dry/big_s1.jsonl: 12899 rows run, 12899 reference, 0 differ
+== (b) D's quick report = 3.8j's full-dry on the test-wave rides
+<scratch>/39c/quick-D/rides.jsonl against <scratch>/38j/full-dry/rides.jsonl (tw-*): 26 of 26 identical on every field (26 in the reference); differ []

@@ -1,0 +1,5 @@
+A0   hisway steered: 26 stood; balance 12, wave 10, whitewater 4
+D    hisway steered: 26 stood; balance 14, wave 10, whitewater 2
+DH   hisway steered: 18 stood; balance 6, wave 8, whitewater 4
+-- D against A0: lasting lost 0 [], gained 0; sooner balance falls at >= 3.5 m/s: 0 (rule 5 met); at >= 4 m/s: 0; below 3.5 (physics): 0; later: 6
+-- DH against A0: lasting lost 0 [], gained 0; sooner balance falls at >= 3.5 m/s: 0 (rule 5 met); at >= 4 m/s: 0; below 3.5 (physics): 0; later: 6
