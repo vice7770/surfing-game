@@ -4,7 +4,7 @@
 and the brief `21d34237`. Build `25e85b63`; registration `1b388f8d`, pushed 23:40 UTC before any Canyon row. Runs 23:40–00:57
 UTC. Written from 00:58 UTC. Every claim is marked **[M]** measured or **[I]** inferred. km/h = m/s × 3.6.*
 
-> **Status:** done; measured. **No arm passes.** Every forward stance turns further (Compress +1.6° / +5.6° / +9.3° by tS 2.5 for
+> **Status:** done; measured; every control holds (C1 added 01:51 UTC). **No arm passes.** Every forward stance turns further (Compress +1.6° / +5.6° / +9.3° by tS 2.5 for
 > 5 / 10 / 15 cm on b1) and leans in more while you steer, but it holds the rail after the release, and he goes over. Compress
 > balance falls on b1: 9 → 12 / 15 / 20; lasting rides lost 11 / 19 / 30. The reverse turn gets slower. So no held-out seeds and
 > no full report were run (registered gate). Nothing is served; no default changes.
@@ -181,7 +181,7 @@ the rides standing at that time, so later columns compare different survivors.
 
 | control | result |
 | --- | --- |
-| C1: the quick report, every switch off, against the braced baseline | **pending at writing**: the rerun started 00:57 UTC (`<scratch>/39b/rep/quick-off`); see §12 |
+| C1: the quick report, every switch off, against the braced baseline | 26 of 26 rides identical on every baseline field (`out/quick-cmp.out`; the rerun 00:57–01:37 UTC, 39.8 min) |
 | C2: each arm against its base (`firstdiff.py`) | b1, b2, m8 and the reversal bench: `placed`, `cue`, `pop` and `stand` equal on every ride; the twins' `tw` rows equal; every standing ride's rows differ from its first standing frame (tS 0: the pop-up's landing already ran with the moved feet) |
 | C3: A0 = 3.8z's A0 | b1 45,735 rows (f o w b r p), m8 31,094, b2 34,294 (f o w b r), reversal b1 37,856 and b2 35,048: all equal |
 | C3: Ad = 3.8z's Ad; Adr = 3.8t's `Cd` | Ad b1 46,430, m8 33,626, b2 36,381; Adr b1 39,513, b2 35,823 rows: all equal |
@@ -248,7 +248,7 @@ the rides standing at that time, so later columns compare different survivors.
 
 ## 12. What is not done
 
-- **C1 (the quick report) was still running at writing** (see §2's slip). Its result goes into this section when it lands.
+- **C1 ran once in full**, after the benches (§2's slip): 26 of 26 identical. The first, stopped run is kept, not read.
 - **No held-out seeds and no full report:** no arm met lines 1–3 on b1 (registered gate).
 - **The loss over the 3 s after a turn** is not readable paired (too few rides stand to tS 5 in both arms).
 - **The cause of the run-on is inferred from the rows, not traced** (no bank or pitch ledger read at the release).

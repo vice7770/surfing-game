@@ -1,4 +1,1 @@
-Traceback (most recent call last):
-  File "/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/stance-forward/docs/research/stability/stance-forward/tools/quickcmp.py", line 12, in <module>
-    for line in open(f'{run_dir}/rides.jsonl'):
-FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/rep/quick-off/rides.jsonl'
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/rep/quick-off: 26 of 26 rides identical on every baseline field; differ []; missing []
