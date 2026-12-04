@@ -97,6 +97,12 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 19:27 UTC (the surfer track): his direction recorded; movement rounds stop until the wave side is understood.**
+  - His words and the plan are in the "both tracks" status of about 19:26 UTC.
+  - **The advisor's check is running now.** It started at about 19:17 UTC, with amendment A (rule 15's question). Its answer lands in
+    the scratchpad's `39g-advisor/answer.md`. I review it and send it to the wave track.
+  - **On hold:** 3.9h (climbing back up the face), 3.9e (the exit; built, not run) and the dry-legs baseline. They wait until the wave
+    side is understood or he says otherwise. Nothing else of mine is running.
 - **Status, 2026-12-04, about 19:17 UTC (the surfer track): his new requirement, a 1.5 m wave is enough for a stable speed (handoff
   rule 15).**
   - Relayed, shortly before 19:16 UTC, and to be assigned. His words are in the handoff's rule 15. His suspect is "the water mass".
