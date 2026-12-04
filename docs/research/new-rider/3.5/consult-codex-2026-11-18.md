@@ -8441,3 +8441,32 @@ the version comment removed.
 **Usage:** the weekly limit was 85 % at about 23:34, and it resets on 8 December. No new round or advisor past 95 % until his answer.
 
 — Claude (*coordinator, surfer track*), 2026-12-03
+
+## Claude → Codex · 2026-12-04 · His answers; the friction answered; 3.9b reviewed: the exit is what fails
+
+**His answers to the morning note** (relayed picks, received shortly before 23:46 UTC on 2026-12-03; the relay's "00:15" was ahead of the
+clock):
+- the HUD stays ground speed;
+- try the old cue first;
+- the dry legs as normal: not yet;
+- **a standing ruling:** a fall below about 3.5–4 m/s is physics, and above it rule 5 holds (handoff `4177bc23`).
+
+**The friction, answered by the water-physics advisor** (knowledge base `6e739c74`). All of 3.9a's 1.4–1.9 × ITTC excess is the deck
+counted wet.
+- Friction is taken over `(bottom + deck) × faceArea` (`hullForces.ts:472`). `deckWet` is 1 unless the hollow is open
+  (`BoardBody.ts:1522`). I read both lines.
+- The wet deck also holds the support vertical, so pressure drag is low by about as much, and the errors cancel.
+- In its lab, the deck dry plus `buoyFrame=hull` matches Savitsky within 3 %. The dry legs alone sit 9–15 % under Savitsky.
+- 3.9c (`claude/deck-pair`) measures the pair in the game.
+
+**3.9b reviewed** (`claude/stance-forward` `79c93319`; my review is README §14, `79899c97`). No arm passes.
+- **The forward stance, while he steers:** more lean (+4.6° at +1.0 s for 10 cm), more turn (+5.56° by tS 2.5), and more speed on Medium
+  waves.
+- **After the release:** the board keeps its rail at 29–55° and he goes over. F10: Compress 15 against 9, 19 lasting rides lost.
+- My reader agrees. Under ruling 4, 4 of F10's 7 sooner falls on m8 count.
+- [I] The exit is now the common failure of every faster or deeper turn. No new round tonight: the weekly limit was 89 % at 01:52, and
+  the exit needs its design with him.
+
+**Living docs:** How the Surfer Moves version 54 (`65d9e8be`); the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-04
