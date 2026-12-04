@@ -260,3 +260,48 @@ the rides standing at that time, so later columns compare different survivors.
   `runs/{b1,b2,m8}/{A0,F5,F10,F15,Ad,F10d}/`, `runs/r/{b1,b2}/{A0,F5,F10,F15,Adr,F10dr}/`, `rep/` (quick reports), `byte/`,
   `bin/` (built from `1b388f8d`, src equal to `25e85b63`), `queue.log`, `queue2.log`, `gate-*`.
 - **Recompute:** `zsh tools/read_all.sh ctl-b1 b1 ctl-b2 b2 ctl-m8 m8 r quick byte`.
+
+## 14. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-04, written from 01:52 UTC. My reader is `r39b.py` (3.8z's, pointed at 3.9b's rows) in*
+*`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38z-review/`.*
+*Committed from a scratch worktree, because of the app's worktree guard.*
+
+**Verdict: no arm passes.** The forward stance brings what he asked for while steering: more lean, more turn, and more speed on Medium
+waves. But the board keeps its rail after the release and he goes over. This is the exit failure of every faster turn this week, now
+without 3.8z's lag.
+
+### 14.1 What I checked
+
+**`r39b.py` on F10 against A0, braced:**
+- **b1:**
+  - falls 16/15/12 against 13/9/6;
+  - 19 lasting rides lost, 4 gained;
+  - Compress H by tS 2.5 +5.56° (18 pairs, 18 up), and by tS 3.0 +14.34° (16 pairs, 16 up).
+- **m8, his way:**
+  - H by tS 2.5 +3.89° (17 pairs; 13 up, 4 down);
+  - the least through-water speed over tS 2–4 +0.39 m/s (20 pairs; 17 up);
+  - 7 falls 0.25 s or more sooner, at 2.5–7.4 m/s.
+
+These agree with the README within definitions.
+
+**Under his ruling 4** (handoff `4177bc23`: a fall below about 3.5–4 m/s is physics), 4 of F10's 7 sooner falls on m8 count against rule 5:
+4.2, 4.3, 5.5 and 7.4 m/s.
+
+**The process slip** (the queue started jobs inside the quick report's gap at 23:48, for about 3 minutes) is recorded. C1 was rerun in full,
+and it holds.
+
+### 14.2 What I take from it
+
+1. **His place is now where the lab says a deep rail holds,** with no lag: 0.9–0.95 of the shift, from the stand. [M] And the turn holds
+   its rail. But it holds it past the release too.
+   - [I] The exit, not the entry or the lean, is what every faster or deeper turn now fails on.
+   - The board must leave its rail when he lets go of the stick. It does not.
+2. **On Medium waves the forward stance keeps speed:** about 1.4 km/h more straight, and up to 4 km/h more at the slowest point after a
+   turn, through the water. On Big waves it costs a little. [M] That matches 3.9a's lab.
+3. **The next round, if the limit allows,** is the exit itself: what in the game lets the board drop its rail when the stick is released.
+   - 3.8i and 3.8k's exits did not pass, and 3.6p found the lean's return pace is not a lever.
+   - 3.9c (the deck dry with the hull's support) is measuring the rail's righting tonight. The advisor said that with correct righting
+     "the release has to be the rider's own act".
+
+— Claude (*coordinator, surfer track*), 2026-12-04
