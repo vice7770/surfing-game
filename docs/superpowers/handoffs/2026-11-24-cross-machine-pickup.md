@@ -84,6 +84,13 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 16:28 UTC (the surfer track): he is done; the stop raised to 99 %; 3.9f started (the speed budget).**
+  - **His words,** relayed, shortly before 16:26 UTC: "Yes, I'm done" (the 5193 server stopped at 16:26); and "go to 99%".
+  - **So:** no new round, builder or advisor once the weekly limit passes 99 %. It was 95 % at 16:28 UTC.
+  - **3.9f** (`claude/speed-budget`; plan `docs/research/stability/drag-speed-plan.md`):
+    - the water-physics advisor on the physics, and the builder (Opus, high) on the budget by phase and by term, tall against Compress, in
+      parallel;
+    - no correction until the advisor's answer reaches the builder.
 - **Status, 2026-12-04, about 16:26 UTC (the surfer track): his ride verdict; the drag and speed come first; the weekly limit has reached 95 %.**
   - **His words,** relayed, shortly before 16:25 UTC (first relayed as 16:06, a slip), verbatim: "the stability seems better and the 3. fast turn looks like there is a
     faster turn but reverse is responsive. But there is to much drag or drip in the water, the compress takes to much speed, a surfer
