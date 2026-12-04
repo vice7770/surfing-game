@@ -97,6 +97,20 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 21:13 UTC (the surfer track): his decision, "Yes, measure first". After the reset, the prone probe (3.9i)
+  runs first, alongside the wave side.**
+  - He asked how much work it is to move the paddle to the new water. My answer:
+    - one water means the corrected flow must hold for the whole ride, so the catch must work on it;
+    - about 3–4 rounds: measure, fix (1–2), then re-check the whole ride with his ride;
+    - about 1.5–2 % of a week's usage per round, judging by today;
+    - on today's 17° face the advisor gives about 1 in 3 to get back to 12 of 42 Big catches, and 1 in 7 for the full 18.
+  - He answered directly at about 21:12 UTC: "Yes, measure first".
+  - **The work order:** `docs/superpowers/handoffs/2026-12-04-work-order-prone-probe.md`.
+    - Branch `claude/prone-probe`, from `claude/flow-fix` `b56de8e8`.
+    - A probe only, with no game change: rows while he lies down, from the window to the stand, on today's water and the corrected
+      water, with the board's pitch-moment budget.
+    - At most 4 game processes, because the wave side may run too.
+  - Everything else in movement stays on hold (3.9h climb-back, 3.9e exit, the dry-legs baseline).
 - **Status, 2026-12-04, about 19:37 UTC (the surfer track): the advisor answered; the answer is for the wave side.**
   - The answer, with my check: `docs/research/water-physics/notes/surfer-39g-catch/answer.md`. Its consult-log row is added.
   - **The catch:** the old upward flow tipped the lying board's nose down the face, so the face pushed it in. On the corrected water it
