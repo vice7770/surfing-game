@@ -93,7 +93,8 @@
   - **So:** the drag and the board's speed against the water are remapped before more movement work. 3.9e (the exit) is on hold: built
     and registered (`claude/exit-early` `fc2541b5`), not run.
   - **The weekly limit was 95 % at 16:26 UTC,** his stop line. No round, builder or advisor starts until the 2026-12-08 reset.
-  - **The plan for the drag-and-speed round** is in `<scratch>/39f-plan/PLAN.md`, to run after the reset. It is summarised under "Next".
+  - **The plan for the drag-and-speed round (3.9f, a speed budget)** is in `docs/research/stability/drag-speed-plan.md` on this branch, to run
+    after the reset: the water-physics advisor first, then a builder.
 - **Status, 2026-12-04, about 15:33 UTC (the surfer track): the dry legs are normal; the baseline lands after the reset.**
   - **His words,** relayed by the orchestration session, shortly before 15:32 UTC (first relayed as 12:42, a slip): "Yes, make them normal". They are in the handoff under
     rule 12.
