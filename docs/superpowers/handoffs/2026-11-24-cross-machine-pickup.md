@@ -84,6 +84,16 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 16:26 UTC (the surfer track): his ride verdict; the drag and speed come first; the weekly limit has reached 95 %.**
+  - **His words,** relayed, shortly before 16:06 UTC, verbatim: "the stability seems better and the 3. fast turn looks like there is a
+    faster turn but reverse is responsive. But there is to much drag or drip in the water, the compress takes to much speed, a surfer
+    when he is surfing on a tight tunnel he is compressed and is able to keep the same speed or even gain. In the current game the
+    surfer starts the wave and loses to much speed after standing up. The turn and the compress loses to much speed. I think the drag
+    and the speed to water relation needs to me remaped before more movement work is worked on".
+  - **So:** the drag and the board's speed against the water are remapped before more movement work. 3.9e (the exit) is on hold: built
+    and registered (`claude/exit-early` `fc2541b5`), not run.
+  - **The weekly limit was 95 % at 16:26 UTC,** his stop line. No round, builder or advisor starts until the 2026-12-08 reset.
+  - **The plan for the drag-and-speed round** is in `<scratch>/39f-plan/PLAN.md`, to run after the reset. It is summarised under "Next".
 - **Status, 2026-12-04, about 15:33 UTC (the surfer track): the dry legs are normal; the baseline lands after the reset.**
   - **His words,** relayed by the orchestration session, shortly before 15:32 UTC (first relayed as 12:42, a slip): "Yes, make them normal". They are in the handoff under
     rule 12.
