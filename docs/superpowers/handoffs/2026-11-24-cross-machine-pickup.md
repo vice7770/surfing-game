@@ -107,7 +107,12 @@
     - In the test tank, standing 10–15 cm further forward lets a deep carve hold, and saves speed at 5–6 m/s.
     - Moving his weight forward only while you steer (3.8z) does not work: his weight gets there about a second late, after you let go, and
       he falls more.
-    - 3.9b moves the whole stance forward instead. Result: pending.
+    - **3.9b moved the whole stance forward** (result added at about 01:53 UTC).
+      - While you steer in Compress, he leans in more (about 5° more after a second at 10 cm) and turns further.
+      - On Medium waves he keeps up to about 4 km/h more after a turn.
+      - But when you let go of the stick, the board keeps its rail and he goes over: on the 1 s turn, 15 falls against 9, and 19 rides
+        that lasted are lost.
+      - So it is not ready to ride. It shows that the exit is the problem now: the board must leave its rail when you let go.
   - **Rides to try** (one server on 5193 from `claude/quick-lean`, started on your word):
     1. The faster reverse turn with the dry legs: `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&reverseDip=sink-pace-compress`.
     2. The dry legs alone: `http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry`.
@@ -120,6 +125,12 @@
     - (b) The cue: keep the later one, with no crest stalls, or try the old one, earlier with more speed from the wave but some stalls.
     - (c) May the water-physics advisor check the friction, before any change behind a switch?
     - (d) Still open: the dry legs as normal; and where "Physics decides" ends and rule 5 begins (the advisor says about 3.5–4 m/s).
+    - **Answered** (shortly before 23:46 UTC):
+      - (a) the screen stays over the ground;
+      - (b) you try the old cue first;
+      - (d) the dry legs: not yet; below about 3.5–4 m/s a fall is physics.
+    - **Also tonight:** the friction is the board's deck counted wet. It hides a pressure drag that is too low, so the dry legs should not
+      become normal without the hull's support. 3.9c measures the pair; its result comes in the morning.
   - **Usage:** the weekly limit was 85 % at about 23:34 UTC, and it resets on 8 December. Nothing new starts past 95 % until you say.
 - **Status, 2026-12-03, about 23:32 UTC (the surfer track): 3.8z reviewed; the app's worktree guard; 3.9b dispatched; How the Surfer
   Moves version 52.**
