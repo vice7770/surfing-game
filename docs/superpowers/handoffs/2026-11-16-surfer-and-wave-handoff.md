@@ -120,6 +120,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **So** 3.8d's `?turnDip=on` stops being only a diagnostic. Designs of the dip are tested against braced by rule 9, and his
      ride decides.
 
+14. **The surfer starts his exit before the release** (2026-12-04, shortly before 15:27 UTC, direct in the coordinator's session). Asked "Should the
+   surfer start his exit before you let go of the stick?", he chose **"Yes, start before"**.
+   - **Why he was asked:** every faster or deeper turn fails at the exit, because the board keeps its rail after the release
+     (3.9b's forward stance, 3.8m's grip, 3.8u and 3.8v's faster lean). 3.9d found that the ankles' own push moves his weight back
+     10 cm in 0.32 s. But falls in the first quarter second after the release cannot be reached by anything that starts at the
+     release.
+   - **What it means:** the surfer may begin leaving the turn as the player eases the stick back, before it is centred. A released
+     gamepad stick snaps back to centre in a few hundredths of a second, so the cue is the player's easing.
+   - **What stays:** rule 10 (the stick sets the turn), rule 12 (the way out keeps Compress low, weight centred) and rule 13.
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
