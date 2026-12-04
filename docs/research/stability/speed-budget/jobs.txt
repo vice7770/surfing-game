@@ -1,14 +1,14 @@
 # 3.9f, in order (tools/queue.py; at most 6 of mine, none started that takes the machine above 8). name|VARIANTS|seed|SWELL|SCRIPTS|EXTRA|BUNDLE|ENV
 # Arm T = today: his address with the braced and dry legs (the queue's BASE &cueLater=on&plantFloor=6&flows=three&legTwist=braced, plus &deckHollow=dry).
 # 1. b1 (Big, 1 s stick, hold 5): tall and Compress straight, his way straight and turning. The p row (PITCH, PLACE) for his place.
-.|b1/T=&deckHollow=dry@1,5|1|big|none:straight,compress:straight,hisway,hisway:left,hisway:right||||PITCH=on,PLACE=on
-.|b1/T=&deckHollow=dry@1,5|2|big|none:straight,compress:straight,hisway,hisway:left,hisway:right||||PITCH=on,PLACE=on
-.|b1/T=&deckHollow=dry@1,5|3|big|none:straight,compress:straight,hisway,hisway:left,hisway:right||||PITCH=on,PLACE=on
+.|b1/T=&deckHollow=dry@1,5|1|big|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
+.|b1/T=&deckHollow=dry@1,5|2|big|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
+.|b1/T=&deckHollow=dry@1,5|3|big|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
 # 2. m8 (Medium, 1 s stick, hold 8): the same five.
-.|m8/T=&deckHollow=dry@1,8|1|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right||||PITCH=on,PLACE=on
-.|m8/T=&deckHollow=dry@1,8|2|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right||||PITCH=on,PLACE=on
-.|m8/T=&deckHollow=dry@1,8|3|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right||||PITCH=on,PLACE=on
+.|m8/T=&deckHollow=dry@1,8|1|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
+.|m8/T=&deckHollow=dry@1,8|2|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
+.|m8/T=&deckHollow=dry@1,8|3|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
 # 3. b2 (Big, 2 s stick, hold 6): tall and Compress turns.
-.|b2/T=&deckHollow=dry@2,6|1|big|none:left,none:right,compress:left,compress:right||||PITCH=on,PLACE=on
-.|b2/T=&deckHollow=dry@2,6|2|big|none:left,none:right,compress:left,compress:right||||PITCH=on,PLACE=on
-.|b2/T=&deckHollow=dry@2,6|3|big|none:left,none:right,compress:left,compress:right||||PITCH=on,PLACE=on
+.|b2/T=&deckHollow=dry@2,6|1|big|none:left,none:right,compress:left,compress:right|||PITCH=on,PLACE=on
+.|b2/T=&deckHollow=dry@2,6|2|big|none:left,none:right,compress:left,compress:right|||PITCH=on,PLACE=on
+.|b2/T=&deckHollow=dry@2,6|3|big|none:left,none:right,compress:left,compress:right|||PITCH=on,PLACE=on
