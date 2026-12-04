@@ -619,6 +619,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...stanceFwdSwitch(),
     // `?carveRelease=r1|r2|r3`: the exit, carve forward and release back: at the stick's release with Compress held the feet's pressure target goes back 0.15 m with the ankle's push, and comes back once the board is flat; r1 with the stance 10 cm forward, r2 with the target 0.10 m forward while steering, r3 the release alone (step 3.9d, `docs/research/stability/carve-release/`); opt-in.
     ...carveReleaseSwitch(),
+    // `?exitEarly=x1|x2`: the exit starts as the stick eases back: with Compress held, once the stick's deflection drops below 0.7 of its held peak while still past the deadband and moving toward centre, 3.9d's release back (the pressure target 0.15 m back with the ankle's push) starts then, not at the centre; x1 today's stance, x2 the stance 10 cm forward (step 3.9e, `docs/research/stability/exit-early/`); opt-in.
+    ...exitEarlySwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1495,6 +1497,15 @@ export function stanceFwdSwitch(search?: string): { stanceFwd?: '5' | '10' | '15
 export function carveReleaseSwitch(search?: string): { carveRelease?: 'r1' | 'r2' | 'r3' } {
   const v = devParam('carveRelease', search)?.trim().toLowerCase();
   return v === 'r1' || v === 'r2' || v === 'r3' ? { carveRelease: v } : {};
+}
+
+/**
+ * The `?exitEarly=x1|x2` dev switch (`SurfZoneConfig.exitEarly`, step 3.9e; `docs/research/stability/exit-early/`): opt-in.
+ * The exit starts as the stick eases back (`AttachedRiderOptions.exitEarly`). Anything else, and an online room, today's rider.
+ */
+export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
+  const v = devParam('exitEarly', search)?.trim().toLowerCase();
+  return v === 'x1' || v === 'x2' ? { exitEarly: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

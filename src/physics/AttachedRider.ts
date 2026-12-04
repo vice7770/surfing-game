@@ -493,6 +493,14 @@ const CR_HOLD_MIN = 0.3;
 const CR_FLAT = (10 * Math.PI) / 180;
 const CR_MAX = 1.0;
 const CR_EASE = 0.3;
+/** Step 3.9e (`?exitEarly`): the arms (see `AttachedRiderOptions.exitEarly`). */
+export type ExitEarly = 'x1' | 'x2';
+/**
+ * Step 3.9e (`exitEarly`, `docs/research/stability/exit-early/REGISTRATION.md`): the ease's trigger. The release acts once the
+ * stick's deflection toward the turn drops below EE_FRAC of its peak since the onset, while still past the deadband and
+ * lower than on the substep before (moving toward centre), after CR_HOLD_MIN on that side with Compress held.
+ */
+const EE_FRAC = 0.7;
 /**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
@@ -1870,6 +1878,17 @@ export interface AttachedRiderOptions {
    * diagnostic). The body's own ankle within its feet's reach: no motor, bound, gain, weight or sense changes.
    */
   carveRelease?: CarveRelease;
+  /**
+   * **Step 3.9e: the exit starts as the stick eases back** (`?exitEarly=x1|x2`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/exit-early/`; his rule 14). 3.9d's release back (`carveRelease`: the feet's pressure target
+   * CR_BACK back with the ankle's push, back to the stance once the board is flat or after CR_MAX) acts when the stick's
+   * deflection toward the turn drops below EE_FRAC of its held peak while still past the deadband and moving toward centre,
+   * instead of at the centre. A stick that reaches its deadband with no early act (a step release) acts there, as 3.9d's r3.
+   * A stick that rises again past EE_FRAC of its peak on the same side ends the release (as a new steer) and re-arms.
+   * 'x1': today's stance (3.9d's r3 with the early trigger). 'x2': the stance 10 cm forward (`stanceFwd: '10'`, 3.9d's r1 with
+   * the early trigger). Compress held only, as `carveRelease`. Takes the place of `carveRelease` when both are given.
+   */
+  exitEarly?: ExitEarly;
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2822,6 +2841,11 @@ export class AttachedRider {
   private crFrom = 0;
   private crPush = 0;
   private crPushClock = -1;
+  /** Step 3.9e (`exitEarly`): on; the stick's peak on its side since the onset; its size on the substep before; the early act done. */
+  private readonly exitEarly: boolean = false;
+  private eePeak = 0;
+  private eePrev = 0;
+  private eeFired = false;
   /** Step 3.9d: the read-out for the probes: releases acted on, the phase, the target's shift (m), the push (rad), the rail (rad). */
   readonly carveReleaseProbe = { n: 0, on: 0, ph: 0, sh: 0, pu: 0, rl: 0 };
   private readonly epSink: boolean = false;
@@ -3378,6 +3402,12 @@ export class AttachedRider {
     if (options.carveRelease === 'r1' || options.carveRelease === 'r2' || options.carveRelease === 'r3') {
       this.carveRelease = options.carveRelease;
       if (options.carveRelease === 'r1') this.stanceForward = 0.1;
+    }
+    // Step 3.9e: x1 is r3's release with the early trigger, x2 r1's (the stance 10 cm forward).
+    if (options.exitEarly === 'x1' || options.exitEarly === 'x2') {
+      this.exitEarly = true;
+      this.carveRelease = options.exitEarly === 'x1' ? 'r3' : 'r1';
+      this.stanceForward = options.exitEarly === 'x2' ? 0.1 : (options.stanceFwd === '5' || options.stanceFwd === '10' || options.stanceFwd === '15' ? Number(options.stanceFwd) / 100 : 0);
     }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
@@ -5160,8 +5190,38 @@ export class AttachedRider {
     }
     const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
     const compressed = this.compress > 0 && this.crouch <= 0;
-    if (side !== 0 && side === this.crSide) this.crHeld += h;
-    else if (side !== 0) {
+    const mag = Math.abs(this.steer);
+    if (side !== 0 && side === this.crSide) {
+      this.crHeld += h;
+      // Step 3.9e: the ease. The release acts as the stick eases back past EE_FRAC of its peak, before the centre.
+      if (this.exitEarly) {
+        if (!this.eeFired) {
+          if (mag > this.eePeak) this.eePeak = mag;
+          else if (mag < EE_FRAC * this.eePeak && mag < this.eePrev && this.crHeld >= CR_HOLD_MIN - 1e-9 && compressed) {
+            p.n += 1;
+            this.eeFired = true;
+            this.crPhase = 2;
+            this.crClock = 0;
+            this.crTarget -= CR_BACK;
+            this.crPush = -CR_PUSH;
+            this.crPushClock = 0;
+          }
+        } else if (mag >= EE_FRAC * this.eePeak) {
+          // The stick pushed again: the release ends (as a new steer) and the trigger re-arms from here.
+          this.eeFired = false;
+          this.eePeak = mag;
+          this.crHeld = h;
+          if (this.crPhase === 2) {
+            this.crPhase = 3;
+            this.crClock = 0;
+            this.crFrom = this.crTarget;
+            this.crPushClock = -1;
+          }
+        }
+      }
+    } else if (side !== 0) {
+      this.eeFired = false;
+      this.eePeak = mag;
       // An onset (from centre or straight from the other side): a release still running ends; r2 carves forward.
       const fresh = this.crSide === 0;
       this.crSide = side;
@@ -5182,7 +5242,13 @@ export class AttachedRider {
       const held = this.crHeld;
       this.crSide = 0;
       this.crHeld = 0;
-      if (held >= CR_HOLD_MIN - 1e-9 && compressed) {
+      // Step 3.9e: the early act already ran on this side; the centre adds nothing.
+      const early = this.eeFired;
+      this.eeFired = false;
+      this.eePeak = 0;
+      if (early) {
+        // nothing: the release goes on.
+      } else if (held >= CR_HOLD_MIN - 1e-9 && compressed) {
         p.n += 1;
         this.crPhase = 2;
         this.crClock = 0;
@@ -5211,6 +5277,7 @@ export class AttachedRider {
         this.crTarget = 0;
       }
     }
+    this.eePrev = mag;
     let push = 0;
     if (this.crPushClock >= 0) {
       if (this.crPushClock < CR_PUSH_TIME - 1e-9) push = this.crPush;
@@ -5236,6 +5303,9 @@ export class AttachedRider {
     this.crFrom = 0;
     this.crPush = 0;
     this.crPushClock = -1;
+    this.eePeak = 0;
+    this.eePrev = 0;
+    this.eeFired = false;
     this.copShift = 0;
     this.standingBody.restAsk = 0;
     const p = this.carveReleaseProbe;

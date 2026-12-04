@@ -211,6 +211,8 @@ export interface RideSessionOptions {
   stanceFwd?: '5' | '10' | '15';
   /** Step 3.9d (`AttachedRiderOptions.carveRelease`): the exit, carve forward and release back (`?carveRelease=r1|r2|r3`); by default today's rider. */
   carveRelease?: 'r1' | 'r2' | 'r3';
+  /** Step 3.9e (`AttachedRiderOptions.exitEarly`): the exit starts as the stick eases back (`?exitEarly=x1|x2`); by default today's rider. */
+  exitEarly?: 'x1' | 'x2';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -424,6 +426,7 @@ export class RideSession {
       ...(options.entryPace ? { entryPace: options.entryPace } : {}),
       ...(options.stanceFwd ? { stanceFwd: options.stanceFwd } : {}),
       ...(options.carveRelease ? { carveRelease: options.carveRelease } : {}),
+      ...(options.exitEarly ? { exitEarly: options.exitEarly } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),
