@@ -84,6 +84,16 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 13:43 UTC (the surfer track): 3.9d reviewed. The exit needs his design call; no new round, weekly usage at
+  92 %.**
+  - **3.9d** (`claude/carve-release` `6bd1b61c`; my review is README §11, `3bc9fa91`): no arm passes.
+    - His weight moves slowly along the board because of the pitch ankle's passive damping. The ankles' own push moves it 10 cm in 0.32 s.
+    - Weight back at the release (R3) is steadiest on the 1 s turn: 7 falls against 9. But it costs on the reversal bench and on new waves,
+      and gives away the forward stance's speed.
+    - Falls in the first quarter second after the release cannot be reached by anything that starts at the release.
+  - **For him** (plain): should the surfer start his exit before you let go, for example when the stick eases back, or should the turn
+    stay within what he can leave? That is the open design question.
+  - **Docs:** How the Surfer Moves version 56 (`805b5ed5`), and the consult log.
 - **Status, 2026-12-04, about 11:07 UTC (the surfer track): his "continue with movement work"; 3.9d dispatched (the exit).**
   - **His words,** direct in this session, about 11:05 UTC: "continue with movement work".
   - **Usage:** 90 % weekly at 11:06; the 5-hour window was at 3 %.
