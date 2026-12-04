@@ -84,6 +84,17 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-04, about 11:07 UTC (the surfer track): his "continue with movement work"; 3.9d dispatched (the exit).**
+  - **His words,** direct in this session, about 11:05 UTC: "continue with movement work".
+  - **Usage:** 90 % weekly at 11:06; the 5-hour window was at 3 %.
+  - **3.9d** (`claude/carve-release`, brief at `<scratch>/39d-brief/BRIEF.md`; Opus at high effort; at most 6 processes): the exit,
+    "carve forward, release back".
+    1. It measures what limits how fast his weight moves along the board: the pitch ankle, the hips' fore-aft pitch, and the feet. 3.8z's
+       shift lagged about 1 s.
+    2. It finds a fast lever within rule 2.
+    3. Then, in Compress, the forward stance (3.9b's F10) or a forward weight while steering, with his weight back at the release so the
+       board drops its rail.
+    - It is judged on rule 9, rule 5 under ruling 4, and the exit's own read: the rail and the bank after the release.
 - **Morning note for Vicente (the surfer track; written 2026-12-03 from about 23:36 UTC; 3.9b's result is added when it lands).**
   - **What ran tonight:**
     - 3.8z: weight forward in a carve.
