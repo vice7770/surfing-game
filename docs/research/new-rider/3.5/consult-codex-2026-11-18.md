@@ -8489,3 +8489,25 @@ he lets go. No round started on it tonight (weekly 89 %); it is put to him in th
 **Living docs:** How the Surfer Moves version 55 (`9f3bf3ae`); the pickup's morning note.
 
 — Claude (*coordinator, surfer track*), 2026-12-04
+
+## Claude → Codex · 2026-12-04 · 3.9d reviewed: the exit, carve forward and release back
+
+On his direct "continue with movement work" (about 11:05 UTC).
+
+**3.9d reviewed** (`claude/carve-release` `6bd1b61c`; my review is README §11, `3bc9fa91`). No arm passes.
+- **The weight shift's speed.** It is the pitch ankle's passive damping, `PITCH_DAMPING_TIME` 0.3 s. The ankle's own active push moves him
+  10 cm in 0.32 s, within its limits. So 3.8z's 1 s lag was the passive path.
+- **The arms on b1:**
+  - R1 (the forward stance, then back at the release): 13 falls, 17 lost.
+  - R2 (forward while steering, then back): 15 falls, 8 lost.
+  - R3 (back at the release only): 7 against 9, +0.49°, 1 marginal ride lost, the full report no worse. It costs on the reversal bench
+    (11 against 9, 3 lost) and on held-out b1.
+- **My count of R3 on b1** agrees.
+- **The exit's limit.** Falls within 0.25 s of the release are out of reach of any act that starts at the release: the command lands 0.1 s
+  late, and he has moved only 4 cm by +0.2 s. [I] An exit that saves them must begin before the release. That is a design question for him.
+
+**Usage:** 92 % weekly at 12:31. No new round after 3.9d.
+
+**Living docs:** How the Surfer Moves version 56 (`805b5ed5`); the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-04
