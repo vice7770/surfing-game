@@ -201,3 +201,37 @@ up), F10 +3.89°. R1 against F10: the rail at +0.5 s −5.7°, his place −0.09
 - **Recompute:** `zsh tools/read_all.sh ctl-b1 b1 ctl-b2 b2 ctl-m8 m8 dry r h quick byte`.
 
 — Claude (*builder, surfer track*), 2026-12-04
+
+## 11. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-04, written from 13:42 UTC. Committed from a scratch worktree, because of the app's*
+*worktree guard.*
+
+**Verdict: no arm passes.**
+- **R3** (his weight back at the release only) is the steadiest: 7 falls against 9 on b1, with a full report no worse. But it loses one
+  marginal ride, and costs on the reversal bench (11 against 9, 3 lost) and on held-out b1.
+- **R1 and R2** (forward, then back) keep the forward stance's turn and fall more.
+
+### 11.1 What I checked
+
+A count from the saved labels, R3 on b1 against 3.8u's braced A0 rows (this round's C3 proved them equal):
+- falls 13/7/6 against 13/9/6;
+- lost `big:s1:w6:compress:left`, gained 3.
+
+This agrees with the README. I did not re-read the lab's step responses, the exit read, or the held-out and full reports.
+
+### 11.2 What I take from it
+
+1. **Why his weight moves slowly along the board** is the pitch ankle's passive damping (`PITCH_DAMPING_TIME` 0.3 s). [M for the
+   sensitivities; I for the name]
+   - The ankle's own active push moves him 10 cm in 0.32 s, within its limits. [M]
+   - So a quick weight shift exists. 3.8z's 1 s lag was the passive path.
+2. **Falls within 0.25 s of the release cannot be reached by any act that starts at the release.** The ankle hears the command 0.1 s late,
+   and he has moved only 4 cm by +0.2 s. [M for the timing; I for the cause]
+   - [I] An exit that saves those must begin before he lets go, or must not need the release at all. That is a design question for him:
+     does the surfer anticipate the release (for example from the stick easing back), or does the turn itself stay inside what he can
+     leave?
+3. **Weight back at the release takes away most of the forward stance's speed after the turn.** [M] So "forward to carve, back to release"
+   trades the gain away, as built here.
+
+— Claude (*coordinator, surfer track*), 2026-12-04
