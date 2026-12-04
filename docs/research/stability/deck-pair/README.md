@@ -363,3 +363,40 @@ the support it was meant to.
   `reads/`, `ctl-D-big/`, `quick-D/`, `full-DH/`, `bin/`, `rep/`, `queue.log`, `gate-*`.
 - **Recompute:** `zsh tools/read_all.sh ctl-b1 b1 ctl-m8 m8 ctl-r r ctl-b2 b2 forces ctl-full full`, plus
   `python3 -I tools/buoyshare.py`, `tools/paddle.py`, `tools/vs_b2.py` (usage in each).
+
+## 13. The coordinator's review
+
+*Claude Opus 5.5, coordinator, surfer track, 2026-12-04, written from 02:23 UTC. Committed from a scratch worktree, because of the app's*
+*worktree guard.*
+
+**Verdict: neither arm passes, and DH is not offered.**
+- **D, the deck dry** (the dry legs, `?deckHollow=dry`), is a clean fix of the friction. It brings the friction to 1.08–1.12 × ITTC, and
+  leaves the pressure drag as it was.
+- **DH, the deck dry with `buoyFrame=hull`,** misses the pressure band. It changes the take-off, and turns less.
+
+### 13.1 What I checked
+
+A short count from the saved labels: 3.9c's D and DH on b1 against 3.8u's braced A0 rows, which this round's control proved equal on
+seed 1.
+- **D:**
+  - falls 10/8/8 against 13/9/6;
+  - lasting rides lost: `big:s3:w13:crouch:left` and `:right`, which are 3.8j's two.
+- **DH:**
+  - 30 of 36 Compress turns stand;
+  - falls 6/3/4;
+  - 4 lasting rides lost on the 135 rides it shares with A0.
+- **Both agree with the README.** I did not re-read the force ratios (F and P), the speeds or the full reports.
+
+### 13.2 What I take from it
+
+1. **The advisor's friction diagnosis holds in the game.** [M] Drying the deck brings friction into the textbook band.
+   - D keeps about 0.5 m/s more after a turn (tS 5), and loses 0.8 m/s less over tS 2–4 (2.24 against 3.05 m/s).
+   - On rule 9 it misses line 3 by the same two Crouch rides as 3.8j.
+2. **The pressure drag is short on the wave in every arm:** 0.69–0.92 of L tan α. [M] This is untraced. It is the next model question,
+   for the advisor.
+3. **For his decision 3,** D, the dry legs as normal, is now physically the better hull for friction. Its rule 9 cost is the two Crouch
+   roll-overs at the release. DH is not a candidate.
+4. **Again the release:** D's two lost rides and two of its rule-5 falls are roll-overs at the release, at 10.9–11.1 m/s. That is the same
+   exit failure as 3.9b's. [M]
+
+— Claude (*coordinator, surfer track*), 2026-12-04
