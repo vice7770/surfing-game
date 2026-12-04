@@ -364,5 +364,94 @@ def cmd_control():
     print(f'C1: {same} of {tot} rows equal, {differ} differ; first differing: {first}')
 
 
+def cmd_adv():
+    """§8 A1, A2."""
+    print('| bench | group | phase | n | Dp/(L tan axis) | Dp/(L tan atk) | ub.sl m/s median [q25-q75] | w[1] m/s median |')
+    print('| --- | --- | --- | --- | --- | --- | --- | --- |')
+    for bench, arm, name, scripts, phases in GROUPS:
+        info = info_of(arm, bench)
+        keys = [k for k in info['rides'] if k[2] in scripts]
+        for ph in phases + ('0' if 'S' in phases else ''):
+            if ph == '0':
+                rt = {}
+                for k in keys:
+                    if not stood(info, k):
+                        continue
+                    w = budget.window(budget.steps(info['rides'][k]), 0.0, min(1.0, end_of(info, k, 1.0)))
+                    if len(w) >= 6:
+                        rt[k] = (None, w)
+            else:
+                rt = ride_terms(info, keys, ph, bench)
+            pa, pt, us, wy = [], [], [], []
+            for k, (_, w) in rt.items():
+                xa, xt, xu, xw = [], [], [], []
+                for x in w:
+                    fr = x['fr']
+                    if fr.get('ub') and fr.get('sl'):
+                        xu.append(fr['ub'][0] * fr['sl'][0] + fr['ub'][1] * fr['sl'][1])
+                        xw.append(fr['w'][1])
+                    f = frame_ref(x)
+                    if not f or f['V'] < 3 or not fr.get('L') or fr['L'] < 50:
+                        continue
+                    Dp = -x['N']['Fp']
+                    if f['axis'] > 0.5:
+                        xa.append(Dp / (fr['L'] * math.tan(math.radians(f['axis']))))
+                    if f['atk'] > 0.5:
+                        xt.append(Dp / (fr['L'] * math.tan(math.radians(f['atk']))))
+                if xa:
+                    pa.append(sum(xa) / len(xa))
+                if xt:
+                    pt.append(sum(xt) / len(xt))
+                if xu:
+                    us.append(sum(xu) / len(xu))
+                    wy.append(sum(xw) / len(xw))
+            label = 'tS 0-1' if ph == '0' else PHASE_NAME[ph]
+            print(f'| {bench} | {name} | {label} | {len(rt)} | {med(pa):.2f} | {med(pt):.2f} | {med(us):+.2f} [{q(us, .25):+.2f} {q(us, .75):+.2f}] | {med(wy):+.2f} |')
+
+
+FF_BINS = [(0.0, 0.1), (0.1, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 1.01)]
+FORCES = DRAG + OTHER
+
+
+def cmd_face():
+    """§8 A3."""
+    for bench, arm, name, scripts, phases in GROUPS:
+        info = info_of(arm, bench)
+        keys = [k for k in info['rides'] if k[2] in scripts and stood(info, k)]
+        line = []
+        for t in (0, 1, 2, 3, 4, 5):
+            v = [at(info['rides'][k], t) for k in keys if end_of(info, k, 99) >= t]
+            v = [d['ff'] for d in v if d and d.get('ff') is not None]
+            line.append(f'tS {t} {med(v):.2f} (n {len(v)})')
+        print(f'\n### {bench} {name} [{arm}] ff: ' + '; '.join(line))
+    for bench in ('b1', 'm8', 'b2'):
+        steps = []
+        for b2, arm, name, scripts, phases in GROUPS:
+            if b2 != bench:
+                continue
+            info = info_of(arm, bench)
+            for k in info['rides']:
+                if k[2] not in scripts or not stood(info, k):
+                    continue
+                e = end_of(info, k, HOLD[bench])
+                steps.extend(budget.window(budget.steps(info['rides'][k]), 0.0, e))
+        steps = [x for x in steps if x['fr'].get('ff') is not None]
+        lost = sum(-x['h']['du'] for x in steps if x['h']['du'] < 0)
+        print(f'\n### {bench}: all groups pooled, {len(steps)} standing steps; speed lost in all (sum of negative steps) {lost:.0f} m/s')
+        print('| ff bin | share of frames | vW km/h median | du/dt km/h/s | drive (slope+wch) | drag (forces) | rel+res | share of all the speed lost |')
+        print('| --- | --- | --- | --- | --- | --- | --- | --- |')
+        for lo, hi in FF_BINS:
+            sel = [x for x in steps if lo <= x['fr']['ff'] < hi]
+            if not sel:
+                continue
+            T = len(sel) / 60
+            du = sum(x['h']['du'] for x in sel) / T * KMH
+            dr = sum(x['h']['slope'] + x['h']['wch'] for x in sel) / T * KMH
+            dg = sum(sum(x['h'][p] for p in FORCES) for x in sel) / T * KMH
+            rr = sum(x['h']['rel'] + x['h']['res'] for x in sel) / T * KMH
+            ls = sum(-x['h']['du'] for x in sel if x['h']['du'] < 0)
+            print(f'| {lo:.1f}-{min(hi, 1.0):.1f} | {len(sel) / len(steps):.2f} | {med([x["fr"]["vW"] for x in sel]) * KMH:.1f} | {du:+.2f} | {dr:+.2f} | {dg:+.2f} | {rr:+.2f} | {ls / lost:.2f} |')
+
+
 if __name__ == '__main__':
-    {'budget': cmd_budget, 'pairs': cmd_pairs, 'refs': cmd_refs, 'control': cmd_control}[sys.argv[1]]()
+    {'budget': cmd_budget, 'pairs': cmd_pairs, 'refs': cmd_refs, 'control': cmd_control, 'adv': cmd_adv, 'face': cmd_face}[sys.argv[1]]()
