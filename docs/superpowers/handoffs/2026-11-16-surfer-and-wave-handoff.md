@@ -104,8 +104,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Dry legs:** while the board planes, the standing legs stay elevated and mostly dry. The advisor's fix (the board's
      dry hollow for the standing legs, plus an air path at the tail) is wanted. It is built behind a switch, and his ride
      decides the default (rule 3).
-   - **2026-12-04, shortly before 12:42 UTC: the dry legs are normal.** Relayed by the orchestration session, his words: "Yes, make them
-     normal". He was answering "Make the dry legs the normal version now?", after 3.9c.
+   - **2026-12-04, shortly before 15:32 UTC: the dry legs are normal.** Relayed by the orchestration session, his words: "Yes, make them
+     normal". The relay first said 12:42; that was a slip, corrected to its clock reading of 15:32:36. He was answering "Make the dry legs the normal version now?", after 3.9c.
      - **3.9c** (`claude/deck-pair`): the dry legs fix the wet-deck friction to 1.08–1.12 × ITTC, and keep about 2 km/h more after a
        turn. They still lose 3.8j's two Crouch rides.
      - **What changes:**

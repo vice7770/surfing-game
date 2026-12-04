@@ -85,7 +85,7 @@
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
 - **Status, 2026-12-04, about 15:33 UTC (the surfer track): the dry legs are normal; the baseline lands after the reset.**
-  - **His words,** relayed by the orchestration session, shortly before 12:42 UTC: "Yes, make them normal". They are in the handoff under
+  - **His words,** relayed by the orchestration session, shortly before 15:32 UTC (first relayed as 12:42, a slip): "Yes, make them normal". They are in the handoff under
     rule 12.
   - **So:** rule 9's "today" is braced plus dry, the report's default build adds `&deckHollow=dry`, and the baseline moves to that build.
   - **When:** the weekly limit was 94 % at 15:33 UTC, against his 95 % stop line, so the baseline lands after the 2026-12-08 reset.
