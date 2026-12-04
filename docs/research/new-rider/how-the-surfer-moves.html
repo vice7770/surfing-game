@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 54, 2026-12-04: 3.9b (the stance forward, ?stanceFwd: more lean,
+     Function lines are from claude/turn-entry a1f22e33. Version 55, 2026-12-04: 3.9c (the board's friction: the deck was counted wet;
+     the dry legs fix it, 1.08-1.12x the textbook, and keep about 0.5 m/s more after a turn; the deck dry with the hull's support
+     misses its band and changes the take-off; the pressure drag is short on the wave); version 54, 2026-12-04: 3.9b (the stance forward, ?stanceFwd: more lean,
      more turn and more speed on Medium waves while steering, but the board keeps its rail after the release and he goes over;
      nothing passes; the exit is what every faster turn fails on); version 53, 2026-12-03: 3.9a (the speed: the screen's km/h is the speed
      over the ground, 35-50 % above the speed through the water on the face; the take-off is the old rider's with the same cue;
@@ -1083,6 +1085,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>3.8x measured the board alone in a held turn. Pointing its floating force along the tilted board, as the water-physics advisor suspected, adds only 1–10 % to the pull and saves none of the lost turns. At 5–6 m/s on a 30–45° rail the test board is lost by spinning its nose in and digging its rail, while it pulls as hard as a real board. With the rider's weight 15 cm further forward than the test's usual place, it holds a 40–45° rail at 6 m/s with the pull of a real cutback (about 48° of lean); 15 cm further forward again, it is lost again. So the deep turn needs the weight in a narrow band along the board. On a deep rail the pull also sags to about half for a moment, about half a second after the rail is set. Where the game's own surfer stands in a deep turn has not been measured against that band yet.</li>
         <li>3.8y measured where the game's surfer stands in a deep turn: about 0.24 m behind the board's middle, over the middle of his feet, in every turn and every fall. The Compress posture moves him 2–6 cm, and the bots never trim. In the test, a 40–45° rail at 5–7 m/s pulls a real cutback only with the weight 0.05–0.25 m further forward, in a band that moves forward with speed (to about the board's middle at 8–10 m/s); the game's surfer is behind it. Most of his deep rails come at 9.5–12 m/s, or after the board slows to 2–5 m/s, where no place holds. The half-second sag belongs to a weight set too far back. Next: weight forward in a carve, behind a switch.</li>
         <li>3.8z tried moving his weight forward during the carve, through the feet's pressure target. His weight follows such a shift about a second late, so it lands after you let go and the board then holds its rail: more falls, and the reverse turn about 12° slower. A stance placed forward from the start has no such lag; that is 3.9b, running.</li>
+        <li><b>3.9c checked the board's friction</b>, after the water-physics advisor found the deck counted wet.
+          <ul>
+            <li>The game counted the board's deck as wet wherever it lay under the water line, so the friction was 1.4–1.9 times the textbook value. The dry legs (<code>?deckHollow=dry</code>) fix it: 1.08–1.12 times, and the board keeps about 0.5 m/s more after a turn.</li>
+            <li>With the dry legs the turn is the same and the falls about the same; the two Crouch rides on one wave still roll over when you let go.</li>
+            <li>Adding the hull's own support (<code>&amp;buoyFrame=hull</code>) did not reach the right pressure drag, made the paddle slower, and missed some waves. It is not offered.</li>
+            <li>The board's pressure drag on the wave is still short of the textbook in every version (0.7–0.9 of it). Why is the next question for the advisor.</li>
+          </ul>
+        </li>
         <li><b>3.9b moved the whole stance forward</b> (<code>?stanceFwd=5|10|15</code>, behind a switch).
           <ul>
             <li>His weight now sits where the test tank says a deep carve holds, with no lag. While you steer in Compress he leans in more (about 5° more after a second at 10 cm, 7° at 15 cm) and turns further.</li>
