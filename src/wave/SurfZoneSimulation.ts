@@ -458,6 +458,8 @@ export interface SurfZoneConfig {
   entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
   /** Step 3.9b (`RideSessionOptions.stanceFwd`; `docs/research/stability/stance-forward/`): both feet, the stance point and the feet's pressure target 5, 10 or 15 cm further toward the nose; `?stanceFwd=5|10|15`, opt-in, pinned off in the online rooms. */
   stanceFwd?: '5' | '10' | '15';
+  /** Step 3.9d (`RideSessionOptions.carveRelease`; `docs/research/stability/carve-release/`): the exit, carve forward and release back; `?carveRelease=r1|r2|r3`, opt-in, pinned off in the online rooms. */
+  carveRelease?: 'r1' | 'r2' | 'r3';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,

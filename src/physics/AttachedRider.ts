@@ -474,6 +474,25 @@ const ENTRY_SINK_HOME = 0.005;
 export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
 /** Step 3.9b: the arms of `?stanceFwd=…` (`AttachedRiderOptions.stanceFwd`): cm toward the nose. */
 export type StanceFwd = '5' | '10' | '15';
+/** Step 3.9d (`?carveRelease`): the exit, carve forward and release back (see `AttachedRiderOptions.carveRelease`). */
+export type CarveRelease = 'r1' | 'r2' | 'r3';
+/**
+ * Step 3.9d (`carveRelease`, `docs/research/stability/carve-release/REGISTRATION.md`): the registered values.
+ * - CR_STEER: r2's pressure target forward while steering, m; CR_BACK: the move back at the release from where he steered, m.
+ * - CR_PUSH: the ankle's push, rad on the active rest's command (back at the release, forward at r2's onset), for
+ *   CR_PUSH_TIME, s (the lab's fast lever: 3.9d question 2).
+ * - CR_HOLD_MIN: the stick held at least this long on one side before a release acts, s.
+ * - CR_FLAT: the release ends once the board's rail on the water is under this, rad (after the push), or after CR_MAX, s;
+ *   then the target eases back to the stance over CR_EASE, s.
+ */
+const CR_STEER = 0.1;
+const CR_BACK = 0.15;
+const CR_PUSH = 0.3;
+const CR_PUSH_TIME = 0.2;
+const CR_HOLD_MIN = 0.3;
+const CR_FLAT = (10 * Math.PI) / 180;
+const CR_MAX = 1.0;
+const CR_EASE = 0.3;
 /**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
@@ -1838,6 +1857,19 @@ export interface AttachedRiderOptions {
    * A geometric change: no motor, bound, gain, weight or sense changes. Anything else, today's stance.
    */
   stanceFwd?: StanceFwd;
+  /**
+   * **Step 3.9d: the exit, carve forward and release back** (`?carveRelease=r1|r2|r3`, opt-in, off by default and pinned off
+   * online; `docs/research/stability/carve-release/`). Compress held (not the crouch), standing free, not under Snap:
+   * - at the stick's release (held CR_HOLD_MIN or more on one side, then inside its deadband), the feet's pressure target
+   *   goes back CR_BACK from where he steered, with the ankle's push (the active rest's command CR_PUSH back for
+   *   CR_PUSH_TIME): his place goes back in about 0.3 s instead of about 1 s (3.9d's question 2);
+   * - it comes back to the stance over CR_EASE once the board's rail on the water is under CR_FLAT (after the push), or
+   *   after CR_MAX, or at once with a new steer.
+   * 'r1': the stance 10 cm forward (as `stanceFwd: '10'`) and the release. 'r2': today's stance; while steering the target
+   * CR_STEER forward with the push forward at the onset; and the release. 'r3': today's stance and the release only (a
+   * diagnostic). The body's own ankle within its feet's reach: no motor, bound, gain, weight or sense changes.
+   */
+  carveRelease?: CarveRelease;
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2590,6 +2622,8 @@ export class AttachedRider {
   private loaded = false;
   /** Where the rider wants its centre of pressure, relative to the middle of the support: along the board, where W/S hold it (TRIM_PRESSURE). */
   readonly copTarget = { x: 0, z: 0 };
+  /** Step 3.9d: a shift of the feet's pressure target along the board, m (+ toward the nose), standing; 0 by default (`?carveRelease`, the lab). */
+  copShift = 0;
   /** Pushing up, how far the arms let the body over the high rail as the board rolls under it, m, and its rate (`armsGiveStep`). */
   private armsGive = 0;
   private armsGiveRate = 0;
@@ -2776,6 +2810,20 @@ export class AttachedRider {
   private readonly entryPace?: EntryPace;
   /** Step 3.9b (`stanceFwd`): how far the stance sits forward of today's, m (0 off). */
   readonly stanceForward: number = 0;
+  /** Step 3.9d (`carveRelease`): the arm (undefined off); the board's rail on the water, rad (from `prepareBank`); the state. */
+  private readonly carveRelease?: CarveRelease;
+  private crRail = 0;
+  private crSide = 0;
+  private crHeld = 0;
+  /** 0 idle, 1 steering (r2), 2 the release, 3 the return. */
+  private crPhase = 0;
+  private crClock = 0;
+  private crTarget = 0;
+  private crFrom = 0;
+  private crPush = 0;
+  private crPushClock = -1;
+  /** Step 3.9d: the read-out for the probes: releases acted on, the phase, the target's shift (m), the push (rad), the rail (rad). */
+  readonly carveReleaseProbe = { n: 0, on: 0, ph: 0, sh: 0, pu: 0, rl: 0 };
   private readonly epSink: boolean = false;
   private readonly epPaced: boolean = false;
   private readonly epCompressOnly: boolean = false;
@@ -3327,6 +3375,10 @@ export class AttachedRider {
     }
     // Step 3.9b: read only as its three values; anything else leaves the stance where it ships.
     if (options.stanceFwd === '5' || options.stanceFwd === '10' || options.stanceFwd === '15') this.stanceForward = Number(options.stanceFwd) / 100;
+    if (options.carveRelease === 'r1' || options.carveRelease === 'r2' || options.carveRelease === 'r3') {
+      this.carveRelease = options.carveRelease;
+      if (options.carveRelease === 'r1') this.stanceForward = 0.1;
+    }
     // Step 3.8e: read only as its three values; anything else leaves the edge off.
     if (options.rollEdge === 'on' || options.rollEdge === 'tall' || options.rollEdge === 'keep') this.edgeLevels = ROLL_EDGE_ON;
     else if (options.rollEdge === 'low') this.edgeLevels = ROLL_EDGE_LOW;
@@ -4501,6 +4553,7 @@ export class AttachedRider {
     const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
     const roll = Math.atan2(boardUp.dot(side), boardUp.y);
     const rail = roll - Math.atan2(this.waterUp.dot(side), this.waterUp.y);
+    if (this.carveRelease) this.crRail = rail;
     this.rollAxis.set(0, 0, -1).applyQuaternion(this.heading);
     const rollRate = this.rollAxis.dot(this.boardSpin);
     // The bank asked for, no more than a turn at the board's speed through the water can hold, eased in.
@@ -5095,6 +5148,100 @@ export class AttachedRider {
     p.up = this.rdUp >= 0 ? 1 : 0;
   }
 
+  /**
+   * **Step 3.9d: the exit** (`carveRelease`), on each substep before the pressure target is read. See
+   * `AttachedRiderOptions.carveRelease` and the registration. Writes `copShift` and `standingBody.restAsk`.
+   */
+  private carveReleaseStep(h: number): void {
+    const p = this.carveReleaseProbe;
+    if (!this.freeBody || !this.upright || this.phase !== 'standing' || this.snapping > 0) {
+      this.carveReleaseReset();
+      return;
+    }
+    const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
+    const compressed = this.compress > 0 && this.crouch <= 0;
+    if (side !== 0 && side === this.crSide) this.crHeld += h;
+    else if (side !== 0) {
+      // An onset (from centre or straight from the other side): a release still running ends; r2 carves forward.
+      const fresh = this.crSide === 0;
+      this.crSide = side;
+      this.crHeld = h;
+      if (this.carveRelease === 'r2' && compressed && (fresh || this.crPhase !== 1)) {
+        this.crPhase = 1;
+        this.crTarget = CR_STEER;
+        this.crPush = CR_PUSH;
+        this.crPushClock = 0;
+      } else if (this.crPhase === 2) {
+        this.crPhase = 3;
+        this.crClock = 0;
+        this.crFrom = this.crTarget;
+        this.crPushClock = -1;
+      }
+    } else if (this.crSide !== 0) {
+      // The release: the stick back inside its deadband after a hold.
+      const held = this.crHeld;
+      this.crSide = 0;
+      this.crHeld = 0;
+      if (held >= CR_HOLD_MIN - 1e-9 && compressed) {
+        p.n += 1;
+        this.crPhase = 2;
+        this.crClock = 0;
+        this.crTarget -= CR_BACK;
+        this.crPush = -CR_PUSH;
+        this.crPushClock = 0;
+      } else if (this.crPhase === 1) {
+        this.crPhase = 3;
+        this.crClock = 0;
+        this.crFrom = this.crTarget;
+      }
+    }
+    if (this.crPhase === 2) {
+      this.crClock += h;
+      if ((this.crClock >= CR_PUSH_TIME - 1e-9 && Math.abs(this.crRail) < CR_FLAT) || this.crClock >= CR_MAX - 1e-9) {
+        this.crPhase = 3;
+        this.crClock = 0;
+        this.crFrom = this.crTarget;
+      }
+    } else if (this.crPhase === 3) {
+      this.crClock += h;
+      const x = Math.min(1, this.crClock / CR_EASE);
+      this.crTarget = this.crFrom * (1 - x);
+      if (x >= 1) {
+        this.crPhase = 0;
+        this.crTarget = 0;
+      }
+    }
+    let push = 0;
+    if (this.crPushClock >= 0) {
+      if (this.crPushClock < CR_PUSH_TIME - 1e-9) push = this.crPush;
+      else this.crPushClock = -1;
+      if (this.crPushClock >= 0) this.crPushClock += h;
+    }
+    this.copShift = this.crTarget;
+    this.standingBody.restAsk = push;
+    p.on = 1;
+    p.ph = this.crPhase;
+    p.sh = this.crTarget;
+    p.pu = push;
+    p.rl = this.crRail;
+  }
+
+  /** Step 3.9d: the exit forgotten (a fall, a landing, Snap, not standing free). */
+  private carveReleaseReset(): void {
+    this.crSide = 0;
+    this.crHeld = 0;
+    this.crPhase = 0;
+    this.crClock = 0;
+    this.crTarget = 0;
+    this.crFrom = 0;
+    this.crPush = 0;
+    this.crPushClock = -1;
+    this.copShift = 0;
+    this.standingBody.restAsk = 0;
+    const p = this.carveReleaseProbe;
+    p.on = 0; p.ph = 0; p.sh = 0; p.pu = 0;
+  }
+
   /** Step 3.8r: the reversal and its clocks forgotten (a fall, a landing). */
   private reverseDipReset(): void {
     this.rdLastSide = 0;
@@ -5562,6 +5709,8 @@ export class AttachedRider {
     if (this.boardFirst) this.boardFirstReset(5);
     // Step 3.8r: the reversal forgotten.
     if (this.reverseDip) this.reverseDipReset();
+    // Step 3.9d: the exit forgotten.
+    if (this.carveRelease) this.carveReleaseReset();
     // Step 3.8u: the entry forgotten.
     if (this.entryPace) this.entryPaceReset();
     this.metresExtra = 0;
@@ -7291,6 +7440,10 @@ export class AttachedRider {
       const span = this.feet.front - this.feet.rear;
       this.copTarget.z += snap * this.launching * ((-AGILE_PRESSURE * span) / 2 - this.copTarget.z);
     }
+    // Step 3.9d (`carveRelease`): the exit's target and the ankle's push. Off, nothing is read or written.
+    if (this.carveRelease) this.carveReleaseStep(h);
+    // Step 3.9d: the feet's pressure target moved along the board by `copShift`, m (+ toward the nose); 0 but in `?carveRelease` and the lab.
+    if (this.copShift !== 0 && this.upright && this.phase === 'standing') this.copTarget.z += this.copShift;
     // Snap let go standing, the weight is centred again, held as close as Snap held it, for up to RECENTRE_TIME.
     if (this.recentres) {
       if (snap > 0 || !this.upright || this.phase !== 'standing') this.recentreTime = Number.NaN;

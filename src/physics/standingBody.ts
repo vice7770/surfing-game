@@ -94,6 +94,11 @@ export const HIP_PITCH_INERTIA = 8;
 export const HIP_PITCH_TORQUE = 200;
 export const HIP_PITCH_SHARE = 0.8;
 export const HIP_PITCH_RETURN = 1.5;
+/**
+ * Step 3.9d's lab only (`docs/research/stability/carve-release/lab/`): scales on the pitch loop's terms, to name which one
+ * binds how fast the body's place moves along the board. Identity (1) everywhere in the game; nothing else writes them.
+ */
+export const PITCH_LAB = { damping: 1, leanGain: 1, rateGain: 1, hipTorque: 1 };
 /** The hip's range at a leg's depth below the riding stance, m (piecewise linear between the design's stances). */
 export function hipRange(depth: number): number {
   const d = Math.max(0, depth);
@@ -165,6 +170,18 @@ export class StandingBody {
   private activation = Number.NaN;
   /** The active part of the rest now (the lagged command less its feed-forward), rad, for probes. */
   active = 0;
+  /**
+   * Step 3.9d: a voluntary demand on the hip in pitch, N·m (+ pushes the body back, the trunk toward the nose), added to the
+   * hip's share and sensed and lagged as it is (PITCH_DELAY, PITCH_MOTOR_LAG); the rotor's own torque cap and range bound it.
+   * 0 (nothing asked) everywhere but `?carveRelease` and the lab.
+   */
+  hipAsk = 0;
+  /**
+   * Step 3.9d: a voluntary offset on the active rest's command, rad (+ forward), added before the delay and the lag as the
+   * balance's own command is (the ankle's muscles asked to push the pressure toward the heel or the toe). 0 everywhere but
+   * `?carveRelease` and the lab.
+   */
+  restAsk = 0;
 
   private readonly inverse = new Quaternion();
   private readonly scratch = new Vector3();
@@ -258,7 +275,7 @@ export class StandingBody {
     else this.activation += (load - this.activation) * (1 - Math.exp(-h / PITCH_ACTIVATION_TIME));
     const stiffening = Math.max(1, Math.min(PITCH_ACTIVATION_MAX, this.activation / weight));
     this.stiffness = PITCH_ANKLE * weight * length * stiffening;
-    const damping = PITCH_DAMPING_TIME * this.stiffness;
+    const damping = PITCH_LAB.damping === 1 ? PITCH_DAMPING_TIME * this.stiffness : PITCH_DAMPING_TIME * PITCH_LAB.damping * this.stiffness;
     // The body's own lean from the vertical and its rate (the vestibular sense).
     const lean = this.deckPitch + this.pitch.angle;
     const leanRate = Number.isNaN(this.lastLean) ? rate : (lean - this.lastLean) / h;
@@ -266,7 +283,9 @@ export class StandingBody {
     // The command: the ankle's angle that puts the body on its reference, with the stretch that holds its weight off
     // the felt vertical there (the trim's target), and the balance's own feedback on the lean and its rate.
     const forward = this.reference - this.deckPitch - (length * load * Math.tan(offset)) / this.stiffness;
-    const feedback = PITCH_LEAN_GAIN * (this.reference - lean) - PITCH_RATE_GAIN * leanRate;
+    const feedback = PITCH_LAB.leanGain === 1 && PITCH_LAB.rateGain === 1
+      ? PITCH_LEAN_GAIN * (this.reference - lean) - PITCH_RATE_GAIN * leanRate
+      : PITCH_LEAN_GAIN * PITCH_LAB.leanGain * (this.reference - lean) - PITCH_RATE_GAIN * PITCH_LAB.rateGain * leanRate;
     const command = forward + feedback;
     // Delayed PITCH_DELAY and lagged PITCH_MOTOR_LAG; a fresh loop starts on its command.
     // What the ankle's own torque (as it stood the latest substep) asked past HIP_PITCH_SHARE of the feet's reach: the
@@ -274,7 +293,7 @@ export class StandingBody {
     const room = HIP_PITCH_SHARE * Math.max(0, load);
     const excess = this.torque > room * toe ? this.torque - room * toe : this.torque < -room * heel ? this.torque + room * heel : 0;
     this.clock += h;
-    this.push(this.clock, command, excess);
+    this.push(this.clock, this.restAsk !== 0 ? command + this.restAsk : command, this.hipAsk !== 0 ? excess + this.hipAsk : excess);
     const delayed = this.at(this.clock - PITCH_DELAY, this.commands);
     if (Number.isNaN(this.lagged)) this.lagged = delayed;
     else this.lagged += (delayed - this.lagged) * (1 - Math.exp(-h / PITCH_MOTOR_LAG));
@@ -294,12 +313,13 @@ export class StandingBody {
   private hipStep(h: number, demand: number, range: number): void {
     if (Number.isNaN(this.hipLagged)) this.hipLagged = 0;
     this.hipLagged += (demand - this.hipLagged) * (1 - Math.exp(-h / PITCH_MOTOR_LAG));
-    let burst = Math.max(-HIP_PITCH_TORQUE, Math.min(HIP_PITCH_TORQUE, this.hipLagged));
+    const cap = PITCH_LAB.hipTorque === 1 ? HIP_PITCH_TORQUE : HIP_PITCH_TORQUE * PITCH_LAB.hipTorque;
+    let burst = Math.max(-cap, Math.min(cap, this.hipLagged));
     // The trunk turns the other way to the body's push: forward for a push back (burst > 0).
     const outward = burst * (this.hip.angle !== 0 ? Math.sign(this.hip.angle) : Math.sign(burst)) > 0;
-    const braking = (this.hip.rate * Math.abs(this.hip.rate) * HIP_PITCH_INERTIA) / (2 * HIP_PITCH_TORQUE);
+    const braking = (this.hip.rate * Math.abs(this.hip.rate) * HIP_PITCH_INERTIA) / (2 * cap);
     if (outward && Math.abs(this.hip.angle + braking) >= range) burst = 0;
-    const back = Math.max(0, 1 - Math.abs(this.hipLagged) / (0.1 * HIP_PITCH_TORQUE));
+    const back = Math.max(0, 1 - Math.abs(this.hipLagged) / (0.1 * cap));
     const w = HIP_PITCH_RETURN;
     this.hip.torque = burst - back * HIP_PITCH_INERTIA * w * (w * this.hip.angle + 2 * this.hip.rate);
     this.hip.rate += (h * this.hip.torque) / HIP_PITCH_INERTIA;

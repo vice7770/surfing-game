@@ -209,6 +209,8 @@ export interface RideSessionOptions {
   entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
   /** Step 3.9b (`AttachedRiderOptions.stanceFwd`): the stance 5, 10 or 15 cm further forward (`?stanceFwd=5|10|15`); by default today's stance. */
   stanceFwd?: '5' | '10' | '15';
+  /** Step 3.9d (`AttachedRiderOptions.carveRelease`): the exit, carve forward and release back (`?carveRelease=r1|r2|r3`); by default today's rider. */
+  carveRelease?: 'r1' | 'r2' | 'r3';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -421,6 +423,7 @@ export class RideSession {
       ...(options.reverseDip ? { reverseDip: options.reverseDip } : {}),
       ...(options.entryPace ? { entryPace: options.entryPace } : {}),
       ...(options.stanceFwd ? { stanceFwd: options.stanceFwd } : {}),
+      ...(options.carveRelease ? { carveRelease: options.carveRelease } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),
