@@ -97,6 +97,18 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-06, about 01:44 UTC (the surfer track): his decision, movement resumes "Once the wave is built".**
+  - He asked: "so what is the next state, fix waves and continue the work on movement?" I answered:
+    - after the reset, the wave side comes first, with the prone probe alongside;
+    - then movement, because movement tuned on today's 17° face would likely need redoing once the face changes, as the catch did.
+  - Asked "When should movement work resume?", he answered directly at about 01:43 UTC: "Once the wave is built".
+  - **So, after the weekly reset (Tuesday 8 December, about 14:00 UTC):**
+    1. The wave track plans and builds the wave side with him, from the advisor's answer
+       (`docs/research/water-physics/notes/surfer-39g-catch/answer.md`).
+    2. The prone probe (3.9i, his "Yes, measure first") runs alongside, as a measurement only.
+    3. Movement rounds wait until the new wave is built and ridable. They are: the catch on the corrected water, then the whole ride
+       and the stability baseline re-checked, the climb-back (3.9h), the exit (3.9e) and the dry-legs baseline.
+  - Weekly usage: 98 % at 01:30 UTC. His 99 % stop holds until the reset.
 - **Status, 2026-12-04, about 21:13 UTC (the surfer track): his decision, "Yes, measure first". After the reset, the prone probe (3.9i)
   runs first, alongside the wave side.**
   - He asked how much work it is to move the paddle to the new water. My answer:
