@@ -1,4 +1,16 @@
 /**
+ * **3.9i: the prone rows** (`PRONE=on`, default off; `docs/research/stability/prone-probe/REGISTRATION.md`). Off, nothing
+ * of it is installed and every row is 3.9g's. On, read-only wrappers of `AttachedRider.beginStep`, `prepare`, `wetForce`
+ * and `finish` (each calls the original with its own arguments, then reads) book the prone rider's pitch moments on the
+ * board by source, and a `q` row per non-twin rider is written from the placing (every 6th frame) and every frame once
+ * the sprint, the take-off window or the pop has come, to the first standing frame: the board's pitch, roll, pitch rate
+ * and attack; the face's fall toward the nose and the bottom's height over the surface at five stations (nose, ¾, middle,
+ * ¼, tail); the place on the face; vW, vG; the flow (`w`, `w0y` with `flowW`, `ub`, `sl`); the hull's forces and their
+ * centres; the rider's and the pair's centre of mass along the board; the paddle's force and its point; and the pitch
+ * moments about the board's centre of mass (the board ledger's `mB` … `mTot`, `mRid`, and the rider's share split as
+ * `rG` weight, `rWb` body water, `rWh` hands, `rX` other, `rIn` inertia, `rCl` = `mRid` − their sum). `MODE=flat` puts
+ * the same rider prone on still water (`PlaneWater`): lying, cruising, sprinting, a `q` row every 6th frame.
+ *
  * **3.9a: `speed-probe.ts`** is 3.8y's `place-probe.ts` with these changes and nothing else (REGISTRATION.md §2). The game's
  * code is not touched; the drives send the game's own inputs, and every addition reads.
  *  (1) **A variant may carry its own whole address and its own scripts.** `name=!<search>@TURN_FOR,HOLD#a+b` : with `!` the
@@ -282,11 +294,12 @@ import { HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, stanceRoom } from '../../..
 import { WOBBLE, wobbleOff } from '../../../../src/physics/wobbleKnobs';
 import type { BoardBody } from '../../../../src/physics/BoardBody';
 import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
+import { PlaneWater } from '../../../../src/physics/PlaneWater';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
 import { wettedShare } from '../../../../src/physics/hullForces';
-import { deckHeight } from '../../../../src/physics/riderPosture';
+import { RIDER_PARTS, deckHeight } from '../../../../src/physics/riderPosture';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../../../../src/physics/waveFrame';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../../../../src/wave/SurfZoneRunner';
@@ -984,6 +997,217 @@ function speedRow(session: RideSession, water: SurfWater, phys: Any, frame: Wave
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// 3.9i: the prone rows (`PRONE=on`), read only. Off, nothing below is installed and every row is 3.9g's.
+// ---------------------------------------------------------------------------------------------------------------
+const PRONE = process.env.PRONE === 'on';
+/**
+ * Per rider, sums over the step's substeps (reset in `beginStep`), N·m·s on the pitch ledger's axis about the board's
+ * centre of mass (`BoardBody.pitchOf`, nose up +), booked beside the game's own lines and never through them:
+ *  - `g` the rider's weight, arm × m g (arm = the rider's centre of mass from the board's, as the solve takes it);
+ *  - `wb`, `wh` the water on the body's seven parts and on the two hands (the paddle): Σ (p − c) × F at each part's own
+ *    point p, c the board's centre of mass (= the rider's arm × F plus the body's own water moment, as `couple` adds both);
+ *  - `x` the rider's other external forces (assist, carry, lean-out, drive), arm × F;
+ *  - `inr` the rider's own inertia carried by the board, −(arm × m Δv + I Δω) over the substep (`finish`);
+ *  - the hands' and the body's water forces (N·s, world) and the hands' |F|-weighted point (world, m·N·s).
+ * Their sum is the board-alone ledger's `rider` residual when the coupling is exact; the row reports the difference.
+ */
+interface ProneSums { g: number; wb: number; wh: number; x: number; inr: number; hF: Vector3; bF: Vector3; hP: Vector3; hW: number; apart: number }
+const proneSums = new Map<AttachedRider, ProneSums>();
+const proneBoards = new Map<AttachedRider, Any>();
+const pq = new Vector3();
+const pr2 = new Vector3();
+function proneCross(ax: number, ay: number, az: number, fx: number, fy: number, fz: number, board: Any): number {
+  return board.pitchOf(ay * fz - az * fy, az * fx - ax * fz, ax * fy - ay * fx);
+}
+if (PRONE) {
+  const AR = AttachedRider.prototype as Any;
+  const beginStep = AR.beginStep;
+  AR.beginStep = function (this: Any, ...a: unknown[]): unknown {
+    proneSums.set(this, { g: 0, wb: 0, wh: 0, x: 0, inr: 0, hF: new Vector3(), bF: new Vector3(), hP: new Vector3(), hW: 0, apart: 0 });
+    return beginStep.apply(this, a);
+  };
+  const prepare = AR.prepare;
+  AR.prepare = function (this: Any, h: number, board: Any, water: unknown): unknown {
+    proneBoards.set(this, board);
+    const out = prepare.call(this, h, board, water);
+    const s = proneSums.get(this);
+    if (s && !this.upright) {
+      const a = this.arm as Vector3;
+      const g = this.gravity as Vector3;
+      s.g += h * proneCross(a.x, a.y, a.z, g.x, g.y, g.z, board);
+      const e = this.external as Vector3;
+      const w = this.waterForce as Vector3;
+      s.x += h * proneCross(a.x, a.y, a.z, e.x - g.x - w.x, e.y - g.y - w.y, e.z - g.z - w.z, board);
+    }
+    return out;
+  };
+  const wetForce = AR.wetForce;
+  AR.wetForce = function (this: Any, slot: number, sample: unknown, wet: number, volume: number, dragArea: number, h: number, ...rest: unknown[]): unknown {
+    const out = wetForce.call(this, slot, sample, wet, volume, dragArea, h, ...rest);
+    const s = proneSums.get(this);
+    const board = proneBoards.get(this);
+    if (s && board && !this.upright) {
+      const f = this.partForce as Vector3;
+      const p = this.partWorld as Vector3;
+      // The board's centre of mass as the solve took it this substep: the rider's position less its arm.
+      const c = pq.copy(this.position).sub(this.arm);
+      const m = h * proneCross(p.x - c.x, p.y - c.y, p.z - c.z, f.x, f.y, f.z, board);
+      if (slot >= RIDER_PARTS.length) {
+        s.wh += m;
+        s.hF.addScaledVector(f, h);
+        const n = f.length() * h;
+        s.hP.addScaledVector(p, n);
+        s.hW += n;
+      } else {
+        s.wb += m;
+        s.bF.addScaledVector(f, h);
+      }
+    }
+    return out;
+  };
+  const finishP = AR.finish;
+  AR.finish = function (this: Any, h: number, board: Any): unknown {
+    const s = proneSums.get(this);
+    const prone = s !== undefined && !this.upright;
+    const v0 = prone ? pr2.copy(this.velocity) : undefined;
+    const w0 = prone ? [this.angularVelocity.x, this.angularVelocity.y, this.angularVelocity.z] : undefined;
+    const out = finishP.call(this, h, board);
+    if (prone && v0 && w0 && s) {
+      const m = this.mass as number;
+      const a = this.arm as Vector3;
+      const dv = v0.subVectors(this.velocity, v0).multiplyScalar(m);
+      const I = this.worldInertia as number[];
+      const dx = this.angularVelocity.x - w0[0];
+      const dy = this.angularVelocity.y - w0[1];
+      const dz = this.angularVelocity.z - w0[2];
+      s.inr -= proneCross(a.x, a.y, a.z, dv.x, dv.y, dv.z, board)
+        + board.pitchOf(I[0] * dx + I[1] * dy + I[2] * dz, I[3] * dx + I[4] * dy + I[5] * dz, I[6] * dx + I[7] * dy + I[8] * dz);
+      if (!this.feasible) s.apart += 1;
+    }
+    return out;
+  };
+}
+const qSample = createWaterSample();
+const qLocal = new Vector3();
+const qWorld = new Vector3();
+/** The surface's fall toward the nose along the board's level heading at a board-frame station z (deg), and the bottom's height over the surface there (m). */
+function proneStation(board: Any, water: SurfWater, z: number, fx: number, fz: number): [number | null, number | null] {
+  const shape = board.shape;
+  const s = Math.min(1, Math.max(0, z / shape.length + 0.5));
+  const p = board.toWorld(qLocal.set(0, shape.curves.rocker(s), z), qWorld);
+  const smp = water.sampleAt(p.x, p.y, p.z, qSample);
+  if (!smp.wet || smp.outsideDomain) return [null, null];
+  return [r(Math.atan(-(smp.slopeX * fx + smp.slopeZ * fz)) * DEG, 3), r(p.y - smp.surfaceY, 4)];
+}
+/**
+ * 3.9i's read-only `q` row, prone (and through the pop-up to the first standing frame): the board's pitch and the face
+ * under it, the flow, the hull's loads and centres, the rider's place, the paddle, and the pitch moments by source.
+ */
+function proneRow(session: RideSession, water: SurfWater, phys: Any | undefined, frame: WaveFrame | undefined): Record<string, unknown> {
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  const shape = board.shape;
+  const L = shape.length as number;
+  const p = board.position as Vector3;
+  const v = board.velocity as Vector3;
+  const smp = water.sampleAt(p.x, p.y, p.z, sSample);
+  const out = smp.outsideDomain;
+  const w = out ? [0, 0, 0] : [smp.flowX, smp.flowY, smp.flowZ];
+  const ub = phys ? meanCurrent(phys, p.x, p.z) ?? [0, 0] : [0, 0];
+  const fwd = sAxis.set(0, 0, 1).applyQuaternion(board.orientation);
+  const pit = Math.asin(Math.max(-1, Math.min(1, fwd.y))) * DEG;
+  const hl = Math.hypot(fwd.x, fwd.z) || 1;
+  const fx = fwd.x / hl;
+  const fz = fwd.z / hl;
+  const fwdV = [fwd.x, fwd.y, fwd.z];
+  const left = qb.set(1, 0, 0).applyQuaternion(board.orientation);
+  const rol = Math.asin(Math.max(-1, Math.min(1, left.y))) * DEG;
+  const upV = qa.set(0, 1, 0).applyQuaternion(board.orientation);
+  const [sN, cN] = proneStation(board, water, L / 2 - 0.02, fx, fz);
+  const [sF, cF] = proneStation(board, water, L / 4, fx, fz);
+  const [sM, cM] = proneStation(board, water, 0, fx, fz);
+  const [sA, cA] = proneStation(board, water, -L / 4, fx, fz);
+  const [sT, cT] = proneStation(board, water, -L / 2 + 0.02, fx, fz);
+  const F = board.forces;
+  const along = (f: Vector3, a: number[]) => f.x * a[0] + f.y * a[1] + f.z * a[2];
+  const upA = [upV.x, upV.y, upV.z];
+  const c = board.pitchCentres;
+  const q = board.pitch;
+  const s = proneSums.get(session.rider as AttachedRider);
+  const tail = -L / 2;
+  const n = (x: number, d: number) => (Number.isFinite(x) ? r(x, d) : null);
+  const mb = board.mass as number;
+  const mr = rd.mass as number;
+  const xrAlong = board.alongOf(rd.position) as number;
+  const xcAlong = board.alongOf(board.centerOfMass) as number;
+  const inv = 1 / STEP;
+  const row: Record<string, unknown> = {
+    ph: session.phase, at: rd.attached ? 1 : 0, spr: r(rd.paddleSprintShare, 3),
+    pit: r(pit, 3), rol: r(rol, 3), wp: r(board.pitchOf(board.angularVelocity.x, board.angularVelocity.y, board.angularVelocity.z) * DEG, 3), atk: n(c.attack, 3),
+    sN, sF, sM, sA, sT, cN, cF, cM, cA, cT, sy: r(smp.surfaceY - p.y, 4),
+    vG: r(Math.hypot(v.x, v.z), 4), vW: r(Math.hypot(v.x - w[0], v.z - w[2]), 4), vH: r((v.x - w[0]) * fx + (v.z - w[2]) * fz, 4), vy: r(v.y, 4),
+    w: [r(w[0], 4), r(w[1], 4), r(w[2], 4)], ub: [r(ub[0], 4), r(ub[1], 4)], sl: [r(smp.slopeX, 5), r(smp.slopeZ, 5)], rg: out ? 'out' : smp.regime, brk: r(smp.breaking, 3),
+    ...(twinWater && phys ? { w0y: out ? 0 : r(twinFlowY(phys, p), 4) } : {}),
+    Fp: v3(F.pressure), Fb: v3(F.buoyancy), Ffr: v3(F.friction), Ffin: v3(F.fins), Fam: v3(F.addedMass),
+    pF: r(along(F.pressure, fwdV), 2), pU: r(along(F.pressure, upA), 2), bU: r(along(F.buoyancy, upA), 2), frF: r(along(F.friction, fwdV), 2),
+    L: r(c.lift, 1), Lz: n(c.liftAt, 4), B: r(c.buoy, 1), Bz: n(c.buoyAt, 4), A: r(c.wetArea, 4), Lw: r(c.wetLength, 4), wA: n(c.wetAft, 4), wF: n(c.wetFore, 4),
+    xr: r(xrAlong - tail, 4), hr: r(board.heightOf(rd.position) - deckHeight(shape, xrAlong), 4), xc: r(xcAlong - tail, 4),
+    xk: r((mb * xcAlong + mr * xrAlong) / (mb + mr) - tail, 4), mb: r(mb, 3), mr: r(mr, 3),
+    mB: r(q.buoyancy, 2), mP: r(q.pressure, 2), mAm: r(q.addedMass, 2), mRad: r(q.radiation, 2), mFr: r(q.friction, 2), mBed: r(q.bed, 2),
+    mFin: r(q.fins, 2), mRl: r(q.rails, 2), mFro: r(q.froth, 2), mSuc: r(q.suction, 2), mGy: r(q.gyro, 3), mTot: r(q.total, 3), mRid: r(q.rider, 2),
+  };
+  if (s) {
+    const sum = (s.g + s.wb + s.wh + s.x + s.inr) * inv;
+    const hF = qWorld.copy(s.hF).multiplyScalar(inv);
+    Object.assign(row, {
+      rG: r(s.g * inv, 2), rWb: r(s.wb * inv, 2), rWh: r(s.wh * inv, 2), rX: r(s.x * inv, 2), rIn: r(s.inr * inv, 2), rCl: r(q.rider - sum, 3), ap: s.apart,
+      hF: v3(hF), hFf: r(along(hF, fwdV), 2), bWF: v3(qLocal.copy(s.bF).multiplyScalar(inv)),
+    });
+    if (s.hW > 0) {
+      const hp = qLocal.copy(s.hP).multiplyScalar(1 / s.hW);
+      const hz = board.alongOf(hp) as number;
+      Object.assign(row, { hz: r(hz - tail, 4), hy: r(board.heightOf(hp) - (shape.curves.rocker(Math.min(1, Math.max(0, hz / L + 0.5))) as number), 4) });
+    }
+  }
+  if (frame) {
+    Object.assign(row, {
+      fv: frame.valid ? 1 : 0, aoc: r(frame.aheadOfCrest, 3), ff: r(frame.faceFraction, 4), fh: r(frame.faceHeight, 3), cs: r(frame.crestSpeed, 3),
+      vSh: r(frame.speedShoreward, 3), vAl: r(frame.speedAlongCrest, 3), dX: r(frame.directionX, 4), dZ: r(frame.directionZ, 4),
+    });
+  }
+  return row;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9i: MODE=flat, the prone board on still water (PlaneWater, 20 m deep), his address's rider: lying still, then the
+// cruising paddle, then the sprint. A `q` row every 6th frame. Read only; the game's own `RideSession`.
+// ---------------------------------------------------------------------------------------------------------------
+function flatMode(): void {
+  if (!PRONE) throw new Error('MODE=flat needs PRONE=on');
+  const search = `${OWNER}${EXTRA}`;
+  (globalThis as { location?: { search: string } }).location = { search };
+  const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const config = { ...surfZoneConfigFor(settings, 1, true), compute: 'cpu' } as Record<string, unknown>;
+  const opts: Record<string, unknown> = {};
+  for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
+  const LIE = Number(process.env.FLAT_LIE ?? 8);
+  const CRUISE = Number(process.env.FLAT_CRUISE ?? 12);
+  const SPRINT_S = Number(process.env.FLAT_SPRINT ?? 6);
+  const water = new PlaneWater({ depth: 20 });
+  const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+  session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
+  emit({ kind: 'control', mode: 'flat', search, riderOptions: opts, lie: LIE, cruise: CRUISE, sprint: SPRINT_S, boardLength: (session.board as Any).shape.length });
+  const total = Math.round((LIE + CRUISE + SPRINT_S) / STEP);
+  for (let k = 0; k < total; k += 1) {
+    const t = (k + 1) * STEP;
+    const seg = t <= LIE ? 'lie' : t <= LIE + CRUISE ? 'cruise' : 'sprint';
+    session.step(STEP, water, { paddle: seg !== 'lie', sprint: seg === 'sprint', popUp: false, steer: 0 });
+    if ((k + 1) % 6 === 0) emit({ kind: 'q', seg, t: r(t), ...proneRow(session, water, undefined, undefined) });
+  }
+  emit({ kind: 'done' });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // MODE=organic: 3.5z's organic drive (`take-off-stall.ts` `organicMode`), its instruments dropped.
 // ---------------------------------------------------------------------------------------------------------------
 const RIDER_KEYS = [
@@ -1072,7 +1296,7 @@ function organicMode(): void {
   }
   interface Rider {
     v: Variant; script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
-    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean; sDone?: boolean;
+    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean; sDone?: boolean; qDone?: boolean;
   }
   interface Trial { placed: number; riders: Rider[]; index: number }
   const trials: Trial[] = [];
@@ -1173,6 +1397,15 @@ function organicMode(): void {
       if (rRow) emit({ kind: 'r', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...rRow });
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
+    // 3.9i: the prone row (PRONE=on), from the placing at every 6th frame, every frame once the sprint, the window or the
+    // pop has come, to the first standing frame (or the rider's first frame off).
+    if (PRONE && !rider.script.twin && !rider.qDone) {
+      const dense = rider.sprinting || rider.todayAt !== undefined || rider.popAt !== undefined;
+      if (dense || Math.round(t / STEP) % 6 === 0) {
+        emit({ kind: 'q', script: rider.script.name, wave: trial.index, t: r(t), dn: dense ? 1 : 0, sp: rider.sprinting ? 1 : 0, win: today ? 1 : 0, cue: cue ? 1 : 0, pop: pop ? 1 : 0, ...proneRow(session, water, physical, frame) });
+      }
+      if (rider.standAt !== undefined || !attached) rider.qDone = true;
+    }
     // 3.9a (3): the speed row, from the frame the cue shows to the ride's end (its first frame off included).
     if (SPEED && !rider.script.twin && rider.cueAt !== undefined && !rider.sDone) {
       emit({ kind: 's', script: rider.script.name, wave: trial.index, ...speedRow(session, water, physical, frame, t, rider.standAt, input as unknown as Record<string, unknown>) });
@@ -1236,4 +1469,5 @@ function organicMode(): void {
 void Vector3;
 if (MODE === 'tw') testWaveMode();
 else if (MODE === 'organic') organicMode();
+else if (MODE === 'flat') flatMode();
 else throw new Error(`unknown MODE ${MODE}`);
