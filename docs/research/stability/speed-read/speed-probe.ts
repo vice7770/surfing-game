@@ -1182,8 +1182,41 @@ function proneRow(session: RideSession, water: SurfWater, phys: Any | undefined,
 // 3.9i: MODE=flat, the prone board on still water (PlaneWater, 20 m deep), his address's rider: lying still, then the
 // cruising paddle, then the sprint. A `q` row every 6th frame. Read only; the game's own `RideSession`.
 // ---------------------------------------------------------------------------------------------------------------
+/**
+ * 3.9i amendment A1 (REGISTRATION.md §6), `MODE=flat` only: `FLAT_SHIFT=x` (m, default 0, never written at 0) moves the
+ * steady prone body x along the board toward the nose, every part's z by x and its height by the deck's own rise there, and
+ * its centre of mass with it, after `updatePosture` and only while lying still in the prone posture (not climbing, ducking
+ * or in a transition). A probe-only what-if on still water, to size the prone place: it writes the rider's posture, so it is
+ * a diagnostic, never a design, and it is never run on the Canyon.
+ */
+function installFlatShift(x: number): void {
+  const AR = AttachedRider.prototype as Any;
+  const updatePosture = AR.updatePosture;
+  AR.updatePosture = function (this: Any, ...a: unknown[]): unknown {
+    const out = updatePosture.apply(this, a);
+    if (this.phase === 'prone' && !this.climbing && !(this.phaseDuration > 0) && this.duck.press === 0 && this.duck.knee === 0) {
+      const parts = this.parts as Float64Array;
+      const masses = this.partMasses as ArrayLike<number>;
+      let m = 0;
+      let dy = 0;
+      for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+        const z = parts[i * 3 + 2];
+        const rise = deckHeight(this.shape, z + x) - deckHeight(this.shape, z);
+        parts[i * 3 + 1] += rise;
+        parts[i * 3 + 2] = z + x;
+        m += masses[i];
+        dy += masses[i] * rise;
+      }
+      this.localCenter.z += x;
+      this.localCenter.y += dy / m;
+    }
+    return out;
+  };
+}
 function flatMode(): void {
   if (!PRONE) throw new Error('MODE=flat needs PRONE=on');
+  const SHIFT = Number(process.env.FLAT_SHIFT ?? 0);
+  if (SHIFT !== 0) installFlatShift(SHIFT);
   const search = `${OWNER}${EXTRA}`;
   (globalThis as { location?: { search: string } }).location = { search };
   const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
@@ -1196,7 +1229,7 @@ function flatMode(): void {
   const water = new PlaneWater({ depth: 20 });
   const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
   session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
-  emit({ kind: 'control', mode: 'flat', search, riderOptions: opts, lie: LIE, cruise: CRUISE, sprint: SPRINT_S, boardLength: (session.board as Any).shape.length });
+  emit({ kind: 'control', mode: 'flat', search, riderOptions: opts, shift: SHIFT, lie: LIE, cruise: CRUISE, sprint: SPRINT_S, boardLength: (session.board as Any).shape.length });
   const total = Math.round((LIE + CRUISE + SPRINT_S) / STEP);
   for (let k = 0; k < total; k += 1) {
     const t = (k + 1) * STEP;

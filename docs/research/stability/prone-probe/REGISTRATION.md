@@ -102,3 +102,18 @@ Predictions, mine, before the registered rows:
 nose 13–17 cm over the water, `rWh` +40–46 N·m while a hand pulls; sprinting: nose 17–20 cm), and a 3-period m8 K seed 2 run,
 of which I read only the `sx` rows (3 windows, no cue). P5 and H6 follow from the flat smoke. Read 3 is therefore a repeat of a
 seen measurement from the committed build, not a prediction.
+
+## 6. Amendment A1 (15:22 UTC, after the registered queue started at 15:19 and before any of its rows was read)
+
+**Why.** Read 4 asks for the fix's size. If the cause is the prone body's place, its size is how far the body must lie further
+forward. A moment's arithmetic needs the board's pitch stiffness, which the rows do not give directly. A what-if on still water
+measures it.
+
+**What.** `MODE=flat` with `FLAT_SHIFT=x` (m): after `updatePosture`, while lying still in the prone posture, every body part
+moves x along the board toward the nose (its height by the deck's rise there) and the body's centre of mass with it. A probe-only
+diagnostic that writes the rider's posture; never a design, and never run on the Canyon. Built to its own bundle
+(`<scratch>/39i/bin-a1/`), so the registered queue's bundle is not touched.
+
+**Runs.** x = 0, 0.05, 0.10, 0.15, 0.20 m, on his address (braced and dry). **Read A1:** the nose's clearance `cN` and the pitch
+lying, cruising and sprinting, against x; the x at which cruising gives 2–3 cm (and 2–5 cm), and the pitch change per 10 cm.
+**Prediction** (p 0.5): cruising, each 10 cm forward lowers the pitch by 2–4° and the nose by 5–8 cm; 2–3 cm needs 15–25 cm.
