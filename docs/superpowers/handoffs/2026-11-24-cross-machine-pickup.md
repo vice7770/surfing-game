@@ -5,6 +5,35 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-08, about 22:29 UTC (the wave track): W1 built and checked. `kennedy` passes every wave bar; his ride is next.**
+  - **The round:** `claude/bar-break`, the builder's `e5c6d2e3` and my check `b847a5b3` (its README, "The coordinator's check").
+    - The switch `?barBreak=kennedy|vb` works on Canyon B only. It is off by default and pinned off online.
+  - **The bars [M]**, Medium, p50 over 3 seeds × 12 periods, for today / `vb` / `kennedy`:
+    - the face by the curl at onset (local): 18.4° / 20.8° / 25.2°, against a bar of at least 22°;
+    - the face held 0.5–2 s after onset (2 m chord): 15.6° / 19.9° / 19.5°, against a bar of 18–25°;
+    - the arm's white line per wave: 65 m / 32 m / 64 m, against a bar of at least 80 % of today.
+    - Big gives the same order. `kennedy` passes every bar there too; `vb` misses only the local face at onset (21.0°).
+  - **The verdict:**
+    - `kennedy` passes every wave bar at both sizes.
+    - `vb` holds the face flattest, but at Medium it breaks the white water into patches. He named that failure as his top bar on
+      2026-10-23.
+    - This reverses the advisor's lead, which was `vb`.
+  - **Still open:**
+    - The peel (33–42° at Medium) asks about 27–30 km/h over the ground.
+    - The faces give 22–29 km/h 0.5–2 s behind the curl. Beside the curl, `kennedy`'s face gives about 26–32 km/h [I].
+    - The bot line used main's rider, which falls, so it decides nothing.
+    - Where the break starts under `kennedy` was not measured.
+  - **Rule 1 [M, mine]:**
+    - The bytes are identical with the switch off: Canyon B `2dac7870…` and Canyon C `95ca223f…`, and Canyon C ignores the
+      switch. Switched on, it changes Canyon B's water.
+    - `tsc` is clean. The touched files' tests pass on the head (7 files, 325 tests). The builder saw all five suite parts pass.
+  - **For his ride:** a local play build, not pushed.
+    - It is `claude/flow-fix` `b56de8e8` (the surfer session's answer) with W1's code commit `8435efd7` applied.
+    - Two conflicts were resolved, in `main.ts` and the test imports. `tsc` is clean.
+    - It sits in a scratch worktree, `wt-wave-ride`, with the launch entry `breakline-wave-ride-5193`. It is not started.
+    - His address is the surfer session's, plus `&barBreak=kennedy` or `&barBreak=vb`.
+  - **His, next:** ride the new wave. Then he chooses which rule becomes the base, and whether to merge it into main (off by
+    default).
 - **Status, 2026-12-08, about 17:11 UTC (the wave track): his two calls; round W1 running.**
   - **The advisor's consult** (`docs/research/water-physics/notes/wave-face-rule15/answer.md`, `eff051fc`, with the coordinator's check
     of the code lines and its consult-log row):
