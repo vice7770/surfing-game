@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-08, about 15:07 UTC (the wave track): the wave side started after the reset.**
+  - **The weekly limit reset** (0 % at 15:05 UTC; next reset 15 December). His 99 % stop holds.
+  - **His words:** "continue with work". Per his 12-06 "Once the wave is built", the wave side comes first.
+  - **The coordinator's check** of the advisor's answer (`docs/research/water-physics/notes/surfer-39g-catch/answer.md`): read in
+    full; its ranking holds. The face by the curl is the cause (a bore's 13-17 deg where the pocket should be steep); the water mass is not.
+  - **Running:** the water-physics advisor (opus, high; a read-only design consult). It covers:
+    - why the face clamps, with code lines;
+    - routes to a steep face by the curl inside rules 2 and 11: the solver itself, a case-driven face like the Thrown lip's hybrid,
+      and the near-surface flow check;
+    - prior attempts;
+    - a first round behind a switch, with bars, for Canyon B Medium (his 1.5 m wave, Hs 1.4 m, Tp 11 s).
+  - **Next:** a short planning round with him on the advisor's options. Nothing is built without his word.
+  - **The surfer track:** the prone probe (3.9i) may run alongside (at most 4 processes). Movement rounds wait for the new wave.
 - **Status, 2026-12-04, about 19:26 UTC (both tracks): his direction - after the reset, the wave side first; movement waits.**
   - **His words** (shortly before 19:26 UTC): "we are close to the limit, but once it refreshs the objective is too understand what
     is needed from the wave side, without it is not worth it to keep giving feedback on the movement for now".
