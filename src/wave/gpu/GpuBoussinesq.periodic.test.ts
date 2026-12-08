@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
-import { BoussinesqSolver } from '../BoussinesqSolver';
+import { BoussinesqSolver, type KennedyOptions } from '../BoussinesqSolver';
 import { uniformEdges, type AlongShoreBoundary } from '../ShallowWaterSolver';
 import { SurfZoneSimulation } from '../SurfZoneSimulation';
 import { FIELD, boussinesqWgsl } from './boussinesqWgsl';
@@ -20,9 +20,9 @@ import { emulatedGpu, readbackFields, stepKernels } from './wgslTestSupport';
 const names = Object.fromEntries(Object.entries(FIELD).map(([name, index]) => [index, name]));
 
 /** A breaking swell's hump on a beach with an along-shore bar, `xBoundary` edges, its jets' plunge zone held. */
-function breakingSea(xBoundary: AlongShoreBoundary): BoussinesqSolver {
+function breakingSea(xBoundary: AlongShoreBoundary, breaking: KennedyOptions = { onset: 0.4, diagonalJoin: 0.5 }): BoussinesqSolver {
   const grid = { nx: 40, xMin: 0, dx: 1, zEdges: uniformEdges(-60, 0, 60), xBoundary };
-  const solver = new BoussinesqSolver(grid, (x, z) => Math.max(0.3, 2 + 0.04 * z + 0.3 * Math.sin(x / 6)), { breaking: { onset: 0.4, diagonalJoin: 0.5 } });
+  const solver = new BoussinesqSolver(grid, (x, z) => Math.max(0.3, 2 + 0.04 * z + 0.3 * Math.sin(x / 6)), { breaking });
   for (let iz = 0; iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) {
     const i = iz * solver.nx + ix;
     const bump = 1.1 * Math.exp(-(((solver.zCenters[iz] + 40) / 4) ** 2)) * (1 + 0.3 * Math.sin((2 * Math.PI * ix) / 40));
@@ -115,6 +115,40 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     expect(drift.periodic).toBeLessThan(1e-4);
     expect(drift.periodic).toBeLessThan(10 * Math.max(drift.open, 1e-6));
   }, 120_000);
+
+  // canyon-bar-break W1 (2026-12-08): a per-cell end (`KennedyOptions.endAt`, Vincent & Briggs' 0.35 on Canyon B's bars under
+  // `?barBreak=vb`) beside the per-cell onset: the shader steps it as the CPU does, to rounding in doubles and within the
+  // device tier's drift in 32-bit fields.
+  it('steps a per-cell breaking end on the device as the CPU does', async () => {
+    const breaking: KennedyOptions = { onset: 0.65, diagonalJoin: 0.5, onsetAt: (x) => (x < 20 ? 0.65 : 0.45), endAt: (x) => (x < 20 ? 0.15 : 0.35) };
+    const solver = breakingSea('open', breaking);
+    expect(solver.deviceLayout().breaking?.endField).toBeDefined();
+    let breakingCells = 0;
+    for (let i = 0; i < solver.h.length; i += 1) if (solver.breakingStrength[i] > 0) breakingCells += 1;
+    expect(breakingCells).toBeGreaterThan(50);
+    for (let trial = 0; trial < 3; trial += 1) {
+      const dt = 0.5 * solver.maxStableStep();
+      const device = stepKernels(solver, dt);
+      solver.step(dt);
+      for (const [field, gap] of Object.entries(gaps(device, solver))) expect(gap, field).toBeLessThan(1e-12);
+    }
+    // The field matters: the same sea with the end at 0.15 everywhere steps differently.
+    const flat = breakingSea('open', { ...breaking, endAt: undefined });
+    const cpu = breakingSea('open', breaking);
+    let apart = 0;
+    for (let i = 0; i < flat.h.length; i += 1) apart = Math.max(apart, Math.abs(flat.h[i] - cpu.h[i]));
+    expect(apart).toBeGreaterThan(1e-6);
+    const mirrored = breakingSea('open', breaking);
+    const device = await GpuBoussinesq.create(mirrored, emulatedGpu());
+    if (!device) throw new Error('refused');
+    for (let frame = 0; frame < 60; frame += 1) {
+      cpu.step(1 / 60);
+      await device.step(1 / 60);
+    }
+    let worst = 0;
+    for (let i = 0; i < cpu.h.length; i += 1) worst = Math.max(worst, Math.abs(mirrored.h[i] - cpu.h[i]));
+    expect(worst).toBeLessThan(1e-4);
+  }, 300_000);
 
   it('accepts periodic seas, but not a row too short for two distinct ends', () => {
     const grid = { xMin: 0, dx: 1, zEdges: uniformEdges(-8, 0, 8), xBoundary: 'periodic' as const };

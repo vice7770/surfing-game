@@ -1076,6 +1076,44 @@ describe('SurfZoneSimulation', () => {
     expect(join({ spot: 'beach', canyonAgeJoin: 0.5 })).toBe(0);
   });
 
+  // canyon-bar-break W1 (2026-12-08, the `?barBreak=vb|kennedy` dev switch, off by default): Canyon B's bars on a published
+  // breaking rule. 'vb': the bars' onset 0.45 and a per-cell end, 0.35 on the bars easing to the spot's 0.15; 'kennedy': the
+  // spot's 0.65 on the bars too, so no onset field and no end field. Version C, the default, and other spots ignore it.
+  it('puts Canyon B\'s bars on Vincent & Briggs\' or Kennedy\'s rule with `barBreak`, and leaves every other layout as it is', () => {
+    const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, tide: 0, componentCount: 4, alongShore: 320, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
+    const layout = (config: Partial<SurfZoneConfig>) => (new SurfZoneSimulation({ ...tiny, spot: 'canyon', ...config } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout();
+    const today = layout({ canyonBed: 'b' });
+    const vb = layout({ canyonBed: 'b', barBreak: 'vb' });
+    const kennedy = layout({ canyonBed: 'b', barBreak: 'kennedy' });
+    expect(today.breaking?.endField).toBeUndefined();
+    expect(kennedy.breaking?.onsetFactor).toBeUndefined();
+    expect(kennedy.breaking?.endField).toBeUndefined();
+    const todayFactor = today.breaking!.onsetFactor!;
+    const vbFactor = vb.breaking!.onsetFactor!;
+    const ends = vb.breaking!.endField!;
+    let bars = 0;
+    for (let i = 0; i < ends.length; i += 1) {
+      // Where today's onset is the bars' 0.40, V&B's is 0.45 and its end 0.35; where it is the spot's, both are the spot's.
+      const share = (todayFactor[i] * 0.65 - 0.65) / (0.4 - 0.65);
+      expect(vbFactor[i] * 0.65).toBeCloseTo(0.65 + (0.45 - 0.65) * share, 12);
+      expect(ends[i]).toBeCloseTo(0.15 + (0.35 - 0.15) * share, 12);
+      if (share === 1) bars += 1;
+    }
+    expect(bars).toBeGreaterThan(100);
+    expect(Math.min(...ends)).toBe(0.15);
+    expect(Math.max(...ends)).toBeCloseTo(0.35, 12);
+    // The join, the reef's gate in the bowl and rule A on the bars, is untouched.
+    expect(Array.from(vb.breaking!.joinField!)).toEqual(Array.from(today.breaking!.joinField!));
+    // Version C (the default), and the reef's spot, ignore it.
+    for (const config of [{ barBreak: 'vb' as const }, { canyonBed: 'old' as const, barBreak: 'vb' as const }]) {
+      const ignored = layout(config);
+      const plain = layout({ ...config, barBreak: undefined });
+      expect(ignored.breaking?.endField).toBeUndefined();
+      expect(Array.from(ignored.breaking!.onsetFactor!)).toEqual(Array.from(plain.breaking!.onsetFactor!));
+    }
+    expect((new SurfZoneSimulation({ ...tiny, spot: 'reef', barBreak: 'vb' } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout().breaking?.endField).toBeUndefined();
+  });
+
   // canyon-c (2026-11-04): with its bank's edge ramp halved (`?canyonRamp=half`, the advisor's option (b)) the sets break on
   // the face at the start, 23 m seaward of its 1.68 m edge at Medium's median: their own take-off fit (the frame probe's
   // take-off column) and the bank's offsets, each start seaward of where one wave in ten first broke there. The full ramp's

@@ -17,6 +17,8 @@ export interface BreakingOptions {
   onsetAt?: (x: number, z: number) => number;
   /** The diagonal join where it varies (`KennedyOptions.joinAt`), on the stage 1 indicator; absent, `diagonalJoin` everywhere. */
   joinAt?: (x: number, z: number) => number;
+  /** The end where it varies (`KennedyOptions.endAt`), on the stage 1 indicator; absent, `end` everywhere. */
+  endAt?: (x: number, z: number) => number;
 }
 
 const MIN_DEPTH = 0.05;
@@ -63,6 +65,9 @@ export class BreakingModel {
   /** Each cell's diagonal join (`BreakingOptions.joinAt`), and the window's first column centre it was taken at. */
   private joins?: Float64Array;
   private joinsAt = Number.NaN;
+  /** Each cell's end (`BreakingOptions.endAt`), and the window's first column centre it was taken at. */
+  private ends?: Float64Array;
+  private endsAt = Number.NaN;
 
   /**
    * On the stage 2 solver breaking is part of the step (Kennedy eddy
@@ -122,6 +127,13 @@ export class BreakingModel {
       this.joinsAt = this.solver.xCenters[0];
     }
     const joins = joinAt ? this.joins : undefined;
+    const endAt = this.options.endAt;
+    if (endAt && this.endsAt !== this.solver.xCenters[0]) {
+      const ends = (this.ends ??= new Float64Array(nx * nz));
+      for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) ends[iz * nx + ix] = endAt(this.solver.xCenters[ix], zCenters[iz]);
+      this.endsAt = this.solver.xCenters[0];
+    }
+    const ends = endAt ? this.ends : undefined;
     for (let iz = 0; iz < nz; iz += 1) {
       for (let ix = 0; ix < nx; ix += 1) {
         const i = iz * nx + ix;
@@ -151,7 +163,8 @@ export class BreakingModel {
         const inherited = inheritedAge(i, ix, iz, nx, nz, slopeX, slopeZ, this.strength, this.age, diagonals);
         const ramp = Math.min(1, inherited / (transition * Math.sqrt(depth / GRAVITY)));
         const onsetHere = onsets ? onsets[i] * this.onsetScale : onset;
-        const threshold = Math.sqrt(GRAVITY * depth) * (onsetHere + (end - onsetHere) * ramp);
+        const endHere = ends ? ends[i] : end;
+        const threshold = Math.sqrt(GRAVITY * depth) * (onsetHere + (endHere - onsetHere) * ramp);
         let breaking = Math.min(1, Math.max(0, rise / threshold - 1));
         const stillDepth = restLevel - bed[i];
         if (rise > 0 && stillDepth > 0.1 && interior) {
