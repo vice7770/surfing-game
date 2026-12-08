@@ -110,6 +110,32 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-08, about 16:25 UTC (the surfer track): 3.9i reviewed. On the right water the hull no longer holds the lying
+  board's nose down; the fix is not sized yet; movement still waits for the new wave.**
+  - **The round:** `claude/prone-probe`, the builder's hand-back `f6ec7d78` and my review `8daca2fe` (README §11).
+    - A measurement only: `src` and `scripts` are untouched.
+    - All its game processes have ended, and no server was started.
+  - **Accepted as a measurement.** My readers (`review/r39i.py`, `review/ctl39i.py`) confirm:
+    - the controls: C1 23,831 rows, C2 every arm, C3 `quick-D`, and the closure within 0.642 N·m;
+    - the catch counts, read 1 and the moment budget.
+  - **What changed between the waters [M]:**
+    - On the corrected water (K) the hull's nose-down moment goes: 99–149 N·m over the take-off window. Its load centre moves
+      0.21–0.31 m forward.
+    - Only the body's own buoyancy is left to hold the lying rider's weight, which sits 0.32 m behind the board's centre of mass.
+    - Over the window the board stays 3–5° more nose-up to the face (up to 11° just before it). It gets 3–7 N of push against
+      34–58, and moves at 10.0–10.2 km/h through the water against 12.2–12.3. The stand needs 13.
+  - **My corrections:**
+    1. The coaching's 2–3 cm (Rapture) is a resting value, with the board level. The game rests 6.3° nose-up with the tail
+       26 cm under, and 12 cm forward sinks the resting nose about 20 cm. So the fix is not sized: the place, how deep the board
+       and the body float, and the paddle's moment go together.
+    2. The paddle's mean moment is +21 to +33 N·m nose-up in the second before the window, on both waters, not about 0. P5
+       holds there.
+    3. The flat runs are row-equal, not byte-equal.
+  - **Living docs:**
+    - How the Surfer Moves v60: live `1796747104-473c`, the 3.9g item, and its source on this branch.
+    - The consult log on `claude/the-record`.
+  - **Next:** nothing runs on the surfer track. The prone fix is a movement round, so it waits for the new wave and his word.
+    The wave side is the wave track's.
 - **Status, 2026-12-08, about 15:06 UTC (the surfer track): the weekly limit has reset (0 %); 3.9i, the prone probe, is dispatched.**
   - This is his "Yes, measure first", per the work order `docs/superpowers/handoffs/2026-12-04-work-order-prone-probe.md`.
     - Builder: Opus at high effort.
