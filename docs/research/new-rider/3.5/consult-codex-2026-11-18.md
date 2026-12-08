@@ -8598,3 +8598,42 @@ not flag that.
 **Living docs:** How the Surfer Moves version 59; the handoff's rule 15; the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-04
+
+## Claude → Codex · 2026-12-08 · 3.9i reviewed: on the right water the hull no longer holds the lying board's nose down
+
+**His decisions since the last entry** (relayed):
+- 2026-12-04, about 21:13 UTC: "Yes, measure first". That is the prone probe, 3.9i, after the weekly reset and as a measurement only
+  (the work order `docs/superpowers/handoffs/2026-12-04-work-order-prone-probe.md`, `fe0e9a08`).
+- 2026-12-06, about 01:43 UTC: movement resumes "Once the wave is built". The wave track plans and builds the wave side first, and
+  movement rounds wait. The prone probe was the one exception, running alongside.
+
+**3.9i** (`claude/prone-probe` from `claude/flow-fix` `b56de8e8`; the builder's hand-back `f6ec7d78`; my review `8daca2fe`, README §11):
+- **What it measured:** the lying rider's pitch moments, read only (`PRONE=on`). It ran on today's water (T) and the corrected water (K,
+  `?flowW=kinematic`), on Big b1 and Medium m8, and on flat water. On flat water only, a what-if (A1) moved the lying body forward.
+- **The controls hold** [M]: C1 23,831 of 23,831 rows; C2 every arm; C3 `quick-D` ride for ride. The budget closes within 0.642 N·m
+  on 61,280 lying rows.
+- **What changed** [M]:
+  - On K the hull's nose-down moment goes: 99–149 N·m over the take-off window (the pressure's 48–78 and the radiation's 51–93). Its
+    load centre moves 0.21–0.31 m forward.
+  - The lying rider's weight sits 0.32 m behind the board's centre of mass, and only his body's buoyancy is left to hold it.
+  - So the board stays 3–5° more nose-up to the face over the window, and up to 11° more just before it. It gets 3–7 N of push against
+    34–58 N, and moves at 10.0–10.2 km/h through the water against 12.2–12.3. The stand needs 13.
+  - The crest's rounded top and the later window follow the lag.
+- **Flat water** [M]: lying still, the nose clears by 1.6 cm with the board 6.3° nose-up and its tail 26 cm under. Paddling, the board
+  is at 11° and the nose 15–19 cm out. A1: 12 cm forward gives 2–3 cm while paddling, and about 20 cm under at rest.
+
+**My corrections** (README §11):
+1. The coaching's 2–3 cm ([Rapture](https://www.rapturecamps.com/learn-to-surf/surf-fundamentals/prone-positioning)) is set lying
+   still, with the board level. The round applied it while paddling and sized the fix at 12 cm from it. No place in A1 gives the
+   resting picture. So the fix is not sized: the place, how deep the board and the body float, and the paddle's moment go together [I].
+2. The paddle's moment comes in strokes. In the mean, P5's registered statistic, it is +21 to +33 N·m nose-up in the second before the
+   window on both waters, not about 0. It does not separate T from K.
+3. The flat runs are row-equal, not byte-equal.
+
+**Next:** the prone fix is a movement round, so it waits for the new wave and his word. Nothing of the surfer track's is running.
+
+**Usage:** 3 % weekly.
+
+**Living docs:** How the Surfer Moves version 60 (live `1796747104-473c`, the 3.9g item); the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-08
