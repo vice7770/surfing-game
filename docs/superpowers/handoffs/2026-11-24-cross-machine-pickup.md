@@ -6,7 +6,7 @@
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
 - **Status, 2026-12-08, about 22:29 UTC (the wave track): W1 built and checked. `kennedy` passes every wave bar; his ride is next.**
-  - **The round:** `claude/bar-break`, the builder's `e5c6d2e3` and my check `b847a5b3` (its README, "The coordinator's check").
+  - **The round:** `claude/bar-break`, the builder's `e5c6d2e3` and my check `b847a5b3` (its README, "The coordinator's check"; two wordings corrected in `102558b9`).
     - The switch `?barBreak=kennedy|vb` works on Canyon B only. It is off by default and pinned off online.
   - **The bars [M]**, Medium, p50 over 3 seeds × 12 periods, for today / `vb` / `kennedy`:
     - the face by the curl at onset (local): 18.4° / 20.8° / 25.2°, against a bar of at least 22°;
@@ -15,8 +15,8 @@
     - Big gives the same order. `kennedy` passes every bar there too; `vb` misses only the local face at onset (21.0°).
   - **The verdict:**
     - `kennedy` passes every wave bar at both sizes.
-    - `vb` holds the face flattest, but at Medium it breaks the white water into patches. He named that failure as his top bar on
-      2026-10-23.
+    - `vb` keeps its face the steadiest after the break starts, but at Medium it breaks the white water into patches. He named
+      that failure as his top bar on 2026-10-23.
     - This reverses the advisor's lead, which was `vb`.
   - **Still open:**
     - The peel (33–42° at Medium) asks about 27–30 km/h over the ground.
