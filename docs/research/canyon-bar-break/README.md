@@ -226,10 +226,10 @@ Tags: [M] measured or run by me, [I] my inference.
 - **`kennedy` passes every wave bar the brief set, at Medium and at Big.** Those bars are the face at onset, the face held,
   stability, the white line, the take-off breaks and the floor. These are the builder's runs; my checks below agree with them.
   The held-speed bot line decides nothing for either rule, because main's rider falls.
-- **`vb` holds the face flattest, but it fails the white line at Medium** (32 m per wave, 49 % of today; per frame 23 m
-  against 59 m). On the stills its white water breaks into patches. That is the failure he named as his top bar on
-  2026-10-23: "the white break interrupts and the wave never fully breaks, making a long ride impossible" (the note on
-  `barJoin` in `Bathymetry.ts`).
+- **`vb` keeps its face the steadiest after the break starts (20.1° at 0.5 s, 19.5° at 2 s), but it fails the white line
+  at Medium** (32 m per wave, 49 % of today; per frame 23 m against 59 m). On the stills its white water breaks into
+  patches. That is the failure he named as his top bar on 2026-10-23: "the white break interrupts and the wave never
+  fully breaks, making a long ride impossible" (the note on `barJoin` in `Bathymetry.ts`).
 - **The measurement reverses the advisor's lead.** The consult recommended `vb` and warned that `kennedy` might bring back
   the 10-23 stalls and patches. The round found the opposite: `kennedy` keeps the arm's white line (64 m against 65 m per
   wave), and `vb` loses half of it.
@@ -284,9 +284,11 @@ Tags: [M] measured or run by me, [I] my inference.
   - So only `kennedy`'s face beside the curl meets the peel's ask, for k up to about 0.21.
   - 0.5–2 s behind the curl, every rule meets it only at the low-drag end.
   - This uses the hold's u and the 3.9f range of k. The rider's own ride decides.
-- **The stills** [M, by eye]: the contact sheet and the 46 s stills. Today shows one continuous band of white on the inner
-  bar. `vb` shows three patches with gaps. `kennedy` shows one band again, a little thinner. This matches the builder's
-  reading.
+- **The stills** [M, by eye]: the contact sheet (40, 43 and 46 s) and the 46 s stills.
+  - At 46 s today shows one continuous band of white on the inner bar, `vb` three patches with gaps, and `kennedy` one
+    band again, a little thinner. This matches the builder's reading.
+  - At 43 s both rules show a gap in the middle that today does not, where the steeper face has not broken yet [I]. Under
+    `kennedy` the gap has closed by 46 s; under `vb` it has not. The per-wave white line above is the measure.
 
 ### Still open
 
@@ -301,3 +303,7 @@ Tags: [M] measured or run by me, [I] my inference.
 - **The GPU parity** was emulated. A real WebGPU run happens when he plays on the GPU tier.
 - **Living docs:** How the Surfer Moves does not change, because the change is a switch and there is no surfer change. The
   cross-machine pickup on `claude/ride-everything` gets the W1 entry.
+
+*Corrected at about 22:31 UTC, 2026-12-08: `vb`'s hold was first called "the flattest", which reads as the least steep
+face. It meant the steadiest: `vb`'s held face changes least between 0.5 and 2 s, at both sizes. The 43 s row of the
+contact sheet is added to the stills.*
