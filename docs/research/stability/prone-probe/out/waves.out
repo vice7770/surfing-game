@@ -1,0 +1,79 @@
+b1 s1 w 1: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s1 w 2: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s1 w 3: T today 6.23 cue — pop — stand — | K today — cue — stand — 
+b1 s1 w 4: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s1 w 5: T today 5.30 cue 5.68 pop 5.68 stand 6.88 | K today 5.77 cue — stand — MATCH
+b1 s1 w 6: T today 7.23 cue 7.68 pop 7.68 stand 8.88 | K today 7.57 cue — stand — MATCH
+b1 s1 w 7: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s1 w 8: T today 5.70 cue 6.43 pop 6.43 stand 7.63 | K today — cue — stand — MATCH
+b1 s1 w 9: T today 5.47 cue 5.80 pop 5.80 stand 7.00 | K today 5.88 cue — stand — MATCH
+b1 s1 w10: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s1 w11: T today 6.37 cue 6.77 pop 6.77 stand 7.97 | K today 6.57 cue — stand — MATCH
+b1 s1 w12: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s1 w13: T today 6.13 cue 6.92 pop 6.92 stand 8.12 | K today — cue — stand — MATCH
+b1 s2 w 1: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s2 w 2: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s2 w 3: T today 6.23 cue — pop — stand — | K today — cue — stand — 
+b1 s2 w 4: T today 5.67 cue — pop — stand — | K today — cue — stand — 
+b1 s2 w 5: T today 17.18 cue 17.57 pop 17.57 stand 18.77 | K today 17.48 cue — stand — MATCH
+b1 s2 w 6: T today 6.08 cue 6.47 pop 6.47 stand 7.67 | K today 6.42 cue — stand — MATCH
+b1 s2 w 7: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s2 w 8: T today 5.93 cue — pop — stand — | K today — cue — stand — 
+b1 s2 w 9: T today 6.27 cue — pop — stand — | K today — cue — stand — 
+b1 s2 w10: T today 5.63 cue 6.05 pop 6.05 stand 7.25 | K today — cue — stand — MATCH
+b1 s2 w11: T today 17.05 cue — pop — stand — | K today 18.15 cue 18.15 stand 19.35 
+b1 s2 w12: T today 5.70 cue 6.02 pop 6.02 stand 7.22 | K today 5.93 cue 6.55 stand 7.75 
+b1 s2 w13: T today 13.77 cue — pop — stand — | K today — cue — stand — 
+b1 s2 w14: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s2 w15: T today 5.83 cue 6.17 pop 6.17 stand 7.37 | K today 6.45 cue — stand — MATCH
+b1 s2 w16: T today 13.22 cue 13.55 pop 13.55 stand 14.75 | K today 13.55 cue — stand — MATCH
+b1 s3 w 1: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s3 w 2: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s3 w 3: T today 5.68 cue 6.03 pop 6.03 stand 7.23 | K today — cue — stand — MATCH
+b1 s3 w 4: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s3 w 5: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s3 w 6: T today 6.17 cue 6.58 pop 6.58 stand 7.78 | K today — cue — stand — MATCH
+b1 s3 w 7: T today 6.00 cue 6.33 pop 6.33 stand 7.53 | K today — cue — stand — MATCH
+b1 s3 w 8: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s3 w 9: T today 6.10 cue 6.45 pop 6.45 stand 7.65 | K today 6.52 cue — stand — MATCH
+b1 s3 w10: T today 5.30 cue 5.60 pop 5.60 stand 6.80 | K today 5.50 cue — stand — MATCH
+b1 s3 w11: T today — cue — pop — stand — | K today — cue — stand — 
+b1 s3 w12: T today 4.25 cue — pop — stand — | K today 4.23 cue — stand — 
+b1 s3 w13: T today 5.40 cue 5.77 pop 5.77 stand 6.97 | K today 5.82 cue — stand — MATCH
+m8 s1 w 1: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s1 w 2: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s1 w 3: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s1 w 4: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s1 w 5: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s1 w 6: T today 14.82 cue 15.33 pop 15.33 stand 16.53 | K today 15.05 cue — stand — MATCH
+m8 s1 w 7: T today 8.02 cue — pop — stand — | K today — cue — stand — 
+m8 s1 w 8: T today 7.20 cue 11.93 pop 11.93 stand 13.13 | K today — cue — stand — MATCH
+m8 s1 w 9: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s1 w10: T today 7.02 cue 7.58 pop 7.58 stand 8.78 | K today 7.37 cue — stand — MATCH
+m8 s1 w11: T today 6.73 cue — pop — stand — | K today — cue — stand — 
+m8 s1 w12: T today 8.40 cue — pop — stand — | K today 8.83 cue — stand — 
+m8 s2 w 1: T today 6.93 cue 7.23 pop 7.23 stand 8.43 | K today 7.13 cue — stand — MATCH
+m8 s2 w 2: T today 7.28 cue 7.72 pop 7.72 stand 8.92 | K today 7.57 cue — stand — MATCH
+m8 s2 w 3: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s2 w 4: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s2 w 5: T today 7.52 cue 8.53 pop 8.53 stand 9.73 | K today 7.90 cue — stand — MATCH
+m8 s2 w 6: T today 6.58 cue 6.98 pop 6.98 stand 8.18 | K today — cue — stand — MATCH
+m8 s2 w 7: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s2 w 8: T today 8.42 cue — pop — stand — | K today — cue — stand — 
+m8 s2 w 9: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s2 w10: T today 6.30 cue 6.63 pop 6.63 stand 7.83 | K today 6.50 cue — stand — MATCH
+m8 s2 w11: T today 6.85 cue 7.30 pop 7.30 stand 8.50 | K today 7.15 cue 9.27 stand 10.47 
+m8 s3 w 1: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s3 w 2: T today 7.05 cue 9.83 pop 9.83 stand — | K today 7.17 cue — stand — 
+m8 s3 w 3: T today 6.58 cue — pop — stand — | K today 6.63 cue — stand — 
+m8 s3 w 4: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s3 w 5: T today 17.47 cue 17.60 pop 17.60 stand 18.80 | K today 17.43 cue 18.75 stand 19.95 
+m8 s3 w 6: T today 7.70 cue 8.47 pop 8.47 stand 9.67 | K today 8.18 cue — stand — MATCH
+m8 s3 w 7: T today 7.62 cue — pop — stand — | K today 7.70 cue — stand — 
+m8 s3 w 8: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s3 w 9: T today 7.33 cue 10.28 pop 10.28 stand 11.48 | K today 7.52 cue — stand — MATCH
+m8 s3 w10: T today 7.78 cue — pop — stand — | K today — cue — stand — 
+m8 s3 w11: T today — cue — pop — stand — | K today — cue — stand — 
+m8 s3 w12: T today 6.78 cue 7.47 pop 7.47 stand 8.67 | K today 7.17 cue — stand — MATCH
+b1: 42 waves; window T 26 K 14; stand T 18 K 2; matched 17; K window opens later by 0.33 s (median; q25-q75 0.32 to 0.42; 11 of 17 open on K)
+m8: 35 waves; window T 21 K 15; stand T 13 K 2; matched 11; K window opens later by 0.28 s (median; q25-q75 0.20 to 0.38; 9 of 11 open on K)
