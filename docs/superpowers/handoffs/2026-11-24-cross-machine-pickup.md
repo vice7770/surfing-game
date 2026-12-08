@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-08, about 17:11 UTC (the wave track): his two calls; round W1 running.**
+  - **The advisor's consult** (`docs/research/water-physics/notes/wave-face-rule15/answer.md`, `eff051fc`, with the coordinator's check
+    of the code lines and its consult-log row):
+    - Kennedy's rule is a slope limit, and Canyon B's bars run his 10-23 onset 0.40, so the face breaks at about 18° and the bore sits
+      at 13–17°;
+    - real 1:50 spillers hold 22–25° (Carini);
+    - the face by the curl must give a 2 m chord of 20–25° for a 43–55° peel.
+  - **His calls** (shortly before 17:09 UTC):
+    - "Yes, test it (Recommended)" to reopening his 10-23 sandbar choice behind a switch that is off by default;
+    - "Test both (Recommended)" to which published rule: Vincent & Briggs leads, Kennedy 0.65 beside it.
+  - **Running: W1,** one Opus builder at high effort.
+    - Branch `claude/bar-break` from main `ef78cb8f`, in a scratch worktree (the app guards `.claude/worktrees/`). Brief
+      `10557cc5`, `docs/research/canyon-bar-break/BRIEF.md`.
+    - It builds `?barBreak=vb|kennedy` on Canyon B's bars only, with the consult's bars.
+    - At most 2 game processes, beside the surfer's prone probe. Dev server 5196 (`breakline-bar-break`).
+  - **Later, his:** the slower-peel arm if the peel measures 30–36°, and a vertical pocket in the bowl (the library at the Canyon).
+  - **Not merged:** the coordinator reviews, and the merge is his word.
 - **Status, 2026-12-08, about 15:07 UTC (the wave track): the wave side started after the reset.**
   - **The weekly limit reset** (0 % at 15:05 UTC; next reset 15 December). His 99 % stop holds.
   - **His words:** "continue with work". Per his 12-06 "Once the wave is built", the wave side comes first.
