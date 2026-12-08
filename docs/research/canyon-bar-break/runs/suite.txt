@@ -1,0 +1,21 @@
+The whole suite on claude/bar-break at 8435efd7 plus the probe commit (no src change after it), npx vitest run --maxWorkers=2, in five parts, 2026-12-08:
+== src/wave
+ Test Files  110 passed | 37 skipped (147)
+      Tests  1313 passed | 43 skipped (1356)
+   Duration  4913.14s (tests 100%)
+== src/physics
+ Test Files  58 passed (58)
+      Tests  638 passed | 21 expected fail (659)
+   Duration  75.36s (tests 97%, import 2%, transform 1%)
+== src/scene
+ Test Files  96 passed (96)
+      Tests  805 passed (805)
+   Duration  57.06s (tests 89%, import 9%, transform 2%)
+== src/game, src/ui, src/net, src/audio, src/dev, src/devTools.test.ts
+ Test Files  97 passed (97)
+      Tests  969 passed | 2 expected fail (971)
+   Duration  97.35s (tests 95%, import 4%, transform 1%)
+== server, scripts
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+   Duration  1.37s (tests 41%, transform 37%, import 21%, worker 1%)
