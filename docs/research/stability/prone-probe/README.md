@@ -219,3 +219,88 @@ No function the page names moved, and no number it quotes was measured again.
 - Scratch `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/`:
   `runs/{b1,m8}/{T,K}/`, `runs/flat/`, `runs/a1/`, `runs/ctl/`, `quick-T/`, `bin/` and `rep/` (built from `3c573d73`), `bin-a1/`
   (`c0e55796`), `smoke/` (the uncommitted smoke runs disclosed in the registration), `queue.log`.
+
+## 11. The coordinator's review
+
+*Claude Opus 5.5, coordinator of the surfer track, 2026-12-08, written from 16:22 UTC. My readers, run on the raw rows in the
+scratch folder of §10: `review/r39i.py` (counts, read 1, read 2, closure, flat water) and `review/ctl39i.py` (C1–C3). They
+share no code with `tools/`. I interpolate between rows where the builder takes the nearest one, and I give per-wave means
+beside the medians.*
+
+**Accepted as a measurement.** What changed between the two waters is confirmed. The fix's size is not, because its coaching
+number is a resting one (correction 1). Nothing is built. The fix is a movement round, so it waits for the new wave and his word.
+
+### What I checked [M]
+
+1. **Controls.**
+   - C1: 23,831 of 23,831 rows are equal.
+   - C2: every arm's other rows are equal. On Big K, I first set aside 3.9g's `tw` rows: 3.9g's job ran the `twin` script and
+     this one did not.
+   - The free check holds: on all six m8 files, `hisway`'s prone rows equal `none:straight`'s.
+   - C3: `rides.jsonl` is byte-identical to `quick-D`, and 27 of 27 ride files are equal.
+   - The closure: the worst is 0.642 N·m over 61,280 lying rows, none over the limit, and 6–143 rows per arm are solved apart.
+   - The order: the registration (15:19:30) came before the first Canyon row (15:19:53), and A1 (15:22:09) before its rows
+     (15:33). Only the docs and the probe changed.
+2. **The catch.**
+   - The counts are the same: Big 26/14 windows, 18/2 stands, 17 matched, K's window 0.33 s later; Medium 21/15, 13/2, 11 and
+     0.28 s.
+   - The `sx` and summary rows agree, and the placings are equal on both waters.
+3. **Read 1.**
+   - The medians are the same with interpolation: 30.6/32.3° at −1 s, and 19.2/31.3° at −0.5 s on equal slopes.
+   - Over the window, the angle to the face is 6.5/11.5° on Big and 8.0/11.3° on Medium. The push is 58/7 N and 34/3 N.
+   - The speed through the water is 12.3/10.0 km/h on Big and 12.2/10.2 on Medium.
+   - The per-wave means agree.
+4. **Read 2.**
+   - Every term matches. The terms sum to the board's own I·α within 0.7 N·m.
+   - The per-wave means agree with the medians in sign and size for every term but the paddle (correction 2).
+5. **Flat water and A1.** The values are the same. I take each segment's second half as settled, which gives 14.4 cm while
+   cruising against the builder's 14.7.
+
+### Corrections
+
+1. **The coaching's 2–3 cm is a resting value, so it cannot size the fix** [S, M].
+   - The source ([Rapture, prone positioning](https://www.rapturecamps.com/learn-to-surf/surf-fundamentals/prone-positioning))
+     finds the sweet spot lying still in calm water. There the board "sits level in the water with the nose just slightly above
+     the surface": 2–5 cm, or 2–3 cm on a shortboard.
+   - It checks paddling apart: three strokes, then stop, and the nose should stay level.
+   - The round applied 2–3 cm while cruising. Measured against the source instead:
+     - At rest the game's nose clears by 1.6 cm, but the board is not level. It is 6.3° nose-up with the tail's bottom 26 cm
+       under. That is the source's "too far back" sign (the tail drags), with about the right nose height.
+     - The 12 cm move puts the resting nose about 20 cm under (A1: −18.9 cm at 10 cm, −22.7 at 15). That is the source's "too
+       far forward" sign: the nose submerges and pearls.
+     - No place in A1 gives the source's resting picture, level with the nose just out. Near level (5 cm, −1.5°), both ends
+       are 14–18 cm under.
+   - So the place alone cannot meet the source both at rest and while paddling [I]. Two more things belong in the fix's design
+     beside the place: how deep the board and the body float, and what tips the nose up while paddling (+4.6° from rest to
+     cruising).
+2. **The paddle is not "about 0"** [M].
+   - Its moment comes in strokes, so the median understates it. P5 was registered on the mean.
+   - In the mean, the paddle gives +21 to +33 N·m nose-up in the second before the window, on both waters. P5 holds there.
+     Over the window it gives −3 to +12, so P5 fails there. Every one of these rows is a sprint.
+   - It does not separate T from K: they are 4–13 N·m apart, against the hull's 43–149. So the ranking of what changed holds.
+   - But it lifts the nose on both waters, as on flat water (+13 N·m cruising, +25 sprinting).
+3. **"Byte-equal" should read "row-equal"** [M]. The registered flat run and A1's zero-shift run differ only in the control row,
+   where A1's adds `shift: 0`. The other 261 rows are equal.
+
+### What it means [I]
+
+- **Measured:** on the corrected water, the hull's nose-down moment goes. That is 99–149 N·m over the window, and the hull's load
+  centre moves 0.21–0.31 m forward. Only the body's own buoyancy is left to hold the rider's weight. The nose stays up, and the
+  face cannot push the board. That explains the lost catch.
+- **"He lies too far back" rests on the attitude, not on the 0.32 m arm.** A prone body's weight sits behind the board's balance
+  point, and the body's own buoyancy carries part of it. The attitudes are the source's too-far-back picture: at rest, 6.3°
+  nose-up with the tail 26 cm under; paddling, 11° with the nose 15–19 cm out.
+- **A fix round, when it comes**, should use the source's four checks as pass lines:
+  - at rest, the board level with the nose 2–3 cm out;
+  - after three strokes, the nose stays level;
+  - a 2–3 cm shift into the catch;
+  - once caught, centred or slightly back.
+  Then it checks the catch counts on K and the quick report. Its candidates are the place, how deep the board and the body float,
+  and the paddle's moment.
+
+### The next step (his)
+
+- No change now. The fix is a movement round, which waits for the new wave (his 12-06 word).
+- When movement resumes, the prone round above, behind a switch, on the corrected water.
+
+I put §9's page edit onto `claude/ride-everything` with correction 1, because §9's text quotes the 12 cm.
