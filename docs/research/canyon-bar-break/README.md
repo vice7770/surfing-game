@@ -213,3 +213,91 @@ Notes on the bars:
 - The face measures are the solver's surface. The roller lens (0.5–3 cm) and the drawn curl are left out.
 - The sources' numbers (FUNWAVE's pair, Carini, Shormann) are taken as the advisor cited them. I did not reopen them.
 - No change to the surfer, to drawing, or to any other spot.
+
+## The coordinator's check (W1)
+
+*Claude Opus 5.5, the coordinator, wave track. Written from about 21:11 UTC, 2026-12-08, on the branch head `e5c6d2e3`. The
+builder's text above is kept as it was.*
+
+Tags: [M] measured or run by me, [I] my inference.
+
+### Verdict
+
+- **`kennedy` passes every wave bar the brief set, at Medium and at Big.** Those bars are the face at onset, the face held,
+  stability, the white line, the take-off breaks and the floor. These are the builder's runs; my checks below agree with them.
+  The held-speed bot line decides nothing for either rule, because main's rider falls.
+- **`vb` holds the face flattest, but it fails the white line at Medium** (32 m per wave, 49 % of today; per frame 23 m
+  against 59 m). On the stills its white water breaks into patches. That is the failure he named as his top bar on
+  2026-10-23: "the white break interrupts and the wave never fully breaks, making a long ride impossible" (the note on
+  `barJoin` in `Bathymetry.ts`).
+- **The measurement reverses the advisor's lead.** The consult recommended `vb` and warned that `kennedy` might bring back
+  the 10-23 stalls and patches. The round found the opposite: `kennedy` keeps the arm's white line (64 m against 65 m per
+  wave), and `vb` loses half of it.
+  - The consult's face predictions held for both rules: `vb` 20–22°, measured 20.8°; `kennedy` 23–28°, measured 25.2°.
+  - Its hold prediction for `kennedy` was low. It predicted a return to the 13–17° bore about 0.5–1 s after onset; the round
+    measured 22.1° at 0.5 s and still 17.7° at 2 s.
+- **For his ride, `kennedy` first.** `vb` stays beside it on the same switch.
+- **Not merged.** The merge is his word.
+
+### What I checked
+
+- **The branch** [M]: `claude/bar-break` at `e5c6d2e3` on the remote (`git ls-remote`). It is three commits on brief
+  `10557cc5`, with merge base `ef78cb8f`, main. No local paths or private details appear in its diff.
+- **The code**, read at the head [M]:
+  - `canyonEnd` blends the end over the bed the same way `canyonOnset` blends the onset: the same beach share, the same
+    z < 0 test and the same smoothstep from `onsetDeep` to `onsetShallow`. A test checks it share for share over the layout.
+  - The CPU threshold (`BoussinesqSolver.ts`), the stage 1 indicator (`Breaking.ts`) and the shader (K7 in
+    `boussinesqWgsl.ts`) read a cell's own end only when the end field exists. Without it they read the solver's `end`, as
+    before.
+  - Params' `pad5` (f32) became `endField` (u32). The struct keeps its size, and `writeParams` fills word 25, the slot it
+    replaced.
+  - `FIELD_COUNT` 55 → 56 adds one field to the device's buffer at every spot, with the switch on or off. On Canyon B
+    Medium's 400 × 451 grid that is 0.7 MB. The device request checks the adapter's limits first, as before.
+  - With `kennedy` the bars' onset equals the spot's 0.65, so Canyon B runs with no onset field at all: the Canyon before
+    2026-10-23, with today's joins.
+  - The config reads `barBreak` only on Canyon B. `main.ts` pins it to `undefined` online, and a test checks that line.
+- **Rule 1, my own runs** [M]. I exported base `ef78cb8f` fresh, bundled `bytes-probe.ts` from it and from the head, and ran
+  each sea for 40 s:
+
+  | Sea | Base | Head |
+  | --- | --- | --- |
+  | Canyon B (`?canyonWaves=true`) | `2dac7870ffbdea60` | `2dac7870ffbdea60` |
+  | Canyon C, the default | `95ca223f8a7388cb` | `95ca223f8a7388cb` |
+  | Canyon C with `?barBreak=vb` (ignored there) | | `95ca223f8a7388cb`, Canyon C's |
+  | Canyon B with `&barBreak=vb` (the switch on) | | `fbbfd48656032a5e`, different from the spin-up (22 s) on |
+  | Canyon B with `&barBreak=kennedy` (the switch on) | | `9ed2ac0f6195b02f`, different from the spin-up (22 s) on |
+
+  - `tsc` is clean for the app and the server on the head.
+  - The touched files' tests pass on the head: 7 files, 325 tests, none failing (`Bathymetry`, `SurfZoneSimulation`,
+    `GpuBoussinesq` and its periodic file, `PhysicalMode`, `BoussinesqSolver`, `Breaking`; 2 workers, 79 minutes).
+  - The builder saw all five parts of the suite pass. I did not re-run the parts that this change does not touch.
+- **The numbers** [M: arithmetic on the builder's p50s in `runs/bars.txt`, which match the tables above]:
+  - **The onset faces sit on the consult's slope limits,** tan θ ≈ k / 1.2. Today's local 18.4° is atan(0.40 / 1.2) = 18.4°.
+    `vb`'s 20.8° is near atan(0.45 / 1.2) = 20.6°. `kennedy`'s 25.2° is under atan(0.65 / 1.2) = 28.4°, inside the consult's
+    23–28°.
+  - **The held speed** from c, u and the hold's chord2 is 6.7 m/s today, 8.0 for `vb` and 7.6 for `kennedy` at k 0.17, as
+    in the tables.
+  - **The peel's ask** is the p50 of each crest's c / sin α (`face-report.ts`, the peel line), not c / sin α of the p50s.
+    So `vb`'s 7.8 m/s would read 7.2 m/s from the p50s. The note for Vicente (about 27–30 km/h) holds either way.
+- **Beside the curl** [I]. On the onset faces' chord2 (today 17.6°, `vb` 20.0°, `kennedy` 23.8°), the same formula gives
+  6.0–7.4, 6.5–8.1 and 7.2–8.9 m/s for k 0.22–0.17. The peel asks 8.3, 7.8 and 7.6 m/s.
+  - So only `kennedy`'s face beside the curl meets the peel's ask, for k up to about 0.21.
+  - 0.5–2 s behind the curl, every rule meets it only at the low-drag end.
+  - This uses the hold's u and the 3.9f range of k. The rider's own ride decides.
+- **The stills** [M, by eye]: the contact sheet and the 46 s stills. Today shows one continuous band of white on the inner
+  bar. `vb` shows three patches with gaps. `kennedy` shows one band again, a little thinner. This matches the builder's
+  reading.
+
+### Still open
+
+- **His ride decides the feel** (rule 3).
+  - The surfer track's rider was tuned on today's 17–18° faces, and main's rider fell more on the steeper ones.
+  - So the steeper face may ask for movement work, and that work waits for the wave (his 12-06 word).
+- **Where the break starts** moves under `kennedy`. It breaks later, so it may break nearer the shore. Neither the start spot
+  nor the take-off's distance from the shore was measured.
+- **The peel** at Medium is 33–42°. If the wave still runs away from him, the next step is the slower-peel arm. That is a
+  bed round of its own, and his call.
+- **The bot line** needs the surfer track's rider, not main's.
+- **The GPU parity** was emulated. A real WebGPU run happens when he plays on the GPU tier.
+- **Living docs:** How the Surfer Moves does not change, because the change is a switch and there is no surfer change. The
+  cross-machine pickup on `claude/ride-everything` gets the W1 entry.
