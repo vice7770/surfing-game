@@ -97,6 +97,18 @@
   - **His words,** relayed, answering "Run all night, but stop new rounds when the weekly limit reaches 95%?": "Yes, stop at 95%".
   - **So:** run all night, and start no new round, builder or advisor once the weekly all-models limit passes 95 %.
   - Whatever runs then finishes, or pauses at a clean point, and is recorded in the morning note.
+- **Status, 2026-12-08, about 15:06 UTC (the surfer track): the weekly limit has reset (0 %); 3.9i, the prone probe, is dispatched.**
+  - This is his "Yes, measure first", per the work order `docs/superpowers/handoffs/2026-12-04-work-order-prone-probe.md`.
+    - Builder: Opus at high effort.
+    - Branch `claude/prone-probe`, from `claude/flow-fix` `b56de8e8`.
+    - Scratch worktree `wt/prone-probe`, rows in the scratchpad's `39i/`.
+    - At most 4 game processes, with the machine at or below 8, because the wave side may run too.
+    - A measurement only, with no game change.
+  - Every other movement round waits for the built wave, his 12-06 word.
+  - The wave side belongs to the wave track, which plans and builds it with him. Nothing from it is on this branch yet.
+  - The water-graphics note stays unpushed, his choice. It is on the local branch `claude/water-look-study` (`494252da`):
+    `docs/research/water-look-virtual-surfing-2026-12-06/README.md`. The answer there is "partly": cheap Rich shading, plus the wave
+    track's steeper faces.
 - **Status, 2026-12-06, about 01:44 UTC (the surfer track): his decision, movement resumes "Once the wave is built".**
   - He asked: "so what is the next state, fix waves and continue the work on movement?" I answered:
     - after the reset, the wave side comes first, with the prone probe alongside;
