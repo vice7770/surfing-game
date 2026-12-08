@@ -1,0 +1,4 @@
+canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+  t 30.02 s 364640d3c7775a4f
+  t 40.02 s 1cd0bbfd5b911494
+canyon: every second's hash, hashed: 95ca223f8a7388cb; thrown lip absent

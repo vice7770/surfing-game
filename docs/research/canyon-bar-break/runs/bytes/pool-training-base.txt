@@ -1,0 +1,4 @@
+pool medium training (no switches): spun up to 20.00 s, e027c58b8895e905
+  t 30.02 s 13a4b887d506cff9
+  t 40.02 s 1525afb81b29d47b
+pool: every second's hash, hashed: 05b08eae0bf4139d; thrown lip absent

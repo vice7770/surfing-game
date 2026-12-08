@@ -1,0 +1,4 @@
+pool big thrown (no switches): spun up to 20.00 s, 3b86e4896affdadc
+  t 30.02 s c9de945a8ded8e52
+  t 40.02 s 20db1f036fd16690
+pool: every second's hash, hashed: 293bc508b7107f75; thrown lip ON
