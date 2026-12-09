@@ -49,6 +49,24 @@
     line across the face is part of the turn problem. A new reported measure, G4, was registered before any row.
   - **Correction to the plan's paddling answer (§11):** the lying fix is not "12 cm forward" alone. My 3.9i review found the
     place, the float depth and the stroke's moment must be sized together on flat water.
+- **Status, 2026-12-09, about 03:52 UTC (both tracks): W1b is finished and checked. On `vb` the case is W, read as the
+  turn's authority, and the turn round's part C is open.**
+  - **W1b:** `claude/wave-hold` head `da57cc6c` (the builder's `1937e74b`, then the coordinator's check). Its README
+    is `docs/research/canyon-bar-break/hold/README.md`, with "For Vicente" first. The pipeline ran unattended to
+    03:23:52 UTC, and every run exited 0.
+  - **The bot line** (Big, seeds 1–3, passes per cell: tall 50°, tall 60°, Compress 50°, Compress 60°):
+    - `vb`: 0, 0, 1 and 11 of 44;
+    - today: 6, 6, 9 and 23 of 42;
+    - kennedy: 1, 3, 0 and 0 of 39.
+  - **The case:** the drag is in band (0.10–0.87 of Savitsky on the held lines), and gravity falls below the drag by the
+    third second. At full lock the bot reaches only 28–38° of the 50–60° asked, so it slides to the foot.
+    - So these runs measure the turn's authority, not the face [I].
+    - The turn round's G4 (held ψ per arm) answers next whether a quicker turn reaches 50–60°.
+  - **The stability groups:** kennedy's falls look like `vb`'s: 81 balance and 28 wave of 180, with 17 of 40 Compress
+    turns ending in a balance fall. The ruling stands: these are findings about the wave, not regressions.
+  - **Next:** the turn round's parts A, B and C at 4 processes, and G2 (the streaks, then the glow from the advisor's
+    answer). The glow consult found the glow's level march and its ×8 pure-water path. The colour follows the spot's
+    optics.
 - **Status, 2026-12-09, about 02:38 UTC (wave track): G1 is checked and accepted behind its switches. G2 and a glow
   consult have started.**
   - **G1** (`claude/water-look`, built at `94288f2c`, the coordinator's check at `b84f67b9`) adds three Rich, drawing-only
