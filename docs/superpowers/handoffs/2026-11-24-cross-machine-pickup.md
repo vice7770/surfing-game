@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Dispatch, 2026-12-09, about 18:46 UTC: clip 30, the owner's new Short, first 15 s only.**
+  - **His words:** "start other work to observe this video https://www.youtube.com/shorts/ctK2roYj0sE - only to 15
+    seconds".
+  - **The reader:** a Sonnet session at high effort, following the `surf-video-read` skill. Its brief is to study the
+    body's movement without a thesis. It may not run game processes.
+  - **Branch:** `claude/video-ref-30`, cut from `claude/the-record` `dc79646c`. It writes
+    `docs/research/new-rider/3.5/video-ref-30-*.md` and registry row 30, with no pull request.
+  - **Hand-back:** by about 20:15 UTC. The coordinator reviews it before anything is quoted.
 - **Status, 2026-12-09, about 18:40 UTC (wave track): G6 accepted behind `?seeThrough=on`. The rider's and the board's
   submerged parts show through the water; Vicente's eye and his two choices are next.**
   - **Branch:** `claude/water-look` `fd43826b`. The code is `802d8923`, the evidence `57c28bb2`, and my signed check
