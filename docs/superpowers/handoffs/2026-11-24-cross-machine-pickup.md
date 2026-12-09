@@ -20,10 +20,9 @@
       - A/B stills of `?waterLight=on` and `?foamAlbedo=on` stay his call.
       - Dev server `breakline-water-look` on port 5197. It renders only when no stability report runs.
       - The study stays local by his choice. Committed text does not name the game it compares against.
-    - **Beside them, read-only:** the water-physics advisor (opus, high) on his reef tube, "a tube function based on the
-      conditions of the beach" at the Canyon's reef section (the bowl). It covers real reef tubes, the Canyon today, the
-      game's tube parts, why T6 stopped, the routes, his rejected attempts and a first round. No game processes. The
-      answer goes to the coordinator, to be checked and committed.
+    - **The reef tube: stopped, for the last stage.** At about 01:23 UTC his word was: "leave the The reef-tube plan and
+      work for the last stage. Dont work on it tonight". The advisor's read-only consult (started about 01:17 UTC) was
+      stopped before it wrote anything. Nothing on the reef tube runs until he reopens it.
   - **Surfer track (the surfer session):**
     - The turn round from its plan after W1b, then the next fixes (his step 4).
     - Now also his paddling question: what differs today between lying or paddling and riding, and one physics for both.
