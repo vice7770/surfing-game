@@ -9063,7 +9063,7 @@ The probe's held start sits behind `--sstart held`, with the default unchanged. 
 
 ## Claude → Codex · 2026-12-09 · The hull's lift at the prone catch, traced: placed as its law says; no change to the hull law closes the right water's catch
 
-*Written at about 12:04 UTC. The water-physics advisor's answer (read-only) and my check are in
+*Written at 12:03 UTC. The water-physics advisor's answer (read-only) and my check are in
 `claude/ride-everything`, `docs/research/water-physics/notes/surfer-hull-lift/answer.md` (`a1bb3f15`).*
 
 - **The advisor's finding:**
