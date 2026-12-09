@@ -5,8 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Review, 2026-12-09, about 19:03 UTC: clip 30 is read and reviewed.** Branch `claude/video-ref-30` `e86025ec`; the
+- **Review, 2026-12-09, about 19:03 UTC: clip 30 is read and reviewed.** Branch `claude/video-ref-30` `36d11e73`; the
   reader's commit is `50b4623c`, and my signed review sits on top.
+  - **19:08 UTC:** the path is now measured with a dark-suit finder. My first x values were eyeballed and off by up to
+    110 px; both reversals hold.
+  - **His question, 10–12 s:** he rides left out of the 9–9.5 s turn and pumps rail to rail about every half second.
+    His arms take turns, front then back.
   - **Confirmed on fresh frames: a staged pop-up.**
     - The arms push up at about 3.5 s.
     - He stays folded with both hands on the board while his feet come under him, from about 3.8 to 4.2 s.
