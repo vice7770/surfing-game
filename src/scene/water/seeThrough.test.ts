@@ -1,0 +1,155 @@
+import { readFileSync } from 'node:fs';
+import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+import { surfZoneConfigFor } from '../../game/PhysicalMode';
+import { physicalSettingsFor } from '../../game/SurfConditions';
+import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
+import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refractedCosine, schlickFresnel, transmittance } from '../waterOptics';
+import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { applyLookSwitches, lookSwitches, seeThroughSwitch, setLookSwitch } from './lookSwitches';
+import { PLUME_DENSITY } from './richWaterGlsl';
+import {
+  RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SeeThroughLayer, apparentDepth, bendPoint, seeThroughAttenuation, seeThroughComposite,
+  submergedLight, submergedPath,
+} from './seeThrough';
+
+const canyon = SPOT_OPTICS.canyon;
+/** The behind camera sees the rider about 22° below the horizontal; the side camera about 7° (the brief). */
+const cosAt = (degrees: number) => Math.sin((degrees * Math.PI) / 180);
+
+function compiled(material: Material) {
+  const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+  material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
+  return { fragment: shader.fragmentShader, vertex: shader.vertexShader, key: material.customProgramCacheKey(), uniforms: shader.uniforms };
+}
+
+const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
+const cubic: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {}, cubic: true, writeAeration: () => {}, writeFlow: () => {} };
+const roller: SurfaceSource = {
+  ...cubic, rollerColumns: 4, rollerColumn0: 0.5, rollerColumnWidth: 1,
+  writeRoller: (into) => { into.fill(0, 0, ROLLER_SLOTS * 4 * ROLLER_STRIDE); return 4; },
+};
+
+describe("round G6's see-through water (`?seeThrough=on`)", () => {
+  afterEach(() => applyLookSwitches(undefined));
+
+  it('fades with the advisor\'s numbers at 22° (the behind camera), with c on the way up', () => {
+    const c = beamAttenuation(canyon);
+    expect(c.map((v) => +v.toFixed(3))).toEqual([1.393, 1.109, 1.062]);
+    const at = (depth: number) => transmittance(canyon, submergedPath(depth, cosAt(22))).map((v) => +v.toFixed(2));
+    expect(at(0.3)).toEqual([0.56, 0.63, 0.64]);
+    expect(at(0.6)).toEqual([0.31, 0.4, 0.41]);
+    expect(at(1)).toEqual([0.14, 0.21, 0.23]);
+    // s = d / cos θₜ, cos θₜ = √(1 − sin²θᵢ / n²).
+    expect(submergedPath(0.3, cosAt(22))).toBeCloseTo(0.3 / refractedCosine(cosAt(22)), 12);
+  });
+
+  it('shows a point raised: apparent / true depth 0.14 / 0.28 / 0.39 / 0.49 / 0.63 at 7 / 15 / 22 / 30 / 45°, 0.75 straight down', () => {
+    expect([7, 15, 22, 30, 45, 90].map((deg) => +apparentDepth(1, cosAt(deg)).toFixed(2))).toEqual([0.14, 0.28, 0.39, 0.49, 0.63, 0.75]);
+    // At 22° a hand 0.5 m down looks 0.2 m down; at 7°, 7 cm.
+    expect(apparentDepth(0.5, cosAt(22))).toBeCloseTo(0.2, 1);
+    expect(apparentDepth(0.5, cosAt(7))).toBeCloseTo(0.07, 2);
+    expect(apparentDepth(0, cosAt(22))).toBe(0);
+  });
+
+  it('bends with one recompute to within 5 mm of the exact refraction at the behind camera, d ≤ 1 m', () => {
+    // Exact: the point P at depth d under a flat surface y = 0, the camera at height h and horizontal range r. The ray
+    // enters at x (Snell), and the apparent point is where the air ray, continued, meets P's vertical... the image a
+    // renderer draws is the bent point on the camera's ray through the entry, here taken at the vertical through P.
+    const camera = { x: 0, y: 2.6, z: 0 };
+    for (const range of [2.6, 6.5, 14]) {
+      for (const depth of [0.1, 0.3, 0.6, 1]) {
+        // Solve the entry point x along the range by bisection: sin θᵢ = n sin θₜ.
+        let lo = 0;
+        let hi = range;
+        for (let k = 0; k < 80; k += 1) {
+          const x = (lo + hi) / 2;
+          const sinI = x / Math.hypot(x, camera.y);
+          const sinT = (range - x) / Math.hypot(range - x, depth);
+          if (sinI > 1.333 * sinT) hi = x; else lo = x;
+        }
+        const entry = (lo + hi) / 2;
+        // The air ray continued past the entry, at P's horizontal position: its height is the apparent point's.
+        const exact = (camera.y / entry) * (range - entry);
+        const bent = bendPoint(camera, { x: range, y: -depth, z: 0 }, depth);
+        expect(Math.abs(-bent.point.y - exact), `${range} m, ${depth} m`).toBeLessThanOrEqual(0.005);
+      }
+    }
+  });
+
+  it('composites T·k·L + (1 − T)·L∞, the 0.55 the default, and fades to the deep water', () => {
+    expect(RADIANCE_FACTOR).toBeCloseTo(0.55, 2);
+    expect(SEE_THROUGH_KNOBS).toEqual({ radiance: RADIANCE_FACTOR, slow: 0 });
+    const deep = deepReflectance(canyon);
+    const c = beamAttenuation(canyon);
+    expect(seeThroughComposite([0.4, 0.3, 0.2], 0, c, deep, 4)).toEqual([0.4 * RADIANCE_FACTOR, 0.3 * RADIANCE_FACTOR, 0.2 * RADIANCE_FACTOR]);
+    const gone = seeThroughComposite([0.4, 0.3, 0.2], 40, c, deep, 4);
+    for (const i of [0, 1, 2]) expect(gone[i]).toBeCloseTo(deep[i] * 4, 9);
+    // The slower attenuation, 1.5 K: about 6× slower than c in green.
+    const slow = seeThroughAttenuation(c, diffuseAttenuation(canyon), 0, 1);
+    expect(slow[1]).toBeCloseTo(SLOW_ATTENUATION * diffuseAttenuation(canyon)[1], 12);
+    expect(c[1] / slow[1]).toBeGreaterThan(5.5);
+    // Inside the break: c + 15·air.
+    expect(seeThroughAttenuation(c, diffuseAttenuation(canyon), 0.1)[0]).toBeCloseTo(c[0] + PLUME_DENSITY * 0.1, 12);
+    // (1 − F) multiplies T in the program's own Fresnel: Schlick at 22° is about 0.11.
+    expect(schlickFresnel(cosAt(22))).toBeCloseTo(0.11, 2);
+  });
+
+  it('lights a submerged face with the refracted sun and the sky from above; an underside falls dark', () => {
+    const K = diffuseAttenuation(canyon);
+    const deep = deepReflectance(canyon);
+    const sun = { x: 0, y: Math.sin(Math.PI / 4), z: -Math.cos(Math.PI / 4) };
+    // Just under the surface, facing up: the surface's own light, less the Fresnel's 2 %.
+    const top = submergedLight({ x: 0, y: 1, z: 0 }, sun, 0, K, deep, 0.6);
+    for (const v of top) expect(v).toBeCloseTo(0.6 * 0.98 + 0.4, 2);
+    const under = submergedLight({ x: 0, y: -1, z: 0 }, sun, 0.3, K, deep, 0.6);
+    for (const [i, v] of under.entries()) expect(v).toBeCloseTo(0.4 * deep[i] * Math.exp(-K[i] * 0.3), 9);
+    // Deeper: dimmer, red first.
+    const down = submergedLight({ x: 0, y: 1, z: 0 }, sun, 1, K, deep, 0.6);
+    expect(down[0]).toBeLessThan(down[1]);
+    expect(down[1]).toBeLessThan(top[1]);
+  });
+
+  it('reads `?seeThrough=on` only, and a room pins it absent', () => {
+    expect(seeThroughSwitch('?seeThrough=on')).toEqual({ seeThrough: 'on' });
+    for (const search of ['', '?seeThrough', '?seethrough=on', '?seeThrough=1', '?seeThrough=off']) expect(lookSwitches(search), search).toEqual({});
+    const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('seeThrough');
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('seeThrough: undefined');
+  });
+
+  it('changes the tank\'s water (Rich and Classic) only when on and given a layer; off, the programs are today\'s', () => {
+    for (const source of [cubic, roller]) {
+      const water = new WaterSurface(source);
+      for (const look of ['classic', 'rich'] as const) {
+        water.setLook(look);
+        const today = compiled(water.mesh.material);
+        const layer = new SeeThroughLayer(water.causticSource as never);
+        water.useSeeThrough(layer.uniforms);
+        // Off, with the layer given: today's program and key.
+        const off = compiled(water.mesh.material);
+        expect(off.fragment).toBe(today.fragment);
+        expect(off.key).toBe(today.key);
+        setLookSwitch('seeThrough', true);
+        const on = compiled(water.mesh.material);
+        expect(on.key).not.toBe(today.key);
+        expect(on.key).toContain('-seeThrough');
+        expect(on.vertex).toBe(today.vertex);
+        const air = look === 'rich' ? 'vWaterAir' : '0.0';
+        expect(on.fragment).toContain(`mix( waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, ${air} ),`);
+        expect(on.fragment).not.toContain('mix( waterBody * waterBodyGain,');
+        expect(on.fragment).toContain('vec3 waterSeeThroughMix( vec3 body, float face, float air )');
+        expect(on.uniforms.waterSeeThrough).toBe(layer.uniforms.waterSeeThrough);
+        // In Rich the mix sits before the plume and the foam: the plume's line reads the mixed body.
+        if (look === 'rich') expect(on.fragment).toContain('vec3 waterUnder = mix( waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, vWaterAir ), waterFoamColor');
+        setLookSwitch('seeThrough', false);
+        const back = compiled(water.mesh.material);
+        expect(back.fragment).toBe(today.fragment);
+        expect(back.key).toBe(today.key);
+        layer.dispose();
+        water.useSeeThrough(undefined as never);
+      }
+      water.dispose();
+    }
+  });
+});

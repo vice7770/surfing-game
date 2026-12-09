@@ -44,6 +44,7 @@ import { causticLookupPars, createCausticUniforms, withCausticSun, type CausticS
 import { ShorelineFill, WetSandMemory } from './water/shoreline';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { withThinFoam } from './water/thinFoam';
+import { withSeeThrough } from './water/seeThrough';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
 import { foamFreshMode, foamFreshProgramKey, onFoamFreshChange, waterFoamFreshPars } from './water/foamFreshness';
@@ -51,7 +52,7 @@ import { foamAlbedoBubbles, foamAlbedoColour, foamAlbedoOn, foamAlbedoPars, foam
 import { onRockBedChange, rockBedMode, rockBedProgramKey, withRockBed } from './water/rockBed';
 import { withNormalGuard } from './water/tubeLook';
 import { richBodyGain } from './water/waterLight';
-import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
+import { LOOK_SWITCH_NAMES, lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
 import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGlow';
 import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
 import { withWaterFaceStreaks } from './water/faceStreaks';
@@ -60,6 +61,9 @@ import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookCha
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, type WaterOptics,
 } from './waterOptics';
+
+/** The look switches only the Rich program reads; `?seeThrough=on` keys either look, and only once its layer is given. */
+const RICH_LOOK_SWITCHES = LOOK_SWITCH_NAMES.filter((name) => name !== 'seeThrough');
 
 export { foldGridX, foldSignX, waterFoldPars } from './water/waterFold';
 
@@ -466,6 +470,8 @@ export class WaterSurface {
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
         shader.fragmentShader = withNormalGuard(shader.fragmentShader);
+        // `?seeThrough=on` (round G6): the rider's layer mixed into the body colour, before the plume and the foam.
+        this.withSeeThrough(shader, 'vWaterAir');
         return;
       }
       shader.vertexShader = shader.vertexShader
@@ -485,8 +491,10 @@ export class WaterSurface {
       }
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
       shader.fragmentShader = withNormalGuard(shader.fragmentShader);
+      // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
+      this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}` : ''}${this.seeThroughUniforms ? lookSwitchKey(['seeThrough']) : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -503,8 +511,11 @@ export class WaterSurface {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onRockBedChange(() => this.refreshRockBed());
+    // Classic reads one switch (`?seeThrough=on`): it compiles again only when that one changes.
+    let classicSeeThrough = lookSwitchState.seeThrough;
     onLookSwitchChange(() => {
-      if (this.effectiveLook === 'rich') material.needsUpdate = true;
+      if (this.effectiveLook === 'rich' || classicSeeThrough !== lookSwitchState.seeThrough) material.needsUpdate = true;
+      classicSeeThrough = lookSwitchState.seeThrough;
     });
     this.mesh = new Mesh(WaterSurface.createGeometry(grid), material);
     this.refreshTubeColumns();
@@ -535,6 +546,24 @@ export class WaterSurface {
   /** The surface, bed, grid and sun uniforms a caustic pass refracts through: the objects this mesh renders from. */
   get causticSource(): CausticSource {
     return this.uniforms as unknown as CausticSource;
+  }
+
+  /** Round G6's layer uniforms (`SeeThroughLayer.uniforms`), read by the water's program with `?seeThrough=on`. */
+  private seeThroughUniforms?: Record<string, { value: unknown }>;
+
+  /** Round G6: the layer the water reads with `?seeThrough=on` (its uniforms are bound when the program compiles). */
+  useSeeThrough(uniforms: Record<string, { value: unknown }>): void {
+    this.seeThroughUniforms = uniforms;
+    // In the shared map too: three keeps the uniforms of the program it compiled last for a material, and a program it
+    // takes back from its cache (the switch off, then on again) would otherwise bind the off program's map.
+    if (uniforms) Object.assign(this.uniforms, uniforms);
+  }
+
+  /** `?seeThrough=on` with a layer given: the program reads it; otherwise the program is untouched. */
+  private withSeeThrough(shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }, air: string): void {
+    if (!lookSwitchState.seeThrough || !this.seeThroughUniforms) return;
+    Object.assign(shader.uniforms, this.seeThroughUniforms);
+    shader.fragmentShader = withSeeThrough(shader.fragmentShader, air);
   }
 
   /** Beam attenuation of the current water, m⁻¹ per channel (Beer–Lambert). */

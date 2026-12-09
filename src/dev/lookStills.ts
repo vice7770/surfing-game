@@ -115,11 +115,15 @@ export function installLookStills(hooks: StillHooks): void {
       spotLabel = `${options.spot} ${options.size}${options.waves ? ` ${options.waves}` : ''}${options.time ? ` ${options.time}` : ''} ${window.location.search}`;
       return `${spotLabel} · ${tier()} · switches from the URL: ${label(lookSwitchState)}`;
     },
-    /** `seconds` more of the sea (in the page or the worker), with the visuals updated for its last frame. */
-    async advance(seconds: number): Promise<number> {
+    /**
+     * `seconds` more of the sea (in the page or the worker), with the visuals updated for its last frame; `input` the
+     * rider's (round G6's stills: paddling, the pop-up, a steer), idle unless given.
+     */
+    async advance(seconds: number, input: Partial<typeof idle> = {}): Promise<number> {
       const frames = Math.round(seconds / (STEPS_PER_FRAME * STEP));
+      const held = { ...idle, ...input };
       for (let f = 0; f < frames; f += 1) {
-        await advance(hooks, STEPS_PER_FRAME, idle);
+        await advance(hooks, STEPS_PER_FRAME, held);
         simulated += STEPS_PER_FRAME * STEP;
         hooks.mode.update(STEPS_PER_FRAME * STEP);
         if (f % 15 === 0) await breathe();

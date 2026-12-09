@@ -817,7 +817,7 @@ export interface SurfZoneConfig {
    * and bright mouth (`?tubeShade=on`). Rich only and drawn only: the solver never reads them. Absent: as before. Online
    * rooms pin them absent. Round G3 adds a seabed with detail in the shallows (`?bedDetail=on`, the same kind), round G4
    * caustics that follow the sun (`?causticSun=on`, the same kind), round G5 aged foam as a thin layer (`?thinFoam=on`, the
-   * same kind).
+   * same kind), round G6 the rider's submerged parts seen through the water (`?seeThrough=on`, the same kind, Classic too).
    */
   waterGlow?: 'on';
   faceStreaks?: 'on';
@@ -825,6 +825,7 @@ export interface SurfZoneConfig {
   bedDetail?: 'on';
   causticSun?: 'on';
   thinFoam?: 'on';
+  seeThrough?: 'on';
   /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell

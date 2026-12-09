@@ -57,9 +57,9 @@ describe("round G1's look switches", () => {
     vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on&thinFoam=on' });
     const config = surfZoneConfigFor(canyon, 5, false);
     expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail, config.causticSun, config.thinFoam]).toEqual(['on', 'on', 'on', 'on', 'on', 'on']);
-    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined });
+    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined });
     applyLookSwitches(room);
-    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false, thinFoam: false });
+    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false, thinFoam: false, seeThrough: false });
     // The online room's overrides pin them all.
     const main = readFileSync('src/main.ts', 'utf8');
     for (const name of LOOK_SWITCH_NAMES) expect(main).toContain(`${name}: undefined`);
@@ -100,7 +100,7 @@ describe("round G1's look switches", () => {
           const on = materials.map(compiled);
           setLookSwitch(name, false);
           expect(materials.map(compiled)).toEqual(before);
-          // Classic water, curl and barrel never change; the lip's Rich materials draw only in Rich.
+          // Classic water, curl and barrel never change (but round G6's water, with its layer); the lip's Rich materials draw only in Rich.
           if (look === 'classic') for (const k of [0, 1, 2]) expect(on[k], `${name} classic ${k}`).toEqual(before[k]);
           if (look !== 'rich') continue;
           const changed = on.map((program, k) => program.fragment !== before[k].fragment);
@@ -160,6 +160,10 @@ describe("round G1's look switches", () => {
             // The spilling roller's band stays opaque.
             expect(on[0].fragment.includes('* ( 1.0 - waterBandShare );')).toBe(source === roller);
             expect(before[0].fragment).not.toContain('waterThin');
+          }
+          if (name === 'seeThrough') {
+            // Round G6 reads its layer only where one is given (`seeThrough.test.ts`); without, nothing changes.
+            expect(changed).toEqual([false, false, false, false, false]);
           }
           if (name === 'tubeShade') {
             expect(changed).toEqual([true, false, true, false, false]);

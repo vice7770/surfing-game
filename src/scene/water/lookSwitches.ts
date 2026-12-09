@@ -15,14 +15,16 @@ import { DEV_TOOLS, devParam } from '../../devTools';
  *   rays weighed by their Fresnel transmission (none through a facet turned from the sun), and the Rich bed's light
  *   focused only in the direct sun's share of it;
  * - `?thinFoam=on` (round G5, docs/research/water-look-g5): aged foam drawn as a thin layer over the water, not as white
- *   paint (`thinFoam.ts`): the tank's lace no longer draws a white web over bright shallow water.
+ *   paint (`thinFoam.ts`): the tank's lace no longer draws a white web over bright shallow water;
+ * - `?seeThrough=on` (round G6, docs/research/water-look-g6): the rider's and the board's parts under the water drawn
+ *   through it, faded with depth (`seeThrough.ts`); the one switch the Classic water reads too.
  * Drawing only (the solver, the rider and the foam field read none of them) and Rich only (Classic compiles as before).
  * Off, every program is today's, byte for byte: the switches add a part to the programs' cache keys only when on.
  * Online rooms pin them all absent (`src/main.ts`). `window.breaklineLook('waterGlow', true)` toggles one in a dev
  * page, for A/B stills of one held frame.
  */
-export type LookSwitchName = 'waterGlow' | 'faceStreaks' | 'tubeShade' | 'bedDetail' | 'causticSun' | 'thinFoam';
-export const LOOK_SWITCH_NAMES: readonly LookSwitchName[] = ['waterGlow', 'faceStreaks', 'tubeShade', 'bedDetail', 'causticSun', 'thinFoam'];
+export type LookSwitchName = 'waterGlow' | 'faceStreaks' | 'tubeShade' | 'bedDetail' | 'causticSun' | 'thinFoam' | 'seeThrough';
+export const LOOK_SWITCH_NAMES: readonly LookSwitchName[] = ['waterGlow', 'faceStreaks', 'tubeShade', 'bedDetail', 'causticSun', 'thinFoam', 'seeThrough'];
 
 export interface LookSwitchConfig {
   waterGlow?: 'on';
@@ -31,6 +33,7 @@ export interface LookSwitchConfig {
   bedDetail?: 'on';
   causticSun?: 'on';
   thinFoam?: 'on';
+  seeThrough?: 'on';
 }
 
 const read = (name: LookSwitchName, search?: string) => devParam(name, search)?.trim().toLowerCase() === 'on';
@@ -65,13 +68,18 @@ export function thinFoamSwitch(search?: string): { thinFoam?: 'on' } {
   return read('thinFoam', search) ? { thinFoam: 'on' } : {};
 }
 
+/** `?seeThrough=on` (`SurfZoneConfig.seeThrough`); anything else: absent. */
+export function seeThroughSwitch(search?: string): { seeThrough?: 'on' } {
+  return read('seeThrough', search) ? { seeThrough: 'on' } : {};
+}
+
 /** All of them, as a config spreads them. */
 export function lookSwitches(search?: string): LookSwitchConfig {
-  return { ...waterGlowSwitch(search), ...faceStreaksSwitch(search), ...tubeShadeSwitch(search), ...bedDetailSwitch(search), ...causticSunSwitch(search), ...thinFoamSwitch(search) };
+  return { ...waterGlowSwitch(search), ...faceStreaksSwitch(search), ...tubeShadeSwitch(search), ...bedDetailSwitch(search), ...causticSunSwitch(search), ...thinFoamSwitch(search), ...seeThroughSwitch(search) };
 }
 
 /** What the programs compile with now. */
-export const lookSwitchState: Record<LookSwitchName, boolean> = { waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false, thinFoam: false };
+export const lookSwitchState: Record<LookSwitchName, boolean> = { waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false, thinFoam: false, seeThrough: false };
 const listeners = new Set<() => void>();
 
 /** Called whenever a switch changes: the Rich programs that read it compile again. */
