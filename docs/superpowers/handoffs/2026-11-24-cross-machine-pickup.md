@@ -41,6 +41,9 @@
         behind a switch, off by default, Big first, with the stability report.
       - Merges, default changes, moving the baseline and wider scope stay his.
       - Keep-awake is on for the coordinator's session.
+    - **His step 4 (about 01:10 UTC):** "after step 3. can you do the 4. each is fixes you dont need my feedback".
+      After the turn round is measured, the surfer session goes on with the next fix rounds the measurements call for,
+      without his feedback between them. The limits stay. It logs each round for his morning summary.
 - **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
   - **His words:** "I dont have time to test, what work can your start without my input".
   - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
