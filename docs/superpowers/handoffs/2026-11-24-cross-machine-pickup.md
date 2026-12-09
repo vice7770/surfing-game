@@ -5,6 +5,31 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 01:18 UTC (both tracks): the night's queue, on his words before bed.**
+  - **His words:**
+    - About 01:15 UTC: "from the other points with discussed like water graphics and so on. CAn you do those too?"
+    - About 01:16 UTC: "what about the paddeling physics for the water, like the laying on the board has different physicss. Can we have the same physics for riding and paddleing"
+  - **Wave track (the coordinator), one builder at a time:**
+    - **Now:** W1b, Big only, every movement (`claude/wave-hold`).
+    - **Next:** G1, the water's look (`claude/water-look`, brief `8ec78e38`, `docs/research/water-look-g1/BRIEF.md`, from
+      `claude/bar-break` `102558b9`). It covers three shader items from his local water-look study:
+      - light through the face and every lip, under any sky;
+      - streaks on clean water;
+      - a dark throat and bright mouth in the tube.
+      Each item is behind its own switch: Rich only, drawing only, off by default.
+      - A/B stills of `?waterLight=on` and `?foamAlbedo=on` stay his call.
+      - Dev server `breakline-water-look` on port 5197. It renders only when no stability report runs.
+      - The study stays local by his choice. Committed text does not name the game it compares against.
+    - **Beside them, read-only:** the water-physics advisor (opus, high) on his reef tube, "a tube function based on the
+      conditions of the beach" at the Canyon's reef section (the bowl). It covers real reef tubes, the Canyon today, the
+      game's tube parts, why T6 stopped, the routes, his rejected attempts and a first round. No game processes. The
+      answer goes to the coordinator, to be checked and committed.
+  - **Surfer track (the surfer session):**
+    - The turn round from its plan after W1b, then the next fixes (his step 4).
+    - Now also his paddling question: what differs today between lying or paddling and riding, and one physics for both.
+      The 3.9g advisor already said the flow fix "only once standing" has no physical case. It is queued after the turn
+      round unless the plan shows it must come first.
+  - **Still his:** merges, defaults, the baseline, the Wave Pool lip's look, and choosing `vb` as the base.
 - **Status, 2026-12-09, about 00:48 UTC (the wave track): his ride of W1. He prefers `vb`; the speed and turn problems remain on both waves.**
   - **His words,** after riding port 5193 (`claude/wave-ride` `90ce1544`) with `?barBreak=kennedy` and `vb`: "I tested, kennedy is has more wave space it seems better to test but its unrealistic. No wave lasts that long without breaking. I prefer vb wave, just because it is a bit more realistic, but the angle and speed are still there. Now the problems that i was complaining are still there in this waves. The surfer just cannot gain speed after a turn. 1. turn is too slow, lacks agility 2. the wave doesnt provide speed besides the initial catch 3. needs to turn faster in compress, and turn back to the other direction or no wave will be ridable. Problem: speed gain, example in realwaves the surfer still can keep surfer the wave if placed the right angle and position the wave will keep him in speed. The pump will increase the surfer speed but the baseline is kept by the wave the surfer stays in the wave. Right the surfer loses all speed and cannot keep it, either because the turn is to slow or the board physics takes to much speed from drag"
   - **What follows** (the coordinator):
