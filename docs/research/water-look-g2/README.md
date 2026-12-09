@@ -175,6 +175,10 @@ The CPU mirror (`faceGlowGeometry`) and the tests in `waterGlow.test.ts` check t
 - With a low sun straight behind the waves, the default crest light (`CREST_SCATTER`) draws a cyan band along the
   Canyon's face with every switch off (`glow-low-beach-off`, the water and beach cameras). The advisor's §2 describes
   this kind of band. I did not change it; it is a default.
+  - **Corrected in round G3 (the builder)** [M]: the band is not the crest light. With the crest light removed
+    (`?waterGlow=on` since G3) the band is unchanged (Δ 0.08), and with the caustic map held at 0 it is gone. It is the
+    caustics: the bed's light focused at the face's foot. I named the crest light here without testing it. See
+    [G3's README](../water-look-g3/README.md).
 
 ## Rule 1: the bytes
 
