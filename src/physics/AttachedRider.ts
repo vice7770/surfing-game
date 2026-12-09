@@ -506,9 +506,10 @@ export type HipLead = 'compress';
 /**
  * Step 3.9l (`hipLead`, `docs/research/stability/hip-lead/REGISTRATION.md`): the throw's planned demand on the hip-across
  * rotor, N·m (at most SWING_TORQUE, the rotor's own bound), and its window from the onset, s. The probe-only knobs
- * `hipLeadTorque` and `hipLeadTime` (`wobbleKnobs.ts`, read by no address) move them for the sweep.
+ * `hipLeadTorque` and `hipLeadTime` (`wobbleKnobs.ts`, read by no address) move them for the sweep. 100 N·m for 0.10 s is
+ * the sweep's E1g cell (part 2, the coordinator's ruling of 2026-12-09; it did not pass G0's wrong-way clause).
  */
-export const HIP_LEAD_TORQUE = 200;
+export const HIP_LEAD_TORQUE = 100;
 export const HIP_LEAD_TIME = 0.1;
 /**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
@@ -1902,8 +1903,8 @@ export interface AttachedRiderOptions {
    * **Step 3.9l: the hip's throw at the turn's onset** (`?hipLead=compress`, opt-in, off by default and pinned off online;
    * `docs/research/stability/hip-lead/`; the turn-entry design study's E1). On the stick's first substep past STEER_DEADBAND
    * from inside it, with Compress held (not the crouch), not at a reversal (the stick left the other side no more than
-   * BOARD_FIRST_CROSS ago) and not with Snap held, a planned demand of HIP_LEAD_TORQUE is added to the hip-across rotor's
-   * own demand for HIP_LEAD_TIME, turning the upper body away from the steer. It goes through the rotor's own lag, its
+   * BOARD_FIRST_CROSS ago) and not with Snap held, a planned demand of HIP_LEAD_TORQUE (100 N·m) is added to the hip-across rotor's
+   * own demand for HIP_LEAD_TIME (0.10 s), turning the upper body away from the steer. It goes through the rotor's own lag, its
    * ±SWING_TORQUE clamp and its range stop (`humanSwingStep`, the stance's hip range), and the rotor comes back under its
    * own law. Its reaction is the rotor's, already in the solve: the body's across row and the pair's roll rows. No motor,
    * bound, force, gain or ask changes. Snap pressed during the window ends it.

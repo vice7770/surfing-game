@@ -177,7 +177,53 @@ right-water half is skipped and said so.
   never measured together) beside E1 on b1 and rb1, seeds 1–3, from the catch, read by the same readers against 3.9j's A0,
   A1 and A2 rows. This is part 0's arm list on his water only; the right water's reading stays open.
 
-## 8. Budget
+## 8. Part 2: E1g through the remaining lines (registered 2026-12-09, from 11:28 UTC, before any part-2 row)
+
+**Why, and what it is not.** The sweep (README §4) stopped the round: **no cell passed G0, because its wrong-way clause
+failed in every cell** (the wrong-way minimum through +0.5 s 1.4–7.2° deeper than A0's). The coordinator accepted the stop
+(11:27 UTC) and ruled:
+- the 200 N·m × 0.14 s cell has no gain: **a G0 read needs at least two thirds of the cell's turns standing at the
+  sample**, registered from now on (1 standing pair of 12 does not qualify);
+- **the flick is the fins**: at +0.05 and +0.10 s, E1 − A0 for the fins' yaw (`o.yFins`) is −43.7 and −37.0 N·m toward
+  the steer, 0 of 12 up; the deck and the body go in;
+- so G0's wrong-way clause caught a different thing than it was written for: it guards against the board rolling out
+  first (A2's route), which E1 does not do.
+
+So **E1g = 100 N·m × 0.10 s** goes through the remaining lines **as a candidate for his feel ride, not as a cell that
+passed G0**.
+
+**Build.** E1g is the switch's built-in cell: `HIP_LEAD_TORQUE` 100 N·m, `HIP_LEAD_TIME` 0.10 s, behind `&hipLead=compress`,
+off by default and pinned off online; the probe-only knobs stay. `tsc`, the touched tests (6 files, 192 passed) and the
+byte checks (K2 on every bench: the rides E1g does not act on equal the base arm's rows) are rerun. The bot probe copy
+`bot-probe.ts` is 3.9j's with `hipLead` in `RIDER_KEYS` (G4).
+
+**Arms,** his water, Big `vb`, seeds 1–3, the five benches b1, b2, rb1, rb2 and hw (3.9j's job lines):
+- **E1g** (`&hipLead=compress`) against **A0**;
+- **A1E1g** (`&reverseDip=sink-pace-compress&hipLead=compress`, his current feel ride plus E1g) against **A1**.
+- A0 and A1 are 3.9j's rows on the same water (this build's A0 equals them, K1; the switch-off path is unchanged), linked
+  into each bench folder. Both arms ride in one process per bench and seed (variants do not disturb each other, 3.9j K3).
+
+**The lines** (§3, unchanged): S1 (a)/(b), S2, S4; G1, G2, G3 and G4; V1. **G0 is reported, not gated** (with the
+two-thirds standing rule). Added:
+- **the flick**, per bench (`tools/flick.py`), on the Compress rides with a steer onset at tS 1.0 (the single steers, the
+  reversal benches' first steer, his way's steers): the extra wrong-way depth against the base arm (the paired wrong-way
+  minimum through +0.5 s), how long the heading stays wrong-way beyond the base (the paired time until H is back to ≥ 0),
+  and the peak wrong-way yaw rate;
+- **the fall side**, as §3.
+
+**G4** (the held line, `bot-probe.ts`, `--rule vb --size big --gain 2.5 --periods 12`, seeds 1–3, today's water and
+`&flowW=kinematic`): E1g and A1E1g against 3.9j's A0 and A1 bot files (`tools/bots.py`).
+
+**Reports:** the quick stability report with E1g on, then with A1E1g on (default build plus the arm, against
+`baseline-quick.json`); the full report (the default build plus the arm, against `baseline-full.json`, and the Big group
+on `vb` against W1b's `vb` report, `report.py`) only for an arm that meets S1 (a), for S3. Every regression listed and
+explained.
+
+**Held-out seeds 4–5** (b1, b2, rb1, hw): only for an arm that meets S1–S4, G1 and V1 on seeds 1–3.
+
+**Stop rule:** an arm that fails S1 (a) on seeds 1–3 stops there: no held-out seeds and no full report for it.
+
+## 9. Budget
 
 At most 4 game processes of mine (1 while the coordinator's `39k` probe runs, their message of 09:50 UTC), never above 8 on
 the machine; the stability report alone with its 4. Raw rows stay in `<scratch>/39l/`.

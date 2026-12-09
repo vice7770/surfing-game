@@ -102,6 +102,11 @@ describe('step 3.9l: the hip\'s throw at the turn\'s onset (`?hipLead=compress`)
     }
   });
 
+  it('the built-in cell is part 2\'s E1g: 100 N·m for 0.10 s', () => {
+    expect(HIP_LEAD_TORQUE).toBe(100);
+    expect(HIP_LEAD_TIME).toBe(0.1);
+  });
+
   it('on, Compress: today\'s up to the onset; then the throw away from the steer at HIP_LEAD_TORQUE for HIP_LEAD_TIME, once', () => {
     for (const drive of ['turn', 'rev', 'revR'] as Drive[]) {
       const side = drive === 'revR' ? -1 : 1;
@@ -132,10 +137,10 @@ describe('step 3.9l: the hip\'s throw at the turn\'s onset (`?hipLead=compress`)
   });
 
   it('the sweep\'s knobs (probes only) move the torque, within SWING_TORQUE, and the window', () => {
-    WOBBLE.hipLeadTorque = 100;
+    WOBBLE.hipLeadTorque = 150;
     WOBBLE.hipLeadTime = 0.06;
     const r = ride('compress', 'turn', ON);
-    expect(r.probe[ONSET].dm).toBe(-100);
+    expect(r.probe[ONSET].dm).toBe(-150);
     const n = r.probe.filter((p) => p.on === 1).length;
     expect(n).toBeGreaterThanOrEqual(3);
     expect(n).toBeLessThanOrEqual(5);

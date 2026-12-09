@@ -6,7 +6,7 @@
 A=${R39L:?R39L}
 B='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb'
 RD='&reverseDip=sink-pace-compress'
-extra_of() { case $1 in A0) echo "$B";; A1) echo "$B$RD";; A2) echo "$B&entryPace=pace-compress";; A12) echo "$B$RD&entryPace=pace-compress";; E1*) echo "$B&hipLead=compress";; *) echo "UNKNOWN-$1";; esac }
+extra_of() { case $1 in A0) echo "$B";; A1) echo "$B$RD";; A2) echo "$B&entryPace=pace-compress";; A12) echo "$B$RD&entryPace=pace-compress";; A1E1g) echo "$B$RD&hipLead=compress";; E1*) echo "$B&hipLead=compress";; *) echo "UNKNOWN-$1";; esac }
 setopt nullglob
 cd $A
 mkdir -p out
