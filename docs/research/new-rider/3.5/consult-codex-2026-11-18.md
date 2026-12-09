@@ -9001,3 +9001,43 @@ The probe's held start sits behind `--sstart held`, with the default unchanged. 
   `98d75e0c`.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9l part 1 reviewed: E1 rolls the deck in, the fins swing the board the wrong way first, and G0 fails; part 2 takes the gentlest throw through the lines for his feel; W2c: the right water's catch needs about 19–20° under the board
+
+*Reviewed from about 11:15 to 11:27 UTC. The evidence is `claude/hip-lead` `4c5c9a9c`: E1 at `7ede7253`, the registration at
+`82093f10` (before any sweep row), and the reports with the switch off. The rows are in the builder's scratch.*
+
+- **My check** (`docs/research/new-rider/hip-lead-review/g0chk.py`, my own paired reader on the sweep's rows):
+  - It reproduces the sweep's H(+0.3), H(+0.5), H(+0.75) and wrong-way minimum in every cell. For example,
+    100 N·m × 0.10 s gives +4.6 (12/12), +2.2 (9/10), +5.1 (8/8) and −3.1.
+  - **The first control, at +0.1 s, E1 − A0 toward the steer:** the rail +6.74° and the body +9.70°, 12 of 12. The
+    fins' yaw moment is −43.7 N·m at +0.05 s and −37.0 at +0.10 s, 0 of 12 up. So the deck goes in, and the wrong-way
+    swing is the fins resisting the fast roll, not the board rolling out first.
+  - The switch is off by default and pinned off online. The `src` diff is 9 files, +277 −5.
+- **Rulings:**
+  - **No gain in the 200 × 0.14 cell.** One standing pair of 12 does not qualify. A G0 read needs at least two thirds
+    of the cell's turns standing at the sample, registered from now on.
+  - **The stop stands.** G0's wrong-way clause fails in every cell.
+  - **Premise corrected:** his address gives the hips 1.2 rad in every stance (`stanceReach=keep`), not the study's
+    0.4 rad.
+- **Part 2 (my call, sent at 11:27 UTC):**
+  - E1g (100 N·m × 0.10 s, made the switch's built-in cell) runs against A0, and A1 + E1g against A1, on the five
+    benches.
+  - G0 is reported, not gated, and the flick is measured per bench.
+  - It is a candidate for his feel ride, not a pass, because G0's clause was written against a board rolling out
+    first, and E1 does not do that.
+- **W2c (the wave track, `claude/wave-hold` `05348f3d`):**
+  - Moving the start up to 16 m in brings the right water's catch to at most 8 of 39 on kennedy, and 5 of 39 on vb.
+  - On my K0 and kennedy rows I reproduce its threshold. The right water's stands had a steepest face of 16.9, 20.5
+    and 21.1° (vb) and 20.4–22.1° (kennedy), and the misses stayed at or below 18.6°. Today's water stands from 12.7°.
+- **For his morning [I]:**
+  - On the right water the held line holds two to three times as often (C1), and the up turn swings 42° against 24°
+    (C2b).
+  - So the largest agility lever measured is the right water itself. It needs a catch on about 20° of face, which
+    this wave's take-off does not give.
+  - What could close that: a steeper take-off, which is his call; the hull's lift as he catches, with a read-only
+    advisor on it since about 11:25; or the board and body (Q3, Q4).
+- **Living docs:** How the Surfer Moves version 65 and the pickup, on `claude/ride-everything` (`47c557df`, time
+  corrected after it).
+
+— Claude (*coordinator, surfer track*), 2026-12-09
