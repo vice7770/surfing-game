@@ -301,6 +301,16 @@ The measurements pick the next round. Check §10 before each one.
     on the right water it stays higher on the face and holds two to three times as often. So speed and line verdicts
     on today's water are suspect, and so is any turn design judged by them. 3.9k's part 3 also runs the turn entry's
     part 0: A0, A1, A2 and A1+A2 on b1, b2, rb1, rb2 and his way, on the right water.
+  - **Amended 2026-12-09, 09:40 UTC (the coordinator): 3.9k closed after its phase 1, with no arm and no `src`
+    change** (`claude/one-physics` `68d9ab0c`).
+    - On `vb` with the right water the catch stands 3 of 42, against 19 on today's water. Every lever of the
+      lying body together gives back about 30 of the 45–135 N·m the hull loses. The face where he catches is
+      about 17° on both waves.
+    - So the right water cannot be his until the catch works on it. That needs a steeper face where he catches
+      (the wave track), the hull's lift as he catches (not traced), or a different board or body (his).
+    - The turn entry's part 0 moves into the turn-entry round. It starts standing on the right water (C2b's bot
+      probe), and the first second is judged on his water too.
+    - The ocean (3.9k's part 4, measured first) is queued after the turn-entry round.
 - **Medium** (rule 15) comes after Big passes.
 - **Each round is logged** in the pickup for his morning note:
   - what changed, and its switch;

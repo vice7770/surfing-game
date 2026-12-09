@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 09:40 UTC (surfer track): 3.9k is closed with no arm. The way he lies cannot fix the catch
+  on the right water.**
+  - **K0** (09:04–09:31 UTC; b1, Big `vb`, seeds 1–3, today's body, no code) stood **3 of 42** on the right water
+    (s2 w11, s2 w12, s3 w10; 13 km/h median through the water, none at 15–19). Today's water stood 19, the same 19 waves
+    as 3.9j's A0. My own reader agrees on both counts and on the three speeds. So `vb` does not unblock the catch.
+  - Over the take-off window the hull's pitch moment is −17 N·m on the right water, against −152 on today's (3.9i's
+    numbers again; my reader gives −18 and −152 on the same 17 waves). Every lever of the way he lies together gives
+    back about 30 N·m: the place, the float, the paddle's line and the 2–3 cm shift into the catch.
+  - **My check adds one fact:** the face under the board's middle over the take-off window is 17.3° on `vb` and 17.3°
+    on the wave before it (12–20° across the 17 waves). `vb` did not change the face where he catches. Real faces near
+    the curl are near vertical there (the advisor's 3.9g answer).
+  - **What could close it lies outside the way he lies:**
+    - a steeper face where he catches (the wave track);
+    - the hull's own lift as he catches (not traced; he rides on the same law, so a change there moves the ride too);
+    - a different board or body (his Q3 and Q4).
+  - **The record:** `claude/one-physics` `68d9ab0c` (the registration's §3 correction and §7; no `src`). The
+    right water stays a switch.
+  - **Next on the surfer track:** the turn entry (3.9l, E1 `&hipLead=compress`). Its part 0 on the right water has to
+    start standing (C2b's bot probe did), since the catch there fails. The first second is judged on his water. The
+    ocean (3.9k's part 4, measured first) is queued after it.
+  - **Living docs:** How the Surfer Moves version 64; this pickup.
 - **Status, 2026-12-09, about 08:50 UTC (surfer track): 3.9j's follow-up is checked, and 3.9k has started.**
   - **The follow-up (C2b)** is on `claude/turn-round` `285206e0` (remote checked). It changed no `src`, default or
     baseline. My readers agree with its numbers; the consult log lists three small differences.
