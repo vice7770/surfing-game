@@ -812,6 +812,15 @@ export interface SurfZoneConfig {
    */
   waterLight?: 'on' | 'off';
   /**
+   * Round G1's look switches (`src/scene/water/lookSwitches.ts`, docs/research/water-look-g1): light through the face
+   * and every lip under any sky (`?waterGlow=on`), streaks on clean water (`?faceStreaks=on`) and the tube's dark throat
+   * and bright mouth (`?tubeShade=on`). Rich only and drawn only: the solver never reads them. Absent: as before. Online
+   * rooms pin them absent.
+   */
+  waterGlow?: 'on';
+  faceStreaks?: 'on';
+  tubeShade?: 'on';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the

@@ -50,6 +50,10 @@ import { foamAlbedoBubbles, foamAlbedoColour, foamAlbedoOn, foamAlbedoPars, foam
 import { onRockBedChange, rockBedMode, rockBedProgramKey, withRockBed } from './water/rockBed';
 import { withNormalGuard } from './water/tubeLook';
 import { richBodyGain } from './water/waterLight';
+import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
+import { withFaceGlow } from './water/waterGlow';
+import { withWaterFaceStreaks } from './water/faceStreaks';
+import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
   CLASSIC_FOAM, WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterCrestPars, waterOpticsPars, type WaterOptics,
@@ -425,9 +429,15 @@ export class WaterSurface {
           .replace('#include <normal_fragment_begin>', roller ? richRollerNormal(richNormal) : richNormal)
           .replace('#include <color_fragment>', '')
           .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, richRollerFoam(richFoam))) : waterBodyFragment(true, true, richFoam))
-          .replace('#include <lights_fragment_maps>', RICH_REFLECTION)
+          .replace('#include <lights_fragment_maps>', lookSwitchState.tubeShade ? RICH_REFLECTION + TUBE_SHADE_LIGHT : RICH_REFLECTION)
           // The sun's glitter (item 5): the direct lights' specular from the slopes' covariance.
           .replace('#include <lights_physical_pars_fragment>', richGlitterLights(false));
+        // Round G1 (`lookSwitches.ts`), each opt-in: the glow through the face, and the streaks on clean water.
+        Object.assign(shader.uniforms, lookTuneUniforms);
+        if (lookSwitchState.waterGlow) shader.fragmentShader = withFaceGlow(shader.fragmentShader);
+        if (lookSwitchState.faceStreaks) shader.fragmentShader = withWaterFaceStreaks(shader.fragmentShader);
+        // `?tubeShade=on`: the thrown lip's shade on the water under it (`tubeShade.ts`), its light above.
+        if (lookSwitchState.tubeShade) withTubeShade(shader);
         // Dense foam churns as fresh whitewater does, its air gone or not (the foam look, item 4b).
         if (dense) shader.fragmentShader = withDenseChurn(shader.fragmentShader);
         // The light through foam kept to what the foam lets through (item 4b): after the dense churn, whose freshness
@@ -462,7 +472,7 @@ export class WaterSurface {
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
       shader.fragmentShader = withNormalGuard(shader.fragmentShader);
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -479,6 +489,9 @@ export class WaterSurface {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onRockBedChange(() => this.refreshRockBed());
+    onLookSwitchChange(() => {
+      if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
     this.mesh = new Mesh(WaterSurface.createGeometry(grid), material);
     this.refreshTubeColumns();
     this.refreshRoller();

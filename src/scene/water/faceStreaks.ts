@@ -1,0 +1,117 @@
+import { STREAK_ANCHOR, STREAK_STRETCH } from './streaks';
+import { LOOK_GAINS } from './lookSwitches';
+import { withGains } from './waterGlow';
+
+/**
+ * Streaks on clean water (`?faceStreaks=on`, round G1; docs/research/water-look-g1): one more ripple layer, the ripple
+ * map (`rippleTexture.ts`) read in a frame stretched along the water's run, so its ridges lie as lines up a steep face
+ * and along the lip, in the surface's relief rather than in foam (the foam's own streaks are `streaks.ts`).
+ * - **The tank's water:** stretched along the surface current, about the same tiled anchors as the foam's streaks
+ *   (`STREAK_ANCHOR`: a turn of the current moves the lines by its angle times a few metres), carried by it in the
+ *   ripples' two flow-map phases, on steep faces only (surface slope 0.10 → 0.25, `LOOK_STEEPNESS.streaks`: at the foam's own 0.25 → 0.5 the Canyon's
+ *   steepening faces drew none) and where the
+ *   current runs (0.1 → 0.5 m/s: a slack current has no direction to draw), fading out under foam (0.05 → 0.3).
+ * - **The swept barrel:** stretched along each profile (the slice's plane: up the face, over the lip), its slope across
+ *   the crest only, the loft's own tangent there, fading out under foam.
+ * Each tap's unresolved variance, by the stretch (along the lines ÷ S²), joins the ripples' (`waterRippleVariance`,
+ * `waterRippleCov`), so the specular, the sky's blur and the glitter widen where a pixel cannot resolve the lines: they
+ * do not alias. Rendering constants [provisional, by eye]: the gain (1.5; live as `waterLookGains.z`), the slope band (live
+ * as `waterLookSteep.zw`), the tile and the stretch. Drawing only, Rich only.
+ */
+export const FACE_STREAK_STRETCH = STREAK_STRETCH;
+/** The ripple map's repeat across the lines, m: ridges 0.07–0.7 m apart, 0.5–5 m long. */
+export const FACE_STREAK_TILE = 2;
+/** The layer's slope gain on clean water (the ripple map's rms slope is 0.1 at 1). */
+export const FACE_STREAK_GAIN = LOOK_GAINS.streaks;
+
+const f = (value: number) => value.toFixed(3);
+
+/** Pars for either program: needs `waterRippleMap`, `waterTime` and `RIPPLE_PERIOD` (`waterRipplePars`). */
+const COMMON = /* glsl */ `
+const float FACE_STREAK_STRETCH = ${f(FACE_STREAK_STRETCH)};
+const float FACE_STREAK_TILE = ${f(FACE_STREAK_TILE)};
+#define FACE_STREAK_GAIN waterLookGains.z
+// One tap in the frame across (u) and along (v ÷ stretch) the lines about \`anchor\`: its slopes in that frame, xy, and
+// its unresolved variance across and along, zw.
+vec4 faceStreakTap( vec2 q, vec2 anchor, vec2 along, vec2 offset ) {
+  vec2 local = q - anchor;
+  vec2 frame = vec2( dot( local, vec2( -along.y, along.x ) ), dot( local, along ) / FACE_STREAK_STRETCH ) + anchor + offset;
+  vec4 t = texture( waterRippleMap, frame / FACE_STREAK_TILE );
+  return vec4( t.xy, max( t.zw - t.xy * t.xy, 0.0 ) );
+}
+`;
+
+/** The tank's water: `faceStreakSlope` adds to the slope and to the ripples' variance. Needs `waterStreakPars`. */
+export const faceStreakWaterPars = /* glsl */ `${COMMON}
+vec2 faceStreakSlope( vec2 p, vec2 flowHere, float steepness, float foam ) {
+  float mask = smoothstep( waterLookSteep.z, waterLookSteep.w, steepness ) * ( 1.0 - smoothstep( 0.05, 0.3, foam ) );
+  if ( mask <= 0.0 ) return vec2( 0.0 );
+  float a = fract( waterTime / RIPPLE_PERIOD );
+  float b = fract( a + 0.5 );
+  float w = 1.0 - abs( 2.0 * a - 1.0 );
+  vec2 pa = p - flowHere * a * RIPPLE_PERIOD;
+  vec2 pb = p - flowHere * b * RIPPLE_PERIOD;
+  vec2 cell = p / ${f(STREAK_ANCHOR)} - 0.5;
+  vec2 base = floor( cell );
+  vec2 s = smoothstep( 0.0, 1.0, cell - base );
+  vec2 slope = vec2( 0.0 );
+  vec3 cov = vec3( 0.0 );
+  for ( int k = 0; k < 4; k ++ ) {
+    vec2 corner = vec2( float( k & 1 ), float( k >> 1 ) );
+    vec2 anchor = ( base + corner + 0.5 ) * ${f(STREAK_ANCHOR)};
+    vec2 weights = mix( 1.0 - s, s, corner );
+    ivec2 c = clamp( ivec2( floor( ( anchor - waterGrid.xy ) / waterGrid.z + 0.5 ) ), ivec2( 0 ), ivec2( waterGridSize ) - 1 );
+    vec2 flow = texelFetch( waterFlow, c, 0 ).rg;
+    float speed = length( flow );
+    vec2 along = speed > 1e-3 ? flow / speed : vec2( 0.0, 1.0 );
+    vec2 across = vec2( -along.y, along.x );
+    float g = weights.x * weights.y * smoothstep( 0.1, 0.5, speed );
+    vec4 t = w * faceStreakTap( pa, anchor, along, vec2( 0.0 ) ) + ( 1.0 - w ) * faceStreakTap( pb, anchor, along, vec2( 0.71, 0.37 ) );
+    slope += g * ( t.x * across + t.y / FACE_STREAK_STRETCH * along );
+    float alongVariance = t.w / ( FACE_STREAK_STRETCH * FACE_STREAK_STRETCH );
+    cov += g * vec3( t.z * across * across + alongVariance * along * along, t.z * across.x * across.y + alongVariance * along.x * along.y );
+  }
+  float gain = FACE_STREAK_GAIN * mask;
+  waterRippleVariance += gain * gain * ( cov.x + cov.y );
+  waterRippleCov += gain * gain * cov;
+  return gain * slope;
+}
+`;
+
+const RICH_RIPPLE_LINE = 'waterSlope += waterRippleSlopeAt( vWaterWorld.xz, vWaterFlow );';
+
+/** The streaks on the tank's Rich program (built with `richNormalFragment({ ripples: true })` and `waterStreakPars`). */
+export function withWaterFaceStreaks(fragment: string): string {
+  if (fragment.split(RICH_RIPPLE_LINE).length !== 2 || fragment.split('void main() {').length !== 2) throw new Error('The face streaks need the ripples once');
+  return withGains(fragment)
+    .replace('void main() {', () => `${faceStreakWaterPars}\nvoid main() {`)
+    .replace(RICH_RIPPLE_LINE, () => `${RICH_RIPPLE_LINE}\n  waterSlope += faceStreakSlope( vWaterWorld.xz, vWaterFlow, length( waterSurfaceSlope ), vWaterFoam );`);
+}
+
+/** The swept barrel: the lines along each profile (the slice's ray, `vSweptRay.xy`), their slope across the crest. */
+export const faceStreakBarrelPars = /* glsl */ `${COMMON}
+vec3 faceStreakBarrel( vec3 p, vec2 ray, float foam ) {
+  float gain = FACE_STREAK_GAIN * ( 1.0 - smoothstep( 0.05, 0.3, foam ) );
+  if ( gain <= 0.0 || dot( ray, ray ) < 1e-6 ) return vec3( 0.0 );
+  vec2 along = normalize( ray );
+  vec2 across = vec2( -along.y, along.x );
+  // Along the profile: the run across the crest and the height together, so a wall's points spread along it too.
+  vec2 q = vec2( dot( p.xz, across ), ( dot( p.xz, along ) + p.y ) / FACE_STREAK_STRETCH );
+  vec4 t = texture( waterRippleMap, q / FACE_STREAK_TILE );
+  vec2 v = max( t.zw - t.xy * t.xy, 0.0 );
+  float variance = gain * gain * ( v.x + v.y / ( FACE_STREAK_STRETCH * FACE_STREAK_STRETCH ) );
+  waterRippleVariance += variance;
+  waterRippleCov += vec3( gain * gain * v.x * across * across, 0.0 );
+  return gain * t.x * vec3( across.x, 0.0, across.y );
+}
+`;
+
+const BARREL_RIPPLE_ADD = 'chopNormal = normalize( chopNormal + vec3( -chopSlope.x, 0.0, -chopSlope.y ) );';
+
+/** The streaks on the swept barrel's Rich program (`richFarNormal`, with `richThroatFragmentPars`' `vSweptRay`). */
+export function withBarrelFaceStreaks(fragment: string): string {
+  if (fragment.split(BARREL_RIPPLE_ADD).length !== 2 || fragment.split('void main() {').length !== 2) throw new Error('The barrel streaks need its ripples once');
+  return withGains(fragment)
+    .replace('void main() {', () => `${faceStreakBarrelPars}\nvoid main() {`)
+    .replace(BARREL_RIPPLE_ADD, () => `${BARREL_RIPPLE_ADD}\n  chopNormal = normalize( chopNormal - faceStreakBarrel( vWaterWorld, vSweptRay.xy, vWaterFoam ) );`);
+}

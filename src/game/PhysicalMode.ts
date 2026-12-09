@@ -8,6 +8,8 @@ import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SurferView } from '../scene/character/SurferView';
 import { waterLightSwitch } from '../scene/water/waterLight';
+import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
+import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
@@ -524,6 +526,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...plainHeightSwitch(),
     // `?waterLight=on|off`: the water light (ruling 25e) at any spot, or off in the 2 m pool; drawn only (`waterLightOn`).
     ...waterLightSwitch(),
+    // `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on`: round G1's look, each opt-in; drawn only, Rich only.
+    ...lookSwitches(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -1930,6 +1934,8 @@ export class PhysicalMode {
     this.farField.setOptics(SPOT_OPTICS[settings.spot]);
     this.lipSheet.setOptics(SPOT_OPTICS[settings.spot]);
     this.lipSheet.setShade(config.lipShade === 'slab');
+    // Round G1's look switches, as the sea's config says (a room's: absent, so off).
+    applyLookSwitches(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
@@ -2149,6 +2155,10 @@ export class PhysicalMode {
           pageBuildMs: this.lipSheet.thrownBuildMs, workerMs: status.thrownLipMs, triangles: host.snapshot.thrownTriangleCount, points: host.snapshot.thrownPointCount,
         } });
       } else this.lipSheet.update(host.snapshot.lip, this.swept && this.sweptCrash ? 0 : host.snapshot.lipCount, host.init.dx);
+      // `?tubeShade=on` (round G1): the thrown sheet's tips for the shade under it; drawn only.
+      if (lookSwitchState.tubeShade && thrown && (host.snapshot.thrownPointCount ?? 0) > 0) {
+        updateTubeShade(thrown, host.snapshot.thrownPointCount ?? 0, THROWN_SHEET_STRIDE, this.focus, loftMeanRay(this.sweptBarrel?.lastLoft) ?? { x: 0, z: 1 });
+      } else clearTubeShade();
       this.bubbles.update({ positions: host.snapshot.bubbles, count: host.snapshot.bubbleCount });
       // Surface foam and spray show the swept whitewater; opaque foam balls obscure its opening.
       this.spray.update({ particles: host.snapshot.spray, count: host.snapshot.sprayCount }, !(this.swept && this.sweptCrash));

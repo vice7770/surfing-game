@@ -5,6 +5,8 @@ import { LIP_STRIDE } from '../wave/SurfZoneRunner';
 import { LIP_SUBDIVISIONS, RICH_LIP_REFLECTION, SLAB_LUMINANCE, buildRichLipSheet, richLipBeginVertex, richLipBody, richLipFragmentPars, richLipSlabBody, richLipVertexPars } from './water/richLip';
 import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
+import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
+import { withLipGlow } from './water/waterGlow';
 import { RICH_SHEET_GLITTER, glitterProgramKey, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
@@ -268,7 +270,7 @@ export class LipSheetMesh {
       color: '#ffffff', roughness: RICH_BASE_ROUGHNESS, metalness: 0, ior: WATER_IOR, side: DoubleSide, transparent: true, depthWrite: false,
     });
     this.richMaterial.onBeforeCompile = (shader) => this.compileRich(shader, false);
-    this.richMaterial.customProgramCacheKey = () => `breakline-lip-rich${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
+    this.richMaterial.customProgramCacheKey = () => `breakline-lip-rich${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
     this.richSlabMaterial = new MeshPhysicalMaterial({
       color: '#ffffff', roughness: RICH_BASE_ROUGHNESS, metalness: 0, ior: WATER_IOR, side: DoubleSide, transparent: true, depthWrite: false,
       // The light kept from behind is the drawn background: dst (1 − alpha), plus the sheet's own light unweighted.
@@ -276,12 +278,16 @@ export class LipSheetMesh {
       blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
     this.richSlabMaterial.onBeforeCompile = (shader) => this.compileRich(shader, true);
-    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
+    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;
       this.richSlabMaterial.needsUpdate = true;
     });
     onHazeLandChange(() => {
+      this.richMaterial.needsUpdate = true;
+      this.richSlabMaterial.needsUpdate = true;
+    });
+    onLookSwitchChange(() => {
       this.richMaterial.needsUpdate = true;
       this.richSlabMaterial.needsUpdate = true;
     });
@@ -303,6 +309,9 @@ export class LipSheetMesh {
       .replace('#include <emissivemap_fragment>', `${slab ? richLipSlabBody : richLipBody}\nwaterGlitterCover = vLipFoam;`)
       .replace('#include <lights_fragment_maps>', RICH_LIP_REFLECTION)
       .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true));
+    // `?waterGlow=on` (round G1): the lengthened glow through the lip, from the sun behind it and the sky.
+    Object.assign(shader.uniforms, lookTuneUniforms);
+    if (lookSwitchState.waterGlow) shader.fragmentShader = withLipGlow(shader.fragmentShader);
     // The horizon haze over the lip, as over the water behind it (the haze-land follow-up).
     const haze = hazeLandRoute('lip', 'rich');
     if (haze) {
