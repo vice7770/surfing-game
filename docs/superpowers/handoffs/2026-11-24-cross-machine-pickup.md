@@ -42,6 +42,27 @@
       - Before `vb`, one wave in ten started breaking 4 m inside Big's take-off (the 10-22 big-start study).
       - `vb` breaks at the take-off more often (62 against 42 over 3 seeds, W1). Its one-in-ten point was never
         measured.
+- **Status, 2026-12-09, about 11:30 UTC (surfer track): 3.9l's E1 rolls the deck in, but the fins swing the board the
+  wrong way first. The gentlest throw is now on the benches for his feel.**
+  - **Part 1** (`claude/hip-lead` `4c5c9a9c`; `?hipLead=compress`, off by default, pinned off online; b1 seed 1, his
+    water, `vb`):
+    - At +0.1 s the rail is 6.7° further in and the body 9.7°, in all 12 turns.
+    - The fins resist the fast roll: their yaw moment is about 40 N·m the wrong way at +0.05–0.10 s. So the
+      deepest wrong-way swing is 1.4–7.2° deeper than A0's in every cell, and G0 failed. The round stopped as
+      registered.
+    - The gentlest useful cell, 100 N·m × 0.10 s: +4.6° at +0.3 s (12 of 12), +2.2° at +0.5 s, +5.1° at +0.75 s, with
+      5 balance falls against 5.
+    - 200 N·m for 0.10 s or more throws him into the turn: 8 falls against 5, 3 lasting rides lost.
+    - My reader reproduces the sweep's table.
+    - The stability report with the switch off: quick and full, 0 regressions.
+    - His address gives the hips 1.2 rad in every stance (`stanceReach=keep`), not the study's 0.4.
+  - **Part 2, from 11:27 UTC, my call:** E1g (100 N·m × 0.10 s, now the switch's built-in cell) runs against A0, and
+    A1 + E1g against A1. Five benches, seeds 1–3, then seeds 4–5 if the lines pass. G0 is reported, not gated, with the
+    flick measured per bench. It is a candidate for his feel ride, not a pass.
+  - **W2c (the wave track, `claude/wave-hold` `05348f3d`):** starting him further in cannot make the right water catch.
+    It needs about 19–20° under the board (36 of 39 catches), and 16 m in gives 8 of 39. My reader agrees on K0's rows.
+  - **Advisor, read-only, since about 11:25:** is the hull's lift as he catches placed physically in the hull law?
+  - **Living docs:** How the Surfer Moves version 65.
 - **Status, 2026-12-09, about 09:40 UTC (surfer track): 3.9k is closed with no arm. The way he lies cannot fix the catch
   on the right water.**
   - **K0** (09:04–09:31 UTC; b1, Big `vb`, seeds 1–3, today's body, no code) stood **3 of 42** on the right water
