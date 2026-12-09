@@ -24,6 +24,10 @@ on this m4". Tags: [M] measured, [I] inferred.*
     from the load. [M]
   - With the switches, the one that slows the sea is `bedDetail`: 0.92 alone, and 0.36–0.37 with all seven on, at
     108–111 fps. The other six together keep 1.00. [M]
+  - **Refined, about 20:45 UTC:** `bedDetail` alone read 0.92 in one run and 1.00 in a repeat, so on its own it sits at
+    the edge. With all seven, the sea falls behind because the drawing's per-pixel work leaves the GPU no room for the
+    sea's step. At render scale 0.5 the same seven keep 1.00 (`../../water-look-g6/README.md`, "Why the sea slows at
+    120 Hz"). [M]
   - Padang was not re-measured.
 
 ## Method
