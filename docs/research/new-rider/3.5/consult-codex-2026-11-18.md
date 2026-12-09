@@ -9161,3 +9161,83 @@ row): `docs/research/stability/hip-lead/README.md` §1 and §10, `REGISTRATION.m
   - The pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9m reviewed: a bigger board does not catch on the right water; lying 4 cm further forward on it catches 10 of 42, too slowly; the thick board rolls in the pop-up on today's water; two read-only studies filed, the hand-over adopted, 3.9n's brief pushed
+
+*Written at 17:19 UTC. The builder's read is on `claude/board-volume` `1c50d322` (registered at `a0b0c111` before the first
+dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` and `out/`.*
+
+- **The run:** three probe-only knobs, identity when off and read by no address: `boardVolume`, `boardSplit` (V: thicker;
+  W: wider and thicker) and `proneShift`. Big waves on `vb`, his address, seeds 1–3, b1's `none:straight` catch, on the
+  right water (K, `&flowW=kinematic`) and on today's (T). Arms V32, W32, V30 and W30, and P: V32 with the body lying
+  4.17 cm further forward, the place that keeps today's resting nose.
+- **C1 (at least 12 stands of 42 on K, median stand speed 15–19 km/h through the water): no board passes.**
+  - K0 3 (median 13.0 km/h), V32 4 (14.0), W32 2 (15.1), V30 3 (14.0), W30 2 (14.3). Every arm stands on s2 w12 and
+    s3 w10, two of K0's three.
+  - P 10 (13.2 km/h, 9.2–16.0), 2 of them in the band. It fails on both counts.
+  - So the volume alone barely moves the catch on the right water. The place moves it more, but the stands it adds are
+    slow.
+- **On today's water** (19 stands on today's board, median 21.0 km/h):
+  - **V32 14 (−5), a cost.** Of the five stands it loses, four end "lost board" 0.68–0.72 s after the pop, at the end
+    of the push. The fifth (s3 w13) is a balance fall 0.77 s after the pop, early in the landing. The roll range from
+    the pop to the stand or fall: median 31.5° against 19.3° on today's board, maximum 78°.
+  - **W32 22 (+3),** keeping all 19. Roll range median 8.2°.
+  - So on this model a thicker board at today's width rolls in the pop-up, and a wider one steadies it.
+- **The standing cost of P** (the only arm with 7 or more K stands; the brief's rule):
+  - **the quick stability report:** 11 regressions, all balance falls 0.26–1.74 s sooner, and 5 improvements. P stands
+    on the test wave faster (5.49 against 5.21 m/s), so its tw-catch rides ride another part of the wave. The tw-ride rides
+    start at the same speed and their falls move both ways, by −1.74 to +3.0 s, on a board only 1.6 cm thicker;
+  - **the turn check** (3.9j's b1 and rb1 on today's water, P against the knobs off, paired by wave because P stands
+    0.17 s sooner): the turn is unchanged (Compress H −0.10° at +0.5 s, paired); the speed over the ground is about
+    0.3 m/s lower at +1 and +2 s after the stick; more rides last (+19 on b1, +16 on rb1); 30 rides regress by
+    CLAUDE.md's rule (15 on each bench).
+- **My check,** with my own readers from the raw rows (`<scratch>/39m-review/`):
+  - the stands, speeds and band counts of every arm on both waters: all match;
+  - the roll ranges and lost boards: the counts match, and the quantiles within 1°;
+  - the controls: the knobs-off turn rows equal 3.9j's A0 rows on b1 and rb1, seeds 2 and 3, with only the control row's
+    `knobs`, `spinUp` and `variants` and the `done` row's `seconds` different;
+  - the turn: Compress H(+0.3, +0.5, +0.75, +1.0) paired −0.11, −0.10, +0.08, +0.22°; vG −0.28 m/s at tS 2 (148 of 164
+    rides lower) and −0.30 at tS 3 (116 of 119);
+  - the stood, lasted, balance and wave counts, and the 32 and 25 rides gained: all match;
+  - the statics reproduce my brief's table to 0.1° and 0.1 cm.
+- **Corrections to the builder's README:**
+  1. "34 paired regressions" counts conditions, not rides. Four rides that now fall also lose more than 0.10 reserve and
+     are counted twice. **30 rides regress** (15 on b1, 15 on rb1).
+  2. §5: the five stands V32 loses on today's water are four lost boards and one balance fall (s3 w13). The table's five
+     lost boards include s3 w12, which today's board loses too.
+- **A correction to my brief:** its §7 said the bigger board's support "acts further forward [I]". The builder measured
+  it 3 cm aft (0.825 → 0.795 m from the tail at 32 L).
+- **The full stability report** with the knobs off: 0 regressions and 0 improvements against `baseline-full.json`
+  (31.8 min, with its 4 processes and nothing else of this track running). Its 227 rides are byte-identical to 3.9l's
+  full report on `d8013089`, so the knobs are identity in the full mode too.
+- **Ruling:**
+  - 3.9m closes. No board reaches C1, and none is a candidate for his ride. The board stays his to decide.
+  - The knobs stay on `claude/board-volume`, identity when off, read by no address.
+- **What it teaches:**
+  - the right water's catch is not a matter of volume. The 32 L board turns down the face a little sooner (24.9° to the
+    face at −0.5 s against 30.5°), but stays 8° behind today's water there, and its hull closes 7–15 N·m of a 134 N·m gap;
+  - lying further forward helps more, at the cost of a slower stand;
+  - the pop-up's roll is the board's width, not its volume.
+- **Two read-only studies, filed** on `claude/the-record` with my signed checks:
+  - **the ocean inventory** (`7c43c4b3`, `docs/research/new-rider/ocean-states/INVENTORY.md`): the nine states of being
+    in the ocean, which reach the right water, and the gaps (the swimmer's 1000 kg/m³ against the lying body's 1025, the
+    plate allowed only when ducking, the duck's impulses after the board's step, the scripted climb). It is the plan for
+    3.9k part 4, not yet registered;
+  - **the placed-start design** (`7dd3c16b`, `docs/research/new-rider/placed-start/DESIGN.md`). It hands a ride caught on
+    today's water over to the right water at its own landing, on the same sea, in a probe copy with no `src` change.
+    **Adopted** for a turn round on K. Every verdict from it is "riding on K from T's catch".
+- **Not run, on purpose:** P on today's water, 28 L, and a wide P (W32 lying 4.23 cm forward). The builder names the wide
+  P as the natural next probe, because W kept today's pop-up. I do not run it now. The catch on K fails on speed as much
+  as on count (P's stands median 13.2 km/h), and 3.9n first asks whether riding on K is worth a catch at all.
+- **3.9n, next:** its brief is on `claude/turn-on-k` `f93b395f`, from `claude/hip-lead` `d8013089`: the turn on the right
+  water from today's catch. b1 first (the controls and the hand-over's checks), then b2, rb1, rb2 and hw with A0 and A1
+  on K. Its builder (opus, high effort) starts once the wave track's frame-rate test ends, and stops before its first
+  game process until I release it.
+- **Rule 16** (his words, shortly before 17:04 UTC): every bench of this track rides the Canyon. The flat-water runs
+  measure the board with no wave under it and stay as controls, with no riding verdict drawn from them.
+- **Living docs:**
+  - How the Surfer Moves version 68: the 3.9k item's 3.9m sentence replaced with its result, and 3.9n named. The builder's
+    proposed text was checked against the rows and merged into mine.
+  - The pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
