@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 16:58 UTC (wave track): the six look switches' frame rate on the M4 Pro, on Vicente's ask
+  ("test the fps for those graphic changes on this m4").**
+  - **Record:** `claude/water-look` `5a1900e3`, `docs/research/water-look-g5/fps/README.md` and its raw survey files.
+    The production build of `7b2b0550`, `fps-survey.mjs --features`, Chrome 158, Big swell, the rider idle, AC power.
+  - **At High (60 fps cap), in a full-size window:** 60 fps with all six on at the Canyon and at Padang. GPU per frame:
+    the Canyon 7.1 → 7.6 ms, Padang 7.3–7.7 → 11.9 ms. At Padang `bedDetail` costs about +2 ms; each of the other five
+    costs 0–0.7 ms. [M]
+  - **The sea's speed:** at Padang with all six on, the wave solver fell to 70 % of real time, and to 89 % with
+    `bedDetail` alone. The Canyon stayed at about 95 %. [M]
+  - **At the 120 Hz cap,** the sea falls behind with every switch off (Canyon about 65 % of real time), and further
+    with all six on (Canyon 40–44 %, Padang about 30 %). Padang's frame rate drops from about 120 to 89–98 fps. [M]
+  - **The machine was busy** (the surfer track's four test rides, load average 6–15). Off and on were interleaved. No
+    idle-machine run was made.
 - **Status, 2026-12-09, about 16:21 UTC (wave track): G5b is checked and accepted behind `?causticSun=on`. The
   graphics rounds pause again for Vicente's eye.**
   - **G5b:** `claude/water-look` `898200fe`, with my check at `7b2b0550` (`docs/research/water-look-g5/README.md`).
