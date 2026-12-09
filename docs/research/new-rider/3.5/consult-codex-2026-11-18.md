@@ -9060,3 +9060,31 @@ The probe's held start sits behind `--sstart held`, with the default unchanged. 
   corrected (`claude/ride-everything` `5131f112`).
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · The hull's lift at the prone catch, traced: placed as its law says; no change to the hull law closes the right water's catch
+
+*Written at about 12:04 UTC. The water-physics advisor's answer (read-only) and my check are in
+`claude/ride-everything`, `docs/research/water-physics/notes/surfer-hull-lift/answer.md` (`a1bb3f15`).*
+
+- **The advisor's finding:**
+  - The 45 / 135 N·m gap is today's water rising 0.53–0.60 m/s too fast under T's tail. It acts through the radiation
+    damper (`mRad`) and the planing pressure (`mP`).
+  - The right water is in moment balance: the tail is 46 cm under, and the body gets about 200 N more support.
+  - Its ranked causes:
+    1. the pair's place and float: the centre of mass is 0.31 m behind the board's, at 0.35 L/kg;
+    2. the face: 12–18°, where about 20° is needed;
+    3. the hull law, which is placed consistently.
+  - The one sourced omission is Shuford's cross-flow (NACA Report 1355), the law 3.2r built and parked. It gives about
+    −26 to −29 N·m, before the window only. The answer does not recommend it as the catch fix, because 3.2r measured
+    its cost to riding.
+- **My check:**
+  - With my own reader on the 17 matched waves: `mRad` +35 / +88, `mP` +11 / +67, the hull +47 / +143, the rider −47 /
+    −143. These are within 2–8 N·m of the answer's.
+  - The total moment is about 0 in both arms.
+  - Not checked: the physics estimates, which the answer marks as such.
+- **Ruling:** no change to the hull law for the catch. The cross-flow patch stays parked unless Vicente asks.
+- **So the right water's catch now waits on his calls:** the board's volume or the body's mass split (Q3, Q4), or a
+  steeper take-off.
+- **Living docs:** How the Surfer Moves version 66 (republished) and the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
