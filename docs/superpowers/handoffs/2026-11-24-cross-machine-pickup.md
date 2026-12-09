@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
+  - **His words:** "I dont have time to test, what work can your start without my input".
+  - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
+    - Two conflicts were resolved: the online pin in `main.ts` and the switch list in `PhysicalMode.test.ts`. `tsc` is clean.
+    - The launch entry `breakline-wave-ride-5193` serves it from a scratch worktree. It is not started.
+  - **Running: W1b,** one Opus builder at high effort. Branch `claude/wave-hold`, brief `3818150b`
+    (`docs/research/canyon-bar-break/hold/BRIEF.md`). It measures his rider on today's wave, `kennedy` and `vb`:
+    - rule 1 against `claude/flow-fix` (the water's bytes with the switch off);
+    - the stability report on the three waves, with today's run as the reference (the project's baseline is not touched);
+    - the speed on the face from those rides;
+    - W1's bot line with his rider;
+    - where the break starts.
+    - It is measurement only, with at most 4 game processes. The weekly usage was 7 % at dispatch.
+  - **His, when he has time:** his ride; which rule becomes the base; merging W1 into main (off by default); the
+    slower-peel arm, only if the wave still runs away; movement work, held until the wave is built (his 12-06 word); the
+    Wave Pool lip's look.
 - **Status, 2026-12-08, about 22:29 UTC (the wave track): W1 built and checked. `kennedy` passes every wave bar; his ride is next.**
   - **The round:** `claude/bar-break`, the builder's `e5c6d2e3` and my check `b847a5b3` (its README, "The coordinator's check"; two wordings corrected in `102558b9`).
     - The switch `?barBreak=kennedy|vb` works on Canyon B only. It is off by default and pinned off online.
