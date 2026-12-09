@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 17:37 UTC (surfer track): 3.9n dispatched, the turn on the right water from today's catch.**
+  - **The builder:** opus at high effort, started at about 17:33 UTC once the wave track's preset survey had ended.
+  - **Branch:** `claude/turn-on-k`, from `claude/hip-lead` `d8013089`. The brief is at `f93b395f`,
+    `docs/research/stability/turn-on-k/BRIEF.md`. It makes no `src` change.
+  - **The gate:** the builder stops before its first game process. The coordinator reads its registration, then releases
+    the runs: b1's three processes first, then b2, rb1 + rb2 and hw (at most 4 at once, CPU only).
+  - **Beside it:** the wave track's G6, with at most 2 game processes and a Chrome. The machine stays at 8 or fewer.
+  - **The stability report:** 3.9l ran the quick and full reports on the same `src` with 0 regressions, so 3.9n reruns
+    only the quick one, as a control of its build.
 - **Status, 2026-12-09, about 17:37 UTC (wave track): every preset holds 60 fps on the Canyon on the M4 Pro (rule 16);
   round G6 (see the rider's hands through the water) started on Vicente's ask.**
   - **The preset survey:** `claude/water-look` `e90c7f33`, `docs/research/water-look-g5/fps/README.md` (its second part)
