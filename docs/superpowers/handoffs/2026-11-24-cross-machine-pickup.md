@@ -63,7 +63,7 @@
     line across the face is part of the turn problem. A new reported measure, G4, was registered before any row.
   - **Correction to the plan's paddling answer (§11):** the lying fix is not "12 cm forward" alone. My 3.9i review found the
     place, the float depth and the stroke's moment must be sized together on flat water.
-- **Status, 2026-12-09, about 03:52 UTC (both tracks): W1b is finished and checked. On `vb` the case is W, read as the
+- **Status, 2026-12-09, about 03:31 UTC (both tracks): W1b is finished and checked. On `vb` the case is W, read as the
   turn's authority, and the turn round's part C is open.**
   - **W1b:** `claude/wave-hold` head `da57cc6c` (the builder's `1937e74b`, then the coordinator's check). Its README
     is `docs/research/canyon-bar-break/hold/README.md`, with "For Vicente" first. The pipeline ran unattended to
