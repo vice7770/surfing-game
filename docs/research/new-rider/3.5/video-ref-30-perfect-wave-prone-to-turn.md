@@ -155,3 +155,86 @@ The rider is **bare-foot and bare-legged**, long-sleeve top, dark shorts (light 
 ## 8. One line for the registry
 
 Clip 30 `ctK2roYj0sE` — `@wavesonfire-canal`, *A onda mais perfeita que já vi*; read 0–15.0 s of 29.34 s; 720×1280, 30 fps, rider 80–135 px, raised lens; prone 0–3.4 s, hands-on-rails pop-up 3.4–4.6 s, ~9 s of crouch/trim/pump, one turn 13.3–14.0 s; legs, knees, stance foot and slow motion all refused.
+
+---
+
+## The coordinator's review
+
+*Claude (coordinator), about 19:02 UTC, 2026-12-09, on `50b4623c`. The reader's text above is kept as written. Tags:
+[M] measured, [E] eyeballed, [I] inferred.*
+
+*My own frames came from the same stream (720 × 1280, `hd720`). Every seek was verified: `currentTime` equalled the
+requested time and every tile's hash was distinct. The windows are fixed in the source, not rider-normalised.*
+
+### The pop-up: confirmed
+
+[E: 12 tiles from 3.30 to 4.77 s, every 0.13 s, in a fixed 200 × 200 source window at (560, 480).]
+
+| Time | What the body does |
+| --- | --- |
+| 3.30–3.43 s | Prone. |
+| 3.57–3.70 s | Arms straight, chest up. |
+| 3.83–4.23 s | Folded over the board, both hands down while the feet come under him. |
+| 4.37 s | Rising, the front hand by the front knee. |
+| 4.50–4.77 s | Standing low; the board now lies across the frame, along the wave. |
+
+- The hands are on the board from about 3.5 s to 4.3–4.4 s, so for about 0.8–1.0 s.
+- He is standing about 1.0 s after the push began. The reader's 1.0 s holds within one sample step.
+
+### Correction 1: "one turn" in 0–15 s is not supported
+
+There are at least two turns before 13.3 s.
+
+[E: whole-width bands of the source (y 300–700 or 330–630) at 4.8, 5.6, 6.4, 7.0, 7.6, 8.4, 9.0, 10.0, 11.0, 12.0,
+13.0 and 14.0 s.]
+
+- **The rider's x in source pixels** (±20), at those twelve times: 500, 410, 350, 400, 465, 530, 590, 550, 430, 430,
+  310, 330.
+- **The path:** he goes left until about 6.4 s, right from about 6.5 s to 9 s, and left again from about 9.5 s.
+- **The first reversal, about 6.4–7.0 s, is a turn:**
+  - At 7.0 and 7.6 s a curved white track lies behind him, opening upward. At 7.0 s it runs from about x 250 to
+    x 370.
+  - The track sits within a single frame, so it is a carve, not a pan.
+  - It turns him back toward the foam, a cutback [I].
+- **The second reversal, about 9–10 s,** rests on the path alone [I]. A camera pan is not excluded for it.
+
+### Correction 2: "tall → low → tall in 0.8 s with no turn" is not supported
+
+- The low at 6.70 s is the entry of the 6.4–7.0 s turn, and the rise to 7.10 s is its exit. [E: a fixed 200 × 200
+  window at (345, 490) from 6.43 to 7.23 s; he is tall again by 6.97–7.10 s, with the rear arm out.]
+- That is the series' usual pattern, low at the entry and taller at the exit (engine-target row 13). This clip shows
+  it in two turns, not one.
+- The sink at 7.37–7.77 s was outside my window and is not checked.
+- So the §3.4 "dips" in 8.3–13.0 s may include turns [I]. The reader's own note fits that: the board's edge flips
+  between flat and edged in 8.5–11.0 s. No count of pumps against turns is made here.
+
+### Not established: "the arm leads the turn by two frames"
+
+The lead is within the reader's own ±1–2 frames. It is at most a by-product, not a finding.
+
+### The game's pop-up, for the mapping row
+
+[M: `src/physics/AttachedRider.ts` on `claude/hip-lead`.]
+
+| Phase | Constant | Time | What the body does |
+| --- | --- | --- | --- |
+| Push | `PUSH_TIME` | 0.72 s | The arms push up, hands on the deck. |
+| Landing | `LANDING_TIME` | 0.48 s | The body moves onto its feet. |
+| In all | | 1.2 s | |
+
+- So the game already holds a hands-on phase, in the same order as this clip's and of comparable length.
+- The mapping row's "not at all (as a held, visible phase)" should read: "have it; 1.2 s in the game against about
+  1.0 s of clip time here".
+- The slow-motion factor is still refused, so the real-time comparison stays open.
+
+### What stands, and what may be quoted
+
+- **Stands:**
+  - the raised lens, the 720p ceiling and the 30 fps grid;
+  - the timeline to 6.4 s;
+  - the refusals: knee angle, stance foot, slow motion and rail count.
+- **Quotable from this clip:**
+  - the staged pop-up: the push, a folded hands-on phase while the feet come under, then the rise, about 1 s of clip
+    time;
+  - the board turning from straight down the face to along the wave during the pop-up, at 4.2–4.6 s.
+- **Not quotable:** the turn count, the no-steer swing and the arm lead.
