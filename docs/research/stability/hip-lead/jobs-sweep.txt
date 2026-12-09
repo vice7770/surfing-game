@@ -1,0 +1,8 @@
+# 3.9l, the sweep (REGISTRATION.md §5). R39L=<scratch> WT=<worktree> python3 -I tools/queue.py jobs-sweep.txt <mine> 8
+# b1, Big seed 1, his water, one cell a process (the knobs are global), the switch on; A0 is K1's (3.9j's b1/A0 seed 1).
+sw|E1-100-60=&hipLead=compress@1,5|1|big||||KNOBS=hipLeadTorque=100:hipLeadTime=0.06
+sw|E1-100-100=&hipLead=compress@1,5|1|big||||KNOBS=hipLeadTorque=100:hipLeadTime=0.1
+sw|E1-100-140=&hipLead=compress@1,5|1|big||||KNOBS=hipLeadTorque=100:hipLeadTime=0.14
+sw|E1-200-60=&hipLead=compress@1,5|1|big||||KNOBS=hipLeadTorque=200:hipLeadTime=0.06
+sw|E1-200-100=&hipLead=compress@1,5|1|big||||KNOBS=hipLeadTorque=200:hipLeadTime=0.1
+sw|E1-200-140=&hipLead=compress@1,5|1|big||||KNOBS=hipLeadTorque=200:hipLeadTime=0.14

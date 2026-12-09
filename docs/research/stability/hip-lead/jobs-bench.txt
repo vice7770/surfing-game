@@ -1,0 +1,20 @@
+# 3.9l, the full benches (REGISTRATION.md §6), seeds 1-3, with the picked cell as the switch's constants (no KNOBS).
+# R39L=<scratch> WT=<worktree> python3 -I tools/queue.py jobs-bench.txt <mine> 8
+# E1 only: A0 is 3.9j's rows on the same water (K1, K2: equal row for row), linked into each bench folder. A12 (A1 + A2,
+# `&reverseDip=sink-pace-compress&entryPace=pace-compress`, never measured together) rides beside E1 on b1 and rb1: part 0's
+# arm on his water from the catch (REGISTRATION.md §7).
+.|b1/E1=&hipLead=compress@1,5;b1/A12=&reverseDip=sink-pace-compress&entryPace=pace-compress@1,5|1|big||||
+.|b1/E1=&hipLead=compress@1,5;b1/A12=&reverseDip=sink-pace-compress&entryPace=pace-compress@1,5|2|big||||
+.|b1/E1=&hipLead=compress@1,5;b1/A12=&reverseDip=sink-pace-compress&entryPace=pace-compress@1,5|3|big||||
+.|rb1/E1=&hipLead=compress@1,5;rb1/A12=&reverseDip=sink-pace-compress&entryPace=pace-compress@1,5|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb1/E1=&hipLead=compress@1,5;rb1/A12=&reverseDip=sink-pace-compress&entryPace=pace-compress@1,5|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb1/E1=&hipLead=compress@1,5;rb1/A12=&reverseDip=sink-pace-compress&entryPace=pace-compress@1,5|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|hw/E1=&hipLead=compress@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|hw/E1=&hipLead=compress@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|hw/E1=&hipLead=compress@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|b2/E1=&hipLead=compress@2,6|1|big||||
+.|b2/E1=&hipLead=compress@2,6|2|big||||
+.|b2/E1=&hipLead=compress@2,6|3|big||||
+.|rb2/E1=&hipLead=compress@2,6|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb2/E1=&hipLead=compress@2,6|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb2/E1=&hipLead=compress@2,6|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
