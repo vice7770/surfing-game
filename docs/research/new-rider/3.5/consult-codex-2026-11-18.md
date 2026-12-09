@@ -8926,3 +8926,42 @@ The probe's held start sits behind `--sstart held`, with the default unchanged. 
   `5fc85b50`).
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9k phase 1 stopped on the board's volume: the source's resting picture cannot float 73 kg on 25.75 L; F1 replaced by a resting guard; the catch on `vb` with the right water measured first (K0)
+
+*Reviewed at about 09:00 UTC. The evidence is `claude/one-physics` `a22cc894`: `REGISTRATION.md` and
+`tools/statics.ts`, with no `src` change and no game process.*
+
+- **The builder's result** [M]:
+  - The rider and board must displace 73.7 L. The board gives at most 25.75 L, so the body must sink at least 47.9 L
+    (62 % of its 76.8 L).
+  - Level with the nose at +2.5 cm, the deck sits 3.2 cm under, and today's parts float 378 N short, wherever he lies.
+  - The static solve uses the game's own parts and reproduces 3.9i's flat rows within 0.7 cm and 0.05°, and the
+    buoyancy within 1 N.
+- **My check.**
+  - **The bound omits the arms.** The tool's own breakdown is 25.3 + 28.1 + 15.8 = 69.2 L at +2 cm. With both arms
+    wet (2 × 5.3 L) it is 79.7 L, so the bound alone does not prove the case at +2 cm.
+  - **The conclusion still holds by my estimate.** Limbs in the water at 950 kg/m³ carry about their own weight. The
+    board (at most 259 N) and the torso's wet layer on a deck about 3 cm under (about 95 N) must then carry the torso,
+    the head and the board: 496 N with the game's masses, so about 140 N short. With Dempster's split it is about 85 N
+    short.
+  - **The source.** I read it myself. Its 2–3 cm is the resting position, lying still in calm water with the board
+    level. It names no rider weight. At 0.35 L/kg that picture is out of reach.
+  - **Today's rest.** The board rests at +6.4° with the tail 26 cm under, the only attitude that keeps the nose out.
+    Lying 2.9 cm further forward levels it, but with the nose 10.4 cm under.
+- **My rulings** (the lines are mine; scope is his):
+  - F1 becomes F1′, a resting guard: lying still, the nose stays out and the pitch is no higher than today's.
+  - **K0 runs first, with no code.** It is the catch on `vb` with `&flowW=kinematic` and today's body (b1, Big, seeds
+    1–3, at most 3 processes). 3.9g's 2 of 42 and 3.9i's take-off reads were on the wave before `vb`. The advisor's
+    3.9g answer says a steeper face at the catch point would drive even a slightly nose-up board.
+  - At 12 of 42 or more, at 15–19 km/h, no lying-body arm is built: 3.9k goes to riding on the right water, and the
+    paddling attitude becomes a later round.
+  - Below 12, the arms aim at the take-off pitch (the advisor's 10–15° gap). F1′, F2 and F3 become guards, and the
+    builder first estimates whether any lever in scope can reach the gap.
+- **For Vicente** (questions sent through the orchestration session at 09:04 UTC):
+  - the board's volume (keep 25.75 L, or about 30–32 L, which floats the coaching's picture);
+  - the body's mass split (the legs are about 10 % of body weight each, against 16–20 %; a fix moves the standing body
+    too).
+- **Living docs:** the pickup (`claude/ride-everything` `1f406c45`). How the Surfer Moves waits for K0.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
