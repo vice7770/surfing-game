@@ -1,0 +1,25 @@
+07:59:25 start cmd 'mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 1 --periods 12 --gain 2.5 --sstart held --json <scratch…> > <scratch…> 2>&1' pid 92859 (mine 0, machine 0 before it)
+07:59:40 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 92923 (mine 1, machine 1 before it)
+07:59:55 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 92951 (mine 2, machine 2 before it)
+08:00:10 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 92996 (mine 3, machine 3 before it)
+08:12:25 end mkdir -p <scratch…> s- exit 0
+08:12:26 start cmd 'mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 2 --periods 12 --gain 2.5 --sstart held --json <scratch…> > <scratch…> 2>&1' pid 96191 (mine 3, machine 3 before it)
+08:12:51 end mkdir -p <scratch…> s- exit 0
+08:12:51 end mkdir -p <scratch…> s- exit 0
+08:12:51 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 96272 (mine 2, machine 2 before it)
+08:13:06 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 96322 (mine 3, machine 3 before it)
+08:13:31 end mkdir -p <scratch…> s- exit 0
+08:13:31 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 96368 (mine 3, machine 3 before it)
+08:25:26 end mkdir -p <scratch…> s- exit 0
+08:25:26 start cmd 'mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 3 --periods 12 --gain 2.5 --sstart held --json <scratch…> > <scratch…> 2>&1' pid 97714 (mine 3, machine 3 before it)
+08:25:51 end mkdir -p <scratch…> s- exit 0
+08:25:51 end mkdir -p <scratch…> s- exit 0
+08:25:51 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 97805 (mine 2, machine 2 before it)
+08:26:06 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 97928 (mine 3, machine 3 before it)
+08:26:32 end mkdir -p <scratch…> s- exit 0
+08:26:32 start cmd "mkdir -p <scratch…> && node --max-old-space-size=3200 <scratch…> --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --sstart held --json <scratch…> > <scratch…> 2>&1" pid 97965 (mine 3, machine 3 before it)
+08:39:17 end mkdir -p <scratch…> s- exit 0
+08:39:47 end mkdir -p <scratch…> s- exit 0
+08:39:57 end mkdir -p <scratch…> s- exit 0
+08:40:27 end mkdir -p <scratch…> s- exit 0
+08:40:37 all done

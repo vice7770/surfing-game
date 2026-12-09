@@ -1,0 +1,6 @@
+today A0: end t p50 3.27 (1.18-4.45) n 44; phase at the end {'held': 6, 'up': 26, 'down': 11, 'released': 1}; lines reaching an up turn 38; first trigger at 1.64 (1.02-2.05) n 38 s; psi at the up start 22.17 (-12.34-25.12) n 38; psi at the up end 41.14 (-21.55-60.07) n 38
+today A1: end t p50 3.35 (1.18-4.68) n 44; phase at the end {'held': 6, 'up': 28, 'down': 7, 'released': 3}; lines reaching an up turn 38; first trigger at 1.64 (1.02-2.05) n 38 s; psi at the up start 22.17 (-12.34-25.12) n 38; psi at the up end 39.22 (-21.55-57.60) n 38
+today: A1 - A0 end time paired: median +0.00, later 13, sooner 12, same 19
+kin A0: end t p50 3.67 (2.38-6.40) n 44; phase at the end {'held': 6, 'up': 19, 'down': 11, 'released': 8}; lines reaching an up turn 38; first trigger at 2.18 (1.28-3.57) n 38 s; psi at the up start 22.75 (3.09-34.69) n 38; psi at the up end 65.17 (31.23-123.98) n 38
+kin A1: end t p50 3.60 (2.43-6.38) n 44; phase at the end {'held': 7, 'up': 19, 'down': 10, 'released': 8}; lines reaching an up turn 37; first trigger at 2.18 (1.28-3.30) n 37 s; psi at the up start 22.54 (8.13-34.69) n 37; psi at the up end 65.72 (34.42-123.98) n 37
+kin: A1 - A0 end time paired: median +0.00, later 10, sooner 13, same 21
