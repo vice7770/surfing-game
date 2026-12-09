@@ -238,3 +238,38 @@ Canyon's sand that change runs no new code.
   [I], not a measured bed.
 - The dry beach above the water (`SpotSeabed`) has no detail. The brief asked for the bed seen through the water.
 - No one has played with either switch yet.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 04:28 UTC, 2026-12-09. The builder's text above is unchanged.*
+
+- **The branch** [M]: head `c8a250c1` on the remote, as handed back. All three commits carry the trailer.
+- **The scope** [M, read in the diff]:
+  - The diff touches drawing code, the stills tool, tests and docs, plus three plumbing lines:
+    - one typed config field (`SurfZoneConfig.bedDetail`), which the solver never reads;
+    - the online pin (`bedDetail: undefined` in `src/main.ts`);
+    - a comment in `PhysicalMode.ts`.
+  - The swept barrel's program key now names only the three switches it draws. Off, every key is empty as before.
+  - Item 1 cuts the crest-light block out only inside `withFaceGlow`, which runs only with `?waterGlow=on`.
+- **Types and tests** [M, run again]:
+  - `tsc --noEmit` is clean on both configs.
+  - `lookSwitches.test.ts`, `waterGlow.test.ts` and `bedDetail.test.ts` pass, 15 of 15. I did not run the wider suite
+    again.
+- **Rule 1** [M, the probe's files]: in every sea, with all four switches off and on, the final hash equals G1's
+  table.
+- **Names and paths** [M]: no local path, and no other game's name, in G3's files or commit messages.
+- **The sheets, by eye,** agree with the text above:
+  - **Sheet 1:** the band stays with the crest light gone and goes with the caustics held at 0. So the band is the
+    caustics. That corrects G2's note and my check under it, now marked there. The replacement changes no still
+    visibly.
+  - **Sheet 2:** the ripples read as fine bands across the sandy bed near the camera, strongest on the Canyon's
+    inside. Elsewhere the change is slight at this size. In the thumbnails the ripples look regular; whether they look
+    natural is for Vicente's eye.
+  - **Sheet 3:** the ripples stay put while the caustics move over them. I saw no crawl.
+- **Open:**
+  - **The caustic band.** At the photo skies' low suns (2° and 6°, two of the three), it draws a bright cyan line
+    along each face's foot. Whether that focus is real, and how strong it should be, is a question for the
+    water-physics advisor.
+  - **The coral look** at the Point and Padang is unseen.
+- **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
+  looked at them.

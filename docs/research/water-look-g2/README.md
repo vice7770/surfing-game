@@ -271,6 +271,10 @@ the same work. They span −0.5 to +1.5 ms. The cost is at most about 1.5 ms and
   - **The default crest light** draws a cyan band under a low sun behind the waves. It comes from the same level march
     and loose guard the advisor found in G1's glow (`CREST_STEEPNESS` 0.01–0.05). The next round takes it on, behind
     the switch.
+    - **Corrected by the coordinator, about 04:28 UTC** [M, G3's sheet 1]: the band is not the crest light. I repeated
+      the builder's untested claim here. Round G3 removed the crest light under `?waterGlow=on` and the band stayed
+      (Δ 0.08). With the caustic map held at 0 it was gone. It is the caustic light on the bed, focused at the face's
+      foot.
   - **The pool face's short navy dash** is one of the navy outlines that the dev switch `?tubeLook=merge` guards
     (ruling 10, 2026-11-11).
 - **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
