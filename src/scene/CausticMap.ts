@@ -83,6 +83,69 @@ float causticLightAt( vec2 xz ) {
 }
 `;
 
+/**
+ * `?causticSun=on`'s blur at a low sun (round G5b): the rms slope of the wind chop the map's sun channel is spread by,
+ * the advisor's σ (about 0.5 m at 3 m of water and a 6° sun). The map is drawn through the chop it resolves; this
+ * stands for the smear of the refracted sun's own direction by the slopes it does not.
+ */
+export const CAUSTIC_SUN_CHOP_SLOPE = 0.08;
+/** The map's texel (m): a blur narrower than half of one is skipped. */
+export const CAUSTIC_TEXEL = CAUSTIC_WINDOW / TARGET;
+
+/**
+ * The blur's radius (m) on a bed `depth` under the water, the sun `sunCosine` over the horizon's normal (its sine of
+ * elevation): σ·depth·(1 − cos i / (n cos t))·sec² t, t the refracted sun's angle from the vertical. The GLSL
+ * `causticSunRadius` is this.
+ */
+export function causticSunBlurRadius(sunCosine: number, depth: number, slope = CAUSTIC_SUN_CHOP_SLOPE): number {
+  const ci = Math.min(1, Math.max(0, sunCosine));
+  const st = Math.sqrt(1 - ci * ci) / WATER_IOR;
+  const ct = Math.sqrt(1 - st * st);
+  return slope * depth * (1 - ci / (WATER_IOR * ct)) / (ct * ct);
+}
+
+/**
+ * GLSL, `?causticSun=on`'s blur at a low sun (round G5b), after `causticSunPars`; the caller passes the depth and the
+ * sun's height (`waterSunDirection.y`), so it reads no uniform of the water's: the sun channel averaged over a nine-tap disc of `causticSunRadius`, the chop's smear of the
+ * refracted sun on a bed that deep. At a high sun or in shallow water the radius falls under half a texel and the map
+ * is read once, as G4 read it.
+ */
+export const causticSunBlurPars = /* glsl */ `
+// ?causticSun=on (round G5b): the sun channel blurred by the chop's smear of a low sun.
+float causticSunRadius( float depth, float sunCosine ) {
+  float ci = clamp( sunCosine, 0.0, 1.0 );
+  float st = sqrt( 1.0 - ci * ci ) / ${WATER_IOR.toFixed(6)};
+  float ct = sqrt( 1.0 - st * st );
+  return ${CAUSTIC_SUN_CHOP_SLOPE.toFixed(4)} * depth * ( 1.0 - ci / ( ${WATER_IOR.toFixed(6)} * ct ) ) / ( ct * ct );
+}
+float causticSunBlurAt( vec2 uv, float radius ) {
+  float c = min( texture( causticMap, uv ).g, ${CAUSTIC_PEAK.toFixed(1)} );
+  if ( radius < ${(0.5 * CAUSTIC_TEXEL).toFixed(6)} ) return c;
+  vec2 r = radius / causticDomain.zw;
+  float sum = c;
+  for ( int k = 0; k < 8; k ++ ) {
+    float a = 2.39996 * float( k );
+    float d = sqrt( ( float( k ) + 0.5 ) / 8.0 );
+    sum += min( texture( causticMap, uv + r * d * vec2( cos( a ), sin( a ) ) ).g, ${CAUSTIC_PEAK.toFixed(1)} );
+  }
+  return sum / 9.0;
+}
+float causticSunMapAt( vec2 xz, float depth, float sunCosine ) {
+  if ( causticStrength <= 0.0 ) return 1.0;
+  vec2 uv = ( xz - causticDomain.xy ) / causticDomain.zw;
+  if ( uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 ) return 1.0;
+  vec2 edge = min( uv, 1.0 - uv ) / ${EDGE.toFixed(2)};
+  float fade = smoothstep( 0.0, 1.0, min( edge.x, edge.y ) );
+  return mix( 1.0, causticSunBlurAt( uv, causticSunRadius( depth, sunCosine ) ), causticStrength * fade );
+}
+vec3 causticSunLightAt( vec2 xz, float depth, float sunCosine ) {
+  return 1.0 + causticSunShare * ( causticSunMapAt( xz, depth, sunCosine ) - 1.0 );
+}
+`;
+
+/** The bed's light under `?causticSun=on`, through the low sun's blur (round G5b). */
+export const CAUSTIC_SUN_BED_LIGHT = 'causticSunLightAt( waterBedXZ, vWaterDepth, waterSunDirection.y )';
+
 /** Where `causticSunPars` goes in a program that has `causticLookupPars`: before its function, after its uniforms. */
 const LOOKUP_START = 'float causticLightAt( vec2 xz ) {';
 
@@ -115,10 +178,11 @@ const BODY_LIT = 'vec3 waterBodyReflectanceLit( float depth, float viewCosine, f
 /**
  * `?causticSun=on` on a Rich program that lights its bed through the water (`waterBodyFragment(…, true, …)`): the bed's
  * light from the sun-weighted channel, focusing only the direct sun's share. Run after any rewrite that reads the bed's
- * light (`?bedDetail=on`'s factor multiplies the vec3 as it did the float).
+ * light (`?bedDetail=on`'s factor multiplies the vec3 as it did the float). The bed's light is read through the low
+ * sun's blur (round G5b, `causticSunBlurPars`) at the water's depth over the bed (`vWaterDepth`).
  */
 export function withCausticSun(fragment: string): string {
-  for (const marker of [LOOKUP_START, BODY_LIT, 'causticLightAt( waterBedXZ )']) {
+  for (const marker of [LOOKUP_START, BODY_LIT, 'causticLightAt( waterBedXZ )', 'vWaterDepth', 'waterSunDirection']) {
     if (!fragment.includes(marker)) throw new Error(`causticSun: no ${marker} in the program`);
   }
   const start = fragment.indexOf(BODY_LIT);
@@ -126,9 +190,9 @@ export function withCausticSun(fragment: string): string {
   const scalar = fragment.slice(start, end);
   const overload = `// ?causticSun=on (round G4): the bed's light per channel.\n${scalar.replace('float bedLight )', 'vec3 bedLight )')}`;
   return fragment
-    .replace(LOOKUP_START, () => `${causticSunPars}\n${LOOKUP_START}`)
+    .replace(LOOKUP_START, () => `${causticSunPars}${causticSunBlurPars}\n${LOOKUP_START}`)
     .replace(BODY_LIT, () => `${overload}${BODY_LIT}`)
-    .split('causticLightAt( waterBedXZ )').join('causticSunLightAt( waterBedXZ )');
+    .split('causticLightAt( waterBedXZ )').join(CAUSTIC_SUN_BED_LIGHT);
 }
 
 /**

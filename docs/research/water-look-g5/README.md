@@ -311,3 +311,68 @@ ran. Differences under about 1 ms are noise here.
   - No photograph has been compared, and there is no motion check of `?thinFoam=on`.
 - **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
   looked at them.
+
+## G5b: the blur under `?causticSun=on`
+
+*Builder: Claude (Opus 5.5), 2026-12-09, on the coordinator's call above: §4's colour check read as warm against its
+own base.*
+
+**For Vicente:** at a low sun, the yellow-green line on the water under `?causticSun=on` is now a soft, faint glow.
+
+### What changed [M: the code]
+
+- `CausticMap.ts`, `causticSunBlurPars`: inside `?causticSun=on` only, the bed's light reads the map's sun channel
+  through a 9-tap disc. Its radius is the chop's smear of the refracted sun on a bed that deep:
+  σ · depth · (1 − cos i / (n cos t)) · sec² t, with σ = `CAUSTIC_SUN_CHOP_SLOPE` = 0.08 (the advisor's rms slope).
+  - About 0.48 m at 3 m of water and a 6° sun; about 0.11 m at 48°; 0.06 m overhead.
+  - Under half a map texel (0.047 m) the map is read once, as G4 read it.
+- The call is `causticSunLightAt( waterBedXZ, vWaterDepth, waterSunDirection.y )`, in every Rich program `?causticSun=on`
+  already rewrites (the tank's, the curl's, the barrel's). The prototype in item 2 changed only the tank's; at the front
+  camera the two give the same blocks and colour (below).
+- The sand's own caustics (`SpotSeabed`) and Classic are unchanged. With the switch off, every program is today's.
+
+### §4 on the final build [M]
+
+Canyon B Big `vb`, GPU, sea 626.15 s, the photo sky's sun seaward. "G4" is the same program with the blur undone in
+the tank's program (a local hook, not in the branch), shot in the same call.
+
+| Check | G4 (before) | G5b (after) | Pass |
+| --- | --- | --- | --- |
+| 6° front against held at 0: Δ (≤ 1) | 1.05 | 0.95 | yes |
+| 6°: the brightest block (about 1.08) | 1.158 | 1.084 | at the limit |
+| 6°: excess R / G / B, sRGB levels | 8.4 / 9.6 / 0.6 | 5.9 / 6.7 / 0.4 | — |
+| 6°: excess in linear light | 0.0126 / 0.0379 / 0.0028 | 0.0083 / 0.0254 / 0.0018 | — |
+| 6°: the rise against its own base (0.038 / 0.217 / 0.315) | +33.1 % / +17.6 % / +0.9 % | +21.7 % / +11.7 % / +0.6 % | yes: red ≥ green |
+| 2° front against held at 0: Δ (≤ 0.3) | 0.01 | 0.01 | yes |
+| 48° front: correlation / contrast / mean | 0.997 / 0.673 / 0.992 | 0.990 / 0.616 / 0.992 | yes |
+| 48° beach: correlation / contrast / mean | 0.985 / 0.665 / 1.000 | 0.983 / 0.649 / 1.000 | yes |
+
+- The 6° measures are G4's: rows 576–688, 16-px blocks; the excess over pixels whose luminance rises more than 2
+  levels (56 254 before, 77 145 after: the trace is spread wider and fainter). The 48° net is against today's net
+  (switch off minus held at 0), the high-passed correlation and std ratio and the mean, as in item 2.
+- The darkest block: 0.957 red, 0.982 green (G4: 0.950, 0.981).
+- Item 2's table gave Δ 0.92 for this blur. Here it is 0.95, every other figure the same. The difference is the
+  reference still: this call shot a warm-up still first (see item 3's note on the first still).
+- GPU time at 6° from the front, 30 frames interleaved, median (q1–q3): G4 4.06 (3.25–5.42) ms, G5b 3.76
+  (3.14–5.89) ms. No cost shows above the noise. Load average about 7.
+
+Sheets: [sheet 6](sheets/sheet-6-g5b-blur-6deg.jpg) (6° and 48° from the front: held at 0 or off, G4, G5b) and
+[sheet 7](sheets/sheet-7-g5b-band-crop.jpg) (the band's rows at full size).
+
+### Rule 1 and tests [M]
+
+- G1's byte probe, bundled from this build, one process at a time: all ten runs (five seas, every switch off, and
+  with `&waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on&thinFoam=on`) equal G1's table:
+  fbbfd48656032a5e, 95ca223f8a7388cb, d924eb07c66a1e86, 293bc508b7107f75, 05b08eae0bf4139d.
+
+- `npx tsc --noEmit` on both configs: clean. `npx vitest run src/scene/ src/dev/ src/game/PhysicalMode`: 117 files, 1160
+  tests pass, 2 expected failures.
+- `CausticMap.test.ts`: the radius (about 0.5 m at 3 m and 6°, about 0.11 m at 48°, falling as the sun climbs, under
+  half a texel at 48° over 1 m) and the program's blur. `lookSwitches.test.ts`: the three Rich programs read the
+  blurred light; off, none changes.
+
+### Not done, or not verified
+
+- The blurred trace's block sits at the limit (1.084 against about 1.08). The held-at-0 still's own blocks reach 1.08.
+- Only the front camera was measured at 6°. The beach, water and raised cameras were not shot again.
+- No motion check: the radius follows `vWaterDepth`, which moves with the waves.

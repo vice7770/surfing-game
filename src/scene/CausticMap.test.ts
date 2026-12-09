@@ -1,7 +1,7 @@
 import { DataTexture, Vector2, Vector3, Vector4 } from 'three';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CAUSTIC_WINDOW, CausticMap, causticLookupPars, causticSunShare, createCausticUniforms, withCausticSun } from './CausticMap';
+import { CAUSTIC_SUN_BED_LIGHT, CAUSTIC_TEXEL, CAUSTIC_WINDOW, CausticMap, causticSunBlurRadius, causticLookupPars, causticSunShare, createCausticUniforms, withCausticSun } from './CausticMap';
 import { waterBodyFragment, waterOpticsPars } from './waterOptics';
 import { withRockBed } from './water/rockBed';
 import { setLookSwitch } from './water/lookSwitches';
@@ -112,6 +112,35 @@ describe('caustic map', () => {
     const fragment = withCausticSun(shader.fragmentShader);
     expect(fragment.split('mix( waterBedAlbedo, waterRockAlbedo, vWaterRock ) * bedLight * reach')).toHaveLength(3);
     expect(fragment).toContain('vec3 waterBodyReflectanceLit( float depth, float viewCosine, float sunCosine, vec3 bedLight )');
-    expect(fragment).toContain('causticSunLightAt( waterBedXZ ) );');
+    expect(fragment).toContain(`${CAUSTIC_SUN_BED_LIGHT} );`);
+  });
+  it("blurs the sun channel by the chop's smear of a low sun (round G5b): about 0.5 m at 3 m and 6 deg, skipped high", () => {
+    const sine = (deg: number) => Math.sin((deg * Math.PI) / 180);
+    expect(causticSunBlurRadius(sine(6), 3)).toBeGreaterThan(0.45);
+    expect(causticSunBlurRadius(sine(6), 3)).toBeLessThan(0.52);
+    expect(causticSunBlurRadius(sine(48), 3)).toBeGreaterThan(0.09);
+    expect(causticSunBlurRadius(sine(48), 3)).toBeLessThan(0.13);
+    // A high sun over a metre of water: under half a texel, so the map is read once.
+    expect(causticSunBlurRadius(sine(48), 1)).toBeLessThan(0.5 * CAUSTIC_TEXEL);
+    // Overhead, a tilt of the surface still turns the refracted ray by (1 - 1/n) of it.
+    expect(causticSunBlurRadius(1, 3)).toBeCloseTo(0.08 * 3 * (1 - 1 / 1.333), 6);
+    expect(causticSunBlurRadius(sine(6), 0)).toBe(0);
+    // It falls as the sun climbs.
+    let last = Infinity;
+    for (const deg of [2, 6, 15, 30, 48, 70]) {
+      const r = causticSunBlurRadius(sine(deg), 2);
+      expect(r).toBeLessThan(last);
+      last = r;
+    }
+    const shader = {
+      vertexShader: 'void main() {\nvWaterDepth = max( 0.0, h - waterBedAt( xz ) );\n}',
+      fragmentShader: `#include <common>\n${waterOpticsPars}\n${causticLookupPars}\n${waterBodyFragment(false, true)}`,
+    };
+    const fragment = withCausticSun(shader.fragmentShader);
+    expect(fragment).toContain('?causticSun=on (round G5b)');
+    expect(fragment).toContain('causticSunBlurAt( uv, causticSunRadius( depth, sunCosine ) )');
+    expect(fragment).toContain(`if ( radius < ${(0.5 * CAUSTIC_TEXEL).toFixed(6)} ) return c;`);
+    expect(fragment).toContain('0.0800 * depth');
+    expect(fragment).not.toContain('causticSunLightAt( waterBedXZ ) ');
   });
 });

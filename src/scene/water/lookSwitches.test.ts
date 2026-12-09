@@ -142,7 +142,8 @@ describe("round G1's look switches", () => {
             expect(changed).toEqual([true, true, true, false, false]);
             for (const k of [0, 1, 2]) {
               expect(on[k].fragment).toContain('?causticSun=on (round G4)');
-              expect(on[k].fragment).toContain('causticSunLightAt( waterBedXZ )');
+              expect(on[k].fragment).toContain('causticSunLightAt( waterBedXZ, vWaterDepth, waterSunDirection.y )');
+              expect(on[k].fragment).toContain('?causticSun=on (round G5b)');
               expect(on[k].fragment).not.toContain('causticLightAt( waterBedXZ )');
               expect(on[k].fragment).toContain('vec3 waterBodyReflectanceLit( float depth, float viewCosine, float sunCosine, vec3 bedLight )');
               expect(before[k].fragment).not.toContain('causticSun');
