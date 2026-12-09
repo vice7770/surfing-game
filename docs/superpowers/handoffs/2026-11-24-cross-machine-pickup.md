@@ -51,7 +51,7 @@
       deepest wrong-way swing is 1.4–7.2° deeper than A0's in every cell, and G0 failed. The round stopped as
       registered.
     - The gentlest useful cell, 100 N·m × 0.10 s: +4.6° at +0.3 s (12 of 12), +2.2° at +0.5 s, +5.1° at +0.75 s, with
-      5 balance falls against 5.
+      5 balance falls against 5, though 2 came 0.25 s or more sooner (the regression rule's kind; the wave track's catch).
     - 200 N·m for 0.10 s or more throws him into the turn: 8 falls against 5, 3 lasting rides lost.
     - My reader reproduces the sweep's table.
     - The stability report with the switch off: quick and full, 0 regressions.

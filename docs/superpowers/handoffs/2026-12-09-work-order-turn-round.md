@@ -298,7 +298,9 @@ The measurements pick the next round. Check §10 before each one.
   speed only on today's water.
   - **Amended 2026-12-09, 08:03 UTC (the coordinator, on the orchestration session's advice): 3.9k runs next, before
     the turn's entry.** C1 found that on today's water the held line reaches the wave's foot within about 2 s, while
-    on the right water it stays higher on the face and holds two to three times as often. So speed and line verdicts
+    on the right water it stays higher on the face and passes 81 of 176 held lines against 12 (29 against 11 in Compress
+    at ψ 60; corrected 2026-12-09 from "two to three times", which fits that cell only), though slower over the ground in
+    the first 3 s. So speed and line verdicts
     on today's water are suspect, and so is any turn design judged by them. 3.9k's part 3 also runs the turn entry's
     part 0: A0, A1, A2 and A1+A2 on b1, b2, rb1, rb2 and his way, on the right water.
   - **Amended 2026-12-09, 09:40 UTC (the coordinator): 3.9k closed after its phase 1, with no arm and no `src`
