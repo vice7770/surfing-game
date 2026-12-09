@@ -63,6 +63,24 @@
     line across the face is part of the turn problem. A new reported measure, G4, was registered before any row.
   - **Correction to the plan's paddling answer (§11):** the lying fix is not "12 cm forward" alone. My 3.9i review found the
     place, the float depth and the stroke's moment must be sized together on flat water.
+- **Status, 2026-12-09, about 03:43 UTC (wave track): G2 is checked and accepted behind its switches. G3 has started.**
+  - **G2** (`claude/water-look`, built at `d5f57390`, the coordinator's check at `62e3b7a0`):
+    - **`?faceStreaks=on`:** the pool's dark specks are fixed. The layer tipped the surface's normal past the eye, and
+      the shader then drew it navy. The lines are about half as strong on the pool and a little weaker on the Canyon.
+      In motion they move with the face.
+    - **`?waterGlow=on`:** the face part is rebuilt from the water-physics advisor's model: a refracted march, the
+      critical angle at the back, the spot's own attenuation and a sun lobe.
+      - It never draws a band on a swell, and nothing changes with the sun behind.
+      - On the Canyon it shows nothing: the height field's steepest faces are 22–33°, and a glow needs about 45°.
+    - **Rule 1** holds, 10 of 10 runs. The cost is within the noise: 0 to about 1.5 ms.
+  - **Today's own faults:**
+    - The default crest light draws a cyan band under a low sun behind the waves.
+    - The pool face's short navy dash is one of the navy outlines that the dev switch `?tubeLook=merge` already guards.
+  - **The Canyon's gentle faces** agree with the local study: a glow and streaks need steep faces. Steeper faces are
+    wave shape work, which waits for Vicente.
+  - **G3** (brief `8e353809`, `docs/research/water-look-g3/BRIEF.md`), the same builder:
+    - with `?waterGlow=on`, the physical face model replaces today's crest light and its band;
+    - a procedural seabed detail behind `?bedDetail=on`, seen as a paddler sees it.
 - **Status, 2026-12-09, about 03:31 UTC (both tracks): W1b is finished and checked. On `vb` the case is W, read as the
   turn's authority, and the turn round's part C is open.**
   - **W1b:** `claude/wave-hold` head `da57cc6c` (the builder's `1937e74b`, then the coordinator's check). Its README
