@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 22:03 UTC (wave track): G7's finding 1 is fixed and reviewed.**
+  - **Commits:** `claude/sea-guard` `e2d916a6`. The fix and its test are at `99bbce59`.
+  - **The fix:** `SeaGuard.restart` keeps the later end of the ignore already running, so a gap no longer cuts a new
+    sea's 3 s to about 1.4 s.
+  - **The tests:**
+    - the new test fails without the fix (first step 4.7 s) and passes with it (6.0 s);
+    - 25 of 25 guard tests pass, and `tsc` is clean on both configs;
+    - the build is redone.
+  - **My review:** I read the diff, and every caller of `restart` keeps its meaning. A level change still opens the
+    window at once, because it only happens after any ignore has ended.
+  - **His calls:** whether to try it, the retry policy and the default. The first step's timing changes by about 1.6 s;
+    the benches' other lines are unaffected. [I]
 - **Status, 2026-12-09, about 22:00 UTC (wave track): G7, the sea-first guard, benched. Every pass line is met.**
   - **Record:** `claude/sea-guard` `0cc51cd8`, `docs/research/sea-guard/README.md`. Eight runs on the Canyon at
     21:31–21:57 UTC, in a quiet window the surfer track held. The machine went back to it at 21:56.
