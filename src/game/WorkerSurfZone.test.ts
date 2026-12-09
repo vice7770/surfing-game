@@ -554,5 +554,9 @@ describe('step 3.9o: the front pump\'s press on its way to the ride', () => {
     const { status: _status, ...buffers } = ready.snapshot;
     await core.handle({ type: 'advance', steps: 3, buffers, input: { ...idle, frontPump: true } });
     expect(steps.mock.calls.map(([, , request]) => request.frontPump)).toEqual([true, false, false]);
+    // Without a press the later steps' requests carry no front-pump field, as before the switch.
+    steps.mockClear();
+    await core.handle({ type: 'advance', steps: 2, buffers, input: idle });
+    expect(steps.mock.calls.map(([, , request]) => 'frontPump' in request)).toEqual([false, false]);
   });
 });

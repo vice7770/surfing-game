@@ -114,8 +114,9 @@ last frame counts, as the stability report's labels count it); a balance fall: t
   the share, fade, force, drop and swing; **switch off, and switch on with no presses, every stance and drive of
   `hipLead.test.ts`'s flat-water bench rides as today frame for frame** (its digests, recorded at `525646bb`), and off a
   press does nothing; on, the push per stance (0.3 m/s × the share below 6 m/s) over the up half, the 0.5 s cadence and
-  a press during a pump ignored, the fade at 8 and 11 m/s, nothing lying down or in the air, X still lies down and pops
-  up; the binding's context, its labels on both layouts, no clash with another default binding on either device, an
+  a press during a pump ignored (at 10 m/s), the fade from 8 m/s (the push 0.3 m/s × the fade read over the up half)
+  and none from 14 m/s (the board still over 10 m/s through the water), nothing lying down or in the air, X still lies
+  down and pops up; the binding's context, its labels on both layouts, no clash with another default binding on either device, an
   older save, the Controls rows only with the switch, and the press once per press, standing only.
 - **`npm run report:stability`**, quick and full, switch off (default `--extra`) and on (`&frontPump=on` added). Off
   must be identical: against the baseline (0 regressions, 0 improvements) and, ride for ride, against the switch-on run
@@ -159,6 +160,12 @@ dev only, which drives the bench's ride through the game's own controls path).
 - **The route:** `WorkerSurfZone.test.ts` gains the press's way to the ride: the worker host keeps a press until an
   advance carries it, once; the local host keeps it across an advance of no steps; a batch gives it to
   `RideSession.step` on its first step only, as the pop-up.
+- **At the first test run (after the hold):** three of my own tests were wrong, not the build. The flat-water bench slows
+  the board (8 m/s at the start, about 6 at the push, 11 m/s under 10 by the push; at 5 m/s the rider falls near 2.1 s,
+  presses or not), so the cadence test rides at 10 m/s and the fade test reads the fade the probe applied, and its
+  no-push half starts at 14 m/s. And the runner gave a batch's later steps `frontPump: false` with or without a press,
+  so a batched request no longer matched two single ones (the worker core's equivalence test): it now adds the field
+  only when the batch carries a press. Nothing in the push, the legs, the benches or the lines changed.
 - **The order** (`jobs.txt`): the quick report with the switch off first, alone; then T1 alone, the machine's game
   processes counted before and after; then the benches; then quick on, full off and full on, each alone.
 

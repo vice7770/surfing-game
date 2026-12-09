@@ -183,23 +183,35 @@ describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
   });
 
   it('on: two pumps a second at most; a press during a pump is ignored', () => {
-    const r = ride('none', 'straight', ON, (t) => t >= 0.5 && t < 2.5, 2.6, 5);
+    // At 10 m/s (no push, the fade's end; on flat water a slower board stalls and the rider falls before 2.5 s).
+    const r = ride('none', 'straight', ON, (t) => t >= 0.5 && t < 2.4 - STEP / 2, 2.5, 10);
+    expect(r.rider.attached).toBe(true);
     const starts = r.probe.map((p, i) => (i > 0 && p.n > r.probe[i - 1].n ? i : -1)).filter((i) => i >= 0);
-    expect(starts.length).toBe(4);
-    expect(starts.slice(1).map((s, i) => s - starts[i])).toEqual([30, 30, 30]);
-    expect(r.probe[r.probe.length - 1].ig).toBe(Math.round(2 / STEP) - 4);
+    expect(starts).toEqual([30, 60, 90, 120]);
+    const last = r.probe[r.probe.length - 1];
+    expect(last.pr).toBe(Math.round(1.9 / STEP));
+    expect(last.ig).toBe(Math.round(1.9 / STEP) - 4);
   });
 
   it('on: the push fades with the speed through the water', () => {
     const at8 = ride('none', 'straight', ON, once, 1.5, 8);
     const last8 = at8.probe[at8.probe.length - 1];
     expect(last8.n).toBe(1);
-    expect(last8.Jt / last8.M).toBeGreaterThan(0.1);
-    expect(last8.Jt / last8.M).toBeLessThan(0.2);
-    const at11 = ride('none', 'straight', ON, once, 1.5, 11);
-    const last11 = at11.probe[at11.probe.length - 1];
-    expect(last11.n).toBe(1);
-    expect(last11.Jt).toBe(0);
+    // Flat water slows the board (8 m/s at the start, about 6 at the push): the fade is read each substep from the speed
+    // through the water, so the push is 0.3 m/s × the fade over the up half, between none and full.
+    const pushing = at8.probe.filter((p) => p.f > 0);
+    const fade = pushing.reduce((sum, p) => sum + p.fd, 0) / pushing.length;
+    expect(pushing.length).toBe(Math.round(FRONT_PUMP_UP / STEP));
+    expect(fade).toBeGreaterThan(0.5);
+    expect(fade).toBeLessThan(1);
+    expect(last8.Jt / last8.M).toBeCloseTo(FRONT_PUMP_DV * fade, 2);
+    // Fast enough that the board is still over 10 m/s through the water at the end of the up half: no push.
+    const fast = ride('none', 'straight', ON, once, 1.5, 14);
+    const up = fast.frames.slice(Math.round(0.75 / STEP), Math.round(1.0 / STEP) + 1);
+    expect(Math.min(...up.map((f) => Math.hypot(f[7], f[9])))).toBeGreaterThan(10);
+    const lastFast = fast.probe[fast.probe.length - 1];
+    expect(lastFast.n).toBe(1);
+    expect(lastFast.Jt).toBe(0);
   });
 
   it('on: lying down, or in the air, a press does nothing', () => {

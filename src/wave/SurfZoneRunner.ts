@@ -784,7 +784,7 @@ export class SurfZoneRunner {
     this.updateContact();
     if (session) {
       // A press (pop-up, retry, the front pump) counts once per batch; held controls apply to every step.
-      const request = step === 0 ? input : { ...input, popUp: false, retry: false, place: undefined, frontPump: false };
+      const request = step === 0 ? input : { ...input, popUp: false, retry: false, place: undefined, ...(input.frontPump ? { frontPump: false } : {}) };
       // The stance changes between rides: at a retry or a placement, or while the rider is off the board (a fallen
       // rider climbs back on without a retry, and nothing is drawn from the rider meanwhile).
       if ((request.retry || request.place || !session.rider.attached) && request.stance) session.rider.stance = request.stance;

@@ -7,10 +7,10 @@ cmd|<scratch>/rep/quick-off.exit|cd <wt> && npm run report:stability -- --mode q
 wait
 # T1, the step's cost: one process alone (PROBE=off: the benchmark's rows, no ledgers), switch off and on interleaved in
 # one process; the machine's game processes counted before and after.
-cmd|<scratch>/out/ps-tm-before.txt|ps ax -o command | grep -e '--max-old-space-size' | grep -v grep | wc -l > <scratch>/out/ps-tm-before.txt
+cmd|<scratch>/out/ps-tm-before.txt|ps ax -o command | awk '$1 ~ /node$/ && /max-old-space-size/' | wc -l > <scratch>/out/ps-tm-before.txt
 tm|t/off=@1,5;t/on=&frontPump=on@1,5|1|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||PROBE=off,TIMING=on
 wait
-cmd|<scratch>/out/ps-tm-after.txt|ps ax -o command | grep -e '--max-old-space-size' | grep -v grep | wc -l > <scratch>/out/ps-tm-after.txt
+cmd|<scratch>/out/ps-tm-after.txt|ps ax -o command | awk '$1 ~ /node$/ && /max-old-space-size/' | wc -l > <scratch>/out/ps-tm-after.txt
 wait
 # P: the pump and its pair, switch on, and the same drives switch off (C1, C2).
 .|P/off=@1,5;P/on=&frontPump=on@1,5|1|big||||
