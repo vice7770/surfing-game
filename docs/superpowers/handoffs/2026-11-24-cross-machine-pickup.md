@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner direction, 2026-12-09, about 22:05 UTC (wave track): serve the sea guard after the front pump.**
+  - **The question:** "Should I serve the guard on 5193 for you after your front-pump test?"
+  - **His answer:** "Yes, after the pump".
+  - **The plan:**
+    - 5193 serves the surfer track's front pump first;
+    - when he is done with that and its server is stopped, the surfer track tells the wave track;
+    - the wave track then serves `claude/sea-guard` (`e2d916a6`) on 5193 as a dev server and tells him how to try it:
+      Custom with the screen's frame cap, `?seaGuard=on` with the seven look switches, on the Canyon, with "Show
+      telemetry" on.
 - **Status, 2026-12-09, about 22:03 UTC (wave track): G7's finding 1 is fixed and reviewed.**
   - **Commits:** `claude/sea-guard` `e2d916a6`. The fix and its test are at `99bbce59`.
   - **The fix:** `SeaGuard.restart` keeps the later end of the ignore already running, so a gap no longer cuts a new
