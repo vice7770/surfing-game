@@ -22,9 +22,13 @@
     - a different board or body (his Q3 and Q4).
   - **The record:** `claude/one-physics` `68d9ab0c` (the registration's §3 correction and §7; no `src`). The
     right water stays a switch.
-  - **Next on the surfer track:** the turn entry (3.9l, E1 `&hipLead=compress`). Its part 0 on the right water has to
-    start standing (C2b's bot probe did), since the catch there fails. The first second is judged on his water. The
-    ocean (3.9k's part 4, measured first) is queued after it.
+  - **3.9l started at 09:44 UTC:** the turn's entry, E1 (`&hipLead=compress`, off by default), on `claude/hip-lead`
+    from `claude/turn-round` `285206e0`. It is the hip-across rotor he already has, thrown away from the turn for
+    about 0.1 s at the stick's onset. Its first control is a stop rule: the deck rolls into the turn at +0.1 s.
+    It is judged on 3.9j's lines plus the first half second, on his water. The right water's part 0 runs from a
+    placed standing start, if the probe port is small. The ocean (3.9k's part 4, measured first) is queued after it.
+  - **Asked of the wave track** (through the orchestration session, 09:45 UTC): whether a steeper face where he
+    catches is in scope, the one lever that could make the right water ridable.
   - **Living docs:** How the Surfer Moves version 64; this pickup.
 - **Status, 2026-12-09, about 08:50 UTC (surfer track): 3.9j's follow-up is checked, and 3.9k has started.**
   - **The follow-up (C2b)** is on `claude/turn-round` `285206e0` (remote checked). It changed no `src`, default or
