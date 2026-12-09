@@ -239,3 +239,36 @@ The map's pass was not timed apart from the water's: the tool times whole frames
 - The 48° net's correlation at the beach and inside is held down by JPEG noise. Raw-pixel nets were not taken.
 - The Beach was not shot. G3's note about its "strong caustics" is unverified (see the finding above).
 - No one has played with the switch yet.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 07:00 UTC, 2026-12-09. The builder's text above is unchanged.*
+
+- **The branch** [M]: head `7d5f9d5f` on the remote, as handed back. Both commits carry the trailer.
+- **The scope** [M, read in the diff]:
+  - Every new shader part is added only under `lookSwitchState.causticSun`.
+  - The curl's and the swept barrel's program keys gain the switch's name only when it is on. The map's programs
+    compile again only when the switch changes.
+  - `src/main.ts` pins `causticSun: undefined` online.
+  - The two new `setSkyLight` calls in `src/main.ts` only set the share's uniform, which no program reads with the
+    switch off. The caustic map is always built, so neither call can fail.
+  - The solver gains one typed config field, which it never reads.
+- **Types and tests** [M, run again]:
+  - `tsc --noEmit` is clean on both configs.
+  - The five touched test files pass, 26 of 26: the caustic map's, the caustic maths', and the look switches', bed
+    detail's and glow's. I did not run the wider suite again.
+- **Rule 1** [M, the probe's files]: in every sea, with all five switches off and on, the final hash equals G1's table.
+- **Names and paths** [M]: no local path, and no other game's name, in G4's files or commit messages.
+- **The sheets, by eye,** agree with the text above:
+  - **Sheet 1:** the cyan line along the face's foot is gone at 2°. At 6° a faint green trace stays in its place.
+  - **Sheet 2:** shows that trace up close. It is faint, but plain to see.
+  - **Sheet 3:** the 48° net keeps its places, a little softer. Classic is unchanged with the switch on.
+  - **Sheet 5:** at Padang's lineup the coral cracks draw as dark rings. They read as drawn lines.
+- **The §4 misses at 6°** stand as the builder measured them: three checks fail narrowly, from the front camera. The
+  band is about a tenth of today's (Δ 1.03 against 10.84). Whether to fix the trace is the coordinator's next call,
+  and I have not made it yet. The builder listed three options: a lower cap on the sun's channel, a blur at a low
+  sun, or a smaller share.
+- **The white web** on shallow water at 48° is not the caustics, as the builder found. My G3 check said otherwise,
+  and is corrected there.
+- **Accepted as built, behind its switch.** Nothing changes a default. The switch stays off until Vicente has looked
+  at it.

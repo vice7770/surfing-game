@@ -266,6 +266,9 @@ Canyon's sand that change runs no new code.
     inside. Elsewhere the change is slight at this size. In the thumbnails the ripples look regular; whether they look
     natural is for Vicente's eye.
   - **Sheet 3:** the ripples stay put while the caustics move over them. I saw no crawl.
+    - **Corrected by the coordinator, about 07:00 UTC** [M, G4's README]: the moving white web over the ripples is
+      not the caustics. G4 found it unchanged with the caustic map held at 0, at this camera and at Padang. What draws
+      it is open; the foam's lace or the sun's glitter are guesses [I]. The ripples' steadiness still holds.
 - **Open:**
   - **The caustic band.** At the photo skies' low suns (2° and 6°, two of the three), it draws a bright cyan line
     along each face's foot. Whether that focus is real, and how strong it should be, is a question for the
