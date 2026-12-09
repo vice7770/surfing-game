@@ -185,12 +185,17 @@ requested time and every tile's hash was distinct. The windows are fixed in the 
 
 There are at least two turns before 13.3 s.
 
-[E: whole-width bands of the source (y 300–700 or 330–630) at 4.8, 5.6, 6.4, 7.0, 7.6, 8.4, 9.0, 10.0, 11.0, 12.0,
-13.0 and 14.0 s.]
+[M: a dark-suit finder, the median x and y of the source pixels with r < 40, g < 45 and b < 50 in rows 360–760.
+Every seek was verified. Whole-width bands at the same times show the same picture.]
 
-- **The rider's x in source pixels** (±20), at those twelve times: 500, 410, 350, 400, 465, 530, 590, 550, 430, 430,
-  310, 330.
-- **The path:** he goes left until about 6.4 s, right from about 6.5 s to 9 s, and left again from about 9.5 s.
+| t (s) | 4.8 | 5.6 | 6.4 | 6.7 | 7.0 | 7.6 | 8.4 | 9.0 | 9.5 | 10.0 | 10.5 | 11.0 | 11.5 | 12.0 | 13.0 | 14.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| x (px) | 515 | 424 | 357 | 361 | 398 | 522 | 581 | 607 | 597 | 558 | 534 | 525 | 489 | 470 | 372 | 219 |
+
+- **Correction to this review**, about 19:08 UTC: the first version gave x values eyeballed from scaled bands, and
+  they were off by up to 110 px (11.0 s read 430, measured 525). The path's shape, and both reversals, hold.
+- **The camera:** the lens closes in through 13–14 s, so the later x values mix the rider's motion with the zoom.
+- **The path:** he goes left until about 6.4–6.7 s, right until about 9.0 s, and left again from about 9.5 s.
 - **The first reversal, about 6.4–7.0 s, is a turn:**
   - At 7.0 and 7.6 s a curved white track lies behind him, opening upward. At 7.0 s it runs from about x 250 to
     x 370.
@@ -238,3 +243,24 @@ The lead is within the reader's own ±1–2 frames. It is at most a by-product, 
     time;
   - the board turning from straight down the face to along the wave during the pop-up, at 4.2–4.6 s.
 - **Not quotable:** the turn count, the no-steer swing and the arm lead.
+
+### 10–12 s, the owner's question
+
+[E: 24 tiles from 10.0 to 12.2 s, every 0.1 s, in fixed 200 × 200 windows at (540, 540) and (492, 533). M: the
+finder's path, every 2 frames.]
+
+- **Where he is:** riding left along the wave, out of the turn he made at about 9.0–9.5 s. At 10.0–10.1 s the board
+  is still edged and spray is in the air.
+  - From 10.0 to 12.0 s, x goes from 558 to 470, steadily. The head stays within about ±10 px of one height, so he
+    keeps one line along the face, with no big climb or drop [M].
+- **What the body does:** he pumps in a medium crouch.
+  - The board rocks from one rail to the other about every half second, edged at about 10.0, 10.4–10.5, 10.9–11.0,
+    11.5 and 11.9 s and flatter between [E].
+  - The legs bend and straighten with it [E].
+  - The arms take turns: the front arm, the one toward the travel, reaches out at about 10.2–10.4, 11.3–11.4 and
+    12.1–12.2 s; the back arm goes out behind at about 10.6–10.9 and 11.6–11.8 s [E].
+- **Count:** about 3–4 pump cycles in the 2 s, a period of about 0.5–0.6 s [E]. That agrees with the reader's §3.4
+  (0.4–0.6 s).
+- **Not read:** knee angles, and whether a given rise is the legs extending or the board climbing the face. The head's
+  height does not separate the two.
+
