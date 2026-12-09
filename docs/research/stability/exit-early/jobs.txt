@@ -1,0 +1,37 @@
+# 3.9e, in order (one queue, tools/queue.py; at most 6 of mine, none started at 8 or more machine-wide). name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?
+# His address with the braced legs (BASE &cueLater=on&plantFloor=6&flows=three&legTwist=braced). EASE=0.3: the eased release (REGISTRATION.md §1).
+# 1. b1 eased: Big seeds 1-3, the stick 1 s, hold 5, with the place rows.
+.|b1/X0=@1,5;b1/X1=&exitEarly=x1@1,5;b1/X2=&exitEarly=x2@1,5|1|big||||PITCH=on,PLACE=on,EASE=0.3
+.|b1/X0=@1,5;b1/X1=&exitEarly=x1@1,5;b1/X2=&exitEarly=x2@1,5|2|big||||PITCH=on,PLACE=on,EASE=0.3
+.|b1/X0=@1,5;b1/X1=&exitEarly=x1@1,5;b1/X2=&exitEarly=x2@1,5|3|big||||PITCH=on,PLACE=on,EASE=0.3
+# 2. The step check (s1): b1 with today's step release, X1 and X2 (against 3.9d's A0, R3, R1).
+.|s1/X1=&exitEarly=x1@1,5;s1/X2=&exitEarly=x2@1,5|1|big||||PITCH=on,PLACE=on
+.|s1/X1=&exitEarly=x1@1,5;s1/X2=&exitEarly=x2@1,5|2|big||||PITCH=on,PLACE=on
+.|s1/X1=&exitEarly=x1@1,5;s1/X2=&exitEarly=x2@1,5|3|big||||PITCH=on,PLACE=on
+# 3. m8 eased: Medium seeds 1-3, his way steered and unsteered, the stick 1 s, hold 8.
+.|m8/X0=@1,8;m8/X1=&exitEarly=x1@1,8;m8/X2=&exitEarly=x2@1,8|1|medium|hisway:left,hisway:right,hisway,twin|||PITCH=on,PLACE=on,EASE=0.3
+.|m8/X0=@1,8;m8/X1=&exitEarly=x1@1,8;m8/X2=&exitEarly=x2@1,8|2|medium|hisway:left,hisway:right,hisway,twin|||PITCH=on,PLACE=on,EASE=0.3
+.|m8/X0=@1,8;m8/X1=&exitEarly=x1@1,8;m8/X2=&exitEarly=x2@1,8|3|medium|hisway:left,hisway:right,hisway,twin|||PITCH=on,PLACE=on,EASE=0.3
+# 4. b2 eased: Big seeds 1-3, the stick 2 s, hold 6.
+.|b2/X0=@2,6;b2/X1=&exitEarly=x1@2,6;b2/X2=&exitEarly=x2@2,6|1|big||||PITCH=on,PLACE=on,EASE=0.3
+.|b2/X0=@2,6;b2/X1=&exitEarly=x1@2,6;b2/X2=&exitEarly=x2@2,6|2|big||||PITCH=on,PLACE=on,EASE=0.3
+.|b2/X0=@2,6;b2/X1=&exitEarly=x1@2,6;b2/X2=&exitEarly=x2@2,6|3|big||||PITCH=on,PLACE=on,EASE=0.3
+# 5. C5: the Canyon byte check.
+cmd|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/byte/run.out|rm -rf /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/byte/state && node --max-old-space-size=3200 /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/byte/bench.mjs --spot canyon --steps 3600 --state /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/byte/state > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/byte/run.out 2>&1
+# 6. C1: the quick report with every switch off.
+cmd|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/quick-off.out|cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/exit-early && node /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/stability-report.mjs --mode quick --jobs 1 --extra '&cueLater=on&plantFloor=6&legTwist=braced' --out /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/quick-off > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/quick-off.out 2>&1
+# 7. Gated on b1 (REGISTRATION.md §5): X1's held-out Big seeds 4-5 (eased; b1 and b2, with X0).
+gate|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/gate-X1
+h|b1/X0=@1,5;b1/X1=&exitEarly=x1@1,5|4|big||||EASE=0.3
+h|b2/X0=@2,6;b2/X1=&exitEarly=x1@2,6|4|big||||EASE=0.3
+h|b1/X0=@1,5;b1/X1=&exitEarly=x1@1,5|5|big||||EASE=0.3
+h|b2/X0=@2,6;b2/X1=&exitEarly=x1@2,6|5|big||||EASE=0.3
+endgate
+# 7. Gated on b1 (REGISTRATION.md §5): X2's held-out Big seeds 4-5 (eased; b1 and b2, with its own copy of X0, X0b: the queue skips a job whose first variant exists).
+gate|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/gate-X2
+h|b1/X2=&exitEarly=x2@1,5;b1/X0b=@1,5|4|big||||EASE=0.3
+h|b2/X2=&exitEarly=x2@2,6;b2/X0b=@2,6|4|big||||EASE=0.3
+h|b1/X2=&exitEarly=x2@1,5;b1/X0b=@1,5|5|big||||EASE=0.3
+h|b2/X2=&exitEarly=x2@2,6;b2/X0b=@2,6|5|big||||EASE=0.3
+cmd|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/full-X2.out|cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/exit-early && node /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/stability-report.mjs --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&exitEarly=x2' --out /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/full-X2 > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39e/rep/full-X2.out 2>&1
+endgate

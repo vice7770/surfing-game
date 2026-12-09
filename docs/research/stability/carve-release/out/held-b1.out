@@ -1,0 +1,72 @@
+### R3 against A0
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/h/b1 (big, seeds [4, 5]) REL 2.0; base A0; arms R3; labelled rides A0 261, R3 261
+
+Falls by stance on the steer rides (balance inside / after REL; wave; whitewater; lasting of stood), and the straight rides:
+  A0    : none 0/0 (= 0); 2; 0; 12 of 14 | compress 1/1 (= 2); 2; 0; 10 of 14 | crouch 2/0 (= 2); 2; 0; 10 of 14 | straight: balance 0, lasting 18 of 21
+  R3    : none 0/0 (= 0); 2; 0; 12 of 14 | compress 1/2 (= 3); 2; 0; 9 of 14 | crouch 2/0 (= 2); 2; 0; 10 of 14 | straight: balance 0, lasting 18 of 21
+
+-- R3 against A0
+  lasting rides lost: 1
+    big:s4:w3:compress:left: balance 2.40
+  lasting rides gained: 0: 
+  rides whose fate or fall time differs (2):
+    big:s4:w11:compress:right: A0 balance 2.37 / R3 balance 2.45
+    big:s4:w3:compress:left: A0 lasts / R3 balance 2.40
+  none: 58 steer rides; the switch acted on 14; o rows equal to the base's on 44
+    H by tS 2.00 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    H by tS 2.50 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    H by tS 3.00 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    +0.25 s: bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [3.8 -> 3.8]; rail +0.00 (n 14, up 0, down 0, mean +0.00) deg [1.4 -> 1.4]; depth +0.00 (n 14, up 0, down 0, mean +0.00) m
+    +0.50 s: bank +0.00 (n 12, up 0, down 0, mean +0.00) deg [11.6 -> 11.6]; rail +0.00 (n 12, up 0, down 0, mean +0.00) deg [10.4 -> 10.4]; depth +0.00 (n 12, up 0, down 0, mean +0.00) m
+    +1.00 s: bank +0.00 (n 12, up 0, down 0, mean +0.00) deg [26.7 -> 26.7]; rail +0.00 (n 12, up 0, down 0, mean +0.00) deg [21.1 -> 21.1]; depth +0.00 (n 12, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [27.2 -> 27.2]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [26.2 -> 26.2]
+    the steer's peak (tS 1.0-REL): peak rail +0.00 (n 14, up 0, down 0, mean +0.00) deg [26.8 -> 26.8]
+    ask at tS 1.10 +0.00 (n 14, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 14, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.00 (n 14, up 0, down 0, mean +0.00) deg/s [base -21.24 -> -21.24]; least H +0.00 (n 14, up 0, down 0, mean +0.00) deg [base -3.711 -> -3.711]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  compress: 58 steer rides; the switch acted on 14; o rows equal to the base's on 44
+    H by tS 2.00 +0.00 (n 11, up 0, down 0, mean +0.00) deg
+    H by tS 2.50 +0.33 (n 9, up 6, down 3, mean +0.37) deg
+    H by tS 3.00 -0.35 (n 9, up 1, down 8, mean -1.63) deg
+    the run-on H(REL+0.5)-H(REL) +0.33 (n 9, up 6, down 3, mean +0.37) deg
+    +0.25 s: bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [4.2 -> 4.2]; rail +0.00 (n 14, up 0, down 0, mean +0.00) deg [1.8 -> 1.8]; depth +0.00 (n 14, up 0, down 0, mean +0.00) m
+    +0.50 s: bank +0.00 (n 12, up 0, down 0, mean +0.00) deg [8.6 -> 8.6]; rail +0.00 (n 12, up 0, down 0, mean +0.00) deg [4.9 -> 4.9]; depth +0.00 (n 12, up 0, down 0, mean +0.00) m
+    +1.00 s: bank +0.00 (n 11, up 0, down 0, mean +0.00) deg [26.1 -> 26.1]; rail +0.00 (n 11, up 0, down 0, mean +0.00) deg [18.1 -> 18.1]; depth +0.00 (n 11, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [26.4 -> 26.4]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [18.1 -> 18.1]
+    the steer's peak (tS 1.0-REL): peak rail +0.00 (n 14, up 0, down 0, mean +0.00) deg [18.2 -> 18.2]
+    ask at tS 1.10 +0.00 (n 14, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 14, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.00 (n 14, up 0, down 0, mean +0.00) deg/s [base -14.56 -> -14.56]; least H +0.00 (n 14, up 0, down 0, mean +0.00) deg [base -2.252 -> -2.252]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+  crouch: 58 steer rides; the switch acted on 14; o rows equal to the base's on 44
+    H by tS 2.00 +0.00 (n 10, up 0, down 0, mean +0.00) deg
+    H by tS 2.50 +0.00 (n 10, up 0, down 0, mean +0.00) deg
+    H by tS 3.00 +0.00 (n 10, up 0, down 0, mean +0.00) deg
+    the run-on H(REL+0.5)-H(REL) +0.00 (n 10, up 0, down 0, mean +0.00) deg
+    +0.25 s: bank +0.00 (n 12, up 0, down 0, mean +0.00) deg [4.2 -> 4.2]; rail +0.00 (n 12, up 0, down 0, mean +0.00) deg [1.6 -> 1.6]; depth +0.00 (n 12, up 0, down 0, mean +0.00) m
+    +0.50 s: bank +0.00 (n 12, up 0, down 0, mean +0.00) deg [10.1 -> 10.1]; rail +0.00 (n 12, up 0, down 0, mean +0.00) deg [4.8 -> 4.8]; depth +0.00 (n 12, up 0, down 0, mean +0.00) m
+    +1.00 s: bank +0.00 (n 10, up 0, down 0, mean +0.00) deg [25.4 -> 25.4]; rail +0.00 (n 10, up 0, down 0, mean +0.00) deg [16.2 -> 16.2]; depth +0.00 (n 10, up 0, down 0, mean +0.00) m
+    the steer's peak (tS 1.0-REL): peak bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [26.0 -> 26.0]
+    the steer's peak (tS 1.0-REL): rail at the peak bank +0.00 (n 14, up 0, down 0, mean +0.00) deg [16.9 -> 16.9]
+    the steer's peak (tS 1.0-REL): peak rail +0.00 (n 14, up 0, down 0, mean +0.00) deg [18.0 -> 18.0]
+    ask at tS 1.10 +0.00 (n 14, up 0, down 0, mean +0.00) deg
+    ask at tS 1.25 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    ask at tS 1.50 +0.00 (n 12, up 0, down 0, mean +0.00) deg
+    the wrong way in tS 1.0-1.3: least yaw rate +0.00 (n 14, up 0, down 0, mean +0.00) deg/s [base -10.86 -> -10.86]; least H +0.00 (n 14, up 0, down 0, mean +0.00) deg [base -1.468 -> -1.468]
+    the doubled pace binds (ask faster than 1.4 rad/s): 0.000 s median (base 0.000)
+
+Rule 9 on this bench against A0 (line 1: Compress balance falls of the steer rides, at most 9; line 2: paired Compress H by tS 2.5 median >= 0; line 3: lasting rides lost, any stance; line 4: no stance group or the straight rides with more balance falls, the bench only):
+  R3    : line 1 3 of 14 (base 2) met; line 2 H by tS 2.5 +0.33 (n 9, up 6, down 3, mean +0.37) met; line 3 1 lost MISSED; line 4 (bench) compress 2 -> 3 MISSED
+
+big:s4:w3:compress:left: A0 lasts / R3 balance 2.40; lowest reserve (0.06263, 1.9333333333333333) -> (0, 2.2666666666666666)
+   tS 1.50: H 0.4->0.4  bank 5.8->5.8  rail 4.8->4.8  pM -3.9->-3.9  yd 30.0->30.0 cm  vS 7.6->7.6
+   tS 2.00: H -1.8->-1.8  bank 28.6->28.6  rail 20.6->20.6  pM 64.2->64.2  yd 30.6->30.6 cm  vS 7.3->7.3
+   tS 2.25: H 23.4->27.4  bank 20.8->14.0  rail 27.2->28.6  pM 31.5->-8.3  yd 33.7->33.7 cm  vS 7.7->10.9
+   tS 2.50: H 18.5->-  bank 22.2->-  rail 19.5->-  pM -0.8->-  yd 33.3->- cm  vS 4.6->-
+   tS 3.00: H 24.5->-  bank 5.0->-  rail 4.1->-  pM -14.6->-  yd 33.7->- cm  vS 9.6->-

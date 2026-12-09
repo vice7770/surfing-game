@@ -1,0 +1,36 @@
+| big:s3:w13:compress:left | 5.30 | > 5 |  | 5.95 |  | 0.212 | 0.15 |  | 0.00 | -0.5 / 5.2 | 75.0 |
+| big:s3:w13:compress:right | 5.30 | > 5 |  | 5.95 |  | 0.170 | 0.18 |  | 0.00 | -3.1 / 4.0 | 72.4 |
+| big:s3:w13:snap:left | 5.30 | 4.10 | balance | 5.95 | 0.00 | 0.000 | 0.63 | 0.30 | 0.00 | -0.5 / 8.6 | 99.6 |
+| big:s3:w13:snap:right | 5.30 | 4.30 | balance | 5.95 | 0.00 | 0.055 | 0.62 | 0.22 | 0.00 | 0.3 / 6.5 | 91.3 |
+
+
+## Against the baseline (full, build `&cueLater=on&plantFloor=6&legTwist=braced`, 2026-12-02T10:50:35.084Z)
+
+**This run's build is `&cueLater=on&plantFloor=6&legTwist=braced&carveRelease=r3`, not the baseline's.**
+
+| group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| med | 16 / 16 | 14 / 14 | 3 / 3 | 6 / 6 |
+| big | 50 / 52 | 54 / 54 | 3 / 3 | 55 / 53 |
+
+**Regressions: 4.**
+- FAIL big:s1:w6:compress:left: lasted 5 s in the baseline, now falls at +4.90 s (balance)
+- FAIL big:s3:w13:compress:left: lowest reserve 0.212, baseline 0.325 (−0.113)
+- FAIL tw-catch:compress:left: falls sooner, +3.12 s against +3.67 s (balance)
+- FAIL tw-catch:compress:right: falls sooner, +3.00 s against +4.28 s (balance)
+
+**Improvements: 6** (not written into the baseline without `--update-baseline`).
+- big:s2:w10:compress:left: fell at +3.77 s in the baseline, now lasts 5 s
+- big:s2:w10:compress:right: falls later, +3.80 s against +2.70 s
+- big:s3:w6:compress:left: lowest reserve 0.226, baseline 0.000
+- big:s3:w6:compress:left: fell at +2.55 s in the baseline, now lasts 5 s
+- big:s3:w13:compress:right: lowest reserve 0.170, baseline 0.000
+- big:s3:w13:compress:right: fell at +4.57 s in the baseline, now lasts 5 s
+
+**Other changes: 2.**
+- big:s2:w12:compress:right: falls sooner, +2.80 s against +3.63 s
+- big:s2:w16:compress:right: falls sooner, +3.33 s against +3.67 s
+
+Wall time 57.1 min. Exit 1.

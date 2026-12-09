@@ -1,0 +1,303 @@
+### R1 against A0
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R1 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/A0 (TURN_FOR 1.0, seeds (1, 2, 3)): stood 36 / 36
+
+## Compress (36 rides stood in both)
+  falls: braced balance 0 / 7 / 2 (within the hold 9), every cause 21, other 12, lasting 15
+         arm    balance 1 / 9 / 5 (within the hold 15), every cause 27, other 12, lasting 9
+  balance falls from t_rev by side (braced): old side 8, new side 1
+  balance falls from t_rev by side (arm): old side 11, new side 3
+  lasting rides lost: 6 ['big:s1:w11:compress:rev', 'big:s1:w11:compress:revR', 'big:s3:w13:compress:rev', 'big:s3:w13:compress:revR', 'big:s3:w6:compress:revR', 'big:s3:w7:compress:revR']; gained: 0 []
+  yaw rate 0       braced   +0.43 (25)  arm   +0.35 (21)  paired +0.06 [+0.00, +0.27] (20; 12 up, 3 down)
+  yaw rate 20      braced   +0.93 (25)  arm   +0.90 (21)  paired +0.03 [-0.05, +0.07] (20; 11 up, 7 down)
+  bank 0           braced   +0.87 (21)  arm   +0.95 (16)  paired +0.18 [+0.12, +0.25] (14; 14 up, 0 down)
+  rail 0           braced   +0.88 (23)  arm   +0.94 (16)  paired +0.13 [+0.07, +0.22] (14; 14 up, 0 down)
+  H0.25            braced   -7.53 (24)  arm   -9.14 (21)  paired -1.66 [-2.83, -1.33] (21; 5 up, 16 down)
+  H0.5             braced  -13.03 (23)  arm  -19.00 (18)  paired -4.85 [-7.25, -4.03] (18; 1 up, 17 down)
+  H1.0             braced  -16.18 (20)  arm  -34.06 (16)  paired -18.56 [-25.39, -7.18] (15; 0 up, 15 down)
+  H old extra      braced  -17.50 (28)  arm  -28.57 (27)  paired -8.86 [-20.02, -2.30] (25; 3 up, 21 down)
+  rail old extra   braced   -5.91 (28)  arm   -8.68 (27)  paired -3.47 [-6.30, -2.16] (25; 2 up, 23 down)
+  read-out: reversals seen on 0 of 27 rides up at t_rev; the sink ran on 0 (lows []); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.306 arm 0.308 m, paired +0.003 [+0.000, +0.011] (25; 18 up, 5 down); leg force braced 801 arm 773 N, paired -16 [-34, +13] (25; 8 up, 17 down)
+  legs A  : depth braced 0.307 arm 0.310 m, paired +0.004 [+0.000, +0.014] (21; 16 up, 3 down); leg force braced 832 arm 857 N, paired -5 [-21, +42] (21; 10 up, 11 down)
+  legs B  : depth braced 0.307 arm 0.313 m, paired +0.004 [+0.001, +0.020] (20; 17 up, 1 down); leg force braced 828 arm 875 N, paired +42 [+17, +108] (20; 16 up, 4 down)
+  legs C  : depth braced 0.304 arm 0.308 m, paired +0.004 [+0.001, +0.012] (17; 16 up, 1 down); leg force braced 755 arm 853 N, paired +68 [+47, +83] (17; 16 up, 1 down)
+  legs D  : depth braced 0.303 arm 0.305 m, paired +0.003 [+0.001, +0.008] (15; 13 up, 2 down); leg force braced 704 arm 781 N, paired +68 [-5, +122] (15; 11 up, 4 down)
+  legs: lowest leg force in [0, 0.5) s braced 715 arm 803 N, paired +33 [-5, +89] (21; 15 up, 6 down)
+  LINES: 1 heading +1.0 missed (-18.56, n 15); 2 old-way gain missed (-8.86); 3 balance falls missed (15 vs 9); 4 lasting missed (6 lost; 9 vs 15 lasting) -> fails
+  Compress left first: H1.0 paired -18.78 [-21.67, -7.18] (8; 0 up, 8 down)
+  Compress right first: H1.0 paired -18.17 [-28.75, -5.63] (7; 0 up, 7 down)
+#### rides changed
+big:s1:w11:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 9.927
+   arm    after   balance    fell 4.75 (t_rev 1.9833; +2.77 s) vS@rev 9.93
+big:s1:w11:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 9.945
+   arm    after   balance    fell 4.6667 (t_rev 1.9833; +2.68 s) vS@rev 9.915
+big:s1:w6:compress:rev
+   braced after   balance    fell 4.9167 (t_rev 2; +2.92 s) vS@rev 10.474
+   arm    after   balance    fell 4.4 (t_rev 2; +2.40 s) vS@rev 10.501
+big:s1:w8:compress:rev
+   braced before  wave       fell 1.4833 (t_rev None; +nan s) vS@rev None
+   arm    during  wave       fell 2.1333 (t_rev 1.9833; +0.15 s) vS@rev 0
+big:s1:w8:compress:revR
+   braced before  wave       fell 1.4833 (t_rev None; +nan s) vS@rev None
+   arm    during  wave       fell 2.1333 (t_rev 1.9833; +0.15 s) vS@rev 0
+big:s2:w10:compress:rev
+   braced during  balance    fell 2.95 (t_rev 1.9833; +0.97 s) vS@rev 11.77
+   arm    after   balance    fell 3.1667 (t_rev 1.9833; +1.18 s) vS@rev 12.079
+big:s2:w12:compress:rev
+   braced during  wave       fell 2.4 (t_rev 1.9833; +0.42 s) vS@rev 8.057
+   arm    before  wave       fell 1.3 (t_rev None; +nan s) vS@rev None
+big:s2:w12:compress:revR
+   braced after   wave       fell 3.6 (t_rev 1.9833; +1.62 s) vS@rev 7.392
+   arm    before  wave       fell 1.2833 (t_rev None; +nan s) vS@rev None
+big:s2:w16:compress:revR
+   braced after   wave       fell 3.3 (t_rev 1.9833; +1.32 s) vS@rev 7.97
+   arm    after   wave       fell 3.5667 (t_rev 1.9833; +1.58 s) vS@rev 7.715
+big:s3:w10:compress:rev
+   braced before  wave       fell 1.4 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 1.1167 (t_rev None; +nan s) vS@rev None
+big:s3:w10:compress:revR
+   braced before  wave       fell 1.4 (t_rev None; +nan s) vS@rev None
+   arm    before  wave       fell 1.1167 (t_rev None; +nan s) vS@rev None
+big:s3:w13:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 11.686
+   arm    during  balance    fell 2.5833 (t_rev 1.9833; +0.60 s) vS@rev 11.69
+big:s3:w13:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 11.645
+   arm    during  balance    fell 2.75 (t_rev 1.9833; +0.77 s) vS@rev 11.777
+big:s3:w6:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 6.952
+   arm    during  balance    fell 2.3667 (t_rev 1.9833; +0.38 s) vS@rev 7.309
+big:s3:w7:compress:revR
+   braced lasts   None       fell None (t_rev 2; +nan s) vS@rev 10.505
+   arm    before  balance    fell 1.5833 (t_rev None; +nan s) vS@rev None
+### R2 against A0
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R2 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/A0 (TURN_FOR 1.0, seeds (1, 2, 3)): stood 36 / 36
+
+## Compress (36 rides stood in both)
+  falls: braced balance 0 / 7 / 2 (within the hold 9), every cause 21, other 12, lasting 15
+         arm    balance 2 / 9 / 6 (within the hold 17), every cause 31, other 14, lasting 5
+  balance falls from t_rev by side (braced): old side 8, new side 1
+  balance falls from t_rev by side (arm): old side 11, new side 4
+  lasting rides lost: 10 ['big:s1:w11:compress:revR', 'big:s2:w15:compress:rev', 'big:s2:w6:compress:rev', 'big:s3:w13:compress:rev', 'big:s3:w3:compress:rev', 'big:s3:w3:compress:revR']; gained: 0 []
+  yaw rate 0       braced   +0.43 (25)  arm   +0.55 (21)  paired +0.05 [+0.02, +0.25] (21; 16 up, 5 down)
+  yaw rate 20      braced   +0.93 (25)  arm   +0.95 (19)  paired +0.03 [-0.02, +0.20] (19; 12 up, 6 down)
+  bank 0           braced   +0.87 (21)  arm   +1.12 (13)  paired +0.22 [+0.12, +0.35] (13; 11 up, 1 down)
+  rail 0           braced   +0.88 (23)  arm   +1.05 (15)  paired +0.12 [+0.05, +0.33] (14; 12 up, 2 down)
+  H0.25            braced   -7.53 (24)  arm   -9.19 (20)  paired -1.58 [-2.90, +0.82] (19; 6 up, 13 down)
+  H0.5             braced  -13.03 (23)  arm  -18.51 (19)  paired -3.89 [-6.60, +0.32] (19; 5 up, 14 down)
+  H1.0             braced  -16.18 (20)  arm  -41.20 (15)  paired -19.43 [-28.10, -5.16] (15; 2 up, 13 down)
+  H old extra      braced  -17.50 (28)  arm  -30.32 (24)  paired -5.49 [-19.33, -0.14] (24; 4 up, 19 down)
+  rail old extra   braced   -5.91 (28)  arm   -8.81 (24)  paired -2.53 [-5.64, +3.53] (24; 9 up, 15 down)
+  read-out: reversals seen on 0 of 24 rides up at t_rev; the sink ran on 0 (lows []); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.306 arm 0.307 m, paired +0.000 [-0.001, +0.005] (24; 13 up, 10 down); leg force braced 801 arm 701 N, paired -88 [-114, -64] (24; 0 up, 24 down)
+  legs A  : depth braced 0.307 arm 0.306 m, paired +0.000 [-0.001, +0.010] (19; 10 up, 8 down); leg force braced 832 arm 786 N, paired -71 [-116, -35] (19; 1 up, 18 down)
+  legs B  : depth braced 0.307 arm 0.311 m, paired +0.003 [+0.001, +0.013] (19; 17 up, 1 down); leg force braced 828 arm 838 N, paired +27 [-19, +80] (19; 13 up, 6 down)
+  legs C  : depth braced 0.304 arm 0.312 m, paired +0.005 [+0.001, +0.010] (18; 16 up, 1 down); leg force braced 755 arm 890 N, paired +19 [-11, +69] (18; 11 up, 7 down)
+  legs D  : depth braced 0.303 arm 0.306 m, paired +0.004 [+0.001, +0.007] (15; 12 up, 3 down); leg force braced 704 arm 751 N, paired -2 [-46, +122] (15; 7 up, 8 down)
+  legs: lowest leg force in [0, 0.5) s braced 715 arm 734 N, paired +11 [-46, +51] (19; 10 up, 9 down)
+  LINES: 1 heading +1.0 missed (-19.43, n 15); 2 old-way gain missed (-5.49); 3 balance falls missed (17 vs 9); 4 lasting missed (10 lost; 5 vs 15 lasting) -> fails
+  Compress left first: H1.0 paired -26.76 [-31.10, -19.43] (6; 1 up, 5 down)
+  Compress right first: H1.0 paired -13.05 [-19.69, -5.16] (9; 1 up, 8 down)
+#### rides changed
+big:s1:w11:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 9.945
+   arm    after   balance    fell 4.9167 (t_rev 1.9833; +2.93 s) vS@rev 9.879
+big:s1:w6:compress:rev
+   braced after   balance    fell 4.9167 (t_rev 2; +2.92 s) vS@rev 10.474
+   arm    after   balance    fell 3.6 (t_rev 2; +1.60 s) vS@rev 10.45
+big:s1:w6:compress:revR
+   braced after   balance    fell 4.6833 (t_rev 2; +2.68 s) vS@rev 10.401
+   arm    after   balance    fell 4.9833 (t_rev 2; +2.98 s) vS@rev 10.395
+big:s2:w10:compress:rev
+   braced during  balance    fell 2.95 (t_rev 1.9833; +0.97 s) vS@rev 11.77
+   arm    during  balance    fell 2.65 (t_rev 1.9833; +0.67 s) vS@rev 11.819
+big:s2:w12:compress:rev
+   braced during  wave       fell 2.4 (t_rev 1.9833; +0.42 s) vS@rev 8.057
+   arm    before  wave       fell 1.2333 (t_rev None; +nan s) vS@rev None
+big:s2:w12:compress:revR
+   braced after   wave       fell 3.6 (t_rev 1.9833; +1.62 s) vS@rev 7.392
+   arm    before  wave       fell 1.2333 (t_rev None; +nan s) vS@rev None
+big:s2:w15:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 10.256
+   arm    before  balance    fell 1.95 (t_rev None; +nan s) vS@rev None
+big:s2:w6:compress:rev
+   braced lasts   None       fell None (t_rev 2; +nan s) vS@rev 10.556
+   arm    after   balance    fell 4.7833 (t_rev 2; +2.78 s) vS@rev 10.561
+big:s3:w13:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 11.686
+   arm    during  balance    fell 2.7833 (t_rev 1.9833; +0.80 s) vS@rev 11.659
+big:s3:w3:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 5.038
+   arm    after   whitewater fell 4.3667 (t_rev 1.9833; +2.38 s) vS@rev 5.009
+big:s3:w3:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 5.073
+   arm    after   whitewater fell 4.3333 (t_rev 1.9833; +2.35 s) vS@rev 5.073
+big:s3:w6:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 6.952
+   arm    after   balance    fell 3.15 (t_rev 1.9833; +1.17 s) vS@rev 6.948
+big:s3:w7:compress:rev
+   braced lasts   None       fell None (t_rev 2; +nan s) vS@rev 10.178
+   arm    during  balance    fell 2.1667 (t_rev 2; +0.17 s) vS@rev 10.286
+big:s3:w7:compress:revR
+   braced lasts   None       fell None (t_rev 2; +nan s) vS@rev 10.505
+   arm    before  balance    fell 1.7667 (t_rev None; +nan s) vS@rev None
+big:s3:w9:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 9.302
+   arm    after   balance    fell 4.0333 (t_rev 1.9833; +2.05 s) vS@rev 9.559
+### R3 against A0
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R3 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/A0 (TURN_FOR 1.0, seeds (1, 2, 3)): stood 36 / 36
+
+## Compress (36 rides stood in both)
+  falls: braced balance 0 / 7 / 2 (within the hold 9), every cause 21, other 12, lasting 15
+         arm    balance 0 / 7 / 4 (within the hold 11), every cause 24, other 13, lasting 12
+  balance falls from t_rev by side (braced): old side 8, new side 1
+  balance falls from t_rev by side (arm): old side 10, new side 1
+  lasting rides lost: 3 ['big:s1:w11:compress:rev', 'big:s1:w11:compress:revR', 'big:s3:w3:compress:rev']; gained: 0 []
+  yaw rate 0       braced   +0.43 (25)  arm   +0.43 (25)  paired +0.00 [+0.00, +0.00] (25; 0 up, 0 down)
+  yaw rate 20      braced   +0.93 (25)  arm   +0.93 (25)  paired +0.00 [+0.00, +0.00] (25; 0 up, 0 down)
+  bank 0           braced   +0.87 (21)  arm   +0.87 (21)  paired +0.00 [+0.00, +0.00] (21; 0 up, 0 down)
+  rail 0           braced   +0.88 (23)  arm   +0.88 (23)  paired +0.00 [+0.00, +0.00] (23; 0 up, 0 down)
+  H0.25            braced   -7.53 (24)  arm   -7.53 (24)  paired +0.00 [+0.00, +0.00] (24; 0 up, 0 down)
+  H0.5             braced  -13.03 (23)  arm  -13.03 (23)  paired +0.00 [+0.00, +0.00] (23; 0 up, 0 down)
+  H1.0             braced  -16.18 (20)  arm  -16.18 (20)  paired +0.00 [+0.00, +0.00] (20; 0 up, 0 down)
+  H old extra      braced  -17.50 (28)  arm  -17.50 (28)  paired +0.00 [+0.00, +0.00] (28; 0 up, 0 down)
+  rail old extra   braced   -5.91 (28)  arm   -5.91 (28)  paired +0.00 [+0.00, +0.00] (28; 0 up, 0 down)
+  read-out: reversals seen on 0 of 28 rides up at t_rev; the sink ran on 0 (lows []); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.306 arm 0.306 m, paired +0.000 [+0.000, +0.000] (28; 0 up, 0 down); leg force braced 801 arm 801 N, paired +0 [+0, +0] (28; 0 up, 0 down)
+  legs A  : depth braced 0.307 arm 0.307 m, paired +0.000 [+0.000, +0.000] (24; 0 up, 0 down); leg force braced 832 arm 832 N, paired +0 [+0, +0] (24; 0 up, 0 down)
+  legs B  : depth braced 0.307 arm 0.307 m, paired +0.000 [+0.000, +0.000] (24; 0 up, 0 down); leg force braced 828 arm 828 N, paired +0 [+0, +0] (24; 0 up, 0 down)
+  legs C  : depth braced 0.304 arm 0.304 m, paired +0.000 [+0.000, +0.000] (22; 0 up, 0 down); leg force braced 755 arm 755 N, paired +0 [+0, +0] (22; 0 up, 0 down)
+  legs D  : depth braced 0.303 arm 0.303 m, paired +0.000 [+0.000, +0.000] (20; 0 up, 0 down); leg force braced 704 arm 704 N, paired +0 [+0, +0] (20; 0 up, 0 down)
+  legs: lowest leg force in [0, 0.5) s braced 715 arm 715 N, paired +0 [+0, +0] (24; 0 up, 0 down)
+  LINES: 1 heading +1.0 missed (+0.00, n 20); 2 old-way gain missed (+0.00); 3 balance falls missed (11 vs 9); 4 lasting missed (3 lost; 12 vs 15 lasting) -> fails
+  Compress left first: H1.0 paired +0.00 [+0.00, +0.00] (9; 0 up, 0 down)
+  Compress right first: H1.0 paired +0.00 [+0.00, +0.00] (11; 0 up, 0 down)
+#### rides changed
+big:s1:w11:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 9.927
+   arm    after   balance    fell 4.5167 (t_rev 1.9833; +2.53 s) vS@rev 9.927
+big:s1:w11:compress:revR
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 9.945
+   arm    after   balance    fell 4.6167 (t_rev 1.9833; +2.63 s) vS@rev 9.945
+big:s1:w6:compress:rev
+   braced after   balance    fell 4.9167 (t_rev 2; +2.92 s) vS@rev 10.474
+   arm    after   balance    fell 4.35 (t_rev 2; +2.35 s) vS@rev 10.474
+big:s1:w6:compress:revR
+   braced after   balance    fell 4.6833 (t_rev 2; +2.68 s) vS@rev 10.401
+   arm    after   balance    fell 4.15 (t_rev 2; +2.15 s) vS@rev 10.401
+big:s3:w3:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 5.038
+   arm    after   whitewater fell 4.1833 (t_rev 1.9833; +2.20 s) vS@rev 5.038
+### Bdr against Adr (3.8t's ride)
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/Bdr against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/Adr (TURN_FOR 1.0, seeds (1, 2, 3)): stood 36 / 36
+
+## Compress (36 rides stood in both)
+  falls: braced balance 0 / 5 / 1 (within the hold 6), every cause 18, other 12, lasting 18
+         arm    balance 0 / 5 / 3 (within the hold 8), every cause 20, other 12, lasting 16
+  balance falls from t_rev by side (braced): old side 4, new side 2
+  balance falls from t_rev by side (arm): old side 6, new side 2
+  lasting rides lost: 2 ['big:s1:w11:compress:rev', 'big:s1:w6:compress:rev']; gained: 0 []
+  yaw rate 0       braced   +0.38 (27)  arm   +0.38 (27)  paired +0.00 [+0.00, +0.00] (27; 0 up, 0 down)
+  yaw rate 20      braced   +0.42 (27)  arm   +0.42 (27)  paired +0.00 [+0.00, +0.00] (27; 0 up, 0 down)
+  bank 0           braced   +0.47 (25)  arm   +0.47 (25)  paired +0.00 [+0.00, +0.00] (25; 0 up, 0 down)
+  rail 0           braced   +0.44 (26)  arm   +0.44 (26)  paired +0.00 [+0.00, +0.00] (26; 0 up, 0 down)
+  H0.25            braced   -9.56 (26)  arm   -9.56 (26)  paired +0.00 [+0.00, +0.00] (26; 0 up, 0 down)
+  H0.5             braced  -12.90 (24)  arm  -12.90 (24)  paired +0.00 [+0.00, +0.00] (24; 0 up, 0 down)
+  H1.0             braced   -1.00 (22)  arm   -1.00 (22)  paired +0.00 [+0.00, +0.00] (22; 0 up, 0 down)
+  H old extra      braced  -13.44 (29)  arm  -13.44 (29)  paired +0.00 [+0.00, +0.00] (29; 0 up, 0 down)
+  rail old extra   braced   -4.90 (29)  arm   -4.90 (29)  paired +0.00 [+0.00, +0.00] (29; 0 up, 0 down)
+  read-out: reversals seen on 29 of 29 rides up at t_rev; the sink ran on 29 (lows [0.375]); Compress let go on 0 (frames median 0); pace doubled on 29 (frames median 60)
+  legs pre: depth braced 0.306 arm 0.306 m, paired +0.000 [+0.000, +0.000] (29; 0 up, 0 down); leg force braced 804 arm 804 N, paired +0 [+0, +0] (29; 0 up, 0 down)
+  legs A  : depth braced 0.314 arm 0.314 m, paired +0.000 [+0.000, +0.000] (25; 0 up, 0 down); leg force braced 777 arm 777 N, paired +0 [+0, +0] (25; 0 up, 0 down)
+  legs B  : depth braced 0.347 arm 0.347 m, paired +0.000 [+0.000, +0.000] (25; 0 up, 0 down); leg force braced 747 arm 747 N, paired +0 [+0, +0] (25; 0 up, 0 down)
+  legs C  : depth braced 0.373 arm 0.373 m, paired +0.000 [+0.000, +0.000] (23; 0 up, 0 down); leg force braced 844 arm 844 N, paired +0 [+0, +0] (23; 0 up, 0 down)
+  legs D  : depth braced 0.379 arm 0.379 m, paired +0.000 [+0.000, +0.000] (22; 0 up, 0 down); leg force braced 702 arm 702 N, paired +0 [+0, +0] (22; 0 up, 0 down)
+  legs: lowest leg force in [0, 0.5) s braced 664 arm 664 N, paired +0 [+0, +0] (25; 0 up, 0 down)
+  LINES: 1 heading +1.0 missed (+0.00, n 22); 2 old-way gain missed (+0.00); 3 balance falls missed (8 vs 6); 4 lasting missed (2 lost; 16 vs 18 lasting) -> fails
+  Compress left first: H1.0 paired +0.00 [+0.00, +0.00] (11; 0 up, 0 down)
+  Compress right first: H1.0 paired +0.00 [+0.00, +0.00] (11; 0 up, 0 down)
+#### rides changed
+big:s1:w11:compress:rev
+   braced lasts   None       fell None (t_rev 1.9833; +nan s) vS@rev 10.073
+   arm    after   balance    fell 4.7167 (t_rev 1.9833; +2.73 s) vS@rev 10.073
+big:s1:w6:compress:rev
+   braced lasts   None       fell None (t_rev 2; +nan s) vS@rev 10.641
+   arm    after   balance    fell 4.7833 (t_rev 2; +2.78 s) vS@rev 10.641
+== C3: Adr = 3.9b's Adr
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/Adr against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/r/b1/Adr (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 39513 rows, 39513 equal, 0 differ, 0 missing in the reference
+== C2: Bdr against Adr
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/Bdr against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/Adr (big, seeds [1, 2, 3]): 126 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 22 of 126; at the first row tS 0: 0
+    (1, 6, 'compress:rev'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:revR'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:rev'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:revR'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (2, 6, 'compress:rev'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+== C2: R2 against A0
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R2 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/A0 (big, seeds [1, 2, 3]): 126 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 36 of 126; at the first row tS 0: 0
+    (1, 5, 'compress:rev'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 5, 'compress:revR'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:rev'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:revR'): tS 1.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 8, 'compress:rev'): tS 1.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+== C2: R3 against A0
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R3 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/A0 (big, seeds [1, 2, 3]): 126 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 20 of 126; at the first row tS 0: 0
+    (1, 6, 'compress:rev'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:revR'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:rev'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:revR'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (2, 6, 'compress:rev'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+== C2: R1 against 3.9b's F10
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R1 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/r/b1/F10 (big, seeds [1, 2, 3]): 126 rides in both
+  placed, cue or pop differ: 0
+  the stand moves on 0 rides (both stood: 0; later 0, sooner 0; largest +0.0000 s)
+  twin rides whose tw rows differ: 0 of 26; the phase at the first differing row: 
+  rides whose standing f rows differ: 16 of 126; at the first row tS 0: 0
+    (1, 6, 'compress:rev'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 6, 'compress:revR'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:rev'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (1, 11, 'compress:revR'): tS 3.1 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+    (2, 6, 'compress:rev'): tS 3.1167 ['crs', 'gr', 'kn', 'mg', 'res', 'vG']
+== C3: A0 = 3.9b's reversal A0
+/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/A0 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/r/b1/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 37856 rows, 37856 equal, 0 differ, 0 missing in the reference
+### R1 against 3.9b's F10
+== /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39d/runs/r/b1/R1 against /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39b/runs/r/b1/F10 (TURN_FOR 1.0, seeds (1, 2, 3)): stood 36 / 36
+
+## Compress (36 rides stood in both)
+  falls: braced balance 1 / 9 / 5 (within the hold 15), every cause 27, other 12, lasting 9
+         arm    balance 1 / 9 / 5 (within the hold 15), every cause 27, other 12, lasting 9
+  balance falls from t_rev by side (braced): old side 9, new side 5
+  balance falls from t_rev by side (arm): old side 11, new side 3
+  lasting rides lost: 0 []; gained: 0 []
+  yaw rate 0       braced   +0.35 (21)  arm   +0.35 (21)  paired +0.00 [+0.00, +0.00] (21; 1 up, 0 down)
+  yaw rate 20      braced   +0.90 (21)  arm   +0.90 (21)  paired +0.00 [+0.00, +0.00] (21; 2 up, 0 down)
+  bank 0           braced   +0.95 (16)  arm   +0.95 (16)  paired +0.00 [+0.00, +0.00] (16; 0 up, 2 down)
+  rail 0           braced   +0.94 (16)  arm   +0.94 (16)  paired +0.00 [+0.00, +0.00] (16; 0 up, 0 down)
+  H0.25            braced   -9.14 (21)  arm   -9.14 (21)  paired +0.00 [+0.00, +0.00] (21; 0 up, 0 down)
+  H0.5             braced  -19.00 (18)  arm  -19.00 (18)  paired +0.00 [+0.00, +0.00] (18; 0 up, 0 down)
+  H1.0             braced  -34.06 (16)  arm  -34.06 (16)  paired +0.00 [+0.00, +0.00] (16; 0 up, 0 down)
+  H old extra      braced  -28.57 (27)  arm  -28.57 (27)  paired +0.00 [+0.00, +0.00] (27; 0 up, 0 down)
+  rail old extra   braced   -8.68 (27)  arm   -8.68 (27)  paired +0.00 [+0.00, +0.00] (27; 0 up, 0 down)
+  read-out: reversals seen on 0 of 27 rides up at t_rev; the sink ran on 0 (lows []); Compress let go on 0 (frames median 0); pace doubled on 0 (frames median 0)
+  legs pre: depth braced 0.308 arm 0.308 m, paired +0.000 [+0.000, +0.000] (27; 0 up, 0 down); leg force braced 773 arm 773 N, paired +0 [+0, +0] (27; 0 up, 0 down)
+  legs A  : depth braced 0.310 arm 0.310 m, paired +0.000 [+0.000, +0.000] (21; 0 up, 0 down); leg force braced 857 arm 857 N, paired +0 [+0, +0] (21; 0 up, 0 down)
+  legs B  : depth braced 0.313 arm 0.313 m, paired +0.000 [+0.000, +0.000] (20; 0 up, 0 down); leg force braced 875 arm 875 N, paired +0 [+0, +0] (20; 0 up, 0 down)
+  legs C  : depth braced 0.308 arm 0.308 m, paired +0.000 [+0.000, +0.000] (17; 0 up, 0 down); leg force braced 853 arm 853 N, paired +0 [+0, +0] (17; 0 up, 0 down)
+  legs D  : depth braced 0.305 arm 0.305 m, paired +0.000 [+0.000, +0.000] (16; 0 up, 1 down); leg force braced 781 arm 781 N, paired +0 [+0, +0] (16; 0 up, 1 down)
+  legs: lowest leg force in [0, 0.5) s braced 803 arm 803 N, paired +0 [+0, +0] (21; 0 up, 0 down)
+  LINES: 1 heading +1.0 missed (+0.00, n 16); 2 old-way gain missed (+0.00); 3 balance falls met (15 vs 15); 4 lasting met (0 lost; 9 vs 9 lasting) -> fails
+  Compress left first: H1.0 paired +0.00 [+0.00, +0.00] (9; 0 up, 0 down)
+  Compress right first: H1.0 paired +0.00 [+0.00, +0.00] (7; 0 up, 0 down)

@@ -1,0 +1,47 @@
+A0     steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 7
+F5     steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 8
+F10    steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 10
+F15    steered: 26 stood; balance 12, wave 10, whitewater 4; balance by 5 s 12
+F10d   steered: 26 stood; balance 14, wave 10, whitewater 2; balance by 5 s 10
+
+-- F5 against A0: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 2 (rule 5 MISSED); sooner below 3 m/s: 0; later: 3; H by tS 2.5 median +1.91 (n 17, up 14)
+    med:s3:w12:hisway:left balance 5.67 -> balance 4.70 (vS 0.25 s before 4.212; base 0.714)
+    med:s3:w6:hisway:left balance 5.27 -> balance 2.50 (vS 0.25 s before 7.279; base 3.557)
+-- F10 against A0: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 6 (rule 5 MISSED); sooner below 3 m/s: 0; later: 1; H by tS 2.5 median +3.89 (n 17, up 13)
+    med:s1:w6:hisway:left balance 3.55 -> balance 2.72 (vS 0.25 s before 6.514; base 2.256)
+    med:s1:w6:hisway:right balance 3.90 -> balance 3.30 (vS 0.25 s before 5.416; base 0.83)
+    med:s3:w12:hisway:left balance 5.67 -> balance 4.63 (vS 0.25 s before 4.593; base 0.714)
+    med:s3:w12:hisway:right balance 5.18 -> balance 4.58 (vS 0.25 s before 4.593; base 2.41)
+    med:s3:w6:hisway:left balance 5.27 -> balance 2.15 (vS 0.25 s before 7.532; base 3.557)
+    med:s3:w6:hisway:right balance 5.48 -> balance 4.87 (vS 0.25 s before 4.787; base 0.005)
+-- F15 against A0: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 10 (rule 5 MISSED); sooner below 3 m/s: 0; later: 0; H by tS 2.5 median +7.63 (n 16, up 15)
+    med:s1:w10:hisway:left balance 4.88 -> balance 4.10 (vS 0.25 s before 4.826; base -0.125)
+    med:s1:w10:hisway:right balance 5.05 -> balance 4.37 (vS 0.25 s before 4.579; base 2.865)
+    med:s1:w6:hisway:left balance 3.55 -> balance 2.92 (vS 0.25 s before 6.182; base 2.256)
+    med:s1:w6:hisway:right balance 3.90 -> balance 3.05 (vS 0.25 s before 6.071; base 0.83)
+    med:s2:w11:hisway:right balance 4.13 -> balance 3.60 (vS 0.25 s before 5.064; base 1.833)
+    med:s2:w2:hisway:right balance 4.38 -> balance 4.07 (vS 0.25 s before 5.343; base 4.69)
+    med:s3:w12:hisway:left balance 5.67 -> balance 3.35 (vS 0.25 s before 6.181; base 0.714)
+    med:s3:w12:hisway:right balance 5.18 -> balance 3.38 (vS 0.25 s before 5.861; base 2.41)
+    med:s3:w6:hisway:left balance 5.27 -> balance 2.72 (vS 0.25 s before 7.221; base 3.557)
+    med:s3:w6:hisway:right balance 5.48 -> balance 4.45 (vS 0.25 s before 5.574; base 0.005)
+-- F10d against A0: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 5 (rule 5 MISSED); sooner below 3 m/s: 0; later: 2; H by tS 2.5 median +3.49 (n 17, up 11)
+    med:s1:w6:hisway:left balance 3.55 -> balance 3.00 (vS 0.25 s before 6.036; base 2.256)
+    med:s1:w6:hisway:right balance 3.90 -> balance 3.57 (vS 0.25 s before 5.685; base 0.83)
+    med:s3:w12:hisway:left balance 5.67 -> balance 4.95 (vS 0.25 s before 4.8; base 0.714)
+    med:s3:w6:hisway:left balance 5.27 -> balance 2.07 (vS 0.25 s before 7.679; base 3.557)
+    med:s3:w6:hisway:right balance 5.48 -> balance 5.17 (vS 0.25 s before 4.889; base 0.005)
+
+#### F10d against Ad
+Ad     steered: 26 stood; balance 14, wave 10, whitewater 2; balance by 5 s 7
+F10d   steered: 26 stood; balance 14, wave 10, whitewater 2; balance by 5 s 10
+
+-- F10d against Ad: lasting lost 0 [], gained 0; balance falls 0.25 s or more sooner at >= 3 m/s: 8 (rule 5 MISSED); sooner below 3 m/s: 0; later: 1; H by tS 2.5 median +5.60 (n 17, up 15)
+    med:s1:w6:hisway:left balance 3.60 -> balance 3.00 (vS 0.25 s before 6.036; base 5.337)
+    med:s2:w11:hisway:right balance 4.45 -> balance 4.13 (vS 0.25 s before 4.567; base 3.192)
+    med:s2:w6:hisway:left balance 5.50 -> balance 5.05 (vS 0.25 s before 3.226; base 0.57)
+    med:s2:w6:hisway:right balance 4.95 -> balance 4.68 (vS 0.25 s before 4.211; base 3.205)
+    med:s3:w12:hisway:left balance 6.52 -> balance 4.95 (vS 0.25 s before 4.8; base 0.08)
+    med:s3:w12:hisway:right balance 5.45 -> balance 4.97 (vS 0.25 s before 4.708; base 2.786)
+    med:s3:w6:hisway:left balance 5.20 -> balance 2.07 (vS 0.25 s before 7.679; base 3.324)
+    med:s3:w6:hisway:right balance 5.55 -> balance 5.17 (vS 0.25 s before 4.889; base 0.699)

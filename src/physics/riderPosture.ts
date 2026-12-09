@@ -55,9 +55,12 @@ export function deckHeight(shape: BoardShape, z: number): number {
  * Where the feet stand (a modelling choice): the rear foot 0.30 m from the tail,
  * over the fins, and the front foot 0.63 m ahead of it, the measured pop-up foot
  * spacing (Borgonovo-Santos et al. 2021).
+ *
+ * Step 3.9b (`?stanceFwd=5|10|15`, `AttachedRiderOptions.stanceFwd`; `docs/research/stability/stance-forward/`):
+ * `forward` (m, default 0) moves both feet that far toward the nose, the spacing kept. 0 is today's stance exactly.
  */
-export function stanceFeet(shape: BoardShape): { rear: number; front: number } {
-  const rear = -shape.length / 2 + 0.3;
+export function stanceFeet(shape: BoardShape, forward = 0): { rear: number; front: number } {
+  const rear = -shape.length / 2 + 0.3 + forward;
   return { rear, front: rear + 0.63 };
 }
 
@@ -90,8 +93,8 @@ type PartPlace = [x: number, heightAboveDeck: number, z: number];
  * A person facing the nose has their right at −x, so prone the left hand is at
  * +x; standing regular (left foot forward) faces the −x rail.
  */
-function regularPlaces(shape: BoardShape, phase: PosePhase): { places: PartPlace[]; support: SupportRegion } {
-  const { rear, front } = stanceFeet(shape);
+function regularPlaces(shape: BoardShape, phase: PosePhase, forward = 0): { places: PartPlace[]; support: SupportRegion } {
+  const { rear, front } = stanceFeet(shape, forward);
   const middle = (rear + front) / 2;
   const feet: SupportRegion = { xMin: -0.13, xMax: 0.13, zMin: rear - 0.06, zMax: front + 0.06 };
   switch (phase) {
@@ -179,11 +182,16 @@ const MIRROR = [0, 1, 2, 4, 3, 6, 5];
  * A phase's posture for a stance. Goofy (right foot forward) mirrors regular
  * across the stringer, swapping left and right parts, so steering input can keep
  * one meaning for both.
+ *
+ * Step 3.9b: `forward` (m, default 0; `stanceFeet`) moves the feet of the upright
+ * postures and their parts with them, and the stance point (`base`) in every phase,
+ * so the base is one place whatever the phase. The lying and push postures' parts
+ * do not move: the base is read only upright and at the remap between them.
  */
-export function riderPose(shape: BoardShape, phase: PosePhase, stance: StanceName): Posture {
-  const { places, support } = regularPlaces(shape, phase);
+export function riderPose(shape: BoardShape, phase: PosePhase, stance: StanceName, forward = 0): Posture {
+  const { places, support } = regularPlaces(shape, phase, forward);
   const upright = phase === 'standing' || phase === 'landing';
-  const { rear, front } = stanceFeet(shape);
+  const { rear, front } = stanceFeet(shape, forward);
   const middle = (rear + front) / 2;
   const base = { x: 0, y: deckHeight(shape, middle), z: middle };
   const parts = new Float64Array(RIDER_PARTS.length * 3);
