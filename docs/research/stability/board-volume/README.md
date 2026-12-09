@@ -25,7 +25,8 @@ before the first dosed row at 14:20). Bundles built from `04394899`. Outputs in 
 - **The standing cost (P, the only arm with 7 or more K stands):**
   - the quick stability report with P has **11 regressions** (all balance falls coming 0.3–1.7 s sooner) and 5 improvements
     (§6);
-  - the turn check on b1 and rb1 is in §7.
+  - the turn check on b1 and rb1 (§7): the turn is unchanged (H within ±0.3°). The speed over the ground is about 0.3 m/s
+    lower at +1 and +2 s. More rides last (+19 and +16), with 34 paired regressions.
 - **Against the predictions** (§8): the coordinator's and mine both said no board passes, which holds. Both said P gains a
   little at most, and that is wrong: +6 stands. My nose prediction is wrong: the nose is lower, not higher, in the second
   before the window. And I did not predict V's cost on T.
@@ -205,7 +206,55 @@ length. W32, at 5′10″ × 20.4″ × 2.9″ (51.7 × 7.44 cm), has a groveler
 
 ## 7. The standing cost: the turn check, P against the knobs off (3.9j's b1 and rb1, seeds 1–3, today's water) [M]
 
-*(filled in from `out/turn-*.out` once the 12 processes finish)*
+- **12 game processes**, 4 at once, 3.9j's `turn-ride.mjs` bundle from this branch, 3.9j's defaults: b1 with the 12 single
+  steers and straights plus the twin; rb1 with the reversals. The rows were labelled by the report's own rule
+  (`stability-report.mjs --reuse`).
+- **The control** [M]: the knobs-off rows equal 3.9j's A0 rows on all six files (b1 and rb1, seeds 1–3; 44,917–99,958
+  rows each), with the control row's `knobs`, `spinUp`, `variants` and the `done` row's `seconds` aside (`out/turn-ctl.out`).
+- **The bigger board changes every catch**, so no ride stands at the same sea time in both (3.9j's matching finds 0;
+  `out/turn.out`).
+  - P stands a median of 0.17 s sooner (q25–q75 0.08–0.30 s), at +0.34 m/s through the water (6.25 against 5.85 m/s).
+  - Its rides are therefore paired by seed, wave and script where both stood (`MATCH=wave`, `out/turn-wave.out`): 204 on
+    b1 and 136 on rb1.
+  - P stands on 3 waves today's board misses (s2 w4, w8, w13) and misses 2 it stands on (s2 w16, s3 w3).
+
+**Agility** (all stances, paired; arm − base, with each side's own median):
+
+| bench | H(+0.3) | H(+0.5) | H(+0.75) | wrong-way minimum through +0.5 s | vG at +1 s | vG at +2 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| b1 | −0.1° (55/128; −1.8 against −1.9) | −0.0° (62/126) | +0.3° (70/114; 2.0 against 2.2) | +0.02° (126) | **−0.28 m/s** (108) | **−0.32 m/s** (63) |
+| rb1 | −0.1° | −0.0° | +0.3° | +0.02° | −0.28 m/s | −0.29 m/s |
+
+- By stance, every H difference is within ±0.5° and every wrong-way difference within ±0.12°. **The turn is unchanged.**
+- rb1's H values equal b1's to 0.1°, because the reversal comes at +1.0 s.
+- **The speed over the ground is 0.2–0.36 m/s lower** at +1 and +2 s in every stance. The board stands 0.17 s sooner and
+  faster through the water, then carries less speed over the ground. The rows do not separate where on the face that
+  happens [I].
+
+**Stability:**
+
+| bench | stood | lasted 5 s | balance falls | falls to the wave | CLAUDE.md regressions (paired by wave) | lasting rides gained |
+| --- | --- | --- | --- | --- | --- | --- |
+| b1, off / P | 228 / 240 | 106 / **125** | 83 / 87 | 39 / 28 | **18** | 32 |
+| rb1, off / P | 152 / 160 | 43 / **59** | 81 / 78 | 28 / 23 | **16** | 25 |
+
+- **Each regression is listed in `out/turn-wave.out`:**
+  - b1: 5 lasted rides now fall, 4 balance falls come 0.32–0.82 s sooner, 9 rides' lowest reserve drops by more than 0.10;
+  - rb1: 9 lasted rides now fall, 2 balance falls come 0.48 and 1.50 s sooner, 5 lowest reserves drop.
+- **Explained together** [M for the pattern, I for the cause]:
+  - each is a different ride, because the bigger board stands 0.17 s sooner, faster, and sometimes on another part of the
+    wave;
+  - they cluster on a few waves: b1's 18 lie on 8 waves, 5 of them on s1 w6;
+  - the same pairing gains 32 and 25 rides that now last, so on balance the bigger board lasts more often (+19 and +16
+    lasting rides);
+  - by CLAUDE.md's rule they are regressions all the same, and are reported as such.
+- **Together:**
+  - agility: unchanged;
+  - stability: mixed. More rides last, but 34 paired regressions, and the quick report's 11;
+  - speed over the ground: lower by about 0.3 m/s in the 2 s after the stick, which works against his "the wave gives no
+    speed";
+  - **no trade is proposed here.** P is a probe board, not a candidate.
+
 
 ## 8. Against the predictions
 

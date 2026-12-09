@@ -1,6 +1,9 @@
 """3.9m: the standing cost's turn check (BRIEF §5 step 7), the arm against the base on one bench, seeds 1-3.
 
-usage: python3 -I turn.py <base dir> <arm dir>   (each with big_s1..3.jsonl and the report's labels, rides.jsonl)
+usage: [MATCH=wave] python3 -I turn.py <base dir> <arm dir>   (each with big_s1..3.jsonl and the report's labels, rides.jsonl)
+
+MATCH=wave pairs rides by seed, wave and script where both stood, whatever their standSea: for an arm that changes the catch
+itself (a different board), so no ride stands at the same sea time. The stands' time difference is printed.
 
 3.9l's g0chk.py (the coordinator's reader), widened from seed 1's Compress to every stance and seeds 1-3, on rides that
 stood at the same standSea in both (3.9j's matching, §7):
@@ -17,6 +20,8 @@ import json
 import os
 import statistics as st
 import sys
+
+BY_WAVE = os.environ.get('MATCH') == 'wave'
 
 base_dir, arm_dir = sys.argv[1], sys.argv[2]
 
@@ -76,9 +81,12 @@ def turn(arm, k, last):
 
 
 B, A = load(base_dir), load(arm_dir)
-matched = [k for k in B[2] if B[2][k] is not None and A[2].get(k) == B[2][k]]
+matched = [k for k in B[2] if B[2][k] is not None and (A[2].get(k) is not None if BY_WAVE else A[2].get(k) == B[2][k])]
+if BY_WAVE:
+    dd = sorted(A[2][k] - B[2][k] for k in matched)
+    print(f'MATCH=wave: the arm stands later than the base by median {st.median(dd):+.2f} s (q25 {dd[len(dd) // 4]:+.2f}, q75 {dd[3 * len(dd) // 4]:+.2f}, n {len(dd)})' if dd else 'MATCH=wave: none')
 print(f'{arm_dir.split("/runs/")[-1]} against {base_dir.split("/runs/")[-1]}: stood base {sum(v is not None for v in B[2].values())}, '
-      f'arm {sum(v is not None for v in A[2].values())}, matched (same standSea) {len(matched)}')
+      f'arm {sum(v is not None for v in A[2].values())}, matched ({"same seed, wave and script, both stood" if BY_WAVE else "same standSea"}) {len(matched)}')
 stances = ['none', 'compress', 'crouch', 'snap', 'all']
 for stance in stances:
     keys = [k for k in matched if side(k[2]) != 0 and (stance == 'all' or k[2].split(':')[0] == stance)]
@@ -125,5 +133,10 @@ print(f'  CLAUDE.md regressions on matched rides: {len(reg)}')
 for x in reg:
     print('    ' + x)
 print(f'  lasting rides gained: {len(gain)}' + (': ' + ', '.join(gain) if gain else ''))
-only_b = sorted(k for k in B[2] if B[2][k] is not None and A[2].get(k) != B[2][k])
-print(f'  rides the base stood that the arm did not stand at the same sea time: {len(only_b)}' + (': ' + ', '.join(f's{k[0]} w{k[1]} {k[2]}' for k in only_b[:20]) if only_b else ''))
+if BY_WAVE:
+    only_b = sorted(k for k in B[2] if B[2][k] is not None and A[2].get(k) is None)
+    only_a = sorted(k for k in A[2] if A[2][k] is not None and B[2].get(k) is None)
+    print(f'  rides only the arm stood: {len(only_a)}' + (': ' + ', '.join(f's{k[0]} w{k[1]} {k[2]}' for k in only_a[:30]) if only_a else ''))
+else:
+    only_b = sorted(k for k in B[2] if B[2][k] is not None and A[2].get(k) != B[2][k])
+print(f'  rides the base stood that the arm did not stand' + (' at all' if BY_WAVE else ' at the same sea time') + f': {len(only_b)}' + (': ' + ', '.join(f's{k[0]} w{k[1]} {k[2]}' for k in only_b[:20]) if only_b else ''))

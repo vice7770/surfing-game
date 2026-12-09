@@ -2,3 +2,24 @@
 15:52:28 start s1 big variants='rb1/A0=@1,5' env='KNOBS=' pid 81674 (mine 2, machine 2)
 15:52:31 start s1 big variants='b1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 81684 (mine 3, machine 3)
 15:52:34 start s1 big variants='rb1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 81694 (mine 4, machine 4)
+16:07:10 end rb1/A0=@1,5 s1 exit 0
+16:07:10 start s2 big variants='b1/A0=@1,5' env='KNOBS=' pid 84589 (mine 4, machine 4)
+16:07:54 end rb1/A0=@1,5 s1 exit 0
+16:07:54 start s2 big variants='rb1/A0=@1,5' env='KNOBS=' pid 85513 (mine 4, machine 4)
+16:08:07 end b1/A0=@1,5 s1 exit 0
+16:08:07 start s2 big variants='b1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 85550 (mine 4, machine 4)
+16:09:01 end b1/A0=@1,5 s1 exit 0
+16:09:01 start s2 big variants='rb1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 85737 (mine 4, machine 4)
+16:23:56 end rb1/A0=@1,5 s2 exit 0
+16:23:57 start s3 big variants='b1/A0=@1,5' env='KNOBS=' pid 88762 (mine 4, machine 4)
+16:24:30 end b1/A0=@1,5 s2 exit 0
+16:24:30 start s3 big variants='rb1/A0=@1,5' env='KNOBS=' pid 88936 (mine 4, machine 4)
+16:25:24 end b1/A0=@1,5 s2 exit 0
+16:25:24 end rb1/A0=@1,5 s2 exit 0
+16:25:24 start s3 big variants='b1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 89013 (mine 3, machine 3)
+16:25:27 start s3 big variants='rb1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 89017 (mine 4, machine 4)
+16:41:20 end rb1/A0=@1,5 s3 exit 0
+16:42:00 end b1/A0=@1,5 s3 exit 0
+16:42:10 end rb1/A0=@1,5 s3 exit 0
+16:43:11 end b1/A0=@1,5 s3 exit 0
+16:43:21 all done

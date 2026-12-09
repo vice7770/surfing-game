@@ -1,0 +1,20 @@
+turn-P/b1/A0 against turn-off/b1/A0: stood base 228, arm 240, matched (same standSea) 0
+  none: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  compress: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  crouch: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  snap: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  all: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  balance falls: base 83 of 228 stood, arm 87 of 240 stood
+  CLAUDE.md regressions on matched rides: 0
+  lasting rides gained: 0
+  rides the base stood that the arm did not stand at the same sea time: 228: s1 w5 compress:left, s1 w5 compress:right, s1 w5 compress:straight, s1 w5 crouch:left, s1 w5 crouch:right, s1 w5 crouch:straight, s1 w5 none:left, s1 w5 none:right, s1 w5 none:straight, s1 w5 snap:left, s1 w5 snap:right, s1 w5 snap:straight, s1 w6 compress:left, s1 w6 compress:right, s1 w6 compress:straight, s1 w6 crouch:left, s1 w6 crouch:right, s1 w6 crouch:straight, s1 w6 none:left, s1 w6 none:right
+turn-P/rb1/A0 against turn-off/rb1/A0: stood base 152, arm 160, matched (same standSea) 0
+  none: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  compress: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  crouch: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  snap: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  all: H+0.3 -; H+0.5 -; H+0.75 -; wrong-way min -; vG+1 -; vG+2 -
+  balance falls: base 81 of 152 stood, arm 78 of 160 stood
+  CLAUDE.md regressions on matched rides: 0
+  lasting rides gained: 0
+  rides the base stood that the arm did not stand at the same sea time: 152: s1 w5 compress:rev, s1 w5 compress:revR, s1 w5 crouch:rev, s1 w5 crouch:revR, s1 w5 none:rev, s1 w5 none:revR, s1 w5 snap:rev, s1 w5 snap:revR, s1 w6 compress:rev, s1 w6 compress:revR, s1 w6 crouch:rev, s1 w6 crouch:revR, s1 w6 none:rev, s1 w6 none:revR, s1 w6 snap:rev, s1 w6 snap:revR, s1 w8 compress:rev, s1 w8 compress:revR, s1 w8 crouch:rev, s1 w8 crouch:revR
