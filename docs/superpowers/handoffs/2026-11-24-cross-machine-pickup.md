@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 01:26 UTC (both tracks): his standing work list; G1 started.**
+  - **His words, about 01:25 UTC:** "Work for tonight and on is: test and work on surfer movement for the new wave.
+    physics on paddleling and being in the ocean graphics". He then confirmed the coordinator's four points ("you got it
+    ... those are the right points"): the bot test; the turn fixes; one physics for paddling and riding; the water's look.
+  - **The movement hold of 2026-12-04 is lifted** for the new wave. His "After the result" still orders the turn round
+    after W1b.
+  - **"Being in the ocean"** is read as the board and rider in the water when not riding: floating, sitting, the swim
+    after a fall and the duck dive, wherever the game has them. It goes to the surfer session with the paddling physics,
+    after the movement work, with one physics as the aim.
+  - **G1 started now, beside W1b.** His 2026-11-28 word allows parallel rounds. The files don't overlap: W1b is
+    measurement only and G1 is drawing only. G1 renders only when no stability report runs. With W1b's 3–4 processes and
+    G1's one browser game, the machine stays under 8.
+  - **The reef tube** waits for the last stage.
 - **Status, 2026-12-09, about 01:18 UTC (both tracks): the night's queue, on his words before bed.**
   - **His words:**
     - About 01:15 UTC: "from the other points with discussed like water graphics and so on. CAn you do those too?"
