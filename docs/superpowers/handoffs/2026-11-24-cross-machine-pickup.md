@@ -42,6 +42,22 @@
       - Before `vb`, one wave in ten started breaking 4 m inside Big's take-off (the 10-22 big-start study).
       - `vb` breaks at the take-off more often (62 against 42 over 3 seeds, W1). Its one-in-ten point was never
         measured.
+- **Status, 2026-12-09, 12:03 UTC (surfer track): the hull's lift at the catch is traced. No change to the hull law
+  closes the right water's catch.**
+  - The water-physics advisor (read-only; `docs/research/water-physics/notes/surfer-hull-lift/answer.md`, with my
+    check) finds:
+    - The gap (45 / 135 N·m) is today's water lifting T's tail, through the radiation damper and the planing pressure.
+    - K is in moment balance, with the tail 46 cm under. It does not lack a torque. My reader reproduces the terms.
+  - **Ranked causes:**
+    1. the pair's place and float: their centre of mass is 0.31 m behind the board's, and at 0.35 L/kg the board
+       cannot float him level;
+    2. the face, 12–18° where about 20° is needed;
+    3. the hull law, which is placed consistently.
+  - **The one sourced missing term** is Shuford's cross-flow (NACA Report 1355), which 3.2r built and parked. It gives
+    back at most about 29 N·m, only before the window, at a measured cost to riding. Not recommended; it stays parked
+    unless he asks.
+  - **So the right water's catch now waits on his calls:** the board's volume or the body's mass split (Q3, Q4), or a
+    steeper take-off.
 - **Status, 2026-12-09, about 11:28 UTC (surfer track): 3.9l's E1 rolls the deck in, but the fins swing the board the
   wrong way first. The gentlest throw is now on the benches for his feel.**
   - **Part 1** (`claude/hip-lead` `4c5c9a9c`; `?hipLead=compress`, off by default, pinned off online; b1 seed 1, his
