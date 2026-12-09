@@ -33,6 +33,13 @@ export const BED_RIPPLES = { wavelengths: [0.16, 0.45], handover: [0.8, 2.2], he
  * the speckle's scale, m, and tone.
  */
 export const BED_BROKEN = { cell: 0.5, tone: 0.2, crack: 0.7, joint: 0.45, speckle: 0.12, speckleTone: 0.12 } as const;
+/**
+ * Round G5: the cracks broken up, so they no longer close into thin rings (a value noise's level set loops around each
+ * peak). A second warp of `warp` m over 1.1 m bends them; a gate of value noise over `gate` m, open between `open`'s two
+ * levels, cuts each loop into arcs; their width swings by ±`width` of itself over 0.6 m, and their darkness falls to
+ * 1 − `dark` of itself over 1.3 m [I, by eye, at Padang's lineup].
+ */
+export const BED_CRACKS = { warp: 0.5, gate: 0.9, open: [0.42, 0.62], width: 0.5, dark: 0.6 } as const;
 /** A layer fades from full to none as the footprint on the bed grows from the first to the second share of its size. */
 export const BED_FADE = [0.12, 0.3] as const;
 /** The share of the bed's light that is direct sun, which a ripple's slope turns (`SpotSeabed`'s for the caustics). */
@@ -107,15 +114,20 @@ float bedRipple( vec2 p, float lambda, float sunTilt ) {
 }
 // Rock or coral: tones on three scales over a warped domain, meandering cracks in patches, and a speckle; each part fades
 // (or, the cracks, widens and pales) as the footprint on the bed grows (foot, m). Cracks only where cracked: bare rock
-// or a bed wholly of coral, not a sand-and-rubble bed's tones.
+// or a bed wholly of coral, not a sand-and-rubble bed's tones. Round G5: the cracks bent again, cut into arcs and varied
+// in width and darkness (BED_CRACKS), so they do not close into rings.
 float bedBroken( vec2 p, float foot, float cracked ) {
   vec2 q = p + ( vec2( bedNoise( p / 1.7 ), bedNoise( p / 1.7 + 7.0 ) ) - 0.5 ) * 0.6;
   float tone = 0.5 * bedNoise( q / 2.0 + 3.0 ) + 0.35 * bedNoise( q / ${f(BED_BROKEN.cell)} ) * ${fadeOf(BED_BROKEN.cell)}
     + 0.15 * bedNoise( q / 0.25 + 5.0 ) * ${fadeOf(0.25)};
   tone = 1.0 + ${f(BED_BROKEN.tone)} * 2.0 * ( tone - 0.5 * ( 0.5 + 0.35 * ${fadeOf(BED_BROKEN.cell)} + 0.15 * ${fadeOf(0.25)} ) );
+  vec2 qc = q + ( vec2( bedNoise( p / 1.1 + 71.0 ), bedNoise( p / 1.1 + 79.0 ) ) - 0.5 ) * ${f(BED_CRACKS.warp)};
   float width = max( 0.07, 1.5 * foot / ${f(BED_BROKEN.crack)} );
-  float crack = ( 1.0 - smoothstep( 0.0, width, abs( bedNoise( q / ${f(BED_BROKEN.crack)} + 11.0 ) - 0.5 ) ) ) * ( 0.07 / width )
-    * smoothstep( 0.35, 0.7, bedNoise( p / 2.5 + 13.0 ) ) * cracked;
+  float crack = ( 1.0 - smoothstep( 0.0, width * ( 1.0 + ${f(BED_CRACKS.width)} * ( 2.0 * bedNoise( qc / 0.6 + 37.0 ) - 1.0 ) ),
+      abs( bedNoise( qc / ${f(BED_BROKEN.crack)} + 11.0 ) - 0.5 ) ) ) * ( 0.07 / width )
+    * smoothstep( 0.35, 0.7, bedNoise( p / 2.5 + 13.0 ) ) * cracked
+    * smoothstep( ${f(BED_CRACKS.open[0])}, ${f(BED_CRACKS.open[1])}, bedNoise( qc / ${f(BED_CRACKS.gate)} + 29.0 ) )
+    * ( 1.0 - ${f(BED_CRACKS.dark)} * ( 1.0 - bedNoise( qc / 1.3 + 43.0 ) ) );
   float speckle = 1.0 + ${f(BED_BROKEN.speckleTone)} * ( 2.0 * bedNoise( p / ${f(BED_BROKEN.speckle)} ) - 1.0 ) * ${fadeOf(BED_BROKEN.speckle)};
   return tone * ( 1.0 - ${f(BED_BROKEN.joint)} * crack ) * speckle;
 }

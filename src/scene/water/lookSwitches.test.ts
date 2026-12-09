@@ -11,7 +11,7 @@ import { LIP_GLOW_PATH, SweptBarrelMesh } from '../barrel/SweptBarrelMesh';
 import { FACE_STREAK_FACING, FACE_STREAK_STRETCH } from './faceStreaks';
 import {
   LOOK_SWITCH_NAMES, applyLookSwitches, faceStreaksSwitch, lookSwitchKey, lookSwitchState, lookSwitches, onLookSwitchChange,
-  bedDetailSwitch, causticSunSwitch, setLookSwitch, tubeShadeSwitch, waterGlowSwitch,
+  bedDetailSwitch, causticSunSwitch, setLookSwitch, thinFoamSwitch, tubeShadeSwitch, waterGlowSwitch,
 } from './lookSwitches';
 import { GLOW_PATH } from './waterGlow';
 import { TUBE_SHADE, clearTubeShade, openingView, tubeShadeUniforms, updateTubeShade } from './tubeShade';
@@ -42,7 +42,8 @@ describe("round G1's look switches", () => {
     expect(tubeShadeSwitch('?tubeShade=on')).toEqual({ tubeShade: 'on' });
     expect(bedDetailSwitch('?bedDetail=on')).toEqual({ bedDetail: 'on' });
     expect(causticSunSwitch('?causticSun=on')).toEqual({ causticSun: 'on' });
-    for (const search of ['', '?waterGlow', '?waterGlow=1', '?waterglow=on', '?faceStreaks=off', '?tubeShade=yes', '?bedDetail', '?bedDetail=true', '?causticSun', '?causticsun=on', '?causticSun=off']) expect(lookSwitches(search), search).toEqual({});
+    expect(thinFoamSwitch('?thinFoam=on')).toEqual({ thinFoam: 'on' });
+    for (const search of ['', '?waterGlow', '?waterGlow=1', '?waterglow=on', '?faceStreaks=off', '?tubeShade=yes', '?bedDetail', '?bedDetail=true', '?causticSun', '?causticsun=on', '?causticSun=off', '?thinFoam', '?thinfoam=on', '?thinFoam=fix', '?shallowWeb=fix']) expect(lookSwitches(search), search).toEqual({});
     expect(lookSwitches('?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on')).toEqual({ waterGlow: 'on', faceStreaks: 'on', tubeShade: 'on', bedDetail: 'on' });
   });
 
@@ -52,12 +53,13 @@ describe("round G1's look switches", () => {
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('waterGlow');
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('bedDetail');
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('causticSun');
-    vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on' });
+    expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('thinFoam');
+    vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on&thinFoam=on' });
     const config = surfZoneConfigFor(canyon, 5, false);
-    expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail, config.causticSun]).toEqual(['on', 'on', 'on', 'on', 'on']);
-    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined });
+    expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail, config.causticSun, config.thinFoam]).toEqual(['on', 'on', 'on', 'on', 'on', 'on']);
+    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined });
     applyLookSwitches(room);
-    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false });
+    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false, thinFoam: false });
     // The online room's overrides pin them all.
     const main = readFileSync('src/main.ts', 'utf8');
     for (const name of LOOK_SWITCH_NAMES) expect(main).toContain(`${name}: undefined`);
@@ -145,6 +147,18 @@ describe("round G1's look switches", () => {
               expect(on[k].fragment).toContain('vec3 waterBodyReflectanceLit( float depth, float viewCosine, float sunCosine, vec3 bedLight )');
               expect(before[k].fragment).not.toContain('causticSun');
             }
+          }
+          if (name === 'thinFoam') {
+            // Round G5: the tank's water alone; its aged foam a thin layer, its gloss and glitter weighed by the layer.
+            expect(changed).toEqual([true, false, false, false, false]);
+            expect(on[0].fragment).toContain('?thinFoam=on (round G5)');
+            expect(on[0].fragment).toContain('diffuseColor.rgb = mix( waterUnder, mix( waterThinOpaque, waterThinOver, waterThinShare ), waterCover );');
+            expect(on[0].fragment).toContain('roughnessFactor = mix( roughnessFactor, 0.7, waterThinSurface );');
+            expect(on[0].fragment).toContain('waterGlitterCover = waterThinSurface;');
+            expect(on[0].fragment).not.toContain('waterCover * GLITTER_FOAM');
+            // The spilling roller's band stays opaque.
+            expect(on[0].fragment.includes('* ( 1.0 - waterBandShare );')).toBe(source === roller);
+            expect(before[0].fragment).not.toContain('waterThin');
           }
           if (name === 'tubeShade') {
             expect(changed).toEqual([true, false, true, false, false]);

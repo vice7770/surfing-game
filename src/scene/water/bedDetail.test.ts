@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SPOT_OPTICS } from '../waterOptics';
-import { BED_DETAIL, BED_FADE, BED_RIPPLES, applyBedDetail, bedDetailUniforms, bedFade, rippleProfile, withBedDetail } from './bedDetail';
+import { BED_CRACKS, BED_DETAIL, BED_FADE, BED_RIPPLES, applyBedDetail, bedDetailUniforms, bedFade, rippleProfile, withBedDetail } from './bedDetail';
 
 describe('?bedDetail=on (round G3)', () => {
   it('draws ripples as wave-formed sand stands: a gentle stoss, a steeper lee, level on average', () => {
@@ -52,5 +52,17 @@ describe('?bedDetail=on (round G3)', () => {
     // Its derivatives before the lit branch: the block comes before the body's default.
     expect(plain.indexOf('fwidth( bedXZ )')).toBeLessThan(plain.indexOf('vec3 waterBody = waterDeepReflectance;'));
     expect(() => withBedDetail(body.replace('causticLightAt( waterBedXZ ) );', ''), false)).toThrow();
+  });
+
+  it('cuts the coral\'s and the rock\'s cracks into arcs of varied width and darkness (round G5), and leaves an uncracked bed alone', () => {
+    const body = 'void main() {\n  vec3 waterBody = waterDeepReflectance;\n  x = f( causticLightAt( waterBedXZ ) );\n}';
+    const out = withBedDetail(body, false);
+    expect(out).toContain(`bedNoise( qc / ${BED_CRACKS.gate.toFixed(4)} + 29.0 )`);
+    expect(out).toContain(`smoothstep( ${BED_CRACKS.open[0].toFixed(4)}, ${BED_CRACKS.open[1].toFixed(4)},`);
+    // Every new term multiplies the crack, which is 0 where the bed is not cracked (the Point's, the Reef's).
+    expect(out).toMatch(/\* cracked\n    \* smoothstep\(/);
+    expect(BED_CRACKS.dark).toBeLessThan(1);
+    expect(BED_CRACKS.width).toBeLessThan(1);
+    expect(BED_DETAIL.point.broken).toBeLessThan(0.999);
   });
 });

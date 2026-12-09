@@ -43,6 +43,7 @@ import { CoarseFallbackRows } from './barrel/fallbackRows';
 import { causticLookupPars, createCausticUniforms, withCausticSun, type CausticSource, type CausticUniforms } from './CausticMap';
 import { ShorelineFill, WetSandMemory } from './water/shoreline';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
+import { withThinFoam } from './water/thinFoam';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
 import { foamFreshMode, foamFreshProgramKey, onFoamFreshChange, waterFoamFreshPars } from './water/foamFreshness';
@@ -450,6 +451,8 @@ export class WaterSurface {
         // The foam's albedo from the sourced reflectances (step 5i), or from the bubble layers (step 5j), after every
         // other foam rewrite.
         if (albedo) shader.fragmentShader = withFoamAlbedo(shader.fragmentShader, bubbles);
+        // `?thinFoam=on` (round G5): aged foam as a thin layer over the water, after every other foam rewrite.
+        if (lookSwitchState.thinFoam) shader.fragmentShader = withThinFoam(shader.fragmentShader);
         // The rock floor in its own albedo (the 2026-10-22 playtest), only where the bed has one.
         if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
         // `?bedDetail=on` (round G3): the bed's ripples or broken rock, after the rock floor, whose cover it reads.
