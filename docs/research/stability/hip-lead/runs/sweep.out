@@ -1,0 +1,159 @@
+== E1-100-60 K2 (non-Compress-steer scripts against 3.9j A0 s1)
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+"hipLeadTorque":100 "hipLeadTime":0.06 
+== E1-100-100 K2 (non-Compress-steer scripts against 3.9j A0 s1)
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+"hipLeadTorque":100 "hipLeadTime":0.1 
+== E1-100-140 K2 (non-Compress-steer scripts against 3.9j A0 s1)
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+"hipLeadTorque":100 "hipLeadTime":0.14 
+== E1-200-60 K2 (non-Compress-steer scripts against 3.9j A0 s1)
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+"hipLeadTorque":200 "hipLeadTime":0.06 
+== E1-200-100 K2 (non-Compress-steer scripts against 3.9j A0 s1)
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+"hipLeadTorque":200 "hipLeadTime":0.1 
+== E1-200-140 K2 (non-Compress-steer scripts against 3.9j A0 s1)
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+"hipLeadTorque":200 "hipLeadTime":0.14 
+# G0 on runs/sw, seeds [1]: A0 as base
+
+A0: fall side (Compress single steers, balance) {'in': 5, 'after release': 5, 'total': 5}
+
+## E1-100-60 - A0 (matched Compress turns: 12)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +9.17 | +6.12 | +3.41 (11/12) |
+| bank+0.5 | +11.07 | +12.84 | -0.53 (3/10) |
+| rail+0.5 | +2.90 | +7.85 | -4.46 (1/10) |
+| H+0.3 | +2.42 | -1.89 | +3.82 (12/12) |
+| H+0.5 | -0.53 | +0.03 | -0.21 (5/10) |
+| H+0.75 | +4.86 | +3.62 | +1.66 (9/9) |
+| H+1.0 | +7.66 | +9.61 | -1.41 (0/8) |
+| wrong-way min | -4.15 | -2.05 | -1.43 (2/10) |
+| M+0.3 | +11.66 | +25.90 | -13.40 (1/12) |
+| min res | +0.36 | +0.40 | -0.02 (2/10) |
+| M first >= 60 N.m (s) | +0.54 (none 4) | +0.71 (none 4) | -0.18 (8 sooner / 8) |
+
+- **G0 gains:** no (H+0.5 -0.21, 5/10 up; wrong-way min -1.43)
+- P3 (H+1.0 >= +3, two thirds up): no (-1.41, 0/8)
+- S1 (a) Compress turn balance falls (matched): 5 against 5 -> met; (b) <= 9 per seed set: met
+- S2: lasting rides lost 0 []; gained 0; balance falls 0.25 s or more sooner 0
+- fall side (Compress single steers, balance): {'in': 5, 'after release': 5, 'total': 5}
+- labels: rides.jsonl
+
+## E1-100-100 - A0 (matched Compress turns: 12)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +16.44 | +6.12 | +8.93 (12/12) |
+| bank+0.5 | +12.34 | +12.84 | +0.75 (6/10) |
+| rail+0.5 | +4.01 | +7.85 | -3.46 (2/10) |
+| H+0.3 | +2.81 | -1.89 | +4.56 (12/12) |
+| H+0.5 | +1.91 | +0.03 | +2.17 (9/10) |
+| H+0.75 | +8.02 | +3.62 | +5.05 (8/8) |
+| H+1.0 | +7.64 | +9.61 | -0.81 (2/7) |
+| wrong-way min | -5.93 | -2.05 | -3.06 (2/10) |
+| M+0.3 | +31.36 | +25.90 | +4.84 (7/12) |
+| min res | +0.33 | +0.40 | -0.06 (1/10) |
+| M first >= 60 N.m (s) | +0.17 (none 4) | +0.71 (none 4) | -0.42 (8 sooner / 8) |
+
+- **G0 gains:** no (H+0.5 +2.17, 9/10 up; wrong-way min -3.06)
+- P3 (H+1.0 >= +3, two thirds up): no (-0.81, 2/7)
+- S1 (a) Compress turn balance falls (matched): 5 against 5 -> met; (b) <= 9 per seed set: met
+- S2: lasting rides lost 0 []; gained 0; balance falls 0.25 s or more sooner 2
+- fall side (Compress single steers, balance): {'in': 5, 'after release': 4, 'total': 5, 'before release': 1}
+- labels: rides.jsonl
+
+## E1-100-140 - A0 (matched Compress turns: 12)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +24.43 | +6.12 | +15.85 (12/12) |
+| bank+0.5 | +13.76 | +12.84 | +2.54 (9/10) |
+| rail+0.5 | +6.95 | +7.85 | +0.24 (6/10) |
+| H+0.3 | +1.48 | -1.89 | +3.84 (12/12) |
+| H+0.5 | +8.40 | +0.03 | +8.16 (9/10) |
+| H+0.75 | +9.31 | +3.62 | +7.75 (5/5) |
+| H+1.0 | +7.34 | +9.61 | +1.27 (2/4) |
+| wrong-way min | -6.86 | -2.05 | -4.21 (2/10) |
+| M+0.3 | +48.59 | +25.90 | +26.74 (8/12) |
+| min res | +0.14 | +0.40 | -0.24 (0/10) |
+| M first >= 60 N.m (s) | +0.15 (none 3) | +0.71 (none 4) | -0.57 (8 sooner / 8) |
+
+- **G0 gains:** no (H+0.5 +8.16, 9/10 up; wrong-way min -4.21)
+- P3 (H+1.0 >= +3, two thirds up): no (+1.27, 2/4)
+- S1 (a) Compress turn balance falls (matched): 5 against 5 -> met; (b) <= 9 per seed set: met
+- S2: lasting rides lost 0 []; gained 0; balance falls 0.25 s or more sooner 4
+- fall side (Compress single steers, balance): {'in': 5, 'before release': 4, 'total': 5, 'after release': 1}
+- labels: rides.jsonl
+
+## E1-200-60 - A0 (matched Compress turns: 12)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +18.62 | +6.12 | +10.87 (12/12) |
+| bank+0.5 | +15.95 | +12.84 | +3.71 (9/9) |
+| rail+0.5 | +5.57 | +7.85 | -1.21 (3/9) |
+| H+0.3 | +5.33 | -1.89 | +6.37 (12/12) |
+| H+0.5 | +2.19 | +0.03 | +2.17 (8/9) |
+| H+0.75 | +12.02 | +3.62 | +9.18 (6/6) |
+| H+1.0 | +11.13 | +9.61 | +2.31 (3/4) |
+| wrong-way min | -7.15 | -2.05 | -4.33 (1/9) |
+| M+0.3 | +28.10 | +25.90 | +0.66 (7/12) |
+| min res | +0.19 | +0.40 | -0.19 (0/9) |
+| M first >= 60 N.m (s) | +0.12 (none 1) | +0.71 (none 4) | -0.59 (8 sooner / 8) |
+
+- **G0 gains:** no (H+0.5 +2.17, 8/9 up; wrong-way min -4.33)
+- P3 (H+1.0 >= +3, two thirds up): no (+2.31, 3/4)
+- S1 (a) Compress turn balance falls (matched): 5 against 5 -> met; (b) <= 9 per seed set: met
+- S2: lasting rides lost 0 []; gained 0; balance falls 0.25 s or more sooner 4
+- fall side (Compress single steers, balance): {'in': 5, 'before release': 4, 'total': 5, 'after release': 1}
+- labels: rides.jsonl
+
+## E1-200-100 - A0 (matched Compress turns: 12)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +39.88 | +6.12 | +21.90 (7/7) |
+| bank+0.5 | +27.32 | +12.84 | +25.69 (4/4) |
+| rail+0.5 | +16.17 | +7.85 | +19.69 (4/4) |
+| H+0.3 | +1.96 | -1.89 | +5.89 (7/7) |
+| H+0.5 | +15.34 | +0.03 | +20.66 (4/4) |
+| H+0.75 | -20.82 | +3.62 | +18.95 (1/1) |
+| H+1.0 | - | +9.61 | - (0/0) |
+| wrong-way min | -9.80 | -2.05 | -7.19 (1/4) |
+| M+0.3 | +20.58 | +25.90 | -8.89 (3/7) |
+| min res | +0.00 | +0.40 | -0.37 (0/4) |
+| M first >= 60 N.m (s) | +0.08 (none 2) | +0.71 (none 4) | -0.62 (8 sooner / 8) |
+
+- **G0 gains:** no (H+0.5 +20.66, 4/4 up; wrong-way min -7.19)
+- P3 (H+1.0 >= +3, two thirds up): no (-, 0/0)
+- S1 (a) Compress turn balance falls (matched): 8 against 5 -> not met; (b) <= 9 per seed set: met
+- S2: lasting rides lost 3 ['s1:w6:compress:left balance 1.30', 's1:w11:compress:left balance 1.67', 's1:w11:compress:right balance 1.73']; gained 0; balance falls 0.25 s or more sooner 5
+- fall side (Compress single steers, balance): {'in': 8, 'before release': 8, 'total': 8}
+- labels: rides.jsonl
+
+## E1-200-140 - A0 (matched Compress turns: 12)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +62.07 | +6.12 | +53.36 (9/9) |
+| bank+0.5 | -0.46 | +12.84 | +26.36 (1/1) |
+| rail+0.5 | -11.18 | +7.85 | +28.72 (1/1) |
+| H+0.3 | -3.34 | -1.89 | -1.29 (4/9) |
+| H+0.5 | -13.75 | +0.03 | +13.23 (1/1) |
+| H+0.75 | -14.17 | +3.62 | +37.27 (1/1) |
+| H+1.0 | - | +9.61 | - (0/0) |
+| wrong-way min | -13.75 | -2.05 | +13.23 (1/1) |
+| M+0.3 | -0.55 | +25.90 | -26.74 (0/9) |
+| min res | +0.00 | +0.40 | -0.47 (0/1) |
+| M first >= 60 N.m (s) | +0.08 (none 0) | +0.71 (none 4) | -0.62 (8 sooner / 8) |
+
+- **G0 gains:** yes (H+0.5 +13.23, 1/1 up; wrong-way min +13.23)
+- P3 (H+1.0 >= +3, two thirds up): no (-, 0/0)
+- S1 (a) Compress turn balance falls (matched): 8 against 5 -> not met; (b) <= 9 per seed set: met
+- S2: lasting rides lost 3 ['s1:w6:compress:left balance 1.42', 's1:w11:compress:left balance 1.27', 's1:w11:compress:right balance 1.27']; gained 0; balance falls 0.25 s or more sooner 5
+- fall side (Compress single steers, balance): {'in': 8, 'before release': 8, 'total': 8}
+- labels: rides.jsonl

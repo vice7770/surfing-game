@@ -24,7 +24,8 @@ def load(v):
     if os.path.exists(f'{d}/rides.jsonl'):
         for l in open(f'{d}/rides.jsonl'):
             r = json.loads(l)
-            if r['seed'] in SEEDS: lab[(r['seed'], r['wave'], r['script'])] = r
+            _, sd, wv, sc = r['id'].split(':', 3)
+            if int(sd[1:]) in SEEDS: lab[(int(sd[1:]), int(wv[1:]), sc)] = r
     for s in SEEDS:
         p = f'{d}/big_s{s}.jsonl'
         if not os.path.exists(p): continue
