@@ -33,6 +33,13 @@ game's own `surfZoneConfigFor` and prints back, from the config it built, every 
 `canyonBed: 'b'`), and from the rider's predictor its `plantFloor`, `plantSpeed` and whole weights. **The report refuses a
 ride whose printed switches are not the requested ones** (exit 2).
 
+*Note, wave track round W1b (2026-12-09, branch `claude/wave-hold`):* the print-back reads every key of the address, not a
+fixed list (`printedSwitches` in `scripts/stability-ride.ts`), so it already checks W1's water switch `barBreak`
+(`SurfZoneConfig.barBreak`, set on the Canyon). Checked before the round's runs: with
+`--extra '…&barBreak=kennedy'` an organic process and a test-wave process each printed `barBreak` asked `kennedy`, built
+`kennedy`. So the round changed no line of the tool. `RIDER_KEYS` (the rider's options read from the config) is a
+different list; `barBreak` is not a rider option and was not added to it.
+
 ## 3. The rides
 
 **Times** are seconds after the ride's first `standing` frame (`tS`). Every ride runs until 5 s after that frame or
