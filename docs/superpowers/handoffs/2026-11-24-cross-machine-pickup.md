@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 16:21 UTC (wave track): G5b is checked and accepted behind `?causticSun=on`. The
+  graphics rounds pause again for Vicente's eye.**
+  - **G5b:** `claude/water-look` `898200fe`, with my check at `7b2b0550` (`docs/research/water-look-g5/README.md`).
+    - The map's sun channel is read through a 9-tap disc whose radius is the chop's smear of a low sun:
+      σ·depth·(1 − cos i / (n cos t))·sec² t, σ 0.08. That is 0.48 m at a 6° sun over 3 m of water and 0.11 m at 48°.
+      I checked the radius by hand. [M]
+    - At 6° from the front: Δ 1.05 → 0.95, the brightest block 1.158 → 1.084, red up 21.7 % against green up 11.7 %
+      over its own base. 2° and 48° keep G4's values within 0.06. All of §4 passes on my reading. [M]
+    - My checks: both `tsc` configs exit 0, 22 of 22 touched tests pass, rule 1 equals G1's.
+  - **Six look switches now wait for his eye:** `waterGlow`, `faceStreaks`, `tubeShade`, `bedDetail`, `causticSun`
+    and `thinFoam`. Each is off by default and pinned off online. Merging any of them is his call.
 - **Status, 2026-12-09, about 15:58 UTC (wave track): G5 is checked and accepted behind its switches; G5b (one
   small follow-up) has started.**
   - **G5:** `claude/water-look` `0a43d4a4`, with my signed check at `6efdb74a`
