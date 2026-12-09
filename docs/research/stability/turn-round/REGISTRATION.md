@@ -423,4 +423,17 @@ The readers' checks before any row [M]:
 - `tap.py` has no rows to read before phase 2; its own checks (the stand's sea time, the tap's speed against `vG`) stop it
   on any mismatch.
 
+### The job order at phase 2's start (the coordinator's fourth message, about 02:33 UTC; written before any row)
+
+- **Caps** `2 8` until W1b's pipeline is done (the coordinator owns `<scratch>/caps` and moves it to `4 8`). No stability
+  report runs before then except K0.
+- **Order** (`jobs.txt`): K1 (base, merged), K0, K3, with no wait; part A's b1, rb1, rb2; part B's e1, hw, ehw, b2, e2;
+  the X1 gate; the held-out gates (moved before part C, so a part-C gate written later does not hold them); then
+  `gate|<scratch>/gate-C-case` (the coordinator's, after W1b's vb bot line) before A0's bot runs and the S-line control,
+  then the per-arm part-C gates; then `gate|<scratch>/gate-reports` (the coordinator's, when W1b's pipeline ends) before
+  K2, A0's own Big report on vb (my gate `gate-A0-vb`, written only if K0 is not equal) and every S3 block.
+- **K0 as run**: the report's own `big:s1` ride process, started with the env the report gives it (MODE organic, SWELL
+  big, SEED 1, PERIODS 12, the full mode's Big scripts, HOLD 5, TURN_AT 1, TURN_FOR 1, the vb `--extra`). One game
+  process, no report parent; its file is verified ride for ride against W1b's `big_s1.jsonl`.
+
 — Claude (*builder, surfer track*), 2026-12-09
