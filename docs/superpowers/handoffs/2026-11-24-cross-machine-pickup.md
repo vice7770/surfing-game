@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Review, 2026-12-09, about 19:03 UTC: clip 30 is read and reviewed.** Branch `claude/video-ref-30` `e86025ec`; the
+  reader's commit is `50b4623c`, and my signed review sits on top.
+  - **Confirmed on fresh frames: a staged pop-up.**
+    - The arms push up at about 3.5 s.
+    - He stays folded with both hands on the board while his feet come under him, from about 3.8 to 4.2 s.
+    - He stands at about 4.5 s, as the board turns from straight down the face to along the wave.
+    - The hands are on the board for about 0.8–1.0 s of clip time.
+    - The game's pop-up is 0.72 s of push and 0.48 s of landing, in the same order.
+  - **Corrected:**
+    - The reader's "one turn" in 0–15 s is wrong: the path reverses at about 6.4–7.0 s, with a carved track behind
+      him, and likely again at 9–10 s.
+    - Its "tall → low → tall with no turn" is that first turn's entry and exit.
+  - **Refused:** slow motion, so every time is clip time; knee angles; the stance foot.
+  - **Next:** no PR. Merging it to `claude/the-record` is the owner's word.
 - **Dispatch, 2026-12-09, about 18:46 UTC: clip 30, the owner's new Short, first 15 s only.**
   - **His words:** "start other work to observe this video https://www.youtube.com/shorts/ctK2roYj0sE - only to 15
     seconds".
