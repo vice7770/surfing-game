@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 00:48 UTC (the wave track): his ride of W1. He prefers `vb`; the speed and turn problems remain on both waves.**
+  - **His words,** after riding port 5193 (`claude/wave-ride` `90ce1544`) with `?barBreak=kennedy` and `vb`: "I tested, kennedy is has more wave space it seems better to test but its unrealistic. No wave lasts that long without breaking. I prefer vb wave, just because it is a bit more realistic, but the angle and speed are still there. Now the problems that i was complaining are still there in this waves. The surfer just cannot gain speed after a turn. 1. turn is too slow, lacks agility 2. the wave doesnt provide speed besides the initial catch 3. needs to turn faster in compress, and turn back to the other direction or no wave will be ridable. Problem: speed gain, example in realwaves the surfer still can keep surfer the wave if placed the right angle and position the wave will keep him in speed. The pump will increase the surfer speed but the baseline is kept by the wave the surfer stays in the wave. Right the surfer loses all speed and cannot keep it, either because the turn is to slow or the board physics takes to much speed from drag"
+  - **What follows** (the coordinator):
+    - `vb` is the wave he prefers. W1 measured its white line at Medium as half of today's (32 of 65 m per wave), the
+      failure he named on 2026-10-23. On his ride he judged it more realistic. Making it the base, and merging W1 into
+      main (off by default), stay his word.
+    - His hypothesis ("if placed the right angle and position the wave will keep him in speed") is W1b's part 4: the bot
+      line held at ψ 50–60° near the curl.
+    - At about 00:48 UTC W1b's builder got his words and three changes: `vb` before `kennedy`; the speed per force term
+      on the held line and through the steer, if the rows carry the terms; and the turn's heading change and peak yaw
+      rate.
+    - If the held line keeps his speed on `vb`, the loss is the turn, which is movement work. If it does not, the wave or
+      the drag comes first.
+    - Port 5193 was stopped after his ride. Movement stays held on his 12-06 word until he says otherwise. His three
+      points go to the surfer track with W1b's result.
 - **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
   - **His words:** "I dont have time to test, what work can your start without my input".
   - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
