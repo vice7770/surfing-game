@@ -380,3 +380,74 @@ The canvas was 2611 × 1428 device px at High and 3263 × 1785 at Ultra.
   would put the waves in slow motion.
 - **The frame cap:** on the quiet machine, the Canyon at 120 Hz holds with every switch off, and with every switch but
   `bedDetail`.
+
+### Why the sea slows at 120 Hz (the coordinator, about 20:45 UTC)
+
+*Vicente's ask, on my question whether to find out why `bedDetail` slows the sea at 120 fps: "Yes, look into it". A
+four-run test at 20:41–20:44 UTC, on the quiet machine the surfer track held for it. Tags as above.*
+
+**The answer:** the drawing and the sea's simulation share the one GPU. At 120 fps with all seven switches at High's
+full pixels, the drawing leaves the GPU no room. Each sea step then waits about 37 ms for its own result instead of
+about 5, so the sea makes about 22 of its 60 steps a second. The wait grows with the drawing's per-pixel work. At a
+quarter of the pixels, the same seven keep the sea at real time. [M] `bedDetail` is the largest single share. Alone it
+sits at the edge, and the sea falls behind only with the others on top. [M; I: "the edge"]
+
+- **What `bedDetail` is:** drawing only. It is a procedural pattern on the bed seen through the water
+  (`src/scene/water/bedDetail.ts`), and nothing in the solver reads it. [M: the code]
+  - Every water pixel over a bed less than 10 m deep refracts the view to the bed.
+  - It then evaluates either sand ripples (two trains, about six value-noise lookups each) or a rock texture (about
+    thirteen). Each lookup costs four hashes.
+- **How the sea steps:** the solver runs on the GPU through WebGPU, in the game's worker (`GpuBoussinesq.runWaterStep`).
+  [M: the code; the runs' `deviceReadbackBytes`]
+  - Each 1/60 s step encodes its compute and copies 6.5 MB of fields to a staging buffer: nine fields
+    (`DEVICE_READBACK`) × 180,400 cells × 4 bytes.
+  - It submits that work and awaits `mapAsync`.
+  - The worker already prefetches the next step's water between steps (`SurfZoneRunner.ts:662`).
+  - A step must finish within 16.7 ms to keep real time.
+- **The step's own breakdown,** from the runs' `pipelineMsP50` and `pipelineMsP95`, at the 120 Hz cap on the Canyon
+  (B, Big, `vb`): [M]
+
+| Switches | Canvas | Step total p50 / p95 (ms) | Wait for the GPU's result (`deviceMap`) p50 / p95 (ms) | Steps a second | Sea speed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| none | 2611 × 1428 | 11.9 / 12.4 | 4.6 / 4.8 | 60.0 | 1.00 |
+| all but `bedDetail` | 2611 × 1428 | 11.8 / 12.4 | 4.6 / 4.9 | 60.0 | 1.00 |
+| `bedDetail` alone, run 1 | 2611 × 1428 | 12.1 / 31.1 | 4.7 / 23.6 | 54.9 | 0.92 |
+| `bedDetail` alone, run 2 | 2611 × 1428 | 12.0 / 12.5 | 4.6 / 4.8 | 60.0 | 1.00 |
+| all seven | 2611 × 1428 | 45.7 / 50.1 | 37.6 / 41.5 | 21.6 | 0.36 |
+| all seven, again | 2611 × 1428 | 44.7 / 45.9 | 36.5 / 37.8 | 22.2 | 0.37 |
+| none, render scale 0.5 | 1305 × 714 | 11.8 / 12.2 | 4.5 / 4.8 | 60.0 | 1.00 |
+| `bedDetail` alone, render scale 0.5 | 1305 × 714 | 11.8 / 12.3 | 4.7 / 4.9 | 60.0 | 1.00 |
+| all seven, render scale 0.5 | 1305 × 714 | 11.6 / 12.2 | 4.5 / 4.8 | 60.0 | 1.00 |
+
+- **The step's own CPU work** (the water's CPU stages, the snapshot) does not change. What grows is the wait for the
+  GPU to finish the sea's work and hand back its result. [M]
+- **A quarter of the pixels removes the wait** with all seven on, at 120 fps. So the cost grows with the drawing's
+  pixels, not with something fixed per frame. [M: the three render scale 0.5 rows]
+- **`bedDetail`'s share:**
+  - On this ride its GPU median adds 0.8–0.9 ms (7.30 and 7.45 against 6.51–6.68). That is about what the other six add
+    together (7.46). [M]
+  - At Padang, G5 measured it at about +2 ms, against 0–0.7 ms for each of the others. [M: G5's record]
+  - The survey's GPU timer leaves out the WebGPU solver, so it does not show the contention itself. [M: G5's method]
+- **A correction to the idle re-check above:** "`bedDetail` alone: sea 0.92" held in one run of two. The repeat at
+  20:41 UTC kept 1.00. So alone it is at the edge, not over it. The first run's GPU p95 was 18.2 ms, against 8.4 in the
+  repeat. [M]
+- **The same wait at 60 fps** sets Ultra's margin. [M: `idle-presets-*.json`]
+  - At Ultra the step takes 16.4–16.5 ms at p50 and 17.5–18.3 at p95, against 16.7, with or without the switches. Its
+    wait is 9.2–9.4 ms.
+  - The sea kept 1.00 in every Ultra run here, but with no margin. On a busier machine the sea once read 0.96 at Ultra
+    (G5's preset survey, beside the surfer track's report).
+
+**Fix options [I]:**
+
+1. **A sea-first guard.** When the sea falls behind real time, lower the render scale or the frame cap until it keeps
+   up.
+   - The game already measures the sea's time against the wall clock.
+   - This protects every setting, including Ultra's thin margin at 60 fps and any heavy look at 120 fps.
+   - It changes no physics.
+2. **A cheaper `bedDetail`.**
+   - The pattern is fixed to the world, so it can be baked into a texture per spot. A texture fetch would replace
+     dozens of noise lookups per pixel per frame.
+   - This matters only if `bedDetail` is to be on by default.
+3. **Less GPU work per sea step.**
+   - The step copies 6.5 MB every 1/60 s. Reading back only what the CPU needs would shorten the wait.
+   - This is solver-side work, and it is checked against rule 1 and the stability report.

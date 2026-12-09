@@ -110,6 +110,9 @@ const FEATURES = [
   ['Display cap: 60', { frameLimit: 60 }],
   ['Display cap: screen', { frameLimit: 'screen' }],
   ['Display cap: 60 + standard sea', { frameLimit: 60, seaDetail: 'standard' }],
+  // The bed detail at 120 Hz (2026-12-09): the screen's cap with a quarter of the pixels, to test whether the sea's wait
+  // for the GPU grows with the drawing's per-pixel work.
+  ['Display cap: screen + Render scale 0.5', { frameLimit: 'screen', renderScale: 0.5 }],
 ];
 
 // Installed before the game's scripts: a seeded Math.random (the menu's backdrop spot and the sea's
