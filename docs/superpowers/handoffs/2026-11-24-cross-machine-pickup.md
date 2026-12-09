@@ -40,10 +40,15 @@
     - the S-line again, started from C1's held line, for A0 and A1 on both waters;
     - A1's speed budget, to find why its survivors are slower;
     - the anatomy of the rides it loses.
-  - **Then:**
-    - the turn's entry, whose design is prepared read-only first (work order §7: the first half second still gains
-      nothing);
-    - then 3.9k.
+  - **Then 3.9k, ahead of the turn's entry** (my call at 08:03 UTC, on the orchestration session's advice; the work order
+    had 3.9k after the turn fixes):
+    - The reason is §4's logic, not its literal trigger. On today's water he reaches the foot within about 2 s. On the
+      right water he stays higher, and the hull's pressure on the face is 2–3 times larger. So speed and line verdicts on
+      today's water are suspect, and so is any turn design judged by them.
+    - 3.9k makes the right water ridable from the catch. Its part 3 measures the turn benches again there.
+    - It starts when the follow-up hands back, at about 10:00 UTC.
+    - The turn's entry comes after it. Its design is being prepared read-only now.
+    - If he asks for the turn work first, his word decides.
   - **Living docs:** How the Surfer Moves version 61; this pickup.
 - **Status, 2026-12-09, about 07:00 UTC (wave track): G4 is checked and accepted behind its switch. The night's
   graphics rounds pause for Vicente's eye.**
