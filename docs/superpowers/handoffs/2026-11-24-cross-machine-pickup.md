@@ -21,6 +21,14 @@
     - Port 5193 was stopped after his ride. His three points go to the surfer track with W1b's result.
     - **His call (about 00:52 UTC),** asked when the turn work should start: "After the result" (W1b's). Movement
       stays held until then.
+    - **His call (about 00:58 UTC):** "just test big waves ignore medium for now. he wont fall more on the newer waves,
+      test all movement". At about 00:59 UTC W1b's builder got it:
+      - Big only: Medium and the test-wave groups are dropped from parts 2–5.
+      - Falls are reported only from the rides already run.
+      - Every drive of the report's Big group, plus reversals in each stance (full stick one way for 1 s, then the
+        other way for 1 s, both orders), in the builder's own probe files.
+      - Per ride: the speeds at tS 1–5, each steer's heading change and peak yaw rate, the time to turn back, and
+        where he is on the face.
 - **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
   - **His words:** "I dont have time to test, what work can your start without my input".
   - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
