@@ -48,7 +48,13 @@
     It is judged on 3.9j's lines plus the first half second, on his water. The right water's part 0 runs from a
     placed standing start, if the probe port is small. The ocean (3.9k's part 4, measured first) is queued after it.
   - **Asked of the wave track** (through the orchestration session, 09:45 UTC): whether a steeper face where he
-    catches is in scope, the one lever that could make the right water ridable.
+    catches is in scope. Its answer (09:48): no wave round has it, and it is his call (already asked at about 07:55).
+    On `vb` the face near the curl as the break starts is about 21°, and on `kennedy` about 26°.
+  - **The face probe (09:50–10:04 UTC, my run, K0's harness, `&barBreak=kennedy&flowW=kinematic`):** 3 stands of 43
+    (12.0–15.3 km/h), against `vb`'s 3 of 42. The face under the board over the right water's windows is about 11°
+    on `kennedy` and 13° on `vb`: he catches seaward of where the two rules differ. So this probe does not test a
+    steeper catch face. A start further in does; it was handed to the wave track at 10:05 (−4, −8 and −12 m on
+    `kennedy`, then `vb`), with my harness.
   - **Living docs:** How the Surfer Moves version 64; this pickup.
 - **Status, 2026-12-09, about 08:50 UTC (surfer track): 3.9j's follow-up is checked, and 3.9k has started.**
   - **The follow-up (C2b)** is on `claude/turn-round` `285206e0` (remote checked). It changed no `src`, default or
