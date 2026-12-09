@@ -1,0 +1,235 @@
+02:36:15 start s1 big variants='b1/A0=@1,5' env='' pid 21879 (mine 1, machine 5)
+02:36:18 start s1 big variants='b1/A0=@1,5' env='' pid 21893 (mine 2, machine 6)
+02:52:25 end b1/A0=@1,5 s1 exit 0
+02:52:25 start cmd "mkdir -p <scratch>/k0 && cd <wt> && MODE=organic SWELL=big SEED=1 PERIODS=12 SCRIPTS=hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin EXTRA='&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb' HOLD=5 TURN_AT=1 TURN_FOR=1 OUT=<scratch>/k0/big_s1.jsonl.part node --max-old-space-size=3200 <scratch>/rep/stability-ride.mjs > <scratch>/logs/k0.out 2>&1 && mv <scratch>/k0/big_s1.jsonl.part <scratch>/k0/big_s1.jsonl" pid 26717 (mine 1, machine 5 before it)
+02:52:40 start s1 big variants='b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5' env='' pid 26807 (mine 2, machine 6)
+02:52:53 end b1/A0=@1,5 s1 exit 0
+03:07:05 end mkdir -p <scratch…> s- exit 0
+03:07:05 start s1 big variants='b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5' env='' pid 29954 (mine 2, machine 4)
+03:13:24 end b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5 s1 exit 0
+03:13:24 start s2 big variants='b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5' env='' pid 31150 (mine 2, machine 5)
+03:24:36 start s3 big variants='b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5' env='' pid 33086 (mine 3, machine 3)
+03:24:39 start s1 big variants='rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5' env='' pid 33124 (mine 4, machine 4)
+03:27:45 end b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5 s1 exit 0
+03:27:45 start s2 big variants='rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5' env='' pid 34109 (mine 4, machine 4)
+03:37:47 end b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5 s2 exit 0
+03:37:47 start s3 big variants='rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5' env='' pid 37138 (mine 4, machine 4)
+03:45:36 end rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5 s1 exit 0
+03:45:36 start s1 big variants='rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6' env='' pid 39795 (mine 4, machine 4)
+03:46:30 end b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5 s3 exit 0
+03:46:30 start s2 big variants='rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6' env='' pid 39922 (mine 4, machine 4)
+03:52:58 end rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5 s2 exit 0
+03:52:58 start s3 big variants='rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6' env='' pid 41864 (mine 4, machine 4)
+03:59:57 end rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5 s3 exit 0
+03:59:57 start s1 big variants='e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5' env='EASE=0.3,PITCH=on,PLACE=on' pid 43751 (mine 4, machine 4)
+04:05:35 end rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6 s1 exit 0
+04:05:35 start s2 big variants='e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5' env='EASE=0.3,PITCH=on,PLACE=on' pid 45516 (mine 4, machine 4)
+04:11:13 end rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6 s2 exit 0
+04:11:13 start s3 big variants='e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5' env='EASE=0.3,PITCH=on,PLACE=on' pid 46825 (mine 4, machine 4)
+04:15:00 end rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6 s3 exit 0
+04:15:00 start s1 big variants='hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8' env='' pid 47942 (mine 4, machine 4)
+04:20:07 end e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5 s1 exit 0
+04:20:07 start s2 big variants='hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8' env='' pid 49069 (mine 4, machine 4)
+04:30:08 end e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5 s2 exit 0
+04:30:09 start s3 big variants='hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8' env='' pid 51614 (mine 4, machine 4)
+04:31:13 end hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8 s1 exit 0
+04:31:13 start s1 big variants='ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8' env='EASE=0.3,PITCH=on,PLACE=on' pid 51800 (mine 4, machine 4)
+04:33:17 end e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5 s3 exit 0
+04:33:17 start s2 big variants='ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8' env='EASE=0.3,PITCH=on,PLACE=on' pid 53280 (mine 4, machine 4)
+04:38:45 end hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8 s2 exit 0
+04:38:45 start s3 big variants='ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8' env='EASE=0.3,PITCH=on,PLACE=on' pid 54467 (mine 4, machine 4)
+04:46:24 end ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8 s1 exit 0
+04:46:25 start s1 big variants='b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6' env='' pid 56794 (mine 4, machine 4)
+04:47:59 end hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8 s3 exit 0
+04:47:59 start s2 big variants='b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6' env='' pid 57062 (mine 4, machine 4)
+04:50:14 end ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8 s2 exit 0
+04:50:14 start s3 big variants='b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6' env='' pid 57582 (mine 4, machine 4)
+04:55:21 end ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8 s3 exit 0
+04:55:21 start s1 big variants='e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6' env='EASE=0.3,PITCH=on,PLACE=on' pid 58524 (mine 4, machine 4)
+05:06:03 end b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6 s1 exit 0
+05:06:03 start s2 big variants='e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6' env='EASE=0.3,PITCH=on,PLACE=on' pid 60783 (mine 4, machine 4)
+05:11:51 end b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6 s3 exit 0
+05:11:51 start s3 big variants='e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6' env='EASE=0.3,PITCH=on,PLACE=on' pid 61781 (mine 4, machine 4)
+05:12:04 end b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6 s2 exit 0
+05:12:04 gate <scratch>/gate-X1: go
+05:12:04 start s1 big variants='x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5' env='EASE=0.3,PITCH=on,PLACE=on' pid 61841 (mine 4, machine 4)
+05:15:10 end e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6 s1 exit 0
+05:15:10 start s2 big variants='x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5' env='EASE=0.3,PITCH=on,PLACE=on' pid 62559 (mine 4, machine 4)
+05:29:35 end x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5 s1 exit 0
+05:29:35 start s3 big variants='x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5' env='EASE=0.3,PITCH=on,PLACE=on' pid 65116 (mine 4, machine 4)
+05:29:48 end e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6 s2 exit 0
+05:29:48 start s1 big variants='x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6' env='EASE=0.3,PITCH=on,PLACE=on' pid 65160 (mine 4, machine 4)
+05:33:34 end e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6 s3 exit 0
+05:33:34 start s2 big variants='x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6' env='EASE=0.3,PITCH=on,PLACE=on' pid 65877 (mine 4, machine 4)
+05:35:29 end x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5 s2 exit 0
+05:35:29 start s3 big variants='x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6' env='EASE=0.3,PITCH=on,PLACE=on' pid 66336 (mine 4, machine 4)
+05:47:11 end x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6 s1 exit 0
+05:47:12 start s1 big variants='x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8' env='EASE=0.3,PITCH=on,PLACE=on' pid 69540 (mine 4, machine 4)
+05:48:36 end x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5 s3 exit 0
+05:48:36 start s2 big variants='x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8' env='EASE=0.3,PITCH=on,PLACE=on' pid 69763 (mine 4, machine 4)
+05:54:13 end x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6 s2 exit 0
+05:54:13 start s3 big variants='x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8' env='EASE=0.3,PITCH=on,PLACE=on' pid 70813 (mine 4, machine 4)
+05:54:37 end x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6 s3 exit 0
+06:01:33 end x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8 s1 exit 0
+06:04:15 end x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8 s2 exit 0
+06:09:08 end x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8 s3 exit 0
+06:09:08 wait: none of mine runs
+06:09:09 gate <scratch>/gate-H-A1: go
+06:09:09 start s4 big variants='b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5' env='' pid 74096 (mine 1, machine 1)
+06:09:12 start s4 big variants='b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6' env='' pid 74100 (mine 2, machine 2)
+06:09:15 start s4 big variants='rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5' env='' pid 74103 (mine 3, machine 3)
+06:09:18 start s4 big variants='hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8' env='' pid 74107 (mine 4, machine 4)
+06:23:33 end hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8 s4 exit 0
+06:23:33 start s5 big variants='b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5' env='' pid 76726 (mine 4, machine 4)
+06:24:16 end rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5 s4 exit 0
+06:24:17 start s5 big variants='b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6' env='' pid 76922 (mine 4, machine 4)
+06:25:41 end b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6 s4 exit 0
+06:25:41 start s5 big variants='rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5' env='' pid 77343 (mine 4, machine 4)
+06:25:44 start s5 big variants='hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8' env='' pid 77347 (mine 4, machine 4)
+06:25:57 end b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5 s4 exit 0
+06:41:10 end hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8 s5 exit 0
+06:41:10 gate <scratch>/gate-H-A2: skip
+06:41:10 drop ('b1/A0=@1,5;b1/A2=&entryPace=pace-compress@1,5',)
+06:41:10 drop ('b2/A0=@2,6;b2/A2=&entryPace=pace-compress@2,6',)
+06:41:10 drop ('rb1/A0=@1,5;rb1/A2=&entryPace=pace-compress@1,5',)
+06:41:10 drop ('hw/A0=@1,8;hw/A2=&entryPace=pace-compress@1,8',)
+06:41:10 drop ('b1/A0=@1,5;b1/A2=&entryPace=pace-compress@1,5',)
+06:41:10 drop ('b2/A0=@2,6;b2/A2=&entryPace=pace-compress@2,6',)
+06:41:10 drop ('rb1/A0=@1,5;rb1/A2=&entryPace=pace-compress@1,5',)
+06:41:10 drop ('hw/A0=@1,8;hw/A2=&entryPace=pace-compress@1,8',)
+06:41:10 gate <scratch>/gate-H-X2: skip
+06:41:10 drop ('e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5',)
+06:41:10 drop ('e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6',)
+06:41:10 drop ('rb1/A0=@1,5;rb1/X2=&exitEarly=x2@1,5',)
+06:41:10 drop ('ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8',)
+06:41:10 drop ('e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5',)
+06:41:10 drop ('e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6',)
+06:41:10 drop ('rb1/A0=@1,5;rb1/X2=&exitEarly=x2@1,5',)
+06:41:10 drop ('ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8',)
+06:41:11 gate <scratch>/gate-H-X2r: skip
+06:41:11 drop ('e1/X0=@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5',)
+06:41:11 drop ('e2/X0=@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6',)
+06:41:11 drop ('rb1/A0=@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5',)
+06:41:11 drop ('ehw/X0=@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8',)
+06:41:11 drop ('e1/X0=@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5',)
+06:41:11 drop ('e2/X0=@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6',)
+06:41:11 drop ('rb1/A0=@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5',)
+06:41:11 drop ('ehw/X0=@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8',)
+06:41:11 gate <scratch>/gate-H-X1: skip
+06:41:11 drop ('e1/X0=@1,5;e1/X1=&exitEarly=x1@1,5',)
+06:41:11 drop ('e2/X0=@2,6;e2/X1=&exitEarly=x1@2,6',)
+06:41:11 drop ('rb1/A0=@1,5;rb1/X1=&exitEarly=x1@1,5',)
+06:41:11 drop ('ehw/X0=@1,8;ehw/X1=&exitEarly=x1@1,8',)
+06:41:11 drop ('e1/X0=@1,5;e1/X1=&exitEarly=x1@1,5',)
+06:41:11 drop ('e2/X0=@2,6;e2/X1=&exitEarly=x1@2,6',)
+06:41:11 drop ('rb1/A0=@1,5;rb1/X1=&exitEarly=x1@1,5',)
+06:41:11 drop ('ehw/X0=@1,8;ehw/X1=&exitEarly=x1@1,8',)
+06:41:51 end b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5 s5 exit 0
+06:42:12 end rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5 s5 exit 0
+06:42:32 end b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6 s5 exit 0
+06:42:32 wait: none of mine runs
+06:42:32 gate <scratch>/gate-C-case: go
+06:42:32 start cmd 'mkdir -p <scratch>/bots/ctl && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --sline 0 --json <scratch>/bots/ctl/today_s1.json > <scratch>/logs/bots-ctl-today-s1.log 2>&1' pid 81944 (mine 0, machine 0 before it)
+06:42:47 start cmd 'mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --json <scratch>/bots/A0/today_s1.json > <scratch>/logs/bots-A0-today-s1.log 2>&1' pid 82038 (mine 1, machine 1 before it)
+06:43:03 start cmd 'mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --json <scratch>/bots/A0/today_s2.json > <scratch>/logs/bots-A0-today-s2.log 2>&1' pid 82077 (mine 2, machine 2 before it)
+06:43:18 start cmd 'mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --json <scratch>/bots/A0/today_s3.json > <scratch>/logs/bots-A0-today-s3.log 2>&1' pid 82210 (mine 3, machine 3 before it)
+06:55:54 end mkdir -p <scratch…> s- exit 0
+06:55:54 start cmd "mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --json <scratch>/bots/A0/kin_s1.json > <scratch>/logs/bots-A0-kin-s1.log 2>&1" pid 83833 (mine 3, machine 3 before it)
+06:56:19 end mkdir -p <scratch…> s- exit 0
+06:56:19 start cmd "mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --json <scratch>/bots/A0/kin_s2.json > <scratch>/logs/bots-A0-kin-s2.log 2>&1" pid 83897 (mine 3, machine 3 before it)
+06:56:34 start cmd "mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --json <scratch>/bots/A0/kin_s3.json > <scratch>/logs/bots-A0-kin-s3.log 2>&1" pid 83935 (mine 3, machine 3 before it)
+06:56:59 end mkdir -p <scratch…> s- exit 0
+06:57:30 end mkdir -p <scratch…> s- exit 0
+06:57:30 gate <scratch>/gate-C-A1: go
+06:57:30 start cmd "mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --json <scratch>/bots/A1/today_s1.json > <scratch>/logs/bots-A1-today-s1.log 2>&1" pid 84137 (mine 3, machine 3 before it)
+07:09:05 end mkdir -p <scratch…> s- exit 0
+07:09:05 start cmd "mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --json <scratch>/bots/A1/today_s2.json > <scratch>/logs/bots-A1-today-s2.log 2>&1" pid 86053 (mine 3, machine 3 before it)
+07:09:30 end mkdir -p <scratch…> s- exit 0
+07:09:30 start cmd "mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --json <scratch>/bots/A1/today_s3.json > <scratch>/logs/bots-A1-today-s3.log 2>&1" pid 86071 (mine 3, machine 3 before it)
+07:10:15 end mkdir -p <scratch…> s- exit 0
+07:10:16 start cmd "mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/A1/kin_s1.json > <scratch>/logs/bots-A1-kin-s1.log 2>&1" pid 86130 (mine 3, machine 3 before it)
+07:10:31 start cmd "mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/A1/kin_s2.json > <scratch>/logs/bots-A1-kin-s2.log 2>&1" pid 86141 (mine 3, machine 3 before it)
+07:10:56 end mkdir -p <scratch…> s- exit 0
+07:21:55 end mkdir -p <scratch…> s- exit 0
+07:21:55 start cmd "mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/A1/kin_s3.json > <scratch>/logs/bots-A1-kin-s3.log 2>&1" pid 87206 (mine 3, machine 3 before it)
+07:23:21 end mkdir -p <scratch…> s- exit 0
+07:23:21 end mkdir -p <scratch…> s- exit 0
+07:23:21 end mkdir -p <scratch…> s- exit 0
+07:23:21 gate <scratch>/gate-C-A2: skip
+07:23:21 drop ('<scratch>/bots/A2/today_s1.json',)
+07:23:21 drop ('<scratch>/bots/A2/today_s2.json',)
+07:23:21 drop ('<scratch>/bots/A2/today_s3.json',)
+07:23:21 drop ('<scratch>/bots/A2/kin_s1.json',)
+07:23:21 drop ('<scratch>/bots/A2/kin_s2.json',)
+07:23:21 drop ('<scratch>/bots/A2/kin_s3.json',)
+07:23:22 gate <scratch>/gate-C-X2: skip
+07:23:22 drop ('<scratch>/bots/X2/today_s1.json',)
+07:23:22 drop ('<scratch>/bots/X2/today_s2.json',)
+07:23:22 drop ('<scratch>/bots/X2/today_s3.json',)
+07:23:22 drop ('<scratch>/bots/X2/kin_s1.json',)
+07:23:22 drop ('<scratch>/bots/X2/kin_s2.json',)
+07:23:22 drop ('<scratch>/bots/X2/kin_s3.json',)
+07:23:22 gate <scratch>/gate-C-X2r: skip
+07:23:22 drop ('<scratch>/bots/X2r/today_s1.json',)
+07:23:22 drop ('<scratch>/bots/X2r/today_s2.json',)
+07:23:22 drop ('<scratch>/bots/X2r/today_s3.json',)
+07:23:22 drop ('<scratch>/bots/X2r/kin_s1.json',)
+07:23:22 drop ('<scratch>/bots/X2r/kin_s2.json',)
+07:23:22 drop ('<scratch>/bots/X2r/kin_s3.json',)
+07:23:22 gate <scratch>/gate-C-X1: skip
+07:23:22 drop ('<scratch>/bots/X1/today_s1.json',)
+07:23:22 drop ('<scratch>/bots/X1/today_s2.json',)
+07:23:22 drop ('<scratch>/bots/X1/today_s3.json',)
+07:23:22 drop ('<scratch>/bots/X1/kin_s1.json',)
+07:23:22 drop ('<scratch>/bots/X1/kin_s2.json',)
+07:23:22 drop ('<scratch>/bots/X1/kin_s3.json',)
+07:34:41 end mkdir -p <scratch…> s- exit 0
+07:34:41 wait: none of mine runs
+07:34:41 gate <scratch>/gate-reports: go
+07:34:41 start cmd 'mkdir -p <scratch>/k2 && cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs 4 --out <scratch>/k2 > <scratch>/logs/k2.out 2>&1' pid 88442 (mine 0, machine 0 before it)
+07:45:15 end mkdir -p <scratch…> s- exit 0
+07:45:15 wait: none of mine runs
+07:45:15 gate <scratch>/gate-A0-vb: skip
+07:45:15 drop ('<scratch>/rep-A0-vb/rides.jsonl',)
+07:45:15 drop ()
+07:45:15 gate <scratch>/gate-S3-A1: skip
+07:45:15 drop ('<scratch>/rep-A1-vb/rides.jsonl',)
+07:45:15 drop ()
+07:45:15 drop ('<scratch>/rep-A1-default/rides.jsonl',)
+07:45:15 drop ()
+07:45:15 gate <scratch>/gate-dry-A1: skip
+07:45:15 drop ('<scratch>/rep-A1-dry/rides.jsonl',)
+07:45:15 drop ()
+07:45:16 gate <scratch>/gate-S3-A2: skip
+07:45:16 drop ('<scratch>/rep-A2-vb/rides.jsonl',)
+07:45:16 drop ()
+07:45:16 drop ('<scratch>/rep-A2-default/rides.jsonl',)
+07:45:16 drop ()
+07:45:16 gate <scratch>/gate-dry-A2: skip
+07:45:16 drop ('<scratch>/rep-A2-dry/rides.jsonl',)
+07:45:16 drop ()
+07:45:16 gate <scratch>/gate-S3-X2: skip
+07:45:16 drop ('<scratch>/rep-X2-vb/rides.jsonl',)
+07:45:16 drop ()
+07:45:16 drop ('<scratch>/rep-X2-default/rides.jsonl',)
+07:45:16 drop ()
+07:45:16 gate <scratch>/gate-dry-X2: skip
+07:45:16 drop ('<scratch>/rep-X2-dry/rides.jsonl',)
+07:45:16 drop ()
+07:45:17 gate <scratch>/gate-S3-X2r: skip
+07:45:17 drop ('<scratch>/rep-X2r-vb/rides.jsonl',)
+07:45:17 drop ()
+07:45:17 drop ('<scratch>/rep-X2r-default/rides.jsonl',)
+07:45:17 drop ()
+07:45:17 gate <scratch>/gate-dry-X2r: skip
+07:45:17 drop ('<scratch>/rep-X2r-dry/rides.jsonl',)
+07:45:17 drop ()
+07:45:17 gate <scratch>/gate-S3-X1: skip
+07:45:17 drop ('<scratch>/rep-X1-vb/rides.jsonl',)
+07:45:17 drop ()
+07:45:17 drop ('<scratch>/rep-X1-default/rides.jsonl',)
+07:45:17 drop ()
+07:45:17 gate <scratch>/gate-dry-X1: skip
+07:45:17 drop ('<scratch>/rep-X1-dry/rides.jsonl',)
+07:45:17 drop ()
+07:45:27 all done

@@ -1,0 +1,25 @@
+== runs/hA1/rb1 (big, seeds [4, 5], REL 2.0); base A0; arms A1
+
+-- A1 against A0: matched 56 of 56 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (all) A1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) A0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) A1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S2: lasting rides lost 0
+   lasting rides gained 1: big:s5:w15:compress:rev (balance 4.85)
+   CLAUDE.md: balance falls 0.25 s or more sooner 2
+     big:s4:w3:compress:revR: 3.57 -> 2.77
+     big:s5:w15:compress:revR: 5.00 -> 4.73
+   lowest reserve down by more than 0.10: 0
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s4:w3:compress:revR +10.02, big:s5:w15:compress:revR +4.14
+   G1 / G2 (paired, toward the steer, deg):
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     compress rev: tS 3: -0.14 / -0.16 (n 6) [+9.64]; tS 4: -0.18 / -0.23 (n 6) [+7.75]; tS 5: -0.28 / -0.29 (n 5) [+6.39]
+     compress revR: tS 3: -0.12 / -0.17 (n 6) [+9.41]; tS 4: -0.19 / -0.11 (n 6) [+7.94]; tS 5: -0.47 / -0.45 (n 5) [+6.34]
+     crouch rev: tS 3: +0.00 / +0.00 (n 6) [+9.75]; tS 4: +0.00 / +0.00 (n 6) [+7.83]; tS 5: +0.00 / +0.00 (n 5) [+6.37]
+     crouch revR: tS 3: +0.00 / +0.00 (n 6) [+9.77]; tS 4: +0.00 / +0.00 (n 6) [+8.16]; tS 5: +0.00 / +0.00 (n 6) [+6.33]
+     none rev: tS 3: +0.00 / +0.00 (n 6) [+9.33]; tS 4: +0.00 / +0.00 (n 6) [+7.98]; tS 5: +0.00 / +0.00 (n 5) [+6.18]
+     none revR: tS 3: +0.00 / +0.00 (n 6) [+9.50]; tS 4: +0.00 / +0.00 (n 6) [+8.34]; tS 5: +0.00 / +0.00 (n 5) [+6.53]
+     snap rev: tS 3: +0.00 / +0.00 (n 6) [+8.85]; tS 4: +0.00 / +0.00 (n 3) [+7.25]; tS 5: +0.00 / +0.00 (n 2) [+5.00]
+     snap revR: tS 3: +0.00 / +0.00 (n 6) [+8.62]; tS 4: +0.00 / +0.00 (n 3) [+7.40]; tS 5: +0.00 / +0.00 (n 1) [+6.08]
+   V1: MISSED: compress rev vW tS 3 -0.14, compress rev vG tS 3 -0.16, compress rev vW tS 4 -0.18, compress rev vG tS 4 -0.23, compress rev vW tS 5 -0.28, compress rev vG tS 5 -0.29, compress revR vW tS 3 -0.12, compress revR vG tS 3 -0.17, compress revR vW tS 4 -0.19, compress revR vG tS 4 -0.11, compress revR vW tS 5 -0.47, compress revR vG tS 5 -0.45

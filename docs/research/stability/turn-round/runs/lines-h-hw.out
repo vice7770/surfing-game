@@ -1,0 +1,29 @@
+== runs/hA1/hw (big, seeds [4, 5], REL 2.0); base A0; arms A1
+
+-- A1 against A0: matched 35 of 35 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (all) A1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) A0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) A1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S2: lasting rides lost 1
+     big:s4:w8:hisway:rev: balance 6.63
+   lasting rides gained 0
+   CLAUDE.md: balance falls 0.25 s or more sooner 8
+     big:s4:w11:hisway:rev: 7.05 -> 6.78
+     big:s4:w11:hisway:revR: 7.55 -> 6.63
+     big:s4:w1:hisway:rev: 7.93 -> 7.12
+     big:s4:w3:hisway:revR: 3.57 -> 2.77
+     big:s5:w14:hisway:revR: 6.82 -> 6.18
+     big:s5:w15:hisway:revR: 5.00 -> 4.73
+     big:s5:w9:hisway:rev: 6.53 -> 6.23
+     big:s5:w9:hisway:revR: 6.63 -> 6.00
+   lowest reserve down by more than 0.10: 0
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s4:w11:hisway:rev +2.15, big:s4:w11:hisway:revR +2.52, big:s4:w1:hisway:rev +2.70, big:s4:w3:hisway:revR +10.02, big:s4:w8:hisway:rev +2.60, big:s5:w14:hisway:revR +3.21, big:s5:w15:hisway:revR +4.14, big:s5:w9:hisway:rev +3.30, big:s5:w9:hisway:revR +3.33
+   G1 / G2 (paired, toward the steer, deg):
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     hisway: tS 3: +0.00 / +0.00 (n 7) [+10.18]; tS 4: +0.00 / +0.00 (n 7) [+8.21]; tS 5: +0.00 / +0.00 (n 7) [+6.24]
+     hisway:left: tS 3: +0.00 / +0.00 (n 6) [+9.66]; tS 4: +0.00 / +0.00 (n 6) [+7.83]; tS 5: +0.00 / +0.00 (n 5) [+6.46]
+     hisway:rev: tS 3: -0.13 / -0.16 (n 6) [+9.64]; tS 4: -0.18 / -0.23 (n 6) [+7.75]; tS 5: -0.28 / -0.29 (n 5) [+6.39]
+     hisway:revR: tS 3: -0.12 / -0.17 (n 6) [+9.41]; tS 4: -0.19 / -0.11 (n 6) [+7.94]; tS 5: -0.47 / -0.45 (n 5) [+6.34]
+     hisway:right: tS 3: +0.00 / +0.00 (n 6) [+9.65]; tS 4: +0.00 / +0.00 (n 6) [+7.98]; tS 5: +0.00 / +0.00 (n 6) [+6.30]
+   V1: MISSED: hisway:rev vW tS 3 -0.13, hisway:rev vG tS 3 -0.16, hisway:rev vW tS 4 -0.18, hisway:rev vG tS 4 -0.23, hisway:rev vW tS 5 -0.28, hisway:rev vG tS 5 -0.29, hisway:revR vW tS 3 -0.12, hisway:revR vG tS 3 -0.17, hisway:revR vW tS 4 -0.19, hisway:revR vG tS 4 -0.11, hisway:revR vW tS 5 -0.47, hisway:revR vG tS 5 -0.45

@@ -26,7 +26,11 @@ benches it crosses to the other side at t_rev (tS 2.0 on rb1 and hw, tS 3.0 on r
   after the release (+14° at REL + 0.4 s on e1, 21 of 21 pairs) and the roll-overs at the release go 10 → 16.
 - **X1** (the early release on today's stance) fails S1 (a), S2 and S4 on e1 [M] (19 against 17 balance falls; 3 lasting
   rides lost, 1 gained) and adds no turn (G1 +1.4°); on e2 and ehw it loses none but falls sooner (4 and 6 rides).
-- **Part C** (the line on the face): <C>.
+- **Part C** (the line on the face, A0 and A1 by the coordinator's override) [M]: on `vb` and today's water the held
+  line holds ψ p50 27.6–37.5° against the 50–60° asked, and passes W1 on 0 and 0 of 44 tall lines and 1 and 11 of 44
+  in Compress (ψ 50°, 60°), as W1b found. A1 changes none of the passes and holds ψ 60° Compress at 32.7° (A0 32.2°):
+  the quicker turn back does not let the bot hold 50–60°. The S-line (C2) as registered rides nothing: released from the
+  placement, 44 of 44 lines end within 1.33 s (28 lose the board, 16 fall), before any turn, so V2 cannot be read.
 
 ## 2. Controls [M]
 
@@ -40,7 +44,9 @@ benches it crosses to the other side at t_rev (tS 2.0 on rb1 and hw, tS 3.0 on r
 | tap | stands at the probe's `standSea`; the tap's speed against `f.vG` (2e-3) | all 21 bench files pass (e.g. b1 s1: 216 stands, 2682 frames) |
 | match | rides standing at the same `standSea` in arm and base (§7) | every bench 100% (228/228, 152/152, 95/95, 57/57); no arm moved the stand |
 
-K2 (the quick report on the default build against `baseline-quick.json`): <K2>.
+K2 (the quick report on the merged build's default, `&cueLater=on&plantFloor=6&legTwist=braced`, against the project's
+`baseline-quick.json`, read only, alone after W1b's pipeline): 26 rides from 27 processes; tw-catch 11 / 11 balance
+falls, tw-ride 13 / 13; **regressions 0, improvements 0** [M] (`runs/k2-report.md`).
 
 ## 3. Part A (step stick, against A0)
 
@@ -138,11 +144,63 @@ off online. X2r adds A1's reversal dip.
 
 ## 5. The held-out seeds 4–5 (A1, the coordinator's override)
 
-<H>
+Run as the coordinator's evidence runs (§3), A1 and A0 in one process per bench and seed: b1, b2, rb1, hw (the
+registered held-out set; rb2 is not in it). Every ride matched (b1 84, b2 84, rb1 56, hw 35 standing) [M].
+
+- **b1, b2:** A1 equals A0 (no reversal): S1 3 = 3 (b1, 14 Compress turns), 12 = 12 (b2); nothing lost or sooner.
+- **rb1:** lost 0, gained 1 (`s5:w15:compress:rev`, balance 4.85 s with A0); 2 balance falls 0.25 s or more sooner
+  (`s4:w3:compress:revR` 3.57 → 2.77, `s5:w15:compress:revR` 5.00 → 4.73); Compress reversal balance falls 4 → 3.
+- **G3 repeats** [M]: Compress board turn-back −0.31 s paired (n 12), ground track −0.37 s (n 13); heading the new way
+  +1.1° / +14.8° at +0.5 / +1.0 s; peak yaw the new way 22 → 48 deg/s; no stance slower.
+- **hw:** lost 1 (`s4:w8:hisway:rev`, balance 6.63 s, after the 5 s hold of the other benches); 8 sooner, all but one
+  after tS 4.7 (`s4:w3:hisway:revR` 3.57 → 2.77 repeats rb1's ride).
+- **V1 missed again** on the Compress reversals: vW −0.14 / −0.18 / −0.28 at tS 3 / 4 / 5 (rb1 `rev`); his way's
+  reversals the same.
+
+So on seeds 4–5 the turn-back gain repeats at the same size, the stability cost is one lasting ride lost (hw, late)
+against one gained (rb1), and the Compress survivors are again 0.1–0.3 m/s slower after the reversal [M].
 
 ## 6. Part C, the line on the face
 
-<C detail>
+Bot probe on Big seeds 1–3, `--rule vb`, gain 2.5, 12 periods, his address; today's water and `&flowW=kinematic`.
+G4 is the held ψ and the full-lock share; W1's pass is at least 2 s standing with share ≥ 0.3 at ≥ 6 m/s over the
+ground. The through-water speed here is the depth-mean flow's (W1b's definition), not the benches' (never compared).
+
+**Controls** [M]: the probe copy with `--sline 0` against W1b's `vb-big-1.json`: 21 of 21 keys equal (3.9j's own keys
+`extra`, `heldSteer`, `slines` and the wall clock aside). A0 with the S-line against that control: equal (the S-line
+riders do not disturb the held-line bots). A0's held-line files against W1b's `vb-big-1/2/3.json`: equal on all three
+seeds.
+
+**C1, the held line (G4)** [M], 44 lines a cell:
+
+| water | ψ | stance | passes A0 → A1 | held ψ p50 A0 → A1 (p10–p90, A0) | full lock (stick) A0 → A1 | ends A0 → A1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| today | 50 | tall | 0 → 0 | 31.3 → 31.3 (13.8–44.2) | 37 → 37 % | balance 33, held 10 → same |
+| today | 60 | tall | 0 → 0 | 37.5 → 37.5 (14.8–46.4) | 49 → 49 % | balance 43, held 1 → same |
+| today | 50 | Compress | 1 → 1 | 27.6 → 27.6 (17.5–37.8) | 47 → 47 % | held 29, balance 14 → same |
+| today | 60 | Compress | 11 → 11 | 32.2 → 32.7 (19.7–44.1) | 68 → 67 % | held 25, balance 18 → held 27, balance 16 |
+| kin | 50 | tall | 13 → 13 | 26.5 → 26.5 (3.0–48.6) | 54 → 54 % | same |
+| kin | 60 | tall | 21 → 21 | 26.3 → 26.3 (0.1–42.1) | 76 → 76 % | same |
+| kin | 50 | Compress | 18 → 18 | 25.7 → 25.8 (14.9–42.2) | 59 → 58 % | held 32, balance 10 → same |
+| kin | 60 | Compress | 29 → 29 | 28.6 → 29.1 (7.5–43.2) | 78 → 78 % | balance 7, lost board 2 → balance 9, lost board 1 |
+
+A1's dip acts in Compress only, so the tall rows are equal by construction; in Compress
+the held line's stick crosses only where the controller overshoots, and the dip changes 2–3 ends of 44.
+
+**§4's case (the coordinator's reading: W, with the confound)**: A1 does not let the bot hold 50–60° (32.7° p50 at
+ψ 60° Compress), so the case where an arm holds the line and the line still fails (pointing to the face, the wave
+track's and his) is not reached in this round [M]. The kinematic flow passes more lines than today's water in every
+cell (13–29 against 0–11), the reverse of P7.
+
+**C2, the S-line: a finding about the registered drive** [M]. Placed as C1 (ψ 50°, Compress held, 5 m/s), the rider is
+released (stick 0) from the first step. Its share of the face starts at 0.4–0.6, above the up turn's trigger (0.2), so
+it rides released until it falls: on today's water 44 of 44 lines end by 1.33 s (p50 0.95 s; lost board 28, balance
+16), with one up turn in all; on the kinematic flow 44 of 44 by 1.08 s (balance 29, lost board 15), no turn. The C1 bot
+on the same crest, held at ψ 50° by its controller, is held 3 s on 3 of the first 5 crests of seed 1 (where the S-line rider lasts 0.03–1.00 s). A1's S-line rows
+equal A0's (no turn is reached), so V2 is 0.00 and not met, uninformative. [I] A released board at ψ 50° on this face
+does not hold; the S-line needs to enter its first turn from a held line (C1's controller until the first trigger),
+or from a real catch (the work order's C2, not run). Not fixed here: a change to the registered drive is the
+coordinator's call.
 
 ## 7. Departures from the registration (findings, none fixed quietly)
 
@@ -166,8 +224,8 @@ off online. X2r adds A1's reversal dip.
 | P3 | A2 meets G1 on b1; faster | 0.7; 0.35 | yes; yes (+10.2°) [M] |
 | P4 | A1 meets S1 (a) on the report | 0.6 | yes, by construction (equal to A0) [M on the bench rows, the report not run] |
 | P5 | X2 meets S2 against X0 | 0.3 | no (17 lost on e1) [M] |
-| P6 | C1: A0's held ψ on `vb` below 45° (p50) at ψ 50 and 60 | 0.75 | <P6> |
-| P7 | C1 kinematic: fewer passes than today's water | 0.7 | <P7> |
+| P6 | C1: A0's held ψ on `vb` below 45° (p50) at ψ 50 and 60 | 0.75 | yes: 27.6–37.5° on today's water, 25.7–28.6° kinematic [M] |
+| P7 | C1 kinematic: fewer passes than today's water | 0.7 | no: more in every cell (13–29 against 0–11) [M] |
 | P8 | V1 holds for A1 on rb1 | 0.5 | no (tS 5 −0.36) [M] |
 
 ## 9. What remains
@@ -175,10 +233,39 @@ off online. X2r adds A1's reversal dip.
 - The work order's C2 **from a real catch** (the S-line from the rider's own take-off): not in the brief, not run.
 - His ride on A1 (the only arm with a turn-back gain): his feel decides whether 0.3 s sooner is worth one lost ride per
   bench and slower survivors at tS 5.
-- <more>
+- **C2's S-line from a held line** (the registered released start rides nothing, §6): V2 and the speed through a turn
+  pair are unmeasured for every arm.
+- **S3** was not run for any arm: A1's report equals A0's by construction; A2, X2, X2r and X1 fail the bench lines.
+- **rb2 on the held-out seeds** (not in the registered held-out set) and X1 on the reversal bench (seeds 1–3: not
+  registered; held-out: gated off).
+- **Medium and the test wave on `vb`** (not run, as registered).
 
 ## 10. What the numbers call for next
 
-<next>
+- **His ride on A1** (BASE + `&reverseDip=sink-pace-compress`, his settings' port): the only measured answer to the
+  turn back, −0.30 s on seeds 1–3 and −0.31 s on 4–5, at a cost of 3 + 1 distinct lasting rides lost against 2 + 1
+  gained and slower Compress survivors after the reversal (V1 at tS 5). His feel decides; the lines say not ready.
+- **Why A1's survivors are slower** [I]: the dip and the doubled pace turn the board back sooner and harder (peak yaw
+  ×2), and the extra yaw costs speed through the water within 2–3 s; a round could read the tap's budget per 0.25 s on
+  rb1's Compress reversals (A0 against A1) to name the term (drag, rail, pump) before changing anything.
+- **A2's faster entry** is bought with sooner falls at speed (S4 listing up to 12 m/s): not a candidate as built.
+- **The forward stance (X2, X2r)** should not go further: it holds the rail through the release and adds roll-overs;
+  the early release on today's stance (X1) adds no turn. Part B's question (exit sooner) is answered no for these arms.
+- **The line on the face (G4)** is not reached by a quicker turn back: the bot holds ψ ~28–33° in Compress with or
+  without A1. Per the coordinator's reading of §4 (case W, with the confound), the turn's authority, not the face, is
+  what this round could test; it did not move. The next movement round on the line needs a held S-line (C1's
+  controller into the first turn) to read V2.
+
+## 11. Log entries, per arm
+
+Each against its base on the same water, Big `vb`, seeds 1–3 unless stated; Compress is his stance.
+
+| arm, switch | what changed | speed | turn rate | turn back | falls | verdict | address |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 `&reverseDip=sink-pace-compress` | at the stick's reversal, in Compress: the legs sink half a rung, the lean's pace ×2 | Compress reversal survivors −0.2 to −0.4 m/s at tS 5 (vW); −0.1 to −0.3 at tS 3–5 on seeds 4–5 | single steers unchanged; peak yaw the new way 21 → 47 deg/s | **−0.30 s** board (n 19), −0.32 s track; −0.31 s on seeds 4–5 | 3 distinct lasting rides lost, 2 gained (4–5: 1 lost, 1 gained); Compress reversal balance falls 18 → 17, 28 → 28, 26 → 28 | fails S2, V1; G3 faster; S1 (a) met by construction | BASE + `&reverseDip=sink-pace-compress` |
+| A2 `&entryPace=pace-compress` | at the stick's onset, in Compress: the lean's pace ×2 | Compress steers −0.12 to −0.81 m/s at tS 3–5 | **H(2.5) +10°** (16 of 16) | none (0.00, +0.07 s) | S1 19 against 18; lost 1–2 a bench; 7–14 sooner | fails S1 (a), S2, S4, V1 | BASE + `&entryPace=pace-compress` |
+| X2 `&exitEarly=x2` (eased) | stance 10 cm forward; the release starts at 0.7 of the stick's peak | −0.27 m/s at tS 3 (e1), −2.81 at tS 4 (e2) | H(2.5) +7° (e1), Snap below 0 | slower (+0.04 to +0.18 s, step reversal) | e1 17 lost, 26 sooner; e2 S1 30 against 27; rb1 17 lost | fails S1 (a), S2, S4, V1 | BASE + `&exitEarly=x2` |
+| X2r (X2 + reverseDip) | as X2, with A1's dip | as X2 | as X2 | Compress −0.25 s, Crouch and None slower | as X2; rb1 18 lost | fails as X2 | BASE + `&exitEarly=x2&reverseDip=sink-pace-compress` |
+| X1 `&exitEarly=x1` (eased) | the release starts at 0.7 of the stick's peak, today's stance | −0.20 m/s at tS 3 (e1) | H(2.5) +1.4° | not run | e1 S1 19 against 17, 3 lost, 1 gained | fails S1 (a), S2, S4, V1 | BASE + `&exitEarly=x1` |
 
 — Claude (*builder, surfer track*), 2026-12-09

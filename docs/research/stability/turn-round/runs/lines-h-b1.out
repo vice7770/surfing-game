@@ -1,0 +1,32 @@
+== runs/hA1/b1 (big, seeds [4, 5], REL 2.0); base A0; arms A1
+
+-- A1 against A0: matched 84 of 84 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A0: 14 Compress turns, balance falls 3 / >=3.5 3 / >=4.0 3
+   S1 bench check (all) A1: 14 Compress turns, balance falls 3 / >=3.5 3 / >=4.0 3
+   S1 bench check (matched) A0: 14 Compress turns, balance falls 3 / >=3.5 3 / >=4.0 3
+   S1 bench check (matched) A1: 14 Compress turns, balance falls 3 / >=3.5 3 / >=4.0 3
+   S2: lasting rides lost 0
+   lasting rides gained 0
+   CLAUDE.md: balance falls 0.25 s or more sooner 0
+   lowest reserve down by more than 0.10: 0
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): none
+   G1 / G2 (paired, toward the steer, deg):
+     none: H(2.5) +0.00 (n 13, up 0, down 0); H(1.5) +0.00 (n 14, up 0, down 0); H(2.0) +0.00 (n 14, up 0, down 0); C(1.5) +0.00 (n 14, up 0, down 0); C(2.0) +0.00 (n 14, up 0, down 0); H(REL+0.5) +0.00 (n 13, up 0, down 0); run-on +0.00 (n 13, up 0, down 0)
+       peak yaw toward (reported): A0 +69 / A1 +69 deg/s; base H(2.5) median +31.8, A1 +31.8
+     compress: H(2.5) +0.00 (n 13, up 0, down 0); H(1.5) +0.00 (n 14, up 0, down 0); H(2.0) +0.00 (n 14, up 0, down 0); C(1.5) +0.00 (n 14, up 0, down 0); C(2.0) +0.00 (n 14, up 0, down 0); H(REL+0.5) +0.00 (n 13, up 0, down 0); run-on +0.00 (n 13, up 0, down 0)
+       peak yaw toward (reported): A0 +38 / A1 +38 deg/s; base H(2.5) median +22.8, A1 +22.8
+     crouch: H(2.5) +0.00 (n 13, up 0, down 0); H(1.5) +0.00 (n 14, up 0, down 0); H(2.0) +0.00 (n 14, up 0, down 0); C(1.5) +0.00 (n 14, up 0, down 0); C(2.0) +0.00 (n 14, up 0, down 0); H(REL+0.5) +0.00 (n 13, up 0, down 0); run-on +0.00 (n 13, up 0, down 0)
+       peak yaw toward (reported): A0 +33 / A1 +33 deg/s; base H(2.5) median +20.3, A1 +20.3
+     snap: H(2.5) +0.00 (n 12, up 0, down 0); H(1.5) +0.00 (n 14, up 0, down 0); H(2.0) +0.00 (n 14, up 0, down 0); C(1.5) +0.00 (n 14, up 0, down 0); C(2.0) +0.00 (n 14, up 0, down 0); H(REL+0.5) +0.00 (n 12, up 0, down 0); run-on +0.00 (n 12, up 0, down 0)
+       peak yaw toward (reported): A0 +56 / A1 +56 deg/s; base H(2.5) median +24.6, A1 +24.6
+   G1: Compress median +0.00 (met); faster (>= +3, 2/3 up): no; stances below 0: none
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     compress steer: tS 3: +0.00 / +0.00 (n 12) [+9.65]; tS 4: +0.00 / +0.00 (n 12) [+7.98]; tS 5: +0.00 / +0.00 (n 11) [+6.45]
+     compress straight: tS 3: +0.00 / +0.00 (n 7) [+10.18]; tS 4: +0.00 / +0.00 (n 7) [+8.21]; tS 5: +0.00 / +0.00 (n 7) [+6.24]
+     crouch steer: tS 3: +0.00 / +0.00 (n 12) [+9.78]; tS 4: +0.00 / +0.00 (n 12) [+8.01]; tS 5: +0.00 / +0.00 (n 12) [+6.28]
+     crouch straight: tS 3: +0.00 / +0.00 (n 7) [+10.17]; tS 4: +0.00 / +0.00 (n 7) [+8.27]; tS 5: +0.00 / +0.00 (n 7) [+6.29]
+     none steer: tS 3: +0.00 / +0.00 (n 12) [+9.60]; tS 4: +0.00 / +0.00 (n 12) [+7.63]; tS 5: +0.00 / +0.00 (n 11) [+5.75]
+     none straight: tS 3: +0.00 / +0.00 (n 7) [+10.07]; tS 4: +0.00 / +0.00 (n 7) [+7.95]; tS 5: +0.00 / +0.00 (n 7) [+6.09]
+     snap steer: tS 3: +0.00 / +0.00 (n 12) [+9.43]; tS 4: +0.00 / +0.00 (n 11) [+7.67]; tS 5: +0.00 / +0.00 (n 5) [+5.60]
+     snap straight: tS 3: +0.00 / +0.00 (n 7) [+10.29]; tS 4: +0.00 / +0.00 (n 7) [+8.18]; tS 5: +0.00 / +0.00 (n 7) [+5.68]
+   V1: met (every median >= 0)
