@@ -165,3 +165,32 @@ the machine during the timings (the byte probes and other sessions' physics runs
 - The swept barrel (pool ref) was not filmed with the switches. Its programs compile with them on (the tests), and
   rule 1 holds there.
 - Nobody rode it. The look on a moving camera, and any flicker of the streaks as the current turns, are not checked.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 02:37 UTC, 2026-12-09. The builder's text above is unchanged.*
+
+- **The branch** [M]: head `94288f2c` on the remote, as handed back.
+- **Types and tests** [M, run again]:
+  - `tsc --noEmit` is clean on `tsconfig.json` and `server/tsconfig.json`.
+  - `src/scene/water/lookSwitches.test.ts` passes, 6 of 6. I did not run the other suites again.
+- **The guards** [M, read in the code]:
+  - Each switch is absent, and so off, unless the address says `on`.
+  - `src/main.ts` pins all three absent online.
+  - `SurfZoneSimulation.ts` gains only three typed config fields, which the solver never reads.
+  - The shade's update only reads the thrown sheet's points (`tubeShade.ts:51–63`).
+- **Rule 1, with two corrections** [M, the probe's own output files]:
+  - There are 30 runs, not 40: five seas, each with the switches off and on, on three builds. Each sea gives one hash
+    on every run, and the Canyon's are W1's.
+  - The probe steps `SurfZoneSimulation` directly (`bytes-probe.ts:36, 61`). It does not run `PhysicalMode`'s frame, so
+    the shade's update did not run in it. Rule 1 still holds: the solver reads none of the switches, and the drawing
+    code writes nothing back.
+- **The sheets, by eye**, agree with the text above:
+  - **The streaks** show on the Canyon's raised view and up the pool's face. On the pool they read strong, like
+    brushed lines, and a short dark line shows mid-face.
+  - **The glow** leaves the Canyon unchanged at the shipped guard. The debug row shows why the guard stays strict: a
+    saturated blue band on every crest. Under the pool's lip, the water is brighter.
+  - **The tube shade** makes no visible change.
+  - **`?waterLight=on`** turns the water deeper, and the foam's lace stands out as a white net. **`?foamAlbedo=on`**
+    fades that net.
+- **Nothing here changes a default.** The switches stay off until Vicente has looked at them.
