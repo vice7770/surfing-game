@@ -9116,7 +9116,9 @@ row): `docs/research/stability/hip-lead/README.md` §1 and §10, `REGISTRATION.m
   - Counts, E1g: b1 12, b2 11, rb1 13, rb2 12, hw 25.
   - They are 12 distinct balance falls repeated across the benches that share the first second. Each one is banked into
     the first turn by +16° to +47°, at tS 1.48–2.03 (0.5–1.0 s after the stick).
-  - Five late knock-ons come at tS 4.2–5.4, each close to the base's own fall.
+  - Five late knock-ons come at tS 4.2–5.4, 3–4 s after the throw. Three are balance falls 0.28–0.44 s before the
+    base's own; on rb1 and rb2 one ride that lasted falls to the wave at 5.02 and 5.42 (rb1's hold is 5 s, so its fall
+    is one frame past the hold).
   - **The mechanism:** the throw banks the body in at once (+8.3° at +0.3 s, 36 of 36). The rail lags (−3.8° at +0.5 s)
     while the fins flick the board the wrong way, and the reserve drops 0.13 by +0.5 s. The body is over the inside rail
     with no carve under it, as in the sweep's harder cells at half the dose.
