@@ -1,0 +1,4 @@
+canyon ?canyonWaves=true&barBreak=kennedy: canyonBed b, barBreak kennedy; spun up to 22.00 s, 15ccf23d5c9acc48
+  t 30.02 s eff856821651ab99
+  t 40.02 s 1a02cc50f3b084cc
+canyon: every second's hash, hashed: 9ed2ac0f6195b02f
