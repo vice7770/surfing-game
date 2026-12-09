@@ -160,12 +160,12 @@ dev only, which drives the bench's ride through the game's own controls path).
 - **The route:** `WorkerSurfZone.test.ts` gains the press's way to the ride: the worker host keeps a press until an
   advance carries it, once; the local host keeps it across an advance of no steps; a batch gives it to
   `RideSession.step` on its first step only, as the pop-up.
-- **At the first test run (after the hold):** three of my own tests were wrong, not the build. The flat-water bench slows
+- **At the first test run (after the hold):** three test expectations were corrected and one runner bug fixed; none changes the push, the legs, the benches or the lines. The flat-water bench slows
   the board (8 m/s at the start, about 6 at the push, 11 m/s under 10 by the push; at 5 m/s the rider falls near 2.1 s,
   presses or not), so the cadence test rides at 10 m/s and the fade test reads the fade the probe applied, and its
   no-push half starts at 14 m/s. And the runner gave a batch's later steps `frontPump: false` with or without a press,
   so a batched request no longer matched two single ones (the worker core's equivalence test): it now adds the field
-  only when the batch carries a press. Nothing in the push, the legs, the benches or the lines changed.
+  only when the batch carries a press (the bug).
 - **The order** (`jobs.txt`): the quick report with the switch off first, alone; then T1 alone, the machine's game
   processes counted before and after; then the benches; then quick on, full off and full on, each alone.
 
