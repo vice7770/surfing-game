@@ -8965,3 +8965,39 @@ The probe's held start sits behind `--sstart held`, with the default unchanged. 
 - **Living docs:** the pickup (`claude/ride-everything` `1f406c45`). How the Surfer Moves waits for K0.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9k closed after phase 1: the catch on `vb` with the right water stands 3 of 42; no lever of the lying body reaches the gap; the face where he catches is 17° on both waves
+
+*Reviewed at about 09:33–09:40 UTC. The evidence is `claude/one-physics` `68d9ab0c` (the registration's §3 correction and
+§7, `tools/k0.py`; no `src` change since the brief) and the builder's rows.*
+
+- **The builder's result** [M]:
+  - K0 ran on b1, Big `vb`, seeds 1–3, with today's body and `&flowW=kinematic`. It stands **3 of 42** (s2 w11, s2 w12,
+    s3 w10), at 14.7, 12.0 and 13.0 km/h through the water.
+  - The paired run on today's water stands 19, on the same waves as 3.9j's A0.
+  - Over the take-off window on the 17 matched waves, the hull's pitch moment is −152 N·m on today's water against −17 on
+    the right water.
+- **My check** (`docs/research/new-rider/one-physics-review/k0chk.py`, my own reader on the same rows):
+  - The stands (3 and 19), the 19 waves and the three speeds agree.
+  - The hull's moment in the second before the window is −64.0 / −16.9 N·m, against the builder's −61.6 / −16.9. The
+    two readers take the window's edge rows differently. Over the window it is −151.9 / −17.8, against −152.1 / −17.2.
+  - **New:** the face's slope under the board's middle over the window is 17.3° (today's water) and 16.5° (the right
+    water) on `vb`. On 3.9i's rows, before `vb`, it is 17.3° and 16.7°. Across the 17 waves it runs 12.2–20.0° on both.
+    So `vb` did not change the face where he catches.
+- **The levers** [I]:
+  - The builder estimates every lever of the lying body together at about 28–30 N·m, against a gap of 45–135. Its rate
+    of 0.13° per N·m comes from flat water at cruise, and the face's own rate is not measured.
+  - As an upper bound the estimate is reasonable. I accept the stop.
+- **My rulings:**
+  - 3.9k is closed after its phase 1, with no arm. The right water stays a switch.
+  - The turn entry's part 0 moves into the turn-entry round (3.9l). It starts standing on the right water, as C2b's bot
+    probe did.
+  - The ocean (3.9k's part 4, measured first) is queued after 3.9l.
+- **Open, and routed:**
+  - the face where he catches, to the wave track through the orchestration session;
+  - the hull's lift as he catches. It is not traced, and he rides on the same law, so a change there moves the ride too;
+  - the board and the body: Q3 and Q4, to Vicente.
+- **Living docs:** How the Surfer Moves version 64, the pickup and the work order, on `claude/ride-everything`
+  `98d75e0c`.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
