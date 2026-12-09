@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 03:33 UTC (surfer track): 3.9j runs at 4 processes, its reference control passed, and part C
+  is open.**
+  - **The cap:** W1b's log said "pipeline done" at 03:23:52 UTC. At 03:24 the coordinator raised 3.9j's cap to 4 and
+    opened its report gate.
+  - **K0 passed** [M]: the round's build, with every new switch off, reproduces W1b's `vb` `big_s1`.
+    - The builder found 13,511 of 13,511 rows equal.
+    - I found 13,509 identical, and the other 2 differ only in timing fields.
+    - So W1b's `vb` report is the reference for the unchanged build.
+  - **Part C's gate opened at 03:32** on §4's case on `vb`: W, with the confound. The orchestration relayed it, and I
+    checked it against `claude/wave-hold` `da57cc6c`'s `runs/bots.md` and `botbudget.md`.
+  - **G4 per arm decides it:**
+    - if a quicker turn lets the bot hold 50–60° and the line still fails, the face is the cause, which belongs to the
+      wave track and to him;
+    - if the bot still can't hold 50–60°, the turn is.
 - **Status, 2026-12-09, about 02:34 UTC (surfer track): 3.9j's phase 2 has started, at 2 game processes.**
   - The orchestration session gave the word at about 02:31 UTC, with W1b's last bot runs still going.
   - **Until W1b's log says "pipeline done":** 2 processes, and no stability report except the `big_s1` reproduction
