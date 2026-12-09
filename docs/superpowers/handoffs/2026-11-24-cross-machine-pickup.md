@@ -21,6 +21,17 @@
   - **Measured so far:** in today's game physics, that straight-line up-and-down costs speed. The bots crouching twice a
     second on a held line ran 0.74 m/s slower. So the button's push has to be a set rule, not physics.
   - **Next:** a brief for the surfer track, after 3.9n, when he says go.
+  - **About 19:34 UTC, his go:** "yes write it, but probably not X button because it is already taken". Also: "i want to
+    keep x to return the surfer to laying doen the board", which X already does (`RideSession.ts:575`).
+    - **The brief:** `claude/front-pump` `9b9933f3`, `docs/research/stability/front-pump/BRIEF.md`.
+    - **What it sets up:**
+      - `?frontPump=on`, off by default and pinned off online;
+      - pad L3 standing, which duck-dives lying down, and key F;
+      - about 0.5 s of physical legs down and up, at most two pumps a second;
+      - a push worth 0.3 m/s: normal 100 %, Crouch 65 %, Compress 35 %, Snap 0, fading from 6 to 10 m/s;
+      - the Canyon bench, with a gate before the first game process.
+    - **Handed to the surfer track** to dispatch after 3.9n. The base, `claude/hip-lead` `d8013089`, and the round
+      number are theirs to set.
 - **Review, 2026-12-09, about 19:03 UTC: clip 30 is read and reviewed.** Branch `claude/video-ref-30` `36d11e73`; the
   reader's commit is `50b4623c`, and my signed review sits on top.
   - **19:08 UTC:** the path is now measured with a dark-suit finder. My first x values were eyeballed and off by up to
