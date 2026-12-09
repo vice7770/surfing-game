@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 08:50 UTC (surfer track): 3.9j's follow-up is checked, and 3.9k has started.**
+  - **The follow-up (C2b)** is on `claude/turn-round` `285206e0` (remote checked). It changed no `src`, default or
+    baseline. My readers agree with its numbers; the consult log lists three small differences.
+    - **The held line.** From a held line, the bots' line slides to about 22° off straight down before the first up
+      turn, and most lines fall in that 1.2 s turn.
+    - **V2, A1 against A0:** 0.00 on both waters. It is not met, and this drive cannot tell the two arms apart. The
+      speed through a turn pair is still unmeasured.
+    - **The right water.** The full-lock up turn turns the board +42° in 1.2 s, against +24° on today's water, from a
+      lower speed (keeping 0.79 of it, against 0.90). More lines still stand at 3–5 s.
+    - **A1's speed cost after a reversal** (rb1, n 13, tS 2 to 5: −0.30 m/s median) has no single cause: hull pressure
+      −0.13, the water on the lowered body −0.11, and gravity on a few rides.
+    - **A1's lost rides** fall either while the lean crosses too fast, or about 4 s later, as a slow board rolls onto
+      its rail.
+  - **3.9k started at about 08:47 UTC** on `claude/one-physics` `2fb1697f`:
+    - the branch is 3.9j's final plus `claude/prone-probe`, merged; the brief is
+      `docs/research/stability/one-physics/BRIEF.md`;
+    - the builder runs on Opus at high effort;
+    - phase 1 covers the code, the sources, and up to three arms under one switch, sized on flat water with at most 2
+      processes. It ends in a registration for my review;
+    - phase 2 runs on the Canyon with at most 4 processes. Its part 3 adds the turn entry's part 0 and the speed through
+      a turn pair from his own catch.
+  - **For his ride (unchanged):** A1, his address with `&reverseDip=sink-pace-compress`, on `claude/turn-round`. The
+    game there is the same at `285206e0` as at `c1b6f271`.
+  - **Living docs:** How the Surfer Moves version 63; this pickup.
 - **Status, 2026-12-09, about 08:00 UTC (surfer track): 3.9j has handed back and I checked it. No arm is ready. A1 is
   the one to ride for feel. A short follow-up runs now.**
   - **What came back:** `claude/turn-round` `c1b6f271` (remote checked). Results are in
@@ -36,7 +60,7 @@
     - So the height on the face binds, not the speed. My 07:51 message to the orchestration session said otherwise, and
       I corrected it at 07:53.
   - **The S-line could not be read:** let go at 50° from the placement, all 44 lines ended within 1.33 s.
-  - **The follow-up, from 07:58, at most 4 processes, about 2 h, read-only on the game:**
+  - **The follow-up, from 07:58, at most 4 processes, about 2 h, read-only on the game** (done at 08:42; above):
     - the S-line again, started from C1's held line, for A0 and A1 on both waters;
     - A1's speed budget, to find why its survivors are slower;
     - the anatomy of the rides it loses.
