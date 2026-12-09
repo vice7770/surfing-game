@@ -270,14 +270,14 @@ The measurements pick the next round. Check §10 before each one.
 - **The S-line keeps his speed only with an arm:** that arm goes to him for his ride.
 - **The S-line cannot keep his speed even with quick turns, and the held line fails (Case W):** the face goes back to
   him through the wave track.
-- **One physics for paddling and riding** (his 01:16 question). This is 3.9i's prone fix: where he lies, how deep the
-  board and his body float, and his strokes' push, so that the right water (`?flowW=kinematic`) still catches waves. It
-  comes right after parts A and B if C1 holds his speed only on today's water. Otherwise it comes after this round.
-  Not to retry: the flow fix "only once standing" has no physical case (the 3.9g advisor). His standing list of about
-  01:25 UTC adds "being in the ocean": floating, sitting, the swim after a fall and the duck dive, wherever the game has
-  them. It goes with the paddling round, after the movement work, with one physics as the aim.
+- **One physics for paddling and riding** (his 01:16 question, and "being in the ocean" from his 01:25 list): round
+  3.9k, §11. It comes after the turn round and the turn fixes. It moves up to right after parts A and B if C1 holds his
+  speed only on today's water.
 - **Medium** (rule 15) comes after Big passes.
-- Each round logs itself in the pickup for his morning note.
+- **Each round is logged** in the pickup for his morning note:
+  - what changed, and its switch;
+  - the measured effect on speed, turn rate, the time to turn back, and falls;
+  - the address to ride.
 
 ## 8. Branch, builder and budget
 
@@ -291,8 +291,13 @@ The measurements pick the next round. Check §10 before each one.
   today's wave only as a check on arms that pass. Medium later (his 00:58 word; rule 15 stands).
 - **The stability report:** the quick run after each code change, and the full run before review for arms that pass the
   Big lines. Never write or move the project's `baseline-*.json`.
-- **Processes:** at most 4 game processes. The machine's 8 are shared with the wave track.
-- **Usage:** start nothing new once the weekly all-models limit passes 99 % (it was 8 % at 01:05 UTC).
+- **Processes:** at most 4 game processes. The machine's 8 are shared with the wave track, and G1 keeps one browser game.
+  - Start no game process until the orchestration session says W1b's runs are done.
+  - The stability report runs alone with its 4: nothing else of this track runs beside it.
+- **One builder at a time on this track.** The fix rounds after this one queue behind it.
+- **Between tracks:** if the speed is lost even where he is placed right, the face is the wave track's, and the board's
+  drag is this track's (as in 3.9a–3.9f). The plan for either goes to the orchestration session before anything is built.
+- **Usage:** start nothing new once the weekly all-models limit passes 99 % (it was 7–8 % at about 01:05 UTC).
 - **The usual rules:**
   - raw rows stay in the session scratchpad;
   - committed text has no local paths, names or e-mail addresses;
@@ -333,5 +338,79 @@ The measurements pick the next round. Check §10 before each one.
 | `CARVE_CARRY` | the old rider | A push with no source. Removed |
 | A higher lean cap, a smaller turn radius | September carve-drag study | The cap hardly matters in a turn's first 1.5 s |
 | A body that leans faster than its turn pulls | September lean-in study | It falls in |
+
+## 11. His paddling question: one physics for lying and riding (round 3.9k)
+
+*His words, about 01:16 UTC (§1), and "physics on paddleling and being in the ocean" from his list of about 01:25 UTC. Line
+numbers are on the ride build `claude/wave-ride` `90ce1544`.*
+
+### The answer, in plain words
+
+- The water and the board are already one physics. The board feels the same water, and keeps the same hull law, whether
+  he lies on it, climbs on or stands. After a fall, the swimmer feels the same water too.
+- What changes is his body, as in real surfing: where his weight sits, how he holds the board, the water on his body,
+  what moves him, and how he balances. A lying body is in the water; a standing one mostly is not.
+- The problem is that the lying part was tuned on the old water.
+  - Today's water rises too fast under the board: 0.5–0.7 m/s at the stand (3.9f).
+  - That tipped the lying board's nose down, and so it hid that he lies about 32 cm too far back (3.9i).
+  - Turn the right water on (`?flowW=kinematic`) and the catch breaks: 2 of 42 Big waves stand, against 18 (3.9g).
+- So one physics means the right water for everything, with the lying body moved about 12 cm forward so that the catch
+  works on that water. Using the right water only once he stands would run two waters. The advisor found no physical
+  case for that.
+
+### What is already the same [code]
+
+- **The water:** one sample for the board, the rider and the swimmer (`SurfWaterBodyField.ts:6–8`: "so the surfer and the
+  board sample the same water"). The upward flow is set at `PhysicalSurfWater.ts:721–730`, the same in every state, with
+  or without `?flowW=kinematic`.
+- **The board's hull law,** lying, climbing on and standing alike (`BoardBody.ts:1452–1455`).
+
+### What differs between lying and riding [code]
+
+| | Lying and paddling | Standing | Physical? |
+| --- | --- | --- | --- |
+| Where his weight sits | The prone places (`riderPosture.ts:116–121`): "lying far enough back that the nose just clears the water", tuned on the old water. His centre of mass is 0.32 m behind the board's (3.9i) | The stance and the trim | Yes, but the lying place is too far back for the right water |
+| How he holds the board | The body on the deck: friction 0.7, and a grip of 0.6 body weights with both hands on the rails (`AttachedRider.ts:31, 39`; used at `:7063–7088`) | The feet: friction 0.9 (`:30`), and the legs' power cap (`:47`) | Yes |
+| The water on his body | His body is in the water: each part's drag (`PART_DRAG` 0.9, `:58`), sheltered along the body (`ALONG_BODY_SHELTER` 0.1, `:65`), and his own buoyancy | Only what stays wet. With `?deckHollow=dry`, a standing rider's legs stay dry (`BoardBody.ts:76–83`) | Yes |
+| What moves him | His arms: at most 0.4 body weights cruising and 0.8 sprinting (`AttachedRider.ts:208, 142`; used at `:6049–6050`) | The wave, and his legs | Yes |
+| How he balances | The hips shift sideways up to 0.1 m to level the board's roll, never fore and aft (`PRONE_SHIFT`, `:285`; `:307–308`) | The predictive balance, through the feet, the ankles and the hips | Partly. Real paddlers shift 2–3 cm forward into the catch (the 3.9g advisor) |
+| How the solver joins them | Rigid on the deck, 4 substeps a frame (`BoardBody.ts:655`) | A free body in a 9 × 9 solve, 16 substeps (`AttachedRider.ts:53`; `BoardBody.ts:965`) | Numerics only |
+| A standing-only knob | None | `buoyColumn`, off by default (`BoardBody.ts:1526`) | Off |
+
+### Being in the ocean [code]
+
+- After a fall, the swimmer is his own body: seven parts, with their masses, buoyancy and drag (`DetachedSurfer`), in the
+  same water.
+- The swim back turns the board deck-up, and he climbs on from where his body is (`BoardRecovery`).
+- In the duck dive he is the swimmer's body, and the board meets the water as a submerged plate (`duckingBody`,
+  `BoardBody`'s `SUBMERGED`).
+- I found no sitting state in the game.
+- So these already share the water. How they behave on the right water has not been measured.
+
+### The round (3.9k), queued after the turn work
+
+- **Part 1, the lying place.** One switch, off by default (the builder names it, for example `?pronePlace=12`), moves the
+  prone places 10–15 cm forward. That is one line of `riderPosture.ts:116–121` (3.9i). It moves only where the mass and
+  the body lie, with no added force (rule 2), on one water.
+  - Flat water first: the nose's clearance while cruising, against the coaching's 2–3 cm for a shortboard. 3.9i
+    interpolates 12 cm for that.
+- **Part 2, the catch on the right water.** `&flowW=kinematic` with the new place, on Big seeds 1–3 (b1).
+  - The stands, against today's water (18 of 42) and the advisor's prediction for a pitch fix: at least 12 of 42, standing
+    at 15–19 km/h through the water.
+  - The paddling speed on flat water no lower than today's (5.6 km/h cruising, 7.5 sprinting; 3.9i).
+- **Part 3, riding on the right water.** The stability report and the turn benches, with both switches on.
+  - The right water raises the hull's pressure on the face from 0.30–0.60 to 0.93–1.14 of the textbook's (3.9g), so §6's
+    speed lines are read again here.
+  - Each regression is explained.
+- **Part 4, being in the ocean, measured first,** on both waters:
+  - after a fall, the swim back's time to the board;
+  - the duck dive's depth, and how the board comes back up;
+  - the board floating with nobody on it.
+  - No change before these are measured.
+- **When:** after the turn round and the turn fixes of his step 4. It moves up to right after parts A and B if C1 shows
+  his speed holds only on today's water (§4).
+- **The limits** are §8's and §9's: switches off by default; the stability report; agility and stability both; no merges,
+  defaults or baseline moves; one builder at a time; no game process until W1b's runs end; the 99 % stop. Each part is
+  logged for his morning note.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
