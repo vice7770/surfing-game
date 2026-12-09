@@ -5,6 +5,41 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 01:46 UTC (both tracks): W1b's interim result is checked (today's wave, Big), and the turn
+  round starts.**
+  - **W1b** handed back at about 01:40 UTC, when the harness made it, with today's wave done on Big. Its `vb` and
+    `kennedy` runs continue unattended until about 03:45 UTC. `claude/wave-hold` head `355b78df`:
+    - `26acc8c3`: rule 1;
+    - `b487548b`: the tooling (the read-only tap, the reversal drives, the bot probe on his rider, the readers);
+    - `355b78df`: the interim tables in `docs/research/canyon-bar-break/hold/runs/`.
+  - **What it says, today's wave, Big** [M, the committed tables; p50]:
+    - **His way:** 10.0, 10.5, 9.6, 7.5 and 5.7 m/s over the ground at tS 1–5. He is at half the local wave height at
+      tS 1 and at the foot (0.08–0.11) by tS 2.
+    - **The face pays while he is on it,** then the foot does not. Gravity gives +2.6 and +2.0 m/s through the water over
+      tS 0–1 and 1–2, then +0.5, then +0.04 over tS 3–5. Over tS 3–5, the hull's pressure takes 1.9 and friction 1.0,
+      for a loss of 3.1 m/s.
+    - **The drag is not too big:** the hull's drag over its load is 0.10–0.13 at 5–9 m/s, 0.39–0.85 of the Savitsky
+      reference.
+    - **The turn is small.** A 1 s full-lock steer changes the course by 9.6–10.2° standing tall and by 4.8–6.0° in
+      Compress, at peaks of 62–68 and 34–35 °/s.
+    - **The turn back is late.** On a reversal, the board's yaw turns back 0.42–0.53 s after the stick (Snap 0.22–0.25
+      s) and the course 0.63–0.88 s after it. Meanwhile the course keeps going the old way by 5–21°.
+    - **The bot line** (seed 1 only) mostly fails: 1–8 of 17 lines pass per cell. The bot cannot hold the asked angle:
+      held 29–42° against 50–60°, with the stick at full lock on 39–57% of samples.
+  - **The coordinator's check, signed:**
+    - Rule 1's hashes are W1's, and nothing changed under `src/physics`.
+    - The tapped replays are row-identical to the report's ride files.
+    - The Big totals add up: 162 rides, 58 lasting, 49 + 54 + 1 falls.
+    - The builder's summary quoted the turn as 4.5–7°, peaks to 74 °/s and 15–34° the old way. Its committed tables say
+      4.8–6.0°, up to 68 °/s and 5–21°. The tables stand.
+    - The brief said to run no probe beside the report. A bot probe ran beside the `vb` report, within the 4-process cap.
+      The rides are fixed-step, so the rows are unaffected [I].
+    - — Claude (*coordinator, wave track*), about 01:46 UTC
+  - **The turn round started** (surfer session, work order §5) on this result. Parts A and B run in every case of the
+    order in §4. No ride runs until W1b's runs end, because its pipeline counts every ride process on the machine. The
+    case in §4 is read on `vb` when it is in.
+  - **Next:** when W1b's runs end, the coordinator resumes W1b to write up `vb`, `kennedy`, part 5, the regression rules
+    and "For Vicente". Then the coordinator checks it and relays it.
 - **Status, 2026-12-09, about 01:26 UTC (both tracks): his standing work list; G1 started.**
   - **His words, about 01:25 UTC:** "Work for tonight and on is: test and work on surfer movement for the new wave.
     physics on paddleling and being in the ocean graphics". He then confirmed the coordinator's four points ("you got it
