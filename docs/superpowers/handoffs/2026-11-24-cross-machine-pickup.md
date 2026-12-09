@@ -27,8 +27,14 @@
     - the half-size layer's stair-step edges, a follow-up (G6b) if he wants it;
     - the switch with the six look switches on is not frame-rate measured.
   - **Passed to the surfer track:** paddling as a swell passes, the board and most of the body draw under the drawn
-    surface (sheet 1). Is it the board's float, or the drawn surface against the physics one? It belongs to their
-    ocean round, and is not measured.
+    surface (sheet 1).
+    - **Answered, about 18:42 UTC:** it is the physics' float, not the drawing.
+    - **Their rows:** 3.9k K0's 12,661 prone rows. The board's bottom sits at +17 / −1 / −14 / −22 / −28 cm from nose
+      to tail against the physics surface, pitched +13° nose-up, and it follows a swell within a few cm.
+    - **My code read:** the Rich water draws the same Catmull-Rom surface that `PhysicalSurfWater.surfaceAt` samples,
+      and the chop moves no vertex.
+    - The low torso and the nose-up pitch go into their part-4 ocean inventory. The G6 record is `claude/water-look`
+      `41f049cd`.
 - **Status, 2026-12-09, about 17:37 UTC (surfer track): 3.9n dispatched, the turn on the right water from today's catch.**
   - **The builder:** opus at high effort, started at about 17:33 UTC once the wave track's preset survey had ended.
   - **Branch:** `claude/turn-on-k`, from `claude/hip-lead` `d8013089`. The brief is at `f93b395f`,
