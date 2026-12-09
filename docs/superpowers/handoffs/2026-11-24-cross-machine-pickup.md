@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 20:05 UTC (wave track): the idle frame-rate re-check. All seven look switches hold 60 fps;
+  at the screen's 120 Hz, `bedDetail` slows the waves.**
+  - **Record:** `claude/water-look` `f8572a3f`, `docs/research/water-look-g6/README.md`, "The coordinator's idle
+    re-check", with the raw `fps/runs/idle-*.json`. The production build of `41f049cd` (G6's `src`), `npm run
+    survey:fps`, Canyon B, Big, `vb`, Chrome 158, AC power, 19:42–20:04 UTC. The surfer track kept its game processes
+    off from 19:33 to 20:04 for it.
+  - **The 60 fps cap:** High and Ultra with all seven on (the six look switches and the see-through) hold 60 fps, and
+    the sea runs at 1.00. Ultra's GPU is 10.3 ms median and 11.0 ms p95 at most, against 16.7. All seven cost +1.4 ms
+    at High and +1.8 ms at Ultra. [M] In full screen that is about 13.4 ms at most. [I]
+  - **The 120 Hz cap (High):**
+    - every switch off: 120 fps, sea 0.99–1.00. [M] This corrects the 16:58 block below: its 65 % came from the
+      surfer track's load. [I]
+    - `bedDetail` alone: sea 0.92, with the game's solver readout at 43 ms a step against 6–7 ms. [M]
+    - all seven on: 108–111 fps, sea 0.36–0.37. [M]
+    - all but `bedDetail`: 120 fps, sea 1.00. [M]
+  - **Not re-measured:** Padang, Low and Medium with all seven, and the M1.
+  - **For his open decisions:** the look switches as defaults, and the frame cap. At 120 Hz, `bedDetail` is the only
+    switch measured to put the waves in slow motion.
+  - **The machine** was handed back to the surfer track at 20:04 UTC for 3.9o.
 - **Status, 2026-12-09, about 19:44 UTC (surfer track): 3.9o dispatched, the front pump on a button.**
   - **The brief:** the wave track's, `claude/front-pump` `9b9933f3`, as written, with `src` at `claude/hip-lead`
     `d8013089` (3.9n changed nothing he rides). Opus at high effort.
