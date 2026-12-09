@@ -26,6 +26,18 @@
       processes. It ends in a registration for my review;
     - phase 2 runs on the Canyon with at most 4 processes. Its part 3 adds the turn entry's part 0 and the speed through
       a turn pair from his own catch.
+  - **Phase 1 stopped at `a22cc894` (no code), and I redirected it at 09:04 UTC.**
+    - The source's resting picture cannot float on this board: lying still, level, with 2–3 cm of nose out, at 73 kg on
+      25.75 L (0.35 L/kg). The builder's static solve reproduces 3.9i's rows within 0.7 cm and 0.05°.
+    - Its bound left out the arms. My own estimate, with the limbs in the water, is still 85–140 N short. Today the board
+      rests at +6.4° with the tail 26 cm under, the only attitude that keeps the nose out.
+    - F1 became a resting guard: no worse than today on either of the source's failure signs.
+    - **K0 now** (up to 3 processes, no code): the catch on `vb` with the right water and today's body. 3.9g's 2 of 42
+      was measured on the wave before `vb`. At 12 of 42 or more, no lying-body fix is needed for the catch, and 3.9k
+      goes to riding on the right water. Below that, the fix aims at the take-off pitch (the advisor's 10–15° gap).
+    - Two questions for him went through the orchestration session at 09:04: the board's volume (keep 25.75 L or try
+      about 30–32 L), and the body's mass split (the legs about 10 % of body weight each, against 16–20 % in the
+      textbooks; a fix moves the standing body too).
   - **For his ride (unchanged):** A1, his address with `&reverseDip=sink-pace-compress`, on `claude/turn-round`. The
     game there is the same at `285206e0` as at `c1b6f271`.
   - **Living docs:** How the Surfer Moves version 63; this pickup.
