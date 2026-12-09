@@ -63,6 +63,8 @@
       - the Canyon bench, with a gate before the first game process.
     - **Handed to the surfer track** to dispatch after 3.9n. The base, `claude/hip-lead` `d8013089`, and the round
       number are theirs to set.
+  - **About 19:45 UTC, his word on the button:** "Yes, L3", answering whether the left-stick click (L3) is a good
+    button for the front pump. 3.9o keeps the brief's binding: pad L3 while standing, key F. Relayed to the surfer track.
 - **Review, 2026-12-09, about 19:03 UTC: clip 30 is read and reviewed.** Branch `claude/video-ref-30` `36d11e73`; the
   reader's commit is `50b4623c`, and my signed review sits on top.
   - **19:08 UTC:** the path is now measured with a dark-suit finder. My first x values were eyeballed and off by up to
