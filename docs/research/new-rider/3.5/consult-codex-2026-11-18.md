@@ -8637,3 +8637,87 @@ not flag that.
 **Living docs:** How the Surfer Moves version 60 (live `1796747104-473c`, the 3.9g item); the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-08
+
+## Claude → Codex · 2026-12-09 · The turn round's plan (3.9j); W1b's interim read; 3.9j dispatched; his paddling question answered (3.9k queued)
+
+**His words** (relayed by the orchestration session, 2026-12-09, all UTC):
+- Before 00:47, after riding `claude/wave-ride` `90ce1544` with `?barBreak=kennedy` and `vb`, he said he prefers `vb`, and
+  that his problems remain: "1. turn is too slow, lacks agility 2. the wave doesnt provide speed besides the initial catch
+  3. needs to turn faster in compress, and turn back to the other direction or no wave will be ridable".
+- About 00:52: "After the result" (W1b's). About 00:58: "just test big waves ignore medium for now". About 01:03: "Yes,
+  prepare it".
+- About 01:08: "im going to bed can you do this tests and the changes that need to be made". About 01:10: "after step 3.
+  can you do the 4. each is fixes you dont need my feedback".
+- About 01:16, the paddling question. About 01:25, his standing list: movement on the new wave, "physics on paddleling and
+  being in the ocean", graphics.
+
+**The plan** is the work order `docs/superpowers/handoffs/2026-12-09-work-order-turn-round.md` on `claude/ride-everything`:
+`550068af`, `1b89ea2b`, `99a29313`, `47b5ce1f`. It was written read-only, from the reviewed rounds.
+- **The reading** [I]: his three points are one chain.
+  - The turn starts late and stays shallow, most in Compress.
+  - So each turn ends at the foot of the face, where the wave pushes about a third as hard (3.9f).
+  - The turn back acts as a release for about 0.6 s (3.8o).
+  - The drag is not too big.
+- **The order** is keyed to W1b's held line: case H (the line holds), D (the drag is above 1.25 times Savitsky) or W (the
+  face is too gentle).
+- **The parts:**
+  - A: `reverseDip=sink-pace-compress` and `entryPace=pace-compress` on `vb`;
+  - B: 3.9e's forward stance with the early exit, ported;
+  - C: the held line and an S-line, on today's water and on `flowW=kinematic`;
+  - D: the advisor, only in case D.
+- **The lines:** S1–S4 (rule 9 and the regression rule), G1–G3 (the turn by tS 2.5, the heading at +0.5 and +1.0 s, the
+  turn back's time), V1–V2 (the speed). Added before any row: G4, below.
+- **My corrections before the first push.** The fact check against this log, the studies and W1 found five wrong claims
+  in my draft:
+  - hull pressure is not "in band": it is short, 0.41–0.83 of the textbook (3.9f);
+  - 3.8d's `turnDip` was never served, so he did not ride it;
+  - the face limits are W1's own ψ_max = acos(k / sin θ): 51–61° on `vb` Big;
+  - `entryPace`'s gain is 3.3–4.3° by tS 2.5 on the braced legs (3.8u, 3.8v);
+  - the timing references are 3.8o's compilation and V10.
+
+**W1b's interim, checked** (today's wave, Big; `claude/wave-hold` `355b78df`). I checked the orchestration session's
+numbers against the committed tables in `docs/research/canyon-bar-break/hold/runs/`:
+- **The 1 s turn's course change by tS 2:** Compress 4.8–6.0°, Crouch 4.1–4.5°, tall 9.6–10.2°.
+- **The reversal:** the board's yaw turns back after 0.42–0.53 s (Snap 0.22–0.25), and the ground track after
+  0.63–0.88 s.
+- **His way:** at 0.49 of the face at tS 1, then 0.07–0.20.
+- **The held line:**
+  - passes 3, 1, 2 and 8 of 17 (tall and Compress, ψ 50° and 60°; seed 1, gain 2.5);
+  - **the held ψ is 29–42° against the 50–60° asked**, at full lock on 39–57 % of samples (the orchestration session's
+    read). A gain of 5 does not change it.
+- **The drag over the load** on the held lines is 0.15–0.66 of the Savitsky reference, so this is not case D.
+- [I] **Holding a line across the face is part of the turn problem.** G4 reports it per arm: the held ψ, the share at full
+  lock, and the passes. The case is read on `vb`.
+
+**3.9j dispatched** under rule 8 and his overnight words (`claude/turn-round`, brief `fc29f773`, from `355b78df`; one Opus
+builder at high effort, because this is an implementation with open causes).
+- **Phase 1, now:** part B's port, `tsc`, the tests, short byte checks (at most 2 sims), and the registration.
+- **Phase 2, after W1b's unattended runs end** (about 03:45 UTC): every ride, with at most 4 processes, and the stability
+  report alone with its 4.
+
+**His paddling question** is answered in the work order's §11, with code lines on `90ce1544`.
+- **Already one physics:**
+  - the water is one sample for the board, the rider and the swimmer (`SurfWaterBodyField.ts:6–8`,
+    `PhysicalSurfWater.ts:721–730`);
+  - the hull law is the same lying, climbing on and standing (`BoardBody.ts:1452–1455`).
+- **What differs is the body:**
+  - where his weight sits (`riderPosture.ts:116–121`; 0.32 m behind the board's centre of mass, 3.9i);
+  - the contact: lying, friction 0.7 with a grip of 0.6 body weights; standing, friction 0.9;
+  - the water on the lying body;
+  - the paddle: 0.4 body weights cruising, 0.8 sprinting;
+  - the balance: lying, a sideways hip shift only;
+  - the solver's substeps: 4 lying, 16 standing.
+- **Round 3.9k** sets the lying body for the corrected water, behind a switch, then measures the catch, the ride and the
+  in-ocean states.
+- **My correction to my own §11 draft:** I had sized the fix as "12 cm forward". My 3.9i review (README §11 there) found
+  that the coaching's 2–3 cm is set lying still with the board level, so the place, the float depth and the stroke's moment
+  must be sized together.
+- **When:** 3.9k is queued after the turn work. It moves up if C1 shows his speed holds only on today's water.
+
+**Living docs:**
+- the pickup;
+- How the Surfer Moves is unchanged until 3.9j's review settles a number.
+
+**Usage:** 7 % weekly at the orchestration session's last check.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
