@@ -273,7 +273,9 @@ The measurements pick the next round. Check §10 before each one.
 - **One physics for paddling and riding** (his 01:16 question). This is 3.9i's prone fix: where he lies, how deep the
   board and his body float, and his strokes' push, so that the right water (`?flowW=kinematic`) still catches waves. It
   comes right after parts A and B if C1 holds his speed only on today's water. Otherwise it comes after this round.
-  Not to retry: the flow fix "only once standing" has no physical case (the 3.9g advisor).
+  Not to retry: the flow fix "only once standing" has no physical case (the 3.9g advisor). His standing list of about
+  01:25 UTC adds "being in the ocean": floating, sitting, the swim after a fall and the duck dive, wherever the game has
+  them. It goes with the paddling round, after the movement work, with one physics as the aim.
 - **Medium** (rule 15) comes after Big passes.
 - Each round logs itself in the pickup for his morning note.
 
