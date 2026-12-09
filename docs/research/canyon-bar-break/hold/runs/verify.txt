@@ -1,0 +1,12 @@
+== today
+big_s1: 12903 rows in the report, 12903 in the replay, 12903 identical -> IDENTICAL
+big_s2: 15037 rows in the report, 15037 in the replay, 15037 identical -> IDENTICAL
+big_s3: 16043 rows in the report, 16043 in the replay, 16043 identical -> IDENTICAL
+== vb
+big_s1: 13511 rows in the report, 13511 in the replay, 13511 identical -> IDENTICAL
+big_s2: 18004 rows in the report, 18004 in the replay, 18004 identical -> IDENTICAL
+big_s3: 15674 rows in the report, 15674 in the replay, 15674 identical -> IDENTICAL
+== kennedy
+big_s1: 15042 rows in the report, 15042 in the replay, 15042 identical -> IDENTICAL
+big_s2: 21097 rows in the report, 21097 in the replay, 21097 identical -> IDENTICAL
+big_s3: 16048 rows in the report, 16048 in the replay, 16048 identical -> IDENTICAL
