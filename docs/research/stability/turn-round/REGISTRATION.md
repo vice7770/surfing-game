@@ -329,8 +329,10 @@ alone with its 4 (K0's single process excepted, counted as one of the 4).
     `riderPosture`, `reverseDip`, `entryPace`, `deckHollow`, `pitchLedger`, `snapStance`) and 3.9e's `exitEarly`: 12 files,
     236 passed and 11 expected fails (3.9d's run: 11 files, 230 and 11; `exitEarly` adds its 6);
   - `PhysicalMode` and `RideSession`: 2 files, 157 passed;
-  - `SurfZoneSimulation` (the three config fields): run alone; its result is in the hand-back. In one run of all 15 files it
-    held a worker for over 17 minutes on the loaded machine, so it was split out.
+  - `SurfZoneSimulation`: **not finished.** Run alone, its first 35 tests passed (02:10–02:16 UTC); the next, "spills at the
+    Canyon at every size", ran on past 4 minutes and I stopped it (an earlier wave-track run timed it out at 30 minutes;
+    `docs/research/wave-strategy-alternatives/c2-step5d-runs/suite.txt`). The merge's only change to that file's subject is
+    three optional config fields (types), and the short byte checks below cover the Canyon's water [I].
 - **The short byte checks** (phase 1, at most 2 processes at once, about a minute of game each) [M]:
   `scripts/m1-cpu-bench.ts` bundled from the base tree (`fc29f773`, unmerged) and from the merged tree, each run from a
   fresh spin-up for 300 steps (its rider idles, then paddles; it never stands), the snapshot and state hashes compared:
