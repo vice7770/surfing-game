@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 20:45 UTC (wave track): why the sea slows at 120 Hz. Answered on his "Yes, look into
+  it".**
+  - **Record:** `claude/water-look` `f1bdbd5b`, `docs/research/water-look-g6/README.md`, "Why the sea slows at 120 Hz".
+    A four-run test at 20:41–20:44 UTC on the quiet machine, which the surfer track held between 3.9o's tests and its
+    benches.
+  - **The cause:** the drawing and the WebGPU sea solver share the GPU.
+    - With all seven look switches at High's full pixels and 120 fps, each sea step waits about 37 ms for its result,
+      against about 5. The sea makes about 22 steps a second. [M]
+    - At render scale 0.5 the same seven keep the wait at 4.5 ms and the sea at 1.00, so the cost is the drawing's
+      per-pixel work. [M]
+    - `bedDetail` is the largest single share. Alone it is at the edge: 0.92 in one run, 1.00 in a repeat. This
+      corrects the 20:05 block's "0.92 alone". [M]
+  - **At 60 fps:** Ultra's sea step takes 16.4 ms at p50 against its 16.7, with or without the switches. The sea keeps
+    1.00 with no margin. [M]
+  - **Fix options for him** [I]:
+    - a sea-first guard that lowers the render scale or the cap when the sea falls behind;
+    - a baked, cheaper `bedDetail`;
+    - less GPU work per sea step: the step reads back 6.5 MB.
 - **Status, 2026-12-09, about 20:05 UTC (wave track): the idle frame-rate re-check. All seven look switches hold 60 fps;
   at the screen's 120 Hz, `bedDetail` slows the waves.**
   - **Record:** `claude/water-look` `f8572a3f`, `docs/research/water-look-g6/README.md`, "The coordinator's idle
