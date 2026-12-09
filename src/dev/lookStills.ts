@@ -14,8 +14,8 @@
  */
 import { PerspectiveCamera, Vector3 } from 'three';
 import type { PhysicalMode, PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type PoolWavesChoice, type SwellSize } from '../game/SurfConditions';
-import { LOOK_SWITCH_NAMES, lookSwitchState, setLookSwitch, type LookSwitchName } from '../scene/water/lookSwitches';
+import { physicalSettingsFor, type PoolWavesChoice, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { LOOK_SWITCH_NAMES, lookSwitchState, lookTuneUniforms, setLookSwitch, type LookSwitchName } from '../scene/water/lookSwitches';
 import type { WaterLook } from '../scene/water/waterLook';
 import { SEA_COMPONENTS, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
@@ -28,12 +28,17 @@ interface StillHooks {
   renderView(camera: PerspectiveCamera): void;
   resize(width: number, height: number): void;
   setWaterLook(look: WaterLook): void;
+  setSun(sun: { sunHeight: number; sunDirection: number }): Promise<void>;
   mode: PhysicalMode;
   canvas: HTMLCanvasElement;
 }
 
-/** A still's switches: round G1's, and for the look-only stills the foam albedo's page setter (`foamAlbedo.ts`). */
-type Variant = Partial<Record<LookSwitchName, boolean>> & { foamAlbedo?: string };
+/**
+ * A still's switches: round G1's, and for the look-only stills the foam albedo's page setter (`foamAlbedo.ts`); with
+ * `tune`, the shared tuning uniforms (`lookTuneUniforms`: `{ waterLookGains: [x, y, z, w] }`) for this variant alone,
+ * so two settings compare at one frame (round G2).
+ */
+type Variant = Partial<Record<LookSwitchName, boolean>> & { foamAlbedo?: string; tune?: Partial<Record<keyof typeof lookTuneUniforms, number[]>> };
 type Triple = [number, number, number];
 
 const params = new URLSearchParams(window.location.search);
@@ -63,7 +68,11 @@ export function installLookStills(hooks: StillHooks): void {
     camera.lookAt(new Vector3(...target));
     camera.updateMatrixWorld();
   };
+  const tuned = () => Object.fromEntries(Object.entries(lookTuneUniforms).map(([key, uniform]) => [key, uniform.value.toArray() as number[]])) as unknown as Record<keyof typeof lookTuneUniforms, number[]>;
+  // The tuning a shot starts from: each variant's `tune` applies on top of it, and the shot ends on it.
+  let held = tuned();
   const setVariant = (variant: Variant) => {
+    for (const [key, uniform] of Object.entries(lookTuneUniforms)) uniform.value.fromArray(variant.tune?.[key as keyof typeof lookTuneUniforms] ?? held[key as keyof typeof lookTuneUniforms]);
     for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, variant[name] === true);
     const foam = (window as unknown as { waterFoamAlbedo?: (mode: string | boolean) => void }).waterFoamAlbedo;
     foam?.(variant.foamAlbedo ?? false);
@@ -71,16 +80,20 @@ export function installLookStills(hooks: StillHooks): void {
   // The URL's other look switches (`?waterLight=on`) name themselves on the still too.
   const urlLooks = ['waterLight'].filter((name) => params.get(name) === 'on').map((name) => `${name}=on`);
   const label = (variant: Variant) =>
-    [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => `${name}=on`), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : [])].join(' ') ||
+    [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => `${name}=on`), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : []),
+      ...Object.entries(variant.tune ?? {}).map(([key, values]) => `${key.replace('waterLook', '').toLowerCase()} ${values.map((v) => +v.toFixed(3)).join(',')}`)].join(' ') ||
     'all switches off';
   const post = (path: string, body: BodyInit) => fetch(`${RECEIVER}${path}`, { method: 'POST', body }).catch(() => undefined);
 
   const api = {
-    /** The spot's own swell of `size` (the pool's Waves choice with `waves`), the URL's switches applied; the Rich look. */
-    async start(options: { spot: 'canyon' | 'pool'; size: SwellSize; waves?: PoolWavesChoice }): Promise<string> {
+    /**
+     * The spot's own swell of `size` (the pool's Waves choice with `waves`) at `time` (midday unless named: round G2's
+     * glow stills take the low sunset sun), the URL's switches applied; the Rich look.
+     */
+    async start(options: { spot: 'canyon' | 'pool'; size: SwellSize; waves?: PoolWavesChoice; time?: TimeOfDay }): Promise<string> {
       const compute = COMPUTE === 'cpu' ? 'cpu' : 'auto';
       const settings = physicalSettingsFor(options.spot, {
-        swell: options.size, tide: 'mid', wind: 'calm', time: 'midday', ...(options.waves ? { waves: options.waves } : {}),
+        swell: options.size, tide: 'mid', wind: 'calm', time: options.time ?? 'midday', ...(options.waves ? { waves: options.waves } : {}),
       } as never, { stage: 2, compute } as never) as PhysicalSettings;
       console.info('lookStills: starting', JSON.stringify(settings));
       await hooks.start(settings);
@@ -88,7 +101,7 @@ export function installLookStills(hooks: StillHooks): void {
       hooks.resize(WIDTH, HEIGHT);
       hooks.setWaterLook('rich');
       simulated = 0;
-      spotLabel = `${options.spot} ${options.size}${options.waves ? ` ${options.waves}` : ''} ${window.location.search}`;
+      spotLabel = `${options.spot} ${options.size}${options.waves ? ` ${options.waves}` : ''}${options.time ? ` ${options.time}` : ''} ${window.location.search}`;
       return `${spotLabel} · ${tier()} · switches from the URL: ${label(lookSwitchState)}`;
     },
     /** `seconds` more of the sea (in the page or the worker), with the visuals updated for its last frame. */
@@ -103,6 +116,16 @@ export function installLookStills(hooks: StillHooks): void {
       return seaTime();
     },
     time: () => ({ simulated, seaTime: seaTime(), tier: tier() }),
+    /**
+     * Any sun (round G2's glow stills: the slider's height 0–1 over 0–60°, its azimuth in degrees, 0 toward −z, seaward at
+     * the Canyon), its photographed sky turned to it; the sun's direction the water reads, after.
+     */
+    async sun(sunHeight: number, sunDirection: number): Promise<Triple> {
+      await hooks.setSun({ sunHeight, sunDirection });
+      hooks.mode.update(0);
+      const direction = (hooks.mode.farField as unknown as { uniforms: Record<string, { value: { toArray(): number[] } }> }).uniforms.waterSunDirection.value.toArray();
+      return direction.map((v) => +v.toFixed(3)) as Triple;
+    },
     /** The thrown sheet's points near the focus, as a centre (the pool's Thrown lip), and the focus. */
     lip(): { focus: Triple; sheet?: Triple; points: number } {
       const { snapshot } = hooks.mode.host!;
@@ -118,6 +141,7 @@ export function installLookStills(hooks: StillHooks): void {
     heightAt: (x: number, z: number) => hooks.mode.host?.heightAt(x, z) ?? 0,
     /** One still per variant, from the same frame: posted as `<name>-<variant>.jpg`. */
     async shoot(name: string, eye: Triple, target: Triple, variants: Record<string, Variant>): Promise<string[]> {
+      held = tuned();
       place(eye, target);
       const saved: string[] = [];
       let first: Uint8ClampedArray | undefined;
@@ -166,6 +190,7 @@ export function installLookStills(hooks: StillHooks): void {
       const gl = hooks.canvas.getContext('webgl2') as WebGL2RenderingContext;
       const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2') as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
       if (!timer) throw new Error('no EXT_disjoint_timer_query_webgl2');
+      held = tuned();
       place(eye, target);
       const keys = Object.keys(variants);
       for (const key of keys) {

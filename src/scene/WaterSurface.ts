@@ -51,7 +51,7 @@ import { onRockBedChange, rockBedMode, rockBedProgramKey, withRockBed } from './
 import { withNormalGuard } from './water/tubeLook';
 import { richBodyGain } from './water/waterLight';
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
-import { withFaceGlow } from './water/waterGlow';
+import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGlow';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -434,7 +434,10 @@ export class WaterSurface {
           .replace('#include <lights_physical_pars_fragment>', richGlitterLights(false));
         // Round G1 (`lookSwitches.ts`), each opt-in: the glow through the face, and the streaks on clean water.
         Object.assign(shader.uniforms, lookTuneUniforms);
-        if (lookSwitchState.waterGlow) shader.fragmentShader = withFaceGlow(shader.fragmentShader);
+        if (lookSwitchState.waterGlow) {
+          Object.assign(shader.uniforms, faceGlowUniforms);
+          shader.fragmentShader = withFaceGlow(shader.fragmentShader);
+        }
         if (lookSwitchState.faceStreaks) shader.fragmentShader = withWaterFaceStreaks(shader.fragmentShader);
         // `?tubeShade=on`: the thrown lip's shade on the water under it (`tubeShade.ts`), its light above.
         if (lookSwitchState.tubeShade) withTubeShade(shader);
@@ -886,6 +889,8 @@ export class WaterSurface {
   /** Water clarity and seabed colour for the current spot. */
   setOptics(optics: WaterOptics): void {
     applyOptics(this.uniforms, optics);
+    // `?waterGlow=on` (round G2): the face glow's own K and particle scattering; read by no program with it off.
+    applyGlowOptics(optics);
   }
 
   /** `direction` points toward the sun; `radiance` is the sun light's colour × intensity. */
