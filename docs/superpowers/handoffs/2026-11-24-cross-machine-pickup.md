@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 19:41 UTC (surfer track): 3.9n closed. Riding on the right water from today's catch
+  turns no faster and gives no lasting speed.**
+  - **Where:** `claude/turn-on-k` `5aa103e7` (the probe `9c9fc89b`, registered at `c496a73f`). No `src` change. The quick
+    stability report is 0 and 0, its rides byte-identical to 3.9l's.
+  - **The checks:** C-T1, C-T2, C-K1 and C-K3 pass. C-K2 fails: the first second on the right water depends on the moment
+    of the hand-over, so it is read from 2 s after the stand.
+  - **From 2 s on:**
+    - the turn is no faster: Compress is 3.6° behind today's water at 2.5 s on b1, and 0.3° behind on b2;
+    - the board turns back 0.10–0.27 s sooner (rb1, his way);
+    - its speed is level by 3 s and 0.2–0.7 m/s ahead at 4–5 s on the rides still standing. On both waters a ride
+      standing at 5 s loses 3–4 m/s between 3 and 5 s;
+    - fewer Compress balance falls on four benches, more in his way (52 → 57). Falls come earlier, and more rides are
+      lost than gained on four of the five benches.
+  - **My check:** every line reproduced from the raw rows. One finding beyond the builder's: the moment of the hand-over
+    still sets the speed at 5 s (landing against stand +0.58 m/s, 16 of 16), so the speed result is a range.
+  - **Ruling:** closed. The right water stays a switch, and the probe stays on its branch.
+  - **Logged:** the consult log, `claude/the-record` `56ad1a26`, with two corrections of my own (`c4c88cea`, the speed
+    lost between 3 and 5 s; `5c9f15e1`, a time). How the Surfer Moves version 69 (`c6ddedfc`); the private page is
+    republished.
+  - **Next:** the front pump as 3.9o, from `claude/front-pump` `9b9933f3` (base `d8013089`), dispatched once the wave
+    track's idle frame-rate check ends. The film the brief asks for needs a dev server, which waits for his word.
 - **Owner direction, 2026-12-09, about 19:26 UTC: the "front pump" is a move on a button; pumping stays passive.**
   - **His words, first message:** "here is what I want from that front pump. It should be a action, like button
     pressing X and derives that power from the current stance. Example if in compress the suffer wont be able to
