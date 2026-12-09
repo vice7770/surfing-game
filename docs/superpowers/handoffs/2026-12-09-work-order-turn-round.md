@@ -238,6 +238,14 @@ passes is run again on the held-out seeds 4–5.
 
 - **Stability** (rule 9 on `vb` Big, with W1b's rows as today; `CLAUDE.md`'s regression rule on the report):
   - S1: on the 36 Big Compress 1 s turns, no more balance falls than today, and at most 9.
+    - **On `vb`, today itself fails the cap** (noted at about 01:55 UTC on 2026-12-09, before any row of this round). The
+      count is from W1b's `vb` report, the Big group's Compress 1 s turns [M]:
+      - on `vb`: 38 turns (19 waves stood), 18 balance falls, 6 wave falls, 14 lasted;
+      - on today's wave without `vb`: 36 turns, 8 balance falls, 12 wave falls, 16 lasted.
+    - The cap is rule 9's line 1, his standing rule, so it stays. S1 is read in two parts:
+      - (a) no more balance falls than today on `vb`;
+      - (b) the cap of 9.
+    - An arm that meets (a) only is "no worse than `vb`", not "ready by rule 9".
   - S2: no ride that lasts today falls, in any stance, straight rides included.
   - S3: no group of the stability report has more balance falls than today. That means the full report on `vb`, against
     W1b's run as a scratch baseline, and on the project's default build against the project's baseline. Each regression
