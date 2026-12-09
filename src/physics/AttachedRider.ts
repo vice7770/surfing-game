@@ -501,6 +501,15 @@ export type ExitEarly = 'x1' | 'x2';
  * lower than on the substep before (moving toward centre), after CR_HOLD_MIN on that side with Compress held.
  */
 const EE_FRAC = 0.7;
+/** Step 3.9l (`?hipLead`): the arm (see `AttachedRiderOptions.hipLead`). */
+export type HipLead = 'compress';
+/**
+ * Step 3.9l (`hipLead`, `docs/research/stability/hip-lead/REGISTRATION.md`): the throw's planned demand on the hip-across
+ * rotor, N·m (at most SWING_TORQUE, the rotor's own bound), and its window from the onset, s. The probe-only knobs
+ * `hipLeadTorque` and `hipLeadTime` (`wobbleKnobs.ts`, read by no address) move them for the sweep.
+ */
+export const HIP_LEAD_TORQUE = 200;
+export const HIP_LEAD_TIME = 0.1;
 /**
  * Step 3.8g (`'ahead'`): the levels the key ahead is read against, by horizon (ticks): 3.8e's 22° and 65 N·m plus the key's
  * own median bias at that horizon (the forward run less the rows at its own time; deep turns, tS 1.0–2.0, 3.8d's H and M
@@ -1889,6 +1898,17 @@ export interface AttachedRiderOptions {
    * the early trigger). Compress held only, as `carveRelease`. Takes the place of `carveRelease` when both are given.
    */
   exitEarly?: ExitEarly;
+  /**
+   * **Step 3.9l: the hip's throw at the turn's onset** (`?hipLead=compress`, opt-in, off by default and pinned off online;
+   * `docs/research/stability/hip-lead/`; the turn-entry design study's E1). On the stick's first substep past STEER_DEADBAND
+   * from inside it, with Compress held (not the crouch), not at a reversal (the stick left the other side no more than
+   * BOARD_FIRST_CROSS ago) and not with Snap held, a planned demand of HIP_LEAD_TORQUE is added to the hip-across rotor's
+   * own demand for HIP_LEAD_TIME, turning the upper body away from the steer. It goes through the rotor's own lag, its
+   * ±SWING_TORQUE clamp and its range stop (`humanSwingStep`, the stance's hip range), and the rotor comes back under its
+   * own law. Its reaction is the rotor's, already in the solve: the body's across row and the pair's roll rows. No motor,
+   * bound, force, gain or ask changes. Snap pressed during the window ends it.
+   */
+  hipLead?: HipLead;
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2827,6 +2847,23 @@ export class AttachedRider {
   readonly reverseDipProbe = { n: 0, sd: 0, sh: 0, low: 0, tg: 0, up: 0, pc: 0 };
   /** Step 3.8u (`entryPace`): the arm (undefined off), its parts (the sink, the doubled pace) and U2's Compress gate. */
   private readonly entryPace?: EntryPace;
+  /** Step 3.9l (`hipLead`): on; the throw's torque and window (the switch's, or the knobs'). */
+  private readonly hipLead: boolean = false;
+  private readonly hlTorque: number = HIP_LEAD_TORQUE;
+  private readonly hlTime: number = HIP_LEAD_TIME;
+  /** Step 3.9l: the stick out last substep; its last side out; s since it was last out; the throw's clock (−1 idle), side and demand (N·m). */
+  private hlOut = false;
+  private hlLastSide = 0;
+  private hlSinceOut = Infinity;
+  private hlClock = -1;
+  private hlSide = 0;
+  private hlDemand = 0;
+  /**
+   * Step 3.9l (`hipLead`), read-only: `n` throws so far, `on` 1 while the throw's window runs, `ck` its clock (s, 0 idle), `dm`
+   * the demand added to the rotor (N·m, the rotor's sign), `ac` the fall test's hip credit across (`across`, m/s), written
+   * only with the switch on.
+   */
+  readonly hipLeadProbe = { n: 0, on: 0, ck: 0, dm: 0, ac: 0 };
   /** Step 3.9b (`stanceFwd`): how far the stance sits forward of today's, m (0 off). */
   readonly stanceForward: number = 0;
   /** Step 3.9d (`carveRelease`): the arm (undefined off); the board's rail on the water, rad (from `prepareBank`); the state. */
@@ -3396,6 +3433,13 @@ export class AttachedRider {
       this.epSink = options.entryPace === 'sink-pace' || options.entryPace === 'compress';
       this.epPaced = WOBBLE.entryNoPace === 0;
       this.epCompressOnly = options.entryPace === 'compress' || options.entryPace === 'pace-compress';
+    }
+    // Step 3.9l: read only as its value; anything else leaves the hip as it ships. The probe-only knobs (`wobbleKnobs.ts`,
+    // read by no address) move the throw's torque (within SWING_TORQUE) and its window for the sweep.
+    if (options.hipLead === 'compress') {
+      this.hipLead = true;
+      this.hlTorque = WOBBLE.hipLeadTorque >= 0 ? Math.min(SWING_TORQUE, WOBBLE.hipLeadTorque) : HIP_LEAD_TORQUE;
+      this.hlTime = WOBBLE.hipLeadTime >= 0 ? WOBBLE.hipLeadTime : HIP_LEAD_TIME;
     }
     // Step 3.9b: read only as its three values; anything else leaves the stance where it ships.
     if (options.stanceFwd === '5' || options.stanceFwd === '10' || options.stanceFwd === '15') this.stanceForward = Number(options.stanceFwd) / 100;
@@ -4630,6 +4674,8 @@ export class AttachedRider {
       // Step 3.8u (`entryPace`): the onset's trigger, the sink's clock; with `'sink-pace'`, `'compress'` and `'pace'` the
       // pace doubled for the entry. Off, nothing is read or written.
       if (this.entryPace) this.entryPaceStick(h);
+      // Step 3.9l (`hipLead`): the onset's trigger and the throw's clock. Off, nothing is read or written.
+      if (this.hipLead) this.hipLeadStick(h);
       const pace = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
@@ -4994,7 +5040,9 @@ export class AttachedRider {
     this.railAhead = leanSide * rail + Math.max(0, leanSide * rollRate) * PULL_LOOKAHEAD;
     // The hip across: what the command asks past HIP_SHARE of the feet's reach, within the stance's range.
     const ankleShare = Math.max(-HIP_SHARE * ANKLE_REST_RANGE, Math.min(HIP_SHARE * ANKLE_REST_RANGE, lean));
-    this.humanSwingStep(h, -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human), stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
+    const hipDemand = -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human);
+    // Step 3.9l (`hipLead`): the throw's planned demand added to the rotor's own, inside its window. Off, the demand as it ships.
+    this.humanSwingStep(h, this.hipLead ? hipDemand + this.hlDemand : hipDemand, stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
     this.ankleRest = human.lagRest(h, lean, this.ankleRestRate);
     if (this.ankleLevered || WOBBLE.ankleLever >= 0) {
       // Step 3.8c (`ankleLever`, the switch, or its diagnostic knob; both off by default): the ankle's impedance × L / L₀.
@@ -5391,6 +5439,54 @@ export class AttachedRider {
     p.low = this.epClock >= 0 ? this.epLow : 0;
   }
 
+  /**
+   * **Step 3.9l: the throw's trigger and clock** (`hipLead`), on each substep before the lean asked moves. The onset is
+   * `entryPaceStick`'s: the stick past its deadband from inside it, except when it left the other side no more than
+   * BOARD_FIRST_CROSS ago (a reversal), and not under Snap; and only with Compress held (not the crouch). From the onset the
+   * demand −side × `hlTorque` (the upper body turned away from the steer: a negative `swingTorque` turns it toward −x and
+   * pushes the body toward +x, the board's left, the steer's + side) is held for `hlTime`, then 0. Snap ends it at once.
+   */
+  private hipLeadStick(h: number): void {
+    const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
+    const out = side !== 0;
+    let onset = out && !this.hlOut && this.snapping <= 0;
+    if (onset && this.hlLastSide === -side && this.hlSinceOut <= BOARD_FIRST_CROSS) onset = false;
+    this.hlOut = out;
+    if (out) {
+      this.hlLastSide = side;
+      this.hlSinceOut = 0;
+    } else this.hlSinceOut += h;
+    const p = this.hipLeadProbe;
+    if (this.snapping > 0) {
+      this.hlClock = -1;
+      this.hlSide = 0;
+    } else if (onset && this.compress > 0 && this.crouch <= 0) {
+      p.n += 1;
+      this.hlClock = 0;
+      this.hlSide = side;
+    } else if (this.hlClock >= 0) this.hlClock += h;
+    if (this.hlClock >= this.hlTime) {
+      this.hlClock = -1;
+      this.hlSide = 0;
+    }
+    this.hlDemand = this.hlClock >= 0 ? -this.hlSide * this.hlTorque : 0;
+    p.on = this.hlClock >= 0 ? 1 : 0;
+    p.ck = this.hlClock >= 0 ? this.hlClock : 0;
+    p.dm = this.hlDemand;
+  }
+
+  /** Step 3.9l: the throw and its trigger forgotten (a fall, a landing). */
+  private hipLeadReset(): void {
+    this.hlOut = false;
+    this.hlLastSide = 0;
+    this.hlSinceOut = Infinity;
+    this.hlClock = -1;
+    this.hlSide = 0;
+    this.hlDemand = 0;
+    const p = this.hipLeadProbe;
+    p.on = 0; p.ck = 0; p.dm = 0;
+  }
+
   /** Step 3.8u: the entry and its clocks forgotten (a fall, a landing). */
   private entryPaceReset(): void {
     this.epOut = false;
@@ -5783,6 +5879,8 @@ export class AttachedRider {
     if (this.carveRelease) this.carveReleaseReset();
     // Step 3.8u: the entry forgotten.
     if (this.entryPace) this.entryPaceReset();
+    // Step 3.9l: the throw forgotten.
+    if (this.hipLead) this.hipLeadReset();
     this.metresExtra = 0;
     this.metresStickAsk = 0;
     this.metresStickWant = 0;
@@ -7064,6 +7162,8 @@ export class AttachedRider {
     // because under a shove ω₀ is read from a felt gravity the impulse itself inflates to 13–19 m/s², so the horizon
     // 1/ω₀ is artificially short exactly where the felt gravity is least trustworthy (`3.2/README.md` Part 9 §3).
     const across = rotorImpulse(this.human.swingInertia, SWING_TORQUE, room.hipRange - Math.abs(this.swing.angle)) / (this.mass * height * omega);
+    // Step 3.9l (`hipLead`): the hip's credit across, read-only, for the probe.
+    if (this.hipLead) this.hipLeadProbe.ac = across;
     const along = rotorImpulse(HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, room.hipRange - Math.abs(this.standingBody.hip.angle)) / (this.mass * height * omega);
     this.human.capture(offset, velocity, felt, (support.xMax - support.xMin) / 2, support.zMax - midZ, midZ - support.zMin, across, along, load, h);
   }

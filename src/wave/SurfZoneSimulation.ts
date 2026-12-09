@@ -468,6 +468,8 @@ export interface SurfZoneConfig {
   carveRelease?: 'r1' | 'r2' | 'r3';
   /** Step 3.9e (`RideSessionOptions.exitEarly`; `docs/research/stability/exit-early/`): the exit starts as the stick eases back; `?exitEarly=x1|x2`, opt-in, pinned off in the online rooms. */
   exitEarly?: 'x1' | 'x2';
+  /** Step 3.9l (`RideSessionOptions.hipLead`; `docs/research/stability/hip-lead/`): at the stick's onset from centre, with Compress held, the hip-across rotor throws the upper body away from the steer for a short window, its reaction leaning the body and rolling the deck into the turn; `?hipLead=compress`, opt-in, pinned off in the online rooms. */
+  hipLead?: 'compress';
   /**
    * Step 3.5h: **the trunk's fold moves the body's mass, and the drawn trunk stops being a function of leg depth**
    * (rows 1 and 2 of `docs/research/new-rider/3.5/engine-target.md`; `RideSessionOptions.trunk`,

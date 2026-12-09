@@ -83,6 +83,12 @@
  *   hydrostatic support turns onto the hull's normal by the planing share alone, buried deck or not: the lab's "direction
  *   alone" diagnostic. Read only where `buoyFrame: 'hull'` is on (0, off).
  */
+/**
+ * **Step 3.9l's two** (`docs/research/stability/hip-lead/REGISTRATION.md`), the same rules (probes only, never served,
+ * identity by default, read only where `?hipLead=compress` is on):
+ * - `hipLeadTorque`: ≥ 0, N·m, the throw's demand on the hip-across rotor, at most SWING_TORQUE (−1, off: HIP_LEAD_TORQUE).
+ * - `hipLeadTime`: ≥ 0, s, the throw's window from the onset (−1, off: HIP_LEAD_TIME).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -106,6 +112,8 @@ export const WOBBLE = {
   rollWet: 0,
   entryNoPace: 0,
   buoyUngated: 0,
+  hipLeadTorque: -1,
+  hipLeadTime: -1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -115,5 +123,5 @@ export function wobbleOff(): boolean {
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
     && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
-    && WOBBLE.buoyUngated === 0;
+    && WOBBLE.buoyUngated === 0 && WOBBLE.hipLeadTorque < 0 && WOBBLE.hipLeadTime < 0;
 }

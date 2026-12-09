@@ -625,6 +625,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...carveReleaseSwitch(),
     // `?exitEarly=x1|x2`: the exit starts as the stick eases back: with Compress held, once the stick's deflection drops below 0.7 of its held peak while still past the deadband and moving toward centre, 3.9d's release back (the pressure target 0.15 m back with the ankle's push) starts then, not at the centre; x1 today's stance, x2 the stance 10 cm forward (step 3.9e, `docs/research/stability/exit-early/`); opt-in.
     ...exitEarlySwitch(),
+    // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
+    ...hipLeadSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1529,6 +1531,17 @@ export function carveReleaseSwitch(search?: string): { carveRelease?: 'r1' | 'r2
 export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
   const v = devParam('exitEarly', search)?.trim().toLowerCase();
   return v === 'x1' || v === 'x2' ? { exitEarly: v } : {};
+}
+
+/**
+ * The `?hipLead=compress` dev switch (`SurfZoneConfig.hipLead`, step 3.9l; `docs/research/stability/hip-lead/`): opt-in. At
+ * the stick's onset from centre with Compress held (not at a reversal, not with Snap), a planned demand on the hip-across
+ * rotor throws the upper body away from the steer for a short window (`AttachedRiderOptions.hipLead`). Anything else, and an
+ * online room, today's rider.
+ */
+export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
+  const v = devParam('hipLead', search)?.trim().toLowerCase();
+  return v === 'compress' ? { hipLead: v } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {
