@@ -34,6 +34,13 @@
       - It reads, diagnoses and writes the turn round's plan: his points 1–3 and the speed lost after a turn.
       - No code changes, builds or game processes until W1b reports.
       - The plan goes to him with the result.
+    - **His word (about 01:08 UTC), going to bed:** "im going to bed can you do this tests and the changes that need
+      to be made". Overnight:
+      - W1b finishes, and the coordinator checks it.
+      - Then the surfer session starts the turn round from its plan, without waiting for his morning word. It works
+        behind a switch, off by default, Big first, with the stability report.
+      - Merges, default changes, moving the baseline and wider scope stay his.
+      - Keep-awake is on for the coordinator's session.
 - **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
   - **His words:** "I dont have time to test, what work can your start without my input".
   - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
