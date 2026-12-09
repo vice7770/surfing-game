@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
-import { causticLookupPars, type CausticUniforms } from './CausticMap';
+import { causticLookupPars, causticSunPars, type CausticUniforms } from './CausticMap';
+import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
 import { buildGridGeometry } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
@@ -48,6 +49,15 @@ export class SpotSeabed {
     onHazeLandChange(() => {
       material.needsUpdate = true;
     });
+    // `?causticSun=on` (round G4), in Rich: the caustics' share is the direct sun's.
+    onLookSwitchChange(() => {
+      material.needsUpdate = true;
+    });
+  }
+
+  /** `?causticSun=on` (round G4) applies: the switch, in the Rich look the seabed follows (as its haze does). */
+  private static causticSun(): boolean {
+    return lookSwitchState.causticSun && hazeLandLook() === 'rich';
   }
 
   /**
@@ -79,6 +89,7 @@ export class SpotSeabed {
     const { waterSurface, waterGrid, waterGridSize, waterWetSand } = water;
     const wet = waterSurface && waterGrid && waterGridSize && waterWetSand ? { waterSurface, waterGrid, waterGridSize, waterWetSand } : undefined;
     material.onBeforeCompile = (shader) => {
+      const sun = SpotSeabed.causticSun();
       Object.assign(shader.uniforms, caustics, { waterAttenuation: water.waterAttenuation, waterSunDirection: water.waterSunDirection }, wet);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vSeabedWorld;')
@@ -88,18 +99,22 @@ export class SpotSeabed {
 varying vec3 vSeabedWorld;
 uniform vec3 waterAttenuation;
 uniform vec3 waterSunDirection;
-${causticLookupPars}${wet ? `${waterHeightPars}${wetSandPars}` : ''}`)
+${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wetSandPars}` : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
 {
   float seabedSun = clamp( waterSunDirection.y, 0.05, 1.0 );
   float seabedCos = sqrt( 1.0 - ( 1.0 - seabedSun * seabedSun ) / ( ${WATER_IOR} * ${WATER_IOR} ) );
   vec3 seabedReach = exp( -waterAttenuation * max( 0.0, -vSeabedWorld.y ) / seabedCos );
-  float seabedLight = causticLightAt( vSeabedWorld.xz );
-  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), ${DIRECT_SHARE.toFixed(2)} * seabedReach );
+  ${sun
+    ? `// ?causticSun=on (round G4): the sun-weighted map, over the direct sun's share of the sand's light.
+  float seabedLight = causticSunMapAt( vSeabedWorld.xz );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), causticSunShare * seabedReach );`
+    : `float seabedLight = causticLightAt( vSeabedWorld.xz );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), ${DIRECT_SHARE.toFixed(2)} * seabedReach );`}
 }${wet ? wetSandFragment : ''}`);
       SpotSeabed.haze(shader, true);
     };
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? '-wet-sand' : ''}${SpotSeabed.hazeKey(true)}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? '-wet-sand' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }
 

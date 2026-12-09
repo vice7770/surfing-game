@@ -30,7 +30,7 @@ interface StillHooks {
   resize(width: number, height: number): void;
   setWaterLook(look: WaterLook): void;
   setSun(sun: { sunHeight: number; sunDirection: number }): Promise<void>;
-  water: { materialUniforms: Record<string, { value: unknown }> };
+  water: { materialUniforms: Record<string, { value: unknown }>; causticUniforms: { causticStrength: { value: number } } };
   mode: PhysicalMode;
   canvas: HTMLCanvasElement;
 }
@@ -40,7 +40,11 @@ interface StillHooks {
  * `tune`, the shared tuning uniforms (`lookTuneUniforms`: `{ waterLookGains: [x, y, z, w] }`) for this variant alone,
  * so two settings compare at one frame (round G2).
  */
-type Variant = Partial<Record<LookSwitchName, boolean>> & { foamAlbedo?: string; tune?: Partial<Record<keyof typeof lookTuneUniforms, number[]>> };
+type Variant = Partial<Record<LookSwitchName, boolean>> & {
+  foamAlbedo?: string; tune?: Partial<Record<keyof typeof lookTuneUniforms, number[]>>;
+  /** Round G4: the caustic map's strength held at this value (0: no caustics) through the variant's draws, whatever the map sets. */
+  causticsHeld?: number;
+};
 type Triple = [number, number, number];
 
 const params = new URLSearchParams(window.location.search);
@@ -78,11 +82,16 @@ export function installLookStills(hooks: StillHooks): void {
     for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, variant[name] === true);
     const foam = (window as unknown as { waterFoamAlbedo?: (mode: string | boolean) => void }).waterFoamAlbedo;
     foam?.(variant.foamAlbedo ?? false);
+    // The map sets its strength every frame: hold the uniform's value past it, or give it back.
+    const strength = hooks.water.causticUniforms.causticStrength;
+    const hold = variant.causticsHeld;
+    if (hold !== undefined) Object.defineProperty(strength, 'value', { get: () => hold, set: () => {}, configurable: true, enumerable: true });
+    else if (Object.getOwnPropertyDescriptor(strength, 'value')?.get) Object.defineProperty(strength, 'value', { value: 1, writable: true, configurable: true, enumerable: true });
   };
   // The URL's other look switches (`?waterLight=on`) name themselves on the still too.
   const urlLooks = ['waterLight'].filter((name) => params.get(name) === 'on').map((name) => `${name}=on`);
   const label = (variant: Variant) =>
-    [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => `${name}=on`), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : []),
+    [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => `${name}=on`), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : []), ...(variant.causticsHeld !== undefined ? [`caustics held at ${variant.causticsHeld}`] : []),
       ...Object.entries(variant.tune ?? {}).map(([key, values]) => `${key.replace('waterLook', '').toLowerCase()} ${values.map((v) => +v.toFixed(3)).join(',')}`)].join(' ') ||
     'all switches off';
   const post = (path: string, body: BodyInit) => fetch(`${RECEIVER}${path}`, { method: 'POST', body }).catch(() => undefined);

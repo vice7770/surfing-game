@@ -21,6 +21,7 @@ import {
 import { configureBarrelCoverage } from './barrelFallback';
 import { withNormalGuard, withWallRipple } from '../water/tubeLook';
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from '../water/lookSwitches';
+import { withCausticSun } from '../CausticMap';
 import { SWEPT_SKY_GLOW, withGains } from '../water/waterGlow';
 import { withBarrelFaceStreaks } from '../water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from '../water/tubeShade';
@@ -585,6 +586,8 @@ export class SweptBarrelMesh {
       if (rich && lookSwitchState.faceStreaks) shader.fragmentShader = withBarrelFaceStreaks(shader.fragmentShader);
       // `?tubeShade=on` (round G1): the thrown lip's shade on the face under it (`tubeShade.ts`).
       if (rich && lookSwitchState.tubeShade) withTubeShade(shader);
+      // `?causticSun=on` (round G4): the bed under the face lit with the direct sun's share of the caustics.
+      if (rich && lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
       shader.fragmentShader = withWallRipple(withNormalGuard(shader.fragmentShader));
       const view = this.currentView;
       if (!view) return;
@@ -595,7 +598,7 @@ export class SweptBarrelMesh {
         .replace('#include <common>', `#include <common>\n${sweptViewFragmentPars}`)
         .replace('#include <opaque_fragment>', view === 'region' ? SWEPT_REGION_OUTPUT : SWEPT_VIEW_OUTPUT);
     };
-    material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'faceStreaks', 'tubeShade'])}` : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
+    material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'faceStreaks', 'tubeShade', 'causticSun'])}` : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });

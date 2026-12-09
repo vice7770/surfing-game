@@ -11,7 +11,7 @@ import { LIP_GLOW_PATH, SweptBarrelMesh } from '../barrel/SweptBarrelMesh';
 import { FACE_STREAK_FACING, FACE_STREAK_STRETCH } from './faceStreaks';
 import {
   LOOK_SWITCH_NAMES, applyLookSwitches, faceStreaksSwitch, lookSwitchKey, lookSwitchState, lookSwitches, onLookSwitchChange,
-  bedDetailSwitch, setLookSwitch, tubeShadeSwitch, waterGlowSwitch,
+  bedDetailSwitch, causticSunSwitch, setLookSwitch, tubeShadeSwitch, waterGlowSwitch,
 } from './lookSwitches';
 import { GLOW_PATH } from './waterGlow';
 import { TUBE_SHADE, clearTubeShade, openingView, tubeShadeUniforms, updateTubeShade } from './tubeShade';
@@ -41,7 +41,8 @@ describe("round G1's look switches", () => {
     expect(faceStreaksSwitch('?faceStreaks= ON ')).toEqual({ faceStreaks: 'on' });
     expect(tubeShadeSwitch('?tubeShade=on')).toEqual({ tubeShade: 'on' });
     expect(bedDetailSwitch('?bedDetail=on')).toEqual({ bedDetail: 'on' });
-    for (const search of ['', '?waterGlow', '?waterGlow=1', '?waterglow=on', '?faceStreaks=off', '?tubeShade=yes', '?bedDetail', '?bedDetail=true']) expect(lookSwitches(search), search).toEqual({});
+    expect(causticSunSwitch('?causticSun=on')).toEqual({ causticSun: 'on' });
+    for (const search of ['', '?waterGlow', '?waterGlow=1', '?waterglow=on', '?faceStreaks=off', '?tubeShade=yes', '?bedDetail', '?bedDetail=true', '?causticSun', '?causticsun=on', '?causticSun=off']) expect(lookSwitches(search), search).toEqual({});
     expect(lookSwitches('?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on')).toEqual({ waterGlow: 'on', faceStreaks: 'on', tubeShade: 'on', bedDetail: 'on' });
   });
 
@@ -50,12 +51,13 @@ describe("round G1's look switches", () => {
     const canyon = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('waterGlow');
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('bedDetail');
-    vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on' });
+    expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('causticSun');
+    vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on' });
     const config = surfZoneConfigFor(canyon, 5, false);
-    expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail]).toEqual(['on', 'on', 'on', 'on']);
-    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined });
+    expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail, config.causticSun]).toEqual(['on', 'on', 'on', 'on', 'on']);
+    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined });
     applyLookSwitches(room);
-    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false });
+    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false });
     // The online room's overrides pin them all.
     const main = readFileSync('src/main.ts', 'utf8');
     for (const name of LOOK_SWITCH_NAMES) expect(main).toContain(`${name}: undefined`);
@@ -131,6 +133,18 @@ describe("round G1's look switches", () => {
             expect(changed).toEqual([true, false, false, false, false]);
             expect(on[0].fragment).toContain('causticLightAt( waterBedXZ ) * waterBedDetailLight );');
             expect(on[0].fragment).toContain('?bedDetail=on (round G3)');
+          }
+          if (name === 'causticSun') {
+            // Round G4: every Rich program that lights its bed through the water (the tank's, the curl's, the barrel's)
+            // reads the map's sun-weighted channel and focuses only the direct sun's share; the lip's sheets have no bed.
+            expect(changed).toEqual([true, true, true, false, false]);
+            for (const k of [0, 1, 2]) {
+              expect(on[k].fragment).toContain('?causticSun=on (round G4)');
+              expect(on[k].fragment).toContain('causticSunLightAt( waterBedXZ )');
+              expect(on[k].fragment).not.toContain('causticLightAt( waterBedXZ )');
+              expect(on[k].fragment).toContain('vec3 waterBodyReflectanceLit( float depth, float viewCosine, float sunCosine, vec3 bedLight )');
+              expect(before[k].fragment).not.toContain('causticSun');
+            }
           }
           if (name === 'tubeShade') {
             expect(changed).toEqual([true, false, true, false, false]);

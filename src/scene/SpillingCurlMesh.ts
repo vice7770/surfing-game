@@ -14,6 +14,7 @@ import { CLASSIC_FOAM, WATER_IOR, waterBodyFragment } from './waterOptics';
 import { waterFragmentPars, waterVertexPars } from './WaterSurface';
 import { RICH_LIP_GLOW, RICH_SHEET_BODY, RICH_SHEET_BODY_NORMAL, SWEPT_SHEET_BODY } from './barrel/SweptBarrelMesh';
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
+import { withCausticSun } from './CausticMap';
 import { CURL_SKY_GLOW, withGains } from './water/waterGlow';
 
 /**
@@ -639,6 +640,9 @@ export class SpillingCurlMesh {
       if (rich && lookSwitchState.waterGlow) shader.fragmentShader = withGains(shader.fragmentShader);
       // The face's bed under it, rock or sand, as the water it rides on draws it.
       if (this.rockCompiled) withRockBed(shader, { surface: 'waterHeightAt( position.xz )', xz: 'position.xz' });
+      // `?causticSun=on` (round G4): the bed under the curl lit with the direct sun's share of the caustics, after the
+      // rock's albedo, which its overload copies.
+      if (rich && lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
       // The horizon haze over the curl, as over the water it rides on (the haze-land follow-up).
       const haze = hazeLandRoute('curl', this.look);
       if (haze) {
@@ -646,7 +650,7 @@ export class SpillingCurlMesh {
         withHazeLand(shader, { route: haze, pixelToward: 'vWaterWorld - cameraPosition' });
       }
     };
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow'])}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });

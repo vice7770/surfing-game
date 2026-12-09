@@ -10,20 +10,24 @@ import { DEV_TOOLS, devParam } from '../../devTools';
  * - `?tubeShade=on`: the tube's dark throat and bright mouth (`tubeShade.ts`): per vertex, how much of the sky each point
  *   of the swept barrel and the water under it sees past the lip, dimming its sky light and its sky reflection;
  * - `?bedDetail=on` (round G3, docs/research/water-look-g3): the seabed seen through the tank's water with detail, sand
- *   ripples or rock's (and coral's) broken texture, procedural and fixed to the world (`bedDetail.ts`).
+ *   ripples or rock's (and coral's) broken texture, procedural and fixed to the world (`bedDetail.ts`);
+ * - `?causticSun=on` (round G4, docs/research/water-look-g4): caustics that follow the sun (`CausticMap.ts`): the map's
+ *   rays weighed by their Fresnel transmission (none through a facet turned from the sun), and the Rich bed's light
+ *   focused only in the direct sun's share of it.
  * Drawing only (the solver, the rider and the foam field read none of them) and Rich only (Classic compiles as before).
  * Off, every program is today's, byte for byte: the switches add a part to the programs' cache keys only when on.
  * Online rooms pin them all absent (`src/main.ts`). `window.breaklineLook('waterGlow', true)` toggles one in a dev
  * page, for A/B stills of one held frame.
  */
-export type LookSwitchName = 'waterGlow' | 'faceStreaks' | 'tubeShade' | 'bedDetail';
-export const LOOK_SWITCH_NAMES: readonly LookSwitchName[] = ['waterGlow', 'faceStreaks', 'tubeShade', 'bedDetail'];
+export type LookSwitchName = 'waterGlow' | 'faceStreaks' | 'tubeShade' | 'bedDetail' | 'causticSun';
+export const LOOK_SWITCH_NAMES: readonly LookSwitchName[] = ['waterGlow', 'faceStreaks', 'tubeShade', 'bedDetail', 'causticSun'];
 
 export interface LookSwitchConfig {
   waterGlow?: 'on';
   faceStreaks?: 'on';
   tubeShade?: 'on';
   bedDetail?: 'on';
+  causticSun?: 'on';
 }
 
 const read = (name: LookSwitchName, search?: string) => devParam(name, search)?.trim().toLowerCase() === 'on';
@@ -48,13 +52,18 @@ export function bedDetailSwitch(search?: string): { bedDetail?: 'on' } {
   return read('bedDetail', search) ? { bedDetail: 'on' } : {};
 }
 
+/** `?causticSun=on` (`SurfZoneConfig.causticSun`); anything else: absent. */
+export function causticSunSwitch(search?: string): { causticSun?: 'on' } {
+  return read('causticSun', search) ? { causticSun: 'on' } : {};
+}
+
 /** All of them, as a config spreads them. */
 export function lookSwitches(search?: string): LookSwitchConfig {
-  return { ...waterGlowSwitch(search), ...faceStreaksSwitch(search), ...tubeShadeSwitch(search), ...bedDetailSwitch(search) };
+  return { ...waterGlowSwitch(search), ...faceStreaksSwitch(search), ...tubeShadeSwitch(search), ...bedDetailSwitch(search), ...causticSunSwitch(search) };
 }
 
 /** What the programs compile with now. */
-export const lookSwitchState: Record<LookSwitchName, boolean> = { waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false };
+export const lookSwitchState: Record<LookSwitchName, boolean> = { waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false };
 const listeners = new Set<() => void>();
 
 /** Called whenever a switch changes: the Rich programs that read it compile again. */

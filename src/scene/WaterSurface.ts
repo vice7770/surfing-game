@@ -40,7 +40,7 @@ import { rollerDrawnExtent } from './water/rollerLook';
 import { WATER_BARREL_DISCARD, WATER_BARREL_FALLBACK_DISCARD, waterBarrelMaskPars } from './barrel/barrelMaskGlsl';
 import { BARREL_FALLBACK_ORDER, configureBarrelCoverage, configureBarrelFallback } from './barrel/barrelFallback';
 import { CoarseFallbackRows } from './barrel/fallbackRows';
-import { causticLookupPars, createCausticUniforms, type CausticSource, type CausticUniforms } from './CausticMap';
+import { causticLookupPars, createCausticUniforms, withCausticSun, type CausticSource, type CausticUniforms } from './CausticMap';
 import { ShorelineFill, WetSandMemory } from './water/shoreline';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
@@ -457,6 +457,8 @@ export class WaterSurface {
           Object.assign(shader.uniforms, bedDetailUniforms);
           shader.fragmentShader = withBedDetail(shader.fragmentShader, this.rockBedEnabled);
         }
+        // `?causticSun=on` (round G4): the bed's light focusing only the direct sun's share, after the bed's detail.
+        if (lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.

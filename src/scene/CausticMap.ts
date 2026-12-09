@@ -1,10 +1,12 @@
 import {
-  AdditiveBlending, Camera, Color, DoubleSide, HalfFloatType, Mesh, NoToneMapping, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, Vector4,
+  AdditiveBlending, Camera, Color, DoubleSide, HalfFloatType, Mesh, NoToneMapping, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, Vector3, Vector4,
   WebGLRenderTarget, type Texture, type WebGLRenderer,
 } from 'three';
 import { chopFieldUniforms, waterChopCascadePars, waterChopPars } from './waterChop';
 import { WATER_IOR } from './waterOptics';
 import { waterFoldPars } from './water/waterFold';
+import { fresnelTransmission } from './causticMath';
+import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
 
 /**
  * The map covers a square of CAUSTIC_WINDOW metres around the view, refracted through
@@ -31,15 +33,38 @@ export interface CausticSource {
   waterSunDirection: { value: { x: number; y: number; z: number } };
 }
 
-/** What a material needs to light its bed with the map: the texture, its world rectangle (x, z, width, length) and strength (0 off). */
+/**
+ * What a material needs to light its bed with the map: the texture, its world rectangle (x, z, width, length) and
+ * strength (0 off); with `?causticSun=on` (round G4), the direct sun's share of the bed's light per channel.
+ */
 export interface CausticUniforms {
   causticMap: { value: Texture | null };
   causticDomain: { value: Vector4 };
   causticStrength: { value: number };
+  causticSunShare: { value: Vector3 };
 }
 
 export function createCausticUniforms(): CausticUniforms {
-  return { causticMap: { value: null }, causticDomain: { value: new Vector4(0, 0, 1, 1) }, causticStrength: { value: 0 } };
+  return { causticMap: { value: null }, causticDomain: { value: new Vector4(0, 0, 1, 1) }, causticStrength: { value: 0 }, causticSunShare: { value: new Vector3(1, 1, 1) } };
+}
+
+/** The share of a uniform sky's light that crosses a level water surface (the water-physics advisor's §2, computed). */
+export const SKY_TRANSMISSION = 0.934;
+
+/**
+ * `?causticSun=on` (round G4, the water-physics advisor's §3B): the direct sun's share of the light reaching the bed per
+ * channel, s = D / (D + 0.934·S), where D = E_sun · sin h · T(sin h) is the sun's light through the level surface and S
+ * the sky's horizontal light. `sun` is the sun's irradiance normal to it, `sky` the sky's on the level, in one unit
+ * (a photo's `skies.json` values, or the painted sky's lights); `sine` the water's own sun height, sin h.
+ */
+export function causticSunShare(sun: readonly number[], sky: readonly number[], sine: number, out = new Vector3()): Vector3 {
+  const through = Math.max(0, sine) * fresnelTransmission(Math.max(0, sine));
+  const share = (c: number) => {
+    const direct = Math.max(0, sun[c]) * through;
+    const total = direct + SKY_TRANSMISSION * Math.max(0, sky[c]);
+    return total > 0 ? direct / total : 0;
+  };
+  return out.set(share(0), share(1), share(2));
 }
 
 /** GLSL: relative sunlight on the bed at world `xz` from the caustic map (1 where there is no map). */
@@ -58,7 +83,61 @@ float causticLightAt( vec2 xz ) {
 }
 `;
 
-const vertexShader = /* glsl */ `
+/** Where `causticSunPars` goes in a program that has `causticLookupPars`: before its function, after its uniforms. */
+const LOOKUP_START = 'float causticLightAt( vec2 xz ) {';
+
+/**
+ * GLSL, `?causticSun=on` (round G4): the map's sun-weighted channel (.g) at world `xz` as `causticLightAt` reads .r, and
+ * the bed's light with it focusing only the direct sun's share, 1 + s·(C − 1), per channel (the advisor's §3B).
+ */
+export const causticSunPars = /* glsl */ `
+// ?causticSun=on (round G4): caustics that follow the sun.
+uniform vec3 causticSunShare;
+float causticSunMapAt( vec2 xz ) {
+  if ( causticStrength <= 0.0 ) return 1.0;
+  vec2 uv = ( xz - causticDomain.xy ) / causticDomain.zw;
+  if ( uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 ) return 1.0;
+  vec2 edge = min( uv, 1.0 - uv ) / ${EDGE.toFixed(2)};
+  float fade = smoothstep( 0.0, 1.0, min( edge.x, edge.y ) );
+  return mix( 1.0, min( texture( causticMap, uv ).g, ${CAUSTIC_PEAK.toFixed(1)} ), causticStrength * fade );
+}
+vec3 causticSunLightAt( vec2 xz ) {
+  return 1.0 + causticSunShare * ( causticSunMapAt( xz ) - 1.0 );
+}
+`;
+
+/**
+ * The scalar `waterBodyReflectanceLit` (`waterOptics.ts`): its vec3 overload is a copy of it as the program has it, so a
+ * rewrite run before (the rock bed's albedo) carries over.
+ */
+const BODY_LIT = 'vec3 waterBodyReflectanceLit( float depth, float viewCosine, float sunCosine, float bedLight ) {';
+
+/**
+ * `?causticSun=on` on a Rich program that lights its bed through the water (`waterBodyFragment(…, true, …)`): the bed's
+ * light from the sun-weighted channel, focusing only the direct sun's share. Run after any rewrite that reads the bed's
+ * light (`?bedDetail=on`'s factor multiplies the vec3 as it did the float).
+ */
+export function withCausticSun(fragment: string): string {
+  for (const marker of [LOOKUP_START, BODY_LIT, 'causticLightAt( waterBedXZ )']) {
+    if (!fragment.includes(marker)) throw new Error(`causticSun: no ${marker} in the program`);
+  }
+  const start = fragment.indexOf(BODY_LIT);
+  const end = fragment.indexOf('\n}\n', start) + 3;
+  const scalar = fragment.slice(start, end);
+  const overload = `// ?causticSun=on (round G4): the bed's light per channel.\n${scalar.replace('float bedLight )', 'vec3 bedLight )')}`;
+  return fragment
+    .replace(LOOKUP_START, () => `${causticSunPars}\n${LOOKUP_START}`)
+    .replace(BODY_LIT, () => `${overload}${BODY_LIT}`)
+    .split('causticLightAt( waterBedXZ )').join('causticSunLightAt( waterBedXZ )');
+}
+
+/**
+ * The map's programs. With `sunWeighted` (`?causticSun=on`, round G4, the advisor's §3A) each ray also carries its
+ * Fresnel transmission over flat water's, and nothing through a facet turned from the sun, into the green channel; red
+ * stays today's, so Classic and every reader without the switch read the same light. Off, today's programs, byte for byte.
+ */
+function vertexShaderFor(sunWeighted: boolean): string {
+  return /* glsl */ `
 uniform sampler2D waterSurface;
 uniform sampler2D waterBed;
 uniform vec4 waterGrid;
@@ -67,12 +146,12 @@ uniform vec3 waterSunDirection;
 uniform vec4 causticDomain;
 varying vec2 vFlat;
 varying vec2 vLit;
-varying float vSunlit;
+varying float vSunlit;${sunWeighted ? '\nvarying float vWeight;' : ''}
 ${waterChopPars}
 ${waterChopCascadePars}
 
 // The water mesh's bilinear lookups (WaterSurface.ts), mirrored past the side edges as the water is drawn there.
-${waterFoldPars}
+${waterFoldPars}${sunWeighted ? TRANSMISSION : ''}
 float heightAt( vec2 xz ) {
   vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
   g.x = waterFoldX( g.x );
@@ -116,15 +195,38 @@ void main() {
   vFlat = xz + flatRay.xz * ( below / max( 1e-3, -flatRay.y ) );
   // Dry land and the thinnest water pass the sun straight down, as flat water would (light 1): they once drew no
   // light at all, which blacked the water's edge and dimmed the beach inside the window (the shoreline fix).
-  vSunlit = incident.y < 0.0 ? 1.0 : 0.0;
+  vSunlit = incident.y < 0.0 ? 1.0 : 0.0;${sunWeighted ? SUN_WEIGHT : ''}
   gl_Position = vec4( ( vLit - causticDomain.xy ) / causticDomain.zw * 2.0 - 1.0, 0.0, 1.0 );
 }
 `;
+}
 
-const fragmentShader = /* glsl */ `
+/** GLSL: exact unpolarised Fresnel transmission, air to water (`causticMath.fresnelTransmission`). */
+const TRANSMISSION = /* glsl */ `
+float causticTransmission( float c ) {
+  c = clamp( c, 0.0, 1.0 );
+  float st = sqrt( 1.0 - c * c ) / ${WATER_IOR.toFixed(6)};
+  float ct = sqrt( 1.0 - st * st );
+  float rs = ( c - ${WATER_IOR.toFixed(6)} * ct ) / ( c + ${WATER_IOR.toFixed(6)} * ct );
+  float rp = ( ${WATER_IOR.toFixed(6)} * c - ct ) / ( ${WATER_IOR.toFixed(6)} * c + ct );
+  return 1.0 - 0.5 * ( rs * rs + rp * rp );
+}`;
+
+/**
+ * The ray's weight (`causticMath.causticWeight`): T(N·L) / T(sin h), 0 where N·L ≤ 0. Dry land and water under 2 cm
+ * keep weight 1, as flat water does (the shoreline fix's rule: the waterline is never dark), reaching the full weight
+ * by 15 cm [a G4 choice, not the advisor's].
+ */
+const SUN_WEIGHT = /* glsl */ `
+  float sunCos = dot( normal, -incident );
+  float sunFlat = causticTransmission( max( -incident.y, 1e-4 ) );
+  vWeight = vSunlit * mix( 1.0, sunCos > 0.0 ? causticTransmission( sunCos ) / sunFlat : 0.0, smoothstep( 0.02, 0.15, below ) );`;
+
+function fragmentShaderFor(sunWeighted: boolean): string {
+  return /* glsl */ `
 varying vec2 vFlat;
 varying vec2 vLit;
-varying float vSunlit;
+varying float vSunlit;${sunWeighted ? '\nvarying float vWeight;' : ''}
 
 void main() {
   // A patch's area under flat water over its area now (causticMath.causticProfile), summed by blending.
@@ -134,9 +236,13 @@ void main() {
   vec2 ly = dFdy( vLit );
   float flatArea = abs( fx.x * fy.y - fx.y * fy.x );
   float litArea = abs( lx.x * ly.y - lx.y * ly.x );
-  gl_FragColor = vec4( vSunlit * flatArea / max( litArea, flatArea / ${CAUSTIC_PEAK.toFixed(1)} ), 0.0, 0.0, 1.0 );
+  ${sunWeighted
+    ? `float lit = flatArea / max( litArea, flatArea / ${CAUSTIC_PEAK.toFixed(1)} );
+  gl_FragColor = vec4( vSunlit * lit, vWeight * lit, 0.0, 1.0 );`
+    : `gl_FragColor = vec4( vSunlit * flatArea / max( litArea, flatArea / ${CAUSTIC_PEAK.toFixed(1)} ), 0.0, 0.0, 1.0 );`}
 }
 `;
+}
 
 /**
  * Caustics from the real surface (plan §2.5, G5): each frame the drawn
@@ -152,12 +258,17 @@ export class CausticMap {
   private readonly camera = new Camera();
   private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly clearColor = new Color();
+  /** The sky's light for `?causticSun=on`'s share: the sun's per channel, normal to it, and the sky's on the level. */
+  private sun: readonly number[] = [1, 1, 1];
+  private sky: readonly number[] = [0.5, 0.5, 0.5];
+  private compiledSun = lookSwitchState.causticSun;
+  private readonly stopListening: () => void;
 
-  constructor(source: CausticSource, readonly uniforms: CausticUniforms = createCausticUniforms()) {
+  constructor(private readonly source: CausticSource, readonly uniforms: CausticUniforms = createCausticUniforms()) {
     const material = new ShaderMaterial({
       uniforms: { ...(source as unknown as Record<string, { value: unknown }>), ...chopFieldUniforms, causticDomain: uniforms.causticDomain },
-      vertexShader,
-      fragmentShader,
+      vertexShader: vertexShaderFor(this.compiledSun),
+      fragmentShader: fragmentShaderFor(this.compiledSun),
       blending: AdditiveBlending,
       // Where rays cross, their patches fold over and face the other way: draw both faces.
       side: DoubleSide,
@@ -168,6 +279,23 @@ export class CausticMap {
     this.mesh = new Mesh(new PlaneGeometry(1, 1, VERTICES - 1, VERTICES - 1), material);
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
+    // `?causticSun=on` (round G4): the map's programs with the sun's weights, and back.
+    this.stopListening = onLookSwitchChange(() => {
+      if (this.compiledSun === lookSwitchState.causticSun) return;
+      this.compiledSun = lookSwitchState.causticSun;
+      material.vertexShader = vertexShaderFor(this.compiledSun);
+      material.fragmentShader = fragmentShaderFor(this.compiledSun);
+      material.needsUpdate = true;
+    });
+  }
+
+  /**
+   * The sky lighting the scene, for `?causticSun=on`'s share (`causticSunShare`): the sun's irradiance normal to it per
+   * channel and the sky's horizontal irradiance (one value, grey, or per channel), in one unit.
+   */
+  setSkyLight(sun: readonly number[], sky: number | readonly number[]): void {
+    this.sun = [...sun];
+    this.sky = typeof sky === 'number' ? [sky, sky, sky] : [...sky];
   }
 
   /** Draw the map around world point (x, z) for the surface as it stands, and light the readers with it. */
@@ -191,6 +319,8 @@ export class CausticMap {
     renderer.toneMapping = previousTone;
     this.uniforms.causticMap.value = this.target.texture;
     this.uniforms.causticStrength.value = 1;
+    // The share follows the water's own sun (a dev page may raise or lower it past the sky's), each frame: a few flops.
+    if (this.compiledSun) causticSunShare(this.sun, this.sky, this.source.waterSunDirection.value.y, this.uniforms.causticSunShare.value);
   }
 
   /** Stop lighting the readers (the map is not drawn this frame). */
@@ -199,6 +329,7 @@ export class CausticMap {
   }
 
   dispose(): void {
+    this.stopListening();
     this.target.dispose();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
