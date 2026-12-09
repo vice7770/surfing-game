@@ -1915,7 +1915,8 @@ export interface AttachedRiderOptions {
    * **Step 3.9o: the front pump on a button** (`?frontPump=on`, opt-in, off by default and pinned off online;
    * `docs/research/stability/front-pump/`; `frontPump.ts`). A press (`pressFrontPump`) standing on the board on the water
    * starts one pump: the legs asked FRONT_PUMP_DROP × the stance's share deeper for FRONT_PUMP_DOWN, then back for
-   * FRONT_PUMP_UP, through the legs' own follower; over the up half a force along the board's heading on the board
+   * FRONT_PUMP_UP, through the legs' own follower (the drop is 0 since the bench after his "Fix the dip first": the
+   * legs hold the stance and the pump is the push alone); over the up half a force along the board's heading on the board
    * (`addFrontPump`), worth FRONT_PUMP_DV × the share × the speed's fade of the rider and board together. A press during a
    * pump, lying down, in the air or off the board does nothing. The hands swing with it, drawn only. Off, nothing is read or
    * written.
@@ -5543,7 +5544,8 @@ export class AttachedRider {
    * FRONT_PUMP_TIME, or at once when the rider is no longer standing on the board. A waiting press starts one only with no
    * pump running, standing (attached, upright, the phase 'standing') and the board on the water (its wetted area above
    * nothing); otherwise it is dropped. The share is the stance held at the press (`frontPumpShare`). The legs' drop asked is
-   * FRONT_PUMP_DROP × the share through the down half, never past MANUAL_CROUCH_DEPTH from the stance held. Over the up half,
+   * FRONT_PUMP_DROP × the share through the down half (0 since the bench after his "Fix the dip first", so none unless the
+   * probe knob `frontPumpDrop` asks one), never past MANUAL_CROUCH_DEPTH from the stance held. Over the up half,
    * with the board on the water, the force along the board's horizontal heading is `frontPumpForce` for the rider's and
    * board's mass, faded by the board's speed through the water under it (`planingStep`'s, this substep's).
    */

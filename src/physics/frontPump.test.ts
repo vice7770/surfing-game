@@ -10,6 +10,7 @@ import {
   frontPumpDip, frontPumpFade, frontPumpForce, frontPumpShare, frontPumpStance, frontPumpSwing,
 } from './frontPump';
 import { PlaneWater } from './PlaneWater';
+import { WOBBLE } from './wobbleKnobs';
 import { RideSession } from './RideSession';
 
 const STEP = 1 / 60;
@@ -116,11 +117,15 @@ describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
     // The force × the up half is the impulse: 0.3 m/s of the pair in the normal stance below 6 m/s.
     expect(frontPumpForce(80, 1, 1) * FRONT_PUMP_UP).toBeCloseTo(80 * FRONT_PUMP_DV, 9);
     expect(frontPumpForce(80, 0.35, 0.5) * FRONT_PUMP_UP).toBeCloseTo(80 * FRONT_PUMP_DV * 0.35 * 0.5, 9);
-    expect(frontPumpDip(0, 1, 1)).toBeCloseTo(FRONT_PUMP_DROP, 12);
-    expect(frontPumpDip(0.2, 0.65, 1)).toBeCloseTo(FRONT_PUMP_DROP * 0.65, 12);
-    expect(frontPumpDip(0.3, 1, 1)).toBe(0);
-    expect(frontPumpDip(-1, 1, 1)).toBe(0);
-    expect(frontPumpDip(0.1, 1, 0.05)).toBeCloseTo(0.05, 12);
+    // Shipped, the push alone: no drop asked in any stance.
+    expect(FRONT_PUMP_DROP).toBe(0);
+    expect(frontPumpDip(0, 1, 1)).toBe(0);
+    // The dip function, kept for a smoother dip later, with a drop given.
+    expect(frontPumpDip(0, 1, 1, 0.15)).toBeCloseTo(0.15, 12);
+    expect(frontPumpDip(0.2, 0.65, 1, 0.15)).toBeCloseTo(0.15 * 0.65, 12);
+    expect(frontPumpDip(0.3, 1, 1, 0.15)).toBe(0);
+    expect(frontPumpDip(-1, 1, 1, 0.15)).toBe(0);
+    expect(frontPumpDip(0.1, 1, 0.05, 0.15)).toBeCloseTo(0.05, 12);
     expect(frontPumpSwing(0)).toBe(0);
     expect(frontPumpSwing(0.25)).toBeCloseTo(1, 12);
     expect(frontPumpSwing(0.5)).toBe(0);
@@ -167,7 +172,10 @@ describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
     }
   });
 
-  it('on: the legs drop and come back, by the stance', () => {
+  it('on: the legs hold the stance (no drop asked); the probe knob still drops them, by the stance', () => {
+    const shipped = ride('none', 'straight', ON, once, 1.5, 5);
+    expect(shipped.probe.every((p) => p.dp === 0)).toBe(true);
+    WOBBLE.frontPumpDrop = 0.15;
     const drop = (stance: Stance) => {
       const r = ride(stance, 'straight', ON, once, 1.5, 5);
       const base = ride(stance, 'straight', {}, () => false, 1.5, 5);
@@ -177,9 +185,13 @@ describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
       for (let k = press; k < press + 30; k += 1) low = Math.min(low, (r.frames[k][14] - r.frames[k][1]) - (base.frames[k][14] - base.frames[k][1]));
       return low;
     };
-    const normal = drop('none');
-    expect(normal).toBeLessThan(-0.02);
-    expect(drop('compress')).toBeGreaterThan(normal);
+    try {
+      const normal = drop('none');
+      expect(normal).toBeLessThan(-0.02);
+      expect(drop('compress')).toBeGreaterThan(normal);
+    } finally {
+      WOBBLE.frontPumpDrop = -1;
+    }
   });
 
   it('on: two pumps a second at most; a press during a pump is ignored', () => {
@@ -251,7 +263,8 @@ describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
   it('on: X still lies the rider down standing and pops it up lying (`RideSession`)', () => {
     const water = new PlaneWater();
     const session = new RideSession({ rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', deepen: 'on', plantFloor: '6', flows: 'three', legTwist: 'braced', frontPump: 'on' });
-    session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'standing' }, water);
+    // At 8 m/s: on flat water from 5 m/s X's lie-down ends fallen with or without a press (the board too slow).
+    session.place({ x: 0, z: 0, heading: 0, speed: 8, phase: 'standing' }, water);
     for (let n = 0; n < 30; n += 1) session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...(n === 10 ? { frontPump: true } : {}) });
     expect(session.rider.frontPumpProbe.n).toBe(1);
     session.step(STEP, water, { paddle: false, popUp: true, steer: 0 });

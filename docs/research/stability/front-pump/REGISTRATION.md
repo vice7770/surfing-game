@@ -169,3 +169,28 @@ dev only, which drives the bench's ride through the game's own controls path).
 - **The order** (`jobs.txt`): the quick report with the switch off first, alone; then T1 alone, the machine's game
   processes counted before and after; then the benches; then quick on, full off and full on, each alone.
 
+
+## 10. Post-bench tuning on his "Fix the dip first" (2026-12-09, after the seeds 1–3 benches)
+
+- **The bench that chose it** (`<scratch>/39o-fix`, his address, Big, `vb`, seeds 1–3, his way through the stand, the
+  P drives with the switch on and presses from tS 1.0, the probe knob `frontPumpDrop` at 0.05 and 0.08; read with
+  `tools/pump.py`'s lines beside P (0.15) and D (0)) [M]. The line, the coordinator's: the larger drop that loses at most
+  1 of the 15 rides that lasted their hold in the normal stance, and at most 1 in crouch72.
+- **Normal stance, lost of 15 / lowest reserve, median / net at tS 4.0 / at 5.0:**
+
+  | Drop | Lost of 15 | Lowest reserve, median | Net at tS 4.0 | Net at tS 5.0 |
+  |---|---|---|---|---|
+  | 0.15 (P) | 8 | −0.424 | +0.312 (7 read) | −0.827 |
+  | 0.08 | 8 | −0.407 | +0.115 (8 read) | −0.284 |
+  | 0.05 | 2 (s2 w5 at 1.20 s, s3 w10 at 1.73 s, balance) | −0.212 | +0.402 | −0.390 |
+  | 0 (D) | 0 | 0.000 | +0.189 | +0.213 |
+
+  crouch72 lost 0 at 0.05 and 0.08 (3 at 0.15). Neither 0.05 nor 0.08 meets the line; the push alone (D) loses 0 in every
+  stance.
+- **Set:** `FRONT_PUMP_DROP = 0` (`frontPump.ts`), pending his ride. The pump is the push alone: the build equals the D
+  rows by construction (the drop's only reader is `frontPumpStep`, which reads the knob first), so no rerun. The legs hold
+  the stance, so no knees drop with it; the arms' drawn swing stays. `frontPumpDip` and its path stay, so the probe knob
+  still asks a drop. A smoother dip, or a drawn-only down-up, is a later round.
+- **Tests changed with it:** the dip function's checks pass a drop of 0.15; the legs' test asks the knob at 0.15 and
+  checks the shipped pump asks none; X's lie-down test rides from 8 m/s (from 5 m/s on flat water the lie-down ends
+  fallen with or without a press, so it passed at 0.15 by chance). The help text no longer says the pump bounces.

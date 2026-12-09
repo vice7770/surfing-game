@@ -24,11 +24,13 @@ export const FRONT_PUMP_SHARE = { normal: 1, crouch: 0.65, compress: 0.35, snap:
 export const FRONT_PUMP_FULL_SPEED = 6;
 export const FRONT_PUMP_NO_SPEED = 10;
 /**
- * The legs' drop asked in the normal stance, m below the stance held, scaled by the stance's share. The legs reach part of
- * it in 0.25 s (round 3.5's leg rate: about 40 % of a 0.195 m rung at a 0.22 s half-cycle, before the braced legs). The
- * drop never takes the legs past MANUAL_CROUCH_DEPTH (0.45 m, the tuck's own travel).
+ * The legs' drop asked in the normal stance, m below the stance held, scaled by the stance's share; never past
+ * MANUAL_CROUCH_DEPTH (0.45 m, the tuck's own travel). **0: the push alone**, since the bench after his "Fix the dip
+ * first" (2026-12-09, `docs/research/stability/front-pump/REGISTRATION.md` §10): on the Canyon right after the stand a
+ * square-step drop of 0.15 m lost 8 of 15 rides in the normal stance, 0.08 m 8 and 0.05 m 2; the push alone lost none.
+ * `frontPumpDip` and its path stay for a smoother dip later (the probe knob `frontPumpDrop` still asks one).
  */
-export const FRONT_PUMP_DROP = 0.15;
+export const FRONT_PUMP_DROP = 0;
 /** A press's stance values at or under this count as not held. */
 const HELD = 0.05;
 

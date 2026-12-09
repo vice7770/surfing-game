@@ -412,7 +412,7 @@ export const EN = {
   'action.snap.help': 'Standing, the snap off the top: hold with a full steer to throw your weight onto the tail and pivot the board. It turns sharp and costs speed; held too long, the tail slides and the board stalls',
   'action.hand.help': 'Standing: drag the wave-side hand to slow in the pocket',
   'action.duckDive.help': 'Lying down: hold to push the board under a wave; in the water, dive',
-  'action.frontPump.help': 'Standing: press to bounce down and up once for a little speed on a straight line; more standing tall than crouched or in Compress',
+  'action.frontPump.help': 'Standing: press for a little speed on a straight line; more standing tall than crouched or in Compress',
   'action.paddle.help': 'Lying down: hold to paddle; press twice and hold to sprint, until the sprint bar runs out',
   'hint.lean': 'Lean with {keys} to carve',
   'hint.trim': '{keys} move your weight along the board',
