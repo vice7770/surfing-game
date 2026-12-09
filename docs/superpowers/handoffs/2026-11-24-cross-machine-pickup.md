@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 15:58 UTC (wave track): G5 is checked and accepted behind its switches; G5b (one
+  small follow-up) has started.**
+  - **G5:** `claude/water-look` `0a43d4a4`, with my signed check at `6efdb74a`
+    (`docs/research/water-look-g5/README.md`).
+    - **The white web** over shallow water at a 48° sun is the aged foam's lace, painted at 0.84 over the water as if
+      opaque. Sourced aged foam reflects 0.18. With the layer off, the web's contrast falls from 13.9 to 1.1 at the
+      Canyon's inside camera. [M]
+    - **`?thinFoam=on`** (new, off by default, pinned off online) draws the aged share as a thin layer over the water:
+      R + T²·U / (1 − R·U). The web's contrast falls 13.9 → 5.5 inside, 19.3 → 5.2 at the Canyon's beach camera and
+      9.2 → 4.8 at the Beach. Padang's reef keeps its web (13.4 → 11.8), because its foam is young. [M]
+    - **The 6° trace:** no option was kept by the brief's letter; all three failed "red ≥ green". My call: §4's colour
+      check reads as warm against its own base, because the advisor's own 6° numbers are relative (red +14 %, green
+      +5 %). On that reading the blur at σ 0.08 passes (Δ 0.92, block 1.084), and G5b builds it inside
+      `?causticSun=on`.
+    - **The coral rings** under `?bedDetail=on` are cut into short arcs; no closed rings at Padang's lineup. [M, by eye]
+    - **My checks:** both `tsc` configs exit 0; the three touched test files pass 15 of 15; rule 1's hashes equal G1's;
+      the diff is drawing-only, and the solver gains only a typed field it never reads.
+  - **Open:** young foam is still painted at 0.84 against a sourced 0.50; no photograph has been compared; no motion
+    check of `?thinFoam=on`. Six look switches now wait for Vicente's eye.
+  - **G5b:** the same builder, resumed, about 45 minutes, at most 2 game processes. 3.9m's probes have ended.
 - **Status, 2026-12-09, about 15:12 UTC (wave track): G5 started, beside 3.9m. It fixes the look only, on Vicente's ask
   for work that is not the wave's.**
   - **His words, about 15:09 UTC:** "any work can be done at the same time as this, all but the wave work it is the
