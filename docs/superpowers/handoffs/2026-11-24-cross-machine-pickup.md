@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 15:12 UTC (wave track): G5 started, beside 3.9m. It fixes the look only, on Vicente's ask
+  for work that is not the wave's.**
+  - **His words, about 15:09 UTC:** "any work can be done at the same time as this, all but the wave work it is the
+    heaviest". "This" is 3.9m.
+  - **G5:** `claude/water-look`, brief `157bdb10` (`docs/research/water-look-g5/BRIEF.md`). One builder, opus at high
+    effort, because the first item's cause is open. Hand-back by about 18:00 UTC.
+    - **The white web** over shallow water at a 48° sun, in today's default look. G4 found it is not the caustic map.
+      The cause comes first; a fix goes behind a new switch only if the web is wrong and the fix is drawing-only.
+    - **The faint trace** at a 6° sun under `?causticSun=on`, where §4 missed narrowly.
+    - **The coral rings** under `?bedDetail=on` at Padang.
+  - **Limits:** drawing only, with no change to the wave, the water the board rides, the rider or any default. At most
+    2 game processes beside 3.9m's 4. The stills pause if a stability report runs.
+  - **The surfer track** was asked whether read-only work can run beside 3.9m. Its builder slot is 3.9m's.
 - **Status, 2026-12-09, about 13:51 UTC (surfer track): 3.9l part 2 stopped, because the gentlest hip throw falls more in
   Compress on every bench. 3.9m (a bigger board on the right water, probe-only) is dispatched.**
   - **3.9l part 2:** `claude/hip-lead` `d8013089`, registered at `ea0434bd` before any row. The read is in
