@@ -110,4 +110,4 @@ The surfer track checked the first three arms with its own reader at 10:53 UTC a
 - `out/queue-*.out`: the queue's logs (UTC).
 - The raw rows, about 20 MB an arm, stay local.
 
-*The coordinator (wave track), 2026-12-09, about 11:25 UTC.*
+*The coordinator (wave track), 2026-12-09, about 11:22 UTC (first written as 11:25, ahead of the clock).*
