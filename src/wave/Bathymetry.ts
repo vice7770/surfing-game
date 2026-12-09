@@ -1137,6 +1137,35 @@ export function canyonOnset(x: number, z: number, onset: number, c: CanyonShape 
 }
 
 /**
+ * A published breaking rule on Canyon B's bars (canyon-bar-break, round W1, the `?barBreak` dev switch, off by default; the
+ * owner, 2026-12-08: "Yes, test it" and "Test both"; the water-physics advisor's consult on rule 15, §4). Each in place of
+ * the bars' `barOnset` (0.40, the owner's 2026-10-23 ruling), with the same depth easing back to the spot's 0.65 / 0.15 by
+ * `onsetDeep` and the bowl's rules untouched:
+ * - 'vb': Vincent & Briggs, FUNWAVE-TVD's documented pair, onset 0.45 and end 0.35 (`canyonEnd`): breaking stops on a
+ *   gentler face and reaches full strength later, so a spilling bore keeps more of its face;
+ * - 'kennedy': Kennedy et al.'s 0.65, the spot's own, on the bars too (the Canyon before 2026-10-23); its end stays 0.15.
+ */
+export type BarBreakRule = 'vb' | 'kennedy';
+export const BAR_BREAK: Readonly<Record<BarBreakRule, { onset: number; end?: number }>> = Object.freeze({
+  vb: Object.freeze({ onset: 0.45, end: 0.35 }),
+  kennedy: Object.freeze({ onset: 0.65 }),
+});
+
+/**
+ * The Canyon's breaking end at (x, z), as a fraction of √(g h), given the spot's own `end` and the bars' `barEnd`
+ * (`BAR_BREAK.vb`): blended over the bed exactly as `canyonOnset` blends the onset, the bars' where the bed is
+ * `onsetShallow` m deep or shallower, easing back to `end` at `onsetDeep` m, and `end` itself over the reef's (version B:
+ * the bowl's) footprint and `onsetPin` m beside it.
+ */
+export function canyonEnd(x: number, z: number, end: number, barEnd: number, c: CanyonShape = CANYON): number {
+  if (!c.beach || barEnd === end) return end;
+  const along = canyonBeachShare(x, c);
+  if (!(along > 0) || !(z < 0)) return end;
+  const shallow = smoothstep(c.onsetDeep, c.onsetShallow, canyonSeaDepth(x, z, c));
+  return shallow > 0 ? end + (barEnd - end) * along * shallow : end;
+}
+
+/**
  * How far along-shore position x is the beach's for its breaking rules, 0–1: 0 over the reef's footprint and `onsetPin` m
  * beside it, 1 past the `onsetBlend` m beyond (inside the rips, where nothing should break), smoothly between.
  */

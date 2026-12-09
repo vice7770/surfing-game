@@ -96,7 +96,7 @@ function loadFields(solver: BoussinesqSolver, F: Float64Array): void {
   put(FIELD.WEIGHT, (layout.zones[0] as SeaStateBoundary | undefined)?.weights);
   put(FIELD.STRENGTH, solver.breakingStrength); put(FIELD.AGE, solver.breakingAge);
   put(FIELD.PREDX, solver.predictor?.x); put(FIELD.PREDZ, solver.predictor?.z); put(FIELD.HOLD, solver.plungeHold);
-  put(FIELD.ONSET, layout.breaking?.onsetFactor); put(FIELD.JOIN, layout.breaking?.joinField);
+  put(FIELD.ONSET, layout.breaking?.onsetFactor); put(FIELD.JOIN, layout.breaking?.joinField); put(FIELD.END, layout.breaking?.endField);
 }
 
 /**
@@ -132,7 +132,7 @@ export function stepKernels(solver: BoussinesqSolver, dt: number, source?: strin
     onset: breaking?.onset ?? 0, endShare: breaking?.end ?? 0, transition: breaking?.transition ?? 1, mixing: breaking?.mixing ?? 0,
     dispersive: layout.dispersive ? 1 : 0, breaks: breaking ? 1 : 0, components: boundary?.sea.components.length ?? 0,
     zoneFirst, zoneRows, tau: dt, feedSlots: 0, feedComponents: 0, diagonalJoin: breaking?.diagonalJoin ?? 0,
-    onsetField: breaking?.onsetFactor ? 1 : 0, joinField: breaking?.joinField ? 1 : 0,
+    onsetField: breaking?.onsetFactor ? 1 : 0, joinField: breaking?.joinField ? 1 : 0, endField: breaking?.endField ? 1 : 0,
   };
   if (layout.zones.length > 1) throw new Error('stepKernels covers the offshore zone alone (no side feed)');
   const kernels = wgslKernels(F, G, S, new Float64Array(1), P, source);

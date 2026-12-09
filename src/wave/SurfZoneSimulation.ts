@@ -1,7 +1,7 @@
 import {
-  PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonShape, createSpot, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type CanyonBed, type CanyonJoinRule, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonShape, createSpot, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
-import { BoussinesqSolver, madsenSorensenWaveNumber } from './BoussinesqSolver';
+import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
 import { GRAVITY, shallowWaterWaveNumber, shoalingCoefficient, waveKinematics } from './dispersion';
 import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
@@ -814,6 +814,14 @@ export interface SurfZoneConfig {
    * other spot ignores it; online rooms always run the default.
    */
   canyonAgeJoin?: number;
+  /**
+   * A published breaking rule on Canyon B's bars (`BAR_BREAK`, canyon-bar-break W1; the owner, 2026-12-08: "Yes, test it"
+   * and "Test both"): 'vb', Vincent & Briggs' onset 0.45 and end 0.35; 'kennedy', Kennedy's 0.65; each in place of the
+   * bars' 0.40 (`barOnset`) with its depth easing, the bowl's rules untouched. The `?barBreak=vb|kennedy` dev switch, off
+   * by default. Read only on version B (`canyonBed` 'b'); every other layout and spot ignores it; online rooms always run
+   * the default.
+   */
+  barBreak?: BarBreakRule;
   /**
    * How version C's bank passes its breaking age along its crests (`canyonJoin`, the water-physics advisor's second ruling,
    * 2026-11-04): 'bed', the default, keyed to the bed (rule A on its face, the reef's gate on its top, back and inside); 'zone',
@@ -1962,7 +1970,10 @@ export class SurfZoneSimulation {
       : config.spot === 'pool' && config.poolWaves === 'barrel' ? config.poolAgeJoin ?? (poolFloorOf(config) === 'aframe' ? POOL_BARREL.ageJoin : POOL_STRAIGHT.ageJoin) : 0;
     // Its beach breaks earlier than its reef (`canyonOnset`, canyon-beach-break): the onset over the bed, at each cell's
     // centre, levelled like the bed across the open edges' bands (the transect OPEN_EDGE_RAMP m in).
-    const shape = canyonShape(config.canyonBed);
+    // Canyon B's bars on a published rule (`barBreak`, canyon-bar-break W1): their onset, and with Vincent & Briggs their
+    // end, in place of the bars' own; on every other layout and spot, and off, the layout as it is.
+    const barRule = config.spot === 'canyon' && config.canyonBed === 'b' && config.barBreak ? BAR_BREAK[config.barBreak] : undefined;
+    const shape = barRule ? { ...canyonShape(config.canyonBed), barOnset: barRule.onset } : canyonShape(config.canyonBed);
     const inside = alongShore / 2 - OPEN_EDGE_RAMP;
     // The Point's eases from 0.45 √(g h) in water 3 m deep or less to its 0.65 by 4.5 m (`pointOnset`, point-onset), over
     // the still water at the session's tide, levelled across the open edges' bands as the Canyon's; `?onset=old`
@@ -1977,7 +1988,12 @@ export class SurfZoneSimulation {
     const joinRule = config.canyonJoin === 'zone' ? 'zone' as const : 'bed' as const;
     const joinAt = config.spot === 'canyon' && config.canyonAgeJoin === undefined && shape.beach && shape.barJoin !== diagonalJoin
       ? (x: number, z: number) => canyonJoin(Math.min(inside, Math.max(-inside, x)), z, diagonalJoin, shape, joinRule) : undefined;
-    const kennedy = { onset, ...(diagonalJoin > 0 ? { diagonalJoin } : {}), ...(onsetAt ? { onsetAt } : {}), ...(joinAt ? { joinAt } : {}) };
+    const barEnd = barRule?.end;
+    const endAt = barEnd !== undefined && config.breakingOnset === undefined && shape.beach
+      ? (x: number, z: number) => canyonEnd(Math.min(inside, Math.max(-inside, x)), z, KENNEDY_END, barEnd, shape) : undefined;
+    const kennedy = {
+      onset, ...(diagonalJoin > 0 ? { diagonalJoin } : {}), ...(onsetAt ? { onsetAt } : {}), ...(joinAt ? { joinAt } : {}), ...(endAt ? { endAt } : {}),
+    };
     this.solver = solverStage(config.spot, config.stage) === 2
       ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy })
       : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide });

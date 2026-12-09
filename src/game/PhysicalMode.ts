@@ -35,7 +35,7 @@ import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { createSpot, smoothstep, type SpotName } from '../wave/Bathymetry';
+import { createSpot, smoothstep, type BarBreakRule, type SpotName } from '../wave/Bathymetry';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
@@ -494,6 +494,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonTubeSwitch() : {}),
     // `?canyonAgeJoin=<J>`: the Canyon's breaking-age join (0: rule A, as before canyon-wave-r2), for A/Bs.
     ...(settings.spot === 'canyon' ? canyonAgeJoinSwitch() : {}),
+    // `?barBreak=vb|kennedy`: Canyon B's bars on a published breaking rule (canyon-bar-break W1), read on version B alone.
+    ...(settings.spot === 'canyon' ? barBreakSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? poolAgeJoinSwitch() : {}),
     // `?poolBarrel=aframe`: the Wave Pool's Barrel on step 1's A-frame (pool-barrel, merged 2026-11-01), for A/Bs.
@@ -711,6 +713,16 @@ export function startOutSwitch(search?: string): { startOut?: number } {
  */
 export function canyonTubeSwitch(search?: string): { sweptBarrel?: true } {
   return devParam('canyonTube', search)?.trim().toLowerCase() === 'on' ? { sweptBarrel: true } : {};
+}
+
+/**
+ * The `?barBreak=vb|kennedy` dev switch (`SurfZoneConfig.barBreak`, canyon-bar-break W1; the owner, 2026-12-08: "Yes, test
+ * it" and "Test both"): Canyon B's bars on Vincent & Briggs' pair (onset 0.45, end 0.35) or Kennedy's 0.65, in place of
+ * their 0.40. Off by default; read on version B alone (`?canyonWaves=true` or `?canyonBed=b`); anything else, nothing.
+ */
+export function barBreakSwitch(search?: string): { barBreak?: BarBreakRule } {
+  const rule = devParam('barBreak', search)?.trim().toLowerCase();
+  return rule === 'vb' || rule === 'kennedy' ? { barBreak: rule } : {};
 }
 
 /**

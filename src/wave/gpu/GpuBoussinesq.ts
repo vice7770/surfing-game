@@ -181,6 +181,7 @@ export function writeParams(
   floats[22] = breaking?.diagonalJoin ?? 0;
   words[23] = breaking?.onsetFactor ? 1 : 0;
   words[24] = breaking?.joinField ? 1 : 0;
+  words[25] = breaking?.endField ? 1 : 0;
 }
 
 /**
@@ -630,6 +631,11 @@ export class GpuBoussinesq {
     if (joinField) {
       field.set(joinField);
       this.write(this.fields, FIELD.JOIN * n * 4, field);
+    }
+    const endField = layout.breaking?.endField;
+    if (endField) {
+      field.set(endField);
+      this.write(this.fields, FIELD.END * n * 4, field);
     }
     this.write(this.grid, 0, packGrid(solver, layout));
     this.writeFeed();

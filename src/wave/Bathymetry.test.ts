@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
+import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
 import { seededRandom } from './random';
 import { PEEL_SKILL_MINIMUM, breakerDepthFor } from './Breaking';
 import { ledgePeel } from './ledgePeel';
@@ -564,6 +564,24 @@ describe('surf spot bathymetry', () => {
     expect(canyonArmAt(bowlX(B.bowlFrom - 1), B)).toBe(false);
     expect(canyonPeelAt(x, crestZ - 20, B)).toBe(true);
     expect(canyonPeelAt(x, crestZ + B.peelReach + 1, B)).toBe(false);
+  });
+
+  // canyon-bar-break W1 (2026-12-08, the `?barBreak` dev switch): the published pairs, and Vincent & Briggs' end blended over
+  // the bed exactly as the bars' onset is: the bars' where shallow, the spot's 0.15 by `onsetDeep` and over the bowl.
+  it('blends a published end on version B\'s bars as their onset blends, and leaves the bowl and deep water at the spot\'s', () => {
+    expect(BAR_BREAK).toEqual({ vb: { onset: 0.45, end: 0.35 }, kennedy: { onset: 0.65 } });
+    const [up] = canyonBars(B);
+    expect(canyonEnd(up.x, -60, 0.15, 0.35, B)).toBe(0.35);
+    expect(canyonEnd(up.x, -300, 0.15, 0.35, B)).toBe(0.15);
+    expect(canyonEnd(up.x, -60, 0.15, 0.15, B)).toBe(0.15);
+    for (let x = up.x + B.bowlFrom; x <= canyonReefSpan(B).to + B.onsetPin; x += 2) for (let z = -330; z < 0; z += 10) expect(canyonEnd(x, z, 0.15, 0.35, B)).toBe(0.15);
+    // The same share of the bars' value at every point: (end − 0.15) / 0.20 = (onset − 0.65) / (barOnset − 0.65).
+    for (let x = -200; x <= 200; x += 3) {
+      for (let z = -440; z < 0; z += 7) {
+        const share = (canyonOnset(x, z, 0.65, B) - 0.65) / (B.barOnset - 0.65);
+        expect(canyonEnd(x, z, 0.15, 0.35, B)).toBeCloseTo(0.15 + 0.2 * share, 12);
+      }
+    }
   });
 
   it('breaks version B\'s bowl by the reef\'s rules from where it ramps in, the arm by the beach\'s, blended on the arm\'s side', () => {

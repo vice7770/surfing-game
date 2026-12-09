@@ -426,7 +426,8 @@ describe('GpuBoussinesq host', () => {
     writeParams(varied, variedLayout, undefined, 0.02, 0.04, bytes);
     expect(words[23]).toBe(1);
     expect(source).toContain(`let onset = select(P.onset, P.onset * at(${FIELD.ONSET}u, i), P.onsetField != 0u);`);
-    expect(source).toContain('let threshold = sqrt(g * still) * (onset + (P.endShare - onset) * ramp);');
+    expect(source).toContain(`let endShare = select(P.endShare, at(${FIELD.END}u, i), P.endField != 0u);`);
+    expect(source).toContain('let threshold = sqrt(g * still) * (onset + (endShare - onset) * ramp);');
     // The join along the bed (canyon-beach-break, `KennedyOptions.joinAt`): word 24, and the cell's own join.
     expect(words[24]).toBe(0);
     const gated = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 8, 8), xBoundary: 'open' }, () => 3, {
@@ -444,6 +445,18 @@ describe('GpuBoussinesq host', () => {
     const keyedField = keyed.deviceLayout().breaking!.joinField!;
     expect(Array.from({ length: 8 }, (_, iz) => keyedField[iz * 8 + 3])).toEqual([0, 0, 0, 0, 0.5, 0.5, 0.5, 0.5]);
     expect(keyedField).toBe((keyed as unknown as { joinField: Float64Array }).joinField);
+    // The end over the bed (canyon-bar-break W1, `KennedyOptions.endAt`): word 25, off unless the solver has a field, and then
+    // the cell's own end in place of P.endShare.
+    expect(words[25]).toBe(0);
+    expect(gatedLayout.breaking?.endField).toBeUndefined();
+    const ended = new BoussinesqSolver({ nx: 8, xMin: 0, dx: 1, zEdges: uniformEdges(0, 8, 8), xBoundary: 'open' }, () => 3, {
+      breaking: { onset: 0.65, endAt: (x) => (x < 4 ? 0.15 : 0.35) },
+    });
+    const endedLayout = ended.deviceLayout();
+    expect(Array.from(endedLayout.breaking!.endField!.subarray(0, 8))).toEqual([0.15, 0.15, 0.15, 0.15, 0.35, 0.35, 0.35, 0.35]);
+    expect(endedLayout.breaking!.end).toBe(0.15);
+    writeParams(ended, endedLayout, undefined, 0.02, 0.04, bytes);
+    expect([words[23], words[24], words[25]]).toEqual([0, 0, 1]);
   });
 
   it('reads back the surface rise rate, which a lip needs to find its crest\'s motion', () => {

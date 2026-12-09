@@ -86,6 +86,12 @@ export interface KennedyOptions {
    * place of `diagonalJoin` there, taken at each cell's centre as `onsetAt`. Absent: `diagonalJoin` everywhere.
    */
   joinAt?: (x: number, z: number) => number;
+  /**
+   * The end where it varies over the bed (Canyon B's bars on Vincent & Briggs' pair, canyon-bar-break W1, `?barBreak=vb`):
+   * its fraction of √(g h) at (x, z), in place of `end` there, taken at each cell's centre as `onsetAt`. Absent: `end`
+   * everywhere, read exactly as before.
+   */
+  endAt?: (x: number, z: number) => number;
 }
 
 export interface BoussinesqOptions extends SolverOptions {
@@ -110,6 +116,8 @@ export interface BoussinesqDeviceLayout {
     onsetFactor?: Float64Array;
     /** Each cell's diagonal join (`KennedyOptions.joinAt`); absent, `diagonalJoin` everywhere. */
     joinField?: Float64Array;
+    /** Each cell's end (`KennedyOptions.endAt`), as a fraction of √(g h); absent, `end` everywhere. */
+    endField?: Float64Array;
   };
   /** Still depth and its slopes along x and z. */
   still: Float64Array;
@@ -123,6 +131,9 @@ export interface BoussinesqDeviceLayout {
   version: number;
   zones: readonly RelaxationZone[];
 }
+
+/** Kennedy et al.'s (2000) end threshold, as a fraction of √(g h): the solver's default `KennedyOptions.end`. */
+export const KENNEDY_END = 0.15;
 
 /** Thinner water does not break, m. */
 const BREAKING_DEPTH = 0.05;
@@ -167,7 +178,7 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   readonly viscosity: Float64Array;
   /** Multiplies the breaking onset; the local wind shifts it (plan Q23). */
   onsetScale = 1;
-  private readonly kennedy?: Required<Omit<KennedyOptions, 'onsetAt' | 'joinAt'>> & Pick<KennedyOptions, 'onsetAt' | 'joinAt'>;
+  private readonly kennedy?: Required<Omit<KennedyOptions, 'onsetAt' | 'joinAt' | 'endAt'>> & Pick<KennedyOptions, 'onsetAt' | 'joinAt' | 'endAt'>;
 
   /** Whether waves break inside the step (Kennedy eddy viscosity). */
   get breaks(): boolean {
@@ -184,6 +195,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   private readonly onsetFactor?: Float64Array;
   /** Each cell's diagonal join where it varies along the bed (`KennedyOptions.joinAt`). */
   private readonly joinField?: Float64Array;
+  /** Each cell's end where it varies over the bed (`KennedyOptions.endAt`). */
+  private readonly endField?: Float64Array;
   private layoutVersion = 0;
   /** Column solves, all columns at once row by row: the eliminated upper band and right side. */
   private readonly columnUpper: Float64Array;
@@ -238,11 +251,12 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   constructor(grid: SolverGrid, depthAt: DepthFunction, options: BoussinesqOptions = {}) {
     super(grid, depthAt, options);
     this.dispersive = options.dispersion ?? true;
-    if (options.breaking) this.kennedy = { end: 0.15, transition: 5, delta: 1.2, diagonalJoin: 0, ...options.breaking };
+    if (options.breaking) this.kennedy = { end: KENNEDY_END, transition: 5, delta: 1.2, diagonalJoin: 0, ...options.breaking };
     const size = this.nx * this.nz;
     const make = () => new Float64Array(size);
     if (options.breaking && options.breaking.onsetAt) this.onsetFactor = make();
     if (options.breaking && options.breaking.joinAt) this.joinField = make();
+    if (options.breaking && options.breaking.endAt) this.endField = make();
     this.breakingStrength = make(); this.breakingAge = make(); this.riseRate = make(); this.viscosity = make();
     this.nextStrength = make(); this.nextAge = make(); this.viscousX = make(); this.viscousZ = make();
     this.columnUpper = make(); this.columnRight = make();
@@ -441,7 +455,7 @@ export class BoussinesqSolver extends ShallowWaterSolver {
       breaking: kennedy && {
         onset: kennedy.onset * this.onsetScale, end: kennedy.end, transition: kennedy.transition, mixing: kennedy.delta * kennedy.delta,
         diagonalJoin: kennedy.diagonalJoin, ...(this.onsetFactor ? { onsetFactor: this.onsetFactor } : {}),
-        ...(this.joinField ? { joinField: this.joinField } : {}),
+        ...(this.joinField ? { joinField: this.joinField } : {}), ...(this.endField ? { endField: this.endField } : {}),
       },
       still: this.still,
       slopeX: this.dX,
@@ -493,6 +507,7 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     const join = kennedy.diagonalJoin;
     const factor = this.onsetFactor;
     const joins = this.joinField;
+    const ends = this.endField;
     // The front faces' slopes, from the half-step surface the dispersive terms use (the device's HALF field): a breaking
     // event's age comes only from behind its face (`inheritedAge`).
     const { halfEta, f1: slopeX, f2: slopeZ } = this;
@@ -518,7 +533,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
         const inherited = inheritedAge(i, ix, iz, nx, nz, slopeX[i], slopeZ[i], strength, age, diagonals);
         const ramp = Math.min(1, inherited / (kennedy.transition * Math.sqrt(still / g)));
         const onsetHere = factor ? onset * factor[i] : onset;
-        const threshold = Math.sqrt(g * still) * (onsetHere + (kennedy.end - onsetHere) * ramp);
+        const endHere = ends ? ends[i] : kennedy.end;
+        const threshold = Math.sqrt(g * still) * (onsetHere + (endHere - onsetHere) * ramp);
         const breaking = Math.min(1, Math.max(0, rise / threshold - 1));
         nextStrength[i] = breaking;
         nextAge[i] = breaking > 0 ? inherited + dt : 0;
@@ -611,6 +627,13 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     if (joinField && joinAt) {
       const { nx, nz, xCenters, zCenters } = this;
       for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) joinField[iz * nx + ix] = joinAt(xCenters[ix], zCenters[iz]);
+    }
+    // …and its end (`KennedyOptions.endAt`), likewise.
+    const endField = this.endField;
+    const endAt = this.kennedy?.endAt;
+    if (endField && endAt) {
+      const { nx, nz, xCenters, zCenters } = this;
+      for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) endField[iz * nx + ix] = endAt(xCenters[ix], zCenters[iz]);
     }
     const factor = this.onsetFactor;
     const onsetAt = this.kennedy?.onsetAt;
