@@ -47,9 +47,21 @@
       today's water are suspect, and so is any turn design judged by them.
     - 3.9k makes the right water ridable from the catch. Its part 3 measures the turn benches again there.
     - It starts when the follow-up hands back, at about 10:00 UTC.
-    - The turn's entry comes after it. Its design is being prepared read-only now.
+    - The turn's entry comes after it. The read-only design study came in at 08:23 UTC, and by 08:30 I had checked it
+      on the rows with my own readers:
+      - in the first half second nothing in the body is at a limit; the heading waits for the board's rail step (about
+        60 N·m of the rider's roll moment, first passed at a median of 0.64 s after the stick in Compress and 0.63 s
+        tall; A2 at 0.49 s);
+      - A2 (`&entryPace=pace-compress`) gains about 1.5° by +0.5 s (33 of 34 pairs), so "the first half second gains
+        nothing" was too strong for it. Its extra falls come in the held turn (7 against 2 at tS 1.5–2.0, by the
+        report's labels);
+      - the plan: 3.9k's part 3 runs A0, A1, A2 and A1+A2 on five benches on the right water; then E1, a throw of the
+        hips at the onset (`&hipLead=compress`), whose first control is that the board rolls in;
+      - two questions for him went through the orchestration session at 08:25: how far he pushes the stick, and
+        whether the surfer may bend at the hips in a carve.
     - If he asks for the turn work first, his word decides.
-  - **Living docs:** How the Surfer Moves version 61; this pickup.
+  - **Living docs:** How the Surfer Moves version 62 (the first-half-second line corrected; the step and the low body's
+    shortfall measured again on `vb`); the work order's §2 (3.8c's citation) and §7 (the order change); this pickup.
 - **Status, 2026-12-09, about 07:00 UTC (wave track): G4 is checked and accepted behind its switch. The night's
   graphics rounds pause for Vicente's eye.**
   - **G4** (`claude/water-look`, built at `7d5f9d5f`, the coordinator's check at `7403e29b`), `?causticSun=on`:

@@ -72,8 +72,9 @@ The HUD shows the speed over the ground.
 
 - **Compress turns about half as far as standing tall** in the first second (above) [M]. The reasons (3.8c) [M]:
   - the low body leans as far in angle, or further, but it sits lower, so before tS 1.75 its weight goes 0.7–2.7 cm
-    less far in. Its moment stays 6–20 N·m short of the board's step, its rail 11–14° short, and its turn 13° short by
-    tS 2.5;
+    less far in. Its moment stays 6–16 N·m short of tall's, so it reaches the board's step later, its rail is 11–14°
+    short, and its turn 13° short by tS 2.5 (corrected 2026-12-09: 3.8c measured Compress 6.4–15.5 N·m short of tall,
+    not of the step, and the 20 was Crouch's; on `vb`, 3.9j's rows give 4–16);
   - standing tall drops 0.27 m into the turn. The catch puts 70–110 N more on its feet while its weight is inside, and
     its board goes over the step;
   - the ankle holds a low body square to its board. Its spring is 2.07 times the body's toppling stiffness in Compress,
@@ -276,6 +277,9 @@ passes is run again on the held-out seeds 4–5.
 The measurements pick the next round. Check §10 before each one.
 
 - **The first half second still gains nothing:** the next round designs the body's move into the turn.
+  - *3.9j (2026-12-09): A0, A1 and the X arms gain nothing there; A2 gains about 1.5° at +0.5 s (33 of 34 pairs), so
+    the trigger holds. The read-only design study recommends E1, a throw of the hips at the onset
+    (`&hipLead=compress`), after a part 0 on the right water (below).*
   - Real surfers move first: in the video reads an arm leads the rail by 0.04–0.3 s in 16 of 28 turns, and the gaze
     leads (as the 3.6z brief cites them).
   - Rule 10 lets a plan shape the lean and the twist.
@@ -292,6 +296,11 @@ The measurements pick the next round. Check §10 before each one.
 - **One physics for paddling and riding** (his 01:16 question, and "being in the ocean" from his 01:25 list): round
   3.9k, §11. It comes after the turn round and the turn fixes. It moves up to right after parts A and B if C1 holds his
   speed only on today's water.
+  - **Amended 2026-12-09, 08:03 UTC (the coordinator, on the orchestration session's advice): 3.9k runs next, before
+    the turn's entry.** C1 found that on today's water the held line reaches the wave's foot within about 2 s, while
+    on the right water it stays higher on the face and holds two to three times as often. So speed and line verdicts
+    on today's water are suspect, and so is any turn design judged by them. 3.9k's part 3 also runs the turn entry's
+    part 0: A0, A1, A2 and A1+A2 on b1, b2, rb1, rb2 and his way, on the right water.
 - **Medium** (rule 15) comes after Big passes.
 - **Each round is logged** in the pickup for his morning note:
   - what changed, and its switch;
@@ -431,7 +440,7 @@ numbers are on the ride build `claude/wave-ride` `90ce1544`.*
   - the board floating with nobody on it.
   - No change before these are measured.
 - **When:** after the turn round and the turn fixes of his step 4. It moves up to right after parts A and B if C1 shows
-  his speed holds only on today's water (§4).
+  his speed holds only on today's water (§4). *Amended 2026-12-09: next, before the turn's entry (§7).*
 - **The limits** are §8's and §9's: switches off by default; the stability report; agility and stability both; no merges,
   defaults or baseline moves; one builder at a time; no game process until W1b's runs end; the 99 % stop. Each part is
   logged for his morning note.
