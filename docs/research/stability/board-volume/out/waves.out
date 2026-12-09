@@ -1,0 +1,10 @@
+== K0
+b1: 42 waves; window T 26 K 12; stand T 19 K 3; matched 17; K window opens later by 0.40 s (median; q25-q75 0.33 to 0.42; 9 of 17 open on K)
+== V32
+b1: 42 waves; window T 26 K 15; stand T 19 K 4; matched 15; K window opens later by 0.28 s (median; q25-q75 0.27 to 0.33; 9 of 15 open on K)
+== W32
+b1: 42 waves; window T 26 K 14; stand T 19 K 2; matched 17; K window opens later by 0.42 s (median; q25-q75 0.36 to 0.45; 11 of 17 open on K)
+== V30
+b1: 42 waves; window T 26 K 15; stand T 19 K 3; matched 16; K window opens later by 0.31 s (median; q25-q75 0.21 to 0.36; 10 of 16 open on K)
+== W30
+b1: 42 waves; window T 26 K 14; stand T 19 K 2; matched 17; K window opens later by 0.40 s (median; q25-q75 0.36 to 0.45; 11 of 17 open on K)

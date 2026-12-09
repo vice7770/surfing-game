@@ -1,0 +1,4 @@
+# 3.9m P (BRIEF §5 step 5 item 3): V32 (4 K stands against W32's 2) with proneShift 0.0417 m, the static place keeping today's resting nose. Started after the last T job of jobs-dosed.txt.
+P|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+P|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+P|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417

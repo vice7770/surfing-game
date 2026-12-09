@@ -1,0 +1,4 @@
+15:52:24 start s1 big variants='b1/A0=@1,5' env='KNOBS=' pid 81670 (mine 1, machine 1)
+15:52:28 start s1 big variants='rb1/A0=@1,5' env='KNOBS=' pid 81674 (mine 2, machine 2)
+15:52:31 start s1 big variants='b1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 81684 (mine 3, machine 3)
+15:52:34 start s1 big variants='rb1/A0=@1,5' env='KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417' pid 81694 (mine 4, machine 4)

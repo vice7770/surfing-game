@@ -1,0 +1,56 @@
+# 3.9m statics: still water, the flat section, the game's parts and wet law. Weight 741 N (rider 73 kg, board 2.54 kg on every arm).
+today's resting nose: +2.34 cm
+
+| board | width cm, thickness cm, volume L | today's place: pitch, nose, tail | board / body support N | the board's support: its centre along the board from the tail, m | the place keeping today's nose: proneShift cm, pitch, nose, tail | board / body there N |
+| --- | --- | --- | --- | --- | --- | --- |
+| today 25.75 L | 46.4, 6.28, 25.75 | +6.36°, +2.3, -26.3 | 256 / 485 | 0.825 | 0.00, +6.36°, +2.3, -26.3 | 256 / 485 |
+| V28 | 46.4, 6.83, 28.00 | +7.98°, +5.9, -27.7 | 275 / 466 | 0.814 | 1.72, +6.14°, +2.3, -25.6 | 279 / 462 |
+| V30 | 46.4, 7.32, 30.00 | +8.46°, +7.2, -27.9 | 291 / 450 | 0.804 | 3.03, +5.97°, +2.3, -25.1 | 299 / 442 |
+| V32 | 46.4, 7.81, 32.00 | +8.75°, +8.0, -28.0 | 306 / 435 | 0.795 | 4.17, +5.81°, +2.3, -24.6 | 318 / 423 |
+| W28 | 48.4, 6.55, 28.00 | +7.88°, +6.0, -27.3 | 275 / 466 | 0.813 | 1.75, +6.00°, +2.3, -25.2 | 279 / 462 |
+| W30 | 50.1, 6.78, 30.00 | +8.20°, +7.2, -27.1 | 291 / 450 | 0.804 | 3.07, +5.69°, +2.3, -24.2 | 299 / 442 |
+| W32 | 51.7, 7.01, 32.00 | +8.39°, +8.1, -26.7 | 306 / 435 | 0.794 | 4.23, +5.38°, +2.3, -23.3 | 318 / 423 |
+
+## The weight split at rest, today's place (N): each part group's own buoyancy against the weight it carries; the board's against its own 25 N
+
+### the game's masses (pelvis 27.4 %, torso 31.5 %, head 6.8 %, arms 2 × 6.8 %, legs 2 × 10.3 %), today's place
+
+| board | pitch, nose, tail | board: buoyancy / weight | pelvis: buoyancy / weight | torso: buoyancy / weight | head: buoyancy / weight | arms: buoyancy / weight | legs: buoyancy / weight | body: buoyancy / weight | the board carries of the body |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today 25.75 L | +6.36°, +2.3, -26.3 | 256 / 25 | 155 / 196 | 85 / 226 | 0 / 49 | 86 / 98 | 159 / 147 | 485 / 716 | 232 |
+| V28 | +7.98°, +5.9, -27.7 | 275 / 25 | 154 / 196 | 71 / 226 | 0 / 49 | 82 / 98 | 159 / 147 | 466 / 716 | 250 |
+| V30 | +8.46°, +7.2, -27.9 | 291 / 25 | 150 / 196 | 63 / 226 | 0 / 49 | 79 / 98 | 159 / 147 | 450 / 716 | 266 |
+| V32 | +8.75°, +8.0, -28.0 | 306 / 25 | 146 / 196 | 55 / 226 | 0 / 49 | 75 / 98 | 159 / 147 | 435 / 716 | 281 |
+| W28 | +7.88°, +6.0, -27.3 | 275 / 25 | 154 / 196 | 71 / 226 | 0 / 49 | 82 / 98 | 159 / 147 | 466 / 716 | 250 |
+| W30 | +8.20°, +7.2, -27.1 | 291 / 25 | 149 / 196 | 63 / 226 | 0 / 49 | 79 / 98 | 159 / 147 | 450 / 716 | 266 |
+| W32 | +8.39°, +8.1, -26.7 | 306 / 25 | 144 / 196 | 56 / 226 | 0 / 49 | 75 / 98 | 159 / 147 | 435 / 716 | 281 |
+
+### the game's masses, at the place keeping today's nose
+
+| board | pitch, nose, tail | board: buoyancy / weight | pelvis: buoyancy / weight | torso: buoyancy / weight | head: buoyancy / weight | arms: buoyancy / weight | legs: buoyancy / weight | body: buoyancy / weight | the board carries of the body |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today 25.75 L | +6.36°, +2.3, -26.3 | 256 / 25 | 155 / 196 | 85 / 226 | 0 / 49 | 86 / 98 | 159 / 147 | 485 / 716 | 232 |
+| V28 | +6.14°, +2.3, -25.6 | 279 / 25 | 147 / 196 | 74 / 226 | 0 / 49 | 83 / 98 | 159 / 147 | 462 / 716 | 254 |
+| V30 | +5.97°, +2.3, -25.1 | 299 / 25 | 139 / 196 | 65 / 226 | 0 / 49 | 80 / 98 | 159 / 147 | 442 / 716 | 274 |
+| V32 | +5.81°, +2.3, -24.6 | 318 / 25 | 131 / 196 | 57 / 226 | 0 / 49 | 76 / 98 | 159 / 147 | 423 / 716 | 293 |
+| W28 | +6.00°, +2.3, -25.2 | 279 / 25 | 146 / 196 | 74 / 226 | 0 / 49 | 83 / 98 | 159 / 147 | 462 / 716 | 254 |
+| W30 | +5.69°, +2.3, -24.2 | 299 / 25 | 138 / 196 | 66 / 226 | 0 / 49 | 80 / 98 | 159 / 147 | 442 / 716 | 274 |
+| W32 | +5.38°, +2.3, -23.3 | 318 / 25 | 129 / 196 | 58 / 226 | 0 / 49 | 76 / 98 | 159 / 147 | 423 / 716 | 293 |
+
+### Q4 what-if: Dempster's masses (pelvis 23.1 %, torso 26.6 %, head 8.1 %, arms 2 × 5.0 %, legs 2 × 16.1 %), today's place; volume ∝ mass at 950 kg/m³
+
+| board | pitch, nose, tail | board: buoyancy / weight | pelvis: buoyancy / weight | torso: buoyancy / weight | head: buoyancy / weight | arms: buoyancy / weight | legs: buoyancy / weight | body: buoyancy / weight | the board carries of the body |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today 25.75 L | +2.15°, -4.1, -19.7 | 259 / 25 | 110 / 166 | 63 / 190 | 0 / 58 | 65 / 72 | 244 / 231 | 482 / 716 | 234 |
+| V32 | +5.97°, +5.3, -22.2 | 313 / 25 | 99 / 166 | 29 / 190 | 0 / 58 | 51 / 72 | 249 / 231 | 428 / 716 | 288 |
+| W32 | +5.67°, +5.5, -21.0 | 313 / 25 | 98 / 166 | 30 / 190 | 0 / 58 | 51 / 72 | 249 / 231 | 428 / 716 | 288 |
+
+## The level board, nose bottom at +2.5 cm, today's place: board / body support and shortfall (N)
+
+- today 25.75 L: board 254, body 110, short by 378
+- V28: board 276, body 97, short by 369
+- V30: board 295, body 86, short by 360
+- V32: board 313, body 76, short by 352
+- W28: board 276, body 103, short by 362
+- W30: board 295, body 98, short by 348
+- W32: board 315, body 93, short by 333

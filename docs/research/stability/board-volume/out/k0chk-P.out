@@ -1,0 +1,4 @@
+matched waves: 10
+hull moment before: T -74.2 / K -3.3 N.m (medians of per-wave medians; n 10/10)
+hull moment window: T -147.9 / K -0.7 N.m (medians of per-wave medians; n 10/10)
+face slope under the middle over T's window (deg): T 15.6 / K 15.5; T range 12.2-17.5

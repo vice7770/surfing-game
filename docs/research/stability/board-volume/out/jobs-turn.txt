@@ -1,0 +1,13 @@
+# 3.9m standing cost, the turn check (BRIEF §5 step 7): 3.9j's benches b1 and rb1, seeds 1-3, today's water (vb, no flowW), P (V32 with proneShift 0.0417) against the knobs off. 3.9j's bundle (turn-ride.mjs) and defaults; R39J=<scratch>/39m.
+turn-off|b1/A0=@1,5|1|big||||KNOBS=
+turn-off|rb1/A0=@1,5|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||KNOBS=
+turn-P|b1/A0=@1,5|1|big||||KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+turn-P|rb1/A0=@1,5|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+turn-off|b1/A0=@1,5|2|big||||KNOBS=
+turn-off|rb1/A0=@1,5|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||KNOBS=
+turn-P|b1/A0=@1,5|2|big||||KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+turn-P|rb1/A0=@1,5|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+turn-off|b1/A0=@1,5|3|big||||KNOBS=
+turn-off|rb1/A0=@1,5|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||KNOBS=
+turn-P|b1/A0=@1,5|3|big||||KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417
+turn-P|rb1/A0=@1,5|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||KNOBS=boardVolume=32,boardSplit=0,proneShift=0.0417

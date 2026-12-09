@@ -1,0 +1,129 @@
+stability quick: 27 processes, 4 at once, build &cueLater=on&plantFloor=6&legTwist=braced, into <scratch>/39m/rep-quick-P
+  tw-catch:none:left: done in 112 s
+  tw-catch:none:right: done in 114 s
+  tw-catch:none:straight: done in 117 s
+  tw-catch:crouch:straight: done in 119 s
+  tw-catch:crouch:left: done in 99 s
+  tw-catch:crouch:right: done in 99 s
+  tw-catch:compress:left: done in 99 s
+  tw-catch:compress:straight: done in 107 s
+  tw-catch:compress:right: done in 100 s
+  tw-catch:snap:straight: done in 99 s
+  tw-catch:snap:left: done in 97 s
+  tw-catch:snap:right: done in 97 s
+  tw-ride:none:straight: done in 76 s
+  tw-ride:none:left: done in 86 s
+  tw-catch:hisway: done in 103 s
+  tw-catch:twin: done in 113 s
+  tw-ride:none:right: done in 83 s
+  tw-ride:crouch:straight: done in 72 s
+  tw-ride:crouch:left: done in 74 s
+  tw-ride:crouch:right: done in 75 s
+  tw-ride:compress:straight: done in 76 s
+  tw-ride:compress:left: done in 84 s
+  tw-ride:snap:straight: done in 73 s
+  tw-ride:compress:right: done in 87 s
+  tw-ride:snap:left: done in 70 s
+  tw-ride:snap:right: done in 70 s
+  tw-ride:hisway: done in 71 s
+{"id":"tw-catch:none:straight","group":"tw-catch","script":"none:straight","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":4.4333,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":4.2833,"lowest":0,"red":0.2,"warning":0.2,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":4.4333,"cut":false}
+{"id":"tw-catch:none:left","group":"tw-catch","script":"none:left","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.4333,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":3.35,"lowest":0,"red":0.483,"warning":0.2,"recovery":0.133,"recoveryFell":false,"recoveryCensored":null,"course05":-1.42,"course10":32.82,"course05World":-1.42,"course10World":32.82,"yawPeak":153.27,"yawPeakWorld":153.27,"exposure":3.4333,"cut":false}
+{"id":"tw-catch:none:right","group":"tw-catch","script":"none:right","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.2833,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":3.2167,"lowest":0,"red":0.433,"warning":0.183,"recovery":0.117,"recoveryFell":false,"recoveryCensored":null,"course05":-1.49,"course10":30.9,"course05World":1.49,"course10World":-30.9,"yawPeak":135.58,"yawPeakWorld":-135.58,"exposure":3.2833,"cut":false}
+{"id":"tw-catch:crouch:straight","group":"tw-catch","script":"crouch:straight","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":4.5333,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":4.1333,"lowest":0,"red":0.6,"warning":0.033,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":4.5333,"cut":false}
+{"id":"tw-catch:crouch:left","group":"tw-catch","script":"crouch:left","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.1667,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":2.9667,"lowest":0.057,"red":0.483,"warning":0.133,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":0.57,"course10":9.5,"course05World":0.57,"course10World":9.5,"yawPeak":66.53,"yawPeakWorld":66.53,"exposure":3.1667,"cut":false}
+{"id":"tw-catch:crouch:right","group":"tw-catch","script":"crouch:right","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.1833,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":2.9667,"lowest":0.0514,"red":0.467,"warning":0.133,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":-0.47,"course10":7.97,"course05World":0.47,"course10World":-7.97,"yawPeak":63.28,"yawPeakWorld":-63.28,"exposure":3.1833,"cut":false}
+{"id":"tw-catch:compress:straight","group":"tw-catch","script":"compress:straight","stood":true,"standSea":62.7167,"standVW":5.487,"fell":false,"fellAt":null,"fellWithin3":false,"separation":null,"cause":null,"twinVW":6.479,"frothMin":null,"escapeAt":null,"lowest":0,"red":0.467,"warning":null,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":5,"cut":false}
+{"id":"tw-catch:compress:left","group":"tw-catch","script":"compress:left","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.5333,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":3.4333,"lowest":0.0338,"red":0.117,"warning":0.117,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":-0.45,"course10":10.73,"course05World":-0.45,"course10World":10.73,"yawPeak":40.57,"yawPeakWorld":40.57,"exposure":3.5333,"cut":false}
+{"id":"tw-catch:compress:right","group":"tw-catch","script":"compress:right","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.6833,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":3.5833,"lowest":0.0357,"red":0.117,"warning":0.117,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":-2.42,"course10":10.12,"course05World":2.42,"course10World":-10.12,"yawPeak":50.63,"yawPeakWorld":-50.63,"exposure":3.6833,"cut":false}
+{"id":"tw-catch:snap:straight","group":"tw-catch","script":"snap:straight","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.3833,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":3.35,"lowest":0,"red":0.133,"warning":0.133,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":3.3833,"cut":false}
+{"id":"tw-catch:snap:left","group":"tw-catch","script":"snap:left","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":3.1667,"fellWithin3":false,"separation":"balance","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":3.0833,"lowest":0.0454,"red":0.1,"warning":0.1,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":2.04,"course10":9.36,"course05World":2.04,"course10World":9.36,"yawPeak":72.59,"yawPeakWorld":72.59,"exposure":3.1667,"cut":false}
+{"id":"tw-catch:snap:right","group":"tw-catch","script":"snap:right","stood":true,"standSea":62.7167,"standVW":5.487,"fell":true,"fellAt":2.9667,"fellWithin3":true,"separation":"lost board","cause":"balance","twinVW":6.479,"frothMin":0,"escapeAt":2.6833,"lowest":0,"red":0.433,"warning":0.433,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":0.42,"course10":20.23,"course05World":-0.42,"course10World":-20.23,"yawPeak":124.83,"yawPeakWorld":148.47,"exposure":2.9667,"cut":false}
+{"id":"tw-catch:hisway","group":"tw-catch","script":"hisway","stood":true,"standSea":62.7167,"standVW":5.487,"fell":false,"fellAt":null,"fellWithin3":false,"separation":null,"cause":null,"twinVW":6.479,"frothMin":null,"escapeAt":null,"lowest":0,"red":0.467,"warning":null,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":5,"cut":false}
+{"id":"tw-ride:none:straight","group":"tw-ride","script":"none:straight","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":2.1333,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":2.0667,"lowest":0,"red":0.233,"warning":0.233,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":2.1333,"cut":false}
+{"id":"tw-ride:none:left","group":"tw-ride","script":"none:left","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":4.75,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":4.5167,"lowest":0,"red":0.85,"warning":0.367,"recovery":0.167,"recoveryFell":false,"recoveryCensored":null,"course05":-18.88,"course10":0.83,"course05World":-18.88,"course10World":0.83,"yawPeak":57.78,"yawPeakWorld":-67.38,"exposure":4.75,"cut":false}
+{"id":"tw-ride:none:right","group":"tw-ride","script":"none:right","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":4.5667,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":4.4,"lowest":0,"red":0.483,"warning":0.25,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":10.25,"course10":22.84,"course05World":-10.25,"course10World":-22.84,"yawPeak":97,"yawPeakWorld":-97,"exposure":4.5667,"cut":false}
+{"id":"tw-ride:crouch:straight","group":"tw-ride","script":"crouch:straight","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.3667,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.3167,"lowest":0.0109,"red":0.167,"warning":0.1,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":1.3667,"cut":false}
+{"id":"tw-ride:crouch:left","group":"tw-ride","script":"crouch:left","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.8333,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.7,"lowest":0,"red":0.483,"warning":0.167,"recovery":null,"recoveryFell":true,"recoveryCensored":null,"course05":-53.35,"course10":null,"course05World":-53.35,"course10World":null,"yawPeak":-50.32,"yawPeakWorld":-175.86,"exposure":1.8333,"cut":false}
+{"id":"tw-ride:crouch:right","group":"tw-ride","script":"crouch:right","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.75,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.4167,"lowest":0.0462,"red":0.333,"warning":0.15,"recovery":null,"recoveryFell":true,"recoveryCensored":null,"course05":52.42,"course10":null,"course05World":-52.42,"course10World":null,"yawPeak":273.26,"yawPeakWorld":-273.26,"exposure":1.75,"cut":false}
+{"id":"tw-ride:compress:straight","group":"tw-ride","script":"compress:straight","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.7,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.6833,"lowest":0.0209,"red":0.183,"warning":0.117,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":1.7,"cut":false}
+{"id":"tw-ride:compress:left","group":"tw-ride","script":"compress:left","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":4.6,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":4.2833,"lowest":0.0294,"red":0.483,"warning":0.35,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":-30.02,"course10":-18.4,"course05World":-30.02,"course10World":-18.4,"yawPeak":104.9,"yawPeakWorld":104.9,"exposure":4.6,"cut":false}
+{"id":"tw-ride:compress:right","group":"tw-ride","script":"compress:right","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":4.9833,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":4.95,"lowest":0,"red":0.2,"warning":0.133,"recovery":0,"recoveryFell":false,"recoveryCensored":null,"course05":26.5,"course10":40.48,"course05World":-26.5,"course10World":-40.48,"yawPeak":94.93,"yawPeakWorld":-94.93,"exposure":4.9833,"cut":false}
+{"id":"tw-ride:snap:straight","group":"tw-ride","script":"snap:straight","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.25,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.0833,"lowest":0.0636,"red":0.233,"warning":0.133,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":1.25,"cut":false}
+{"id":"tw-ride:snap:left","group":"tw-ride","script":"snap:left","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.1833,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.05,"lowest":0.1601,"red":0.1,"warning":0,"recovery":null,"recoveryFell":true,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":-29.32,"yawPeakWorld":-67.53,"exposure":1.1833,"cut":false}
+{"id":"tw-ride:snap:right","group":"tw-ride","script":"snap:right","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.1833,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.05,"lowest":0.1601,"red":0.1,"warning":0,"recovery":null,"recoveryFell":true,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":63.13,"yawPeakWorld":-63.13,"exposure":1.1833,"cut":false}
+{"id":"tw-ride:hisway","group":"tw-ride","script":"hisway","stood":true,"standSea":62.5167,"standVW":7.543,"fell":true,"fellAt":1.7,"fellWithin3":null,"separation":"balance","cause":"balance","twinVW":null,"frothMin":0,"escapeAt":1.6833,"lowest":0.0209,"red":0.183,"warning":0.117,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":1.7,"cut":false}
+
+# Stability quick: build `&cueLater=on&plantFloor=6&legTwist=braced`
+
+26 rides from 27 processes, 10.7 min with 4 at once. Times are seconds after the first standing frame; reserve is `balanceReserve` (red below 0.3); vW is the speed through the water, horizontal, m/s.
+
+### The test wave, lying down (`testWave=catch`)
+
+13 rides; 2 lasted 5 s; 11 fell (balance 11, wave 0, whitewater 0), 1 within 3 s.
+
+| ride | stand vW (m/s) | fell at (s) | cause | twin vW +0.7 (m/s) | froth min (W) | lowest reserve | red (s) | warning (s) | recovery (s) | course +0.5 / +1.0 (deg, toward the steer) | peak yaw (deg/s, toward) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tw-catch:none:straight | 5.49 | 4.43 | balance | 6.48 | 0.00 | 0.000 | 0.20 | 0.20 |  |  |  |
+| tw-catch:none:left | 5.49 | 3.43 | balance | 6.48 | 0.00 | 0.000 | 0.48 | 0.20 | 0.13 | -1.4 / 32.8 | 153.3 |
+| tw-catch:none:right | 5.49 | 3.28 | balance | 6.48 | 0.00 | 0.000 | 0.43 | 0.18 | 0.12 | -1.5 / 30.9 | 135.6 |
+| tw-catch:crouch:straight | 5.49 | 4.53 | balance | 6.48 | 0.00 | 0.000 | 0.60 | 0.03 |  |  |  |
+| tw-catch:crouch:left | 5.49 | 3.17 | balance | 6.48 | 0.00 | 0.057 | 0.48 | 0.13 | 0.00 | 0.6 / 9.5 | 66.5 |
+| tw-catch:crouch:right | 5.49 | 3.18 | balance | 6.48 | 0.00 | 0.051 | 0.47 | 0.13 | 0.00 | -0.5 / 8.0 | 63.3 |
+| tw-catch:compress:straight | 5.49 | > 5 |  | 6.48 |  | 0.000 | 0.47 |  |  |  |  |
+| tw-catch:compress:left | 5.49 | 3.53 | balance | 6.48 | 0.00 | 0.034 | 0.12 | 0.12 | 0.00 | -0.5 / 10.7 | 40.6 |
+| tw-catch:compress:right | 5.49 | 3.68 | balance | 6.48 | 0.00 | 0.036 | 0.12 | 0.12 | 0.00 | -2.4 / 10.1 | 50.6 |
+| tw-catch:snap:straight | 5.49 | 3.38 | balance | 6.48 | 0.00 | 0.000 | 0.13 | 0.13 |  |  |  |
+| tw-catch:snap:left | 5.49 | 3.17 | balance | 6.48 | 0.00 | 0.045 | 0.10 | 0.10 | 0.00 | 2.0 / 9.4 | 72.6 |
+| tw-catch:snap:right | 5.49 | 2.97 | balance | 6.48 | 0.00 | 0.000 | 0.43 | 0.43 | 0.00 | 0.4 / 20.2 | 124.8 |
+| tw-catch:hisway | 5.49 | > 5 |  | 6.48 |  | 0.000 | 0.47 |  |  |  |  |
+
+### The test wave, standing (`testWave=ride`)
+
+13 rides; 0 lasted 5 s; 13 fell (balance 13, wave 0, whitewater 0).
+
+| ride | stand vW (m/s) | fell at (s) | cause | twin vW +0.7 (m/s) | froth min (W) | lowest reserve | red (s) | warning (s) | recovery (s) | course +0.5 / +1.0 (deg, toward the steer) | peak yaw (deg/s, toward) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| tw-ride:none:straight | 7.54 | 2.13 | balance | — | 0.00 | 0.000 | 0.23 | 0.23 |  |  |  |
+| tw-ride:none:left | 7.54 | 4.75 | balance | — | 0.00 | 0.000 | 0.85 | 0.37 | 0.17 | -18.9 / 0.8 | 57.8 |
+| tw-ride:none:right | 7.54 | 4.57 | balance | — | 0.00 | 0.000 | 0.48 | 0.25 | 0.00 | 10.3 / 22.8 | 97.0 |
+| tw-ride:crouch:straight | 7.54 | 1.37 | balance | — | 0.00 | 0.011 | 0.17 | 0.10 |  |  |  |
+| tw-ride:crouch:left | 7.54 | 1.83 | balance | — | 0.00 | 0.000 | 0.48 | 0.17 | fell | -53.4 / — | -50.3 |
+| tw-ride:crouch:right | 7.54 | 1.75 | balance | — | 0.00 | 0.046 | 0.33 | 0.15 | fell | 52.4 / — | 273.3 |
+| tw-ride:compress:straight | 7.54 | 1.70 | balance | — | 0.00 | 0.021 | 0.18 | 0.12 |  |  |  |
+| tw-ride:compress:left | 7.54 | 4.60 | balance | — | 0.00 | 0.029 | 0.48 | 0.35 | 0.00 | -30.0 / -18.4 | 104.9 |
+| tw-ride:compress:right | 7.54 | 4.98 | balance | — | 0.00 | 0.000 | 0.20 | 0.13 | 0.00 | 26.5 / 40.5 | 94.9 |
+| tw-ride:snap:straight | 7.54 | 1.25 | balance | — | 0.00 | 0.064 | 0.23 | 0.13 |  |  |  |
+| tw-ride:snap:left | 7.54 | 1.18 | balance | — | 0.00 | 0.160 | 0.10 | 0.00 | fell | — / — | -29.3 |
+| tw-ride:snap:right | 7.54 | 1.18 | balance | — | 0.00 | 0.160 | 0.10 | 0.00 | fell | — / — | 63.1 |
+| tw-ride:hisway | 7.54 | 1.70 | balance | — | 0.00 | 0.021 | 0.18 | 0.12 |  |  |  |
+
+
+## Against the baseline (quick, build `&cueLater=on&plantFloor=6&legTwist=braced`, 2026-12-02T11:18:12.494Z)
+
+| group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- |
+| tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+**Regressions: 11.**
+- FAIL tw-catch:none:left: falls sooner, +3.43 s against +3.82 s (balance)
+- FAIL tw-catch:none:right: falls sooner, +3.28 s against +3.60 s (balance)
+- FAIL tw-catch:crouch:left: falls sooner, +3.17 s against +3.43 s (balance)
+- FAIL tw-catch:compress:right: falls sooner, +3.68 s against +4.28 s (balance)
+- FAIL tw-ride:none:straight: falls sooner, +2.13 s against +2.57 s (balance)
+- FAIL tw-ride:crouch:left: falls sooner, +1.83 s against +3.57 s (balance)
+- FAIL tw-ride:crouch:right: falls sooner, +1.75 s against +2.35 s (balance)
+- FAIL tw-ride:compress:straight: falls sooner, +1.70 s against +2.57 s (balance)
+- FAIL tw-ride:snap:left: falls sooner, +1.18 s against +1.50 s (balance)
+- FAIL tw-ride:snap:right: falls sooner, +1.18 s against +1.47 s (balance)
+- FAIL tw-ride:hisway: falls sooner, +1.70 s against +2.57 s (balance)
+
+**Improvements: 5** (not written into the baseline without `--update-baseline`).
+- tw-ride:none:left: falls later, +4.75 s against +4.03 s
+- tw-ride:none:right: falls later, +4.57 s against +2.42 s
+- tw-ride:compress:left: falls later, +4.60 s against +1.62 s
+- tw-ride:snap:left: lowest reserve 0.160, baseline 0.000
+- tw-ride:snap:right: lowest reserve 0.160, baseline 0.000
+
+Wall time 10.7 min. Exit 1.
+exit 1

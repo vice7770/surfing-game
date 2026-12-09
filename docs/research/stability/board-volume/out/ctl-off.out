@@ -1,0 +1,4 @@
+b1/K/big_s1.jsonl: 4846 rows; runs/ctl-off/b1/K/big_s1.jsonl: 4846 rows; equal 4845 of 4846
+  kinds: built 1, control 1, done 1, q 4817, summary 13, sx 13
+  row 4845 (done): differs in ['seconds']
+DIFFER

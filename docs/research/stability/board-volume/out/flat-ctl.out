@@ -1,0 +1,4 @@
+flat/flat.jsonl: 262 rows; runs/flat/off.jsonl: 262 rows; equal 261 of 262
+  kinds: control 1, done 1, q 260
+  row 0 (control): differs in ['shift']
+DIFFER

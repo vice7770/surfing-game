@@ -1,0 +1,36 @@
+runs/V32/b1/T: 42 waves; windows 26; stands 14; speed through the water at the stand km/h: median 20.3, range 14.4-27.5, 5 of 14 in 15-19
+   s1 w 5: 21.7 km/h
+   s1 w 6: 18.1 km/h
+   s1 w 8: 15.3 km/h
+   s1 w11: 21.7 km/h
+   s1 w13: 15.0 km/h
+   s2 w 6: 20.3 km/h
+   s2 w 9: 14.4 km/h
+   s2 w10: 20.2 km/h
+   s2 w15: 22.2 km/h
+   s3 w 3: 22.5 km/h
+   s3 w 6: 16.1 km/h
+   s3 w 7: 16.2 km/h
+   s3 w 9: 22.1 km/h
+   s3 w10: 27.5 km/h
+<scratch>/39k/runs/b1/T: 42 waves; windows 26; stands 19; speed through the water at the stand km/h: median 21.0, range 12.0-27.6, 3 of 19 in 15-19
+   s1 w 5: 21.5 km/h
+   s1 w 6: 18.2 km/h
+   s1 w 8: 14.6 km/h
+   s1 w 9: 23.6 km/h
+   s1 w11: 22.7 km/h
+   s1 w13: 14.2 km/h
+   s2 w 5: 24.3 km/h
+   s2 w 6: 21.0 km/h
+   s2 w 9: 12.0 km/h
+   s2 w10: 20.6 km/h
+   s2 w12: 27.6 km/h
+   s2 w15: 21.9 km/h
+   s2 w16: 26.7 km/h
+   s3 w 3: 20.4 km/h
+   s3 w 6: 16.1 km/h
+   s3 w 7: 16.0 km/h
+   s3 w 9: 21.7 km/h
+   s3 w10: 27.1 km/h
+   s3 w13: 20.6 km/h
+paired runs/V32/b1/T vs <scratch>/39k/runs/b1/T: both 14, only first [], only second [(1, 9), (2, 5), (2, 12), (2, 16), (3, 13)]

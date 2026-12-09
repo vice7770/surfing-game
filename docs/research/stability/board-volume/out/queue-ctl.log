@@ -1,0 +1,5 @@
+13:56:53 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on' pid 59229 (mine 1, machine 1)
+13:56:56 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=25.75' pid 59249 (mine 2, machine 2)
+14:09:09 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+14:09:09 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+14:09:19 all done

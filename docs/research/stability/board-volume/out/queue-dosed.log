@@ -1,0 +1,37 @@
+14:20:15 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0' pid 62104 (mine 1, machine 1)
+14:20:19 start s2 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0' pid 62107 (mine 2, machine 2)
+14:20:22 start s3 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0' pid 62109 (mine 3, machine 3)
+14:20:25 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0.5' pid 62112 (mine 4, machine 4)
+14:33:23 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+14:33:23 start s2 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0.5' pid 63973 (mine 4, machine 4)
+14:33:26 start s3 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0.5' pid 63980 (mine 4, machine 4)
+14:33:39 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+14:34:00 end b1/K=&deckHollow=dry@1,5 s2 exit 0
+14:34:00 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=30,boardSplit=0' pid 64102 (mine 4, machine 4)
+14:34:03 start s2 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=30,boardSplit=0' pid 64107 (mine 4, machine 4)
+14:34:16 end b1/K=&deckHollow=dry@1,5 s3 exit 0
+14:46:51 end b1/K=&deckHollow=dry@1,5 s2 exit 0
+14:46:51 start s3 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=30,boardSplit=0' pid 66061 (mine 4, machine 4)
+14:47:04 end b1/K=&deckHollow=dry@1,5 s3 exit 0
+14:47:04 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+14:47:04 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=30,boardSplit=0.5' pid 66084 (mine 3, machine 3)
+14:47:07 start s2 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=30,boardSplit=0.5' pid 66115 (mine 4, machine 4)
+14:47:31 end b1/K=&deckHollow=dry@1,5 s2 exit 0
+14:47:31 start s3 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=30,boardSplit=0.5' pid 66177 (mine 4, machine 4)
+15:00:09 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+15:00:09 start s1 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0' pid 67656 (mine 4, machine 4)
+15:00:43 end b1/K=&deckHollow=dry@1,5 s3 exit 0
+15:00:43 end b1/K=&deckHollow=dry@1,5 s2 exit 0
+15:00:43 start s2 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0' pid 67707 (mine 3, machine 3)
+15:00:46 start s3 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0' pid 67714 (mine 4, machine 4)
+15:01:39 end b1/K=&deckHollow=dry@1,5 s3 exit 0
+15:01:39 start s1 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0.5' pid 67850 (mine 4, machine 4)
+15:13:07 end b1/T=&deckHollow=dry@1,5 s1 exit 0
+15:13:07 start s2 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0.5' pid 70432 (mine 4, machine 4)
+15:14:00 end b1/T=&deckHollow=dry@1,5 s2 exit 0
+15:14:00 start s3 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on KNOBS=boardVolume=32,boardSplit=0.5' pid 70798 (mine 4, machine 4)
+15:14:13 end b1/T=&deckHollow=dry@1,5 s3 exit 0
+15:14:53 end b1/T=&deckHollow=dry@1,5 s1 exit 0
+15:27:04 end b1/T=&deckHollow=dry@1,5 s2 exit 0
+15:28:24 end b1/T=&deckHollow=dry@1,5 s3 exit 0
+15:28:34 all done

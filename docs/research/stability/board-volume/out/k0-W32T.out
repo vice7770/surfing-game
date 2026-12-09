@@ -1,0 +1,44 @@
+runs/W32/b1/T: 42 waves; windows 27; stands 22; speed through the water at the stand km/h: median 22.1, range 14.0-28.6, 3 of 22 in 15-19
+   s1 w 5: 24.5 km/h
+   s1 w 6: 20.4 km/h
+   s1 w 8: 15.9 km/h
+   s1 w 9: 25.9 km/h
+   s1 w11: 23.8 km/h
+   s1 w13: 15.7 km/h
+   s2 w 4: 14.0 km/h
+   s2 w 5: 25.1 km/h
+   s2 w 6: 23.3 km/h
+   s2 w 8: 15.0 km/h
+   s2 w 9: 14.6 km/h
+   s2 w10: 22.1 km/h
+   s2 w12: 28.6 km/h
+   s2 w13: 14.9 km/h
+   s2 w15: 21.9 km/h
+   s2 w16: 24.9 km/h
+   s3 w 3: 22.0 km/h
+   s3 w 6: 15.8 km/h
+   s3 w 7: 19.7 km/h
+   s3 w 9: 22.2 km/h
+   s3 w10: 27.7 km/h
+   s3 w13: 22.3 km/h
+<scratch>/39k/runs/b1/T: 42 waves; windows 26; stands 19; speed through the water at the stand km/h: median 21.0, range 12.0-27.6, 3 of 19 in 15-19
+   s1 w 5: 21.5 km/h
+   s1 w 6: 18.2 km/h
+   s1 w 8: 14.6 km/h
+   s1 w 9: 23.6 km/h
+   s1 w11: 22.7 km/h
+   s1 w13: 14.2 km/h
+   s2 w 5: 24.3 km/h
+   s2 w 6: 21.0 km/h
+   s2 w 9: 12.0 km/h
+   s2 w10: 20.6 km/h
+   s2 w12: 27.6 km/h
+   s2 w15: 21.9 km/h
+   s2 w16: 26.7 km/h
+   s3 w 3: 20.4 km/h
+   s3 w 6: 16.1 km/h
+   s3 w 7: 16.0 km/h
+   s3 w 9: 21.7 km/h
+   s3 w10: 27.1 km/h
+   s3 w13: 20.6 km/h
+paired runs/W32/b1/T vs <scratch>/39k/runs/b1/T: both 19, only first [(2, 4), (2, 8), (2, 13)], only second []

@@ -1,0 +1,19 @@
+# 3.9m dosed runs (BRIEF §5 step 5, items 1-2): V32, W32 on K, then V30, W30 on K; then V32, W32 on T. PRONE=on, none:straight, b1 Big seeds 1-3.
+V32|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0
+V32|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0
+V32|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0
+W32|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0.5
+W32|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0.5
+W32|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=32,boardSplit=0.5
+V30|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=30,boardSplit=0
+V30|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=30,boardSplit=0
+V30|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=30,boardSplit=0
+W30|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=30,boardSplit=0.5
+W30|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=30,boardSplit=0.5
+W30|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on KNOBS=boardVolume=30,boardSplit=0.5
+V32|b1/T=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb||PRONE=on KNOBS=boardVolume=32,boardSplit=0
+V32|b1/T=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb||PRONE=on KNOBS=boardVolume=32,boardSplit=0
+V32|b1/T=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb||PRONE=on KNOBS=boardVolume=32,boardSplit=0
+W32|b1/T=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb||PRONE=on KNOBS=boardVolume=32,boardSplit=0.5
+W32|b1/T=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb||PRONE=on KNOBS=boardVolume=32,boardSplit=0.5
+W32|b1/T=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb||PRONE=on KNOBS=boardVolume=32,boardSplit=0.5

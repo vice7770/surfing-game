@@ -1,0 +1,9 @@
+runs/W32/b1/K: 42 waves; windows 14; stands 2; speed through the water at the stand km/h: median 15.1, range 15.0-15.1, 2 of 2 in 15-19
+   s2 w12: 15.1 km/h
+   s3 w10: 15.0 km/h
+runs/V32/b1/K: 42 waves; windows 15; stands 4; speed through the water at the stand km/h: median 14.0, range 12.8-14.5, 0 of 4 in 15-19
+   s1 w11: 12.8 km/h
+   s2 w 5: 14.2 km/h
+   s2 w12: 13.9 km/h
+   s3 w10: 14.5 km/h
+paired runs/W32/b1/K vs runs/V32/b1/K: both 2, only first [], only second [(1, 11), (2, 5)]

@@ -1,0 +1,15 @@
+== K0
+matched waves: 17
+hull moment before: T -64.0 / K -16.9 N.m (medians of per-wave medians; n 17/17)
+hull moment window: T -151.9 / K -17.8 N.m (medians of per-wave medians; n 17/17)
+face slope under the middle over T's window (deg): T 17.3 / K 16.5; T range 12.2-20.0
+== V32
+matched waves: 15
+hull moment before: T -70.1 / K -24.1 N.m (medians of per-wave medians; n 15/15)
+hull moment window: T -151.9 / K -23.7 N.m (medians of per-wave medians; n 15/15)
+face slope under the middle over T's window (deg): T 17.2 / K 16.8; T range 12.2-20.0
+== W32
+matched waves: 17
+hull moment before: T -64.0 / K -24.1 N.m (medians of per-wave medians; n 17/17)
+hull moment window: T -151.9 / K -32.7 N.m (medians of per-wave medians; n 17/17)
+face slope under the middle over T's window (deg): T 17.3 / K 17.0; T range 12.2-20.0
