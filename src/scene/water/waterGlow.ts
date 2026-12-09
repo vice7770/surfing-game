@@ -11,7 +11,7 @@ import { lookTunePars } from './lookSwitches';
  * diffusely, over a path lengthened k = 8 times its thickness and absorbed by the water alone (Pope & Fry 1997):
  * (1 − F) · E_far · e^{−a k d} / π. Thin water then glows cyan-green rather than as pale glass. Before this round only
  * the swept barrel and the spilling curl drew it, and only for the sun. This switch adds:
- * - **the face** (the tank's Rich water, after its crest light): round G2 rebuilt it from the water-physics advisor's
+ * - **the face** (the tank's Rich water, in place of its crest light since round G3): round G2 rebuilt it from the water-physics advisor's
  *   read (`faceGlow` below): the sky through the crest's window along the refracted view ray, within the critical angle
  *   at its back, and the sun's forward-scattered lobe, both through the spot's own K = a + b_b over the geometric path.
  *   G1's level marches, ×8 pure-water path and rise-over-thickness guard drew a saturated blue band on every swell.
@@ -47,8 +47,8 @@ const glslVec3 = (rgb: readonly number[]) => `vec3( ${rgb.map((c) => c.toFixed(6
 const ABSORB = `( ${glslVec3(WATER_ABSORPTION)} * ${GLOW_PATH.toFixed(1)} )`;
 
 /**
- * The face's glow (round G2, from the water-physics advisor's read, docs/research/water-look-g2/advisor-glow.md), after
- * the crest light in `waterBodyFragment`'s lit branch; `clear` the share not foam. Light reaches the eye through a clean
+ * The face's glow (round G2, from the water-physics advisor's read, docs/research/water-look-g2/advisor-glow.md), in
+ * place of the crest light in `waterBodyFragment`'s lit branch (round G3); `clear` the share not foam. Light reaches the eye through a clean
  * crest in two ways, and the crest's geometry decides both, so there is no tuned steepness guard:
  * - **the window:** the view ray refracted into the face (about the height field's own normal, never the ripples') is
  *   marched until it leaves the back of the crest; it leaves only within the critical angle of that back's normal
@@ -148,7 +148,9 @@ vec3 glowHeightNormal( vec3 p ) {
 }
 `;
 
-/** Where the face's crest light ends in `waterBodyFragment(true, …)`. */
+/** Where the face's crest light starts and ends in `waterBodyFragment(true, …)`. */
+const CREST_START = `
+    float waterBehind = pow(`;
 const CREST_END = `waterCrestRise / waterThickness );
     }`;
 
@@ -157,13 +159,21 @@ export function withGains(fragment: string): string {
   return fragment.includes(lookTunePars) ? fragment : fragment.replace('void main() {', () => `${lookTunePars}\nvoid main() {`);
 }
 
-/** The face's glow on the tank's Rich water program (built with `waterBodyFragment(true, …)`, rolled or not). */
+/**
+ * The face's glow on the tank's Rich water program (built with `waterBodyFragment(true, …)`, rolled or not). Since
+ * round G3 it replaces the face's crest light (`CREST_SCATTER` over a level march toward the sun, `CREST_STEEPNESS`'s
+ * guard), which drew a cyan band along a face under a low sun behind it (docs/research/water-look-g3), rather than
+ * adding to it. The lips' crest light (`richLip.ts`) and their glow stay.
+ */
 export function withFaceGlow(fragment: string): string {
-  if (fragment.split(CREST_END).length !== 2) throw new Error('The face glow needs the crest light once');
-  const clear = fragment.includes('max( vWaterFoam, waterRollerCover )') ? '( 1.0 - max( vWaterFoam, waterRollerCover ) )' : '( 1.0 - vWaterFoam )';
-  return withGains(fragment)
-    .replace('void main() {', () => `${faceGlowPars}\nvoid main() {`)
-    .replace(CREST_END, () => `${CREST_END}${faceGlow(clear)}`);
+  const start = fragment.indexOf(CREST_START);
+  const end = fragment.indexOf(CREST_END);
+  if (fragment.split(CREST_END).length !== 2 || fragment.split(CREST_START).length !== 2 || start < 0 || end < start) {
+    throw new Error('The face glow needs the crest light once');
+  }
+  const clear = fragment.slice(start, end).includes('max( vWaterFoam, waterRollerCover )') ? '( 1.0 - max( vWaterFoam, waterRollerCover ) )' : '( 1.0 - vWaterFoam )';
+  const replaced = fragment.slice(0, start) + faceGlow(clear) + fragment.slice(end + CREST_END.length);
+  return withGains(replaced).replace('void main() {', () => `${faceGlowPars}\nvoid main() {`);
 }
 
 /**
