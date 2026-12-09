@@ -212,3 +212,47 @@ The raw files are in `fps/runs/presets-{off,on}-r{1,2}.json`. [M]
   swept barrel do not draw the layer.
 - **Other surfers online:** the switch is pinned off there.
 - **Caustics on the body and ripple wobble** are version 2.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 18:39 UTC, 2026-12-09, on `57c28bb2`. The builder's text above is kept as
+written. Tags: [M] checked by the coordinator, [I] the coordinator's reading.*
+
+- **Accepted behind `?seeThrough=on`:** off by default, and pinned off online (`seeThrough: undefined` in the room's
+  overrides) [M]. It does what he asked: the paddling arm, the legs, the board and the fallen body show through the
+  water, they fade with depth, and the foam stays on top (sheets 1–4) [M: the sheets]. Whether it becomes the default
+  is his call.
+- **Drawing only, checked:**
+  - The switch is read in the render path of `src/main.ts`, in the water's program patch in `WaterSurface.ts`, and in
+    `seeThrough.ts` [M: a search of `src/`].
+  - The solver and the rider never read it. `SurfZoneConfig.seeThrough` is only typed, and `PhysicalMode.ts` changed a
+    comment only [M: the diff].
+  - So rule 1 holds by construction, as the builder's ten probe runs show [M: its table].
+- **Tests, re-run here:**
+  - `tsc` with both configs is clean [M].
+  - `npx vitest run src/scene/ src/dev/ src/game/PhysicalMode`: 118 files pass, with 1167 tests passed and 2
+    "expected fail" [M].
+  - **Correction to the hand-back:** those two are vitest's expected-fail markers, not failures.
+- **Frame rate, recomputed from the four raw runs:**
+  - The GPU medians match the table above. Every preset holds 60 fps, with the sea at 0.99–1.00 [M].
+  - **Two corrections to the hand-back:**
+    - The layer adds 12 draws at every preset: Low 24 → 36, Medium 47 → 59, High and Ultra 59 → 71. The hand-back
+      said 70 against 47 [M: `renderedDrawCalls`].
+    - The runs' own load averages at their start were 13.0, 10.6, 7.2 and 7.5 [M: `loadAverage`].
+  - Against the coordinator's survey just before the round (`../water-look-g5/fps/`, run 2, quieter machine), the
+    switch-off rows agree within run-to-run spread [M].
+- **The water's gain:** the Rich water's body gain is 4 (`RICH_WATER.bodyGain`), and Classic's is 3
+  (`WATER_BODY_GAIN`). The "4" above is right for Rich. The advisor's "3" was Classic's [M].
+- **A flaw he will see** [M: sheets 1, 2 and 6]. The half-size layer leaves a stair-step about 2 px wide on the body's
+  outline at 1280 × 720.
+  - The candidates are a smoother upsample, or a full-size layer at High and Ultra.
+  - The layer costs at most about 1 ms at Ultra now, so there is room to try either [I].
+- **A finding for the surfer track** [M: sheet 1]. Paddling as a swell passes over the rider, the board and most of
+  the body draw under the drawn surface. The opaque water hid this until now. It was passed to the surfer track's
+  ocean round as an observation: whether the board rides below the drawn surface, or the drawn surface differs from
+  the physics one. Not measured.
+- **A nit:** `src/main.ts` passes `this.water.causticSource as never` to the layer, whose constructor takes a uniform
+  map. The cast hides the type; it works because that source carries the water's height uniforms [I].
+- **Waiting on Vicente:**
+  - his eye on sheets 1–6, and a ride with `?canyonWaves=true&barBreak=vb&seeThrough=on`;
+  - the two decisions on sheet 6: 0.55 against 1, and c against 1.5·K.
