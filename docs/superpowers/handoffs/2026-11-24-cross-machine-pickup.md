@@ -5,6 +5,42 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 13:51 UTC (surfer track): 3.9l part 2 stopped, because the gentlest hip throw falls more in
+  Compress on every bench. 3.9m (a bigger board on the right water, probe-only) is dispatched.**
+  - **3.9l part 2:** `claude/hip-lead` `d8013089`, registered at `ea0434bd` before any row. The read is in
+    `docs/research/stability/hip-lead/README.md` §10 and `runs/part2/`.
+    - **The arms:** E1g (`&hipLead=compress`, 100 N·m for 0.10 s) and A1 + E1g, on Big `vb`, his address, seeds 1–3,
+      the five benches.
+    - **S1 (a), Compress balance falls, arm / base:**
+      - E1g: b1 21/18, b2 29/28, rb1 21/18, rb2 29/28, hw 60/52;
+      - A1 + E1g: b1 21/18, b2 29/28, rb1 21/17, rb2 29/28, hw 60/54.
+      - So both stop: no held-out seeds, no full report.
+    - **Every regression is listed and explained** (`runs/part2/regressions.md`): 12 distinct balance falls, banked into
+      the first turn, 0.5–1 s after the stick. The throw banks the body in at once while the rail lags and the fins
+      flick the board the wrong way.
+    - **G1, G3 and V1 are missed.**
+    - **G4:** every Compress held line falls within about a second, on both waters.
+    - **The quick reports:** 3 regressions and 1 improvement, explained.
+    - **The coordinator's check:** S1 (a) and the lost rides recounted on all five benches, b1's sooner falls and the
+      flick recomputed from the raw rows. All match.
+    - **Ruling:** not ready for his ride. To feel it anyway, use his address with `&hipLead=compress`. Expect most
+      Compress turns to throw him into the turn within about a second.
+  - **3.9m:** dispatched at about 13:49 UTC, opus at high effort.
+    - **Branch:** `claude/board-volume`, from `claude/one-physics` `68d9ab0c`. The brief goes in at
+      `docs/research/stability/board-volume/BRIEF.md`.
+    - **The knobs:** `boardVolume`, `boardSplit` and `proneShift`, probe-only and off by default.
+    - **The runs:** V32 and W32 on the right water first.
+    - **The line, C1:** at least 12 stands of 42 on b1, at 15–19 km/h.
+    - **The registered prediction:** none passes. At today's place a bigger board rests more nose-up; trimmed forward
+      it is under 1° flatter.
+  - **A correction:** 3.9k's consult entry said 30–32 L "floats the coaching's picture". It does not. Level with the nose
+    out, the pair is still about 352 N short at 32 L, against 378 N today. The correction is in the consult log
+    (`claude/the-record`).
+  - **Next on this track:**
+    - 3.9m's review;
+    - then the ocean (3.9k part 4) and medium waves;
+    - E2 waits on his answer;
+    - Q4 and a steeper take-off are his.
 - **Status, 2026-12-09, about 12:08 UTC (owner decision, relayed by the wave track): Vicente said yes to measuring a
   bigger board first.**
   - **The question** (the coordinator's, after the advisor's hull-lift answer ranked the pair's float first): "Should the
