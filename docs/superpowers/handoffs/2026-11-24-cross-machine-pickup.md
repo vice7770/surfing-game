@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 02:21 UTC (surfer track): 3.9j's phase 1 is reviewed and accepted. No ride has run.**
+  - **The port** of `claude/exit-early` is merge `56ee4672`; `claude/turn-round` is at `16c00b25`, checked on the remote.
+    - [M] My check: its source diff equals exit-early's own change, file by file. The online pin list is the union of
+      both sides (114 + 3).
+    - [M] The builder's checks: `tsc` clean; the touched suites pass (236 passed, 11 expected fails; 157 passed).
+    - [M] Its short sim checks (300 steps, no standing rider) are equal to the base on Canyon Medium and on Big with `vb`.
+    - `SurfZoneSimulation`'s long Canyon test was stopped unfinished, as on the wave track before.
+  - **The registration** is `7945e658`. It quotes the lines unchanged, with:
+    - S1 in two parts;
+    - S3 as each arm's Big report on `vb` against W1b's, plus the default build against the project's baseline;
+    - rides matched by id and stand time;
+    - the S-line's turn rules.
+  - **My rulings:**
+    - S1 is counted with rule 5's speed filter as well;
+    - the dry-legs case is read beside the braced baseline for any arm proposed for his ride;
+    - the real-catch S-line waits for a later round.
+  - **Until about 03:45 UTC** the builder writes its readers and job files without starting a game process.
+  - **In phase 2** it sends an interim summary once parts A and B are read on seeds 1–3, then continues.
 - **Status, 2026-12-09, about 01:50 UTC (surfer track): round 3.9j, the turn round, is dispatched (phase 1).**
   - The brief is `docs/research/stability/turn-round/BRIEF.md` on `claude/turn-round` `fc29f773`, from `claude/wave-hold`
     `355b78df`. One Opus builder runs it at high effort.
