@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 12:08 UTC (owner decision, relayed by the wave track): Vicente said yes to measuring a
+  bigger board first.**
+  - **The question** (the coordinator's, after the advisor's hull-lift answer ranked the pair's float first): "Should the
+    surfer track measure a bigger board (30–32 L) in its tests first?"
+  - **His answer:** "Yes, measure it".
+  - **Scope:** the surfer track's probe-only volume knob, sizing a 30–32 L board on the right water before he decides on
+    the board. The game's board, its defaults and the baseline do not change. Those stay his.
+  - **Still open for him:** Q4 (the body's mass split) and a steeper take-off.
 - **Status, 2026-12-09, about 11:22 UTC (wave track; first written as 11:25, ahead of the clock): W2c, the catch on the right water from a start further in. No start
   reaches K0's line. On the right water a stand needs about 19–20° under the board.**
   - **Where:** `claude/wave-hold` 05348f3d, `docs/research/canyon-bar-break/catch-face/README.md`.
