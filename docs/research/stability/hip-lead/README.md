@@ -7,6 +7,18 @@ the reader outputs quoted here are in [`runs/`](runs/).
 
 ## 1. The answer in short
 
+**Part 2 (§10, E1g = 100 N·m × 0.10 s, a feel-ride candidate):**
+- **Both arms fail S1 (a) on every bench**, so both stop: no held-out seeds and no full report.
+  - E1g against A0: b1 21/18, b2 29/28, rb1 21/18, rb2 29/28, hw 60/52.
+  - A1E1g against A1: b1 21/18, b2 29/28, rb1 21/17, rb2 29/28, hw 60/54.
+- **G1, G3 and V1 are missed.**
+- **The flick:** 3.1° deeper and 61 deg/s faster, but the heading is back 0.22 s sooner.
+- **The regressions:** about a dozen balance falls into the turn at tS 1.5–2.0, repeated on every bench. The quick
+  report has 3 regressions with either arm on (two tw-catch Compress turns fall at 1.58 s).
+- **On the held line (G4):** every Compress line falls by about 1 s from the stand (held 3 s 25–34 → 0 per cell).
+
+Part 1:
+
 - **The sign holds** [M]: the throw rolls the deck **into** the turn with the body (at +0.1 s, the swing's roll
   acceleration on the deck +4.2 rad/s², its moment on the board +115 N·m, the rail +6.7°, paired, 12 of 12). The stop
   rule does not fire. E1 is not a second ankle.
@@ -123,5 +135,173 @@ benches run, it was not run.
   built within the code's range, which the window, not the range, binds (REGISTRATION §0).
 - **The queue** started the fifth and sixth cells while two finished processes were still being reaped (10:21:53–10:22:19
   UTC, machine count 7 by its own reading); never above 8.
+
+## 10. Part 2: E1g (100 N·m × 0.10 s) through the remaining lines (REGISTRATION §8)
+
+Registered at 11:28 UTC, before any part-2 row (`ea0434bd`). It is a candidate for his feel ride, not a cell that passed G0:
+**G0's wrong-way clause failed**. The coordinator reads the flick as the fins, not the board rolling out first.
+E1g is the switch's built-in cell. Arms: **E1g** against A0, and **A1E1g** (A1 + E1g, his current feel ride plus the
+throw) against A1. Both run on his water, Big `vb`, seeds 1–3, on all five benches. A0 and A1 are 3.9j's rows. Readers:
+`tools/lines.py`, `turnback.py`, `g0.py` (with the two-thirds rule), `flick.py` and `regress.py`, plus 3.9j's
+`turn-round/tools/bots.py` for G4. Outputs are in [`runs/part2/`](runs/part2/).
+
+### 10.1 Controls [M]
+
+- `tsc` is clean, and the touched tests pass (6 files, 192 tests). The new test pins the built-in cell at 100 N·m and 0.10 s.
+- **K1:** this build's A0 and A1, with the switch off, on b1 seed 1 equal 3.9j's rows, 73225 of 73225 rows each.
+- **K2:** on every bench and seed, the rides E1g does not act on equal the base arm's rows, for both arms. That covers
+  the none, crouch and snap scripts, `compress:straight`, `hisway` and `twin`. Example: b1 has 58964, 79871 and 73415
+  rows on seeds 1, 2 and 3.
+- **A1E1g equals E1g on b1 and b2** (one steer, no reversal), as A1 equals A0 there (3.9j).
+
+### 10.2 The lines, seeds 1–3 [M]
+
+Matched rides only (same `standSea`). The stand moved on 0 rides on every bench. Compress balance falls are on the
+bench's Compress turns: the single steers on b1/b2, `compress:rev|revR` on rb1/rb2, his way's four steers on hw.
+
+| bench | arm | S1 (a) Compress balance falls, arm / base | S2 lasting lost / gained | sooner ≥ 0.25 s | reserve −0.10 | G1 Compress H(2.5) paired (up / n) | G3 Compress turn-back paired | V1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b1 | E1g | 21 / 18, **not met** | 6 / 3 | 6 | 9 | −1.11° (2/14), missed | – | missed (Compress steer vW −0.09 / −0.05 / −0.02 m/s at tS 3/4/5) |
+| b1 | A1E1g | 21 / 18, **not met** | 6 / 3 | 6 | 9 | −1.11° (2/14), missed | – | missed (the same) |
+| b2 | E1g | 29 / 28, **not met** | 1 / 0 | 10 | 4 | −0.97° (2/13), missed; H(3.5) +4.6° (6/10) | – | missed (vW −0.28 at tS 4) |
+| b2 | A1E1g | 29 / 28, **not met** | 1 / 0 | 10 | 4 | the same | – | missed (the same) |
+| rb1 | E1g | 21 / 18, **not met** | 7 / 3 | 6 | 10 | – | −0.02 s (n 13), not faster | missed (vW −0.07 / −0.10 at tS 3/4) |
+| rb1 | A1E1g | 21 / 17, **not met** | 6 / 2 | 6 | 9 | – | −0.04 s (n 12), not faster | missed (vW −0.10 / −0.14 at tS 3) |
+| rb2 | E1g | 29 / 28, **not met** | 2 / 0 | 10 | 5 | – | −0.12 s (n 7), faster on 7 pairs | missed (vW −0.44 at tS 4, −0.76 at tS 5) |
+| rb2 | A1E1g | 29 / 28, **not met** | 1 / 0 | 9 | 4 | – | +0.01 s (n 6), not faster | missed (vW −0.53 / −0.44 at tS 4) |
+| hw | E1g | 60 / 52, **not met** | 8 / 0 | 17 | 8 | – | −0.02 s (n 13), not faster | missed (vW −0.10 at tS 3) |
+| hw | A1E1g | 60 / 54, **not met** | 6 / 0 | 18 | 9 | – | −0.04 s (n 12), not faster | missed (vW −0.14 at tS 3) |
+
+- **S1 (b) ≤ 9:** not met by either arm on any bench (it was not met by A0 either).
+- **S4:** every new or sooner Compress balance fall comes at 6.0–12.3 m/s through the water, 0.25 s before the fall.
+- **G1** is missed on both single-steer benches: the board is ahead at +0.5 s but behind by tS 2.5. **G2** on b1: H(1.5)
+  +1.66° (24/32 up) and H(2.0) −0.28° (10/22); the course C(1.5) −1.76° (5/32) and C(2.0) +1.36° (18/22).
+- **G0** is reported, not gated. b1 and b2 give the same numbers, since they share the turn's first second. H(+0.5)
+  is +1.66° (24/32 up), with 32 of 38 turns standing at +0.5 s, so it is a read. The wrong-way minimum is −3.09° (2/32).
+  It is not a gain. H(+0.3) is +4.64° (36/36), H(+0.75) +5.55° (25/25), the bank at +0.3 s +8.3° (36/36), and the rail at
+  +0.5 s −3.84° (7/32). M passes 60 N·m 0.46 s sooner (28/28). The lowest reserve through +0.5 s is −0.13 (1/32 up).
+- **Stop rule:** both arms fail S1 (a) on seeds 1–3, so neither gets held-out seeds 4–5 or a full report (REGISTRATION §8).
+
+### 10.3 The flick, per bench [M] (`flick.py`, each arm against its base, paired)
+
+The flick is identical on every bench for both arms: 32 pairs standing through +0.5 s on b1, b2, rb1 and rb2, and 68 on
+hw. The turn's first second is the same script on each.
+
+- **Extra wrong-way depth:** the minimum of H through +0.5 s is −5.14° against −2.00°, paired −3.09° (30 of 32 deeper);
+  hw is −3.07° (60 of 68 deeper).
+- **Peak wrong-way yaw rate:** paired −60.6 deg/s (32 of 32; hw 68 of 68).
+- **Time the heading stays wrong-way:** it is not longer. The heading is back to ≥ 0 at +0.28 s against +0.50 s, paired
+  −0.22 s (1 of 34 longer; hw 2 of 68). Not back by +1.0 s, or fallen first: 4 against 4 (hw 6 against 8).
+- The flick is **deeper and faster but shorter**: the board snaps the wrong way, then comes through sooner.
+
+### 10.4 Every regression by CLAUDE.md's fall rules (`regress.py`, [`runs/part2/regressions.md`](runs/part2/regressions.md)) [M]
+
+**Counts.** Each line gives E1g against A0, then A1E1g against A1; each figure counts lasted→falls plus balance falls
+0.25 s or more sooner:
+- b1: 12 and 12;
+- b2: 11 and 11;
+- rb1: 13 and 12;
+- rb2: 12 and 10;
+- hw: 25 and 24.
+
+The rides whose lowest reserve drops by more than 0.10 are counted in §10.2 and listed in the reader outputs.
+
+**They are a dozen falls, repeated.** The turn's first second is the same script on b1, rb1 and hw, and on b2 and rb2.
+So the same seed and wave fall at the same time on every bench that shares it. The distinct falls are below; the times
+are E1g's, with the base's fall on each bench in brackets:
+
+| seed:wave, side | E1g falls at tS (cause) | bank toward the first turn | the base on the benches |
+| --- | --- | --- | --- |
+| s1:w5 right | 1.70 (balance) | +33.8° in | 2.13 balance, every bench: sooner |
+| s1:w9 left | 2.02 (balance) | +43.7° in | 2.72–3.02 balance on b1, rb1, hw: sooner |
+| s2:w10 left | 2.02 (balance) | +47.2° in | 2.27–2.32 balance on b1, rb1, hw: sooner |
+| s2:w15 right | 1.97 (balance) | +32.2° in | lasted on b1/b2/rb1/rb2 (lost); hw 7.72–7.98 balance (sooner) |
+| s3:w6 left | 1.55 (balance) | +43.0° in | 2.27–2.37 balance, every bench: sooner |
+| s3:w6 right | 1.97 (balance) | +40.0° in | lasted on b1, rb1 (E1g) and 3 of 4 hw rides (lost); 2.53–2.73 balance on b2, rb2, rb1 (A1), hw (1 ride) (sooner) |
+| s3:w7 left | 1.48 (balance) | +18.3° in | lasted on b1, rb1, hw (lost); 3.00 balance on b2, rb2, 6.03 on 1 hw ride (sooner) |
+| s3:w7 right | 1.50 (balance) | +23.6° in | lasted on b1, rb1 (lost); 3.17–3.18 balance on b2, rb2, 5.70–5.97 on hw (sooner) |
+| s3:w9 left | 1.58 (balance) | +29.8° in | lasted on b1, rb1, hw (lost); 3.72–5.48 balance on b2, rb2 (sooner) |
+| s3:w9 right | 1.57 (balance) | +29.1° in | lasted on b1, rb1, hw (lost); 4.62–4.92 balance on b2, rb2 (sooner) |
+| s3:w10 right | 1.60 (balance) | +16.2° in | 1.87 balance, every bench: sooner |
+| s3:w13 left | 2.03 (balance) | +45.3° in | 2.28–2.60 balance, every bench (one hw A1 ride 6.48; lasted on rb1 A1): sooner or lost |
+
+Rows on reversal rides that fall at 2.02–2.03 s read *out* against the new stick, which reversed at tS 2.0. They are
+banked into the first turn, as above.
+
+**Five knock-on regressions come late, after the release.** They differ by bench and arm, and the base's fall is close:
+- rb1 E1g s2:w5 `compress:rev`: lasted → wave fall at 5.02;
+- rb2 E1g s2:w5 `compress:rev`: lasted → wave fall at 5.42;
+- rb2 E1g s2:w6 `compress:revR`: balance 4.58 against 4.88;
+- b2 s2:w6 `compress:left`: balance 4.22 against 4.50 (both arms);
+- hw E1g s1:w6 `hisway:rev`: balance 5.08 against 5.52.
+
+E1g acted 3–4 s before each of these, and the line had diverged since. [I]
+
+**Explanation** [M for the numbers, I for the chain]:
+- **Every early regression is a balance fall banked into the turn,** +16° to +47° on the last attached row. It comes at
+  tS 1.48–2.03, 0.3–0.9 s after the throw's window ends (0.10 s plus the rotor's 0.05 s lag).
+- **The throw leans the body in early** (bank +8.3° at +0.3 s, 36 of 36). The board's rail lags (−3.8° at +0.5 s), and
+  the fins first swing the board the wrong way (§10.3).
+- **The reserve goes:** the lowest reserve through +0.5 s drops 0.13 (1 of 32 up).
+- **So the body ends up over the inside rail without the carve under it, and the fall test trips into the turn.** This
+  is the sweep's mechanism at half the dose (§4), on every seed.
+- **Balance falls before the release:** 2 → 10 on b1. Every one is *in* (b1: 21 in, 0 out; A0: 17 in, 1 out).
+
+### 10.5 G4, the held line (the bot probe, `--rule vb --size big --gain 2.5 --periods 12`, seeds 1–3) [M]
+
+**The throw throws the bot's Compress lines from the stand.** The bot steers from its first frame, so E1g fires just
+after the stand, with the board not yet carving.
+
+| water | ψ | Compress lines held 3 s, base → arm | Compress balance falls, base → arm |
+| --- | --- | --- | --- |
+| today | 50° | 29 → 0 (E1g), 29 → 0 (A1E1g) | 14 → 39, 14 → 39 |
+| today | 60° | 25 → 0, 27 → 0 | 18 → 40, 16 → 40 |
+| kin | 50° | 32 → 0, 32 → 0 | 10 → 43, 10 → 44 |
+| kin | 60° | 34 → 0, 33 → 0 | 7 → 43, 9 → 43 |
+
+- **When the lines end:** the Compress lines' last riding sample is at p50 0.94 s (p10–p90 0.77–1.35) against A0's
+  3.00 s (1.23–3.02) on today's water. On kinematic it is 0.89 s against 3.01 s.
+- **Single onset:** the stick leaves the deadband once per line (`heldSteer`, e.g. today s1 ψ50), so this is one throw,
+  not a repeated one.
+- **Tall lines are unchanged** (the switch acts on Compress only). So is the S-line: its turns are short and none comes
+  from Compress.
+
+### 10.6 Reports [M]
+
+- **Quick stability report, E1g on** (13:23–13:34 UTC, alone, 4 jobs). The default build plus `&hipLead=compress`,
+  against `baseline-quick.json` ([`runs/part2/report-quick-E1g.md`](runs/part2/report-quick-E1g.md)):
+  - balance falls: tw-catch 11 / 11, tw-ride 13 / 13;
+  - **regressions 3:**
+    - tw-catch `compress:left` falls at 1.58 s against 3.67 s (balance);
+    - tw-catch `compress:right` at 1.58 s against 4.28 s (balance);
+    - tw-ride `compress:right` at 4.28 s against 4.82 s (balance);
+  - **improvements 1:** tw-ride `compress:left` falls at 4.00 s against 1.62 s.
+- **Quick report, A1E1g on** (13:34–13:44 UTC; [`runs/part2/report-quick-A1E1g.md`](runs/part2/report-quick-A1E1g.md)):
+  the same rides, byte for byte (`rides.jsonl` identical; the quick rides have no reversal). So it has the same 3
+  regressions and 1 improvement.
+- **Why** [M, I]:
+  - The two tw-catch rides fall 0.58 s after the stick (stick at tS 1.0 after the stand), the same delay as the benches'
+    early falls (§10.4).
+  - Their course at +0.5 s is −15.6° and −14.9°, the wrong way, with a peak yaw toward the steer of +108 and +126 deg/s.
+    That is the flick, then the fall.
+  - The stability ride's rows carry no bank, so the side of these three falls is not measured here.
+  - tw-ride `compress:right` falls 0.54 s sooner, 3.3 s after the throw. Its pair `compress:left` falls 2.38 s later.
+    Both are knock-ons of a changed line [I].
+- **No full report and no Big `vb` report:** neither arm meets S1 (a) on seeds 1–3 (the stop rule, REGISTRATION §8).
+
+### 10.7 What part 2 says [I]
+
+- **Neither arm meets S1 (a) on any bench,** so both stop (no held-out seeds, no full report). G1, G3 (except rb2 E1g's
+  7 pairs) and V1 are missed too.
+- **E1g buys a sooner start (H +4.6° at +0.3 s, M sooner by 0.46 s) and pays for it** in two ways:
+  - a deeper, faster but shorter flick;
+  - about a dozen balance falls into the turn per three seeds, the same rides on every bench.
+- **On the held line from the stand, every Compress line falls by about 1 s.**
+- **For his feel ride:**
+  - E1g on his address (`&hipLead=compress`) will make most Compress turns fall into the turn within about a second
+    of a steer.
+  - It will throw him at once if he steers right after the stand.
+  - A1E1g (`&reverseDip=sink-pace-compress&hipLead=compress`) is the same on the first turn.
+- Nothing here asks to widen a bound.
 
 — Claude (*builder, surfer track*), 2026-12-09

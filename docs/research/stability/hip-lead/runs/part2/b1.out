@@ -1,0 +1,188 @@
+# b1
+## K2: the rides E1g does not act on equal the base arm's rows
+E1g s1:
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+A1E1g s1:
+rows: a 58964, b 58964, both 58964, equal 58964
+rides only in a: [] (0); only in b: [] (0)
+E1g s2:
+rows: a 79871, b 79871, both 79871, equal 79871
+rides only in a: [] (0); only in b: [] (0)
+A1E1g s2:
+rows: a 79871, b 79871, both 79871, equal 79871
+rides only in a: [] (0); only in b: [] (0)
+E1g s3:
+rows: a 73415, b 73415, both 73415, equal 73415
+rides only in a: [] (0); only in b: [] (0)
+A1E1g s3:
+rows: a 73415, b 73415, both 73415, equal 73415
+rides only in a: [] (0); only in b: [] (0)
+## lines E1g vs A0
+== <scratch>/runs/b1 (big, seeds [1, 2, 3], REL 2.0); base A0; arms E1g
+
+-- E1g against A0: matched 228 of 228 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A0: 38 Compress turns, balance falls 18 / >=3.5 15 / >=4.0 15
+   S1 bench check (all) E1g: 38 Compress turns, balance falls 21 / >=3.5 18 / >=4.0 18
+   S1 bench check (matched) A0: 38 Compress turns, balance falls 18 / >=3.5 15 / >=4.0 15
+   S1 bench check (matched) E1g: 38 Compress turns, balance falls 21 / >=3.5 18 / >=4.0 18
+   S2: lasting rides lost 6
+     big:s2:w15:compress:right: balance 1.97
+     big:s3:w6:compress:right: balance 1.97
+     big:s3:w7:compress:left: balance 1.48
+     big:s3:w7:compress:right: balance 1.50
+     big:s3:w9:compress:left: balance 1.58
+     big:s3:w9:compress:right: balance 1.57
+   lasting rides gained 3: big:s2:w10:compress:right (balance 2.25), big:s2:w12:compress:left (balance 3.33), big:s3:w13:compress:right (balance 2.52)
+   CLAUDE.md: balance falls 0.25 s or more sooner 6
+     big:s1:w5:compress:right: 2.13 -> 1.70
+     big:s1:w9:compress:left: 2.72 -> 2.02
+     big:s2:w10:compress:left: 2.27 -> 2.02
+     big:s3:w10:compress:right: 1.87 -> 1.60
+     big:s3:w13:compress:left: 2.60 -> 2.03
+     big:s3:w6:compress:left: 2.27 -> 1.55
+   lowest reserve down by more than 0.10: 9
+     big:s1:w5:compress:right: 0.142 -> 0.009
+     big:s2:w15:compress:left: 0.312 -> 0.058
+     big:s2:w15:compress:right: 0.312 -> 0.000
+     big:s2:w6:compress:left: 0.339 -> 0.206
+     big:s2:w6:compress:right: 0.338 -> 0.169
+     big:s3:w7:compress:left: 0.351 -> 0.000
+     big:s3:w7:compress:right: 0.331 -> 0.000
+     big:s3:w9:compress:left: 0.322 -> 0.000
+     big:s3:w9:compress:right: 0.322 -> 0.000
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s1:w5:compress:right +12.15, big:s1:w9:compress:left +11.89, big:s2:w10:compress:left +12.33, big:s2:w15:compress:right +9.95, big:s3:w10:compress:right +7.15, big:s3:w13:compress:left +11.79, big:s3:w6:compress:left +6.04, big:s3:w6:compress:right +6.87, big:s3:w7:compress:left +8.15, big:s3:w7:compress:right +8.21, big:s3:w9:compress:left +8.51, big:s3:w9:compress:right +8.64
+   G1 / G2 (paired, toward the steer, deg):
+     none: H(2.5) +0.00 (n 19, up 0, down 0); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.00 (n 30, up 0, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.00 (n 30, up 0, down 0); H(REL+0.5) +0.00 (n 19, up 0, down 0); run-on +0.00 (n 19, up 0, down 0)
+       peak yaw toward (reported): A0 +66 / E1g +66 deg/s; base H(2.5) median +35.1, E1g +35.1
+     compress: H(2.5) -1.11 (n 14, up 2, down 12); H(1.5) +1.66 (n 32, up 24, down 8); H(2.0) -0.28 (n 22, up 10, down 12); C(1.5) -1.76 (n 32, up 5, down 27); C(2.0) +1.36 (n 22, up 18, down 4); H(REL+0.5) -1.11 (n 14, up 2, down 12); run-on -1.87 (n 14, up 4, down 10)
+       peak yaw toward (reported): A0 +33 / E1g +100 deg/s; base H(2.5) median +25.1, E1g +23.9
+     crouch: H(2.5) +0.00 (n 21, up 0, down 0); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.00 (n 32, up 0, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.00 (n 32, up 0, down 0); H(REL+0.5) +0.00 (n 21, up 0, down 0); run-on +0.00 (n 21, up 0, down 0)
+       peak yaw toward (reported): A0 +36 / E1g +36 deg/s; base H(2.5) median +23.4, E1g +23.4
+     snap: H(2.5) +0.00 (n 18, up 0, down 0); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.00 (n 30, up 0, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.00 (n 30, up 0, down 0); H(REL+0.5) +0.00 (n 18, up 0, down 0); run-on +0.00 (n 18, up 0, down 0)
+       peak yaw toward (reported): A0 +55 / E1g +55 deg/s; base H(2.5) median +31.7, E1g +31.7
+   G1: Compress median -1.11 (MISSED); faster (>= +3, 2/3 up): no; stances below 0: compress
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     compress steer: tS 3: -0.09 / -0.08 (n 13) [+8.42]; tS 4: -0.05 / -0.05 (n 12) [+7.02]; tS 5: -0.02 / +0.00 (n 8) [+5.71]
+     compress straight: tS 3: +0.00 / +0.00 (n 16) [+9.49]; tS 4: +0.00 / +0.00 (n 16) [+8.12]; tS 5: +0.00 / +0.00 (n 15) [+5.93]
+     crouch steer: tS 3: +0.00 / +0.00 (n 19) [+8.61]; tS 4: +0.00 / +0.00 (n 17) [+7.30]; tS 5: +0.00 / +0.00 (n 16) [+5.57]
+     crouch straight: tS 3: +0.00 / +0.00 (n 16) [+9.56]; tS 4: +0.00 / +0.00 (n 16) [+7.89]; tS 5: +0.00 / +0.00 (n 15) [+6.06]
+     none steer: tS 3: +0.00 / +0.00 (n 18) [+8.05]; tS 4: +0.00 / +0.00 (n 17) [+6.91]; tS 5: +0.00 / +0.00 (n 14) [+6.10]
+     none straight: tS 3: +0.00 / +0.00 (n 16) [+9.35]; tS 4: +0.00 / +0.00 (n 16) [+8.03]; tS 5: +0.00 / +0.00 (n 15) [+5.63]
+     snap steer: tS 3: +0.00 / +0.00 (n 14) [+8.20]; tS 4: +0.00 / +0.00 (n 8) [+6.16]; tS 5: +0.00 / +0.00 (n 2) [+3.20]
+     snap straight: tS 3: +0.00 / +0.00 (n 16) [+9.45]; tS 4: +0.00 / +0.00 (n 16) [+7.74]; tS 5: +0.00 / +0.00 (n 15) [+4.66]
+   V1: MISSED: compress steer vW tS 3 -0.09, compress steer vG tS 3 -0.08, compress steer vW tS 4 -0.05, compress steer vG tS 4 -0.05, compress steer vW tS 5 -0.02
+## lines A1E1g vs A1
+== <scratch>/runs/b1 (big, seeds [1, 2, 3], REL 2.0); base A1; arms A1E1g
+
+-- A1E1g against A1: matched 228 of 228 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A1: 38 Compress turns, balance falls 18 / >=3.5 15 / >=4.0 15
+   S1 bench check (all) A1E1g: 38 Compress turns, balance falls 21 / >=3.5 18 / >=4.0 18
+   S1 bench check (matched) A1: 38 Compress turns, balance falls 18 / >=3.5 15 / >=4.0 15
+   S1 bench check (matched) A1E1g: 38 Compress turns, balance falls 21 / >=3.5 18 / >=4.0 18
+   S2: lasting rides lost 6
+     big:s2:w15:compress:right: balance 1.97
+     big:s3:w6:compress:right: balance 1.97
+     big:s3:w7:compress:left: balance 1.48
+     big:s3:w7:compress:right: balance 1.50
+     big:s3:w9:compress:left: balance 1.58
+     big:s3:w9:compress:right: balance 1.57
+   lasting rides gained 3: big:s2:w10:compress:right (balance 2.25), big:s2:w12:compress:left (balance 3.33), big:s3:w13:compress:right (balance 2.52)
+   CLAUDE.md: balance falls 0.25 s or more sooner 6
+     big:s1:w5:compress:right: 2.13 -> 1.70
+     big:s1:w9:compress:left: 2.72 -> 2.02
+     big:s2:w10:compress:left: 2.27 -> 2.02
+     big:s3:w10:compress:right: 1.87 -> 1.60
+     big:s3:w13:compress:left: 2.60 -> 2.03
+     big:s3:w6:compress:left: 2.27 -> 1.55
+   lowest reserve down by more than 0.10: 9
+     big:s1:w5:compress:right: 0.142 -> 0.009
+     big:s2:w15:compress:left: 0.312 -> 0.058
+     big:s2:w15:compress:right: 0.312 -> 0.000
+     big:s2:w6:compress:left: 0.339 -> 0.206
+     big:s2:w6:compress:right: 0.338 -> 0.169
+     big:s3:w7:compress:left: 0.351 -> 0.000
+     big:s3:w7:compress:right: 0.331 -> 0.000
+     big:s3:w9:compress:left: 0.322 -> 0.000
+     big:s3:w9:compress:right: 0.322 -> 0.000
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s1:w5:compress:right +12.15, big:s1:w9:compress:left +11.89, big:s2:w10:compress:left +12.33, big:s2:w15:compress:right +9.95, big:s3:w10:compress:right +7.15, big:s3:w13:compress:left +11.79, big:s3:w6:compress:left +6.04, big:s3:w6:compress:right +6.87, big:s3:w7:compress:left +8.15, big:s3:w7:compress:right +8.21, big:s3:w9:compress:left +8.51, big:s3:w9:compress:right +8.64
+   G1 / G2 (paired, toward the steer, deg):
+     none: H(2.5) +0.00 (n 19, up 0, down 0); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.00 (n 30, up 0, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.00 (n 30, up 0, down 0); H(REL+0.5) +0.00 (n 19, up 0, down 0); run-on +0.00 (n 19, up 0, down 0)
+       peak yaw toward (reported): A1 +66 / A1E1g +66 deg/s; base H(2.5) median +35.1, A1E1g +35.1
+     compress: H(2.5) -1.11 (n 14, up 2, down 12); H(1.5) +1.66 (n 32, up 24, down 8); H(2.0) -0.28 (n 22, up 10, down 12); C(1.5) -1.76 (n 32, up 5, down 27); C(2.0) +1.36 (n 22, up 18, down 4); H(REL+0.5) -1.11 (n 14, up 2, down 12); run-on -1.87 (n 14, up 4, down 10)
+       peak yaw toward (reported): A1 +33 / A1E1g +100 deg/s; base H(2.5) median +25.1, A1E1g +23.9
+     crouch: H(2.5) +0.00 (n 21, up 0, down 0); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.00 (n 32, up 0, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.00 (n 32, up 0, down 0); H(REL+0.5) +0.00 (n 21, up 0, down 0); run-on +0.00 (n 21, up 0, down 0)
+       peak yaw toward (reported): A1 +36 / A1E1g +36 deg/s; base H(2.5) median +23.4, A1E1g +23.4
+     snap: H(2.5) +0.00 (n 18, up 0, down 0); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.00 (n 30, up 0, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.00 (n 30, up 0, down 0); H(REL+0.5) +0.00 (n 18, up 0, down 0); run-on +0.00 (n 18, up 0, down 0)
+       peak yaw toward (reported): A1 +55 / A1E1g +55 deg/s; base H(2.5) median +31.7, A1E1g +31.7
+   G1: Compress median -1.11 (MISSED); faster (>= +3, 2/3 up): no; stances below 0: compress
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     compress steer: tS 3: -0.09 / -0.08 (n 13) [+8.42]; tS 4: -0.05 / -0.05 (n 12) [+7.02]; tS 5: -0.02 / +0.00 (n 8) [+5.71]
+     compress straight: tS 3: +0.00 / +0.00 (n 16) [+9.49]; tS 4: +0.00 / +0.00 (n 16) [+8.12]; tS 5: +0.00 / +0.00 (n 15) [+5.93]
+     crouch steer: tS 3: +0.00 / +0.00 (n 19) [+8.61]; tS 4: +0.00 / +0.00 (n 17) [+7.30]; tS 5: +0.00 / +0.00 (n 16) [+5.57]
+     crouch straight: tS 3: +0.00 / +0.00 (n 16) [+9.56]; tS 4: +0.00 / +0.00 (n 16) [+7.89]; tS 5: +0.00 / +0.00 (n 15) [+6.06]
+     none steer: tS 3: +0.00 / +0.00 (n 18) [+8.05]; tS 4: +0.00 / +0.00 (n 17) [+6.91]; tS 5: +0.00 / +0.00 (n 14) [+6.10]
+     none straight: tS 3: +0.00 / +0.00 (n 16) [+9.35]; tS 4: +0.00 / +0.00 (n 16) [+8.03]; tS 5: +0.00 / +0.00 (n 15) [+5.63]
+     snap steer: tS 3: +0.00 / +0.00 (n 14) [+8.20]; tS 4: +0.00 / +0.00 (n 8) [+6.16]; tS 5: +0.00 / +0.00 (n 2) [+3.20]
+     snap straight: tS 3: +0.00 / +0.00 (n 16) [+9.45]; tS 4: +0.00 / +0.00 (n 16) [+7.74]; tS 5: +0.00 / +0.00 (n 15) [+4.66]
+   V1: MISSED: compress steer vW tS 3 -0.09, compress steer vG tS 3 -0.08, compress steer vW tS 4 -0.05, compress steer vG tS 4 -0.05, compress steer vW tS 5 -0.02
+## G0 (reported)
+# G0 on <scratch>/runs/b1, seeds [1, 2, 3]: A0 as base
+
+A0: fall side (Compress single steers, balance) {'in': 17, 'after release': 16, 'total': 18, 'out': 1, 'before release': 2}
+
+## E1g - A0 (matched Compress turns: 38)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +14.50 | +5.60 | +8.33 (36/36) |
+| bank+0.5 | +12.01 | +11.67 | +0.24 (18/32) |
+| rail+0.5 | +3.09 | +6.91 | -3.84 (7/32) |
+| H+0.3 | +2.75 | -1.72 | +4.64 (36/36) |
+| H+0.5 | +1.11 | -0.21 | +1.66 (24/32) |
+| H+0.75 | +7.84 | +2.64 | +5.55 (25/25) |
+| H+1.0 | +9.10 | +8.63 | -0.28 (10/22) |
+| wrong-way min | -5.16 | -2.00 | -3.09 (2/32) |
+| M+0.3 | +36.70 | +26.57 | +6.88 (26/36) |
+| min res | +0.28 | +0.41 | -0.13 (1/32) |
+| M first >= 60 N.m (s) | +0.15 (none 4) | +0.64 (none 8) | -0.46 (28 sooner / 28) |
+
+- **G0 gains:** no (H+0.5 +1.66, 24/32 up; wrong-way min -3.09; standing at +0.5 s in both 32/38: a read)
+- P3 (H+1.0 >= +3, two thirds up): no (-0.28, 10/22)
+- S1 (a) Compress turn balance falls (matched): 21 against 18 -> not met; (b) <= 9 per seed set: not met
+- S2: lasting rides lost 6 ['s2:w15:compress:right balance 1.97', 's3:w6:compress:right balance 1.97', 's3:w7:compress:left balance 1.48', 's3:w7:compress:right balance 1.50', 's3:w9:compress:left balance 1.58', 's3:w9:compress:right balance 1.57']; gained 3; balance falls 0.25 s or more sooner 6
+- fall side (Compress single steers, balance): {'in': 21, 'after release': 11, 'total': 21, 'before release': 10}
+- labels: rides.jsonl
+# G0 on <scratch>/runs/b1, seeds [1, 2, 3]: A1 as base
+
+A1: fall side (Compress single steers, balance) {'in': 17, 'after release': 16, 'total': 18, 'out': 1, 'before release': 2}
+
+## A1E1g - A1 (matched Compress turns: 38)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +14.50 | +5.60 | +8.33 (36/36) |
+| bank+0.5 | +12.01 | +11.67 | +0.24 (18/32) |
+| rail+0.5 | +3.09 | +6.91 | -3.84 (7/32) |
+| H+0.3 | +2.75 | -1.72 | +4.64 (36/36) |
+| H+0.5 | +1.11 | -0.21 | +1.66 (24/32) |
+| H+0.75 | +7.84 | +2.64 | +5.55 (25/25) |
+| H+1.0 | +9.10 | +8.63 | -0.28 (10/22) |
+| wrong-way min | -5.16 | -2.00 | -3.09 (2/32) |
+| M+0.3 | +36.70 | +26.57 | +6.88 (26/36) |
+| min res | +0.28 | +0.41 | -0.13 (1/32) |
+| M first >= 60 N.m (s) | +0.15 (none 4) | +0.64 (none 8) | -0.46 (28 sooner / 28) |
+
+- **G0 gains:** no (H+0.5 +1.66, 24/32 up; wrong-way min -3.09; standing at +0.5 s in both 32/38: a read)
+- P3 (H+1.0 >= +3, two thirds up): no (-0.28, 10/22)
+- S1 (a) Compress turn balance falls (matched): 21 against 18 -> not met; (b) <= 9 per seed set: not met
+- S2: lasting rides lost 6 ['s2:w15:compress:right balance 1.97', 's3:w6:compress:right balance 1.97', 's3:w7:compress:left balance 1.48', 's3:w7:compress:right balance 1.50', 's3:w9:compress:left balance 1.58', 's3:w9:compress:right balance 1.57']; gained 3; balance falls 0.25 s or more sooner 6
+- fall side (Compress single steers, balance): {'in': 21, 'after release': 11, 'total': 21, 'before release': 10}
+- labels: rides.jsonl
+## flick
+<scratch>/runs/b1: E1g against A0, 38 matched rides with an onset
+  wrong-way min (deg): arm -5.14, base -2.00, paired -3.09 (30 deeper / 32)
+  peak wrong-way yaw (deg/s): paired -60.60 (32 deeper / 32)
+  wrong-way time (s): arm +0.28, base +0.50, paired -0.22 (1 longer / 34); not back by +1.0 s or fallen first: arm 4, base 4
+<scratch>/runs/b1: A1E1g against A1, 38 matched rides with an onset
+  wrong-way min (deg): arm -5.14, base -2.00, paired -3.09 (30 deeper / 32)
+  peak wrong-way yaw (deg/s): paired -60.60 (32 deeper / 32)
+  wrong-way time (s): arm +0.28, base +0.50, paired -0.22 (1 longer / 34); not back by +1.0 s or fallen first: arm 4, base 4

@@ -1,0 +1,56 @@
+
+### C1, the held line: A1
+
+| water | ψ | stance | lines | pass | ends | ground 1 / 2 / 3 s | through 1 / 2 / 3 s | held ψ p50 (p10-p90) | full lock (stick) | full lock (proxy; agrees) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 50 | tall | 44 | 0 | balance 33, held 3 s 10, ? 1 | 8.92 / 8.43 / 8.02 | 7.61 / 8.70 / 8.11 | 31.3 (13.8-44.2) | 37 % | 36 %; 98 % |
+| today | 60 | tall | 44 | 0 | balance 43, held 3 s 1 | 8.52 / 7.15 / 6.17 | 6.88 / 8.09 / 6.44 | 37.5 (14.8-46.4) | 49 % | 47 %; 98 % |
+| today | 50 | Compress | 44 | 1 | held 3 s 29, balance 14, ? 1 | 8.74 / 10.33 / 9.34 | 7.42 / 10.20 / 9.70 | 27.6 (17.7-37.8) | 47 % | 47 %; 98 % |
+| today | 60 | Compress | 44 | 11 | held 3 s 27, balance 16, ? 1 | 8.44 / 10.09 / 9.85 | 6.87 / 9.47 / 10.63 | 32.7 (20.1-44.9) | 67 % | 66 %; 98 % |
+| kin | 50 | tall | 44 | 13 | held 3 s 22, balance 21, ? 1 | 7.96 / 9.10 / 8.53 | 6.42 / 8.51 / 7.59 | 26.5 (3.0-48.6) | 54 % | 54 %; 98 % |
+| kin | 60 | tall | 44 | 21 | held 3 s 22, balance 20, lost board 1, ? 1 | 7.41 / 9.37 / 8.64 | 5.66 / 8.25 / 7.74 | 26.3 (0.1-42.1) | 76 % | 76 %; 97 % |
+| kin | 50 | Compress | 44 | 18 | held 3 s 32, balance 10, impact 1, ? 1 | 7.30 / 8.38 / 8.89 | 5.75 / 7.39 / 7.82 | 25.8 (15.0-42.6) | 58 % | 58 %; 97 % |
+| kin | 60 | Compress | 44 | 29 | held 3 s 33, balance 9, lost board 1, ? 1 | 6.85 / 7.99 / 8.01 | 5.19 / 6.77 / 7.46 | 29.1 (15.4-44.2) | 78 % | 78 %; 98 % |
+
+### C2, the S-line: A1
+
+today: 44 lines; ends: balance 16, lost board 28
+  speed p50 (n standing), ground / through: 1 s 7.95 / 6.92 (9); 2 s - / - (0); 3 s - / - (0); 4 s - / - (0); 5 s - / - (0); 6 s - / - (0); 7 s - / - (0); 7.98 s - / - (0)
+  time above 0.3 of the face: p50 0.12 of 8 s; 1.00 of the time standing
+  up turns: 1 (0.0 a line); length p50 0.78 s; heading change toward its side p50 -96.9 deg; speed kept p50 ground 0.46, through 0.49
+  down turns: 0 (0.0 a line); length p50 - s; heading change toward its side p50 - deg; speed kept p50 ground -, through -
+kin: 44 lines; ends: balance 29, lost board 15
+  speed p50 (n standing), ground / through: 1 s 7.58 / 6.01 (11); 2 s - / - (0); 3 s - / - (0); 4 s - / - (0); 5 s - / - (0); 6 s - / - (0); 7 s - / - (0); 7.98 s - / - (0)
+  time above 0.3 of the face: p50 0.11 of 8 s; 1.00 of the time standing
+  up turns: 0 (0.0 a line); length p50 - s; heading change toward its side p50 - deg; speed kept p50 ground -, through -
+  down turns: 0 (0.0 a line); length p50 - s; heading change toward its side p50 - deg; speed kept p50 ground -, through -
+
+### C1, the held line: A1E1g
+
+| water | ψ | stance | lines | pass | ends | ground 1 / 2 / 3 s | through 1 / 2 / 3 s | held ψ p50 (p10-p90) | full lock (stick) | full lock (proxy; agrees) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 50 | tall | 44 | 0 | balance 33, held 3 s 10, ? 1 | 8.92 / 8.43 / 8.02 | 7.61 / 8.70 / 8.11 | 31.3 (13.8-44.2) | 37 % | 36 %; 98 % |
+| today | 60 | tall | 44 | 0 | balance 43, held 3 s 1 | 8.52 / 7.15 / 6.17 | 6.88 / 8.09 / 6.44 | 37.5 (14.8-46.4) | 49 % | 47 %; 98 % |
+| today | 50 | Compress | 44 | 0 | balance 39, lost board 5 | 8.42 / - / - | 7.36 / - / - | 32.9 (14.3-45.4) | 31 % | 30 %; 94 % |
+| today | 60 | Compress | 44 | 0 | balance 40, lost board 4 | 8.04 / - / - | 6.73 / - / - | 42.6 (26.3-54.4) | 29 % | 28 %; 94 % |
+| kin | 50 | tall | 44 | 13 | held 3 s 22, balance 21, ? 1 | 7.96 / 9.10 / 8.53 | 6.42 / 8.51 / 7.59 | 26.5 (3.0-48.6) | 54 % | 54 %; 98 % |
+| kin | 60 | tall | 44 | 21 | held 3 s 22, balance 20, lost board 1, ? 1 | 7.41 / 9.37 / 8.64 | 5.66 / 8.25 / 7.74 | 26.3 (0.1-42.1) | 76 % | 76 %; 97 % |
+| kin | 50 | Compress | 44 | 0 | balance 44 | 7.21 / 3.05 / - | 5.48 / 3.12 / - | 31.7 (4.3-43.4) | 31 % | 30 %; 94 % |
+| kin | 60 | Compress | 44 | 0 | balance 43, lost board 1 | 6.84 / 7.09 / - | 5.18 / 6.65 / - | 37.9 (-4.2-49.6) | 46 % | 45 %; 95 % |
+
+### C2, the S-line: A1E1g
+
+today: 44 lines; ends: balance 16, lost board 28
+  speed p50 (n standing), ground / through: 1 s 7.95 / 6.93 (9); 2 s - / - (0); 3 s - / - (0); 4 s - / - (0); 5 s - / - (0); 6 s - / - (0); 7 s - / - (0); 7.98 s - / - (0)
+  time above 0.3 of the face: p50 0.12 of 8 s; 1.00 of the time standing
+  up turns: 1 (0.0 a line); length p50 1.20 s; heading change toward its side p50 -53.8 deg; speed kept p50 ground 0.50, through 0.52
+  down turns: 1 (0.0 a line); length p50 0.00 s; heading change toward its side p50 0.2 deg; speed kept p50 ground 0.97, through 0.98
+kin: 44 lines; ends: balance 29, lost board 15
+  speed p50 (n standing), ground / through: 1 s 7.58 / 6.01 (11); 2 s - / - (0); 3 s - / - (0); 4 s - / - (0); 5 s - / - (0); 6 s - / - (0); 7 s - / - (0); 7.98 s - / - (0)
+  time above 0.3 of the face: p50 0.11 of 8 s; 1.00 of the time standing
+  up turns: 0 (0.0 a line); length p50 - s; heading change toward its side p50 - deg; speed kept p50 ground -, through -
+  down turns: 0 (0.0 a line); length p50 - s; heading change toward its side p50 - deg; speed kept p50 ground -, through -
+
+### V2: A1E1g against A1
+  today: 44 crests paired; ground 5 s 0.00 (standing in both -), 8 s 0.00 (standing in both -) m/s; time above 0.3 0.00 of 8 s; V2 not met
+  kin: 44 crests paired; ground 5 s 0.00 (standing in both -), 8 s 0.00 (standing in both -) m/s; time above 0.3 0.00 of 8 s; V2 not met

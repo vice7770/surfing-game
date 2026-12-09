@@ -116,8 +116,11 @@ for arm in arms:
         print(f'| {q} | {med(va[q])} | {med(vb[q])} | {med(pa[q])} ({sum(x > 0 for x in pa[q])}/{len(pa[q])}) |')
     print(f"| M first >= 60 N.m (s) | {med(tm['a'])} (none {tm['a none']}) | {med(tm['b'])} (none {tm['b none']}) | {med(tm['pairs'])} ({sum(x < 0 for x in tm['pairs'])} sooner / {len(tm['pairs'])}) |")
     h = pa['H+0.5']; ww = pa['wrong-way min']
-    gains = bool(h) and st.median(h) >= 1.5 and sum(x > 0 for x in h) >= 2 * len(h) / 3 and bool(ww) and st.median(ww) >= -0.5
-    print(f'\n- **G0 gains:** {"yes" if gains else "no"} (H+0.5 {med(h)}, {sum(x > 0 for x in h)}/{len(h)} up; wrong-way min {med(ww)})')
+    # part 2's ruling (REGISTRATION.md §8): a read counts only if at least two thirds of the cell's turns stand at the sample
+    valid = len(h) >= 2 * len(keys) / 3
+    gains = valid and bool(h) and st.median(h) >= 1.5 and sum(x > 0 for x in h) >= 2 * len(h) / 3 and bool(ww) and st.median(ww) >= -0.5
+    print(f'\n- **G0 gains:** {"yes" if gains else "no"} (H+0.5 {med(h)}, {sum(x > 0 for x in h)}/{len(h)} up; wrong-way min {med(ww)}; '
+          f'standing at +0.5 s in both {len(h)}/{len(keys)}: {"a read" if valid else "no read, under two thirds"})')
     h1 = pa['H+1.0']
     print(f'- P3 (H+1.0 >= +3, two thirds up): {"yes" if h1 and st.median(h1) >= 3 and sum(x > 0 for x in h1) >= 2 * len(h1) / 3 else "no"} ({med(h1)}, {sum(x > 0 for x in h1)}/{len(h1)})')
     # S1 (a) and S2 on the matched rides of every script
