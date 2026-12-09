@@ -18,8 +18,9 @@
       rate.
     - If the held line keeps his speed on `vb`, the loss is the turn, which is movement work. If it does not, the wave or
       the drag comes first.
-    - Port 5193 was stopped after his ride. Movement stays held on his 12-06 word until he says otherwise. His three
-      points go to the surfer track with W1b's result.
+    - Port 5193 was stopped after his ride. His three points go to the surfer track with W1b's result.
+    - **His call (about 00:52 UTC),** asked when the turn work should start: "After the result" (W1b's). Movement
+      stays held until then.
 - **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
   - **His words:** "I dont have time to test, what work can your start without my input".
   - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
