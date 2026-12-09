@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 02:34 UTC (surfer track): 3.9j's phase 2 has started, at 2 game processes.**
+  - The orchestration session gave the word at about 02:31 UTC, with W1b's last bot runs still going.
+  - **Until W1b's log says "pipeline done":** 2 processes, and no stability report except the `big_s1` reproduction
+    check. After that: 4, and each report alone with its 4.
+  - **Gates the coordinator holds:**
+    - the cap file, raised from 2 to 4 when W1b ends;
+    - the gate for the reports;
+    - the gate for part C, opened once the orchestration sends W1b's `vb` bot line and the case is read on it.
+  - **The tools** are `claude/turn-round` `56641373`: the tap wrapper, the bot probe with the arms' switches and the
+    S-line, the queue and the readers, checked on the reference copies only.
+  - **S1 with rule 5** [M, the builder's count, recounted by me from W1b's ride files]:
+    - on `vb`, 15 of the 38 Compress turns fall on balance at 3.5 m/s or more (18 in all);
+    - on today's wave without `vb`, 7 of 36 (8 in all);
+    - so `vb` misses rule 9's cap of 9 under rule 5 too.
 - **Status, 2026-12-09, about 02:21 UTC (surfer track): 3.9j's phase 1 is reviewed and accepted. No ride has run.**
   - **The port** of `claude/exit-early` is merge `56ee4672`; `claude/turn-round` is at `16c00b25`, checked on the remote.
     - [M] My check: its source diff equals exit-early's own change, file by file. The online pin list is the union of
