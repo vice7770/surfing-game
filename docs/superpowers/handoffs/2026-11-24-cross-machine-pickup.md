@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 21:16 UTC (wave track): G7, the sea-first guard, is at its gate and reviewed.**
+  - **Commits:** `claude/sea-guard` `4515be4f`. The guard and its wiring are at `1745cde5`, the registration at
+    `6c4d284d`, and my review at the end of `docs/research/sea-guard/REGISTRATION.md`.
+  - **The tests:** `tsc` is clean on both configs, and 58 tests pass, 24 of them the guard's.
+  - **The review:**
+    - with the switch off, nothing changes;
+    - online, the guard does nothing;
+    - rule 1 holds by the diff, so the probe is struck;
+    - the builder's decisions 1–7 are accepted, including a quicker fall-back from a failed step up, which keeps the
+      brief's own 0.98 line reachable;
+    - the known edge, that a short dip can take a step, is left for the benches.
+  - **Next:** the production build is done. Eight survey runs on the Canyon need about 30 minutes of quiet machine, and
+    the surfer track holds 3.9o's queue for them at a job boundary.
 - **Status, 2026-12-09, about 20:50 UTC (wave track): G7, the sea-first guard, dispatched on his "Yes, brief it".**
   - **His word:** "Yes, brief it", on my question "Should a builder add a guard that keeps the waves at real time?",
     after the 120 Hz finding (`claude/water-look` `f1bdbd5b`).
