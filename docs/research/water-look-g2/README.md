@@ -232,3 +232,42 @@ the same work. They span −0.5 to +1.5 ms. The cost is at most about 1.5 ms and
 - Today's faults left alone: the short dash and the navy sliver on the pool's face, the crest light's cyan band on
   the Canyon with a low sun behind the waves.
 - No one has played with either switch yet.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 03:43 UTC, 2026-12-09. The builder's text above is unchanged.*
+
+- **The branch** [M]: head `d5f57390` on the remote, as handed back. All three commits carry the trailer.
+- **The scope** [M, read in the diff]:
+  - The diff touches only drawing code, the stills tool, the tests and the docs.
+  - `src/main.ts`'s online pins, the solver, `PhysicalMode` and the rider are unchanged.
+  - The glow's new uniforms join a program only with the switch on. `applyGlowOptics` writes only the glow's own
+    uniform object.
+  - The face gain's new value (1, was 0.35) is read only by the face glow.
+- **Types and tests** [M, run again]:
+  - `tsc --noEmit` is clean on `tsconfig.json` and `server/tsconfig.json`.
+  - `lookSwitches.test.ts` and `waterGlow.test.ts` pass, 11 of 11. I did not run the whole scene suite again.
+- **Rule 1** [M, the probe's ten files]: in every sea, the switches off and on give the same hashes, and each final
+  hash equals G1's table. The probe steps the simulation only, and G2 changes no solver file.
+- **The advisor's copy** [M]: byte for byte the answer it gave.
+- **Names and paths** [M]: no local path, and no other game's name, in G2's files or commit messages.
+- **The sheets, by eye,** agree with the text above:
+  - **Sheet 1:** the specks are gone. The short dash left is in the all-off still too. In the control still with
+    `?tubeLook=merge`, the dash is gone too [M, one still].
+  - **Sheet 2:** the streaks are weaker at both spots.
+  - **Sheet 3:** the lines move with the face. Thumbnails cannot show fine shimmer, so motion at full size is still for
+    Vicente's eye.
+  - **Sheet 4:** the Canyon is unchanged, even at ×100, and no swell carries a band from 25 m. Nothing changes with
+    the sun behind the camera, and the glow under the pool's lip is as G1 left it.
+- **The Canyon's faces** [M by the builder; the reading is mine]:
+  - The glow is right to show nothing on faces of 22–33°.
+  - The local study found the same: a glow and streaks need steep faces and thin lips.
+  - Steeper faces are wave shape work, which waits for Vicente.
+- **Today's own faults, found here and not changed:**
+  - **The default crest light** draws a cyan band under a low sun behind the waves. It comes from the same level march
+    and loose guard the advisor found in G1's glow (`CREST_STEEPNESS` 0.01–0.05). The next round takes it on, behind
+    the switch.
+  - **The pool face's short navy dash** is one of the navy outlines that the dev switch `?tubeLook=merge` guards
+    (ruling 10, 2026-11-11).
+- **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
+  looked at them.
