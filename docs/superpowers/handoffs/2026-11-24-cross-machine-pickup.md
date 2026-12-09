@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 22:00 UTC (wave track): G7, the sea-first guard, benched. Every pass line is met.**
+  - **Record:** `claude/sea-guard` `0cc51cd8`, `docs/research/sea-guard/README.md`. Eight runs on the Canyon at
+    21:31–21:57 UTC, in a quiet window the surfer track held. The machine went back to it at 21:56.
+  - **A (the screen's cap, all seven look switches, full pixels):**
+    - guard off: 112 fps, the sea at 0.373 of real time;
+    - guard on: 4.4 s into the ride it drops to 60 fps at render scale 1.00, and the sea keeps 0.991 over the 60 s;
+    - the guard retried 120 fps once, fell back within 1 s and held for 60 s. [M]
+  - **B (Ultra) and C (High), at 60 fps:** no step in any ride, menu or the Wave Lab. The frame rate and the sea were
+    unchanged: 60.0 fps, 1.000–1.001. [M]
+  - **Findings:**
+    - a gap cuts the new-sea ignore from 3 s to about 1.4 s; the fix is with the builder;
+    - the 2 s reading ran near 0.97 at Ultra without a step;
+    - Ultra's sea step varied between runs, 11.6–16.5 ms p50;
+    - each retry costs about 1 s of slow waves.
+  - **His calls:** whether to try it (it needs a server from its branch, after his front-pump test); the retry policy;
+    the default.
 - **Status, 2026-12-09, about 21:16 UTC (wave track): G7, the sea-first guard, is at its gate and reviewed.**
   - **Commits:** `claude/sea-guard` `4515be4f`. The guard and its wiring are at `1745cde5`, the registration at
     `6c4d284d`, and my review at the end of `docs/research/sea-guard/REGISTRATION.md`.
