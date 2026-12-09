@@ -375,4 +375,52 @@ alone with its 4 (K0's single process excepted, counted as one of the 4).
 | P7 | C1 on `&flowW=kinematic`: fewer passes than on today's water | 0.7 |
 | P8 | V1 (median ≥ 0 at tS 3–5) holds for A1 on rb1 | 0.5 |
 
+## 12. Amendments before phase 2 (the coordinator's acceptance and rulings, about 02:20 UTC; written from 02:29 UTC, before any row)
+
+- **C2** (§5): my reading stands. The down turn follows the up turn directly; it ends at ψ ≤ 50° or after 1.2 s; the rider is
+  released until the next up turn. **The S-line from a real catch is not in this round** (listed under what remains).
+- **S1 and rule 5:** the S4 filter applies to S1. A0's S1 on `vb` is given three ways (unfiltered, at ≥ 3.5 m/s, at ≥ 4.0 m/s),
+  with whether A0 then meets part (b). From W1b's `vb` report, read now by `tools/report.py` [M]: **18 / 15 / 15** balance
+  falls on 38 Compress turns, so part (b) is not met at any of the three; the three below 3.5 m/s are `big:s2:w16:compress:right`
+  (2.58 m/s), `big:s2:w16:compress:left` (3.03) and `big:s1:w6:compress:right` (3.46). These stand as A0's once K0 finds W1b's
+  `big_s1` equal to this build's. Part (b) is judged on the S4 count (≥ 3.5 m/s); the other two are reported.
+- **S3 (ii)** stays the braced default build against `baseline-full.json` (braced, without the dry legs). **For an arm proposed
+  for his ride**, its full report is also run with `&deckHollow=dry` added, after the braced one, time permitting, and compared
+  with W1b's report-today (`ref/w1b-report-today/`, its rides matched as in §7) by `tools/report.py` (all groups).
+- **The interim summary:** when the controls and parts A and B on seeds 1–3 are read, a summary goes to the coordinator (each
+  arm's line verdicts with their numbers, and its log entry: what changed and its switch; the effect on speed, turn rate,
+  turn-back time and falls; the address to ride); the gated parts go on without waiting. The brief's 6-hour limit counts from
+  phase 2's start.
+- **The job order** (`jobs.txt`): the controls (K0, K1, K3), then K2 alone; part A's b1, rb1, rb2; part B's e1; his way (hw,
+  ehw); b2 and e2; the X1 gate; part C (A0 and its S-line control, then the gated arms); the held-out seeds; S3. b1, the
+  reversal bench and e1 go first so that parts A and B's main lines are read early if time runs short.
+
+### The tools, written before phase 2 (no game process; the readers run on the reference copies only)
+
+| file | what |
+| --- | --- |
+| `turn-ride.ts` | the bench probe with the tap: `hold-tap.ts` then `exit-probe.ts`, both unchanged |
+| `bot-probe.ts` | W1b's bot probe copied with §5's four changes (`--extra`, the three rider keys, `heldSteer`, the S-line with `--sline 0` to turn it off); W1b's file is unchanged |
+| `jobs.txt` | the queue's jobs, with `<scratch>` and `<wt>` placeholders |
+| `tools/queue.py` | 3.9e's queue: the scratch from `R39J`, the worktree from `WT`, the tap's `OUT` per job, `wait` lines, at most 4 of mine |
+| `tools/build.sh` | the bundles (the tap wrapper, the probe alone, the base and merged entry probes, the bot probe, the report) |
+| `tools/label.sh`, `tools/label_py.py`, `tools/ride.py` | the labels: the report's own rule (`--reuse`) for seeds 1–3; 3.8v's Python copy for seeds 4–5 |
+| `tools/lines.py` | S1 (bench check), S2, S4, CLAUDE.md's rules, G1, G2, V1 and the peak yaw, on matched rides |
+| `tools/turnback.py` | G3 on the reversal bench |
+| `tools/tap.py` | the tap's rows mapped to variant and wave, checked, and the face per arm |
+| `tools/report.py` | S1 three ways and S3 on report folders, matched by `id` and `standSea` |
+| `tools/bots.py` | C1, C2, V2, and the S-line control (`--same`) |
+
+The readers' checks before any row [M]:
+- `label_py.py --check` on W1b's `vb` report: 171 of 171 rides labelled as the report.
+- `report.py` on W1b's `vb` report against itself: 171 matched, no regression; on `vb` against today's report: **54 matched of
+  162** shared ids, the orchestration session's count; S1 18 / 15 / 15 on `vb` and 8 / 7 / 7 on today's wave.
+- `lines.py` on the same pair (no `o` rows in report files, so G1 reads nothing there): S1 counts equal `report.py`'s.
+- `turnback.py` on a synthetic reversal (yaw turning back 0.32 s and 0.12 s after t_rev): 0.32 and 0.12 s, paired −0.20 s.
+- `bots.py` on synthetic bot files: the tables, the full-lock share against the proxy, and `--same`.
+- `tsc` on the two new TypeScript files with the project's options: clean except W1b's own unused `GRAVITY` import, which
+  the copy keeps (`noUnusedLocals`; `tsc -b` does not include `docs/`).
+- `tap.py` has no rows to read before phase 2; its own checks (the stand's sea time, the tap's speed against `vG`) stop it
+  on any mismatch.
+
 — Claude (*builder, surfer track*), 2026-12-09

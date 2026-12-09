@@ -1,0 +1,596 @@
+/**
+ * Round 3.9j, part C (REGISTRATION.md §5): W1b's bot probe (`canyon-bar-break/hold/bot-probe.ts`, copied) with four changes
+ * and nothing else; the held line's driver and rows are W1b's:
+ * 1. `--extra <address part>` (default empty), appended to the address after the rule: `&flowW=kinematic` and the arms'
+ *    switches reach the config, and the build check (every asked key built) covers them;
+ * 2. `RIDER_KEYS` += `stanceFwd`, `carveRelease`, `exitEarly` (the merged report's list), so the arms reach the rider;
+ * 3. `heldSteer`, a new top-level array: per held line (in `bots` order) the stick it sent on each sample, so the full lock is
+ *    read, not guessed; the `bots` rows are untouched;
+ * 4. **C2, the S-line** (`--sline 1`, the default; `--sline 0` rides none): at each crest that starts the held lines, one more
+ *    rider placed as C1's ψ 50° line, holding Compress (1) from its first step, in its own list (`slines`) with its own budget
+ *    object, stepped after the held lines on the same ghost water (the riders read the water and never push it). Its stick
+ *    (ψ from the local fall line toward the peel; "up" raises ψ toward the crest, stick +1 for a +x peel, "down" −1):
+ *    - released (0) from the placement;
+ *    - up: from the first step a released rider's share of the face is below 0.2;
+ *    - down: from the first step an up turn has the share above 0.6, or 1.2 s after the up turn started (the stick goes
+ *      from up to down in that step);
+ *    - the down turn ends once ψ is 50° or less, or 1.2 s after it started; then released until the next up turn;
+ *    - for 8 s from the placement, or a fall.
+ *    Each S-line sample: t, ground, through, share, riding, psiNow, res, st (the stick sent), ph (0 released, 1 up, 2 down),
+ *    and the step's budget `bud` (W1b's order). Each turn: { side: 'up' | 'down', t0, t1, ground0, ground1, through0,
+ *    through1, h0, h1 (the board's heading, deg) }.
+ *
+ * Round W1b (2026-12-09), parts 4 and 5: W1's face-and-hold probe (`claude/bar-break` `102558b9`,
+ * `docs/research/canyon-bar-break/face-probe.ts`) ported to his rider and his address. The changes, and nothing else:
+ * - the address is his ride address (`OWNER` below, the stability report's `OWNER` and his switches) plus `&barBreak=…`;
+ * - the bot riders are `RideSession`s built from that address the way the stability report builds its riders (every key of
+ *   the report's `RIDER_KEYS` that the config carries), on the report's water wrapper (`setSampleTime` passed through);
+ * - the bot's steer gain is `--gain` (W1's 2.5 by default);
+ * - each bot sample also records the balance reserve (`balanceReserve`) and the board's speed through the water (the
+ *   solver's depth-mean flow at the board, horizontal);
+ * - each bot sample also carries the step's speed budget (`budget.ts`, 3.8h's level budget, through the water), `bud`:
+ *   [slope, Fp + Fb, Ffr, Ffin, Frl, Ffro, the rest of the water's parts (Fam + Frad + Fbed + Fsuc + Fr), rel, wch, res, du,
+ *   u, the hull's drag over load], m/s over the step except u (m/s) and the ratio; null on a bot's first step;
+ * - each onset also records its cell's still depth, its distance up the beach to its column's shoreline and `canyonBarAt`.
+ *
+ * W1's header follows, unchanged.
+ *
+ * canyon-bar-break W1 (2026-12-08): the face-and-hold probe. Canyon B at Medium or Big, down the game's own config path
+ * (`?canyonWaves=true`, plus `?barBreak=vb|kennedy` for a rule), stage 2 on the CPU, its upcoast peak's +x arm from the tip
+ * (x −112) to the bowl (`bowlFrom`, x −57). Headless, one process. Writes one JSON file of rows; `face-report.ts` reads them.
+ *
+ *   npx rolldown docs/research/canyon-bar-break/face-probe.ts -o <scratch>/face-probe.mjs --format esm --platform node
+ *   node <scratch>/face-probe.mjs --rule today|vb|kennedy --size medium|big --seed 1 --periods 12 --json <file>
+ *
+ * Every 1/60 s step (the game's) it reads the solver's breaking on the arm. Definitions:
+ * - **an onset**: in one column, the most seaward breaking cell (strength > 0, still depth > 0.5 m) appearing where the column
+ *   had none for 1.5 s, or more than 10 m seaward of its last (a new crest). Its age at first sight > one step (1/60 s) means
+ *   it took an age from a breaking parent (`inheritedAge`, rule A): an **inherited** onset. Otherwise its own (fresh).
+ * - **by the curl**: an onset whose neighbour column (1 m along shore) broke on the same crest (within 8 m across shore) in
+ *   the 1.5 s before: the break arriving along the crest. Its direction is the way it arrived (+1: peeling toward +x).
+ * - **the face**: the surface η = h + bed (the solver's, as the board meets it; the roller lens is 0.5–3 cm and never writes
+ *   the water), along the steepest-ascent direction d through the face's steepest cell, sampled bilinearly every 0.25 m
+ *   over ±5 m. `local`: its steepest 0.5 m chord; `chord2`: its steepest 2 m chord; H: the crest (highest point up to 8 m
+ *   up the face) over the trough (lowest up to 8 m down it). Degrees.
+ * - **the hold**: for each curl onset at (x0, t0), the face 2–6 m along shore either side (ahead: the way the break
+ *   arrived), at t0 + 0.5, 0.75 … 2 s, its steepest cell searched across shore over the crest's travel; each sample tagged
+ *   broken (solver strength > 0 within 2 m of it) or not.
+ * - **the crest water at onset**: at the crest of the onset's profile, the depth-mean flow along the wave's travel (−d) over
+ *   the crest's speed c, and the game's reconstructed surface flow (`horizontalProfileGain` at the surface, the profile the
+ *   bodies feel) over c. c: the onset column's steepest-cell travel over the next 0.25 s, along −d.
+ * - **stability**: NaN anywhere; the solver's Froude-cap counters; switched cells (wet, still depth > 0.05 m, not dispersing:
+ *   the 0.8 d and Froude-2 switch) per step, whole window and the arm.
+ * - **the white line**: every 0.25 s, per column of the arm region (x −122 to −57), the most seaward cell with white > 0.3
+ *   (the drawn white, `whitewaterStrength`, and the solver's own) deeper than 0.5 m; the longest run of columns whose white
+ *   lies within 4 m across shore of the last (one column may be skipped), along shore, m. A wave: a new run more than 15 m
+ *   seaward of the live one. Per wave its longest line.
+ * - **take-off breaks**: crests whose onset falls in the take-off's columns (x −114 to −110).
+ * - **the floor**: breaking > 0.3 where no bar raises the bed (`canyonBarAt` −1), the still depth 4 m or more, and z < −60:
+ *   cells per step and the longest along-shore run of such columns in a step (a close-out across the floor).
+ * - **the peel**: the readout's (`peelEstimate`, the +x arm's angle) each second; and per crest, from its curl onsets in the
+ *   first 25 m from the tip: the curl's speed along the crest (perpendicular to d) v, α = atan(c / v), and c / sin α.
+ * - **the bot line** (each ridden standing tall and holding Compress): at the first curl onset of each crest in x −108 to −100, two ghost riders (they feel the water and
+ *   push back on nothing, so the sea is unchanged) placed standing on the face 2 m ahead of the curl at its steepest cell,
+ *   5 m/s along their heading on top of the water's flow, each holding its nose ψ = 50° or 60° off the local fall line
+ *   toward the peel by a proportional steer, for 3 s. Each step: its ground speed, its height on the face (over the trough,
+ *   as a share of H along the fall line through it) and whether it still rides. The rider is the game's default rider
+ *   (`RideSession` with no options), or `--rider new` (`?rider=new`). A probe of the wave, not of feel.
+ */
+import { writeFileSync } from 'node:fs';
+import { Quaternion, Vector3 } from 'three';
+import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
+import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
+import { horizontalProfileGain } from '../../../../src/physics/PhysicalBodyWaterField';
+import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
+import { RideSession } from '../../../../src/physics/RideSession';
+import type { SurfWater } from '../../../../src/physics/SurfWater';
+import { canyonBarAt, canyonShape } from '../../../../src/wave/Bathymetry';
+import type { BoussinesqSolver } from '../../../../src/wave/BoussinesqSolver';
+import { GRAVITY } from '../../../../src/wave/dispersion';
+import { SurfZoneSimulation, type SurfZoneConfig } from '../../../../src/wave/SurfZoneSimulation';
+import { Budget } from '../../canyon-bar-break/hold/budget';
+
+const arg = (name: string, fallback: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
+const RULE = arg('rule', 'today');
+const SIZE = arg('size', 'medium');
+const SEED = Number(arg('seed', '1'));
+const PERIODS = Number(arg('periods', '12'));
+const JSON_OUT = arg('json', '');
+const GAIN = Number(arg('gain', '2.5'));
+/** 3.9j: the address's extra part, and the S-line on or off. */
+const EXTRA = arg('extra', '');
+const SLINE = arg('sline', '1') !== '0';
+/** His ride address (the brief), without the rule. `flowW` stays off. */
+const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry';
+/** The stability report's `RIDER_KEYS` (`scripts/stability-ride.ts`), verbatim: the rider's options read from the config. */
+const RIDER_KEYS = [
+  'stroke', 'swim', 'extension', 'duckBody', 'snap', 'snapQuick', 'snapPivot', 'snapRecentre', 'snapDepth', 'snapStamp',
+  'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
+  'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
+  'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'deepPicture', 'slipAim', 'deepScope', 'slipShare', 'slipEnd', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly',
+] as const;
+/** Each line is ridden twice: standing tall (Compress 0) and holding Compress (1, the way the owner rides). */
+const COMPRESSES = [0, 1];
+const SEARCH = `${OWNER}${RULE === 'today' ? '' : `&barBreak=${RULE}`}${EXTRA}`;
+(globalThis as unknown as { location: { search: string } }).location = { search: SEARCH };
+const settings = physicalSettingsFor('canyon', { swell: SIZE, tide: 'mid', wind: 'calm', time: 'midday' } as never, { stage: 2, compute: 'cpu' } as never);
+const config = surfZoneConfigFor(settings as never, SEED, false, { stage: 2, compute: 'cpu' }) as SurfZoneConfig;
+if (config.canyonBed !== 'b' || (RULE !== 'today' && config.barBreak !== RULE) || (RULE === 'today' && config.barBreak !== undefined)) throw new Error(`config: canyonBed ${config.canyonBed}, barBreak ${config.barBreak}`);
+// The build check (the stability report's): every switch the address asks for, as the config built it.
+const riderOptions: Record<string, unknown> = {};
+for (const key of RIDER_KEYS) if ((config as unknown as Record<string, unknown>)[key] !== undefined) riderOptions[key] = (config as unknown as Record<string, unknown>)[key];
+const built: Record<string, { asked: string; built: string | null }> = {};
+for (const [k, v] of new URLSearchParams(SEARCH)) {
+  const c = config as unknown as Record<string, unknown>;
+  built[k] = { asked: v, built: k === 'canyonWaves' ? (config.canyonBed === 'b' ? 'true' : String(config.canyonBed ?? null)) : c[k] === undefined || c[k] === null ? null : String(c[k]) };
+}
+const refused = Object.entries(built).filter(([, b]) => b.asked !== b.built);
+if (refused.length) throw new Error(`refused: ${JSON.stringify(refused)}`);
+const started = Date.now();
+const sim = new SurfZoneSimulation(config, 'spun-up');
+const solver = sim.solver as BoussinesqSolver;
+const { nx, nz, xCenters, zCenters, dx } = solver;
+const B = canyonShape('b');
+const TIP = B.upPeakX;
+const ARM_END = TIP + B.bowlFrom;
+const STEP = 1 / 60;
+const SWASH = 0.5;
+const col = (x: number) => Math.min(nx - 1, Math.max(0, Math.round((x - xCenters[0]) / dx)));
+const armCols: number[] = [];
+for (let c = col(TIP); c <= col(ARM_END); c += 1) armCols.push(c);
+const regionCols: number[] = [];
+for (let c = col(TIP - 10); c <= col(ARM_END); c += 1) regionCols.push(c);
+/** The arm and the bowl, to where its crest has backed off (the arm's line runs on into it). */
+const wideCols: number[] = [];
+for (let c = col(TIP - 10); c <= col(TIP + B.bowlEnd + B.bowlBackOff); c += 1) wideCols.push(c);
+const firstRow = solver.rowBelow(sim.tank.fineFrom);
+/** Each column's shoreline: the first cell shoreward (+z) of the fine region with still depth 0 or less. */
+const shoreZ = new Float64Array(nx).fill(Number.NaN);
+for (let c = 0; c < nx; c += 1) for (let iz = firstRow; iz < nz; iz += 1) if (solver.restLevel - solver.bed[iz * nx + c] <= 0) { shoreZ[c] = zCenters[iz]; break; }
+const deg = (slope: number) => (Math.atan(slope) * 180) / Math.PI;
+
+const eta = (x: number, z: number) => solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
+const etaCell = (i: number) => solver.h[i] + solver.bed[i];
+const still = (i: number) => solver.restLevel - solver.bed[i];
+
+/** The surface's gradient at a cell, by central differences on the grid (one-sided at the edges). */
+function gradientAt(ix: number, iz: number): { gx: number; gz: number } {
+  const i = iz * nx + ix;
+  const l = ix > 0 ? i - 1 : i, r = ix < nx - 1 ? i + 1 : i;
+  const d = iz > 0 ? i - nx : i, u = iz < nz - 1 ? i + nx : i;
+  const gx = (etaCell(r) - etaCell(l)) / ((r - l) * dx || dx);
+  const span = zCenters[u === i ? iz : iz + 1] - zCenters[d === i ? iz : iz - 1];
+  const gz = (etaCell(u) - etaCell(d)) / (span || 1);
+  return { gx, gz };
+}
+
+interface Face { x: number; z: number; dx: number; dz: number; local: number; chord2: number; H: number; crestX: number; crestZ: number; troughDepth: number }
+/** The face through (x, z) along the steepest ascent there (unit (dx, dz)): its chords, height and crest. */
+function faceThrough(x: number, z: number, gx: number, gz: number): Face | undefined {
+  const g = Math.hypot(gx, gz);
+  if (!(g > 1e-4)) return undefined;
+  const ux = gx / g, uz = gz / g;
+  const S = 0.25, N = 32; // ±8 m
+  const prof: number[] = [];
+  for (let k = -N; k <= N; k += 1) prof.push(eta(x + k * S * ux, z + k * S * uz));
+  let local = -Infinity, chord2 = -Infinity;
+  for (let k = N - 20; k <= N + 20; k += 1) { // ±5 m
+    if (k - 1 >= 0 && k + 1 < prof.length) local = Math.max(local, (prof[k + 1] - prof[k - 1]) / (2 * S));
+    if (k - 4 >= 0 && k + 4 < prof.length) chord2 = Math.max(chord2, (prof[k + 4] - prof[k - 4]) / (8 * S));
+  }
+  let crest = -Infinity, crestK = N, trough = Infinity;
+  for (let k = N; k < prof.length; k += 1) if (prof[k] > crest) { crest = prof[k]; crestK = k; }
+  for (let k = 0; k <= N; k += 1) trough = Math.min(trough, prof[k]);
+  const s = (crestK - N) * S;
+  return {
+    x, z, dx: ux, dz: uz, local: deg(local), chord2: deg(chord2), H: crest - trough, crestX: x + s * ux, crestZ: z + s * uz,
+    troughDepth: trough - solver.restLevel,
+  };
+}
+
+/** The steepest front-facing cell (η rising seaward, ∂η/∂z < 0) in column `c` between zFrom and zTo, and its face. */
+function faceInColumn(c: number, zFrom: number, zTo: number): Face | undefined {
+  let best = -1, bestG = 0, bx = 0, bz = 0;
+  for (let iz = Math.max(1, solver.rowBelow(zFrom)); iz < nz - 1 && zCenters[iz] <= zTo; iz += 1) {
+    const i = iz * nx + c;
+    if (solver.h[i] < 0.1 || still(i) < SWASH) continue;
+    const { gx, gz } = gradientAt(c, iz);
+    if (!(gz < 0)) continue;
+    const g = Math.hypot(gx, gz);
+    if (g > bestG) { bestG = g; best = iz; bx = gx; bz = gz; }
+  }
+  return best < 0 ? undefined : faceThrough(xCenters[c], zCenters[best], bx, bz);
+}
+
+/** Where the front in column `c` crosses mid-height (half way from `trough` to `crest`), interpolated, between zFrom and zTo. */
+function frontZ(c: number, zFrom: number, zTo: number, level: number): number {
+  for (let iz = Math.max(0, solver.rowBelow(zFrom)); iz < nz - 1 && zCenters[iz] <= zTo; iz += 1) {
+    const a = etaCell(iz * nx + c), b = etaCell((iz + 1) * nx + c);
+    if (a >= level && b < level) return zCenters[iz] + ((a - level) / (a - b)) * (zCenters[iz + 1] - zCenters[iz]);
+  }
+  return Number.NaN;
+}
+
+function brokenNear(x: number, z: number): boolean {
+  for (let ox = -2; ox <= 2; ox += 1) for (let oz = -2; oz <= 2; oz += 1) {
+    const i = solver.cellIndex(x + ox, z + oz);
+    if (i >= 0 && sim.breaking.strength[i] > 0) return true;
+  }
+  return false;
+}
+
+// ---- state ----
+interface Onset {
+  t: number; x: number; z: number; age: number; inherited: boolean; curl: boolean; direction: number; crest: number; still?: number; toShore?: number | null; bar?: number;
+  face?: Face; uMean?: number; uSurface?: number; c?: number; depth?: number;
+}
+const onsets: Onset[] = [];
+const lastFront = new Float64Array(nx).fill(Number.NaN);
+const lastSeen = new Float64Array(nx).fill(-Infinity);
+const lastOnsetT = new Float64Array(nx).fill(-Infinity);
+const lastOnsetZ = new Float64Array(nx).fill(Number.NaN);
+const lastOnsetCrest = new Int32Array(nx).fill(-1);
+let crestCount = 0;
+interface HoldSample { onset: number; tau: number; side: 'ahead' | 'behind'; offset: number; chord2: number; local: number; H: number; broken: boolean; u: number }
+const holds: HoldSample[] = [];
+const pending: { at: number; run: () => void }[] = [];
+const schedule = (at: number, run: () => void) => pending.push({ at, run });
+
+// The white line.
+interface WaveLine { start: number; z: number; longest: number; frames: number }
+type LineKind = 'drawn' | 'solver' | 'drawnWide' | 'solverWide';
+const LINE_KINDS: LineKind[] = ['drawn', 'solver', 'drawnWide', 'solverWide'];
+const lines: Record<LineKind, WaveLine[]> = { drawn: [], solver: [], drawnWide: [], solverWide: [] };
+const liveLine: Record<LineKind, WaveLine | undefined> = { drawn: undefined, solver: undefined, drawnWide: undefined, solverWide: undefined };
+const frameLines: Record<LineKind, number[]> = { drawn: [], solver: [], drawnWide: [], solverWide: [] };
+function whiteLine(values: ArrayLike<number>, cols = regionCols): { length: number; z: number } | undefined {
+  const white = cols.map((c) => {
+    for (let iz = firstRow; iz < nz; iz += 1) {
+      const i = iz * nx + c;
+      if (values[i] > 0.3 && still(i) > SWASH && solver.h[i] > 0.05) return zCenters[iz];
+    }
+    return Number.NaN;
+  });
+  let best: { length: number; z: number } | undefined;
+  const used = new Uint8Array(white.length);
+  for (let k = 0; k < white.length; k += 1) {
+    if (white[k] !== white[k] || used[k]) continue;
+    let high = k, last = white[k], sum = white[k], n = 1;
+    used[k] = 1;
+    for (let m = k + 1; m < white.length;) {
+      const next = white[m] === white[m] && Math.abs(white[m] - last) <= 4 ? m
+        : m + 1 < white.length && white[m + 1] === white[m + 1] && Math.abs(white[m + 1] - last) <= 4 ? m + 1 : -1;
+      if (next < 0) break;
+      high = next; last = white[next]; sum += white[next]; n += 1; used[next] = 1; m = next + 1;
+    }
+    const length = (high - k) * dx;
+    if (!best || length > best.length) best = { length, z: sum / n };
+  }
+  return best;
+}
+
+// Stability.
+let nan = false;
+let switchedSum = 0, switchedArmSum = 0, steps = 0;
+const caps0 = { all: solver.froudeCaps, wet: solver.froudeCapsInWater };
+// The floor.
+let floorCellSteps = 0, floorRunMax = 0, floorFrames = 0;
+const floorMask = new Uint8Array(nx * nz);
+for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) {
+  const i = iz * nx + ix;
+  floorMask[i] = zCenters[iz] < -60 && still(i) >= 4 && canyonBarAt(xCenters[ix], zCenters[iz], B) < 0 ? 1 : 0;
+}
+// The readout's peel.
+const readoutPeel: number[] = [];
+
+// The bot lines.
+const water = PhysicalSurfWater.forSimulation(sim);
+const ghost: SurfWater = {
+  sampleAt: (x, y, z, out) => water.sampleAt(x, y, z, out),
+  surfaceAt: (x, z) => water.surfaceAt(x, z),
+  addReaction() {},
+  setSampleTime: (offset: number) => water.setSampleTime(offset),
+};
+interface Bot { psi: number; compress: number; crest: number; session: RideSession; t0: number; x0: number; z0: number; samples: { t: number; ground: number; through: number; share: number; riding: boolean; psiNow: number; res: number | null; bud: number[] | null }[]; done: boolean; direction: number; end?: string }
+const bots: Bot[] = [];
+/** 3.9j: each held line's stick per sample, in `bots` order (read only). */
+const heldSteer = new Map<Bot, number[]>();
+const budget = new Budget();
+const botCrests = new Set<number>();
+const forward = new Vector3();
+const scratchQ = new Quaternion();
+function headingOf(session: RideSession): number {
+  forward.set(0, 0, 1).applyQuaternion(scratchQ.copy(session.board.orientation));
+  return Math.atan2(forward.x, forward.z);
+}
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** The fall line at (x, z): the steepest descent's heading, and the face's height share there. */
+function fallAt(x: number, z: number): { heading: number; share: number; H: number } | undefined {
+  const h = 0.5;
+  const gx = (eta(x + h, z) - eta(x - h, z)) / (2 * h);
+  const gz = (eta(x, z + h) - eta(x, z - h)) / (2 * h);
+  const g = Math.hypot(gx, gz);
+  if (!(g > 1e-3)) return undefined;
+  const ux = gx / g, uz = gz / g;
+  let crest = -Infinity, trough = Infinity;
+  for (let s = 0; s <= 8; s += 0.25) crest = Math.max(crest, eta(x + s * ux, z + s * uz));
+  for (let s = 0; s <= 8; s += 0.25) trough = Math.min(trough, eta(x - s * ux, z - s * uz));
+  const here = eta(x, z);
+  const H = crest - trough;
+  return { heading: Math.atan2(-ux, -uz), share: H > 0.05 ? (here - trough) / H : 0, H };
+}
+function stepBots(time: number): void {
+  for (const bot of bots) {
+    if (bot.done) continue;
+    const { session } = bot;
+    const p = session.board.position;
+    const fall = fallAt(p.x, p.z);
+    const heading = headingOf(session);
+    const target = fall ? fall.heading + bot.direction * (bot.psi * Math.PI) / 180 : heading;
+    const error = wrap(target - heading);
+    const steer = Math.max(-1, Math.min(1, GAIN * error));
+    session.step(STEP, ghost, { paddle: false, popUp: false, steer, trim: 0, crouch: 0, compress: bot.compress });
+    { let list = heldSteer.get(bot); if (!list) { list = []; heldSteer.set(bot, list); } list.push(steer); }
+    const riding = session.rider.attached && session.rider.phase === 'standing';
+    const b = budget.read(session, ghost, riding);
+    const k = (x: number, n = 5) => Number(x.toFixed(n));
+    const bud = b ? [
+      k(b.terms.slope), k(b.terms.Fp + b.terms.Fb), k(b.terms.Ffr), k(b.terms.Ffin), k(b.terms.Frl), k(b.terms.Ffro),
+      k(b.terms.Fam + b.terms.Frad + b.terms.Fbed + b.terms.Fsuc + b.terms.Fr), k(b.terms.rel), k(b.terms.wch), k(b.terms.res), k(b.terms.du), k(b.u, 3), k(b.dragOverLoad, 4),
+    ] : null;
+    const v = session.board.velocity;
+    const q = session.board.position;
+    const depth = solver.sampleCentered(solver.h, q.x, q.z);
+    const fx = depth > 0.05 ? solver.sampleCentered(solver.qx, q.x, q.z) / depth : 0, fz = depth > 0.05 ? solver.sampleCentered(solver.qz, q.x, q.z) / depth : 0;
+    const reserve = riding ? (session.rider as unknown as { balanceReserve: number }).balanceReserve : Number.NaN;
+    bot.samples.push({
+      t: time - bot.t0, ground: Math.hypot(v.x, v.z), through: Math.hypot(v.x - fx, v.z - fz), res: Number.isFinite(reserve) ? reserve : null, bud, share: fall?.share ?? 0, riding,
+      psiNow: fall ? (bot.direction * wrap(heading - fall.heading) * 180) / Math.PI : Number.NaN,
+    });
+    if (time - bot.t0 >= 3 || !riding) {
+      bot.done = true;
+      bot.end = riding ? 'held 3 s' : `${session.separation ?? session.rider.phase} at ${(time - bot.t0).toFixed(2)} s`;
+    }
+  }
+}
+
+// 3.9j, C2: the S-line (REGISTRATION.md §5).
+const S_PSI = 50;
+const S_LOW = 0.2, S_HIGH = 0.6, S_TURN = 1.2, S_RIDE = 8;
+interface STurn { side: 'up' | 'down'; t0: number; t1?: number; ground0: number; ground1?: number; through0: number; through1?: number; h0: number; h1?: number }
+interface SLine {
+  crest: number; session: RideSession; t0: number; x0: number; z0: number; done: boolean; direction: number; end?: string;
+  /** 0 released, 1 up, 2 down; `since` the turn's start (s from placement). */
+  phase: 0 | 1 | 2; since: number; turns: STurn[];
+  samples: { t: number; ground: number; through: number; share: number; riding: boolean; psiNow: number; res: number | null; st: number; ph: number; bud: number[] | null }[];
+}
+const slines: SLine[] = [];
+const sBudget = new Budget();
+function speeds(session: RideSession): { ground: number; through: number } {
+  const v = session.board.velocity, q = session.board.position;
+  const depth = solver.sampleCentered(solver.h, q.x, q.z);
+  const fx = depth > 0.05 ? solver.sampleCentered(solver.qx, q.x, q.z) / depth : 0, fz = depth > 0.05 ? solver.sampleCentered(solver.qz, q.x, q.z) / depth : 0;
+  return { ground: Math.hypot(v.x, v.z), through: Math.hypot(v.x - fx, v.z - fz) };
+}
+function stepSlines(time: number): void {
+  for (const line of slines) {
+    if (line.done) continue;
+    const { session } = line;
+    const t = time - line.t0;
+    const p = session.board.position;
+    const fall = fallAt(p.x, p.z);
+    const heading = headingOf(session);
+    const psi = fall ? (line.direction * wrap(heading - fall.heading) * 180) / Math.PI : Number.NaN;
+    const share = fall?.share ?? 0;
+    const sp = speeds(session);
+    const start = (side: 'up' | 'down'): void => {
+      const last = line.turns[line.turns.length - 1];
+      if (last && last.t1 === undefined) { last.t1 = t; last.ground1 = sp.ground; last.through1 = sp.through; last.h1 = (heading * 180) / Math.PI; }
+      line.phase = side === 'up' ? 1 : 2;
+      line.since = t;
+      line.turns.push({ side, t0: t, ground0: sp.ground, through0: sp.through, h0: (heading * 180) / Math.PI });
+    };
+    const release = (): void => {
+      const last = line.turns[line.turns.length - 1];
+      if (last && last.t1 === undefined) { last.t1 = t; last.ground1 = sp.ground; last.through1 = sp.through; last.h1 = (heading * 180) / Math.PI; }
+      line.phase = 0;
+    };
+    if (line.phase === 0 && fall && share < S_LOW) start('up');
+    else if (line.phase === 1 && ((fall && share > S_HIGH) || t - line.since >= S_TURN - 1e-9)) start('down');
+    else if (line.phase === 2 && ((fall && psi <= S_PSI) || t - line.since >= S_TURN - 1e-9)) release();
+    const steer = line.phase === 1 ? line.direction : line.phase === 2 ? -line.direction : 0;
+    session.step(STEP, ghost, { paddle: false, popUp: false, steer, trim: 0, crouch: 0, compress: 1 });
+    const riding = session.rider.attached && session.rider.phase === 'standing';
+    const b = sBudget.read(session, ghost, riding);
+    const k = (x: number, n = 5) => Number(x.toFixed(n));
+    const bud = b ? [
+      k(b.terms.slope), k(b.terms.Fp + b.terms.Fb), k(b.terms.Ffr), k(b.terms.Ffin), k(b.terms.Frl), k(b.terms.Ffro),
+      k(b.terms.Fam + b.terms.Frad + b.terms.Fbed + b.terms.Fsuc + b.terms.Fr), k(b.terms.rel), k(b.terms.wch), k(b.terms.res), k(b.terms.du), k(b.u, 3), k(b.dragOverLoad, 4),
+    ] : null;
+    const after = speeds(session);
+    const p2 = session.board.position;
+    const fall2 = fallAt(p2.x, p2.z);
+    const h2 = headingOf(session);
+    const reserve = riding ? (session.rider as unknown as { balanceReserve: number }).balanceReserve : Number.NaN;
+    line.samples.push({
+      t: time - line.t0, ground: after.ground, through: after.through, share: fall2?.share ?? 0, riding,
+      psiNow: fall2 ? (line.direction * wrap(h2 - fall2.heading) * 180) / Math.PI : Number.NaN,
+      res: Number.isFinite(reserve) ? reserve : null, st: steer, ph: line.phase, bud,
+    });
+    if (time - line.t0 >= S_RIDE - 1e-9 || !riding) {
+      line.done = true;
+      const last = line.turns[line.turns.length - 1];
+      if (last && last.t1 === undefined) { last.t1 = t; last.ground1 = after.ground; last.through1 = after.through; last.h1 = (h2 * 180) / Math.PI; }
+      line.end = riding ? `held ${S_RIDE} s` : `${session.separation ?? session.rider.phase} at ${(time - line.t0).toFixed(2)} s`;
+    }
+  }
+}
+
+// ---- run ----
+const until = solver.time + PERIODS * config.peakPeriod;
+let nextFrame = Math.ceil(solver.time * 4) / 4;
+let nextSecond = Math.ceil(solver.time);
+const t0run = solver.time;
+while (solver.time < until) {
+  sim.step(STEP);
+  const time = solver.time;
+  steps += 1;
+  // Stability, each step.
+  let switched = 0, switchedArm = 0;
+  for (let iz = firstRow; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) {
+    const i = iz * nx + ix;
+    if (solver.h[i] > 0.05 && still(i) > 0.05 && solver.mask[i] === 0) { switched += 1; if (ix >= armCols[0] && ix <= armCols[armCols.length - 1]) switchedArm += 1; }
+  }
+  switchedSum += switched; switchedArmSum += switchedArm;
+  // Onsets on the arm.
+  const strength = sim.breaking.strength, age = sim.breaking.age;
+  for (const c of armCols) {
+    let front = -1;
+    for (let iz = firstRow; iz < nz; iz += 1) {
+      const i = iz * nx + c;
+      if (strength[i] > 0 && still(i) > SWASH && solver.h[i] > 0.05) { front = iz; break; }
+    }
+    if (front < 0) continue;
+    const z = zCenters[front];
+    const fresh = time - lastSeen[c] > 1.5 || z < lastFront[c] - 10;
+    lastSeen[c] = time; lastFront[c] = z;
+    if (!fresh) continue;
+    const i = front * nx + c;
+    // By the curl: a neighbour broke on this crest in the last 1.5 s.
+    let curl = false, direction = 0, crest = -1, latest = -Infinity;
+    for (const side of [-1, 1]) {
+      const n = c + side;
+      if (n < 0 || n >= nx) continue;
+      // The most recent neighbour's onset, before this step, on the same crest: the break came from its side.
+      if (time - lastOnsetT[n] <= 1.5 && time - lastOnsetT[n] > 1e-9 && Math.abs(lastOnsetZ[n] - z) <= 8 && lastOnsetT[n] > latest) {
+        latest = lastOnsetT[n]; curl = true; direction = -side; crest = lastOnsetCrest[n];
+      }
+    }
+    if (crest < 0) crest = crestCount++;
+    const onset: Onset = { t: time, x: xCenters[c], z, age: age[i], inherited: age[i] > STEP + 1e-9, curl, direction, crest, still: still(i), toShore: Number.isFinite(shoreZ[c]) ? shoreZ[c] - z : null, bar: canyonBarAt(xCenters[c], z, B) };
+    const { gx, gz } = gradientAt(c, front);
+    // The onset cell may sit at the face's top or toe: its face is the steepest front cell within 3 m across shore.
+    onset.face = faceInColumn(c, z - 3, z + 3) ?? faceThrough(xCenters[c], z, gx, gz);
+    if (onset.face) {
+      const f = onset.face;
+      const ci = solver.cellIndex(f.crestX, f.crestZ);
+      const depth = solver.sampleCentered(solver.h, f.crestX, f.crestZ);
+      onset.depth = depth;
+      if (ci >= 0 && depth > 0.05) {
+        const qx = solver.sampleCentered(solver.qx, f.crestX, f.crestZ), qz = solver.sampleCentered(solver.qz, f.crestX, f.crestZ);
+        onset.uMean = -(qx * f.dx + qz * f.dz) / depth;
+        const omega = (2 * Math.PI) / config.peakPeriod;
+        const kh = sim.sea.waveNumberAt(omega, depth) * depth;
+        onset.uSurface = onset.uMean * horizontalProfileGain(kh, depth, depth, Math.min(1, Math.max(0, solver.sampleCentered(sim.breaking.strength, f.crestX, f.crestZ))));
+      }
+      // The crest's speed: the front's mid-height crossing in this column now and 0.5 s on, along −d.
+      const level = solver.restLevel + f.troughDepth + 0.5 * f.H;
+      const z0 = frontZ(c, f.z - 4, f.z + 4, level);
+      schedule(time + 0.5, () => {
+        const z1 = frontZ(c, z0 - 1, z0 + 8, level);
+        if (Number.isFinite(z0) && Number.isFinite(z1)) onset.c = ((z1 - z0) / 0.5) * Math.abs(f.dz);
+      });
+    }
+    onsets.push(onset);
+    const index = onsets.length - 1;
+    lastOnsetT[c] = time; lastOnsetZ[c] = z; lastOnsetCrest[c] = crest;
+    if (curl && onset.face) {
+      for (let tau = 0.5; tau <= 2.0001; tau += 0.25) {
+        schedule(time + tau, () => {
+          for (const side of ['ahead', 'behind'] as const) {
+            for (let off = 2; off <= 6; off += 1) {
+              const cc = c + (side === 'ahead' ? direction : -direction) * off;
+              if (cc < 0 || cc >= nx) continue;
+              const f = faceInColumn(cc, z - 4, z + 8 * tau + 4);
+              if (!f) continue;
+              const depth = solver.sampleCentered(solver.h, f.x, f.z);
+              const u = depth > 0.05 ? -(solver.sampleCentered(solver.qx, f.x, f.z) * f.dx + solver.sampleCentered(solver.qz, f.x, f.z) * f.dz) / depth : 0;
+              holds.push({ onset: index, tau, side, offset: off, chord2: f.chord2, local: f.local, H: f.H, broken: brokenNear(f.x, f.z), u });
+            }
+          }
+        });
+      }
+      // The bot lines: the first curl onset of each crest near the take-off, peeling toward +x.
+      if (direction > 0 && onset.x >= TIP + 4 && onset.x <= TIP + 12 && !botCrests.has(crest)) {
+        botCrests.add(crest);
+        const ahead = faceInColumn(Math.min(nx - 1, c + 2), z - 3, z + 3);
+        if (ahead) {
+          const fall = fallAt(ahead.x, ahead.z);
+          if (fall) {
+            for (const psi of [50, 60]) {
+              for (const compress of COMPRESSES) {
+                const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
+                session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (psi * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
+                bots.push({ psi, compress, crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], done: false, direction: 1 });
+              }
+            }
+            if (SLINE) {
+              const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
+              session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (S_PSI * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
+              slines.push({ crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], turns: [], done: false, direction: 1, phase: 0, since: 0 });
+            }
+          }
+        }
+      }
+    }
+  }
+  stepBots(time);
+  stepSlines(time);
+  for (let k = pending.length - 1; k >= 0; k -= 1) if (pending[k].at <= time + 1e-9) { pending[k].run(); pending.splice(k, 1); }
+  // The floor, each step.
+  {
+    const s = sim.breaking.strength;
+    let run = 0, best = 0, any = false;
+    for (let ix = 0; ix < nx; ix += 1) {
+      let here = false;
+      for (let iz = firstRow; iz < nz; iz += 1) { const i = iz * nx + ix; if (floorMask[i] && s[i] > 0.3) { floorCellSteps += 1; here = true; } }
+      run = here ? run + 1 : 0;
+      best = Math.max(best, run);
+      any ||= here;
+    }
+    floorRunMax = Math.max(floorRunMax, best * dx);
+    if (any) floorFrames += 1;
+  }
+  if (time >= nextFrame) {
+    nextFrame += 0.25;
+    for (const kind of LINE_KINDS) {
+      const line = whiteLine(kind.startsWith('drawn') ? sim.whitewaterStrength : sim.breaking.strength, kind.endsWith('Wide') ? wideCols : regionCols);
+      const live = liveLine[kind];
+      if (!line) continue;
+      frameLines[kind].push(line.length);
+      if (!live || line.z < live.z - 15) {
+        const wave = { start: time, z: line.z, longest: line.length, frames: 1 };
+        lines[kind].push(wave);
+        liveLine[kind] = wave;
+      } else {
+        live.z = line.z; live.longest = Math.max(live.longest, line.length); live.frames += 1;
+      }
+    }
+  }
+  if (time >= nextSecond) {
+    nextSecond += 1;
+    for (let i = 0; i < solver.h.length; i += 1) if (!Number.isFinite(solver.h[i]) || !Number.isFinite(solver.qx[i]) || !Number.isFinite(solver.qz[i])) { nan = true; break; }
+    const peel = sim.peelEstimate(TIP + 10);
+    if (peel?.peak) readoutPeel.push(peel.peak.left);
+    if (nan) break;
+  }
+}
+
+const result = {
+  rule: RULE, size: SIZE, seed: SEED, periods: PERIODS, search: SEARCH, rider: 'his (the address)', gain: GAIN, built, riderOptions,
+  from: t0run, to: solver.time, wallSeconds: (Date.now() - started) / 1000, steps,
+  config: { significantHeight: config.significantHeight, peakPeriod: config.peakPeriod, canyonBed: config.canyonBed, barBreak: config.barBreak ?? null },
+  stability: {
+    nan, froudeCaps: solver.froudeCaps - caps0.all, froudeCapsInWater: solver.froudeCapsInWater - caps0.wet,
+    switchedPerStep: switchedSum / steps, switchedArmPerStep: switchedArmSum / steps,
+  },
+  floor: { cellSteps: floorCellSteps, stepsWithAny: floorFrames, longestRun: floorRunMax },
+  onsets, holds, lines, frameLines, readoutPeel,
+  bots: bots.map((b) => ({ psi: b.psi, compress: b.compress, crest: b.crest, t0: b.t0, x0: b.x0, z0: b.z0, end: b.end, samples: b.samples })),
+  // 3.9j: the held lines' sticks, the extra, and the S-lines (REGISTRATION.md §5).
+  extra: EXTRA, heldSteer: bots.map((b) => heldSteer.get(b) ?? []),
+  slines: slines.map((l) => ({ crest: l.crest, t0: l.t0, x0: l.x0, z0: l.z0, end: l.end ?? 'run ended', turns: l.turns, samples: l.samples })),
+};
+if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(result));
+console.log(`${RULE} ${SIZE} seed ${SEED}: ${steps} steps, ${solver.time - t0run} s in ${result.wallSeconds.toFixed(0)} s; onsets ${onsets.length} (curl ${onsets.filter((o) => o.curl).length}), holds ${holds.length}, bots ${bots.length}, slines ${slines.length}, nan ${nan}`);

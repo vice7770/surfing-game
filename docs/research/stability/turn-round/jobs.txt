@@ -1,0 +1,207 @@
+# 3.9j phase 2 (REGISTRATION.md §8). R39J=<scratch> WT=<worktree> python3 -I tools/queue.py jobs.txt 4 8
+# Fields: name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV?  (defaults: SCRIPTS = SB, the 12 single steers and straights
+# of none, compress, crouch, snap and the twin; EXTRA = BASE, his address's switches with vb; BUNDLE = bin/turn-ride.mjs).
+# 'wait' holds until none of this round's processes runs. Gate files hold 'go' or 'skip' and the reason.
+# 1. The controls (4 processes): K0 the vb reference (one report process), K1 the base and merged entry probes, K3 the probe without the tap.
+cmd|<scratch>/k0/rides.jsonl|mkdir -p <scratch>/k0 && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --only big:s1 --jobs 1 --extra '&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb' --out <scratch>/k0 > <scratch>/logs/k0.out 2>&1
+k1base|b1/A0=@1,5|1|big|||<scratch>/bin/entry-base.mjs|
+k1merged|b1/A0=@1,5|1|big|||<scratch>/bin/entry-merged.mjs|
+k3|b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5|1|big|||<scratch>/bin/exit-probe.mjs|
+wait
+# 2. K2, the quick report alone (default build, against the project's quick baseline, read only).
+cmd|<scratch>/k2/rides.jsonl|mkdir -p <scratch>/k2 && cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs 4 --out <scratch>/k2 > <scratch>/logs/k2.out 2>&1
+wait
+# 3. Part A on seeds 1-3 (b1 first; the reversal bench carries X2 and X2r with a step stick).
+.|b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5|1|big||||
+.|b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5|2|big||||
+.|b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5;b1/A2=&entryPace=pace-compress@1,5|3|big||||
+.|rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5;rb1/A2=&entryPace=pace-compress@1,5;rb1/X2=&exitEarly=x2@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb2/A0=@2,6;rb2/A1=&reverseDip=sink-pace-compress@2,6;rb2/A2=&entryPace=pace-compress@2,6;rb2/X2=&exitEarly=x2@2,6;rb2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+# 4. Part B on seeds 1-3, the eased stick (EASE 0.3), with the place read (PITCH, PLACE).
+.|e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|1|big||||EASE=0.3,PITCH=on,PLACE=on
+.|e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|2|big||||EASE=0.3,PITCH=on,PLACE=on
+.|e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|3|big||||EASE=0.3,PITCH=on,PLACE=on
+.|hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8;hw/A2=&entryPace=pace-compress@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8|1|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+.|ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8|2|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+.|ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8|3|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+.|b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6|1|big||||
+.|b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6|2|big||||
+.|b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6;b2/A2=&entryPace=pace-compress@2,6|3|big||||
+.|e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|1|big||||EASE=0.3,PITCH=on,PLACE=on
+.|e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|2|big||||EASE=0.3,PITCH=on,PLACE=on
+.|e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|3|big||||EASE=0.3,PITCH=on,PLACE=on
+# 5. X1, only if X2 fails S1 (a), S2 or S4 on seeds 1-3 (gate written after the X2 read).
+gate|<scratch>/gate-X1
+.|x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5|1|big||||EASE=0.3,PITCH=on,PLACE=on
+.|x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5|2|big||||EASE=0.3,PITCH=on,PLACE=on
+.|x1e1/X0=@1,5;x1e1/X1=&exitEarly=x1@1,5|3|big||||EASE=0.3,PITCH=on,PLACE=on
+.|x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6|1|big||||EASE=0.3,PITCH=on,PLACE=on
+.|x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6|2|big||||EASE=0.3,PITCH=on,PLACE=on
+.|x1e2/X0=@2,6;x1e2/X1=&exitEarly=x1@2,6|3|big||||EASE=0.3,PITCH=on,PLACE=on
+.|x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8|1|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+.|x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8|2|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+.|x1ehw/X0=@1,8;x1ehw/X1=&exitEarly=x1@1,8|3|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+endgate
+wait
+# 6. Part C: A0's bot runs (C1 and C2 in one process), today's water and the kinematic flow, and the S-line control.
+cmd|<scratch>/bots/ctl/today_s1.json|mkdir -p <scratch>/bots/ctl && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --sline 0 --json <scratch>/bots/ctl/today_s1.json > <scratch>/logs/bots-ctl-today-s1.log 2>&1
+cmd|<scratch>/bots/A0/today_s1.json|mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --json <scratch>/bots/A0/today_s1.json > <scratch>/logs/bots-A0-today-s1.log 2>&1
+cmd|<scratch>/bots/A0/today_s2.json|mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --json <scratch>/bots/A0/today_s2.json > <scratch>/logs/bots-A0-today-s2.log 2>&1
+cmd|<scratch>/bots/A0/today_s3.json|mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --json <scratch>/bots/A0/today_s3.json > <scratch>/logs/bots-A0-today-s3.log 2>&1
+cmd|<scratch>/bots/A0/kin_s1.json|mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --json <scratch>/bots/A0/kin_s1.json > <scratch>/logs/bots-A0-kin-s1.log 2>&1
+cmd|<scratch>/bots/A0/kin_s2.json|mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --json <scratch>/bots/A0/kin_s2.json > <scratch>/logs/bots-A0-kin-s2.log 2>&1
+cmd|<scratch>/bots/A0/kin_s3.json|mkdir -p <scratch>/bots/A0 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&flowW=kinematic' --json <scratch>/bots/A0/kin_s3.json > <scratch>/logs/bots-A0-kin-s3.log 2>&1
+# 7. Part C for each arm that passes its part's stability lines on seeds 1-3 (gate per arm).
+gate|<scratch>/gate-C-A1
+cmd|<scratch>/bots/A1/today_s1.json|mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --json <scratch>/bots/A1/today_s1.json > <scratch>/logs/bots-A1-today-s1.log 2>&1
+cmd|<scratch>/bots/A1/today_s2.json|mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --json <scratch>/bots/A1/today_s2.json > <scratch>/logs/bots-A1-today-s2.log 2>&1
+cmd|<scratch>/bots/A1/today_s3.json|mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress' --json <scratch>/bots/A1/today_s3.json > <scratch>/logs/bots-A1-today-s3.log 2>&1
+cmd|<scratch>/bots/A1/kin_s1.json|mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/A1/kin_s1.json > <scratch>/logs/bots-A1-kin-s1.log 2>&1
+cmd|<scratch>/bots/A1/kin_s2.json|mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/A1/kin_s2.json > <scratch>/logs/bots-A1-kin-s2.log 2>&1
+cmd|<scratch>/bots/A1/kin_s3.json|mkdir -p <scratch>/bots/A1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/A1/kin_s3.json > <scratch>/logs/bots-A1-kin-s3.log 2>&1
+endgate
+gate|<scratch>/gate-C-A2
+cmd|<scratch>/bots/A2/today_s1.json|mkdir -p <scratch>/bots/A2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&entryPace=pace-compress' --json <scratch>/bots/A2/today_s1.json > <scratch>/logs/bots-A2-today-s1.log 2>&1
+cmd|<scratch>/bots/A2/today_s2.json|mkdir -p <scratch>/bots/A2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&entryPace=pace-compress' --json <scratch>/bots/A2/today_s2.json > <scratch>/logs/bots-A2-today-s2.log 2>&1
+cmd|<scratch>/bots/A2/today_s3.json|mkdir -p <scratch>/bots/A2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&entryPace=pace-compress' --json <scratch>/bots/A2/today_s3.json > <scratch>/logs/bots-A2-today-s3.log 2>&1
+cmd|<scratch>/bots/A2/kin_s1.json|mkdir -p <scratch>/bots/A2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&entryPace=pace-compress&flowW=kinematic' --json <scratch>/bots/A2/kin_s1.json > <scratch>/logs/bots-A2-kin-s1.log 2>&1
+cmd|<scratch>/bots/A2/kin_s2.json|mkdir -p <scratch>/bots/A2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&entryPace=pace-compress&flowW=kinematic' --json <scratch>/bots/A2/kin_s2.json > <scratch>/logs/bots-A2-kin-s2.log 2>&1
+cmd|<scratch>/bots/A2/kin_s3.json|mkdir -p <scratch>/bots/A2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&entryPace=pace-compress&flowW=kinematic' --json <scratch>/bots/A2/kin_s3.json > <scratch>/logs/bots-A2-kin-s3.log 2>&1
+endgate
+gate|<scratch>/gate-C-X2
+cmd|<scratch>/bots/X2/today_s1.json|mkdir -p <scratch>/bots/X2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&exitEarly=x2' --json <scratch>/bots/X2/today_s1.json > <scratch>/logs/bots-X2-today-s1.log 2>&1
+cmd|<scratch>/bots/X2/today_s2.json|mkdir -p <scratch>/bots/X2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&exitEarly=x2' --json <scratch>/bots/X2/today_s2.json > <scratch>/logs/bots-X2-today-s2.log 2>&1
+cmd|<scratch>/bots/X2/today_s3.json|mkdir -p <scratch>/bots/X2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&exitEarly=x2' --json <scratch>/bots/X2/today_s3.json > <scratch>/logs/bots-X2-today-s3.log 2>&1
+cmd|<scratch>/bots/X2/kin_s1.json|mkdir -p <scratch>/bots/X2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&exitEarly=x2&flowW=kinematic' --json <scratch>/bots/X2/kin_s1.json > <scratch>/logs/bots-X2-kin-s1.log 2>&1
+cmd|<scratch>/bots/X2/kin_s2.json|mkdir -p <scratch>/bots/X2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&exitEarly=x2&flowW=kinematic' --json <scratch>/bots/X2/kin_s2.json > <scratch>/logs/bots-X2-kin-s2.log 2>&1
+cmd|<scratch>/bots/X2/kin_s3.json|mkdir -p <scratch>/bots/X2 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&exitEarly=x2&flowW=kinematic' --json <scratch>/bots/X2/kin_s3.json > <scratch>/logs/bots-X2-kin-s3.log 2>&1
+endgate
+gate|<scratch>/gate-C-X2r
+cmd|<scratch>/bots/X2r/today_s1.json|mkdir -p <scratch>/bots/X2r && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&exitEarly=x2&reverseDip=sink-pace-compress' --json <scratch>/bots/X2r/today_s1.json > <scratch>/logs/bots-X2r-today-s1.log 2>&1
+cmd|<scratch>/bots/X2r/today_s2.json|mkdir -p <scratch>/bots/X2r && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&exitEarly=x2&reverseDip=sink-pace-compress' --json <scratch>/bots/X2r/today_s2.json > <scratch>/logs/bots-X2r-today-s2.log 2>&1
+cmd|<scratch>/bots/X2r/today_s3.json|mkdir -p <scratch>/bots/X2r && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&exitEarly=x2&reverseDip=sink-pace-compress' --json <scratch>/bots/X2r/today_s3.json > <scratch>/logs/bots-X2r-today-s3.log 2>&1
+cmd|<scratch>/bots/X2r/kin_s1.json|mkdir -p <scratch>/bots/X2r && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&exitEarly=x2&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/X2r/kin_s1.json > <scratch>/logs/bots-X2r-kin-s1.log 2>&1
+cmd|<scratch>/bots/X2r/kin_s2.json|mkdir -p <scratch>/bots/X2r && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&exitEarly=x2&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/X2r/kin_s2.json > <scratch>/logs/bots-X2r-kin-s2.log 2>&1
+cmd|<scratch>/bots/X2r/kin_s3.json|mkdir -p <scratch>/bots/X2r && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&exitEarly=x2&reverseDip=sink-pace-compress&flowW=kinematic' --json <scratch>/bots/X2r/kin_s3.json > <scratch>/logs/bots-X2r-kin-s3.log 2>&1
+endgate
+gate|<scratch>/gate-C-X1
+cmd|<scratch>/bots/X1/today_s1.json|mkdir -p <scratch>/bots/X1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&exitEarly=x1' --json <scratch>/bots/X1/today_s1.json > <scratch>/logs/bots-X1-today-s1.log 2>&1
+cmd|<scratch>/bots/X1/today_s2.json|mkdir -p <scratch>/bots/X1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&exitEarly=x1' --json <scratch>/bots/X1/today_s2.json > <scratch>/logs/bots-X1-today-s2.log 2>&1
+cmd|<scratch>/bots/X1/today_s3.json|mkdir -p <scratch>/bots/X1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&exitEarly=x1' --json <scratch>/bots/X1/today_s3.json > <scratch>/logs/bots-X1-today-s3.log 2>&1
+cmd|<scratch>/bots/X1/kin_s1.json|mkdir -p <scratch>/bots/X1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --extra '&exitEarly=x1&flowW=kinematic' --json <scratch>/bots/X1/kin_s1.json > <scratch>/logs/bots-X1-kin-s1.log 2>&1
+cmd|<scratch>/bots/X1/kin_s2.json|mkdir -p <scratch>/bots/X1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --extra '&exitEarly=x1&flowW=kinematic' --json <scratch>/bots/X1/kin_s2.json > <scratch>/logs/bots-X1-kin-s2.log 2>&1
+cmd|<scratch>/bots/X1/kin_s3.json|mkdir -p <scratch>/bots/X1 && node --max-old-space-size=3200 <scratch>/bin/bot-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --extra '&exitEarly=x1&flowW=kinematic' --json <scratch>/bots/X1/kin_s3.json > <scratch>/logs/bots-X1-kin-s3.log 2>&1
+endgate
+wait
+# 8. The held-out Big seeds 4-5 for each arm that passes S1 (a), S2, S4, G1 and V1 on seeds 1-3 (gate per arm).
+gate|<scratch>/gate-H-A1
+hA1|b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5|4|big||||
+hA1|b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6|4|big||||
+hA1|rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5|4|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hA1|hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8|4|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+hA1|b1/A0=@1,5;b1/A1=&reverseDip=sink-pace-compress@1,5|5|big||||
+hA1|b2/A0=@2,6;b2/A1=&reverseDip=sink-pace-compress@2,6|5|big||||
+hA1|rb1/A0=@1,5;rb1/A1=&reverseDip=sink-pace-compress@1,5|5|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hA1|hw/A0=@1,8;hw/A1=&reverseDip=sink-pace-compress@1,8|5|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+endgate
+gate|<scratch>/gate-H-A2
+hA2|b1/A0=@1,5;b1/A2=&entryPace=pace-compress@1,5|4|big||||
+hA2|b2/A0=@2,6;b2/A2=&entryPace=pace-compress@2,6|4|big||||
+hA2|rb1/A0=@1,5;rb1/A2=&entryPace=pace-compress@1,5|4|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hA2|hw/A0=@1,8;hw/A2=&entryPace=pace-compress@1,8|4|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+hA2|b1/A0=@1,5;b1/A2=&entryPace=pace-compress@1,5|5|big||||
+hA2|b2/A0=@2,6;b2/A2=&entryPace=pace-compress@2,6|5|big||||
+hA2|rb1/A0=@1,5;rb1/A2=&entryPace=pace-compress@1,5|5|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hA2|hw/A0=@1,8;hw/A2=&entryPace=pace-compress@1,8|5|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+endgate
+gate|<scratch>/gate-H-X2
+hX2|e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5|4|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2|e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6|4|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2|rb1/A0=@1,5;rb1/X2=&exitEarly=x2@1,5|4|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hX2|ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8|4|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+hX2|e1/X0=@1,5;e1/X2=&exitEarly=x2@1,5|5|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2|e2/X0=@2,6;e2/X2=&exitEarly=x2@2,6|5|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2|rb1/A0=@1,5;rb1/X2=&exitEarly=x2@1,5|5|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hX2|ehw/X0=@1,8;ehw/X2=&exitEarly=x2@1,8|5|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+endgate
+gate|<scratch>/gate-H-X2r
+hX2r|e1/X0=@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|4|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2r|e2/X0=@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|4|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2r|rb1/A0=@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|4|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hX2r|ehw/X0=@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8|4|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+hX2r|e1/X0=@1,5;e1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|5|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2r|e2/X0=@2,6;e2/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@2,6|5|big||||EASE=0.3,PITCH=on,PLACE=on
+hX2r|rb1/A0=@1,5;rb1/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,5|5|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hX2r|ehw/X0=@1,8;ehw/X2r=&exitEarly=x2&reverseDip=sink-pace-compress@1,8|5|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+endgate
+gate|<scratch>/gate-H-X1
+hX1|e1/X0=@1,5;e1/X1=&exitEarly=x1@1,5|4|big||||EASE=0.3,PITCH=on,PLACE=on
+hX1|e2/X0=@2,6;e2/X1=&exitEarly=x1@2,6|4|big||||EASE=0.3,PITCH=on,PLACE=on
+hX1|rb1/A0=@1,5;rb1/X1=&exitEarly=x1@1,5|4|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hX1|ehw/X0=@1,8;ehw/X1=&exitEarly=x1@1,8|4|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+hX1|e1/X0=@1,5;e1/X1=&exitEarly=x1@1,5|5|big||||EASE=0.3,PITCH=on,PLACE=on
+hX1|e2/X0=@2,6;e2/X1=&exitEarly=x1@2,6|5|big||||EASE=0.3,PITCH=on,PLACE=on
+hX1|rb1/A0=@1,5;rb1/X1=&exitEarly=x1@1,5|5|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+hX1|ehw/X0=@1,8;ehw/X1=&exitEarly=x1@1,8|5|big|hisway,hisway:left,hisway:right,twin|||EASE=0.3,PITCH=on,PLACE=on
+endgate
+wait
+# 9. S3 for each arm that passes the Big bench lines (gate per arm), each report alone: (i) Big on vb; (ii) the default build
+#    against the project's baseline-full.json (read only); then, for an arm proposed for his ride, the dry-legs build (compared
+#    with W1b's report-today by tools/report.py).
+gate|<scratch>/gate-S3-A1
+cmd|<scratch>/rep-A1-vb/rides.jsonl|mkdir -p <scratch>/rep-A1-vb && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --only big --jobs 3 --extra '&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb&reverseDip=sink-pace-compress' --out <scratch>/rep-A1-vb > <scratch>/logs/rep-A1-vb.out 2>&1
+wait
+cmd|<scratch>/rep-A1-default/rides.jsonl|mkdir -p <scratch>/rep-A1-default && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&reverseDip=sink-pace-compress' --out <scratch>/rep-A1-default > <scratch>/logs/rep-A1-default.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-dry-A1
+cmd|<scratch>/rep-A1-dry/rides.jsonl|mkdir -p <scratch>/rep-A1-dry && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry&reverseDip=sink-pace-compress' --baseline <scratch>/ref/baseline-today-full.json --out <scratch>/rep-A1-dry > <scratch>/logs/rep-A1-dry.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-S3-A2
+cmd|<scratch>/rep-A2-vb/rides.jsonl|mkdir -p <scratch>/rep-A2-vb && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --only big --jobs 3 --extra '&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb&entryPace=pace-compress' --out <scratch>/rep-A2-vb > <scratch>/logs/rep-A2-vb.out 2>&1
+wait
+cmd|<scratch>/rep-A2-default/rides.jsonl|mkdir -p <scratch>/rep-A2-default && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&entryPace=pace-compress' --out <scratch>/rep-A2-default > <scratch>/logs/rep-A2-default.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-dry-A2
+cmd|<scratch>/rep-A2-dry/rides.jsonl|mkdir -p <scratch>/rep-A2-dry && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry&entryPace=pace-compress' --baseline <scratch>/ref/baseline-today-full.json --out <scratch>/rep-A2-dry > <scratch>/logs/rep-A2-dry.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-S3-X2
+cmd|<scratch>/rep-X2-vb/rides.jsonl|mkdir -p <scratch>/rep-X2-vb && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --only big --jobs 3 --extra '&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb&exitEarly=x2' --out <scratch>/rep-X2-vb > <scratch>/logs/rep-X2-vb.out 2>&1
+wait
+cmd|<scratch>/rep-X2-default/rides.jsonl|mkdir -p <scratch>/rep-X2-default && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&exitEarly=x2' --out <scratch>/rep-X2-default > <scratch>/logs/rep-X2-default.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-dry-X2
+cmd|<scratch>/rep-X2-dry/rides.jsonl|mkdir -p <scratch>/rep-X2-dry && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry&exitEarly=x2' --baseline <scratch>/ref/baseline-today-full.json --out <scratch>/rep-X2-dry > <scratch>/logs/rep-X2-dry.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-S3-X2r
+cmd|<scratch>/rep-X2r-vb/rides.jsonl|mkdir -p <scratch>/rep-X2r-vb && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --only big --jobs 3 --extra '&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb&exitEarly=x2&reverseDip=sink-pace-compress' --out <scratch>/rep-X2r-vb > <scratch>/logs/rep-X2r-vb.out 2>&1
+wait
+cmd|<scratch>/rep-X2r-default/rides.jsonl|mkdir -p <scratch>/rep-X2r-default && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&exitEarly=x2&reverseDip=sink-pace-compress' --out <scratch>/rep-X2r-default > <scratch>/logs/rep-X2r-default.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-dry-X2r
+cmd|<scratch>/rep-X2r-dry/rides.jsonl|mkdir -p <scratch>/rep-X2r-dry && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry&exitEarly=x2&reverseDip=sink-pace-compress' --baseline <scratch>/ref/baseline-today-full.json --out <scratch>/rep-X2r-dry > <scratch>/logs/rep-X2r-dry.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-S3-X1
+cmd|<scratch>/rep-X1-vb/rides.jsonl|mkdir -p <scratch>/rep-X1-vb && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --only big --jobs 3 --extra '&cueLater=on&plantFloor=6&legTwist=braced&flows=three&deckHollow=dry&barBreak=vb&exitEarly=x1' --out <scratch>/rep-X1-vb > <scratch>/logs/rep-X1-vb.out 2>&1
+wait
+cmd|<scratch>/rep-X1-default/rides.jsonl|mkdir -p <scratch>/rep-X1-default && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&exitEarly=x1' --out <scratch>/rep-X1-default > <scratch>/logs/rep-X1-default.out 2>&1
+wait
+endgate
+gate|<scratch>/gate-dry-X1
+cmd|<scratch>/rep-X1-dry/rides.jsonl|mkdir -p <scratch>/rep-X1-dry && cd <wt> && node <scratch>/rep/stability-report.mjs --mode full --jobs 4 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry&exitEarly=x1' --baseline <scratch>/ref/baseline-today-full.json --out <scratch>/rep-X1-dry > <scratch>/logs/rep-X1-dry.out 2>&1
+wait
+endgate
