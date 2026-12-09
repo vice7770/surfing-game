@@ -151,3 +151,30 @@ The brief asks only for "guard on" at C. The combined presets run measures C off
 ## Not measured in this round (by the brief)
 
 The M1, Padang, the other spots and presets, the 120 Hz cap on presets other than Custom-from-High, and online play.
+
+## The coordinator's review at the gate (about 21:16 UTC)
+
+*Signed: the coordinator, wave track. I read `src/main.ts`'s diff, `src/game/seaGuard.ts` and the survey's diff from
+`16438998` to `6c4d284d`. The builder's text above stands as written.*
+
+- **With the switch off, nothing changes.** [M: the code]
+  - The guard is `undefined`, so `guardedFrameInterval` and `guardedPixelRatio` return the player's own numbers.
+  - The readout returns the same rows.
+  - The added calls are optional-chained no-ops.
+- **Online, the guard does nothing.** Starting a room resets it to the player's level, and `guardFrame` feeds it no
+  sample while `this.online` is set. That has the effect of the brief's "pinned off online". [M: the code]
+- **Rule 1 holds by the diff, so the probe is skipped.** [M: `git diff --name-only 16438998..6c4d284d`; `git grep`]
+  - Since the brief, only `src/main.ts`, the guard module, its test, the survey and docs have changed.
+  - `seaGuard.ts` imports only `devTools`, and only `main.ts` imports it.
+  - Nothing the simulation, the worker or the rider imports has changed, so their bytes cannot differ.
+  - G1's probe runs the simulation headless, where no `main.ts` switch exists. Its ten runs would only repeat G6's
+    table, so I struck them from the run list. The brief's rule-1 pass line is met by construction.
+- **The builder's decisions 1–7 are accepted.** They sit within the brief's "start values (provisional)". Decision 1
+  removes a contradiction in my brief: a full 1 s + 2 s trial at 0.36 of real time breaks the brief's own 0.98 line.
+- **Decision 8, the known edge, stays as built for the benches.** [I]
+  - If B or C takes a step on the quiet machine, the fix is to require the lag to last. Either judge 2 s readings over
+    a longer span, or judge the sea's accumulated lag.
+  - Loosening 0.97 is not the fix.
+- **The survey's `--rideSeconds=60` is allowed.** The check on the ordinary route (`fps-survey.mjs:63–73`) applies only
+  with `--baseline`. [M]
+- **The build:** `npm run build` at 21:16 UTC, from `6c4d284d`. Its `src` is that of `1745cde5`.
