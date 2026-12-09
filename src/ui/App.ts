@@ -540,7 +540,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.lastPadKind }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.lastPadKind, frontPump: devParam('frontPump')?.trim().toLowerCase() === 'on' }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),

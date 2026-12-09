@@ -82,6 +82,8 @@ export class Controls {
   /** The latest ride request, for the hints to see what the player holds. */
   lastRequest: RideInput = { paddle: false, popUp: false, steer: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: false, duckDive: 0, reel: false };
   private getUpRequested = false;
+  /** Step 3.9o: the front pump pressed since the last ride request (taken standing only, `rideRequest`). */
+  private frontPumpRequested = false;
   private active = true;
   /** The device the player last pressed something on, so hints can name its keys or buttons. */
   lastDevice: 'keyboard' | 'gamepad' = 'keyboard';
@@ -199,6 +201,9 @@ export class Controls {
     const duck = this.ramps.duckDive.update(duckKeys, dt);
     const pad = this.active;
     const paddle = !standing && (has('paddle') || touch(this.touchPaddle));
+    // Step 3.9o: the front pump's press, once, standing only (L3 duck-dives lying down); the field only on a press.
+    const frontPump = standing && this.active && this.frontPumpRequested;
+    this.frontPumpRequested = false;
     this.lastRequest = {
       paddle,
       sprint: this.sprintPress.update(paddle, dt),
@@ -213,6 +218,7 @@ export class Controls {
       hand: standing && has('hand'),
       duckDive: standing ? 0 : pad && this.padDuckValue > 0 ? this.padDuckValue : duck,
       reel: !standing && has('popUp'),
+      ...(frontPump ? { frontPump: true } : {}),
     };
     return this.lastRequest;
   }
@@ -281,6 +287,7 @@ export class Controls {
 
   private press(action: Action): void {
     if (action === 'popUp') this.getUpRequested = true;
+    else if (action === 'frontPump') this.frontPumpRequested = true;
     else if (action === 'retry') this.handlers.retry();
     else if (action === 'camera') this.handlers.camera();
     else if (action === 'pause') this.handlers.pause();
@@ -306,6 +313,7 @@ export class Controls {
     this.touchCompress = false;
     this.touchSnap = false;
     this.getUpRequested = false;
+    this.frontPumpRequested = false;
   }
 
   private bindTouchButton(page: Document, id: string, setHeld: (held: boolean) => void): void {

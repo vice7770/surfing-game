@@ -1,0 +1,100 @@
+/**
+ * **Step 3.9o: the front pump** (`?frontPump=on`, opt-in, off by default and pinned off online;
+ * `docs/research/stability/front-pump/`). Vicente's move on a button (2026-12-09): "a fast move up and down on straight
+ * line", separate from pumping through turns, which stays passive physics (the movement-flow spec of 2026-09-30). Surfers
+ * call it bouncing, or weighting and unweighting; the footage series calls it the trim pump.
+ *
+ * One press is one pump: the legs drop for FRONT_PUMP_DOWN, then extend for FRONT_PUMP_UP, through the physical legs
+ * (`AttachedRider.prepareLeg`). Over the up half a forward force on the board, along its heading, gives the rider and the
+ * board together an impulse worth FRONT_PUMP_DV × the stance's share × the speed's fade. It is a set rule, not the legs'
+ * own physics: on today's water a straight-line up-and-down costs speed (`Autopilot.ts:259–260`), and his words allow it
+ * ("not related to pumping mechanics"). The balance only judges: the pump's legs go through the same balance as any leg
+ * move. Every value here is provisional; his feel decides.
+ */
+
+/** The legs' drop, then their extension, s: about 0.5 s a pump, so at most two pumps a second. */
+export const FRONT_PUMP_DOWN = 0.25;
+export const FRONT_PUMP_UP = 0.25;
+export const FRONT_PUMP_TIME = FRONT_PUMP_DOWN + FRONT_PUMP_UP;
+/** The push's worth in the normal stance below FRONT_PUMP_FULL_SPEED: the rider's and the board's speed change, m/s. */
+export const FRONT_PUMP_DV = 0.3;
+/** The push's share by the stance held at the press (a deeper stance has less room to drop: his rule). */
+export const FRONT_PUMP_SHARE = { normal: 1, crouch: 0.65, compress: 0.35, snap: 0 } as const;
+/** The speed through the water below which the push is whole, and at which it is gone, m/s (linear between). */
+export const FRONT_PUMP_FULL_SPEED = 6;
+export const FRONT_PUMP_NO_SPEED = 10;
+/**
+ * The legs' drop asked in the normal stance, m below the stance held, scaled by the stance's share. The legs reach part of
+ * it in 0.25 s (round 3.5's leg rate: about 40 % of a 0.195 m rung at a 0.22 s half-cycle, before the braced legs). The
+ * drop never takes the legs past MANUAL_CROUCH_DEPTH (0.45 m, the tuck's own travel).
+ */
+export const FRONT_PUMP_DROP = 0.15;
+/** A press's stance values at or under this count as not held. */
+const HELD = 0.05;
+
+export type FrontPumpStance = keyof typeof FRONT_PUMP_SHARE;
+
+/**
+ * The stance held at the press, by the input that holds it (not by its depth): Snap wins over Compress and the crouch, as
+ * in the game (`AttachedRider.snapping`); of Compress and the crouch, the one asked further (Compress on a tie); none held,
+ * the normal stance. Inputs 0–1 as the ride receives them (`RideInput`).
+ */
+export function frontPumpStance(crouch: number, compress: number, snap: number): FrontPumpStance {
+  if (snap > HELD) return 'snap';
+  if (compress <= HELD && crouch <= HELD) return 'normal';
+  return compress >= crouch ? 'compress' : 'crouch';
+}
+
+/**
+ * The push's share at the press: the held stance's share, reached by its input's travel from the normal stance's (a pad's
+ * trigger pulled part way asks part of the stance), so a key or a full trigger gives the table's value exactly. Snap
+ * scales whatever is under it by (1 − snap): a full Snap gives nothing.
+ */
+export function frontPumpShare(crouch: number, compress: number, snap: number): number {
+  const c = Math.max(0, Math.min(1, crouch));
+  const k = Math.max(0, Math.min(1, compress));
+  const s = Math.max(0, Math.min(1, snap));
+  const under = frontPumpStance(c, k, 0);
+  const value = under === 'compress' ? k : under === 'crouch' ? c : 0;
+  const base = 1 - value * (1 - FRONT_PUMP_SHARE[under]);
+  return s > HELD ? base * (1 - s) : base;
+}
+
+/** The speed's fade on the push, 0–1: whole below FRONT_PUMP_FULL_SPEED, none from FRONT_PUMP_NO_SPEED, linear between. */
+export function frontPumpFade(speed: number): number {
+  return Math.max(0, Math.min(1, (FRONT_PUMP_NO_SPEED - speed) / (FRONT_PUMP_NO_SPEED - FRONT_PUMP_FULL_SPEED)));
+}
+
+/**
+ * The force along the board's heading during the up half, N, for the rider and board of `mass` kg together: an impulse of
+ * `mass` × FRONT_PUMP_DV × `share` × `fade` spread evenly over FRONT_PUMP_UP.
+ */
+export function frontPumpForce(mass: number, share: number, fade: number): number {
+  return (mass * FRONT_PUMP_DV * share * fade) / FRONT_PUMP_UP;
+}
+
+/**
+ * The legs' drop asked at `clock` s into a pump, m (positive down): the stance's drop through the down half, then nothing
+ * through the up half, a square step as the crouch key asks (round 3.5's leg-rate bench drove the legs the same way); the
+ * legs' own follower (`prepareLeg`: its frequency, accelerations and speeds) shapes the motion. Never deeper than `room` m
+ * (the room left above the tuck's depth).
+ */
+export function frontPumpDip(clock: number, share: number, room: number, drop = FRONT_PUMP_DROP): number {
+  if (clock < 0 || clock >= FRONT_PUMP_DOWN) return 0;
+  return Math.max(0, Math.min(drop * share, room));
+}
+
+/**
+ * The hands' swing with each pump, drawn only (the physics' arm parts do not move): the arms take turns, as in clip 30
+ * (10–12 s): each pump one hand swings forward along the board by up to FRONT_PUMP_ARM_REACH and up by FRONT_PUMP_ARM_LIFT,
+ * the other back by FRONT_PUMP_ARM_BACK of that reach, on sin(π × the pump's share of its time).
+ */
+export const FRONT_PUMP_ARM_REACH = 0.25;
+export const FRONT_PUMP_ARM_LIFT = 0.12;
+export const FRONT_PUMP_ARM_BACK = 0.5;
+
+/** The swing's size at `clock` s into a pump, 0–1. */
+export function frontPumpSwing(clock: number): number {
+  if (clock < 0 || clock >= FRONT_PUMP_TIME) return 0;
+  return Math.sin((Math.PI * clock) / FRONT_PUMP_TIME);
+}

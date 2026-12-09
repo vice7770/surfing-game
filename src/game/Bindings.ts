@@ -4,7 +4,7 @@
  * standard mapping. Escape and Start always pause and cannot be rebound.
  */
 export const ACTIONS = [
-  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'retry', 'camera', 'mute',
+  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'retry', 'camera', 'mute',
   'callLeft', 'callRight', 'callParty', 'callNice', 'pause',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -19,7 +19,7 @@ export type Action = (typeof ACTIONS)[number];
 export type ActionContext = 'prone' | 'standing' | 'always';
 export const ACTION_CONTEXT: Record<Action, ActionContext> = {
   paddle: 'prone', popUp: 'always', steerLeft: 'always', steerRight: 'always',
-  trimForward: 'standing', trimBack: 'standing', crouch: 'standing', compress: 'standing', snap: 'standing', hand: 'standing', duckDive: 'prone',
+  trimForward: 'standing', trimBack: 'standing', crouch: 'standing', compress: 'standing', snap: 'standing', hand: 'standing', duckDive: 'prone', frontPump: 'standing',
   retry: 'always', camera: 'always', mute: 'always', pause: 'always',
   callLeft: 'always', callRight: 'always', callParty: 'always', callNice: 'always',
 };
@@ -55,6 +55,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     hand: ['KeyE'],
     // The wipeout spec: S and ↓ duck-dive lying down (they trim back standing).
     duckDive: ['KeyS', 'ArrowDown'],
+    // The front pump (step 3.9o, `?frontPump=on`): F was free. It does nothing without the switch.
+    frontPump: ['KeyF'],
     retry: ['KeyR'],
     camera: ['KeyC'],
     mute: ['KeyM'],
@@ -81,6 +83,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     hand: [4, 17],
     // L3 and the D-pad's down (duck-dive-l3, 2026-10-31: LT crouches only, as before the wipeout spec).
     duckDive: [10, 13],
+    // The front pump (step 3.9o, `?frontPump=on`; his "Yes, L3", 2026-12-09): L3 standing, as it duck-dives lying down. Nothing without the switch.
+    frontPump: [10],
     retry: [3],
     camera: [11],
     mute: [8],

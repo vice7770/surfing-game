@@ -1,0 +1,254 @@
+import { createHash } from 'node:crypto';
+import { Quaternion, Vector3 } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { frontPumpSwitch, surfZoneConfigFor } from '../game/PhysicalMode';
+import { physicalSettingsFor } from '../game/SurfConditions';
+import { AttachedRider, type AttachedRiderOptions } from './AttachedRider';
+import { BoardBody } from './BoardBody';
+import {
+  FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_DV, FRONT_PUMP_SHARE, FRONT_PUMP_TIME, FRONT_PUMP_UP,
+  frontPumpDip, frontPumpFade, frontPumpForce, frontPumpShare, frontPumpStance, frontPumpSwing,
+} from './frontPump';
+import { PlaneWater } from './PlaneWater';
+import { RideSession } from './RideSession';
+
+const STEP = 1 / 60;
+/** His address's rider options with the braced legs (`hipLead.test.ts`'s, `entryPace.test.ts`'s). */
+const HIS: AttachedRiderOptions = { rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', deepen: 'on', plantFloor: '6', flows: 'three', legTwist: 'braced' };
+type Stance = 'none' | 'compress' | 'crouch' | 'snap';
+type Drive = 'straight' | 'turn' | 'rev' | 'revR';
+
+/** Today's rides (`hipLead.test.ts`'s table, recorded at `525646bb`): the digest of every frame and the frame count. */
+const TODAY: Record<string, [string, number]> = {
+  'none:straight': ['2e5a37783dcf8bb3', 150], 'none:turn': ['e7f78076f8112123', 129], 'none:rev': ['def5af67b4a096dd', 129], 'none:revR': ['28a7c8f3b92c5798', 129],
+  'compress:straight': ['b0dc9410b91497b2', 150], 'compress:turn': ['aca71d998ca6a679', 150], 'compress:rev': ['96aa8e7900e1b3ca', 150], 'compress:revR': ['63ce2c41732ff515', 150],
+  'crouch:straight': ['f7d5731a6127412c', 150], 'crouch:turn': ['fada177d90b9e041', 150], 'crouch:rev': ['52b6c922b9329fe6', 150], 'crouch:revR': ['073c8dfc0f0df39e', 150],
+  'snap:straight': ['22b08d5f023042a1', 150], 'snap:turn': ['13289817c5754de0', 130], 'snap:rev': ['8a8cb20fe8b2e082', 150], 'snap:revR': ['b417d3f5a5b8a365', 150],
+};
+
+function stick(drive: Drive, t: number): number {
+  if (drive === 'straight') return 0;
+  const first = drive === 'revR' ? -1 : 1;
+  if (t >= 0.5 && t < 1.0) return first;
+  if ((drive === 'rev' || drive === 'revR') && t >= 1.0 && t < 1.5) return -first;
+  return 0;
+}
+
+type Probe = AttachedRider['frontPumpProbe'];
+
+/**
+ * `hipLead.test.ts`'s bench: standing on flat water at `speed` m/s, settled 0.3 s, then the stance from 0.2 s and the
+ * drive's stick, to `seconds`; `press(t)` says whether the front pump is pressed on the frame at `t`.
+ */
+function ride(stance: Stance, drive: Drive, options: Partial<AttachedRiderOptions> = {}, press: (t: number) => boolean = () => false, seconds = 2.5, speed = 10) {
+  const board = new BoardBody();
+  board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, speed));
+  const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...options });
+  board.attach(rider);
+  const water = new PlaneWater();
+  for (let i = 0; i < 18; i += 1) board.step(STEP, water);
+  const frames: number[][] = [];
+  const probe: Probe[] = [];
+  const forward: number[] = [];
+  for (let n = 0; n < Math.round(seconds / STEP) && rider.attached; n += 1) {
+    const t = n * STEP;
+    const on = t >= 0.2 ? 1 : 0;
+    Object.assign(rider, { steer: stick(drive, t), compress: stance === 'compress' ? on : 0, crouch: stance === 'crouch' ? on : 0, snap: stance === 'snap' ? on : 0 });
+    if (press(t)) rider.pressFrontPump();
+    board.step(STEP, water);
+    frames.push([...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(),
+      ...rider.position.toArray(), ...rider.velocity.toArray(), rider.bank.angle, rider.attached ? 1 : 0]);
+    probe.push({ ...rider.frontPumpProbe });
+    // The pair's momentum along the board's start heading (+z) over their mass: the speed the push changes.
+    forward.push((board.mass * board.velocity.z + rider.mass * rider.velocity.z) / (board.mass + rider.mass));
+  }
+  return { frames, probe, forward, board, rider };
+}
+
+const digest = (frames: number[][]): string => createHash('sha256').update(JSON.stringify(frames)).digest('hex').slice(0, 16);
+const ON: Partial<AttachedRiderOptions> = { frontPump: 'on' };
+/** One press on the frame at 0.5 s. */
+const once = (t: number): boolean => Math.abs(t - 0.5) < STEP / 2;
+
+describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is read only as its value, off by default and pinned off online', () => {
+    expect(frontPumpSwitch('?frontPump=on')).toEqual({ frontPump: 'on' });
+    expect(frontPumpSwitch('?frontPump=On')).toEqual({ frontPump: 'on' });
+    for (const search of ['', '?frontPump', '?frontPump=', '?frontPump=off', '?frontPump=1', '?frontPump=yes']) expect(frontPumpSwitch(search), search).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const settings = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    vi.stubGlobal('location', { search: '?canyonWaves=true&frontPump=on' });
+    expect(surfZoneConfigFor(settings, 5, false).frontPump).toBe('on');
+    // An online room's overrides pin it off (`main.ts`).
+    expect(surfZoneConfigFor(settings, 5, false, { frontPump: undefined }).frontPump).toBeUndefined();
+    vi.stubGlobal('location', { search: '?canyonWaves=true' });
+    expect(surfZoneConfigFor(settings, 5, false).frontPump).toBeUndefined();
+  });
+
+  it('takes its share from the stance held at the press: normal 100 %, Crouch 65 %, Compress 35 %, Snap 0', () => {
+    expect(FRONT_PUMP_SHARE).toEqual({ normal: 1, crouch: 0.65, compress: 0.35, snap: 0 });
+    expect(frontPumpShare(0, 0, 0)).toBe(1);
+    expect(frontPumpShare(1, 0, 0)).toBeCloseTo(0.65, 12);
+    expect(frontPumpShare(0, 1, 0)).toBeCloseTo(0.35, 12);
+    expect(frontPumpShare(0, 0, 1)).toBe(0);
+    // Snap wins over what is under it; Compress wins a tie with the crouch; a trigger part way asks part of the stance.
+    expect(frontPumpShare(0, 1, 1)).toBe(0);
+    expect(frontPumpShare(1, 1, 0)).toBeCloseTo(0.35, 12);
+    expect(frontPumpShare(0, 0.5, 0)).toBeCloseTo(0.675, 12);
+    expect(frontPumpStance(0, 0, 0)).toBe('normal');
+    expect(frontPumpStance(0.04, 0.03, 0)).toBe('normal');
+    expect(frontPumpStance(1, 0, 0)).toBe('crouch');
+    expect(frontPumpStance(0.5, 1, 0)).toBe('compress');
+    expect(frontPumpStance(1, 1, 1)).toBe('snap');
+  });
+
+  it('fades the push from 6 to 10 m/s, spreads it over the up half, and drops the legs through the down half', () => {
+    expect(frontPumpFade(0)).toBe(1);
+    expect(frontPumpFade(6)).toBe(1);
+    expect(frontPumpFade(8)).toBeCloseTo(0.5, 12);
+    expect(frontPumpFade(10)).toBe(0);
+    expect(frontPumpFade(14)).toBe(0);
+    expect(FRONT_PUMP_DOWN).toBe(0.25);
+    expect(FRONT_PUMP_UP).toBe(0.25);
+    expect(FRONT_PUMP_TIME).toBe(0.5);
+    // The force × the up half is the impulse: 0.3 m/s of the pair in the normal stance below 6 m/s.
+    expect(frontPumpForce(80, 1, 1) * FRONT_PUMP_UP).toBeCloseTo(80 * FRONT_PUMP_DV, 9);
+    expect(frontPumpForce(80, 0.35, 0.5) * FRONT_PUMP_UP).toBeCloseTo(80 * FRONT_PUMP_DV * 0.35 * 0.5, 9);
+    expect(frontPumpDip(0, 1, 1)).toBeCloseTo(FRONT_PUMP_DROP, 12);
+    expect(frontPumpDip(0.2, 0.65, 1)).toBeCloseTo(FRONT_PUMP_DROP * 0.65, 12);
+    expect(frontPumpDip(0.3, 1, 1)).toBe(0);
+    expect(frontPumpDip(-1, 1, 1)).toBe(0);
+    expect(frontPumpDip(0.1, 1, 0.05)).toBeCloseTo(0.05, 12);
+    expect(frontPumpSwing(0)).toBe(0);
+    expect(frontPumpSwing(0.25)).toBeCloseTo(1, 12);
+    expect(frontPumpSwing(0.5)).toBe(0);
+  });
+
+  it('off: every stance and drive rides as today, frame for frame, and a press does nothing', () => {
+    for (const key of Object.keys(TODAY)) {
+      const [stance, drive] = key.split(':') as [Stance, Drive];
+      const r = ride(stance, drive, {}, (t) => t >= 0.5 && t < 1.5);
+      expect(digest(r.frames), key).toBe(TODAY[key][0]);
+      expect(r.frames.length, key).toBe(TODAY[key][1]);
+      expect(r.probe.every((p) => p.n === 0 && p.pr === 0 && p.on === 0), key).toBe(true);
+    }
+  });
+
+  it('on, no presses: every stance and drive rides as today, frame for frame (the probe for 60 fps and the turn)', () => {
+    for (const key of Object.keys(TODAY)) {
+      const [stance, drive] = key.split(':') as [Stance, Drive];
+      const r = ride(stance, drive, ON);
+      expect(digest(r.frames), key).toBe(TODAY[key][0]);
+      expect(r.frames.length, key).toBe(TODAY[key][1]);
+      expect(r.probe.every((p) => p.n === 0 && p.on === 0 && p.J === 0), key).toBe(true);
+    }
+  });
+
+  it('on: a press pushes the pair by 0.3 m/s × the stance\'s share below 6 m/s, over the up half, once', () => {
+    const shares: Record<Stance, number> = { none: 1, crouch: 0.65, compress: 0.35, snap: 0 };
+    for (const stance of ['none', 'crouch', 'compress', 'snap'] as Stance[]) {
+      const r = ride(stance, 'straight', ON, once, 1.5, 5);
+      const press = Math.round(0.5 / STEP);
+      // Today's up to the press.
+      expect(digest(r.frames.slice(0, press)), stance).toBe(digest(ride(stance, 'straight', {}, () => false, 1.5, 5).frames.slice(0, press)));
+      const last = r.probe[r.probe.length - 1];
+      expect(last.n, stance).toBe(1);
+      expect(last.ig, stance).toBe(0);
+      expect(r.probe[press].sh, stance).toBeCloseTo(shares[stance], 12);
+      expect(r.probe[press].st, stance).toBe({ none: 0, crouch: 1, compress: 2, snap: 3 }[stance]);
+      // The whole impulse, the fade at 1 throughout (the pair stays under 6 m/s).
+      expect(last.Jt / last.M, stance).toBeCloseTo(FRONT_PUMP_DV * shares[stance], 6);
+      // The pump runs 0.5 s: 30 frames on.
+      expect(r.probe.filter((p) => p.on === 1).length, stance).toBe(Math.round(FRONT_PUMP_TIME / STEP));
+      // The push only in the up half: none through the first 15 frames.
+      for (let k = press; k < press + Math.round(FRONT_PUMP_DOWN / STEP) - 1; k += 1) expect(r.probe[k].J, `${stance} ${k}`).toBe(0);
+    }
+  });
+
+  it('on: the legs drop and come back, by the stance', () => {
+    const drop = (stance: Stance) => {
+      const r = ride(stance, 'straight', ON, once, 1.5, 5);
+      const base = ride(stance, 'straight', {}, () => false, 1.5, 5);
+      const press = Math.round(0.5 / STEP);
+      // The rider's height over the board's centre, less today's, through the pump.
+      let low = 0;
+      for (let k = press; k < press + 30; k += 1) low = Math.min(low, (r.frames[k][14] - r.frames[k][1]) - (base.frames[k][14] - base.frames[k][1]));
+      return low;
+    };
+    const normal = drop('none');
+    expect(normal).toBeLessThan(-0.02);
+    expect(drop('compress')).toBeGreaterThan(normal);
+  });
+
+  it('on: two pumps a second at most; a press during a pump is ignored', () => {
+    const r = ride('none', 'straight', ON, (t) => t >= 0.5 && t < 2.5, 2.6, 5);
+    const starts = r.probe.map((p, i) => (i > 0 && p.n > r.probe[i - 1].n ? i : -1)).filter((i) => i >= 0);
+    expect(starts.length).toBe(4);
+    expect(starts.slice(1).map((s, i) => s - starts[i])).toEqual([30, 30, 30]);
+    expect(r.probe[r.probe.length - 1].ig).toBe(Math.round(2 / STEP) - 4);
+  });
+
+  it('on: the push fades with the speed through the water', () => {
+    const at8 = ride('none', 'straight', ON, once, 1.5, 8);
+    const last8 = at8.probe[at8.probe.length - 1];
+    expect(last8.n).toBe(1);
+    expect(last8.Jt / last8.M).toBeGreaterThan(0.1);
+    expect(last8.Jt / last8.M).toBeLessThan(0.2);
+    const at11 = ride('none', 'straight', ON, once, 1.5, 11);
+    const last11 = at11.probe[at11.probe.length - 1];
+    expect(last11.n).toBe(1);
+    expect(last11.Jt).toBe(0);
+  });
+
+  it('on: lying down, or in the air, a press does nothing', () => {
+    // Lying on the board: no pump, and the ride frame for frame as without the press.
+    const prone = (pressing: boolean) => {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 3));
+      const rider = new AttachedRider(board.shape, { phase: 'prone', ...HIS, ...ON });
+      board.attach(rider);
+      const water = new PlaneWater();
+      const frames: number[][] = [];
+      for (let n = 0; n < 60; n += 1) {
+        if (pressing && n % 10 === 0) rider.pressFrontPump();
+        board.step(STEP, water);
+        frames.push([...board.position.toArray(), ...board.velocity.toArray(), ...rider.position.toArray()]);
+      }
+      return { frames, probe: { ...rider.frontPumpProbe } };
+    };
+    const pressed = prone(true);
+    expect(pressed.probe.n).toBe(0);
+    expect(pressed.probe.ig).toBe(6);
+    expect(digest(pressed.frames)).toBe(digest(prone(false).frames));
+    // Standing on a board dropped from 2 m: its first frames are in the air.
+    const board = new BoardBody();
+    board.place(new Vector3(0, board.shape.centerOfMass.y + 2, 0), new Quaternion(), new Vector3(0, 0, 5));
+    const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...ON });
+    board.attach(rider);
+    const water = new PlaneWater();
+    board.step(STEP, water);
+    expect(board.wettedArea).toBe(0);
+    rider.pressFrontPump();
+    board.step(STEP, water);
+    expect(rider.frontPumpProbe.n).toBe(0);
+    expect(rider.frontPumpProbe.ig).toBe(1);
+  });
+
+  it('on: X still lies the rider down standing and pops it up lying (`RideSession`)', () => {
+    const water = new PlaneWater();
+    const session = new RideSession({ rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', deepen: 'on', plantFloor: '6', flows: 'three', legTwist: 'braced', frontPump: 'on' });
+    session.place({ x: 0, z: 0, heading: 0, speed: 5, phase: 'standing' }, water);
+    for (let n = 0; n < 30; n += 1) session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...(n === 10 ? { frontPump: true } : {}) });
+    expect(session.rider.frontPumpProbe.n).toBe(1);
+    session.step(STEP, water, { paddle: false, popUp: true, steer: 0 });
+    expect(session.phase).not.toBe('standing');
+    for (let n = 0; n < 120; n += 1) session.step(STEP, water, { paddle: false, popUp: false, steer: 0 });
+    expect(session.phase).toBe('prone');
+    session.step(STEP, water, { paddle: false, popUp: false, steer: 0, frontPump: true });
+    expect(session.rider.frontPumpProbe.n).toBe(1);
+    session.step(STEP, water, { paddle: false, popUp: true, steer: 0 });
+    expect(session.phase).not.toBe('prone');
+  });
+});

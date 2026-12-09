@@ -1,0 +1,39 @@
+# 3.9o (REGISTRATION.md §3): the front pump on Big, vb, his address (the queue's BASE), seeds 1-3, then 4-5 behind a gate.
+# R39O=<scratch> WT=<worktree> python3 -I tools/queue.py jobs.txt 4 8   (bundle: <scratch>/bin/pump-ride.mjs, REGISTRATION.md §5)
+# Fields: name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV? (KNOBS pairs joined by ':').
+# T1, the step's cost: one process alone (PROBE=off: the benchmark's rows, no ledgers), switch off and on.
+wait
+tm|t/off=@1,5;t/on=&frontPump=on@1,5|1|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:compress,hold:compress|||PROBE=off,TIMING=on
+wait
+# P: the pump and its pair, switch on, and the same drives switch off (C1, C2).
+.|P/off=@1,5;P/on=&frontPump=on@1,5|1|big||||
+.|P/off=@1,5;P/on=&frontPump=on@1,5|2|big||||
+.|P/off=@1,5;P/on=&frontPump=on@1,5|3|big||||
+# L: the legs alone (the push at 0); D: the push alone (no drop). Probe-only knobs, never served.
+.|L/legs=&frontPump=on@1,5|1|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpPush=0
+.|L/legs=&frontPump=on@1,5|2|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpPush=0
+.|L/legs=&frontPump=on@1,5|3|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpPush=0
+.|D/push=&frontPump=on@1,5|1|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpDrop=0
+.|D/push=&frontPump=on@1,5|2|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpDrop=0
+.|D/push=&frontPump=on@1,5|3|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpDrop=0
+# A1: the turn bench (3.9j's b1 drives), switch off and on, no presses.
+.|b1/off=@1,5;b1/on=&frontPump=on@1,5|1|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
+.|b1/off=@1,5;b1/on=&frontPump=on@1,5|2|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
+.|b1/off=@1,5;b1/on=&frontPump=on@1,5|3|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
+# Seeds 4-5 when V1 and S1 hold on seeds 1-3 (REGISTRATION.md §4): the file's first word 'go' or 'skip'.
+gate|<scratch>/go45
+.|P/off=@1,5;P/on=&frontPump=on@1,5|4|big||||
+.|P/off=@1,5;P/on=&frontPump=on@1,5|5|big||||
+.|L/legs=&frontPump=on@1,5|4|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpPush=0
+.|L/legs=&frontPump=on@1,5|5|big|pump:normal,pump:crouch,pump:compress|||KNOBS=frontPumpPush=0
+endgate
+# The stability reports, each alone from this round (its own 4 processes): quick and full, switch off and on.
+wait
+cmd|<scratch>/rep/quick-off.exit|cd <wt> && npm run report:stability -- --mode quick --out <scratch>/rep/quick-off > <scratch>/rep/quick-off.txt 2>&1; echo $? > <scratch>/rep/quick-off.exit
+wait
+cmd|<scratch>/rep/quick-on.exit|cd <wt> && npm run report:stability -- --mode quick --extra '&cueLater=on&plantFloor=6&legTwist=braced&frontPump=on' --out <scratch>/rep/quick-on > <scratch>/rep/quick-on.txt 2>&1; echo $? > <scratch>/rep/quick-on.exit
+wait
+cmd|<scratch>/rep/full-off.exit|cd <wt> && npm run report:stability -- --mode full --out <scratch>/rep/full-off > <scratch>/rep/full-off.txt 2>&1; echo $? > <scratch>/rep/full-off.exit
+wait
+cmd|<scratch>/rep/full-on.exit|cd <wt> && npm run report:stability -- --mode full --extra '&cueLater=on&plantFloor=6&legTwist=braced&frontPump=on' --out <scratch>/rep/full-on > <scratch>/rep/full-on.txt 2>&1; echo $? > <scratch>/rep/full-on.exit
+wait

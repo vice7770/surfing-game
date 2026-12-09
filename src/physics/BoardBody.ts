@@ -1853,6 +1853,8 @@ export class BoardBody implements BoardContactBody {
     // impulse that needs, the two are solved apart with the impulse it can give.
     const { rider } = this;
     if (rider?.attached) rider.prepare(h, this, water);
+    // Step 3.9o (`frontPump`): the front pump's push along the heading, through the centre of mass. Off, nothing.
+    if (rider?.attached && rider.frontPumping) rider.addFrontPump(rhs, h);
     // The new surfer standing free: its own yaw inertia turns with the board through the feet (step 3.2b; nothing otherwise).
     if (rider?.attached) rider.coupleYaw(system, rhs, this);
     if (rider?.attached && rider.upright) {

@@ -136,7 +136,9 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   advance(steps: number, input?: RideRequest, reactions?: ArrayLike<number>): void {
     if (reactions) for (let i = 0; i < reactions.length; i += 1) this.pendingReactions.push(reactions[i]);
     if (input) {
-      this.input = { ...input, popUp: this.input.popUp || input.popUp, retry: this.input.retry || input.retry, place: input.place ?? this.input.place };
+      // Step 3.9o: the front pump's press is kept until an advance carries it, as the pop-up's (the field only when pressed).
+      const frontPump = Boolean(this.input.frontPump || input.frontPump);
+      this.input = { ...input, popUp: this.input.popUp || input.popUp, retry: this.input.retry || input.retry, place: input.place ?? this.input.place, ...(frontPump ? { frontPump } : {}) };
     }
     if (steps <= 0 || this.disposed) return;
     this.pending = Math.min(this.maxQueuedSteps, this.pending + steps);
@@ -191,7 +193,8 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     const reactions = this.pendingReactions.length ? Float32Array.from(this.pendingReactions) : undefined;
     this.pendingReactions = [];
     const input = this.input;
-    this.input = { ...input, popUp: false, retry: false, place: undefined };
+    const { frontPump: _sent, ...held } = input;
+    this.input = { ...held, popUp: false, retry: false, place: undefined };
     this.port.postMessage({ type: 'advance', steps, buffers, input, ...(reactions ? { reactions } : {}) }, transferables(buffers));
   }
 }

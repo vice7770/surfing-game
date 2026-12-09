@@ -74,6 +74,13 @@ const PUMP = params.get('pump') === '1';
 const TRIM_ONLY = params.get('trimOnly') === '1';
 const FLOW_FROM = ['drop', 'bottom', 'project', 'trim', 'cutback', 'rebound'].includes(params.get('flowFrom') ?? '') ? (params.get('flowFrom') as FlowPhase) : undefined;
 /** `view=front|behind|side`: the following camera (the game's front view by default). */
+/**
+ * Step 3.9o (`&fpump=normal|crouch|compress`, with the game's `&frontPump=on`): once the rider stands, the autopilot's
+ * standing input is replaced by the round's bench drive (`docs/research/stability/front-pump/pump-probe.ts`): his way
+ * through the stand (Compress from 0.2 s, the trim forward until 4.4 m/s), then from 0.6 s the stance under test on a
+ * straight line, and a front-pump press every 0.5 s from 1.0 s, six in all. Lying down, the autopilot's as before.
+ */
+const FPUMP = ['normal', 'crouch', 'compress'].includes(params.get('fpump') ?? '') ? params.get('fpump') as 'normal' | 'crouch' | 'compress' : undefined;
 const VIEW = ['front', 'behind', 'side'].includes(params.get('view') ?? '') ? (params.get('view') as 'front' | 'behind' | 'side') : undefined;
 /**
  * `need=bottom`: keep only a ride with a bottom turn in it (and at least MIN_RIDE s long): one that reached its end,
@@ -199,7 +206,7 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
 
   while (simulated < MAX_SIM_SECONDS) {
     const riding = host.snapshot.status.ride;
-    let input = { paddle: false, popUp: false, steer: 0 };
+    let input: { paddle: boolean; popUp: boolean; steer: number; trim?: number; crouch?: number; compress?: number; frontPump?: boolean } = { paddle: false, popUp: false, steer: 0 };
     // Watch behind: the highest water within LOOK m seaward of the board.
     const view = autopilotView(host, hooks.mode.focus.z, settings.tide, LOOK);
     if (placed && START) {
@@ -222,6 +229,7 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
     } else if (view) {
       input = autopilot.next(view, STEP);
     }
+    if (FPUMP) input = frontPumpDrive(input, riding?.phase === 'standing', riding?.speed ?? 0);
     const { state } = autopilot;
     if (state === 'wait' && previous !== 'wait') {
       // Film only the last few seconds of waiting before a wave.
@@ -418,4 +426,25 @@ function drawOverlay(context: CanvasRenderingContext2D, spot: string, source: st
   context.fillStyle = 'rgba(232, 244, 242, 0.8)';
   context.fillText(detail, 40, 84);
   context.restore();
+}
+
+/** Step 3.9o's film drive (`&fpump`): the time since the stand, the presses made and whether the trim is let go. */
+const fpumpRide = { standing: false, since: 0, presses: 0, trimDone: false };
+function frontPumpDrive(input: { paddle: boolean; popUp: boolean; steer: number }, standing: boolean, speed: number) {
+  const ride = fpumpRide;
+  if (!standing) {
+    Object.assign(ride, { standing: false, since: 0, presses: 0, trimDone: false });
+    return input;
+  }
+  if (!ride.standing) ride.standing = true;
+  else ride.since += STEP;
+  const t = ride.since;
+  if (speed >= 4.4) ride.trimDone = true;
+  const stance = t >= 0.6 ? FPUMP! : t >= 0.2 ? 'compress' : 'normal';
+  const press = ride.presses < 6 && t >= 1.0 + 0.5 * ride.presses - 1e-9;
+  if (press) ride.presses += 1;
+  return {
+    paddle: false, popUp: false, steer: 0, ...(ride.trimDone ? {} : { trim: 1 }),
+    ...(stance === 'crouch' ? { crouch: 1 } : stance === 'compress' ? { compress: 1 } : {}), ...(press ? { frontPump: true } : {}),
+  };
 }

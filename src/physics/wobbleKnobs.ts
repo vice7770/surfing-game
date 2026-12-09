@@ -88,6 +88,11 @@
  * identity by default, read only where `?hipLead=compress` is on):
  * - `hipLeadTorque`: ≥ 0, N·m, the throw's demand on the hip-across rotor, at most SWING_TORQUE (−1, off: HIP_LEAD_TORQUE).
  * - `hipLeadTime`: ≥ 0, s, the throw's window from the onset (−1, off: HIP_LEAD_TIME).
+ *
+ * **Step 3.9o's two** (`docs/research/stability/front-pump/REGISTRATION.md`), the same rules (probes only, never served,
+ * identity by default, read only where `?frontPump=on` is on), to take the pump's speed apart:
+ * - `frontPumpPush`: ≥ 0, the push's scale (0: the legs' down-and-up alone, its cost to the hull; −1, off: 1).
+ * - `frontPumpDrop`: ≥ 0, m, the legs' drop in the normal stance (0: the push alone; −1, off: FRONT_PUMP_DROP).
  */
 export const WOBBLE = {
   knee: 1,
@@ -114,6 +119,8 @@ export const WOBBLE = {
   buoyUngated: 0,
   hipLeadTorque: -1,
   hipLeadTime: -1,
+  frontPumpPush: -1,
+  frontPumpDrop: -1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -123,5 +130,6 @@ export function wobbleOff(): boolean {
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
     && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
-    && WOBBLE.buoyUngated === 0 && WOBBLE.hipLeadTorque < 0 && WOBBLE.hipLeadTime < 0;
+    && WOBBLE.buoyUngated === 0 && WOBBLE.hipLeadTorque < 0 && WOBBLE.hipLeadTime < 0
+    && WOBBLE.frontPumpPush < 0 && WOBBLE.frontPumpDrop < 0;
 }

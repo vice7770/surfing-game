@@ -627,6 +627,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
+    // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in.
+    ...frontPumpSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
     // `?buoyFrame=hull`: the water's hydrostatic support points along the hull's own normal where the deck is dry and the board planes, as Savitsky's method resolves it, instead of along the water's surface normal (step 3.3d), opt-in, to ride.
@@ -1542,6 +1544,15 @@ export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
 export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
   const v = devParam('hipLead', search)?.trim().toLowerCase();
   return v === 'compress' ? { hipLead: v } : {};
+}
+
+/**
+ * The `?frontPump=on` dev switch (`SurfZoneConfig.frontPump`, step 3.9o; `docs/research/stability/front-pump/`): opt-in.
+ * The front pump on a button (`AttachedRiderOptions.frontPump`), and its row on the Controls screen. Anything else, and an
+ * online room, no such move.
+ */
+export function frontPumpSwitch(search?: string): { frontPump?: 'on' } {
+  return devParam('frontPump', search)?.trim().toLowerCase() === 'on' ? { frontPump: 'on' } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

@@ -53,6 +53,11 @@ export interface RideInput {
   duckDive?: number;
   /** In the water, the pop-up key held: reel the leash in, and grab the board once it is in reach. */
   reel?: boolean;
+  /**
+   * Standing, a press of the front pump (step 3.9o, `?frontPump=on`): true on the request a press is made on, once. A rider
+   * without the switch, or not standing on the board on the water, ignores it (`AttachedRider.pressFrontPump`).
+   */
+  frontPump?: boolean;
 }
 
 /**
@@ -215,6 +220,8 @@ export interface RideSessionOptions {
   exitEarly?: 'x1' | 'x2';
   /** Step 3.9l (`AttachedRiderOptions.hipLead`): at the stick's onset from centre, with Compress held, the hips throw the upper body away from the steer for a short window (`?hipLead=compress`); by default today's rider. */
   hipLead?: 'compress';
+  /** Step 3.9o (`AttachedRiderOptions.frontPump`): the front pump on a button (`?frontPump=on`); by default no such move. */
+  frontPump?: 'on';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
@@ -430,6 +437,7 @@ export class RideSession {
       ...(options.carveRelease ? { carveRelease: options.carveRelease } : {}),
       ...(options.exitEarly ? { exitEarly: options.exitEarly } : {}),
       ...(options.hipLead ? { hipLead: options.hipLead } : {}),
+      ...(options.frontPump ? { frontPump: options.frontPump } : {}),
       ...(options.trunk ? { trunk: options.trunk } : {}),
       ...(options.waterHeel ? { waterHeel: options.waterHeel } : {}),
       ...(options.mountAgree ? { mountAgree: options.mountAgree } : {}),
@@ -573,6 +581,8 @@ export class RideSession {
       rider.duckDive = input.duckDive ?? 0;
       // The pop-up key stands the rider up, or lies it back down (the playtest: only the player lies it down).
       if (input.popUp && !(rider.phase === 'standing' && rider.lieDown(board))) rider.popUp();
+      // Step 3.9o: the front pump's press (the rider ignores it without the switch, and unless standing on the water).
+      if (input.frontPump) rider.pressFrontPump();
     }
     // The two-body duck-dive begins lying on the board (not mid-climb): the body becomes its own, held to the rails.
     if (!this.duckOld && !this.ducking && rider.attached && rider.phase === 'prone' && !rider.climbingOn && (input.duckDive ?? 0) > 0.3) {
