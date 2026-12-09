@@ -550,7 +550,7 @@ plateau must be re-gridded on the corrected water. **Run it only there.**
 
 ---
 
-## The coordinator's check (2026-12-09, 08:23–08:35 UTC)
+## The coordinator's check (2026-12-09, 08:23–08:32 UTC)
 
 *Added under my own heading; the memo above is the advisor's text, unchanged. My readers are in `review/`. Each takes
 3.9j's `runs` folder (`claude/turn-round`, kept in the scratch, not committed) as its argument. The memo's outputs
