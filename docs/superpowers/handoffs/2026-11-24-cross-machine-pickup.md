@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-09, about 11:25 UTC (wave track): W2c, the catch on the right water from a start further in. No start
+- **Status, 2026-12-09, about 11:22 UTC (wave track; first written as 11:25, ahead of the clock): W2c, the catch on the right water from a start further in. No start
   reaches K0's line. On the right water a stand needs about 19–20° under the board.**
   - **Where:** `claude/wave-hold` 05348f3d, `docs/research/canyon-bar-break/catch-face/README.md`.
   - **The run:** the surfer track's K0 harness, unchanged (the speed probe from `claude/one-physics` a22cc894), on Big
