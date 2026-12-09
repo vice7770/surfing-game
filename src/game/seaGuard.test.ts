@@ -249,6 +249,20 @@ describe('what it ignores', () => {
     expect(rig.changes).toHaveLength(1);
   });
 
+  it('a gap soon after a new sea keeps the new sea\'s 3 s: the first step about 6.0 s after the sea, not 4.4 s', () => {
+    const rig = new Rig(new SeaGuard(true));
+    const seaAt = rig.wall + 1000 / 120;
+    rig.run(0.4, () => 0.37);
+    // A frame gap over 250 ms, 0.4 s into the sea (the loading card or the first frames, as in every bench ride).
+    rig.wall += 300;
+    rig.run(10, () => 0.37);
+    expect(rig.changes.length).toBeGreaterThan(0);
+    const after = rig.changes[0].t - seaAt / 1000;
+    expect(after).toBeGreaterThan(5.9);
+    expect(after).toBeLessThan(6.2);
+    expect(rig.guard.history.map((event) => event.kind).slice(0, 3)).toEqual(['sea', 'gap', 'down']);
+  });
+
   it('a pause and a loading card, where the sea\'s clock holds', () => {
     const rig = new Rig(new SeaGuard(true));
     rig.run(10, () => 1);

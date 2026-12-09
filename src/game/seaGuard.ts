@@ -255,15 +255,18 @@ export class SeaGuard {
     this.log({ kind, wallMs, from, to, level: this.level, speed: Number(speed.toFixed(3)) });
   }
 
-  /** The window starts again: nothing before `wallMs`, and nothing for `ignoreS` after it. */
+  /**
+   * The window starts again: nothing before `wallMs`, and nothing for `ignoreS` after it. An ignore already running
+   * keeps its later end, so a gap's 1 s settle never shortens a new sea's 3 s (G7 README, finding 1).
+   */
   private restart(wallMs: number, ignoreS: number): void {
     this.points = [];
     this.frames = [];
     this.behindSince = undefined;
     this.lastBehind = -Infinity;
     this.speed = undefined;
-    this.ignoreUntil = wallMs + ignoreS * 1000;
-    this.windowFrom = ignoreS > 0 ? -Infinity : wallMs;
+    this.ignoreUntil = Math.max(this.ignoreUntil, wallMs + ignoreS * 1000);
+    this.windowFrom = this.ignoreUntil > wallMs ? -Infinity : wallMs;
   }
 
   private log(event: SeaGuardEvent): void {
