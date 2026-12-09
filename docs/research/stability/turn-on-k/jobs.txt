@@ -1,0 +1,31 @@
+# 3.9n, the turn on the right water from today's catch (REGISTRATION.md §5). Big vb, seeds 1-3, PERIODS 12, his address
+# (queue.py's BASE). Run with 3.9l's queue, unchanged (here `<scratch>` is the round's own folder, given as R39L):
+#   R39L=<scratch>/39n WT=<worktree> python3 -I docs/research/stability/hip-lead/tools/queue.py docs/research/stability/turn-on-k/jobs.txt 4 8
+# The bundle is <scratch>/39n/bin/turn-ride.mjs (turn-ride.ts: the tap, then k-probe.ts). At most 4 of mine, never a start
+# at 8 or more game processes on the machine (the caps file can lower both).
+#
+# 1. b1 first. The four controls (T, TT, Ks, Kp; 52 riders) and the three main arms (Kt, KA0, KA1; 39 riders) ride in
+#    their own processes on the same sea (the design's risk 3: 91 riders in one process is twice 3.9j's largest). Every
+#    variant is placed at the same sea moments, so the pairs by standSea hold across processes (3.9j's K3).
+.|b1/T=@1,5;b1/TT=&kFrom=landing@1,5;b1/Ks=&flowW=kinematic&kFrom=start@1,5;b1/Kp=&flowW=kinematic&kFrom=pop@1,5|1|big||||
+.|b1/Kt=&flowW=kinematic&kFrom=stand@1,5;b1/KA0=&flowW=kinematic&kFrom=landing@1,5;b1/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,5|1|big||||
+.|b1/T=@1,5;b1/TT=&kFrom=landing@1,5;b1/Ks=&flowW=kinematic&kFrom=start@1,5;b1/Kp=&flowW=kinematic&kFrom=pop@1,5|2|big||||
+.|b1/Kt=&flowW=kinematic&kFrom=stand@1,5;b1/KA0=&flowW=kinematic&kFrom=landing@1,5;b1/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,5|2|big||||
+.|b1/T=@1,5;b1/TT=&kFrom=landing@1,5;b1/Ks=&flowW=kinematic&kFrom=start@1,5;b1/Kp=&flowW=kinematic&kFrom=pop@1,5|3|big||||
+.|b1/Kt=&flowW=kinematic&kFrom=stand@1,5;b1/KA0=&flowW=kinematic&kFrom=landing@1,5;b1/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,5|3|big||||
+# 2. The rest only once C-T1, C-T2, C-K1 and C-K2 are read (REGISTRATION.md §5): the gate file holds 'go' or 'skip' and
+#    the reason. b2, rb1 + rb2 (one process: the variants carry their own @), hw; KA0 and KA1 only (their T pairs are 3.9j's).
+gate|<scratch>/gate-rest
+.|b2/KA0=&flowW=kinematic&kFrom=landing@2,6;b2/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@2,6|1|big||||
+.|b2/KA0=&flowW=kinematic&kFrom=landing@2,6;b2/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@2,6|2|big||||
+.|b2/KA0=&flowW=kinematic&kFrom=landing@2,6;b2/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@2,6|3|big||||
+.|rb1/KA0=&flowW=kinematic&kFrom=landing@1,5;rb1/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,5;rb2/KA0=&flowW=kinematic&kFrom=landing@2,6;rb2/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@2,6|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb1/KA0=&flowW=kinematic&kFrom=landing@1,5;rb1/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,5;rb2/KA0=&flowW=kinematic&kFrom=landing@2,6;rb2/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@2,6|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|rb1/KA0=&flowW=kinematic&kFrom=landing@1,5;rb1/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,5;rb2/KA0=&flowW=kinematic&kFrom=landing@2,6;rb2/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@2,6|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin|||
+.|hw/KA0=&flowW=kinematic&kFrom=landing@1,8;hw/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|hw/KA0=&flowW=kinematic&kFrom=landing@1,8;hw/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+.|hw/KA0=&flowW=kinematic&kFrom=landing@1,8;hw/KA1=&reverseDip=sink-pace-compress&flowW=kinematic&kFrom=landing@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin|||
+endgate
+# 3. The quick stability report on the round's build (no src change), alone with its 4 processes, against the baseline.
+wait
+cmd|<scratch>/rep-quick/report.md|mkdir -p <scratch>/rep-quick && cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs 4 --out <scratch>/rep-quick > <scratch>/logs/rep-quick.log 2>&1
