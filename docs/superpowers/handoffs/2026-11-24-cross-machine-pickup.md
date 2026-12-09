@@ -29,6 +29,11 @@
         other way for 1 s, both orders), in the builder's own probe files.
       - Per ride: the speeds at tS 1–5, each steer's heading change and peak yaw rate, the time to turn back, and
         where he is on the face.
+    - **His call (about 01:03 UTC),** asked "Should the surfer track prepare the turn work now, without changing
+      code?": "Yes, prepare it". At about 01:04 UTC the surfer session got his words and the limits:
+      - It reads, diagnoses and writes the turn round's plan: his points 1–3 and the speed lost after a turn.
+      - No code changes, builds or game processes until W1b reports.
+      - The plan goes to him with the result.
 - **Status, 2026-12-09, about 00:16 UTC (the wave track): W1b running; his ride waits.**
   - **His words:** "I dont have time to test, what work can your start without my input".
   - **The ride build is pushed:** `claude/wave-ride` `90ce1544` is `claude/flow-fix` `b56de8e8` with W1's code `8435efd7`.
