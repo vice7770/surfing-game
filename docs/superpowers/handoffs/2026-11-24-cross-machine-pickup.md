@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 07:00 UTC (wave track): G4 is checked and accepted behind its switch. The night's
+  graphics rounds pause for Vicente's eye.**
+  - **G4** (`claude/water-look`, built at `7d5f9d5f`, the coordinator's check at `7403e29b`), `?causticSun=on`:
+    - It builds the advisor's §3 as written: a sun-weighted map channel, and a lookup that scales only the direct
+      sun's share of the bed's light.
+    - At 2° the cyan line is gone.
+    - At 6° a faint green trace stays, about a tenth of today's band (Δ 1.03 against 10.84). Three §4 checks miss
+      narrowly.
+    - At 48° the net keeps its places, a little softer.
+    - Classic is unchanged, and rule 1 holds, 10 of 10. The cost is within the noise.
+  - **The white web** on shallow water at 48° (the Canyon's inside, Padang) is not the caustic map: it stays with the map
+    held at 0. What draws it is open. The coordinator's G3 check named it caustics and is corrected.
+  - **`?bedDetail=on` at Padang:** the coral cracks draw as dark rings that read as drawn lines.
+  - **Open for the morning:**
+    - the 6° trace, with three options: a lower cap on the sun's channel, a blur at a low sun, or a smaller share;
+    - what draws the white web;
+    - the switches themselves. Five new look switches are built tonight: `?faceStreaks`, `?waterGlow`, `?tubeShade`,
+      `?bedDetail` and `?causticSun`. Each is off by default and pinned off online, and none changes a default.
 - **Status, 2026-12-09, about 06:22 UTC (wave track): G4 started. The caustics should follow the sun.**
   - **The water-physics advisor's read** (read only; committed unchanged as
     `docs/research/water-look-g4/advisor-caustics.md` on `claude/water-look`) explains G3's cyan band:
