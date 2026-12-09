@@ -74,13 +74,13 @@ export function lookSwitchKey(names: readonly LookSwitchName[] = LOOK_SWITCH_NAM
 
 /**
  * The look's gains, one uniform shared by every program that draws a switch (so a dev page can tune them live, without
- * compiling): x the face glow's share (`CREST_SCATTER`'s 0.35, the crest light's own), y the lip strips' glow, z the
+ * compiling): x the face glow's gain (1 since round G2: its model has no tuned share), y the lip strips' glow, z the
  * streaks' slope gain (`FACE_STREAK_GAIN`), w the lofted lips' sky glow. Rendering constants [provisional, by eye].
  */
-export const LOOK_GAINS = { face: 0.35, lip: 1, streaks: 1.5, sheetSky: 1 } as const;
+export const LOOK_GAINS = { face: 1, lip: 1, streaks: 1.5, sheetSky: 1 } as const;
 /**
- * The steepness each look fades in over, as a second shared uniform: x–y the face glow's rise over thickness
- * (`GLOW_STEEPNESS`), z–w the face streaks' surface slope (`FACE_STREAK_STEEP`) [provisional, by eye].
+ * The steepness each look fades in over, as a second shared uniform: x–y G1's face-glow guard (rise over thickness;
+ * unread since round G2, whose face glow has no tuned guard), z–w the face streaks' surface slope [provisional, by eye].
  */
 export const LOOK_STEEPNESS = { glow: [0.12, 0.3], streaks: [0.1, 0.25] } as const;
 export const lookTuneUniforms = {

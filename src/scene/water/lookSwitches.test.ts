@@ -8,7 +8,7 @@ import { LipSheetMesh } from '../LipSheetMesh';
 import { SpillingCurlMesh } from '../SpillingCurlMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { LIP_GLOW_PATH, SweptBarrelMesh } from '../barrel/SweptBarrelMesh';
-import { FACE_STREAK_STRETCH } from './faceStreaks';
+import { FACE_STREAK_FACING, FACE_STREAK_STRETCH } from './faceStreaks';
 import {
   LOOK_SWITCH_NAMES, applyLookSwitches, faceStreaksSwitch, lookSwitchKey, lookSwitchState, lookSwitches, onLookSwitchChange,
   setLookSwitch, tubeShadeSwitch, waterGlowSwitch,
@@ -100,15 +100,25 @@ describe("round G1's look switches", () => {
           const changed = on.map((program, k) => program.fragment !== before[k].fragment);
           if (name === 'waterGlow') {
             expect(changed).toEqual([true, true, true, true, true]);
-            expect(on[0].fragment).toContain('?waterGlow=on (round G1)');
-            if (source === roller) expect(on[0].fragment).toContain('float glowClear = waterLookGains.x * ( 1.0 - max( vWaterFoam, waterRollerCover ) )');
+            // Round G2: the face's glow is the advisor's model (`waterGlow.test.ts`): no level march, no ×8 on the face.
+            expect(on[0].fragment).toContain('?waterGlow=on (round G2)');
+            expect(on[0].fragment).toContain('float glowMarch( vec3 origin, vec3 dir, out vec3 exitPoint )');
+            expect(on[0].fragment).not.toContain('vec2 glowAway');
+            if (source === roller) expect(on[0].fragment).toContain('float glowEnter = waterLookGains.x * ( 1.0 - max( vWaterFoam, waterRollerCover ) )');
             // The curl's foam is its own.
             expect(on[1].fragment).toContain('vSweptSheetWeight * ( 1.0 - curlFoam ) * ( 1.0 - waterFresnel( waterViewCos ) ) * ( clamp( vSweptSheetBack, 0.0, 1.0 ) )');
           }
           if (name === 'faceStreaks') {
             expect(changed).toEqual([true, false, true, false, false]);
-            expect(on[0].fragment).toContain('waterSlope += faceStreakSlope(');
-            expect(on[2].fragment).toContain('faceStreakBarrel( vWaterWorld, vSweptRay.xy, vWaterFoam )');
+            expect(on[0].fragment).toContain('waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, waterSurfaceSlope, vWaterFoam, waterSlope, faceDirection );');
+            expect(on[2].fragment).toContain('faceStreakBarrel( vWaterWorld, vSweptRay.xy, vWaterFoam, chopNormal, normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz ) )');
+            // Round G2: the filter width from the footprint, the guard against tipping the normal past the eye, the view's fade.
+            for (const k of [0, 2]) {
+              expect(on[k].fragment).toContain('textureGrad( waterRippleMap');
+              expect(on[k].fragment).not.toContain('texture( waterRippleMap, frame');
+              expect(on[k].fragment).toContain(`const float FACE_STREAK_FACING = ${FACE_STREAK_FACING.toFixed(3)};`);
+              expect(on[k].fragment).toContain('smoothstep( 0.0, FACE_STREAK_VIEW,');
+            }
           }
           if (name === 'tubeShade') {
             expect(changed).toEqual([true, false, true, false, false]);
