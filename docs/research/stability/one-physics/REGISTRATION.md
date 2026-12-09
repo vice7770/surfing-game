@@ -17,7 +17,8 @@ in that case.
   - With the board level and the nose 2–5 cm out, the board and the body together can displace at most 51–69 L.
   - Floating 75.54 kg needs 73.7 L.
   - That upper bound is generous. It counts a slab of body over the whole planform, from the deck up to the surface, plus both
-    legs fully wet.
+    legs fully wet. **Corrected in §3:** it leaves out the arms, so the bound alone does not rule out +2 cm. The conclusion
+    holds by the weight split given there.
 - None of the brief's four levers adds volume at the waterline:
   - the place along the board;
   - how deep the board and the body float, through physical numbers only;
@@ -128,8 +129,22 @@ The board's buoyancy is taken per patch column. The tool reproduces 3.9i's flat 
   110 N and the board 254 N, against 741 N of weight: **378 N short**.
 - Moving the body anywhere from 0 to 20 cm forward does not change that (377–413 N short).
 - The upper bound gives the body a slab over the board's whole planform, from the deck up to the surface, plus both legs fully
-  wet. That is 69.2 L at a +2 cm nose and 51.2 L at +5 cm, against 73.7 L. **So no body lying on this deck can float the level
-  board with its nose out.**
+  wet. That is 69.2 L at a +2 cm nose and 51.2 L at +5 cm, against 73.7 L. ~~So no body lying on this deck can float the level
+  board with its nose out.~~
+- **Correction (the builder, 2026-12-09, after the coordinator's check): that bound leaves out the arms.**
+  - Both arms fully wet add about 2 × 5.3 L. That gives 79.7 L at a +2 cm nose, above the 73.7 L needed. So the bound alone does
+    not rule out +2 cm. At +5 cm it is 61.7 L, still short.
+  - The conclusion holds by a weight split instead (the coordinator's estimate, which I checked) [I]:
+    - At 950 kg/m³ the legs and the arms, once in the water, carry about their own weight.
+    - The board and the trunk's wet layer must then carry the trunk, the head and the board:
+      - the board gives at most 259 N, fully under;
+      - the trunk's wet layer on a deck about 3 cm under gives about 95 N;
+      - with the game's masses the pelvis, torso, head and board weigh (20 + 23 + 5 + 2.54) kg × 9.81 = 496 N. That leaves
+        about 140 N short;
+      - with Dempster's split (trunk 49.7 %, head 8.1 %) they weigh about 439 N. That leaves about 85 N short.
+  - The game-geometry result above, 378 N short with today's parts, does not depend on the bound and stands. It uses the game's
+    own wet law, with the arms at the deck and only partly wet.
+  - So at 73 kg on 25.75 L (0.35 L/kg), the level board with its nose out cannot float lying still.
 
 **What the volume allows.**
 - Lying 2.9 cm further forward than today levels the board at rest: pitch +0.01°, the nose 10.4 cm under, the middle 22.8 cm
@@ -178,7 +193,108 @@ So every arm fails F1, and by the brief's rule it is dropped. F2 and F3 were not
    off their sources. Both change the standing body or the swimmer, so they are his call.
 3. **A board with more volume** meets the source's picture by physics alone [I]. Which board he rides is his decision.
 
-## 7. Where things are
 
-- This folder: `BRIEF.md`, this file, `tools/statics.ts`.
-- Scratch: `<scratch>/39k/statics/`, holding the working copy and `statics.out`.
+## 7. The amended phase 1 (the coordinator's message, received after §0–§6 were pushed at `a22cc894`)
+
+The builder, 2026-12-09, written from 09:33 UTC.
+
+### 7.1 F1 replaced (the coordinator's call)
+
+- **F1′, a resting guard:** lying still at an arm's resting place, the nose stays out (at least 0 cm) and the pitch is no higher
+  than today's +6.4°.
+- F2 and F3 are unchanged.
+- **Why the source's level picture is out of reach:** see §3 and its correction. At 0.35 L/kg, a board that is level with its
+  nose out cannot float a 73 kg rider lying still. The source names no rider weight.
+- **What F1′ allows at rest** [M, statics; the static nose reads about 0.7 cm above the rows']:
+  - the resting place may move at most about 1 cm forward (statics at +1.0 cm: +5.7°, nose +1.0 cm);
+  - at +1.5 cm the nose is 1.7 cm under, and at +2.0 cm 6.1 cm under;
+  - at rest the board is under water but for its nose, so the pitch turns over sharply: 0.7° for the first centimetre, then
+    about 3° for each of the next one and a half.
+
+### 7.2 K0: the catch on Big `vb` on the right water, today's body, no code [M]
+
+**The runs.**
+- b1 (hold 5, stick 1 s), seeds 1–3, `none:straight`.
+- His address with the braced and dry legs: `&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry`, with
+  `&barBreak=vb`.
+- K adds `&flowW=kinematic` in the sea's address. T is the same sea on today's water, as the paired prone control.
+- The speed probe from `a22cc894` with `PRONE=on`.
+- 6 game processes, at most 3 at once (none of anyone else's ran). Rows from 09:04 to 09:31 UTC.
+- The control rows' address (`seaSearch`) carries `barBreak=vb` and `flowW=kinematic`.
+
+**Reader.** `tools/k0.py` gives the counts and the speed through the water at the stand (the ride's first `f` row). 3.9i's
+`prone-probe/tools/prone.py` gives `waves`, `timeline`, `budget`, `all` and `closure`. Outputs are in `<scratch>/39k/out/`.
+
+| arm (Big b1, 42 waves) | windows | stands | speed through the water at the stand (km/h) |
+| --- | --- | --- | --- |
+| **K0: right water, `vb`** | 12 | **3** (s2 w11, s2 w12, s3 w10) | 14.7, 12.0, 13.0; median 13.0, none in 15–19 |
+| T: today's water, `vb` (this build) | 26 | 19 | median 21.0 (12.0–27.6), 3 of 19 in 15–19 |
+| 3.9j's b1/A0 (today's water, `vb`; the coordinator's control) | — | 19 | median 21.0 (12.0–27.6) |
+| 3.9i's K (right water, before `vb`) | 14 | 2 | 16.8, 13.3 |
+| 3.9i's T (today's water, before `vb`) | 26 | 18 | median 18.9 (11.6–23.0) |
+
+- **Control** [M]: this build's T stands on the same 19 waves as 3.9j's A0, at the same speeds. That checks the build and the
+  sea.
+- **K0 is below the line:** 3 of 42 against 12, at 12.0–14.7 km/h against 15–19. `vb` does not unblock the catch on the right
+  water. It moves it by +1 stand and −2 windows against 3.9i's K.
+- **Timing:** K's window opens 0.40 s after T's on the 17 matched waves (q25–q75 0.33–0.42; 9 of the 17 open on K). 3.9i had
+  0.33 s on the earlier wave.
+- **The take-off.** Medians over the matched waves, T / K, aligned on T's window opening:
+
+| | pitch ° | angle to the face ° | push along the wave N | vW m/s |
+| --- | --- | --- | --- | --- |
+| −1.0 s | 14.4 / 15.7 | 30.7 / 32.5 | −38 / −40 | 1.83 / 1.80 |
+| −0.5 s | −0.4 / 11.6 | 18.8 / 30.5 | 8 / −28 | 2.17 / 2.09 |
+| 0 | −12.9 / −1.6 | 4.3 / 15.4 | 56 / 1 | 3.23 / 2.66 |
+| window (T window → T pop) | −10.0 / −3.7 | 6.6 / 11.3 | 58 / 8 | 3.44 / 2.79 |
+
+  On every window: the angle to the face is T 7.1° / K 11.0°, against 3.9i's 7.0 / 10.9.
+- **The pitch budget** on the matched waves (N·m, nose up +; medians of per-wave medians; closure within limits on 13,753 T and
+  16,281 K lying rows, worst 0.55 N·m):
+  - the hull: T −61.6 / K −16.9 in the second before the window (gap **45**), and −152.1 / −17.2 over the window (gap **135**);
+  - the hull's load centre over the window: 0.680 against 0.972 m from the tail;
+  - the paddle: +8.7 / +15.8 before, about 0 over the window;
+  - the body's buoyancy, up: K 416 N before and 260 N over the window, against T's 224 and 78.
+  - This repeats 3.9i's 45 and 99–149 on the earlier wave.
+
+### 7.3 The branch: K0 is below 12, so can any lever reach the gap by its own physics? [I, from the rows and the statics]
+
+**The gap** (§7.2): about 11° in the angle to the face just before and at the window's opening, 4.7° over the window. The hull's
+nose-down moment is 45 N·m short in the second before and 135 N·m short over the window. Those moments are at each board's own
+attitude, so they bound from above what K needs.
+
+**The rate**, from 3.9i's A1 while cruising on flat water:
+- a 10 cm body shift gave 3.6° for a net weight moment of (716 − 430 N) × 0.10 m, about 29 N·m;
+- so about 0.13° per N·m.
+- Moving the body moves its own buoyancy with it. Per centimetre on K that leaves (716 − 416) × 0.01 = 3.0 N·m before the
+  window and (716 − 260) × 0.01 = 4.6 N·m over it.
+
+| lever (rule 2, one water, the standing body unchanged) | before the window | over the window | alone, against about 11° and 4.7° |
+| --- | --- | --- | --- |
+| the shift into the catch, 2–3 cm (sourced), as the body's own parts | 6–9 N·m | 9–14 N·m | about 0.8–1.1° and 1.1–1.8° |
+| the resting place, at most 1 cm (F1′) | 3 N·m | 4.6 N·m | 0.4° and 0.6° |
+| the paddle's line through the shoulders. The force acts at the hand; moving its path forward 0.1 m changes only the moment of the hand force's vertical part (a few N·m). Its whole moment is +15.8 before and about 0 over the window | under 5 (15.8 if the whole moment went, which no physics gives) | about 0 | under 0.6° and about 0 |
+| float depth through physical numbers: restore the deck-cut volume (the pelvis's 2.36 L at 0.46 m behind the board's centre of mass; the arms' 1.9 L at 0.04 m) | at most 11 N·m | at most 11 N·m | at most 1.4° |
+| the same with sourced densities (about 0.99–1.04, legs denser) | negative: less body volume and more weight aft | negative | — |
+
+- **No lever reaches the gap alone.** The largest is the sourced shift into the catch, at about 1–2° of 11°.
+- All together, generously: about 28 N·m before the window and 30 N·m over it (9 + 3 + 5 + 11, and 14 + 4.6 + 0 + 11). That
+  is about 3.5° of 11° at the opening and 3.8° of 4.7° over the window. That is still short where the catch is decided: the board's turn down the face in the half second before
+  the window, where K lags T by 11–12°.
+- The rate is flat water's at 1.6 m/s. On the face it is not measured, and the 17 pairs do not give it, because T and K differ in
+  their flow as well as in their moment.
+- **So, by the coordinator's rule, no arm is designed and phase 1 stops here.**
+- What does reach a gap of this size, by the advisor's 3.9g answer and 3.9i, lies outside this round's levers:
+  - the hull's lost moment itself (the water and the hull's law, 99–149 N·m);
+  - a steeper face at the catch point;
+  - a different board volume or body (§6).
+  These are questions for Vicente, through the coordinator.
+
+### 7.4 Where things are
+
+- This folder: `BRIEF.md`, this file, `tools/statics.ts`, `tools/k0.py`.
+- Scratch:
+  - `<scratch>/39k/statics/`: the working copy, `statics.out`, and `fine.ts` for the fine place steps;
+  - `<scratch>/39k/runs/b1/{K,T}/`, `queue.log`, `jobs-k0.txt`, `tools/queue.py` (3.9i's, paths moved), `bin/` (built from
+    `a22cc894`);
+  - `<scratch>/39k/out/`: `k0.out`, `k0-T.out`, `waves.out`, `timeline.out`, `budget.out`, `all.out`.
