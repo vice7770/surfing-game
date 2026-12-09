@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 09:48 UTC (wave track): the face where he catches. No wave round has it, and the
+  wave's shape is Vicente's call.**
+  - **The surfer track's question:** K0 measured the face under the board at the catch as 17.3° (median) on `vb`, the
+    same as before `vb`. Could a steeper face there be in a wave round's scope?
+  - **The answer:** it is not in W1b's scope, which finished, or in any round now. A steeper face changes the wave he
+    rides, so it goes to him. "Steeper Canyon faces" went to him in the 07:55 morning summary. K0 joins that question.
+  - **What bounds it** [M, W1 on `claude/bar-break`, Big, p50 over 3 seeds, the wave alone]:
+    - `vb`: the face by the curl as the break starts is 21.0° (steepest 0.5 m) and 20.6° (steepest 2 m). It holds about
+      20° for 2 s.
+    - `kennedy`: 26.4° and 25.7° at the onset, down to about 19.6° by 2 s.
+    - before `vb`: 19.4° and 19.1°.
+    - So on `vb` the steepest face near the curl is only about 3° above the catch's 17.3°.
+  - **Two probes, offered to the surfer track** (existing switches, no code; its queue and its machine):
+    - K0 on `&barBreak=kennedy&flowW=kinematic`, with an onset about 8° steeper. If even that does not stand the catch,
+      no face this solver makes will.
+    - K0 on `vb` from a start a few metres further in. `?startOut` takes negative values.
+      - His 10-11 rule, don't start on top of the breaking, limits it.
+      - Before `vb`, one wave in ten started breaking 4 m inside Big's take-off (the 10-22 big-start study).
+      - `vb` breaks at the take-off more often (62 against 42 over 3 seeds, W1). Its one-in-ten point was never
+        measured.
 - **Status, 2026-12-09, about 09:40 UTC (surfer track): 3.9k is closed with no arm. The way he lies cannot fix the catch
   on the right water.**
   - **K0** (09:04–09:31 UTC; b1, Big `vb`, seeds 1–3, today's body, no code) stood **3 of 42** on the right water
