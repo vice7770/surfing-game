@@ -87,9 +87,16 @@ paired. A0's own: H(+0.5) +0.03°, wrong-way minimum −2.05°, M first ≥ 60 N
 
 ## 6. Reports
 
-- **The quick stability report** on the project's default build with the switch off (the only state shipped by this
-  round), against `baseline-quick.json`: see §6a below once it ends.
-- **The full report** with the switch off: see §6b.
+- **The quick stability report** [M] (10:39–10:50 UTC, alone, 4 jobs), the project's default build
+  (`&cueLater=on&plantFloor=6&legTwist=braced`) with the switch off, the only state this round ships, against
+  `baseline-quick.json`: tw-catch 11 / 11 balance falls, tw-ride 13 / 13; **regressions 0, improvements 0**. Its
+  `rides.jsonl` is byte-identical to 3.9j's K2 run on the base (`runs/report-quick-off.md`).
+- **No report with the switch on:** no cell was picked (§4), so the registered quick report with the picked cell (§6 of
+  the registration) has no cell to run.
+- **The full stability report** [M] (10:50–11:23 UTC, alone, 4 jobs), the default build with the switch off, against
+  `baseline-full.json`: tw-catch 11 / 11, tw-ride 13 / 13, med 16 / 16, big 52 / 52 balance falls (wave, whitewater and
+  lasted equal in every group); **regressions 0, improvements 0** (`runs/report-full-off.md`). No Big `vb` report with E1
+  on was run (no cell picked).
 
 ## 7. Part 0
 
