@@ -1,0 +1,7 @@
+## flat.jsonl (shift 0 m)
+  lie: median pit 6.345, cN 0.016, cT -0.262, vW 0.018, atk 0.148, xr 0.509, xk 0.520, Lz 0.883, Bz 0.825, L 0.000, B 255.000
+          mean mP 0.00, mB -2.15, mAm -0.03, mRad 0.11, mFr 0.00, mFin 0.00, rG 242.73, rWb -240.64, rWh 0.00, rIn -0.02, mTot 0.00, rCl 0.00, hFf 0.00
+  cruise: median pit 11.001, cN 0.147, cT -0.269, vW 1.558, atk 15.507, xr 0.509, xk 0.520, Lz 1.029, Bz 0.734, L 67.100, B 219.100
+          mean mP 13.75, mB -20.81, mAm 0.15, mRad 0.28, mFr -0.26, mFin 0.02, rG 247.09, rWb -252.30, rWh 13.03, rIn -0.91, mTot 0.01, rCl -0.03, hFf 52.72, hy -0.18, hz 0.79
+  sprint: median pit 11.510, cN 0.187, cT -0.243, vW 2.094, atk 13.578, xr 0.509, xk 0.520, Lz 0.959, Bz 0.685, L 114.100, B 199.900
+          mean mP 15.10, mB -29.11, mAm 0.25, mRad -0.16, mFr -0.37, mFin 0.02, rG 248.90, rWb -260.62, rWh 25.99, rIn 0.06, mTot 0.00, rCl -0.03, hFf 82.12, hy -0.25, hz 0.86
