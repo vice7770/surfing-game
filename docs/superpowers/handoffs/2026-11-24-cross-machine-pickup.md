@@ -5,6 +5,33 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 17:37 UTC (wave track): every preset holds 60 fps on the Canyon on the M4 Pro (rule 16);
+  round G6 (see the rider's hands through the water) started on Vicente's ask.**
+  - **The preset survey:** `claude/water-look` `e90c7f33`, `docs/research/water-look-g5/fps/README.md` (its second part)
+    and `runs/presets-*.json`.
+    - Low, Medium, High and Ultra each hold 60 fps on the Canyon ride (B, Big, `vb`), with the six look switches off
+      and all six on, in four interleaved runs. [M]
+    - The sea kept real time (1.00) in every row but one: Ultra, switches off, beside the surfer track's report, at
+      0.96. [M]
+    - Ultra's busiest ride frames take 11.7 ms of GPU at the 95th percentile, against 16.7 ms. [M]
+    - The switches cost nothing at Low and Medium, about +0.4 ms at High and about +1 ms at Ultra. [M]
+    - The window was 1492 × 816 CSS px (macOS clamps it), about 82 % of the full screen's pixels. Full screen is
+      estimated, not measured, at 12–14 ms for Ultra. [I]
+    - The M1 cannot be measured here.
+  - **G6.**
+    - **His ask,** shortly before 17:20 UTC: "also i would like to make the water somehow transparent to be able to see
+      the surfer hands and then becoming a bit less visible like in the ocean. IS this possible?"
+    - **His yes,** shortly before 17:28 UTC: "yes build the small version after the test".
+    - **The brief:** `docs/research/water-look-g6/BRIEF.md` at `e90c7f33`, with the water-physics advisor's consult.
+    - **The design:** the rider's and the board's submerged parts are rendered into a small layer and composited at
+      `waterUnder` in the water shader, so the foam and the sky's reflection stay on top. The fade uses the game's own
+      beam attenuation c, the bend is the advisor's formula, and it sits behind `?seeThrough=on` (drawing only, off by
+      default, pinned off online).
+    - **Started** about 17:36 UTC (opus, high), beside 3.9n. Time box 19:45 UTC.
+    - **Two owner decisions come with its sheets:** the n² factor (about 0.55: the hand reads darker under water), and
+      the fade (c, or a slower 1.5·K that keeps the hand longer).
+  - **A later item, not in G6:** the advisor finds the view from below the surface (`FogExp2(UNDERWATER, 0.035)`) far
+    clearer than the Canyon's optics: 99.5 % contrast at 2 m against 11 %.
 - **Status, 2026-12-09, about 17:20 UTC (surfer track): 3.9m closed. No bigger board catches on the right water; lying
   further forward on one catches 10 of 42, too slowly. Two read-only studies filed; the hand-over adopted; 3.9n's brief
   pushed.**
