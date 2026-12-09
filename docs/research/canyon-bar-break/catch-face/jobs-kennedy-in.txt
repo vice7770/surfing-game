@@ -1,0 +1,10 @@
+# W2c (wave track, 10:07 UTC 2026-12-09): the catch on Big kennedy from a start further in, right water (flowW=kinematic), today's body, PRONE=on, none:straight; K0's job line with only barBreak=kennedy and startOut changed. Asked by the surfer track after probe 1 (kennedy at today's start) caught on the same flat face.
+.|b1/Km4=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-4||PRONE=on
+.|b1/Km4=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-4||PRONE=on
+.|b1/Km4=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-4||PRONE=on
+.|b1/Km8=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-8||PRONE=on
+.|b1/Km8=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-8||PRONE=on
+.|b1/Km8=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-8||PRONE=on
+.|b1/Km12=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-12||PRONE=on
+.|b1/Km12=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-12||PRONE=on
+.|b1/Km12=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-12||PRONE=on

@@ -1,0 +1,7 @@
+# W2c part 2 (wave track, 10:51 UTC 2026-12-09): vb at -12 m (kennedy's catch face reached about 19-20 deg there), then kennedy at -16 m as a bound; K0's job line with only barBreak and startOut changed.
+.|b1/Vm12=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&startOut=-12||PRONE=on
+.|b1/Vm12=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&startOut=-12||PRONE=on
+.|b1/Vm12=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&startOut=-12||PRONE=on
+.|b1/Km16=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-16||PRONE=on
+.|b1/Km16=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-16||PRONE=on
+.|b1/Km16=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=kennedy&flowW=kinematic&startOut=-16||PRONE=on

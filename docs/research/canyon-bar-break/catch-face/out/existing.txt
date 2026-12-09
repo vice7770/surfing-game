@@ -1,0 +1,69 @@
+T0vb: startOut ['absent']; waves 42, windows 26, stands 19: s1 w5 21.5, s1 w6 18.2, s1 w8 14.6, s1 w9 23.6, s1 w11 22.7, s1 w13 14.2, s2 w5 24.3, s2 w6 21.0, s2 w9 12.0, s2 w10 20.6, s2 w12 27.6, s2 w15 21.9, s2 w16 26.7, s3 w3 20.4, s3 w6 16.1, s3 w7 16.0, s3 w9 21.7, s3 w10 27.1, s3 w13 20.6; km/h median 21.0, 3 in 15-19
+   face under the middle (sM) 16.9 (q25-q75 13.3-17.5; n 26) deg, median over each window
+   steepest sM in the window 17.5 (q25-q75 14.0-18.4; n 26) deg
+   angle to the face (pit + sM) 7.1 (q25-q75 6.0-8.2; n 26) deg
+   speed through the water (vW) 3.4 (q25-q75 3.4-3.5; n 26) m/s
+   breaking under the board at the window's opening: median 0.00; 0 of 26 windows open on brk >= 0.3
+   seed wave  open    pop  sM_med sM_max brk0 stood km/h
+   s1 w3     6.17   8.17    2.3    9.7 0.00 no    0.0
+   s1 w5     5.30   5.67   17.5   17.7 0.00 yes  21.5
+   s1 w6     7.22   7.67   17.3   17.9 0.00 yes  18.2
+   s1 w8     5.65   6.40   13.4   14.0 0.00 yes  14.6
+   s1 w9     5.47   5.82   18.8   19.1 0.00 yes  23.6
+   s1 w11    6.37   6.83   18.0   18.4 0.00 yes  22.7
+   s1 w13    6.12   6.90   12.2   12.7 0.00 yes  14.2
+   s2 w3     6.23   8.23    7.8   11.8 0.00 no    0.0
+   s2 w4     5.65   7.65    9.2   12.2 0.00 no    0.0
+   s2 w5    17.18  17.50   19.5   19.9 0.00 yes  24.3
+   s2 w6     6.08   6.47   17.3   17.5 0.00 yes  21.0
+   s2 w8     5.92   7.92   10.1   11.9 0.00 no    0.0
+   s2 w9     6.25   6.90   13.3   15.4 0.00 yes  12.0
+   s2 w10    5.67   6.05   15.2   15.4 0.00 yes  20.6
+   s2 w11   17.15  19.15   17.0   17.7 0.15 no    0.0
+   s2 w12    5.67   6.00   21.3   21.6 0.00 yes  27.6
+   s2 w13   13.75  15.75    9.9   12.1 0.00 no    0.0
+   s2 w15    5.82   6.15   16.4   16.7 0.00 yes  21.9
+   s2 w16   13.20  13.53   20.0   20.6 0.00 yes  26.7
+   s3 w3     5.70   6.07   17.3   17.8 0.00 yes  20.4
+   s3 w6     6.18   6.60   13.9   14.3 0.00 yes  16.1
+   s3 w7     5.97   6.35   16.0   16.6 0.00 yes  16.0
+   s3 w9     6.08   6.45   17.5   18.1 0.00 yes  21.7
+   s3 w10    5.37   5.60   22.3   22.9 0.06 yes  27.1
+   s3 w12    4.23   5.73   16.8   19.6 0.04 no    0.0
+   s3 w13    5.40   5.77   17.2   17.6 0.00 yes  20.6
+K0vb: startOut ['absent']; waves 42, windows 12, stands 3: s2 w11 14.7, s2 w12 12.0, s3 w10 13.0; km/h median 13.0, 0 in 15-19
+   face under the middle (sM) 12.6 (q25-q75 10.8-15.9; n 12) deg, median over each window
+   steepest sM in the window 17.0 (q25-q75 16.4-18.4; n 12) deg
+   angle to the face (pit + sM) 11.0 (q25-q75 9.9-11.4; n 12) deg
+   speed through the water (vW) 3.1 (q25-q75 3.1-3.1; n 12) m/s
+   breaking under the board at the window's opening: median 0.00; 0 of 12 windows open on brk >= 0.3
+   seed wave  open    pop  sM_med sM_max brk0 stood km/h
+   s1 w5     5.77   7.77   10.8   16.3 0.00 no    0.0
+   s1 w9     5.87   7.87   11.5   17.1 0.00 no    0.0
+   s1 w11    6.57   8.57   13.3   17.5 0.00 no    0.0
+   s2 w5    17.55  19.55   16.1   18.6 0.00 no    0.0
+   s2 w6     6.42   8.42   12.3   16.7 0.00 no    0.0
+   s2 w11   17.33  18.18   15.9   16.9 0.08 yes  14.7
+   s2 w12    6.00   6.88   19.9   21.1 0.00 yes  12.0
+   s2 w15    6.37   8.37    8.4   14.7 0.00 no    0.0
+   s2 w16   13.53  15.53   12.8   18.4 0.00 no    0.0
+   s3 w9     6.50   8.50   10.6   16.4 0.00 no    0.0
+   s3 w10    5.78   6.75   17.6   20.5 0.10 yes  13.0
+   s3 w13    5.82   7.82    8.3   15.5 0.00 no    0.0
+Kk0: startOut ['absent']; waves 43, windows 10, stands 3: s2 w12 15.3, s2 w13 13.1, s3 w10 12.0; km/h median 13.1, 1 in 15-19
+   face under the middle (sM) 11.3 (q25-q75 9.2-18.9; n 10) deg, median over each window
+   steepest sM in the window 16.9 (q25-q75 15.8-20.4; n 10) deg
+   angle to the face (pit + sM) 11.2 (q25-q75 10.3-11.3; n 10) deg
+   speed through the water (vW) 3.0 (q25-q75 3.0-3.3; n 10) m/s
+   breaking under the board at the window's opening: median 0.00; 0 of 10 windows open on brk >= 0.3
+   seed wave  open    pop  sM_med sM_max brk0 stood km/h
+   s1 w6     7.43   9.43   11.5   16.8 0.00 no    0.0
+   s1 w9     5.87   7.87   10.7   16.9 0.00 no    0.0
+   s1 w11    6.58   8.58   12.2   17.1 0.00 no    0.0
+   s2 w6     6.42   8.42   11.1   16.3 0.00 no    0.0
+   s2 w12   17.48  18.10   20.7   22.1 0.00 yes  15.3
+   s2 w13    5.97   7.22   19.4   21.1 0.00 yes  13.1
+   s2 w16    6.48   8.48    7.0   14.1 0.00 no    0.0
+   s3 w9     6.50   8.50    9.2   15.8 0.00 no    0.0
+   s3 w10    5.88   7.23   18.9   20.4 0.00 yes  12.0
+   s3 w13    5.83   7.83    9.1   15.7 0.00 no    0.0

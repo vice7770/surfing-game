@@ -1,0 +1,19 @@
+10:07:28 start s1 big variants='b1/Km4=&deckHollow=dry@1,5' env='PRONE=on' pid 14312 (mine 1, machine 5)
+10:07:31 start s2 big variants='b1/Km4=&deckHollow=dry@1,5' env='PRONE=on' pid 14336 (mine 2, machine 6)
+10:07:34 start s3 big variants='b1/Km4=&deckHollow=dry@1,5' env='PRONE=on' pid 14369 (mine 3, machine 7)
+10:21:13 end b1/Km4=&deckHollow=dry@1,5 s2 exit 0
+10:21:14 start s1 big variants='b1/Km8=&deckHollow=dry@1,5' env='PRONE=on' pid 16987 (mine 3, machine 7)
+10:21:37 end b1/Km4=&deckHollow=dry@1,5 s1 exit 0
+10:21:37 start s2 big variants='b1/Km8=&deckHollow=dry@1,5' env='PRONE=on' pid 17073 (mine 3, machine 7)
+10:22:20 end b1/Km4=&deckHollow=dry@1,5 s3 exit 0
+10:22:20 start s3 big variants='b1/Km8=&deckHollow=dry@1,5' env='PRONE=on' pid 17261 (mine 3, machine 5)
+10:34:08 end b1/Km8=&deckHollow=dry@1,5 s1 exit 0
+10:34:08 end b1/Km8=&deckHollow=dry@1,5 s2 exit 0
+10:34:08 start s1 big variants='b1/Km12=&deckHollow=dry@1,5' env='PRONE=on' pid 18762 (mine 2, machine 4)
+10:34:11 start s2 big variants='b1/Km12=&deckHollow=dry@1,5' env='PRONE=on' pid 18765 (mine 3, machine 5)
+10:35:55 end b1/Km8=&deckHollow=dry@1,5 s3 exit 0
+10:35:55 start s3 big variants='b1/Km12=&deckHollow=dry@1,5' env='PRONE=on' pid 19039 (mine 3, machine 5)
+10:47:18 end b1/Km12=&deckHollow=dry@1,5 s2 exit 0
+10:47:48 end b1/Km12=&deckHollow=dry@1,5 s1 exit 0
+10:49:48 end b1/Km12=&deckHollow=dry@1,5 s3 exit 0
+10:49:58 all done
