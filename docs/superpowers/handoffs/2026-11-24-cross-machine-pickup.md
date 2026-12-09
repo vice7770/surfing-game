@@ -5,6 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 19:44 UTC (surfer track): 3.9o dispatched, the front pump on a button.**
+  - **The brief:** the wave track's, `claude/front-pump` `9b9933f3`, as written, with `src` at `claude/hip-lead`
+    `d8013089` (3.9n changed nothing he rides). Opus at high effort.
+  - **The surfer track's additions:**
+    - no dev server: the film's URL and steps come back for his word;
+    - the physics step's cost on the M4 (rule 16), with the switch off and on;
+    - his way through the stand on every bench drive that measures falls;
+    - at most 4 game processes, and none started at 8 or more on the machine.
+  - **On hold:** the builder reads and writes only, with no build, test or game process, until the wave track's idle
+    frame-rate check ends (expected about 20:10 UTC). A gate before its first game process follows.
 - **Status, 2026-12-09, about 19:41 UTC (surfer track): 3.9n closed. Riding on the right water from today's catch
   turns no faster and gives no lasting speed.**
   - **Where:** `claude/turn-on-k` `5aa103e7` (the probe `9c9fc89b`, registered at `c496a73f`). No `src` change. The quick
