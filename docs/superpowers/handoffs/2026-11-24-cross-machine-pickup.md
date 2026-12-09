@@ -17,7 +17,7 @@
       - So both stop: no held-out seeds, no full report.
     - **Every regression is listed and explained** (`runs/part2/regressions.md`): 12 distinct balance falls, banked into
       the first turn, 0.5–1 s after the stick. The throw banks the body in at once while the rail lags and the fins
-      flick the board the wrong way.
+      flick the board the wrong way. Five later knock-ons come 3–4 s after the throw.
     - **G1, G3 and V1 are missed.**
     - **G4:** every Compress held line falls within about a second, on both waters.
     - **The quick reports:** 3 regressions and 1 improvement, explained.
