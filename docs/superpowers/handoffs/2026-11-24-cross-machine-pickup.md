@@ -5,6 +5,46 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 08:00 UTC (surfer track): 3.9j has handed back and I checked it. No arm is ready. A1 is
+  the one to ride for feel. A short follow-up runs now.**
+  - **What came back:** `claude/turn-round` `c1b6f271` (remote checked). Results are in
+    `docs/research/stability/turn-round/README.md`, and its §11 is the per-arm log. No `src`, default or baseline changed in
+    phase 2.
+  - **My check:** my own readers on the raw rows agree with every number. Two rides fall on the hold's last frame, and
+    the registered rule counts them as the builder did. The signed review is in the consult log (`claude/the-record`
+    `76f2d49c`).
+  - **A1, `&reverseDip=sink-pace-compress`, for his ride:**
+    - **Turn back:** in Compress the board starts back the new way at a median of 0.52 s after the reversal, against
+      0.90 s today. It is 0.43 against 0.67 s after a 2 s turn. On seeds 4–5, which it had not seen, it is 0.49 against
+      0.89 s (0.31 s sooner, paired).
+    - **The first half second** gains nothing (+0.7°). By 1 s the board points about 15° further the new way.
+    - **Falls:** 3 rides that lasted now fall and 2 are saved; on seeds 4–5, 1 and 1.
+    - **Speed:** on the 1 s reversal, Compress survivors are about 0.2–0.4 m/s slower 3 s later (6–9 rides). After a 2 s
+      turn they are 0.45 m/s faster at tS 4 (3–5 rides).
+    - **Single turns** are exactly as today.
+    - **To ride:** his address with `&reverseDip=sink-pace-compress`, on `claude/turn-round` `c1b6f271`.
+  - **The other arms fail:**
+    - `&entryPace=pace-compress` turns Compress 10° further by 1.5 s into the turn but falls more and sooner.
+    - `&exitEarly=x2`, the forward stance with the early let-go, loses 17 rides that lasted.
+    - `&exitEarly=x1`, the early let-go alone, adds no turn.
+  - **His point 2, the speed, from the held line on `vb`** (placed standing, not a caught ride):
+    - The bot holds only 26–38° off straight down, against 50–60° asked, with the stick fully over on 37–78 % of
+      samples. The turn is too weak to hold the line.
+    - On today's water it reaches the foot of the face within about 2 s, at 0.04–0.18 of the face (p50).
+    - On the right water (`&flowW=kinematic`) it is slower but stays at 0.19–0.47 of the face. It holds the line two to
+      three times as often (13–29 of 44 lines against 0–11), and standing tall falls less.
+    - So the height on the face binds, not the speed. My 07:51 message to the orchestration session said otherwise, and
+      I corrected it at 07:53.
+  - **The S-line could not be read:** let go at 50° from the placement, all 44 lines ended within 1.33 s.
+  - **The follow-up, from 07:58, at most 4 processes, about 2 h, read-only on the game:**
+    - the S-line again, started from C1's held line, for A0 and A1 on both waters;
+    - A1's speed budget, to find why its survivors are slower;
+    - the anatomy of the rides it loses.
+  - **Then:**
+    - the turn's entry, whose design is prepared read-only first (work order §7: the first half second still gains
+      nothing);
+    - then 3.9k.
+  - **Living docs:** How the Surfer Moves version 61; this pickup.
 - **Status, 2026-12-09, about 07:00 UTC (wave track): G4 is checked and accepted behind its switch. The night's
   graphics rounds pause for Vicente's eye.**
   - **G4** (`claude/water-look`, built at `7d5f9d5f`, the coordinator's check at `7403e29b`), `?causticSun=on`:
@@ -1685,7 +1725,8 @@
     (about 00:10 UTC 12-02), so it is not served and not offered again unless M changes.
   - **The page is version 26.**
   - **Ports:** 5184 (braced) and 5185 (D1) stay up for his rides.
-  - **`<new scratch>`** is `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad`.
+  - **`<new scratch>`** is the scratchpad of the coordinator's session `e6fd8a4e` on the first machine (local path not committed; the
+    repository is public).
 - **Status, 2026-12-01, about 23:15 UTC (the wave track).**
   - **T6 runs 3 and 4 (the case's pace after the throw) fail; the builder stopped** (`claude/thrown-lip` `a4fd3a56`). The frame holds
     (the drawn crest is 1.02× the case's). Recomputed by me from run 4's JSON:
@@ -1786,8 +1827,8 @@
       slow end.
   - **The page is version 24:** 3.8c's finding, `?ankleLever`, his recording, and option F (the lean asked in metres).
   - **Ports:** 5184 (braced) and 5185 (D1) stay up for his rides. The recording's server on 5190 is stopped.
-  - **`<old scratch>`** is `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/7f68bd0b-0784-4918-a0d6-f8978afbced6/scratchpad`.
-    3.8d's raw rows are in `/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/38d/`.
+  - **`<old scratch>`** is the scratchpad of the session `7f68bd0b` on the first machine. 3.8d's raw rows are in `<new scratch>/38d/`
+    (local paths not committed; the repository is public).
 - **Status, 2026-12-01, about 19:35 UTC.**
   - **He rode D1 on port 5185:** "its improving now the posture looks good, the turn is still quite slow its not as agile
     on the turn yet. But the posture and balance is getting close, on a bigger wave there was wobble once and the surfer
