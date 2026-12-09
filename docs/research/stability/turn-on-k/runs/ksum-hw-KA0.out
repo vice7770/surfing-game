@@ -1,0 +1,37 @@
+# runs/hw: KA0 against A0, seeds [1, 2, 3]: 95 matched rides (arm 95, base 95 standing)
+- every script, A0 (95 rides): falls 84 (<1.0 5, 1.0-2.0 12, >=2.0 67); balance 64 (<1.0 0, 1.0-2.0 4, >=2.0 60)
+- every script, KA0 (95 rides): falls 91 (<1.0 15, 1.0-2.0 10, >=2.0 66); balance 71 (<1.0 0, 1.0-2.0 10, >=2.0 61)
+- Compress turns (S1), A0 (76 rides): falls 68 (<1.0 4, 1.0-2.0 10, >=2.0 54); balance 52 (<1.0 0, 1.0-2.0 4, >=2.0 48)
+- Compress turns (S1), KA0 (76 rides): falls 73 (<1.0 12, 1.0-2.0 8, >=2.0 53); balance 57 (<1.0 0, 1.0-2.0 8, >=2.0 49)
+
+## CLAUDE.md regressions: 24 rides ({'compress': 24}); conditions met {'lowest': 13, 'balance': 9, 'lasted': 11}
+  - big:s1:w5:hisway:revR: lowest 0.142 -> 0.017
+  - big:s1:w5:hisway:right: lowest 0.142 -> 0.015
+  - big:s2:w15:hisway:left: balance 7.67 -> 4.98
+  - big:s2:w15:hisway:rev: balance 7.75 -> 6.80
+  - big:s2:w16:hisway: lasted -> falls 4.43 balance; lowest 0.256 -> 0.029
+  - big:s2:w16:hisway:left: balance 4.30 -> 3.97
+  - big:s2:w16:hisway:rev: balance 4.33 -> 3.92
+  - big:s3:w3:hisway:left: lowest 0.142 -> 0.000
+  - big:s3:w3:hisway:rev: lowest 0.142 -> 0.000
+  - big:s3:w6:hisway: lasted -> falls 1.27 balance; lowest 0.392 -> 0.020
+  - big:s3:w6:hisway:left: balance 2.27 -> 1.27
+  - big:s3:w6:hisway:rev: balance 2.27 -> 1.27
+  - big:s3:w6:hisway:revR: lasted -> falls 1.27 balance
+  - big:s3:w6:hisway:right: lasted -> falls 1.27 balance
+  - big:s3:w7:hisway: balance 6.67 -> 1.68
+  - big:s3:w7:hisway:left: lasted -> falls 1.82 balance; lowest 0.351 -> 0.000
+  - big:s3:w7:hisway:rev: lasted -> falls 1.82 balance; lowest 0.351 -> 0.000
+  - big:s3:w7:hisway:revR: balance 5.77 -> 1.70
+  - big:s3:w7:hisway:right: balance 5.70 -> 1.70
+  - big:s3:w9:hisway: lasted -> falls 5.33 balance; lowest 0.322 -> 0.018
+  - big:s3:w9:hisway:left: lasted -> falls 3.03 balance; lowest 0.322 -> 0.017
+  - big:s3:w9:hisway:rev: lasted -> falls 3.18 balance; lowest 0.322 -> 0.040
+  - big:s3:w9:hisway:revR: lasted -> falls 4.02 balance; lowest 0.322 -> 0.022
+  - big:s3:w9:hisway:right: lasted -> falls 4.22 balance; lowest 0.322 -> 0.000
+
+## The other way: 4 rides ({'compress': 4})
+  - big:s1:w5:hisway:left: fell 2.18 balance -> lasts
+  - big:s2:w15:hisway: fell 7.85 balance -> lasts; lowest 0.000 -> 0.427
+  - big:s2:w15:hisway:revR: fell 7.98 balance -> lasts; lowest 0.019 -> 0.404
+  - big:s2:w15:hisway:right: fell 7.93 balance -> lasts; lowest 0.011 -> 0.404

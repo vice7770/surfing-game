@@ -1,0 +1,20 @@
+== runs/rb2 (big, seeds [1, 2, 3]); base A0; arms KA0
+
+-- KA0 against A0: 152 matched reversal rides; stand moved on 0
+  compress (38 rides): board turns back +0.67 -> +0.62 s (not reached 28 -> 22); paired -0.10 s (n 7)
+     ground track turns back +0.78 -> +0.60 s (not reached 26 -> 19); paired -0.05 s (n 9)
+     heading the new way +0.5 / +1.0 s: -29.6 / -17.4 -> -28.5 / -20.2 deg; paired +3.6 / +8.9; course paired +5.6 / +13.4
+     old-way run-on +32.5 -> +35.7 deg; peak yaw the new way +35 -> +24 deg/s; balance falls 28 -> 23
+  crouch (38 rides): board turns back +0.35 -> +0.41 s (not reached 29 -> 30); paired -0.04 s (n 2)
+     ground track turns back +0.75 -> +0.50 s (not reached 27 -> 24); paired -0.27 s (n 5)
+     heading the new way +0.5 / +1.0 s: -20.6 / -7.3 -> -26.6 / -12.4 deg; paired -13.9 / -13.4; course paired +0.8 / +7.0
+     old-way run-on +21.5 -> +35.5 deg; peak yaw the new way +15 -> +8 deg/s; balance falls 27 -> 30
+  none (38 rides): board turns back +0.93 -> +0.52 s (not reached 36 -> 19); paired - s (n 0)
+     ground track turns back +0.67 -> +0.74 s (not reached 34 -> 20); paired -0.13 s (n 1)
+     heading the new way +0.5 / +1.0 s: -39.2 / -26.1 -> -24.7 / -29.6 deg; paired +40.3 / -; course paired +36.0 / -
+     old-way run-on +49.6 -> +35.2 deg; peak yaw the new way -31 -> +35 deg/s; balance falls 28 -> 27
+  snap (38 rides): board turns back +0.27 -> +0.10 s (not reached 29 -> 37); paired - s (n 0)
+     ground track turns back +0.33 -> +0.07 s (not reached 30 -> 36); paired - s (n 0)
+     heading the new way +0.5 / +1.0 s: -8.3 / +0.2 -> +29.5 / - deg; paired - / -; course paired - / -
+     old-way run-on +19.3 -> +4.7 deg; peak yaw the new way +65 -> +51 deg/s; balance falls 30 -> 30
+  G3: Compress paired -0.10 s -> faster; stances slower: none

@@ -1,0 +1,78 @@
+runs/b1: KA0 against A0: 75 regressions by the fall rules; lowest reserve down > 0.10 on 40 rides
+| ride | rule | arm end (tS, cause) | base end | bank toward the stick at the fall (deg) | bank toward the first turn | when |
+|---|---|---|---|---|---|---|
+| s1:w6:crouch:left | lasted -> falls | 2.02 balance | lasted | +59.3 (in) | +59.3 | after release |
+| s1:w6:crouch:right | sooner | 2.03 balance | 4.80 balance | +59.2 (in) | +59.2 | after release |
+| s1:w6:snap:left | lasted -> falls | 2.98 balance | lasted | -70.0 (out) | -70.0 | after release |
+| s1:w6:snap:right | sooner | 1.98 balance | 3.88 balance | +70.0 (in) | +70.0 | before release |
+| s1:w6:snap:straight | sooner | 3.02 balance | 4.50 balance | -70.0 (out) | +nan | after release |
+| s1:w9:snap:straight | lasted -> falls | 4.82 balance | lasted | +70.0 (in) | +nan | after release |
+| s1:w11:crouch:left | lasted -> falls | 4.68 balance | lasted | -70.0 (out) | -70.0 | after release |
+| s1:w11:snap:left | sooner | 2.78 balance | 4.27 balance | +46.7 (in) | +46.7 | after release |
+| s1:w11:snap:right | sooner | 3.17 balance | 4.60 balance | +70.0 (in) | +70.0 | after release |
+| s1:w11:snap:straight | lasted -> falls | 3.60 balance | lasted | -70.0 (out) | +nan | after release |
+| s2:w5:crouch:right | lasted -> falls | 4.80 wave | lasted | -70.0 (out) | -70.0 | after release |
+| s2:w5:snap:straight | lasted -> falls | 3.72 wave | lasted | +70.0 (in) | +nan | after release |
+| s2:w6:crouch:left | lasted -> falls | 2.33 balance | lasted | +70.0 (in) | +70.0 | after release |
+| s2:w6:snap:left | sooner | 2.32 balance | 4.73 balance | +70.0 (in) | +70.0 | after release |
+| s2:w6:snap:right | sooner | 1.78 balance | 4.80 balance | +70.0 (in) | +70.0 | before release |
+| s2:w6:snap:straight | lasted -> falls | 3.75 balance | lasted | -59.1 (out) | +nan | after release |
+| s2:w10:snap:straight | lasted -> falls | 2.40 balance | lasted | -47.6 (out) | +nan | after release |
+| s2:w12:snap:left | sooner | 1.63 balance | 2.08 balance | +57.0 (in) | +57.0 | before release |
+| s2:w12:snap:right | sooner | 2.00 balance | 2.27 balance | +67.1 (in) | +67.1 | after release |
+| s2:w12:snap:straight | lasted -> falls | 3.80 balance | lasted | +70.0 (in) | +nan | after release |
+| s2:w15:compress:left | lasted -> falls | 4.98 balance | lasted | -70.0 (out) | -70.0 | after release |
+| s2:w15:crouch:left | lasted -> falls | 3.93 balance | lasted | -70.0 (out) | -70.0 | after release |
+| s2:w15:crouch:right | lasted -> falls | 3.30 balance | lasted | +70.0 (in) | +70.0 | after release |
+| s2:w15:none:left | lasted -> falls | 2.65 balance | lasted | +66.9 (in) | +66.9 | after release |
+| s2:w15:none:right | lasted -> falls | 2.77 balance | lasted | +64.7 (in) | +64.7 | after release |
+| s2:w15:snap:left | sooner | 2.02 balance | 3.60 balance | +70.0 (in) | +70.0 | after release |
+| s2:w15:snap:right | sooner | 2.12 balance | 3.67 balance | +70.0 (in) | +70.0 | after release |
+| s2:w15:snap:straight | lasted -> falls | 1.90 balance | lasted | +70.0 (in) | +nan | before release |
+| s2:w16:compress:left | sooner | 3.97 balance | 4.30 balance | -58.8 (out) | -58.8 | after release |
+| s2:w16:compress:straight | lasted -> falls | 4.43 balance | lasted | +66.5 (in) | +nan | after release |
+| s2:w16:crouch:straight | lasted -> falls | 4.25 balance | lasted | -68.2 (out) | +nan | after release |
+| s2:w16:none:right | sooner | 4.00 balance | 4.25 balance | +56.5 (in) | +56.5 | after release |
+| s2:w16:none:straight | lasted -> falls | 4.43 balance | lasted | +44.3 (in) | +nan | after release |
+| s2:w16:snap:left | sooner | 2.18 balance | 2.90 balance | +66.8 (in) | +66.8 | after release |
+| s2:w16:snap:straight | lasted -> falls | 2.73 balance | lasted | +70.0 (in) | +nan | after release |
+| s3:w3:snap:straight | lasted -> falls | 2.07 balance | lasted | -61.1 (out) | +nan | after release |
+| s3:w6:compress:left | sooner | 1.27 balance | 2.27 balance | +52.4 (in) | +52.4 | before release |
+| s3:w6:compress:right | lasted -> falls | 1.27 balance | lasted | -52.4 (out) | -52.4 | before release |
+| s3:w6:compress:straight | lasted -> falls | 1.27 balance | lasted | -52.4 (out) | +nan | before release |
+| s3:w6:crouch:left | lasted -> falls | 1.45 balance | lasted | +70.0 (in) | +70.0 | before release |
+| s3:w6:crouch:right | lasted -> falls | 1.45 balance | lasted | -70.0 (out) | -70.0 | before release |
+| s3:w6:crouch:straight | lasted -> falls | 1.45 balance | lasted | -70.0 (out) | +nan | before release |
+| s3:w6:none:left | lasted -> falls | 1.43 balance | lasted | +38.0 (in) | +38.0 | before release |
+| s3:w6:none:right | lasted -> falls | 1.43 balance | lasted | -38.0 (out) | -38.0 | before release |
+| s3:w6:none:straight | lasted -> falls | 1.43 balance | lasted | -38.0 (out) | +nan | before release |
+| s3:w6:snap:left | sooner | 1.13 balance | 3.02 balance | +56.4 (in) | +56.4 | in E1 window (<= 1.15) |
+| s3:w6:snap:right | sooner | 1.32 balance | 2.40 balance | -70.0 (out) | -70.0 | before release |
+| s3:w6:snap:straight | lasted -> falls | 1.32 balance | lasted | -70.0 (out) | +nan | before release |
+| s3:w7:compress:left | lasted -> falls | 1.82 balance | lasted | -58.6 (out) | -58.6 | before release |
+| s3:w7:compress:right | lasted -> falls | 1.70 balance | lasted | +57.0 (in) | +57.0 | before release |
+| s3:w7:compress:straight | lasted -> falls | 1.68 balance | lasted | +65.3 (in) | +nan | before release |
+| s3:w7:crouch:left | sooner | 1.92 balance | 2.63 balance | -68.9 (out) | -68.9 | before release |
+| s3:w7:crouch:right | lasted -> falls | 1.82 balance | lasted | +70.0 (in) | +70.0 | before release |
+| s3:w7:crouch:straight | lasted -> falls | 1.80 balance | lasted | +69.5 (in) | +nan | before release |
+| s3:w7:none:left | lasted -> falls | 2.00 balance | lasted | +35.0 (in) | +35.0 | after release |
+| s3:w7:none:right | lasted -> falls | 1.88 balance | lasted | +51.1 (in) | +51.1 | before release |
+| s3:w7:none:straight | lasted -> falls | 1.87 balance | lasted | +50.1 (in) | +nan | before release |
+| s3:w7:snap:left | lasted -> falls | 1.47 balance | lasted | +56.5 (in) | +56.5 | before release |
+| s3:w7:snap:right | sooner | 1.48 balance | 2.88 balance | -54.3 (out) | -54.3 | before release |
+| s3:w7:snap:straight | lasted -> falls | 1.60 balance | lasted | -70.0 (out) | +nan | before release |
+| s3:w9:compress:left | lasted -> falls | 3.03 balance | lasted | +70.0 (in) | +70.0 | after release |
+| s3:w9:compress:right | lasted -> falls | 4.22 balance | lasted | -70.0 (out) | -70.0 | after release |
+| s3:w9:crouch:left | lasted -> falls | 3.15 balance | lasted | +70.0 (in) | +70.0 | after release |
+| s3:w9:crouch:right | lasted -> falls | 2.47 balance | lasted | +61.6 (in) | +61.6 | after release |
+| s3:w9:crouch:straight | lasted -> falls | 2.90 balance | lasted | -70.0 (out) | +nan | after release |
+| s3:w9:none:left | lasted -> falls | 2.57 balance | lasted | +66.6 (in) | +66.6 | after release |
+| s3:w9:none:right | lasted -> falls | 2.57 balance | lasted | +65.3 (in) | +65.3 | after release |
+| s3:w9:snap:left | sooner | 1.58 balance | 4.12 balance | +70.0 (in) | +70.0 | before release |
+| s3:w9:snap:right | sooner | 1.88 balance | 4.00 balance | -61.2 (out) | -61.2 | before release |
+| s3:w9:snap:straight | lasted -> falls | 1.42 balance | lasted | -70.0 (out) | +nan | before release |
+| s3:w10:snap:left | sooner | 2.02 balance | 2.30 balance | +70.0 (in) | +70.0 | after release |
+| s3:w10:snap:straight | lasted -> falls | 3.87 balance | lasted | +70.0 (in) | +nan | after release |
+| s3:w13:crouch:left | sooner | 1.93 balance | 2.25 balance | +53.3 (in) | +53.3 | before release |
+| s3:w13:snap:left | sooner | 1.83 balance | 2.10 balance | +70.0 (in) | +70.0 | before release |
+| s3:w13:snap:straight | lasted -> falls | 1.78 balance | lasted | +70.0 (in) | +nan | before release |

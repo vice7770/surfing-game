@@ -1,0 +1,70 @@
+# runs/b2: KA0 against A0, seeds [1, 2, 3]: 228 matched rides (arm 228, base 228 standing)
+- every script, A0 (228 rides): falls 172 (<1.0 6, 1.0-2.0 36, >=2.0 130); balance 124 (<1.0 0, 1.0-2.0 6, >=2.0 118)
+- every script, KA0 (228 rides): falls 192 (<1.0 18, 1.0-2.0 57, >=2.0 117); balance 144 (<1.0 0, 1.0-2.0 38, >=2.0 106)
+- Compress turns (S1), A0 (38 rides): falls 36 (<1.0 2, 1.0-2.0 6, >=2.0 28); balance 28 (<1.0 0, 1.0-2.0 2, >=2.0 26)
+- Compress turns (S1), KA0 (38 rides): falls 34 (<1.0 4, 1.0-2.0 6, >=2.0 24); balance 26 (<1.0 0, 1.0-2.0 4, >=2.0 22)
+
+## CLAUDE.md regressions (arm falls before tS 2.0 set apart): 46 rides ({'snap': 19, 'crouch': 10, 'none': 11, 'compress': 6}); conditions met {'lowest': 14, 'balance': 25, 'lasted': 15}
+  - big:s1:w11:snap:left: balance 3.72 -> 2.78
+  - big:s1:w11:snap:right: balance 4.32 -> 2.80
+  - big:s1:w11:snap:straight: balance 5.17 -> 3.60
+  - big:s1:w5:snap:left: lowest 0.124 -> 0.000
+  - big:s1:w5:snap:straight: balance 5.90 -> 5.07
+  - big:s1:w6:crouch:left: balance 3.00 -> 2.02
+  - big:s1:w6:crouch:right: balance 4.42 -> 2.03
+  - big:s1:w6:snap:straight: balance 4.50 -> 3.02
+  - big:s1:w9:snap:straight: balance 5.62 -> 4.82
+  - big:s2:w10:compress:left: lowest 0.117 -> 0.012
+  - big:s2:w10:none:left: lowest 0.147 -> 0.000
+  - big:s2:w10:snap:straight: lasted -> falls 2.40 balance; lowest 0.345 -> 0.008
+  - big:s2:w12:none:straight: lowest 0.372 -> 0.186
+  - big:s2:w12:snap:straight: balance 5.98 -> 3.80
+  - big:s2:w15:compress:left: lasted -> falls 3.45 balance; lowest 0.294 -> 0.000
+  - big:s2:w15:crouch:left: lasted -> falls 3.95 balance
+  - big:s2:w15:crouch:right: lasted -> falls 3.12 balance
+  - big:s2:w15:none:left: lasted -> falls 2.58 balance
+  - big:s2:w15:none:right: lasted -> falls 2.53 balance; lowest 0.263 -> 0.000
+  - big:s2:w15:snap:left: balance 3.03 -> 2.02
+  - big:s2:w15:snap:right: balance 2.97 -> 2.12
+  - big:s2:w16:compress:straight: lasted -> falls 4.43 balance; lowest 0.256 -> 0.029
+  - big:s2:w16:crouch:right: balance 3.58 -> 3.15
+  - big:s2:w16:crouch:straight: lasted -> falls 4.25 balance
+  - big:s2:w16:none:straight: lasted -> falls 4.43 balance; lowest 0.322 -> 0.000
+  - big:s2:w16:snap:left: balance 3.58 -> 2.18
+  - big:s2:w16:snap:right: balance 3.62 -> 2.95
+  - big:s2:w16:snap:straight: balance 5.03 -> 2.73
+  - big:s2:w6:crouch:left: balance 3.02 -> 2.33
+  - big:s2:w6:snap:left: balance 3.57 -> 2.32
+  - big:s2:w6:snap:straight: lasted -> falls 3.75 balance
+  - big:s3:w10:snap:left: balance 2.28 -> 2.02
+  - big:s3:w10:snap:straight: balance 5.50 -> 3.87
+  - big:s3:w13:none:right: lowest 0.117 -> 0.000
+  - big:s3:w3:none:right: lowest 0.128 -> 0.000
+  - big:s3:w3:snap:straight: lasted -> falls 2.07 balance; lowest 0.333 -> 0.151
+  - big:s3:w7:none:left: balance 2.98 -> 2.00
+  - big:s3:w9:compress:left: balance 5.48 -> 2.90
+  - big:s3:w9:compress:right: balance 4.62 -> 3.98
+  - big:s3:w9:compress:straight: lasted -> falls 5.33 balance; lowest 0.322 -> 0.018
+  - big:s3:w9:crouch:left: lasted -> falls 3.17 balance
+  - big:s3:w9:crouch:right: balance 4.50 -> 2.43
+  - big:s3:w9:crouch:straight: lasted -> falls 2.90 balance
+  - big:s3:w9:none:left: balance 3.90 -> 2.53
+  - big:s3:w9:none:right: balance 3.83 -> 2.53
+  - big:s3:w9:none:straight: lasted -> falls 5.45 balance; lowest 0.322 -> 0.000
+
+## The other way: 15 rides ({'crouch': 7, 'none': 2, 'compress': 6})
+  - big:s1:w9:crouch:straight: lowest 0.033 -> 0.158
+  - big:s2:w10:compress:right: fell 2.22 balance -> lasts
+  - big:s2:w10:crouch:straight: lowest 0.003 -> 0.315
+  - big:s2:w10:none:right: fell 2.22 balance -> lasts
+  - big:s2:w12:compress:straight: lowest 0.298 -> 0.426
+  - big:s2:w15:compress:straight: lowest 0.312 -> 0.427
+  - big:s2:w15:crouch:straight: lowest 0.000 -> 0.283
+  - big:s2:w15:none:straight: lowest 0.312 -> 0.427
+  - big:s2:w6:crouch:right: fell 3.20 balance -> lasts; lowest 0.000 -> 0.202
+  - big:s2:w6:crouch:straight: lowest 0.000 -> 0.202
+  - big:s3:w10:compress:straight: lowest 0.196 -> 0.344
+  - big:s3:w13:compress:left: fell 2.28 balance -> lasts; lowest 0.095 -> 0.369
+  - big:s3:w13:compress:right: fell 2.25 balance -> lasts; lowest 0.038 -> 0.291
+  - big:s3:w13:crouch:straight: lowest 0.000 -> 0.265
+  - big:s3:w3:crouch:straight: lowest 0.000 -> 0.242

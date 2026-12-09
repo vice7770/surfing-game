@@ -1,0 +1,95 @@
+== runs/rb1 (big, seeds [1, 2, 3], REL 2.0); base A1; arms KA1
+
+-- KA1 against A1: matched 152 of 152 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (all) KA1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) A1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) KA1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S2: lasting rides lost 24
+     big:s1:w11:crouch:rev: balance 3.52
+     big:s1:w6:crouch:rev: balance 2.02
+     big:s2:w15:compress:rev: balance 3.33
+     big:s2:w15:compress:revR: balance 4.63
+     big:s2:w15:crouch:revR: balance 3.70
+     big:s2:w15:none:rev: balance 2.67
+     big:s2:w15:none:revR: balance 2.77
+     big:s2:w15:snap:revR: balance 2.12
+     big:s2:w5:crouch:revR: wave 3.78
+     big:s2:w6:crouch:rev: balance 2.33
+     big:s3:w6:crouch:rev: balance 1.45
+     big:s3:w6:crouch:revR: balance 1.45
+     big:s3:w7:compress:rev: balance 1.82
+     big:s3:w7:compress:revR: balance 1.70
+     big:s3:w7:crouch:revR: balance 1.82
+     big:s3:w7:none:rev: balance 2.00
+     big:s3:w7:none:revR: balance 1.88
+     big:s3:w7:snap:rev: balance 1.47
+     big:s3:w9:compress:rev: balance 3.48
+     big:s3:w9:compress:revR: balance 3.43
+     big:s3:w9:crouch:rev: balance 3.32
+     big:s3:w9:crouch:revR: balance 2.47
+     big:s3:w9:none:rev: balance 2.57
+     big:s3:w9:none:revR: balance 2.57
+   lasting rides gained 31: big:s1:w5:compress:rev (balance 2.17), big:s1:w5:compress:revR (balance 2.13), big:s1:w5:crouch:rev (balance 2.13), big:s1:w5:crouch:revR (balance 2.08), big:s1:w5:none:rev (balance 2.22), big:s1:w5:none:revR (balance 2.22), big:s1:w6:compress:revR (balance 4.53), big:s1:w6:none:revR (balance 4.67), big:s1:w9:compress:rev (balance 3.02), big:s1:w9:compress:revR (balance 2.13), big:s1:w9:crouch:rev (balance 2.15), big:s1:w9:crouch:revR (balance 2.08), big:s1:w9:none:rev (balance 2.18), big:s1:w9:none:revR (balance 2.17), big:s2:w10:compress:rev (balance 2.32), big:s2:w10:compress:revR (balance 2.28), big:s2:w10:crouch:revR (balance 2.17), big:s2:w10:none:rev (balance 2.25), big:s2:w10:none:revR (balance 2.23), big:s2:w10:snap:revR (balance 2.10), big:s2:w12:compress:revR (balance 2.72), big:s2:w12:none:rev (balance 2.47), big:s2:w12:none:revR (balance 2.55), big:s3:w10:compress:rev (balance 1.72), big:s3:w10:compress:revR (balance 1.87), big:s3:w10:none:revR (balance 1.67), big:s3:w13:compress:revR (balance 2.83), big:s3:w13:none:rev (balance 2.32), big:s3:w13:none:revR (balance 2.30), big:s3:w3:crouch:rev (balance 2.13), big:s3:w3:crouch:revR (balance 2.08)
+   CLAUDE.md: balance falls 0.25 s or more sooner 25
+     big:s1:w11:snap:rev: 4.00 -> 2.82
+     big:s1:w11:snap:revR: 3.78 -> 3.10
+     big:s1:w6:crouch:revR: 4.82 -> 2.03
+     big:s1:w6:snap:rev: 4.28 -> 4.02
+     big:s1:w6:snap:revR: 4.00 -> 1.98
+     big:s2:w12:snap:rev: 2.08 -> 1.63
+     big:s2:w12:snap:revR: 2.63 -> 2.00
+     big:s2:w15:snap:rev: 3.80 -> 2.02
+     big:s2:w16:compress:rev: 3.80 -> 3.47
+     big:s2:w16:snap:rev: 3.85 -> 2.18
+     big:s2:w6:snap:rev: 4.08 -> 2.32
+     big:s2:w6:snap:revR: 3.85 -> 1.78
+     big:s3:w10:snap:rev: 3.30 -> 2.02
+     big:s3:w13:crouch:rev: 2.25 -> 1.93
+     big:s3:w13:snap:rev: 2.10 -> 1.83
+     big:s3:w6:compress:rev: 2.27 -> 1.27
+     big:s3:w6:compress:revR: 2.53 -> 1.27
+     big:s3:w6:none:rev: 3.02 -> 1.43
+     big:s3:w6:none:revR: 2.90 -> 1.43
+     big:s3:w6:snap:rev: 4.28 -> 1.13
+     big:s3:w6:snap:revR: 2.58 -> 1.32
+     big:s3:w7:crouch:rev: 2.63 -> 1.92
+     big:s3:w7:snap:revR: 3.32 -> 1.48
+     big:s3:w9:snap:rev: 3.80 -> 1.58
+     big:s3:w9:snap:revR: 4.10 -> 1.88
+   lowest reserve down by more than 0.10: 23
+     big:s1:w5:compress:rev: 0.188 -> 0.051
+     big:s1:w5:snap:rev: 0.124 -> 0.000
+     big:s1:w9:snap:rev: 0.113 -> 0.000
+     big:s2:w10:snap:rev: 0.149 -> 0.003
+     big:s2:w15:compress:rev: 0.312 -> 0.000
+     big:s2:w15:compress:revR: 0.312 -> 0.000
+     big:s2:w15:none:rev: 0.120 -> 0.000
+     big:s2:w15:none:revR: 0.233 -> 0.000
+     big:s2:w15:snap:revR: 0.312 -> 0.010
+     big:s3:w13:snap:rev: 0.159 -> 0.000
+     big:s3:w3:compress:rev: 0.125 -> 0.000
+     big:s3:w3:none:revR: 0.148 -> 0.000
+     big:s3:w3:snap:rev: 0.125 -> 0.000
+     big:s3:w6:crouch:rev: 0.164 -> 0.047
+     big:s3:w6:crouch:revR: 0.164 -> 0.047
+     big:s3:w7:compress:rev: 0.335 -> 0.000
+     big:s3:w7:compress:revR: 0.291 -> 0.022
+     big:s3:w7:none:rev: 0.102 -> 0.000
+     big:s3:w7:none:revR: 0.155 -> 0.000
+     big:s3:w9:compress:rev: 0.322 -> 0.025
+     big:s3:w9:compress:revR: 0.322 -> 0.055
+     big:s3:w9:none:rev: 0.146 -> 0.000
+     big:s3:w9:none:revR: 0.111 -> 0.000
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s2:w15:compress:rev +6.45, big:s2:w15:compress:revR +6.77, big:s2:w16:compress:rev +5.27, big:s3:w6:compress:rev +2.32, big:s3:w6:compress:revR +2.32, big:s3:w7:compress:rev +2.05, big:s3:w7:compress:revR +2.56, big:s3:w9:compress:rev +2.60, big:s3:w9:compress:revR +6.10
+   G1 / G2 (paired, toward the steer, deg):
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     compress rev: tS 3: +0.16 / +0.28 (n 10) [+8.67]; tS 4: +1.00 / +1.00 (n 6) [+7.11]; tS 5: +0.96 / +0.92 (n 6) [+5.14]
+     compress revR: tS 3: +0.13 / +0.24 (n 7) [+8.38]; tS 4: +0.26 / +0.25 (n 5) [+7.41]; tS 5: +0.49 / +0.60 (n 3) [+5.13]
+     crouch rev: tS 3: -1.19 / -0.87 (n 6) [+8.50]; tS 4: -0.87 / -0.81 (n 3) [+7.37]; tS 5: -4.42 / -0.64 (n 3) [+5.49]
+     crouch revR: tS 3: -0.79 / -0.46 (n 6) [+8.85]; tS 4: +0.25 / +0.36 (n 3) [+7.41]; tS 5: +0.85 / +0.93 (n 3) [+5.65]
+     none rev: tS 3: +0.40 / +0.60 (n 5) [+7.70]; tS 4: +1.01 / +0.98 (n 4) [+7.13]; tS 5: +1.47 / +1.19 (n 3) [+5.04]
+     none revR: tS 3: +0.33 / +0.42 (n 5) [+7.74]; tS 4: +0.91 / +0.91 (n 4) [+7.05]; tS 5: +1.45 / +1.24 (n 2) [+5.82]
+     snap rev: tS 3: +0.53 / +0.79 (n 1) [+7.80]; tS 4: -0.92 / -0.70 (n 1) [+7.22]; tS 5: - / - (n 0) [+3.65]
+     snap revR: tS 3: -3.14 / -2.55 (n 2) [+7.69]; tS 4: - / - (n 0) [+8.43]; tS 5: - / - (n 0) [+8.33]
+   V1: MISSED: crouch rev vW tS 3 -1.19, crouch rev vG tS 3 -0.87, crouch rev vW tS 4 -0.87, crouch rev vG tS 4 -0.81, crouch rev vW tS 5 -4.42, crouch rev vG tS 5 -0.64, crouch revR vW tS 3 -0.79, crouch revR vG tS 3 -0.46, snap rev vW tS 4 -0.92, snap rev vG tS 4 -0.70, snap revR vW tS 3 -3.14, snap revR vG tS 3 -2.55

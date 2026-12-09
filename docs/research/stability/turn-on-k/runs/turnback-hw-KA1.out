@@ -1,0 +1,8 @@
+== runs/hw (big, seeds [1, 2, 3]); base A1; arms KA1
+
+-- KA1 against A1: 38 matched reversal rides; stand moved on 0
+  compress (his way) (38 rides): board turns back +0.52 -> +0.44 s (not reached 17 -> 10); paired -0.10 s (n 17)
+     ground track turns back +0.43 -> +0.43 s (not reached 8 -> 11); paired +0.02 s (n 25)
+     heading the new way +0.5 / +1.0 s: -17.2 / -3.1 -> -13.0 / +3.4 deg; paired +6.9 / +10.0; course paired +6.3 / +6.9
+     old-way run-on +15.9 -> +19.2 deg; peak yaw the new way +48 -> +60 deg/s; balance falls 28 -> 29
+  G3: Compress paired - s -> not faster; stances slower: none

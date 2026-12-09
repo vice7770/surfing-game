@@ -238,7 +238,7 @@ def checks(b1, tname):
         bad = any(n > 2 for n in per.values()) and a != 'Ks'
         ok3 = ok3 and not bad
         print(f'- {a}: {len(seps)} ({dict(per)}){" (native K: its own catch, reported only)" if a == "Ks" else ""}')
-        for k, kat, fell, cause, tstand in sorted(seps)[:40]:
+        for k, kat, fell, cause, tstand in ([] if a == 'Ks' else sorted(seps)):
             print(f'  - s{k[0]} w{k[1]} {k[2]}: handed at {kat}, fell {fell} ({cause}); today\'s arm stood at {tstand}')
     print(f'- **C-K3: {"pass" if ok3 else "FAIL"}** (at most 2 per arm and seed; Ks not gated)\n')
 

@@ -1,0 +1,25 @@
+# G0 on runs/b1, seeds [1, 2, 3]: A0 as base
+
+A0: fall side (Compress single steers, balance) {'in': 17, 'after release': 16, 'total': 18, 'out': 1, 'before release': 2}
+
+## KA0 - A0 (matched Compress turns: 38)
+| item | arm median | base median | paired median (up / n) |
+|---|---|---|---|
+| bank+0.3 | +5.63 | +5.60 | -0.13 (12/30) |
+| bank+0.5 | +12.71 | +11.67 | +1.01 (18/30) |
+| rail+0.5 | +9.93 | +6.91 | +2.88 (27/30) |
+| H+0.3 | -2.32 | -1.72 | -0.83 (5/30) |
+| H+0.5 | -0.28 | -0.21 | -0.24 (13/30) |
+| H+0.75 | +5.04 | +2.64 | +2.10 (24/28) |
+| H+1.0 | +11.65 | +8.63 | +2.15 (20/26) |
+| wrong-way min | -2.48 | -2.00 | -0.56 (8/30) |
+| M+0.3 | +19.78 | +26.57 | -8.46 (3/30) |
+| min res | +0.43 | +0.41 | +0.04 (23/30) |
+| M first >= 60 N.m (s) | +0.72 (none 22) | +0.64 (none 8) | +0.08 (4 sooner / 12) |
+
+- **G0 gains:** no (H+0.5 -0.24, 13/30 up; wrong-way min -0.56; standing at +0.5 s in both 30/38: a read)
+- P3 (H+1.0 >= +3, two thirds up): no (+2.15, 20/26)
+- S1 (a) Compress turn balance falls (matched): 11 against 18 -> met; (b) <= 9 per seed set: not met
+- S2: lasting rides lost 51 ['s1:w6:crouch:left balance 2.02', 's1:w6:snap:left balance 2.98', 's1:w9:snap:straight balance 4.82', 's1:w11:crouch:left balance 4.68', 's1:w11:snap:straight balance 3.60', 's2:w5:crouch:right wave 4.80', 's2:w5:snap:straight wave 3.72', 's2:w6:crouch:left balance 2.33', 's2:w6:snap:straight balance 3.75', 's2:w10:snap:straight balance 2.40', 's2:w12:snap:straight balance 3.80', 's2:w15:none:left balance 2.65', 's2:w15:none:right balance 2.77', 's2:w15:compress:left balance 4.98', 's2:w15:crouch:left balance 3.93', 's2:w15:crouch:right balance 3.30', 's2:w15:snap:straight balance 1.90', 's2:w16:none:straight balance 4.43', 's2:w16:compress:straight balance 4.43', 's2:w16:crouch:straight balance 4.25', 's2:w16:snap:straight balance 2.73', 's3:w3:snap:straight balance 2.07', 's3:w6:none:left balance 1.43', 's3:w6:none:right balance 1.43', 's3:w6:none:straight balance 1.43', 's3:w6:compress:right balance 1.27', 's3:w6:compress:straight balance 1.27', 's3:w6:crouch:left balance 1.45', 's3:w6:crouch:right balance 1.45', 's3:w6:crouch:straight balance 1.45', 's3:w6:snap:straight balance 1.32', 's3:w7:none:left balance 2.00', 's3:w7:none:right balance 1.88', 's3:w7:none:straight balance 1.87', 's3:w7:compress:left balance 1.82', 's3:w7:compress:right balance 1.70', 's3:w7:compress:straight balance 1.68', 's3:w7:crouch:right balance 1.82', 's3:w7:crouch:straight balance 1.80', 's3:w7:snap:left balance 1.47', 's3:w7:snap:straight balance 1.60', 's3:w9:none:left balance 2.57', 's3:w9:none:right balance 2.57', 's3:w9:compress:left balance 3.03', 's3:w9:compress:right balance 4.22', 's3:w9:crouch:left balance 3.15', 's3:w9:crouch:right balance 2.47', 's3:w9:crouch:straight balance 2.90', 's3:w9:snap:straight balance 1.42', 's3:w10:snap:straight balance 3.87', 's3:w13:snap:straight balance 1.78']; gained 38; balance falls 0.25 s or more sooner 24
+- fall side (Compress single steers, balance): {'out': 5, 'after release': 7, 'total': 11, 'in': 6, 'before release': 4}
+- labels: rides.jsonl

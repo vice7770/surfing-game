@@ -1,0 +1,53 @@
+== runs/hw (big, seeds [1, 2, 3], REL 2.0); base A0; arms KA0
+
+-- KA0 against A0: matched 95 of 95 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (all) KA0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) A0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) KA0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S2: lasting rides lost 11
+     big:s2:w16:hisway: balance 4.43
+     big:s3:w6:hisway: balance 1.27
+     big:s3:w6:hisway:revR: balance 1.27
+     big:s3:w6:hisway:right: balance 1.27
+     big:s3:w7:hisway:left: balance 1.82
+     big:s3:w7:hisway:rev: balance 1.82
+     big:s3:w9:hisway: balance 5.33
+     big:s3:w9:hisway:left: balance 3.03
+     big:s3:w9:hisway:rev: balance 3.18
+     big:s3:w9:hisway:revR: balance 4.02
+     big:s3:w9:hisway:right: balance 4.22
+   lasting rides gained 4: big:s1:w5:hisway:left (balance 2.18), big:s2:w15:hisway (balance 7.85), big:s2:w15:hisway:revR (balance 7.98), big:s2:w15:hisway:right (balance 7.93)
+   CLAUDE.md: balance falls 0.25 s or more sooner 9
+     big:s2:w15:hisway:left: 7.67 -> 4.98
+     big:s2:w15:hisway:rev: 7.75 -> 6.80
+     big:s2:w16:hisway:left: 4.30 -> 3.97
+     big:s2:w16:hisway:rev: 4.33 -> 3.92
+     big:s3:w6:hisway:left: 2.27 -> 1.27
+     big:s3:w6:hisway:rev: 2.27 -> 1.27
+     big:s3:w7:hisway: 6.67 -> 1.68
+     big:s3:w7:hisway:revR: 5.77 -> 1.70
+     big:s3:w7:hisway:right: 5.70 -> 1.70
+   lowest reserve down by more than 0.10: 13
+     big:s1:w5:hisway:revR: 0.142 -> 0.017
+     big:s1:w5:hisway:right: 0.142 -> 0.015
+     big:s2:w16:hisway: 0.256 -> 0.029
+     big:s3:w3:hisway:left: 0.142 -> 0.000
+     big:s3:w3:hisway:rev: 0.142 -> 0.000
+     big:s3:w6:hisway: 0.392 -> 0.020
+     big:s3:w7:hisway:left: 0.351 -> 0.000
+     big:s3:w7:hisway:rev: 0.351 -> 0.000
+     big:s3:w9:hisway: 0.322 -> 0.018
+     big:s3:w9:hisway:left: 0.322 -> 0.017
+     big:s3:w9:hisway:rev: 0.322 -> 0.040
+     big:s3:w9:hisway:revR: 0.322 -> 0.022
+     big:s3:w9:hisway:right: 0.322 -> 0.000
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s2:w15:hisway:left +6.14, big:s2:w15:hisway:rev +4.34, big:s2:w16:hisway +3.08, big:s2:w16:hisway:left +3.11, big:s2:w16:hisway:rev +3.10, big:s3:w6:hisway +2.32, big:s3:w6:hisway:left +2.32, big:s3:w6:hisway:rev +2.32, big:s3:w6:hisway:revR +2.32, big:s3:w6:hisway:right +2.32, big:s3:w7:hisway +2.57, big:s3:w7:hisway:left +2.05, big:s3:w7:hisway:rev +2.05, big:s3:w7:hisway:revR +2.56, big:s3:w7:hisway:right +2.56, big:s3:w9:hisway +2.41, big:s3:w9:hisway:left +4.38, big:s3:w9:hisway:rev +3.21, big:s3:w9:hisway:revR +3.59, big:s3:w9:hisway:right +2.97
+   G1 / G2 (paired, toward the steer, deg):
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     hisway: tS 3: +0.10 / +0.15 (n 14) [+9.49]; tS 4: +0.30 / +0.34 (n 14) [+8.12]; tS 5: +0.47 / +0.46 (n 12) [+5.93]
+     hisway:left: tS 3: +0.08 / +0.12 (n 8) [+8.42]; tS 4: +0.20 / +0.35 (n 5) [+7.02]; tS 5: +0.83 / +0.81 (n 4) [+5.49]
+     hisway:rev: tS 3: +0.11 / +0.15 (n 8) [+8.39]; tS 4: +0.39 / +0.53 (n 6) [+6.56]; tS 5: +0.51 / +0.44 (n 5) [+5.43]
+     hisway:revR: tS 3: -0.05 / +0.04 (n 8) [+8.46]; tS 4: +0.31 / +0.42 (n 7) [+7.39]; tS 5: +0.69 / +0.74 (n 4) [+5.66]
+     hisway:right: tS 3: -0.09 / +0.00 (n 8) [+8.45]; tS 4: +0.16 / +0.21 (n 8) [+6.98]; tS 5: +0.62 / +0.72 (n 4) [+5.82]
+   V1: MISSED: hisway:revR vW tS 3 -0.05, hisway:right vW tS 3 -0.09

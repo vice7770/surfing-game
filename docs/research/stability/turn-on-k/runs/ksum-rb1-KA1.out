@@ -1,0 +1,104 @@
+# runs/rb1: KA1 against A1, seeds [1, 2, 3]: 152 matched rides (arm 152, base 152 standing)
+- every script, A1 (152 rides): falls 108 (<1.0 4, 1.0-2.0 26, >=2.0 78); balance 80 (<1.0 0, 1.0-2.0 6, >=2.0 74)
+- every script, KA1 (152 rides): falls 101 (<1.0 12, 1.0-2.0 40, >=2.0 49); balance 72 (<1.0 0, 1.0-2.0 27, >=2.0 45)
+- Compress turns (S1), A1 (38 rides): falls 23 (<1.0 2, 1.0-2.0 6, >=2.0 15); balance 17 (<1.0 0, 1.0-2.0 2, >=2.0 15)
+- Compress turns (S1), KA1 (38 rides): falls 18 (<1.0 4, 1.0-2.0 6, >=2.0 8); balance 12 (<1.0 0, 1.0-2.0 4, >=2.0 8)
+
+## CLAUDE.md regressions: 56 rides ({'compress': 11, 'snap': 23, 'crouch': 13, 'none': 9}); conditions met {'lowest': 23, 'lasted': 24, 'balance': 25}
+  - big:s1:w11:crouch:rev: lasted -> falls 3.52 balance
+  - big:s1:w11:snap:rev: balance 4.00 -> 2.82
+  - big:s1:w11:snap:revR: balance 3.78 -> 3.10
+  - big:s1:w5:compress:rev: lowest 0.188 -> 0.051
+  - big:s1:w5:snap:rev: lowest 0.124 -> 0.000
+  - big:s1:w6:crouch:rev: lasted -> falls 2.02 balance
+  - big:s1:w6:crouch:revR: balance 4.82 -> 2.03
+  - big:s1:w6:snap:rev: balance 4.28 -> 4.02
+  - big:s1:w6:snap:revR: balance 4.00 -> 1.98
+  - big:s1:w9:snap:rev: lowest 0.113 -> 0.000
+  - big:s2:w10:snap:rev: lowest 0.149 -> 0.003
+  - big:s2:w12:snap:rev: balance 2.08 -> 1.63
+  - big:s2:w12:snap:revR: balance 2.63 -> 2.00
+  - big:s2:w15:compress:rev: lasted -> falls 3.33 balance; lowest 0.312 -> 0.000
+  - big:s2:w15:compress:revR: lasted -> falls 4.63 balance; lowest 0.312 -> 0.000
+  - big:s2:w15:crouch:revR: lasted -> falls 3.70 balance
+  - big:s2:w15:none:rev: lasted -> falls 2.67 balance; lowest 0.120 -> 0.000
+  - big:s2:w15:none:revR: lasted -> falls 2.77 balance; lowest 0.233 -> 0.000
+  - big:s2:w15:snap:rev: balance 3.80 -> 2.02
+  - big:s2:w15:snap:revR: lasted -> falls 2.12 balance; lowest 0.312 -> 0.010
+  - big:s2:w16:compress:rev: balance 3.80 -> 3.47
+  - big:s2:w16:snap:rev: balance 3.85 -> 2.18
+  - big:s2:w5:crouch:revR: lasted -> falls 3.78 wave
+  - big:s2:w6:crouch:rev: lasted -> falls 2.33 balance
+  - big:s2:w6:snap:rev: balance 4.08 -> 2.32
+  - big:s2:w6:snap:revR: balance 3.85 -> 1.78
+  - big:s3:w10:snap:rev: balance 3.30 -> 2.02
+  - big:s3:w13:crouch:rev: balance 2.25 -> 1.93
+  - big:s3:w13:snap:rev: balance 2.10 -> 1.83; lowest 0.159 -> 0.000
+  - big:s3:w3:compress:rev: lowest 0.125 -> 0.000
+  - big:s3:w3:none:revR: lowest 0.148 -> 0.000
+  - big:s3:w3:snap:rev: lowest 0.125 -> 0.000
+  - big:s3:w6:compress:rev: balance 2.27 -> 1.27
+  - big:s3:w6:compress:revR: balance 2.53 -> 1.27
+  - big:s3:w6:crouch:rev: lasted -> falls 1.45 balance; lowest 0.164 -> 0.048
+  - big:s3:w6:crouch:revR: lasted -> falls 1.45 balance; lowest 0.164 -> 0.048
+  - big:s3:w6:none:rev: balance 3.02 -> 1.43
+  - big:s3:w6:none:revR: balance 2.90 -> 1.43
+  - big:s3:w6:snap:rev: balance 4.28 -> 1.13
+  - big:s3:w6:snap:revR: balance 2.58 -> 1.32
+  - big:s3:w7:compress:rev: lasted -> falls 1.82 balance; lowest 0.335 -> 0.000
+  - big:s3:w7:compress:revR: lasted -> falls 1.70 balance; lowest 0.291 -> 0.022
+  - big:s3:w7:crouch:rev: balance 2.63 -> 1.92
+  - big:s3:w7:crouch:revR: lasted -> falls 1.82 balance
+  - big:s3:w7:none:rev: lasted -> falls 2.00 balance; lowest 0.102 -> 0.000
+  - big:s3:w7:none:revR: lasted -> falls 1.88 balance; lowest 0.155 -> 0.000
+  - big:s3:w7:snap:rev: lasted -> falls 1.47 balance
+  - big:s3:w7:snap:revR: balance 3.32 -> 1.48
+  - big:s3:w9:compress:rev: lasted -> falls 3.48 balance; lowest 0.322 -> 0.025
+  - big:s3:w9:compress:revR: lasted -> falls 3.43 balance; lowest 0.322 -> 0.055
+  - big:s3:w9:crouch:rev: lasted -> falls 3.32 balance
+  - big:s3:w9:crouch:revR: lasted -> falls 2.47 balance
+  - big:s3:w9:none:rev: lasted -> falls 2.57 balance; lowest 0.146 -> 0.000
+  - big:s3:w9:none:revR: lasted -> falls 2.57 balance; lowest 0.111 -> 0.000
+  - big:s3:w9:snap:rev: balance 3.80 -> 1.58
+  - big:s3:w9:snap:revR: balance 4.10 -> 1.88
+
+## The other way: 39 rides ({'none': 14, 'compress': 15, 'crouch': 9, 'snap': 1})
+  - big:s1:w11:none:rev: lowest 0.065 -> 0.287
+  - big:s1:w11:none:revR: lowest 0.048 -> 0.198
+  - big:s1:w5:compress:rev: fell 2.17 balance -> lasts
+  - big:s1:w5:compress:revR: fell 2.13 balance -> lasts
+  - big:s1:w5:crouch:rev: fell 2.13 balance -> lasts
+  - big:s1:w5:crouch:revR: fell 2.08 balance -> lasts
+  - big:s1:w5:none:rev: fell 2.22 balance -> lasts
+  - big:s1:w5:none:revR: fell 2.22 balance -> lasts
+  - big:s1:w6:compress:rev: lowest 0.090 -> 0.311
+  - big:s1:w6:compress:revR: fell 4.53 balance -> lasts; lowest 0.000 -> 0.231
+  - big:s1:w6:none:revR: fell 4.67 balance -> lasts
+  - big:s1:w9:compress:rev: fell 3.02 balance -> lasts; lowest 0.000 -> 0.264
+  - big:s1:w9:compress:revR: fell 2.13 balance -> lasts
+  - big:s1:w9:crouch:rev: fell 2.15 balance -> lasts; lowest 0.033 -> 0.158
+  - big:s1:w9:crouch:revR: fell 2.08 balance -> lasts; lowest 0.033 -> 0.146
+  - big:s1:w9:none:rev: fell 2.18 balance -> lasts; lowest 0.050 -> 0.210
+  - big:s1:w9:none:revR: fell 2.17 balance -> lasts
+  - big:s2:w10:compress:rev: fell 2.32 balance -> lasts; lowest 0.146 -> 0.286
+  - big:s2:w10:compress:revR: fell 2.28 balance -> lasts
+  - big:s2:w10:crouch:revR: fell 2.17 balance -> lasts; lowest 0.003 -> 0.274
+  - big:s2:w10:none:rev: fell 2.25 balance -> lasts
+  - big:s2:w10:none:revR: fell 2.23 balance -> lasts
+  - big:s2:w10:snap:revR: fell 2.10 balance -> lasts
+  - big:s2:w12:compress:rev: lowest 0.000 -> 0.282
+  - big:s2:w12:compress:revR: fell 2.72 balance -> lasts; lowest 0.000 -> 0.265
+  - big:s2:w12:none:rev: fell 2.47 balance -> lasts; lowest 0.000 -> 0.184
+  - big:s2:w12:none:revR: fell 2.55 balance -> lasts; lowest 0.000 -> 0.188
+  - big:s2:w15:crouch:rev: lowest 0.000 -> 0.283
+  - big:s2:w16:compress:rev: lowest 0.000 -> 0.106
+  - big:s2:w6:crouch:revR: lowest 0.000 -> 0.202
+  - big:s3:w10:compress:rev: fell 1.72 balance -> lasts; lowest 0.019 -> 0.298
+  - big:s3:w10:compress:revR: fell 1.87 balance -> lasts; lowest 0.055 -> 0.277
+  - big:s3:w10:none:revR: fell 1.67 balance -> lasts; lowest 0.000 -> 0.178
+  - big:s3:w13:compress:rev: lowest 0.074 -> 0.266
+  - big:s3:w13:compress:revR: fell 2.83 balance -> lasts; lowest 0.000 -> 0.255
+  - big:s3:w13:none:rev: fell 2.32 balance -> lasts
+  - big:s3:w13:none:revR: fell 2.30 balance -> lasts; lowest 0.028 -> 0.128
+  - big:s3:w3:crouch:rev: fell 2.13 balance -> lasts; lowest 0.000 -> 0.242
+  - big:s3:w3:crouch:revR: fell 2.08 balance -> lasts; lowest 0.000 -> 0.143
