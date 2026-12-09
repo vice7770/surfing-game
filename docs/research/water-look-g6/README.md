@@ -255,9 +255,11 @@ written. Tags: [M] checked by the coordinator, [I] the coordinator's reading.*
     - **The surfer track's own rows:** 3.9k K0, Canyon B Big `vb`, 12,661 prone rows. While paddling, the board's
       bottom sits at +17 / −1 / −14 / −22 / −28 cm from nose to tail against the physics surface, pitched +13° nose-up.
       It follows a passing swell to within a few cm at the middle [M: their rows, relayed].
-    - **My code read:** the drawn water's height is the same height field the board samples. Classic uses the board's
-      own bilinear lookup, and Rich a Catmull-Rom of the same nodes. The FFT chop only shades; it moves no vertex [M:
-      `WaterSurface.ts`, `richWaterGlsl.ts`].
+    - **My code read:** the drawn water's height is the surface the board samples. `PhysicalSurfWater.surfaceAt` is a
+      Catmull-Rom over the render nodes, the values the renderer uploads. The Rich water draws that same Catmull-Rom
+      (`cubicSurface.ts` imports the physics' own weights) at its 0.5 m patch vertices, and the Classic water
+      interpolates the same nodes bilinearly. The FFT chop only shades; it moves no vertex [M: `PhysicalSurfWater.ts`,
+      `cubicSurface.ts`, `richWaterGlsl.ts`, `WaterSurface.ts`].
     - So sheet 1 shows the float as the physics has it. The low torso and the nose-up pitch are the surfer track's,
       for its ocean round.
 - **A nit:** `src/main.ts` passes `this.water.causticSource as never` to the layer, whose constructor takes a uniform
