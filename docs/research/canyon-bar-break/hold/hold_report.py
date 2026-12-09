@@ -40,7 +40,8 @@ the speed through the water against 3.9a's Savitsky reference.
 `REVERSE=1` processes), p50 (n): vG and vW at tS 1-5; the share of the local wave height and the nearest break along the
 crest at tS 1-5; the first steer's (tS 1-2) course change and peak yaw rate toward its stick; for reversals the second
 steer's (tS 2-3) course change and peak yaw toward the second stick, and the time from tS 2.0 until the board's yaw rate
-turns toward the second stick (yaw > 0 toward it) and until its ground track does (the course's rate over 3 steps); the
+starts 0.1 s of yaw toward the second stick, and until its ground track turns back (its furthest course the first way,
+tS 2-4; none while still turning or fallen); the
 falls and the lowest reserve (one short table).
 
 `verify`: every row of the replay's ride files equals the report's file of the same job, the wall-clock fields left out.
@@ -447,21 +448,26 @@ def ride_moves(fr, steer1, reverse):
         out['c2'] = wrapd(b['crs'] - a['crs']) * s2 if a and b else None
         w = [x for x in st if 2 - 1e-6 <= x['tS'] <= 3 + 1e-6]
         out['y2'] = max(x['yaw'] * s2 for x in w) if w else None
-        back = next((x for x in w if x['yaw'] * s2 > 0), None)
-        out['backYaw'] = back['tS'] - 2 if back else None
-        seq = [x for x in st if x['tS'] >= 2 - 3 * STEP - 1e-6]
-        bc = None
-        for i in range(3, len(seq)):
-            if seq[i]['tS'] > 3 + 1e-6:
-                break
-            if seq[i]['tS'] >= 2 - 1e-6 and wrapd(seq[i]['crs'] - seq[i - 3]['crs']) * s2 > 0:
-                bc = seq[i]['tS'] - 2
-                break
-        out['backCourse'] = bc
+        # the board's heading turns back: the first frame from tS 2.0 that starts 6 frames (0.1 s) of yaw toward the second stick
+        ys = [x for x in st if x['tS'] >= 2 - 1e-6]
+        out['backYaw'] = next((ys[i]['tS'] - 2 for i in range(len(ys) - 5) if all(ys[i + k]['yaw'] * s2 > 0 for k in range(6))), None)
+        # the ground track turns back: the frame of its furthest course the first way over tS 2-4 (None if that is the
+        # window's last standing frame: still turning the first way, or fallen)
+        cs = [x for x in st if 2 - 1e-6 <= x['tS'] <= 4 + 1e-6]
+        if a2 := at(2):
+            k = max(range(len(cs)), key=lambda i: wrapd(cs[i]['crs'] - a2['crs']) * steer1) if cs else None
+            out['backCourse'] = cs[k]['tS'] - 2 if k is not None and k < len(cs) - 1 else None
+        else:
+            out['backCourse'] = None
         # did the board stand through the second steer?
         out['through2'] = at(3) is not None
     out['lowest'] = min((x['res'] for x in st if x.get('res') is not None), default=None)
     return out
+
+
+def white(v, t):
+    k = 'wh' + str(t)
+    return str(sum(m[k] or 0 for m in v)) + '/' + str(sum(1 for m in v if m[k] is not None))
 
 
 def moves_tables(stock, rev):
@@ -492,6 +498,7 @@ def moves_tables(stock, rev):
                         m[f'sh{t}'] = x.get('share') if x else None
                         sides = [v for v in ((x or {}).get('plus'), (x or {}).get('minus')) if v is not None]
                         m[f'br{t}'] = min(sides) if sides else None
+                        m[f'wh{t}'] = None if x is None else (1 if x.get('inWhite') else 0)
                     data.setdefault((rule, dv), []).append(m)
                     falls.setdefault((rule, dv), []).append((r['fellAfterStand'], m['lowest']))
     drives = []
@@ -511,7 +518,7 @@ def moves_tables(stock, rev):
                 continue
             print(f"| {dv} | {rule} | {len(v)} | {' / '.join(P([m[f'vG{t}'] for m in v]) for t in range(1, 6))} | {' / '.join(P([m[f'vW{t}'] for m in v]) for t in range(1, 6))} |")
     print('\n#### Turning (p50 (n))\n')
-    print('| drive | rule | course change, first steer tS 1-2 (deg toward) | peak yaw, first steer (deg/s toward) | course change, second steer tS 2-3 (deg toward) | peak yaw, second steer (deg/s toward) | turn back from tS 2.0: yaw (s) | turn back: ground track (s) |')
+    print('| drive | rule | course change, first steer tS 1-2 (deg toward) | peak yaw, first steer (deg/s toward) | course change, second steer tS 2-3 (deg toward) | peak yaw, second steer (deg/s toward) | turn back from tS 2.0: board yaw (s) | turn back from tS 2.0: ground track (s) |')
     print('| --- | --- | --- | --- | --- | --- | --- | --- |')
     for dv in drives:
         if dv == 'his way':
@@ -523,14 +530,14 @@ def moves_tables(stock, rev):
             rv = 'then' in dv
             print(f"| {dv} | {rule} | {P([m.get('c1') for m in v], 1)} | {P([m.get('y1') for m in v], 0)} | {P([m.get('c2') for m in v], 1) if rv else ''} | {P([m.get('y2') for m in v], 0) if rv else ''} | {P([m.get('backYaw') for m in v]) if rv else ''} | {P([m.get('backCourse') for m in v]) if rv else ''} |")
     print('\n#### Where on the face (p50 (n))\n')
-    print('| drive | rule | share of the local wave height tS 1 / 2 / 3 / 4 / 5 | nearest break along the crest tS 1 / 2 / 3 / 4 / 5 (m) |')
-    print('| --- | --- | --- | --- |')
+    print('| drive | rule | share of the local wave height tS 1 / 2 / 3 / 4 / 5 | nearest break along the crest tS 1 / 2 / 3 / 4 / 5 (m) | in the white (breaking within 1 m of the board), rides with / standing, tS 1 / 2 / 3 / 4 / 5 |')
+    print('| --- | --- | --- | --- | --- |')
     for dv in drives:
         for rule in RULES:
             v = data.get((rule, dv))
             if not v:
                 continue
-            print(f"| {dv} | {rule} | {' / '.join(P([m[f'sh{t}'] for m in v]) for t in range(1, 6))} | {' / '.join(P([m[f'br{t}'] for m in v], 1) for t in range(1, 6))} |")
+            print(f"| {dv} | {rule} | {' / '.join(P([m[f'sh{t}'] for m in v]) for t in range(1, 6))} | {' / '.join(P([m[f'br{t}'] for m in v], 1) for t in range(1, 6))} | {' / '.join(white(v, t) for t in range(1, 6))} |")
     print('\n#### Falls and the lowest reserve (the rides give them; no extra runs)\n')
     print('| drive | rule | rides | lasted 5 s | falls: tS p50 (min-max) | lowest reserve p50 (min-max) |')
     print('| --- | --- | --- | --- | --- | --- |')
