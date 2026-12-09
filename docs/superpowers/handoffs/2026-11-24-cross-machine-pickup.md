@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner direction, 2026-12-09, about 19:26 UTC: the "front pump" is a move on a button; pumping stays passive.**
+  - **His words, first message:** "here is what I want from that front pump. It should be a action, like button
+    pressing X and derives that power from the current stance. Example if in compress the suffer wont be able to
+    generate as much forward pump and the normal stance."
+  - **His words, second message:** "pump while surfing is a passive event. The event is gain from timing and moving the
+    right way to gain speed. this is front pumping [...] it is not related to pumping mechanics its a fast move up and
+    down on straight line and can be maped to a button".
+  - **What it means:**
+    - Pumping through turns stays as agreed on 2026-09-30: real physics, speed from timing and the line.
+    - The new move is separate: a fast down-and-up on a straight line, on a button. Its forward push comes from the
+      stance: less in Compress than in the normal stance.
+  - **The name:** surfers have no single word for it. "Bouncing", or weighting and unweighting, are the usual ones, and
+    our footage reads call it the "trim pump" (up-and-down in trim, with no change of direction).
+  - **Measured so far:** in today's game physics, that straight-line up-and-down costs speed. The bots crouching twice a
+    second on a held line ran 0.74 m/s slower. So the button's push has to be a set rule, not physics.
+  - **Next:** a brief for the surfer track, after 3.9n, when he says go.
 - **Review, 2026-12-09, about 19:03 UTC: clip 30 is read and reviewed.** Branch `claude/video-ref-30` `36d11e73`; the
   reader's commit is `50b4623c`, and my signed review sits on top.
   - **19:08 UTC:** the path is now measured with a dark-suit finder. My first x values were eyeballed and off by up to
