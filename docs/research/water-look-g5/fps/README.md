@@ -18,6 +18,13 @@ on this m4". Tags: [M] measured, [I] inferred.*
 - **The machine was busy:** the surfer track's four test rides ran beside it, with a load average of 6–15. Off and on
   were taken one after the other, so the comparison is fair. On an idle machine the absolute numbers may be a little
   better. [M; I for the last sentence]
+- **Correction, about 20:05 UTC, from the idle re-check** (`../../water-look-g6/README.md`, "The coordinator's idle
+  re-check"):
+  - On the quiet machine, the Canyon at 120 Hz keeps the sea at 0.99–1.00 with every switch off. The 65 % above came
+    from the load. [M]
+  - With the switches, the one that slows the sea is `bedDetail`: 0.92 alone, and 0.36–0.37 with all seven on, at
+    108–111 fps. The other six together keep 1.00. [M]
+  - Padang was not re-measured.
 
 ## Method
 

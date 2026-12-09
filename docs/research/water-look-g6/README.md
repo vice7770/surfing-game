@@ -267,3 +267,116 @@ written. Tags: [M] checked by the coordinator, [I] the coordinator's reading.*
 - **Waiting on Vicente:**
   - his eye on sheets 1–6, and a ride with `?canyonWaves=true&barBreak=vb&seeThrough=on`;
   - the two decisions on sheet 6: 0.55 against 1, and c against 1.5·K.
+
+## The coordinator's idle re-check
+
+*Claude (coordinator, wave track), 19:42–20:04 UTC, 2026-12-09, written from about 20:05 UTC. The surfer track kept its
+game processes off from 19:33 to 20:04 UTC for it. The text above is kept as written. Tags: [M] measured here, [I] my
+reading.*
+
+### For Vicente
+
+- **All seven switches on together still hold 60 fps.** That is the six look switches plus the see-through, at High
+  and Ultra on the Canyon ride. The sea runs at real time. Ultra's busiest frames take 11.0 ms of GPU, against the
+  16.7 ms a frame has. [M]
+- **At the screen's 120 fps, one switch slows the waves: `bedDetail`.**
+  - With every switch off, the game holds 120 fps and the sea keeps real time.
+  - `bedDetail` alone slows the sea to 0.92 of real time. With all seven on, the sea falls to 0.36–0.37 while the
+    screen still shows 108–111 fps.
+  - The other six together keep 120 fps and real time. [M]
+- **A correction to the earlier 120 fps finding** (`../water-look-g5/fps/README.md`). The sea's fall to about 65 % with
+  every switch off came from the load of the surfer track's test rides, not from the game. [M: 0.99–1.00 here against
+  0.65–0.66 there. I: that the load is the cause, since the survey, the spot and the sea's code are the same]
+
+### Method
+
+- **Build:** production (`npm run build`) of `claude/water-look` at `41f049cd`, served by `vite preview` on port 4179.
+  Its `src` is G6's `802d8923`, unchanged.
+- **Survey:** `npm run survey:fps` (`scripts/browser/fps-survey.mjs`), in a fresh Chrome 158 profile, on AC power
+  (100 %).
+  - **The 60 fps cap:** preset mode, `--presets=high,ultra --spots=Canyon --swell=Big --rideSeconds=15 --width=1512
+    --height=982`. macOS gave the window 1492 × 816 CSS px, as in the earlier runs.
+  - **120 Hz:** features mode, `--features --spot=Canyon --swell=Big --only="Display cap: screen"`, in the same window.
+    That is the High preset with the cap lifted to the screen's 120 Hz, with a 10 s ride.
+- **Address:** `?canyonWaves=true&barBreak=vb`.
+  - "All seven" adds `&waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on&thinFoam=on&seeThrough=on`.
+  - A single switch adds `&<name>=on`.
+- **Order:**
+  1. presets off, then all seven;
+  2. 120 Hz off, then all seven;
+  3. presets off, then all seven again;
+  4. at 120 Hz: each switch alone, off again, all but `bedDetail`, and all seven again.
+- **No game process of either track ran.** [M: `ps`]
+  - The load averages at the runs' starts were 2.8–7.1.
+  - They are the desktop's own (a browser and the window server), plus each run's own Chrome starting.
+- **The raw files** are `fps/runs/idle-*.json`.
+
+### A. The 60 fps cap (Canyon B, Big, `vb`) [M]
+
+| Preset | Switches | Run | Load at the start | FPS | Frame time p95 / p99 (ms) | GPU ms, median / p95 | Draws | Sea speed |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| High | off | 1 | 4.76 | 60.0 | 17.1 / 17.5 | 6.76 / 7.30 | 59 | 1.00 |
+| High | all seven | 1 | 4.05 | 60.0 | 17.1 / 17.5 | 8.51 / 9.56 | 71 | 1.00 |
+| High | off | 2 | 4.79 | 60.0 | 17.1 / 17.6 | 6.46 / 6.77 | 59 | 1.00 |
+| High | all seven | 2 | 2.97 | 60.0 | 17.0 / 17.7 | 7.59 / 7.85 | 71 | 1.00 |
+| Ultra | off | 1 | 4.76 | 60.0 | 17.5 / 17.6 | 8.49 / 9.22 | 59 | 1.00 |
+| Ultra | all seven | 1 | 4.05 | 59.9 | 17.6 / 17.7 | 10.27 / 11.00 | 71 | 1.00 |
+| Ultra | off | 2 | 4.79 | 60.0 | 17.2 / 17.6 | 8.43 / 8.91 | 59 | 1.00 |
+| Ultra | all seven | 2 | 2.97 | 60.0 | 17.2 / 18.1 | 10.31 / 10.73 | 71 | 1.00 |
+
+The canvas was 2611 × 1428 device px at High and 3263 × 1785 at Ultra.
+
+- **The cost of all seven,** averaged over the two pairs, is +1.4 ms of GPU median at High and +1.8 ms at Ultra. [M]
+- **Against G6's own runs** (see-through only, on a busier machine):
+  - Ultra with the switch on: 9.30 / 9.74 and 9.74 / 10.12 ms there.
+  - With all seven: 10.27 / 11.00 and 10.31 / 10.73 ms here. [M: both tables]
+- **Draws:** the 12 extra (59 → 71) are the see-through's. The six other switches add no draw calls on this ride.
+  [M: `renderedDrawCalls`, and G6's 59 → 71 with the see-through alone]
+- **In full screen** (1512 × 982 CSS px, 22 % more pixels), Ultra's busiest frames would take at most about 13.4 ms if
+  all of the GPU time grew with the pixels. That is still under 16.7. [I]
+- **The menus and the Wave Lab** ran as before. [M]
+  - The Wave Lab held 60 fps with the sea at 1.00. Its GPU p95 was 13.2 ms at most (Ultra, all seven).
+  - The pause menu ran at its own ~2 fps.
+- **Two small corrections to the frame-rate section above:** [M]
+  - **The command** is `npm run survey:fps` in preset mode. The branch has no `benchmark:presets` script.
+    [M: `package.json`]
+  - **The Surf screen** (pick a break) draws at the screen's 120 fps, in G6's runs as in G5's table B. "The menus ran
+    at 60" holds for the other menus. [M: the raw files]
+
+### B. The screen's 120 Hz (the High preset with the cap lifted; Canyon B, Big, `vb`) [M]
+
+| Switches on | Load at the start | FPS | 1 % low | Frame time p95 / p99 (ms) | GPU ms, median / p95 | Sea speed | Sea steps a second | Solver ms a step |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| none | 5.59 | 120.0 | 108.7 | 9.0 / 9.2 | 6.68 / 12.26 | 0.99 | 59.3 | 6.8 |
+| none, again | 4.27 | 120.0 | 108.7 | 9.0 / 9.2 | 6.51 / 7.25 | 1.00 | 60.0 | 6.3 |
+| `waterGlow` | 2.79 | 120.0 | 100 | 9.7 / 10.0 | 5.85 / 6.54 | 1.00 | 60.0 | 6.6 |
+| `faceStreaks` | 3.88 | 120.0 | 98 | 9.6 / 10.2 | 6.34 / 7.14 | 1.00 | 60.0 | 6.4 |
+| `tubeShade` | 3.90 | 120.0 | 107.5 | 9.1 / 9.3 | 7.11 / 13.59 | 1.00 | 60.0 | 6.7 |
+| `bedDetail` | 7.05 | 120.1 | 107.5 | 9.2 / 9.3 | 7.30 / 18.17 | 0.92 | 54.9 | 43.0 |
+| `causticSun` | 6.09 | 120.4 | 107.5 | 9.2 / 9.3 | 6.40 / 7.10 | 1.00 | 60.0 | 6.7 |
+| `thinFoam` | 4.80 | 120.0 | 108.7 | 9.0 / 9.2 | 6.57 / 7.53 | 1.00 | 60.0 | 7.0 |
+| `seeThrough` | 4.20 | 120.0 | 108.7 | 9.0 / 9.2 | 7.63 / 8.79 | 1.00 | 60.0 | 6.5 |
+| all but `bedDetail` | 3.33 | 120.0 | 108.7 | 9.0 / 9.2 | 7.46 / 8.73 | 1.00 | 60.0 | 6.7 |
+| all seven | 4.74 | 108.0 | 57.8 | 16.7 / 17.3 | 7.47 / 8.51 | 0.36 | 21.6 | 42.7 |
+| all seven, again | 3.64 | 110.9 | 58.1 | 16.7 / 17.2 | 7.37 / 7.85 | 0.37 | 22.2 | 39.0 |
+
+- **"Solver ms a step"** is the game's own SOLVER readout on the ride screen.
+  - With `bedDetail` on it reads 39–43 ms, against 6.3–7.0 ms without. [M]
+  - With `bedDetail` alone, the sea still makes 55 steps a second. With the other six on as well, it makes 22. [M]
+  - Why `bedDetail` lengthens the step at 120 Hz is not measured. The survey's GPU timer covers only the game's WebGL
+    drawing. It leaves out the WebGPU wave solver, which shares the GPU. [M: G5's method notes]
+- **At the 60 fps cap,** the same seven keep the sea at 1.00 (table A). The problem is the 120 Hz cap together with
+  `bedDetail`. [I]
+- **The `bedDetail` row's load of 7.05** came from the run's own Chrome starting. No other game, node or build process
+  was running. [M: `ps`]
+- **Draw counts at 120 Hz** varied between identical runs (47 and 59 with every switch off) with what was in view, so
+  they are left out here. [M]
+- **Not re-measured:** Padang, the other presets at 120 Hz, and the M1.
+
+### What it means for his open decisions [I]
+
+- **The look switches as defaults:** at the 60 fps cap, every preset measured holds with all seven on. Low and Medium
+  were measured with the six (G5) and with the see-through (G6), not with all seven together. At 120 Hz, `bedDetail`
+  would put the waves in slow motion.
+- **The frame cap:** on the quiet machine, the Canyon at 120 Hz holds with every switch off, and with every switch but
+  `bedDetail`.
