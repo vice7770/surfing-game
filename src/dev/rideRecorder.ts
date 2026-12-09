@@ -73,7 +73,6 @@ const SIZE = ['small', 'medium', 'big'].includes(params.get('size') ?? '') ? (pa
 const PUMP = params.get('pump') === '1';
 const TRIM_ONLY = params.get('trimOnly') === '1';
 const FLOW_FROM = ['drop', 'bottom', 'project', 'trim', 'cutback', 'rebound'].includes(params.get('flowFrom') ?? '') ? (params.get('flowFrom') as FlowPhase) : undefined;
-/** `view=front|behind|side`: the following camera (the game's front view by default). */
 /**
  * Step 3.9o (`&fpump=normal|crouch|compress`, with the game's `&frontPump=on`): once the rider stands, the autopilot's
  * standing input is replaced by the round's bench drive (`docs/research/stability/front-pump/pump-probe.ts`): his way
@@ -81,6 +80,7 @@ const FLOW_FROM = ['drop', 'bottom', 'project', 'trim', 'cutback', 'rebound'].in
  * straight line, and a front-pump press every 0.5 s from 1.0 s, six in all. Lying down, the autopilot's as before.
  */
 const FPUMP = ['normal', 'crouch', 'compress'].includes(params.get('fpump') ?? '') ? params.get('fpump') as 'normal' | 'crouch' | 'compress' : undefined;
+/** `view=front|behind|side`: the following camera (the game's front view by default). */
 const VIEW = ['front', 'behind', 'side'].includes(params.get('view') ?? '') ? (params.get('view') as 'front' | 'behind' | 'side') : undefined;
 /**
  * `need=bottom`: keep only a ride with a bottom turn in it (and at least MIN_RIDE s long): one that reached its end,
@@ -441,7 +441,7 @@ function frontPumpDrive(input: { paddle: boolean; popUp: boolean; steer: number 
   const t = ride.since;
   if (speed >= 4.4) ride.trimDone = true;
   const stance = t >= 0.6 ? FPUMP! : t >= 0.2 ? 'compress' : 'normal';
-  const press = ride.presses < 6 && t >= 1.0 + 0.5 * ride.presses - 1e-9;
+  const press = ride.presses < 6 && t >= 1.0 + 0.5 * ride.presses - STEP / 2;
   if (press) ride.presses += 1;
   return {
     paddle: false, popUp: false, steer: 0, ...(ride.trimDone ? {} : { trim: 1 }),

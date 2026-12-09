@@ -18,7 +18,7 @@ export const FRONT_PUMP_UP = 0.25;
 export const FRONT_PUMP_TIME = FRONT_PUMP_DOWN + FRONT_PUMP_UP;
 /** The push's worth in the normal stance below FRONT_PUMP_FULL_SPEED: the rider's and the board's speed change, m/s. */
 export const FRONT_PUMP_DV = 0.3;
-/** The push's share by the stance held at the press (a deeper stance has less room to drop: his rule). */
+/** The push's share by the stance held at the press (his words: Compress gives less than the normal stance; the rest of the table is the brief's, provisional). */
 export const FRONT_PUMP_SHARE = { normal: 1, crouch: 0.65, compress: 0.35, snap: 0 } as const;
 /** The speed through the water below which the push is whole, and at which it is gone, m/s (linear between). */
 export const FRONT_PUMP_FULL_SPEED = 6;

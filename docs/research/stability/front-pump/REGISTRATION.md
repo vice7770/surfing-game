@@ -35,8 +35,14 @@ Tags: [M] measured, [C] read in the code, [I] inferred.
 
 **A conflict to put to him [C]:** his address has `deepen=on`, so the crouch key held fully asks the tuck, 0.45 m, deeper
 than Compress's 0.3 m (`manualCrouchShare`). The brief's table names stances, so Crouch gets 65 % and Compress 35 %, as
-written. By his "less room" rule Crouch at the tuck has the least room: there its legs' drop is capped at 0 (no room
-left above 0.45 m) while its push stays 65 %. A pad's left trigger at 0.6 asks the pumping crouch (0.195 m) instead.
+written. His words fix only that Compress gives less than the normal stance; the rest of the table, and the idea that a
+deeper stance has less room to drop, are the brief's, provisional. Crouch at the tuck has no room: its legs' drop is
+capped at 0 (none left below 0.45 m) while its push stays 65 %, so it is reported on its own as **a push with no dip**.
+*(Corrected 2026-12-09, at the coordinator's review: an earlier line here said a trigger at 0.6 asks the pumping crouch,
+0.195 m; with `deepen=on` 0.6 asks 0.117 m.)* The crouch input that holds the pumping crouch's 0.195 m with `deepen=on`
+is 0.7195 by `manualCrouchShare` (0.65 × x plus 0.85 × the tuck's smoothstep above 0.6); the bench drives 0.72, which asks
+0.1955 m [C], and the probe's `hd` (`heldDepth`) reports what it holds [M, at the run]. Its push share is
+1 − 0.72 × 0.35 = 0.748. The choice between the tuck and this crouch goes to him at review; the build is unchanged.
 
 **Unchanged:** pumping through turns, X's two jobs, the turn, the balance and its fall test, defaults, the baseline and
 online.
@@ -49,7 +55,8 @@ His address is the queue's: `?canyonWaves=true&rider=new&feltFrame=deck&riderBod
 **The drives** (`pump-probe.ts`): his way through the stand, as the surfer track's benches ride it: Compress 1 from
 0.2 s after the stand, the trim at +1 from the stand released once the speed through the water reaches 4.4 m/s. From
 0.6 s the stance under test is held to 5 s on a straight line (the stick centred): normal (nothing held), Crouch
-(crouch 1) or Compress (Compress 1). `pump:<stance>` presses the front pump on the first frame at or after 1.0, 1.5, …,
+at the tuck (crouch 1, 0.45 m with `deepen=on`: a push with no dip), Crouch with room (`crouch72`: crouch 0.72, 0.195 m,
+share 0.748) or Compress (Compress 1). `pump:<stance>` presses the front pump on the first frame at or after 1.0, 1.5, …,
 3.5 s (every 0.5 s for 3 s from 1.0 s, six presses; the sixth pump ends at 4.0 s). `hold:<stance>` never presses. Each
 pair rides the same wave in one process, so the two are the same ride until the first press (C3).
 
@@ -73,7 +80,8 @@ All paired on the same seed and wave; vW is the speed through the water (the f r
 - **A1** (agility): b1 switch on with no presses equals switch off, every ride, so the turn is unchanged. Must hold.
 - **V1** (speed): in the normal stance, the net (pump − hold) at tS 4.0 is above 0 on the median with at least two thirds
   of the pairs above 0. Reported for every stance, with tS 1, 2, 3, 4.5 and 5.
-- **V2** (his order): the median net at tS 4.0 is normal ≥ Crouch ≥ Compress. Reported, not gated.
+- **V2** (the brief's order; his words fix only normal above Compress): the median net at tS 4.0 is normal ≥ Crouch ≥
+  Compress, for Crouch with room (`crouch72`) and, apart, Crouch at the tuck (a push with no dip). Reported, not gated.
 - **Push and fade:** the applied push (`Jt / M` at tS 4.0, and per pump), the fade on the force frames, vW at each press
   (the Canyon's speeds), and the presses at full fade and at none.
 - **Legs and push apart:** L − hold (the legs' cost) and D − hold (the push alone), at the same times.
@@ -135,3 +143,22 @@ last frame counts, as the stability report's labels count it); a balance fall: t
 For the coordinator to put to Vicente: his address on 5193 with `&frontPump=on`, the Canyon, ridden in the three
 stances. The film's steps are in the hand-back (`src/dev/rideRecorder.ts` gained `&fpump=normal|crouch|compress`,
 dev only, which drives the bench's ride through the game's own controls path).
+
+## 9. Amended at the coordinator's review of `151d20b1` (before any row)
+
+- **Crouch with room** (`pump:crouch72` / `hold:crouch72`, crouch input 0.72): on P, off and on, seeds 1–3 and 4–5
+  behind the gate; on L, D and Pl as well. Reported with its input, its held depth (`hd`) and its share (0.748).
+- **The late window `Pl`:** the switch on only, `FP_AT=3`, `FP_N=4` (presses at 3.0, 3.5, 4.0, 4.5 s, the last pump
+  ends at 5.0 s), seeds 1–3, the P drives. Reported: the net at tS 5.0 and the fade at each press. Not gated.
+- **C4:** every pump ride still standing at its last press made 6 presses (4 on Pl) and started as many pumps, `ig` 0.
+  Any ignored press is listed with its time. Presses land on the frame nearest each time (the first at or after it, less
+  half a frame), so a 0.5 s cadence never meets a running pump through rounding.
+- **Per unit of share (hand-back):** the push alone (D − hold) and the legs' cost alone (L − hold), each over the share
+  applied, per stance, at tS 4.0 (tS 5.0 on Pl), with the normal stance's `heldDepth`, so a second share law (the push
+  by the room left to dip) can be estimated without a new bench. Nothing in the code for it.
+- **The route:** `WorkerSurfZone.test.ts` gains the press's way to the ride: the worker host keeps a press until an
+  advance carries it, once; the local host keeps it across an advance of no steps; a batch gives it to
+  `RideSession.step` on its first step only, as the pop-up.
+- **The order** (`jobs.txt`): the quick report with the switch off first, alone; then T1 alone, the machine's game
+  processes counted before and after; then the benches; then quick on, full off and full on, each alone.
+

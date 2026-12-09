@@ -23,7 +23,7 @@ import sys
 import time
 
 A = os.environ['R39O'].rstrip('/')
-SCRIPTS = 'pump:normal,hold:normal,pump:crouch,hold:crouch,pump:compress,hold:compress,twin'
+SCRIPTS = 'pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin'
 BASE = '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb'
 jobs_file = sys.argv[1]
 MINE = int(sys.argv[2]) if len(sys.argv) > 2 else 4

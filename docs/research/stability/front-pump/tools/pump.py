@@ -1,6 +1,6 @@
 """3.9o: the front pump's lines (REGISTRATION.md §4), read from the probe's raw rows. Read only.
 
-usage: R39O=<scratch> python3 -I pump.py [lines|ident|timing|all] [SEEDS=1,2,3]
+usage: R39O=<scratch> python3 -I pump.py [lines|late|ident|c4|timing|all] [SEEDS=1,2,3]
 
 The rows: `<scratch>/runs/<bench>/<variant>/big_s<seed>.jsonl` (`pump-probe.ts`). A ride is (seed, wave, script). A pair is
 `pump:X` and `hold:X` on the same seed and wave of one variant: identical up to the first press (C3), so every difference
@@ -18,7 +18,9 @@ WHAT = sys.argv[1] if len(sys.argv) > 1 else 'all'
 SEEDS = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else '1,2,3').split(',')]
 HOLD = 5.0
 STEP = 1 / 60
-STANCES = ['normal', 'crouch', 'compress']
+STANCES = ['normal', 'crouch', 'crouch72', 'compress']
+LATE_TIMES = [3.0, 4.0, 4.5, 5.0]
+LATE_PRESSES = [3.0 + 0.5 * k for k in range(4)]
 TIMES = [1.0, 2.0, 3.0, 4.0, 4.5, 5.0]
 PRESSES = [1.0 + 0.5 * k for k in range(6)]
 
@@ -130,17 +132,18 @@ def ident():
     print()
 
 
-def lines():
-    on = rides('P', 'on')
-    legs = rides('L', 'legs')
-    push = rides('D', 'push')
-    print(f'## Seeds {SEEDS}: the speed (V1, V2), the push, the fade and the Canyon speeds\n')
+def lines(bench='P', presses=PRESSES, times=TIMES, title='the speed (V1, V2), the push, the fade and the Canyon speeds', falls=True):
+    on = rides(bench, 'on')
+    legs = rides('L', 'legs') if bench == 'P' else {}
+    push = rides('D', 'push') if bench == 'P' else {}
+    end = presses[-1] + 0.5
+    print(f'## {bench}, seeds {SEEDS}: {title}\n')
     print('Net = pump − hold, paired on the same wave; legs = the pump with the push at 0 (`frontPumpPush=0`) − hold; push alone = '
           'the pump with no drop (`frontPumpDrop=0`) − hold. vW, m/s, through the water. Each cell: median [p25, p75] (n, share > 0).\n')
     print('| stance | t | net | legs only | push alone | hold vW |')
     print('|---|---|---|---|---|---|')
     for st in STANCES:
-        for t in TIMES:
+        for t in times:
             cells = []
             for arm in (on, legs, push):
                 d = []
@@ -151,7 +154,7 @@ def lines():
                 cells.append(f'{fmt(med(d))} [{fmt(q(d, .25), 2)}, {fmt(q(d, .75), 2)}] ({len(d)}, {sum(x > 0 for x in d)})' if d else 'n/a')
             hv = [at(r, t)['vW'] for (s, w, sc), r in on.items() if sc == f'hold:{st}' and at(r, t)]
             print(f'| {st} | {t} | {cells[0]} | {cells[1]} | {cells[2]} | {med(hv):.2f} ({len(hv)}) |')
-    print('\n**The push applied** (the probe\'s `Jt / M` at tS 4.0 on rides attached then: all pumps\' impulse over the pair\'s mass, m/s), '
+    print(f'\n**The push applied** (the probe\'s `Jt / M` at tS {end} on rides attached then: all pumps\' impulse over the pair\'s mass, m/s), '
           'per pump (`dv` at each pump\'s end), the fade over the force frames, and vW at each press (the Canyon\'s speeds):\n')
     print('| stance | pumps n | total Jt/M | per pump dv | fade on force frames | vW at the presses | presses with fade 1 / 0 |')
     print('|---|---|---|---|---|---|---|')
@@ -160,7 +163,7 @@ def lines():
         for (s, w, sc), r in on.items():
             if sc != f'pump:{st}':
                 continue
-            e = at(r, 4.0)
+            e = at(r, end)
             if e and 'fp' in e:
                 tot.append(e['fp']['Jt'] / e['fp']['M'])
                 npumps.append(e['fp']['n'])
@@ -174,7 +177,7 @@ def lines():
                 if prev is not None and prev['on'] == 1 and (fp['on'] == 0 or fp['n'] > prev['n']):
                     per.append(prev['dv'])
                 prev = fp
-            for p in PRESSES:
+            for p in presses:
                 f = at(r, p)
                 if f:
                     vws.append(f['vW'])
@@ -183,6 +186,8 @@ def lines():
                     none += fd <= 0
         print(f'| {st} | {med(npumps)} | {fmt(med(tot))} [{fmt(q(tot, .1), 2)}, {fmt(q(tot, .9), 2)}] ({len(tot)}) | {fmt(med(per))} ({len(per)}) '
               f'| {med(fades):.2f} [{q(fades, .1):.2f}, {q(fades, .9):.2f}] | {med(vws):.2f} [{q(vws, .1):.2f}, {q(vws, .9):.2f}] ({len(vws)}) | {full} / {none} |')
+    if not falls:
+        return
     print('\n## Falls and the lowest reserve (S1), each ride counted once\n')
     print('A fall: the ride separates within 5 s of its stand. Balance: the separation\'s cause `balance`. Lowest reserve: the least '
           '`res` from tS 1.0 to 5.0. CLAUDE.md\'s regressions, pump against hold on the same wave: a ride that lasted its hold now '
@@ -225,6 +230,30 @@ def lines():
     print()
 
 
+def c4(bench, variant, n):
+    """C4: every pump ride still standing at its last press made n presses and started n pumps, none ignored."""
+    rs = rides(bench, variant)
+    last = (PRESSES if n == 6 else LATE_PRESSES)[-1]
+    ok = short = 0
+    bad = []
+    for (s, w, sc), r in sorted(rs.items()):
+        if not sc.startswith('pump:'):
+            continue
+        if at(r, last) is None:
+            short += 1
+            continue
+        fp = [f['fp'] for f in r['f'] if f.get('fp')]
+        end = fp[-1]
+        ign = [f['tS'] for f, g in zip(r['f'][1:], r['f'][:-1]) if f.get('fp') and g.get('fp') and f['fp']['ig'] > g['fp']['ig']]
+        if end['pr'] == n and end['n'] == n and end['ig'] == 0:
+            ok += 1
+        else:
+            bad.append((s, w, sc, end['pr'], end['n'], end['ig'], ign))
+    print(f'- C4 {bench}/{variant}: {ok} rides with {n} presses and {n} pumps, 0 ignored; {short} fell before the last press; {len(bad)} otherwise')
+    for b in bad:
+        print(f'  - s{b[0]} w{b[1]} {b[2]}: presses {b[3]}, pumps {b[4]}, ignored {b[5]} at tS {b[6]}')
+
+
 def timing():
     print('## The step\'s cost (T1): `RideSession.step` wall time per standing frame, ms (one process, alone from this round)\n')
     groups = defaultdict(list)
@@ -250,7 +279,14 @@ def timing():
 
 if WHAT in ('ident', 'all'):
     ident()
+if WHAT in ('c4', 'all'):
+    print('## C4: the presses and pumps per ride\n')
+    for bench, variant, n in (('P', 'on', 6), ('L', 'legs', 6), ('D', 'push', 6), ('Pl', 'on', 4)):
+        c4(bench, variant, n)
+    print()
 if WHAT in ('lines', 'all'):
     lines()
+if WHAT in ('late', 'all'):
+    lines('Pl', LATE_PRESSES, LATE_TIMES, 'the late window (pumps from tS 3.0 to 5.0; reported, not gated)', falls=True)
 if WHAT in ('timing', 'all'):
     timing()

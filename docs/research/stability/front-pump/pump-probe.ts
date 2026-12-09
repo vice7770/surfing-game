@@ -2,9 +2,10 @@
 // `&frontPump=on` reaches the rider; (2) the front-pump drives `pump:<stance>` and `hold:<stance>` (stance normal, crouch or
 // compress): his way through the stand (Compress 1 from C_AT, the trim at +1 from the stand released once vW >= TRIM_SPEED),
 // then from SWITCH_AT (env, default 0.6 s) the stance under test held to the end on a straight line (normal: nothing held;
-// crouch: crouch 1; compress: Compress 1, as his way), the stick centred throughout; `pump:` also presses the front pump
-// (`RideInput.frontPump`) on the first frame at or after FP_AT + k × FP_EVERY s, k = 0 .. FP_N − 1 (env, defaults 1.0, 0.5,
-// 6: every 0.5 s for 3 s from 1.0 s after the stand); `hold:` never presses; (3) a read-only `fp` object in the `f` row, the
+// crouch: crouch 1, with his `deepen=on` the 0.45 m tuck; crouch72: crouch 0.72, the pumping crouch's 0.195 m with
+// `deepen=on`, `manualCrouchShare`; compress: Compress 1, as his way), the stick centred throughout; `pump:` also presses
+// the front pump (`RideInput.frontPump`) on the frame nearest FP_AT + k × FP_EVERY s (the first at or after it less half a
+// frame), k = 0 .. FP_N − 1 (env, defaults 1.0, 0.5, 6: every 0.5 s for 3 s from 1.0 s after the stand); `hold:` never presses; (3) a read-only `fp` object in the `f` row, the
 // pump's read-out (`AttachedRider.frontPumpProbe`), only on a rider with the switch, so a switch-off variant's rows are
 // 3.9l's, field for field; (4) with TIMING=on, `ms` in the `f` row: the wall time of that frame's `RideSession.step` (the
 // rider's and board's physics only, not the water's), ms (`performance.now`). Nothing else changed.
@@ -327,7 +328,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; fp?: 'pump' | 'hold'; test?: Stance }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; fp?: 'pump' | 'hold'; test?: Stance; testValue?: number }
 // 3.9o: the front-pump drives' times (s after the stand).
 const SWITCH_AT = Number(process.env.SWITCH_AT ?? 0.6);
 const FP_AT = Number(process.env.FP_AT ?? 1.0);
@@ -340,7 +341,7 @@ const pressed = new WeakMap<object, number>();
 function pumpPress(script: Script, standing: boolean, since: number, key: object): boolean {
   if (script.fp !== 'pump' || !standing || since < 0) return false;
   const k = pressed.get(key) ?? 0;
-  if (k >= FP_N || since < FP_AT + k * FP_EVERY - 1e-9) return false;
+  if (k >= FP_N || since < FP_AT + k * FP_EVERY - STEP / 2) return false;
   pressed.set(key, k + 1);
   return true;
 }
@@ -355,8 +356,11 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'twin') return { name, stance: 'none', steer: 0, trim: 'none', twin: true };
   if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
   // 3.9o: his way through the stand, then the stance under test on a straight line, with or without the front pump.
-  const fpm = /^(pump|hold):(normal|crouch|compress)$/.exec(name);
-  if (fpm) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, fp: fpm[1] as 'pump' | 'hold', test: fpm[2] === 'normal' ? 'none' : fpm[2] as Stance };
+  const fpm = /^(pump|hold):(normal|crouch|crouch72|compress)$/.exec(name);
+  if (fpm) {
+    const test: Stance = fpm[2] === 'normal' ? 'none' : fpm[2] === 'crouch72' ? 'crouch' : fpm[2] as Stance;
+    return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, fp: fpm[1] as 'pump' | 'hold', test, testValue: fpm[2] === 'crouch72' ? 0.72 : 1 };
+  }
   if (name === 'hisway:left' || name === 'hisway:right') return { name, stance: 'compress', steer: name.endsWith('left') ? 1 : -1, trim: 'release', twin: false };
   // 3.8o: his way reversed, left first (`hisway:rev`) or right first (`hisway:revR`).
   if (name === 'hisway:rev' || name === 'hisway:revR') return { name, stance: 'compress', steer: name.endsWith('revR') ? -1 : 1, trim: 'release', twin: false, pattern: 'rev' };
@@ -381,8 +385,9 @@ function stanceInput(script: Script, standing: boolean, since: number, held = st
   const out: Record<string, number> = {};
   // 3.9o: the front-pump drives: his way's Compress from C_AT, then the stance under test from SWITCH_AT; no steer.
   if (script.fp) {
-    const stance = held && since >= SWITCH_AT ? script.test! : held && since >= C_AT ? 'compress' : 'none';
-    if (stance !== 'none') out[stance] = 1;
+    const late = held && since >= SWITCH_AT;
+    const stance = late ? script.test! : held && since >= C_AT ? 'compress' : 'none';
+    if (stance !== 'none') out[stance] = late ? script.testValue ?? 1 : 1;
     return out;
   }
   const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
@@ -475,7 +480,7 @@ function frameRow(session: RideSession, water: SurfWater, input: Record<string, 
   // 3.9o: the front pump's read-out, only on a rider with the switch.
   if (rd.fpOn) {
     const p = rd.frontPumpProbe;
-    out.fp = { n: p.n, pr: p.pr, ig: p.ig, on: p.on, ck: r(p.ck, 4), sh: r(p.sh, 4), st: p.st, dp: r(p.dp, 4), fd: r(p.fd, 4), f: r(p.f, 3), J: r(p.J, 4), Jt: r(p.Jt, 4), dv: r(p.dv, 5), M: r(p.M, 3), lr: r(rd.leg.rest, 4), le: r(rd.leg.extension, 4) };
+    out.fp = { n: p.n, pr: p.pr, ig: p.ig, on: p.on, ck: r(p.ck, 4), sh: r(p.sh, 4), st: p.st, dp: r(p.dp, 4), fd: r(p.fd, 4), f: r(p.f, 3), J: r(p.J, 4), Jt: r(p.Jt, 4), dv: r(p.dv, 5), M: r(p.M, 3), lr: r(rd.leg.rest, 4), le: r(rd.leg.extension, 4), hd: r(rd.heldDepth, 4) };
   }
   infeasible.set(session.rider, 0);
   return out;

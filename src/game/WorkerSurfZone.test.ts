@@ -508,3 +508,51 @@ describe('WorkerSurfZone', () => {
     await expect(host.ready).rejects.toThrow('boom');
   });
 });
+
+describe('step 3.9o: the front pump\'s press on its way to the ride', () => {
+  const idle = { paddle: false, popUp: false, steer: 0, retry: false };
+
+  it('the worker host keeps a press until an advance carries it, once', async () => {
+    const port = new ControlledPort();
+    const host = new WorkerSurfZone(config, port, { rider: true }, { maxBatchSteps: 2 });
+    port.deliverReady();
+    await host.ready;
+    const advances = () => port.requests.filter((request) => request.type === 'advance');
+    host.advance(1, idle);
+    host.advance(1, { ...idle, frontPump: true });
+    // A newer held input without the press keeps it waiting.
+    host.advance(0, { ...idle, steer: 0.4 });
+    expect(advances()[0].input?.frontPump).toBeUndefined();
+    port.completeAdvance();
+    expect(advances()[1].input).toMatchObject({ steer: 0.4, frontPump: true });
+    port.completeAdvance();
+    host.advance(1, idle);
+    expect(advances()[2].input?.frontPump).toBeUndefined();
+    port.completeAdvance();
+    host.dispose();
+  });
+
+  it('the local host keeps a press across an advance of no steps', async () => {
+    const host = new LocalSurfZone(config, { rider: true });
+    await host.ready;
+    const runs = vi.spyOn(host.runner, 'advance');
+    host.advance(0, { ...idle, frontPump: true });
+    host.advance(1, idle);
+    host.advance(1, idle);
+    expect(runs.mock.calls[0][1]).toMatchObject({ frontPump: true });
+    expect(runs.mock.calls[1][1]?.frontPump).toBeUndefined();
+  });
+
+  it('a batch carries the press to the ride on its first step only, as the pop-up', async () => {
+    const replies: SurfZoneReply[] = [];
+    const core = new SurfZoneWorkerCore((reply) => replies.push(reply));
+    await core.handle({ type: 'start', config, options: { rider: true } });
+    const ready = replies[0];
+    if (ready.type !== 'ready') throw new Error('expected ready');
+    const runner = (core as unknown as { runner: SurfZoneRunner }).runner;
+    const steps = vi.spyOn(runner.session!, 'step');
+    const { status: _status, ...buffers } = ready.snapshot;
+    await core.handle({ type: 'advance', steps: 3, buffers, input: { ...idle, frontPump: true } });
+    expect(steps.mock.calls.map(([, , request]) => request.frontPump)).toEqual([true, false, false]);
+  });
+});
