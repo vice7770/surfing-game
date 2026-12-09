@@ -72,6 +72,11 @@ design. [M]
    - **The fix:** a gap keeps the later of the two ignore ends. A would then settle at about 6.0 s: the 3 s ignore,
      then 1 s to read, then 2 s behind. The runs fit the shorter route exactly: the gap at −5.0, plus 1 s to settle,
      1 s to read and 2 s behind, gives the step at −1.0. [I; M: the timings]
+   - **Fixed at `99bbce59`** *(the G7 builder, about 22:00 UTC):* `SeaGuard.restart` now keeps the later of the
+     running ignore's end and its own, for every caller. A new sea passes 3 s, a gap and `setPlayer` pass 1 s, and a
+     level change passes 0, which never runs inside an ignore. A new unit test runs a new sea, a gap 0.4 s later and
+     a sea at 0.37 of real time. It takes its first step 6.0 s after the sea, against 4.7 s without the fix. [M: the
+     test, run with and without the fix]
 2. **The 2 s reading runs close to the line.** [M; I: the reason]
    - The telemetry row at the end of both Ultra rides read "sea 0.97×", while the sea over the 60 s was 1.000–1.001.
    - The A rides, held at 60 fps, ended at 0.98× and 0.96×.
