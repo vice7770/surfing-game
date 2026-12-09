@@ -1,0 +1,1 @@
+go: X2 fails S2 on rb1 seeds 1-3 (17 lasting rides lost against A0, step reversal; out/lines-rb1.out), registration §3 part B (04:00 UTC)

@@ -1,0 +1,1 @@
+skip: K0 identical (big_s1 13511 of 13511 rows, hold_report.py verify, 03:07 UTC); W1b's vb report stands as A0's

@@ -1,0 +1,1 @@
+skip: A2 fails S1 (a) on b1 (19 balance falls against 18; 17 against 15 at >=3.5 m/s), S2 (b1 1 lost, rb1 2 lost), S4 (7 sooner on b1), V1 (b1 Compress steer vW -0.12..-0.16) (04:00 UTC)

@@ -1,0 +1,7 @@
+<s>/runs/b1/A0 against <s>/runs/k3/b1/A0 (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 69435 rows, 69435 equal, 0 differ, 0 missing in the reference
+ lines 73230 73230 differ 2 [['spinUp'], ['seconds']]
+<s>/runs/b1/A1 against <s>/runs/k3/b1/A1 (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 69435 rows, 69435 equal, 0 differ, 0 missing in the reference
+ lines 73230 73230 differ 2 [['spinUp'], ['seconds']]
+<s>/runs/b1/A2 against <s>/runs/k3/b1/A2 (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 69120 rows, 69120 equal, 0 differ, 0 missing in the reference
+ lines 72915 72915 differ 2 [['spinUp'], ['seconds']]
+<s>/runs/b1/A0 against <s>/runs/k1merged/b1/A0 (seeds [1], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 69435 rows, 69435 equal, 0 differ, 0 missing in the reference

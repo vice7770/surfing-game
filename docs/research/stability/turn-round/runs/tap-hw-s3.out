@@ -1,0 +1,18 @@
+runs/tap/hw-A0_big_s3.tap.jsonl: V 3 (hw/A0, hw/A1, hw/A2), S 6; checks: 90 stands at the probe's standSea, 1279 frames with the tap's speed = vG
+| variant | drive | tS | n | share of the local height p50 | nearest break p50 (m) | no break within 80 m | in the white |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| hw/A0 | his way | 1 | 30 | 0.44 | 0.0 | 15 | 10 |
+| hw/A0 | his way | 2 | 26 | 0.22 | 0.0 | 10 | 0 |
+| hw/A0 | his way | 3 | 16 | 0.15 | 0.0 | 8 | 0 |
+| hw/A0 | his way | 4 | 16 | 0.21 | 0.0 | 9 | 0 |
+| hw/A0 | his way | 5 | 16 | 0.08 | 0.5 | 4 | 0 |
+| hw/A1 | his way | 1 | 30 | 0.44 | 0.0 | 15 | 10 |
+| hw/A1 | his way | 2 | 26 | 0.22 | 0.0 | 10 | 0 |
+| hw/A1 | his way | 3 | 16 | 0.06 | 0.0 | 7 | 0 |
+| hw/A1 | his way | 4 | 16 | 0.21 | 0.0 | 8 | 0 |
+| hw/A1 | his way | 5 | 16 | 0.08 | 1.0 | 3 | 0 |
+| hw/A2 | his way | 1 | 30 | 0.44 | 0.0 | 15 | 10 |
+| hw/A2 | his way | 2 | 24 | 0.23 | 0.0 | 10 | 0 |
+| hw/A2 | his way | 3 | 14 | 0.06 | 0.0 | 6 | 0 |
+| hw/A2 | his way | 4 | 14 | 0.28 | 0.0 | 7 | 0 |
+| hw/A2 | his way | 5 | 14 | 0.17 | 0.5 | 2 | 0 |

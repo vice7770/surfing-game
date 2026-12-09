@@ -1,0 +1,1 @@
+skip: X2 fails S2 on rb1 (17 lasting rides lost against A0, step reversal), 17 sooner balance falls, 17 reserve drops, G3 slower in compress/crouch/none (04:00 UTC)

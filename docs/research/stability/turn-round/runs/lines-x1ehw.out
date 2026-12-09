@@ -1,0 +1,24 @@
+== runs/x1ehw (big, seeds [1, 2, 3], REL 2.0); base X0; arms X1
+
+-- X1 against X0: matched 57 of 57 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) X0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (all) X1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) X0: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S1 bench check (matched) X1: 0 Compress turns, balance falls 0 / >=3.5 0 / >=4.0 0
+   S2: lasting rides lost 0
+   lasting rides gained 1: big:s3:w6:hisway:right (balance 2.48)
+   CLAUDE.md: balance falls 0.25 s or more sooner 6
+     big:s1:w9:hisway:left: 3.88 -> 2.93
+     big:s1:w9:hisway:right: 2.63 -> 2.28
+     big:s2:w12:hisway:left: 6.70 -> 3.63
+     big:s2:w12:hisway:right: 6.63 -> 4.82
+     big:s2:w16:hisway:left: 4.33 -> 3.70
+     big:s2:w16:hisway:right: 4.30 -> 3.47
+   lowest reserve down by more than 0.10: 0
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s1:w9:hisway:left +9.24, big:s1:w9:hisway:right +11.60, big:s2:w12:hisway:left +6.81, big:s2:w12:hisway:right +4.96, big:s2:w16:hisway:left +3.91, big:s2:w16:hisway:right +5.17
+   G1 / G2 (paired, toward the steer, deg):
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     hisway: tS 3: +0.00 / +0.00 (n 16) [+9.49]; tS 4: +0.00 / +0.00 (n 16) [+8.12]; tS 5: +0.00 / +0.00 (n 15) [+5.93]
+     hisway:left: tS 3: -0.18 / -0.18 (n 10) [+8.87]; tS 4: -0.05 / -0.05 (n 7) [+7.13]; tS 5: -0.03 / -0.04 (n 7) [+5.36]
+     hisway:right: tS 3: -0.20 / -0.20 (n 9) [+8.61]; tS 4: -0.05 / -0.05 (n 8) [+7.16]; tS 5: -0.00 / -0.02 (n 6) [+5.69]
+   V1: MISSED: hisway:left vW tS 3 -0.18, hisway:left vG tS 3 -0.18, hisway:left vW tS 4 -0.05, hisway:left vG tS 4 -0.05, hisway:left vW tS 5 -0.03, hisway:left vG tS 5 -0.04, hisway:right vW tS 3 -0.20, hisway:right vG tS 3 -0.20, hisway:right vW tS 4 -0.05, hisway:right vG tS 4 -0.05, hisway:right vW tS 5 -0.00, hisway:right vG tS 5 -0.02

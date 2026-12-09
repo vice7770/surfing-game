@@ -1,0 +1,2 @@
+runs/hw/A1 against runs/hw/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts ['hisway', 'hisway:left', 'hisway:right', 'twin'], stances all): 80330 rows, 80330 equal, 0 differ, 0 missing in the reference
+runs/b1/A1 against runs/b1/A0 (seeds [1, 2, 3], kinds ('f', 'o', 'w', 'b', 'r'), before inf, scripts all, stances all): 250157 rows, 250157 equal, 0 differ, 0 missing in the reference

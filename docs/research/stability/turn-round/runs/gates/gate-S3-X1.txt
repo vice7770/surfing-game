@@ -1,0 +1,1 @@
+skip: X1 fails S1 (a) on e1 (19 balance falls against X0's 17; 18 against 17 at >=3.5 m/s), S2 (3 lasting rides lost: s1 w6 compress:left, s2 w12 compress:left and right; 1 gained) and S4 (5 new or sooner Compress balance falls at 4.4-11.6 m/s); G1 +1.4 deg, not faster; V1 missed (out/lines-x1e1.out) (05:49 UTC)

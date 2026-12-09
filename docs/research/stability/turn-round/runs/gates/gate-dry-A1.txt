@@ -1,0 +1,1 @@
+skip: the report's scripts have no reversal (its hisway is steer 0, stability-ride.ts:75; the rest are single steers and the twin), and A1 equals A0 on every such ride: b1 250157 of 250157 rows, hw's hisway/hisway:left/hisway:right/twin 80330 of 80330 (same.py, rv read-out aside; out/a1-noreversal-same.out). A1's report equals A0's by construction (05:40 UTC)

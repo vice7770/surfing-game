@@ -1,0 +1,41 @@
+== runs/ease1 (big, seeds [1, 2, 3], REL 2.0); base A0; arms X0
+
+-- X0 against A0: matched 228 of 228 rides standing in both; stand moved 0; stood in one only 0
+   S1 bench check (all) A0: 38 Compress turns, balance falls 18 / >=3.5 15 / >=4.0 15
+   S1 bench check (all) X0: 38 Compress turns, balance falls 17 / >=3.5 17 / >=4.0 14
+   S1 bench check (matched) A0: 38 Compress turns, balance falls 18 / >=3.5 15 / >=4.0 15
+   S1 bench check (matched) X0: 38 Compress turns, balance falls 17 / >=3.5 17 / >=4.0 14
+   S2: lasting rides lost 2
+     big:s1:w6:snap:left: balance 4.50
+     big:s3:w6:compress:right: balance 2.48
+   lasting rides gained 5: big:s2:w12:compress:left (balance 3.33), big:s2:w12:compress:right (balance 4.17), big:s2:w5:none:left (wave 4.98), big:s2:w6:snap:left (balance 4.73), big:s2:w6:snap:right (balance 4.80)
+   CLAUDE.md: balance falls 0.25 s or more sooner 3
+     big:s1:w11:snap:left: 4.27 -> 3.98
+     big:s2:w15:snap:left: 3.60 -> 3.02
+     big:s3:w6:snap:left: 3.02 -> 2.67
+   lowest reserve down by more than 0.10: 4
+     big:s1:w6:compress:left: 0.285 -> 0.169
+     big:s1:w9:snap:left: 0.135 -> 0.000
+     big:s2:w12:snap:right: 0.191 -> 0.000
+     big:s3:w3:none:right: 0.148 -> 0.001
+   S4 listing (new or sooner Compress balance falls, vW 0.25 s before): big:s3:w6:compress:right +7.88
+   G1 / G2 (paired, toward the steer, deg):
+     none: H(2.5) -3.29 (n 19, up 0, down 19); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.41 (n 30, up 30, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.61 (n 30, up 30, down 0); H(REL+0.5) -3.29 (n 19, up 0, down 19); run-on -3.66 (n 19, up 0, down 19)
+       peak yaw toward (reported): A0 +66 / X0 +69 deg/s; base H(2.5) median +35.1, X0 +32.0
+     compress: H(2.5) -3.76 (n 21, up 0, down 21); H(1.5) +0.00 (n 34, up 0, down 0); H(2.0) +0.41 (n 30, up 30, down 0); C(1.5) +0.00 (n 34, up 0, down 0); C(2.0) +0.66 (n 30, up 30, down 0); H(REL+0.5) -3.76 (n 21, up 0, down 21); run-on -4.18 (n 21, up 0, down 21)
+       peak yaw toward (reported): A0 +33 / X0 +35 deg/s; base H(2.5) median +25.1, X0 +29.2
+     crouch: H(2.5) -3.30 (n 21, up 1, down 20); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.36 (n 32, up 32, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.58 (n 32, up 32, down 0); H(REL+0.5) -3.30 (n 21, up 1, down 20); run-on -3.62 (n 21, up 1, down 20)
+       peak yaw toward (reported): A0 +36 / X0 +39 deg/s; base H(2.5) median +23.4, X0 +20.7
+     snap: H(2.5) -6.17 (n 18, up 1, down 17); H(1.5) +0.00 (n 36, up 0, down 0); H(2.0) +0.40 (n 30, up 30, down 0); C(1.5) +0.00 (n 36, up 0, down 0); C(2.0) +0.67 (n 30, up 30, down 0); H(REL+0.5) -6.17 (n 18, up 1, down 17); run-on -6.59 (n 18, up 1, down 17)
+       peak yaw toward (reported): A0 +55 / X0 +60 deg/s; base H(2.5) median +31.7, X0 +26.5
+   G1: Compress median -3.76 (MISSED); faster (>= +3, 2/3 up): no; stances below 0: none, compress, crouch, snap
+   V1 (paired arm - base on matched rides standing in both; vW / vG, m/s; base medians in brackets):
+     compress steer: tS 3: +0.03 / +0.02 (n 18) [+8.42]; tS 4: +0.04 / +0.00 (n 17) [+7.02]; tS 5: +0.03 / -0.03 (n 13) [+5.71]
+     compress straight: tS 3: +0.00 / +0.00 (n 16) [+9.49]; tS 4: +0.00 / +0.00 (n 16) [+8.12]; tS 5: +0.00 / +0.00 (n 15) [+5.93]
+     crouch steer: tS 3: +0.03 / -0.00 (n 19) [+8.61]; tS 4: +0.08 / +0.05 (n 17) [+7.30]; tS 5: +0.08 / +0.00 (n 16) [+5.57]
+     crouch straight: tS 3: +0.00 / +0.00 (n 16) [+9.56]; tS 4: +0.00 / +0.00 (n 16) [+7.89]; tS 5: +0.00 / +0.00 (n 15) [+6.06]
+     none steer: tS 3: +0.12 / +0.07 (n 18) [+8.05]; tS 4: +0.04 / -0.06 (n 17) [+6.91]; tS 5: +0.00 / -0.05 (n 14) [+6.10]
+     none straight: tS 3: +0.00 / +0.00 (n 16) [+9.35]; tS 4: +0.00 / +0.00 (n 16) [+8.03]; tS 5: +0.00 / +0.00 (n 15) [+5.63]
+     snap steer: tS 3: -0.37 / -0.38 (n 13) [+8.20]; tS 4: +0.06 / -0.07 (n 7) [+6.16]; tS 5: -0.38 / -0.29 (n 1) [+3.20]
+     snap straight: tS 3: +0.00 / +0.00 (n 16) [+9.45]; tS 4: +0.00 / +0.00 (n 16) [+7.74]; tS 5: +0.00 / +0.00 (n 15) [+4.66]
+   V1: MISSED: compress steer vG tS 5 -0.03, crouch steer vG tS 3 -0.00, none steer vG tS 4 -0.06, none steer vG tS 5 -0.05, snap steer vW tS 3 -0.37, snap steer vG tS 3 -0.38, snap steer vG tS 4 -0.07, snap steer vW tS 5 -0.38, snap steer vG tS 5 -0.29

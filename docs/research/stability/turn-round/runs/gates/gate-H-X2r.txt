@@ -1,0 +1,1 @@
+skip: X2r fails S2 on rb1 (18 lasting rides lost against A0, step reversal), 18 sooner balance falls, 19 reserve drops; G3 Compress -0.25 s but crouch and none slower (04:00 UTC)
