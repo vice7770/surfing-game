@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 11:25 UTC (wave track): W2c, the catch on the right water from a start further in. No start
+  reaches K0's line. On the right water a stand needs about 19–20° under the board.**
+  - **Where:** `claude/wave-hold` 05348f3d, `docs/research/canyon-bar-break/catch-face/README.md`.
+  - **The run:** the surfer track's K0 harness, unchanged (the speed probe from `claude/one-physics` a22cc894), on Big
+    b1, seeds 1–3, `none:straight`, the right water (`&flowW=kinematic`). Only `barBreak` and `?startOut` changed. The
+    wave track ran it from 10:07 to 11:20 UTC, 3 processes at a time. Probe 1 (kennedy at today's start) was the surfer
+    track's run.
+  - **Kennedy:** stands 3 of 43, 5, 7 and 8 of 39 at 0, −4, −8 and −12 m, then 8 of 39 at −16 m. The face under the
+    board's middle (window medians) is 11.3°, 13.8°, 16.5°, 19.0° and 17.5°.
+  - **vb at −12 m:** 5 of 39 against K0's 3 of 42. The face is 13.7° against 12.6°, and the stands are slow, 9.6–13.1 km/h.
+  - **The face that stands** [M]: over the right water's 99 windows, 36 of 39 stands had a steepest face of 19° or more,
+    and 51 of 60 misses stayed below 19°. Today's water stands from 12.7°. The surfer track confirmed this on its rows.
+  - **Windows:** the share of waves that open a take-off window (the board at 0.8 of the crest's speed) rises less:
+    from 23 % to 36–41 % on kennedy, against 62 % on today's water.
+  - **His 10-11 rule:** 1 window in 14–17 opens on breaking water at −12 m on both rules, and 2 in 16 at −16 m.
+  - **What is left for the right water:** the hull's lift as he catches (untraced), the board and the body (Q3, Q4), or a
+    wave steeper where he catches. The wave is his call.
 - **Status, 2026-12-09, about 09:48 UTC (wave track): the face where he catches. No wave round has it, and the
   wave's shape is Vicente's call.**
   - **The surfer track's question:** K0 measured the face under the board at the catch as 17.3° (median) on `vb`, the
