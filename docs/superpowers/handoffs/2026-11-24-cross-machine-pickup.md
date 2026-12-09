@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 20:50 UTC (wave track): G7, the sea-first guard, dispatched on his "Yes, brief it".**
+  - **His word:** "Yes, brief it", on my question "Should a builder add a guard that keeps the waves at real time?",
+    after the 120 Hz finding (`claude/water-look` `f1bdbd5b`).
+  - **The brief:** `claude/sea-guard` `16438998`, `docs/research/sea-guard/BRIEF.md`, from `claude/water-look`
+    `f1bdbd5b`.
+  - **The guard,** behind `?seaGuard=on`, off by default and pinned off online:
+    - it works on drawing only, and rule 1 must stay equal;
+    - when the sea runs below 0.97 of real time for 2 s, it drops a screen cap to 60, then steps the render scale
+      down by 0.85× to half the player's own;
+    - it steps back up after 10 s at 0.995 or more, with a 60 s hold if the sea falls behind again;
+    - a telemetry line shows its level.
+  - **The builder:** opus, high effort. It builds and tests first, then stops at a gate before any browser run.
+  - **The benches** need a quiet window from the surfer track. They are run on the Canyon (B, Big, `vb`): the 120 Hz
+    all-seven case, Ultra 60 and High 60, guard off and on.
 - **Status, 2026-12-09, about 20:45 UTC (wave track): why the sea slows at 120 Hz. Answered on his "Yes, look into
   it".**
   - **Record:** `claude/water-look` `f1bdbd5b`, `docs/research/water-look-g6/README.md`, "Why the sea slows at 120 Hz".
