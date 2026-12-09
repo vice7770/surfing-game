@@ -11,7 +11,7 @@ import { LIP_GLOW_PATH, SweptBarrelMesh } from '../barrel/SweptBarrelMesh';
 import { FACE_STREAK_FACING, FACE_STREAK_STRETCH } from './faceStreaks';
 import {
   LOOK_SWITCH_NAMES, applyLookSwitches, faceStreaksSwitch, lookSwitchKey, lookSwitchState, lookSwitches, onLookSwitchChange,
-  setLookSwitch, tubeShadeSwitch, waterGlowSwitch,
+  bedDetailSwitch, setLookSwitch, tubeShadeSwitch, waterGlowSwitch,
 } from './lookSwitches';
 import { GLOW_PATH } from './waterGlow';
 import { TUBE_SHADE, clearTubeShade, openingView, tubeShadeUniforms, updateTubeShade } from './tubeShade';
@@ -36,25 +36,27 @@ describe("round G1's look switches", () => {
     vi.unstubAllGlobals();
   });
 
-  it('reads `?waterGlow=on`, `?faceStreaks=on` and `?tubeShade=on`, and nothing else', () => {
+  it('reads `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on` and `?bedDetail=on`, and nothing else', () => {
     expect(waterGlowSwitch('?waterGlow=on')).toEqual({ waterGlow: 'on' });
     expect(faceStreaksSwitch('?faceStreaks= ON ')).toEqual({ faceStreaks: 'on' });
     expect(tubeShadeSwitch('?tubeShade=on')).toEqual({ tubeShade: 'on' });
-    for (const search of ['', '?waterGlow', '?waterGlow=1', '?waterglow=on', '?faceStreaks=off', '?tubeShade=yes']) expect(lookSwitches(search), search).toEqual({});
-    expect(lookSwitches('?waterGlow=on&faceStreaks=on&tubeShade=on')).toEqual({ waterGlow: 'on', faceStreaks: 'on', tubeShade: 'on' });
+    expect(bedDetailSwitch('?bedDetail=on')).toEqual({ bedDetail: 'on' });
+    for (const search of ['', '?waterGlow', '?waterGlow=1', '?waterglow=on', '?faceStreaks=off', '?tubeShade=yes', '?bedDetail', '?bedDetail=true']) expect(lookSwitches(search), search).toEqual({});
+    expect(lookSwitches('?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on')).toEqual({ waterGlow: 'on', faceStreaks: 'on', tubeShade: 'on', bedDetail: 'on' });
   });
 
   it('reach the sea\'s config at any spot, and a room pins them absent', () => {
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const canyon = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('waterGlow');
-    vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on' });
+    expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('bedDetail');
+    vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on' });
     const config = surfZoneConfigFor(canyon, 5, false);
-    expect([config.waterGlow, config.faceStreaks, config.tubeShade]).toEqual(['on', 'on', 'on']);
-    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined });
+    expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail]).toEqual(['on', 'on', 'on', 'on']);
+    const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined });
     applyLookSwitches(room);
-    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false });
-    // The online room's overrides pin all three.
+    expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false });
+    // The online room's overrides pin them all.
     const main = readFileSync('src/main.ts', 'utf8');
     for (const name of LOOK_SWITCH_NAMES) expect(main).toContain(`${name}: undefined`);
   });
@@ -104,6 +106,10 @@ describe("round G1's look switches", () => {
             expect(on[0].fragment).toContain('?waterGlow=on (round G2)');
             expect(on[0].fragment).toContain('float glowMarch( vec3 origin, vec3 dir, out vec3 exitPoint )');
             expect(on[0].fragment).not.toContain('vec2 glowAway');
+            // Round G3: it replaces the face's crest light (its level march toward the sun), which stays when off.
+            expect(before[0].fragment).toContain('waterCrestThickness( vWaterWorld, vec3( waterToSun.x, 0.0, waterToSun.y ), waterCrestRise )');
+            expect(on[0].fragment).not.toContain('waterCrestThickness( vWaterWorld,');
+            expect(on[0].fragment).not.toContain('float waterBehind');
             if (source === roller) expect(on[0].fragment).toContain('float glowEnter = waterLookGains.x * ( 1.0 - max( vWaterFoam, waterRollerCover ) )');
             // The curl's foam is its own.
             expect(on[1].fragment).toContain('vSweptSheetWeight * ( 1.0 - curlFoam ) * ( 1.0 - waterFresnel( waterViewCos ) ) * ( clamp( vSweptSheetBack, 0.0, 1.0 ) )');
@@ -119,6 +125,12 @@ describe("round G1's look switches", () => {
               expect(on[k].fragment).toContain(`const float FACE_STREAK_FACING = ${FACE_STREAK_FACING.toFixed(3)};`);
               expect(on[k].fragment).toContain('smoothstep( 0.0, FACE_STREAK_VIEW,');
             }
+          }
+          if (name === 'bedDetail') {
+            // Round G3: the tank's water alone, its bed's light times the detail.
+            expect(changed).toEqual([true, false, false, false, false]);
+            expect(on[0].fragment).toContain('causticLightAt( waterBedXZ ) * waterBedDetailLight );');
+            expect(on[0].fragment).toContain('?bedDetail=on (round G3)');
           }
           if (name === 'tubeShade') {
             expect(changed).toEqual([true, false, true, false, false]);

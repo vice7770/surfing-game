@@ -52,6 +52,7 @@ import { withNormalGuard } from './water/tubeLook';
 import { richBodyGain } from './water/waterLight';
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
 import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGlow';
+import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -451,6 +452,11 @@ export class WaterSurface {
         if (albedo) shader.fragmentShader = withFoamAlbedo(shader.fragmentShader, bubbles);
         // The rock floor in its own albedo (the 2026-10-22 playtest), only where the bed has one.
         if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
+        // `?bedDetail=on` (round G3): the bed's ripples or broken rock, after the rock floor, whose cover it reads.
+        if (lookSwitchState.bedDetail) {
+          Object.assign(shader.uniforms, bedDetailUniforms);
+          shader.fragmentShader = withBedDetail(shader.fragmentShader, this.rockBedEnabled);
+        }
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
@@ -891,6 +897,8 @@ export class WaterSurface {
     applyOptics(this.uniforms, optics);
     // `?waterGlow=on` (round G2): the face glow's own K and particle scattering; read by no program with it off.
     applyGlowOptics(optics);
+    // `?bedDetail=on` (round G3): the spot's bed, ripples or broken texture.
+    applyBedDetail(optics);
   }
 
   /** `direction` points toward the sun; `radiance` is the sun light's colour × intensity. */

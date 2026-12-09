@@ -13,6 +13,7 @@
  * each labelled with its switches, the sea's time and the solver's tier.
  */
 import { PerspectiveCamera, Vector3 } from 'three';
+import type { SpotName } from '../wave/Bathymetry';
 import type { PhysicalMode, PhysicalSettings } from '../game/PhysicalMode';
 import { physicalSettingsFor, type PoolWavesChoice, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { LOOK_SWITCH_NAMES, lookSwitchState, lookTuneUniforms, setLookSwitch, type LookSwitchName } from '../scene/water/lookSwitches';
@@ -29,6 +30,7 @@ interface StillHooks {
   resize(width: number, height: number): void;
   setWaterLook(look: WaterLook): void;
   setSun(sun: { sunHeight: number; sunDirection: number }): Promise<void>;
+  water: { materialUniforms: Record<string, { value: unknown }> };
   mode: PhysicalMode;
   canvas: HTMLCanvasElement;
 }
@@ -87,10 +89,10 @@ export function installLookStills(hooks: StillHooks): void {
 
   const api = {
     /**
-     * The spot's own swell of `size` (the pool's Waves choice with `waves`) at `time` (midday unless named: round G2's
+     * The spot's own swell of `size` (the pool's Waves choice with `waves`; any spot since round G3's bed stills) at `time` (midday unless named: round G2's
      * glow stills take the low sunset sun), the URL's switches applied; the Rich look.
      */
-    async start(options: { spot: 'canyon' | 'pool'; size: SwellSize; waves?: PoolWavesChoice; time?: TimeOfDay }): Promise<string> {
+    async start(options: { spot: SpotName; size: SwellSize; waves?: PoolWavesChoice; time?: TimeOfDay }): Promise<string> {
       const compute = COMPUTE === 'cpu' ? 'cpu' : 'auto';
       const settings = physicalSettingsFor(options.spot, {
         swell: options.size, tide: 'mid', wind: 'calm', time: options.time ?? 'midday', ...(options.waves ? { waves: options.waves } : {}),
@@ -118,13 +120,22 @@ export function installLookStills(hooks: StillHooks): void {
     time: () => ({ simulated, seaTime: seaTime(), tier: tier() }),
     /**
      * Any sun (round G2's glow stills: the slider's height 0–1 over 0–60°, its azimuth in degrees, 0 toward −z, seaward at
-     * the Canyon), its photographed sky turned to it; the sun's direction the water reads, after.
+     * the Canyon), its photographed sky turned to it; the sun's direction the water reads, after. The photos' suns stand
+     * at 2°, 6° and 48° only: with `elevation` (degrees, round G3's crest-light stills), the water's own sun (its body,
+     * crest light and glow, the tank's and the far ocean's) is raised or lowered to it at the same azimuth, while the sky,
+     * its reflection and the sun's specular stay the photo's.
      */
-    async sun(sunHeight: number, sunDirection: number): Promise<Triple> {
+    async sun(sunHeight: number, sunDirection: number, elevation?: number): Promise<Triple> {
       await hooks.setSun({ sunHeight, sunDirection });
       hooks.mode.update(0);
-      const direction = (hooks.mode.farField as unknown as { uniforms: Record<string, { value: { toArray(): number[] } }> }).uniforms.waterSunDirection.value.toArray();
-      return direction.map((v) => +v.toFixed(3)) as Triple;
+      const far = (hooks.mode.farField as unknown as { uniforms: Record<string, { value: Vector3 }> }).uniforms.waterSunDirection.value;
+      if (elevation !== undefined) {
+        const e = (elevation * Math.PI) / 180;
+        const flat = Math.hypot(far.x, far.z) || 1;
+        const direction = new Vector3((far.x / flat) * Math.cos(e), Math.sin(e), (far.z / flat) * Math.cos(e));
+        for (const target of [far, hooks.water.materialUniforms.waterSunDirection.value as Vector3]) target.copy(direction);
+      }
+      return far.toArray().map((v) => +v.toFixed(3)) as Triple;
     },
     /** The thrown sheet's points near the focus, as a centre (the pool's Thrown lip), and the focus. */
     lip(): { focus: Triple; sheet?: Triple; points: number } {
