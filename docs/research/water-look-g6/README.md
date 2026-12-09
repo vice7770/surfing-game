@@ -251,6 +251,15 @@ written. Tags: [M] checked by the coordinator, [I] the coordinator's reading.*
   the body draw under the drawn surface. The opaque water hid this until now. It was passed to the surfer track's
   ocean round as an observation: whether the board rides below the drawn surface, or the drawn surface differs from
   the physics one. Not measured.
+  - **Answered, about 18:41 UTC:** it is the physics' float.
+    - **The surfer track's own rows:** 3.9k K0, Canyon B Big `vb`, 12,661 prone rows. While paddling, the board's
+      bottom sits at +17 / −1 / −14 / −22 / −28 cm from nose to tail against the physics surface, pitched +13° nose-up.
+      It follows a passing swell to within a few cm at the middle [M: their rows, relayed].
+    - **My code read:** the drawn water's height is the same height field the board samples. Classic uses the board's
+      own bilinear lookup, and Rich a Catmull-Rom of the same nodes. The FFT chop only shades; it moves no vertex [M:
+      `WaterSurface.ts`, `richWaterGlsl.ts`].
+    - So sheet 1 shows the float as the physics has it. The low torso and the nose-up pitch are the surfer track's,
+      for its ocean round.
 - **A nit:** `src/main.ts` passes `this.water.causticSource as never` to the layer, whose constructor takes a uniform
   map. The cast hides the type; it works because that source carries the water's height uniforms [I].
 - **Waiting on Vicente:**
