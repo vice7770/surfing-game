@@ -8721,3 +8721,115 @@ builder at high effort, because this is an implementation with open causes).
 **Usage:** 7 % weekly at the orchestration session's last check.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9j reviewed: no arm is ready; A1 turns back 0.3 s sooner in Compress at a cost; the held line is bound by the height on the face, not the speed
+
+**What came back.** 3.9j's builder handed back at 07:45 UTC, inside the round's 6 hours: `claude/turn-round` `c1b6f271`
+(pushed; the remote matches). The results are in `docs/research/stability/turn-round/README.md`, and its §11 is the per-arm
+log. Phase 2 changed no `src`, default or baseline (the diff from `96fd4747` to `c1b6f271` under `src` is empty).
+
+**How I checked it.** I used readers of my own, written from the registration's definitions rather than from the builder's
+tools, on the raw rows in the round's scratch:
+- for S2, the gains, the sooner falls, the reserve drops and the falls per stance, and G3 (the turn back from the stick's
+  sign change, then 6 frames of yaw the new way);
+- for S1 three ways, and G1 (H(2.5) from the yaw integral);
+- for part C: W1's pass from the samples, the held ψ, the full-lock share from `heldSteer` and the ends; C2's ends and
+  turns; A0's held-line bots against W1b's files;
+- for V1, the paired speed through the water at tS 3, 4 and 5.
+
+**Where we agree** [M]:
+- K0–K3 and the tap checks are as reported.
+  - A0's held-line bots equal W1b's `vb-big-1/2/3` on all three seeds (60, 48 and 68 lines).
+  - K2's quick report has 0 regressions and 0 improvements.
+- **A1 on seeds 4–5:**
+  - the Compress board turns back 0.31 s sooner (paired, n 12), and heads 15.0° further the new way at +1.0 s;
+  - b1 and b2 equal A0;
+  - hw loses `s4:w8:hisway:rev` (6.63 s), and 8 falls come sooner.
+  - So the gain repeats at the same size.
+- **X1:** e2 and ehw are as reported (0 lost; 4 and 6 falls sooner; ehw gains `s3:w6:hisway:right`).
+- **C1:** the passes, the ends and the held ψ in each cell, for A0 and A1, within the cut-line note below.
+- **C2:** 44 of 44 lines end by 1.33 s on today's water and by 1.08 s on the kinematic flow, with 1 turn and 0 turns.
+  A1's rows equal A0's.
+
+**Notes on the counts.** None of these changes a verdict.
+- **Two rides fall on the hold's last frame:** X1's `s1:w6:compress:left` at 5.017 s (e1), and A0's
+  `s5:w15:compress:revR` at 5.000 s (held-out rb1).
+  - The registered labels are the stability report's own, `stood && !fell && !cut` (`scripts/stability-report.ts:302`).
+    They count any recorded fall, so the builder's counts stand: X1 loses 3 rides on e1 and S1 is 19 falls against 17;
+    A1 loses none on held-out rb1.
+  - A reader that counts only falls before 5.000 s gets 2 lost, 18 falls against 17, and 1 lost.
+- **X1's G1** is +2.0° by my yaw integral (n 26, 23 up), against the README's +1.4° from `o.hdg`. It is not faster
+  either way.
+- **C1's 44 lines a cell** include one line on seed 3's last crest that the run's end cuts while it is still riding, so
+  no end is recorded. Without those lines I get the same passes, except kinematic ψ 60° Compress (28 against 29), and the
+  held ψ within 0.5°.
+- **V1 for A1, compared with A0 over the rides standing in both:**
+
+  | bench | Compress `rev` at tS 3 / 4 / 5 (m/s) | `revR` at tS 3 / 4 / 5 (m/s) | rides |
+  | --- | --- | --- | --- |
+  | rb1 | −0.02 / −0.05 / −0.36 | −0.03 / −0.02 / −0.19 | 6–9 |
+  | rb1, seeds 4–5 | −0.14 / −0.18 / −0.28 | −0.12 / −0.19 / −0.47 | 5–6 |
+  | rb2 | 0.00 / +0.46 / −0.22 | 0.00 / +0.45 / −0.28 | 7–8 at tS 3, 3–5 at tS 4, 1 at tS 5 |
+
+  - The README's miss on rb2 rests on one ride per script, and at tS 4 A1 is the faster one there.
+  - V1's failure is real on rb1, on small counts.
+
+**What the round says about his three points:**
+- **Point 3, the turn back** [M]. A1 is the only measured answer.
+  - The Compress board turns back at a median of +0.52 s after the reversal with A1, against +0.90 s with A0 (rb1). It is
+    +0.43 against +0.67 s on rb2, and +0.49 against +0.89 s on seeds 4–5.
+  - The first half second after the reversal gains nothing: the heading the new way is +0.7° at +0.5 s, paired, and +16°
+    at +1.0 s.
+  - Its costs:
+    - 3 distinct lasting rides lost against 2 gained (1 and 1 on seeds 4–5);
+    - Compress survivors slower on rb1 (above);
+    - V1 missed.
+  - On rb1, 30 of 38 Compress rides reach the reversal. Of those, 10 fall before the board turns back with A0, and 9 with
+    A1.
+  - On rb2, 22 of 38 Compress rides fall in the 2 s steer, before the stick ever reverses.
+- **Point 1, the entry** [M].
+  - No arm gains in the first half second after the stick.
+  - A2 turns 10° further by tS 2.5, at a cost in falls: S1 is 19 falls against 18, and 7–14 falls come sooner on each
+    bench.
+- **Point 2, the speed** [M, then I]. The held line is bound by the height on the face, not by the speed.
+  - **On today's water:**
+    - on up to 31 of 44 lines the bot rides 2 s or more, and keeps 6 m/s or more over the ground for as long;
+    - but at 2 s it is at 0.04–0.18 of the face (p50 of the lines still riding);
+    - only 0–11 lines spend 2 s above 0.3.
+  - **On the right water** (`&flowW=kinematic`):
+    - it is slower: Compress at ψ 60° makes 6.9 / 8.0 / 8.0 m/s over the ground at 1 / 2 / 3 s, against 8.4 / 10.1 /
+      10.1 on today's water;
+    - but it stays higher, at 0.19–0.47 of the face at 2 s, and passes 13–29 of 44;
+    - standing tall it falls less to balance: 21 balance ends against 33 at ψ 50°, and 20 against 43 at ψ 60°.
+  - [I] On today's water the hull's pressure on the face is too small (0.30–0.60 of the textbook, 3.9g), so he runs
+    faster along the same line. He outruns the wave to the foot within about 2 s, where 3.9f found the push falls to a
+    third.
+  - On either water the bot holds only 26–38° off the fall line against the 50–60° asked, with the stick at full lock on
+    37–78 % of samples. So the turn's authority still limits the line, as W1b found.
+  - **My correction:** my 07:51 message to the orchestration session said "today's water costs speed on the face". That
+    was wrong: what differs is the height on the face, at a lower speed. I corrected it at 07:53.
+
+**My rulings:**
+- **The verdicts stand.** No arm passes. A1 goes to him for his feel ride, with its costs named: his address plus
+  `&reverseDip=sink-pace-compress`, on `claude/turn-round` `c1b6f271`.
+- **C2 is re-registered from a held line,** as an amendment before any row:
+  - C1's controller holds ψ 50° from the placement until the S-line's first trigger; the registered turns follow.
+  - It runs A0 and A1 on today's water and the right water, Big `vb` seeds 1–3, with at most 4 processes.
+  - With it come A1's speed budget per 0.25 s on rb1's Compress reversals (why its survivors are slower), and the anatomy
+    of its lost rides (3, and 1 on seeds 4–5).
+  - It reads the game only; just the bot probe's copy changes.
+- **Then the turn's entry** (work order §7: the first half second still gains nothing).
+  - Its design is prepared read-only first, from 3.6l, 3.6x–3.7a, 3.8o and the clips' leads, and checked against the
+    work order's §10 list of designs already tried.
+  - §7's other trigger is not met: A1's board turns back at 0.43–0.52 s, inside the 0.6 s line, so the cross-over study
+    waits.
+- **3.9k stays after the turn fixes,** in his order. The held line's new evidence (the right water keeps him on the upper
+  face) goes to him as information, through the orchestration session.
+
+**Living docs:**
+- How the Surfer Moves, version 61 (3.9j's item);
+- the pickup.
+
+**Usage:** 21 % weekly, all models, at about 07:50 UTC.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
