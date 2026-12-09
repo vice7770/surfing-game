@@ -1,5 +1,5 @@
 /**
- * Round 3.9j, part C (REGISTRATION.md §5): W1b's bot probe (`canyon-bar-break/hold/bot-probe.ts`, copied) with four changes
+ * Round 3.9j, part C (REGISTRATION.md §5): W1b's bot probe (`canyon-bar-break/hold/bot-probe.ts`, copied) with five changes
  * and nothing else; the held line's driver and rows are W1b's:
  * 1. `--extra <address part>` (default empty), appended to the address after the rule: `&flowW=kinematic` and the arms'
  *    switches reach the config, and the build check (every asked key built) covers them;
@@ -19,6 +19,9 @@
  *    Each S-line sample: t, ground, through, share, riding, psiNow, res, st (the stick sent), ph (0 released, 1 up, 2 down),
  *    and the step's budget `bud` (W1b's order). Each turn: { side: 'up' | 'down', t0, t1, ground0, ground1, through0,
  *    through1, h0, h1 (the board's heading, deg) }.
+ * 5. **C2b** (REGISTRATION.md §13): `--sstart held` starts each S-line on C1's controller (ψ 50°, gain `--gain`, the same
+ *    target as `stepBots`) until its first trigger (share below 0.2: the up turn); its samples' `ph` is -1 meanwhile. From
+ *    the trigger on, item 4's drive unchanged. `--sstart released` (the default) is item 4 as registered.
  *
  * Round W1b (2026-12-09), parts 4 and 5: W1's face-and-hold probe (`claude/bar-break` `102558b9`,
  * `docs/research/canyon-bar-break/face-probe.ts`) ported to his rider and his address. The changes, and nothing else:
@@ -100,6 +103,9 @@ const GAIN = Number(arg('gain', '2.5'));
 /** 3.9j: the address's extra part, and the S-line on or off. */
 const EXTRA = arg('extra', '');
 const SLINE = arg('sline', '1') !== '0';
+/** 3.9j C2b (REGISTRATION.md §13): the S-line's start, `released` (§5, the default) or `held` (C1's controller at ψ 50° until the first trigger). */
+const SSTART = arg('sstart', 'released');
+if (SSTART !== 'released' && SSTART !== 'held') throw new Error(`--sstart released|held, not ${SSTART}`);
 /** His ride address (the brief), without the rule. `flowW` stays off. */
 const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry';
 /** The stability report's `RIDER_KEYS` (`scripts/stability-ride.ts`), verbatim: the rider's options read from the config. */
@@ -361,8 +367,8 @@ const S_LOW = 0.2, S_HIGH = 0.6, S_TURN = 1.2, S_RIDE = 8;
 interface STurn { side: 'up' | 'down'; t0: number; t1?: number; ground0: number; ground1?: number; through0: number; through1?: number; h0: number; h1?: number }
 interface SLine {
   crest: number; session: RideSession; t0: number; x0: number; z0: number; done: boolean; direction: number; end?: string;
-  /** 0 released, 1 up, 2 down; `since` the turn's start (s from placement). */
-  phase: 0 | 1 | 2; since: number; turns: STurn[];
+  /** -1 held (C2b's start, C1's controller), 0 released, 1 up, 2 down; `since` the turn's start (s from placement). */
+  phase: -1 | 0 | 1 | 2; since: number; turns: STurn[];
   samples: { t: number; ground: number; through: number; share: number; riding: boolean; psiNow: number; res: number | null; st: number; ph: number; bud: number[] | null }[];
 }
 const slines: SLine[] = [];
@@ -396,10 +402,12 @@ function stepSlines(time: number): void {
       if (last && last.t1 === undefined) { last.t1 = t; last.ground1 = sp.ground; last.through1 = sp.through; last.h1 = (heading * 180) / Math.PI; }
       line.phase = 0;
     };
-    if (line.phase === 0 && fall && share < S_LOW) start('up');
+    if ((line.phase === 0 || line.phase === -1) && fall && share < S_LOW) start('up');
     else if (line.phase === 1 && ((fall && share > S_HIGH) || t - line.since >= S_TURN - 1e-9)) start('down');
     else if (line.phase === 2 && ((fall && psi <= S_PSI) || t - line.since >= S_TURN - 1e-9)) release();
-    const steer = line.phase === 1 ? line.direction : line.phase === 2 ? -line.direction : 0;
+    // C2b's held start: C1's controller (`stepBots`), the same target and gain, until the first trigger.
+    const held = line.phase === -1 ? Math.max(-1, Math.min(1, GAIN * wrap((fall ? fall.heading + (line.direction * S_PSI * Math.PI) / 180 : heading) - heading))) : 0;
+    const steer = line.phase === -1 ? held : line.phase === 1 ? line.direction : line.phase === 2 ? -line.direction : 0;
     session.step(STEP, ghost, { paddle: false, popUp: false, steer, trim: 0, crouch: 0, compress: 1 });
     const riding = session.rider.attached && session.rider.phase === 'standing';
     const b = sBudget.read(session, ghost, riding);
@@ -528,7 +536,7 @@ while (solver.time < until) {
             if (SLINE) {
               const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
               session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (S_PSI * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
-              slines.push({ crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], turns: [], done: false, direction: 1, phase: 0, since: 0 });
+              slines.push({ crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], turns: [], done: false, direction: 1, phase: SSTART === 'held' ? -1 : 0, since: 0 });
             }
           }
         }
@@ -589,8 +597,8 @@ const result = {
   onsets, holds, lines, frameLines, readoutPeel,
   bots: bots.map((b) => ({ psi: b.psi, compress: b.compress, crest: b.crest, t0: b.t0, x0: b.x0, z0: b.z0, end: b.end, samples: b.samples })),
   // 3.9j: the held lines' sticks, the extra, and the S-lines (REGISTRATION.md §5).
-  extra: EXTRA, heldSteer: bots.map((b) => heldSteer.get(b) ?? []),
+  extra: EXTRA, sstart: SSTART, heldSteer: bots.map((b) => heldSteer.get(b) ?? []),
   slines: slines.map((l) => ({ crest: l.crest, t0: l.t0, x0: l.x0, z0: l.z0, end: l.end ?? 'run ended', turns: l.turns, samples: l.samples })),
 };
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(result));
-console.log(`${RULE} ${SIZE} seed ${SEED}: ${steps} steps, ${solver.time - t0run} s in ${result.wallSeconds.toFixed(0)} s; onsets ${onsets.length} (curl ${onsets.filter((o) => o.curl).length}), holds ${holds.length}, bots ${bots.length}, slines ${slines.length}, nan ${nan}`);
+console.log(`${RULE} ${SIZE} seed ${SEED}: ${steps} steps, ${solver.time - t0run} s in ${result.wallSeconds.toFixed(0)} s; onsets ${onsets.length} (curl ${onsets.filter((o) => o.curl).length}), holds ${holds.length}, bots ${bots.length}, slines ${slines.length} (${SSTART}), nan ${nan}`);

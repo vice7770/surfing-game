@@ -436,4 +436,47 @@ The readers' checks before any row [M]:
   big, SEED 1, PERIODS 12, the full mode's Big scripts, HOLD 5, TURN_AT 1, TURN_FOR 1, the vb `--extra`). One game
   process, no report parent; its file is verified ride for ride against W1b's `big_s1.jsonl`.
 
+## 13. C2b, the S-line from a held line, and two reads (the coordinator's follow-up, 07:57 UTC; written before any C2b row)
+
+**Why** [M, §6 of the README]: the registered S-line, released at the placement, ended 44 of 44 lines within 1.33 s, so
+V2 could not be read. The released start's rows and section stay as the record of that finding.
+
+**The drive** (`bot-probe.ts --sstart held`; the default `released` is §5 unchanged):
+- Placed as C1 and §5 (ψ 50°, Compress held, 5 m/s along the heading on the water's flow).
+- From the first step until the first trigger, the stick is C1's controller: `clamp(gain × wrap(target − heading), −1,
+  1)`, target the fall line's heading + ψ 50° toward the peel, gain 2.5, the same code as `stepBots`. The samples' `ph`
+  is −1 meanwhile.
+- The first trigger is §5's: the first step the share of the face is below 0.2 starts the up turn. From then on §5's
+  drive applies unchanged (its triggers, turns and stick).
+- Everything else as §5: to 8 s or a fall; V2 (ground speed at 5 and 8 s, paired by water, seed and crest; a fallen line
+  counts 0, with the median over lines standing in both beside it; the time above 0.3 of the face; the median > 0
+  passes); the turns' lengths, heading change toward the side and speed kept.
+
+**The control**: until the first trigger (and while C1's bot stands, at most 3 s), the held start's samples equal the C1
+ψ 50° Compress bot's on the same crest: ground, through, res, riding and the budget row on the same sample index; the
+share and ψ on the next index (C1 records them before its step, the S-line after); and the stick sent (`st` against
+C1's `heldSteer`). Any difference is reported with its first row.
+
+**Runs**: A0 and A1 (BASE + `&reverseDip=sink-pace-compress`), today's water and `&flowW=kinematic`, Big `vb` seeds 1–3,
+12 periods, gain 2.5: 12 processes, at most 4 at once. The probe re-runs the held-line bots too (they hold the control).
+
+**Read a, the speed A1 loses** (rows already recorded: the tap's budget per 0.25 s bin, `hold-tap.ts` and `budget.ts`):
+rb1's `compress:rev` and `compress:revR`, seeds 1–3, A0 against A1 on the same wave and script (the tap's ids mapped
+as `tap.py`), rides standing in both through the bin. Per bin from tS 2.0 to 5.0: each term's sum (m/s), paired A1 − A0,
+the median and the sum over rides; and cumulative from tS 2.0. The terms, as named: hull pressure (`Fp` + `Fb`),
+friction (`Ffr`), fins (`Ffin`), the rails' lift (`Frl`), gravity along the line (`slope`), the legs' pump (`rel`, the
+rider's motion on the board), and the rest (`Fam`, `Frad`, `Fbed`, `Ffro`, `Fsuc`, `Fr`, `wch`, `res`). The term that
+carries the loss is the one whose cumulative paired median is the most negative and of the size of `du`'s.
+
+**Read b, the anatomy of A1's lost rides**: rb1 `s3:w6:compress:revR`, hw `s3:w7:hisway:rev`, rb2 `s2:w5:compress:rev`,
+hw `s4:w8:hisway:rev` (seeds 4–5), and the sooner fall rb1 `s4:w3:compress:revR` (3.57 → 2.77 s). For each, A0 and
+A1 from t_rev to the fall, per 0.05 s: the lean asked (`o.ask`) and the body's bank (`o.bank`), the rail (`o.rail`),
+the yaw rate (`f.yaw`), the legs' depth (`o.dep`, and A1's `o.rv`), the reserve (`f.res`), `f.vW`, and the share of the
+face (the tap, every 0.25 s). **The first channel to diverge**: the first time after t_rev that a channel's A1 − A0
+exceeds its threshold and stays over it for 0.1 s: 2° for ask, bank and rail; 5 deg/s for yaw; 1 cm for the depth; 0.05
+for the reserve; 0.1 m/s for vW.
+
+**Fix c**: V1 on rb2 at tS 5 rests on one ride per script (−0.22, −0.28), and at tS 4 A1 is +0.45 m/s faster (n 3 and
+5); said beside the miss in the README.
+
 — Claude (*builder, surfer track*), 2026-12-09
