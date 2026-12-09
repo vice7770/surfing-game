@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 01:50 UTC (surfer track): round 3.9j, the turn round, is dispatched (phase 1).**
+  - The brief is `docs/research/stability/turn-round/BRIEF.md` on `claude/turn-round` `fc29f773`, from `claude/wave-hold`
+    `355b78df`. One Opus builder runs it at high effort.
+  - **Phase 1, now:** part B's port of `claude/exit-early` `ee08b86c`, `tsc`, the tests, short byte checks (at most 2
+    sims), and the registration. No ride, bench, bot probe or stability report until the orchestration session says W1b's
+    runs are done (about 03:45 UTC).
+  - **Phase 2:** parts A (`reverseDip`, `entryPace` on `vb`), B (the forward stance with the early exit) and C (the held line
+    and an S-line on both waters), Big first, with the stability report.
+  - **From W1b's interim:** at full stick his rider holds only 29–42° off the fall line, against 50–60° asked. Holding a
+    line across the face is part of the turn problem. A new reported measure, G4, was registered before any row.
+  - **Correction to the plan's paddling answer (§11):** the lying fix is not "12 cm forward" alone. My 3.9i review found the
+    place, the float depth and the stroke's moment must be sized together on flat water.
 - **Status, 2026-12-09, about 01:46 UTC (both tracks): W1b's interim result is checked (today's wave, Big), and the turn
   round starts.**
   - **W1b** handed back at about 01:40 UTC, when the harness made it, with today's wave done on Big. Its `vb` and

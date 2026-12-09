@@ -161,6 +161,15 @@ The HUD shows the speed over the ground.
   `&flowW=kinematic`. The rider is placed standing, so the broken catch should not matter there. If he cannot stay up
   there either, that is reported as its own finding. If the line holds only on today's water, today's upward-flow error
   is holding his speed, and the one-physics round (§7) comes before any speed verdict.
+- **W1b's interim, on today's wave** (Big; `claude/wave-hold` `355b78df`, `docs/research/canyon-bar-break/hold/runs/`;
+  checked by the orchestration session and against the tables by me):
+  - The line fails: the passes are tall 3 and 1, and Compress 2 and 8, of 17 at ψ 50° and 60° (seed 1, gain 2.5).
+  - The drag over the load is 0.04–0.15 on the held lines, 0.15–0.66 of the Savitsky reference. So it is not case D.
+  - Gravity falls below the drag in the third second. That is case W's pattern, with a confound: the held ψ is 29–42°
+    against the 50–60° asked, with the stick at full lock on 39–57 % of samples. A gain of 5 does not change it.
+  - [I] So holding a line across the face is part of the turn problem. G4 (§6) reports it per arm. The case is read on
+    `vb` when W1b's `vb` runs end.
+  - The round started on this result, under his "After the result": `claude/turn-round` `fc29f773`, from `355b78df`.
 
 ## 5. The round
 
@@ -243,6 +252,8 @@ passes is run again on the held-out seeds 4–5.
     heading the new way at +0.5 s and +1.0 s. Use W1b's measure of the time, or the yaw rate crossing to the new side and
     staying there for 0.1 s. Faster means Compress at least 0.1 s sooner on the median, with no stance slower.
     Reference: 0.4–0.5 s in the clips.
+  - G4, the line on the face, reported. Added at about 01:50 UTC on 2026-12-09, before any row of this round, from W1b's
+    interim: for each arm, the held line's ψ (p50, p10–p90), its share of samples at full lock, and W1's pass counts.
   - The peak yaw rate is reported, not judged, because it carries the swing.
 - **Speed:**
   - V1: on every bench, the paired speed through the water and over the ground at tS 3, 4 and 5, with the median no
@@ -354,9 +365,9 @@ numbers are on the ride build `claude/wave-ride` `90ce1544`.*
   - Today's water rises too fast under the board: 0.5–0.7 m/s at the stand (3.9f).
   - That tipped the lying board's nose down, and so it hid that he lies about 32 cm too far back (3.9i).
   - Turn the right water on (`?flowW=kinematic`) and the catch breaks: 2 of 42 Big waves stand, against 18 (3.9g).
-- So one physics means the right water for everything, with the lying body moved about 12 cm forward so that the catch
-  works on that water. Using the right water only once he stands would run two waters. The advisor found no physical
-  case for that.
+- So one physics means the right water for everything, with the lying body set so that the catch works on that water:
+  where he lies, how deep he and the board float, and his strokes' push, sized together. Using the right water only once
+  he stands would run two waters. The advisor found no physical case for that.
 
 ### What is already the same [code]
 
@@ -389,11 +400,15 @@ numbers are on the ride build `claude/wave-ride` `90ce1544`.*
 
 ### The round (3.9k), queued after the turn work
 
-- **Part 1, the lying place.** One switch, off by default (the builder names it, for example `?pronePlace=12`), moves the
-  prone places 10–15 cm forward. That is one line of `riderPosture.ts:116–121` (3.9i). It moves only where the mass and
-  the body lie, with no added force (rule 2), on one water.
-  - Flat water first: the nose's clearance while cruising, against the coaching's 2–3 cm for a shortboard. 3.9i
-    interpolates 12 cm for that.
+- **Part 1, the lying body.** One switch, off by default, sets three things together: where he lies (the prone places,
+  `riderPosture.ts:116–121`), how deep he and the board float, and the stroke's moment on the board. It adds no force
+  (rule 2) and uses one water.
+  - **Size it on flat water first, against the sources' checks.** Lying still, the board is level and the nose clears
+    2–3 cm (the coaching's figure for a shortboard). Then a glide check while paddling.
+  - **Not 12 cm by itself.** 3.9i's what-if found that 12 cm forward gives the 2–3 cm while paddling. My review of it
+    (§11 there) found the coaching's figure is set lying still with the board level, and that no place alone gives that
+    picture. At today's place the board rests 6.3° nose-up with its tail 26 cm under. With 12 cm forward, the nose sits
+    about 20 cm under at rest. So the place, the float depth and the stroke's moment go together.
 - **Part 2, the catch on the right water.** `&flowW=kinematic` with the new place, on Big seeds 1–3 (b1).
   - The stands, against today's water (18 of 42) and the advisor's prediction for a pitch fix: at least 12 of 42, standing
     at 15–19 km/h through the water.
