@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 06:22 UTC (wave track): G4 started. The caustics should follow the sun.**
+  - **The water-physics advisor's read** (read only; committed unchanged as
+    `docs/research/water-look-g4/advisor-caustics.md` on `claude/water-look`) explains G3's cyan band:
+    - The caustic map gives every ray the full sun, with no Fresnel transmission.
+    - Faces turned away from the sun still refract rays onto the bed under the face.
+    - The lookup multiplies the whole bed term, sky light included.
+    - The coordinator checked these code lines. Real focusing falls sharply below a 20° sun.
+  - **G4** (brief `439afae0`, `docs/research/water-look-g4/BRIEF.md`, a fresh builder) builds the advisor's fix behind
+    a new Rich-only switch, `?causticSun=on`. It is judged by the advisor's numbers at the photo skies' 2°, 6° and 48°
+    suns.
+    - At 48° the midday net is expected to soften: the lines drop from about 16 to 11 times flat water, and the gaps
+      are no longer black. That, and any default, is Vicente's call.
+    - It hands back by about 08:15 UTC.
+  - **The consult** has a row in the live doc's consult log. The G2 glow row there is corrected: the band is the
+    caustics.
+  - **Usage** at 06:21: the 5-hour window had just reset, and the weekly one is at 19 %.
 - **Status, 2026-12-09, about 05:40 UTC (surfer track): 3.9j's interim, parts A and B on seeds 1–3. No arm is ready for his
   ride. A1 is the one arm that answers his third point, the turn back.**
   - **The checks:**
