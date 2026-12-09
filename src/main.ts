@@ -19,6 +19,7 @@ import { addPadSource } from './game/Bindings';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { advanceFrameClock, frameDue } from './game/frameLimit';
+import { SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
@@ -101,6 +102,8 @@ const boardSprayStripRequested = devFlag('boardSprayStrip');
 const duckDiveStripRequested = devFlag('duckDiveStrip');
 /** `?inpage&lookStills`: a dev tool shoots fixed A/B stills of round G1's look switches and times them (src/dev/lookStills.ts). */
 const lookStillsRequested = devFlag('lookStills');
+/** `?seaGuard=on` (round G7, docs/research/sea-guard): the drawing gives way when the sea falls behind real time (`seaGuard.ts`). */
+const seaGuardRequested = seaGuardSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
 const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsRequested) && ['gpu', 'auto'].includes(devParam('compute') ?? '');
 /**
@@ -260,6 +263,13 @@ class SurfGame {
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
   private graphics?: ResolvedGraphics;
   private lastRender = 0;
+  /**
+   * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
+   * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
+   */
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard() : undefined;
+  /** A new number for each sea built, so the guard tells a new sea from the last. */
+  private seaCount = 0;
 
   constructor() {
     this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
@@ -286,6 +296,8 @@ class SurfGame {
     this.labInput.enabled = false;
     // Dev tools: the lab, for checks in the page.
     if (DEV_TOOLS) (globalThis as unknown as { breaklineLab?: WaveLab }).breaklineLab = this.waveLab;
+    // Dev tools: the sea guard's level and history, for the frame-rate survey.
+    if (this.seaGuard) (globalThis as unknown as { breaklineSeaGuard?: SeaGuard }).breaklineSeaGuard = this.seaGuard;
 
     this.scene.background = new Color('#b8e3e5');
     this.scene.add(this.environment.group);
@@ -396,6 +408,8 @@ class SurfGame {
   applyGraphics(resolved: ResolvedGraphics): void {
     this.graphics = resolved;
     this.needsRender = true;
+    // New settings: the guard starts again from the player's own.
+    this.seaGuard?.setPlayer(resolved.frameInterval <= 0);
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
     this.physicalMode.setSprayVisible(resolved.sprayMist);
@@ -443,6 +457,7 @@ class SurfGame {
     // An online room fixes its own sea (components included); otherwise the GPU tier decides.
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
     if (!(await this.physicalMode.start(settings, seed, this.water, options.overrides ?? {}, factory, tier))) return false;
+    this.seaCount += 1;
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
     this.waterLightWanted = waterLightOn(this.physicalMode.config);
     this.applyWaterLight();
@@ -499,9 +514,12 @@ class SurfGame {
     this.physicalMode.camera.setReducedMotion(reduced);
   }
 
-  /** The physical surf zone's readout rows, for the dev-tools telemetry overlay. */
+  /** The physical surf zone's readout rows, for the dev-tools telemetry overlay (and the sea guard's, when on). */
   get readout(): ReadoutRow[] {
-    return this.physicalMode.readout();
+    const rows = this.physicalMode.readout();
+    if (!this.seaGuard) return rows;
+    const interval = this.graphics?.frameInterval ?? 0;
+    return [...rows, { label: 'SEA GUARD', value: this.seaGuard.describe(interval > 0 ? Math.round(1000 / interval) : 'screen') }];
   }
 
   /**
@@ -551,6 +569,8 @@ class SurfGame {
       sun: TIMES[room.conditions.time], rider: true, factory: onlineSurfZoneFactory(spawn, sea, this.stance), overrides,
     });
     if (!started) return false;
+    // The guard never runs online: the room's frames are drawn at the player's own settings.
+    if (this.seaGuard?.reset()) this.resize();
     if (this.online?.controller === controller) {
       this.online.play.restart();
       this.online.rebuilding = false;
@@ -713,11 +733,11 @@ class SurfGame {
 
   private frame = (timestamp: number): void => {
     // Under a frame limit, skipped frames leave the clock alone, so the next one steps the time they covered.
-    if (!frameDue(timestamp, this.lastRender, this.graphics?.frameInterval ?? 0)) {
+    if (!frameDue(timestamp, this.lastRender, this.frameInterval())) {
       requestAnimationFrame(this.frame);
       return;
     }
-    this.lastRender = advanceFrameClock(timestamp, this.lastRender, this.graphics?.frameInterval ?? 0);
+    this.lastRender = advanceFrameClock(timestamp, this.lastRender, this.frameInterval());
     controls.poll();
     this.labInput.poll();
     const rawElapsed = this.previousFrame === 0 ? 0 : (timestamp - this.previousFrame) / 1000;
@@ -725,11 +745,13 @@ class SurfGame {
     // Behind the loading card, the sea being replaced neither steps nor draws: the GPU is the new one's to spin up on.
     if (this.covered) {
       this.previousFrame = timestamp;
+      this.seaGuard?.frame(undefined);
       requestAnimationFrame(this.frame);
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
     if (this.paused && !this.online) {
+      this.seaGuard?.frame(undefined);
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
@@ -744,11 +766,28 @@ class SurfGame {
         this.frozen = true;
       }
     }
+    if (this.seaGuard) this.guardFrame(timestamp);
     if (!this.frozen) this.physicalFrame(elapsed, simElapsed);
     else if (this.needsRender) this.physicalRender(0);
     this.needsRender = false;
     requestAnimationFrame(this.frame);
   };
+
+  /** The frame cap in force, ms: the player's, or the sea guard's 60 fps while it holds a screen cap down. */
+  private frameInterval(): number {
+    return guardedFrameInterval(this.graphics?.frameInterval ?? 0, this.seaGuard);
+  }
+
+  /**
+   * Round G7: the sea guard sees this frame, while the sea steps at real time (not online, in the Wave Lab, in slow
+   * motion, on a still frame or a hidden page), and a new level redraws at its pixel ratio.
+   */
+  private guardFrame(timestamp: number): void {
+    const host = this.physicalMode.host;
+    const stepping = !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+    const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount } : undefined;
+    if (this.seaGuard?.frame(sample)) this.resize();
+  }
 
   /** One frame of the physical surf zone: fixed solver steps with the player's (or `?demo`'s autopilot's) input, then render. */
   private physicalFrame(elapsed: number, simElapsed: number): void {
@@ -1338,7 +1377,8 @@ class SurfGame {
   }
 
   private pixelRatio(): number {
-    return this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75);
+    // Round G7: the sea guard's render scale on the player's own.
+    return guardedPixelRatio(this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75), this.seaGuard);
   }
 
   private resize(): void {
