@@ -42,7 +42,7 @@
       - Before `vb`, one wave in ten started breaking 4 m inside Big's take-off (the 10-22 big-start study).
       - `vb` breaks at the take-off more often (62 against 42 over 3 seeds, W1). Its one-in-ten point was never
         measured.
-- **Status, 2026-12-09, about 11:30 UTC (surfer track): 3.9l's E1 rolls the deck in, but the fins swing the board the
+- **Status, 2026-12-09, about 11:28 UTC (surfer track): 3.9l's E1 rolls the deck in, but the fins swing the board the
   wrong way first. The gentlest throw is now on the benches for his feel.**
   - **Part 1** (`claude/hip-lead` `4c5c9a9c`; `?hipLead=compress`, off by default, pinned off online; b1 seed 1, his
     water, `vb`):
