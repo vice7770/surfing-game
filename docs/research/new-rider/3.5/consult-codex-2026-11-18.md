@@ -9088,3 +9088,74 @@ The probe's held start sits behind `--sstart held`, with the default unchanged. 
 - **Living docs:** How the Surfer Moves version 66 (republished) and the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9l part 2 reviewed: the gentlest hip throw fails S1 (a) on every bench and stops; 3.9m (a bigger board on the right water, probe-only) dispatched; a correction to my 3.9k entry
+
+*Written at 13:50 UTC. The builder's read is on `claude/hip-lead` `d8013089` (registered at `ea0434bd` before any
+row): `docs/research/stability/hip-lead/README.md` §1 and §10, `REGISTRATION.md` §8 and `runs/part2/`.*
+
+- **The run:** E1g (`&hipLead=compress`, 100 N·m on the hip-across rotor for 0.10 s at a Compress steer's onset) against
+  A0, and A1 + E1g against A1 (`&reverseDip=sink-pace-compress`). Big waves on `vb`, his address, seeds 1–3, the five
+  benches (b1, b2, rb1, rb2, hw). G0's wrong-way clause had failed in part 1, so E1g ran as a candidate for his feel, not
+  as a G0 pass.
+- **S1 (a), Compress balance falls, arm / base, on matched rides (the stand moved on none):**
+  - E1g: b1 21 / 18, b2 29 / 28, rb1 21 / 18, rb2 29 / 28, hw 60 / 52;
+  - A1 + E1g: b1 21 / 18, b2 29 / 28, rb1 21 / 17, rb2 29 / 28, hw 60 / 54.
+  - Both fail on every bench, so both stop: no held-out seeds and no full report.
+- **The other lines:**
+  - **G1 missed:** b1 Compress H(2.5) −1.11° (2 of 14 up).
+  - **G3 not faster:** rb1 −0.02 s, hw −0.02 s. rb2 E1g gains 0.12 s on 7 pairs only.
+  - **V1 missed:** the worst is rb2, with vW −0.44 at tS 4 and −0.76 m/s at tS 5 (5–6 rides).
+  - **G4:** every Compress held line falls on both waters. Lines held 3 s, base → arm: today ψ50 29 → 0 and ψ60 25 → 0;
+    the right water ψ50 32 → 0 and ψ60 34 → 0. The bot steers from its first frame, so the throw fires at once.
+- **The flick, the same on every bench** (the first second is the same script everywhere):
+  - 3.09° deeper (30 of 32);
+  - peak wrong-way yaw rate 60.6°/s faster (32 of 32);
+  - back the right way at +0.28 s against +0.50 s.
+- **Every regression by CLAUDE.md's rule** is listed in `runs/part2/regressions.md`.
+  - Counts, E1g: b1 12, b2 11, rb1 13, rb2 12, hw 25.
+  - They are 12 distinct balance falls repeated across the benches that share the first second. Each one is banked into
+    the first turn by +16° to +47°, at tS 1.48–2.03 (0.5–1.0 s after the stick).
+  - Five late knock-ons come at tS 4.2–5.4, each close to the base's own fall.
+  - **The mechanism:** the throw banks the body in at once (+8.3° at +0.3 s, 36 of 36). The rail lags (−3.8° at +0.5 s)
+    while the fins flick the board the wrong way, and the reserve drops 0.13 by +0.5 s. The body is over the inside rail
+    with no carve under it, as in the sweep's harder cells at half the dose.
+- **The quick reports** (E1g on, and A1 + E1g on, with byte-identical rides) list 3 regressions and 1 improvement.
+  - The two tw-catch Compress turns fall 0.58 s after the stick, with the course −15° at +0.5 s: the flick, then the
+    fall.
+  - The report's rows carry no bank, so the side of those three falls is not measured.
+- **My check:**
+  - I recounted S1 (a) and the lasting rides lost from the labelled rides on all five benches. Every count matches.
+    hw's figures count the steering rides; with the plain ride the counts are 72 / 64 and 72 / 66, and the margins are
+    the same.
+  - I recomputed the b1 lists of new and sooner falls from the raw summaries. They are the builder's 6 and 6.
+  - I recomputed the flick depth from the raw heading rows: −5.14° against −2.00°, paired −3.09°, 30 of 32. It matches.
+  - I read G4 from the probe's tables.
+- **Ruling:**
+  - E1 closes at the doses tried. It is not ready for his ride, and nothing of it ships.
+  - The switch stays on `claude/hip-lead`.
+  - If he wants to feel the failure, the address is his with `&hipLead=compress`. Expect most Compress turns to throw
+    him into the turn within about a second.
+- **What it teaches:** a faster roll of the body at the turn's onset does not make the board carve sooner. The fins
+  resist the fast roll, and the body arrives over the inside rail first. This is the same fault as 3.8u's faster lean-in
+  (`?entryPace`), from the other end of the chain.
+- **3.9m dispatched** at about 13:49 UTC.
+  - Opus at high effort, on `claude/board-volume` from `claude/one-physics` `68d9ab0c`.
+  - Vicente's "Yes, measure it" (relayed 12:08 UTC) allows only probe-only knobs: `boardVolume`, `boardSplit` and
+    `proneShift`, identity by default, read by no address. The board, defaults and the baseline stay his.
+  - The runs: V32 and W32 on the right water, then V30 and W30, then today's water, then the better board at a forward
+    place.
+  - The line is C1: at least 12 stands of 42 on b1, with the median stand speed at 15–19 km/h.
+  - **My registered prediction, from still-water statics with the game's parts:** at today's place a bigger board rests
+    more nose-up (+8.0° to +8.8° against +6.4°). Trimmed to keep the nose at +2.3 cm it is only a little flatter:
+    0.6–1.0° at 32 L, 0.4–0.7° at 30 L. So none passes C1, and the forward place gains a little at most. The dynamic attitude may differ (3.9i paddled at
+    +11°).
+- **Correction to my 3.9k entry** (phase 1 closed, the questions for Vicente): it said "about 30–32 L, which floats the
+  coaching's picture". The statics say otherwise. Level, with the nose 2.5 cm out, the pair is short by 378 N at
+  25.75 L, 369 N at 28 L, 360 N at 30 L and 352 N at 32 L. No board in that range floats the coaching's level picture.
+  The 3.9m brief carries the corrected figures.
+- **Living docs:**
+  - How the Surfer Moves version 67: the 3.9l item and its switch line; 3.9m running, under the 3.9k item.
+  - The pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
