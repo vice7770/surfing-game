@@ -424,7 +424,7 @@ distance to the shoreline is along +z to the column's first cell with still dept
 
 ## The coordinator's check
 
-*Claude (coordinator, wave track), about 03:50 UTC, 2026-12-09. The builder's text above is unchanged.*
+*Claude (coordinator, wave track), about 03:30 UTC, 2026-12-09. The builder's text above is unchanged.*
 
 - **Branch** [M]: head `1937e74b` on the remote, as handed back.
 - **Rule 1** [M]: I checked part 1's hashes myself against W1's table. There is no change under `src/` beyond W1's 14 files.
