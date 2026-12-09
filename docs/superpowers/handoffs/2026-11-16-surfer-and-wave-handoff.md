@@ -152,6 +152,18 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Assigned:** the water-physics advisor's read-only check answers why first (3.9g's follow-up, his pick C). Steeper faces stay
      paused ("Not now"). If the wave's shape must change, that comes back to him as a decision.
 
+16. **Tests run on the Canyon, and every graphics setting holds 60 fps on the M4** (2026-12-09, shortly before 17:04 UTC,
+   direct in the wave track's session, after the look switches' frame-rate test). His words: "I think for now the usable
+   beach is Canyon so any test should run on that, all settings should be 60 fps for the m4. That is the goal, maybe 60 on
+   lower setting for the m1".
+   - **What it means:** for now, every test runs on the Canyon. The performance goal is 60 fps at every graphics setting on
+     his MacBook Pro (Apple M4 Pro). On an M1, 60 fps at a lower setting may be enough ("maybe").
+   - **Context:** every preset already caps at 60 fps. The frame-rate test (`claude/water-look` `5a1900e3`) found 60 fps at
+     High with all six look switches on. But at Padang the wave solver fell to 70 % of real time with all six on, and at
+     the 120 Hz cap the sea fell behind even with every switch off.
+   - **The coordinators' practice (not his words):** every frame-rate test also reports the sea's speed (simulated seconds
+     per wall second), because 60 fps with the sea in slow motion is not the same game.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.

@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 17:05 UTC (owner decision, both tracks): tests run on the Canyon, and every graphics setting
+  holds 60 fps on the M4.** His words: "I think for now the usable beach is Canyon so any test should run on that, all
+  settings should be 60 fps for the m4. That is the goal, maybe 60 on lower setting for the m1". It is rule 16 in the
+  standing handoff. The wave track next measures every preset at the Canyon on the M4 Pro, with the switches off and on,
+  and reports the sea's speed with each.
 - **Status, 2026-12-09, about 16:58 UTC (wave track): the six look switches' frame rate on the M4 Pro, on Vicente's ask
   ("test the fps for those graphic changes on this m4").**
   - **Record:** `claude/water-look` `5a1900e3`, `docs/research/water-look-g5/fps/README.md` and its raw survey files.
