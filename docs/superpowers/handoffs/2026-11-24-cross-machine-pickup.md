@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 18:40 UTC (wave track): G6 accepted behind `?seeThrough=on`. The rider's and the board's
+  submerged parts show through the water; Vicente's eye and his two choices are next.**
+  - **Branch:** `claude/water-look` `fd43826b`. The code is `802d8923`, the evidence `57c28bb2`, and my signed check
+    `fd43826b`. The record is `docs/research/water-look-g6/README.md`.
+  - **What it does** [M: sheets 1–4]:
+    - the paddling arm, the legs, the board and the fallen body draw through the water;
+    - they fade with the Canyon's beam attenuation c;
+    - they are bent to their apparent depth;
+    - they are lit by the light under the water;
+    - foam stays on top.
+  - **Drawing only:** the solver and the rider never read the switch, and rule 1's ten probe runs match [M].
+  - **Tests:** `tsc` is clean; 118 test files pass [M: my re-run].
+  - **The depth ladder:** drawn within 0.0013 of the predicted colour from 0.1 m to 2 m [M].
+  - **Frame rate (rule 16):** every preset holds 60 fps with it on, and the sea runs at 0.99–1.00 [M].
+    - The layer adds 12 draws.
+    - Ultra's GPU rises about 0.7 ms, to at most 10.1 ms p95. Below Ultra the change is within run-to-run spread.
+  - **Open:**
+    - his eye, and a ride with `?canyonWaves=true&barBreak=vb&seeThrough=on`;
+    - sheet 6's two choices: the n² factor 0.55 against 1, and c against a slower 1.5·K;
+    - the half-size layer's stair-step edges, a follow-up (G6b) if he wants it;
+    - the switch with the six look switches on is not frame-rate measured.
+  - **Passed to the surfer track:** paddling as a swell passes, the board and most of the body draw under the drawn
+    surface (sheet 1). Is it the board's float, or the drawn surface against the physics one? It belongs to their
+    ocean round, and is not measured.
 - **Status, 2026-12-09, about 17:37 UTC (surfer track): 3.9n dispatched, the turn on the right water from today's catch.**
   - **The builder:** opus at high effort, started at about 17:33 UTC once the wave track's preset survey had ended.
   - **Branch:** `claude/turn-on-k`, from `claude/hip-lead` `d8013089`. The brief is at `f93b395f`,
