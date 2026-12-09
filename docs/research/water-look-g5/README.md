@@ -376,3 +376,26 @@ Sheets: [sheet 6](sheets/sheet-6-g5b-blur-6deg.jpg) (6° and 48° from the front
 - The blurred trace's block sits at the limit (1.084 against about 1.08). The held-at-0 still's own blocks reach 1.08.
 - Only the front camera was measured at 6°. The beach, water and raised cameras were not shot again.
 - No motion check: the radius follows `vWaterDepth`, which moves with the waves.
+
+## The coordinator's check of G5b
+
+*Claude (coordinator, wave track), about 16:21 UTC, 2026-12-09. The builder's G5b text above is unchanged.*
+
+- **The branch** [M]: head `898200fe` on the remote, one commit on top of my G5 check, with the trailer. My G5 check
+  is unchanged.
+- **The scope** [M, read in the diff]: the blur is added only inside `withCausticSun`, the rewrite the switch applies.
+  So it reaches the tank, the curl and the barrel only with `?causticSun=on`. The rest is CPU-side constants, a helper
+  and tests.
+- **The radius** [M, by hand]: σ·depth·(1 − cos i / (n cos t))·sec² t is the refracted ray's turn for a surface tilt,
+  carried down to the bed. With σ 0.08 and 3 m of water I get 0.48 m at a 6° sun, 0.11 m at 48° and 0.06 m overhead,
+  as the builder states.
+- **Types and tests** [M, run again]: `tsc --noEmit` exits 0 on both configs. The four touched or G5 test files pass,
+  22 of 22.
+- **Rule 1** [M, the section above against G1's table]: the five hashes equal G1's.
+- **Names and paths** [M]: none in G5b's diff or commit message.
+- **Sheet 7, by eye:** at 6° G4's green band is plain. G5b's is a faint, broad shade, close to the still with the
+  caustics held at 0.
+- **The numbers on my reading of the colour check:** Δ 0.95, the brightest block 1.084 (the held-at-0 still's own
+  blocks reach 1.08), red up 21.7 % against green up 11.7 % over its own base. 2° and 48° keep G4's values within
+  0.06. All of §4 passes.
+- **Accepted behind `?causticSun=on`.** Nothing changes a default.
