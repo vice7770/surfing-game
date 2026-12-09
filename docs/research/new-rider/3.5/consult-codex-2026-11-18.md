@@ -9241,3 +9241,87 @@ dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` 
   - The pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-09 · 3.9n reviewed: riding on the right water from today's catch turns no faster and keeps no more speed; it turns back a little sooner and falls less late in Compress, more early; closed
+
+*Written at 19:38 UTC. The builder's read is on `claude/turn-on-k` `5aa103e7` (the probe at `9c9fc89b`, registered at
+`c496a73f` before any game process): `docs/research/stability/turn-on-k/README.md`, `REGISTRATION.md` and `runs/`.*
+
+- **The run:** the hand-over, option (C) of the placed-start design. A ride caught on today's water (T) carries on over
+  the right water (K, `&flowW=kinematic`) from a set moment, on the same sea. It runs in a probe copy of 3.9l's probe
+  (`k-probe.ts`, `&kFrom=start|pop|landing|stand`), with no `src` change. Big waves on `vb`, his address, seeds 1–3.
+  - The main arms hand over at the landing from the pop-up: KA0 against 3.9j's A0, and KA1 (with
+    `reverseDip=sink-pace-compress`, his feel ride's arm) against A1, on b1, b2, rb1, rb2 and his way.
+  - On b1 also T, TT (a second copy of today's water), Ks (K from the start), Kp (from the pop) and Kt (from the stand).
+- **The checks:**
+  - C-T1 and C-T2 pass at zero tolerance (262,571 rows). The probe reproduces 3.9j's A0, and a second copy of today's
+    water changes nothing.
+  - C-K1 passes: K from the start stands on K0's three waves at K0's times. C-K3 passes: no handed arm loses a stand in
+    the pop-up.
+  - **C-K2 fails.** The turn's onset does not depend on the moment of the hand-over: Compress H(+0.5) +0.09°, and M
+    within 5.6 N·m from +0.1 to +0.5 s. The board's speed and height at the stick do. Handed at the landing rather than
+    at the stand, at tS 1.0 the board is 1.33 m/s slower (34 of 34) and 0.076 higher on the face, its lowest reserve to
+    tS 1.5 is 0.087 higher, and 18 rides fall before tS 1.0 against 6. So, as registered, K is read from tS 2 on.
+- **The lines from tS 2 on** (paired on the same ride and stand sea time):
+  - **The turn is no faster.** G1 is missed: Compress H(2.5) −3.60° on b1 (n 19, 8 up) and −0.28° on b2 (n 16, 8 up);
+    handed at the stand, −3.53° on b1. While the stick is held K turns a little further (+2.15° at the release on b1,
+    20 of 26), then runs on less after it. Its peak yaw rate is higher (Compress 47 against 33 deg/s), but the heading
+    at tS 2.5 does not follow.
+  - **The turn back comes a little sooner.** G3 is met on rb1 (Compress −0.27 s on A0's arm, 14 of 15 sooner; −0.10 s on
+    A1's), on his way (the same rows) and on rb2 for A0 (−0.10 s), but not for A1 (+0.02 s). More turns reach the turn
+    back: on rb1, 11 Compress turns never reach it on K against 18 today. Snap turns back later (n 3).
+  - **The wave gives no more speed.** V1 is missed on every bench. Against today's, K's board is 1.1–2.3 m/s slower at
+    tS 1.0, level by tS 3, and 0.2–0.7 m/s faster by tS 4–5 on the rides still standing (a third or fewer of them). Both
+    waters lose about 2 m/s between tS 3 and 5: today's Compress steers go 8.42, 7.02 and 5.71 m/s at tS 3, 4 and 5.
+  - **The face:** on b1, K's rides are higher on the face at tS 1 and 2 (+0.15, 210 of 210 up; +0.12) and lower at
+    tS 3–5 (−0.02 to −0.06). Today's are near the foot of the wave by tS 2 (a share of 0.02–0.03).
+  - **Stability:**
+    - S1 (a) is met on b1, b2, rb1 and rb2 (Compress balance falls 18 → 11, 28 → 26, 18 → 10 and 28 → 23), and missed on
+      his way (52 → 57 on its four turned scripts).
+    - Falls come earlier. Before tS 2.0 on b1, 42 rides fall today, 48 handed at the stand and 75 at the landing.
+    - Rides lost and gained (S2): b1 51 / 38, b2 25 / 5, rb1 23 / 33, rb2 7 / 9, his way 11 / 4. By CLAUDE.md's rule,
+      each ride counted once: 82, 82, 53, 58 and 24 rides.
+    - The lost rides gather on whole waves (s3 w6, w7 and w9; s2 w15–16). So the right water changes which waves can be
+      ridden more than how a turn is ridden.
+  - **K's own pop-up:** handed at the pop (Kp), the board stands at 3.2 m/s against today's 5.85, and 126 of 240 rides
+    fall before tS 1.0. On the two waves K catches by itself, it stands at 3.3–3.6 m/s and every script falls by
+    1.43 s. From today's catch, the same waves stand 0.9–1.15 s sooner at 6.6–6.7 m/s, and 9 and 8 of 12 scripts last.
+- **The quick stability report** (alone with its 4 processes; no `src` change): 0 regressions, 0 improvements. Its 26
+  rides are byte-identical to 3.9l's quick run on `d8013089`. The full report was not rerun: 3.9l's, on the same `src`,
+  was 0 and 0.
+- **My check,** with my own readers from the raw rows (`<scratch>/39n-review/`):
+  - C-K2 from the f rows: the same numbers (−1.327 m/s, +0.087, 18 against 6);
+  - G1, H(2.0) and V1 on b1 and b2, G3 on rb1, rb2 and his way, S1 by the labels' cause, and S2: all match. The his-way
+    S1 count is over its four turned scripts (64 → 71 with the straight);
+  - the 18 early falls are all labelled 'wave', on three slow waves standing at 3.4–4.3 m/s. On a handed arm the twin
+    stays on today's water, so that label says today's wave left, not K's;
+  - **one finding beyond the builder's: the moment of the hand-over still shows in the speed at tS 5.** Handed at the
+    landing against at the stand (Compress, paired): −1.33 m/s at tS 1.0, −0.82 at 2.0, −0.04 at 2.5, +0.22 at 3,
+    +0.44 at 4 and +0.58 at 5 (16 of 16). So V1 on K is a range set by that moment. The gain at tS 5 is +0.27 m/s handed
+    at the stand (Compress steers, n 11) and +0.72 at the landing (n 8). The turn at tS 2.5 (−3.53 against −3.60°) and
+    S1 (11 and 11 on b1) do not depend on it.
+- **Predictions:** mine held on C-T1, C-T2 and C-K1, and on fewer Compress balance falls after the first second. They
+  missed on G1 (−3.6°, not +3°) and on the face (higher at tS 2, not at 3–4). C-K2 failed where I said it might, with H
+  and M holding. The builder's held on B1, B2, B4, B11 (at the line) and B12.
+- **Ruling:**
+  - 3.9n closes. Riding on the right water from today's catch answers none of his three complaints: the turn is no
+    faster, and the wave gives no lasting speed. It turns back 0.1–0.27 s sooner and falls less late in Compress. The
+    costs: earlier falls, more rides lost than gained on four of the five benches, and more falls in his way.
+  - The right water stays a switch, off by default. The probe stays on `claude/turn-on-k`, read by no address.
+  - How the Surfer Moves closes the question "would the right water turn faster" for the bench ride.
+- **What it teaches:**
+  - the water's vertical flow is not what holds the turn back. The board and the rider set its pace;
+  - [I] on either water the wave gives no speed after the catch because by tS 2–3 the rides are at its foot. The bots'
+    turn starts at tS 1.0, and by tS 2.5 the board is only about 25° round (today's Compress median). So it runs down
+    the face rather than along it.
+- **Not run, on purpose:** a start that reads the first second on K (a blended `flowY` over the landing, or option (B)).
+  It matters only if the right water were to ship, and nothing here makes it a candidate.
+- **Next:** the front pump, his direction at about 19:26 UTC. The brief is on `claude/front-pump` `9b9933f3`, handed to
+  this track after 3.9n. I dispatch it as 3.9o on `claude/hip-lead` `d8013089`'s `src` once the wave track's idle
+  frame-rate check ends. The film it asks for waits for his word to start a server.
+- **Living docs:**
+  - How the Surfer Moves version 69: the 3.9k item's 3.9n sentence, now with its result. The builder's proposed text was
+    checked against the rows and merged into mine.
+  - The pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-09
