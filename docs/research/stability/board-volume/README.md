@@ -14,19 +14,22 @@ before the first dosed row at 14:20). Bundles built from `04394899`. Outputs in 
     2 of 10 in 15–19. It fails C1 on both counts.
 - **The volume alone does almost nothing for the catch on the right water.** The stands are the same few waves as K0's. The
   angle to the face over the windows stays at 11.0–11.2° (K0 11.0°). The hull's moment gap against T's window is 40–46 N·m
-  before and 119–128 N·m over it (K0 47 and 134).
+  before and 119–131 N·m over it (K0 47 and 134).
 - **The place does more than the volume:** P's 4 cm forward place on the bigger board adds 6 stands over V32 alone. The angle
   to the face over the windows falls to 9.3° and K's window opens 0.38 s after T's.
 - **On today's water (T) the two shapes part:**
-  - **V32 loses 5 of 19 stands, a cost.** All 5 are pops that lose the board in the push-up to a roll swing. The median roll
-    range in the push is 32° against today's 20°.
+  - **V32 loses 5 of 19 stands, a cost.** Four are pops that lose the board in the push-up to a roll swing, 0.68–0.72 s
+    after the pop. The fifth, s3 w13, is a balance fall 0.77 s after the pop, early in the landing. The median roll range in
+    the push is 32° against today's 20°.
   - **W32 gains 3 (22 of 19).** Its roll range in the push is 8°.
   - So, on this model, thickening a board at today's width costs the pop-up, and widening it steadies it [M].
 - **The standing cost (P, the only arm with 7 or more K stands):**
   - the quick stability report with P has **11 regressions** (all balance falls coming 0.3–1.7 s sooner) and 5 improvements
     (§6);
   - the turn check on b1 and rb1 (§7): the turn is unchanged (H within ±0.3°). The speed over the ground is about 0.3 m/s
-    lower at +1 and +2 s. More rides last (+19 and +16), with 34 paired regressions.
+    lower at +1 and +2 s. More rides last (+19 and +16), and 30 paired rides regress (15 on b1, 15 on rb1).
+- **The full stability report with the knobs off** (§6.1): 227 rides from 33 processes, **regressions 0, improvements 0**
+  against `baseline-full.json`; every ride's log shows the knobs off.
 - **Against the predictions** (§8): the coordinator's and mine both said no board passes, which holds. Both said P gains a
   little at most, and that is wrong: +6 stands. My nose prediction is wrong: the nose is lower, not higher, in the second
   before the window. And I did not predict V's cost on T.
@@ -146,7 +149,11 @@ length. W32, at 5′10″ × 20.4″ × 2.9″ (51.7 × 7.44 cm), has a groveler
 ## 5. V32's cost on today's water: the pop-up rolls [M; cause I]
 
 - **The five T stands V32 loses** (s1 w9, s2 w5, s2 w12, s2 w16, s3 w13) have the same window and pop as today's, within
-  0.1 s. Each ends "lost board" 0.7 s after the pop, in the push-up.
+  0.1 s (each run's `summary` rows):
+  - four (s1 w9, s2 w5, s2 w12, s2 w16) end "lost board" 0.68–0.72 s after the pop, in the push-up;
+  - the fifth, s3 w13, is a balance fall 0.77 s after the pop, early in the landing.
+- The table's five lost boards for V32 are the four above and s3 w12 (0.77 s after the pop), which today's board loses too
+  (its one).
 - **The roll in the push** (pop to stand or fall, every T window with a pop):
 
 | board | pops | lost the board after a pop | roll range in the push: median, q75, max |
@@ -204,6 +211,15 @@ length. W32, at 5′10″ × 20.4″ × 2.9″ (51.7 × 7.44 cm), has a groveler
   - the one physical change the standing board brings is the deck 1.6 cm higher, with more buoyancy and inertia. The
     rows do not separate which one moves the falls.
 
+### 6.1 The full stability report with the knobs off [M]
+
+- `stability-report.mjs --mode full --jobs 4`, alone on the machine, through `stability-ride-knobs.ts` with `KNOBS` empty
+  (`out/rep-full-off.out`).
+- 227 rides from 33 processes, 31.8 min. **Regressions 0, improvements 0** against `baseline-full.json`.
+- All 33 ride logs print `knobs-env: boardVolume -1 boardSplit 0 proneShift 0 off true`.
+- So the knobs off leave the full report where the baseline is, as the quick report and the controls of §1 showed. No
+  regression needs explaining, and no further run is needed for it.
+
 ## 7. The standing cost: the turn check, P against the knobs off (3.9j's b1 and rb1, seeds 1–3, today's water) [M]
 
 - **12 game processes**, 4 at once, 3.9j's `turn-ride.mjs` bundle from this branch, 3.9j's defaults: b1 with the 12 single
@@ -235,22 +251,26 @@ length. W32, at 5′10″ × 20.4″ × 2.9″ (51.7 × 7.44 cm), has a groveler
 
 | bench | stood | lasted 5 s | balance falls | falls to the wave | CLAUDE.md regressions (paired by wave) | lasting rides gained |
 | --- | --- | --- | --- | --- | --- | --- |
-| b1, off / P | 228 / 240 | 106 / **125** | 83 / 87 | 39 / 28 | **18** | 32 |
-| rb1, off / P | 152 / 160 | 43 / **59** | 81 / 78 | 28 / 23 | **16** | 25 |
+| b1, off / P | 228 / 240 | 106 / **125** | 83 / 87 | 39 / 28 | **15 rides** (18 conditions) | 32 |
+| rb1, off / P | 152 / 160 | 43 / **59** | 81 / 78 | 28 / 23 | **15 rides** (16 conditions) | 25 |
 
-- **Each regression is listed in `out/turn-wave.out`:**
-  - b1: 5 lasted rides now fall, 4 balance falls come 0.32–0.82 s sooner, 9 rides' lowest reserve drops by more than 0.10;
-  - rb1: 9 lasted rides now fall, 2 balance falls come 0.48 and 1.50 s sooner, 5 lowest reserves drop.
+- **Each regression is listed in `out/turn-wave.out`.** `turn.py` lists each condition separately, so the 18 and 16 lines
+  are conditions, not rides. Four rides that now fall also lose more than 0.10 of reserve (b1: s1 w6 compress:left,
+  s1 w11 snap:straight, s2 w5 snap:straight; rb1: s1 w6 compress:rev). **30 rides regress, 15 on b1 and 15 on rb1:**
+  - b1: 5 lasted rides now fall, 4 balance falls come 0.32–0.82 s sooner, 9 rides' lowest reserve drops by more than 0.10
+    (3 of them among the 5 that now fall);
+  - rb1: 9 lasted rides now fall, 2 balance falls come 0.48 and 1.50 s sooner, 5 lowest reserves drop (1 of them among
+    the 9).
 - **Explained together** [M for the pattern, I for the cause]:
   - each is a different ride, because the bigger board stands 0.17 s sooner, faster, and sometimes on another part of the
     wave;
-  - they cluster on a few waves: b1's 18 lie on 8 waves, 5 of them on s1 w6;
+  - they cluster on a few waves: b1's 15 rides lie on 8 waves, 4 of them on s1 w6;
   - the same pairing gains 32 and 25 rides that now last, so on balance the bigger board lasts more often (+19 and +16
     lasting rides);
   - by CLAUDE.md's rule they are regressions all the same, and are reported as such.
 - **Together:**
   - agility: unchanged;
-  - stability: mixed. More rides last, but 34 paired regressions, and the quick report's 11;
+  - stability: mixed. More rides last, but 30 paired rides regress, and the quick report has 11;
   - speed over the ground: lower by about 0.3 m/s in the 2 s after the stick, which works against his "the wave gives no
     speed";
   - **no trade is proposed here.** P is a probe board, not a candidate.
