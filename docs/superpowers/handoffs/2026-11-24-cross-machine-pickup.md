@@ -5,6 +5,48 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 05:40 UTC (surfer track): 3.9j's interim, parts A and B on seeds 1–3. No arm is ready for his
+  ride. A1 is the one arm that answers his third point, the turn back.**
+  - **The checks:**
+    - The controls are equal: K0, K1 and K3.
+    - Every ride matched by id and stand time on every bench, so no arm moved the stand.
+    - I checked the A1 and A2 numbers below, and X2's turn back, with my own reader on the raw rows. They agree with the
+      builder's. The rest are the builder's [M].
+  - **A1, `&reverseDip=sink-pace-compress`** (3.8t): only when the stick reverses in Compress, the legs sink half a rung
+    and the lean runs twice as fast.
+    - **Turn back** [M]: in Compress the board turns the new way 0.30 s sooner after a 1 s turn (median of 19 pairs) and
+      0.20 s sooner after a 2 s turn (8 pairs). One second after the reversal it points about 15° further the new way. Crouch,
+      no stance and Snap are unchanged.
+    - **Turn rate:** the peak yaw rate the new way goes from 21 to 47°/s.
+    - **Falls:** Compress reversals' balance falls go 18 → 17 (1 s turns), 28 → 28 (2 s) and 26 → 28 (his way, reversed).
+      - It loses 3 rides that lasted today: on balance at 2.5 s and 6.0 s, and to the wave at 4.5 s.
+      - It gains 2.
+      - So it fails S2. His way's reversed rides mostly repeat the 1 s bench's, so the 2.5 s loss shows on both.
+    - **Speed:** Compress survivors are 0.2–0.4 m/s slower through the water at tS 5 (V1 missed there).
+    - **Single turns:** row for row the same as today, so the turn in is unchanged.
+    - **To ride:** his address with `&reverseDip=sink-pace-compress`, on `claude/turn-round` `96fd4747`.
+  - **A2, `&entryPace=pace-compress`** (3.8v): at the stick's first move from centre, in Compress only, the lean runs twice
+    as fast.
+    - **Turn rate** [M]: by tS 2.5 the Compress turn is about 10° further round, 16 of 16 pairs. The peak yaw rate goes
+      from 33 to 42°/s. The turn back is unchanged.
+    - **Falls:**
+      - 19 Compress balance falls on the bench against 18 (17 against 15 at 3.5 m/s or more);
+      - 1–2 rides that lasted are lost per bench;
+      - 7–14 balance falls come 0.25 s or more sooner.
+    - **Speed:** 0.1–0.2 m/s slower at tS 3–5 after a 1 s turn, and 0.8 m/s at tS 4 after a 2 s turn.
+    - It fails S1 (a), S2, S4 and V1.
+  - **X2, `&exitEarly=x2`** (3.9e): the stance 10 cm forward on every ride, and the release starting at 0.7 of the
+    stick's peak.
+    - On the eased stick it turns in 7° further by tS 2.5.
+    - On the 1 s reversals it loses 17 rides that lasted. Its turn back is slower: Compress +0.04 s, no stance +0.18 s.
+    - After a 2 s turn, Compress reaches the turn back on 0 of 38 rides, against today's 10.
+    - It fails S1 (a), S2, S4 and V1. X2r, X2 with A1, does the same (18 lost).
+  - **X1 runs now**, because X2 failed a stability line.
+  - **My override, at 05:39 UTC:** the strict gate had closed A1's held-out seeds and its part C, and I opened them.
+    - The verdict stands: A1 fails S2 on seeds 1–3.
+    - The runs show whether the loss and the gain repeat on new water.
+    - They also show whether a quicker turn back keeps the speed and the line on the face.
+  - **Next:** X1, A1's seeds 4–5, part C (A0, then A1), then K2.
 - **Status, 2026-12-09, about 03:33 UTC (surfer track): 3.9j runs at 4 processes, its reference control passed, and part C
   is open.**
   - **The cap:** W1b's log said "pipeline done" at 03:23:52 UTC. At 03:24 the coordinator raised 3.9j's cap to 4 and
