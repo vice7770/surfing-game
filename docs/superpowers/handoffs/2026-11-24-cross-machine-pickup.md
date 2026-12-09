@@ -18,6 +18,22 @@
     measurement only and G1 is drawing only. G1 renders only when no stability report runs. With W1b's 3–4 processes and
     G1's one browser game, the machine stays under 8.
   - **The reef tube** waits for the last stage.
+- **Status, 2026-12-09, about 01:26 UTC (surfer track): the turn round's plan is written.**
+  - The [work order](2026-12-09-work-order-turn-round.md) answers his "Yes, prepare it". It was prepared read-only: no
+    code, build or game process. The round starts once W1b is checked, on his overnight words. It runs behind switches
+    that are off by default, Big waves first, with the stability report.
+  - **The diagnosis:**
+    - the turn starts late and stays shallow, most in Compress;
+    - each turn ends at the foot of the face, where the wave pushes about a third as hard;
+    - the turn back acts as a release for about 0.6 s;
+    - the drag is not too big.
+  - **The order:**
+    - W1b's held line on `vb` picks the case (H, D or W).
+    - A: the two built switches (`reverseDip`, `entryPace`) on the new wave.
+    - B: the forward stance with the early exit (3.9e).
+    - C: the held line and an S-line on the face, on today's water and on the right water (`flowW=kinematic`).
+  - His paddling question comes right after A and B if the speed holds only on today's water. Otherwise it comes after
+    this round.
 - **Status, 2026-12-09, about 01:18 UTC (both tracks): the night's queue, on his words before bed.**
   - **His words:**
     - About 01:15 UTC: "from the other points with discussed like water graphics and so on. CAn you do those too?"
