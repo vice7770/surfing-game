@@ -49,6 +49,31 @@
     line across the face is part of the turn problem. A new reported measure, G4, was registered before any row.
   - **Correction to the plan's paddling answer (§11):** the lying fix is not "12 cm forward" alone. My 3.9i review found the
     place, the float depth and the stroke's moment must be sized together on flat water.
+- **Status, 2026-12-09, about 02:38 UTC (wave track): G1 is checked and accepted behind its switches. G2 and a glow
+  consult have started.**
+  - **G1** (`claude/water-look`, built at `94288f2c`, the coordinator's check at `b84f67b9`) adds three Rich, drawing-only
+    switches, each off by default and pinned off online:
+    - `?faceStreaks=on` works. It needs a fix for dark specks on the pool's face, and its strength is too strong there.
+    - `?waterGlow=on` shows on the pool's lip only. On the Canyon it is nothing, or a blue band once its guard is
+      loosened.
+    - `?tubeShade=on` has no tube to darken. The pool's Big lip throws 0.2–0.5 m.
+    - Look-only stills: `?waterLight=on` gives deeper water, with the foam's lace showing as a white net.
+      `?foamAlbedo=on` fades that net.
+    - Rule 1 holds: 30 runs, one hash per sea.
+    - The coordinator corrected two of the builder's claims: the run count, and that the probe ran the drawing code.
+  - **G2** (brief `f521ee32`, `docs/research/water-look-g2/BRIEF.md`) covers the streaks' fix, their strength, a Canyon
+    front still and a check in motion. It then builds the glow's colour model from the advisor's answer.
+  - **The water-physics advisor** (read only) is reading why the glow turns saturated blue, and what light through a
+    real crest looks like.
+  - **`vb` against today, Big, checked by the coordinator from W1b's files:**
+    - the wave ends fewer rides (30 wave falls against 54);
+    - his way lasts more (15 of 19 against 11 of 18);
+    - the turning riders fall on balance more (Compress 18 of 38 against 8 of 36; 15 of the 18 at 3.5 m/s or more);
+    - the same 36% last.
+    - Only 54 of the 162 matching rides stand at the same moment. So the ride-for-ride regression rules do not apply to a
+      wave change. It is reported as a finding about `vb`, and `vb` alone fails rule 9's cap of 9.
+    - The turn round judges its arms against `vb`'s own build, and reports the cap too.
+  - **The turn round's phase 2** started at about 02:33 UTC, at 2 processes until W1b's pipeline ends.
 - **Status, 2026-12-09, about 01:46 UTC (both tracks): W1b's interim result is checked (today's wave, Big), and the turn
   round starts.**
   - **W1b** handed back at about 01:40 UTC, when the harness made it, with today's wave done on Big. Its `vb` and
