@@ -5,6 +5,41 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-09, about 17:20 UTC (surfer track): 3.9m closed. No bigger board catches on the right water; lying
+  further forward on one catches 10 of 42, too slowly. Two read-only studies filed; the hand-over adopted; 3.9n's brief
+  pushed.**
+  - **3.9m:** `claude/board-volume` `1c50d322`, registered at `a0b0c111` before the first dosed row. The read is in
+    `docs/research/stability/board-volume/README.md`.
+    - **C1 fails for every board:** K stands of 42, V32 4, W32 2, V30 3, W30 2 (K0 3), at 13–15 km/h. P (V32 lying
+      4.17 cm further forward) stands 10, at a median of 13.2 km/h, 2 in the band.
+    - **On today's water:** V32 loses 5 of 19 stands, rolling in the pop-up (a cost); W32 gains 3.
+    - **P's standing cost:** the quick report 11 regressions and 5 improvements; on 3.9j's b1 and rb1 the turn is
+      unchanged, the speed over the ground is about 0.3 m/s lower after the stick, more rides last, and 30 rides
+      regress.
+    - **The full stability report, knobs off:** 0 regressions, 0 improvements; its 227 rides are byte-identical to
+      3.9l's full report.
+    - **The coordinator's check:** every count recomputed from the raw rows. Two corrections: 30 rides regress, not 34
+      (four counted twice), and one of V32's five lost pops is a balance fall.
+    - **Ruling:** closed, probe only, nothing for his ride. The board stays his.
+  - **Read-only studies, filed on `claude/the-record` with signed checks:** the ocean inventory (`7c43c4b3`, the plan for
+    3.9k part 4) and the placed-start design (`7dd3c16b`). The design's hand-over is adopted: a ride caught on today's
+    water continues on the right water from its own landing, in a probe copy. Its verdicts read "riding on K from T's
+    catch".
+  - **3.9n:** the brief is pushed; the builder (opus, high effort) starts once the wave track's frame-rate test ends.
+    - **Branch:** `claude/turn-on-k` from `claude/hip-lead` `d8013089`. The brief is at `f93b395f`,
+      `docs/research/stability/turn-on-k/BRIEF.md`.
+    - **The question:** from the same stand, does the right water turn faster, give speed after the catch, and let
+      Compress turn back, and at what cost in falls?
+    - **The order:** b1 first (the controls and the hand-over's checks), then the other benches. It stops before its first
+      game process until I release it.
+  - **Rule 16 on this track:** every bench rides the Canyon. The flat-water runs stay as controls of the board alone.
+  - **The record:** the review is in the consult log (`claude/the-record` `dc79646c`); How the Surfer Moves is at version
+    68.
+  - **Next on this track:**
+    - 3.9n's review;
+    - then the ocean (3.9k part 4), from the inventory's plan;
+    - E2 waits on his answer;
+    - Q4, the board, and a steeper take-off are his.
 - **Status, 2026-12-09, about 17:05 UTC (owner decision, both tracks): tests run on the Canyon, and every graphics setting
   holds 60 fps on the M4.** His words: "I think for now the usable beach is Canyon so any test should run on that, all
   settings should be 60 fps for the m4. That is the goal, maybe 60 on lower setting for the m1". It is rule 16 in the
