@@ -9271,8 +9271,10 @@ dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` 
     A1's), on his way (the same rows) and on rb2 for A0 (−0.10 s), but not for A1 (+0.02 s). More turns reach the turn
     back: on rb1, 11 Compress turns never reach it on K against 18 today. Snap turns back later (n 3).
   - **The wave gives no more speed.** V1 is missed on every bench. Against today's, K's board is 1.1–2.3 m/s slower at
-    tS 1.0, level by tS 3, and 0.2–0.7 m/s faster by tS 4–5 on the rides still standing (a third or fewer of them). Both
-    waters lose about 2 m/s between tS 3 and 5: today's Compress steers go 8.42, 7.02 and 5.71 m/s at tS 3, 4 and 5.
+    tS 1.0, level by tS 3, and 0.2–0.7 m/s faster by tS 4–5 on the rides still standing (a third or fewer of them). On
+    the rides standing through tS 5, both waters lose 3–4 m/s between tS 3 and 5 (b1, Compress steers: today 3.65 m/s,
+    8.84 → 5.71, n 14; K 3.21 handed at the landing and 3.37 at the stand, n 21). *(Corrected at 19:47 UTC: this line
+    first said "about 2 m/s", from medians over the rides standing at each time, which are not the same rides.)*
   - **The face:** on b1, K's rides are higher on the face at tS 1 and 2 (+0.15, 210 of 210 up; +0.12) and lower at
     tS 3–5 (−0.02 to −0.06). Today's are near the foot of the wave by tS 2 (a share of 0.02–0.03).
   - **Stability:**
