@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from 'three';
 import type { AttachedRider } from './AttachedRider';
 import type { BoardContactBody } from './DetachedSurfer';
-import { RAIL_BAND, buildBoardShape, type BoardShape } from './boardShape';
+import { RAIL_BAND, buildBoardShape, volumeBoard, type BoardShape } from './boardShape';
 import { THRUSTER, createFinForce, finForce, type FinSpec } from './finForces';
 import { hollowWetShare, railDepth, transomDry } from './deckHollow';
 import { RAIL_SUCTION, WATER, WET_RAMP, createPatchForce, patchForce, planingScales, railWetShare, submergedShare, wettedShare, type PatchForce, type WorldPatch } from './hullForces';
@@ -649,7 +649,10 @@ export class BoardBody implements BoardContactBody {
   private readonly tensorScratch = new Array<number>(9).fill(0);
 
   constructor(options: BoardBodyOptions = {}) {
-    const shape = options.shape ?? buildBoardShape(undefined, undefined, undefined, options.hull === 'rail' ? 'rail' : 'flat');
+    // Step 3.9m: the probe-only board volume (`WOBBLE.boardVolume`, off at −1), never reached by an address.
+    const shape = options.shape ?? (WOBBLE.boardVolume >= 0
+      ? buildBoardShape(volumeBoard(WOBBLE.boardVolume, WOBBLE.boardSplit), undefined, undefined, options.hull === 'rail' ? 'rail' : 'flat')
+      : buildBoardShape(undefined, undefined, undefined, options.hull === 'rail' ? 'rail' : 'flat'));
     const payloads = options.payloads ?? [];
     this.shape = shape;
     this.substeps = options.substeps ?? 4;

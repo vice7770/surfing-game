@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REFERENCE_BOARD } from './boardReference';
-import { buildBoardShape, monotoneCurve } from './boardShape';
+import { buildBoardShape, monotoneCurve, volumeBoard } from './boardShape';
 
 describe('monotone curve', () => {
   it('passes through its points without overshooting them', () => {
@@ -57,5 +57,50 @@ describe('reference shortboard hull', () => {
     }
     expect(shape.taper).toBeGreaterThan(0);
     expect(shape.taper).toBeLessThan(1);
+  });
+});
+
+describe('step 3.9m probe-only board volume (volumeBoard)', () => {
+  const today = buildBoardShape();
+
+  it('is the reference board at 25.75 L with either split, bit for bit', () => {
+    for (const split of [0, 0.5]) {
+      expect(volumeBoard(25.75, split)).toEqual({ ...REFERENCE_BOARD });
+      const { curves, ...rest } = buildBoardShape(volumeBoard(25.75, split));
+      const { curves: todayCurves, ...todayRest } = today;
+      expect(rest).toEqual(todayRest);
+      for (let s = 0; s <= 1; s += 0.05) expect([curves.width(s), curves.thickness(s), curves.rocker(s)]).toEqual([todayCurves.width(s), todayCurves.thickness(s), todayCurves.rocker(s)]);
+    }
+  });
+
+  it('thickness only (split 0) keeps every bottom patch and the taper, and holds the asked volume', () => {
+    for (const litres of [28, 30, 32]) {
+      const v = buildBoardShape(volumeBoard(litres, 0));
+      expect(v.volume).toBeCloseTo(litres / 1000, 9);
+      expect(v.taper).toBeCloseTo(today.taper, 12);
+      expect(v.mass).toBe(today.mass);
+      expect(v.length).toBe(today.length);
+      expect(v.maxWidth).toBe(today.maxWidth);
+      v.patches.forEach((patch, i) => {
+        expect(patch.position).toEqual(today.patches[i].position);
+        expect(patch.normal).toEqual(today.patches[i].normal);
+        expect(patch.area).toBe(today.patches[i].area);
+        expect(patch.thickness / today.patches[i].thickness).toBeCloseTo(litres / 25.75, 9);
+      });
+    }
+  });
+
+  it('width and thickness (split 0.5) each scale by the root of the ratio, the rocker and length kept', () => {
+    const w = buildBoardShape(volumeBoard(32, 0.5));
+    const k = Math.sqrt(32 / 25.75);
+    expect(w.volume).toBeCloseTo(0.032, 9);
+    expect(w.maxWidth / today.maxWidth).toBeCloseTo(k, 9);
+    expect(w.mass).toBe(today.mass);
+    w.patches.forEach((patch, i) => {
+      expect(patch.position.y).toBe(today.patches[i].position.y);
+      expect(patch.position.z).toBe(today.patches[i].position.z);
+      expect(patch.normal).toEqual(today.patches[i].normal);
+      expect(patch.area / today.patches[i].area).toBeCloseTo(k, 9);
+    });
   });
 });

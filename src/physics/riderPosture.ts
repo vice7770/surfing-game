@@ -1,6 +1,7 @@
 import { REFERENCE_RIDER } from './boardReference';
 import type { BoardShape } from './boardShape';
 import type { BodyPart } from './DetachedSurfer';
+import { WOBBLE } from './wobbleKnobs';
 
 interface Vec { x: number; y: number; z: number }
 
@@ -116,12 +117,23 @@ function regularPlaces(shape: BoardShape, phase: PosePhase, forward = 0): { plac
         places: [[0, 0.35, -0.25], [0, 0.55, 0.15], [0, 0.75, 0.45], [0.22, 0.2, 0.15], [-0.22, 0.2, 0.15], [0.08, 0.15, -0.55], [-0.08, 0.15, -0.55]],
         support: { xMin: -0.23, xMax: 0.23, zMin: -0.65, zMax: 0.3 },
       };
-    case 'prone':
+    case 'prone': {
       // Paddling position: chest arched up, lying far enough back that the nose just clears the water.
-      return {
+      const prone: { places: PartPlace[]; support: SupportRegion } = {
         places: [[0, 0.1, -0.52], [0, 0.18, -0.08], [0, 0.32, 0.25], [0.28, 0.05, -0.1], [-0.28, 0.05, -0.1], [0.08, 0.05, -1.05], [-0.08, 0.05, -1.05]],
         support: { xMin: -0.18, xMax: 0.18, zMin: -0.65, zMax: 0.55 },
       };
+      // Step 3.9m's probe-only knob (`WOBBLE.proneShift`, m, 0 off, read by no address): the lying body and its support
+      // moved along the board, each part's height over the deck kept.
+      if (WOBBLE.proneShift !== 0) {
+        const x = WOBBLE.proneShift;
+        return {
+          places: prone.places.map(([across, height, z]) => [across, height, z + x] as PartPlace),
+          support: { ...prone.support, zMin: prone.support.zMin + x, zMax: prone.support.zMax + x },
+        };
+      }
+      return prone;
+    }
   }
 }
 

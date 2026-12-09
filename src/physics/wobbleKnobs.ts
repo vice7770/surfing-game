@@ -83,6 +83,20 @@
  *   hydrostatic support turns onto the hull's normal by the planing share alone, buried deck or not: the lab's "direction
  *   alone" diagnostic. Read only where `buoyFrame: 'hull'` is on (0, off).
  */
+/**
+ * **Step 3.9m's three** (`docs/research/stability/board-volume/REGISTRATION.md`), the same rules: probes only, never served,
+ * identity by default, read by no address, option or saved setting; every use guarded so the shipped expression runs
+ * unchanged at identity. They size a bigger board on the right water's catch (the owner's "Yes, measure it", 2026-12-09):
+ * - `boardVolume`: ≥ 0, litres, the board every `BoardBody` builds by default (`BoardBody`'s `options.shape` absent): the
+ *   reference board's thickness × kt and width × kw, its volume × kt·kw, with r = boardVolume / 25.75, kw = r^boardSplit and
+ *   kt = r^(1 − boardSplit). The length, outline, rocker, fins, section and the shell's 2.54 kg are today's. A board passed
+ *   in as `options.shape` is untouched (−1, off: today's 25.75 L board, bit for bit).
+ * - `boardSplit`: how `boardVolume` is made: 0 thickness only (arm V), 0.5 width and thickness each by √r (arm W). Read
+ *   only with `boardVolume` on (0, off).
+ * - `proneShift`: m toward the nose, the prone posture's places and its support moved along the board (`riderPose`'s
+ *   prone case, the heights over the deck kept, so each part follows the deck's rise). It moves the lying body only: the
+ *   push, the stance and the standing body are unchanged (0, off).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -106,6 +120,9 @@ export const WOBBLE = {
   rollWet: 0,
   entryNoPace: 0,
   buoyUngated: 0,
+  boardVolume: -1,
+  boardSplit: 0,
+  proneShift: 0,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -115,5 +132,5 @@ export function wobbleOff(): boolean {
     && WOBBLE.depthCap < 0 && WOBBLE.kneeAt < 0 && WOBBLE.travelTo < 0 && WOBBLE.twistDamp === 1 && WOBBLE.ankleDamp === 1
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
     && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
-    && WOBBLE.buoyUngated === 0;
+    && WOBBLE.buoyUngated === 0 && WOBBLE.boardVolume < 0 && WOBBLE.boardSplit === 0 && WOBBLE.proneShift === 0;
 }

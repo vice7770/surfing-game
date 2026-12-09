@@ -147,6 +147,24 @@ export interface BoardDimensions {
   readonly mass: number;
 }
 
+/** The reference board's volume in litres, the unit of the `boardVolume` probe knob. */
+export const REFERENCE_LITRES = 25.75;
+
+/**
+ * Step 3.9m's probe-only board (`WOBBLE.boardVolume`, `boardSplit`; `docs/research/stability/board-volume/`): the reference
+ * board's dimensions with the volume made `litres`, r = litres / 25.75, the width × r^split and the thickness ×
+ * r^(1 − split), the volume × both. The length and the shell's mass are the reference's, and `buildBoardShape` keeps the
+ * outline, rocker and thickness curves' shapes, so on the flat section the taper solves to the reference's and the
+ * bottom's patches (positions, normals, areas) are the reference's own at split 0. Never called by the game: only
+ * `BoardBody` with the knob on, which no address reaches.
+ */
+export function volumeBoard(litres: number, split = 0, reference: BoardDimensions = REFERENCE_BOARD): BoardDimensions {
+  const ratio = litres / REFERENCE_LITRES;
+  const kw = ratio ** split;
+  const kt = ratio ** (1 - split);
+  return { ...reference, width: reference.width * kw, thickness: reference.thickness * kt, volume: reference.volume * kt * kw };
+}
+
 /**
  * `power` is the taper's exponent across the beam for the **rail** section only, `RAIL_BAND.power` (1, linear) by
  * default. It exists because that exponent is the one number in the section that is a modelling choice and not a

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBoardShape } from './boardShape';
 import { DetachedSurfer } from './DetachedSurfer';
+import { WOBBLE } from './wobbleKnobs';
 import { RIDER_PARTS, deckHeight, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase } from './riderPosture';
 
 const shape = buildBoardShape();
@@ -47,5 +48,32 @@ describe('rider posture', () => {
       }
       expect(goofy.support).toEqual({ ...regular.support, xMin: -regular.support.xMax, xMax: -regular.support.xMin });
     }
+  });
+});
+
+describe('step 3.9m probe-only prone shift (WOBBLE.proneShift)', () => {
+  it('moves the lying body and its support along the board, the heights over the deck kept, and nothing upright', () => {
+    const prone = riderPose(shape, 'prone', 'regular');
+    const standing = riderPose(shape, 'standing', 'regular');
+    const push = riderPose(shape, 'push', 'regular');
+    WOBBLE.proneShift = 0.04;
+    try {
+      const moved = riderPose(shape, 'prone', 'regular');
+      for (let i = 0; i < prone.parts.length / 3; i += 1) {
+        const z = prone.parts[i * 3 + 2];
+        expect(moved.parts[i * 3 + 2]).toBeCloseTo(z + 0.04, 12);
+        expect(moved.parts[i * 3]).toBe(prone.parts[i * 3]);
+        const over = prone.parts[i * 3 + 1] - deckHeight(shape, z);
+        expect(moved.parts[i * 3 + 1] - deckHeight(shape, z + 0.04)).toBeCloseTo(over, 12);
+      }
+      expect(moved.support.zMin).toBeCloseTo(prone.support.zMin + 0.04, 12);
+      expect(moved.support.zMax).toBeCloseTo(prone.support.zMax + 0.04, 12);
+      expect(moved.base).toEqual(prone.base);
+      expect(riderPose(shape, 'standing', 'regular')).toEqual(standing);
+      expect(riderPose(shape, 'push', 'regular')).toEqual(push);
+    } finally {
+      WOBBLE.proneShift = 0;
+    }
+    expect(riderPose(shape, 'prone', 'regular')).toEqual(prone);
   });
 });

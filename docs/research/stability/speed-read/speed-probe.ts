@@ -1,4 +1,12 @@
 /**
+ * **3.9m: the weight split in the prone rows** (`docs/research/stability/board-volume/REGISTRATION.md`), read only, `PRONE=on`
+ * only. The `q` row gains `bB`, the body's own buoyancy (the vertical part of the seven parts' buoyancy, N, the step's mean;
+ * read as the change of `AttachedRider.buoyancy` across each part's `wetForce`), `bBp` the same by part group [pelvis, torso,
+ * head, arms, legs], and `bO`, the water's other forces on the body (the vertical part of `bWF` less `bB`: drag and the
+ * hollow's share). Every other field is 3.9i's. The board-volume knobs (`boardVolume`, `boardSplit`, `proneShift`) are read
+ * through `KNOBS` like every other (`src/physics/wobbleKnobs.ts`).
+ */
+/**
  * **3.9i: the prone rows** (`PRONE=on`, default off; `docs/research/stability/prone-probe/REGISTRATION.md`). Off, nothing
  * of it is installed and every row is 3.9g's. On, read-only wrappers of `AttachedRider.beginStep`, `prepare`, `wetForce`
  * and `finish` (each calls the original with its own arguments, then reads) book the prone rider's pitch moments on the
@@ -1011,7 +1019,10 @@ const PRONE = process.env.PRONE === 'on';
  *  - the hands' and the body's water forces (N·s, world) and the hands' |F|-weighted point (world, m·N·s).
  * Their sum is the board-alone ledger's `rider` residual when the coupling is exact; the row reports the difference.
  */
-interface ProneSums { g: number; wb: number; wh: number; x: number; inr: number; hF: Vector3; bF: Vector3; hP: Vector3; hW: number; apart: number }
+interface ProneSums { g: number; wb: number; wh: number; x: number; inr: number; hF: Vector3; bF: Vector3; hP: Vector3; hW: number; apart: number; bB: number; bBp: number[] }
+/** 3.9m: each body part's group for `bBp` (pelvis, torso, head, arms, legs), in `RIDER_PARTS`' order. */
+const PART_GROUP = [0, 1, 2, 3, 3, 4, 4];
+const bBefore = new Vector3();
 const proneSums = new Map<AttachedRider, ProneSums>();
 const proneBoards = new Map<AttachedRider, Any>();
 const pq = new Vector3();
@@ -1023,7 +1034,7 @@ if (PRONE) {
   const AR = AttachedRider.prototype as Any;
   const beginStep = AR.beginStep;
   AR.beginStep = function (this: Any, ...a: unknown[]): unknown {
-    proneSums.set(this, { g: 0, wb: 0, wh: 0, x: 0, inr: 0, hF: new Vector3(), bF: new Vector3(), hP: new Vector3(), hW: 0, apart: 0 });
+    proneSums.set(this, { g: 0, wb: 0, wh: 0, x: 0, inr: 0, hF: new Vector3(), bF: new Vector3(), hP: new Vector3(), hW: 0, apart: 0, bB: 0, bBp: [0, 0, 0, 0, 0] });
     return beginStep.apply(this, a);
   };
   const prepare = AR.prepare;
@@ -1043,6 +1054,7 @@ if (PRONE) {
   };
   const wetForce = AR.wetForce;
   AR.wetForce = function (this: Any, slot: number, sample: unknown, wet: number, volume: number, dragArea: number, h: number, ...rest: unknown[]): unknown {
+    bBefore.copy(this.buoyancy as Vector3);
     const out = wetForce.call(this, slot, sample, wet, volume, dragArea, h, ...rest);
     const s = proneSums.get(this);
     const board = proneBoards.get(this);
@@ -1061,6 +1073,10 @@ if (PRONE) {
       } else {
         s.wb += m;
         s.bF.addScaledVector(f, h);
+        // 3.9m: the part's own buoyancy, vertical (the accumulator's change across this call).
+        const up = ((this.buoyancy as Vector3).y - bBefore.y) * h;
+        s.bB += up;
+        s.bBp[PART_GROUP[slot]] += up;
       }
     }
     return out;
@@ -1162,6 +1178,7 @@ function proneRow(session: RideSession, water: SurfWater, phys: Any | undefined,
     Object.assign(row, {
       rG: r(s.g * inv, 2), rWb: r(s.wb * inv, 2), rWh: r(s.wh * inv, 2), rX: r(s.x * inv, 2), rIn: r(s.inr * inv, 2), rCl: r(q.rider - sum, 3), ap: s.apart,
       hF: v3(hF), hFf: r(along(hF, fwdV), 2), bWF: v3(qLocal.copy(s.bF).multiplyScalar(inv)),
+      bB: r(s.bB * inv, 2), bBp: s.bBp.map((x) => r(x * inv, 2)), bO: r((s.bF.y - s.bB) * inv, 2),
     });
     if (s.hW > 0) {
       const hp = qLocal.copy(s.hP).multiplyScalar(1 / s.hW);
