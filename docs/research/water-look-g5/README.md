@@ -272,3 +272,42 @@ ran. Differences under about 1 ms are noise here.
 - The Canyon's cracked rock under `?bedDetail=on` was not shot with the new cracks.
 - GPU noise is large (q1–q3 about 2.5 ms wide). Small costs cannot be ruled out.
 - No one has played with the switch yet.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 15:58 UTC, 2026-12-09. The builder's text above is unchanged.*
+
+- **The branch** [M]: head `0a43d4a4` on the remote, as handed back. One commit, with the trailer.
+- **The scope** [M, read in the diff]:
+  - The thin layer is added only under `lookSwitchState.thinFoam`, after every other foam rewrite in `WaterSurface.ts`.
+  - The cracks' change is inside the bed detail's program, which compiles only with `?bedDetail=on`.
+  - `src/main.ts` pins `thinFoam: undefined` online.
+  - The solver gains one typed config field, which it never reads. `PhysicalMode.ts` changes a comment only.
+- **The maths** [M, read]: the shader's line and its CPU mirror are the adding method for a non-absorbing layer over
+  the water's albedo, R + T²·U / (1 − R·U) with T = 1 − R. R is `FOAM_REFLECTANCE.aged` (0.18), sourced in
+  `foamAlbedo.ts`.
+- **Types and tests** [M, run again]: `tsc --noEmit` exits 0 on both configs. The three touched test files pass, 15 of
+  15. I did not run the wider suite again.
+- **Rule 1** [M, the table above against G1's]: every sea's hash equals G1's, off and with every switch on. The probe
+  steps the solver only, so this shows the new config field is inert there.
+- **Names and paths** [M]: no local path, personal name or e-mail, and no other game's name, in G5's diff or commit
+  message.
+- **The sheets, by eye:**
+  - **Sheet 2:** with `?thinFoam=on` the white web fades to a faint trace at the Canyon's inside camera, the Canyon's
+    beach camera and the Beach paddling out. Padang's reef keeps its web: its foam is young, as the builder reports.
+    The Beach shallows do not change: their marks are the sun's glints.
+  - **Sheet 5:** the coral's closed rings are gone at Padang's lineup. Short, fainter arcs are left.
+- **My call on §4's colour check (item 2):** read it as warm against its own base.
+  - The check means red rises at least as much as green, in proportion to the base under it.
+  - The advisor's own numbers for a realistic focus at 6° are relative: red up 14 %, green up 5 %.
+  - Seen through teal water, whose green is about six times its red, any warm light adds more green than red in
+    absolute terms. So "red ≥ green in the excess" cannot be met by a residual of the right colour.
+  - On that reading, today's residual is warm (red up 33 %, green up 18 %). The blur at σ 0.08 passes all three checks
+    at 6°: Δ 0.92, the brightest block 1.084 (the limit is about 1.08), and the colour. It keeps 2° and 48°.
+  - So the blur is to be built inside `?causticSun=on`, as round G5b.
+- **Open, not for this round:**
+  - Young foam is still painted at 0.84, where the sourced reflectance of fresh foam is 0.50. That is why Padang's
+    reef keeps a bright web.
+  - No photograph has been compared, and there is no motion check of `?thinFoam=on`.
+- **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
+  looked at them.
