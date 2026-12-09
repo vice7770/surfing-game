@@ -421,3 +421,32 @@ distance to the shoreline is along +z to the column's first cell with still dept
   replays verify.
 - **The peel** was not re-measured. The bot probe's seas equal W1's (same onset counts), so W1's peel stands for Big.
 - Nothing was merged. The defaults, the baselines, the surfer and the water are unchanged.
+
+## The coordinator's check
+
+*Claude (coordinator, wave track), about 03:50 UTC, 2026-12-09. The builder's text above is unchanged.*
+
+- **Branch** [M]: head `1937e74b` on the remote, as handed back.
+- **Rule 1** [M]: I checked part 1's hashes myself against W1's table. There is no change under `src/` beyond W1's 14 files.
+- **The bot line** [M, `runs/bots.md`]: the pass counts agree with the hand-back.
+
+  | Rule | tall 50° | tall 60° | Compress 50° | Compress 60° |
+  | --- | --- | --- | --- | --- |
+  | today | 6 of 42 | 6 of 42 | 9 of 42 | 23 of 42 |
+  | `vb` | 0 of 44 | 0 of 44 | 1 of 44 | 11 of 44 |
+  | kennedy | 1 of 39 | 3 of 39 | 0 of 39 | 0 of 39 |
+
+  No cell reaches half, so the case is not H on any rule.
+- **The report's group counts:** for today and `vb`, my own counts from the ride files [M] match the builder's on every
+  row.
+- **The ruling** [the coordinator's call]: CLAUDE.md's ride-for-ride regression rules compare a change on the same
+  rides. A wave change gives different catches: only 54 of 162 matching Big ride ids stand at the same sea time. So
+  `vb`'s extra balance falls are reported as a finding about the new wave, not as regressions of a rider change.
+- **The case for the turn round on `vb`** [I]:
+  - The pattern is W: the drag stays in its band, and gravity falls below the drag by the third second.
+  - The confound decides how to read it. At full lock the bot reaches only about 28–38° against the 50–60° asked, so it
+    slides to the foot.
+  - So these runs measure the turn's authority, not whether the face could hold a rider who reached 50–60°.
+- **Open:**
+  - the drag over load at 5–7 m/s on the held lines (0.04–0.40×), which is likely the slope correction [I];
+  - an open-shoulder distance.
