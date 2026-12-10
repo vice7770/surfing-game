@@ -514,7 +514,7 @@ the roll ledger, the ringing.
     − `w`), + when the board slides to the turn's outside;
   - **the fins' attack (an estimate, said so)**: the rows carry no fin read (the held-line tap's `fa` is not in this
     probe), so the centre fin's attack is estimated as the slip β_W plus the yaw rate × the centre fin's lever behind the
-    board's centre of mass (0.80 m: 0.889 − 0.09 m from the tail, less `scz` 0.056 m... taken as 0.80 m) / v_W, the side
+    board's centre of mass (0.743 m: the fin 0.09 m ahead of the tail is 0.799 m behind mid-length, the centre of mass 0.056 m behind it, `scz`; first written as 0.80 m by a slip, corrected before any E1 row was read) / v_W, the side
     fins ±3° toe; against `FIN_STALL` 18°;
   - **the roll ledger** (`w` row, about the board's long axis, signed + rolling the board deeper onto the turn's rail):
     the water's righting (the sum of `qB`, `qP`, `qAm`, `qRad`, `qFr`, `qRail`, `qFin`, `qFro`, `qSuc`, `qBed`), the
