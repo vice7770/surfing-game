@@ -444,3 +444,41 @@ on `railH`, as its numbers were written.
   three of the four cells. Whether the line then holds or slides is the next layer, read on ψ_W and the forces across.
 - **Runs**: seeds 1–3, today's water, with the tap, `jobs5.txt`, after stage 2's starts (its own bundle
   `bin/held-probe-d6.mjs`, `build.sh d6`).
+
+## Amendment D (12:00 UTC): the phase-2 arms, proposed for review (none built, no row of any arm exists)
+
+Registered before any arm is built or run, from phase 1's readings (README). One new switch, **`?upTurn=`**, off by
+default, read by the dev address only and pinned off in online rooms (as every step's switches). Each arm runs on 1a
+(the S-line from his catch, `hisway:sline`, Big vb, seeds 1–3), on 1b's held line (C1, today's water, the tap) and on the
+stability report (quick after each change, full before review).
+
+**What they answer.** The S-line's first up turn throws him to the inside at speed: of the 15 rides that reach it, 8
+fall within 1.7 s of its start (0.65 s p50), all balance, at 11.5–12.2 m/s through the water; over the last 0.6 s the lean
+runs 21° → 59° toward the turn against an ask of 50°, while the board's own yaw rate rises with the lean's demand
+(g·tan(lean)/v) to 46°/s and then falls (37, 37, 22°/s) as the demand climbs to 54–77°/s. The arms keep the lean asked
+within what the board carried at that speed. They do not answer the held line's first second (the bench's start, [I]),
+and whether the board's pull at a deep rail at 9.5–12 m/s is right is a water question (3.8x/3.8y), not theirs.
+
+1. **`upTurn=ceiling`** (no new motor; an existing ask narrowed, not widened): the stick's lean ask is held to
+   L(v) = 50° up to 9 m/s through the water, falling linearly to 42° at 12 m/s and 42° above (42° = atan(v·ω/g) at
+   12 m/s with ω 0.75 rad/s, the yaw rate the board held before the falls). Below 9 m/s it is today's game, bit for bit.
+2. **`upTurn=pace`** (no new motor; an existing pace narrowed): the lean asked's pace (`leanPace`, `LEAN_IN_RATE`
+   1.4 rad/s) × k(v), k = 1 up to 9 m/s through the water, 0.5 at 12 m/s and above, linear between; the ask's ceiling
+   unchanged. Below 9 m/s, today's game bit for bit.
+3. **`upTurn=push`** — **a new motor: his call.** At the stick's press, for 0.3 s, the legs push the board across the
+   deck toward the outside of the turn (the body reacted inward), bounded by the feet's grip, and the twist sent against
+   the stick bounded at 30 N·m while it acts: the surfer's lean-in without the bicycle's counter-steer (ruling 29 §2's
+   "a direct weighting of the rail toward the lean may be the honest form"). Not built or designed further until he
+   rules.
+
+**Predictions** (against A0 on the same rides; 1a's numbers are A0 `hisway:sline` over 19 rides, 15 reaching an up turn):
+
+| | held ψ p50, each of the four cells | 1a: falls within 1.7 s of the first up turn (of 15) | 1a: the first up turn's heading change by 1.2 s, rides standing in both | 1a: turn pairs (9) and their ground speed kept (0.70) | 1a: standing at tS 3 s (9 of 19) |
+| --- | --- | --- | --- | --- | --- |
+| `ceiling` | within ±2° (the line runs at 6–10 m/s and its lean never passes 20° in the first 2 s) | 2–5 | −1 to −6° | 11–15 pairs; 0.72–0.80 | 11–14 |
+| `pace` | within ±2° | 3–6 | −3 to −8° | 10–14 pairs; 0.71–0.78 | 10–13 |
+| `push` [I, wide] | +4 to +12° (the start lean comes over without the downhill yaw) | 6–10 (the lean comes in sooner; the ceiling is today's) | +2 to +6° by 0.5 s | 8–12; 0.66–0.75 | 8–12 |
+
+`ceiling` and `pace` trade turn for stability above 9 m/s; each reports both (falls and the heading change), per his
+main objective. No arm changes a ride whose speed through the water stays under 9 m/s while the stick is held
+(`ceiling`, `pace`): the stability report's rides that do so are predicted equal row for row.
