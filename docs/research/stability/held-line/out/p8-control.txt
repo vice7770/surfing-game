@@ -1,0 +1,9 @@
+21:57:05 UTC
+pass on seed 4 (the first finished): 8552 hisway rows and the weights row equal to p2 sl/A0, pl left out; seeds 1-3 are checked as they finish
+seed 4: p2 8552 rows, p8 8552 rows, differing 0; kinds {'stand': 4, 'weights': 1, 'f': 1709, 'o': 1706, 'w': 1706, 'b': 1706, 'r': 1706, 'summary': 14}
+CONTROL PASSES
+seed 1: p2 8571 rows, p8 8571 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 1715, 'o': 1709, 'w': 1709, 'b': 1709, 'r': 1709, 'summary': 13}
+seed 2: p2 12780 rows, p8 12780 rows, differing 0; kinds {'stand': 7, 'weights': 1, 'f': 2556, 'o': 2550, 'w': 2550, 'b': 2550, 'r': 2550, 'summary': 16}
+seed 3: p2 12769 rows, p8 12769 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 2553, 'o': 2549, 'w': 2549, 'b': 2549, 'r': 2549, 'summary': 13}
+seed 4: p2 8552 rows, p8 8552 rows, differing 0; kinds {'stand': 4, 'weights': 1, 'f': 1709, 'o': 1706, 'w': 1706, 'b': 1706, 'r': 1706, 'summary': 14}
+CONTROL PASSES

@@ -38,7 +38,22 @@
    angle. He falls about 1.5 s after passing 6 m/s, at about 2 m/s. No ride on either test stays above 6 m/s for 8 s,
    and no balance version tried changes when he drops under it. To keep pace with the wave he would have to point
    40–50° along it. The rides almost never do, and the few moments they do lose speed too. Next proposed: a test rider
-   who angles along the wave from the stand, to tell his line from the wave's face.
+   who angles along the wave from the stand, to tell his line from the wave's face. (Corrected in phase 8: the S-line
+   rides do ask for that angle, at full lock from half a second after the stand. The board turns only 7–8° in that
+   second, so they too reach the bottom pointing at the beach.)
+9. Asked to turn along the wave at full lock right after the stand, the board takes about 1.3 s to turn 15°. About half
+   of that is you: the lean the stick asks for builds for 0.3 s, and the body follows about 0.35 s behind. The other
+   half is the board: once its rail is in, it turns as much per degree of rail as on flat water, but the rail is still
+   small, 27° when the heading reaches 15°, where real bottom turns roll 34–46° in about 0.8 s. Meanwhile the board
+   speeds up from 7.8 to 10.6 m/s and reaches the bottom. Against measured real bottom turns, the game's board on a deep
+   rail (40° or more) turns 1.0–1.8 times wider, and on the rails it reaches in that first second 2–3 times wider.
+10. Put straight onto the angled line at the stand (a test only, and an unnatural start), the test rider could not stay
+    on it: 30 of 40 fell within 2 s, in the test's own hard correcting turns at 7–10 m/s, the same fast-turn fall as
+    line 1. So no ride showed the line directly. The wave's face did. 2–6 m in front of the crest the water rises
+    2.2 m/s on a 17–20° slope all ride long, and boards angled along the wave there gained speed. By the energy balance,
+    a line held there keeps about 11 m/s, 40 km/h (9–10 m/s with the water's known upward-flow error fixed). So on Big
+    waves the face can hold speed along it. What is missing is getting onto that band and holding it without a hard
+    turn. Next proposed: the same test with gentle steering, and with the board's heading held by the test.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -53,7 +68,9 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
 - phase 5: N (17:09, the measured rows pushed probe-only);
 - phase 6: none (read only, on rows already on disk; no game row);
 - phase 7: O (20:51, the judging lines; recorded after the reading, which is read only, on rows already on disk; no game
-  row).
+  row);
+- phase 8: P (21:42, the placed trim, before its rows). Its (c) and the carve's read are read only, on rows already on
+  disk.
 
 Every number below gives its input, sample, time and frame.
 
@@ -2115,12 +2132,18 @@ gravity along the path is −0.03 to −0.48. The hull's pressure takes about 50
 
 ### The test rider's line, or the physics? [M for the counts, I for the reading]
 
-- **The scripts steer off the wave by never steering along it.**
+- **The scripts steer off the wave by never steering along it.** (Corrected in phase 8: the S-lines do steer along it,
+  and the board does not turn in time. See the last item.)
   - His way and the S-line both ride straight in from the stand, within 3° of the wave's travel to tS 1.5.
   - At 9–11 m/s, keeping pace with a 6–7 m/s crest needs a track of 39–52°.
   - So the board outruns the crest by 2–4 m/s, and it is at the foot by tS 2 on most rides.
   - The S-line's up turn waits for 0.2 of the face, so it starts at the foot.
-  - Nothing in the scripts aims along the wave or holds a height on the face.
+  - ~~Nothing in the scripts aims along the wave or holds a height on the face.~~ **Wrong (phase 8):**
+    - The S-line's held line aims the nose 50° from the fall line, at full lock toward the open side, from tS 0.5 s
+      (`sline`) or 1.0 s (`sline1`).
+    - The board turns only 6.7–8.3° in that first second (phase 8 (c)).
+    - So the S-lines' straight run to the foot is the turn's delay, not a line never asked. Plain line 8 and item 21
+      below carry the same correction.
 - **Rides still on the face at tS 3 keep their speed more often, but the groups are small** (A0, standing at 6 m/s or
   more then):
   - hw: on the face at tS 3, 9 of 12 still stand at 6 m/s or more at tS 6, against 5 of 38 at the foot.
@@ -2203,6 +2226,386 @@ side by side. The predictions are [I].
    - Only after Q1 shows that a line kept on the face keeps speed. Otherwise it climbs into the same loss.
 4. **Not proposed: less drag.** The foot's drag reads as a planing hull's (above), and 3.9f and the advisor called
    lowering it a fake.
+
+## Phase 8: why full lock barely turns the board, and a board placed on the angled line (amendment P)
+
+The coordinator's phase 8 order, after Q1 was withdrawn:
+- **(c), read only:** split the first ~1.5 s at full lock into three parts:
+  1. the stick to the lean asked;
+  2. the ask to the body's bank;
+  3. the bank to the heading.
+- **(b), probe-only:** put the board on the angled line at the stand, to ask whether a held line on this face keeps
+  speed.
+
+**A correction to phase 7.** Phase 7 said "Nothing in the scripts aims along the wave or holds a height on the face".
+That is wrong:
+- The S-line's held line (phase −1) puts the stick at full lock toward the open side from tS 0.5 s (`hisway:sline`) or
+  1.0 s (`sline1`). It aims the nose 50° from the fall line.
+- It barely turns the board in its first second.
+
+So phase 7's finding stands, now with its cause: the scripts ride within 3° of the wave's travel to tS 1.5 s. But for
+the S-lines that is because the board does not turn in time, not because the line was never asked. The same correction
+applies to plain line 8 and to item 21 of the HSM edits.
+
+### (c) The first second at full lock, split (`tools/turnsplit.py`, `out/p8-turnsplit.md`) [M]
+
+**The rides.** A0, Big seeds 1–5 (1a) and 1–3 (hw), his catch, Compress throughout (depth 0.30):
+- The S-lines go to full lock (|stick's lean| ≥ 49°) at tS 0.50 (`sline`) or 1.00 s (`sline1`). They reach a heading of
+  15° toward the side under the stick on 21 of 26 and 17 of 25 rides. The rest leave full lock (an up turn's trigger at
+  share 0.2, or a fall) at 13–14° after 1.1–1.2 s.
+- His way's steers (hw, `hisway:left|right`) hold full lock from tS 1.0 to 2.0 s. None reaches 15° by the release; it
+  is 8.2° (p50) there. `rev` and `revR` match `left` and `right` in this second, so there are 36 distinct rides, not 72.
+
+**The chain at fixed times after full lock** (p50, degrees toward the side):
+
+| bench | +s | rides | lean asked | body bank | rail on the water | heading |
+|---|---|---|---|---|---|---|
+| `sline` (7.1 m/s at full lock) | 0.25 | 26 | 21.4 | 4.6 | 1.8 | −1.9 |
+| | 0.5 | 25 | 41.4 | 10.6 | 6.8 | −0.3 |
+| | 0.75 | 25 | 49.9 | 17.4 | 14.1 | 3.8 |
+| | 1.0 | 23 | 50.0 | 23.2 | 17.0 | 6.7 |
+| `sline1` (8.9 m/s) | 0.5 | 25 | 41.4 | 11.0 | 5.9 | −0.4 |
+| | 0.75 | 24 | 49.9 | 22.4 | 16.4 | 2.5 |
+| | 1.0 | 22 | 50.0 | 28.3 | 21.0 | 8.3 |
+| hw, left / right (9–10 m/s) | 0.5 | 17 / 18 | 41.4 | 12.5 / 11.6 | 6.9 / 6.6 | −0.8 / −0.2 |
+| | 0.75 | 15 / 18 | 49.9 | 23.9 / 22.4 | 16.9 / 17.0 | 2.6 / 2.8 |
+
+**The split.** The stages overlap in time, so each part is the lag of one signal's half-way mark behind the one before:
+- the ask at 25°, half its 50°;
+- the bank at half its value when the heading reaches 15° (B15);
+- the heading at 15°.
+
+The three parts add to the whole time exactly. A first try split by the level B15 itself; it gave part 3 as 0 on every
+ride, because the bank is still rising at t15, so it is not used.
+
+| group | rides | full lock to 15° of heading, s | 1. stick to ask | 2. ask to bank | 3. bank to heading | shares 1 / 2 / 3 | B15 bank / R15 rail, ° | 3a bank's half-way to the rail's / 3b rail's to 15°, s | the wrong-way swing: least heading, °; back to 0 at, s | speed at full lock / ask / bank / 15°, m/s | face share at the same marks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `sline` | 21 | 1.38 (1.17–1.52) | 0.30 | 0.32 (0.27–0.57) | 0.60 (0.45–0.77) | 0.22 / 0.33 / 0.45 | 34.2 / 26.5 | 0.05 / 0.51 | −2.5; 0.60 | 7.07 / 8.30 / 10.21 / 10.59 | 0.67 / 0.55 / 0.23 / 0.06 |
+| `sline1` | 17 | 1.23 (1.20–1.38) | 0.30 | 0.35 (0.32–0.40) | 0.67 (0.47–0.77) | 0.23 / 0.26 / 0.51 | 34.2 / 30.1 | 0.05 / 0.55 | −2.3; 0.65 | 8.92 / 9.91 / 10.29 / 10.64 | 0.47 / 0.31 / 0.18 / 0.04 |
+| both | 38 | 1.27 (1.18–1.50) | 0.30 | 0.35 (0.27–0.47) | 0.60 (0.45–0.77) | 0.22 / 0.30 / 0.48 | 34.2 / 27.2 | 0.05 / 0.55 | −2.4; 0.64 | 7.81 / 8.95 / 10.26 / 10.63 | 0.60 / 0.47 / 0.22 / 0.05 |
+
+The per-seed rows are in `out/p8-turnsplit.md`. Seeds differ mostly in part 2, which runs 0.28–0.89 s by seed.
+
+**What it says:**
+- **About half the delay is the rider's.**
+  - The ask's ramp is fixed: `LEAN_IN_RATE`, 1.4 rad/s (about 80 °/s), puts 25° at 0.30 s on every ride.
+  - The body's lean follows 0.30–0.35 s behind. The bank's half-way mark is about 17°.
+  - The body leans at 49 °/s when it passes 17° (p50, 39–65; 49 S-line rides). From full lock to there its mean is
+    27 °/s, because it starts slowly.
+  - Real rolls of 46–61 °/s (the whole-turn mean in the sensor study) are in the same range as the lean once it runs.
+    The slow part is its start.
+- **About half is the board's.**
+  - The rail follows the bank within 0.05 s.
+  - The heading then takes 0.55 s from the rail's half-way mark to 15°.
+  - Over that stretch the board turns 1.22 °/s per degree of rail (p50, 24.6 °/s at a mean rail of about 20°).
+  - 3.6k's flat-water held rail is 1.30–1.39 at 7 m/s. 3.6k and the steady frames below give about 1.1–1.5 at 8–12 m/s.
+  - So the board is not slow per degree in this second. The rail is small: 27° when the heading reaches 15°.
+- **The first 0.6 s turns the wrong way** by 2.4° (p50). That is 3.6b's and 3.6l's swing away, still there. The heading
+  is back at 0 only at +0.64 s.
+- **The speed runs away meanwhile.** From full lock to 15° the board goes from 7.8 to 10.6 m/s and from 0.60 to 0.05 of
+  the face. By the time the board is angled it is at the foot. Phase 7's stall follows from there.
+
+**What earlier rounds already had, and what is new.** The earlier rounds, sources as given:
+- **3.2L** set `LEAN_IN_RATE` 0.5 → 1.4 (ruling 29q), timing a 30° rail at 0.85 s standing and 0.97 s in Compress at
+  7.7 m/s. The same README:
+  - 3.2m: "The rate is not the limit";
+  - 3.2q: the ask delivers 50° in 0.6 s "while the turn that must balance it needs about a second to build".
+- **3.6b:**
+  - the ask at 20° at +0.23–0.25 s and 40° at +0.5 s;
+  - the body 11–12° at +0.5 s on Big at 7–8 m/s;
+  - the course turning away for 0.35–0.45 s;
+  - t5 (5° of course) at 0.78 s in Compress.
+  - `leanPace=stance` gained 1.1° at +0.5 s and 3.4° at +1.0 s, but regressed 51 rides.
+- **3.6l:**
+  - the body at 10.2–16.5° by +0.5 s on the balance's picture;
+  - "about 3×" faster is possible only with the ankle at its range and the hips' twist at its 100 N·m clamp;
+  - the delay is the balance's own aim (a steady turn that brakes its lean). Nothing was built.
+- **3.8r, 3.8u and 3.9j's A2** doubled the ask's pace at the onset. The bank came 0.24–0.35 s sooner, with a deeper
+  wrong-way swing. They failed the falls lines, or his eye.
+  - 3.8u: "the turn is not faster enough", 12-03.
+  - 3.8r's reversal V2 is the one he liked: "turn looks much faster and stable, good direction", 12-10.
+- **3.9j's design study:**
+  - at +0.5 / 1.0 s, body 11.7 / 30.8°, rail 6.9 / 21.6° and heading −0.2 / 8.6° on vb at about 10 m/s;
+  - "the heading waits for the rail";
+  - the rail's step near 60 N·m, crossed at +0.63–0.68 s.
+- **3.9l's hip throw** spun out (his "spins out of control").
+- **3.9m and 3.9n** did not change the onset.
+- **3.6k** measured the turn per degree of rail held on flat water (1.30–1.39 °/s at 7 m/s).
+
+New here:
+1. The time to a heading of 15°, split into three parts with their shares, per seed. Before, only 3.6b's t5 (5° of
+   course) and 3.2L's time to a 30° rail existed.
+2. The board's turn per degree of rail while the rail comes in, at 8–10 m/s in the game. It is the flat-water value, so
+   the bank-to-heading part is the rail's size, not the board's response.
+3. The bank-to-rail lag at 7–9 m/s: 0.05 s between the half-way marks.
+4. The speed and the face share at each mark. The turn finishes at the foot.
+
+### The board's turn per degree of rail, and its radius, against a real bottom turn (`tools/railturn.py`, `out/p8-railturn.md`) [M; the comparison is I]
+
+The coordinator's note (from the wave track's sensor study, Shormann and in het Panhuis 2020, PLOS ONE, PMC7173857):
+- Real bottom turns run 69–92° of heading in about 0.8 s, whole-turn means of 97–109 °/s.
+- The board rolls 34–46° at a mean of 46–61 °/s, entering at 6.2–8.8 m/s. So the radius is v/ω, 3.7–4.6 m.
+- Whole-turn means only; the roll's reference is not stated.
+
+**The game's rows.** A0, both benches, standing frames from tS 0.5 s with a rail of 10° or more: 10,856 frames, 169
+rides. The yaw rate is the board's about the vertical (the `f` row's `yaw`), toward the rail's side. The table keeps
+the foot only (face share under 0.1, surface under 3°), where gravity does not turn the nose, and drops the frames
+within 1 s of a fall. The radius is vW/ω.
+
+| rail, ° | 6–8 m/s: yaw rate, °/s; per degree; radius, m (frames) | 8–10 m/s | 10–12 m/s |
+|---|---|---|---|
+| 20–25 | 53.5; 2.44; 7.6 (21) | 34.8; 1.53; 15.4 (257) | 23.1; 1.02; 27.7 (124) |
+| 25–30 | 74.2; 2.71; 6.1 (14) | 33.5; 1.18; 16.4 (167) | 32.7; 1.14; 18.1 (200) |
+| 30–35 | – | 41.8; 1.28; 12.5 (147) | 39.3; 1.20; 15.5 (99) |
+| 35–40 | – | 55.0; 1.46; 9.5 (112) | 48.5; 1.33; 12.5 (33) |
+| 40 and more | 96.0; 2.10; 4.7 (23) | 77.0; 1.68; 6.8 (103) | 79.0; 1.60; 7.6 (96) |
+
+- **At a rail of 40° or more, the game's radius is 4.7–7.6 m, 1.0–1.8× the real 3.7–4.6 m.** At 30–40° and 8–10 m/s it is
+  9.5–12.5 m, 2–3× the real radius. The real turns run at 34–46° of roll, so the fair comparison is the 40° row.
+- **The game turns as a level coordinated turn at its rail, and a little more.** g tan φ / v gives 39.8, 47.9 and
+  62.5 °/s at 9 m/s and 32.5, 37.5 and 45°. The game gives 41.8, 55.0 and 77.0 (1.05–1.23×).
+- **A real bottom turn is tighter than a level turn by its load factor** [I]. At n ≈ 2.1 (Forsyth's bottom turn, as 3.2q's
+  advisor read it) the radius v²/(g√(n²−1)) is 2.1–4.3 m at 6.2–8.8 m/s. 3.2r found n pinned at 1/cos φ in the game by
+  vertical equilibrium; the extra load needs the wave's own vertical acceleration at the bottom.
+- **So in the first second the gap is mostly the rail.** It reaches 27° at the 15° heading (1.27 s), where real rolls
+  reach 34–46° in about 0.8 s. The rest is a per-degree gap of up to about 1.5× at a 40° rail.
+- **Prior attempts on the carve** (the sources as given):
+  - 3.2q's advisor ("the carve is the heeled bottom"; real 1.8× faster than a level board at 42°);
+  - 3.2r (three routes to a higher load, none raised the turn);
+  - 3.2u `?hull=rail` (nothing in the ride);
+  - 3.6k (every rail law left the turn per degree unchanged);
+  - 3.8m `?railWet=on` (he could not tell the difference);
+  - 3.8x (the rider's fore-aft place moves G; his weight forward failed rule 9).
+  - The hull's pressure-centre law (0.667 against a measured 0.69–0.80) is named by the advisor and not built.
+- **A board-side candidate, for his call** [I]: a higher turn per degree of rail at 8–12 m/s, toward a real bottom turn's
+  load. Every rail and hull law tried so far left it unchanged; the load factor is the only lever not tried in the ride.
+  It is a change to the board's physics, so it is Vicente's call. The rider-side lever, more rail sooner, is larger in
+  the first second.
+
+### (b) A board placed on the angled line at the stand (probe-only; amendment P; `tools/placeread.py`, `out/p8-place.md`)
+
+**The caveat (P.6).** The start is not natural. On his way's first standing step the board is turned to the keep-pace
+heading in one step and the rider is re-mounted plumb, so the balance restarts. The test asks what the face gives a
+board already on the line, not whether he can get there; (c) answers the getting there.
+
+**What ran.** A0 only, Big seeds 1–8, 8 s, `hisway` and `hisway:place` on the same waves (40 rides each), `PEEL=on`.
+Runs 21:44–22:12 UTC, caps "4 8". Built from 2a2dc1a3 (`bin/place-probe.mjs`).
+
+**The control passes** (P.2, `tools/p8control.py`, `out/p8-control.txt`). On seeds 1–4 every `hisway` row, the
+`weights` row included and the new `pl` rows left out, equals p2's `sl/A0` row: 8571, 12780, 12769 and 8552 rows,
+0 differing.
+- **A deviation from P.1.** I opened the gate at 21:57 on seed 4 alone, the first to finish. Seeds 5–8 started from
+  21:57 to 21:59, before seeds 1–3 had been checked.
+- Seeds 1–3 passed at 21:59, before any of seeds 5–8 finished. Had one failed, seeds 5–8 would have been stopped.
+
+**The dose is not delivered** (P.3) [M].
+- **D1 holds on 40 of 40**: the nose is 0.02° (0.01–0.03) from the keep-pace heading recomputed on the tS 0 row.
+  - The keep-pace heading at the stand is 39.7° (26.2–47.9) from the wave's travel.
+  - The board stands at 5.82 m/s (4.68–6.61) through the water, at 0.78 of the face (0.70–0.85), 3.0 m (2.3–3.5)
+    ahead of the crest. On 6 rides cos k was clamped.
+- **D2 holds on 1 of the 10 placed rides still standing at tS 2.** The dose needed 5.
+- **The placed rides fall early.** 30 of 40 fall within 2 s, against 4 of 40 on his way.
+  - They fall at tS 1.32 s (0.99–1.58), at 8.24 m/s (7.13–8.87); 26 of 30 fall to the inside.
+  - Every one falls in one of the controller's own full-lock turns:
+    - 22 in its turn back toward the open side (the stick's mean over the last 0.5 s toward the side);
+    - 8 in its turn down, 7 of them before tS 0.85.
+  - The controller turned down first because the board stood above 0.65 of the face (the shift −15° on 32 of 40 at
+    tS 0.5). Then the speed grew, the keep-pace heading grew from about 37 to 50°, and the aim swung back up at full
+    lock (a 2.5 gain saturates at 23° of error). That is phase 1's first up turn pressed at 7–10 m/s, the fall this
+    round started from.
+- **The one ride on the line does not test the line.** It is seed 8 wave 4, placed at 7.2 m/s, 4.7 m ahead of the crest.
+  It stood in breaking water from the placement: `brk` 0.31, then `vfr` 0.9 by tS 0.6. The water under it sped up
+  along the wave's travel from 2.6 to 7.3 m/s, the crest's speed, so the keep-pace heading ran to 90°. D rose to
+  5.5–6.9 m/s², and it fell at tS 2.05 at about 2.4 m/s.
+- **So amendment P's call is not made.** There is no ride on the line in unbroken water. Read by the rule's letter on
+  every placed ride, the paired O3 (−4.12 s, n 7) says "does not hold", but those drops are the early falls'.
+
+**The lines, both scripts side by side** (P.4) [M]:
+
+| script | rides | balance falls by 8 s | O1 at 6 m/s or more | O2 stalls | other causes | first drop under 6: dropped / fell first / stood 8 s / never at 6 | O3, s | vW at tS 3 (n) | at tS 5 | at tS 8 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `hisway` | 40 | 33 | 0 | 33 | 1 | 36 / 0 / 0 / 4 | 4.98 (4.80–5.49) | 9.58 (36) | 6.03 (35) | 2.61 (6) |
+| `hisway:place` | 40 | 35 | 28 | 7 | 4 (lost board) | 7 / 24 / 0 / 9 | 1.02 (0.94–3.25) | 9.29 (5) | 5.30 (2) | 4.36 (1) |
+
+- **Stability:** placing the board on the line trades his way's late stalls (33) for fast falls (28 of 35 at 6 m/s or
+  more), most within 2 s. That is far worse.
+- **Agility:**
+  - The placed nose stays at 40–43° from the wave's travel to tS 0.5. Then the controller's down turn takes it to 23° at
+    tS 1 and 13–14° by tS 1.5–2 (p50 of those standing).
+  - Placed rides standing at tS 1.5 with the nose 25° or more along: 5 of 20 (10 of 31 at tS 1.0). His way: 2°.
+- **Speed and place while standing** (p50):
+
+| tS, s | `hisway`: vW, m/s; share; m ahead of the crest | `hisway:place` (standing) |
+|---|---|---|
+| 0 | 5.82; 0.78; 3.0 | 5.82; 0.78; 3.0 (40) |
+| 0.5 | 7.04; 0.65; 4.0 | 5.72; 0.77; 3.0 (40) |
+| 1 | 8.97; 0.45; 5.5 | 7.03; 0.73; 3.7 (32) |
+| 1.5 | 10.46; 0.21; 7.5 | 7.62; 0.58; 4.3 (20) |
+| 2 | 10.73; 0.06; 9.7 | 7.76; 0.43; 5.9 (10) |
+| 3 | 9.58; 0.01; 12.9 | 9.29; 0.08; 9.0 (5) |
+
+  - The placed boards stay 3–4.3 m ahead of the crest to tS 1.5 and gain from 5.7 to 7.6 m/s there while angled.
+  - Their first 0.5 s holds level (5.82 → 5.72) where his way gains 1.2. The placement's transient is in that half
+    second: the board re-set on the line with the water under it, the rider re-mounted plumb, and the controller's
+    down turn.
+
+**The face, the water's rise and the drag (the coordinator's addition)** [M rows; the trim is I].
+- **The face share is the wrong ruler late in the ride.** After about tS 3 the wave frame reads boards 9–15 m ahead of
+  the crest as 0.2–0.6 of the face, because the lower face is long and gentle. So the bands are given by the distance
+  ahead of the crest too (the `b` row's `aoc`).
+- **By the distance ahead of the crest**, standing rows of both scripts from tS 0.5 s (p50):
+
+| ahead of the crest, m | frames | the water's rise w, m/s | slope, ° | face share | the implied trim at w, m/s | with w 0.5 / 0.7 lower (3.9g) |
+|---|---|---|---|---|---|---|
+| 0–2 (the top) | 473 | 0.93 | 7.1 | 0.98 | 2.8 | under 2 / under 2 |
+| 2–4 | 1734 | 2.23 | 19.0 | 0.74 | 11.5 | 10.1 / 9.3 |
+| 4–6 | 1909 | 2.19 | 18.2 | 0.51 | 11.4 | 9.9 / 9.1 |
+| 6–9 | 2253 | 1.08 | 9.5 | 0.20 | 5.2 | under 2 / under 2 |
+| 9–12 | 2890 | 0.18 | 2.0 | 0.03 | under 2 | – |
+
+- **The 2–6 m band keeps its rise all ride.** By time since the stand the rise there is:
+  - 2.24 and 2.28 m/s at tS 0.5–1.5;
+  - 2.14 and 1.93 at 1.5–3;
+  - 2.58 at 3–5 (41 frames);
+  - 2.02 and 1.85 at 5–8 (47 and 67 frames).
+  The slope is 16.7–20.1° at every one.
+- **The wave's face at the tracked crest point** shrinks only from 2.51 m at tW 0 to 2.24 m at tW 5 and 2.06 m at tW 8
+  (`pf`, p50 over the waves).
+- **The drag** (all bands, by the speed through the water): 1.97 m/s² at 5.5 m/s, 1.62 at 7.5, 1.58 at 8.5, 1.61 at
+  9.5, 1.92 at 11.5.
+- **The implied trim** is v = g w / D(v), on that curve. It is the speed at which a board held at its place on the
+  wave loses to drag what the rising water gives it. The energy balance is in the water's frame, with the water's own
+  acceleration left out [I].
+- **A trim at 8 m/s needs a rise of 1.31 m/s** (D(8) 1.60 m/s²). At the crest's 6.68 m/s that is a slope of 11.1°
+  (w = c tan β; the rows give w / (c tan β) 0.98). The 2–6 m band gives 2.2 m/s at 18–19°, 1.7 times the need.
+  - With 3.9g's measured excess taken off (today's upward flow is 0.5–0.7 m/s too large at the stand;
+    `?flowW=kinematic`, off by default), it still gives 1.5–1.7 m/s, and a trim of about 9–10 m/s.
+  - A trim at 6 m/s needs 1.13 m/s (9.6°).
+- **Measured, not inferred: the energy balance frame by frame** (`tools/p8energy.py`, `out/p8-energy.md`; unbroken water,
+  none within 0.5 s of a fall):
+  - At the foot (9 m or more ahead of the crest) the balance predicts the speed change exactly: measured − predicted
+    0.04 m/s² (p50, 9,707 frames).
+  - On the face the board gains more than the balance predicts: +0.72 m/s² (p50, 4,938 frames; correlation 0.67).
+    So the trim above is, if anything, low [I].
+  - **The angled frames gain on the face** (placed rides, unbroken water, means):
+    - 2–4 m ahead, track 15–30° and 30–45°: +4.8 m/s² at 6.9–7.4 m/s (439 frames, 17 and 8 rides);
+    - 4–6 m ahead: +2.0 and +1.35 at 8.5 and 7.7 m/s (91 and 69 frames, 6 and 3 rides).
+    - Only at 6–9 m (where the rise falls to about 1 m/s) do they lose, −0.6 to −1.5.
+    - Phase 7's angled frames lost speed because they sat where the water barely rose (−0.07 to 0.60 m/s), not on
+      this band.
+  - **Breaking water costs.** The placed rides' 134 breaking frames (4 rides) carry a D of 5.25 m/s² (p50), with the
+    water moving along the wave's travel at 5.7 m/s.
+- **Where a held line could stay above 6 or 8 m/s:** 2–6 m ahead of the crest, about 0.35–0.8 of the face, at the
+  keep-pace heading (45–53° from the wave's travel at 9–11 m/s), for the whole 8 s while the wave stays unbroken there.
+  - Not on the top 2 m (7°, a rise of 0.9 m/s).
+  - Not 6 m or more ahead, below 6 m/s after tS 1.5.
+
+**The peel prints** (`pl`, `pf`) [M].
+- At the stand, breaking anywhere along 400 m of crest on 2 of 40 waves.
+- By tW 4 s on 13 of 36, by tW 6 s on 22 of 30.
+- On the ride's side within 50 m, at tS 0–3: on 0–3 of the standing rides, either script.
+- So `vb` Big on the Canyon does not peel at the catch. The 2–6 m band is an unbroken 17–19° face, and the breaking
+  comes 4–6 s later, mostly away from the rider.
+
+**The predictions, scored** (P.5):
+
+| prediction | result |
+|---|---|
+| D1 on 90 % or more; k 30–45°; the controller first aims 15° lower | right: 40 of 40; 39.7° (26–48); the shift −15° on 32 of 40 at tS 0.5 |
+| About 0.5 that the dose is delivered | not delivered: 1 of 10 |
+| Speed on the line 5–7 m/s; the likely call "does not hold" | not scored: no ride on the line in unbroken water |
+| The rise 0.5 / 1.0 / 1.2 / 1.0 m/s by band; D 1.7–2.0 at 6–9 m/s | wrong on the rise: 0.98 / 2.25 / 2.27 / 1.24. D right: 1.58–1.74 |
+| The trims 2.5–3 / 5–6 / 6–7 / 5–6 m/s; no band reaches 8 | wrong: 3.1 / over 14 / over 14 / 9.4 on the bands' own curves (11.4–11.5 on the all-band curve at 2–6 m) |
+| 8 m/s needs a rise of about 1.4 m/s, 1.3–1.5 times today's best band | the need right (1.31). Today's best band gives 1.7 times it, not less |
+| Placed rides fall more in the first 2 s, by 0–30 % of the rides, mostly fast | wrong in size: 30 of 40 against 4 of 40 (+65 %). Mostly fast: right (O1 28) |
+| Stalls within ±20 % of his way's | wrong: 7 against 33, because they fall first |
+| Agility: the nose within ±10° of k + shift; 25° or more at tS 1.5 on 60 % | wrong: 5 of 20 at tS 1.5. The one on the line ran off in breaking water |
+
+**My energy check before the run was wrong.** It read "about 5.6 m/s along a line" from D7p and a rise of 1.06 m/s.
+The rows give 2.2 m/s on the band where a held line would sit. D7p itself gained 4.7 → 5.9 → 7.2 m/s while holding
+about 50° for a second.
+
+**What earlier rounds had, and what is new.**
+- **3.9f** measured the push up the face (8–9 km/h each second) against about 3 at the foot.
+- **The advisor's 4 December reading**, for Medium on the old wave and kept in How the Surfer Moves: "On 17° he keeps
+  speed only by pointing almost straight down". Its heading limit on 17° was 40–55° from the fall line (3.9f's row).
+- **Phase 1's D7p** gained speed for about a second at about 50°.
+- **New:**
+  - the rise and the slope by the distance ahead of the crest, over the whole 8 s;
+  - the drag at the speeds reached;
+  - the trim per band, and the rise 8 m/s needs;
+  - the energy balance checked frame by frame (exact at the foot, low on the face);
+  - the angled frames on the 2–6 m band, which gain;
+  - `vb` Big's breaking along the whole crest over time.
+  - On Big with `vb`, the face where a line would sit is not "17°, keep speed only straight down": it is 17–20°, rising
+    2.2 m/s, and on the energy balance it holds about 11 m/s along the keep-pace line (9–10 on the corrected water) [I].
+  - Medium was not measured.
+
+### The answers to phase 8's two questions
+
+1. **Does an angled line on this face hold speed?**
+   - **Not shown directly.** No placed ride stayed on the line in unbroken water: 30 of 40 fell within 2 s in the
+     test's own full-lock correcting turns.
+   - **The face says yes, on a band** [M rows, I the reading]. 2–6 m ahead of the crest the water rises 2.2 m/s on
+     17–20° all ride long. The rise 8 m/s needs is 1.31 m/s. Angled boards there gain speed, and the energy balance
+     there, which under-reads the face, gives about 11 m/s (9–10 with 3.9g's correction).
+   - So the wave-side case for a steeper face is not needed for 8 m/s on Big `vb` [I]. What is missing is a rider who
+     gets onto that band at 45–53° and stays on it without a full-lock turn at 7–10 m/s.
+2. **What part of the first second's delay is the balance against the board?**
+   - About half each, from (c): the ask's ramp 0.30 s and the body's lean 0.35 s, against the board's 0.60 s.
+   - The board's part is the rail's size, not its turn per degree, which matches flat water.
+   - Against real bottom turns, the rail is late and small, and on a deep rail the board turns up to 1.8 times wider.
+
+### The next probe (proposed; nothing run for it)
+
+Each is judged on stability (O1, O2, O3, the falls in the first 2 s and by 8 s) and agility (the heading reached, and
+the time on the 2–6 m band) side by side. The predictions are [I].
+
+1. **The held line, re-dosed. Probe-only, A0, 8 seeds. My first choice.**
+   - **What changes from (b).**
+     - The band is the distance ahead of the crest, 2–6 m (`aoc`), not the face share. (b)'s 0.35–0.65 sat below the
+       face's best band, and its −15° shift above 0.65 sent 32 of 40 boards down first.
+     - No shift inside the band; ±10° outside it.
+     - The stick is capped at ±0.35 and the aim's change at 20°/s, so the test never asks for full lock at 7–10 m/s.
+     - A second arm, `hisway:hold`, if the probe can do it without a `src` change: the board's yaw held at k by a
+       probe-side torque, the stick at 0. That is the face's answer with no rider turns.
+     - Placement only in unbroken water (`brk` under 0.3, `vfr` 0.5 or less).
+   - **The dose:** the nose within 5° of k at tS 0, and 2–6 m ahead of the crest at tS 1 and 2, in unbroken water, on at
+     least half of those standing.
+   - **The call:** P.4's, plus the energy check.
+   - **Cost:** about an hour to build, 8 jobs (about 30 minutes at 4 at once), and this reader.
+   - **Predictions:**
+     - the dose delivered (0.6);
+     - falls in the first 2 s 5–15 of 40 with the capped stick, fewer with the yaw held;
+     - on the line, p50 vW 8.5–10.5 m/s at tS 3, and 8 m/s or more at tS 5 on half (0.5);
+     - O3 2 s or more later than his way's on the paired rides.
+     - If it holds, the lever is the line, and the rider-side work below follows. If it stalls with the line delivered,
+       the wave-side case is the one to write: the numbers for it are above (8 m/s needs a rise of 1.31 m/s, about
+       11° at this crest speed).
+2. **The rider-side fixes, if the line holds** (prior attempts checked, as the coordinator asked):
+   - **A faster ask and lean at 7–9 m/s after the stand: not as the next step.**
+     - `LEAN_IN_RATE` went 0.5 → 1.4 rad/s in 3.2L. 3.2m: "The rate is not the limit".
+     - 3.6b's `leanPace=stance` gained 1.1° at +0.5 s and 3.4° at +1.0 s, and regressed 51 rides.
+     - 3.6l: "about 3×" faster only with the ankle at its range and the hips at their 100 N·m clamp.
+     - 3.8r, 3.8u and 3.9j's A2 doubled the ask's pace: the bank 0.24–0.35 s sooner, a deeper wrong-way swing, and they
+       failed the falls lines or his eye ("the turn is not faster enough", 12-03). His one liked version is 3.8r's
+       reversal V2 (12-10).
+     - (b) adds that full-lock turns at 7–10 m/s fall within a second whatever starts them, so a faster onset alone
+       likely adds falls.
+   - **An angled take-off, the natural form of the placement.** P10's spec has angled take-offs come from prone
+     steering. The September riding-the-wave plan found the paddler turns only about 7°/s at full steer, too slowly to
+     angle the take-off. No biomechanics study was found (`surf-gameplay-research.md`: "Gap"). It was never built. It
+     touches the catch, which 3.9k and W2c found fragile, so it is a `src` switch for his call.
+   - **Turns at 7–10 m/s that do not fall** stay the core (phases 1–5). Holding the band needs small turns there.
+3. **The climb-back (3.9h).**
+   - Approved on 4 December at about 17:14 UTC: "Yes, work on it (Recommended)", behind an off-by-default switch.
+   - Put on hold at about 19:27 that day, until the wave side was understood. His 6 December word, at about 01:43 UTC,
+     was "Once the wave is built". It was never built.
+   - (b) gives it a target: back to 2–6 m ahead of the crest, at 45–53°.
+   - Getting there is an up turn at 9–11 m/s, the fall of 19 of 21 in phase 1. So it follows 1 and the up-turn fall,
+     not before. Whether the 6 December hold still binds it is the coordinator's to confirm.
+4. **The board's carve, a board-side candidate for his call** (above): a load factor toward a real bottom turn's. It
+   tightens the turn per degree of rail. Every rail and hull law tried so far left that unchanged.
 
 ## Not final
 
@@ -2322,10 +2725,30 @@ side by side. The predictions are [I].
 - **Phase 7 cannot split by stance**: every ride on disk is Compress (depth 0.30).
 - **Phase 7's hw windows pool five scripts.** "No stick" is the plain `hisway`, whose windows start at other speeds than
   the steered rides'.
+- **Phase 8 (b) has no ride on the line in unbroken water.** The face's answer rests on the rise, the drag, the energy
+  balance and the angled frames. Those frames come from the test's own turns, and they are thin at 4–6 m ahead of the
+  crest (160 frames, 6 rides).
+- **Phase 8's implied trim leaves out the water's acceleration** (and the rider's motion on the board).
+  - Checked frame by frame, the balance is exact at the foot and under-predicts the face by 0.72 m/s² (p50), so the
+    trim is read as a floor [I].
+  - Its D curve is binned by the speed through the water in 3D (|vb − w|). At a trim the horizontal speed is within
+    about 2 % of it.
+- **Phase 8's corrected rise** takes 3.9g's 0.5–0.7 m/s, measured at the stand, off the whole band. The corrected water
+  (`?flowW=kinematic`) was not run.
+- **Phase 8's gate opened on seed 4 alone** (a deviation from P.1; seeds 1–3 passed before any of 5–8 finished).
+- **Phase 8's placed rides fall in the test's own turns.** The controller (a gain of 2.5, at full lock from 23° of
+  error) is the test's, not his. How he would steer on the band is not read.
+- **Phase 8's band edges (2–6 m ahead of the crest) were chosen after the rows were seen.** The registered bands were the
+  face share's, and they are given too.
+- **Phase 8 (c): part 2 varies by seed** (0.28–0.89 s). The split uses half-rise marks, chosen after a first try
+  gave part 3 as 0.
+- **The carve comparison is [I].** It uses the sensor study's whole-turn means, whose roll reference is not stated,
+  against the game's yaw rate about the vertical at the foot.
+- **Phase 8 did not measure Medium waves**, the advisor's 17° case.
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 come from phase 7 and are not yet applied; their line numbers are version 77's (`origin/claude/ride-everything` 0af095d6; the file is unchanged at 0a3a3da9).
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24 onward come from phase 8 and are not yet applied; their line numbers are version 79's (`origin/claude/ride-everything` f4592089; the file is unchanged at 435b8299).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -2451,3 +2874,39 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     - the time from the stand to the first drop under 6 m/s.
 
     Today that drop comes at about 4.8 s on both tests, and no ride stays above 6 m/s for 8 s.
+
+24. **Line 1217, "Its seventh phase read where the speed goes…"**, after "when it is already at the foot": 3.9q's eighth
+    phase split that delay, from full lock to a heading of 15° (1.27 s):
+    - about half is the rider: the ask's ramp, 0.30 s, and the body's lean about 0.35 s behind it;
+    - about half is the board, 0.60 s. Per degree of rail it turns as on flat water (1.22°/s per degree, against
+      3.6k's 1.3–1.4), but the rail is small: 27° when the heading reaches 15°.
+25. **Line 1218, "Next, its eighth phase: …"**: done (`claude/held-line`, phase 8). In its place:
+    - the split (item 24);
+    - a board set on the angled line at the stand (tests only): the test rider fell within 2 s on 30 of 40, in the
+      test's own full-lock correcting turns at 7–10 m/s. So no ride showed the line directly;
+    - the face: 2–6 m ahead of the crest the water rises 2.2 m/s on 17–20° all ride long, and boards angled along the
+      wave there gained speed. On the energy balance a line held there keeps about 11 m/s (9–10 on the corrected water)
+      [I], where 8 m/s needs a rise of 1.31 m/s;
+    - next (proposed): the same test with gentle steering (no full lock) and the band set by the distance from the
+      crest, plus a board whose heading the test holds.
+26. **Line 990 ("The water turns the board right for its rail (3.6k)")**, after "against Compress's 23°/s today.":
+    - Real bottom turns (Shormann and in het Panhuis 2020): 69–92° of heading in about 0.8 s, 34–46° of roll, a radius
+      of 3.7–4.6 m at 6.2–8.8 m/s.
+    - Against them, the game's board on a rail of 40° or more turns on 4.7–7.6 m (1.0–1.8 times), and at 30–40° and
+      8–10 m/s on 9.5–12.5 m (2–3 times).
+    - It turns like a level, coordinated turn at its rail (1.05–1.23 times g tan φ / v). A real bottom turn's load
+      factor, about 2.1, is what it lacks per degree [I]. Changing that is a board-side change, his call.
+27. **Line 1231, "On 17° he keeps speed only by pointing almost straight down…"**: add what 3.9q's eighth phase found on
+    Big with `vb`.
+    - The face where a held line would sit, 2–6 m ahead of the crest, is 17–20° and rises 2.2 m/s all ride long. That
+      is 1.7 times the 1.31 m/s a trim at 8 m/s needs.
+    - Boards angled 15–45° there gained speed. On the energy balance a line held there keeps about 11 m/s (9–10 on the
+      corrected water) [I].
+    - Medium was not measured.
+28. **Line 1239, "Those are the levers: the first is movement, the second is wave work."**: add that on Big `vb` the
+    first is enough for 8 m/s on the energy balance [I]. The band to hold is 2–6 m ahead of the crest, at 45–53° from
+    the wave's travel.
+29. **Line 508 (`LEAN_IN_RATE`)**, after "giving leanAsked.":
+    - At full lock it puts 25° of ask at 0.30 s, and the body follows about 0.35 s behind (3.9q's eighth phase).
+    - Faster asks were tried in 3.6b, 3.8r, 3.8u and 3.9j's A2. They failed the falls lines or his eye, except 3.8r's
+      reversal V2, the one he liked.
