@@ -8,6 +8,7 @@ Based on the [corrected search brief](README.md), [the rejected five](triage-sea
 
 | Priority | Source and timestamp link | Exact playback window | Why open it | Limit before using a number |
 | --- | --- | --- | --- | --- |
+| 1 — stronger conditional roll follow-up | [Surfing With Noz — Summer Paradise (RAW)](https://www.youtube.com/watch?v=0la1gOO-jws&t=69s) | **01:09.25–01:11.25**, especially **01:10.00–01:10.75**; second rider **03:07.75–03:09.75** | Deck, feet and distant sea horizon are visible together through more of the bank than in the earlier Noz candidate. Actual decoded 720p60 frames inspected; 120 distinct hashes in each checked two-second interval. | Camera looks down on the crouched rider, SuperView distortion, relative yaw and edit pacing remain uncalibrated. Still a measurement candidate, not an accepted roll-rate reference. |
 | 1 — roll onset | [Surfing With Noz — external follow](https://www.youtube.com/watch?v=JHr1po6CPMo&t=299s) | **04:59.80–05:01.05**; inspect **05:00.05–05:00.55** first | Close off-board rear/oblique view, deck and distant right-side sea–sky segment visible together early in the setup. Actual 60 fps delivery, 75 distinct sampled frame hashes. | Horizon progressively masked by the approaching wave. Verify the true horizon in the exact onset frames, lens distortion, board yaw and capture-to-playback timing. |
 | 1 — leg depth / tube entry | [High Noon — Ho & Pringle Productions](https://www.youtube.com/watch?v=7_2cuckjs1M&t=1042s) | **17:23.25–17:24.01**, then **17:25.26–17:27.76** | Low, close external follow; bare legs and foot contacts, with a higher stance becoming a deep tuck. Front landmarks particularly clear **17:26.26–17:26.76**. | Far knee partly hidden, hip obscured by shorts, changing yaw. Per-frame projected-limb tests still required. Pool background is not a sea horizon. |
 | 1 — repeated open-face transitions | [High Noon — same source, different passage](https://www.youtube.com/watch?v=7_2cuckjs1M&t=344s) | **05:45.52–05:47.77** and **05:48.02–05:50.52** | Repeated trim, compression/loading, climb, lip turn and descent toward taller trim. Both foot contacts visible in parts. | Spray/clipping hides the rear ankle or deck during some loading. About 30 visually distinct frames/s in the tested 59.94 fps delivery, not 60 independent observations. |
@@ -22,7 +23,19 @@ The body channel of interest is **leg depth**, separate from trunk fold and arm 
 
 A 3840 × 2160 High Noon excerpt was additionally decoded around **17:22–17:29**. Full-size checks at about **17:23.75** and **17:26.50** confirm much larger readable front-leg detail; the rear knee and anatomical hip still do not become fully visible. Near-duplicate removal also finds approximately 29.97 visually distinct samples/s in this checked 59.94 fps rendition. Sharper pixels do not remove projection or timing uncertainty.
 
-## Board-roll onset: conditional candidate
+## Follow-up — 2026-12-10, after the first handoff
+
+**Stronger conditional roll candidate:** [Surfing in Summer Paradise: 4K POV & Follow Cams! (RAW), Surfing With Noz](https://www.youtube.com/watch?v=0la1gOO-jws&t=69s), **01:09.25–01:11.25**, especially **01:10.00–01:10.75**. This upload ID was absent from the research notes at `claude/the-record` `860ad1e3` and the initial candidate document `eb203af5`.
+
+The external rear follow shows the board deck emerging from foam, two foot contacts, loading/banking, redirection and climbing. Unlike the first Noz window, a distant sea–sky segment to the **right** of the headland stays spatially separate from the nearby lip in the inspected bank frames. Spray/droplets cross parts of the view. I independently checked decoded full frames at **01:10.00, 01:10.50 and 01:10.75** after the reader's quarter-second survey; the camera looks downward on the crouched rider, so this is not a claim of a fixed deck-height or orthographic camera.
+
+A second external-follow pass, **03:07.75–03:09.75**, shows another rider with bare legs, sea horizon on the **left** and coast on the right. At **03:09.00** the board and feet are partly visible, but foam obscures much of the aft deck, making it weaker for continuous roll tracking. The reader also checked full frames at **01:09.25, 01:09.75, 01:10.25, 01:11.00, 03:08.00, 03:08.50, 03:09.50 and 03:10.00**.
+
+Both two-second samples were decoded at **1280 × 720, 60 fps**, with **120 distinct exact frame hashes** each. The uploader describes 4K/60 SuperView capture and an edited production. Distinct hashes establish neither independent native captures nor real-time motion: the camera-to-playback ratio and absence of speed ramps still need verification. Perspective, camera roll, lens distortion and changing board yaw must be handled before any angular rate is quoted. The full-frame samples progress coherently, with no obvious cut at the checked density; no exhaustive continuity audit is claimed.
+
+**Review priority:** inspect this new window before treating `JHr1po6CPMo` as the best roll lead. It offers better simultaneous deck/horizon evidence, not a measured roll result. High Noon remains the first leg-depth/transition source.
+
+## Board-roll onset: original conditional candidate
 
 **Best conditional candidate: Surfing With Noz at 4:59.80–5:01.05.** An external rear follow shows the deck and a right-hand sea–sky boundary early in the setup. The approaching wave then masks the background. Wide-lens distortion, changing board yaw and source pacing need checking before using the clip for numerical roll timing.
 
@@ -88,7 +101,7 @@ I checked the video IDs against the repository's existing research docs. The thr
 
 ## Handoff to the movement coordinator
 
-Read **Noz 04:59.80–05:00.55** first for the earliest bank, while checking where the distant line merges with the crest. For depth, start with **High Noon 17:25.26–17:27.76**, then compare its repeated open-face cycles at **05:45.52–05:50.52**. Keep the existing numerical refusal if the horizon, timing or projected-limb gates fail: the qualitative transitions remain useful even if the two missing numbers remain unavailable.
+Read **Summer Paradise 01:10.00–01:10.75** first for the stronger deck/horizon overlap. Keep **Noz 04:59.80–05:00.55** as an alternative, while checking where its distant line merges with the crest. For depth, start with **High Noon 17:25.26–17:27.76**, then compare its repeated open-face cycles at **05:45.52–05:50.52**. Keep the existing numerical refusal if the horizon, timing or projected-limb gates fail: the qualitative transitions remain useful even if the two missing numbers remain unavailable.
 
 This branch adds research documentation only. No gameplay, tuning, automated rides or physics code changed. Videos and temporary extraction tools remain outside the repository.
 
