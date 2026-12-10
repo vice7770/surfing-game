@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 12:25 UTC (wave track): the pose test FAILED its check, and is kept as a cross-check.**
+  - **Result:** 17 of 33 hand-measured trunk frames agree, or 21 counting four hand values the overlays show to be wrong.
+    The bar was 80 %. No 60 Hz trace of the turn was run, and clip 18 was not read.
+  - **Where it works:** steady riding seen side-on.
+  - **Where it fails:** where the rider turns against the lens (7.23–7.45 s; the legs pass the checks in 1 to 8 of 25
+    frames), in the air, and in heavy foam.
+  - **It found errors in clip 11's hand read:**
+    - 7.000 s is about 50–53°, not 34°;
+    - 9.10 s is about 68°, not 52°.
+    - The wave track checked both on overlays. The read also found errors at 8.80 and 9.00 s.
+    - They are recorded as a signed correction in the read.
+  - **Commits:**
+    - `claude/the-record` `238c89d1`: the doc `docs/research/new-rider/3.5/pose-test-clip-11.md`, the recipe and the
+      correction.
+    - The surf-video-read skill gains a line: use the model as a cross-check, never as the read.
+  - **For 3.9q:** the record has no measured real-surfer lean speed for a bottom turn, and this model can't give one
+    from clip 11.
 - **Status, 2026-12-10, about 12:20 UTC (wave track): the pose test is running on clip 11's turn.**
   - **His ask:** whether mapping the game's movements onto real surfers' movements, measured by software, would help
     the physics and the stability. He chose "The turn" as the first test, and said "Yes, load it" at about 12:06 UTC
