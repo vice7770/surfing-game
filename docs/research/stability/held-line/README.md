@@ -31,6 +31,14 @@
    through the first turn all fall anyway, about 3 s later on the S-line and 4.6 s later on your way. Nearly all of them
    fall once the board has slowed under 6 m/s, as today's rides that get through do. Next proposed: the face's
    numbers in the balance's picture, tests only.
+8. Read from the same rides: after the first turn, what ends the rides is where the test rider goes, not the water's
+   drag. From the stand he points within 3° of straight at the beach until 1.5 s, so he runs away from the wave and is
+   at the bottom by 2 s, about 10 m in front of the crest, on almost flat water. Nothing pushes him there. The water
+   takes about 1.7 m/s each second, and more as he slows, because the board sinks and meets the water at a steeper
+   angle. He falls about 1.5 s after passing 6 m/s, at about 2 m/s. No ride on either test stays above 6 m/s for 8 s,
+   and no balance version tried changes when he drops under it. To keep pace with the wave he would have to point
+   40–50° along it. The rides almost never do, and the few moments they do lose speed too. Next proposed: a test rider
+   who angles along the wave from the stand, to tell his line from the wave's face.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -43,7 +51,9 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
 - phase 3: K (15:49, the rail-cap grid), K.4 (15:55) and L (16:25, b1 cut).
 - phase 4: M (16:38, the rail plant at 9, 11 and 13 m/s);
 - phase 5: N (17:09, the measured rows pushed probe-only);
-- phase 6: none (read only, on rows already on disk; no game row).
+- phase 6: none (read only, on rows already on disk; no game row);
+- phase 7: O (20:51, the judging lines; recorded after the reading, which is read only, on rows already on disk; no game
+  row).
 
 Every number below gives its input, sample, time and frame.
 
@@ -1899,6 +1909,301 @@ Each is judged on falls and the turn over 8 s. The predictions are [I].
      the slow end.
    - A switch build (about 30 minutes) and 16 jobs. Last.
 
+## Phase 7: where the speed goes, and where the stall happens (read only; amendment O)
+
+The coordinator's order of 20:21 UTC. Effort high: a diagnosis with an open cause. No game process, no run, no `src`
+change. One reader, `tools/stallread.py`, on the rows already on disk: A0's from phase 2, F11's and F13's from phase 5.
+Its output is `out/p7-stall.md`. Both benches ride the full 8 s: 1a is `hisway:sline`, `hisway:sline1` and the bench's
+plain `hisway`, on Big seeds 1–5 (78 rides that stood, as phase 5 counted). hw is his way's five scripts on seeds 1–3
+(95). Speeds are through the water (`f` row `vW`), unless "over the ground" is said. Places and forces come from the
+`b` rows (the wave frame read before the step, the forces after it). The tables added after the first reading are
+listed in the reader's header.
+
+### What the earlier rounds found, and what this adds
+
+**Repeated here.** The mechanism is already known. On today's bench this reading confirms it and does not change it:
+- 3.9f (`speed-budget`): every net loss comes below 0.2 of the face, which he reaches about 2 s after the stand. "To keep
+  speed, a real surfer stays higher on the face."
+- W1b (`claude/wave-hold`): "what ends the line is leaving the face". The drives sit at 0.40–0.42 of the face at tS 1
+  and 0.03–0.04 by tS 2. Today: 0.45 and 0.05–0.06.
+- 3.9j (turn-round): the bot "outruns the wave to the foot within about 2 s".
+- 3.8f and 3.8i: the slow ends fall on a board crawling at 0.5–4 m/s.
+- 3.9a and 3.8h: the hull's pressure takes the largest share of a loss.
+- The water-physics advisor, 3.9g's catch answer (on Medium): on the 17° broken-wave face "he holds speed only near the
+  fall line, so he ends at the foot".
+- 3.9o and 3.9p: "the lever there is the line", not a pump.
+
+**New here.** None of those sources reads the following, so the reading was run:
+- where the board is, against the crest and the curl, as it passes 9 and 6 m/s on today's wave (`vb` Big, his catch);
+- the board's track against the track that would keep pace with the crest;
+- the losses past tS 5, by speed and by height, with the angle the water meets the bottom at;
+- the loss per segment of the S-line and per stick window of his way;
+- whether the balance arms move the stall;
+- the judging lines of amendment O.
+
+### Amendment O: the judging lines [M]
+
+The definitions are in `REGISTRATION.md` (amendment O). The stall line is the plant floor's 6 m/s. A ride "drops" at
+its first standing frame under 6 m/s from tS 0.75 s on, once it has been at 6 m/s or more from tS 0.75 s.
+
+| bench | arm | rides | balance falls by 8 s | at ≥ 6 m/s | stalls (< 6 m/s) | other causes | first drop under 6 m/s: dropped / fell first / never at 6 m/s from tS 0.75 s | time from the stand to it, p50 (p25–p75), s |
+|---|---|---|---|---|---|---|---|---|
+| 1a | A0 | 78 | 72 | 26 | 46 | 2 | 45 / 24 / 9 | 4.80 (3.80–5.17) |
+| 1a | F11 | 78 | 73 | 13 | 60 | 0 | 56 / 13 / 9 | 4.78 (4.12–5.17) |
+| 1a | F13 | 78 | 72 | 7 | 65 | 1 | 63 / 6 / 9 | 4.78 (4.20–5.07) |
+| hw | A0 | 95 | 83 | 27 | 56 | 1 | 54 / 26 / 15 | 4.79 (4.09–6.02) |
+| hw | F11 | 95 | 80 | 5 | 75 | 3 | 76 / 4 / 15 | 4.93 (4.67–5.47) |
+| hw | F13 | 95 | 83 | 5 | 78 | 0 | 76 / 4 / 15 | 4.85 (4.67–5.48) |
+
+- **No ride in any arm stands 8 s without dropping under 6 m/s.** Every ride that stood 8 s had dropped first. The
+  rides never at 6 m/s from tS 0.75 s are slow stands; none fell before 0.75 s.
+- **Paired against A0 where both drop, the balance arms do not move the drop.**
+  - 1a, F11 and F13: p50 0.00 s (p25 0.00, p75 +0.12), n 45; later by more than 0.05 s in 15, sooner in 2.
+  - hw: p50 0.00 s (−0.01 to +0.03), n 54; later in 8, sooner in 8.
+  - On these rides F11 and F13 drop at the same frame, except 1 on 1a and 5 on hw.
+- **What the arms change is the kind of fall.** They turn fast falls into stalls: on 1a, 26 fast falls and 46 stalls
+  become 7 and 65 in F13; on hw, 27 and 56 become 5 and 78.
+- **Against the coordinator's count:** A0's 1a stalls are 46 here and 47 in `fallspeed.py`. One ride is read at its last
+  standing row (6.18 m/s) instead of the fall row (5.69).
+
+### Where the stall happens (A0, every ride that drops under 6 m/s) [M]
+
+p50 (p25–p75). The place is read in this order:
+- behind the crest (`aoc` < 0);
+- the whitewater (`brk` > 0 or a void fraction over 0.05);
+- on the face (0.2 of it or more, 3.9f's line);
+- otherwise at the foot.
+
+| | 1a, at 9 m/s (t9) | 1a, at 6 m/s (t6) | hw, t9 | hw, t6 |
+|---|---|---|---|---|
+| rides | 45 | 45 | 54 | 54 |
+| tS, s | 3.08 (2.53–4.17) | 4.80 (3.42–5.74) | 3.08 (2.47–5.13) | 4.79 (3.64–6.78) |
+| the place: at the foot / on the face / whitewater / behind the crest | 36 / 9 / 0 / 0 | 33 / 12 / 0 / 0 | 43 / 11 / 0 / 0 | 40 / 13 / 1 / 0 |
+| ahead of the crest, m | 12.1 (10.4–15.8) | 12.3 (7.7–16.3) | 12.3 (10.4–15.7) | 12.2 (10.7–16.1) |
+| height on the face | 0.02 (0.00–0.28) | 0.07 (0.01–0.38) | 0.01 (0.00–0.21) | 0.02 (0.00–0.36) |
+| the slope under the board, ° | 1.3 | 2.1 | 0.9 | 1.0 |
+| the track from the wave's travel, ° | 13 (1–56) | 32 (3–80) | 15 (3–41) | 24 (4–48) |
+| the track that would keep pace with the crest, ° | 43 (35–48) | 0 (slower than the crest) | 39 (24–46) | 0 |
+| shoreward speed over the ground less the crest's, m/s | +1.50 | −1.47 | +1.50 | −1.39 |
+| the angle the water meets the bottom at, ° | 6.7 | 11.3 | 6.3 | 11.3 |
+| a curl (breaking ≥ 0.3) found within 40 m along the crest | 1 of 45 | 4 of 45 | 1 of 54 | 3 of 54 |
+
+- **The stall happens at the foot, about 12 m in front of the crest, on water sloping 1–2°.** It is not behind the
+  crest, and not in the whitewater (1 of 198 readings).
+- **The board passes 9 m/s running away from the wave.** Over the ground it moves shoreward 1.5 m/s faster than the
+  crest, on a track 13–15° from the wave's travel, while about 40° would keep pace with it.
+- **By 6 m/s the crest is coming back at about 1.4 m/s.** It is still 12 m away. The board falls 1.5 s after the drop
+  (p50; 0.8–1.7 s), at 1.9–2.0 m/s, before the crest can reach it [I].
+
+**The line over time** (A0, the rides standing then, p50; the places as above):
+
+| bench, tS (s) | standing | speed, m/s | height on the face | ahead of the crest, m | track, ° | to keep pace, ° | shoreward less the crest's, m/s | face / foot / whitewater |
+|---|---|---|---|---|---|---|---|---|
+| 1a, 0 | 78 | 5.72 | 0.80 | 2.8 | 3 | 32 | +1.10 | 63 / 0 / 15 |
+| 1a, 1 | 75 | 8.97 | 0.46 | 5.2 | 2 | 50 | +3.65 | 51 / 12 / 12 |
+| 1a, 1.5 | 75 | 10.38 | 0.21 | 7.2 | 2 | 52 | +4.09 | 36 / 33 / 6 |
+| 1a, 2 | 64 | 10.65 | 0.06 | 9.6 | 7 | 52 | +3.72 | 18 / 45 / 0 |
+| 1a, 3 | 49 | 9.17 | 0.05 | 11.6 | 22 | 43 | +1.85 | 11 / 38 / 0 |
+| 1a, 5 | 35 | 5.89 | 0.04 | 13.3 | 17 | 0 | −1.42 | 4 / 29 / 2 |
+| hw, 0 | 95 | 5.85 | 0.79 | 2.9 | 3 | 33 | +1.30 | 70 / 0 / 25 |
+| hw, 1 | 90 | 9.17 | 0.45 | 5.4 | 2 | 52 | +3.81 | 60 / 15 / 15 |
+| hw, 1.5 | 90 | 10.47 | 0.21 | 7.4 | 2 | 52 | +4.23 | 45 / 40 / 5 |
+| hw, 2 | 78 | 10.74 | 0.05 | 9.7 | 7 | 51 | +3.76 | 25 / 51 / 0 |
+| hw, 3 | 54 | 8.58 | 0.10 | 11.7 | 12 | 40 | +1.61 | 16 / 38 / 0 |
+| hw, 5 | 43 | 5.68 | 0.02 | 13.0 | 19 | 0 | −1.36 | 6 / 36 / 1 |
+
+- **The test rider points at the beach from the stand.** His nose stays within 1.8–2.9° of the wave's travel to tS 1.5
+  (p50; p75 2.8–6.1°). The track is within 0.6–1.0° of the nose (p50): the board points that way and does not slide.
+- **By tS 2 he is at the foot.** On both benches the nose is at 7.8° by tS 2 (p50), and at 14.5° (hw, the steer of ±50
+  at tS 1–2) or 25.4° (1a) by tS 3.
+
+### Where the speed goes [M]
+
+The along-path budget of board and rider, m/s², along the board's velocity over the ground. Each force on the board
+(and the water on the rider's body) is projected on the path and divided by the mass. The sum is set against the
+measured d|v|/dt.
+- **Per frame the budget closes loosely:** correlation +0.705 and slope 1.11 over 6,806 frames; mean −0.94 against
+  −0.78 measured.
+- **Over the windows below it closes within 0.4.**
+
+**Around the drop** (A0):
+
+| bench, window | rides | gravity | hull pressure | friction | fins | the body in the water | sum | measured |
+|---|---|---|---|---|---|---|---|---|
+| 1a, the 0.5 s before t9 | 45 | −0.10 | −0.97 | −0.56 | −0.22 | −0.02 | −1.87 | −1.93 |
+| 1a, t9 to t6 | 45 | −0.16 | −1.30 | −0.42 | −0.15 | −0.18 | −2.22 | −2.58 |
+| 1a, t6 to the fall (≤ 1 s) | 44 | −0.48 | −1.39 | −0.23 | −0.08 | −0.22 | −2.25 | −1.95 |
+| hw, the 0.5 s before t9 | 54 | −0.11 | −0.99 | −0.62 | −0.23 | −0.01 | −1.95 | −2.15 |
+| hw, t9 to t6 | 54 | −0.13 | −1.18 | −0.43 | −0.15 | −0.07 | −1.97 | −2.07 |
+| hw, t6 to the fall (≤ 1 s) | 53 | −0.03 | −1.70 | −0.22 | −0.06 | −0.10 | −2.10 | −1.93 |
+
+The other terms (buoyancy, rails, added mass and radiation, the rest) are within ±0.13. Nothing pushes at the foot:
+gravity along the path is −0.03 to −0.48. The hull's pressure takes about 50–80 % of the loss, friction 10–32 %, the fins
+3–12 %.
+
+**At the foot** (height on the face under 0.1; both benches, A0; standing frames from tS 1.5 s, every 3rd), by the speed:
+
+| speed, m/s | frames (rides) | the angle the water meets the bottom at, ° p50 (p25–p75) | wetted area, m² | hull pressure | friction | fins | sum | measured | hull pressure / g |
+|---|---|---|---|---|---|---|---|---|---|
+| 11–13 | 755 (65) | 4.3 (3.7–6.1) | 0.242 | −0.63 | −0.75 | −0.33 | −1.57 | −1.36 | 0.064 |
+| 9–11 | 1674 (89) | 5.4 (4.8–6.3) | 0.301 | −0.78 | −0.65 | −0.25 | −1.65 | −1.70 | 0.080 |
+| 7–9 | 1572 (76) | 7.4 (6.6–8.2) | 0.302 | −1.00 | −0.47 | −0.17 | −1.72 | −1.83 | 0.102 |
+| 6–7 | 676 (72) | 9.9 (9.4–10.5) | 0.314 | −1.32 | −0.32 | −0.12 | −1.86 | −1.87 | 0.134 |
+| 5–6 | 540 (60) | 12.6 (11.8–13.5) | 0.331 | −1.64 | −0.24 | −0.07 | −1.99 | −1.95 | 0.167 |
+| 3–5 | 759 (54) | 17.6 (15.5–21.7) | 0.345 | −2.07 | −0.17 | −0.03 | −2.54 | −2.39 | 0.211 |
+| 1–3 | 265 (42) | 32.9 (29.5–39.3) | 0.365 | −2.11 | −0.06 | 0.00 | −3.39 | −3.13 | 0.215 |
+
+- **At the foot the loss grows as the board slows.** It is 1.6–1.7 m/s² at 9–13 m/s, 2.0 at 5–6 and 2.4–3.1 under
+  5 m/s.
+- **The hull meets the water at a steeper angle as it slows:** 4–5° at 11–13 m/s, 10° at 6–7, 18° at 3–5. The wetted
+  area grows from 0.24 to 0.37 m². Friction falls as the hull's pressure rises.
+- **At 5 m/s and up, the hull's pull back is 0.75–0.85 of the weight times tan of that angle.** That is the pressure
+  normal to the bottom tilted back by the angle, as a planing hull's is [I].
+- **So the slow end runs away.** t9 and t6 are about 1.7 s apart (p50s 3.08 and 4.79–4.80 s). The stall's fall comes
+  1.5 s after t6 (p50), at about 2 m/s.
+- **None of the terms reads as out of a planing hull's range [I].** At 9–11 m/s the whole drag is 0.17 of the weight
+  (lift to drag about 6). That agrees with 3.9f and the advisor: the drag is not the fault.
+
+**By height on the face** (A0, 6–12 m/s, the same frames):
+
+| bench, height | frames (rides) | speed | slope, ° | track, ° | to keep pace, ° | sum | measured |
+|---|---|---|---|---|---|---|---|
+| 1a, 0–0.1 | 2013 (50) | 9.07 | 1.2 | 9 | 43 | −1.71 | −1.76 |
+| 1a, 0.1–0.2 | 453 (45) | 10.35 | 5.0 | 9 | 51 | −1.14 | −1.15 |
+| 1a, 0.2–0.4 | 489 (35) | 9.30 | 6.5 | 7 | 45 | −0.96 | −1.09 |
+| 1a, 0.4–0.7 | 199 (20) | 8.37 | 12.0 | 4 | 44 | +0.38 | +0.41 |
+| 1a, 0.7–1.0 | 32 (3) | 6.48 | 14.3 | 17 | 36 | +1.15 | +1.33 |
+| hw, 0–0.1 | 2400 (56) | 8.81 | 0.9 | 11 | 39 | −1.71 | −1.75 |
+| hw, 0.1–0.2 | 541 (48) | 10.38 | 4.4 | 11 | 47 | −1.25 | −1.31 |
+| hw, 0.2–0.4 | 681 (38) | 8.87 | 5.4 | 11 | 42 | −1.09 | −1.17 |
+| hw, 0.4–0.7 | 245 (25) | 8.86 | 11.6 | 3 | 45 | +0.31 | +0.06 |
+| hw, 0.7–1.0 | 30 (5) | 6.78 | 14.1 | 1 | 39 | +1.53 | +1.51 |
+
+- **Above 0.4 of the face the board gains (+0.3 to +1.5 m/s²); below it loses (−1.0 to −1.7).** That is 3.9f's
+  reading, with the line at about 0.4 here instead of 0.2.
+- **It gains there pointing down the face** (a track of 1–17°). The face under the board is 12–14° there.
+- **The water under the board rises** 0.05 m/s at the foot, 0.46–0.58 at 0.1–0.4 of the face and 1.06 at 0.4–0.7 (p50,
+  both benches, the flow sample `w`).
+
+**Per segment.**
+- **Stance.** Every ride on both benches is Compress: depth 0.30 on every standing `o` row from tS 0.5. No other stance
+  is on disk, and 3.9f found Compress costs nothing on straight rides.
+- **1a, the S-line by phase** (A0; the S-lines only, since the plain `hisway` has no phases):
+
+| segment | n (cut by the fall) | length, s | speed at the start | change, end − start, p50 (p25–p75) | height: start / highest / end |
+|---|---|---|---|---|---|
+| straight (the catch run) | 52 (1) | 0.63 | 6.06 | +1.75 (+0.64 to +3.05) | 0.80 / 0.80 / 0.61 |
+| held line | 44 (9) | 0.89 | 7.24 | +2.41 (+1.20 to +3.55) | 0.65 / 0.65 / 0.21 |
+| first up turn | 42 (19) | 1.18 | 10.72 | −0.18 (−0.67 to +0.36) | 0.20 / 0.20 / 0.02 |
+| first down turn | 21 (4) | 1.18 | 9.73 | −2.56 (−2.85 to −2.03) | 0.01 / 0.07 / 0.07 |
+| second up turn | 16 (3) | 1.18 | 7.51 | −2.66 (−3.53 to −1.97) | 0.04 / 0.14 / 0.14 |
+| third up turn | 5 (5) | 0.82 | 5.42 | −2.18 | 0.11 / 0.32 / 0.32 |
+
+- **The first up turn starts at the foot and does not climb.** It is triggered at 0.2 of the face at 10.7 m/s.
+  - It keeps its speed (0.98 of it) and ends at 0.02 of the face.
+  - It climbs 0.1 or more in 0 of 42 turns (A0) and 0 of 41 (F13).
+  - The segment after it loses 2.6 m/s (A0) and 2.2 (F13).
+  - F13's second up turns start at 0.00 of the face, climb in 7 of 37 and keep 0.72 of their speed.
+  - So the turns F13 saves end where A0's do: at the foot.
+- **His way by the stick** (A0; the change per 1 s window):
+  - before the steer (0–1 s): +3.44 m/s;
+  - the steer (1–2 s): +1.43, against +1.33 with no stick;
+  - the reversal (2–3 s): −1.69, against −1.70 with the stick centred and −1.47 with none;
+  - every later window, with the stick centred or none: −1.5 to −2.5 m/s each second, falling faster as the speed falls.
+    The hull's pressure grows from −0.8 to −1.8 m/s² over 3–8 s, and gravity is within ±0.2.
+  - So the stick costs about 0.2 m/s each second against no stick, at most. The loss is the line's.
+
+### The test rider's line, or the physics? [M for the counts, I for the reading]
+
+- **The scripts steer off the wave by never steering along it.**
+  - His way and the S-line both ride straight in from the stand, within 3° of the wave's travel to tS 1.5.
+  - At 9–11 m/s, keeping pace with a 6–7 m/s crest needs a track of 39–52°.
+  - So the board outruns the crest by 2–4 m/s, and it is at the foot by tS 2 on most rides.
+  - The S-line's up turn waits for 0.2 of the face, so it starts at the foot.
+  - Nothing in the scripts aims along the wave or holds a height on the face.
+- **Rides still on the face at tS 3 keep their speed more often, but the groups are small** (A0, standing at 6 m/s or
+  more then):
+  - hw: on the face at tS 3, 9 of 12 still stand at 6 m/s or more at tS 6, against 5 of 38 at the foot.
+  - 1a: 3 of 9 against 1 of 38.
+  - At tS 4 the split is gone: hw 2 of 8 against 12 of 36; 1a 0 of 4 against 4 of 29.
+  - The face share over the whole ride is confounded (a ride that falls fast and early has a high share), so it is given
+    in `out/p7-stall.md` only.
+- **The few frames that do angle across the face lose speed** (A0, height 0.3 or more, 6–12 m/s, by the track):
+
+| track, ° | frames (rides) | speed | height | the water rising, m/s | sum | measured |
+|---|---|---|---|---|---|---|
+| 0–15 | 784 (50) | 8.94 | 0.40 | 1.17 | +0.09 | +0.17 |
+| 15–30 | 192 (24) | 8.16 | 0.38 | 0.47 | −1.06 | −1.15 |
+| 30–50 | 90 (15) | 6.65 | 0.41 | −0.07 | −1.91 | −2.66 |
+| 50–75 | 20 (4) | 6.58 | 0.39 | 0.60 | −2.62 | −4.34 |
+
+- **The angled frames are few and slower** (6.6 m/s), and most are inside a turn, so the angle is not separated from
+  the turn and the speed. At 6–7 m/s the foot loses about as much (−1.86).
+- **They agree with the advisor's reading of the 17° face**: he holds speed only near the fall line [I]. Whether a held
+  trim line on the upper face of this wave keeps speed is not in the rows.
+- **"Near the peel" cannot be read.**
+  - The wave frame's curl search (breaking 0.3 or more, 40 m either side along the crest) finds a curl on 1 of 45 and
+    1 of 54 rides at t9.
+  - At the stand, the S-lines' own search (any breaking, 80 m either side) finds none on either side on 28 of 52 stands.
+    Where it finds one, it is at the rider: 0.0 m p50 (0.0–5.3, n 34).
+  - So today's rides are not near a peeling curl. Whether `vb` Big peels at all near the catch is not read.
+  - **The probe would need to print** (a proposal), on each `b` row:
+    1. the distance along the crest to the nearest breaking crest (breaking 0.3 or more) on each side, out to the
+       domain's edge, signed by the ride's direction along the crest;
+    2. that point's speed along the crest, the peel rate, from its change over 0.25 s;
+    3. on the ride's side, the distance along the crest to where the face falls under half its local height (the open
+       shoulder's end);
+    4. once per wave, the breaking front along the whole crest every 0.5 s, to see whether and where `vb` peels.
+- **The reading [I].**
+  - The stall is the line's first: the test rider leaves the face because he points at the beach.
+  - Once at the foot it is physics, and plausibly right physics: nothing pushes, and a slowing planing hull bogs down.
+  - Whether a different line keeps speed on this face is open. The rows hold almost no angled riding, and what they hold
+    loses. The 2–3 December ruling's boundary (the crawl under 3.5–4 m/s is physics) is not challenged.
+
+### The next probe (nothing run)
+
+Each is judged on stability (O1, O2, O3 and the 8 s total) and agility (the heading reached, and the track by tS 1.5)
+side by side. The predictions are [I].
+
+1. **Q1: his way, angled, plus the peel prints. Probe-only, A0 only. My first choice.**
+   - **What it is.** A new bench script, `hisway:trim`, in the probe (not `src`), with his way's stand and Compress.
+     - From tS 0.2 s it aims the track at the keep-pace angle plus 5° (acos(crest speed / speed over the ground)), toward
+       the open side (the side with no breaking, else the S-line's `dir`).
+     - It holds the height on the face between 0.35 and 0.65: the aim goes 15° up the face below 0.35, and 15° down
+       above 0.65.
+     - The four peel prints above go into every `b` row. The rows of today's scripts stay equal (checked first).
+   - **Why first.**
+     - It is the one test that separates the line from the wave: today's rows hold almost no angled riding.
+     - Phase 1's "held line" (D7) was the bench's placement, not a line from his catch; the Not-final list keeps that
+       open.
+     - The climb-back he approved on 4 December waits on the same question.
+   - **Cost.**
+     - The script and the prints: about an hour.
+     - Then 8 jobs (1a seeds 1–5, hw seeds 1–3), about 35 minutes at 4 at once.
+     - This reader and `nextfall.py` read them.
+   - **Predictions.**
+     - Agility: the track reaches 30° or more by tS 1.0 on at most half the rides. Phase 1 found the board turns down off
+       a held line in its first second, and the turns at 9–11 m/s are slow.
+     - Where it does, the height at tS 2 is 0.3 or more (today 0.05), and the time to the first drop under 6 m/s is
+       within ±1 s of today's 4.8 s. The angled frames lose as fast as the foot does, as the advisor reads the face.
+     - About 0.3 that the angled rides keep 8 m/s or more to tS 5. If they do, the line is the lever, and the climb-back
+       switch is next.
+     - Stability: fast falls (O1) up by 0–10 on each bench, since the rail is held at 7–10 m/s, where today's balance
+       is weakest. Stalls (O2) within ±8.
+     - If the angled line stalls as today's does, the lever is the face (the wave track's steeper faces, his call), not
+       the surfer.
+2. **P1/P2: the face picture in the balance** (phase 6's first choice).
+   - Cost and predictions are as in phase 6.
+   - On amendment O's lines, like F11 and F13: fast falls down (1a 26 → 10–20), stalls up by as many, the 8 s total
+     within ±3, the drop's time paired within ±0.1 s (p50).
+   - It treats the first turn, which phase 7 shows is not what ends the ride by 8 s. Kept for his call, as the
+     coordinator said.
+3. **The climb-back** (approved on 4 December behind a switch, never built).
+   - A `src` switch build (a few hours), the quick report and 16 jobs.
+   - Only after Q1 shows that a line kept on the face keeps speed. Otherwise it climbs into the same loss.
+4. **Not proposed: less drag.** The foot's drag reads as a planing hull's (above), and 3.9f and the advisor called
+   lowering it a fake.
+
 ## Not final
 
 - **D7 does not separate the start lean from the estimator's start.** The balance's estimator starts at 0 at placement
@@ -1998,10 +2303,29 @@ Each is judged on falls and the turn over 8 s. The predictions are [I].
   - B's rate regressors were rebuilt in the rewrite, and its numbers moved: by up to 18 N·m/rad on the righting and up
     to 160 on the moment per slip.
   - No reading above changes with it.
+- **Phase 7 repeats 3.9f, W1b and 3.9j's mechanism** on today's bench. What it adds is listed at its head.
+- **Phase 7's places** use 3.9f's 0.2 of the face, read before the step. "The foot" includes the flat water in front of
+  the wave.
+- **Phase 7's amendment O choices** (the arming at tS 0.75 s, the last standing row) were made after rows were seen. Both
+  are recorded in amendment O.
+- **Phase 7's 1a holds the bench's plain `hisway` rides** (78, as phase 5 counted). The reader's first draft read the
+  S-lines only (52). The S-line segments and up turns are the S-lines' alone.
+- **Phase 7's curl searches reach 40 m** (the wave frame's `cd`) **and 80 m** (the stand's `sd`). A peel farther off is
+  not seen.
+- **Phase 7's budget closes loosely per frame** (correlation 0.705). The window means close within 0.4 m/s² around the
+  drop; the S-line's later segments miss by up to 1.0 (few rides).
+- **The angle the water meets the bottom at** uses the flow sample at the board's centre (`w`). The planing-hull reading
+  of the foot's drag is [I].
+- **Phase 7's angled frames on the face** (a track of 30° or more) are 110 frames from at most 19 rides, slower and mostly inside
+  a turn. They do not test a held trim line.
+- **Phase 7's split at tS 3 and 4** has small groups on the face (12 and 9 at tS 3; 8 and 4 at tS 4).
+- **Phase 7 cannot split by stance**: every ride on disk is Compress (depth 0.30).
+- **Phase 7's hw windows pool five scripts.** "No stick" is the plain `hisway`, whose windows start at other speeds than
+  the steered rides'.
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6). Items 17–20 come from phase 6 and are not yet applied; their line numbers are version 76's (`origin/claude/ride-everything` 0ba5fae6).
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 come from phase 7 and are not yet applied; their line numbers are version 77's (`origin/claude/ride-everything` 0af095d6; the file is unchanged at 0a3a3da9).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -2093,3 +2417,37 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     measures. 3.6e read the slip's moments at about half (40–60 % and 53–54 %), but its fit, which 3.6m designed on,
     and 3.6n's R1 put the slip's side force at ×1–13 and ×2–3. 3.6q's rail fit put it at ×0.55–0.67, at 12° only and
     with the righting on its floor, and it failed its gate as a whole. The grip alone was never tested.
+21. **Line 1213, "Next, its seventh phase, again from recorded rides: …"**: done (`claude/held-line`, phase 7).
+    - Where the board slows: at the bottom of the wave, about 12 m in front of the crest, on water sloping 1–2°. Not
+      behind the crest, not in the white water, and not near a curl (none found within 40 m along the crest).
+    - Why it gets there: from the stand the test rider points within 3° of straight at the beach until 1.5 s. At
+      9–11 m/s, keeping pace with the crest takes 40–50° along the wave. He outruns the wave by 2–4 m/s and is at the
+      bottom by 2 s.
+    - Where the speed goes there:
+      - nothing pushes;
+      - the hull's pressure takes most of the loss (50–80 %), friction and the fins the rest;
+      - the loss grows as he slows, 1.7 m/s each second at 9–11 m/s and 2.4–3.1 under 5, because the board meets the
+        water at a steeper angle (5° at 10 m/s, 18° at 4);
+      - he falls about 1.5 s after passing 6 m/s, at about 2 m/s.
+    - No ride on either test stays above 6 m/s for 8 s. The balance versions tried do not change when the drop comes
+      (paired, 0.00 s); they only turn fast falls into stalls.
+    - The turns cost little. The steer and the reversal cost about 0.2 m/s each second against riding straight. The
+      S-line's first turn up keeps its speed, but it starts at the bottom and does not climb (0 of 42).
+    - The few moments the rides angle across the face lose speed too, as the water-physics advisor read the game's
+      gentle face. Whether a held line along this wave keeps speed is not in the recorded rides.
+    - Next (proposed): a test rider who angles along the wave from the stand, with prints of where the wave breaks
+      along the crest, to tell the line from the face. The balance built on the face's numbers stays the other
+      candidate, for his call. The climb-back he approved waits on this.
+22. **Line 1232 (3.9f), after "On big waves he drops from about 37 to about 20 km/h there."**: on the new wave (`vb` Big,
+    8 s, 3.9q's seventh phase) the same holds.
+    - He reaches the bottom by about 2 s, pointing straight at the beach.
+    - He passes 9 m/s (32 km/h) about 3 s after the stand and 6 m/s (22 km/h) at about 4.8 s, about 12 m in front of the
+      crest.
+    - There the loss grows as he slows, and the board bogs down.
+23. **Line 1050 (3.8f, the slow end)**, after "only moves the fall to this slow end (3.9q's sixth phase).": from 3.9q's
+    seventh phase, every surfer test reports three judging lines beside the falls by 8 s:
+    - the falls at 6 m/s or more;
+    - the stalls under 6 m/s;
+    - the time from the stand to the first drop under 6 m/s.
+
+    Today that drop comes at about 4.8 s on both tests, and no ride stays above 6 m/s for 8 s.

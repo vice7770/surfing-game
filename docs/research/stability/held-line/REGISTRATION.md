@@ -1152,3 +1152,22 @@ off by default) with its tests (off frame-identical; on equal to the pushed rows
 (equal to the probe's numbers), the quick report off (equal to the braced baseline), the quick report on and the full
 report. If none passes: what the rows changed, and the next question (phase 4's fallback, the 50° asked at every speed,
 stays on the list).
+
+## Amendment O (20:51 UTC, the coordinator's 20:21 order): the judging lines from now on
+
+Recorded after phase 7's reading, which applies these lines to rows already on disk (no game row). Beside the 8 s total
+of balance falls, every bench from now on reports, per arm and bench, on the rides that stood:
+- **O1, falls at 6 m/s or more**: balance falls whose speed through the water (`f` row `vW`) on the last standing row at
+  or before the fall is 6 m/s or more;
+- **O2, stalls**: the same under 6 m/s;
+- **O3, the time from the stand to the first drop under 6 m/s**: the first standing frame from tS 0.75 s under 6 m/s,
+  after a standing frame from tS 0.75 s at 6 m/s or more. Given as p50 (p25–p75), and paired against the control where
+  both drop. Rides that fall first, stand 8 s without a drop, or never reach 6 m/s from tS 0.75 s are counted apart.
+
+Two choices were made after rows were seen:
+- the arming at tS 0.75 s: armed at the first 6 m/s, the first reading put the drop at 0.38 s (p50), the pop-up's own
+  dip under 6 m/s and back;
+- the last standing row: the coordinator's `fallspeed.py` reads the last row of any phase at or before the fall. One of
+  A0's 1a rides differs (seed 5, `sline1`, wave 9: 6.18 m/s standing, 5.69 on the fall row).
+
+The reader is `tools/stallread.py`.
