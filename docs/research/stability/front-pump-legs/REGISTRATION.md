@@ -425,7 +425,7 @@ coordinator read every line independently and got the same numbers.
   pump's 0.08 at 5.00 s (the knee), pump 6, τ 0.81, the feet 2.09 BW, the nose +9.7°.
 - **It builds pump on pump** (normal, medians by pump): the margin at a pump's start, against the hold, −0.23 to −0.28
   from pump 2; its own fall in the pump −0.02 (pump 2) to −0.40 (pump 6) while the hold's is about 0; the nose at the start
-  +0.5° (pump 2) to +7.2° (pump 6); the board's own sink in the pump +0.8 to +7.8 cm; pump 6's hips drop 0.100 m
+  +0.5° (pump 2) to +7.2° (pump 6); the board's own depth change in the pump (its `sy` from the pump's start, not against the hold) +0.8 to +7.8 cm; pump 6's hips drop 0.100 m
   (2 × D_eff). The presses (every 0.6 s = T) run the pumps back to back: they start at 1.18, 1.81, 2.42, 3.05, 3.68,
   4.30 s, the gate waiting about 0.18 s at the first and 0.03–0.08 s after. [I] The nose-up and the margin's loss do
   not decay between pumps, so they accumulate.
@@ -483,5 +483,6 @@ N, pairs standing to 5.0 s, 15 per stance [M]:
 The switch stays off by default. Part 2 waits for the coordinator's review.
 
 - **What his ride shows [M].** N (5 cm, 0.6 s) loses no lasting ride. Standing tall, its lowest balance falls well below
-  the hold's. The board sinks 1–8 cm per pump but tips nose up 4–7°. It is not faster: the push is real, and the legs' cost
-  cancels it.
+  the hold's. Against the hold the board sinks only about 1 cm per pump (median of the pumps' maxima) and tips nose up
+  about 5°; its own depth change inside a pump grows from +0.8 to +7.8 cm by the sixth, a figure not compared with the
+  hold. It is not faster: the push is real, and the legs' cost cancels it.
