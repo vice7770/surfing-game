@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 13:50 UTC (wave track): the ripple fix is in his ride build.**
+  - **His word:** "Yes, add it", about 13:44 UTC.
+  - **The merge:** G9's ripple fix (`claude/ripple-keep` `c8a2ea2c`) is merged into his ride build. The build is now
+    `claude/ride-look-legs` `a8cabeee`; it was `3f96de53`.
+    - The fix is behind `?rippleKeep=on` and off by default. Off, the water's program is unchanged.
+    - One conflict, in the online overrides of `main.ts`. The legs build's keys were kept, and `rippleKeep` was added so
+      online rooms pin it absent.
+    - `claude/ride-look`, the build without the legs, does not have it.
+  - **Checked:** `tsc -b` is clean, and 41 test files with 508 tests pass (the water looks, the four meshes,
+    `PhysicalMode`, `SurfZoneHost`). The stability report was not run, because the fix is drawn only.
+  - **Not checked yet:** his address with `&rippleKeep=on` in the browser, and G9's frame rate on the Canyon. Both are
+    for tonight's window, with the 120 Hz check.
+  - **The port:** at his word ("you can kill the port", about 13:47 UTC), 5193 is stopped. The next serve is
+    `breakline-ride-look-legs-5193`, whose copy now sits at `a8cabeee`.
 - **Status, 2026-12-10, 13:14 UTC (surfer track): 3.9q phase 1 reviewed and accepted; phase 2 dispatched (`?upTurn=rail|speed|ceiling`).**
   - **The hand-back:** `claude/held-line` `898e7dad`, verified on the remote; its README is
     `docs/research/stability/held-line/README.md`. Probes only, no `src` change. The builder stopped once on an API
