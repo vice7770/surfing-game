@@ -5,6 +5,34 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 00:41 UTC (surfer track): 3.9p, the leg-driven front pump, dispatched on his "Pump press-down".**
+  - **His words:**
+    - "Pump press-down", in the surfer session by 00:40. He chose it as the next surfer round over "Where speed goes".
+    - About 00:12, to the wave track: "one more point for the front pump, it should be driven by legs you have the video
+      but i can provide more info if you need. But right now its completely off. do you need guiding?"
+  - **The brief:** `claude/front-pump-legs` `b47bcb59`, from `770b174b`.
+    - The legs bend and extend on a smooth profile, pressing the board down, and the forward drive comes from that press.
+    - It sits behind `?frontPump=legs`; `on` stays the push alone.
+    - Part 1 takes tonight's dip falls apart from the rows. Part 2 builds the press.
+    - The pass lines: at most 1 of the 15 lasted rides lost, in the normal stance and in crouch72; speed at least the
+      push alone's; the hips' drop in each pump.
+  - **The bound:** at about two presses a second, the legs' current limits allow about 7–8 cm of smooth dip. A deeper
+    squat needs a leg bound widened, which is his call.
+  - **Waiting on:**
+    - his four answers on knee depth, tempo, what the board does, and whether it works right after the stand or only
+      once settled. The wave track is collecting them;
+    - the machine. No game process runs until he is done with the graphics and 3.9o's two full stability reports have
+      run.
+- **Status, 2026-12-09, 22:55–23:37 UTC (surfer track): 3.9o's dip fixed to the push alone.**
+  - **The bench:** Canyon, Big `vb`, his address, his way through the stand, seeds 1–3, early presses from tS 1.0.
+    - A square-step drop of 0.15, 0.08 and 0.05 m lost 8, 8 and 2 of 15 rides in the normal stance.
+    - The push alone lost none: +0.19 m/s at tS 4.0 and +0.21 at 5.0.
+  - **His answers:** "Fix the dip first", then "Yes, push alone". The result is `claude/front-pump` `770b174b`, with a
+    drop of 0.
+    - 44/44 tests pass and `tsc` is clean.
+    - The quick stability reports, switch off and on: 0 regressions. The full reports are held.
+  - **Found in passing:** on flat water from 5 m/s, X's lie-down ends in a fall with the pump switched off. It is older
+    than the pump, and belongs to the ocean and paddling work.
 - **Owner feedback, 2026-12-10, about 00:05 UTC: his ride of the push-only front pump, A1 and the hip lead.**
   - **What he rode:** `claude/front-pump` `770b174b`, the push alone (`FRONT_PUMP_DROP` 0), on 5193. The wave track
     served it on his "Wave track serves it" and "Yes, push alone". It was his address plus `&frontPump=on`, with A1 and
