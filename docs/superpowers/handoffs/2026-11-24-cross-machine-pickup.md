@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 16:58 UTC (surfer track): 3.9q phase 4 reviewed. The balance's rail picture is wrong at speed.**
+  - **The hand-back:** `claude/held-line` `af2ceea6`, verified on the remote. 3.2m's `settled.probe.ts` ran at 9, 11
+    and 13 m/s, rails 0–40°. Amendment M (`7d4a7b95`) was registered before any row. No game code changed.
+  - **The result:** the 9 m/s control reproduces `RAIL_PLANT` (my reader: 0 of 66 settled numbers miss 3%). At 11
+    and 13 m/s the 9 m/s rail rows are off by more than 15% on most terms (strict: 26 of 36 and 22 of 30), and not
+    as v².
+    - At the 12° the design reads, the game's picture at 11 m/s overstates the board's roll righting by 26% and its
+      side grip by 24%. It has almost none of the roll moment per slip (+10 against +481).
+    - Half the 11 and 13 m/s cells ring. 13|40 is not a trim.
+  - **My corrections:** the builder's 13 m/s figures (3.6×, 35%) used the board's own 0° row. Against the game's
+    straight table held at 12 m/s they are 2.8× and 7%. The roll moment per slip is near zero, not of the wrong sign.
+  - **Next (phase 5, dispatched, probe-only):** the measured rows pushed into the bundle's tables. The arms are F11
+    and F13, with F9 as a neutrality control. 8 s lines; amendment N first. `?railPlant=fast` is built only if an arm
+    passes.
+  - **Living docs:** How the Surfer Moves version 75 (this commit; the page republished). The consult log is on
+    `claude/the-record`.
 - **Status, 2026-12-10, 16:34 UTC (surfer track): 3.9q phase 3 reviewed. Raising the balance's rail cap fails.**
   - **The hand-back:** `claude/held-line` `646ee19d`, verified on the remote. It is a probe-only `balance.railCap` grid
     at 12, 16 and 20°. Amendments K and L hold the runs; b1 was cut. No game code changed.
