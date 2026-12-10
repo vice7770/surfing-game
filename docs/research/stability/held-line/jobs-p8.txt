@@ -1,0 +1,14 @@
+# 3.9q phase 8 (b), amendment P: the placed trim beside his way on the same waves, A0 only (p2's address), 8 s, the peel
+# prints on (PEEL=on). Seeds 1-4 first; seeds 5-8 after the gate file, written by hand once the control (amendment P.2:
+# every `hisway` row equal to p2's sl/A0 at zero tolerance, `pl` left out) passes ('skip' drops them).
+#   R39Q=<scratch>/39q WT=<worktree> python3 -I docs/research/stability/held-line/tools/queue.py <this file> 4 8
+p8|A0=@1,8|1|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+p8|A0=@1,8|2|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+p8|A0=@1,8|3|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+p8|A0=@1,8|4|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+gate|<scratch>/runs/p8/control.txt
+p8|A0=@1,8|5|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+p8|A0=@1,8|6|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+p8|A0=@1,8|7|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+p8|A0=@1,8|8|big|hisway,hisway:place||<scratch>/bin/place-probe.mjs|PEEL=on
+endgate

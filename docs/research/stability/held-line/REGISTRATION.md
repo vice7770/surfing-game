@@ -1171,3 +1171,102 @@ Two choices were made after rows were seen:
   A0's 1a rides differs (seed 5, `sline1`, wave 9: 6.18 m/s standing, 5.69 on the fall row).
 
 The reader is `tools/stallread.py`.
+
+## Amendment P (21:42 UTC, before any row): phase 8 (b), the placed trim
+
+The coordinator's order (phase 8, after (c) was accepted) asks whether an angled line on this face holds speed, tested
+directly at 8 s from his catch. Phase 1's placed bots (D7p: 3 s, placed 2 m ahead of the curl, 5.3 m/s) are the prior;
+this test starts from his own catch.
+
+### P.1 What runs
+
+- **The probe.** `sline-probe.ts`, probe-only, no `src` change (its header note "3.9q phase 8 (b)").
+  - **`hisway:place`** is his way to the stand. On its first standing step, after the step, the board is put back where it
+    is with `RideSession.place`:
+    - its heading is the keep-pace heading k from the wave's travel d, toward the S-line's open side;
+    - cos k = (c − f·d) / vW, where c is the wave frame's crest speed, f the flow at the board and vW the speed through the
+      water, so the board's shoreward speed over the ground equals the crest's;
+    - it keeps its own vW, follows the surface, and the rider is plumb (D7's posture). The coordinator approved the plumb
+      placement, the keep-pace heading and the peel prints every 0.25 s after (c).
+  - **The controller**, from the next step: stick = clamp(2.5 × wrap(travel + dir × (k + shift) − heading), −1, 1).
+    - k is read each step.
+    - shift is +15° (up the face) while the face share (the wave frame's `faceFraction`, the `b` row's `ff`) is under
+      0.35, −15° over 0.65, and 0 otherwise.
+    - Compress (from 0.2 s) and the trim are his way's.
+  - **The rows.** A `pp` row at the placement (before and after) and a `pt` row each standing step.
+  - **`PEEL=on`** adds `pl` rows every 0.25 s on every standing rider, and a `pf` row per wave every 0.5 s (the probe's
+    header). They hold phase 7's four peel prints, with the peel rate from the 0.25 s change, as approved.
+- **The runs.**
+  - Variant A0 only: p2's address, `A0=@1,8`, 8 s.
+  - Scripts `hisway,hisway:place` on the same waves (one session each per wave; identical to the stand).
+  - Big seeds 1–8, one job each (`jobs-p8.txt`), caps "4 8", the kill-safe queue, `stop.sh` covering them.
+  - Seeds 1–4 run first. Seeds 5–8 wait on the control's gate file.
+
+### P.2 The control (zero tolerance)
+
+On seeds 1–4, every row of `hisway` equals p2's `sl/A0` `hisway` row byte for byte, the new `pl` rows left out. The
+`weights` row is checked too. If any differs, the runs stop there and it is reported. Seeds 5–8 have no other control.
+
+### P.3 The dose rule
+
+A placed ride is **on the line** when both hold:
+- **D1:** on its tS 0 row, the nose's angle from the wave's travel toward dir is within 3° of the keep-pace heading,
+  computed again on that row (`b` row: `cs`, `w`, `vb`, `dX`, `dZ`). The board's track against phase 7's keep-pace track,
+  acos(cs / |vG|), is reported beside it.
+- **D2:** the face share `ff` is within 0.35–0.65 at tS 1 and at tS 2 (the nearest standing row within ±1 step).
+
+Rides that fall before tS 2 are counted apart, by cause and time.
+
+**The dose is delivered if at least half the placed rides standing at tS 2 are on the line.** Otherwise the answer is
+read from the on-the-line rides, counted, beside D7p, and is labelled weak.
+
+### P.4 The lines
+
+Per script, beside each other on the same waves:
+- the 8 s balance falls;
+- amendment O's O1, O2 and O3, with O3 paired where both drop;
+- the speed through the water at tS 3, 5 and 8 on the rides standing then;
+- the face share at tS 0, 0.5, 1, 2, 3, 5 and 8;
+- the nose and track from the wave's travel over time;
+- for the placed rides, fast falls in the first 2 s: their speed and lean rate.
+
+For the coordinator's addition, on both scripts' standing `b` rows from tS 0.5:
+- the water's rise under the board (`w` y) by face band (0.2–0.4, 0.4–0.6, 0.6–0.8, 0.8–1.0);
+- the drag D at the speeds reached: the water's forces on board and rider along the through-water velocity (vb − w),
+  over the total mass;
+- the implied trim speed per band, v = g × w / D(v), solved on D's speed curve;
+- where on the face a held line could stay above 6 and 8 m/s;
+- the rise (and the face slope, w = c tan β) a trim at 8 m/s would need.
+
+**How the answer is called:**
+- **Holds speed:** the on-the-line rides' p50 vW at tS 5 is 8 m/s or more, at least half are still at 6 m/s or more at
+  tS 5, and O3 is later than `hisway`'s by 1 s or more (paired p50).
+- **Does not hold:** the p50 vW at tS 3 is under 7 m/s, or the paired O3 is within ±0.5 s of `hisway`'s or earlier.
+- **Otherwise:** mixed.
+
+### P.5 Predictions [I]
+
+- **D1** holds on 90 % or more of the placed rides; it holds by construction. The keep-pace heading at the stand is
+  30–45°. The board stands at about 0.8 of the face (phase 7, tS 0), so the controller first aims 15° lower.
+- **D2:** about 0.5 that the dose is delivered (half on the line at tS 2). Phase 1 found a placed board turns down off a
+  held line within its first second, and (c) found the board needs 1.2–1.5 s for 15° of heading.
+- **Speed on the line:** 5–7 m/s, set by the face's rise (the energy check, about 5.6 m/s at 0.4–0.7).
+  - The on-the-line p50 vW at tS 3 is 6–8 m/s, against `hisway`'s about 9 at the foot.
+  - At tS 5, 5–6.5 against `hisway`'s about 5.9.
+  - The chance that they keep 8 m/s or more to tS 5 is 0.15. The likely call is "does not hold".
+- **The bands:**
+  - The rise is about 0.5 / 1.0 / 1.2 / 1.0 m/s from the lowest band up, and D is 1.7–2.0 m/s² at 6–9 m/s.
+  - So the implied trim is about 2.5–3 / 5–6 / 6–7 / 5–6 m/s. No band reaches 8 m/s; 6 m/s at most in 0.6–0.8.
+  - 8 m/s needs a rise of about 1.4 m/s, about 1.3–1.5 times today's best band.
+- **Stability:**
+  - Placed rides fall more in their first 2 s than `hisway`: up by 0–30 % of the rides, mostly fast falls (O1). The
+    rail is held at 5–8 m/s, the balance's weakest range, from a plumb start.
+  - Stalls (O2) within ±20 % of `hisway`'s.
+- **Agility:** on the on-the-line rides, the nose stays within ±10° of k + shift. The heading toward the side at tS 1.5
+  is 25° or more on 60 % of them, against about 3° for `hisway`.
+
+### P.6 The caveat, stated in every reading
+
+The start is not natural. The board is turned to the line in one step, and the rider is re-mounted plumb: the balance
+restarts, the pop-up's landing is wiped and the reserve resets. The test asks what the face gives a board already on the
+line, not whether he can get there. (c) answers the getting there.

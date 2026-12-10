@@ -1,3 +1,22 @@
+// 3.9q phase 8 (b) (REGISTRATION.md amendment P): one script and two read-only prints, probe-only.
+//   - `hisway:place`: his way (`hisway`) to the stand. On its first standing step, after the step, the board is put back
+//     where it is (`RideSession.place`) along the keep-pace heading, toward the open side (the S-line's rule, `openSide`),
+//     at its own speed through the water, the rider plumb (`posture: 'plumb'`, D7) and the surface followed. The keep-pace
+//     heading k, from the wave's travel d (the wave frame's direction): cos k = (c - f.d) / vW, c the wave frame's crest
+//     speed, f the flow at the board, vW the speed through the water, so the board's shoreward speed over the ground is the
+//     crest's. From the next step the stick holds it: stick = clamp(2.5 x wrap(travel + dir x (k + shift) - heading), -1, 1),
+//     k read each step, shift +15 deg (up the face) while the face share (the wave frame's `faceFraction`) is under 0.35,
+//     -15 deg over 0.65, else 0. Compress and the trim are his way's. A `pp` row at the placement (before and after) and a
+//     `pt` row each standing step (the controller's reads before the step) are written; no other row changes.
+//   - `PEEL=on`: a `pl` row every 0.25 s (15 steps) from the stand on every standing rider (not the twin): the crest
+//     across the wave from the board (the highest surface from 5 m shoreward to 40 m seaward along d, 0.5 m steps), its
+//     height over the trough within 25 m in front, then a walk along the crest each way (1 m steps, the crest re-found
+//     within 4 m across) to the domain's edge (400 m at most): the first station with breaking 0.3 or more within 3 m of
+//     the crest (water deeper than 0.5 m), its strength and its place along t = (dz, -dx); the first station where the
+//     face's height is under half the board's; the station the walk stopped at. The peel rate is that place's change
+//     since the last print, per second. And a `pf` row once per wave every 0.5 s from its first stand, 8 s: the crest
+//     walked both ways from a tracked point, the breaking segments along it and the face's height every 10 m.
+//   Off (another script, PEEL absent), nothing of it runs.
 // 3.9q phase 5 (REGISTRATION.md amendment N): a variant's extra may carry `&railRows=F9|F11|F13`, read by this probe only
 // (the game's address parser ignores it): before the sea or any rider is made, `rail-rows.ts` pushes that arm's rows into
 // the game's rail table (`RAIL_SPEEDS`, `RAIL_PLANT`), which every design and the pull read at each call. The push is
@@ -364,7 +383,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -377,6 +396,8 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
   // 3.9q: the S-line from a real catch (the controller from tS 0.5 s, or 1.0 s).
   if (name === 'hisway:sline' || name === 'hisway:sline1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5 };
+  // 3.9q phase 8 (b): his way, put on the keep-pace line at the stand and held there.
+  if (name === 'hisway:place') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true };
   if (name === 'hisway:left' || name === 'hisway:right') return { name, stance: 'compress', steer: name.endsWith('left') ? 1 : -1, trim: 'release', twin: false };
   // 3.8o: his way reversed, left first (`hisway:rev`) or right first (`hisway:revR`).
   if (name === 'hisway:rev' || name === 'hisway:revR') return { name, stance: 'compress', steer: name.endsWith('revR') ? -1 : 1, trim: 'release', twin: false, pattern: 'rev' };
@@ -1062,6 +1083,25 @@ function organicMode(): void {
   };
   const UP_PEAK_X = canyonShape('b').upPeakX;
   const S_PSI = 50, S_GAIN = 2.5, S_LOW = 0.2, S_HIGH = 0.6, S_TURN = 1.2;
+  /** The S-line's open side (3.9q phase 8: factored out of `slineStick`, unchanged): +1 is +t, t = (-uz, ux). */
+  const openSide = (x: number, z: number, fall: ReturnType<typeof fallAt>): { dir: number; plus: number | null; minus: number | null } => {
+    let dir = 0;
+    let plus: number | null = null, minus: number | null = null;
+    if (fall) {
+      plus = frontAlong(x, z, fall.ux, fall.uz, 1);
+      minus = frontAlong(x, z, fall.ux, fall.uz, -1);
+      if (plus === null && minus !== null) dir = 1;
+      else if (minus === null && plus !== null) dir = -1;
+      else if (plus !== null && minus !== null && plus !== minus) dir = plus > minus ? 1 : -1;
+    }
+    if (dir === 0) {
+      // Away from the upcoast peak: the t side whose x component has the sign of x - upPeakX.
+      const tx = fall ? -fall.uz : 1;
+      const away = Math.sign(x - UP_PEAK_X) || 1;
+      dir = Math.sign(tx) === away ? 1 : -1;
+    }
+    return { dir, plus, minus };
+  };
   interface SState { dir: number; phase: -2 | -1 | 0 | 1 | 2; since: number; shB: number; pB: number; upFrom: number; aim: number; turn: number }
   const sstates = new WeakMap<object, SState>();
   const headingOfBoard = (b: BoardBody) => { const f = new Vector3(0, 0, 1).applyQuaternion(b.orientation); return Math.atan2(f.x, f.z); };
@@ -1074,21 +1114,7 @@ function organicMode(): void {
     const fall = fallAt(p.x, p.z);
     let S = sstates.get(rider.session);
     if (!S) {
-      let dir = 0;
-      let plus: number | null = null, minus: number | null = null;
-      if (fall) {
-        plus = frontAlong(p.x, p.z, fall.ux, fall.uz, 1);
-        minus = frontAlong(p.x, p.z, fall.ux, fall.uz, -1);
-        if (plus === null && minus !== null) dir = 1;
-        else if (minus === null && plus !== null) dir = -1;
-        else if (plus !== null && minus !== null && plus !== minus) dir = plus > minus ? 1 : -1;
-      }
-      if (dir === 0) {
-        // Away from the upcoast peak: the t side whose x component has the sign of x - upPeakX.
-        const tx = fall ? -fall.uz : 1;
-        const away = Math.sign(p.x - UP_PEAK_X) || 1;
-        dir = Math.sign(tx) === away ? 1 : -1;
-      }
+      const { dir, plus, minus } = openSide(p.x, p.z, fall);
       S = { dir, phase: -2, since: 0, shB: Number.NaN, pB: Number.NaN, upFrom: Number.NaN, aim: Number.NaN, turn: 0 };
       sstates.set(rider.session, S);
       emitTo(rider.v as Variant, { kind: 'sd', script: rider.script.name, wave, tS: r(since), dir, plus, minus, x: r(p.x, 3), z: r(p.z, 3), fh: fall ? r(fall.heading * DEG, 3) : null, ux: fall ? r(fall.ux, 4) : null, uz: fall ? r(fall.uz, 4) : null });
@@ -1124,6 +1150,184 @@ function organicMode(): void {
     };
   };
   const sSample = createWaterSample();
+  // 3.9q phase 8 (b), amendment P: `hisway:place`, the placement and the controller (header).
+  const P_LOW = 0.35, P_HIGH = 0.65, P_SHIFT = 15;
+  interface PState { placed: boolean; dir: number; travel: number; c: number; k: number; shift: number; aim: number; ff: number; vW: number; fd: number; stick: number }
+  const pstates = new WeakMap<object, PState>();
+  const pSample = createWaterSample();
+  /** The keep-pace heading from the wave's travel (rad; NaN without a crest speed), with the flow along d and vW. */
+  const keepPace = (board: BoardBody, frame: WaveFrame, c: number): { fd: number; vW: number; cosK: number; k: number } => {
+    const p = board.position;
+    const under = water.sampleAt(p.x, p.y, p.z, pSample);
+    const fx = under.outsideDomain ? 0 : under.flowX, fz = under.outsideDomain ? 0 : under.flowZ;
+    const fd = fx * frame.directionX + fz * frame.directionZ;
+    const vW = Math.hypot(board.velocity.x - fx, board.velocity.z - fz);
+    const cosK = vW > 0.3 && Number.isFinite(c) ? (c - fd) / vW : Number.NaN;
+    return { fd, vW, cosK, k: Number.isFinite(cosK) ? Math.acos(Math.max(-1, Math.min(1, cosK))) : Number.NaN };
+  };
+  /** On the first standing step of a placed ride, after the step: the board put on the keep-pace line (`pp` row). */
+  const placeOnLine = (rider: { script: Script; session: RideSession; v: Variant }, frame: WaveFrame, wave: number): void => {
+    const { session } = rider;
+    const board = session.board;
+    const p = board.position;
+    const fall = fallAt(p.x, p.z);
+    const side = openSide(p.x, p.z, fall);
+    const travel = Math.atan2(frame.directionX, frame.directionZ);
+    const c = frame.valid && frame.crestSpeed > 2 ? frame.crestSpeed : Number.NaN;
+    const kp = keepPace(board, frame, c);
+    const ok = Number.isFinite(kp.k);
+    const look = () => ({
+      x: r(p.x, 3), y: r(p.y, 3), z: r(p.z, 3), nose: r((side.dir * wrapA(headingOfBoard(board) - travel) * 180) / Math.PI, 3),
+      vW: r(vThrough(board, water).vW, 3), vb: v3(board.velocity, 4), w: v3(board.angularVelocity, 4), res: r((session.rider as Any).balanceReserve, 4),
+    });
+    const before = { ...look(), ff: frame.valid ? r(frame.faceFraction, 4) : null, aoc: frame.valid ? r(frame.aheadOfCrest, 3) : null, fh: fall ? r(fall.heading * DEG, 3) : null, sh: fall ? r(fall.share, 4) : null };
+    pstates.set(session, { placed: ok, dir: side.dir, travel, c, k: kp.k, shift: 0, aim: Number.NaN, ff: Number.NaN, vW: kp.vW, fd: kp.fd, stick: 0 });
+    if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * kp.k, speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+    emitTo(rider.v, {
+      kind: 'pp', script: rider.script.name, wave, placed: ok, dir: side.dir, plus: side.plus, minus: side.minus, travel: r(travel * DEG, 3), c: r(c, 3), fd: r(kp.fd, 3),
+      vW: r(kp.vW, 3), cosK: r(kp.cosK, 4), k: r(kp.k * DEG, 3), clamped: Number.isFinite(kp.cosK) && Math.abs(kp.cosK) > 1 ? 1 : 0, phase: session.phase, before, after: look(),
+    });
+  };
+  /** A placed ride's stick for this step (before the step); `undefined` for any other ride. */
+  const placedStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
+    if (!rider.script.placed || !standing || since < 0) return undefined;
+    const P = pstates.get(rider.session);
+    if (!P || !P.placed) return undefined;
+    const board = rider.session.board;
+    if (frame.valid && frame.crestSpeed > 2) P.c = frame.crestSpeed;
+    const kp = keepPace(board, frame, P.c);
+    if (Number.isFinite(kp.k)) P.k = kp.k;
+    P.vW = kp.vW; P.fd = kp.fd;
+    P.ff = frame.valid ? frame.faceFraction : Number.NaN;
+    P.shift = !Number.isFinite(P.ff) ? 0 : P.ff < P_LOW ? P_SHIFT : P.ff > P_HIGH ? -P_SHIFT : 0;
+    P.aim = P.k + (P.shift * Math.PI) / 180;
+    P.stick = Math.max(-1, Math.min(1, S_GAIN * wrapA(P.travel + P.dir * P.aim - headingOfBoard(board))));
+    return P.stick;
+  };
+  /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */
+  const placedRow = (session: RideSession): Record<string, unknown> | null => {
+    const P = pstates.get(session);
+    if (!P) return null;
+    return {
+      placed: P.placed ? 1 : 0, st: r(P.stick, 4), dir: P.dir, k: r(P.k * DEG, 3), shift: P.shift, aim: r(P.aim * DEG, 3), ffB: r(P.ff, 4), c: r(P.c, 3), fd: r(P.fd, 3), vWB: r(P.vW, 3),
+      nose: r((P.dir * wrapA(headingOfBoard(session.board) - P.travel) * 180) / Math.PI, 3),
+    };
+  };
+  // 3.9q phase 8 (b), amendment P: the peel prints (`PEEL=on`; header).
+  const PEEL = process.env.PEEL === 'on';
+  const PEEL_BREAK = 0.3, PEEL_MAX = 400;
+  const grid = solver as Any;
+  const GX0 = grid.xCenters[0] as number, GX1 = grid.xCenters[grid.nx - 1] as number, GZ0 = grid.zEdges[0] as number, GZ1 = grid.zEdges[grid.nz] as number;
+  const inside = (x: number, z: number): boolean => x >= GX0 && x <= GX1 && z >= GZ0 && z <= GZ1;
+  interface CrestPt { x: number; z: number; a: number; eta: number }
+  /** The highest surface across the wave from (x, z): a seaward along -d, from lo to hi m, 0.5 m steps; null if a station is outside. */
+  const crestAcross = (x: number, z: number, dx: number, dz: number, lo: number, hi: number): CrestPt | null => {
+    let best: CrestPt | null = null;
+    for (let a = lo; a <= hi + 1e-9; a += 0.5) {
+      const cx = x - a * dx, cz = z - a * dz;
+      if (!inside(cx, cz)) return null;
+      const e = etaAt(cx, cz);
+      if (!best || e > best.eta) best = { x: cx, z: cz, a, eta: e };
+    }
+    return best;
+  };
+  /** The face's height at a crest point: the crest less the lowest surface within 25 m in front (shoreward, 1 m steps). */
+  const faceAt = (c: CrestPt, dx: number, dz: number): number => {
+    let m = Number.POSITIVE_INFINITY;
+    for (let a = 1; a <= 25; a += 1) {
+      const x = c.x + a * dx, z = c.z + a * dz;
+      if (!inside(x, z)) break;
+      m = Math.min(m, etaAt(x, z));
+    }
+    return Number.isFinite(m) ? c.eta - m : 0;
+  };
+  /** The strongest breaking within 3 m across of a crest point, in water deeper than 0.5 m. */
+  const breakNear = (c: CrestPt, dx: number, dz: number): number => {
+    let m = 0;
+    for (let a = -3; a <= 3 + 1e-9; a += 0.5) {
+      const x = c.x - a * dx, z = c.z - a * dz;
+      if (!inside(x, z)) continue;
+      const i = solver.cellIndex(x, z);
+      if (solver.restLevel - solver.bed[i] > 0.5 && solver.h[i] > 0.05) m = Math.max(m, sim.breaking.strength[i]);
+    }
+    return m;
+  };
+  /** One metre along the crest (side sigma along t = (dz, -dx)), the crest re-found within 4 m across; null at the edge. */
+  const crestStep = (c: CrestPt, dx: number, dz: number, sigma: number): CrestPt | null => crestAcross(c.x + sigma * dz, c.z - sigma * dx, dx, dz, -4, 4);
+  /** The rider's walk: the first breaking station, the first station under half the face H0, and where it stopped. */
+  const walkSide = (c0: CrestPt, dx: number, dz: number, sigma: number, H0: number): { brk: number | null; bs: number | null; bx: number | null; end: number | null; edge: number | null } => {
+    let c: CrestPt | null = c0;
+    let brk: number | null = null, bs: number | null = null, bx: number | null = null, end: number | null = null, edge: number | null = null;
+    for (let s = 0; s <= PEEL_MAX; s += 1) {
+      if (s > 0) {
+        c = crestStep(c as CrestPt, dx, dz, sigma);
+        if (!c) { edge = s; break; }
+      }
+      const cc = c as CrestPt;
+      if (brk === null) { const b = breakNear(cc, dx, dz); if (b >= PEEL_BREAK) { brk = s; bs = b; bx = cc.x * dz - cc.z * dx; } }
+      if (end === null && s > 0 && faceAt(cc, dx, dz) < 0.5 * H0) end = s;
+      if (brk !== null && end !== null) break;
+    }
+    return { brk, bs: r(bs, 3), bx: r(bx, 3), end, edge };
+  };
+  const peelLast = new WeakMap<object, { t: number; p: number | null; m: number | null }>();
+  /** The `pl` row (every 15 steps from the stand). */
+  const peelRow = (session: RideSession, frame: WaveFrame, t: number): Record<string, unknown> => {
+    const board = session.board;
+    const p = board.position;
+    const dx = frame.directionX, dz = frame.directionZ;
+    const c0 = crestAcross(p.x, p.z, dx, dz, -5, 40);
+    if (!c0) return { ok: 0 };
+    const H0 = faceAt(c0, dx, dz);
+    const plus = walkSide(c0, dx, dz, 1, H0), minus = walkSide(c0, dx, dz, -1, H0);
+    const last = peelLast.get(session);
+    const rate = (now: number | null, before: number | null | undefined, sigma: number) => (last && now !== null && before !== null && before !== undefined ? r((sigma * (now - before)) / (t - last.t), 3) : null);
+    const row = {
+      ok: 1, a0: c0.a, H0: r(H0, 3), side: Math.sign(board.velocity.x * dz - board.velocity.z * dx) || 1, al: r(p.x * dz - p.z * dx, 3),
+      p: [plus.brk, plus.bs, plus.end, plus.edge, plus.bx], m: [minus.brk, minus.bs, minus.end, minus.edge, minus.bx],
+      prP: rate(plus.bx, last?.p, 1), prM: rate(minus.bx, last?.m, -1),
+    };
+    peelLast.set(session, { t, p: plus.bx, m: minus.bx });
+    return row;
+  };
+  /** The once-per-wave front (`pf`, every 0.5 s from the wave's first stand, 8 s). */
+  interface Front { next: number; until: number; ref?: CrestPt }
+  const fronts = new WeakMap<object, Front>();
+  const frontRow = (trial: { riders: { standAt?: number; session: RideSession; v: Variant }[]; index: number }, t: number): void => {
+    let first: { standAt?: number; session: RideSession; v: Variant } | undefined;
+    for (const rider of trial.riders) if (rider.standAt !== undefined && (!first || rider.standAt < (first.standAt as number))) first = rider;
+    if (!first) return;
+    let F = fronts.get(trial);
+    if (!F) { F = { next: first.standAt as number, until: (first.standAt as number) + 8 + 1e-6 }; fronts.set(trial, F); }
+    if (t < F.next - 1e-6 || t > F.until) return;
+    F.next += 0.5;
+    const dx = Math.sin(direction), dz = Math.cos(direction);
+    const at = F.ref ?? first.session.board.position;
+    const c0 = F.ref ? crestAcross(at.x, at.z, dx, dz, -10, 10) : crestAcross(at.x, at.z, dx, dz, -5, 40);
+    const out: Record<string, unknown> = { kind: 'pf', wave: trial.index, tW: r(t - (first.standAt as number), 3) };
+    if (!c0) { for (const v of new Set(trial.riders.map((x) => x.v))) emitTo(v, { ...out, ok: 0 }); return; }
+    F.ref = c0;
+    const segs: (number | null)[][] = [];
+    const Hs: (number | null)[][] = [];
+    const edges: number[] = [];
+    for (const sigma of [-1, 1]) {
+      let c: CrestPt | null = c0;
+      let open: number | null = null, peak = 0;
+      let s = 0;
+      for (; s <= PEEL_MAX; s += 1) {
+        if (s > 0) { c = crestStep(c as CrestPt, dx, dz, sigma); if (!c) break; }
+        const cc = c as CrestPt;
+        if (s % 10 === 0 && (sigma > 0 || s > 0)) Hs.push([sigma * s, r(faceAt(cc, dx, dz), 3)]);
+        const b = breakNear(cc, dx, dz);
+        if (b >= PEEL_BREAK) { if (open === null) { open = s; peak = 0; } peak = Math.max(peak, b); }
+        else if (open !== null) { segs.push([sigma * open, sigma * (s - 1), r(peak, 3)]); open = null; }
+      }
+      if (open !== null) segs.push([sigma * open, sigma * (s - 1), r(peak, 3)]);
+      edges.push(sigma * s);
+    }
+    Hs.sort((a, b) => (a[0] as number) - (b[0] as number));
+    for (const v of new Set(trial.riders.map((x) => x.v))) emitTo(v, { ...out, ok: 1, x: r(c0.x, 3), z: r(c0.z, 3), al: r(c0.x * dz - c0.z * dx, 3), eta: r(c0.eta, 3), edges, segs, Hs });
+  };
   // 3.9q 1c: the body tap (read only; `BODY=on`, S-line rides only).
   const BODY = process.env.BODY === 'on';
   const BODY_SCRIPT = 'hisway:sline';
@@ -1263,7 +1467,9 @@ function organicMode(): void {
     const stance = stanceInput(rider.script, standing, since, standing, session, rider.v.turnFor);
     // 3.9q: the S-line's stick (only on an S-line ride; every other ride's steer is the script's).
     const sStick = slineStick(rider, since, standing, trial.index);
-    const steer = sStick !== undefined ? sStick : stance.steer ?? 0;
+    // 3.9q phase 8 (b): the placed ride's stick (only on `hisway:place`).
+    const pStick = sStick === undefined ? placedStick(rider, since, standing, frame) : undefined;
+    const steer = sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
     delete stance.steer;
     const trim = trimOf(rider.script, standing, since, session, water);
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
@@ -1280,6 +1486,8 @@ function organicMode(): void {
     if (session.phase === 'standing' && rider.standAt === undefined) {
       rider.standAt = t;
       emit({ kind: 'stand', script: rider.script.name, wave: trial.index, t: r(t), sea: r(trial.placed + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
+      // 3.9q phase 8 (b): the placed ride goes on the keep-pace line now, before this step's rows.
+      if (rider.script.placed) placeOnLine(rider, frame, trial.index);
       // 3.9q phase 5: the frozen and heave tables must not be read with the rail table pushed.
       if (rider.v.railRows !== undefined) assertNoSink((session.rider as Any).predictor?.weights, rider.v.railRows);
       if (!rider.v.weights) {
@@ -1311,6 +1519,10 @@ function organicMode(): void {
       // 3.9q: the S-line's row (read only; S-line rides only).
       const sRow = rider.script.sline !== undefined && attached ? slineRow(session) : null;
       if (sRow) emit({ kind: 's', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), st: r(steer, 4), ...sRow });
+      // 3.9q phase 8 (b): the placed ride's row, and the peel prints every 15 steps (read only).
+      const ptRow = rider.script.placed && attached ? placedRow(session) : null;
+      if (ptRow) emit({ kind: 'pt', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...ptRow });
+      if (PEEL && attached && session.phase === 'standing' && Math.round((t - rider.standAt) / STEP) % 15 === 0) emit({ kind: 'pl', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...peelRow(session, frame, t) });
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
@@ -1345,6 +1557,8 @@ function organicMode(): void {
     for (let k = active.length - 1; k >= 0; k -= 1) {
       const trial = active[k];
       for (const rider of trial.riders) if (!rider.done) stepRider(rider, t - trial.placed, trial);
+      // 3.9q phase 8 (b): the wave's breaking front (read only, `PEEL=on`).
+      if (PEEL) frontRow(trial, t - trial.placed);
       // The probes drop the whole trial at TRIAL s after placing it, which cut a late stand short of its hold. Here a
       // rider that has not stood is dropped then exactly as before (so no rider stands that did not stand in the probes),
       // and a rider that stood rides on to its hold or its fall.

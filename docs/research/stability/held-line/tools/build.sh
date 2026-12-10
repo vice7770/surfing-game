@@ -16,11 +16,13 @@
 #   bin/plant-probe.mjs   phase 4 (amendment M): 3.2m's `rail-dig/settled.probe.ts` as a plain node script, its `vitest`
 #                         import replaced by a two-line shim (`it` runs the body), so each cell is one node process the
 #                         queue counts and stop.sh kills (`p4`). The probe's own file is unchanged.
+#   bin/place-probe.mjs   phase 8 (b) (amendment P): the S-line and bench probe with `hisway:place` and the peel prints
+#                         (`PEEL=on`) (`p8`), a file of its own so phase 5's bundles stay as they rode.
 #   bin/rows-probe.mjs    phase 5 (amendment N): the S-line and bench probe with `&railRows=F9|F11|F13` (`p5`), and
 #   bin/rows-check.mjs    the push's check without a sea; both with one read-only line appended to predictiveBalance.ts
 #                         in the bundle only (`export const __designCacheSize = () => designCache.size;`), so the probe
 #                         can show the design cache was empty at the push. `src` on disk is unchanged.
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|body|body2|d5|d6|d7]
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -29,6 +31,13 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "p8" ]; then
+  # Phase 8 (b) (amendment P): the placed trim and the peel prints.
+  $R $D/held-line/sline-probe.ts -o $A/bin/place-probe.mjs --format esm --platform node > $A/logs/build-place-probe.log 2>&1 || { echo "build place-probe failed"; tail -5 $A/logs/build-place-probe.log; exit 1; }
+  echo "phase 8 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p8.txt
+  cat $A/bin/built-p8.txt
+  exit 0
+fi
 if [ "$1" = "p5" ]; then
   # Phase 5 (amendment N): the rail rows pushed probe-only; the design cache's size read through a bundle-only accessor.
   [ -z "$(git status --porcelain -- src)" ] || { echo "src not clean"; exit 1; }
