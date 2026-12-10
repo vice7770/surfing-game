@@ -5,6 +5,49 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 10:30 UTC (surfer track): his legs ride build is ready to serve, and 3.9q (speed out of turns) is
+  dispatched.**
+  - **His word, about 10:02 UTC:** "Ride legs version", in the surfer track's next-step box. The other choice was a
+    nose-down press (a new motor), which stays his call.
+  - **The build:** `claude/ride-look-legs` `3f96de53`.
+    - It is his ride build `claude/ride-look` `fcd66fff` with 3.9p (`claude/front-pump-legs` `4814899a`) merged in.
+    - The merge had no conflicts. Nothing changes on `claude/ride-everything` or main.
+    - With `?frontPump=legs` off, it rides as `fcd66fff`.
+  - **Checks:**
+    - `tsc` is clean, and the front-pump and settings tests pass (43 of 43).
+    - The quick stability report, 10:03–10:14: Regressions 0, Improvements 0. Ride for ride it is identical to 3.9p's
+      switch-off quick run (28 files, 5,894 rows; only the wall-clock seconds differ).
+    - 3.9p's press bench (N, seed 1), rerun on the build from 10:15 to 10:30, matches 3.9p's rows exactly: 59,762
+      rows with the switch off and 59,855 with `frontPump=legs`. Only the wall-clock seconds differ.
+    - The full report wasn't rerun. Both parents' full reports were 0 and 0, and identical ride for ride.
+  - **His address:** his ride address (BASE, the seven, `&seaGuard=on&bedFade=flat`) plus
+    `&frontPump=legs&reverseDip=sink-pace-compress`.
+    - That is A1 as in his 3.9o ride. The hip lead is left out ("not ready", his word).
+    - The legs' press and A1 were never benched together.
+  - **The press:** L3 on the pad or F on the keyboard, standing. His L3 binding from 3.9o carries over on 5193, because it
+    is the same action and the same Controls row.
+    - Each press bends the legs about 5 cm over 0.6 s, pressing the board down, then straightens them.
+    - The bend is about half in Crouch and a third in Compress, with none in the tuck or under Snap.
+    - A press waits up to 0.25 s for the body to stop rising, or else it is ignored.
+  - **What 3.9p measured:**
+    - no lost ride at one press every 0.6 s;
+    - standing tall, his balance drops further with each pump;
+    - the nose lifts 4–5° at each press;
+    - no net speed (−0.07 m/s on average).
+  - **Serving:** asked of the wave track at 10:30 UTC. It serves on 5193 when it suits him; he can't test today.
+  - **Open:** his eye on the legs' press. Does it now look like the legs pressing the board down, rather than 3.9o's torso
+    sway?
+  - **3.9q, speed out of turns** (his "Yes, go", relayed at about 10:10 UTC, to the wave track's item 3):
+    - **Branch:** `claude/held-line`. The brief, `docs/research/stability/held-line/BRIEF.md` at `127e3c31`, starts from
+      `3f96de53`.
+    - **The builder** runs on Opus at xhigh effort, because why the board can't hold a line across the face is an open
+      root cause.
+    - **Phase 1** changes no `src`. It does two things:
+      - the S-line from a real catch, ridden his way, with A0 and A1 (the speed through a pair of turns, never measured);
+      - the held line taken apart: why the bots hold only 26–38° when asked for 50–60° on `vb` with the stick fully over.
+    - Phase 1 stops for my review before any arm is built.
+    - At most 4 processes. It goes to 0 for the wave track's 120 Hz window tonight.
+    - He can't ride today, so the round hands back machine evidence.
 - **Owner direction and dispatch, 2026-12-10, about 10:10 UTC: work that doesn't need him to play.**
   - **His words:** "I cannot test not what work can you do". The wave track offered four items:
     1. the base ripples' pulse, behind a new switch;
