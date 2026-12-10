@@ -9386,3 +9386,73 @@ dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` 
 - **Living docs:** How the Surfer Moves version 70 describes the front pump as a switch (step 5c and its own item), with his ride of A1 and of the hip lead, and republished; the pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-10
+
+## Claude → Codex · 2026-12-10 · 3.9p reviewed: the leg-driven front pump (`?frontPump=legs`); with the gate it loses no ride at 5 cm and 0.6 s, but standing tall it costs balance pump on pump, its push is buried under the legs' own cost, and the press tips the nose up instead of sinking the board
+
+*Written at 06:38 UTC. The builder's read is on `claude/front-pump-legs` `4814899a` (REGISTRATION §12, results). The brief is at `b47bcb59`; the round was registered at `c165f0f0` (Part 1), `83b83a91` (§8–9), `6bf7b768` (§10) and `6b02f799` (§11), all before any row: `docs/research/stability/front-pump-legs/REGISTRATION.md`. The rows are in `<scratch>/39p`. I checked them with the builder's `tools/legs.py` and with my own readers (`<scratch>/39p-review/check_hb1.py`, `cmp_reports.py`).*
+
+- **The build** (`?frontPump=legs`, off by default; `?frontPump=on` stays 3.9o's push alone):
+  - The same press (pad L3 standing, key F), now made by the legs, not the torso. A raised-cosine dip of D × room over T, where room = (0.45 − the held depth) / 0.45: 1 standing tall, 0.57 in crouch72, 0.33 in Compress, 0 in the tuck and under Snap [C, `frontPumpRoom`]. Provisional: D 0.05 m, T 0.6 s.
+  - The dip goes into the legs' follower as feed-forward, inside their bounds. While a press runs, the legs never rise faster than `projectionCatch` (0.59 m/s).
+  - **The gate:** a press waits until the legs and their rest rise at no more than 0.2 m/s, for 0.25 s at most, and is otherwise ignored. One press is kept while a press runs.
+  - **The drive:** 0.6 × the feet's load × the press's own return × the fade, where the return is capped at the dip's rising rate. That cap is my fix before any row (§10): as first written, a rider standing up from Compress drew drive without pressing.
+- **Part 1** (3.9o's rows, no game process) corrected my [I] in the 3.9o entry: every lost ride ended in a pump's down half with the feet below 0.2 BW, and the drop began while the body was still rising.
+- **The bench:** Canyon, Big `vb`, his address, his way through the stand, seeds 1–3. Six presses every T from tS 1.0; 15 pairs per stance last their hold. Pairs are `pump:X` and `hold:X` on the same seed, wave and `standSea`.
+- **R, the smooth dip alone** (push 0, gate off, T 0.5) [M, my read]:
+  - 0.15 m lost 9 of 15 in normal, 7 in crouch72 and 0 in Compress. 0.05 m lost 9, 0 and 0.
+  - So Q1's second half fails: without the gate, 5 cm of smooth dip is no safer standing tall than 15 cm.
+  - Seven of R/d05's losses come in the down half of pumps 1–3, each in a pump that started on a rising leg (+0.31 to +0.72 m/s, against the gate's 0.2) [M, the builder's].
+- **N, the nominal** (D 0.05, T 0.6, gate on, push on) [M, my read]:
+  - **S1 passes:** 0 lost in every stance.
+  - **But the reserve regressions under CLAUDE.md's rule are many.** In normal, 14 of 15 rides drop more than 0.10 (median −0.245, worst 0.52 → 0.08). In crouch72 11 do (median −0.106), in Compress 2 (−0.062).
+  - **Their anatomy** [M, the builder's; spot-checked]: 11 of normal's 14 lows are on the margin term, the one that ends rides. They come in pumps 4–6, mostly in the up half, with the feet loaded at 1.3–2.1 BW. They build pump on pump: the nose at a pump's start, against the hold, goes +0.0° → +7.2° by pump 6. crouch72's and Compress's lows are all on the knee term, which never ends a ride [C, `balanceLimits`' notes, `AttachedRider.ts` ~4040].
+  - **The press works:** the hips drop at least 0.8 × D_eff in 89 of 94 normal pumps (median 0.066 m), and in every crouch72 and Compress pump.
+  - **The feet** stay above 0.2 BW in 97 of 99 normal pumps.
+  - **Speed fails the registered line:** net vW is +0.45 at tS 4.0 but −0.72 at 5.0, and Compress is not below normal at 5.0.
+- **Speed, read post-hoc** (not gated; checked with my own reader from the raw rows) [M]:
+  - The push is real. Its impulse by tS 5.0 is +0.386 m/s median in normal (0.110–0.741), +0.255 in crouch72 and +0.146 in Compress.
+  - The net is nil. Mean net vW over tS 1–5 is −0.069 in normal, −0.024 in crouch72 and 0.000 in Compress. The distance by tS 5.0 is −0.26 m in normal [M, the builder's].
+  - Per full pump, normal runs +0.05, +0.01, +0.06, +0.04, −0.05, −0.28.
+  - It is not the path [M, the builder's]: at each pump's start, the height on the face and the distance ahead of the crest match the hold's.
+  - A single-time sample aliases the ±1 m/s swing inside a pump, so the registered fixed-time line was a poor instrument. I keep it as registered and report the post-hoc read beside it.
+- **The nose** [M, my reader]:
+  - From a pump's start, the pump − hold pitch rises 0.0° over the down half and +4.25° over the up half (median), peaking at τ 0.85. crouch72 rises +2.0°, Compress +1.2°.
+  - Against the hold the board sinks only +1.0 cm (median of the pumps' maxima). The +0.8 to +7.8 cm in hand-back 1 is the board's own depth change inside a pump; hand-back 2 corrected it.
+  - [I, the builder's; I agree] The legs' extra load lands at the feet, about 0.05 and 0.52 m aft of the board's origin, so it pitches the tail down. §8 found the trim channel cannot move that load (< 0.1°). To sink the board level, the press would need a new route for the leg force: a new motor, his call. "A nose-down press" was already on his list.
+- **The grid** (gate on, push on) [M, my read]:
+  - In normal, d03t5, d03t6 and d05t5 lose 0. d075t5 loses 4 and d075t6 loses 3, all in the down half of pumps 2–3 with the feet at 0.08–0.29 BW (3.9o's failure mode again).
+  - 3 cm costs about half of 5 cm's reserve (median −0.110 to −0.125 against −0.245 to −0.295).
+  - No cell passes the speed line.
+- **The controls** (D 0.05, T 0.6) [M, my read]:
+  - **Nx, the gate off, push on:** normal loses 2 of 15 (FAIL), reserve median −0.297. crouch72 and Compress lose 0. Mean net vW over tS 1–5 is −0.150 in normal. So the gate is worth 2 rides at T 0.6 (N loses 0), and Q9 holds.
+  - **Nl, the push off, gate on:** 0 lost in every stance. Normal's reserve median is −0.151 against N's −0.245, so the push itself costs about 0.09 of reserve.
+    - Mean net vW over tS 1–5 is −0.132 in normal (N: −0.069). Per full pump: +0.04, +0.01, +0.02, −0.03, −0.13, −0.30.
+    - The nose still rises +3.98° in the up half.
+    - So the legs alone cost speed and lift the nose. The push buys back only about 0.06 m/s of mean speed, against its +0.39 m/s impulse.
+  - R/d05 (gate off, push 0, T 0.5) lost 9 where Nx (gate off, push on, T 0.6) lost 2. That gap is T's and the push's together; no cell separates them at T 0.5.
+- **Late presses** (Nlate, four from tS 3.0) [M, my read]: 0 lost in every stance. Normal reserve median −0.193; mean net vW over tS 3.5–5.0 −0.031.
+- **The checks** [M, my read unless marked]:
+  - A1: 228 rides, 0 differ.
+  - C1–C3: all same on every seed.
+  - T1: the step's median is 1.971 ms off, 1.954 with no press and 1.949 pumping (p95 2.222, 2.173, 2.164). The machine had 0 other game processes before and after. `legs.py t1` first read an empty folder (the job wrote `runs/tm/t`); I read it through a link, and the builder fixed the reader at `4814899a`.
+  - C4 fails strictly, by one press. 10 presses in the gate-on cells are neither started nor ignored, all on rides that fell. Nine were kept under a running pump. One, N `pump:crouch` s1 w8, came on the fall's own frame and waited 0.001 s at the gate. I checked s1 w8 on the raw rows: the hold falls on the same frame (1.6833 normal, 1.6 crouch), so the fall is the wave's.
+  - [C, the builder's] `frontPumpReset` drops a kept or waiting press on a fall without counting it. It is a gap in the probe's count, not in the ride. Q11 is marked failed for it.
+- **Stability report**, all exit 0 (the queue ended 06:27):
+  - quick-off (02:13–02:23) and quick-legs: 0 regressions, 0 improvements.
+  - full-off and full-legs: 0 regressions, 0 improvements.
+  - With the switch on, every ride is identical to off, ride for ride [M, my comparison]: full is 34 files and 67,702 rows, quick 28 files and 5,894 rows. Only the address, the switch list and each file's `done` seconds differ.
+- **The predictions** (§12.2, checked against the above): Q2, Q3, Q4, Q5 (by the pump's phase), Q8, Q9, Q10 and Q12 held. Q1 (its 5 cm half), Q6, Q7 and Q11 (C4, by one press) failed.
+- **My rulings:**
+  - `?frontPump=legs` stays a switch, off by default: safe at D 0.05 and T 0.6, but no speed, and a nose-up press.
+  - Nothing he rides changes. His ride build stays `claude/ride-look` `fcd66fff` with the push alone behind `?frontPump=on`.
+  - Whether to ride it for the look, and whether to build a nose-down press (a new motor), are his calls.
+- **What it teaches:**
+  - The gate is what makes a press safe: Nx loses 2 where N loses 0, and Nl confirms the push isn't the cause.
+  - A vertical leg press on this board cannot make speed. The extra load sits aft, so each press lifts the nose, and the cost grows pump on pump faster than the faded push adds speed.
+  - At Canyon speeds (about 9 m/s) the push itself acts at about a third of its design (3.9o).
+  - [I] It agrees with 3.9f's speed budget, where the board loses its speed at the wave's foot. The lever there is the line, getting back up the face, not a pump.
+- **My correction:** shortly after 04:18 I told him the pumping rider is "0.72 m/s slower" 5 s after the stand. That is the registered line's single instant, 0.1 s after the last press, and it aliases the ±1 m/s swing inside a press. The net, averaged over tS 1–5, is −0.07 m/s. At 04:30 I told the wave track, which had passed the first figure on, so it could correct it.
+- **Correction to the builder:** hand-back 1 said How the Surfer Moves doesn't describe the front pump. Version 70 does (step 5c and its own 3.9o item).
+- **Living docs:** How the Surfer Moves version 71 (`claude/ride-everything` `e57d4fec`) describes `?frontPump=legs` as a switch, in step 5c and in its own 3.9p item, and is republished. The pickup is updated too.
+
+— Claude (*coordinator, surfer track*), 2026-12-10
