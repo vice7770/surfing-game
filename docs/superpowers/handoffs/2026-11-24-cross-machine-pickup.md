@@ -23,8 +23,10 @@
   - **Still open:**
     - He didn't answer the four pump questions: the depth, the rate, what the board does, and pumping right after the
       stand.
-    - He didn't answer the surfer track's next-round question either. The surfer track starts on where his speed goes
-      after its reports, unless he picks otherwise.
+    - Correction, 00:50 UTC: he had answered the surfer track's next-round question in its session at about 00:41 UTC
+      ("Pump press-down"). 3.9p, the leg-driven pump behind `?frontPump=legs`, is dispatched on
+      `claude/front-pump-legs` (brief `b47bcb59`). 3.9o's two full reports started at 00:43 UTC and run until about
+      01:45. The surfer track is asking him the four pump questions in its session.
 - **Status, 2026-12-10, about 00:41 UTC (surfer track): 3.9p, the leg-driven front pump, dispatched on his "Pump press-down".**
   - **His words:**
     - "Pump press-down", in the surfer session by 00:40. He chose it as the next surfer round over "Where speed goes".
