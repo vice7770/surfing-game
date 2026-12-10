@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 06:39 UTC (surfer track): 3.9p reviewed. The legs' press stays a switch; nothing he rides changes.**
+  - **3.9p** (`claude/front-pump-legs` `4814899a`, REGISTRATION §12; consult entry on `claude/the-record` `f2af0906`):
+    - **Safe at 5 cm and 0.6 s with the gate:** no lost ride in any stance. Without the gate (Nx) it loses 2 standing tall.
+    - **But it costs balance standing tall:** 14 of 15 rides drop more than 0.10 (median −0.25), and it gets worse with
+      each pump.
+    - **Not faster:** the push adds +0.39 m/s of impulse by 5 s, but the mean net over tS 1–5 is −0.07 m/s (the legs
+      alone, −0.13).
+    - **The board:** about 1 cm deeper than the hold, and its nose up 4–5° at every press (the legs' load lands aft).
+    - **Checks:** reports 0 regressions in all four, with the switch on identical to off ride for ride. A1 0 of 228.
+      T1 within 1 %. C4 fails by one press that a fall drops uncounted (the probe's count, not the ride).
+  - **How the Surfer Moves version 71** (`e57d4fec`) describes it as a switch; the page is republished.
+  - **His calls:** whether to ride `?frontPump=legs` for the look, and whether to build a nose-down press (a new motor).
+  - **Running:** the surfer track's full stability report on `fcd66fff` (started 06:31, 33 processes, 4 at once).
 - **Status, 2026-12-10, 03:08 UTC: his ride build with the graphics is served on 5193.**
   - **The build:** `claude/ride-look` `fcd66fff`, which is `770b174b` + the look line `e2d916a6` + G8 `0a6c99ac`. It's
     served on 5193 from the wave track's worktree (`breakline-ride-look-5193`).
