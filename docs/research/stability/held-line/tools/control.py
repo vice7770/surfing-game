@@ -74,7 +74,10 @@ def bots(new_path, old_path):
     return ok
 
 
-ASIDE = {'wallSeconds', 'riderOptions', 'extra', 'config', 'built', 'stanceMove'}
+# B.3's rows control: every key but the address's own and the wall clock. The address's own are its options
+# (`riderOptions`, `extra`, `config`, `built`, `stanceMove`) and its string (`search`): D2 carries &stanceFwd=15 there,
+# D5c its --stance-move. `search` was first left out of this set by mistake; the D5c run showed it as the one difference.
+ASIDE = {'wallSeconds', 'riderOptions', 'extra', 'config', 'built', 'stanceMove', 'search'}
 
 
 def same_rows(new_path, old_path):
