@@ -42,6 +42,25 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-10, 23:14 UTC (surfer track): 3.9q phase 9 reviewed. The test rider cannot stand on a board across the face; the line's question is still open.**
+  - **The hand-back:** `claude/held-line` `4059e3df`, probe-only, A0, Big `vb`, seeds 1–8. Amendment Q was committed
+    before any row (2365a37d). The gate held this time. Every `hisway` row equals phase 8's on all 8 seeds (checked).
+  - **The re-dosed line missed its dose again:** 2 and 1 of 37 were on the line at tS 2, where half was needed.
+    - Within 2 s, 25 of 37 fell steered gently (at most a third of full lock) and 34 of 37 with no steering and the
+      heading held by the test, against 4 of 40 on his way.
+    - So phase 8's cause (the probe's full-lock turns) was wrong. Corrected here and in How the Surfer Moves.
+  - **The falls go with the face's tilt across the board** (post hoc): 10.6–12.6° (p50) on the line, against 0.4°.
+    - The share falling within 2 s is 0.53 under 5°, 0.62 at 5–10°, 0.93 at 10–15° and 0.92 above.
+    - Steered, 16 of 21 fell toward the wave; not steered, 29 of 29 toward the beach.
+  - **Placing a board costs on its own:** near-straight placements fell within 2 s at 0.53, against 0.10 on his way.
+    The rider is re-mounted plumb, so the balance restarts.
+  - **The hold's hand failed its own check** (p90 11.7°, where 5° was allowed).
+  - **Next (phase 10, dispatched 23:14, effort high):**
+    - (a) the placement's own cost, with a probe-only arm `hisway:remount`;
+    - (b) read-only, what gives out first (grip and slip, rail, the balance's reference and the ankle, the body's
+      lean), from the natural up turns first, with amendment R before computing.
+  - **Open with him:** whether his 12-06 hold still binds 3.9h (asked 22:22).
+  - **Living docs:** How the Surfer Moves version 81 (this commit; the page republished).
 - **Status, 2026-12-10, 22:20 UTC (surfer track): 3.9q phase 8 reviewed. The line's question is still open; the face may hold speed.**
   - **The hand-back:** `claude/held-line` `3caf3b1f`, probe-only, A0, 8 seeds. Amendment P's gate was opened early on
     seed 4, disclosed; seeds 1–3 passed before any of 5–8 finished.
