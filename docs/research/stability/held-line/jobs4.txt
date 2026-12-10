@@ -1,0 +1,8 @@
+# 3.9q amendment B (REGISTRATION.md): D5, the stance 0.30 m forward (probe-only --stance-move), today's water, with the
+# tap; first its control D5c (--stance-move 0.15, seed 1, against D2's seed 1 row for row). Bundle: build.sh d5.
+gate|<scratch>/out/control-1b.gate
+cmd|<scratch>/bots/D5c/today_s1.json|mkdir -p $(dirname <scratch>/bots/D5c/today_s1.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d5.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --stance-move 0.15 --json <scratch>/bots/D5c/today_s1.json > <scratch>/logs/bots-D5c-today-s1.log 2>&1
+cmd|<scratch>/bots/D5/today_s1.json|mkdir -p $(dirname <scratch>/bots/D5/today_s1.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d5.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --stance-move 0.30 --json <scratch>/bots/D5/today_s1.json > <scratch>/logs/bots-D5-today-s1.log 2>&1
+cmd|<scratch>/bots/D5/today_s2.json|mkdir -p $(dirname <scratch>/bots/D5/today_s2.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d5.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --stance-move 0.30 --json <scratch>/bots/D5/today_s2.json > <scratch>/logs/bots-D5-today-s2.log 2>&1
+cmd|<scratch>/bots/D5/today_s3.json|mkdir -p $(dirname <scratch>/bots/D5/today_s3.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d5.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --stance-move 0.30 --json <scratch>/bots/D5/today_s3.json > <scratch>/logs/bots-D5-today-s3.log 2>&1
+endgate

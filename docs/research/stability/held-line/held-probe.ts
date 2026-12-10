@@ -123,6 +123,7 @@ import { RideSession } from '../../../../src/physics/RideSession';
 import { BoardBody } from '../../../../src/physics/BoardBody';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { stanceRoom } from '../../../../src/physics/humanBalance';
+import { deckHeight, duckPose, postureCenter, riderPose, stanceFeet, type StanceName } from '../../../../src/physics/riderPosture';
 import { createWaterSample } from '../../../../src/physics/SurfWater';
 import type { SurfWater } from '../../../../src/physics/SurfWater';
 import { canyonBarAt, canyonShape } from '../../../../src/wave/Bathymetry';
@@ -151,6 +152,45 @@ const TRIM_HELD = Number(arg('trim', '0'));
 if (!(TRIM_HELD >= -1 && TRIM_HELD <= 1)) throw new Error(`--trim -1..1, not ${TRIM_HELD}`);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+/**
+ * 3.9q D5 (REGISTRATION.md amendment B, the coordinator's 10:55 note): his stance moved `--stance-move <m>` toward the
+ * nose, probe-only, past the game's three 3.9b values (`?stanceFwd=5|10|15`, which `AttachedRider` reads only as those).
+ * Right after each session is made, before `place`, it sets the rider's `stanceForward` and recomputes exactly what the
+ * constructor derives from it (AttachedRider.ts, the constructor's end: `feet`, the pose's `parts`/`fromParts`/`support`,
+ * `proneHeight` and the duck poses); nothing between the option's parse and those lines reads it, and every later use
+ * reads the field. Its control (§B.3): `--stance-move 0.15` on today's address equals `&stanceFwd=15` row for row.
+ * Empty (the default) leaves the session untouched.
+ */
+const STANCE_MOVE = arg('stance-move', '');
+if (STANCE_MOVE !== '' && !(Number(STANCE_MOVE) >= 0 && Number(STANCE_MOVE) <= 0.4)) throw new Error(`--stance-move 0..0.4 m, not ${STANCE_MOVE}`);
+function moveStance(session: RideSession): void {
+  if (STANCE_MOVE === '') return;
+  const forward = Number(STANCE_MOVE);
+  const r = session.rider as Any;
+  const shape = session.board.shape;
+  r.stanceForward = forward;
+  r.feet = stanceFeet(shape, forward);
+  const pose = riderPose(shape, r.posePhase(), r.stance, forward);
+  // Into the arrays the constructor made (same length), so any reference to them stays good.
+  r.parts.set(pose.parts);
+  r.fromParts.set(pose.parts);
+  r.support = pose.support;
+  const lying = postureCenter(riderPose(shape, 'prone', r.stance, forward).parts, r.partMasses);
+  r.proneHeight = lying.y - deckHeight(shape, lying.z);
+  const ducks = (stance: StanceName) => {
+    const press = duckPose(shape, 'duckPress', stance);
+    const knee = duckPose(shape, 'duckKnee', stance);
+    const prone = postureCenter(riderPose(shape, 'prone', stance, forward).parts, r.partMasses);
+    const pressed = postureCenter(press.parts, r.partMasses);
+    const kneeling = postureCenter(knee.parts, r.partMasses);
+    return {
+      press: press.parts, knee: knee.parts, support: press.support,
+      shiftPress: new Vector3(pressed.x - prone.x, pressed.y - prone.y, pressed.z - prone.z),
+      shiftKnee: new Vector3(kneeling.x - pressed.x, kneeling.y - pressed.y, kneeling.z - pressed.z),
+    };
+  };
+  r.ducks = { regular: ducks('regular'), goofy: ducks('goofy') };
+}
 if (TAP) {
   // Booking-only flags: each ledger is filled at its own sites and read by nothing in the game.
   BoardBody.yawLedger = true;
@@ -739,12 +779,14 @@ while (solver.time < until) {
             for (const psi of [50, 60]) {
               for (const compress of COMPRESSES) {
                 const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
+                moveStance(session);
                 session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (psi * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
                 bots.push({ psi, compress, crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], done: false, direction: 1 });
               }
             }
             if (SLINE) {
               const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
+              moveStance(session);
               session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (S_PSI * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
               slines.push({ crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], turns: [], done: false, direction: 1, phase: SSTART === 'held' ? -1 : 0, since: 0 });
             }
@@ -811,6 +853,7 @@ const result = {
   slines: slines.map((l) => ({ crest: l.crest, t0: l.t0, x0: l.x0, z0: l.z0, end: l.end ?? 'run ended', turns: l.turns, samples: l.samples })),
   // 3.9q: the tap (REGISTRATION.md §3); absent with `--tap 0`.
   ...(TRIM_HELD !== 0 ? { trimHeld: TRIM_HELD } : {}),
+  ...(STANCE_MOVE !== '' ? { stanceMove: Number(STANCE_MOVE) } : {}),
   ...(TAP ? { tap: true, tapMeta: bots.map((b) => tapMeta.get(b) ?? null), taps: bots.map((b) => taps.get(b) ?? []) } : {}),
 };
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(result));

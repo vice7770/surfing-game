@@ -5,7 +5,9 @@
 #   bin/sline-probe.mjs   1a: 3.9j's bench probe with the S-line drive (sline-probe.ts)
 #   bin/sline-body.mjs    1c: the same probe from this commit (BODY=on adds the body tap), a file of its own
 #   bin/body-control.mjs  1c's still-frame control
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body]
+#   bin/held-probe-d5.mjs D5 (amendment B): the bot probe with --stance-move, a file of its own so stage 1's queued jobs
+#                         keep the bundle they were registered with
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body|d5]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -14,6 +16,12 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "d5" ]; then
+  $R $D/held-line/held-probe.ts -o $A/bin/held-probe-d5.mjs --format esm --platform node > $A/logs/build-held-probe-d5.log 2>&1
+  echo "D5 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-d5.txt
+  cat $A/bin/built-d5.txt
+  exit 0
+fi
 if [ "$1" = "body" ]; then
   # 1c only: the 1a bundle already rode, so it is not rebuilt over.
   $R $D/held-line/sline-probe.ts -o $A/bin/sline-body.mjs --format esm --platform node > $A/logs/build-sline-body.log 2>&1

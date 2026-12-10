@@ -346,3 +346,54 @@ is left out and said so.
 - The front knee's flexion at the peak yaw rate is 40–70° in Compress (the held depth), and the drawn and physical leg
   lengths change together (correlation over each ride above 0.8).
 - The peak yaw rate comes 0.2–0.6 s after the stick's start.
+
+## Amendment B (10:58 UTC, from the coordinator's 10:55 note; before any D5 row; the 1b control's result)
+
+### B.1 The 1b control passed (10:54 UTC)
+
+A0, today's water, seed 1, with the tap: every one of 3.9j's 25 keys but the wall clock is equal at zero tolerance (24
+compared; 60 bots, 15 S-lines). The additions are the tap's (`tap`, `tapMeta`, `taps`) and C2b's `sstart` = `released`:
+3.9j's A0 files came from its first bot probe (56641373), this probe copies C2b's (5f52d85d), whose default `released` is
+that drive unchanged (3.9j REGISTRATION §13; its README records the same single difference for C2b's own control). The
+gate is `go`; the rest of stage 1 runs.
+
+### B.2 His place on the line, from the tap (before D2's rows)
+
+A0, today's water, seed 1, the 60 bots, every standing step from 0.5 s after placement; `Ch` the end-of-step place from
+the board's middle. Through the water the line runs at 5.9–10.0 m/s (p10–p90; p50 7.2); `Ch` p50 is −0.20 to −0.25 m at
+every whole m/s from 4 to 12 (p10–p90 about −0.26 to −0.17). 3.8y's band comes from a still-water lab, so §3.3 reads it at
+the speed through the water: at 6–8 m/s it runs from −0.25..−0.05 m (40° rail, 6 m/s) to −0.05..+0.05 m (8 m/s). D2 puts
+him at about −0.10 m: in the band at 6–7 m/s, at its rear edge at 8. Read at the ground speed (8–10 m/s, the coordinator's
+reading), the band is about 0..+0.05 m and D2 leaves him 0.10–0.15 m behind it. A dose at the band's front covers both.
+
+### B.3 D5, the stance 0.30 m forward (probe-only)
+
+- **What**: `held-probe.ts --stance-move 0.30` (`moveStance`): right after each session is made and before it is placed,
+  the rider's `stanceForward` is set to 0.30 m and the constructor's own derived lines are recomputed from it (the feet,
+  the pose, the prone height, the duck poses). The address can't do it: `AttachedRider` reads `stanceFwd` only as `5`,
+  `10` or `15` (3.9b's switch), so a larger move would need `src`; the probe does it without. Its own bundle
+  (`bin/held-probe-d5.mjs`, `build.sh d5`), so stage 1's queued jobs keep theirs.
+- **The dose**: 3.9b's ratio (0.131–0.142 m of `Ch` per 0.15 m of stance) gives +0.26 to +0.28 m, `Ch` about +0.02 to
+  +0.04 m: inside the band at 8–10 m/s on both rails by either speed, at or ahead of its front edge at 6–7 m/s on a 40°
+  rail. D2 (rear) and D5 (front) bracket the band.
+- **Its control, D5c** (first; D5 is not read before it passes): `--stance-move 0.15` on today's address, seed 1, equals
+  D2's seed 1 (`&stanceFwd=15`) row for row at zero tolerance (`control.py rows`: every key but the address's own and
+  the wall clock). If it fails, D5 is not read and the reason is reported.
+- **The dose check**: D5's `Ch` p50 over the standing steps from 0.5 s (all bots, each seed) within −0.05..+0.07 m; outside
+  it, D5 is read only as a description.
+- **Predictions**: `Ch` p50 +0.01 to +0.05 m. The held ψ p50 at 60° Compress rises 3–10° over A0 (more than D2). The fins'
+  downhill yaw moment (held-second p50) falls 15–40 %. The tall cells fall more on balance than A0 (3.9b's direction),
+  and a few fall nose-in (`wave`). The passes (3.9j's rule) change by at most +5 in all.
+- **Naming**: his fore-and-aft place is named the cause in a cell if D2, or D5 with its dose check passed, raises the held ψ
+  p50 by 10° or more there. If neither does in any cell, the place is ruled out across the band, rear to front, for this
+  line [M].
+- **When**: in any case, not waiting on D2's reading, so the two are read together; seeds 1–3; `jobs4.txt`. Stage 2 is one
+  queue over `jobs2.txt` (D4), `jobs4.txt` (D5c, D5) and `jobs3.txt` (1c), in that order, started once stage 1 has started
+  its last job; 1c stays last (amendment 1's priority).
+
+### B.4 A correction to §3.3's geometry (found by the reader's check, before any row)
+
+"A level board on the face reads the face's cross-slope, atan(tan θ sin ψ)" holds for the rail measured against the
+horizontal through ĥ (`held.py`'s `railH`, `prepareBank`'s datum): 16.943° at θ 20.4°, ψ 55°. Measured in the face's
+own frame (`railF`, about ĥ in the face's plane) a level board reads 17.271° there. The reader prints both; P1b-7 is read
+on `railH`, as its numbers were written.

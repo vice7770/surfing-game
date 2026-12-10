@@ -4,7 +4,11 @@
                                 keys (`tap`, `taps`, `tapMeta`, `trimHeld`) are the only additions.
   hw <new.jsonl> <old.jsonl>    1a: every row of the `hisway` script (and the `weights`/`built` rows) equal; plus the
                                 S-line scripts' rows before their drive starts against the same wave's `hisway` rows.
-usage: python3 -I control.py bots|hw <new> <old>
+  rows <new.json> <old.json>    D5's control (amendment B): the ride's own rows equal at zero tolerance (the bots and
+                                their samples, sticks and taps, the S-lines, the onsets, holds and lines, the sea's
+                                steps, stability and floor); the address's own keys (`riderOptions`, `extra`, `config`,
+                                `built`) and the probe's `stanceMove` aside, as the two reach the same stance two ways.
+usage: python3 -I control.py bots|hw|rows <new> <old>
 """
 import json
 import sys
@@ -43,8 +47,14 @@ def bots(new_path, old_path):
     extra = set(new) - set(old)
     missing = set(old) - set(new)
     ok = True
-    if extra - ADDED:
-        print('  added keys beyond the tap:', sorted(extra - ADDED)); ok = False
+    # 3.9j's A0 files came from its first bot probe (56641373); C2b's (5f52d85d, the one copied here) added `sstart`, whose
+    # default 'released' is that probe's drive unchanged (3.9j REGISTRATION §13; README, C2b's control: "only the new
+    # `sstart` differs").
+    known = {k for k in extra - ADDED if k == 'sstart' and new.get(k) == 'released'}
+    if known:
+        print("  C2b's own key, as 3.9j recorded: sstart = 'released'")
+    if extra - ADDED - known:
+        print('  added keys beyond the tap:', sorted(extra - ADDED - known)); ok = False
     if missing:
         print('  missing keys:', sorted(missing)); ok = False
     n = 0
@@ -56,6 +66,26 @@ def bots(new_path, old_path):
         if d:
             print('  DIFF', d); ok = False
     print(f'{"EQUAL" if ok else "NOT EQUAL"}: {n} keys of {len(old)} compared (wallSeconds aside); added {sorted(extra)}; '
+          f'bots {len(old.get("bots", []))}, slines {len(old.get("slines", []))}')
+    return ok
+
+
+ASIDE = {'wallSeconds', 'riderOptions', 'extra', 'config', 'built', 'stanceMove'}
+
+
+def same_rows(new_path, old_path):
+    new = json.load(open(new_path))
+    old = json.load(open(old_path))
+    ok = True
+    keys = sorted((set(new) | set(old)) - ASIDE)
+    for k in keys:
+        if k not in new or k not in old:
+            print('  key in one only:', k); ok = False
+            continue
+        d = first_diff(new[k], old[k], k)
+        if d:
+            print('  DIFF', d); ok = False
+    print(f'{"EQUAL" if ok else "NOT EQUAL"}: {len(keys)} keys compared ({", ".join(keys)}); aside {sorted(ASIDE & (set(new) | set(old)))}; '
           f'bots {len(old.get("bots", []))}, slines {len(old.get("slines", []))}')
     return ok
 
@@ -111,5 +141,5 @@ def hw(new_path, old_path):
 
 if __name__ == '__main__':
     mode, new_path, old_path = sys.argv[1:4]
-    good = bots(new_path, old_path) if mode == 'bots' else hw(new_path, old_path)
+    good = bots(new_path, old_path) if mode == 'bots' else same_rows(new_path, old_path) if mode == 'rows' else hw(new_path, old_path)
     sys.exit(0 if good else 1)
