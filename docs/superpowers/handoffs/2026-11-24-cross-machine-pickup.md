@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner feedback, 2026-12-10, about 00:05 UTC: his ride of the push-only front pump, A1 and the hip lead.**
+  - **What he rode:** `claude/front-pump` `770b174b`, the push alone (`FRONT_PUMP_DROP` 0), on 5193. The wave track
+    served it on his "Wave track serves it" and "Yes, push alone". It was his address plus `&frontPump=on`, with A1 and
+    with the hip lead, on the Canyon, Swell Big.
+  - **The binding first:** L3 and F did nothing. His saved controls on 5193 already held both for standing or always
+    rows, so `freeInputs` left the new action unbound. Once he rebound them on the Controls screen, L3 worked.
+  - **His words, verbatim:** "Ok, i tested. Looks like the the L3 works but the surfer doesnt push the board down like
+    surfer. The surfer just moves his torso back and forth doesnt even push the board down. / Front pump with the
+    faster turn back (A1) - turn looks much faster and stable, good direction. / Hip lead (feel only, not ready) - spins
+    out of control / the drag and lost of speed continues"
+  - **Read** [I]:
+    - the push alone reads as a torso sway, and he wants the body pressing the board down through the legs;
+    - A1 (`&reverseDip=sink-pace-compress`) is his first positive verdict on a turn arm;
+    - the hip lead is not for his ride;
+    - the speed loss on a standing ride remains, as 3.9n measured (3–4 m/s between 3 and 5 s).
+  - **Relayed** to the surfer track, which owns the next movement round.
 - **Owner direction, 2026-12-09, about 22:05 UTC (wave track): serve the sea guard after the front pump.**
   - **The question:** "Should I serve the guard on 5193 for you after your front-pump test?"
   - **His answer:** "Yes, after the pump".
