@@ -211,11 +211,35 @@ Low preset), the swept barrel's wall or the far ocean.
 
 The candidates were compared with a temporary uniform in a local copy of the program. It is not in the branch.
 
+## Frame rate [M]
+
+The quiet window, 02:24:40–02:39:31 UTC, on `5a7f81cb`:
+- **Machine:** the M4 Pro, on AC (94–96 %). No surfer-track processes were running.
+- **Build:** a production build served by `vite preview` on port 4179.
+- **Survey:** `npm run survey:fps` with `--presets=high,ultra --spots=Canyon --swell=Big --rideSeconds=60 --width=1512 --height=982`, as round G7's runs.
+- **Address:** `?canyonWaves=true&barBreak=vb` with all seven switches, then `&bedFade=on`, then `&bedFade=flat`.
+- **Cap:** each preset's own 60 fps cap. The display runs at 120 Hz.
+- **Sample:** a 60 s ride, after 5 s.
+- **Raw runs:** `fps/runs/seven.json`, `fade-on.json` and `fade-flat.json`.
+
+| Ride, Canyon | Rendered fps | Frame ms p50 / p95 | GPU ms p50 / p95 | Sea speed |
+| --- | --- | --- | --- | --- |
+| High, all seven | 60 | 16.7 / 25.0 | 7.94 / 9.20 | 1.000 |
+| High, all seven + `bedFade=on` | 60 | 16.7 / 25.0 | 7.99 / 8.94 | 1.000 |
+| High, all seven + `bedFade=flat` | 60 | 16.7 / 25.0 | 7.95 / 8.67 | 1.000 |
+| Ultra, all seven | 60 | 16.7 / 25.1 | 10.33 / 11.32 | 0.993 |
+| Ultra, all seven + `bedFade=on` | 60 | 16.7 / 25.1 | 10.31 / 11.29 | 0.993 |
+| Ultra, all seven + `bedFade=flat` | 60 | 16.7 / 25.1 | 10.29 / 11.29 | 0.996 |
+
+- Every row holds 60 fps: 3612–3613 frames drawn in each 60 s sample.
+- The p95 of 25 ms is the same in every row, `bedFade` or not.
+  - [I] It is one 120 Hz tick late, then one early, at the cap. The count of frames drawn stays at 60 a second.
+- `bedFade` costs nothing measurable. Its GPU time is within ±0.05 ms of the seven alone at the median.
+- The faceStreaks fix is in all three rows. The GPU step with all seven on is unchanged against round G7's figures
+  [I: G7's rows were not re-read here].
+
 ## Not done, or not verified
 
-- **Frame rate and the sea's speed** with all seven on, and with `bedFade`, at High and Ultra at the 60 cap
-  (`npm run survey:fps`). Waiting for a quiet window. The fix adds no texture reads (one `inversesqrt` per pixel on
-  the face). `bedFade` adds one smoothstep per pixel. [I: within the noise]
 - **`?seaGuard=on` and the 120 Hz limit** were not run with these probes. The guard changes the pixel ratio and the
   frame interval, not the streaks' clock. [I]
 - **The held sweep is four frames.** It shows the pulse cut, not gone: the streaks still move, so the glint's edge
