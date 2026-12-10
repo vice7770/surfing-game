@@ -12,8 +12,12 @@
   - **The stills** (dawn, midday and sunset, off and on in the same frame): over the 2 s flow period, the near water's
     fine contrast swings 35, 28 and 34 % with the fix off. With it on, the swing is 4, 10 and 3 %, and the ripples are
     about a fifth stronger. Recorded on `claude/ripple-keep` at `9031ff7e` and `7b80ad74` (README, `stills/`).
-  - **Still to run:** the 120 Hz check of his full address and G9's frame rate, which need a quiet machine. The surfer
-    track's queue is paused for them.
+  - **Still to run:** the 120 Hz check of his full address and G9's frame rate, which need a quiet machine.
+    - **His word, about 14:55 UTC:** "When I say so". The runs wait for it, and the surfer track's rides go on until
+      then.
+    - **When he says go:** the surfer track stops its rides at once with one command and reruns them afterwards. The
+      production build of `a8cabeee` is ready, served by the launch entry `breakline-ride-legs-preview` (port 4179).
+      The method is G7's: `npm run survey:fps`, Canyon, Big, 1512 × 982, a 60 s ride after 5 s.
 - **Status, 2026-12-10, about 13:50 UTC (wave track): the ripple fix is in his ride build.**
   - **His word:** "Yes, add it", about 13:44 UTC.
   - **The merge:** G9's ripple fix (`claude/ripple-keep` `c8a2ea2c`) is merged into his ride build. The build is now
