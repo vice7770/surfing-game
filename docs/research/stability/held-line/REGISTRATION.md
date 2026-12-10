@@ -969,3 +969,72 @@ reader 21 / 32 / 31). A 5 s bench cannot change that verdict, so b1 (the seconda
 - hw (primary) finishes as registered: seed 1 is done, seeds 2 and 3 run on to their `done` rows, then hw is read as K.3
   says (P1, P2, P4, P7a, P7b and CLAUDE.md's rules).
 - S1, S2 and SG1 are not scored. P7b counts the S-lines and hw only.
+
+## Amendment M (16:38 UTC, the coordinator's 16:36 order): phase 4, the rail plant at 9, 11 and 13 m/s, probe-only, before any row
+
+The question: above 9 m/s the balance reads the rail's part of its plant from the 9 m/s rows (`RAIL_SPEEDS` stops at 9 and
+`correctionIn` holds the last speed). Measured at 11 and 13 m/s, are those rows within 15 % of the rail's plant there?
+No game code; nothing in `src` changes.
+
+### M.1 The run
+
+- 3.2m's `docs/research/new-rider/rail-dig/settled.probe.ts`, unchanged, run as 3.2m ran the table
+  (`rail-dig/results/settled-long.jsonl`): the free set, `PART=free HOLD=10 LADDER=0.35,0.6,1,2,4,6,8,10 KEEP=1`, the
+  file's defaults otherwise (TRIM 8, BACK 0.8, WINDOW 0.25). Speeds 9, 11 and 13 m/s; rails 0, 10, 15, 20, 30 and 40°:
+  18 cells.
+- Each cell is one node process (`SPEEDS=v RAILS=θ`): the probe bundled with its `vitest` import replaced by a two-line
+  shim that runs the body (`tools/build.sh p4`), so the queue counts it under the caps file and `stop.sh` kills it. The
+  probe builds a fresh lab for every cell, so a cell alone is the same measurement as the sweep; the control checks that
+  too.
+- One `cmd` job per cell, with `--out <its folder>` on the command line so a restarted queue adopts a running cell, and a
+  marker written only after the cell's row is complete. A killed cell's folder is moved aside and the cell reruns from
+  its start.
+- Order: the timing cell (13 m/s, 20°) alone first; then the 9 m/s cells (the control); then 11 and 13 m/s. The grid's
+  width is set from the timing cell's wall time and the caps (`4 8`).
+
+### M.2 The control, read first: it gates the rest
+
+- The 9 m/s cells against `RAIL_PLANT`'s 9 m/s rows (the same numbers as `settled-long.jsonl`'s): the twelve derivatives
+  (roll, slip, yaw and rate, each N, Y and K), and trimYaw, trimSlipDeg and pull.
+- A **miss** is a derivative more than 3 % (or 3 units, the settle rule's floor) from the table's, on a set settled in
+  both; or a trim number more than 3 % from the table's beyond its rounding (0.0005 rad/s, 0.005°, 0.001).
+- **If any settled number misses: stop and report.** The table itself would then be stale (the physics under it has
+  moved since 2026-11-13), and the 11 and 13 m/s rows are not scored against it. Cells already running end; nothing more
+  starts.
+
+### M.3 How the rows are read
+
+- The rail's part, per derivative: D(v, θ) = M(v, θ) − M(v, 0), what `railCorrection` adds to the straight table.
+- **The ratio per rail:** D(v, θ) / D(9, θ) for each derivative, at 11 and 13 m/s. The summary per rail is the median
+  over the derivatives whose |D(9, θ)| is at least 10 % of that derivative's largest |D(9, ·)| (a ratio of two small
+  terms says nothing).
+- **The slip flip:** the rail where the slip column's side force Y crosses zero, linear between the measured rails.
+- **The pull at 30–40°:** the trim's pull at 30° and 40°.
+- **Unsettled:** a cell is unsettled if any of its four sets is flagged `settled: false` (a stalled trim, |slip| > 20°,
+  is reported as stalled). Unsettled sets are shown and left out of the rule.
+
+### M.4 The decision rule for step 2 (15 %)
+
+- Above 9 m/s the balance's rail part is D(9, θ) where the plant's is D(v, θ). The error per derivative is
+  e = |D(9, θ) − D(v, θ)| / max(|M(v, θ)|, 0.10 · S), S being that derivative's largest |M(v, ·)| over the six rails at
+  that speed: the rows' error as a share of the whole derivative the balance uses, with a floor so a term near zero
+  does not decide.
+- 3.2's robustness band was all twelve derivatives together within ±15 % (0 of 200 sets fail at 5–12 m/s).
+- **The 9 m/s rows are off by more than 15 %** if at 11 or 13 m/s, at any rail from 10 to 40° with the set settled at
+  both speeds, any derivative has e > 0.15. The hand-back then proposes step 2 (`?railPlant=fast`: the 11 and 13 m/s
+  rows added to the rail table, off by default) with its benches, the 8 s lines, the two new lines and the stability
+  reports. If none does, the rows hold, and the hand-back proposes the question of the 50° ask at every speed.
+- Reported beside the rule, not part of it: the count of e > 0.15 and the largest e per speed; and the game's straight
+  table (`PLANT_SPEEDS` at 9, 11 and 13 m/s) against this run's 0° rows.
+
+### M.5 The predictions (as written in the phase 3 hand-back; the sixth follows from them)
+
+1. The control: the 9 m/s cells reproduce `RAIL_PLANT` within 3 % on every settled number (every switch under the table
+   is off by default, so exactly is expected).
+2. The summary ratio per rail, at 15–40°: 1.3–1.7 at 11 m/s and 1.7–2.4 at 13 m/s (side forces going as v²: 1.49 and
+   2.09).
+3. The slip flip: between 15 and 22° at 11 and at 13 m/s (19.0° at 9 m/s on the table).
+4. The pull at 30–40°: 0.70–0.85 at 11 and at 13 m/s (0.775 and 0.757 at 9).
+5. Unsettled: at most 3 of the 12 cells at 11 and 13 m/s. (In `settled-long.jsonl` four cells carry one unsettled
+   set: 7 m/s at 10°, 9 m/s at 0°, 10° and 30°.)
+6. So the rule: the 9 m/s rows are off by more than 15 % at 13 m/s, and likely at 11; step 2 is proposed.

@@ -13,7 +13,10 @@
 #   bin/up-probe.mjs      phase 2 (amendment G): the S-line and bench probe with `upTurn` (`p2`)
 #   bin/held-probe-p2.mjs phase 2: the held probe with `upTurn` (`p2`)
 #   bin/cap-probe.mjs     phase 3 (amendment K): the S-line and bench probe with the probe's own `&railCap=C` (`p3`)
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|body|body2|d5|d6|d7]
+#   bin/plant-probe.mjs   phase 4 (amendment M): 3.2m's `rail-dig/settled.probe.ts` as a plain node script, its `vitest`
+#                         import replaced by a two-line shim (`it` runs the body), so each cell is one node process the
+#                         queue counts and stop.sh kills (`p4`). The probe's own file is unchanged.
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -22,6 +25,16 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "p4" ]; then
+  # Phase 4 (amendment M): the rail plant's settled probe, bundled with `vitest` aliased to a shim.
+  [ -z "$(git status --porcelain -- docs/research/new-rider/rail-dig docs/research/new-rider/roll-plant)" ] || { echo "rail-dig or roll-plant not clean"; exit 1; }
+  print -r -- "export const it = (_name, fn) => fn(); export const describe = (_name, fn) => fn();" > $A/bin/vitest-shim.mjs
+  print -r -- "export default { input: '$PWD/docs/research/new-rider/rail-dig/settled.probe.ts', platform: 'node', resolve: { alias: { vitest: '$A/bin/vitest-shim.mjs' } }, output: { file: '$A/bin/plant-probe.mjs', format: 'esm' } };" > $A/bin/plant.rolldown.mjs
+  $R -c $A/bin/plant.rolldown.mjs > $A/logs/build-plant-probe.log 2>&1
+  echo "phase 4 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p4.txt
+  cat $A/bin/built-p4.txt
+  exit 0
+fi
 if [ "$1" = "p3" ]; then
   # Phase 3 (amendment K): a file of its own, so phase 2's bundle stays as it rode.
   $R $D/held-line/sline-probe.ts -o $A/bin/cap-probe.mjs --format esm --platform node > $A/logs/build-cap-probe.log 2>&1
