@@ -194,3 +194,9 @@ the machine during the timings (the byte probes and other sessions' physics runs
   - **`?waterLight=on`** turns the water deeper, and the foam's lace stands out as a white net. **`?foamAlbedo=on`**
     fades that net.
 - **Nothing here changes a default.** The switches stay off until Vicente has looked at them.
+
+## Later change: round G8 (2026-12-10)
+
+`?faceStreaks=on` now sums its two flow-map phases at constant contrast (`faceStreakPhaseKeep`). Summed linearly, the
+streaks faded to 71 % of their contrast and back each second, and the sun's glint on the face flickered between solid
+and striped. Vicente read this as foam disappearing and reappearing. See [round G8](../look-fixes/README.md).

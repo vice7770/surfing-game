@@ -279,3 +279,9 @@ the same work. They span −0.5 to +1.5 ms. The cost is at most about 1.5 ms and
     (ruling 10, 2026-11-11).
 - **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
   looked at them.
+
+## Later change: round G8 (2026-12-10)
+
+`?faceStreaks=on` now sums its two flow-map phases at constant contrast (`faceStreakPhaseKeep`). Summed linearly, the
+streaks faded to 71 % of their contrast and back each second, and the sun's glint on the face flickered between solid
+and striped. Vicente read this as foam disappearing and reappearing. See [round G8](../look-fixes/README.md).

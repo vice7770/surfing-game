@@ -30,6 +30,9 @@ import { withGains } from './waterGlow';
  *     angle θ by about cos θ times; so the two meshes draw the same relief on the same face.
  * - **Each tap's filter width from the pixel's footprint** (`textureGrad`), taken before any branch: about the anchors'
  *   cell edges, where one pixel quad straddles two anchors, the implicit width would jump to the coarsest level.
+ *
+ * Round G8 (docs/research/look-fixes): the tank's two flow-map phases are summed at constant contrast
+ * (`faceStreakPhaseKeep`), so the sun's glint on a breaking face no longer pulses between solid and striped each second.
  */
 export const FACE_STREAK_STRETCH = STREAK_STRETCH;
 /** The ripple map's repeat across the lines, m: ridges 0.07–0.7 m apart, 0.5–5 m long. */
@@ -40,6 +43,18 @@ export const FACE_STREAK_GAIN = LOOK_GAINS.streaks;
 export const FACE_STREAK_VIEW = 0.8;
 /** The least cosine to the eye the layer leaves a shading normal (round G2): `GUARD_VIEW_COS`'s floor. */
 export const FACE_STREAK_FACING = 0.03;
+
+/**
+ * Round G8 (docs/research/look-fixes): the factor on the two flow-map phases' summed slopes, w·A + (1 − w)·B, that keeps
+ * their contrast constant through the cycle. A and B are the same ripple map at two unrelated offsets, so the sum's rms
+ * is √(w² + (1 − w)²) of one phase's: 0.71 at mid-cycle (w = ½), 1 at its ends. Linear, the lines faded to two thirds
+ * of their contrast and back every half period (1 s), and the sun's glint on a breaking face, which those lines cut
+ * into bands, pulsed between one solid patch and broken stripes: "the wave foam disappears and appears" (the owner,
+ * 2026-12-10). 1 at w = 0 and 1, so a phase alone is drawn as before.
+ */
+export function faceStreakPhaseKeep(w: number): number {
+  return 1 / Math.sqrt(w * w + (1 - w) * (1 - w));
+}
 
 const f = (value: number) => value.toFixed(3);
 
@@ -70,6 +85,9 @@ vec2 faceStreakSlope( vec3 world, vec2 flowHere, vec2 surfaceSlope, float foam, 
   float a = fract( waterTime / RIPPLE_PERIOD );
   float b = fract( a + 0.5 );
   float w = 1.0 - abs( 2.0 * a - 1.0 );
+  // Round G8: the two phases' slopes summed at constant contrast (faceStreakPhaseKeep), so the lines do not wash out
+  // at mid-cycle and sharpen at its ends: the sun's glint on the face no longer pulses between solid and striped.
+  float keep = inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) );
   vec2 pa = p - flowHere * a * RIPPLE_PERIOD;
   vec2 pb = p - flowHere * b * RIPPLE_PERIOD;
   vec2 dax = dFdx( pa );
@@ -96,7 +114,9 @@ vec2 faceStreakSlope( vec3 world, vec2 flowHere, vec2 surfaceSlope, float foam, 
     vec2 along = speed > 1e-3 ? flow / speed : vec2( 0.0, 1.0 );
     vec2 across = vec2( -along.y, along.x );
     float g = weights.x * weights.y * smoothstep( 0.1, 0.5, speed );
-    vec4 t = w * faceStreakTap( pa, anchor, along, vec2( 0.0 ), dax, day ) + ( 1.0 - w ) * faceStreakTap( pb, anchor, along, vec2( 0.71, 0.37 ), dbx, dby );
+    vec4 ta = faceStreakTap( pa, anchor, along, vec2( 0.0 ), dax, day );
+    vec4 tb = faceStreakTap( pb, anchor, along, vec2( 0.71, 0.37 ), dbx, dby );
+    vec4 t = vec4( keep * ( w * ta.xy + ( 1.0 - w ) * tb.xy ), w * ta.zw + ( 1.0 - w ) * tb.zw );
     slope += g * ( t.x * across + t.y / FACE_STREAK_STRETCH * along );
     float alongVariance = t.w / ( FACE_STREAK_STRETCH * FACE_STREAK_STRETCH );
     cov += g * vec3( t.z * across * across + alongVariance * along * along, t.z * across.x * across.y + alongVariance * along.x * along.y );
