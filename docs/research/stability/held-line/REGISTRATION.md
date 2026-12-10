@@ -824,3 +824,21 @@ Each arm is predicted against A0 on the same rides. "Δfalls" is the arm's falls
 On the trunk (`BODY=on`, `hisway:sline`'s falling first up turns, if three or more):
 - `speed`: the body lean's peak 3–10° below A0's and the board roll's peak 3–8° above A0's;
 - `rail` and `ceiling`: both within ±3° of A0's.
+
+## Amendment I (14:07 UTC, the coordinator's ruling of 14:06): no arm can pass; the runs cut
+
+Recorded before any further row is read. The b1 rows (seeds 1–3, still running) and the quick reports have not been read.
+
+- **No arm can pass.** The full report's gate (G.3) needs V2 on seeds 1–5, and no arm meets V2 on 1a: every paired
+  median is 0. So there is no full report and no A1 combination (G.6).
+- **Kept:**
+  - b1 on seeds 1–3, running when the window began. Its lines and `rail`'s exit check are read as registered.
+  - The S-lines on seeds 6–7, as amendment H.
+  - The three quick reports, one per arm, each run alone. They are the standing rule's evidence and the broad check for
+    side effects.
+- **Dropped:** b1 on seeds 4–5; b2, rb1, rb2 and hw on every seed; G4. None of them can change any arm's verdict.
+- **The job list** is now `jobs-p2c.txt`. Its queue starts when the caps file reads "4 8" again.
+- **The hand-back:**
+  - the verdict on every registered line;
+  - the mechanism corrected;
+  - the next test proposed with its predictions, from the A0 rows already run.
