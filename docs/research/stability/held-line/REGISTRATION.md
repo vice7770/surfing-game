@@ -1389,3 +1389,198 @@ byte for byte (`tools/p9control.py`). If any differs, the runs stop and it is re
 
 The start is not natural (P.6). In `hisway:hold` a hand that is not the rider's holds the board's yaw. The test asks
 what the face gives a board kept on the band, not whether he can keep it there.
+
+## Amendment R (23:24 UTC, before any row of (a) and before (b) is computed): phase 10, why he cannot stand on a board across the face
+
+The coordinator's order (23:14 UTC, phase 9 accepted at 4059e3df) has two parts, run side by side.
+- **(a)** The placement's own cost.
+- **(b)** A read-only diagnosis.
+
+Neither part changes `src`, and 3.9h stays out.
+
+**What has been seen already.** Phase 9's tilt read (`tools/p9roll.py`), which gives the tilt, the rail's range, the
+roll moments, the ankle's share at its bound and the side of the falls. None of R.4's channels or rules has been
+computed on any sample.
+
+### R.1 (a) What runs
+
+- **The probe.** `sline-probe.ts` (its header note "3.9q phase 10 (a)"), bundle `bin/remount-probe.mjs`.
+- **Four scripts on the same waves**, all his way's input throughout (Compress, the trim released, the stick 0):
+  - `hisway`, the control;
+  - `hisway:remount`: on the first standing step, after the step, `RideSession.place` itself, as phases 8 and 9 place,
+    with the turn at zero. The board keeps its own heading at its own speed through the water, the rider is plumb
+    (`posture: 'plumb'`) and the surface is followed;
+  - `hisway:remount:board`: `place`'s board part alone, line for line (`BoardBody.place` with the pose and velocity
+    `place` computes). The rider is not re-mounted;
+  - `hisway:remount:rider`: `place`'s rider part alone, line for line (the rider re-mounted plumb through
+    `board.attach`, with the session's resets). The board is not moved.
+- **Why the two part arms were added:** the order asks which part of the reset causes any excess falls. The two parts
+  are what `place` does, read from the source.
+- **The runs.** A0 (`A0=@1,8`), Big `vb`, seeds 1–8, 8 s, `PEEL=on` (`jobs-p10.txt`), caps "4 8", the kill-safe queue.
+  Seeds 1–4 run first.
+
+### R.2 What the re-mount resets (read in the source before any row: `RideSession.place`, `BoardBody.place`, `AttachedRider.mount`, `resetBalance`, `PredictiveController.reset`)
+
+- **The board (`BoardBody.place`).**
+  - Its orientation is set flat on the surface under it: up along the surface's normal, the heading kept.
+  - Its height is re-seated at the surface plus the shape's centre of mass, less 0.05 m.
+  - Its velocity becomes the surface water's, plus the speed through the water along the heading, level; the vertical
+    follows the surface (`followSurface`).
+  - Its angular velocity is set to zero.
+  - The added mass's memory (`previousAddedMass`) and the work ledger are cleared.
+- **The rider (`AttachedRider.mount`), the new surfer.**
+  - The body's state:
+    - the lean and the balance shift, and their rates;
+    - the bank's angle and rate, and its reference;
+    - the ankle's rest and torque, and the swing;
+    - the twist, the standing body and the human model (`standingBody.reset`, `human.reset`);
+    - the depth held (`heldDepth` 0);
+    - the friction and knee use, and the planing and banked flags (set again by the board's speed).
+  - The body's position and velocity: the position goes to its target, the velocity to the board's at that point, and
+    the angular velocity to the board's yaw only.
+  - The felt water: `waterUp` is set vertical. It is re-read from the water every step (`AttachedRider.ts:4746`).
+  - The posture: the first frame is measured plumb (`mountPosture: 'plumb'`).
+  - `resetBalance`:
+    - the held ankle command and twist;
+    - the soles' load sense (`loadReady` false, `loadSlow` 0), and the pitch-rate sense;
+    - the lean, twist and tilt asked, and the felt lean;
+    - every switch's state (all off here).
+  - `PredictiveController.reset`, the balance's own model and filters:
+    - the delay lines of senses, commands, faces, headings and felts;
+    - the estimate, `ticks`, and the held heading and bank;
+    - the commands sent and raw, the bias, the notch filters' state, and the plan.
+- **The session.** Ducking, the surfer, recovery, the leash, the breath, and the balance reserve (`reserve.reset`).
+- **Not reset.** The stand's clock: his way's Compress schedule runs on from the natural stand. The pop-up's settle
+  transition (`phaseTime`, `phaseDuration`) is not touched.
+- **The new rows.** The `pp` row prints, before and after:
+  - the board's roll and pitch against the surface's normal, its height over the surface, and its velocity and
+    angular velocity;
+  - the rider's bank angle and rate, the ankle's held command and rest, the depth, the lean asked, the felt lean, and
+    `loadReady`;
+  - the predictor's commands sent, the body's velocity against the board's, and the reserve.
+
+### R.3 (a) The control, the lines and the predictions
+
+- **The control (zero tolerance).** On seeds 1–4, every `hisway` row (`pl` included) and the `weights` row equal phase
+  8's (`RUN=p10 tools/p9control.py`). The gate is written only after all four pass. If any differs, the runs stop and it
+  is reported.
+- **The lines, per arm against `hisway` on the same waves:**
+  - the falls within 2 s and by 8 s, by cause;
+  - O1, O2 and O3 (armed at tS 0.75, paired);
+  - vW at tS 3, 5 and 8;
+  - the turn-speed lines: the nose from the wave's travel at tS 0.5, 1, 1.5, 2 and 3, and the yaw rate's p50 and p90
+    over tS 0.25–2;
+  - the reset's sizes from the `pp` rows.
+- **"Well above his way"** means at least twice his way's falls within 2 s, and at least 4 more.
+  - If the full re-mount is well above, the cause is named by the part arms.
+    - **The rider's part:** its falls within 2 s are within 3 of the full's, and the board's part is not well above
+      his way.
+    - **The board's part:** the reverse.
+    - **Both:** each part is well above.
+    - **The two together:** neither part is, while the full is.
+  - With R.4's channels on the re-mount's falls, the reading names what gives first.
+- **Predictions [I]:**
+  - `hisway` equals phase 8's on all 8 seeds.
+  - `hisway:remount`:
+    - falls within 2 s: 10 of 40 (range 6–16), against his way's 4;
+    - balance falls by 8 s: 30–38;
+    - O1: 0–6;
+    - O3 within ±0.5 s of his way's (p50, paired);
+    - the nose at tS 1.5 within 3° of his way's.
+  - `hisway:remount:board`: 3–8 falls within 2 s.
+  - `hisway:remount:rider`: 6–16 falls within 2 s.
+  - The cause:
+    - the rider's part, with 0.6;
+    - the board's part, 0.15;
+    - both, 0.15;
+    - only the two together, 0.1.
+  - Near-straight placements fell within 2 s at 0.53 in phases 8 and 9. I predict the re-mount alone explains less than
+    half of that excess, with 0.6. The rest is the placed controllers and the k they turned through, up to 15°.
+
+### R.4 (b) The read: the channels, the timing and the rules (`tools/p10read.py`)
+
+**The samples, in this order of weight:**
+1. **Phase 1's natural first up turns, with no placement.**
+   - A0, seeds 1–5, `hisway:sline` and `hisway:sline1` (`runs/sl/A0`): 42 turns, 20 falls and 22 holds.
+   - A fall is a fall in the turn or within 0.5 s of its end, as `tools/upturn.py` counts.
+   - The window runs from the turn's first step to its last standing step, or to its end if earlier.
+2. **The placed rides.**
+   - Phase 8's `hisway:place` (40), and phase 9's `hisway:band` and `hisway:hold` (37 placed each).
+   - They are split by the tilt at tS 0.25 s (p9roll's: under 5°, 5–10°, 10° and over).
+   - (a)'s three re-mount arms join when their rows exist.
+   - A fall is a fall (balance or lost board) by tS 2.0. A no-fall is a ride standing at tS 2.0.
+   - The window runs from tS 0.25 s to the last standing frame, at most tS 2.0.
+3. **His way's 40 rides** (phase 8's `hisway`), the control, with the same window as 2.
+
+**The sign: + toward the inside.**
+- **Up turns:** + toward the turn, the stick's side at its first step (`upturn.py`'s sg).
+- **Every other ride:** + toward the high side across the board, fixed per ride at tS 0.25 s.
+  - It is the sign of (−d)·(the board's left), where d is the wave's travel (the `b` row's dX and dZ) and the left is
+    the board's up × its forward (`bu` × `bf`).
+  - If the board's heading is within 5° of the wave's travel, that sign is not defined. The ride is then judged
+    two-sided: each channel is tried both ways, and fires if either side crosses. The output says so.
+
+**The quantities**, every frame (60 Hz):
+- the lean, the rail, the ask and the balance's reference are the `o` row's `bank`, `rail`, `ask` and `rBank`, each ×
+  the sign;
+- the slip is `upturn.py`'s, through the water at the board, + sliding to the outside or low side;
+- G is `upturn.py`'s, the board's horizontal acceleration across its velocity over the trailing 0.1 s, in g, + toward
+  the inside;
+- the ankle at its bound is the `o` row's `aSat`.
+
+**The channels.** A criterion counts when it holds on 6 consecutive frames (0.1 s), and its time is the first of those
+frames.
+
+| channel | measure | gives out when |
+| --- | --- | --- |
+| **C-grip**, the grip and slip | the slip | 4° or more toward the outside or low side. Phase 1's falls peaked at 1.5°; the fins stall at 18°. |
+| **C-rail**, the rail against the water | **R-low**: the rail | −5° or less: the board rolled toward the outside or low side, against the water. |
+| | **R-lag**: the lean − the rail | 12° or more: the rail behind the lean, amendment F's C5 line. |
+| **C-bal**, the balance | **B-ankle**: the ankle | at its bound. |
+| | **B-ref**: \|the reference − atan(G)\| | 10° or more: the balance aims at a lean the board's pull does not carry. |
+| **C-body**, the body's lean against the lean asked | \|the lean − the ask\| | 8° or more. **L-past** if the lean is past the ask toward the inside, **L-off** if it is away from it toward the outside. |
+
+**"First".** For each fall, the channel (sub-channel named) with the earliest time in the window. Ties on one frame are
+named together. The lead is the fall's time (the summary's `fellAfterStand`) minus that time.
+
+**The separating rule.**
+- For each sample, a channel's firing share is counted over the falls and over the no-falls (or holds).
+- A channel **separates** if it fires on at least 0.5 of the falls, and on at least twice its share of the no-falls.
+- For each sample the reading names:
+  - the first channel overall;
+  - the earliest channel that separates, by the p50 of its time on the falls where it fires.
+- If none separates, it says so.
+
+**The splits.**
+- By the steering: the band arm's high-side falls against the hold's low-side falls (p9roll's side rule).
+- By the tilt, as above.
+
+**The fix each answer points to.** Registered now, with the prior attempts checked (sources in the read's output):
+
+| first, and separating | where it points | already tried |
+| --- | --- | --- |
+| C-grip | the board's side grip on a tilted face | Phase 6 read the face's grip at 0.50–0.61 of the balance's picture; P2 puts it in the picture (never built, his call). 3.6e and 3.6q built nothing. 3.2u's shaped rail found suction about 0 at slips of 0.8–3.3°. |
+| C-rail, R-low | the board's roll on its rail (the hull's righting on a tilted face): board side | 3.2q, 3.2r, 3.2u, 3.6k, 3.8m `railWet` and 3.8x: none changed the turn per degree of rail. `railWet` was ridden and he felt no difference. The carve's load factor (phase 8) is untried, his call. |
+| C-rail, R-lag | the rail behind the lean: the ankle command carrying the rail (phase 1: 80 % of the lag), balance side | phase 2's `upTurn` (fails); phase 5's rows (slower turns) |
+| C-bal, B-ankle | the ankle's bound | `ankleRange=wide`, 3.3k (saved 0 of 96) and 3.4 (no change). Not a candidate on its own. |
+| C-bal, B-ref | the balance's picture and reference on a tilted face | P1 and P2 (the face's numbers in the picture, never built, his call); 3.2q's lean hold (shipped, then removed) |
+| C-body | the lean's pace and ask | 3.2L, 3.6b, 3.8r, 3.8u and 3.9j's A2: all failed the lines or his eye, except 3.8r's V2 |
+
+**Predictions [I]:**
+- **Up-turn falls:**
+  - the first overall is B-ref, with 0.5, and it does not separate (it fires on half or more of the holds), with 0.6;
+  - the earliest separating channel is R-lag, with 0.55, with L-past next.
+- **Placed, a tilt of 10° or more:**
+  - the band's high-side falls: R-lag or B-ref first, with 0.5; R-lag separates, with 0.45;
+  - the hold's low-side falls: L-off first with 0.4, R-low 0.3, C-grip 0.2.
+- **Placed, a tilt under 5°, and the re-mount's falls:** B-ref or B-ankle first, with 0.4. The two share one signature,
+  with 0.5.
+- **His way:** each channel fires on at most 0.25 of the rides standing at 2 s, except B-ref (up to 0.4).
+- **C-grip** is first on at most 0.2 of any sample's falls.
+- **The natural up-turn falls share the placed high-side signature** (the same earliest separating channel), with 0.5.
+- **The call:** balance (the reference or the ask leading the board's pull) 0.5, board (the rail) 0.3, mixed 0.2.
+
+### R.5 The caveat
+
+The re-mount and the placements are test devices, and the hold's hand is not the rider's. The up turns are the
+natural sample, which is why they carry the most weight.

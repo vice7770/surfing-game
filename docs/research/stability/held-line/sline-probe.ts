@@ -1,3 +1,12 @@
+// 3.9q phase 10 (a) (REGISTRATION.md amendment R): the placement's own cost, three scripts, probe-only. Each is his way
+// (`hisway`: Compress, the trim released, the stick 0, the script's input throughout), re-mounted on its first standing
+// step, after the step, with the board kept on its own heading (no turn) and at its own speed through the water:
+//   - `hisway:remount`: `RideSession.place` itself, as phases 8 and 9 place, with the turn at zero (`posture: 'plumb'`,
+//     the surface followed);
+//   - `hisway:remount:board`: its board part alone (`BoardBody.place` with the pose and velocity `place` computes);
+//   - `hisway:remount:rider`: its rider part alone (the rider re-mounted plumb, `board.attach`, and the session's resets).
+//   The `pp` row carries `remount` and the state the re-mount resets, before and after (`rmBefore`, `rmAfter`); the `pt`
+//   row is written as for the placed rides (its `st` is the placed controller's, unused: the steer is the script's).
 // 3.9q phase 9 (REGISTRATION.md amendment Q): two scripts, probe-only, placed as `hisway:place` (below) but only in
 // unbroken water (the board's own water sample: breaking under 0.3 and void fraction 0.5 or less on the standing step;
 // otherwise not placed, `pp` placed false, and the ride rides on as his way, stick 0).
@@ -327,7 +336,7 @@
 import '../../../../scripts/stability-location';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
 import { TEST_WAVE_STARTS, testWaveOverrides } from '../../../../src/game/testWave';
@@ -397,7 +406,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold'; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -414,6 +423,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'hisway:place') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true };
   // 3.9q phase 9: the gentle held line and the yaw held by the probe (amendment Q).
   if (name === 'hisway:band' || name === 'hisway:hold') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: name.endsWith('band') ? 'gentle' : 'hold' };
+  // 3.9q phase 10 (a): the placement's machinery with the turn at zero, whole and in its two parts (amendment R).
+  if (name === 'hisway:remount') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: 'full' };
+  if (name === 'hisway:remount:board' || name === 'hisway:remount:rider') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: name.endsWith('board') ? 'board' : 'rider' };
   if (name === 'hisway:left' || name === 'hisway:right') return { name, stance: 'compress', steer: name.endsWith('left') ? 1 : -1, trim: 'release', twin: false };
   // 3.8o: his way reversed, left first (`hisway:rev`) or right first (`hisway:revR`).
   if (name === 'hisway:rev' || name === 'hisway:revR') return { name, stance: 'compress', steer: name.endsWith('revR') ? -1 : 1, trim: 'release', twin: false, pattern: 'rev' };
@@ -1208,18 +1220,109 @@ function organicMode(): void {
     const under = water.sampleAt(p.x, p.y, p.z, pSample);
     const brk = under.outsideDomain ? 0 : under.breaking, vfr = under.outsideDomain ? 0 : under.voidFraction ?? 0;
     const unbroken = brk < Q_BREAK && vfr <= Q_VOID;
-    const ok = kOk && (rider.script.band === undefined || unbroken);
+    const rm = rider.script.remount;
+    const ok = rm !== undefined ? true : kOk && (rider.script.band === undefined || unbroken);
     pstates.set(session, { placed: ok, dir: side.dir, travel, c, k: kp.k, shift: 0, aim: Number.NaN, ff: Number.NaN, vW: kp.vW, fd: kp.fd, stick: 0, band: rider.script.band, A: kp.k, T: kp.k, aoc: Number.NaN, tau: 0, sat: 0, wc: 0 });
-    if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * kp.k, speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+    const rmBefore = rm !== undefined ? resetRead(session) : null;
+    if (rm !== undefined) remountAt(session, rm, kp.vW);
+    else if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * kp.k, speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
     emitTo(rider.v, {
       kind: 'pp', script: rider.script.name, wave, placed: ok, dir: side.dir, plus: side.plus, minus: side.minus, travel: r(travel * DEG, 3), c: r(c, 3), fd: r(kp.fd, 3),
       vW: r(kp.vW, 3), cosK: r(kp.cosK, 4), k: r(kp.k * DEG, 3), clamped: Number.isFinite(kp.cosK) && Math.abs(kp.cosK) > 1 ? 1 : 0, phase: session.phase, before, after: look(),
       ...(rider.script.band !== undefined ? { band: rider.script.band, brk: r(brk, 3), vfr: r(vfr, 3), unbroken: unbroken ? 1 : 0 } : {}),
+      ...(rm !== undefined ? { remount: rm, rmBefore, rmAfter: resetRead(session) } : {}),
     });
+  };
+  /**
+   * 3.9q phase 10 (a), amendment R: what a re-mount resets, read before and after it (the `pp` row's rmBefore and rmAfter).
+   * The board against the surface under it (its roll and pitch from the surface's normal, about its own forward and side
+   * axes, deg; its centre's height over the surface, m), its velocity (m/s) and angular velocity (rad/s); the rider's
+   * bank angle and rate (deg, deg/s), the ankle's held command and rest (rad), the depth held (m), the lean asked and the
+   * felt lean (deg), the soles' load sense ready, the predictor's held commands (`sent`), the body's velocity against the
+   * board's at the body's target (m/s), and the balance reserve.
+   */
+  const rrSample = createWaterSample();
+  const resetRead = (session: RideSession): Record<string, unknown> => {
+    const board = session.board;
+    const rd = session.rider as Any;
+    const p = board.position;
+    const surface = water.surfaceAt(p.x, p.z);
+    const smp = water.sampleAt(p.x, surface - 0.05, p.z, rrSample);
+    const n = new Vector3(0, 1, 0);
+    if (smp.wet && !smp.outsideDomain && smp.normalY > 0.5) n.set(smp.normalX, smp.normalY, smp.normalZ).normalize();
+    const up = new Vector3(0, 1, 0).applyQuaternion(board.orientation);
+    const fw = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+    const lf = new Vector3(1, 0, 0).applyQuaternion(board.orientation);
+    // The rotation from the surface's normal to the board's up, about the board's forward axis (roll) and its left
+    // axis (pitch): (n x up) = sin(angle) x axis.
+    const nxu = new Vector3().crossVectors(n, up);
+    const rollS = Math.atan2(nxu.dot(fw), up.dot(n));
+    const pitchS = Math.atan2(nxu.dot(lf), up.dot(n));
+    const bv = rd.velocity as Vector3 | undefined;
+    const tv = rd.target ? board.velocityAt(rd.target, new Vector3()) : null;
+    const pr = rd.predictor;
+    return {
+      rollS: r(rollS * DEG, 3), pitchS: r(pitchS * DEG, 3), hS: r(board.centerOfMass.y - surface, 4), vb: v3(board.velocity, 4), w: v3(board.angularVelocity, 4),
+      bank: r(rd.bank?.angle * DEG, 3), bankRate: r(rd.bank?.rate * DEG, 2), aRaw: r(rd.heldAnkleRaw, 5), aRest: r(rd.ankleRest, 5), dep: r(rd.heldDepth, 4),
+      ask: r(rd.leanAsked * DEG, 3), fL: r(rd.feltLean * DEG, 3), loadReady: rd.loadReady ? 1 : 0, sent: pr?.sent ? [r(pr.sent[0], 5), r(pr.sent[1], 3)] : null,
+      dvBody: bv && tv ? v3(new Vector3().copy(bv).sub(tv), 4) : null, res: r(rd.balanceReserve, 4), phase: session.phase, attached: rd.attached ? 1 : 0,
+    };
+  };
+  /**
+   * 3.9q phase 10 (a): the re-mount at the first standing step, the board kept on its own heading. 'full' is
+   * `RideSession.place` itself (the placement's machinery, phases 8 and 9, with the turn at zero). 'board' is its board
+   * part alone: `BoardBody.place` with the pose and velocity `RideSession.place` computes (the board flat on the surface
+   * under it, re-seated at its height, the surface water's velocity plus the speed through the water along the heading,
+   * level, the vertical following the surface, the angular velocity zero); the rider is not re-mounted. 'rider' is its
+   * rider part alone: the rider re-mounted plumb (`board.attach`, `mountPosture: 'plumb'`) with the session's resets
+   * (`ducking`, the surfer, recovery, leash, breath, the reserve); the board is not moved.
+   */
+  const remountAt = (session: RideSession, rm: 'full' | 'board' | 'rider', speed: number): void => {
+    const board = session.board;
+    const x = board.position.x, z = board.position.z;
+    const heading = headingOfBoard(board);
+    if (rm === 'full') {
+      session.place({ x, z, heading, speed, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+      return;
+    }
+    if (rm === 'board') {
+      // RideSession.place's board part, line for line (src/physics/RideSession.ts, place()).
+      const surface = water.surfaceAt(x, z);
+      const smp = water.sampleAt(x, surface - 0.05, z, rrSample);
+      const moving = smp.wet && !smp.outsideDomain;
+      const up = new Vector3(0, 1, 0);
+      if (moving && smp.normalY > 0.5) up.set(smp.normalX, smp.normalY, smp.normalZ).normalize();
+      const forward = new Vector3(Math.sin(heading), -(up.x * Math.sin(heading) + up.z * Math.cos(heading)) / up.y, Math.cos(heading)).normalize();
+      const left = new Vector3().crossVectors(up, forward);
+      const orientation = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(left, up, forward));
+      const velocity = moving ? new Vector3(smp.flowX, smp.flowY, smp.flowZ) : new Vector3();
+      velocity.x += Math.sin(heading) * speed;
+      velocity.z += Math.cos(heading) * speed;
+      if (moving) {
+        const top = water.sampleAt(x, surface, z, rrSample);
+        velocity.y = top.flowY + velocity.x * top.slopeX + velocity.z * top.slopeZ;
+      }
+      board.place(new Vector3(x, surface + board.shape.centerOfMass.y - 0.05, z), orientation, velocity);
+      return;
+    }
+    // RideSession.place's rider part, line for line, the board left where it is.
+    const s = session as Any;
+    const rd = session.rider as Any;
+    rd.phase = 'standing';
+    s.ducking = false;
+    rd.mountPosture = 'plumb';
+    board.attach(rd);
+    s.surfer.active = false;
+    s.recovery.release();
+    s.leash.reset();
+    s.breath.reset();
+    s.reserve.reset();
   };
   /** A placed ride's stick for this step (before the step); `undefined` for any other ride. */
   const placedStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
     if (!rider.script.placed || !standing || since < 0) return undefined;
+    // 3.9q phase 10 (a): a re-mounted ride's stick is his way's (the script's).
+    if (rider.script.remount !== undefined) return undefined;
     const P = pstates.get(rider.session);
     if (!P || !P.placed) return undefined;
     const board = rider.session.board;

@@ -1,0 +1,12 @@
+# 3.9q phase 10 (a), amendment R: the re-mount with the turn at zero, whole and in its two parts, beside his way.
+# Seeds 1-4 first; seeds 5-8 wait for the gate (the control on all four of seeds 1-4).
+p10|A0=@1,8|1|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+p10|A0=@1,8|2|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+p10|A0=@1,8|3|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+p10|A0=@1,8|4|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+gate|<scratch>/runs/p10/control.txt
+p10|A0=@1,8|5|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+p10|A0=@1,8|6|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+p10|A0=@1,8|7|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+p10|A0=@1,8|8|big|hisway,hisway:remount,hisway:remount:board,hisway:remount:rider||<scratch>/bin/remount-probe.mjs|PEEL=on
+endgate
