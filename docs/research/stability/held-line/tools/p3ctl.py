@@ -1,8 +1,8 @@
 """3.9q phase 3 (REGISTRATION.md amendment K.1): the controls of the rail-cap grid.
 
 - Control 1: C = 12's rows (`p3/<bench>/C12`) against phase 2's A0 (`p2/<bench>/A0`), row for row, every key, zero
-  tolerance. Left out: `variant`, `variants`, the `done` row's `seconds`, the `control` row's `spinUp`, and `&railCap=12`
-  in the `control` row's `search`.
+  tolerance. Left out: `variant`, `variants`, the `done` row's `seconds`, the `control` row's `spinUp`, `&railCap=12`
+  in the `control` row's `search`, and `railCap` in the `built` row's switches (K.4).
 - Control 2: on every ride whose schedule rail (`b.kRail`) stays below 12 deg throughout at C = 12, every row of that ride
   at C = 16 and C = 20 equals C = 12's (zero tolerance).
 
@@ -30,6 +30,8 @@ def rows(path):
             d.pop('spinUp', None)
             if isinstance(d.get('search'), str):
                 d['search'] = d['search'].replace('&railCap=12', '')
+        if d.get('kind') == 'built' and isinstance(d.get('switches'), dict):
+            d['switches'].pop('railCap', None)
         out.append(d)
     return out
 

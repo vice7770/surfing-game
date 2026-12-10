@@ -950,3 +950,11 @@ tuned. No `src` change, so no stability report this phase. No row of any C exist
   - it **fails** if neither P1 nor P3 falls by 3, or a spin-out or an outside fall comes with it.
   If a C helps, the hand-back proposes the switch (for example a cap that rises with speed), with its own tests and the
   stability report for the next phase. Nothing is built for it here.
+
+### K.4 One more key left out of control 1 (15:55 UTC, found on the first partial file; no C16 or C20 outcome read)
+
+The `built` row lists every address parameter asked with what the game built from it (`printedSwitches`). The probe's own
+`&railCap=12` shows there as `railCap: {asked: '12', built: null}`, since the game has no such switch. It is a record of
+the address, not of the ride, so control 1 leaves it out with `search`'s copy. With it left out, the first 5 171 rows of
+C12's seed-4 S-line file equal phase 2's A0 (the run was still going). The only C16/C20 value read was the dose's
+mechanics: C20's schedule rail reaches 20° (764 ticks so far), so the field write takes.

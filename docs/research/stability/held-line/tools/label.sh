@@ -6,7 +6,8 @@
 # usage: R39Q=<scratch> [SEEDS="1 2 3"] zsh label.sh [bench ...]   (default p2/b1 p2/b2 p2/rb1 p2/rb2 p2/hw; seeds 4-5: label_py.py)
 A=${R39Q:?R39Q}
 B='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb'
-extra_of() { case $1 in A0) echo "$B";; R) echo "$B&upTurn=rail";; S) echo "$B&upTurn=speed";; C) echo "$B&upTurn=ceiling";; *) echo "UNKNOWN-$1";; esac }
+# 3.9q phase 3: the rail-cap grid's C12, C16 and C20 (`&railCap` is the probe's own, not a game switch, so their build is A0's).
+extra_of() { case $1 in A0|C12|C16|C20) echo "$B";; R) echo "$B&upTurn=rail";; S) echo "$B&upTurn=speed";; C) echo "$B&upTurn=ceiling";; *) echo "UNKNOWN-$1";; esac }
 setopt nullglob
 cd $A
 mkdir -p out
