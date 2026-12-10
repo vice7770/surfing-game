@@ -8,7 +8,7 @@ import { bankLedger } from './bankLedger';
 import { WATER } from './hullForces';
 import { RIDER_LEG } from './legSpring';
 import { WOBBLE } from './wobbleKnobs';
-import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_TIME, frontPumpDip, frontPumpFade, frontPumpForce, frontPumpShare, frontPumpStance, frontPumpSwing } from './frontPump';
+import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_TIME, frontPumpDip, frontPumpFade, frontPumpForce, frontPumpPressForce, frontPumpProfile, frontPumpRoom, frontPumpShare, frontPumpStance, frontPumpSwing } from './frontPump';
 import { MinimumJerkTrack } from './MinimumJerkTrack';
 import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
@@ -1920,8 +1920,14 @@ export interface AttachedRiderOptions {
    * (`addFrontPump`), worth FRONT_PUMP_DV × the share × the speed's fade of the rider and board together. A press during a
    * pump, lying down, in the air or off the board does nothing. The hands swing with it, drawn only. Off, nothing is read or
    * written.
+   *
+   * **Step 3.9p: `'legs'`, the leg-driven press** (`?frontPump=legs`; `docs/research/stability/front-pump-legs/`): a press
+   * waits at a gate until the body's rise on its legs is at most FRONT_PUMP_GATE_RISE (at most FRONT_PUMP_GATE_WAIT), then the
+   * legs follow a raised-cosine dip of FRONT_PUMP_LEGS_DEPTH × the room left above the tuck over FRONT_PUMP_LEGS_PERIOD, fed
+   * forward into their follower within all its bounds; the drive along the heading is FRONT_PUMP_DRIVE × the press's own
+   * power (the feet's load × the legs' rate of extension, capped at the dip's return), faded by the speed. A press during a press is kept once.
    */
-  frontPump?: 'on';
+  frontPump?: 'on' | 'legs';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
   planLibrary?: PlanLibrary;
   /**
@@ -2887,6 +2893,16 @@ export class AttachedRider {
   private fpCount = 0;
   /** Step 3.9o: this substep's force along the heading (N) and its horizontal direction (world, unit). */
   private fpForce = 0;
+  /** Step 3.9p (`frontPump: 'legs'`): on; the dip's depth (m) and period (s) this press, its rate and acceleration (m/s, m/s², + down), a press waiting at the gate (s waited, −1 none), a press kept during a press, and the feet's normal (N, the last `project`). */
+  private readonly fpLegs: boolean = false;
+  private fpDepth = 0;
+  private fpPeriod = FRONT_PUMP_LEGS_PERIOD;
+  private fpDipRate = 0;
+  private fpDipAcc = 0;
+  private fpWait = -1;
+  private fpKept = false;
+  private fpFeet = 0;
+  private readonly fpProfile = { dip: 0, rate: 0, acc: 0 };
   private readonly fpAlong = new Vector3();
   private readonly fpArm = new Vector3();
   /**
@@ -2897,6 +2913,13 @@ export class AttachedRider {
    * and board's mass (m/s), `M` that mass (kg).
    */
   readonly frontPumpProbe = { n: 0, pr: 0, ig: 0, on: 0, ck: 0, sh: 0, st: 0, dp: 0, fd: 0, f: 0, J: 0, Jt: 0, dv: 0, M: 0 };
+  /**
+   * Step 3.9p (`frontPump: 'legs'`), read-only, written only with that value: `g` 1 while a press waits at the gate, `gw` its
+   * wait so far (s), `kp` 1 while a press is kept during a press, `nf` the feet's normal (N), `ld` the board's own load on them
+   * (`legLoad`, N), `ex` the press's power (nf × the legs' rate of extension capped at the dip's own return, W), `de` this press's depth (m), `T` its period (s), `dr` the dip's rate (m/s),
+   * `hh` the hips on the deck (`leg.extension`, m), `lr` the leg's rest (m).
+   */
+  readonly frontPumpLegsProbe = { g: 0, gw: 0, kp: 0, nf: 0, ld: 0, ex: 0, de: 0, T: 0, dr: 0, hh: 0, lr: 0 };
   /** Step 3.9b (`stanceFwd`): how far the stance sits forward of today's, m (0 off). */
   readonly stanceForward: number = 0;
   /** Step 3.9d (`carveRelease`): the arm (undefined off); the board's rail on the water, rad (from `prepareBank`); the state. */
@@ -3471,6 +3494,11 @@ export class AttachedRider {
     // read by no address) move the throw's torque (within SWING_TORQUE) and its window for the sweep.
     // Step 3.9o: read only as its value; anything else leaves the rider as it ships.
     if (options.frontPump === 'on') this.fpOn = true;
+    // Step 3.9p: the leg-driven press, 3.9o's button and route.
+    if (options.frontPump === 'legs') {
+      this.fpOn = true;
+      this.fpLegs = true;
+    }
     if (options.hipLead === 'compress') {
       this.hipLead = true;
       this.hlTorque = WOBBLE.hipLeadTorque >= 0 ? Math.min(SWING_TORQUE, WOBBLE.hipLeadTorque) : HIP_LEAD_TORQUE;
@@ -4109,7 +4137,7 @@ export class AttachedRider {
     const lead = (index === 3) === (this.stance === 'regular');
     // The arms take turns: the first pump swings the lead hand forward, the next the back hand.
     const forward = lead === (this.fpCount % 2 === 1);
-    const swing = frontPumpSwing(this.fpClock) * FRONT_PUMP_ARM_REACH;
+    const swing = (this.fpLegs ? frontPumpSwing((this.fpClock * FRONT_PUMP_TIME) / this.fpPeriod) : frontPumpSwing(this.fpClock)) * FRONT_PUMP_ARM_REACH;
     point.addScaledVector(this.fpArm.set(0, 0, 1).applyQuaternion(board.orientation), forward ? swing : -FRONT_PUMP_ARM_BACK * swing);
     if (forward) point.addScaledVector(this.fpArm.set(0, 1, 0).applyQuaternion(board.orientation), (swing / FRONT_PUMP_ARM_REACH) * FRONT_PUMP_ARM_LIFT);
     return point;
@@ -5550,6 +5578,10 @@ export class AttachedRider {
    * board's mass, faded by the board's speed through the water under it (`planingStep`'s, this substep's).
    */
   private frontPumpStep(h: number, board: BoardBody): void {
+    if (this.fpLegs) {
+      this.frontPumpLegsStep(h, board);
+      return;
+    }
     const p = this.frontPumpProbe;
     const standing = this.attached && this.upright && this.phase === 'standing';
     const onWater = board.wettedArea > 0;
@@ -5596,6 +5628,102 @@ export class AttachedRider {
   }
 
   /**
+   * **Step 3.9p: the leg-driven press's clock** (`frontPump: 'legs'`), on each substep before the legs' target. A press
+   * standing on the water with no press running goes to the gate; one made during a press is kept (once) and goes to the gate
+   * when it ends; any other is ignored. At the gate it starts once neither the body nor the legs rise faster than
+   * FRONT_PUMP_GATE_RISE (`leg.rate`, the body on its legs, and `restRate`, the legs' rest: the last substep's), or is dropped after FRONT_PUMP_GATE_WAIT (knob `frontPumpGate` 0: at once).
+   * A press's depth is the depth (knob `frontPumpDepth`) × `frontPumpRoom` of the stance held at its start; its dip, rate and
+   * acceleration (`frontPumpProfile`) are read by `prepareLeg`. While it runs, on the water, with a dip, the force along the
+   * heading is `frontPumpPressForce` of the press's own power: the feet's normal × the legs' rate of extension (the last
+   * substep's) capped at the dip's own rising rate, so a stance let go under a press drives nothing extra (§10); faded by
+   * the speed through the water.
+   */
+  private frontPumpLegsStep(h: number, board: BoardBody): void {
+    const p = this.frontPumpProbe;
+    const q = this.frontPumpLegsProbe;
+    const standing = this.attached && this.upright && this.phase === 'standing';
+    const onWater = board.wettedArea > 0;
+    const ready = standing && onWater;
+    const eps = 1e-9;
+    if (this.fpClock >= 0) {
+      this.fpClock += h;
+      if (!standing || this.fpClock >= this.fpPeriod - eps) this.fpClock = -1;
+    }
+    if (this.fpPending) {
+      this.fpPending = false;
+      if (this.fpClock >= 0 && !this.fpKept) this.fpKept = true;
+      else if (this.fpClock >= 0 || this.fpWait >= 0 || !ready) p.ig += 1;
+      else this.fpWait = 0;
+    }
+    if (this.fpClock < 0 && this.fpKept) {
+      this.fpKept = false;
+      if (ready && this.fpWait < 0) this.fpWait = 0;
+      else p.ig += 1;
+    }
+    if (this.fpWait >= 0) {
+      if (!ready) {
+        p.ig += 1;
+        this.fpWait = -1;
+      } else if (WOBBLE.frontPumpGate === 0 || Math.max(this.leg.rate, this.restRate) <= FRONT_PUMP_GATE_RISE) {
+        const snap = this.snapping;
+        this.fpWait = -1;
+        this.fpClock = 0;
+        this.fpPeriod = WOBBLE.frontPumpPeriod > 0 ? WOBBLE.frontPumpPeriod : FRONT_PUMP_LEGS_PERIOD;
+        this.fpShare = frontPumpRoom(this.heldDepth, snap > 0.05);
+        this.fpDepth = (WOBBLE.frontPumpDepth >= 0 ? WOBBLE.frontPumpDepth : FRONT_PUMP_LEGS_DEPTH) * this.fpShare;
+        this.fpCount += 1;
+        p.n += 1;
+        p.J = 0;
+        p.sh = this.fpShare;
+        const stance = frontPumpStance(this.crouch, this.compress, snap);
+        p.st = stance === 'normal' ? 0 : stance === 'crouch' ? 1 : stance === 'compress' ? 2 : 3;
+      } else {
+        this.fpWait += h;
+        if (this.fpWait > FRONT_PUMP_GATE_WAIT + eps) {
+          p.ig += 1;
+          this.fpWait = -1;
+        }
+      }
+    }
+    const profile = frontPumpProfile(this.fpClock >= 0 ? this.fpClock : -1, this.fpDepth, this.fpPeriod, this.fpProfile);
+    this.fpDip = profile.dip;
+    this.fpDipRate = profile.rate;
+    this.fpDipAcc = profile.acc;
+    this.fpForce = 0;
+    let fade = 0;
+    // The press's own return (REGISTRATION.md §10): the legs' rate of extension (the last substep's), capped at the profile's own
+    // rising rate, so a stance let go under a press (Compress, the crouch) adds nothing; × the feet's load: the power, W.
+    const returning = Math.min(Math.max(0, this.restRate), Math.max(0, -this.fpDipRate));
+    const press = Math.max(0, this.fpFeet) * returning;
+    // No room, no dip: no press of the pump's own, so no drive (the tuck, Snap).
+    if (this.fpClock >= 0 && onWater && this.fpDepth > 0) {
+      this.fpAlong.set(0, 0, 1).applyQuaternion(board.orientation).setY(0);
+      if (this.fpAlong.lengthSq() > 1e-6) {
+        this.fpAlong.normalize();
+        fade = frontPumpFade(Math.hypot(board.velocity.x - this.waterFlow.x, board.velocity.z - this.waterFlow.z));
+        this.fpForce = frontPumpPressForce(this.fpFeet, returning, fade) * (WOBBLE.frontPumpPush >= 0 ? WOBBLE.frontPumpPush : 1);
+      }
+    }
+    p.on = this.fpClock >= 0 ? 1 : 0;
+    p.ck = this.fpClock >= 0 ? this.fpClock : 0;
+    p.dp = this.fpDip;
+    p.fd = fade;
+    p.f = this.fpForce;
+    p.M = board.mass + this.mass;
+    q.g = this.fpWait >= 0 ? 1 : 0;
+    q.gw = this.fpWait >= 0 ? this.fpWait : 0;
+    q.kp = this.fpKept ? 1 : 0;
+    q.nf = this.fpFeet;
+    q.ld = this.legLoad;
+    q.ex = press;
+    q.de = this.fpClock >= 0 ? this.fpDepth : 0;
+    q.T = this.fpPeriod;
+    q.dr = this.fpDipRate;
+    q.hh = this.leg.extension;
+    q.lr = this.leg.rest;
+  }
+
+  /**
    * Step 3.9o: this substep's front-pump push on the board, into its solve's right-hand side (impulses, world): the force
    * along the heading × `h` on the board's linear rows, through its centre of mass, so it turns nothing. The coupled solve
    * shares it with the rider through the feet. Called by the board after `prepare`; nothing unless `frontPumping`.
@@ -5620,6 +5748,15 @@ export class AttachedRider {
     this.fpForce = 0;
     const p = this.frontPumpProbe;
     p.on = 0; p.ck = 0; p.dp = 0; p.fd = 0; p.f = 0;
+    if (this.fpLegs) {
+      this.fpDipRate = 0;
+      this.fpDipAcc = 0;
+      this.fpWait = -1;
+      this.fpKept = false;
+      this.fpFeet = 0;
+      const q = this.frontPumpLegsProbe;
+      q.g = 0; q.gw = 0; q.kp = 0; q.ex = 0; q.de = 0; q.dr = 0;
+    }
   }
 
   /** Step 3.9l: the throw and its trigger forgotten (a fall, a landing). */
@@ -6233,6 +6370,11 @@ export class AttachedRider {
     // Step 3.9o (`frontPump`): the pump's drop under whatever the stance and the balance ask. Off (or idle), `asked` is as it ships.
     const fpDown = this.fpOn && this.fpDip > 0;
     if (fpDown) asked -= this.fpDip;
+    // Step 3.9p (`frontPump: 'legs'`): while the dip deepens the legs compress (the feet only push); any rise during a press
+    // (its return, or a Compress exit under it) is caught (`projectionCatch`), as a turn's dip's; and the dip's rate and
+    // acceleration are fed forward.
+    const fpPress = this.fpLegs && this.fpClock >= 0 && this.fpDepth > 0;
+    const fpRising = fpPress && this.fpDipRate < 0;
     // The projection rises tall (EXTENSION_TALL): Compress let go while planing, it rises to the riding stance as
     // before, then on over it, and settles back once there. The pumping crouch let go stands no taller than before.
     if (compress > 0 || snap > 0) this.fromCompress = true;
@@ -6253,18 +6395,21 @@ export class AttachedRider {
     const down = rest < this.leg.rest;
     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
     // The flex yields to the load as Compress does.
-    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || dipping || fpDown;
+    const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || dipping || (fpDown && !fpRising);
     const accelerationLimit = !down ? EXTEND_ACCELERATION
       : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
     // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
-    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping)
+    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping) || (!down && fpPress)
       ? projectionCatch(this.mass, this.legStiffness) : Infinity;
     const speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
     const hold = this.banking && !compressing
       ? Math.max(0, Math.min(1, (Math.abs(this.ankleRest) / ANKLE_REST_RANGE - CROUCH_HOLD) / (1 - CROUCH_HOLD))) : 0;
-    const acceleration = Math.max(-accelerationLimit * (1 - hold), Math.min(accelerationLimit,
-      LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
+    const acceleration = fpPress
+      ? Math.max(-accelerationLimit * (1 - hold), Math.min(accelerationLimit,
+        LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
+      : Math.max(-accelerationLimit * (1 - hold), Math.min(accelerationLimit,
+        LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
@@ -7460,6 +7605,8 @@ export class AttachedRider {
     const height = local.y - deckHeight(this.shape, local.z);
     if (!this.upright) return this.projectHold(j, h, local, out.set(0, 0, 0), q);
     if (!(j.y > 0) || !(height > 0)) {
+      // Step 3.9p (`frontPump: 'legs'`): no contact, no feet's load.
+      if (this.fpLegs) this.fpFeet = 0;
       this.frictionUsed = 0;
       this.kneeUsed = 0;
       this.contact.centreOfPressure.set(local.x, local.y - height, local.z);
@@ -7475,6 +7622,8 @@ export class AttachedRider {
     // Step 3.8a's diagnostic knob (`wobbleKnobs.ts`, `kneeAt`; off by default, read by no address).
     const cap = (this.freeBody ? kneeStrength(WOBBLE.kneeAt < 0 ? this.parts[1] - this.base.y + this.leg.extension - ANKLE_HEIGHT : WOBBLE.kneeAt) : MAX_LOAD * this.mass * WATER.gravity) * h;
     const normal = Math.min(j.y, cap);
+    // Step 3.9p (`frontPump: 'legs'`): the feet's load (N) for the press's drive.
+    if (this.fpLegs) this.fpFeet = normal / h;
     let limit: ContactLimit = j.y > cap ? 'impact' : 'none';
     // Centre of pressure where the line of action meets the deck, kept inside the support.
     const support = this.support;

@@ -23,7 +23,7 @@ export interface SettingsContext {
   steam?: SteamStatus;
   /** Which pad was used last, so its buttons are named as printed on it; an Xbox-style pad when omitted. */
   padKind?: PadKind;
-  /** Step 3.9o (`?frontPump=on`): the front pump's rows are shown; without the switch the move does nothing and is not listed. */
+  /** Step 3.9o (`?frontPump=on`, or step 3.9p's `legs`): the front pump's rows are shown; without the switch the move does nothing and is not listed. */
   frontPump?: boolean;
 }
 

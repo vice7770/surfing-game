@@ -1,0 +1,63 @@
+# 3.9p (REGISTRATION.md §4, §9): the leg-driven press on Big, vb, his address (the queue's BASE), seeds 1-3.
+# R39P=<scratch>/39p WT=<worktree> python3 -I tools/queue.py jobs.txt 4 8   (bundle: <scratch>/39p/bin/legs-ride.mjs, §9)
+# Fields: name|VARIANTS|seed|SWELL|SCRIPTS?|EXTRA?|BUNDLE?|ENV? (KNOBS pairs joined by ':'). The caps file <scratch>/39p/caps is read before each start.
+# The quick stability report with the switch off first (CLAUDE.md's quick run after a change), alone.
+wait
+cmd|<scratch>/rep/quick-off.exit|cd <wt> && npm run report:stability -- --mode quick --out <scratch>/rep/quick-off > <scratch>/rep/quick-off.txt 2>&1; echo $? > <scratch>/rep/quick-off.exit
+wait
+# R (Part 1): the smooth profile at tonight's depths and period, the legs alone (push 0), no gate.
+.|R/d15=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0:frontPumpGate=0:frontPumpPeriod=0.5:frontPumpDepth=0.15,FP_EVERY=0.5
+.|R/d15=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0:frontPumpGate=0:frontPumpPeriod=0.5:frontPumpDepth=0.15,FP_EVERY=0.5
+.|R/d15=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0:frontPumpGate=0:frontPumpPeriod=0.5:frontPumpDepth=0.15,FP_EVERY=0.5
+.|R/d05=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0:frontPumpGate=0:frontPumpPeriod=0.5:frontPumpDepth=0.05,FP_EVERY=0.5
+.|R/d05=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0:frontPumpGate=0:frontPumpPeriod=0.5:frontPumpDepth=0.05,FP_EVERY=0.5
+.|R/d05=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0:frontPumpGate=0:frontPumpPeriod=0.5:frontPumpDepth=0.05,FP_EVERY=0.5
+# N: the nominal cell (D 0.05, T 0.6, the build's defaults), switch off and legs in one process (C1-C3).
+.|N/off=@1,5;N/legs=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||FP_EVERY=0.6
+.|N/off=@1,5;N/legs=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||FP_EVERY=0.6
+.|N/off=@1,5;N/legs=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||FP_EVERY=0.6
+# G: the grid, D x T, less N's cell.
+.|G/d03t5=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.03:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d03t5=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.03:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d03t5=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.03:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d03t6=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.03:frontPumpPeriod=0.6,FP_EVERY=0.6
+.|G/d03t6=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.03:frontPumpPeriod=0.6,FP_EVERY=0.6
+.|G/d03t6=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.03:frontPumpPeriod=0.6,FP_EVERY=0.6
+.|G/d05t5=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.05:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d05t5=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.05:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d05t5=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.05:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d075t5=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.075:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d075t5=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.075:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d075t5=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.075:frontPumpPeriod=0.5,FP_EVERY=0.5
+.|G/d075t6=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.075:frontPumpPeriod=0.6,FP_EVERY=0.6
+.|G/d075t6=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.075:frontPumpPeriod=0.6,FP_EVERY=0.6
+.|G/d075t6=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpDepth=0.075:frontPumpPeriod=0.6,FP_EVERY=0.6
+# Nx: N without the gate; Nl: N with the push at 0 (the legs' cost alone); Nlate: N from tS 3.0, four presses.
+.|Nx/legs=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpGate=0,FP_EVERY=0.6
+.|Nx/legs=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpGate=0,FP_EVERY=0.6
+.|Nx/legs=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpGate=0,FP_EVERY=0.6
+.|Nl/legs=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0,FP_EVERY=0.6
+.|Nl/legs=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0,FP_EVERY=0.6
+.|Nl/legs=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch72,hold:crouch72,pump:compress,hold:compress|||KNOBS=frontPumpPush=0,FP_EVERY=0.6
+.|Nlate/legs=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||FP_AT=3,FP_N=4,FP_EVERY=0.6
+.|Nlate/legs=&frontPump=legs@1,5|2|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||FP_AT=3,FP_N=4,FP_EVERY=0.6
+.|Nlate/legs=&frontPump=legs@1,5|3|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||FP_AT=3,FP_N=4,FP_EVERY=0.6
+# A1: the turn bench (3.9j's b1 drives), switch off and legs, no presses.
+.|b1/off=@1,5;b1/legs=&frontPump=legs@1,5|1|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
+.|b1/off=@1,5;b1/legs=&frontPump=legs@1,5|2|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
+.|b1/off=@1,5;b1/legs=&frontPump=legs@1,5|3|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
+# T1, the step's cost: one process alone (PROBE=off), switch off and legs interleaved; held by 'quiet' until no game process runs machine-wide; the machine's game processes counted before and after.
+wait
+quiet
+cmd|<scratch>/out/ps-tm-before.txt|ps ax -o command | awk '$1 ~ /node$/ && /max-old-space-size/' | wc -l > <scratch>/out/ps-tm-before.txt
+tm|t/off=@1,5;t/legs=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||PROBE=off,TIMING=on,FP_EVERY=0.6
+wait
+cmd|<scratch>/out/ps-tm-after.txt|ps ax -o command | awk '$1 ~ /node$/ && /max-old-space-size/' | wc -l > <scratch>/out/ps-tm-after.txt
+# The other stability reports, each alone.
+wait
+cmd|<scratch>/rep/quick-legs.exit|cd <wt> && npm run report:stability -- --mode quick --extra '&cueLater=on&plantFloor=6&legTwist=braced&frontPump=legs' --out <scratch>/rep/quick-legs > <scratch>/rep/quick-legs.txt 2>&1; echo $? > <scratch>/rep/quick-legs.exit
+wait
+cmd|<scratch>/rep/full-off.exit|cd <wt> && npm run report:stability -- --mode full --out <scratch>/rep/full-off > <scratch>/rep/full-off.txt 2>&1; echo $? > <scratch>/rep/full-off.exit
+wait
+cmd|<scratch>/rep/full-legs.exit|cd <wt> && npm run report:stability -- --mode full --extra '&cueLater=on&plantFloor=6&legTwist=braced&frontPump=legs' --out <scratch>/rep/full-legs > <scratch>/rep/full-legs.txt 2>&1; echo $? > <scratch>/rep/full-legs.exit
+wait

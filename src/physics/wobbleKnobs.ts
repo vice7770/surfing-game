@@ -93,6 +93,12 @@
  * identity by default, read only where `?frontPump=on` is on), to take the pump's speed apart:
  * - `frontPumpPush`: ≥ 0, the push's scale (0: the legs' down-and-up alone, its cost to the hull; −1, off: 1).
  * - `frontPumpDrop`: ≥ 0, m, the legs' drop in the normal stance (0: the push alone; −1, off: FRONT_PUMP_DROP).
+ *
+ * **Step 3.9p's three** (`docs/research/stability/front-pump-legs/REGISTRATION.md`), the same rules (probes only, never
+ * served, identity by default, read only where `?frontPump=legs` is on; `frontPumpPush` scales its drive too):
+ * - `frontPumpDepth`: ≥ 0, m, the dip in the normal stance (−1, off: FRONT_PUMP_LEGS_DEPTH).
+ * - `frontPumpPeriod`: > 0, s, one press's period (−1, off: FRONT_PUMP_LEGS_PERIOD).
+ * - `frontPumpGate`: 0 starts the dip at the press, without the gate (−1, off: the gate).
  */
 export const WOBBLE = {
   knee: 1,
@@ -121,6 +127,9 @@ export const WOBBLE = {
   hipLeadTime: -1,
   frontPumpPush: -1,
   frontPumpDrop: -1,
+  frontPumpDepth: -1,
+  frontPumpPeriod: -1,
+  frontPumpGate: -1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -131,5 +140,6 @@ export function wobbleOff(): boolean {
     && WOBBLE.ankleLever < 0 && WOBBLE.edgeAhead < 0 && WOBBLE.edgeReadout === 0 && WOBBLE.bodyWater !== 0
     && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
     && WOBBLE.buoyUngated === 0 && WOBBLE.hipLeadTorque < 0 && WOBBLE.hipLeadTime < 0
-    && WOBBLE.frontPumpPush < 0 && WOBBLE.frontPumpDrop < 0;
+    && WOBBLE.frontPumpPush < 0 && WOBBLE.frontPumpDrop < 0
+    && WOBBLE.frontPumpDepth < 0 && WOBBLE.frontPumpPeriod < 0 && WOBBLE.frontPumpGate < 0;
 }

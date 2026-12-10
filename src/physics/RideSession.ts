@@ -220,8 +220,8 @@ export interface RideSessionOptions {
   exitEarly?: 'x1' | 'x2';
   /** Step 3.9l (`AttachedRiderOptions.hipLead`): at the stick's onset from centre, with Compress held, the hips throw the upper body away from the steer for a short window (`?hipLead=compress`); by default today's rider. */
   hipLead?: 'compress';
-  /** Step 3.9o (`AttachedRiderOptions.frontPump`): the front pump on a button (`?frontPump=on`); by default no such move. */
-  frontPump?: 'on';
+  /** Step 3.9o (`AttachedRiderOptions.frontPump`): the front pump on a button (`?frontPump=on`); step 3.9p's leg-driven press (`?frontPump=legs`); by default no such move. */
+  frontPump?: 'on' | 'legs';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
   trunk?: 'mass';
   /**
