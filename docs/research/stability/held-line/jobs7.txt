@@ -1,0 +1,4 @@
+# 3.9q amendment F (REGISTRATION.md F.3): fresh S-lines on seeds 4-5, A0 and A1 in one process a seed (1a's bundle).
+# Run the queue from the worktree root (the GLB's path is relative).
+.|sl/A0=@1,8;sl/A1=&reverseDip=sink-pace-compress@1,8|4|big||||
+.|sl/A0=@1,8;sl/A1=&reverseDip=sink-pace-compress@1,8|5|big||||

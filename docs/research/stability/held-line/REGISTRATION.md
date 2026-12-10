@@ -549,3 +549,61 @@ the roll ledger, the ringing.
 - **Naming**: the start lean is named [M] if `plumb` halves the own yaw over 0–0.5 s in at least three of the four cells
   and `half` lies between A0 and `plumb` in at least three.
 - **Runs**: seeds 1–3, today's water, the tap, `jobs6.txt`, as slots free under the cap.
+
+## Amendment F (12:19 UTC, the coordinator's 12:14 note; before any row of seeds 4–5 exists)
+
+### F.1 Seeds 1–3, as read
+
+Amendment E's rule as registered named **W** (A0 `hisway:sline` falls 6 of 8, holds 6 of 7; `hisway:sline1` falls 6 of
+7, holds 7 of 7; firing at t 0.00 s p50). Its trailing 0.2 s window, over a turn's first 0.2 s, reads the yaw from before
+the press: it is **void as a reading of the turn**. The flaw is the rule's window, not the rows. In substance it is not
+W: the pull per rail G/tan(rail) is about 1 in falls and holds alike, the fins' estimated attack peaks at 3.7° (p50) of
+an 18° stall, the slip at 1.5°, and nothing reaches a bound (the coordinator accepted this at 12:14). On seeds 1–3 the
+falls-against-holds contrasts (the lean's rate, the lag at the same lean, the speed at the start, the peak lean, the
+falls' ends) are **[M], read after the rule**; the story, the rail held back by the lean's pace and then the lean past
+the ask (R-rail then R-lean), is **[I]**. No corrected rule is applied to seeds 1–3.
+
+### F.2 The corrected rule, applied blind to seeds 4–5
+
+- **The rides**: every first up turn of `hisway:sline` and `hisway:sline1`, A0, seeds 4 and 5. A1 is A0 on every first up
+  turn (it acts only on a reversal): checked, not assumed (F.3); if it differs it is read on its own.
+- **Falls in it / held, the samples, the signs, every per-sample measure**: as amendment E.
+- **What gives first**: amendment E's rule with the **window inside the turn**: only samples from t ≥ 0.20 s, so every
+  trailing 0.2 s mean lies inside the turn. R-lean, a short pull (W if the lag ≤ 8°, else R-rail, by what), as E.
+  (Known from seeds 1–3: the short pull fires at the counter-steer dip in holds too, so this rule alone does not tell
+  falls from holds; the contrasts below do.)
+- **W in substance**: G/tan(rail), p50 of the samples at 0.3–0.5 s with a rail over 10°. W is named in substance if the
+  falls' value is under 0.8 **and** under the holds' by 0.15 or more.
+- **The contrasts** (A0, both scripts pooled, falls against holds; seeds 1–3's values, read after, in brackets):
+  - **C1**, the lean's own rate, p50 of the samples at 0.1–0.5 s: falls ≥ 1.5 × holds (sline 56 / 18, sline1 43 / 32 °/s);
+  - **C2**, the lag at a lean of 30–45°, p50 of those samples: falls − holds ≥ +2.5° (+3.8, +4.2);
+  - **C3**, the speed through the water at the turn's first step, p50: falls − holds ≥ +0.5 m/s (+1.2, +0.9);
+  - **C4**, the peak lean, p50: the falls' above the ask (50°), the holds' under it (58 / 43, 56 / 36);
+  - **C5**, the falls' ends: at the last standing sample the lean 45° or more with the rail 12° or more behind, on 60 % of
+    the falls or more (11 of 15).
+  - **The contrast holds out of sample** if C1, C2 and C3 each hold. Each is reported with its n; a group of fewer than 3
+    rides is description only, and a contrast that cannot be judged is said so.
+- The verdict is reported whatever it is, including that the contrast does not hold.
+
+### F.3 The runs and their control
+
+- `sline-probe.ts` (1a's bundle, unchanged), A0 and A1 in one process a seed, seeds 4 and 5, Big, 12 periods, from the
+  worktree root; `jobs7.txt`, under the cap with 1c and D7.
+- **The control**: each S-line's rows before its drive starts equal the same wave's `hisway` rows at zero tolerance (the
+  second half of `control.py hw`, run with the file against itself, the first half then trivial, said so); and A1's
+  rows equal A0's on every first up turn up to its end (a check in the reader, reported).
+- Seeds 4–5 also add to phase 2's ready line; their 1a table is given beside seeds 1–3's, not pooled into it.
+
+### F.4 The mechanism (the coordinator's item 4; rows only, description, no rule; seeds 1–3 read after, 4–5 fresh)
+
+Over every first up turn, A0, both scripts:
+- the lean's rate (p50 at 0.1–0.5 s) against the speed through the water at the turn's first step: the per-ride pairs and
+  1 m/s bins;
+- the counter-steer dip: over 0–0.3 s, the board's yaw rate (0.1 s) most away from the turn, the heading lost away from
+  it, and v·ω there (v_W × that rate, in g), against the speed;
+- the face's slope under the board at the turn's first step (`b.sl`, the angle from level and its part across the
+  heading);
+- the speed the balance is fed (`b.kSp`) against v_W and v_G there, and the schedule's clamp (`SCHEDULE_SPEEDS` 4–12 m/s,
+  `blend` clamps the speed to it: `predictiveBalance.ts`);
+- the balance's own forward run (`b.kB`, its bank 0.10 / 0.15 / 0.20 / 0.25 s ahead with this tick's asks held) against
+  the lean reached at those times.
