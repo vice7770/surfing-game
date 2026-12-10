@@ -16,7 +16,11 @@
 #   bin/plant-probe.mjs   phase 4 (amendment M): 3.2m's `rail-dig/settled.probe.ts` as a plain node script, its `vitest`
 #                         import replaced by a two-line shim (`it` runs the body), so each cell is one node process the
 #                         queue counts and stop.sh kills (`p4`). The probe's own file is unchanged.
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|body|body2|d5|d6|d7]
+#   bin/rows-probe.mjs    phase 5 (amendment N): the S-line and bench probe with `&railRows=F9|F11|F13` (`p5`), and
+#   bin/rows-check.mjs    the push's check without a sea; both with one read-only line appended to predictiveBalance.ts
+#                         in the bundle only (`export const __designCacheSize = () => designCache.size;`), so the probe
+#                         can show the design cache was empty at the push. `src` on disk is unchanged.
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -25,6 +29,19 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "p5" ]; then
+  # Phase 5 (amendment N): the rail rows pushed probe-only; the design cache's size read through a bundle-only accessor.
+  [ -z "$(git status --porcelain -- src)" ] || { echo "src not clean"; exit 1; }
+  for pair in "sline-probe:rows-probe" "rows-check:rows-check"; do
+    in=${pair%%:*}; out=${pair##*:}
+    print -r -- "export default { input: '$PWD/$D/held-line/$in.ts', platform: 'node', plugins: [{ name: 'design-cache-size', transform(code, id) { if (!id.endsWith('/src/physics/predictiveBalance.ts')) return null; if (!code.includes('const designCache = new Map')) throw new Error('designCache not found'); return { code: code + '\\nexport const __designCacheSize = () => designCache.size;\\n', map: null }; } }], output: { file: '$A/bin/$out.mjs', format: 'esm' } };" > $A/bin/$out.rolldown.mjs
+    $R -c $A/bin/$out.rolldown.mjs > $A/logs/build-$out.log 2>&1 || { echo "build $out failed"; tail -5 $A/logs/build-$out.log; exit 1; }
+  done
+  grep -c "__designCacheSize = () => designCache.size" $A/bin/rows-probe.mjs $A/bin/rows-check.mjs
+  echo "phase 5 bundles built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p5.txt
+  cat $A/bin/built-p5.txt
+  exit 0
+fi
 if [ "$1" = "p4" ]; then
   # Phase 4 (amendment M): the rail plant's settled probe, bundled with `vitest` aliased to a shim.
   [ -z "$(git status --porcelain -- docs/research/new-rider/rail-dig docs/research/new-rider/roll-plant)" ] || { echo "rail-dig or roll-plant not clean"; exit 1; }

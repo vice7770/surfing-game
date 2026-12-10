@@ -1,3 +1,10 @@
+// 3.9q phase 5 (REGISTRATION.md amendment N): a variant's extra may carry `&railRows=F9|F11|F13`, read by this probe only
+// (the game's address parser ignores it): before the sea or any rider is made, `rail-rows.ts` pushes that arm's rows into
+// the game's rail table (`RAIL_SPEEDS`, `RAIL_PLANT`), which every design and the pull read at each call. The push is
+// module state, so a process with `&railRows` must hold that one variant only. The push's record (the design cache's size
+// at the push, the rows pushed, the correction and the pull at 11 and 12 m/s) goes to `<variant file>.rows.json`, not to
+// the ride's rows. On every stand the rider's weights must have `heaveSense` off (the frozen and heave tables, which share
+// `RAIL_SPEEDS`, have no 11 or 13 m/s rows). Without `&railRows` nothing changes.
 // 3.9q phase 3 (REGISTRATION.md amendment K): a variant's extra may carry `&railCap=C` (degrees), read by this probe only
 // (the game's address parser ignores it): each of that variant's riders gets the balance's schedule cap C, the value the
 // rider option `balance.railCap` sets (`AttachedRider`'s constructor: (C x pi) / 180, SCHEDULE_RAIL_CAP's 12 without it).
@@ -299,6 +306,8 @@ import { WOBBLE, wobbleOff } from '../../../../src/physics/wobbleKnobs';
 import type { BoardBody } from '../../../../src/physics/BoardBody';
 import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
+import * as PB from '../../../../src/physics/predictiveBalance';
+import { RAIL_ARMS, assertNoSink, pushRailRows, type RailArm } from './rail-rows';
 import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
 import { wettedShare } from '../../../../src/physics/hullForces';
@@ -957,7 +966,7 @@ function organicMode(): void {
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
   const OUT_DIR_BODY = `${OUT_DIR}/body`, GROUP_BODY = GROUP, SEED_BODY = SEED;
-  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number }
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number; railRows?: RailArm }
   const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
     // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
     // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
@@ -975,6 +984,10 @@ function organicMode(): void {
     const capRaw = new URLSearchParams(vSearch).get('railCap');
     const railCap = capRaw === null ? undefined : Number(capRaw);
     if (railCap !== undefined && !(railCap > 0 && railCap <= 40)) throw new Error(`variant ${entry}: railCap must be in (0, 40]`);
+    // 3.9q phase 5: the probe's own `&railRows=F9|F11|F13`.
+    const rowsRaw = new URLSearchParams(vSearch).get('railRows');
+    if (rowsRaw !== null && !(RAIL_ARMS as readonly string[]).includes(rowsRaw)) throw new Error(`variant ${entry}: railRows must be one of ${RAIL_ARMS.join(', ')}`);
+    const railRows = rowsRaw === null ? undefined : (rowsRaw as RailArm);
     (globalThis as { location?: { search: string } }).location = { search: vSearch };
     const vConfig = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as Record<string, unknown>;
     for (const key of new Set([...Object.keys(config), ...Object.keys(vConfig)])) {
@@ -986,8 +999,23 @@ function organicMode(): void {
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
-    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}) };
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}), ...(railRows !== undefined ? { railRows } : {}) };
   });
+  // 3.9q phase 5: the push, before the sea, the sessions and any design. The cache's size comes from the probe bundle's
+  // read-only accessor (`tools/build.sh p5` adds it); -1 if the bundle lacks it.
+  const RAIL_ARM = variants.find((v) => v.railRows !== undefined)?.railRows;
+  if (RAIL_ARM !== undefined) {
+    if (variants.length !== 1) throw new Error(`railRows=${RAIL_ARM}: one variant per process (the push is module state); got ${variants.length}`);
+    const cacheSize = (): number => ((PB as Any).__designCacheSize ? (PB as Any).__designCacheSize() : -1);
+    const cacheAtPush = cacheSize();
+    const pushed = pushRailRows(RAIL_ARM);
+    const deg = (x: number) => (x * Math.PI) / 180;
+    const corr = (sp: number, a: number) => PB.railCorrection(sp, deg(a));
+    const dose: Record<string, unknown> = {};
+    for (const sp of [9, 10, 11, 11.5, 12, 13]) for (const a of [10, 12, 15]) dose[`${sp}|${a}`] = { ...corr(sp, a), pull: PB.railPull(sp, deg(a)) };
+    writeFileSync(variants[0].out.replace(/\.jsonl$/, '.rows.json'), `${JSON.stringify({ kind: 'rows', arm: RAIL_ARM, cacheAtPush, railSpeeds: pushed.speeds, keys: pushed.keys, dose })}\n`);
+    process.on('exit', () => appendFileSync(variants[0].out.replace(/\.jsonl$/, '.rows.json'), `${JSON.stringify({ kind: 'rowsEnd', cacheAtEnd: cacheSize() })}\n`));
+  }
   (globalThis as { location?: { search: string } }).location = { search };
   const emitTo = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
   const wall = Date.now();
@@ -1252,6 +1280,8 @@ function organicMode(): void {
     if (session.phase === 'standing' && rider.standAt === undefined) {
       rider.standAt = t;
       emit({ kind: 'stand', script: rider.script.name, wave: trial.index, t: r(t), sea: r(trial.placed + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
+      // 3.9q phase 5: the frozen and heave tables must not be read with the rail table pushed.
+      if (rider.v.railRows !== undefined) assertNoSink((session.rider as Any).predictor?.weights, rider.v.railRows);
       if (!rider.v.weights) {
         rider.v.weights = true;
         const w = (session.rider as Any).predictor?.weights;

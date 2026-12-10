@@ -1038,3 +1038,117 @@ No game code; nothing in `src` changes.
 5. Unsettled: at most 3 of the 12 cells at 11 and 13 m/s. (In `settled-long.jsonl` four cells carry one unsettled
    set: 7 m/s at 10°, 9 m/s at 0°, 10° and 30°.)
 6. So the rule: the 9 m/s rows are off by more than 15 % at 13 m/s, and likely at 11; step 2 is proposed.
+
+## Amendment N (17:09 UTC, the coordinator's 16:58 order): phase 5, the measured rail rows pushed probe-only, before any row
+
+The question: with the rail plant measured at 11 and 13 m/s (phase 4) in the balance's picture instead of the 9 m/s rows,
+do the first up turns from his catch fall less, without losing stability or agility elsewhere? No `src` change.
+
+### N.1 The arms and the build
+
+- **The push** (`rail-rows.ts`): before the sea, the sessions or any design, a variant's `&railRows=<arm>` (read by
+  `sline-probe.ts` only) pushes rows into the game's own `RAIL_SPEEDS` and `RAIL_PLANT`. `railCorrection` (and so
+  `plantAt` and every design) and `railPull` read those at each call. Each row carries the cell's twelve derivatives, its
+  trim's yaw rate, slip and pull (`rail-rows-data.ts`, generated from `out/p4-cells.jsonl`).
+  - **F11**: the 11 m/s rows, held above 11 (`RAIL_SPEEDS` 5, 7, 9, 11).
+  - **F13**: the 11 and 13 m/s rows (5, 7, 9, 11, 13). 13 m/s at 40° is left out (not a trim), so the table's own
+    missing-row rule reads its 30° row there.
+  - **F9**, the neutrality control: the 9 m/s rows, all six, copied as 11 and 13 (5, 7, 9, 11, 13).
+- **One variant per process**: the push is module state and cannot be undone; the probe throws if a process with
+  `&railRows` holds any other variant.
+- **The frozen and heave tables** (`FROZEN_PLANT`, `HEAVE_PLANT`) read the same `RAIL_SPEEDS` and have no 11 or 13 m/s
+  rows. They are read only with `heaveSense` on, which his address leaves off (A0's `weights` row: `heaveSense: false`).
+  The probe checks it on every stand and throws otherwise.
+- **The bundles** (`tools/build.sh p5`): `rows-probe.mjs` (the probe) and `rows-check.mjs` (the push's check without a
+  sea). One read-only line is appended to `predictiveBalance.ts` in the bundle only,
+  `export const __designCacheSize = () => designCache.size;`, so the probe can show the design cache was empty when the
+  rows were pushed. `src` on disk is unchanged; the build refuses unless `src` is clean.
+- **The push's record**, per job, `<variant file>.rows.json` (not in the ride's rows): the design cache's size at the push
+  and at the end, `RAIL_SPEEDS` after the push, the rows pushed, and the dose: `railCorrection` and `railPull` at 9, 10,
+  11, 11.5, 12 and 13 m/s at 10, 12 and 15°.
+
+### N.2 What was checked before this amendment (no sea; `rows-check.mjs`, each arm in its own process, before 17:09 UTC)
+
+- **The design cache is empty at the push** (0) in all three arms. A design built after the push at 11 and 12 m/s, depth
+  0.30, rails 10 and 15° (default weights) equals one built from `plantAt` directly.
+- **The dose equals the rows' own interpolation** (largest difference 9 × 10⁻¹³) at 11 and 12 m/s, at 10, 12 and 15°. At
+  12° (the schedule's cap), the game's whole picture (`PLANT_SPEEDS` plus the correction), side force per slip / roll
+  moment per roll / roll moment per slip, and the pull:
+  - A0 and F9: 11 m/s 2153 / −194 / +10, pull 0.851; 12 m/s 2652 / −286 / +3, pull 0.851;
+  - F11: 11 m/s 1692 / −161 / +525, pull 0.809; 12 m/s 2190 / −253 / +517, pull 0.809;
+  - F13: 11 m/s as F11; 12 m/s 1992 / −138 / +640, pull 0.792.
+- **F9 is neutral where the game reads the table.** On a grid of 4–14 m/s by 0.05 and 0–45° by 0.25 (472 953 numbers),
+  F9 moves 300 numbers of the correction, by at most 7 × 10⁻¹⁵, all above 9 m/s and all at rails between the table's
+  angles. None is at a design's rail (the designs are built only at the table's angles, `SCHEDULE_RAILS`, the only
+  callers of `plantAt` being `scheduledDesign`), and no pull moves (0 of 4 500 005 on a 0.00005° grid at five speeds).
+  So F9 should ride as A0 to the last digit.
+
+### N.3 The runs and the control
+
+- `jobs-p5.txt` through `tools/queue.py`, the caps file before every start, `stop.sh` covering every job (node with
+  `max-old-space-size` and this round's path). 8 s, his address and build, `vb` Big, as phase 3:
+  - F9: 1a (`sl`) seeds 1–2 and hw seed 1;
+  - F11 and F13: 1a seeds 1–5 and hw seeds 1–3.
+  - Order: F9's three jobs and F11's 1a seed 1 first; the rest wait on a gate file written after the control.
+- **A0** is phase 2's rows (`runs/p2/{sl,hw}/A0`), equal to phase 3's C12 (K's control 1).
+- **The control, read first:** F9 against A0, row for row, every key, zero tolerance, on 1a seeds 1–2 and hw seed 1.
+  Left out: `variant`, `variants`, the `done` row's `seconds`, the `control` row's `spinUp`, `&railRows=F9` in the
+  `control` row's `search`, and `railRows` in the `built` row's switches (the probe's own parameter, as K.4). Also read:
+  every job's cache at the push is 0, and its dose equals the rows'. **If F9 is not equal, stop and report**: nothing
+  past the gate runs and no F11 or F13 row is scored.
+
+### N.4 The pass rule (the coordinator's), each arm against A0, paired; `tools/p5lines.py`
+
+An arm passes only if all six hold:
+- **L1** 1a's falls drop by 3 or more: a ride counts if it falls in its first up turn (in it or within 0.5 s, as
+  phase 2) or in the drive before it, over the rides either arm takes to a first up turn (A0: 20 of 42, 0 in the drive);
+- **L2** hw's balance falls by tS 8 on `hisway:left|right` rise by at most 1 (A0 26 of 38);
+- **L3** falls to the outside (hw's steered balance falls and 1a's first-up-turn falls, by the body's bank at the end)
+  rise by at most 2 (A0 1: hw 1, 1a 0);
+- **L4** the paired fall time: the median of (arm − A0) over hw's steered rides that are balance falls in both is not
+  0.25 s or more sooner (> −0.25 s);
+- **L5** the lean's rate at 0.1–0.5 s, p50, on 1a's first up turns pressed at 11 m/s or more, does not rise by more than
+  10 °/s over A0's 54 (≤ 64);
+- **L6** the first up turn's heading change by 1.2 s, every pair (the last standing step if sooner), median, does not
+  drop by more than 2° (≥ −2°).
+
+`p5lines.py` reproduces phase 3's numbers on phase 3's rows (C16: L1 20 → 37 of 42 with 5 in the drive, L2 26 → 27, L3
+1 → 0, L5 54 → 67, L6 +2.60°). Its L4 on C16 is −0.24 s and on C20 −0.36 s.
+
+**Reported beside them:**
+- hw's balance falls before tS 2.5 (A0 10) and the falls' p50 time (A0 3.02 s on the matched rides);
+- G1 at tS 2.5, paired, standing in both (`hwlines.py`);
+- the peak yaw (hw toward the steer, A0 34 °/s; the S-lines' P7b) and the spin-outs (past 200 °/s; A0 0 and 0);
+- the forward run's miss at 11.5–13 m/s, rails of 12–18 / 18–24 / 24–30° (A0 −2.5 / +3.6 / +7.9°; `aheadrail.py`);
+- 1a's paired fall time (the S-line rides falling in both by tS 8) and CLAUDE.md's three rules on hw (`regress.py`).
+- Any trade between stability and agility is stated plainly, with both numbers.
+
+### N.5 The predictions (low confidence; [I])
+
+The likeliest reading, before any row: at the 12° knot at 12 m/s, F13's picture (roll moment per roll −138, roll moment
+per slip +640, side force per slip 1992) looks like the 9 m/s rows at 16–20° that phase 3's C16 and C20 designed on
+(about −143, +568 and 1315 at 12 m/s, 20°). Those leaned him in faster and fell more. F13 keeps the 12° cap, so the
+schedule's rail and the reference stay where they are; only the picture's numbers change. I expect F13 to move the way
+C16 did, less far, and F11 to move less again. Neither is expected to pass.
+
+| line | A0 | F9 | F11 | F13 |
+|---|---|---|---|---|
+| L1 1a falls (of ~42) | 20 | equal | 16–26 | 18–32 |
+| L2 hw steered falls by tS 8 (of 38) | 26 | equal | 24–29 | 24–31 |
+| L3 outside falls | 1 | equal | 0–3 | 0–4 |
+| L4 paired fall time, s | – | equal | −0.6 to +0.3 | −1.0 to +0.3 |
+| L5 lean rate at ≥ 11 m/s, °/s | 54 | equal | 50–66 | 52–80 |
+| L6 heading by 1.2 s, every pair | – | equal | −2 to +5° | −3 to +8° |
+| hw falls before tS 2.5 | 10 | equal | 8–14 | 8–17 |
+| G1 at tS 2.5 (standing in both) | – | equal | −2 to +6° | −3 to +12° |
+| hw peak yaw, °/s | 34 | equal | 32–40 | 32–44 |
+| spin-outs (S-lines + hw) | 0 | equal | 0–1 | 0–2 |
+| forward run's miss, 12–18 / 18–24 / 24–30° | −2.5 / +3.6 / +7.9 | equal | each within ±3 of A0's | each within −3 to +5 of A0's |
+
+### N.6 The hand-back
+
+Stop there. If an arm passes: register predictions and run seeds 6–7 on it, then propose step 2b (`?railPlant=fast`,
+off by default) with its tests (off frame-identical; on equal to the pushed rows), the benches repeated through the switch
+(equal to the probe's numbers), the quick report off (equal to the braced baseline), the quick report on and the full
+report. If none passes: what the rows changed, and the next question (phase 4's fallback, the 50° asked at every speed,
+stays on the list).

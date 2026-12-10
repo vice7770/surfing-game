@@ -1,0 +1,25 @@
+# 3.9q phase 5, amendment N: the measured rail rows pushed probe-only (`&railRows=F9|F11|F13`, read by sline-probe.ts),
+# one variant per process. F9 (the neutrality control) and F11's 1a seed 1 first; the rest after the gate file, written
+# by hand after F9 equals A0 ('skip' drops them).
+#   R39Q=<scratch>/39q WT=<worktree> python3 -I docs/research/stability/held-line/tools/queue.py <this file> 4 8
+p5|sl/F9=&railRows=F9@1,8|1|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F9=&railRows=F9@1,8|2|big|||<scratch>/bin/rows-probe.mjs|
+p5|hw/F9=&railRows=F9@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+p5|sl/F11=&railRows=F11@1,8|1|big|||<scratch>/bin/rows-probe.mjs|
+gate|<scratch>/runs/p5/control.txt
+p5|sl/F11=&railRows=F11@1,8|2|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F11=&railRows=F11@1,8|3|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F11=&railRows=F11@1,8|4|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F11=&railRows=F11@1,8|5|big|||<scratch>/bin/rows-probe.mjs|
+p5|hw/F11=&railRows=F11@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+p5|hw/F11=&railRows=F11@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+p5|hw/F11=&railRows=F11@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+p5|sl/F13=&railRows=F13@1,8|1|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F13=&railRows=F13@1,8|2|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F13=&railRows=F13@1,8|3|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F13=&railRows=F13@1,8|4|big|||<scratch>/bin/rows-probe.mjs|
+p5|sl/F13=&railRows=F13@1,8|5|big|||<scratch>/bin/rows-probe.mjs|
+p5|hw/F13=&railRows=F13@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+p5|hw/F13=&railRows=F13@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+p5|hw/F13=&railRows=F13@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/rows-probe.mjs|
+endgate
