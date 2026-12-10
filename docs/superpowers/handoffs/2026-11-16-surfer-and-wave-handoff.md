@@ -164,6 +164,17 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The coordinators' practice (not his words):** every frame-rate test also reports the sea's speed (simulated seconds
      per wall second), because 60 fps with the sea in slow motion is not the same game.
 
+17. **Keep every look switch, and the Canyon's seabed is turquoise** (2026-12-10, direct in the wave track's session).
+   - **His words, about 00:40 UTC,** after riding the seven look switches: "keep all switchs, just keep them in memory if
+     i complain you know what their are related to."
+   - **His words, about 10:03 UTC,** after a picture of the three seabed looks: "torquoise looks good".
+   - **What it means:**
+     - No look switch is dropped. Each stays a switch, off by default, until he names a default.
+     - The Canyon's seabed uses `?bedFade=flat`. The turquoise water stays, and the seabed's pattern (the caustics'
+       network and the ripples) fades out between 0.25 and 1.25 m deep.
+   - **The coordinators' practice (not his words):** when he complains about a look, first find which switch draws it.
+     For example, the flicker he saw on the wave face was `faceStreaks` cutting the sun's glint into bands. G8 fixed it.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.

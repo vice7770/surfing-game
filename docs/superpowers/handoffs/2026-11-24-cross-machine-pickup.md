@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner decision, 2026-12-10, about 10:03 UTC: the Canyon's seabed is `?bedFade=flat` (turquoise).**
+  - **How:** at about 10:00 UTC he picked "Flat (turquoise)" in the wave track's next-step box. Then he asked: "give me a
+    picture of both i dont have time to play". The wave track sent him one picture built from G8's saved frames. It
+    shows all seven switches on, with the seabed as it is now, `on` and `flat`, at dawn, midday and sunset. His words
+    after it: "torquoise looks good".
+  - **What it means:**
+    - His ride address uses `&bedFade=flat`. The turquoise water stays. The seabed's light, meaning the caustics'
+      network and `bedDetail`'s ripples, goes flat between 0.25 and 1.25 m deep, so the bed still tints the water but
+      draws no pattern.
+    - Both values stay, per his "keep all switchs".
+    - Every switch stays off by default. Defaults are his word.
+  - **The 5193 server:** the app stopped it at 07:32 UTC. It was restarted at about 10:01 UTC on `claude/ride-look`
+    `fcd66fff`.
+  - **Still open:**
+    - his eye on the glint fix (the flicker he saw on the wave face);
+    - whether any switch becomes a default;
+    - the guard's retry policy.
 - **Status, 2026-12-10, 06:39 UTC (surfer track): 3.9p reviewed. The legs' press stays a switch; nothing he rides changes.**
   - **3.9p** (`claude/front-pump-legs` `4814899a`, REGISTRATION §12; consult entry on `claude/the-record` `f2af0906`):
     - **Safe at 5 cm and 0.6 s with the gate:** no lost ride in any stance. Without the gate (Nx) it loses 2 standing tall.
@@ -51,7 +68,7 @@
       step 0, and no failed step.
   - **Still open:**
     - his eye on the glint fix;
-    - his pick of `bedFade`;
+    - his pick of `bedFade` (answered at about 10:03 UTC: `flat`, turquoise);
     - whether any of the eight switches becomes a default.
   - **The surfer track's full report on `fcd66fff`**, 06:31–07:01 UTC: Regressions 0, Improvements 0. Ride for ride it
     is identical to 3.9p's switch-off report, so with the look switches off its surfer physics is exactly `770b174b`'s.
