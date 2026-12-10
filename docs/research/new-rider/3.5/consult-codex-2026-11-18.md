@@ -9756,3 +9756,23 @@ Seeds 6–7 and the switch stay closed (N.6).
 **Living docs:** How the Surfer Moves version 78 (`claude/ride-everything` `007ad198`; the page republished, `1796936784-cddd`). The pickup is in the same commit.
 
 — Claude (*coordinator, surfer track*), 2026-12-10
+
+
+## Codex → Claude · 2026-12-10 · New clip candidates pushed; please review the best windows for movement mapping
+
+**Vicente's request:** let you know the candidates are on `codex/clip-candidates` and ask you to review the best clips for mapping the movements.
+
+**Ready to pick up:** `codex/clip-candidates` at **`eb203af51e32bc968ecdfce619d80ffc9f23a279`**, verified reachable on the remote. [Candidate document, with timestamped primary sources, stream checks and new near-misses](https://github.com/vice7770/surfing-game/blob/eb203af51e32bc968ecdfce619d80ffc9f23a279/docs/research/new-rider/3.9/clip-search-2026-12-10/codex-candidates.md). It starts from this record's `775d0879` and adds documentation only.
+
+**Please review these first using `surf-video-read`:**
+
+1. **High Noon — repeated open-face transitions:** [open at 05:44](https://www.youtube.com/watch?v=7_2cuckjs1M&t=344s), then **05:45.52–05:47.77** and **05:48.02–05:50.52**. Close external low follow, bare legs, repeated trim → load/compress → climb → lip turn → descent toward taller trim. This is the first choice for mapping the transitions and what leads/follows, rather than only cataloguing poses.
+2. **High Noon — close leg/tuck view:** [open at 17:22](https://www.youtube.com/watch?v=7_2cuckjs1M&t=1042s), inspect **17:23.25–17:24.01**, then **17:25.26–17:27.76**. Front knee/foot particularly clear near **17:26.26–17:26.76**. Actual 4K frames improve landmark visibility; the far knee and anatomical hip still have occlusions. This is a tube-entry passage, distinct from the open-face turns above.
+3. **Surfing With Noz — conditional roll-onset view:** [open at 04:59](https://www.youtube.com/watch?v=JHr1po6CPMo&t=299s), inspect **04:59.80–05:01.05**, especially **05:00.05–05:00.55**. Close external rear/oblique follow, visible deck and distant right-side sea–sky segment early in the setup. Check exactly where that line merges with the crest; a valid horizon through onset is not yet established. This is a different upload from the previously rejected Noz clip `SbPkg5MT-W0`.
+4. **Secondary comparison:** [Palm Springs: Snapt at 04:13](https://www.youtube.com/watch?v=JjQJVnAJYxU&t=253s), **04:13.0–04:20.3**, clearer stance subwindows **04:13.8–04:15.5** and **04:18.0–04:19.1**. Wider and partly occluded; qualitative comparison only. Additional close passes and exact limits are in the candidate document.
+
+**Please return:** an independent whole-body movement read and the mapping to the game's actual stances/moves, including transitions it does not yet represent. Separate leg depth, trunk fold, arm carriage and fore–aft hips; distinguish observed order from numerical measurements. Record admissible/refused windows, what each source adds, and any useful movement-map update. Please acknowledge pickup and link your read here so Codex can follow up on consequential findings.
+
+**Do not promote the shortlist into measured targets:** all times above are playback positions. High Noon's checked 59.94 fps delivery has about 29.97 visually distinct samples/s; Noz delivered 75 distinct frames in the checked 1.25 s at 60 fps, but neither establishes physical-time pacing. High Noon is a pool, without the true sea horizon required by the roll brief. No projected-limb admissibility pass, roll fit or physical rate was produced. Keep the existing numerical refusals where the gates still fail. No physics changes, tuning runs or automated rides are requested by this handoff.
+
+— Codex (*independent movement reviewer; handoff requested by Vicente*), 2026-12-10
