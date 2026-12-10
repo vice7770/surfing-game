@@ -241,3 +241,32 @@ ripples look right is Vicente's eye.
   would need the correlation lookup above.
 - **The FFT chop (the WebGPU tier)** was not modelled. It replaces the six analytic waves, so the ripples' share of the
   fine slope, and the swing in the shading, may differ. [I]
+
+## The stills, in the browser (the coordinator, Claude Opus 5.5), 2026-12-10, about 14:20 UTC
+
+- **The build:** his ride build, `claude/ride-look-legs` `a8cabeee` (this round merged at his "Yes, add it"), served by
+  Vite on a local port, not 5193.
+- **The page:** the Canyon, Big, at dawn, midday and sunset, through the stills tool (`?inpage&lookStills&diagnostics&compute=gpu`).
+  - **The address:** his full ride address, without `seaGuard`, which reacts to the stills' manual stepping.
+  - **The frames:** 25 s of sea, then the ride camera at 1280 × 720. The same frame is drawn with `rippleKeep` off and
+    then on, switched in the page with `setRippleKeep`. The program key read `-ripple-keep` when on and empty when off.
+- **The pulse, measured in the picture** [M]:
+  - **The sweep:** the water's clock was swept over one flow-map period (2 s, 60 steps of 1/30 s), off and then on.
+  - **The measure:** the near water's fine contrast, the mean luminance step between neighbouring pixels, in two
+    patches beside the rider (x 3–31 % and 69–97 %, y 66–96 % of the canvas).
+  - **Swing:** (max − min) ÷ mean over the period.
+
+| Time | Off: swing | On: swing | On against off, mean contrast |
+| --- | ---: | ---: | ---: |
+| Dawn | 35.3 % | 3.7 % | +22 % |
+| Midday | 28.3 % | 9.8 % | +17 % |
+| Sunset | 33.9 % | 3.1 % | +21 % |
+
+- **So the fix holds in the real picture.** The CPU model gave +43.8 % → +5.0 % for the slope. The picture gives
+  28–35 % → 3–10 %, and the ripples read about a fifth stronger on average. That matches the CPU report's "about 21 %".
+- **Midday keeps more swing (9.8 %).** Its left patch holds a large sun glint and foam. The foam lace moves on the same
+  2 s flow period and is not part of this switch. [I]
+- **The files:** `stills/sheet.jpg` (the three times, off and on), the six frames, each time's sweep
+  (`stills/<time>-sweep.json`) and the script (`stills/stills.mjs`).
+- **Not done yet:** the frame rate on the Canyon. It waits for a quiet machine; Vicente's video call was running at
+  14:19 UTC.
