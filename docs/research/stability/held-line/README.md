@@ -23,8 +23,8 @@
    table is reproduced. Phase 5 tried them in the balance's picture (line 6).
 6. Put into the balance's picture (tests only), the measured rows slow how fast you lean into the turn up the face:
    4 times slower with the 11 and 13 m/s rows. The first turn falls far less (3 of 42 against 20), but comes round less
-   (6.6° less by 1.2 s; 9° where both stand). On your way's rides just as many fall by 8 s, about a second later, and
-   they turn 9° less by 2.5 s. Neither version passes, so no switch is built.
+   (6.6° less by 1.2 s; 9° where both stand). By 8 s just as many rides fall on both benches, about a second later,
+   and on your way's rides they turn 9° less by 2.5 s. Neither version passes, so no switch is built.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -1521,7 +1521,7 @@ Both fail on L6 alone: they turn less (`out/p5-lines.md`).
   F13's rail no longer reaches 24° at 11.5–13 m/s. With the rows, the balance expects more lean than comes, at every
   rail from 10 m/s on.
 - **The S-lines** (`sline.py`, 26 rides a script), `sline` and `sline1` in each cell:
-  - standing at tS 4: A0 10 and 11; F11 14 and 18; F13 18 and 22;
+  - standing at tS 4: A0 10 and 11; F11 14 and 18; F13 18 and 22; at tS 8: A0 0 and 0; F11 0 and 1; F13 0 and 1;
   - speed kept over the ground in a turn pair, p50: A0 0.701 and 0.713; F11 0.752 and 0.705; F13 0.813 and 0.805.
     These are turn pairs that come round less.
   - V2 (descriptive) is not met.
@@ -1542,6 +1542,17 @@ Both fail on L6 alone: they turn less (`out/p5-lines.md`).
     The arm falls at 6.7–7.2 s, with 0.00–0.02.
 - **No stability report**: no `src` change.
 
+- **The saves on both 8 s benches are falls put off** (added at review: the coordinator's count, 19:20 UTC, reproduced by
+  this round's reader from the rides' `summary` rows, the probe's own cause):
+  - 1a, balance falls by tS 8 on the 78 matched rides (`sline`, `sline1`, `hisway`): A0 72, F11 73, F13 72 (saved 1 and
+    2, lost 2 and 2); before tS 2.5: 26 → 15 and 12; the falls' p50 time 4.27 → 5.02 and 5.15 s.
+  - hw, balance falls by tS 8 on the 38 steered rides: 33 / 33 / 34; before tS 2.5: 16 → 8 and 8; p50 2.52 → 5.98 and
+    6.01 s.
+  - L2 above counts the stability report's cause (`rides.jsonl`): it names 8 of these 33 a `wave` fall and one `lost
+    board` fall a balance fall, hence 26. Under either cause the count by 8 s does not drop.
+  - So L1's 10 and 17 saves are first up turns survived, not rides saved: on both 8 s benches the rows delay the fall
+    and cost turn.
+
 ### The trade, plainly
 
 Both arms buy stability with agility.
@@ -1553,6 +1564,9 @@ On the first turn up the face from his catch:
 
 On his way's rides neither falls less by 8 s (26 of 38 in each). The falls come about a second later, and the turn is
 9.1° less round at 2.5 s in both arms.
+
+Over the whole 8 s the rows save no ride on either bench (1a 72 / 73 / 72 of 78 falls, hw 33 / 33 / 34 of 38): the
+stability they buy is time, not rides.
 
 ### What the rows changed [M; the chain is I]
 
