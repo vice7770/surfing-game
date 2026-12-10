@@ -42,6 +42,24 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-10, 22:20 UTC (surfer track): 3.9q phase 8 reviewed. The line's question is still open; the face may hold speed.**
+  - **The hand-back:** `claude/held-line` `3caf3b1f`, probe-only, A0, 8 seeds. Amendment P's gate was opened early on
+    seed 4, disclosed; seeds 1–3 passed before any of 5–8 finished.
+  - **The first turn's delay** (c): from the stick to a 15° heading takes 1.27 s. The ask's ramp is 0.30 s, the
+    lean 0.35 s, and the board 0.60 s at its flat-water turn per degree, on a rail of only 27°.
+  - **The placed line** (b) missed its dose. 27–30 of 40 fell within 2 s (my count 27) in the probe's own full-lock
+    turns at 7–10 m/s, against 4 of 40 on his way.
+  - **The face's band:** 2–6 m ahead of the crest the water rises about 2.2 m/s on 17–20°, enough in principle for
+    a 9–11 m/s trim. Angled boards gained speed there. The band was chosen post hoc.
+    - This corrects the builder's "about 5.6 m/s".
+    - It conflicts with the advisor's Medium reading on the old wave, which v80 keeps beside it.
+  - **The carve:** against Shormann and in het Panhuis 2020 (about 4 m), the game turns on 9.5–12.5 m at 30–40° of
+    rail and 8–10 m/s. The load factor (about 2.1) is missing. That is a board-side candidate, his call.
+  - **3.9h:** approved 12-04 about 17:14, then held by his 12-06 "Once the wave is built". He is asked whether the
+    hold still binds.
+  - **Next (phase 9, dispatched, probe-only):** the held line re-dosed, with a gentle controller (stick ±0.35, aim
+    ≤ 20°/s), the band 2–6 m ahead of the crest, unbroken water only, and amendment Q first.
+  - **Living docs:** How the Surfer Moves version 80 (this commit; the page republished).
 - **Status, 2026-12-10, 21:10 UTC (surfer track): phase 7 corrected and phase 8 replanned.**
   - **The correction:** the S-line's held line already steers at full lock toward the open side from tS 0.5. But the
     heading toward the side is still −0.3° at tS 1.0 (bank 10.6° against an ask of 41°), +4.3° at 1.5 and +15° at 2.0,
