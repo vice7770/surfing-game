@@ -10,6 +10,7 @@ import { SurferView } from '../scene/character/SurferView';
 import { waterLightSwitch } from '../scene/water/waterLight';
 import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
+import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -532,6 +533,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...lookSwitches(),
     // `?bedFade=on|flat`: round G8's Canyon seabed out of sight; drawn only, Rich only.
     ...bedFadeConfig(),
+    // `?rippleKeep=on`: round G9's ripples at constant contrast (no pulse each second); drawn only, Rich only.
+    ...rippleKeepConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -1942,6 +1945,8 @@ export class PhysicalMode {
     applyLookSwitches(config);
     // Round G8's `?bedFade`, the same way (a room's: absent, so off).
     applyBedFadeConfig(config);
+    // Round G9's `?rippleKeep`, the same way (a room's: absent, so off).
+    applyRippleKeepConfig(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.

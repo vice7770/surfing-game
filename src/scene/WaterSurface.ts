@@ -56,6 +56,7 @@ import { LOOK_SWITCH_NAMES, lookSwitchKey, lookSwitchState, lookTuneUniforms, on
 import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGlow';
 import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
 import { applyBedFade, bedFadeMode, bedFadeProgramKey, bedFadeUniforms, onBedFadeChange, withBedFade } from './water/bedFade';
+import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -472,6 +473,8 @@ export class WaterSurface {
           Object.assign(shader.uniforms, bedFadeUniforms);
           shader.fragmentShader = withBedFade(shader.fragmentShader, bedFadeMode.value);
         }
+        // `?rippleKeep=on` (round G9): the ripples' two phases summed at constant contrast; off, the program as it is.
+        shader.fragmentShader = withRippleKeep(shader.fragmentShader);
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
@@ -500,7 +503,7 @@ export class WaterSurface {
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}` : ''}${this.seeThroughUniforms ? lookSwitchKey(['seeThrough']) : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}` : ''}${this.seeThroughUniforms ? lookSwitchKey(['seeThrough']) : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -518,6 +521,9 @@ export class WaterSurface {
     });
     onRockBedChange(() => this.refreshRockBed());
     onBedFadeChange(() => {
+      if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
+    onRippleKeepChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     // Classic reads one switch (`?seeThrough=on`): it compiles again only when that one changes.

@@ -833,6 +833,13 @@ export interface SurfZoneConfig {
    */
   bedFade?: 'on' | 'flat';
   /**
+   * Round G9's ripples at constant contrast (`src/scene/water/rippleKeep.ts`, docs/research/ripple-keep): the base
+   * water's two flow-map phases summed so the ripples no longer fade and sharpen each second (`?rippleKeep=on`), in the
+   * tank, the far ocean, the curl and the swept barrel. Rich only and drawn only. Absent: as before. Online rooms pin
+   * it absent.
+   */
+  rippleKeep?: 'on';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
