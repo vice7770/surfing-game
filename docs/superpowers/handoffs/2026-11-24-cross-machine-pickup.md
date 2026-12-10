@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner feedback, 2026-12-10, about 00:40 UTC: the graphics test, then done for tonight.**
+  - **What he rode:** `claude/sea-guard` `e2d916a6` on 5193, after the pump. That meant the seven look switches one at a
+    time and together, and the sea guard at Frame limit Screen.
+  - **His words, verbatim:** "all looks good, graphics looks better. I the wave foam is now bugged disappears and appears
+    while surfing. The canyon bottom water should not be visible the bottom is confusing make stange reflects but the
+    rest is good. keep all switchs, just keep them in memory if i complain you know what their are related to." Then:
+    "im done for tonight. do you need to plan work before i go off".
+  - **Read** [I]:
+    - he keeps all seven switches and drops none;
+    - whether they're on by default, and whether they merge into his ride build, stay his word;
+    - two fixes are owed: the wave foam flickering while he surfs, with the cause open, and the Canyon's seabed showing
+      through the water, with its "strange reflections".
+  - **Next:** graphics round G8 on `claude/look-fixes`, from `e2d916a6`. It reads code and runs unit tests while the
+    surfer track's two full stability reports run. Its browser runs wait for a window the surfer track frees. The surfer
+    track heard at 00:42 UTC that he's done for tonight.
+  - **Still open:**
+    - He didn't answer the four pump questions: the depth, the rate, what the board does, and pumping right after the
+      stand.
+    - He didn't answer the surfer track's next-round question either. The surfer track starts on where his speed goes
+      after its reports, unless he picks otherwise.
 - **Status, 2026-12-10, about 00:41 UTC (surfer track): 3.9p, the leg-driven front pump, dispatched on his "Pump press-down".**
   - **His words:**
     - "Pump press-down", in the surfer session by 00:40. He chose it as the next surfer round over "Where speed goes".
