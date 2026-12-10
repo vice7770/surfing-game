@@ -92,6 +92,14 @@ I checked the video IDs against the repository's existing research docs. The thr
 - Useful supplementary whole-body reference: the angle changes through the turn and both knees separate in projection around **3:12.61–3:13.41**. Foreground water hides foot contacts during entry; spray intermittently hides a foot and the far knee, and shorts obscure the hip landmarks. It does **not** fill the continuous two-leg/hip geometry gap.
 - Explicitly slow motion in the uploader's title. Delivery is 29.97 encoded fps; native capture cadence and slowdown factor are unknown. Use for qualitative movement ordering, not physical rates. Root independently inspected the decoded contact sheet; no numerical joint or depth measurement is claimed.
 
+### 4. Surfing With My Sister Coco Ho — brief bare-knee/hip comparison
+
+**Ho & Pringle Productions** · [0:23.80–0:27.77](https://www.youtube.com/watch?v=DvZbM1ptY6M&t=24s)
+
+- One water-level open-face pass: small approach and low stance, rise/redirection around **0:24.74–0:25.74**, then a close near-side pass and renewed bend. The swimsuit exposes both knees and the outer hip contour more clearly than the boardshort sources, particularly **0:26.07–0:26.14** (broader comparison window **0:25.61–0:26.21**). The title and multi-surfer description do not identify this particular rider; no identity is assumed.
+- A useful brief landmark comparison, not a complete depth reference. The low camera looks up at the banked board; its underside hides foot contacts before spray obscures the far leg. The near foot appears again near **0:26.27**, with the far leg obscured. Spray interrupts the exit from about **0:26.40**. Rider height in the clearest frames is estimated at only **300–350 delivered source pixels**; no projected-limb admissibility measurement or anatomical hip calibration was made.
+- Decoded **1280×720 AVC, 29.97 encoded fps**, surveyed at about 0.234 s and then 0.067 s in the close section. Root independently inspected both decoded frame sheets. Native cadence, playback speed and stabilization are unverified, so no physical rate or numerical depth is claimed. Uploader credits Arianna Rodriguez and Mason Ho (GoPro), at Val's Reef.
+
 ### Marginal ocean footage
 
 **Ultimate Stephanie Gilmore mini surf movie**, Morgan Maassen · [1:17–1:22](https://www.youtube.com/watch?v=BAUIgxspm-8&t=77s) · [1:22–1:30](https://www.youtube.com/watch?v=BAUIgxspm-8&t=82s)
