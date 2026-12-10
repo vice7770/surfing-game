@@ -29,6 +29,7 @@ import { SweptContact, type OrdinaryContactOwner, type SweptSurfaceQueries } fro
 import { cloneTubeApproachObservation, createTubeApproachObservation,
   type TubeApproachCue, type TubeApproachRequest, type TubeBodyPoint, type TubeApproachObservation } from './barrel/tubeApproach';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
+import { THROWN_SHEET_STRIDE } from './thrownLip/ThrownLip';
 import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, sweptBarrelOn, tankRiderBounds, type RenderGrid, type SolverDevice, type SurfZoneConfig, type SurfZoneStart } from './SurfZoneSimulation';
 import type { RiderBounds } from '../physics/riderBounds';
 import type { BreakerType } from './SwellReadout';
@@ -264,6 +265,11 @@ export interface SurfZoneStatus {
   peaks?: { from: number; to: number; breaker: { value: number; type: BreakerType }; peel?: PeelEstimate }[];
   lipLaunches: number;
   lipVolume: number;
+  /**
+   * The thrown lip's own cost (the Wave Pool's Thrown lip), ms a step over the last snapshot's steps: its stations,
+   * flight, landings and releases, and the sheet's build. Absent without it.
+   */
+  thrownLipMs?: number;
   /** Breaks that threw a plunging jet, and that spilled as a roller (plan P7). */
   lipJets: number;
   lipRollers: number;
@@ -389,7 +395,19 @@ export interface SurfZoneBuffers {
    */
   zone: Float32Array;
   zoneCount: number;
+  /**
+   * The thrown lip's sheet (the Wave Pool's Thrown lip; `ThrownLip.writeSheet`), the same triangles the rider meets:
+   * its points (`THROWN_SHEET_STRIDE` floats each: x, y, z and thickness), `thrownPointCount` of them, and its triangles'
+   * point indices, three each, `thrownTriangleCount` of them. Absent without the thrown lip.
+   */
+  thrownPoints?: Float32Array;
+  thrownPointCount?: number;
+  thrownTriangles?: Uint32Array;
+  thrownTriangleCount?: number;
 }
+
+/** The thrown sheet's room in a snapshot: points, and triangles. */
+export const THROWN_SHEET_CAPACITY = { points: 8192, triangles: 16384 } as const;
 
 /**
  * Steps a physical surf zone and its bubbles at a fixed rate and fills
@@ -811,8 +829,12 @@ export class SurfZoneRunner {
       this.water.withSurfaceNodeCache(() => session.step(SURF_ZONE_STEP, this.water, ridden));
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).
-      // The test wave's foam is drawn only (`foamFelt`): its lip's parcels do not strike the rider either.
-      if (!this.contactQueries && foamFelt(this.config)) session.strike(this.simulation.lip);
+      // The test wave's foam is drawn only (`foamFelt`): its lip's parcels do not strike the rider either, nor the thrown lip's sheet.
+      if (foamFelt(this.config)) {
+        if (!this.contactQueries) session.strike(this.simulation.lip);
+        // The thrown lip owns the falling lip there (the swept contact keeps the root and the face): its sheet strikes.
+        else if (this.simulation.crash?.thrown) session.strike(this.simulation.crash.thrown);
+      }
       if (session.surfer.active) this.knock = Math.max(this.knock, session.surfer.lastContacts.board.length());
       // The rider stays in the simulated window (the owner, 2026-10-09): past the bounds it is slowed and drawn back.
       this.noteEdge(session.holdInside(this.bounds, SURF_ZONE_STEP));
@@ -1083,7 +1105,29 @@ export class SurfZoneRunner {
       curlCount: 0,
       zone: new Float32Array(this.simulation.waveZone ? this.simulation.waveZone.surface.curves.length : 0),
       zoneCount: 0,
+      ...(this.simulation.crash?.thrown ? {
+        thrownPoints: new Float32Array(THROWN_SHEET_CAPACITY.points * THROWN_SHEET_STRIDE), thrownPointCount: 0,
+        thrownTriangles: new Uint32Array(THROWN_SHEET_CAPACITY.triangles * 3), thrownTriangleCount: 0,
+      } : {}),
     };
+  }
+
+  /** The thrown lip's cost as last read: ms a step, and its summed ms and sea time then. */
+  private thrownCost = { ms: 0, lastMs: 0, lastSteps: 0 };
+
+  /** The thrown lip's ms a step since the last status (`SurfZoneStatus.thrownLipMs`). */
+  private thrownLipCost(): number {
+    const thrown = this.simulation.crash?.thrown;
+    if (!thrown) return 0;
+    const ms = thrown.stepMs + thrown.sheetMs;
+    const time = this.simulation.solver.time;
+    const c = this.thrownCost;
+    const dt = time - c.lastSteps;
+    const cost = dt > 0 ? ((ms - c.lastMs) / dt) * SURF_ZONE_STEP : c.ms;
+    c.ms = cost;
+    c.lastMs = ms;
+    c.lastSteps = time;
+    return cost;
   }
 
   fill(buffers: SurfZoneBuffers): void {
@@ -1112,6 +1156,12 @@ export class SurfZoneRunner {
       parcels += 1;
     });
     buffers.lipCount = parcels;
+    const thrown = simulation.crash?.thrown;
+    if (thrown && buffers.thrownPoints && buffers.thrownTriangles) {
+      const written = thrown.writeSheet(buffers.thrownPoints, buffers.thrownTriangles);
+      buffers.thrownPointCount = written.points;
+      buffers.thrownTriangleCount = written.triangles;
+    }
     buffers.bubbleCount = Math.min(PARCEL_CAPACITY, this.bubbles.count);
     buffers.bubbles.set(this.bubbles.positions.subarray(0, buffers.bubbleCount * 3));
     buffers.sprayCount = Math.min(buffers.spray.length / SPRAY_STRIDE, this.spray.count);
@@ -1221,6 +1271,7 @@ export class SurfZoneRunner {
       ...(peaks ? { peaks } : {}),
       lipLaunches: simulation.lipLaunches,
       lipVolume: simulation.lipVolume,
+      ...(simulation.crash?.thrown ? { thrownLipMs: this.thrownLipCost() } : {}),
       lipJets: simulation.lipJets,
       lipRollers: simulation.lipRollers,
       lipAirborne: simulation.lip.airborneVolume(),

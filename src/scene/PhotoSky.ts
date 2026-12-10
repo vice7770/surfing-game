@@ -174,6 +174,11 @@ export class PhotoSky {
     return this.current?.timeOfDay;
   }
 
+  /** The current photo's measured light (`skies.json`): its sun's irradiance per channel and its sky's on the level. */
+  get measuredLight(): { sun: readonly number[]; sky: number } | undefined {
+    return this.current && { sun: this.current.sun.irradiance, sky: this.current.skyIrradiance };
+  }
+
   async loadManifest(): Promise<readonly SkyEntry[]> {
     this.skies ??= await this.loads.manifest();
     return this.skies;

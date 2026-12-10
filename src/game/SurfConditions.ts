@@ -35,9 +35,21 @@ export function poolBarrelSize(swell: SwellSize): PoolBarrelSize {
   return swell === 'big' ? 'big' : 'small';
 }
 
-/** The Wave Pool's face for a choice, m: its Training sizes, or its Barrel sizes when `waves` is 'barrel'. */
-export function poolFace(swell: SwellSize, waves?: PoolWaves): number {
-  return waves === 'barrel' ? POOL_BARREL_FACES[poolBarrelSize(swell)] : POOL_FACES[poolSize(swell)];
+/**
+ * The Wave Pool's Waves row (its choices): its two kinds of wave (`PoolWaves`), and 'thrown', experimental (the owner,
+ * 2026-12-02; docs/research/thrown-lip): the Barrel's waves at the Barrel's sizes, with the lip thrown live from the drawn
+ * root (`PhysicalSettings.poolLip`). Solo only: online rooms never offer or run it (they run 'barrel').
+ */
+export type PoolWavesChoice = PoolWaves | 'thrown';
+
+/** Whether a Waves choice rides the Barrel's floor and sizes: 'barrel', and the experimental 'thrown' on it. */
+export function poolBarrelChoice(waves?: PoolWavesChoice): boolean {
+  return waves === 'barrel' || waves === 'thrown';
+}
+
+/** The Wave Pool's face for a choice, m: its Training sizes, or its Barrel sizes when `waves` is 'barrel' (or 'thrown'). */
+export function poolFace(swell: SwellSize, waves?: PoolWavesChoice): number {
+  return poolBarrelChoice(waves) ? POOL_BARREL_FACES[poolBarrelSize(swell)] : POOL_FACES[poolSize(swell)];
 }
 
 /**
@@ -59,10 +71,11 @@ export interface SurfConditions {
   wind: WindKind;
   time: TimeOfDay;
   /**
-   * The Wave Pool's waves (its Waves row): 'training', its A-frame, or 'barrel', its tube wave. Missing means training,
-   * as in rooms and logbooks from before the Barrel mode; every other spot ignores it.
+   * The Wave Pool's waves (its Waves row): 'training', its A-frame, or 'barrel', its tube wave, or 'thrown', the Barrel
+   * with the thrown lip (experimental, solo only: `PoolWavesChoice`). Missing means training, as in rooms and logbooks
+   * from before the Barrel mode; every other spot ignores it.
    */
-  waves?: PoolWaves;
+  waves?: PoolWavesChoice;
 }
 
 export const DEFAULT_CONDITIONS: SurfConditions = { swell: 'practice', tide: 'mid', wind: 'calm', time: 'midday' };
@@ -128,7 +141,7 @@ export function swellChoice(spot: SpotName, swell: Exclude<SwellSize, 'practice'
  * The surf a swell size makes at a spot (the wave-sizes spec): the practice groundswell as measured, and a spot's own
  * swells as measured where its forecast can't follow them (SWELL_SURF: the Canyon), the others forecast.
  */
-export function surfForecastFor(spot: SpotName, swell: SwellSize, waves?: PoolWaves): SurfForecast {
+export function surfForecastFor(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice): SurfForecast {
   // The Wave Pool's faces are its sizes: every wave the same.
   if (spot === 'pool') return { typical: poolFace(swell, waves), sets: poolFace(swell, waves) };
   if (swell === 'practice') return { ...PRACTICE_SURF[spot] };
@@ -191,13 +204,15 @@ export function physicalSettingsFor(spot: SpotName, conditions: SurfConditions, 
   // The Wave Pool's machine: one regular wave of the size's height, square to the tank, in still air at a fixed level; onto
   // the Barrel floor at its own sizes when the choice says so.
   if (spot === 'pool') {
-    const barrel = conditions.waves === 'barrel';
+    const barrel = poolBarrelChoice(conditions.waves);
     // The Barrel's default floor, its straight reef (`?poolBarrel=aframe`'s A-frame takes its own heights: PhysicalMode).
     const height = barrel ? POOL_STRAIGHT_EDGE_HEIGHT[poolBarrelSize(conditions.swell)] : POOL_EDGE_HEIGHT[poolSize(conditions.swell)];
     return {
       ...DEFAULT_PHYSICAL_SETTINGS, spot, ...raisedWater(spot, water), source: 'buoy',
       significantHeight: regularSignificantHeight(height), peakPeriod: POOL.period,
       directionDegrees: 0, spread: 0, tide: 0, windSpeed: 0, ...(barrel ? { poolWaves: 'barrel' as const } : {}),
+      // The experimental Thrown lip choice: the Barrel's sea with the lip thrown live (`switchedConfigFor` sets what it needs).
+      ...(conditions.waves === 'thrown' ? { poolLip: 'thrown' as const } : {}),
     };
   }
   const swell = conditions.swell === 'practice' ? undefined : swellChoice(spot, conditions.swell);

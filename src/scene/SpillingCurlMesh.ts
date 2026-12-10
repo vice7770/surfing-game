@@ -13,6 +13,9 @@ import { rockBedProgramKey, withRockBed } from './water/rockBed';
 import { CLASSIC_FOAM, WATER_IOR, waterBodyFragment } from './waterOptics';
 import { waterFragmentPars, waterVertexPars } from './WaterSurface';
 import { RICH_LIP_GLOW, RICH_SHEET_BODY, RICH_SHEET_BODY_NORMAL, SWEPT_SHEET_BODY } from './barrel/SweptBarrelMesh';
+import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
+import { withCausticSun } from './CausticMap';
+import { CURL_SKY_GLOW, withGains } from './water/waterGlow';
 
 /**
  * Where a curl slice's cross-section is sampled along its lip, s from the sharpened crest (0) to its tip as far as it has
@@ -625,15 +628,21 @@ export class SpillingCurlMesh {
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${CURL_RAGGED_TIP}`)
         .replace('#include <color_fragment>', 'diffuseColor.a *= vCurlAlpha;')
         .replace('#include <emissivemap_fragment>', CURL_FOAM + (rich
-          ? waterBodyFragment(false, true, RICH_FAR_FOAM, RICH_SHEET_BODY + RICH_LIP_GLOW)
+          ? waterBodyFragment(false, true, RICH_FAR_FOAM, RICH_SHEET_BODY + RICH_LIP_GLOW + (lookSwitchState.waterGlow ? CURL_SKY_GLOW : ''))
             .replace('vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );', RICH_SHEET_BODY_NORMAL)
           : waterBodyFragment(false, true, CLASSIC_FOAM, SWEPT_SHEET_BODY)).replace(VIEW_COS, CURL_VIEW_COS).split('vWaterFoam').join('curlFoam') + CURL_STREAKS)
         .replace('#include <opaque_fragment>', CURL_SHADE)
         .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION : '#include <lights_fragment_maps>')
         // The sun's glitter about the curl's own normal, from the screen-space term alone (web-ocean plan, item 5).
         .replace('#include <lights_physical_pars_fragment>', rich ? richGlitterLights(true) : '#include <lights_physical_pars_fragment>');
+      // `?waterGlow=on` (round G1): the look's gains for the sky's glow through the curl.
+      Object.assign(shader.uniforms, lookTuneUniforms);
+      if (rich && lookSwitchState.waterGlow) shader.fragmentShader = withGains(shader.fragmentShader);
       // The face's bed under it, rock or sand, as the water it rides on draws it.
       if (this.rockCompiled) withRockBed(shader, { surface: 'waterHeightAt( position.xz )', xz: 'position.xz' });
+      // `?causticSun=on` (round G4): the bed under the curl lit with the direct sun's share of the caustics, after the
+      // rock's albedo, which its overload copies.
+      if (rich && lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
       // The horizon haze over the curl, as over the water it rides on (the haze-land follow-up).
       const haze = hazeLandRoute('curl', this.look);
       if (haze) {
@@ -641,11 +650,14 @@ export class SpillingCurlMesh {
         withHazeLand(shader, { route: haze, pixelToward: 'vWaterWorld - cameraPosition' });
       }
     };
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? glitterProgramKey() : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onHazeLandChange(() => {
+      if (this.look === 'rich') material.needsUpdate = true;
+    });
+    onLookSwitchChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     this.mesh = new Mesh(geometry, material);

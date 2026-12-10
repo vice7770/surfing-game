@@ -8,6 +8,7 @@ import { CrashCurve, createCrashSlice, type CrashSlice, type JetMotion } from '.
 import type { TroughWave, TubeFace } from './faceAnchor';
 import type { ProfileLibrary } from './ProfileLibrary';
 import { CarrierSupport, geometricPaceActive } from './carrierSupport';
+import type { ThrownLip } from '../thrownLip/ThrownLip';
 
 /**
  * A thrown point, jet or not, runs on its crest's pace from the throw until its slice has faded (the advisor, 2026-10-01
@@ -199,9 +200,19 @@ export class SweptCrash {
     return this.troughOf.wave;
   }
 
-  constructor(library: ProfileLibrary, slope: number, face?: TubeFace) {
+  /**
+   * T6's thrown lip (`?thrownLip=on`, docs/research/thrown-lip): the jet leaves as live rows from each station's drawn root
+   * instead of a held strip, so a throw holds no jet and pours nothing; the stations, flight and landings are its own,
+   * stepped after this step's slices. Absent: as always.
+   */
+  readonly thrown?: ThrownLip;
+
+  constructor(library: ProfileLibrary, slope: number, face?: TubeFace, thrown?: ThrownLip) {
+    this.thrown = thrown;
     this.track = face?.track === true;
     this.geometry = new CrashCurve(library, slope, face);
+    // T6's frame (his ruling, 2026-12-01): with the thrown lip, the drawn tube moves at its case's own pace after the throw.
+    if (thrown) this.geometry.caseFrame = true;
     this.anchoring = face !== undefined && face.anchor && (face.continuity || face.wallFlow) && library.options.geometry !== 'bounded-C';
     this.guard = face?.guard === true && library.options.geometry !== 'bounded-C';
     if (this.guard) this.counts.returned = 0;
@@ -336,6 +347,8 @@ export class SweptCrash {
         }
       }
     }
+    // T6: the thrown lip's stations, flight, landings and releases, on this step's slices.
+    this.thrown?.step(points, runs, this.slices, this.live, this.covered, solver, lip, sea.stillLevel, sea.period);
     // Past retirement, isolated or missing strips have no actual drawn air left. This flush is independent of the
     // water parcels' final landing, and repeated empty updates cannot release the same trapped amount twice.
     for (const strip of this.analyticVoids) if (!this.observedVoids.has(strip)) this.retireVoid(strip, lip);
@@ -372,7 +385,11 @@ export class SweptCrash {
     let throwing = false;
     if (this.throwing[k]) {
       // Paced already this step (`paceThrow`), jet or not; its water leaves the solver's crest it stood on.
-      if (drawn) {
+      if (drawn && this.thrown) {
+        // T6: the live rows carry this point's jet (`ThrownLip`); nothing is held or poured here.
+        p.jetStrip = -1;
+        throwing = true;
+      } else if (drawn) {
         thrown = this.throwJet(points, start, end, k, s, sea, heightAt, this.geometry.jetMotion(p, this.motion), this.throwCell[k], this.throwHeight[k], rays);
         throwing = true;
       } else {

@@ -4,6 +4,8 @@
 //   npm run survey:fps -- docs/research/fps/<date>-<machine>-2-settings.json --features --spot=Beach [--swell=Big] [--only=<setting>,…]
 //   npm run survey:fps -- <out>.json --features --spot="Wave Pool" --waves=Barrel --swell="1.5 m" --only="High (baseline)" [--url='http://localhost:4173/?poolTubeCase=pool']
 //   npm run report:fps                       (docs/research/fps-report.md from every run)
+//   With `?seaGuard=on` in --url (round G7, docs/research/sea-guard), each sample also records the guard's level, its
+//   steps and the sea's speed and frame rate once it settled (`seaGuard`).
 // Writes the samples, their statistics and the machine. The display caps the frame rate, so each frame's GPU
 // time is measured too (EXT_disjoint_timer_query_webgl2): the headroom under the cap. It is the game's context
 // alone; a second context (the surfer preview) is reported apart (see INSTRUMENT). (Chrome 153 on macOS
@@ -110,6 +112,9 @@ const FEATURES = [
   ['Display cap: 60', { frameLimit: 60 }],
   ['Display cap: screen', { frameLimit: 'screen' }],
   ['Display cap: 60 + standard sea', { frameLimit: 60, seaDetail: 'standard' }],
+  // The bed detail at 120 Hz (2026-12-09): the screen's cap with a quarter of the pixels, to test whether the sea's wait
+  // for the GPU grows with the drawing's per-pixel work.
+  ['Display cap: screen + Render scale 0.5', { frameLimit: 'screen', renderScale: 0.5 }],
 ];
 
 // Installed before the game's scripts: a seeded Math.random (the menu's backdrop spot and the sea's
@@ -314,6 +319,43 @@ function publicationStats(events) {
     nonIntegralPhysicsStepDeltas: nonIntegralStepDeltas };
 }
 
+/**
+ * Round G7's sea guard over one sample (`window.breaklineSeaGuard`): its steps in the sample, the level at the end, and,
+ * from the first step down after the sample's sea began (or that sea's start when it took none), the sea's speed and
+ * the rendered frame rate to the sample's end. Wall times are the page's clock, ms.
+ */
+function guardSummary(guard, snapshots, frames) {
+  const from = snapshots[0]?.wall;
+  const to = snapshots.at(-1)?.wall;
+  if (from === undefined || to === undefined) return guard;
+  const seaStart = guard.history.filter((event) => event.kind === 'sea' && event.wallMs <= from).at(-1)?.wallMs;
+  const firstDown = guard.history.find((event) => event.kind === 'down' && (seaStart === undefined || event.wallMs >= seaStart))?.wallMs;
+  const settledAt = Math.max(from, firstDown ?? seaStart ?? from);
+  const after = snapshots.filter((snapshot) => snapshot.wall >= settledAt);
+  const span = after.length > 1 ? (after.at(-1).wall - after[0].wall) / 1000 : 0;
+  // The frames carry intervals only: their times are counted from the sample's first snapshot.
+  let time = from;
+  let drawn = 0;
+  let drawnFrom;
+  for (const frame of frames) {
+    time += frame[0];
+    if (time < settledAt || frame[1] <= 0) continue;
+    drawnFrom ??= time;
+    drawn += 1;
+  }
+  const inSample = guard.history.filter((event) => event.wallMs >= from && event.wallMs <= to);
+  return {
+    ...guard, sampleFromMs: from, sampleToMs: to,
+    seaStartMs: seaStart, firstDownMs: firstDown, settledFromMs: settledAt,
+    secondsFromSeaToFirstDown: firstDown !== undefined && seaStart !== undefined ? Number(((firstDown - seaStart) / 1000).toFixed(2)) : undefined,
+    stepsDownInSample: inSample.filter((event) => event.kind === 'down').length,
+    stepsUpInSample: inSample.filter((event) => event.kind === 'up').length,
+    settledSeconds: Number(span.toFixed(2)),
+    settledSeaSpeed: span > 0 ? Number(((after.at(-1).sea - after[0].sea) / span).toFixed(3)) : undefined,
+    settledRenderedFps: drawnFrom !== undefined && time > drawnFrom ? Number(((drawn - 1) / ((time - drawnFrom) / 1000)).toFixed(1)) : undefined,
+  };
+}
+
 /** Absolute sea-time bins compare the same wave clocks despite different wall-time cadence. */
 function seaTimeBins(frames, snapshots, gpuRows) {
   const width = 5;
@@ -515,8 +557,11 @@ async function sample(seconds) {
         particleLevel: d?.mode?.particleLevel, renderSpacing: d?.water?.grid?.spacing,
         maxBatchSteps: d?.mode?.host?.maxBatchSteps,
         compute: d?.mode?.host?.snapshot.status.compute, screen: document.querySelector('#app')?.dataset.screen },
-      heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null };
+      heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null,
+      ...(window.breaklineSeaGuard ? { seaGuard: { row: rows['SEA GUARD'] ?? '', step: window.breaklineSeaGuard.step,
+        level: window.breaklineSeaGuard.level, history: window.breaklineSeaGuard.history.slice() } } : {}) };
   })()`);
+  if (extra.seaGuard) extra.seaGuard = guardSummary(extra.seaGuard, snapshots, frames);
   const stepStats = steps.length ? { solverMsP50: quantile(steps, 0.5), solverMsMax: Math.max(...steps) } : {};
   const gpuStats = {
     ...(gpu.length ? { gpuMsP50: Number(quantile(gpu, 0.5).toFixed(2)), gpuMsP95: Number(quantile(gpu, 0.95).toFixed(2)) } : {}),
@@ -537,7 +582,7 @@ async function measure(setting, screen, seconds, warmMs) {
     ordinaryConfigMatches: failures.length === 0, baselineComparable: failures.length === 0 && !GPU_DIAGNOSTIC,
     diagnosticGpuProfile: GPU_DIAGNOSTIC, comparisonFailures: failures } : {}) });
   save();
-  console.log(`${setting.padEnd(26)} ${screen.padEnd(20)} ${String(stats.renderedFps).padStart(6)} rendered fps (${stats.fps} callbacks/s)  callback p95 ${stats.frameMsP95} ms  gpu ${stats.gpuMsP50 ?? '-'}/${stats.gpuMsP95 ?? '-'} ms${stats.gpuOtherMsP50 !== undefined ? ` (preview ${stats.gpuOtherMsP50})` : ''}  main ${stats.mainThreadMsP50} ms  draws ${stats.drawCalls}  ${stats.canvas}  ${stats.solverMsP50 !== undefined ? `solver ${stats.solverMsP50}–${stats.solverMsMax} ms` : ''}  fresh publications ${stats.freshSnapshotsPerSecond ?? '-'}/s  physics steps ${stats.physicsStepsPerWallSecond ?? '-'}/s  simulation ${stats.simulationSecondsPerWallSecond ?? '-'}×`);
+  console.log(`${setting.padEnd(26)} ${screen.padEnd(20)} ${String(stats.renderedFps).padStart(6)} rendered fps (${stats.fps} callbacks/s)  callback p95 ${stats.frameMsP95} ms  gpu ${stats.gpuMsP50 ?? '-'}/${stats.gpuMsP95 ?? '-'} ms${stats.gpuOtherMsP50 !== undefined ? ` (preview ${stats.gpuOtherMsP50})` : ''}  main ${stats.mainThreadMsP50} ms  draws ${stats.drawCalls}  ${stats.canvas}  ${stats.solverMsP50 !== undefined ? `solver ${stats.solverMsP50}–${stats.solverMsMax} ms` : ''}  fresh publications ${stats.freshSnapshotsPerSecond ?? '-'}/s  physics steps ${stats.physicsStepsPerWallSecond ?? '-'}/s  simulation ${stats.simulationSecondsPerWallSecond ?? '-'}×${stats.seaGuard ? `  guard step ${stats.seaGuard.step} (${stats.seaGuard.row}) down ${stats.seaGuard.stepsDownInSample} up ${stats.seaGuard.stepsUpInSample}, settled ${stats.seaGuard.settledSeaSpeed ?? '-'}× at ${stats.seaGuard.settledRenderedFps ?? '-'} fps` : ''}`);
   if (failures.length) throw new Error(`Ordinary baseline mismatch: ${failures.join('; ')}`);
 }
 

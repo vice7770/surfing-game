@@ -1,0 +1,130 @@
+
+=== MEDIUM ===
+
+--- today (seeds 1,2,3; 132 s, 132 s, 132 s of sea; rider default) ---
+face at onset, by the curl: local 18.4 (13.4–20.7, max 27.8; n 1887)°, chord2 17.6 (12.3–20.0, max 25.5; n 1887)°, H 1.23 m
+face at onset, every arm onset: local 18.2 (13.2–20.6, max 27.8; n 2255)°, chord2 17.5 (11.9–19.9, max 25.5; n 2255)°
+inherited onsets by the curl: 1202 of 1887 = 64 %; their chord2 16.7°, local 17.8°; fresh ones chord2 18.2°, local 18.8°; inherited age p50 1.28 s
+hold 0.5–2 s, 2–6 m either side: chord2 15.6 (11.3–19.1, max 30.2; n 130430)°; ahead 16.0°, behind 15.3°; broken 15.7° (95 %), unbroken 13.7°; p25–p75 13.3–17.6°
+  τ 0.5 s: 16.9°  τ 1 s: 16.2°  τ 1.5 s: 15.3°  τ 2 s: 14.7°
+crest water at onset: c 4.85 m/s (n 1883); depth-mean u/c 0.36 (0.23–0.40); surface u/c 0.37 (0.24–0.42)
+stability: NaN none; Froude caps 0 (in water 0); switched cells per step 1638.7 (the arm 308.5)
+white line (drawn, the arm, x −122 to −57): per wave, longest 65.0 (26.6–65.0, max 65.0; n 39) m over 39 waves; per frame p50 59.0 m, p90 65.0 m
+white line (solver, the arm, x −122 to −57): per wave, longest 65.0 (29.2–65.0, max 65.0; n 38) m over 38 waves; per frame p50 59.0 m, p90 65.0 m
+white line (drawnWide, the arm and the bowl, x −122 to −24): per wave, longest 85.0 (26.6–94.0, max 98.0; n 39) m over 39 waves; per frame p50 63.0 m, p90 89.0 m
+white line (solverWide, the arm and the bowl, x −122 to −24): per wave, longest 86.5 (29.2–92.6, max 98.0; n 38) m over 38 waves; per frame p50 63.0 m, p90 90.0 m
+take-off breaks (x −114 to −110, the most in one column, summed over seeds): 41
+the floor (breaking > 0.3 off the bars, still depth ≥ 4 m, z < −60): 0 cell-steps, 0 steps, longest 0 m | 0 cell-steps, 0 steps, longest 0 m | 0 cell-steps, 0 steps, longest 0 m
+peel at the take-off: readout (+x arm) 32.5 (30.0–33.8, max 38.0; n 10)°; from the curl's speed along the crest (first 25 m) α 35.3 (22.7–47.6, max 58.7; n 25)°, curl 6.3 m/s, asks c / sin α 8.3 (6.0–13.3, max 18.1; n 25) m/s
+held speed on θ 15.6° (hold chord2 p50), c 4.85, u 1.03 m/s: k 0.17: ψ_max 50.9°, V_a 4.69 m/s, ground 6.74 m/s (24.3 km/h); k 0.22: ψ_max 35.2°, V_a 2.70 m/s, ground 5.55 m/s (20.0 km/h)
+bot ψ 50°, tall: ends held 3 s 16, lost board 9, balance 3, ? 1; 29 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 10 of 29; that time p50 1.13 s; on the face p50 2.47 s; fell 12; ground speed at 1/2/3 s p50 6.62/6.97/6.57 m/s; ψ held p50 48.0° (39.9–58.1)
+bot ψ 60°, tall: ends balance 10, lost board 16, held 3 s 3; 29 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 29; that time p50 0.43 s; on the face p50 0.88 s; fell 26; ground speed at 1/2/3 s p50 5.80/3.69/1.59 m/s; ψ held p50 56.3° (-51.2–72.4)
+bot ψ 50°, Compress held: ends held 3 s 16, lost board 3, balance 9, ? 1; 29 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 9 of 29; that time p50 0.78 s; on the face p50 1.93 s; fell 12; ground speed at 1/2/3 s p50 6.90/7.22/7.29 m/s; ψ held p50 47.8° (43.2–55.2)
+bot ψ 60°, Compress held: ends lost board 12, held 3 s 6, balance 11; 29 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 29; that time p50 0.48 s; on the face p50 0.67 s; fell 23; ground speed at 1/2/3 s p50 5.00/4.45/1.50 m/s; ψ held p50 53.5° (-53.4–72.5)
+
+--- vb (seeds 1,2,3; 132 s, 132 s, 132 s of sea; rider default) ---
+face at onset, by the curl: local 20.8 (17.5–23.0, max 28.5; n 2281)°, chord2 20.0 (16.2–21.9, max 26.5; n 2281)°, H 1.31 m
+face at onset, every arm onset: local 20.7 (17.4–22.9, max 28.5; n 2712)°, chord2 20.0 (16.1–21.9, max 26.5; n 2712)°
+inherited onsets by the curl: 949 of 2281 = 42 %; their chord2 19.8°, local 20.6°; fresh ones chord2 20.2°, local 20.8°; inherited age p50 0.77 s
+hold 0.5–2 s, 2–6 m either side: chord2 19.9 (15.7–21.9, max 29.7; n 156828)°; ahead 19.8°, behind 20.0°; broken 20.0° (93 %), unbroken 15.4°; p25–p75 18.0–21.0°
+  τ 0.5 s: 20.1°  τ 1 s: 20.1°  τ 1.5 s: 19.8°  τ 2 s: 19.5°
+crest water at onset: c 4.82 m/s (n 2270); depth-mean u/c 0.38 (0.31–0.42); surface u/c 0.40 (0.31–0.43)
+stability: NaN none; Froude caps 0 (in water 0); switched cells per step 1659.1 (the arm 317.6)
+white line (drawn, the arm, x −122 to −57): per wave, longest 32.0 (3.6–65.0, max 65.0; n 44) m over 44 waves; per frame p50 23.0 m, p90 61.0 m
+white line (solver, the arm, x −122 to −57): per wave, longest 45.0 (5.0–65.0, max 65.0; n 41) m over 41 waves; per frame p50 28.0 m, p90 65.0 m
+white line (drawnWide, the arm and the bowl, x −122 to −24): per wave, longest 41.0 (8.0–97.8, max 98.0; n 43) m over 43 waves; per frame p50 29.0 m, p90 81.0 m
+white line (solverWide, the arm and the bowl, x −122 to −24): per wave, longest 56.0 (10.2–98.0, max 98.0; n 39) m over 39 waves; per frame p50 36.0 m, p90 89.0 m
+take-off breaks (x −114 to −110, the most in one column, summed over seeds): 59
+the floor (breaking > 0.3 off the bars, still depth ≥ 4 m, z < −60): 0 cell-steps, 0 steps, longest 0 m | 0 cell-steps, 0 steps, longest 0 m | 0 cell-steps, 0 steps, longest 0 m
+peel at the take-off: readout (+x arm) 33.6 (27.1–63.1, max 90.0; n 35)°; from the curl's speed along the crest (first 25 m) α 42.3 (21.3–53.3, max 58.9; n 25)°, curl 5.6 m/s, asks c / sin α 7.8 (5.7–13.2, max 22.0; n 25) m/s
+held speed on θ 19.9° (hold chord2 p50), c 4.82, u 1.12 m/s: k 0.17: ψ_max 60.0°, V_a 6.40 m/s, ground 8.01 m/s (28.8 km/h); k 0.22: ψ_max 49.7°, V_a 4.36 m/s, ground 6.49 m/s (23.4 km/h)
+bot ψ 50°, tall: ends held 3 s 11, balance 14, lost board 9, ? 1; 35 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 5 of 35; that time p50 0.90 s; on the face p50 1.07 s; fell 23; ground speed at 1/2/3 s p50 6.56/6.37/6.00 m/s; ψ held p50 47.9° (32.5–62.2)
+bot ψ 60°, tall: ends balance 7, lost board 25, held 3 s 3; 35 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 35; that time p50 0.28 s; on the face p50 0.67 s; fell 32; ground speed at 1/2/3 s p50 5.38/3.48/1.44 m/s; ψ held p50 55.6° (-33.8–71.9)
+bot ψ 50°, Compress held: ends held 3 s 13, balance 8, lost board 13, ? 1; 35 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 4 of 35; that time p50 0.68 s; on the face p50 0.73 s; fell 21; ground speed at 1/2/3 s p50 6.63/6.64/6.72 m/s; ψ held p50 47.4° (34.0–56.2)
+bot ψ 60°, Compress held: ends balance 10, lost board 23, held 3 s 2; 35 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 35; that time p50 0.50 s; on the face p50 0.53 s; fell 33; ground speed at 1/2/3 s p50 5.01/4.63/1.85 m/s; ψ held p50 54.4° (-47.1–78.7)
+
+--- kennedy (seeds 1,2,3; 132 s, 132 s, 132 s of sea; rider default) ---
+face at onset, by the curl: local 25.2 (20.0–28.0, max 31.4; n 2405)°, chord2 23.8 (17.2–26.6, max 28.8; n 2405)°, H 1.32 m
+face at onset, every arm onset: local 24.9 (17.8–27.9, max 31.4; n 2751)°, chord2 23.5 (15.6–26.5, max 28.8; n 2751)°
+inherited onsets by the curl: 996 of 2405 = 41 %; their chord2 22.2°, local 24.5°; fresh ones chord2 24.3°, local 25.3°; inherited age p50 1.53 s
+hold 0.5–2 s, 2–6 m either side: chord2 19.5 (14.3–24.3, max 28.7; n 166627)°; ahead 20.3°, behind 18.9°; broken 19.5° (96 %), unbroken 20.0°; p25–p75 17.0–22.3°
+  τ 0.5 s: 22.1°  τ 1 s: 20.8°  τ 1.5 s: 18.9°  τ 2 s: 17.7°
+crest water at onset: c 4.73 m/s (n 2394); depth-mean u/c 0.43 (0.37–0.48); surface u/c 0.45 (0.38–0.50)
+stability: NaN none; Froude caps 0 (in water 0); switched cells per step 1674.1 (the arm 323.6)
+white line (drawn, the arm, x −122 to −57): per wave, longest 64.0 (49.5–65.0, max 65.0; n 32) m over 32 waves; per frame p50 49.0 m, p90 65.0 m
+white line (solver, the arm, x −122 to −57): per wave, longest 65.0 (39.2–65.0, max 65.0; n 33) m over 33 waves; per frame p50 50.0 m, p90 65.0 m
+white line (drawnWide, the arm and the bowl, x −122 to −24): per wave, longest 64.0 (50.1–98.0, max 98.0; n 32) m over 32 waves; per frame p50 58.0 m, p90 96.0 m
+white line (solverWide, the arm and the bowl, x −122 to −24): per wave, longest 89.0 (39.2–98.0, max 98.0; n 33) m over 33 waves; per frame p50 62.0 m, p90 98.0 m
+take-off breaks (x −114 to −110, the most in one column, summed over seeds): 41
+the floor (breaking > 0.3 off the bars, still depth ≥ 4 m, z < −60): 0 cell-steps, 0 steps, longest 0 m | 0 cell-steps, 0 steps, longest 0 m | 0 cell-steps, 0 steps, longest 0 m
+peel at the take-off: readout (+x arm) 40.5 (33.7–90.0, max 90.0; n 16)°; from the curl's speed along the crest (first 25 m) α 38.6 (19.6–54.3, max 77.7; n 27)°, curl 5.9 m/s, asks c / sin α 7.6 (5.3–16.6, max 38.8; n 27) m/s
+held speed on θ 19.5° (hold chord2 p50), c 4.73, u 1.20 m/s: k 0.17: ψ_max 59.4°, V_a 5.98 m/s, ground 7.62 m/s (27.4 km/h); k 0.22: ψ_max 48.8°, V_a 4.04 m/s, ground 6.22 m/s (22.4 km/h)
+bot ψ 50°, tall: ends balance 16, lost board 16, held 3 s 2; 34 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 34; that time p50 0.63 s; on the face p50 0.72 s; fell 32; ground speed at 1/2/3 s p50 5.38/4.35/4.20 m/s; ψ held p50 47.4° (35.4–59.8)
+bot ψ 60°, tall: ends lost board 31, held 3 s 1, balance 2; 34 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 34; that time p50 0.45 s; on the face p50 0.48 s; fell 33; ground speed at 1/2/3 s p50 4.77/1.95/2.32 m/s; ψ held p50 51.2° (-136.8–74.6)
+bot ψ 50°, Compress held: ends balance 4, lost board 27, held 3 s 3; 34 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 34; that time p50 0.57 s; on the face p50 0.58 s; fell 31; ground speed at 1/2/3 s p50 5.63/5.75/5.12 m/s; ψ held p50 46.9° (29.0–67.6)
+bot ψ 60°, Compress held: ends lost board 31, balance 3; 34 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 34; that time p50 0.45 s; on the face p50 0.47 s; fell 34; ground speed at 1/2/3 s p50 4.81/–/– m/s; ψ held p50 65.2° (35.2–81.7)
+
+=== BIG ===
+
+--- today (seeds 1,2,3; 168 s, 168 s, 168 s of sea; rider default) ---
+face at onset, by the curl: local 19.4 (15.9–23.5, max 29.6; n 1966)°, chord2 19.1 (15.5–23.1, max 27.1; n 1966)°, H 2.18 m
+face at onset, every arm onset: local 19.3 (15.5–23.4, max 29.6; n 2342)°, chord2 19.0 (15.1–23.1, max 27.1; n 2342)°
+inherited onsets by the curl: 1431 of 1966 = 73 %; their chord2 18.9°, local 19.2°; fresh ones chord2 19.6°, local 19.8°; inherited age p50 0.70 s
+hold 0.5–2 s, 2–6 m either side: chord2 17.0 (13.2–21.3, max 31.7; n 135180)°; ahead 17.7°, behind 16.3°; broken 17.0° (97 %), unbroken 17.6°; p25–p75 15.0–19.2°
+  τ 0.5 s: 18.7°  τ 1 s: 17.9°  τ 1.5 s: 16.4°  τ 2 s: 15.5°
+crest water at onset: c 6.35 m/s (n 1950); depth-mean u/c 0.41 (0.36–0.46); surface u/c 0.43 (0.38–0.48)
+stability: NaN none; Froude caps 15 (in water 0); switched cells per step 3434.9 (the arm 639.9)
+white line (drawn, the arm, x −122 to −57): per wave, longest 65.0 (53.4–65.0, max 65.0; n 45) m over 45 waves; per frame p50 63.0 m, p90 65.0 m
+white line (solver, the arm, x −122 to −57): per wave, longest 65.0 (62.0–65.0, max 65.0; n 42) m over 42 waves; per frame p50 63.0 m, p90 65.0 m
+white line (drawnWide, the arm and the bowl, x −122 to −24): per wave, longest 92.0 (62.0–98.0, max 98.0; n 45) m over 45 waves; per frame p50 66.5 m, p90 98.0 m
+white line (solverWide, the arm and the bowl, x −122 to −24): per wave, longest 91.0 (57.5–98.0, max 98.0; n 46) m over 46 waves; per frame p50 64.0 m, p90 98.0 m
+take-off breaks (x −114 to −110, the most in one column, summed over seeds): 42
+the floor (breaking > 0.3 off the bars, still depth ≥ 4 m, z < −60): 94272 cell-steps, 1157 steps, longest 47 m | 121076 cell-steps, 2110 steps, longest 42 m | 132310 cell-steps, 1818 steps, longest 53 m
+peel at the take-off: readout (+x arm) 32.8 (28.5–44.8, max 59.3; n 73)°; from the curl's speed along the crest (first 25 m) α 28.3 (17.6–39.3, max 47.1; n 38)°, curl 11.9 m/s, asks c / sin α 13.7 (9.6–21.1, max 29.0; n 38) m/s
+held speed on θ 17.0° (hold chord2 p50), c 6.35, u 1.79 m/s: k 0.17: ψ_max 54.4°, V_a 6.38 m/s, ground 9.00 m/s (32.4 km/h); k 0.22: ψ_max 41.2°, V_a 3.99 m/s, ground 7.50 m/s (27.0 km/h)
+bot ψ 50°, tall: ends lost board 34, balance 4, held 3 s 3, ? 1; 42 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 3 of 42; that time p50 0.72 s; on the face p50 0.72 s; fell 38; ground speed at 1/2/3 s p50 7.46/7.96/8.12 m/s; ψ held p50 46.7° (38.7–55.5)
+bot ψ 60°, tall: ends lost board 39, balance 1, held 3 s 1, ? 1; 42 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 42; that time p50 0.53 s; on the face p50 0.55 s; fell 40; ground speed at 1/2/3 s p50 6.19/6.27/5.03 m/s; ψ held p50 55.0° (39.0–67.8)
+bot ψ 50°, Compress held: ends lost board 18, balance 18, held 3 s 5, ? 1; 42 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 2 of 42; that time p50 0.67 s; on the face p50 0.67 s; fell 36; ground speed at 1/2/3 s p50 7.26/7.95/8.35 m/s; ψ held p50 46.8° (36.1–64.2)
+bot ψ 60°, Compress held: ends lost board 38, balance 2, held 3 s 1, ? 1; 42 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 1 of 42; that time p50 0.53 s; on the face p50 0.53 s; fell 40; ground speed at 1/2/3 s p50 6.42/7.08/8.21 m/s; ψ held p50 51.8° (32.7–65.1)
+
+--- vb (seeds 1,2,3; 168 s, 168 s, 168 s of sea; rider default) ---
+face at onset, by the curl: local 21.0 (18.3–24.1, max 29.6; n 2372)°, chord2 20.6 (17.7–23.4, max 28.1; n 2372)°, H 2.17 m
+face at onset, every arm onset: local 21.0 (18.2–24.0, max 29.6; n 2867)°, chord2 20.6 (17.6–23.3, max 28.1; n 2867)°
+inherited onsets by the curl: 1308 of 2372 = 55 %; their chord2 20.5°, local 20.9°; fresh ones chord2 20.8°, local 21.1°; inherited age p50 0.55 s
+hold 0.5–2 s, 2–6 m either side: chord2 20.4 (18.0–23.4, max 32.2; n 165030)°; ahead 20.5°, behind 20.4°; broken 20.5° (96 %), unbroken 16.4°; p25–p75 19.2–21.9°
+  τ 0.5 s: 20.8°  τ 1 s: 20.7°  τ 1.5 s: 20.2°  τ 2 s: 19.8°
+crest water at onset: c 6.14 m/s (n 2367); depth-mean u/c 0.43 (0.35–0.49); surface u/c 0.44 (0.36–0.51)
+stability: NaN none; Froude caps 1 (in water 0); switched cells per step 3410.6 (the arm 638.3)
+white line (drawn, the arm, x −122 to −57): per wave, longest 65.0 (33.5–65.0, max 65.0; n 46) m over 46 waves; per frame p50 55.0 m, p90 65.0 m
+white line (solver, the arm, x −122 to −57): per wave, longest 65.0 (50.0–65.0, max 65.0; n 46) m over 46 waves; per frame p50 58.0 m, p90 65.0 m
+white line (drawnWide, the arm and the bowl, x −122 to −24): per wave, longest 97.0 (38.8–98.0, max 98.0; n 45) m over 45 waves; per frame p50 65.0 m, p90 98.0 m
+white line (solverWide, the arm and the bowl, x −122 to −24): per wave, longest 94.0 (53.0–98.0, max 98.0; n 43) m over 43 waves; per frame p50 68.0 m, p90 98.0 m
+take-off breaks (x −114 to −110, the most in one column, summed over seeds): 62
+the floor (breaking > 0.3 off the bars, still depth ≥ 4 m, z < −60): 64712 cell-steps, 877 steps, longest 42 m | 100364 cell-steps, 1681 steps, longest 29 m | 89946 cell-steps, 1387 steps, longest 48 m
+peel at the take-off: readout (+x arm) 33.6 (28.4–49.6, max 90.0; n 119)°; from the curl's speed along the crest (first 25 m) α 28.2 (18.3–40.7, max 53.0; n 30)°, curl 10.5 m/s, asks c / sin α 12.4 (9.6–19.9, max 27.3; n 30) m/s
+held speed on θ 20.4° (hold chord2 p50), c 6.14, u 1.78 m/s: k 0.17: ψ_max 60.9°, V_a 7.83 m/s, ground 9.95 m/s (35.8 km/h); k 0.22: ψ_max 50.9°, V_a 5.38 m/s, ground 8.17 m/s (29.4 km/h)
+bot ψ 50°, tall: ends lost board 32, held 3 s 4, balance 8; 44 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 44; that time p50 0.69 s; on the face p50 0.71 s; fell 40; ground speed at 1/2/3 s p50 7.08/6.80/6.50 m/s; ψ held p50 47.2° (38.0–55.8)
+bot ψ 60°, tall: ends lost board 40, balance 4; 44 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 44; that time p50 0.53 s; on the face p50 0.53 s; fell 44; ground speed at 1/2/3 s p50 6.19/8.25/– m/s; ψ held p50 57.7° (35.4–65.3)
+bot ψ 50°, Compress held: ends lost board 27, held 3 s 4, balance 13; 44 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 44; that time p50 0.65 s; on the face p50 0.65 s; fell 40; ground speed at 1/2/3 s p50 7.45/7.13/6.44 m/s; ψ held p50 46.2° (37.9–51.4)
+bot ψ 60°, Compress held: ends lost board 40, balance 4; 44 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 44; that time p50 0.52 s; on the face p50 0.53 s; fell 44; ground speed at 1/2/3 s p50 –/–/– m/s; ψ held p50 38.3° (29.6–83.5)
+
+--- kennedy (seeds 1,2,3; 168 s, 168 s, 168 s of sea; rider default) ---
+face at onset, by the curl: local 26.4 (23.7–28.9, max 33.4; n 2254)°, chord2 25.7 (22.8–28.1, max 32.4; n 2254)°, H 2.13 m
+face at onset, every arm onset: local 26.3 (22.5–28.7, max 33.4; n 2713)°, chord2 25.6 (21.6–28.0, max 32.4; n 2713)°
+inherited onsets by the curl: 1137 of 2254 = 50 %; their chord2 25.3°, local 26.1°; fresh ones chord2 26.0°, local 26.6°; inherited age p50 0.53 s
+hold 0.5–2 s, 2–6 m either side: chord2 22.0 (17.3–26.2, max 32.9; n 155700)°; ahead 22.6°, behind 21.5°; broken 22.0° (96 %), unbroken 23.4°; p25–p75 19.3–24.5°
+  τ 0.5 s: 24.8°  τ 1 s: 22.9°  τ 1.5 s: 20.7°  τ 2 s: 19.6°
+crest water at onset: c 5.89 m/s (n 2236); depth-mean u/c 0.48 (0.41–0.53); surface u/c 0.49 (0.42–0.55)
+stability: NaN none; Froude caps 3 (in water 0); switched cells per step 3482.0 (the arm 666.3)
+white line (drawn, the arm, x −122 to −57): per wave, longest 65.0 (59.6–65.0, max 65.0; n 42) m over 42 waves; per frame p50 65.0 m, p90 65.0 m
+white line (solver, the arm, x −122 to −57): per wave, longest 65.0 (60.5–65.0, max 65.0; n 42) m over 42 waves; per frame p50 65.0 m, p90 65.0 m
+white line (drawnWide, the arm and the bowl, x −122 to −24): per wave, longest 98.0 (78.4–98.0, max 98.0; n 42) m over 42 waves; per frame p50 88.0 m, p90 98.0 m
+white line (solverWide, the arm and the bowl, x −122 to −24): per wave, longest 98.0 (76.6–98.0, max 98.0; n 42) m over 42 waves; per frame p50 90.0 m, p90 98.0 m
+take-off breaks (x −114 to −110, the most in one column, summed over seeds): 50
+the floor (breaking > 0.3 off the bars, still depth ≥ 4 m, z < −60): 17858 cell-steps, 637 steps, longest 19 m | 54376 cell-steps, 923 steps, longest 28 m | 14541 cell-steps, 520 steps, longest 21 m
+peel at the take-off: readout (+x arm) 40.0 (28.5–52.0, max 80.0; n 104)°; from the curl's speed along the crest (first 25 m) α 30.3 (16.1–37.5, max 44.8; n 30)°, curl 11.1 m/s, asks c / sin α 13.0 (9.4–21.0, max 31.2; n 30) m/s
+held speed on θ 22.0° (hold chord2 p50), c 5.89, u 1.94 m/s: k 0.17: ψ_max 63.1°, V_a 7.77 m/s, ground 9.75 m/s (35.1 km/h); k 0.22: ψ_max 54.1°, V_a 5.46 m/s, ground 8.03 m/s (28.9 km/h)
+bot ψ 50°, tall: ends lost board 36, balance 2, ? 1; 39 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 39; that time p50 0.63 s; on the face p50 0.65 s; fell 38; ground speed at 1/2/3 s p50 2.82/–/– m/s; ψ held p50 36.5° (27.8–50.8)
+bot ψ 60°, tall: ends lost board 37, balance 1, ? 1; 39 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 39; that time p50 0.45 s; on the face p50 0.45 s; fell 38; ground speed at 1/2/3 s p50 2.18/–/– m/s; ψ held p50 52.8° (19.6–69.3)
+bot ψ 50°, Compress held: ends lost board 37, balance 1, ? 1; 39 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 39; that time p50 0.58 s; on the face p50 0.60 s; fell 38; ground speed at 1/2/3 s p50 1.62/–/– m/s; ψ held p50 37.8° (28.5–56.4)
+bot ψ 60°, Compress held: ends lost board 37, balance 2; 39 lines; pass (≥ 2 s on the face ≥ 0.3 H at ≥ 6 m/s) 0 of 39; that time p50 0.47 s; on the face p50 0.47 s; fell 39; ground speed at 1/2/3 s p50 1.53/–/– m/s; ψ held p50 42.5° (31.0–57.8)

@@ -1,0 +1,17 @@
+# The Thrown lip choice's byte check (2026-12-02): bytes-probe.ts bundled from base 1a29a6c7's src and from this branch (d0ab5a3d), run from the repository root to 40 s; the new choice not chosen.
+base: canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+base: canyon: every second's hash, hashed: 95ca223f8a7388cb; thrown lip absent
+base: pool medium training (no switches): spun up to 20.00 s, e027c58b8895e905
+base: pool: every second's hash, hashed: 05b08eae0bf4139d; thrown lip absent
+base: pool big barrel (no switches): spun up to 20.00 s, b02f0d3805cc1124
+base: pool: every second's hash, hashed: 30e04710469bc76d; thrown lip absent
+base: pool small barrel (no switches): spun up to 20.00 s, c905801037322f2f
+base: pool: every second's hash, hashed: 70d77f001cc3bc26; thrown lip absent
+new: canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+new: canyon: every second's hash, hashed: 95ca223f8a7388cb; thrown lip absent
+new: pool medium training (no switches): spun up to 20.00 s, e027c58b8895e905
+new: pool: every second's hash, hashed: 05b08eae0bf4139d; thrown lip absent
+new: pool big barrel (no switches): spun up to 20.00 s, b02f0d3805cc1124
+new: pool: every second's hash, hashed: 30e04710469bc76d; thrown lip absent
+new: pool small barrel (no switches): spun up to 20.00 s, c905801037322f2f
+new: pool: every second's hash, hashed: 70d77f001cc3bc26; thrown lip absent

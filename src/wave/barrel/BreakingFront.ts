@@ -299,6 +299,15 @@ export interface FrontPoint {
   tauRate?: number;
   anchorTau?: number;
   /**
+   * T6's frame (`?thrownLip=on`; his ruling of 2026-12-01: after the throw the drawn tube moves at the case's own pace,
+   * `CrashCurve.caseFrame`): at its first anchored step from its throw, its clock (s), its kept shift (m), and where the
+   * paced point stood (m). Absent without the switch.
+   */
+  frameTau?: number;
+  frameShift?: number;
+  frameX?: number;
+  frameZ?: number;
+  /**
    * Ruling 4's C1 formation clock (`OnsetTiming.distance.c1`): the rate its clock's next step advances by, × real time
    * (`advanceClocks`; none yet: real time), and where its crest stands within its cell, m along +z from `z`
    * (`FrontOptions.subCrest`).

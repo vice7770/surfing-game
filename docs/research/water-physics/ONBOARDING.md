@@ -80,8 +80,133 @@ Every open branch and PR, what is left on each, the owner's merge order and deci
 - **Waiting for the owner's merge:** #82 (this branch), #94, the Padang Padang stack (#91 → #92 → #95 → #103 → #104), and the movement work (#100 → #106).
 - **Still being built:** #105 (complete, two test files to run unloaded), #102 (PR 5, measurements owed), #107 (PR 7, waits for the owner's look), and the front-split link (ruled 2026-10-03, not built).
 - **One advisor branch:** on 2026-09-30/10-01 a second advisor session on the other machine wrote the colour fix on `main-sshdns`; it was merged into this branch and into main (#101). Before continuing, merge any other advisor branch's commits, so the consult log stays one record.
+- **2026-11-30, the Rapier study** (branch `claude/rapier-tube-study-3e804c`, commit `ec6e3377`, not merged): [rapier-tube-layer.md](../wave-strategy-alternatives/rapier-tube-layer.md), with six sourced notes beside it. Findings:
+  - Rapier has no water.
+  - Particles cannot make the tube from our crest without a push.
+  - Anything the rider feels stays on the CPU.
+
+  The owner then asked for a thrown lip instead (first thread below). His page: https://claude.ai/artifact/ERhuqDt43kk44mnQgRQYWz.
 
 ## Threads to pick up
+
+- **The thrown lip on the live pool sea** (the owner's direction, 2026-11-30; reopened 2026-12-01, branch `claude/thrown-lip`).
+  - **What he asked for:** "a dynamic alternative to tube placemenent of the Basilisk approach ... When the wave reachs its curl stage, the particle or other library is added to the existing wave and with a func calculates its trajectory to simulate a wave tube", drawn as water.
+  - **Site:** the wave pool only ("is more stable"). No Canyon, and no other beach. On 2026-12-02 his plan added the Canyon's
+    reef section as a later step (see "His plan for the wave track" below).
+  - **What it is:** prototype D ([D-report.md](notes/round7-wave-methods/D-report.md), 2026-10-01) run on the live sea. That is route D4 and test T6 of the [2026-11-12 ranking](../wave-strategy-alternatives/README.md).
+  - **Design to test.** The launch values are sourced, not tuned.
+    - **When:** at each crest station's onset, where `breakerForm` says jet.
+    - **Launch:** points leave the crest at a measured speed: the cases' 0.93–1.08 C median, peak 1.08–1.23 C (the library jet speed, below); Erinin et al. 2023 give 1.1–1.3 C. Thickness and jet water also come from the cases: the tip is about 0.045 H, and the jet holds 0.12–0.19 H².
+    - **Flight:** under g = 9.81.
+    - **Ledger:** the points' water and momentum leave the sea through `PlungingLip`'s ledger.
+    - **Drawing:** a clear-water sheet mesh runs through the points, in rows by launch time and stations along the crest. It turns white only at touchdown (ruling 36).
+    - **Rider:** collides with that same sheet on the CPU, in float64, in the same step. The lip's strike keeps today's inelastic exchange (`src/physics/AttachedRider.ts:3272-3330`).
+  - **Risks:**
+    1. **The face.** The pool's sea holds 13–18°. The cases are 24–31° at 1–1.6 s before the throw and 64–90° at it (ruling 17). A lip over a gentle face makes a low, flat cavity. D reached only 65°, and its steepening was tuned.
+    2. **The fall.** The cases' tips fall at 0.58–0.71 g, so a ballistic lip at 9.81 may land early. Name the missing force (the feed from the root, or pressure) and add it as a real force with its reaction. Never weaken gravity (do-not-retry: D4's fitted 0.65 g).
+       **Answered 2026-12-01** ([thrown-lip-consult.md](thrown-lip-consult.md) §1): no force is missing from the flight. The 0.58–0.71 g is a fit to the tip landmark, not to water. Water still in the crest's root is held by the crest's pressure gradient. So model the hold by when each row is released, and let flying points feel g only.
+    3. **The staircase.** D showed steps between columns on an oblique crest. Launch from stations along the crest line, not from grid columns.
+    4. **Rule 2.** Our crest water moves at only 0.3–0.55 C ("The solver's crest gives no roof", consult-log 2026-11-03), so the launch speed is a measured rule. The owner decides whether that counts as physics, as the swept barrel's Basilisk shapes do.
+  - **The deciding test (T6, updated).** Run it headless first, in one process slot: the pool's live sea plus the thrown lip, against the pool's level-13/14 cases.
+    - **Bars:**
+      - lip path within 0.1 s and 0.3 m;
+      - face ≥ 60° for 0.5 s;
+      - tube area within ±0.05 H², width ÷ length within ±0.1, tilt within ±5°;
+      - jet water between 0.10 and 0.22 H²;
+      - neighbouring stations within 0.05 m (provisional);
+      - momentum ledger exact;
+      - cost measured on the M4 Pro, with 2 ms as the target.
+    - **Staircase run:** if the pool can take an oblique feed (the 11-12 plan's T3 used two directions 15° apart), add one.
+    - **After it passes:** a URL switch, off by default, with the default byte-identical. Then the owner's ride; no wave round ships without it.
+  - **His calls, answered on 2026-12-01 (about 19:55 UTC), through the coordinator's questions:**
+    - **When:** now. He asked "can we start on the previous wave work we discussed" and chose "Thrown lip (the tube)" over the waves' speed. The wave track is open again, beside the surfer track.
+    - **The launch rule:** "Yes, measured (Recommended)". The question was whether the lip may leave the crest at the speed measured in real breaking waves (about the crest's own speed) although our sea's crest water moves at a third to a half of that. The option's terms:
+      - the speed comes from the Basilisk cases and published measurements (about 1.0–1.2 C);
+      - the lip's water and momentum are taken out of the sea, so nothing is created;
+      - gravity stays 9.81;
+      - any other force is a named real force with its reaction, like the swept barrel's Basilisk shapes.
+  - **His two further calls, 2026-12-01 (about 20:30 UTC), on the consult's §8:**
+    - **The hybrid:** "Yes, the hybrid (Recommended)". Our sea's breaking onset holds the face at about 23° (§2 of the consult), so for the last 1.6 s before the throw the case gives the face and the root, as the swept barrel does. From the root on, the lip is live: rows are released by the measured table, fly at g, take their water and momentum from the sea, land, and strike the rider.
+    - **The release table:** "Yes, the cases' rows (Recommended)". Each row leaves at the time, place, speed and rise the case measured, Froude-scaled, including late rows at 1.2–1.6 C on the weak beds.
+  - **T6 run 2 (2026-12-01, `3a746351`) failed on the frame,** and the builder stopped. The drawn crest ran at 7.29 m/s against the case's 5.39.
+    The advisor's addendum ("T6's frame", `e3a331c0`) found two causes that feed each other:
+    - the swept barrel's face anchor catching up after the throw (about 0.8 m behind the sea at the throw);
+    - the thrown lip's own early landings pushing the sea's face.
+
+    With the lip off, the sea's crest runs at the case's pace (5.54 against 5.47 m/s). The coordinator reran that probe and got the
+    same numbers.
+  - **His call, 2026-12-01 (about 22:40 UTC):** "Yes, Basilisk's pace (Recommended)". After the throw the drawn tube moves at the
+    case's own pace, and the rows keep their measured speeds. The tube's face then stays where it was at the throw (typically about
+    0.8 m behind the sea's face) instead of catching up. A new join bar limits how much that gap changes. This applies under
+    `?thrownLip=on` only.
+  - **Runs 3 and 4 and the controls (2026-12-01, `a4fd3a56`, `af109e94`):** the case's pace holds (the drawn crest is 1.02× the case's),
+    but the join fails. The sea's face runs ahead of the case's face, even with no rows (seam 0.52 m), and the rows push it further
+    (seam 0.74 m, sea crossing 6.0 m/s). Every row lands behind the sea's 0.3 H crossing, on its face. The advisor's join addendum
+    ("T6's join", `853524c7`) found no design within rules 2 and 11, and its cause is §2's gentle bore. Two lessons:
+    - **The right join bar is the floor lift** (the seam), not the gap change. With `tubeForm=early` the seam blend draws and collides
+      the tube's floor at the sea's height wherever the sea stands above it.
+    - **The case's jet lands at the foot of its own face,** 0.75–1.05 m ahead of its 0.3 H crossing at h0 4.5 m.
+  - **STOPPED, his call (2026-12-02, about 00:10 UTC):** "Stop it, keep the parts (Recommended)". Today's swept barrel stays.
+    - **Kept on this branch (until his word to merge it, below):**
+      - the release table and its tool (`docs/research/thrown-lip/`), with the 0.356 s hold, and the finding that the weak beds
+        form no sheet before first contact;
+      - the probe's join, seam and landing-split readers, to read today's barrel's floor lift first;
+      - `ThrownLip.ts` and the frame code (`CrashCurve.caseFrame`): the frame alone turns a 0.06 m seam into 0.52 m. They run only
+        in the Thrown lip choice (below) and under `?thrownLip=on` with `?poolSize=ref`.
+    - **A possible later round, his call:** port the exact ledger and the thrust placement (`ThrownLip.take` and `thrust`) into
+      `PlungingLip.drawFromCrest`, where the momentum the rings cannot give is only counted today. Behind a switch.
+    - **Do not retry** the thrown lip on this sea without a sea that makes its own steep face (§2: the Kennedy onset holds it at
+      about 23°). The hybrid's join cannot close, whichever frame the rows fly in.
+  - **The pool's Thrown lip choice, for main (2026-12-02, his word, about 00:20 UTC):** "from the wave stand point, is it possible
+    for you to work overnight and merge that work into a main. Add that wave as a option in the pools option for waves". Built
+    from [BRIEF-option.md](../thrown-lip/BRIEF-option.md) (code `d0ab5a3d`; the report is the thrown-lip README's "The Thrown lip
+    choice").
+    - **What it is:** the Wave Pool's Waves row reads Training, Barrel, Thrown lip (`'thrown'`, experimental, solo only). It is the
+      Barrel at its two sizes, with `THROWN_LIP_CHOICE` set through the config: the lip, the `big` case and `tubeForm=early`'s
+      parts. The lip is drawn and struck as one sheet, and turns white only where its rows land. Rows land on the drawn surface,
+      so no landing adds energy.
+    - **Its limits, as T6 measured:** the tube is small at both sizes (a rider does not fit), and the seam, about 0.6 m, stays at
+      the wave's foot. The join is not fixed.
+    - **Rule 1's seatbelts, checked by the coordinator:**
+      - `tsc` clean, app and server;
+      - the whole suite, 406 files in five parts, all passed on the final source;
+      - the byte probe identical to main `1a29a6c7` for the Canyon, the default pool and the Barrel at both sizes;
+      - the ledger exact at every launch, landing and strike.
+
+      Online rooms neither offer it nor run it.
+    - **The merge is his word.** The coordinator merges this branch into main after these checks; the pickup on
+      `claude/ride-everything` records it.
+    - **Merged** (2026-12-02, about 03:05 UTC): main `69d84f85`, a fast-forward.
+  - **His first look, from films (2026-12-02):**
+    - **How the films were made:** the dev recorder's watch mode (`src/dev/rideRecorder.ts`), with a local patch that is not
+      committed. The stock recorder cannot take the Waves choice, and its watch camera waits for `PlungingLip` parcels, which the
+      thrown sheet does not throw. The patch aims at the sheet's points and raises the camera.
+    - **No ride film:** main's surfer falls within 0.6–1.4 s from the pool's face and trough starts, so the recorder saves no ride.
+    - **His words** (about 12:40 UTC): "the speed and consistency looks good. But the wave is really rough, can we work on the way
+      it looks".
+  - **His plan for the wave track (2026-12-02, about 12:45 UTC):** "my idea was to work on a stable wave in wave pool, then in the
+    canyon beach add a tube in the reef section. SO the wave will be spitting then it will star a tube function based ont he
+    conditions of the beach". Earlier in the same exchange: "support also inconsistent tubing ... Not right now but maybe a func
+    that supports that".
+    1. **Now:** a stable, good-looking tube in the Wave Pool (the Thrown lip choice).
+       - **The look consult** (`docs/research/thrown-lip/look/README.md`): the rows pleat, the cut stands the root up as a box,
+         and old joins make long flat panels.
+       - **Look round 1** (`claude/lip-smooth`, on his "Yes, start it"): A + B + C behind `?thrownSheet=smooth`, off by
+         default. Built and checked, and rule 1 is complete. Folds 11.1 → 2.5 % (the 2 % bar is missed: the drawn tube's slices
+         swing), row turn-backs 0.9 %, slivers 0.7 %. The ledger stays exact. The rider gets fewer, bigger strikes for the
+         same total. A large dark navy wedge stays on the smooth sheet, and its cause is not found.
+       - **Merged on his word** ("Yes, merge it", about 20:43 UTC): main `62510505`, a fast-forward from `69d84f85`. The
+         switch stays off by default.
+       - **The dark wedge round** (`claude/lip-wedge`, on his "Yes, find the cause" and "continue with all the work dont wait
+         for my feedback", 2026-12-03): the wedge was the sheet drawn nearly opaque in deep-water navy (`richLipBody`), with
+         no light through it from these views; not round 1's. The fix, `?lipShade=slab` (off by default), draws the sheet as a
+         slab of the pool's water, so the wave behind shows through. Only drawing changes. Rule 1 is complete. The lip may now
+         read too faint (no refraction, no torn edge). Not merged: the merge is his word.
+    2. **Later, his call when:** the Canyon's reef section. The wave spills, then a tube function driven by the beach's conditions
+       (swell, tide, wind) makes the tube, so the tubes differ from wave to wave.
+    - **Read before planning step 2:** the Canyon's reef bowl is the one place where our sea plunges by itself (20–30 m of crest;
+      the Rapier study), which is what the "Do not retry" line above asks for. Two records of that bowl from 2026-10-23 conflict;
+      settle them first.
 
 - **Medium's fast throw fronts** (the front-split runs on #105's base): 11 of 44 fronts throw at 20 m/s or more. In 6 of them the joins peel at only 4–17 m/s while the throws go 28–134 m/s, and most aren't jumped. The hypothesis: between the join (the solver's fresh onset, deeper) and the throw (the Navier–Stokes vertical depth, shallower), the crests refract toward the contours and reach the throw depth together. Check each fast front's throw times against its joins and η before ruling. If confirmed, a throw follows its join by the library's own lag, in time.
 - **The fresh test:** rise ≥ 0.65 in the crest's segment never fired for 80 % of ordinary joins on Small. Don't use it as a gate anywhere without first checking what it measures.

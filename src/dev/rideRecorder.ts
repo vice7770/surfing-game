@@ -15,17 +15,18 @@
  * On the Wave Pool (`&spot=pool`) the paddled catch is hardly ever ridden, so `&start=trough` (in the trough ahead of a
  * breaking wave, for the flow from its bottom turn) or `&start=face` (on the face, for the trim) puts the standing rider
  * in place instead, as the pool flow probe does (`poolStart.ts`; the CPU tier). `&size=small|medium|big` picks the
- * pool's size as the Surf screen does, `&arm=left` its left arm (the right is the game's take-off), `&pump=1` has the
+ * pool's size as the Surf screen does, `&waves=training|barrel|thrown` its Waves choice, `&arm=left` its left arm (the right is the game's take-off), `&pump=1` has the
  * flow's trim pump, `&trimOnly=1` keeps it in the trim, `&flowFrom=trim` starts the flow in a phase, and
  * `&view=front|behind|side` the camera.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { DEFAULT_PHYSICAL_SETTINGS, type PhysicalMode, type PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
+import { physicalSettingsFor, type PoolWavesChoice, type SwellSize } from '../game/SurfConditions';
 import type { RiderPlacement } from '../physics/RideSession';
 import { SEA_COMPONENTS, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { LIP_STRIDE } from '../wave/SurfZoneRunner';
+import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
 import { Autopilot, autopilotView, type FlowPhase, type FlowRecord, type TurnRecord } from './Autopilot';
 import { advance, breathe } from './devStepping';
 import { PoolStart, type PoolStartKind } from './poolStart';
@@ -66,6 +67,8 @@ const START: PoolStartKind | undefined = params.get('start') === 'trough' || par
 const ARM = params.get('arm') === 'left' ? -1 : 1;
 /** `size=small|medium|big`: the Wave Pool's size, as the Surf screen picks it (the practice swell, its Medium, by default). */
 const SIZE = ['small', 'medium', 'big'].includes(params.get('size') ?? '') ? (params.get('size') as SwellSize) : undefined;
+/** `waves=training|barrel|thrown`: the pool's Waves choice, as the Surf screen picks it (with `size`). */
+const WAVES = ['training', 'barrel', 'thrown'].includes(params.get('waves') ?? '') ? (params.get('waves') as PoolWavesChoice) : undefined;
 /**
  * `pump=1`: the flow's trim pumps about the face's band, else it holds the band. `trimOnly=1`: once trimming it stays in the
  * trim (no bottom turn or cutback from it). `flowFrom=`: the phase the flow starts in.
@@ -93,7 +96,11 @@ const NEED_TURN = params.has('turn') ? Number(params.get('turn')) : undefined;
 const TURN_LIMIT = Number(params.get('turnLimit')) || undefined;
 /** `bitrate=B`: the film's bits a second (8 Mbit/s by default). */
 const BITRATE = Number(params.get('bitrate') ?? 8_000_000);
-/** `watch=S`: film S s of lips flying near the take-off, from beside them, instead of a ride (`waves.mp4`). */
+/**
+ * `watch=S`: film S s of lips flying near the take-off, from beside them, instead of a ride (`waves.mp4`), with a still
+ * every 3 s (`still-S.jpg`). On the pool's Thrown lip (`&waves=thrown`) it watches the thrown sheet. `side`, `shoreward`
+ * and `lift` place the camera: for example `side=12&shoreward=8&lift=4` (raised) or `side=0&shoreward=14&lift=2` (front).
+ */
 const WATCH = Number(params.get('watch') ?? 0);
 /** The watching camera looks along the crest into the tube it follows, from this far along it and this far inshore, m. */
 const WATCH_SIDE = Number(params.get('side') ?? 7);
@@ -101,6 +108,8 @@ const WATCH_SHOREWARD = Number(params.get('shoreward') ?? 1.5);
 /** It follows the newest throws within `reach` m of the take-off (25 by default), and the strips within this far along the crest of them, m. */
 const WATCH_REACH = Number(params.get('reach') ?? 25);
 const WATCH_SECTION = 6;
+/** `lift=M`: the watching camera's height over the lip, m (0: level with the lip, or just above the water). */
+const WATCH_LIFT = Number(params.get('lift') ?? 0);
 /** The swell to film, overriding the source's (`hs`, `tp` and `dir` in m, s and degrees; `spread` on the Wave Lab's 0–1 slider). */
 const SWELL_OVERRIDES = Object.fromEntries(([['hs', 'significantHeight'], ['tp', 'peakPeriod'], ['dir', 'directionDegrees'], ['spread', 'spread']] as const)
   .filter(([key]) => params.has(key)).map(([key, field]) => [field, Number(params.get(key))]));
@@ -168,7 +177,7 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
   const source = (params.get('source') ?? 'practice') as PhysicalSettings['source'];
   const compute = COMPUTE === 'cpu' ? 'cpu' : 'auto';
   const settings: PhysicalSettings = SIZE && spot === 'pool'
-    ? { ...physicalSettingsFor('pool', { swell: SIZE, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute }), ...SWELL_OVERRIDES }
+    ? { ...physicalSettingsFor('pool', { swell: SIZE, tide: 'mid', wind: 'calm', time: 'midday', ...(WAVES ? { waves: WAVES } : {}) }, { stage: 2, compute }), ...SWELL_OVERRIDES }
     : { ...DEFAULT_PHYSICAL_SETTINGS, spot, source, compute, ...SWELL_OVERRIDES };
   await log(`starting ${spot} (${settings.source}${SIZE && spot === 'pool' ? `, ${SIZE}` : ''})`);
   await hooks.start(settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined);
@@ -371,6 +380,28 @@ async function filmBreaks(hooks: RecordingHooks, context: CanvasRenderingContext
       lip.z += snapshot.lip[o + 2];
       count += 1;
     }
+    // The Thrown lip's sheet throws no parcels: aim at its points near the take-off instead.
+    const sheet = snapshot.thrownPoints;
+    const sheetCount = snapshot.thrownPointCount ?? 0;
+    if (count === 0 && sheet && sheetCount > 0) {
+      let sumX = 0;
+      let near = 0;
+      for (let k = 0; k < sheetCount; k += 1) {
+        if (Math.abs(sheet[k * THROWN_SHEET_STRIDE] - hooks.mode.focus.x) < WATCH_REACH) { sumX += sheet[k * THROWN_SHEET_STRIDE]; near += 1; }
+      }
+      if (near > 0) {
+        const centre = sumX / near;
+        for (let k = 0; k < sheetCount; k += 1) {
+          const o = k * THROWN_SHEET_STRIDE;
+          if (Math.abs(sheet[o] - centre) > WATCH_SECTION) continue;
+          lip.x += sheet[o];
+          lip.y += sheet[o + 1];
+          lip.z += sheet[o + 2];
+          count += 1;
+        }
+        newestX = centre;
+      }
+    }
     if (count > 0) {
       lip.divideScalar(count);
       if (sinceLip > 1) aim.copy(lip);
@@ -385,12 +416,18 @@ async function filmBreaks(hooks: RecordingHooks, context: CanvasRenderingContext
     if (sinceLip > 1) continue;
     const x = aim.x + side * WATCH_SIDE;
     const z = aim.z + WATCH_SHOREWARD;
-    camera.position.set(x, Math.max(host.heightAt(x, z) + 0.4, aim.y), z);
+    camera.position.set(x, Math.max(host.heightAt(x, z) + 0.4, aim.y + WATCH_LIFT), z);
     camera.lookAt(aim);
     hooks.render(STEPS_PER_FRAME * STEP, camera);
     context.drawImage(hooks.canvas, 0, 0, WIDTH, HEIGHT);
     drawOverlay(context, spot, source, `THE LIP THROWS · ${(simulated / 60).toFixed(1)} MIN IN`, 0, `WATCHING THE BREAK · ${tier(hooks)}`);
     await clip.add(context.canvas);
+    // A still every 3 s of film, and the camera's place in the log, so the picture can be checked while the page is hidden.
+    if (filmed === 0 || Math.floor((filmed + STEPS_PER_FRAME * STEP) / 3) > Math.floor(filmed / 3)) {
+      const name = `still-${Math.round(filmed)}.jpg`;
+      void log(`${name}: aim ${aim.x.toFixed(1)} ${aim.y.toFixed(1)} ${aim.z.toFixed(1)}, camera ${x.toFixed(1)} ${camera.position.y.toFixed(1)} ${z.toFixed(1)}, sheet ${sheetCount} points, focus ${hooks.mode.focus.x.toFixed(1)} ${hooks.mode.focus.z.toFixed(1)}`);
+      context.canvas.toBlob((blob) => { if (blob) void post(`/upload?name=${name}`, blob); }, 'image/jpeg', 0.85);
+    }
     filmed += STEPS_PER_FRAME * STEP;
   }
   if (filmed === 0) {

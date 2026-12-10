@@ -4471,7 +4471,7 @@ export class AttachedRider {
       const partVelocity = cross(this.angularVelocity, this.scratch.subVectors(current, this.position), this.scratch2).add(this.velocity);
       const approach = partVelocity.sub(parcel.velocity).dot(normal);
       if (approach >= 0) continue;
-      const effective = Math.min(parcelMass * LIP_CONTACT.fraction, this.mass * 0.5);
+      const effective = Math.min(parcel.struckMass ?? parcelMass * LIP_CONTACT.fraction, this.mass * 0.5);
       const strike = Math.min(-approach / (1 / this.mass + 1 / effective), this.mass * LIP_CONTACT.maxDeltaSpeed);
       const impulse = normal.multiplyScalar(strike);
       const before = this.scratch.copy(this.velocity);

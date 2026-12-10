@@ -1,0 +1,329 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { SEA_GUARD, SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardLadder, seaGuardSwitch, type SeaGuardLevel } from './seaGuard';
+
+/**
+ * A stand-in for the game's frame loop: frames at the screen's rate (60 under the guard's cap), and a sea whose clock
+ * advances in whole 1/60 s steps at a speed that may depend on the level drawn, as the worker publishes it.
+ */
+class Rig {
+  wall = 1000;
+  sim = 50;
+  sea = 1;
+  /** The sea's clock as the main thread saw it last. */
+  shown?: number;
+  readonly changes: { t: number; to: number; level: SeaGuardLevel }[] = [];
+
+  constructor(readonly guard: SeaGuard, readonly screenHz = 120) {}
+
+  get seaTime(): number {
+    return Math.floor(this.sim * 60 + 1e-6) / 60;
+  }
+
+  /** Run `seconds` of frames, the sea at `speed(level, t)` of real time. */
+  run(seconds: number, speed: (level: SeaGuardLevel, t: number) => number, lateSnapshots = false): void {
+    const end = this.wall + seconds * 1000;
+    let frame = 0;
+    while (this.wall < end) {
+      const hz = this.guard.level.cap60 ? Math.min(60, this.screenHz) : this.screenHz;
+      const dt = 1000 / hz;
+      this.wall += dt;
+      this.sim += (speed(this.guard.level, this.wall / 1000) * dt) / 1000;
+      frame += 1;
+      // A late snapshot, now and then: the frame still shows the sea of the frame before.
+      const late = lateSnapshots && frame % 7 === 0 && this.shown !== undefined;
+      const seaTime = late ? this.shown! : this.seaTime;
+      this.shown = seaTime;
+      if (this.guard.frame({ wallMs: this.wall, seaTime, sea: this.sea })) {
+        this.changes.push({ t: this.wall / 1000, to: this.guard.step, level: { ...this.guard.level } });
+      }
+    }
+  }
+
+  /** Frames that do not step the sea (a pause, a loading card): no samples, the sea's clock held. */
+  idle(seconds: number): void {
+    const end = this.wall + seconds * 1000;
+    while (this.wall < end) {
+      this.wall += 1000 / this.screenHz;
+      this.guard.frame(undefined);
+    }
+  }
+}
+
+/** The sea of G6's 120 Hz case: 0.36 of real time at the screen's cap and full pixels, real time once capped or scaled. */
+const g6Case = (level: SeaGuardLevel) => (level.cap60 || level.scale < 1 ? 1 : 0.36);
+
+describe('the switch', () => {
+  it('is on only for ?seaGuard=on', () => {
+    expect(seaGuardSwitch('?seaGuard=on')).toBe(true);
+    expect(seaGuardSwitch('?canyonWaves=true&seaGuard=ON')).toBe(true);
+    for (const search of ['', '?seaGuard', '?seaGuard=1', '?seaGuard=off', '?seaguard=on', '?seaGuard=true']) expect(seaGuardSwitch(search), search).toBe(false);
+  });
+
+  it('off, the frame cap and the pixel ratio are the player\'s, unchanged', () => {
+    for (const interval of [0, 1000 / 60, 1000 / 30]) expect(guardedFrameInterval(interval, undefined)).toBe(interval);
+    for (const ratio of [0.75, 1, 1.75, 2.1875, 1.75 * 1.25]) expect(guardedPixelRatio(ratio, undefined)).toBe(ratio);
+    // At the player's own level, on, the same numbers too.
+    const guard = new SeaGuard(true);
+    expect(guardedFrameInterval(0, guard)).toBe(0);
+    expect(guardedPixelRatio(2.1875, guard)).toBe(2.1875);
+  });
+
+  it('is drawing only: nothing in the simulation, the rider or a room\'s config reads it', () => {
+    // The guard's module imports only the dev switch reader, and the sea's config has no field for it.
+    const source = readFileSync('src/game/seaGuard.ts', 'utf8');
+    expect([...source.matchAll(/^import .* from '(.*)';$/gm)].map((match) => match[1])).toEqual(['../devTools']);
+    for (const file of ['src/wave/SurfZoneSimulation.ts', 'src/wave/SurfZoneRunner.ts', 'src/game/PhysicalMode.ts', 'src/game/SurfZoneWorkerCore.ts', 'src/game/surfZoneWorker.ts', 'src/physics/RideSession.ts']) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/seaGuard/i);
+    }
+  });
+});
+
+describe('the ladder', () => {
+  it('drops a screen cap to 60 first, then the render scale by 0.85x, to a floor of half the player\'s', () => {
+    const ladder = seaGuardLadder(true);
+    expect(ladder[0]).toEqual({ cap60: false, scale: 1 });
+    expect(ladder[1]).toEqual({ cap60: true, scale: 1 });
+    expect(ladder.slice(2).map((level) => level.cap60)).toEqual(ladder.slice(2).map(() => true));
+    const scales = ladder.slice(2).map((level) => level.scale);
+    expect(scales[0]).toBeCloseTo(0.85, 12);
+    expect(scales[1]).toBeCloseTo(0.7225, 12);
+    expect(scales[2]).toBeCloseTo(0.614125, 12);
+    expect(scales[3]).toBeCloseTo(0.52200625, 12);
+    expect(scales.at(-1)).toBe(0.5);
+    expect(scales).toHaveLength(5);
+    for (const scale of scales) expect(scale).toBeGreaterThanOrEqual(SEA_GUARD.scaleFloor);
+  });
+
+  it('has no cap step for a player who caps at 60 or 30 already', () => {
+    const ladder = seaGuardLadder(false);
+    expect(ladder[0]).toEqual({ cap60: false, scale: 1 });
+    expect(ladder[1].scale).toBeCloseTo(0.85, 12);
+    expect(ladder.every((level) => !level.cap60)).toBe(true);
+    expect(ladder).toHaveLength(6);
+  });
+});
+
+describe('falling behind', () => {
+  it('takes no step while the sea keeps real time, at 120 or 60 fps, with late snapshots now and then', () => {
+    for (const hz of [120, 60]) {
+      const rig = new Rig(new SeaGuard(hz === 120), hz);
+      rig.run(120, () => 1, true);
+      expect(rig.changes, `${hz} Hz`).toEqual([]);
+      expect(rig.guard.speed).toBeGreaterThan(0.98);
+    }
+  });
+
+  it('takes no step for a sea at 0.975 of real time, nor a 1.5 s dip to 0.95', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(30, () => 0.975);
+    rig.run(1.5, () => 0.95);
+    rig.run(30, () => 1);
+    expect(rig.changes).toEqual([]);
+  });
+
+  it('takes no step for one full stall of the sea\'s clock: the window starts after it as soon as its start leaves', () => {
+    for (const stall of [0.25, 0.5, 1.5]) {
+      const rig = new Rig(new SeaGuard(true));
+      rig.run(10, () => 1);
+      rig.run(stall, () => 0);
+      rig.run(5, () => 1);
+      expect(rig.changes, `${stall} s`).toEqual([]);
+    }
+  });
+
+  it('does step for half a second at half speed: the 2 s window holds it under 0.97 for over 2 s (a known edge)', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(10, () => 1);
+    rig.run(0.5, () => 0.5);
+    rig.run(5, () => 1);
+    expect(rig.changes.map((change) => change.to)).toEqual([1]);
+  });
+
+  it('in G6\'s 120 Hz case drops the cap to 60 once, about 6 s into a ride, and stays while the sea keeps up', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(16, g6Case);
+    expect(rig.changes).toHaveLength(1);
+    expect(rig.changes[0].level).toEqual({ cap60: true, scale: 1 });
+    // 3 s of a new sea ignored, 1 s to fill the window, 2 s behind.
+    const after = rig.changes[0].t - 1 - 1 / 120;
+    expect(after).toBeGreaterThan(5.9);
+    expect(after).toBeLessThan(6.2);
+  });
+
+  it('steps down in order, one step at a time and at least 2 s apart, and stops at the floor', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(60, () => 0.5);
+    expect(rig.changes.map((change) => change.to)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(rig.changes[0].level).toEqual({ cap60: true, scale: 1 });
+    expect(rig.changes.at(-1)!.level).toEqual({ cap60: true, scale: 0.5 });
+    for (let i = 1; i < rig.changes.length; i += 1) expect(rig.changes[i].t - rig.changes[i - 1].t).toBeGreaterThanOrEqual(SEA_GUARD.stepGapS);
+    expect(rig.guard.level.scale).toBe(0.5);
+  });
+
+  it('passes over the cap on frames already at 60 fps (a 60 Hz screen with the screen\'s cap)', () => {
+    const rig = new Rig(new SeaGuard(true), 60);
+    rig.run(16, (level) => (level.scale < 1 ? 1 : 0.6));
+    expect(rig.changes).toHaveLength(1);
+    expect(rig.changes[0].level.scale).toBeCloseTo(0.85, 12);
+  });
+});
+
+describe('recovery', () => {
+  it('steps back up after 10 s at real time, and a failed step up holds its level for 60 s', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(100, g6Case);
+    const [down, up, back, again] = rig.changes;
+    expect(down.to).toBe(1);
+    // 10 s of real time after the step down, then one step back to the player's own.
+    expect(up.to).toBe(0);
+    expect(up.t - down.t).toBeGreaterThanOrEqual(SEA_GUARD.goodForS);
+    expect(up.t - down.t).toBeLessThan(SEA_GUARD.goodForS + 0.2);
+    // The player's own falls behind again within 5 s: back down, and held.
+    expect(back.to).toBe(1);
+    expect(back.t - up.t).toBeLessThanOrEqual(SEA_GUARD.failedUpS);
+    // A trial: half a second of data, half a second behind, and straight back.
+    expect(back.t - up.t).toBeLessThan(SEA_GUARD.trialWindowS + SEA_GUARD.trialBehindForS + 0.1);
+    expect(rig.guard.history.some((event) => event.kind === 'hold')).toBe(true);
+    // Nothing more for the 60 s hold.
+    expect(again === undefined || again.t - back.t >= SEA_GUARD.holdS).toBe(true);
+    expect(rig.changes.filter((change) => change.t > back.t && change.t < back.t + SEA_GUARD.holdS)).toEqual([]);
+    expect(rig.guard.held(rig.wall)).toBe(true);
+  });
+
+  it('after the hold, tries again (at most one step up and back down in any 60 s once settled)', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(300, g6Case);
+    const settled = rig.changes[0].t;
+    for (let from = settled; from < rig.wall / 1000 - 60; from += 1) {
+      const ups = rig.changes.filter((change) => change.t >= from && change.t < from + 60 && change.to < 1);
+      expect(ups.length, `from ${from}`).toBeLessThanOrEqual(1);
+    }
+    expect(rig.changes.filter((change) => change.to === 0).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('keeps G6\'s 120 Hz case at 0.98 of real time or more over 60 s once settled, its one failed trial included', () => {
+    const rig = new Rig(new SeaGuard(true));
+    while (rig.changes.length === 0) rig.run(0.1, g6Case);
+    const settled = { wall: rig.wall, sim: rig.sim };
+    rig.run(60, g6Case);
+    expect(rig.changes.filter((change) => change.to === 0)).toHaveLength(1);
+    const speed = (rig.sim - settled.sim) / ((rig.wall - settled.wall) / 1000);
+    expect(speed).toBeGreaterThanOrEqual(0.98);
+    expect(speed).toBeLessThan(0.995);
+  });
+
+  it('climbs back to the player\'s own one step at a time once the sea keeps up at every level', () => {
+    const rig = new Rig(new SeaGuard(true));
+    let slow = true;
+    rig.run(30, () => (slow ? 0.5 : 1));
+    const lowest = rig.guard.step;
+    expect(lowest).toBeGreaterThanOrEqual(3);
+    slow = false;
+    rig.run(12 * lowest, () => 1);
+    const ups = rig.changes.filter((change) => change.t > 30 + 1);
+    expect(ups.map((change) => change.to)).toEqual(Array.from({ length: lowest }, (_, i) => lowest - 1 - i));
+    for (let i = 1; i < ups.length; i += 1) expect(ups[i].t - ups[i - 1].t).toBeGreaterThanOrEqual(SEA_GUARD.goodForS);
+    expect(rig.guard.level).toEqual({ cap60: false, scale: 1 });
+  });
+
+  it('never steps above the player\'s settings', () => {
+    const rig = new Rig(new SeaGuard(false), 60);
+    rig.run(200, () => 1);
+    expect(rig.guard.step).toBe(0);
+    expect(rig.changes).toEqual([]);
+  });
+});
+
+describe('what it ignores', () => {
+  it('the first 3 s of a new sea, even far behind', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(5.9, () => 0.2);
+    expect(rig.changes).toEqual([]);
+    rig.run(0.4, () => 0.2);
+    expect(rig.changes).toHaveLength(1);
+    // A new sea starts the count again.
+    rig.sea = 2;
+    rig.sim += 200;
+    rig.run(5.9, () => 0.2);
+    expect(rig.changes).toHaveLength(1);
+  });
+
+  it('a gap soon after a new sea keeps the new sea\'s 3 s: the first step about 6.0 s after the sea, not 4.4 s', () => {
+    const rig = new Rig(new SeaGuard(true));
+    const seaAt = rig.wall + 1000 / 120;
+    rig.run(0.4, () => 0.37);
+    // A frame gap over 250 ms, 0.4 s into the sea (the loading card or the first frames, as in every bench ride).
+    rig.wall += 300;
+    rig.run(10, () => 0.37);
+    expect(rig.changes.length).toBeGreaterThan(0);
+    const after = rig.changes[0].t - seaAt / 1000;
+    expect(after).toBeGreaterThan(5.9);
+    expect(after).toBeLessThan(6.2);
+    expect(rig.guard.history.map((event) => event.kind).slice(0, 3)).toEqual(['sea', 'gap', 'down']);
+  });
+
+  it('a pause and a loading card, where the sea\'s clock holds', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(10, () => 1);
+    for (let i = 0; i < 5; i += 1) {
+      rig.idle(4);
+      rig.run(1.5, () => 1);
+    }
+    expect(rig.changes).toEqual([]);
+  });
+
+  it('a frame gap over 250 ms (a hidden tab, a stall) while the sea\'s clock catches up', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(10, () => 1);
+    for (let i = 0; i < 5; i += 1) {
+      // 0.3–2 s with no frame, and the sea's clock held through it; then frames again, the clock catching up.
+      rig.wall += 300 + i * 400;
+      rig.run(0.2, () => 1.5);
+      rig.run(3, () => 1);
+    }
+    expect(rig.changes).toEqual([]);
+  });
+
+  it('a sea-time jump or a step back, as a new sea', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(10, () => 1);
+    rig.sim += 30;
+    rig.run(2.9, () => 0.3);
+    rig.sim -= 5;
+    rig.run(2.9, () => 0.3);
+    expect(rig.changes).toEqual([]);
+  });
+});
+
+describe('settings and online', () => {
+  it('new player settings start again from their own level', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(20, () => 0.5);
+    expect(rig.guard.step).toBeGreaterThan(0);
+    expect(rig.guard.setPlayer(false, rig.wall)).toBe(true);
+    expect(rig.guard.level).toEqual({ cap60: false, scale: 1 });
+    expect(rig.guard.setPlayer(false, rig.wall)).toBe(false);
+  });
+
+  it('reset (online) returns to the player\'s own level, and the next sea is watched afresh', () => {
+    const rig = new Rig(new SeaGuard(true));
+    rig.run(10, () => 0.5);
+    expect(rig.guard.step).toBeGreaterThan(0);
+    expect(rig.guard.reset(rig.wall)).toBe(true);
+    expect(rig.guard.level).toEqual({ cap60: false, scale: 1 });
+    // Online frames feed no samples; nothing changes however slow.
+    rig.idle(30);
+    expect(rig.guard.step).toBe(0);
+  });
+
+  it('shows one telemetry line: the cap, the scale, the sea\'s speed', () => {
+    const rig = new Rig(new SeaGuard(true));
+    expect(rig.guard.describe('screen')).toBe('screen fps · scale 1.00');
+    rig.run(15, g6Case);
+    expect(rig.guard.describe('screen')).toMatch(/^60 fps · scale 1\.00 · sea (0\.99|1\.00|1\.01)×$/);
+    const plain = new Rig(new SeaGuard(false), 60);
+    plain.run(9, () => 0.5);
+    expect(plain.guard.describe(60)).toMatch(/^60 fps · scale 0\.85 · sea /);
+  });
+});

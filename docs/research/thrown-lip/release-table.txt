@@ -1,0 +1,67 @@
+
+## big (pool_straight_big L13): h0 4.5 m, open 0.982 s, C 8.1 m/s, rows 35, jet water released 0.681 m^2/m; table ends at 0.931 s (overhang there 0.681 m^2/m)
+   tau_s   x_m    y_m   u m/s  u/C   w m/s  water m^2/m  root top/bottom m  u other way   lands at s  lands x m  (rel. crest at throw)
+   0.356  +3.07  1.77   7.35 0.91 +0.35   0.1510     2.05/1.37       7.35      1.134    +8.79
+   0.373  +3.00  1.71   7.22 0.89 +1.54   0.0147     2.06/1.37       6.40      0.948    +7.16
+   0.389  +3.10  1.70   7.16 0.88 +1.60   0.0151     2.06/1.34       6.30      0.948    +7.10
+   0.406  +3.20  1.70   7.16 0.88 +1.60   0.0151     2.06/1.34       6.31      0.948    +7.08
+   0.423  +3.30  1.70   7.16 0.88 +1.52   0.0155     2.06/1.34       6.30      0.948    +7.06
+   0.440  +3.40  1.70   7.13 0.88 +1.52   0.0156     2.06/1.34       6.30      0.948    +7.02
+   0.457  +3.50  1.70   7.15 0.88 +1.51   0.0158     2.07/1.34       6.34      0.948    +7.01
+   0.474  +3.60  1.70   7.14 0.88 +1.51   0.0160     2.07/1.34       6.34      1.338    +9.76
+   0.491  +3.70  1.68   7.07 0.87 +1.62   0.0165     2.07/1.30       6.09      1.372    +9.92
+   0.508  +3.79  1.68   7.08 0.87 +1.55   0.0163     2.07/1.30       6.05      1.372    +9.91
+   0.525  +3.89  1.68   7.04 0.87 +1.54   0.0162     2.07/1.30       6.09      1.405   +10.10
+   0.542  +3.99  1.68   7.06 0.87 +1.54   0.0168     2.06/1.30       6.10      1.405   +10.09
+   0.559  +4.09  1.68   7.04 0.87 +1.54   0.0161     2.06/1.30       6.10      1.439   +10.29
+   0.576  +4.19  1.68   7.07 0.87 +1.55   0.0167     2.06/1.30       6.09      1.439   +10.29
+   0.593  +4.28  1.68   7.05 0.87 +1.46   0.0162     2.06/1.30       6.09      1.456   +10.37
+   0.610  +4.38  1.68   7.04 0.87 +1.45   0.0163     2.06/1.30       6.11      1.473   +10.46
+   0.626  +4.48  1.68   7.04 0.87 +1.46   0.0160     2.06/1.30       6.09      1.473   +10.44
+   0.643  +4.58  1.66   6.98 0.86 +1.49   0.0162     2.05/1.27       5.98      1.524   +10.73
+   0.660  +4.68  1.66   6.97 0.86 +1.48   0.0156     2.05/1.27       6.03      1.541   +10.81
+   0.677  +4.77  1.66   6.98 0.86 +1.39   0.0161     2.05/1.27       6.00      1.541   +10.80
+   0.694  +4.87  1.66   7.00 0.86 +1.40   0.0159     2.04/1.27       6.00      1.541   +10.80
+   0.711  +4.97  1.65   6.97 0.86 +1.40   0.0154     2.04/1.27       6.04      1.609   +11.22
+   0.728  +5.07  1.65   7.00 0.86 +1.41   0.0158     2.04/1.27       6.05      1.592   +11.11
+   0.745  +5.17  1.65   7.00 0.86 +1.33   0.0153     2.03/1.27       6.04      1.609   +11.21
+   0.762  +5.27  1.65   6.98 0.86 +1.31   0.0150     2.03/1.27       6.07      1.642   +11.41
+   0.779  +5.36  1.64   7.01 0.87 +1.31   0.0150     2.02/1.27       6.08      1.625   +11.30
+   0.796  +5.46  1.62   6.97 0.86 +1.29   0.0153     2.02/1.23       6.13      1.659   +11.48
+   0.813  +5.56  1.62   7.01 0.87 +1.27   0.0150     2.01/1.23       6.15      1.659   +11.50
+   0.830  +5.66  1.62   7.00 0.86 +1.29   0.0151     2.01/1.23       6.18      1.676   +11.58
+   0.847  +5.76  1.61   6.99 0.86 +1.19   0.0146     2.00/1.23       6.19      1.693   +11.68
+   0.864  +5.86  1.61   7.03 0.87 +1.19   0.0149     1.99/1.23       6.21      1.676   +11.57
+   0.880  +5.96  1.59   7.00 0.86 +1.29   0.0151     1.99/1.20       6.00      1.710   +11.77
+   0.897  +6.06  1.59   7.02 0.87 +1.28   0.0152     1.98/1.20       6.06      1.710   +11.76
+   0.914  +6.16  1.58   7.04 0.87 +1.28   0.0149     1.97/1.20       6.08      1.710   +11.76
+   0.931  +6.26  1.58   7.06 0.87 +1.29   0.0148     1.97/1.20       6.15      1.710   +11.76
+   first row lands 1.134 s, case touchdown 0.982 s: -0.152 s early; at x +8.79 m (rel. crest at throw)
+   at the table's last frame (0.931 s) the first row flies at x +7.30 m, y 0.35 m; the case's tip is at x +7.61 m, y 0.32 m (behind by +0.31 m)
+   all rows land 0.948-1.710 s; 0 never met the face
+   flying rows outside the case's jet polygon, m: median 0.000, p90 0.000, max 0.125; inside 96 % of 595 samples
+   row speed u/C: 0.86-0.91, water-weighted mean 0.88
+
+## small (pool_straight_small L13): h0 4.5 m, open 1.490 s, C 6.25 m/s, rows 0, jet water released 0.000 m^2/m; table ends at 0.796 s (overhang there 0.291 m^2/m)
+   tau_s   x_m    y_m   u m/s  u/C   w m/s  water m^2/m  root top/bottom m  u other way   lands at s  lands x m  (rel. crest at throw)
+   all rows land nan-nan s; 0 never met the face
+   flying rows outside the case's jet polygon, m: median nan, p90 nan, max nan; inside 0 % of 0 samples
+   no row: the overhang never became a sheet before the table ends (the root held throughout)
+
+## knee (pool_knee_big L14): h0 4.5 m, open 1.659 s, C 6.06 m/s, rows 3, jet water released 0.043 m^2/m; table ends at 1.185 s (overhang there 0.043 m^2/m)
+   tau_s   x_m    y_m   u m/s  u/C   w m/s  water m^2/m  root top/bottom m  u other way   lands at s  lands x m  (rel. crest at throw)
+   1.134  +7.61  0.38   7.33 1.21 -1.93   0.0265     0.57/0.32       7.33      1.219    +8.23
+   1.168  +7.84  0.31   8.24 1.36 -1.45   0.0020     0.41/0.21       6.47      1.219    +8.26
+   1.185  +7.92  0.31   8.85 1.46 +0.49   0.0144     0.41/0.21       3.79      1.592   +11.51
+   the jet's first contact with the face (tip within 3 cells): 1.202 s
+   first row lands 1.219 s, case touchdown 1.659 s: +0.440 s early, first contact -0.017 s early; at x +8.23 m (rel. crest at throw)
+   at the table's last frame (1.185 s) the first row flies at x +7.98 m, y 0.27 m; the case's tip is at x +8.15 m, y 0.19 m (behind by +0.17 m)
+   all rows land 1.219-1.592 s; 0 never met the face
+   flying rows outside the case's jet polygon, m: median 0.000, p90 0.000, max 0.000; inside 100 % of 4 samples
+   row speed u/C: 1.21-1.46, water-weighted mean 1.30
+
+## kneeface (pool_kneeface_big L14): h0 4.5 m, open 1.541 s, C 5.38 m/s, rows 0, jet water released 0.000 m^2/m; table ends at 0.897 s (overhang there 0.180 m^2/m)
+   tau_s   x_m    y_m   u m/s  u/C   w m/s  water m^2/m  root top/bottom m  u other way   lands at s  lands x m  (rel. crest at throw)
+   all rows land nan-nan s; 0 never met the face
+   flying rows outside the case's jet polygon, m: median nan, p90 nan, max nan; inside 0 % of 0 samples
+   no row: the overhang never became a sheet before the table ends (the root held throughout)

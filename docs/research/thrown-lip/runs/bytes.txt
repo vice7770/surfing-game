@@ -1,0 +1,46 @@
+== canyon old
+canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+  t 30.02 s 364640d3c7775a4f
+  t 40.02 s 1cd0bbfd5b911494
+canyon: every second's hash, hashed: 942338c3a671d02f; thrown lip absent
+== canyon new
+canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+  t 30.02 s 364640d3c7775a4f
+  t 40.02 s 1cd0bbfd5b911494
+canyon: every second's hash, hashed: 942338c3a671d02f; thrown lip absent
+== pool old
+pool (no switches): spun up to 20.00 s, b02f0d3805cc1124
+  t 30.02 s 794f415dffa50868
+  t 40.02 s a5e117d4cac3d211
+pool: every second's hash, hashed: f5e90cba363b11ff; thrown lip absent
+== pool new
+pool (no switches): spun up to 20.00 s, b02f0d3805cc1124
+  t 30.02 s 794f415dffa50868
+  t 40.02 s a5e117d4cac3d211
+pool: every second's hash, hashed: f5e90cba363b11ff; thrown lip absent
+== ref old
+pool ?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early: spun up to 21.00 s, ff9af63747da0cb6
+  t 30.02 s 2eed13492cf55c7f
+  t 40.02 s 63bd37e69b738f8b
+pool: every second's hash, hashed: d74278bc3a3d2ded; thrown lip absent
+== ref new
+pool ?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early: spun up to 21.00 s, ff9af63747da0cb6
+  t 30.02 s 2eed13492cf55c7f
+  t 40.02 s 63bd37e69b738f8b
+pool: every second's hash, hashed: d74278bc3a3d2ded; thrown lip absent
+== after the frame build (7afc84bd), switch off
+== canyon new3
+canyon (no switches): spun up to 22.00 s, 6ba3dc6a540d86fd
+  t 30.02 s 364640d3c7775a4f
+  t 40.02 s 1cd0bbfd5b911494
+canyon: every second's hash, hashed: 942338c3a671d02f; thrown lip absent
+== pool new3
+pool (no switches): spun up to 20.00 s, b02f0d3805cc1124
+  t 30.02 s 794f415dffa50868
+  t 40.02 s a5e117d4cac3d211
+pool: every second's hash, hashed: f5e90cba363b11ff; thrown lip absent
+== ref new3
+pool ?poolSize=ref&wallBody=stream&tubeLook=merge&lipLook=fray&afterTube=roller&poolReach=long&tubeForm=early: spun up to 21.00 s, ff9af63747da0cb6
+  t 30.02 s 2eed13492cf55c7f
+  t 40.02 s 63bd37e69b738f8b
+pool: every second's hash, hashed: d74278bc3a3d2ded; thrown lip absent

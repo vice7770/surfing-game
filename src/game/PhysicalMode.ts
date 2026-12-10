@@ -8,6 +8,8 @@ import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SurferView } from '../scene/character/SurferView';
 import { waterLightSwitch } from '../scene/water/waterLight';
+import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
+import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
@@ -24,7 +26,8 @@ import { BubblePoints } from '../scene/BubblePoints';
 import { SprayPoints } from '../scene/SprayPoints';
 import { SpraySheetMesh } from '../scene/SpraySheetMesh';
 import { BoardFanMesh } from '../scene/BoardFanMesh';
-import { LipSheetMesh } from '../scene/LipSheetMesh';
+import { LipSheetMesh, lipShadeSwitch } from '../scene/LipSheetMesh';
+import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
 import { PhysicalSurfaceSource } from '../scene/PhysicalSurfaceSource';
 import { SpectatorCamera, type FollowTarget } from '../scene/SpectatorCamera';
 import { SpotSeabed } from '../scene/SpotSeabed';
@@ -44,7 +47,7 @@ import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } f
 import type { SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
-import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import type { TestWaveMode } from '../wave/testWave';
 import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
@@ -85,6 +88,11 @@ export interface PhysicalSettings {
   windSpeed: number;
   /** The Wave Pool's floor and sizes when its Barrel waves are chosen (`SurfZoneConfig.poolWaves`); unset is its Training. */
   poolWaves?: PoolWaves;
+  /**
+   * The Wave Pool's experimental Thrown lip (the Surf screen's Waves row, 'thrown'; solo only), with `poolWaves`
+   * 'barrel': the Barrel's sea with the lip thrown live from the drawn root (`THROWN_LIP_CHOICE`). Unset: as always.
+   */
+  poolLip?: 'thrown';
   /** Storm mode: wind over the fetch, m/s. */
   stormWindSpeed: number;
   stormFetchKm: number;
@@ -518,6 +526,16 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? tubeFaceSwitches() : {}),
     // `?wave=library`: C2 step 3, the 2 m pool's breaking wave from the Basilisk library (with `?poolSize=ref`), opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? waveSwitch() : {}),
+    // `?thrownLip=on`: T6, the 2 m pool's lip thrown live from the drawn root (with `?poolSize=ref`), opt-in.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownLipSwitch() : {}),
+    // `?thrownSheet=smooth`: the thrown lip's look, round 1 (rows at their own times, a block sheet, no long joins, a
+    // rounded root), on the Thrown lip choice or under `?thrownLip=on`; opt-in.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownSheetSwitch() : {}),
+    // `?lipShade=slab`: the thrown lip's sheet drawn as a slab of the pool's water (the wedge round); drawn only, opt-in.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? lipShadeSwitch() : {}),
+    // The Waves row's experimental Thrown lip: the Barrel with the thrown lip and what it needs, set by the choice, not the
+    // URL (after the URL's switches, so none of them takes away what the lip needs). Online rooms never run it.
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' ? THROWN_LIP_CHOICE : {}),
     // `?onset=old`: every spot's breaking onset as before step 3b of the all-spots survey (the Point's flat 0.65), for A/Bs.
     ...onsetSwitch(),
     // `?stroke=old`: the paddler's hands broadside to water outrunning them, as before canyon-catch, for A/Bs.
@@ -530,6 +548,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...plainHeightSwitch(),
     // `?waterLight=on|off`: the water light (ruling 25e) at any spot, or off in the 2 m pool; drawn only (`waterLightOn`).
     ...waterLightSwitch(),
+    // `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on`, `?bedDetail=on`, `?causticSun=on`, `?thinFoam=on`, `?seeThrough=on`: rounds G1's, G3's, G4's, G5's and
+    // G6's look, each opt-in; drawn only, Rich only (G6's Classic too).
+    ...lookSwitches(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -944,6 +965,40 @@ export function poolTubeCaseSwitch(search?: string): { poolTubeCase?: PoolTubeCa
  */
 export function waveSwitch(search?: string): { wave?: 'library' } {
   return devParam('wave', search)?.trim().toLowerCase() === 'library' ? { wave: 'library' } : {};
+}
+
+/**
+ * The Wave Pool's experimental Thrown lip (the Waves row's 'thrown'; the owner, 2026-12-02; docs/research/thrown-lip):
+ * the Barrel's waves at the Barrel's sizes, plus what the thrown lip needs to run, and nothing else.
+ * - `thrownLip` 'on': the lip thrown live from the swept barrel's drawn root by the measured release table (`ThrownLip`).
+ * - `poolTubeCase` 'big' and `heldRule` 'jet-step': the release table is the pool's 1.8 m Basilisk run's (`big`), so the
+ *   tube is drawn and felt from that run alone, Froude-scaled to each slice, with that run's held frame (ruling 16); the
+ *   default Barrel draws the Canyon's a38.
+ * - `tubeForm` 'early', `tubeSeam` 'blend' and `crestLine` 'top' (what `?tubeForm=early` turns on): the case's face and
+ *   root on the sea from 1.6 s before the throw, joined to it by the seam blend, on the sub-cell crest line the
+ *   stations are laid along.
+ * The look switches (`wallBody`, `tubeLook`, `lipLook`, `afterTube`, `poolReach`) are not set: the lip needs none of them.
+ */
+export const THROWN_LIP_CHOICE: Partial<SurfZoneConfig> = {
+  thrownLip: 'on', poolTubeCase: 'big', heldRule: 'jet-step', tubeForm: 'early', tubeSeam: 'blend', crestLine: 'top',
+};
+
+/**
+ * The `?thrownLip=on` dev switch (`SurfZoneConfig.thrownLip`; T6, docs/research/thrown-lip): the pool's lip thrown
+ * live from the swept barrel's drawn root by the measured release table. The surf zone builds it only where the tube is
+ * drawn from the pool's `big` case (`thrownLipOn`: with `?poolSize=ref`; the Waves row's Thrown lip sets the case itself).
+ * Anything else: off. Online rooms pin it off.
+ */
+export function thrownLipSwitch(search?: string): { thrownLip?: 'on' } {
+  return devParam('thrownLip', search)?.trim().toLowerCase() === 'on' ? { thrownLip: 'on' } : {};
+}
+
+/**
+ * The `?thrownSheet=smooth` dev switch (`SurfZoneConfig.thrownSheet`; docs/research/thrown-lip/look): the thrown lip's
+ * look, round 1, wherever the thrown lip runs (`thrownLipOn`). Anything else: off. Online rooms pin it off.
+ */
+export function thrownSheetSwitch(search?: string): { thrownSheet?: 'smooth' } {
+  return devParam('thrownSheet', search)?.trim().toLowerCase() === 'smooth' ? { thrownSheet: 'smooth' } : {};
 }
 
 /**
@@ -2401,7 +2456,7 @@ export class PhysicalMode {
       this.scene.add(this.sweptBarrel.mesh.mesh);
     }
     // The surfable tube's (the advisor's step 3 ruling) drawn as the surf zone feels it, switches and all.
-    const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config) : undefined;
+    const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceWith(tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config), config) : undefined;
     this.sweptBarrel.setSpot(this.swept ? config.spot : undefined, this.swept, face);
     this.libraryOn = config.wave === 'library' && waveCases !== undefined;
     if (this.libraryOn) {
@@ -2428,6 +2483,9 @@ export class PhysicalMode {
     water.setOptics(SPOT_OPTICS[settings.spot]);
     this.farField.setOptics(SPOT_OPTICS[settings.spot]);
     this.lipSheet.setOptics(SPOT_OPTICS[settings.spot]);
+    this.lipSheet.setShade(config.lipShade === 'slab');
+    // Round G1's look switches, as the sea's config says (a room's: absent, so off).
+    applyLookSwitches(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
@@ -2637,7 +2695,20 @@ export class PhysicalMode {
     if (refreshVisuals) {
       this.farField.update(status.seaTime);
       // Swept barrels draw the jet; foam and spray draw the splash water. Extra splash ribbons form detached white bands.
-      this.lipSheet.update(host.snapshot.lip, this.swept && this.sweptCrash ? 0 : host.snapshot.lipCount, host.init.dx);
+      const thrown = host.snapshot.thrownPoints;
+      if (thrown && host.snapshot.thrownTriangles) {
+        // The Wave Pool's Thrown lip: the sheet is the thrown rows', the same triangles the rider meets.
+        this.lipSheet.showTriangles(thrown, host.snapshot.thrownPointCount ?? 0, THROWN_SHEET_STRIDE, host.snapshot.thrownTriangles, host.snapshot.thrownTriangleCount ?? 0);
+        // Its cost, for the record (one entry kept, the latest): the page's build and the worker's thrown lip a step, ms.
+        performance.clearMeasures('breakline:thrown-lip');
+        performance.measure('breakline:thrown-lip', { start: 0, duration: 0, detail: {
+          pageBuildMs: this.lipSheet.thrownBuildMs, workerMs: status.thrownLipMs, triangles: host.snapshot.thrownTriangleCount, points: host.snapshot.thrownPointCount,
+        } });
+      } else this.lipSheet.update(host.snapshot.lip, this.swept && this.sweptCrash ? 0 : host.snapshot.lipCount, host.init.dx);
+      // `?tubeShade=on` (round G1): the thrown sheet's tips for the shade under it; drawn only.
+      if (lookSwitchState.tubeShade && thrown && (host.snapshot.thrownPointCount ?? 0) > 0) {
+        updateTubeShade(thrown, host.snapshot.thrownPointCount ?? 0, THROWN_SHEET_STRIDE, this.focus, loftMeanRay(this.sweptBarrel?.lastLoft) ?? { x: 0, z: 1 });
+      } else clearTubeShade();
       this.bubbles.update({ positions: host.snapshot.bubbles, count: host.snapshot.bubbleCount });
       // Surface foam and spray show the swept whitewater; opaque foam balls obscure its opening.
       this.spray.update({ particles: host.snapshot.spray, count: host.snapshot.sprayCount }, !(this.swept && this.sweptCrash));

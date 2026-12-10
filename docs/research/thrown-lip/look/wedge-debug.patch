@@ -1,0 +1,74 @@
+diff --git a/src/scene/LipSheetMesh.ts b/src/scene/LipSheetMesh.ts
+index 4c933649..16bb4793 100644
+--- a/src/scene/LipSheetMesh.ts
++++ b/src/scene/LipSheetMesh.ts
+@@ -14,6 +14,47 @@ import { WATER_IOR, applyOptics, applySun, createOpticsUniforms, type WaterOptic
+ /** Lip water whitens to foam over this long in the air, s. */
+ const FOAM_AGE = 0.6;
+ 
++// WEDGE-DEBUG (throwaway, not for commit): ?lipDebug=face|normal|diffuse|spec|emis|hide|opaque|front|back
++const LIP_DEBUG = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('lipDebug');
++const LIP_DEBUG_GLSL = `
++#if ${LIP_DEBUG === 'face' ? 1 : 0}
++  outgoingLight = gl_FrontFacing ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 0.0, 1.0 ); diffuseColor.a = 1.0;
++#endif
++#if ${LIP_DEBUG === 'normal' ? 1 : 0}
++  outgoingLight = 0.5 + 0.5 * normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz ); diffuseColor.a = 1.0;
++#endif
++#if ${LIP_DEBUG === 'diffuse' ? 1 : 0}
++  outgoingLight = totalDiffuse; diffuseColor.a = 1.0;
++#endif
++#if ${LIP_DEBUG === 'spec' ? 1 : 0}
++  outgoingLight = totalSpecular; diffuseColor.a = 1.0;
++#endif
++#if ${LIP_DEBUG === 'emis' ? 1 : 0}
++  outgoingLight = totalEmissiveRadiance; diffuseColor.a = 1.0;
++#endif
++#if ${LIP_DEBUG === 'alpha' ? 1 : 0}
++  {
++    vec3 dbgV = normalize( cameraPosition - vLipWorld );
++    vec3 dbgN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
++    float dbgPath = vLipThickness / max( 0.2, waterRefractedCosine( abs( dot( dbgN, dbgV ) ) ) );
++    vec3 dbgT = exp( -waterAttenuation * dbgPath );
++    diffuseColor.a = 1.0 - dot( dbgT, vec3( 0.2126, 0.7152, 0.0722 ) );
++  }
++#endif
++#if ${LIP_DEBUG === 'body' ? 1 : 0}
++  {
++    vec3 dbgV = normalize( cameraPosition - vLipWorld );
++    vec3 dbgN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
++    float dbgPath = vLipThickness / max( 0.2, waterRefractedCosine( abs( dot( dbgN, dbgV ) ) ) );
++    vec3 dbgT = exp( -waterAttenuation * dbgPath );
++    outgoingLight *= ( 1.0 - dbgT * dbgT );
++  }
++#endif
++#if ${LIP_DEBUG === 'hide' ? 1 : 0}
++  discard;
++#endif
++#include <opaque_fragment>`;
++
+ export interface LipSheetGeometry {
+   positions: Float32Array;
+   /** 0 clear water … 1 foam, per vertex. */
+@@ -195,7 +236,8 @@ export class LipSheetMesh {
+         .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>${RICH_SHEET_GLITTER}`)
+         .replace('#include <emissivemap_fragment>', `${richLipBody}\nwaterGlitterCover = vLipFoam;`)
+         .replace('#include <lights_fragment_maps>', RICH_LIP_REFLECTION)
+-        .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true));
++        .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true))
++        .replace('#include <opaque_fragment>', LIP_DEBUG_GLSL);
+       // The horizon haze over the lip, as over the water behind it (the haze-land follow-up).
+       const haze = hazeLandRoute('lip', 'rich');
+       if (haze) {
+@@ -203,7 +245,10 @@ export class LipSheetMesh {
+         withHazeLand(shader, { route: haze, pixelToward: 'vLipWorld - cameraPosition' });
+       }
+     };
+-    this.richMaterial.customProgramCacheKey = () => `breakline-lip-rich${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
++    if (LIP_DEBUG === 'opaque') { this.richMaterial.transparent = false; this.richMaterial.depthWrite = true; }
++    if (LIP_DEBUG === 'front') this.richMaterial.side = 0;
++    if (LIP_DEBUG === 'back') this.richMaterial.side = 1;
++    this.richMaterial.customProgramCacheKey = () => `breakline-lip-rich${LIP_DEBUG ?? ''}${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
+     onGlitterChange(() => {
+       this.richMaterial.needsUpdate = true;
+     });

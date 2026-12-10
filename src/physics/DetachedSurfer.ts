@@ -78,6 +78,11 @@ export interface LipContactParcel {
   readonly velocity: Vector3;
   readonly volume: number;
   readonly radius: number;
+  /**
+   * The mass one strike engages, kg, where the source knows it (the thrown lip's sheet: the water the body part
+   * intercepts, ρ × thickness × area; docs/research/thrown-lip); absent, `LIP_CONTACT.fraction` of the parcel's.
+   */
+  readonly struckMass?: number;
 }
 
 /**
@@ -625,7 +630,7 @@ export class DetachedSurfer implements DetachedRiderPose {
       if (normal.lengthSq() < 1e-9) normal.set(0, 1, 0);
       const approach = this.lipRelativeVelocity.subVectors(node.velocity, parcel.velocity).dot(normal);
       if (approach >= 0) continue;
-      const effectiveMass = Math.min(parcelMass * LIP_CONTACT_FRACTION, node.mass * 0.5);
+      const effectiveMass = Math.min(parcel.struckMass ?? parcelMass * LIP_CONTACT_FRACTION, node.mass * 0.5);
       const impulseMagnitude = Math.min(-approach / (1 / node.mass + 1 / effectiveMass),
         node.mass * MAX_LIP_BODY_DELTA_SPEED);
       const impulse = this.lipImpulse.copy(normal).multiplyScalar(impulseMagnitude);

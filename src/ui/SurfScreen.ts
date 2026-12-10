@@ -1,4 +1,4 @@
-import { SURF_SPOTS, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
+import { SURF_SPOTS, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
@@ -17,8 +17,14 @@ const CONDITION_OPTIONS: Record<ConditionId, readonly string[]> = {
   tide: ['low', 'mid', 'high'],
   wind: ['offshore', 'calm', 'onshore'],
   time: ['dawn', 'midday', 'sunset'],
-  waves: ['training', 'barrel'],
+  // 'thrown' is experimental (the owner, 2026-12-02): the Barrel with the lip thrown live; solo only (`SurfModelOptions`).
+  waves: ['training', 'barrel', 'thrown'],
 };
+
+/** How the rows are offered: `online`, an online room's creation, which never offers the experimental Thrown lip. */
+export interface SurfModelOptions {
+  online?: boolean;
+}
 
 /** The rows each kind of spot shows: the Wave Pool its waves, its sizes and the time of day; the sea spots their four conditions. */
 const POOL_ROWS: readonly ConditionId[] = ['waves', 'swell', 'time'];
@@ -35,9 +41,11 @@ export interface SurfModel {
  * same wave in still air. Its Waves row picks Training (its A-frame, 1.0–1.5 m) or Barrel (its tube wave, 1.5 and 1.8 m;
  * the pool-barrel decisions, 2026-10-31), and its size row shows that kind's sizes.
  */
-export function surfModel(choice: SurfChoice): SurfModel {
+export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): SurfModel {
   const pool = choice.spot === 'pool';
-  const barrel = choice.conditions.waves === 'barrel';
+  // The Thrown lip rides the Barrel's sizes (an online room never has it: it runs the Barrel there).
+  const waves = choice.conditions.waves === 'thrown' && options.online ? 'barrel' : choice.conditions.waves ?? 'training';
+  const barrel = poolBarrelChoice(waves);
   return {
     spots: SURF_SPOTS.map((id) => ({
       id, name: `spot.${id}` as StringKey, blurb: `spot.${id}.blurb` as StringKey, selected: id === choice.spot,
@@ -46,7 +54,8 @@ export function surfModel(choice: SurfChoice): SurfModel {
       if (pool && id === 'waves') {
         return {
           id, label: 'cond.waves' as StringKey,
-          options: CONDITION_OPTIONS.waves.map((value) => ({ value, label: `cond.waves.${value}` as StringKey, selected: (barrel ? 'barrel' : 'training') === value })),
+          options: CONDITION_OPTIONS.waves.filter((value) => !(options.online && value === 'thrown'))
+            .map((value) => ({ value, label: `cond.waves.${value}` as StringKey, selected: waves === value })),
         };
       }
       if (pool && id === 'swell' && barrel) {
@@ -97,10 +106,12 @@ function press(group: HTMLElement, chosen: HTMLElement): void {
  * and an online room's creation (N1). Choices apply as they are made; nothing re-renders.
  */
 export function createSurfChoices(
-  initial: SurfChoice, change: (choice: SurfChoice) => void, forecast?: (choice: SurfChoice) => string,
+  initial: SurfChoice, change: (choice: SurfChoice) => void, forecast?: (choice: SurfChoice) => string, options: SurfModelOptions = {},
 ): HTMLElement[] {
   const choice: SurfChoice = { spot: initial.spot, conditions: { ...initial.conditions } };
-  const model = surfModel(choice);
+  // An online room runs the Barrel where the Thrown lip was chosen (it is solo only).
+  if (options.online && choice.conditions.waves === 'thrown') choice.conditions.waves = 'barrel';
+  const model = surfModel(choice, options);
   // The surf the choice will make (the wave-sizes spec), kept in step with every choice.
   const note = forecast ? el('p', { class: 'choice-note', text: forecast(choice) }) : undefined;
   const changed = (next: SurfChoice) => {
@@ -111,7 +122,7 @@ export function createSurfChoices(
   const rowsBox = el('div', { class: 'choice-rows' });
   // The rows as the spot has them: rebuilt when the spot changes (the Wave Pool has its own).
   const renderRows = () => {
-    const rows = surfModel(choice).rows.map((row) => {
+    const rows = surfModel(choice, options).rows.map((row) => {
       const group = el('div', { class: 'segmented', attrs: { role: 'group', 'aria-label': t(row.label) } });
       for (const option of row.options) {
         const button = el('button', {

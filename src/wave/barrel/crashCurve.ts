@@ -169,6 +169,15 @@ export class CrashCurve {
   private readonly faceScratch = new Float64Array(3);
   private readonly faceRay = { x: 0, z: 0 };
 
+  /**
+   * T6's frame (`?thrownLip=on`, set by `SweptCrash` with its thrown lip; his ruling of 2026-12-01, the advisor's
+   * addendum "T6's frame"): from its throw until `jetUntil`, a point's kept shift is its shift at the throw moved by its
+   * case's own crest travel since then less the paced point's travel along its ray, so the drawn tube, its contact and the
+   * thrown rows share the case's own frame. Off: as always.
+   */
+  caseFrame = false;
+  private readonly frameProfile = new Float32Array(2 * PROFILE_POINTS);
+
   constructor(private readonly library: ProfileLibrary, private readonly slope: number, face?: TubeFace) {
     if (face && library.options.geometry !== 'bounded-C') {
       this.face = face;
@@ -467,9 +476,11 @@ export class CrashCurve {
       p.tauRate = p.formRate !== undefined ? p.formRate
         : track && p.tauRate !== undefined && dt > 0 ? p.tauRate + (tauRate - p.tauRate) * Math.min(1, dt / WALL_CLOCK) : tauRate;
       p.anchorTau = p.tau;
-      const shift = track
+      const before = this.caseFrame ? { shift: p.anchorShift, x: p.anchorX, z: p.anchorZ, time: p.anchorTime } : undefined;
+      let shift = track
         ? trackAnchor(p, kept[i] + this.faceCase[i], time, celerity, p.x, p.z, this.faceRayX[i], this.faceRayZ[i], crestShare, readNoise(this.faceSlope[n + i]))
         : continueAnchor(p, kept[i], time, celerity, p.x, p.z, this.faceRayX[i], this.faceRayZ[i], continuity, crestShare, this.face!.cap);
+      if (before) shift = this.inCaseFrame(p, shift, before, time, this.faceRayX[i], this.faceRayZ[i]);
       // The drawn crest's speed along its ray (its case's crest's place, W = S·n + δ, step to step), and the ray. Under the
       // tracker (ruling 3, §1) its rate is the tracker's estimate (`trackAnchor`), not W's change in one step, which carried
       // the read's noise into the wall water: 0.12 m a step of jitter is a 7.2 m/s change in that rate.
@@ -512,6 +523,39 @@ export class CrashCurve {
       }
       p.anchorDrawn = drawn[i];
     }
+  }
+
+  /**
+   * T6's frame (`caseFrame`): a point thrown and on its pace keeps its shift at the throw, moved by its case's own crest
+   * travel (the drawn crest landmark at its clock against at its throw, at its size now) less the paced point's travel
+   * along its ray. Written to its track (`anchorShift`, `anchorRate`), so every reader of the kept shift reads it.
+   * Before its throw, past `jetUntil`, or with no shift at its throw: `shift` as given.
+   */
+  private inCaseFrame(
+    p: FrontPoint, shift: number, before: { shift?: number; x?: number; z?: number; time?: number }, time: number, rayX: number, rayZ: number,
+  ): number {
+    const thrown = p.jetAt !== undefined && p.tau >= 0 && (p.jetUntil === undefined || p.tau < p.jetUntil);
+    if (!thrown) return shift;
+    if (p.frameTau === undefined) {
+      if (!(shift === shift)) return shift;
+      p.frameTau = p.tau;
+      p.frameShift = shift;
+      p.frameX = p.x;
+      p.frameZ = p.z;
+      return shift;
+    }
+    const query = { slope: this.slope, footHeight: p.footHeight, footDepth: p.footDepth, hold: 'contact' as const };
+    this.library.profileAt({ ...query, seconds: p.tau }, this.frameProfile);
+    const now = this.frameProfile[2 * LANDMARK.crest];
+    this.library.profileAt({ ...query, seconds: p.frameTau }, this.frameProfile);
+    const then = this.frameProfile[2 * LANDMARK.crest];
+    const paced = (p.x - p.frameX!) * rayX + (p.z - p.frameZ!) * rayZ;
+    const framed = p.frameShift! + (now - then) - paced;
+    const dt = before.time === undefined ? 0 : time - before.time;
+    const moved = before.x === undefined ? 0 : (p.x - before.x) * rayX + (p.z - before.z!) * rayZ;
+    p.anchorRate = before.shift !== undefined && before.shift === before.shift && dt > 0 ? (moved + framed - before.shift) / dt : p.anchorRate;
+    p.anchorShift = framed;
+    return framed;
   }
 
   /** A point's touchdown and collapse times, s, without building its profile. */

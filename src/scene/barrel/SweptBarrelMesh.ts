@@ -20,6 +20,11 @@ import {
 } from './lipLook';
 import { configureBarrelCoverage } from './barrelFallback';
 import { withNormalGuard, withWallRipple } from '../water/tubeLook';
+import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from '../water/lookSwitches';
+import { withCausticSun } from '../CausticMap';
+import { SWEPT_SKY_GLOW, withGains } from '../water/waterGlow';
+import { withBarrelFaceStreaks } from '../water/faceStreaks';
+import { TUBE_SHADE_LIGHT, withTubeShade } from '../water/tubeShade';
 
 /** The most vertices, and triangle indices, a loft fills (its budget and one slice more). */
 const VERTICES = LOFT.budget + LOFT_SAMPLES;
@@ -562,10 +567,10 @@ export class SweptBarrelMesh {
         .replace('#include <normal_fragment_begin>', rich ? `${richFarNormal}${RICH_SHEET_GLITTER}` : waterChopNormal)
         .replace('#include <color_fragment>', '')
         .replace('#include <emissivemap_fragment>', rich
-          ? waterBodyFragment(false, true, composed(RICH_FAR_FOAM), (this.lipBackShown === 'ray' ? RICH_SHEET_BODY_PER_RAY + RICH_LIP_GLOW_GATED : RICH_SHEET_BODY + RICH_LIP_GLOW) + frayed)
+          ? waterBodyFragment(false, true, composed(RICH_FAR_FOAM), (this.lipBackShown === 'ray' ? RICH_SHEET_BODY_PER_RAY + RICH_LIP_GLOW_GATED : RICH_SHEET_BODY + RICH_LIP_GLOW) + (lookSwitchState.waterGlow ? SWEPT_SKY_GLOW : '') + frayed)
             .replace('vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );', RICH_SHEET_BODY_NORMAL)
           : waterBodyFragment(false, true, composed(CLASSIC_FOAM), SWEPT_SHEET_BODY + frayed))
-        .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION + RICH_THROAT : '#include <lights_fragment_maps>')
+        .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION + RICH_THROAT + (lookSwitchState.tubeShade ? TUBE_SHADE_LIGHT : '') : '#include <lights_fragment_maps>')
         // The sun's glitter about the sheet's own normal, from the screen-space term alone (item 5).
         .replace('#include <lights_physical_pars_fragment>', rich ? richGlitterLights(true) : '#include <lights_physical_pars_fragment>');
       // The horizon haze over the barrel, as over the water it rises from (the haze-land follow-up).
@@ -575,6 +580,14 @@ export class SweptBarrelMesh {
         withHazeLand(shader, { route: haze, pixelToward: 'vWaterWorld - cameraPosition' });
       }
       // `?tubeLook=merge` (ruling 10): the normal guard and the wall's ripples; without it the program is untouched.
+      // `?faceStreaks=on` (round G1): the streaks along each profile; before the wall ripple, which keeps its line.
+      Object.assign(shader.uniforms, lookTuneUniforms);
+      if (rich && lookSwitchState.waterGlow) shader.fragmentShader = withGains(shader.fragmentShader);
+      if (rich && lookSwitchState.faceStreaks) shader.fragmentShader = withBarrelFaceStreaks(shader.fragmentShader);
+      // `?tubeShade=on` (round G1): the thrown lip's shade on the face under it (`tubeShade.ts`).
+      if (rich && lookSwitchState.tubeShade) withTubeShade(shader);
+      // `?causticSun=on` (round G4): the bed under the face lit with the direct sun's share of the caustics.
+      if (rich && lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
       shader.fragmentShader = withWallRipple(withNormalGuard(shader.fragmentShader));
       const view = this.currentView;
       if (!view) return;
@@ -585,11 +598,14 @@ export class SweptBarrelMesh {
         .replace('#include <common>', `#include <common>\n${sweptViewFragmentPars}`)
         .replace('#include <opaque_fragment>', view === 'region' ? SWEPT_REGION_OUTPUT : SWEPT_VIEW_OUTPUT);
     };
-    material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? glitterProgramKey() : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
+    material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'faceStreaks', 'tubeShade', 'causticSun'])}` : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onHazeLandChange(() => {
+      if (this.look === 'rich') material.needsUpdate = true;
+    });
+    onLookSwitchChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     this.mesh = new Mesh(geometry, material);

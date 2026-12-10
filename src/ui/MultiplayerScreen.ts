@@ -109,9 +109,10 @@ export function createMultiplayerScreen(initial: MultiplayerState, handlers: Mul
     });
     caps.append(button);
   }
+  // An online room never offers the Wave Pool's experimental Thrown lip (its sheet is not in the sea's handover).
   const choices = createSurfChoices({ spot: state.settings.spot, conditions: state.settings.conditions }, (choice) => {
     state.settings = { ...state.settings, spot: choice.spot, conditions: choice.conditions };
-  });
+  }, undefined, { online: true });
   refresh();
   return el('section', { class: 'screen screen-panel', attrs: { 'aria-label': t('online.title') } },
     el('div', { class: 'panel panel-online' },

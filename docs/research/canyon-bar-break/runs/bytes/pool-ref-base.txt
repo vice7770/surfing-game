@@ -1,0 +1,4 @@
+pool big barrel ?poolSize=ref&tubeForm=early: spun up to 21.00 s, 42ba810d7a07b0e1
+  t 30.02 s 5b6b743af6f14df0
+  t 40.02 s 6cec095ffce201ed
+pool: every second's hash, hashed: d924eb07c66a1e86; thrown lip absent

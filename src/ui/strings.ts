@@ -166,6 +166,7 @@ export const EN = {
   'cond.waves': 'Waves',
   'cond.waves.training': 'Training',
   'cond.waves.barrel': 'Barrel',
+  'cond.waves.thrown': 'Thrown lip',
   'cond.swell.barrel.small': '1.5 m',
   'cond.swell.barrel.big': '1.8 m',
   'cond.size': 'Size',

@@ -1,6 +1,6 @@
 import { LINK_TIME } from '../../wave/PlungingLip';
 import { LIP_STRIDE } from '../../wave/SurfZoneRunner';
-import { CREST_SCATTER, waterOpticsPars } from '../waterOptics';
+import { CREST_SCATTER, beamAttenuation, refractedCosine, schlickFresnel, waterOpticsPars, type WaterOptics } from '../waterOptics';
 import { RICH_REFLECTION, richReflectionPars } from './richWaterGlsl';
 
 /** Spline points drawn between neighbouring parcels, along the strip and across the peel. */
@@ -365,6 +365,55 @@ export const richLipBody = /* glsl */ `#include <emissivemap_fragment>
   diffuseColor.rgb = mix( waterDeepReflectance * waterBodyGain, lipFoamColor, vLipFoam * vLipFoam );
   roughnessFactor = mix( roughnessFactor, 0.7, vLipFoam );
   diffuseColor.a = mix( max( 0.55, 1.0 - exp( -4.0 * vLipThickness ) ), 0.97, vLipFoam );
+}`;
+
+/** Rec. 709 luminance weights: one share of the light behind the slab for all three channels (`richLipSlabBody`). */
+export const SLAB_LUMINANCE = [0.2126, 0.7152, 0.0722] as const;
+
+/**
+ * The share of the light behind a slab of `optics`' water `thickness` m thick that comes through it, seen at `cosine` to
+ * its normal: e^{−ct} by luminance over the refracted path t (at least 0.2 of the normal path's slant), through both
+ * faces, (1 − F)². The tested reference `richLipSlabBody` and the Classic slab mirror; 1 minus it is their alpha.
+ */
+export function lipSlabKept(optics: WaterOptics, thickness: number, cosine: number): number {
+  const path = thickness / Math.max(0.2, refractedCosine(cosine));
+  const attenuation = beamAttenuation(optics);
+  const reach = SLAB_LUMINANCE.reduce((sum, weight, i) => sum + weight * Math.exp(-attenuation[i] * path), 0);
+  const faces = 1 - schlickFresnel(cosine);
+  return reach * faces * faces;
+}
+
+/**
+ * The thrown sheet as a slab of the spot's own water (`?lipShade=slab`, off by default; docs/research/thrown-lip/look,
+ * the wedge round), in place of `richLipBody`. A real lip of clear water 0.2–0.6 m thick is glass with a green bias
+ * (docs/research/water-physics/lip-thickness-and-foam-2026-11-13.md §2): what lies behind it shows through. So:
+ * - the view ray crosses the sheet's thickness, lengthened by its refracted angle (at least 0.2), t, as the swept
+ *   barrel's sheet (`sweptSheetBody`), and keeps e^{−ct} of the light behind it (Beer–Lambert on the water's beam
+ *   attenuation), and (1 − F)² of it through the two faces;
+ * - that share is the drawn background itself: the material blends ONE, ONE_MINUS_SRC_ALPHA with alpha 1 − (light kept),
+ *   so nothing behind the sheet is modelled. One share for the three channels, by luminance (`SLAB_LUMINANCE`): the red's
+ *   extra loss (about 0.79 against 0.94 in green over 0.6 m of the pool's water) is not drawn;
+ * - the sheet's own light is its backscatter, R∞ (1 − e^{−2ct}) (two-flux, as `sweptSheetBody`), lit from the front as
+ *   the body is, its Fresnel reflection (three's specular) and the sun's crest light when it is behind (as `richLipBody`);
+ *   all of it is added on top of the background, not weighed by alpha. No sky is sampled through the sheet: the real
+ *   background is there instead.
+ * Foam (where rows land) stays as `richLipBody` draws it. The fog and the land haze must fade only this added light
+ * (`LipSheetMesh`'s slab material scales their colour by alpha).
+ */
+export const richLipSlabBody = /* glsl */ `#include <emissivemap_fragment>
+{
+  vec3 lipV = normalize( cameraPosition - vLipWorld );
+  vec3 lipN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
+  float lipBehind = pow( max( 0.0, dot( -lipV, waterSunDirection ) ), 4.0 );
+  totalEmissiveRadiance += ${CREST_SCATTER.toFixed(3)} * ( 1.0 - vLipFoam ) * lipBehind * waterSunRadiance * exp( -waterAttenuation * vLipThickness );
+  float lipCos = abs( dot( lipN, lipV ) );
+  float lipPath = vLipThickness / max( 0.2, waterRefractedCosine( lipCos ) );
+  vec3 lipReach = exp( -waterAttenuation * lipPath );
+  float lipFaces = 1.0 - waterFresnel( lipCos );
+  float lipKept = dot( lipReach, vec3( ${SLAB_LUMINANCE.map((w) => w.toFixed(4)).join(', ')} ) ) * lipFaces * lipFaces;
+  diffuseColor.rgb = mix( waterDeepReflectance * waterBodyGain * ( 1.0 - lipReach * lipReach ), lipFoamColor, vLipFoam * vLipFoam );
+  roughnessFactor = mix( roughnessFactor, 0.7, vLipFoam );
+  diffuseColor.a = mix( 1.0 - lipKept, 0.97, vLipFoam );
 }`;
 
 export { RICH_REFLECTION as RICH_LIP_REFLECTION };
