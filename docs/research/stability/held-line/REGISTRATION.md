@@ -245,3 +245,28 @@ The readers run as the files land. If 1b's control fails, the jobs after it stop
 - **D3 (the right water)**: the held ψ p50 within ±3° of today's in every cell (3.9j: 26–29°), the passes more (3.9j: 13–29
   against 0–11); the hull's force up the face 2–3× today's (the work order), the slip through the water smaller, the yaw
   story the same.
+
+## Amendment A (10:42 UTC, before any tap or S-line row is read; the first jobs are running)
+
+Two flaws in §3.3's per-bot reading, found on paper:
+
+- **(d) by construction.** C1's controller is proportional: its stick is 2.5 × the heading error (rad), so it is under 0.5
+  whenever ψ is 5–11.5° below the ask. §3.3's (d) would therefore fire before every exit, whatever the cause. **The
+  controller is judged instead by a fourth diagnostic, D4** (below), cell by cell, and the per-bot label drops (d).
+- **(b) cannot fire on the heading's ψ.** A board that slips at a held heading keeps the heading's ψ, so an exit judged on
+  that ψ alone never sees it. **ψ leaves the line** is now the first 0.25 s grid sample (from placement) where the
+  heading's ψ_H (the bot's `psiNow`) **or** the course through the water's ψ_W (the tap's `pW`, after the step) is 10° or
+  more below the asked ψ. The label at that moment, in this order:
+  - (c) the body or a limit doesn't deliver the ask: the bank reached is under 70 % of the lean asked while the stick is at
+    0.5 or more, or the ankle's command is at its bound, or the reserve is under 0.3;
+  - (e-face) the face's turn under the board carries more than half of the Δψ that left;
+  - (a) ψ_H left and the board's own yaw carries at least half of Δψ_H;
+  - (b) ψ_W left while ψ_H is still above the ask − 10°;
+  - (e) none of these; the terms are printed.
+
+  Beside the label the reader prints every term at that moment and over the held seconds, so the label can be checked.
+
+**D4, the controller** (`--gain 25`: full lock at a 2.3° heading error): the held line with the tap, today's water, seeds
+1–3. Prediction: the held ψ p50 within ±3° of gain 2.5's in every cell (W1b and 3.9j: gain 5 changed nothing), the
+full-lock share 80 % or more. (d) is named in a cell only if D4 raises its held ψ p50 by 5° or more. D4 runs from
+`jobs2.txt`, after stage 1's gate.

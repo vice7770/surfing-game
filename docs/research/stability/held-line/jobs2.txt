@@ -1,0 +1,6 @@
+# 3.9q amendment A (REGISTRATION.md): D4, the controller at gain 25, the held line with the tap, today's water.
+gate|<scratch>/out/control-1b.gate
+cmd|<scratch>/bots/D4/today_s1.json|mkdir -p <scratch>/bots/D4 && node --max-old-space-size=3200 <scratch>/bin/held-probe.mjs --rule vb --size big --seed 1 --periods 12 --gain 25 --json <scratch>/bots/D4/today_s1.json > <scratch>/logs/bots-D4-today-s1.log 2>&1
+cmd|<scratch>/bots/D4/today_s2.json|mkdir -p <scratch>/bots/D4 && node --max-old-space-size=3200 <scratch>/bin/held-probe.mjs --rule vb --size big --seed 2 --periods 12 --gain 25 --json <scratch>/bots/D4/today_s2.json > <scratch>/logs/bots-D4-today-s2.log 2>&1
+cmd|<scratch>/bots/D4/today_s3.json|mkdir -p <scratch>/bots/D4 && node --max-old-space-size=3200 <scratch>/bin/held-probe.mjs --rule vb --size big --seed 3 --periods 12 --gain 25 --json <scratch>/bots/D4/today_s3.json > <scratch>/logs/bots-D4-today-s3.log 2>&1
+endgate
