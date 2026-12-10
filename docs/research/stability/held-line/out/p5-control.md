@@ -1,0 +1,21 @@
+F9 against phase 2's A0: EQUAL: 3 files, 87817 rows
+- sl/F9/big_s1.rows.json: cache at the push 0, at the end 161; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8506, 12|12 0.8506
+- sl/F9/big_s2.rows.json: cache at the push 0, at the end 168; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8506, 12|12 0.8506
+- sl/F11/big_s1.rows.json: cache at the push 0, at the end 161; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- sl/F11/big_s2.rows.json: cache at the push 0, at the end 171; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- sl/F11/big_s3.rows.json: cache at the push 0, at the end 169; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- sl/F11/big_s4.rows.json: cache at the push 0, at the end 158; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- sl/F11/big_s5.rows.json: cache at the push 0, at the end 152; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- sl/F13/big_s1.rows.json: cache at the push 0, at the end 161; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- sl/F13/big_s2.rows.json: cache at the push 0, at the end 171; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- sl/F13/big_s3.rows.json: cache at the push 0, at the end 169; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- sl/F13/big_s4.rows.json: cache at the push 0, at the end 158; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- sl/F13/big_s5.rows.json: cache at the push 0, at the end 152; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- hw/F9/big_s1.rows.json: cache at the push 0, at the end 151; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8506, 12|12 0.8506
+- hw/F11/big_s1.rows.json: cache at the push 0, at the end 152; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- hw/F11/big_s2.rows.json: cache at the push 0, at the end 167; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- hw/F11/big_s3.rows.json: cache at the push 0, at the end 165; RAIL_SPEEDS [5, 7, 9, 11]; pull at 11|12 0.8086, 12|12 0.8086
+- hw/F13/big_s1.rows.json: cache at the push 0, at the end 152; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- hw/F13/big_s2.rows.json: cache at the push 0, at the end 167; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+- hw/F13/big_s3.rows.json: cache at the push 0, at the end 165; RAIL_SPEEDS [5, 7, 9, 11, 13]; pull at 11|12 0.8086, 12|12 0.7920
+rows.json files 19; the cache at the push not 0: none; the dose against the rows, largest difference 9.09e-13
