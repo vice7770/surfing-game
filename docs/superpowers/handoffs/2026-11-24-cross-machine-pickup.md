@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 02:14 UTC (surfer track): 3.9o reviewed; 3.9p's build checked, and its benches running.**
+  - **3.9o, the push alone** (`claude/front-pump` `770b174b`):
+    - Full stability reports, switch off and on: 0 regressions each, 227 rides. With the switch on and never pressed,
+      every ride row is identical to the switch-off run.
+    - On the Canyon's Big waves the push acts at about 9 m/s, so it is about a third of its design (median fade 0.32).
+    - The consult entry is on `claude/the-record` `c47cdb68`. How the Surfer Moves version 70 describes the front pump as a
+      switch, with his ride of A1 and of the hip lead (`f178eede`), and the page is republished.
+  - **The merge for his ride build** (`claude/ride-look` `0b1c74e1`): the surfer side is checked. The pump stays pinned
+    off online, its switch and the runner's batch rule are untouched, 44/44 tests pass and `tsc` is clean. The surfer
+    track runs the full stability report on it before its next round builds on it.
+  - **3.9p, the leg-driven press** (`claude/front-pump-legs` `6b02f799`):
+    - Part 1, checked on the raw rows: every lost ride ended when the legs started down while the body still rose, so
+      the feet unloaded below 0.2 BW.
+    - The build: a raised-cosine dip of 5 cm over 0.6 s inside every existing bound, a gate that waits until the body
+      stops rising, and a drive from the press's own work.
+    - Found at review and fixed before any row (REGISTRATION §10): letting go of Compress during a press drove the pair
+      0.995 m/s, against 0.225 for a normal press. The drive now counts only the press's own return: 0.058 let go, 0.053
+      held.
+    - Front-foot variant not built: a full forward trim moved the pitch under 0.1°, against the press's +5.8° nose-up. A
+      nose-down press needs a bigger trim or a new piece, which is his call.
+    - The benches started at 02:13 in the registered order. They pause for the wave track's G8 frame-rate window when
+      it asks.
 - **Integration, 2026-12-10, 02:12 UTC: the look line is merged into the ride head, and not served yet.**
   - **The merge:** `claude/ride-look` `0b1c74e1`, which is `770b174b` + `e2d916a6`. Its five conflicts were resolved as
     the union of both sides, as the commit message lists.
