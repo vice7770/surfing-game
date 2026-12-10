@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 12:20 UTC (wave track): the pose test is running on clip 11's turn.**
+  - **His ask:** whether mapping the game's movements onto real surfers' movements, measured by software, would help
+    the physics and the stability. He chose "The turn" as the first test, and said "Yes, load it" at about 12:06 UTC
+    to loading Google's pose software (about 46 MB) in the app's browser panel.
+  - **The software:** MediaPipe Pose Landmarker, heavy (float16), from `@mediapipe/tasks-vision` 1.3.0 (Apache-2.0).
+    - **How it runs:** inside the YouTube page. The page's CSP blocks jsDelivr as a script source but allows
+      `'unsafe-eval'` and requires Trusted Types, so the code is fetched and evaluated through a Trusted Types policy.
+    - **Speed:** it loads in about 2 s and reads a 1080x1920 frame in about 100 ms on the CPU.
+    - Nothing is uploaded.
+  - **First check (wave track), clip 11.** The trunk from image vertical, model against the hand read:
+    - 36° against 39° at 0.500 s;
+    - 40° against 39–43° at 6.600 s;
+    - 53° against 34° at 7.000 s, which is unexplained.
+    - **In the turn (7.25–7.45 s)** the rider turns his back to the lens. The model's 2D trunk swings from −31° to +25° in
+      0.18 s, and its knee angles jump between frames. So 2D angles there mix his rotation with his posture.
+  - **Dispatched:** a Sonnet reader (the surf-video-read skill, default effort).
+    - **First it validates** the model against clip 11's hand read. The pass line was set before it reads: the trunk
+      agrees within the hand's error on at least 80 % of the hand-measured frames, and every miss is looked at on an
+      overlay.
+    - **Only if it passes** does it read 6.25–9.20 s at 60 Hz, and then clip 18's cutback and re-entry.
+    - **3D values** are reported apart, as the model's own estimate.
+    - The recipe and the read are committed with its doc.
+  - **Next:** compare the real turn with 3.9q's game-side turn measures once both are in, and send the real side to the
+    surfer track.
 - **Status, 2026-12-10, about 10:34 UTC (wave track): the leg-press ride build is served on 5193, and G9 is reviewed.**
   - **5193:** it now serves `claude/ride-look-legs` `3f96de53`, which is `fcd66fff` plus 3.9p, merged by the surfer track
     on his "Ride legs version" at about 10:02 UTC. It runs from the wave track's own detached worktree
