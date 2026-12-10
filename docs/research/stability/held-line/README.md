@@ -17,6 +17,10 @@
    much faster, but more fall, and sooner: the first turn up from your catch falls 31–32 times in 37 against 20 in 42.
    At these speeds the balance's picture of the board on its rail is the one measured at 9 m/s; measuring it at 11 and
    13 m/s is the next step proposed.
+5. Measured (probe-only, a captive board on flat water), the 9 m/s rows are wrong at 11 and 13 m/s by more than the
+   15 % the balance is built to tolerate. On a rail of 15° or more the board has less side grip, rights itself less and
+   is less damped than the balance's picture, and its side grip turns over at 31–32° of rail, not 19°. At 9 m/s today's
+   table is reproduced. A switch with the measured rows (`?railPlant=fast`) is the step proposed.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -27,6 +31,7 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
 - phase 2: G (13:27, the build and the runs), G.5 (13:34), G.6 (13:38), H (14:05, seeds 6–7), I (14:07, the runs cut) and
   J (14:33, `speed` on his way and the turn back);
 - phase 3: K (15:49, the rail-cap grid), K.4 (15:55) and L (16:25, b1 cut).
+- phase 4: M (16:38, the rail plant at 9, 11 and 13 m/s).
 
 Every number below gives its input, sample, time and frame.
 
@@ -1220,6 +1225,211 @@ Two candidates, weighed. Each would be off by default. Each is judged on falls a
 - Step 2 only if the rows differ by more than 15 %. Judge it on the 8 s lines, with the lean's rate as a stability line.
 - If step 1 shows the 9 m/s rows hold at speed, the picture is not the cause of these falls. The next question is then the lean asked at speed (50° whatever the speed) and how fast the balance goes for it.
 
+## Phase 4: the board's rail measured at 9, 11 and 13 m/s (probe-only; amendment M)
+
+**The question.** Above 9 m/s the balance reads the rail's part of its picture from the 9 m/s rows (`RAIL_SPEEDS` is 5,
+7, 9). Measured at 11 and 13 m/s, are those rows within the 15 % the design is robust to?
+
+**The run [M].**
+- 3.2m's `rail-dig/settled.probe.ts`, unchanged, run as 3.2m ran the table: the free set, 10 s holds, the number kept the
+  last second's mean, the settled flag on its two halves.
+  - Input: a captive board on flat water, its roll held at the rail, yaw and slip free for 8 s to find the trim. The
+    twelve derivatives (roll, slip, yaw rate and roll rate, each as N, Y and K) are central differences about that trim.
+  - Sample: 9, 11 and 13 m/s × rails of 0, 10, 15, 20, 30 and 40°, 18 cells.
+  - Each cell is one node process (`tools/build.sh p4`: the probe bundled with a two-line `vitest` shim) under the queue
+    and the caps file, and stop.sh covers it.
+  - Time: 9–10 s of wall time per cell; 16:39–16:46 UTC, one at a time.
+  - Rows: `out/p4-cells.jsonl`; read: `out/p4plant.md` (`tools/p4plant.py`).
+- No game code; nothing in `src` changed.
+
+### The control: today's table is reproduced [M]
+
+The 9 m/s cells against `RAIL_PLANT`'s 9 m/s rows (= `settled-long.jsonl`), read before any 11 or 13 m/s cell ran (the
+queue's gate):
+- **0 of 80 settled numbers miss by 3 % (or 3 units).** The trims are identical to the last digit, and 48 of the 72
+  derivatives too.
+- The rest differ by 1.3 % or less on sets settled in both, or by 1.2 units or less on small terms (the side force and
+  roll moment per yaw rate at 40°). The 0° roll set, unsettled in 3.2m, settles now, 1.7 % from it.
+- Two sets ring in both runs and differ more: 10°'s slip (K −8 %) and 30°'s slip (Y +9 %).
+- Why any number differs at all (each cell run alone against 3.2m's sweep, or the code since 2026-11-13 with every
+  switch off) is not traced.
+
+**So the table is not stale at 9 m/s, and the 11 and 13 m/s rows were read against it.**
+
+### What the balance's picture says against what the board does [M]
+
+The picture is what the game composes: the straight table (`PLANT_SPEEDS`, held at its 12 m/s row above 12) plus the
+9 m/s rail part. The board is this run's cell. `~` marks a set flagged unsettled.
+
+| term | speed | 0° | 10° | 15° | 20° | 30° | 40° |
+|---|---|---|---|---|---|---|---|
+| side force per rad of slip, N | 9 | 2234 → 2277 | 1562 → 1604~ | 547 → 589 | −194 → −152 | −541 → −499~ | −579 → −537 |
+| | 11 | 3243 → 3282 | 2570 → 2208 | 1556 → 1016 | 814 → 293 | 467 → 10 | 429 → −144~ |
+| | 13 | 3741 → 4430 | 3069 → 2996 | 2054 → 1713 | 1313 → 909 | 966 → 160~ | 928 → −595 |
+| roll moment per rad of roll, N·m | 9 | −327 → −281 | −192 → −146 | −130 → −85 | −25 → 21 | 31 → 77 | 2 → 48 |
+| | 11 | −357 → −350~ | −222 → −233 | −160 → −36 | −55 → 63 | 1 → −32 | −28 → −77 |
+| | 13 | −449 → −530~ | −314 → −160~ | −252 → −18 | −147 → 47~ | −91 → −30 | −120 → 45 |
+| yaw moment per rad of slip, N·m | 11 | −967 → −945 | −1065 → −959 | −1133 → −1008 | −1263 → −1153 | −1254 → −776 | −1133 → −788~ |
+| | 13 | −1116 → −1353 | −1214 → −1239 | −1282 → −1427 | −1412 → −1497 | −1403 → −1059~ | −1282 → −1198 |
+| yaw moment per rad/s of yaw rate, N·m·s | 11 | −33 → −32 | −39 → −37 | −44 → −37 | −49 → −41 | −56 → −37 | −63 → −39 |
+| | 13 | −34 → −40 | −41 → −34 | −45 → −45 | −50 → −35 | −57 → −40 | −64 → −69 |
+| roll moment per rad/s of roll rate, N·m·s | 11 | −6 → −5 | −10 → −8 | −10 → −12 | −10 → −11 | −9 → 1 | −8 → 6 |
+| | 13 | −6 → −6 | −10 → −23 | −11 → −11 | −11 → −8 | −10 → 2 | −9 → −8 |
+
+At 9 m/s the picture's straight row differs from this method's own 0° row (−327 against −281 N·m/rad on the roll), and
+that offset carries along the rail; the rail's part itself is reproduced.
+
+At 11 and 13 m/s on a rail of 15° or more, the board has less of everything that steadies it than the picture says:
+- less side grip;
+- less roll righting, which is near zero or tipping at 15–20°;
+- less yaw damping at 30–40° (about 35 % less at 11 m/s);
+- slightly negative roll damping at 30–40° at 11 m/s.
+
+### The ratios per rail (M.3) [M]
+
+D(v, θ) / D(9, θ), the rail's difference from the 0° row at the speed against the one the balance holds. The summary is
+the median over the terms that are not small:
+
+| rail | 11 m/s | 13 m/s | side force per slip, 11 / 13 | roll moment per roll, 11 / 13 |
+|---|---|---|---|---|
+| 10° | 0.89 | 2.13 | 1.60 / 2.13 | 0.86 / 2.74 |
+| 15° | 1.25 | 1.14 | 1.34 / 1.61 | 1.60 / 2.60 |
+| 20° | 1.12 | 0.77 | 1.23 / 1.45 | 1.37 / 1.91 |
+| 30° | 0.65 | 0.93 | 1.18 / 1.54 | 0.89 / 1.40 |
+| 40° | 0.73 | 1.10 | 1.22 / 1.79 | 0.83 / 1.75 |
+
+The rail's part does not scale as the speed squared (1.49 and 2.09).
+- The side force's rail part grows by 1.2–1.6 at 11 m/s and by 1.45–2.1 at 13. But the straight side force grows by
+  1.44 and 1.95, so the board keeps more of it at a small rail and loses it later.
+- The rail's part of the yaw moment per slip turns over at 30–40° (ratios −0.6 to −1.0).
+- The full table is in `out/p4plant.md`.
+
+**This rules out the cheap option phase 3 weighed:** scaling the 9 m/s rows by the speed squared.
+
+### The slip flip, the pull, the cells that don't settle [M]
+
+- **The slip flip** (the side force per slip crossing zero): 19.0° at 9 m/s, **30.7° at 11 and 32.1° at 13**.
+  - The balance's picture at 11 and 13 m/s never crosses zero up to 40°: +429 and +928 N/rad there.
+- **The pull at 30° and 40°:**
+  - 11 m/s: 0.757 and 0.757;
+  - 13 m/s: 0.746 and 0.803 (the latter from a trim that is not a trim, below);
+  - at 9 m/s: 0.775 and 0.757.
+  - At 10–20° it is 0.04–0.08 lower than at 9 m/s (0.825 / 0.784 / 0.762 at 11, 0.787 / 0.758 / 0.754 at 13).
+- **Cells with a set that does not settle:** 6 of the 12 at 11 and 13 m/s.
+  - 11 m/s: 0° roll and 40° slip. 13 m/s: 0°, 10° and 20° roll, and 30° slip.
+  - 9 m/s: 10° and 30° slip, as in 3.2m.
+  - Most rings are small beside the errors above. Two are not:
+    - 13 m/s at 20°: its roll set's side force swings −140 to −740 over the last 4 s, and its trim porpoises (pitch
+      spread 1.2°);
+    - 9 m/s at 10°: the slip set's side force swings 1270 to 1850 and its roll moment −83 to −183 over the last 4 s.
+- **13 m/s at 40° is not a trim.** Over the trim's last 2 s its yaw rate spans 7.2 rad/s and its pitch 24.8°. The probe
+  still counts it, since its mean slip is under 20°, and its four sets read settled. Its row should not be used.
+
+### The 15 % rule (M.4) [M]
+
+e = |D(9, θ) − D(v, θ)| / max(|M(v, θ)|, 0.1 × that term's largest at the speed). That is the held rows' error as a
+share of the derivative the balance uses.
+
+| speed | as registered (the set settled at 9 m/s and at the speed) | strict (the 0° sets settled too; 13 m/s at 40° left out) |
+|---|---|---|
+| 11 m/s | 36 of 60 terms over 0.15 | 25 of 36 |
+| 13 m/s | 34 of 60 | 23 of 30 |
+
+**The 9 m/s rows are off by more than 15 % at 11 and at 13 m/s.**
+- The largest e are on small terms (the roll moment per roll rate at 30°: 7.6 at 11 m/s, 5.1 at 13).
+- Among the large terms:
+  - the side force per slip at 20°: 854 against 293 at 11 m/s (e 1.71), 2002 against 909 at 13 (e 1.20);
+  - the roll moment per roll at 15°: e 3.3 at 11 m/s and 6.0 at 13 (the 0° roll set rings there, by ±18 and ±20 N·m,
+    small beside the errors of 117 and 315).
+
+**Where the game reads it.** This is not part of the rule; it was computed after the rows [I for the reading].
+- The design reads the rail table only at the schedule's rail, which stops at 12° (`SCHEDULE_RAIL_CAP`). The pull is
+  also read at the lean's rail while the schedule's rail is found.
+- At 12°, between the 10° and 15° cells, the picture (as the rule composes it: this run's 0° row plus the 9 m/s rail
+  part) against the board:
+
+  | term | 11 m/s | 13 m/s |
+  |---|---|---|
+  | side force per slip, N | 2204 → 1731 (+27 %) | 3352 → 2483 (+35 %) |
+  | roll moment per roll, N·m | −190 → −154 (+23 %) | −370 → −103 (3.6×) |
+  | roll moment per slip, N·m | −36 → +481 (the wrong sign) | −258 → +505 (the wrong sign) |
+
+- These lean on the ringing sets: 9 m/s at 10° slip, 11 and 13 m/s at 0° roll, and 13 m/s at 10° roll.
+  - The 9 m/s 10° slip set's ring, about ±300 N on the side force and ±50 on the roll moment, brings the side force's
+    +27 % to roughly 15–40 %.
+  - The roll moment per slip's sign stands.
+- The design's speeds stop at 12 m/s (`SCHEDULE_SPEEDS`), so 13 m/s would enter only as the far end of the 11–13 m/s
+  interpolation.
+
+### The predictions, scored (amendment M.5)
+
+1. The control within 3 %: **held** (0 of 80).
+2. The ratio per rail 1.3–1.7 at 11 m/s and 1.7–2.4 at 13, at 15–40°: **failed**.
+   - The medians are 0.65–1.25 at 11 m/s and 0.77–1.14 at 13.
+   - The side force alone is near it: 1.18–1.34 and 1.45–1.79.
+3. The slip flip between 15 and 22°: **failed**. It is 30.7° and 32.1°.
+4. The pull at 30–40° within 0.70–0.85: **held** (0.746–0.803; 0.803 from 13 m/s at 40°, not a trim).
+5. At most 3 of the 12 cells unsettled: **failed**. 6 are, and 13 m/s at 40° is not a trim.
+6. Off by more than 15 % at 13 m/s, likely at 11: **held at both**.
+
+### Step 2 proposed: `?railPlant=fast` (nothing built)
+
+**The build** (one builder round, `src/physics/predictiveBalance.ts`):
+- Behind a switch, off by default and pinned off online, the rail table gains 11 and 13 m/s from `out/p4-cells.jsonl`.
+  Each unsettled set carries a comment, as 3.2m's rows do.
+- 13 m/s at 40° is left out, so 13 m/s above 30° reads its 30° row by the table's own rule for a missing row (as 5 m/s
+  above 20° does).
+- `correctionIn` (and so `railCorrection` and `plantAt`) and `railPull` read the switch. `FROZEN_PLANT` (the `sink` path)
+  has no 11 or 13 m/s rows and stays as it is.
+- The design cache's key carries the switch.
+
+**Tests, by path:**
+- off is today's ride frame for frame;
+- on, the rows at 9 m/s and below are unchanged, and at 11 and 13 m/s the correction equals the measured differences;
+- every design at 9–12 m/s, every stance depth and rails of 0–12° is stable with the switch on.
+
+**The benches (8 s), paired against A0** (today, the switch off):
+- 1a on seeds 1–5 (the S-lines from his catch, `sline` and `sline1`);
+- hw on seeds 1–3 (his way);
+- optionally seeds 6–7 held out, as amendment H did.
+
+**The lines:**
+- primary: 1a's first up turns that fall (A0: 20 of 42), with any fall before the turn counted;
+- hw's falls by 8 s, paired, and the falls to the outside;
+- **the two new lines:**
+  - the lean's rate at 11 m/s or more is a stability line: a rise of more than 10 °/s over A0's 54 °/s fails it, since a
+    faster lean-in has fallen in every round;
+  - the falls' time, paired: a p50 0.25 s or more sooner fails it, CLAUDE.md's regression rule;
+- agility: the heading by 1.2 s, paired, and the speed kept over the turn pairs;
+- mechanism: the forward run's miss at 11.5–13 m/s, rails of 18–30°.
+
+**The stability reports:**
+- the quick report after the change, with the switch off: it must equal the braced baseline, with 0 regressions;
+- the quick report with the switch on;
+- the full report before review.
+- Their test wave rides at 5–7.5 m/s, below where the switch acts (above 9 m/s). They guard the off path and the slow
+  speeds only.
+
+**Cost:**
+- the builder round with its tests;
+- about 35 minutes for the benches at 4 at once (phase 3's 8 jobs);
+- the two quick reports and the full one.
+
+A cheaper first half exists: run the benches probe-only, with the rows pushed into the bundle's table one variant per
+process (the table is module state). The switch, its tests and the stability reports would then be built only if that
+helps.
+
+**Predictions, against A0** (low confidence; as phase 3 wrote them):
+- the forward run's miss within ±3°;
+- the lean's rate 35–80 °/s;
+- 1a's falls 14–26 of 42;
+- hw by 8 s within ±4 of 26, with falls to the outside A0's + 2 or fewer and the falls' p50 not sooner than 3.0 s;
+- the heading by 1.2 s −3 to +8°.
+
+One thing step 1 adds [I]: at the 12° cap the measured board rights itself less (−154 against −190 N·m/rad at 11 m/s,
+−103 against −370 at 13). A design on that may well lean him in faster, and the lean-rate line is the one to watch.
+Every earlier picture change that leaned him in faster fell.
+
 ## Not final
 
 - **D7 does not separate the start lean from the estimator's start.** The balance's estimator starts at 0 at placement
@@ -1278,12 +1488,25 @@ Two candidates, weighed. Each would be off by default. Each is judged on falls a
 - **Phase 3: hw's lean rates and commands were not read**; its regressions' mechanism is 1a's, inferred.
 - **Phase 3: b1 was cut (amendment L)**; no 5 s bench and no stability report (no `src` change).
 - **Phase 3: the forward run's bins thin** as the turns fall sooner (C20 at rails of 24–30°: 6 samples, 3 turns).
+- **Phase 4 is a captive board on flat water**, the method 3.2m used. Whether the board on the Canyon's face at 11–13
+  m/s behaves as these rows say is not read.
+- **Phase 4: half the 11 and 13 m/s cells carry a ringing set** (6 of 12), and 13 m/s at 40° is not a trim. The
+  verdict holds on the strict count (the 0° sets settled too; 25 of 36 and 23 of 30 over 0.15).
+- **Phase 4: the reading at the 12° cap was computed after the rows** (not registered). It leans on 9 m/s 10°'s ringing
+  slip set (±300 N on the side force).
+- **Phase 4: the small differences from 3.2m's table** (1.3 % or 1.2 units at most on settled sets; 48 of 72 to the last
+  digit) are not traced.
+- **Phase 4: the straight table** (`PLANT_SPEEDS`) differs from this method's own 0° rows at 9 m/s (the roll moment per
+  roll −327 against −281; the side force and roll moment per yaw rate, the side force's put down by 3.2m to a one-sided
+  difference). At
+  13 m/s it is held at its 12 m/s row, while the board's 0° row is 18–26 % larger on the slip's three terms and the roll
+  moment. Not part of the rule.
 - **Phase 2: the quick report's rides do not reach where the arms act** [I]. They stand at 5.2 and 7.5 m/s; `speed` moved
   no row, and `ceiling` (from 9 m/s) one.
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), in its wording. Items 11–12 come from phase 3 and are not yet applied.
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), and items 11–12 in version 74 (59653f02), in its wording. Items 13–14 come from phase 4 and are not yet applied; their line numbers are version 74's.
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -1327,3 +1550,14 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), in its wo
 12. **Where HSM describes the rail's plant** (`RAIL_PLANT`, the schedule's design at a rail): it is measured at 5, 7 and
     9 m/s and held at its 9 m/s rows above that (`RAIL_SPEEDS`), so at 11–12 m/s, where the first up turns fall, the
     balance's picture of the board on its rail is the 9 m/s one; the straight part of the picture is measured to 12 m/s.
+13. **Line 542, "Its picture of the board" (`blend()`)**, after "held at its 9 m/s rows above that": measured at 9, 11 and
+    13 m/s (3.9q's fourth phase; probe-only, a captive board on flat water, 10 s holds), the 9 m/s rows are off by more
+    than the 15 % the design tolerates at both speeds (25 of 36 and 23 of 30 settled terms), while at 9 m/s today's table
+    is reproduced (0 of 80 numbers off by 3 %). On a rail of 15° or more at speed the board has less side grip, rights
+    itself less (near zero or tipping at 15–20°) and is less damped in yaw than the picture. Its side grip turns over at
+    31–32° of rail, not 19°. At the 12° cap itself the picture overstates the roll righting by 23 % at 11 m/s and 3.6×
+    at 13 [I: computed after the rows; a ringing cell].
+14. **Line 1204, "Next: measure the board on its rail at 9, 11 and 13 m/s…"**: done (`claude/held-line`). The rows are
+    off by more than 15 %, and the rail's part does not grow as the speed squared, so a scaled 9 m/s table is ruled out.
+    Next (proposed): the measured rows behind a switch, `?railPlant=fast`, judged on the 8 s lines with the lean's rate
+    at 11 m/s or more as a stability line.

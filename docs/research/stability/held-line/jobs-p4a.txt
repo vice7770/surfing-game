@@ -1,0 +1,2 @@
+# 3.9q phase 4 (amendment M): the timing cell, 13 m/s at 20 deg, alone
+cmd|<scratch>/runs/p4/v13r20/done.txt|mkdir -p <scratch>/runs/p4/v13r20 && PART=free SPEEDS=13 RAILS=20 HOLD=10 LADDER=0.35,0.6,1,2,4,6,8,10 KEEP=1 OUT=<scratch>/runs/p4/v13r20/cell.jsonl node --max-old-space-size=2048 <scratch>/bin/plant-probe.mjs --out <scratch>/runs/p4/v13r20 && date -u +%H:%M:%S > <scratch>/runs/p4/v13r20/done.txt
