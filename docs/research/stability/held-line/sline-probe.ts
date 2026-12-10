@@ -1,3 +1,8 @@
+// 3.9q phase 3 (REGISTRATION.md amendment K): a variant's extra may carry `&railCap=C` (degrees), read by this probe only
+// (the game's address parser ignores it): each of that variant's riders gets the balance's schedule cap C, the value the
+// rider option `balance.railCap` sets (`AttachedRider`'s constructor: (C x pi) / 180, SCHEDULE_RAIL_CAP's 12 without it).
+// `RideSession` does not pass `balance` through, so the probe writes the rider's own field right after the session is made,
+// before any step (the field is read only in the steps). Without `&railCap` nothing changes.
 // 3.9q phase 2 (REGISTRATION.md amendment G): (1) `upTurn` added to `RIDER_KEYS`, so a variant's `&upTurn=rail|speed|ceiling`
 // reaches the rider, and (2) a read-only `ut` object in the `o` row on a rider with the switch (`AttachedRider.upTurnProbe`).
 // With the switch off every row is phase 1's.
@@ -952,7 +957,7 @@ function organicMode(): void {
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
   const OUT_DIR_BODY = `${OUT_DIR}/body`, GROUP_BODY = GROUP, SEED_BODY = SEED;
-  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number }
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number }
   const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
     // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
     // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
@@ -966,6 +971,10 @@ function organicMode(): void {
     const cut = pair.indexOf('=');
     const name = cut < 0 ? pair : pair.slice(0, cut);
     const vSearch = `${OWNER}${EXTRA}${cut < 0 ? '' : pair.slice(cut + 1)}`;
+    // 3.9q phase 3: the probe's own `&railCap=C` (degrees).
+    const capRaw = new URLSearchParams(vSearch).get('railCap');
+    const railCap = capRaw === null ? undefined : Number(capRaw);
+    if (railCap !== undefined && !(railCap > 0 && railCap <= 40)) throw new Error(`variant ${entry}: railCap must be in (0, 40]`);
     (globalThis as { location?: { search: string } }).location = { search: vSearch };
     const vConfig = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as Record<string, unknown>;
     for (const key of new Set([...Object.keys(config), ...Object.keys(vConfig)])) {
@@ -977,7 +986,7 @@ function organicMode(): void {
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
-    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK };
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}) };
   });
   (globalThis as { location?: { search: string } }).location = { search };
   const emitTo = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
@@ -1174,6 +1183,8 @@ function organicMode(): void {
     const trial: Trial = { placed: sim.solver.time, index, riders: [] };
     for (const v of variants) for (const script of SCRIPTS) {
       const session = new RideSession(v.opts as ConstructorParameters<typeof RideSession>[0]);
+      // 3.9q phase 3: `balance.railCap`, as the constructor sets it.
+      if (v.railCap !== undefined) (session.rider as Any).railCap = (v.railCap * Math.PI) / 180;
       session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
       trial.riders.push({ v, script, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seenBehind: false, done: false });
     }

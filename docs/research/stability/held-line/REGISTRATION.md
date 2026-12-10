@@ -874,3 +874,79 @@ and on the turn back (his complaint 3). No row of either bench exists for any ar
 | peak yaw toward the steer, Compress | 3–8 °/s below A0's | 3–8 °/s below A0's |
 | G3: the Compress turn back | – | 0.03–0.20 s slower on the median; the heading the new way at +0.5 s 0.5–3° less (G3 not met) |
 | V1: paired speed through the water at tS 3, 4 and 5 | within ±0.1 m/s | within ±0.1 m/s |
+
+## Amendment K (15:49 UTC, the coordinator's 15:45 note): phase 3, the schedule's rail cap at 12, 16 and 20°, before any row
+
+Phase 2 is accepted at 3f942097. Phase 3 is its proposal B: a probe-only grid of the balance's schedule cap
+(`SCHEDULE_RAIL_CAP`, 12° today; the rider option `balance.railCap`). It is a diagnostic with an open cause: judged, not
+tuned. No `src` change, so no stability report this phase. No row of any C exists.
+
+**Read first (prior attempts):**
+- 3.2m's grid (`3.2/README.md` Part 12 §4, `3.2/results/turn-capgrid-32m.jsonl`): one full-stick turn at 7.7 m/s on flat
+  water, and the turn pair. Caps 9–13° are a plateau with no bottom-turn fall; 15° brings 2 bottom-turn falls back; at 20°
+  the board spins out (peak yaw 280–318 °/s); at 25° and above the turn goes slow and the rider falls sooner. It was never
+  swept at 10–12 m/s or on this wave.
+- How the Surfer Moves (line 1383): 3.6t's picture "fades to today's by the 12° cap", and the schedule's rail sits at the
+  cap through the steer.
+- **Found reading the source, before any row:** the rail's plant (`RAIL_PLANT`) is measured at 5, 7 and 9 m/s and held
+  outside them (`railCorrection`, `railPull`), at rails to 40° (`railLimit`). So at 10–12 m/s a design at a rail of 16 or
+  20° is the 9 m/s table's. The pull there is 0.76–0.78 at rails of 30–40°, so the schedule's own rail for an ask of 50°
+  is far past 20° (atan(tan 50° / 0.77) ≈ 57°, held to the table's 40°) [I]: the cap should bind at 16 and 20 as it does at 12.
+- **Read from phase 2's A0 rows before this amendment** (they are C = 12's): the schedule's rail (`b.kRail`) reaches 12°
+  on 18 of 19 `hisway:sline` and 18 of 19 `hisway:left` rides (seeds 1–3), and on none of the 19 no-stick `hisway` rides
+  of 1a or hw. Each ride's peak yaw rate (`f.yaw`, absolute, standing, up to 0.25 s before a fall): over 200 °/s on 0 of
+  78 S-line rides, 0 of 95 hw rides and 2 of 228 b1 rides; p90 142, 106 and 106 °/s.
+
+### K.1 The build and the controls
+
+- **The probe** (`sline-probe.ts`, bundled as `<scratch>/bin/cap-probe.mjs` from the commit that carries this amendment):
+  a variant's extra may carry `&railCap=C`. The probe reads it (the game's address parser ignores it) and writes
+  (C × π) / 180 into each of that variant's riders' own `railCap` field, right after the session is made and before any
+  step. That is the value the constructor sets from `balance.railCap`; `RideSession` does not pass `balance` through, and
+  the field is read only in the steps. Without `&railCap` nothing changes. This replaces the env `BALANCE` read the note
+  names: a variant's own cap lets the three Cs ride one sea per seed, as phase 2's arms did.
+- **Control 1:** C = 12's rows equal phase 2's A0 rows at zero tolerance, row for row and key for key, on every bench and
+  seed run (S-lines 1–5, hw 1–3, b1 1–3). Left out: `variant`, `variants`, the `done` row's `seconds`, the `control` row's
+  `spinUp`, and `&railCap=12` in the `control` row's `search` (`tools/p3ctl.py`). Nothing is read until it passes on the
+  seeds it covers.
+- **Control 2:** on every ride whose schedule rail stays below 12° throughout at C = 12, the C = 16 and C = 20 rows equal
+  C = 12's (the cap never binds there).
+
+### K.2 The runs (`jobs-p3.txt`, `tools/queue.py`, the caps file before every start; `stop.sh` covers them)
+
+- `vb` Big, his address and build as phase 2. Variants `<bench>/C12=&railCap=12`, `C16=&railCap=16`, `C20=&railCap=20`, one
+  process a bench and seed:
+  - **primary**: 1a's S-lines (`hisway`, `hisway:sline`, `hisway:sline1`, `@1,8`), seeds 1–5 (no body tap); hw (`hisway`,
+    `hisway:left|right|rev|revR`, `twin`, `@1,8`), seeds 1–3;
+  - **secondary**: b1 (`@1,5`, the four stances' left, right and straight, `twin`), seeds 1–3.
+- Labels: `tools/label.sh` (the report's cause rule).
+
+### K.3 The lines and the predictions, each C paired with C = 12 on the same rides
+
+| line | reader | C = 12 (phase 2's A0) | C = 16 | C = 20 (phase 2's proposal) |
+| --- | --- | --- | --- | --- |
+| **P1** hw: steered balance falls by tS 8 (of 38) | `hwlines.py` | 26 | within ±3 | within ±4 |
+| **P2** falls to the outside: hw steered; 1a first up turns | `hwlines.py`, `p2up.py` | 1; 0 | C12's + 1 or fewer, each | C12's + 2 or fewer, each |
+| **P3** 1a first up turns that fall (the registered window, seeds 1–5) | `p2up.py --base C12` | 20 of 42 | 15–21 | 12–20; any gain on turns pressed at 11.5 m/s or more |
+| **P4** G1 on hw: the heading toward the steer at tS 2.5 from tS 1.0, `hisway:left|right`, paired median | `hwlines.py` | – | +0 to +2° | +0 to +3° |
+| **P5** 1a: the first up turn's heading change by 1.2 s from its start, paired, standing at 1.2 s in both | `p3turn.py` | – | +0 to +2.5° | +0 to +4° |
+| **P6** the forward run's miss at 11.5–13 m/s, rails 18–24° / 24–30° (p50) | `aheadrail.py` | +3.6 / +7.9° | +0.5 to +3 / +3 to +7° | within ±2.5° at both |
+| **P7a** hw: the peak yaw toward the steer, tS 1.0 to the release, p50 | `hwlines.py` | 34 °/s | up 0–25 °/s | up 0–60 °/s |
+| **P7b** spin-outs: rides whose peak yaw (absolute, standing, to 0.25 s before a fall) passes 200 °/s, S-lines + hw + b1 | `p3turn.py` | 0 + 0 + 2 | 0–2 more | 0–6 more (3.2m's risk) |
+| **S1** b1: Compress balance falls (38 turns) | `lines.py` | 18 | within ±3 | within ±4 |
+| **S2** b1: rides lasting at C = 12 that fall | `lines.py` | – | 0–4 | 0–4 |
+| **SG1** b1: G1, Compress, paired median | `lines.py` | – | +0 to +2° | +0 to +3° |
+
+- **The dose**: the schedule's rail (`b.kRail`) at +0.3 s from the first up turn's press equals C on 75 % or more of 1a's
+  first up turns.
+- **Not predicted (the question):** the direction of the ankle command at a lean of 30–45° in the falls (`lagsplit.py`):
+  the rows carry the balance's estimate, not its full state, so the design at the board's rail cannot be recomputed on them.
+- **Reported, not lines:** CLAUDE.md's three rules on hw and b1 (`regress.py`), each regression explained; 1a's S-line
+  standing counts at tS 3 / 5 / 8 (`sline.py`); hw's reversals and the turn pairs kept.
+- **The judgement, stability and agility side by side:**
+  - a C **helps** if P1 or P3 falls by 3 or more, with P2 within its line, no spin-out added (P7b) and P4 and P5 not
+    below −0.5°;
+  - it **trades** if it gains on one side and loses on the other (said plainly, with both numbers);
+  - it **fails** if neither P1 nor P3 falls by 3, or a spin-out or an outside fall comes with it.
+  If a C helps, the hand-back proposes the switch (for example a cap that rises with speed), with its own tests and the
+  stability report for the next phase. Nothing is built for it here.

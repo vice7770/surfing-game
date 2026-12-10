@@ -12,7 +12,8 @@
 #   bin/sline-body2.mjs   1c's amendments 2 and 2b: the body tap with the plane-behind measures
 #   bin/up-probe.mjs      phase 2 (amendment G): the S-line and bench probe with `upTurn` (`p2`)
 #   bin/held-probe-p2.mjs phase 2: the held probe with `upTurn` (`p2`)
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|body|body2|d5|d6|d7]
+#   bin/cap-probe.mjs     phase 3 (amendment K): the S-line and bench probe with the probe's own `&railCap=C` (`p3`)
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -21,6 +22,13 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "p3" ]; then
+  # Phase 3 (amendment K): a file of its own, so phase 2's bundle stays as it rode.
+  $R $D/held-line/sline-probe.ts -o $A/bin/cap-probe.mjs --format esm --platform node > $A/logs/build-cap-probe.log 2>&1
+  echo "phase 3 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p3.txt
+  cat $A/bin/built-p3.txt
+  exit 0
+fi
 if [ "$1" = "p2" ]; then
   # Phase 2 (amendment G): the S-line and bench probe and the held probe with `upTurn` in their keys, files of their own so
   # phase 1's bundles stay as they rode.

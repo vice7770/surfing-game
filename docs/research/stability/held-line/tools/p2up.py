@@ -1,7 +1,8 @@
 """3.9q phase 2 (REGISTRATION.md amendment G.4): the first up turns of 1a, each arm against A0, on `upturn.py`'s own turn
 reader (`turn_of`, `--from 0.2` as amendment F; nothing in it changed).
 
-usage: python3 -I p2up.py <runs dir> [--seeds 1,2,3] [--arms A0,R,S,C]   files <runs dir>/sl/<arm>/big_s<seed>.jsonl
+usage: python3 -I p2up.py <runs dir> [--seeds 1,2,3] [--arms A0,R,S,C] [--base A0]   files <runs dir>/sl/<arm>/big_s<seed>.jsonl
+(3.9q phase 3: `--base` names the arm the others are paired with, A0 by default; nothing else changed.)
 
 Per arm, `hisway:sline` and `hisway:sline1` pooled (and each apart):
 - **first up turns** reached, and those that **fall** by the registered window (a fall in the turn or within 0.5 s of its
@@ -24,6 +25,7 @@ args = sys.argv[1:]
 root = args[0]
 seeds = [int(x) for x in args[args.index('--seeds') + 1].split(',')] if '--seeds' in args else [1, 2, 3]
 arms = args[args.index('--arms') + 1].split(',') if '--arms' in args else ['A0', 'R', 'S', 'C']
+BASE = args[args.index('--base') + 1] if '--base' in args else 'A0'
 SCRIPTS = ('hisway:sline', 'hisway:sline1')
 q, fmt = U.q, U.fmt
 
@@ -36,7 +38,7 @@ for arm in arms:
                 continue
             for wave, rd in sorted(U.rides_of(path, script).items()):
                 rides.append(((arm, script, seed, wave), rd))
-c1, c2 = U.roll_sign([rd for k, rd in rides if k[0] == 'A0'] or [rd for _, rd in rides])
+c1, c2 = U.roll_sign([rd for k, rd in rides if k[0] == BASE] or [rd for _, rd in rides])
 s_q = 1 if c1 * c2 >= 0 else -1
 turns = {}
 for key, rd in rides:
@@ -105,19 +107,19 @@ for arm in arms:
             bins.setdefault(int(t['mech']['v0']), []).append(t)
     print(f"- {arm}: " + '; '.join(f"{b}-{b + 1}: {len(ts)}, {sum(1 for t in ts if t['falls'])}, {fmt(q([t['mech']['leanRate'] for t in ts if t['mech']['leanRate'] is not None], .5), 0)}" for b, ts in sorted(bins.items())))
 
-print('\nPaired with A0 (same script, seed and wave; both reach the first up turn)')
+print(f'\nPaired with {BASE} (same script, seed and wave; both reach the first up turn)')
 for arm in arms:
-    if arm == 'A0':
+    if arm == BASE:
         continue
-    both = [(t, turns[('A0',) + k[1:]]) for k, t in turns.items() if k[0] == arm and ('A0',) + k[1:] in turns]
-    hf = [k for k, t in turns.items() if k[0] == arm and ('A0',) + k[1:] in turns and t['falls'] and not turns[('A0',) + k[1:]]['falls']]
-    fh = [k for k, t in turns.items() if k[0] == arm and ('A0',) + k[1:] in turns and not t['falls'] and turns[('A0',) + k[1:]]['falls']]
-    only_a0 = [k for k in turns if k[0] == 'A0' and (arm,) + k[1:] not in turns]
-    only_arm = [k for k in turns if k[0] == arm and ('A0',) + k[1:] not in turns]
+    both = [(t, turns[(BASE,) + k[1:]]) for k, t in turns.items() if k[0] == arm and (BASE,) + k[1:] in turns]
+    hf = [k for k, t in turns.items() if k[0] == arm and (BASE,) + k[1:] in turns and t['falls'] and not turns[(BASE,) + k[1:]]['falls']]
+    fh = [k for k, t in turns.items() if k[0] == arm and (BASE,) + k[1:] in turns and not t['falls'] and turns[(BASE,) + k[1:]]['falls']]
+    only_a0 = [k for k in turns if k[0] == BASE and (arm,) + k[1:] not in turns]
+    only_arm = [k for k in turns if k[0] == arm and (BASE,) + k[1:] not in turns]
     same = sum(1 for t, u in both if json.dumps(t['samples'], sort_keys=True) == json.dumps(u['samples'], sort_keys=True))
     name = lambda ks: ', '.join(sc.split(':')[1] + f' s{sd} w{w}' for _, sc, sd, w in ks)
     print(f"- {arm}: {len(both)} paired ({same} with every sample equal); hold -> fall {len(hf)} ({name(hf)}); "
-          f"fall -> hold {len(fh)} ({name(fh)}); reached by A0 only {len(only_a0)}, by {arm} only {len(only_arm)}")
+          f"fall -> hold {len(fh)} ({name(fh)}); reached by {BASE} only {len(only_a0)}, by {arm} only {len(only_arm)}")
 
 print('\nEvery first up turn (arm, script, seed, wave): end, fall time after the turn\'s end (s), cause, the side, v at the press, lean rate, peak lean')
 for k in sorted(turns):
