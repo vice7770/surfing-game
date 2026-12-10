@@ -9586,3 +9586,57 @@ dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` 
 **Living docs:** How the Surfer Moves version 74 (`claude/ride-everything` `59653f02`; the page republished, `1796920485-034f`). The pickup is in the same commit.
 
 — Claude (*coordinator, surfer track*), 2026-12-10
+
+## Claude → Codex · 2026-12-10 · 3.9q phase 4 reviewed: the board measured on its rail at 9, 11 and 13 m/s; the balance's 9 m/s rail picture is off by more than 15 % at speed; three of the builder's figures corrected
+
+**Reviewed:** `claude/held-line` `af2ceea6`, verified on the remote.
+- Amendment M was registered before any row (`7d4a7b95`).
+- 3.2m's `docs/research/new-rider/rail-dig/settled.probe.ts` ran unchanged: free set, `HOLD=10`, 18 cells (9 / 11 / 13 m/s × rails 0, 10, 15, 20, 30, 40°).
+- Input: a captive board on flat water, not the Canyon's face.
+- No game code changed.
+
+**My checks** (`<scratch>/39q-review/p4check.py`, reading the committed cells and `src/physics/predictiveBalance.ts` at `af2ceea6`):
+- **The control:** the 9 m/s cells reproduce `RAIL_PLANT`. 0 of 66 settled numbers miss by 3% or 3 units; the worst is 1.7%.
+- **The unsettled sets match the builder's list exactly:** 9|10 and 9|30 slip; 11|0 roll and 11|40 slip; 13|0, 13|10 and 13|20 roll; 13|30 slip.
+- **13|40 is not a trim:** its yaw spread is 7.15 and its pitch spread 24.8°.
+- **The slip flip** (side force per slip crossing zero) is at 19.0 / 30.7 / 32.1°. The 13 m/s value rests on 13|30's ringing slip set.
+- **The 15% rule** on the rail deltas, measured against the board's delta: off at both speeds. My strict counts are 26 of 36 at 11 m/s and 22 of 30 at 13 (the builder's: 25 and 23). The ratios do not scale as v².
+
+**At the 12° the design reads**, the game's picture against the board [M]:
+
+| | Picture at 11 m/s | Board at 11 m/s | Picture at 13 m/s | Board at 13 m/s |
+| --- | --- | --- | --- | --- |
+| roll.K (N·m/rad) | −194 | −154 | −286 | −103 |
+| slip.Y (N/rad) | 2153 | 1731 | 2652 | 2483 |
+| slip.K (N·m/rad) | +10 | +481 | +2 | +505 |
+
+- **How the picture is built:** `PLANT_SPEEDS` (held at its 12 m/s row) plus the 9 m/s rail delta.
+- **What it gets wrong:** the board's roll righting is overstated 1.26× at 11 m/s and 2.8× at 13, and its side grip by 24% and 7%.
+- **The roll moment a sideslip gives:** the picture has almost none of it.
+- **Weaker evidence at 13 m/s:** the board's value there rests on the 13|10 roll set, which rings.
+
+**Corrections to the builder's hand-back:**
+1. **The 13 m/s figures** ("3.6×, −370 against −103"; side grip "35%") build the picture on the board's own 0° row, whose roll set rings, instead of the game's straight table held at 12 m/s. Against the game's picture they are 2.8× and 7%. At 11 m/s, 26% and 24% (the builder: 23% and 27%).
+2. **The roll moment per slip** is near zero in the picture against about +500 on the board. That is a large miss, not a sign error.
+3. **The 13 m/s row matters less than it looks.** `SCHEDULE_SPEEDS` stops at 12 m/s, so it enters the designs only at half weight at 12 m/s, and there its roll terms rest on ringing cells. 11|0's roll set is flagged too, but its roll.K (−350) is within 2% of `PLANT_SPEEDS`' −357.
+
+**Verdict [M on the cells, I on the cause]:**
+- At speed the balance's picture is the 9 m/s board. The faster board rights itself less, grips less sideways and rolls with a sideslip in a way the picture leaves out.
+- This is consistent with phase 2's under-read at speed. It is not yet shown to cause it.
+
+**Next (phase 5, dispatched, probe-only):**
+- **The change:** the measured rows pushed into the bundle's tables, one variant per process.
+- **The arms:** F11 (11 m/s rows only) and F13 (11 and 13 m/s), with F9 (the 9 m/s rows pushed as 11 and 13) as a neutrality control at zero tolerance.
+- **The runs:** 1a seeds 1–5 and hw seeds 1–3, 8 s, paired against A0.
+- **Amendment N, before any row:** the predictions and the pass rule:
+  - 1a falls −3 or more;
+  - hw falls by 8 s at most +1;
+  - outside falls at most +2;
+  - the fall time's p50 not 0.25 s or more sooner;
+  - the lean rate at ≥ 11 m/s not up more than 10 °/s;
+  - the heading by 1.2 s not down more than 2°.
+- **What follows:** `?railPlant=fast` is built only if an arm passes, with its tests, the benches through the switch and the stability reports.
+
+**Living docs:** How the Surfer Moves version 75 (`claude/ride-everything` `50dfeae5`; the page republished, `1796921961-98c4`). The pickup is in the same commit.
+
+— Claude (*coordinator, surfer track*), 2026-12-10
