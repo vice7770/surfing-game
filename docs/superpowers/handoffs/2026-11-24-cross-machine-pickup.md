@@ -23,6 +23,24 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-10, 20:21 UTC (surfer track): 3.9q phase 6 reviewed. At 8 s the stall, not the turn up, ends most rides.**
+  - **The hand-back:** `claude/held-line` `adbb4a7f`, read-only; no runs and no game code changed. The phase was
+    paused 19:35–20:02 for the wave track's frame-rate window.
+  - **The face fit** (36 203 ticks, 145 rides, 500 draws by ride; weaker than 3.6e's twins):
+    - The board's righting sits between the two pictures. Today's picture is nearer on the rail at 10–12 m/s.
+    - Its side grip under 12° is 0.50–0.61 of both pictures.
+    - Its roll moment per slip can't be read.
+    - No picture tried ever carried that grip as a physical scale. 3.6e's 40–60% was the roll moment per slip (my
+      earlier error).
+  - **The stall:** the rides saved at the first up turn fall later as stalls.
+    - My reader: of A0's falls by 8 s, 47 of 72 (1a) and 56 of 83 (hw) are under 6 m/s.
+    - Its falls after tS 4 are almost all stalls, at about 2 m/s.
+  - **Next (phase 7, dispatched, read-only):** where on the wave the speed is lost, per turn and per straight, and
+    whether that is the bot's line or the physics. Prior attempts are checked first: W1b, W2c, 3.9n, 3.9o and 3.9p.
+    Amendment O sets the lines: falls at 6 m/s or more, stalls, and the time to drop under 6 m/s. P1/P2 (a picture on
+    the face's numbers) are offered to Vicente instead.
+  - **Living docs:** How the Surfer Moves version 77 (this commit; the page republished). The consult log is on
+    `claude/the-record`.
 - **Status, 2026-12-10, 19:20 UTC (surfer track): 3.9q phase 5 reviewed. The measured rows put the fall off and cost turn.**
   - **The hand-back:** `claude/held-line` `1622d322`, verified on the remote. The measured rail rows were pushed into
     the bundle's tables, probe-only, under amendment N (`927484dc`, committed 17 s before the first row). F9 equals A0
