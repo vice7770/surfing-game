@@ -607,3 +607,68 @@ Over every first up turn, A0, both scripts:
   `blend` clamps the speed to it: `predictiveBalance.ts`);
 - the balance's own forward run (`b.kB`, its bank 0.10 / 0.15 / 0.20 / 0.25 s ahead with this tick's asks held) against
   the lean reached at those times.
+
+## The coordinator's amendments 2 and 2b to 1c (sent 12:30 and 12:31 UTC; recorded 12:33 UTC, before any row they define)
+
+**Why** (the coordinator): Vicente said "Yes, measure it". A reader is measuring real lean speed by hand, frame by
+frame, in turns filmed from behind and above (clips 12, 10, 5, 6, 2). It is not told the game's numbers and this round is
+not told its numbers; the wave track compares them. These replace the 12:24 note's "drawn lean".
+
+**Already read, said so**: after the 12:24 note, the gauge's `lean` (the ankles' middle to the neck) and `trunkTilt` (the
+spine's base to the neck), from the world's vertical, beside the physics' bank (`o.bank`) on A0's and A1's up and down
+turns, seeds 1–3, at the press, +0.1 s, +0.5 s and as the mean rate over 0.1–0.5 s (`tools/bodylean.py`, e648d8b1). No
+measure below has a row yet.
+
+### 2.1 The run
+
+`sline-probe.ts` with `BODY=on`, its body tap extended (`body-measure.ts`, probe-only), A0 only (the variant `b2/A0`),
+Big, seeds 1–3, then 4–5 if the queue reaches them before the hand-back; queued after D7 and F's seeds 4–5 (1c stays
+last). Its controls: the ride's rows equal 1a's (`control.py same`, as 1c.4), and every key of the first body run's `k`
+rows equal in the new run's (the tap only adds keys).
+
+### 2.2 The measures, every 1/60 s standing, in the plane square to the board's horizontal heading (a camera straight behind)
+
+The plane: the board's nose direction projected on the level, `ĥ`; the lateral unit `l̂` = the level unit square to `ĥ`
+on the rider's toes' side; the world's up `û`. An angle in the plane is atan2(v·l̂, v·û), + toward the toes (the reader
+turns it + toward the turn: × +1 on a toes-side turn, × −1 on a heels-side turn).
+
+- **Body lean** (`bL`): the drawn skeleton's feet midpoint → its shoulders' midpoint. The feet midpoint: the mean of the
+  two ankle joints and the two toe-base joints (`mixamorig*Foot`, `*ToeBase`, the gauge's `ankle` and `toe`), the soles'
+  stand-in; the shoulders' midpoint: the two shoulder joints (`mixamorig*Arm`, the gauge's `shoulder`), not the neck.
+- **Trunk lean** (`tL`): the hips' midpoint (the two hip joints, `mixamorig*UpLeg`, the gauge's `hip`) → the shoulders'
+  midpoint.
+- **Board roll** (`bR`): the board's line across, rail to rail (its x axis), from the world's horizontal in the plane:
+  atan2(−a·û, a·l̂), a the board's axis toward the toes' rail; + the toes' rail down.
+- **The body line's fore-aft angle** (`bF`): the same body line (feet midpoint → shoulders' midpoint) in the vertical
+  plane containing ĥ: atan2(v·ĥ, v·û), + toward the nose.
+- **Beside them, the physics** (`pL`): the physics' seven points, the feet's midpoint (`leftFoot`, `rightFoot`) → the
+  `torso` point, in the same plane; and the physics' bank (`o.bank`, the run's own rows) as it is.
+- **And the gauge's `lean` and `trunkTilt` as they are** (from the world's vertical toward the toes' level direction), so
+  the size of the gap between the definitions shows.
+
+### 2.3 The rates and the onset (reader `tools/bodyrate.py`), per turn
+
+- **The turns**: A0's S-lines (`hisway:sline`), every up and down turn, by outcome: **falls** if the fall comes within the
+  turn or within 0.5 s of its end, else **held**. A1 equals A0 on the first up turn (checked in 1a's rows).
+- **The sampling**: 60 Hz as recorded; **30 fps** every second frame from the stick's press; **25 fps** linear
+  interpolation at the press + k/25 s. All the rules below at each rate.
+- **The smoothing**: a centred running median of 5 samples at 60 Hz and of 3 samples at 30 and 25 fps, used only to
+  locate the peak and the start of the rise; every value and crossing is read on the unsmoothed series.
+- **The peak** (each measure): the largest smoothed value toward the turn from the press to the turn's end + 0.5 s or the
+  last standing sample, whichever is first; its value the unsmoothed value at that sample. **Cut** if the fall cuts the
+  turn (falls, above): then it is the lean at the fall.
+- **The onset (amendment 2b), on the body lean `bL`**:
+  - the start of the sustained rise: the last local minimum of the smoothed body lean before its peak (a sample no higher
+    than the 2 samples either side at 60 Hz, 1 at 30 and 25 fps), searched from the press − 1.0 s, among those at least
+    5° below the peak; none, no onset;
+  - the baseline: the median of the unsmoothed body lean over the 0.3 s ending at that start;
+  - **the onset**: the first time after the start that the body lean crosses the baseline + 5°, linearly interpolated;
+  - **the time to the peak**: the peak's time − the onset, and the peak's time − the press;
+  - **the 10–90 % rise**: the first crossings after the start of the baseline + 10 % and + 90 % of (peak − baseline),
+    interpolated; the rise time between them; the mean rate over it, 0.8 × (peak − baseline) ÷ the rise time.
+- **For each of the body lean, the trunk lean and the board roll** (and beside them `pL`, `o.bank`, `lean`, `trunkTilt`):
+  the steepest rise over windows of 0.1, 0.2, 0.3 and 0.5 s (n = the nearest whole number of samples at the rate, the
+  actual window given), from the press − 0.5 s to its peak; its peak and cut mark; the time to its peak from the press
+  and from the body lean's onset.
+- **Reported**: p50 (p10–p90) by turn type and outcome at each rate, and the per-turn rows; seeds 1–3, and 4–5 apart if
+  run.
