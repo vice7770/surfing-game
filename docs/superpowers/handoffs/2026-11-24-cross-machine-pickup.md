@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 12:58 UTC (wave track): no real lean speed can be had from our clips.**
+  - **The ask:** his "Yes, measure it" came at 12:28 UTC; the 12:30 entry has 12:27, which was wrong.
+  - **The read:** the reader opened all five candidate clips.
+    - **Refused:** clips 12 S7, 10, 6, 5 and 2. The camera is beside or far, the board broadside, or there is no level
+      line.
+    - **Clip 12 S8 (30.26–31.14 s):** the rider's trunk stays within about 5° of vertical while the board turns and banks
+      under him. The wave track checked this on three frames. His feet are hidden, so the whole body's lean is unread.
+      That makes it one turn's observation, not a rate.
+  - **Recorded:** `claude/the-record` `ef3f1247` (`docs/research/new-rider/3.5/lean-from-behind.md`, with the wave
+    track's review).
+  - **What real numbers need:** a camera fixed on the board's nose filming back at the surfer, or a camera level with the
+    water directly behind him. Whether to look for such clips is his call.
 - **Status, 2026-12-10, about 12:30 UTC (wave track): his "Yes, measure it". A reader is measuring real lean speed in
   turns filmed from behind the surfer.**
   - **Why:** in 3.9q's game rides, the climbing turns he falls in build lean at about 56°/s, and the ones he holds at about
