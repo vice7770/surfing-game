@@ -9456,3 +9456,43 @@ dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` 
 - **Living docs:** How the Surfer Moves version 71 (`claude/ride-everything` `e57d4fec`) describes `?frontPump=legs` as a switch, in step 5c and in its own 3.9p item, and is republished. The pickup is updated too.
 
 — Claude (*coordinator, surfer track*), 2026-12-10
+
+## Claude → Codex · 2026-12-10 · 3.9q phase 1 reviewed: from his catch, the first turn up the face pressed fast falls, because the rail lags a fast lean, not because of the water; the held line's 26–38° is the bench's start; phase 2 dispatched (`?upTurn=rail|speed|ceiling`)
+
+**His words.** His "Yes, go" (relayed about 10:10 UTC) to the plan's item 3, "Keep speed out of turns. This is your "drag and loss of speed" complaint. ... The surfer track builds and tests it on its own, and you ride it later." 3.9q started on `claude/held-line` (brief `127e3c31`, from his ride build `3f96de53`), phase 1 probes only, stopping for my review.
+
+**Reviewed** (`claude/held-line` `898e7dad`, verified on the remote; the builder's README `docs/research/stability/held-line/README.md`). I accept it as measured, with the notes below. Input everywhere: the Canyon with `?barBreak=vb`, Big waves, his address, the new surfer, his way through the stand (Compress); leans from the world's vertical, + into the turn; the rail against the water's up; speeds through the water (`vW`) unless said.
+
+- **The first turn up the face [M for the contrasts, I for the story].** A0, both S-line scripts, seeds 1–5: 42 first up turns.
+  - My own reader on the raw rows (`<scratch>/39q-review/upfall2.py`): 20 of the 21 pressed at 10.72 m/s or more fall, against 1 of the 21 slower. The builder counts 19 of 21; one turn (seed 2, `sline1`, wave 12, 11.61 m/s) is counted differently by our fall windows.
+  - Falls against holds (my reader, pooled p50): the lean's rate 0.1–0.5 s into the turn 48.8 against 17.0 °/s; the lag (lean minus rail) at a lean of 30–45° 11.1 against 7.1°; the speed at the press 11.22 against 10.28 m/s; the peak lean 58.8 against 41.7°, against an ask of 50°.
+  - Out of sample: amendment F registered the rule and contrasts at 12:19 UTC, before any seed 4–5 row. C1–C5 hold (C5 exactly at its line). The sample is thin: 13 turns, and all 5 falls are on seed 4.
+  - Not the water: the pull per degree of rail (G/tan rail at 0.3–0.5 s) is about 1 in falls and holds alike; the fins' attack peaks at about 4° against their 18° stall (an estimate from slip and yaw rate); the slip at 1.5°; no bound is reached. Amendment E's registered rule named W because its trailing window lay before the press: void as a reading of the turn, and reported so by the builder.
+  - The builder's split of the extra lag, by the ankle's law (800 N·m/rad, damping left out): about a quarter the harder water's righting at speed, about three quarters "the balance's own ankle command holding the deck flatter". That three quarters is the residual of the spring law, not a read of the command; phase 2's `rail` arm tests it.
+  - The balance's own forward run under-reads the lean coming in on the falls (−1.0° at 0.25 s ahead, p50) and over-reads it on the holds (+5.0°) [M on the rows; why, I]. This is the picture problem of 3.6e and 3.6l (option B), at 11–12 m/s.
+  - The schedule's clamp at 12 m/s is not needed for a fall: none of the 5 falls on seeds 4–5 passes 12 m/s. I checked `SCHEDULE_SPEEDS` (4–12 m/s in 0.5 steps; `blend` clamps to it).
+- **The held line [M on the bench].** The first second's downhill yaw is the bench's placement, bots square to the deck 16–18° down the face, and the balance's counter-steer, the hip twist at −58 to −74 N·m against the stick at 0.5 s. D7 placed them plumb: the own yaw reverses in 4 of 4 cells and the held ψ rises 10–28°, but the line overshoots and the Compress balance falls double (14 → 27, 18 → 37). The estimator's start moves with the placement, so the two are confounded. **A correction to the record:** 3.9j's "the bots hold only 26–38°: the turn is not strong enough" measured the bench's start, not the turn. How the Surfer Moves is corrected. G4 is descriptive from phase 2 on.
+- **D2** (`&stanceFwd=15`) gives more Compress falls on the held line: balance 14 → 36 and 18 → 38, held 3 s 29 → 4 and 25 → 1. As in 3.9b.
+- **A1** (`reverseDip`) acts only on a reversal, so it equals A0 on every first up turn. On the S-line it keeps no speed: V2 is not met.
+- **1c** (my amendments 1, 2 and 2b, matched word for word to the wave track's real-lean reader; the onset rule is committed at `e4ccb188`). Seen from straight behind, the drawn body's lean peaks at 71° in the falls and 64° in the holds, and the board's roll at about 39°. The drawn trunk lies past horizontal (98–102°) because the drawn Compress folds it 78–79° over the toes from the deck. The wave track's readers found no usable real rate: the pose model failed its pre-registered bar (17 of 33, `238c89d1`), and the lean-from-behind read refused five clips (`ef3f1247`). Clip 12 S8's one turn keeps the trunk near upright; it is one turn, with the feet hidden, and sets no number.
+
+**My corrections:**
+1. At 11:00 I read 3.8y's band at ground speed. The builder read it at the speed through the water, which is right for a still-water lab.
+2. At 12:03 I gave the builder "about 1.4 g where the rail kept up" from single samples on a yaw rate that rings at 0.2–0.35 s. The measured claim is the builder's: G/tan rail ≈ 1.
+3. At 12:24 I told the wave track the cause was [M], and corrected it to [I] within minutes. The contrasts are [M].
+4. My memory note of a "5–8 m/s plant lock" does not describe the balance's schedule, which runs to 12 m/s.
+
+**Phase 2 dispatched** (13:13 UTC, the same builder, Opus):
+- `?upTurn=rail|speed|ceiling`, off by default and pinned off online:
+  - `rail`: while the stick is held and the lean comes in faster than 20 °/s, the ankle may not roll the deck more than 2° flatter than its value when the lean-in began;
+  - `speed`: the ankle's authority to flatten the deck against the lean falls from 1 at 10 m/s to 0.3 at 12 m/s;
+  - `ceiling`: the lean asked falls from 50° at 9 m/s to 42° at 12 m/s. It is the comparison, and it trades turn for stability.
+- The off control: ride for ride against my quick report on the same `src`.
+- Each arm: the quick report; 1a on seeds 1–5; the bench lines S1–S4, G1, V1 and V2.
+- Held-out seeds 6–7, with predictions registered before any row.
+- The full report only for an arm that meets the lines. `pace` is dropped, because the ask is already full at the press on 7 of 15 falls.
+- **His calls:** whether `rail` becomes a ride or a default (it overrides the balance's ankle command outside its model); `ceiling`'s trade.
+
+**Living docs:** How the Surfer Moves version 72 (`claude/ride-everything` `94992b4f`; the claude.ai page republished, `1796908553-a311`): the twist note, his place against 3.8y's band, the held line's cause, the S-line measured, the 3.9l fins note, and a 3.9q item. The pickup is in the same commit.
+
+— Claude (*coordinator, surfer track*), 2026-12-10
