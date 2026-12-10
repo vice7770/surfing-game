@@ -1,0 +1,134 @@
+Ripple pulse, round G9. Period 2 s, 240 steps of 8.33 ms; 20000 seeded points over an 8 m square; tiles 4 m and 1.3 m (weights 1 and 0.6); map 256², doubles, bilinear.
+Phase B's offset: today (7.13, 3.31) m; with the switch (6.94, 6.36) m.
+Phase correlation A·B, flow (0, 0) m/s, offset today: 0.221 (first half period), 0.221 (second)
+Phase correlation A·B, flow (0, 0) m/s, offset switch: 0.009 (first half period), 0.009 (second)
+Phase correlation A·B, flow (0.4, 0.15) m/s, offset today: -0.027 (first half period), 0.008 (second)
+Phase correlation A·B, flow (0.4, 0.15) m/s, offset switch: -0.033 (first half period), -0.102 (second)
+
+Tile 4 m alone, resolved, flow (0.4, 0.15) m/s
+  rms |slope|, linear (today)                        min 0.1007  max 0.1415  mean 0.1155  max/min 1.405 (+40.5 %)
+  rms |slope|, G8 factor alone                       min 0.1404  max 0.1444  mean 0.1423  max/min 1.028 (+2.8 %)
+  rms |slope|, the switch (factor + offset)          min 0.1294  max 0.1459  mean 0.1389  max/min 1.128 (+12.8 %)
+
+Tile 1.3 m alone, resolved, flow (0.4, 0.15) m/s
+  rms |slope|, linear (today)                        min 0.0523  max 0.0848  mean 0.0660  max/min 1.621 (+62.1 %)
+  rms |slope|, G8 factor alone                       min 0.0740  max 0.0849  mean 0.0811  max/min 1.148 (+14.8 %)
+  rms |slope|, the switch (factor + offset)          min 0.0699  max 0.0869  mean 0.0812  max/min 1.243 (+24.3 %)
+
+Both tiles (the tank), resolved, flow (0.4, 0.15) m/s
+  rms |slope|, linear (today)                        min 0.1146  max 0.1648  mean 0.1329  max/min 1.438 (+43.8 %)
+  rms |slope|, G8 factor alone                       min 0.1620  max 0.1653  mean 0.1638  max/min 1.021 (+2.1 %)
+  rms |slope|, the switch (factor + offset)          min 0.1559  max 0.1637  mean 0.1608  max/min 1.050 (+5.0 %)
+  sigma = rms |slope| of one phase alone (t = 1.00 s, w = 1.00): 0.1631
+  share |slope| > 1.5 sigma, linear (today)          min 0.0169  max 0.1161  mean 0.0466  max/min 6.867 (+586.7 %)
+  share |slope| > 1.5 sigma, G8 factor alone         min 0.1056  max 0.1192  mean 0.1125  max/min 1.130 (+13.0 %)
+  share |slope| > 1.5 sigma, the switch (factor + offset) min 0.0909  max 0.1177  mean 0.1066  max/min 1.295 (+29.5 %)
+  share |slope| > 2 sigma, linear (today)            min 0.0008  max 0.0287  mean 0.0074  max/min 35.875 (+3487.5 %)
+  share |slope| > 2 sigma, G8 factor alone           min 0.0231  max 0.0305  mean 0.0267  max/min 1.320 (+32.0 %)
+  share |slope| > 2 sigma, the switch (factor + offset) min 0.0150  max 0.0278  mean 0.0229  max/min 1.847 (+84.7 %)
+  share |slope| > 2.5 sigma, linear (today)          min 0.0000  max 0.0050  mean 0.0007  max/min Infinity (+Infinity %)
+  share |slope| > 2.5 sigma, G8 factor alone         min 0.0026  max 0.0063  mean 0.0047  max/min 2.442 (+144.2 %)
+  share |slope| > 2.5 sigma, the switch (factor + offset) min 0.0008  max 0.0059  mean 0.0035  max/min 7.313 (+631.3 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, linear (today) min 0.0456  max 0.1521  mean 0.0851  max/min 3.339 (+233.9 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, G8 factor alone min 0.1411  max 0.1626  mean 0.1506  max/min 1.152 (+15.2 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, the switch (factor + offset) min 0.1326  max 0.1538  mean 0.1457  max/min 1.160 (+16.0 %)
+  glint ring |s| in 2 +- 0.25 sigma, linear (today)  min 0.0043  max 0.0464  mean 0.0171  max/min 10.791 (+979.1 %)
+  glint ring |s| in 2 +- 0.25 sigma, G8 factor alone min 0.0396  max 0.0500  mean 0.0446  max/min 1.263 (+26.3 %)
+  glint ring |s| in 2 +- 0.25 sigma, the switch (factor + offset) min 0.0352  max 0.0502  mean 0.0428  max/min 1.423 (+42.3 %)
+
+Both tiles, resolved, no flow (the far ocean, the curl, the swept barrel; slack water in the tank)
+  rms |slope|, linear (today)                        min 0.1286  max 0.1650  mean 0.1412  max/min 1.283 (+28.3 %)
+  rms |slope|, G8 factor alone                       min 0.1641  max 0.1818  mean 0.1745  max/min 1.108 (+10.8 %)
+  rms |slope|, the switch (factor + offset)          min 0.1646  max 0.1656  mean 0.1652  max/min 1.006 (+0.6 %)
+  sigma = rms |slope| of one phase alone (t = 1.00 s, w = 1.00): 0.1650
+  share |slope| > 1.5 sigma, linear (today)          min 0.0313  max 0.1139  mean 0.0572  max/min 3.637 (+263.7 %)
+  share |slope| > 1.5 sigma, G8 factor alone         min 0.1103  max 0.1555  mean 0.1371  max/min 1.411 (+41.1 %)
+  share |slope| > 1.5 sigma, the switch (factor + offset) min 0.1090  max 0.1148  mean 0.1123  max/min 1.054 (+5.4 %)
+  share |slope| > 2 sigma, linear (today)            min 0.0032  max 0.0255  mean 0.0089  max/min 7.831 (+683.1 %)
+  share |slope| > 2 sigma, G8 factor alone           min 0.0254  max 0.0452  mean 0.0363  max/min 1.778 (+77.8 %)
+  share |slope| > 2 sigma, the switch (factor + offset) min 0.0249  max 0.0293  mean 0.0275  max/min 1.175 (+17.5 %)
+  share |slope| > 2.5 sigma, linear (today)          min 0.0001  max 0.0048  mean 0.0009  max/min 96.000 (+9500.0 %)
+  share |slope| > 2.5 sigma, G8 factor alone         min 0.0028  max 0.0103  mean 0.0069  max/min 3.679 (+267.9 %)
+  share |slope| > 2.5 sigma, the switch (factor + offset) min 0.0028  max 0.0062  mean 0.0045  max/min 2.196 (+119.6 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, linear (today) min 0.0713  max 0.1495  mean 0.1002  max/min 2.095 (+109.5 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, G8 factor alone min 0.1491  max 0.1813  mean 0.1670  max/min 1.216 (+21.6 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, the switch (factor + offset) min 0.1418  max 0.1514  mean 0.1466  max/min 1.068 (+6.8 %)
+  glint ring |s| in 2 +- 0.25 sigma, linear (today)  min 0.0098  max 0.0479  mean 0.0208  max/min 4.888 (+388.8 %)
+  glint ring |s| in 2 +- 0.25 sigma, G8 factor alone min 0.0420  max 0.0650  mean 0.0566  max/min 1.551 (+55.1 %)
+  glint ring |s| in 2 +- 0.25 sigma, the switch (factor + offset) min 0.0416  max 0.0487  mean 0.0456  max/min 1.171 (+17.1 %)
+
+The tank at other currents (2000 points, 60 steps of 33 ms, 16 headings): max/min of the rms over the cycle, mean and worst over headings
+  |flow| 0     m/s: linear 1.288 / 1.288   G8 factor alone 1.122 / 1.122   the switch 1.038 / 1.038
+  |flow| 0.05  m/s: linear 1.317 / 1.327   G8 factor alone 1.125 / 1.130   the switch 1.031 / 1.043
+  |flow| 0.1   m/s: linear 1.355 / 1.389   G8 factor alone 1.103 / 1.124   the switch 1.033 / 1.045
+  |flow| 0.25  m/s: linear 1.386 / 1.424   G8 factor alone 1.067 / 1.087   the switch 1.094 / 1.142
+  |flow| 0.5   m/s: linear 1.446 / 1.540   G8 factor alone 1.074 / 1.103   the switch 1.122 / 1.254
+  |flow| 1     m/s: linear 1.485 / 1.632   G8 factor alone 1.125 / 1.196   the switch 1.117 / 1.173
+  |flow| 2     m/s: linear 1.508 / 1.697   G8 factor alone 1.123 / 1.205   the switch 1.115 / 1.211
+  |flow| 4     m/s: linear 1.404 / 1.473   G8 factor alone 1.107 / 1.157   the switch 1.096 / 1.167
+
+faceStreaks layer (G8), one anchor along +x, resolved, flow (0.4, 0.15) m/s
+  rms |slope|, linear (before G8)                    min 0.0879  max 0.1323  mean 0.1083  max/min 1.504 (+50.4 %)
+  rms |slope|, G8 (kept)                             min 0.1241  max 0.1458  mean 0.1336  max/min 1.175 (+17.5 %)
+  sigma = rms |slope| of one phase alone (t = 1.00 s, w = 1.00): 0.1323
+  share |slope| > 1.5 sigma, linear (before G8)      min 0.0210  max 0.1338  mean 0.0647  max/min 6.374 (+537.4 %)
+  share |slope| > 1.5 sigma, G8 (kept)               min 0.0949  max 0.1762  mean 0.1340  max/min 1.856 (+85.6 %)
+  share |slope| > 2 sigma, linear (before G8)        min 0.0065  max 0.0402  mean 0.0154  max/min 6.185 (+518.5 %)
+  share |slope| > 2 sigma, G8 (kept)                 min 0.0291  max 0.0609  mean 0.0428  max/min 2.091 (+109.1 %)
+  share |slope| > 2.5 sigma, linear (before G8)      min 0.0000  max 0.0104  mean 0.0031  max/min Infinity (+Infinity %)
+  share |slope| > 2.5 sigma, G8 (kept)               min 0.0084  max 0.0192  mean 0.0125  max/min 2.292 (+129.2 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, linear (before G8) min 0.0425  max 0.1392  mean 0.0917  max/min 3.279 (+227.9 %)
+  glint ring |s| in 1.5 +- 0.25 sigma, G8 (kept)     min 0.1061  max 0.1732  mean 0.1385  max/min 1.632 (+63.2 %)
+  glint ring |s| in 2 +- 0.25 sigma, linear (before G8) min 0.0058  max 0.0626  mean 0.0251  max/min 10.793 (+979.3 %)
+  glint ring |s| in 2 +- 0.25 sigma, G8 (kept)       min 0.0369  max 0.0790  mean 0.0557  max/min 2.142 (+114.2 %)
+
+In the shading, the tank at flow (0.4, 0.15) m/s (variances add; the chop and the streaks as the programs draw them)
+  chop at the default wind (0.25): rms |slope| 0.0326 (six analytic waves, k·a 0.0754 each, times the chop)
+  foam 0: ripple gain 0.350
+    chop + ripples, linear (today)                   min 0.0517  max 0.0663  mean 0.0569  max/min 1.281 (+28.1 %)
+    chop + ripples, the switch                       min 0.0636  max 0.0659  mean 0.0651  max/min 1.037 (+3.7 %)
+  foam 0.25: ripple gain 0.838
+    chop + ripples, linear (today)                   min 0.1014  max 0.1418  mean 0.1161  max/min 1.399 (+39.9 %)
+    chop + ripples, the switch                       min 0.1346  max 0.1409  mean 0.1386  max/min 1.047 (+4.7 %)
+  a steep clean face with ?faceStreaks=on (gain 1.5, mask 1): chop + ripples + streaks
+    before G8 (both linear)                          min 0.1418  max 0.2090  mean 0.1722  max/min 1.473 (+47.3 %)
+    G8 (streaks kept, ripples linear)                min 0.1934  max 0.2247  mean 0.2084  max/min 1.162 (+16.2 %)
+    G8 + ?rippleKeep=on                              min 0.1968  max 0.2282  mean 0.2107  max/min 1.159 (+15.9 %)
+
+Slope the specular and glitter see: sqrt(E|resolved slope|² + E[unresolved variance]), both tiles, no flow, 60 steps
+  footprint 0.002 m per pixel (resolved share of one phase's slope variance: 99.5 %)
+    linear slopes, variance linear in w (today)      min 0.1291  max 0.1654  mean 0.1417  max/min 1.281 (+28.1 %)
+    the switch: kept slopes, variance linear in w    min 0.1651  max 0.1660  mean 0.1657  max/min 1.006 (+0.6 %)
+    kept slopes, variance keep²·(w²·Va + (1-w)²·Vb)  min 0.1651  max 0.1660  mean 0.1657  max/min 1.006 (+0.6 %)
+    kept slopes, variance keep²·w-linear (scaled too) min 0.1651  max 0.1664  mean 0.1659  max/min 1.008 (+0.8 %)
+    sqrt of the unresolved variance alone, today     min 0.0118  max 0.0118  mean 0.0118  max/min 1.007 (+0.7 %)
+  footprint 0.01 m per pixel (resolved share of one phase's slope variance: 98.9 %)
+    linear slopes, variance linear in w (today)      min 0.1294  max 0.1654  mean 0.1419  max/min 1.278 (+27.8 %)
+    the switch: kept slopes, variance linear in w    min 0.1650  max 0.1659  mean 0.1656  max/min 1.006 (+0.6 %)
+    kept slopes, variance keep²·(w²·Va + (1-w)²·Vb)  min 0.1650  max 0.1659  mean 0.1656  max/min 1.006 (+0.6 %)
+    kept slopes, variance keep²·w-linear (scaled too) min 0.1650  max 0.1668  mean 0.1661  max/min 1.011 (+1.1 %)
+    sqrt of the unresolved variance alone, today     min 0.0171  max 0.0172  mean 0.0172  max/min 1.005 (+0.5 %)
+  footprint 0.03 m per pixel (resolved share of one phase's slope variance: 92.1 %)
+    linear slopes, variance linear in w (today)      min 0.1326  max 0.1654  mean 0.1439  max/min 1.247 (+24.7 %)
+    the switch: kept slopes, variance linear in w    min 0.1648  max 0.1655  mean 0.1653  max/min 1.004 (+0.4 %)
+    kept slopes, variance keep²·(w²·Va + (1-w)²·Vb)  min 0.1648  max 0.1655  mean 0.1653  max/min 1.004 (+0.4 %)
+    kept slopes, variance keep²·w-linear (scaled too) min 0.1648  max 0.1718  mean 0.1689  max/min 1.042 (+4.2 %)
+    sqrt of the unresolved variance alone, today     min 0.0462  max 0.0465  mean 0.0463  max/min 1.007 (+0.7 %)
+  footprint 0.1 m per pixel (resolved share of one phase's slope variance: 61.5 %)
+    linear slopes, variance linear in w (today)      min 0.1449  max 0.1650  mean 0.1518  max/min 1.138 (+13.8 %)
+    the switch: kept slopes, variance linear in w    min 0.1649  max 0.1654  mean 0.1652  max/min 1.003 (+0.3 %)
+    kept slopes, variance keep²·(w²·Va + (1-w)²·Vb)  min 0.1649  max 0.1654  mean 0.1652  max/min 1.003 (+0.3 %)
+    kept slopes, variance keep²·w-linear (scaled too) min 0.1649  max 0.1945  mean 0.1822  max/min 1.180 (+18.0 %)
+    sqrt of the unresolved variance alone, today     min 0.1022  max 0.1023  mean 0.1023  max/min 1.002 (+0.2 %)
+  footprint 0.3 m per pixel (resolved share of one phase's slope variance: 18.1 %)
+    linear slopes, variance linear in w (today)      min 0.1602  max 0.1648  mean 0.1618  max/min 1.029 (+2.9 %)
+    the switch: kept slopes, variance linear in w    min 0.1638  max 0.1650  mean 0.1643  max/min 1.007 (+0.7 %)
+    kept slopes, variance keep²·(w²·Va + (1-w)²·Vb)  min 0.1638  max 0.1650  mean 0.1643  max/min 1.007 (+0.7 %)
+    kept slopes, variance keep²·w-linear (scaled too) min 0.1648  max 0.2215  mean 0.1983  max/min 1.344 (+34.4 %)
+    sqrt of the unresolved variance alone, today     min 0.1487  max 0.1491  mean 0.1489  max/min 1.003 (+0.3 %)
+  footprint 1 m per pixel (resolved share of one phase's slope variance: 0.2 %)
+    linear slopes, variance linear in w (today)      min 0.1648  max 0.1650  mean 0.1648  max/min 1.001 (+0.1 %)
+    the switch: kept slopes, variance linear in w    min 0.1649  max 0.1649  mean 0.1649  max/min 1.000 (+0.0 %)
+    kept slopes, variance keep²·(w²·Va + (1-w)²·Vb)  min 0.1649  max 0.1649  mean 0.1649  max/min 1.000 (+0.0 %)
+    kept slopes, variance keep²·w-linear (scaled too) min 0.1649  max 0.2331  mean 0.2054  max/min 1.414 (+41.4 %)
+    sqrt of the unresolved variance alone, today     min 0.1647  max 0.1648  mean 0.1647  max/min 1.001 (+0.1 %)

@@ -83,6 +83,7 @@ into bands, and weaker ones let it run together. So the patch flickered between 
 
 The base water's own ripples (`rippleTexture.ts`) mix their phases the same way. Their pulse is in every frame with
 every switch off. Changing it would change the game with the switches off, so it is left as it is.
+Round G9 fixes it behind `?rippleKeep=on`, off by default ([docs/research/ripple-keep](../ripple-keep/README.md)).
 
 ### The fix
 
