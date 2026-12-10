@@ -777,3 +777,20 @@ Each arm narrows an existing command or ask. None adds a motor or a force, and n
 - **G4** (`tools/held.py`), reported only: the held ψ p50 at 60° by stance, the lines passing, and no stance lower.
 - **Judgement**: each arm is judged on stability (falls, reserves, S1–S4) and on agility (heading change, G1, speeds, V1,
   V2), side by side. `ceiling` trades turn for stability, and its row says so.
+
+### G.5 The off control passed (13:33 UTC), and two keys left out as wall-clock (13:34 UTC, before any arm row was read)
+
+- `tools/repcmp.py` on `<scratch>/39q/rep/quick-off` (f1f70d90, switch in and off, 13:22–13:32 UTC) against
+  `<scratch>/rlg-report/quick-off`: **equal**. That covers 28 files and 5894 rows, and every `rides.jsonl` field; `report.md`
+  differs only in its wall-time line (10.6 against 10.4 min).
+- The first comparison differed in one key only, on each ride file's `control` row: `spinUp`. In
+  `scripts/stability-ride.ts` that key is `(Date.now() - wall) / 1000`, the seconds the sea's spin-up took, so it is
+  wall-clock. It is left out with the `done` row's `seconds`. The same two keys, and the run's own names (`variant`,
+  `variants`), are left out by the S-lines' control (`tools/p2ctl.py`).
+- The gate opened at 13:33 UTC. The report bundles from that build are frozen in `<scratch>/39q/rep/` (their sha1 in
+  `bundles.sha`).
+- **The readers added** before any arm row was read:
+  - `tools/p2up.py`: the first up turns per arm, on `upturn.py`'s own turn reader. On phase 1's rows it gives A0 29 turns,
+    15 falls, a lag of 11.0 / 7.0° and a lean rate of 56 °/s at 11–12 m/s, as phase 1.
+  - `tools/p2ctl.py`: the S-lines' control.
+  - `tools/exitchk.py`: `rail`'s exit check.

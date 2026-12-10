@@ -3,7 +3,7 @@
 # (the report's own cause rule, `stability-report.mjs --reuse`) on every finished variant folder, each with its own --extra
 # (the report checks every variant's printed build against it). A folder is labelled once every seed file it holds is done.
 # The report's bundle is the one the off control built (`<scratch>/rep/stability-report.mjs`, copied from `dist/scripts`).
-# usage: R39Q=<scratch> [SEEDS="1 2 3"] zsh label.sh [bench ...]   (default b1 b2 rb1 rb2 hw; seeds 4-5: label_py.py)
+# usage: R39Q=<scratch> [SEEDS="1 2 3"] zsh label.sh [bench ...]   (default p2/b1 p2/b2 p2/rb1 p2/rb2 p2/hw; seeds 4-5: label_py.py)
 A=${R39Q:?R39Q}
 B='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb'
 extra_of() { case $1 in A0) echo "$B";; R) echo "$B&upTurn=rail";; S) echo "$B&upTurn=speed";; C) echo "$B&upTurn=ceiling";; *) echo "UNKNOWN-$1";; esac }
@@ -11,14 +11,14 @@ setopt nullglob
 cd $A
 mkdir -p out
 SEEDS=(${=SEEDS:-1 2 3})
-for bench in ${@:-b1 b2 rb1 rb2 hw}; do
+for bench in ${@:-p2/b1 p2/b2 p2/rb1 p2/rb2 p2/hw}; do
   for d in runs/$bench/*(/); do
     arm=${d:t}
     [ "${$(extra_of $arm)#UNKNOWN}" = "$(extra_of $arm)" ] || { echo "$d: unknown arm $arm"; continue; }
     n=0; for s in $SEEDS; do [ -s $d/big_s$s.jsonl ] && n=$((n + 1)); done; [ $n -gt 0 ] || continue
     done_n=0; for s in $SEEDS; do grep -q '"kind":"done"' $d/big_s$s.jsonl 2>/dev/null && done_n=$((done_n + 1)); done
     [ $done_n -eq $n ] || { echo "$d: $done_n of $n seeds done, not labelled"; continue; }
-    [ -f $d/rides.jsonl ] || node $A/rep/stability-report.mjs --mode full --only big --reuse --out $A/$d --extra "$(extra_of $arm)" > out/label-$bench-$arm.log 2>&1
-    echo "$d: $(grep -c . $d/rides.jsonl 2>/dev/null) rides; $(grep -i 'refus\|exit' out/label-$bench-$arm.log | tail -1)"
+    [ -f $d/rides.jsonl ] || node $A/rep/stability-report.mjs --mode full --only big --reuse --out $A/$d --extra "$(extra_of $arm)" > out/label-${bench//\//-}-$arm.log 2>&1
+    echo "$d: $(grep -c . $d/rides.jsonl 2>/dev/null) rides; $(grep -i 'refus\|exit' out/label-${bench//\//-}-$arm.log | tail -1)"
   done
 done
