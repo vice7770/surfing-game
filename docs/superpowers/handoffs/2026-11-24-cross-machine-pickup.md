@@ -34,6 +34,18 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-10, 21:10 UTC (surfer track): phase 7 corrected and phase 8 replanned.**
+  - **The correction:** the S-line's held line already steers at full lock toward the open side from tS 0.5. But the
+    heading toward the side is still −0.3° at tS 1.0 (bank 10.6° against an ask of 41°), +4.3° at 1.5 and +15° at 2.0,
+    when the board is at 0.06 of the face. So the bench rider does steer along the wave; the board turns too slowly
+    (W1b's "the turn is the limit").
+  - **Q1 is withdrawn,** with about 0 rides predicted to pass its dose.
+  - **Phase 8 now:**
+    - (c), read-only: the first 1.5 s's delay split into the stick's ramp, the balance's lean and the board's turn per
+      degree of bank, with the prior attempts checked;
+    - then (b), a board placed on the keep-pace heading at the stand (probe-only, amendment P first), to test whether
+      this face holds speed along an angled line.
+  - **Living docs:** How the Surfer Moves version 79 (this commit; the page republished).
 - **Status, 2026-12-10, 20:56 UTC (surfer track): 3.9q phase 7 reviewed. The test rider points at the beach and stalls at the foot.**
   - **The hand-back:** `claude/held-line` `7ce2a04e`, read-only; no runs and no game code changed. Amendment O was
     recorded at 20:51; its rules were chosen after the rows were seen and are fixed from now on.
