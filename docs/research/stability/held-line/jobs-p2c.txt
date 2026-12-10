@@ -5,9 +5,9 @@ gate|<scratch>/out/control-off.gate
 p2|sl/A0=@1,8;sl/R=&upTurn=rail@1,8;sl/S=&upTurn=speed@1,8;sl/C=&upTurn=ceiling@1,8|6|big|||<scratch>/bin/up-probe.mjs|BODY=on
 p2|sl/A0=@1,8;sl/R=&upTurn=rail@1,8;sl/S=&upTurn=speed@1,8;sl/C=&upTurn=ceiling@1,8|7|big|||<scratch>/bin/up-probe.mjs|BODY=on
 wait
-cmd|<scratch>/rep/quick-R/rides.jsonl|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=rail' --out <scratch>/rep/quick-R > <scratch>/rep/quick-R.txt 2>&1
+cmd|<scratch>/rep/quick-R/report.md|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=rail' --out <scratch>/rep/quick-R > <scratch>/rep/quick-R.txt 2>&1
 wait
-cmd|<scratch>/rep/quick-S/rides.jsonl|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=speed' --out <scratch>/rep/quick-S > <scratch>/rep/quick-S.txt 2>&1
+cmd|<scratch>/rep/quick-S/report.md|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=speed' --out <scratch>/rep/quick-S > <scratch>/rep/quick-S.txt 2>&1
 wait
-cmd|<scratch>/rep/quick-C/rides.jsonl|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=ceiling' --out <scratch>/rep/quick-C > <scratch>/rep/quick-C.txt 2>&1
+cmd|<scratch>/rep/quick-C/report.md|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=ceiling' --out <scratch>/rep/quick-C > <scratch>/rep/quick-C.txt 2>&1
 endgate
