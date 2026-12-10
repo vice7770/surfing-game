@@ -1258,23 +1258,24 @@ queue's gate):
 
 ### What the balance's picture says against what the board does [M]
 
-The picture is what the game composes: the straight table (`PLANT_SPEEDS`, held at its 12 m/s row above 12) plus the
-9 m/s rail part. The board is this run's cell. `~` marks a set flagged unsettled.
+The picture is what the game composes: the straight table (`PLANT_SPEEDS`, held at its 12 m/s row above 12) plus
+`RAIL_PLANT`'s 9 m/s rail part. The board is this run's cell (corrected at review: the first version took the rail part
+from this run's 9 m/s cells, within 1.7 % of the table except the two ringing 9 m/s slip sets). `~` marks a set flagged unsettled.
 
 | term | speed | 0° | 10° | 15° | 20° | 30° | 40° |
 |---|---|---|---|---|---|---|---|
-| side force per rad of slip, N | 9 | 2234 → 2277 | 1562 → 1604~ | 547 → 589 | −194 → −152 | −541 → −499~ | −579 → −537 |
-| | 11 | 3243 → 3282 | 2570 → 2208 | 1556 → 1016 | 814 → 293 | 467 → 10 | 429 → −144~ |
-| | 13 | 3741 → 4430 | 3069 → 2996 | 2054 → 1713 | 1313 → 909 | 966 → 160~ | 928 → −595 |
-| roll moment per rad of roll, N·m | 9 | −327 → −281 | −192 → −146 | −130 → −85 | −25 → 21 | 31 → 77 | 2 → 48 |
-| | 11 | −357 → −350~ | −222 → −233 | −160 → −36 | −55 → 63 | 1 → −32 | −28 → −77 |
-| | 13 | −449 → −530~ | −314 → −160~ | −252 → −18 | −147 → 47~ | −91 → −30 | −120 → 45 |
-| yaw moment per rad of slip, N·m | 11 | −967 → −945 | −1065 → −959 | −1133 → −1008 | −1263 → −1153 | −1254 → −776 | −1133 → −788~ |
-| | 13 | −1116 → −1353 | −1214 → −1239 | −1282 → −1427 | −1412 → −1497 | −1403 → −1059~ | −1282 → −1198 |
-| yaw moment per rad/s of yaw rate, N·m·s | 11 | −33 → −32 | −39 → −37 | −44 → −37 | −49 → −41 | −56 → −37 | −63 → −39 |
-| | 13 | −34 → −40 | −41 → −34 | −45 → −45 | −50 → −35 | −57 → −40 | −64 → −69 |
+| side force per rad of slip, N | 9 | 2234 → 2277 | 1542 → 1604~ | 550 → 589 | −192 → −152 | −587 → −499~ | −577 → −537 |
+|  | 11 | 3243 → 3282 | 2550 → 2208 | 1558 → 1016 | 817 → 293 | 421 → 10 | 431 → −144~ |
+|  | 13 | 3741 → 4430 | 3049 → 2996 | 2056 → 1713 | 1315 → 909 | 920 → 160~ | 930 → −595 |
+| roll moment per rad of roll, N·m | 9 | −327 → −281 | −188 → −146 | −127 → −85 | −21 → 21 | 34 → 77 | 5 → 48 |
+|  | 11 | −357 → −350~ | −219 → −233 | −157 → −36 | −52 → 63 | 4 → −32 | −25 → −77 |
+|  | 13 | −449 → −530~ | −310 → −160~ | −249 → −18 | −143 → 47~ | −88 → −30 | −117 → 45 |
+| yaw moment per rad of slip, N·m | 11 | −967 → −945 | −1084 → −959 | −1133 → −1008 | −1262 → −1153 | −1258 → −776 | −1132 → −788~ |
+|  | 13 | −1116 → −1353 | −1233 → −1239 | −1282 → −1427 | −1411 → −1497 | −1407 → −1059~ | −1281 → −1198 |
+| yaw moment per rad/s of yaw rate, N·m·s | 11 | −33 → −32 | −39 → −37 | −44 → −37 | −49 → −41 | −56 → −37 | −62 → −39 |
+|  | 13 | −34 → −40 | −41 → −34 | −45 → −45 | −50 → −35 | −57 → −40 | −63 → −69 |
 | roll moment per rad/s of roll rate, N·m·s | 11 | −6 → −5 | −10 → −8 | −10 → −12 | −10 → −11 | −9 → 1 | −8 → 6 |
-| | 13 | −6 → −6 | −10 → −23 | −11 → −11 | −11 → −8 | −10 → 2 | −9 → −8 |
+|  | 13 | −6 → −6 | −10 → −23 | −11 → −11 | −11 → −8 | −10 → 2 | −9 → −8 |
 
 At 9 m/s the picture's straight row differs from this method's own 0° row (−327 against −281 N·m/rad on the roll), and
 that offset carries along the rail; the rail's part itself is reproduced.
@@ -1309,7 +1310,7 @@ The rail's part does not scale as the speed squared (1.49 and 2.09).
 ### The slip flip, the pull, the cells that don't settle [M]
 
 - **The slip flip** (the side force per slip crossing zero): 19.0° at 9 m/s, **30.7° at 11 and 32.1° at 13**.
-  - The balance's picture at 11 and 13 m/s never crosses zero up to 40°: +429 and +928 N/rad there.
+  - The balance's picture at 11 and 13 m/s never crosses zero up to 40°: +431 and +930 N/rad there.
 - **The pull at 30° and 40°:**
   - 11 m/s: 0.757 and 0.757;
   - 13 m/s: 0.746 and 0.803 (the latter from a trim that is not a trim, below);
@@ -1345,21 +1346,24 @@ share of the derivative the balance uses.
 **Where the game reads it.** This is not part of the rule; it was computed after the rows [I for the reading].
 - The design reads the rail table only at the schedule's rail, which stops at 12° (`SCHEDULE_RAIL_CAP`). The pull is
   also read at the lean's rail while the schedule's rail is found.
-- At 12°, between the 10° and 15° cells, the picture (as the rule composes it: this run's 0° row plus the 9 m/s rail
-  part) against the board:
+- At 12°, between the 10° and 15° cells, the game's picture (`PLANT_SPEEDS`, held at its 12 m/s row, plus
+  `RAIL_PLANT`'s 9 m/s rail part) against the board:
 
-  | term | 11 m/s | 13 m/s |
+  | term | 11 m/s | 13 m/s (the design's 12 m/s picture) |
   |---|---|---|
-  | side force per slip, N | 2204 → 1731 (+27 %) | 3352 → 2483 (+35 %) |
-  | roll moment per roll, N·m | −190 → −154 (+23 %) | −370 → −103 (3.6×) |
-  | roll moment per slip, N·m | −36 → +481 (the wrong sign) | −258 → +505 (the wrong sign) |
+  | side force per slip, N | 2153 → 1731 (+24 %) | 2652 → 2483 (+7 %) |
+  | roll moment per roll, N·m | −194 → −154 (1.26×) | −286 → −103 (2.8×) |
+  | roll moment per slip, N·m | +10 → +481 | +2 → +505 |
 
-- These lean on the ringing sets: 9 m/s at 10° slip, 11 and 13 m/s at 0° roll, and 13 m/s at 10° roll.
-  - The 9 m/s 10° slip set's ring, about ±300 N on the side force and ±50 on the roll moment, brings the side force's
-    +27 % to roughly 15–40 %.
-  - The roll moment per slip's sign stands.
-- The design's speeds stop at 12 m/s (`SCHEDULE_SPEEDS`), so 13 m/s would enter only as the far end of the 11–13 m/s
-  interpolation.
+  - The picture has almost none of the board's roll moment per slip at 12°: a large miss.
+- **Corrected at review (the coordinator, 16:58 UTC).** The first version of this table composed the picture from this
+  run's own 0° rows. At 13 m/s that row's roll set rings, and the game reads its straight table there. It gave 1.23× and
+  3.6× on the roll, +27 % and +35 % on the side grip, and called the roll moment per slip a sign error.
+- **What these lean on.** The designs stop at 12 m/s (`SCHEDULE_SPEEDS`), so a measured 13 m/s row would enter only at
+  half weight, at 12 m/s.
+  - Its roll terms there rest on 13 m/s's 0° and 10° roll sets, which both ring.
+  - 11 m/s's 0° roll set is flagged too, but its roll moment (−350) is within 2 % of `PLANT_SPEEDS`' −357.
+  - 9 m/s's 10° slip set rings by about ±300 N on the side force, roughly ±180 at 12°.
 
 ### The predictions, scored (amendment M.5)
 
@@ -1426,8 +1430,8 @@ helps.
 - hw by 8 s within ±4 of 26, with falls to the outside A0's + 2 or fewer and the falls' p50 not sooner than 3.0 s;
 - the heading by 1.2 s −3 to +8°.
 
-One thing step 1 adds [I]: at the 12° cap the measured board rights itself less (−154 against −190 N·m/rad at 11 m/s,
-−103 against −370 at 13). A design on that may well lean him in faster, and the lean-rate line is the one to watch.
+One thing step 1 adds [I]: at the 12° cap the measured board rights itself less than the game's picture (−154 against
+−194 N·m/rad at 11 m/s, −103 against the 12 m/s design's −286 at 13). A design on that may well lean him in faster, and the lean-rate line is the one to watch.
 Every earlier picture change that leaned him in faster fell.
 
 ## Not final
@@ -1492,8 +1496,11 @@ Every earlier picture change that leaned him in faster fell.
   m/s behaves as these rows say is not read.
 - **Phase 4: half the 11 and 13 m/s cells carry a ringing set** (6 of 12), and 13 m/s at 40° is not a trim. The
   verdict holds on the strict count (the 0° sets settled too; 25 of 36 and 23 of 30 over 0.15).
-- **Phase 4: the reading at the 12° cap was computed after the rows** (not registered). It leans on 9 m/s 10°'s ringing
-  slip set (±300 N on the side force).
+- **Phase 4: the reading at the 12° cap was computed after the rows** (not registered). It was corrected at review: it
+  now uses the game's own composition (`PLANT_SPEEDS` plus `RAIL_PLANT`). It leans on 13 m/s's ringing 0° and 10° roll
+  sets and on 9 m/s 10°'s ringing slip set (±300 N on the side force).
+- **Phase 4: the strict count** is 25 of 36 and 23 of 30 by `tools/p4plant.py`'s composition, against 26 of 36 and 22
+  of 30 by the coordinator's reader. Both are far over the rule.
 - **Phase 4: the small differences from 3.2m's table** (1.3 % or 1.2 units at most on settled sets; 48 of 72 to the last
   digit) are not traced.
 - **Phase 4: the straight table** (`PLANT_SPEEDS`) differs from this method's own 0° rows at 9 m/s (the roll moment per
@@ -1555,8 +1562,9 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), and items
     than the 15 % the design tolerates at both speeds (25 of 36 and 23 of 30 settled terms), while at 9 m/s today's table
     is reproduced (0 of 80 numbers off by 3 %). On a rail of 15° or more at speed the board has less side grip, rights
     itself less (near zero or tipping at 15–20°) and is less damped in yaw than the picture. Its side grip turns over at
-    31–32° of rail, not 19°. At the 12° cap itself the picture overstates the roll righting by 23 % at 11 m/s and 3.6×
-    at 13 [I: computed after the rows; a ringing cell].
+    31–32° of rail, not 19°. At the 12° cap itself the picture overstates the roll righting 1.26× at 11 m/s and 2.8×
+    at 13 (against the 12 m/s design), and the side grip by 24 % and 7 %, and has almost none of the board's roll moment
+    per slip (+10 and +2 against +481 and +505 N·m/rad) [I: computed after the rows; 13 m/s's roll sets ring].
 14. **Line 1204, "Next: measure the board on its rail at 9, 11 and 13 m/s…"**: done (`claude/held-line`). The rows are
     off by more than 15 %, and the rail's part does not grow as the speed squared, so a scaled 9 m/s table is ruled out.
     Next (proposed): the measured rows behind a switch, `?railPlant=fast`, judged on the 8 s lines with the lean's rate
