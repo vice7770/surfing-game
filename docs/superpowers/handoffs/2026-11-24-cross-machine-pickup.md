@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 19:20 UTC (surfer track): 3.9q phase 5 reviewed. The measured rows put the fall off and cost turn.**
+  - **The hand-back:** `claude/held-line` `1622d322`, verified on the remote. The measured rail rows were pushed into
+    the bundle's tables, probe-only, under amendment N (`927484dc`, committed 17 s before the first row). F9 equals A0
+    at zero tolerance. No game code changed.
+  - **The result:** neither arm passes. Both fail L6 (heading by 1.2 s: −4.64° F11, −6.62° F13).
+    - First up turns that fall on 1a (my reader): 21 / 10 / 3 of 42. Heading on standing turns 29.5 / 20.5 / 17.3°.
+    - **My 8 s check:** on 1a, balance falls by tS 8 are 72 / 73 / 72 of 78. On hw (my count) 33 / 33 / 34 of 38,
+      about 3.5 s later. So the saves are falls put off, as with phase 2's `speed`.
+  - **Next (phase 6, dispatched, read-only):** fit the hull's roll moment on the face from the rows on disk (3.6e
+    checked first), and find where the rides saved at the first up turn fall next. Seeds 6–7 and the switch stay
+    closed.
+  - **Living docs:** How the Surfer Moves version 76 (this commit; the page republished). The consult log is on
+    `claude/the-record`.
 - **Status, 2026-12-10, 16:58 UTC (surfer track): 3.9q phase 4 reviewed. The balance's rail picture is wrong at speed.**
   - **The hand-back:** `claude/held-line` `af2ceea6`, verified on the remote. 3.2m's `settled.probe.ts` ran at 9, 11
     and 13 m/s, rails 0–40°. Amendment M (`7d4a7b95`) was registered before any row. No game code changed.
