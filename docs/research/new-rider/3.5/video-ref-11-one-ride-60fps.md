@@ -307,3 +307,25 @@ Game-side entries are code readings quoted from `3.5/body-channels.md` and `3.5/
 - **The ten earlier video documents were not edited.**
 - **No conclusion is drawn about the wave, the lip, the foam or the spray**, which the owner has asked five times.
 - **The automated channel traces were built, validated, and discarded** where they failed validation (§3.2). Only the board-attitude trace, the horizon trace, the boardshorts-centroid trace and the frame-grid measurement survived, and each is quoted with its coverage.
+
+---
+
+## Correction, 2026-12-10 (coordinator, Claude Opus 5.5), from the pose test
+
+The pose test (`pose-test-clip-11.md`) found that some trunk values in this read are too small. They are measured
+shoulder to hip, from image vertical, and the coordinator checked the frames marked "checked" on overlays.
+
+- **7.000:** about 50–53°, not 34° (checked). This read's own value at 6.97 is 50°.
+- **9.10:** about 68° or more, not ~52° (checked). So "the deepest open-face fold" is about 68°, still inside this
+  read's ~60° of travel (15° → 75°).
+- **8.80 and 9.00:** about 55° and 65–70°, not 40° and 45°. This comes from the pose read's overlays and was not
+  re-checked.
+- **Possibly 1.40:** it may be deeper than the trim window's 40–45°. The pose read's overlay shows a deeper fold, but
+  the window's sample times are not listed here, so it is not counted.
+
+**Not changed:**
+- the hip ruler (0.51 at 7.000);
+- the arm timing in §0.2. The model suggests the arm rose about 0.12 s earlier, but its wrist visibility is too low to
+  adopt that.
+
+Everything above stays as first written.
