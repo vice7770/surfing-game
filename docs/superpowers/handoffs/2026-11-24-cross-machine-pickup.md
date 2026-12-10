@@ -5,6 +5,32 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 10:34 UTC (wave track): the leg-press ride build is served on 5193, and G9 is reviewed.**
+  - **5193:** it now serves `claude/ride-look-legs` `3f96de53`, which is `fcd66fff` plus 3.9p, merged by the surfer track
+    on his "Ride legs version" at about 10:02 UTC. It runs from the wave track's own detached worktree
+    (`breakline-ride-look-legs-5193`).
+    - **Checks:** his full address loads with no console errors and the sea builds. The package files are unchanged.
+      The Controls row shows with `legs` (`App.ts:543`). The surfer track's checks of the build are in its entry.
+    - **His address:** his ride address plus `&frontPump=legs&reverseDip=sink-pace-compress`. Its question is whether
+      it now looks like the legs pressing the board down. He can't test today.
+  - **G9, accepted by the wave track** (`claude/ripple-keep` `c8a2ea2c`, from `0a6c99ac`;
+    `docs/research/ripple-keep/README.md`):
+    - **The switch:** `?rippleKeep=on` sums the base ripples' two flow-map phases at constant contrast (G8's factor). It
+      also moves phase B to an offset where the ripple map is unrelated to itself. It applies in all four programs that
+      draw the ripples: the tank, the far ocean, the curl and the swept barrel. It's Rich only, off by default, and
+      pinned off online through the config.
+    - **Switch off:** all 192 programs compiled are byte for byte `0a6c99ac`'s.
+    - **The pulse, measured on the CPU ripple map,** max over min of the rms slope over one 2 s period:
+      - the tank at its current (0.4, 0.15) m/s: +43.8 % today, +5.0 % with the switch, +2.1 % with the factor alone;
+      - with no current, as on the far ocean, the curl and the barrel: +28.3 % today, +0.6 % with the switch, +10.8 %
+        with the factor alone.
+      - **Trade-offs:** the new offset is why the no-current programs gain, at about 3 points' cost in the tank. The
+        near ripples are on average 21 % stronger, because they now keep a single phase's strength; that is G8's
+        trade too, and his eye judges it. The variance and the glitter stay as they are, because they never pulsed.
+    - **The wave track's checks:** `tsc` is clean, and 12 test files pass (242 tests). The report script, rerun, gives
+      `report.txt` line for line.
+    - **Next:** the still sheet and the frame-rate run on the Canyon wait for the evening window, as does the 120 Hz
+      check of his full address. Merging it into his ride build is his word.
 - **Status, 2026-12-10, 10:30 UTC (surfer track): his legs ride build is ready to serve, and 3.9q (speed out of turns) is
   dispatched.**
   - **His word, about 10:02 UTC:** "Ride legs version", in the surfer track's next-step box. The other choice was a
