@@ -26,3 +26,15 @@ He searched the web and sent three clips ("i googled and gave me this"), with ti
   - **Leg depth:** a water-level side view with the knees visible.
   - The movement page's "What the clips can't measure" card was corrected to say this. Its version 3 is `../../3.5/movement-map/page.html`.
 - **Weight of the gap:** phase 6 of 3.9q now finds most falls are speed losses, not the climbing turn. So the missing lean speed is not blocking the surfer track's next step.
+
+## The second list (the coordinator, Claude Opus 5.5), 2026-12-10, about 22:10 UTC
+
+**What he sent:** a second AI-made list. Two of its clips had already failed (`0V59PgACN0s`, `SbPkg5MT-W0`). The other six and a playlist got a first look (`triage-second-list.md`). The AI's description was wrong for all six.
+
+**One clip was partly good:** clip 33, `bNFUsZJYxFs`, a North Shore nose-cam whose horizon shows. Its full read (`video-ref-33-north-shore-nose-cam.md`) still refuses the roll rate:
+- **The turns:** in every standing turn, the wave face or the whitewater covers the horizon.
+- **Where the horizon shows:** only during straight trim, where it measures −2.5° and −3.1° (±1.5°) [M].
+
+**The pattern:** a nose camera loses the horizon exactly when the board turns, because the wave rises behind the rider. For lean speed, only a camera outside the board, at water level, with the sea horizon in view, can work.
+
+**What stands:** the published sensor study (`../sensor-studies/report.md`) remains the only real roll data. It gives a bottom turn of 34–46° of roll at a mean of 46–61 °/s, over about 0.8 s.
