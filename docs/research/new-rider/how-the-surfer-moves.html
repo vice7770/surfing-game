@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 72, 2026-12-10: 3.9q phase 1 (from his catch, his way:
+     Function lines are from claude/turn-entry a1f22e33. Version 73, 2026-12-10: 3.9q phase 2 (?upTurn=rail|speed|ceiling
+     as a switch, none passes: rail inert, speed and ceiling delay the fall at speed; speed's 5 s gain gone by 8 s on his way;
+     the command's level is 80-89 % of the extra lag; out-of-sample caveats; the 12 degree rail cap set at 7.7 m/s and the
+     forward run's under-read past it); version 72, 2026-12-10: 3.9q phase 1 (from his catch, his way:
      the first turn up the face pressed at 10.7 m/s or more falls, 20 of 21; the rail lags a fast lean, not the water; the
      held line's 26-38 degrees is the bench's start; ?upTurn=rail|speed|ceiling next); version 71, 2026-12-10: 3.9p's results (?frontPump=legs as a switch: no lost ride at 5 cm / 0.6 s; his balance lower
      standing tall, worse pump on pump; not faster, the push buried by the legs' cost; the board about 1 cm deeper and its
@@ -534,7 +537,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                 <div class="sb">
                   <div class="chips"><span class="chip">blend()</span></div>
                   <div class="loc">predictiveBalance.ts:1776</div>
-                  <p class="what">The internal model for this speed, stance depth and rail, blended from the 8 nearest designs. Its rail is the schedule's rail, which follows the lean asked and stops at a 12° cap, not the board's own rail (3.6t).</p>
+                  <p class="what">The internal model for this speed, stance depth and rail, blended from the 8 nearest designs. Its rail is the schedule's rail, which follows the lean asked and stops at a 12° cap, not the board's own rail (3.6t). The cap was chosen in 3.2m from turns at 7.7 m/s only. At 11.5–13 m/s, once the board's rail passes it, the balance's own forward run under-reads the lean coming in: by −2.5° with the rail at 12–18°, +3.6° at 18–24° and +7.9° at 24–30° (3.9q; an inference, since the samples within a turn are not independent).</p>
                 </div>
               </div>
 
@@ -616,6 +619,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                 <ul>
                   <li>The hip swing takes what the ankle cannot (<code>humanSwingStep()</code>, <code>:4138</code>).</li>
                   <li>The ankle's rest and the twist torque ease in over 0.05 s (<code>MOTOR_LAG</code>).</li>
+                  <li>A test switch, <code>?upTurn=rail|speed|ceiling</code> (3.9q, on <code>claude/held-line</code>), narrows the ankle's command or the lean asked at speed. <code>rail</code> holds the command near its value when a fast lean-in starts; <code>speed</code> scales the deck's flattening from 1 at 10 m/s down to 0.3 at 12 m/s; <code>ceiling</code> asks at most 50° of lean up to 9 m/s and 42° at 12 m/s. Off, nothing changes. None is for riding (3.9q's item).</li>
                   <li>The ankle acts as a spring of 800 N·m/rad and a damper of 80 N·m·s/rad between body and board (<code>setAnkle()</code>).
                     <ul class="small">
                       <li>The spring is the same at every depth: 1.32 times the body's toppling stiffness (m·g·L) standing tall, 2.07 in Compress and 2.86 in the tuck (3.8c). No study supports the deep values; the measured upright ankles are all below 1.</li>
@@ -1178,14 +1182,23 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <li>Its stability reports: 0 regressions in all four, and with it on every report ride is the same as with it off. With it on and never pressed, every one of the 228 turn rides is the same as with it off.</li>
           </ul>
         </li>
-        <li><b>3.9q, keeping speed out of turns: why he falls in the turn up the face</b> (tests only, nothing you ride changed; on <code>claude/held-line</code> <code>898e7dad</code>; Big waves on <code>vb</code>, your address, your way through the stand, seeds 1–5).
+        <li><b>3.9q, keeping speed out of turns: why he falls in the turn up the face</b> (tests only, nothing you ride changed; on <code>claude/held-line</code> <code>3f942097</code>; Big waves on <code>vb</code>, your address, your way through the stand, seeds 1–5, and fresh seeds 6–7 checked against predictions written first).
           <ul>
-            <li>Ridden from your catch, your way, the first turn up the face decides the ride. Of 42 first turns up, 20 of the 21 started at 10.7 m/s or more through the water end in a fall, against 1 of the 21 slower (19 of 21 by the builder's rule for when a fall counts).</li>
-            <li>In the falls his body tips into the turn about three times as fast (49 against 17°/s, 0.1–0.5 s into the turn), the board's rail trails his lean by 11° against 7°, and the lean runs past the 50° asked to about 59° until he falls inside. The board pulls as hard as its rail angle allows in the falls as in the turns he holds, the fins work far from their limit, and nothing in the body reaches a bound: the water is not the cause; the rail falls behind a fast lean. The difference held on fresh waves checked by a rule written before they ran; that it is the cause is still an inference.</li>
-            <li>About three quarters of the rail's extra lag is the balance's own ankle holding the deck flatter than the legs, and a quarter the harder water at speed (read through the ankle's law). The balance's own prediction of the lean falls short in the falls and runs long in the turns it holds.</li>
+            <li>Ridden from your catch, your way, the first turn up the face decides the ride. Of 42 first turns up, 20 of the 21 started at 10.7 m/s or more through the water end in a fall, against 1 of the 21 slower (19 of 21 by the builder's rule for when a fall counts). On the fresh seeds, every first turn up started at 11 m/s or more falls (5 of 5), and 8 of the 11 started at 10.7 m/s or more. Every first turn up whose lean reaches the 50° asked falls.</li>
+            <li>In the falls his body tips into the turn about three times as fast (49 against 17°/s, 0.1–0.5 s into the turn), the board's rail trails his lean by 11° against 7°, and the lean runs past the 50° asked to about 59° until he falls inside. The board pulls as hard as its rail angle allows in the falls as in the turns he holds, the fins work far from their limit, and nothing in the body reaches a bound: the water is not the cause; the rail falls behind a fast lean. The difference held on seeds 4–5, checked by a rule written before they ran; that it is the cause is still an inference. On seeds 6–7 it narrows: the falls lean in 1.3–1.5 times as fast as the holds, and the rail's lag is 10.6° against 9.5°. What holds on every seed is the speed at the press and the fast lean at that speed (49–56°/s).</li>
+            <li>At the same lean (30–45°), 80–89 % of the rail's extra lag in the falls is the level of the balance's own ankle command, which holds the deck flatter than his body; the ankle's give under the water's push is about the same in falls and holds. The level is there from the press (3.1° against 1.3°), it is all the balance's own command (nothing adds to it and no limit binds), and the balance puts it back whatever a fix does after the press. Per degree of the gap between the lean asked and its own estimate of his lean (which is good, within 1°), its command is about 0.20 at 11–12 m/s against 0.04–0.08 at 9–11 m/s, a ratio of medians: whether that is its design's gain is not read. At the press the board's rail in the falls is already at the 12° where its picture stops following the rail (8.7° in the holds), and 0.3 s later it is at 21°. The balance's own prediction of the lean falls short in the falls and runs long in the turns it holds.</li>
             <li>The faster reverse turn cannot help here: it acts only when you reverse, and the first turn up is the same with it.</li>
             <li>Seen from behind, the drawn trunk lies past flat into a toes-side Compress turn, because the drawn Compress folds it 78–79° over the toes. The one real turn read from behind (clip 12, feet hidden) keeps the trunk near upright; no real lean speed could be read from the five clips tried.</li>
-            <li>Next, its second phase tests three fixes behind <code>?upTurn=</code>, off by default: the rail kept up with a fast lean (<code>rail</code>; it overrides the balance's ankle, so riding it or making it normal is your call), the ankle softened above 10 m/s (<code>speed</code>), and for comparison less lean asked at speed (<code>ceiling</code>, which trades turn for stability).</li>
+            <li>Its second phase tested three fixes behind a test switch, <code>?upTurn=</code>, off by default. None passes, and none is for your ride. Falls in the first turn up, of 42 (seeds 1–5): today 20, <code>rail</code> 22, <code>speed</code> 17, <code>ceiling</code> 18.
+              <ul>
+                <li><code>rail</code> (the rail kept up with a fast lean) changes nothing. The ankle's command is already flat at the press and barely grows after it, so the fix almost never acts.</li>
+                <li><code>speed</code> (the ankle softened above 10 m/s) delays the fall instead of stopping it: about half a second later in the turn up the face. In 1-second Compress turns it cuts the falls within 5 s from 18 to 5 of 38. But on your way's 8-second rides just as many fall (26 against 26 of 38), later, and 7 to the outside against 1. It turns slower too: 1.5° less heading at 2.5 s, and a peak of 28 against 34°/s. The turn back is unchanged.</li>
+                <li><code>ceiling</code> (less lean asked at speed) delays the fall by about 0.2 s, and turns slower.</li>
+                <li>No fix keeps more speed through a pair of turns. Their stability reports show no regression, but the report's test wave is ridden at 5–7.5 m/s, below where the fixes act.</li>
+                <li>A lesson for the tests: a 5-second window cannot tell a ride saved from a fall put off. The next test is judged over 8 seconds.</li>
+              </ul>
+            </li>
+            <li>Proposed next: the balance trusting the board's rail further at speed. Its picture stops following the rail at 12°, a cap set at 7.7 m/s (see the balance's picture, step 6a). The first test is a probe-only grid of 12, 16 and 20° on the turn up the face and on your way's rides. A firmer cap on the ankle's level is the other option; it would override the balance more than <code>rail</code> did, so it would be your call, and the builder does not recommend it.</li>
           </ul>
         </li>
         <li><b>3.9g fixed how fast the water rises under the board</b>, behind a switch (<code>?flowW=kinematic</code>, on <code>claude/flow-fix</code>; off, and not for riding yet).

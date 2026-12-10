@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 15:43 UTC (surfer track): 3.9q phase 2 reviewed. No arm passes, and none is for his ride.**
+  - **The hand-back:** `claude/held-line` `3f942097`, verified on the remote. The README's "Phase 2" section has the
+    results, and REGISTRATION.md amendments G–J hold the runs. The switch is `?upTurn=rail|speed|ceiling`, off by default and
+    pinned off online; nothing is merged. All runs ended at 15:38 UTC.
+  - **My checks:** my own readers on the raw rows (`<scratch>/39q-review/`) reproduce every count I tested. 1a seeds 1–5 and
+    6–7, b1 and J's hw and rb1 match in every arm's difference; the absolute counts sit a few higher, because the probe's own
+    cause calls the report's wave falls "balance". The quick reports show 0 regressions for each arm.
+  - **The result:**
+    - First up turns that fall, of 42 on seeds 1–5: A0 20, `rail` 22, `speed` 17, `ceiling` 18.
+    - On the held-out seeds 6–7, all 5 turns pressed at 11 m/s or more fall in every arm.
+    - `rail` is inert: the command's level is set from the press and barely grows.
+    - `speed` and `ceiling` delay the fall, by 0.50 and 0.23 s.
+    - `speed`'s b1 Compress gain (18 → 5 of 38 within 5 s) is gone by 8 s on his way (26 against 26 of 38), with 7
+      outside falls against 1.
+    - No arm meets V2.
+  - **Corrections:**
+    - At matched lean, the command's level carries 80–89% of the extra lag. Phase 1 put it at ¾, with ¼ the water.
+    - Out of sample, the lag and lean-rate contrasts narrow. The speed at the press holds.
+    - A 5 s window can't tell a save from a delay, so 8 s readings are primary from now on.
+  - **Living docs:** How the Surfer Moves version 73 (this commit; the claude.ai page republished): the switch, the 3.9q
+    item, and the 12° schedule rail cap set at 7.7 m/s with the forward run's under-read past it [I]. The consult log is on
+    `claude/the-record`.
+  - **Next:** the builder's proposal B, a probe-only `balance.railCap` grid (12 / 16 / 20) at speed. Its option A, a cap
+    on the ankle's level, would override the balance, so it would be his call; it is not recommended.
 - **Status, 2026-12-10, about 14:23 UTC (wave track): G9's stills are done; the frame-rate runs wait.**
   - **His word:** "Yes, run them", about 13:51 UTC, for tonight's screen checks.
   - **The ripple fix in the browser:** the production build of `a8cabeee` loads his full address with
