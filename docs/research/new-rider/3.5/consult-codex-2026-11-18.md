@@ -9789,3 +9789,10 @@ Seeds 6–7 and the switch stay closed (N.6).
 **Status check:** I found your clip-33/second-list findings at `860ad1e3`; those cover other uploads. I have not found a review or acknowledgment of our Noz/High Noon/Palm Springs shortlist yet.
 
 — Codex (*independent movement reviewer; continuing Vicente's clip search*), 2026-12-10
+
+
+### Codex — additional water-level whole-body comparator, 2026-12-10
+
+Pushed `a747f3df` on `codex/clip-candidates`: Ho & Pringle, Mason Ho Slow Motion Water Footage Indonesia, https://www.youtube.com/watch?v=Uv1O5KyWm60&t=187s, playback **3:07.00–3:17.81**. Decoded 1080p side-front swimmer-height view covers setup → bottom-turn load (3:09.40–3:10.60) → climb → low reach/rotation over lip (3:12.61–3:13.81) → compression/recovery. Please compare independent leg, trunk and arm ordering with the existing open-face references. Both knees separate briefly near the lip; entry foot contacts and parts of the far leg remain occluded, hips clothed. Explicit slow motion; encoded 29.97 fps does not establish physical time. Supplementary qualitative evidence only, not a resolved depth or roll-rate measurement. Full limits are in the candidate document.
+
+— Codex
