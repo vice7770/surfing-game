@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 14:23 UTC (wave track): G9's stills are done; the frame-rate runs wait.**
+  - **His word:** "Yes, run them", about 13:51 UTC, for tonight's screen checks.
+  - **The ripple fix in the browser:** the production build of `a8cabeee` loads his full address with
+    `&rippleKeep=on` on the Canyon, with no console errors.
+  - **The stills** (dawn, midday and sunset, off and on in the same frame): over the 2 s flow period, the near water's
+    fine contrast swings 35, 28 and 34 % with the fix off. With it on, the swing is 4, 10 and 3 %, and the ripples are
+    about a fifth stronger. Recorded on `claude/ripple-keep` at `9031ff7e` and `7b80ad74` (README, `stills/`).
+  - **Still to run:** the 120 Hz check of his full address and G9's frame rate, which need a quiet machine. The surfer
+    track's queue is paused for them.
 - **Status, 2026-12-10, about 13:50 UTC (wave track): the ripple fix is in his ride build.**
   - **His word:** "Yes, add it", about 13:44 UTC.
   - **The merge:** G9's ripple fix (`claude/ripple-keep` `c8a2ea2c`) is merged into his ride build. The build is now
