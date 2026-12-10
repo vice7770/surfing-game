@@ -1,20 +1,29 @@
-# 3.9q, phase 1: the held line and the S-line from a real catch
+# 3.9q: the held line, the S-line from a real catch, and three up-turn fixes tried
 
 1. You fall in the first turn up the face when you start it fast (19 of 21 started faster than 10.7 m/s fell): your body
    tips into the turn two to three times faster than the board's rail follows, so the board cannot pull for that lean,
    and you keep tipping past the lean the stick asks until you fall inside. The water, fins and limits are not the cause.
+   Most of the rail's extra lag (80 %) is the balance's own ankle command, and the balance puts it back whatever is done
+   to it: none of the three fixes tried stops these falls; two only delay them, by about a quarter and half a second.
 2. On the held line across the face the board turns down in its first second because the test bots start leaning
    16–18° down the face, and the balance steers the board downhill to bring the body back over. That is the test's
    starting pose, not your ride. Starting them upright overshoots the line and doubles the Compress falls.
-3. Three fixes are proposed behind one switch, off by default, none built: keep the rail up with the lean (your call,
-   it overrides the balance's ankle), soften the ankle at high speed, or ask less lean at speed (safer, slower turn).
-   Seen from behind, the game's trunk lies past flat into the turn in Compress; the one real turn read keeps it upright.
+3. The three fixes are built behind one switch, off by default (`?upTurn=rail|speed|ceiling`). None can pass, because
+   none keeps more speed on the S-line. Softening the ankle at speed (`speed`) cuts the Compress falls of the 1 s bench
+   turns from 18 to 5 of 38 within 5 s, but over your way's 8 s the same turns fall as often, later and more of them to the
+   outside, and it turns less (1.5° less by 2.5 s). Seen from behind, the game's trunk lies past flat into the turn in
+   Compress; the one real turn read keeps it upright.
 
-Round 3.9q (keeping speed out of turns), phase 1 only: probes and taps, no `src` change, no arm built. Branch
-`claude/held-line` from 127e3c31 (his ride build 3f96de53 plus the brief). The registration (`REGISTRATION.md`) was
-committed before any game row (29db9282, 10:40 UTC); its amendments A (10:42), the coordinator's amendment 1 (10:47),
-B (10:58), C (11:06), D (11:56, the arms proposed), E (12:05), F (12:19) and the coordinator's 2 and 2b to 1c (recorded
-12:33) each before the rows they govern. Every number below gives its input, sample, time and frame.
+Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
+(below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
+127e3c31 (his ride build 3f96de53 plus the brief). The registration (`REGISTRATION.md`) was committed before any game row
+(29db9282, 10:40 UTC). Each of its amendments came before the rows it governs:
+- phase 1: A (10:42), the coordinator's amendment 1 (10:47), B (10:58), C (11:06), D (11:56, the arms proposed), E (12:05),
+  F (12:19), and the coordinator's 2 and 2b to 1c (recorded 12:33);
+- phase 2: G (13:27, the build and the runs), G.5 (13:34), G.6 (13:38), H (14:05, seeds 6–7), I (14:07, the runs cut) and
+  J (14:33, `speed` on his way and the turn back).
+
+Every number below gives its input, sample, time and frame.
 
 **Sea and rider, everywhere unless said**: the Canyon with `?barBreak=vb`, Big waves (H_s and T_p from his settings for
 Big), seeds 1–3 (4–5 where said), 12 periods; his address (`?flows=three`, the braced legs and the rest of the ride
@@ -30,7 +39,10 @@ build); the new surfer. "Today's water" is the game's flow; "the right water" is
   per rail is the same in falls and holds, the fins run at about 4° of their 18° stall, the ankle almost never reaches
   its range. The story that fits: the rail, carried by an ankle that lets the deck stay flatter than the legs, falls
   behind a fast lean; the pull follows the rail, not the lean; the lean runs on past the ask (100–129 °/s at the end) and
-  he falls inside. The balance's own forward run under-reads that lean on the falls. **Not needed for
+  he falls inside. The balance's own forward run under-reads that lean on the falls. **Out of sample (seeds 6–7, phase 2)** the speed
+  split holds (falls 11.40 against holds 10.73 m/s), but the lag contrast narrows to about 1° (10.6 against 9.5°) and the
+  lean-rate contrast is borderline (1.3 times by the registered reader, 47 against 35 °/s; 1.53 by the coordinator's
+  endpoint reader), on 9 falls and 5 holds. **Not needed for
   it**: the counter-steer at the turn's start (small at every speed) and the balance's speed table ending at 12 m/s (11
   of 15 falls pass it on seeds 1–3, none of 5 on seeds 4–5). Of the 42 turns, 19 of the 21 pressed at 10.72 m/s or more
   fall, 1 of the 21 slower.
@@ -541,7 +553,9 @@ so there is nothing yet to set beside it.
 law `HUMAN_ANKLE_STIFFNESS` 800 N·m/rad, its damping left out, so about): the lag is 11.0° in the falls and 7.0° in the
 holds. The ankle's spring giving under the water's righting (|ankle torque| / 800) is 6.4° against 5.3° (the righting 92
 against 78 N·m, at 12.1 against 10.2 m/s through the water). The rest, the ankle's commanded set and its lag behind a
-fast lean, is 4.6° against 1.6°. So about three quarters of the extra lag in the falls is the balance's own ankle command
+fast lean, is 4.6° against 1.6°. [Corrected in phase 2: by the command `aRest` itself, it is 80 % (89 % with s2 `sline1`
+w12 counted as a fall), and the spring's give is 0.56° of the 3.83°; see "Where the lag comes from" under Phase 2.] So
+about three quarters of the extra lag in the falls is the balance's own ankle command
 holding the deck flatter than the legs, and a quarter is the harder water [M on the rows, by that law].
 
 **The earlier rails that failed at the exit** (read for this: 3.8m `railWet`, `claude/rail-wet` 8ab92260,
@@ -592,6 +606,427 @@ The predictions use these samples and measures:
   held-line bench (G4's line) should place its bots another way is a bench decision for him and the coordinator. Each arm
   predicts the held ψ within ±3° of today's.
 
+## Phase 2: the three arms built and run (`?upTurn=rail|speed|ceiling`, off by default)
+
+**What phase 2 found, plainly.**
+- **None of the three arms stops the falls in the first up turn from his catch.**
+  - The balance's own ankle command holds the deck flatter than the legs in those falls, and the balance restores that level whatever an arm does to the command after it.
+  - `speed` and `ceiling` slow the lean coming in. That delays each typical fall by about 0.5 s and 0.25 s; it does not prevent the fall while the stick is held.
+- **On the 1 s bench turns, `speed` cuts the Compress balance falls from 18 to 5 of 38 inside b1's 5 s window.** On his way's 8 s bench, the same turns fall just as often (26 against 26 of 38). The falls come at 5.4–7.9 s instead of around the release, and 7 go to the outside against A0's 1.
+  - It costs turn: −1.5° of heading by 2.5 s, and a peak yaw of 27–28 against 33–34 °/s.
+  - The turn back (G3) is unchanged.
+- **No arm meets V2, so no arm can pass** (amendment I). All three stay off by default. `speed` is a trade for him to weigh, not a ride build, and a weaker one than b1 alone suggests.
+
+**The switch as built** (amendment G.1; `claude/held-line` 82077389, then f1f70d90 with two faults fixed before any row):
+- `src/physics/AttachedRider.ts`: `upTurnAnkle`, `upTurnSpeedScale`, `upTurnCeiling`, `upTurnProbe`.
+- `src/game/PhysicalMode.ts`: `upTurnSwitch`, read by the dev address only and pinned off online (`main.ts`).
+- `src/physics/upTurn.test.ts`: 6 tests. Off, the 16 recorded rides match today's frame for frame.
+- **Controls:**
+  - the quick report with the switch in and off, against the reference run: **equal** (28 files, 5 894 rows; G.5);
+  - the S-lines' A0 against phase 1's: **equal** (31 files, 118 899 rows; `tools/p2ctl.py`).
+
+**Input**: `sline-probe.ts` (1a), the work order's benches (`up-probe.mjs`), the stability report.
+**Sample**:
+- 1a's S-lines on seeds 1–5, read as 1–3 then 4–5;
+- seeds 6–7 held out (amendment H);
+- b1 on seeds 1–3 (amendment I cut the other benches);
+- hw and rb1 on seeds 1–3, A0 and `speed` only (amendment J);
+- the three quick reports.
+
+**Time and frame**: as 1a and E1/F. **Readers**: `tools/p2up.py`, `lagsplit.py`, `level.py`, `aheadrail.py`, `sline.py`, `bodyrate.py`, `lines.py`, `regress.py`, `exitchk.py`, `turnback.py`, `report.py`.
+
+### 1a: the first up turns from his catch [M]
+
+Every first up turn of `hisway:sline` and `hisway:sline1`, pooled. "Fall" is the registered window: a fall in the turn or within 0.5 s of its end.
+
+| | A0 | `rail` | `speed` | `ceiling` |
+| --- | --- | --- | --- | --- |
+| fall, seeds 1–3 (of 29) | 15 | 17 | 12 | 13 |
+| fall, seeds 4–5 (of 13) | 5 | 5 | 5 | 5 |
+| fall, seeds 1–5 (of 42) | 20 | 22 | 17 | 18 |
+| of the 16 pressed at 11 m/s or more (seeds 1–5) | 15 | 15 | 13 | 14 |
+| falls 0.5–1.0 s after the turn (outside the window) | 2 | 1 | 3 | 1 |
+| the lag at a lean of 30–45°, falls / holds | 10.8 / 7.3° | 10.7 / 7.4° | 10.4 / 7.0° | 10.5 / 6.8° |
+| the lean's rate at 0.1–0.5 s, at 11 m/s or more | 54 °/s | 50 | 16 | 38 |
+| the peak lean, falls / holds (the ask 50°) | 56.7 / 39.8° | 56.4 / 38.7° | 50.8 / 36.8° | 55.9 / 34.4° |
+| the heading change by 1.2 s, paired with A0 (on the turns standing at 1.2 s in both) | – | +0.0° (22) | −2.4° (22) | −3.8° (23) |
+| the same on every pair (the last standing step if sooner) | – | +0.0° (42) | −1.3° (42) | −1.5° (42) |
+| the arm acting, share of the turn (p50) | – | 0.00; 40 latches | 0.97 | 0.94 |
+
+- **Rides that change ending, paired, seeds 1–5** (none on seeds 4–5):
+  - `rail`: 2 holds became falls (`sline` s3 w6 and w7). In both its cap acted for 3 frames (tS 0.88–1.02), during the drive's C1 phase, 1–3 s before the up turn; the rides diverge from there [M for when, I for why].
+  - `speed`: 3 falls became holds.
+    - `sline` s2 w12 falls 0.52 s after the turn's end, just outside the window.
+    - `sline` s2 w15 and `sline1` s3 w10 last. These are phase 1's atypical ends: the roll-over at the 70° bound, and the rail gone flat.
+  - `ceiling`: the same two lasting saves.
+  - So no arm lastingly saved a fall whose lean runs past the ask.
+- **Every fall of every arm is to the inside.** `speed` adds no fall to the outside on 1a.
+- **Delayed, not prevented** [M]: the press to the fall, paired, on A0's 14 falls whose lean runs past the ask (phase 1's main class; its 6 other ends set aside):
+
+  | arm | the press to the fall minus A0's, median (range) | falls later by 0.1 s or more |
+  | --- | --- | --- |
+  | `speed` | +0.50 s (+0.28 to +0.88) | all 14 |
+  | `ceiling` | +0.23 s (+0.10 to +0.68) | all 14 |
+  | `rail` | +0.00 s | 2 of 14 |
+
+  This was read before amendment J recorded it.
+- **Every first up turn whose lean reaches the ask falls** [M, A0, seeds 1–5]. 18 of the 42 turns reach 50°:
+  - 16 fall in the window;
+  - 1 falls 0.60 s after it (`sline` s3 w7);
+  - 1 loses the board at 2.32 s (`sline1` s4 w8).
+
+  Of the 24 that peak below the ask, 4 fall: the rail gone flat (2), the ride going over before the turn (1), and one at a lean of 47.9°. The holds peak at about 40° (p50), and the drive ends every up turn by 1.2 s.
+
+  So the speed line reads [I]: at 11–12 m/s the lean reaches the ask before the turn ends, and then it runs past it. Under `ceiling` it runs past a lower ask (peak 55.9° against an ask of 42–46°).
+
+### Where the lag comes from, and the balance putting its level back [M]
+
+`tools/lagsplit.py`. For each turn, the median at a lean of 30–45°; then the median (p25–p75) over the falls and the holds. The ankle angle is the bank less the roll, toward the turn. The command is `o.aRest`, the ankle's command after its motor lag. The spring's give is the ankle angle less the command. The face term is the lag less the ankle angle. Degrees.
+
+| A0, seeds 1–5, 20 falls / 22 holds | falls | holds | difference |
+| --- | --- | --- | --- |
+| the lag | 11.06 | 7.23 | 3.83 |
+| the ankle angle | 11.72 | 7.74 | 3.98 |
+| the command (`aRest`) | 5.65 | 2.59 | **3.06 (80 %)** |
+| the spring's give | 6.03 | 5.47 | 0.56 |
+| the face term | −0.52 | −0.78 | 0.26 |
+| the command at the press | 3.10 | 1.27 | |
+| the command at +0.3 s | 5.29 | 3.05 | |
+| the press to the first lean ≥ 30° | 0.27 s | 0.68 s | |
+
+- **The correction.** The command's level carries 80 % of the extra lag in the falls: 3.06 of 3.83° on the registered count. It is 89 % if `sline1` s2 w12, which falls 0.52 s after its turn, counts as a fall: 3.5 of 3.95°, the coordinator's reader. Phase 1's "three quarters command, a quarter water" overstated the water. The spring's give under the harder water is 0.56° of the 3.83°.
+- **The level is there from the press.** It is 3.10 against 1.27° at the press, and it grows by about 2° before the lean reaches 30–45°. `rail` latched the level at a lean-in's start and capped only its growth after that, at the latch + 2°. That is why it almost never bound: its acting share is 0.00 at p50. Its growth matters little; its level matters.
+- **The balance puts the level back** [M]. At a lean of 30–45°, the command in the falls is:
+
+  | A0 | `rail` | `speed` | `ceiling` |
+  | --- | --- | --- | --- |
+  | 5.65° | 5.28° | 5.12° | 5.25° |
+
+  - `speed` scales the command by 0.3–0.75 at 10.7–12 m/s. The balance's raw command rises until the scaled one is back near its level: in `sline` s1 w5 the raw reaches 20° (0.35 rad).
+  - On the way, the lean stalls. Under `speed` the press to 30° is 0.68 s (A0 0.27) and the command at +0.3 s is 3.49° (A0 5.29). `ceiling`: 0.39 s and 4.48°.
+  - The arms change when the level arrives, not the level.
+
+**Where the level at the press comes from** (`tools/level.py`, A0 seeds 1–5, the rider's signs):
+- **All of it is the predictor's raw command.**
+  - The plumb term is 0 in today's game (`ANKLE_PLUMB`).
+  - The clamps, 14.3° on each side, bind on 0 of the 20 falls, and on at most 1 of the 22 holds, from the press to +0.3 s.
+- **The command per degree of error.** At the press the raw command is 3.7° in the falls (holds 1.0°), for an error of 25.3° (20.6°) between the ask and the balance's estimate of the bank. Per degree of that error, the ratio of the bin medians is:
+  - about 0.20 at 11–12 m/s;
+  - 0.04–0.08 at 9–11 m/s.
+
+  Whether that is the design's gain or its other states is not read.
+- **The estimate of the bank is good:** within 1° of the bank.
+- **The schedule's rail is 12.0°, its cap (`SCHEDULE_RAIL_CAP`), on every sample.** The falls' board rail is 11.9° at the press and 21.2° at +0.3 s; the holds' is 8.7° and 14.4°.
+
+**What it expected** (`tools/level.py`, `tools/aheadrail.py`). The forward run is the balance's own loop run ahead with this tick's asks held; the rows carry it to 0.25 s ahead only. The miss is the lean reached less the lean expected.
+- **Falls and holds** [M]:
+  - at 11–12 m/s the falls reach what it expects for the first 0.45 s: 12.1 of 12.9° from the press, 12.4 of 12.8° from +0.2 s;
+  - at 9–11 m/s, falls and holds alike reach about half of it: 4.0–6.1 of 10.3–11.5°.
+- **Over every tick of the 41 turns** [I: the ticks of one turn are not independent]:
+  - it over-reads the lean at 8–11 m/s (miss −3 to −6°);
+  - it under-reads from 11 m/s: +0.5° at 11–11.5, +1.2° at 11.5–12, +3.3° at 12–13 m/s.
+- **At 11.5–13 m/s the under-read grows with the board's rail past the schedule's 12°:** −2.5° at a rail of 12–18°, +3.6° at 18–24°, +7.9° at 24–30°. At 10.5–11.5 m/s it appears only past 30°: +10.9°.
+
+### The trunk from behind (1c's reader, `BODY=on`) [M]
+
+`tools/bodyrate.py`. The falling first up turns of `hisway:sline`: the p50 of each turn's peak, toward the turn.
+
+| | body lean (feet to shoulders) | trunk lean (hips to shoulders) | board roll | turns |
+| --- | --- | --- | --- | --- |
+| A0, seeds 1–3 | 71.4° | 102.0° | 38.9° | 13 |
+| `rail` | 71.4° | 102.0° | 38.9° | 15 |
+| `speed` | 65.4° | 92.3° | 45.1° | 11 |
+| `ceiling` | 69.1° | 101.1° | 37.4° | 12 |
+| A0, seeds 1–5 | 71.1° | 102.0° | 39.1° | 17 |
+| `rail` | 70.0° | 102.0° | 39.1° | 19 |
+| `speed` | 69.4° | 98.4° | 48.9° | 17 |
+| `ceiling` | 69.1° | 100.4° | 40.9° | 16 |
+
+`speed` raises the board's roll by 6–10° and lowers the trunk's lean by 4–10°. The trunk still lies past flat (over 90°). The other two arms change neither.
+
+### The S-line's turns, the standing count and V2 (`tools/sline.py`) [M]
+
+| `hisway:sline` / `hisway:sline1`, seeds 1–3 | A0 | `rail` | `speed` | `ceiling` |
+| --- | --- | --- | --- | --- |
+| standing at tS 3 / 5 / 8 (of 19) | 9 / 3 / 0 and 8 / 5 / 0 | 8 / 3 / 0 and 8 / 5 / 0 | 9 / 4 / 0 and 10 / 5 / 0 | 9 / 5 / 0 and 10 / 6 / 0 |
+| the up turns' heading change (p50) | 20.8° and 15.9° | 19.0° and 17.3° | 24.4° and 19.3° | 24.2° and 21.3° |
+| turn pairs; ground speed kept | 9, 0.697 and 10, 0.754 | 7, 0.676 and 10, 0.761 | 10, 0.682 and 15, 0.811 | 10, 0.701 and 14, 0.723 |
+| seeds 4–5, the up turns' heading change | 31.5° and 26.8° | 31.5° and 27.5° | 27.7° and 24.7° | 31.6° and 26.0° |
+
+- **The up turns' heading change** is over each whole turn, unpaired. It rises under `speed` and `ceiling` on seeds 1–3 because more turns stand to the drive's 1.2 s. Paired at a fixed 1.2 s (the 1a table), both arms turn less.
+- **V2** (the paired ground speed at tS 5 and 8, and the time above 0.3 of the face) has a median of 0.00 for every arm, on both scripts, on seeds 1–3 and 4–5. Most rides are down by tS 5. **V2 is not met by any arm.**
+- **`hisway` (no drive)** is unchanged by `rail` and `ceiling` on seeds 1–5.
+  - Under `speed`, four falls move by 0.02 s or less.
+  - One ride is lost: s4 w1 falls at 7.57 s where A0 stands to the 8 s window. At 7.55 s both arms are at the same bank (−42°), rail (−54°) and speed (0.2 m/s): the wave has left him and he is going over. `speed` has not acted since about 2 s (k is 1 below 10 m/s). The rides first differ at 1.97 s, where k fell below 1 at 10 m/s or more. It is a small early difference carried to the window's edge [M].
+
+### b1, the 1 s bench turns (seeds 1–3; `tools/lines.py`, `regress.py`, `exitchk.py`) [M]
+
+`vb` Big, 228 rides that stood in all four arms, matched. Labels by the report's own cause rule (`label.sh`); `label_py.py` gives the same on all 228.
+
+| | A0 | `rail` | `speed` | `ceiling` |
+| --- | --- | --- | --- | --- |
+| S1: Compress balance falls (38 turns; the cap is 9) | 18 | 17 | **5** | 14 |
+| S2: rides lasting with A0 that fall | – | 0 | 4 | 1 |
+| CLAUDE.md: balance falls 0.25 s or more sooner | – | 0 | 1 | 1 |
+| lowest reserve down by more than 0.10 | – | 3 | 8 | 4 |
+| S4: new or sooner Compress balance falls | – | none | none | none |
+| G1: Compress heading toward the steer at tS 2.5, paired median | – | +0.00° | −1.48° | −1.33° |
+| stances below 0 on G1 | – | none | none, Compress, Crouch, Snap | all four |
+| the Compress peak yaw toward the steer (reported) | 33 °/s | 33 | 27 | 35 |
+| `rail`'s exit check, extended to all three: the rail at tS 2.25, Compress, paired median (24 pairs; within ±2° passes) | – | +0.00° | −1.15° | −1.26° |
+| V1: the lowest paired median, m/s | – | −0.05 (Snap steer vW tS 5, 2 pairs) | −0.00 (Crouch steer tS 3) | −0.08 (Snap steer vG tS 5, 1 pair) |
+| steered balance falls, inside / outside | 66 / 13 | 65 / 12 | 41 / 11 | 59 / 12 |
+
+- **The probe's own summaries count 6 more Compress balance falls in every arm** (A0 24, `rail` 23, `speed` 11, `ceiling` 20; the coordinator's check). They are s1 w8, s1 w13 and s2 w9, both sides, at 0.83–1.85 s. The report's cause rule calls them wave falls: the work order's "6 wave falls".
+- **`speed`'s gain is around the release.** Of its 30 rides newly lasting:
+  - 25 were A0 balance falls at 1.67–2.72 s (the release is at 2.0 s);
+  - the other 5 were balance falls at 3.33, 4.17, 4.73 and 4.80 s, and a wave fall at 4.98 s.
+- **`speed`'s 5 regressions are all Snap, all after the release:**
+  - **Two are the window's edge**: s1 w6 snap:left and s2 w16 snap:straight. A0 is at the 70° lean bound with its rail past 100° at tS 5.0, and is labelled lasting because the 5 s window closed first. s1 w6 snap:left is also `ceiling`'s one S2 loss.
+  - **Two are inside falls at about 3.0 s**: s3 w7 snap:left (lasted, now 3.05 s) and s2 w15 snap:left (3.60 → 3.02 s). The scale acted from about 1.8 s, around the release, at 10.8–11.5 m/s with k 0.48–0.71. At the fall the lean is 58°, against A0's 34–51° at that time [M]. Why the lean runs on after the release is not read.
+  - **One is a wave fall** at 4.97 s (s2 w5 snap:straight). The rides first differ at 0.77 s, where k fell below 1 at 10.9 m/s.
+- **`ceiling`'s 2 regressions**: s1 w6 snap:left (the window's edge, above) and s1 w6 snap:right (3.88 → 3.63 s, at the 70° bound).
+- **`rail`** has no fall regression. On 3 rides the lowest reserve drops by more than 0.10, and those rides end as A0's do. Its b1 is today's within a fall.
+- **Falls to the outside**, `speed`'s registered risk: none added on b1 within 5 s (11 against 13) or on 1a. On his way's 8 s bench they rise to 7 against 1 (amendment J, below).
+- **My reading [I]**: `speed` slows the lean-in above 10 m/s. On a 1 s turn the release comes before the lean overruns, so the fall goes from b1's 5 s window; with the stick held (1a), the overrun only comes later. His way's 8 s bench (amendment J, below) shows the kept rides falling later anyway.
+
+### His way and the turn back, `speed` only (amendment J; hw and rb1, seeds 1–3) [M]
+
+`vb` Big, A0 and `speed`, matched rides; labels from `label.sh`. Run 14:34–15:07 UTC, after amendment J (14:33).
+- **hw** (his way: the stand, then a 1 s turn at tS 1.0–2.0, and an 8 s window): 95 rides.
+  - `lines.py` reads nothing for S1 or G1 there (both leave `hisway` out), so `tools/hwlines.py` reads them with `lines.py`'s own functions.
+  - His way's steered rides are b1's Compress turns up to 5 s: on 21 rides A0's fall times match, and the heading and speeds are the same.
+- **rb1** (the reversal at tS 2.0, a 5 s window): 152 rides.
+
+| hw, `hisway:left|right` (38 rides) | A0 | `speed` |
+| --- | --- | --- |
+| balance falls by tS 8 | 26 | 26 |
+| of them before tS 5.0 (b1's window) | 18 | 5 |
+| of them at 5.0–8 s | 8 | 21 (5.42–7.93 s) |
+| falls to the outside (the bank on the last `o` row, more than 10° away from the stick) | 1 | 7 |
+| the heading toward the steer at tS 2.5, paired (G1) | – | −1.48° (0 up, 19 down) |
+| the peak yaw toward the steer | 34 °/s | 28 |
+
+- **On his way, `speed`'s b1 gain is a delay, not a save.**
+  - The Compress turns it keeps past b1's 5 s window fall at 5.4–7.9 s instead, so the count by 8 s is the same.
+  - 7 of those falls go to the outside: at 4.67–7.30 s, banked 47–70° away from the stick, with the board at 0.7–2.8 m/s through the water on the last standing frame.
+- **The no-stick `hisway` rides** fall 12 of 19 by 8 s in both arms, at 4.7–7.9 s, with the same times. His way's reversals (`hisway:rev|revR`) fall 26 against 26.
+- **The reading [I]:** `speed` takes away the turn's own falls around the release. Those rides then end as the straight rides end once the wave leaves them, but more often to the outside.
+- **Regressions** (CLAUDE.md's rules):
+  - S2 lost none.
+  - 2 falls come 0.25 s or more sooner: s1 w6 `hisway:left` (5.67 → 5.42 s, inside) and `hisway:rev` (5.52 → 4.95 s, outside the new stick).
+  - The lowest reserve drops by more than 0.10 on 3 rides.
+  - V1 is within ±0.01 m/s.
+
+| rb1 (38 rides a stance) | A0 | `speed` |
+| --- | --- | --- |
+| balance falls by tS 5: Compress / Crouch / none / Snap | 18 / 16 / 19 / 28 | 5 / 8 / 8 / 25 |
+| falls toward the first turn's outside | 12 | 13 |
+| G3: the Compress board turning back, p50 (paired) | 0.90 s | 0.93 s (+0.00 s, 20 pairs) |
+| the Compress heading the new way at +0.5 / +1.0 s (paired) | −16.5 / −17.6° | +0.8 / +0.4° |
+| the peak yaw the new way, Compress | 21 °/s | 24 |
+
+- **G3 is unchanged.** The turn back is not faster, and no stance is slower.
+- **`speed`'s 3 regressions** are all after the reversal, each banked into the first turn: s1 w6 `compress:rev` (lasted → 4.95 s), s3 w7 `snap:rev` (lasted → 4.38 s), and s3 w10 `snap:rev` (3.30 → 2.30 s).
+- **V1** misses on Snap revR (−0.20 and −0.40 m/s, 1–2 pairs); the rest are within ±0.01.
+- **rb1's 5 s window can hide a delay**, as b1's did. On his way's reversals over 8 s, the falls are equal (above).
+- **Checked by the coordinator** from the raw summaries, using the probe's own cause, which also counts the report's wave falls as balance. On the 38 steered rides: 33 against 32 by 8 s, and 24 against 11 by 5 s. The reversals: 34 against 34 by 8 s, and 24 against 11 by 5 s. The no-stick rides: 16 against 16. These differences match the ones above: −13 at 5 s, about 0 at 8 s.
+
+### The held-out seeds 6–7 (amendment H) [M]
+
+The S-lines on seeds 6 and 7 (`p2up.py --seeds 6,7`, `sline.py`, `bodyrate.py`) ran after amendment H registered its predictions, 14:21–14:38 UTC. In each arm 9 rides stood, and 14 reached a first up turn.
+
+| seeds 6–7 | A0 | `rail` | `speed` | `ceiling` |
+| --- | --- | --- | --- | --- |
+| first up turns that fall (of 14) | 9 | 8 | 7 | 7 |
+| of the 5 pressed at 11 m/s or more | 5 | 5 | 5 | 5 |
+| falls 0.5–1.0 s after the turn | 1 | 1 | 1 | 1 |
+| the lag at a lean of 30–45°, falls / holds | 10.6 / 9.5° | 10.6 / 9.9° | 8.9 / 10.0° | 10.0 / 9.2° |
+| the lean's rate at 11 m/s or more (5 turns) | 49 °/s | 47 | 15 | 32 |
+| the press to the fall minus A0's, on A0's 9 falls (median) | – | +0.00 s | +0.40 s (later on 6) | +0.28 s (later on 6) |
+| the heading by 1.2 s, paired, standing in both (7) | – | +0.0° | −4.1° | −1.9° |
+| `hisway:sline` falling first up turns: body lean / trunk lean / board roll | 71.5 / 100.6 / 43.4° (5) | 71.5 / 100.6 / 43.4° (5) | 71.3 / 100.8 / 52.9° (6) | 68.1 / 99.3 / 42.5° (5) |
+| V2 | – | not met | not met | not met |
+
+- **Rides that change ending, paired:**
+  - `rail`: 1 fall became a hold. `sline` s6 w13 falls 0.55 s after its turn's end.
+  - `speed`: 2 falls became holds (`sline` s6 w13, `sline1` s7 w1). Of these, s6 w13 falls 0.87 s after the turn's end.
+  - `ceiling`: the same 2. Of these, s7 w1 falls 0.63 s after the turn's end.
+- **The held-out seeds repeat seeds 1–5.** No arm stops the falls pressed at 11 m/s or more (5 of 5 in every arm). `speed` and `ceiling` delay A0's falls. `rail` changes little.
+- **Phase 1's contrasts, out of sample on A0** [M]. The speed split holds. The lag contrast narrows, and the lean-rate contrast is borderline. Of the 14 turns, 9 fall and 5 hold.
+
+  | A0, first up turns | seeds 6–7 | seeds 1–5 |
+  | --- | --- | --- |
+  | the speed through the water at the press, p50, falls / holds | 11.40 / 10.73 m/s | 0.6–1.1 m/s apart |
+  | pressed at 10.72 m/s or more, falling | 8 of 11 | 19 of 21 (20 with s2 `sline1` w12's fall 0.52 s after its turn) |
+  | the lag at a lean of 30–45°, falls / holds (`p2up.py`) | 10.6 / 9.5° (about 1° apart) | 10.8 / 7.3° (about 3.5°) |
+  | the lean's rate at 0.1–0.5 s, falls / holds | 47 / 35 °/s by the registered reader (1.3 times; F's line was 1.5); 51.9 / 34.0 °/s by the coordinator's endpoint reader (1.53): borderline, with 5 holds | 50 / 23 and 42 / 17 °/s (2.2 and 2.5 times; phase 1, seeds 1–3 and 4–5) |
+
+  Out of sample, then, the story rests on the speed at the press and the lean coming in at 11 m/s or more (49 °/s there), more than on the lag. The lag split above, made on seeds 1–5, is a decomposition of a contrast that is smaller here.
+
+### The quick reports (each arm alone, against the off control's) [M]
+
+`npm run report:stability -- --quick`, each with `--extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=<arm>'` and its own fresh folder, run one at a time after J (15:07–15:38 UTC). Each is read two ways:
+- against the off control (the same build with the switch in and off; `tools/report.py`, groups `tw-catch,tw-ride`, CLAUDE.md's three rules on the matched rides);
+- against the baseline (the report's own table).
+
+| arm | the test wave, lying down (13 rides) | standing (13 rides) | CLAUDE.md's rules against the off control (26 matched) | against the baseline | rows that differ from the off control |
+| --- | --- | --- | --- | --- | --- |
+| `rail` | 11 balance falls, 2 lasted (11, 2) | 13 balance falls (13) | no regression | 0 regressions | 3 rides, none past a rule (below) |
+| `speed` | 11, 2 | 13 | no regression | 0 regressions | none: every row the same |
+| `ceiling` | 11, 2 | 13 | no regression | 0 regressions | 1 ride (below) |
+
+The off control's figures are in brackets.
+
+- **`rail`:**
+  - `tw-catch:crouch:right` falls at 3.05 against 3.12 s. Its lowest reserve is 0.000 against 0.049, a drop of 0.049, inside the 0.10 rule.
+  - `tw-catch:snap:right` falls at 2.78 against 2.73 s.
+  - `tw-ride:none:left` falls at 4.10 against 4.03 s.
+  - It acts at any speed [I]: these are probably its short acts in a turn's lean-in. The report's rows do not carry the switch's state, so this is not read.
+- **`speed`:** no row moves [I]. The test wave's rides stand at 5.2 and 7.5 m/s through the water, and the scale starts at 10 m/s.
+- **`ceiling`:** one row moves, `tw-ride:none:right`. Red is 0.50 against 0.48 s and the peak yaw 198.7 against 197.2 °/s; the fall is at 2.42 s in both. The ask's ceiling begins at 9 m/s.
+- **None of the three regresses on the quick report, so there is nothing to explain.**
+  - The report's rides cannot show what the arms do above 10 m/s, which is where they act.
+  - The full report was not run (amendment I: no arm can pass).
+
+### The predictions, scored
+
+**The arms table** (phase 1's "The arms proposed", registered with amendment G; seeds 1–3 unless said):
+
+- **`rail`**:
+  - first up turns that fall, 15 → 9 or fewer of 29: **17, missed**; on seeds 4–5, 5 → 3 or fewer of 13: **5, missed**;
+  - the lag in the falls, 11.0 → 8° or less: **10.8°, missed**;
+  - the lean's rate at 11–12 m/s, 56 → 40 °/s or less: **52, missed**;
+  - the up turn's heading change, at least today's 20.8°: **19.0°, missed** (`sline1` 17.3 against 15.9°);
+  - turn pairs keeping 0.70 or more: **0.676 on `sline`, missed**; 0.761 on `sline1`;
+  - S1, no more than 18: **17, met**;
+  - S2: **met** (0 lost);
+  - the exit check, the rail at tS 2.25 within 2°: **+0.00°, met**;
+  - G1, +0 to +3°: **+0.00°, met at its edge**;
+  - V1, no lower: **missed by −0.05 m/s** (Snap steer, tS 5, 2 pairs);
+  - the trunk:
+    - the body lean's peak 64° or less: **71.4°, missed**;
+    - the board roll's peak 45° or more: **38.9°, missed**;
+    - the trunk lean within ±5° of today's: **102.0°, met**.
+- **`speed`**:
+  - first up turns that fall at 11 m/s or more, 13 of 14 → 8 or fewer: **11, missed**;
+  - on seeds 4–5, 5 → 3 or fewer: **5, missed**;
+  - those below 10 m/s unchanged: **met** (0 falls in both, seeds 1–5);
+  - S1 within ±1 of 18: **5, missed** (13 fewer);
+  - the lean's rate above 11 m/s, 35 °/s or less: **16, met**;
+  - reaching the ask 0.1–0.2 s later: the time to the ask was not read. The press to a lean of 30° is **+0.41 s** later (0.27 → 0.68 s), more than predicted;
+  - the up turn's heading change, at least today's:
+    - over the whole turn: **met** on seeds 1–3 (24.4 against 20.8°; 19.3 against 15.9°) and **missed** on seeds 4–5 (27.7 against 31.5°; 24.7 against 26.8°);
+    - paired at 1.2 s: −2.4°;
+  - the held line identical: **not read** (G4 cut);
+  - its risk, falls to the outside: **not seen within 5 s** (none on 1a; 11 against 13 on b1), **seen by 8 s** on his way's bench (7 against 1; amendment J);
+  - the trunk:
+    - the body lean's peak 64° or less: **65.4°, missed by 1.4°**;
+    - the board roll's peak 45° or more: **45.1°, met**;
+    - the trunk lean within ±5° of today's: **92.3°, missed** (9.7° lower).
+- **`ceiling`**:
+  - first up turns that fall, 15 → 11 or fewer: **13, missed**;
+  - the heading change −3 to −6°: **met paired at 1.2 s** (−3.4° on seeds 1–3, standing in both; −3.8° on seeds 1–5). Over the whole turn it rises (+3.4°), because more turns stand longer;
+  - the yaw rate lower above 11 m/s: not read on 1a. On b1 the Compress peak yaw is 35 against 33 °/s;
+  - its risk, falls the ask does not reach: **seen**. The lean runs past the lower ask (peak 55.9° against an ask of 42–46°).
+- **V2**: not met by any arm, as each prediction said.
+
+**Amendment H** (seeds 6–7, against A0 on the same rides):
+
+| | met | missed |
+| --- | --- | --- |
+| A0 | the falls' lag 10.6° (10–12); the lean's rate 49 °/s (40–60) | the falls 64 % (35–60 %); the holds' lag 9.5° (6.5–8) |
+| `rail` | the lag within ±0.5°; the rate within ±6 °/s; V2 not met | Δfalls −1 (0 to +2) |
+| `speed` | Δfalls −2; the rate 15 °/s (20 or less); V2 not met | the falls' lag 1.7° below A0's (0–1) |
+| `ceiling` | Δfalls −2; the lag −0.6° (±1); the rate 0.65 × A0's (0.6–0.8); V2 not met | – |
+| the trunk | `rail` equal (±3); `ceiling`'s board roll −0.9° | `speed`'s body lean −0.2° (3–10 below) and board roll +9.5° (3–8 above, it came in higher); `ceiling`'s body lean −3.4° (±3) |
+
+A0's falls at 10.7 m/s or more: 8 of 11 ("almost every" holds only at 11 m/s or more: 5 of 5).
+
+**Amendment J** (`speed` against A0, seeds 1–3):
+
+| | hw | rb1 |
+| --- | --- | --- |
+| the steered balance falls 25–70 % fewer (rb1: Compress 20–60 % fewer) | **missed**: 26 against 26 by 8 s (18 → 5 before 5 s) | **met by the 5 s window**: Compress 18 → 5. hw's 8 s says it may be a delay |
+| falls to the outside, A0's + 2 or fewer | **missed**: 7 against 1 | **met**: 13 against 12 |
+| S2: 0–4 lost, after the release | **met**: 0 | **met**: 2 |
+| G1 −0.5 to −2.5° | **met**: −1.48° | not read (no single-side steer) |
+| the Compress peak yaw 3–8 °/s lower | **met**: 28 against 34 | not read as registered; the new way's is 24 against 21 |
+| G3: 0.03–0.20 s slower, 0.5–3° less heading at +0.5 s | – | **missed**: +0.00 s and +0.8° |
+| V1 within ±0.1 m/s | **met** | **missed** on Snap revR (−0.20 / −0.40, 1–2 pairs) |
+
+### The verdict, each arm on stability and agility
+
+- **`rail`: no effect; not for his ride.**
+  - **Stability.** On 1a, +2 falls of 42 (seeds 1–5). Both come from a 3-frame act during the drive, 1–3 s before the turn. On seeds 6–7, −1, and that ride falls 0.55 s late. On b1, 17 against 18.
+  - **Agility.** Unchanged: G1 +0.00°, the heading by 1.2 s +0.0°.
+  - **Why.** It latches the command's level at the lean-in's start and caps only its growth, which is within its 2° margin. The level is what differs.
+  - **Quick report.** No regression; 3 rides move by 0.05–0.07 s.
+- **`speed`: a delay at a cost in turn; stays a switch; not one I would recommend he ride.**
+  - **Stability.**
+    - On 1a, −3 of 42. Its two lasting saves are phase 1's atypical ends; the typical falls come 0.50 s later. On seeds 6–7, −2.
+    - On b1, 18 → 5 Compress falls within 5 s. But on his way's 8 s bench the same turns fall as often (26 against 26), later, and 7 of them to the outside against 1.
+    - On rb1, Compress 18 → 5 within 5 s. His way's reversals over 8 s fall 26 against 26.
+  - **Agility.**
+    - The heading by 1.2 s is −2.4° (1a) and −4.1° (seeds 6–7). G1 is −1.48°, and the Compress peak yaw is 6 °/s lower.
+    - The turn back is unchanged.
+    - The trunk from behind folds a little less, with the board rolled 6–10° more.
+  - **Quick report.** Every row is the same as the off control's [I: the test wave's rides stand below its 10 m/s].
+- **`ceiling`: it trades turn for stability, as registered, and gains little stability; not proposed.**
+  - **Stability.** On 1a, −2 of 42: the same two atypical saves, with the typical falls 0.23 s later. On b1, 18 → 14 at 5 s (read at 5 s only; not run on his way's 8 s bench).
+  - **Agility.** G1 −1.33°, with all four stances below 0. The heading by 1.2 s is −3.8°.
+  - **Quick report.** No regression; 1 ride's red time moves by 0.02 s.
+
+### The next test (proposed; nothing run for it)
+
+What the evidence says the next test must reach:
+- **The level is the balance's own.** The falls carry a command level of about 5.6° against the holds' 2.6°, from the press on. Every arm that changed the command after the balance had that level restored (`speed`, `ceiling`), or left it alone (`rail`).
+- **Slowing the lean-in delays the fall; it does not stop it** while the stick is held.
+- **The balance's own forward run under-reads the lean at 11.5–13 m/s,** more as the board's rail passes the 12° its design is held at [I].
+- **A 5 s window cannot tell a save from a delay.** b1's and rb1's "18 → 5" under `speed` were real at 5 s and gone by 8 s on his way's bench.
+
+**The lines for whichever runs next** (the lesson above):
+- **Primary**, read on the 8 s readings (hw, `@1,8`, and 1a's S-lines):
+  - the falls by tS 8, paired with A0;
+  - the falls to the outside, paired with A0;
+  - G1 and the first up turns that fall.
+- **Secondary**: the 5 s benches (b1, rb1), read as before.
+- No count of falls at 5 s is read as a save unless the same rides are still standing at 8 s.
+
+Two candidates, weighed. Each would be off by default. Each is judged on falls and on turn, against A0 and against `speed`.
+
+**B. The design trusting the rail further at speed** (inside the balance's own picture: the measured plant it already has, used at the rail the board is on; closer to option B of 3.6e and 3.6l).
+- **The fact behind it.** `SCHEDULE_RAIL_CAP` is 12° from 3.2m's grid at 7.7 m/s only (`3.2/results/turn-capgrid-32m.jsonl`). There, 9–13° is a plateau with no bottom-turn falls, 20° spins the board out (peak yaw 280–318 °/s), and 25° or more goes slow and falls sooner. It has never been swept at 10–12 m/s or on this wave. The plant is measured to a rail of 40° (`RAIL_PLANT`), and the source says the cap "will need re-checking".
+- **The test.**
+  - First, a probe-only grid, with no game code: the rider option `balance.railCap` at C = 12 (control), 16 and 20, on 1a's S-lines (seeds 1–5) and hw (seeds 1–3, 8 s), with b1 (5 s) as the secondary bench. 3.2's probes read it from `BALANCE='{"railCap":C}'` (`3.2/libturn.ts`). The S-line and bench probes would need the same one-line read, which is probe code, not game code.
+  - Then, only if a constant cap helps the fast up turns but costs the 1 s turns at 8–10 m/s: a cap that rises with speed, 12° up to 10 m/s and then to 20° at 12 m/s, behind a switch.
+- **Predictions, against A0** (registered before rows in the round's own amendment; these are the hand-back's):
+  - **the dose:** the schedule's rail (`kRail`) follows the board's rail to C on the fast up turns;
+  - **the forward run's miss** at 11.5–13 m/s on rails of 18–30° falls from +3.6 / +7.9° to within ±2.5° at C = 20;
+  - **the falls' command at a lean of 30–45°:** its direction is **not predicted**. The rows do not carry the balance's full state, so the design at the real rail cannot be recomputed on them. This is the test's question;
+  - **first up turns that fall:** 20 → 12–20 of 42 at C = 20, the gain if any on turns pressed at 11.5 m/s or more. At 10.5–11.5 m/s the miss appears only past a rail of 30°, so few turns are reached there;
+  - **hw by tS 8** (primary): the steered balance falls within ±4 of A0's 26 of 38; the falls to the outside A0's + 2 or fewer; G1 +0 to +3°; the peak yaw in Compress up 0–60 °/s; any spin-out (a peak yaw over 200 °/s) reported as 3.2m's risk;
+  - **b1** (secondary): S1 within ±4 of 18;
+  - **V2:** not met.
+- **Why first.** It changes no command from outside. The option exists, so the grid costs one probe line and the runs. It answers the question every arm left open: is the level the balance asks right for the board it is on at speed?
+
+**A. A cap on the ankle command's level during a fast lean-in at speed** (the coordinator's example).
+- **The design.** While the stick is held toward a side, with 10.7 m/s or more through the water fed to the balance, the command's flattening side is held to about 2.6°, the holds' level at a lean of 30–45°. It lets go when the stick centres or the speed falls below 10.5 m/s.
+  - It goes in as the predictor's own ankle clamp (`limits.ankle` on that side), so the filter and the forward run are fed the capped command. `rail` and `speed` fed them the raw command.
+- **It overrides the balance more than `rail` did.** `rail` bound on almost no samples; this binds on most fast up turns, holding a level the balance asks to be about 5.6°. `speed` already shows the balance fighting an override: its raw command rose to 20° behind a scale of 0.3–0.75. Behind a hard cap the raw command would wind up the same way, and could arrive at the ankle's 1.5 rad/s when the cap lets go (`speed`'s stall-then-rush). Riding it would be his call.
+- **Predictions, against A0:**
+  - **the dose:** the falls' command at a lean of 30–45° at 3.1° or less;
+  - **the lag there:** 11.1 → 8–9.5°;
+  - **the lean's rate at 11 m/s or more:** 54 → 10–25 °/s; the press to 30° 0.6 s or more;
+  - **first up turns that fall:** 20 → 12–18 of 42; the typical falls delayed by 0.4 s or more, with 0–4 of the 14 saved for good;
+  - **the heading by 1.2 s** (standing in both): −2 to −5°;
+  - **hw by tS 8** (primary): the steered balance falls within ±3 of A0's 26 of 38, falling later; the falls to the outside A0's + 3 to + 8 (`speed`'s 7 against 1); G1 −1 to −3° (missed); the Compress peak yaw 4–10 °/s lower;
+  - **b1** (secondary): Compress balance falls 18 → 3–9 at 5 s, a delay by hw's reading;
+  - **V2:** not met.
+  - In short: `speed`'s delay, made firmer. It would add little that `speed` has not shown.
+
+**My recommendation:** B's grid first, as a probe-only measurement, read on the 8 s lines. A is not recommended: on this round's evidence it would delay the falls and add falls to the outside, at a cost in turn.
+
 ## Not final
 
 - **D7 does not separate the start lean from the estimator's start.** The balance's estimator starts at 0 at placement
@@ -605,7 +1040,8 @@ The predictions use these samples and measures:
   ankle's command to the fall is read, not tested. No single speed separates falls from holds (a hold at 10.78 m/s, a
   fall at 10.72).
 - **Why the balance's forward run under-reads the lean** on the falls is not read.
-- **Seeds 4–5 are no longer unseen for A0**: amendment F read them. No arm has a row on any seed.
+- **Seeds 4–5 are no longer unseen for A0**: amendment F read them before the arms ran. Seeds 6–7 are the held-out pair
+  (amendment H).
 - **The rail to the face** is read about the heading in the face's plane (`railH`, B.4); the board's own frame (`railF`)
   reads 17.3° on a level board there. P1b-7 used `railH`.
 - **The world-up ledger** is printed beside the face-normal one (C.1); the registered reading is the face-normal one.
@@ -623,6 +1059,27 @@ The predictions use these samples and measures:
   re-tested here; on these first up turns the wrong-way dip is small (≤ 0.15 g on seeds 1–3).
 - **The 1c run** was rerun from the worktree root after the first start could not find the GLB (a relative path); the
   rerun's rows equal 1a's.
+- **Phase 2: the command per degree of error** (0.20 at 11–12 m/s against 0.04–0.08 at 9–11 m/s) is a ratio of bin
+  medians. The design's gain is not separated from its other states: the rows carry its estimate of the roll, bank and yaw
+  rate, not its full state.
+- **Phase 2: the forward run's miss by the rail** (`aheadrail.py`) pools ticks that are not independent within a turn (41
+  turns), and in the falls the speed and the rail rise together. The reading that the miss follows the rail past the
+  schedule's 12° is [I].
+- **Phase 2: a "hold" is partly the drive's end.** The S-line ends every up turn by 1.2 s; the holds are turns whose lean
+  is still below the ask (about 40°, p50) by then.
+- **Phase 2: the "delayed" test** (the press to the fall, paired) was read before amendment J recorded it.
+- **Phase 2: not run (amendment I):** b1 on seeds 4–5; b2 and rb2; rb1 and hw for `rail` and `ceiling`; G4 (the held
+  line) for every arm; the full report; the A1 combination. No arm meets V2, so none could pass.
+- **Phase 2: the raw command rising to 20°** under `speed` is from one trace (`sline` s1 w5); the medians show only that
+  the level at a lean of 30–45° comes back (5.12 against A0's 5.65°).
+- **Phase 2: why the lean runs on after the release** in `speed`'s two inside falls on b1 (s3 w7 and s2 w15, Snap) is not
+  read.
+- **Phase 2: the 8 s reading is `speed`'s only.** His way's bench (hw) ran A0 and `speed` (amendment J); `ceiling`'s b1
+  gain (18 → 14) and `rail`'s are read at 5 s only.
+- **Phase 2: the side of a fall** is the body's bank on the last `o` row against the stick (`regress.py`'s rule; more than
+  10° either way).
+- **Phase 2: the quick report's rides do not reach where the arms act** [I]. They stand at 5.2 and 7.5 m/s; `speed` moved
+  no row, and `ceiling` (from 9 m/s) one.
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
@@ -644,3 +1101,19 @@ The predictions use these samples and measures:
    following the rail, the lean past the ask; [M] contrasts on 42 turns, out of sample on seeds 4–5; the story [I].
 7. **Add 1c's picture from behind**: the drawn body leans in at about 80 °/s either way, and in Compress the trunk lies
    past flat into a toes-side turn.
+8. **Item 6's mechanism, corrected by phase 2**: the balance's own ankle command carries 80 % of the rail's extra lag in
+   the falls (89 % with one late fall counted), from the press on (3.1 against 1.3° there), and the balance puts that
+   level back when the command is scaled after it (`speed`: 5.1 against 5.6° at a lean of 30–45°). Out of sample (seeds
+   6–7) the speed split holds, the lag contrast narrows to about 1°, and the lean-rate contrast is borderline (1.3–1.5
+   times, 5 holds).
+9. **Add the switch `?upTurn=rail|speed|ceiling`** (off by default; `AttachedRider.upTurnAnkle`, `upTurnSpeedScale`,
+   `upTurnCeiling`; `PhysicalMode.upTurnSwitch`), described as a switch: `rail` holds the ankle's command to its value at
+   a lean-in's start + 2°; `speed` scales the command that flattens the deck on the body's side, 1 to 10 m/s down to 0.3
+   at 12 m/s; `ceiling` lowers the lean the balance is asked, 50° to 9 m/s down to 42° at 12 m/s. None stops the first
+   up turn's falls from his catch; `speed` and `ceiling` delay them (+0.50 and +0.23 s). On the 1 s bench turns `speed`
+   cuts the Compress balance falls from 18 to 5 of 38 within 5 s, but on his way's 8 s the same turns fall as often (26
+   against 26), later and more to the outside (7 against 1), and it turns less (G1 −1.48°, peak yaw 27–28 against 33–34
+   °/s); the turn back is unchanged.
+10. **Near the balance's schedule** (wherever HSM names `SCHEDULE_RAIL_CAP` or the speed table's end): the balance's own
+    forward run under-reads the lean at 11.5–13 m/s, more as the board's rail passes the 12° the design is held at (−2.5
+    / +3.6 / +7.9° at rails of 12–18 / 18–24 / 24–30°) [I]; the cap was set at 7.7 m/s only (3.2m).
