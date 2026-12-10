@@ -397,3 +397,50 @@ reading), the band is about 0..+0.05 m and D2 leaves him 0.10–0.15 m behind it
 horizontal through ĥ (`held.py`'s `railH`, `prepareBank`'s datum): 16.943° at θ 20.4°, ψ 55°. Measured in the face's
 own frame (`railF`, about ĥ in the face's plane) a level board reads 17.271° there. The reader prints both; P1b-7 is read
 on `railH`, as its numbers were written.
+
+## Amendment C (11:06 UTC, after reading A0's seed 1 with the tap; before any D6 row)
+
+### C.1 What seed 1 showed, and a correction to the yaw reading (made after reading rows: said so)
+
+- **The registered yaw moments are about the world's up, and on a board rolled onto the face that axis mixes in the
+  pitch.** At placement (ψ 50 tall, 15 bots, t = 0) the hull reads +32 N·m and the rider −35 N·m about the world's up,
+  total −4; the board sits 17° over on the face, and the rider's weight 0.19 m behind the board's centre of mass is a
+  pitch moment whose share on the world's up is sin 17° of it. **The reader now also gives each moment about the face's
+  normal n̂** (and the board's own normal): from the three ledgers, which book the same sources about the world's up
+  (Y), the board's long axis (R) and its lateral axis (P), the moment vector per source is M = −P x̂_b + b ŷ_b + R ẑ_b with
+  b = (Y + P x̂_b·ŷ − R ẑ_b·ŷ) / (ŷ_b·ŷ), then M·n̂ × dir (+ raises ψ). The world-up columns stay, as registered.
+- About n̂, A0 seed 1 (15 bots a cell, p50): at placement every term is within ±3.5 N·m. By 0.25–0.5 s **the rider's
+  term is −10 to −15 N·m (toward downhill) in every cell, the fins +10 to +13 (toward the turn), the hull within ±1.2**,
+  the total −0.2 to −3.1; at 1.0 s the rider −25 to −40, the fins +20 to +35. P1b-2 (the fins' moment downhill, the
+  rider's toward the turn) reads the other way on this seed. Not final: seeds 2–3 to come.
+- The balance's twist (`twAct`, the hips' torque on the upper body through the motor lag, the rider's sign; its bound
+  100 N·m, `limT`) is −28 to −34 N·m at 0.25 s, −58 to −74 at 0.5 s, −80 to −93 at 1.0 s, held-seconds p50 −93 to −95,
+  while the stick asks the turn up (+). In `AttachedRider`'s yaw coupling the board takes `+active` about the leg
+  (`tb.spring = tb.active + …`, the kick `gain · h · tb.spring`), so a negative twist turns the board's nose the
+  heading's negative way: downhill for these bots (`direction` +1). **[I]: the balance's twist is a counter-steer held
+  at its bound, and it is the rider's downhill moment.** The rider's term is a residual (the twist's kick, the lower
+  body's yaw inertia, the feet's push across times its lever); the feet's push across the heading is 8–17 N at 0.25–0.5
+  s, about 3 N·m at its 0.18 m lever, so the twist is the only large candidate.
+- §3.3's (c) compares the ask (`leanAsked`, the balance's reference, from the world's vertical) with `bank` (the body's
+  lean from the world's vertical): the same frame, checked against the controller's own state (its reference `rf[1]`
+  tracks `ask`; its estimate `pd[1]` tracks `bank` once its 0.1 s line has filled). At placement the body is square to
+  the face, `bank` −16.7 to −18.0°.
+
+### C.2 D6, the twist's counter-steer removed (probe-only)
+
+- **What**: `held-probe.ts --twist-side up`: on the held-line bots only (never the S-lines), each control tick's twist
+  command is clamped to the turn's side: the controller's `u[1]` (the rider's `heldTwist = −u[1]`) to ≤ 0, so the hips
+  may twist the board toward the turn but not against it. The clamped value is written into the controller's own sent
+  command and its command history, so its estimate is fed what was sent (as its own clamps are). The S-lines in the same
+  run are untouched: **D6's control is that its `slines` equal A0's at zero tolerance on each seed**.
+- **Predictions, if the counter-steer is what turns the board down**: the board's own yaw over 0–0.5 s shrinks by half or
+  more (A0 seed 1: −12°); the rider's moment about n̂ over 0.25–0.5 s is ≥ −3 N·m p50; ψ_H holds within 10° of the ask to
+  1.0 s on most tall bots. **But the board then stays flatter** (the counter-steer is how the lean comes in; lean-speed's
+  ankle alone leans 1.1–1.8× the shipped design at best on flat water), so I expect ψ_W, the course through the water,
+  to leave the line at about the same time by slip: the exits move from (a) to (b), and the held ψ (3.9j's, on the
+  heading) rises 10° or more while the passes (on the share and the speed) change by less than 5. Falls: fewer balance
+  falls before 1.2 s in the tall cells (the counter-steer is at the bound when they fall), more `wave` or slide-outs later.
+- **Reading**: the counter-steer is named the board's downhill yaw [M] if D6 halves the own yaw over 0–0.5 s in at least
+  three of the four cells. Whether the line then holds or slides is the next layer, read on ψ_W and the forces across.
+- **Runs**: seeds 1–3, today's water, with the tap, `jobs5.txt`, after stage 2's starts (its own bundle
+  `bin/held-probe-d6.mjs`, `build.sh d6`).

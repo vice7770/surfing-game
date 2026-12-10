@@ -7,7 +7,8 @@
 #   bin/body-control.mjs  1c's still-frame control
 #   bin/held-probe-d5.mjs D5 (amendment B): the bot probe with --stance-move, a file of its own so stage 1's queued jobs
 #                         keep the bundle they were registered with
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body|d5]
+#   bin/held-probe-d6.mjs D6 (amendment C): the same with --twist-side
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body|d5|d6]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -16,6 +17,12 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "d6" ]; then
+  $R $D/held-line/held-probe.ts -o $A/bin/held-probe-d6.mjs --format esm --platform node > $A/logs/build-held-probe-d6.log 2>&1
+  echo "D6 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-d6.txt
+  cat $A/bin/built-d6.txt
+  exit 0
+fi
 if [ "$1" = "d5" ]; then
   $R $D/held-line/held-probe.ts -o $A/bin/held-probe-d5.mjs --format esm --platform node > $A/logs/build-held-probe-d5.log 2>&1
   echo "D5 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-d5.txt

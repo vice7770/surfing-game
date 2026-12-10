@@ -163,6 +163,32 @@ type Any = any;
  */
 const STANCE_MOVE = arg('stance-move', '');
 if (STANCE_MOVE !== '' && !(Number(STANCE_MOVE) >= 0 && Number(STANCE_MOVE) <= 0.4)) throw new Error(`--stance-move 0..0.4 m, not ${STANCE_MOVE}`);
+/**
+ * 3.9q D6 (REGISTRATION.md amendment C.2): `--twist-side up` clamps each control tick's twist command on the held-line
+ * bots (never the S-lines) to the turn's side. The bots all ride `direction` +1 and turn up the face on the + stick;
+ * `AttachedRider` sends `heldTwist = −u[1]` and the board takes `+active` about the leg, so the twist against the turn
+ * is u[1] > 0, clamped to 0. Written into the controller's sent command and the newest entry of its command history,
+ * as its own clamps are, so its estimate is fed what was sent. Empty (the default) leaves the session untouched.
+ */
+const TWIST_SIDE = arg('twist-side', '');
+if (TWIST_SIDE !== '' && TWIST_SIDE !== 'up') throw new Error(`--twist-side up, not ${TWIST_SIDE}`);
+let twistClamps = 0;
+function clampTwist(session: RideSession): void {
+  if (TWIST_SIDE === '') return;
+  const pr = (session.rider as Any).predictor;
+  if (!pr) throw new Error('--twist-side: the rider has no predictive balance');
+  const tick = pr.tick.bind(pr);
+  pr.tick = (...args: unknown[]) => {
+    const u = tick(...args) as number[];
+    if (u[1] > 0) {
+      u[1] = 0;
+      const history = pr.commands as number[][];
+      if (history.length) history[history.length - 1][1] = 0;
+      twistClamps += 1;
+    }
+    return u;
+  };
+}
 function moveStance(session: RideSession): void {
   if (STANCE_MOVE === '') return;
   const forward = Number(STANCE_MOVE);
@@ -780,6 +806,7 @@ while (solver.time < until) {
               for (const compress of COMPRESSES) {
                 const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
                 moveStance(session);
+                clampTwist(session);
                 session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (psi * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
                 bots.push({ psi, compress, crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], done: false, direction: 1 });
               }
@@ -854,6 +881,7 @@ const result = {
   // 3.9q: the tap (REGISTRATION.md §3); absent with `--tap 0`.
   ...(TRIM_HELD !== 0 ? { trimHeld: TRIM_HELD } : {}),
   ...(STANCE_MOVE !== '' ? { stanceMove: Number(STANCE_MOVE) } : {}),
+  ...(TWIST_SIDE !== '' ? { twistSide: TWIST_SIDE, twistClamps } : {}),
   ...(TAP ? { tap: true, tapMeta: bots.map((b) => tapMeta.get(b) ?? null), taps: bots.map((b) => taps.get(b) ?? []) } : {}),
 };
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(result));
