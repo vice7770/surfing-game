@@ -108,8 +108,9 @@ export function frontPumpSwing(clock: number): number {
  * every lost ride ended in a drop that unloaded the feet below the capture load, started while the body was still rising
  * (REGISTRATION.md §1). So the legs follow a smooth dip, a raised cosine of depth D × the room left above the tuck over T,
  * fed forward into the legs' own follower within all its bounds; a press waits at a gate while the body or the legs still
- * rise; and the forward drive comes from the press itself: FRONT_PUMP_DRIVE × the extension's work, the feet's load × the
- * legs' rate of extension (REGISTRATION.md §9: the load above the board's own read the board's motion, not the press).
+ * rise; and the forward drive comes from the press itself: FRONT_PUMP_DRIVE × the press's own work, the feet's load × the
+ * legs' rate of extension capped at the dip's own return (REGISTRATION.md §9: the load above the board's own read the
+ * board's motion; §10: an uncapped extension counted a Compress let go under a press).
  * D, T, the gate and the drive are provisional, waiting for his answers (depth, tempo, the board, the timing).
  */
 /** The dip's depth in the normal stance, m (provisional; probe knob `frontPumpDepth`). */
@@ -158,7 +159,7 @@ export function frontPumpPeakAcceleration(depth: number, period: number): number
   return (2 * Math.PI * Math.PI * depth) / (period * period);
 }
 
-/** The drive along the heading, N: FRONT_PUMP_DRIVE × the extension's power (the feet's load, N, × the legs' rate of extension, m/s, each only pushing) × the fade. */
+/** The drive along the heading, N: FRONT_PUMP_DRIVE × the press's power (the feet's load, N, × the press's own rate of extension, m/s, each only pushing) × the fade. */
 export function frontPumpPressForce(feet: number, extension: number, fade: number, drive = FRONT_PUMP_DRIVE): number {
   return drive * Math.max(0, feet) * Math.max(0, extension) * fade;
 }

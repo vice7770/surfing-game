@@ -312,3 +312,39 @@ Each of these changes the design in §2.2. Each was found on the flat-water unit
   `<scratch>/39p/bin/legs-ride.mjs`. `tools/queue.py` (3.9o's with `R39P`), `jobs.txt` (§4's order, 36 bench processes
   and the reports) and `tools/legs.py` (§5's lines). `legs.py` was checked on 3.9o's P rows with N renamed: S1 8 lost of
   15 (−0.424), speed +0.312 / −0.827 and C1–C4 match 3.9o's own reader.
+
+## 10. Amended before any row, at the coordinator's review of `83b83a91` (01:20 to 01:25 UTC, 2026-12-10)
+
+**The finding** [M, the coordinator's flat-water test]. Setup: his rider at 5 m/s with `frontPump: 'legs'` and
+Compress from 0.2 s. The impulse is the probe's `Jt / M`, the pair's speed gained from the pump.
+
+| Case | Pump impulse |
+| --- | --- |
+| A: press at 0.90 s, Compress let go at 1.00 s (0.1 s into the press) | **0.995 m/s** |
+| C: the same press, Compress held through | 0.053 |
+| D: the normal stance, press at 0.90 s | 0.225 |
+| E: the push alone (`on`), as A | 0.105 |
+
+**The cause:** §9's drive counted any extension during a press, not only the press's own. Compress or the crouch let go
+under a press rises at the catch speed (0.59 m/s here), and that rise does far more work than the dip's return. So a
+press in Compress that is let go drove more than 4× a normal press. That reverses his rule ("if in compress the suffer
+wont be able to generate as much forward pump and the normal stance").
+
+**The fix (the coordinator's, taken):** the drive counts only the press's own return.
+
+- The rate is `min(max(0, restRate), max(0, −dipRate))`: the legs' extension, capped at the profile's own rising rate.
+- Through the down half the cap is 0. Through the up half it is at most π·D_eff/T, which the stance's room scales.
+- So a stance let go under a press adds nothing beyond the dip's own return. The probe's `ex` reads the same capped power.
+- Unchanged: `on`, off, online and the no-press digests (the drive is read only while a press runs).
+
+**The new unit test:** the same setup, a press at 0.9 s, the stance held from 0.2 s, let go 0.1 s into the press or
+held through [M]. Pump impulse, m/s:
+
+| Stance | Held through | Let go 0.1 s into the press |
+| --- | --- | --- |
+| Normal | 0.225 | — |
+| Compress | 0.054 | 0.058 |
+| crouch72 | 0.104 | 0.093 |
+
+Both stances drive less than the normal stance, held or let go. Letting go adds at most 0.05 m/s. §5's pass lines are
+unchanged.

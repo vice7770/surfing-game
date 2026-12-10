@@ -1924,8 +1924,8 @@ export interface AttachedRiderOptions {
    * **Step 3.9p: `'legs'`, the leg-driven press** (`?frontPump=legs`; `docs/research/stability/front-pump-legs/`): a press
    * waits at a gate until the body's rise on its legs is at most FRONT_PUMP_GATE_RISE (at most FRONT_PUMP_GATE_WAIT), then the
    * legs follow a raised-cosine dip of FRONT_PUMP_LEGS_DEPTH × the room left above the tuck over FRONT_PUMP_LEGS_PERIOD, fed
-   * forward into their follower within all its bounds; the drive along the heading is FRONT_PUMP_DRIVE × the extension's
-   * power (the feet's load × the legs' rate of extension), faded by the speed. A press during a press is kept once.
+   * forward into their follower within all its bounds; the drive along the heading is FRONT_PUMP_DRIVE × the press's own
+   * power (the feet's load × the legs' rate of extension, capped at the dip's return), faded by the speed. A press during a press is kept once.
    */
   frontPump?: 'on' | 'legs';
   /** Step 3.6z: the plan library the three-flow planner chooses from (tests and probes); default the shipped one, empty. */
@@ -2916,7 +2916,7 @@ export class AttachedRider {
   /**
    * Step 3.9p (`frontPump: 'legs'`), read-only, written only with that value: `g` 1 while a press waits at the gate, `gw` its
    * wait so far (s), `kp` 1 while a press is kept during a press, `nf` the feet's normal (N), `ld` the board's own load on them
-   * (`legLoad`, N), `ex` the extension's power (nf × the legs' rate of extension, W), `de` this press's depth (m), `T` its period (s), `dr` the dip's rate (m/s),
+   * (`legLoad`, N), `ex` the press's power (nf × the legs' rate of extension capped at the dip's own return, W), `de` this press's depth (m), `T` its period (s), `dr` the dip's rate (m/s),
    * `hh` the hips on the deck (`leg.extension`, m), `lr` the leg's rest (m).
    */
   readonly frontPumpLegsProbe = { g: 0, gw: 0, kp: 0, nf: 0, ld: 0, ex: 0, de: 0, T: 0, dr: 0, hh: 0, lr: 0 };
@@ -5634,8 +5634,9 @@ export class AttachedRider {
    * FRONT_PUMP_GATE_RISE (`leg.rate`, the body on its legs, and `restRate`, the legs' rest: the last substep's), or is dropped after FRONT_PUMP_GATE_WAIT (knob `frontPumpGate` 0: at once).
    * A press's depth is the depth (knob `frontPumpDepth`) × `frontPumpRoom` of the stance held at its start; its dip, rate and
    * acceleration (`frontPumpProfile`) are read by `prepareLeg`. While it runs, on the water, with a dip, the force along the
-   * heading is `frontPumpPressForce` of the extension's power (the feet's normal × the legs' rate of extension, the last
-   * substep's), faded by the speed through the water.
+   * heading is `frontPumpPressForce` of the press's own power: the feet's normal × the legs' rate of extension (the last
+   * substep's) capped at the dip's own rising rate, so a stance let go under a press drives nothing extra (§10); faded by
+   * the speed through the water.
    */
   private frontPumpLegsStep(h: number, board: BoardBody): void {
     const p = this.frontPumpProbe;
@@ -5690,15 +5691,17 @@ export class AttachedRider {
     this.fpDipAcc = profile.acc;
     this.fpForce = 0;
     let fade = 0;
-    // The extension's power: the feet's load × the legs' rate of extension (the last substep's), W.
-    const press = Math.max(0, this.fpFeet) * Math.max(0, this.restRate);
+    // The press's own return (REGISTRATION.md §10): the legs' rate of extension (the last substep's), capped at the profile's own
+    // rising rate, so a stance let go under a press (Compress, the crouch) adds nothing; × the feet's load: the power, W.
+    const returning = Math.min(Math.max(0, this.restRate), Math.max(0, -this.fpDipRate));
+    const press = Math.max(0, this.fpFeet) * returning;
     // No room, no dip: no press of the pump's own, so no drive (the tuck, Snap).
     if (this.fpClock >= 0 && onWater && this.fpDepth > 0) {
       this.fpAlong.set(0, 0, 1).applyQuaternion(board.orientation).setY(0);
       if (this.fpAlong.lengthSq() > 1e-6) {
         this.fpAlong.normalize();
         fade = frontPumpFade(Math.hypot(board.velocity.x - this.waterFlow.x, board.velocity.z - this.waterFlow.z));
-        this.fpForce = frontPumpPressForce(this.fpFeet, this.restRate, fade) * (WOBBLE.frontPumpPush >= 0 ? WOBBLE.frontPumpPush : 1);
+        this.fpForce = frontPumpPressForce(this.fpFeet, returning, fade) * (WOBBLE.frontPumpPush >= 0 ? WOBBLE.frontPumpPush : 1);
       }
     }
     p.on = this.fpClock >= 0 ? 1 : 0;

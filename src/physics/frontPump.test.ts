@@ -392,6 +392,38 @@ describe('step 3.9p: the leg-driven press (`?frontPump=legs`)', () => {
     }
   });
 
+  it('legs: a stance let go under a press drives no more than its own return: Compress and the crouch drive less than the normal stance', () => {
+    /** A press at 0.9 s, settled in `stance` from 0.2 s, let go 0.1 s into the press (`release`), or held; the pump's push over the pair's mass. */
+    const drive = (stance: 'none' | 'compress' | 'crouch72', release: boolean) => {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 5));
+      const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...LEGS });
+      board.attach(rider);
+      const water = new PlaneWater();
+      for (let i = 0; i < 18; i += 1) board.step(STEP, water);
+      for (let n = 0; n < Math.round(1.6 / STEP) && rider.attached; n += 1) {
+        const t = n * STEP;
+        const held = t >= 0.2 && (!release || t < 1.0 - STEP / 2) ? 1 : 0;
+        Object.assign(rider, { steer: 0, compress: stance === 'compress' ? held : 0, crouch: stance === 'crouch72' ? 0.72 * held : 0 });
+        if (Math.abs(t - 0.9) < STEP / 2) rider.pressFrontPump();
+        board.step(STEP, water);
+      }
+      const p = rider.frontPumpProbe;
+      expect(p.n, `${stance} ${release}`).toBe(1);
+      return p.Jt / p.M;
+    };
+    const normal = drive('none', false);
+    expect(normal).toBeGreaterThan(0.15);
+    for (const stance of ['compress', 'crouch72'] as const) {
+      const held = drive(stance, false);
+      const letGo = drive(stance, true);
+      expect(held, stance).toBeLessThan(normal);
+      expect(letGo, stance).toBeLessThan(normal);
+      // Letting go adds at most the dip's own return, which the stance's room scales.
+      expect(letGo, stance).toBeLessThan(held + 0.05);
+    }
+  });
+
   it('legs: depth and period come from the probe knobs', () => {
     WOBBLE.frontPumpDepth = 0.03;
     WOBBLE.frontPumpPeriod = 0.5;
