@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner direction and dispatch, 2026-12-10, about 10:10 UTC: work that doesn't need him to play.**
+  - **His words:** "I cannot test not what work can you do". The wave track offered four items:
+    1. the base ripples' pulse, behind a new switch;
+    2. a 120 Hz frame-rate check of his full address while he's away;
+    3. the surfer track's next round, keeping speed out of turns;
+    4. a nose-down press, not recommended.
+
+    It recommended "1 now, 2 tonight, and 3 for the surfer track". He answered "Yes, go".
+  - **G9, dispatched at about 10:12 UTC** (`claude/ripple-keep` from `claude/look-fixes` `0a6c99ac`; builder on Opus at
+    high effort):
+    - **The fix:** G8's constant-contrast phase sum, applied to the base water ripples (`waterRippleSlopeAt` in
+      `rippleTexture.ts`) behind `?rippleKeep=on`. The switch is off by default and pinned off online through the
+      config, like `bedFade`. With it off, the programs stay byte for byte.
+    - **Node work only while he works on this laptop:** code, tests and the pulse measured from the CPU ripple map.
+    - **Tonight:** stills and the frame-rate run, when he's away.
+  - **The surfer track:** his go for "keep speed out of turns" was forwarded verbatim at 10:11 UTC. It queues behind
+    `claude/ride-look-legs` `3f96de53`, which the surfer track is building so he can see the leg press. The wave track
+    serves that on 5193 when asked.
+  - **The 120 Hz check** of his full address waits for an evening window, when he's away from the laptop. It opens Chrome
+    windows and loads the GPU.
 - **Owner decision, 2026-12-10, about 10:03 UTC: the Canyon's seabed is `?bedFade=flat` (turquoise).**
   - **How:** at about 10:00 UTC he picked "Flat (turquoise)" in the wave track's next-step box. Then he asked: "give me a
     picture of both i dont have time to play". The wave track sent him one picture built from G8's saved frames. It
