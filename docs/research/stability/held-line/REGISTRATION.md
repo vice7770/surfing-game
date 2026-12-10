@@ -270,3 +270,79 @@ Two flaws in §3.3's per-bot reading, found on paper:
 1–3. Prediction: the held ψ p50 within ±3° of gain 2.5's in every cell (W1b and 3.9j: gain 5 changed nothing), the
 full-lock share 80 % or more. (d) is named in a cell only if D4 raises its held ψ p50 by 5° or more. D4 runs from
 `jobs2.txt`, after stage 1's gate.
+
+## The coordinator's amendment 1 (sent 10:44 UTC; recorded 10:47 UTC, before any of its rows): 1c, the body through the turns
+
+**Why** (the coordinator's words, summarised): Vicente chose "The turn" for a test comparing the game's body with real
+surfers'. The wave track reads clip 11's bottom turn into the climb (7.25–8.95 s) and clip 18's re-entry and cutback with
+a pose model; 1c gives the game's side. Read-only, on 1a's rides. It comes after 1a and 1b's core; if it threatens them it
+is left out and said so.
+
+### 1c.1 The rides and the drawing path (no `src` change)
+
+- **The rides**: 1a's registered S-line, `hisway:sline`, A0 and A1, Big `vb` seeds 1–3, his address, ridden again by
+  `sline-probe.ts` with `BODY=on` (a read-only body tap; off, the probe is the one that rode 1a). The body rows go to
+  their own files (`runs/body/<arm>/big_s<seed>_w<wave>.jsonl`, one per ride); the ride's own rows go where 1a's went.
+- **The drawn body, as the page draws the new rider** (`PhysicalMode`'s frame, `src/game/PhysicalMode.ts` 2745–2763):
+  `writeRiderSnapshot` (`src/wave/SurfZoneRunner.ts`), `readRiderSnapshot` into a `RiderVisualState`; the fall's
+  separation; the stance; with `?flows=three` the steer the rig reads is the plan's look (`flowLook`); `RiderMotion.update`;
+  `clock`; then the drawer `SurferView` → `SkinnedSurfer.update` → **`PosedBody.update`** (`src/scene/rig/posedBody.ts`:
+  `FallenSides`, `PointInertia`, `CauseFilter`, **`HumanoidRig.solve`**, `BodyInertia`, all at their defaults, as
+  `SkinnedSurfer` builds it). The LOD choice and the materials are not part of the pose and are left out.
+- **The skeleton**: `surfer1.glb`'s (the default body, `DEFAULT_SURFER`), read by `readGlbSkeleton`
+  (`src/scene/rig/glbSkeleton.ts`): the skin's joints with their rest transforms, the skeleton `SkinnedSurfer` poses
+  when the page loads `surfer1` (the same bones; the meshes and textures aside). So it is the drawn model's skeleton. His
+  own body choice is not known to this round; the four bodies differ in height (1.654–1.734 m).
+- **The gauge**: a `StanceGauge` built on the same bones at rest, before any pose (as `scripts/stance-report.ts` does);
+  `measureJoints` through `gauge.measure`, and `measureHands` on `gauge.joints()`; the stance Regular (the page's default,
+  and the physics rider's own `stance` read from the session, which must agree).
+
+### 1c.2 The per-frame row (every 1/60 s, standing, S-line rides only), in the board's frame
+
+- the knee flexion per leg from straight: 180° − the gauge's `kneeFront`, `kneeRear`;
+- the hips' height above the deck: the gauge's `hipsDeck` (the hips' centre over the deck beneath it, m), and over the
+  rig's head length;
+- **the rig's head length** (no head-top joint in the model): the model's standing height (`surfers.json`, 1.654 m for
+  `surfer1`) less the rest height of the head joint (`mixamorigHead`, the skull's base) above the rest toes
+  (`mixamorig*ToeBase`, the soles' stand-in); printed once per file;
+- the trunk's fold: the gauge's `trunkFlexion` (toward the toes) and `trunkPitch` (toward the nose), from the deck's normal;
+- the twist: `chestTwist` − `hipTwist`; the pelvis's and the head's yaw against the board: `hipTwist`, `headYaw`;
+- the hands: `measureHands`, and each wrist from its own shoulder in the board frame (x across, y the deck's normal,
+  z the nose, m);
+- the board: its roll (from the world's level about the heading, `prepareBank`'s), its yaw rate (world up, raw, and the
+  rig's smoothed `RiderMotion.yawRate`), its speed over the ground and through the water (the bench's `vW`);
+- **the physics' own body**, beside the drawn one: the leg's length (`legLength`, the physics' one leg; with its
+  `leg.extension` and the held depth), each foot's distance from the pelvis point (the seven points, left and right), and
+  the trunk's fold from the seven points (`measurePoints`: `trunkFlexion`, `trunkPitch`);
+- the S-line's phase, the turn's index, its stick, and the time from the stick's start in the turn.
+
+### 1c.3 The tables (reader `tools/body.py`)
+
+- **Per turn** (up and down, each turn ridden): each measure at the stick's start (the turn's first step), at the board's
+  peak yaw rate toward the turn within the turn (the raw world yaw rate × the turn's sign), and at the turn's end; and the
+  time from the stick's start to the peak.
+- **The order of movement** in each turn, from its first step to 0.5 s after its end, each part's first crossing:
+  - **hips**: the pelvis's yaw on the deck (`hipTwist`) 5° or more from its value at the stick's start;
+  - **shoulders**: the chest's yaw (`chestTwist`) 5° or more from its start;
+  - **head**: the head's yaw (`headYaw`) 5° or more from its start;
+  - **arms**: either wrist 0.05 m or more from its start place, in the board frame;
+  - and beside them, not one of the four: **the trunk's lean** (`trunkFlexion`) 5° or more from its start.
+  Each is given with its time from the stick's start and its sign (toward the turn or away). The order per turn and the
+  medians per part are tabulated by arm and turn side.
+
+### 1c.4 The controls
+
+- **1a's rows with the tap and without it**: every row of `runs/sl` (1a's run, no tap) equal to the 1c run's, at zero
+  tolerance, the `control` and `done` rows' wall clock aside.
+- **A still standing frame**: `scripts/stance-report.ts`'s reading for `trim` and `compress-frontside`, Regular, on
+  `surfer1` (`drawnStance` → `PosedBody.update` → `gauge.measure`), against the same final drawn state measured by the
+  1c tap's own measuring function: every measure equal (zero tolerance). It checks the tap's skeleton, gauge and reading
+  against the stance report's.
+
+### 1c.5 Predictions
+
+- In the up turns the hips and the shoulders move before the head and the arms (the rig is solved from the physics'
+  points, whose trunk and pelvis lead), and the twist (`chestTwist` − `hipTwist`) stays within ±10°.
+- The front knee's flexion at the peak yaw rate is 40–70° in Compress (the held depth), and the drawn and physical leg
+  lengths change together (correlation over each ride above 0.8).
+- The peak yaw rate comes 0.2–0.6 s after the stick's start.
