@@ -276,3 +276,9 @@ Canyon's sand that change runs no new code.
   - **The coral look** at the Point and Padang is unseen.
 - **Accepted as built, behind its switches.** Nothing changes a default. The switches stay off until Vicente has
   looked at them.
+
+## Later change: round G8 (2026-12-10)
+
+A new switch, `?bedFade=on` or `=flat`, works on the Canyon only. It hides the bed this round lights (`on`), or its
+pattern (`flat`), past about a metre of depth. It is applied after this switch's rewrite. With `bedFade` off,
+nothing here changes. See [round G8](../look-fixes/README.md).
