@@ -1953,9 +1953,10 @@ export interface AttachedRiderOptions {
    * `docs/research/stability/held-line/`, REGISTRATION.md amendment G). Phase 1 found the first up turn's falls lean in
    * fast at speed while the rail, which the ankle's command holds flatter than the legs, falls behind. Three test arms:
    * - `'rail'`: while the stick is held past STEER_DEADBAND and the body's lean rate toward the lean asked's side is above
-   *   UP_TURN_RAIL_RATE, the ankle's commanded rest (the body's bank less the deck's roll that the ankle holds) may not
-   *   pass, toward that side, its value latched on the press's first such substep plus UP_TURN_RAIL_MARGIN. The latch
-   *   lasts until the stick is centred or changes side. The hip's demand and the predictor's model are not changed.
+   *   UP_TURN_RAIL_RATE (a lean-in), the ankle's commanded rest (the body's bank less the deck's roll that the ankle holds)
+   *   may not hold the deck more than UP_TURN_RAIL_MARGIN flatter, toward that side, than its value on the lean-in's first
+   *   substep, within its existing bounds. It lets go when the lean stops coming in. The hip's demand and the predictor's
+   *   model are not changed.
    * - `'speed'`: the commanded rest, when it holds the deck flatter than the body (on the body's lean side), × the scale
    *   `upTurnSpeedScale` of the speed the balance is fed (1 up to 10 m/s, 0.3 from 12 m/s), at all times.
    * - `'ceiling'`: the lean asked, for the schedule's rail and the predictor, held to `upTurnCeiling` of that speed (50° up
@@ -2937,14 +2938,14 @@ export class AttachedRider {
   readonly hipLeadProbe = { n: 0, on: 0, ck: 0, dm: 0, ac: 0 };
   /** Step 3.9q (`upTurn`): the arm (undefined off). */
   private readonly upTurn?: UpTurn;
-  /** Step 3.9q: the speed the balance was fed on its last tick (m/s), the rail's latched side and value (rad, toward the side). */
+  /** Step 3.9q: the speed the balance was fed on its last tick (m/s); the rail's side, whether a lean-in is latched, and its value (rad, toward the side). */
   private utSpeed = 0;
   private utSide = 0;
   private utLatched = false;
   private utBase = 0;
   /**
    * Step 3.9q (`upTurn`), read-only, written only with the switch on: `act` 1 on a substep the arm changed the command
-   * (the rail's cap, the speed's scale) or the ask (the ceiling), `n` the rail's latches (presses) so far, `base` the latched
+   * (the rail's cap, the speed's scale) or the ask (the ceiling), `n` the rail's latches (lean-ins) so far, `base` the latched
    * value (deg, toward the side), `k` the speed's scale, `cap` the ceiling (deg), `v` the speed it read (m/s).
    */
   readonly upTurnProbe = { act: 0, n: 0, base: 0, k: 1, cap: 0, v: 0 };
@@ -5137,12 +5138,17 @@ export class AttachedRider {
           const cap = upTurnCeiling(speed);
           this.upTurnProbe.cap = (cap * 180) / Math.PI;
           this.upTurnProbe.act = 0;
-          if (rail > cap) rail = cap;
+          if (rail > cap) {
+            rail = cap;
+            this.upTurnProbe.act = 1;
+          }
         }
       }
+      // The lean the schedule's rail holds: the lean asked (held to the ceiling under `upTurn: 'ceiling'`; off, the same value).
+      const railLean = rail;
       // Step 3.5w (`plantSpeed`): the pull is the water's table's, read at the speed the design reads it at.
       const pullSpeed = this.plantSpeedMap !== undefined ? equivalentSpeed(speed, this.plantSpeedMap) : speed;
-      for (let k = 0; k < 2; k += 1) rail = Math.atan(Math.tan(Math.min(MAX_BANK, Math.abs(this.leanAsked))) / railPull(pullSpeed, rail));
+      for (let k = 0; k < 2; k += 1) rail = Math.atan(Math.tan(Math.min(MAX_BANK, railLean)) / railPull(pullSpeed, rail));
       rail = Math.min(this.railCap, rail);
       // Step 3.5s (`holdLine`): the board's heading from the latched line, in the model's sign (its y is the board's
       // right, the world heading's + is the nose to the left), and the lean cap the stick's own ask has now.
@@ -5203,6 +5209,11 @@ export class AttachedRider {
     const room = range * Math.max(0, 1 - Math.max(0, Math.abs(rail) - RAIL_BITE) / RAIL_EASE);
     this.ankleBite = room;
     const lean = rail > 0 ? Math.max(-room, Math.min(range, wanted)) : Math.max(-range, Math.min(room, wanted));
+    // Step 3.9q (`upTurn: 'rail' | 'speed'`): the ankle's own command narrowed, kept within the same bounds (the hip's
+    // demand below is today's). Off, `lean`, and nothing is read.
+    const ankleCommand = this.upTurn === 'rail' || this.upTurn === 'speed'
+      ? Math.max(rail > 0 ? -room : -range, Math.min(rail > 0 ? range : room, this.upTurnAnkle(lean)))
+      : lean;
     const leanSide = Math.sign(this.bankReference);
     this.railAhead = leanSide * rail + Math.max(0, leanSide * rollRate) * PULL_LOOKAHEAD;
     // The hip across: what the command asks past HIP_SHARE of the feet's reach, within the stance's range.
@@ -5210,8 +5221,6 @@ export class AttachedRider {
     const hipDemand = -SWING_SERIES * (wanted - ankleShare) + this.hipDrive(human);
     // Step 3.9l (`hipLead`): the throw's planned demand added to the rotor's own, inside its window. Off, the demand as it ships.
     this.humanSwingStep(h, this.hipLead ? hipDemand + this.hlDemand : hipDemand, stanceRoom(this.stanceDepth, this.stanceReach).hipRange, human.swingInertia);
-    // Step 3.9q (`upTurn: 'rail' | 'speed'`): the ankle's own command narrowed (the hip's demand above is today's). Off, `lean`.
-    const ankleCommand = this.upTurn === 'rail' || this.upTurn === 'speed' ? this.upTurnAnkle(lean) : lean;
     this.ankleRest = human.lagRest(h, ankleCommand, this.ankleRestRate);
     if (this.ankleLevered || WOBBLE.ankleLever >= 0) {
       // Step 3.8c (`ankleLever`, the switch, or its diagnostic knob; both off by default): the ankle's impedance × L / L₀.
@@ -5227,10 +5236,11 @@ export class AttachedRider {
   /**
    * **Step 3.9q: the ankle's command under `upTurn: 'rail' | 'speed'`**, on each substep, from the command `lean` (rad, the
    * rider's sign: the body's bank less the deck's roll that the ankle holds; on the body's side it holds the deck flatter).
-   * - `'rail'`: the side is the lean asked's while the stick is past STEER_DEADBAND (0 otherwise); a change of side or a
-   *   centred stick unlatches. On the first substep of a press with the body's lean rate toward the side above
-   *   UP_TURN_RAIL_RATE, `side × lean` is latched; on every substep of that press with the rate above it, `side × lean` is
-   *   held to the latch + UP_TURN_RAIL_MARGIN. Within the clamp `lean` already obeys, since the cap only moves it back.
+   * - `'rail'`: the side is the lean asked's while the stick is past STEER_DEADBAND (0 otherwise). A lean-in is a run of
+   *   substeps with the side set and the body's sensed lean rate toward it (`bank.rate`) above UP_TURN_RAIL_RATE: on its
+   *   first substep `side × lean` is latched, and on each of its substeps `side × lean` is held to the latch +
+   *   UP_TURN_RAIL_MARGIN. The lean-in ends (the latch is let go) when the rate drops to the threshold, the stick centres
+   *   or the side changes; the next lean-in latches anew. The caller keeps the result within `lean`'s own bounds.
    * - `'speed'`: on the body's lean side, `lean × upTurnSpeedScale(speed)`, the speed from the balance's last tick.
    */
   private upTurnAnkle(lean: number): number {
@@ -5252,7 +5262,10 @@ export class AttachedRider {
       this.utSide = side;
       this.utLatched = false;
     }
-    if (side === 0 || side * this.bank.rate <= UP_TURN_RAIL_RATE) return lean;
+    if (side === 0 || side * this.bank.rate <= UP_TURN_RAIL_RATE) {
+      this.utLatched = false;
+      return lean;
+    }
     if (!this.utLatched) {
       this.utLatched = true;
       this.utBase = side * lean;

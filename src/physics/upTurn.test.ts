@@ -112,12 +112,11 @@ describe('step 3.9q: the up turn\'s rail and lean (`?upTurn=rail|speed|ceiling`)
     }
   });
 
-  it('rail: one latch a press, the cap acting only after it', () => {
+  it('rail: it latches on a lean-in during a press, and the cap acts only after a latch', () => {
     for (const drive of ['turn', 'rev'] as Drive[]) {
       const r = ride('compress', drive, { upTurn: 'rail' }, 12);
       const last = r.probe[r.probe.length - 1];
       expect(last.n, drive).toBeGreaterThanOrEqual(1);
-      expect(last.n, drive).toBeLessThanOrEqual(drive === 'turn' ? 1 : 2);
       const first = r.probe.findIndex((p) => p.n > 0);
       expect(first, drive).toBeGreaterThanOrEqual(30);
       expect(r.probe.slice(0, first).every((p) => p.act === 0), drive).toBe(true);
