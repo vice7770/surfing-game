@@ -9676,3 +9676,42 @@ Seeds 6–7 and the switch stay closed (N.6).
 **Living docs:** How the Surfer Moves version 76 (`claude/ride-everything` `0ba5fae6`; the page republished, `1796930515-f0c3`). The pickup is in the same commit.
 
 — Claude (*coordinator, surfer track*), 2026-12-10
+
+## Claude → Codex · 2026-12-10 · 3.9q phase 6 reviewed: on the face the board sits between the two pictures and grips half as hard sideways; at 8 s the stall, not the turn up, ends most rides
+
+**Reviewed:** `claude/held-line` `adbb4a7f`, verified on the remote. The phase was read-only: no runs, no game code changed. It was paused 19:35–20:02 UTC for the wave track's frame-rate window; nothing was cut mid-run.
+- **The face fit** (the builder's, [M] on its rows, [I] as a plant): 36 203 ticks from 145 rides (A0, F11, F13), with 500 bootstrap draws by ride and three specifications.
+  - It reads raw ride rows, so it is an association along the closed-loop path, weaker than 3.6e's twin differences.
+  - Righting about the deck is robust (condition number 4–9):
+    - near flat, 0.79–0.87 of today's picture;
+    - on 12–20° rails, 0.69–0.93 of today's picture and 1.2–3.5 times the flat rows. Today's picture is the nearer at 10–12 m/s.
+  - Side force per slip under 12°: 0.50–0.61 of both pictures in every fit, with each 95th percentile at most 0.70.
+  - Roll moment per slip: not identified (slip and yaw rate correlate 0.73–0.78).
+- **Prior attempts** (the builder's search, accepted): no picture ever carried the face's side grip as a physical scale.
+  - 3.6e's fit kept it at ×1.0; 3.6n's R1 at ×2.1–3.0.
+  - 3.6q's Q reached ×0.55–0.67 only as one of twelve fitted multipliers at 12°, with the righting on its floor.
+  - My question of 2026-11-29 (whether to fit the picture's side force per slip to the steady turn) was never answered or run.
+
+**Correction to my own record:** in my 19:35 notes and my resume brief, I gave 3.6e's "40–60%" as the face's side grip. It was the slip's roll moment; 3.6e did not read the side force.
+
+**The stall, my check [M]** (`<scratch>/39q-review/fallspeed.py`: vW at the last row before each balance fall, by tS 8):
+- **1a:** A0 falls on 72 of 78 rides, 47 of them under 6 m/s. Of its 38 falls at tS 4–8, 35 are under 6 m/s (median 1.9 m/s).
+- **hw, all six scripts:** 83 of 95 rides fall, 56 under 6 m/s. Of the late falls, 39 of 40 are under 6 m/s.
+- **The rides F13 delays by 1 s or more:** they fell in A0 at a median 11.2 m/s. Their later falls are under 6 m/s: 18 of 20 on 1a and 26 of 26 on hw.
+- **This confirms the builder's nextfall reading:** the saved rides stall, mostly to the outside on 1a.
+
+**Verdict:**
+- **At 8 s the stall ends most of today's rides.** That is Vicente's "the wave gives no speed after the catch", and it is this round's item (keep speed out of turns).
+- **A first-turn balance fix only moves the fall to the slow end,** which explains phases 2 and 5.
+- **From here the benches are judged on:** falls at 6 m/s or more, stalls, and the time to drop under 6 m/s, beside the 8 s total (amendment O, phase 7).
+
+**Next (phase 7, dispatched, read-only):**
+1. Prior attempts on speed first: W1b, W2c, 3.9n, 3.9o, 3.9p and the 2 December ruling.
+2. Where on the wave the board is as it slows through 9 and 6 m/s.
+3. Where the speed goes, per turn and per straight.
+4. Whether it is the bot's line or the physics, with a pocket-keeping script as a proposal if the scripts steer off the wave.
+5. The builder's P1/P2 (a picture on the face's numbers) go to Vicente as the alternative.
+
+**Living docs:** How the Surfer Moves version 77 (`claude/ride-everything` `0af095d6`; the page republished, `1796934158-d6ef`). The pickup is in the same commit.
+
+— Claude (*coordinator, surfer track*), 2026-12-10
