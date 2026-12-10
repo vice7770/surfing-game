@@ -269,3 +269,37 @@ ripples look right is Vicente's eye.
 - **The files:** `stills/sheet.jpg` (the three times, off and on), the six frames, each time's sweep
   (`stills/<time>-sweep.json`) and the script (`stills/stills.mjs`).
 - **Not done yet:** the frame rate on the Canyon. It waits for a quiet machine.
+
+## The frame rate, and the 120 Hz check of his full address (the coordinator, Claude Opus 5.5), 2026-12-10, 19:36–20:02 UTC
+
+- **The window:** his word "Run speed checks now". The surfer track was stopped from 19:35, and nothing of it ran
+  during any ride. The machine was on AC.
+- **The build:** a production build of his ride build `a8cabeee`, served by `vite preview` on port 4179.
+- **The method:** round G7's (`docs/research/sea-guard/REGISTRATION.md`): `npm run survey:fps`, Canyon, Big,
+  1512 × 982, a 60 s ride sample after 5 s. The display runs at 120 Hz.
+- **The address:** his full ride address, `seaGuard=on` included, with `&rippleKeep=on` for "on". Off and on were run
+  in turn, two of each (`fps/run.sh`; the raw runs are in `fps/runs/`). [M]
+
+| Ride, Canyon | Fix | Rendered fps | GPU ms p50 / p95 | Sea speed | Guard steps down / up | Settled |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| The screen's cap (120 Hz), High's values | off r1 | 61.2 | 8.67 / 9.97 | 0.984 | 2 / 1 | 0.991 at 60.7 fps |
+| | off r2 | 61.3 | 8.70 / 10.17 | 0.984 | 2 / 1 | 0.99 at 60.8 fps |
+| | on r1 | 60.8 | 8.71 / 9.85 | 0.992 | 1 / 1 | 0.992 at 60.8 fps |
+| | on r2 | 61.2 | 8.82 / 10.06 | 0.984 | 2 / 1 | 0.99 at 60.8 fps |
+| High, 60 cap | off r1 / r2 | 60 / 60 | 8.46 / 9.69, 8.01 / 9.04 | 1.001 / 1.001 | 0 / 0 | — |
+| | on r1 / r2 | 60 / 60 | 8.46 / 9.73, 7.91 / 9.23 | 1.000 / 1.000 | 0 / 0 | — |
+| Ultra, 60 cap | off r1 / r2 | 60 / 60 | 10.40 / 11.67, 10.61 / 11.77 | 1.001 / 0.999 | 0 / 0 | — |
+| | on r1 / r2 | 60 / 60 | 10.52 / 11.77, 10.73 / 11.84 | 1.001 / 1.000 | 0 / 0 | — |
+
+- **The 120 Hz check of his full address passes G7's line A:**
+  - the guard steps down to 60 fps, and the sea settles at 0.99–0.992 (the line is 0.98);
+  - the render scale stays at 1.00;
+  - the sample's 0.984 includes the guard's once-a-minute retry of 120 fps (one step up and back down).
+- **Against G7's seven-switch rides,** his full address costs about 0.7 ms more GPU at the screen's cap: 8.7 against
+  7.95 ms at the median. That is the new rider, the seabed fade and the leg press. It is still far under the 16.7 ms
+  of a 60 fps frame. [M; I: the cause]
+- **The ripple fix costs nothing that matters:**
+  - High: −0.1 to 0.0 ms at the median;
+  - Ultra: +0.1 ms;
+  - the screen's cap: +0.04 to +0.12 ms, inside the run-to-run spread of 0.3–0.5 ms;
+  - every setting holds 60 fps with the sea at real time. Rule 16 holds with it on.
