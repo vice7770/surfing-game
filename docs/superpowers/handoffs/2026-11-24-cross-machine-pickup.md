@@ -17,7 +17,9 @@
       T1 within 1 %. C4 fails by one press that a fall drops uncounted (the probe's count, not the ride).
   - **How the Surfer Moves version 71** (`e57d4fec`) describes it as a switch; the page is republished.
   - **His calls:** whether to ride `?frontPump=legs` for the look, and whether to build a nose-down press (a new motor).
-  - **Running:** the surfer track's full stability report on `fcd66fff` (started 06:31, 33 processes, 4 at once).
+  - **The full stability report on `fcd66fff`**, 06:31–07:01: Regressions 0, Improvements 0, exit 0. Ride for ride it is
+    identical to 3.9p's switch-off report (34 files, 67,702 rows; only the wall seconds differ). Nothing blocks his ride
+    build from the surfer side.
 - **Status, 2026-12-10, 03:08 UTC: his ride build with the graphics is served on 5193.**
   - **The build:** `claude/ride-look` `fcd66fff`, which is `770b174b` + the look line `e2d916a6` + G8 `0a6c99ac`. It's
     served on 5193 from the wave track's worktree (`breakline-ride-look-5193`).
