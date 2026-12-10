@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 21:40 UTC (coordinator): his "Yes, look for studies" is done (published sensor studies of board roll and turn rates).**
+  - **One open study carries the numbers:** Shormann and in het Panhuis, PLOS ONE 2020. They used a bow IMU and GPS on shortboards, with 4 surfers (levels 6–9, one a tour pro), 1,920 waves and 2,060 cutbacks. Two readers independently got the same table values.
+    - **Bottom turn:** 69–92 deg of heading in about 0.8 s. The mean yaw is 97–109 deg/s, and the board rolls 34–46 deg at a mean of 46–61 deg/s.
+    - **Cutback:** 120–178 deg of heading in 1.0–1.1 s.
+    - **Every rate is a whole-turn mean.** No source gives the peak roll rate, the time from flat to peak, or the heading in the first 1.5 s.
+  - **No study measures body lean in surf turns.** The only comparisons are a ski analogue (edging at 41–82 deg/s, one skier) and a modelled 60 deg/s.
+  - **Against the game:** the game's first turn (4 deg in 1.5 s, about 2.7 deg/s) is roughly 20 times slower than a real bottom turn. That is a derived comparison.
+  - **Record:** `claude/the-record` `775d0879` (`docs/research/new-rider/3.9/sensor-studies/`). The figures were passed to the surfer track for its first-turn work.
 - **Status, 2026-12-10, 20:52 UTC (coordinator): the clip search for lean speed and leg depth found nothing usable.**
   - **What was checked:** his three clips (from his own web search) and five more from mine. Each got a first look; clip 32, the Durban nose-cam, also got a full read.
   - **Clip 32 refuses both numbers:**
