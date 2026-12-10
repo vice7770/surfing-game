@@ -1,0 +1,115 @@
+"""3.9q: the controls (REGISTRATION.md §5), zero tolerance.
+
+  bots <new.json> <old.json>    1b: every key of 3.9j's bot file equal in the new one (the wall clock aside); the tap's
+                                keys (`tap`, `taps`, `tapMeta`, `trimHeld`) are the only additions.
+  hw <new.jsonl> <old.jsonl>    1a: every row of the `hisway` script (and the `weights`/`built` rows) equal; plus the
+                                S-line scripts' rows before their drive starts against the same wave's `hisway` rows.
+usage: python3 -I control.py bots|hw <new> <old>
+"""
+import json
+import sys
+
+ADDED = {'tap', 'taps', 'tapMeta', 'trimHeld'}
+
+
+def first_diff(a, b, path='$'):
+    if type(a) is not type(b):
+        # JSON numbers: an int and a float that are equal are the same number in JS.
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool) and a == b:
+            return None
+        return f'{path}: type {type(a).__name__} != {type(b).__name__}'
+    if isinstance(a, dict):
+        if set(a) != set(b):
+            return f'{path}: keys {sorted(set(a) ^ set(b))[:6]}'
+        for k in a:
+            d = first_diff(a[k], b[k], f'{path}.{k}')
+            if d:
+                return d
+        return None
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return f'{path}: length {len(a)} != {len(b)}'
+        for i, (x, y) in enumerate(zip(a, b)):
+            d = first_diff(x, y, f'{path}[{i}]')
+            if d:
+                return d
+        return None
+    return None if a == b else f'{path}: {a!r} != {b!r}'
+
+
+def bots(new_path, old_path):
+    new = json.load(open(new_path))
+    old = json.load(open(old_path))
+    extra = set(new) - set(old)
+    missing = set(old) - set(new)
+    ok = True
+    if extra - ADDED:
+        print('  added keys beyond the tap:', sorted(extra - ADDED)); ok = False
+    if missing:
+        print('  missing keys:', sorted(missing)); ok = False
+    n = 0
+    for k in old:
+        if k == 'wallSeconds' or k not in new:
+            continue
+        d = first_diff(new[k], old[k], k)
+        n += 1
+        if d:
+            print('  DIFF', d); ok = False
+    print(f'{"EQUAL" if ok else "NOT EQUAL"}: {n} keys of {len(old)} compared (wallSeconds aside); added {sorted(extra)}; '
+          f'bots {len(old.get("bots", []))}, slines {len(old.get("slines", []))}')
+    return ok
+
+
+def rows(path):
+    return [json.loads(l) for l in open(path) if l.strip()]
+
+
+def hw(new_path, old_path):
+    new = rows(new_path)
+    old = rows(old_path)
+    keep = lambda r: r.get('script') == 'hisway' or r.get('kind') in ('weights', 'built')
+    a = [r for r in new if keep(r)]
+    b = [r for r in old if keep(r)]
+    ok = True
+    if len(a) != len(b):
+        print(f'  rows {len(a)} != {len(b)}'); ok = False
+    for i, (x, y) in enumerate(zip(a, b)):
+        d = first_diff(x, y, f'row{i}:{x.get("kind")}:w{x.get("wave")}:tS{x.get("tS")}')
+        if d:
+            print('  DIFF', d); ok = False
+            break
+    kinds = {}
+    for r in a:
+        kinds[r['kind']] = kinds.get(r['kind'], 0) + 1
+    # The S-line rides before their drive starts (stick 0): the same wave's `hisway` rows, the script's name aside.
+    base = {}
+    for r in new:
+        if r.get('script') == 'hisway' and 'tS' in r and r['kind'] in ('f', 'o', 'w', 'b', 'r'):
+            base[(r['kind'], r['wave'], r['tS'])] = r
+    pre = {'hisway:sline': 0.5, 'hisway:sline1': 1.0}
+    checked = {k: 0 for k in pre}
+    bad = {k: 0 for k in pre}
+    for r in new:
+        s = r.get('script')
+        if s in pre and 'tS' in r and r['kind'] in ('f', 'o', 'w', 'b', 'r') and r['tS'] is not None and r['tS'] < pre[s] - 1e-9:
+            ref = base.get((r['kind'], r['wave'], r['tS']))
+            checked[s] += 1
+            x = dict(r); x.pop('script')
+            y = dict(ref) if ref else None
+            if y:
+                y.pop('script')
+            if y is None or first_diff(x, y):
+                bad[s] += 1
+                if bad[s] == 1:
+                    print(f'  {s} before its drive: first difference', first_diff(x, y) if y else 'no hisway row', r['kind'], r['wave'], r['tS'])
+    print(f'{"EQUAL" if ok else "NOT EQUAL"}: hisway {len(a)} rows {kinds} against 3.9j {len(b)}')
+    for s in pre:
+        print(f'  {s} before tS {pre[s]}: {checked[s] - bad[s]} of {checked[s]} rows equal the same wave\'s hisway rows')
+        ok = ok and bad[s] == 0
+    return ok
+
+
+if __name__ == '__main__':
+    mode, new_path, old_path = sys.argv[1:4]
+    good = bots(new_path, old_path) if mode == 'bots' else hw(new_path, old_path)
+    sys.exit(0 if good else 1)

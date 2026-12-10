@@ -3,15 +3,25 @@
 # environment: R39Q (the round's scratch folder) and WT (the worktree).
 #   bin/held-probe.mjs    1b: 3.9j's bot probe with the read-only tap (held-probe.ts)
 #   bin/sline-probe.mjs   1a: 3.9j's bench probe with the S-line drive (sline-probe.ts)
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh
+#   bin/sline-body.mjs    1c: the same probe from this commit (BODY=on adds the body tap), a file of its own
+#   bin/body-control.mjs  1c's still-frame control
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
 D=docs/research/stability
-[ -z "$(git status --porcelain -- src scripts $D/held-line/held-probe.ts $D/held-line/sline-probe.ts docs/research/canyon-bar-break/hold)" ] || { echo "src, scripts or a probe not clean"; exit 1; }
+[ -z "$(git status --porcelain -- src scripts $D/held-line/held-probe.ts $D/held-line/sline-probe.ts $D/held-line/body-measure.ts $D/held-line/body-control.ts docs/research/canyon-bar-break/hold)" ] || { echo "src, scripts or a probe not clean"; exit 1; }
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "body" ]; then
+  # 1c only: the 1a bundle already rode, so it is not rebuilt over.
+  $R $D/held-line/sline-probe.ts -o $A/bin/sline-body.mjs --format esm --platform node > $A/logs/build-sline-body.log 2>&1
+  $R $D/held-line/body-control.ts -o $A/bin/body-control.mjs --format esm --platform node > $A/logs/build-body-control.log 2>&1
+  echo "1c bundles built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-body.txt
+  cat $A/bin/built-body.txt
+  exit 0
+fi
 $R $D/held-line/held-probe.ts -o $A/bin/held-probe.mjs --format esm --platform node > $A/logs/build-held-probe.log 2>&1
 $R $D/held-line/sline-probe.ts -o $A/bin/sline-probe.mjs --format esm --platform node > $A/logs/build-sline-probe.log 2>&1
 echo "built from $H at $(date -u +%H:%M:%S)" > $A/bin/built.txt

@@ -21,6 +21,11 @@
 // Each standing step of an S-line ride adds a read-only `s` row after the step: the phase and stick sent (`ph`, `st`),
 // the share and psi the triggers read before the step (`shB`, `pB`), and after it the share `sh`, the face's height `H`,
 // the fall line `fh` (deg) and the heading-, through-water- and ground-course psi (`pH`, `pW`, `pG`, deg, toward dir).
+// 3.9q 1c (the coordinator's amendment 1, REGISTRATION.md): `BODY=on` adds a read-only body tap on the `hisway:sline`
+// rides: every step from placement it draws the rider as the page does (`writeRiderSnapshot`, `readRiderSnapshot`,
+// `RiderMotion`, `PosedBody` on surfer1's GLB skeleton) and, standing, writes the stance gauge's measures and the physics'
+// own body to `OUT_DIR/body/<variant>/<group>_s<seed>_w<wave>.jsonl` (`k` rows; a `bodyMeta` row first). Off, nothing of
+// it runs; the ride's own rows are the same either way (the control).
 // 3.9e: 3.9d's `release-probe.ts` with (1) `exitEarly` added to `RIDER_KEYS`, so a variant's `&exitEarly=x1|x2` reaches
 // the rider (its `cr` read-out is 3.9d's: x1 runs r3's exit, x2 r1's), and (2) the eased release (env EASE, s; 0 or absent
 // = today's step): on a single steer (`<stance>:left|right`, `hisway:left|right`; not a reversal, not a shaped `~` script)
@@ -297,6 +302,12 @@ import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneCon
 import { TEST_WAVE, type TestWaveMode } from '../../../../src/wave/testWave';
 import { canyonShape } from '../../../../src/wave/Bathymetry';
 import type { BoussinesqSolver } from '../../../../src/wave/BoussinesqSolver';
+import { readFileSync } from 'node:fs';
+import { RiderMotion } from '../../../../src/scene/rig/riderMotion';
+import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState } from '../../../../src/scene/rig/riderVisualState';
+import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
+import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
+import { SURFER1_HEIGHT, bodyMeasures, bodyRig, type BodyRig } from './body-measure';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -935,6 +946,7 @@ function organicMode(): void {
   const OUT_DIR = process.env.OUT_DIR;
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
+  const OUT_DIR_BODY = `${OUT_DIR}/body`, GROUP_BODY = GROUP, SEED_BODY = SEED;
   interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number }
   const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
     // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
@@ -1008,7 +1020,7 @@ function organicMode(): void {
   };
   const UP_PEAK_X = canyonShape('b').upPeakX;
   const S_PSI = 50, S_GAIN = 2.5, S_LOW = 0.2, S_HIGH = 0.6, S_TURN = 1.2;
-  interface SState { dir: number; phase: -2 | -1 | 0 | 1 | 2; since: number; shB: number; pB: number; upFrom: number; aim: number }
+  interface SState { dir: number; phase: -2 | -1 | 0 | 1 | 2; since: number; shB: number; pB: number; upFrom: number; aim: number; turn: number }
   const sstates = new WeakMap<object, SState>();
   const headingOfBoard = (b: BoardBody) => { const f = new Vector3(0, 0, 1).applyQuaternion(b.orientation); return Math.atan2(f.x, f.z); };
   /** The S-line's stick for this step (before the step), and its state; `undefined` for any other ride. */
@@ -1035,7 +1047,7 @@ function organicMode(): void {
         const away = Math.sign(p.x - UP_PEAK_X) || 1;
         dir = Math.sign(tx) === away ? 1 : -1;
       }
-      S = { dir, phase: -2, since: 0, shB: Number.NaN, pB: Number.NaN, upFrom: Number.NaN, aim: Number.NaN };
+      S = { dir, phase: -2, since: 0, shB: Number.NaN, pB: Number.NaN, upFrom: Number.NaN, aim: Number.NaN, turn: 0 };
       sstates.set(rider.session, S);
       emitTo(rider.v as Variant, { kind: 'sd', script: rider.script.name, wave, tS: r(since), dir, plus, minus, x: r(p.x, 3), z: r(p.z, 3), fh: fall ? r(fall.heading * DEG, 3) : null, ux: fall ? r(fall.ux, 4) : null, uz: fall ? r(fall.uz, 4) : null });
     }
@@ -1045,9 +1057,9 @@ function organicMode(): void {
     S.shB = share; S.pB = psi;
     if (S.phase === -2 && since >= start - 1e-9) S.phase = -1;
     if (S.phase !== -2) {
-      if ((S.phase === 0 || S.phase === -1) && fall && share < S_LOW) { S.phase = 1; S.since = since; S.upFrom = psi; }
+      if ((S.phase === 0 || S.phase === -1) && fall && share < S_LOW) { S.phase = 1; S.since = since; S.upFrom = psi; S.turn += 1; }
       else if (S.phase === 1 && ((fall && share > S_HIGH) || since - S.since >= S_TURN - 1e-9)) {
-        S.phase = 2; S.since = since;
+        S.phase = 2; S.since = since; S.turn += 1;
         S.aim = Number.isFinite(psi) && psi > S_PSI ? S_PSI : Number.isFinite(S.upFrom) ? S.upFrom : S_PSI;
       } else if (S.phase === 2 && ((fall && psi <= S.aim) || since - S.since >= S_TURN - 1e-9)) S.phase = 0;
     }
@@ -1070,6 +1082,75 @@ function organicMode(): void {
     };
   };
   const sSample = createWaterSample();
+  // 3.9q 1c: the body tap (read only; `BODY=on`, S-line rides only).
+  const BODY = process.env.BODY === 'on';
+  const BODY_SCRIPT = 'hisway:sline';
+  const glb = BODY ? readFileSync('public/assets/surfers/surfer1.glb') : undefined;
+  const glbBytes = glb ? glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength) : undefined;
+  interface BodyTap { motion: RiderMotion; state: RiderVisualState; rig: BodyRig; snapshot: Float64Array; pose: Float64Array; file?: string; point: Vector3 }
+  const bodies = new WeakMap<object, BodyTap>();
+  const bodyOf = (session: RideSession): BodyTap => {
+    let tap = bodies.get(session);
+    if (!tap) {
+      tap = { motion: new RiderMotion(), state: createRiderVisualState(), rig: bodyRig(glbBytes as ArrayBuffer), snapshot: new Float64Array(RIDER_SNAPSHOT.length), pose: new Float64Array(8), point: new Vector3() };
+      bodies.set(session, tap);
+    }
+    return tap;
+  };
+  /** One frame of the page's drawing (`PhysicalMode` 2745-2763), then, standing, the row. */
+  const bodyStep = (rider: { script: Script; session: RideSession; v: { name: string }; standAt?: number }, t: number, wave: number, paddling: boolean): void => {
+    const { session } = rider;
+    const tap = bodyOf(session);
+    const board = session.board;
+    const rd = session.rider as Any;
+    const { state, snapshot, pose } = tap;
+    writeRiderSnapshot(session, session.rider.attached && session.rider.popUpCue, snapshot, tap.point);
+    board.position.toArray(pose, 0);
+    board.orientation.toArray(pose, 3);
+    pose[7] = 1;
+    readRiderSnapshot(snapshot, pose, state);
+    state.separation = session.separation;
+    const stance = session.rider.stance;
+    state.stance = stance;
+    // `?flows=three` (his address): the rig's lead reads the plan's look (`status.ride.look`, `flowLook` while attached).
+    const flows = rd.flows ? true : false;
+    state.look = flows ? (session.rider.attached ? rd.flowLook : 0) : 0;
+    state.steer = flows ? state.look : rd.steer;
+    tap.motion.update(state, t);
+    state.stroking = paddling && state.phase === 'prone' ? 1 : 0;
+    state.clock = t;
+    const standing = rider.standAt !== undefined && session.rider.attached && session.phase === 'standing';
+    // The physics' own body, read from the seven points before the drawing blends them in place.
+    let phys: Record<string, unknown> | undefined;
+    if (standing) {
+      const pts = measurePoints(state, stance);
+      const pelvis = state.points[POINT.pelvis];
+      phys = {
+        pTF: r(pts.trunkFlexion, 3), pTP: r(pts.trunkPitch, 3), pLegL: r(pelvis.distanceTo(state.points[POINT.leftFoot]), 4), pLegR: r(pelvis.distanceTo(state.points[POINT.rightFoot]), 4),
+        legLen: r(rd.legLength, 4), legExt: r(rd.leg.extension, 4), legH: r(rd.leg.height, 4), dep: r(rd.heldDepth, 4),
+      };
+    }
+    tap.rig.body.update(state);
+    if (!standing || !phys) return;
+    const drawn = bodyMeasures(tap.rig, state, stance);
+    const side = new Vector3(1, 0, 0).applyQuaternion(rd.heading);
+    const up = new Vector3(0, 1, 0).applyQuaternion(board.orientation);
+    const roll = Math.atan2(up.dot(side), up.y);
+    const S = sstates.get(session);
+    if (!tap.file) {
+      tap.file = `${OUT_DIR_BODY}/${rider.v.name}/${GROUP_BODY}_s${SEED_BODY}_w${wave}.jsonl`;
+      mkdirSync(dirname(tap.file), { recursive: true });
+      writeFileSync(tap.file, `${JSON.stringify({ kind: 'bodyMeta', variant: rider.v.name, seed: SEED_BODY, wave, script: rider.script.name, skeleton: 'surfer1.glb (readGlbSkeleton)', stance, headLength: r(tap.rig.headLength, 4), height: SURFER1_HEIGHT, dir: S?.dir ?? null })}\n`);
+    }
+    const w = board.angularVelocity;
+    appendFileSync(tap.file, `${JSON.stringify({
+      kind: 'k', tS: r(t - (rider.standAt as number), 4), ph: S?.phase ?? null, turn: S?.turn ?? 0, tTurn: S && (S.phase === 1 || S.phase === 2) ? r(t - (rider.standAt as number) - S.since, 4) : null, dir: S?.dir ?? null,
+      ...drawn,
+      roll: r(roll * DEG, 3), yr: r(w.y * DEG, 3), yrB: r(w.dot(up) * DEG, 3), yrM: r(state.yawRate * DEG, 3), vG: r(Math.hypot(board.velocity.x, board.velocity.z), 3), vW: r(vThrough(board, water).vW, 3),
+      st: r(state.steer, 4), steer: r(rd.steer, 4),
+      ...phys,
+    })}\n`);
+  };
   for (const v of variants) {
     emitTo(v, { kind: 'control', mode: 'organic', knobs: KNOBS, paceK: v.paceK, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search: v.search, riderOptions: v.opts, cAt: C_AT, turnAt: TURN_AT, turnFor: v.turnFor, hold: v.hold, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000, variant: v.name, variants: variants.map((x) => x.name), seaSearch: search });
     emitTo(v, { kind: 'built', switches: printedSwitches(v.search, v.config) });
@@ -1159,6 +1240,8 @@ function organicMode(): void {
         emit({ kind: 'weights', plantFloor: w?.plantFloor ?? null, plantSpeed: w?.plantSpeed ?? null, weights: w ?? null });
       }
     }
+    // 3.9q 1c: the body tap (read only), S-line rides only, every step from placement.
+    if (BODY && rider.script.name === BODY_SCRIPT) bodyStep(rider, t, trial.index, input.paddle);
     const attached = session.rider.attached;
     if (rider.script.twin) {
       if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });

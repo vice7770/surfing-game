@@ -1,0 +1,6 @@
+# 3.9q 1c (the coordinator's amendment 1): 1a's S-line rides again with the body tap (BODY=on), after stage 1's core.
+gate|<scratch>/out/control-1b.gate
+.|bd/A0=@1,8;bd/A1=&reverseDip=sink-pace-compress@1,8|1|big|||<scratch>/bin/sline-body.mjs|BODY=on
+.|bd/A0=@1,8;bd/A1=&reverseDip=sink-pace-compress@1,8|2|big|||<scratch>/bin/sline-body.mjs|BODY=on
+.|bd/A0=@1,8;bd/A1=&reverseDip=sink-pace-compress@1,8|3|big|||<scratch>/bin/sline-body.mjs|BODY=on
+endgate
