@@ -445,7 +445,7 @@ on `railH`, as its numbers were written.
 - **Runs**: seeds 1–3, today's water, with the tap, `jobs5.txt`, after stage 2's starts (its own bundle
   `bin/held-probe-d6.mjs`, `build.sh d6`).
 
-## Amendment D (12:00 UTC): the phase-2 arms, proposed for review (none built, no row of any arm exists)
+## Amendment D (11:56 UTC; first committed with "12:00", a slip corrected here): the phase-2 arms, proposed for review (none built, no row of any arm exists)
 
 Registered before any arm is built or run, from phase 1's readings (README). One new switch, **`?upTurn=`**, off by
 default, read by the dev address only and pinned off in online rooms (as every step's switches). Each arm runs on 1a
