@@ -27,6 +27,7 @@ import { buildGridGeometry, gradedAxis, type HoleRect } from './gridGeometry';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
+import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
 import { WATER_BODY_GAIN, WATER_IOR, applyOptics, applySun, createOpticsUniforms, waterBodyFragment, waterOpticsPars, type WaterOptics } from './waterOptics';
 
 export type { HoleRect } from './gridGeometry';
@@ -268,10 +269,15 @@ export class FarFieldOcean {
           .replace('void main() {', `${FAR_HORIZON_SHARE}\nvoid main() {`)
           .replace(FAR_ALPHA, FAR_HAZE_ALPHA_GLSL);
       }
+      // `?rippleKeep=on` (round G9): the ripples' two phases summed at constant contrast; off, the program as it is.
+      if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
     };
     // The rim's uniforms are taken in at compile (`attachRim`): a new attachment compiles again.
-    material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${this.currentLook === 'rich' ? glitterProgramKey() : ''}`;
+    material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}` : ''}`;
     onGlitterChange(() => {
+      if (this.currentLook === 'rich') material.needsUpdate = true;
+    });
+    onRippleKeepChange(() => {
       if (this.currentLook === 'rich') material.needsUpdate = true;
     });
     this.mesh = new Mesh(new BufferGeometry(), material);

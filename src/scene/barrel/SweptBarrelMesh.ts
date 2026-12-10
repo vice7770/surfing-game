@@ -25,6 +25,7 @@ import { withCausticSun } from '../CausticMap';
 import { SWEPT_SKY_GLOW, withGains } from '../water/waterGlow';
 import { withBarrelFaceStreaks } from '../water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from '../water/tubeShade';
+import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from '../water/rippleKeep';
 
 /** The most vertices, and triangle indices, a loft fills (its budget and one slice more). */
 const VERTICES = LOFT.budget + LOFT_SAMPLES;
@@ -589,6 +590,8 @@ export class SweptBarrelMesh {
       // `?causticSun=on` (round G4): the bed under the face lit with the direct sun's share of the caustics.
       if (rich && lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
       shader.fragmentShader = withWallRipple(withNormalGuard(shader.fragmentShader));
+      // `?rippleKeep=on` (round G9): the ripples' two phases summed at constant contrast; off, the program as it is.
+      if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
       const view = this.currentView;
       if (!view) return;
       shader.vertexShader = shader.vertexShader
@@ -598,7 +601,7 @@ export class SweptBarrelMesh {
         .replace('#include <common>', `#include <common>\n${sweptViewFragmentPars}`)
         .replace('#include <opaque_fragment>', view === 'region' ? SWEPT_REGION_OUTPUT : SWEPT_VIEW_OUTPUT);
     };
-    material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'faceStreaks', 'tubeShade', 'causticSun'])}` : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
+    material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'faceStreaks', 'tubeShade', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
@@ -606,6 +609,9 @@ export class SweptBarrelMesh {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onLookSwitchChange(() => {
+      if (this.look === 'rich') material.needsUpdate = true;
+    });
+    onRippleKeepChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     this.mesh = new Mesh(geometry, material);

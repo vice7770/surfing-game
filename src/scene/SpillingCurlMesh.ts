@@ -16,6 +16,7 @@ import { RICH_LIP_GLOW, RICH_SHEET_BODY, RICH_SHEET_BODY_NORMAL, SWEPT_SHEET_BOD
 import { lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
 import { withCausticSun } from './CausticMap';
 import { CURL_SKY_GLOW, withGains } from './water/waterGlow';
+import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
 
 /**
  * Where a curl slice's cross-section is sampled along its lip, s from the sharpened crest (0) to its tip as far as it has
@@ -643,6 +644,8 @@ export class SpillingCurlMesh {
       // `?causticSun=on` (round G4): the bed under the curl lit with the direct sun's share of the caustics, after the
       // rock's albedo, which its overload copies.
       if (rich && lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
+      // `?rippleKeep=on` (round G9): the ripples' two phases summed at constant contrast; off, the program as it is.
+      if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
       // The horizon haze over the curl, as over the water it rides on (the haze-land follow-up).
       const haze = hazeLandRoute('curl', this.look);
       if (haze) {
@@ -650,7 +653,7 @@ export class SpillingCurlMesh {
         withHazeLand(shader, { route: haze, pixelToward: 'vWaterWorld - cameraPosition' });
       }
     };
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
@@ -658,6 +661,9 @@ export class SpillingCurlMesh {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     onLookSwitchChange(() => {
+      if (this.look === 'rich') material.needsUpdate = true;
+    });
+    onRippleKeepChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     this.mesh = new Mesh(geometry, material);
