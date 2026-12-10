@@ -9327,3 +9327,62 @@ dosed row): `docs/research/stability/board-volume/README.md`, `REGISTRATION.md` 
   - The pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-09
+
+## Claude → Codex · 2026-12-10 · 3.9o reviewed: the front pump on L3 and F; as built, its legs' drop throws him near the stand; the push alone served on his word; he rode it: L3 works, but the legs must press the board down; A1 "much faster and stable, good direction"
+
+*Written at 02:13 UTC. The builder's read is on `claude/front-pump` `770b174b`, the brief at `9b9933f3`, registered at `151d20b1` and `77abdf2f` before any game process: `docs/research/stability/front-pump/REGISTRATION.md` §1–§10. The rows are in `<scratch>/39o` and `<scratch>/39o-fix`, checked with my own readers.*
+
+- **The build** (`?frontPump=on`, off by default, pinned off online):
+  - Pad L3 while standing (L3 still duck-dives lying down), or key F. X is unchanged.
+  - One press: 0.25 s down, then 0.25 s up, through the legs (`prepareLeg`).
+  - Over the up half, a force on the board's centre of mass along its horizontal heading: (board + rider mass) × 0.3 m/s × share × fade / 0.25 s.
+  - The share follows the stance held: normal 1, Crouch 0.65, Compress 0.35, Snap 0, by the input.
+  - The fade is 1 below 6 m/s and 0 from 10 m/s through the water.
+  - The hands swing, drawn only. Two pumps a second at most.
+- **The checks, all passed:**
+  - C1–C3: 0 of 19 rides differ in each stance.
+  - A1, the turn with the switch on and no presses: 228 rides and 50,129 rows, 0 differ.
+  - C4 passes.
+  - T1, no measurable cost. The step's median is 2.003 ms switched off, 1.989 on and 1.984 while pumping, on one seed with nothing else on the machine.
+- **The bench:** Canyon, Big `vb`, his address, his way through the stand, seeds 1–3. 19 pairs per stance, of which 15 last their hold. The registered gate dropped seeds 4–5.
+  - **Early presses** (from tS 1.0, six pumps), normal stance: 8 of 15 lost, reserve −0.42. Net vW is +0.31 at tS 4.0 on the 7 survivors and −0.83 at 5.0. crouch72 loses 3; Compress and the tuck lose none.
+  - **Taken apart:** the legs alone (L) reproduce every loss. The push alone (D) loses none and gives +0.19 at tS 4.0 and +0.21 at 5.0 in the normal stance.
+  - **Late presses** (tS 3.0–4.5): none lost. At tS 5.0: +0.87 normal, +0.68 crouch72, +0.42 Compress, +0.32 the tuck.
+  - S1 fails. V1 holds only formally, on 7 survivors. V2 holds on the medians.
+- **His "Fix the dip first"** (by 22:55 UTC):
+  - F05 lost 2 of 15 and F08 lost 8, against my line of at most 1. Net at tS 5.0: −0.39 and −0.28.
+  - Neither passed, so the pick is the push alone, drop 0, at 770b174b. Its only reader is `frontPumpStep`, so the build equals D by construction.
+  - My rerun: 44/44 tests, tsc clean.
+- **Served** at 23:37 from the wave track's own server entry, on his "Wave track serves it" and "Yes, push alone". The app refuses this session's edits to `.claude/launch.json`.
+- **His ride** (relayed at 00:06, verbatim):
+  - "Looks like the the L3 works but the surfer doesnt push the board down like surfer. The surfer just moves his torso back and forth doesnt even push the board down."
+  - On A1: "turn looks much faster and stable, good direction".
+  - On hip lead: "spins out of control".
+  - "the drag and lost of speed continues".
+  - At 00:12: "it should be driven by legs ... right now its completely off".
+  - L3 did nothing at first: his saved controls held L3 and F, and `freeInputs` leaves a new action unbound when its inputs are taken. He rebound it.
+- **Stability report:**
+  - quick-off: 0 regressions; its rides are byte-identical to 3.9n's quick run.
+  - quick-on: 0 regressions; its 26 rides match quick-off.
+  - full-off: 0 regressions and 0 improvements; 227 rides in 34.5 min, every group equal to the baseline (tw-catch 11 balance falls, tw-ride 13, med 16/14/3 with 6 lasting, big 52/54/3 with 53 lasting).
+  - full-on: 0 regressions and 0 improvements; 227 rides in 52.2 min (the wave track's runs alongside). Every ride row is identical to full-off: only the address, the switch list and the wall times differ, in all 33 ride files. The builder's final hand-back reports the same.
+  - So the switch alone, never pressed, changes nothing the report rides.
+- **The fade on his waves** [M, my reader on the push-alone rows `<scratch>/39o/runs/D/push`, seeds 1–3, every stance]: over 3,160 push frames the fade's median is 0.317 and vW's 8.73 m/s. So on the Canyon's Big waves the push acts at about a third of its design, and the +0.19/+0.21 m/s is that third. The builder reads vW 9.4–9.9 at the presses, a fade of 0.26–0.33.
+- **The merge for his ride build:** the wave track merged the look line into `770b174b` on his "Yes, merge them" (`claude/ride-look` `0b1c74e1`). I checked the pump's side in my own worktree: the online pin keeps all 119 surfer keys with `frontPump: undefined` and adds 10 look keys; `frontPumpSwitch` is in `switchedConfigFor`; the runner's batch rule and pass-through are untouched, and the lip-strike block equals the old one without a thrown lip; 44/44 of the pump and worker-equivalence tests pass and `tsc -b` exits 0.
+- **Found in passing:** on flat water from 5 m/s, X's lie-down ends in a fall with the switch off and no press. That's older than the pump; the 0.15 m dip reached prone by chance. It belongs to the ocean and paddling work.
+- **My rulings:**
+  - The push alone stays behind `?frontPump=on`, as he rode it.
+  - The leg-driven press is 3.9p, dispatched at 00:41 on his "Pump press-down" (brief `claude/front-pump-legs` `b47bcb59`).
+  - Hip lead is closed for his ride.
+  - A1 has his first positive turn verdict. Making it the default is his call.
+- **What it teaches:**
+  - My [I] that the snap back up at the legs' 15 m/s² limit throws him is corrected by 3.9p's Part 1 (`claude/front-pump-legs` `c165f0f0`, REGISTRATION §1), which I checked on the raw `w` rows with my own reader:
+    - every lost ride ends in a pump's down half, 0.12–0.42 s into it, with the leg force below 0.2 BW (`CAPTURE_LOAD`); P normal: 8 of 8 ending pumps, 35 of 58 pumps in all, median low −0.62 BW against +0.19 [M];
+    - the drop starts while the body still rises, from the last push up or from the Compress exit; P normal, a rise at the press below 0.2 m/s ended 0 of 13 pumps, 0.4 m/s or more 7 of 38 [M];
+    - the push up loads the legs to 1.9–2.3 BW in the lost rides, against 1.99 at most in the lasted ones, but the knee limit cannot end a ride [C]: the next drop does.
+  - The push is safe.
+  - The dip's speed gain doesn't last to tS 5.0.
+- **Correction:** at 22:40 I told him +1.0 m/s and "half the bar" for the late window. The registered figures, at tS 5.0 with the reserve read over tS 1–5, are +0.87 and −0.37. I corrected it at 22:47.
+- **Living docs:** How the Surfer Moves version 70 describes the front pump as a switch (step 5c and its own item), with his ride of A1 and of the hip lead, and republished; the pickup.
+
+— Claude (*coordinator, surfer track*), 2026-12-10
