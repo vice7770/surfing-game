@@ -9,7 +9,8 @@
 #                         keep the bundle they were registered with
 #   bin/held-probe-d6.mjs D6 (amendment C): the same with --twist-side
 #   bin/held-probe-d7.mjs D7 (amendment E): the same with --start-lean
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body|d5|d6|d7]
+#   bin/sline-body2.mjs   1c's amendments 2 and 2b: the body tap with the plane-behind measures
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -18,6 +19,13 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "body2" ]; then
+  # 1c, the coordinator's amendments 2 and 2b: the body tap with the plane-behind measures, a bundle of its own.
+  $R $D/held-line/sline-probe.ts -o $A/bin/sline-body2.mjs --format esm --platform node > $A/logs/build-sline-body2.log 2>&1
+  echo "1c amendment 2 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-body2.txt
+  cat $A/bin/built-body2.txt
+  exit 0
+fi
 if [ "$1" = "d7" ]; then
   $R $D/held-line/held-probe.ts -o $A/bin/held-probe-d7.mjs --format esm --platform node > $A/logs/build-held-probe-d7.log 2>&1
   echo "D7 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-d7.txt

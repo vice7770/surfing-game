@@ -307,7 +307,7 @@ import { RiderMotion } from '../../../../src/scene/rig/riderMotion';
 import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState } from '../../../../src/scene/rig/riderVisualState';
 import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
-import { SURFER1_HEIGHT, bodyMeasures, bodyRig, type BodyRig } from './body-measure';
+import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from './body-measure';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1128,6 +1128,8 @@ function organicMode(): void {
       phys = {
         pTF: r(pts.trunkFlexion, 3), pTP: r(pts.trunkPitch, 3), pLegL: r(pelvis.distanceTo(state.points[POINT.leftFoot]), 4), pLegR: r(pelvis.distanceTo(state.points[POINT.rightFoot]), 4),
         legLen: r(rd.legLength, 4), legExt: r(rd.leg.extension, 4), legH: r(rd.leg.height, 4), dep: r(rd.heldDepth, 4),
+        // 3.9q amendment 2 (2.2): the physics' line, its feet's midpoint to the torso point, in the plane behind the board.
+        pL: r(behindLean(state.points[POINT.torso].clone().sub(state.points[POINT.leftFoot].clone().add(state.points[POINT.rightFoot]).multiplyScalar(0.5)), behindFrame(state.boardQuaternion, stance)), 3),
       };
     }
     tap.rig.body.update(state);
