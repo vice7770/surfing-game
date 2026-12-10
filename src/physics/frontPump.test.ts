@@ -6,8 +6,10 @@ import { physicalSettingsFor } from '../game/SurfConditions';
 import { AttachedRider, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
 import {
-  FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_DV, FRONT_PUMP_SHARE, FRONT_PUMP_TIME, FRONT_PUMP_UP,
-  frontPumpDip, frontPumpFade, frontPumpForce, frontPumpShare, frontPumpStance, frontPumpSwing,
+  FRONT_PUMP_DOWN, FRONT_PUMP_DRIVE, FRONT_PUMP_DROP, FRONT_PUMP_DV, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_LEGS_DEPTH,
+  FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_SHARE, FRONT_PUMP_TIME, FRONT_PUMP_UP,
+  frontPumpDip, frontPumpFade, frontPumpForce, frontPumpPeakAcceleration, frontPumpPressForce, frontPumpProfile, frontPumpRoom,
+  frontPumpShare, frontPumpStance, frontPumpSwing,
 } from './frontPump';
 import { PlaneWater } from './PlaneWater';
 import { WOBBLE } from './wobbleKnobs';
@@ -50,6 +52,7 @@ function ride(stance: Stance, drive: Drive, options: Partial<AttachedRiderOption
   for (let i = 0; i < 18; i += 1) board.step(STEP, water);
   const frames: number[][] = [];
   const probe: Probe[] = [];
+  const legs: (AttachedRider['frontPumpLegsProbe'] & { rest: number; ext: number; pitch: number })[] = [];
   const forward: number[] = [];
   for (let n = 0; n < Math.round(seconds / STEP) && rider.attached; n += 1) {
     const t = n * STEP;
@@ -60,10 +63,11 @@ function ride(stance: Stance, drive: Drive, options: Partial<AttachedRiderOption
     frames.push([...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(),
       ...rider.position.toArray(), ...rider.velocity.toArray(), rider.bank.angle, rider.attached ? 1 : 0]);
     probe.push({ ...rider.frontPumpProbe });
+    legs.push({ ...rider.frontPumpLegsProbe, rest: rider.leg.rest, ext: rider.leg.extension, pitch: Math.asin(new Vector3(0, 0, 1).applyQuaternion(board.orientation).y) });
     // The pair's momentum along the board's start heading (+z) over their mass: the speed the push changes.
     forward.push((board.mass * board.velocity.z + rider.mass * rider.velocity.z) / (board.mass + rider.mass));
   }
-  return { frames, probe, forward, board, rider };
+  return { frames, probe, legs, forward, board, rider };
 }
 
 const digest = (frames: number[][]): string => createHash('sha256').update(JSON.stringify(frames)).digest('hex').slice(0, 16);
@@ -275,5 +279,186 @@ describe('step 3.9o: the front pump (`?frontPump=on`)', () => {
     expect(session.rider.frontPumpProbe.n).toBe(1);
     session.step(STEP, water, { paddle: false, popUp: true, steer: 0 });
     expect(session.phase).not.toBe('prone');
+  });
+});
+
+const LEGS: Partial<AttachedRiderOptions> = { frontPump: 'legs' };
+const BW = 73 * 9.81;
+/** Frames of one press: from the frame it starts to the frame it ends. */
+const pressFrames = (probe: Probe[]): number[] => probe.map((p, i) => (p.on === 1 ? i : -1)).filter((i) => i >= 0);
+
+describe('step 3.9p: the leg-driven press (`?frontPump=legs`)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    WOBBLE.frontPumpDepth = -1;
+    WOBBLE.frontPumpPeriod = -1;
+    WOBBLE.frontPumpGate = -1;
+  });
+
+  it('is read as `legs` beside `on`, off by default and pinned off online', () => {
+    expect(frontPumpSwitch('?frontPump=legs')).toEqual({ frontPump: 'legs' });
+    expect(frontPumpSwitch('?frontPump=Legs')).toEqual({ frontPump: 'legs' });
+    expect(frontPumpSwitch('?frontPump=on')).toEqual({ frontPump: 'on' });
+    for (const search of ['?frontPump=leg', '?frontPump=legs2', '?frontPump=']) expect(frontPumpSwitch(search), search).toEqual({});
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const settings = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    vi.stubGlobal('location', { search: '?canyonWaves=true&frontPump=legs' });
+    expect(surfZoneConfigFor(settings, 5, false).frontPump).toBe('legs');
+    expect(surfZoneConfigFor(settings, 5, false, { frontPump: undefined }).frontPump).toBeUndefined();
+  });
+
+  it('dips on a raised cosine: zero rate at both ends, the depth at half the period; the room by the stance', () => {
+    const D = 0.05;
+    const T = 0.6;
+    const at = (t: number) => ({ ...frontPumpProfile(t, D, T) });
+    expect(at(0)).toEqual({ dip: 0, rate: 0, acc: expect.closeTo((2 * Math.PI * Math.PI * D) / (T * T), 9) });
+    expect(at(T / 4).dip).toBeCloseTo(D / 2, 12);
+    expect(at(T / 4).rate).toBeCloseTo((Math.PI * D) / T, 12);
+    expect(at(T / 2).dip).toBeCloseTo(D, 12);
+    expect(at(T / 2).rate).toBeCloseTo(0, 12);
+    expect(at(T / 2).acc).toBeCloseTo(-frontPumpPeakAcceleration(D, T), 9);
+    expect(at((3 * T) / 4).rate).toBeCloseTo((-Math.PI * D) / T, 12);
+    expect(at(T)).toEqual({ dip: 0, rate: 0, acc: 0 });
+    expect(at(-0.1)).toEqual({ dip: 0, rate: 0, acc: 0 });
+    // The bound check: 6 m/s² at 0.076 m for 0.5 s, 0.109 m for 0.6 s.
+    expect(frontPumpPeakAcceleration(0.076, 0.5)).toBeCloseTo(6, 1);
+    expect(frontPumpPeakAcceleration(0.1094, 0.6)).toBeCloseTo(6, 1);
+    expect(frontPumpPeakAcceleration(FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD)).toBeLessThan(6);
+    // The room left above the tuck: normal 1, crouch72 (0.1955 m) 0.566, Compress 1/3, the tuck and Snap 0.
+    expect(frontPumpRoom(0)).toBe(1);
+    expect(frontPumpRoom(0.1955)).toBeCloseTo(0.5656, 3);
+    expect(frontPumpRoom(0.3)).toBeCloseTo(1 / 3, 12);
+    expect(frontPumpRoom(0.45)).toBe(0);
+    expect(frontPumpRoom(0, true)).toBe(0);
+    expect(frontPumpPressForce(700, 0.3, 0.5)).toBeCloseTo(FRONT_PUMP_DRIVE * 700 * 0.3 * 0.5, 9);
+    expect(frontPumpPressForce(700, -0.3, 1)).toBe(0);
+    expect(frontPumpPressForce(-700, 0.3, 1)).toBe(0);
+    expect([FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_DRIVE]).toEqual([0.05, 0.6, 0.2, 0.25, 0.6]);
+  });
+
+  it('legs, no presses: every stance and drive rides as today, frame for frame', () => {
+    for (const key of Object.keys(TODAY)) {
+      const [stance, drive] = key.split(':') as [Stance, Drive];
+      const r = ride(stance, drive, LEGS);
+      expect(digest(r.frames), key).toBe(TODAY[key][0]);
+      expect(r.frames.length, key).toBe(TODAY[key][1]);
+      expect(r.probe.every((p) => p.n === 0 && p.on === 0 && p.J === 0), key).toBe(true);
+    }
+  });
+
+  it('legs: one press in the normal stance tracks the dip, drops the hips, keeps the feet loaded and drives the pair', () => {
+    const r = ride('none', 'straight', LEGS, once, 1.5, 5);
+    const base = ride('none', 'straight', {}, () => false, 1.5, 5);
+    const press = Math.round(0.5 / STEP);
+    expect(digest(r.frames.slice(0, press))).toBe(digest(base.frames.slice(0, press)));
+    const frames = pressFrames(r.probe);
+    // The body stopped rising: no wait at the gate; one press of the period.
+    expect(frames[0]).toBe(press);
+    expect(frames.length).toBe(Math.round(FRONT_PUMP_LEGS_PERIOD / STEP));
+    const last = r.probe[r.probe.length - 1];
+    expect([last.n, last.ig]).toEqual([1, 0]);
+    // The leg's rest follows the dip (the stance's target is the riding stance, 0) within 2 mm.
+    for (const k of frames) expect(Math.abs(r.legs[k].rest + r.probe[k].dp), `${k}`).toBeLessThan(0.002);
+    // The hips drop at least 0.8 × D below where they were at the press.
+    const drop = r.legs[press - 1].ext - Math.min(...frames.map((k) => r.legs[k].ext));
+    expect(drop).toBeGreaterThan(0.8 * FRONT_PUMP_LEGS_DEPTH);
+    // The feet stay loaded: never under 0.6 body weights; pressed over 1.05 at the bottom.
+    const feet = frames.map((k) => r.legs[k].nf / BW);
+    expect(Math.min(...feet)).toBeGreaterThan(0.6);
+    expect(Math.max(...feet)).toBeGreaterThan(1.05);
+    // The drive: below 6 m/s the fade is whole; the push given is worth 0.2–0.4 m/s of the pair (the extension's work, about
+    // 36 J × 0.6 s/m). On this stalling flat water the dip's own cost about matches it (REGISTRATION.md §9), so the pair's
+    // speed is not checked here; the Canyon's benches read it.
+    expect(last.Jt / last.M).toBeGreaterThan(0.2);
+    expect(last.Jt / last.M).toBeLessThan(0.4);
+  });
+
+  it('legs: Compress dips a third as deep and drives less; at the tuck and in Snap nothing dips and nothing drives', () => {
+    const normal = ride('none', 'straight', LEGS, once, 1.5, 5);
+    const compress = ride('compress', 'straight', LEGS, once, 1.5, 5);
+    const press = Math.round(0.5 / STEP);
+    expect(compress.probe[press].sh).toBeCloseTo(1 / 3, 2);
+    expect(Math.max(...compress.probe.map((p) => p.dp))).toBeCloseTo(FRONT_PUMP_LEGS_DEPTH / 3, 3);
+    const jn = normal.probe[normal.probe.length - 1].Jt;
+    const jc = compress.probe[compress.probe.length - 1].Jt;
+    expect(jc).toBeGreaterThan(0);
+    expect(jc).toBeLessThan(0.6 * jn);
+    for (const stance of ['crouch', 'snap'] as Stance[]) {
+      const r = ride(stance, 'straight', LEGS, once, 1.5, 5);
+      const last = r.probe[r.probe.length - 1];
+      expect(last.n, stance).toBe(1);
+      expect(r.probe.every((p) => p.dp === 0 && p.f === 0), stance).toBe(true);
+      expect(digest(r.frames), stance).toBe(digest(ride(stance, 'straight', {}, () => false, 1.5, 5).frames));
+    }
+  });
+
+  it('legs: depth and period come from the probe knobs', () => {
+    WOBBLE.frontPumpDepth = 0.03;
+    WOBBLE.frontPumpPeriod = 0.5;
+    const r = ride('none', 'straight', LEGS, once, 1.5, 5);
+    expect(Math.max(...r.probe.map((p) => p.dp))).toBeCloseTo(0.03, 3);
+    expect(pressFrames(r.probe).length).toBe(Math.round(0.5 / STEP));
+    expect(r.legs[Math.round(0.5 / STEP)].T).toBe(0.5);
+  });
+
+  it('legs: a press while the legs rise out of Compress waits at the gate; past the wait it is dropped; the knob opens it', () => {
+    const gate = (open: boolean) => {
+      if (open) WOBBLE.frontPumpGate = 0;
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 8));
+      const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...LEGS });
+      board.attach(rider);
+      const water = new PlaneWater();
+      for (let i = 0; i < 18; i += 1) board.step(STEP, water);
+      const waits: number[] = [];
+      for (let n = 0; n < 90 && rider.attached; n += 1) {
+        const t = n * STEP;
+        Object.assign(rider, { steer: 0, compress: t >= 0.2 && t < 0.8 ? 1 : 0 });
+        if (Math.abs(t - 0.85) < STEP / 2) rider.pressFrontPump();
+        board.step(STEP, water);
+        waits.push(rider.frontPumpLegsProbe.g);
+      }
+      WOBBLE.frontPumpGate = -1;
+      return { waits: waits.filter((g) => g === 1).length, probe: { ...rider.frontPumpProbe } };
+    };
+    const held = gate(false);
+    // Compress let go at 0.8 s: the legs rise for about half a second on flat water, longer than the wait.
+    expect(held.waits).toBe(Math.round(FRONT_PUMP_GATE_WAIT / STEP));
+    expect([held.probe.n, held.probe.ig]).toEqual([0, 1]);
+    const open = gate(true);
+    expect([open.waits, open.probe.n, open.probe.ig]).toEqual([0, 1, 0]);
+  });
+
+  it('legs: a press during a press is kept once and starts when it ends; a third is ignored', () => {
+    const r = ride('none', 'straight', LEGS, (t) => [0.5, 0.7, 0.8].some((p) => Math.abs(t - p) < STEP / 2), 2.0, 8);
+    const starts = r.probe.map((p, i) => (i > 0 && p.n > r.probe[i - 1].n ? i : -1)).filter((i) => i >= 0);
+    expect(starts[0]).toBe(30);
+    // The second starts on the frame after the first ends, if the gate is open then, else within the wait.
+    expect(starts[1]).toBeGreaterThanOrEqual(30 + Math.round(FRONT_PUMP_LEGS_PERIOD / STEP) - 1);
+    expect(starts[1]).toBeLessThanOrEqual(30 + Math.round((FRONT_PUMP_LEGS_PERIOD + FRONT_PUMP_GATE_WAIT) / STEP));
+    const last = r.probe[r.probe.length - 1];
+    expect([last.pr, last.n, last.ig]).toEqual([3, 2, 1]);
+    expect(r.legs[Math.round(0.75 / STEP)].kp).toBe(1);
+  });
+
+  it('legs: lying down, or in the air, a press does nothing', () => {
+    const board = new BoardBody();
+    board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 3));
+    const rider = new AttachedRider(board.shape, { phase: 'prone', ...HIS, ...LEGS });
+    board.attach(rider);
+    const water = new PlaneWater();
+    for (let n = 0; n < 60; n += 1) {
+      if (n % 10 === 0) rider.pressFrontPump();
+      board.step(STEP, water);
+    }
+    expect([rider.frontPumpProbe.n, rider.frontPumpProbe.ig]).toEqual([0, 6]);
+    const air = new BoardBody();
+    air.place(new Vector3(0, air.shape.centerOfMass.y + 2, 0), new Quaternion(), new Vector3(0, 0, 5));
+    const up = new AttachedRider(air.shape, { phase: 'standing', ...HIS, ...LEGS });
+    air.attach(up);
+    air.step(STEP, water);
+    up.pressFrontPump();
+    air.step(STEP, water);
+    expect([up.frontPumpProbe.n, up.frontPumpProbe.ig]).toEqual([0, 1]);
   });
 });

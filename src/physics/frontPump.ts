@@ -100,3 +100,66 @@ export function frontPumpSwing(clock: number): number {
   if (clock < 0 || clock >= FRONT_PUMP_TIME) return 0;
   return Math.sin((Math.PI * clock) / FRONT_PUMP_TIME);
 }
+
+/**
+ * **Step 3.9p: the leg-driven press** (`?frontPump=legs`, opt-in, off by default and pinned off online;
+ * `docs/research/stability/front-pump-legs/`). His words after riding the push alone (2026-12-10): "the surfer doesnt push
+ * the board down like surfer", and "it should be driven by legs". 3.9o's square-step drop lost 8 of 15 rides at 0.15 m:
+ * every lost ride ended in a drop that unloaded the feet below the capture load, started while the body was still rising
+ * (REGISTRATION.md §1). So the legs follow a smooth dip, a raised cosine of depth D × the room left above the tuck over T,
+ * fed forward into the legs' own follower within all its bounds; a press waits at a gate while the body or the legs still
+ * rise; and the forward drive comes from the press itself: FRONT_PUMP_DRIVE × the extension's work, the feet's load × the
+ * legs' rate of extension (REGISTRATION.md §9: the load above the board's own read the board's motion, not the press).
+ * D, T, the gate and the drive are provisional, waiting for his answers (depth, tempo, the board, the timing).
+ */
+/** The dip's depth in the normal stance, m (provisional; probe knob `frontPumpDepth`). */
+export const FRONT_PUMP_LEGS_DEPTH = 0.05;
+/** One press's period, s: down and back up (provisional; probe knob `frontPumpPeriod`). Clip 30 pumps every 0.52–0.67 s. */
+export const FRONT_PUMP_LEGS_PERIOD = 0.6;
+/** A press starts its dip only once neither the body (relative to the deck) nor the legs' rest rise faster than this, m/s (REGISTRATION.md §1.3, §9). */
+export const FRONT_PUMP_GATE_RISE = 0.2;
+/** How long a press waits at the gate, s; past it, it is dropped. */
+export const FRONT_PUMP_GATE_WAIT = 0.25;
+/**
+ * The forward impulse per unit of the extension's work, N·s per J (s/m; probe knob `frontPumpPush` scales it): a press of
+ * D = 0.05 m under the body's weight (716 N) does about 36 J, so about 21 N·s, 0.29 m/s of the rider and board together
+ * (3.9o's push alone: 0.3 m/s), more with the press's own load.
+ */
+export const FRONT_PUMP_DRIVE = 0.6;
+/** The tuck's depth below the riding stance, m (MANUAL_CROUCH_DEPTH): the room's bottom. */
+const ROOM_DEPTH = 0.45;
+
+/** The share of the dip a stance leaves, 0–1: the room left above the tuck, (0.45 − held) / 0.45; Snap held leaves none. */
+export function frontPumpRoom(heldDepth: number, snapping = false): number {
+  if (snapping) return 0;
+  const room = (ROOM_DEPTH - Math.max(0, heldDepth)) / ROOM_DEPTH;
+  // At the tuck the held depth is 0.45 m to rounding: no room.
+  return room < 1e-9 ? 0 : Math.min(1, room);
+}
+
+/**
+ * The dip at `clock` s into a press of period `period`, depth `depth` m (positive down): the depth, its rate (m/s, + going
+ * down) and its acceleration (m/s², + down), a raised cosine D × ½(1 − cos 2πτ/T); all 0 outside the press.
+ */
+export function frontPumpProfile(clock: number, depth: number, period: number, out = { dip: 0, rate: 0, acc: 0 }): { dip: number; rate: number; acc: number } {
+  if (!(clock >= 0) || clock >= period || !(depth > 0)) {
+    out.dip = 0; out.rate = 0; out.acc = 0;
+    return out;
+  }
+  const w = (2 * Math.PI) / period;
+  out.dip = depth * 0.5 * (1 - Math.cos(w * clock));
+  out.rate = depth * 0.5 * w * Math.sin(w * clock);
+  out.acc = depth * 0.5 * w * w * Math.cos(w * clock);
+  return out;
+}
+
+/** The profile's peak acceleration, m/s²: 2π² D / T² (the legs go down at most 6 m/s², CROUCH_ACCELERATION). */
+export function frontPumpPeakAcceleration(depth: number, period: number): number {
+  return (2 * Math.PI * Math.PI * depth) / (period * period);
+}
+
+/** The drive along the heading, N: FRONT_PUMP_DRIVE × the extension's power (the feet's load, N, × the legs' rate of extension, m/s, each only pushing) × the fade. */
+export function frontPumpPressForce(feet: number, extension: number, fade: number, drive = FRONT_PUMP_DRIVE): number {
+  return drive * Math.max(0, feet) * Math.max(0, extension) * fade;
+}
+

@@ -627,7 +627,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
-    // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in.
+    // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in. `?frontPump=legs`: the leg-driven press instead: once the body stops rising on its legs, the legs bend and press the board in a smooth 0.05 m dip over 0.6 s (less in deeper stances), the drive from the feet's press (step 3.9p, `docs/research/stability/front-pump-legs/`; provisional); opt-in.
     ...frontPumpSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
     ...trunkSwitch(),
@@ -1548,11 +1548,14 @@ export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
 
 /**
  * The `?frontPump=on` dev switch (`SurfZoneConfig.frontPump`, step 3.9o; `docs/research/stability/front-pump/`): opt-in.
- * The front pump on a button (`AttachedRiderOptions.frontPump`), and its row on the Controls screen. Anything else, and an
- * online room, no such move.
+ * The front pump on a button (`AttachedRiderOptions.frontPump`), and its row on the Controls screen. Step 3.9p: `legs`, the
+ * leg-driven press (`docs/research/stability/front-pump-legs/`), the same button and row. Anything else, and an online room,
+ * no such move.
  */
-export function frontPumpSwitch(search?: string): { frontPump?: 'on' } {
-  return devParam('frontPump', search)?.trim().toLowerCase() === 'on' ? { frontPump: 'on' } : {};
+export function frontPumpSwitch(search?: string): { frontPump?: 'on' | 'legs' } {
+  const value = devParam('frontPump', search)?.trim().toLowerCase();
+  // Step 3.9p: `legs`, the leg-driven press (`docs/research/stability/front-pump-legs/`); `on` stays the push alone.
+  return value === 'on' ? { frontPump: 'on' } : value === 'legs' ? { frontPump: 'legs' } : {};
 }
 
 export function legTwistSwitch(search?: string): { legTwist?: 'chain' | 'braced' } {

@@ -257,3 +257,58 @@ counts as a fall). Each cell is judged on its own; his answers pick the cell.
   stop and report; widening a bound or adding a motor is his call.
 - His answer on the board is "the nose goes down": the press's place on the deck has to move forward (the feet press
   behind the hull's centre of pressure today, §1.4). That is a new piece; I report it and wait.
+
+## 8. The front-foot variant (the coordinator's question, 01:00 UTC): not run
+
+The coordinator asked for one variant, if it is small and stays inside the trim's bounds: the weight goes forward over
+the up half (a front-foot press), its nose and sink reported beside the plain press. Tried on flat water, unit bench
+only, without committing it: his address's rider at 8 m/s, one press at 0.5 s, D 0.05 m, T 0.6 s. The variant adds a
+full W (trim +1, the existing bound) over the up half, 0 → 1 → 0. Pitch, nose up +, pump against hold [M, flat water]:
+
+| tS of the bench | Plain press | With the full W | Hold |
+| --- | --- | --- | --- |
+| 0.95 s | 14.62° | 14.62° | 11.67° |
+| 1.08 s | 17.51° | 17.59° | 11.74° |
+| 1.22 s | 13.64° | 13.54° | 11.03° |
+
+The full W moves the pitch by under 0.1°, against the press's +5.8°. The new surfer's trim only moves the pitch ankle's
+pressure target by TRIM_PRESSURE (a 0.60/0.40 split) [C], and that is far too weak against the press. **So inside the
+existing trim bounds it does not do the job.** It is not built or run, and the code was taken out again. The press tips
+the nose up, and that is reported per pump (§5, the board) until his answer. Moving the press forward on the deck
+would mean a bigger trim or a new piece, and that is his call (§7).
+
+## 9. Amended before any row, at the build's unit tests (01:00 to 01:25 UTC, 2026-12-10)
+
+Each of these changes the design in §2.2. Each was found on the flat-water unit bench (his address's rider standing on
+`PlaneWater`, 5 or 8 m/s, D 0.05 m, T 0.6 s). No game process.
+
+- **The gate reads the legs as well as the body.** It now opens when `max(leg.rate, restRate)` is at most 0.2 m/s. A
+  press 0.05 s after Compress was let go (flat water, 8 m/s) found the body still falling (`leg.rate` −0.03 m/s), so the
+  body-only gate opened. The legs were already rising at about 0.5 m/s, and the body then rose at up to 1.0 m/s, past the
+  spring's catch (0.59 m/s) [M]. With the legs read too, that press waits 0.25 s and is dropped. On flat water the legs
+  rise for about 0.5 s after a Compress exit. The bench's C4 counts how often this happens on the Canyon.
+- **Every rise during a press is caught** (`projectionCatch`), not only the profile's return. A press clears
+  `fromCompress`, the Compress exit's own catch, as 3.9o's did [C]. So an exit under a running press would otherwise rise
+  uncaught at up to 15 m/s².
+- **The drive is the extension's work, the brief's second option.** It is not the load above the board's own:
+  `FRONT_PUMP_DRIVE` (0.6 s/m) × the feet's normal × the legs' rate of extension (each only pushing) × the fade.
+  - **Why not the load:** on flat water the load above `legLoad` read the board's own motion, not the press [M]. A board
+    stalling at 5 m/s gave a negative press all through the pump. Compress settling from 0.2 s gave a larger press than
+    the normal stance (22.9 against 19.6 N·s).
+  - **What the work gives:** normal 22.8 N·s, about 0.30 m/s of the pair (3.9o's push alone: 0.3). Compress 3.2 N·s.
+    The tuck and Snap give none (no dip, no drive) [M].
+  - **Its scale:** the work grows with D and the feet's load, not with T. So the drive per press is the same at any
+    tempo, and per second it scales with 1/T.
+- **The tuck's room is rounded to 0.** At the tuck the held depth is 0.45 m only to rounding, which left a dip of 6e-18 m.
+- **What the unit bench shows [M, flat water, one press, 5 m/s, normal stance]:**
+  - the leg's rest tracks the profile within 2 mm (0.5 mm seen);
+  - the hips drop 0.054 m for D = 0.05 m;
+  - the feet stay between 0.83 and 1.30 BW (the model said 0.58–1.43 at T = 0.6);
+  - the gate opens at once on a settled rider.
+- **Flat water's warning on speed:** on this stalling bench the press's own cost about matches its drive (the pair ends
+  0.014 m/s slower than the hold at the press's end). The press tips the nose up 5.8° there, as on the Canyon in 3.9o
+  (§1.4). Q5 and Q6 stand as registered.
+- **The tools:** `legs-probe.ts` (3.9o's `pump-probe.ts` with the legs' read-out) and `legs-ride.ts`, bundled as
+  `<scratch>/39p/bin/legs-ride.mjs`. `tools/queue.py` (3.9o's with `R39P`), `jobs.txt` (§4's order, 36 bench processes
+  and the reports) and `tools/legs.py` (§5's lines). `legs.py` was checked on 3.9o's P rows with N renamed: S1 8 lost of
+  15 (−0.424), speed +0.312 / −0.827 and C1–C4 match 3.9o's own reader.
