@@ -9,6 +9,7 @@ import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SurferView } from '../scene/character/SurferView';
 import { waterLightSwitch } from '../scene/water/waterLight';
 import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
+import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -529,6 +530,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on`, `?bedDetail=on`, `?causticSun=on`, `?thinFoam=on`, `?seeThrough=on`: rounds G1's, G3's, G4's, G5's and
     // G6's look, each opt-in; drawn only, Rich only (G6's Classic too).
     ...lookSwitches(),
+    // `?bedFade=on|flat`: round G8's Canyon seabed out of sight; drawn only, Rich only.
+    ...bedFadeConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -1937,6 +1940,8 @@ export class PhysicalMode {
     this.lipSheet.setShade(config.lipShade === 'slab');
     // Round G1's look switches, as the sea's config says (a room's: absent, so off).
     applyLookSwitches(config);
+    // Round G8's `?bedFade`, the same way (a room's: absent, so off).
+    applyBedFadeConfig(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.

@@ -827,6 +827,12 @@ export interface SurfZoneConfig {
   thinFoam?: 'on';
   seeThrough?: 'on';
   /**
+   * Round G8's seabed out of sight on the Canyon (`src/scene/water/bedFade.ts`, docs/research/look-fixes): the bed
+   * faded out past about a metre of depth (`?bedFade=on`), or only its pattern (`?bedFade=flat`). Rich only and drawn
+   * only. Absent: as before. Online rooms pin it absent.
+   */
+  bedFade?: 'on' | 'flat';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the

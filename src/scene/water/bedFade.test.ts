@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { surfZoneConfigFor } from '../../game/PhysicalMode';
+import { physicalSettingsFor } from '../../game/SurfConditions';
 import { causticLookupPars, withCausticSun } from '../CausticMap';
 import { SPOT_OPTICS, waterBodyFragment, waterOpticsPars } from '../waterOptics';
 import { withBedDetail } from './bedDetail';
-import { BED_FADE_DEPTHS, applyBedFade, bedFadeProgramKey, bedFadeSwitch, bedFadeUniforms, bedFaded, withBedFade } from './bedFade';
+import { BED_FADE_DEPTHS, applyBedFade, applyBedFadeConfig, bedFadeConfig, bedFadeMode, bedFadeProgramKey, bedFadeSwitch, bedFadeUniforms, bedFaded, setBedFade, withBedFade } from './bedFade';
 import { withRockBed } from './rockBed';
 
 /** A Rich-like program: the optics, the caustics' lookup and the body block, the rock floor, then the look switches. */
@@ -73,5 +76,36 @@ describe('bedFade (round G8): the Canyon bed out of sight with depth', () => {
 
   it('refuses a program without the bed term', () => {
     expect(() => withBedFade('void main() {}', 'on')).toThrow();
+  });
+});
+
+describe('bedFade online (round G8, the coordinator\'s review)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setBedFade('off');
+  });
+
+  it('reaches the sea\'s config from the address, and a room pins it absent, so it draws off', () => {
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const canyon = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    expect(bedFadeMode.value).toBe('off');
+    expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('bedFade');
+    vi.stubGlobal('location', { search: '?bedFade=flat' });
+    const solo = surfZoneConfigFor(canyon, 5, false);
+    expect(solo.bedFade).toBe('flat');
+    applyBedFadeConfig(solo);
+    expect(bedFadeMode.value).toBe('flat');
+    const room = surfZoneConfigFor(canyon, 5, false, { bedFade: undefined });
+    expect(room.bedFade).toBeUndefined();
+    applyBedFadeConfig(room);
+    expect(bedFadeMode.value).toBe('off');
+    // The online room's overrides pin it.
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('bedFade: undefined');
+  });
+
+  it('spreads into the config only when on', () => {
+    expect(bedFadeConfig('?bedFade=on')).toEqual({ bedFade: 'on' });
+    expect(bedFadeConfig('?bedFade=off')).toEqual({});
+    expect(bedFadeConfig('')).toEqual({});
   });
 });

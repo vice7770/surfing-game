@@ -162,6 +162,11 @@ Low preset), the swept barrel's wall or the far ocean.
 - `faceStreaks`' code is added to the Rich program only with `?faceStreaks=on`.
 - `?bedFade` adds nothing to the program, or to its cache key, when it is off. `applyBedFade` sets a uniform that no
   program reads.
+- **Online it is off, as the seven are.** The address spreads it into the sea's config (`SurfZoneConfig.bedFade`,
+  `bedFadeConfig`), and the sea's build applies it next to `applyLookSwitches` (`applyBedFadeConfig`). The online
+  room's overrides in `src/main.ts` pin `bedFade: undefined`. Until a sea applies it, it is off.
+  - The first commit read the address once when the module loaded. The coordinator's review found that this did not
+    turn it off online. It was fixed in the follow-up commit, with a test that a room's config draws it off.
 - So with every switch off the programs are byte for byte those of `e2d916a6`. This is shown by construction and by
   tests (`withBedFade(…, 'off')` returns its input; `bedFadeProgramKey('off')` is empty). No pixel comparison was run
   between the two builds.
@@ -180,7 +185,11 @@ Low preset), the swept barrel's wall or the far ocean.
   - `on` scales every return from the bed (2, or 3 with `causticSun`'s copy). `flat` mixes each overload's light,
     with every mix of `bedDetail` and `causticSun`.
   - A program without the bed term is refused.
-- `npx tsc --noEmit` is clean. `npx vitest run src/scene`: 103 files, 855 tests passed.
+  - The address reaches the sea's config. A room's config (`bedFade: undefined`) draws it off. `main.ts` pins it.
+- `npx tsc --noEmit` is clean.
+- `npx vitest run src/scene`: 103 files, 857 tests passed.
+- `src/net/roomSea`, `src/game/OnlinePlay` and `src/game/PhysicalMode` tests: 121 passed.
+- The full `vitest run src` was stopped unfinished to keep the machine free.
 
 ## Runs (Chrome over CDP, the worktree on a local Vite port, Canyon, High, 60 cap, `demo=line`)
 

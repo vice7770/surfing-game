@@ -32,20 +32,34 @@ export const BED_FADE_DEPTHS: Record<SpotName, readonly [number, number] | null>
 /** Depths no water reaches: the fade's uniform where a spot has none. */
 const NEVER = [1e4, 2e4] as const;
 
-/** `?bedFade=on` or `=flat`; anything else (and online): off. */
+/** `?bedFade=on` or `=flat`; anything else: off. */
 export function bedFadeSwitch(search?: string): BedFadeMode {
   const value = devParam('bedFade', search)?.trim().toLowerCase();
   return value === 'on' || value === 'flat' ? value : 'off';
 }
 
-/** What the programs compile with now. */
-export const bedFadeMode: { value: BedFadeMode } = { value: bedFadeSwitch() };
+/** The switch as a sea's config spreads it (`SurfZoneConfig.bedFade`): absent when off. */
+export function bedFadeConfig(search?: string): { bedFade?: 'on' | 'flat' } {
+  const mode = bedFadeSwitch(search);
+  return mode === 'off' ? {} : { bedFade: mode };
+}
+
+/**
+ * What the programs compile with now: off until a sea's config says otherwise (`applyBedFade` at the sea's build, as
+ * the seven look switches), so an online room, which pins `bedFade` absent, draws it off whatever the address says.
+ */
+export const bedFadeMode: { value: BedFadeMode } = { value: 'off' };
 const listeners = new Set<() => void>();
 
 /** Called whenever the switch changes: the Rich programs compile again. */
 export function onBedFadeChange(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
+}
+
+/** The switch as a sea's config says (absent: off). */
+export function applyBedFadeConfig(config: { bedFade?: 'on' | 'flat' } | undefined): void {
+  setBedFade(config?.bedFade ?? 'off');
 }
 
 /** The switch's value. */
