@@ -115,6 +115,14 @@ I checked the video IDs against the repository's existing research docs. The thr
 - [Shaun Burns Surfing in Santa Cruz](https://www.youtube.com/watch?v=pe2e0JsPFdM), Brant Schenk. Raised camera with much smaller riders in the preview sequence.
 - [Surfing and Exploring Remote islands in Indonesia](https://www.youtube.com/watch?v=ZMLYyiZrQXQ&t=131s), Morgan Maassen. Decoded 1080p confirms real ocean water-level at 2:11–2:16 and 2:17–2:21. The low camera clips or hides feet behind the face and the board at the moment of redirect. The first shot also appears slowed by the way one lip hit extends across several playback seconds. Exact speed is unknown.
 
+## Additional conditional deck/horizon comparison — Ridge Lenny
+
+**RAW POV: Surfing Follow Cams with Maui Pros!**, Ridge Lenny · [04:19.75–04:21.50](https://www.youtube.com/watch?v=1t-CGLUCFKk&t=259s)
+
+- A genuine external rear follow shows the board and feet alongside a distant right-hand sea horizon beyond the promontory. Check **04:20.00–04:20.35** for the visible lean/redirection, then **04:20.75–04:21.25** for a clearer deck/feet comparison. The distant line is spatially distinct from the local crest in these inspected frames. Spray crosses the aft deck around **04:20.40–04:20.60**, while the rising crest narrows the available horizon segment.
+- Decoded **1280×720 AVC at 59.94 encoded fps**. Quarter-second survey plus finer checks near **04:20.25–04:20.50**; the 1.75-second excerpt has **104 distinct exact frame hashes out of 104 decoded frames**. This does not establish native cadence or physical time. Root independently inspected full frames at 04:20.00, 04:20.30, 04:21.00 and 04:22.00.
+- A second conditional geometry candidate alongside Summer Paradise, not an accepted roll measurement. Camera height changes and looks down on the crouched rider, camera roll re-levels, board yaw changes, and original lens/stabilization and edit pacing remain unknown. Neither a rail-angle fit nor physical roll rate is claimed. The rear view also prevents a valid two-leg depth reading. Qualitatively it shows lowering, redirection and recovery with exposed foot placement in parts.
+
 ## Handoff to the movement coordinator
 
 Read **Summer Paradise 01:10.00–01:10.75** first for the stronger deck/horizon overlap. Keep **Noz 04:59.80–05:00.55** as an alternative, while checking where its distant line merges with the crest. For depth, start with **High Noon 17:25.26–17:27.76**, then compare its repeated open-face cycles at **05:45.52–05:50.52**. Keep the existing numerical refusal if the horizon, timing or projected-limb gates fail: the qualitative transitions remain useful even if the two missing numbers remain unavailable.
