@@ -1,0 +1,19 @@
+# 3.9q phase 2, amendments I and J: the S-lines on the held-out seeds 6-7 (adopted if running), J's hw and rb1 (A0 and
+# `speed`, seeds 1-3) beside them, then the three quick reports, each alone.
+#   R39Q=<scratch>/39q WT=<worktree> python3 -I docs/research/stability/held-line/tools/queue.py <this file> 4 8
+gate|<scratch>/out/control-off.gate
+p2|sl/A0=@1,8;sl/R=&upTurn=rail@1,8;sl/S=&upTurn=speed@1,8;sl/C=&upTurn=ceiling@1,8|6|big|||<scratch>/bin/up-probe.mjs|BODY=on
+p2|sl/A0=@1,8;sl/R=&upTurn=rail@1,8;sl/S=&upTurn=speed@1,8;sl/C=&upTurn=ceiling@1,8|7|big|||<scratch>/bin/up-probe.mjs|BODY=on
+p2|hw/A0=@1,8;hw/S=&upTurn=speed@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/up-probe.mjs|
+p2|rb1/A0=@1,5;rb1/S=&upTurn=speed@1,5|1|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin||<scratch>/bin/up-probe.mjs|
+p2|hw/A0=@1,8;hw/S=&upTurn=speed@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/up-probe.mjs|
+p2|rb1/A0=@1,5;rb1/S=&upTurn=speed@1,5|2|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin||<scratch>/bin/up-probe.mjs|
+p2|hw/A0=@1,8;hw/S=&upTurn=speed@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/up-probe.mjs|
+p2|rb1/A0=@1,5;rb1/S=&upTurn=speed@1,5|3|big|none:rev,none:revR,compress:rev,compress:revR,crouch:rev,crouch:revR,snap:rev,snap:revR,twin||<scratch>/bin/up-probe.mjs|
+wait
+cmd|<scratch>/rep/quick-R/report.md|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=rail' --out <scratch>/rep/quick-R > <scratch>/rep/quick-R.txt 2>&1
+wait
+cmd|<scratch>/rep/quick-S/report.md|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=speed' --out <scratch>/rep/quick-S > <scratch>/rep/quick-S.txt 2>&1
+wait
+cmd|<scratch>/rep/quick-C/report.md|cd <wt> && node <scratch>/rep/stability-report.mjs --mode quick --jobs $(cut -d' ' -f1 <scratch>/caps) --extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=ceiling' --out <scratch>/rep/quick-C > <scratch>/rep/quick-C.txt 2>&1
+endgate

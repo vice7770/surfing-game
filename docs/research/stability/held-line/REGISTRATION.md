@@ -842,3 +842,35 @@ Recorded before any further row is read. The b1 rows (seeds 1–3, still running
   - the verdict on every registered line;
   - the mechanism corrected;
   - the next test proposed with its predictions, from the A0 rows already run.
+
+## Amendment J (14:33 UTC, the coordinator's 14:32 note): `speed` on his way and on the turn back, before any row
+
+`speed` is the one arm with a stability gain on b1 (Compress balance falls 18 → 5 of 38), and it costs turn there (G1
+−1.48°; Compress peak yaw toward the steer 27 against 33 °/s). This amendment asks whether that trade holds on his way
+and on the turn back (his complaint 3). No row of either bench exists for any arm.
+
+- **The runs** (`jobs-p2d.txt`): hw (`@1,8`) and rb1 (`@1,5`), seeds 1–3, Big `vb`, A0 and `speed` only, one process a
+  bench and seed. These are the jobs-p2.txt lines with R and C taken out. They run beside the 6–7 S-lines, before the
+  quick reports, under the caps; `stop.sh` kills them like any other job.
+- **The readings**, as on b1:
+  - labels: `tools/label.sh` (the report's cause rule);
+  - `tools/lines.py` with TURN_FOR 1: S1, S2, G1 and the peak yaw toward the steer in Compress;
+  - on rb1, G3 (the turn back): `tools/turnback.py`;
+  - `tools/regress.py` with the side of each fall.
+- **Already read, before this amendment, so it is not a prediction:** the "delayed" test on 1a (14:33 UTC,
+  `tools/` inline, A0's 14 first-up-turn falls whose lean runs past the ask; phase 1's other 6 end classes set aside).
+  The press to the fall, paired with A0: `speed` +0.50 s (median; +0.28 to +0.88, later on all 14), `ceiling` +0.23 s
+  (+0.10 to +0.68, all 14), `rail` +0.00 s. Under `speed`, 1 of the 14 falls 0.52 s after its turn's end, so outside the
+  registered window. The other 13 still fall in it.
+
+**Predictions, `speed` against A0 on matched rides, seeds 1–3:**
+
+| | hw (his way: `hisway` and its four steered scripts, Compress) | rb1 (the reversals, four stances) |
+| --- | --- | --- |
+| balance falls on the steered rides | 25–70 % fewer | Compress 20–60 % fewer |
+| falls to the outside | no more than A0's + 2 | no more than A0's + 2 |
+| S2: rides lasting with A0 that fall | 0–4, after the release | 0–4 |
+| G1: Compress heading toward the steer at tS 2.5 (paired median) | −0.5 to −2.5° (G1 missed) | −0.5 to −2.5° |
+| peak yaw toward the steer, Compress | 3–8 °/s below A0's | 3–8 °/s below A0's |
+| G3: the Compress turn back | – | 0.03–0.20 s slower on the median; the heading the new way at +0.5 s 0.5–3° less (G3 not met) |
+| V1: paired speed through the water at tS 3, 4 and 5 | within ±0.1 m/s | within ±0.1 m/s |
