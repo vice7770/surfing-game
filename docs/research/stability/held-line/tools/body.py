@@ -110,7 +110,13 @@ def run(root, arms, show):
                 continue
             c = corr([r.get('hD') for r in k], [r.get('legLen') for r in k])
             corrs.append(c)
-            ts = turns_of(k, meta.get('dir') or 1, meta.get('stance'))
+            # The ride's direction: the meta row's, else the k rows' own (the meta row is written before the S-line has
+            # one, so it reads null: found after the first reading, when every peak came out on the turn's far side;
+            # the first reading used +1, the S-lines are -1).
+            d_ride = meta.get('dir') or next((r['dir'] for r in k if r.get('dir')), None)
+            if d_ride is None:
+                raise SystemExit(f'{name}: no direction in the meta row or the k rows')
+            ts = turns_of(k, d_ride, meta.get('stance'))
             for t in ts:
                 t['ride'] = name
             allt.extend(ts)
