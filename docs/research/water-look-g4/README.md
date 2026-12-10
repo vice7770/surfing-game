@@ -272,3 +272,9 @@ The map's pass was not timed apart from the water's: the tool times whole frames
   and is corrected there.
 - **Accepted as built, behind its switch.** Nothing changes a default. The switch stays off until Vicente has looked
   at it.
+
+## Later change: round G8 (2026-12-10)
+
+A new switch, `?bedFade=on` or `=flat`, works on the Canyon only. It hides the bed this round lights (`on`), or its
+pattern (`flat`), past about a metre of depth. It is applied after this switch's rewrite. With `bedFade` off,
+nothing here changes. See [round G8](../look-fixes/README.md).

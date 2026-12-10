@@ -55,6 +55,7 @@ import { richBodyGain } from './water/waterLight';
 import { LOOK_SWITCH_NAMES, lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
 import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGlow';
 import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
+import { applyBedFade, bedFadeMode, bedFadeProgramKey, bedFadeUniforms, onBedFadeChange, withBedFade } from './water/bedFade';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -466,6 +467,11 @@ export class WaterSurface {
         }
         // `?causticSun=on` (round G4): the bed's light focusing only the direct sun's share, after the bed's detail.
         if (lookSwitchState.causticSun) shader.fragmentShader = withCausticSun(shader.fragmentShader);
+        // `?bedFade=on` or `=flat` (round G8): the Canyon's bed out of sight with depth, after every rewrite of its light.
+        if (bedFadeMode.value !== 'off') {
+          Object.assign(shader.uniforms, bedFadeUniforms);
+          shader.fragmentShader = withBedFade(shader.fragmentShader, bedFadeMode.value);
+        }
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
@@ -494,7 +500,7 @@ export class WaterSurface {
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}` : ''}${this.seeThroughUniforms ? lookSwitchKey(['seeThrough']) : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}` : ''}${this.seeThroughUniforms ? lookSwitchKey(['seeThrough']) : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -511,6 +517,9 @@ export class WaterSurface {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     onRockBedChange(() => this.refreshRockBed());
+    onBedFadeChange(() => {
+      if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
     // Classic reads one switch (`?seeThrough=on`): it compiles again only when that one changes.
     let classicSeeThrough = lookSwitchState.seeThrough;
     onLookSwitchChange(() => {
@@ -933,6 +942,8 @@ export class WaterSurface {
     applyGlowOptics(optics);
     // `?bedDetail=on` (round G3): the spot's bed, ripples or broken texture.
     applyBedDetail(optics);
+    // `?bedFade=` (round G8): the Canyon's depths over which its bed fades; read by no program with it off.
+    applyBedFade(optics);
   }
 
   /** `direction` points toward the sun; `radiance` is the sun light's colour × intensity. */
