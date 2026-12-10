@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 20:52 UTC (coordinator): the clip search for lean speed and leg depth found nothing usable.**
+  - **What was checked:** his three clips (from his own web search) and five more from mine. Each got a first look; clip 32, the Durban nose-cam, also got a full read.
+  - **Clip 32 refuses both numbers:**
+    - **Roll:** looking back up the wave, the camera never shows the true horizon, so there is no level line to measure against.
+    - **Leg depth:** the limbs point away from the lens, so the leg chain is inadmissible.
+  - **The other seven** fail at the first look: coaching videos with tiny riders or no riding, and telephoto shots from the shore.
+  - **The corrected ask:**
+    - **Lean speed:** a water-level camera looking along the board from behind or in front, with the sea horizon in view.
+    - **Leg depth:** a water-level side view with the knees visible.
+  - **Records:** `claude/the-record` `297158ee` (`docs/research/new-rider/3.9/clip-search-2026-12-10/`). The movement page is at version 3, with its camera advice corrected.
+  - **Not blocking:** 3.9q phase 6 found most falls are speed losses, so the gap does not stop the surfer track.
 - **Status, 2026-12-10, 20:15 UTC (coordinator): his "Run speed checks now" is done and passes. His "Yes, make the page" is published.**
   - **The frame rate (G9, and the 120 Hz check of his full address):**
     - **The setup:** his ride build `a8cabeee`, a production build, on the Canyon with a Big swell at 1512 × 982. Each
