@@ -34,6 +34,23 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-10, 20:56 UTC (surfer track): 3.9q phase 7 reviewed. The test rider points at the beach and stalls at the foot.**
+  - **The hand-back:** `claude/held-line` `7ce2a04e`, read-only; no runs and no game code changed. Amendment O was
+    recorded at 20:51; its rules were chosen after the rows were seen and are fixed from now on.
+  - **Where the stall comes from** (repeats 3.9f, W1b, 3.9j and the advisor):
+    - The board's course stays within about 3° of the wave's travel (my reader: median 2.9°). It outruns the crest
+      and is at the foot by tS 2 (1–2° of slope).
+    - The hull bogs down there, and the speed drops under 6 m/s at tS 4.8 in every arm. My reader's median vW at tS
+      2 / 4 / 5 is 10.7 / 7.6 / 5.7.
+    - No ride stays above 6 m/s for 8 s. The S-line's "up turns" never climb.
+  - **Amendment O lines,** 1a A0: 72 falls by 8 s, of which 26 at ≥ 6 m/s and 46 stalls. F11 and F13 turn fast falls
+    into stalls without moving the drop.
+  - **Next (phase 8, dispatched, probe-only):** Q1, a `hisway:trim` script. It keeps his way but steers along the
+    wave from tS 0.2, holding 0.35–0.65 of the face. A0 only, 8 jobs, amendment P first.
+    - If the angled line keeps speed, the climb-back (3.9h) is next.
+    - If it stalls too, the face's steepness is the lever: the wave track's question and his call.
+  - **Living docs:** How the Surfer Moves version 78 (this commit; the page republished). The consult log is on
+    `claude/the-record`.
 - **Status, 2026-12-10, 20:21 UTC (surfer track): 3.9q phase 6 reviewed. At 8 s the stall, not the turn up, ends most rides.**
   - **The hand-back:** `claude/held-line` `adbb4a7f`, read-only; no runs and no game code changed. The phase was
     paused 19:35–20:02 for the wave track's frame-rate window.
