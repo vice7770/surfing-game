@@ -189,6 +189,42 @@ function clampTwist(session: RideSession): void {
     return u;
   };
 }
+// 3.9q amendment E, D7 (probe-only): the held-line bots' start lean. `plumb`: the game's own placed-start posture
+// (`RiderPlacement.posture: 'plumb'`, step 3.1: the leg line measured along gravity, plumb across and in pitch). `half`:
+// the same path with the leg line measured along the unit halfway between gravity's up and the deck's normal, by a
+// wrapper on the rider's `standingBody.measure` and `bankOf` for the mount only (where the plumb path passes gravity's
+// up, the half unit is passed instead). The S-lines are placed as today.
+const START_LEAN = arg('start-lean', '');
+if (START_LEAN !== '' && START_LEAN !== 'plumb' && START_LEAN !== 'half') throw new Error(`--start-lean plumb|half, not ${START_LEAN}`);
+let halfSubstitutions = 0;
+function placeBot(session: RideSession, placement: Parameters<RideSession['place']>[0], water: Parameters<RideSession['place']>[1]): void {
+  if (START_LEAN === '') { session.place(placement, water); return; }
+  const plumb = { ...placement, posture: 'plumb' as const };
+  if (START_LEAN === 'plumb') { session.place(plumb, water); return; }
+  const sb = (session.rider as Any).standingBody;
+  const board = session.board as Any;
+  const ownMeasure = Object.prototype.hasOwnProperty.call(sb, 'measure');
+  const ownBankOf = Object.prototype.hasOwnProperty.call(sb, 'bankOf');
+  const measure = sb.measure;
+  const bankOf = sb.bankOf;
+  const isUp = (v: Vector3 | undefined) => v !== undefined && v.x === 0 && v.y === 1 && v.z === 0;
+  const half = () => {
+    halfSubstitutions += 1;
+    return new Vector3(0, 1, 0).applyQuaternion(board.orientation).add(new Vector3(0, 1, 0)).normalize();
+  };
+  sb.measure = function (this: unknown, heading: unknown, up: unknown, pitch: unknown, lean?: Vector3) {
+    return measure.call(this, heading, up, pitch, isUp(lean) ? half() : lean);
+  };
+  sb.bankOf = function (this: unknown, heading: unknown, v: Vector3) {
+    return bankOf.call(this, heading, isUp(v) ? half() : v);
+  };
+  try {
+    session.place(plumb, water);
+  } finally {
+    if (ownMeasure) sb.measure = measure; else delete sb.measure;
+    if (ownBankOf) sb.bankOf = bankOf; else delete sb.bankOf;
+  }
+}
 function moveStance(session: RideSession): void {
   if (STANCE_MOVE === '') return;
   const forward = Number(STANCE_MOVE);
@@ -807,7 +843,7 @@ while (solver.time < until) {
                 const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
                 moveStance(session);
                 clampTwist(session);
-                session.place({ x: ahead.x, z: ahead.z, heading: fall.heading + (psi * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
+                placeBot(session, { x: ahead.x, z: ahead.z, heading: fall.heading + (psi * Math.PI) / 180, speed: 5, phase: 'standing', followSurface: true }, ghost);
                 bots.push({ psi, compress, crest, session, t0: time, x0: ahead.x, z0: ahead.z, samples: [], done: false, direction: 1 });
               }
             }
@@ -882,6 +918,7 @@ const result = {
   ...(TRIM_HELD !== 0 ? { trimHeld: TRIM_HELD } : {}),
   ...(STANCE_MOVE !== '' ? { stanceMove: Number(STANCE_MOVE) } : {}),
   ...(TWIST_SIDE !== '' ? { twistSide: TWIST_SIDE, twistClamps } : {}),
+  ...(START_LEAN !== '' ? { startLean: START_LEAN, halfSubstitutions } : {}),
   ...(TAP ? { tap: true, tapMeta: bots.map((b) => tapMeta.get(b) ?? null), taps: bots.map((b) => taps.get(b) ?? []) } : {}),
 };
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(result));

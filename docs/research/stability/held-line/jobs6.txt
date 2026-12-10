@@ -1,0 +1,10 @@
+# 3.9q amendment E (REGISTRATION.md): D7, the held-line bots' start lean (--start-lean plumb|half), today's water, with the
+# tap. Bundle: build.sh d7. Its control: the S-lines equal A0's on each seed (control.py sea).
+gate|<scratch>/out/control-1b.gate
+cmd|<scratch>/bots/D7p/today_s1.json|mkdir -p $(dirname <scratch>/bots/D7p/today_s1.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d7.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --start-lean plumb --json <scratch>/bots/D7p/today_s1.json
+cmd|<scratch>/bots/D7h/today_s1.json|mkdir -p $(dirname <scratch>/bots/D7h/today_s1.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d7.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --start-lean half --json <scratch>/bots/D7h/today_s1.json
+cmd|<scratch>/bots/D7p/today_s2.json|mkdir -p $(dirname <scratch>/bots/D7p/today_s2.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d7.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --start-lean plumb --json <scratch>/bots/D7p/today_s2.json
+cmd|<scratch>/bots/D7p/today_s3.json|mkdir -p $(dirname <scratch>/bots/D7p/today_s3.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d7.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --start-lean plumb --json <scratch>/bots/D7p/today_s3.json
+cmd|<scratch>/bots/D7h/today_s2.json|mkdir -p $(dirname <scratch>/bots/D7h/today_s2.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d7.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --start-lean half --json <scratch>/bots/D7h/today_s2.json
+cmd|<scratch>/bots/D7h/today_s3.json|mkdir -p $(dirname <scratch>/bots/D7h/today_s3.json) && node --max-old-space-size=3200 <scratch>/bin/held-probe-d7.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --start-lean half --json <scratch>/bots/D7h/today_s3.json
+endgate
