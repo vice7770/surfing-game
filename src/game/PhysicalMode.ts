@@ -651,6 +651,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
+    // `?upTurn=rail|speed|ceiling`: the up turn's rail and lean (step 3.9q, `docs/research/stability/held-line/`): `rail` caps the ankle's command at 2° flatter than its value when the lean-in began while the lean comes in faster than 20°/s with the stick held, `speed` scales the ankle's flattening command from 1 at 10 m/s through the water to 0.3 at 12 m/s, `ceiling` holds the lean asked to 50° up to 9 m/s and 42° from 12 m/s; test arms, opt-in.
+    ...upTurnSwitch(),
     // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in. `?frontPump=legs`: the leg-driven press instead: once the body stops rising on its legs, the legs bend and press the board in a smooth 0.05 m dip over 0.6 s (less in deeper stances), the drive from the feet's press (step 3.9p, `docs/research/stability/front-pump-legs/`; provisional); opt-in.
     ...frontPumpSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
@@ -1602,6 +1604,16 @@ export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
 export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
   const v = devParam('hipLead', search)?.trim().toLowerCase();
   return v === 'compress' ? { hipLead: v } : {};
+}
+
+/**
+ * The `?upTurn=rail|speed|ceiling` dev switch (`SurfZoneConfig.upTurn`, step 3.9q; `docs/research/stability/held-line/`):
+ * opt-in test arms on the up turn's rail and lean (`AttachedRiderOptions.upTurn`). Anything else, and an online room, today's
+ * rider.
+ */
+export function upTurnSwitch(search?: string): { upTurn?: 'rail' | 'speed' | 'ceiling' } {
+  const v = devParam('upTurn', search)?.trim().toLowerCase();
+  return v === 'rail' || v === 'speed' || v === 'ceiling' ? { upTurn: v } : {};
 }
 
 /**

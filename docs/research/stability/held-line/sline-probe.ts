@@ -1,3 +1,6 @@
+// 3.9q phase 2 (REGISTRATION.md amendment G): (1) `upTurn` added to `RIDER_KEYS`, so a variant's `&upTurn=rail|speed|ceiling`
+// reaches the rider, and (2) a read-only `ut` object in the `o` row on a rider with the switch (`AttachedRider.upTurnProbe`).
+// With the switch off every row is phase 1's.
 // 3.9q, 1a (REGISTRATION.md §2): 3.9e's `exit-probe.ts` (3.9j's bench probe, copied) with one drive added and nothing
 // else: the S-line from a real catch, `hisway:sline` (the controller from tS 0.5 s) and `hisway:sline1` (from tS 1.0 s,
 // the bench's onset; descriptive). Every other script, row and switch is the original's. An S-line ride is his way
@@ -616,6 +619,8 @@ function onsetRow(session: RideSession): Record<string, unknown> | null {
     ...(rd.reverseDip ? { rv: { n: rd.reverseDipProbe.n, sd: rd.reverseDipProbe.sd, sh: r(rd.reverseDipProbe.sh, 4), low: r(rd.reverseDipProbe.low, 4), tg: r(rd.reverseDipProbe.tg, 4), up: rd.reverseDipProbe.up, pc: rd.reverseDipProbe.pc } } : {}),
     // 3.8u: the entry's read-out, only on a rider with the switch (no field otherwise).
     ...(rd.carveRelease ? { cr: { n: rd.carveReleaseProbe.n, ph: rd.carveReleaseProbe.ph, sh: r(rd.carveReleaseProbe.sh, 4), pu: r(rd.carveReleaseProbe.pu, 3), rl: r(rd.carveReleaseProbe.rl * 180 / Math.PI, 2) } } : {}),
+    // 3.9q phase 2: the up turn's arm read-out, only on a rider with the switch (no field otherwise).
+    ...(rd.upTurn ? { ut: { act: rd.upTurnProbe.act, n: rd.upTurnProbe.n, base: r(rd.upTurnProbe.base, 3), k: r(rd.upTurnProbe.k, 4), cap: r(rd.upTurnProbe.cap, 3), v: r(rd.upTurnProbe.v, 3) } } : {}),
     ...(rd.entryPace ? { ep: { n: rd.entryPaceProbe.n, sh: r(rd.entryPaceProbe.sh, 4), low: r(rd.entryPaceProbe.low, 4), tg: r(rd.entryPaceProbe.tg, 4), pc: rd.entryPaceProbe.pc } } : {}),
     ...(rd.aheadProbe?.on ? Object.fromEntries(EDGE_AHEAD_READ.flatMap((t, i) => [[`aR${Math.round(t * 100)}`, r(rd.aheadProbe.roll[i] * DEG, 3)], [`aM${Math.round(t * 100)}`, r(rd.aheadProbe.moment[i], 2)]])) : {}),
   };
@@ -927,7 +932,7 @@ const RIDER_KEYS = [
   'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
-  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
