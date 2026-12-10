@@ -348,3 +348,11 @@ held through [M]. Pump impulse, m/s:
 
 Both stances drive less than the normal stance, held or let go. Letting go adds at most 0.05 m/s. §5's pass lines are
 unchanged.
+
+## 11. Amended before any row, at the start of the queue (02:12 UTC, 2026-12-10)
+
+The coordinator's rule for T1: start it only when the machine's game-process count reads 0 besides it, and report the
+count seen. The queue's `wait` holds only for this round's processes, so `tools/queue.py` gains a line `quiet` that holds
+every later job until no game process (node with `--max-old-space-size`) runs machine-wide; `jobs.txt` puts it after the
+`wait` before T1. The count at T1's start is in the queue's log (`start ... (mine 1, machine N)`) and in
+`<scratch>/out/ps-tm-before.txt`, the count after it in `ps-tm-after.txt`. No pass line, cell, seed or order changes.

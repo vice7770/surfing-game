@@ -46,8 +46,9 @@ wait
 .|b1/off=@1,5;b1/legs=&frontPump=legs@1,5|1|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
 .|b1/off=@1,5;b1/legs=&frontPump=legs@1,5|2|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
 .|b1/off=@1,5;b1/legs=&frontPump=legs@1,5|3|big|none:left,none:right,none:straight,compress:left,compress:right,compress:straight,crouch:left,crouch:right,crouch:straight,snap:left,snap:right,snap:straight,twin||||
-# T1, the step's cost: one process alone (PROBE=off), switch off and legs interleaved; the machine's game processes counted before and after.
+# T1, the step's cost: one process alone (PROBE=off), switch off and legs interleaved; held by 'quiet' until no game process runs machine-wide; the machine's game processes counted before and after.
 wait
+quiet
 cmd|<scratch>/out/ps-tm-before.txt|ps ax -o command | awk '$1 ~ /node$/ && /max-old-space-size/' | wc -l > <scratch>/out/ps-tm-before.txt
 tm|t/off=@1,5;t/legs=&frontPump=legs@1,5|1|big|pump:normal,hold:normal,pump:crouch,hold:crouch,pump:crouch72,hold:crouch72,pump:compress,hold:compress,twin|||PROBE=off,TIMING=on,FP_EVERY=0.6
 wait

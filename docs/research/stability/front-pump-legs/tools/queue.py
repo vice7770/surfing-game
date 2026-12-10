@@ -15,7 +15,8 @@ A line 'cmd|<marker>|<shell command>' runs the command with zsh instead (a stabi
 <marker> exists and is not empty. A line 'gate|<path>' holds every later job until <path> exists; if its first word is 'skip',
 the jobs up to the next line 'endgate' are dropped, else they run. 3.9j: a line 'wait' holds every later job until none of
 this round's processes runs (so a stability report after it, and the jobs after the next 'wait', run alone); every `<wt>` is
-replaced by the worktree (env WT).
+replaced by the worktree (env WT). 3.9p: a line 'quiet' holds every later job until no game process runs machine-wide
+(the coordinator's rule for T1: start it only when the machine count reads 0 besides it).
 usage: R39P=<scratch>/39p WT=<worktree> python3 -I queue.py <jobs file> [MINE=4] [LIMIT=8]
 """
 import os
@@ -72,6 +73,9 @@ for line in open(jobs_file):
     if line == 'wait':
         pending.append(('wait',))
         continue
+    if line == 'quiet':
+        pending.append(('quiet',))
+        continue
     if line.startswith('cmd|'):
         _, marker, command = line.split('|', 2)
         if os.path.exists(marker) and os.path.getsize(marker) > 0:
@@ -109,6 +113,13 @@ while pending or running:
                 break
             pending.pop(0)
             log('wait: none of mine runs')
+            continue
+        if pending[0][0] == 'quiet':
+            # 3.9p: T1 needs a quiet machine - hold until no game process runs machine-wide (mine or any other track's).
+            if running or machine > 0:
+                break
+            pending.pop(0)
+            log(f'quiet: machine {machine}, mine {mine}')
             continue
         if pending[0][0] == 'gate':
             path = pending[0][1]
