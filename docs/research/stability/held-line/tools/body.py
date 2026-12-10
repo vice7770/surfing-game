@@ -58,7 +58,12 @@ def corr(xs, ys):
     return None if sx == 0 or sy == 0 else sum((p[0] - mx) * (p[1] - my) for p in pts) / (sx * sy)
 
 
-def turns_of(rows, d):
+def turns_of(rows, d, stance):
+    """The gauge's twists read 0 toward the toes, + toward the nose; a regular rider faces the board's -x, so for him a +
+    twist turns the same way about the deck's up as the board's + yaw (its nose toward +x), the way the + stick turns it
+    (toward his heels). For a goofy rider every twist sign flips. So a part moves toward the turn when the sign of its
+    change, times s (+1 regular, -1 goofy), is the sign of the stick at the turn's start."""
+    s = 1 if stance == 'regular' else -1
     out = []
     by = {}
     for i, r in enumerate(rows):
@@ -75,9 +80,11 @@ def turns_of(rows, d):
         first = {}
         for r in window:
             dt = r['tS'] - start['tS']
+            way = 1 if (start.get('steer') or 0) >= 0 else -1
             for part, key, lim in (('hips', 'hT', 5), ('shoulders', 'cT', 5), ('head', 'hY', 5), ('trunk', 'tF', 5)):
                 if part not in first and r.get(key) is not None and start.get(key) is not None and abs(r[key] - start[key]) >= lim:
-                    first[part] = (dt, 1 if r[key] > start[key] else -1)
+                    # trunk: + = more over the toes; the three twists: + = toward the turn.
+                    first[part] = (dt, (1 if r[key] > start[key] else -1) * (1 if part == 'trunk' else s * way))
             if 'arms' not in first:
                 for k in ('xL', 'xR'):
                     if r.get(k) and start.get(k) and math.dist(r[k], start[k]) >= 0.05:
@@ -85,7 +92,7 @@ def turns_of(rows, d):
                         break
         steer = start.get('steer') or 0
         out.append({'n': n, 'ph': ph, 'start': start, 'peak': peak, 'end': end, 'tPeak': peak['tS'] - start['tS'], 'len': end['tS'] - start['tS'],
-                    'first': first, 'side': 'toes' if steer < 0 else 'heels', 'cut': False})
+                    'first': first, 'side': 'heels' if steer * s > 0 else 'toes', 'cut': False})
     return out
 
 
@@ -103,7 +110,7 @@ def run(root, arms, show):
                 continue
             c = corr([r.get('hD') for r in k], [r.get('legLen') for r in k])
             corrs.append(c)
-            ts = turns_of(k, meta.get('dir') or 1)
+            ts = turns_of(k, meta.get('dir') or 1, meta.get('stance'))
             for t in ts:
                 t['ride'] = name
             allt.extend(ts)
@@ -123,7 +130,7 @@ def run(root, arms, show):
             print('| --- | --- | --- | --- |')
             for key, label, n in MEASURES:
                 print(f"| {label} | {med([val(t['start'], key) for t in ts], n)} | {med([val(t['peak'], key) for t in ts], n)} | {med([val(t['end'], key) for t in ts], n)} |")
-            print('\n| part (threshold) | moved in | first crossing, s from the stick\'s start | sign + / − | first of the four (hips, shoulders, head, arms) |')
+            print('\n| part (threshold) | moved in | first crossing, s from the stick\'s start | toward / away from the turn (trunk: toes / heels) | first of the four (hips, shoulders, head, arms) |')
             print('| --- | --- | --- | --- | --- |')
             firsts = {}
             for t in ts:
