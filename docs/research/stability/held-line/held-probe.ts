@@ -1,4 +1,7 @@
 /**
+ * 3.9q phase 2 (REGISTRATION.md amendment G): `upTurn` added to `RIDER_KEYS`, so an arm's `--extra '&upTurn=…'` reaches the
+ * rider (G4, descriptive). With the switch off every row is phase 1's.
+ *
  * Round 3.9q, 1b (REGISTRATION.md §3): 3.9j's bot probe (`../turn-round/bot-probe.ts`, copied) with one read-only tap and
  * nothing else; the held line's driver, rows and S-line are 3.9j's, byte for byte:
  * - `--tap 1` (the default; `--tap 0` is 3.9j's probe exactly): the board's yaw (closed), roll and pitch ledgers are
@@ -340,7 +343,7 @@ const RIDER_KEYS = [
   'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
-  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'deepPicture', 'slipAim', 'deepScope', 'slipShare', 'slipEnd', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'deepPicture', 'slipAim', 'deepScope', 'slipShare', 'slipEnd', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn',
 ] as const;
 /** Each line is ridden twice: standing tall (Compress 0) and holding Compress (1, the way the owner rides). */
 const COMPRESSES = [0, 1];

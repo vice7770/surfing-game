@@ -672,3 +672,108 @@ turns it + toward the turn: × +1 on a toes-side turn, × −1 on a heels-side t
   and from the body lean's onset.
 - **Reported**: p50 (p10–p90) by turn type and outcome at each rate, and the per-turn rows; seeds 1–3, and 4–5 apart if
   run.
+
+## Amendment G (13:27 UTC, the coordinator's 13:13 note; before any arm row; the off control is running): phase 2
+
+Phase 1 was accepted at 898e7dad. The arms are the README's table ("The arms proposed for phase 2"), with its predictions
+for seeds 1–5 as written there (registered with it, before any arm existed). This amendment registers how they are built,
+run and read. Nothing here changes a prediction.
+
+### G.1 The switch as built (82077389, then f1f70d90: two faults found on review before any report or row, said so)
+
+`?upTurn=rail|speed|ceiling` (`upTurnSwitch`, `PhysicalMode.ts`; `AttachedRiderOptions.upTurn`). It is read only as those
+three values, by the dev address only, and pinned off in the online rooms (`main.ts`). Off, nothing is read or written.
+`src/physics/upTurn.test.ts` checks this:
+- the parse and the pin;
+- off: the 16 recorded rides of `hipLead.test.ts` match frame for frame;
+- `rail`: the straight rides match today's;
+- `speed` and `ceiling` at 8 m/s: each ride equals off's.
+
+Each arm narrows an existing command or ask. None adds a motor or a force, and none widens a bound.
+
+- **`rail`**, on every substep (`upTurnAnkle`, after the ankle's command `lean` is clamped as today):
+  - The side is the sign of the lean asked while the stick is past STEER_DEADBAND, else 0.
+  - A **lean-in** is a run of substeps with a side set and the body's bank rate toward it above 20 °/s.
+    - The bank rate is `bank.rate`: the bank's change over the substep, the vestibular rate, undelayed.
+  - On a lean-in's first substep, side × `lean` is latched. On each of its substeps, side × `lean` is held to the latch + 2°.
+    - In the rider's sign, `lean` > 0 toward a side holds the deck flatter than the body toward it.
+  - The lean-in ends when the rate falls to 20 °/s or below, the stick centres or the side changes. The cap then lets go,
+    and the next lean-in latches again.
+  - The result is clamped to `lean`'s own bounds (the reach and the rail's bite).
+  - The hip's demand (`SWING_SERIES` × the command past HIP_SHARE) is computed from today's `lean`.
+  - The predictor is still fed its own command (`raw`), so the cap overrides the balance outside its model.
+  - Fault fixed in f1f70d90: 82077389 latched once a press. The README's "its value when that lean-in began … lets go when
+    the lean stops coming in" means once a lean-in.
+- **`speed`**:
+  - Where `lean` holds the deck flatter than the body on the body's own lean side (sign `lean` = sign `bank.angle`), it
+    is × k(v). The arm does nothing else.
+  - k(v): 1 up to 10 m/s, linear to 0.3 at 12 m/s, 0.3 above.
+  - v is the speed the balance was fed on its last tick: the board's velocity along its heading less the water's flow,
+    every CONTROL_STEP.
+- **`ceiling`**:
+  - The lean is held to L(v): 50° up to 9 m/s, linear to 42° at 12 m/s, 42° above, with v as for `speed`. Two places:
+    - the lean the schedule's rail is solved from (both passes of the pull loop);
+    - the lean the predictor is asked, after the plan, `leanMetres` and edge hooks, just before `predictor.tick`.
+  - Fault fixed in f1f70d90: in 82077389 the loop re-read the raw ask.
+  - The stick's own ask (`leanAsked`) is untouched: the drawn body, the hip and the read-outs see today's.
+- **The read-out**: `upTurnProbe` (`act`, `n`, `base`, `k`, `cap`, `v`). The probe writes it as `ut` in the `o` row, on a
+  rider with the switch only.
+
+### G.2 The off control (first; nothing else runs until it passes)
+
+- The quick report from f1f70d90, switch in and off (`npm run report:stability -- --mode quick`), into
+  `<scratch>/39q/rep/quick-off`.
+- It is compared with the reference `<scratch>/rlg-report/quick-off` (3f96de53, whose `src` equals 898e7dad's) by
+  `tools/repcmp.py`: every ride file row for row and every `rides.jsonl` field, at zero tolerance.
+- Only the wall-clock is left out: the `done` row's `seconds`, `times.json`, the logs, and `report.md`'s times.
+- If it differs, I stop and report: the gate file reads `skip` and no arm job runs.
+- The report's bundles from this build (`dist/scripts/stability-{report,ride}.mjs`) are copied to `<scratch>/39q/rep/`.
+  Every later report and label uses them.
+
+### G.3 The runs (`jobs-p2.txt`, `tools/queue.py`, the caps file before every start)
+
+- **Bundles**: `bin/up-probe.mjs` and `bin/held-probe-p2.mjs` (`tools/build.sh p2`), from this amendment's commit.
+  - The only probe change since phase 1 is `upTurn` in the two probes' `RIDER_KEYS`, plus the `ut` read-out.
+- **1a, the S-lines**:
+  - Variants A0, R (`&upTurn=rail`), S (`speed`) and C (`ceiling`), one process a seed; seeds 1–5, Big `vb`, 12 periods.
+  - Scripts `hisway`, `hisway:sline`, `hisway:sline1` (`@1,8`), with `BODY=on`, so 1c's body rows (amendments 2/2b) come
+    from the same rides.
+  - Control: A0's rows equal phase 1's `sl/A0` rows, every row kind, at zero tolerance, with only the variant's name
+    left out.
+- **The five benches**: b1 (`@1,5`), b2 (`@2,6`), rb1 (`@1,5`), rb2 (`@2,6`) and hw (`@1,8`).
+  - The work order's scripts: the single steers and twin; the reversals and twin; his way's six.
+  - A0, R, S and C in one process a bench and seed; seeds 1–3, then 4–5.
+  - **No A1 combinations.** The 13:13 note says "A1 not needed". The brief's "with and without A1" is set aside, for the
+    coordinator to call.
+- **The quick report for each arm** (`--extra '&cueLater=on&plantFloor=6&legTwist=braced&upTurn=<arm>'`), each run alone.
+- **G4**:
+  - `held-probe-p2` with `--extra '&upTurn=<arm>'` on today's water, seeds 1–3, Compress and tall as phase 1's C1.
+  - A0 is phase 1's `bots/A0/today_s1–3`. Control: A0 seed 1 rerun on the p2 bundle equals phase 1's at zero tolerance.
+- **Seeds 6–7**: only after amendment H registers each arm's predictions for them. A0 and the arms run the S-lines.
+- **The full report**: only for an arm that meets S1–S4, G1, V1 and V2 on seeds 1–5, with switch on and off.
+
+### G.4 The readers and the lines
+
+- **Labels**: the report's own cause rule (`tools/label.sh`, `--reuse`, seeds 1–3) and `tools/label_py.py` (4–5).
+- **S1–S4, G1, V1**: `tools/lines.py` on each bench (TURN_FOR 1 on b1, rb1 and hw; 2 on b2 and rb2), each arm against A0
+  on matched rides. **G3**: `tools/turnback.py` on rb1 and rb2, reported.
+- **CLAUDE.md's regressions**: `tools/regress.py` on each bench and `tools/report.py` on each quick report against the off
+  control's. Each regression is listed and explained.
+- **V2**: `tools/sline.py` on 1a. The paired ground speed at tS 5 and tS 8, and the time above 0.3 of the face, are
+  higher than A0's on the median.
+- **The first up turns**: `tools/upturn.py --from 0.2` with arms named (`--arms`), each arm's own first up turns.
+  - Registered window: a fall in the turn or within 0.5 s of its end.
+  - Falls 0.5–1.0 s after the end are listed apart (the coordinator's reader counted s2 `sline1` wave 12, 0.517 s after,
+    as a fall).
+  - Also from upturn.py: the lag at a lean of 30–45° (falls and holds); the lean's rate at 0.1–0.5 s by the 1 m/s bins of
+    F.4 (11–12 m/s for the predictions); the heading change by 1.2 s.
+- **From sline.py**: turn pairs and their ground speed kept; the up turn's heading change and its time to the ask.
+- **The trunk** (`rail`'s and `speed`'s prediction): `tools/bodyrate.py`'s peaks of the body lean, the board roll and the
+  trunk lean on the first up turns that fall, from the `BODY=on` rows.
+- **`rail`'s exit check**: on b1, the Compress rides matched with A0, the rail toward the steer at tS 2.25 (the release +
+  0.25 s, `o.rail`). The paired median (R − A0) must lie within ±2°. Other stances are reported.
+- **`speed`'s falls to the outside**: on each bench and on 1a, the balance falls with the body banked more than 10° away
+  from the stick's side on the last `o` row (`regress.py`'s rule), arm against A0.
+- **G4** (`tools/held.py`), reported only: the held ψ p50 at 60° by stance, the lines passing, and no stance lower.
+- **Judgement**: each arm is judged on stability (falls, reserves, S1–S4) and on agility (heading change, G1, speeds, V1,
+  V2), side by side. `ceiling` trades turn for stability, and its row says so.

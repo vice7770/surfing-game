@@ -10,7 +10,9 @@
 #   bin/held-probe-d6.mjs D6 (amendment C): the same with --twist-side
 #   bin/held-probe-d7.mjs D7 (amendment E): the same with --start-lean
 #   bin/sline-body2.mjs   1c's amendments 2 and 2b: the body tap with the plane-behind measures
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [body|body2|d5|d6|d7]
+#   bin/up-probe.mjs      phase 2 (amendment G): the S-line and bench probe with `upTurn` (`p2`)
+#   bin/held-probe-p2.mjs phase 2: the held probe with `upTurn` (`p2`)
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -19,6 +21,15 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "p2" ]; then
+  # Phase 2 (amendment G): the S-line and bench probe and the held probe with `upTurn` in their keys, files of their own so
+  # phase 1's bundles stay as they rode.
+  $R $D/held-line/sline-probe.ts -o $A/bin/up-probe.mjs --format esm --platform node > $A/logs/build-up-probe.log 2>&1
+  $R $D/held-line/held-probe.ts -o $A/bin/held-probe-p2.mjs --format esm --platform node > $A/logs/build-held-probe-p2.log 2>&1
+  echo "phase 2 bundles built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p2.txt
+  cat $A/bin/built-p2.txt
+  exit 0
+fi
 if [ "$1" = "body2" ]; then
   # 1c, the coordinator's amendments 2 and 2b: the body tap with the plane-behind measures, a bundle of its own.
   $R $D/held-line/sline-probe.ts -o $A/bin/sline-body2.mjs --format esm --platform node > $A/logs/build-sline-body2.log 2>&1
