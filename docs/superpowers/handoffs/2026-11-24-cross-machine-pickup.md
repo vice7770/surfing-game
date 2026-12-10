@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, about 12:30 UTC (wave track): his "Yes, measure it". A reader is measuring real lean speed in
+  turns filmed from behind the surfer.**
+  - **Why:** in 3.9q's game rides, the climbing turns he falls in build lean at about 56°/s, and the ones he holds at about
+    18°/s. Those are the physics body's lean from the world's vertical, measured; that the fast lean causes the falls is
+    still inferred. The record has no real-surfer figure for this. From behind, the lean into a turn is flat to the
+    camera, so it can be measured.
+  - **Dispatched:** a Sonnet reader (the surf-video-read skill, default effort). It surveys the shots filmed from behind
+    in clips 12 (S7, S8), 10 (inside the owner's 15–55 s), 5, 6 and 2, refuses any turn it can't read, and measures the
+    rest by hand at every native frame:
+    - body lean, from the feet's midpoint to the shoulders' midpoint;
+    - trunk lean, from the hips to the shoulders;
+    - the board's roll;
+    - all of them from true vertical, with a correction for the raised camera;
+    - the steepest rise over 0.1–0.5 s, the peak, and the time to the peak.
+  - **Deliberately not told:** the game's numbers.
+  - **The surfer track** is adding the drawn body's lean, with the same definitions, to 3.9q's step 1c table, so the two
+    compare like for like.
 - **Status, 2026-12-10, about 12:25 UTC (wave track): the pose test FAILED its check, and is kept as a cross-check.**
   - **Result:** 17 of 33 hand-measured trunk frames agree, or 21 counting four hand values the overlays show to be wrong.
     The bar was 80 %. No 60 Hz trace of the turn was run, and clip 18 was not read.
