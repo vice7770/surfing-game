@@ -53,8 +53,9 @@
     - his eye on the glint fix;
     - his pick of `bedFade`;
     - whether any of the eight switches becomes a default.
-  - **The surfer track** runs its full report on `fcd66fff` after 3.9p's benches, at about 07:00 UTC. That report
-    gates its next round, not his ride.
+  - **The surfer track's full report on `fcd66fff`**, 06:31–07:01 UTC: Regressions 0, Improvements 0. Ride for ride it
+    is identical to 3.9p's switch-off report, so with the look switches off its surfer physics is exactly `770b174b`'s.
+    Nothing blocks this build from the surfer side.
 - **Status, 2026-12-10, about 02:14 UTC (surfer track): 3.9o reviewed; 3.9p's build checked, and its benches running.**
   - **3.9o, the push alone** (`claude/front-pump` `770b174b`):
     - Full stability reports, switch off and on: 0 regressions each, 227 rides. With the switch on and never pressed,
