@@ -337,7 +337,8 @@ def t1():
     print('## T1: RideSession.step per standing frame, ms: median and p95 (line: legs no presses within 3 % of off, during a pump within 5 %)')
     groups = defaultdict(list)
     for v in ('off', 'legs'):
-        rides = load(f't/{v}', 1)
+        # The tm job's rows: jobs.txt names it 'tm', so they are under runs/tm/t/<variant> (fixed after the round; was runs/t).
+        rides = load(f'tm/t/{v}', 1)
         if rides is None:
             continue
         for (script, _), r in rides.items():

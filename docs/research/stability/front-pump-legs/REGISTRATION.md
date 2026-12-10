@@ -356,3 +356,132 @@ count seen. The queue's `wait` holds only for this round's processes, so `tools/
 every later job until no game process (node with `--max-old-space-size`) runs machine-wide; `jobs.txt` puts it after the
 `wait` before T1. The count at T1's start is in the queue's log (`start ... (mine 1, machine N)`) and in
 `<scratch>/out/ps-tm-before.txt`, the count after it in `ps-tm-after.txt`. No pass line, cell, seed or order changes.
+
+## 12. Results (02:13 to 06:27 UTC, 2026-12-10; written 06:35 UTC)
+
+Head `6b02f799` (the build `6bf7b768` plus §11's queue line); readers `tools/legs.py` (§5's lines) and `tools/hb1.py`
+(post-hoc, not gated). Canyon, Big, `vb`, his address (the queue's BASE), seeds 1–3, pairs as §5; times are tS (s after
+the stand); speeds are vW through the water; pitch and sink pump − hold, the board's own axes. All 36 jobs exited 0; the
+coordinator read every line independently and got the same numbers.
+
+### 12.1 The lines [M]
+
+| Cell (D m, T s) | Lost of 15 lasting: normal / crouch72 / Compress / tuck | Lowest reserve change, median (normal) | Speed line |
+| --- | --- | --- | --- |
+| R/d15 (0.15, 0.5; push 0, no gate) | 9 / 7 / 0 / – | −0.445 | – |
+| R/d05 (0.05, 0.5; push 0, no gate) | 9 / 0 / 0 / – | −0.413 | – |
+| **N (0.05, 0.6)** | **0 / 0 / 0 / 0** | −0.245 (crouch72 −0.106, Compress −0.062) | FAIL: +0.449 at 4.0, −0.724 at 5.0 |
+| G/d03t5 | 0 / 0 / 0 | −0.125 | FAIL |
+| G/d03t6 | 0 / 0 / 0 | −0.110 | FAIL |
+| G/d05t5 | 0 / 0 / 0 | −0.295 | FAIL |
+| G/d075t5 | **4** / 0 / 0 | −0.439 | FAIL |
+| G/d075t6 | **3** / 0 / 0 | −0.467 | FAIL |
+| Nx (N, no gate) | **2** / 0 / 0 | −0.297 | FAIL |
+| Nl (N, push 0) | 0 / 0 / 0 | −0.151 | FAIL |
+| Nlate (N from tS 3.0, four presses) | 0 / 0 / 0 / 0 | −0.193 | FAIL: +0.980 at 4.0, −0.995 at 5.0 |
+
+- **S1.** N, G/d03t5, G/d03t6, G/d05t5, Nl and Nlate pass the lost-ride line. Every cell fails CLAUDE.md's reserve rule:
+  N has 14 of 15 normal rides, 11 crouch72 and 2 Compress down by more than 0.10 (each listed with its anatomy in 12.3).
+- **Speed.** Every cell fails; in none is Compress's net below normal's at both times.
+- **The press.** N: 5 of 94 normal pumps miss (hips' drop median 0.066 m, 1.32 × D_eff); crouch72 (0.035 m) and Compress
+  (0.020 m) miss none.
+- **The feet.** N normal: under 0.2 BW in 2 of 99 pumps.
+- **The board.** N normal: the nose up +5.2° (median of the pumps' maxima), the sink +1.0 cm.
+- **C1–C3** the same in every ride. **A1** 228 rides, 0 differ. **T1** (the machine's game-process count 0 before and
+  after, `quiet` passed 05:01:59): off 1.971 ms median (p95 2.222), `legs` no pump 1.954 (2.173), pumping 1.949 (2.164).
+- **The stability reports.** quick-off, quick-legs, full-off, full-legs: 0 regressions, 0 improvements; on and off the
+  same ride for ride (the coordinator's diff: only the address, the switch list and each file's `done` seconds differ).
+- **C4.** Presses − pumps − ignored leaves 10 presses in the gate-on cells (N 2, G/d03t5 1, G/d03t6 1, G/d05t5 1,
+  G/d075t5 3, G/d075t6 1, Nl 1; the gate-off R and Nx 0). Every one is on a ride that fell (s1 w8 in 8 cells, its hold
+  falls too; G/d075t5 s1 w5 and s3 w7): 9 are a press **kept** under the running pump when the fall came (at 1.68, 2.05
+  or 2.55 s, the press at 1.5–2.5 s); 1 (N s1 w8 `pump:crouch`) was **at the gate**, its press on the fall's own frame
+  (1.60 s, the wait 0.001 s). §5 counts started, kept or ignored: the 9 kept ones are accounted for; the one at the gate is
+  none of the three, so C4 fails strictly by one press. [C] `frontPumpReset` drops a kept or waiting press on a fall
+  without counting it as ignored; a probe count, no effect on the ride.
+
+### 12.2 The predictions
+
+| # | Prediction (P) | Result |
+| --- | --- | --- |
+| Q1 | R loses ≥ 3 of 15 at 0.15 m, ≤ 1 at 0.05 m (0.6) | **failed**: 9 at 0.15 m (held), 9 at 0.05 m (failed) |
+| Q2 | N passes S1 in every stance (0.6) | **held** (lost-ride line); the reserve rule fails, 12.1 |
+| Q3 | N's feet above 0.2 BW in ≥ 90 % of normal pumps (0.6) | **held**: 97 of 99 |
+| Q4 | N passes the press line in ≥ 90 % of pumps (0.65) | **held**: normal 89 of 94, crouch72 97 of 97, Compress 97 of 97 |
+| Q5 | N passes the speed line at 4.0 (0.45) | **held**: +0.449 (≥ 0.19), but 12.4 shows it is the pump's phase |
+| Q6 | N passes the speed line at 5.0 (0.35) | **failed**: −0.724 |
+| Q7 | Compress below normal at 4.0 and 5.0 (0.7) | **failed**: −0.200 against +0.449 at 4.0, +0.104 against −0.724 at 5.0 |
+| Q8 | d075 at T 0.5 loses > 1 normal ride (0.65) | **held**: 4 |
+| Q9 | Nx loses more than N (0.55) | **held**: 2 against 0 |
+| Q10 | The nose goes up, median pump > +1° (0.75) | **held**: +5.2° |
+| Q11 | C1–C4, A1 exact; the reports identical (0.9) | **failed** by C4's one press at the gate (12.1); C1–C3, A1 and the reports held |
+| Q12 | T1 within 3 % / 5 % (0.75) | **held**: −0.9 % and −1.1 % |
+
+### 12.3 The regressions' anatomy (N, each ride once) [M]
+
+- **Normal, 14 rides.** 11 lows on the margin term, 3 on the knee; all in pumps 4–6 (tS 3.13–5.00), none in a gate wait.
+  10 in the push up (τ 0.65–0.89, τ = the pump's clock / T): the feet at 1.26–2.09 BW, the nose +3.0 to +4.9° (s2 w16
+  +9.7°). 4 at the next drop's start (τ 0.08–0.20): the feet 0.26–0.47 BW. The feet's low in the pump holding the low is
+  0.26–0.46 BW; the hips at the low 0.045–0.19 m under the hold's. Worst, s2 w16: the hold's low 0.52 at 1.37 s, the
+  pump's 0.08 at 5.00 s (the knee), pump 6, τ 0.81, the feet 2.09 BW, the nose +9.7°.
+- **It builds pump on pump** (normal, medians by pump): the margin at a pump's start, against the hold, −0.23 to −0.28
+  from pump 2; its own fall in the pump −0.02 (pump 2) to −0.40 (pump 6) while the hold's is about 0; the nose at the start
+  +0.5° (pump 2) to +7.2° (pump 6); the board's own sink in the pump +0.8 to +7.8 cm; pump 6's hips drop 0.100 m
+  (2 × D_eff). The presses (every 0.6 s = T) run the pumps back to back: they start at 1.18, 1.81, 2.42, 3.05, 3.68,
+  4.30 s, the gate waiting about 0.18 s at the first and 0.03–0.08 s after. [I] The nose-up and the margin's loss do
+  not decay between pumps, so they accumulate.
+- **Crouch72, 11 rides; Compress, 2.** Every low on the knee term, in the push up (τ 0.58–0.86), the feet 1.4–1.8 BW;
+  the hold's knee reserve already 0.44–0.53. [C, `balanceLimits`] The knee term does not end a ride (margin, flight and
+  posture do).
+- **Why normal costs about 2.3 × crouch72.** D_eff 0.050 against 0.028 (room 0.56; Compress 0.017), the hips' drop
+  0.067–0.100 against 0.035–0.039 m; normal's lows on the margin, crouch72's on the knee; crouch72's margin at a pump's
+  start −0.05 to −0.09 and its own fall at most −0.23, the nose at the start at most +3.3°.
+- **The grid.** Crouch72 and Compress lows on the knee in every cell. G/d075t5's 4 and G/d075t6's 3 lost rides come in
+  pump 2–3's drop (τ 0.12–0.51), the feet's low 0.08–0.29 BW, the nose −1 to −5°: [I] 3.9o's mode B, the drop's
+  acceleration 2π²D/T² 5.9 and 4.1 m/s² against N's 2.7.
+- **R against G/d05t5.** R/d05's lost rides: 7 in pump 1–3's drop (τ 0.23–0.40, 1.13–2.18 s), the feet's low
+  0.00–0.12 BW, each pump started on legs still rising at 0.31–0.72 m/s (the gate's line 0.2); on the same rides
+  G/d05t5's gate waited 0.12–0.22 s before the first pump and 0.03–0.13 s after, and lost none. [I] The gate, not the
+  push: borne out, Nx (no gate, push on) lost 2 and Nl (push 0, gate on) none.
+
+### 12.4 The speed, post-hoc (not gated)
+
+N, pairs standing to 5.0 s, 15 per stance [M]:
+
+| Stance | The push's own impulse by 5.0 s (Jt/M) | Mean net vW, 1.0–5.0 s | Distance by 5.0 s: over ground / along the crest / shoreward |
+| --- | --- | --- | --- |
+| normal | +0.386 m/s (0.110–0.741) | −0.069 | −0.26 / +0.02 / −0.25 m |
+| crouch72 | +0.255 | −0.024 | −0.10 m over ground |
+| Compress | +0.146 | 0.000 | 0.00 |
+
+- **Not the path [M].** At each pump's start the pump's height on the face and distance from the crest match the hold's
+  (medians within 0.001 and 0.03 m).
+- **The single times are the pump's phase [M].** Normal: +0.455 at 4.0 s (mid pump 5), −0.724 at 5.0 s (0.1 s after pump 6
+  ends); crouch72 flips: −0.52 at 4.0 s (pump 6's start), +0.31 at 5.0 s.
+- **Phase-free, the net averaged over each full pump [M].** N normal +0.05, +0.01, +0.06, +0.04, −0.05, −0.28 (pumps 1–6);
+  crouch72 0.00 to +0.02 throughout; every normal cell the same shape (G/d05t5 +0.10 … −0.56; G/d075t6 … −0.38, −0.80;
+  R/d05, push 0, +0.12 … −0.31). Nl (push 0): +0.04, +0.01, +0.02, −0.03, −0.13, −0.30; its mean net −0.132 against N's
+  −0.069, its nose +3.98° in the push up.
+- [I] **The push is real but buried.** It gives +0.39 m/s by 5 s, and the mean net goes from −0.132 (Nl) to −0.069 (N).
+  The legs' own cost cancels it, and that cost grows with the late pumps' accumulated nose-up and sink. It is not a coast
+  after the last pump.
+
+### 12.5 The nose [M], [I]
+
+- **[M]** Across 96 normal pumps the nose-up comes all in the push up: +4.2° from the pump's start, against the hold,
+  and 0.0° in the drop. It peaks at τ 0.86, after the feet's peak load at τ 0.69 (the hips bottom at τ 0.62, the sink peaks
+  at τ 0.56). The feet's mean load is 0.77 BW over the drop and 1.32 BW over the push up. The feet stand at board z −0.05
+  and −0.52 m (their centroid about −0.29 m). Crouch72 shows +2.1°, Compress +1.1°.
+- **[I]** It is the legs' extra load at the feet, aft of the board's centre, tipping the tail down. It is not the fins:
+  the push goes through the centre of mass [C, `addFrontPump`]. The deck's own response can't be separated, because the
+  rows don't log the pressure's centre.
+- **To sink rather than tip [I]**, the press's extra load must pass through the board's centre of lift, about the front
+  foot's station, not the stance's centroid. §8 showed the trim channel moves the pitch < 0.1°, so it would need a new route
+  for the leg force: a new motor, his call.
+
+### 12.6 For his eye
+
+The switch stays off by default. Part 2 waits for the coordinator's review.
+
+- **What his ride shows [M].** N (5 cm, 0.6 s) loses no lasting ride. Standing tall, its lowest balance falls well below
+  the hold's. The board sinks 1–8 cm per pump but tips nose up 4–7°. It is not faster: the push is real, and the legs' cost
+  cancels it.
