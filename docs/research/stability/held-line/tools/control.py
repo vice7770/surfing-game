@@ -10,7 +10,9 @@
                                 `built`) and the probe's `stanceMove` aside, as the two reach the same stance two ways.
   sea <new.json> <old.json>     D6's control (amendment C.2): everything but the held-line bots equal at zero tolerance
                                 (the S-lines, the onsets, holds and lines, the sea's steps, stability and floor).
-usage: python3 -I control.py bots|hw|rows|sea <new> <old>
+  same <new.jsonl> <old.jsonl>  1c's control (amendment 1, 1c.4): the body tap's run equals 1a's row for row, the
+                                `control` row (the wall clock, the variant's name) and the `done` row (the wall clock) aside.
+usage: python3 -I control.py bots|hw|rows|sea|same <new> <old>
 """
 import json
 import sys
@@ -107,6 +109,21 @@ def same_sea(new_path, old_path):
     return ok
 
 
+def same_run(new_path, old_path):
+    a = [r for r in rows(new_path) if r['kind'] not in ('control', 'done')]
+    b = [r for r in rows(old_path) if r['kind'] not in ('control', 'done')]
+    ok = len(a) == len(b)
+    if not ok:
+        print(f'  rows {len(a)} != {len(b)}')
+    for i, (x, y) in enumerate(zip(a, b)):
+        d = first_diff(x, y, f'row {i} ({y.get("kind")}, {y.get("script")}, wave {y.get("wave")}, tS {y.get("tS")})')
+        if d:
+            print('  DIFF', d); ok = False
+            break
+    print(f'{"EQUAL" if ok else "NOT EQUAL"}: {len(b)} rows (control and done aside)')
+    return ok
+
+
 def rows(path):
     return [json.loads(l) for l in open(path) if l.strip()]
 
@@ -159,5 +176,5 @@ def hw(new_path, old_path):
 if __name__ == '__main__':
     mode, new_path, old_path = sys.argv[1:4]
     good = (bots(new_path, old_path) if mode == 'bots' else same_rows(new_path, old_path) if mode == 'rows'
-            else same_sea(new_path, old_path) if mode == 'sea' else hw(new_path, old_path))
+            else same_sea(new_path, old_path) if mode == 'sea' else same_run(new_path, old_path) if mode == 'same' else hw(new_path, old_path))
     sys.exit(0 if good else 1)
