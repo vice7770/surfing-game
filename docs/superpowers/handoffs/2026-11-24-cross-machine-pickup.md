@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 20:15 UTC (coordinator): his "Run speed checks now" is done and passes. His "Yes, make the page" is published.**
+  - **The frame rate (G9, and the 120 Hz check of his full address):**
+    - **The setup:** his ride build `a8cabeee`, a production build, on the Canyon with a Big swell at 1512 × 982. Each
+      ride sampled 60 s, two runs of each.
+    - **At the screen's cap (120 Hz):** the guard steps down to 60 fps, and the sea settles at 0.99–0.992.
+    - **High and Ultra:** both hold 60 fps, with the sea at 1.00.
+    - **`rippleKeep`:** costs at most about 0.1 ms.
+    - **The record:** `claude/ripple-keep` `3fd6fda7` (the README and the raw runs).
+    - **The surfer track** stopped from 19:35 until the runs ended (about 20:02). Phase 6 has resumed.
+  - **The movement page:** "How Real Surfers Move – from your clips", a private claude.ai page.
+    - **What it shows:** ten moves from 31 of his clips, next to How the Surfer Moves version 76. Each step links to
+      its moment in the clip and is tagged M (measured) or I (inferred).
+    - **Version 2** adds the Kirra session and clip 31, which gives a new move, "Setting up the wave".
+    - **The record:** `claude/the-record` `28a0f95d`, under `docs/research/new-rider/3.5/movement-map/`.
+  - **What the clips cannot give:**
+    - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
+    - how deep the legs bend. This needs a side view at water level with the knees visible.
+  - **Open with him:** whether I search the web for such clips, or he sends some.
 - **Status, 2026-12-10, 19:20 UTC (surfer track): 3.9q phase 5 reviewed. The measured rows put the fall off and cost turn.**
   - **The hand-back:** `claude/held-line` `1622d322`, verified on the remote. The measured rail rows were pushed into
     the bundle's tables, probe-only, under amendment N (`927484dc`, committed 17 s before the first row). F9 equals A0
