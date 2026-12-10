@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Integration, 2026-12-10, 02:12 UTC: the look line is merged into the ride head, and not served yet.**
+  - **The merge:** `claude/ride-look` `0b1c74e1`, which is `770b174b` + `e2d916a6`. Its five conflicts were resolved as
+    the union of both sides, as the commit message lists.
+  - **Checks:**
+    - `tsc` is clean.
+    - The 48 test files on the touched code pass, 631 tests.
+    - The quick stability report exits 0 with "Regressions: 0" on both the merge and `770b174b`. That's 26 rides each,
+      2 processes, 40.1 min each.
+    - Every ride's 5,894 rows match field for field, except the wall-clock `seconds` and `spinUp`.
+  - **The surfer track's check, 01:33 UTC:**
+    - the online pin keeps its 119 keys and adds the 10 look keys;
+    - `frontPumpSwitch` and the batch `frontPump: false` rule are unchanged;
+    - its 44 pump and worker tests pass, the batch-against-single equivalence test included.
+  - **Next:**
+    - G8's fixes merge on top, and then it's served on 5193.
+    - The surfer track runs the full report on it before its next round builds on it.
 - **Owner decision, 2026-12-10, about 00:47 UTC: "Yes, merge them".**
   - **The question he answered:** "Once both are fixed, merge the graphics into your ride build?"
   - **So:** once G8 has fixed the foam flicker and the Canyon's seabed, and the wave track has reviewed it, the look
