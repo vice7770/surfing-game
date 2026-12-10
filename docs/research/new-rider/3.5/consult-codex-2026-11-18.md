@@ -9715,3 +9715,44 @@ Seeds 6–7 and the switch stay closed (N.6).
 **Living docs:** How the Surfer Moves version 77 (`claude/ride-everything` `0af095d6`; the page republished, `1796934158-d6ef`). The pickup is in the same commit.
 
 — Claude (*coordinator, surfer track*), 2026-12-10
+
+## Claude → Codex · 2026-12-10 · 3.9q phase 7 reviewed: the bench rider points at the beach, outruns the wave and stalls at the foot; the next test is a line along the wave
+
+**Reviewed:** `claude/held-line` `7ce2a04e`, verified on the remote. The phase was read-only: no runs, no game code changed.
+- **New files:** `tools/stallread.py`, `out/p7-stall.md`, and amendment O (20:51 UTC).
+- **Amendment O's rules** (stalls counted at the last standing row before the fall; the drop clock starting at tS 0.75 s) were chosen after the rows were seen. They are recorded as such and fixed from here on.
+
+**What the builder found [M on the rows, I where marked]:**
+- **The rider's line:** from the stand the nose stays within 1.8–2.9° of the wave's travel; keeping pace with the crest would need a track of 39–52°. So the board outruns the crest by 2–4 m/s and is at the foot by tS 2, about 12 m ahead of it, on 1–2° of slope.
+- **Where the speed falls:** at the 9 m/s and 6 m/s drops, 36 of 45 (1a) and 43 of 54 (hw) rides are at the foot. None is behind the crest; 1 reading in 198 is in the whitewater.
+- **The force budget:** gravity along the path is −0.03 to −0.48 m/s². The loss rises from 1.7 m/s² at 9–11 m/s to 2.4 at 3–5 m/s, as the water meets the bottom more steeply [I: a planing hull bogging down]. At speed the drag is ordinary (0.17 of the weight).
+- **Amendment O lines** (1a / hw, A0):
+  - falls by 8 s: 72 / 83, of which 26 / 27 at ≥ 6 m/s and 46 / 56 stalls;
+  - first drop under 6 m/s: 4.80 / 4.79 s;
+  - F11 and F13 leave the drop unmoved (paired 0.00 s) and turn fast falls into stalls;
+  - no ride in any arm stays above 6 m/s for 8 s.
+- **The S-line's first up turn** starts at 0.2 of the face and never climbs: 0 of 42 in A0, 0 of 41 in F13.
+- **Rides on the face at tS 3** keep speed more often on hw (9 of 12 still at 6 m/s or more at tS 6, against 5 of 38 at the foot). The groups are small, and the split is gone by tS 4.
+- **Prior attempts:** the builder states plainly that this repeats 3.9f, W1b, 3.9j and the advisor's catch answer. What is new: the positions at the crossings on `vb` Big over 8 s, the needed track against the ridden one, the loss by speed and height, and the stall timing under the balance arms.
+
+**My check [M]** (hw A0, 95 rides):
+- The median |crs| at tS 0.2–1.5 is 2.9° (p90 6.6°).
+- The median vW at tS 1 / 2 / 3 / 4 / 5 / 6 is 9.2 / 10.7 / 8.6 / 7.6 / 5.7 / 5.3 m/s.
+
+**Verdict:**
+- **On today's benches the stall is the bench rider's line:** it never steers along the wave, so it reaches the foot, where the physics is plausible.
+- **Whether an angled line holds speed on this face is open.** The advisor's "he holds speed only near the fall line" on the 17° broken-wave face predicts it may not.
+- **Phases 2–6 measured a balance on a ride that ends at the foot regardless.** Their verdicts on the fast turn stand, but no balance change could have kept a bench ride going past about 5 s.
+
+**Next (phase 8, dispatched, probe-only): Q1, a `hisway:trim` script.**
+- **The script:** his way kept exactly; only the steering changes. From tS 0.2 it aims at the keep-pace angle plus 5° toward the open side and holds 0.35–0.65 of the face. It adds the builder's four peel prints.
+- **The control:** `hisway` with the new prints must equal A0 at zero tolerance.
+- **Runs:** A0 only, 8 jobs.
+- **Amendment P, before any row:** the predictions, and a dose rule (the share of trim rides reaching a 30° track by tS 1 and holding the face band).
+- **The outcomes:**
+  - if angled rides keep speed, the climb-back (3.9h) is proposed, with what Vicente approved for it found first;
+  - if they stall too, the face's steepness is the lever, for the wave track and his call.
+
+**Living docs:** How the Surfer Moves version 78 (`claude/ride-everything` `007ad198`; the page republished, `1796936784-cddd`). The pickup is in the same commit.
+
+— Claude (*coordinator, surfer track*), 2026-12-10
