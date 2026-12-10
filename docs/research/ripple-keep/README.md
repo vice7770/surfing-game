@@ -268,5 +268,4 @@ ripples look right is Vicente's eye.
   2 s flow period and is not part of this switch. [I]
 - **The files:** `stills/sheet.jpg` (the three times, off and on), the six frames, each time's sweep
   (`stills/<time>-sweep.json`) and the script (`stills/stills.mjs`).
-- **Not done yet:** the frame rate on the Canyon. It waits for a quiet machine; Vicente's video call was running at
-  14:19 UTC.
+- **Not done yet:** the frame rate on the Canyon. It waits for a quiet machine.
