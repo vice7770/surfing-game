@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Owner decision, 2026-12-10, about 00:47 UTC: "Yes, merge them".**
+  - **The question he answered:** "Once both are fixed, merge the graphics into your ride build?"
+  - **So:** once G8 has fixed the foam flicker and the Canyon's seabed, and the wave track has reviewed it, the look
+    line merges into his ride build. The look line is `claude/sea-guard` plus `claude/look-fixes`.
+  - **Defaults** are not part of this. The switches stay off by default, and his ride address turns on the seven
+    switches and `&seaGuard=on`.
+  - **Plan** [I]:
+    - a merge branch from the surfer track's ride head at that time;
+    - the conflicts the 2026-12-09 merge-tree check found, in `src/main.ts`, `src/game/PhysicalMode.ts`,
+      `src/game/PhysicalMode.test.ts` and `src/wave/SurfZoneRunner.ts`;
+    - with the switches off, `tsc`, the unit tests and the stability quick run must show no change;
+    - served on 5193.
+  - **The surfer track** decides when its rounds base on the merge. 3.9p stays on its own base until a round boundary.
 - **Owner feedback, 2026-12-10, about 00:40 UTC: the graphics test, then done for tonight.**
   - **What he rode:** `claude/sea-guard` `e2d916a6` on 5193, after the pump. That meant the seven look switches one at a
     time and together, and the sea guard at Frame limit Screen.
@@ -23,7 +36,7 @@
   - **Still open:**
     - He didn't answer the four pump questions: the depth, the rate, what the board does, and pumping right after the
       stand.
-    - Correction, 00:50 UTC: he had answered the surfer track's next-round question in its session at about 00:41 UTC
+    - Correction, about 00:46 UTC: he had answered the surfer track's next-round question in its session at about 00:41 UTC
       ("Pump press-down"). 3.9p, the leg-driven pump behind `?frontPump=legs`, is dispatched on
       `claude/front-pump-legs` (brief `b47bcb59`). 3.9o's two full reports started at 00:43 UTC and run until about
       01:45. The surfer track is asking him the four pump questions in its session.
