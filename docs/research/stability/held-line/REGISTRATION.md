@@ -794,3 +794,14 @@ Each arm narrows an existing command or ask. None adds a motor or a force, and n
     15 falls, a lag of 11.0 / 7.0° and a lean rate of 56 °/s at 11–12 m/s, as phase 1.
   - `tools/p2ctl.py`: the S-lines' control.
   - `tools/exitchk.py`: `rail`'s exit check.
+
+### G.6 A1 with a passing arm (the coordinator's ruling, recorded 13:38 UTC; no arm row read yet)
+
+- The lines stay against A0, today's game, and the benches have no A1 combinations.
+- His ride build carries A1 (`&reverseDip=sink-pace-compress`). So **any arm that meets S1–S4, G1, V1 and V2** also runs
+  combined with A1 before the hand-back:
+  - the S-lines on seeds 1–5, against A0 and A1 alone;
+  - the benches on seeds 1–3, against A0 and A1 alone.
+  - In the S-line the down turn after the first up turn is a reversal, so A1 acts there.
+- That combination's predictions are registered before its rows (an amendment of their own). The report says whether the
+  pair keeps the arm's gain and A1's.
