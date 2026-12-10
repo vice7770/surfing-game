@@ -1,3 +1,17 @@
+// 3.9q phase 9 (REGISTRATION.md amendment Q): two scripts, probe-only, placed as `hisway:place` (below) but only in
+// unbroken water (the board's own water sample: breaking under 0.3 and void fraction 0.5 or less on the standing step;
+// otherwise not placed, `pp` placed false, and the ride rides on as his way, stick 0).
+//   - `hisway:band`, the gentle held line: the target T = k + shift, shift 0 while the wave frame's `aheadOfCrest` is
+//     2-6 m, -10 deg (down, to run ahead) under 2 m, +10 deg (along, to let the crest come) over 6 m, 0 without a valid
+//     frame; the aim A follows T at 20 deg/s at most (A = k at the placement); stick = clamp(2.5 x wrap(travel + dir x A -
+//     heading), -0.35, 0.35).
+//   - `hisway:hold`, the board's yaw held by the probe: the same A, the stick 0, and after each standing step the board's
+//     yaw rate set to clamp(10 x wrap(travel + dir x A - heading), -1.5, 1.5) rad/s by a yaw couple on the board alone
+//     (`BoardBody.applyImpulse`: two equal and opposite horizontal impulses 0.5 m either side of the centre of mass along
+//     the board's horizontal forward line; the board's own yaw response from `inverseEffectiveMass` at the two points).
+//     A rate servo, so its step is stable whatever the board's inertia. No `src` change.
+//   Both write the `pt` row with `arm`, A, T, the shift, `aoc`, and the hold's yaw-rate command `wc` (rad/s), its torque
+//   on the board alone `tau` (N m, the impulse over the step) and `sat` (the command at its 1.5 rad/s limit).
 // 3.9q phase 8 (b) (REGISTRATION.md amendment P): one script and two read-only prints, probe-only.
 //   - `hisway:place`: his way (`hisway`) to the stand. On its first standing step, after the step, the board is put back
 //     where it is (`RideSession.place`) along the keep-pace heading, toward the open side (the S-line's rule, `openSide`),
@@ -383,7 +397,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -398,6 +412,8 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'hisway:sline' || name === 'hisway:sline1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5 };
   // 3.9q phase 8 (b): his way, put on the keep-pace line at the stand and held there.
   if (name === 'hisway:place') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true };
+  // 3.9q phase 9: the gentle held line and the yaw held by the probe (amendment Q).
+  if (name === 'hisway:band' || name === 'hisway:hold') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: name.endsWith('band') ? 'gentle' : 'hold' };
   if (name === 'hisway:left' || name === 'hisway:right') return { name, stance: 'compress', steer: name.endsWith('left') ? 1 : -1, trim: 'release', twin: false };
   // 3.8o: his way reversed, left first (`hisway:rev`) or right first (`hisway:revR`).
   if (name === 'hisway:rev' || name === 'hisway:revR') return { name, stance: 'compress', steer: name.endsWith('revR') ? -1 : 1, trim: 'release', twin: false, pattern: 'rev' };
@@ -1152,7 +1168,14 @@ function organicMode(): void {
   const sSample = createWaterSample();
   // 3.9q phase 8 (b), amendment P: `hisway:place`, the placement and the controller (header).
   const P_LOW = 0.35, P_HIGH = 0.65, P_SHIFT = 15;
-  interface PState { placed: boolean; dir: number; travel: number; c: number; k: number; shift: number; aim: number; ff: number; vW: number; fd: number; stick: number }
+  interface PState {
+    placed: boolean; dir: number; travel: number; c: number; k: number; shift: number; aim: number; ff: number; vW: number; fd: number; stick: number;
+    band?: 'gentle' | 'hold'; A: number; T: number; aoc: number; tau: number; sat: number; wc: number;
+  }
+  // 3.9q phase 9, amendment Q: the band, the gentle controller and the yaw hold (header).
+  const Q_NEAR = 2, Q_FAR = 6, Q_SHIFT = 10, Q_STICK = 0.35, Q_RATE = (20 * Math.PI) / 180, Q_BREAK = 0.3, Q_VOID = 0.5;
+  const Q_KH = 10, Q_WMAX = 1.5, Q_LEVER = 0.5;
+  const qImp = new Vector3(), qPt = new Vector3();
   const pstates = new WeakMap<object, PState>();
   const pSample = createWaterSample();
   /** The keep-pace heading from the wave's travel (rad; NaN without a crest speed), with the flow along d and vW. */
@@ -1175,17 +1198,23 @@ function organicMode(): void {
     const travel = Math.atan2(frame.directionX, frame.directionZ);
     const c = frame.valid && frame.crestSpeed > 2 ? frame.crestSpeed : Number.NaN;
     const kp = keepPace(board, frame, c);
-    const ok = Number.isFinite(kp.k);
+    const kOk = Number.isFinite(kp.k);
     const look = () => ({
       x: r(p.x, 3), y: r(p.y, 3), z: r(p.z, 3), nose: r((side.dir * wrapA(headingOfBoard(board) - travel) * 180) / Math.PI, 3),
       vW: r(vThrough(board, water).vW, 3), vb: v3(board.velocity, 4), w: v3(board.angularVelocity, 4), res: r((session.rider as Any).balanceReserve, 4),
     });
     const before = { ...look(), ff: frame.valid ? r(frame.faceFraction, 4) : null, aoc: frame.valid ? r(frame.aheadOfCrest, 3) : null, fh: fall ? r(fall.heading * DEG, 3) : null, sh: fall ? r(fall.share, 4) : null };
-    pstates.set(session, { placed: ok, dir: side.dir, travel, c, k: kp.k, shift: 0, aim: Number.NaN, ff: Number.NaN, vW: kp.vW, fd: kp.fd, stick: 0 });
+    // 3.9q phase 9: the gentle line and the hold are placed only in unbroken water (amendment Q).
+    const under = water.sampleAt(p.x, p.y, p.z, pSample);
+    const brk = under.outsideDomain ? 0 : under.breaking, vfr = under.outsideDomain ? 0 : under.voidFraction ?? 0;
+    const unbroken = brk < Q_BREAK && vfr <= Q_VOID;
+    const ok = kOk && (rider.script.band === undefined || unbroken);
+    pstates.set(session, { placed: ok, dir: side.dir, travel, c, k: kp.k, shift: 0, aim: Number.NaN, ff: Number.NaN, vW: kp.vW, fd: kp.fd, stick: 0, band: rider.script.band, A: kp.k, T: kp.k, aoc: Number.NaN, tau: 0, sat: 0, wc: 0 });
     if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * kp.k, speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
     emitTo(rider.v, {
       kind: 'pp', script: rider.script.name, wave, placed: ok, dir: side.dir, plus: side.plus, minus: side.minus, travel: r(travel * DEG, 3), c: r(c, 3), fd: r(kp.fd, 3),
       vW: r(kp.vW, 3), cosK: r(kp.cosK, 4), k: r(kp.k * DEG, 3), clamped: Number.isFinite(kp.cosK) && Math.abs(kp.cosK) > 1 ? 1 : 0, phase: session.phase, before, after: look(),
+      ...(rider.script.band !== undefined ? { band: rider.script.band, brk: r(brk, 3), vfr: r(vfr, 3), unbroken: unbroken ? 1 : 0 } : {}),
     });
   };
   /** A placed ride's stick for this step (before the step); `undefined` for any other ride. */
@@ -1199,10 +1228,48 @@ function organicMode(): void {
     if (Number.isFinite(kp.k)) P.k = kp.k;
     P.vW = kp.vW; P.fd = kp.fd;
     P.ff = frame.valid ? frame.faceFraction : Number.NaN;
+    if (P.band !== undefined) {
+      // 3.9q phase 9 (amendment Q): the band by the distance ahead of the crest, the aim's rate and the stick capped.
+      P.aoc = frame.valid ? frame.aheadOfCrest : Number.NaN;
+      P.shift = !Number.isFinite(P.aoc) ? 0 : P.aoc < Q_NEAR ? -Q_SHIFT : P.aoc > Q_FAR ? Q_SHIFT : 0;
+      P.T = P.k + (P.shift * Math.PI) / 180;
+      if (!Number.isFinite(P.A)) P.A = P.T;
+      const dA = wrapA(P.T - P.A);
+      P.A += Math.max(-Q_RATE * STEP, Math.min(Q_RATE * STEP, dA));
+      P.aim = P.A;
+      P.stick = P.band === 'gentle' ? Math.max(-Q_STICK, Math.min(Q_STICK, S_GAIN * wrapA(P.travel + P.dir * P.A - headingOfBoard(board)))) : 0;
+      return P.stick;
+    }
     P.shift = !Number.isFinite(P.ff) ? 0 : P.ff < P_LOW ? P_SHIFT : P.ff > P_HIGH ? -P_SHIFT : 0;
     P.aim = P.k + (P.shift * Math.PI) / 180;
     P.stick = Math.max(-1, Math.min(1, S_GAIN * wrapA(P.travel + P.dir * P.aim - headingOfBoard(board))));
     return P.stick;
+  };
+  /** 3.9q phase 9: the hold's yaw couple, after a standing step of a `hisway:hold` ride (amendment Q). */
+  const qS = new Vector3();
+  const holdYaw = (session: RideSession): void => {
+    const P = pstates.get(session);
+    if (!P || !P.placed || P.band !== 'hold' || !Number.isFinite(P.A)) return;
+    const board = session.board;
+    const err = wrapA(P.travel + P.dir * P.A - headingOfBoard(board));
+    const want = Q_KH * err;
+    const wCmd = Math.max(-Q_WMAX, Math.min(Q_WMAX, want));
+    P.sat = Math.abs(want) > Q_WMAX ? 1 : 0;
+    P.wc = wCmd;
+    const f = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+    const h = Math.hypot(f.x, f.z);
+    if (h < 0.2) return;
+    const fx = f.x / h, fz = f.z / h;
+    const c = board.centerOfMass;
+    qS.set(fz, 0, -fx);
+    // The board's own yaw response: (r x s) . I^-1 (r x s) = L^2 I^-1_yy for r = L f and s = (fz, 0, -fx).
+    const invYaw = (board.inverseEffectiveMass(qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz), qS) - board.inverseEffectiveMass(c, qS)) / (Q_LEVER * Q_LEVER);
+    if (!(invYaw > 0)) return;
+    // The torque about +y of +J s at +L f and -J s at -L f is 2 L J; the yaw rate changes by 2 L J I^-1_yy.
+    const J = (wCmd - board.angularVelocity.y) / (2 * Q_LEVER * invYaw);
+    P.tau = (2 * Q_LEVER * J) / STEP;
+    board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
+    board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
   };
   /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */
   const placedRow = (session: RideSession): Record<string, unknown> | null => {
@@ -1211,6 +1278,7 @@ function organicMode(): void {
     return {
       placed: P.placed ? 1 : 0, st: r(P.stick, 4), dir: P.dir, k: r(P.k * DEG, 3), shift: P.shift, aim: r(P.aim * DEG, 3), ffB: r(P.ff, 4), c: r(P.c, 3), fd: r(P.fd, 3), vWB: r(P.vW, 3),
       nose: r((P.dir * wrapA(headingOfBoard(session.board) - P.travel) * 180) / Math.PI, 3),
+      ...(P.band !== undefined ? { arm: P.band, A: r(P.A * DEG, 3), T: r(P.T * DEG, 3), aoc: r(P.aoc, 3), tau: r(P.tau, 2), sat: P.sat, wc: r(P.wc, 4) } : {}),
     };
   };
   // 3.9q phase 8 (b), amendment P: the peel prints (`PEEL=on`; header).
@@ -1482,6 +1550,8 @@ function organicMode(): void {
       rd.leanPace = reversed ? base * rider.v.paceK : base;
     }
     session.step(STEP, water, input);
+    // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
+    if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);
     const emit = (line: unknown): void => emitTo(rider.v, line);
     if (session.phase === 'standing' && rider.standAt === undefined) {
       rider.standAt = t;

@@ -1270,3 +1270,122 @@ For the coordinator's addition, on both scripts' standing `b` rows from tS 0.5:
 The start is not natural. The board is turned to the line in one step, and the rider is re-mounted plumb: the balance
 restarts, the pop-up's landing is wiped and the reserve resets. The test asks what the face gives a board already on the
 line, not whether he can get there. (c) answers the getting there.
+
+## Amendment Q (22:34 UTC, before any row): phase 9, the held line re-dosed
+
+The coordinator's order (22:20 UTC, phase 8 accepted at 3caf3b1f): Q1, does an angled line on this face hold speed,
+asked again with the dose fixed. Answer yes or no with the dose met, then propose the next step. 3.9h is left out.
+
+### Q.1 What runs
+
+- **The probe.** `sline-probe.ts`, probe-only, no `src` change (its header note "3.9q phase 9"). Two new scripts, both
+  placed as `hisway:place` (amendment P: the keep-pace heading k toward the open side, the rider plumb, at the board's
+  own speed through the water), with three changes:
+  1. **Unbroken water only** (registered now). On the standing step, before the placement, the board's own water sample
+     (the one the `b` row reads) must show breaking under 0.3 and a void fraction of 0.5 or less. Otherwise the ride is
+     not placed (`pp` placed false, `unbroken` 0). It rides on as his way, with the stick at 0, and is counted apart.
+  2. **The band**, fixed from phase 8 and registered now: 2–6 m ahead of the crest, by the wave frame's `aheadOfCrest`
+     (the `b` row's `aoc`). Its edges were chosen after phase 8's rows were seen.
+  3. **The gentle aim.**
+     - The target is T = k + shift. The shift is 0 inside the band. It is −10° (down, to run ahead) under 2 m, +10°
+       (along, to let the crest come) over 6 m, and 0 without a valid frame.
+     - The aim A follows T at 20°/s at most. A = k at the placement.
+- **`hisway:band`, the gentle held line.** stick = clamp(2.5 × wrap(travel + dir × A − heading), −0.35, 0.35). It never
+  asks for full lock.
+- **`hisway:hold`, the yaw held by the probe.**
+  - The stick is 0. After each standing step the board's yaw rate is set to clamp(10 × wrap(travel + dir × A − heading),
+    −1.5, 1.5) rad/s.
+  - The hand is a couple on the board alone: two equal and opposite horizontal impulses (`BoardBody.applyImpulse`), 0.5 m
+    either side of the centre of mass along the board's horizontal forward line. They are sized from the board's own yaw
+    response (`inverseEffectiveMass` at the two points).
+  - It is a rate servo, stable at each step whatever the board's inertia. Within the next step the rider's feet and the
+    water act on the board as usual. No `src` change.
+  - **Its validity:** the hold is read for Q1 only if |nose − A| is 5° or less at p90 over its standing `pt` rows from
+    tS 0.25 s. Otherwise it is reported as a failed hand.
+- **The rows.** The `pt` row gains `arm`, A, T, the shift, `aoc`, and the hold's `wc` (the rate command), `tau` (its
+  torque on the board alone) and `sat`. The `pp` row gains `brk`, `vfr` and `unbroken`.
+- **The runs.**
+  - Variant A0 only (p2's address, `A0=@1,8`), Big seeds 1–8, 8 s, `PEEL=on` as phase 8.
+  - Scripts `hisway,hisway:band,hisway:hold` on the same waves (`jobs-p9.txt`, bundle `bin/band-probe.mjs`), caps "4 8",
+    the kill-safe queue.
+  - Seeds 1–4 run first. Seeds 5–8 wait for the gate file, written only after the control passes on all four (phase
+    8's early gate is not repeated).
+
+### Q.2 The control (zero tolerance)
+
+On seeds 1–4, every `hisway` row (its `pl` rows included) and the `weights` row equal phase 8's run on the same seed
+byte for byte (`tools/p9control.py`). If any differs, the runs stop and it is reported.
+
+### Q.3 The dose rule
+
+- **On the line, at time t:** standing, with the nose 25° or more along the wave toward dir (the `pt` row's `nose`),
+  and 2–6 m ahead of the crest (the `b` row's `aoc`), at the nearest standing row within ±1 step of t. A fallen ride is
+  off the line.
+- **The share on the line** at tS 1, 2, 4 and 6, of each arm's placed rides (all of them, fallen or not). The share of
+  those standing is printed beside it.
+- **The dose is met for an arm if at least half its placed rides are on the line at tS 2.** The call is made only on a
+  dosed arm, and only on its rides on the line at tS 2 (the dosed set).
+
+### Q.4 The lines (each arm beside `hisway`, on the same waves)
+
+- Amendment O's: O1 (balance falls at 6 m/s or more), O2 (stalls), O3 (the first drop under 6 m/s, armed from tS 0.75,
+  paired), and the 8 s balance falls and other causes.
+- The speed through the water at tS 3, 5 and 8.
+- **The time on the band.** The standing time with `aoc` 2–6 m, from the stand to the fall or 8 s, per ride. **The speed
+  gained there** is the sum of vW's changes over consecutive standing steps both on the band.
+- **The fast falls by turn phase.** Each fall at 6 m/s or more (balance or lost board) is classed by the mean, over its
+  last 0.5 s, of the steer toward the open side:
+  - for `hisway:band`, the stick × dir: along over +0.035, down under −0.035 (a tenth of the cap), else held;
+  - for `hisway:hold`, the hand's rate command × dir: along over +0.05 rad/s, down under −0.05, else held;
+  - for `hisway`, none.
+  - The side (inside or outside, regress.py's rule) and the shift are given beside it.
+- The falls in the first 2 s, by cause and phase.
+- **Agility:** the nose toward dir at tS 0.5, 1, 1.5, 2 and 3 (p50 of those standing), and the share with 25° or more at
+  tS 1.5.
+- The energy check (`tools/p8energy.py`) per arm.
+
+**How Q1 is called, per dosed arm, on its dosed set:**
+- **Holds (yes):** the p50 vW at tS 5 of those standing is 8 m/s or more; at least half of the dosed set is standing at
+  6 m/s or more at tS 5 (a fallen ride counts against); and the paired O3 is 1 s or more later than `hisway`'s (p50).
+- **Does not hold (no):** the p50 vW at tS 3 is under 7 m/s, or the paired O3 is within ±0.5 s of `hisway`'s or earlier.
+- **Otherwise:** mixed.
+- If both arms are dosed and called differently, both are reported. The hold answers the face without the rider's turns;
+  the band answers it with them.
+- If neither arm is dosed, Q1 is not answered by this test, and that is the answer given.
+
+### Q.5 Predictions [I]
+
+- **Placement:** unbroken on 36 or more of 40 per arm (phase 8: 38 of 40 under 0.3 of breaking).
+- **The control:** passes, as phase 8's did.
+- **`hisway`:** phase 8's lines exactly (33 balance falls by 8 s, O1 0, O2 33, O3 4.98 s, vW 9.58 / 6.03 / 2.61 at
+  tS 3 / 5 / 8).
+- **`hisway:band`:**
+  - On the line at tS 1 / 2 / 4 / 6: 0.65 / 0.45 / 0.25 / 0.15 of the placed rides. The dose is met with 0.4.
+    - The stick at 0.35 turns the board slowly: it must come up from about 40° to 50–55° as the speed builds, at about
+      10°/s.
+    - Boards that lag run ahead past 6 m.
+  - Falls in the first 2 s: 6–14 of 40.
+  - O1 by 8 s: 8–16, most of them along (toward the open side). O2: 15–25.
+  - The 8 s balance falls: 30–38.
+  - Time on the band, p50: 2.5 s (his way 1.0 s); the speed gained there, p50 +2.5 m/s (his way +3 m/s, passing down
+    through it).
+  - Agility: the nose at tS 1.5 is 40° (p50 standing), and 25° or more on 0.75 of those standing.
+- **`hisway:hold`:**
+  - The hand is valid (p90 error 5° or less) with 0.7.
+  - On the line at tS 1 / 2 / 4 / 6: 0.75 / 0.55 / 0.35 / 0.2. The dose is met with 0.55.
+  - Falls in the first 2 s: 3–12 of 40. The hand removes the turns. The balance meets a board yawing under it with a
+    flat rail on a 17–20° slope.
+  - O1: 5–14. The 8 s balance falls: 28–38.
+  - Time on the band: 3 s. The speed gained there: +3 m/s.
+  - The nose at tS 1.5: 45°; 25° or more on 0.9 of those standing.
+- **Speed on the line (either dosed arm), on the energy balance's band trim of about 11 m/s, 9–10 corrected:**
+  - p50 vW 8.5–10.5 m/s at tS 3, and 8–10 at tS 5;
+  - at least half standing at 6 m/s or more at tS 5, with 0.6;
+  - the paired O3 2 s or more later than his way's.
+  - **The call:** "holds" with 0.55 on a dosed arm, "mixed" 0.3, "does not hold" 0.15.
+- **The energy check:** the residual on the band positive (+0.5 to +1.5 m/s², p50), as in phase 8.
+
+### Q.6 The caveat, stated in every reading
+
+The start is not natural (P.6). In `hisway:hold` a hand that is not the rider's holds the board's yaw. The test asks
+what the face gives a board kept on the band, not whether he can keep it there.

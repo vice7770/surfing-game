@@ -1,0 +1,15 @@
+# 3.9q phase 9, amendment Q: the gentle held line (`hisway:band`) and the yaw held by the probe (`hisway:hold`) beside
+# his way on the same waves, A0 only (p2's address), 8 s, the peel prints on (PEEL=on, as phase 8). Seeds 1-4 first;
+# seeds 5-8 after the gate file, written by hand only once the control (Q.2: every `hisway` row of seeds 1-4 equal to
+# phase 8's at zero tolerance, `pl` and `weights` included) passes on all four ('skip' drops them).
+#   R39Q=<scratch>/39q WT=<worktree> python3 -I docs/research/stability/held-line/tools/queue.py <this file> 4 8
+p9|A0=@1,8|1|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+p9|A0=@1,8|2|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+p9|A0=@1,8|3|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+p9|A0=@1,8|4|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+gate|<scratch>/runs/p9/control.txt
+p9|A0=@1,8|5|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+p9|A0=@1,8|6|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+p9|A0=@1,8|7|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+p9|A0=@1,8|8|big|hisway,hisway:band,hisway:hold||<scratch>/bin/band-probe.mjs|PEEL=on
+endgate
