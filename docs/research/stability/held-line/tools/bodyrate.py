@@ -1,6 +1,6 @@
 """3.9q 1c, the coordinator's amendments 2 and 2b (REGISTRATION.md 2.3): lean rates as a camera behind the surfer sees them.
 
-usage: python3 -I bodyrate.py <runs dir> <seeds csv> [--rows]
+usage: python3 -I bodyrate.py <runs dir> <seeds csv> [--rows] [--run p2/sl/<arm>]  (phase 2: that run and its body rows)
 files: <runs dir>/body/b2/A0/big_s<seed>_w<wave>.jsonl (the body tap's `k` rows) and <runs dir>/b2/A0/big_s<seed>.jsonl (the
 ride's rows: `s` for the stick, `o` for the physics' bank, `summary` for the fall), `hisway:sline`.
 Per turn (the k rows' turn index; up = phase 1, down = 2), + toward the turn (the tap's angles are + toward the toes: x +1
@@ -155,13 +155,22 @@ def analyse(t, x, fps, t_press, t_end, onset_rule):
     return out
 
 
+RUN, BODY = 'b2/A0', 'body/b2/A0'
+
+
 def main():
     root, seeds = sys.argv[1], [int(s) for s in sys.argv[2].split(',')]
     show = '--rows' in sys.argv
+    # 3.9q phase 2: `--run p2/sl/R` reads that run (its body rows under p2/body/sl/R); default phase 1's b2/A0.
+    global RUN, BODY
+    if '--run' in sys.argv:
+        RUN = sys.argv[sys.argv.index('--run') + 1]
+        head, tail = RUN.split('/', 1) if RUN.startswith('p2/') else ('', RUN)
+        BODY = f'{head}/body/{tail}' if head else f'body/{tail}'
     turns = []
     for seed in seeds:
-        S, O, fell = ride_rows(os.path.join(root, 'b2', 'A0', f'big_s{seed}.jsonl'))
-        d = os.path.join(root, 'body', 'b2', 'A0')
+        S, O, fell = ride_rows(os.path.join(root, *RUN.split('/'), f'big_s{seed}.jsonl'))
+        d = os.path.join(root, *BODY.split('/'))
         for name in sorted(os.listdir(d)):
             if not name.startswith(f'big_s{seed}_w'):
                 continue
@@ -222,7 +231,7 @@ def ph_of(r):
 
 
 def report(turns, seeds, show):
-    print(f'### A0, `hisway:sline`, seeds {",".join(map(str, seeds))}: {len(turns)} turns; angles + toward the turn, deg; rates deg/s; times s')
+    print(f'### {RUN}, `hisway:sline`, seeds {",".join(map(str, seeds))}: {len(turns)} turns; angles + toward the turn, deg; rates deg/s; times s')
     for ph, label in ((1, 'up'), (2, 'down')):
         for end in ('fall', 'held'):
             ts = [t for t in turns if t['ph'] == ph and t['end'] == end]

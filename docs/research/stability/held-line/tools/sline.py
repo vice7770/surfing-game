@@ -1,6 +1,6 @@
 """3.9q: 1a's reader (REGISTRATION.md §2.4), on sline-probe.ts' organic rows.
 
-usage: python3 -I sline.py <runs dir> [<base arm> <arm>]     files <runs dir>/<arm>/big_s<seed>.jsonl; arms default sl/A0 sl/A1
+usage: python3 -I sline.py <runs dir> [<base arm> <arm>] [--seeds 1,2,3] [--rides]     files <runs dir>/<arm>/big_s<seed>.jsonl; arms default sl/A0 sl/A1
 Per ride (arm, seed, wave, script): the speed at tS 1-8 over the ground (`vG`) and through the water (`vW`); the time
 above 0.3 of the face; each turn (from the `s` rows' phases: 1 up, 2 down) with its length, heading change toward the
 turn (the `o` rows' heading, unwrapped), psi at its start and end, the speed kept; the turn pair; how the ride ends.
@@ -205,7 +205,14 @@ def v2(rides_by, base, arm, script):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    # 3.9q phase 2: `--seeds 1,2,3` reads only those seeds (default: every seed file present, as phase 1).
+    argv = sys.argv[1:]
+    only = None
+    if '--seeds' in argv:
+        i = argv.index('--seeds')
+        only = {int(x) for x in argv[i + 1].split(',')}
+        argv = argv[:i] + argv[i + 2:]
+    args = [a for a in argv if not a.startswith('--')]
     root = args[0]
     base, arm = (args[1], args[2]) if len(args) >= 3 else ('sl/A0', 'sl/A1')
     rides_by = {}
@@ -216,6 +223,8 @@ def main():
             if not (name.startswith('big_s') and name.endswith('.jsonl')):
                 continue
             sd = int(name[5:-6])
+            if only is not None and sd not in only:
+                continue
             seeds.add(sd)
             for (w, s), ride in load(os.path.join(d, name)).items():
                 if s in SCRIPTS:

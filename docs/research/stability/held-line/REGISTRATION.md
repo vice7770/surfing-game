@@ -805,3 +805,22 @@ Each arm narrows an existing command or ask. None adds a motor or a force, and n
   - In the S-line the down turn after the first up turn is a reversal, so A1 acts there.
 - That combination's predictions are registered before its rows (an amendment of their own). The report says whether the
   pair keeps the arm's gain and A1's.
+
+## Amendment H (14:05 UTC): predictions for the held-out seeds 6–7, registered before any row on them exists
+
+Seeds 6 and 7 have no row in this round, in any arm or in A0. The S-lines run there as G.3's 1a: A0, R, S and C in one process a seed, Big `vb`, 12 periods, `BODY=on` (`jobs-p2b.txt`).
+
+**What these predictions rest on:** 1a's seeds 1–5, read with `tools/p2up.py`. In first up turns that fall (of 42), A0 has 20, `rail` 22, `speed` 17 and `ceiling` 18. On seeds 4–5 alone every arm has A0's 5 of 13. The lean's rate at 0.1–0.5 s, p50, at ≥ 11 m/s: 54, 50, 16 and 38 °/s. The lag at a lean of 30–45° in the falls: 10.8, 10.7, 10.4 and 10.5°. V2 was met by no arm on seeds 1–3.
+
+Each arm is predicted against A0 on the same rides. "Δfalls" is the arm's falls minus A0's.
+
+| | first up turns that fall | the lag at a lean of 30–45°, falls / holds (p50) | the lean's rate 0.1–0.5 s at ≥ 11 m/s (p50) | V2 (paired medians, ground speed at tS 5 and 8, time above 0.3) |
+| --- | --- | --- | --- | --- |
+| A0 | 35–60 % of the first up turns (about 14–20 turns on two seeds); almost every turn pressed at ≥ 10.7 m/s falls | 10–12 / 6.5–8° | 40–60 °/s, if three or more turns start there | (the base) |
+| `rail` | Δfalls 0 to +2 | within ±0.5° of A0's | within ±6 °/s of A0's | not met (each median 0) |
+| `speed` | Δfalls 0 to −2 | falls 0 to 1° below A0's | 20 °/s or less | not met |
+| `ceiling` | Δfalls 0 to −2 | within ±1° of A0's | 0.6–0.8 × A0's | not met |
+
+On the trunk (`BODY=on`, `hisway:sline`'s falling first up turns, if three or more):
+- `speed`: the body lean's peak 3–10° below A0's and the board roll's peak 3–8° above A0's;
+- `rail` and `ceiling`: both within ±3° of A0's.
