@@ -482,3 +482,70 @@ and whether the board's pull at a deep rail at 9.5–12 m/s is right is a water 
 `ceiling` and `pace` trade turn for stability above 9 m/s; each reports both (falls and the heading change), per his
 main objective. No arm changes a ride whose speed through the water stays under 9 m/s while the stick is held
 (`ceiling`, `pace`): the stability report's rides that do so are predicted equal row for row.
+
+## Amendment E (12:05 UTC, the coordinator's 12:03 note; before any E1 reading and any D7 row)
+
+The arms of amendment D are held until E1 is read (the coordinator). No new runs for E1: it reads 1a's rows.
+
+**Read before this amendment, said so**: on the 8 balance falls within 1.7 s of the first up turn (A0 `hisway:sline`),
+the lean (`bank`), the board's roll (`roll`, not `rail`), the ask, the twist, the 3-frame yaw rate, g·tan(lean)/v_W, v_W,
+`aSat` and the reserve at 0.6–0 s before the last standing step; and the medians of the own yaw against the lean's demand
+in 0.25 s windows over every first up turn. Not read: the rail, the lag, the slip, the lateral forces, the fins' attack,
+the roll ledger, the ringing.
+
+### E1, the first up turns taken apart (reader `tools/upturn.py`)
+
+- **The rides**: every first up turn (the first step with phase 1) of `hisway:sline` and `hisway:sline1`, A0 and A1,
+  seeds 1–3 (`runs/sl`). A ride **falls in it** if its fall (`fellAfterStand`) comes before the turn's end + 0.5 s; the
+  others (held) are the contrast.
+- **Samples**: every 0.05 s (3 frames) from the turn's first step to its last standing step or the turn's end
+  (the first step with another phase). The rider's sign throughout: + toward the turn (the stick's side at the first
+  step).
+- **Per sample**:
+  - the lean (`o.bank`), the rail (`o.rail`, the board's roll against the water's up), **the lag** = lean − rail;
+  - the lean's own rate (`o.bankRate`) against the controller's pace, `LEAN_IN_RATE` 1.4 rad/s = 80.2°/s; the ask's own
+    rate beside it;
+  - the yaw rate: the board's heading change over the trailing 0.1 s; **the demand** g·tan(lean)/v_W (v_W the `f` row's
+    speed through the water); **G**: the board's horizontal acceleration over the ground (the `b` row's `vb`, trailing
+    0.1 s) perpendicular to its horizontal velocity, toward the turn's centre, / g, beside tan(lean) (the demand in g);
+  - each water force on the board toward the turn's centre (`b` row: `Ffin`, `Frl`, `Fp`, `Fb`, `Fam`, `Frad`, `Ffr`,
+    `Ffro`, `Fsuc`, `Fbed`; world N) on that same horizontal unit;
+  - **the slip**: β_W = the heading against the course through the water, the board's velocity less the water's (`vb`
+    − `w`), + when the board slides to the turn's outside;
+  - **the fins' attack (an estimate, said so)**: the rows carry no fin read (the held-line tap's `fa` is not in this
+    probe), so the centre fin's attack is estimated as the slip β_W plus the yaw rate × the centre fin's lever behind the
+    board's centre of mass (0.80 m: 0.889 − 0.09 m from the tail, less `scz` 0.056 m... taken as 0.80 m) / v_W, the side
+    fins ±3° toe; against `FIN_STALL` 18°;
+  - **the roll ledger** (`w` row, about the board's long axis, signed + rolling the board deeper onto the turn's rail):
+    the water's righting (the sum of `qB`, `qP`, `qAm`, `qRad`, `qFr`, `qRail`, `qFin`, `qFro`, `qSuc`, `qBed`), the
+    rider's (`qRid`: the ankle and the legs), the gyro (`qGy`), the total; the ankle's torque (`w.aT`) and whether its
+    command sits at its bound (`o.aSat`); the feet's grip (`w.grip`);
+  - **the ringing**: the period of the board's world yaw rate (`w.om`, every frame) between successive maxima, over each
+    turn.
+- **What gives first** (the rule), the first of these to fire, in time from the turn's first step:
+  - **R-lean**: the lean's rate toward the turn exceeds 80.2°/s (the body leaning in faster than the controller's
+    pace);
+  - **a short pull**: over the trailing 0.2 s, the mean yaw rate is under 0.8 × the mean demand. It is **W** if the lag
+    at that sample is 8° or less (the rail kept with the lean and the pull still fell short), **R-rail** if it is more;
+    for R-rail the reader names by what, at that sample: the ankle at its bound (`aSat` 1), the rider's roll moment
+    against the water's righting (which is larger), the grip.
+  - None fires: "none". Counted per arm, script and outcome (falls in it / held).
+- **If W names the falls (most of them, A0 `hisway:sline`)**, I stop and tell the coordinator before any arm.
+
+### D7, the held line's start lean (probe-only; runs only because the coordinator's 45-minute test allows it)
+
+- **What**: `held-probe.ts --start-lean plumb|half`, the held-line bots only (the S-lines are placed as today):
+  - `plumb`: the bots are placed with the game's own `posture: 'plumb'` (`RiderPlacement`, step 3.1's placed start): the
+    leg line measured along gravity, so the body starts plumb across and in pitch;
+  - `half`: the same path, with the leg line measured along the unit halfway between gravity's up and the deck's normal
+    (a wrapper on the rider's `standingBody.measure` and `bankOf` for the mount only, substituting that unit where the
+    plumb path passes gravity's up): half the face's angle.
+- **Its control**: the S-lines equal A0's at zero tolerance on each seed (`control.py sea`), as D6's.
+- **Predictions, if the start lean drives the first second**: `plumb` halves the board's own yaw over 0–0.5 s (A0: −11.9
+  to −13.2°) in at least three of the four cells; ψ_H at 1.0 s (the bots standing, fixed time; A0 22.2 / 31.1 / 28.3 /
+  35.4°) 8° or more higher; the twist sent at 0.5 s smaller than 40 N·m against the turn (A0: 58–74); `half` between A0
+  and `plumb` on the own yaw. Against it (step 3.1's note, "a start across a face had its bank run uphill"): more early
+  balance falls to the inside on `plumb`.
+- **Naming**: the start lean is named [M] if `plumb` halves the own yaw over 0–0.5 s in at least three of the four cells
+  and `half` lies between A0 and `plumb` in at least three.
+- **Runs**: seeds 1–3, today's water, the tap, `jobs6.txt`, as slots free under the cap.
