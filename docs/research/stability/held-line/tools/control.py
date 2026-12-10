@@ -8,7 +8,9 @@
                                 their samples, sticks and taps, the S-lines, the onsets, holds and lines, the sea's
                                 steps, stability and floor); the address's own keys (`riderOptions`, `extra`, `config`,
                                 `built`) and the probe's `stanceMove` aside, as the two reach the same stance two ways.
-usage: python3 -I control.py bots|hw|rows <new> <old>
+  sea <new.json> <old.json>     D6's control (amendment C.2): everything but the held-line bots equal at zero tolerance
+                                (the S-lines, the onsets, holds and lines, the sea's steps, stability and floor).
+usage: python3 -I control.py bots|hw|rows|sea <new> <old>
 """
 import json
 import sys
@@ -90,6 +92,21 @@ def same_rows(new_path, old_path):
     return ok
 
 
+SEA = ['slines', 'onsets', 'holds', 'lines', 'frameLines', 'readoutPeel', 'steps', 'stability', 'floor', 'from', 'to', 'seed', 'rule', 'size']
+
+
+def same_sea(new_path, old_path):
+    new = json.load(open(new_path))
+    old = json.load(open(old_path))
+    ok = True
+    for k in SEA:
+        d = first_diff(new.get(k), old.get(k), k)
+        if d:
+            print('  DIFF', d); ok = False
+    print(f'{"EQUAL" if ok else "NOT EQUAL"}: {len(SEA)} keys ({", ".join(SEA)}); slines {len(old.get("slines", []))}; the bots aside')
+    return ok
+
+
 def rows(path):
     return [json.loads(l) for l in open(path) if l.strip()]
 
@@ -141,5 +158,6 @@ def hw(new_path, old_path):
 
 if __name__ == '__main__':
     mode, new_path, old_path = sys.argv[1:4]
-    good = bots(new_path, old_path) if mode == 'bots' else same_rows(new_path, old_path) if mode == 'rows' else hw(new_path, old_path)
+    good = (bots(new_path, old_path) if mode == 'bots' else same_rows(new_path, old_path) if mode == 'rows'
+            else same_sea(new_path, old_path) if mode == 'sea' else hw(new_path, old_path))
     sys.exit(0 if good else 1)

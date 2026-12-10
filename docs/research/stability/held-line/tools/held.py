@@ -123,6 +123,21 @@ def terms(row, meta):
     out.update({'yHull': ys('B', 'P', 'fr', 'am', 'rad'), 'yRl': ys('rl'), 'yFin': ys('fin'), 'yRid': ys('rid'), 'yGy': ys('gy'),
                 'yOth': ys('fro', 'suc', 'bed'), 'yTot': ys('tot')})
     out['yWater'] = out['yHull'] + out['yRl'] + out['yFin'] + out['yOth']
+    # Amendment C.1: each moment about the face's normal n (+ raises psi), from the three ledgers (Y about the world's up,
+    # R about the board's long axis, P about its lateral axis forward x up = board -x): M = -P xb + b yb + R zb.
+    xb, yb, zb = qrot(row['q'], (1, 0, 0)), qrot(row['q'], (0, 1, 0)), qrot(row['q'], (0, 0, 1))
+    R, Pt = row.get('R') or {}, row.get('Pt') or {}
+
+    def about_n(*ks):
+        tot = 0.0
+        for k in ks:
+            yv, rv, pv = Y.get(k) or 0.0, R.get(k) or 0.0, Pt.get(k) or 0.0
+            b = (yv + pv * xb[1] - rv * zb[1]) / yb[1]
+            m = tuple(-pv * xb[i] + b * yb[i] + rv * zb[i] for i in range(3))
+            tot += dot(m, n)
+        return d * tot
+    out.update({'nHull': about_n('B', 'P', 'fr', 'am', 'rad'), 'nRl': about_n('rl'), 'nFin': about_n('fin'), 'nOth': about_n('fro', 'suc', 'bed'),
+                'nRid': about_n('rid'), 'nGy': about_n('gy'), 'nTot': about_n('tot')})
     v, w = row['v'], row['w']
     out['vW'] = math.hypot(v[0] - w[0], v[2] - w[2])
     out['vG'] = math.hypot(v[0], v[2])
@@ -132,6 +147,11 @@ def terms(row, meta):
         out.update({'ask': ask, 'bank': row['bank'], 'reach': (row['bank'] or 0.0) * sgn, 'rail': row['rail'], 'roll': row['roll'],
                     'cap': row['cap'], 'res': row['res'], 'lim': row['lim'], 'mg': row['mg'], 'aSat': row['aSat'], 'Ch': row['Ch'],
                     'trm': row['trm'], 'tw': row['tw'], 'limT': row['limT'], 'fs': row['fs']})
+        # The balance's twist through the motor lag (the rider's sign; - turns these bots' boards downhill, amendment C.1)
+        # and whether it is at 95 % of its bound or more.
+        out['twA'] = row.get('twAct')
+        out['twB'] = None if row.get('twAct') is None or not row.get('limT') else (1.0 if abs(row['twAct']) >= 0.95 * row['limT'] else 0.0)
+        out['pdB'] = (row.get('pd') or [None, None])[1]
         if row.get('fa'):
             out['faL'], out['faR'], out['faC'] = row['fa']
     return out
@@ -218,7 +238,10 @@ KEYS = [('pH', 'ψ_H', 1), ('pW', 'ψ_W', 1), ('bW', 'slip W', 1), ('bG', 'slip 
         ('rl', 'F rails', 0), ('fin', 'F fins', 0), ('oth', 'F other', 0), ('Fl', 'F legs on deck', 0), ('Frw', 'F water on rider', 0),
         ('faL', 'fin attack L', 1), ('faR', 'fin attack R', 1), ('faC', 'fin attack C', 1),
         ('yHull', 'M hull', 0), ('yRl', 'M rails', 0), ('yFin', 'M fins', 0), ('yOth', 'M other', 0), ('yWater', 'M water', 0),
-        ('yRid', 'M rider', 0), ('yGy', 'M gyro', 1), ('yTot', 'M total', 1)]
+        ('yRid', 'M rider', 0), ('yGy', 'M gyro', 1), ('yTot', 'M total', 1),
+        ('nHull', 'M⊥ hull (about the face normal)', 1), ('nRl', 'M⊥ rails', 1), ('nFin', 'M⊥ fins', 1), ('nOth', 'M⊥ other', 1), ('nRid', 'M⊥ rider', 1),
+        ('nGy', 'M⊥ gyro', 1), ('nTot', 'M⊥ total', 1), ('twA', 'twist sent (N·m, − against the turn)', 0), ('twB', 'twist at its bound (share)', 2),
+        ('pdB', "lean, the balance's own estimate", 1)]
 
 
 def cell_report(name, lines):
@@ -276,6 +299,37 @@ def cell_report(name, lines):
         if b:
             gaps.append(b[0] - r['Ch'])
     print(f"- the step forward to the band's rear edge (40° row, else 30°), where a band exists: {med(gaps, 3)} m on {len(gaps)} of {len(behind)}")
+    # D6's reading (amendment C.2): the board's own yaw over 0-0.5 s and the rider's moment about n over 0.25-0.5 s.
+    own5, rid5 = [], []
+    for l in lines:
+        s, rows = l['bot']['samples'], l['rows']
+        i5 = next((j for j, x in enumerate(s) if x['t'] >= 0.5 - 1e-6), None)
+        if i5 is None or not s[i5]['riding'] or abs(s[i5]['t'] - 0.5) > 0.02:
+            continue
+        own5.append(wrapd(rows[i5]['hdg'] - rows[0]['hdg']) * l['meta']['dir'])
+        win = [r['nRid'] for r, x in zip(rows, s) if 0.25 - 1e-6 <= x['t'] <= 0.5 + 1e-6]
+        if win:
+            rid5.append(sum(win) / len(win))
+    print(f"- the board's own yaw 0 → 0.5 s (+ toward the turn): {med(own5)}° on {len(own5)} bots standing at 0.5 s; the rider's moment about the face normal over 0.25–0.5 s (bot means): {med(rid5)} N·m")
+
+
+def place_table(name, lines):
+    """The coordinator's 11:00 ask: his place by the speed through the water's whole m/s, beside 3.8y's band (B) at 30 and
+    40 deg, over every standing step from 0.5 s."""
+    by = {}
+    for l in lines:
+        for r, x in zip(l['rows'], l['bot']['samples']):
+            if x['riding'] and x['t'] >= 0.5 and r.get('Ch') is not None:
+                by.setdefault(max(4, min(12, round(r['vW']))), []).append(r['Ch'])
+    print(f'\n#### {name}: his place `Ch` (m from the board\'s middle, + forward) by the speed through the water, every standing step from 0.5 s\n')
+    print("| m/s through the water (±0.5) | steps | Ch p10 / p50 / p90 | 3.8y's band, 30° rail | 40° rail | p50 against it (30° / 40°) |")
+    print('| --- | --- | --- | --- | --- | --- |')
+    for v in sorted(by):
+        xs = by[v]
+        b30, b40 = BAND[v][30], BAND[v][40]
+        bs = lambda b: 'none' if b is None else (f'{b[0]:+.2f}' if b[0] == b[1] else f'{b[0]:+.2f} to {b[1]:+.2f}')
+        _, at = band_place(q(xs, 0.5), v)
+        print(f"| {v} | {len(xs)} | {q(xs, 0.1):+.3f} / {q(xs, 0.5):+.3f} / {q(xs, 0.9):+.3f} | {bs(b30)} | {bs(b40)} | {at[30]} / {at[40]} |")
 
 
 def run(root, arm, waters):
@@ -292,6 +346,7 @@ def run(root, arm, waters):
         for psi, comp in ((50, 0), (60, 0), (50, 1), (60, 1)):
             cell = [l for l in lines if l['bot']['psi'] == psi and l['bot']['compress'] == comp]
             cell_report(f"ψ {psi}, {'Compress' if comp else 'tall'}", cell)
+        place_table(f'{arm}, {water}, all four cells', lines)
 
 
 def check():
