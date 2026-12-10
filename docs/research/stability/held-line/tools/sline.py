@@ -227,13 +227,13 @@ def main():
             v2(rides_by, base, arm, script)
     if '--rides' in sys.argv:
         print('\n#### Every ride\n')
-        print('| arm | seed | wave | script | dir | first up (tS, ψ) | turns (side, length, Δheading, kept vG) | vG 1..8 | above 0.3 (of 8 s) | end |')
-        print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+        print('| arm | seed | wave | script | dir | first up (tS, ψ) | turns (side, length s, Δheading toward it °, kept vG; * cut by the fall) | vG 1..8 s | vW 1..8 s | above 0.3 (of 8 s) | end |')
+        print('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
         for (a, sd, w, s), x in sorted(rides_by.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2], kv[0][3])):
             if not x or s == 'hisway':
                 continue
             turns = '; '.join(f"{'U' if t['ph'] == 1 else 'D'} {t['len']:.2f} {fm(t['dh'], 0)} {fm(t['kG'])}{'*' if t['cut'] else ''}" for t in x['turns']) or '-'
-            print(f"| {a} | {sd} | {w} | {s} | {x['dir']} | {fm(x['firstUp'])}, {fm(x['psiUp'], 0)} | {turns} | {' '.join(fm(x['v'][k], 1) for k in range(1, 9))} | {fm(x['above8'], 2)} | {x['end']} |")
+            print(f"| {a} | {sd} | {w} | {s} | {x['dir']} | {fm(x['firstUp'])}, {fm(x['psiUp'], 0)} | {turns} | {' '.join(fm(x['v'][k], 1) for k in range(1, 9))} | {' '.join(fm(x['w'][k], 1) for k in range(1, 9))} | {fm(x['above8'], 2)} | {x['end']} |")
 
 
 main()
