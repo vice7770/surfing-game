@@ -25,6 +25,12 @@
    4 times slower with the 11 and 13 m/s rows. The first turn falls far less (3 of 42 against 20), but comes round less
    (6.6° less by 1.2 s; 9° where both stand). By 8 s just as many rides fall on both benches, about a second later,
    and on your way's rides they turn 9° less by 2.5 s. Neither version passes, so no switch is built.
+7. Read from the rides already recorded, on the Canyon's face at 9–12 m/s the board rights itself about 15 % less than
+   the balance's picture riding near flat. On its rail it rights itself far more than the flat-water measurement says,
+   nearer today's picture. It grips sideways about half as hard as either says. The rides the measured rows got
+   through the first turn all fall anyway, about 3 s later on the S-line and 4.6 s later on your way. Nearly all of them
+   fall once the board has slowed under 6 m/s, as today's rides that get through do. Next proposed: the face's
+   numbers in the balance's picture, tests only.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -36,7 +42,8 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   J (14:33, `speed` on his way and the turn back);
 - phase 3: K (15:49, the rail-cap grid), K.4 (15:55) and L (16:25, b1 cut).
 - phase 4: M (16:38, the rail plant at 9, 11 and 13 m/s);
-- phase 5: N (17:09, the measured rows pushed probe-only).
+- phase 5: N (17:09, the measured rows pushed probe-only);
+- phase 6: none (read only, on rows already on disk; no game row).
 
 Every number below gives its input, sample, time and frame.
 
@@ -1643,6 +1650,255 @@ Proposed, cheapest first:
    - It is the same trade made smaller, so I do not recommend it first.
 4. **Phase 4's fallback**, the 50° asked at every speed, stays on the list.
 
+Candidate 1 was run as phase 6 (below), with a second reading the coordinator added.
+
+## Phase 6: the board on the face, and where the saved rides fall next (read only)
+
+The coordinator's order of 19:20 UTC, carried on after the frame-rate pause. No game process, no run, no `src` change:
+two readers on the rows already on disk, A0's from phase 2 and F11's and F13's from phase 5. Tools `tools/facefit.py`
+and `tools/nextfall.py`; their output is `out/p6-facefit.md` and `out/p6-nextfall.md`. Nothing was registered. The bins
+and the comparisons are the order's. Spec W and the 500 draws were added after a 40-draw trial of specs A and B had been
+read.
+
+### What the face fit adds over 3.6e and 3.6q
+
+- **3.6e** (`board-fit/README.md` §3.1) read the water's moments by twin differences of the ledger.
+  - Where: straight rides (rail about 0), Compress, speed bins with medians 6.0, 9.3 and 10.5 m/s.
+  - Against the model above 8.7 m/s: the roll righting at 63–82 %, the roll moment per slip at 40–60 %, the yaw moment
+    per slip at 53–54 %.
+  - It reached neither 11–13 m/s nor a rail, and it did not read the side force.
+- **3.6q** fitted the board's response, not its forces: open twins at δ × ¼ in 20-tick windows, at the schedule's 12° and
+  9.4–10 m/s. It returned multipliers on the picture's twelve terms, several on their bounds (the roll righting at its
+  0.25 floor); κ 8–41.
+- **This fit** reads the hull's own roll moment (the ledger) on the face, in the ride's closed loop.
+  - Where: 9–13 m/s, on rails of 0–12° and 12–20°.
+  - Against: today's picture and phase 4's flat-water rows. Neither earlier round had these speeds, the rail or the
+    flat rows, so this is not 3.6e repeated.
+  - Its weakness: within a turn the slip and the yaw rate move together (correlation 0.6–0.83), so the moment per slip
+    is not separated (below). There 3.6e's twins are the better instrument.
+
+### The method [M]
+
+- **Ticks**: every standing tick in the water, from tS 0.25 to 0.25 s before a fall. F11's and F13's count only from the
+  first tick that differs from A0's.
+  - 36 203 ticks in 145 rides (A0 13 538, F11 10 553, F13 12 112).
+  - Benches: 1a on Big seeds 1–5, hw on seeds 1–3, his address.
+- **Signs**: 3.6e's model signs, checked on the rows. d(roll)/dt against p: correlation +0.995, slope +1.001.
+  −d(heading)/dt against r: +0.979, slope +1.010. Each tick is folded so that the rail is positive.
+- **The moment**: the ledger's ten water terms, about the board's centre of mass, moved to the deck (0.031 m up,
+  `plantAt`'s deck height), where the pictures give K: K_deck = K_cm + 0.031 Fx. Fx, the water's side force on the
+  board's own axis, is fitted too.
+- **Three fits per bin**, each with a 500-draw bootstrap by ride (5–95 %) and its scaled condition number and VIFs:
+  - A: least squares on [1, φ, β, r, p];
+  - B: A plus φ̈, ṙ and β̇ (3.6e's set);
+  - W: B within each ride.
+- **The two pictures**, averaged over each bin's own ticks:
+  - today's: `PLANT_SPEEDS`, held above 12 m/s, plus `RAIL_PLANT`'s 9 m/s rail delta;
+  - the flat-water rows: phase 4's cells, linear in speed and rail between them.
+
+### The roll righting (K per roll, N·m/rad, about the deck) [M]
+
+| speed (m/s), rail | ticks / rides | κ A / B | today's | flat water | A | B | W | face / today's |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9–10, 0–12° | 10 633 / 145 | 5.4 / 8.9 | −274 | −263 | −226 [−250, −206] | −230 [−253, −209] | −236 [−256, −219] | 0.82–0.86 |
+| 10–11, 0–12° | 10 073 / 133 | 5.7 / 9.4 | −281 | −283 | −222 [−232, −211] | −238 [−250, −228] | −243 [−255, −232] | 0.79–0.86 |
+| 11–12, 0–12° | 5 458 / 74 | 5.9 / 7.6 | −333 | −309 | −291 [−306, −277] | −290 [−303, −279] | −281 [−295, −266] | 0.84–0.87 |
+| 12–13, 0–12° | 597 / 26 | 8.9 / 16.1 | −363 | −286 | −306 [−328, −275] | −319 [−339, −293] | −220 [−240, −196] | not read |
+| 9–10, 12–20° | 2 637 / 60 | 4.6 / 10.8 | −82 | −47 | −57 [−83, −35] | −57 [−84, −35] | −69 [−108, −51] | 0.70–0.84 |
+| 10–11, 12–20° | 4 115 / 80 | 4.0 / 7.6 | −120 | −47 | −88 [−107, −73] | −107 [−127, −88] | −112 [−126, −97] | 0.73–0.93 |
+| 11–12, 12–20° | 2 017 / 53 | 4.7 / 7.7 | −186 | −42 | −128 [−156, −109] | −146 [−167, −129] | −128 [−144, −115] | 0.69–0.78 |
+| 12–13, 12–20° | 673 / 23 | 7.9 / 16.6 | −225 | −20 | −130 [−161, −83] | −156 [−184, −117] | −3 [−57, +38] | not read |
+
+1. **Riding near flat** (rail under 12°) below 12 m/s, the face rights the board at 0.79–0.87 of today's picture and
+   0.78–0.94 of the flat rows, in all three fits. φ's VIF is at most 4.3 there.
+   - The two pictures agree with each other there, within 8 %.
+   - 3.6e's straight-ride ledger agrees in direction: 0.63 and 0.82 of the model at 9.3 and 10.5 m/s, in Compress.
+2. **On the rail** (12–20°) at 9–12 m/s, the face rights the board at 0.69–0.93 of today's picture, and at 1.2–3.5
+   times the flat rows.
+   - At 10–12 m/s the face is nearer today's picture in 91–100 % of the bootstrap draws, except fit A at 10–11 m/s
+     (67 %). At 9–10 m/s the two can't be told apart (the flat rows are nearer in 27–67 % of the draws).
+   - Placed on the line from today's picture to the flat rows, the face sits 0.1–0.45 of the way along at 10–12 m/s, and
+     0.4–0.7 at 9–10 m/s.
+   - So F13's rows take the rail's righting far below what the board does on the face [M]. That fits phase 5's
+     forward-run miss of −9 to −17° [I: the miss is read in F13's own turns].
+3. **At 12–13 m/s the bins are thin** (597 and 673 ticks; 26 and 23 rides), and W departs from A and B (κ 16; VIFs up
+   to 42). Not read.
+4. **Each arm's ticks alone** (fit A), A0 / F11 / F13:
+   - near flat they agree: −242 / −225 / −216 at 9–10 m/s, −210 / −215 / −216 at 10–11, and −280 / −274 / −278 at 11–12;
+   - on the rail they differ by 40–80: −20 / −64 / −70, −43 / −91 / −101 and −136 / −155 / −80;
+   - A0 has the fewest rail ticks (516, 1 012 and 427).
+5. **The pressure carries the righting**: −103 to −233 per roll in fit A. The fins push slightly the other way (+10 to
+   +15), and the rails' term about the centre of mass is near zero.
+
+### The side force and the roll moment per slip [M]
+
+The side force per slip under 12° of rail, N/rad on the board's own axis. It is compared only there, because the flat
+rows give the side force on the level frame.
+
+| speed (m/s) | today's | flat water | A | B | W | face / today's |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9–10 | 2 298 | 2 310 | 1 294 [1 028, 1 513] | 1 145 [928, 1 372] | 1 265 [973, 1 521] | 0.50–0.56 |
+| 10–11 | 2 692 | 2 629 | 1 337 [1 004, 1 649] | 1 485 [1 191, 1 725] | 1 634 [1 325, 1 877] | 0.50–0.61 |
+| 11–12 | 3 196 | 3 024 | 1 895 [1 671, 2 107] | 1 855 [1 616, 2 095] | 1 766 [1 538, 2 042] | 0.55–0.59 |
+
+- **The face grips sideways at about half of both pictures** (0.50–0.61) at 9–12 m/s, in all three fits. Every 95th
+  percentile is at most 0.70 of today's.
+- **The same half shows in 3.6e**, on the slip's moments: its roll moment per slip at 40–60 % and its yaw moment per slip
+  at 53–54 %. 3.6e did not read the side force, so its "40–60 %" is the roll moment per slip, not the grip. One slip
+  force at half strength, at an unchanged lever, would give all three [I].
+- **The roll moment per slip is not read.**
+  - Near flat its sign changes with the fit: +206 / +72 / +45 at 9–10 m/s, −119 / −249 / −366 at 11–12 m/s. Today's
+    picture says −673 to −734, and 3.6e's twins −517 ± 149 at 9.3 m/s.
+  - The cause is collinearity: the slip moves with the yaw rate (correlation 0.73–0.78; β's VIF 7–13).
+  - On the rail at 9–12 m/s the fits disagree on its value too: +29 to +202 in A, −137 to +193 in B, −51 to +54 in W.
+  - But every 95th percentile, in every fit, is below today's picture (+299 to +552) and the flat rows (+618 to +662).
+    The board on the face rolls with the slip less than either picture says [M, on the bound]. F13's +525 at 11 m/s
+    and 12° is not the face [I: that is one rail; the bins average 12–20°].
+
+**The order's question, answered.**
+- **Near flat**: neither picture is closer. They agree with each other, and both overstate the face's righting (by
+  about 15 %) and its grip (about double).
+- **On the rail at 10–12 m/s**: today's picture is closer for the righting. Its roll per slip is too large, and the flat
+  rows' larger still.
+- **On the rail at 9–10 m/s**: the two are not told apart.
+- **Collinearity** does not stop the righting fit (κ 4–9 in A, φ's VIF at most 4.3 below 12 m/s). It stops the moment
+  per slip.
+
+### Has the face's side grip been tried in the balance's picture? (the coordinator's addition 1)
+
+Where I searched:
+- `src`: `predictiveBalance.ts`, `measuredPicture.ts`, `refitPicture.ts`, and every other use of the slip's side force
+  (`slipSide`);
+- the READMEs of board-fit, measured-picture, physical-refit, robust-balance and deep-picture, and 3.6q's README on
+  `origin/claude/rail-picture`;
+- `docs/research/*-study.md`;
+- the consult log (`origin/claude/the-record` ea39e762).
+
+What each round did with the side force per slip:
+- **3.6e** read the slip's moments at about half (above). What it carried forward was its response fit, not those
+  readings: its chosen Compress multipliers on the side force per slip are ×1.00, ×11.2 and ×13.4 (×1–5 per kick),
+  the other way.
+- **3.6m** (`picture: 'measured'`) designed on that fit. Its gate stopped it (0 of 12), with inertias at 0 and 6 knots
+  that had no design.
+- **3.6n's R1** keeps every scale within ×4. It puts the side force per slip at ×2.1–3.0 in Compress, and its designs
+  failed the gate (0 of 12). 3.6t carries R1 in the deep stances behind `?deepPicture=on`, off by default and never
+  served.
+- **3.6q's Q** (fitted on the rail at 12°) is the only picture with the grip near half: ×0.67 [0.41, 1.25] and ×0.55
+  [0.25, 0.96] in Compress.
+  - But that grip came as one of twelve response multipliers, with the roll righting at its floor, and at 12° only.
+  - Designed on, Q failed: 0 of 12 for both arms. 3.6r's `rail` arm (Q at the 0.30 m knots) passed 0 of 4.
+  - Reviewing it (consult log, 2026-11-29), the coordinator found that Q's steady turn has the wrong slip sign. He asked
+    whether to fit the picture's side force per slip to the game's steady turn. I found no answer in the log, and no
+    round that did it.
+  - The work went to the aim's slip instead (3.6s `?slipAim`, 3.6u `?slipShare=third`, 3.6w `?slipEnd=release`), which
+    leaves the picture's grip as it is.
+- **This round's phase 5** put the flat rows' grip in: at 0° the same as today's, less on the rail.
+
+**So the face's measured side grip was never tried in the balance's picture.** That is about half at 9–12 m/s near flat,
+put in as a physical scale rather than as part of a response fit. The nearest, 3.6q's Q, failed its gate as a whole
+picture, and its grip was never tested on its own. It becomes a candidate below.
+
+### Where the saved rides fall next (`tools/nextfall.py`) [M]
+
+**Input**:
+- 1a: Big seeds 1–5, `sline` and `sline1`, 8 s;
+- hw: Big seeds 1–3, his way's five scripts, 8 s;
+- arms A0 and F13.
+
+**How each fall is read**:
+- the moment is the summary's `fellAfterStand`;
+- the speed is through the water, 0.25 s before the fall;
+- a stall means under 6 m/s then (the plant floor, `plantFloor=6`); the speed at the fall row is printed beside;
+- the lean rate is toward the fall's side, 0.25 s before;
+- the forward run's miss is `aheadrail.py`'s, its p50 over the 0.75–0.25 s before the fall;
+- the side is read against the turn in progress or, with the stick centred, the last one.
+
+| group | falls | what the ride was doing | in / out | speed, m/s | lean rate, °/s | miss, ° |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1a, F13 on the 17 rides it saved (A0 lost the first up turn, F13 held it) | 17 (none stands 8 s) | a stall 12 (9 in the third down turn); a later turn 5, at 7.5–8.8 m/s | 4 / 13 | 4.97 (4.15–7.53) | 55 | +8.8 (16 of 17 > 0) |
+| 1a, A0 on the same 17 | 17 | the first up turn 16, the first down turn 1 | 16 / 1 | 12.01 (11.44–12.33) | 58 | +1.6 |
+| 1a, A0's later falls (first up turn held) | 22 | a stall 16; the second up turn 3, released 2, the first down turn 1 | 10 / 12 | 4.42 (2.67–6.00) | 58 | +13.0 (22 of 22) |
+| hw, F13 on the 16 rides it kept past tS 2.5 that A0 lost before | 16 | a stall 16, the stick centred | 9 / 7 | 2.79 (2.63–3.06) | 95 | +15.8 (16 of 16) |
+| hw, A0 on the same 16 | 16 | the release 7, the reversal 7, the steer 2 | 9 / 7 | 12.34 (12.21–12.37) | 50 | +0.8 |
+| hw, A0's falls after tS 2.5 (rides it kept to tS 2.5) | 49 | a stall 42; the release 3, the reversal 3, straight 1 | 21 / 15 | 2.89 (2.56–3.85) | 83 | +15.8 (49 of 49) |
+
+- **When**: the saved rides fall 2.82 s later on 1a (p50; 0.68–4.30), at tS 5.05, and 4.64 s later on hw (4.17–5.03),
+  at tS 6.76.
+- **The samples are smaller than they look**: hw's 16 are 5 waves, each in 2–4 scripts that are the same until tS 2.0;
+  1a's 17 are 12 waves.
+- **Speed**: the saved rides keep more speed through 4 s than A0's rides that held their first turn (10.4 and 8.6 m/s at
+  tS 3 and 4, against 8.4 and 6.3), because they are the fast starts. They still run under 6 m/s by about 5 s.
+
+**The answer: a different mechanism, not the same one a turn later.**
+- **The first-up-turn falls**: at 12 m/s, into the turn (16 of 17 to the inside), with the forward run about right
+  (+1.6°). The lean comes in fast and the body goes over inside.
+- **The saved rides' falls**: at 5 m/s on 1a and 2.8 m/s on hw. 28 of the 33 come under 6 m/s, mostly to the outside of
+  the turn in progress on 1a (13 of 17), with the forward run under-reading the lean by 9–16°. None comes at 11 m/s or
+  more.
+- **That is the slow end** (3.8f, 3.8h), the way A0's own surviving rides end: 16 of 22 on 1a, 42 of 49 on hw.
+- **5 of 1a's 17 fall in a later turn**, at 7.5–8.8 m/s, with a miss of +4 to +16°. These are the nearest to "the same,
+  one turn later", but slower, and with a larger miss.
+
+**What it means for judging** [I]:
+- By 8 s nearly every ride on both benches reaches the slow end (A0: 72 of 78 fall on 1a).
+- A change that saves only the first turn moves the fall into the slow end. His ruling of 2 December ("physics decides";
+  the work keeps the board fast) treats that as a speed problem.
+- So the 8 s falls can't tell a good first-turn fix from a bad one unless the board also keeps more speed. The readable
+  parts are the falls at 6 m/s or more by 8 s and the time to 6 m/s, read beside the turn.
+
+### The next probe (the coordinator's addition 2; nothing run)
+
+Each is judged on falls and the turn over 8 s. The predictions are [I].
+
+1. **A face picture, tests only. My first choice.** Two arms, at 9–12 m/s and held above, carried as multipliers the
+   way 3.6m and 3.6t carry theirs (`multipliedPlantAt`):
+   - **P1, the face's righting**: the roll moment per roll ×0.85 near flat. On the rail, a third of the way from today's
+     9 m/s rail rows to phase 4's flat rows, where the face sits at 10–12 m/s. That rail part is close to phase 5's
+     candidate 3, the half dose, but P1 moves only the righting and lowers it near flat too.
+   - **P2, P1 plus the face's grip**: the slip's side force ×0.55 near flat, with the slip's yaw moment (3.6e's 53–54
+     %). The roll moment per slip is left alone, since it is unread.
+
+   Why first:
+   - it is the only candidate that moves the balance toward the board on the face rather than the flat water;
+   - the righting and the grip are the two numbers this phase reads robustly;
+   - the grip as a physical scale was never tried;
+   - P1 against P2 splits the two terms.
+
+   **Cost**: a probe build (about an hour; a `picture: 'face'` value). Then 16 jobs (two arms on 1a seeds 1–5 and hw
+   seeds 1–3), about 55 minutes at 4 at once. The phase 5 readers and `nextfall.py` read them.
+
+   **P1's predictions**:
+   - the forward run's miss at 10.5–13 m/s moves 1–5° below A0's (F13 moved it 9–17°);
+   - the lean at 11 m/s or more runs at 38–50 °/s (A0 54, F13 13);
+   - 12–18 of 42 first up turns fall (A0 20);
+   - the heading at 1.2 s is 1–3° less;
+   - the 8 s falls are within 2 of A0's on both benches (the slow end);
+   - the time to 6 m/s is within ±0.3 s.
+
+   **P2's predictions**:
+   - with less grip, the steady turn's slip asked grows by about half;
+   - in 3.6s and 3.6u a changed aim slip moved the turn more than the falls, so: the heading on hw at 2.5 s within ±4°
+     of P1's, sign not predicted, and the first up turn's falls within ±3 of P1's.
+
+   About 0.7 that neither passes L1 and L6 together: every arm so far has slid along the one line.
+2. **3.6e's twin differences at 11–13 m/s, on rails of 12–20°.** They would settle the roll moment per slip and check
+   the grip on the rail.
+   - **Cost**: a twin probe in 1a's first up turns (3.6q's open twins at δ × ¼), about 20 jobs (about 75 minutes at 4),
+     and a reader ported from 3.6e (1–2 hours).
+   - **Risk**: 3.6q could read only 28.8 % of its rail sets, and 3.6v found the loop on the rail unreadable with twins.
+     At 11–13 m/s the windows on the rail are shorter still.
+   - **Prediction**: the grip near flat at 0.45–0.65 of today's; the roll moment per slip on the rail below +300, with an
+     interval of ±150 or more, readable in about 1 bin in 3.
+   - It measures and changes no fall or turn. Second, and only if P2's grip term matters.
+3. **The term split of F13's rows** (phase 5's candidate 2). 16 jobs, about 55 minutes.
+   - It now asks about a picture the face does not support: on the rail the face rights the board at 1.2–3.5 times the
+     flat rows, and rolls with the slip less than they say.
+   - Not before P1 and P2.
+4. **The 50° asked at every speed.** It moves the ask, not the picture.
+   - Like `ceiling` (phase 2), I expect it on the same line: fewer first-turn falls, less turn, and falls put off into
+     the slow end.
+   - A switch build (about 30 minutes) and 16 jobs. Last.
+
 ## Not final
 
 - **D7 does not separate the start lean from the estimator's start.** The balance's estimator starts at 0 at placement
@@ -1727,10 +1983,25 @@ Proposed, cheapest first:
   speeds at the press were not binned.
 - **Phase 5: no seeds 6–7**, since N.6 runs them only on an arm that passes.
 - **Phase 5: the sooner falls' explanation** (the turn before the stall) is read from three traces (`out/p5-why.md`).
+- **Phase 6's fits are regressions on closed-loop rides**, not twins. The righting is robust to the spec. The moment per
+  slip is not read, and only its bound is reported.
+- **Phase 6 pools the stances and the arms.** Both benches ride his way (Compress); fit A on each arm alone is given
+  beside. The rail bins are mostly F11's and F13's ticks.
+- **Phase 6's flat rows on the rail** come from phase 4's 10°, 15° and 20° cells, linear between them; some of those
+  cells ring (phase 4). The face against the flat rows on the rail is a ratio of 1.2–3.5, well beyond that.
+- **Phase 6's side force** is compared under 12° of rail only, and its yaw moment was not fitted. P2's yaw moment per
+  slip comes from 3.6e, not from this phase.
+- **Phase 6, part 2: the stall line at 6 m/s is a choice** (the plant floor). The speed at the fall row is printed beside
+  every fall. hw's 16 saved rides are 5 waves, 1a's 17 are 12.
+- **Phase 6: spec W and the 500 draws came after a 40-draw trial of A and B** had been read (`<scratch>`, not kept).
+  - A's point numbers are the trial's to the digit.
+  - B's rate regressors were rebuilt in the rewrite, and its numbers moved: by up to 18 N·m/rad on the righting and up
+    to 160 on the moment per slip.
+  - No reading above changes with it.
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 come from phase 5 and are not yet applied; their line numbers are version 75's.
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6). Items 17–20 come from phase 6 and are not yet applied; their line numbers are version 76's (`origin/claude/ride-everything` 0ba5fae6).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -1797,3 +2068,28 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     turns; neither passes and no switch follows. Next (proposed): a read-only fit of the board's roll moment on the face
     from the ride rows already on disk, then a term split. The 50° asked at every speed stays on the list, and so does
     the firmer cap on the ankle's level (his call).
+17. **Line 546 (the balance's picture, step 6a)**, after "They are not shown to be a better picture of the board on the
+    face.": 3.9q's sixth phase read the board on the Canyon's face from the recorded rides (no new run; `claude/held-line`).
+    - Riding near flat (rail under 12°) at 9–12 m/s, the board rights itself at about 0.8–0.9 of the picture, and the
+      picture and the flat-water rows agree with each other there.
+    - It grips sideways at about half (0.50–0.61) of both.
+    - On its rail (12–20°) at 10–12 m/s it rights itself at 0.7–0.9 of the picture, two to three times what the
+      flat-water rows say, so there today's picture is the nearer.
+    - How much it rolls with the slip can't be read from the rides, since the slip and the yaw rate move together. On
+      the rail it is below both pictures.
+18. **Line 1210, "Next: two readings from the rides already recorded…"**: done (`claude/held-line`, phase 6).
+    - The face reading is item 17.
+    - Where the saved rides fall next: all 17 of the S-line rides the 11 and 13 m/s rows got through the first turn
+      up fall later anyway, 2.8 s later (p50), and so do all 16 of his way's, 4.6 s later.
+    - 28 of those 33 falls come once the board is under 6 m/s, the slow end, the way today's surviving rides end. None
+      comes at 11 m/s or more.
+    - So it is not the same fall a turn later.
+    - Next (proposed): the face's righting, then its grip, in the balance's picture, tests only (two arms).
+19. **Line 1048 (3.8f, the slow end)**, after "no picture of the slow board has been found yet (3.6a).": on the S-line
+    from his catch and on his way's rides (Big, 8 s), most falls after the first turn come under 6 m/s (today 16 of 22
+    and 42 of 49). The balance's forward run under-reads the lean there by 13–16° (p50). The rides the measured rows
+    saved from the first turn fall there too (3.9q's sixth phase).
+20. **Line 1360, "What 3.6m and 3.6n found"**: add that no picture tried carried the slip's grip at the half the game
+    measures. 3.6e read the slip's moments at about half (40–60 % and 53–54 %), but its fit, which 3.6m designed on,
+    and 3.6n's R1 put the slip's side force at ×1–13 and ×2–3. 3.6q's rail fit put it at ×0.55–0.67, at 12° only and
+    with the righting on its floor, and it failed its gate as a whole. The grip alone was never tested.
