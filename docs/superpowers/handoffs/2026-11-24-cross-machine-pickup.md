@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 16:34 UTC (surfer track): 3.9q phase 3 reviewed. Raising the balance's rail cap fails.**
+  - **The hand-back:** `claude/held-line` `646ee19d`, verified on the remote. It is a probe-only `balance.railCap` grid
+    at 12, 16 and 20°. Amendments K and L hold the runs; b1 was cut. No game code changed.
+  - **The result,** paired with the 12° control, which equals phase 2's A0. Of the first up turns on 1a seeds 1–5:
+    - 12°: 20 of 42 fall. 16°: 32 of 37. 20°: 31 of 37. No fall turns into a hold.
+    - The turns that stand come round 11–16° further by 1.2 s.
+    - On hw (8 s), the falls come about 1 s sooner.
+    - The forward run's miss grows. So phase 2's [I] that the cap causes the miss is refuted.
+    - My reader reproduces the 1a counts and hw's differences.
+  - **The lead:** `RAIL_SPEEDS` is 5/7/9 m/s and unchanged since 3.2f, and it is held at its 9 m/s rows above that range.
+    So at 11–12 m/s the balance's picture of the rail is the 9 m/s one.
+  - **Next (3.9q phase 4, probe-only):** `settled.probe.ts` with `SPEEDS=9,11,13`, rails 0–40°. The 9 m/s run is the
+    control. A switch follows only if the picture is off by more than 15%.
+  - **Living docs:** How the Surfer Moves version 74 (this commit; the page republished). The consult log is on
+    `claude/the-record`.
 - **Status, 2026-12-10, 15:43 UTC (surfer track): 3.9q phase 2 reviewed. No arm passes, and none is for his ride.**
   - **The hand-back:** `claude/held-line` `3f942097`, verified on the remote. The README's "Phase 2" section has the
     results, and REGISTRATION.md amendments G–J hold the runs. The switch is `?upTurn=rail|speed|ceiling`, off by default and
