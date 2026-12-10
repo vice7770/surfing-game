@@ -1,0 +1,6 @@
+== kin_s1.json EQUAL: 24 keys of 25 compared (wallSeconds aside); added ['sstart', 'tap', 'tapMeta', 'taps']; bots 60, slines 15
+== kin_s2.json EQUAL: 24 keys of 25 compared (wallSeconds aside); added ['sstart', 'tap', 'tapMeta', 'taps']; bots 48, slines 12
+== today_s1.json EQUAL: 24 keys of 25 compared (wallSeconds aside); added ['sstart', 'tap', 'tapMeta', 'taps']; bots 60, slines 15
+== today_s2.json EQUAL: 24 keys of 25 compared (wallSeconds aside); added ['sstart', 'tap', 'tapMeta', 'taps']; bots 48, slines 12
+== today_s3.json EQUAL: 24 keys of 25 compared (wallSeconds aside); added ['sstart', 'tap', 'tapMeta', 'taps']; bots 68, slines 17
+EQUAL: 24 keys of 25 compared (wallSeconds aside); added ['sstart', 'tap', 'tapMeta', 'taps']; bots 68, slines 17

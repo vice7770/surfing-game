@@ -1,0 +1,8 @@
+b2 A0 s1: EQUAL: 21012 rows (control and done aside) 
+b2 A0 s2: EQUAL: 31255 rows (control and done aside) 
+(the key check's first pass compared the `variant` key too and differed only there, 'b2/A0' against 'bd/A0', on row 0 of each of the 13 files; it names the run, so it is set aside, as the `control` row's name is in `same`: said so)
+EQUAL: seeds [1, 2], 13 files, 2413 rows: every key of bd equal in b2; keys added ['bF', 'bL', 'bR', 'pL', 'tL']; files only in b2 0
+b2 A0 s3: EQUAL: 27118 rows (control and done aside) 
+b2 A0 s4: EQUAL: 17771 rows (control and done aside) 
+EQUAL: seeds [1, 2, 3], 19 files, 3732 rows: every key of bd equal in b2; keys added ['bF', 'bL', 'bR', 'pL', 'tL']; files only in b2 0
+b2 A0 s5: EQUAL: 16562 rows (control and done aside) 

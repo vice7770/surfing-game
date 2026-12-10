@@ -1,0 +1,1 @@
+EQUAL: 23 keys compared (bots, floor, frameLines, from, gain, heldSteer, holds, lines, onsets, periods, readoutPeel, rider, rule, seed, size, slines, sstart, stability, steps, tap, tapMeta, taps, to); aside ['built', 'config', 'extra', 'riderOptions', 'search', 'stanceMove', 'wallSeconds']; bots 60, slines 15

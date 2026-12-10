@@ -1,0 +1,24 @@
+== A0 s1
+EQUAL: hisway 8572 rows {'built': 1, 'stand': 6, 'weights': 1, 'f': 1715, 'o': 1709, 'w': 1709, 'b': 1709, 'r': 1709, 'summary': 13} against 3.9j 8572
+  hisway:sline before tS 0.5: 900 of 900 rows equal the same wave's hisway rows
+  hisway:sline1 before tS 1.0: 1800 of 1800 rows equal the same wave's hisway rows
+== A0 s2
+EQUAL: hisway 12781 rows {'built': 1, 'stand': 7, 'weights': 1, 'f': 2556, 'o': 2550, 'w': 2550, 'b': 2550, 'r': 2550, 'summary': 16} against 3.9j 12781
+  hisway:sline before tS 0.5: 1050 of 1050 rows equal the same wave's hisway rows
+  hisway:sline1 before tS 1.0: 2051 of 2051 rows equal the same wave's hisway rows
+== A0 s3
+EQUAL: hisway 12770 rows {'built': 1, 'stand': 6, 'weights': 1, 'f': 2553, 'o': 2549, 'w': 2549, 'b': 2549, 'r': 2549, 'summary': 13} against 3.9j 12770
+  hisway:sline before tS 0.5: 900 of 900 rows equal the same wave's hisway rows
+  hisway:sline1 before tS 1.0: 1800 of 1800 rows equal the same wave's hisway rows
+== A1 s1
+EQUAL: hisway 8572 rows {'built': 1, 'stand': 6, 'weights': 1, 'f': 1715, 'o': 1709, 'w': 1709, 'b': 1709, 'r': 1709, 'summary': 13} against 3.9j 8572
+  hisway:sline before tS 0.5: 900 of 900 rows equal the same wave's hisway rows
+  hisway:sline1 before tS 1.0: 1800 of 1800 rows equal the same wave's hisway rows
+== A1 s2
+EQUAL: hisway 12781 rows {'built': 1, 'stand': 7, 'weights': 1, 'f': 2556, 'o': 2550, 'w': 2550, 'b': 2550, 'r': 2550, 'summary': 16} against 3.9j 12781
+  hisway:sline before tS 0.5: 1050 of 1050 rows equal the same wave's hisway rows
+  hisway:sline1 before tS 1.0: 2051 of 2051 rows equal the same wave's hisway rows
+== A1 s3
+EQUAL: hisway 12770 rows {'built': 1, 'stand': 6, 'weights': 1, 'f': 2553, 'o': 2549, 'w': 2549, 'b': 2549, 'r': 2549, 'summary': 13} against 3.9j 12770
+  hisway:sline before tS 0.5: 900 of 900 rows equal the same wave's hisway rows
+  hisway:sline1 before tS 1.0: 1800 of 1800 rows equal the same wave's hisway rows

@@ -1,0 +1,10 @@
+### A0
+ψ 50 tall: n 44; standing at 1.0 s 43, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 22.2, ψ_W 20.4; own yaw 0->1.0 s -27.8; balance falls before 1.2 s 11; lean reached at 0.5 / 1.0 s -16.4 / 0.4; bW at 1.0 s 1.0
+ψ 60 tall: n 44; standing at 1.0 s 42, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 31.1, ψ_W 28.7; own yaw 0->1.0 s -29.4; balance falls before 1.2 s 19; lean reached at 0.5 / 1.0 s -18.0 / -2.3; bW at 1.0 s 1.2
+ψ 50 Compress: n 44; standing at 1.0 s 42, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 28.3, ψ_W 27.5; own yaw 0->1.0 s -21.1; balance falls before 1.2 s 5; lean reached at 0.5 / 1.0 s -15.8 / -2.7; bW at 1.0 s 0.6
+ψ 60 Compress: n 44; standing at 1.0 s 42, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 35.4, ψ_W 35.4; own yaw 0->1.0 s -23.9; balance falls before 1.2 s 3; lean reached at 0.5 / 1.0 s -17.4 / -3.9; bW at 1.0 s 0.4
+### D6
+ψ 50 tall: n 44; standing at 1.0 s 33, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 13.5, ψ_W 11.9; own yaw 0->1.0 s -36.2; balance falls before 1.2 s 18; lean reached at 0.5 / 1.0 s -25.5 / -11.9; bW at 1.0 s 0.6
+ψ 60 tall: n 44; standing at 1.0 s 32, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 23.3, ψ_W 22.5; own yaw 0->1.0 s -37.3; balance falls before 1.2 s 13; lean reached at 0.5 / 1.0 s -27.4 / -13.7; bW at 1.0 s -0.5
+ψ 50 Compress: n 44; standing at 1.0 s 34, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 22.5, ψ_W 23.8; own yaw 0->1.0 s -27.0; balance falls before 1.2 s 9; lean reached at 0.5 / 1.0 s -22.7 / 0.5; bW at 1.0 s -1.1
+ψ 60 Compress: n 44; standing at 1.0 s 34, ψ_H within 10° of the ask there 0; ψ_H at 1.0 s 30.7, ψ_W 32.1; own yaw 0->1.0 s -29.1; balance falls before 1.2 s 10; lean reached at 0.5 / 1.0 s -24.6 / -1.9; bW at 1.0 s -1.8
