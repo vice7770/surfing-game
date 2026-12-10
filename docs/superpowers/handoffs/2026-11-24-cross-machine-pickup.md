@@ -5,6 +5,39 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 13:14 UTC (surfer track): 3.9q phase 1 reviewed and accepted; phase 2 dispatched (`?upTurn=rail|speed|ceiling`).**
+  - **The hand-back:** `claude/held-line` `898e7dad`, verified on the remote; its README is
+    `docs/research/stability/held-line/README.md`. Probes only, no `src` change. The builder stopped once on an API
+    network error (ENOTFOUND, some time after 12:36 UTC); its runs carried on, nothing was redone, and it resumed at 12:55.
+  - **The finding** ([M] for the contrasts, [I] for the story). Input: from his catch, his way (Compress), Big `vb`, A0,
+    both S-line scripts, seeds 1–5; 42 first turns up the face; leans from the world's vertical, + into the turn.
+    - My own reader on the raw rows (`<scratch>/39q-review/upfall2.py`): 20 of the 21 started at 10.72 m/s or more through
+      the water fall, against 1 of the 21 slower. The builder counts 19 of 21; one turn is counted differently.
+    - Falls against holds: the lean comes in at 48.8 against 17.0°/s (0.1–0.5 s), the rail trails it by 11.1 against 7.1°
+      at a lean of 30–45°, and the lean peaks at 58.8 against 41.7° (the ask is 50°).
+    - Out of sample: on seeds 4–5, under a rule registered before their rows, contrasts C1–C5 hold. All 5 falls are on seed 4.
+    - Not the water: the pull per degree of rail is the same in falls and holds, the fins run at about 4° of their 18°
+      stall (an estimate), and no bound is reached.
+  - **The held line:** 3.9j's "the bots hold only 26–38°" is the bench's start, not the turn's strength. The bots are placed
+    16–18° down the face and the balance counter-steers (D7, [M] on the bench; the estimator's start is confounded with
+    it). G4 is descriptive from now on.
+  - **A1** acts only on a reversal. It equals A0 on every first turn up and keeps no speed on the S-line.
+  - **1c:** the game's lean seen from behind, matched to the wave track's real-lean reader (onset rule `e4ccb188`). The
+    drawn trunk lies past flat into toes-side Compress turns, because the drawn fold is 78–79°. The real side has no
+    readable rate; clip 12 S8 is one turn.
+  - **Phase 2,** dispatched at 13:13 UTC to the same builder (Opus):
+    - `?upTurn=rail|speed|ceiling`, off by default and pinned off online;
+    - the off control, against my quick report on the same `src`;
+    - the quick report for each arm;
+    - 1a on seeds 1–5, and on held-out seeds 6–7 with predictions registered first;
+    - the bench lines S1–S4, G1, V1 and V2;
+    - the full report only for an arm that meets those lines;
+    - caps `<scratch>/39q/caps` "4 8", to drop to 0 for the wave track's 120 Hz window tonight.
+  - **His calls:**
+    - whether `rail` becomes a ride or a default. It overrides the balance's ankle command during a fast lean-in.
+    - `ceiling` trades turn for stability. It is the comparison only.
+  - **Living docs:** How the Surfer Moves version 72 (this commit; the claude.ai page republished), and the consult log
+    on `claude/the-record`.
 - **Status, 2026-12-10, about 12:58 UTC (wave track): no real lean speed can be had from our clips.**
   - **The ask:** his "Yes, measure it" came at 12:28 UTC; the 12:30 entry has 12:27, which was wrong.
   - **The read:** the reader opened all five candidate clips.
