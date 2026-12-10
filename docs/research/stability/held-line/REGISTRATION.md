@@ -958,3 +958,14 @@ The `built` row lists every address parameter asked with what the game built fro
 the address, not of the ride, so control 1 leaves it out with `search`'s copy. With it left out, the first 5 171 rows of
 C12's seed-4 S-line file equal phase 2's A0 (the run was still going). The only C16/C20 value read was the dose's
 mechanics: C20's schedule rail reaches 20° (764 ticks so far), so the field write takes.
+
+## Amendment L (16:25 UTC, the coordinator's note after the 1a interim): b1 cut, before any b1 row is read
+
+The primary line has failed for both caps on 1a (first up turns that fall: C12 20 of 42, C16 32 of 37, C20 31 of 37, with
+5 more rides at each falling in the drive before the turn; paired hold → fall 14 and 13, fall → hold 0; the coordinator's
+reader 21 / 32 / 31). A 5 s bench cannot change that verdict, so b1 (the secondary bench) is cut.
+- The queue is stopped. The two b1 processes already started (seeds 1 and 2, 16:20 and 16:22 UTC) are killed and their
+  partial files moved aside unread (`runs/p3/b1.cut-<HHMM>`); seed 3 never starts. No b1 row is read.
+- hw (primary) finishes as registered: seed 1 is done, seeds 2 and 3 run on to their `done` rows, then hw is read as K.3
+  says (P1, P2, P4, P7a, P7b and CLAUDE.md's rules).
+- S1, S2 and SG1 are not scored. P7b counts the S-lines and hw only.
