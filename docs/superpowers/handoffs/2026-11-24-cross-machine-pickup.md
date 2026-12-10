@@ -5,6 +5,41 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-10, 03:08 UTC: his ride build with the graphics is served on 5193.**
+  - **The build:** `claude/ride-look` `fcd66fff`, which is `770b174b` + the look line `e2d916a6` + G8 `0a6c99ac`. It's
+    served on 5193 from the wave track's worktree (`breakline-ride-look-5193`).
+  - **G8, reviewed and accepted by the wave track** (`claude/look-fixes`, `docs/research/look-fixes/README.md`):
+    - **His "foam disappears and appears"** is the sun's glint on the wave face, cut into bands by `?faceStreaks=on`.
+      The bisection: re-drawing without each switch, only `faceStreaks` changed the bright patch. Turning the foam red
+      left the patch white, so it isn't foam.
+    - **The cause:** the two flow-map phases are blended linearly, so mid-cycle the contrast dips to 0.71 and the
+      glint pulses between solid and striped every 1 s.
+    - **The fix:** renormalise the blend (`faceStreakPhaseKeep`). The 1 s swing fell from 1.5 to 0.5 points, at the
+      cost of a little more glint lost on average (6.0 to 8.3 %). The base ripples pulse the same way with every
+      switch off. They're untouched, because changing them would change today's game.
+    - **The Canyon's seabed:** a new eighth switch, `?bedFade=on|flat`, Canyon only and off online, like the seven
+      since the review fix `5a7f81cb`.
+      - `on`: the bed fades out 0.25–1.25 m deep, into navy water.
+      - `flat`: the turquoise stays and the caustic and ripple pattern fades.
+      - The "strange reflections" are the caustics' light network seen through the clear water. Which value to use
+        is his pick.
+  - **Frame rate, 02:24–02:39 UTC, in a quiet window the surfer track gave:** the Canyon at the 60 cap, Big swell,
+    High and Ultra, the seven with `bedFade` off, on and flat. Every case held 60 fps, at GPU p50 7.9–8.0 ms on High and
+    10.3 ms on Ultra, with the sea at 0.993–1.000. `bedFade` cost nothing measurable.
+  - **Checks on `fcd66fff`:**
+    - `tsc` is clean, and 50 test files pass (649 tests).
+    - The quick stability report gives "Regressions: 0". Every ride's 5,894 rows match `770b174b`'s field for field,
+      except the wall-clock fields.
+    - The surfer track checked its files at 02:47 UTC.
+    - One survey ride on 5193 at 03:05 UTC, with his address and every switch on (`bedFade=flat`, `seaGuard=on`),
+      under the surfer track's load: Ride · Canyon at 60 fps, GPU 7.06 / 7.45 ms, the sea at 0.99–1.00×, the guard at
+      step 0, and no failed step.
+  - **Still open:**
+    - his eye on the glint fix;
+    - his pick of `bedFade`;
+    - whether any of the eight switches becomes a default.
+  - **The surfer track** runs its full report on `fcd66fff` after 3.9p's benches, at about 07:00 UTC. That report
+    gates its next round, not his ride.
 - **Status, 2026-12-10, about 02:14 UTC (surfer track): 3.9o reviewed; 3.9p's build checked, and its benches running.**
   - **3.9o, the push alone** (`claude/front-pump` `770b174b`):
     - Full stability reports, switch off and on: 0 regressions each, 227 rides. With the switch on and never pressed,
