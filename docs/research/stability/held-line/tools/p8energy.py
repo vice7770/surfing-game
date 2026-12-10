@@ -1,6 +1,7 @@
 """3.9q phase 8 (b): the energy balance checked frame by frame on the placed-trim rows (read only).
 
 Usage: python3 -I p8energy.py <runs> 1,2,3,4,5,6,7,8 [seed:wave]
+(phase 9: RUN=p9 reads <runs>/p9 and every script there; the trace is of PLACED, default `hisway:place`)
 
 On each standing `b` row from tS 0.5 s (valid wave frame; none within 0.5 s of a fall; through-water speed 2 m/s or
 more), with rel = vb - w (the board's velocity through the water, 3D) and D the water's forces along rel over the total
@@ -18,10 +19,12 @@ import json, math, os, sys
 G = 9.81
 WATER = ('Fb', 'Fp', 'Fam', 'Frad', 'Ffr', 'Fbed', 'Ffin', 'Frl', 'Ffro', 'Fsuc', 'Frw')
 root, seeds = sys.argv[1], sys.argv[2].split(',')
+RUN = os.environ.get('RUN', 'p8')
+PLACED = os.environ.get('PLACED', 'hisway:place')
 rows = []
 for s in seeds:
     rides = {}
-    for line in open(os.path.join(root, 'p8', 'A0', f'big_s{s}.jsonl')):
+    for line in open(os.path.join(root, RUN, 'A0', f'big_s{s}.jsonl')):
         if not (line.startswith('{"kind":"b"') or line.startswith('{"kind":"summary"') or line.startswith('{"kind":"f"') or line.startswith('{"kind":"pt"')):
             continue
         r = json.loads(line)
@@ -93,15 +96,16 @@ def f(x, n=2):
     return '-' if x is None else f'{x:.{n}f}'
 
 
-print('# 3.9q phase 8 (b): the energy balance frame by frame (`tools/p8energy.py`)\n')
+SCR = ['hisway'] + sorted(set(r['script'] for r in rows) - {'hisway'})
+print(f"# 3.9q {'phase 9: the energy balance per arm' if RUN == 'p9' else 'phase 8 (b): the energy balance frame by frame'} (`tools/p8energy.py`{', RUN=p9' if RUN == 'p9' else ''})\n")
 print(f"Seeds {sys.argv[2]}, Big, A0, 8 s. Frames in breaking water, counted apart: hisway {sum(1 for r in rows if r['brk'] and r['script'] == 'hisway')} of "
-      f"{sum(1 for r in rows if r['script'] == 'hisway')}, hisway:place {sum(1 for r in rows if r['brk'] and r['script'] == 'hisway:place')} of {sum(1 for r in rows if r['script'] == 'hisway:place')}.\n")
+      f"{sum(1 for r in rows if r['script'] == 'hisway')}" + ''.join(f", {sc} {sum(1 for r in rows if r['brk'] and r['script'] == sc)} of {sum(1 for r in rows if r['script'] == sc)}" for sc in SCR[1:]) + ".\n")
 allb = rows
 rows = [r for r in rows if not r['brk']]
 print('Unbroken water only (p50 per cell, m/s^2 unless said):\n')
 print('| script | ahead of the crest, m | track, deg | frames, rides | speed through the water (3D) | measured, the change of the speed through the water | predicted: rise - climb - D | rise g w/v | climb g vb_y/v | D | measured - predicted | slip, deg | vb_y m/s |')
 print('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
-for scr in ('hisway', 'hisway:place'):
+for scr in SCR:
     for a0, a1 in ((2, 4), (4, 6), (6, 9), (9, 99)):
         for t0, t1 in ((0, 15), (15, 30), (30, 45), (45, 90)):
             rs = [r for r in rows if r['script'] == scr and a0 <= r['aoc'] < a1 and r['track'] is not None and t0 <= r['track'] < t1]
@@ -116,13 +120,14 @@ print(f"- unbroken face frames (share 0.2 or more): {len(allr)}; measured - pred
       f"correlation of measured and predicted {f(sum((r['meas'] - sum(x['meas'] for x in allr) / len(allr)) * (r['pred'] - sum(x['pred'] for x in allr) / len(allr)) for r in allr) / math.sqrt(sum((r['meas'] - sum(x['meas'] for x in allr) / len(allr)) ** 2 for r in allr) * sum((r['pred'] - sum(x['pred'] for x in allr) / len(allr)) ** 2 for r in allr)), 3)}")
 foot = [r for r in rows if r['aoc'] >= 9]
 print(f"- unbroken frames 9 m or more ahead of the crest: {len(foot)}; measured - predicted p50 {f(q([r['meas'] - r['pred'] for r in foot]))}")
-bk = [r for r in allb if r['brk'] and r['script'] == 'hisway:place']
-print(f"- hisway:place in breaking water: {len(bk)} frames, {len(set(r['ride'] for r in bk))} rides; D p50 {f(q([r['D'] for r in bk]))}; the water's flow along the wave's travel p50 {f(q([r['fd'] for r in bk]))} m/s; measured d|rel|/dt p50 {f(q([r['meas'] for r in bk]))}")
+for sc in SCR[1:]:
+  bk = [r for r in allb if r['brk'] and r['script'] == sc]
+  print(f"- {sc} in breaking water: {len(bk)} frames, {len(set(r['ride'] for r in bk))} rides; D p50 {f(q([r['D'] for r in bk]))}; the water's flow along the wave's travel p50 {f(q([r['fd'] for r in bk]))} m/s; measured d|rel|/dt p50 {f(q([r['meas'] for r in bk]))}")
 
 print()
 print('Means (they add), unbroken water: script, ahead of the crest, track: frames, speed, measured, predicted, rise, g vb_y / v, D, residual\n')
 print('```')
-for scr in ('hisway', 'hisway:place'):
+for scr in SCR:
     for a0, a1 in ((2, 4), (4, 6), (6, 9)):
         for t0, t1 in ((0, 15), (15, 30), (30, 45), (45, 90)):
             rs = [r for r in rows if r['script'] == scr and a0 <= r['aoc'] < a1 and r['track'] is not None and t0 <= r['track'] < t1]
@@ -136,7 +141,7 @@ if len(sys.argv) > 3:
     print()
     print('trace', s_, w_)
     print('```')
-    for r in sorted((r for r in allb if r['ride'] == (s_, 'hisway:place', int(w_))), key=lambda r: r['t']):
+    for r in sorted((r for r in allb if r['ride'] == (s_, PLACED, int(w_))), key=lambda r: r['t']):
         if round(r['t'] * 60) % 6 == 0:
             print(f"breaking {int(r['brk'])} flow along {r['fd']:.2f} t {r['t']:.2f} aoc {r['aoc']:.1f} ff {r['ff']:.2f} sp {r['sp']:.2f} meas {r['meas']:.2f} pred {r['pred']:.2f} rise {r['rise']:.2f} gvby/v {-r['climb']:.2f} D {r['D']:.2f} track {f(r['track'],0)} nose {f(r['nose'],0)} slip {f(r['slip'],1)} vby {r['vby']:.2f} w {r['w']:.2f}")
     print('```')

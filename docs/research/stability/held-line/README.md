@@ -53,7 +53,17 @@
     2.2 m/s on a 17–20° slope all ride long, and boards angled along the wave there gained speed. By the energy balance,
     a line held there keeps about 11 m/s, 40 km/h (9–10 m/s with the water's known upward-flow error fixed). So on Big
     waves the face can hold speed along it. What is missing is getting onto that band and holding it without a hard
-    turn. Next proposed: the same test with gentle steering, and with the board's heading held by the test.
+    turn. Next proposed: the same test with gentle steering, and with the board's heading held by the test. (Corrected
+    in phase 9: of the 30, 27 were balance falls and 3 lost the board. They fell as often with gentle steering and with
+    none, so the hard turns were not the cause: line 11.)
+11. Put on the angled line again, the test rider still could not stay on it, whether he steered gently (never more than
+    a third of full lock) or not at all while the test held the board's heading. 25 and 34 of 37 fell within 2 s,
+    against 4 of 40 on your way. So the hard turns were not what threw him off in phase 8. What goes with the falls is
+    how far the face tilts across the board: 10–13° on the line, under 1° pointing at the beach. Once the tilt passes
+    10°, about nine in ten fall within 2 s. Steering into the line, he leans past it and falls toward the wave, as in
+    line 1. Not steering, he falls toward the beach. Whether a line along the wave holds speed is still not shown by a
+    ride: only 2 and 1 of 37 were on the line at 2 s. The face's numbers still say it could. Next proposed: read why he
+    cannot stand on a board across the face, from the rides already recorded.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -71,6 +81,8 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   row);
 - phase 8: P (21:42, the placed trim, before its rows). Its (c) and the carve's read are read only, on rows already on
   disk.
+- phase 9: Q (22:34, the held line re-dosed, before its rows). Its read of the face's tilt across the board
+  (`tools/p9roll.py`) was added after seeds 1–4 were read, and is not registered.
 
 Every number below gives its input, sample, time and frame.
 
@@ -2546,6 +2558,8 @@ about 50° for a second.
 1. **Does an angled line on this face hold speed?**
    - **Not shown directly.** No placed ride stayed on the line in unbroken water: 30 of 40 fell within 2 s in the
      test's own full-lock correcting turns.
+     - Corrected in phase 9: 27 of the 30 were balance falls, and 3 lost the board (the coordinator's recount).
+     - The turns were not the cause. Gentle steering and none fell as often: phase 9, "Where the falls come from".
    - **The face says yes, on a band** [M rows, I the reading]. 2–6 m ahead of the crest the water rises 2.2 m/s on
      17–20° all ride long. The rise 8 m/s needs is 1.31 m/s. Angled boards there gain speed, and the energy balance
      there, which under-reads the face, gives about 11 m/s (9–10 with 3.9g's correction).
@@ -2606,6 +2620,190 @@ the time on the 2–6 m band) side by side. The predictions are [I].
      not before. Whether the 6 December hold still binds it is the coordinator's to confirm.
 4. **The board's carve, a board-side candidate for his call** (above): a load factor toward a real bottom turn's. It
    tightens the turn per degree of rail. Every rail and hull law tried so far left that unchanged.
+
+## Phase 9: the held line re-dosed, steered gently and held by the test (amendment Q)
+
+The coordinator's order (22:20 UTC, phase 8 accepted at 3caf3b1f) was to ask Q1 again with the dose fixed: does an angled
+line on this face hold speed? Answer yes or no with the dose met.
+- **The registration.** Amendment Q was committed before any row (2365a37d, 22:34 UTC).
+- **The setup.** Probe-only (`sline-probe.ts`, bundle `band-probe.mjs`), no `src` change. A0, Big `vb`, seeds 1–8, 8 s,
+  `PEEL=on`. `src` is unchanged since 3caf3b1f, so the stability report is not rerun.
+- **Three scripts on the same waves:**
+  - `hisway`, the control;
+  - `hisway:band`, the gentle held line: the stick at most 0.35, the aim changing at most 20°/s, the band 2–6 m ahead of
+    the crest, and no shift inside it;
+  - `hisway:hold`: the stick at 0, with the board's yaw held by the test's own hand (a rate servo on the board alone).
+- **The placement.** Both arms are placed as phase 8's `hisway:place`, in unbroken water only.
+
+Every reading carries Q.6's caveat: the start is not natural, and the hold's hand is not the rider's.
+
+### The control [M]
+
+- **Seeds 1–4.** Every `hisway` row, its `pl` rows included, and the `weights` row equal phase 8's byte for byte
+  (`tools/p9control.py`, `out/p9-control.txt`).
+- **The gate** opened at 22:49:14 UTC, after all four passed. Seeds 5–8 started at 22:49:22, and they equal phase 8's
+  too. Phase 8's early gate was not repeated.
+
+### Q1: not answered by this test [M]
+
+- **Neither arm met the dose.** At tS 2, on the line means the nose 25° or more along the wave and 2–6 m ahead of the
+  crest. `hisway:band` had 2 of its 37 placed rides there and `hisway:hold` 1 of 37. Half was needed.
+- **At tS 1 they were still there**: 22 and 19 of 37.
+- **Between tS 1 and 2 they fell or turned back down.** By tS 2 only 12 and 3 of 37 were standing, and the gentle arm's
+  standing noses had dropped to 15.6° (p50).
+- **So Q1 is not answered by this test**, as Q.4 registered.
+- **Placement in unbroken water worked**: 37 of 40 in each arm. The other 3 waves had breaking water or foam under the
+  board.
+- **The hold's hand failed its own check.**
+  - Over 2457 standing rows its error, |nose − aim|, was 11.7° at p90, where 5° was allowed.
+  - It was at its rate limit on 21 % of them.
+  - So its rides are not read for Q1, even before the dose.
+
+### Falls and turn speed, side by side (A0, Big, seeds 1–8, 8 s; `tools/p9read.py`, `out/p9-read.md`) [M]
+
+| | `hisway` (40) | `hisway:band` (37 placed) | `hisway:hold` (37 placed) |
+|---|---|---|---|
+| falls within 2 s (balance, lost board) | 4 (4, 0) | 25 (23, 2) | 34 (33, 1) |
+| balance falls by 8 s | 33 | 34 | 36 |
+| O1: balance falls at 6 m/s or more | 0 | 26 | 34 |
+| O2: stalls under 6 m/s | 33 | 8 | 2 |
+| O3: the first drop under 6 m/s, p50 (rides that drop) | 4.98 s (36) | 4.58 s (9) | 0.88 s (4) |
+| vW at tS 3 / 5, m/s, p50 of those standing (n) | 9.58 (36) / 6.03 (35) | 9.82 (6) / 7.17 (5) | – (0) / – (0) |
+| the nose from the wave's travel at tS 0.5 / 1 / 1.5 / 2, p50 of those standing | 1.9 / 1.9 / 1.6 / 2.2° | 42.5 / 27.3 / 19.2 / 15.6° | 44.2 / 35.5 / 25.2 / 23.9° |
+| 25° or more at tS 1.5 | 2 of 38 | 8 of 24 | 6 of 12 |
+| time on the 2–6 m band, p50 per ride | 1.08 s | 1.52 s | 1.27 s |
+| the speed gained there, p50 per ride | +3.70 m/s | +2.52 m/s | +1.89 m/s |
+
+- **Stability**: both arms fall far more than his way in the first 2 s. Their falls are fast (O1): 8.0–8.9 m/s, at tS
+  1.37–1.51 s (p50).
+- **Agility**: both start on the line (the placement turns the board about 40° in one step), and both lose it within
+  1.5 s.
+  - The gentle arm's stick was pushing along the wave at the time. Over the last 0.5 s before each of its 28 fast falls,
+    the stick toward the open side averaged more than a tenth of its cap (28 of 28).
+  - The nose fell anyway.
+- **Nothing was traded**: both arms lose on both counts. His way is phase 8's to the digit.
+
+### Where the falls come from (post hoc, not registered; `tools/p9roll.py`, `out/p9-roll.md`) [M; the reading is I]
+
+Phase 8 put its placed falls on the test's own full-lock turns. Phase 9 shows otherwise.
+- **The size of the turn is not the cause.** Within 2 s:
+  - at full lock (phase 8), 30 of 40 fell;
+  - at a third of it (the gentle arm), 25 of 37;
+  - with no steering at all and the heading held (the hold), 34 of 37.
+- **The falls go with the face's tilt across the board.**
+  - On the angled line, the water's surface under the board leans 10.6–12.6° (p50 per ride) about the rider's side axis.
+    On his way it leans 0.4°.
+  - The rail against the water swings 26.5–40.5° from end to end in the first 2 s (p50 per ride), against 2.7°.
+  - The water pressure's roll moment on the board is 25–27 N·m (p50), against 2.7. The rider's is 38–52, against 3.0.
+  - In the placed and gentle arms, the ankle's rest command sits at its bound on 0.3–0.4 of the rows (p50 per ride),
+    against 0.0. The hold's sits there on almost none.
+- **The falls within 2 s rise with that tilt.** Over the 114 rides of the three placed arms, by the tilt at tS 0.25:
+
+  | the tilt across the board | under 5° | 5–10° | 10–15° | over 15° |
+  |---|---|---|---|---|
+  | share falling within 2 s | 0.53 | 0.62 | 0.93 | 0.92 |
+
+- **They rise with the heading the line needs (k) too, and come sooner:**
+
+  | k | under 15° | 25–35° | 35–45° | over 45° |
+  |---|---|---|---|---|
+  | share falling within 2 s | 0.53 | 0.78 | 0.94 | 0.86 |
+  | when they fall, p50 | 1.79 s | 1.57 s | 1.35 s | 1.01 s |
+
+- **Even the near-straight placements fall 5 times as often as his way** (0.53 against 0.10). That is the placement's
+  own cost. The falls come after 1 s, not in the first jolt.
+- **The side they fall to depends on the steering.** This counts the falls within 2 s where the bank at the fall was over
+  10° and the tilt over 3°:
+  - steered into the line (the gentle arm), 16 of 21 fell to the high side, toward the wave. By the turn's own side,
+    23 of its 28 fast falls were to the inside. This is line 1's fall (the lean running past the board) at a third of
+    the stick;
+  - not steered (the hold), 29 of 29 fell to the low side, toward the beach;
+  - at phase 8's full lock, 19 fell high and 8 low.
+- **The reading [I].**
+  - On a board across this face the water pushes hard on the board's low rail, and the rider has to hold against it.
+  - Leaning in with the stick, he passes the lean the board can carry and falls toward the wave.
+  - Without the stick, he does not lean in, and falls toward the beach.
+  - At every steering tried, the game's balance found neither the lean in between nor the rail that would carry it.
+- **The ankle's bound alone is not the cause** (a prior attempt). `?ankleRange=wide` doubled it in 3.3k and 3.4, and the
+  falls did not move.
+
+### The speed on the band (`tools/p8energy.py` with `RUN=p9`, `out/p9-energy.md`) [M]
+
+- **2–4 m ahead of the crest, angled boards gained speed fast.** At 30–45° from the wave's travel, measured p50 per frame:
+  - gentle: +5.7 m/s² (157 frames, 13 rides), where the energy balance predicts +2.3;
+  - hold: +4.8 m/s² (172 frames, 12 rides), where it predicts +2.1.
+  - Most of these frames come from the first second after the stand, at 6.8–7.3 m/s. Over all the standing frames
+    angled like that there, the p50 is tS 0.44 s (gentle) and 0.60 s (hold).
+- **At 4–6 m and 30–45° the gentle arm's boards lost speed**: −1.0 m/s² (149 frames, 8 rides), where 0.0 is predicted.
+- **On the face frames of all three arms** the balance under-predicts by 0.66 m/s² (p50), as in phase 8 (0.72).
+- **No ride stayed on the band long enough to show a held speed.** The set on the line at tS 2 is 2 rides.
+
+### The predictions, scored (Q.5)
+
+1. Placement unbroken on 36 or more of 40: **held** (37 each).
+2. The control passes: **held** (seeds 1–8; no row differs).
+3. `hisway` equals phase 8's lines: **held** (33, 0, 33, 4.98 s; 9.58 / 6.03 / 2.61 m/s).
+4. `hisway:band`:
+   - On the line at 0.65 / 0.45 / 0.25 / 0.15 at tS 1 / 2 / 4 / 6: **failed from tS 2** (0.59 / 0.05 / 0 / 0).
+   - The dose met, with 0.4: **not met**.
+   - Falls in the first 2 s, 6–14: **failed** (25).
+   - O1 8–16: **failed** (26). Mostly along: **held** (28 of 28).
+   - O2 15–25: **failed** (8).
+   - Balance falls by 8 s, 30–38: **held** (34).
+   - Time on the band 2.5 s: **failed** (1.52). His way's 1.0 s: **held** (1.08).
+   - The speed gained there, +2.5 m/s: **held** (+2.52). His way's about +3: **held** (+3.70).
+   - The nose at tS 1.5, 40°: **failed** (19.2). 25° or more on 0.75: **failed** (8 of 24).
+5. `hisway:hold`:
+   - The hand valid, with 0.7: **failed** (p90 11.7°).
+   - On the line at 0.75 / 0.55 / 0.35 / 0.2: **failed** (0.51 / 0.03 / 0 / 0).
+   - The dose met, with 0.55: **not met**.
+   - Falls in the first 2 s, 3–12: **failed** (34).
+   - O1 5–14: **failed** (34).
+   - Balance falls by 8 s, 28–38: **held** (36).
+   - Time on the band 3 s, and +3 m/s gained there: **failed** (1.27 s, +1.89).
+   - The nose at tS 1.5, 45°: **failed** (25.2°). 25° or more on 0.9: **failed** (6 of 12).
+6. The speed on the line, and the call ("holds" with 0.55): **not scored**, as no arm was dosed.
+7. The energy residual on the band, +0.5 to +1.5 m/s² (p50): **held in sign**. The angled cells 2–4 m ahead of the crest
+   are above the range (+2.8 to +3.7).
+
+### The answer to Q1
+
+**Not answered. The dose was not met on either arm**: 2 and 1 of 37 were on the line at tS 2, and half was needed.
+- Neither a placement, nor a gentle hand, nor a held heading kept the test rider on the line for 2 s.
+- The face's own numbers (phase 8, and the angled frames above) still say the band could hold speed [I].
+- The open question is now the rider's, not the wave's: standing on a board across a 10–15° tilt.
+
+### The next step (proposed; nothing run for it)
+
+1. **Why he cannot stand across the face. Read-only, on the 114 placed rides on disk, with his way's 40 as the control.
+   My first choice.**
+   - **What it reads.** For each fall in the first 2 s, which of these gives out first:
+     - the board's grip: it slides down the face (the slip, and the side force of the fins and rails against the
+       tilt's pull; line 7 found half the grip the balance expects);
+     - the rail: the board stays near flat to the water instead of rolling onto its high rail (the rail against the
+       water, and the pressure's roll moment);
+     - the balance: its reference, against the lean a straight run across the tilt needs, and the ankle's command
+       against its bound;
+     - the body: its lean against the lean asked.
+   - **The split.** By the steering: the gentle arm's high-side falls against the hold's low-side falls.
+   - **What it decides**: whether the fix is the board's (its grip or rail on a tilted face) or the balance's (what it
+     aims at on a tilted face).
+   - **Line 1's up-turn fall is probably the same limit** [I]. The read checks it on phase 1's 42 turns.
+   - **Cost**: about an hour, with no game run.
+   - **Predictions** [I]: the rail gives out first in most high-side falls (0.5), and the slip in most low-side falls
+     (0.5).
+2. **The alternative, if Q1 must be answered first: a board on the band without the rider's balance.**
+   - Probe-only. The board carries the rider's mass rigidly, its heading and roll are held by the test, and it is free
+     to speed up or slow down along the line.
+   - It would answer the wave's side alone, as phase 4's captive board did on flat water.
+   - Whether the probe can carry the rider's mass without a `src` change is not checked. If it cannot, this is not
+     proposed.
+   - A hand that held only the yaw already missed its own check here (p90 11.7°).
+3. **Not proposed:**
+   - a wider ankle: with `?ankleRange=wide` in 3.3k and 3.4, the falls did not move;
+   - a faster lean: phase 8's prior-attempts list.
+
+The climb-back (3.9h) is left out, at the coordinator's request.
 
 ## Not final
 
@@ -2737,7 +2935,8 @@ the time on the 2–6 m band) side by side. The predictions are [I].
   (`?flowW=kinematic`) was not run.
 - **Phase 8's gate opened on seed 4 alone** (a deviation from P.1; seeds 1–3 passed before any of 5–8 finished).
 - **Phase 8's placed rides fall in the test's own turns.** The controller (a gain of 2.5, at full lock from 23° of
-  error) is the test's, not his. How he would steer on the band is not read.
+  error) is the test's, not his. How he would steer on the band is not read. Phase 9 found the turns were not the
+  cause; the falls go with the face's tilt across the board.
 - **Phase 8's band edges (2–6 m ahead of the crest) were chosen after the rows were seen.** The registered bands were the
   face share's, and they are given too.
 - **Phase 8 (c): part 2 varies by seed** (0.28–0.89 s). The split uses half-rise marks, chosen after a first try
@@ -2745,10 +2944,23 @@ the time on the 2–6 m band) side by side. The predictions are [I].
 - **The carve comparison is [I].** It uses the sensor study's whole-turn means, whose roll reference is not stated,
   against the game's yaw rate about the vertical at the foot.
 - **Phase 8 did not measure Medium waves**, the advisor's 17° case.
+- **Phase 9's tilt read was added after seeds 1–4 were read** (`tools/p9roll.py`, not registered). Its bins (k, and the
+  tilt at tS 0.25 s) were chosen then. It pools phase 8's `hisway:place` with phase 9's two arms.
+- **Phase 9's tilt is read about the rider's own side axis** (the `o` row's roll − rail), not across the face's fall
+  line. On the line the two are close [I].
+- **Phase 9's high and low sides** use the sign of the tilt at tS 0.25 s and the bank on the last standing row. The
+  bank's sign is taken to match the board's roll, as it does on the falls traced [I].
+- **Phase 9's hold failed its own check** (p90 11.7°). Its rows show what a board does when an outside hand holds its
+  heading, not what a held line does. Its low-side falls may be partly the hand's.
+- **Phase 9's dose counts a fallen ride as off the line** (Q.3). Of those standing at tS 2, 2 of 12 (gentle) and 1 of 3
+  (hold) were on it.
+- **Phase 9's angled frames 2–4 m ahead of the crest are mostly the first second after the stand**, from rides that fell
+  soon after.
+- **Phase 9 did not measure Medium waves** or the corrected water (`?flowW=kinematic`).
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24 onward come from phase 8 and are not yet applied; their line numbers are version 79's (`origin/claude/ride-everything` f4592089; the file is unchanged at 435b8299).
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30 onward come from phase 9 and are not yet applied; their line numbers are version 80's (18575ed7).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -2910,3 +3122,18 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     - At full lock it puts 25° of ask at 0.30 s, and the body follows about 0.35 s behind (3.9q's eighth phase).
     - Faster asks were tried in 3.6b, 3.8r, 3.8u and 3.9j's A2. They failed the falls lines or his eye, except 3.8r's
       reversal V2, the one he liked.
+30. **Line 1220 (the eighth phase), "Boards placed on an angled line mostly fell within 2 s, in the test's own full-lock
+    turns at 7–10 m/s"**: correct the cause. The ninth phase steered them gently (at most a third of full lock), and in
+    a second test not at all, with the heading held by the test. 25 and 34 of 37 fell within 2 s, so the turns were not
+    the cause. The falls go with how far the face tilts across the board, 10–13° on the line against under 1° pointing
+    at the beach. Of the placed rides, 0.53 fall within 2 s on a tilt under 5° and 0.93 at 10–15°.
+31. **Line 1221, "Next, its ninth phase: …"**: done (`claude/held-line`, phase 9; tests only). In its place:
+    - whether a line holds speed is still not answered: 2 and 1 of 37 were on the line at 2 s, where half was needed;
+    - steered into the line, he falls toward the wave (the first up turn's fall); not steered, toward the beach;
+    - next (proposed): why he cannot stand on a board across the face (read only), or a board without his balance on
+      the band.
+
+    The line's last sentence (the balance built on the face's own numbers, the firmer cap on the ankle) stays.
+32. **Line 1242, "Those are the levers…"**, after "so reaching it in time, the movement lever, comes first.": add "and
+    staying on it". In 3.9q's ninth phase the test rider could not stand on a board across that face for 2 s, whether
+    steered gently or not at all.

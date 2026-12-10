@@ -1,0 +1,14 @@
+22:49:14 UTC
+the control passes on all four of seeds 1-4 (amendment Q.2): every hisway row, pl and weights included, equal to phase 8's
+seed 1: p8 8686 rows, p9 8686 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 1715, 'o': 1709, 'w': 1709, 'b': 1709, 'r': 1709, 'pl': 115, 'summary': 13}
+seed 2: p8 12954 rows, p9 12954 rows, differing 0; kinds {'stand': 7, 'weights': 1, 'f': 2556, 'o': 2550, 'w': 2550, 'b': 2550, 'r': 2550, 'pl': 174, 'summary': 16}
+seed 3: p8 12943 rows, p9 12943 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 2553, 'o': 2549, 'w': 2549, 'b': 2549, 'r': 2549, 'pl': 174, 'summary': 13}
+seed 4: p8 8669 rows, p9 8669 rows, differing 0; kinds {'stand': 4, 'weights': 1, 'f': 1709, 'o': 1706, 'w': 1706, 'b': 1706, 'r': 1706, 'pl': 117, 'summary': 14}
+CONTROL PASSES
+
+seeds 5-8, after the runs:
+seed 5: p8 5662 rows, p9 5662 rows, differing 0; kinds {'stand': 3, 'weights': 1, 'f': 1116, 'o': 1113, 'w': 1113, 'b': 1113, 'r': 1113, 'pl': 75, 'summary': 15}
+seed 6: p8 13293 rows, p9 13293 rows, differing 0; kinds {'stand': 7, 'weights': 1, 'f': 2623, 'o': 2617, 'w': 2617, 'b': 2617, 'r': 2617, 'pl': 178, 'summary': 16}
+seed 7: p8 4361 rows, p9 4361 rows, differing 0; kinds {'stand': 2, 'weights': 1, 'f': 858, 'o': 857, 'w': 857, 'b': 857, 'r': 857, 'pl': 58, 'summary': 14}
+seed 8: p8 9781 rows, p9 9781 rows, differing 0; kinds {'stand': 5, 'weights': 1, 'f': 1930, 'o': 1925, 'w': 1925, 'b': 1925, 'r': 1925, 'pl': 131, 'summary': 14}
+CONTROL PASSES
