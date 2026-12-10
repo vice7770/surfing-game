@@ -1,0 +1,247 @@
+# 3.9q registration: the held line and the S-line from a real catch (phase 1)
+
+*The builder (Claude Opus 5.5), surfer track, 2026-12-10. Branch `claude/held-line` from `127e3c31` (his ride build
+`3f96de53` and the brief). Written 10:38 UTC, before any game row of this round. Phase 1 only: probes, no `src` change, no
+arm built. `<scratch>` below is the round's scratch folder; nothing here names a local path.*
+
+## 1. What is registered
+
+- **1a**, the S-line from a real catch: the drive (§2), the per-ride measures (§2.4), the control (§5.2), the predictions
+  (§7.1).
+- **1b**, the held line taken apart: the tap (§3), the reading of what gives first (§3.3), the control (§5.1), the
+  predictions (§7.2).
+- **Three diagnostic variants** (§4), each with its prediction (§7.3). Any further variant is added as a dated amendment,
+  with its prediction, before its rows.
+- **The jobs** (§6): `jobs.txt`, run by `tools/queue.py` within `<scratch>/caps`.
+
+## 2. 1a: the S-line from a real catch
+
+### 2.1 The probe and the sea
+
+- `sline-probe.ts`: 3.9j's bench probe (`../exit-early/exit-probe.ts`, organic mode) copied, with one drive added and
+  nothing else changed. Its header gives the drive in full.
+- The sea: the Canyon, Big (`SWELL=big`), `vb`, 12 peak periods, seeds 1–3, today's water. The catch is the bench's real
+  catch: each wave the probe places the riders prone at the lineup, they paddle, the cue pops them up, and his way takes it
+  from the stand. A rider that has not stood 20 s after it was placed is dropped, as on the benches.
+- His address: the bench probe's `OWNER` plus 3.9j's base, `&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb`.
+- The arms: A0 (`@1,8`: today) and A1 (`&reverseDip=sink-pace-compress@1,8`), one process per seed, so A0 and A1 ride the
+  same waves. Hold 8 s from the stand.
+- The scripts, each ridden on every wave by both arms:
+  - `hisway`, the control (§5.2): his way straight, as 3.9j's `hw` rows;
+  - `hisway:sline`, **the registered drive**: the controller from tS 0.5 s;
+  - `hisway:sline1`, descriptive only: the same drive with the controller from tS 1.0 s (the benches' turn time).
+
+### 2.2 The drive (`hisway:sline`)
+
+His way through the stand: Compress from tS 0.2 s and held to the end; trim +1 from the stand, released for good once the
+speed through the water reaches 4.4 m/s (the bench's `hisway`). The stick, set each step before the step from the face at
+the board:
+
+1. **The open side**, once, on the first standing step: along the crest's tangent t̂ = (−u_z, u_x) (û the uphill unit
+   of the fall line), the side whose breaking front is farther. The front is W1b's scan (`hold-tap.ts`): 0.5 m stations to
+   80 m along ±t̂, any cell within ±8 m across the wave breaking (the solver's breaking strength > 0, still depth > 0.5 m,
+   depth > 0.05 m). A side with no front counts as farther. On a tie (both none, or the same distance), the side away from
+   the upcoast peak (x − upPeakX's sign, upPeakX −112). `dir` +1 is +t̂. The choice is written in an `sd` row.
+2. **Straight** (stick 0) until tS 0.5 s.
+3. **Along the open face toward ψ 50°** with C1's controller (3.9j's `stepBots`): stick = clamp(2.5 × wrap(fall heading +
+   dir × 50° − heading), −1, 1). Steer +1 is the board's left, so an up turn's stick is `dir`.
+4. **From then on, 3.9j's S-line triggers** (C2 and C2b's `bot-probe.ts`):
+   - the first step the share is below 0.2 starts **the up turn**: stick `dir`, full;
+   - the first step of the up turn with the share above 0.6, or 1.2 s after it began, starts **the down turn**: stick
+     −`dir`, full;
+   - the down turn ends (§2.3), and the stick is let go (0) until the next share below 0.2, which starts the next up turn.
+5. To tS 8 s, or a fall.
+
+### 2.3 The down turn's end (the one change from C2b's rule)
+
+C2b ended the down turn at ψ ≤ 50° or 1.2 s. When the up turn ends below 50° (C2b: 41° p50 on today's water), that ends
+the down turn on its first step, so it was never ridden (0.02 s p50). Registered here: the down turn ends at ψ ≤ its aim,
+or 1.2 s after it began. The aim is 50° when the down turn starts above 50° (C2b's rule unchanged), else the ψ the up turn
+started from: the turn back down to where the up turn began. Each `s` row carries the aim.
+
+### 2.4 The face, ψ and the per-ride measures
+
+- **The face** (W1's `fallAt`, as 3.9j's): η = h + bed on the solver; the fall line by central differences over ±0.5 m;
+  the crest the highest η up to 8 m up the fall line, the trough the lowest up to 8 m down it (0.25 m steps); H = crest −
+  trough; **the share** = (η here − trough) / H (0 when H ≤ 0.05 m).
+- **ψ** = dir × wrap(the board's heading − the fall line's heading), deg: 0 straight down the face, 90 along it, toward the
+  open side. Horizontal headings. The triggers read ψ and the share before the step; the `s` row adds them after it, with
+  the heading's ψ (`pH`), the course through the water's (`pW`, the water sample at the board's centre) and over the
+  ground's (`pG`).
+- **Per ride** (A0 and A1, every wave, each script; the frame is the world's, horizontal):
+  - **speed at tS 1, 2 … 8**: the `f` row's `vG` (over the ground) and `vW` (through the water, the bench's), at the step
+    nearest each whole second (within 1/120 s); a ride down by then is marked down and counts 0 in the medians;
+  - **time above 0.3 of the face**: the share of standing steps with the `s` row's share above 0.3, from tS 0.5 to the
+    ride's end (and of the whole 8 s, a fallen ride counting below);
+  - **each turn**: up or down, its start and end (tS), its length (s), the heading change (the `o` row's heading,
+    unwrapped, signed toward the turn: + up the face for an up turn, + down it for a down turn), ψ at its start and end,
+    and the share of speed kept (`vG` and `vW` at its end over its start). A turn cut short by a fall is marked;
+  - **the turn pair**: an up turn and the down turn after it. Its speed kept is `vG` (and `vW`) at the down turn's end over
+    the up turn's start;
+  - **how the ride ends**: held to tS 8, or the separation (balance, lost board, …) and its tS, and the phase it came in
+    (straight, the held line, the up turn, the down turn, released).
+- **Whether the drive reaches its first turn up**: per ride, whether an up turn starts, and when. If it does not, that is a
+  finding, and the rule is not changed to make it work.
+- **V2** (the brief's main line, phase 2's, read here for A1 against A0 only, descriptive): paired by seed and wave, the
+  ground speed at tS 5 and tS 8 (a ride down counts 0) and the time above 0.3, A1 minus A0, the median.
+
+## 3. 1b: the held line taken apart
+
+### 3.1 The probe
+
+`held-probe.ts`: 3.9j's `bot-probe.ts` copied, with one read-only tap (`--tap 1`, the default; `--tap 0` is 3.9j's probe).
+The held line is 3.9j's C1 unchanged: at each crest's first curl onset in x TIP+4..TIP+12 peeling +x, bots placed 2 m
+ahead, standing, at 5 m/s along the heading on the water's flow; ψ 50° and 60°, tall (Compress 0) and Compress (1); C1's
+controller at gain 2.5; 3 s or a fall. Big `vb`, his address, 12 periods, seeds 1–3; today's water, and the right water
+(`&flowW=kinematic`) as in 3.9j.
+
+### 3.2 The tap
+
+- **Switches it sets**: the board's yaw (booked closed), roll and pitch ledgers (`BoardBody.yawLedger`,
+  `yawLedgerClosed`, `rollLedger`, `pitchLedger`). They are booking-only flags (3.6c, 3.8l); the control (§5.1) checks it.
+- **Wrappers** (each calls the original with its own arguments first, then reads): `BoardBody.step` (clears the step's fin
+  sums), `BoardBody.applyFoils` (each fin's attack, recomputed exactly as `finForce`'s `planeForce` computes it, from the
+  same state and a water sample of its own at the same point and sample time), `PredictiveController.tick` (the limits
+  it was handed).
+- **The row**, per held-line bot and step, after the bot's step (`taps`, in `bots` order; the header of `held-probe.ts`
+  lists every key): the board's pose, velocity, spin, the flow at its centre, the surface gradient, the face (share, H,
+  the fall line); the step's mean water forces by part (world N); the water on the rider and the legs' push on the deck;
+  the three ledgers' moments about the board's centre of mass (N·m) and the pitch ledger's centres; the fins' attack and
+  immersion (step means); the rider's lean asked, cap, want, bank, roll, rail, ankle, twist, hip swing, the balance's aim
+  and prediction, depth, trim, place along the board (`Ch`), centre of pressure, front share, load, reserve and
+  `balanceLimits`.
+
+### 3.3 The reading (the reader `tools/held.py`)
+
+All in the face's plane, at each step:
+
+- **The face's frame.** n̂ the face's normal, from the surface gradient (−g_x, 1, −g_z) normalised. ĥ the board's forward
+  projected on the face's plane, normalised. **ĉ = across the heading in the face's plane**, the unit in that plane
+  perpendicular to ĥ, signed so that + is **up the face** (ĉ · û > 0).
+- **Forces across the heading** (N, + up the face): gravity on the board and the rider ((m_b + m_r) g · ĉ, and each
+  apart); the hull (buoyancy, pressure and friction, each, and their sum); the rails; the fins; the other water terms
+  (added mass, radiation, froth, suction, the bed); the water on the rider; the legs' push on the deck (−the contact
+  force). The board's own balance across: the water on the board + m_b g + the legs' push = m_b a.
+- **Yaw moments** (N·m) about the board's centre of mass (the ledgers' own point; its place from the board's middle is
+  `scz`, reported), about the world's up, **signed + toward the open side's uphill turn** (dir × the ledger: + raises ψ):
+  the hull (buoyancy + pressure + friction + added mass + radiation), the rails, the fins, the rider (the ledger's
+  residual: the feet's and the body's moment), the gyro, and the total (I·Δω).
+- **ψ's loss, split**: over a span, Δψ_H = dir × (Δheading − Δ(the fall line's heading)). The board's own yaw is
+  dir × Δheading; **the face's turn under the board** is −dir × Δ(fall line's heading).
+- **The rail to the face**: the angle between the board's normal and n̂, about ĥ, + when the uphill rail is into the face
+  (the board's normal tilted uphill of n̂). A level board on the face reads the face's cross-slope, atan(tan θ sin ψ)
+  [I, geometry]. Also `prepareBank`'s `rail` (the rider's own, against the water's up at the board) and `roll`.
+- **The slip angle**: β_W = ψ_H − ψ_W (heading against the course through the water), β_G = ψ_H − ψ_G (over the ground),
+  deg, **+ = the board sliding down the face** of where it points.
+- **His place**: `Ch` (his centre of mass along the board from the middle, m, the step's end; 3.8y's end-of-step place)
+  against 3.8y's band at his speed through the water: the lab's B (G ≥ 0.9) at 30° and 40° rails, 5–7 m/s from §2.1,
+  8–12 m/s from §2.2 (none at 11–12 and above), the nearest whole m/s row; "in", "behind by x m" or "ahead by x m".
+- **The lean**: asked (`ask`, the eased ask), reached (`bank`, the body from the world's vertical), the difference; the
+  stick; the reserve; the nearest limit (`balanceLimits.limit`) and its margin; whether the ankle's command is at its
+  bound (`aSat`); the twist sent against its limit (`limT`).
+
+**What gives first.** Per bot, **the moment ψ leaves the line**: the first sample (0.25 s grid from placement, the bot's
+own `psiNow`) where ψ is 10° or more below the asked ψ. At that moment and over the held seconds (to the fall or 3 s),
+the reader names the first of these to cross its threshold, in time order, looking back from that moment:
+
+- (a) **the board yaws downhill**: the yaw moment's total (smoothed over 0.1 s) is toward downhill and the board's own yaw
+  (dir × heading's change) carries at least half of Δψ_H since placement;
+- (b) **it slips at a held heading**: β_W ≥ 5° while the board's own yaw since placement is under half of Δψ_H;
+- (c) **the body can't hold the lean, or a limit stops it**: the bank reached is under 70 % of the lean asked with the
+  stick at 0.5 or more, or `aSat` is 1, or the reserve is under 0.3;
+- (d) **the controller**: the stick is under 0.5 while ψ is 5° or more below the asked;
+- (e) **something else, named**: the face's turn under the board carries more than half of Δψ_H, or none of the above.
+
+The tables give each cause's count per cell (ψ, stance, water), the medians of every term above at that moment and over
+the held seconds (p10–p90), and the held-second shares of the stick at full lock. These thresholds are the reader's
+definitions; the terms themselves are reported in full beside them.
+
+**The water-law stop**: if the cause is the fins' or the hull's side force or their yaw moment (a law of the water, not
+the rider), I stop and tell the coordinator before any arm is registered.
+
+## 4. The diagnostic variants (probe-only overrides; nothing in `src`)
+
+Each runs the held line exactly as §3 with the tap, on today's water, seeds 1–3, and one change:
+
+- **D1, his forward trim held through the line** (`--trim 1`): the bots send trim +1 every step instead of 0. Tests: the
+  trim (his fore-aft weight) is what lets the nose fall.
+- **D2, the rider placed in 3.8y's band** (`--extra '&stanceFwd=15'`, the game's own 3.9b switch, opt-in): his centre
+  of mass about 0.14 m further forward (3.9b: +0.131 to +0.142 m), from about −0.24 m to about −0.10 m, inside the band at
+  5–7 m/s and at its rear edge at 8–10 m/s. Tests: his place behind the band is what lets the board turn down.
+- **D3, the right water** (`--extra '&flowW=kinematic'`, 3.9j's `kin` rows with the tap): what differs there, term by
+  term.
+
+## 5. The controls
+
+### 5.1 1b (first, before any reading)
+
+With the tap on, the held-line probe against 3.9j's C1 files (`<scratch>/39j/bots/A0/today_s1..3.json` and
+`kin_s1..3.json`): every key 3.9j wrote equal at zero tolerance, the wall clock aside; the tap adds `tap`, `taps`,
+`tapMeta`. **If it does not match, I find out why before anything else and report it.** The diagnostics' rows are compared
+with this control's, bot by bot (paired by seed, crest, ψ and stance).
+
+### 5.2 1a
+
+The `hisway` rows of this round's 1a files against 3.9j's `hw` rows (`<scratch>/39j/runs/hw/A0` and `A1`, `big_s1..3`):
+every row of the `hisway` script (`stand`, `f`, `o`, `w`, `b`, `r`, `summary`), every field equal at zero tolerance. The
+S-line scripts ride their own sessions on the same sea, which takes no reaction from any board, so they cannot move it.
+And per S-line ride, until tS 0.5 s its rows equal the same wave's `hisway` rows (the stick is 0 until then).
+
+### 5.3 Checks of the readers
+
+On synthetic rows before the game rows are read: the face's frame (a level board on a 20.4° face at ψ 55° reads the
+rail to the face 16.95° and ψ 55°), the slip's sign, the yaw split, and the turn table on a hand-built `s` row sequence.
+
+## 6. The jobs (`jobs.txt`)
+
+Stage 1, in this order, at most `<scratch>/caps`'s first number of this round's processes at once:
+1. 1b's control, today's water, seed 1 (the tap on).
+2. 1a, seeds 1–3 (A0 and A1 in one process per seed).
+3. 1b, today's water seeds 2–3, the right water seeds 1–3.
+4. D1 and D2, seeds 1–3.
+
+The readers run as the files land. If 1b's control fails, the jobs after it stop until it is explained.
+
+## 7. Predictions (before any row)
+
+### 7.1 1a
+
+- **P1a-1** The drive reaches its first up turn on at least half of the S-line rides that stand, at tS 1.5–3 s (3.9n:
+  the rides reach the foot by tS 2–3).
+- **P1a-2** ψ at the up turn's start is 15–35° p50 (C1's held decay), not 50°.
+- **P1a-3** The up turn turns the heading 15–40° toward the crest and keeps 0.85–0.95 of the ground speed; at least 40 % of
+  the rides that start one fall in it or within 0.5 s after it.
+- **P1a-4** Fewer than a quarter of the S-line rides hold to tS 8 s; the time above 0.3 of the face is under 0.3 of the
+  8 s on the median.
+- **P1a-5** A1 against A0: the paired medians at tS 5 and 8 and of the time above 0.3 within ±0.05 (0 when most rides are
+  down in both). V2 not met.
+- **P1a-6** `hisway:sline1` reaches its first up turn later (≥ 0.3 s, p50) or not at all where `hisway:sline` reaches it,
+  and holds less often to tS 8.
+
+### 7.2 1b (my prior on the cause)
+
+- **P1b-1** Over the first second Δψ_H is −10° to −25° (C1 rows: 50° → 25–38°); the board's own yaw carries at least 70 %
+  of it, the face's turn under the board at most 30 %.
+- **P1b-2** The cause is (a), the board yaws downhill, on most bots in every cell. The downhill yaw moment's largest term
+  over the held seconds is the fins' (their side force up the face, acting 0.6–0.7 m behind the centre of mass); the
+  rider's moment is toward the turn and smaller than the fins'.
+- **P1b-3** The slip through the water at full lock is 2–8° down the face p50 (the fins' attack about the same), so (b) is
+  not first.
+- **P1b-4** The lean is reached within 70 % at full lock on most bots (so (c) is not first), and the nearest limit is the
+  margin; the tall falls (3.9j: balance at 1.1–1.25 s) come after ψ has left the line.
+- **P1b-5** The controller is at full lock on 40–80 % of the held seconds (3.9j: 37–78 %), so (d) is not first.
+- **P1b-6** His place: `Ch` −0.22 to −0.26 m, behind 3.8y's band at every speed of the line (9–11 m/s, where the band is
+  0..+0.05 m or none).
+- **P1b-7** The rail to the face at full lock is 10–25° (the face's cross-slope at ψ 25–40° on a 20.4° face is 9–14°): the
+  board sits a little past level in the world, not carved into the face.
+
+### 7.3 The diagnostics
+
+- **D1 (trim +1 held)**: the held ψ p50 at 60° Compress changes by less than 3° (3.8y: the trim's full reach is 6.3 cm);
+  the fins' downhill moment falls by less than 15 %. A rise of 5° or more would name the trim.
+- **D2 (stance 15 cm forward)**: the held ψ p50 at 60° Compress rises by 3–8° (3.9b: a forward stance turns further while
+  steered), the fins' downhill moment falls by 10–30 %, the tall cells fall more on balance (3.9b: tall falls 13 → 22). A
+  rise of 10° or more (G4's size) would name his place.
+- **D3 (the right water)**: the held ψ p50 within ±3° of today's in every cell (3.9j: 26–29°), the passes more (3.9j: 13–29
+  against 0–11); the hull's force up the face 2–3× today's (the work order), the slip through the water smaller, the yaw
+  story the same.
