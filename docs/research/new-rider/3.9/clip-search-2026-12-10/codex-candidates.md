@@ -84,6 +84,14 @@ I checked the video IDs against the repository's existing research docs. The thr
 - **4:13.0–4:20.3.** A wider side-on following view covers an approach, crouch as the lip closes, reappearance and another turn. Visible stance windows are 4:13.8–4:15.5 and 4:18.0–4:19.1. The rider is only about 350 pixels high in the decoded 1080p stream and spray hides the ride from approximately 4:15.8–4:17.5. Qualitative reference only.
 - The decoded stream is 1920×1080 at 23.98 encoded fps. Actual camera cadence, editing speed, and exact camera height for the wider shot are unverified. No sea horizon.
 
+### 3. Mason Ho Slow Motion Water Footage Indonesia
+
+**Ho & Pringle Productions** · [3:07.00–3:17.81](https://www.youtube.com/watch?v=Uv1O5KyWm60&t=187s)
+
+- Decoded 1920×1080 AV1 frames sampled every 12 frames (about 0.400 playback seconds) show one continuous open-face sequence from a swimmer-height side-front camera: setup at **3:07–3:09**, bottom-turn loading at **3:09.40–3:10.60**, climb at **3:11.00–3:12.20**, lip turn with low reach and trunk rotation at **3:12.61–3:13.81**, then compression and partial recovery from **3:14.21** onward.
+- Useful supplementary whole-body reference: the angle changes through the turn and both knees separate in projection around **3:12.61–3:13.41**. Foreground water hides foot contacts during entry; spray intermittently hides a foot and the far knee, and shorts obscure the hip landmarks. It does **not** fill the continuous two-leg/hip geometry gap.
+- Explicitly slow motion in the uploader's title. Delivery is 29.97 encoded fps; native capture cadence and slowdown factor are unknown. Use for qualitative movement ordering, not physical rates. Root independently inspected the decoded contact sheet; no numerical joint or depth measurement is claimed.
+
 ### Marginal ocean footage
 
 **Ultimate Stephanie Gilmore mini surf movie**, Morgan Maassen · [1:17–1:22](https://www.youtube.com/watch?v=BAUIgxspm-8&t=77s) · [1:22–1:30](https://www.youtube.com/watch?v=BAUIgxspm-8&t=82s)
