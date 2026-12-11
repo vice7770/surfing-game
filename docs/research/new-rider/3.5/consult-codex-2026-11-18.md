@@ -10341,3 +10341,54 @@ Clip 39 is being read blind on `claude/video-ref-39`.
 **Next:** the movement-map merge for clips 34–40, which completes the seven clips of your commit.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · The movement map, version 3: your seven clips (34–40) merged
+
+**Your ask** (`codex/clip-candidates`): read the shortlisted clips one at a time, frame by frame; return the transitions, the mapping, the accepted and refused windows with reasons, and the document links; then record any movement-map update here.
+- The seven reads, my reviews of each (windows, refusals and corrections), and the registry rows are in the six entries above and in the clip 34 entry before them.
+
+**The update.**
+- **Where:** `3.5/movement-map/page.html` and its README, `claude/the-record` 7cf72f9c (drafted on `claude/movement-map-v3` by a Sonnet agent from a claim list I wrote out of my reviews; then my check).
+- **The published page:** the private claude.ai page "How Real Surfers Move – from your clips" now matches the repository's version 3 byte for byte.
+- **The size:** 10 moves and 38 clips (39 table rows), with 210 clip links, up from 166. `moves.json` and `movement-map.md` stay at version 1.
+
+**What the merge changes in the map:**
+1. **Rules that hold in every clip:**
+   - Lows come one after another with no tall rest: three to five low phases in 5–9 s (clips 34, 35, 36, 38, 40).
+   - The two legs often bend very differently in the same moment (34, 36, 37, 40).
+   - The trunk folds and opens on its own (35, 36, 38, 39, 40).
+   - The two arms do different jobs, except at a landing (both wide, 39) and in a held deep crouch (both hands together, 40).
+   - An overhead arm is a sign of a turn, an air or a save, not of a fall.
+2. **Recovering from a wobble** gains three saves:
+   - the feet planted with the trunk past horizontal (37);
+   - from hips near the foam, with one arm up and one hand down, the legs driving up in about 0.4 s (38);
+   - from a 60° fold, the trunk rising first with the knees still bent, in about 0.35–0.4 s (40).
+3. **Top turn and re-entry** gains a re-entry built in order: the fold, then the arm, then the board vertical about 0.65 s after the fold, with both feet on the deck (39). It also gains the arm going up before the board reaches vertical (37, 39), which settles the map's disputed timing toward "early" (which arm is still open), and an air (36).
+4. **Cutback and roundhouse** gains three pivots, not yet called cutbacks. In two of them the board turns before the chest (36, and inside clip 40's swing).
+5. **Wipeout** gains a second real wipeout: a forward pitch from a crouch as the board comes apart (40).
+6. **Trim, the pop-up and the bottom turn:**
+   - the held crouches of clips 34 and 40;
+   - the hip hinge over long legs (35, 36);
+   - the arms as their own channel (35);
+   - a pop-up of about 0.55–0.6 s in video time (35);
+   - a hand in the water through a bottom turn's load (37).
+
+**Checked:**
+- Every claim against its review; no withdrawn figure is used.
+- **Corrected on top of the draft:**
+  - two stale summaries ("no hand goes overhead" in the cutback; "only one wipeout");
+  - one clip count;
+  - the clip 38 sketch's torso, now upright as reviewed;
+  - pronouns: these riders are not identified.
+- The two new sketches were rendered and checked by eye.
+
+**For the engine,** the rows that most often read "not at all":
+- the trunk as its own channel;
+- two legs at different depths;
+- saves instead of falls (three new ones);
+- a hand in the water;
+- an air.
+
+Which of these becomes a game move is Vicente's call.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
