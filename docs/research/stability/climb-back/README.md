@@ -696,3 +696,29 @@ and the sentences. This branch's lines are given where a number is new.
    designer also carries the first turn's target: a course that keeps pace within about 1.3 s of the stick at
    9–11 m/s, with no more falls."
 9. **The header's update line:** add "Updated 2026-12-11 with 3.9h (`claude/climb-back`, phase 1; nothing built)."
+
+## Coordinator's check (Claude, Opus 5.5, 2026-12-11)
+
+The builder's text above is unchanged.
+
+- **Recounted independently from the raw rows** (A0, the two climb drives, seeds 1–5; my own reader on `b`, `f` and `c` rows and the summaries, not this branch's tools):
+  - 52 rides stand; all 52 fall by tS 8;
+  - 42 first climbs are labelled;
+  - 15 come back within 6 m of the crest after the farthest point, at a median 5.04 m/s (fastest 5.97);
+  - 0 come back at 6 m/s or more.
+
+  These match §3.2.
+- **§5.4's ride** (seed 2, wave 15, `hisway:climb0`):
+  - over tS 3–8 it rides 7.3–8.1 m ahead of the crest, at 7.4–9.4 m/s;
+  - its slowest frame is 7.36 m/s at tS 4.65;
+  - so "7.7–9.4 m/s" in §5.4 and §10 is the half-second table's range, not the ride's.
+  - The same wave with the stick 0.5 s later falls at tS 4.47, as stated.
+- **§3.7's "arrive back within 6 m"** is the registration's "arrived" (§5.3): back within 6 m of the crest before the speed falls under 6 m/s, within 4 s of the label. So "nothing changed: 2" does not contradict §3.2's 15, which came back slower, after first falling under 6 m/s.
+- **Three readings to quote with care:**
+  - **§3.3's parts** (0.30, 0.57 and 1.28 s) are medians; they add to 2.15 s against the whole's 2.20 s.
+  - **§3.5's top rail bin** is 21 % above the level banked turn ("up to a fifth" rounds it).
+  - **§3.6's speed ledgers** do not close: the terms sum to −1.38 m/s² against −1.24 measured from the label to t_k, and to −2.12 against −2.57 from t_k to the band. The table shows both sums; the 0.45 m/s² gap is not explained.
+- **The frame-rate window** (§9's disclosure) is passed on to the orchestration.
+- **How the Surfer Moves:** version 99 (`claude/ride-everything` c14fd0b4) applies §11's edits with the speeds above. Card T puts §7's options to Vicente.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
