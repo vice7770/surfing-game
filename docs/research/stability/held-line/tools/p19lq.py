@@ -78,6 +78,11 @@ ROWS = (
     ('g_twist', 'the twist term (theta_t, omega_u)'),
     ('g_lags', 'the lags\' term (delta, tau_a)'),
     ('g_heave', 'the heave term'),
+    ('g_phi', 'of the roll term, the roll (phi) alone (added after the first read)'),
+    ('g_phid', 'of the roll term, its rate (phi-dot) alone (added after the first read)'),
+    ('g_th', 'of the bank term, the bank (theta) alone (added after the first read)'),
+    ('g_thd', 'of the bank term, its rate (theta-dot) alone (added after the first read)'),
+    ('xPd', 'the estimate\'s board roll rate, xh[1], deg/s (added after the first read)'),
     ('raw', 'the raw command'),
     ('sent', 'the sent command (clamped)'),
     ('short', 'the reference\'s command less the sent'),
@@ -149,6 +154,8 @@ for sc in scripts:
                     for key, (name, idx) in zip(('g_roll', 'g_bank', 'g_yaw', 'g_twist', 'g_lags', 'g_heave'), GROUPS):
                         if max(idx) < n:
                             o[key].append(F * sum(terms[j] for j in idx))
+                    o['g_phi'].append(F * terms[0]); o['g_phid'].append(F * terms[1])
+                    o['g_th'].append(F * terms[2]); o['g_thd'].append(F * terms[3]); o['xPd'].append(F * xh[1])
                     o['rB'].append(F * rx[2]); o['xB'].append(F * xh[2])
                     o['rP'].append(F * rx[0]); o['xP'].append(F * xh[0])
                     o['rR'].append(F * rx[4]); o['xR'].append(F * xh[4])

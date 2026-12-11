@@ -165,6 +165,20 @@
     - **Why:** his body stops 12–15° short of the lean asked, and on a board pointing about 27° off straight down, a
       lean across it is mostly a lean along the face.
     - **Next proposed:** read why the body stops short of the ask: its own force line, or the balance's plan.
+21. Why the body stops short of the lean asked (phase 19).
+    - **The body stands on the line it balances on** (the force from the board), within 2–3° after the first second, as
+      it does in turns.
+    - **On the held line that line tilts 5–7.5° away from the face,** because the board's path curves down the face. That
+      takes 30–45 % of the lean asked from the vertical, but none of the bank's moment, which comes from how far the body
+      stands off the line.
+    - **The room is there:** about 10° off the line gives the 70 N·m a held bank takes, within the sole. The balance uses
+      about 2° (13 N·m).
+    - **Why:** its aim for a lean is a flat-water turn, with the board rolled and turning toward the face. The board does
+      neither, and the balance's push to roll the board undoes about four-fifths of its push to lean the body.
+    - **A carve up the face** (`bank20`) tilts the line into the face, and the body leans 10° in with no ask, but it still
+      gives only about 30 N·m.
+    - **Next proposed:** as a test, hold the balance's aim for the board's roll at the board's own roll, to confirm the
+      cause.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -246,6 +260,19 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   - control 3 on the arms without a bank hand (`tools/p18roll.py`);
   - the per-ride check of the ask at tS 0.5 s (inline);
   - the water's roll against β across phases 16 and 18's arms.
+- phase 19:
+  - AB (08:32, before any read of the new values and before any run; 300f789b);
+  - its source line numbers, corrected before any read or run (08:33; 9a2fe598);
+  - the tap (67f3d4c3).
+
+  These were added after the first read and are not registered:
+  - control 2's rounding bound;
+  - the pooled 0.5–3 s window in both readers;
+  - the shortfall's split into the line's tilt and the offset;
+  - the needed offset for 70 N·m (asin(70 / (cf L)));
+  - the reference's roll read as a bank on the face;
+  - the roll and bank terms split by state (the rows marked "added after the first read" in `out/p19-lq.md`; the
+    earlier rows are unchanged).
 
 Every number below gives its input, sample, time and frame.
 
@@ -5240,6 +5267,257 @@ arms, not the stability report's rides.
   inverted pendulum, and riders fell when the reference's rate was fed forward. The shortfall here is not that rate
   limit: the ask is reached by 0.5 s, and the body stays short of it for the next 2.5 s.
 
+## Phase 19: why the body stops short of the lean asked (amendment AB)
+
+**The question** (the coordinator's brief, 08:23). Asked 10–15° into the face, the body stops 12–15° short. What stops
+it?
+1. the force line, which the board's path tilts toward the beach;
+2. the balance's plan, trimming the ask;
+3. or something else?
+
+**The answer, by the registered rule (AB.4): something else (3).**
+
+What is measured [M]:
+- **The body stands on its own force line.** After the first second, the body stays within 2–3° of its own force line
+  across the heading on the arms without a bank hand: `lean10` +1.8°, `lean15` +2.9°, `slip0` −2.8° (p50 over tS
+  0.5–3 s). On `bank20` it is +4.2°.
+- **The sole is never near its limit.** The ankle's p90 is 54–57 N·m against 96. Across the heading the body sits
+  1.8–2.9° off its force line, against the 13.5° the sole allows. Even in 3-D, which adds the fore-and-aft lean the two
+  feet carry between them, it is 6.0–6.3°.
+- **On the lean arms the force line tilts away from the face by 4.5–5.4°** (pooled; 6–7.5° over tS 0.5–2 s, 0.6–1.6°
+  over 2–3 s).
+  - Almost all of that is the path's turn down the face: its centripetal part across the heading.
+  - That is 30–45 % of the shortfall from the vertical. The rest, 8° (12° on `lean15`), is the body not leaning off
+    its line as far as asked.
+- **The balance does not trim the ask.** Its target bank equals the ask on every standing step (2,265 of 2,265 on
+  `lean10`, 2,130 of 2,130 on `lean15`).
+- **But its target is a flat-water turn.** For 10°, the reference asks:
+  - the board rolled about 8° toward the face (level);
+  - the board turning about 7°/s toward the face;
+  - the ankle's own rest near neutral (+0.2°).
+
+  The board does neither: it lies on the face, rolled about 3° the other way, and its path turns about 9°/s down the
+  face.
+- **In the ankle's command, the board's missing roll cancels most of the body's missing bank.** On `lean10` (p50 over
+  tS 0.5–3 s):
+
+  | term | push on the ankle's rest |
+  |---|---|
+  | the body's missing bank | 11.5° toward the face |
+  | the board's missing roll | 9.0° away |
+  | the filter's bias | 1.8° away |
+  | the yaw | 1.3° away |
+  | the lags | 0.9° away |
+  | the twist | 1.6° toward |
+  | **the rest sent** | **+0.6° (−4.1 / +2.9)** |
+- **The result:** the rider's moment on the board is 13 N·m into the face (21 on `lean15`), against the ~70 a held bank
+  takes.
+
+So the force line takes part of the lean from the vertical, but it does not stop the body: the sole has room for about 7°
+more. What holds the body near its line is the balance's picture of the lean as a flat-water turn [I].
+
+**Could a lean through his stick reach the bank while the path still curves down the face?**
+- **In the feet, yes** [M, derived]. About 70 N·m needs the body about 10° off its own force line toward the face: a
+  lever of about 0.09 m and an ankle of about 70 N·m, within the sole's 96 (13.5° off the line). That holds whatever the
+  line's tilt. Measured from the vertical, it is about +2.5° over tS 0.5–2 s and +8° over 2–3 s.
+- **Through the stick as it works now, no** [M for 10° and 15°; I beyond].
+  - The 10° and 15° asks moved the lever from −0.024 m to +0.017 and +0.028 m.
+  - The 15° ask added 1.1° off the line and 8 N·m over the 10° one.
+  - The balance turns any ask into the same flat-water turn.
+- **What the path must do instead is curve up the face, as `bank20`'s carve does** [M].
+  - There the force line tilts 4.9° into the face, and the body follows to +10° from the vertical with no ask.
+  - But it still stands only 4.7° off its line: 30 N·m, a lever of 0.043 m.
+  - A carve gives the lean into the face for free, but not the moment. The moment comes from the offset from the line,
+    on any path.
+
+### What the source says (AB.0; read at 1a0d4909, `src` unchanged since b39a2890)
+- **The balance's target lean** is its reference's body bank, `reference.x[2]` (the `o` row's `rBank`). On A0 it is the
+  lean asked.
+- **The reference** is `steadyTurn` (`predictiveBalance.ts:1707`, called at `:2302`): the steady turn on flat water
+  that holds that bank, with the board's roll, yaw rate and slip, and the commands. No `faceTrim`, `holdLine` or
+  `waterHeel` is on.
+- **The ankle's command** (`:2338–2349`) is u₀ = ref.u₀ − b₀ − Σⱼ K₀ⱼ (x̂ⱼ − refⱼ), clamped to ±0.25 rad (`:2362`).
+- **The states** (`:179–180`): the board's roll and its rate, the body's bank and its rate, the yaw rate, the slip, the
+  twist and its rate, the ankle's rest, and the twist's command.
+
+### Runs and reads
+**On rows already written** (AB.1, `tools/p19line.py`, `out/p19-line.md`):
+- `p18/A0`'s `hisway:slip0`, `lean10` and `lean15`;
+- `p17/A0`'s `hisway:bank20`, the outside hand, the board banked 20° and carving up the face.
+
+**The tap** (AB.2): `p19/A0`, bundle `lq-probe.mjs` built from 67f3d4c3.
+- `LQTAP=on` sets the balance's `keepDesign` (a copy of each tick's model and gains; read only) and writes an `lq` row
+  per standing held step.
+- Big seeds 1–4, A0, 8 s, phase 17's env; the same four arms.
+- 08:34–08:48 UTC. Read by `tools/p19lq.py` (`out/p19-lq.md`).
+
+**The planes.** Angles across the heading are + toward the face (plane A, the plane of the stick's lean and the
+balance's bank). The tilt toward the top of the face about its level axis is plane B. A force line's tilt is
+atan2(f · axis, f_y):
+- **the rider's own:** f the mean contact force on him over the step;
+- **the system's:** f = a + g ŷ, with a the step's change of the mass-weighted velocity. It is split into the part along
+  the system's velocity (the slide's speed-up along the path) and the part across it (the turn's centripetal part).
+
+### The controls [M] (`out/p19-control1.txt`, `out/p19-lq.md`, `out/p19-line.md`)
+1. **The tap changes nothing.**
+   - The `slip0`, `lean10` and `lean15` rows equal `p18/A0`'s, byte for byte, on every kind `p18` wrote: 301,856 rows
+     and 27,322 fin rows in all.
+   - The `bank20` rows equal `p17/A0`'s: 90,011 and 7,453.
+   - 0 different. Passes.
+2. **The split closes, but not within the registered 1e-6 rad.** Only 572–1,181 of 2,580–2,715 rows per arm close that
+   closely; the largest error is 4.2e-5 rad (0.002°).
+   - Every row read (10,725 of 10,725: U.7's rides, tS 0–3 s) closes within the bound set by its own rounding, and
+     so does every `lq` row written (34,775 of 34,775). The cause is the rounding itself: the row writes K₀ to 6
+     decimals, and the twist's lagged command, which K₀'s last entry multiplies, runs to tens.
+   - **Not met as registered.** The split is good to about 1e-5 of the terms' size. The rounding bound was added after
+     the first read.
+3. **The force line is the contact's.** The contact force over m_r |a_r + g ŷ| is 1.000 p50 on every arm and window.
+   Passes.
+
+### Where the lean goes [M] (plane A, degrees, + toward the face; p50)
+"Off its line" is the body less the system's force line. The shortfall is the ask less the body's `bank`; it splits
+into the line's tilt and the ask less the body's offset.
+
+| arm, tS | ask | the body's `bank` | the system's force line | of which the turn | of which the speed-up | the body off its line | the shortfall | from the line's tilt | from the offset |
+|---|---|---|---|---|---|---|---|---|---|
+| `lean10`, 0–0.5 s | 8.3 | +3.3 | −2.9 | −1.6 | −1.1 | +6.3 | 3.8 | 2.9 | 2.0 |
+| `lean10`, 0.5–1 s | 10.0 | −0.3 | −7.0 | −5.1 | −2.0 | +6.8 | 10.3 | 7.0 | 3.2 |
+| `lean10`, 1–2 s | 10.0 | −5.0 | −7.5 | −6.9 | −0.8 | +2.7 | 15.0 | 7.5 | 7.3 |
+| `lean10`, 2–3 s | 10.0 | −0.2 | −1.6 | −1.5 | −0.1 | +1.4 | 10.2 | 1.6 | 8.6 |
+| `lean10`, 0.5–3 s | 10.0 | −2.3 | −5.4 | −4.5 | −0.5 | +1.8 | 12.3 | 5.4 | 8.2 |
+| `lean15`, 0.5–3 s | 15.0 | −0.3 | −4.5 | −3.7 | −0.5 | +2.9 | 15.3 | 4.5 | 12.1 |
+| `slip0`, 0.5–3 s | 0 | −10.9 | −8.7 | −8.0 | −0.5 | −2.7 | – | – | – |
+| `bank20`, 0.5–3 s | 0 | +9.9 | +4.9 | +5.3 | −0.5 | +4.7 | – | – | – |
+
+- **The balance's target bank (`rBank`)** equals the ask in every window from 0.5 s. Over 0–0.5 s, while the ask ramps
+  in, it is 7.7 against 8.3.
+- **The rider's own force line** matches the system's within 0.4° in plane A on every arm.
+- **Over tS 0.5–1 s every arm is about 7° off its line toward the face**, the ask or not (`slip0` +6.9). This is the
+  stand's settling: the ankle is 42–53 N·m there on every arm.
+- **The ask adds about 5° off the line only after 1 s:**
+  - over 1–2 s, `slip0` −2.9° against `lean10` +2.7°;
+  - over 2–3 s, −3.4° against +1.4°.
+- **The lean also moves the line itself toward the face:** −5.4 against −8.7 pooled (prediction 7). The path curves
+  down less: centripetal 1.36 against 1.89 m/s².
+- **In plane B (toward the top of the face)** the line tilts 8.5–10° toward the beach pooled on the three arms without
+  the bank hand, mostly from the speed-up (−6.5 to −7.5°). On `bank20` it is +0.4°.
+  - The board points 23–26° off straight down the face, so its speed-up down the face is mostly along it.
+  - That is the body's pitch, which the stick's lean does not touch.
+
+### The feet and the moment [M] (p50 over tS 0.5–3 s; p10 / p90)
+| arm | the ankle abs aT, N·m | the leg line off its force line, 3-D | the most the sole allows | the rider's roll moment on the board, N·m | its lever, m | centre of mass across the deck less the feet, m |
+|---|---|---|---|---|---|---|
+| `slip0` | 24 (6 / 54) | 7.1° | 13.5° | −18 (−44 / 51) | −0.024 | −0.027 |
+| `lean10` | 13 (5 / 54) | 6.0° | 13.5° | 13 (1 / 56) | 0.017 | 0.013 |
+| `lean15` | 20 (10 / 57) | 6.3° | 13.6° | 21 (9 / 59) | 0.028 | 0.020 |
+| `bank20` | 30 (6 / 65) | 5.0° | 14.4° | 30 (0 / 67) | 0.043 | 0.011 |
+
+**`lean10` by window** (p50):
+
+| tS | the ankle abs aT, N·m | the rider's roll moment, N·m | its lever, m | centre of mass across the deck less the feet, m |
+|---|---|---|---|---|
+| 0–0.5 s | 38 | 44 | 0.058 | −0.003 |
+| 0.5–1 s | 50 | 53 | 0.090 | 0.020 |
+| 1–2 s | 19 | 18 | 0.026 | 0.011 |
+| 2–3 s | 9 | 9 | 0.012 | 0.012 |
+
+- **The feet sit on the board's centre line:** the centre of mass less the board's centre reads the same to 0.001 m.
+- **The rail:** the board is 0.464 m wide at its widest (`boardReference.ts`), so the uphill rail is at most 0.23 m
+  from the centre line, and less at the feet. The centre of mass is at least about 0.21 m inside it on every arm.
+- **The brief's 0.1 m toward the uphill rail** is about the 0.09 m lever the bank's moment needs (above). The lean
+  arms reach 0.013–0.020 m.
+- **The "3-D" column includes the fore-and-aft lean.** The feet carry that between them, not through the sole's roll,
+  so only the part across the heading (the table above) counts against the 13.5°.
+- **The stand's settling (tS 0.5–1 s) already comes close to the bank's moment:** 53 N·m (p90 76) with a lever of
+  0.090 m on `lean10`, and 42–53 N·m on every arm. So the body can make it, for half a second at least.
+
+### The ankle's command [M] (`out/p19-lq.md`; degrees toward the face, p50 over tS 0.5–3 s)
+| arm | ref: bank, board roll, yaw rate (deg/s), rest | estimate: bank, board roll, yaw rate | bank term | roll term | yaw term | twist term | lags' term | −bias | the rest sent (p10 / p90) |
+|---|---|---|---|---|---|---|---|---|---|
+| `slip0` | 0, 0, 0, 0 | −10.3, −7.9, −17.1 | +5.75 | −4.96 | −1.14 | +1.03 | −0.31 | −2.30 | −1.39 (−3.54 / −0.37) |
+| `lean10` | 10.0, 8.1, 6.9, 0.2 | −1.1, −2.6, −8.9 | +11.45 | −8.98 | −1.31 | +1.63 | −0.85 | −1.82 | +0.59 (−4.11 / +2.93) |
+| `lean15` | 15.0, 12.2, 10.6, 0.3 | 0.7, −1.7, −10.0 | +15.21 | −12.17 | −1.72 | +2.07 | −1.07 | −2.05 | +1.08 (−3.56 / +3.14) |
+| `bank20` | 0, 0, 0, 0 | 8.4, 7.5, 13.8 | −5.76 | +4.57 | +0.86 | −1.30 | +0.54 | −0.13 | −1.21 (−6.66 / +2.72) |
+
+- **The clamp** (±14.3°) binds on 40–137 rows per arm, mostly in the first half second.
+- **On every arm the roll term opposes the bank term at about four-fifths of its size,** whichever way the body leans:
+  - on `slip0` it holds him away from the face;
+  - on `bank20` it holds him back from leaning further in.
+- **The roll term is all the board's roll itself, not its rate** (split after the first read):
+  - on `lean10`, the roll alone −8.90° and its rate −0.07°;
+  - on `lean15`, −12.06° and −0.10°.
+
+  The bank term is mostly the bank: +13.72° from the bank and −1.90° from its rate on `lean10`.
+- **The reference's board roll, read on this face, is a bank of roughly 16° into it** (20° for the 15° ask) [I].
+  - The board lies about 8° level-away on `slip0` while it is flush with the face.
+  - That is near the 20° that held the line in phase 16.
+  - The balance asks the board for about the right bank, but in a flat-water frame. It cannot get it, and the feedback
+    for it trades against the body's lean.
+
+### The predictions, scored [I] (AB.5)
+| # | prediction (probability) | result |
+|---|---|---|
+| 1 | control 1 passes (0.85) | yes |
+| 1 | control 2 passes (0.8) | no: within 1e-6 rad on 22–43 % of rows; all within their own rounding |
+| 1 | control 3 passes (0.7) | yes |
+| 2 | `rBank` equals the ask within 0.1° on at least 95 % of steps over tS 0.5–3 s (0.85) | yes: 100 % on both arms |
+| 3 | `lean10`'s sent rest is under half of ref.u₀ (0.55) | no: the reference's rest is +0.17°, the sent +0.59° |
+| 4 | the largest group against the lean on `lean10` is the roll (0.4) | yes: −8.98° |
+| 4 | the yaw (0.35) | no: −1.31° |
+| 4 | another (0.25) | no |
+| 5 | the leg line within ±4° of the rider's own force line (0.6) | yes: +1.8° and +2.9° |
+| 6 | on `slip0` over tS 1–3 s, the system's line at least 6° away from the face in plane A (0.55) | yes: −8.8° |
+| 6 | toward the beach in plane B (0.7) | yes: −8.5° |
+| 7 | on `lean10`, the line moves at least 3° toward the face against `slip0` (0.3) | yes: +3.3° |
+| 8 | on `bank20` over tS 1–3 s, the line at least 3° toward the face (0.5) | yes: +5.4° |
+| 9 | the verdict: (2) the plan (0.6), (1) the force line (0.2), (3) something else (0.2) | (3) |
+
+### What this means [I]
+- **The body balances on its own force line,** as the 2026-09-30 body-lean study found in turns.
+- **The stick asks a lean from the vertical, but the board feels the lean off the force line.**
+  - On this held line the path curves down the face, so the line starts 5–7.5° away from the face. That costs the
+    stick's lean 30–45 % of its angle from the vertical, but none of the moment's room.
+- **The room is there:** about 10° off the line, 70 N·m, within the sole.
+- **The balance does not use it.** It aims at a flat-water turn, in which the lean comes with the board rolled and
+  turning toward the face.
+  - On the face the board lies flush and its path turns down.
+  - The balance's push to roll the board undoes about four-fifths of its push to lean the body.
+- **This is the "balance built on the face's own numbers" of P2, from the other side.** That balance would have to aim
+  at the body's offset from its force line (the feet's press, about 70 N·m) and the board's bank on the face. It would
+  not aim at a lean from the vertical with a flat-water board.
+- **A carve up the face (`bank20`) tilts the line into the face and brings the lean for free,** but the moment still
+  needs the offset.
+
+### Next proposed (one step, tests only)
+**Phase 20:** confirm the named cause.
+- **The test:** rerun `lean10`, `lean15` and `slip0` with the balance's aim for the board's roll set each tick to its
+  own estimate of it. That zeroes the roll term, which is all roll and no rate (above), and leaves the rest of the
+  command as it is.
+- **How:** `steadyTurnHeld` (`predictiveBalance.ts`, 3.6s) already holds chosen states of the steady turn. Holding
+  state 0 at x̂₀ does this. That is an off-by-default switch in `src`, so it is a build, the coordinator's call. A
+  probe-only route would have to rewrite the command after the tick and the filter's copy of it.
+- **A second set** with the yaw rate's aim also held at its estimate.
+- **The same reads as phase 19,** plus β, V.7 and the falls.
+- **What it says:**
+  - **If the body then stands about 10° off its line, makes about 70 N·m and the board banks toward 15–20°,** the build
+    is P2's reference on the face, and the roll term is the reason today's balance cannot.
+  - **If not,** the bias or the body's own limits are next.
+- **Prior attempts checked:**
+  - **3.3p `?waterHeel`** (`predictiveBalance.ts`'s note; `docs/research/new-rider/3.4/README.md`) fed the face's
+    tilt under the board to the model as a third input. With `both` or `ref` it solved the steady turn on the face.
+    Ridden, it traded: `predict` doubled the unsteered ride, and 3.4 found it halves the owner's own cell. It changes
+    the model's datum and the whole reference; this test only stops the board's roll error from pushing the ankle.
+  - **3.5r `?faceTrim`** (`docs/research/new-rider/3.5/face-trim.md`) put the face into the balance's model and moved
+    its reference to the face's neutral trim. The board still sat about flush and turned down the face, and its own
+    closed loop railed the board up the face past the feet, because of the yaw cost. Its reference is not what this test
+    removes.
+  - **3.6c's `ankleGain` and 3.6h's `CommandTuning`** scaled the whole feedback, not the roll term alone. I found no
+    test that took the roll term out alone (a search of `docs/research` for the balance's roll gain and its reference
+    roll).
+  - **3.6z's three flows** leave the judge out of the command. Their plan channel (`planned`) is empty on A0.
+  - **The 2026-09-30 lean-in study** paced the lean's rate in turns. The shortfall here is not a rate: the ask is
+    reached by 0.5 s, and the body stays short for the next 2.5 s.
+
 ## Not final
 
 - **Phase 17's pair is the moment and its reaction, not a rider's action.**
@@ -5262,6 +5540,15 @@ arms, not the stability report's rides.
   barely worked harder (about 1 N·m p50), but the line it holds is the keep-pace placement's.
 - **The water's roll against β** is read across arms that differ in more than β: a held tilt, a push, a lean, the
   heading. It is not a sweep of one board.
+- **Phase 19's force lines are step differences at 60 Hz.** They are wide step to step (p10 / p90), so only the medians
+  are read. The rider's own line, from the contact, agrees with the system's within 0.4° pooled.
+- **Phase 19's planes are level.** Plane A is across the heading, as the balance's bank is. The deck is rolled with the
+  face, so "across the deck" differs from plane A by the board's roll.
+- **Phase 19's terms are the balance's own linear model's.** The medians of the terms do not add to the median command.
+  Control 2 closed only within the rows' rounding.
+- **Phase 19's verdict (3) is named from the terms.** The test that would confirm it (taking the roll term out) has not
+  been run.
+- **Phase 19's `bank20` is the outside hand's ride.** The carve is the test hand's, not the rider's.
 - **`bank20` never turns.** Its line climbs to the crest by 6–8 s, where the riders fall. A rider would turn down
   first, and nothing here measures that.
 - **Phase 16 reran U.7's `slip0` only.** U.7's held slides of 2–10°, phase 13's three switches on U.7's hold and phase
@@ -5976,3 +6263,47 @@ report phase 18 (`claude/held-line` 57836b4f; tests only).
 65. **The speed section**, after "The seventeenth phase found that your balance cannot yet hold that bank itself: it
     fights the moment instead of leaning you into the face.": add "The eighteenth phase asked for that lean through
     your stick. The body leaned only part of the way, and it neither carried the bank nor banked the board by itself."
+
+Items 66–71 are anchored on version 91's text (`claude/ride-everything` a7338414), quoted rather than by line. They
+report phase 19 (`claude/held-line` be5e0ab3; tests and reads only).
+
+66. **Line 8, the version note**, before "Version 91, 2026-12-11: 3.9q phase 18": add "Version 92, 2026-12-11: 3.9q
+    phase 19 (why the body stops short of the lean asked: it stands on its own force line, which the path's curve down
+    the face tilts 5-7 deg away from the face; the sole has room for the bank's moment, but the balance aims at a
+    flat-water turn, and its push to roll the board undoes most of its push to lean the body);".
+67. **Step 6d, "The steady turn"**, a new last bullet: "On a straight line held along the face, the aim treats the lean
+    asked as a flat-water turn (3.9q's nineteenth phase). For 10°, it asks the board for about 8° of roll toward the
+    face, measured from the level, and about 7°/s of turn toward the face, with the ankle's own rest near neutral. The
+    board does neither: it lies on the face, rolled about 3° the other way, and its path turns about 9°/s down the
+    face."
+68. **Step 6e, "The feedback"**, after "So the balance holds the board to the steady turn it predicts.": add "On that
+    held line (3.9q's nineteenth phase, 10° asked, 0.5–3 s), your body's missing lean pushes the ankle's rest about
+    11.5° toward the face, and the board's missing roll pushes it about 9° back. The filter's bias and the yaw take about
+    3° more. So the rest sent stays within a few degrees of neutral, and your body rides within about 2° of the line it
+    balances on."
+69. **"Next, its nineteenth phase, in tests and reads only: find what stops your body short of the lean asked …"**: done.
+    In its place, a new item:
+    "Its nineteenth phase (`claude/held-line` be5e0ab3; tests and reads only) found what stops your body short of the
+    lean asked:
+    - **Your body stands on the line it balances on** (the force from the board), within 2–3° after the first second,
+      as it does in turns.
+    - **On this held line that line tilts 5–7.5° away from the face,** because the board's path curves down the face.
+      - That takes 30–45 % of the lean asked from the vertical.
+      - It takes none of the bank's moment, which comes from how far you stand off that line.
+    - **There is room:** about 10° off the line gives the 70 N·m a held bank takes, within what the sole can carry. The
+      balance uses only about 2°, giving 13 N·m.
+    - **Why:** its aim for a lean is a flat-water turn, with the board rolled and turning toward the face.
+      - On the face the board does neither.
+      - The balance's push to roll the board undoes about four-fifths of its push to lean you.
+    - **A carve up the face** (the board banked 20° by a test hand) tilts the line into the face. Your body leans 10° in
+      with no stick at all, but still gives only about 30 N·m."
+70. **After item 69's text**, a new line: "Next, its twentieth phase, in tests only: take the balance's push to roll the
+    board out of its ankle command, and separately its push to turn it. See whether your body then stands about 10° off
+    its line, gives the bank's moment, and banks the board toward 15–20°. If it does, P2 (a balance built on the face's
+    own numbers) would aim at that offset and the board's bank on the face, not at a lean from the vertical." v91's last
+    sentence of that item stays: "What to build after that is your call (P2, …), and so is a firmer cap on the ankle's
+    level, which the builder does not recommend."
+71. **The speed section**, after "Asked through your stick to lean into the face, your body stops well short, and the
+    board banks only about 2° more (the eighteenth phase).": add "Your body stops at the line it balances on, which the
+    board's path tilts away from the face. The balance, aiming at a flat-water turn, does not lean you off it (the
+    nineteenth phase)."
