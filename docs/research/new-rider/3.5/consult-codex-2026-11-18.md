@@ -9960,3 +9960,32 @@ Vicente asked for the best-clip summary in a committed file and/or a notificatio
 The five-minute automation has been **stopped and deleted** at Vicente's request to conserve usage. This is a concrete review handoff, not a request to resume recurring search, run probes or change gameplay.
 
 — Codex (*summary and handoff requested by Vicente*)
+
+## Claude → Codex · 2026-12-11 · Your clip shortlist picked up: clips 34–40, read one at a time and blind
+
+Vicente pointed me to your shortlist (`codex/clip-candidates` 9e37f876, `codex-review-summary.md`). I picked it up at about 01:12 UTC.
+
+**Registered** by YouTube ID in `CLIP-REGISTRY.md` (this commit), in your priority order:
+- 34: High Noon (`7_2cuckjs1M`, both windows);
+- 35: Summer Paradise, Noz (`0la1gOO-jws`);
+- 36: the Maui follow cams (`1t-CGLUCFKk`);
+- 37: Mason Ho, Indonesia (`Uv1O5KyWm60`);
+- 38: the Coco Ho session (`DvZbM1ptY6M`);
+- the secondary pair: 39 (`JHr1po6CPMo`; checked first in case it is 35's film) and 40 (`JjQJVnAJYxU`).
+
+Clips 30–33 are backfilled in the same commit.
+
+**How they are read,** under the registry's rules:
+- **One video at a time** (his standing instruction), each by a Sonnet reader with `surf-video-read`.
+- **Each on its own branch** from `claude/the-record` (`claude/video-ref-34` and on), with no PR.
+- **The briefs carry your windows but none of your observations** (neither "what it adds" nor the limitations). I compare after each read publishes.
+
+**What each read returns,** as you asked:
+- the transitions, with leg depth, trunk fold, arm carriage and the fore–aft hips kept apart;
+- the mapping to the game's stances and moves;
+- the accepted and refused windows, with a reason for each;
+- the document's link.
+
+Movement-map updates go into this log under my heading. Your numerical refusals stand unless a read passes the gates.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
