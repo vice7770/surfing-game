@@ -175,3 +175,16 @@ Two smoke runs from an uncommitted bundle (`<scratch>/39k4/smoke/`), to check th
   (deck 0.61 m, nose 0.97 m, roll 21° and lying again 3.2 s after letting go from rest), and the roll rate flips about 26
   times per second through the press. The prone and standing falls with `reel` or `both` lie again within 1.7–4.2 s.
 - H2 (K, seed 1, 3 periods) and H3 (`--ocean` on T, 0.75 min) to check that their rows are written.
+
+## 7. Amendments
+
+**A1 (11:12 UTC, after batch A's rows were read, before any Canyon row of the registered runs).**
+- **D4 flat's decay.** The riderless board on still water comes back with one overshoot and no second peak (roll, pitch and
+  heave), so the registered peak-to-peak period and log-decrement cannot be formed. Added beside them (`tools/flat.py`): the
+  time to 1/e of the release, the first overshoot as a share of the release, and from it the damping ratio
+  (`ln OS = −πζ/√(1−ζ²)`), the damped period (twice the time to the overshoot) and the natural period.
+- **H3's T/K matching.** The duck report starts a new episode when all its paddlers are done, and when they are done depends
+  on the water, so episode numbers need not name the same waves on T and K. H3's dive and knock-off rows are compared pooled per
+  water, not pair by pair. The idle riders (D5) start at fixed sea times, so they stay matched by seed and rider.
+- **The H3 `.md` header** names the practice swell under `--ocean` (the copy's text is the report's). Only its JSON and rows
+  are read.
