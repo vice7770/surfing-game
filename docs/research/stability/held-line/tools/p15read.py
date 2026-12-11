@@ -160,7 +160,9 @@ for sc in scripts:
                 w = W.get(k)
                 if w is not None and (tf is None or k < round(tf * 60)):
                     o['aT0'].append(abs(w['aT']))
-            for k in range(15, kend + 1):
+            # W.5's controls 2-4 over every standing held step to 3 s (from tS 1/60 s, so the rides that fall inside
+            # the ramp count); W.6's reads over tS 0.25-3 s.
+            for k in range(1, kend + 1):
                 b, prev = B.get(k), B.get(k - 1)
                 if b is None or prev is None:
                     continue
@@ -169,23 +171,8 @@ for sc in scripts:
                 left = cross(bu, bf)
                 sg = 1 if dot(bf, t) >= 0 else -1
                 sl = 1 if -dot(left, t) >= 0 else -1
-                o['beta'].append(math.atan2(dot(bu, s), dot(bu, n)) * DEG)
-                fp = unit([bf[i] - dot(bf, n) * n[i] for i in range(3)])
-                lp = list(cross(n, fp))
-                o['nose'].append(dot(bu, fp) * dot(fp, s))
-                o['rail'].append(dot(bu, lp) * dot(lp, s))
-                o['psi'].append(math.degrees(math.acos(max(-1, min(1, -dot(fp, s))))))
-                o['pitch'].append(-math.degrees(math.asin(max(-1, min(1, dot(bu, fp))))))
-                o['roll'].append(abs(math.degrees(math.asin(max(-1, min(1, dot(bu, lp)))))))
                 w, pr, sh, bp = W.get(k), P.get(k), SH.get(k), BP.get(k)
-                if bp is not None and not bp.get('first'):
-                    o['qH'].append(sg * bp['qH'])
-                    o['mH'].append(sl * bp['mH'])
-                if sh is not None:
-                    o['yaw'].append(sh['sig'] * sh['tau'])
                 if w is not None:
-                    o['rid'].append(sg * w['qRid'])
-                    o['aT'].append(abs(w['aT']))
                     if bp is not None and bp.get('qAct') is not None and not bp.get('first'):
                         o['cl_act'].append(bp['qAct'])
                         o['cl_sum'].append(w['qTot'] + bp['qH'])
@@ -202,19 +189,37 @@ for sc in scripts:
                         o['ya_x'].append(sum(yr[j] * (w1[j] - w0[j]) for j in range(3)) / DT)
                         o['ya_y'].append(w['yTot'])
                         o['ya_yh'].append(w['yTot'] + (bp['yH'] if bp is not None and not bp.get('first') else 0))
+                if pr is not None and bp is not None and bp.get('mAct') is not None and not bp.get('first'):
+                    o['pl_act'].append(bp['mAct'])
+                    o['pl_sum'].append(pr['mTot'] + bp['mH'])
+                    o['pl_tot'].append(pr['mTot'])
+                if (b.get('ff') or 0) >= 0.2:
+                    M = b['mb'] + b['mr']
+                    acc = [(b['mb'] * (b['vb'][i] - prev['vb'][i]) + b['mr'] * (b['vr'][i] - prev['vr'][i])) / DT for i in range(3)]
+                    o['cs_x'].append(sum(dot(b.get(x, [0, 0, 0]), s) for x in WPARTS) - M * G * s[1])
+                    o['cs_y'].append(dot(acc, s))
+                if k < 15:
+                    continue
+                o['beta'].append(math.atan2(dot(bu, s), dot(bu, n)) * DEG)
+                fp = unit([bf[i] - dot(bf, n) * n[i] for i in range(3)])
+                lp = list(cross(n, fp))
+                o['nose'].append(dot(bu, fp) * dot(fp, s))
+                o['rail'].append(dot(bu, lp) * dot(lp, s))
+                o['psi'].append(math.degrees(math.acos(max(-1, min(1, -dot(fp, s))))))
+                o['pitch'].append(-math.degrees(math.asin(max(-1, min(1, dot(bu, fp))))))
+                o['roll'].append(abs(math.degrees(math.asin(max(-1, min(1, dot(bu, lp)))))))
+                if bp is not None and not bp.get('first'):
+                    o['qH'].append(sg * bp['qH'])
+                    o['mH'].append(sl * bp['mH'])
+                if sh is not None:
+                    o['yaw'].append(sh['sig'] * sh['tau'])
+                if w is not None:
+                    o['rid'].append(sg * w['qRid'])
+                    o['aT'].append(abs(w['aT']))
                 if pr is not None:
                     o['prid'].append(sl * pr['mRid'])
-                    if bp is not None and bp.get('mAct') is not None and not bp.get('first'):
-                        o['pl_act'].append(bp['mAct'])
-                        o['pl_sum'].append(pr['mTot'] + bp['mH'])
-                        o['pl_tot'].append(pr['mTot'])
                 if (b.get('ff') or 0) < 0.2:
                     continue
-                M = b['mb'] + b['mr']
-                acc = [(b['mb'] * (b['vb'][i] - prev['vb'][i]) + b['mr'] * (b['vr'][i] - prev['vr'][i])) / DT for i in range(3)]
-                ws = sum(dot(b.get(x, [0, 0, 0]), s) for x in WPARTS) - M * G * s[1]
-                o['cs_x'].append(ws)
-                o['cs_y'].append(dot(acc, s))
                 v = [(b['mb'] * b['vb'][i] + b['mr'] * b['vr'][i]) / M for i in range(3)]
                 ph = unit([v[0], 0, v[2]])
                 for name, k0, k1 in WINS:
@@ -224,7 +229,7 @@ for sc in scripts:
 
 print('# 3.9q phase 15: the constant push (amendment W; `tools/p15read.py`)\n')
 print(f'`{run}`, Big seeds {seeds}. U.7\'s 15 rides; steps standing, tS 0.25-3 s unless said. + tilts the board toward the top of the face.\n')
-print('## Controls (W.5 2-4)\n')
+print('## Controls (W.5 2-4), over every standing held step to 3 s\n')
 print('| script | roll: qAct on qTot + qH, slope, R2 | qAct on qTot alone, slope, R2 | pitch: mAct on mTot + mH, slope, R2 | mAct on mTot alone, slope, R2 | yaw: yTot + yH on I dw/dt, slope, R2 | yTot alone, slope, R2 | along s on the face: water + body + gravity on M a.s, slope, R2, residual p50 N |')
 print('|---|---|---|---|---|---|---|---|')
 for sc in scripts:

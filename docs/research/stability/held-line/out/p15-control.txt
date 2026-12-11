@@ -1,0 +1,7 @@
+# 3.9q phase 15, W.5 control 1: slip0's rows (tools/p11control.py) and fins' tap (tools/p14fincmp.py), p14/A0 against p15/A0, Big seeds 1-4
+seed 1: p14/A0 20522 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p15/A0: []
+seed 2: p14/A0 26476 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p15/A0: []
+seed 3: p14/A0 24740 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p15/A0: []
+seed 4: p14/A0 17416 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p15/A0: []
+EQUAL
+FINTAP EQUAL

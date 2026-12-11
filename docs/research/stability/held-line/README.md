@@ -117,6 +117,16 @@
       tilt. The lean ends up in the ankle, at about four times what the sole can carry.
     - **Next proposed:** a small constant push instead of a hold, to see whether a moment you could supply keeps the
       board on the face without the falls.
+17. A small constant push on the board, instead of a hold, with its heading held on its path.
+    - **Pressing the uphill rail into the face drops every rider down the face within half a second,** even at 10 N·m,
+      a tenth of what your sole can carry. The water then rolls the board further in, so your feet must hold back four
+      to ten times the push.
+    - **Lifting the nose keeps the board on the face, but by braking it.** At 20 N·m it slows to the crest's speed
+      within a second, and the crest catches the riders within about 3 s. At 40 N·m it throws them over the nose
+      within half a second.
+    - **No push holds the line at speed.**
+    - **Next proposed:** find which part of the water rolls a railed board further in, and ask the water-physics
+      advisor whether it should.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -164,6 +174,14 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   - the forces along the path (`tools/p14path.py`);
   - the hand's moment tails (`tools/p14hand.py`);
   - the crest's speed (`tools/p14crest.py`).
+- phase 15: W (05:02, before any run; 80f01f6a, with the coordinator's `tools/p13split.py` reproduced before it).
+  These were added after rows were read and are not registered:
+  - the controls read over every standing held step to 3 s, not only tS 0.25–3 s (`tools/p15read.py`);
+  - the falls by `tools/p14falls.py`;
+  - the fall's side against the face, the roll and pitch budgets over tS 0–0.5 s, and the early tilt by sixths of a
+    second (`tools/p15why.py`);
+  - the added-mass entry against the roll rate and the heave, and where the nose-pushed riders fall (inline checks,
+    reported in the phase 15 section).
 
 Every number below gives its input, sample, time and frame.
 
@@ -4208,8 +4226,206 @@ which is the only thing that lets the line point along the wave.
 reference, not a moment on the board. It turned the board down the face, which U.7's hold now prevents. Phase 13's
 U.7 is a yaw hand. No bias on the board's tilt has been ridden.
 
+## Phase 15: a soft push instead of a lock (amendment W)
+
+**The question** (the coordinator's brief, 04:59): with a constant push the rider's feet could supply, instead of a
+lock, does the board stay tilted toward the top of the face without the falls? Does it stay on the face through the
+ride, and at what speed?
+
+**The answer: no.**
+- **Pressing the uphill rail drops every rider down the face within half a second, at every size.** This held from
+  10 N·m, a tenth of what the sole can carry.
+- **Lifting the nose keeps the board on the face, but only by braking it.** At 20 N·m the board slows to the crest's
+  speed and the crest catches the riders within about 3 s. At 40 N·m it throws them over the nose within half a second.
+- **No arm holds the line** (V.7, unchanged).
+
+**Runs:** `p15/A0` (bundle `push-probe.mjs`, 80f01f6a), Big seeds 1–4, A0, 8 s, his address on the Canyon with `vb`,
+fins ×1, `SLIPHOLD=sys`, 05:07–05:22 UTC. Every arm is `hisway:slip0` (U.7's yaw hold at slide 0) with a constant
+moment on the board alone, ramped in over 0.25 s:
+- **`rail10`, `rail20`, `rail40`:** about the board's long axis f, rolling its uphill rail into the face;
+- **`nose20`, `nose40`:** about its side axis, lifting its nose.
+
+**Rides:** U.7's 15 per arm. No ride was flagged (|f·t| ≥ 0.1 at the first held step on all 15). The reader is
+`tools/p15read.py` (`out/p15-read.md`). The post hoc reads are `tools/p15why.py` (`out/p15-why.md`) and
+`tools/p14falls.py`.
+
+### The controls (W.5) [M]
+1. **`slip0` is byte-equal to phase 14's,** rows and fins' tap, on all four seeds.
+2. **The roll ledger closes with the push** at every arm: qAct on qTot + qH has slope 0.9985–1.0085 and R² ≥ 0.9999
+   (n 101–2189). On the rail arms qTot alone has slope −0.15 to 0.02 and R² ≤ 0.17.
+   **The pitch ledger closes at four arms of six.** mAct on mTot + mH has slope 0.984–1.001 at `rail10` and the nose
+   arms, but **0.947 at `rail20` and 1.069 at `rail40`**, both outside 0.95–1.05 (R² 0.993 and 0.988). Those two arms
+   put no push about the pitch axis, and their rides fall within 0.13–0.25 s of rolling fast, so the miss is the
+   pitch ledger's own. The roll ledger, on the push's own axis, passes there.
+3. **The yaw ledger closes with the push** (yTot + yH on I dω/dt): slope 0.987–1.011, R² ≥ 0.998. On the nose arms
+   yTot alone has slope 1.24–1.37.
+4. **The closure along s passes:** slope 1.0000–1.0002, R² 1.0000, residual p50 0.13–0.14 N.
+5. **The coordinator's split is reproduced,** before W (see phase 14's correction).
+
+The controls are read over every standing held step to 3 s, so that `rail40`'s rides, which fall within the ramp,
+count. The reader's first version read them over tS 0.25–3 s like the rest, and was changed after the rows were read
+(this changes `slip0`'s yaw slope from 1.0038 to 1.0019).
+
+### The falls [M] (`out/p15-read.md`, `tools/p14falls.py`, `out/p15-why.md`)
+
+| arm | fell within 2 s / 4 s / by 8 s | fall time p50 (p25–p75), s | where they fall |
+|---|---|---|---|
+| `slip0` | 0 / 0 / 5 | 7.73 (7.48–7.93) | late, off the face, at 0.7–2.2 m/s |
+| `rail10` | 15 / 15 / 15 | 0.38 (0.33–0.40) | all 15 down the face, past the downhill rail (capture point 0.43 m across) |
+| `rail20` | 15 / 15 / 15 | 0.25 (0.23–0.25) | all 15 down the face (0.41 m across) |
+| `rail40` | 15 / 15 / 15 | 0.13 (0.12–0.13), inside the ramp | all 15 down the face (0.41 m across) |
+| `nose20` | 3 / 12 / 15 | 2.83 (2.18–3.40) | 10 of 15 within 2 m of the crest, at 2–5 m/s; 3 lost the board |
+| `nose40` | 14 / 15 / 15 | 0.50 (0.47–0.72) | 13 of 15 over the nose, the board slowing at 12 m/s² p50 |
+
+### The tilt (W.6, tS 0.25–3 s, standing) [M]
+
+| arm | steps | β p50 (p10 / p90), ° | rail's share | heading from straight down p50, ° | roll p50, ° | nose up p50, ° |
+|---|---|---|---|---|---|---|
+| `slip0` | 2490 | 1.9 (−0.2 / 13.0) | 0.17 | 22.8 | 3.6 | 3.2 |
+| `rail10` | 124 | 27.6 (23.1 / 32.3) | 0.81 | 51.8 | 28.6 | 8.2 |
+| `rail20` | 8 | 37.9 (34.7 / 42.8) | 0.87 | 42.5 | 46.7 | 5.5 |
+| `rail40` | 0 | – | – | – | – | – |
+| `nose20` | 1979 | 18.3 (8.2 / 54.3) | 0.05 | 25.4 | 4.1 | 19.5 |
+| `nose40` | 435 | 24.8 (17.1 / 61.2) | 0.15 | 38.9 | 6.1 | 24.4 |
+
+- **Every ride tilts toward the top of the face in its first half second, pushed or not** (post hoc,
+  `out/p15-why.md`). By sixths of a second:
+  - **`slip0`:** β p50 is 21.0° at tS 0.18–0.33 s and 18.3° at 0.35–0.5 s, about half of it the rail (share
+    0.57–0.62). It is back under 1° by 0.68–0.83 s.
+  - **`rail10`:** 25.6° and 29.8° (share 0.78–0.82), and it does not come back; its riders fall first.
+- **On the rail arms the tilt is the rail** (0.81–0.87 of it), and it goes on past 25°.
+- **On the nose arms it is the nose** (0.85–0.95).
+
+### The moments [M]
+**Over tS 0.25–3 s** (registered; + toward the top of the face, p50 with p25 / p75):
+
+| arm | push: roll / pitch | coupling's roll | coupling's pitch | ankle \|aT\| p50 / p90 | ankle \|aT\| p50 / p90, tS 0–0.5 s | yaw hand toward the low side |
+|---|---|---|---|---|---|---|
+| `slip0` | – | −15.6 (−27.3 / 2.9) | 125 (98 / 149) | 23 / 49 | 40 / 64 | 0.6 (−0.4 / 2.0) |
+| `rail10` | 10 / 0 | −102 (−117 / −74) | 236 (213 / 266) | 150 / 484 | 63 / 269 | 32.7 (29.1 / 37.6) |
+| `rail20` | 20 / 0 | −143 (−160 / −130) | 287 (272 / 315) | 907 / 1106 | 158 / 543 | 39.1 (34.7 / 43.6) |
+| `rail40` | – | – | – | – | 363 / 975 | – |
+| `nose20` | 0 / 20 | −8.2 (−18.1 / 1.6) | 52 (16 / 89) | 7 / 24 | 16 / 49 | 4.4 (0.8 / 8.3) |
+| `nose40` | 0 / 40 | −16.8 (−31.5 / −5.6) | −49 (−91 / 98) | 14 / 53 | 14 / 50 | 4.2 (0.3 / 11.3) |
+
+**The roll budget over tS 0–0.5 s** (post hoc, `out/p15-why.md`; p50, N·m, + into the face; the push is still ramping):
+
+| arm | push | water | its added-mass part | its pressure part | its radiation part | the coupling |
+|---|---|---|---|---|---|---|
+| `slip0` | 0 | −43.8 | −4.9 | −29.6 | −6.3 | +44.0 |
+| `rail10` | 8.0 | +34.5 | +100.5 | −39.7 | −12.7 | −41.3 |
+| `rail20` | 9.3 | +62.9 | +132.3 | −40.3 | −17.9 | −74.5 |
+| `rail40` | 10.7 | +62.8 | +171.8 | −62.5 | −30.2 | −79.2 |
+
+1. **The rail press is amplified by the water.** Without the push, the water rolls the board out of the face, by
+   44 N·m, and the feet hold it in. With 8–11 N·m of push on the rail, the water turns over to rolling it in, by
+   35–63 N·m, and the feet must hold it back by 41–79 N·m. The pressure still rolls it out. The term that turns over
+   is the ledger's added-mass entry, at +100 to +172 N·m.
+2. **The added-mass entry does not follow the board's roll rate or its heave.**
+   - On `rail10` and `rail20` it stays +106 to +143 N·m whether the board is rolling into the face or out of it at
+     under 2 rad/s. It reverses only when the board rolls out faster than that.
+   - On the board's acceleration along its own up it has R² ≤ 0.11; on the velocity along it, R² ≤ 0.23.
+   - That entry carries the water's implicit added mass and water entry along each patch's surface normal, the submerged
+     plate's inertia, and ruling 3's push of the water's own acceleration on the added mass (`BoardBody.ts`, "Ruling 3
+     (`WATER_INERTIA`)") where a sample carries wall water or the library's acceleration.
+   - **Which of these rolls the railed board is not split by these rows.**
+3. **The railed board also turns its nose up the face.** The yaw hand holds it straight with 33–39 N·m, more than the
+   push itself (0.6 N·m on `slip0`).
+4. **The ankle carries it.** On the rail arms |aT| p90 is 269–975 N·m in the first half second, against the sole's
+   96 N·m. The nose arms stay within it: p90 24–53 N·m.
+
+### The ride (W.6) [M]
+
+| arm | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s |
+|---|---|---|---|---|---|---|
+| `slip0` | 15, 15, 3.8, 9.5 | 15, 11, 6.5, 11.3 | 15, 4, 10.6, 10.6 | 15, 3, 13.1, 8.8 | 15, 1, 15.0, 5.1 | 10, 1, 8.2, 2.7 |
+| `rail10`–`rail40` | 0 | 0 | 0 | 0 | 0 | 0 |
+| `nose20` | 13, 13, 3.0, 7.1 | 12, 12, 3.0, 6.3 | 6, 4, 6.4, 7.0 | 3, 1, 7.2, 4.2 | 1, 1, 1.8, 4.8 | 0 |
+| `nose40` | 3, 3, 3.0, 4.6 | 1, 1, 1.8, 3.8 | 0 | 0 | 0 | 0 |
+
+Each cell gives: rides standing, those on the face (ff ≥ 0.2), the distance ahead of the crest p50 (m), and the ground
+speed p50 (m/s).
+
+**On the face** (M a·s p50 with p25 / p75, and the mean M a along the ground path, N):
+
+| arm | tS 0.25–1 s | tS 1–3 s |
+|---|---|---|
+| `slip0` | −183 (−213 / −134), +122 | −145 (−198 / −90), +90 |
+| `rail10` | +218 (178 / 267), −89 (124 steps) | – |
+| `rail20` | +252 (171 / 337), −23 (8 steps) | – |
+| `nose20` | +34 (−46 / 81), −110 | +47 (−21 / 171), −129 |
+| `nose40` | +143 (70 / 208), −260 | +92 (−14 / 409), −228 (78 steps) |
+
+- **The rail press pushes the board up the face hard,** at +218 to +252 N against `slip0`'s −183 N. It slows the board
+  along its path, and the rider falls the other way, down the face.
+- **The nose lift holds the board on the face** (12 of 12 standing at 2 s, 3 m ahead of the crest). It does so by
+  braking: 110–130 N against the path at 20 N·m, and 230–260 N at 40 N·m. The board is at the crest's speed by 1 s
+  (7.1 m/s; the crest moves at 6.7 m/s, phase 14) and below it by 2 s (6.3 m/s). Then the crest catches it.
+- **V.7:** (a) is met by no arm; `nose20` is the nearest, at +41.8 N against ±20. (b) is met by no arm: 0 of 15 stand
+  on the face at 8 m/s or more at 4 s, against 2 on `slip0`. **No arm holds the line.**
+
+### The predictions, scored (W.7)
+1. Controls 1, 2 and 4 pass (0.9, 0.85, 0.9): **1 and 4 right; 2 partly wrong.** The roll passes, but the pitch fails
+   at `rail20` and `rail40`.
+2. `rail40`'s β at most 3° above `slip0`'s (0.6): **wrong.** `rail40` has no standing step in the window. At 0.1 s it
+   is at 25.4° against 7.8°, and `rail10` is at 27.6° against 1.9°.
+3. Falls within 4 s ≤ 2 at `rail10`/`rail20` (0.6) and ≤ 4 at `rail40` (0.5): **wrong** (15, 15, 15).
+4. Falls within 4 s ≤ 2 at `nose20` (0.6) and at `nose40` (0.5): **wrong** (12, 15).
+5. Some arm meets V.7's (a) (0.15); some arm holds the line (0.05): **neither, right.**
+6. `rail40`'s ground speed at 4 s within ±1 m/s of `slip0`'s (0.6): **wrong.** No ride stands.
+7. The coupling's roll at `rail40` ≥ 30 N·m more negative than `slip0`'s (0.6): **not readable as registered** (no
+   standing step in tS 0.25–3 s). In that window `rail10` is 87 N·m more negative. Over tS 0–0.5 s (post hoc)
+   `rail40` is 123 N·m more negative.
+8. `rail40`'s |aT| p90 under 96 N·m (0.5): **wrong.** It is 975 N·m over tS 0–0.5 s, with no step in the registered
+   window.
+9. More rides on the face at 3 s at `rail40` than at `slip0` (0.35): **wrong** (0 against 4).
+10. `rail40`'s M a·s ≥ 30 N above `slip0`'s over tS 0.25–1 s (0.4): **not readable as registered.** It held at
+    `rail10` (+401 N) and `rail20` (+435 N).
+11. `nose40`'s M a along the path ≥ 20 N below `slip0`'s over tS 0.25–1 s (0.5): **right** (−260 against +122).
+
+[I] I expected the balance to take up the push and the falls to stay near `slip0`'s. Instead the water multiplied the
+rail press into a roll the feet cannot hold, and the nose lift cost more speed than it bought face.
+
+### What it answers
+1. **A rider's rail press does not hold this line in the game.** 10 N·m on the uphill rail is a tenth of what the sole
+   carries. It becomes 41–79 N·m on the feet within half a second, because the water then rolls the board further in,
+   and every rider falls down the face within 0.13–0.4 s. The roll's amplifier is the ledger's added-mass entry, whose
+   source is open.
+2. **A nose lift holds the board on the face, at the crest's speed.** That is no line: the crest catches the board
+   within 2–4 s.
+3. **[I] On this wave nothing tried so far holds the line at speed.** This covers the heading held (phase 13), the tilt
+   held (phase 14) and the tilt pushed (phase 15). Of these, only the heading held keeps the rider standing. The rail
+   is the one way to the top of the face that does not brake the board, and the game's water rolls a railed board
+   further in.
+
+### Proposed next step
+**Phase 16, tests only: where the water's roll into the face comes from on a railed board.**
+- Split the roll ledger's added-mass entry by source on `rail10` and `slip0` over tS 0–0.5 s: water entry, the implicit
+  added mass, the submerged plate's inertia, and ruling 3's water-acceleration push. Split it also by side of the
+  board's centre line.
+- Ask the water-physics advisor whether a board pressed onto its uphill rail should be rolled further in by the water.
+- If it should, the rail needs the rider's lean into the face, which is the balance's (P2, his call). If it should not,
+  the term is a modelling error, and it weighs on phase 14's falls as well.
+
+**Prior attempts checked:**
+- No earlier round split the added-mass entry's roll on a banked board.
+- The wobble study (`docs/research/stability/wobble/README.md`) placed ruling 3's push and `plateWall` in the ledgers
+  for closure, not for their physics.
+- The 2026-11-13 wall study (`docs/research/board-in-water/b-wall/README.md`) found no wall water on the Canyon.
+  Whether the library's acceleration reaches the Canyon's samples here is not checked.
+
 ## Not final
 
+- **Phase 15's push is on the board alone,** standing for the rider's weight shift. Its reaction is not put on the
+  body, and the balance does not know it is pressing: its reference stays as built.
+- **Phase 15's push is fixed in size and sign for the ride,** ramped in over 0.25 s. `rail40`'s rides all fell inside
+  the ramp, at 0.12–0.13 s, so its registered reads (tS 0.25–3 s) are empty. `rail20`'s have 8 steps.
+- **The yaw hand holds the railed board straight** with 33–39 N·m. A railed board free to turn would carve up the
+  face. That is a turn, not this line, and it was not tried here.
+- **The added-mass entry's roll is not split by source.** Its share of ruling 3's push, which acts where a sample
+  carries wall water or the library's acceleration, is not known on the Canyon.
+- **Phase 15's pitch ledger misses at `rail20` and `rail40`** (slopes 0.947 and 1.069), in rides that fall within
+  0.25 s of rolling fast. The roll ledger, on the push's axis, closes there.
 - **Phase 14's hand turns the board about the face's level axis, not its own long axis** (V.2c, after the smoke test
   failed). On this line that axis is mostly the board's pitch. A hand about the long axis could not reach the targets:
   |f·t| was p50 0.45 on phase 13's held rides.
@@ -4737,3 +4953,32 @@ anchored on version 86.
     and at what speed. The speed itself would have to come from the board's speed against the crest, the only thing
     that lets the line point along the wave." v85's last two sentences stay: what to build is your call; P2 and the
     firmer ankle cap stay candidates.
+
+Items 46–47 are anchored on version 86's text (`claude/ride-everything` eec2e8fa), quoted rather than by line.
+
+46. **Line 8, the version note**, before "Version 86, 2026-12-11: 3.9q phase 14": add "Version 87, 2026-12-11: 3.9q
+    phase 15 (a constant push instead of a hold. Pressing the uphill rail, even at 10 N·m, drops every rider down the
+    face within half a second, as the water rolls the board further in. Lifting the nose keeps the board on the face by
+    braking it to the crest's speed, and the crest catches it within about 3 s);".
+47. **"Next, its fifteenth phase, in tests only: …"**: done (`claude/held-line`, phase 15; tests only). In its place:
+    - Its fifteenth phase put a small constant push on the board instead of a hold, with its heading held on its path.
+      The push was within what your sole can carry: 10, 20 or 40 N·m pressing the uphill rail into the face, or 20 or
+      40 N·m lifting the nose.
+    - **The rail.** Every rider fell down the face within 0.13–0.4 s, 15 of 15 at each size.
+      - Without the push, the water rolls the board out of the face, by about 44 N·m in the first half second.
+      - With it, the water rolls the board further in, by 35–63 N·m. Your feet must hold back 41–79 N·m, four to ten
+        times the push, and the ankle reaches 270–980 N·m (p90) against the sole's 96.
+      - The board is pushed hard up the face, and you fall the other way.
+      - The water's term that turns over is its added-mass entry. Which part of it does so is not yet known.
+    - **The nose.** At 20 N·m the board stays on the face near the crest (12 of 12 standing at 2 s, 3 m ahead of it),
+      but only by braking. It is at the crest's speed by 1 s (7.1 m/s) and below it by 2 s, and the crest catches 12 of
+      15 within 4 s. At 40 N·m it brakes so hard that 13 of 15 go over the nose within about half a second.
+    - **The line.** No push held the line at speed. Of the heading held, the tilt held and the tilt pushed, only the
+      heading held keeps you standing.
+
+    After it, a new line: "Next, its sixteenth phase, in tests only: find which part of the water rolls a railed board
+    further into the face (water entry, the water's inertia, the water's own acceleration on the board, the submerged
+    plate), and ask the water-physics advisor whether a real board pressed onto its uphill rail would be. If it would,
+    the rail needs your lean into the face, which is the balance's to give (P2, your call). If not, it is a modelling
+    error, and it also weighs on the fourteenth phase's falls." v86's last two sentences stay: what to build after
+    that is your call; P2 and the firmer ankle cap stay candidates, and the builder does not recommend the cap.

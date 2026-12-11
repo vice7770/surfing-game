@@ -1,0 +1,36 @@
+- `hisway:slip0`: flagged 0; the fall's side {('left', 'up the face'): 2, ('right', 'up the face'): 2, ('tail', 'down the face'): 1}; beta p50 at 0.1 / 0.2 / 0.3 s 7.8 / 19.2 / 21.5 deg (rides 15 / 15 / 15)
+  - roll, tS 0-0.5 s, p50 N m: push 0.0, water -43.8, gyro -0.0, coupling 44.0, net -; water parts B -2.2, P -29.6, Am -4.9, Rad -6.3, Fin 1.9
+  - pitch, tS 0-0.5 s, p50 N m: push 0.0, water -242.1, coupling 243.0; water parts B -24.4, P -148.0, Am -4.5, Rad -50.0
+  - tS 0-0.5 s: yaw hand toward the low side p50 2.7 N m; ankle |aT| p50 / p90 41 / 64 N m; the body's tilt on the board p50 / p90 2.2 / 5.9 deg
+  - beta p50 and the rail's share by sixths of a second: 0.02-0.17 s: 6.4 deg, rail 0.49 (n 150); 0.18-0.33 s: 21.0 deg, rail 0.57 (n 150); 0.35-0.50 s: 18.3 deg, rail 0.62 (n 150); 0.52-0.67 s: 8.0 deg, rail 0.66 (n 150); 0.68-0.83 s: 0.9 deg, rail 0.25 (n 150); 0.85-1.00 s: 0.3 deg, rail -1.82 (n 150)
+  - ground speed p50 at 0.5 / 1 / 2 s 7.8 / 9.5 / 11.3 m/s (rides 15 / 15 / 15); nose up against the horizon p50 -8.8 / -12.6 / -8.9 deg
+- `hisway:rail10`: flagged 0; the fall's side {('left', 'down the face'): 15}; beta p50 at 0.1 / 0.2 / 0.3 s 11.5 / 23.4 / 26.5 deg (rides 15 / 15 / 15)
+  - roll, tS 0-0.5 s, p50 N m: push 8.0, water 34.5, gyro -0.0, coupling -41.3, net 1.4; water parts B -4.4, P -39.7, Am 100.5, Rad -12.7, Fin -1.1
+  - pitch, tS 0-0.5 s, p50 N m: push 0.0, water -223.8, coupling 227.8; water parts B -29.3, P -135.1, Am 22.8, Rad -79.8, Fr -1.4
+  - tS 0-0.5 s: yaw hand toward the low side p50 23.5 N m; ankle |aT| p50 / p90 65 / 275 N m; the body's tilt on the board p50 / p90 6.4 / 10.5 deg
+  - beta p50 and the rail's share by sixths of a second: 0.02-0.17 s: 9.6 deg, rail 0.67 (n 150); 0.18-0.33 s: 25.6 deg, rail 0.78 (n 145); 0.35-0.50 s: 29.8 deg, rail 0.82 (n 36); 0.52-0.67 s: 42.4 deg, rail 0.89 (n 3)
+  - ground speed p50 at 0.5 / 1 / 2 s 6.1 / - / - m/s (rides 1 / 0 / 0); nose up against the horizon p50 1.9 / - / - deg
+- `hisway:rail20`: flagged 0; the fall's side {('left', 'down the face'): 15}; beta p50 at 0.1 / 0.2 / 0.3 s 15.9 / 27.7 / 45.6 deg (rides 15 / 15 / 1)
+  - roll, tS 0-0.5 s, p50 N m: push 9.3, water 62.9, gyro -0.0, coupling -74.5, net 2.2; water parts B -5.3, P -40.3, Am 132.3, Rad -17.9, Fin -0.6
+  - pitch, tS 0-0.5 s, p50 N m: push 0.0, water -180.9, coupling 190.1; water parts B -26.0, P -73.3, Am 5.4, Rad -80.2, Fr -1.5
+  - tS 0-0.5 s: yaw hand toward the low side p50 8.3 N m; ankle |aT| p50 / p90 170 / 572 N m; the body's tilt on the board p50 / p90 5.4 / 7.6 deg
+  - beta p50 and the rail's share by sixths of a second: 0.02-0.17 s: 13.4 deg, rail 0.76 (n 150); 0.18-0.33 s: 29.3 deg, rail 0.85 (n 59)
+  - ground speed p50 at 0.5 / 1 / 2 s - / - / - m/s (rides 0 / 0 / 0); nose up against the horizon p50 - / - / - deg
+- `hisway:rail40`: flagged 0; the fall's side {('left', 'down the face'): 15}; beta p50 at 0.1 / 0.2 / 0.3 s 25.4 / - / - deg (rides 14 / 0 / 0)
+  - roll, tS 0-0.5 s, p50 N m: push 10.7, water 62.8, gyro -0.0, coupling -79.2, net 3.1; water parts B -5.7, P -62.5, Am 171.8, Rad -30.2, Fin -0.9
+  - pitch, tS 0-0.5 s, p50 N m: push 0.0, water -123.0, coupling 129.4; water parts B -21.8, P 49.6, Am -62.3, Rad -84.5, Fr -1.6
+  - tS 0-0.5 s: yaw hand toward the low side p50 0.9 N m; ankle |aT| p50 / p90 563 / 977 N m; the body's tilt on the board p50 / p90 3.3 / 4.4 deg
+  - beta p50 and the rail's share by sixths of a second: 0.02-0.17 s: 11.4 deg, rail 0.82 (n 101)
+  - ground speed p50 at 0.5 / 1 / 2 s - / - / - m/s (rides 0 / 0 / 0); nose up against the horizon p50 - / - / - deg
+- `hisway:nose20`: flagged 0; the fall's side {('left', 'down the face'): 3, ('nose', 'down the face'): 2, ('tail', 'down the face'): 5, ('left', 'up the face'): 2, ('right', 'up the face'): 3}; beta p50 at 0.1 / 0.2 / 0.3 s 8.8 / 22.5 / 25.9 deg (rides 15 / 15 / 15)
+  - roll, tS 0-0.5 s, p50 N m: push 0.0, water -14.7, gyro -0.0, coupling 14.7, net -0.3; water parts B -1.2, P -14.5, Am 4.5, Rad -2.9, Fin 3.6
+  - pitch, tS 0-0.5 s, p50 N m: push 20.0, water -211.0, coupling 203.8; water parts B -34.3, P -307.2, Am 235.6, Rad -90.2
+  - tS 0-0.5 s: yaw hand toward the low side p50 1.9 N m; ankle |aT| p50 / p90 16 / 50 N m; the body's tilt on the board p50 / p90 2.1 / 7.2 deg
+  - beta p50 and the rail's share by sixths of a second: 0.02-0.17 s: 7.4 deg, rail 0.43 (n 150); 0.18-0.33 s: 24.3 deg, rail 0.44 (n 150); 0.35-0.50 s: 20.5 deg, rail 0.30 (n 150); 0.52-0.67 s: 15.0 deg, rail 0.09 (n 150); 0.68-0.83 s: 15.1 deg, rail -0.01 (n 149); 0.85-1.00 s: 15.8 deg, rail -0.09 (n 130)
+  - ground speed p50 at 0.5 / 1 / 2 s 6.8 / 7.1 / 6.3 m/s (rides 15 / 13 / 12); nose up against the horizon p50 4.4 / 3.2 / 3.5 deg
+- `hisway:nose40`: flagged 0; the fall's side {('nose', 'down the face'): 13, ('right', 'up the face'): 1, ('left', 'up the face'): 1}; beta p50 at 0.1 / 0.2 / 0.3 s 9.7 / 24.8 / 26.4 deg (rides 15 / 15 / 15)
+  - roll, tS 0-0.5 s, p50 N m: push 0.0, water -4.7, gyro 0.0, coupling 4.5, net -0.3; water parts P -10.8, Am 6.5, Rad -1.6, Fin 2.9
+  - pitch, tS 0-0.5 s, p50 N m: push 40.0, water -179.0, coupling 162.2; water parts B -36.2, P -372.7, Am 391.6, Rad -117.6
+  - tS 0-0.5 s: yaw hand toward the low side p50 0.8 N m; ankle |aT| p50 / p90 15 / 51 N m; the body's tilt on the board p50 / p90 2.7 / 10.6 deg
+  - beta p50 and the rail's share by sixths of a second: 0.02-0.17 s: 8.2 deg, rail 0.38 (n 150); 0.18-0.33 s: 26.1 deg, rail 0.36 (n 150); 0.35-0.50 s: 24.3 deg, rail 0.15 (n 128); 0.52-0.67 s: 17.8 deg, rail 0.01 (n 59); 0.68-0.83 s: 18.7 deg, rail 0.02 (n 42); 0.85-1.00 s: 22.9 deg, rail -0.01 (n 38)
+  - ground speed p50 at 0.5 / 1 / 2 s 6.6 / 4.6 / 3.8 m/s (rides 7 / 3 / 1); nose up against the horizon p50 8.2 / 15.5 / 56.4 deg
