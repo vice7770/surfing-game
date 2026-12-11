@@ -42,6 +42,24 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 05:58 UTC (surfer track): correction. The 3.9q test hands skipped the water's added mass;
+  version 87's "the water rolls a railed board further in" is withdrawn; phase 16 redirected to rerun the hands.**
+  - **The advisor's read** (`claude/rail-roll-read` a1511b44):
+    - A real board pressed onto its rail is righted by the water.
+    - The probe pushed with `applyImpulse`, outside the solve that shares the board's motion with its added mass (about
+      16x the board's roll inertia). So its hands acted about 10-17x too hard in roll and pitch.
+    - The game's feet push inside the solve, so the riding is not affected.
+  - **Checked:** BoardBody's `impulseAt` and the solve. p15-why's rows give 13.2/14.8/16.5x the push in roll on the
+    rail arms, and 12.0/9.9x in pitch on the nose arms.
+  - **Under review until rerun:** phase 13's held heading, phase 14's bank hand, phase 15's pushes, and any earlier
+    phase that used a probe hand.
+  - **Records:** HtSM v88 d3db7a04 (republished); consult 1c535a43.
+  - **Running:** phase 16 (builder, opus, high): an A/B check of the mechanism, the hands moved inside the solve, and
+    the reruns.
+  - **For Vicente:**
+    - The leash, the detached surfer, board recovery and duck diving use the same direct push. They are not the
+      standing ride; changing them is his call.
+    - What to build for the line, P2 and the ankle cap. 3.9h waits for the line.
 - **Status, 2026-12-11, 05:34 UTC (surfer track): 3.9q phase 15 reviewed. A gentle push holds no line; phase 16 and
   the advisor's read are running.**
   - **The test** (`claude/held-line` e77b6e72; tests only): a constant push the feet could supply, with the heading
