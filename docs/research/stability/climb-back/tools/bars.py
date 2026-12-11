@@ -7,12 +7,15 @@ spec.json: {"title": ..., "sub": ..., "unit": "of 42", "max": 42, "note": ...,
 """
 import json
 import sys
+import textwrap
 
 spec = json.load(open(sys.argv[1]))
 out = sys.argv[2]
 bars = spec['bars']
 W, L, R, ROW, TOP = 1400, 520, 220, 74, 150
-H = TOP + ROW * len(bars) + (90 if spec.get('note') else 40)
+# The note wraps at 141 characters (a one-line note is drawn as before; coordinator, 2026-12-11: bars-held's ran off the edge).
+NOTE = textwrap.wrap(spec['note'], 141) if spec.get('note') else []
+H = TOP + ROW * len(bars) + (90 + 26 * (len(NOTE) - 1) if NOTE else 40)
 vmax = spec.get('max') or max(b['value'] for b in bars) or 1
 X = lambda v: L + (W - L - R) * v / vmax
 s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Helvetica, Arial, sans-serif">',
@@ -29,8 +32,8 @@ for i, b in enumerate(bars):
     w = max(2.0, X(b['value']) - L)
     s.append(f'<rect x="{L}" y="{y}" width="{w:.1f}" height="{ROW - 30}" fill="{b.get("color", "#4a6fa5")}"/>')
     s.append(f'<text x="{L + w + 12:.1f}" y="{y + 30}" font-size="23" font-weight="bold" fill="#111">{b.get("text", b["value"])}</text>')
-if spec.get('note'):
-    s.append(f'<text x="60" y="{H - 34}" font-size="19" fill="#555">{spec["note"]}</text>')
+for k, line in enumerate(NOTE):
+    s.append(f'<text x="60" y="{H - 34 - 26 * (len(NOTE) - 1 - k)}" font-size="19" fill="#555">{line}</text>')
 s.append('</svg>')
 open(out, 'w').write('\n'.join(s))
 print(out)

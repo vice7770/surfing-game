@@ -720,5 +720,17 @@ The builder's text above is unchanged.
   - **§3.6's speed ledgers** do not close: the terms sum to −1.38 m/s² against −1.24 measured from the label to t_k, and to −2.12 against −2.57 from t_k to the band. The table shows both sums; the 0.45 m/s² gap is not explained.
 - **The frame-rate window** (§9's disclosure) is passed on to the orchestration.
 - **How the Surfer Moves:** version 99 (`claude/ride-everything` c14fd0b4) applies §11's edits with the speeds above. Card T puts §7's options to Vicente.
+- **Correction: the replay's numbers** (found by the orchestration while checking the pictures, about 22:25 UTC).
+  - §3.7's registered case, "the rider's delay removed", takes each ride's own delay off its turn. That delay is the
+    ride's time-ledger parts 1 and 2 where it has a ledger (23 rides), and their median, 0.87 s, where it has none
+    (`replay.py`, `delay`). It brings 12 of 42 back at 8 m/s or more.
+  - The dose takes the same time off every ride: 0.6 s brings 11, 0.8 s 15, 1.0 s 17.
+  - So the 12 belongs to each ride's own delay, not to a single 0.87 s or 0.9 s. Three places mix the two:
+    - §3.7's "(the measured heading 0.87 s sooner)";
+    - §7's "a turn 0.9 s sooner";
+    - §11's "0.9 s sooner 12".
+  - `out/bars-dose.png` is right on its own measure. How the Surfer Moves version 100 corrects the 3.9h item.
+- **`out/bars-held.png`:** its note ran off the right edge, and is now drawn on two lines. `tools/bars.py` wraps notes at
+  141 characters. The other five charts' SVGs are byte-identical.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
