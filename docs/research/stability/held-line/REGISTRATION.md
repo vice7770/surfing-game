@@ -3414,3 +3414,192 @@ The answer:
 10. **The verdict:**
     - Part 1: yes (0.3), partly (0.35), no (0.35);
     - Part 2: yes (0.05), partly (0.2), no (0.75).
+
+## Amendment AE (11:17 UTC, phase 22, before any run): P2, the board on the face in the balance's picture
+
+**The brief** (the coordinator, 11:05, with his scope update of 11:06). His ruling, "P2 on the bench", chose P2 over the
+climb-back, so the ankle tests are closed. P2 is phase 6's design: P1 (the face's righting) plus the face's grip, the
+slip's side force ×0.55 near flat with the slip's yaw moment. As put to him, it is tested on the bench first (falls, turn
+speed, the stability report), then put behind a switch for his ride. The scope update makes it an off-by-default `src`
+option now, so the benches run through the game's own switch and his switch is the same code. Two questions:
+1. With the face's righting and grip in the picture, does the lean asked through the stick stand his body off its line?
+   Does it bank the board into the face and hold the line (V.7)? The balance runs unmodified apart from the picture: no
+   roll-aim hold, no offset aim.
+2. What does it do to the first up turn and to the 8 s ride: falls, stalls and turn speed?
+
+**Seen before this entry:**
+- phase 6's fit and design (README, phase 6) and phase 5's and amendment O's lines;
+- the source of the picture's route (below);
+- the rail table below, computed from tables already in the README (`PLANT_SPEEDS`, `RAIL_PLANT` and phase 4's cells;
+  `tools/p22scales.py`, read only).
+
+No run with the picture, and no design built on it, has been read. The option's unit tests (`facePicture.test.ts`)
+check its arithmetic and that the designs below 9 m/s are bit for bit today's; they read no ride.
+
+### AE.0 What the source says (`src` last changed at f1f70d90)
+- **The design at a knot:** `scheduledDesign(speed, depth, rail, weights)` builds `plantAt(…)` and caches the design by
+  a key that carries the weights' JSON (`predictiveBalance.ts`). The blend reads the speed knots 4–12 m/s every 0.5
+  (held at 12 above), the depth knots 0, 0.195, 0.30 and 0.45 m, and the rail knots 0, 10, 15, 20, 30 and 40°.
+- **The rail the schedule reads is capped at 12°** (`SCHEDULE_RAIL_CAP`, `AttachedRider.ts`). So every design reads the
+  0, 10 and 15° knots only, the 15° knot with at most 0.4 of the weight (rails 10–12°).
+- **`plantAt`'s `scales`** multiply each of the water's twelve derivatives (the straight row plus the rail's correction)
+  term by term, before `boardDerivatives` moves them to the composite point. It is the route by which
+  `multipliedPlantAt` passes 3.6m's and 3.6t's water multipliers. `multipliedPlantAt` also scales the inertias and drops
+  the shipped call's `sink`, `tableSpeed`, `twist` and `lever` options; so P2 passes its `scales` to the shipped call
+  itself, every other option unchanged.
+- **The weights route:** `AttachedRider` builds `{ ...DEFAULT_WEIGHTS, …switches, ...balance.weights }`, and the turn,
+  free and plan weights derive from it. So a `picture` there reaches every design the balance uses.
+
+### AE.1 The option (off by default)
+- **`DesignWeights.picture`** gains two values, `'face'` (P2) and `'faceRighting'` (P1), beside `'measured'` and
+  `'deep'`.
+- **`AttachedRiderOptions.facePicture: 'on' | 'righting'`**, through `RideSessionOptions`, `SurfZoneConfig` and
+  `SurfZoneRunner`. **The URL switch is `?facePicture=on`** (P2) or **`?facePicture=righting`** (P1)
+  (`PhysicalMode.facePictureSwitch`). Anything else is off. Online rooms pin it off (`main.ts`). With `?deepPicture=on`
+  the deep picture is the one built.
+- **Unset, every default path is byte-unchanged:** the weights object is built as before (the new spread is
+  `undefined`), and the shipped `plantAt` call gets no `scales`. The probe's and the stability script's `RIDER_KEYS`
+  gain `facePicture`, which reads nothing when it is unset.
+
+### AE.2 The scales (`src/physics/facePicture.ts`, `facePictureScales(speed, rail, kind)`)
+- **The speed:** the full scale at 9 m/s and above, held above 12 (the schedule's own clamp); 1 at 8.5 m/s and below;
+  linear between. On the 0.5 m/s knots, every knot from 9 m/s carries it, and none below does.
+- **The righting** (`rollK`, the roll moment per roll), P1 and P2:
+  - ×0.85 at rails up to 10° (phase 6: 0.79–0.87 of today's under 12°);
+  - at 15° and above, phase 6's "a third of the way from today's 9 m/s rail rows to phase 4's flat rows" at the 15°
+    knot: ×0.8892, 0.8709, 0.9077, 0.7729, 0.7422, 0.7219 and 0.7025 at 9, 9.5, … 12 m/s (`tools/p22scales.py`);
+  - linear between 10 and 15°.
+  - **Above 15° the 15° value is held.** At 20°, today's righting passes through zero near 10 m/s, so the rule's ratio
+    there (−0.15 to 1.29) is not a scale. Under the 12° cap no design reads a knot above 15°.
+- **The grip**, P2 only: the side force per slip (`slipY`) ×0.55 and the yaw moment per slip (`slipN`) ×0.535, at
+  every rail. The grip was compared only under 12° (phase 6), so on the rail the one scale is carried: phase 6's [I],
+  one slip force at half strength at an unchanged lever.
+- **Everything else ×1:** the roll moment per slip (not read on the face), the roll's side force and yaw moment, the
+  yaw-rate and roll-rate rows, the inertias and the twist. Every stance alike: the water's rows have no stance.
+- **A consequence of the arithmetic, not a choice:** the composite's yaw damping carries the slip's sweep over `ahead`
+  (`boardDerivatives`), so it moves with the grip, as under 3.6e's and 3.6m's multipliers.
+
+### AE.3 Prior attempts, and how P2 differs
+- **3.6m `picture: 'measured'`** built every design on 3.6e's fitted *response* multipliers (all twelve, with the
+  inertias, every stance). Its side force per slip went ×1.00, ×11.2 and ×13.4, the other way. Gate: 0 of 12.
+  **P2** moves two physical terms read from the forces on the face, at 9 m/s and above, and nothing else.
+- **3.6t `?deepPicture=on`** (3.6n's R1) carried a refit in the deep stances only, fading out by 12°, with the grip at
+  ×2.1–3.0. It failed the gate (0 of 12) and was never served. **P2** lowers the grip (×0.55) in every stance, at
+  speed.
+- **3.6q's Q** had the grip near half (×0.67 and ×0.55), but as one of twelve response multipliers with the righting at
+  its 0.25 floor, at 12° only. It failed 0 of 12, its steady turn had the wrong slip sign, and its grip was never tested
+  alone. **P2** tests the grip with only the righting beside it, near its measured value (×0.85), not at a floor.
+- **3.3p and 3.5q `?waterHeel`** changed the datum: the heel read against the water, an input to the prediction and
+  (with `both` or `ref`) the reference. It traded direction for size, and on his water no arm gave a trim across the
+  face (3.5q; every datum arm reversed the fall's side). It is closed. **P2** changes neither the datum, nor the
+  inputs, nor the reference's form. It changes the size of two derivatives in the plant the designs are built on (the
+  steady turn the reference solves follows from that plant).
+- **Phase 5's F11 and F13** put phase 4's flat-water rows on the rail. F13 took the righting far below the face's.
+  **P2** moves the rail's righting only a third of the way, and lowers it near flat as well.
+
+### AE.4 The runs (bundle `face-probe.mjs`, `build.sh p22`, from the commit carrying the option)
+Every job runs through the game's own switch (`&facePicture=…` in the variant's address). At most 2 game processes of
+this round at once, and at most 8 on the machine, counted before each batch.
+1. **The controls, first** (the option off, the new bundle):
+   - `p22/sl/F0`: 1a, Big seed 1, `@1,8`, no env, against phase 2's `sl/A0` `big_s1`;
+   - `p22/L0`: the line bench, Big seed 1, `slip0`, `lean10`, `lean15` and `bank20`, phase 19's env, against `p19/A0`
+     `big_s1`.
+2. **P2 on the line bench** (`p22/P2`): `&facePicture=on`, Big seeds 1–4, `@1,8`, 8 s, `hisway:slip0`, `lean10` and
+   `lean15`; phase 19's env (`PEEL=on, FINTAP=on, PITCH=on, KNOBS=fins=1, SLIPHOLD=sys, AMTAP=on,
+   HANDS=yaw+bank+push, BODYROW=on, LQTAP=on`), with U.7's heading hold in the solve; no `AIMHOLD`, no `OFFAIM`.
+   Controls: `p19/A0` for each arm, and `p17`'s `bank20` as the target.
+3. **P2 on the first-turn bench** (`p22/sl/P2`, `p22/hw/P2`): `&facePicture=on`, 1a on Big seeds 1–5 (`hisway:sline`,
+   `sline1` and `hisway`) and hw on Big seeds 1–3 (`hisway`, `left`, `right`, `rev`, `revR`, `twin`), `@1,8`, 8 s, no
+   env. Control: phase 2's `A0`.
+4. **P1, only if P2 moves something** (AE.7), on the bench or benches where it moved: the same jobs with
+   `&facePicture=righting`.
+5. **The stability report** (`npm run report:stability`'s two bundles, `--jobs 2`, counted in the 2):
+   - **quick, the option off,** after the change: every ride's every field equal to `baseline-quick.json`'s;
+   - **full, the option off:** every ride equal to `baseline-full.json`'s. The full run's 27 test-wave processes are
+     the quick's own (the same environment: the full baseline's test-wave rides equal the quick baseline's, 26 of 26,
+     every field), so the full run re-reads the quick's files and runs the 6 sea processes (`--only big`, `--only
+     med`, then `--reuse`). The README says so;
+   - **full, the option on** (`--extra '&cueLater=on&plantFloor=6&legTwist=braced&facePicture=on'`), all 33 processes,
+     against `baseline-full.json`: each CLAUDE.md regression listed and explained. The quick table with it on is
+     re-read from the same files (`--mode quick --reuse`).
+   - Every run's `weights` rows are read for the picture: `face` with it on, absent with it off.
+
+### AE.5 The controls
+1. **Byte-equal:** `p22/sl/F0` equals phase 2's `sl/A0` `big_s1` at zero tolerance on every row and key
+   (`tools/p22ctl.py equal`, `p5lines.py`'s rule: `variant`, `variants`, `seconds`, `spinUp` left out). `p22/L0` equals
+   `p19/A0` `big_s1` on every kind `p19` wrote, `lq` included, script by script (`p17ctl.py`).
+2. **The option reached the balance:** on every P2 (and P1) file, every `weights` row has `picture` `face`
+   (`faceRighting`) and the `built` row's `facePicture` was asked and built `on` (`righting`); on the controls, no
+   `picture` and no `facePicture` (`tools/p22ctl.py reach`).
+3. **The dose, without a sea** (`face-dose.ts`, run after this entry): at the knots 8.5–12 m/s, depths 0 and 0.30 m,
+   rails 0, 10 and 15°, the plant's righting, grip and yaw moment per slip as the designs read them, and the steady turn
+   each design asks for a lean of 10° (its slip, yaw rate, board roll, body bank and ankle rest). It must show 8.5 m/s
+   unchanged and the registered scales from 9 m/s.
+4. **The heading is held and the ask is made** on the line bench, as AC.3's 4.
+
+### AE.6 The reads, each arm against its control
+- **The line bench** (`p19line.py`, `p16hread.py solve`, `p18body.py`, `p18roll.py`, `p20cmp.py`, `p21late.py`;
+  `p19/A0` per arm, `p17` `bank20` beside):
+  - the body off its force line (plane A, the rider's own and the system's) and the rider's roll moment, p50 over tS
+    0.5–3 s, and by window to 4 s;
+  - β p50 over tS 0.25–3 s with its rail and nose split, and the water's roll;
+  - V.7 (a) and (b);
+  - falls within 2 s, within 4 s and by 8 s, and where each comes (across the face, below it, near the foot, at the
+    crest), with the side the capture point leaves by;
+  - the ankle against 96 N·m; the lowest reserve; the stability system's rules ride by ride.
+- **The first-turn bench** (phase 5's readers `p5lines.py lines`, `p2up.py`, `p3turn.py`, `hwlines.py`, `aheadrail.py`,
+  `sline.py`, `regress.py`; `nextfall.py`; `stallread.py`):
+  - N.4's six lines (L1–L6) and their verdict;
+  - the first up turn's falls, its lean rate at ≥ 11 m/s (L5), its heading at 1.2 s (L6) and hw's at 2.5 s (G1);
+  - falls by 8 s at ≥ 6 m/s (O1) and stalls (O2), and the time from the stand to the first drop under 6 m/s (O3);
+  - where the falls come (`nextfall.py`), the forward run's miss (`aheadrail.py`);
+  - CLAUDE.md's three rules on hw (`regress.py`), each regression explained.
+- Stability and agility are reported side by side; any trade is stated with both numbers.
+
+### AE.7 The verdict rules (registered now)
+**Question 1, the line bench**, on P2 `lean10` against `p19/A0` `lean10` (`lean15` and `slip0` reported beside):
+- **Part 1, the body off its line** (AD.5's rule): **yes** if (i) the body stands at least 8° off the rider's own force
+  line, (ii) the rider's roll moment is at least 55 N·m (both p50, tS 0.5–3 s), and (iii) it stays up (at most 2 more
+  falls by 4 s than A0, and not unstable by AC.5). **Partly** if (i) and (ii) hold without (iii), or (iii) with one of
+  (i) and (ii). **No** otherwise.
+- **Part 2, the bank and the line:** **yes** if β p50 over tS 0.25–3 s is at least 15° and V.7 holds; **partly** if β
+  is at least 10° or V.7's (a) holds; **no** otherwise.
+
+**Question 2, the first-turn bench:** N.4's rule (all six lines) gives pass or fail. O1–O3 and G1 are reported beside
+it.
+
+**"P2 moves something"** (the trigger for P1), on a bench, if any of these holds against its control:
+- the line bench: on some arm, the body off its line or β moves by 1° or more, the moment by 10 N·m or more, or the
+  falls by 4 s or by 8 s by 3 or more;
+- the first-turn bench: L1 by 3 or more, L5 by 5 °/s or more, L6 or G1 by 2° or more (median, paired), O1 or O2 by 5 or
+  more on a bench, or O3's p50 by 0.3 s or more.
+
+### AE.8 Predictions [I]
+**Phase 6's, carried over** (P1's apply to P1 if it runs; P2's are against P1's):
+1. P1: the forward run's miss at 10.5–13 m/s moves 1–5° below A0's (0.5); the lean at ≥ 11 m/s runs at 38–50 °/s
+   (0.4); 12–18 of 42 first up turns fall (0.4); the heading at 1.2 s is 1–3° less (0.4); the 8 s falls are within 2
+   of A0's on both benches (0.6); the time to 6 m/s is within ±0.3 s (0.7).
+2. P2 against P1: the steady turn's slip asked grows by about half, 1.3–1.7 times (0.5; read by the dose, AE.5 3);
+   hw's heading at 2.5 s within ±4° of P1's (0.6); the first up turn's falls within ±3 of P1's (0.6).
+3. Neither passes L1 and L6 together (0.7).
+
+**Added for P2 against A0, the first-turn bench:**
+4. L1: 12–21 of 42 first up turns fall (A0 20) (0.6); L1 passes, a drop of 3 or more (0.45).
+5. L5: the lean at ≥ 11 m/s runs at 38–54 °/s (0.55). L6: the heading at 1.2 s drops by at most 2° (0.5).
+6. The 8 s balance falls within ±3 of A0's on each bench (1a 72, hw 83) (0.65); O1 within ±5 and O2 within ±5 (0.5);
+   O3's p50 within ±0.3 s (0.7).
+7. N.4's verdict: pass (0.2).
+
+**Added for P2 on the line bench** (`p19/A0`: `lean10` off its line +1.8° with 14 N·m, β 3.5°, falls 0 / 0 / 9;
+`lean15` +2.9° with 22 N·m, β 4.1°, 1 / 1 / 11; `slip0` −2.7°, β 2.1°, 0 / 0 / 8):
+8. On `lean10`, the body off its line moves by less than 1° (0.6); it reaches 8° (0.03).
+9. β p50 on `lean10` moves by less than 1° (0.6); it reaches 10° (0.05).
+10. V.7: some arm meets (a) (0.08); some arm holds the line (0.03).
+11. Falls by 4 s within ±2 of A0's on every arm (0.7); unstable on some arm (0.15).
+12. The verdict: Part 1 no (0.9); Part 2 no (0.9).
+13. P2 moves something (AE.7) on the first-turn bench (0.65), on the line bench (0.45).
+
+**The stability report:**
+14. Quick and full with the option off equal the baselines exactly (0.97).
+15. Full with it on: at least one CLAUDE.md regression (0.8); the sea rides (`big`, `med`) carry most of them, since
+    the test wave's rides mostly run under 9 m/s (0.5).

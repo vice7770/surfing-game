@@ -1,3 +1,6 @@
+// 3.9q phase 22 (REGISTRATION.md amendment AE): `facePicture` added to `RIDER_KEYS`, so a variant's
+//   `&facePicture=on|righting` (the game's own off-by-default switch, `src/physics/facePicture.ts`) reaches the rider.
+//   Nothing else changes; unset, the probe is phase 21's.
 // 3.9q phase 21 (REGISTRATION.md amendment AD): `OFFAIM=<deg>` (with `AIMHOLD=roll`) aims the ankle at the body's
 //   offset from its own force line: from tS 0.5 s, a slow, rate-limited, capped integral of (target - the offset, plane A)
 //   is added to the ankle's command after the roll term's removal, by the same rewrite. The offset is the leg line's
@@ -1465,7 +1468,7 @@ const RIDER_KEYS = [
   'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
-  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn', 'facePicture',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
