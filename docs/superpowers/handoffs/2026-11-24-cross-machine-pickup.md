@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:24 UTC (surfer track): 3.9h dispatched, the climb back up the face after a turn, under a hold.**
+  - **The work order:** `docs/research/stability/climb-back/BRIEF.md` on `claude/climb-back` 605d9292, from `claude/held-line` 31718979.
+  - **His approvals:** "Yes, work on it (Recommended)" (12-04, about 17:14 UTC) and "Yes, after the line" (12-11, about 00:38 UTC). Phase 22 answered the line question for today's balance.
+  - **The builder:** Fable at xhigh (rule 19).
+    - Phase 1 measures the climb on the S-line drives and takes it apart, with A0 and P2.
+    - Phase 2 is a rider-side switch, or options for his call.
+    - The lines S1-S3, G1-G2, C1 and V1 are registered before any row.
+  - **Machine:** it reads and drafts only while G10's frame-rate run holds the machine (`<scratch>/39h/HOLD`). After that it runs at most 2 game processes, beside part 5's 3.
+  - **Recorded:** the consult log on the-record c6ba38af.
 - **Status, 2026-12-11, about 16:16 UTC (surfer track): 3.9q phase 22 (P2) reviewed, with no held line; clip 41 read and sent; part 5 held for G10's frame-rate run.**
   - **P2** (`?facePicture=on`, on `claude/held-line` dc085e27, off by default; results 6c135af6):
     - **The line:** no lean and no bank on it. V.7 fails on every arm: 2 of 15 are on the face at 8 m/s at 4 s, as today.
