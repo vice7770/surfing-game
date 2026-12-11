@@ -3113,3 +3113,142 @@ On `lean10` and `lean15` over tS 0.5–3 s:
    0.5–3 s (0.3).
 8. On `bank20`, the system's force line in plane A is at least 3° toward the face, p50 over tS 1–3 s (0.5).
 9. The verdict is (2) the plan (0.6), (1) the force line (0.2), (3) something else (0.2).
+
+## Amendment AC (09:08 UTC, phase 20, before any run): the board's roll aim held at the balance's own estimate
+
+**The coordinator's brief** (09:03). Hold the balance's aim for the board's roll each tick at its own estimate, so
+that the roll term is zero and the rest of the command is unchanged. Then:
+- Does the lean asked stand the body about 10° off its line?
+- Does it make about 70 N·m?
+- Does the board bank toward 15–20° and hold the line?
+
+**The route.** Tests only, by the probe-only route: rewrite the command and the filter's copy of it after the tick.
+No `src` switch. From b5810feb, on the same 15 waves, with U.7's heading hold in the solve.
+
+**Seen before this entry:** nothing of any run with the rewrite. A trial build of the probe was compiled (not run) and
+deleted.
+
+### AC.0 What the source says (read at b5810feb; `src` last changed at f1f70d90)
+- **The command.** `tick` (`predictiveBalance.ts:2176`) forms the ankle's command u₀ = ref.u₀ − b₀ − Σⱼ K₀ⱼ (x̂ⱼ − refⱼ)
+  (`:2338–2349`).
+  - It keeps the raw value (`raw`, `:2360`) and clamps u₀ (`:2362`).
+  - It pushes the clamped pair onto `commands` (`:2366`), copies it to `sent` (`:2368`) and returns `sent` (`:2371`).
+- **The filter reads only `commands`:** its one-step model reads the command N ticks back (`:2226`), and the
+  prediction over the delay reads the last N (`:2260`). Nothing else in `src` reads `commands`.
+- **The rider's ankle reads the raw command,** `heldAnkleRaw = −predictor.raw[0]` (`AttachedRider.ts:5204`), before its
+  own limits (`:5208` on). The twist (`sent[1]`) is read from the returned pair.
+- **On A0** no `CommandTuning`, `boardFirst` hold or plan is on. The plain loop forms u₀, and the `lq` rows' closure
+  (phase 19) confirms it.
+- **The model's states:** 0 the board's roll, 1 its rate, 4 the yaw rate.
+
+### AC.1 The rewrite (`sline-probe.ts`, `AIMHOLD=roll | roll+yaw`)
+- **Where:** inside the probe's tick wrapper (3.8h's, on `PredictiveController.prototype`; `PROBE` on, as in every
+  phase-19 run). So it acts from the first tick of every balance in the process.
+- **What it does, after the original tick:**
+  - It takes T = −Σ_{j∈S} K₀ⱼ (x̂ⱼ − refⱼ) over the held states S, with the tick's own gains (`kept.k[0]`, kept on
+    every tick by the wrapper as before), estimate (`predicted`) and reference (`reference.x`). S is {0, 1} for `roll`
+    and {0, 1, 4} for `roll+yaw`.
+  - raw₁ = raw₀ − T, and sent₁ = clamp(raw₁) within the tick's own clamps (`kept.least`, `kept.most`).
+  - It writes raw₁ to `raw[0]`, and sent₁ to `sent[0]` (the returned pair) and to the last entry of `commands` (the
+    filter's copy).
+  - The twist command is untouched.
+- **The `lq` row** (`LQTAP=on`) gains an `am` field, only with `AIMHOLD`:
+  - the rewrite's tick, raw₀, sent₀, T, raw₁, sent₁, to 9 decimals;
+  - the filter's last entry after the rewrite (`fc`) and before this tick (`fp`);
+  - the rider's `heldAnkleRaw` (`ar`).
+- **Holding the aim at the estimate is the same as zeroing T.** Each held state's error x̂ⱼ − refⱼ becomes 0, and
+  nothing else in u₀ changes. The reference itself (`reference.x`, the `o` row's `rRoll`) is left as the tick made it,
+  so the rows still show what the balance aimed at.
+
+### AC.2 The runs (`p20`, bundle `aim-probe.mjs`, `build.sh p20`)
+- **The setup:** Big seeds 1–4, A0 (`@1,8`), 8 s, phase 19's env:
+  `PEEL=on, FINTAP=on, PITCH=on, KNOBS=fins=1, SLIPHOLD=sys, AMTAP=on, HANDS=yaw+bank+push, BODYROW=on, LQTAP=on`.
+- **The arms:**
+
+  | run | arms | `AIMHOLD` |
+  |---|---|---|
+  | `p20/C` (the control) | `hisway:lean10` | unset |
+  | `p20/R` | `hisway:slip0`, `hisway:lean10`, `hisway:lean15` | `roll` |
+  | `p20/RY` | `hisway:lean10`, `hisway:lean15` | `roll+yaw` |
+
+- **The order:** `R` runs first, then `RY`, then `C`. There are 12 game processes in all, at most 4 at a time.
+
+### AC.3 The controls
+1. **The control is byte-equal.** `p20/C`'s `hisway:lean10` rows equal `p19/A0`'s on every kind `p19` wrote, `lq`
+   included (`tools/p17ctl.py`).
+2. **The rewrite is the original less the term.** On every `lq` row of `R` and `RY` (`tools/p20aim.py`):
+   - raw₁ = raw₀ − T within 2e-9 rad;
+   - T, recomputed from the row's own k0, xh and rx, within phase 19's rounding bound;
+   - sent₁ = clamp(raw₁) within 1e-9 rad;
+   - the row's `raw` and `sent` equal raw₁ and sent₁ within 1e-7;
+   - raw₀ closes with all the terms, as phase 19's control 2: within its rounding bound.
+3. **The filter's copy is the command sent.** On every such row:
+   - `fc` = sent₁ within 1e-9;
+   - on consecutive ticks, the next row's `fp` = this row's sent₁ within 1e-9;
+   - `ar` = −raw₁ within 1e-9.
+4. **The heading is held and the ask is made**, as AA.3's controls 2–4 (`tools/p16hread.py`, `solve`; and the `o`
+   rows):
+   - the yaw hand's slide error p50 is under 3°;
+   - the `o` row's `ask`, signed toward the face, is within 1° of D at tS 0.5 s on every standing ride;
+   - the roll ledger closes (qAct on qTot, slope 0.95–1.05, R² ≥ 0.95).
+
+### AC.4 The reads, per arm (U.7's 15 rides; references `p19/A0` and `p18/A0`, the same arm without the rewrite)
+- **Phase 19's reads** (`tools/p19line.py`), over 0–0.5, 0.5–1, 1–2, 2–3 and 0.5–3 s, plane A:
+  - the lean asked, `rBank`, the body's `bank`;
+  - the force lines (the rider's and the system's), with the turn's and the slide's parts;
+  - the body off its line, and the shortfall;
+  - the centre of mass against the feet;
+  - the rider's roll moment and its lever;
+  - the ankle against 96, and the sole's allowance.
+- **The command** (`tools/p20aim.py`, and `tools/p19lq.py` for the terms by group): T, sent₀ and sent₁ by window, and
+  the remaining groups.
+- **As AA.4** (`tools/p16hread.py` in `solve` mode, `tools/p18body.py`):
+  - falls within 2 s, within 4 s and by 8 s, and where each comes (across the face, below it, at the crest) with the
+    capture point's side;
+  - V.7 (a) and (b);
+  - β p50 (p10 / p90) and its rail and nose split;
+  - the ride table at 1, 2, 3, 4, 6 and 8 s: standing, on the face, distance ahead of the crest, ground speed;
+  - the rider's own roll and pitch moments, the water's roll, and the yaw hand;
+  - the lowest reserve, and each arm against its reference on the same waves (the stability system's rules);
+  - the body's lean from the vertical toward s, and the centre of mass against the uphill rail.
+- **`RY` against `R`** on the same lean.
+
+### AC.5 The verdict rule (registered now)
+The cause named in phase 19 is the roll term, holding the body near its line.
+
+**Confirmed** if, on both of `R`'s lean arms, p50 over tS 0.5–3 s standing:
+- (i) the body off the system's force line (plane A) rises by at least 4° against the same arm in `p19`: `lean10` from
+  +1.8° to at least +5.8°, and `lean15` from +2.9° to at least +6.9°;
+- and (ii) the rider's roll moment on the board rises by at least 20 N·m: from 13 to at least 33, and from 21 to at
+  least 41.
+
+**Partly** if (i) and (ii) both hold on one lean arm only, or only one of them holds on both.
+
+**Not confirmed** otherwise.
+
+**When riders fall early:** if fewer than 8 of 15 riders stand through tS 1 s on an arm, that arm is read over tS
+0.5–1 s against `p19`'s same window, and the verdict says so.
+
+**The brief's full answer** is reported alongside, but not as the verdict:
+- the body at least 8° off its line;
+- a moment of at least 55 N·m;
+- β p50 at least 15°;
+- V.7.
+
+**"Unstable"** means at least 5 of 15 fall within 2 s on an arm, or within 4 s, against 0–1 on its reference. The
+lowest reserve cannot carry this test, because the references' p50 is already 0.02–0.05.
+
+### AC.6 Predictions [I]
+1. **The controls:** 1 passes (0.85); 2 (0.9); 3 (0.9); 4, the heading (0.7), the ask (0.85) and the ledger (0.85).
+2. On `R` `lean10`, the sent rest toward the face is at least +3°, p50 over tS 0.5–3 s (0.6).
+3. **The body off its line** on `R` `lean10`: at least +5.8° (0.5); at least +9° (0.15). On `R` `lean15`: at least
+   +6.9° (0.5).
+4. **The rider's roll moment** on `R` `lean10`: at least 33 N·m (0.45); at least 60 N·m (0.15).
+5. **β p50 over tS 0.25–3 s:**
+   - `R` `lean10`: at least 8° (0.35); at least 15° (0.1);
+   - `R` `lean15`: at least 8° (0.4).
+6. **V.7:** some `R` or `RY` arm meets (a) (0.15); some holds the line (0.1).
+7. **Unstable:** `R` `lean10` (0.3); `R` `lean15` (0.35); `R` `slip0` (0.2).
+8. On `R` `slip0`, the body off its line moves at least 2° toward the face against `p19` (0.5).
+9. On `lean10`, `RY` and `R` differ by at most 1° in the body off its line (0.65).
+10. **The verdict:** confirmed (0.45), partly (0.3), not confirmed (0.25).

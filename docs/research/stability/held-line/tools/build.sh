@@ -33,6 +33,8 @@
 #   bin/lean-probe.mjs    phase 18, amendment AA: the probe with the lean asked toward the face through the stick
 #                         (`<script>:lean<D>`) (`p18`).
 #   bin/lq-probe.mjs      phase 19, amendment AB: the probe with the ankle command's tap (`LQTAP=on`) (`p19`).
+#   bin/aim-probe.mjs     phase 20, amendment AC: the probe with the board's roll aim held at its estimate (`AIMHOLD=`)
+#                         (`p20`).
 #   bin/am-probe.mjs      phase 16 (amendment X): the probe with the added-mass tap (`AMTAP=on`); bin/am-captive.mjs, the
 #                         captive board on flat water (`p16`).
 #   bin/push-probe.mjs    phase 15 (amendment W): the same probe with the constant push (`hisway:rail<M>`, `nose<M>`, the
@@ -45,7 +47,7 @@
 #   bin/rows-check.mjs    the push's check without a sea; both with one read-only line appended to predictiveBalance.ts
 #                         in the bundle only (`export const __designCacheSize = () => designCache.size;`), so the probe
 #                         can show the design cache was empty at the push. `src` on disk is unchanged.
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|p13b|p13c|p14|p15|p16|p16y|p17|p18|p19|body|body2|d5|d6|d7]
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|p13b|p13c|p14|p15|p16|p16y|p17|p18|p19|p20|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -59,6 +61,13 @@ if [ "$1" = "p13" ]; then
   $R $D/held-line/sline-probe.ts -o $A/bin/slip-probe.mjs --format esm --platform node > $A/logs/build-slip-probe.log 2>&1 || { echo "build slip-probe failed"; tail -5 $A/logs/build-slip-probe.log; exit 1; }
   echo "phase 13 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p13.txt
   cat $A/bin/built-p13.txt
+  exit 0
+fi
+if [ "$1" = "p20" ]; then
+  # Phase 20, amendment AC: the board's roll aim held at the balance's own estimate (`AIMHOLD=roll|roll+yaw`); a file of its own.
+  $R $D/held-line/sline-probe.ts -o $A/bin/aim-probe.mjs --format esm --platform node > $A/logs/build-aim-probe.log 2>&1 || { echo "build aim-probe failed"; tail -5 $A/logs/build-aim-probe.log; exit 1; }
+  echo "phase 20 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p20.txt
+  cat $A/bin/built-p20.txt
   exit 0
 fi
 if [ "$1" = "p19" ]; then

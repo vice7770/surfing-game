@@ -1,3 +1,9 @@
+// 3.9q phase 20 (REGISTRATION.md amendment AC): `AIMHOLD=roll` holds the balance's aim for the board's roll (states 0
+//   and 1, the roll and its rate) at its own estimate on every tick. After the original tick, the probe's tick wrapper
+//   (3.8h's) takes those states' term, -K0j (xh_j - ref_j), out of the ankle's command and writes the result into the
+//   raw command (which the rider's ankle reads), the sent command and the filter's copy (the last entry of `commands`),
+//   within the tick's own clamps. `AIMHOLD=roll+yaw` also the yaw rate (state 4). The `lq` row then carries the
+//   original and the rewritten commands. Unset, nothing is read or written.
 // 3.9q phase 19 (REGISTRATION.md amendment AB): `LQTAP=on` sets the balance's `keepDesign` (a copy of each tick's model,
 //   gains and clamps; read only) on every attached rider, and writes an `lq` row per standing step of a held arm: the
 //   reference (`ref.x`, `ref.u`), the estimate brought over the delay (`predicted`), the ankle's gains (`kept.k[0]`), the
@@ -1029,6 +1035,15 @@ function onsetRow(session: RideSession): Record<string, unknown> | null {
 // ---------------------------------------------------------------------------------------------------------------
 /** The forward run's horizons, ticks (CONTROL_STEP = 1/60 s): 0.10, 0.15, 0.20, 0.25 s. */
 const AHEAD_TICKS = [6, 9, 12, 15];
+/**
+ * 3.9q phase 20 (amendment AC): the states whose term the wrapper takes out of the ankle's command (the model's own
+ * indices: 0 the board's roll, 1 its rate, 4 the yaw rate), and each balance's last rewrite, for the `lq` row.
+ */
+const AIMHOLD = process.env.AIMHOLD ?? '';
+const AIM_STATES = AIMHOLD === 'roll' ? [0, 1] : AIMHOLD === 'roll+yaw' ? [0, 1, 4] : [];
+if (AIMHOLD !== '' && (AIM_STATES.length === 0 || !PROBE)) throw new Error(`AIMHOLD=${AIMHOLD}: roll or roll+yaw, with PROBE on`);
+interface AimRead { tk: number; raw0: number; sent0: number; term: number; raw1: number; sent1: number; fc: number; fp: number }
+const aimReads = new WeakMap<object, AimRead>();
 interface TickRead { speed: number; depth: number; bank: number; twist: number; limA: number; limT: number; rail: number; raw: number[]; sent: number[]; p: number[]; ok: boolean; x: number[][] }
 const tickReads = new WeakMap<object, TickRead>();
 if (PROBE) {
@@ -1037,7 +1052,26 @@ if (PROBE) {
   PC.tick = function (this: Any, ...args: unknown[]): unknown {
     // `keepDesign` only copies the tick's model, gains and clamps for `ahead` (3.8g); nothing the tick reads.
     this.keepDesign = true;
+    // 3.9q phase 20: the filter's last stored command before this tick (the one the last rewrite wrote), read only.
+    const fp = AIM_STATES.length > 0 && this.commands.length > 0 ? this.commands[this.commands.length - 1][0] : Number.NaN;
     const u = tick.apply(this, args) as number[];
+    if (AIM_STATES.length > 0) {
+      // 3.9q phase 20 (amendment AC): the held states' term out of the ankle's command, within the tick's own clamps; the
+      // raw command (the rider's ankle reads it), the sent one (returned as `u`) and the filter's copy rewritten alike.
+      const kept = this.kept;
+      const xh = this.predicted as number[];
+      const rx = this.reference.x as number[];
+      let term = 0;
+      for (const j of AIM_STATES) term -= kept.k[0][j] * (xh[j] - rx[j]);
+      const raw0 = this.raw[0] as number;
+      const sent0 = this.sent[0] as number;
+      const raw1 = raw0 - term;
+      const sent1 = Math.max(kept.least, Math.min(kept.most, raw1));
+      this.raw[0] = raw1;
+      this.sent[0] = sent1;
+      this.commands[this.commands.length - 1][0] = sent1;
+      aimReads.set(this, { tk: this.ticks, raw0, sent0, term, raw1, sent1, fc: this.commands[this.commands.length - 1][0], fp });
+    }
     const [, speed, depth, bank, twist, limits, rail] = args as [unknown, number, number, number, number, { ankle: number; twist: number }, number | undefined];
     const x: number[][] = AHEAD_TICKS.map(() => []);
     const ok = this.ahead(bank, twist, AHEAD_TICKS, x) as boolean;
@@ -2375,6 +2409,14 @@ function organicMode(): void {
             xh: rr(pr.predicted.slice(0, kept.k[0].length), 7), k0: rr(kept.k[0], 6), b0: r(pr.bias[0], 7),
             raw: r(pr.raw[0], 7), sent: r(pr.sent[0], 7), lo: r(kept.least, 6), hi: r(kept.most, 6), pl: r(pr.planned?.[0] ?? 0, 7),
             hb: r(pr.holdBank ?? 0, 7),
+            // 3.9q phase 20 (amendment AC): the last rewrite (only with AIMHOLD): its tick, the original raw and sent
+            // commands, the term taken out, the rewritten raw and sent, the filter's copy after it and before it, and
+            // the rider's held ankle command (the raw's negative).
+            ...(AIM_STATES.length > 0 ? (() => {
+              const a = aimReads.get(pr);
+              return a ? { am: { tk: a.tk, raw0: r(a.raw0, 9), sent0: r(a.sent0, 9), term: r(a.term, 9), raw1: r(a.raw1, 9), sent1: r(a.sent1, 9),
+                fc: r(a.fc, 9), fp: r(a.fp, 9), ar: r((session.rider as Any).heldAnkleRaw, 9) } } : { am: null };
+            })() : {}),
           });
         }
       }
