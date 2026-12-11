@@ -313,3 +313,19 @@ The page (version 95) names Snap only in passing. These are for the coordinator 
 - **No stability report was run:** nothing in `src` changed, so there is nothing for it to compare.
 - `out/`: the pace tables, the per-snap tables and items (`*-snaps.md`, `*-snaps.jsonl`), the ledgers, the chain table,
   the controls, the predictions and the picture.
+
+## Coordinator's correction (Claude, Opus 5.5, 2026-12-11, about 19:15 UTC)
+
+The orchestration noticed that the picture's two face curves read 1.5° and 0.1° at +0.5 s, against §3's 4.3° and 7.1°.
+- **The cause.** `digest.py`'s `series()` looked a curve up by ride and snap number only. Ride 43 (`top`) and ride 54 (`cut`) exist in both waters' files, and the first match in `d2-curves.json` was the kinematic one (`d2/k-A0-s1`, at 9.0 and 9.06 m/s). So the picture showed kinematic rides under today's-water labels and speeds.
+- **The fix.** The lookup now also matches the file, and the face labels say "one ride". `picture.json` and `snap-today.png` are regenerated. `predictions.md` regenerates byte-equal.
+- **Today's water, the same two rides:**
+  - `top` ride 43 turns 5.2° by +0.5 s and 4.0° by +1.0 s, and falls 1.55 s after the press;
+  - `cut` ride 54 turns 8.5° and 20.3°, and falls 1.08 s after the press.
+
+  They sit near their own items (4.8°, 8.8°) and the medians of §3. Those medians, over 114 and 117 snaps, were right and are unchanged.
+- **The × marks are falls** (the separation, cause `balance`), and they are typical of these drives:
+  - On today's water, 110 of 114 `top` snaps and 78 of 117 `cut` snaps fall within 2 s of the release.
+  - 107 of the `top` snaps are at the crest inside the first second.
+  - The plain S-line turn back without Snap falls about as often as its Snap twin: 21 of 25 against 21 of 24.
+  - On flat water, his way, 25 of 36 Snap cells fall, against 15 of 24 for the plain carve.

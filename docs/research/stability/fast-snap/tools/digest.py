@@ -208,8 +208,8 @@ if x3:
 
 # The picture's curves.
 if len(sys.argv) > 2:
-    def series(label, ride, name, color, dash='', width=4, fall=None, n=1):
-        c = next((c for c in curves.get(label, []) if c['ride'] == ride and c.get('n', 1) == n), None)
+    def series(label, ride, name, color, dash='', width=4, fall=None, n=1, file=None):
+        c = next((c for c in curves.get(label, []) if c['ride'] == ride and c.get('n', 1) == n and (file is None or c.get('file') == file)), None)
         if c is None:
             return None
         t, y = [0.0] + c['t'], [0.0] + c['turned']
@@ -225,7 +225,7 @@ if len(sys.argv) > 2:
         for kind, name, color in (('top', "Today's Snap at mid-face,\nturning back down", '#2a9d5c'), ('cut', "Today's Snap, cutting back\nfrom a line down the face", '#8e44ad')):
             c = pick(kind)
             if c:
-                spec.append(series('d2', c[0]['ride'], name + f"\n({c[0]['v0']:.1f} m/s)", color, fall=c[0]['fellAfter']))
+                spec.append(series('d2', c[0]['ride'], name + f"\n({c[0]['v0']:.1f} m/s, one ride)", color, fall=c[0]['fellAfter'], file=c[0]['file']))
     w = next((i for i in x2 if P(i)['whatif'] == 'couple150@0.4/0.3' and P(i)['V'] == 10), None)
     if w:
         spec.append(series('x2', w['ride'], 'Test only: a hand turns the\nboard (150 N m for 0.3 s)', '#d1495b', dash='3 5', fall=w['fellAfter']))
