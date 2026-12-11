@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 11:51 UTC (coordinator): his foam pick, "foamAlbedo=on".**
+  - **His words, about 11:50 UTC,** answering "After riding, which foam looks right?" (the choices were `foamAlbedo=on`
+    and `bubbles`): "foamAlbedo=on".
+  - **Recorded** in the surfer and wave handoff, rule 17:
+    - The fresh foam uses `?foamAlbedo=on`, C2 step 5i's cap at 0.50.
+    - `=bubbles` is not used.
+    - The switch stays off by default until he names a default.
+  - **His ride address** now ends with `&foamAlbedo=on`. G10's frame-rate run uses that address, in the surfer track's
+    quiet window (about 14:30–15:00 UTC).
+  - **Step 5j's list:**
+    - His ride is done.
+    - G10 answered the aged end's turn and the flat water's 0.80.
+    - The ten-second clock and the foam's small drift since 2026-11-15 stay open. Nothing starts on them without his word.
 - **Status, 2026-12-11, about 11:47 UTC (coordinator): his rule on wave work; W3 stays on Opus; G10 is back except
   its frame rate, and served on 5193 for his ride.**
   - **His words:**
