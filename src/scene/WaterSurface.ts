@@ -145,6 +145,30 @@ float waterHeightAt( vec2 xz ) {
 }
 `;
 
+// Applied after the active look has composed the drifting foam and breaking crest.
+const beachWashFragment = /* glsl */ `
+  float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );
+  // Ease the first film onto the wet sand. Deeper water obscures the bed
+  // gradually, with more reflection when looking across the surface.
+  float beachFilm = smoothstep( 0.0, 0.022, beachWaterDepth );
+  float beachDepth = clamp( beachWaterDepth / 0.65, 0.0, 1.0 );
+  float beachTransmission = ( 1.0 - beachDepth ) * ( 1.0 - beachDepth );
+  float beachReflection = waterFresnel( waterViewCos );
+  // The actual sand shows through here. Reduce the water body's baked-in
+  // pale bed colour, leaving the sky reflection and existing foam alone.
+  float beachOpen = 1.0 - clamp( waterCover, 0.0, 1.0 );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.78, 0.86 ), beachOpen * ( 1.0 - beachDepth ) );
+  // Drift fine bubbles with fast, shallow wash using the sea's foam texture.
+  float beachRush = smoothstep( 0.15, 1.1, length( vWaterFlow ) ) * ( 1.0 - smoothstep( 0.035, 0.13, beachWaterDepth ) );
+  float beachFoam = ( 1.0 - beachOpen ) * ( 1.0 - smoothstep( 0.10, 0.38, beachWaterDepth ) );
+  float beachLace = waterFoamCover( vWaterWorld.xz * 3.0, vWaterFlow * 3.0,
+    0.14 * beachRush + 0.34 * beachFoam, waterTime, 3.0 * max( waterFootprint.x, waterFootprint.y ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, waterFoamColor, 0.55 * beachLace * beachOpen );
+  // Open gaps in dense foam as it drains, including on the simple water look.
+  float beachGaps = beachOpen + 0.85 * beachFoam * ( 1.0 - beachLace );
+  float beachClear = ( 1.0 - beachReflection ) * beachGaps * ( 1.0 - 0.55 * beachLace );
+  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );`;
+
 const waterBedLookup = /* glsl */ `
 // sampleSurfaceBed() in WaterSurface.ts.
 float waterBedAt( vec2 xz ) {
@@ -406,6 +430,7 @@ export class WaterSurface {
       Object.assign(shader.uniforms, this.uniforms);
       // The roller's band, only at a spilling spot (S3), so every other spot's program is today's byte for byte.
       const roller = this.rollerEnabled;
+      const wash = this.beachShoreline ? beachWashFragment : '';
       if (this.effectiveLook === 'rich') {
         const richNormal = richNormalFragment({ ripples: true, churn: true, vertexNormals: this.vertexNormals });
         // The foam's freshness (web-ocean plan, item 7); `?foamFresh=off` compiles today's foam, byte for byte.
@@ -430,7 +455,7 @@ export class WaterSurface {
           .replace('float gap = waterHeightAt( p.xz ) - p.y;', 'float gap = waterCarve( p.xz, waterHeightAt( p.xz ) ) - p.y;')
           .replace('#include <normal_fragment_begin>', roller ? richRollerNormal(richNormal) : richNormal)
           .replace('#include <color_fragment>', '')
-          .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, richRollerFoam(richFoam))) : waterBodyFragment(true, true, richFoam))
+          .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, richRollerFoam(richFoam) + wash)) : waterBodyFragment(true, true, richFoam + wash))
           .replace('#include <lights_fragment_maps>', RICH_REFLECTION)
           // The sun's glitter (item 5): the direct lights' specular from the slopes' covariance.
           .replace('#include <lights_physical_pars_fragment>', richGlitterLights(false));
@@ -458,7 +483,7 @@ export class WaterSurface {
         .replace('#include <common>', `#include <common>\n${waterFragmentPars}${roller ? `\n${waterRollerPars}` : ''}`)
         .replace('#include <normal_fragment_begin>', roller ? rollerNormal(waterChopNormal) : waterChopNormal)
         .replace('#include <color_fragment>', '')
-        .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, classicRollerFoam(CLASSIC_FOAM))) : waterBodyFragment(true, true));
+        .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, classicRollerFoam(CLASSIC_FOAM) + wash)) : waterBodyFragment(true, true, CLASSIC_FOAM + wash));
       // The swept barrel's seam, only at a swept spot, so every other spot's program is today's byte for byte.
       if (this.barrelEnabled) {
         shader.fragmentShader = shader.fragmentShader
@@ -833,19 +858,8 @@ export class WaterSurface {
     if (!this.beachShoreline) return fragment;
     return fragment
       .replace('#include <emissivemap_pars_fragment>', `#include <emissivemap_pars_fragment>\nuniform sampler2D waterBed;\n${waterBedLookup}`)
-      .replace('#include <opaque_fragment>', /* glsl */ `
-        float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );
-        // Keep the visible wash close to the true waterline. The old 22 cm
-        // ramp made a broad, uniform mist over the damp sand; the grid's
-        // filled depth and wet memory still provide the continuous edge.
-        float beachWash = smoothstep( 0.008, 0.075, beachWaterDepth );
-        float beachCrest = smoothstep( 0.18, 0.72, clamp( vWaterFoam, 0.0, 1.0 ) )
-          * smoothstep( 0.0, 0.025, beachWaterDepth )
-          * ( 1.0 - smoothstep( 0.055, 0.14, beachWaterDepth ) );
-        float beachWaterCoverage = max( beachWash, 0.20 * beachCrest );
-        if ( beachWaterCoverage <= 0.001 ) discard;
-        outgoingLight = mix( outgoingLight, waterFoamColor, 0.16 * beachCrest );
-        diffuseColor.a *= beachWaterCoverage;
+      .replace('#include <opaque_fragment>', `
+        if ( diffuseColor.a <= 0.001 ) discard;
         #include <opaque_fragment>
       `);
   }

@@ -294,8 +294,10 @@ describe('WaterSurface GPU displacement data', () => {
     expect(surface.mesh.material.clearcoat).toBe(0);
   });
 
-  it('blends shallow wash over sand only while the beach scene is active', () => {
-    const surface = new WaterSurface(new FlatSurfaceSource());
+  it.each(['classic', 'rich'] as const)('blends %s wash over sand only while the beach scene is active', (look) => {
+    const surface = new WaterSurface(Object.assign(new FlatSurfaceSource(), { cubic: true }));
+    surface.setLook(look);
+    expect(surface.drawnLook).toBe(look);
     const material = surface.mesh.material;
     const compile = () => {
       const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
@@ -305,7 +307,10 @@ describe('WaterSurface GPU displacement data', () => {
     const original = compile();
     surface.setBeachShoreline(true);
     expect(material.transparent).toBe(true);
-    expect(compile()).toContain('beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz )');
+    const beach = compile();
+    expect(beach).toContain('beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz )');
+    expect(beach.indexOf('float beachClear')).toBeGreaterThan(beach.indexOf('float waterCover'));
+    expect(beach).toContain('diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear )');
     expect(material.customProgramCacheKey()).toContain('-beach-shoreline');
     surface.setBeachShoreline(false);
     expect(material.transparent).toBe(false);
