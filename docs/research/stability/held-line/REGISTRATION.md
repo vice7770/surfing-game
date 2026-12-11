@@ -2892,7 +2892,7 @@ Per arm, on U.7's 15 rides:
 7. Where `bank20b`'s riders fall within 2 s, most fall down the face (0.6).
 8. On `bank20b`, the board's felt roll less **M** (`eq`) has |p50| under 10 % of |qH| p50, over tS 0.25–3 s (0.7).
 
-### Z.3b (07:35 UTC, after the smoke's first rides and before the main runs): the pair's booking on substeps solved apart
+### Z.3b (07:28 UTC, after the smoke's first rides and before the main runs): the pair's booking on substeps solved apart
 **What the smoke's rows showed:**
 - **Pairing:** seed 4 `bank20b`'s first four U.7 rides were 1,869 substeps paired and 307 solved apart.
 - **The booking was wrong on apart substeps.** The `bk` row booked `pr`, `pp`, `eq`, `em`, `ey` and `lin` there as if
