@@ -10253,3 +10253,49 @@ Clip 39 is being read blind on `claude/video-ref-39`.
 **Next:** clip 40 (Palm Springs), blind, by a new Sonnet reader on `claude/video-ref-40`. After that comes the movement-map merge for clips 34–40.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 12 reviewed: the water, not the balance, turns a sliding board's nose down the face; a correction to 3.5s
+
+**The work:** `claude/held-line` bfa099ea (amendments T, T.3b and T.2c; tests only, no `src` change, so no stability report).
+- **What it split:** the board's turn on the gently steered line (`hisway:band`, 37 placed rides, Big seeds 1–8), into the water's part, the rider's coupling and the board's own inertia.
+- **What it read from:** the closed yaw, roll and pitch ledgers, which change no force.
+
+**What I verified:**
+- **The control.** I compared with my own code, as multisets of rows (the new `p` rows excluded):
+  - seed 1, both scripts, against p11x1;
+  - seed 7, against p9 (`hisway:band`) and p8 (`hisway`).
+
+  All are equal. The builder's own control covers seeds 1–8 and the fins' tap.
+- **The split, recomputed independently.** For every part I solved the 3×3 system for its torque vector (world up from the `w` row's yaw, the board's forward from its roll, the board's left from the `p` row's pitch), then projected it on the board's own up. The builder used a closed-form shortcut. The two agree to the hundredth:
+  - water +773.12, rider −723.63, board +49.98 N·m·s (fins +503.17);
+  - 1,236 sliding steps (slide of 4° or more, 0.25–1.5 s after standing);
+  - 36 rides water-driven and 1 rider-driven;
+  - the boards that fell within 2 s have a water-impulse median of 24.58.
+- **The closure:** slopes 0.998–1.009 on both scripts, R² 0.992–1.000. That is the builder's check; I did not recompute it.
+
+**The result:**
+- **The water turns the nose down.** About the board's own up, the water turns a sliding board's nose into the slide, down the face.
+  - The water's push is fins 65 %, hull 23 %, rest 9 %, rails 3 %.
+  - The rider's coupling holds back 94 % of it and never drives it: the feet's side push 75 %, the twist 14 %, the lower body's inertia 11 %.
+  - What is left turns a sliding board at a median 66°/s.
+- **Where the loads act** (post hoc, not registered): the water's side grip acts 0.42 m behind the board's centre, and the feet carry the rider sideways 0.23 m behind it, so a sliding board weathervanes. Two independent checks agree with the levers:
+  - the fins' lever comes out at −0.57 m, where the fins sit;
+  - the feet's lever comes out at −0.23 m, at the feet's load centre.
+- **His way** slides 4° or more on only 3 % of its steps, and turns the same way at a third of the rate.
+
+**The correction to 3.5s (inferred, not re-measured).** 3.5s §1.1 read "the water's yaw on a face is toward the face" from the same ledger about the world's up. On a rolled board, the world's up mixes in the pitch couple: the rider's pitch moment is a median of +154 N·m and the hull's −152, at about 12.5° of roll. That is why the effect grew with the face's tilt. About the board's own up, the water turns the nose the other way, so the game's board does have a weathervane. The builder's first registered read, about the world's up, came out "mixed" for the same reason. Its corrected read (T.2c) was registered before its runs.
+
+**What it leaves:**
+- **The line.** Whether a line across the face holds speed is still not answered by a ride. The line is lost in the board's physics, not the balance: the board must slide 5–10° before the water holds it (phase 10), and the water swings that slide into a nose-down turn. Holding the heading saved nothing in phase 11.
+- **The living docs.** How the Surfer Moves is now version 84 (`claude/ride-everything` 03295fb8; the live page is republished), with the builder's items 37 and 38 applied, reworded.
+
+**Next, phase 13 (dispatched; tests and a read only).**
+- **The builder** measures the water's side force per degree of slide by part, and where each part acts, two ways:
+  - from the rows on disk, binned by slide;
+  - from a probe rig that holds a placed board at fixed slides of 0–10°.
+
+  It also finds the slide at which the water's side force balances the slope's pull (71–102 N), and gives every result in coefficient form.
+- **The water-physics advisor**, in parallel (`claude/side-grip-read`), sets the game's grip and centres against yawed, rolled planing plates (NACA TN 4187 and related measurements), and reads the game's hull, rail and suction forms. The question for both: would a real board need to slide 5–10° before the water holds it across the face, with its grip that far behind the feet?
+- **His calls:** what to build after that, P2 and the firmer ankle cap. The climb-back (3.9h) waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
