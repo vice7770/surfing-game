@@ -11312,3 +11312,27 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **The movement map's version 4** (clip 41) was started on a Sonnet agent at medium effort, on `claude/movement-map-v4` from c8105a96. It will be checked claim by claim before it is merged here and the private page republished.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · The movement map's version 4 checked and published (clip 41)
+
+**Version 4** (`docs/research/new-rider/3.5/movement-map/`, here at bc19318a; drafted on `claude/movement-map-v4` by a Sonnet agent, 0dcd4402, with my fixes at 003d6607) adds clip 41:
+- moves 1, 2, 3, 5, 7 and 10;
+- the header list;
+- the "can't measure" cards;
+- row 41 of the clip table.
+
+It now holds 10 moves, 39 clips and 229 clip links.
+
+**My check:** every added claim matches my review of clip 41 (on `claude/video-ref-41`). The withdrawn clause is not used.
+
+**Corrected on top of the draft:**
+- **Move 10:** the summary, an "Unsure" line and the gap box still counted two wipeouts. Clip 41's fall after the snap is a third.
+- **Move 9:** its arms-up line now notes the arm inside clip 41's fall.
+- **Move 7:** the summary now includes a snap with the board near flat and the tail sliding.
+- **Row 41:** it gives only the video's title.
+
+**Rendered:** the tail-slide sketch reads clearly, and the HTML parses.
+
+**Republished:** the private page "How Real Surfers Move" is now version 1797007868-4b92, owner only. Its file equals this commit's `page.html`.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
