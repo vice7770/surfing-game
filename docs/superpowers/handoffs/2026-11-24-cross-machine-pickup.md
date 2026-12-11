@@ -5,6 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 15:44 UTC (surfer track): his new clip is being read as clip 41.**
+  - **His words** (sent about 15:39 UTC, relayed by the orchestration): "can you analyze this video if it doesnt work already", with `https://www.youtube.com/shorts/vDfdu7qnqSA`. No branch, doc or note mentioned the clip before.
+  - **Read as:** what this surfer does that our rider cannot do yet. So the rows the game has only partly or not at all come first, checked against his ride build (`claude/ride-look-legs` `c3409c54`, the new rider with his address's rider switches).
+  - **Dispatched:** a Sonnet reader at default effort (the surf-video-read skill), in its own browser tab, on `claude/video-ref-41` from `claude/the-record` `5c0175ee` (the registry row). Its key frames go to the scratchpad for his pictures.
+  - **Machine:** the read uses the browser pane, so G10's frame-rate run waits until it ends.
+  - **Next:** check its rows against the ride build's source, add it to the movement map, and send the orchestration the verdict with 2-4 key frames.
 - **Status, 2026-12-11, about 14:19 UTC (surfer track): his pick "Re-fall after climbing"; 3.9k part 5 dispatched on Fable.**
   - **His word (received 14:18 UTC):** he pressed "Re-fall after climbing" in my box. The box asked which ocean fix comes first, with part 4's picture beside it.
   - **The round:** `claude/climb-hold` from `claude/ocean-states` d1a8471f, on model `fable` at xhigh (rule 19).
