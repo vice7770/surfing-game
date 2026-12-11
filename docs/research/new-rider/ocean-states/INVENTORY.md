@@ -222,6 +222,20 @@ board (8) runs beside (5)–(6).
   - **His words** (duck-dive-l3): "press down the wave, the mechanics of going below a wave".
   - No later ride of it by him was found in the consult log [M, searched].
   - 3.9m's bigger board makes open item 1 live again [I].
+- **Found in 3.9k part 6** (2026-12-11; the Canyon, Big, `vb`, his address; T and K paired; six seeds; `claude/duck-far` 5f2dfe37;
+  the coordinator recounted the on-time ends from the raw rows):
+  - **Where the dive presses:** far out, the broken water first appears 0–3 m from the paddler, so the timed dives press with
+    the face under the board.
+  - **The nose-up:** 23° in the world before the press, which is the face's 12° plus the board's 11° trim. By 0.3 s the dive
+    turns it −4° to −7° against the surface. Over 0–0.3 s the plate and the hull law lift the nose, and the pitch peaks at
+    49–50° at about 0.75 s.
+  - **How the dives end:** in time-outs, with the depth test failing longest (477 of 550 over both waters). After letting go
+    the pair sits about 1 m deep (the deck at 1.03 m on T, 0.81–0.91 m on K) and rises through the water at about 5 cm/s.
+  - **Hand-backs:** on time, T 2 of 81 and K 24 of 81. Over 304 paired meetings, K 92 and T 25.
+  - **The setback:** about 8 m, against about 16–17 m for a paddler who stays on top.
+  - **Open:**
+    - what holds the pair deep (the vertical forces are not booked);
+    - a come-up after the dive (part 6's options; his call, after part 7).
 
 ### State 8. The board with nobody on it
 
@@ -275,7 +289,7 @@ All of these draw from the physics' points and add no force.
 | 4 in the water | hull law, leash | 7-sphere swimmer, 1000 kg/m³, Cd 0.9 | the heading is a gated scalar; bounds push | yes | swimmer's water ≠ lying body's water law |
 | 5 swim and reel | hull law, leash | swimmer plus stroke thrust | thrust direction rule | yes | as 4 |
 | 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options) |
-| 7 duck dive | hull law plus submerged plate | swimmer plus grips, press, knee, balance | minimum-jerk timing envelopes | yes | impulses after the board's step (open 1–2) |
+| 7 duck dive | hull law plus submerged plate | swimmer plus grips, press, knee, balance | minimum-jerk timing envelopes | yes | impulses after the board's step (open 1–2); far out, the pair stays about 1 m deep after letting go and times out (3.9k part 6) |
 | 8 riderless board | hull law (plate only ducking) | — | — | yes | plate law only while ducking |
 | 9 rescue and retry | teleport | teleport | all | n/a | — |
 
@@ -435,6 +449,6 @@ D2's rows are thin (one far-out meeting per case), so nothing is read from them 
 | 3 separation | After a standing fall on the Canyon the chest lands 0.92–1.01 m from the board's centre |
 | 4–5 swim back | Flat: the swimmer swims at 1.00 m/s. Left idle it floats with its centre of mass 11–15 cm under and never reaches the board. Canyon falls from rides, swimming and reeling: after a standing fall the grab comes at 0.43 s on T (n 4) and 0.87 s on K (n 3). All 9 first lie on again within 1.8–3.3 s. No breath ran out, no leash snapped and no rescue came |
 | 6 hold and climb | Grab to back on: 0.2–1.5 s on the Canyon. **Lying does not always hold.** 3 of the 9 Canyon riders came off again 0.1–1.0 s after lying down and lay on again only at 5.2–6.7 s; one of them came off twice more at 16–18 s. On flat water both standing falls with the reel did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not. The cause is read (3.9k part 5): the board rolls over under the climb. The later releases at 16–18 s on K seed 3 are the next wave's white water, not the climb. The leash is slack once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board |
-| 7 duck dive | Flat: the 2026-10-31 numbers to the centimetre. Every dive keeps the board and ends in a hand-back. The roll rate flips 17–26 times a second through the press. After letting go the deck sinks for about a second more (0.38–0.48 m → 0.55–0.72 m), and the swimmer meets the board at 1.1–1.5 m/s. Canyon (released, thin): the far-out dives pitch 43–48° nose-up at 0.3 s, where the flat dives pitch 1–5° nose-down, and none ends in a hand-back |
+| 7 duck dive | Flat: the 2026-10-31 numbers to the centimetre. Every dive keeps the board and ends in a hand-back. The roll rate flips 17–26 times a second through the press. After letting go the deck sinks for about a second more (0.38–0.48 m → 0.55–0.72 m), and the swimmer meets the board at 1.1–1.5 m/s. Canyon (3.9k part 6; six seeds; T and K paired): the far-out dives press with the face under the board. The board is pitched 23° before the press (the face's 12° plus the trim's 11°). By 0.3 s it turns −4° to −7° against the surface, and it reaches 49–50° by about 0.75 s. On time, T hands back 2 of 81 and K 24 of 81; the rest time out with the pair about 1 m deep |
 | 8 riderless board | Flat: it settles at −0.75° and comes back within a second from a roll, pitch or heave (damping ratio 0.56–0.69, natural periods 0.89–1.10 s). Canyon, free on its leash for 20 s: its rise differs from the surface's by a median 3.2 cm/s on T and 1.4 cm/s on K. It drifts at about 0.2 m/s and rolls about 2.4° on both |
 | 9 rescue | Never reached |
