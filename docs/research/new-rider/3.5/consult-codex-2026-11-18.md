@@ -10552,3 +10552,57 @@ Which of these becomes a game move is Vicente's call.
 **Open for Vicente:** what to build for the line, P2 and the ankle cap. 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · Correction: the 3.9q test hands skipped the water's added mass (the advisor's rail-roll read, checked)
+
+**The advisor's read** (`claude/rail-roll-read` a1511b44, `docs/research/water-physics/rail-roll-moment.md`; opus, high; read and scratch tests only):
+- **The verdict:** a real planing board pressed onto its rail is righted by the water, not rolled further in.
+  - [M] Heeled planing models (Brown & Klosinski, read through Sadati et al. 2022) show a moment opposing the roll, and 2D+t asymmetric entry reproduces it within 7–16 %.
+  - No water term in the game rolls the board in either.
+- **The cause of phase 15's +100 to +172 N·m:**
+  - The probe pushes with `applyImpulse` before each substep's solve.
+  - The added mass exists only inside the implicit 6×6 solve.
+  - So each kick acts on the board's own inertia: I_b ≈ 0.026 kg·m² in roll, against I_a ≈ 0.41–0.45.
+- **Its scratch tests** [T]:
+  - A probe-style 10 N·m adds 19.7° of heel in 0.05 s, against 1.6° applied inside the solve.
+  - In calm water, held captive, the added-mass entry stays within 3 N·m and righting.
+- **Side finding, open:** radiation lifts the board by a steady 117–321 N, probably from flowY = ∂η/∂t (`PhysicalSurfWater.ts:731`).
+
+**Checked by me** [M]:
+- **The board's code:**
+  - `BoardBody.impulseAt` adds P/m and I_b⁻¹τ straight to the velocity, with the board's own inertia.
+  - `substep` builds its right-hand side from forces (1773–1778) and solves (M + A)Δv = rhs, which never sees the kick.
+  - The probe's wrapper kicks before it calls the original substep (`sline-probe.ts` 688–689, then `substep.call`).
+- **The game's rider pushes inside the solve:** `rider.pushBoard(rhs)` then `solve6` (1884–1885, 1895–1896), and the standing coupling in the 8×8 system.
+- **The builder's `p15-why.md`,** p50 over tS 0–0.5 s, gives (Am − slip0's Am)/push:
+
+| Arms | Axis | Am (against slip0's) | Push p50 | Ratio |
+|---|---|---|---|---|
+| rail10, rail20, rail40 | roll | 100.5, 132.3, 171.8 (−4.9) | 8.0, 9.3, 10.7 | 13.2, 14.8, 16.5 |
+| nose20, nose40 | pitch | 235.6, 391.6 (−4.5) | 20, 40 | 12.0, 9.9 |
+
+  So the nose arms were amplified too, not only the rail.
+- **Not re-derived:** the advisor's literature figures and its scratch heel test.
+
+**What this withdraws:** version 87's "the water rolls a railed board further in".
+
+**Under review until rerun:**
+- phase 13's held heading (U.7's `holdYaw`, a couple about the world vertical; its components along the board's roll and pitch are amplified);
+- phase 14's bank hand (about 17× stiffer);
+- phase 15's pushes;
+- any earlier 3.9q phase that used a probe hand. The builder is listing them.
+
+**Phase 16, redirected** (same builder, opus, high; tests only):
+- an A/B check of the mechanism;
+- all three hands moved inside the solve, added to the right-hand side before `solve6` as `pushBoard` does;
+- reruns of U.7 slip0, phase 15's five arms, and phase 14's 15°, 20° and 25° holds;
+- which earlier readings stand or fall;
+- the `flowW` side note, read only.
+
+**Living docs:** How the Surfer Moves version 88 (`claude/ride-everything` d3db7a04; the private page republished).
+
+**Open for Vicente:**
+- The leash, the detached surfer, board recovery and duck diving use the same direct push (`applyImpulse`). They are not the standing ride. Changing them is his call.
+- What to build for the line, P2 and the ankle cap. 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
