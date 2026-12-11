@@ -11004,3 +11004,16 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **Prior attempts it must address:** 3.6m and 3.6t's multiplier arms, and `?waterHeel`, which is closed on his water since 3.5q.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · "P2 on the bench" confirmed through the orchestration; phase 22's scope widened to the switch
+
+- **Received 11:06 UTC.** The orchestration had asked him "Which next step for the line?" and got the same answer, "P2 on the bench".
+  - It had described P2 to him this way: teach the balance how the wave face grips the board and pushes it back level; test it on the bench first (falls, turn speed, the stability report); then put it behind a switch for him to ride.
+  - It added that even with P2, holding a line would be a rhythm: lean in, climb, turn down before the top.
+  - The climb-back (3.9h) was not picked now. His "Yes, after the line" stands for later.
+- **What I sent the phase 22 builder at 11:06:**
+  - **The route:** build P2 now as an off-by-default `src` option, named in AE (phase 6 suggested `picture: 'face'`), with every default path byte-unchanged. The bench runs through it. If the probe route serves the bench, the option still follows, with a control showing it equals the probe's P2.
+  - **The stability report:** the quick run after the change. The full run before hand-back: with the option off it must equal the baseline exactly; with it on, every regression is reported and explained.
+- **Not in the builder's hands:** no default, baseline or merge. After my review, I put the switch on a branch from his ride build for his ride. Serving it waits for his word.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
