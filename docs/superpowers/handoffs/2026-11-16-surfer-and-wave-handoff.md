@@ -175,6 +175,21 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The coordinators' practice (not his words):** when he complains about a look, first find which switch draws it.
      For example, the flicker he saw on the wave face was `faceStreaks` cutting the sun's glint into bands. G8 fixed it.
 
+18. **The hardest wave work goes to Fable, and tube and wave-formation work runs at xhigh** (2026-12-11, about 11:17 UTC,
+   direct in the wave track's session).
+   - **His words:** "for wave work, related to the most complex work I want you to dispatch fable to that. for the future
+     wave tube work I want Xhigh to solve the tubing and wave formation work."
+   - **What it means:**
+     - The most complex wave work goes on Fable: how waves form and break, and the tubes, both their root causes and
+       their designs.
+     - Tube and wave-formation work runs at xhigh effort.
+     - For that work this replaces CLAUDE.md's "on opus". Simpler wave tasks, such as mechanical measurements, merges,
+       documents and stills, keep CLAUDE.md's effort guide.
+   - **The coordinators' practice (not his words):**
+     - The water-physics advisor's consults on that work go on Fable at xhigh too.
+     - Each brief states the model and the effort and cites this rule.
+     - Fable has its own weekly limit, so check it beside the all-models limit.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
