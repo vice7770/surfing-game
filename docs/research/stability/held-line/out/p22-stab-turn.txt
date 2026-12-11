@@ -1,0 +1,14 @@
+# 3.9q phase 22: the full report's turn measures, on against off, paired by ride (inline read; full-on and full-off rides.jsonl)
+
+- big course05 (deg or deg/s, toward the steer): n 124; on p50 -0.33, off p50 -0.43; paired difference p50 0.00; on more / less by over 0.05: 40 / 14
+- big course10 (deg or deg/s, toward the steer): n 112; on p50 7.22, off p50 7.64; paired difference p50 -0.07; on more / less by over 0.05: 18 / 57
+- big yawPeak (deg or deg/s, toward the steer): n 142; on p50 56.73, off p50 59.22; paired difference p50 0.00; on more / less by over 0.05: 32 / 49
+- med course05 (deg or deg/s, toward the steer): n 20; on p50 -0.60, off p50 -0.59; paired difference p50 0.00; on more / less by over 0.05: 0 / 0
+- med course10 (deg or deg/s, toward the steer): n 19; on p50 16.42, off p50 16.42; paired difference p50 0.00; on more / less by over 0.05: 4 / 1
+- med yawPeak (deg or deg/s, toward the steer): n 20; on p50 100.78, off p50 100.78; paired difference p50 0.00; on more / less by over 0.05: 3 / 3
+- tw-catch course05 (deg or deg/s, toward the steer): n 8; on p50 -1.14, off p50 -1.14; paired difference p50 0.00; on more / less by over 0.05: 0 / 0
+- tw-catch course10 (deg or deg/s, toward the steer): n 8; on p50 11.79, off p50 11.79; paired difference p50 0.00; on more / less by over 0.05: 0 / 0
+- tw-catch yawPeak (deg or deg/s, toward the steer): n 8; on p50 68.60, off p50 68.60; paired difference p50 0.00; on more / less by over 0.05: 0 / 0
+- tw-ride course05 (deg or deg/s, toward the steer): n 6; on p50 -2.02, off p50 -2.02; paired difference p50 0.00; on more / less by over 0.05: 0 / 0
+- tw-ride course10 (deg or deg/s, toward the steer): n 5; on p50 28.37, off p50 28.25; paired difference p50 0.00; on more / less by over 0.05: 2 / 1
+- tw-ride yawPeak (deg or deg/s, toward the steer): n 8; on p50 83.81, off p50 83.81; paired difference p50 0.00; on more / less by over 0.05: 1 / 2
