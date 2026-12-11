@@ -42,6 +42,18 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 01:13 UTC (surfer track): Codex's clip shortlist queued as clips 34–40; clip 34 (High Noon) is being read.**
+  - **His words:** "there is a codex commit with videos for you to map". The shortlist is `codex/clip-candidates`
+    9e37f876 (`codex-review-summary.md`): six clips and two secondary ones, with windows chosen by Codex.
+  - **Registered** by YouTube ID as clips 34–40 (`claude/the-record` 2c96de16); clips 30–33 are backfilled in the same
+    commit. The consult log acknowledges the pickup.
+  - **Read one at a time** (his standing instruction), with blind briefs: Codex's own observations are withheld until
+    each read publishes.
+  - **Clip 34** (`7_2cuckjs1M`, 05:45.5–05:50.5 and 17:25.3–17:27.8) went to a Sonnet reader on `claude/video-ref-34`,
+    cut from 2c96de16, with no PR.
+  - **Each read returns:** the transitions, with leg depth, trunk fold, arm carriage and the fore–aft hips apart; the
+    mapping to the game's stances and moves; the accepted and refused windows, with reasons. The movement map is
+    updated after review.
 - **Status, 2026-12-11, 00:39 UTC (surfer track): his ruling on the climb-back (3.9h), "Yes, after the line".**
   - **The question** (relayed by the orchestration): "May the climb-back build follow once the line question is
     answered?" He answered at about 00:38 UTC: "Yes, after the line".
