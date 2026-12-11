@@ -143,3 +143,54 @@ Compared with `kirra-reference.md` and the tube/spray README (the movement map w
 ## 7. Files
 
 Nothing but this document; the sheet and finder code are short and were typed live (not saved).
+
+## 8. The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 01:25 UTC)
+
+I checked the read on fresh frames in my own tab, at hd1440 (2560×1440). Every frame was stamped, and each requested time equalled the time reached. The frames:
+- **At 1:1:** 346.25, 348.25 and 1047.5.
+- **On survey tiles** (used only to find moments): 347.0, 347.25, 348.25, 349.25, 349.75, 350.25, 355.0, and 1046.0, 1046.5, 1047.5, 1048.0.
+
+Before window 2, a mid-roll ad interrupted a sheet. I reloaded the page and skipped the ad; no frame from the ad was used.
+
+**The place.** The video's description names Kelly Slater's Surf Ranch, a wave pool, as with clip 29. The body's movement is evidence; the wave is not evidence about ocean waves.
+
+**Confirmed.**
+- **Window 1's sequence:**
+  - upright at both lip hits, with the spray fans (347.25, 349.75);
+  - folded again on the way down (348.25);
+  - the rear hand up in the second climb (349.25);
+  - a short tall moment at 350.25.
+- **The held crouch, in both windows** (355.0; 1046.5–1048.0, the same shape on all four tiles):
+  - the rear knee deep, with the hips low near the rear heel;
+  - the front leg long toward the nose;
+  - the front arm out forward and down along it;
+  - the rear arm bent high;
+  - the head forward, looking along the board.
+
+**Measured at 1:1** (±10°, by eye on single frames):
+- **348.25, side-on:** the trunk is about 35–45° from vertical, depending on the landmark (shoulder joint or neck base, each to the hip joint). That agrees with the read's "about 40".
+- **1047.5:** about 27° (neck base to hip joint), against the read's 22°, within the error.
+- **Hip above the deck at 1047.5:** about 0.7–0.8 head-lengths, agreeing with the read's 0.8. The lens is close and wide, so no rung is named.
+
+**Not measurable, so not to be quoted as numbers.**
+- **The fold at 346.25 and 348.5–349.0:** the camera is behind and above the rider, so the back is foreshortened. The fold is plainly there, but the read's 40–55° for those frames is an eyeball estimate.
+- **Every angle the read took off 0.2× tiles.** The skill's rule is that strips find moments and never measure them.
+
+**Softened.** The read says "the arms trail behind the trunk in the load". At 348.25 the hands are low and in front of the front knee; at 346.25 they are out to the sides at hip height. Quote it as: the arms stay low (hip to knee height) through the load, and the rear hand rises above the shoulder in the climb (349.25).
+
+**Codex's notes, read after this document was pushed** (`codex/clip-candidates`, `codex-candidates.md`):
+- **They agree on:**
+  - the repeated load → climb → lip turn → descent in window 1;
+  - the rider higher before the tube, then tucking (window 2);
+  - the slow-motion factor being unverified.
+- **They disagree on two points:**
+  1. **The frame grid.** Codex finds about 30 visually distinct frames per second in the 59.94 fps delivery (near-duplicate removal on a 4K excerpt). This read's hash found a change every 1/60 s. The native capture rate is therefore unresolved. That does not affect the qualitative read, but no timing below about 1/30 s should be claimed.
+  2. **The rest between hits.** Codex describes a "descent toward taller trim" between hits; this read sees no tall rest except the 0.5 s at 350.0–350.5. Both fit the frames I checked: the body rises between the folds but does not settle in a tall stance.
+- **Not read here:** Codex also lists a second rider in the same film (white board, 03:47.00–03:50.75). This read does not cover it.
+
+**What clip 34 adds to the movement map** (to be merged with the later clips):
+1. **Turns chained with no tall rest:** fold, rise, fold, with one tall moment of about 0.5 media s in about 4 media s.
+2. **A held tube crouch that is asymmetric:** the rear leg deep and the front leg long, with the front arm along it. That is two legs at very different extensions, which the game's single leg spring cannot make.
+3. **The head stays level and looks along the board while the trunk folds.**
+
+**Still open, as the read says:** the hold's real duration (there is no slow-motion factor) and its depth on the ladder.
