@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:54 UTC (surfer track): 3.9h is registered and parked.**
+  - **Where it stands:** `claude/climb-back` 666c4ddd, committed 16:51:20. It has a registration only: nothing run, no row read. It resumes, continued by message, after 3.9r.
+  - **The builder corrected my brief:**
+    - The S-lines cannot show a climb, so a climb drive is registered.
+    - Two missed attempts: face-hold (2026-11-10) and 3.5s hold-line.
+    - The missing load factor is the face's steepness (the advisor), not the board's.
+    - Compress-then-extend has failed relatives (3.8r V3; his "quick stance change").
+  - **Passed to 3.9r:** face-hold's turn-back-down failure (the board out-turns the body) and the failed unweightings.
+  - **Recorded:** the consult log b11d376d.
 - **Status, 2026-12-11, about 16:52 UTC (surfer track): the movement map's version 4 is published; the Fable pacing is set.**
   - **Movement map v4** (clip 41): checked claim by claim against the review, and corrected in moves 7, 9 and 10 and row 41.
     - On the-record at bc19318a: 39 clips, 229 links.
