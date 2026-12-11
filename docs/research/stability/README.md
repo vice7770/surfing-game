@@ -40,6 +40,12 @@ fixed list (`printedSwitches` in `scripts/stability-ride.ts`), so it already che
 `kennedy`. So the round changed no line of the tool. `RIDER_KEYS` (the rider's options read from the config) is a
 different list; `barBreak` is not a rider option and was not added to it.
 
+*Note, surfer track round 3.9q phase 22 (2026-12-11, branch `claude/held-line`):* `RIDER_KEYS` gains `facePicture`, the
+off-by-default switch for the face picture (`?facePicture=on` or `righting`). With `--extra '…&facePicture=on'` each
+process builds it and prints it back asked and built, and its `weights` rows carry `picture: 'face'`. Unset, nothing is
+read: the quick and full runs with it off equal `baseline-quick.json` and `baseline-full.json` in every field of every
+ride (`docs/research/stability/held-line/README.md`, phase 22). The baseline does not move.
+
 ## 3. The rides
 
 **Times** are seconds after the ride's first `standing` frame (`tS`). Every ride runs until 5 s after that frame or

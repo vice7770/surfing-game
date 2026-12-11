@@ -204,6 +204,17 @@
       the foot of the wave. By 8 s, 12 of 15 fall against 9, and on the plain held line 12 against 3.
     - **Next proposed:** no more tests on the ankle's command. What to build is his call; what each option faces is in
       the phase's section.
+24. The face's righting and side grip put into the balance's picture (P2, his pick), behind a switch, off by default
+    (phase 22, `?facePicture=on`).
+    - **No line is held.** Asked to lean into the face, the body, the board and the water stay where they were: the
+      lean puts the balance's picture at its 12° rail, where P2 barely changes the steady turn.
+    - **The first turn up falls less and turns less:** 13 of 43 fall against 21, but the turn is 2.84° less round by
+      1.2 s, so N.4 fails on L6 alone.
+    - **The rides it saves stall later:** by 8 s as many fall, now at the foot under 6 m/s.
+    - **The righting alone (P1) does nearly all of it;** the grip gives back about 0.3° of turn.
+    - **The stability report:** off, equal to the baselines; on, 9 more Big rides last 5 s, and 12 rides do worse (9
+      slow, 3 at speed after the steer), each explained.
+    - **Next proposed:** the climb back up the face (3.9h). P2 stays a switch.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -318,6 +329,23 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   - `tools/p21late.py` (each fall after 4 s against the same ride in the reference);
   - `tools/p21ankle.py` (the ankle against the sole on every standing held step, all rides);
   - `tools/p21ask.py` (control 4's ask, as a tool rather than inline).
+- phase 22:
+  - the option (dc085e27) and AE (11:17, before any run; 4ca8d968);
+  - AE.9 (11:38, while the controls ran, before their final read; 5ef0e3e8);
+  - AE.10 (12:20, after P2's line read, before any P1 or stability run; a7e7073b);
+  - AE.11 (13:34, after P2's first-turn read, before any P1 first-turn run; 2ca41f51);
+  - AE.12 (13:52, the cap raised to 4; d10e7e68);
+  - the results (ef656722, 01f41f3e, ad659aa4, cad04d4f, 5a5b9497, 6c135af6).
+
+  These were added after the first read and are not registered:
+  - `tools/p22stab.py` (each ride and field against a baseline, and the `weights` rows' picture);
+  - `tools/p22stabwhy.py` (the report on against off, ride by ride, with where each ride parts);
+  - the full report's turn measures paired by ride (`out/p22-stab-turn.txt`);
+  - control 4's ask by `tools/p21ask.py` on `lean15` beside `lean10` (`out/p22-ask.txt`);
+  - the environment names in `tools/nextfall.py` (`PHASE_DIR`, `ARM_B`) and `tools/stallread.py` (`ARMS`); without
+    them each reader's output is unchanged, checked byte for byte against `out/p6-nextfall.md` and `out/p7-stall.md`;
+  - P2 against P1 on both benches (`out/p22-cmp-P2-P1.md`, `out/p22-*-P2-P1.md`).
+  - hw's better rides and reserve drops for both pictures, read inline from `rides.jsonl` (`out/p22-hw-better.txt`).
 
 Every number below gives its input, sample, time and frame.
 
@@ -6051,6 +6079,396 @@ What each option faces, from these phases [I]:
 
 None aimed at the offset. This phase did, from outside the balance.
 
+## Phase 22: P2, the board on the face in the balance's picture (amendment AE)
+
+**The question** (the coordinator's brief, 11:05, with the scope update, 11:06). Vicente ruled "P2 on the bench" (11:05),
+so the ankle tests are closed. P2 is phase 6's first choice: the face's righting (P1) plus the face's side grip, put into
+the picture the balance's designs are built on, from 9 m/s. The scope update made it an off-by-default `src` option, so
+the benches run through the game's own switch. Two questions:
+1. With the face's righting and grip in the picture, does the lean asked through the stick stand his body off its line,
+   bank the board into the face and hold the line (V.7)? The balance runs unmodified apart from the picture.
+2. What does it do to the first up turn and to the 8 s ride: falls, stalls and turn speed?
+
+**The answer.**
+1. **Question 1, by the registered rule (AE.7): Part 1 no, Part 2 no** [M]. On `lean10`, p50 over tS 0.5–3 s standing,
+   P2 against `p19/A0`:
+   - (i) the body stands 1.9° off its own force line (1.8°), against the rule's 8°;
+   - (ii) the rider's roll moment on the board is 13 N·m (13), against 55;
+   - (iii) it stays up: 0 falls by 4 s, as on A0.
+   - β p50 over tS 0.25–3 s is 3.6° (3.5°). V.7 fails on every arm: M a·s is −144 N on `lean10`, and 2 of 15 are on
+     the face at 8 m/s or more at 4 s, as on A0.
+   - **Only `slip0` moves:** with no lean asked, the body leans 3.6° less away from the face, stands 1.6° nearer its
+     line, and the board rolls half as much. P1, the righting alone, does a little over half of that (56–63 % of each).
+2. **Question 2: N.4 fails on L6 alone** [M]. On 1a's first up turn, 13 of 43 fall against 21, and the lean comes in at
+   38 °/s at 11 m/s or more, against 54. But the turn is 2.84° less round by 1.2 s (L6 allows 2°), and
+   hw's steered rides turn 5.6° less by 2.5 s.
+3. **The rides it saves fall later, in the stall** [M]. By 8 s the balance falls barely move (1a 72 → 73, hw 83 → 81),
+   but falls at speed become stalls under 6 m/s (O1 26 → 19 and 27 → 5; O2 46 → 54 and 56 → 76). The time to the first
+   drop under 6 m/s does not move.
+4. **The stability report** [M]. Off, quick and full equal the baselines in every field of every ride. On, the quick
+   run has 0 regressions and 4 improvements. The full run has 12 regressions by CLAUDE.md's rules (11 by the report's)
+   and 26 rides better: on Big, 43 balance falls against 52 and 62 rides lasting 5 s against 53. Of the 12, 9 fall
+   slow, on the way to the foot or stalled there, and 3 fall at speed just after the bots' steered turn. All are
+   explained below.
+5. **P1, the righting alone** [M].
+   P1's line results equal A0's on the lean arms and sit between A0 and P2 on `slip0`. On the first-turn bench P1 does
+   what P2 does (13 of 42 first up turns fall; 37 °/s), but turns less: 4.15° by 1.2 s. N.4 fails on L6 alone for both.
+   Against each other on the same rides, no first up turn changes, and P2 turns 0.3° more: the righting does the
+   work, and the grip adds a little turn back.
+6. **Why** [I]. A lean asked puts the balance's schedule at its 12° rail cap. There the face picture barely moves the
+   steady turn, so the lean, the bank and the line stay where they were. It moves the gains a little more, and in the
+   first fast turn up, where the lean is coming in, that slows the lean: fewer fast falls and a slower turn, on the
+   line phase 5's arms slid along. Riding flat (`slip0`), it moves the steady turn too.
+
+### The option (amendment AE.1–AE.2; `src` at dc085e27, off by default)
+- **The switch:** `?facePicture=on` builds P2; `?facePicture=righting` builds P1. Anything else is off.
+  - It goes through `SurfZoneConfig`, `RideSession` and `AttachedRider` to `DesignWeights.picture` (`'face'` or
+    `'faceRighting'`).
+  - Online rooms pin it off. With `?deepPicture=on`, the deep picture is the one built.
+- **What it scales** (`src/physics/facePicture.ts`): the water's derivatives in the picture each design is built on, from
+  9 m/s (none at 8.5 m/s or below, linear between, held above 12). The scales go to the shipped `plantAt` call's own
+  `scales`; every other option of that call is unchanged.
+  - **The righting** (the roll moment per roll): ×0.85 up to 10° of rail. At 15°, a third of the way from today's 9 m/s
+    rail rows to phase 4's flat rows: ×0.89, 0.87, 0.91, 0.77, 0.74, 0.72 and 0.70 at 9, 9.5, … 12 m/s. Linear
+    between; the 15° value held above (`out/p22-scales.md`).
+  - **The grip**, P2 only: the side force per slip ×0.55 and the yaw moment per slip ×0.535, at every rail.
+  - **Nothing else:** not the roll moment per slip, the yaw-rate and roll-rate rows, the inertias or the twist.
+- **Unset, nothing changes:** no scale is passed and no weight is added.
+
+### Runs (bundle `face-probe.mjs`, `build.sh p22`, from dc085e27; the stability report's bundles from 5ef0e3e8, whose `src` and `scripts` equal dc085e27's)
+| run | what | UTC | at once (this round's cap) |
+|---|---|---|---|
+| `p22/sl/F0`, `p22/L0` | the controls, the option off: 1a Big seed 1; the line bench Big seed 1 | 11:24–11:44 | 2 (2) |
+| `p22/P2` | the line bench, Big seeds 1–4 | 11:43–12:17 | 2 (2) |
+| `p22/sl/P2` | 1a, Big seeds 1–5 | 12:16–13:08 | 2 (2) |
+| `p22/hw/P2` | hw, Big seeds 1–3 | 13:07–13:28 | 2 (2) |
+| `rep22/quick-off` | the stability report, quick, the option off (27 processes) | 13:27–13:48 | 2 (2) |
+| `p22/P1` | the line bench, Big seeds 1–4 (AE.10) | 13:48–14:08 | 2, then 4 from 13:53 (4) |
+| `rep22/full-off` | the full report off: its 6 sea processes (`--only big`, `--only med`), then the quick's 27 test-wave files re-read | 14:08–14:38 | 4 (4) |
+| `rep22/full-on` | the full report on, all 33 processes | 14:38–15:08 | 4 (4) |
+| `rep22/quick-on` | the quick table on, re-read from the full run's 27 test-wave files | 15:08–15:09 | – |
+| `p22/sl/P1`, `p22/hw/P1` | the first-turn bench, P1 (AE.11): 1a Big seeds 1–5, hw Big seeds 1–3 | 15:09–15:39 | 4 (4) |
+
+The cap rose from 2 to 4 at 13:52 (AE.12), at the queue's next boundary; no job was restarted. How many run at once
+changes no ride: each is its own process on its own sea.
+
+### The controls [M] (`out/p22-control1.txt`, `out/p22-reach-*.txt`, `out/p22-dose.jsonl`, `out/p22-ask.txt`, `out/p22-ride-*.md`)
+1. **Off, the new bundle rides as before.**
+   - `p22/sl/F0` (1a, Big seed 1) equals phase 2's `sl/A0` `big_s1` on all 21,014 rows of the kinds phase 2 wrote, at
+     zero tolerance (AE.9: the probe's 3,774 `lc` rows, written since phase 13, are counted apart).
+   - `p22/L0` equals `p19/A0` `big_s1` on every kind `p19` wrote, `lq` included, script by script: `slip0` 25,723
+     rows, `lean10` 24,939, `lean15` 24,227 and `bank20` 26,362, with their fin rows (2,129, 2,064, 2,005 and 2,015);
+     0 different.
+   - Neither control's `weights` row has a `picture`, and neither asked for `facePicture`.
+2. **On, the option reached the balance.** Every P2 file's `weights` row has `picture: 'face'`, and its `built` row
+   shows `facePicture` asked `on` and built `on`; every P1 file's, `faceRighting` and `righting` (all 16 files of the
+   line bench; the first-turn files likewise, `out/p22-reach-P2.txt`, `out/p22-reach-P1.txt`).
+3. **The option acts only from 8.5 m/s of the schedule's speed.**
+   - The dose (below) shows 8.5 m/s unchanged and the registered scales from 9 m/s.
+   - In the sea, on the line bench (seed 1), each P2 ride equals its A0 ride step for step until the schedule's speed
+     (`kSp`) first passes 8.5 m/s (8.50–8.59 at the first different step, tS 1.05–1.68 s). The rides that fall before
+     reaching it (waves 8 and 13) fall at the same step.
+4. **The heading is held and the ask is made** on the line bench: the slip error p50 is 0.54–0.67° on P2 and P1 (A0
+   0.59–0.73°), and the ask at tS 0.5 s is within 1° of 10° and 15° on 22 of 23 standing rides on every arm. The miss,
+   seed 2 wave 9, misses on A0 too.
+
+### The dose, without a sea [M] (`face-dose.ts`, `out/p22-dose.jsonl`)
+Designs built directly at the knots 8.5–12 m/s, depths 0 and 0.30 m, rails 0, 10 and 15°; the steady turn is the one
+each design asks for a lean of 10°.
+- **At 8.5 m/s every value is today's** (the plant, the gains and the turn) for P1 and P2, on every rail and depth.
+- **From 9 m/s the plant moves by the registered scales:** at 10 m/s and rail 0, the righting −283 → −240 N·m/rad, the
+  side force per slip −2,790 → −1,535 N/rad and its yaw moment 1,440 → 780 N·m/rad.
+- **On the flat (rail 0), P2's turn is a different turn.** For the same 10° lean it asks 3.5–4.8 times today's slip
+  (at 10 m/s, −2.09° against −0.55°; P1 −0.65°) and expects the board to yaw 27–60 % faster (11.0 against 8.1 °/s).
+  Standing tall it sets the ankle's rest 0.7–1.4° further in (0.04–0.13° at 0.30 m), and the first row of gains moves
+  by up to 0.13 (up to 0.32 at 0.30 m).
+- **On 10–15° of rail it moves less:** the slip asked is 1.8–3.2 times today's, but the yaw rate moves by −7 to +15 %,
+  the ankle's rest by at most 0.28° and the first row of gains by at most 0.17.
+- **P2 against P1:** the slip asked is 2.7–3.7 times P1's on the flat, 2.3–2.4 at 10° and 1.7–1.9 at 15°.
+
+### Question 1: the line bench [M] (`out/p22-line.md`, `out/p22-line-late.md`, `out/p22-ride-*.md`, `out/p22-body-*.md`, `out/p22-cmp.md`, `out/p22-late.md`, `out/p22-ankle.txt`)
+Big seeds 1–4, U.7's 15 rides, the heading held in the solve; `p22/P2` against `p19/A0`, each arm against itself. p50
+over tS 0.5–3 s, standing, + toward the face, unless said.
+
+| measure | `lean10` A0 → P2 | `lean15` A0 → P2 | `slip0` A0 → P2 |
+|---|---|---|---|
+| the body off the rider's own force line (plane A), deg | 1.8 → 1.9 | 2.9 → 2.9 | −2.8 → −1.2 |
+| the body off the system's force line, deg | 1.8 → 1.9 | 2.9 → 2.9 | −2.7 → −1.3 |
+| the rider's roll moment on the board, N·m | 13 → 13 | 21 → 21 | −18 → −9 |
+| the body's bank, deg | −2.3 → −2.0 | −0.3 → −0.2 | −10.9 → −7.3 |
+| β p50 (tS 0.25–3 s), deg | 3.5 → 3.6 | 4.1 → 4.1 | 2.1 → 2.3 |
+| β's rail share (nose part, rail part) | 0.45 → 0.45 (0.053, 0.043 → 0.053, 0.044) | 0.48 → 0.49 | 0.34 → 0.39 (0.054, 0.027 → 0.053, 0.034) |
+| the board's roll p50 (tS 0.25–3 s), deg | 1.6 → 1.7 | 2.7 → 2.7 | 4.7 → 2.3 |
+| the water's roll p50 (tS 0.25–3 s), N·m, + into the face | −13.6 → −14.1 | −21.3 → −21.5 | 14.6 → 8.1 |
+| V.7 (a): M a·s p50 on the face, N | −144.2 → −144.2 | −136.9 → −136.9 | −151.6 → −149.2 |
+| V.7 (b): at 4 s on the face at ≥ 8 m/s, of 15 | 2 → 2 | 2 → 2 | 2 → 2 |
+| falls within 2 s / 4 s / by 8 s | 0/0/9 → 0/0/9 | 1/1/11 → 1/1/11 | 0/0/8 → 0/0/7 |
+| where (crest / across / below the face) | 0/1/8 → 0/1/8 | 0/5/6 → 0/4/7 | 0/0/8 → 0/1/6 |
+| lowest reserve p50 | 0.045 → 0.020 | 0.029 → 0.031 | 0.021 → 0.021 |
+| the ankle past 96 N·m, tS 1–4 s (steps) | 6 → 5 | 34 → 6 | 7 → 7 |
+
+- **The lean arms do not move** [M]. Every measure of AE.7's line rule stays within 0.1° and 1 N·m, and the falls are the
+  same rides at the same times (within 0.05 s) on 19 of the 20 falls of `lean10` and `lean15`.
+- **`slip0` moves by the rule, and only there:** the body leans less away from the face (its bank −7.3° against −10.9°),
+  so it stands 1.6° nearer its force line, with half the moment away from the face (−9 N·m against −18). The board rolls
+  less (2.3° against 4.7°) and β barely moves (2.3° against 2.1°). One fewer falls by 8 s (7 against 8).
+- **Why the lean arms do not move** [M] from the dose (`out/p22-dose.jsonl`, no sea), [I] the link:
+  - On the lean arms the schedule reads the rail of the lean asked: 11.7° on `lean10` and 12.0° on `lean15` (p50 and p90,
+    tS 0.25–3 s). There P2's designs differ little from today's: on the 10 and 15° knots the steady turn's ankle rest
+    moves by at most 0.28° and the first row of gains by at most 0.17.
+  - On `slip0` the schedule reads 0° of rail. There, standing tall, the steady turn's ankle rest moves by 0.7–1.4°
+    (9–12 m/s), and the ankle's gain on the body's bank rises from 0.84 to 0.93 and on the slip from 0.27 to 0.33
+    (9 m/s; the first row's order is the board's roll and rate, the body's bank and rate, the yaw rate and the slip).
+  - And only about half the steps run fast enough: the schedule's speed is above 8.5 m/s on 48–50 % of the standing
+    steps at tS 0.25–3 s, on every arm (seeds 1–4).
+- **Part 1 (AE.7): no** [M]. On `lean10`, (i) 1.9° off the rider's own line against the rule's 8°; (ii) 13 N·m against
+  55; (iii) it stays up: 0 falls by 4 s, as on A0.
+- **Part 2: no** [M]. β p50 is 3.6° against the rule's 10°, and V.7's (a) is −144 N, as on A0. 2 of 15 stand on the face
+  at 8 m/s or more at 4 s.
+- **The one fall 0.25 s or more sooner** (`lean15`, seed 1 wave 11: 6.97 s against 7.37 s) is the same tumble [M]. The
+  two rides stay within 0.5° of roll and bank and 0.03 m/s of each other to 6.95 s, where both reserves read about 0.01
+  with the board at −53° of roll. On A0 the reserve then holds at 0.027 while the body sits at the −70° bank stop, and
+  the fall test trips by grip at 7.35 s; on P2 it reaches 0 at 6.97 s. It comes at 1.6 m/s, where P2's picture is
+  today's.
+- **The lowest reserve** falls on `lean10` (p50 0.020 against 0.045) and moves by under 0.10 on every ride of every arm
+  (`out/p22-cmp.md`: 0 down, 0 up by more than 0.10).
+
+### P1 on the line bench [M] (AE.10; `out/p22-line-P1.md`, `out/p22-body-p22-P1.md`, `out/p22-cmp-P1.md`, `out/p22-cmp-P2-P1.md`, `out/p22-ankle-P1.txt`, `out/p22-reach-line-P1.txt`)
+Run because `slip0` moved by AE.7's rule (+1.6° off the line). Same seeds, rides and windows.
+- **The lean arms equal A0's within 0.1° and 1 N·m,** as P2's do; so do their falls (9 and 11 by 8 s, the same rides).
+  On `lean15` the one fall 0.25 s or more sooner is seed 1 wave 11's tumble again (6.98 s against 7.37 s).
+- **`slip0` lands between A0 and P2:** the body 1.9° off its own force line away from the face (A0 2.8°, P2 1.2°),
+  the moment −13 N·m (−18, −9), the body's bank −8.8° (−10.9°, −7.3°), the board's roll 3.2° (4.7°, 2.3°), β 2.2°
+  (2.1°, 2.3°). 7 fall by 8 s, as on P2; one A0 fall goes 0.25 s or more later.
+- **So the righting does a little over half of `slip0`'s move (56–63 % of each measure), and the grip the rest** [I,
+  from the medians].
+- **No line is held:** V.7 (a) and (b) as on A0 and P2.
+- **The ankle** past 96 N·m over tS 1–4 s: `lean15` 34 → 6 steps on P1 as on P2; the others within 1.
+- **Reach:** every P1 file's `weights` row has `picture: 'faceRighting'`, and its `built` row shows `righting` asked and
+  built.
+
+### Question 2: the first-turn bench [M] (`out/p22-lines-P2.md`, `out/p22-up-P2.md`, `out/p22-turn-P2.md`, `out/p22-hw-P2.md`, `out/p22-stall-P2.md`, `out/p22-nextfall-P2.md`, `out/p22-regress-P2.md`, `out/p22-sline-P2.md`, `out/p22-ahead-P2.md`)
+1a on Big seeds 1–5 and hw on Big seeds 1–3, 8 s, `p22/{sl,hw}/P2` against phase 2's `A0` on the same waves.
+
+| line (N.4) | A0 → P2 | met |
+|---|---|---|
+| L1 1a: falls in the first up turn or the drive before it | 21 → 13 of 43 (fall → hold 9, hold → fall 1) | yes |
+| L2 hw: steered balance falls by 8 s | 26 → 26 of 38 | yes |
+| L3 falls to the outside | 1 → 1 | yes |
+| L4 hw: the paired fall time, median | +1.17 s (n 26) | yes |
+| L5 1a: the lean rate at ≥ 11 m/s, p50 | 54 → 38 °/s | yes |
+| L6 1a: the heading by 1.2 s, every pair, median | −2.84° (n 41) | **no** |
+
+**N.4: P2 does not pass,** by L6 alone.
+
+| beside | A0 → P2 |
+|---|---|
+| first up turns falling at ≥ 11 m/s at the press | 15 of 16 → 11 of 17 |
+| at 10–11 m/s | 5 of 19 → 1 of 17 |
+| the heading by 1.2 s, standing in both (n 22) | −6.20° paired (A0's p50 29.5° on 23 standing, P2's 22.9° on 33) |
+| G1 hw: the heading toward the steer at 2.5 s (from 1.0 s), paired | −5.56° (n 22; A0's median +25.1°) |
+| hw: the heading at 2.0 s, paired | −1.18° (n 31) |
+| hw: the peak yaw toward the steer, p50 | +34 → +33 °/s |
+| hw: steered balance falls before 2.5 s | 10 → 2 |
+| hw: the steered falls' p50 time | 3.02 → 6.38 s |
+| the forward run's miss, 10.5–11 / 11–11.5 / 11.5–12 / 12–13 m/s, p50 | −3.3 / +0.5 / +1.2 / +3.3 → −6.4 / −2.9 / −1.3 / +0.8° |
+| O1, balance falls by 8 s at ≥ 6 m/s: 1a / hw | 26 → 19 / 27 → 5 |
+| O2, the stalls (falls under 6 m/s): 1a / hw | 46 → 54 / 56 → 76 |
+| all balance falls by 8 s: 1a / hw | 72 → 73 / 83 → 81 |
+| O3, the time to the first drop under 6 m/s, p50: 1a / hw | 4.80 → 4.81 s / 4.79 → 4.92 s (paired p50 0.00 on both) |
+| standing at 3 / 4 / 5 s, `sline1` (26 rides) | 13 / 11 / 9 → 19 / 17 / 14 |
+| standing at 3 / 4 / 5 s, `sline` (26 rides) | 13 / 10 / 4 → 13 / 13 / 7 |
+
+- **Fewer fast falls in the first turn up, and a slower turn** [M]. Of the 41 first up turns both reach, 8 that A0
+  lost are held and none goes the other way (`out/p22-up-P2.md`). N.4's L1 also counts the drive before the turn, on 43
+  rides (9 and 1). The lean comes in about a third slower at 11 m/s or more, and the forward run under-reads it by
+  2.5–3.4° more at 10.5–13 m/s.
+- **The rides it saves fall later, in the stall** [M] (`out/p22-nextfall-P2.md`).
+  - On 1a, none of the 8 saved rides stands 8 s: 6 fall in a stall under 6 m/s at the foot and 2 in the second turn
+    up, 1.2–3.6 s later than A0's falls.
+  - On hw, 16 rides A0 lost before 2.5 s (at 12.3 m/s of the schedule's speed, p50) P2 keeps past 2.5 s; all 16 fall
+    later in a stall, at p50 6.9 s and 2.0 m/s, with the stick centred. None goes the other way.
+  - So by 8 s the counts barely move (1a 72 → 73, hw 83 → 81), but the fast falls turn into stalls (O1 26 → 19 and
+    27 → 5; O2 46 → 54 and 56 → 76). The time to the first drop under 6 m/s does not move.
+- **CLAUDE.md's rules on hw** (`out/p22-regress-P2.md`, each ride against A0's same ride) [M; I for the cause]:
+  - **29 rides improve:** 28 falls come 0.25 s or more later (most from about 2.2 s to 6.2–7.5 s) and 1 ride lasts.
+  - **5 regress.** Four falls come 0.25–0.80 s sooner, and all four are stalls: 0.25 s before the fall the schedule's
+    speed is 2.1–4.9 m/s, where P2's picture is today's (s1 w6 `left` and `rev`, 4.83 and 4.72 s against 5.67 and
+    5.52; s1 w11 `hisway` and `left`, 6.27 and 5.90 against 7.00 and 6.15). The rides part from A0's at 0.7–0.9 s, when
+    the schedule's speed first passes 8.5 m/s, and reach the stall by another path. One ride that lasted now falls: s3 w6
+    `revR` at 3.00 s, on the face at 9.0 m/s (the board's roll 16° against A0's 13° at the same step), the only
+    regression at speed.
+  - **2 lowest reserves drop by more than 0.10:** s3 w3 `left` and `rev` (0.14 → 0.005 and 0). Both are rides A0 lost at
+    2.17 s at 12.3 m/s and P2 kept to 7.67 and 7.25 s; their lowest reserve comes in the stall at the end of the longer
+    ride.
+  - No lowest reserve rises by more than 0.10. Of the 95 rides' lowest reserves, the p50 is 0.015 against 0.016.
+
+### P1 on the first-turn bench [M] (AE.11; `out/p22-lines-P1.md`, `out/p22-up-P1.md`, `out/p22-turn-P1.md`, `out/p22-hw-P1.md`, `out/p22-stall-all.md`, `out/p22-nextfall-P1.md`, `out/p22-regress-P1.md`, `out/p22-hw-better.txt`, `out/p22-sline-P1.md`, `out/p22-ahead-P1.md`, `out/p22-up-P2-P1.md`, `out/p22-turn-P2-P1.md`, `out/p22-hw-P2-P1.md`, `out/p22-reach-P1.txt`)
+Run because P2 moved the first-turn bench (AE.11): P2's jobs with `&facePicture=righting`, 15:09–15:39, 4 at once.
+
+| | A0 | P1 | P2 |
+|---|---|---|---|
+| L1 1a: falls in the first up turn or the drive before it | 20 of 42 (21 of 43 in P2's pairs) | 13 (fall → hold 8, hold → fall 1) | 13 |
+| L2 hw: steered balance falls by 8 s, of 38 | 26 | 26 | 26 |
+| L3 falls to the outside | 1 | 0 | 1 |
+| L4 hw: the paired fall time, median | – | +1.04 s | +1.17 s |
+| L5 1a: the lean rate at ≥ 11 m/s, p50 | 54 °/s | 37 | 38 |
+| L6 1a: the heading by 1.2 s, every pair, median | – | **−4.15°** (n 42) | **−2.84°** (n 41) |
+| N.4 | | fails, L6 alone | fails, L6 alone |
+| first up turns falling at ≥ 11 m/s | 15 of 16 | 12 of 17 | 11 of 17 |
+| the heading by 1.2 s, standing in both, paired | – | −7.58° (n 22) | −6.20° (n 22) |
+| G1 hw: the heading toward the steer at 2.5 s, paired | – | −5.70° (n 22) | −5.56° (n 22) |
+| O1 balance falls at ≥ 6 m/s by 8 s, 1a / hw | 26 / 27 | 20 / 5 | 19 / 5 |
+| O2 stalls, 1a / hw | 46 / 56 | 53 / 74 | 54 / 76 |
+| all balance falls by 8 s, 1a / hw | 72 / 83 | 73 / 79 | 73 / 81 |
+| O3 the time to the first drop under 6 m/s, p50, 1a / hw | 4.80 / 4.79 s | 4.85 / 4.91 | 4.81 / 4.92 |
+| the forward run's miss, 10.5–11 / 11–11.5 / 11.5–12 / 12–13 m/s | −3.3 / +0.5 / +1.2 / +3.3° | −7.5 / −2.9 / −1.8 / +0.7 | −6.4 / −2.9 / −1.3 / +0.8 |
+| `sline1` standing at 3 / 4 / 5 s | 13 / 11 / 9 | 18 / 15 / 12 | 19 / 17 / 14 |
+| hw by CLAUDE.md: falls sooner / lasted and now falls / lowest down > 0.10; rides better | – | 3 / 0 / 3; 29 | 4 / 1 / 2; 29 |
+
+- **The righting does the first turn's work.** On the same rides, P2 against P1 (41 pairs), no first up turn changes
+  from fall to hold or back. P2 turns a little more round: +0.32° by 1.2 s (27 more, 14 less) and +0.22° on hw at
+  2.5 s (23 more, 7 less). The grip's own part is that small.
+- **The two medians against A0 differ more** (−4.15° and −2.84°) than P2 and P1 differ from each other [I]: each is the
+  median of a wide spread of paired differences, and the two pair sets differ by a ride.
+- **P1's regressions on hw** are three of P2's: s1 w6 `left` and `rev` and s1 w11 `left` fall 0.32–0.84 s sooner, in
+  stalls (the board at 3.1–5.0 m/s 0.25 s before). Three lowest reserves drop by more than 0.10, on rides A0 lost at
+  2.13–2.17 s and P1 keeps to 6.8–7.9 s, to a stall. P1 has no fall at speed in place of a ride that lasted (P2's s3 w6
+  `revR`).
+- **The saved rides stall, as P2's do.** On 1a, 1 of 8 saved stands 8 s; on hw all 16 kept past 2.5 s fall in a stall
+  at p50 6.78 s, with the stick centred.
+
+### The stability report [M] (`out/p22-stab-*.md`, `out/p22-stab-equal.txt`, `out/p22-stab-on-picture.txt`, `out/p22-stab-why.md`, `out/p22-stab-turn.txt`)
+Each against the committed baseline of its mode (`baseline-quick.json`, `baseline-full.json`, the braced legs).
+
+| run | build | rides | regressions (the report) | improvements (the report) | equal to the baseline in every field | the `weights` rows' picture |
+|---|---|---|---|---|---|---|
+| quick, off | `&cueLater=on&plantFloor=6&legTwist=braced` | 26 | 0 | 0 | 26 of 26 | none, 26 files |
+| full, off | the same | 227 | 0 | 0 | 227 of 227 | none, 32 files |
+| quick, on | the same `&facePicture=on` | 26 | 0 | 4 | 17 of 26 | `face`, 26 files |
+| full, on | the same `&facePicture=on` | 227 | 12 lines on 11 rides (exit 1) | 32 lines on 26 rides | 116 of 227 | `face`, 32 files |
+
+- **Off, both equal the baselines exactly,** every ride and every field (`tools/p22stab.py equal`). The full run off
+  re-read the quick run's 27 test-wave files and ran its 6 sea processes (AE.4 5): the full baseline's test-wave rides
+  equal the quick baseline's, 26 of 26.
+- **On, by group** (full; balance falls, wave, whitewater, lasted 5 s; on / baseline):
+
+  | group | balance | wave | whitewater | lasted 5 s |
+  |---|---|---|---|---|
+  | tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+  | tw-ride | 12 / 13 | 0 / 0 | 0 / 0 | 1 / 0 |
+  | med | 16 / 16 | 14 / 14 | 3 / 3 | 6 / 6 |
+  | big | 43 / 52 | 54 / 54 | 3 / 3 | 62 / 53 |
+
+  On Big, 9 fewer balance falls and 9 more rides last their 5 s. On the test wave lying down nothing moves: its rides
+  reach 8.51 m/s at most standing, and only one passes 8.5.
+- **The turn, on the same rides** (`out/p22-stab-turn.txt`, paired, toward the steer): on Big, the course 1 s after the
+  steer starts is less on 57 rides and more on 18 of 112 (p50 7.2° against 7.6°), and the peak yaw rate p50 is 57 °/s
+  against 59. Medium and the test wave barely move.
+
+**The regressions, by CLAUDE.md's rules** [M for the rows, I for the cause] (`out/p22-stab-why.md`; each ride against the
+same ride off, whose files equal the baseline's):
+
+| ride | off | on | the board 0.25 s before the fall, m/s | where it parts from the ride off (tS, the board's speed) |
+|---|---|---|---|---|
+| big s1 w6 `compress:left` | lasted | falls 4.87 s | 4.5 | 0.93 s, 8.72 m/s |
+| big s1 w6 `crouch:left` | lasted | falls 4.90 s | 3.2 | 1.05 s, 8.71 m/s |
+| big s1 w6 `snap:left` | 4.70 s | 3.82 s | 4.8 | 0.85 s, 8.67 m/s |
+| big s1 w9 `none:left` | lasted | falls 3.87 s | 5.9 | 0.63 s, 8.72 m/s |
+| big s1 w9 `snap:right` | 3.65 s | 3.27 s | 2.5 | 0.55 s, 8.76 m/s |
+| big s2 w6 `snap:left` | 4.43 s | 4.18 s | 3.8 | 0.80 s, 8.74 m/s |
+| big s2 w10 `compress:left` | 3.77 s | 2.72 s | 10.5 | 1.02 s, 8.57 m/s |
+| big s3 w7 `compress:right` | lasted (lowest 0.264) | falls 2.07 s (lowest 0.057) | 9.5 | 1.45 s, 8.64 m/s |
+| big s3 w7 `snap:right` | 4.35 s | 3.08 s | 7.7 | 1.52 s, 8.61 m/s |
+| big s3 w9 `snap:right` | 4.32 s | 3.62 s | 5.6 | 1.45 s, 8.61 m/s |
+| med s2 w11 `hisway` | 4.78 s | 4.52 s | 2.3 | 0.72 s, 8.63 m/s |
+| med s2 w11 `none:right` | 4.02 s | 3.65 s | 2.9 | 0.82 s, 8.71 m/s |
+
+- **12 rides regress by CLAUDE.md's wording;** the report counts 11. `big s2 w6 snap:left` falls exactly 0.25 s sooner
+  (4.18 s against 4.43 s, 15 steps), and the report fails only a fall more than 0.25 s sooner (`LATER`). CLAUDE.md says
+  "0.25 s or more", so it is listed.
+- **Every one parts from its ride off where the picture starts to act:** each is the same ride, step for step, until
+  the board first passes 8.57–8.76 m/s through the water (tS 0.55–1.52 s).
+- **9 of the 12 fall slow,** the board at 2.3–5.9 m/s 0.25 s before the fall, at 3.3–4.9 s: on the way down to the foot
+  or stalled there, where the picture is today's again. They reach that point by another path, as hw's sooner stalls
+  did on the first-turn bench.
+- **3 fall at speed, in or just after the steered turn** (the bots steer from 1 to 2 s): `big s3 w7 compress:right` at
+  2.07 s, `big s2 w10 compress:left` at 2.72 s and `big s3 w7 snap:right` at 3.08 s, with the board at 9.8–11.6 m/s at
+  the fall. In their last half second the board yaws back and forth at 35–146 °/s on both arms, and on and off agree
+  within 1 m/s; the reserve reaches 0 on, while off it holds 0.36–0.48 at the same step. These are falls at speed with
+  the picture acting, as hw's `revR` on the first-turn bench.
+- **The improvements are larger in number:** 14 falls gone (13 on Big, 1 on the test wave), 9 falls 0.25 s or more later
+  and 3 lowest reserves up by more than 0.10, on 26 rides. They part from their rides off the same way, at 8.57–8.98
+  m/s. Seven of Big seed 1 wave 5's nine rides fall later or not at all.
+- **The baseline does not move;** that is Vicente's call.
+
+### The predictions, scored [I] (AE.8)
+| # | prediction (probability) | result |
+|---|---|---|
+| 1 | P1: the forward run's miss at 10.5–13 m/s 1–5° below A0's (0.5) | yes: 2.6–4.2° below |
+| 1 | P1: the lean at ≥ 11 m/s at 38–50 °/s (0.4) | no: 37 |
+| 1 | P1: 12–18 of 42 first up turns fall (0.4) | yes: 13 |
+| 1 | P1: the heading at 1.2 s 1–3° less (0.4) | no: 4.15° less (every pair) |
+| 1 | P1: the 8 s falls within 2 of A0's on both benches (0.6) | no: 1a +1, hw −4 |
+| 1 | P1: the time to 6 m/s within ±0.3 s (0.7) | yes: +0.05 and +0.12 s (paired p50 0.00) |
+| 2 | P2 against P1: the steady turn's slip asked 1.3–1.7 times (0.5) | no: 1.7–3.7 times (2.7–3.7 on the flat) |
+| 2 | P2 against P1: hw's heading at 2.5 s within ±4° (0.6) | yes: +0.22° |
+| 2 | P2 against P1: the first up turn's falls within ±3 (0.6) | yes: none changes of 41 pairs |
+| 3 | neither passes L1 and L6 together (0.7) | yes: both pass L1 and fail L6 |
+| 4 | P2: 12–21 of 42 first up turns fall (0.6); L1 passes (0.45) | yes (13 of 43); yes (a drop of 8) |
+| 5 | P2: L5 at 38–54 °/s (0.55); L6 drops by at most 2° (0.5) | yes (38); no (−2.84°) |
+| 6 | P2: the 8 s falls within ±3 on each bench (0.65); O1 and O2 within ±5 (0.5); O3 within ±0.3 s (0.7) | yes (+1, −2); no (O1 −7 and −22, O2 +8 and +20); yes (+0.01, +0.13 s) |
+| 7 | N.4 passes (0.2) | no |
+| 8 | `lean10` off its line moves under 1° (0.6); reaches 8° (0.03) | yes (+0.1°); no |
+| 9 | β on `lean10` moves under 1° (0.6); reaches 10° (0.05) | yes (+0.1°); no |
+| 10 | some arm meets V.7's (a) (0.08); holds the line (0.03) | no; no |
+| 11 | falls by 4 s within ±2 on every arm (0.7); unstable on some arm (0.15) | yes; no |
+| 12 | Part 1 no (0.9); Part 2 no (0.9) | yes (Part 1 no); yes (Part 2 no) |
+| 13 | P2 moves something on the first-turn bench (0.65), on the line bench (0.45) | yes; yes (`slip0` only) |
+| 14 | quick and full off equal the baselines exactly (0.97) | yes |
+| 15 | full on: a CLAUDE.md regression (0.8); the sea carries most (0.5) | yes (12); yes (all 12) |
+
+### What it means [I]
+- **The picture is not what holds the lean back on the line.** With a lean asked, the schedule sits at its 12° rail
+  cap, and there the face's numbers barely move the steady turn: its ankle rest by at most 0.28°. So the body, the
+  board and the water stay where they were. Phase 19 named the balance's roll term, its model of the righting, as what
+  cancels the lean. Lowering that righting by about a sixth at 12° moves nothing, and holding the term off moved the
+  body only 2.5–3.4° (phase 20). Phases 20 and 21 pointed to the reference, a lean from the vertical; this phase fits
+  that, and not a picture too stiff.
+- **The picture changes how fast the lean comes, not where it settles.** On the first turn up the same rail-cap designs
+  move P2's gains by up to 0.17, and the lean comes in about a third slower at speed. On the held line, where the lean is
+  steady, nothing moves.
+- **On the first turn up, both pictures sit on phase 5's line.** P2 saves 8 fast falls for 2.84° of heading by 1.2 s,
+  about 2.8 per degree; P1, 7 for 4.15°, about 1.7; F11 and F13 gave 2–2.6. A slower lean falls less and turns less.
+  Phase 6 chose P2 as the one picture that moved toward the board on the face rather than the flat water. It slid
+  along the same line all the same.
+- **Saving the first turn does not save the ride.** The rides kept run on to the foot and stall, as phase 7 found every
+  ride does: the bench rider points at the beach and stalls at about 4.8 s whatever the balance. Over 8 s that shows
+  as stalls in place of fast falls. On the stability report's Big waves, where the bots ride 5 s, it shows as 9 more
+  rides lasting, with 9 rides falling sooner on the way to the foot and 3 at speed after the steer.
+- **Stability against agility, stated:** P2 trades 2.8° of the first turn by 1.2 s (5.6° on hw by 2.5 s) and a
+  slightly smaller turn on the stability report's Big rides for 8 fewer fast falls in the first turn and 9 more Big
+  rides lasting 5 s. By 8 s on the benches, as many fall.
+
+### Next proposed (one step)
+**Close the line question on the balance's side and start 3.9h, the climb back up the face, which Vicente approved to
+follow the line.**
+
+Why [I]:
+- **Neither the ankle's command (phases 19–21) nor the balance's picture (this phase) holds a bank on the line.** What
+  is left on that side, a balance whose reference is the face itself, is a new design rather than a test, and phase 21
+  found that leaning in turns the board up the face anyway.
+- **The stall now ends most rides on both benches with either picture** (hw: 74–76 of 79–81 balance falls; 1a: 53–54
+  of 73). A climb back up the face before the foot is the movement that would keep that speed. It also fits `bank20`'s
+  climb and phase 21's carve: a turn up the face is what a lean into it makes.
+- **P2 stays a switch** (`?facePicture=on`) for him to ride if he wants to feel the first fast turn: fewer falls in it,
+  about 3° less turn by 1.2 s, and as many falls by 8 s. The builder does not recommend serving it as an improvement.
+  The baseline does not move.
+
+**Prior attempts checked** (AE.3): 3.6m's measured picture, 3.6t's deep picture, 3.6q's Q, 3.3p and 3.5q's water
+heel, and phase 5's F11 and F13. None carried the face's own righting and grip alone. This phase did, through the
+game's switch.
+
 ## Not final
 
 - **Phase 17's pair is the moment and its reaction, not a rider's action.**
@@ -6099,6 +6517,17 @@ None aimed at the offset. This phase did, from outside the balance.
   describes riders near the foot; the line's following the lean is seen at 1–2 and 2–3 s too.
 - **Phase 21's late falls come from the integral's wind-up,** a property of the registered law (no leak), not of an
   offset aim as such.
+- **Phase 22's P2 is phase 6's,** the face's righting and side grip in the balance's picture, as the brief and his ruling
+  name it. Phase 21's "Next proposed" used the name for a balance that aims at the offset from the force line; that was
+  not built here.
+- **Phase 22's scales are phase 6's medians, carried as single numbers:** the righting ×0.85 near flat (phase 6 read
+  0.79–0.87), the grip ×0.55 (0.50–0.61), and the slip's yaw moment ×0.535 from 3.6e. No other dose was run.
+- **The grip on the rail carries its near-flat scale** (AE.2): phase 6 compared it under 12° only.
+- **Under the 12° schedule cap no design reads a knot above 15°.** P2's righting on a steeper rail is not tried.
+- **The option's speed gate reads the schedule's speed** (the board's speed through the water along its heading). The
+  stability report's rows carry the horizontal speed through the water only, so its regressions' speeds are that; at
+  small slip the two are close [I].
+- **Phase 22's benches ride Big waves only.** The full stability report carries Medium.
 - **`bank20` never turns.** Its line climbs to the crest by 6–8 s, where the riders fall. A rider would turn down
   first, and nothing here measures that.
 - **Phase 16 reran U.7's `slip0` only.** U.7's held slides of 2–10°, phase 13's three switches on U.7's hold and phase
@@ -6924,3 +7353,48 @@ report phase 21 (`claude/held-line` aaac0507; tests only, probe-only).
 81. **The speed section**, after "Holding off its push to roll the board doubles your push but still leaves it far
     short (the twentieth phase).": add "Aiming your ankle at standing off the line you balance on is undone the same
     way, and that line follows your lean (the twenty-first phase)."
+
+Items 82–88 are anchored on version 94's text (`claude/ride-everything` ce2a940c), quoted rather than by line. They
+report phase 22 (`claude/held-line`, results at 6c135af6; a switch, off by default, at dc085e27).
+
+82. **Line 8, the version note**, before "Version 94, 2026-12-11: 3.9q phase 21": add "Version 95, 2026-12-11: 3.9q
+    phase 22 (P2, the face's righting and side grip in the balance's picture, behind ?facePicture=on, off by default:
+    no lean and no bank on the line; 8 fewer of 43 first turns up fall, but they turn about 3 deg less by 1.2 s, and the
+    rides it saves fall later in the stall at the foot; with it on, the stability report has 9 more Big rides lasting
+    5 s and 12 rides doing worse);".
+83. **Step 6a, "Its picture of the board"**, the note "The picture's switch acts here and stays off unless asked.": add
+    a bullet: "`facePictureScales()` (3.9q's `?facePicture=on`, P2, on `claude/held-line`, in `facePicture.ts`, through
+    the shipped `plantAt()` call's own scales) builds the designs from 9 m/s on the board as it rides the face: it
+    rights itself 0.85 as hard near flat (on the rail a third of the way to the flat-water rail rows) and grips sideways
+    0.55 as hard, with the slip's yaw moment 0.535. `?facePicture=righting` (P1) carries the righting alone. At 8.5 m/s
+    and below nothing changes. Not served (3.9q's twenty-second phase)."
+84. **"So the ankle tests end here: …"** (the last item of 3.9q's list): replace its second sentence, "What comes next is
+    your call: P2 (…), a balance built on the face's own numbers, a lean into the face … (3.9h), which you approved to
+    follow the line.", with "You chose P2 on the bench (2026-12-11)." The sentence on the firmer cap stays.
+85. **After item 84's item**, a new item: "Its twenty-second phase (`claude/held-line` 6c135af6; a switch, off by default)
+    put P2 into the balance's picture of the board from 9 m/s, through the game's own switch `?facePicture=on`:
+    - **It does not hold the line.** Asked to lean 10° or 15° into the face, your body stands where it stood (about 2°
+      off the line you balance on, 13 N·m), and the board banks no further (3.6° against 3.5°). A lean puts the
+      balance's picture at its 12° rail, where P2 barely changes the steady turn. Riding flat, your body leans 3.6° less
+      away from the face.
+    - **Fewer first turns up fall, and they turn less.** Of 43, 13 fall against 21, and the lean comes in at 38°/s at
+      11 m/s or more, against 54. But the turn is about 3° less round by 1.2 s (6° where both stand), and on your way's
+      rides about 6° less by 2.5 s.
+    - **The rides it saves fall later, in the stall.** On your way's rides 2 fall before 2.5 s against 10, but by 8 s as
+      many fall as today (81 against 83 of 95; 73 against 72 on the turn up), now almost all at the foot under 6 m/s.
+    - **The righting alone (`?facePicture=righting`, P1) does nearly all of it,** and turns a little less still (about
+      4° by 1.2 s). The side grip gives back about 0.3°.
+    - **The stability report:** with it off, every ride is as today. With it on, on Big waves 62 of 162 rides last their
+      5 s against 53, and 43 fall in balance against 52. But 12 rides do worse: 9 fall sooner on the way to the foot or
+      stalled there, and 3 fall at speed just after a steered turn."
+86. **After item 85's item**, a new line: "Next: the climb back up the face (3.9h), which you approved to follow the line.
+    Neither your ankle's command nor the balance's picture holds a bank on the line, and the stall at the foot now ends
+    most rides. P2 stays a switch for you to ride if you want to feel the first fast turn; the builder does not
+    recommend it as an improvement."
+87. **Option B, "What 3.6m and 3.6n found"**, first bullet, after "…and 3.6q came near half only as one of twelve fitted
+    factors at the 12° rail.": add "3.9q's twenty-second phase carried it at half, with the face's righting, from 9 m/s
+    (P2, `?facePicture=on`): the first turn up falls less and turns less, the rides it saves stall, and no line is
+    held."
+88. **The speed section**, after "Aiming your ankle at standing off that line gains about 1° more, and leaning further
+    only turns the board up the face (the twenty-first phase).": add "Putting the face's own righting and grip into the
+    balance's picture changes neither (the twenty-second phase)."
