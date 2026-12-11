@@ -1,7 +1,7 @@
 import type { RideInput } from '../physics/RideSession';
 import { heldActions, padValue, readPads, type Action, type Bindings, type PadKind, type PadState } from './Bindings';
 import { AxisRamp, SprintPress } from './InputAxes';
-import { DEFAULT_STICK, drivingPad, padKey, padSticks, touched, type StickSettings } from './Sticks';
+import { DEFAULT_STICK, drivingPad, padKey, padSticks, shapeAxis, touched, type StickSettings } from './Sticks';
 import type { CallId } from '../net/protocol';
 import { devParam } from '../devTools';
 
@@ -11,6 +11,8 @@ export interface BoardInput {
   steer: number;
   getUp: boolean;
 }
+
+type BeachDirection = 'left' | 'right' | 'forward' | 'back';
 
 /** What a press of retry, camera and pause does; paddle, pop-up and steer are read through `input`. */
 export interface ControlHandlers {
@@ -62,6 +64,7 @@ export class Controls {
   private padPrevious = new Set<Action>();
   private padSteerValue = 0;
   private padTrimValue = 0;
+  private padWalkForward = 0;
   private padSwingValue = 0;
   private padCrouchValue = 0;
   private padCompressValue = 0;
@@ -73,6 +76,7 @@ export class Controls {
   private touchCrouch = false;
   private touchCompress = false;
   private touchSnap = false;
+  private readonly beachTouch = new Set<BeachDirection>();
   /** Compress held since lying down (Space and RT paddle): it waits for a fresh press standing. */
   private compressStale = false;
   /** The paddle double-pressed and held, on any device: the sprint paddle (`SprintPress`). */
@@ -136,6 +140,22 @@ export class Controls {
       paddle: has('paddle') || this.touchPaddle,
       steer: this.padSteerValue !== 0 ? this.padSteerValue : digital,
       getUp: this.getUpRequested,
+    };
+  }
+
+  setBeachTouch(direction: BeachDirection, held: boolean): void {
+    if (held && this.active) this.beachTouch.add(direction);
+    else this.beachTouch.delete(direction);
+  }
+
+  /** Reuse the player's four directional bindings on land, with touch and pad input. */
+  beachAxes(): { right: number; forward: number } {
+    if (!this.active) return { right: 0, forward: 0 };
+    const keys = heldActions(this.held, [], this.bindings());
+    const has = (action: Action, direction: BeachDirection) => keys.has(action) || this.padHeld.has(action) || this.beachTouch.has(direction);
+    return {
+      right: Number(has('steerRight', 'right')) - Number(has('steerLeft', 'left')) || this.padSteerValue,
+      forward: Number(has('trimForward', 'forward')) - Number(has('trimBack', 'back')) || this.padWalkForward,
     };
   }
 
@@ -248,9 +268,13 @@ export class Controls {
     if (this.active) {
       for (const action of now) if (!this.padPrevious.has(action)) this.press(action);
       this.padHeld = now;
-      const sticks = padSticks(pads.find((pad, index) => padKey(pad, index) === this.driving), this.stick());
+      const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
+      const settings = this.stick();
+      const sticks = padSticks(pad, settings);
       this.padSteerValue = sticks.steer;
       this.padTrimValue = sticks.trim;
+      const deadzone = pad?.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
+      this.padWalkForward = shapeAxis(-(pad?.axes[1] ?? 0), deadzone, settings.stickResponse);
       this.padSwingValue = sticks.swing;
       // LT by default: a trigger, so its travel is the depth asked for.
       this.padCrouchValue = this.padTravel(pads, 'crouch');
@@ -301,6 +325,7 @@ export class Controls {
     this.padHeld = new Set();
     this.padSteerValue = 0;
     this.padTrimValue = 0;
+    this.padWalkForward = 0;
     this.padSwingValue = 0;
     this.padCrouchValue = 0;
     this.padCompressValue = 0;
@@ -312,6 +337,7 @@ export class Controls {
     this.touchCrouch = false;
     this.touchCompress = false;
     this.touchSnap = false;
+    this.beachTouch.clear();
     this.getUpRequested = false;
     this.frontPumpRequested = false;
   }

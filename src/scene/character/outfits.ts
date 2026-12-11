@@ -33,12 +33,12 @@ const OUTFIT_RULES: Record<OutfitId, readonly [Garment, Garment, Garment]> = {
   fullsuit: [
     { torso: 'all', head: { neck: 0.55 }, arm: { segment: 'lower', at: 0.93 }, leg: { segment: 'lower', at: 0.95 } },
     NONE,
-    { torso: { above: 0.62 }, head: 'none', arm: { segment: 'upper', at: 0.35 }, leg: 'none' },
+    { torso: { above: 0.62 }, head: { neck: 0.22 }, arm: { segment: 'upper', at: 0.35 }, leg: 'none' },
   ],
   springsuit: [
     { torso: 'all', head: { neck: 0.55 }, arm: { segment: 'upper', at: 0.4 }, leg: { segment: 'upper', at: 0.45 } },
     NONE,
-    { torso: { above: 0.62 }, head: 'none', arm: { segment: 'upper', at: 0.25 }, leg: 'none' },
+    { torso: { above: 0.62 }, head: { neck: 0.22 }, arm: { segment: 'upper', at: 0.25 }, leg: 'none' },
   ],
   vestShorts: [VEST, { torso: { below: 0.1 }, head: 'none', arm: 'none', leg: { segment: 'upper', at: 0.55 } }, NONE],
   vestBikini: [VEST, { torso: { below: 0 }, head: 'none', arm: 'none', leg: { segment: 'upper', at: 0.06 } }, NONE],
@@ -109,7 +109,7 @@ function signedValue(rule: Rule, chain: Chain, p: Vector3, joint: (name: string)
 
 /**
  * Per-vertex outfit coverage, four floats a vertex: garment A, garment B,
- * accent, unused. Each is the signed distance (m, clamped to ±0.2) to that
+ * accent, side panel. Each is the signed distance (m, clamped to ±0.2) to that
  * garment's edge on the vertex's chain, the chain holding most of its skin
  * weight. Edges are planes, so a linear distance interpolated across a triangle
  * finds them exactly and the shader can draw them crisp.
@@ -127,6 +127,8 @@ export function computeOutfitCoverage(
     return rest.positions[i];
   };
   const rules = OUTFIT_RULES[outfit];
+  const hips = joint(BONES.hips);
+  const torsoLength = Math.max(0.001, joint(BONES.neck).y - hips.y);
   const weights = new Map<Chain, number>();
   const p = new Vector3();
   for (let v = 0; v < count; v += 1) {
@@ -148,8 +150,20 @@ export function computeOutfitCoverage(
     }
     const part: Part = chain === 'torso' || chain === 'head' ? chain : chain.endsWith('Arm') ? 'arm' : 'leg';
     p.set(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]);
-    for (let g = 0; g < 3; g += 1) out[v * 4 + g] = Math.max(-LIMIT, Math.min(LIMIT, signedValue(rules[g][part], chain, p, joint)));
-    out[v * 4 + 3] = 0;
+    for (let g = 0; g < 3; g += 1) {
+      const garment = rules[g];
+      let distance = signedValue(garment[part], chain, p, joint);
+      // Use the same collar plane across the neck/spine skin-weight boundary.
+      if (part === 'torso' && typeof garment.head === 'object' && 'neck' in garment.head) {
+        distance = Math.min(distance, signedValue(garment.head, chain, p, joint));
+      }
+      out[v * 4 + g] = Math.max(-LIMIT, Math.min(LIMIT, distance));
+    }
+    // Cut a curved panel from the hip to the underarm in the bind pose.
+    // Its upper edge meets the yoke. Keep the sleeve on the outside of the cut.
+    const height = Math.max(0, Math.min(1, (p.y - hips.y) / torsoLength));
+    const panelWidth = torsoLength * (0.155 + 0.36 * (height - 0.3) ** 2);
+    out[v * 4 + 3] = Math.min(LIMIT, Math.abs(p.x - hips.x) - panelWidth, p.y - hips.y, joint(BONES.neck).y - p.y);
   }
   return out;
 }

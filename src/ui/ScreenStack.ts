@@ -1,12 +1,10 @@
 /**
- * Every screen of the game (plan P8). `menu`, `ride`, `wavelab` and `stage` (a bare
- * scene for the `?record` and `?waterSheet` dev tools, spec L1) show a scene; the
- * rest are panels over one.
+ * Every screen of the game. A scene can have panels stacked over it.
  */
-export type ScreenId = 'menu' | 'surf' | 'multiplayer' | 'logbook' | 'settings' | 'ride' | 'pause' | 'wavelab' | 'stage' | 'school' | 'lesson';
+export type ScreenId = 'menu' | 'surf' | 'multiplayer' | 'logbook' | 'settings' | 'ride' | 'beach' | 'pause' | 'wavelab' | 'stage' | 'school' | 'lesson';
 
 /** `lesson` (spec L2) is a Surf School lesson's scene; `school` is its list, a panel over the menu. */
-const SCENES: ReadonlySet<ScreenId> = new Set(['menu', 'ride', 'wavelab', 'stage', 'lesson']);
+const SCENES: ReadonlySet<ScreenId> = new Set(['menu', 'ride', 'beach', 'wavelab', 'stage', 'lesson']);
 
 /** Where the player is, and the way back: Esc or B pops one screen. */
 export class ScreenStack {
@@ -24,7 +22,7 @@ export class ScreenStack {
     return this.screens;
   }
 
-  /** The scene under any panels: the top-most menu, ride, Wave Lab or stage. */
+  /** The top-most scene under any panels. */
   get base(): ScreenId {
     for (let i = this.screens.length - 1; i >= 0; i -= 1) if (SCENES.has(this.screens[i])) return this.screens[i];
     return this.screens[0];
