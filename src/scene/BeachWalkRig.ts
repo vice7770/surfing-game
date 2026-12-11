@@ -155,7 +155,7 @@ export class BeachWalkRig {
     }
     const armRoot = avatar.worldToLocal(this.arms.right.upper.bone.getWorldPosition(new Vector3()));
     // Fit the real board size against each avatar's shoulder, with the top rail below the upper arm.
-    this.carrySide = armRoot.x;
+    this.carrySide = armRoot.x + 0.025;
     this.carryHeight = armRoot.y - 0.33;
   }
 
