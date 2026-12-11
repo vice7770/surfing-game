@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 12:24 UTC (coordinator): G10 merged into his ride build, at his word.**
+  - **His words, about 12:21 UTC:** "merge the fixes for the foam, i dont need to try it".
+  - **The merge:** `claude/ride-look-legs` is now 081fcc26, a merge of a8cabeee and G10's 185fab65. Its tree is
+    G10's exactly.
+    - It adds `?seeThrough=smooth` and the foam record. `foamAlbedo=on` was already in the build.
+    - Every switch stays off by default (rule 17). His address carries `seeThrough=smooth` and `&foamAlbedo=on`.
+  - **Checks on the merge:** tsc exits 0 on both configs, and `src/scene/water` passes (34 files, 320 tests).
+  - **5193** still serves the same tree from G10's checkout.
+  - **Still owed:** rule 16's frame-rate check for `smooth`, in the quiet window (about 14:30–15:00 UTC). If it fails,
+    he hears that first.
+  - **Separate from this merge:** the foam research (Fable, xhigh) is still running. It may lead to a new foam later.
 - **Status, 2026-12-11, about 12:21 UTC (coordinator): his rule 19, the hardest surfer work on Fable too.**
   - **His words, shortly before 12:20 UTC:** "also add other role, make surfing too be Fable. how the surfer moves is
     struggling to break the stability and sharp turns. Would Fable help with this, or should we keep as it is? Also its
