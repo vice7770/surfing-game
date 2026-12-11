@@ -720,7 +720,7 @@ The builder's text above is unchanged.
   - **§3.6's speed ledgers** do not close: the terms sum to −1.38 m/s² against −1.24 measured from the label to t_k, and to −2.12 against −2.57 from t_k to the band. The table shows both sums; the 0.45 m/s² gap is not explained.
 - **The frame-rate window** (§9's disclosure) is passed on to the orchestration.
 - **How the Surfer Moves:** version 99 (`claude/ride-everything` c14fd0b4) applies §11's edits with the speeds above. Card T puts §7's options to Vicente.
-- **Correction: the replay's numbers** (found by the orchestration while checking the pictures, about 22:25 UTC).
+- **Correction: the replay's numbers** (found by the orchestration while checking the pictures; its message reached me between 22:17 and 22:30 UTC).
   - §3.7's registered case, "the rider's delay removed", takes each ride's own delay off its turn. That delay is the
     ride's time-ledger parts 1 and 2 where it has a ledger (23 rides), and their median, 0.87 s, where it has none
     (`replay.py`, `delay`). It brings 12 of 42 back at 8 m/s or more.
