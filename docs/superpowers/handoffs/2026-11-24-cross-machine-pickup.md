@@ -73,6 +73,16 @@
   - **G11** runs on Opus at high, on `claude/foam-body` from `claude/ride-look-legs` c3409c54.
     - Its brief, `docs/research/water-look-g11/BRIEF.md`, is updated in this commit. It now starts with phase 0b: find
       why the foam stands mid-face with a hard cut, and hand back with pictures before any fix.
+- **Status, 2026-12-11, about 19:20 UTC (surfer track): his Snap answer is "Design a pivot"; round 3.9s is registered (design only); the advisor's read is running.**
+  - **His answer** came at about 19:09 UTC, from the buttons "Design a pivot" and "Leave Snap as is". He kept the order: after 3.9h.
+  - **3.9r's picture is corrected** (`claude/fast-snap` fcbd000c): its face curves were the kinematic water's rides, and the README's medians stand. The consult log is at 992a9757.
+  - **3.9s, the pivot design:** `claude/snap-pivot` 9cd16c0e, with the brief at `docs/research/stability/snap-pivot/BRIEF.md`.
+    - Fable at xhigh; no build. It ends in a design for his approval, or in the evidence that it cannot be had without falls (his November 5 rule).
+    - **Phase 0, the advisor's read:** started at 19:19 UTC beside 3.9h, read-only, with no game. It goes into the round's folder as `advisor-read.md`.
+    - **The designer:** after 3.9h hands back, with a checkpoint after phase 1 (no game) and at most 2 game processes in phase 2. The dispatch prompt is ready at `<scratch>/39s/dispatch-prompt.txt`.
+  - **Living docs:** How the Surfer Moves version 97 is at 57189388, and the private page is republished as 1797016793-138b. The consult log is the-record 84e36d48.
+  - **Running:** 3.9h (Fable), part 6 (Opus) and the advisor (Fable).
+  - **Queued:** part 7 (after part 6's checkpoint) and the 3.9s designer (after 3.9h).
 - **Status, 2026-12-11, about 19:03 UTC (surfer track): 3.9r phase 1 is reviewed (Snap is a banked carve); 3.9h has resumed; the snap's next step is put to him.**
   - **3.9r** (`claude/fast-snap` 261f6275, Fable): today's Snap turns about 1° by 0.5 s and 13–14° by 1 s at 9.4 m/s on flat water, and 4–7° by 0.5 s on the face.
     - The lean limits it (about 10° by 0.5 s), then the carve's ceiling at the 50° cap (59–96°/s).
