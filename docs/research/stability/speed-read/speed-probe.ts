@@ -1787,6 +1787,7 @@ function stepTail(tl: OceanTail, water: SurfWater): void {
 const CLIMB_DIAG = process.env.CLIMB_DIAG === 'on';
 interface ClimbDiag { emit: (line: unknown) => void; tag: Record<string, unknown>; clock: () => number; grabbed: boolean; onAt?: number; lieAt?: number; climbs: number }
 const climbDiags = new WeakMap<RideSession, ClimbDiag>();
+const climbSample = createWaterSample();
 const dQ = new Vector3(); const dR = new Vector3(); const dS = new Vector3(); const dT = new Vector3();
 const vec = (v: { x: number; y: number; z: number }, n = 3): (number | null)[] => [r(v.x, n), r(v.y, n), r(v.z, n)];
 /** A world vector on the board's own axes. */
@@ -1798,8 +1799,17 @@ function climbBoard(board: Any, water: SurfWater): Record<string, unknown> {
   const up = dQ.set(0, 1, 0).applyQuaternion(board.orientation).y;
   const w = onBoard(board, board.angularVelocity, dR);
   const q = board.roll; const p = board.pitch;
+  // The water's surface under the board (as `RideSession.waterLevel` reads it): `lw`, the deck's normal on the surface's
+  // (1 lying level with the water); `ws`, the surface's slope from the horizontal, degrees; `rw`, the board's roll from
+  // the water's level, degrees (+ its +x rail up, as `rol` from the world's).
+  const under = water.sampleAt(board.position.x, board.position.y, board.position.z, climbSample);
+  const wet = under.wet && !under.outsideDomain && under.normalY > 0;
+  const wn = dS.set(wet ? under.normalX : 0, wet ? under.normalY : 1, wet ? under.normalZ : 0);
+  const deck = dT.set(0, 1, 0).applyQuaternion(board.orientation);
+  const lw = deck.dot(wn);
+  const rw = Math.asin(Math.max(-1, Math.min(1, dT.set(1, 0, 0).applyQuaternion(board.orientation).dot(wn)))) * DEG;
   return {
-    ...oceanBoard(board, water), up: r(up, 4), wy: r(w.y * DEG, 2),
+    ...oceanBoard(board, water), up: r(up, 4), wy: r(w.y * DEG, 2), lw: r(lw, 4), ws: r(Math.acos(Math.max(-1, Math.min(1, wn.y))) * DEG, 2), rw: r(rw, 2),
     rl: { b: r(q.buoyancy, 2), p: r(q.pressure, 2), am: r(q.addedMass, 2), rad: r(q.radiation, 2), fr: r(q.friction, 2), fin: r(q.fins, 2), rail: r(q.rails, 2), rid: r(q.rider, 2), tot: r(q.total, 2) },
     pl: { b: r(p.buoyancy, 2), p: r(p.pressure, 2), am: r(p.addedMass, 2), rad: r(p.radiation, 2), fr: r(p.friction, 2), rid: r(p.rider, 2), tot: r(p.total, 2) },
   };

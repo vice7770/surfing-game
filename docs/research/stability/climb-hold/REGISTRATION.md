@@ -164,4 +164,10 @@ new starts: on the coordinator's HOLD the running job finishes and nothing start
 
 ## 9. Amendments
 
-*(none yet)*
+- **A1, 2026-12-11 about 15:00 UTC, before any Canyon job and before any registered row was read.** The climb rows gain
+  three read-only fields, so the Canyon joins can be read against the water's level as the `water` arm reads it:
+  `lw` (the deck's normal on the water's surface normal under the board; 1 is level with the water), `ws` (the surface's
+  slope from the horizontal, degrees) and `rw` (the board's roll from the water's level, degrees). They come from one
+  more read of the water (`sampleAt` at the board's place), in the probe only. C-off checks on rows that it changes
+  nothing. Two flat jobs had run from the first bundle (`off-T`, `world-T`, 14:58:29–14:59:19 UTC). They were deleted
+  unread and run again from the new bundle; the queue was held while it was rebuilt.
