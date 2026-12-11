@@ -42,6 +42,21 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 07:53 UTC (surfer track): 3.9q phase 17 reviewed. The rider cannot yet hold the 20 deg
+  bank: the balance fights its moment. Phase 18 (a lean into the face) dispatched.**
+  - **The test** (`claude/held-line` 56f9e7d3, docs b39a2890; tests only): the bank's moment made the rider's, on
+    the board inside the solve with the reaction on the body.
+  - **The whole reaction on the body:** all 15 fall within a second (p50 about 0.6 s), across the face. The ankle
+    fights it at several times the sole's limit.
+  - **Half the reaction on the body:** V.7 still holds (-0.8 N; 9 of 15), but only because the hand doubles its share
+    (about 67 N.m). The rider's own part falls from about 35 to about 4 N.m.
+  - **Verified:** control 1, the falls and their times, V.7, and the hand's and rider's moments.
+  - **Records:** HtSM v90 bc732814 (republished); consult ead2ffc9.
+  - **Phase 18** (07:51, same builder, opus, high; tests only): a lean of 10 or 15 deg into the face, asked through
+    the stick's channel, with the paired bank and with no bank hand at all. Does the lean let the balance carry the
+    bank, and does the lean alone bank the board and hold the line?
+  - **For Vicente:** the build (P2, or a lean into the face with the bank and a turn down before the crest), the ankle
+    cap, `?flowW` and the other direct pushes. 3.9h waits for the line.
 - **Status, 2026-12-11, 07:12 UTC (surfer track): 3.9q phase 16 reviewed. With the test hands inside the solve, a
   20 deg bank held toward the top of the face holds the line; phase 17 (the rider's own bank) dispatched.**
   - **The test** (`claude/held-line` d6856079, docs cf0d6cb9; tests only): the hands moved inside the solve
