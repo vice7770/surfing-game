@@ -91,17 +91,32 @@ export function sandTextureFragment(water: boolean): string {
   float sandTideDamp = 1.0 - smoothstep( -0.07, 0.22, vSeabedWorld.y - sandTide + 0.035 * sandBroad );
 ${shoreline}
   float sandDetail = 0.028 * sandMottled * sandMottleFade + 0.024 * sandGrain * sandGrainFade;
-  float sandDamp = max( 0.48 * sandTideDamp, sandSurfaceDamp );
+  float sandDamp = max( 0.65 * sandTideDamp, sandSurfaceDamp );
   // The R/G channels are centred luminance from two scans of beach sand.
   // Both repeat on the same metre grid, with a slow warp to soften repetition.
   vec2 sandScanUV = sandRotate( sandWorld ) / 2.0 + 0.10 * vec2( sandBroad, sandLow );
   vec2 sandScan = texture2D( canyonSandDetail, sandScanUV ).rg - 128.0 / 255.0;
-  float sandScannedDetail = mix( 0.50 * sandScan.x, 0.34 * sandScan.y, sandDamp );
+  // A second orientation at a larger scale keeps patches visible at walking distance.
+  vec2 sandPatchUV = sandRotate( sandScanUV ) * 0.37 + vec2( 0.31, 0.59 );
+  vec2 sandPatch = texture2D( canyonSandDetail, sandPatchUV ).rg - 128.0 / 255.0;
+  float sandScannedDetail = mix( 0.84 * sandScan.x + 0.52 * sandPatch.x,
+                                0.43 * sandScan.y + 0.28 * sandPatch.y, sandDamp );
+  // Approximate relief from the dry scan's change toward the sun over 1.5 cm.
+  // The scan is luminance, so limit the apparent slope at dark mineral flecks.
+  vec2 sandSunStep = sandRotate( waterSunDirection.xz ) * 0.0075;
+  float sandSunSample = texture2D( canyonSandDetail, sandScanUV + sandSunStep ).r - 128.0 / 255.0;
+  float sandRelief = clamp( sandScan.x - sandSunSample, -0.18, 0.18 );
+  sandScannedDetail += sandRelief * sandGrainFade * ( 1.0 - sandWet );
   vec3 sandDryTone = vec3( 1.0, 0.985, 0.94 ) + sandLow * vec3( 0.026, 0.020, 0.012 );
-  vec3 sandWetTone = vec3( 0.78, 0.72, 0.65 ) + sandLow * vec3( 0.018, 0.014, 0.010 );
+  vec3 sandWetTone = vec3( 0.63, 0.56, 0.49 ) + sandLow * vec3( 0.018, 0.014, 0.010 );
   vec3 sandTone = mix( sandDryTone, sandWetTone, sandDamp );
   // Wet sand keeps its broad colour shift but loses the dry granular sparkle.
   sandTone *= 1.0 + 0.065 * sandBroad + sandScannedDetail + sandDetail * mix( 1.0, 0.20, sandWet );
+  // A thin film catches sky light at grazing angles while the swash drains.
+  vec3 sandView = normalize( cameraPosition - vSeabedWorld );
+  float sandGrazing = 1.0 - clamp( sandView.y, 0.0, 1.0 );
+  float sandFilm = smoothstep( 0.25, 1.0, sandSurfaceDamp + 0.35 * sandPatch.y );
+  sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
   diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
 }
 `;
