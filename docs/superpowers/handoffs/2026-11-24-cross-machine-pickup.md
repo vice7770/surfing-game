@@ -42,6 +42,29 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 01:51 UTC (surfer track): 3.9q phase 11 reviewed and phase 12 (the yaw split) dispatched;
+  clips 34–35 read and reviewed, clip 36 being read.**
+  - **Phase 11** (`claude/held-line` 6fad1d72; tests only) gave the fins twice and four times their grip
+    (`WOBBLE.fins`, probe-only). The coordinator verified:
+    - no `src` change, and the control equal on all five scripts for seeds 1–5;
+    - on the gentle line (band), falls within 2 s went 15 → 9 of 22 at ×2 and 8 → 5 of 11 at ×4; with the heading held
+      (hold), 20 → 19 and 10 → 11;
+    - the take-off is lost: of the 40 waves stood at ×1, the board went in the pop-up on 14 at ×2 and on 24 at ×4;
+    - the fins see about half a degree while the board's middle slips about 7°, because its nose turns down as it slides.
+  - **What that leaves.** The saved boards do not stay on the line (1 at 2 s, none at 4 s). ×2 and ×4 are not a real fin:
+    the cited studies support at most about ×1.15. The line question is still not answered by a ride.
+  - **Phase 12** (dispatched, tests only, effort high) splits the board's yaw on the gentle line into the rider's part
+    and the water's, using `BoardBody.yawLedger`, which changes no force. It runs at ×1 on Big seeds 1–8, with his way as
+    the comparison and an optional bare board if that needs no `src` change.
+    - If the rider's part drives the turn, the next test is P2.
+    - If the water's does, the next test is the board's physics.
+    - Both are his call.
+  - **How the Surfer Moves** is now version 83 (phase 11).
+  - **Clips.**
+    - Clip 34 (High Noon, a wave pool) and clip 35 (Summer Paradise) are read and reviewed: `claude/video-ref-34`
+      86f56039 and `claude/video-ref-35` dcdb2568, with the registry and the consult log on `claude/the-record` fb8c5b98.
+    - Clip 36 (Maui follow cams) is being read on `claude/video-ref-36`.
+    - The movement map is updated once a few more clips are in.
 - **Status, 2026-12-11, 01:13 UTC (surfer track): Codex's clip shortlist queued as clips 34–40; clip 34 (High Noon) is being read.**
   - **His words:** "there is a codex commit with videos for you to map". The shortlist is `codex/clip-candidates`
     9e37f876 (`codex-review-summary.md`): six clips and two secondary ones, with windows chosen by Codex.
