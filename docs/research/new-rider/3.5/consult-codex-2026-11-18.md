@@ -11432,3 +11432,19 @@ Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fi
 - **Processes:** at most 3 (`<scratch>/39k6/caps`). 3.9r has 2.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · his climb answer, "Board under, then climb"; P2 closed
+
+- **His answer to "How should the rider climb back on?"** About 17:35 UTC, relayed by the orchestration: "Board under, then climb". That is part 5's option 1 and my recommendation.
+  - He saw the picture `climb-rollover-options.png`. The box offered "Board under, then climb" and "Measure first", and its text described the tail climb and the two-body climb.
+  - He did not ask for it to go first. The order stays: the duck dive measurement (part 6, running), then the climb fix.
+  - The model is Opus, as proposed. He did not object.
+- **What the fix is** (part 5's README §5, option 1): the hands bring the board under the chest until the chest is over the deck, and only then does he join it.
+  - The reaction of the hands is on him, and the time to the first lie is benched.
+  - A stricter gate alone is known to wait too long: the 2026-10-29 gate "waited 2–16 s, or never came". So the hands do the bringing.
+  - It is judged on 30 or more climbs per water, because a case flips with 0.07 s of timing.
+  - It does not answer the two roll-overs that started over the deck.
+- **The order in practice:** part 6 now stops after its measurement (phase 1) and hands back. The climb fix (part 7) runs next on the ocean track, and part 6's phase 2, if any, follows it. That keeps one builder on the track and follows "the duck dive measurement, then the climb fix".
+- **P2 is closed and not built.** He passed over the ride question twice. At about 16:33 UTC the orchestration told him: "P2 stays a switch and is off, as the surfer track recommended. Say so if you ever want to ride it." It reopens only if he brings it up.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
