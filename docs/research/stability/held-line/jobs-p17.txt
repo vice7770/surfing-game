@@ -1,0 +1,5 @@
+# 3.9q phase 17, amendment Z.1: the bank's moment made by the rider (b: the body takes the whole reaction; h: half), with phase 16's outside hand as the control, Big seeds 1-4, one process per seed.
+p17|A0=@1,8|1|big|hisway:bank20,hisway:bank20b,hisway:bank20h||<scratch>/bin/body-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on
+p17|A0=@1,8|2|big|hisway:bank20,hisway:bank20b,hisway:bank20h||<scratch>/bin/body-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on
+p17|A0=@1,8|3|big|hisway:bank20,hisway:bank20b,hisway:bank20h||<scratch>/bin/body-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on
+p17|A0=@1,8|4|big|hisway:bank20,hisway:bank20b,hisway:bank20h||<scratch>/bin/body-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on

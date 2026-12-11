@@ -2770,3 +2770,124 @@ by 8 s, its validity (|nose − A| p90 ≤ 5°), and on the line at 2 s.
 
 **Prediction [I]:** in the solve, the hold falls within 2 s on fewer of its placed rides than kicked (0.55). Phase 9's
 'the turns were not the cause' still stands (0.6).
+
+## Amendment Z (07:13 UTC, phase 17, before any run): the 20° bank's moment made by the rider
+
+**The coordinator's brief** (07:09): phase 16's `bank20` held the line with an outside hand. If the rider's own feet
+supply that moment, with its reaction on his body, does the game's balance keep him standing on the face at speed?
+Tests only, probe-only, from cf0d6cb9.
+
+### Z.0 The pair (`sline-probe.ts`; scripts `hisway:bank<B>b` and `hisway:bank<B>h`)
+**The law is unchanged:** the same PI on β about the face's level axis t (V.2c), inside the solve as Y.0. Each
+substep it asks for an angular impulse **M** = τh·t on the board.
+
+**How the standing solve carries the body's lean.** The game's standing solve holds the body's lean in two relative
+unknowns, rows 7 and 8 of its 9 × 9 system:
+- **row 7, across:** its generalized impulse −hτ/L is the ankle's;
+- **row 8, forward:** the same for the standing body's pitch.
+
+A generalized impulse there is an internal pair. The body takes a force across or forward at its mass, and the board
+takes the reaction. By the game's own cancellation of the swing's and the hip's couples (`coupleStanding`,
+`StandingBody.couple`), that reaction is +τ about `rollAxis` for row 7 and +τ about `across` for row 8. This is how
+the rider's ankle and hip already pair the body and the board.
+
+**So a share σ of the bank's moment is put through the rider:**
+- τ_r = **M**·`rollAxis` and τ_p = **M**·`across`;
+- rows 7 and 8 get −σ τ_r / L and −σ τ_p / L, added after `coupleStanding` (L the leg's length);
+- the board's own rows get **M** − σ(τ_r `rollAxis` + τ_p `across`), added in `coupleYaw` as Y.0's hands are. The board
+  is meant to feel the whole **M** in either arm.
+- **The arms:** σ = 1 for `b` (the body takes the whole reaction) and σ = 0.5 for `h` (the body takes half; the other
+  half stays an outside moment on the board).
+- **The part along the leg,** **M**·up, has no body unknown, so it stays on the board alone. It is reported.
+
+**When the pair has nowhere to go, it falls back to the outside hand:**
+- **A substep solved apart** (`pushBoard`: the feet cannot give the impulse, or the legs' power cap): the body's rows
+  are not used. The board gets σ(τ_r `rollAxis` + τ_p `across`) back in `pushBoard`, so it still feels **M**, and the
+  reaction on the body is lost for that substep.
+- **Not standing or not banking:** the board gets **M**, as phase 16's hand.
+- Both are counted.
+
+**The `bk` row of a `b` or `h` arm adds:**
+- the step's mean τ_r and τ_p through the rider (`pr`, `pp`, N·m, × σ);
+- **M**·up (`pu`);
+- the substeps paired (`nP`), solved apart (`nA`) and not standing (`nU`);
+- what the board actually feels of the pair, less **M** (`eq`, `em`, `ey`, N·m, about the board's long axis, −left and
+  up). Added at 07:18, before any run.
+
+`qH` and `mH` stay the board's nominal **M** about f and −left.
+
+**Why the board's felt moment is not exactly M** (read from `coupleStanding`, added at 07:18):
+- **How the solve is built:** its rows 0–5 are the board and the body together. The body's force F (row 7 across, row 8
+  forward) at its centre is internal, so the board takes −F there: −**a** × F about its centre, **a** being the rider's
+  `arm`.
+- **The difference:** −**a** × F equals σ(τ_r `rollAxis` + τ_p `across`) only when **a** is the leg's length along `up`.
+  The feet's offset along the board turns some of the moment into yaw and some roll into pitch.
+- **What the `bk` row books:** that difference (`eq`, `em`, `ey`), and |F| (`lin`, N), the push across or forward that
+  the board takes with it.
+
+**A `bd` row** (with `BODYROW=on`, every standing step of a bank arm) gives the body:
+- the rider's centre of mass less the board's centre (`d`);
+- the centre of mass less the feet's base (`db`);
+- the board's left axis (`lf`) and half its maximum width (`hw`);
+- the leg's up (`up`), its length (`L`), the ankle's torque (`aT`) and the body's bank angle (`bank`).
+
+### Z.1 The runs (`p17/A0`, bundle `body-probe.mjs`, `build.sh p17`)
+- **The setting:** Big seeds 1–4, A0, 8 s, his address on the Canyon with `vb`.
+- **The env:** `PEEL`, `FINTAP`, `PITCH`, fins ×1, `SLIPHOLD=sys`, `AMTAP=on`, `HANDS=yaw+bank+push`, `BODYROW=on`.
+  This is `p16h`'s env plus `BODYROW`.
+- **The scripts,** one process per seed:
+  - `hisway:bank20`, the control, phase 16's outside hand;
+  - `hisway:bank20b`, the body takes the whole reaction;
+  - `hisway:bank20h`, the body takes half.
+
+U.7's yaw hold stays a test hand in the solve.
+
+### Z.2 The controls
+1. **`hisway:bank20`'s rows are byte-equal to `p16h/A0`'s** on every kind `p16h` wrote, on all four seeds.
+2. **The pair is used:** on `b` and `h`, at least 90 % of the bank's standing substeps are paired (`nP` over
+   `nP + nA + nU`), over tS 0.25–3 s.
+3. **The board holds its target:** β p50 within 1° of 20° on `b` and `h`, over tS 0.25–3 s standing.
+4. **The roll ledger closes:** qAct on qTot, slope 0.95–1.05 and R² ≥ 0.95, on `b` and `h`.
+
+### Z.3 The smoke (`p17smoke`, before the main runs)
+Seed 4, `hisway:bank20b` only, the same env. It must:
+- run to its end;
+- write `bk` rows with `nP` > 0;
+- write `bd` rows;
+- close Z.2's control 4 on its rides.
+
+It is not read further.
+
+### Z.4 The reads (`tools/p16hread.py` in `solve` mode, and `tools/p17body.py`)
+Per arm, on U.7's 15 rides:
+- **The falls:** within 2 s, within 4 s and by 8 s. Each fall is placed 0.25 s before it:
+  - **at the crest:** 1 m or less ahead of it;
+  - **otherwise down the face or up it,** by the side of the capture point (`cT`) against s, as `p15why.py` places it.
+- **V.7,** unchanged.
+- **The tilt:** β p50 (p10 / p90) with its rail/nose split.
+- **At 1, 2, 3, 4, 6 and 8 s:** standing, on the face, ahead of the crest and ground speed.
+- **The moments:**
+  - the bank's moment on the board, roll and pitch p50;
+  - the share through the rider (τ_r, τ_p) and along the leg;
+  - the coupling's roll and pitch, less the nominal hand;
+  - the ankle |aT| p90 over tS 0–0.5 s and 0.25–3 s, against the sole's 96 N·m.
+- **The reserve:** each ride's lowest balance reserve, the `f` rows' `res` while standing, from the stand to the fall
+  or 8 s. Its p50 and the share of rides under 0.3.
+- **The body** (`bd`), standing, tS 0.25–3 s, in the face's frame:
+  - its centre of mass less the uphill rail (the board's centre + σ_up `lf` `hw`, σ_up the side with `lf`·s > 0),
+    along s;
+  - the centre of mass less the feet, along s;
+  - the leg's lean from the face's normal toward s, and from the vertical toward s's horizontal (°).
+
+  "Leans into the face" means the lean from the vertical toward s is greater than `bank20`'s by 2° or more, p50.
+
+### Z.5 Predictions [I]
+1. Control 1 passes (0.9). Control 2 passes on both arms (0.6). Control 3 passes on both arms (0.75). Control 4
+   passes (0.85).
+2. `bank20b`: at most 3 of 15 fall within 2 s (0.35). `bank20h`: at most 3 (0.55).
+3. `bank20b` holds the line by V.7 (0.2). `bank20h` does (0.35).
+4. `bank20b`'s lowest reserve p50 is at least 0.1 below `bank20`'s (0.65).
+5. `bank20b`'s ankle |aT| p90 over tS 0.25–3 s is over 96 N·m (0.55).
+6. The balance leans the body into the face on `bank20b`, by the rule above (0.5).
+7. Where `bank20b`'s riders fall within 2 s, most fall down the face (0.6).
+8. On `bank20b`, the board's felt roll less **M** (`eq`) has |p50| under 10 % of |qH| p50, over tS 0.25–3 s (0.7).
