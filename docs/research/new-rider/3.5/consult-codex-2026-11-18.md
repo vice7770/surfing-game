@@ -11113,3 +11113,15 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **Not in the builder's hands:** no default, baseline, merge or serving.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · his order for the ocean fixes: "1 first, then 2"
+
+- **His words, relayed by the orchestration at 14:20 UTC.** He typed "1 first, then 2" in the orchestration's box at about 14:17 UTC. The orchestration asked with part 4's picture and my numbering:
+  1. coming off right after climbing back on;
+  2. the far-out big-wave duck dive, measured properly first;
+  3. the duck dive's rattle, sinking and bump;
+  4. the swimmer's own water law.
+- **The same pick in my box:** about a minute later (received 14:18) he pressed "Re-fall after climbing".
+- **So:** 3.9k part 5 (the re-fall, `claude/climb-hold`, on Fable at xhigh) runs now. Fix 2 is queued after it, as its own round. That round first measures the far-out duck dive on the big wave with enough meetings to read, on T and K, then fixes it. Fixes 3 and 4 wait for his word.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
