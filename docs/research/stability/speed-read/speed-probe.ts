@@ -1250,7 +1250,7 @@ const RIDER_KEYS = [
   'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
-  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'climbLevel',
 ] as const;
 // 3.9a (1): keys a variant may set apart from the base because only the drive reads them (`cueLater`: the cue's speed gate).
 const DRIVE_KEYS = ['cueLater'] as const;
@@ -1724,6 +1724,8 @@ function oceanFlat(seq: string, opts: Record<string, unknown>, search: string): 
       const idle = { paddle: false, popUp: false, steer: 0 };
       for (let k = 0; k < 30; k += 1) { session.step(STEP, water, idle); tickSwimClock(clock, session, STEP); }
       if (session.rider.attached) session.separate('balance');
+      // 3.9k part 5: the climb rows (`CLIMB_DIAG=on`; read only).
+      installClimbDiag(session, water, emit, { seg }, () => clock.t);
       let n = 0;
       const total = Math.round(20 / STEP);
       for (let k = 0; k < total; k += 1) {
@@ -1731,6 +1733,7 @@ function oceanFlat(seq: string, opts: Record<string, unknown>, search: string): 
         if (!session.rider.attached) n += 1;
         session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
         tickSwimClock(clock, session, STEP);
+        climbDiagRow(session, water);
         if ((k + 1) % 6 === 0) emit({ kind: 'fw', seg, t: r(clock.t), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
       }
       emit({ kind: 'fwx', seg, fall, script, ...swimSummary(clock) });
@@ -1756,9 +1759,12 @@ function stepTail(tl: OceanTail, water: SurfWater): void {
   const { session } = tl;
   const input = oceanInput(TAIL_SCRIPT, session, tl.n);
   if (!session.rider.attached) tl.n += 1;
+  // 3.9k part 5: the climb rows (`CLIMB_DIAG=on`; read only).
+  if (tl.k === 0) installClimbDiag(session, water, tl.emit, { script: tl.script, wave: tl.wave }, () => tl.k * STEP);
   session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
   tickSwimClock(tl.clock, session, STEP);
   tl.k += 1;
+  climbDiagRow(session, water);
   const p = session.board.position;
   const eta = water.surfaceAt(p.x, p.z);
   const dEta = tl.etaPrev === undefined ? null : (eta - tl.etaPrev) / STEP;
@@ -1768,6 +1774,115 @@ function stepTail(tl: OceanTail, water: SurfWater): void {
     tl.done = true;
     tl.emit({ kind: 'swx', script: tl.script, wave: tl.wave, tail: TAIL_SCRIPT, stood: tl.stood, ...swimSummary(tl.clock), cause: tl.cause });
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9k part 5 (the re-fall after climbing back on, `docs/research/stability/climb-hold/REGISTRATION.md`): `CLIMB_DIAG=on`,
+// read-only rows on H1's falls and H2's tails. Unset, nothing below is installed and every row is part 4's.
+//   `cj`: each climb on, from a wrapper of `RideSession.climbOn` (it reads, calls the original with its own argument, reads);
+//   `cs`: each separation after the first, from a wrapper of `AttachedRider.separate` (it reads, then calls the original);
+//   `cd`: every step from the first grab on (held, on the board, or free again).
+// Lengths in m in the board's own frame (x to its left, y up off the deck, z to the nose; 0 at mid-length); moments in N·m.
+// ---------------------------------------------------------------------------------------------------------------
+const CLIMB_DIAG = process.env.CLIMB_DIAG === 'on';
+interface ClimbDiag { emit: (line: unknown) => void; tag: Record<string, unknown>; clock: () => number; grabbed: boolean; onAt?: number; lieAt?: number; climbs: number }
+const climbDiags = new WeakMap<RideSession, ClimbDiag>();
+const dQ = new Vector3(); const dR = new Vector3(); const dS = new Vector3(); const dT = new Vector3();
+const vec = (v: { x: number; y: number; z: number }, n = 3): (number | null)[] => [r(v.x, n), r(v.y, n), r(v.z, n)];
+/** A world vector on the board's own axes. */
+function onBoard(board: Any, world: Vector3, out: Vector3): Vector3 {
+  return out.copy(world).applyQuaternion(board.orientation.clone().invert());
+}
+/** The board's attitude for the climb rows: `oceanBoard`'s, plus the deck normal's vertical part, its yaw rate and the roll and pitch ledgers. */
+function climbBoard(board: Any, water: SurfWater): Record<string, unknown> {
+  const up = dQ.set(0, 1, 0).applyQuaternion(board.orientation).y;
+  const w = onBoard(board, board.angularVelocity, dR);
+  const q = board.roll; const p = board.pitch;
+  return {
+    ...oceanBoard(board, water), up: r(up, 4), wy: r(w.y * DEG, 2),
+    rl: { b: r(q.buoyancy, 2), p: r(q.pressure, 2), am: r(q.addedMass, 2), rad: r(q.radiation, 2), fr: r(q.friction, 2), fin: r(q.fins, 2), rail: r(q.rails, 2), rid: r(q.rider, 2), tot: r(q.total, 2) },
+    pl: { b: r(p.buoyancy, 2), p: r(p.pressure, 2), am: r(p.addedMass, 2), rad: r(p.radiation, 2), fr: r(p.friction, 2), rid: r(p.rider, 2), tot: r(p.total, 2) },
+  };
+}
+/** The swimmer against the board: the centre of mass, chest and arms in the board's frame, its velocity against the board's there, its spin. */
+function climbSwimmer(session: RideSession): Record<string, unknown> {
+  const s = session.surfer as Any; const board = session.board as Any;
+  const com = s.centerOfMass(dQ) as Vector3;
+  const comL = board.toLocal(com, dR).clone();
+  const mom = s.linearMomentum(dS) as Vector3;
+  const rel = onBoard(board, mom.clone().divideScalar(s.mass).sub(board.velocityAt(com, dT)), dT).clone();
+  const part = (name: string): (number | null)[] => vec(board.toLocal(s.getPartPosition(name, dQ), dR));
+  const spin = onBoard(board, s.spin(dQ), dR).clone();
+  const fwd = dS.set(0, 0, 1).applyQuaternion(board.orientation);
+  return {
+    sc: vec(comL), ch: part('torso'), pv: part('pelvis'), hL: part('leftArm'), hR: part('rightArm'), rv: vec(rel), ssp: vec(spin, 2),
+    yawE: r(wrapPi(s.heading - Math.atan2(fwd.x, fwd.z)) * DEG, 1), cg: r(s.controlGain, 3), uw: s.underwater ? 1 : 0,
+    ll: r(session.leash.length, 3), ld: r(session.leash.distance, 3), le: session.leash.end, lr: session.leash.reeling ? 1 : 0, lt: r(session.leash.tension, 1),
+  };
+}
+/** The rider on the board: where the body is against where the posture puts it, the contact, the water on the body, its moments on the board. */
+function climbRider(session: RideSession): Record<string, unknown> {
+  const rd = session.rider as Any; const board = session.board as Any;
+  const W = rd.mass * G;
+  const b = board.toLocal(rd.position, dQ).clone();
+  const J = onBoard(board, rd.stepImpulse, dR).clone();
+  const wf = onBoard(board, rd.waterForce, dS).clone();
+  // The moment of the rider's weight and water about the board's centre of mass (the last substep's), on the board's long
+  // axis (+ lifts its +x rail, as the roll ledger) and lateral axis (+ lifts the nose, as the pitch ledger).
+  const arm = dT.subVectors(rd.position, board.centerOfMass);
+  const f = new Vector3(rd.waterForce.x, rd.waterForce.y - W, rd.waterForce.z);
+  const m = arm.clone().cross(f).add(rd.waterMoment);
+  const fwd = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+  const left = new Vector3(1, 0, 0).applyQuaternion(board.orientation);
+  const lt = rd.limitTime;
+  return {
+    cl: rd.climbing ? 1 : 0, ps: rd.phaseDuration > 0 ? r(rd.phaseTime / rd.phaseDuration, 3) : null,
+    b: vec(b), g: vec(rd.localCenter), pe: r(rd.postureError, 3), lim: rd.limit, ltm: [r(lt.flight, 3), r(lt.tip, 3), r(lt.slip, 3), r(lt.impact, 3)],
+    fli: r(rd.flightTime, 3), ic: rd.inContact ? 1 : 0, fe: rd.feasible ? 1 : 0, bal: r(rd.balance.x, 3),
+    J: [r(J.x / (STEP * W), 3), r(J.y / (STEP * W), 3), r(J.z / (STEP * W), 3)], by: r(rd.buoyancy.y / W, 3), wf: vec(wf, 1),
+    mR: r(m.dot(fwd), 1), mP: r(-m.dot(left), 1), rwl: r(Math.asin(Math.max(-1, Math.min(1, left.dot(rd.waterUp)))) * DEG, 2),
+    rv: vec(onBoard(board, dS.subVectors(rd.velocity, board.velocityAt(rd.position, dQ)), dR)),
+  };
+}
+function installClimbDiag(session: RideSession, water: SurfWater, emitTo: (line: unknown) => void, tag: Record<string, unknown>, clock: () => number): void {
+  if (!CLIMB_DIAG || climbDiags.has(session)) return;
+  const d: ClimbDiag = { emit: emitTo, tag, clock, grabbed: false, climbs: 0 };
+  climbDiags.set(session, d);
+  const s = session as Any; const rd = session.rider as Any; const board = session.board as Any;
+  const climbOn = s.climbOn;
+  s.climbOn = function wrapped(fromWater?: boolean): void {
+    const sv = session.surfer as Any;
+    const parts: (number | null)[][] = [];
+    for (const name of RIDER_PARTS) parts.push(vec(board.toLocal(sv.getPartPosition(name, dQ), dR)));
+    const pre = { ...climbSwimmer(session), parts, wb: vec(onBoard(board, board.angularVelocity, dQ), 2), al: session.recovery.aligned ? 1 : 0, ...climbBoard(board, water) };
+    climbOn.call(session, fromWater);
+    d.climbs += 1; d.onAt = d.clock() + STEP; d.lieAt = undefined;
+    const rm = session.remount;
+    d.emit({
+      kind: 'cj', ...d.tag, t: r(d.clock() + STEP), n: d.climbs, fromWater: fromWater ? 1 : 0, pre,
+      post: { g: vec(rd.localCenter), wb: vec(onBoard(board, board.angularVelocity, dQ), 2), rv: vec(onBoard(board, dS.subVectors(rd.velocity, board.velocity), dR)), vb: vec(board.velocity), before: vec(rm.before, 2), after: vec(rm.after, 2) },
+    });
+  };
+  const separate = rd.separate;
+  rd.separate = function wrapped(cause: string): void {
+    d.emit({
+      kind: 'cs', ...d.tag, t: r(d.clock() + STEP), cause, ft: rd.fallTest ?? null, sinceOn: d.onAt === undefined ? null : r(d.clock() + STEP - d.onAt, 3),
+      sinceLie: d.lieAt === undefined ? null : r(d.clock() + STEP - d.lieAt, 3), ...climbRider(session), ...climbBoard(board, water),
+    });
+    separate.call(rd, cause);
+  };
+}
+/** After a step: the lie's time, and the `cd` row from the first grab on. */
+function climbDiagRow(session: RideSession, water: SurfWater): void {
+  const d = climbDiags.get(session);
+  if (!d) return;
+  const on = session.rider.attached && !session.ducking;
+  if (!d.grabbed && (on || session.recovery.state !== 'free')) d.grabbed = true;
+  if (!d.grabbed) return;
+  if (on && d.lieAt === undefined && !session.rider.climbingOn && session.phase === 'prone') d.lieAt = d.clock();
+  const base = { kind: 'cd', ...d.tag, t: r(d.clock()), at: on ? 1 : 0, rec: session.recovery.state };
+  if (on) d.emit({ ...base, ...climbRider(session), ...climbBoard(session.board, water) });
+  else if ((session.surfer as Any).active) d.emit({ ...base, al: session.recovery.aligned ? 1 : 0, ...climbSwimmer(session), ...climbBoard(session.board, water) });
 }
 
 void Vector3;
