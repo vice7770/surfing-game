@@ -42,6 +42,17 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 02:28 UTC (surfer track): clip 38 read and reviewed, clip 39 being read; phase 12 still running.**
+  - **Clip 38** (the Coco Ho session, rider not identified; `claude/video-ref-38` 78cb8ae7, reviewed 33b0e6ae): 720p,
+    30 pictures a second.
+    - It adds a recovery from very low. The hips drop to about deck level, with the front leg long; one arm is thrown
+      overhead while the other hand reaches to the water; then the legs drive her back to a crouch in about 0.4 s.
+    - In the game a body that low falls.
+    - Corrected in review: the hand down (the read kept only the raised arm), the seat (foam hides whether she sits),
+      and the open's timing (about 0.2 s).
+  - **Clip 39** was checked before reading. It is not clip 35's film: an upload about three years older, and a beach
+    under a green headland. It is being read blind on `claude/video-ref-39`; clip 40 follows.
+  - The registry and the consult log are on `claude/the-record` 8e6baff1.
 - **Status, 2026-12-11, 02:10 UTC (surfer track): clips 36–37 read and reviewed, clip 38 being read; phase 12 still running.**
   - **Clip 36** (Maui follow cams; `claude/video-ref-36` c05e741b, reviewed 5943bc4e): a true 60 fps follow cam from behind.
     - It adds an air: about 0.7 s, with an arm overhead and a folded landing.
