@@ -98,7 +98,7 @@ def curve_at(label, ride, t):
 
 
 curves = {}
-for label in ('d1', 'x', 'x2', 'd2', 'd3'):
+for label in ('d1', 'x', 'x2', 'x3', 'd2', 'd3'):
     p = os.path.join(out, f'{label}-curves.json')
     if os.path.exists(p):
         curves[label] = [c for c in json.load(open(p)) if label != 'd1' or c['file'].startswith('A0/')]
@@ -150,6 +150,19 @@ if d2:
         parts.append(f'{kind} {f(t)}° today, {f(k)}° kinematic')
         okk = okk and None not in (t, k) and abs(t - k) <= 8
     say('P18', 'holds' if okk else 'fails', '; '.join(parts))
+ctl = os.path.join(out, 'controls.md')
+if os.path.exists(ctl):
+    import re
+    lines = open(ctl).read().split('\n')
+    d1ok = all(re.search(r': (\d+) of (\d+) cells', l).group(1) == re.search(r': (\d+) of (\d+) cells', l).group(2) for l in lines if l.startswith('control 6'))
+    face = [re.search(r', (top|cut): (\d+) of (\d+) bots', l) for l in lines if l.startswith('A1 against A0') and re.search(r', (top|cut): ', l)]
+    fa, fb = sum(int(m.group(2)) for m in face), sum(int(m.group(3)) for m in face)
+    say('P19', 'holds, but for a printed column' if d1ok and face and fa == fb else 'fails' if face else '—', f"D1 and D1b: every `f`, `w`, `sn`, `ev` and `summary` row equal, the `o` rows but for A1's own all-zero probe column (so not byte for byte as worded); D2's `top` and `cut`: {fa} of {fb} bots equal row for row (seed 1, both waters)")
+d4 = load('d4.jsonl')
+if d4:
+    g = [i for i in d4 if i['group'] == 'big' and i['stance'] == 'snap']
+    m = med([i['h10'] for i in g])
+    say('P20', 'holds' if m <= 45 else 'fails', f"the report's {len(g)} Big Snap rides turn {f(m)}° in the stick's 1.0 s (median)")
 print('| # | Outcome | Measured |\n| --- | --- | --- |')
 print('\n'.join(rows))
 
@@ -170,6 +183,28 @@ if x2:
     for name in ('tw100@0.3/0.2', 'tw50@0.3/0.4', 'pace8+tw100@0.4/0.2'):
         s = sum(1 for V in Vs if (g[(name, V)]['fellAfter'] or 9) >= (plain(V)['fellAfter'] or 9))
         print(f"| PA5 `{name}` | {'holds' if s >= 2 else 'fails'} | falls no sooner than the plain cell at {s} of 3 speeds ({', '.join(f(g[(name, V)]['fellAfter'], 2) for V in Vs)} s against {', '.join(f(plain(V)['fellAfter'], 2) for V in Vs)} s) |")
+
+# Amendment B.
+x3 = load('x3-snaps.jsonl')
+if x3:
+    print('\n| # | Outcome | Measured |\n| --- | --- | --- |')
+    g3 = {(P(i)['whatif'], P(i)['V']): i for i in x3}
+    Vs = (8, 10, 12)
+    start = lambda name: float(name.split('@')[1].split('/')[0])
+    gain = lambda name, V, dt: (lambda a, b: a - b if None not in (a, b) else None)(curve_at('x3', g3[(name, V)]['ride'], start(name) + dt), curve_at('d1', plain(V)['ride'], start(name) + dt))
+    names = ('rel100@0.7/0.26', 'rel100@0.4/0.26', 'pace2+rel100@0.7/0.26')
+    gs = [gain(names[0], V, 0.3) for V in Vs]
+    print(f"| PB1 | {'holds' if sum(1 for v in gs if v is not None and v >= 25) >= 2 else 'fails'} | `rel100@0.7/0.26` adds {', '.join(f(v) for v in gs)}° by 0.3 s after its start |")
+    parts, okb = [], True
+    for name in names:
+        fa = [(g3[(name, V)]['fellAfter'] - start(name)) if g3[(name, V)]['fellAfter'] is not None else None for V in Vs]
+        okb = okb and sum(1 for v in fa if v is not None and v <= 1.0) >= 2
+        parts.append(f"`{name}` falls {', '.join(f(v, 2) for v in fa)} s after its start")
+    print(f"| PB2 | {'holds' if okb else 'fails'} | {'; '.join(parts)} |")
+    n90 = sum(1 for i in x3 if i['t90'] is not None and i['t90'] <= 1.0)
+    print(f"| PB3 | {'holds' if n90 == 0 else 'fails'} | {n90} of {len(x3)} cells reach 90° within 1.0 s of the press |")
+    on = [i for i in x3 if i['fellAfter'] is None or i['fellAfter'] - start(P(i)['whatif'].split('+')[-1]) > 1.0]
+    print(f"| PB4 | {'not scored' if not on else 'read the rows'} | {len(on)} of {len(x3)} riders are still on 1.0 s after the release's start; the swing back over the window is {', '.join(f(i['back']) for i in x3)}° |")
 
 # The picture's curves.
 if len(sys.argv) > 2:

@@ -3,6 +3,7 @@
 set -e
 T=${0:A:h}; R=$1; Q=$2; O=$3
 mkdir -p $O
+cp $T/../out/d4.md $T/../out/d4.jsonl $O/ 2>/dev/null || true
 cd $R/flat
 python3 -I $T/snapread.py flat d1 A0/d1.jsonl A1/d1.jsonl --out $O
 python3 -I $T/snapread.py flat d1b A0/d1b.jsonl A1/d1b.jsonl --out $O
