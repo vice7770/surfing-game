@@ -34,6 +34,7 @@ describe('SpotSeabed', () => {
     expect(shader.uniforms.waterAttenuation).toBe(water.waterAttenuation);
     // Without the water's surface and memory, no wet sand.
     expect(shader.fragmentShader).not.toContain('waterWetSand');
+    expect(shader.uniforms.canyonSandDetail).toBeUndefined();
     expect(seabed.mesh.material.customProgramCacheKey()).toBe('breakline-spot-seabed-caustics');
   });
 
@@ -67,6 +68,10 @@ describe('SpotSeabed', () => {
     expect(shader.fragmentShader).toContain('sandGrainFade');
     expect(shader.fragmentShader).toContain('sandWaterDepth');
     expect(shader.fragmentShader).toContain('sandSwash = texture2D( waterWetSand');
+    expect(shader.fragmentShader).toContain('texture2D( canyonSandDetail, sandScanUV ).rg');
+    expect(shader.uniforms.canyonSandDetail).toMatchObject({
+      value: { image: { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) } },
+    });
     expect(shader.uniforms.sandTide).toEqual({ value: 0.6 });
     expect(Array.from(seabed.mesh.geometry.getAttribute('seabedSand').array)).toEqual([1, 0, 1, 0]);
     expect(seabed.mesh.material.customProgramCacheKey()).toContain('-sand-texture');
