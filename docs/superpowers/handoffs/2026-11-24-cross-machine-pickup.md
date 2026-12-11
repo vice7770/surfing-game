@@ -81,6 +81,17 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 11:07 UTC (surfer track): "P2 on the bench" confirmed through the orchestration; phase 22's
+  scope widened.**
+  - **As put to him there:** test P2 on the bench first (falls, turn speed, the stability report), then put it behind a
+    switch for him to ride.
+  - **What I sent the builder (11:06):**
+    - Build P2 now as an off-by-default src option, named in AE. The bench runs through it.
+    - Run the quick stability report after the change.
+    - Run the full report before hand-back: with the option off it equals the baseline; with it on, every regression is
+      explained.
+  - **After my review:** the switch goes on a branch from his ride build. Serving it, defaults, the baseline and merges
+    wait for his word.
 - **Status, 2026-12-11, 11:06 UTC (surfer track): his ruling "P2 on the bench"; 3.9q phase 22 dispatched.**
   - **His ruling** (11:05 UTC, typed here): "P2 on the bench".
     - The other choice offered was "Climb-back first".
