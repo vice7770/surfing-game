@@ -1,0 +1,4 @@
+# 3.9h, the disclosed smoke run (REGISTRATION.md §10): seed 8 (outside seeds 1-5 and the held-out 6-7), 4 periods, not scored and not used to tune. Run by tools/queue.py:
+#   R39H=<scratch>/39h WT=<worktree> python3 -I docs/research/stability/climb-back/tools/queue.py <this file> 2 8
+smoke|A0=@1,8;P2=&facePicture=on@1,8|8|big||||BODYROW=on,PERIODS=4
+cmd|<scratch>/runs/smoke-held/today_s8/run.json|mkdir -p <scratch>/runs/smoke-held/today_s8 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 8 --periods 4 --gain 2.5 --sstart held --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/smoke-held/today_s8/run.json > <scratch>/logs/smoke-held-today_s8.log 2>&1

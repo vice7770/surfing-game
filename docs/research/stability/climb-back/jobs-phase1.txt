@@ -1,0 +1,15 @@
+# 3.9h phase 1 (REGISTRATION.md §2, §3, §10 and amendment A.4). Run by tools/queue.py from the worktree root:
+#   R39H=<scratch>/39h WT=<worktree> python3 -I docs/research/stability/climb-back/tools/queue.py <this file> 2 8
+# From his catch: both arms on one sea a seed, the five scripts (the queue's default), 12 periods, 8 s a ride.
+p1|A0=@1,8;P2=&facePicture=on@1,8|1|big||||BODYROW=on
+p1|A0=@1,8;P2=&facePicture=on@1,8|2|big||||BODYROW=on
+p1|A0=@1,8;P2=&facePicture=on@1,8|3|big||||BODYROW=on
+p1|A0=@1,8;P2=&facePicture=on@1,8|4|big||||BODYROW=on
+p1|A0=@1,8;P2=&facePicture=on@1,8|5|big||||BODYROW=on
+# The held start (C2b's), both arms in one process, today's water and the right water, seeds 1-3.
+cmd|<scratch>/runs/held/today_s1/run.json|mkdir -p <scratch>/runs/held/today_s1 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --sstart held --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/held/today_s1/run.json > <scratch>/logs/held-today_s1.log 2>&1
+cmd|<scratch>/runs/held/kin_s1/run.json|mkdir -p <scratch>/runs/held/kin_s1 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 1 --periods 12 --gain 2.5 --sstart held --extra '&flowW=kinematic' --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/held/kin_s1/run.json > <scratch>/logs/held-kin_s1.log 2>&1
+cmd|<scratch>/runs/held/today_s2/run.json|mkdir -p <scratch>/runs/held/today_s2 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --sstart held --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/held/today_s2/run.json > <scratch>/logs/held-today_s2.log 2>&1
+cmd|<scratch>/runs/held/kin_s2/run.json|mkdir -p <scratch>/runs/held/kin_s2 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 2 --periods 12 --gain 2.5 --sstart held --extra '&flowW=kinematic' --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/held/kin_s2/run.json > <scratch>/logs/held-kin_s2.log 2>&1
+cmd|<scratch>/runs/held/today_s3/run.json|mkdir -p <scratch>/runs/held/today_s3 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --sstart held --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/held/today_s3/run.json > <scratch>/logs/held-today_s3.log 2>&1
+cmd|<scratch>/runs/held/kin_s3/run.json|mkdir -p <scratch>/runs/held/kin_s3 && cd <wt> && node --max-old-space-size=3200 <scratch>/bin/climb-held.mjs --rule vb --size big --seed 3 --periods 12 --gain 2.5 --sstart held --extra '&flowW=kinematic' --climb 1 --arms 'A0=;P2=&facePicture=on' --json <scratch>/runs/held/kin_s3/run.json > <scratch>/logs/held-kin_s3.log 2>&1
