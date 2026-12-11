@@ -11499,3 +11499,28 @@ Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fi
 **The order:** 3.9h resumed at 18:50 UTC, beside part 6. A pivot design would follow it on the movement track, unless he puts it first.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9r's picture corrected: its face curves were kinematic rides; the falls under Snap
+
+- **What the orchestration found:** the picture's two face curves read 1.5° and 0.1° at +0.5 s, against the README's 4.3° and 7.1°.
+- **The cause** (verified on the rows):
+  - `digest.py`'s curve lookup matched the ride and snap number only.
+  - Rides 43 (`top`) and 54 (`cut`) exist on both waters, and the first match was kinematic (`d2/k-A0-s1`).
+  - So the picture showed kinematic rides under today's-water labels.
+- **Fixed on `claude/fast-snap` fcbd000c:**
+  - The lookup matches the file.
+  - The face labels say "one ride".
+  - The picture is regenerated, and `predictions.md` regenerates byte-equal.
+  - My signed correction is in the README.
+- **Today's water, the same rides:**
+  - `top` turns 5.2° by +0.5 s and falls 1.55 s after the press.
+  - `cut` turns 8.5° and falls 1.08 s after the press.
+  - The README's medians stand.
+- **The falls I left out of my first note:**
+  - On today's water, 110 of 114 `top` and 78 of 117 `cut` snaps fall within 2 s of the release. 107 of the `top` snaps are at the crest in the first second.
+  - The plain S-line turn back without Snap falls about as often: 21 of 25, against 21 of 24.
+  - On flat water, 25 of 36 Snap cells fall, against 15 of 24 for the plain carve.
+  - "Leave Snap as it is" therefore leaves a Snap that falls about as often as a plain turn on these drives.
+- **How the Surfer Moves version 96** quotes the face as 4–7° by half a second, which is the medians, so it does not change.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
