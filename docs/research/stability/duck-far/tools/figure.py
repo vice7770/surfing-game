@@ -111,6 +111,9 @@ for i, (rows, dx, title, canyon) in enumerate(cases):
     event(sx, (0, i), t_end, lab)
     event(sx, (0, i), lie(dx), 'lying again', '#2e7d32', 46)
     sx, sy = frame(1, i, DEPTH, [-0.5, 0, 0.5, 1.0, 1.5, 2.0], 'depth, m', 'depth under the surface')
+    line(sx, sy, [(T0, 0.45), (T1, 0.45)], '#8a2be2', 1.5, '8,5', DEPTH)
+    if i == 0:
+        text(sx(T0) + 8, sy(0.45) - 6, 'hand-back needs the deck above 0.45 m', 15, fill='#8a2be2')
     line(sx, sy, [(r['t'], r['dN']) for r in rows], NOSE, 2.5, None, DEPTH)
     line(sx, sy, [(r['t'], r['dM']) for r in rows], DECK, 3, None, DEPTH)
     line(sx, sy, [(r['t'], r['dT']) for r in rows], TAIL, 2.5, None, DEPTH)
@@ -122,7 +125,7 @@ lx, ly = 110, H - 40
 for color, label, dash in [('#222', 'board pitch', None), (SURF, 'water surface slope', '3,4'), (NOSE, 'nose', None), (DECK, 'deck middle', None), (TAIL, 'tail', None)]:
     svg.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 36}" y2="{ly}" stroke="{color}" stroke-width="3"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
     text(lx + 44, ly + 6, label, 18)
-    lx += 150 + 9 * len(label)
+    lx += 70 + 10 * len(label)
 svg.append(f'<rect x="{lx}" y="{ly - 10}" width="36" height="20" fill="#f1ead8"/>')
 text(lx + 44, ly + 6, 'the press (1.5 s)', 18)
 text(110, 60, 'The duck dive far out on the big wave, against the same dive on flat water', 28, 'start', 'bold')
