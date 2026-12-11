@@ -3030,6 +3030,9 @@ rows (seed 4, wave 1, `hisway:lean10`, tS 1.0167): `rBank` −10 (the ask), `pBa
 - **Its states** (`:183`): φ the board's roll, φ̇, θ the body's bank, θ̇, r the yaw rate, β the slip, θ_t the twist,
   ω_u, δ the ankle's rest (the lagged command), τ_a the twist's command, and the heave block if carried.
 
+**Line numbers corrected** (08:33, before any read or run): the steady turn is called at `:2302`, the command's loop
+is `:2338–2349`, the clamp `:2362`, and the state order `:179–180`.
+
 ### AB.1 The reads on the rows already written (`tools/p19line.py`)
 On `p18/A0`'s `hisway:slip0`, `hisway:lean10` and `hisway:lean15`, and `p17/A0`'s `hisway:bank20` (the outside hand,
 the board banked 20° and carving up the face). U.7's rides, standing steps. Windows by tS: 0–0.5, 0.5–1, 1–2 and
