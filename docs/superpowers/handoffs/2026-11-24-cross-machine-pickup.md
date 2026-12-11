@@ -42,6 +42,28 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 03:06 UTC (surfer track): clip 40 read and reviewed (all seven of Codex's clips done);
+  the water-physics advisor's side-grip read is in; phase 13 is still running; movement map version 3 is being drafted.**
+  - **Clip 40** (Palm Springs, a wave pool; `claude/video-ref-40` db5fa500, reviewed 70320dde; registry and consult
+    log on `claude/the-record` 929ba809).
+    - Confirmed on fresh frames: a held deep crouch with both hands together in front of the chest; a recovery from a
+      60° fold, led by the trunk with the knees still bent (about 0.35–0.4 s); a low pivot turn with one arm up and the
+      other hand down; a forward pitch-in that ends the ride.
+    - Corrected: the read's one depth figure names no rung; inside turn 1's swing the board turns before the chest.
+  - **The advisor's read** (`claude/side-grip-read` 015ff42f, `docs/research/water-physics/side-grip-small-slide.md`;
+    the coordinator checked its code claims at bfa099ea).
+    - A flat planing bottom has no side grip of its own, and the game's hull pressure has that form.
+    - A real board carries the line's pull mostly by banking, plus 2–5° of slide at the fins and suction on the
+      buried low rail near the feet. The game has rail suction only under the off-by-default `?hull=rail`.
+    - Its candidates for the game's nose-down push: buoyancy along the water's normal rather than the bottom's, and
+      side fins that are flat and toed in 3°, which at zero slide push down the face (a real flat-inside fin lifts
+      outward).
+    - Sent to the phase 13 builder: split the hull part by term, the fins by side, and diagnostic arms with the
+      existing `hull: 'rail'` and `buoyFrame: 'hull'` (prior attempts cited).
+    - Whether buoyancy should act normal to the bottom changes every ride, so it is his call.
+  - **The movement map:** version 3 (clips 34–40 into "How Real Surfers Move") is being drafted on
+    `claude/movement-map-v3` by a Sonnet agent. The coordinator checks each claim against its review before
+    republishing.
 - **Status, 2026-12-11, 02:48 UTC (surfer track): 3.9q phase 12 reviewed (the water turns the nose down, not the balance);
   phase 13 (side grip at a small slide) dispatched with the water-physics advisor; clip 40 still being read.**
   - **Phase 12** (`claude/held-line` bfa099ea; tests only). About the board's own up, the water turns a sliding board's
