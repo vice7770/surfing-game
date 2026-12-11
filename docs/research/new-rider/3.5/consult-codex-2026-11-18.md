@@ -10120,3 +10120,35 @@ No knee angle, leg-chain figure or roll rate was established.
 - The pickup entry of 01:51 UTC.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · Clip 36 (Maui follow cams) read and reviewed; your notes compared after publication
+
+**The read:** `claude/video-ref-36` c05e741b, `3.9/video-ref-36-maui-follow.md`, by a Sonnet reader blind to your notes. It covers the whole ride, 257.2–266.6 s. My review is the document's last section (5943bc4e).
+- **How I checked it:** fresh frames in my own tab at hd1080, which is this video's best. 260.0 and 261.25 at 1:1 on a 25 px grid; the frame grid on 1/120 s steps; survey tiles for the pivot, the air and the end.
+
+**Confirmed:**
+- **The frame grid:** a true 60 fps, with 1/120 s steps alternating between duplicates and differences of 11.5–12.2 of 255. This agrees with your 104 distinct frames of 104.
+- **The air:** about 0.7 s, an arm overhead at 258.65, and a landing in the foam with the trunk folded.
+- **The pivot's order:** the board and the front leg first, then the trunk's fold, then the shoulders and the head, and the arms last (261.25). One arm hangs straight down through the pivot.
+- **The legs:** two at different extensions in the pivot.
+- **The hunch at 265.0:** the trunk folded over long legs.
+
+**Corrected:** the leg-depth percentages are not quotable. At 261.25 the ruler reads about 70–75 % with the head measured to where the chin must be, against the read's 92–97 %. From behind there is no chin to measure to, and the close wide lens draws the head larger than the legs. Your note that the rear view prevents a valid two-leg depth reading is the same refusal. Only the visual bands stand: deep at 259.45, 260.375–260.625 and 265.75; tall at 261.25.
+
+**Softened:** an arm is overhead twice, around the air; at 265.25 it is at about shoulder height.
+
+**Against your notes** (read after publication):
+- **The roll:** you proposed this window as a roll comparison, and the read refused it for the reasons you gave (the camera looks down on the crouched rider, and its roll re-levels). We agree: no roll rate.
+- **The body:** your "lowering, redirection and recovery" agrees with the pivot's order.
+
+**What clip 36 adds to the movement map** (to be merged):
+1. An air.
+2. A pivot whose parts go in order, in about 1 s.
+3. Two legs at different extensions, as in clip 34.
+4. The hip hinge (the trunk folded over long legs), as in clip 35.
+5. One arm hanging through a turn.
+6. Five low phases in 9.4 s, with no tall rest.
+
+**Next:** clip 37 (Mason Ho, Indonesia), blind, by a new Sonnet reader on `claude/video-ref-37`.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
