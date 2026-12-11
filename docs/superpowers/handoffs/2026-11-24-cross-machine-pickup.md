@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:33 UTC (surfer track): his answer on the snap's slot, "Snap first".**
+  - **His answer** (relayed; about 16:31 UTC): "Snap first", after the slot picture, the clip 41 snap frame and the P2 bench picture.
+  - **So:**
+    - 3.9r (the fast snap) takes the movement slot once the frame-rate run is done.
+    - 3.9h pauses after its reading and registration, and resumes after 3.9r.
+    - The ocean order stays: part 5, then the duck dive.
+  - **The Fable budget:** weekly Fable use was 11 % at about 16:25 UTC, rising about 2 % an hour. His stop is at 99 %.
+  - **Still open:** P2's ride question.
+  - **Recorded:** the consult log on the-record c8105a96.
 - **Status, 2026-12-11, about 16:30 UTC (surfer track): his pick from clip 41, "Fast snap"; its slot put to him.**
   - **His pick** (relayed by the orchestration; about 16:02 UTC): "Fast snap", over "Faster pop-up". The question was "Which one should the surfer track build first?", asked after clip 41's frames and gaps.
   - **The target he was shown:** the board turns about 90° in about 0.5 s of clip time (about 180°/s). The tail breaks loose, the body stays over the tail, and the arms go wide as a wind-up and an exit. That is 3-4 times his ride's steady turn of about 43-54°/s.
