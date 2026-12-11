@@ -5,6 +5,45 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 10:56 UTC (coordinator): his "work on all at the same time". The paddling-and-ocean
+  round, W3 and G10 have started beside 3.9q.**
+  - **His words:**
+    - **About 10:20 UTC:** "i restarted the usage".
+      - The account moved to a new plan, and the weekly limit read 0 % (it resets 2026-12-15 14:00 UTC).
+      - Extra usage is off.
+      - His 99 % rule stands.
+    - **About 10:45 UTC:** asked which work should start beside the line tests, he picked "Paddling and ocean
+      (Recommended)".
+      - This is 3.9k part 4, from the ocean inventory (`claude/the-record` 7c43c4b3). It only measures.
+      - It went to the surfer track, which dispatches and records it.
+    - **About 10:50 UTC:** "i like those 2 oprions too, work on all at the same time if possible". That means the
+      steeper take-off test and the foam and see-through look.
+  - **W3, a steeper take-off on the corrected water** (wave track; `claude/steep-takeoff`, brief 4e5a8742; opus,
+    high).
+    - **The question:** can a steeper face where he catches let the bot catch on `&flowW=kinematic`?
+    - **The method:** probe-only, or an off-by-default dev switch on the branch.
+      - Phase 1 is read-only. It registers its arms after the water-physics advisor's answer.
+      - The advisor is reading now (read-only, opus, high): how steep real take-off faces are, and which of the
+        game's levers could make them steeper.
+      - The runs wait for the coordinator's go, with at most 2 game processes.
+    - **The line:** at least 12 stands of 42 at 15–19 km/h (3.9m's C1), with his 10-11 rule held.
+    - **Changing the wave** stays his call.
+  - **G10, the look** (`claude/look-g10`, brief 199c4f5c, on his ride build a8cabeee; opus, high).
+    - **A correction to what I offered him:** the fresh-foam fix already exists.
+      - It is `?foamAlbedo=on` (C2 step 5i) and `=bubbles` (5j). He has never ridden either, and 5j's next steps
+        wait on that ride.
+      - So G10 builds no foam switch. It:
+        - checks that both still draw as recorded;
+        - makes a comparison sheet and an address for his ride;
+        - measures the aged end's turn and the flat water's reflection (stills only);
+        - runs the open motion check of `?thinFoam=on`.
+    - **The see-through edges:** `?seeThrough=smooth`, a new value (off by default; `=on` unchanged). It tries an
+      edge-aware upsample first.
+    - **Frame rate:** checked on the Canyon at the end, in a quiet window.
+  - **The machine:**
+    - The surfer track keeps 3.9q and the ocean round at 5 game processes together.
+    - W3 uses at most 2.
+    - G10 uses at most 1 browser game process.
 - **Status, 2026-12-10, about 21:40 UTC (coordinator): his "Yes, look for studies" is done (published sensor studies of board roll and turn rates).**
   - **One open study carries the numbers:** Shormann and in het Panhuis, PLOS ONE 2020. They used a bow IMU and GPS on shortboards, with 4 surfers (levels 6–9, one a tour pro), 1,920 waves and 2,060 cutbacks. Two readers independently got the same table values.
     - **Bottom turn:** 69–92 deg of heading in about 0.8 s. The mean yaw is 97–109 deg/s, and the board rolls 34–46 deg at a mean of 46–61 deg/s.
