@@ -42,6 +42,29 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 04:08 UTC (surfer track): 3.9q phase 13 reviewed. Read by bank, the water carries the line,
+  but the boards ride flat on the face; phase 14 (the held bank) dispatched.**
+  - **The builder's result** (`claude/held-line` f697b256; tests only):
+    - The water grips about 10 N per degree of slide across the board, 60 % at the fins, 0.4-0.5 m behind the centre
+      of mass. It never reaches the slope's pull.
+    - The hull's share is radiation and added mass, not planing pressure.
+    - A test hand holding the heading to the path kept 15 of 15 placed boards up for 4 s (unheld: 10 of 15 fell
+      within 2 s).
+    - The arms `hull=rail`, `buoyFrame=hull` and `finToe=0` hold no line.
+  - **Verified:** the band table, the falls and the hull total, with my own scripts.
+  - **My read by bank** (consult log 4e4d3f56):
+    - In the face's own plane, the water's push up the face grows 1.5-2 % of the pull per degree of bank into the
+      face, in every ride.
+    - That is about a quarter of the pull with the board flat on the face, and 75-90 % with it banked about level.
+    - The boards ride within 10 deg of flat on the face 80 % of the time.
+    - The held boards leave the face by 3 s and are under 6 m/s by 6 s.
+  - **HtSM v85** (4b32ed65, the private page republished) corrects v84's "lost in the board's physics".
+  - **Phase 14** (04:06, same builder, opus, high):
+    - Holds the bank at 0-35 deg with the heading held, to test whether a held bank keeps the line and the speed,
+      and what moment that costs.
+    - The builder's own proposal (the hold on his rides) was not taken.
+    - Prior attempt: 3.5r `?faceTrim` (rode flush).
+  - **Waiting on Vicente:** whether to build anything for the line, P2, and the ankle cap. 3.9h waits for the line.
 - **Status, 2026-12-11, 03:12 UTC (surfer track): the movement map's version 3 is published, so Codex's seven clips
   are done; phase 13 is still running.**
   - **Where:** `claude/the-record` 7cf72f9c (`3.5/movement-map/page.html` and README); consult log 7b32b7e4.
