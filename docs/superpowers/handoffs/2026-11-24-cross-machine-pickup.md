@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 13:50 UTC (surfer track): 3.9k part 4 (the ocean states) reviewed. It measured only; which fixes follow is his call.**
+  - **The round:** `claude/ocean-states` d1a8471f, from e56363a7. It ran 11:05–13:36 UTC with no `src` change. Results: `docs/research/stability/ocean-states/README.md`.
+  - **Checked by me:**
+    - the controls, rerun on the raw files: C1, C2, C3, C3b and C5 pass; C4 fails as reported;
+    - every moved line reference, at e56363a7;
+    - D1, D4 and D5 against the raw rows.
+  - **C4:** October's Canyon duck-dive reference no longer reproduces. The unchanged report gives the same JSON at 68d9ab0c and e56363a7, so the change came before this base. It was not bisected. **My ruling:** D2's and D5's Canyon rows are released as today's game, not comparable with October's.
+  - **The rows in short:**
+    - **Lying and paddling** are unchanged: 6.3° nose-up with the tail 26 cm under; paddling, the nose 14–19 cm out.
+    - **After a fall,** swimming and reeling, the rider first lies on again 1.8–3.3 s after the fall. But he comes off again within 1 s of lying down in 3 of the 9 Canyon falls, and in both reeled standing falls on flat water. Those riders lie on again only at 5–7 s. The cause is not read.
+    - **The empty board** follows the swell closely, twice as closely on K.
+    - **The flat duck dive** is October's to the centimetre. It still rattles (17–26 flips a second), sinks for about a second after letting go, and meets the swimmer at 1.1–1.5 m/s.
+    - **The far-out Canyon dives** pitch 43–48° nose-up and never hand back. Those rows are thin.
+  - **Recorded:** the consult log and the inventory on the-record b7a67910: the moved line references, the corrections, and a §4 with the rows and the ruling.
+  - **Next, his pick of fixes (through the orchestration):**
+    1. coming off right after climbing back on;
+    2. the far-out Canyon duck dive, measured properly first;
+    3. the duck dive's rattle, sinking and bump;
+    4. the swimmer's water law.
+    - Recommended: 1, then 2.
+  - **Processes:** the ocean round's three are free. 3.9q phase 22 (P2) still runs, so G10's quiet window waits for it.
 - **Status, 2026-12-11, about 13:36 UTC (coordinator): W3 closed. The wave's steepness is not what limits the catch on `vb`.**
   - **The run:** `claude/steep-takeoff` ddb5d456. I checked it against `out/catch.txt` and `out/breaks-X75.txt`.
   - **Setup:** Canyon B at Big, `vb`, bot b1 prone, seeds 1–3.
