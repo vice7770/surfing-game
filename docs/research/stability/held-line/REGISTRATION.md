@@ -1850,7 +1850,7 @@ Either way the next step on the line is Vicente's call.
   hand-back says plainly that T.3 failed as registered and that the split rests on T.3b.
 - **If it fails,** the split is not read.
 
-### T.2c (02:07 UTC: after T's call on the world's up was read, before any run below): the split about the board's own up axis
+### T.2c (02:06 UTC: after T's call on the world's up was read, before any run below): the split about the board's own up axis
 
 **Why.** T.3b passed, and the split was read as registered (T.4's call on the world's up is reported as it came out).
 The read shows a pattern that the world's axis can make:

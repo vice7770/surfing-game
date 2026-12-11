@@ -1,0 +1,38 @@
+# 3.9q phase 12: the control (T.1 and T.2c; tools/p11control.py and the fins' tap compared line by line)
+
+3.6c's unit test, run here (vitest, yawLedgerClosed): Test Files 1 passed (1), Tests 2 passed (2).
+
+02:35:20
+## seeds 1-4 (the gate)
+the control passes on seeds 1-4 (T.2c): every hisway and hisway:band row and fin-tap row equal to p11x1's
+02:20:59
+seed 1: p11x1/A0 14149 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 2: p11x1/A0 19011 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 3: p11x1/A0 18963 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 4: p11x1/A0 11753 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+EQUAL
+seed 1 hisway: fin tap p11x1/A0 1709 rows, p12/A0 1709, differing 0
+seed 1 hisway:band: fin tap p11x1/A0 895 rows, p12/A0 895, differing 0
+seed 2 hisway: fin tap p11x1/A0 2550 rows, p12/A0 2550, differing 0
+seed 2 hisway:band: fin tap p11x1/A0 992 rows, p12/A0 992, differing 0
+seed 3 hisway: fin tap p11x1/A0 2549 rows, p12/A0 2549, differing 0
+seed 3 hisway:band: fin tap p11x1/A0 987 rows, p12/A0 987, differing 0
+seed 4 hisway: fin tap p11x1/A0 1706 rows, p12/A0 1706, differing 0
+seed 4 hisway:band: fin tap p11x1/A0 504 rows, p12/A0 504, differing 0
+FINTAP EQUAL
+## seed 5 against p11x1
+seed 5: p11x1/A0 9375 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+EQUAL
+seed 5 hisway: fin tap p11x1/A0 1113 rows, p12/A0 1113, differing 0
+seed 5 hisway:band: fin tap p11x1/A0 608 rows, p12/A0 608, differing 0
+FINTAP EQUAL
+## seeds 6-8, hisway:band against phase 9
+seed 6: p9/A0 5701 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 7: p9/A0 1125 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 8: p9/A0 7002 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+EQUAL
+## seeds 6-8, hisway against phase 8
+seed 6: p8/A0 13292 rows over kinds ['b', 'f', 'o', 'pl', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 7: p8/A0 4360 rows over kinds ['b', 'f', 'o', 'pl', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+seed 8: p8/A0 9780 rows over kinds ['b', 'f', 'o', 'pl', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p12/A0: ['p']
+EQUAL

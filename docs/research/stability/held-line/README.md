@@ -85,6 +85,16 @@
     slide away from the tail fins. So a board with that much grip would not be a real board. Whether a line across the
     face holds speed is still not answered by any ride. Next proposed: split that nose-down turn into what the balance
     does through the feet and what the water does, to know whether the line is lost in the balance or in the board.
+14. On the gently steered line across the face, the water turns the board's nose down, not you. As the board slides
+    sideways, the water grips it behind your feet: at the fins and the wet tail, 0.42 m behind the board's balance
+    point, where your feet stand 0.23 m behind it. So the board swings its nose into its slide, like a weathervane.
+    That happened on 36 of 37 placed boards. Your feet and the twist of your body push back against nearly all of that
+    turn (94 %), and never drive it. Your own rides slide like this on only 3 % of the time from a quarter to one and
+    a half seconds after you stand, and then the water turns them the same way, at a third of the rate. An earlier test (3.5s) had read the opposite about
+    the world's vertical; on a rolled board that axis mixes the board's nose-up and nose-down moments into its turn.
+    Whether a line across the face holds speed is still not answered by a ride. Next proposed: measure how much side
+    grip the board gets at a small slide on that line, and where it acts, against measured planing plates, to tell
+    whether a real board would need to slide this far.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -110,6 +120,10 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   - the take-off counts and the paired lines table (`tools/p11lines.py`);
   - in the fins' accounting, reading `band` and `hold` apart, the replica by yaw rate and the slope on the fins' own
     attack (`tools/p11fins.py`).
+- phase 12: T (01:55, before any ledger value was read; 60b009be), T.3b (01:57, after T.3's closure failed and
+  before any split value was read; 0716bead) and T.2c (02:06, the split about the board's own up, before its runs;
+  7a293569). Where the side loads act and the weathervane's slope (`tools/p12where.py`) were added after the split was
+  read, and are not registered.
 
 Every number below gives its input, sample, time and frame.
 
@@ -3310,8 +3324,297 @@ More grip turns the first up turn further, not less. The samples are small becau
 
 Either way, the next step on the line is his to choose. 3.9h waits for the line, as he ruled at about 00:38 UTC.
 
+## Phase 12: what turns the board's nose down on the gentle line (amendment T)
+
+The coordinator's order (phase 11 accepted at 6fad1d72) asked: on the gentle line (`hisway:band`, fins ×1), what
+turns the board's nose down the face as it slides?
+- **The rider's part:** the stance and feet torques from the balance.
+- **The water's part:** the hull and rails, the fins, and the slope's pull.
+
+His way (`hisway`) is the comparison. `hisway:hold` is left out, because its hand resets the yaw rate.
+
+Tests only. There is no `src` change, so the stability report is not re-run. P2 was not built, nothing ships, and 3.9h
+stays out.
+
+**The order of work.** Each registration was pushed before the rows it governs:
+- **T (01:55 UTC, 60b009be),** before any ledger value was read. The closed yaw ledger has been in every `w` row since
+  3.6c (`PROBE` on by default), so the split was read from the rows already on disk:
+  - `hisway:band` from phase 9's `p9/A0`;
+  - `hisway` from phase 8's `p8/A0`;
+  - Big seeds 1–8, A0, 8 s, his address, the Canyon with `vb`.
+- **T.3b (01:57 UTC, 0716bead).** T.3's closure failed as registered, and T.3b replaced it before any split value was
+  read.
+- **T.2c (02:06 UTC, 7a293569).** After T's call was read, T.2c registered the same split about **the board's own
+  up**, which needed new runs.
+  - **The new runs:** `PITCH=on` writes the pitch ledger's `p` row; the ledger itself was always on.
+  - **The setup is phase 11's:** the bundle `fins-probe.mjs`, `PEEL=on`, `FINTAP=on` and fins ×1, with the two scripts.
+  - **When:** seeds 1–4 ran from 02:07 to 02:21 UTC, then the gate opened, then seeds 5–8 ran from 02:21 to 02:35 UTC.
+
+### The control [M] (`out/p12-control.txt`)
+
+- **The ledger moves no force.** This is 3.6c's unit test (`yawLedgerClosed.test.ts`), run here: 2 of 2 pass.
+  - A bare board's closed residual is under 1e-9.
+  - The board's state after 30 steps is the same bit for bit with the ledger off, shipped or closed.
+- **T's rows are the same rows.** Phase 11's control showed that `p9`'s and `p8`'s rows equal `p11x1`'s on seeds 1–5,
+  every kind, the `w` rows included.
+- **T.2c's runs (gating) match byte for byte** on every kind of row the reference wrote for the two scripts. The runs
+  add only the `p` rows.
+  - Seeds 1–5 equal `p11x1`'s: 14 149, 19 011, 18 963, 11 753 and 9 375 rows. The fins' tap is equal too
+    (`tools/p12fincmp.py`).
+  - Seeds 6–8 equal `p9`'s for `band`: 5 701, 1 125 and 7 002 rows.
+  - Seeds 6–8 equal `p8`'s for `hisway`: 13 292, 4 360 and 9 780 rows.
+  - The gate opened on seeds 1–4 at 02:21:01 UTC.
+
+### The closure [M]
+
+**The parts sum to the board's own total** within the rounding on every row: at most 0.003 N·m for yaw and roll, and
+0.026 for pitch. This holds by construction, because the rider's entry is the residual.
+
+**Against the motion,** the board's own `I·Δω` from its angular velocity:
+
+| check | registered | `band` | `hisway` | verdict |
+|---|---|---|---|---|
+| T.3: `yTot` on the world yaw rate's change, a fitted inertia | R² ≥ 0.90 on each arm, the inertias within 15 % | R² 0.875, 0.423 kg·m² | R² 0.866, 0.384 kg·m² | **fails as registered** |
+| T.3b: `yTot` on (R I_b Rᵀ Δω)_y / dt, the board's own tensor, `p11x1` seeds 1–5 | slope 0.95–1.05, R² ≥ 0.95 | slope 0.999, R² 0.9999 (1 758 rows) | 0.999, 1.0000 (1 935) | passes |
+| T.2c: each ledger on its own axis, and T_up on the board's up, `p12` seeds 1–8 | the same, on each axis | yaw 0.999, roll 0.998, pitch 0.999, up 1.002; R² 0.992–1.000 (2 571) | 1.000, 0.999, 1.000, 1.009; R² 0.995–1.000 (2 969) | passes |
+
+- **T.3 left out the tensor's cross terms.** The ledger's `total` is the y row of the board's world inertia tensor times
+  Δω, but T.3 regressed it on Δω_y alone. On a board rolled across the face, that misses the cross terms.
+- **Every split value below rests on T.3b and T.2c.**
+- **The angle between the body's up and the board's up** (proxy |acos(`uy`) − acos(`bu_y`)|) has a p90 of 8.6° on
+  `band` and 10.0° on his way, under T.2c's line of 20°, so R's sub-split is read.
+
+### T's registered read: about the world's up (`tools/p12yaw.py`, `out/p12-yaw.md`) [M]
+
+These are the sliding steps of `band`'s 37 placed rides (|slip| ≥ 4°, tS 0.25–1.5 s; 1 236 of 2 571 window steps).
+
+**The board's turn:**
+- The board slides a p50 of 7.3°.
+- It turns its nose toward the slide on 99 % of these steps, at a p50 of 63°/s.
+
+**The impulses toward the slide, pooled:**
+- The water nets −8.6 N·m·s:
+  - the fins +483 and the hull −523;
+  - the rails +21 and the rest +11.
+- The rider nets +54.6 N·m·s:
+  - the feet +229;
+  - the twist −98 and the lower body's inertia −76.
+
+**The call (T.4) is mixed:**
+- 23 rides are rider-driven, 13 water-driven and 1 mixed. 23 of 37 is under two thirds.
+- The fallers within 2 s split 12 rider, 12 water and 1 mixed. The survivors were 11 rider and 1 water.
+
+His way: 4 rides with 6 or more sliding steps, 2 rider and 2 water.
+
+**This read is the world's axis, and the world's axis mixes the board's pitch into its yaw.** On a board rolled across
+the face, the world's up carries a share of the board's pitch moments, the share being the roll's sine.
+- The rider's weight on the deck and the hull's lift make a pitch couple of about 150 N·m each way. On these steps the
+  `p` rows give the rider's share a p50 of +154 N·m, and the hull's with buoyancy −152 N·m.
+- The board's lateral axis rises a p50 of 0.22, about 12.5° of roll.
+- Projected, that couple reads as large yaw of opposite signs in the hull and the feet: the −523 and the +229 above.
+- Neither of those loads pushes along the deck, so neither turns the nose in the deck's plane.
+
+That is why T.2c reads the same steps about the board's own up.
+
+### About the board's own up (T.2c; `tools/p12up.py`, `out/p12-up.md`) [M]
+
+`band`'s 37 placed rides, the same 1 236 sliding steps:
+
+**The board's turn.** About its own up it turns toward the slide on 98 % of the steps, at a p50 of 65.8°/s (p25 39.5,
+p75 106.6). That is 4 % from the world-up rate.
+
+| part | p50 per step, N·m (p25 / p75) | pooled impulse, N·m·s | toward the slide, % of steps |
+|---|---|---|---|
+| T, the board itself (I·dω/dt) | +1.5 (−1.7 / +6.6) | +50 | 62 |
+| **W, the water** | **+34.3 (+17.8 / +53.1)** | **+773** | **92** |
+| the fins | +24.1 | +503 | 89 |
+| the hull (pressure, added mass, radiation) | +5.9 | +177 | 80 |
+| the rest (buoyancy, friction, bed, froth, suction) | +2.9 | +72 | 82 |
+| the rails | +1.0 | +20 | 76 |
+| **R, the rider** | **−30.9 (−49.9 / −16.2)** | **−724** | **7** |
+| R_f, the feet's push (residual) | −20.4 | −542 | 10 |
+| R_tw, the twist joint (the balance's yaw command and the trunk's spring) | −5.2 | −103 | 43 |
+| R_L, the lower body held to the board's turn | −2.4 | −79 | 42 |
+| G, gyroscopic | 0.0 | +0.5 | 50 |
+
+**The call (T.4's rules): water-driven.**
+- **The rides:** 36 of 37 are water-driven. The one rider-driven ride fell within 2 s.
+- **The fallers (25)** are 24 water-driven. Their p50 impulses are W +24.6 and R −23.0 N·m·s.
+- **The survivors (12)** are all water-driven, with W +11.4 and R −11.1. The boards that fell took twice the water's turn.
+- **The split of the water's push:**
+  - the fins, 65 %;
+  - the hull, 23 %;
+  - the rest, 9 %;
+  - the rails, 3 %.
+- **The split of the rider's hold-back:**
+  - the feet's side push, 75 %;
+  - the twist, 14 %;
+  - the lower body's inertia, 11 %.
+- **What is left turns the board.** The board's own share is +50 N·m·s, under 7 % of either part.
+
+**His way:**
+- Only 89 of its 2 969 window steps slide 4° or more (3.0 %).
+- 4 rides have 6 or more sliding steps, and all 4 are water-driven. Over its 89 sliding steps, W is +16.9 and R
+  −17.0 N·m·s.
+- On those steps his board also turns its nose into the slide: a p50 of 21.3°/s, on 76 % of them, a third of `band`'s
+  rate.
+
+**The same steps about the world's up and the board's up.** About the board's up:
+- the hull's impulse is 0.34 of its world-up size, and its sign turns, from −523 to +177;
+- the feet's grows from +229 to −542 and turns sign.
+
+The world's read was the pitch couple's projection.
+
+### Where the side loads act (post hoc, not registered; `tools/p12where.py`, `out/p12-where.md`) [M; the reading is I]
+
+**Method.** For each load:
+- its side force, the `b` row's mean force per part on the board's left;
+- its moment about the board's up;
+- the effective lever, their pooled ratio, in m from the board's centre of mass, + forward. The centre of mass is
+  0.833 m from the tail.
+
+The feet's side force is the board's own side momentum less the water and the board's weight (2.54 kg).
+
+`band`'s sliding steps, with the side force signed + toward the slide:
+
+| load | side force, mean N | lever, pooled (per-step p50) | where that is |
+|---|---|---|---|
+| the fins | −43.1 | −0.57 m (−0.58) | the fins' place: −0.553 m (side fins) and −0.743 m (centre fin), from `p12-inertia.ts` |
+| the hull | −27.1 | −0.32 m (−0.30) | the middle of the wetted span, 0–1.04 m from the tail |
+| the rails | −10.7 | −0.09 m | |
+| the rest | −7.6 | −0.46 m | |
+| **the water, all** | **−88.5** | **−0.42 m (−0.45)** | |
+| **the feet** | **+113.2** | **−0.23 m (−0.22)** | the feet's normal-load centre, 0.60 m from the tail (`p` row `Nz`), is −0.23 m |
+
+**The two checks hold:**
+- the fins' lever comes out at the fins' place;
+- the feet's lever comes out at the feet's load centre.
+
+So the forces and the reconstruction agree, and R_f is the feet's side push at the feet.
+
+**The reading [I]:**
+- **The cause is a weathervane.** As the slope pushes the board and rider down the face, the water holds the board back
+  0.42 m behind its centre. The feet carry the rider's 73 kg sideways with the board 0.23 m behind it. The two side
+  loads sit 0.19 m apart, and that couple swings the nose into the slide.
+- **Its slope.** The water's moment about the board's up rises 228 N·m per radian of slip (R² 0.56, every window step,
+  at a p50 of 7.4 m/s through the water). That is 178 N·m/rad scaled by speed squared to 6.5 m/s, about a third of the
+  lab's flat-water N_β quoted in 3.5s (+510 N·m/rad at 6.5 m/s).
+- **His way:** the water acts at −0.24 m and the feet at −0.16 m. The slope is 57 N·m/rad (R² 0.15, few slides).
+
+### The water-only check (T.6): not run
+
+T.6 allowed a probe-only copy carrying the rider's mass as a deck-level payload. It was not run, for three reasons:
+- **The question is already answered with a closure against the motion,** and with two independent places: the fins'
+  lever and the feet's lever.
+- **The copy would not meet the same water.** A board with a rigid payload and no balance does not hold its roll, so it
+  lies flat or capsizes, and its wetted tail and fins would not meet this water.
+- **The probe would need risky surgery.** Stepping a second board on the shared sea needs its reaction on the water
+  suppressed and the shared bank ledger guarded. That is probe surgery whose risk to the control the question no longer
+  needs.
+
+No `src` change would have been needed.
+
+### The predictions, scored
+
+**T.5 (on the world's up):**
+
+| prediction | result |
+|---|---|
+| the closure against the motion passes (0.8) | missed as registered (T.3); T.3b passes |
+| `band` rider-driven (0.55) | missed: mixed (23 of 37 rider) |
+| the fins toward the slide (0.75) | hit: 89 % of steps |
+| the hull away from the slide (0.6) | hit on the world's up (12 % toward), the projection |
+| the rails under a third of \|W\| (0.5) | missed: 20.7 against 8.6 |
+| R_L against the yaw acceleration on ≥ 80 % (0.8) | hit: 86 % |
+| R_tw under a quarter of \|R\| (0.6) | missed: 98 against 54.6 |
+| R_f the largest part of R (0.6) | hit (+229) |
+| the fallers' R toward the slide larger (0.5) | missed: 0.21 against 3.56 |
+| his way under 15 % sliding (0.7) | hit: 3.0 % |
+| his way the same call (0.5) | hit: mixed (4 rides) |
+
+**T.2c (on the board's up):**
+
+| prediction | result |
+|---|---|
+| the control passes (0.95) | hit |
+| the closure passes (0.85) | hit |
+| \|hull_up\| and \|R_f,up\| under half their world-up sizes (0.65) | missed: the hull 0.34, the feet 2.37 |
+| the fins toward the slide on ≥ 80 % (0.75) | hit: 89 % |
+| `band` water-driven (0.45) | hit: 36 of 37 |
+| the board-up yaw rate within 20 % of the world-up rate (0.6) | hit: 65.8 against 63.4°/s |
+| his way under 15 % sliding (0.7), and the same call (0.4) | hit and hit (4 of 4 water-driven) |
+
+### A correction to 3.5s (inferred, not re-measured on its cells)
+
+3.5s §1.1 (`docs/research/new-rider/3.5/hold-line.md`) read the same yaw ledger **about the world's up**. It found that
+"the water's yaw on a face is toward the face", growing with the face's tilt (−291 N·m/rad). It left the ledger's
+surface-normal term unresolved. Its §2 then built its hold on the finding that the game does not have the model's N_β
+weathervane.
+- **What phase 12 suggests:** a moment growing with the tilt is the signature of the pitch couple's projection found
+  here. About the board's own up, on this line, the water turns the nose **into** the slide, which is down the face. The
+  game has a weathervane: about a third of the lab's N_β, acting at the fins and the wetted tail.
+- **The limit:** 3.5s's cells (the test wave, `?faceTrim=on`, the old rider) were not re-measured.
+- **The proposal:** the coordinator records this against 3.5s in the consult log.
+
+### The line question, plainly
+
+**Phase 12 does not answer whether a line across the face holds speed.** No board has yet stayed on that line for
+2–4 s.
+
+**It answers where the line is lost: in the board's physics, not the balance.**
+- **What turns the nose:** as the board slides, the water's side grip acts behind the rider's feet, at the fins and
+  the wetted tail. So the nose swings into the slide, down the face.
+- **What the balance does:** the rider's coupling (the feet, the twist and the lower body) holds back 94 % of that
+  turn, and never drives it.
+- **Holding the heading alone does not keep the board up.** When the test held the heading (`hisway:hold`, phase 11's
+  paired waves), 20 of 22 boards still fell within 2 s at today's grip.
+- **So the slide itself is the root [I].** The board needs 5–10° of slide before the water holds it across the face
+  (phase 10), and that slide is what the water turns into a nose-down swing.
+
+### Proposed next step (one)
+
+**The side grip at small slide, against measured planing plates.** Tests and a read only; nothing built.
+
+**Measure** the game's side force and the place it acts, by part, against the slip, at the line's own roll, trim and
+speed. The parts are the hull, the rails, the fins and the suction.
+- Use `band`'s rows (they are on disk).
+- Probe-only, use a placed board held at fixed slips of 0–10°.
+
+**Have the water-physics advisor set this against** NACA TN 4187 (Savitsky, Prowse & Lueders 1958). The 3.6k advisor
+note already opened it.
+- **Its plates** span roll ±15° and yaw 0–20°, which is the line's range. Their speed coefficient, C_V 7–18, is above
+  the line's 3.5.
+- **It measures** a rail-edge force, centred about 65 % of the wetted edge forward of the trailing edge. It also
+  reports large side force from suction on the rolled-down edge at small yaw.
+- **Which of the two applies on the line** depends on which rail leads into the slide. The read would settle that.
+- **On these rides** the game's suction entry reads 0 on all 1 236 sliding steps. On this board, a grip centred 65 %
+  along the wetted span (0.68 m from the tail) would sit ahead of the feet [I].
+
+**The question to answer:** would a real board hold the slope's 71–102 N across the face at a few degrees of slide,
+with its grip's centre near the feet? If so, the line is lost in the game's side grip at small slide.
+
+**Prior attempts:**
+- 3.6k's advisor found that a rail force law for a 40–50° carve cannot be designed from sources, and that a rail force
+  is not the lever there. The trim line is the other end of TN 4187's range, with small roll and small yaw.
+- Phases 6 and 10 measured the face's grip against the balance's picture, not against a real board's.
+
+What to build, if anything, is Vicente's call, and so are P2 and the firmer ankle cap, which still stand as candidates.
+3.9h waits for the line, as he ruled at about 00:38 UTC.
+
 ## Not final
 
+- **Phase 12's T.3 failed as registered.** The world-up read rests on T.3b, registered after T.3 failed and before any
+  split value was read. The board-up read rests on T.2c, registered after T's call was read and before its runs.
+- **The board-up split is reconstructed from three ledgers.** Each source is booked on its own instantaneous axis at
+  each substep, and the reconstruction uses the frame at the step's end. The axis moves about 1° per step at these turn
+  rates. The closure on the board's up passes: slope 1.002, R² 0.9997 on `band`.
+- **R's parts are approximate on the board's up.** The coupling's torques are about the body's up (the proxy angle's
+  p90 is 8.6°), and R_f is a residual. Its lever matching the feet's load centre supports reading it as the feet's side
+  push. The feet's side force itself is inferred from the board's side momentum (2.54 kg).
+- **The levers and the weathervane's slope are post hoc.** The slope's R² is 0.56 on `band` and 0.15 on his way.
+- **The water-only check (T.6) was not run.**
+- **The correction to 3.5s §1.1 is inferred.** Its cells were not re-measured.
+- **Placed rides are a test device (Q.6).** His way slides on 3 % of its window, so its split rests on 4 rides.
 - **D7 does not separate the start lean from the estimator's start.** The balance's estimator starts at 0 at placement
   while the true bank is about −17°; plumb removes both at once, half halves both. The naming stands as registered; which
   of the two drives the counter-steer is not read.
@@ -3491,7 +3794,7 @@ Either way, the next step on the line is his to choose. 3.9h waits for the line,
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30–32 come from phase 9, with line numbers from version 80 (18575ed7); they were applied in version 81 (30f1cc7b). Items 33–34 come from phase 10, with line numbers from version 81 (30f1cc7b); they were applied in version 82 (eec51f01). Items 35 onward come from phase 11 and are not yet applied; their line numbers are version 82's (`origin/claude/ride-everything` eec51f01, the page unchanged at 23343164).
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30–32 come from phase 9, with line numbers from version 80 (18575ed7); they were applied in version 81 (30f1cc7b). Items 33–34 come from phase 10, with line numbers from version 81 (30f1cc7b); they were applied in version 82 (eec51f01). Items 35–36 come from phase 11, with line numbers from version 82 (eec51f01); they were applied in version 83 (a93ecf8c). Items 37 onward come from phase 12 and are not yet applied; their line numbers are version 83's (`origin/claude/ride-everything` a93ecf8c).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -3708,5 +4011,30 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     - Whether a line across the face holds speed is still not answered by a ride.
     - Next (proposed): split the board's nose-down turn on the gentle line into the rider's part and the water's (the
       board's yaw ledger, tests only), to tell whether the line is lost in the balance or in the board.
+
+    The line's last sentence (the balance built on the face's own numbers, the firmer cap on the ankle) stays.
+37. **Line 1228 (the tenth phase)**, after "(on the gentle line the board's middle slips about 7° while the tail fins meet
+    about half a degree).": add "The twelfth phase found what turns the nose down: the water, not the balance. As the
+    board slides, the water grips it behind your feet (at the fins and the wet tail, 0.42 m behind the board's balance
+    point, your feet 0.23 m), so the board swings its nose into the slide like a weathervane; your feet and twist hold
+    back most of that turn and never drive it."
+38. **Line 1230, "Next, its twelfth phase, …"**: done (`claude/held-line`, phase 12; tests only). In its place:
+    - Its twelfth phase split the board's turn on the gently steered line into the water's part and yours, about the
+      board's own up (the board's yaw, roll and pitch ledgers, which change no force; they add up to the board's own
+      motion within 1 %).
+    - On 36 of 37 placed boards the water turned the nose into the slide, down the face, and your coupling held back
+      94 % of it: the fins gave 65 % of the water's push and the wet hull 23 %; your feet's sideways push 75 % of the
+      hold-back and the twist 14 %. What is left turns the board at a typical 66°/s while it slides.
+    - The fins and the wet tail grip 0.42 m behind the board's balance point, and your feet carry your weight sideways
+      0.23 m behind it, so a sliding board swings its nose into the slide. The game's board does have a weathervane,
+      about a third of the lab's flat-water value.
+    - Your own rides slide 4° or more on only 3 % of the time from a quarter to one and a half seconds after you stand;
+      when they do, the water turns them the same way, at a third of the rate.
+    - An earlier reading (3.5s) that the water turns a board on the face toward the face was taken about the world's
+      vertical, which on a rolled board mixes in its nose-up and nose-down moments; about the board's own up it is the
+      other way.
+    - Whether a line across the face holds speed is still not answered by a ride.
+    - Next (proposed): measure the board's side grip at a small slide on that line and where it acts, against measured
+      planing plates, to tell whether a real board would need to slide this far (tests and a read only).
 
     The line's last sentence (the balance built on the face's own numbers, the firmer cap on the ankle) stays.
