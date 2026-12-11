@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 12:21 UTC (coordinator): his rule 19, the hardest surfer work on Fable too.**
+  - **His words, shortly before 12:20 UTC:** "also add other role, make surfing too be Fable. how the surfer moves is
+    struggling to break the stability and sharp turns. Would Fable help with this, or should we keep as it is? Also its
+    move about analytics then raw process right?"
+  - **Recorded** as rule 19 in the surfer and wave handoff (1aa1edee) and sent to the surfer track.
+    - The hardest surfer work goes on Fable: the designs, root-cause builds and advisor consults on the balance, the
+      stability and the turns. A hard root-cause round runs at xhigh.
+    - Clip reads stay on Sonnet. Bench runs, the stability reports, documents and merges keep CLAUDE.md's guide.
+    - 3.9q phase 22 (P2) and the ocean round finish on their model, as W3 does.
+    - The coordinators' sessions stay as they are. Moving the surfer track's session to Fable is his call, once
+      Fable's weekly use is known.
 - **Status, 2026-12-11, about 11:57 UTC (coordinator): his "foam needs more work"; a foam consult on Fable has started.**
   - **His words, about 11:55 UTC:** "foam needs more work kinda looks bad and to out of place, I wonder if there is any
     graphics work that can be done after. A engine calculation for foam size and thickness with proper good looking
