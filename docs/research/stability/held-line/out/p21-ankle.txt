@@ -1,0 +1,5 @@
+- `p21/C` `hisway:lean10`: |aT| largest 1029 N m; over tS 1-4 s largest 593, past 96 on 40 of 3496 steps; after tS 4 s past 96 on 184 steps
+- `p21/T10` `hisway:lean10`: |aT| largest 1458 N m; over tS 1-4 s largest 544, past 96 on 21 of 3441 steps; after tS 4 s past 96 on 109 steps
+- `p21/T6` `hisway:lean10`: |aT| largest 819 N m; over tS 1-4 s largest 543, past 96 on 23 of 3447 steps; after tS 4 s past 96 on 118 steps
+- `p20/R` `hisway:slip0`: |aT| largest 917 N m; over tS 1-4 s largest 378, past 96 on 17 of 3831 steps; after tS 4 s past 96 on 207 steps
+- `p21/T10` `hisway:slip0`: |aT| largest 677 N m; over tS 1-4 s largest 377, past 96 on 14 of 3787 steps; after tS 4 s past 96 on 95 steps

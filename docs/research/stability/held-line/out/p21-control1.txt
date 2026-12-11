@@ -1,0 +1,8 @@
+seed 1 .jsonl: 24722 rows in p20/R, 24722 of those kinds in p21/C; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 1 .fin.jsonl: 2046 rows in p20/R, 2046 of those kinds in p21/C; differing 0; first at None; kinds ['fn']
+seed 2 .jsonl: 28746 rows in p20/R, 28746 of those kinds in p21/C; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 2 .fin.jsonl: 2379 rows in p20/R, 2379 of those kinds in p21/C; differing 0; first at None; kinds ['fn']
+seed 3 .jsonl: 29653 rows in p20/R, 29653 of those kinds in p21/C; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 3 .fin.jsonl: 2467 rows in p20/R, 2467 of those kinds in p21/C; differing 0; first at None; kinds ['fn']
+seed 4 .jsonl: 22302 rows in p20/R, 22302 of those kinds in p21/C; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 4 .fin.jsonl: 1846 rows in p20/R, 1846 of those kinds in p21/C; differing 0; first at None; kinds ['fn']

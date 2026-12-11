@@ -1,7 +1,9 @@
 """3.9q phase 19, amendment AB.1: the lean asked against the body, the force lines, the centre of mass, the roll moment
 and the ankle, on rows already written. Read only.
 
-usage: python3 -I p19line.py <runs dir> <run:script,run:script,...> <seeds, comma-separated>
+usage: python3 -I p19line.py <runs dir> <run:script,run:script,...> <seeds, comma-separated> [late]
+
+3.9q phase 21: with `late`, a 3-4 s window is added (standing steps to the fall or 4 s); every other read is as before.
 
 U.7's rides (placed, standing, a `b` row at tS 0 with |left_y| >= sin 3 deg); standing steps to the fall or 3 s.
 Windows by tS: 0-0.5, 0.5-1, 1-2, 2-3 s; each cell p50 (p10 / p90).
@@ -30,6 +32,10 @@ G = 9.81
 DEG = 180 / math.pi
 SOLE = 96.0
 WINS = (('0-0.5 s', 0, 29), ('0.5-1 s', 30, 59), ('1-2 s', 60, 119), ('2-3 s', 120, 180), ('0.5-3 s pooled', 30, 180))
+LATE = len(sys.argv) > 4 and sys.argv[4] == 'late'
+if LATE:
+    WINS = WINS[:4] + (('3-4 s', 181, 240),) + WINS[4:]
+KEND = 240 if LATE else 180
 
 
 def dot(a, b):
@@ -176,7 +182,7 @@ for pair in pairs:
             if ssb is not None and ssb != ss:
                 print(f'side mismatch {sc} seed {seed} wave {wave}: {ss} against ss {ssb}')
             tf = sm.get('fellAfterStand')
-            kend = 180 if tf is None else min(180, round(tf * 60) - 1)
+            kend = KEND if tf is None else min(KEND, round(tf * 60) - 1)
             Ob, W, LC, SH, BK = rd.get('o', {}), rd.get('w', {}), rd.get('lc', {}), rd.get('sh', {}), rd.get('bk', {})
             for k in range(1, kend + 1):
                 b, pv = B.get(k), B.get(k - 1)
@@ -191,14 +197,14 @@ for pair in pairs:
                 bf, bu = b['bf'], b['bu']
                 fh = unit([bf[0], 0, bf[2]])
                 eA = [ss * fh[2], 0, -ss * fh[0]]
-                if k >= 30:
+                if 30 <= k <= 180:
                     psi.append(math.degrees(math.acos(max(-1, min(1, -dot(unit([bf[i] - dot(bf, n) * n[i] for i in range(3)]), s))))))
                 ob = Ob.get(k)
                 if ob is not None and ob.get('ask') is not None:
                     o['ask'].append(ss * ob['ask'])
                     if ob.get('rBank') is not None:
                         o['tgt'].append(ss * ob['rBank'])
-                        if k >= 30:
+                        if 30 <= k <= 180:
                             match[0] += 1
                             match[1] += abs(ob['rBank'] - ob['ask']) <= 0.1
                     if ob.get('rRoll') is not None:

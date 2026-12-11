@@ -1,0 +1,3 @@
+- `p21/C` `hisway:lean10`: the ask at tS 0.5 s within 1 deg of 10 on 22 of 23 standing rides; misses [('2', 9, 3.93)]
+- `p21/T10` `hisway:lean10`: the ask at tS 0.5 s within 1 deg of 10 on 22 of 23 standing rides; misses [('2', 9, 3.93)]
+- `p21/T6` `hisway:lean10`: the ask at tS 0.5 s within 1 deg of 10 on 22 of 23 standing rides; misses [('2', 9, 3.93)]
