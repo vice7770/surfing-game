@@ -1,7 +1,7 @@
 import { Color, Group, Mesh, Quaternion, Vector3, type Material } from 'three';
 import { outfitFor, SUIT_COLORS, type SurferSettings } from '../game/SurferChoice';
-import { buildBoardShape } from '../physics/boardShape';
 import { createBoardMesh } from './BoardMesh';
+import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 import { BOARD_DESIGNS } from './board/boardDesigns';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
 import { BeachWalkRig, type BeachCarryPose, type BeachFootContact, type BeachFootPlacement } from './BeachWalkRig';
@@ -13,7 +13,6 @@ export interface BeachWalkerTerrain {
   canWalk(x: number, z: number, from?: { x: number; z: number }): boolean;
 }
 
-const BOARD_SHAPE = buildBoardShape();
 const WALK_SPEED = 1.24;
 const MAX_TURN_RATE = 9;
 const GRIP_STATION = 0.64;
@@ -40,7 +39,7 @@ export class BeachWalker {
   readonly position = this.group.position;
   heading = Math.PI;
 
-  private board = createBoardMesh(BOARD_SHAPE);
+  private board = createBoardMesh(BEACH_BOARD_SHAPE);
   private boardDesignId = BOARD_DESIGNS[0].id;
   private surfer?: SkinnedSurfer;
   private bodyId?: SurferSettings['body'];
@@ -269,7 +268,7 @@ export class BeachWalker {
       object.geometry.dispose();
       for (const material of ([] as Material[]).concat(object.material)) material.dispose();
     });
-    this.board = createBoardMesh(BOARD_SHAPE, design);
+    this.board = createBoardMesh(BEACH_BOARD_SHAPE, design);
     this.boardDesignId = design.id;
     this.group.add(this.board);
   }
@@ -281,8 +280,8 @@ export class BeachWalker {
     this.board.position.set(rig.carrySide, rig.carryHeight, -0.20);
     // Fins out, nose slightly raised, with the upper rail braced toward the ribs.
     this.board.rotation.set(-0.28, 0, -Math.PI / 2 - 0.16);
-    const { width, rocker } = BOARD_SHAPE.curves;
-    const { centerOfMass, length } = BOARD_SHAPE;
+    const { width, rocker } = BEACH_BOARD_SHAPE.curves;
+    const { centerOfMass, length } = BEACH_BOARD_SHAPE;
     this.grip.set(width(GRIP_STATION) / 2 + 0.009 - centerOfMass.x,
       rocker(GRIP_STATION) - 0.038 - centerOfMass.y,
       (GRIP_STATION - 0.5) * length - centerOfMass.z);
