@@ -1,0 +1,7 @@
+# 3.9q phase 13, amendment U.6 (3): three diagnostic arms on the held slides (slip0, slip4, slip8), Big seeds 1-4, 8 s,
+# all three in one process per seed: R the rail band with its suction (&hull=rail), B buoyancy along the hull (&buoyFrame=hull),
+# T the side fins toed 0 (the probe's own &finToe=0). A0's setup otherwise; compared with p13/A0's same scripts.
+p13b|R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|1|big|hisway:slip0,hisway:slip4,hisway:slip8||<scratch>/bin/arm-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13b|R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|2|big|hisway:slip0,hisway:slip4,hisway:slip8||<scratch>/bin/arm-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13b|R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|3|big|hisway:slip0,hisway:slip4,hisway:slip8||<scratch>/bin/arm-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13b|R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|4|big|hisway:slip0,hisway:slip4,hisway:slip8||<scratch>/bin/arm-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1

@@ -9,6 +9,8 @@
 //     its command and w_path (rad/s), its moment `tau` (N m, the impulse over the step), the saturation, the flag.
 //   - Every standing rider (not the twin): an `lc` row, the rider's mean contact force over the step (`contact.force`,
 //     the rider's `stepImpulse` / dt, world N), read only. Every other row is unchanged.
+//   - (amendment U.6) A variant's `&finToe=D` (degrees, the probe's own): on that variant's boards alone, each side fin's
+//     spec is replaced by a copy with toe D (the shared spec objects are never written). Absent, nothing changes.
 // 3.9q phase 11 (REGISTRATION.md amendment S): the fins' tap, read only. With `FINTAP=on`, every standing step of every
 // rider (not the twin) writes an `fn` row to its own file beside the variant's (`<out>.fin.jsonl`), so the variant's own
 // rows are unchanged. It repeats `BoardBody`'s fin loop on the state after the step (the fin's root and tip, the water
@@ -1102,7 +1104,7 @@ function organicMode(): void {
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
   const OUT_DIR_BODY = `${OUT_DIR}/body`, GROUP_BODY = GROUP, SEED_BODY = SEED;
-  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number; railRows?: RailArm }
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number; railRows?: RailArm; finToe?: number }
   const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
     // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
     // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
@@ -1124,6 +1126,10 @@ function organicMode(): void {
     const rowsRaw = new URLSearchParams(vSearch).get('railRows');
     if (rowsRaw !== null && !(RAIL_ARMS as readonly string[]).includes(rowsRaw)) throw new Error(`variant ${entry}: railRows must be one of ${RAIL_ARMS.join(', ')}`);
     const railRows = rowsRaw === null ? undefined : (rowsRaw as RailArm);
+    // 3.9q phase 13 (amendment U.6): the probe's own `&finToe=D` (degrees), the side fins' toe on that variant's boards.
+    const toeRaw = new URLSearchParams(vSearch).get('finToe');
+    const finToe = toeRaw === null ? undefined : Number(toeRaw);
+    if (finToe !== undefined && !(Number.isFinite(finToe) && Math.abs(finToe) <= 10)) throw new Error(`variant ${entry}: finToe must be in [-10, 10] degrees`);
     (globalThis as { location?: { search: string } }).location = { search: vSearch };
     const vConfig = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as Record<string, unknown>;
     for (const key of new Set([...Object.keys(config), ...Object.keys(vConfig)])) {
@@ -1135,7 +1141,7 @@ function organicMode(): void {
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
-    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}), ...(railRows !== undefined ? { railRows } : {}) };
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}), ...(railRows !== undefined ? { railRows } : {}), ...(finToe !== undefined ? { finToe } : {}) };
   });
   // 3.9q phase 5: the push, before the sea, the sessions and any design. The cache's size comes from the probe bundle's
   // read-only accessor (`tools/build.sh p5` adds it); -1 if the bundle lacks it.
@@ -1725,6 +1731,14 @@ function organicMode(): void {
       const session = new RideSession(v.opts as ConstructorParameters<typeof RideSession>[0]);
       // 3.9q phase 3: `balance.railCap`, as the constructor sets it.
       if (v.railCap !== undefined) (session.rider as Any).railCap = (v.railCap * Math.PI) / 180;
+      // 3.9q phase 13 (U.6): on this board alone, each side fin's spec is replaced by a copy with the variant's toe (the
+      // spec objects are shared module constants, so they are copied, never written); `finForce` and the fins' tap read it.
+      if (v.finToe !== undefined) {
+        const foils = (session.board as Any).foils as Any[];
+        let swapped = 0;
+        for (const foil of foils) if (foil.kind === 'fin' && foil.fin && foil.fin.side !== 0) { foil.fin = { ...foil.fin, toe: (v.finToe * Math.PI) / 180 }; swapped++; }
+        if (swapped !== 2) throw new Error(`finToe: expected 2 side fins, swapped ${swapped}`);
+      }
       session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
       trial.riders.push({ v, script, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seenBehind: false, done: false });
     }
