@@ -5,6 +5,40 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 19:55 UTC (coordinator): G11 phase 0c is reviewed, and `?foamBody=band` is served to
+  him on port 5193.**
+  - **Built and pushed:** `claude/foam-body` 98be5665, from df92976d. The roller band is drawn by crest, in the new
+    `drawnBand.ts`.
+    - It reads the lenses through two new read-only helpers, `SpillingRoller.lensEntry` and `SpillingCurl.drawEntry`.
+    - `writeRoller` takes the new path only when the switch is on.
+    - The switch is off by default and pinned off online.
+  - **My checks:**
+    - Against his ride build, the code change is additions only, apart from two changed lines in `main.ts` (a
+      comment and the online pin).
+    - tsc is clean.
+    - The new `drawnBand.test.ts` passes on my run (13 tests, 161 s).
+    - The builder's run passed 218 files and 2,113 tests. `SurfZoneSimulation.test.ts` takes 1-2 h and was not run
+      to the end, but no solver code changed.
+  - **The felt table stays the same with the switch on:**
+    - the whole-sea pair probe: 1,200 steps, 0 mismatches;
+    - the plain test: a Canyon sea run for 22 s.
+
+    P12: the off copy equals today's chain rebuilt by hand, bit for bit.
+  - **The 20 s count on his sea from 654.58 s:**
+    - The band now covers 51.2 % of the breaking face (38.3 % with the switch off).
+    - No runs are crowded out (24.8 % of the face with the switch off).
+    - 48.8 % is still bare. Of that, 30.8 % is breaking that no front wave owns.
+  - **Motion:** no new pop or flicker, in the data or in the pixels.
+  - **Left for his word:**
+    1. A V-shaped notch about 3 m wide where a crest restarted. The fix is drawn-only: one per-column clock array in
+       the worker. It is not built.
+    2. Breaking that no front wave owns, 31 % of the breaking face. It needs a separate round, which would either
+       change the felt water or draw white that the felt chain doesn't see.
+  - **Frame rate:** not run yet (rule 16). It will be arranged with the surfer track.
+  - **Served:**
+    - At his "ok i checked i think you can turn it off" (19:53 UTC), port 5195 (Codex's beach preview) is stopped.
+    - At his "anything to test from my side?" (19:53 UTC), port 5193 now serves `claude/foam-body` 98be5665. That is
+      his ride build's code plus the switch, which is off unless the address adds `&foamBody=band`.
 - **Status, 2026-12-11, about 19:34 UTC (coordinator): Codex's scanned sand is served to him, and walk-map step 2
   (the pose data check) is a qualified pass.**
   - **The sand:** `codex/canyon-beach-preview` has moved to 480e08f0 ("Add scanned dry and wet sand to Canyon",
