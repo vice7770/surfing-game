@@ -1,3 +1,7 @@
+// 3.9q phase 19 (REGISTRATION.md amendment AB): `LQTAP=on` sets the balance's `keepDesign` (a copy of each tick's model,
+//   gains and clamps; read only) on every attached rider, and writes an `lq` row per standing step of a held arm: the
+//   reference (`ref.x`, `ref.u`), the estimate brought over the delay (`predicted`), the ankle's gains (`kept.k[0]`), the
+//   bias, the raw and sent commands, the clamps and the tick count. Nothing the game reads is written.
 // 3.9q phase 18 (REGISTRATION.md amendment AA): `<script>:lean<D>` (D 10 or 15) asks the body's lean D deg toward the
 //   face through the player's own stick: the script's steer is s_f (D / 50) min(1, tS / 0.25), 50 deg the stick's full
 //   lean (AttachedRider's RAIL_RANGE), s_f the side of the face (+1 when the board's left points up the face, from the
@@ -692,6 +696,7 @@ interface PushHand {
 }
 const pushHands = new WeakMap<object, PushHand>();
 const BODYROW = process.env.BODYROW === 'on';
+const LQTAP = process.env.LQTAP === 'on';
 const W_RAMP = process.env.PUSHRAMP !== undefined ? Number(process.env.PUSHRAMP) : 0.25;
 /** 3.9q phase 16 (amendment Y): which hands act inside the solve, and their pending angular impulses per board. */
 const HANDS = new Set((process.env.HANDS ?? '').split(/[,+]/).filter(Boolean));
@@ -2300,6 +2305,8 @@ function organicMode(): void {
     // 3.9q 1c: the body tap (read only), S-line rides only, every step from placement.
     if (BODY && rider.script.name === BODY_SCRIPT) bodyStep(rider, t, trial.index, input.paddle);
     const attached = session.rider.attached;
+    // 3.9q phase 19 (amendment AB): the balance keeps a copy of each tick's design from here on (read only).
+    if (LQTAP && attached && (session.rider as Any).predictor) (session.rider as Any).predictor.keepDesign = true;
     if (rider.script.twin) {
       if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
@@ -2355,6 +2362,21 @@ function organicMode(): void {
           aT: r(rd.ankleTorque, 3), bank: r(rd.bank?.angle, 5),
           ...(rider.script.leanDeg !== undefined ? { ss: leanSides.get(session) ?? null } : {}),
         });
+      }
+      // 3.9q phase 19 (amendment AB): the ankle command's terms (read only).
+      if (LQTAP) {
+        const pr = (session.rider as Any).predictor;
+        const kept = pr?.kept;
+        if (pr && kept) {
+          const rr = (a: ArrayLike<number> | undefined, d = 6) => (a ? Array.from(a, (v) => r(v, d)) : null);
+          emit({
+            kind: 'lq', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt),
+            n: kept.k[0].length, tk: pr.ticks, rx: rr(pr.reference.x.slice(0, kept.k[0].length), 7), ru: rr(pr.reference.u, 7),
+            xh: rr(pr.predicted.slice(0, kept.k[0].length), 7), k0: rr(kept.k[0], 6), b0: r(pr.bias[0], 7),
+            raw: r(pr.raw[0], 7), sent: r(pr.sent[0], 7), lo: r(kept.least, 6), hi: r(kept.most, 6), pl: r(pr.planned?.[0] ?? 0, 7),
+            hb: r(pr.holdBank ?? 0, 7),
+          });
+        }
       }
       // 3.9q phase 15 (amendment W): the constant push's row and its ramp for the next step (only on `hisway:rail<M>`, `nose<M>`).
       if (rider.script.push) emit({ kind: 'bp', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...pushHold(session, t - rider.standAt, rider.script.push.axis, rider.script.push.M) });

@@ -1,0 +1,4 @@
+p19|A0=@1,8|1|big|hisway:slip0,hisway:lean10,hisway:lean15,hisway:bank20||<scratch>/bin/lq-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+p19|A0=@1,8|2|big|hisway:slip0,hisway:lean10,hisway:lean15,hisway:bank20||<scratch>/bin/lq-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+p19|A0=@1,8|3|big|hisway:slip0,hisway:lean10,hisway:lean15,hisway:bank20||<scratch>/bin/lq-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+p19|A0=@1,8|4|big|hisway:slip0,hisway:lean10,hisway:lean15,hisway:bank20||<scratch>/bin/lq-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
