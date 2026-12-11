@@ -293,3 +293,24 @@ Legs on the `foamAlbedo=on` build, with reflection at 0.5 (today), 0.75 and 1.0.
 
 Parts 1 and 2 are done, except the frame rate, which waits for the coordinator. No physics and no defaults were
 touched, there is no new foam switch, and nothing was merged into his ride build.
+
+## The coordinator's check (Claude Opus 5.5, 2026-12-11, about 11:43 UTC)
+
+- **Head checked:** `claude/look-g10` 3116537f (code 96abbf3e), on the remote.
+- **Scope:**
+  - `src/wave/SurfZoneSimulation.ts` changes only a type (`seeThrough?: 'on' | 'smooth'`) and a comment.
+  - `src/game/PhysicalMode.ts` changes only a comment.
+  - The rest is drawing code (`seeThrough.ts`, `lookSwitches.ts`, `WaterSurface.ts`) and its tests.
+  - With the switch read as before, `?seeThrough=on` takes the same path, so the solver reads nothing new.
+- **My reruns:**
+  - `tsc --noEmit -p tsconfig.json`: exit 0.
+  - `tsc -p server/tsconfig.json`: exit 0.
+  - `seeThrough.test.ts` and `lookSwitches.test.ts`: 16 of 16 pass.
+- **The sheets:** I looked at sheet 2 (midday foam) and sheet 6 (the edges at 1512 × 982).
+  - **Foam:** both fixes take the white off the broken water. It reads grey-green, as step 5h predicted.
+  - **Edges:** `smooth` removes the visible staircase. Its outline is softer than the full-size reference, and on paddling-side it is a touch wider (p95 2.16 against 1.73 px), as section 2 reports.
+- **A correction to "For Vicente":** "Today's foam reads 1.45–2.3" is the midday and sunset range, plus dawn from the paddler's seat. At dawn, the behind and side cameras read 0.49 and 1.07 today, and 0.34–0.70 with either fix. The cause is the low sky on the far flat water (the table's note). So "about 1.0 with either fix" holds at midday and sunset only.
+- **Still open:**
+  - the frame-rate run with `smooth`, held by me until the machine is quiet;
+  - the foam's small drift since steps 5i and 5j (not bisected);
+  - a motion check of `smooth`'s outline.
