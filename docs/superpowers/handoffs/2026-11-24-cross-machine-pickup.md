@@ -5,6 +5,48 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 23:14 UTC (coordinator): G12 is reviewed. `?mapEdge=natural` fixes the beach, land and
+  side-edge limits but not the pale green in his screenshot; the switch waits for his eye.**
+  - **The branch:** `claude/map-edge` b7e6f4d6. It merges his ride build 2074edf4 (b391ab69). The builder's signed
+    report is `docs/research/water-look-g12/README.md` (23:11 UTC). The switch is off by default, pinned off online and
+    drawing only. Against 2074edf4 it changes only `src/scene` and `src/game`/`src/main.ts` drawing code, plus a config
+    field in `SurfZoneSimulation.ts` that nothing reads.
+  - **What the switch fixes, checked on the sheets** (off on the left, natural on the right, same camera):
+    - The pale wedges past the side edges (limits 1–2): the band now takes the real depth within 16 m of the edge.
+    - The sand's ends at x −712 and +488 (limit 6): the sand now runs to 1500 m. Today the camera sees a blue sky
+      mirror and a grey strip there.
+    - The land's end 30 m behind the shore (limit 7): the land runs 1500 m inland, levelling 4 m up.
+    - The wet-sand streaks past the tank (limit 8): the wet sand now folds along the shore and is dry inland, including
+      main's `sandTextureFragment`.
+    - The far ocean's foam (limit 3): it now gathers on its crests.
+  - **What stays:**
+    - **The straight hand-over at x ±320 at the shore:** the swash stops and the foam and shading change, because two
+      water programs meet there. A real fix means the far ocean drawing the swash.
+    - **Limit 4, z −480:** the row profiles show no step. The far ocean's ripple foam was tried and withdrawn (no
+      change). A hairline at grazing angles is unconfirmed.
+    - **Limit 5:** a 10 m far mesh changed 0–0.8 % of pixels by more than 8 levels and cost 0.8–1.8 ms, so it was
+      withdrawn. The far sea's long bands are its swell crests, not the mesh.
+  - **His view is mixed.** The camera fitted to his screenshot puts his pale patch on the far ocean at x 309–327, where
+    the switch changes nothing. The framings matched by eye put it on the real right bar. Either way the switch does not
+    change it, so only his eye on the switch can settle it.
+  - **GPU time** (his "Yes, time it now", 22:57:51 UTC; loads interleaved off, natural, off, natural, 22:59–23:05;
+    timer queries, 1280×720, his address):
+    - With the withdrawn 10 m mesh, natural added 1.0–2.9 ms a frame per view.
+    - The shipped switch is NOT timed. Its estimate is 0.3–1.4 ms a frame. One more interleaved pair is needed before it
+      could be a default.
+  - **Checks:**
+    - The off-path digest is identical to 2074edf4.
+    - The felt check is 66/66 bit-equal.
+    - Scene, wave and game: 2706 pass, 2 skipped. tsc is clean.
+    - **Samplers, off and natural the same:** tank 17, edge band 18, far ocean 8, seabed 4 (three.js's budget is 16).
+      **Correction to my 22:55 entry:** the 18-sampler program is the edge band's (it carries `farTable`), not the far
+      ocean's.
+  - **Sighting:** the one-frame sand-coloured patches at the break are recorded in the README as unconfirmed and not the
+    map edge's. The builder's hypothesis is the barrel mask.
+  - **Next, his calls:**
+    - Look at the switch on 5193: b7e6f4d6 with the switch off draws the same as 2074edf4.
+    - Time the shipped switch.
+    - Whether the x ±320 hand-over gets its own round.
 - **Status, 2026-12-11, about 22:55 UTC (coordinator): Codex's main is in his ride build at his word (2074edf4, served on
   5193), and the surfing physics is unchanged; 5194 and 5195 stopped at his word; G12 resumed after the network drop.**
   - **His words:** "good now merge all the changes of the wal beach of codex the water and sand and board. The board wont
