@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 22:17 UTC (surfer track): 3.9h and part 6 are reviewed, each with a question for him; 3.9s's designer and part 7 are running.**
+  - **3.9h** (`claude/climb-back` f38c807f, phase 1, nothing built; my check 6c35d09b):
+    - after the first turn the rider cannot climb back with speed: 15 of 42 boards come back to the wave, at about 5 m/s;
+    - the turn takes 2.2 s from the stick, against the 1.25 s the wave gives;
+    - the limit is the rider's lean, not the board or the water.
+    - **His call:** card T on How the Surfer Moves, options A–F. A, recommended, gives the first turn to 3.9s as a second target.
+    - How the Surfer Moves version 99: c14fd0b4; page 1797027243-e346.
+  - **Part 6** (`claude/duck-far` 5f2dfe37, phase 1, nothing built):
+    - far out, the dives time out because the board and rider stay about 1 m deep after letting go;
+    - on time, today's water hands back 2 of 81 and the kinematic water 24 of 81.
+    - **His call:** A (measure first) is recommended. Phase 2 follows part 7, by his order.
+    - Inventory: the-record 270d0e6b. Consult log: d7857d10.
+  - **Running:**
+    - 3.9s's designer (`claude/snap-pivot` b399e44e, Fable xhigh, from 22:10; phase 1 runs no game);
+    - part 7 (`claude/climb-under` d522e11c, Opus high, from 22:15; at most 3 game processes).
+  - **His ride build** bd2af277 adds only drawn switches since these branches' bases; they build on their own branches.
 - **Status, 2026-12-11, about 21:51 UTC (coordinator): the foam band is in his ride build, Codex's main is on port 5195,
   and G12's pictures are running.**
   - **The frame-rate run (G11 phase 0e), reviewed:** acab367d on `claude/foam-body`, docs only on top of a88d68e1.
