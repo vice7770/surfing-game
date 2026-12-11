@@ -45,14 +45,19 @@ function gripWorld(walker: BeachWalker): Vector3 {
 describe('BeachWalker input integration', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('gives the carry mesh a performance shortboard profile while preserving the grip rail', () => {
+  it('gives the carry mesh a round pin and rear hip while preserving the grip rail', () => {
     const shape = BEACH_BOARD_SHAPE;
     const ridden = buildBoardShape();
-    expect(shape.curves.width(0)).toBeLessThan(ridden.curves.width(0) * 0.25);
+    expect(shape.curves.width(0)).toBe(0);
+    expect(shape.curves.width(0.008)).toBeGreaterThan(0.045);
+    expect(shape.curves.width(0.17)).toBeGreaterThan(ridden.curves.width(0.17));
+    expect(shape.curves.width(0.43)).toBeCloseTo(0.4859, 4);
+    expect(shape.curves.width(0.43)).toBeGreaterThan(shape.curves.width(0.5));
     expect(shape.curves.width(0.94)).toBeLessThan(ridden.curves.width(0.94));
-    expect(shape.curves.thickness(0.45)).toBeLessThan(ridden.curves.thickness(0.45));
+    expect(shape.curves.thickness(0.45)).toBeCloseTo(0.0635, 4);
     expect(shape.curves.thickness(1)).toBeLessThan(ridden.curves.thickness(1));
     expect(shape.curves.rocker(1)).toBeGreaterThan(ridden.curves.rocker(1));
+    expect(shape.curves.rocker(0)).toBeLessThan(ridden.curves.rocker(0));
     expect(shape.curves.width(0.64)).toBe(ridden.curves.width(0.64));
     expect(shape.curves.rocker(0.64)).toBe(ridden.curves.rocker(0.64));
   });
