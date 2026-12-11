@@ -45,12 +45,14 @@ function gripWorld(walker: BeachWalker): Vector3 {
 describe('BeachWalker input integration', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('rounds the carried outline while preserving the reference grip section', () => {
+  it('gives the carry mesh a performance shortboard profile while preserving the grip rail', () => {
     const shape = BEACH_BOARD_SHAPE;
     const ridden = buildBoardShape();
     expect(shape.curves.width(0)).toBeLessThan(ridden.curves.width(0) * 0.25);
-    expect(shape.curves.width(0.94)).toBeGreaterThan(ridden.curves.width(0.94));
+    expect(shape.curves.width(0.94)).toBeLessThan(ridden.curves.width(0.94));
+    expect(shape.curves.thickness(0.45)).toBeLessThan(ridden.curves.thickness(0.45));
     expect(shape.curves.thickness(1)).toBeLessThan(ridden.curves.thickness(1));
+    expect(shape.curves.rocker(1)).toBeGreaterThan(ridden.curves.rocker(1));
     expect(shape.curves.width(0.64)).toBe(ridden.curves.width(0.64));
     expect(shape.curves.rocker(0.64)).toBe(ridden.curves.rocker(0.64));
   });
