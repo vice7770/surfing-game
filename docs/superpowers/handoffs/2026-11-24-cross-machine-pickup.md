@@ -42,6 +42,23 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 05:01 UTC (surfer track): 3.9q phase 14 reviewed. A held tilt keeps the board on the face but
+  drops the rider; phase 15 (a soft push) dispatched.**
+  - **The test** (`claude/held-line` 6bef4d73; tests only): a test hand held each board tilted toward the top of the face
+    at 0-35 deg, with its heading held.
+  - **The result:**
+    - At 15-25 deg the board stops dropping down the face while the rider stands.
+    - The tilt is mostly the uphill rail.
+    - 13-15 of 15 fell within 2 s from 15 deg up, and 10 of 15 even near the resting tilt. The rider's lean ends in the
+      ankle at about 4x the sole's limit.
+    - No ride stood long enough to show the line's speed.
+  - **Verified:** the falls, beta, the up-face balance and the roll moments.
+  - **Not adopted:** the builder's "the tilt is mostly the nose". By the board's axes the rail gives 58-86 % of it
+    wherever it is large.
+  - **Records:** HtSM v86 eec2e8fa (republished); consult 78c506d0.
+  - **Phase 15** (04:59, same builder, opus, high): a constant push within the sole's limit (rail 10/20/40 N.m, nose
+    20/40 N.m), heading held. Does the board stay on the face without the falls, and at what speed?
+  - **Waiting on Vicente:** what to build for the line, P2 and the ankle cap. 3.9h waits for the line.
 - **Status, 2026-12-11, 04:08 UTC (surfer track): 3.9q phase 13 reviewed. Read by bank, the water carries the line,
   but the boards ride flat on the face; phase 14 (the held bank) dispatched.**
   - **The builder's result** (`claude/held-line` f697b256; tests only):
