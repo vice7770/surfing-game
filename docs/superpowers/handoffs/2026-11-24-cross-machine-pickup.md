@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 14:19 UTC (surfer track): his pick "Re-fall after climbing"; 3.9k part 5 dispatched on Fable.**
+  - **His word (received 14:18 UTC):** he pressed "Re-fall after climbing" in my box. The box asked which ocean fix comes first, with part 4's picture beside it.
+  - **The round:** `claude/climb-hold` from `claude/ocean-states` d1a8471f, on model `fable` at xhigh (rule 19).
+    - **Phase 1:** diagnose the five traced re-falls (Canyon T s2 w9, K s2 w12, K s3 w10; flat `standing5:reel` and `standing5:both`) and say why they come with the reel.
+    - **Phase 2:** a small physical fix behind an off-by-default switch, or options if it needs a design choice. The plate law for climbs stays his call.
+    - **Lines:** no rider off within 2 s of lying down; the first lie at most 0.5 s later; nothing new fails. With the switch off, every row equals part 4's, and the stability report equals the baseline.
+  - **Processes:** at most 1 while 3.9q phase 22 runs. For G10's frame-rate window I will HOLD both rounds' new jobs once phase 22 is idle.
+  - **Recorded:** the consult log on the-record 6e8338a2.
 - **Status, 2026-12-11, about 13:50 UTC (surfer track): 3.9k part 4 (the ocean states) reviewed. It measured only; which fixes follow is his call.**
   - **The round:** `claude/ocean-states` d1a8471f, from e56363a7. It ran 11:05–13:36 UTC with no `src` change. Results: `docs/research/stability/ocean-states/README.md`.
   - **Checked by me:**
