@@ -58,7 +58,10 @@ import os
 import sys
 
 root = sys.argv[1]
-ARMS = ('A0', 'F11', 'F13')
+# 3.9q phase 22: the arms and the runs' folder may be named (env ARMS, default A0,F11,F13; PHASE_DIR, default p5); the
+# first is the reference. Unset, the tool is phase 7's.
+ARMS = tuple(os.environ.get('ARMS', 'A0,F11,F13').split(','))
+PHASE_DIR = os.environ.get('PHASE_DIR', 'p5')
 BENCH = {'1a': ('sl', (1, 2, 3, 4, 5), ('hisway:sline', 'hisway:sline1', 'hisway')),
          'hw': ('hw', (1, 2, 3), ('hisway', 'hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'))}
 PARTS = ('Fp', 'Fb', 'Ffr', 'Ffin', 'Frl', 'Fam', 'Frad', 'Ffro', 'Fsuc', 'Fbed')
@@ -311,7 +314,7 @@ R = {}
 for bench, (folder, seeds, scripts) in BENCH.items():
     for arm in ARMS:
         for seed in seeds:
-            path = os.path.join(root, 'p5', folder, arm, f'big_s{seed}.jsonl')
+            path = os.path.join(root, PHASE_DIR, folder, arm, f'big_s{seed}.jsonl')
             if not os.path.exists(path):
                 continue
             for (script, wave), rd in load(path, scripts).items():
@@ -348,11 +351,11 @@ for bench in BENCH:
     pairs = []
     for k, x in R.items():
         if k[0] == bench and k[1] == 'A0':
-            for arm in ('F11', 'F13'):
+            for arm in ARMS[1:]:
                 y = R.get((bench, arm) + k[2:])
                 if y and x['t6'] is not None and y['t6'] is not None:
                     pairs.append((arm, y['t6'] - x['t6']))
-    for arm in ('F11', 'F13'):
+    for arm in ARMS[1:]:
         d = [p for a, p in pairs if a == arm]
         print(f"- {bench}, {arm} against A0, the time to the first drop under 6 m/s, paired where both drop: p50 {fmt(q(d, .5))} s "
               f"(p25 {fmt(q(d, .25))} .. p75 {fmt(q(d, .75))}), n {len(d)}, later in {sum(1 for x in d if x > 0.05)}, sooner in {sum(1 for x in d if x < -0.05)}")
@@ -504,7 +507,7 @@ for bench in BENCH:
 print('### 1a: each up turn, A0 and F13 (height on the face and the speed through the water)\n')
 print('| arm, up turn | n (cut) | height on the face: start / highest p50 | climbs by 0.1 or more | speed start / end p50, m/s | speed kept p50 | then: the next segment\'s change p50 |')
 print('| --- | --- | --- | --- | --- | --- | --- |')
-for arm in ('A0', 'F13'):
+for arm in (ARMS[0], ARMS[-1]):
     ups = {}
     for k, x in R.items():
         if k[0] != '1a' or k[1] != arm:
@@ -694,7 +697,7 @@ print('\n### At the stand, the breaking along the crest (A0, the S-lines\' `sd` 
 cnt = {'none either side': 0, 'one side': 0, 'both sides': 0}
 dists = []
 for seed in BENCH['1a'][1]:
-    path = os.path.join(root, 'p5', 'sl', 'A0', f'big_s{seed}.jsonl')
+    path = os.path.join(root, PHASE_DIR, 'sl', ARMS[0], f'big_s{seed}.jsonl')
     for line in open(path):
         if not line.startswith('{"kind":"sd"'):
             continue

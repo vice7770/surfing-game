@@ -8,7 +8,8 @@ A=${R39Q:?R39Q}
 B='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb'
 # 3.9q phase 3: the rail-cap grid's C12, C16 and C20 (`&railCap` is the probe's own, not a game switch, so their build is A0's).
 # 3.9q phase 5: F9, F11 and F13 likewise (`&railRows` is the probe's own).
-extra_of() { case $1 in A0|C12|C16|C20|F9|F11|F13) echo "$B";; R) echo "$B&upTurn=rail";; S) echo "$B&upTurn=speed";; C) echo "$B&upTurn=ceiling";; *) echo "UNKNOWN-$1";; esac }
+# 3.9q phase 22: P2 and P1 ride the game's own `&facePicture=on|righting`; F0 (the off control) is A0's build.
+extra_of() { case $1 in A0|C12|C16|C20|F9|F11|F13|F0) echo "$B";; P2) echo "$B&facePicture=on";; P1) echo "$B&facePicture=righting";; R) echo "$B&upTurn=rail";; S) echo "$B&upTurn=speed";; C) echo "$B&upTurn=ceiling";; *) echo "UNKNOWN-$1";; esac }
 setopt nullglob
 cd $A
 mkdir -p out

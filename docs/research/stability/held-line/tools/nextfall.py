@@ -35,13 +35,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import upturn as U  # noqa: E402
 
 root = sys.argv[1]
+# 3.9q phase 22: the runs' folder and the arm read beside A0 may be named (env PHASE_DIR, default p5; ARM_B, default F13);
+# the printed labels stay the tool's own. Unset, the tool is phase 6's.
+PHASE_DIR = os.environ.get('PHASE_DIR', 'p5')
+ARM_B = os.environ.get('ARM_B', 'F13')
 PHASE = {-2: 'straight', -1: 'held line', 0: 'released', 1: 'up turn', 2: 'down turn'}
 STALL = 6.0
 q, fmt = U.q, U.fmt
 
 
 def load(bench, arm, seed, script):
-    path = os.path.join(root, 'p5', bench, arm, f'big_s{seed}.jsonl')
+    path = os.path.join(root, PHASE_DIR, bench, arm, f'big_s{seed}.jsonl')
     return U.rides_of(path, script) if os.path.exists(path) else {}
 
 
@@ -153,7 +157,7 @@ def line(tag, r):
 print('# 3.9q phase 6, part 2: where the rides F13 saved fall next (read only; `tools/nextfall.py`)')
 SL = ('hisway:sline', 'hisway:sline1')
 rides = {}
-for arm in ('A0', 'F13'):
+for arm in ('A0', ARM_B):
     for script in SL:
         for seed in (1, 2, 3, 4, 5):
             for wave, rd in load('sl', arm, seed, script).items():
@@ -161,21 +165,21 @@ for arm in ('A0', 'F13'):
 c1, c2 = U.roll_sign([rd for k, rd in rides.items() if k[0] == 'A0'])
 s_q = 1 if c1 * c2 >= 0 else -1
 turns = {k: U.turn_of(rd, s_q, 0.2) for k, rd in rides.items()}
-saved = sorted(k[1:] for k, t in turns.items() if k[0] == 'A0' and t and t['falls'] and turns.get(('F13',) + k[1:]) and not turns[('F13',) + k[1:]]['falls'])
+saved = sorted(k[1:] for k, t in turns.items() if k[0] == 'A0' and t and t['falls'] and turns.get((ARM_B,) + k[1:]) and not turns[(ARM_B,) + k[1:]]['falls'])
 print(f'\n## 1a (Big seeds 1-5, `sline` and `sline1`): roll ledger sign {s_q:+d}; {len(saved)} rides whose first up turn A0 lost and F13 held\n')
 F_saved, A_first_saved = [], []
 for k in saved:
     a = fall_read(rides[('A0',) + k], '1a', turns[('A0',) + k]['sg'])
-    f = fall_read(rides[('F13',) + k], '1a', turns[('F13',) + k]['sg'])
+    f = fall_read(rides[(ARM_B,) + k], '1a', turns[(ARM_B,) + k]['sg'])
     tag = f"{k[0].split(':')[1]} s{k[1]} w{k[2]}"
     print(f'- {tag}')
     print('  - ' + (line('A0', a) if a else 'A0: stands 8 s'))
-    print('  - ' + (line('F13', f) if f else 'F13: stands 8 s') + (f"; {f['t'] - a['t']:+.2f} s later" if a and f else ''))
+    print('  - ' + (line(ARM_B, f) if f else 'F13: stands 8 s') + (f"; {f['t'] - a['t']:+.2f} s later" if a and f else ''))
     if f:
         F_saved.append(f)
     if a:
         A_first_saved.append(a)
-held_8 = sum(1 for k in saved if rides[('F13',) + k].get('sum', {}).get('fellAfterStand') is None)
+held_8 = sum(1 for k in saved if rides[(ARM_B,) + k].get('sum', {}).get('fellAfterStand') is None)
 print(f'\nF13 stands the 8 s on {held_8} of {len(saved)}.')
 table("F13's falls on the saved rides", F_saved)
 table("A0's first-up-turn falls on the same rides (the mechanism the rows act on)", A_first_saved)
@@ -183,13 +187,13 @@ A_first_all = [fall_read(rides[k], '1a', t['sg']) for k, t in turns.items() if k
 table("A0's first-up-turn falls, every ride", [r for r in A_first_all if r])
 A_later = [fall_read(rides[k], '1a', t['sg']) for k, t in turns.items() if k[0] == 'A0' and t and not t['falls']]
 table("A0's later falls (rides whose first up turn A0 held)", [r for r in A_later if r])
-F_later = [fall_read(rides[k], '1a', t['sg']) for k, t in turns.items() if k[0] == 'F13' and t and not t['falls'] and k[1:] not in saved]
+F_later = [fall_read(rides[k], '1a', t['sg']) for k, t in turns.items() if k[0] == ARM_B and t and not t['falls'] and k[1:] not in saved]
 table("F13's later falls on the rides both held (beside)", [r for r in F_later if r])
 
 # ---- hw
 HW = ('hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR', 'hisway')
 hw = {}
-for arm in ('A0', 'F13'):
+for arm in ('A0', ARM_B):
     for script in HW:
         for seed in (1, 2, 3):
             for wave, rd in load('hw', arm, seed, script).items():
@@ -201,25 +205,25 @@ def fell_at(rd):
     return rd.get('sum', {}).get('fellAfterStand')
 
 
-keys = sorted(k[1:] for k in hw if k[0] == 'A0' and ('F13',) + k[1:] in hw)
-h_saved = [k for k in keys if (fell_at(hw[('A0',) + k]) or 99) < 2.5 and (fell_at(hw[('F13',) + k]) or 99) >= 2.5]
-h_lost = [k for k in keys if (fell_at(hw[('A0',) + k]) or 99) >= 2.5 and (fell_at(hw[('F13',) + k]) or 99) < 2.5]
+keys = sorted(k[1:] for k in hw if k[0] == 'A0' and (ARM_B,) + k[1:] in hw)
+h_saved = [k for k in keys if (fell_at(hw[('A0',) + k]) or 99) < 2.5 and (fell_at(hw[(ARM_B,) + k]) or 99) >= 2.5]
+h_lost = [k for k in keys if (fell_at(hw[('A0',) + k]) or 99) >= 2.5 and (fell_at(hw[(ARM_B,) + k]) or 99) < 2.5]
 print(f'\n## hw (his way, Big seeds 1-3): {len(keys)} rides standing in both; {len(h_saved)} that A0 lost before tS 2.5 and F13 kept; '
       f'{len(h_lost)} the other way\n')
 HF, HA = [], []
 for k in h_saved:
-    a, f = fall_read(hw[('A0',) + k], 'hw'), fall_read(hw[('F13',) + k], 'hw')
+    a, f = fall_read(hw[('A0',) + k], 'hw'), fall_read(hw[(ARM_B,) + k], 'hw')
     tag = f"{k[0].split(':')[1] if ':' in k[0] else 'no stick'} s{k[1]} w{k[2]}"
     print(f'- {tag}')
     print('  - ' + (line('A0', a) if a else 'A0: stands 8 s'))
-    print('  - ' + (line('F13', f) if f else 'F13: stands 8 s') + (f"; {f['t'] - a['t']:+.2f} s later" if a and f else ''))
+    print('  - ' + (line(ARM_B, f) if f else 'F13: stands 8 s') + (f"; {f['t'] - a['t']:+.2f} s later" if a and f else ''))
     if f:
         HF.append(f)
     if a:
         HA.append(a)
 for k in h_lost:
-    f = fall_read(hw[('F13',) + k], 'hw')
-    print(f"- the other way, {k[0]} s{k[1]} w{k[2]}: " + (line('F13', f) if f else '-'))
+    f = fall_read(hw[(ARM_B,) + k], 'hw')
+    print(f"- the other way, {k[0]} s{k[1]} w{k[2]}: " + (line(ARM_B, f) if f else '-'))
 table("F13's falls on the hw rides it kept past tS 2.5", HF)
 table("A0's falls before tS 2.5 on the same rides", HA)
 early = [fall_read(hw[('A0',) + k], 'hw') for k in keys if (fell_at(hw[('A0',) + k]) or 99) < 2.5]

@@ -3603,3 +3603,11 @@ it.
 14. Quick and full with the option off equal the baselines exactly (0.97).
 15. Full with it on: at least one CLAUDE.md regression (0.8); the sea rides (`big`, `med`) carry most of them, since
     the test wave's rides mostly run under 9 m/s (0.5).
+
+### AE.9 Addendum (11:38 UTC, while the controls ran, before their final read): control 1 on phase 2's kinds
+A read of `p22/sl/F0`'s first rows (its job still running) showed rows of a kind phase 2's file does not have: the
+probe has written an `lc` row (the rider's contact) on every standing held step since phase 13 (amendment U), with or
+without an env. Phase 2's `sl/A0` predates it. So control 1 compares the rows of the kinds phase 2's file holds,
+row for row and key for key at zero tolerance (`tools/p22ctl.py equal … oldkinds`), and counts the `lc` rows apart.
+On the first 9,589 such rows the two files were equal. Control 1's `L0` half (`p17ctl.py`, on the kinds `p19` wrote) is
+unchanged. Nothing else in AE changes.
