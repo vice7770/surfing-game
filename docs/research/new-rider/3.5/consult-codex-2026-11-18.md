@@ -11203,3 +11203,34 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 **Living docs:** How the Surfer Moves version 95 (`claude/ride-everything` 49e090e1; the private page republished as 1797005638-861a). It also carries W3's catch finding.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9h dispatched: the climb back up the face after a turn
+
+**Why now:**
+- Vicente approved the climb-back on 2026-12-04 at about 17:14 UTC ("Yes, work on it (Recommended)", behind a switch).
+- On 2026-12-11 at about 00:38 UTC he ruled "Yes, after the line".
+- 3.9q's phase 22 (above) closed the line question for today's balance.
+
+**The work order:** `docs/research/stability/climb-back/BRIEF.md` on `claude/climb-back` 605d9292, from `claude/held-line` 31718979. The branch carries 3.9q's benches and tools, and his ride build's rider with the off-by-default switches.
+- **Phase 1 (probe-only, registered):** measure the climb on the S-line drives (`hisway:sline`, `hisway:sline1`) from a real catch, and from C2b's held start on both waters. The arms are A0 and P2. Take the up turn apart by term: the rider's lean and balance, the rail's grip and the carve's load, the weathervane, gravity along the slope, and the face's flow near the foot.
+- **Phase 2:**
+  - If the limit is the rider's own movement, a physical fix behind an off-by-default switch.
+  - Otherwise, options with costs and pictures for his call. The carve's missing load factor (about 2.1) and the grip law are board-side, so they are his.
+- **Lines** (registered before any row):
+  - S1: falls by 8 s no more than A0's;
+  - S2: first up turn falls no more than A0's;
+  - S3: the stability report by CLAUDE.md's wording;
+  - G1: the first up turn's heading by 1.2 s drops at most 2°;
+  - G2: the turn back is not slower;
+  - C1: more time above 0.3 of the face;
+  - V1: more speed at tS 5 and 8, and fewer stalls.
+- **Prior attempts named for reading:**
+  - 3.9f, 3.9g, 3.9j part C and C2b, and 3.9q phases 1–22;
+  - the bottom-turn entry, lean-in and carve-drag studies;
+  - `snap-upturn`, `turn-pair` and `carve-carry`.
+
+**Dispatch:** at 16:24 UTC, a builder on Fable at xhigh (rule 19).
+- **The hold:** it starts under a hold for G10's frame-rate run. Until the hold lifts it reads and drafts the registration, and runs no game process, bundle, `tsc` or `vitest`.
+- **After the hold:** at most 2 game processes, beside part 5's 3. Its queue honours `<scratch>/39h/HOLD` and `<scratch>/39h/caps`.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
