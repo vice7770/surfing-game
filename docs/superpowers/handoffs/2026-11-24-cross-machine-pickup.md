@@ -5,6 +5,76 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 20:45 UTC (coordinator): G11 phase 0d (the notch) and walk-map round 1 are reviewed, and
+  port 5195 serves the new walk.**
+  - **G11 phase 0d is built and pushed:** `claude/foam-body` a88d68e1, a fast-forward from 98be5665. It sits behind
+    the same `?foamBody=band` and changes only the drawing.
+    - For each column, the band remembers each crest it drew white: when the white landed, how white it was and how
+      far down the face it reached. The memory moves with the crest and is forgotten 0.5 s after the crest was last
+      drawn.
+    - A new lens on a remembered crest takes the older clock, and is drawn at least as white and as far down the face.
+  - **My checks of 0d:**
+    - The src change stays on the band path. `drawEntry` is called only from `writeRollerByCrest`, and
+      `DrawnBandBuilder` and `applyClock` are used only there. The off path gains one unused field.
+    - tsc is clean, and on my run `drawnBand.test.ts` and `SpillingCurl.test.ts` pass (36 tests in 150 s).
+    - The sheets match the report. The V notch is closed in the top and front views.
+    - A small dent is left in the band's far edge at x −117.5 to −115.5. The white there reaches 6.1–7.4 m down the
+      face, against 10 m on either side, and it shows in the front view.
+  - **The builder's numbers for 0d**, on his sea from 654.58 s:
+    - **Covered:** 51.2 % of the breaking face before, 52.6 % now.
+    - **Felt table:** 0 mismatches over 1,200 steps with the switch on. P12 holds.
+    - **Motion**, per 1,000 band cells:
+      | | Off | 0c | 0d |
+      |---|---:|---:|---:|
+      | Jumps of 0.5 or more | 1.25 | 1.92 | 1.78 |
+      | Flashes | 0.58 | 0.91 | 0.76 |
+
+      In pixels, as the wave passes the side camera, the band makes 5,115 a frame against 5,697 off (largest frame
+      16,593 against 58,927).
+    - **The labelled top sheet**, 144 m of crest:
+      - 66 m covered;
+      - 38 m not broken yet, where bare is correct;
+      - 38 m breaking that no front wave owns, which is the later round;
+      - 2 m where the curl is landing.
+  - **His go:** "yes, run it now" (20:17 UTC) for 0d's Chrome batch. It ran 20:17–20:26 UTC, and ps was clean after.
+  - **Left for his word on 0d:**
+    - the unowned breaking, 31 % of the breaking face, as a separate round;
+    - the far-edge dent, which can be smoothed along the crest if he still sees it.
+  - **Port 5193** still serves 98be5665. It moves to a88d68e1 on his word, because the change reloads his open game.
+  - **Walk-map round 1 is built and pushed:** `claude/beach-walk-map` 2adb52b6, behind `?beachWalk=full`. It comes
+    from the brief 87c02c2d on Codex's d5352f09, and isn't rebased onto 480e08f0, which only changes the sand.
+  - **His go:** "Yes, after the foam" (20:32 UTC) for the game stills.
+    - They ran 20:34–20:36 UTC on port 5221.
+    - They were taken in a test page with flat sand, not the live Canyon scene.
+    - Both of the builder's servers are stopped.
+  - **The builder's evidence** (`BeachWalkFull.test.ts`, four avatars):
+    - **Step 2:** a qualified pass. 28 of 29 hand-measured angles are within 8°, and the overlays sit on the body in 9
+      of 10 and 6 of 6.
+    - **Round trip:** worst 0.25°.
+    - **Upper body, pelvis and free arm in game:** worst 2.0°.
+    - **Legs in game:** FAIL on 2–4 of 88 checks, worst 9.4°.
+      - At heel strike, the game's knee can't follow the video's −0.6°, because it can't bend backwards.
+      - At push-off, the video's angles would slide the planted foot 8.2–9.1 cm.
+    - **Contact:** foot slide under 1 mm; the wrist within 0.1 mm of its grip; the board 2–46 mm clear of the body.
+    - **Switch off:** equals Codex's walk (digest tests on all four avatars).
+    - **Rig update:** 10 µs with the switch off, 21–23 µs on.
+  - **It changes the feel:** the top speed is 0.71–0.77 m/s, against 1.24 for Codex's walk. This rests on reading the
+    clips as 2× slow motion (1.69 steps a second), set by `VIDEO_CADENCE`.
+  - **My checks of the walk:**
+    - The change is 8 files in `src/scene`; `main.ts` is untouched.
+    - tsc is clean, and the beach tests pass on my run (6 beach test files, 35 tests; the builder's run of 9 files had 104).
+    - The sheet and the angle chart match the report. The overlays sit on the bodies, and the board is carried level
+      under the arm with the nose forward. The game's curves follow the video's, except at the ringed misses.
+  - **Not checked:**
+    - the ankle, because the videos' ankles fail;
+    - the cadence assumption;
+    - stills in the live Canyon (rule 16), which he will see on 5195.
+  - **Served:** port 5195 serves `claude/beach-walk-map` 2adb52b6 (launch entry `breakline-walk-map-5195`). It has
+    Codex's older sand, from d5352f09.
+  - **Next for the walk:**
+    - his eye on it;
+    - the controller mapping, as the next round at his word ("also needs to be mapped to the controllers too later");
+    - a side-on clip of a surfer walking with a shortboard, which would settle the hip, knee and ankle.
 - **Status, 2026-12-11, about 19:56 UTC (coordinator): G11 phase 0d (the notch fix) is dispatched at his word.**
   - **His words:** "Yes, fix it" (19:56 UTC), answering "Fix the last foam notch too?". He had seen the side, top and
     front sheets of phase 0c.
