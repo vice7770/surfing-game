@@ -1829,3 +1829,23 @@ Either way the next step on the line is Vicente's call.
 - **If it runs:** each `band` ride's board state at tS 0.25 s is copied onto that board, which is stepped 75 steps on
   the same water. The read is its yaw rate toward its slide against the ridden board's, over the same window.
 - **If it does not run,** the reason is given.
+
+### T.3b (01:58 UTC: after T.3's closure failed and before any split value was read)
+
+- **T.3's check against the motion failed as registered.** The R² was 0.875 on `band` and 0.866 on his way, under 0.90.
+  The fitted inertias were 0.423 and 0.384 kg·m², 9.7 % apart.
+- **The check was mis-specified.** The ledger's `total` is the y row of the board's world inertia tensor times its Δω
+  (`BoardBody.ts:2016`, `I[3] dwx + I[4] dwy + I[5] dwz`). T.3 regressed it on the world yaw rate's change alone. On a
+  board rolled 10° or more, with roll accelerations of hundreds of deg/s², the tensor's cross terms are not small.
+- **The corrected check:**
+  - T against (R I_b Rᵀ Δω)_y / dt, with no fitted parameter;
+  - I_b is the board's own tensor as `BoardBody` builds it for his address (`p12-inertia.ts`: Ixx 0.4259, Iyy 0.4494,
+    Izz 0.0262, Iyz −0.0094 kg·m²);
+  - R comes from the `b` row's `bf` and `bu`, at the frame's end;
+  - Δω is the world angular velocity's change between consecutive frames. That is the fins' tap's `wb`, so the check
+    runs on `p11x1` seeds 1–5, rows equal to `p9/A0` and `p8/A0` there.
+- **It passes** if, on each arm, the OLS slope of T on the prediction (through the origin) is within 0.95–1.05 and the R²
+  is 0.95 or more.
+- **If it passes,** the split is read as T.2 and T.4 registered, on seeds 1–8 (the same ledger code on 6–8). The
+  hand-back says plainly that T.3 failed as registered and that the split rests on T.3b.
+- **If it fails,** the split is not read.
