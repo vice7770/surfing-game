@@ -700,6 +700,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?deepPicture=on`: the balance's Compress and Crouch designs on the validated picture (3.6n's R1 riding straight,
     // fading to today's by the 12° cap), standing tall unchanged (step 3.6t), opt-in, to ride.
     ...deepPictureSwitch(),
+    // `?facePicture=on|righting`: the balance's designs from 9 m/s on the board as phase 6 read it on the face — its
+    // righting (`righting`, P1), or its righting and its grip (`on`, P2) (step 3.9q phase 22), opt-in, to ride.
+    ...facePictureSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -1932,6 +1935,17 @@ export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {
  */
 export function deepPictureSwitch(search?: string): { deepPicture?: 'on' } {
   return devParam('deepPicture', search)?.trim() === 'on' ? { deepPicture: 'on' } : {};
+}
+
+/**
+ * The `?facePicture=on|righting` dev switch (`SurfZoneConfig.facePicture`, step 3.9q phase 22;
+ * `docs/research/stability/held-line/README.md`): the new surfer's balance designs from 9 m/s on the board as phase 6 read
+ * it on the face: `righting` its righting (`DesignWeights.picture: 'faceRighting'`, P1), `on` its righting and its grip,
+ * about half of today's (`'face'`, P2). Only the two values; anything else, off. Nothing on the default rider.
+ */
+export function facePictureSwitch(search?: string): { facePicture?: 'on' | 'righting' } {
+  const v = devParam('facePicture', search)?.trim();
+  return v === 'on' || v === 'righting' ? { facePicture: v } : {};
 }
 
 /**

@@ -2286,6 +2286,15 @@ export interface AttachedRiderOptions {
    */
   deepPicture?: 'on';
   /**
+   * **The board on the face in the balance's picture** (step 3.9q phase 22, `?facePicture=on|righting`;
+   * `docs/research/stability/held-line/README.md` phases 6 and 22): from 9 m/s the balance's designs are built on the
+   * righting phase 6 read on the face (`'righting'`, `DesignWeights.picture: 'faceRighting'`, P1) or on that righting and
+   * the face's grip, about half of today's (`'on'`, `'face'`, P2), in every stance (`facePicture.ts`). His weights, the
+   * delay, the muscles and every bound are unchanged. With `deepPicture: 'on'` the deep picture is the one built.
+   * Opt-in, off by default, pinned off for online rooms; the new surfer only.
+   */
+  facePicture?: 'on' | 'righting';
+  /**
    * **The slip the board makes** (step 3.6s, `?slipAim=loose|game|both`; `docs/research/stability/slip-aim/README.md`):
    * the balance's own design only (`PredictiveController`'s `SlipAim`): `'loose'` the slip's cost relaxed ten times,
    * `'game'` the aim's slip at a tenth with its yaw rate kept and the feed-forward re-solved, `'both'` the two.
@@ -3640,6 +3649,10 @@ export class AttachedRider {
     const speedWeights: { plantSpeed: PlantSpeed } | undefined = options.plantSpeed === 'face' || options.plantSpeed === 'taper' ? { plantSpeed: options.plantSpeed } : undefined;
     // Step 3.6t: `deepPicture` reaches the same weights route, by value, so an explicit `picture` in `balance.weights` wins.
     const pictureWeights: { picture: 'deep' } | undefined = options.deepPicture === 'on' ? { picture: 'deep' } : undefined;
+    // Step 3.9q phase 22: `facePicture` reaches the same weights route, by value, and only without the deep picture, so
+    // an explicit `picture` in `balance.weights` wins and `deepPicture` keeps its own.
+    const facePictureWeights: { picture: 'face' | 'faceRighting' } | undefined = pictureWeights ? undefined
+      : options.facePicture === 'on' ? { picture: 'face' } : options.facePicture === 'righting' ? { picture: 'faceRighting' } : undefined;
     // Step 3.8b (`twistPicture`): the legs' twist in the picture, only with `legTwist`, by value (and the damping lever's
     // share, only when it acts), so an explicit `twistLegs` in `balance.weights` wins.
     // Its diagnostic halves (`'estimate'`, `'gains'`, registration addendum 1) ride the same route.
@@ -3654,8 +3667,8 @@ export class AttachedRider {
     const ownPicture = scopedPicture ? undefined : pictureWeights;
     // Step 3.8c (`ankleLever: 'on'`): the picture's ankle by the body's law, by value, so an explicit one in `balance.weights` wins.
     const leverWeights: { ankleLever: true } | undefined = options.ankleLever === 'on' ? { ankleLever: true } : undefined;
-    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || twistWeights || leverWeights
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...twistWeights, ...leverWeights, ...options.balance?.weights }
+    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || facePictureWeights || twistWeights || leverWeights
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...facePictureWeights, ...twistWeights, ...leverWeights, ...options.balance?.weights }
       : undefined;
     const deepWeights: DesignWeights | undefined = scopedPicture
       ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...twistWeights, ...leverWeights, ...options.balance?.weights }

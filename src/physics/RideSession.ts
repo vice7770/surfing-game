@@ -302,6 +302,8 @@ export interface RideSessionOptions {
   turnFirst?: 'aim' | 'on';
   /** The validated picture in the deep stances (step 3.6t; `AttachedRiderOptions.deepPicture`) — the `?deepPicture` dev switch. */
   deepPicture?: 'on';
+  /** The board on the face in the balance's picture (step 3.9q phase 22; `AttachedRiderOptions.facePicture`) — the `?facePicture` dev switch. */
+  facePicture?: 'on' | 'righting';
   /** The slip the board makes (step 3.6s; `AttachedRiderOptions.slipAim`) — the `?slipAim` dev switch. */
   slipAim?: 'loose' | 'game' | 'both';
   /** The turn on a calm entry (step 3.6u; `AttachedRiderOptions.deepScope`, `slipShare`) — the `?deepScope` and `?slipShare` dev switches. */
@@ -460,6 +462,7 @@ export class RideSession {
       ...(options.notchScope ? { notchScope: options.notchScope } : {}),
       ...(options.turnFirst ? { turnFirst: options.turnFirst } : {}),
       ...(options.deepPicture ? { deepPicture: options.deepPicture } : {}),
+      ...(options.facePicture ? { facePicture: options.facePicture } : {}),
       ...(options.slipAim ? { slipAim: options.slipAim } : {}),
       ...(options.deepScope ? { deepScope: options.deepScope } : {}),
       ...(options.slipShare ? { slipShare: options.slipShare } : {}),

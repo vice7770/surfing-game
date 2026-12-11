@@ -22,6 +22,7 @@ import { HEAVE_AT, N_HEAVE, boardDerivatives, lateralCompliance, twistRows, twis
 import { WOBBLE } from './wobbleKnobs';
 import { MEASURED_PICTURE, MEASURED_WATER, measuredMultipliers, type MeasuredMultipliers } from './measuredPicture';
 import { deepPictureMultipliers } from './refitPicture';
+import { facePictureScales } from './facePicture';
 
 export type Mat = number[][];
 export const zeros = (r: number, c: number): Mat => Array.from({ length: r }, () => new Array<number>(c).fill(0));
@@ -1097,8 +1098,14 @@ export interface DesignWeights {
    * (`refitPicture.deepPictureMultipliers`, 3.6r's arm `picture`); shallower (the 0 and 0.195 m knots, standing tall)
    * the shipped plant. The design, the filter, the prediction and the aim follow the plant; his weights are unchanged.
    * It does not combine with `heaveSense` or `plantSpeed` either.
+   *
+   * **The face picture** (step 3.9q phase 22, `'face'` and `'faceRighting'`, the `?facePicture=on|righting` dev switch;
+   * `docs/research/stability/held-line/README.md` phases 6 and 22): from 9 m/s (none at 8.5 m/s and below, linear
+   * between) the water's righting is scaled to what phase 6 read on the face, and with `'face'` its grip as well
+   * (`facePicture.facePictureScales`): the scales go to the shipped call's own `scales`, every other option of that call
+   * unchanged, in every stance. Omitted, no scale is passed and the call is the shipped one.
    */
-  picture?: 'measured' | 'deep';
+  picture?: 'measured' | 'deep' | 'face' | 'faceRighting';
   /**
    * **Step 3.8b: the legs' twist in the picture** (`?twistPicture=on`, only with `?legTwist=chain|braced`;
    * `docs/research/stability/agile-compress/README.md`). The plant every design is built on gives the twist the planted
@@ -1644,6 +1651,10 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     // Step 3.6t (`picture: 'deep'`): R1 fading to today's by the cap, at the 0.30 and 0.45 m knots only; shallower, the
     // shipped call below.
     const deepM = w.picture === 'deep' ? deepPictureMultipliers(speed, depth, rail) : undefined;
+    // Step 3.9q phase 22 (`picture: 'face'` or `'faceRighting'`): the face's scales on the shipped call (and on the two
+    // designs below that rebuild it). Below 8.5 m/s, or omitted, nothing is spread and the call is the shipped one.
+    const faceS = w.picture === 'face' || w.picture === 'faceRighting' ? facePictureScales(speed, rail, w.picture) : undefined;
+    const scaled: { scales: number[] } | undefined = faceS ? { scales: faceS } : undefined;
     // Step 3.8b (`twistLegs`): the legs' twist at this knot's depth (`legTwistAt`). Omitted, the shipped call below.
     const legs = w.twistLegs === 'chain' || w.twistLegs === 'braced' ? legTwistAt(depth, w.twistLegs, w.twistLegs === 'braced' ? (w.twistLegDamp ?? 0) : 0) : undefined;
     const twist: { twistStiffness: number; twistDamping: number } | undefined = legs ? { twistStiffness: legs.stiffness, twistDamping: legs.damping } : undefined;
@@ -1651,19 +1662,19 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     const lever: { ankleLever: true } | undefined = w.ankleLever ? { ankleLever: true } : undefined;
     const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
       : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
-      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...scaled });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     // Step 3.8b (`twistLegsPart`, a diagnostic): one half of the design on the legs' picture, the other on today's twist.
     if (twist && w.twistLegsPart !== undefined) {
-      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...scaled });
       const other = WOBBLE.designDelay < 0 ? design(today.y, today.t, w) : design(today.y, today.t, w, WOBBLE.designDelay * CONTROL_STEP);
       d = w.twistLegsPart === 'estimate' ? { ...d, k: other.k } : { ...other, k: d.k };
     }
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
       // The gains stay the shipped ones, designed on the free plant, with no gain on the four board states: the rider
       // feels and anticipates the board, and does not try to steer it. `DesignWeights.heaveGains` has the measurement.
-      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
+      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...scaled });
       const gains = WOBBLE.designDelay < 0 ? design(ten.y, ten.t, { ...w, heaveSense: false })
         : design(ten.y, ten.t, { ...w, heaveSense: false }, WOBBLE.designDelay * CONTROL_STEP);
       const pad = new Array<number>(d.phi.length - N_STATE).fill(0);

@@ -617,6 +617,12 @@ export interface SurfZoneConfig {
    */
   deepPicture?: 'on';
   /**
+   * Step 3.9q phase 22 (`RideSessionOptions.facePicture`; `docs/research/stability/held-line/README.md`): the new
+   * surfer's balance designs from 9 m/s on the righting phase 6 read on the face (`righting`, P1), or on that righting
+   * and the face's grip (`on`, P2). The `?facePicture` dev switch, opt-in, to ride; online rooms run the default.
+   */
+  facePicture?: 'on' | 'righting';
+  /**
    * Step 3.6s (`RideSessionOptions.slipAim`; `docs/research/stability/slip-aim/README.md`): the slip the board makes — the
    * new surfer's balance with the slip's cost relaxed (`loose`), its aimed slip at the game's (`game`), or both. The
    * `?slipAim` dev switch, opt-in, to ride; online rooms run the default.
