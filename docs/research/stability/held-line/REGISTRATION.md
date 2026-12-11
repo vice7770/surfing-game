@@ -1830,7 +1830,7 @@ Either way the next step on the line is Vicente's call.
   the same water. The read is its yaw rate toward its slide against the ridden board's, over the same window.
 - **If it does not run,** the reason is given.
 
-### T.3b (01:58 UTC: after T.3's closure failed and before any split value was read)
+### T.3b (01:57 UTC: after T.3's closure failed and before any split value was read)
 
 - **T.3's check against the motion failed as registered.** The R² was 0.875 on `band` and 0.866 on his way, under 0.90.
   The fitted inertias were 0.423 and 0.384 kg·m², 9.7 % apart.
@@ -1849,3 +1849,70 @@ Either way the next step on the line is Vicente's call.
 - **If it passes,** the split is read as T.2 and T.4 registered, on seeds 1–8 (the same ledger code on 6–8). The
   hand-back says plainly that T.3 failed as registered and that the split rests on T.3b.
 - **If it fails,** the split is not read.
+
+### T.2c (02:07 UTC: after T's call on the world's up was read, before any run below): the split about the board's own up axis
+
+**Why.** T.3b passed, and the split was read as registered (T.4's call on the world's up is reported as it came out).
+The read shows a pattern that the world's axis can make:
+- the hull's impulse and the feet's are both large and of opposite signs;
+- the board's own `total` is small beside them.
+
+On a board rolled across the face, the world's up carries a share of the board's **pitch** moments, the share being
+the lateral axis's rise (`left_y`, the sine of the roll). The rider's weight on the deck and the hull's lift make a
+large pitch couple. Projected this way, that couple reads as yaw of opposite signs in the hull and the feet, without
+turning the nose in the deck's plane. Neither part pushes along the deck: about the board's own up, a load along the
+board's up has no moment.
+
+So the question is read again about **the board's own up**. That is the axis that turns the nose against the slide in
+the deck's plane.
+
+**The data.** Every run has had the pitch ledger on (`PROBE`), but its `p` row is written only with `PITCH=on`.
+- **New runs:** `hisway` and `hisway:band`, Big seeds 1–8, A0, 8 s, his address, fins 1.
+- **The setup is phase 11's:** the same bundle (`bin/fins-probe.mjs`), `PEEL=on`, `FINTAP=on` (for the board's
+  angular velocity, `wb`), plus `PITCH=on`.
+- **At most 4 processes.** The caps are read before each start.
+
+**The control** (gating):
+- Every row of the two scripts, of every kind the reference wrote, must be equal byte for byte:
+  - to `p11x1`'s on seeds 1–5;
+  - to `p9`'s (`band`) and `p8`'s (`hisway`) on seeds 6–8.
+- The fins' tap must equal `p11x1`'s on seeds 1–5.
+- Seeds 1–4 run first, behind a gate. If they differ, nothing after the gate runs and nothing is read.
+
+**The part about the board's up.** Each part X has three ledger entries:
+- `y_X` about the world's up;
+- `q_X` about the board's forward (+ lifting the left rail);
+- `m_X` about the board's lateral axis (+ lifting the nose, which is about −left).
+
+So τ_left = −`m_X` and τ_fwd = `q_X`, and:
+
+X_up = (`y_X` − τ_left·left_y − τ_fwd·fwd_y) / up_y
+
+- The frame is the `b` row's, at the step's end. The axis moves about 1° within a step at the turn rates measured.
+- The sign is the yaw ledger's (+ turns the nose toward the board's left), then signed with the slip as in T.2.
+- The parts are the same groups: W (fins, rails, hull, rest), R (the residual), G, and T (the board's own).
+- **R's parts:** R_L = −`low`·Δ`turn`/dt and R_tw = `jTw`/(`sH`·`uy`) are the coupling's torques **about the body's
+  up** (`AttachedRider.up`, the heading banked by the ankle), not the board's. They are used as the board-up parts.
+  R_f,up = R_up − R_L − R_tw is therefore approximate. The rows give a proxy for the angle between the two ups,
+  |acos(`uy`) − acos(`bu_y`)|, and its p90 is reported. If that p90 is over 20°, R's sub-split is not read; R_up is.
+- **The yaw rate about the board's up:** `wb`·`bu`, from the tap.
+
+**The closure** (gating the read):
+- (a) Each of the three ledgers' totals against the motion, (R I_b Rᵀ Δω)·axis / dt from the tap's `wb`, as in T.3b:
+  `yTot` on world up, `qTot` on the board's forward, `mTot` on its −left.
+- (b) T_up against the same on the board's up.
+- **The pass line,** on each axis and each arm: an OLS slope through the origin of 0.95–1.05, and an R² of 0.95 or more.
+- If any fails, the board-up split is not read and that is reported.
+
+**The call:** T.4's rules, applied to W_up and R_up.
+
+**Predictions [I]:**
+- The control passes (0.95), and the closure passes (0.85).
+- Pooled on `band`'s sliding steps, |hull_up| < ½|hull_y| and |R_f,up| < ½|R_f,y| (0.65).
+- The fins turn the nose toward the slide on 80 % or more of `band`'s sliding steps (0.75).
+- `band`'s call about the board's up:
+  - water-driven 0.45;
+  - rider-driven 0.35;
+  - mixed 0.2.
+- The board's yaw rate toward the slide about its own up has a p50 within 20 % of the world-up one (0.6).
+- His way: under 15 % of steps sliding (0.7); where it slides, the same call as `band` (0.4).

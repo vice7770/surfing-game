@@ -1,0 +1,13 @@
+# 3.9q phase 12, amendment T.2c: the yaw split about the board's own up needs the pitch ledger's `p` row (PITCH=on; the
+# ledger itself was always on). Phase 11's bundle and setup at fins 1 (PEEL=on, FINTAP=on, KNOBS=fins=1), the two scripts
+# only. Seeds 1-4 first: the control (every row of both scripts equal to p11x1's), then 5-8 behind the gate.
+p12|A0=@1,8|1|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p12|A0=@1,8|2|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p12|A0=@1,8|3|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p12|A0=@1,8|4|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+gate|<scratch>/runs/p12/control.txt
+p12|A0=@1,8|5|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p12|A0=@1,8|6|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p12|A0=@1,8|7|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p12|A0=@1,8|8|big|hisway,hisway:band||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+endgate
