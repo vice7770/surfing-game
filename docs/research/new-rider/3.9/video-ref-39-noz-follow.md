@@ -98,3 +98,63 @@ Beats of the one move (a vertical re-entry off the lip, with a fold before it):
 - **Kirra (`3.4/kirra-reference.md`): disagrees on the arms.** It reports arms **staying at or below shoulder height until the final vertical hit** and tracking the trunk rotation, with one arm up only at the top. Here **one arm is overhead about 0.4-0.5 s before the board is vertical** (300.55-300.70), while the trunk is still folded, and the **arms move independently of the trunk**, not with it. It agrees that the vertical hit's body is above and behind the board with a head-first lean toward the face, and that a deep low is followed by a tall stance.
 - **Movement map "Top turn and re-entry":** it says "often the rear arm is overhead, but how early it goes up is disputed". This read supports "early": up by 0.4-0.5 s before vertical. **Which arm** (lead or rear) is uncertain: the rider's left arm (viewer-left) goes up, and if the board's nose points left he is left-foot-forward, so this would be the **lead** arm, against the map's "rear arm"; I rate this low confidence because the side is inferred, not seen.
 - **Agrees with** earlier reads that the depth is carried in the trunk more than in the legs, that the deep crouch is a short spike (here after a landing, about 0.6 s), and that a standing stance returns tall and wide.
+
+## The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 02:40 UTC)
+
+I checked the read on fresh frames in my own tab at hd1440, the player's best. Every frame was stamped, and each requested time equalled the time reached.
+- **The frame grid:** 13 seeks on a 1/120 s grid from 300.0 and from 301.0, each differenced on a 256×144 copy.
+- **Whole-frame survey tiles:** 300.1–301.6 at 0.1 s.
+- **Crops at about 0.23–0.28×:**
+  - the window: 299.8, 300.0, 300.25, 300.3, 300.4, 300.5, 300.6, 300.7, 300.8, 300.9, 300.95, 301.05, 301.2 and 301.35;
+  - the exit: 301.6, 301.9, 302.15, 302.3, 302.45 and 302.6.
+- **300.8 on a 50 px grid,** at 1:1 (the legs) and at 0.67× (the whole rider).
+
+**A method note.** The first grid, taken 180 ms after each seek, showed runs of consecutive changes that no fixed frame rate gives. With 450 ms after each seek, both grids alternate cleanly: an exact duplicate, then a change (12–23 of 255). At 1440p, a frame drawn 180 ms after its seek can still be the previous picture. Future reads at 1440p should wait about 450 ms.
+
+**Confirmed.**
+- **The stream:** a true 60 fps, with no slow-motion factor found.
+- **The camera:** a close follow cam from a surfer behind the rider, on a wide lens that swings and rolls.
+- **The window:**
+  - Tall and upright from behind at 299.8–300.25, with a wide stance and the arms bent out at the sides.
+  - The fold begins at 300.3.
+  - One arm is thrown up and back by 300.5, while the other stays low.
+  - The board turns up the face from 300.6.
+  - The board is near vertical at 300.95–301.2, and the feet stay on the deck: both are on it at 300.95 and 301.05.
+  - He lands with the board flat in the foam and the arms spread wide at shoulder height (301.35).
+- **The order:** the fold, then the arm, then the board, then the board vertical, about 0.65 s after the first fold frame.
+- **The exit:**
+  - a crouch in the foam, 301.6–302.15;
+  - a rise, 302.15–302.45;
+  - tall with a wide stance by 302.45–302.6.
+
+**Corrected.**
+1. **The leg chain at 300.80 is withdrawn.**
+   - The frame is not side-on. It is a rear three-quarter view: the back of the head and the left flank face the lens.
+   - The visible leg is the rear leg, not the front: its foot is on the tail's traction pad. The front leg is mostly hidden behind it.
+   - The visible leg's thigh is foreshortened. With the hip joint placed anywhere from the buttock's crease to the groin, I measure a thigh/shin of about 0.5–0.7. The chain itself comes out at about 0.74–0.79, close to the read's, but it fails the gate.
+   - The read's 0.96 would need the hip joint at about the waist.
+   - So no leg figure stands from this clip, and the depth stays a visual band.
+2. **The 35° lean at 300.80 is withdrawn.** In a rear three-quarter view the in-picture lean mixes the forward lean with the lean toward the face; my landmarks give 45–50° in the picture. No trunk angle stands.
+3. **The fold's timing.**
+   - In the picture the trunk is at about 45–50° at 300.4–300.5, and near horizontal only at 300.6–300.7.
+   - The camera swings from behind toward the side over the same frames, so part of the apparent deepening is the view.
+   - So the fold grows over 300.3–300.7. The read's "upright to near horizontal in 0.15–0.2 s (300.25 to 300.45)" is withdrawn.
+4. **"Overhead".** The thrown arm is up and back relative to a folded trunk. It points above the head in the picture, not along the body's long axis.
+
+**Codex's notes, read after this document was pushed** (`codex/clip-candidates`, `codex-candidates.md`: the roll-onset table row, and "Closest footage"):
+- **The camera:** a "low external follow from a separate surfer", in a "rear/oblique view". That agrees with the camera, and with the correction that 300.8 is not side-on.
+- **The stream:** 60 fps, agreeing with the grid.
+- **The roll:** Codex proposed the window for the roll's onset, with the horizon to be verified. The read refused the roll, because the camera rolls on its own and the lens is behind; I agree.
+- **The sequence:** "the rider shifts down and banks toward the face" at 300.30–300.55, then "the crest masks the right-side view as the rider climbs". This agrees with the fold and the board turning up.
+
+**What clip 39 adds to the movement map** (to be merged with the other clips):
+1. **A vertical re-entry built in order:**
+   - the trunk folds;
+   - one arm is thrown up and back;
+   - the board turns up the face and goes near vertical about 0.65 s after the fold begins, with both feet on the deck;
+   - he lands with the arms spread wide.
+2. **The arms do different things at every beat:** bent out at the sides, then one thrown up while the other stays low, then both wide at the landing. They move as a pair only at the landing.
+3. **After the landing,** a crouch in the foam of about 0.5 s, then a rise of about 0.3 s to tall.
+4. **Three vertical boards in about 8.5 s** (300.95, about 303 and about 305). Only the first is readable.
+
+**Still open:** every leg figure and trunk angle; which arm is the lead arm; the second and third lip events.
