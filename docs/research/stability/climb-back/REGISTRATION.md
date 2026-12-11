@@ -367,8 +367,51 @@ A failed control stops the lines it anchors until it is explained.
 
 ## 12. Amendments
 
-Dated, and committed before the rows they govern. None yet.
+Dated, and committed before the rows they govern.
 
-- **Pending, known now:** the owner chose "Snap first" at about 16:31 UTC, so round 3.9r takes the movement slot before
-  this round runs. If 3.9r changes Snap or the turn's code, this registration is amended (the base revision, §9.1's
-  reference rows and any prediction it moves) before any row.
+### Amendment A (2026-12-11, about 19:07 UTC; before any build, run or row of this round)
+
+**A.1 Round 3.9r changed nothing this round stands on.** The owner chose "Snap first" at about 16:31 UTC, so 3.9r
+took the movement slot first. Its phase 1 is done (`claude/fast-snap` 261f6275) and built nothing:
+`git diff 31718979 261f6275 -- src scripts` is empty (checked at 18:51 UTC). So the base revision, §9.1's reference
+rows and every prediction of §6 stand as written. The coordinator lifted the hold at about 18:50 UTC.
+
+**A.2 Seen since the registration (disclosed).** 3.9r's README and `out/d1-chain.md`, read after §6 was committed and
+before any row of this round. I checked each of these against its file:
+- On flat water the board's heading turns about as fast as a banked turn at the body's lean, g tan(lean) / V (the
+  quarter-second windows of `out/d1-chain.md` agree within about 20°/s). At the lean's full 50° that is 96, 71 and
+  59°/s at 7.0, 9.4 and 11.4 m/s.
+- The lean asked comes in at `LEAN_IN_RATE` 1.4 rad/s (`AttachedRider.ts:778`), and the body's lean trails it: about
+  10° at +0.5 s on its D1 rows, when 40° is asked.
+- On the new rider the old twist rotor rests (`twistStep` sets the twist asked and returns, `AttachedRider.ts:6126`).
+- Its D3 (from a real catch, 9.5 m/s): a turn back pressed out of an up turn keeps turning the old way (−26° at
+  +0.5 s with Snap, −29° without), and the lean passes zero 0.89 s after the press with Snap, 0.86 s without (9 of 17
+  plain turn backs never cross).
+
+No number of this registration is changed by them. T1's lead of 0.9 s was taken from 3.9j's rb1, and 3.9r's D3
+gives the same time from another bench. No prediction is changed: they were written before I read these.
+
+**A.3 The climb drive's details, fixed before its code runs.**
+- T1–T3 are read from the label on and written in the `c` row. They act from the step the S-line's up turn ends, and
+  not before, so §9.2's control holds. T3's 4.0 s count from the label.
+- On a later climb (§2.2's "it climbs again") the triggers act from the step after the one that starts it.
+- The crest's speed and k are held at their last readable values through gaps, as 3.9q's `placedStick` holds them. If
+  no k was ever readable, the turn down aims 50° from the wave's travel (the S-line's angle). The shift is 0 when the
+  metres ahead cannot be read.
+- The `c` row carries the values the drive read before the step.
+- With `BODYROW=on` the probe also writes 3.9q phase 17's `bd` row (the body's place) on S-line and climb rides, for
+  §4's lean from the force line. Read only.
+
+**A.4 The held start rides both arms in one process.** §2.3 and §10 planned 12 processes. Instead each seed and water
+is one process (6 in all), with `--arms 'A0=;P2=&facePicture=on'`:
+- each arm's rider options are built from the address plus the arm's extra, as the S-line probe builds its variants
+  (the process stops if any key outside the rider's differs from the base);
+- on each crest, each arm rides an S-line rider and a climb rider, both placed as C2b placed its S-line rider, each
+  with a wave frame of his own. Riders read the water and never push it;
+- the original S-line rider of 3.9j's probe stays as it was. §9.4's control is read on it (equal to C2b's files), and
+  A0's new S-line rider must equal it sample for sample (a check of the new stepping code).
+
+**A.5 Control §9.1's rows.** Compared: every row kind 3.9q's files hold (`stand`, `weights`, `sd`, `f`, `o`, `w`, `b`,
+`r`, `s`, `lc` and the closing rows), in order, on `hisway`, `hisway:sline` and `hisway:sline1`. Left out: the
+wall-clock fields, and this round's new `c` and `bd` rows. 3.9q's A0 reference was made with `BODY=on` (its body
+tap writes to files of its own); this round's runs do not set it.
