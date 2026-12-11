@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 12:37 UTC (coordinator): the foam consult is back; water-light stills come next.**
+  - **The consult** (Fable 5.2, xhigh; ride-everything fc8f1ec7, `docs/research/water-physics/notes/foam-body/`).
+    - **Cause 1, checked in the code:** the water is the problem, not the foam.
+      - The Canyon's Rich water body gain is still 4, so foam capped at 0.50 reads as bright as the water (0.97–1.13
+        at midday).
+      - The cap's partner, `?waterLight=on` (gain 1, exposure 1.6), is on by default only in the 2 m pool.
+    - **The other causes:**
+      - The foam has no thickness and no real age.
+      - It has one lace pattern at every age.
+      - The roller is shaded as a solid.
+    - **The proposal:** an engine thickness-and-age rule fed by the existing air field, drawn behind `?foamBody=` in
+      four phases. It waits for his word.
+    - **Fable use:** this consult took Fable's weekly use from 0 % to 3 %.
+  - **Next:** G10 makes stills of his water today, a half-way water (gain 2) and `waterLight=on`, as foam sheets and
+    one wide sheet. He chooses from the pictures.
 - **Status, 2026-12-11, about 12:24 UTC (coordinator): W3 stopped on a wrong premise, and it is re-registered.**
   - **The builder's stop** (`claude/steep-takeoff` 6de8eea1):
     - C0 passed exactly: K0 4,846 of 4,846 rows and T 12,876 of 12,876.
