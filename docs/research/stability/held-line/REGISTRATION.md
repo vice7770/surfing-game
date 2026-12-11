@@ -3624,3 +3624,10 @@ unchanged. Nothing else in AE changes.
   test-wave files re-read, AE.4 5); the full report on, and its quick table re-read; then the gate. Each report runs
   alone.
 - Nothing else in AE changes.
+
+### AE.11 Addendum (13:34 UTC, after P2's first-turn read, before any P1 first-turn run): the gate opens
+P2 moved something on the first-turn bench by AE.7's rule: L1 21 → 13 of 43 (a drop of 8; the rule's 3), and beside
+it L5 (54 → 38 °/s), L6 (−2.84°), G1 (−5.56°), O1 and O2 (hw: 27 → 5 and 56 → 76). So the gate of `jobs-p22b.txt` is
+written `run`, and P1's first-turn jobs follow the stability runs. One correction to the read script, not to a reader:
+`p3turn.py` pairs only arms it is given, so it is called with `--arms A0,P2` (as phase 5 gave it its base among the
+arms); the first call, with `--arms P2`, printed no pairs.
