@@ -11279,3 +11279,36 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 **Still open:** P2's question ("Do you want to ride P2 to feel the first fast turn?").
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · The frame-rate run done; part 5 resumed; 3.9r dispatched (the fast snap); the movement map's version 4 started
+
+**The frame-rate run** (the orchestration's G10 run, `claude/look-g10` d59bfc12, 16:17–16:41 UTC, on battery), its result as relayed:
+- Low, Medium, High and Ultra hold 60 fps at his full address, with the sea at 0.999–1.001.
+- At the 120 Hz cap, the guard settles at 60.8 fps with the sea at 0.991, 0.988 and 0.990 over three runs: at the 0.99 line, one run 0.002 under it.
+- No surfer-track action is needed.
+
+**Resumed and dispatched,** about 16:44–16:46 UTC:
+- **3.9k part 5** (the re-fall): its hold lifted, with 3 processes. It has one sea (K seed 1), one flat control and the quick stability report left.
+- **3.9r, the fast snap,** on Fable at xhigh. The work order is `docs/research/stability/fast-snap/BRIEF.md` on `claude/fast-snap` de4d8baa, from `claude/held-line` 31718979.
+  - **The question:** how fast today's Snap turns the board on his ride, and what limits it. Then, can the rider's own movement make a snap that turns about a quarter turn in about half a second, with the tail breaking loose and gripping again, the rider staying on, and the board carrying on along its new heading?
+  - **Phase 1** is probe-only: drives on flat water, on the face from the held start (both waters), and from a real catch; arms A0 and A1; a yaw-moment ledger by term.
+  - **Phase 2** is a rider-side switch, off by default and acting only under Snap, or options for his call.
+  - **The lines:**
+    - G1, his target: a quarter turn by 0.8 s from the press, and the middle 60° in 0.4 s or less;
+    - G2: the stick sets the sharpness;
+    - G3: no other turn slower;
+    - S1–S3: falls no more than A0's, and the stability report;
+    - R1: the board carries on along its heading;
+    - R2: no weathervane back;
+    - V1: speed lost per 90° no more than A0's.
+  - **His rule of 2026-11-05 binds:** "If the sharper pivot can't be had without falls, don't force it."
+  - **The prior attempts it must not rebuild:**
+    - snap-stance round 2's pivot about the rider, which he rejected;
+    - snap-quick, snap-fan (and the advisor's ruling), snap-upturn, snap-stamp, snap-carve, rider-agile, snap-legs and snap-rail-change;
+    - the unmerged `claude/snap-body-yaw`;
+    - 3.8o–3.8t.
+  - **All of those predate the new rider** (2026-11-13). No round since has measured Snap's pace.
+- **3.9h, the climb-back,** stays parked after its reading and registration, by his "Snap first".
+- **The movement map's version 4** (clip 41) was started on a Sonnet agent at medium effort, on `claude/movement-map-v4` from c8105a96. It will be checked claim by claim before it is merged here and the private page republished.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
