@@ -329,3 +329,18 @@ The orchestration noticed that the picture's two face curves read 1.5° and 0.1�
   - 107 of the `top` snaps are at the crest inside the first second.
   - The plain S-line turn back without Snap falls about as often as its Snap twin: 21 of 25 against 21 of 24.
   - On flat water, his way, 25 of 36 Snap cells fall, against 15 of 24 for the plain carve.
+
+## Coordinator's second correction (Claude, Opus 5.5, 2026-12-11, about 20:30 UTC)
+
+The water-physics advisor (round 3.9s, phase 0, `claude/snap-pivot` b399e44e) found these two errors in §4, term 6 and §9, item 3. I checked both on the raw rows (`<scratch>/39r/runs/flat/A0/d1.jsonl` and `x.jsonl`).
+
+1. **The reference point.** `cop`, `copPre`, `copMin` and `Ch` are measured from the board's mid-length, about 0.89 m from the tail, not from the stance's middle (0.615 m). Through a 1.0 s hold of today's Snap (his way, full stick), measured from the tail:
+   - **the feet's centre of pressure** (`pc.Nz`): 0.77–0.91 m before the press, 0.62–0.63 m at +0.3–0.6 s, 0.54–0.60 m at +0.6–1.0 s, and 0.46–0.51 m after the release;
+   - **the centre of mass:** 0.72 m before the press, and 0.52–0.60 m at +0.6–1.0 s;
+   - **Snap's pressure target:** 0.39 m (`SNAP_PRESSURE`: 0.22 m behind the stance's middle);
+   - **the fins' centroid:** 0.217 m.
+
+   So "0.33–0.39 m behind the stance's middle" should read "0.33–0.39 m behind the board's mid-length". That is 0.06–0.12 m behind the stance's middle, and about 0.35 m ahead of the fins. At that station the fins hold the board on its path.
+2. **`tail10` barely moved the weight.** Its target asked 0.10 m further back. From the press, the feet's centre of pressure moved 0.002–0.003 m by +0.1–0.3 s and 0.011–0.019 m by +0.3–0.6 s. "0.10 m further changes the heading by 0.3° at most" therefore tests only that small move. Whether the weight further back makes a yaw is untested.
+
+Neither error changes the round's verdict: today's Snap is a banked carve, and nothing in it makes a yaw. The corrected text goes into How the Surfer Moves version 98, step 5a.
