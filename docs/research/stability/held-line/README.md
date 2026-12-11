@@ -155,6 +155,16 @@
       weight into the face, about 10° at 70 N·m, and nothing here asks for that lean.
     - **Next proposed:** the same pair, with the body's lean asked into the face by that angle, through the game's lean
       input rather than the balance.
+20. The lean asked toward the face through his stick (phase 18).
+    - **With the bank's moment paired on his body, the lean asked changes nothing that matters.** Every rider still
+      falls within 1.35 s, his bank comes no nearer the face, and his ankle stays far past the sole.
+    - **On its own, the lean banks the board 1–2° more** (β 3.5–4.1°, against 2.1° with the heading held alone). His own
+      push into the face rises by about 30 N·m, half of what a 15–20° bank takes, and the water takes it back near
+      flat. The board still runs off the face.
+    - **The stick's lean barely steers the board:** the yaw hand needs about 1 N·m more.
+    - **Why:** his body stops 12–15° short of the lean asked, and on a board pointing about 27° off straight down, a
+      lean across it is mostly a lean along the face.
+    - **Next proposed:** read why the body stops short of the ask: its own force line, or the balance's plan.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -229,6 +239,13 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
     fall, and the lean by window;
   - the early trace of the hand and the ankle at tS 0.1–0.4 s (inline);
   - the pairing of each arm's rides with the control's on the same waves, for the stability system's rules (inline).
+- phase 18:
+  - AA (07:57, before any run; d04dbfa8; AA.0's line range corrected before any run in 23828318).
+
+  These were added after rows were read and are not registered:
+  - control 3 on the arms without a bank hand (`tools/p18roll.py`);
+  - the per-ride check of the ask at tS 0.5 s (inline);
+  - the water's roll against β across phases 16 and 18's arms.
 
 Every number below gives its input, sample, time and frame.
 
@@ -5012,6 +5029,217 @@ lean the game's own input asks for (as the stick's lean is), not the balance.
   the turn's pull.
 - **Here the lean is static,** sized to the board's moment on a straight line, not a turn's lean.
 
+## Phase 18: the lean asked toward the face through his stick (amendment AA)
+
+**The question** (the coordinator's brief, 07:51). With his body asked to lean into the face through the player's own
+lean channel:
+1. Can the balance then carry the bank's moment, paired on his body as in phase 17?
+2. Without any bank hand, does the lean alone bank the board toward 20° and hold the line?
+
+**The answer.**
+1. **No: the lean asked does not let the balance carry the pair** [M].
+   - **The falls:** every rider still falls within 1.35 s, across the face (p50 0.83 s at 10° and 0.90 s at 15°,
+     against 0.63 s without the lean).
+   - **His bank:** it comes no nearer the face than without the lean (−1.7° and −0.5° at p50), and stays 9–13° short
+     of the ask.
+   - **The ankle:** p90 613 and 489 N·m, against the sole's 96.
+   - **The reserve:** each ride's lowest is p50 0.000.
+2. **No: the lean alone barely banks the board, and holds no line** [M].
+   - **The board:** β p50 is 3.5° at 10° and 4.1° at 15°, against 2.1° with the heading held alone.
+   - **His push:** the rider's own roll into the face rises from −14 to +14 and +22 N·m, about half of the 65–71 N·m
+     that phase 16 found a 15–20° bank takes. The water rolls the board back by about as much (−21 and −28 N·m,
+     against +4).
+   - **The line:** the board still drops down the face (M a·s −144 and −137 N, against −152). By 3 s only 4 of 15 are
+     on the face, as with the heading held alone. More riders fall by 8 s (9 and 11, against 8), most of them below
+     the face after 6.6 s.
+3. **The stick's lean barely steers.** The yaw hand's p50 rises by about 1 N·m (4.9 against 4.1) and its p90 by about
+   6.
+4. **Why** [I].
+   - **The body falls short of the ask.** With the heading held, his bank comes 8.6° and 10.6° toward the face against
+     the held heading alone. But it starts 11° away from the face there and ends 12–15° short of the ask.
+   - **The lean goes mostly along the face.** The board points only about 27° off straight down the face, so a lean
+     across it goes mostly along the face: his lean toward the top of the face rises only 3–4°.
+   - **The water rights a near-flat board stiffly.** About 15–20 N·m per degree here, against about 1 N·m per degree
+     between 15° and 25° (read across arms; see the table below).
+   - **With the pair,** the test's stiff hand and the balance still fight as in phase 17, and the lean asked is lost
+     in that fight.
+
+**The lean channel** (AA.0, read at b39a2890). This is the channel his stick drives on his address:
+- `rider.steer = input.steer` (`src/physics/RideSession.ts:577`);
+- the ask, `wantOwn = steer × RAIL_RANGE` (50°), held within the turn's cap `most` (`AttachedRider.ts:4799`, `:4790`);
+- the ease into `leanAsked` at LEAN_IN_RATE, 1.4 rad/s (`:4828`);
+- the balance's reference, `leanIn = leanAsked` (`:5168`), passed as `predictor.tick(…, −leanIn, …, rail, faceTilt,
+  faceSense, …)` (`:5197`), with `rail` the schedule's rail for that lean (`:5131–5152`).
+
+On A0 the plan library is empty, so the stick's other uses there choose nothing. The hips' twist asked comes from
+`rotate`, not the stick.
+
+**Runs** (bundle `lean-probe.mjs`, built from 23828318; his address on the Canyon with `vb`, Big seeds 1–4, A0, 8 s;
+phase 17's env):
+
+| run | arms | UTC |
+|---|---|---|
+| `p18/A0` (AA.2) | `hisway:bank20b` (control), `bank20b:lean10`, `bank20b:lean15`, `hisway:slip0` (the lean-only arms' reference), `hisway:lean10`, `hisway:lean15` | 07:59–08:14 |
+
+**How the lean is asked (AA.1).**
+- **The steer:** each step the script sends s_f · (D / 50) · min(1, tS / 0.25).
+- **The side s_f:** read once on the ride's first standing step, from the board's left and the face's s at the board.
+  It was −1 on all 15 rides: the face is on the board's right on these waves.
+- **The ask that results:** `leanAsked` reaches s_f · D within 1° by tS 0.5 s on every standing ride.
+- **The lean-only arms:** `hisway:lean<D>` is `hisway:slip0` with the lean, so only U.7's yaw hand acts (the brief's
+  `HANDS=yaw`).
+
+### The controls [M] (`out/p18-control1.txt`, `out/p18-read.md`, `out/p18-roll.txt`, `out/p18-body.md`)
+1. **The controls are earlier phases' rides, byte for byte.**
+   - `hisway:bank20b`'s rows equal `p17/A0`'s on every kind `p17` wrote: 9,858 rows and 807 fin rows.
+   - `hisway:slip0`'s equal `p16h/A0`'s on every kind `p16h` wrote: 95,556 rows and 9,517 fin rows.
+   - 0 different.
+2. **The ask is made.** The `o` row's `ask`, signed toward the face, is within 1° of D at tS 0.5 s on 15 of 15 standing
+   rides on each lean-only arm, and 14 of 14 on each pair arm (one ride had fallen by then). The side check on seed 4's
+   first ride passed.
+3. **The roll ledger closes.**
+   - **Pair arms:** qAct on qTot, slope 0.9986–0.9997, R² 1.0000.
+   - **Arms without a bank hand:** 0.9999–1.0001, R² 1.0000. These have no `bk` row, so this is read with
+     `tools/p18roll.py` from the yaw closure's own pair of angular velocities. This read was added after the first
+     read.
+4. **The yaw hand holds the heading.** The slide error p50 is 0.59–1.55° on every arm.
+
+### The ride [M]
+At each time, the riders standing, on the face, ahead of the crest (p50, m) and their ground speed (p50, m/s):
+
+| arm | fell within 2 s / 4 s / by 8 s | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s | V.7 (a) N, (b) of 15 |
+|---|---|---|---|---|---|---|---|---|
+| `bank20b` (control) | 15 / 15 / 15 | 0 | 0 | 0 | 0 | 0 | 0 | −116.9, 0: no |
+| `bank20b:lean10` | 15 / 15 / 15 | 3, 3, 3.7, 8.7 | 0 | 0 | 0 | 0 | 0 | −127.5, 0: no |
+| `bank20b:lean15` | 15 / 15 / 15 | 5, 5, 3.3, 8.4 | 0 | 0 | 0 | 0 | 0 | −119.1, 0: no |
+| `slip0` (reference) | 0 / 0 / 8 | 15, 15, 3.7, 9.3 | 15, 11, 6.1, 11.2 | 15, 4, 10.2, 10.8 | 15, 3, 13.1, 8.9 | 15, 0, 15.3, 5.2 | 7, 0, 11.3, 3.9 | −151.6, 2: no |
+| `lean10` | 0 / 0 / 9 | 15, 15, 3.7, 9.3 | 15, 11, 6.2, 11.2 | 15, 4, 10.0, 10.9 | 15, 3, 12.7, 9.1 | 15, 2, 13.5, 5.6 | 6, 3, 6.6, 4.1 | −144.2, 2: no |
+| `lean15` | 1 / 1 / 11 | 14, 14, 3.7, 9.3 | 14, 12, 6.0, 11.1 | 14, 4, 9.6, 10.8 | 14, 3, 12.3, 9.1 | 14, 3, 12.7, 5.6 | 4, 2, 8.0, 4.4 | −136.9, 2: no |
+
+**Where they fall** (0.25 s before the fall; the side the capture point leaves by):
+- **The pair arms:** all 15 across the face.
+  - `bank20b:lean10`: 0.43–1.25 s, down 10, up 5.
+  - `bank20b:lean15`: 0.42–1.35 s, down 10, up 5.
+- **`slip0`:** all 8 below the face, after the board has run off it, at 6.68–7.90 s. The capture point leaves up the
+  face each time.
+- **`lean10`:** 8 below the face and 1 across it, at 6.83–7.95 s; up 9.
+- **`lean15`:** 1 across the face at 0.77 s, then 4 across and 6 below at 6.63–7.80 s; up 11.
+
+### The tilt and the moments [M]
+Over tS 0.25–3 s standing; moments p50 (p25 / p75), N·m, + toward the top of the face:
+
+| arm | β p50 (p10 / p90), deg | rail's share | heading from straight down p50 | bank hand: roll, pitch | the rider's own: roll | pitch | the water's roll (mean) | ankle abs aT p50 / p90, tS 0.25–3 s; tS 0–0.5 s | yaw hand abs p50 / p90 |
+|---|---|---|---|---|---|---|---|---|---|
+| `bank20b` | 18.8 (15.8 / 21.2) | 0.69 | 40.2° | 18.6, 19.8 | 46.0 (−110.1 / 89.6) | 119.3 | −57.0 | 151 / 564; 91 / 374 | 14.9 / 47.8 |
+| `bank20b:lean10` | 19.1 (16.1 / 22.6) | 0.71 | 40.3° | 75.9, 93.6 | −25.8 (−113.7 / 75.2) | 16.2 | −56.3 | 155 / 613; 78 / 324 | 17.0 / 52.4 |
+| `bank20b:lean15` | 19.1 (16.1 / 22.1) | 0.71 | 40.0° | 69.1, 88.5 | −18.3 (−133.1 / 76.0) | 30.8 | −57.4 | 149 / 489; 76 / 328 | 17.2 / 47.2 |
+| `slip0` | 2.1 (−0.2 / 17.2) | 0.34 | 24.5° | – | −13.6 (−28.1 / 21.1) | 130.7 | +4.3 | 26 / 55; 41 / 61 | 4.1 / 17.4 |
+| `lean10` | 3.5 (1.7 / 14.2) | 0.45 | 27.4° | – | 14.1 (8.5 / 33.6) | 128.6 | −20.9 | 15 / 55; 38 / 63 | 4.9 / 23.2 |
+| `lean15` | 4.1 (2.0 / 14.8) | 0.48 | 27.2° | – | 21.9 (15.6 / 39.8) | 129.4 | −27.6 | 21 / 58; 38 / 65 | 4.9 / 23.4 |
+
+On the pair arms the substeps paired are 0.664, 0.687 and 0.708 of the total.
+
+**The water's roll against the board's tilt** [M by arm; read as a curve, I]. The mean over tS 0.25–3 s on the held
+arms of phases 16 and 18:
+
+| arm | β p50 | water's roll (mean) |
+|---|---|---|
+| `slip0` | 2.1° | +4.3 |
+| `rail10` | 2.6° | −13.9 |
+| `lean10` | 3.5° | −20.9 |
+| `lean15` | 4.1° | −27.6 |
+| `rail20` | 11.0° | −38.1 |
+| `bank15` | 14.9° | −64.6 |
+| `bank20` | 20.0° | −70.7 |
+| `bank25` | 25.0° | −75.0 |
+
+Near flat it stiffens fast. Past 15° it grows slowly.
+
+### The lean, the body and the reserve [M]
+Over tS 0.5–3 s standing for the lean and the bank, and tS 0.25–3 s for the body. p50 (p10 / p90); + toward the face.
+"Against" is against the arm's reference: `bank20b` for the pair arms, `slip0` for the lean-only arms.
+
+| arm | lean asked | his bank (the ask's frame) | bank less asked | his bank against | lean from the vertical toward s; against | centre of mass less the uphill rail along s, m | lowest reserve p50; under 0.3 | against: lowest down / up by more than 0.10; falls new or sooner / gone or later |
+|---|---|---|---|---|---|---|---|---|
+| `bank20b` | 0 | 2.8 (−9.2 / 13.2) | 2.8 | – | 3.0; – | 0.273 | 0.002; 15 | – |
+| `bank20b:lean10` | 10.0 | 1.2 (−12.5 / 11.2) | −8.8 | −1.7 | −3.9; −6.9 | 0.206 | 0.000; 15 | 3 / 1; 0 / 3 |
+| `bank20b:lean15` | 15.0 | 2.3 (−7.8 / 12.6) | −12.7 | −0.5 | −3.4; −6.4 | 0.213 | 0.000; 15 | 3 / 0; 0 / 5 |
+| `slip0` | 0 | −10.9 (−19.5 / −1.0) | −10.9 | – | −11.4; – | 0.129 | 0.021; 10 | – |
+| `lean10` | 10.0 | −2.3 (−7.4 / 2.2) | −12.3 | +8.6 | −8.3; +3.1 | 0.144 | 0.045; 11 | 2 / 1; 5 / 1 |
+| `lean15` | 15.0 | −0.3 (−5.6 / 4.3) | −15.3 | +10.6 | −7.2; +4.2 | 0.150 | 0.029; 13 | 4 / 1; 9 / 2 |
+
+- **His bank is the rider's own bank angle about the heading,** the frame the ask is in (the `o` row's `bank`).
+- **On the held heading alone, the body leans 11° from the vertical away from the face.** The board slides down the
+  face there (M a·s about −150 N), so his force line tilts toward the beach.
+- **The lean asked brings his bank 8.6–10.6° toward the face, but only 3–4° of it goes toward the top of the face.**
+  The rest goes along it.
+- **The ankle's torque on the board (signed):**
+  - `lean10`: −14 N·m p50 and `lean15`: −21, against +17 on `slip0`;
+  - the pair arms: +49 and +43, against −41 on `bank20b`.
+- **The limiter at each fall** is the margin, except:
+  - `slip0`: 2 grip and 1 posture;
+  - `lean15`: 1 grip;
+  - `bank20b:lean10`: 1 knee.
+
+By the stability system's rules, every lean arm has regressions against its reference on these waves. These are probe
+arms, not the stability report's rides.
+
+### The predictions, scored [I] (AA.5)
+| # | prediction (probability) | result |
+|---|---|---|
+| 1 | control 1 passes (0.9) | yes |
+| 1 | control 2 passes (0.8) | yes |
+| 1 | control 3 passes (0.9) | yes (on the arms without a bank hand, read by `tools/p18roll.py`) |
+| 1 | control 4 passes (0.75) | yes |
+| 2 | `bank20b:lean10`: at most 3 of 15 fall within 2 s (0.3) | no: 15 |
+| 2 | `bank20b:lean15` (0.25) | no: 15 |
+| 3 | `bank20b:lean10` holds V.7 (0.2) | no |
+| 3 | `bank20b:lean15` (0.15) | no |
+| 4 | `bank20b:lean10`'s ankle p90 under 96 N·m (0.25) | no: 613 |
+| 5 | `lean10` alone: β p50 at least 15° (0.3) | no: 3.5° |
+| 5 | `lean15` alone (0.4) | no: 4.1° |
+| 6 | `lean10` alone holds V.7 (0.2) | no |
+| 6 | `lean15` alone (0.2) | no |
+| 7 | `lean10` alone: at most 3 of 15 fall within 2 s (0.55) | yes: 0 |
+| 7 | `lean15` alone (0.4) | yes: 1 |
+| 8 | `lean10` alone: his bank rises at least 7° against its reference (0.5) | yes: +8.6° |
+| 8 | `lean15` alone: at least 10° (0.45) | yes: +10.6° |
+| 9 | the yaw hand's abs p50 at least twice its reference's on the lean-only arms (0.5) | no: 4.9 against 4.1 |
+| 10 | `bank20b:lean10`'s lowest-reserve p50 at least 0.1 above `bank20b`'s (0.35) | no: 0.000 against 0.002 |
+
+### What this means [I]
+- **Asking the lean through his stick does not make the 20° bank his.**
+  - **On the pair,** the stiff test hand and the balance fight as before, and the ask is lost in the fight.
+  - **On its own,** the lean gives the board about half the moment a 15–20° bank takes, and the water takes it back
+    near flat. The board banks 1–2° more and still runs off the face.
+- **Two things hold the rider's own moment down:**
+  - **His body stops 12–15° short of the lean asked.** On the held heading it starts about 11° away from the face,
+    because the board is sliding down the face.
+  - **On a board pointing about 27° off straight down, a lean across the board is mostly a lean along the face.**
+- **His sole is not the limit.** The ankle's p90 stays at 55–58 N·m on the lean-only arms, against 96.
+
+### Next proposed (one step, tests only)
+**Phase 19:** why the body stops 12–15° short of the lean asked on the held heading.
+- **What it reads, step by step on `p18`'s `lean10` and `lean15` against `slip0`:**
+  - the body's lean against its own force line (gravity less the body's acceleration), as the 2026-09-30 body-lean
+    study read it in turns;
+  - the balance's reference for the lean against the ask and the body.
+  - It reads the rows as written, and reruns the same arms with a tap only for what they lack.
+- **What it says:** which of two things stops the lean:
+  - **the force line:** the ask reaches the balance, and the body stops at its own force line, which the board's slide
+    down the face tilts toward the beach. Then only a change in what the board does can move the lean;
+  - **the plan:** the ask is trimmed before the body, in the balance's own plan.
+- **Why first:** either answer sizes P2's movement half. On these arms his own push into the face rose by about
+  30 N·m, against the 65–70 that a 15–20° bank takes.
+
+**Prior attempts checked.**
+- **The 2026-09-30 body-lean study** (`docs/research/body-lean-study.md`) found the body leans along its own force line
+  in turns (within 0–5° on still water, 3° past it on average on waves), with the feet capped at what they can give
+  on a deck. Phase 19 asks the same question on the held line.
+- **The 2026-09-30 lean-in study** (`docs/research/lean-in-study.md`) found the body needs about 1 s to lean 40° as an
+  inverted pendulum, and riders fell when the reference's rate was fed forward. The shortfall here is not that rate
+  limit: the ask is reached by 0.5 s, and the body stays short of it for the next 2.5 s.
+
 ## Not final
 
 - **Phase 17's pair is the moment and its reaction, not a rider's action.**
@@ -5026,6 +5254,14 @@ lean the game's own input asks for (as the stick's lean is), not the balance.
 - **Phase 17's lean target (about 10°) is a static estimate,** asin(M/(m g L)) at 70 N·m, with L the leg's 0.57 m. It
   ignores the board's acceleration and the face's slope under the feet.
 - **Phase 16's hands were outside the rider.** Phase 17 put the bank's reaction on his body (above).
+- **Phase 18's lean is asked at a fixed size for the ride,** ramped in over 0.25 s. The side is read once, from the
+  board on the first standing step. It never changes with the board's heading, and it is never let go.
+- **Phase 18's pair arms keep phase 17's stiff PI hand.** The lean was not tried against a gentler hand, or against a
+  moment that follows the lean.
+- **Phase 18's lean-only arms hold the heading.** A rider leaning into the face would let the board turn. The yaw hand
+  barely worked harder (about 1 N·m p50), but the line it holds is the keep-pace placement's.
+- **The water's roll against β** is read across arms that differ in more than β: a held tilt, a push, a lean, the
+  heading. It is not a sweep of one board.
 - **`bank20` never turns.** Its line climbs to the crest by 6–8 s, where the riders fall. A rider would turn down
   first, and nothing here measures that.
 - **Phase 16 reran U.7's `slip0` only.** U.7's held slides of 2–10°, phase 13's three switches on U.7's hold and phase
@@ -5701,3 +5937,42 @@ report phase 17 (`claude/held-line` 56f9e7d3; tests only).
     (held by a test hand), it keeps about 9.5 m/s along the face for 6 s while the rider stands.": add "The
     seventeenth phase found that the game's balance cannot yet hold that bank itself. With the moment's whole reaction
     on your body, every rider fell within a second."
+
+Items 61–65 are anchored on version 90's text (`claude/ride-everything` bc732814), quoted rather than by line. They
+report phase 18 (`claude/held-line` 57836b4f; tests only).
+
+61. **Line 8, the version note**, before "Version 90, 2026-12-11: 3.9q phase 17": add "Version 91, 2026-12-11: 3.9q
+    phase 18 (a lean asked into the face through the stick: with the bank's moment on the body every rider still
+    falls within 1.35 s; with no bank hand the board banks only 1–2° more and still runs off the face, as the body
+    stops 12–15° short of the lean asked);".
+62. **The stick's list under `prepareBank()`**, after the item ending "(3.9q's eighth phase).": add a new item: "On a
+    straight line held along the face, only part of the lean asked reaches your body (3.9q's eighteenth phase). Asked
+    10° or 15° into the face from the stand, with the board's heading held by a test hand, the ask reaches its value by
+    0.5 s. Your bank comes 8.6–10.6° nearer the face than without it, but stays 12–15° short of the ask for the rest of
+    the 3 s read. The board barely turns: the hand holding its heading works about 1 N·m harder."
+63. **"Next, its eighteenth phase, in tests only: ask your body to lean 10° or 15° into the face …"**: done. In its
+    place, a new item:
+    "Its eighteenth phase (`claude/held-line` 57836b4f; tests only) asked your body to lean 10° or 15° into the face
+    through the channel your stick drives, on the same 15 waves:
+    - **With the bank's moment on your body, as in the seventeenth phase, every rider still falls within 1.35 s** (p50
+      0.83–0.90 s, against 0.63 s without the lean), across the face.
+      - Your bank comes no nearer the face.
+      - Your ankle stays far past what the sole can carry (p90 489–613 N·m, against 96).
+      - The lean asked is lost in the fight between the test hand and the balance.
+    - **With no bank hand, the lean alone banks the board only 1–2° more:** about 3.5–4° into the face, against about
+      2° with the heading held alone.
+      - Your own push into the face rises by about 30 N·m, half of what a 15–20° bank takes.
+      - The water takes it back near flat.
+      - The board still slides down the face (only 4 of 15 on it at 3 s), and no line holds.
+    - **Why.** Your body stops 12–15° short of the lean asked.
+      - Sliding down the face, it starts about 11° away from the face.
+      - With the board pointing about 27° off straight down, a lean across the board goes mostly along the face. Your
+        lean toward the top of the face rises only 3–4°."
+64. **After item 63's text**, a new line: "Next, its nineteenth phase, in tests only: read why your body stops short of
+    the lean asked. Either it stands on its own force line, which the board's slide down the face tilts toward the
+    beach (as the body-lean study of 2026-09-30 found in turns), or the balance's plan trims the ask. Either answer
+    sizes the movement half of P2." v90's last sentence of that item stays: "What to build after that is your call
+    …, which the builder does not recommend."
+65. **The speed section**, after "The seventeenth phase found that your balance cannot yet hold that bank itself: it
+    fights the moment instead of leaning you into the face.": add "The eighteenth phase asked for that lean through
+    your stick. The body leaned only part of the way, and it neither carried the bank nor banked the board by itself."
