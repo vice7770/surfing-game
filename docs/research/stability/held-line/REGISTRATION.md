@@ -2891,3 +2891,24 @@ Per arm, on U.7's 15 rides:
 6. The balance leans the body into the face on `bank20b`, by the rule above (0.5).
 7. Where `bank20b`'s riders fall within 2 s, most fall down the face (0.6).
 8. On `bank20b`, the board's felt roll less **M** (`eq`) has |p50| under 10 % of |qH| p50, over tS 0.25–3 s (0.7).
+
+### Z.3b (07:35 UTC, after the smoke's first rides and before the main runs): the pair's booking on substeps solved apart
+**What the smoke's rows showed:**
+- **Pairing:** seed 4 `bank20b`'s first four U.7 rides were 1,869 substeps paired and 307 solved apart.
+- **The booking was wrong on apart substeps.** The `bk` row booked `pr`, `pp`, `eq`, `em`, `ey` and `lin` there as if
+  paired, though nothing went through the rider. So the `pushBoard` wrapper now takes that substep's booking back.
+- **Nothing else changed:** this is a change to the row only; the physics and the counts are as before.
+
+**Values read before this entry:**
+- **The falls:** those four rides fell at tS 0.40–0.87 s.
+- **The hand:** at tS 0.25 s on wave 1 it asked 171 N·m in roll and 635 in pitch, against phase 16's −19 and −60 on
+  the same wave.
+
+No prediction changed.
+
+**The smoke's other checks:**
+- **Recorded so far:** `nP` > 0 and the `bd` rows are written.
+- **Still to come:** control 4 and running to its end need the file's summary rows, which are written at its end. They
+  are reported when they come.
+- **The timing:** the main runs start while the smoke finishes, three at once, and the fourth when the smoke's
+  process ends.

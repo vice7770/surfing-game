@@ -693,7 +693,7 @@ interface SolveHand {
   eq?: number; em?: number; ey?: number; lin?: number;
 }
 /** 3.9q phase 17 (amendment Z): the pair's state per rider for the substep (the body's rows, the board's share back). */
-interface RiderPair { live: boolean; used: boolean; pend: boolean; g7: number; g8: number; comp: number[]; sh: SolveHand | null }
+interface RiderPair { live: boolean; used: boolean; pend: boolean; g7: number; g8: number; comp: number[]; sh: SolveHand | null; bk: number[] }
 const riderPairs = new WeakMap<object, RiderPair>();
 const solveHands = new WeakMap<object, SolveHand>();
 const solveHand = (board: object): SolveHand => {
@@ -751,7 +751,7 @@ if (HANDS.size > 0) {
         const comp = [sg * (tr * ra.x + tp * ac.x), sg * (tr * ra.y + tp * ac.y), sg * (tr * ra.z + tp * ac.z)];
         rhs[3] += M[0] - comp[0]; rhs[4] += M[1] - comp[1]; rhs[5] += M[2] - comp[2];
         let rp = riderPairs.get(this);
-        if (!rp) { rp = { live: false, used: false, pend: false, g7: 0, g8: 0, comp: [0, 0, 0], sh: null }; riderPairs.set(this, rp); }
+        if (!rp) { rp = { live: false, used: false, pend: false, g7: 0, g8: 0, comp: [0, 0, 0], sh: null, bk: [0, 0, 0, 0, 0, 0] }; riderPairs.set(this, rp); }
         rp.live = true; rp.used = false; rp.g7 = (-sg * tr) / L; rp.g8 = (-sg * tp) / L; rp.comp = comp; rp.sh = sh;
         sh.pr = (sh.pr ?? 0) + sg * tr; sh.pp = (sh.pp ?? 0) + sg * tp; sh.pu = (sh.pu ?? 0) + (M[0] * up.x + M[1] * up.y + M[2] * up.z);
         // What the board feels of the pair: the rows 0-5 are the board and body together, so the body's force F at its
@@ -760,10 +760,12 @@ if (HANDS.size > 0) {
         const a = this.arm as Vector3, fw = this.forward as Vector3, R = board.rotation as number[];
         const F = [rp.g7 * ac.x + rp.g8 * fw.x, rp.g7 * ac.y + rp.g8 * fw.y, rp.g7 * ac.z + rp.g8 * fw.z];
         const e = [-(a.y * F[2] - a.z * F[1]) - comp[0], -(a.z * F[0] - a.x * F[2]) - comp[1], -(a.x * F[1] - a.y * F[0]) - comp[2]];
-        sh.eq = (sh.eq ?? 0) + (e[0] * R[2] + e[1] * R[5] + e[2] * R[8]);
-        sh.em = (sh.em ?? 0) - (e[0] * R[0] + e[1] * R[3] + e[2] * R[6]);
-        sh.ey = (sh.ey ?? 0) + (e[0] * R[1] + e[1] * R[4] + e[2] * R[7]);
-        sh.lin = (sh.lin ?? 0) + Math.hypot(F[0], F[1], F[2]);
+        // Booked as paired; a substep then solved apart takes these back (the pushBoard wrapper).
+        rp.bk = [sg * tr, sg * tp, e[0] * R[2] + e[1] * R[5] + e[2] * R[8], -(e[0] * R[0] + e[1] * R[3] + e[2] * R[6]), e[0] * R[1] + e[1] * R[4] + e[2] * R[7], Math.hypot(F[0], F[1], F[2])];
+        sh.eq = (sh.eq ?? 0) + rp.bk[2];
+        sh.em = (sh.em ?? 0) + rp.bk[3];
+        sh.ey = (sh.ey ?? 0) + rp.bk[4];
+        sh.lin = (sh.lin ?? 0) + rp.bk[5];
       } else {
         rhs[3] += M[0]; rhs[4] += M[1]; rhs[5] += M[2];
         sh.nU = (sh.nU ?? 0) + 1;
@@ -803,7 +805,13 @@ if (HANDS.size > 0) {
     const rp = riderPairs.get(this);
     if (rp?.live && rp.used) {
       rhs[3] += rp.comp[0]; rhs[4] += rp.comp[1]; rhs[5] += rp.comp[2];
-      if (rp.sh) { rp.sh.nA = (rp.sh.nA ?? 0) + 1; rp.sh.nP = (rp.sh.nP ?? 0) - 1; }
+      if (rp.sh) {
+        const sh = rp.sh;
+        sh.nA = (sh.nA ?? 0) + 1; sh.nP = (sh.nP ?? 0) - 1;
+        // Apart, nothing went through the rider and the board felt M: take the paired booking back.
+        sh.pr = (sh.pr ?? 0) - rp.bk[0]; sh.pp = (sh.pp ?? 0) - rp.bk[1];
+        sh.eq = (sh.eq ?? 0) - rp.bk[2]; sh.em = (sh.em ?? 0) - rp.bk[3]; sh.ey = (sh.ey ?? 0) - rp.bk[4]; sh.lin = (sh.lin ?? 0) - rp.bk[5];
+      }
       rp.live = false;
       rp.pend = true;
     }
