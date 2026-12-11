@@ -1584,3 +1584,130 @@ named together. The lead is the fall's time (the summary's `fellAfterStand`) min
 
 The re-mount and the placements are test devices, and the hold's hand is not the rider's. The up turns are the
 natural sample, which is why they carry the most weight.
+
+## Amendment S (00:14 UTC, before any row): phase 11, more fin grip across the face, and the fins' accounting
+
+The coordinator's order (00:08 UTC, phase 10 accepted at 9ddbb59c) has two parts:
+- **(a)** an intervention, probe-only;
+- **(b)** an accounting of the fins' grip, read-only, while (a) runs.
+
+P2 stays with Vicente: it is not built or run. The board's physics is his call, so nothing ships: a dose that helps is
+reported as a candidate, with its physical case. 3.9h stays out.
+
+### S.1 (a) What runs
+
+- **The dose.** `WOBBLE.fins` = f, through the probe's `KNOBS` (`KNOBS=fins=f`). It multiplies every fin's force and its
+  implicit damping by f (`BoardBody.ts:1075`). No address, option or saved setting reads it (`wobbleKnobs.ts`).
+  - f = 1 is the control and the baseline. The doses are f = 2 and f = 4.
+- **The probe.** `sline-probe.ts` with the fins' tap (its header note "3.9q phase 11"), bundle `bin/fins-probe.mjs`
+  (`build.sh p11`).
+  - With `FINTAP=on` the tap writes `fn` rows to `<out>.fin.jsonl`. The variant's own file is unchanged by it.
+- **The scripts, one process per seed and dose:**
+  - `hisway`, `hisway:band` and `hisway:hold` on Big seeds 1–8;
+  - on seeds 1–5, phase 1's S-line bench (`hisway:sline`, `hisway:sline1`) in the same process.
+- **The runs.** A0 (`A0=@1,8`), 8 s, `PEEL=on`, 12 periods (`jobs-p11.txt`), caps "4 8", the kill-safe queue.
+  - The order: ×1 on seeds 1–4; the gate; ×1 on seed 5; then ×2 and ×4, interleaved by seed.
+
+### S.2 The control
+
+- **Gating.** At ×1, on seeds 1–4, every `hisway` row (`pl` included) and the `weights` row equal phase 8's byte for byte
+  (`RUN=p11x1 tools/p9control.py`).
+  - The gate file is written only after all four pass.
+  - If any differs, the runs stop and it is reported.
+- **Checked and reported, not gating** (`tools/p11control.py`, on the row kinds the reference run wrote):
+  - `hisway:band` and `hisway:hold` against phase 9's rows (seeds 1–5);
+  - `hisway:sline` and `hisway:sline1` against phase 1's `sl/A0` (seeds 1–5). Phase 1's run had no `pl` rows, and ran
+    `sl/A1` beside it.
+  - If any of these differ, this run's ×1 rows are that script's baseline, and that is said.
+
+### S.3 The lines, each dose against ×1 on the same waves
+
+- **Per script** (`tools/p9read.py` with `RUN`, phase 9's lines):
+  - the falls within 2 s, by cause, and the balance falls by 8 s;
+  - O1, O2 and O3 (O3 paired with `hisway`);
+  - vW at tS 3 and 5;
+  - the nose from the wave's travel at tS 0.5, 1, 1.5, 2 and 3;
+  - on `band` and `hold`, the dose on the line at tS 1, 2 and 4 (Q.3: standing, the nose 25° or more along the wave,
+    2–6 m ahead of the crest).
+- **The slip** (`p10side.py`'s, + toward the low side, tS 0.25 to the last standing frame, at most 1.5 s), on `band` and
+  `hold`:
+  - its p50 and p90 over the frames;
+  - its swing: per ride, the p90 − p10 of the slip; the p50 over the rides.
+- **The yaw rate** (p10lines'), per script: the p50 and p90 over tS 0.25–2, of the ride p50s.
+- **The S-line's first up turns** (`upturn.py`'s `turn_of`):
+  - their count and falls (in the turn or within 0.5 s of its end), against ×1's;
+  - the heading turned toward the turn at 0.5, 1.0 and 1.5 s from the turn's first step: the p50 of those standing, and
+    paired by turn where both stand.
+
+### S.4 Judging
+
+Falls and turn side by side, per dose.
+- **A save** on `band` or `hold`: the falls within 2 s fall by at least a quarter of ×1's, and by at least 5 rides.
+- **A cost in turn:**
+  - on his way: the yaw rate's p50 down by 20 % or more, or the nose at tS 3 down by 1° or more;
+  - on the up turns: the heading at 1.0 s down by 2° or more (paired p50), or the up-turn falls up by 4 or more.
+- **A save with a cost** is a trade. It is reported as a trade, not a win. A candidate needs a save with no cost.
+- **The answer per dose:** a save or not on each placed arm; the rides on the line at tS 2; and the cost.
+
+### S.5 Predictions [I]
+
+- **The control** passes (0.95). `band` and `hold` equal phase 9's (0.9). The S-line equals phase 1's (0.7).
+- **The slip's p90** on `band` and `hold`: ×2 at 0.7 of ×1's (0.5–0.85); ×4 at 0.5 (0.3–0.7).
+- **Falls within 2 s:**
+  - `band` (×1: 25 of 37): ×2 21 (15–27); ×4 17 (10–26). A save at ×4 with 0.5, at ×2 with 0.3.
+  - `hold` (×1: 34 of 37): ×2 31 (25–36); ×4 27 (18–36). A save at ×4 with 0.35, at ×2 with 0.15.
+- **On the line at tS 2** (×1: 2 and 1 of 37): at most 4 at any dose, with 0.7. More fin behind the centre of mass turns
+  the nose toward the slide, down the face, so the boards leave the line sooner. The gentle arm's nose at tS 1.5 is 3°
+  or more lower at ×4, with 0.55.
+- **His way:**
+  - falls within 2 s 2–7 at each dose; balance falls by 8 s 30–36;
+  - the nose within 1° of ×1's (0.7);
+  - the yaw rate's p90 lower by 20 % or more at ×4 (0.55).
+- **The S-line's first up turns** (×1: 42 turns, 20 falls):
+  - falls: ×2 18–26, ×4 20–30. Up by 4 or more at ×4, with 0.45: more fin resists the roll and the tail's sweep, so the
+    rail lags more;
+  - the heading at 1.0 s down by 2° or more: at ×4 with 0.6, at ×2 with 0.4.
+- **The call:** a save with no cost at some dose, 0.2; a save with a cost (a trade), 0.35; no save, 0.45.
+
+### S.6 (b) The fins' accounting (read-only; the tap's rows from (a))
+
+- **The question** (the coordinator's [I]). The law (`finForces.ts`) gives about 9 N/° per fully immersed fin at 7.5 m/s:
+  Helmbold's slope at AR = 0.115²/0.0095 = 1.39 is 1.97 /rad, and 0.5 × 1025 × 0.0095 × 7.5² = 274 N. Three fins give
+  about 28 N/°. Phase 10's bins put the fins' share nearer 6–7 N/° of the board's centre slip.
+- **The sample.** The ×1 tap rows (seeds 1–5):
+  - `band` and `hold` placed rides, tS 0.25 to the last standing frame, at most 1.5 s (p10side B's window);
+  - his way's rides over the same window;
+  - the S-line's first up turns.
+  - ×2 and ×4 are read for the stall's share.
+- **The accounting, in this order**, each as a factor on 28 N/° or as degrees of attack:
+  1. **The replica's check:** the tap's fin forces summed on the board's side axis against the `b` row's `Ffin`, on the
+     same step: the p50 ratio and the correlation. The tap is end-of-step; `Ffin` is the step's mean with its implicit
+     part. If they differ by more than 10 %, the accounting is stated against the tap only.
+  2. **The speed:** the load goes as U² along the chord, against 7.5 m/s.
+  3. **The immersion:** the immersed share per fin (p50; the share of frames under 0.5).
+  4. **The toe:** ±3° on the side fins. Its net is zero in the linear range by symmetry; the left−right split is read.
+  5. **The attack against the board's centre slip.** Per fin, the across speed in three parts, as degrees:
+     - the centre's, the `b` row's slip;
+     - the rotation's, ω × r;
+     - the flow at the fin against the flow at the board's sample.
+  6. **Aerated water:** the void fraction at each fin's sample. The fin law does not read it; the hull's does
+     (`hullForces.ts:355`).
+  7. **Stall:** the share of frames with |attack| over 16° and over 18°.
+- **The decomposition.** The fins' side force regressed on the board's centre slip (what phase 10 measured), against
+  the same force on the fins' own attack (the law's slope as ridden), and the product of the factors.
+- **Physical or a modelling artifact.** Each factor is read against Falk et al. 2019 and Kniesburges et al. 2025
+  (`docs/research/board-surfer-physics-sources.md`) where they are usable. Would a real fin at that immersion, speed and
+  attack see the same?
+- **Predictions [I]:**
+  - the replica within 10 % (0.7);
+  - the largest single factor: the rotation's part of the attack (0.45), the immersion (0.25), the flow difference
+    (0.15), the speed or another (0.15);
+  - stall on under 5 % of the frames at ×1 (0.7);
+  - the void fraction at the fins under 0.05 at p90 (0.6);
+  - the gap mostly physical (0.55): the attack the tail's sweep removes is real kinematics;
+  - the slope on the fins' own attack within 15 % of the law's at the ridden speed and immersion (0.8).
+
+### S.7 The caveat
+
+The placements are test devices, and the hold's hand is not the rider's (Q.6). A fin dose is a probe of the board's
+grip, not a proposed board.

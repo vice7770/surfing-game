@@ -1,0 +1,26 @@
+# 3.9q phase 11, amendment S: more fin grip across the face, probe-only (KNOBS=fins=f; ':' joins a knob's pairs), with the
+# fins' tap (FINTAP=on, its own file). x1 first, seeds 1-5: the control (hisway on seeds 1-4 against phase 8) and the
+# tap's baseline. Seeds 1-5 carry the S-line bench (hisway:sline, hisway:sline1) in the same process; 6-8 do not.
+p11x1|A0=@1,8|1|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=1
+p11x1|A0=@1,8|2|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=1
+p11x1|A0=@1,8|3|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=1
+p11x1|A0=@1,8|4|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=1
+gate|<scratch>/runs/p11/control.txt
+p11x1|A0=@1,8|5|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=1
+p11x2|A0=@1,8|1|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|1|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|2|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|2|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|3|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|3|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|4|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|4|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|5|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|5|big|hisway,hisway:band,hisway:hold,hisway:sline,hisway:sline1||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|6|big|hisway,hisway:band,hisway:hold||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|6|big|hisway,hisway:band,hisway:hold||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|7|big|hisway,hisway:band,hisway:hold||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|7|big|hisway,hisway:band,hisway:hold||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+p11x2|A0=@1,8|8|big|hisway,hisway:band,hisway:hold||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=2
+p11x4|A0=@1,8|8|big|hisway,hisway:band,hisway:hold||<scratch>/bin/fins-probe.mjs|PEEL=on,FINTAP=on,KNOBS=fins=4
+endgate

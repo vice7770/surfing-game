@@ -1,3 +1,12 @@
+// 3.9q phase 11 (REGISTRATION.md amendment S): the fins' tap, read only. With `FINTAP=on`, every standing step of every
+// rider (not the twin) writes an `fn` row to its own file beside the variant's (`<out>.fin.jsonl`), so the variant's own
+// rows are unchanged. It repeats `BoardBody`'s fin loop on the state after the step (the fin's root and tip, the water
+// sampled at the fin's mid-span, the immersed share, the fin's velocity through the water in the board's frame) and calls
+// `finForce` itself, × `WOBBLE.fins` as the board does. Per fin (left, right, centre): the immersed share, the void
+// fraction and the wet flag of its sample, the speed along its chord, the across speed split three ways (the board's
+// centre moving through the water at the board's own sample, as the `b` row's slip; the board's rotation, ω × r; and the
+// flow at the fin against the flow at the board's sample), the attack, the force along the fin's normal and the lift.
+// The dose (amendment S) is the probe's `KNOBS=fins=f` (`wobbleKnobs.ts`), read by no address.
 // 3.9q phase 10 (a) (REGISTRATION.md amendment R): the placement's own cost, three scripts, probe-only. Each is his way
 // (`hisway`: Compress, the trim released, the stick 0, the script's input throughout), re-mounted on its first standing
 // step, after the step, with the board kept on its own heading (no turn) and at its own speed through the water:
@@ -345,6 +354,7 @@ import { BoardBody as BoardBodyClass } from '../../../../src/physics/BoardBody';
 import { BANK_SOURCES, bankLedger } from '../../../../src/physics/bankLedger';
 import { HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, stanceRoom } from '../../../../src/physics/humanBalance';
 import { WOBBLE, wobbleOff } from '../../../../src/physics/wobbleKnobs';
+import { createFinForce, finForce } from '../../../../src/physics/finForces';
 import type { BoardBody } from '../../../../src/physics/BoardBody';
 import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
@@ -786,6 +796,69 @@ function hollowColumns(rd: Any, board: Any, water: SurfWater): Record<string, un
     Fleg: v3(step(5, 7)), Fbod: v3(step(0, 7)), Fhd: v3(step(7, 9)),
     L5: legWet(rd, board, water, 5), L6: legWet(rd, board, water, 6),
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9q phase 11 (b), amendment S: the fins' tap (read only; `FINTAP=on`; header).
+// ---------------------------------------------------------------------------------------------------------------
+const FINTAP = process.env.FINTAP === 'on';
+const fnSample = createWaterSample();
+const fnCentre = createWaterSample();
+const fnOut = createFinForce();
+const fnInv = new Quaternion();
+const fnA = new Vector3();
+const fnB = new Vector3();
+function finRow(session: RideSession, water: SurfWater): Record<string, unknown> | null {
+  const board = session.board as Any;
+  const rd = session.rider as Any;
+  if (!rd.attached || session.phase !== 'standing' || !Array.isArray(board.foils)) return null;
+  const v = board.velocity, w = board.angularVelocity, c = board.centerOfMass, q = board.orientation;
+  fnInv.copy(q).invert();
+  const cs = water.sampleAt(board.position.x, board.position.y, board.position.z, fnCentre);
+  const cfx = cs.outsideDomain ? 0 : cs.flowX, cfy = cs.outsideDomain ? 0 : cs.flowY, cfz = cs.outsideDomain ? 0 : cs.flowZ;
+  // The board's centre through the water at its own sample, in the board's frame (x its left, z its nose).
+  const uc = fnA.set(v.x - cfx, v.y - cfy, v.z - cfz).applyQuaternion(fnInv);
+  const ucx = uc.x, ucz = uc.z;
+  const fins: (number | null)[][] = [];
+  for (const foil of board.foils as Any[]) {
+    if (foil.kind !== 'fin' || !foil.fin) continue;
+    const root = fnA.set(foil.local.x, foil.local.y, foil.local.z).applyQuaternion(q).add(c);
+    const rX = root.x, rY = root.y, rZ = root.z;
+    const down = fnB.set(0, -1, 0).applyQuaternion(q);
+    const tX = rX + down.x * foil.height, tY = rY + down.y * foil.height, tZ = rZ + down.z * foil.height;
+    const sm = water.sampleAt((rX + tX) / 2, (rY + tY) / 2, (rZ + tZ) / 2, fnSample);
+    let immersed = 0;
+    if (sm.wet && !sm.outsideDomain) {
+      const low = Math.min(rY, tY);
+      const span = Math.abs(rY - tY);
+      immersed = span > 1e-9 ? Math.min(1, Math.max(0, (sm.surfaceY - low) / span)) : sm.surfaceY > low ? 1 : 0;
+    }
+    const lowIsTip = tY < rY;
+    const share = immersed / 2;
+    const px = lowIsTip ? tX + (rX - tX) * share : rX + (tX - rX) * share;
+    const py = lowIsTip ? tY + (rY - tY) * share : rY + (tY - rY) * share;
+    const pz = lowIsTip ? tZ + (rZ - tZ) * share : rZ + (tZ - rZ) * share;
+    const rx = px - c.x, ry = py - c.y, rz = pz - c.z;
+    const ffx = sm.outsideDomain ? 0 : sm.flowX, ffy = sm.outsideDomain ? 0 : sm.flowY, ffz = sm.outsideDomain ? 0 : sm.flowZ;
+    const rot = fnA.set(w.y * rz - w.z * ry, w.z * rx - w.x * rz, w.x * ry - w.y * rx).applyQuaternion(fnInv);
+    const rotX = rot.x, rotZ = rot.z;
+    const fl = fnB.set(cfx - ffx, cfy - ffy, cfz - ffz).applyQuaternion(fnInv);
+    const flX = fl.x, flZ = fl.z;
+    const rel = fnA.set(v.x + w.y * rz - w.z * ry - ffx, v.y + w.z * rx - w.x * rz - ffy, v.z + w.x * ry - w.y * rx - ffz).applyQuaternion(fnInv);
+    const out = finForce(foil.fin, { x: rel.x, y: rel.y, z: rel.z }, immersed, fnOut);
+    const k = WOBBLE.fins;
+    // The chord and the normal with the toe, as `planeForce` turns them.
+    const toe = -foil.fin.side * foil.fin.toe;
+    const cx = Math.sin(toe), cz = Math.cos(toe), nx = cz, nz = -cx;
+    const along = rel.x * cx + rel.z * cz;
+    const across = (x: number, z: number): number => x * nx + z * nz;
+    fins.push([
+      r(immersed, 3), r(sm.voidFraction ?? 0, 3), sm.wet && !sm.outsideDomain ? 1 : 0, r(along, 3),
+      r(across(ucx, ucz), 4), r(across(rotX, rotZ), 4), r(across(flX, flZ), 4), r(out.attack * DEG, 3),
+      r(k * (out.force.x * nx + out.force.z * nz), 2), r(k * out.lift, 2),
+    ]);
+  }
+  return { bc: r(Math.atan2(ucx, Math.max(ucz, 1e-6)) * DEG, 3), U: r(ucz, 3), wb: v3(w, 4), f: fins };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1683,6 +1756,9 @@ function organicMode(): void {
       // 3.8h: the speed's budget and the wave frame (read only); 3.8j's columns with it.
       const b = budgetRow(session, water, frame);
       if (b) emit({ kind: 'b', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...b });
+      // 3.9q phase 11 (b): the fins' tap, to its own file (read only; FINTAP=on).
+      const fnRow = FINTAP ? finRow(session, water) : null;
+      if (fnRow) appendFileSync(rider.v.out.replace(/\.jsonl$/, '.fin.jsonl'), `${JSON.stringify({ kind: 'fn', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...fnRow })}\n`);
       // 3.8l: the pitch ledger (read only).
       const pRow = PITCH ? pitchRow(session) : null;
       if (pRow) emit({ kind: 'p', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...pRow });
