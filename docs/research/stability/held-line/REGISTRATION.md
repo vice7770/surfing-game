@@ -3631,3 +3631,11 @@ it L5 (54 → 38 °/s), L6 (−2.84°), G1 (−5.56°), O1 and O2 (hw: 27 → 5 
 written `run`, and P1's first-turn jobs follow the stability runs. One correction to the read script, not to a reader:
 `p3turn.py` pairs only arms it is given, so it is called with `--arms A0,P2` (as phase 5 gave it its base among the
 arms); the first call, with `--arms P2`, printed no pairs.
+
+### AE.12 Addendum (13:52 UTC, before the full reports and P1's line jobs s3–s4): the cap raised to 4
+The coordinator raised this round's cap to 4 game processes at once (the machine total still at most 8), to be used at the
+next queue boundary without restarting a job. So `jobs-p22b.txt`'s queue is stopped between jobs (its two running P1
+line jobs are left running and adopted), and its remaining items run from `jobs-p22c.txt` at 4: P1's line jobs s3–s4
+beside s1–s2; the full report off's two sea halves together (`--only big` and `--only med`, 2 rides each); the full
+report on with `--jobs 4`; P1's first-turn jobs 4 at once. How many rides run at once changes no ride: each is its own
+process on its own sea, and the report reads each ride's file alone. Nothing else in AE changes.
