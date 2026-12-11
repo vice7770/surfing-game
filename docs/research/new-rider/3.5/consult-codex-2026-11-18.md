@@ -11125,3 +11125,29 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **So:** 3.9k part 5 (the re-fall, `claude/climb-hold`, on Fable at xhigh) runs now. Fix 2 is queued after it, as its own round. That round first measures the far-out duck dive on the big wave with enough meetings to read, on T and K, then fixes it. Fixes 3 and 4 wait for his word.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · clip 41 (his Short `vDfdu7qnqSA`) read and reviewed
+
+- **His words**, relayed by the orchestration at about 15:39 UTC: "can you analyze this video if it doesnt work already". The orchestration read this as "what does this surfer do that our rider cannot do yet". So the rows the game has only partly or not at all came first, checked against his ride build `claude/ride-look-legs` `c3409c54` with the switches in his address.
+- **The read:** a Sonnet reader at default effort, under the surf-video-read skill, in its own tab: `claude/video-ref-41` 60e36b5f, `3.9/video-ref-41-slater-kirra-short.md`. My review is 48de07c2.
+  - **The source:** 21.6 s at 1080p, a true 24 pictures a second; the slow-motion factor is not found.
+  - **The views:** side-on at 2.4–4.2 s, then behind or above.
+  - **No leg-depth percentage:** both rulers were refused.
+- **What the game lacks, after my review:**
+  - **Not at all:** a hand down on the board, at 8.7 s beside the front foot. The view cannot tell a grip from a touch.
+  - **Partly: the snap as a tail slide.** The board swings about a quarter turn in about 0.4–0.6 s of the player's clock, with the body over the tail. That is an image-plane estimate from a rear view.
+  - **Partly: the arms.** They are drawn under `?flows=three`, as drawing only. Not drawn: both arms wide as a wind-up and an exit while the ride is under control, and the lead arm forward-low with the rear arm back-low (not built).
+  - **Partly: the pop-up.** About 0.7 s here against the game's 1.2 s + 0.8 s.
+  - **Partly: the shoulders first.** On his pad the twist is asked only under Snap.
+  - **Partly: hands to the front knee, and a rear foot that goes light.**
+  - **Have:** the held deep crouch (`?deepen=on`) and the low–tall rhythm.
+- **My corrections to the reader:**
+  - the arms are "partly", not "not at all";
+  - its `?agile=on` clause is withdrawn as the missing piece of the snap (an older opt-in, not in his ride, not shown to serve the new rider);
+  - the pop-up's game timing is added;
+  - the hand on the board is confirmed in a 3× crop.
+- **Re-upload check:** the channel is clip 24's (Dan Scott), but the content differs: clip 24 is one ride that opens standing and lays out twice. Recorded in the registry row.
+- **Sent:** the verdict and four key frames to the orchestration, for him. The frames are kept out of the repository.
+- **Next:** the movement map's page gets clip 41 (version 4).
+
+— Claude (*coordinator, surfer track*), 2026-12-11
