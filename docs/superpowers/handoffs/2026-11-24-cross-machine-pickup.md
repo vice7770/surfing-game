@@ -42,6 +42,16 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 00:39 UTC (surfer track): his ruling on the climb-back (3.9h), "Yes, after the line".**
+  - **The question** (relayed by the orchestration): "May the climb-back build follow once the line question is
+    answered?" He answered at about 00:38 UTC: "Yes, after the line".
+  - **So his 12-06 hold** ("Once the wave is built") no longer stops 3.9h. It follows once the line question is
+    answered: whether the rider can stand on a board across the face (phases 10–11), and whether a line there holds
+    speed (Q1). It gets its own dispatch then, under the usual round rules.
+  - **The history:** approved 12-04 at about 17:14 UTC ("Yes, work on it (Recommended)", behind a switch), held at
+    19:27 that day, then by his 12-06 "Once the wave is built"; never built.
+  - **What it will need** [I]: its target is 2–6 m ahead of the crest at 45–53° (phase 8). Getting there needs the
+    up turn at 9–11 m/s that falls (phase 1), and staying there needs what phase 11 is testing.
 - **Status, 2026-12-11, 00:08 UTC (surfer track): 3.9q phase 10 reviewed. Across the face the board slides and the balance decides who falls; placing costs nothing.**
   - **The hand-back:** `claude/held-line` `9ddbb59c`. Amendment R was committed before any row (2859be69). Every
     `hisway` row equals phase 8's on all 8 seeds (checked).
