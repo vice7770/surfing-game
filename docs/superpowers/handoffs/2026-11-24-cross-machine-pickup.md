@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 20:58 UTC (coordinator): port 5193 serves the notch fix at his word.**
+  - **His word:** "Yes, update 5193" (about 20:57 UTC), to "Put the notch fix on 5193 now? Your open game page will
+    reload."
+  - **The change:** the foam-body worktree that serves 5193 is fast-forwarded from 98be5665 to a88d68e1. That is his
+    ride build's code plus `?foamBody=band` with the phase 0d memory, and the switch stays off unless the address adds
+    it.
+  - **The check:** his full address plus `&foamBody=band` loads to the menu with no console or server errors.
+  - **Still open:**
+    - the frame-rate run for the band, before it can join his address (rule 16);
+    - the far-edge dent, which he judges in the game;
+    - the unowned breaking, as a later round at his word.
 - **Status, 2026-12-11, about 20:45 UTC (coordinator): G11 phase 0d (the notch) and walk-map round 1 are reviewed, and
   port 5195 serves the new walk.**
   - **G11 phase 0d is built and pushed:** `claude/foam-body` a88d68e1, a fast-forward from 98be5665. It sits behind
