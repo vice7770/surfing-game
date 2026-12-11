@@ -10066,3 +10066,57 @@ No knee angle, leg-chain figure or roll rate was established.
 **Next:** clip 36 (Maui follow cams, Ridge Lenny), blind, by a new Sonnet reader on `claude/video-ref-36`.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 11 (more fin grip) reviewed; phase 12 (the yaw split) dispatched
+
+**The round:** `claude/held-line` 6fad1d72. Amendment S was registered at 15711626 before any row.
+- **Tests only:** `WOBBLE.fins` at ×2 and ×4, set through the probe's knobs.
+- **Bench:** Big `vb` seeds 1–8 (the S-line on seeds 1–5), A0, 8 s, his address.
+- **Pairing:** each dose is compared with ×1 on the same (seed, wave).
+
+**What I verified independently:**
+- **No `src` change.**
+- **The control.** Every row on seeds 1–5 is equal, compared per script as sorted-key JSON:
+  - hisway against phase 8;
+  - band and hold against phase 9;
+  - the S-line against phase 1's `sl/A0`, without `pl`.
+- **Paired falls within 2 s:**
+  - band: 15 → 9 of 22 at ×2, and 8 → 5 of 11 at ×4;
+  - hold: 20 → 19 of 22, and 10 → 11 of 11.
+- **The take-off.** On the 40 waves stood at ×1:
+  - ×2 stood on 23 and lost the board in the pop-up on 14 (2 impact, 1 other);
+  - ×4 stood on 12 and lost it on 24 (1 balance, 3 other).
+- **The sweep, from the fin tap.** Steps with |bc| 4–20°, all three fins, signed with the slip; "centre + toe" and "rotation" are the parts of the fins' attack:
+
+  | arm | board's middle slips (p50) | centre + toe | rotation | fins' attack |
+  |---|---|---|---|---|
+  | band ×1 | 7.2° | 7.8° | −5.8° | 0.5° (p25 −1.2, p75 4.2) |
+  | his way ×1 | 9.3° | 9.0° | −7.7° | −1.8° |
+
+- **Not re-derived:**
+  - the tap's agreement with the board's own force;
+  - the slopes on the law;
+  - the lines at tS 2 and 4;
+  - the up turns;
+  - the literature.
+
+**Findings that stand:**
+1. **More grip is a trade, not a win.** At ×2 band saves 6 of 22 boards within 2 s, but none stays on the line (1 at 2 s, none at 4 s), and the take-off loses the board on 14 of 40 waves.
+2. **The fins give their law.** As the board slides, its nose turns down the face, and the tail fins sweep along with the slide, so they meet about half a degree.
+3. **×2 and ×4 are not a real fin.** The cited studies support at most about ×1.15.
+4. **The hold arm's tap reads 2.1× the board's force.** The test's hand resets the yaw rate before the tap is written. Phase 10's pooled bins included it. In the builder's reading, phase 10's slide and its share still stand as measured.
+
+**Caveat:** the sweep is ordinary kinematics. The open question is whether a real board would turn its nose down at that rate while it slides. Phase 12 measures where the turn comes from.
+
+**Phase 12, dispatched** (tests only, effort high):
+- **What it does:** `BoardBody.yawLedger` splits the board's yaw on band ×1 into the rider's part and the water's over tS 0.25–1.5 s.
+- **Its checks:** a closure check, his way as the comparison, and a riderless board if that needs no `src` change.
+- **What follows:** if the rider's part drives the turn, the next test is P2; if the water's does, the board's physics. Both are his call.
+
+3.9h waits for the line.
+
+**Living docs:**
+- How the Surfer Moves version 83 (`claude/ride-everything` a93ecf8c), with the private page republished.
+- The pickup entry of 01:51 UTC.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
