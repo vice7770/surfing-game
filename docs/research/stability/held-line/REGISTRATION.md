@@ -1711,3 +1711,121 @@ Falls and turn side by side, per dose.
 
 The placements are test devices, and the hold's hand is not the rider's (Q.6). A fin dose is a probe of the board's
 grip, not a proposed board.
+
+## Amendment T (01:55 UTC, before any ledger value was read): phase 12, the yaw split on the gentle line
+
+The coordinator's order (phase 11 accepted at 6fad1d72): on the gentle line (`hisway:band`, fins ×1), what turns the
+board's nose down the face as it slides, the rider's part or the water's? His way is the comparison. Tests only;
+nothing ships; P2 is not built; 3.9h stays out.
+
+### T.1 No new runs: the ledger is already in the rows
+
+- **The closed yaw ledger has been on in every run of this probe** since 3.6c. `PROBE` defaults to on
+  (`sline-probe.ts:551`), which sets `BoardBody.yawLedger`, `rollLedger` and `yawLedgerClosed`. A `w` row follows every
+  standing step with the ledger's entries (`yB`, `yP`, `yAm`, `yRad`, `yFr`, `yBed`, `yFin`, `yRail`, `yFro`, `ySuc`,
+  `yGy`, `yRid`, `yTot`, `yDup`) and the rider's yaw coupling (`om`, `uy`, `turn`, `low`, `twI`, `jTw`, `sH`, `sN`).
+- **So the split is read from the rows already on disk:**
+  - `hisway:band` from phase 9's `p9/A0`, Big seeds 1–8;
+  - `hisway` from phase 8's `p8/A0`, seeds 1–8.
+  Phase 11's control showed that these rows equal `p11x1`'s on seeds 1–5, every kind and the `w` rows included. On
+  seeds 6–8 they are the same runs the order names.
+- **The control asked for** (the ledger on, every row equal to `p11x1`) **holds by identity**: no run here turned it off,
+  and no row changes.
+- **That the ledger moves no force** is 3.6c's unit test (`src/physics/yawLedgerClosed.test.ts`), run once here:
+  - a bare board's closed residual is under 1e-9;
+  - the board's state after 30 steps is the same bit for bit with the ledger off, shipped or closed.
+- **`hisway:hold` is left out.** The hand's yaw impulse comes after each step, outside the ledger (amendment Q).
+- I have read the `w` rows' field names and the code that writes them, but no ledger value, before this entry.
+
+### T.2 The split
+
+- **The window:** tS 0.25–1.5 s, standing steps before the fall. Placed rides only on `band`.
+- **The sliding steps:** |slip| ≥ 4°.
+  - The slip is the board's centre through the water at its own sample, in the board's frame, from the `b` row (`vb`
+    − `w` on `bu` × `bf`): + when the centre slides toward the board's left.
+  - Each torque is signed with the slip, so **+ turns the nose toward the side the board slides to**. Across the face
+    that is down the face (phase 10: every board slides toward the beach).
+- **The parts**, each a mean torque over the step about the world's up (N·m), from the `w` row:
+  - **T**, the board's own I·Δω/dt (`yTot`), booked apart;
+  - **W, the water:** `yB + yP + yAm + yRad + yFr + yBed + yFin + yRail + yFro + ySuc`. Read apart: the fins (`yFin`),
+    the rails (`yRail`), the hull's pressure, added mass and radiation (`yP + yAm + yRad`), and the rest (buoyancy,
+    friction, bed, froth, suction);
+  - **R, the rider:** `yRid`, the ledger's residual, which is everything the rider's coupling carries;
+  - **G**, the gyroscopic term (`yGy`).
+- **Within R**, the parts the row measures:
+  - **R_L**, the lower body held to the board's turn: −`low` × `uy` × Δ`turn`/dt, between consecutive `w` rows (its
+    inertia's reaction);
+  - **R_tw**, the twist joint's reaction on the board: `jTw`/`sH`;
+  - **R_f** = R − R_L − R_tw: the feet's contact forces' moment about the board's centre. This carries the body's
+    push, its carried mass, and the slope's pull on the rider through the feet. It is a residual.
+- **Gravity** has no yaw moment on the board about its own centre. The slope's pull reaches the board through the hull
+  (W) and through the feet (R_f).
+- **Per ride:**
+  - each part's angular impulse over the sliding steps (Σ τ dt, N·m·s, toward the slide);
+  - the board's yaw rate toward the slide (`om` signed), p50 over the sliding steps.
+- **Pooled:** each part's p50 over the sliding steps, and the shares of the pooled impulse.
+
+### T.3 The closure
+
+- **Arithmetic:** T = W + R + G to 0.02 N·m per row (fourteen entries rounded to 0.001). This holds by construction, since
+  R is the residual, and is stated as such.
+- **Against the motion** (the check with teeth). T against the board's observed yaw acceleration, (`om`_k − `om`_(k−1))
+  / dt from consecutive `w` rows: OLS through the origin, on each arm.
+  - It passes if R² ≥ 0.90 on each arm and the fitted inertia (kg·m², the board's own) agrees between the arms within
+    ±15 %.
+  - If it fails, the split is not read and that is reported.
+- **R_L's check:** `low` is positive and steady within a ride. If it is not, R_L is not separated.
+
+### T.4 The call
+
+**Per ride** with 6 or more sliding steps, from its impulses toward the slide:
+- **rider-driven:** R > 0 and W ≤ 0;
+- **water-driven:** W > 0 and R ≤ 0;
+- **mixed:** both > 0;
+- **no nose-down drive:** both ≤ 0.
+
+**Per arm:**
+- **Rider-driven** (or water-driven) if two thirds or more of its rides are, and the pooled impulses have the same sign
+  pattern.
+- **Mixed** otherwise.
+- The falls within 2 s and the survivors are given apart.
+
+**Where the call lands:**
+- **Rider-driven:** the board's nose is turned down by the rider's coupling. R_tw and R_f say whether that is the twist
+  or the feet, and so the line is lost in the balance's own command.
+- **Water-driven:** the water turns the nose down against the rider's coupling. The fins, hull and rails say which, and
+  so the line is lost in the board's physics.
+
+Either way the next step on the line is Vicente's call.
+
+### T.5 Predictions [I]
+
+- **The closure against the motion passes** (0.8).
+- **`band`'s call:** rider-driven 0.55, water-driven 0.25, mixed 0.2. The reasons:
+  - 3.5s §1.1 found the game's water yaw on a face turned toward the face, in every arm, where the balance's model
+    expects it down;
+  - 3.5s §1.2 found the board turning at the coordinated rate of the body's bank.
+- **Within W:**
+  - the fins toward the slide (0.75): they weathervane the board into its slide;
+  - the hull's pressure, added mass and radiation away from the slide, toward the face (0.6);
+  - the rails under a third of |W| (0.5).
+- **Within R:**
+  - R_L against the board's yaw acceleration on 80 % or more of steps (0.8);
+  - R_tw under a quarter of |R| (0.6);
+  - R_f the largest part of R (0.6).
+- **Falls and survivors:** the fallers' R toward the slide is larger (p50) than the survivors' (0.5).
+- **His way:**
+  - under 15 % of its window's steps slide 4° or more (0.7);
+  - where it slides, the same call as `band` (0.5).
+
+### T.6 The water-only check (optional; the coordinator's 5)
+
+- **3.6c's bare board is gone.** 3.8j removed `spawnBare` (`BARE` is not supported with variants).
+- **A riderless copy would not be the same water.** It is 73 kg lighter, so its hull wets and planes differently.
+- **What would be the same water:** a copy carrying the rider's mass as a rigid payload at deck level, at the stance
+  point (`BoardBody`'s `payloads`, probes only since 3.8m). It needs a probe change only, no `src` change.
+- **It runs only after the split is read, and only if** the board's options can be copied from the session's board
+  exactly.
+- **If it runs:** each `band` ride's board state at tS 0.25 s is copied onto that board, which is stepped 75 steps on
+  the same water. The read is its yaw rate toward its slide against the ridden board's, over the same window.
+- **If it does not run,** the reason is given.
