@@ -308,7 +308,12 @@ touched, there is no new foam switch, and nothing was merged into his ride build
   - `seeThrough.test.ts` and `lookSwitches.test.ts`: 16 of 16 pass.
 - **The sheets:** I looked at sheet 2 (midday foam) and sheet 6 (the edges at 1512 × 982).
   - **Foam:** both fixes take the white off the broken water. It reads grey-green, as step 5h predicted.
-  - **Edges:** `smooth` removes the visible staircase. Its outline is softer than the full-size reference, and on paddling-side it is a touch wider (p95 2.16 against 1.73 px), as section 2 reports.
+  - **Edges:** `smooth` removes the visible staircase. Its outline is softer than the full-size reference.
+  - **A mismatch, corrected here:** my first line above quoted sheet 6's captions as section 2's figures. They differ.
+    - For paddling-side at 1512 × 982, section 2's table gives a p95 of 1.91 for `smooth` against 1.67 for `on`.
+    - Sheet 6's captions give 2.16 against 1.73, and its paddling-behind and full-size captions also differ a little from the table.
+    - So the sheet and the table come from different captures. Both show the same direction: the means fall everywhere, and one p95 rises.
+    - The builder should say which capture is the record.
 - **A correction to "For Vicente":** "Today's foam reads 1.45–2.3" is the midday and sunset range, plus dawn from the paddler's seat. At dawn, the behind and side cameras read 0.49 and 1.07 today, and 0.34–0.70 with either fix. The cause is the low sky on the far flat water (the table's note). So "about 1.0 with either fix" holds at midday and sunset only.
 - **Still open:**
   - the frame-rate run with `smooth`, held by me until the machine is quiet;
