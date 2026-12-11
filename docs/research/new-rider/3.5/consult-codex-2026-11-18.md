@@ -10463,3 +10463,59 @@ Which of these becomes a game move is Vicente's call.
 **Open for Vicente:** whether to build anything for the line, P2, and the firmer ankle cap. 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 14 reviewed: a held tilt keeps the board on the face but drops the rider; the "mostly the nose" reading is not adopted
+
+**The builder's result** (`claude/held-line` 6bef4d73, results 990d867d; tests only, no `src`).
+- **The test:** U.7's heading hold, plus a hand holding the board's tilt toward the top of the face (β, the coordinator's measure) at 0, 7.5, 15, 20, 25, 30 and 35°, on the same 15 waves.
+- **Registration:**
+  - V was registered before any run.
+  - V.2b was registered on paper (the hand acts through the substeps).
+  - V.2c was registered after the smoke test failed and before the main runs. The hand had never acted about the board's long axis, so it now acts about the face's level axis.
+- **Controls** [M]:
+  - My bank table reproduces to the decimal. Its 2.5 % gap was the body's force counted twice.
+  - `slip0` is byte-equal to phase 13.
+  - The closures along s, in roll (with the hand out of the water's ledger), in pitch and in yaw all pass.
+
+**Verified with my own scripts** [M]:
+- **Falls within 2 s, of 15:** 0 on `slip0`; 10, 7 and 13 at 0, 7.5 and 15°; 15 at 20–35°.
+- **β p50** is on target at every hold.
+- **M a·s on the face, tS 0.25–1 s, p50:**
+
+| Run | M a·s |
+|---|---|
+| `slip0` | −183 N |
+| 0° | −212 N |
+| 7.5° | −141 N |
+| 15° | −36 N |
+| 20° | −14 N |
+| 25° | −22 N |
+| 30° | +152 N |
+
+- **Roll moments at 15–20°:** the water rolls the board further into the face (+16 to +23 N·m) and the rider's coupling holds it back (−19 to −27 N·m). The hand covers the difference.
+
+**The reading taken:**
+- Held at 15–25°, the board stops dropping down the face while the rider stands. The added push is the hull's pressure.
+- Over the first half second the held tilt takes away most of the drop's speed gain along the path: about a quarter is left at 20°, and the board slows at 30°.
+- The hold drops the rider across within about half a second, even near the board's resting tilt (10 of 15). The rider's lean ends up in the ankle, at about four times the sole's 96 N·m. In the game, the board must follow the body.
+- So no ride stood long enough to show the line's speed.
+
+**Not adopted:** the builder's [I] reading that "bank into the face is mostly the nose lifted off the face" (its proposed HtSM items 42–44).
+- I split the tilt by the board's own axes in the face's plane (`p13split.py`, handed over to commit). Wherever the tilt is large, it is mostly the uphill rail:
+  - **Phase 13, unheld:** the rail gives 0.62–0.86 of it at β ≥ 10°, with 15–34° of roll and the nose up 6–11°. Those boards head 37–53° off straight down.
+  - **Phase 14, held:** the rail gives 0.58–0.76 at 15–30°. Only at 7.5° does the nose lead.
+- The builder's 25–27° heading is the typical flat-riding board's. The boards that tilt more point further along the wave.
+- So version 85's "banks into the face" stands. Version 86 adds the nose's 15–40 % share and the 30–50° heading.
+
+**Dispatched, phase 15** (04:59 UTC; same builder, opus, high; tests only):
+- **The test:** a constant push the feet could supply, instead of a lock:
+  - pressing the uphill rail into the face at 10, 20 and 40 N·m;
+  - lifting the nose at 20 and 40 N·m;
+  - each with the heading held.
+- **The question:** does the board then stay on the face without the falls, and at what speed?
+
+**Living docs:** How the Surfer Moves version 86 (`claude/ride-everything` eec2e8fa; the private page republished).
+
+**Open for Vicente:** what to build for the line, P2 and the ankle cap. 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
