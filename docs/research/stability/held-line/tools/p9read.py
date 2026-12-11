@@ -2,6 +2,7 @@
 way (`hisway`) on the same waves, A0, 8 s.
 
 usage: python3 -I p9read.py <runs dir> <seeds, e.g. 1,2,3,4>      files <runs>/p9/A0/big_s<seed>.jsonl
+Phase 11 (amendment S): RUN=p11x2 (or another run) reads <runs>/<RUN>/A0 the same way; the default is p9.
 
 Reads, per amendment Q (Q.3-Q.4):
 - the placement: placed, and not placed for broken water (`pp` brk, vfr, unbroken);
@@ -77,7 +78,7 @@ def load(path):
 
 R = {}
 for seed in SEEDS:
-    path = os.path.join(root, 'p9', 'A0', f'big_s{seed}.jsonl')
+    path = os.path.join(root, os.environ.get('RUN', 'p9'), 'A0', f'big_s{seed}.jsonl')
     if not os.path.exists(path):
         continue
     for key, rd in load(path).items():
@@ -169,7 +170,7 @@ X = {k: ride(rd, k[1]) for k, rd in R.items()}
 X = {k: x for k, x in X.items() if x is not None}
 BY = {s: {(k[0], k[2]): x for k, x in X.items() if k[1] == s} for s in SCRIPTS}
 
-print('# 3.9q phase 9: the held line re-dosed (amendment Q; `tools/p9read.py`)\n')
+print(f"# 3.9q phase 9's lines on `{os.environ.get('RUN', 'p9')}` (amendment Q; `tools/p9read.py`)\n")
 print(f'Seeds {",".join(map(str, SEEDS))}, Big, A0, 8 s. The start is not natural (Q.6): the board is turned onto the line in one step and '
       'the rider re-mounted plumb; in `hisway:hold` a hand that is not the rider\'s holds the board\'s yaw.\n')
 

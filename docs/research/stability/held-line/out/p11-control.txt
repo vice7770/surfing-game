@@ -1,0 +1,27 @@
+00:30:06 UTC
+the control passes on all four of seeds 1-4 (amendment S.2): every hisway row at x1 (KNOBS=fins=1, FINTAP=on), pl and weights included, equal to phase 8's
+
+## All checks after the runs (seeds 1-5; gating: hisway against phase 8)
+
+seed 1: p8 8686 rows, p11x1 8686 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 1715, 'o': 1709, 'w': 1709, 'b': 1709, 'r': 1709, 'pl': 115, 'summary': 13}
+seed 2: p8 12954 rows, p11x1 12954 rows, differing 0; kinds {'stand': 7, 'weights': 1, 'f': 2556, 'o': 2550, 'w': 2550, 'b': 2550, 'r': 2550, 'pl': 174, 'summary': 16}
+seed 3: p8 12943 rows, p11x1 12943 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 2553, 'o': 2549, 'w': 2549, 'b': 2549, 'r': 2549, 'pl': 174, 'summary': 13}
+seed 4: p8 8669 rows, p11x1 8669 rows, differing 0; kinds {'stand': 4, 'weights': 1, 'f': 1709, 'o': 1706, 'w': 1706, 'b': 1706, 'r': 1706, 'pl': 117, 'summary': 14}
+seed 5: p8 5662 rows, p11x1 5662 rows, differing 0; kinds {'stand': 3, 'weights': 1, 'f': 1116, 'o': 1113, 'w': 1113, 'b': 1113, 'r': 1113, 'pl': 75, 'summary': 15}
+CONTROL PASSES
+
+`hisway:band`, `hisway:hold` against phase 9 (p11control.py):
+seed 1: p9/A0 7955 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: []
+seed 2: p9/A0 9016 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: []
+seed 3: p9/A0 11460 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: []
+seed 4: p9/A0 5946 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: []
+seed 5: p9/A0 5104 rows over kinds ['b', 'f', 'o', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: []
+EQUAL
+
+`hisway:sline`, `hisway:sline1` against phase 1 sl/A0 (p11control.py):
+seed 1: sl/A0 12440 rows over kinds ['b', 'f', 'o', 'r', 's', 'sd', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: ['pl']
+seed 2: sl/A0 18474 rows over kinds ['b', 'f', 'o', 'r', 's', 'sd', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: ['pl']
+seed 3: sl/A0 14348 rows over kinds ['b', 'f', 'o', 'r', 's', 'sd', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: ['pl']
+seed 4: sl/A0 9218 rows over kinds ['b', 'f', 'o', 'r', 's', 'sd', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: ['pl']
+seed 5: sl/A0 10974 rows over kinds ['b', 'f', 'o', 'r', 's', 'sd', 'stand', 'summary', 'w'], differing 0; kinds only in p11x1/A0: ['pl']
+EQUAL

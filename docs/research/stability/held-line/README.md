@@ -74,6 +74,17 @@
     turn falls a different way: the board's rail lags your lean, and phase 1 found that is the balance's own ankle
     command. Next proposed: give the board more grip in one test and tell the balance the face's real grip in another,
     to see which one saves the falls across the face.
+13. Two and four times the fins' grip does not let the test rider stand across the face. With twice the grip, 9 of 22
+    gently steered boards fell within 2 s, against 15 on the same waves at today's grip. But the boards it kept up
+    turned toward the beach or fell soon after: only 1 was on the line at 2 s, and none at 4 s. With the test holding
+    the board's heading, the extra grip saved nothing (19 of 22 against 20). It costs the take-off. On the 40 waves where
+    you stood at today's grip, the rider lost the board in the pop-up on 14 at twice the grip and on 24 at four times. It
+    did not slow the turns: the first up turns had turned 2–4° further by 1 s. The fins are not weak. On a board
+    steered freely they give what their law gives for the water they meet, and the law is within 15 % of published fin
+    studies. They seem to give little because the board turns its nose down the face as it slides, and that takes the
+    slide away from the tail fins. So a board with that much grip would not be a real board. Whether a line across the
+    face holds speed is still not answered by any ride. Next proposed: split that nose-down turn into what the balance
+    does through the feet and what the water does, to know whether the line is lost in the balance or in the board.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -95,6 +106,10 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   (`tools/p9roll.py`) was added after seeds 1–4 were read, and is not registered.
 - phase 10: R (23:24, before any row of (a) and before (b) was computed; 2859be69). The pairing with his way and the
   side-load read (`tools/p10side.py`) were added after the rows were read, and are not registered.
+- phase 11: S (00:14, before any row; 15711626). These were added after rows were read and are not registered:
+  - the take-off counts and the paired lines table (`tools/p11lines.py`);
+  - in the fins' accounting, reading `band` and `hold` apart, the replica by yaw rate and the slope on the fins' own
+    attack (`tools/p11fins.py`).
 
 Every number below gives its input, sample, time and frame.
 
@@ -3046,6 +3061,255 @@ Phase 9's unregistered guesses for this read also **failed**:
 
 The climb-back (3.9h) is left out, at the coordinator's request.
 
+## Phase 11: more fin grip across the face, and the fins' accounting (amendment S)
+
+The coordinator's order (00:08 UTC, phase 10 accepted at 9ddbb59c) asked two things:
+- **(a)** Does more fin grip let him stand across the face, and what does it cost the turn?
+- **(b)** Why do the fins on the face seem to give about a quarter of what their law gives fully under water? Is that
+  physical or a modelling artifact?
+
+`WOBBLE.fins` (×1, ×2, ×4) is probe-only, so there is no `src` change, and the stability report is not re-run (no
+game code changed). P2 was not built or run, nothing ships, and 3.9h stays out.
+
+**Runs** (S.1): bundle `fins-probe.mjs` (`build.sh p11`, from 15711626), with the fins' tap on (`FINTAP=on`).
+- **When**: ×1 on seeds 1–4 ran from 00:15 to 00:30 UTC. The gate opened at 00:30:06. The doses ran from 00:30 to
+  01:37 UTC.
+- **What**: Big seeds 1–8, A0, 8 s, `PEEL=on`, his address, the Canyon with `vb`.
+- **Scripts**: `hisway`, `hisway:band` and `hisway:hold`, with the S-line bench (`hisway:sline`, `sline1`) on seeds 1–5
+  in the same process.
+- **The judging**: each dose against ×1 on the same (seed, wave).
+
+### The control (S.2; `out/p11-control.txt`)
+
+- **Gating:** at ×1 every `hisway` row, `pl` and `weights` included, equals phase 8's on seeds 1–4 (and 5). The gate
+  opened on all four.
+- **Reported:** `band` and `hold` equal phase 9's, and the S-line equals phase 1's `sl/A0`, on every kind of row those
+  runs wrote, seeds 1–5. The ×1 run adds only `pl` rows to the S-line.
+- So ×1 is phase 8's, 9's and 1's rows, as registered.
+
+### (a) The doses (`tools/p11lines.py`, `out/p11-lines.md`; phase 9's lines per dose in `out/p11-read-x2.md` and `-x4.md`)
+
+**1. The take-off costs the most, and S.4 did not foresee it.** These are his way's waves where ×1 stood, and what
+each dose did on them:
+
+| dose | waves ×1 stood | stood | lost the board in the pop-up | other falls before the stand | not caught |
+|---|---|---|---|---|---|
+| ×2 | 40 | 23 | 14 | 2 (impact) | 1 |
+| ×4 | 40 | 12 | 24 | 1 (balance) | 3 |
+
+The probe writes no rows before the stand, so why the board goes in the pop-up is not read. With fewer stands, every
+arm has fewer rides at the doses:
+- placed rides: 26 at ×2 and 13 at ×4, against 37 at ×1;
+- first up turns: 19 at ×2 and 8 at ×4, against 42 at ×1.
+
+**2. Across the face** (the placed arms, paired with ×1 on the same waves):
+
+| arm | dose | pairs | falls within 2 s, ×1 → dose | on the line at tS 1 / 2 / 4, ×1 → dose | slip p90, deg | slip swing p50, deg | yaw rate p50, deg/s |
+|---|---|---|---|---|---|---|---|
+| `band` | ×2 | 22 | 15 → **9** | 10→10 / 1→1 / 0→0 | 7.9 → 6.9 | 12.7 → 8.8 | 33.2 → 23.5 |
+| `band` | ×4 | 11 | 8 → 5 | 6→5 / 1→1 / 0→0 | 10.2 → 7.1 | 15.4 → 8.4 | 29.8 → 23.6 |
+| `hold` | ×2 | 22 | 20 → 19 | 10→9 / 1→0 / 0→0 | 5.6 → 4.7 | 6.8 → 5.7 | 12.5 → 14.4 |
+| `hold` | ×4 | 11 | 10 → 11 | 8→6 / 0→1 / 0→0 | 5.2 → 5.8 | 6.7 → 6.6 | 12.5 → 14.0 |
+
+- **The band's eight saves at ×2** (fell within 2 s at ×1, not at ×2) do not keep the line:
+  - none is on the line at tS 2;
+  - at tS 2, six point within 15° of the beach, and two point 37–38° along the wave but sit outside the 2–6 m band;
+  - three fall by 2.8 s.
+- **The hand fails its own check at every dose, but less with more fin.** On `hold`, |nose − A| has p90 11.7° at ×1
+  (phase 9), 10.6° at ×2 and 7.0° at ×4; Q.1 asks 5° or less. The hand sits at its rate limit on 21 %, 19 % and 2.8 % of
+  the rows. So the heading is held more closely with more fin, and still the hold saves nothing.
+- **The falls' side is unchanged.** `band`'s fast falls still go inside: 10 of 12 at ×2 and 7 of 8 at ×4, against 23 of
+  28 at ×1. `hold`'s still go outside: 17 of 21 and 9 of 10, against 34 of 34.
+- **By 8 s nearly all fall:** `band` 24 of 26 at ×2 and 12 of 13 at ×4 (34 of 37 at ×1); `hold` 26 of 26 and 12 of 13
+  (36 of 37).
+- **No speed is held on the line.** The water speed vW on `band` (p50 of those standing):
+  - at tS 3: 10.09 m/s at ×2 (9 standing), 8.65 at ×4 (4), 9.82 at ×1 (6);
+  - at tS 5: 6.74 (8), 5.56 (2) and 7.17 (5).
+
+**3. His way** (paired):
+
+| dose | pairs | falls within 2 s | nose at tS 3, dose − ×1, deg (n) | yaw rate p50, deg/s | slip p90, deg | swing p50, deg |
+|---|---|---|---|---|---|---|
+| ×2 | 23 | 3 → 3 | +0.1 (20) | 2.7 → 4.2 | 1.2 → 2.0 | 0.9 → 1.7 |
+| ×4 | 12 | 0 → 2 | −0.5 (10) | 1.8 → 3.3 | 1.0 → 2.1 | 0.8 → 1.9 |
+
+Unpaired, the doses' rides yaw and slide more: the yaw rate's p90 is 30.0 deg/s at ×2 and 23.4 at ×4, against 9.1 at
+×1. vW at tS 3 is 9.77 m/s at ×2 (20 standing) and 8.91 at ×4 (10), against 9.58 at ×1 (36). The six his-way rides
+that stood at ×2 on waves where ×1 did not all fell within 2 s.
+
+**4. The S-line's first up turns** (seeds 1–5, paired by turn):
+
+| dose | turns in both | falls, ×1 → dose | heading turned at 0.5 / 1.0 / 1.5 s, dose − ×1, deg (n) |
+|---|---|---|---|
+| ×2 | 19 | 9 → 7 | +1.4 (18) / +2.2 (12) / +7.1 (9) |
+| ×4 | 8 | 2 → 3 | +8.1 (7) / +3.9 (6) / +21.8 (6) |
+
+More grip turns the first up turn further, not less. The samples are small because of the take-off.
+
+**5. Judging (S.4).**
+- **`band` at ×2: a save as registered, with no registered cost.**
+  - The save: 15 → 9 of 22 pairs, down 6, or 40 %.
+  - The registered cost lines all pass: his way's yaw rate went up, not down; the nose at tS 3 is within 0.1°; the up
+    turn turned 2.2° more at 1.0 s; the up-turn falls went from 9 to 7.
+- **It is not a candidate, for three reasons:**
+  - the take-off loses 16 of 40 stands (an unregistered cost, and a stability one);
+  - the save does not keep the line;
+  - the dose is not a physical fin (b).
+  In substance it is a trade: the band's falls in the first 2 s, bought with the take-off. It is not a win.
+- **No save elsewhere.** `band` at ×4 falls 8 → 5, 3 rides, under S.4's 5. `hold` has no save at either dose.
+- **On the line at tS 2,** the doses put 1 of 22 and 1 of 11 on `band`, and 0 of 22 and 1 of 11 on `hold`. No board
+  stayed on the line at 4 s.
+
+### (b) The fins' accounting (S.6; `tools/p11fins.py`, `out/p11-fins-x1.md`, and `-x2`, `-x4`)
+
+**Input:** the tap's `fn` rows on ×1, Big seeds 1–5, his address.
+
+**Windows (S.6):**
+- placed rides and his way: tS 0.25 s to the last standing frame, at most 1.5 s;
+- the first up turns: over the turn.
+
+**Frame:** the board's (x to its left, z to the nose). `bc` is the slip of the board's centre, + to its left.
+
+1. **The replica's check holds on every free board, and fails on the hold.**
+   - **Free boards** (the tap's three fins on the board's side axis against the `b` row's `Ffin` on the same step, p50
+     ratio with the correlation): `band` 0.99 (0.98), his way 0.96 (0.99), the up turns 1.06 (0.99). This holds at
+     every yaw rate, and at ×2 and ×4 too (0.95–1.17).
+   - **On `hold`** the ratio is 2.14 (0.91), and 3.29 and 4.78 at the doses.
+   - **Why:** the hold's hand sets the board's yaw rate by an impulse after each step (amendment Q), and the tap is
+     written after the hand. So the tap reads the hand's yaw rate, not the one the fins met inside the step. The board's
+     own mean lies between the taps at the frame's start and end on 1–6 % of the hold's steps, against 54–79 % on
+     `band`.
+   - **As registered** (band and hold pooled, 1.39), **the check misses.**
+   - **So:** the free boards are accounted against the board's own force. The hold is left out: its fins cannot be read
+     from this tap.
+2. **The decomposition**, cumulative, in N per degree of the board's centre slip (OLS over the steps with |bc| ≤ 20°):
+
+   | step | `band` | his way | the up turns |
+   |---|---|---|---|
+   | S0 the law at 7.5 m/s, fully immersed, attack = the centre's slip | 28.3 | 28.3 | 28.3 |
+   | S1 + the speed along each fin's chord, as ridden | 29.6 | 8.9 | 50.9 |
+   | S2 + the immersion | 27.5 | 8.8 | 47.6 |
+   | S3 + the toe | 27.7 | 8.7 | 49.1 |
+   | S4 + the rotation (ω × r at each fin) | **5.8** | **2.5** | **13.8** |
+   | S5 + the flow at the fin against the board's sample | 5.0 | −0.1 | 7.1 |
+   | S6 the law as the board calls it (stall, drag) | 5.1 | −0.1 | 7.2 |
+   | S7 the board's own mean fin force (`b` `Ffin`) | 5.3 | −0.4 | 8.1 |
+
+   Against the linear law on each fin's own attack as ridden (S5), the board's own fin force has slope 1.01 on `band`,
+   1.01 on his way and 0.99 on the up turns, with correlations 0.98–0.99. **The board's fins give their law on the
+   attack they meet.**
+3. **The factors, and whether a real board would see the same:**
+   - **The speed** (physical). `band` runs at 6.8 m/s along the chord (p50), near the law's 7.5. His way's slips come
+     at the stand, when the board is slow: 3.6 m/s p50 on the steps slipping 1° or more (seeds 1–2), so the law there
+     is a quarter of S0. The up turns run at 10.7 m/s, which doubles it.
+   - **The immersion** (physical): −7 % on `band`. In the up turns the high side fin is under half immersed on 16 % of
+     the steps.
+   - **The toe** (physical): ±3° on the side fins, net 0.
+   - **The rotation** (physical kinematics). This is the largest factor on every sample.
+     - On `band`'s steps slipping 4° or more, the centre slips 7.3° (5.6–9.9). The yaw's sweep of the tail takes back
+       5.5° (3.8–8.0), so the fins meet under 2°.
+     - The sweep cancels the slip when the nose yaws toward the side the board slides to. Across the face, the nose
+       turns down while the board slides down: `band`'s nose falls from 42.5° off the wave's travel at tS 0.5 to 15.6°
+       at tS 2 (×1).
+     - A real board's fins, about 0.75–0.95 m behind its centre of mass, meet the centre's slip less ω·x/U in the same
+       way.
+   - **The flow at the fin** (physical in principle): −0.7° on `band`, −3.7° on his way, about 0 in the up turns.
+   - **Aerated water**: the void fraction at each fin's sample is 0.013 or less at p90 at ×1, and 0.047 or less at the
+     doses. The fin law does not read it, which changes nothing here.
+   - **Stall**: 1.3 % of the steps or fewer over 16° at ×1, and 3.9 % or fewer at the doses.
+4. **The law against the literature.** The law's slope is 1.97 /rad per fin: Helmbold's at AR 1.39, with no reflection
+   plane. Two CFD studies of whole fin sets were read through the publishers' pages. Both model the board as a flat
+   wall, with steady inflow, no free surface and no rotation:
+   - **Falk et al. 2020** (Applied Sciences 10(3) 816, the 4-fin follow-up to Falk et al. 2019): the maximum total C_L
+     is 0.69 at about 20°, normalised by the fins' plan area. The 3-fin set of Falk 2019 is above it, by up to 6.8 % at
+     the maximum.
+   - **A 2022 3-fin study** (Applied Sciences 12(7) 3297), at 7 m/s and normalised by the three fins' total plan area:
+     C_L is 0.60 at 15° and 0.76 at 20°, where it stalls. Its force at 15° (485 N) implies a reference area of
+     0.033 m², not its 0.022 m², so the coefficient is used here.
+   - **Falk 2019's own figures** were not read: no open full text was found.
+   - **What they give:** secants of 2.0–2.3 /rad, so the law sits 0–15 % under the whole sets [I]. The board's end
+     plate is already in those numbers.
+   - **Kniesburges et al. 2025** instrumented one fin of a 2-fin board on a river wave, in slow, simple turns. It reports
+     a peak pressure difference of 14–20 kPa between the faces, and no coefficient or angle of attack, so it cannot
+     test a slope.
+5. **Physical or an artifact.**
+   - On the free boards, the gap between 28 N/° and 5–8 N/° per degree of the centre's slip is physical. It is the
+     speed, the immersion and above all the yaw's sweep of the tail.
+   - The fins are not weak against their law, and the law is not weak against the CFD.
+   - The hold's lower share is the test's hand.
+   - **So a grip of ×2 or ×4 is not a fin any real board carries. About ×1.15 is the most the CFD supports.**
+6. **What this adds to phase 10.**
+   - Phase 10's slide and share stand as measured, with band and hold pooled: the water answers only once the board
+     slides 5–10°, half of it from the fins, at about half the balance's picture.
+   - Phase 11 adds why the fins answer so little per degree of the centre's slip: the board yaws its nose down the face
+     as it slides, and that yaw takes the attack away from the tail.
+
+### The predictions, scored
+
+**S.5:**
+- **The control:** passes (0.95), hit. `band` and `hold` equal phase 9's (0.9), hit. The S-line equals phase 1's (0.7),
+  hit.
+- **The slip's p90, paired:**
+  - ×2: `band` 0.87, just outside 0.5–0.85, miss; `hold` 0.84, hit.
+  - ×4: `band` 0.70, hit at the edge; `hold` 1.12, miss.
+- **Falls within 2 s**, as rates, since the take-off changed the counts:
+  - `band`: ×2 0.50, inside 0.41–0.73, hit; ×4 0.54, inside 0.27–0.70, hit.
+  - `hold`: ×2 0.88, inside 0.68–0.97, hit; ×4 1.00, outside 0.49–0.97, miss.
+  - A save came at ×2 on `band` (given 0.3) and not at ×4 (given 0.5). There was none on `hold`.
+- **On the line at tS 2:** at most 4 at any dose (0.7), hit. The band's nose 3° lower at tS 1.5 at ×4 (0.55), miss: it
+  is 7.9° higher (paired).
+- **His way:**
+  - falls within 2 s 2–7: ×2 9, miss; ×4 3, hit;
+  - balance falls by 8 s 30–36: 26 and 9, miss (the take-off);
+  - the nose within 1° (0.7), hit (+0.1 and −0.5 at tS 3);
+  - the yaw rate's p90 lower at ×4 (0.55), miss: it rose.
+- **The first up turns:**
+  - the counts 18–26 and 20–30, miss (7 and 3 falls, on fewer turns);
+  - falls up by 4 at ×4 (0.45): not so (2 → 3);
+  - the heading at 1.0 s down by 2° (×4 0.6, ×2 0.4): it rose by 3.9° and 2.2°, miss.
+- **The call:** a save with no cost (given 0.2) is what happened as registered. In substance it was a trade, by an
+  unregistered cost.
+
+**S.6:**
+- The replica within 10 % (0.7): miss as registered, hit on each free board.
+- The rotation the largest factor (0.45): hit.
+- Stall under 5 % (0.7): hit.
+- The void fraction's p90 under 0.05 (0.6): hit.
+- The gap mostly physical (0.55): hit.
+- The slope on the fins' own attack within 15 % of the law (0.8): hit on the free boards, 0.99–1.01.
+
+### The line question, plainly
+
+**Phase 11 does not answer it.**
+- **Can he stand on a board across the face?** Not in any test so far. Boards were placed (phase 8), steered gently or
+  held (phase 9), re-mounted (phase 10), and given two and four times the fins' grip (phase 11). In phases 9 and 11 no
+  board was on the line at tS 4, and at most 2 of 37 at tS 2.
+- **Does a line there hold speed?** It is still not measured by a ride. The face's numbers (phase 8's band 2–6 m ahead
+  of the crest, 9–11 m/s, post hoc) remain the only sign that it could.
+- **What is missing** is a board that stays on the line for 2–4 s, so that the speed it keeps there can be measured.
+- **What phase 11 shows about why:**
+  - The fins are not the weak link.
+  - The board's nose turns down the face as it slides, and that takes the fins' grip away.
+  - What drives that nose-down turn is not read: the balance's steer through the feet, or the water and the slope on the
+    board.
+
+### Proposed next step (one)
+
+**A yaw split on the gentle line, probe-only, ×1.**
+- Turn on the board's yaw ledger in the probe. That is `BoardBody.yawLedger`, step 3.6c's accounting, which no address
+  reads and which changes no force.
+- Run it on `hisway:band`, Big seeds 1–8, 8 s.
+- Split the board's yaw over tS 0.25–1.5 s into two parts:
+  - the rider's: the feet's push, the residual the rider's coupling carries;
+  - the water's: the fins, rails, hull pressure and gravity.
+
+**What each outcome would mean:**
+- If the rider's part turns the nose down, the line is lost in the balance, and its next test is P2. That is Vicente's
+  call, offered at phase 6 and not answered.
+- If the water's part turns it, the line is lost in the board's physics, and that is his call too.
+
+Either way, the next step on the line is his to choose. 3.9h waits for the line, as he ruled at about 00:38 UTC.
+
 ## Not final
 
 - **D7 does not separate the start lean from the estimator's start.** The balance's estimator starts at 0 at placement
@@ -3064,7 +3328,8 @@ The climb-back (3.9h) is left out, at the coordinator's request.
 - **The rail to the face** is read about the heading in the face's plane (`railH`, B.4); the board's own frame (`railF`)
   reads 17.3° on a level board there. P1b-7 used `railH`.
 - **The world-up ledger** is printed beside the face-normal one (C.1); the registered reading is the face-normal one.
-- **The fins' attack is an estimate** (the slip plus the yaw rate × 0.743 m / v_W); the rows carry no fin read.
+- **The fins' attack is an estimate** (the slip plus the yaw rate × 0.743 m / v_W); the rows carry no fin read. Phase
+  11's tap reads it per fin (Phase 11 (b)), on its own runs only.
 - **The ankle split of the lag** (the spring's give against the command's set) uses the stiffness alone, 800 N·m/rad,
   and leaves out the damping.
 - **The fall line jumps** at a share under 0.2 (the face nearly flat): it cut some down turns to one step (seed 1, wave 6:
@@ -3211,10 +3476,22 @@ The climb-back (3.9h) is left out, at the coordinator's request.
 - **Phase 10's small samples.** The hold has 3 rides standing at 2 s, and his way and each re-mount have 4 falls within
   2 s. Their separations are not read as signatures.
 - **Phase 10 did not measure Medium waves** or the corrected water.
+- **Phase 11's take-off is counted, not read.** The probe writes no rows before the stand, so why the dosed board is lost
+  in the pop-up (14 and 24 of 40) is not known.
+- **The dose acts on the whole ride**, the paddle and the pop-up included, as S.1 registered. A dose from the stand on
+  was not run.
+- **Phase 11's dosed samples are small** after the take-off: 22 and 11 placed pairs, 19 and 8 up-turn pairs. The extra
+  heading of the up turn at ×4 rests on 6 turns.
+- **The literature was read through the publishers' web pages** by a summarising fetch, not from the PDFs. The 2022
+  study's force and coefficient disagree (Phase 11 (b) 4). Falk 2019's own numbers were not read.
+- **The hold's fins are not accounted.** The tap is written after the hand's impulse; a tap before the hand would read
+  them.
+- **The fins' law does not read the void fraction.** At 0.047 or less at p90 here that changes little; in foam it would.
+- **Phase 11 did not measure Medium waves** or the corrected water.
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30–32 come from phase 9, with line numbers from version 80 (18575ed7); they were applied in version 81 (30f1cc7b). Items 33 onward come from phase 10 and are not yet applied; their line numbers are version 81's (`origin/claude/ride-everything` 30f1cc7b).
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30–32 come from phase 9, with line numbers from version 80 (18575ed7); they were applied in version 81 (30f1cc7b). Items 33–34 come from phase 10, with line numbers from version 81 (30f1cc7b); they were applied in version 82 (eec51f01). Items 35 onward come from phase 11 and are not yet applied; their line numbers are version 82's (`origin/claude/ride-everything` eec51f01, the page unchanged at 23343164).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -3410,5 +3687,26 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     - The first up turn falls another way: the rail behind the lean, which is the ankle command (phase 1).
     - Next (proposed): more fin grip in one test and the face's grip in the balance's picture (P2) in another, tests
       only, to tell board from balance.
+
+    The line's last sentence (the balance built on the face's own numbers, the firmer cap on the ankle) stays.
+35. **Line 1226 (the tenth phase)**, after "That is the face's grip at about half the balance's picture (the sixth
+    phase).": add "The eleventh phase found why the fins answer so little: they give their own law for the water they
+    meet, but the board turns its nose down the face as it slides, and that turn takes the slide away from the tail
+    fins."
+36. **Line 1227, "Next, its eleventh phase, …"**: done (`claude/held-line`, phase 11; tests only). In its place:
+    - Its eleventh phase gave the fins two and four times their grip. On the gently steered line, twice the grip cut
+      the falls within 2 s from 15 to 9 of 22 boards on the same waves. But the boards it kept up turned toward the
+      beach or fell soon after: 1 was on the line at 2 s and none at 4 s. With the test holding the heading, nothing was
+      saved.
+    - It cost the take-off: of the 40 waves you stood on at today's grip, the rider lost the board in the pop-up on 14
+      at twice the grip and on 24 at four times.
+    - The first up turns turned 2–4° further by 1 s, not less.
+    - The fins are not weak. On a freely steered board they give what their law gives for the water they meet. That law
+      is within 15 % of published studies of whole fin sets (computed flow, the board as a flat wall). They give little
+      per degree of the board's slide because the board turns its nose down as it slides, which takes the slide away
+      from the tail. So that much grip is not a real board.
+    - Whether a line across the face holds speed is still not answered by a ride.
+    - Next (proposed): split the board's nose-down turn on the gentle line into the rider's part and the water's (the
+      board's yaw ledger, tests only), to tell whether the line is lost in the balance or in the board.
 
     The line's last sentence (the balance built on the face's own numbers, the firmer cap on the ankle) stays.
