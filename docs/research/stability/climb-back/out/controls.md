@@ -32,3 +32,36 @@
 
 P2 (the triggers' rule only):
 - c3: PASS: first climbs labelled 42; standing 1.2 s after the label 33; of those the heading reaches 62 deg or T1 fires first on 27; fires T1 22, T2 7, T3 0; rows against the triggers' rule 0
+
+## Control 4 (§9.4): the held start is 3.9j's C2b, and each climb rider is its S-line rider until the climb takes the stick
+
+- c4 <scratch>/39h/runs/held/today_s1/run.json: the original S-line riders against <scratch>/39j/c2b/A0/today_s1.json: EQUAL: 15 lines, 1779 samples
+  - arm A0: the new S-line rider against the original, sample for sample on the original's fields: EQUAL (15 lines)
+  - arm A0: the climb rider equals its S-line rider before the climb takes the stick on 15 of 15 (the climb takes the stick on 3)
+  - arm P2: the climb rider equals its S-line rider before the climb takes the stick on 15 of 15 (the climb takes the stick on 5)
+  - c4: PASS
+- c4 <scratch>/39h/runs/held/kin_s1/run.json: the original S-line riders against <scratch>/39j/c2b/A0/kin_s1.json: EQUAL: 15 lines, 3045 samples
+  - arm A0: the new S-line rider against the original, sample for sample on the original's fields: EQUAL (15 lines)
+  - arm A0: the climb rider equals its S-line rider before the climb takes the stick on 15 of 15 (the climb takes the stick on 10)
+  - arm P2: the climb rider equals its S-line rider before the climb takes the stick on 15 of 15 (the climb takes the stick on 10)
+  - c4: PASS
+- c4 <scratch>/39h/runs/held/today_s2/run.json: the original S-line riders against <scratch>/39j/c2b/A0/today_s2.json: EQUAL: 12 lines, 2481 samples
+  - arm A0: the new S-line rider against the original, sample for sample on the original's fields: EQUAL (12 lines)
+  - arm A0: the climb rider equals its S-line rider before the climb takes the stick on 12 of 12 (the climb takes the stick on 10)
+  - arm P2: the climb rider equals its S-line rider before the climb takes the stick on 12 of 12 (the climb takes the stick on 10)
+  - c4: PASS
+- c4 <scratch>/39h/runs/held/kin_s2/run.json: the original S-line riders against <scratch>/39j/c2b/A0/kin_s2.json: EQUAL: 12 lines, 3567 samples
+  - arm A0: the new S-line rider against the original, sample for sample on the original's fields: EQUAL (12 lines)
+  - arm A0: the climb rider equals its S-line rider before the climb takes the stick on 12 of 12 (the climb takes the stick on 7)
+  - arm P2: the climb rider equals its S-line rider before the climb takes the stick on 12 of 12 (the climb takes the stick on 6)
+  - c4: PASS
+- c4 <scratch>/39h/runs/held/today_s3/run.json: the original S-line riders against <scratch>/39j/c2b/A0/today_s3.json: EQUAL: 17 lines, 3614 samples
+  - arm A0: the new S-line rider against the original, sample for sample on the original's fields: EQUAL (17 lines)
+  - arm A0: the climb rider equals its S-line rider before the climb takes the stick on 17 of 17 (the climb takes the stick on 14)
+  - arm P2: the climb rider equals its S-line rider before the climb takes the stick on 17 of 17 (the climb takes the stick on 14)
+  - c4: PASS
+- c4 <scratch>/39h/runs/held/kin_s3/run.json: the original S-line riders against <scratch>/39j/c2b/A0/kin_s3.json: EQUAL: 17 lines, 3546 samples
+  - arm A0: the new S-line rider against the original, sample for sample on the original's fields: EQUAL (17 lines)
+  - arm A0: the climb rider equals its S-line rider before the climb takes the stick on 17 of 17 (the climb takes the stick on 7)
+  - arm P2: the climb rider equals its S-line rider before the climb takes the stick on 17 of 17 (the climb takes the stick on 9)
+  - c4: PASS

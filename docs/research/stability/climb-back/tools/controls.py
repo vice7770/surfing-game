@@ -64,6 +64,17 @@ def c1(new, old, scripts=OLD_SCRIPTS):
         if d.get('kind') not in kinds:
             left[d.get('kind')] = left.get(d.get('kind'), 0) + 1
     a = [d for d in a_all if d.get('kind') in kinds]
+    if scripts is not OLD_SCRIPTS:
+        # Amendment D.3: the rows with no script (`control`, `built`, `weights`, `done`) are written once a process, the
+        # `weights` row after the process's first `stand` row, whichever script that is. So with a script list they are
+        # compared among themselves, and the rows that carry a script among themselves, each in order.
+        for name, pick in (('the rows with a script', lambda d: d.get('script') is not None), ('the rows with no script', lambda d: d.get('script') is None)):
+            aa, bb = [d for d in a if pick(d)], [d for d in b if pick(d)]
+            i, why = first_diff(aa, bb)
+            print(f'c1 {new} against {old}, {name} of {", ".join(scripts)}: {"EQUAL" if i is None else "NOT EQUAL: " + why}: {len(aa)} rows')
+            if i is not None:
+                return False
+        return True
     i, why = first_diff(a, b)
     print(f'c1 {new} against {old}: {"EQUAL" if i is None else "NOT EQUAL: " + why}: {len(a)} rows; kinds compared {sorted(k for k in kinds if k)}; this round\'s other kinds left out: {left}')
     return i is None

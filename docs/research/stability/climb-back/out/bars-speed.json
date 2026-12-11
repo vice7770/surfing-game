@@ -1,0 +1,38 @@
+{
+ "title": "At the same lean, a slower board turns faster",
+ "sub": "The board's turn rate at the stick's full lean (50°), by its speed through the water.",
+ "max": 100,
+ "note": "Arithmetic from the measured law (the board turns as a banked turn does: g × tan(lean) / speed). Medium waves are not measured in this round.",
+ "bars": [
+  {
+   "label": "7.3 m/s\n(the real surfers' bottom turn)",
+   "value": 91.8,
+   "text": "92° a second",
+   "color": "#888888"
+  },
+  {
+   "label": "8 m/s",
+   "value": 83.7,
+   "text": "84° a second",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "9 m/s",
+   "value": 74.4,
+   "text": "74° a second",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "10.7 m/s\n(his first turn on Big waves)",
+   "value": 62.6,
+   "text": "63° a second",
+   "color": "#c0392b"
+  },
+  {
+   "label": "11.4 m/s",
+   "value": 58.8,
+   "text": "59° a second",
+   "color": "#4a6fa5"
+  }
+ ]
+}
