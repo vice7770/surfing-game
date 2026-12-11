@@ -6,7 +6,7 @@ import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
-import { wetSandFragment, wetSandFragmentNatural, wetSandPars } from './water/shoreline';
+import { wetSandFragment, wetSandPars, withNaturalWetSand } from './water/shoreline';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 
 /** Share of the sand's light that is direct sun, which the caustics gather and spread (a rendering choice). */
@@ -116,7 +116,9 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), causticSunShare * seabedReach );`
     : `float seabedLight = causticLightAt( vSeabedWorld.xz );
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), ${DIRECT_SHARE.toFixed(2)} * seabedReach );`}
-}${wet ? (mapEdgeNatural() ? wetSandFragmentNatural : wetSandFragment) : ''}`);
+}${wet ? wetSandFragment : ''}`);
+      // `?mapEdge=natural` (round G12): the wet sand read past the water's grid as the water is.
+      if (wet && mapEdgeNatural()) shader.fragmentShader = withNaturalWetSand(shader.fragmentShader);
       SpotSeabed.haze(shader, true);
     };
     material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
