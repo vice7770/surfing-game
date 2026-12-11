@@ -1,0 +1,3 @@
+- `hisway:slip0`: qAct on qTot, slope 0.9999, R2 1.0000 (n 2685)
+- `hisway:lean10`: qAct on qTot, slope 1.0001, R2 1.0000 (n 2685)
+- `hisway:lean15`: qAct on qTot, slope 1.0001, R2 1.0000 (n 2550)
