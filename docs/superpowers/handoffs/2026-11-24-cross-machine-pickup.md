@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 12:24 UTC (coordinator): W3 stopped on a wrong premise, and it is re-registered.**
+  - **The builder's stop** (`claude/steep-takeoff` 6de8eea1):
+    - C0 passed exactly: K0 4,846 of 4,846 rows and T 12,876 of 12,876.
+    - Big's breaks under `vb` sit where the bars' 0.45 onset is fully in force. The median is 2.31 m deep and nine in
+      ten are at 3.17 m or shallower.
+    - So arm A (`onsetDeep`), which acts only at 3.0–4.5 m, cannot test lever 1. A3.7's seed 1 matches base.
+    - The advisor's "about 0.52 where Big breaks" held only at the fitted 3.61 m. My signed correction is in its answer.
+  - **A finding: the wave offers about 20–21° near the board, and the board's middle reads 3–4° less.**
+    - This is the steepest 2 m chord within 1 s of each window's opening, against `sM` under the board: 20.2–21.4°
+      against 16.3–17.5°, over 3 windows.
+    - The sample is small.
+  - **The re-registration** (my decisions):
+    - A is dropped.
+    - X's break depths on seeds 2–3 come first. Then the catch, base `vb` at its rule start (−19 m) against X at its own
+      rule start (about −73 m), on seeds 1–3.
+    - Each window also reports where the steepest chord sits relative to the board.
+    - **The gate on X's total of 42:**
+      - **6 or fewer:** stop. The limit is the board's place, not the wave.
+      - **7–11:** report.
+      - **12 or more with L3 held:** A′, the bars' onset at 0.55 and then 0.50, inside the sourced range.
+    - W and the −8 m start are dropped for now.
+    - W3 pauses for G10's frame-rate window.
+  - **For later:** the take-off fit `CANYON_TAKE_OFF_DEPTH` (3.61 m for Big) sits seaward of nine in ten of `vb`'s
+    breaks. It was fitted on the old 0.40 onset. Changing the wave stays his call.
 - **Status, 2026-12-11, about 12:24 UTC (coordinator): G10 merged into his ride build, at his word.**
   - **His words, about 12:21 UTC:** "merge the fixes for the foam, i dont need to try it".
   - **The merge:** `claude/ride-look-legs` is now 081fcc26, a merge of a8cabeee and G10's 185fab65. Its tree is

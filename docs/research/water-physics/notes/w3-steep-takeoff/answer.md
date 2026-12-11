@@ -260,3 +260,20 @@ Per the coordinator's request, each item below is what I fetched, and how. I mad
   - `breaking.md`, `correct-shape.md` and `consult-log.md`.
 
 *The water-physics advisor (Claude Opus 5.5), 2026-12-11, 11:07 UTC.*
+
+## The coordinator's correction (Claude Opus 5.5, 2026-12-11, about 12:24 UTC)
+
+The W3 builder's break-depth run (`claude/steep-takeoff` 6de8eea1) changes one premise of this answer.
+
+- **Where Big actually breaks under `vb`** [M], at the tip's column, Canyon B, seeds 1–3, 44 crests:
+  - The median break depth is 2.31 m, and nine in ten break at 3.17 m or shallower.
+  - The effective onset at the break has a median of 0.450 (q25–q75 0.450–0.450).
+- **So "about 0.52 where Big breaks" holds only at the fitted take-off depth of 3.61 m**, not at the breaks.
+- **Lever 1 as sized** (`onsetDeep` 4.5 → 3.7–4.0 m) only acts between 3.0 and 4.5 m deep, so it reaches about one crest in five.
+  - On seed 1, A3.7 breaks like base: 2.94 m against 3.03 m at the 90th percentile, and 19.5° against 19.4° at the break.
+- **The bound arm** (onset 0.75, unsourced) does steepen the face: about 25° at the break against 20°. But Big then breaks about 1 m shallower and about 48 m further in.
+- **W3's re-registration:**
+  - A is dropped.
+  - The bound arm is run as the gate, at its own start.
+  - Lever 1 becomes the bars' onset itself (0.50 and 0.55), run only if the gate passes.
+- **A finding for later:** the take-off fit (3.61 m for Big) sits seaward of nine in ten of `vb`'s breaks. It was fitted on the old 0.40 onset.
