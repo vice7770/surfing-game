@@ -1250,7 +1250,7 @@ const RIDER_KEYS = [
   'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
-  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'climbLevel',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace',
 ] as const;
 // 3.9a (1): keys a variant may set apart from the base because only the drive reads them (`cueLater`: the cue's speed gate).
 const DRIVE_KEYS = ['cueLater'] as const;
@@ -1782,7 +1782,9 @@ function stepTail(tl: OceanTail, water: SurfWater): void {
 //   `cj`: each climb on, from a wrapper of `RideSession.climbOn` (it reads, calls the original with its own argument, reads);
 //   `cs`: each separation after the first, from a wrapper of `AttachedRider.separate` (it reads, then calls the original);
 //   `cd`: every step from the first grab on (held, on the board, or free again).
-// Lengths in m in the board's own frame (x to its left, y up off the deck, z to the nose; 0 at mid-length); moments in N·m.
+// Lengths in m in the board's own frame (x to its left, y up, z to the nose; 0 at the board's centre); moments in N·m.
+// The round's switch arms (`&climbLevel=world|water|rail`) were read by the bundle built at 310cc3e1; the switch is out of
+// `src` since (phase 2 stopped, amendment A3), so this file no longer passes the key on.
 // ---------------------------------------------------------------------------------------------------------------
 const CLIMB_DIAG = process.env.CLIMB_DIAG === 'on';
 interface ClimbDiag { emit: (line: unknown) => void; tag: Record<string, unknown>; clock: () => number; grabbed: boolean; onAt?: number; lieAt?: number; climbs: number }

@@ -99,10 +99,6 @@
  * - `frontPumpDepth`: ≥ 0, m, the dip in the normal stance (−1, off: FRONT_PUMP_LEGS_DEPTH).
  * - `frontPumpPeriod`: > 0, s, one press's period (−1, off: FRONT_PUMP_LEGS_PERIOD).
  * - `frontPumpGate`: 0 starts the dip at the press, without the gate (−1, off: the gate).
- *
- * **Step 3.9k part 5's one** (`docs/research/stability/climb-hold/REGISTRATION.md`), the same rules (probes only, never
- * served, identity by default, read only where `?climbLevel=` is on):
- * - `climbLevelDeg`: ≥ 0, degrees, how near level the deck must be before the climb (−1, off: CLIMB_LEVEL, 8°).
  */
 export const WOBBLE = {
   knee: 1,
@@ -134,7 +130,6 @@ export const WOBBLE = {
   frontPumpDepth: -1,
   frontPumpPeriod: -1,
   frontPumpGate: -1,
-  climbLevelDeg: -1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -146,6 +141,5 @@ export function wobbleOff(): boolean {
     && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
     && WOBBLE.buoyUngated === 0 && WOBBLE.hipLeadTorque < 0 && WOBBLE.hipLeadTime < 0
     && WOBBLE.frontPumpPush < 0 && WOBBLE.frontPumpDrop < 0
-    && WOBBLE.frontPumpDepth < 0 && WOBBLE.frontPumpPeriod < 0 && WOBBLE.frontPumpGate < 0
-    && WOBBLE.climbLevelDeg < 0;
+    && WOBBLE.frontPumpDepth < 0 && WOBBLE.frontPumpPeriod < 0 && WOBBLE.frontPumpGate < 0;
 }
