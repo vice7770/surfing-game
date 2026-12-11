@@ -654,6 +654,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
+    // `?climbUnder=on`: after a fall, once the hands have the board deck-up and turned, they bring it under the chest (a spring between the chest and its place over the deck, the board taking the opposite, within the hold's caps) before the climb back on; past 1 s of trying, the climb as it ships (step 3.9k part 7, `docs/research/stability/climb-under/`); opt-in.
+    ...climbUnderSwitch(),
     // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in. `?frontPump=legs`: the leg-driven press instead: once the body stops rising on its legs, the legs bend and press the board in a smooth 0.05 m dip over 0.6 s (less in deeper stances), the drive from the feet's press (step 3.9p, `docs/research/stability/front-pump-legs/`; provisional); opt-in.
     ...frontPumpSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
@@ -1602,6 +1604,16 @@ export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
  * rotor throws the upper body away from the steer for a short window (`AttachedRiderOptions.hipLead`). Anything else, and an
  * online room, today's rider.
  */
+/**
+ * The `?climbUnder=on` dev switch (`SurfZoneConfig.climbUnder`, step 3.9k part 7; `docs/research/stability/climb-under/`):
+ * opt-in. After a fall, once the hands have the board deck-up and turned, they bring it under the chest before the
+ * climb back on (`BoardRecovery`'s `climbUnder`). Anything else, and an online room, today's climb from beside the board.
+ */
+export function climbUnderSwitch(search?: string): { climbUnder?: 'on' } {
+  const v = devParam('climbUnder', search)?.trim().toLowerCase();
+  return v === 'on' ? { climbUnder: v } : {};
+}
+
 export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
   const v = devParam('hipLead', search)?.trim().toLowerCase();
   return v === 'compress' ? { hipLead: v } : {};

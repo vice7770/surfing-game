@@ -1251,6 +1251,8 @@ const RIDER_KEYS = [
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
   'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace',
+  // 3.9k part 7: the round's switch (`&climbUnder=on`).
+  'climbUnder',
 ] as const;
 // 3.9a (1): keys a variant may set apart from the base because only the drive reads them (`cueLater`: the cue's speed gate).
 const DRIVE_KEYS = ['cueLater'] as const;
@@ -1895,7 +1897,10 @@ function installClimbDiag(session: RideSession, water: SurfWater, emitTo: (line:
     const sv = session.surfer as Any;
     const parts: (number | null)[][] = [];
     for (const name of RIDER_PARTS) parts.push(vec(board.toLocal(sv.getPartPosition(name, dQ), dR)));
-    const pre = { ...climbSwimmer(session), parts, wb: vec(onBoard(board, board.angularVelocity, dQ), 2), al: session.recovery.aligned ? 1 : 0, ...climbBoard(board, water) };
+    // 3.9k part 7: with `climbUnder` on, the recovery's read-out (`BoardRecovery.underReport`) at the join; absent when off.
+    const rec = session.recovery as Any;
+    const ur = rec.options?.climbUnder ? { ur: { ...rec.underReport } } : {};
+    const pre = { ...climbSwimmer(session), parts, wb: vec(onBoard(board, board.angularVelocity, dQ), 2), al: session.recovery.aligned ? 1 : 0, ...climbBoard(board, water), ...ur };
     climbOn.call(session, fromWater);
     d.climbs += 1; d.onAt = d.clock() + STEP; d.lieAt = undefined;
     const rm = session.remount;

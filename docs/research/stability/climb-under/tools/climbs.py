@@ -1,4 +1,7 @@
-"""3.9k part 5: every climb of a run, one line each (flat H1 falls or Canyon H2 tails with CLIMB_DIAG=on).
+"""3.9k part 7: part 5's reader, plus each climb's `ur` (the switch's read-out at the join) and `how` (`over`: begun
+with the chest over the deck; `wait`: after the wait, today's climb; absent with the switch off).
+
+3.9k part 5: every climb of a run, one line each (flat H1 falls or Canyon H2 tails with CLIMB_DIAG=on).
 
 usage: python3 -I climbs.py [--json out.json] <label>=<file.jsonl> ...
 
@@ -59,6 +62,7 @@ def analyse(fall):
     t0 = x.get('tSep') or 0
     cd, cs = fall['cd'], fall['cs']
     climbs = []
+    last = {'joins': 0, 'fallbacks': 0}
     for j in fall['cj']:
         tj, pre = j['t'], j['pre']
         sign = -math.copysign(1, pre['sc'][0])
@@ -90,8 +94,12 @@ def analyse(fall):
             'byMin': min((r['by'] for r in on if r.get('cl') == 1 and r.get('by') is not None), default=None),
             'capsize': up_min is not None and up_min < 0.5,
             'release': None if fell is None else {'cause': fell['cause'], 'test': fell['ft'], 'limit': fell['lim'], 'sinceLie': fell.get('sinceLie'), 'up': fell.get('up'), 't': round(fell['t'] - t0, 3)},
+            'ur': pre.get('ur'),
+            'how': None if not pre.get('ur') else ('over' if pre['ur']['joins'] > last['joins'] else 'wait' if pre['ur']['fallbacks'] > last['fallbacks'] else 'duck'),
             'laterRelease': None if not rel or fell is not None else {'cause': rel[0]['cause'], 'test': rel[0]['ft'], 'limit': rel[0]['lim'], 't': round(rel[0]['t'] - t0, 3), 'sinceLie': rel[0].get('sinceLie')},
         })
+        if pre.get('ur'):
+            last = pre['ur']
     lies = [(c['lie'], c['release'] is None) for c in climbs if c['lie'] is not None]
     held = [t for t, ok in lies if ok]
     return {'summary': {k: v for k, v in x.items() if k not in ('kind', 'seg', 'script', 'wave')}, 'climbs': climbs,

@@ -136,3 +136,61 @@ At most 3 game processes of mine (`<scratch>/39k7/caps`); nothing starts while `
     chest between the ends.
   - **C-off so far** (`tools/coff.py`): flat 14,502 of 14,502 rows; `none:straight` rows of K seed 2 10,547 of 10,547,
     K seed 3 7,614 of 7,614, T seed 2 19,566 of 19,566.
+- **A2, 2026-12-11 about 23:30 UTC: phase 2's switch, `?climbUnder=on`. Written after phase 1's flat run and six of its
+  eight Canyon seas were read (T seeds 1–3, K seeds 1–3), and after smoke runs of the switch on the flat (below);
+  committed before any registered phase 2 row and before seed 4's rows were read.**
+  - **What phase 1 showed before this** (full counts in the README): on the Canyon a join with the body's centre inside the
+    rails rolls over about as often as one from beside the deck (T: 21 of 61 against 51 of 135; K: 7 of 16 against 10 of
+    34), unlike part 5's 2 of 26. Those joins are often past the tail, or with the body above a board 0.4–1.0 m under.
+  - **The switch** (`BoardRecovery`, `climbUnder`; `RideSessionOptions.climbUnder`, `SurfZoneConfig.climbUnder`,
+    `climbUnderSwitch` in `PhysicalMode.ts`, the runner, `main.ts`'s online pin, `RIDER_KEYS` in
+    `scripts/stability-ride.ts` and the probe). Off (anything but `on`, and online), today's recovery: the `src` diff
+    leaves every default path's arithmetic as it is (two read-only maxima are recorded in `underReport`).
+  - **What it does.** Once the hands have the board deck-up and turned (`aligned`), today's hold (the chest kept 0.35 m
+    from the board's nearest point) is replaced by **the pull under**: a spring and damper in the horizontal plane between
+    the chest and its place over the stringer at the chest's own station along the board (kept 0.3 m inside the nose and
+    tail), 600 N/m and 80 N·s/m, **each impulse within the hold's cap (4 N·s)**. The chest takes the pull; the board takes
+    the opposite at its stringer, at that station, at its centre's height. Seen from above the two act on one line; the
+    couple from their different heights goes through the arms (`armsTake`, as the old mount's pull). The hands' couple
+    (`align`, 40 N·m) runs as today. No other force, no teleport, nothing that holds him on.
+  - **The gate ("under").** The climb begins at the first step that today's climb gate passes (deck up within about 32°,
+    the board turning under 1.5 rad/s, the chest in reach) **and** either the chest is over the deck (within 0.10 m of the
+    stringer, from 0.05 m under the deck's top to 0.45 m over it, between the ends) with the body's centre of mass within
+    the rails and between the ends, **or** 0.5 s have passed since the hands had the board turned (**the fallback**:
+    today's climb from where the body is, after the pull). Both are counted per climb in the `cj` row (`ur`, and
+    `tools/climbs.py`'s `how`: `over` or `wait`) and reported in every line.
+  - **L4's numbers:** the pull's largest impulse (cap 4 N·s), the hold's (cap 4 N·s), the couple's largest angular impulse
+    (cap 40 N·m × 1/60 s = 0.667 N·m·s), from `underReport`.
+  - **Smoke runs before this amendment (disclosed; flat bench and part 4's `fall` segments only; uncommitted bundles,
+    23:16–23:23 UTC; no Canyon run with the switch).** Against phase 1's flat rows:
+    1. Pull toward a place over the deck, pressing down too (target 0.02 m over the deck plus the chest's radius), hold
+       gains (150, 40), gate on the chest within the rails, wait 1 s: 50 of 132 climbs went over (off: 27 of 107).
+    2. As 1, gate on the chest within 0.10 m and the body's centre within the rails: 42 of 123 went over; when the gate was
+       met, 3 of 39; after the wait, 39 of 84.
+    3. As 2 with 600 / 80: 36 of 116; the board pressed 0.3–0.6 m under and rolled over with him above it.
+    4. As 3, the pull's vertical part removed (pull and reaction not on one line from above): 1 of 81; one fall never
+       climbed (the arms' couple turned the swimmer about the vertical and the held board spun with him).
+    5. The pull as registered here (level, one line from above), wait 1 s: 0 of 81; first lie median +0.63 s.
+    6. As 5, wait 0.5 s: 0 of 81; the lie that held, median 4.20 s against 4.98 s; first lie median 4.20 s against
+       3.92 s; the largest delay of one fall's lie that held 1.33 s (L2's third clause fails on 4 falls); L3 passes.
+    7. As 5, wait 0.3 s: the same counts, largest delay 1.33 s. The 0.5 s of arm 6 is registered.
+  - **Predictions, phase 2:**
+    - **R1 (p 0.85):** the flat passes L1 (seen in smoke 6).
+    - **R2 (p 0.5):** Canyon T passes L1 (at most a third of today's share of climbs that go over).
+    - **R3 (p 0.45):** Canyon K passes L1.
+    - **R4 (p 0.6):** L2's third clause (no lie that held more than 1.0 s later) fails on at least one water.
+    - **R5 (p 0.6):** L3 passes on every water.
+    - **R6 (p 0.95):** C-off and C-on pass.
+    - **R7 (p 0.7):** on the Canyon most climbs begin after the wait (`wait`), as on the flat (69 of 81 in smoke 6).
+  - **The runs** (`jobs-p2.txt`, one bundle built from this commit):
+    - Flat: the switch off (C-off: every row equals phase 1's `p1-T`) and on; C1 off and on (C-on; C-off against part 5's
+      `c1-off`).
+    - Canyon: the seven seas with falls from a ride (K seed 1 had none), the switch on with all 12 scripts, and off with
+      `none:straight` alone (C-off: its rows equal phase 1's `none:straight` rows).
+    - **K seeds 5 and 6** run (both arms, all scripts; their off rows join phase 1's bench) only if K has fewer than 30
+      distinct falls from a ride after seed 4. The gate file `<scratch>/39k7/gate-K56` is written from seed 4's count
+      before any phase 2 Canyon row is read.
+    - The stability report, one at a time: quick off, quick on, full off.
+  - **C-catch** is not run: the switch acts only between a grab and the climb (`BoardRecovery`), not on the prone body or
+    its contact. The catch rows of the seven seas (C-on: each rider's rows equal off's up to its first grab) cover it.
+  - **The arm named for Vicente:** this one switch. If it fails a line on a water, the lines and the options go back.
