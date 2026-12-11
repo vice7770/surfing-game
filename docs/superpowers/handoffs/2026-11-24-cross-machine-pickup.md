@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 11:57 UTC (coordinator): his "foam needs more work"; a foam consult on Fable has started.**
+  - **His words, about 11:55 UTC:** "foam needs more work kinda looks bad and to out of place, I wonder if there is any
+    graphics work that can be done after. A engine calculation for foam size and thickness with proper good looking
+    foam".
+    - `foamAlbedo=on` stays his best pick so far. The foam still looks out of place to him.
+  - **His ask, about 11:53 UTC:** "add some pictures so i can check while you ask". Every question to him now comes with
+    pictures (sheets, stills or crops), even ones sent before.
+  - **The consult:** the water-physics advisor, read-only, on Fable at xhigh (rule 18: foam is made by breaking).
+    - **What it answers:**
+      - why today's foam looks bad and out of place, from G10's sheets and the code;
+      - real surf-zone foam by numbers (thickness, bubble size, coverage and lifetime, from the roller to the lace);
+      - an engine calculation for foam size and thickness, built on `FoamField` (today a coverage fraction only);
+      - how the drawing should use it;
+      - ranked options with cost, the frame rate at every preset, and pass lines;
+      - a build plan behind one off-by-default switch, with stills early for his eye.
+    - **Its rules:** no downloads (his rule), no game processes while the machine is busy, and his picks kept.
+  - **Next:** I review the answer, then bring him the options with pictures. The build waits for his OK, and for the
+    machine after W3 and G10's frame-rate run.
 - **Status, 2026-12-11, about 11:53 UTC (coordinator): his edge pick, "Yes, smooth is better".**
   - **His words, about 11:52 UTC,** answering "Do the smooth see-through edges look better?": "Yes, smooth is better".
   - **Recorded** in the surfer and wave handoff, rule 17:
