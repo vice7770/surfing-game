@@ -5,6 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 17:39 UTC (surfer track): 3.9k part 6 is dispatched (the far-out duck dive, his fix 2).**
+  - **The round:** `claude/duck-far` 493f0472 (from `claude/climb-hold` 5ab6d687), on Opus at xhigh. The brief is `docs/research/stability/duck-far/BRIEF.md`. The record is consult log a14d5894.
+  - **Phase 1:** at least 12 far-out meetings per way per water on T and K (part 4 had one), a timing sweep, and each dive's pitch both in the world and against the local surface. Each dive also gets a pitch-moment ledger.
+  - **Phase 2:** a switch only for a small physical fix. Fixes 3 and 4, the plate law, the climb and a new design of the muscle programme are his calls.
+  - **Processes:** at most 3 (`<scratch>/39k6/caps`). 3.9r runs beside it with 2.
+  - **If he puts the climb fix first,** this round holds.
 - **Status, 2026-12-11, about 17:32 UTC (surfer track): 3.9k part 5 is reviewed; the climb fix has been put to him.**
   - **Part 5** (`claude/climb-hold` 5ab6d687, Fable): the re-fall is the board rolling over under the climb, in 5 of 5 traced cases.
     - Climbs from beside the board went over 14 times in 54; from over the deck, 2 in 26.
