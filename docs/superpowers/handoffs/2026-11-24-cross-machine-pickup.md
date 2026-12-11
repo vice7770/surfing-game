@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 13:36 UTC (coordinator): W3 closed. The wave's steepness is not what limits the catch on `vb`.**
+  - **The run:** `claude/steep-takeoff` ddb5d456. I checked it against `out/catch.txt` and `out/breaks-X75.txt`.
+  - **Setup:** Canyon B at Big, `vb`, bot b1 prone, seeds 1–3.
+  - **Base `vb`** at its break-depth start (−19 m): 2 stands of 39 waves, at 12.3 and 14.5 km/h. Both fall within 2 s.
+  - **X** (the bars' onset 0.75, unsourced, never ships):
+    - It breaks with nine in ten at 2.40 m or shallower, with the face at the break about 25° against 20°.
+    - At its own start (−57.5 m): 11 stands of 46, only 4 at 15–19 km/h. L1 is not met, on the in-band count 4 against 12.
+    - L3 fails: 6 of 25 windows open on breaking water.
+    - 10 of 11 fall within 5 s.
+    - 6.94 m/s through the water at 2 s, against 10.69 for T on the old water.
+  - **Where the board sits:** when a window opens, the board is behind and above the steepest 2 m chord. On base the
+    chord is a median 1.6 m shoreward and about 0.5 m lower (15 of 17 windows); on X it is 0.6 m ahead and 0.36 m
+    lower. `sM` reads 3–4° less than that chord.
+  - **My decision, by the registered gate:**
+    - A′ (the onset at 0.55 or 0.50) is not run, because X, the steepest, cannot meet the line.
+    - The wave stays unchanged.
+    - `?barDeep` and `?barBound` stay on the branch as test switches, off by default. Nothing merges.
+    - The builder writes the closing section.
+  - **The finding went to the surfer track** for its catch and paddling work, as information only.
+  - **The consult-log row** for W3's advisor consult is being added to the Claude Doc.
+  - **For later, his call:** the take-off fit (3.61 m for Big) sits seaward of nine in ten of `vb`'s breaks. Re-fitting
+    it alone would move the start to about −19 m, where the bot stands 2 of 39.
 - **Status, 2026-12-11, about 13:04 UTC (coordinator): `?waterLight=half` built, checked and merged into his ride build.**
   - **G10's build:** `claude/look-g10` 05974c9a.
     - `WATER_LIGHT_HALF` sets gain 2 and exposure 1.3, and the glow's exposure is scaled by 1.3/1.05. It follows `on`'s
