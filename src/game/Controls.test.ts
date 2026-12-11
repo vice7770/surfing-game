@@ -56,6 +56,23 @@ describe('Controls', () => {
     expect(controls.input).toMatchObject({ paddle: false, steer: 0 });
   });
 
+  it('walks on the left stick without changing the right-stick surf trim', () => {
+    const { controls, key, setPads } = setup();
+    setPads([{ ...pad(), axes: [1, -1, 0, 0] }]);
+    controls.poll();
+    expect(controls.beachAxes()).toEqual({ right: 1, forward: 1 });
+    expect(controls.rideRequest(1 / 60, true).trim).toBe(0);
+
+    setPads([]);
+    controls.poll();
+    key('keydown', 'KeyA');
+    controls.setBeachTouch('back', true);
+    expect(controls.beachAxes()).toEqual({ right: -1, forward: -1 });
+    controls.enabled = false;
+    controls.enabled = true;
+    expect(controls.beachAxes()).toEqual({ right: 0, forward: 0 });
+  });
+
   // The wipeout spec: the Duck-dive action lying down (and swimming), its key shared with the trim standing.
   it('ramps the duck-dive from S lying down, and leaves S to trim standing', () => {
     const { controls, key } = setup();
