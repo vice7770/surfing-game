@@ -145,6 +145,16 @@
       still drops everyone within 2 s.
     - **Next proposed:** the same 20° bank with its moment made by the rider against his own body, to see whether the
       balance can hold it.
+19. The 20° bank's moment made by the rider, its reaction on his body (phase 17).
+    - **With the whole reaction on his body, every rider falls within a second**, on the line itself. The board still
+      banks, but his ankle goes far past what the sole can carry (p90 564 N·m, against 96), and the feet lose the board
+      a third of the time.
+    - **With half the reaction, the line still holds, a little less well** (9 of 15 on the face at 8 m/s or more at 4 s,
+      against 12). But the balance gives nothing toward the bank, and stands him 4.6° further from the face.
+    - **Why:** the balance is not told of the moment, so it fights its reaction. A rider making it would hang his
+      weight into the face, about 10° at 70 N·m, and nothing here asks for that lean.
+    - **Next proposed:** the same pair, with the body's lean asked into the face by that angle, through the game's lean
+      input rather than the balance.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -209,6 +219,16 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   - where the reruns fall, 0.25 s before the fall (inline);
   - Y.7's control on the fields both runs write, after its byte-for-byte control failed on the newer probe's added rows;
   - the water's p50 beside its mean in `tools/p16hread.py`'s roll table.
+- phase 17:
+  - Z (07:13, before any run; 701bc6ff; its felt-moment fields and prediction 8 added at 07:18, before any run);
+  - Z.3b (07:28, the pair's booking on substeps solved apart, after the smoke's first rides and before the main runs;
+    900fb725, its time corrected in dbb9aec6).
+
+  These were added after rows were read and are not registered:
+  - in `tools/p17body.py`, the pair over the steps whose substeps were all paired, the reserve's limiter before each
+    fall, and the lean by window;
+  - the early trace of the hand and the ankle at tS 0.1–0.4 s (inline);
+  - the pairing of each arm's rides with the control's on the same waves, for the stability system's rules (inline).
 
 Every number below gives its input, sample, time and frame.
 
@@ -4778,11 +4798,234 @@ the hands' amplification gone, a held bank is what phase 14's by-bank read said 
   reverse-turn study's hip twist (a yaw, `docs/research/stability/reverse-turn/README.md`) and 3.4's foot force
   (`docs/research/new-rider/3.4/README.md`). Neither held a bank on the face.
 
+## Phase 17: the bank's moment made by the rider (amendments Z, Z.3b)
+
+**The question.** In phase 16 an outside hand held the board 20° toward the top of the face, and the board held the line.
+The coordinator's brief (07:09) asked: if the rider's own feet supply that moment instead, with its reaction on his
+body, does the game's balance keep him standing on the face at speed?
+
+**The answer.**
+1. **With the whole reaction on his body, no** [M].
+   - **Every rider falls within a second:** 15 of 15 by tS 1.00 s, at p50 0.63 s. All of them fall on the line itself,
+     more than 1 m ahead of the crest, with the balance's margin as the limit.
+   - **The board still banks:** β p50 18.8°, within 2° of its target through 0.3 s.
+   - **The rider pays for it:**
+     - his ankle reaches p50 151 and p90 564 N·m over tS 0.25–3 s, against the sole's 96;
+     - a third of the substeps are solved apart, because the feet cannot give the impulse;
+     - each ride's lowest balance reserve is p50 0.002.
+2. **With half the reaction on his body, the line still holds by V.7**, a little less well than the control: (a) −1.0 N,
+   (b) 9 of 15 against 12 [M].
+   - The board keeps 9.0–9.8 m/s from 1 to 6 s.
+   - 3 riders fall within 2 s, and 7 fall later at the crest.
+   - **But the balance gives nothing toward the bank.** The rider's own roll moment on the board drops from +31 N·m to
+     −4. The hand's moment doubles to 76 N·m in roll. His body stands 4.6° further from the face than the control's.
+   - **Against the control on the same waves:** 5 of 15 rides' lowest reserve drops by more than 0.10, and 4 riders fall
+     newly or 0.25 s or more sooner.
+3. **Why** [I]. The balance is not told of the moment. It reads the moment's reaction as a push to undo. With the whole
+   reaction, it fights the hand through the ankle until the feet lose the board. With half, it lets the outside half
+   do the work.
+
+   A rider who makes this moment himself must hang his weight into the face to carry it: about 10° at 70 N·m
+   (asin(M/(m g L)), with m 73 kg and L 0.57 m). That is movement, and nothing in the game asks for it here.
+
+**Runs** (bundle `body-probe.mjs`, dbb9aec6, the same probe source as 900fb725; his address on the Canyon with `vb`,
+Big seeds 1–4, A0, 8 s; env `PEEL`, `FINTAP`, `PITCH`, fins ×1, `SLIPHOLD=sys`, `AMTAP`, `HANDS=yaw+bank+push`,
+`BODYROW=on`):
+
+| run | what | UTC |
+|---|---|---|
+| `p17smoke/A0` (Z.3) | seed 4, `hisway:bank20b` only | 07:19–07:30 |
+| `p17/A0` (Z.1) | `hisway:bank20` (the control: phase 16's outside hand), `bank20b` (the body takes the whole reaction), `bank20h` (half) | 07:28–07:43 |
+
+**Deviations.**
+- **The main runs started before the smoke's process ended** (Z.3b, registered before them). The smoke's last checks
+  passed at its end: it exited 0 at 07:29:55, and its roll ledger closed (below).
+- **Controls 2 and 3 fail on `bank20b`** (below).
+
+### The pair (Z.0; `sline-probe.ts`, `hisway:bank<B>b` and `hisway:bank<B>h`)
+**The law is phase 16's:** the same PI on β about the face's level axis t, inside the solve. Each substep it asks for
+an angular impulse **M** on the board.
+
+**How the standing solve carries the reaction.** The game's standing solve (`coupleStanding`) holds the body's lean in
+two relative unknowns:
+- **row 7:** the lean across, whose generalized impulse is the ankle's;
+- **row 8:** the forward lean, the standing body's pitch.
+
+Rows 0–5 are the board and the body together. So a generalized impulse on row 7 or 8 is an internal pair:
+- **the body** takes a force F at its centre (across, or forward);
+- **the board** takes −F there, which about its centre is σ τ `rollAxis` (row 7) or σ τ `across` (row 8).
+
+The game's ankle, swing and hip already pair the body and the board this way. Its swing and hip cancel that couple on
+the board's own rows.
+
+**So the arms are built:**
+- rows 7 and 8 get −σ(**M**·`rollAxis`)/L and −σ(**M**·`across`)/L;
+- the board's own rows get **M** less that share, so the board still feels **M**.
+
+The arms:
+- `b`: σ = 1, the body takes the whole reaction;
+- `h`: σ = 0.5, the body takes half; the other half stays an outside moment on the board, as in phase 16.
+
+**What stays outside.** The part of **M** along the leg has no body unknown, so it stays on the board alone, an outside
+moment in both arms (p50 6 N·m on `b`, 29 on `h`).
+
+**A substep solved apart** (`pushBoard`, `pushCapped`): the board gets the share back, so it feels **M**, and the body's
+share is lost for that substep.
+
+**What the board feels** [M], on the steps whose substeps were all paired:
+- **Roll:** within p50 4.6 % of **M** on `b` and 2.3 % on `h`.
+- **Yaw:** p50 −5.3 and +4.6 N·m. The feet sit off the board's centre, and the yaw hand serves it.
+- **The push on the body** that carries the reaction: |F| p50 303 N on `b` and 97 N on `h`.
+
+### The controls [M] (`out/p17-control1.txt`, `out/p17-read.md`, `out/p17-body.md`)
+1. **The control is phase 16's ride.** `bank20`'s rows, of every kind `p16h` wrote, equal `p16h/A0`'s byte for byte:
+   82,558 rows and 7,453 fin rows on seeds 1–4, 0 different.
+2. **The pair is used.** It passes on `h` and fails on `b`:
+   - `h`: 33,043 substeps paired, 1,261 apart, 0 not standing (paired share 0.963).
+   - `b`: 4,580 paired and 2,316 apart (paired share 0.664). The feet cannot give the impulse a third of the time.
+3. **The board holds its target.** β p50 over tS 0.25–3 s:
+   - `h`: 19.9° (passes);
+   - `b`: 18.8°, 1.2° short (fails; p10 15.8°, p90 21.2°, over only 431 steps before its falls).
+4. **The roll ledger closes.**
+   - Roll: qAct on qTot has slope 0.9986, R² 1.0000 on `b`, and 0.9997, R² 1.0000 on `h`.
+   - Pitch: 0.9933 and 0.9980.
+   - Yaw: 0.9815 and 0.9996.
+   - The smoke: 1.0034, R² 1.0000 (85 steps).
+
+### The ride [M]
+At each time, the riders standing, on the face, ahead of the crest (p50, m) and their ground speed (p50, m/s):
+
+| arm | fell within 2 s / 4 s / by 8 s | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s | V.7 (a) N, (b) of 15 |
+|---|---|---|---|---|---|---|---|---|
+| `bank20` (control) | 0 / 1 / 10 | 15, 15, 3.5, 9.1 | 15, 15, 4.7, 9.9 | 15, 14, 5.9, 9.7 | 14, 13, 5.9, 9.5 | 12, 12, 3.4, 9.4 | 5, 5, 1.8, 9.4 | +4.4, 12: holds |
+| `bank20b` | 15 / 15 / 15 | 0 | 0 | 0 | 0 | 0 | 0 | −116.9 (tS 0.25–1 s only), 0: no |
+| `bank20h` | 3 / 4 / 12 | 13, 13, 3.5, 9.0 | 12, 12, 4.6, 9.8 | 12, 11, 5.5, 9.5 | 11, 10, 5.1, 9.3 | 9, 9, 3.3, 9.2 | 3, 3, 1.3, 8.8 | −1.0, 9: holds |
+
+**Where they fall** (0.25 s before the fall; the side the capture point leaves by, at the last step):
+- **`bank20`:**
+  - 9 at the crest and 1 across the face, between 3.42 and 7.82 s;
+  - the capture point leaves down the face 8 times, up 2.
+- **`bank20b`:**
+  - all 15 across the face, between 0.42 and 1.00 s;
+  - down 9, up 6.
+- **`bank20h`:**
+  - 3 across the face early (0.60, 1.00, 1.68 s), all up the face, toward the wave;
+  - then 7 at the crest (3.42–7.35 s) and 2 across the face late (7.08, 7.67 s);
+  - down 9, up 3.
+- **The causes:** every fall is the balance's (`tools/p14falls.py`).
+- **The reserve's limit at the last standing step:**
+  - `bank20b`: the margin 15 times;
+  - `bank20h`: the margin 10 times and the knee 2;
+  - `bank20`: the margin 6 times, the knee 3 and the grip 1.
+
+### The moments [M]
+Over tS 0.25–3 s standing, p50 (p25 / p75), N·m; + toward the top of the face:
+
+| arm | the bank's moment on the board: roll | pitch | through the rider: about `rollAxis`, about `across` (steps all paired; p10 / p90) | the rider's own: roll | pitch | the water's roll (mean) | ankle abs aT p50 / p90, tS 0.25–3 s | tS 0–0.5 s |
+|---|---|---|---|---|---|---|---|---|
+| `bank20` | 39.8 (19.2 / 60.5) | 37.9 (17.0 / 56.1) | – | 30.9 (13.1 / 47.4) | 141.5 (123.3 / 162.8) | −70.7 | 30 / 67 | 39 / 120 |
+| `bank20b` | 18.6 (−25.5 / 160.7) | 19.8 (−27.5 / 230.5) | 48.3 (−85.7 / 319.4), 54.0 (−98.7 / 436.7) | 46.0 (−110.1 / 89.6) | 119.3 (−87.9 / 219.2) | −57.0 | 151 / 564 | 91 / 374 |
+| `bank20h` | 76.0 (40.3 / 107.2) | 69.5 (36.9 / 99.2) | 39.4 (6.0 / 64.0), 35.1 (5.5 / 63.7) | −3.6 (−30.1 / 28.9) | 61.9 (30.7 / 104.6) | −72.2 | 32 / 75 | 46 / 134 |
+
+- **"The rider's own"** is the rider's residual less the bank's and the yaw hand's moments (`tools/p16hread.py`). On
+  `b` and `h`, the pair's share comes to the board through the rider, so this is what his legs and ankle add.
+- **How the fight builds on `bank20b`**, early in the ride (p50 over the riders still standing; inline, added after
+  the read):
+  - at tS 0.2 s the hand asks |92| N·m in roll and |135| in pitch, against the control's 32 and 38;
+  - the ankle's |aT| is 126 N·m, against 68;
+  - β is 2.0° past its target.
+
+### The reserve [M]
+Each ride's lowest balance reserve (the `f` rows' `res`, standing, from the stand to the fall or 8 s), p50 (p10 / p90):
+
+| arm | lowest reserve | under 0.3 | rides whose lowest drops by more than 0.10 against the control on the same wave | falls new or 0.25 s or more sooner |
+|---|---|---|---|---|
+| `bank20` | 0.295 (0.087 / 0.332) | 8 of 15 | – | – |
+| `bank20b` | 0.002 (0.000 / 0.127) | 15 of 15 | 10 (the other 5 were already 0.09 or less) | 15 |
+| `bank20h` | 0.234 (0.024 / 0.325) | 8 of 15 | 5 | 4 |
+
+By the stability system's rules, both arms are regressions against the control on these waves. This is a probe arm
+on these 15 waves, not the stability report's rides.
+
+### The body [M] (`bd`, in the face's frame; standing, tS 0.25–3 s; p50 (p10 / p90))
+
+| arm | centre of mass less the uphill rail along s, m | less the feet along s, m | leg's lean from the face's normal toward s, deg | from the vertical toward s, deg (tS 0.25–1 s; 1–3 s) | ankle aT, N·m | his bank angle, deg |
+|---|---|---|---|---|---|---|
+| `bank20` | 0.194 (0.133 / 0.270) | 0.184 (0.164 / 0.223) | 19.9 (17.8 / 22.0) | 2.2 (−2.5 / 8.2) (1.2; 2.5) | −29 (−67 / 0) | −9.6 (−12.7 / −4.4) |
+| `bank20b` | 0.273 (−0.035 / 0.375) | 0.234 (−0.103 / 0.349) | 22.6 (−8.4 / 35.3) | 3.0 (−25.6 / 15.2) (3.0; –) | −41 (−382 / 433) | −5.4 (−12.3 / 7.0) |
+| `bank20h` | 0.143 (0.102 / 0.273) | 0.139 (0.102 / 0.221) | 15.4 (11.5 / 21.5) | −2.4 (−8.1 / 7.3) (−1.2; −3.4) | 9 (−61 / 53) | −10.1 (−14.6 / −3.5) |
+
+- **The control stands about upright** (2.2° toward the face). On a face of about 19°, that puts his centre of mass
+  about 0.18 m up the face from his feet, and about 0.19 m past the uphill rail.
+- **`bank20h` stands 4.6° further from the face.** His centre of mass is 0.05 m less far up the face, his ankle no
+  longer pushes the bank in (+9 N·m against −29), and he leans further out as the ride goes on (−1.2° then −3.4°).
+- **`bank20b`'s body is thrown both ways**, from −26° to +15° from the vertical.
+- **By Z.4's rule, the balance does not lean him into the face** on either arm (+0.8° and −4.6° against the control).
+
+### The predictions, scored [I] (Z.5)
+| # | prediction (probability) | result |
+|---|---|---|
+| 1 | control 1 passes (0.9) | yes |
+| 1 | control 2 passes on both arms (0.6) | no: `b` 0.664 |
+| 1 | control 3 passes on both arms (0.75) | no: `b` 18.8° |
+| 1 | control 4 passes (0.85) | yes |
+| 2 | `bank20b`: at most 3 of 15 fall within 2 s (0.35) | no: 15 |
+| 2 | `bank20h`: at most 3 (0.55) | yes: 3 |
+| 3 | `bank20b` holds the line by V.7 (0.2) | no |
+| 3 | `bank20h` does (0.35) | yes |
+| 4 | `bank20b`'s lowest reserve p50 is at least 0.1 below the control's (0.65) | yes: 0.002 against 0.295 |
+| 5 | `bank20b`'s ankle p90 over tS 0.25–3 s is over 96 N·m (0.55) | yes: 564 |
+| 6 | the balance leans the body into the face on `bank20b` (0.5) | no: +0.8° |
+| 7 | most of `bank20b`'s falls within 2 s go down the face (0.6) | yes: 9 of 15 |
+| 8 | on `bank20b`, `eq` has abs p50 under 10 % of abs qH p50 (0.7) | yes |
+
+On prediction 8, the registered read is trivial: `eq` books 0 on wholly apart steps, so it reads 0.00 against 18.6.
+On the steps whose substeps were all paired, the ratio is p50 0.046.
+
+### What this means [I]
+- **The game's balance cannot yet hold the 20° bank by itself.**
+  - **The moment it would take is about 70 N·m into the face:** the water rights the banked board in every arm (−57 to
+    −72 N·m).
+  - **With the whole reaction on his body,** the balance resists it as a disturbance: the ankle goes past the sole
+    within 0.2 s, and the feet lose the board.
+  - **With half the reaction on his body,** the balance lets the outside half carry the moment. It gives none itself,
+    and it leans him out.
+- **The line itself is not the problem.** Where the rider stands, the board on the 20° bank keeps 9–10 m/s on the face.
+  So does phase 16's control.
+- **What a rider would do.** A rider making this moment hangs his weight into the face. That is the lean the balance
+  does not ask for here.
+  - In the owner's three-flow model, a lean is movement, and the balance only judges it.
+  - So the missing piece is a lean into the face that goes with the bank.
+  - The balance holding the bank by its own feedback is not the missing piece.
+
+### Next proposed (one step, tests only)
+**Phase 18:** `bank20b`'s pair, with the body's lean asked into the face at the angle whose weight carries the
+reaction. That angle is asin(M/(m g L)), about 10° at 70 N·m. It would be ramped with the hand, and given through the
+lean the game's own input asks for (as the stick's lean is), not the balance.
+
+**What it reads:** the same reads, against `bank20` and `bank20b`.
+
+**If he then stands on the line:** the build is a lean into the face with the bank (P2's movement half, his call).
+
+**Prior attempts checked.**
+- **The lean-in study (2026-09-30)** fed a lean forward in turns, and the riders fell when the lean came faster than
+  the turn's pull.
+- **Here the lean is static,** sized to the board's moment on a straight line, not a turn's lean.
+
 ## Not final
 
-- **Phase 16's hands are still outside the rider.** Inside the solve now, each is an outside moment on the board with
-  no reaction anywhere. The rider's feet share it through the standing solve, but his body never makes it and the
-  balance does not know of it. So `bank20`'s held line is the board's, not yet the rider's (the proposed next step).
+- **Phase 17's pair is the moment and its reaction, not a rider's action.**
+  - **The balance is not told of the moment,** by design: the question was whether it holds as it is.
+  - **The law is phase 16's stiff PI on β,** not anything a rider would do with his feet.
+  - **The pair goes through the body's two lean unknowns** (across and forward), as the ankle's and the hip's do. The
+    board feels **M** within 2–5 % in roll on paired steps, and about 5 N·m of yaw from the feet's offset.
+- **Part of phase 17's moment stays outside in every arm:**
+  - the part along the leg, p50 6 N·m on `b` and 29 on `h`;
+  - the body's share on substeps solved apart, 34 % of `b`'s and 4 % of `h`'s.
+- **`bank20h` is half an outside hand.** Its held line is not the rider's own either.
+- **Phase 17's lean target (about 10°) is a static estimate,** asin(M/(m g L)) at 70 N·m, with L the leg's 0.57 m. It
+  ignores the board's acceleration and the face's slope under the feet.
+- **Phase 16's hands were outside the rider.** Phase 17 put the bank's reaction on his body (above).
 - **`bank20` never turns.** Its line climbs to the crest by 6–8 s, where the riders fall. A rider would turn down
   first, and nothing here measures that.
 - **Phase 16 reran U.7's `slip0` only.** U.7's held slides of 2–10°, phase 13's three switches on U.7's hold and phase
@@ -5419,3 +5662,42 @@ report phase 16 (`claude/held-line` d6856079; tests only).
     build is the balance holding a bank into the face on the line, with a turn down before the crest (P2, a balance
     built on the face's own numbers, your call)." v88's last two sentences stay: what to build after that is your
     call, and the firmer ankle cap stays a candidate the builder does not recommend.
+
+Items 56–60 are anchored on version 89's text (`claude/ride-everything` 58905ab0), quoted rather than by line. They
+report phase 17 (`claude/held-line` 56f9e7d3; tests only).
+
+56. **Line 8, the version note**, before "Version 89, 2026-12-11: 3.9q phase 16": add "Version 90, 2026-12-11: 3.9q
+    phase 17 (the 20 deg bank's moment made by the rider's feet, its reaction on his body: with the whole reaction,
+    every rider falls within a second; with half, the line still holds but the balance gives nothing toward the bank; the balance is not told of the moment, and nothing asks for the lean into the face that would carry it);".
+57. **The sixteenth phase**, in "**The water rights a banked board.**", after "and about 30 that you already give
+    through your feet.": add "(When your body takes even half of the bank's reaction, in the seventeenth phase, your
+    feet stop giving it.)".
+58. **"Next, its seventeenth phase, in tests only: let your own feet hold the 20° bank …"**: done. In its place, a new
+    item:
+    "Its seventeenth phase (`claude/held-line` 56f9e7d3; tests only) gave the sixteenth phase's 20° bank to your feet.
+    The same moment went on the board, and its reaction on your body, the way your ankle's moment is shared between you
+    and the board. Same 15 waves:
+    - **With the whole reaction on your body, every rider falls within a second** (p50 0.63 s), on the line itself,
+      more than 1 m ahead of the crest.
+      - The board still banks about 19°.
+      - But your ankle goes far past what the sole can carry (p90 564 N·m, against 96).
+      - A third of the time the feet cannot hold the board at all.
+      - The balance's reserve falls to 0.15 or less on every ride, and under 0.01 on 8 of 15.
+    - **With half the reaction on your body** (the other half still a test hand), the line still holds, a little less
+      well than in the sixteenth phase: 9 of 15 riders on the face at 8 m/s or more at 4 s (against 12), 9.0–9.8 m/s
+      from 1 to 6 s. But the balance gives nothing toward the bank:
+      - your own push into the face drops from about 31 N·m to about nothing;
+      - the test hand doubles to about 76 N·m;
+      - you stand about 5° further from the face.
+    - **Why.** The balance is not told of the moment, so it treats the reaction as a push to undo, and fights it with
+      the ankle. A surfer holding a board banked into the face hangs his weight into the face to carry that reaction:
+      about 10° at the 70 N·m this bank takes. Nothing in the game asks for that lean."
+59. **After item 58's text**, a new line: "Next, its eighteenth phase, in tests only: the same moment and reaction, with
+    your lean asked into the face by that angle through the game's own lean input (as the stick's lean is), not the
+    balance, which only judges it (your three-flow model). If you then stand on the line at speed, the build is that
+    lean with the bank, and a turn down before the crest (P2's movement half): your call." v89's last sentence stays:
+    the firmer ankle cap stays a candidate the builder does not recommend.
+60. **The speed section**, after "The sixteenth phase found what keeps a board on that face: banked about 20° into it
+    (held by a test hand), it keeps about 9.5 m/s along the face for 6 s while the rider stands.": add "The
+    seventeenth phase found that the game's balance cannot yet hold that bank itself. With the moment's whole reaction
+    on your body, every rider fell within a second."
