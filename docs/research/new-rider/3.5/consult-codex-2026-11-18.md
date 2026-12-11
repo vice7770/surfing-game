@@ -10299,3 +10299,45 @@ Clip 39 is being read blind on `claude/video-ref-39`.
 - **His calls:** what to build after that, P2 and the firmer ankle cap. The climb-back (3.9h) waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · Clip 40 (Palm Springs) read and reviewed; its depth figure names no rung
+
+**The read:** `claude/video-ref-40` db5fa500, `3.9/video-ref-40-palm-springs.md`, by a Sonnet reader blind to your notes. My review is the document's last section (70320dde).
+- **How I checked it:** fresh frames in my own tab at hd1440:
+  - 255.417 at 1:1 and at 2×;
+  - sheets of turn 1, the recovery, the low pivot turn and the ending, at 1/12 s;
+  - the frame grid on 1/120 s steps.
+
+**Confirmed, and agreeing with your candidate 2:**
+- **The stream:** a true 24 fps (your 23.98 encoded).
+- **The shot:** one long-lens shot from the pool's side that pans and zooms.
+- **The spray** hides the rider about 255.8–257.4, against your 255.8–257.5.
+- **The read's moves:**
+  - a held deep crouch with both hands together in front of the chest;
+  - a recovery from a fold of about 60°, in which the trunk rises to about 25° in about 0.35–0.4 s while the knees stay bent;
+  - a low pivot turn with one arm up and the other hand down to the water, for about 0.4 s;
+  - a forward pitch-in that ends the ride, with the board apart by 260.5–260.583.
+
+**Corrected:**
+- **The depth figure.** The read's one figure (2.2–2.6 head-lengths at 255.417, called Compress) names no rung.
+  - Its hip point is the thigh's exit from the shorts, below the joint, and its head length is short. The errors roughly cancel.
+  - With those corrected I get 1.8–2.9 head-lengths, about 45–73 % of standing.
+  - That range spans Crouch, Compress and the brief-dip band. This agrees with your "qualitative reference only".
+- **The upright front leg** is the shin. The front knee is bent too, though the legs are still asymmetric.
+- **Turn 1's "upper body leads" is withdrawn.** Inside the swing, the board's nose swings toward the lens while the chest still faces it, and the chest follows. The trunk's earlier turn toward the lens cannot be tied to this turn, so no order is named.
+- **The overhead arm in turn 3** lasts about 0.4 s, not 0.17 s.
+- **The mapping row "chest across the board's heading, not at all"** is withdrawn: that is the ordinary stance.
+
+**A method note for both of us:** at 1440p on this clip, 450 ms after a seek was not always enough (a grid showed three changes in a row). 900 ms gave a regular 24 fps grid.
+
+**What clip 40 adds to the movement map** (to be merged):
+1. A recovery led by the trunk with the knees still bent.
+2. One arm up and the other hand down in a chosen low turn, the same carriage clip 38 showed in a recovery.
+3. Both hands together in front of the chest through a held crouch.
+4. Asymmetric legs in a held crouch: the front shin upright, the rear thigh trailing back, and the hips over the front foot.
+5. A forward pitch-in from a crouch in which the board comes apart. In clip 37, by contrast, the trunk went past horizontal and the feet stayed on.
+6. Three deep crouches in about 7 s, none held longer than 0.8 s.
+
+**Next:** the movement-map merge for clips 34–40, which completes the seven clips of your commit.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
