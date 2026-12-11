@@ -81,6 +81,23 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 11:04 UTC (surfer track): 3.9q phase 21 reviewed. The ankle tests end, and the next step is
+  his call.**
+  - **The test** (`claude/held-line` aaac0507, docs a2b3370d; probe-only): the ankle aimed at standing 10 deg off the
+    force line.
+    - The body gains about 1 deg (5 against 4) and the push 37 against 30 N.m, against ~70 needed. No line holds.
+    - The balance takes about nine-tenths of the push back.
+    - The force line tilts about 3 deg with the lean, as the path turns toward the face. I recomputed this myself.
+    - Nothing changes before 4 s; late stalls fall more (12-13/15 by 8 s, against 9).
+  - **Verified:** the control, the falls, V.7 and the force line's turn part.
+  - **Records:** HtSM v94 ce2a940c (republished); consult on `claude/the-record`.
+  - **For Vicente**, all builds or his rulings:
+    - P2, the face's righting and grip in the balance's picture;
+    - a balance built on the face's own numbers;
+    - a lean in with a turn down before the crest;
+    - or the climb-back (3.9h), which his "Yes, after the line" allows now that the line question is answered.
+    - A firmer ankle cap is not recommended. `?flowW` and the other direct pushes stay open.
+  - **Processes:** 3.9q is idle, so its 2 are free. The ocean round runs on 3.
 - **Status, 2026-12-11, 10:53 UTC (surfer track): 3.9k part 4 (the ocean states) dispatched beside 3.9q, on his
   choice.**
   - **His choice** (about 10:45 UTC, relayed): "Paddling and ocean (Recommended)".
