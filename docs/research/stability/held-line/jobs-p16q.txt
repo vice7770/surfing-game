@@ -1,0 +1,5 @@
+# 3.9q phase 16, amendment Y.7: phase 9's jobs (hisway, band, hold; PEEL=on) with the yaw hold inside the solve, Big seeds 1-4.
+p16q|A0=@1,8|1|big|hisway,hisway:band,hisway:hold||<scratch>/bin/hands-probe.mjs|PEEL=on,HANDS=yaw
+p16q|A0=@1,8|2|big|hisway,hisway:band,hisway:hold||<scratch>/bin/hands-probe.mjs|PEEL=on,HANDS=yaw
+p16q|A0=@1,8|3|big|hisway,hisway:band,hisway:hold||<scratch>/bin/hands-probe.mjs|PEEL=on,HANDS=yaw
+p16q|A0=@1,8|4|big|hisway,hisway:band,hisway:hold||<scratch>/bin/hands-probe.mjs|PEEL=on,HANDS=yaw

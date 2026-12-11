@@ -2747,3 +2747,26 @@ On `p16/A0` (kicked) and `p16h/A0` (in the solve), over tS 0–0.5 s: the added-
 7. The held bank in the solve (B15–25): at most 7 of 15 fall within 2 s at B = 15 (0.5).
 8. Some arm holds the line by V.7 (0.1).
 9. The ankle |aT| p90 over tS 0.25–3 s on `rail10` in the solve is under 96 N·m (0.45).
+
+### Y.7 (06:11 UTC, the coordinator's addendum, before any run under it): phase 9's hold in the solve (`p16q`)
+**The addendum** (about 06:05) asks which earlier 3.9q phases used an `applyImpulse` hand, and whether each reading
+stands. By the probe's history (`git log -S applyImpulse`), there are four such hands, all in `sline-probe.ts`:
+- **`holdYaw`:** phase 9's `hisway:hold`, also phase 11's hold arms (2365a37d);
+- **`slipHold`:** phase 13's `hisway:slip<N>`, U.2 and U.7, and the heading under phases 14–15 (7b72fa7b);
+- **the bank hand:** phase 14 (b655bc9d);
+- **the push:** phase 15 (80f01f6a).
+
+The other hand-like moves are not kicks: phase 8's and phase 10's placements set the board's state once, through
+`RideSession.place`. Phase 12 steered with the stick only. No other probe of this round applies an impulse.
+
+**The run:** phase 9's own jobs on Big seeds 1–4: `hisway`, `hisway:band` and `hisway:hold`, `PEEL=on`, A0, 8 s, with
+`HANDS=yaw`. The bundle is `hands-probe.mjs`.
+
+**The control:** `hisway`'s and `hisway:band`'s rows are byte-equal to `p9/A0`'s on the same seeds. Neither has a hand,
+so this shows the probe has not drifted since phase 9. Then `p9/A0`'s `hisway:hold` rows stand as the kicked arm.
+
+**The read:** `RUN=p16q tools/p9read.py`, beside `p9read.py` on `p9/A0` seeds 1–4: the hold's falls within 2 s and
+by 8 s, its validity (|nose − A| p90 ≤ 5°), and on the line at 2 s.
+
+**Prediction [I]:** in the solve, the hold falls within 2 s on fewer of its placed rides than kicked (0.55). Phase 9's
+'the turns were not the cause' still stands (0.6).
