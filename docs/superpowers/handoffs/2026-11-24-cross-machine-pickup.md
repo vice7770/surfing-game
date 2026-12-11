@@ -5,6 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:52 UTC (surfer track): the movement map's version 4 is published; the Fable pacing is set.**
+  - **Movement map v4** (clip 41): checked claim by claim against the review, and corrected in moves 7, 9 and 10 and row 41.
+    - On the-record at bc19318a: 39 clips, 229 links.
+    - The private page "How Real Surfers Move" was republished as version 1797007868-4b92.
+    - Recorded in the consult log, c848bebf.
+  - **The Fable pacing** (Fable was 13 % at 16:5x; it resets 12-15 14:00 UTC):
+    - one Fable surfer round at a time once part 5 ends;
+    - 3.9r hands back after phase 1, before any build;
+    - fix 2 (the duck dive) goes on Opus;
+    - if Fable passes about 70 % by 3.9r's end, he decides whether 3.9h runs on Opus or waits for the reset.
 - **Status, 2026-12-11, about 16:46 UTC (surfer track): the frame-rate run is done; part 5 resumed; 3.9r dispatched; map v4 started.**
   - **The frame-rate run** (the orchestration's G10, 16:17-16:41): every preset holds 60 fps at his full address. At the 120 Hz cap the sea is at the 0.99 line. No surfer action.
   - **3.9k part 5** (the re-fall): resumed with 3 processes. Left: one sea, one flat control and the quick stability report.
