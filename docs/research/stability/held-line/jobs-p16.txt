@@ -1,0 +1,7 @@
+# 3.9q phase 16, amendment X.3: the added-mass tap on the wave (slip0, rail10, rail20; Big seeds 1-4, one process per seed) and the captive board on flat water (one process per speed).
+p16|A0=@1,8|1|big|hisway:slip0,hisway:rail10,hisway:rail20||<scratch>/bin/am-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on
+p16|A0=@1,8|2|big|hisway:slip0,hisway:rail10,hisway:rail20||<scratch>/bin/am-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on
+p16|A0=@1,8|3|big|hisway:slip0,hisway:rail10,hisway:rail20||<scratch>/bin/am-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on
+p16|A0=@1,8|4|big|hisway:slip0,hisway:rail10,hisway:rail20||<scratch>/bin/am-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on
+cmd|<scratch>/runs/p16cap/v8/done.txt|mkdir -p <scratch>/runs/p16cap/v8 && SPEEDS=8 RAILS=0,10,20,30,-20 OUT=<scratch>/runs/p16cap/v8/cap.jsonl node --max-old-space-size=2048 <scratch>/bin/am-captive.mjs && date -u +%H:%M:%S > <scratch>/runs/p16cap/v8/done.txt
+cmd|<scratch>/runs/p16cap/v9/done.txt|mkdir -p <scratch>/runs/p16cap/v9 && SPEEDS=9 RAILS=0,10,20,30,-20 OUT=<scratch>/runs/p16cap/v9/cap.jsonl node --max-old-space-size=2048 <scratch>/bin/am-captive.mjs && date -u +%H:%M:%S > <scratch>/runs/p16cap/v9/done.txt

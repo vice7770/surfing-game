@@ -1,3 +1,6 @@
+// 3.9q phase 16 (REGISTRATION.md amendment X): `AMTAP=on` splits the roll ledger's added-mass entry by its booking site,
+//   part and side of the board's centre line (`am-tap.ts`), in an `am` row after the yaw hand's `sh` row on every held
+//   step. Read only: with it off nothing changes, and with it on every other row is the same.
 // 3.9q phase 15 (REGISTRATION.md amendment W): a soft push instead of a lock, probe-only.
 //   - `hisway:rail10`, `rail20`, `rail40`: `hisway:slip0` (U.7's yaw hold at target 0) with a constant moment of 10, 20
 //     or 40 N m on the board alone about its own long axis f, rolling its uphill rail into the face (sign(f.t) at the
@@ -400,6 +403,7 @@ import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
 import * as PB from '../../../../src/physics/predictiveBalance';
 import { RAIL_ARMS, assertNoSink, pushRailRows, type RailArm } from './rail-rows';
+import { amRow, installAmTap } from './am-tap';
 import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
 import { wettedShare } from '../../../../src/physics/hullForces';
@@ -718,6 +722,9 @@ const W_RAMP = 0.25;
     return out;
   };
 }
+// 3.9q phase 16 (amendment X): the added-mass entry's tap, installed after the hands' wrapper so it is the outer one.
+const AMTAP = process.env.AMTAP === 'on';
+if (AMTAP) installAmTap(BoardBodyClass);
 const qc = new Vector3();
 /** 3.6c's read-only `w` row (README §0.3): the closed yaw ledger, the roll ledger, the twist, the leg, the ankle, the capture point, the depths. */
 function wobbleRow(session: RideSession, step: number): Record<string, unknown> | null {
@@ -2082,6 +2089,11 @@ function organicMode(): void {
     if (rider.script.band === 'slip' && rider.standAt !== undefined && session.rider.attached && session.phase === 'standing') {
       const shRow = slipHold(session, rider.script.slipDeg ?? 0);
       if (shRow) emit({ kind: 'sh', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...shRow });
+      // 3.9q phase 16 (amendment X): the added-mass entry's split for the step just run.
+      if (AMTAP) {
+        const am = amRow(session.board, STEP);
+        if (am) emit({ kind: 'am', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...am });
+      }
       // 3.9q phase 14 (amendment V): the bank hand's row and its setting for the next step (only on `hisway:bank<B>`).
       if (rider.script.bankDeg !== undefined) emit({ kind: 'bk', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...bankHold(session, t - rider.standAt, rider.script.bankDeg) });
       // 3.9q phase 15 (amendment W): the constant push's row and its ramp for the next step (only on `hisway:rail<M>`, `nose<M>`).

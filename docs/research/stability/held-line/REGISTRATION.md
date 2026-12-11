@@ -2488,3 +2488,126 @@ If it fails, W.3b is registered before the main runs. The smoke test's rows are 
 9. At 3 s, more rides stand on the face at `rail40` than at `slip0` (0.35).
 10. M a·s p50 over tS 0.25–1 s at `rail40` is 30 N or more above `slip0`'s (0.4).
 11. At `nose40`, M a along the path over tS 0.25–1 s is 20 N or more below `slip0`'s (0.5).
+
+## Amendment X (05:40 UTC, phase 16, before any run): what rolls a railed board further into the face
+
+**The coordinator's brief** (05:32) asks: over tS 0–0.5 s, the roll ledger's added-mass entry rolls the rail-pushed
+board into the face by +100 to +172 N·m, while on `slip0` the water rolls it out. Which source does this, and is it the
+model's own term or the wave's water? Tests only, probe-only, from e77b6e72. Nothing in `src` changes.
+
+### X.1 The entry's four sites, as built (`src/physics/BoardBody.ts` at e77b6e72)
+Each site is a `this.roll.addedMass += …` write. ν is the patch's sampled water-surface normal, r the patch's arm from
+the centre of mass, f the board's long axis, and h the substep.
+
+**A. Ruling 3's push of the water's own acceleration** (1707–1720):
+- push_k = a_w·ν × m_a,k × h, booked as push_k × ((r × ν)·f).
+- a_w is the water's acceleration, smoothed over 3/60 s and capped at 5 g (`WATER_INERTIA`, 211), from `waterAccel`
+  (the library's `flowAccel`), `wallFollowing` or `wallInertia`.
+- It acts only where the sample has wall water or the library's acceleration.
+
+**B. `plateWall`** (`plateInertia`, 2508–2514; booked at 1758): the submerged plate's share of A, along the board's
+normal. Booked once a substep when `wallAny`.
+
+**C. The settle loop** (1910–1968), one write per patch that passes its skip test (1916):
+- inertia_k = −m_a,k·Δv_ν,k − e_k·(v_ν,k + Δv_ν,k), booked as inertia_k × ((r × ν)·f).
+- m_a,k = ρ·(π/8)·b_k·(A_wet + A_deck)·|n·ν| (730, 1670), the strip's one-sided added mass. b_k is the strip's beam
+  and n the patch's normal.
+- e_k = max(0, m_a,k − m_a,k(last substep)) (1680), the added mass gained this substep: the water entry.
+- v_ν,k is the patch's velocity relative to the water along ν at the substep's start (`surfaceSpeed`, 1675).
+- Δv_ν,k is its change over the substep from the implicit solve (1935).
+- **The implicit added mass** is −m_a·Δv_ν. **The water entry** is −e·(v_ν + Δv_ν): its explicit half −e·v_ν (the
+  assembly's push, 1686, which the ledger books here) and its implicit half −e·Δv_ν.
+
+**D. `settlePlate`** (2619–2636), one write per station with heave:
+- inertia_i = −heave_i·Δv_n,i, along the board's normal, booked as inertia_i × ((r_i × n)·f).
+- heave_i = share·ρ·(π/8)·beam²·length (2498): the submerged plate's other side.
+
+### X.2 The tap (`am-tap.ts`; `AMTAP=on` in `sline-probe.ts`)
+**How it reads:**
+- It turns `roll.addedMass` into an accessor. The same double is stored and returned, so every write gives the same
+  value.
+- It tells the sites apart by when each write comes:
+  - before `plateInertia` → A, with the patch named by the last wall-method call;
+  - after it → B (the first write, when `wallAny`), then C;
+  - inside `settlePlate` → D.
+- C and D's patches are found by replaying their own loops' skip tests on the board's arrays.
+
+**At C, Δv_ν is recovered from the write itself:**
+- inertia = write / ((r × ν)·f);
+- Δv_ν = −(inertia + e·v_ν) / (m_a + e).
+- So implicit + entry equals the write exactly.
+
+**Sides:** by the sign of the patch's (or station's) arm along the board's left.
+
+**The `am` row** follows the `sh` row on every held step. As mean moments over the step, per side:
+- A, B, C's implicit added mass, C's explicit entry, C's implicit entry, D, and the writes outside the sites;
+- the counts per site, and the substeps;
+- per side, mass-weighted: m_a, the patches' acceleration along ν (Δv_ν/h; + out of the water), v_ν, and e;
+- the most patches in a substep whose sample had wall water, and the most that had the library's acceleration.
+
+### X.3 The runs
+1. **Wave, `p16/A0`:** `hisway:slip0`, `hisway:rail10`, and `hisway:rail20` (a dose check), with `AMTAP=on`.
+   Otherwise as `p15/A0`: Big seeds 1–4, A0, 8 s, `PEEL`, `FINTAP`, `PITCH`, fins ×1, `SLIPHOLD=sys`; one process per
+   seed. The bundle is `am-probe.mjs` (`build.sh p16`).
+2. **Flat water, `p16cap`:** `am-captive.ts`, the roll-plant lab as phase 4 used it.
+   - The setup: the 73 kg rigid point rider; speed held at 8 and 9 m/s; slip 0 and yaw rate 0 held; pitch and heave
+     free; 2.5 s settled level.
+   - The rail: the roll ramped linearly to 0, 10, 20, 30 or −20° over 0.25 s, with the matching roll rate, then held
+     for 2 s. One process per speed.
+   - The bundle is `am-captive.mjs`.
+
+### X.4 The smoke test
+**One wave process:** seed 4, `PERIODS=4`, `hisway:rail10`, into `p16smoke`. **One captive process:** 9 m/s, 20°,
+into `p16smoke/cap`.
+
+**It passes if all of these hold:**
+- On every row, A + B + C + D + the outside writes equals the row's total within 0.01 N·m, and that total equals the
+  ledger's own added-mass entry within 0.002 N·m (the wave's `w` row `qAm`, the captive row's `qAm`).
+- The count of C or D writes with no patch left is 0 on every row.
+- No field is non-finite.
+
+If it fails, X.4b is registered before the main runs. The smoke test's rows are read for nothing else.
+
+### X.5 The controls
+1. On the three scripts, `p16/A0`'s rows of every kind in `p15/A0`, and the fins' tap, are byte-equal to `p15/A0`'s.
+2. **The split closes:** on every `am` row and captive row, the sites' sum equals the total and the ledger's entry (as
+   X.4), with no unmatched writes.
+3. **The level board is symmetric:** at captive rail 0, the steady entry (the last 1 s mean) is within ±1 N·m.
+4. **The mirror:** at 9 m/s, rail 20 against −20, each part's steady roll (+ further onto the low rail) agrees within
+   5 % or 0.5 N·m.
+
+### X.6 The reads (`tools/p16read.py`)
+**Wave**, U.7's 15 rides, standing steps over tS 0–0.5 s. + rolls the board into the face (× sign(f·t)). The sides
+are the uphill one (whose patches lie up the face from the centre line: the side's sign × left·s > 0) and the downhill
+one. Per script:
+- each part's mean and p50, on each side and both;
+- the slope of the uphill patches' m_a, their acceleration along ν, v_ν and e;
+- the rows' wall-water and acceleration counts, and nA and nB.
+
+**Flat water**, per speed and rail. + rolls the board further onto its low rail (× sign(left·ŷ)). The sides are the
+low rail's and the high rail's. Each part is read over three windows:
+- the ramp, 0–0.25 s;
+- the hold's first quarter second, 0.25–0.5 s;
+- the steady hold, the last 1 s.
+
+**Question 3:** the most patches per step with wall water, or with the library's acceleration, over every row of
+`p16/A0`.
+
+### X.7 The rules
+- **A part is responsible** if its rail10-minus-`slip0` difference in mean, over tS 0–0.5 s, is at least half the whole
+  entry's difference.
+- **It appears on flat water** if the same part at captive rails 10–30° rolls the board further onto its low rail by at
+  least a quarter of its rail10 wave mean, in some window at either speed.
+
+### X.8 Predictions [I]
+1. Controls 1, 2, 3 and 4 pass (0.85, 0.8, 0.8, 0.75).
+2. No patch on the wave has wall water or the library's acceleration, and A and B are 0 (0.85).
+3. The responsible part on `rail10` is C's implicit added mass (0.5), C's water entry (0.3), D (0.15), or A or B
+   (0.05).
+4. At least 70 % of it sits on the uphill side's patches (0.7).
+5. The uphill side's patches accelerate out of the water along ν (+) over tS 0–0.5 s on `rail10`, mass-weighted mean
+   (0.55).
+6. On flat water in the steady hold, |the whole entry| ≤ 5 N·m at every rail and speed (0.75).
+7. On flat water during the ramp, the entry rolls the board back off its low rail (the mean is negative) at 20° and
+   30° (0.6).
+8. The responsible part does not appear on flat water by X.7's rule (0.6).

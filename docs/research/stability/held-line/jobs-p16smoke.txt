@@ -1,0 +1,3 @@
+# 3.9q phase 16, amendment X.4: the smoke test, one wave process (seed 4, 4 periods, rail10) and one captive process (9 m/s, 20 deg), read only for X.4's pass lines.
+p16smoke|A0=@1,8|4|big|hisway:rail10||<scratch>/bin/am-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PERIODS=4
+cmd|<scratch>/runs/p16smoke/cap/done.txt|mkdir -p <scratch>/runs/p16smoke/cap && SPEEDS=9 RAILS=20 OUT=<scratch>/runs/p16smoke/cap/cap.jsonl node --max-old-space-size=2048 <scratch>/bin/am-captive.mjs && date -u +%H:%M:%S > <scratch>/runs/p16smoke/cap/done.txt
