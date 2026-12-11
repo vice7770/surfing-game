@@ -51,3 +51,20 @@ Vicente asked "do you have the movement for me to see?" and then "Yes, make the 
   - **"What the clips can't measure":** the leg depth and slow-motion cards name clips 34-40.
 - **Size:** 10 moves, 38 clips (39 table rows, because clip 30 has two parts), 210 clip links.
 - **Only `page.html` changed.** `moves.json` and `movement-map.md` stay at version 1 (29 clips).
+
+## Version 4 (drafted by a Sonnet agent for the coordinator), 2026-12-11
+
+**Coordinator's check: pending**
+
+- **What it adds:** clip 41, a Short the owner sent on 2026-12-11, read by a Sonnet reader and checked by the coordinator. Where the coordinator's review corrected the read, the page uses the review. Every clip 41 claim is tagged inferred (I): the read measured no angle or depth.
+  - **The header list:** the arms item now includes the bottom turn's load and the snap's wind-up and exit. The overhead-arm item says clip 41 has one arm up just before a fall. The lows item adds clip 41.
+  - **Move 1 (pop-up):** about 0.7 video seconds from prone to the crouch.
+  - **Move 2 (setting up the wave):** at least five deep lows between 2.4 and 8.7 s, each followed by a rise. The count is a lower bound.
+  - **Move 3 (trim and drive):** the held deep crouch (at least 1.2 video seconds), the arms apart from the trunk, and a light rear foot.
+  - **Move 5 (bottom turn):** four beats at 4.2-4.8 s, and a hand to the board at 8.7 s.
+  - **Move 7 (snap and layback):** a snap as a tail slide, with one new sketch.
+  - **Move 10 (wipeout):** the fall after the snap, frame by frame.
+  - **"What the clips can't measure":** the leg depth and slow-motion cards name clip 41.
+  - **The clip table:** row 41 and its note.
+- **Size:** 10 moves, 39 clips (40 table rows, because clip 30 has two parts), 229 clip links.
+- **Only `page.html` changed.** `moves.json` and `movement-map.md` stay at version 1 (29 clips).
