@@ -1223,6 +1223,8 @@ function flatMode(): void {
   const config = { ...surfZoneConfigFor(settings, 1, true), compute: 'cpu' } as Record<string, unknown>;
   const opts: Record<string, unknown> = {};
   for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
+  // 3.9k part 4 (H1): `FLAT_SEQ` set, the ocean states on still water instead (unset, nothing below changes).
+  if (process.env.FLAT_SEQ) { oceanFlat(process.env.FLAT_SEQ, opts, search); return; }
   const LIE = Number(process.env.FLAT_LIE ?? 8);
   const CRUISE = Number(process.env.FLAT_CRUISE ?? 12);
   const SPRINT_S = Number(process.env.FLAT_SPRINT ?? 6);
@@ -1429,7 +1431,11 @@ function organicMode(): void {
       const rRow = rollRow(session);
       if (rRow) emit({ kind: 'r', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...rRow });
     }
-    if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
+    if (!attached && rider.fellAt === undefined) {
+      rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true;
+      // 3.9k part 4 (H2): with `TAIL`, the rider off its board is stepped on in its own list from the next frame.
+      if (TAIL && !rider.script.twin) tails.push(startTail(session, emit, trial.index, rider.script.name, rider.standAt !== undefined));
+    }
     // 3.9i: the prone row (PRONE=on), from the placing at every 6th frame, every frame once the sprint, the window or the
     // pop has come, to the first standing frame (or the rider's first frame off).
     if (PRONE && !rider.script.twin && !rider.qDone) {
@@ -1457,7 +1463,9 @@ function organicMode(): void {
   let lastTrigger = Number.NEGATIVE_INFINITY;
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
-  while (sim.solver.time < end || active.length > 0) {
+  // 3.9k part 4 (H2): the riders off their boards (`TAIL`); empty without it.
+  const tails: OceanTail[] = [];
+  while (sim.solver.time < end || active.length > 0 || tails.length > 0) {
     sim.step(STEP);
     const t = sim.solver.time;
     if (t < end) {
@@ -1472,6 +1480,11 @@ function organicMode(): void {
         trials.push(trial);
         active.push(trial);
       }
+    }
+    // 3.9k part 4 (H2): the tails first, so a rider that comes off this frame is stepped by its tail from the next.
+    for (let k = tails.length - 1; k >= 0; k -= 1) {
+      stepTail(tails[k], water);
+      if (tails[k].done) tails.splice(k, 1);
     }
     for (let k = active.length - 1; k >= 0; k -= 1) {
       const trial = active[k];
@@ -1497,6 +1510,264 @@ function organicMode(): void {
     emitTo(rider.v, { kind: 'sx', script: rider.script.name, wave: trial.index, today: r(rider.todayAt), arr: r(rider.arrival), cue: r(rider.cueAt), pop: r(rider.popAt), stand: r(rider.standAt), fell: r(rider.fellAt) });
   }
   for (const v of variants) emitTo(v, { kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9k part 4 (the ocean states, `docs/research/stability/ocean-states/REGISTRATION.md`): two probe-only additions, both
+// off unless their env is set. Read only: start states are set directly (`place`, `separate`), never pushed.
+// H1 `FLAT_SEQ` (MODE=flat): the riderless board, the duck dive and the falls on still water.
+// H2 `TAIL` (MODE=organic): a rider that comes off is stepped on with a swim-back script, in its own list.
+// ---------------------------------------------------------------------------------------------------------------
+type OceanScript = 'idle' | 'swim' | 'reel' | 'both' | 'away';
+const OCEAN_SCRIPTS: readonly OceanScript[] = ['idle', 'swim', 'reel', 'both', 'away'];
+const oSample = createWaterSample();
+const oA = new Vector3();
+const oB = new Vector3();
+const oC = new Vector3();
+const wrapPi = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+/** The swim-back script's input for a session off its board (on it, nothing is pressed). */
+function oceanInput(script: OceanScript, session: RideSession, n: number): Record<string, unknown> {
+  const idle = { paddle: false, popUp: false, steer: 0 };
+  if (session.rider.attached || session.ducking) return idle;
+  const chest = session.surfer.getPartPosition('torso', oA);
+  const c = session.board.centerOfMass;
+  const bearing = Math.atan2(c.x - chest.x, c.z - chest.z);
+  const toward = Math.max(-1, Math.min(1, 2 * wrapPi(bearing - session.surfer.heading)));
+  const away = Math.max(-1, Math.min(1, 2 * wrapPi(bearing + Math.PI - session.surfer.heading)));
+  if (script === 'idle') return idle;
+  if (script === 'swim') return { paddle: true, popUp: true, steer: toward };
+  if (script === 'reel') return { paddle: false, popUp: n === 0, steer: 0, reel: true };
+  if (script === 'both') return { paddle: true, popUp: false, steer: toward, reel: true };
+  return { paddle: true, popUp: false, steer: away };
+}
+/** The board's state on the water: trim, rates, the bottom's height over the surface and the deck's depth at stations, the net vertical water force. */
+function oceanBoard(board: Any, water: SurfWater): Record<string, unknown> {
+  const shape = board.shape;
+  const L = shape.length as number;
+  const fwd = oA.set(0, 0, 1).applyQuaternion(board.orientation);
+  const left = oB.set(1, 0, 0).applyQuaternion(board.orientation);
+  const pit = Math.asin(Math.max(-1, Math.min(1, fwd.y))) * DEG;
+  const rol = Math.asin(Math.max(-1, Math.min(1, left.y))) * DEG;
+  const w = board.angularVelocity as Vector3;
+  const wr = (w.x * fwd.x + w.y * fwd.y + w.z * fwd.z) * DEG;
+  const wq = (w.x * left.x + w.y * left.y + w.z * left.z) * DEG;
+  const hl = Math.hypot(fwd.x, fwd.z) || 1;
+  const [, cN] = proneStation(board, water, L / 2 - 0.02, fwd.x / hl, fwd.z / hl);
+  const [, cM] = proneStation(board, water, 0, fwd.x / hl, fwd.z / hl);
+  const [, cT] = proneStation(board, water, -L / 2 + 0.02, fwd.x / hl, fwd.z / hl);
+  const deck = (z: number): number | null => {
+    const p = board.toWorld(oC.set(0, deckHeight(shape, z), z), oC);
+    return r(water.surfaceAt(p.x, p.z) - p.y, 4);
+  };
+  const F = board.forces;
+  let Fy = 0;
+  for (const k of ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'suction']) Fy += F[k].y;
+  const v = board.velocity as Vector3;
+  const p = board.position as Vector3;
+  const smp = water.sampleAt(p.x, water.surfaceAt(p.x, p.z) - 0.05, p.z, oSample);
+  const fl = smp.wet && !smp.outsideDomain ? [smp.flowX, smp.flowY, smp.flowZ] : [0, 0, 0];
+  return {
+    pit: r(pit, 3), rol: r(rol, 3), wr: r(wr, 2), wq: r(wq, 2), spin: r(w.length(), 3), cN, cM, cT, dM: deck(0), dN: deck(L / 2 - 0.05), dT: deck(-L / 2 + 0.05),
+    y: r(p.y, 4), eta: r(water.surfaceAt(p.x, p.z), 4), vy: r(v.y, 4), vG: r(Math.hypot(v.x, v.z), 4), dr: r(Math.hypot(v.x - fl[0], v.z - fl[2]), 4),
+    fl: [r(fl[0], 4), r(fl[1], 4), r(fl[2], 4)], Fy: r(Fy, 2), bx: r(p.x, 3), bz: r(p.z, 3),
+  };
+}
+/** The person: on the board or off it, the swimmer's state, the cord, the breath, the hold. */
+function oceanPerson(session: RideSession, water: SurfWater): Record<string, unknown> {
+  const s = session.surfer as Any;
+  const row: Record<string, unknown> = {
+    at: session.rider.attached ? 1 : 0, cl: session.rider.climbingOn ? 1 : 0, ph: session.phase, dk: session.ducking ? 1 : 0, rec: session.recovery.state,
+    br: r(session.breath.level, 4), lt: r(session.leash.tension, 1), ls: session.leash.snapped ? 1 : 0,
+  };
+  if (s.active) {
+    const com = s.centerOfMass(oA) as Vector3;
+    const mom = s.linearMomentum(oB) as Vector3;
+    const smp = water.sampleAt(com.x, com.y, com.z, oSample);
+    const fl = smp.wet && !smp.outsideDomain ? [smp.flowX, smp.flowZ] : [0, 0];
+    const chest = s.getPartPosition('torso', oC) as Vector3;
+    Object.assign(row, {
+      cb: r(chest.distanceTo(session.board.centerOfMass), 3), sv: r(Math.hypot(mom.x / s.mass - fl[0], mom.z / s.mass - fl[1]), 3),
+      sy: r(water.surfaceAt(com.x, com.z) - com.y, 3), cg: r(s.controlGain, 3), uw: s.underwater ? 1 : 0, hd: r(s.heading, 3),
+      jv: r(Math.hypot(mom.x / s.mass - session.board.velocity.x, mom.y / s.mass - session.board.velocity.y, mom.z / s.mass - session.board.velocity.z), 3),
+    });
+  }
+  return row;
+}
+/** A swim-back episode's clock: from the separation to the grab, to the climb on, to lying; re-falls, breath, cord. */
+interface SwimClock { t: number; cause?: string; tSep?: number; dSep?: number; tGrab?: number; tOn?: number; onKind?: string; tLie?: number; reFalls: number; brMin: number; ltMax: number; snapped: boolean; rescueAt?: number; wasOn: boolean; out?: number }
+function newSwimClock(): SwimClock {
+  return { t: 0, reFalls: 0, brMin: 1, ltMax: 0, snapped: false, wasOn: true };
+}
+function tickSwimClock(c: SwimClock, session: RideSession, dt: number): void {
+  c.t += dt;
+  const on = session.rider.attached && !session.ducking;
+  if (c.wasOn && !session.rider.attached && !session.ducking) {
+    if (c.tSep === undefined) {
+      c.tSep = c.t;
+      c.cause = session.separation ?? '?';
+      c.dSep = session.surfer.active ? r(session.surfer.getPartPosition('torso', oA).distanceTo(session.board.centerOfMass), 3) ?? undefined : undefined;
+    } else c.reFalls += 1;
+  }
+  if (c.tSep !== undefined && c.tGrab === undefined && session.recovery.state !== 'free') c.tGrab = c.t;
+  if (c.tSep !== undefined && c.tOn === undefined && on && !c.wasOn) { c.tOn = c.t; c.onKind = session.rider.climbingOn ? 'climb' : 'prone'; if (c.tGrab === undefined) c.tGrab = c.t; }
+  if (c.tOn !== undefined && c.tLie === undefined && on && !session.rider.climbingOn && session.phase === 'prone') c.tLie = c.t;
+  c.wasOn = session.rider.attached || session.ducking;
+  if (c.tSep !== undefined) {
+    c.brMin = Math.min(c.brMin, session.breath.level);
+    c.ltMax = Math.max(c.ltMax, session.leash.tension);
+    c.snapped ||= session.leash.snapped;
+    if (c.rescueAt === undefined && session.breath.empty) c.rescueAt = c.t;
+  }
+  if (c.out === undefined && (session.board as Any).outsideDomain) c.out = c.t;
+}
+const swimSummary = (c: SwimClock): Record<string, unknown> => {
+  const since = (x?: number) => (x === undefined || c.tSep === undefined ? null : r(x - c.tSep, 3));
+  return { cause: c.cause ?? null, tSep: r(c.tSep ?? null, 3), dSep: c.dSep ?? null, grab: since(c.tGrab), on: since(c.tOn), onKind: c.onKind ?? null, lie: since(c.tLie), reFalls: c.reFalls, brMin: r(c.brMin, 4), ltMax: r(c.ltMax, 1), snapped: c.snapped ? 1 : 0, rescue: since(c.rescueAt), out: since(c.out) };
+};
+
+/** H1: `FLAT_SEQ=bare,duck,fall` (any of them, in that order): fresh sessions of his rider on still water (`PlaneWater`, 20 m deep). */
+function oceanFlat(seq: string, opts: Record<string, unknown>, search: string): void {
+  const parts = seq.split(',').filter(Boolean);
+  for (const p of parts) if (!['bare', 'duck', 'fall'].includes(p)) throw new Error(`FLAT_SEQ: unknown ${p}`);
+  const make = (): { water: PlaneWater; session: RideSession } => {
+    const water = new PlaneWater({ depth: 20 });
+    const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+    session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
+    return { water, session };
+  };
+  emit({ kind: 'control', mode: 'flat', seq: parts, search, riderOptions: opts });
+  if (parts.includes('bare')) {
+    // The riderless board: placed level, the rider taken off it before any step (as the duck's own start does), the
+    // board alone stepped. Settled 15 s; then released at rest from the settled state turned 15 deg in roll, 10 deg in
+    // pitch (nose up), and moved 5 cm down.
+    const { water, session } = make();
+    const board = session.board as Any;
+    board.rider = undefined;
+    const run = (seg: string, seconds: number, every: number): void => {
+      const n = Math.round(seconds / STEP);
+      for (let k = 0; k < n; k += 1) {
+        board.plateAllowed = false;
+        board.step(STEP, water);
+        if ((k + 1) % every === 0) emit({ kind: 'bare', seg, t: r((k + 1) * STEP), ...oceanBoard(board, water) });
+      }
+    };
+    run('settle', 15, 1);
+    const pos = (board.position as Vector3).clone();
+    const q = (board.orientation as Any).clone();
+    const fwd = new Vector3(0, 0, 1).applyQuaternion(q);
+    const left = new Vector3(1, 0, 0).applyQuaternion(q);
+    for (const [seg, axis, angle, dy] of [['roll15', fwd, 15, 0], ['pitch10', left, -10, 0], ['heave5', fwd, 0, -0.05]] as const) {
+      const turn = new (q.constructor as Any)().setFromAxisAngle(axis, (angle * Math.PI) / 180);
+      board.place(pos.clone().add(new Vector3(0, dy, 0)), turn.multiply(q.clone()), new Vector3(), new Vector3());
+      emit({ kind: 'bare', seg, t: 0, ...oceanBoard(board, water) });
+      run(seg, 10, 1);
+    }
+  }
+  if (parts.includes('duck')) {
+    // The duck dive (state 7): 2 s lying, then (cruise) 4 s paddling, then the press held `hold` s, then let go for 10 s.
+    for (const from of ['rest', 'cruise'] as const) for (const hold of [1.5, 3]) {
+      const { water, session } = make();
+      const idle = { paddle: false, popUp: false, steer: 0 };
+      for (let k = 0; k < 120; k += 1) session.step(STEP, water, idle);
+      if (from === 'cruise') for (let k = 0; k < 240; k += 1) session.step(STEP, water, { ...idle, paddle: true });
+      const board = session.board as Any;
+      const seg = `duck${hold}@${from}`;
+      emit({ kind: 'dk', seg, t: 0, ...oceanBoard(board, water), ...oceanPerson(session, water) });
+      const start = oceanBoard(board, water);
+      let end: string | null = null; let endAt: number | null = null; let joinV: number | null = null; let lastJv: number | null = null;
+      let flips = 0; let flipsBig = 0; let lastSign = 0; let lastBig = 0; let rollMax = 0; let deck = 0; let nose = 0; let tail = 0; let pitch03: unknown = null; let brMin = 1;
+      let lost = false; let lieAt: number | null = null;
+      const n = Math.round((hold + 10) / STEP);
+      for (let k = 0; k < n; k += 1) {
+        const t = k * STEP;
+        const wasDucking = session.ducking;
+        session.step(STEP, water, { ...idle, duckDive: t < hold ? 1 : 0 });
+        const b = oceanBoard(board, water);
+        const pr = oceanPerson(session, water);
+        emit({ kind: 'dk', seg, t: r(t + STEP), ...b, ...pr });
+        if (pr.jv !== undefined && session.ducking) lastJv = pr.jv as number;
+        if (Math.abs(t - 0.3) < STEP / 2) pitch03 = b.pit;
+        if (t < hold) {
+          const wr = b.wr as number;
+          const sgn = Math.sign(wr);
+          if (sgn !== 0 && lastSign !== 0 && sgn !== lastSign) flips += 1;
+          if (sgn !== 0) lastSign = sgn;
+          if (Math.abs(wr) > 0.5 * DEG) { if (lastBig !== 0 && sgn !== lastBig) flipsBig += 1; lastBig = sgn; }
+        }
+        rollMax = Math.max(rollMax, Math.abs(b.rol as number));
+        deck = Math.max(deck, (b.dM as number) ?? 0); nose = Math.max(nose, (b.dN as number) ?? 0); tail = Math.max(tail, (b.dT as number) ?? 0);
+        brMin = Math.min(brMin, session.breath.level);
+        if (wasDucking && !session.ducking && end === null) {
+          endAt = r(t + STEP - hold, 3);
+          end = session.rider.attached ? 'hand-back' : session.recovery.state !== 'free' ? 'timeout' : 'grip-lost';
+          joinV = lastJv;
+          if (end === 'grip-lost') lost = true;
+        }
+        if (lieAt === null && end !== null && session.rider.attached && !session.rider.climbingOn && session.phase === 'prone') lieAt = r(t + STEP - hold, 3);
+      }
+      emit({
+        kind: 'dkx', seg, hold, from, speed0: start.vG, pitch0: start.pit, pitch03, deck: r(deck, 3), nose: r(nose, 3), tail: r(tail, 3), rollMax: r(rollMax, 2),
+        flips: r(flips / hold, 2), flipsBig: r(flipsBig / hold, 2), end, endAfterLetGo: endAt, joinV, lieAfterLetGo: lieAt, kept: !lost && (session.rider.attached || session.ducking || session.recovery.state !== 'free') ? 1 : 0, brMin: r(brMin, 4),
+      });
+    }
+  }
+  if (parts.includes('fall')) {
+    // The falls (states 3-6): his rider prone at 4 m/s, or standing at 5 m/s, for 0.5 s, then let go (`separate`) if
+    // still on; then 20 s of a swim-back script.
+    for (const fall of ['prone-fling4', 'standing5'] as const) for (const script of OCEAN_SCRIPTS) {
+      const water = new PlaneWater({ depth: 20 });
+      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      const standing = fall === 'standing5';
+      session.place({ x: 0, z: 0, heading: 0, speed: standing ? 5 : 4, phase: standing ? 'standing' : 'prone', followSurface: true }, water);
+      const seg = `${fall}:${script}`;
+      const clock = newSwimClock();
+      const idle = { paddle: false, popUp: false, steer: 0 };
+      for (let k = 0; k < 30; k += 1) { session.step(STEP, water, idle); tickSwimClock(clock, session, STEP); }
+      if (session.rider.attached) session.separate('balance');
+      let n = 0;
+      const total = Math.round(20 / STEP);
+      for (let k = 0; k < total; k += 1) {
+        const input = oceanInput(script, session, n);
+        if (!session.rider.attached) n += 1;
+        session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
+        tickSwimClock(clock, session, STEP);
+        if ((k + 1) % 6 === 0) emit({ kind: 'fw', seg, t: r(clock.t), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
+      }
+      emit({ kind: 'fwx', seg, fall, script, ...swimSummary(clock) });
+    }
+  }
+  emit({ kind: 'done' });
+}
+
+/** H2: `TAIL=<script>:<s>` (`reel+swim` is `both`). */
+const TAIL = process.env.TAIL;
+const TAIL_SCRIPT = (TAIL ? (TAIL.split(':')[0] === 'reel+swim' ? 'both' : TAIL.split(':')[0]) : 'both') as OceanScript;
+const TAIL_S = TAIL ? Number(TAIL.split(':')[1] ?? 20) : 0;
+if (TAIL && (!OCEAN_SCRIPTS.includes(TAIL_SCRIPT) || !(TAIL_S > 0))) throw new Error(`TAIL ${TAIL}`);
+interface OceanTail { session: RideSession; emit: (line: unknown) => void; wave: number; script: string; cause: string; stood: number; clock: SwimClock; k: number; n: number; etaPrev?: number; done: boolean }
+function startTail(session: RideSession, emitTo: (line: unknown) => void, wave: number, script: string, stood: boolean): OceanTail {
+  const clock = newSwimClock();
+  clock.tSep = 0;
+  clock.wasOn = false;
+  clock.dSep = session.surfer.active ? r(session.surfer.getPartPosition('torso', oA).distanceTo(session.board.centerOfMass), 3) ?? undefined : undefined;
+  return { session, emit: emitTo, wave, script, cause: session.separation ?? '?', stood: stood ? 1 : 0, clock, k: 0, n: 0, done: false };
+}
+function stepTail(tl: OceanTail, water: SurfWater): void {
+  const { session } = tl;
+  const input = oceanInput(TAIL_SCRIPT, session, tl.n);
+  if (!session.rider.attached) tl.n += 1;
+  session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
+  tickSwimClock(tl.clock, session, STEP);
+  tl.k += 1;
+  const p = session.board.position;
+  const eta = water.surfaceAt(p.x, p.z);
+  const dEta = tl.etaPrev === undefined ? null : (eta - tl.etaPrev) / STEP;
+  tl.etaPrev = eta;
+  if (tl.k % 6 === 0) tl.emit({ kind: 'sw', script: tl.script, wave: tl.wave, t: r(tl.k * STEP), dEta: r(dEta, 4), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
+  if (tl.k * STEP >= TAIL_S - 1e-9) {
+    tl.done = true;
+    tl.emit({ kind: 'swx', script: tl.script, wave: tl.wave, tail: TAIL_SCRIPT, stood: tl.stood, ...swimSummary(tl.clock), cause: tl.cause });
+  }
 }
 
 void Vector3;
