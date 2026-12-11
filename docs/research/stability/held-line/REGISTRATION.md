@@ -2183,3 +2183,135 @@ the same broken hold.
 - If #8b fails, the U.7 rows are still read by achieved slide, and the arms are compared bin by bin.
 - U.5 #9–#12 are scored on both rigs.
 - U.6 (3)'s predictions are scored on U.7's arms.
+
+## Amendment V (04:10 UTC, phase 14, before any run): the held bank into the face
+
+**The coordinator's brief** (04:06) asks: with the board held banked into the face at a set angle, and its heading held
+on its path (U.7, target 0), does the game's water keep the board on the line and keep its speed? And what moment does
+holding the bank take? Tests only, with probe changes and no `src`, from f697b256.
+
+**What was read before this entry:**
+- the coordinator's bank read on phase 13's rows (`tools/p13bank.py` and `p13bank2.py`), reproduced to the decimal as
+  this phase's first control (V.5);
+- one diagnostic on it: the closure on s with the rider's water columns swapped. Its missing 2.5 % is the body
+  counted twice (`Frw`, the last substep's whole-body force, beside `Fbod`, the step mean) and the hands left out
+  (`Fhd`). With `Fbod` + `Fhd` the slope is 1.0000.
+
+### V.1 The axes (the coordinator's)
+- n = normalise(−slX, 1, −slZ), from the water's slope at the board.
+- s = normalise(ŷ − (ŷ·n)n), straight up the face in its plane.
+- t = n × s, along the face.
+- **The bank into the face:** β = atan2(bu·s, bu·n). It is + with the downhill rail up, 0 flush, and equal to the
+  face's slope when the board is level.
+
+### V.2 The bank hand (probe-only; scripts `hisway:bank<B>`, B = 0, 7.5, 15, 20, 25, 30, 35)
+**The rides.** Each is placed as `band`, with the stick at 0 and U.7's yaw hold at target 0 (`SLIPHOLD=sys`). The bank
+hand acts after the yaw hand, on the same step, after all the step's rows. It is booked in its own `bk` row.
+
+**The law: a moment, not a rate.** The board's roll is tied to the rider's 73 kg through the ankle (800 N·m/rad, 80
+N·m·s/rad), so a rate set on the 0.026 kg·m² board alone would be shared away within the step. The hand's moment about
+t is:
+
+τ_β = clamp(K_P (B − β) − K_D β̇ + I, ±T_MAX), with
+- K_P = 500 N·m/rad (8.7 N·m per degree);
+- K_D = 50 N·m·s/rad;
+- β̇ = ω·t, the board's rate after the step;
+- I: the integral, I ← I + K_I (B − β) STEP with K_I = 500 N·m/(rad·s). It is clamped to ±300 N·m and frozen while
+  saturated;
+- T_MAX = 600 N·m.
+
+**How it is applied:**
+- It acts as a couple about the board's forward axis f, of size τ_f = τ_β / (f·t). That is impulses ±τ_f·STEP/(2L)
+  along the board's up, at the centre ± L along its left, with L = 0.5 m.
+- It is skipped and flagged when |f·t| < 0.5 (the board pointing within 60° of the fall line).
+- |τ_f| is also clamped at T_MAX.
+
+**The board alone,** not the board and rider. The probe cannot book a hand on the attached rider's own state. On the
+board alone, the hand stands for what the board's shape or the rider's feet would have to add. **The rider's coupling
+moment about f** (the roll ledger's `qRid`) is reported beside it, so the cost splits into:
+- the hull's righting, which is the water's part;
+- the rider's ankle;
+- the hand.
+
+**What a rider could supply,** as built:
+- the sole's bound, m g × 0.13 m (96 N·m at 75 kg);
+- the ankle's rest range, ±0.25 rad;
+- the ankle's stiffness, 800 N·m/rad.
+
+**The `bk` row** holds: the target; β and β̇; f·t; τ_β, τ_f and the integral; the saturation and the flag; and the
+board's ω after both hands (`wbA`). Every row before the hands is unchanged. `hisway:slip0` rides in the same
+process as the control.
+
+### V.3 The smoke test and the fallback
+**The smoke test:**
+- one process: seed 4, `PERIODS=4`;
+- scripts `hisway:slip0` and `hisway:bank20`;
+- written to a scratch folder of its own (`p14smoke`).
+
+**It fails if any of these happen:**
+- `bank20`'s achieved β p50 over tS 0.5–2 s is more than 5° from 20°;
+- the board's |ω| passes 20 rad/s on any step;
+- a ride ends in a non-finite row.
+
+**If it fails,** a V.1b is registered with the changed law before the main runs. The smoke test's rows are not read
+for anything else.
+
+### V.4 The runs
+- `p14/A0`: Big seeds 1–4, A0, 8 s, his address, the Canyon with `vb`, one process per seed.
+- Flags: `PEEL`, `FINTAP`, `PITCH`, fins ×1, `SLIPHOLD=sys`.
+- Scripts: `hisway:slip0`, and `hisway:bank0`, `bank7.5`, `bank15`, `bank20`, `bank25`, `bank30` and `bank35`.
+- Bundle `bank-probe.mjs` (`build.sh p14`).
+
+### V.5 The controls
+1. **The coordinator's table** (`tools/p13bank.py` on `p13/A0` `band`, seeds 1–8, tS 0.25–3, axis s) is reproduced to
+   the decimal. Done before this entry.
+2. **`hisway:slip0`'s rows** in `p14/A0` are byte-equal to `p13c/A0`'s, every kind, plus the fins' tap.
+3. **The closure on s** with `Fbod` + `Fhd`: slope 0.99–1.01 and R² ≥ 0.99 per target.
+4. **The roll ledger** (`qTot` on f·I dω/dt), with ω after both hands: slope 0.95–1.05, R² ≥ 0.95 per target. Read
+   from before the hands, it is reported as the confound.
+5. **The yaw ledger** as U.7's.
+
+### V.6 The read, per target (standing steps, tS 0.25–3 s, the face's own low side, from the placement)
+**Per target:**
+- the achieved β: p50 (p10/p90), and the saturation;
+- the moments p25/p50/p75:
+  - the roll hand's τ_f;
+  - the yaw hand's;
+  - the coupling's `qRid`;
+  - the water's roll moment `qB`…`qSuc`, summed;
+- along s, on the face (ff ≥ 0.2):
+  - the water by part (fins, rails, pressure, added mass, radiation, buoyancy, friction, the rest);
+  - gravity;
+  - the body's water;
+  - M a·s;
+  - the closure;
+- at tS 1, 2, 3, 4, 6 and 8 s:
+  - the share of rides standing on the face;
+  - the distance ahead of the crest (`aoc`), p50;
+  - the ground speed, p50;
+- the falls: within 2 s, within 4 s, and by 8 s;
+- the path's turn toward the face's low side by 2 s (as `tools/p13turns.py`);
+- the wave-frame speed up the face and along it (the coordinator's `vws` and `vwalong`);
+- the fins: each side fin's attack and side force on s, by target. The sign shows why they push down the face past
+  level.
+
+### V.7 "Holds the line": the rule
+A target holds the line if both of these are met:
+- **(a)** the system's M a·s, p50 over its standing on-face steps in tS 0.25–3 s, is within ±20 N;
+- **(b)** at tS 4 s, at least 8 of its rides are standing with ff ≥ 0.2 and a ground speed of 8 m/s or more.
+
+The ride count is that target's rides read, which should be 15, the same waves as U.7.
+
+### V.8 Predictions [I]
+1. Control 2 passes (0.9). Control 3 passes on every target (0.85). Control 4 passes on every target (0.75).
+2. The hand reaches its target: β p50 within 2° of B for B = 0–25 (0.5), and within 2° for 30 and 35 (0.3).
+3. The water along s at B = 20 is 1.5 times its value at B = 0 or more (0.7).
+4. Some target meets (a) (0.35). Some target meets (b) (0.3). Some target holds the line (0.2).
+5. The fins' side force along s is negative (down the face) at B ≥ 25 (0.7). Where it is, the high-side fin's attack
+   has turned toward the high side, that is, it slides up the face (0.5).
+6. The roll hand's |τ_f| p50 at B = 20 is 100 N·m or more, beyond the sole's 96 N·m (0.5).
+7. The coupling's `qRid` p50 opposes the hand (sign opposite τ_f) at B ≥ 20 (0.6). The rider fights the bank.
+8. Falls within 4 s at B = 15–25 are no more than at B = 0 (0.4).
+9. Standing and on the face at 4 s, the best target has more rides than `slip0` does (0.5).
+10. Ground speed p50 at 4 s, among the rides standing, is higher at the best target than at `slip0` (0.45).
+11. The path's turn toward the low side by 2 s is smaller at B ≥ 20 than at `slip0` (0.6).
