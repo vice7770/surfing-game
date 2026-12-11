@@ -2,7 +2,9 @@
 """3.9r: the snaps' summary tables, from `snapread.py`'s `<label>-snaps.jsonl` files.
   python3 -I snapsum.py pace <title> <key,key,...> <file> ...   one row per group: the pace, the chain and the end
   keys: arm, drive (the label), name (the bot kind or script), mode, stick, hold, side, V, whatif, bin (speed at the press),
-        n1 (the ride's first snap or a later one), sh (the share's third at the press)
+        n1 (the ride's first snap or a later one), sh (the share's third at the press), water
+  The leans are from the vertical, the snap's side +; "from the water normal" takes the face's tilt across the board off.
+  A `sline` row (the plain turn back, no Snap) is read from its own press of the stick, the same way.
 """
 import json
 import os
@@ -22,7 +24,7 @@ def f(x, n=1):
 def key_of(it, key):
     p = it.get('params') or {}
     if key == 'arm':
-        return it['file'].split('/')[0] if '/' in it['file'] else it.get('arm', '')
+        return it.get('arm') or (it['file'].split('/')[0] if '/' in it['file'] else '')
     if key == 'drive':
         return it['label']
     if key == 'name':
@@ -56,7 +58,7 @@ def main():
     for it in items:
         groups.setdefault(tuple(key_of(it, k) for k in keys), []).append(it)
     head = keys + ['snaps', 'speed at press', 'turned +0.25 s', '+0.5 s', '+1.0 s', 'at release', '45° by 1.0 s', '90° by 1.0 s', '90° ever', 'time to 90° (of those)', 'middle 60° s', 'peak yaw °/s (median; most)',
-                   'peak after press s', 'wrong way first °', 'lean asked +0.5', 'lean +0.5', 'lean +1.0', 'lean crosses s', 'course +0.5', 'slip into turn, most', 'slip out, most', 'fin past 18° (snaps)', 'regrip > 0.4 s',
+                   'peak after press s', 'wrong way first °', 'lean asked +0.5', 'lean +0.5', 'lean +1.0', 'lean crosses s', 'face tilt across the board at press', 'lean from the water normal at press', '+0.5', '+1.0', 'over the crest in 1.0 s', 'course +0.5', 'slip into turn, most', 'slip out, most', 'fin past 18° (snaps)', 'regrip > 0.4 s',
                    'twist +0.5', 'twist reaction N m', 'weight furthest back m', 'legs load most', 'least', 'speed +1.0', 'lost per 90°', 'swing back °', 'reserve low', 'fell ≤ 2 s after release', 'fell later']
     print(f'**{title}**\n')
     print('| ' + ' | '.join(head) + ' |')
@@ -71,7 +73,7 @@ def main():
         cells = list(key) + [str(len(g)), f(m('v0'), 2), f(m('h025')), f(m('h05')), f(m('h10')), f(m('hRel')),
                              str(sum(1 for it in g if it.get('t45') is not None and it['t45'] <= 1.0)), str(sum(1 for x in t90 if x <= 1.0)), str(len(t90)), f(med(t90), 2), f(m('mid60'), 2),
                              f"{f(m('peakRate'), 0)}; {f(max((it['peakRate'] for it in g if it.get('peakRate') is not None), default=None), 0)}", f(m('tPeakRate'), 2), f(m('wrong')),
-                             f(m('ask05')), f(m('bank05')), f(m('bank10')), f(m('cross'), 2), f(m('c05')), f(max((it['slipMax'] for it in g), default=None)), f(min((it['slipMin'] for it in g), default=None)),
+                             f(m('ask05')), f(m('bank05')), f(m('bank10')), f(m('cross'), 2), f(m('tilt0')), f(m('leanW0')), f(m('leanW05')), f(m('leanW10')), str(sum(1 for it in g if (it.get('shMax10') or 0) >= 0.95)), f(m('c05')), f(max((it['slipMax'] for it in g), default=None)), f(min((it['slipMin'] for it in g), default=None)),
                              str(sum(1 for it in g if any((x or 0) > 0 for x in it['finStall']))), str(sum(1 for it in g if (it.get('regrip') or 0) > 0.4)),
                              f(m('twA05')), f(m('twJhold')), f(m('copMin'), 3), f(m('ldMax'), 2), f(m('ldMin'), 2), f(m('v10'), 2), f(m('lost90'), 2), f(m('back')), f(m('resMin'), 2), str(early), str(late)]
         print('| ' + ' | '.join(cells) + ' |')

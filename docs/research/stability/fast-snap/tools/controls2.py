@@ -56,7 +56,22 @@ def catch(d3, q, seeds):
         b = rows_of(f'{d3}/A1/big_s{seed}.jsonl', ('f', 'w', 'sn'), 'hisway:slinesnap')
         keys = sorted(set(a) | set(b), key=str)
         same = sum(1 for k in keys if a.get(k) == b.get(k))
-        print(f'A1 against A0, seed {seed}, the snap rides: {same} of {len(keys)} (kind, wave) groups equal byte for byte')
+        where = []
+        evs = defaultdict(list)
+        for line in open(f'{d3}/A0/big_s{seed}.jsonl'):
+            if line.startswith('{"kind":"ev"'):
+                r = json.loads(line)
+                if r.get('script') == 'hisway:slinesnap':
+                    evs[r['wave']].append((r['tS'], r['what']))
+        for k in keys:
+            if k[0] == 'f' and a.get(k) != b.get(k):
+                la, lb = a.get(k, []), b.get(k, [])
+                i = next((n for n in range(min(len(la), len(lb))) if la[n] != lb[n]), min(len(la), len(lb)))
+                t = json.loads(la[i])['tS'] if i < len(la) else None
+                press = next((e[0] for e in evs[k[1]] if e[1] == 'press'), None)
+                rel = next((e[0] for e in evs[k[1]] if e[1] == 'release'), None)
+                where.append(f'wave {k[1]}: first difference at {t} s (first press {press}, release {rel})')
+        print(f'A1 against A0, seed {seed}, the snap rides: {same} of {len(keys)} (kind, wave) groups equal byte for byte' + ('; ' + '; '.join(where) if where else ''))
         a = rows_of(f'{d3}/A0/big_s{seed}.jsonl', ('f',), 'hisway:sline')
         b = rows_of(f'{d3}/A1/big_s{seed}.jsonl', ('f',), 'hisway:sline')
         keys = sorted(set(a) | set(b), key=str)

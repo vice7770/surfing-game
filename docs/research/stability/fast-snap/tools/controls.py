@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""3.9r: the flat-water controls (REGISTRATION.md §6: 1, 4, 5, 6). usage: python3 -I controls.py <scratch>/runs"""
+"""3.9r: the flat-water controls (REGISTRATION.md section 6: 1, 4, 5 as amendment A corrects it, 6).
+  python3 -I controls.py <runs folder>      prints one line per check
+"""
 import hashlib
 import json
 import sys
@@ -31,26 +33,25 @@ print(f'control 1 (the tap off against on, f/o/w rows): {same} of {len(on)} cell
       f'digests {digest(x[2] for k in sorted(on) for x in on[k])} / {digest(x[2] for k in sorted(off) for x in off[k])}')
 # 6: A1 equals A0 on D1.
 for group in ('d1', 'd1b'):
-    a0, a1 = rows(f'{R}/flat/A0/{group}.jsonl', ('f', 'o', 'w', 'sn')), rows(f'{R}/flat/A1/{group}.jsonl', ('f', 'o', 'w', 'sn'))
+    a0, a1 = rows(f'{R}/flat/A0/{group}.jsonl', ('f', 'w', 'sn', 'ev', 'summary')), rows(f'{R}/flat/A1/{group}.jsonl', ('f', 'w', 'sn', 'ev', 'summary'))
     same = sum(1 for k in a0 if [x[2] for x in a0[k]] == [x[2] for x in a1.get(k, [])])
-    print(f'control 6 ({group}: A1 against A0, f/o/w/sn rows): {same} of {len(a0)} cells byte-equal')
-    if same < len(a0):
-        for k in sorted(a0):
-            la, lb = [x[2] for x in a0[k]], [x[2] for x in a1.get(k, [])]
-            if la != lb:
-                first = next((i for i in range(min(len(la), len(lb))) if la[i] != lb[i]), min(len(la), len(lb)))
-                print(f'   differs: {k} from row {first} (tS {a0[k][first][0] if first < len(a0[k]) else None})')
+    print(f'control 6 ({group}: A1 against A0, f/w/sn/ev/summary rows): {same} of {len(a0)} cells byte-equal ({sum(len(v) for v in a0.values())} rows)')
+    # The `o` rows carry the option's own probe column (`rv`), printed only when the option is on: compared without it.
+    o0, o1 = rows(f'{R}/flat/A0/{group}.jsonl', ('o',)), rows(f'{R}/flat/A1/{group}.jsonl', ('o',))
+    drop = lambda line: json.dumps({k: v for k, v in json.loads(line).items() if k != 'rv'}, sort_keys=True)
+    same = sum(1 for k in o0 if [drop(x[2]) for x in o0[k]] == [drop(x[2]) for x in o1.get(k, [])])
+    fired = sum(1 for k in o1 for x in o1[k] if any((json.loads(x[2]).get('rv') or {}).values()))
+    print(f'control 6 ({group}: the o rows without the option\'s own column rv): {same} of {len(o0)} cells equal; rv holds a value other than zero on {fired} of {sum(len(v) for v in o1.values())} rows')
 # 4 and 5: the what-ifs shut outside their windows; the couple is the couple.
 import os
-for xset in ('x', 'x2'):
+for xset in ('x', 'x2', 'x3'):
     if not os.path.exists(f'{R}/flat/A0/{xset}.jsonl'):
         continue
     plain = rows(f'{R}/flat/A0/d1.jsonl', ('f', 'sn'))
     what = rows(f'{R}/flat/A0/{xset}.jsonl', ('f', 'sn'))
     press = 0.6
     ok = bad = 0
-    worst = 0.0
-    checked = 0
+    inertia = []
     for name, lines in sorted(what.items()):
         _, v, side, hold, stick, mode, whatif = name.split(':')
         base = plain.get(f'd1:{v}:{side}:{hold}:{stick}:{mode}')
@@ -59,7 +60,7 @@ for xset in ('x', 'x2'):
             continue
         opens = None
         for part in whatif.split('+'):
-            if part.startswith('couple') or part.startswith('tw'):
+            if part.startswith('couple') or part.startswith('tw') or part.startswith('rel'):
                 o = press + (float(part.split('@')[1].split('/')[0]) if '@' in part else 0.3)
             elif part.startswith('pace') or part == 'tail10':
                 o = press
@@ -76,15 +77,16 @@ for xset in ('x', 'x2'):
             bad += 1
             print('   differs before its window:', name)
         m = [part for part in whatif.split('+') if part.startswith('couple')]
-        if m:
+        if m and '+' not in whatif:
             M = float(m[0][6:].split('@')[0])
             start = press + (float(m[0].split('@')[1].split('/')[0]) if '@' in m[0] else 0.3)
             sgn = 1 if side == 'L' else -1
             first = next((json.loads(x[2]) for x in lines if x[1] == 'sn' and abs(x[0] - start) < 1e-6), None)
             ref = next((json.loads(x[2]) for x in base if x[1] == 'sn' and abs(x[0] - start) < 1e-6), None)
-            if first and ref:
-                d = (first['Y']['rid'] - ref['Y']['rid']) * sgn
-                worst = max(worst, abs(d - M))
-                checked += 1
+            if first and ref and first.get('om') and ref.get('om'):
+                dw = (first['om'][1] - ref['om'][1]) * sgn
+                if dw > 0:
+                    inertia.append(M / 60 / dw)
     print(f'control 4 ({xset}): {ok} of {ok + bad} what-if cells equal their plain cell until the window opens')
-    print(f'control 5 ({xset}): the ledger\'s unbooked remainder on the couple\'s first step moves by M within {worst:.2f} N m ({checked} cells)')
+    if inertia:
+        print(f'control 5 as amendment A corrects it ({xset}): the couple\'s first step changes the yaw rate by M / 60 over an inertia of {min(inertia):.2f} to {max(inertia):.2f} kg m2 ({len(inertia)} cells)')

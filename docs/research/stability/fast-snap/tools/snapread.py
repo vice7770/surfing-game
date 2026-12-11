@@ -175,7 +175,6 @@ def snaps_of(ride, mode):
         # lean from the water's normal across the board: bank - (roll - rail), all three about the heading, the snap's side +.
         roll = b('roll')
         lw = [bank[i] - (roll[i] - rail[i]) if None not in (bank[i], roll[i], rail[i]) else None for i in range(len(seq))]
-        lead = [ask[i] - bank[i] if None not in (ask[i], bank[i]) else None for i in range(len(seq))]
         pre_lw = sgn * (pre['bank'] - (pre['roll'] - pre['rail'])) if None not in (pre.get('bank'), pre.get('roll'), pre.get('rail')) else None
         shares = [(r.get('S') or {}).get('sh') for r in seq]
         first1 = [i for i, t in enumerate(ts) if t <= 1.0 + 1e-9]
@@ -205,8 +204,6 @@ def snaps_of(ride, mode):
             'rail0': sgn * pre['rail'] if pre.get('rail') is not None else None, 'rail05': val(rail, 0.5), 'rail10': val(rail, 1.0),
             'leanW0': pre_lw, 'leanW025': val(lw, 0.25), 'leanW05': val(lw, 0.5), 'leanW10': val(lw, 1.0),
             'crossW': next((ts[i] for i in range(len(lw)) if lw[i] is not None and lw[i] > 2), None),
-            'askLead0': (sgn * (pre['ask'] - pre['bank'])) if None not in (pre.get('ask'), pre.get('bank')) else None,
-            'askCatch': next((ts[i] for i in range(len(lead)) if lead[i] is not None and lead[i] > 0), None),
             'shMax10': max((shares[i] for i in first1 if shares[i] is not None), default=None),
             'psi05': (lambda r: (r.get('S') or {}).get('pH') if r else None)(at(rows, t0 + 0.5)),
             'psi10': (lambda r: (r.get('S') or {}).get('pH') if r else None)(at(rows, t0 + 1.0)),
@@ -288,7 +285,7 @@ def ledger(item, meta, windows):
 
 WINDOWS = [('0-0.1', 0, 0.1), ('0.1-0.3', 0.1, 0.3), ('0.3-0.6', 0.3, 0.6), ('0.6-1.0', 0.6, 1.0), ('1.0-1.5', 1.0, 1.5)]
 COLS = [('v0', 2), ('psi0', 0), ('sh0', 2), ('hold', 2), ('wrong', 1), ('h025', 1), ('h05', 1), ('h10', 1), ('t45', 2), ('t90', 2), ('mid60', 2), ('peakRate', 0), ('tPeakRate', 2),
-        ('peak', 0), ('back', 0), ('c05', 1), ('slipMax', 1), ('slipMin', 1), ('bank05', 1), ('ask05', 1), ('bank10', 1), ('bankPeak', 0), ('cross', 2), ('twA05', 0), ('twJhold', 1),
+        ('peak', 0), ('back', 0), ('c05', 1), ('slipMax', 1), ('slipMin', 1), ('bank05', 1), ('ask05', 1), ('bank10', 1), ('bankPeak', 0), ('cross', 2), ('tilt0', 1), ('leanW0', 1), ('leanW05', 1), ('leanW10', 1), ('shMax10', 2), ('twA05', 0), ('twJhold', 1),
         ('copMin', 3), ('ldMax', 2), ('ldMin', 2), ('v05', 2), ('v10', 2), ('v20', 2), ('lost90', 2), ('resMin', 2), ('fellAfter', 2), ('cause', 0)]
 
 
