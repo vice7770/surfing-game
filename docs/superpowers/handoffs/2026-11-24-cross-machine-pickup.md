@@ -42,6 +42,19 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 09:06 UTC (surfer track): 3.9q phase 19 reviewed. The balance's flat-water picture of the
+  lean cancels it; phase 20 (the roll aim held off) dispatched.**
+  - **The test** (`claude/held-line` be5e0ab3, docs b5810feb; reads plus a read-only tap):
+    - The body stands on its force line. The path curving down the face explains under half of the shortfall.
+    - The ask is not trimmed.
+    - The balance treats the lean as a flat-water turn: its push to roll the board cancels about three-quarters of
+      its push to lean the body. So the feet give 13-21 of the ~70 N.m a held bank takes.
+  - **Verified:** control 1, and the term split recomputed from the tap rows (ratio -0.65 to -0.83).
+  - **Records:** HtSM v92 5831ead0, with steps 6d and 6e noted (republished); consult 33679397.
+  - **Phase 20** (09:03, same builder, opus, high; probe-only, no src): the roll aim held at the board's own roll
+    (and the yaw-rate aim, in a second set). Does the body then stand off its line, make the bank and hold the line?
+  - **For Vicente:** the build (if phase 20 confirms, P2's reference belongs on the face), the ankle cap, `?flowW` and
+    the other direct pushes. 3.9h waits for the line.
 - **Status, 2026-12-11, 08:25 UTC (surfer track): 3.9q phase 18 reviewed. A lean asked through the stick neither
   carries the bank nor makes it; phase 19 (what stops the body short) dispatched.**
   - **The test** (`claude/held-line` 57836b4f, docs 1a0d4909; tests only): a lean of 10 or 15 deg into the face, asked
