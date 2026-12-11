@@ -42,6 +42,22 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 05:34 UTC (surfer track): 3.9q phase 15 reviewed. A gentle push holds no line; phase 16 and
+  the advisor's read are running.**
+  - **The test** (`claude/held-line` e77b6e72; tests only): a constant push the feet could supply, with the heading
+    held.
+  - **Pressing the uphill rail** (10/20/40 N.m): all 15 riders fall within 2 s. The water's added-mass entry rolls
+    the railed board further in, by 100-170 N.m.
+  - **Lifting the nose** (20 N.m): the board holds the face by braking to the crest's speed, and every rider falls by
+    8 s.
+  - **Verified:** the falls, the control and the nose ride.
+  - **Records:** HtSM v87 e29ae114 (republished); consult log on the-record.
+  - **Running** (05:32):
+    - Phase 16 (builder, opus, high): splits the roll-in term by source and side, on the face and on flat water.
+    - The water-physics advisor (opus, high): is a real board pressed onto its rail rolled in or righted? Doc on
+      `claude/rail-roll-read`.
+    - If the term is unphysical, it touches every turn.
+  - **Waiting on Vicente:** what to build for the line, P2 and the ankle cap. 3.9h waits for the line.
 - **Status, 2026-12-11, 05:01 UTC (surfer track): 3.9q phase 14 reviewed. A held tilt keeps the board on the face but
   drops the rider; phase 15 (a soft push) dispatched.**
   - **The test** (`claude/held-line` 6bef4d73; tests only): a test hand held each board tilted toward the top of the face
