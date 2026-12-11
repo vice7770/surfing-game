@@ -118,7 +118,7 @@ def replay(r, change, shift_default, medians, fixed=None):
         else:
             return 'neither', i * DT, v
         if i < n:
-            a = S[i]['dv']
+            a = S[min(j, n - 1)]['dv'] if 'dvmoved' in change else S[i]['dv']
             rail = S[min(j, n - 1)]['rail']
         elif 'nofall' in change and fell and medians['dv'][i] is not None:
             a = medians['dv'][i]
@@ -231,6 +231,16 @@ def main():
         b8 = sum(1 for x in res2 if x[0] == 'arrived' and x[2] >= 8)
         v50 = med([x[2] for x in arr])
         print(f'| {sh:.1f} | {len(arr)} | {a8} | {100 * a8 / len(mine):.0f} % | {"—" if v50 is None else f"{v50:.2f}"} | {b8} | {100 * b8 / len(mine):.0f} % |')
+    print('\n**A check on the delay case** (added after the rows were read; not part of the rule): as registered, the heading moves earlier and the change of speed stays the ride\'s own at each tU. With the change of speed moved earlier too (the carve\'s own loss comes with the carve):\n')
+    print('| change | arrived | arrived at 8 m/s or more | share | v at the arrival p50 | time to arrive p50 s | stalled | neither |')
+    print('|---|---|---|---|---|---|---|---|')
+    for ch in ({'delay', 'dvmoved'}, {'delay', 'dvmoved', 'nofall'}):
+        res = [replay(r, ch, shift_default, medians) for r in mine]
+        arr = [x for x in res if x[0] == 'arrived']
+        a8 = sum(1 for x in arr if x[2] >= 8)
+        v50, t50 = med([x[2] for x in arr]), med([x[1] for x in arr])
+        name = 'delay, the speed\'s change moved with it' + (' + nofall' if 'nofall' in ch else '')
+        print(f'| {name} | {len(arr)} | {a8} | {100 * a8 / len(mine):.0f} % | {"—" if v50 is None else f"{v50:.2f}"} | {"—" if t50 is None else f"{t50:.2f}"} | {sum(1 for x in res if x[0] == "stalled")} | {sum(1 for x in res if x[0] == "neither")} |')
     print(f'\n`carve` turns the board at v / 4.0 m whatever the speed (at 10.7 m/s that is 153 deg/s and a pull of 2.9 g). `pull` is the same turn at the real surfers\' 1.41 g (amendment C.2): {pull8} of {len(mine)} arrive at 8 m/s or more.')
 
 

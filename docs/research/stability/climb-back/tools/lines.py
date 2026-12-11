@@ -4,6 +4,7 @@ arm against a base on the same seeds, waves and scripts; and the climb drive aga
 
 usage: python3 -I lines.py <runs dir> arms <base> <arm> [SEEDS=1,2,3,4,5]     P2 against A0, bench by bench
        python3 -I lines.py <runs dir> drive <arm> [SEEDS]                     the climb drive against the S-line, paired
+       python3 -I lines.py <runs dir> start <arm> <base script> <new script> [SEEDS]   amendment D: one drive against another
   files <runs dir>/<arm>/big_s<seed>.jsonl (climb-probe.ts).
 
 A ride is (seed, wave, script). The benches: 1a = `hisway`, `hisway:sline`, `hisway:sline1`; the climb drives =
@@ -165,6 +166,31 @@ def main():
             if 'sline' in script:
                 pairs.append(((seed, wave, script), (seed, wave, script.replace('sline', 'climb'))))
         compare(R, R, pairs, 'the S-line', 'the climb drive', f'{arm_name}', True)
+    elif what == 'start':
+        # amendment D: one drive against another inside an arm, the same seed and wave (e.g. hisway:climb0 against hisway:climb)
+        arm_name, base_script, new_script = sys.argv[3], sys.argv[4], sys.argv[5]
+        seeds = [int(x) for x in (sys.argv[6] if len(sys.argv) > 6 else '1,2,3,4,5').split(',')]
+        R = read_arm(root, arm_name, seeds)
+        print(f'## `{new_script}` against `{base_script}`, the same arm ({arm_name}), seed and wave (seeds {seeds})\n')
+        waves = sorted({(seed, wave) for (seed, wave, script) in R if script in (base_script, new_script)})
+        pairs = [((seed, wave, base_script), (seed, wave, new_script)) for seed, wave in waves]
+        compare(R, R, pairs, f'`{base_script}`', f'`{new_script}`', f'{arm_name}', 'climb' in new_script)
+        both = [(R[a]['turn'], R[b]['turn']) for a, b in pairs if a in R and b in R and R[a]['turn'] and R[b]['turn']]
+        rows = []
+        def tS(t, key):
+            return t['tS0'] + t[key] if t.get(key) is not None else None
+        d = [tS(n, 'tk') - tS(o, 'tk') for o, n in both if o.get('tk') is not None and n.get('tk') is not None]
+        rows.append(['tS at tk, paired median s', f'{f(med(d))} (n {len(d)}; reach tk {sum(1 for o, _ in both if o.get("tk") is not None)} → {sum(1 for _, n in both if n.get("tk") is not None)})'])
+        d = [n['far']['aoc'] - o['far']['aoc'] for o, n in both if o.get('far') and n.get('far') and o.get('tk') is not None and n.get('tk') is not None]
+        rows.append(['the farthest point, paired median m (both reach tk)', f'{f(med(d))} (n {len(d)})'])
+        for name, idx in (('back within 6 m of the crest', 0), ('… at 6 m/s or more', 6), ('… at 8 m/s or more', 8)):
+            cnt = [sum(1 for t in ts if t.get('band') and t['band']['vW'] >= idx) for ts in ([o for o, _ in both], [n for _, n in both])]
+            rows.append([name, f'{cnt[0]} → {cnt[1]} of {len(both)}'])
+        rows.append(['vW back at the band p50', f"{f(med([o['band']['vW'] for o, _ in both if o.get('band')]))} → {f(med([n['band']['vW'] for _, n in both if n.get('band')]))}"])
+        pre = ('fell before tk', 'fell between tk and the band')
+        rows.append(['falls before the band', f"{sum(1 for o, _ in both if o['end'] in pre)} → {sum(1 for _, n in both if n['end'] in pre)}"])
+        rows.append(['stood 8 s', f"{sum(1 for o, _ in both if o['end'] == 'stood 8 s')} → {sum(1 for _, n in both if n['end'] == 'stood 8 s')}"])
+        print(CR.table(['amendment D\'s measures (first climbs on both)', f'`{base_script}` → `{new_script}`'], rows))
     else:
         raise SystemExit(__doc__)
 

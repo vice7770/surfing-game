@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""3.9h: the picture for Vicente. Two panels over the seconds after the turn up the face begins (the label):
+"""3.9h: the picture for Vicente. Two panels over the seconds after the up turn's label (the first step under 0.2 of the face):
 the metres the board is ahead of the wave's crest (with the 2-6 m band where the wave drives the board), and the board's
 speed through the water. One thin line a ride (the climb drives' first climbs, arm A0), a cross where the rider falls,
 and the median of the rides still standing as the thick line. Writes an SVG (convert with
@@ -27,7 +27,7 @@ X = lambda t: L + (W - L - R) * t / TMAX
 s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Helvetica, Arial, sans-serif">',
      f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
      f'<text x="{L}" y="50" font-size="30" font-weight="bold" fill="#111">{title}</text>',
-     f'<text x="{L}" y="86" font-size="21" fill="#444">{len(mine)} rides from his catch, the stick held up the face. One thin line a ride; × = the rider falls; thick = the middle ride still standing.</text>']
+     f'<text x="{L}" y="86" font-size="21" fill="#444">{len(mine)} rides from his catch, the stick held toward the face from 0.5 or 1 s after standing. Thin line = one ride; × = he falls; thick = the middle ride.</text>']
 for P in panels:
     Y = lambda y, P=P: P['top'] + (P['bot'] - P['top']) * (1 - (min(P['hi'], max(P['lo'], y)) - P['lo']) / (P['hi'] - P['lo']))
     s.append(f'<text x="{L}" y="{P["top"] - 16}" font-size="23" font-weight="bold" fill="#111">{P["title"]}</text>')
@@ -62,7 +62,7 @@ for P in panels:
     if medline:
         d = ' '.join(f'{X(t):.1f},{Y(v):.1f}' for t, v in medline)
         s.append(f'<polyline points="{d}" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round"/>')
-s.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 36}" font-size="24" text-anchor="middle" fill="#111">seconds after the turn up the face begins</text>')
+s.append(f'<text x="{(L + W - R) / 2:.0f}" y="{H - 36}" font-size="24" text-anchor="middle" fill="#111">seconds after the board reaches the lower face (a fifth of its height)</text>')
 s.append('</svg>')
 open(out, 'w').write('\n'.join(s))
 print(f'{out}: {len(mine)} rides')

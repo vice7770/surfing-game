@@ -1,0 +1,11 @@
+{"title": "The wave gives 1.2 s; the turn takes 2.2 s",
+ "sub": "Big waves at the Canyon, his way of riding, 42 first turns (medians).",
+ "max": 2.4, "note": "Real surfers: Forsyth et al. 2024, about 100 degrees in 0.96 s at 7.3 m/s. The game's board is at 10.7 m/s here.",
+ "bars": [
+  {"label": "After standing, the board is on the part\nof the wave that drives it for", "value": 1.25, "text": "1.25 s", "color": "#1b6e43"},
+  {"label": "Today's turn, from the stick\nuntil the board keeps pace with the wave", "value": 2.2, "text": "2.2 s", "color": "#c0392b"},
+  {"label": "  of it: the lean asked comes in", "value": 0.30, "text": "0.30 s", "color": "#d98880"},
+  {"label": "  of it: his body follows the lean", "value": 0.57, "text": "0.57 s", "color": "#d98880"},
+  {"label": "  of it: the board comes round", "value": 1.28, "text": "1.28 s", "color": "#d98880"},
+  {"label": "A real surfer's bottom turn", "value": 0.96, "text": "0.96 s", "color": "#888888"}
+ ]}

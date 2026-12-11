@@ -54,7 +54,7 @@ G = 9.81
 PARTS = ('Fp', 'Fb', 'Ffr', 'Ffin', 'Frl', 'Fam', 'Frad', 'Ffro', 'Fsuc', 'Fbed')
 TERMS = ('grav',) + PARTS + ('body',)
 AT = (0.0, 0.5, 1.0, 1.2, 2.0, 3.0)
-SCRIPTS = ('hisway:sline', 'hisway:sline1', 'hisway:climb', 'hisway:climb1')
+SCRIPTS = ('hisway:sline', 'hisway:sline1', 'hisway:climb', 'hisway:climb1', 'hisway:sline0', 'hisway:climb0')
 YAW = ('yRails', 'yFins', 'yPress', 'yRider', 'yAm', 'yFr', 'yTot')
 
 

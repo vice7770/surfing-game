@@ -21,7 +21,7 @@ import json
 import sys
 
 OLD_SCRIPTS = ('hisway', 'hisway:sline', 'hisway:sline1')
-PAIR = {'hisway:climb': 'hisway:sline', 'hisway:climb1': 'hisway:sline1'}
+PAIR = {'hisway:climb': 'hisway:sline', 'hisway:climb1': 'hisway:sline1', 'hisway:climb0': 'hisway:sline0'}
 
 
 def rows(path, scripts=None, drop=()):
@@ -55,10 +55,10 @@ def first_diff(a, b):
     return None, None
 
 
-def c1(new, old):
-    b = rows(old, OLD_SCRIPTS)
+def c1(new, old, scripts=OLD_SCRIPTS):
+    b = rows(old, scripts)
     kinds = {d.get('kind') for d in b}
-    a_all = rows(new, OLD_SCRIPTS)
+    a_all = rows(new, scripts)
     left = {}
     for d in a_all:
         if d.get('kind') not in kinds:
@@ -217,7 +217,8 @@ def c4(run, ref):
 
 what = sys.argv[1] if len(sys.argv) > 1 else ''
 if what == 'c1':
-    sys.exit(0 if c1(sys.argv[2], sys.argv[3]) else 1)
+    # an optional fourth argument names the scripts compared (amendment D.3: 'hisway:sline,hisway:climb')
+    sys.exit(0 if c1(sys.argv[2], sys.argv[3], tuple(sys.argv[4].split(',')) if len(sys.argv) > 4 else OLD_SCRIPTS) else 1)
 elif what == 'c2':
     sys.exit(0 if c2(sys.argv[2]) else 1)
 elif what == 'c3':

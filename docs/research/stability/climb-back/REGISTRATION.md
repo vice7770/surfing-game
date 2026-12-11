@@ -470,3 +470,47 @@ One reader column was corrected after that read (de54de58: the banked turn's ref
   real pull" does not reach a quarter, both are reported, and the answer is worded as "a carve tighter than a real
   surfer's at this speed".
 
+### Amendment D (2026-12-11, about 20:22 UTC; after phase 1's rows from his catch were read, before any row of the drives it adds)
+
+**D.1 Where phase 1 stands** (his catch, seeds 1–5; the held start's runs are still going and unread but for seed 1 on
+today's water). Controls 1–3 pass. On A0's 42 first climbs:
+- no board comes back within 6 m of the crest at 6 m/s or more; 15 come back, at a median 5.0 m/s;
+- the board leaves the crest's 6 m 1.25 s after standing; its course keeps pace with the wave 2.20 s after the stick's
+  full lock (p50, 23 rides);
+- §5's rule, as registered, names "the rider's delay removed" (12 of 42 arrive at 8 m/s or more; no other single
+  change brings more than 1). A check added after the read moves the speed's change with the heading: then 2 of 42.
+
+**D.2 Why two drives are added.** The two registered starts already differ by when the stick begins: `hisway:climb`
+from tS 0.5 and `hisway:climb1` from tS 1.0. Half a second sooner, the boards that come back are at 5.2 against 3.9 m/s
+(7 and 8 rides). When the stick begins is the player's own lever, and the earliest start is not yet measured. So:
+- `hisway:sline0` and `hisway:climb0`: `hisway:sline` and `hisway:climb` with the S-line's controller from tS 0, the
+  first standing step. Nothing else changes. Probe-only: the parser gains two names.
+- They ride with `hisway:sline` and `hisway:climb` in one process a seed (seeds 1–5, A0 and P2), from a new bundle
+  (`bin/climb-probe-d.mjs`).
+
+**D.3 Controls.** In the new files, every row of `hisway:sline` and `hisway:climb` equals phase 1's file on the same
+seed and arm (the wall-clock fields aside; `controls.py c1` with those two scripts). §9.2 holds for `hisway:climb0`
+against `hisway:sline0`. T1–T3 as §9.3.
+
+**D.4 What is read:** `hisway:climb0` against `hisway:climb`, paired by seed, wave and arm: tS at t_k; the farthest
+point; boards back within 6 m of the crest, and of those at 6 and at 8 m/s or more; falls before the band; §7's S1,
+S2, G1, C1 and V1 with `hisway:climb` as the base. It is a dose of the stick's timing, not an arm: no line can make it
+a candidate, because it changes no code.
+
+**D.5 Predictions** (A0, `hisway:climb0` against `hisway:climb`, about 21 pairs):
+
+| # | Prediction | Probability |
+|---|---|---|
+| D1 | t_k comes 0.2–0.45 s sooner in tS (paired median, both reach it) | 0.6 |
+| D2 | The farthest point is 0.5–1.5 m nearer the crest (paired median) | 0.55 |
+| D3 | Boards back within 6 m arrive at 5.8–7.2 m/s (p50; `hisway:climb`'s is 5.2) | 0.5 |
+| D4 | At least 3 come back within 6 m at 6 m/s or more (`hisway:climb`: 0) | 0.5 |
+| D4a | … at least 1 at 8 m/s or more | 0.15 |
+| D5 | Falls before the band are no more than `hisway:climb`'s | 0.6 |
+| D6 | No `hisway:climb0` ride stands 8 s | 0.75 |
+| D7 | C1 (by the band) and V1 (vW at tS 5) keep a paired median of 0.00 | 0.7 |
+
+**D.6 A1 is not proposed.** §3 named `&reverseDip=sink-pace-compress` as a candidate if 10 A0 climbs reached the turn
+down standing; 21 did. But the boards reach the turn down at a median 6.7 m/s, 9.4 m ahead of the crest, and none is
+back on the band at 6 m/s. A quicker turn back down has nothing to keep, so it is not run.
+

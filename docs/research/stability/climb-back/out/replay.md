@@ -49,6 +49,13 @@ The single change that most raises the arrivals at 8 m/s or more, of the registe
 | 1.0 | 20 | 17 | 40 % | 9.53 | 33 | 79 % |
 | 1.2 | 21 | 20 | 48 % | 10.00 | 32 | 76 % |
 
+**A check on the delay case** (added after the rows were read; not part of the rule): as registered, the heading moves earlier and the change of speed stays the ride's own at each tU. With the change of speed moved earlier too (the carve's own loss comes with the carve):
+
+| change | arrived | arrived at 8 m/s or more | share | v at the arrival p50 | time to arrive p50 s | stalled | neither |
+|---|---|---|---|---|---|---|---|
+| delay, the speed's change moved with it | 12 | 2 | 5 % | 6.80 | 1.05 | 8 | 22 |
+| delay, the speed's change moved with it + nofall | 26 | 8 | 19 % | 7.11 | 1.35 | 16 | 0 |
+
 `carve` turns the board at v / 4.0 m whatever the speed (at 10.7 m/s that is 153 deg/s and a pull of 2.9 g). `pull` is the same turn at the real surfers' 1.41 g (amendment C.2): 0 of 42 arrive at 8 m/s or more.
 
 ## The replay [I]: P2, the climb drives' first climbs (42 with a valid wave frame at the label)
@@ -101,5 +108,12 @@ The single change that most raises the arrivals at 8 m/s or more, of the registe
 | 0.8 | 19 | 14 | 33 % | 8.86 | 22 | 52 % |
 | 1.0 | 20 | 19 | 45 % | 8.98 | 26 | 62 % |
 | 1.2 | 23 | 19 | 45 % | 9.40 | 26 | 62 % |
+
+**A check on the delay case** (added after the rows were read; not part of the rule): as registered, the heading moves earlier and the change of speed stays the ride's own at each tU. With the change of speed moved earlier too (the carve's own loss comes with the carve):
+
+| change | arrived | arrived at 8 m/s or more | share | v at the arrival p50 | time to arrive p50 s | stalled | neither |
+|---|---|---|---|---|---|---|---|
+| delay, the speed's change moved with it | 9 | 3 | 7 % | 7.47 | 1.20 | 19 | 14 |
+| delay, the speed's change moved with it + nofall | 13 | 4 | 10 % | 7.19 | 1.20 | 28 | 1 |
 
 `carve` turns the board at v / 4.0 m whatever the speed (at 10.7 m/s that is 153 deg/s and a pull of 2.9 g). `pull` is the same turn at the real surfers' 1.41 g (amendment C.2): 1 of 42 arrive at 8 m/s or more.

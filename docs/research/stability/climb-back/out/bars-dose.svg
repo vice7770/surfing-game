@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="684" viewBox="0 0 1400 684" font-family="Helvetica, Arial, sans-serif">
+<rect width="1400" height="684" fill="#ffffff"/>
+<text x="60" y="54" font-size="30" font-weight="bold" fill="#111">How much sooner the turn must come</text>
+<text x="60" y="92" font-size="21" fill="#444">Replayed: the same 42 first turns, with the board's turn arriving sooner by the time on the left.</text>
+<line x1="520" y1="136" x2="520" y2="584" stroke="#888" stroke-width="2"/>
+<text x="504" y="174" font-size="22" text-anchor="end" fill="#111">0.2 s sooner</text>
+<rect x="520" y="150" width="2.0" height="44" fill="#2e7d5b"/>
+<text x="534.0" y="180" font-size="23" font-weight="bold" fill="#111">0 of 42 (no fall: 3)</text>
+<text x="504" y="248" font-size="22" text-anchor="end" fill="#111">0.4 s sooner</text>
+<rect x="520" y="224" width="31.4" height="44" fill="#2e7d5b"/>
+<text x="563.4" y="254" font-size="23" font-weight="bold" fill="#111">2 of 42 (no fall: 11)</text>
+<text x="504" y="322" font-size="22" text-anchor="end" fill="#111">0.6 s sooner</text>
+<rect x="520" y="298" width="172.9" height="44" fill="#2e7d5b"/>
+<text x="704.9" y="328" font-size="23" font-weight="bold" fill="#111">11 of 42 (no fall: 25)</text>
+<text x="504" y="396" font-size="22" text-anchor="end" fill="#111">0.8 s sooner</text>
+<rect x="520" y="372" width="235.7" height="44" fill="#2e7d5b"/>
+<text x="767.7" y="402" font-size="23" font-weight="bold" fill="#111">15 of 42 (no fall: 31)</text>
+<text x="504" y="470" font-size="22" text-anchor="end" fill="#111">1.0 s sooner</text>
+<rect x="520" y="446" width="267.1" height="44" fill="#2e7d5b"/>
+<text x="799.1" y="476" font-size="23" font-weight="bold" fill="#111">17 of 42 (no fall: 33)</text>
+<text x="504" y="544" font-size="22" text-anchor="end" fill="#111">1.2 s sooner</text>
+<rect x="520" y="520" width="314.3" height="44" fill="#2e7d5b"/>
+<text x="846.3" y="550" font-size="23" font-weight="bold" fill="#111">20 of 42 (no fall: 32)</text>
+<text x="60" y="650" font-size="19" fill="#555">Boards back within 6 m of the crest at 8 m/s or more. Lighter bar: the same with no fall in the turn.</text>
+</svg>

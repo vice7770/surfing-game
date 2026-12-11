@@ -534,6 +534,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
   // 3.9q: the S-line from a real catch (the controller from tS 0.5 s, or 1.0 s).
   // 3.9h: the climb drive (the S-line until its up turn ends; then `climbStick`).
+  // 3.9h amendment D: `hisway:sline0` and `hisway:climb0`, the same drives with the S-line's controller from tS 0 (the first standing step).
+  if (name === 'hisway:sline0') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: 0.0 };
+  if (name === 'hisway:climb0') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: 0.0, climb: true };
   if (name === 'hisway:climb' || name === 'hisway:climb1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5, climb: true };
   if (name === 'hisway:sline' || name === 'hisway:sline1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5 };
   // 3.9q phase 8 (b): his way, put on the keep-pace line at the stand and held there.

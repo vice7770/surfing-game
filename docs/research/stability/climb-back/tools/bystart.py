@@ -39,7 +39,7 @@ def main():
     print('| ' + ' | '.join(head) + ' |')
     print('|' + '|'.join(' --- ' for _ in head) + '|')
     for arm in arms:
-        for script in ('hisway:sline', 'hisway:sline1', 'hisway:climb', 'hisway:climb1'):
+        for script in ('hisway:sline0', 'hisway:sline', 'hisway:sline1', 'hisway:climb0', 'hisway:climb', 'hisway:climb1'):
             mine = [r for r in recs if r['arm'] == arm and r['script'] == script and r['ord'] == 1]
             if not mine:
                 continue
