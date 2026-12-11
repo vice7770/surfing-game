@@ -145,6 +145,33 @@ describe('BeachWalker input integration', () => {
     expect(walker.update(1 / 60, new Vector3(), terrain)).toEqual([]);
   });
 
+  it('plays both halves of the captured carry stride at walking cadence', async () => {
+    const bones = loadAvatar();
+    const walker = new BeachWalker();
+    await walker.setSurfer(DEFAULT_SURFER);
+    walker.reset(new Vector3());
+    const terrain = { heightAt: () => 0, canWalk: () => true };
+    const direction = new Vector3(0, 0, -1);
+    const chest = bones.get(BONES.spine[1])!;
+    const hand = bones.get(BONES.hand.left)!;
+    const restChest = chest.quaternion.clone();
+    const handPosition = new Vector3();
+    const contacts: string[] = [];
+    let chestTravel = 0;
+    let handMin = Infinity;
+    let handMax = -Infinity;
+    for (let frame = 0; frame < 60; frame += 1) {
+      contacts.push(...walker.update(1 / 60, direction, terrain).map(({ side }) => side));
+      chestTravel = Math.max(chestTravel, chest.quaternion.angleTo(restChest));
+      walker.group.worldToLocal(hand.getWorldPosition(handPosition));
+      handMin = Math.min(handMin, handPosition.z);
+      handMax = Math.max(handMax, handPosition.z);
+    }
+    expect(contacts).toEqual(['left', 'right']);
+    expect(chestTravel).toBeGreaterThan(0.02);
+    expect(handMax - handMin).toBeGreaterThan(0.04);
+  });
+
   it.each(SURFER_BODIES.map(({ id }) => id))('keeps %s’s planted soles and board contact through reversals and stops', async (id) => {
     const bones = loadAvatar(id);
     const walker = new BeachWalker();
