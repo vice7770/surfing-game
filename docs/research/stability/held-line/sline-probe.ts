@@ -1,3 +1,9 @@
+// 3.9q phase 21 (REGISTRATION.md amendment AD): `OFFAIM=<deg>` (with `AIMHOLD=roll`) aims the ankle at the body's
+//   offset from its own force line: from tS 0.5 s, a slow, rate-limited, capped integral of (target - the offset, plane A)
+//   is added to the ankle's command after the roll term's removal, by the same rewrite. The offset is the leg line's
+//   tilt (the centre of mass less the feet) less the tilt of the rider's mean contact force over the last 0.2 s, in
+//   the plane across the heading, + toward the face. An `oa` row per standing held step carries the integral's state.
+//   Unset, nothing is read or written.
 // 3.9q phase 20 (REGISTRATION.md amendment AC): `AIMHOLD=roll` holds the balance's aim for the board's roll (states 0
 //   and 1, the roll and its rate) at its own estimate on every tick. After the original tick, the probe's tick wrapper
 //   (3.8h's) takes those states' term, -K0j (xh_j - ref_j), out of the ankle's command and writes the result into the
@@ -1042,7 +1048,31 @@ const AHEAD_TICKS = [6, 9, 12, 15];
 const AIMHOLD = process.env.AIMHOLD ?? '';
 const AIM_STATES = AIMHOLD === 'roll' ? [0, 1] : AIMHOLD === 'roll+yaw' ? [0, 1, 4] : [];
 if (AIMHOLD !== '' && (AIM_STATES.length === 0 || !PROBE)) throw new Error(`AIMHOLD=${AIMHOLD}: roll or roll+yaw, with PROBE on`);
-interface AimRead { tk: number; raw0: number; sent0: number; term: number; raw1: number; sent1: number; fc: number; fp: number }
+/**
+ * 3.9q phase 21 (amendment AD): the offset aim. Degrees throughout, + toward the face; the integral I is a share of the
+ * ankle's rest, added to the command (the model's sign: -side x I). Its gain, rate, cap, start and the ankle's guards
+ * are AD.1's, registered before any run.
+ */
+const OFFAIM = process.env.OFFAIM !== undefined ? Number(process.env.OFFAIM) : Number.NaN;
+const OFF_ON = Number.isFinite(OFFAIM);
+if (process.env.OFFAIM !== undefined && (!OFF_ON || AIMHOLD !== 'roll')) throw new Error(`OFFAIM=${process.env.OFFAIM}: a number of degrees, with AIMHOLD=roll`);
+/** 1/s: the integral's rate per degree of error. */
+const OFF_KI = 1.0;
+/** deg/s: the most the integral moves in a second, either way. */
+const OFF_RATE = 4;
+/** deg: the most the integral holds, either way. */
+const OFF_CAP = 10;
+/** s after the stand: the integral moves from here (0 before). */
+const OFF_FROM = 0.5;
+/** N m: no growth toward a side while the ankle's torque toward that side is at or past this. */
+const OFF_FREEZE = 86;
+/** N m: the sole; past it toward the integral's side, the integral bleeds back at OFF_RATE. */
+const OFF_SOLE = 96;
+/** steps: the force line's mean (0.2 s at 60 Hz). */
+const OFF_MEAN = 12;
+interface OffState { side: number; wave: number; standAt: number; cf: number[][]; I: number; sat: number }
+const offByPredictor = new WeakMap<object, OffState>();
+interface AimRead { tk: number; raw0: number; sent0: number; term: number; raw1: number; sent1: number; fc: number; fp: number; off?: number }
 const aimReads = new WeakMap<object, AimRead>();
 interface TickRead { speed: number; depth: number; bank: number; twist: number; limA: number; limT: number; rail: number; raw: number[]; sent: number[]; p: number[]; ok: boolean; x: number[][] }
 const tickReads = new WeakMap<object, TickRead>();
@@ -1065,12 +1095,20 @@ if (PROBE) {
       for (const j of AIM_STATES) term -= kept.k[0][j] * (xh[j] - rx[j]);
       const raw0 = this.raw[0] as number;
       const sent0 = this.sent[0] as number;
-      const raw1 = raw0 - term;
+      let raw1 = raw0 - term;
+      // 3.9q phase 21 (amendment AD): the offset aim's integral, as its step-end update left it (model's sign).
+      let off = 0;
+      const ost = OFF_ON ? offByPredictor.get(this) : undefined;
+      if (ost) {
+        off = (-ost.side * ost.I) / DEG;
+        raw1 += off;
+        ost.sat = (raw1 > kept.most ? 1 : raw1 < kept.least ? -1 : 0) * -ost.side;
+      }
       const sent1 = Math.max(kept.least, Math.min(kept.most, raw1));
       this.raw[0] = raw1;
       this.sent[0] = sent1;
       this.commands[this.commands.length - 1][0] = sent1;
-      aimReads.set(this, { tk: this.ticks, raw0, sent0, term, raw1, sent1, fc: this.commands[this.commands.length - 1][0], fp });
+      aimReads.set(this, { tk: this.ticks, raw0, sent0, term, raw1, sent1, fc: this.commands[this.commands.length - 1][0], fp, ...(OFF_ON ? { off } : {}) });
     }
     const [, speed, depth, bank, twist, limits, rail] = args as [unknown, number, number, number, number, { ankle: number; twist: number }, number | undefined];
     const x: number[][] = AHEAD_TICKS.map(() => []);
@@ -1923,6 +1961,26 @@ function organicMode(): void {
     }
     return side * (deg / 50) * Math.min(1, since / V_RAMP);
   };
+  /**
+   * 3.9q phase 21 (amendment AD): the side of the face for the offset aim, by leanStick's own rule (the board's left on
+   * the face's s at the board), read when the aim's state is made (the ride's first standing step); the lean arms' own
+   * side when the stick has read it already.
+   */
+  const ofLeft = new Vector3();
+  const offSide = (session: RideSession): number => {
+    const known = leanSides.get(session);
+    if (known !== undefined) return known;
+    const board = session.board as Any;
+    const p = board.position as Vector3;
+    const under = water.sampleAt(p.x, p.y, p.z, lnSample);
+    const sx = under.outsideDomain ? 0 : under.slopeX, sz = under.outsideDomain ? 0 : under.slopeZ;
+    const nm = Math.hypot(sx, 1, sz);
+    const n = [-sx / nm, 1 / nm, -sz / nm];
+    const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+    const left = ofLeft.set(1, 0, 0).applyQuaternion(board.orientation);
+    return left.x * s0[0] + left.y * s0[1] + left.z * s0[2] >= 0 ? 1 : -1;
+  };
+  const ofFwd = new Vector3();
   const bkSample = createWaterSample();
   const bankHold = (session: RideSession, tS: number, deg: number, body?: number): Record<string, unknown> => {
     const board = session.board as Any;
@@ -2397,6 +2455,45 @@ function organicMode(): void {
           ...(rider.script.leanDeg !== undefined ? { ss: leanSides.get(session) ?? null } : {}),
         });
       }
+      // 3.9q phase 21 (amendment AD): the offset aim's integral, updated at the step's end for the next tick, and its row.
+      if (OFF_ON) {
+        const rd = session.rider as Any, bd = session.board as Any, pr = rd.predictor;
+        if (pr) {
+          const tS = t - rider.standAt;
+          let st = offByPredictor.get(pr);
+          if (!st || st.wave !== trial.index || st.standAt !== rider.standAt) {
+            st = { side: offSide(session), wave: trial.index, standAt: rider.standAt, cf: [], I: 0, sat: 0 };
+            offByPredictor.set(pr, st);
+          }
+          const f = rd.contact.force as Vector3;
+          st.cf.push([f.x, f.y, f.z]);
+          if (st.cf.length > OFF_MEAN) st.cf.shift();
+          const mc = [0, 1, 2].map((i) => st!.cf.reduce((a, v) => a + v[i], 0) / st!.cf.length);
+          const fw = ofFwd.set(0, 0, 1).applyQuaternion(bd.orientation);
+          const hn = Math.hypot(fw.x, fw.z);
+          const eA = [(st.side * fw.z) / hn, 0, (-st.side * fw.x) / hn];
+          const rpos = rd.position as Vector3, base = rd.baseWorld as Vector3;
+          const db = [rpos.x - base.x, rpos.y - base.y, rpos.z - base.z];
+          const tiltA = (v: number[]): number => Math.atan2(v[0] * eA[0] + v[2] * eA[2], v[1]) * DEG;
+          const offset = tiltA(db) - tiltA(mc);
+          const aTf = st.side * (rd.ankleTorque as number);
+          const err = OFFAIM - offset;
+          let dI = 0;
+          let mode = 0;
+          if (tS >= OFF_FROM - 1e-9) {
+            dI = Math.max(-OFF_RATE * STEP, Math.min(OFF_RATE * STEP, OFF_KI * err * STEP));
+            if ((dI > 0 && (aTf >= OFF_FREEZE || st.sat > 0)) || (dI < 0 && (aTf <= -OFF_FREEZE || st.sat < 0))) { dI = 0; mode = 1; }
+            if (st.I > 0 && aTf > OFF_SOLE) { dI = -Math.min(st.I, OFF_RATE * STEP); mode = 2; }
+            else if (st.I < 0 && aTf < -OFF_SOLE) { dI = Math.min(-st.I, OFF_RATE * STEP); mode = 2; }
+            st.I = Math.max(-OFF_CAP, Math.min(OFF_CAP, st.I + dI));
+          }
+          emit({
+            kind: 'oa', script: rider.script.name, wave: trial.index, tS: r(tS), side: st.side, n: st.cf.length,
+            line: r(tiltA(mc), 4), leg: r(tiltA(db), 4), off: r(offset, 4), err: r(err, 4), dI: r(dI, 6), I: r(st.I, 6), mode,
+            aTf: r(aTf, 3), sat: st.sat, tk: pr.ticks,
+          });
+        }
+      }
       // 3.9q phase 19 (amendment AB): the ankle command's terms (read only).
       if (LQTAP) {
         const pr = (session.rider as Any).predictor;
@@ -2415,7 +2512,7 @@ function organicMode(): void {
             ...(AIM_STATES.length > 0 ? (() => {
               const a = aimReads.get(pr);
               return a ? { am: { tk: a.tk, raw0: r(a.raw0, 9), sent0: r(a.sent0, 9), term: r(a.term, 9), raw1: r(a.raw1, 9), sent1: r(a.sent1, 9),
-                fc: r(a.fc, 9), fp: r(a.fp, 9), ar: r((session.rider as Any).heldAnkleRaw, 9) } } : { am: null };
+                fc: r(a.fc, 9), fp: r(a.fp, 9), ar: r((session.rider as Any).heldAnkleRaw, 9), ...(OFF_ON ? { off: r(a.off, 9) } : {}) } } : { am: null };
             })() : {}),
           });
         }

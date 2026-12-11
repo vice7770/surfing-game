@@ -3252,3 +3252,165 @@ lowest reserve cannot carry this test, because the references' p50 is already 0.
 8. On `R` `slip0`, the body off its line moves at least 2° toward the face against `p19` (0.5).
 9. On `lean10`, `RY` and `R` differ by at most 1° in the body off its line (0.65).
 10. **The verdict:** confirmed (0.45), partly (0.3), not confirmed (0.25).
+
+## Amendment AD (10:02 UTC, phase 21, before any run): the ankle aimed at the body's offset from its own force line
+
+**The coordinator's brief** (09:55). Hold the roll aim as in `p20/R`. Then aim the ankle at the body's offset from its
+own force line, not at a lean from the vertical. Two questions:
+- Can the body hold about 10° off its line, about 70 N·m, and stay up?
+- Does the board then bank toward 15–20° against the water and hold the line?
+
+**The route.** Tests only, by the probe-only post-tick rewrite of phase 20. No `src` switch. From b031db32, on the same
+15 waves, with U.7's heading hold in the solve.
+
+**Seen before this entry:**
+- nothing of any run with the aim. A trial build of the probe was compiled (not run) and deleted;
+- one read of `p20/R`'s rows, already published, for the ankle torque's sign: side × `aT` rises with the offset toward
+  the face. On `lean10`, the mean is +27.7 N·m at a mean offset of +3.7°.
+
+### AD.0 What the source says (unchanged from AC.0; `src` last changed at f1f70d90)
+- The tick, the clamps, the filter's copy and the rider's read of the raw command are as AC.0.
+- **The signals the aim reads**, all at a standing step's end:
+  - the rider's mean contact force over the step (`contact.force`, as the `lc` row);
+  - the centre of mass (`position`) and the feet (`baseWorld`), as the `bd` row's `db`;
+  - the board's heading (local +z) and left (local +x);
+  - the ankle's torque (`ankleTorque`, the `bd` row's `aT`).
+- **The ankle's rest range** ±0.25 rad (`ANKLE_REST_RANGE`, `AttachedRider.ts:569`) is the nominal sole:
+  - `footReach` 0.13 m × m g = 95.7 N·m at 75 kg, over a series stiffness of about 382 N·m/rad (the ankle's 800 in
+    series with the hull's 730);
+  - so 1° of rest is about 6.7 N·m at that stiffness.
+
+### AD.1 The aim (`sline-probe.ts`, `OFFAIM=<D>` with `AIMHOLD=roll`)
+- **The signal, θ.** At each standing held step's end, θ = tilt_A(the centre of mass less the feet) − tilt_A(the
+  rider's mean contact force over the last 12 steps, 0.2 s), in degrees, + toward the face.
+  - tilt_A(v) = atan2(v · e_A, v_y). e_A = side × the heading's horizontal left: plane A, as `p19line.py`.
+  - The side is the lean stick's (the board's left on the face's s at the board). On the lean arms it is the stick's
+    own side; otherwise it is read by the same rule when the aim's state is made, on the ride's first standing step.
+- **The integral, I** (degrees of the ankle's rest, + toward the face):
+  - I is 0 until tS 0.5 s.
+  - From then on, each step: dI = clamp(K_I (D − θ) Δt, ±R Δt), and I = clamp(I + dI, ±C).
+  - **The gains:** K_I = 1.0 s⁻¹; R = 4°/s; C = 10°; Δt = 1/60 s.
+- **Anti-windup and the sole:**
+  - **Freeze:** there is no growth toward a side (the step's dI is 0) while either holds:
+    - the ankle's torque toward that side (side × `ankleTorque`, at the step's end) is 86 N·m or more;
+    - the last tick's rewritten raw command is past the balance's clamp toward that side.
+  - **Bleed:** while the ankle's torque toward I's side is past 96 N·m, I bleeds back toward 0 at R.
+  - **The cap's reach:** C = 10° of rest is about 67 N·m at the nominal series stiffness. So the integral alone cannot
+    reach the sole. The freeze and the bleed hold the total, and the balance's own clamp of ±0.25 rad still bounds the
+    sum sent.
+- **The command.** Each tick, after the roll term's removal (AC.1, unchanged), raw₁ = raw₀ − T + u_I.
+  - u_I = −side × I × π/180 is I toward the face, in the model's sign. Toward the face is −side × the model's value.
+  - sent₁ = clamp(raw₁). raw₁ and sent₁ are written to `raw`, `sent` and the filter's copy, as AC.1.
+  - A tick uses the I that the previous step's end left.
+- **Why these gains** [I]:
+  - On `p20/R` `lean10`, the offset is 4.2° and the moment 30 N·m, so about 7 N·m per degree off the line. The
+    10° asked is therefore about 70 N·m.
+  - If the balance lets half to all of a degree of I through into offset, K_I = 1 s⁻¹ settles the aim over 1–2 s,
+    inside the 0.5–3 s that V.7 reads.
+  - R keeps the push under 4° of rest (about 27 N·m) a second.
+  - The gains are fixed here and are not tuned after any run.
+- **The rows:**
+  - an `oa` row on each standing held step: side, the mean's count, the force line's mean tilt, the leg line, θ, the
+    error, dI, I, the mode (0 integrating or idle, 1 frozen, 2 bleeding), the ankle's torque toward the face, the
+    clamp flag and the tick;
+  - the `lq` row's `am` gains `off` (u_I, in rad).
+  - Unset, `OFFAIM` reads and writes nothing.
+
+### AD.2 The runs (`p21`, bundle `offset-probe.mjs`, `build.sh p21`)
+- **The setup:** Big seeds 1–4, A0 (`@1,8`), 8 s, `p20/R`'s env:
+  `PEEL=on, FINTAP=on, PITCH=on, KNOBS=fins=1, SLIPHOLD=sys, AMTAP=on, HANDS=yaw+bank+push, BODYROW=on, LQTAP=on,
+  AIMHOLD=roll`.
+- **The arms:**
+
+  | run | arms | `OFFAIM` |
+  |---|---|---|
+  | `p21/C` (the control) | `hisway:lean10` | unset |
+  | `p21/T10` | `hisway:slip0`, `hisway:lean10` | 10 |
+  | `p21/T6` (the dose) | `hisway:lean10` | 6 |
+
+- **The order:** `C`, then `T10`, then `T6`. There are 12 game processes in all, at most 4 at a time.
+
+### AD.3 The controls
+1. **The control is byte-equal.** `p21/C`'s `hisway:lean10` rows equal `p20/R`'s on every kind `p20` wrote, `lq`
+   included (`tools/p17ctl.py`).
+2. **The rewrite is the original, less the term, plus the aim.** On every `lq` row of `T10` and `T6`
+   (`tools/p21off.py`):
+   - raw₁ = raw₀ − T + `off` within 2e-9 rad;
+   - T, recomputed, within phase 19's rounding bound;
+   - sent₁ = clamp(raw₁);
+   - the row's `raw` and `sent` equal raw₁ and sent₁;
+   - raw₀ closes with all the terms;
+   - `fc` = sent₁, the next tick's `fp` = sent₁, and `ar` = −raw₁.
+
+   All are as AC.3's 2–3.
+3. **The integral follows its law.** On every `oa` row (`tools/p21off.py`):
+   - I and dI are 0 before tS 0.5 s;
+   - |dI| ≤ R Δt;
+   - I = clamp(the previous row's I + dI, ±C), within the rows' rounding;
+   - mode 1 only with the freeze's condition on the growth's side; mode 2 only with the ankle past 96 N·m on I's side;
+   - the next tick's `off` = −side × I × π/180, within the rounding (3e-8 rad);
+   - on the lean arms, the row's side equals the `bd` row's `ss`.
+4. **The heading is held and the ask is made**, as AC.3's 4.
+
+### AD.4 The reads, per arm (U.7's 15 rides)
+**The references:** `p21/C`, which is `p20/R`'s `lean10`, and `p20/R`'s `slip0` for `slip0`.
+- **The aim itself** (`tools/p21off.py`), by window: 0–0.5, 0.5–1, 1–2, 2–3, 3–4 s and 0.5–3 s pooled.
+  - θ, the error, I, and the share of steps frozen, bleeding and at the cap;
+  - the ankle's torque toward the face (p50, p90 and the largest), and the steps past 86 and past 96 N·m;
+  - the command by window: T, u_I, sent₀, sent₁ and the terms by group.
+- **Phase 19's reads** (`tools/p19line.py`), plane A:
+  - the leg line less the rider's own force line, and less the system's;
+  - the rider's roll moment and its lever;
+  - the ankle against 96;
+  - the sole's allowance.
+- **Phase 16's reads** (`tools/p16hread.py`, `solve`):
+  - β p50 with its rail and nose split;
+  - the moments on the board and the water's roll;
+  - the ride table and M a·s;
+  - V.7.
+- **Phase 18's reads** (`tools/p18body.py`, `tools/p18roll.py`): falls placed, where they happen and which way; the
+  reserve; the body in the face's frame; the roll ledger.
+- **Against the references** (`tools/p20cmp.py`): falls at 2, 4 and 8 s, the fall times, the lowest reserve and the
+  stability system's rules ride by ride.
+
+### AD.5 The verdict rule (registered now)
+**Part 1: does the body hold about 10° off its own line, about 70 N·m, and stay up?** Read on `T10` `lean10`, p50 over
+tS 0.5–3 s standing (`p19line.py`'s pooled window), with three conditions:
+- (i) the leg line less the rider's own force line (plane A) is at least 8°;
+- (ii) the rider's roll moment on the board is at least 55 N·m;
+- (iii) it stays up: at most 2 more riders fall by 4 s than on `p21/C`, and the arm is not "unstable" (AC.5's
+  definition).
+
+The answer:
+- **Yes** if (i), (ii) and (iii) all hold.
+- **Partly** if (i) and (ii) hold without (iii), or (iii) holds with one of (i) and (ii).
+- **No** otherwise.
+
+`T10` `slip0` is read by the same rule against `p20/R` `slip0` and reported beside it, not as the verdict.
+
+**Part 2: does the board bank toward 15–20° against the water and hold the line?** Read on `T10` `lean10`.
+- **Yes** if β p50 over tS 0.25–3 s (`p16hread.py`) is at least 15° and V.7 holds.
+- **Partly** if β p50 is at least 10°, or V.7's (a) holds.
+- **No** otherwise.
+
+**The dose** (`T6`) is reported beside the verdict: its θ, moment, β and falls between `C`'s and `T10`'s.
+
+**When riders fall early:** as AC.5. If fewer than 8 of 15 stand through tS 1 s on an arm, that arm is read over tS
+0.5–1 s, and the verdict says so.
+
+### AD.6 Predictions [I]
+1. **The controls:** 1 passes (0.95); 2 (0.9); 3 (0.85); 4 (0.8).
+2. **The body off its own line** on `T10` `lean10` (C's is 4.2°): at least 6° (0.65); at least 8° (0.4).
+3. **The rider's roll moment** on `T10` `lean10` (C's is 30 N·m): at least 40 N·m (0.6); at least 55 N·m (0.35).
+4. **β p50 over tS 0.25–3 s** on `T10` `lean10`: at least 10° (0.2); at least 15° (0.07).
+5. **V.7:** some arm meets (a) (0.1); some arm holds the line (0.05).
+6. **Unstable:** `T10` `lean10` (0.35); `T10` `slip0` (0.3); `T6` (0.2).
+7. **The ankle:**
+   - its |aT| p90 over tS 0.5–3 s is 96 N·m or less on every arm (0.85);
+   - on `T10` `lean10`, I is at its cap on at least a quarter of the steps from tS 1 s (0.35);
+   - it is frozen on at least a tenth (0.3).
+8. **The dose:** on `T6` `lean10`, θ p50 lies between `C`'s and `T10`'s (0.7).
+9. **`T10` `slip0`:** θ is at least 6° (0.45).
+10. **The verdict:**
+    - Part 1: yes (0.3), partly (0.35), no (0.35);
+    - Part 2: yes (0.05), partly (0.2), no (0.75).
