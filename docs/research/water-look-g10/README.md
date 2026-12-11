@@ -395,3 +395,42 @@ The sheets:
 - [M] With the light on, near-white returns at midday (15–37 %). The 0.50 cap still holds in the albedo; it is the
   exposure that lifts the foam toward white.
 - [M] At dawn every column stays without near-white, and the change is mostly a darker, greyer flat water.
+
+## `?waterLight=half` built (G10 builder, Claude Opus 5.5, Friday 11 December 2026, 13:03 UTC)
+
+He picked "Half-way" at about 12:57 UTC, after sheets 8 and 10. It is now a switch value: add `&waterLight=half` to his
+address.
+
+- [M] **The values:** `WATER_LIGHT_HALF` in `src/scene/water/waterLight.ts`, gain 2 and exposure 1.3, the values of
+  sheets 7–10's half-way column.
+- [M] **The path is `on`'s:**
+  - `waterLightLevel` reads the config (off / on / half).
+  - `waterLightState` gives the Rich body gain, the canvas's exposure and the glow's (AgX) exposure. The glow is
+    scaled by 1.3 / 1.05, as `on` uses 1.6 / 1.05.
+  - `setWaterLight` takes the state's gain.
+  - `main.ts` keeps the level in place of the old flag.
+- [M] **Classic is unchanged:** in the Classic look (the Low preset's), `half`, like `on`, changes neither the gain nor
+  the exposure.
+  - [S] This follows `on`'s step 17 rule, "Rich only", in `waterLight.ts`.
+  - [I] The coordinator's brief asked for Classic "scaled by the same ratio". `on` does not scale Classic: only the
+    glow's exposure is scaled by the ratio. So `half` follows `on`.
+- **Off by default, and pinned off online** by the room's existing `waterLight: undefined`.
+- [M] **`on`, `off` and absent give the same values as before** (`waterLightState('on' | true, …)`, and
+  `setWaterLight(on)` with its default gain).
+  - [I] The programs' text does not change: the gain and the exposures are uniforms and settings.
+- **Checks:**
+  - [M] `tsc` on both configs exits 0.
+  - [M] `npx vitest run src/scene/water/ --maxWorkers=2`: 31 files, 255 tests passed.
+  - [M] The new test in `waterLight.test.ts` covers the parse, the default off, the room pin, the half values (Rich;
+    Classic as off; the glow's ratio), on and off unchanged, and the gain setter.
+- [M] **The still check:** midday, his address with the real `&waterLight=half` and no page patch, on sheet 8's masks
+  (the today column, restarted the same way). The mask counts were identical to sheet 8's. Broken/flat:
+
+| Camera | `waterLight=half` | sheet 8, half-way |
+| --- | --- | --- |
+| paddler | 1.6330 (0.552 / 0.338) | 1.6330 |
+| behind | 1.5668 | 1.5668 |
+| side | 1.9065 | 1.9065 |
+
+The frame-rate run, in the quiet window on the coordinator's word, now covers `seeThrough=smooth` and `waterLight=half`
+together at his full address, as well as the presets.

@@ -1012,8 +1012,9 @@ export interface SurfZoneConfig {
    * The water light (ruling 25e, `src/scene/water/waterLight.ts`): Rich body gain 1 and display exposure 1.6. 'on'
    * (`?waterLight=on`) at any spot, 'off' (`?waterLight=off`) in the 2 m pool, where it is on by default. Drawn only:
    * the solver never reads it. Absent: the spot's default (on only with `poolSize` 'ref'). Online rooms pin it absent.
+   * 'half' (`?waterLight=half`, round G10): gain 2 and exposure 1.3, the same path.
    */
-  waterLight?: 'on' | 'off';
+  waterLight?: 'on' | 'off' | 'half';
   /**
    * Round G1's look switches (`src/scene/water/lookSwitches.ts`, docs/research/water-look-g1): light through the face
    * and every lip under any sky (`?waterGlow=on`), streaks on clean water (`?faceStreaks=on`) and the tube's dark throat

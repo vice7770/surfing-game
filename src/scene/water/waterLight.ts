@@ -14,7 +14,7 @@ import type { WaterLook } from './waterLook';
  * white. The sky photo is not tone mapped and does not change.
  *
  * Reach: on in the 2 m pool (`?poolSize=ref`, `poolRefOn`) with no parameter of its own; `?waterLight=on` turns it on
- * at any other spot, `?waterLight=off` off in the pool (A/Bs). Every other sea draws exactly as before. Online rooms
+ * at any other spot (`?waterLight=half`: half-way, `WATER_LIGHT_HALF`), `?waterLight=off` off in the pool (A/Bs). Every other sea draws exactly as before. Online rooms
  * pin the switch absent (and `poolSize` too), so a room draws the default. Drawing only: nothing the solver, the rider
  * or the foam field reads changes.
  *
@@ -24,22 +24,37 @@ import type { WaterLook } from './waterLook';
  */
 export const WATER_LIGHT = { bodyGain: 1, exposure: 1.6 } as const;
 
+/**
+ * `?waterLight=half` (round G10, his pick from sheets 8 and 10, 2026-12-11): half-way between today and the water light,
+ * gain 2 and exposure 1.3 (about the geometric mean of 1.05 and 1.6). The same path as `on`: Rich alone, the grade's
+ * exposure scaled by the same ratio, 1.3 / 1.05. Off by default; online rooms pin it absent.
+ */
+export const WATER_LIGHT_HALF = { bodyGain: 2, exposure: 1.3 } as const;
+
 /** The display exposure without the water light (`src/main.ts`, NeutralToneMapping). */
 export const DISPLAY_EXPOSURE = 1.05;
 
-export type WaterLightSwitch = 'on' | 'off';
+export type WaterLightSwitch = 'on' | 'off' | 'half';
 
-/** The `?waterLight=on|off` dev switch (`SurfZoneConfig.waterLight`); anything else: absent (the spot's default). */
+/** How much of the water light a sea wants: none, all of it (`WATER_LIGHT`) or half-way (`WATER_LIGHT_HALF`). */
+export type WaterLightLevel = 'off' | 'on' | 'half';
+
+/** The `?waterLight=on|off|half` dev switch (`SurfZoneConfig.waterLight`); anything else: absent (the spot's default). */
 export function waterLightSwitch(search?: string): { waterLight?: WaterLightSwitch } {
   const value = devParam('waterLight', search)?.trim().toLowerCase();
-  return value === 'on' || value === 'off' ? { waterLight: value } : {};
+  return value === 'on' || value === 'off' || value === 'half' ? { waterLight: value } : {};
 }
 
-/** Whether a sea draws with the water light: the switch if given, else the 2 m pool alone. */
+/** How much water light a sea draws with: the switch if given, else on in the 2 m pool alone. */
+export function waterLightLevel(config: (Parameters<typeof poolRefOn>[0] & { waterLight?: WaterLightSwitch }) | undefined): WaterLightLevel {
+  if (!config) return 'off';
+  if (config.waterLight !== undefined) return config.waterLight;
+  return poolRefOn(config) ? 'on' : 'off';
+}
+
+/** Whether a sea draws with the water light, full or half-way (`waterLightLevel`). */
 export function waterLightOn(config: (Parameters<typeof poolRefOn>[0] & { waterLight?: WaterLightSwitch }) | undefined): boolean {
-  if (!config) return false;
-  if (config.waterLight !== undefined) return config.waterLight === 'on';
-  return poolRefOn(config);
+  return waterLightLevel(config) !== 'off';
 }
 
 /**
@@ -58,20 +73,22 @@ export interface WaterLightState {
   glowExposure: number;
 }
 
-/** The light in effect for a sea that wants it (`waterLightOn`) and the look drawn: Rich alone. */
-export function waterLightState(wanted: boolean, look: WaterLook | undefined): WaterLightState {
-  const on = wanted && look === 'rich';
+/** The light in effect for a sea that wants it (`waterLightLevel`; `true` is 'on') and the look drawn: Rich alone. */
+export function waterLightState(wanted: boolean | WaterLightLevel, look: WaterLook | undefined): WaterLightState {
+  const level = wanted === true ? 'on' : wanted === false ? 'off' : wanted;
+  const light = level === 'half' ? WATER_LIGHT_HALF : WATER_LIGHT;
+  const on = level !== 'off' && look === 'rich';
   return {
     on,
-    gain: on ? WATER_LIGHT.bodyGain : RICH_WATER.bodyGain,
-    exposure: waterLightExposure(on),
-    glowExposure: on ? GLOW.exposure * (WATER_LIGHT.exposure / DISPLAY_EXPOSURE) : GLOW.exposure,
+    gain: on ? light.bodyGain : RICH_WATER.bodyGain,
+    exposure: on ? light.exposure : DISPLAY_EXPOSURE,
+    glowExposure: on ? GLOW.exposure * (light.exposure / DISPLAY_EXPOSURE) : GLOW.exposure,
   };
 }
 
-/** Set the water light's gain (the caller sets the exposure: `waterLightExposure`). */
-export function setWaterLight(on: boolean): void {
-  richBodyGain.value = on ? WATER_LIGHT.bodyGain : RICH_WATER.bodyGain;
+/** Set the water light's gain, `gain` while on (`WATER_LIGHT`'s by default; the caller sets the exposure). */
+export function setWaterLight(on: boolean, gain: number = WATER_LIGHT.bodyGain): void {
+  richBodyGain.value = on ? gain : RICH_WATER.bodyGain;
 }
 
 /** The display exposure with the water light on or off. */
