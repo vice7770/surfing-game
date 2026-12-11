@@ -107,9 +107,10 @@
     same hand on your own rides from the catch.
 16. A test hand held the board tilted toward the top of the face, with its heading held on its path.
     - **At 15–20° it holds the board on the face.** The water's push up the face then meets the face's pull.
-    - **It does not keep the speed.** On this wave the boards point about 25° off straight down, to keep pace with a
-      crest moving at 6.7 m/s. So that tilt is mostly the nose lifted off the face. The push it buys up the face is the
-      push that drove the board along its path, and at 20° the board stops gaining speed.
+    - **It does not keep the speed.** The push it buys up the face is the push that drove the board along its path,
+      and at 20° the board stops gaining speed. The tilt is mostly the uphill rail (58–76 % of it at 15–30°, by the
+      coordinator's split), with the nose up 7–12°, on boards heading 39–52° off straight down. The crest moves at
+      6.7 m/s.
     - **The hand's own moment is small,** 4–10 N·m, because the water already pushes the board into the face and your
       feet hold it flat.
     - **But a board held against your lean drops you across in about half a second,** even held at its own resting
@@ -4003,11 +4004,20 @@ and his rides were not touched.
 wave's frame the board slides down the face at 1.9 m/s and along it at 3.8 m/s (`out/p14-read.md`).
 
 [I] Keeping pace with a crest at 6.7 m/s, a board at 9.4 m/s has only about 4 m/s left to go along the wave. So the
-line the boards ride points about 25° off straight down. Turning the bottom toward the top of the face (raising β) on
-such a board is mostly lifting its nose off the face (pitch), and only partly burying its uphill rail (roll). On this
-line, the coordinator's "bank into the face" and phase 13's "banks into the face" are mostly that nose lift. This is
-why V.2c's hand turns the board about the face's level axis t, and books its roll part (about f) and its pitch part
-(about the board's −left) apart.
+line the boards ride points about 25° off straight down. This is why V.2c's hand turns the board about the face's
+level axis t, and books its roll part (about f) and its pitch part (about the board's −left) apart.
+
+**Corrected (the coordinator's review of phase 14, 04:59; reproduced here with its `tools/p13split.py`) [M]:** this
+read's further claim was wrong. It held that turning the bottom toward the top of the face is mostly lifting the nose,
+so that "bank into the face" is mostly a nose lift. The typical heading (25–27°) is the flat-riding board's. The boards
+that tilt more point further along the wave.
+- **Phase 13's `band`, split by the board's own axes in the face's plane:** at β ≥ 10° the rail is 0.62–0.86 of the
+  tilt, with roll p50 15–34° and the nose up 6–11°, on boards heading 37–53° off straight down. Only at β 0–10°
+  (heading 29°) is the split about half and half.
+- **Phase 14's held targets:** the rail's share is 0.58 at B = 15, 0.60–0.62 at 20, 0.68 at 25 and 0.73–0.76 at 30.
+  The nose leads (0.62) only at B = 7.5.
+
+So "banks into the face" stands, with the nose's 15–40 % beside it.
 
 ### The hand reaches every target, and its own moment is small [M] (`out/p14-read.md`, `out/p14-why.md`)
 **It holds β where asked**, standing, tS 0.25–3 s:
@@ -4170,10 +4180,10 @@ held. That is not the speed the complaint asks for.
 1. **Holding the board's bottom tilted 15–20° toward the top of the face does hold it on the face.** The water's push
    up the face then meets gravity's pull, and the board stays nearer the crest (2.5 m ahead of it at 1 s, against
    3.8 m). The push is the hull's pressure.
-2. **It does not keep the speed, and cannot add any.** On this line the boards point about 25° off straight down,
-   because they must keep pace with a crest at 6.7 m/s and are only at 9.4 m/s. So the tilt is mostly the nose lifted
-   off the face, and the push it buys up the face is the same push that drove the board along its path. At 15° the
-   board gains speed at a quarter of `slip0`'s rate, at 20° it stops gaining, and past 25° it loses speed.
+2. **It does not keep the speed, and cannot add any.** The push it buys up the face is the same push that drove the
+   board along its path. At 15° the board gains speed at a quarter of `slip0`'s rate, at 20° it stops gaining, and
+   past 25° it loses speed. (This read first said the tilt was mostly the nose lifted. It is mostly the uphill rail,
+   58–76 % at 15–30°: corrected above.)
 3. **The hand's own moment is small**, 4–10 N·m p50, because the water already pushes the board into the face and the
    rider's coupling holds it flat. **But holding the board's tilt against the rider drops him across in about half a
    second**, even at its own resting tilt (B = 0, 10 of 15 within 2 s). The body's lean ends up in the ankle, which
@@ -4695,6 +4705,9 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     The line's last two sentences stay: what to build is your call, and the two candidates are the balance built on
     the face's own numbers and the firmer cap on the ankle.
 Items 42–45 are anchored on version 85's text (`claude/ride-everything` 13b9a323), quoted rather than by line.
+The coordinator published version 86 in its own wording, and did not adopt "mostly the nose lifted off the face"
+(items 42–44): it keeps "banks into the face" and adds the nose's 15–40 % and the 30–50° heading. Items 46 and on are
+anchored on version 86.
 
 42. **Line 8, the version note**, before "Version 85, 2026-12-11: 3.9q phase 13": add "Version 86, 2026-12-11: 3.9q
     phase 14 (the held bank: held 15–20° toward the top of the face, the board stays on the face but stops gaining speed,

@@ -2403,7 +2403,7 @@ rides, standing on the face, tS 0.25–3 s):
 **The smoke test is run again** under V.2c, with V.3's pass lines unchanged. If it fails again, the main runs wait and
 the failure is reported.
 
-## Amendment W (05:03 UTC, phase 15, before any run): a soft push instead of a lock
+## Amendment W (05:02 UTC, phase 15, before any run): a soft push instead of a lock
 
 **The coordinator's brief** (04:59) asks: with a constant push the rider's feet could supply, in place of phase 14's
 lock, does the board stay tilted toward the top of the face without the falls? Does it stay on the face through the
