@@ -10842,3 +10842,51 @@ It reports the bank the lean produces, V.7, the falls and their place, the momen
 - 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 20 reviewed: the roll push held off doubles the rider's push but leaves it far short
+
+**The builder's result** (`claude/held-line` cceeacae, docs b031db32; probe-only post-tick rewrite, no `src`):
+- **Registration:** AC was registered at 09:08, before the runs.
+- **The rewrite:** it takes the roll term (and the yaw-rate term in the RY set) out of the command after each tick. It writes the result to the ankle's command, the sent command and the filter's copy. Controls 1–4 pass.
+- **The rider's push grows but stays short.**
+
+| Arm | Body off its force line | Rider's roll | β |
+|---|---|---|---|
+| lean10 | +1.8° → +4.3° | 13 → 30 N·m | 3.5° → 4.7° |
+| lean15 | +2.9° → +6.3° | 21 → 43 N·m | 4.1° → 6.1° |
+
+  - The lean term shrinks to +6.4°.
+  - The bias, yaw, twist and lags take back about 95 % of it.
+  - So the cause is not confirmed by AC.5: a balance aimed at a lean from the vertical stops wherever its other terms equal the lean term.
+- **Stability:**
+  - With the roll aim held alone, the rider is not less steady. On slip0, 3 of 15 fall by 8 s, against 8.
+  - With the yaw-rate aim held as well, the rider is unstable: 7 and 8 of 15 fall within 2 s.
+
+**Verified with my own scripts** [M]:
+- **Control 1:** p20/C lean10 equals p19's in every kind.
+- **Falls,** within 2 s / 4 s / by 8 s:
+
+| Set | slip0 | lean10 | lean15 |
+|---|---|---|---|
+| R | 0/0/3 | 1/1/9 | 3/3/10 |
+| RY | – | 7/7/11 | 8/8/12 |
+
+- **V.7:** it fails on every R arm (−154.7, −130.2 and −123.1 N; 1–2 riders).
+- **Not re-derived:** the plane A offsets and moments, the command terms, β and the reserve.
+
+**Dispatched, phase 21** (09:55 UTC; same builder, opus, high; probe-only):
+- **The aim:** hold the roll aim as in R, and aim the ankle at the body's offset from its own force line. The added term is a slow, rate-limited, capped integral of (target − offset), over a 0.2 s mean of the line.
+- **The arms:** slip0 and lean10 at 10°, and lean10 at 6°. The control is R's lean10.
+- **The question:** can the body hold about 70 N·m and stay up, and does the board then bank toward 15–20° and hold the line? A yes is evidence for his P2 decision, not a build.
+
+**Living docs:** How the Surfer Moves version 93 (`claude/ride-everything` adc22d5c; the private page republished).
+
+**Open for Vicente:**
+- the build (P2's aim);
+- the ankle cap;
+- `?flowW`;
+- the other direct pushes.
+
+3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
