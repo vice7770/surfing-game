@@ -2612,7 +2612,7 @@ low rail's and the high rail's. Each part is read over three windows:
    30° (0.6).
 8. The responsible part does not appear on flat water by X.7's rule (0.6).
 
-### X.4b (05:49 UTC, after X.4's smoke test failed on the captive board, before the main runs)
+### X.4b (05:46 UTC, after X.4's smoke test failed on the captive board, before the main runs)
 **The wave's smoke passed.** On 59 rows the parts equal the total within 0.002 N·m, the total equals `w`'s `qAm`
 within 0.000, and there are no unmatched writes. Its rows were read for nothing else.
 
@@ -2639,3 +2639,111 @@ within 0.000, and there are no unmatched writes. Its rows were read for nothing 
 
 **Both smoke processes are run again** (the first ones kept apart as `p16smoke-v1`). The pass lines are X.4's, plus,
 on the wave, the own-centre moments equal the booked ones within 0.01 N·m.
+
+## Amendment Y (05:58 UTC, phase 16 redirected, before any run under it): the probe's hands inside the solve
+
+**The coordinator's redirect** (about 05:56) carries the water-physics advisor's read
+(`docs/research/water-physics/rail-roll-moment.md` on `claude/rail-roll-read`). The claim:
+- The roll-in is the probe's, not the water's.
+- Every probe hand is an `applyImpulse` kick on the bare board before the substep's solve: its moment goes through
+  the board's own inertia (about f, I_b ≈ 0.026 kg·m²).
+- The water's added mass (I_a ≈ 0.41–0.45 about f) is only in the solve, which never sees the kick and then takes the
+  kicked motion out. So the ledger books about P·I_a/I_b, and the board feels the hand about 17 times over.
+
+**The coordinator's addendum:** on the nose arms, in pitch, (Am − `slip0`'s)/push is 12.0 and 9.9, so they were
+amplified too.
+
+**X's main runs:**
+- X's wave runs (`p16/A0`) were already running and finish as registered.
+- The captive sweep (`p16cap`) was queued and runs as registered. It is not read unless Y.1 fails.
+- X's split is read only to confirm or refute the advisor (Y.5).
+
+### Y.0 The fix (`sline-probe.ts`, `HANDS=yaw,bank,push`, any of them; unset, every hand kicks as before)
+**Where the moment goes:** a hand's angular impulse is added to the solve's right-hand side (rhs[3..5], world) in
+`AttachedRider.coupleYaw`. Every attached substep calls it before the solve, after the rider's own yaw coupling, as
+the rider's push enters it.
+- **push (W):** τh about f (rail) or −left (nose). `PUSHRAMP` sets the ramp (s); the default is W's 0.25.
+- **bank (V.2c):** the same PI on β, τh about t.
+- **yaw (U.7's `slipHold`, and phase 9's `holdYaw`):** the same rate command about the world's vertical, served inside
+  the solve on each substep:
+  - J = (cmd − ω_y)·(h/T)/(S⁻¹)_yy, with T = 1/60 s;
+  - S is the 6 × 6 system after the rider's yaw coupling, so the water's added mass and the rider's yaw share the
+    moment;
+  - a command not renewed after the last step lapses.
+
+**The rows:**
+- `sh` adds the yaw hand's mean moments over the step just run: about the world's up (`yy`, also its `tau`), about f
+  (`yq`) and about −left (`ym`).
+- The push and bank rows book as before.
+
+**The ledgers now carry the hands.** Their totals and their rider residuals (qRid, mRid) include every hand inside the
+solve, so the reader takes the hands out of the residuals for the coupling:
+- roll: qRid − qH − yq;
+- pitch: mRid − mH − ym.
+
+### Y.1 The mechanism test [T] (`p16m-imp`, `p16m-sol`)
+**The runs:**
+- Scripts `hisway:slip0` and `hisway:rail10` with `PUSHRAMP=0`, a constant 10 N·m into the face from the first held
+  step.
+- `SECONDS=1`, `AMTAP=on`, otherwise as `p15/A0`; Big seeds 1–4.
+- Once with `HANDS` unset (the push kicks the bare board) and once with `HANDS=push` (the push in the solve). U.7's yaw
+  hand kicks in both.
+
+**Per arm, on U.7's 15 rides:**
+- the heel at tS 0.05 s (3 steps), less `slip0`'s: the roll toward the face and β, from tS 0;
+- the ledger's added-mass entry over tS 0–0.05 s, with its split;
+- (Am − `slip0`'s)/push.
+
+**The advisor holds** if all of these hold:
+- the kicked heel is at least 4 times the in-solve heel;
+- the kicked (Am − `slip0`'s)/push is 8 or more;
+- the in-solve one is under 2.
+
+### Y.2 The reruns (`p16h/A0`)
+- `HANDS=yaw,bank,push`, `AMTAP=on`, otherwise as `p15/A0`: Big seeds 1–4, A0, 8 s, `PEEL`, `FINTAP`, `PITCH`, fins ×1,
+  `SLIPHOLD=sys`.
+- Scripts: `hisway:slip0`; `rail10`, `rail20`, `rail40`; `nose20`, `nose40`; `bank15`, `bank20`, `bank25`.
+- The bundle is `hands-probe.mjs` (`build.sh p16y`).
+
+### Y.3 The controls
+1. **Unset `HANDS` reproduces phase 15:** `p16m-imp`'s `slip0` rows, of every kind in `p15/A0`, are byte-equal to
+   `p15/A0`'s for tS ≤ 1 s.
+2. **In the solve, the ledgers close on the board's own turn:**
+   - qAct (the board's I·Δω over the step) on qTot: slope 0.95–1.05, R² ≥ 0.95, on every arm with a push or bank row;
+   - the yaw ledger: yTot on I·dω/dt as U.7's check, on every arm.
+3. **The yaw hand serves its command:** p50 |ω_y − cmd| at the step's end, and the hold's slip p50 against U.7's.
+4. **The bank hand reaches its target:** β p50 over tS 0.25–3 s within 1° of B.
+
+### Y.4 The reads (`tools/p16hread.py`)
+As W.6, per arm, on U.7's 15 rides:
+- the falls within 2 s, within 4 s and by 8 s;
+- β p50 (p10 / p90) with its rail/nose split, over tS 0.25–3 s;
+- at 1, 2, 3, 4, 6 and 8 s: standing, on the face, ahead of the crest, and ground speed;
+- on the face, M a·s and M a along the path over 0.25–1 s and 1–3 s;
+- the water's roll moments by part over tS 0–0.5 s and 0.25–3 s (+ into the face);
+- the coupling's roll and pitch (Y.0's residuals);
+- the hands' own moments;
+- the ankle |aT| p50 / p90 against the sole's 96 N·m;
+- V.7's rule, unchanged.
+
+The side note: whether his address leaves `?flowW` off, by the source and the probe's address (read only).
+
+### Y.5 X's split, read only for the advisor
+On `p16/A0` (kicked) and `p16h/A0` (in the solve), over tS 0–0.5 s: the added-mass entry by site and part, on
+`rail10` and `slip0`.
+
+**The advisor holds** if the kicked `rail10`'s excess over `slip0` is mostly C's implicit added mass, and the in-solve
+`rail10`'s excess is under a quarter of the kicked one.
+
+### Y.6 Predictions [I]
+1. Y.1: the advisor holds (0.85).
+2. Control 1 passes (0.9). Control 2 passes (0.8). Control 4 passes at B = 15 and 20 (0.6).
+3. `slip0` in the solve stays up: at most 2 of 15 fall within 4 s (0.6). Phase 13's 15 of 15 standing at 4 s survives
+   (0.45).
+4. `rail10` in the solve: at most 2 of 15 fall within 2 s (0.6). `rail40`: at most 5 (0.4).
+5. The water's roll on `rail10` in the solve, over tS 0–0.5 s, rolls the board out of the face (p50 < 0), as on
+   `slip0` (0.7).
+6. `nose20` in the solve falls no sooner than in phase 15: fall time p50 ≥ 2.8 s (0.6).
+7. The held bank in the solve (B15–25): at most 7 of 15 fall within 2 s at B = 15 (0.5).
+8. Some arm holds the line by V.7 (0.1).
+9. The ankle |aT| p90 over tS 0.25–3 s on `rail10` in the solve is under 96 N·m (0.45).

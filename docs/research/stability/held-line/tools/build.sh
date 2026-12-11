@@ -27,6 +27,7 @@
 #   bin/slip-probe.mjs    phase 13 (amendment U): the same probe with the held slides (`hisway:slip<N>`) and the `lc` and
 #                         `sh` rows (`p13`), a file of its own.
 #   bin/sys-probe.mjs     phase 13 (amendment U.7): the same probe with `SLIPHOLD=sys` available (`p13c`), a file of its own.
+#   bin/hands-probe.mjs   phase 16, amendment Y: the probe with the hands inside the solve (`HANDS=`) (`p16y`).
 #   bin/am-probe.mjs      phase 16 (amendment X): the probe with the added-mass tap (`AMTAP=on`); bin/am-captive.mjs, the
 #                         captive board on flat water (`p16`).
 #   bin/push-probe.mjs    phase 15 (amendment W): the same probe with the constant push (`hisway:rail<M>`, `nose<M>`, the
@@ -39,7 +40,7 @@
 #   bin/rows-check.mjs    the push's check without a sea; both with one read-only line appended to predictiveBalance.ts
 #                         in the bundle only (`export const __designCacheSize = () => designCache.size;`), so the probe
 #                         can show the design cache was empty at the push. `src` on disk is unchanged.
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|p13b|p13c|p14|p15|p16|body|body2|d5|d6|d7]
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|p13b|p13c|p14|p15|p16|p16y|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -53,6 +54,13 @@ if [ "$1" = "p13" ]; then
   $R $D/held-line/sline-probe.ts -o $A/bin/slip-probe.mjs --format esm --platform node > $A/logs/build-slip-probe.log 2>&1 || { echo "build slip-probe failed"; tail -5 $A/logs/build-slip-probe.log; exit 1; }
   echo "phase 13 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p13.txt
   cat $A/bin/built-p13.txt
+  exit 0
+fi
+if [ "$1" = "p16y" ]; then
+  # Phase 16, amendment Y: the probe with the hands inside the solve (`HANDS=`), a file of its own.
+  $R $D/held-line/sline-probe.ts -o $A/bin/hands-probe.mjs --format esm --platform node > $A/logs/build-hands-probe.log 2>&1 || { echo "build hands-probe failed"; tail -5 $A/logs/build-hands-probe.log; exit 1; }
+  echo "phase 16 hands' bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p16y.txt
+  cat $A/bin/built-p16y.txt
   exit 0
 fi
 if [ "$1" = "p16" ]; then

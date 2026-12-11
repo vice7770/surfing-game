@@ -1,0 +1,9 @@
+# 3.9q phase 16, amendment Y.1: the mechanism test, a constant 10 N m (no ramp) kicked on the bare board (p16m-imp) and inside the solve (p16m-sol), 1 s rides.
+p16m-imp|A0=@1,8|1|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1
+p16m-sol|A0=@1,8|1|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1,HANDS=push
+p16m-imp|A0=@1,8|2|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1
+p16m-sol|A0=@1,8|2|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1,HANDS=push
+p16m-imp|A0=@1,8|3|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1
+p16m-sol|A0=@1,8|3|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1,HANDS=push
+p16m-imp|A0=@1,8|4|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1
+p16m-sol|A0=@1,8|4|big|hisway:slip0,hisway:rail10||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,PUSHRAMP=0,SECONDS=1,HANDS=push

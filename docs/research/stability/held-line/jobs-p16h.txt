@@ -1,0 +1,5 @@
+# 3.9q phase 16, amendment Y.2: the hands inside the solve (HANDS=yaw+bank+push), Big seeds 1-4, one process per seed and script group.
+p16h|A0=@1,8|1|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40,hisway:bank15,hisway:bank20,hisway:bank25||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+p16h|A0=@1,8|2|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40,hisway:bank15,hisway:bank20,hisway:bank25||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+p16h|A0=@1,8|3|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40,hisway:bank15,hisway:bank20,hisway:bank25||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+p16h|A0=@1,8|4|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40,hisway:bank15,hisway:bank20,hisway:bank25||<scratch>/bin/hands-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push

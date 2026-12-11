@@ -1,3 +1,14 @@
+// 3.9q phase 16 (REGISTRATION.md amendment Y): `HANDS=yaw,bank,push` (any of them) puts that probe hand inside the
+//   board's own solve instead of kicking the bare board with `applyImpulse` before it: its angular impulse is added to
+//   the solve's right-hand side (rhs[3..5], world) in `AttachedRider.coupleYaw`, which every attached substep calls
+//   before the solve, as the rider's own push enters it. Unset, every hand kicks as it always did.
+//   - push (W): tau h about f (rail) or -left (nose), as before; `PUSHRAMP` (s, default 0.25) its ramp.
+//   - bank (V.2c): the same PI on beta, tau h about t.
+//   - yaw (U.7's `slipHold` and phase 9's `holdYaw`): the same rate command about the world's vertical, served inside the
+//     solve over each substep, J = (cmd - w_y)(h / T) / (S^-1)_yy, T = 1/60 s, S the 6 x 6 system after the rider's yaw
+//     coupling (so the water's added mass and the rider's yaw share it). The `sh` row adds the hand's mean moments over
+//     the step just run about the world's up (`yy`), f (`yq`) and -left (`ym`); `tau` is then `yy`.
+//   The board's ledgers then hold the hand in their totals and their rider residuals (qRid, mRid): the reader takes it out.
 // 3.9q phase 16 (REGISTRATION.md amendment X): `AMTAP=on` splits the roll ledger's added-mass entry by its booking site,
 //   part and side of the board's centre line (`am-tap.ts`), in an `am` row after the yaw hand's `sh` row on every held
 //   step. Read only: with it off nothing changes, and with it on every other row is the same.
@@ -662,7 +673,70 @@ interface PushHand {
   qH: number; mH: number; yH: number; span: number; w0: number[] | null; wE: number[] | null;
 }
 const pushHands = new WeakMap<object, PushHand>();
-const W_RAMP = 0.25;
+const W_RAMP = process.env.PUSHRAMP !== undefined ? Number(process.env.PUSHRAMP) : 0.25;
+/** 3.9q phase 16 (amendment Y): which hands act inside the solve, and their pending angular impulses per board. */
+const HANDS = new Set((process.env.HANDS ?? '').split(/[,+]/).filter(Boolean));
+const Y_T = 1 / 60;
+interface SolveHand { j: [number, number, number]; yawCmd: number | null; fresh: boolean; yy: number; yq: number; ym: number; inv: number }
+const solveHands = new WeakMap<object, SolveHand>();
+const solveHand = (board: object): SolveHand => {
+  let sh = solveHands.get(board);
+  if (!sh) { sh = { j: [0, 0, 0], yawCmd: null, fresh: false, yy: 0, yq: 0, ym: 0, inv: 0 }; solveHands.set(board, sh); }
+  return sh;
+};
+/** (S^-1)_yy of a 6 x 6 row-major system: S x = e_4, Gaussian elimination with partial pivoting on a copy. */
+const invYawOf = (system: Float64Array): number => {
+  const a = Array.from(system);
+  const b = [0, 0, 0, 0, 1, 0];
+  for (let c = 0; c < 6; c += 1) {
+    let piv = c;
+    for (let r2 = c + 1; r2 < 6; r2 += 1) if (Math.abs(a[r2 * 6 + c]) > Math.abs(a[piv * 6 + c])) piv = r2;
+    if (piv !== c) {
+      for (let k = 0; k < 6; k += 1) { const t = a[c * 6 + k]; a[c * 6 + k] = a[piv * 6 + k]; a[piv * 6 + k] = t; }
+      const t = b[c]; b[c] = b[piv]; b[piv] = t;
+    }
+    const d = a[c * 6 + c];
+    if (Math.abs(d) < 1e-14) return 0;
+    for (let r2 = c + 1; r2 < 6; r2 += 1) {
+      const m = a[r2 * 6 + c] / d;
+      if (m === 0) continue;
+      for (let k = c; k < 6; k += 1) a[r2 * 6 + k] -= m * a[c * 6 + k];
+      b[r2] -= m * b[c];
+    }
+  }
+  const x = [0, 0, 0, 0, 0, 0];
+  for (let c = 5; c >= 0; c -= 1) {
+    let v = b[c];
+    for (let k = c + 1; k < 6; k += 1) v -= a[c * 6 + k] * x[k];
+    x[c] = v / a[c * 6 + c];
+  }
+  return x[4];
+};
+if (HANDS.size > 0) {
+  const CY = AttachedRider.prototype as Any;
+  const coupleYaw = CY.coupleYaw;
+  CY.coupleYaw = function (this: Any, system: Float64Array, rhs: Float64Array, board: Any): unknown {
+    const out = coupleYaw.call(this, system, rhs, board);
+    const sh = solveHands.get(board);
+    if (!sh) return out;
+    rhs[3] += sh.j[0]; rhs[4] += sh.j[1]; rhs[5] += sh.j[2];
+    sh.j[0] = 0; sh.j[1] = 0; sh.j[2] = 0;
+    // A command not set after the last step (the hand not called: not standing, or the board too steep) lapses.
+    if (board.substepsTaken === 1) { if (!sh.fresh) sh.yawCmd = null; sh.fresh = false; }
+    if (sh.yawCmd !== null) {
+      const inv = invYawOf(system);
+      sh.inv = inv;
+      if (inv > 0) {
+        const h = this.substep as number;
+        const J = ((sh.yawCmd - board.angularVelocity.y) * (h / Y_T)) / inv;
+        rhs[4] += J;
+        const R = board.rotation as number[];
+        sh.yy += J; sh.yq += J * R[5]; sh.ym -= J * R[3];
+      }
+    }
+    return out;
+  };
+}
 {
   const BP = BoardBodyClass.prototype as Any;
   const substep = BP.substep;
@@ -685,8 +759,15 @@ const W_RAMP = 0.25;
         // rail: +J up at +L left and -J up at -L left turn about left x up = f; nose: +J up at +L f and -J up at -L f
         // turn about f x up = -left (+ lifts the nose).
         const ax = ps.axis === 'rail' ? R[0] : R[2], ay = ps.axis === 'rail' ? R[3] : R[5], az = ps.axis === 'rail' ? R[6] : R[8];
-        this.applyImpulse(vImp.set(J * bux, J * buy, J * buz), vPt.set(c.x + V_LEVER * ax, c.y + V_LEVER * ay, c.z + V_LEVER * az));
-        this.applyImpulse(vImp.set(-J * bux, -J * buy, -J * buz), vPt.set(c.x - V_LEVER * ax, c.y - V_LEVER * ay, c.z - V_LEVER * az));
+        if (HANDS.has('push')) {
+          // Y: the same moment inside the solve, about f (rail) or -left (nose).
+          const sj = solveHand(this).j;
+          if (ps.axis === 'rail') { sj[0] = tau * h * R[2]; sj[1] = tau * h * R[5]; sj[2] = tau * h * R[8]; }
+          else { sj[0] = -tau * h * R[0]; sj[1] = -tau * h * R[3]; sj[2] = -tau * h * R[6]; }
+        } else {
+          this.applyImpulse(vImp.set(J * bux, J * buy, J * buz), vPt.set(c.x + V_LEVER * ax, c.y + V_LEVER * ay, c.z + V_LEVER * az));
+          this.applyImpulse(vImp.set(-J * bux, -J * buy, -J * buz), vPt.set(c.x - V_LEVER * ax, c.y - V_LEVER * ay, c.z - V_LEVER * az));
+        }
         if (ps.axis === 'rail') { ps.qH += tau * h; ps.yH += tau * h * R[5]; }
         else { ps.mH += tau * h; ps.yH -= tau * h * R[3]; }
       }
@@ -711,8 +792,14 @@ const W_RAMP = 0.25;
       // The couple: +J s at +L n and -J s at -L n turn about n x s = t by 2 L J.
       const J = (tau * h) / (2 * V_LEVER);
       const c = this.centerOfMass as Vector3;
-      this.applyImpulse(vImp.set(J * s[0], J * s[1], J * s[2]), vPt.set(c.x + V_LEVER * n[0], c.y + V_LEVER * n[1], c.z + V_LEVER * n[2]));
-      this.applyImpulse(vImp.set(-J * s[0], -J * s[1], -J * s[2]), vPt.set(c.x - V_LEVER * n[0], c.y - V_LEVER * n[1], c.z - V_LEVER * n[2]));
+      if (HANDS.has('bank')) {
+        // Y: the same moment inside the solve, about t.
+        const sj = solveHand(this).j;
+        sj[0] = tau * h * t[0]; sj[1] = tau * h * t[1]; sj[2] = tau * h * t[2];
+      } else {
+        this.applyImpulse(vImp.set(J * s[0], J * s[1], J * s[2]), vPt.set(c.x + V_LEVER * n[0], c.y + V_LEVER * n[1], c.z + V_LEVER * n[2]));
+        this.applyImpulse(vImp.set(-J * s[0], -J * s[1], -J * s[2]), vPt.set(c.x - V_LEVER * n[0], c.y - V_LEVER * n[1], c.z - V_LEVER * n[2]));
+      }
       st.qHb += tau * h;
       st.qH += tau * h * (R[2] * t[0] + R[5] * t[1] + R[8] * t[2]);
       st.mH -= tau * h * (R[0] * t[0] + R[3] * t[1] + R[6] * t[2]);
@@ -1578,6 +1665,15 @@ function organicMode(): void {
     const invYaw = (board.inverseEffectiveMass(qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz), qS) - board.inverseEffectiveMass(c, qS)) / (Q_LEVER * Q_LEVER);
     if (!(invYaw > 0)) return;
     // The torque about +y of +J s at +L f and -J s at -L f is 2 L J; the yaw rate changes by 2 L J I^-1_yy.
+    if (HANDS.has('yaw')) {
+      // Y: the command served inside the solve over the next step; `tau` is the mean moment over the step just run.
+      const sh = solveHand(board);
+      P.tau = sh.yy / STEP;
+      sh.yy = 0; sh.yq = 0; sh.ym = 0;
+      sh.yawCmd = wCmd;
+      sh.fresh = true;
+      return;
+    }
     const J = (wCmd - board.angularVelocity.y) / (2 * Q_LEVER * invYaw);
     P.tau = (2 * Q_LEVER * J) / STEP;
     board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
@@ -1626,6 +1722,7 @@ function organicMode(): void {
     const wCmd = Math.max(-U_WMAX, Math.min(U_WMAX, want));
     const before = board.angularVelocity.y;
     let tau = 0;
+    let yawRow: SolveHand | null = null;
     const f = uF;
     const h = Math.hypot(f.x, f.z);
     if (h >= 0.2) {
@@ -1633,14 +1730,26 @@ function organicMode(): void {
       const c = board.centerOfMass;
       qS.set(fz, 0, -fx);
       const invYaw = (board.inverseEffectiveMass(qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz), qS) - board.inverseEffectiveMass(c, qS)) / (Q_LEVER * Q_LEVER);
-      if (invYaw > 0) {
+      if (HANDS.has('yaw')) {
+        yawRow = solveHand(board);
+      } else if (invYaw > 0) {
         const J = (wCmd - board.angularVelocity.y) / (2 * Q_LEVER * invYaw);
         tau = (2 * Q_LEVER * J) / STEP;
         board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
         board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
       }
     }
+    // Y: inside the solve, the row reports the hand's mean moments over the step just run, and the command is set for the next.
+    let yawExtra: Record<string, unknown> = {};
+    if (yawRow) {
+      tau = yawRow.yy / STEP;
+      yawExtra = { yy: r(yawRow.yy / STEP, 3), yq: r(yawRow.yq / STEP, 3), ym: r(yawRow.ym / STEP, 3), inv: r(yawRow.inv, 4) };
+      yawRow.yy = 0; yawRow.yq = 0; yawRow.ym = 0;
+      yawRow.yawCmd = wCmd;
+      yawRow.fresh = true;
+    }
     return {
+      ...yawExtra,
       sig: st.sig, flag: st.flag, tgt: r((target * 180) / Math.PI, 3), slip: r((slip * 180) / Math.PI, 4), wB: r(before, 5), wA: r(board.angularVelocity.y, 5),
       wc: r(wCmd, 5), wp: r(wPath, 5), tau: r(tau, 3), sat: Math.abs(want) > U_WMAX ? 1 : 0, wbA: v3(board.angularVelocity, 5),
       ...(U_SYS ? { mode: 'sys', slipB: r((slipB * 180) / Math.PI, 4) } : {}),
