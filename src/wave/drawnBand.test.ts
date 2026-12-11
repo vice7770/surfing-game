@@ -1,0 +1,325 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { PADANG_SPREADING, surfZoneConfigFor } from '../game/PhysicalMode';
+import { physicalSettingsFor } from '../game/SurfConditions';
+import { foamBodyConfig, foamBodySwitch } from '../scene/water/foamBody';
+import { CANYON } from './Bathymetry';
+import { frayBand } from './drawnEdges';
+import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
+import { DRAWN_BAND, DrawnBandBuilder, applyClock, rampRun, type BandPieceLook } from './drawnBand';
+import { BAND_LOOK_FIELD, BAND_LOOK_OLD, BAND_LOOK_STRIDE } from './SpillingCurl';
+import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
+
+const NX = 40;
+
+/** A piece's entry: its crest, length down the face and scale (the rest marks its source in `thickness`). */
+function entry(crest: number, length: number, scale: number, mark = 0): Float32Array {
+  const e = new Float32Array(ROLLER_STRIDE);
+  e[ROLLER_FIELD.crest] = crest;
+  e[ROLLER_FIELD.length] = length;
+  e[ROLLER_FIELD.scale] = scale;
+  e[ROLLER_FIELD.thickness] = mark;
+  return e;
+}
+
+function look(base: number, since: number, height = 2): BandPieceLook {
+  return { base, since, age: since + 1, height, direction: 1 };
+}
+
+const scaleAt = (table: Float32Array, slot: number, column: number) => table[(slot * NX + column) * ROLLER_STRIDE + ROLLER_FIELD.scale];
+const fieldAt = (table: Float32Array, slot: number, column: number, field: number) => table[(slot * NX + column) * ROLLER_STRIDE + field];
+const none = () => 0;
+
+function build(builder: DrawnBandBuilder, white: (column: number, crest: number, length: number) => number = none) {
+  const table = new Float32Array(ROLLER_SLOTS * NX * ROLLER_STRIDE);
+  const bandLook = new Float32Array(ROLLER_SLOTS * NX * BAND_LOOK_STRIDE);
+  const age = new Float64Array(ROLLER_SLOTS * NX);
+  const direction = new Int8Array(ROLLER_SLOTS * NX);
+  const counts = builder.build(table, bandLook, age, direction, white);
+  return { table, bandLook, age, direction, counts: { ...counts } };
+}
+
+describe('the band drawn by crest: the merge', () => {
+  it('draws two ids on one crest as one band: the largest scale, both spans, the oldest landed clock and water', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let column = 5; column <= 30; column += 1) {
+      // An old id, long landed, its white from 0.4 m below the crest; and a new one on the same crest (0.3 m on),
+      // just landed, its white a strip at its landing line, 2 m down.
+      builder.add(column, entry(-100.0, 6, 0.8, 1), 0, look(-100.4, 3));
+      builder.add(column, entry(-98.0, 1, 1, 2), 0, look(-100.1, 0.2));
+    }
+    const { table, bandLook, counts } = build(builder);
+    expect(counts.crests).toBe(26);
+    expect(counts.runs).toBe(1);
+    // Mid-run (the ends ramp): one entry, slot 0, nothing in slot 1.
+    for (let column = 12; column <= 23; column += 1) {
+      expect(scaleAt(table, 0, column)).toBeCloseTo(1, 6);
+      expect(fieldAt(table, 0, column, ROLLER_FIELD.crest)).toBeCloseTo(-100, 5);
+      expect(fieldAt(table, 0, column, ROLLER_FIELD.length)).toBeCloseTo(6, 5);
+      expect(fieldAt(table, 0, column, ROLLER_FIELD.thickness)).toBe(1);
+      expect(bandLook[(0 * NX + column) * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.since]).toBeCloseTo(3, 6);
+      expect(scaleAt(table, 1, column)).toBe(0);
+    }
+  });
+
+  it('keeps crests further apart than mergeReach as two bands, each in its own slot', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let column = 5; column <= 30; column += 1) {
+      builder.add(column, entry(-100, 4, 1), 0, look(-100, 2));
+      builder.add(column, entry(-100 + DRAWN_BAND.mergeReach + 0.3, 4, 1), 0, look(-100 + DRAWN_BAND.mergeReach + 0.3, 2));
+    }
+    const { table, counts } = build(builder);
+    expect(counts.runs).toBe(2);
+    expect(counts.dropped).toBe(0);
+    expect(scaleAt(table, 0, 18)).toBeCloseTo(1, 6);
+    expect(scaleAt(table, 1, 18)).toBeCloseTo(1, 6);
+  });
+
+  it('seats every crest a column holds, where the per-id table dropped the pieces past its four seats', () => {
+    // Six ids, two crests: the per-id table had four seats; by crest there are two bands and none is left out.
+    const builder = new DrawnBandBuilder(NX, 1, 8);
+    for (let column = 5; column <= 30; column += 1) {
+      for (let k = 0; k < 3; k += 1) builder.add(column, entry(-100 + 0.2 * k, 4, 1), 0, look(-100 + 0.2 * k, 2 - k));
+      for (let k = 0; k < 3; k += 1) builder.add(column, entry(-80 + 0.2 * k, 4, 1), 0, look(-80 + 0.2 * k, 2 - k));
+    }
+    const { table, counts } = build(builder);
+    expect(counts.pieces).toBe(6 * 26);
+    expect(counts.runs).toBe(2);
+    expect(counts.dropped).toBe(0);
+    for (let column = 12; column <= 23; column += 1) {
+      expect(scaleAt(table, 0, column)).toBeCloseTo(1, 6);
+      expect(scaleAt(table, 1, column)).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('draws nothing for a column whose pieces are all before landing', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    builder.add(10, entry(-100, 4, 0), 0, look(-100, -0.3));
+    const { table, counts } = build(builder);
+    expect(counts.crests).toBe(0);
+    expect(table.every((value) => value === 0)).toBe(true);
+  });
+});
+
+describe('the band drawn by crest: the bridge', () => {
+  /** Two runs of one crest, columns 5–14 and 15 + gap … 34, the gap white or not. */
+  function gapped(gap: number) {
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let column = 5; column <= 34; column += 1) {
+      if (column >= 15 && column < 15 + gap) continue;
+      builder.add(column, entry(-100, 5, 1), 0, look(-100, 2));
+    }
+    return builder;
+  }
+
+  it('fills a gap of up to bridgeGap where the felt whitewater breaks across it, as one band', () => {
+    const { table, counts } = build(gapped(6), () => 0.3);
+    expect(counts.runs).toBe(2);
+    expect(counts.bridged).toBe(1);
+    expect(counts.bridgedColumns).toBe(6);
+    for (let column = 12; column <= 26; column += 1) expect(scaleAt(table, 0, column)).toBeCloseTo(1, 6);
+    expect(fieldAt(table, 0, 17, ROLLER_FIELD.length)).toBeCloseTo(5, 6);
+  });
+
+  it('leaves a gap clear where the water does not break across it (whitewater under 0.1 in a column)', () => {
+    const { table, counts } = build(gapped(6), (column) => (column === 18 ? 0.05 : 0.3));
+    expect(counts.bridged).toBe(0);
+    for (let column = 15; column < 21; column += 1) expect(scaleAt(table, 0, column) + scaleAt(table, 1, column)).toBe(0);
+  });
+
+  it('bridges no gap wider than bridgeGap, however white', () => {
+    const { counts } = build(gapped(7), () => 1);
+    expect(counts.bridged).toBe(0);
+  });
+
+  it('bridges no gap between two crests further apart than bridgeJump', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let column = 5; column <= 14; column += 1) builder.add(column, entry(-100, 5, 1), 0, look(-100, 2));
+    for (let column = 18; column <= 34; column += 1) builder.add(column, entry(-96, 5, 1), 0, look(-96, 2));
+    expect(build(builder, () => 1).counts.bridged).toBe(0);
+  });
+});
+
+describe('the band drawn by crest: the soft ends', () => {
+  it('ramps each run up from its ends by at most rampPerMetre a metre, so it fades in over 5 m', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let column = 5; column <= 30; column += 1) builder.add(column, entry(-100, 5, 1), 0, look(-100, 2));
+    const { table } = build(builder);
+    const rise = DRAWN_BAND.rampPerMetre;
+    for (let column = 5; column <= 30; column += 1) {
+      const fromEnd = Math.min(column - 5, 30 - column) + 1;
+      expect(scaleAt(table, 0, column)).toBeCloseTo(Math.min(1, rise * fromEnd), 6);
+    }
+    // Full within 5 m of the end, never above the piece's own.
+    expect(scaleAt(table, 0, 9)).toBeCloseTo(1, 6);
+    expect(scaleAt(table, 0, 4)).toBe(0);
+  });
+
+  it('ramps after the landing flash: a just-landed piece stays faint where the ramp is higher', () => {
+    const table = new Float32Array(ROLLER_SLOTS * NX * ROLLER_STRIDE);
+    for (let column = 5; column <= 30; column += 1) table[column * ROLLER_STRIDE + ROLLER_FIELD.scale] = column === 18 ? 0.1 : 1;
+    rampRun(table, 0, NX, 5, 30, 0.2);
+    expect(scaleAt(table, 0, 18)).toBeCloseTo(0.1, 6);
+    expect(scaleAt(table, 0, 5)).toBeCloseTo(0.2, 6);
+  });
+
+  it('writes the look and the fray\'s ages only where it draws, and the old look elsewhere', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let column = 5; column <= 30; column += 1) builder.add(column, entry(-100, 5, 1), 0, look(-100, 2, 1.7));
+    const { bandLook, age } = build(builder);
+    expect(bandLook[(0 * NX + 10) * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.height]).toBeCloseTo(1.7, 6);
+    expect(age[10]).toBeCloseTo(3, 9);
+    expect(bandLook[(0 * NX + 2) * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.since]).toBe(BAND_LOOK_OLD);
+    expect(bandLook[(0 * NX + 2) * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.height]).toBe(0);
+    expect(age[2]).toBeNaN();
+  });
+});
+
+describe('the band drawn by crest: the memory of a crest\'s white (phase 0d, the notch)', () => {
+  /** One column's crest at z −100 moving at 5 m/s toward the beach, drawn at `time` with its white landed `since` s ago. */
+  function drawnAt(builder: DrawnBandBuilder, time: number, since: number, base = -100) {
+    builder.clear();
+    const e = entry(base, 5, 1);
+    e[ROLLER_FIELD.flowZ] = 5;
+    builder.add(10, e, 0, { base, since, age: since + 0.9, height: 2, direction: 1 });
+    return build2(builder, time);
+  }
+  function build2(builder: DrawnBandBuilder, time: number) {
+    const table = new Float32Array(ROLLER_SLOTS * NX * ROLLER_STRIDE);
+    return { ...builder.build(table, undefined, undefined, undefined, none, time) };
+  }
+  const clock = { since: 0, age: 0, scale: 0, reach: 0 };
+
+  it('gives a crest it drew white that white\'s clock, carried at the crest\'s speed', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    expect(drawnAt(builder, 10, 3).remembered).toBe(1);
+    // 0.1 s on, the crest has moved 0.5 m: a new id on it takes the clock, 3.1 s since it landed.
+    expect(builder.clock(10, -99.5, 10.1, clock)).toBe(true);
+    expect(clock.since).toBeCloseTo(3.1, 9);
+    expect(clock.age).toBeCloseTo(4.0, 9);
+    expect(clock.scale).toBe(1);
+    expect(clock.reach).toBeCloseTo(5, 6);
+    // Not in another column, nor on another crest (further than mergeReach from where the remembered one now stands).
+    expect(builder.clock(11, -99.5, 10.1, clock)).toBe(false);
+    expect(builder.clock(10, -99.5 + DRAWN_BAND.mergeReach + 0.1, 10.1, clock)).toBe(false);
+  });
+
+  it('keeps a crest not drawn for a build up to memoryHold, then forgets it', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    drawnAt(builder, 10, 3);
+    // A build with nothing drawn in the column keeps the memory while young.
+    builder.clear();
+    expect(build2(builder, 10.2).remembered).toBe(1);
+    expect(builder.clock(10, -99, 10.2, clock)).toBe(true);
+    expect(builder.clock(10, -100 + 5 * (DRAWN_BAND.memoryHold + 0.1), 10 + DRAWN_BAND.memoryHold + 0.1, clock)).toBe(false);
+    builder.clear();
+    expect(build2(builder, 10 + DRAWN_BAND.memoryHold + 0.1).remembered).toBe(0);
+  });
+
+  it('remembers nothing before its white lands, and the oldest white where two remembered crests could match', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    expect(drawnAt(builder, 10, -0.2).remembered).toBe(0);
+    builder.clear();
+    const a = entry(-100, 5, 1);
+    const b = entry(-98.6, 5, 1);
+    builder.add(10, a, 0, { base: -100, since: 1, age: 2, height: 2, direction: 1 });
+    builder.add(10, b, 0, { base: -98.6, since: 4, age: 5, height: 2, direction: 1 });
+    build2(builder, 20);
+    // Merged into one crest (1.4 m apart): its clock is the oldest piece's.
+    expect(builder.clock(10, -100, 20, clock)).toBe(true);
+    expect(clock.since).toBeCloseTo(4, 9);
+  });
+
+  it('draws a piece that took the clock at least as white and as far down the face as the crest was', () => {
+    const young = entry(-100, 2, 0.2);
+    applyClock(young, 0, -100, { since: 3, age: 4, scale: 0.9, reach: 7 });
+    expect(young[ROLLER_FIELD.scale]).toBeCloseTo(0.9, 6);
+    expect(young[ROLLER_FIELD.crest] + young[ROLLER_FIELD.length]).toBeCloseTo(-93, 5);
+    // Whiter or longer already: kept. Cut to nothing: stays nothing.
+    const long = entry(-100, 9, 1);
+    applyClock(long, 0, -100, { since: 3, age: 4, scale: 0.9, reach: 7 });
+    expect([long[ROLLER_FIELD.scale], long[ROLLER_FIELD.length]]).toEqual([1, 9]);
+    const none = entry(-100, 2, 0);
+    applyClock(none, 0, -100, { since: 3, age: 4, scale: 0.9, reach: 7 });
+    expect(none[ROLLER_FIELD.scale]).toBe(0);
+  });
+
+  it('forgets everything when the time goes back (a sea restored)', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    drawnAt(builder, 10, 3);
+    expect(builder.clock(10, -100, 5, clock)).toBe(false);
+    builder.clear();
+    expect(build2(builder, 5).remembered).toBe(0);
+  });
+});
+
+// The switch in a whole Canyon sea (the S3 roller test's Medium sea: Hs 1.4 m, Tp 11 s, on its own 240 m window).
+describe('?foamBody=band in a Canyon sea', () => {
+  const canyon: SurfZoneConfig = {
+    spot: 'canyon', seed: 3, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: PADANG_SPREADING, tide: 0,
+    componentCount: 12, alongShore: CANYON.alongShore, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1,
+  };
+
+  it('leaves everything felt bit for bit as off, draws the band by crest, and off writes today\'s copy (P12)', () => {
+    const off = new SurfZoneSimulation(canyon, 'warm');
+    const on = new SurfZoneSimulation({ ...canyon, foamBody: 'band' }, 'warm');
+    const { nx } = off.solver;
+    const size = ROLLER_SLOTS * nx;
+    const drawnOff = new Float32Array(size * ROLLER_STRIDE);
+    const drawnOn = new Float32Array(size * ROLLER_STRIDE);
+    const today = new Float32Array(size * ROLLER_STRIDE);
+    const lookOff = new Float32Array(size * BAND_LOOK_STRIDE);
+    const lookOn = new Float32Array(size * BAND_LOOK_STRIDE);
+    const lookToday = new Float32Array(size * BAND_LOOK_STRIDE);
+    const same = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+      let differ = 0;
+      for (let i = 0; i < a.length; i += 1) if (!Object.is(a[i], b[i])) differ += 1;
+      return differ;
+    };
+    let drawn = 0;
+    let lit = 0;
+    for (let frame = 1; frame <= 2 * 11 * 30; frame += 1) {
+      off.step(1 / 30);
+      on.step(1 / 30);
+      if (frame % 10 !== 0) continue;
+      expect(off.writeRoller(drawnOff, lookOff)).toBe(nx);
+      expect(on.writeRoller(drawnOn, lookOn)).toBe(nx);
+      // Felt: the roller's table, the water, the felt whitewater and breaking, the foam field.
+      const feltOff = off as unknown as { whitewater: Float64Array };
+      const feltOn = on as unknown as { whitewater: Float64Array };
+      expect(same(off.roller!.table, on.roller!.table)).toBe(0);
+      expect(same(off.solver.h, on.solver.h) + same(off.solver.qx, on.solver.qx) + same(off.solver.qz, on.solver.qz)).toBe(0);
+      expect(same(feltOff.whitewater, feltOn.whitewater) + same(off.breaking.strength, on.breaking.strength)).toBe(0);
+      expect(same(off.feltBreaking, on.feltBreaking) + same(off.foam.dense, on.foam.dense)).toBe(0);
+      // Off: today's copy, as `writeRoller` wrote it before the switch (the felt table, the curl's cut, the fray).
+      today.set(off.roller!.table);
+      off.curl!.drawBand(today, off.spilling!, off.roller!, off.solver.time, lookToday);
+      frayBand(today, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, off.solver.time,
+        { direction: off.spilling!.options.direction, age: off.curl!.bandAge, young: off.curl!.span,
+          ...(off.spilling!.options.groups?.length ? { directions: off.curl!.bandDirection } : {}) });
+      expect(same(drawnOff, today) + same(lookOff, lookToday)).toBe(0);
+      for (let o = 0; o < drawnOff.length; o += ROLLER_STRIDE) {
+        if (drawnOff[o + ROLLER_FIELD.scale] > 0) drawn += 1;
+        if (drawnOn[o + ROLLER_FIELD.scale] > 0) lit += 1;
+      }
+    }
+    expect(on.roller!.counts.born).toBeGreaterThan(0);
+    expect(drawn).toBeGreaterThan(0);
+    expect(lit).toBeGreaterThan(0);
+    expect(on.bandCounts!.dropped).toBe(0);
+  }, 900_000);
+
+  it('travels in the sea\'s config from the address, and a room pins it absent', () => {
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const settings = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    vi.stubGlobal('location', { search: '' });
+    expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('foamBody');
+    for (const search of ['', '?foamBody', '?foamBody=on', '?foamBody=shade', '?foambody=band']) expect(foamBodySwitch(search), search).toBe('off');
+    expect(foamBodyConfig('?foamBody=band')).toEqual({ foamBody: 'band' });
+    vi.stubGlobal('location', { search: '?foamBody=band' });
+    expect(surfZoneConfigFor(settings, 5, false).foamBody).toBe('band');
+    expect(surfZoneConfigFor(settings, 5, false, { foamBody: undefined }).foamBody).toBeUndefined();
+    vi.unstubAllGlobals();
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('foamBody: undefined');
+  });
+});

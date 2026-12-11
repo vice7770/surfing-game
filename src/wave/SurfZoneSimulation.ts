@@ -45,6 +45,7 @@ import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
+import { DrawnBandBuilder, applyClock, type DrawnBandCounts } from './drawnBand';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -1045,6 +1046,13 @@ export interface SurfZoneConfig {
    */
   rippleKeep?: 'on';
   /**
+   * Round G11's foam (`?foamBody=band`, docs/research/water-look-g11, phase 0c): the roller band drawn by crest
+   * (`drawnBand.ts`): every live lens, the pieces of one crest merged, a breaking gap bridged, the ends ramped after the
+   * landing flash. Drawn only (`writeRoller`'s copy): the felt table, the water and everything the rider meets are
+   * untouched. Absent: as before. Online rooms pin it absent.
+   */
+  foamBody?: 'band';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
@@ -1940,6 +1948,12 @@ export class SurfZoneSimulation {
   private readonly tubeTouchdown?: Float64Array;
   private readonly tubeZ?: Float64Array;
   /** The roller front's toe line for the drawn spray (`rollerToes`), kept for the step it was written at. */
+  /** `?foamBody=band`'s builder and scratch (`writeRollerByCrest`), and its last build's counts. */
+  private bandBuilder?: DrawnBandBuilder;
+  private readonly bandEntry = new Float32Array(ROLLER_STRIDE);
+  private readonly bandMeta = { age: 0, since: 0, height: 0, direction: 1 };
+  private readonly bandClock = { since: 0, age: 0, scale: 0, reach: 0 };
+  bandCounts?: DrawnBandCounts;
   private toes?: RollerToes & { readonly table: Float32Array; readonly look: Float32Array; time: number };
   /** The whitewater whose foam is drawn with the spilling lip on: the front's, held back until each curl lands. */
   private readonly drawnWhitewater?: Float64Array;
@@ -3108,6 +3122,7 @@ export class SurfZoneSimulation {
    */
   writeRoller(into: Float32Array, look?: Float32Array): number {
     if (!this.band) return 0;
+    if (this.config.foamBody === 'band' && this.curl && this.roller) return this.writeRollerByCrest(into, look);
     into.set(this.band.table);
     if (this.curl && this.roller) {
       this.curl.drawBand(into, this.spilling!, this.roller, this.solver.time, look && look.length > 0 ? look : undefined);
@@ -3120,6 +3135,62 @@ export class SurfZoneSimulation {
       }
     }
     return this.solver.nx;
+  }
+
+  /**
+   * `?foamBody=band` (round G11 phase 0c): `writeRoller`'s drawn copy by crest (`drawnBand.ts`). Every live lens's entry
+   * (`SpillingRoller.lensEntry`), cut to its curl's white as `drawBand` cuts a table entry (`SpillingCurl.drawEntry`),
+   * merged by crest, bridged where the felt whitewater breaks across a gap, seated, ramped at its ends, then frayed as
+   * today's. It reads the lenses, the front and the felt whitewater, and writes only `into`, `look` and the curl's band
+   * ages (drawn only, as `drawBand` writes them): the felt table is never touched.
+   */
+  private writeRollerByCrest(into: Float32Array, look?: Float32Array): number {
+    const roller = this.roller!;
+    const curl = this.curl!;
+    const front = this.spilling!;
+    const { nx, nz, zCenters } = this.solver;
+    const time = this.solver.time;
+    const builder = this.bandBuilder ??= new DrawnBandBuilder(nx, this.solver.dx);
+    const entry = this.bandEntry;
+    const meta = this.bandMeta;
+    const clock = this.bandClock;
+    builder.clear();
+    for (let column = 0; column < nx; column += 1) {
+      for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+        const id = roller.lensEntry(column, slot, entry, 0);
+        if (id < 0) continue;
+        const base = entry[ROLLER_FIELD.crest];
+        // Phase 0d: a crest the band already drew white keeps that white's clock (`DrawnBandBuilder.clock`).
+        const older = builder.clock(column, base, time, clock) ? clock : undefined;
+        if (curl.drawEntry(entry, 0, column, id, front, roller, time, meta, older)) {
+          // As white and as far down the face as the crest was drawn: a new lens's felt scale and length start small.
+          applyClock(entry, 0, base, clock);
+          builder.noteInherited();
+        }
+        if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
+        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction });
+      }
+    }
+    const white = this.whitewater!;
+    const whiteOnFace = (column: number, crest: number, length: number) => {
+      let most = 0;
+      for (let iz = 0; iz < nz; iz += 1) {
+        const z = zCenters[iz];
+        if (z < crest) continue;
+        if (z > crest + length) break;
+        const value = white[iz * nx + column];
+        if (value > most) most = value;
+      }
+      return most;
+    };
+    builder.build(into, look && look.length > 0 ? look : undefined, curl.bandAge, curl.bandDirection, whiteOnFace, time);
+    this.bandCounts = builder.counts;
+    if (this.spilling!.options.drawnEdges) {
+      frayBand(into, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, time,
+        { direction: this.spilling!.options.direction, age: curl.bandAge, young: curl.span,
+          ...(this.spilling!.options.groups?.length ? { directions: curl.bandDirection } : {}) });
+    }
+    return nx;
   }
 
   /**
