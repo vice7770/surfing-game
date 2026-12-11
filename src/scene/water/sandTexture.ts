@@ -69,9 +69,13 @@ export function sandTextureFragment(water: boolean): string {
   // also gives the exposed lower beach some moisture before the first wave reaches it.
   float sandWaterDepth = waterHeightAt( vSeabedWorld.xz ) - vSeabedWorld.y;
   float sandSwash = texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r;
-  float sandSurfaceDamp = sandSwash * ( 1.0 - smoothstep( 0.025, 0.14, sandWaterDepth ) );
-  float sandWet = max( sandTideDamp, max( sandSwash, smoothstep( 0.0, 0.23, sandWaterDepth ) ) );`
-    : '  float sandSurfaceDamp = 0.0;\n  float sandWet = sandTideDamp;';
+  // The wetness grid interpolates across the leading edge. Saturate the ground
+  // under the thin wash before the beach water becomes opaque at 7.5 cm.
+  float sandWash = smoothstep( 0.0, 0.018, sandWaterDepth );
+  float sandSurfaceDamp = max( sandSwash, sandWash ) * ( 1.0 - smoothstep( 0.075, 0.14, sandWaterDepth ) );
+  float sandWet = max( sandTideDamp, max( sandSwash, sandWash ) );
+  float sandExposed = 1.0 - smoothstep( 0.008, 0.075, sandWaterDepth );`
+    : '  float sandSurfaceDamp = 0.0;\n  float sandWet = sandTideDamp;\n  float sandExposed = 1.0;';
   return /* glsl */ `
 {
   vec2 sandWorld = vSeabedWorld.xz;
@@ -88,18 +92,23 @@ export function sandTextureFragment(water: boolean): string {
   // Fade detail once the pixel footprint is large relative to its texel scale.
   float sandGrainFade = 1.0 - smoothstep( 0.45, 1.8, sandGrainWidth );
   float sandMottleFade = 1.0 - smoothstep( 3.5, 14.0, sandGrainWidth );
-  float sandTideDamp = 1.0 - smoothstep( -0.07, 0.22, vSeabedWorld.y - sandTide + 0.035 * sandBroad );
+  float sandHeight = vSeabedWorld.y - sandTide + 0.035 * sandBroad + 0.012 * sandMottled;
+  float sandTideDamp = 1.0 - smoothstep( -0.07, 0.22, sandHeight );
 ${shoreline}
   float sandDetail = 0.028 * sandMottled * sandMottleFade + 0.024 * sandGrain * sandGrainFade;
-  float sandDamp = max( 0.65 * sandTideDamp, sandSurfaceDamp );
+  // Break up the drying margin without shifting the waterline or fully wet sand.
+  float sandMargin = sandSurfaceDamp * ( 1.0 - sandSurfaceDamp );
+  float sandDamp = max( 0.65 * sandTideDamp, sandSurfaceDamp + 0.55 * sandMargin * sandMottled );
   // The R/G channels are centred luminance from two scans of beach sand.
   // Both repeat on the same metre grid, with a slow warp to soften repetition.
   vec2 sandScanUV = sandRotate( sandWorld ) / 2.0 + 0.10 * vec2( sandBroad, sandLow );
   vec2 sandScan = texture2D( canyonSandDetail, sandScanUV ).rg - 128.0 / 255.0;
   // A second orientation at a larger scale keeps patches visible at walking distance.
-  vec2 sandPatchUV = sandRotate( sandScanUV ) * 0.37 + vec2( 0.31, 0.59 );
+  // Stretch the larger deposits along the beach and bend them around small ridges.
+  vec2 sandPatchUV = sandWorld * vec2( 0.085, 0.32 ) + 0.13 * vec2( sandLow, sandBroad );
+  sandPatchUV.y += 0.024 * sandMottled;
   vec2 sandPatch = texture2D( canyonSandDetail, sandPatchUV ).rg - 128.0 / 255.0;
-  float sandScannedDetail = mix( 0.84 * sandScan.x + 0.52 * sandPatch.x,
+  float sandScannedDetail = mix( 0.78 * sandScan.x + 0.72 * sandPatch.x,
                                 0.43 * sandScan.y + 0.28 * sandPatch.y, sandDamp );
   // Approximate relief from the dry scan's change toward the sun over 1.5 cm.
   // The scan is luminance, so limit the apparent slope at dark mineral flecks.
@@ -115,7 +124,7 @@ ${shoreline}
   // A thin film catches sky light at grazing angles while the swash drains.
   vec3 sandView = normalize( cameraPosition - vSeabedWorld );
   float sandGrazing = 1.0 - clamp( sandView.y, 0.0, 1.0 );
-  float sandFilm = smoothstep( 0.25, 1.0, sandSurfaceDamp + 0.35 * sandPatch.y );
+  float sandFilm = sandExposed * smoothstep( 0.35, 1.0, sandSurfaceDamp + 0.65 * sandPatch.y );
   sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
   diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
 }
