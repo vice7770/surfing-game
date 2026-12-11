@@ -95,3 +95,73 @@ Disagreement first:
 - **Kirra reference (3.4):** it found the tube and the turns mostly with "arms at or below shoulder height" and "weight biased toward the back foot at the loaded part of every turn". Here the arms go ABOVE the head once (25.2-25.9) and the loaded part of the sit-down has the front foot light and the hips aft, which agrees with "weight back" but in a way Kirra never shows: a seat on the deck. Kirra's "tall, low, tall" cycle is present here too (deep fold 24.4-24.667, tall-ish 24.9-25.1, then the seat), but the seat here is lower than Kirra's lowest reading (about 50-60 % in its tube, by its own estimate); I give this seat no percentage, only that the hips are near the deck.
 - **Movement map "Recovering from a wobble" (clips 14, 20, 21, 24):** those clips record a recovery as a stand-up out of foam or a chest-down attitude with hands down; here the recovery is a **seat on the deck with one arm up and the hips back**, then a leg drive to a stand in about 0.4 s. In clips 20 and 21 the hands went down; here one hand goes UP. That is a different kind of wobble: the movement map's steps 1-3 do not describe this one.
 - **Agreement:** the 4-beat shape of a turn (fold, open, arms wide) matches the Kirra loading-to-exit order; the arms-wide opening at the exit matches Kirra's "arms track the trunk rotation".
+
+## The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 02:22 UTC)
+
+I checked the read on fresh frames in my own tab, after skipping two pre-roll ads. The player offers hd720, medium and tiny, so 720p is the ceiling, as the read says. Every frame was stamped, and each requested time equalled the time reached.
+- **The frame grid:** 13 seeks on a 1/120 s grid from 25.0, each differenced on a 256×144 copy.
+- **Whole-frame survey tiles:** 23.7, 23.8, 24.3, 24.5, 24.667, 24.8, 24.9, 25.0, 25.133, 25.3, 25.45, 25.6, 25.8, 26.0, 26.2, 26.333, 26.5 and 26.567.
+- **At 1:1:**
+  - 24.4, 24.533, 24.667, 24.733, 24.8 and 24.9;
+  - 25.45, 25.533, 25.6 and 25.667;
+  - 26.1, on a 25 px grid.
+- **At about 0.5–0.95×:** 25.133, 25.3, 25.7, 25.8, 25.9, 26.0, 26.233, 26.333 and 26.467.
+
+**Confirmed.**
+- **The frame grid.** A new picture comes every fourth 1/120 s step (differences 6.5–7.5 of 255, zero between), so the stream carries 30 pictures a second. No slow-motion factor was found.
+- **The cut** falls between 23.7 and 23.8. 23.7 belongs to a different shot: sun on the water, and no rider.
+- **The fold from behind, at 24.4–24.533:**
+  - the trunk near horizontal;
+  - the hips high and back;
+  - the board end-on to the lens, hiding the feet.
+- **The open,** to an upright trunk with the arms wide at shoulder height, while the board turns from end-on to broadside.
+- **The recovery from very low.**
+  - At 25.3–25.533 the front leg is long toward the nose and the rear leg is folded under. The hips are at about the level of the foam, the torso is upright, and one arm is straight overhead.
+  - At 25.6–25.667 the front leg bends.
+- **Back on her feet.**
+  - At 25.8 the board is under her and she is in a deep crouch.
+  - By 26.0–26.1 she has risen to a low-to-mid crouch with the arms forward. That is the read's "standing crouch", not a tall stance.
+  - The rear foot is on the tail at 26.333.
+- **The end:** spray from 26.467, and a white frame at 26.567.
+
+**Corrected.**
+1. **The other hand goes down.** Through 25.45–25.8, while one arm is straight overhead, the other hand reaches down to the foam's surface beside her. Whether it touches the water or the rail cannot be told.
+   - The read's own row for 25.333–25.6 says "the other hand down toward the water". Its arm summary, its mapping and its comparison with the movement map drop that hand.
+   - So the comparison should read: this recovery has a hand down, as in map clips 20 and 21 and in clip 37, and one arm thrown up, which those clips do not show.
+   - It is not "a different kind of wobble" outright. The raised arm is what is new.
+2. **The seat is not established.** The hips drop to about the level of the foam, which hides the deck, so whether she sits on the board cannot be seen. Read "a recovery from very low, the hips at about deck level", not "a sit-down on the board".
+3. **The open's timing.** The trunk rises and the arms go wide between 24.533, still folded, and 24.733, already open; at 24.667 she is halfway. So the open takes about 0.2 s and is complete by 24.733, not 24.733–24.9. The interval from the fold to the arms-wide stand is likewise about 0.2 s, not 0.4.
+
+**The game's side.** The read did not read the game code, which the brief asked for; its mapping rows use the brief's names only. The movement-map merge will check those rows against the game.
+
+**Codex's notes, read after this document was pushed** (`codex/clip-candidates`, `codex-candidates.md`, "4. Surfing With My Sister Coco Ho"):
+- **They agree on:**
+  - 1280×720 at 29.97 fps;
+  - one water-level pass along the open face;
+  - a low approach, then a rise and redirection around 24.74–25.74;
+  - spray from about 26.40;
+  - no rate or depth claimed;
+  - no identity assumed for the rider. The description's credits name the filmers and the reef, not this rider.
+- **Codex's landmark window, 26.07–26.14,** offered for the knees and the outer hip. I looked at 26.1 at 1:1 on a 25 px grid:
+  - she faces a lens at the waterline, below the deck, and the knees bend toward it;
+  - at 720p the knees and the hip joint are soft-edged;
+  - I placed no set of landmarks that passes the thigh/shin gate.
+
+  So this window gives no depth either. Codex made no such measurement, and none is claimed here.
+- **Codex does not mention** the recovery from very low or the arm thrown overhead.
+
+**What clip 38 adds to the movement map** (to be merged with the other clips):
+1. **A recovery from very low.**
+   - The hips drop to about deck level, with the front leg long and the rear leg folded under.
+   - One arm is thrown straight overhead while the other hand reaches to the water.
+   - Then the legs drive her back up to a crouch in about 0.4 s (25.6 to 26.0).
+   - The game has no recovery like this: a body that low falls.
+2. **A fold with the hips high and back** (seen from behind), opening to arms wide at shoulder height in about 0.2 s while the board turns broadside. The trunk and the arms open as the board turns.
+3. **Tall, low, tall again, with no rest,** inside 2.7 s.
+4. **The arms independent of the trunk.** One arm rises while the trunk stays upright and the hips fall.
+
+**Still open:**
+- every depth figure, since both rulers are refused;
+- whether she sits on the board;
+- the ending in the spray;
+- the rider's identity.
