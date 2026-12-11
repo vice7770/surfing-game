@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 19:25 UTC (coordinator): the board's hold is added to walk-map round 1, at his word.**
+  - **His concern:** he said the board "is off" in walking mode and asked whether it is the same model as in the
+    water.
+  - **My answer:** yes. The walk uses the same model as the ride's board (`createBoardMesh(buildBoardShape())`) and
+    the board design he picks, and that model is unchanged between Codex's base and his ride build. Codex set the
+    hold by hand in `BeachWalker.pose()`.
+  - **His words:** about 19:23 UTC, "Yes, add it", answering "Add the board's hold to the walk round?".
+  - **What changes in the round:** the builder measures the hold from the videos and applies it behind
+    `?beachWalk=full`. It measures:
+    - the height under the arm;
+    - the grip point along the board;
+    - nose up or down, the turn onto the rail, and toe in or out;
+    - any movement with the step.
+
+    With the switch off, the walk keeps Codex's hold. The board model and its size stay as they are.
+  - **Brief:** the builder records this as an addendum to its brief on `claude/beach-walk-map`.
 - **Status, 2026-12-11, about 19:20 UTC (coordinator): a new track, the beach walk. Codex's beach preview has been
   reviewed, and walk-map round 1 has been dispatched at his word.**
   - **Codex's work:** `codex/canyon-beach-preview` d5352f09, pushed about 18:19 UTC.
