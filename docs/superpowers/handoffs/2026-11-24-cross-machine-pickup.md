@@ -42,6 +42,22 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 02:10 UTC (surfer track): clips 36–37 read and reviewed, clip 38 being read; phase 12 still running.**
+  - **Clip 36** (Maui follow cams; `claude/video-ref-36` c05e741b, reviewed 5943bc4e): a true 60 fps follow cam from behind.
+    - It adds an air: about 0.7 s, with an arm overhead and a folded landing.
+    - It adds a pivot whose parts go in order: the board and the front leg, then the trunk, then the shoulders and head,
+      and the arms last.
+    - Its leg-depth percentages are withdrawn. From behind the head has no chin to measure to, and the close wide lens
+      draws it larger than the legs. Codex refused the same.
+  - **Clip 37** (Mason Ho, Indonesia; `claude/video-ref-37` 440aabe1, reviewed 2ef1ae6e): slow motion at 30 pictures a
+    second, factor unknown.
+    - The reader's fall is a recovery. The feet stay on the board while the trunk goes past horizontal and the hands
+      reach down, and a deep crouch carries him until he stands. Codex's "partial recovery" agrees.
+    - In the game a lean that size is a fall.
+  - The registry and the consult log are on `claude/the-record` fe99df46.
+  - **Next clips:** clip 38 (a Coco Ho session) is being read blind on `claude/video-ref-38`. Then clip 39, after checking
+    whether it is the same film as clip 35, and clip 40. The movement map is updated after them.
+  - **Phase 12** (the yaw split) has not reported yet.
 - **Status, 2026-12-11, 01:51 UTC (surfer track): 3.9q phase 11 reviewed and phase 12 (the yaw split) dispatched;
   clips 34–35 read and reviewed, clip 36 being read.**
   - **Phase 11** (`claude/held-line` 6fad1d72; tests only) gave the fins twice and four times their grip
