@@ -22,3 +22,21 @@ Vicente asked "do you have the movement for me to see?" and then "Yes, make the 
 - **Only `page.html` changed.** `moves.json` and `movement-map.md` stay at version 1 (29 clips).
 - **Corrected:** version 1's clip note said clips 1, 4 and 31 were not read. They were read. The note was fixed in the live page at 20:06, before version 2.
 - **Checked against the reads:** clip 31's times (prone at 2.9 s, up at 3.0 s) and Kirra's vertical hit (43.7–46 s) match. The new section renders, no label sits on a figure, and the page holds no paths.
+
+## Version 3 (drafted by a Sonnet agent for the coordinator), 2026-12-11
+
+Coordinator's check: pending
+
+- **What it adds:** clips 34-40, from a search by Codex and read blind by Sonnet readers. Where the coordinator's review corrected a read, the page uses the review.
+  - **The header list:** the feet, overhead-arm, two-arm and head items are extended or replaced. Three new items: lows in a row, legs that bend differently, a trunk that folds on its own.
+  - **Move 1 (pop-up):** clip 35's pop-up of about 0.55-0.6 s.
+  - **Move 2 (setting up the wave):** one new step, the same rhythm in clips 34, 35, 36, 38 and 40.
+  - **Move 3 (trim and drive):** clip 34's held tube crouch, clip 40's held crouch with both hands together, the hip hinge (clips 35 and 36) and the arms as their own channel (clip 35). Two sketches added (move 3 and move 9).
+  - **Move 5 (bottom turn):** clip 37's hand in the water.
+  - **Move 6 (top turn and re-entry):** clip 39's vertical re-entry, clip 37's arm and board, clip 34's two lip hits, clip 36's air, and the overhead arm going up before the board is vertical.
+  - **Move 8 (cutback and roundhouse):** clip 36's pivot in order, clip 40's 180-degree swing and low pivot.
+  - **Move 9 (recovering from a wobble):** three saves (clips 37, 38 and 40).
+  - **Move 10 (wipeout):** clip 40's forward fold and fall.
+  - **"What the clips can't measure":** the leg depth and slow-motion cards name clips 34-40.
+- **Size:** 10 moves, 38 clips (39 table rows, because clip 30 has two parts), 210 clip links.
+- **Only `page.html` changed.** `moves.json` and `movement-map.md` stay at version 1 (29 clips).
