@@ -22,6 +22,15 @@
   - **G11** runs on Opus at high, on `claude/foam-body` from `claude/ride-look-legs` c3409c54.
     - Its brief, `docs/research/water-look-g11/BRIEF.md`, is updated in this commit. It now starts with phase 0b: find
       why the foam stands mid-face with a hard cut, and hand back with pictures before any fix.
+- **Status, 2026-12-11, about 17:46 UTC (surfer track): his climb answer is "Board under, then climb"; P2 is closed.**
+  - **His answer,** at about 17:35 UTC through the orchestration, is part 5's option 1. He kept the order: the duck dive measurement, then the climb fix. The model is Opus.
+  - **The climb fix is queued as 3.9k part 7.**
+    - `claude/climb-under` d522e11c, from 5ab6d687. The brief is `docs/research/stability/climb-under/BRIEF.md`. Opus at high.
+    - Phase 1 is a climb bench of 30+ falls per water. Phase 2 is the switch: the hands bring the board under the chest before the climb.
+    - It is held: `<scratch>/39k7/HOLD` is in place, and the dispatch prompt is ready.
+  - **Part 6 now stops after its measurement** (my addendum about 17:42 UTC). Its phase 2 resumes after part 7.
+  - **P2 is closed and not built.** At about 16:33 UTC the orchestration told him it stays a switch and is off. It reopens only if he brings it up.
+  - **Recorded:** consult log 80b332d2.
 - **Status, 2026-12-11, about 17:39 UTC (surfer track): 3.9k part 6 is dispatched (the far-out duck dive, his fix 2).**
   - **The round:** `claude/duck-far` 493f0472 (from `claude/climb-hold` 5ab6d687), on Opus at xhigh. The brief is `docs/research/stability/duck-far/BRIEF.md`. The record is consult log a14d5894.
   - **Phase 1:** at least 12 far-out meetings per way per water on T and K (part 4 had one), a timing sweep, and each dive's pitch both in the world and against the local surface. Each dive also gets a pitch-moment ledger.
