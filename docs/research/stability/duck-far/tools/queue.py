@@ -4,6 +4,7 @@ Jobs file lines:
   cmd|<marker>|<zsh command>   started when <marker> does not exist or is empty;
   gate|<path>                  later jobs wait until <path> exists; if its first word is 'skip', the jobs up to 'endgate' are dropped;
   endgate
+  waitdone|<rows.jsonl>        later jobs wait until that run's last row is its `done` row (amendment A1: K pairs with T)
 A job starts only while
   - no file <scratch>/39k6/HOLD exists (the coordinator's HOLD: a running job finishes, nothing new starts),
   - fewer than MINE of this round's game processes run (node with --max-old-space-size whose command holds /39k6/),
@@ -34,6 +35,17 @@ def counts():
     return sum('/39k6/' in l for l in p), len(p)
 
 
+def finished(path):
+    try:
+        with open(path, 'rb') as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 4096))
+            tail = f.read().decode('utf8', 'replace').strip().splitlines()
+        return bool(tail) and '"kind":"done"' in tail[-1]
+    except OSError:
+        return False
+
+
 def log(msg):
     print(time.strftime('%H:%M:%S', time.gmtime()), msg, flush=True)
 
@@ -45,6 +57,8 @@ for line in open(sys.argv[1]):
         continue
     if line.startswith('gate|'):
         pending.append(('gate', line.split('|', 1)[1]))
+    elif line.startswith('waitdone|'):
+        pending.append(('waitdone', line.split('|', 1)[1]))
     elif line == 'endgate':
         pending.append(('endgate',))
     elif line.startswith('cmd|'):
@@ -62,6 +76,13 @@ while pending or running:
     while pending:
         if pending[0][0] == 'endgate':
             pending.pop(0)
+            continue
+        if pending[0][0] == 'waitdone':
+            path = pending[0][1]
+            if not finished(path):
+                break
+            pending.pop(0)
+            log(f'done seen {os.path.basename(path)}')
             continue
         if pending[0][0] == 'gate':
             path = pending[0][1]

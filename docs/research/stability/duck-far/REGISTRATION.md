@@ -226,3 +226,37 @@ Smoke runs from uncommitted bundles (`<scratch>/39k6/smoke/`), to check the harn
   address.
 
 Nothing else was run before this registration.
+
+## A1. Amendment 1 (2026-12-11, about 18:32 UTC, before any K row and any row of seeds 4–6)
+
+**What I saw, and only this, before writing it** (T's seeds 1–3, running since 18:13, at about 110 s of sea each): the far-out
+meetings come one set per wave. Breaking of 0.3 first appears 38–48 m inside the break point on most waves; a far-out
+meeting happens only when a wave breaks over the paddlers' own place, and then one set (of whichever age is there) meets it,
+not several. So far 2 waves gave 2 meetings per way, and the sweep's starts of 1–15 m began together, because the broken
+water first appeared 0.5–4.5 m away. I also read one dive's trace and ledger (seed 3, set 15, on time); the predictions in
+§8 are not changed.
+
+**The consequences for the yield.** Meetings per way are about the number of far-out waves, about one in 2.5–3 min per seed.
+Seeds 1–3 (30 min of sea) may give about 11, near M1's 12. Run as registered, K's seeds 1–3 and the gated seeds 4–6 would
+take the ocean slot to about 23:30 UTC, ahead of the climb fix.
+
+**The changes (they govern only rows not yet made):**
+1. **K pairs with T.** K's seeds 1–3 run their chain as registered (C1) and their staggered sets only at the sea times of T's
+   staggered sets that met broken water far out, with the same variants (`--pairWith <T's rows>`, the harness's only change).
+   The sea is the same on both waters (ghost paddlers; the felt breaking is the sea's, not the water's), so the paired sets
+   start at the same places and times as T's. K's rows become paired with T's by seed, spawn time and variant; K meets what T
+   met unless its own flow moves the paddlers apart, which is reported. A K job starts once its T run has finished
+   (`waitdone` in `tools/queue.py`).
+2. **Seeds 4–6, if the gate opens:** 6 min of sea each (not 10), without the sweep (its starts collapse), staggered every 4 s
+   on T; K paired as in 1.
+3. The gate is still read on T's seeds 1–3 alone, and M1 is counted as registered, over both runs' meetings per water.
+4. **A check of the premise (C3, added):** on each seed, K's sea survey equals T's in breaking and surface height at every
+   shared row (to 10⁻⁶); a failure holds K's rows until explained.
+
+**Costs:** K's seeds about 45 min together instead of about 80; seeds 4–6 about 35 min (T) and 25 min (K). The last
+registered row then lands at about 21:15 UTC with the gate open, about 20:15 without.
+
+Two readers are added with this amendment: `tools/trace.py` (one dive's rows) and `tools/figure.py` (the picture for
+Vicente). The T runs of seeds 1–3, the flat run and every line, control and prediction stand. The T runs keep the bundle built from
+52d1856f (kept as `<scratch>/39k6/bin/duck-far-52d1856f.mjs`); K and seeds 4–6 run from the amended commit's bundle, whose
+only change is `--pairWith`.

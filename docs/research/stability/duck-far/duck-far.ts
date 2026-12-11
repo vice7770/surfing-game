@@ -26,7 +26,7 @@
  *   node duck-far.mjs --seed 1 --minutes 6 --every 4 --sweep --ocean '&cueLater=on…&barBreak=vb' --rows T-s1.jsonl
  *   node duck-far.mjs --flat --ocean '&cueLater=on…' --rows flat-T.jsonl
  */
-import { appendFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
@@ -56,6 +56,13 @@ const FLAT = flag('flat');
 const OCEAN = option('ocean') ?? '';
 const ROWS = option('rows');
 const SURVEY = option('survey');
+/**
+ * Amendment A1 (REGISTRATION.md): `--pairWith <T rows>` spawns the staggered sets only at the sea times of the other run's
+ * staggered sets that met broken water far out (a measured far-out paddler), with the same variants, instead of every
+ * `--every` s. The chain runs as always. On the same seed the sea is the same (ghost paddlers), so the paired sets start
+ * at the same places and times as those that met on the other water.
+ */
+const PAIR = option('pairWith');
 /** The waters in this process: T (today's), K (`flowW=kinematic`), or both on the same sea. */
 const WATERS = (option('waters') ?? (OCEAN.includes('flowW=kinematic') ? 'K' : 'T')).split(',');
 const inside = 25;
@@ -581,13 +588,26 @@ function oceanMode(): void {
   };
   for (const { w } of waters) spawnSet(0, true, w);
   const steps = Math.round((MINUTES * 60) / STEP);
-  const everySteps = EVERY > 0 ? Math.round(EVERY / STEP) : 0;
+  const everySteps = EVERY > 0 && !PAIR ? Math.round(EVERY / STEP) : 0;
+  const pairSteps = new Set<number>();
+  if (PAIR) {
+    const spawned = new Map<number, number>();
+    const met = new Set<number>();
+    for (const line of readFileSync(PAIR, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      const r = JSON.parse(line) as Record<string, unknown>;
+      if (r.kind === 'set' && r.chain === 0) spawned.set(r.set as number, r.sea as number);
+      if (r.kind === 'dx' && r.far === 1 && r.chain === 0 && r.setback !== undefined) met.add(r.set as number);
+    }
+    for (const id of met) pairSteps.add(Math.round(spawned.get(id)! / STEP));
+    rowOut({ kind: 'pair', seed: SEED, from: PAIR.split('/').pop(), sets: [...met].sort((a, b) => a - b), steps: [...pairSteps].sort((a, b) => a - b) });
+  }
   let measured = 0;
   let abandoned = 0;
   const started = performance.now();
   const rawOf = new Map(waters.map((x) => [x.water, x.raw]));
   for (let step = 0; step < steps; step += 1) {
-    if (everySteps > 0 && step > 0 && step % everySteps === 0) spawnSet(step * STEP, false);
+    if ((everySteps > 0 && step > 0 && step % everySteps === 0) || pairSteps.has(step)) spawnSet(step * STEP, false);
     runner.advance(1);
     const sea = (step + 1) * STEP;
     if (SURVEY && step % 15 === 0) {
