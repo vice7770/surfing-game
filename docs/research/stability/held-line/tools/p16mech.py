@@ -127,6 +127,7 @@ for run in (kick, solve):
                 if m is not None:
                     RES[(run, sc, seed, wave)] = m
 
+COLS = {}
 print('# 3.9q phase 16, amendment Y.1: the mechanism test (`tools/p16mech.py`)\n')
 print('A constant 10 N m into the face from the first held step, kicked on the bare board (`applyImpulse`, as phases '
       '13-15) or added to the solve\'s right-hand side (`HANDS=push`). p50 (p10 / p90) over the paired rides; tS 0-0.05 s; '
@@ -153,9 +154,9 @@ for run in (kick, solve):
     label = 'kicked' if run == kick else 'in the solve'
     print(f"| {label} (`{run}`) | {len(keys)} | {tri(col['turn'], 2)} | {tri(col['dturn'], 2)} | {tri(col['beta'], 2)} | {tri(col['dbeta'], 2)} | "
           f"{tri(col['am'])} | {tri(col['dam'])} | {tri(col['ratio'], 2)} | {tri(col['dimp'])} | {tri(col['dent'])} | {tri(col['dD'])} |")
-    RES[('col', run)] = col
+    COLS[run] = col
 
-ck, cs = RES[('col', kick)], RES[('col', solve)]
+ck, cs = COLS[kick], COLS[solve]
 hk, hs = q(ck['dturn']), q(cs['dturn'])
 rk, rs = q(ck['ratio']), q(cs['ratio'])
 print(f"\nY.1's rule: the kicked heel (less slip0) {f(hk, 2)} deg is {f(hk / hs if hs else None, 1)} x the in-solve "

@@ -299,12 +299,12 @@ for sc in scripts:
     print(f"| `{sc}` | {tri(o['qH'])} | {tri(o['mH'])} | {f(q(o['yq']))} / {f(q(o['ym']))} | {tri(o['rid'])} | {tri(o['prid'])} | {f(q(o['aT']), 0)} / {f(q(o['aT'], .9), 0)} | {f(q(o['aT0']), 0)} / {f(q(o['aT0'], .9), 0)} | {tri(o['yaw'])} | "
           f"{f(q(o['serve']), 3)} / {f(q(o['serve'], .9), 3)} | {f(q(o['slipe']), 2)} | {f(q(o['tgt']), 2)} |")
 print('\n## The water\'s roll by part (mean, N m, + into the face)\n')
-print('| script | window | the water | ' + ' | '.join(x[1:] for x in QW) + ' |')
+print('| script | window | the water (p50) | ' + ' | '.join(x[1:] for x in QW) + ' |')
 print('|---|---|---|' + '---|' * len(QW))
 for sc in scripts:
     o = OUT[sc]
     for wn, _, _ in WWIN:
-        print(f"| `{sc}` | {wn} ({len(o[wn + 'water'])}) | {f(mean(o[wn + 'water']))} | " + ' | '.join(f(mean(o[wn + x])) for x in QW) + ' |')
+        print(f"| `{sc}` | {wn} ({len(o[wn + 'water'])}) | {f(mean(o[wn + 'water']))} ({f(q(o[wn + 'water']))}) | " + ' | '.join(f(mean(o[wn + x])) for x in QW) + ' |')
 print('\n## The ride (W.6): falls, and at each time the rides standing, on the face, ahead of the crest and their ground speed\n')
 print('| script | rides (left out) | fell within 2 s / 4 s / by 8 s | ' + ' | '.join(f'{T} s: standing, on the face, aoc p50 m, ground speed p50 m/s' for T in TIMES) + ' |')
 print('|---|---|---|' + '---|' * len(TIMES))

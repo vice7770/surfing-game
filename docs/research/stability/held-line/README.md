@@ -117,6 +117,9 @@
       tilt. The lean ends up in the ankle, at about four times what the sole can carry.
     - **Next proposed:** a small constant push instead of a hold, to see whether a moment you could supply keeps the
       board on the face without the falls.
+    - **Corrected by item 18:** the hand kicked the board outside the solve. Inside it, the held tilt drops 0–5 of 15
+      riders within 2 s, the hand needs about 40 N·m, the water rolls the board out of the face, and at 20° the board
+      keeps its speed.
 17. A small constant push on the board, instead of a hold, with its heading held on its path.
     - **Pressing the uphill rail into the face drops every rider down the face within half a second,** even at 10 N·m,
       a tenth of what your sole can carry. The water then rolls the board further in, so your feet must hold back four
@@ -127,6 +130,21 @@
     - **No push holds the line at speed.**
     - **Next proposed:** find which part of the water rolls a railed board further in, and ask the water-physics
       advisor whether it should.
+    - **Corrected by item 18:** the push kicked the board outside the solve. Inside it, the rail press drops 0, 1 and
+      12 of 15 riders within 2 s at 10, 20 and 40 N·m, the water rolls the board out of the face, and the nose push
+      barely moves the board.
+18. The test hands put inside the solve (phase 16).
+    - **Every test hand of phases 9–15 kicked the board outside the step in which it shares its motion with the water
+      it carries.** So in roll it acted about 26 times too hard at first, and in pitch about 10 times. The game's own
+      feet act inside that step.
+    - **Inside it, a board held 20° toward the top of the face holds the line**: on the face at about 9.5 m/s for 6 s,
+      12 of 15 riders there at 8 m/s or more at 4 s. But the line climbs, and 10 riders fall at the crest by 8 s.
+    - **The hold needs about 70 N·m into the face:** 40 from the test hand and about 31 from your feet. The water rolls
+      a banked board back out, as a real one's would.
+    - **The held heading still keeps you standing** (15 of 15 at 4 s), and the heading held at the keep-pace angle
+      still drops everyone within 2 s.
+    - **Next proposed:** the same 20° bank with its moment made by the rider against his own body, to see whether the
+      balance can hold it.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -182,6 +200,15 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
     second (`tools/p15why.py`);
   - the added-mass entry against the roll rate and the heave, and where the nose-pushed riders fall (inline checks,
     reported in the phase 15 section).
+- phase 16:
+  - X (05:40, before any run; ac362dff) and X.4b (05:46, the captive read's fix, after its smoke and before its runs);
+  - Y (05:58, the coordinator's redirect: the hands inside the solve, before any run under it; 1e042a66);
+  - Y.7 (06:11, the coordinator's addendum: phase 9's hold rerun, before its run; d0b39dd1).
+
+  These were added after rows were read and are not registered:
+  - where the reruns fall, 0.25 s before the fall (inline);
+  - Y.7's control on the fields both runs write, after its byte-for-byte control failed on the newer probe's added rows;
+  - the water's p50 beside its mean in `tools/p16hread.py`'s roll table.
 
 Every number below gives its input, sample, time and frame.
 
@@ -4414,24 +4441,370 @@ rail press into a roll the feet cannot hold, and the nose lift cost more speed t
 - The 2026-11-13 wall study (`docs/research/board-in-water/b-wall/README.md`) found no wall water on the Canyon.
   Whether the library's acceleration reaches the Canyon's samples here is not checked.
 
+## Phase 16: the test hands put inside the solve (amendments X, Y, Y.7)
+
+**The question.** The coordinator's brief (05:32) asked where the water's roll into the face comes from on a railed
+board. Its redirect (about 05:56) carried the water-physics advisor's read (`claude/rail-roll-read` a1511b44,
+`docs/research/water-physics/rail-roll-moment.md`): **the roll-in is the probe's, not the water's.**
+- Every test hand of this round kicked the bare board with `applyImpulse` before the substep's solve.
+- The water's added mass (about 16 times the board's own inertia in roll) is only inside the solve, and it carries
+  the kicked motion along for free.
+- So each hand acted many times harder than meant.
+
+The redirect asked four things:
+1. confirm the mechanism;
+2. put all three hands inside the solve;
+3. rerun phases 13–15's arms on the same 15 waves;
+4. say which readings stand.
+
+The addendum (about 06:05) asked the same for every earlier phase whose result used such a hand.
+
+**The answer.**
+1. **The advisor is right** [M].
+   - A 10 N·m kick on the bare board rolls it 15.0° further into the face within 0.05 s, and the ledger books 26 times
+     the push as the water's added mass.
+   - The same moment inside the solve rolls it 0.23° and books −0.4 times.
+2. **Phase 15's rail result falls.** Pressed inside the solve, the rail drops no rider within 2 s at 10 N·m (0 of 15,
+   against 15), 1 at 20 N·m and 12 at 40 N·m.
+   - The water rolls a railed board out of the face (−49 N·m p50 in the first half second), as it does a flat one.
+   - The nose push does almost nothing: 40 N·m lifts the nose 0.4°.
+3. **Phase 14's falls fall.** Held inside the solve at 15, 20 and 25°, the bank drops 1, 0 and 5 of 15 riders within
+   2 s, against 13, 15 and 15. The hand then needs about 40 N·m of roll, not 4–10.
+4. **A bank held at 20° holds the line by V.7**, the first arm of the round to do so.
+   - Its M a·s p50 on the face is +4 N, and 12 of 15 riders stand on the face at 8 m/s or more at 4 s.
+   - The board keeps 9.4–9.9 m/s from 2 s to 8 s.
+   - But it drifts back toward the crest, and 10 of 15 riders fall at the crest, 0.5–1.0 m ahead of it, between 3.4
+     and 7.8 s.
+   - The hold comes from a test hand outside the rider. The rider never makes that moment.
+5. **Phase 13's held heading stands.** In the solve 15 of 15 still stand at 4 s; 8 fall by 8 s, against 5.
+6. **Phase 9's hold** (Y.7): **it stands.** Held inside the solve, the heading hold is valid (|nose − A| p90 4.3°, against
+   11.9° kicked on these seeds). It drops all 22 placed riders within 2 s, at 0.8 s p50, against 19 of 22 kicked. So
+   phase 9's "the turns were not the cause" stands.
+
+**Runs** (bundle `hands-probe.mjs`, 1e042a66; his address on the Canyon with `vb`, Big seeds 1–4, A0, 8 s):
+
+| run | what | env beyond `PEEL=on` | UTC |
+|---|---|---|---|
+| `p16/A0` (X) | kicked, with the added-mass tap: `slip0`, `rail10`, `rail20` | `FINTAP`, `PITCH`, fins ×1, `SLIPHOLD=sys`, `AMTAP` | 05:50–06:05 |
+| `p16cap` (X) | the flat-water captive sweep; run as registered, **not read** (the redirect dropped it) | – | 06:05 |
+| `p16m-imp/A0`, `p16m-sol/A0` (Y.1) | `slip0` and `rail10`, a constant 10 N·m with no ramp, kicked and in the solve (the yaw hand kicks in both) | as `p16`, `PUSHRAMP=0` | 06:03–06:32 |
+| `p16h/A0` (Y.2) | every hand in the solve: `slip0`, `rail10/20/40`, `nose20/40`, `bank15/20/25` | as `p16`, `HANDS=yaw+bank+push` | 06:31–06:48 |
+| `p16q/A0` (Y.7) | phase 9's jobs, the hold in the solve: `hisway`, `band`, `hold` | `HANDS=yaw` | 06:45–07:02 |
+
+**One deviation:** Y.1 registered `SECONDS=1`, but the ride mode never reads it, so the mechanism's rides ran their full
+8 s. The read uses tS 0–0.05 s as registered. The full rides are reported below as extra arms.
+
+### The fix (amendment Y.0; `sline-probe.ts`, `HANDS=`)
+Each hand's angular impulse is added to the solve's right-hand side, in the world frame, in `AttachedRider.coupleYaw`.
+Every attached substep calls it just before the solve, where the rider's own push enters.
+- **The push:** τh about f (rail) or −left (nose).
+- **The bank hand:** the same PI on β, about t.
+- **The yaw hands** (U.7's `slipHold`, phase 9's `holdYaw`): the same rate command about the world's vertical, served
+  over each substep as J = (cmd − ω_y)(h/T)/(S⁻¹)_yy. Here T = 1/60 s, and S is the 6 × 6 system after the rider's
+  yaw coupling, so the water and the rider's legs share the turn.
+
+**The ledgers.** With a hand inside the solve, the ledgers' totals hold it, and so do their rider residuals. The
+reader (`tools/p16hread.py`) takes the hands out of the residuals.
+
+**Unset, `HANDS` kicks as before.** This is control 1.
+
+### The controls [M] (`out/p16-mech.md`, `out/p16h-read.md`)
+1. **The probe kicks as before with `HANDS` unset.** `p16m-imp`'s `slip0` rows at tS ≤ 1 s, of every kind phase 15
+   wrote, equal `p15/A0`'s byte for byte: 12,681 rows, 0 different.
+2. **The ledgers close on the board's own turn in the solve.**
+   - Roll: qAct on qTot has slope 0.9999–1.0017, R² 1.0000, on every arm with a push or bank hand.
+   - Pitch: 0.9965–0.9995.
+   - Yaw: yTot on I dω/dt has slope 0.9999–1.0019, R² ≥ 0.9998, on every arm.
+   - Along s: slope 1.0000, residual p50 0.12–0.13 N.
+3. **The yaw hand serves its command.** |ω_y − cmd| at a step's end is p50 0.044–0.165 rad/s in the solve, against
+   0.061 kicked. The hold's slide error is p50 0.7–1.8°, against 0.68° kicked.
+4. **The bank hand reaches its target.** β p50 is 14.9, 20.0 and 25.0°, with p10–p90 within ±0.8°.
+
+### The mechanism [M] (Y.1; `tools/p16mech.py`, `out/p16-mech.md`)
+A constant 10 N·m into the face from the first held step, with no ramp. The 15 rides are paired with `slip0` on the
+same wave, over tS 0–0.05 s (three steps), + into the face, p50 (p10 / p90):
+
+| | heel about f, less `slip0`'s, ° | β's change, less `slip0`'s, ° | the ledger's added mass, less `slip0`'s, N·m | that over the push | of which C's implicit added mass |
+|---|---|---|---|---|---|
+| kicked | 14.98 (13.85 / 16.68) | 9.32 (8.09 / 10.59) | 257 (248 / 264) | 25.7 | 276 |
+| in the solve | 0.23 (0.21 / 0.26) | 0.14 (0.11 / 0.19) | −4.2 (−4.9 / −3.8) | −0.42 | −3.9 |
+
+- **Y.1's rule holds on every count.** The kicked heel is 67 times the in-solve one (4 needed), the kicked ratio is
+  25.7 (8 needed), and the in-solve one is −0.42 (under 2 needed).
+- **Kicked, the board heels 15° in 0.05 s.** The advisor's figures were 19.7° kicked against 1.6° inside the solve,
+  for the board and its water alone. Here the board is coupled to the standing rider, who takes most of an in-solve
+  push.
+- **In the solve, the push is shared with the standing rider.** The board and the rider's legs move as one in the
+  standing solve, so 10 N·m heels the board only 0.23°. The water's added mass then books what it should: nothing
+  beyond `slip0`'s.
+- **X's split, read only for the advisor** (Y.5; `out/p16-split-kick.md`, `out/p16-split-solve.md`), tS 0–0.5 s, the
+  push ramped as in phase 15:
+  - Kicked, `rail10`'s added-mass entry exceeds `slip0`'s by 99.7 N·m (`rail20` 127.0). Of that, 96–98 % is C's
+    implicit added mass, mostly on the uphill side (75 against 11 N·m). The uphill patches accelerate out of the water
+    at 19 m/s² as the solve takes back the kick.
+  - In the solve, the excess is −0.2 N·m (`rail20` −0.3).
+  - **Y.5's rule holds.**
+  - Question 3 on the tap's rows: no wall water and no library acceleration in any sample, and no write at A or B.
+
+### The reruns (Y.2): falls and the ride [M] (`out/p16h-read.md`, `out/p16h-falls.md`)
+U.7's 15 rides per arm, each with phase 13–15's kicked result beside it:
+
+| arm | fell within 2 s / 4 s / by 8 s, in the solve | kicked (phases 14–15) | fall time p50 (p25–p75), s | where they fall |
+|---|---|---|---|---|
+| `slip0` | 0 / 0 / 8 | 0 / 0 / 5 | 7.48 (7.07–7.72) | off the face, 7–12 m ahead of the crest, at 0.5–2.3 m/s |
+| `rail10` | 0 / 0 / 10 | 15 / 15 / 15 | 7.15 (7.08–7.32) | off the face, 8.5–12.5 m ahead, at 3.4–4.6 m/s |
+| `rail20` | 1 / 4 / 12 | 15 / 15 / 15 | 6.77 (2.58–7.13) | 4 at 1.3–2.9 s on the face, 0.1–2.7 m ahead of the crest; 8 late, as `rail10` |
+| `rail40` | 12 / 13 / 15 | 15 / 15 / 15 | 1.20 (1.10–1.48) | 13 within 0.9–2.1 s, on the face 1.4–3.7 m ahead of the crest, at 6.6–9.0 m/s, across the board |
+| `nose20` | 0 / 0 / 8 | 3 / 12 / 15 | 7.55 (7.12–7.70) | as `slip0` |
+| `nose40` | 0 / 0 / 7 | 14 / 15 / 15 | 7.67 (7.30–7.68) | as `slip0` |
+| `bank15` | 1 / 1 / 5 | 13 / – / 14 | 6.67 (6.18–7.20) | 4 of 5 at the crest, 0.6–2.0 m ahead of it |
+| `bank20` | 0 / 1 / 10 | 15 / 15 / 15 | 6.38 (5.35–7.10) | all 10 at the crest, 0.5–1.0 m ahead of it, at 6.8–8.4 m/s |
+| `bank25` | 5 / 6 / 13 | 15 / 15 / 15 | 4.03 (1.12–4.88) | 5 across within 1.2 s, then 8 at the crest |
+
+Every fall is the balance's, except one lost board on `rail20`. Where they fall is read 0.25 s before the fall (post
+hoc, inline).
+
+The mechanism's 8 s rides add one arm: `rail10` with no ramp, in the solve (yaw kicked). It falls 0 / 0 / 11, and
+kicked 15 / 15 / 15.
+
+**The ride** (each cell: rides standing, on the face, ahead of the crest p50 m, ground speed p50 m/s):
+
+| arm | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s |
+|---|---|---|---|---|---|---|
+| `slip0` | 15, 15, 3.7, 9.3 | 15, 11, 6.1, 11.2 | 15, 4, 10.2, 10.8 | 15, 3, 13.1, 8.9 | 15, 0, 15.3, 5.2 | 7, 0, 11.3, 3.9 |
+| `rail10` | 15, 15, 3.6, 9.0 | 15, 15, 5.2, 11.1 | 15, 5, 9.4, 10.9 | 15, 4, 12.1, 9.3 | 15, 2, 13.9, 6.0 | 5, 2, 11.8, 6.1 |
+| `rail20` | 15, 15, 3.5, 8.7 | 14, 14, 4.3, 9.9 | 11, 5, 8.5, 10.6 | 11, 2, 10.8, 10.2 | 11, 2, 13.2, 6.8 | 3, 1, 7.0, 5.1 |
+| `rail40` | 12, 12, 3.6, 8.3 | 3, 3, 2.8, 9.1 | 2, 2, 5.2, 11.2 | 2, 1, 7.8, 11.2 | 2, 1, 10.0, 8.9 | 0 |
+| `nose20` | 15, 15, 3.6, 9.3 | 15, 11, 6.0, 11.2 | 15, 4, 10.3, 10.8 | 15, 3, 13.1, 9.0 | 15, 0, 15.5, 5.3 | 7, 0, 10.9, 3.6 |
+| `nose40` | 15, 15, 3.6, 9.2 | 15, 12, 5.9, 11.2 | 15, 4, 10.2, 10.9 | 15, 3, 13.0, 9.1 | 15, 0, 15.7, 5.5 | 8, 0, 10.8, 2.8 |
+| `bank15` | 14, 14, 3.7, 9.4 | 14, 12, 5.8, 10.5 | 14, 5, 7.5, 10.0 | 14, 5, 7.4, 8.9 | 14, 14, 4.5, 8.1 | 11, 11, 3.2, 8.5 |
+| `bank20` | 15, 15, 3.5, 9.1 | 15, 15, 4.7, 9.9 | 15, 14, 5.9, 9.7 | 14, 13, 5.9, 9.5 | 12, 12, 3.4, 9.4 | 5, 5, 1.8, 9.4 |
+| `bank25` | 14, 14, 3.4, 8.7 | 10, 10, 3.9, 9.3 | 10, 10, 3.7, 9.5 | 9, 9, 3.7, 9.6 | 5, 5, 3.2, 10.1 | 2, 2, 1.7, 8.6 |
+
+**On the face**, M a·s p50 (p25 / p75), with the mean M a along the ground path, N:
+
+| arm | tS 0.25–1 s | tS 1–3 s |
+|---|---|---|
+| `slip0` | −148 (−176 / −116), +111 | −153 (−203 / −103), +95 |
+| `rail10` | −97 (−127 / −58), +87 | −143 (−194 / −87), +91 |
+| `rail20` | −47 (−81 / 21), +47 | −114 (−178 / 18), +32 |
+| `rail40` | +40 (−20 / 202), −45 | −46 (−116 / 391), −104 |
+| `nose20`, `nose40` | −148 and −144, +107 and +101 | −155 and −158, +99 and +102 |
+| `bank15` | −130 (−175 / −87), +104 | −18 (−69 / 26), +56 |
+| `bank20` | −89 (−133 / −31), +78 | +35 (−24 / 83), +25 |
+| `bank25` | −34 (−87 / 33), +45 | +54 (1 / 93), +9 |
+
+**V.7, unchanged:**
+- **`bank20` holds the line:** (a) M a·s p50 over tS 0.25–3 s on the face +4.4 N, within ±20; (b) 12 of 15 standing
+  on the face at 8 m/s or more at 4 s.
+- **No other arm does.**
+  - `bank25` meets neither part: (a) +25.2 N; (b) 7 of 15.
+  - `bank15` has (a) −53.9 N and (b) 4 of 15. Its boards drop off the face ahead of the wave by 3–4 s, and the wave
+    catches them up by 6 s: 14 on the face at 6 s, 4.5 m ahead, at 8.1 m/s.
+  - The rails and noses stay at (a) −75 to −152 N, except `rail40` at +28.8; (b) is 1–4 of 15.
+
+**[I] What `bank20` shows.**
+- On this wave, a board held 20° toward the top of the face stays on the face at about 9.5 m/s for 6 s.
+- The line itself climbs: ahead of the crest goes 5.9 m at 3–4 s, 3.4 m at 6 s and 1.8 m at 8 s.
+- So the riders end at the crest and fall there. A rider would turn down before that, and this test never turns.
+
+### The tilt, the moments and the water (Y.4) [M] (`out/p16h-read.md`)
+Standing, tS 0.25–3 s; + toward the top of the face; p50 (p10 / p90), or p50 (p25 / p75) for the moments.
+
+| arm | β, ° | rail's share | roll, ° | nose up, ° | the hand's roll / pitch, N·m | the yaw hand toward the low side, N·m | the coupling's roll / pitch | ankle \|aT\| p50 / p90, 0.25–3 s / 0–0.5 s |
+|---|---|---|---|---|---|---|---|---|
+| `slip0` | 2.1 (−0.2 / 17.2) | 0.34 | 4.7 | 3.4 | – | 3.3 (0.0 / 8.9) | −13.6 / +131 | 26 / 55; 41 / 61 |
+| `rail10` | 2.6 (0.4 / 24.4) | 0.58 | 3.9 | 3.5 | 10 / 0 | 5.0 | −3.4 / +134 | 28 / 56; 35 / 55 |
+| `rail20` | 11.0 (1.1 / 36.4) | 0.79 | 12.8 | 4.0 | 20 / 0 | 7.2 | +29.2 / +139 | 35 / 65; 29 / 48 |
+| `rail40` | 34.5 (7.5 / 66.2) | 0.90 | 36.9 | 4.7 | 40 / 0 | 3.8 | +32.3 / +144 | 33 / 61; 18 / 38 |
+| `nose20` | 2.4 | 0.32 | 4.0 | 3.6 | 0 / 20 | 3.6 | −12.6 / +134 | 25 / 51; 38 / 59 |
+| `nose40` | 2.7 | 0.31 | 4.0 | 3.8 | 0 / 40 | 3.9 | −11.6 / +136 | 24 / 49; 35 / 57 |
+| `bank15` | 14.9 (14.2 / 15.6) | 0.68 | 16.4 | 5.7 | 42 (28 / 56) / 52 (35 / 72) | 5.0 | +25.0 / +135 | 24 / 55; 57 / 240 |
+| `bank20` | 20.0 (19.2 / 20.6) | 0.77 | 21.1 | 6.1 | 40 (19 / 61) / 38 (17 / 56) | 6.9 | +30.9 / +142 | 30 / 67; 39 / 120 |
+| `bank25` | 25.0 (24.2 / 25.6) | 0.83 | 25.5 | 6.2 | 37 (14 / 59) / 25 (11 / 39) | 7.0 | +36.3 / +146 | 35 / 114; 35 / 88 |
+
+The yaw hand's own roll and pitch parts are p50 −0.8 to −0.1 and −1.2 to +0.3 N·m.
+
+**The water's roll by part** (mean, with the whole's p50; N·m, + into the face):
+
+| arm | window | the water (p50) | pressure | added mass | radiation | buoyancy | fins |
+|---|---|---|---|---|---|---|---|
+| `slip0` | 0–0.5 s | −48.0 (−46.0) | −31.9 | −8.2 | −6.9 | −2.3 | +1.2 |
+| `slip0` | 0.25–3 s | +4.3 (+14.6) | +4.9 | −1.0 | −0.9 | +0.5 | +0.9 |
+| `rail10` | 0–0.5 s | −50.5 (−49.0) | −33.7 | −8.4 | −6.9 | −2.3 | +0.8 |
+| `rail10` | 0.25–3 s | −13.9 (−5.0) | −9.6 | −1.1 | −3.0 | −0.7 | +0.6 |
+| `rail20` | 0.25–3 s | −38.1 (−48.3) | −29.6 | −1.4 | −5.1 | −1.9 | −0.1 |
+| `rail40` | 0.25–3 s | −71.4 (−71.9) | −61.3 | −2.0 | −5.2 | −2.4 | −0.6 |
+| `bank15` | 0.25–3 s | −64.6 (−66.0) | −54.3 | −1.4 | −5.6 | −3.3 | −0.1 |
+| `bank20` | 0.25–3 s | −70.7 (−72.7) | −57.9 | −2.0 | −6.7 | −3.4 | −0.8 |
+| `bank25` | 0.25–3 s | −75.0 (−77.4) | −60.5 | −2.4 | −7.6 | −3.4 | −1.1 |
+
+**What the moments say.**
+1. **The water rights a railed board.** Inside the solve, the more the board is banked into the face, the harder the
+   water's pressure rolls it back out: −10 N·m at 2.6° of β, −58 N·m at 20°, −61 N·m at 35°. The added-mass entry
+   stays within −1 to −2.4 N·m.
+   - This is the sign the advisor gave for a real heeled planing hull.
+   - Phase 14's "the water banks the board further into the face and your feet hold it back" was the kick's. At
+     `slip0`, without a bank hand, it still holds, mildly: water +4.3, coupling −13.6.
+2. **A held 20° bank costs about 70 N·m into the face.** The hand gives about 40 and the rider's coupling about 31,
+   against the water's −71.
+   - About t, the hand's moment is about 40 N·m in roll and 38 in pitch (p50).
+   - The ankle stays within the sole's 96 N·m over tS 0.25–3 s (p90 67) but not in the first half second (p90 120).
+   - At 15° the first half second's p90 is 240 N·m; at 25° the later p90 is 114.
+3. **In the solve, a moment on the board alone is shared with the standing rider.** The water is stiff in pitch, so
+   40 N·m on the nose lifts it 0.4°, which is about the water's pitch stiffness of a 2.5 m board.
+   - So the nose push does nothing that shows.
+   - The rail push shows only past 10 N·m.
+
+### Which earlier readings stand (the redirect's and the addendum's ask) [M where rerun; I where not]
+Four hands of this round kicked the board (`git log -S applyImpulse` on the probes; all in `sline-probe.ts`):
+- **`holdYaw`:** phase 9's `hisway:hold`, also phase 11's hold arms;
+- **`slipHold`:** phase 13's held slides (U.2 and U.7), also the heading under phases 14–15;
+- **the bank hand:** phase 14;
+- **the push:** phase 15.
+
+These are not kicks:
+- phase 8's and phase 10's placements set the board's state once, through `RideSession.place`, and phase 10 measured
+  their cost as nothing;
+- phase 12 steered with the stick only;
+- phases 1–7 used no hand (`up-probe`, `cap-probe` and `rows-probe` have none).
+
+| phase, reading | stands or falls | why |
+|---|---|---|
+| 9: the hold's falls (34 of 37 within 2 s) and "the turns were not the cause" | **stands** | in the solve, 22 of 22 within 2 s on seeds 1–4, against 19 kicked; the hold is now valid (Y.7) | rerun on seeds 1–4 (Y.7) |
+| 11: "with the test holding the heading, nothing was saved (19 of 22 against 20)" | **likely stands** [I] | same hand, which held more firmly in the solve and dropped more riders; not rerun | same hand; not rerun |
+| 13, U.2: its hold failed (saturated, all 163 fell) | **stands** as a failed hold | the failure was its feed-forward, read from its own rows |
+| 13, U.7: 15 of 15 standing at 4 s, 10 at 8 s | **stands at 4 s** (15 of 15); 7 at 8 s, against 10 | rerun |
+| 13, U.7's held slides 2–10° and the grip by held slide | **likely stands** [I] | not rerun. The yaw hand's own roll and pitch parts are about 1 N·m inside the solve, and slip0 reproduces |
+| 13, the three switches on U.7's hold (rail band, buoyancy, toe) | **likely stands** [I] | each against A0 on the same hand; not rerun |
+| 13, the grip per degree and where it acts (unheld `band`) | **stands** | no hand |
+| 14: the hand holds β | **stands** | in the solve too (±0.8°) |
+| 14: "a held tilt drops the rider across within about half a second" (13–15 of 15 at 15–35°) | **falls** | 1, 0 and 5 of 15 at 15, 20 and 25° |
+| 14: "the hand's moment is small, 4–10 N·m, because the water rolls the board further in" | **falls** | the water rolls it out (−65 to −75 N·m), and the hand needs about 40 |
+| 14: the ankle at four times the sole's 96 N·m | **falls in the main** | p90 55–114 over tS 0.25–3 s, 88–240 in the first half second |
+| 14: the tilt is mostly the uphill rail | **stands** | rail share 0.68–0.83 |
+| 14: at 15–25° the water holds the board on the face | **stands** | M a·s −54, +4 and +25 N |
+| 14: "the held bank keeps no speed" (at 20° about a quarter of the drop's push left) | **falls** | at 20°, +78 N along the path over 0.25–1 s against `slip0`'s +111, and 9.4–9.9 m/s held to 8 s |
+| 14: why the fins push down the face past level | **not rerun** | the fins' tap was not read in the solve |
+| 15: the rail press drops every rider within 0.13–0.4 s | **falls** | 0, 1 and 12 of 15 within 2 s at 10, 20 and 40 N·m |
+| 15: the water's added mass rolls a railed board in by 100–170 N·m | **falls** (withdrawn in v88) | the in-solve excess is −0.2 N·m |
+| 15: the nose lift holds the face by braking, and the crest catches the riders | **falls** | in the solve the nose barely moves (0.4° at 40 N·m), and the rides are `slip0`'s |
+
+### Phase 9's hold, inside the solve (Y.7) [M]
+**Runs:** `p16q/A0` against `p9/A0`, Big seeds 1–4: `hisway`, `hisway:band` and `hisway:hold`, `PEEL=on`, with
+`HANDS=yaw`. Read with `RUN=p16q tools/p9read.py` (`out/p16q-read.md`), beside phase 9's own rows on the same seeds
+(`out/p16q-p9-s1-4-read.md`).
+
+**The control fails as registered, but the physics has not drifted** (`tools/p16qctl.py`, `out/p16q-control.txt`).
+- Byte for byte, `hisway`'s and `band`'s rows differ from phase 9's. The newer probe writes an `lc` row and more fields
+  in its `pl` rows.
+- On every field both runs write, `hisway`'s and `band`'s rows are equal on every seed: 0 of 3,077–12,946 rows
+  differ (post hoc, inline).
+- So `p9/A0`'s `hold` rows stand as the kicked arm.
+
+**The hold** (22 placed rides; kicked, from phase 9's rows on the same seeds, in brackets):
+
+| | in the solve | kicked |
+|---|---|---|
+| \|nose − A\| over standing rows from tS 0.25 s, p50 / p90 | 1.9 / 4.3° (valid) | 3.3 / 11.9° (not valid by Q.1) |
+| the hand at its rate limit | 0.6 % | 19.5 % |
+| the hand's moment, p50 / p90 | 13.8 / 48.4 N·m (on board, water and legs) | 10.8 / 29.9 N·m (on the board alone) |
+| fell within 2 s | 22 | 19 |
+| fast falls (6 m/s or more), at tS p50 | 16, at 0.80 s (0.71–0.86) | 19, at 1.37 s (1.23–1.73) |
+| on the line at tS 1 / 2 | 0 / 0 | 11 / 1 |
+
+- **Held firmly at the keep-pace heading, every rider falls within about 0.8 s.** All 16 fast falls are to the
+  outside, 10 of them while the hold turns the board along.
+- [I] This is phase 13's finding from the other side. A heading held against the path (here the keep-pace angle,
+  35.7° p50 at the stand) makes the board slide as its path curves down, and a slide drops the rider. A heading slaved
+  to the path (`slip0`) keeps him up.
+
+### The side note: his address and `?flowW` (read only)
+**His address leaves `?flowW` off.**
+- The switch is opt-in: `flowWSwitch` in `PhysicalMode.ts` builds `flowW: 'kinematic'` only for `?flowW=kinematic`.
+- His ride address has no `flowW`: BASE, the seven look switches, `&seaGuard=on&bedFade=flat`, with
+  `&frontPump=legs&reverseDip=sink-pace-compress` on his last ride (the November 24 pickup). Neither has the bench's
+  address in these runs (the `run` row's search).
+- 3.9n left "the right water" a switch.
+
+So the advisor's steady radiation lift (flowY = ∂η/∂t) is the water his rides have. Not investigated further.
+
+### The predictions, scored (Y.6, Y.7)
+1. Y.1: the advisor holds (0.85): **right.**
+2. Control 1 passes (0.9), control 2 passes (0.8), control 4 passes at B = 15 and 20 (0.6): **all right.**
+3. `slip0` in the solve: at most 2 of 15 fall within 4 s (0.6): **right** (0). Phase 13's 15 of 15 standing at 4 s
+   survives (0.45): **right.**
+4. `rail10` in the solve: at most 2 fall within 2 s (0.6): **right** (0). `rail40`: at most 5 (0.4): **wrong** (12).
+5. The water's roll on `rail10` in the solve over tS 0–0.5 s, p50 < 0 (0.7): **right** (−49.0 N·m).
+6. `nose20` falls no sooner than in phase 15: fall time p50 ≥ 2.8 s (0.6): **right** (7 of 15 stand at 8 s; the p50
+   is over 8 s).
+7. At most 7 of 15 fall within 2 s at B = 15 (0.5): **right** (1).
+8. Some arm holds the line by V.7 (0.1): **right** (`bank20`).
+9. `rail10`'s ankle |aT| p90 over tS 0.25–3 s under 96 N·m (0.45): **right** (56).
+10. Y.7: in the solve the hold falls within 2 s on fewer of its placed rides than kicked (0.55): **wrong** (22 against
+    19). Phase 9's "the turns were not the cause" still stands (0.6): **right.**
+
+[I] I gave 0.1 to an arm holding the line, because phases 13–15 had read the water as working against every hand. With
+the hands' amplification gone, a held bank is what phase 14's by-bank read said it would be: on the face, at speed.
+
+### What it answers
+1. **The test hands of phases 9–15 acted on the board many times harder than meant** [M].
+   - In roll a kick was amplified about 26 times in its first 0.05 s, and in pitch 10–12 times (p15-why).
+   - The game's own feet act inside the solve and are not affected.
+2. **The water does not roll a railed board further in** [M]. Inside the solve, its pressure rolls the board out of
+   the face, harder the further it is banked, as a real heeled planing hull's would.
+3. **A bank of about 20° toward the top of the face holds the line at speed on this wave** [M, with a test hand].
+   - The board stays on the face at 9.4–9.9 m/s for 6 s.
+   - It drifts back to the crest, where the riders fall from 3.4 s on.
+   - The moment it needs is about 70 N·m into the face: 40 from the test hand, about 31 from the rider's feet.
+4. **What the rider does not do is hold that bank** [I]. On the gentle line the boards ride within 10° of flat on the
+   face 80 % of the time (phase 13), and with the heading held at `slip0` they leave the face by 3 s (here 4 of 15 on
+   it at 3 s).
+
+### Proposed next step
+**Phase 17, tests only: the 20° bank with its moment from the rider, not from outside.**
+- Today's hand is an outside moment on the board. A rider makes the same moment with his feet, against his own body.
+- So put the hand's moment on the board inside the solve, and its reaction on the rider's body. That is a pair
+  between body and board, as `pushBoard` is.
+- Keep the 20° target, and see whether the balance still stands him on the face at speed.
+  - **If it does,** the build is the balance holding a bank into the face on the line (P2, a balance built on the
+    face's own numbers, your call), with a turn down before the crest.
+  - **If it does not,** the balance's reference is what fails, and P2 is the next question either way.
+
+**Prior attempts checked.**
+- Phase 14 held the bank by a kick, now withdrawn.
+- Phase 15 pushed the board alone, and its "Not final" already named the missing reaction on the body.
+- The research docs were searched for a board moment with its reaction on the rider's body. The nearest are the
+  reverse-turn study's hip twist (a yaw, `docs/research/stability/reverse-turn/README.md`) and 3.4's foot force
+  (`docs/research/new-rider/3.4/README.md`). Neither held a bank on the face.
+
 ## Not final
 
+- **Phase 16's hands are still outside the rider.** Inside the solve now, each is an outside moment on the board with
+  no reaction anywhere. The rider's feet share it through the standing solve, but his body never makes it and the
+  balance does not know of it. So `bank20`'s held line is the board's, not yet the rider's (the proposed next step).
+- **`bank20` never turns.** Its line climbs to the crest by 6–8 s, where the riders fall. A rider would turn down
+  first, and nothing here measures that.
+- **Phase 16 reran U.7's `slip0` only.** U.7's held slides of 2–10°, phase 13's three switches on U.7's hold and phase
+  11's hold arms were not rerun inside the solve. They are read as likely standing, from `slip0` and phase 9's hold.
+- **Phase 14's fins** (why they push down the face past level) were not reread inside the solve.
+- **The flat-water captive sweep (`p16cap`) ran and was not read,** as the redirect dropped it.
 - **Phase 15's push is on the board alone,** standing for the rider's weight shift. Its reaction is not put on the
   body, and the balance does not know it is pressing: its reference stays as built.
 - **Phase 15's push is fixed in size and sign for the ride,** ramped in over 0.25 s. `rail40`'s rides all fell inside
   the ramp, at 0.12–0.13 s, so its registered reads (tS 0.25–3 s) are empty. `rail20`'s have 8 steps.
 - **The yaw hand holds the railed board straight** with 33–39 N·m. A railed board free to turn would carve up the
   face. That is a turn, not this line, and it was not tried here.
-- **The added-mass entry's roll is not split by source.** Its share of ruling 3's push, which acts where a sample
-  carries wall water or the library's acceleration, is not known on the Canyon.
+- **The added-mass entry's roll is now split** (phase 16). Kicked, 96–98 % of its excess was C's implicit added mass
+  taking back the kick; inside the solve there is no excess. No sample on the Canyon carries wall water or the
+  library's acceleration.
 - **Phase 15's pitch ledger misses at `rail20` and `rail40`** (slopes 0.947 and 1.069), in rides that fall within
   0.25 s of rolling fast. The roll ledger, on the push's axis, closes there.
 - **Phase 14's hand turns the board about the face's level axis, not its own long axis** (V.2c, after the smoke test
   failed). On this line that axis is mostly the board's pitch. A hand about the long axis could not reach the targets:
   |f·t| was p50 0.45 on phase 13's held rides.
-- **Phase 14's hand is a stiff hold on the board alone** (2000 N·m/rad and an integral). The falls under it are as much
-  the hold's, against the balance, as the tilt's own. A bias that lets the board follow the body has not been tried;
-  it is the proposed next step.
+- **Phase 14's hand is a stiff hold on the board alone** (2000 N·m/rad and an integral). Kicked, its falls were the
+  kick's (phase 16). Inside the solve, the same hold keeps 15 of 15 riders standing at 2 s at 20°.
 - **Phase 14's thin cells:**
   - B = 35 was never read, because every ride fell within its 0.25 s ramp.
   - Past 0.6 s, B = 20–30 have 0–1 rides standing, so the ride tables there are thin.
@@ -4982,3 +5355,67 @@ Items 46–47 are anchored on version 86's text (`claude/ride-everything` eec2e8
     the rail needs your lean into the face, which is the balance's to give (P2, your call). If not, it is a modelling
     error, and it also weighs on the fourteenth phase's falls." v86's last two sentences stay: what to build after
     that is your call; P2 and the firmer ankle cap stay candidates, and the builder does not recommend the cap.
+
+Items 48–55 are anchored on version 88's text (`claude/ride-everything` d3db7a04), quoted rather than by line. They
+report phase 16 (`claude/held-line`, the commit in this README's history; tests only).
+
+48. **Line 8, the version note**, before "Version 88, 2026-12-11: correction": add "Version 89, 2026-12-11: 3.9q phase
+    16 (the three test hands rerun inside the step that shares the board's motion with the water and your feet: the
+    held tilt and the gentle rail press no longer drop the riders; a board held 20° toward the top of the face holds
+    the line at about 9.5 m/s for 6 s, until the line climbs to the crest; the held heading still keeps you
+    standing);".
+49. **The ninth phase**, after "25 and 34 of 37 still fell within 2 s, so the turns were not the cause": add "(rerun in
+    the sixteenth phase with the hand inside that step, on four of the eight seeds: held more firmly, it dropped all 22
+    placed riders within 2 s, so this stands)".
+50. **The eleventh phase**, after "With the test holding the heading, nothing was saved (19 of 22 fell, against 20).":
+    add "(That hand kicked the board too; not rerun, and read as standing from the ninth phase's rerun.)".
+51. **The thirteenth phase's third bullet**: replace "(Version 88: the heading hand pushed the board the way the
+    correction under the fifteenth phase describes, so these held rides are being rerun.)" with "(Rerun in the
+    sixteenth phase with the hand inside that step: 15 of 15 still stood at 4 s, and 7 at 8 s, against 10.)".
+52. **The fourteenth phase**:
+    - Replace the bullet "**The speed.** In the first half second the held tilt takes away most of the speed …" with
+      "**The speed.** Rerun with the hand inside that step (the sixteenth phase), at 20° the board keeps 9.4–9.9 m/s
+      from 2 s to 8 s. The first run's 'most of the speed taken away' was the hand's kick."
+    - Replace the bullet "**The cost.** The test hand needs only 4–10 N·m, …" (to its end, the version 88 note
+      included) with "**The cost.** Rerun inside that step, the water rolls the banked board back out of the face,
+      about 70 N·m at 20°. The test hand gives about 40 N·m of it and your feet about 31. Held at 15, 20 and 25°, 1, 0
+      and 5 of 15 riders fell within 2 s, against 13–15 in the first run, whose falls and small moment were the hand's
+      kick."
+    - "The tilt" and "The face" stand as written.
+53. **The fifteenth phase**:
+    - In "**Pressing the uphill rail** …", after its version 88 correction, add "Rerun inside that step (the sixteenth
+      phase), the press drops 0, 1 and 12 of 15 riders within 2 s at 10, 20 and 40 N·m, and the water rolls the railed
+      board back out of the face."
+    - Replace "**Lifting the nose** (20 N·m): … so it is being rerun too." with "**Lifting the nose** (20 or 40 N·m):
+      rerun inside that step, it lifts the nose by about 0.4°, because the water holds the board's pitch firmly. The
+      rides are those of the heading held alone. The first run's braking was the hand's kick."
+    - Replace "So all three test hands so far (the heading held, the tilt held, the gentle push) pushed the board the
+      same wrong way, … being checked the same way." with "All three test hands, and the ninth phase's heading hold,
+      have been rerun inside that step: see the sixteenth phase."
+54. **"Next, its sixteenth phase, in tests only: rerun the three test hands …"**: done. In its place, a new item:
+    "Its sixteenth phase (`claude/held-line`; tests only) put the three test hands inside the step that shares the
+    board's motion with the water and with your feet, and reran them on the same 15 waves:
+    - **The correction confirmed.** A 10 N·m kick outside that step rolled the board 15° in 0.05 s; inside it, 0.23°,
+      because the board shares the push with you and with the water.
+    - **The water rights a banked board.** Inside the step, the water's pressure rolls a board banked toward the top
+      of the face back out, harder the further it is banked: about 58 N·m at 20°.
+    - **A held 20° bank holds the line.** With a test hand holding the board 20° toward the top of the face, and its
+      heading on its path:
+      - 15 of 15 riders stood at 2 s;
+      - 12 of 15 were on the face at 8 m/s or more at 4 s;
+      - the board kept 9.4–9.9 m/s from 2 to 8 s, the round's first held line at speed.
+
+      But the line climbs toward the crest (5.9 m ahead of it at 4 s, 1.8 m at 8 s), and 10 of 15 riders fell at the
+      crest by 8 s. The test never turns down.
+    - **What it costs.** About 70 N·m into the face: about 40 from the test hand and about 31 from your feet. Your
+      ankle stays within what the sole can carry after the first half second (p90 67 N·m of 96), not in it (120).
+    - **The other hands.**
+      - The held heading still keeps you standing: 15 of 15 at 4 s.
+      - The heading held at the keep-pace angle (the ninth phase) still drops every rider within 2 s.
+      - A gentle rail press up to 20 N·m drops at most 1 of 15 within 2 s, but holds no line.
+      - A nose push barely moves the board."
+55. **After item 54's text**, a new line: "Next, its seventeenth phase, in tests only: the same 20° bank with its moment
+    made by you, against your own body, as your feet would, to see whether the balance can hold it. If it can, the
+    build is the balance holding a bank into the face on the line, with a turn down before the crest (P2, a balance
+    built on the face's own numbers, your call)." v88's last two sentences stay: what to build after that is your
+    call, and the firmer ankle cap stays a candidate the builder does not recommend.
