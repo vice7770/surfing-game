@@ -1,13 +1,62 @@
-{"title": "What would bring the board back to the wave at 8 m/s or more",
+{
+ "title": "What would bring the board back to the wave at 8 m/s or more",
  "sub": "Replayed from the 42 first turns up the face (today's game: none comes back at 6 m/s or more). One thing changed at a time.",
  "max": 42,
- "note": "A replay on the wave's travel line, not a ride: it called 40 of the 42 real rides right with nothing changed.",
+ "note": "A replay on the wave's travel line, not a ride. Grey bars: the same, if the turn's own loss of speed comes sooner with the turn.",
  "bars": [
-  {"label": "Today", "value": 0, "text": "0 of 42", "color": "#888888"},
-  {"label": "His lean comes in 0.9 s sooner\n(the rider's delay taken away)", "value": 12, "text": "12 of 42", "color": "#2e7d5b"},
-  {"label": "A much tighter carve\n(a 4 m circle: 2.9 g at this speed)", "value": 1, "text": "1 of 42", "color": "#4a6fa5"},
-  {"label": "A carve at a real surfer's pull\n(1.4 g)", "value": 0, "text": "0 of 42", "color": "#4a6fa5"},
-  {"label": "No fall in the turn", "value": 1, "text": "1 of 42", "color": "#4a6fa5"},
-  {"label": "Only a straight board's drag", "value": 0, "text": "0 of 42", "color": "#4a6fa5"},
-  {"label": "The lean sooner and no fall", "value": 30, "text": "30 of 42", "color": "#2e7d5b"}
- ]}
+  {
+   "label": "Today",
+   "value": 0,
+   "text": "0 of 42",
+   "color": "#888888"
+  },
+  {
+   "label": "The whole turn comes 0.9 s sooner\n(the rider's delay taken away)",
+   "value": 12,
+   "text": "12 of 42",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "… and its loss of speed with it",
+   "value": 2,
+   "text": "2 of 42 (the rest come back at about 7 m/s)",
+   "color": "#9a9a9a"
+  },
+  {
+   "label": "A much tighter carve\n(a 4 m circle: 2.9 g at this speed)",
+   "value": 1,
+   "text": "1 of 42",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "A carve at a real surfer's pull\n(1.4 g)",
+   "value": 0,
+   "text": "0 of 42",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "No fall in the turn",
+   "value": 1,
+   "text": "1 of 42",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "Only a straight board's drag",
+   "value": 0,
+   "text": "0 of 42",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "The turn sooner and no fall",
+   "value": 30,
+   "text": "30 of 42",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "… and its loss of speed with it",
+   "value": 8,
+   "text": "8 of 42",
+   "color": "#9a9a9a"
+  }
+ ]
+}

@@ -27,7 +27,7 @@ X = lambda t: L + (W - L - R) * t / TMAX
 s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Helvetica, Arial, sans-serif">',
      f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
      f'<text x="{L}" y="50" font-size="30" font-weight="bold" fill="#111">{title}</text>',
-     f'<text x="{L}" y="86" font-size="21" fill="#444">{len(mine)} rides from his catch, the stick held toward the face from 0.5 or 1 s after standing. Thin line = one ride; × = he falls; thick = the middle ride.</text>']
+     f'<text x="{L}" y="86" font-size="21" fill="#444">{len(mine)} rides from his catch, the stick held toward the face. Thin line = one ride; × = he falls; thick = the middle ride.</text>']
 for P in panels:
     Y = lambda y, P=P: P['top'] + (P['bot'] - P['top']) * (1 - (min(P['hi'], max(P['lo'], y)) - P['lo']) / (P['hi'] - P['lo']))
     s.append(f'<text x="{L}" y="{P["top"] - 16}" font-size="23" font-weight="bold" fill="#111">{P["title"]}</text>')

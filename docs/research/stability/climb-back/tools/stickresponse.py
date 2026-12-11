@@ -1,11 +1,13 @@
 """3.9h phase 1: what the stick buys, by the time since it was pressed (read only; added after the rows were read,
 about 20:15 UTC on 2026-12-11; not part of the registration's rule).
 
-usage: python3 -I stickresponse.py <runs dir> [ARMS=A0,P2] [SEEDS=1,2,3,4,5] [BASE=hisway] [SCRIPTS=hisway:sline,hisway:sline1]
+usage: python3 -I stickresponse.py <runs dir> [ARMS=A0,P2] [SEEDS=1,2,3,4,5] [BASE=hisway] [SCRIPTS=hisway:sline,hisway:sline1] [BASE'S RUNS DIR]
 
 Each S-line ride is set against the ride on the same wave, seed and arm whose stick stays at zero (`hisway`; with
-BASE=hisway:sline1 the rides before sline1's stick, for a batch that has no `hisway`). Both ride the same water
-from the same catch, so the difference is what the stick did. Per time since the stick's start (tS 0, 0.5 or 1.0),
+BASE=hisway:sline1 the rides before sline1's stick, for a batch that has no `hisway`; with a sixth argument the base
+ride is read from that runs dir's file of the same arm and seed, for amendment D's batch, whose process has no
+`hisway`: control D.3 shows the two processes give the same rows). Both ride the same water from the same catch, so
+the difference is what the stick did. Per time since the stick's start (tS 0, 0.5 or 1.0),
 medians over the pairs still standing:
 - the heading's difference toward the open side (the `o` row's `hdg`), deg;
 - the lean asked (`o.ask`), the body's bank from the vertical (`o.bank`) and the rail on the water (`o.rail`), toward
@@ -40,6 +42,7 @@ def main():
     seeds = [int(x) for x in (sys.argv[3] if len(sys.argv) > 3 else '1,2,3,4,5').split(',')]
     base = sys.argv[4] if len(sys.argv) > 4 else 'hisway'
     scripts = (sys.argv[5] if len(sys.argv) > 5 else 'hisway:sline,hisway:sline1').split(',')
+    base_root = sys.argv[6] if len(sys.argv) > 6 else None
     print(f'## What the stick buys, by the time since it was pressed (against `{base}` on the same wave; seeds {seeds})\n')
     print(f'The body tipping on its own: h {H_COM} m, d {D_FEET} m, tau {TAU:.3f} s.\n')
     for arm in arms:
@@ -49,6 +52,8 @@ def main():
             if not os.path.exists(path):
                 continue
             rides = load(path, tuple(scripts) + (base,))
+            if base_root:
+                rides.update(load(f'{base_root}/{arm}/big_s{seed}.jsonl', (base,)))
             for (script, wave), rd in rides.items():
                 if script not in scripts or script == base:
                     continue

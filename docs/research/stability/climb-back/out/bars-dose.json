@@ -1,12 +1,44 @@
-{"title": "How much sooner the turn must come",
+{
+ "title": "How much sooner the turn must come",
  "sub": "Replayed: the same 42 first turns, with the board's turn arriving sooner by the time on the left.",
  "max": 42,
- "note": "Boards back within 6 m of the crest at 8 m/s or more. Lighter bar: the same with no fall in the turn.",
+ "note": "Boards back within 6 m of the crest at 8 m/s or more, of 42. In brackets: the same count if no rider fell in the turn. A replay, not a ride.",
  "bars": [
-  {"label": "0.2 s sooner", "value": 0, "text": "0 of 42 (no fall: 3)", "color": "#2e7d5b"},
-  {"label": "0.4 s sooner", "value": 2, "text": "2 of 42 (no fall: 11)", "color": "#2e7d5b"},
-  {"label": "0.6 s sooner", "value": 11, "text": "11 of 42 (no fall: 25)", "color": "#2e7d5b"},
-  {"label": "0.8 s sooner", "value": 15, "text": "15 of 42 (no fall: 31)", "color": "#2e7d5b"},
-  {"label": "1.0 s sooner", "value": 17, "text": "17 of 42 (no fall: 33)", "color": "#2e7d5b"},
-  {"label": "1.2 s sooner", "value": 20, "text": "20 of 42 (no fall: 32)", "color": "#2e7d5b"}
- ]}
+  {
+   "label": "0.2 s sooner",
+   "value": 0,
+   "text": "0 of 42 (no fall: 3)",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "0.4 s sooner",
+   "value": 2,
+   "text": "2 of 42 (no fall: 11)",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "0.6 s sooner",
+   "value": 11,
+   "text": "11 of 42 (no fall: 25)",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "0.8 s sooner",
+   "value": 15,
+   "text": "15 of 42 (no fall: 31)",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "1.0 s sooner",
+   "value": 17,
+   "text": "17 of 42 (no fall: 33)",
+   "color": "#2e7d5b"
+  },
+  {
+   "label": "1.2 s sooner",
+   "value": 20,
+   "text": "20 of 42 (no fall: 32)",
+   "color": "#2e7d5b"
+  }
+ ]
+}
