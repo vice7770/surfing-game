@@ -52,7 +52,7 @@ import { foamAlbedoBubbles, foamAlbedoColour, foamAlbedoOn, foamAlbedoPars, foam
 import { onRockBedChange, rockBedMode, rockBedProgramKey, withRockBed } from './water/rockBed';
 import { withNormalGuard } from './water/tubeLook';
 import { richBodyGain } from './water/waterLight';
-import { LOOK_SWITCH_NAMES, lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange } from './water/lookSwitches';
+import { LOOK_SWITCH_NAMES, lookSwitchKey, lookSwitchState, lookTuneUniforms, onLookSwitchChange, seeThroughKey, seeThroughSmooth } from './water/lookSwitches';
 import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGlow';
 import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
 import { applyBedFade, bedFadeMode, bedFadeProgramKey, bedFadeUniforms, onBedFadeChange, withBedFade } from './water/bedFade';
@@ -503,7 +503,7 @@ export class WaterSurface {
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}` : ''}${this.seeThroughUniforms ? lookSwitchKey(['seeThrough']) : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -526,11 +526,11 @@ export class WaterSurface {
     onRippleKeepChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
-    // Classic reads one switch (`?seeThrough=on`): it compiles again only when that one changes.
-    let classicSeeThrough = lookSwitchState.seeThrough;
+    // Classic reads one switch (`?seeThrough=on`, or `=smooth`): it compiles again only when that one changes.
+    let classicSeeThrough = seeThroughKey();
     onLookSwitchChange(() => {
-      if (this.effectiveLook === 'rich' || classicSeeThrough !== lookSwitchState.seeThrough) material.needsUpdate = true;
-      classicSeeThrough = lookSwitchState.seeThrough;
+      if (this.effectiveLook === 'rich' || classicSeeThrough !== seeThroughKey()) material.needsUpdate = true;
+      classicSeeThrough = seeThroughKey();
     });
     this.mesh = new Mesh(WaterSurface.createGeometry(grid), material);
     this.refreshTubeColumns();
@@ -574,11 +574,11 @@ export class WaterSurface {
     if (uniforms) Object.assign(this.uniforms, uniforms);
   }
 
-  /** `?seeThrough=on` with a layer given: the program reads it; otherwise the program is untouched. */
+  /** `?seeThrough=on` (or `=smooth`, round G10) with a layer given: the program reads it; otherwise the program is untouched. */
   private withSeeThrough(shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string }, air: string): void {
     if (!lookSwitchState.seeThrough || !this.seeThroughUniforms) return;
     Object.assign(shader.uniforms, this.seeThroughUniforms);
-    shader.fragmentShader = withSeeThrough(shader.fragmentShader, air);
+    shader.fragmentShader = withSeeThrough(shader.fragmentShader, air, seeThroughSmooth.value);
   }
 
   /** Beam attenuation of the current water, m⁻¹ per channel (Beer–Lambert). */

@@ -1020,7 +1020,8 @@ export interface SurfZoneConfig {
    * and bright mouth (`?tubeShade=on`). Rich only and drawn only: the solver never reads them. Absent: as before. Online
    * rooms pin them absent. Round G3 adds a seabed with detail in the shallows (`?bedDetail=on`, the same kind), round G4
    * caustics that follow the sun (`?causticSun=on`, the same kind), round G5 aged foam as a thin layer (`?thinFoam=on`, the
-   * same kind), round G6 the rider's submerged parts seen through the water (`?seeThrough=on`, the same kind, Classic too).
+   * same kind), round G6 the rider's submerged parts seen through the water (`?seeThrough=on`, the same kind, Classic too),
+   * and round G10 the same with the layer's outline drawn smooth (`?seeThrough=smooth`).
    */
   waterGlow?: 'on';
   faceStreaks?: 'on';
@@ -1028,7 +1029,7 @@ export interface SurfZoneConfig {
   bedDetail?: 'on';
   causticSun?: 'on';
   thinFoam?: 'on';
-  seeThrough?: 'on';
+  seeThrough?: 'on' | 'smooth';
   /**
    * Round G8's seabed out of sight on the Canyon (`src/scene/water/bedFade.ts`, docs/research/look-fixes): the bed
    * faded out past about a metre of depth (`?bedFade=on`), or only its pattern (`?bedFade=flat`). Rich only and drawn

@@ -16,7 +16,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import type { SpotName } from '../wave/Bathymetry';
 import type { PhysicalMode, PhysicalSettings } from '../game/PhysicalMode';
 import { physicalSettingsFor, type PoolWavesChoice, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
-import { LOOK_SWITCH_NAMES, lookSwitchState, lookTuneUniforms, setLookSwitch, type LookSwitchName } from '../scene/water/lookSwitches';
+import { LOOK_SWITCH_NAMES, lookSwitchState, lookTuneUniforms, seeThroughSmooth, setLookSwitch, setSeeThroughSmooth, type LookSwitchName } from '../scene/water/lookSwitches';
 import type { WaterLook } from '../scene/water/waterLook';
 import { SEA_COMPONENTS, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
@@ -44,6 +44,8 @@ type Variant = Partial<Record<LookSwitchName, boolean>> & {
   foamAlbedo?: string; tune?: Partial<Record<keyof typeof lookTuneUniforms, number[]>>;
   /** Round G4: the caustic map's strength held at this value (0: no caustics) through the variant's draws, whatever the map sets. */
   causticsHeld?: number;
+  /** Round G10: with `seeThrough`, its outline drawn smooth (`?seeThrough=smooth`). */
+  seeThroughSmooth?: boolean;
 };
 type Triple = [number, number, number];
 
@@ -80,6 +82,7 @@ export function installLookStills(hooks: StillHooks): void {
   const setVariant = (variant: Variant) => {
     for (const [key, uniform] of Object.entries(lookTuneUniforms)) uniform.value.fromArray(variant.tune?.[key as keyof typeof lookTuneUniforms] ?? held[key as keyof typeof lookTuneUniforms]);
     for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, variant[name] === true);
+    setSeeThroughSmooth(variant.seeThroughSmooth === true);
     const foam = (window as unknown as { waterFoamAlbedo?: (mode: string | boolean) => void }).waterFoamAlbedo;
     foam?.(variant.foamAlbedo ?? false);
     // The map sets its strength every frame: hold the uniform's value past it, or give it back.
@@ -91,7 +94,7 @@ export function installLookStills(hooks: StillHooks): void {
   // The URL's other look switches (`?waterLight=on`) name themselves on the still too.
   const urlLooks = ['waterLight'].filter((name) => params.get(name) === 'on').map((name) => `${name}=on`);
   const label = (variant: Variant) =>
-    [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => `${name}=on`), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : []), ...(variant.causticsHeld !== undefined ? [`caustics held at ${variant.causticsHeld}`] : []),
+    [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => (name === 'seeThrough' && variant.seeThroughSmooth ? 'seeThrough=smooth' : `${name}=on`)), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : []), ...(variant.causticsHeld !== undefined ? [`caustics held at ${variant.causticsHeld}`] : []),
       ...Object.entries(variant.tune ?? {}).map(([key, values]) => `${key.replace('waterLook', '').toLowerCase()} ${values.map((v) => +v.toFixed(3)).join(',')}`)].join(' ') ||
     'all switches off';
   const post = (path: string, body: BodyInit) => fetch(`${RECEIVER}${path}`, { method: 'POST', body }).catch(() => undefined);
@@ -113,7 +116,7 @@ export function installLookStills(hooks: StillHooks): void {
       hooks.setWaterLook('rich');
       simulated = 0;
       spotLabel = `${options.spot} ${options.size}${options.waves ? ` ${options.waves}` : ''}${options.time ? ` ${options.time}` : ''} ${window.location.search}`;
-      return `${spotLabel} · ${tier()} · switches from the URL: ${label(lookSwitchState)}`;
+      return `${spotLabel} · ${tier()} · switches from the URL: ${label({ ...lookSwitchState, seeThroughSmooth: seeThroughSmooth.value })}`;
     },
     /**
      * `seconds` more of the sea (in the page or the worker), with the visuals updated for its last frame; `input` the

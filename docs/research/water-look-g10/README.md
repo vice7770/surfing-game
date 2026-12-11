@@ -1,0 +1,329 @@
+# Round G10: fresh foam ready for his ride, and the see-through water's soft edge
+
+Branch `claude/look-g10`, base `claude/ride-look-legs` a8cabeee. Brief: [BRIEF.md](BRIEF.md).
+Tags: [M] measured here, [I] inferred from code or measurements, [S] from a source or an earlier record.
+
+## For Vicente
+
+**Foam (nothing new to build; two switches you have never ridden).** The sheets put today's foam beside the two fixes,
+at dawn, midday and sunset, from the paddler's, behind and side cameras:
+
+- [sheet 1, dawn](sheets/sheet-1-foam-dawn.jpg), [sheet 2, midday](sheets/sheet-2-foam-midday.jpg) and
+  [sheet 3, sunset](sheets/sheet-3-foam-sunset.jpg).
+- Each still's caption gives two numbers. The first is how bright the broken water is against the flat water in the same
+  frame. Your own photograph reads 0.75. The second is how much of the broken water is near-white.
+- Today's foam reads 1.45–2.3 and is up to 39 % near-white at midday. Both fixes bring it to about 1.0 and close to no
+  near-white. That is still brighter than your photograph, but by about a third, where today's is twice as bright.
+- `bubbles` is a touch brighter than `on` on the far foam. From the paddler's seat the two look the same.
+- Expect the foam to look grey-green rather than white. Step 5h predicted that first impression.
+
+Ride addresses (your full address; only the last part changes):
+
+```
+?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=on&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on
+?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=on&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=bubbles
+```
+
+**The see-through water's stair-steps (new, off unless you ask for it).** `?seeThrough=smooth` in place of
+`?seeThrough=on` draws your arms, legs and board under the water with a soft outline instead of the 2-pixel staircase.
+
+- [Sheet 5](sheets/sheet-5-see-smooth-1280.jpg) shows it at 1280 × 720 and [sheet 6](sheets/sheet-6-see-smooth-1512.jpg)
+  at your screen's size.
+- The scenes are lying in the lineup, paddling and after a fall, from G6's behind and side cameras.
+- The columns are the full frame, then zoomed crops of `on`, `smooth`, a full-size layer (not built) and the reference.
+- To ride it, use your full address with `seeThrough=smooth` in place of `seeThrough=on`:
+
+```
+?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress
+```
+
+The frame rate with `smooth` is **not measured yet**. The coordinator is holding that run until the machine is quiet.
+Until then, treat `smooth` as a look to judge, not a setting cleared for 60 fps.
+
+**His pick (2026-12-11, about 11:50 UTC):** "foamAlbedo=on". The fresh foam uses the cap (C2 step 5i), and
+`=bubbles` is not used. The switch stays off by default until he names a default (handoff rule 17). His ride
+address now ends with `&foamAlbedo=on`, and the frame-rate run below uses it.
+
+**His second pick (2026-12-11, about 11:52 UTC):** "Yes, smooth is better". His ride address now has
+`seeThrough=smooth` in place of `seeThrough=on`. The switch stays off by default (handoff rule 17). Rule 16's
+frame-rate check is still owed and runs with that address. If it fails, he hears that first.
+
+## Part 1: the foam
+
+### 1. Do the switches still draw as steps 5i and 5j recorded? [M]
+
+Step 5j's command was re-run on this build: the pool, sea 72 s, the record's four cameras, and the record's own
+within-frame script, with the same masks. `thinFoam` was off, as in the record. The cells give broken/flat, then the
+record's figure.
+
+| Camera | off | `on` | `bubbles` | flat water (off leg) |
+| --- | --- | --- | --- | --- |
+| side | 1.322 (1.310) | 1.110 (1.102) | 1.154 (1.146) | 0.6053 (0.6089) |
+| front | 1.911 (1.861) | 1.747 (1.682) | 1.762 | |
+| above | 1.655 (1.616) | 1.381 (1.316) | 1.393 | 0.5277 (unchanged between legs) |
+| bore-face | 1.317 (1.358) | 1.009 (1.021) | 1.087 | |
+
+- [M] Both switches still do what the records say. `on` and `bubbles` keep their order and roughly their size of change
+  against off, on every camera.
+- [M] There is a small drift, up to 0.07 on a ratio, in the **broken** water only. The flat water in `above` is
+  byte-for-byte the same mean in every leg. In `side` it moved 0.6 %.
+- [I] So the foam's own shape and brightness have changed a little since 2026-11-15, under every leg. The switches have
+  not. The commit that did it was not bisected.
+- [M] With `thinFoam=on`, the side camera reads 1.309 / 1.137 / 1.157 (off / `on` / `bubbles`). The order is the same;
+  `thinFoam` narrows the gap between `on` and off by about a tenth.
+
+### 2. The comparison sheets [M]
+
+- **The scene:** Canyon B, Big, `vb`, GPU tier, sea 654.58 s, his full ride address (with `thinFoam=on`).
+- **The light:** each time of day was set on the same frozen sea.
+- **The cameras:**
+  - paddler: 0.5 m over the water, looking at the broken wave;
+  - behind: 2.6 m up, behind the whitewater;
+  - side: 0.85 m up, side-on.
+- **Masks, per still, from the "today" leg (no hand-drawn boxes):**
+  - Foam share = (today − a leg with the foam drawn black) / today.
+  - Broken water: share ≥ 0.5.
+  - Flat water: pixels that move when `waterReflection` is raised (so water, not sky or sand), with share < 0.02.
+- **Light units:** linear light (the sRGB curve undone), Rec. 709 luminance.
+- **Near-white:** code-value luma above 220, as in step 5h.
+
+Broken/flat ratio (near-white share of the broken water):
+
+| Time | Camera | today | `foamAlbedo=on` | `foamAlbedo=bubbles` |
+| --- | --- | --- | --- | --- |
+| dawn | paddler | 1.75 (0.1 %) | 1.05 (0 %) | 1.05 (0 %) |
+| dawn | behind | 0.49 (0 %) | 0.34 (0 %) | 0.36 (0 %) |
+| dawn | side | 1.07 (0 %) | 0.70 (0 %) | 0.70 (0 %) |
+| midday | paddler | 1.48 (39.3 %) | 0.97 (0.8 %) | 0.97 (0.8 %) |
+| midday | behind | 1.45 (16.9 %) | 0.99 (0 %) | 1.07 (0 %) |
+| midday | side | 1.70 (20.7 %) | 1.13 (0 %) | 1.15 (0 %) |
+| sunset | paddler | 2.28 (20.9 %) | 1.45 (0.4 %) | 1.45 (0.4 %) |
+| sunset | behind | 1.49 (1.5 %) | 0.98 (0 %) | 1.04 (0 %) |
+| sunset | side | 2.32 (16.3 %) | 1.51 (0.1 %) | 1.53 (0.1 %) |
+
+Notes:
+
+- [S] The photograph's figure is 0.748 (broken 0.5672, flat 0.7582; step 5h).
+- [M] The behind camera's "flat" set is the far water past the wave. The wave's back falls in the lace band. So its
+  ratio is below the others at dawn, when the far water catches the low sky.
+- [I] From the paddler's seat `bubbles` equals `on`. The broken face there is the roller front, which carries no layer
+  count of its own, so `bubbles` has nothing to grade.
+- [M] One leg is not followed by the in-page switch: the far ocean beyond the tank, which takes the foam colour when it
+  is built. It lies outside every mask.
+
+### 3. The aged end below 0.18: no turn [M]
+
+[Sheet 4](sheets/sheet-4-aged-end.jpg). `foamAlbedo=on`, midday, the same frame. `FOAM_REFLECTANCE.aged` was patched in
+the page's program only, at 0.18, 0.14, 0.10, 0.07, 0.05, 0.03, 0.01 and 0. No constant was changed.
+
+| Camera | `thinFoam` | lace at 0.18 | at 0.05 | at 0 | lace's spread (sd) 0.18 → 0 |
+| --- | --- | --- | --- | --- | --- |
+| behind | on | 0.3599 | 0.3444 | 0.3387 | 0.031 → 0.024 |
+| behind | off | 0.3148 | 0.2869 | 0.2765 | 0.038 → 0.082 |
+| side | on | 0.3531 | 0.3397 | 0.3351 | 0.093 → 0.098 |
+| side | off | 0.3296 | 0.3091 | 0.3012 | 0.096 → 0.105 |
+
+- [M] Lowering the aged end darkens the lace every step of the way, to 0, with both `thinFoam` settings. Nowhere does
+  lowering it make the lace brighter.
+- [M] With `thinFoam=on` the darkening slows and the lace's spread shrinks. The adding-method layer
+  (R + T²U / (1 − RU)) floors at the water under it, so the web fades into the water.
+- [M] With `thinFoam=off` the opaque web keeps darkening and its spread doubles: a dark net (sheet 4, second row).
+- [I] Step 5j saw a turn (lower → brighter). Its comparison must have changed more than the aged value. The brief's
+  "find the turn" has no turn to find in this build. The floor is the `thinFoam` water itself.
+
+### 4. Is `RICH_WATER.reflection` why the flat water reads 0.80 of the photograph? No, not at the photograph's camera [M]
+
+Legs on the `foamAlbedo=on` build, with reflection at 0.5 (today), 0.75 and 1.0. This was a page-only uniform change.
+
+- **Pool, step 5j's side camera** (the photograph's geometry), `thinFoam` off:
+  - the flat foreground moves only from 0.6001 to 0.6026, which is 0.791 → 0.795 of the photograph's 0.7582;
+  - the broken water brightens more, so broken/flat worsens from 1.110 to 1.138.
+- **Canyon, low cameras:** the reflection matters far more.
+  - Dawn paddler flat: 0.226 → 0.261 → 0.296, +31 % at 1.0, and the ratio falls 1.05 → 0.92 → 0.82.
+  - Midday paddler flat: 0.459 → 0.485 → 0.510.
+  - The sheets' rows hold every camera at 0.75 and 1.0.
+- [I] Raising the reflection is not the fix for the photograph's flat water, which is seen from above and lit by the
+  sun. It does move grazing views a lot, so any change to it would be a look change of its own.
+
+### 5. `thinFoam=on` in motion: no pulsing or crawling [M]
+
+- **Where:** the Canyon inside, G5's inside-paddler camera (0.5 m over the water), midday.
+- **Frames:** 66 frames at 1/30 s, with `thinFoam` off and on, the same frames.
+- **Two windows:** from sea 654.6 s and from sea 658.75 s.
+- **Two measures:**
+  - the frame's mean linear luminance, frame to frame; a pulse shows as a high second difference;
+  - the mean absolute code-value change per pixel; crawl shows as a higher change with `thinFoam` on.
+
+| Window | second-difference RMS, off / on | per-pixel change, off / on |
+| --- | --- | --- |
+| from 654.6 s | 0.00082 / 0.00050 | 2.39 / 1.70 |
+| from 658.75 s | 0.00081 / 0.00081 | 2.37 / 1.57 |
+
+- [M] `thinFoam=on` changes less from frame to frame than off, and adds no pulse.
+- [M] The mean drifts smoothly as the foam ages.
+
+## Part 2: `?seeThrough=smooth`
+
+### The fix
+
+- [I] **Why not an edge-aware upsample:** it needs a full-size guide that knows where the submerged body is, and none
+  exists.
+  - The water hides the submerged outline.
+  - The frame's depth is the water's surface, not the body.
+  - So the only picture of the outline is the half-size layer itself.
+- [M] **What it does instead:** the layer stays at half size (`LAYER_SCALE` 0.5) but takes **4 samples a texel**
+  (`SMOOTH_SAMPLES`, WebGL2 MSAA; his machine's `MAX_SAMPLES` is 4).
+  - It writes two targets.
+  - Colour: (colour, 1).
+  - Path: (path in the water, eye distance, 0, 1).
+  - Both are averaged over the samples when resolved. Each texel so holds its covered share and the share-weighted
+    values.
+- [M] **How the water reads it:** it weighs each of its four texels by bilinear weight × covered share. A texel half
+  covered gives half its colour to the mix, so the outline falls between texels instead of on the grid.
+  - The depth slack (`DEPTH_SLACK`) uses the stored eye distance in place of the depth texture.
+  - Writing the eye distance into colour is needed because three resolves a multisampled depth buffer with NEAREST.
+- [M] **The waterline:** the layer also softens where a limb leaves the water. Each texel's share comes from the
+  path's own footprint, `clamp(0.5 + path / fwidth(path))`.
+- **The switch:**
+  - [M] Off by default.
+  - [M] Read like `on` (dev tools only).
+  - [M] Pinned off online by the room's existing `seeThrough: undefined`.
+  - [M] Switching it on, or between `on` and `smooth`, recompiles the water, Rich and Classic.
+  - [I] The multisampled target is made on first use, so nothing is allocated with the switch off or on `on`.
+- [M] **Files:** `src/scene/water/seeThrough.ts` holds the smooth shaders, pars and target. The rest is
+  `lookSwitches.ts`, `WaterSurface.ts`, `SurfZoneSimulation.ts` (type and doc), `PhysicalMode.ts` (comment) and
+  `src/dev/lookStills.ts` (the dev page's variant).
+- [M] **Dev only:** `breaklineSeeThrough.scaleOverride` sets the layer's size for reference stills. It is never set by
+  the game.
+
+### The step's width, measured [M]
+
+- **The scene:** Canyon B, Big, `vb`, midday, sea 599.15 s (lying), 600.75 s (after 1.6 s of paddling) and 603.85 s
+  (after a pop-up fall).
+- **The cameras:** G6's behind (6.5 m back, 2.6 m up) and side (6.5 m to the side, 0.85 m up).
+- **What is measured:** the water was drawn a second time with its debug output, which writes the layer's cover into
+  alpha. The reference is the layer at full size with 4 samples.
+- **The figure:** for every row and column crossing of the reference's half-cover line (cover = 0.5), the distance to
+  the same crossing in each variant, in screen pixels, sub-pixel. Outlines every variant draws alike are left out (the
+  body above the water).
+- [I] A stair-step moves the crossing by up to the step; a soft edge keeps it in place. Mean / 95th percentile, px:
+
+| Size | Scene | Camera | `on` | `smooth` | full-size layer, 1 sample (not built) |
+| --- | --- | --- | --- | --- | --- |
+| 1280 × 720 | lying | behind | 0.52 / 1.17 | 0.28 / 0.82 | 0.23 / 0.50 |
+| 1280 × 720 | lying | side | 0.48 / 1.00 | 0.18 / 0.50 | 0.19 / 0.50 |
+| 1280 × 720 | paddling | behind | 0.48 / 1.83 | 0.39 / 1.45 | 0.22 / 0.56 |
+| 1280 × 720 | paddling | side | 0.58 / 1.67 | 0.33 / 1.17 | 0.20 / 0.50 |
+| 1280 × 720 | fallen | behind | 0.59 / 1.50 | 0.33 / 1.17 | 0.26 / 0.53 |
+| 1280 × 720 | fallen | side | 0.55 / 1.24 | 0.35 / 1.00 | 0.22 / 0.59 |
+| 1512 × 982 | lying | behind | 0.50 / 1.17 | 0.27 / 0.78 | 0.27 / 0.50 |
+| 1512 × 982 | lying | side | 0.50 / 1.00 | 0.20 / 0.50 | 0.24 / 0.50 |
+| 1512 × 982 | paddling | behind | 0.54 / 2.00 | 0.39 / 1.67 | 0.22 / 0.58 |
+| 1512 × 982 | paddling | side | 0.55 / 1.67 | 0.36 / 1.91 | 0.21 / 0.50 |
+| 1512 × 982 | fallen | behind | 0.57 / 1.50 | 0.33 / 1.16 | 0.26 / 0.51 |
+| 1512 × 982 | fallen | side | 0.56 / 1.17 | 0.33 / 1.07 | 0.24 / 0.60 |
+
+**Reading the table:**
+
+- [M] `smooth` roughly halves the mean offset at both sizes: 0.18–0.39 px against `on`'s 0.48–0.59.
+- [M] Lying, `smooth` is as close to the reference as a full-size layer.
+- [M] Paddling and fallen, a full-size layer is closer still: about 0.2 px mean, 0.5–0.6 px p95.
+- [M] `on`'s 95th percentile is 1.0–2.0 px. That is the 2-px stair-step: a half-size texel spans 2 screen pixels.
+- [M] One p95 gets worse: paddling, side, at 1512 × 982 (1.91 against 1.67). The mean still falls, 0.36 against 0.55.
+  - [I] The tail there is the waterline along the board seen at a grazing angle. Below a texel's size, the share taken
+    from the path's footprint is coarser than the real crossing.
+- [M] **The crops (sheets 5 and 6):** `on` shows the staircase on the board's nose, the arms and the fallen board's
+  rail. `smooth` shows soft edges with no steps. It is a little softer than the reference, because it is still a
+  half-size picture.
+- [I] The brief's order was the upsample first, a full-size layer at High and Ultra only if the upsample cannot remove
+  the steps. `smooth` removes the visible steps, so no full-size layer was built.
+  - The full-size column measures what one would add.
+  - That full-size layer has 1 sample. On the sheets it shows its own 1-px stair-step, which a full-size layer with
+    samples (the reference) would not.
+
+## Checks
+
+- **Rule 1, the simulation** [M]: G1's byte probe, bundled from this branch (96abbf3e), 40 s per sea:
+
+  | Sea | Probe arguments | off | `on` | `smooth` | G1's hash |
+  | --- | --- | --- | --- | --- | --- |
+  | Canyon B `vb` | `--spot canyon --search "?canyonWaves=true&barBreak=vb"` | fbbfd48656032a5e | fbbfd48656032a5e | fbbfd48656032a5e | fbbfd48656032a5e |
+
+  [M] All three equal G1's hash. The other four seas were stopped before they ran, to lighten the shared machine.
+  [I] The simulation reads no part of the switch: the change to `SurfZoneSimulation.ts` is a type and a comment.
+
+- **Rule 1, the drawing:**
+  - [M] With the switch off, the water's program text and key are today's. The tests check this
+    (`seeThrough.test.ts`, "changes the tank's water ... off, the programs are today's").
+  - [M] With `?seeThrough=on`, the program text is byte-identical to the base a8cabeee. A one-off test compared this
+    branch's `withSeeThrough` against the base file's, for Rich and Classic and both air terms. It also compared the
+    layer's own programs, uniform list and GLSL version. All matched. The one-off test was then deleted.
+  - [M] The shared uniform map gains one entry, `waterSeeThroughPath`. With `on`, the program has no such uniform.
+  - [I] three uploads only the uniforms a program declares, so `on` draws the same pixels.
+- **Types:** [M] `tsc` (both configs) exit 0.
+- **Tests:**
+  - [M] `npx vitest run src/scene/ src/dev/`: 121 files, 1094 passed, 2 expected fail (vitest's own markers).
+  - [M] The new tests in `seeThrough.test.ts` cover these points:
+    - `smooth` is read;
+    - it is off by default;
+    - it sets the layer on with its smooth reading;
+    - a room pins both off;
+    - the key gains `-smooth` only with the layer on;
+    - `on`'s text is unchanged;
+    - the smooth shaders are the rewrites;
+    - Rich and Classic compile again on the change.
+  - [M] `lookSwitches.test.ts` covers the address, the config and the room pin for `smooth`.
+- **Frame rate (rule 16): not done.**
+  - [M] The coordinator held the run because the machine was loaded (load average 20–30 on 14 cores).
+  - The plan: `npm run survey:fps` against a production build on `vite preview` port 4181, by the `claude/ripple-keep`
+    3fd6fda7 method.
+  - It runs every preset on the Canyon at 1512 × 982 with `seeThrough=smooth` against `on`, then his full address with
+    `smooth` at the screen's cap.
+  - [I] The cost to expect: the layer's draws are the same 12. The target is 4× the samples of G6's half-size layer,
+    in two targets, and adds a resolve per frame. G6 measured its layer at about +0.7 ms at Ultra.
+
+## What turned out different from the brief
+
+- [M] **The aged end has no turn below 0.18** in today's build (Part 1, item 3).
+- [M] **`RICH_WATER.reflection` is not the flat water's cause** at the photograph's camera (item 4).
+- [M] **A small drift since steps 5i and 5j,** in the broken water only (item 1).
+- [I] **An edge-aware upsample has no full-size guide** in this renderer, so the fix multisamples the half-size layer.
+- **Sheets are JPEG,** as G5's and G6's are, at 1920 px wide. The brief said PNG, but PNG would be about 3 MB per sheet.
+
+## Not done
+
+- The frame-rate run (waiting on the coordinator's quiet window).
+- A motion check of `smooth`'s outline while paddling. [I] An MSAA outline should not crawl the way a stair-step does
+  as the body moves, but this was not filmed.
+- A bisect of the small foam drift since 2026-11-15.
+
+## Builder's hand-back (G10 builder, Claude Opus 5.5), Friday 11 December 2026, 11:41 UTC
+
+Parts 1 and 2 are done, except the frame rate, which waits for the coordinator. No physics and no defaults were
+touched, there is no new foam switch, and nothing was merged into his ride build.
+
+## The coordinator's check (Claude Opus 5.5, 2026-12-11, about 11:43 UTC)
+
+- **Head checked:** `claude/look-g10` 3116537f (code 96abbf3e), on the remote.
+- **Scope:**
+  - `src/wave/SurfZoneSimulation.ts` changes only a type (`seeThrough?: 'on' | 'smooth'`) and a comment.
+  - `src/game/PhysicalMode.ts` changes only a comment.
+  - The rest is drawing code (`seeThrough.ts`, `lookSwitches.ts`, `WaterSurface.ts`) and its tests.
+  - With the switch read as before, `?seeThrough=on` takes the same path, so the solver reads nothing new.
+- **My reruns:**
+  - `tsc --noEmit -p tsconfig.json`: exit 0.
+  - `tsc -p server/tsconfig.json`: exit 0.
+  - `seeThrough.test.ts` and `lookSwitches.test.ts`: 16 of 16 pass.
+- **The sheets:** I looked at sheet 2 (midday foam) and sheet 6 (the edges at 1512 × 982).
+  - **Foam:** both fixes take the white off the broken water. It reads grey-green, as step 5h predicted.
+  - **Edges:** `smooth` removes the visible staircase. Its outline is softer than the full-size reference.
+  - **A mismatch, corrected here:** my first line above quoted sheet 6's captions as section 2's figures. They differ.
+    - For paddling-side at 1512 × 982, section 2's table gives a p95 of 1.91 for `smooth` against 1.67 for `on`.
+    - Sheet 6's captions give 2.16 against 1.73, and its paddling-behind and full-size captions also differ a little from the table.
+    - So the sheet and the table come from different captures. Both show the same direction: the means fall everywhere, and one p95 rises.
+    - The builder should say which capture is the record.
+- **A correction to "For Vicente":** "Today's foam reads 1.45–2.3" is the midday and sunset range, plus dawn from the paddler's seat. At dawn, the behind and side cameras read 0.49 and 1.07 today, and 0.34–0.70 with either fix. The cause is the low sky on the far flat water (the table's note). So "about 1.0 with either fix" holds at midday and sunset only.
+- **Still open:**
+  - the frame-rate run with `smooth`, held by me until the machine is quiet;
+  - the foam's small drift since steps 5i and 5j (not bisected);
+  - a motion check of `smooth`'s outline.
