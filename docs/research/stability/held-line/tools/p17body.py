@@ -17,6 +17,10 @@ face), t = n x s.
   s, its height along n, the leg's lean from the face's normal toward s and from the vertical toward s's horizontal, the
   ankle's torque and the bank angle. Leans into the face: the lean from the vertical toward s at least 2 deg past the
   control's, p50 (Z.4).
+
+Added after the first read (not registered): the pair over the steps wholly paired (every substep of the step paired);
+the reserve's limiter (`lim`) at the last standing `f` row before each fall; the lean from the vertical toward s over
+tS 0.25-1 s and 1-3 s apart.
 """
 import json
 import math
@@ -90,8 +94,9 @@ def load(seed, sc):
 
 OUT = {}
 for sc in scripts:
-    o = OUT[sc] = {'n': 0, 'falls': [], 'res': [], 'res25': [], 'nP': 0, 'nA': 0, 'nU': 0}
-    for k in ('pr', 'pp', 'pu', 'eq', 'em', 'ey', 'lin', 'qH', 'rail', 'feet', 'hgt', 'leanF', 'leanV', 'aT', 'bank'):
+    o = OUT[sc] = {'n': 0, 'falls': [], 'res': [], 'res25': [], 'nP': 0, 'nA': 0, 'nU': 0, 'lim': {}}
+    for k in ('pr', 'pp', 'pu', 'eq', 'em', 'ey', 'lin', 'qH', 'rail', 'feet', 'hgt', 'leanF', 'leanV', 'aT', 'bank',
+              'wpr', 'wpp', 'weq', 'wem', 'wey', 'wlin', 'wqH', 'leanV1', 'leanV3'):
         o[k] = []
     for seed in seeds:
         if not os.path.exists(os.path.join(root, run, f'big_s{seed}.jsonl')):
@@ -126,6 +131,9 @@ for sc in scripts:
                 o['falls'].append((seed, wave, tf, where, side, ct if kw is not None else None))
             # The reserve.
             fr = [r for r in rd.get('f', []) if r.get('ph') == 'standing' and 'res' in r and r['tS'] * 60 < kf + 0.5 and r['tS'] <= 8]
+            if fr and tf is not None:
+                lm = fr[-1].get('lim')
+                o['lim'][lm] = o['lim'].get(lm, 0) + 1
             if fr:
                 o['res'].append(min(r['res'] for r in fr))
                 late = [r['res'] for r in fr if r['tS'] >= 0.25]
@@ -154,6 +162,14 @@ for sc in scripts:
                         o['em'].append(sl * bk['em'])
                         o['ey'].append(bk['ey'])
                         o['lin'].append(bk['lin'])
+                        if bk['nA'] == 0 and bk['nU'] == 0 and bk['nP'] > 0:
+                            o['wqH'].append(sg * bk['qH'])
+                            o['wpr'].append(-sg * bk['pr'])
+                            o['wpp'].append(-sl * bk['pp'])
+                            o['weq'].append(sg * bk['eq'])
+                            o['wem'].append(sl * bk['em'])
+                            o['wey'].append(bk['ey'])
+                            o['wlin'].append(bk['lin'])
                 bd = BD.get(k)
                 if bd is not None:
                     d, db, lf, up = bd['d'], bd['db'], bd['lf'], bd['up']
@@ -163,6 +179,7 @@ for sc in scripts:
                     o['leanF'].append(math.atan2(dot(up, s), dot(up, n)) * DEG)
                     sh = unit([s[0], 0, s[2]])
                     o['leanV'].append(math.atan2(dot(up, sh), up[1]) * DEG)
+                    o['leanV1' if k <= 60 else 'leanV3'].append(o['leanV'][-1])
                     o['aT'].append(bd['aT'])
                     if bd.get('bank') is not None:
                         o['bank'].append(bd['bank'] * DEG)
@@ -187,6 +204,16 @@ for sc in scripts:
     tot = o['nP'] + o['nA'] + o['nU']
     sh = o['nP'] / tot if tot else None
     print(f"| `{sc}` | {o['nP']} / {o['nA']} / {o['nU']} ({f(sh, 3)}) | {tri(o['qH'])} | {tri(o['pr'])} | {tri(o['pp'])} | {tri(o['pu'])} | {f(q(o['eq']), 2)} / {f(q(o['em']), 2)} / {f(q(o['ey']), 2)} | {f(q(o['lin']), 1)} |")
+print('\n## The pair over the steps wholly paired (added after the first read): p50 (p10 / p90), N m\n')
+print('| script | steps | bank hand qH | through the rider about rollAxis | about across | felt hand less M: roll / pitch / yaw p50 | abs eq / abs qH, p50 of the ratio | abs F p50, N |')
+print('|---|---|---|---|---|---|---|---|')
+for sc in scripts:
+    o = OUT[sc]
+    rat = [abs(e) / abs(h) for e, h in zip(o['weq'], o['wqH']) if abs(h) > 1]
+    print(f"| `{sc}` | {len(o['wqH'])} | {tri(o['wqH'])} | {tri(o['wpr'])} | {tri(o['wpp'])} | {f(q(o['weq']), 2)} / {f(q(o['wem']), 2)} / {f(q(o['wey']), 2)} | {f(q(rat), 3)} | {f(q(o['wlin']), 1)} |")
+print('\n## The limiter of the reserve at the last standing step before each fall (added after the first read)\n')
+for sc in scripts:
+    print(f"- `{sc}`: {dict(sorted(OUT[sc]['lim'].items(), key=lambda x: -x[1]))}")
 print('\n## The reserve: each ride\'s lowest, p50 (p10 / p90), and the rides under 0.3\n')
 print('| script | from the stand to the fall or 8 s | under 0.3 | from tS 0.25 s | under 0.3 | each ride from the stand |')
 print('|---|---|---|---|---|---|')
@@ -199,6 +226,9 @@ print('|---|---|---|---|---|---|---|---|---|')
 for sc in scripts:
     o = OUT[sc]
     print(f"| `{sc}` | {len(o['rail'])} | {tri(o['rail'], 3)} | {tri(o['feet'], 3)} | {tri(o['hgt'], 3)} | {tri(o['leanF'])} | {tri(o['leanV'])} | {tri(o['aT'], 0)} | {tri(o['bank'])} |")
+print('\nThe lean from the vertical toward s by window (added after the first read), p50 (p10 / p90), deg:\n')
+for sc in scripts:
+    print(f"- `{sc}`: tS 0.25-1 s {tri(OUT[sc]['leanV1'])} ({len(OUT[sc]['leanV1'])} steps); 1-3 s {tri(OUT[sc]['leanV3'])} ({len(OUT[sc]['leanV3'])} steps)")
 c = q(OUT[scripts[0]]['leanV'])
 print()
 for sc in scripts[1:]:

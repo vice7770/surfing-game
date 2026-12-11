@@ -1,0 +1,8 @@
+seed 1 .jsonl: 22332 rows in p16h/A0, 22332 of those kinds in p17/A0; differing 0; first at None; kinds ['am', 'b', 'bk', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 1 .fin.jsonl: 2015 rows in p16h/A0, 2015 of those kinds in p17/A0; differing 0; first at None; kinds ['fn']
+seed 2 .jsonl: 25836 rows in p16h/A0, 25836 of those kinds in p17/A0; differing 0; first at None; kinds ['am', 'b', 'bk', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 2 .fin.jsonl: 2331 rows in p16h/A0, 2331 of those kinds in p17/A0; differing 0; first at None; kinds ['fn']
+seed 3 .jsonl: 17808 rows in p16h/A0, 17808 of those kinds in p17/A0; differing 0; first at None; kinds ['am', 'b', 'bk', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 3 .fin.jsonl: 1611 rows in p16h/A0, 1611 of those kinds in p17/A0; differing 0; first at None; kinds ['fn']
+seed 4 .jsonl: 16582 rows in p16h/A0, 16582 of those kinds in p17/A0; differing 0; first at None; kinds ['am', 'b', 'bk', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 4 .fin.jsonl: 1496 rows in p16h/A0, 1496 of those kinds in p17/A0; differing 0; first at None; kinds ['fn']
