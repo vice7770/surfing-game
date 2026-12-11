@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 13:03 UTC (coordinator): his go-ahead for foam that matches realism; G11 is queued.**
+  - **His words, about 13:01 UTC:** "I also want a engine that calculates the wave force and maps realistic amount of
+    foam into it? How is it working now, also I want you to work on a foam that matches realism. Is this decided
+    already?"
+  - **His answer:** the realistic foam engine was waiting for his word, and this is it.
+  - **G11 (`?foamBody=`)** builds the advisor's plan: an engine chain from the breaking wave's energy (lost energy →
+    air → foam thickness and age) checked against measurements at each link, then the drawing from thickness and
+    age.
+  - **The brief:** `docs/research/water-look-g11/BRIEF.md`.
+  - **Model and effort:** Fable at high (rule 18; an implementation with open questions).
+  - **Queued:** the look track keeps one builder at a time, so I dispatch G11 when G10 has finished `?waterLight=half`
+    and its frame-rate run. The base is the ride build after the half-way merge, on branch `claude/foam-body`.
+  - **Checkpoint:** after phase 1 (`?foamBody=shade`), the sheet goes to him.
 - **Status, 2026-12-11, about 12:58 UTC (coordinator): his water pick, "Half-way".**
   - **His words, about 12:57 UTC,** after G10's water-light sheets 7–10 (`claude/look-g10` a93b5722): "Half-way".
     - At midday, foam against flat water reads 1.57–1.91, inside the real 1.5–4. Near-white is at most 5.5 %.
