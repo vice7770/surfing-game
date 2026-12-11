@@ -415,3 +415,31 @@ is one process (6 in all), with `--arms 'A0=;P2=&facePicture=on'`:
 `r`, `s`, `lc` and the closing rows), in order, on `hisway`, `hisway:sline` and `hisway:sline1`. Left out: the
 wall-clock fields, and this round's new `c` and `bd` rows. 3.9q's A0 reference was made with `BODY=on` (its body
 tap writes to files of its own); this round's runs do not set it.
+
+### Amendment B (2026-12-11, about 19:20 UTC; after the smoke run, before any registered run or row)
+
+**B.1 The smoke run (disclosed; not scored, nothing tuned on it).** Bundles built from a4565b28 at 19:11:33 UTC. One
+seed outside both sets, seed 8, 4 periods: `jobs-smoke.txt` (the catch probe with both arms and the five scripts; the
+held probe on today's water with both arms). It ran 19:11:38–19:18:36 UTC.
+- What I saw of it: the probes run and write their rows; §9.2's control passes on its 16 climb rides; §9.3's dose
+  reads 7 of 12; the held probe's new S-line rider equals the original on its 3 crests, and each climb rider equals
+  its S-line rider until the climb takes the stick.
+- I read one climb ride's rows frame by frame (A0, wave 1) to check the drive's logic, and the reader's tables on the
+  smoke's 16 first up turns to check the reader. On that one ride the board turned to 82° before T1 fired, then lost
+  its speed through the water while the stick was reversed, and came off near the crest.
+- No number of the drive, no line and no prediction is changed after it.
+
+**B.2 Reading details fixed now** (the readers are committed with this amendment, before any registered row):
+- **The time ledger (§5.1)** is split as 3.9q phase 8's `turnsplit.py` did, with t_k in place of its t15: t0 is the
+  first standing frame whose stick's lean (`o.want`) is at full lock toward the open side (it comes before the label);
+  part 1 runs to the lean asked at half its full 50°; part 2 from there to the body's bank at half of its value at
+  t_k; part 3 from there to t_k.
+- **The body's bank from the vertical** is the `o` row's `bank`, as in the earlier rounds. The leg line's tilt (the
+  `bd` row) is given beside it, and is what the lean from the force line is measured with.
+- **The replay (§5.3)** is run on the climb drives' first climbs. v is the speed through the water, θ the heading
+  from the wave's travel, and the crest's speed is taken less the flow along the travel at the label
+  (dg/dt = v cos θ − (c − flow)), both held at their values at the label. A ride whose measured rows end (a fall)
+  before the replay ends counts as "neither" unless the "no fall" change is on. In the "real carve" change the heading
+  stops at the drive's own aim, 85°.
+- **A measured arrival**, for the replay's check: the first of these within 4 s of the label, standing: back within
+  6 m of the crest after the farthest point (arrived); vW under 6 m/s (stalled); else neither.
