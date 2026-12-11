@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 17:40 UTC (coordinator): G10's frame-rate run is done; G11, the realistic foam, is
+  dispatched on Opus at his word, starting with a foam bug he reported.**
+  - **G10's frame-rate run** (rule 16; `claude/look-g10` d59bfc12):
+    - It ran 16:17–16:41 UTC at his go, "Yes, run it now", on battery (60 % down to 35 %).
+    - His full address, with smooth and half, holds 60 fps at Low, Medium, High and Ultra, with the sea at
+      0.999–1.001.
+    - At the 120 Hz screen cap the guard settles at 60.8 fps. The sea runs at 0.991, 0.988 and 0.990, so one run is
+      0.002 under the 0.99 line. The 12-10 record, on AC, was 0.990–0.992.
+    - Ultra's GPU p95 is 13.6 ms, +1.9 ms over 12-10's.
+    - Smooth's outline is steady in motion. Nothing merged.
+  - **His words:**
+    - About 17:37 UTC: "Yes, foam on Opus". This keeps Fable for the snap.
+    - About 17:38 UTC: "plus the foam is bugged see how it stands in the middle of the wave picture and is cute in
+      the middle of th wave. This doesnt happen".
+  - **G11** runs on Opus at high, on `claude/foam-body` from `claude/ride-look-legs` c3409c54.
+    - Its brief, `docs/research/water-look-g11/BRIEF.md`, is updated in this commit. It now starts with phase 0b: find
+      why the foam stands mid-face with a hard cut, and hand back with pictures before any fix.
 - **Status, 2026-12-11, about 17:39 UTC (surfer track): 3.9k part 6 is dispatched (the far-out duck dive, his fix 2).**
   - **The round:** `claude/duck-far` 493f0472 (from `claude/climb-hold` 5ab6d687), on Opus at xhigh. The brief is `docs/research/stability/duck-far/BRIEF.md`. The record is consult log a14d5894.
   - **Phase 1:** at least 12 far-out meetings per way per water on T and K (part 4 had one), a timing sweep, and each dive's pitch both in the world and against the local surface. Each dive also gets a pitch-moment ledger.
