@@ -5,6 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 22:39 UTC (surfer track): his pick on 3.9h is A, so the first turn goes to the pivot's designer; part 6's question is still open.**
+  - **His word** (22:29:52 UTC): "A: add to designer".
+    - The first turn up the face is 3.9s's second target: Amendment B, `claude/snap-pivot` 95a9a485, sent to the designer.
+    - The pivot stays first.
+    - At its checkpoint, the designer says whether one move carries both. If not, the first turn's own design round (card T's option B, Fable xhigh) goes to him then.
+  - **The network drop** (about 22:20): the designer and part 7 both stopped. Nothing was lost, and both were resumed at about 22:30. Part 7 has registered (`claude/climb-under` 3de556ff) and is running.
+  - **3.9h's replay numbers corrected:** the same time off every ride gives 0.6 s 11, 0.8 s 15, 1.0 s 17; each ride's own delay gives 12.
+    - Where: How the Surfer Moves version 100; the README at 936da351; the consult log.
+    - bars-held.png's note is re-wrapped.
+  - **How the Surfer Moves version 101** (80c0fc5a; page 1797028715-d04c) records the pick on cards T and S. Consult log: the-record 1a8bf920.
 - **Status, 2026-12-11, about 22:17 UTC (surfer track): 3.9h and part 6 are reviewed, each with a question for him; 3.9s's designer and part 7 are running.**
   - **3.9h** (`claude/climb-back` f38c807f, phase 1, nothing built; my check 6c35d09b):
     - after the first turn the rider cannot climb back with speed: 15 of 42 boards come back to the wave, at about 5 m/s;
