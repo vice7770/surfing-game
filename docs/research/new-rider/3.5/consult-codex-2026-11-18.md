@@ -11088,3 +11088,28 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **My recommendation:** 1, then 2. The player meets those two.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · his pick "Re-fall after climbing"; 3.9k part 5 dispatched on Fable at xhigh
+
+- **His word, received 14:18 UTC.** He pressed "Re-fall after climbing" in my box, which asked which ocean fix comes first, with the part 4 picture beside it. He chose it over the far-out big-wave duck dive, the duck dive's rattle, sinking and bump, and the swimmer's water law. Fix 1 was my recommendation.
+- **Dispatched at 14:19 UTC:**
+  - **The builder:** model `fable` at xhigh, by rule 19 (1aa1edee), because this is a root-cause build on stability with open causes.
+  - **The branch:** `claude/climb-hold` from `claude/ocean-states` d1a8471f, which carries part 4's harness and its flat-water repro.
+  - **Phase 1, the diagnosis, registered:** the separation cause and state of each traced re-fall. There are five: Canyon T s2 w9, K s2 w12 and K s3 w10, and flat `standing5:reel` and `standing5:both`. Each is contrasted with the falls that hold, and the builder says why the re-fall comes with the reel.
+  - **Phase 2, the fix:** a small physical fix behind an off-by-default `src` option. If the fix needs a design choice, the builder stops with options instead. **Out of bounds:** the plate law for climbs (duck-two-body open item 5, his call), and any hidden hold-on force.
+  - **The lines:**
+    - L1: no rider off within 2 s of lying down, flat and Canyon, T and K;
+    - L2: the first lie no more than 0.5 s later, and on the five cases the lie that holds comes sooner;
+    - L3: nothing new fails.
+  - **The controls:**
+    - with the switch off, byte-equal to part 4's rows;
+    - with it on, flat lie, paddle and duck rows unchanged or explained;
+    - if the prone contact changes, the catch rows rerun;
+    - the stability report, quick and full, equal to the baseline with the switch off.
+  - **Processes:** at most 1 while 3.9q phase 22 runs. A HOLD and RESUME protocol covers G10's frame-rate window.
+- **Prior work given in the brief:**
+  - the swim-back climb (2026-10-29): across low first, because rising first capsized the board;
+  - the hand-back's stop, a 3.4 m/s spike at a joint (duck-two-body open item 3).
+- **Not in the builder's hands:** no default, baseline, merge or serving.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
