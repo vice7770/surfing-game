@@ -117,3 +117,56 @@ Compared with `3.4/kirra-reference.md` and `3.5/movement-map/movement-map.md`.
 
 - Kirra's tall-low-tall cycle: this window has only one low-to-mid transition; no repeats, so I cannot say anything about it.
 - Weight on the back foot: not readable here (the board is hidden or vertical for most of the window).
+
+## The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 02:08 UTC)
+
+I checked the read on fresh frames in my own tab at hd1440. The player offers up to hd2160; 1440p is the method's ceiling. Every frame was stamped, and each requested time equalled the time reached.
+- **The frame grid:** 13 seeks on a 1/120 s grid from 190.0, each differenced on a 256×144 copy.
+- **Whole-frame tiles across the window:** 187.0, 188.5, 189.6, 190.3, 190.85, 191.4, 191.95, 192.5, 193.3, 194.15, 195.5 and 197.5.
+- **Close crops** at about 0.25–0.3× (enough to see the board under the feet, not to measure angles):
+  - 190.3, 190.85, 191.4 and 191.95;
+  - 193.05, 193.3, 193.6, 194.15, 194.7, 195.5 and 197.5.
+
+**Confirmed.**
+- **The frame grid.** A new picture comes every fourth 1/120 s step (differences 4.4–4.6 of 255, zero between), so the stream carries 30 distinct pictures a second.
+- **The clock.** The video's own title says "Slow Motion", so every duration here is video time. The slow-down factor is unknown, as the read says.
+- **One continuous shot** from the water in front of the rider.
+- **The sequence up to the lip:**
+  1. A low, crouched trim with the arms out (187.0–189.6).
+  2. A hand down at the water on the wave side beside the board (190.3–190.85), while the other arm is cocked up.
+  3. The arm pointing toward the wave (191.4).
+  4. The board thrown vertical, with the back arm overhead and the front leg reaching to the deck (191.95).
+  5. The trunk going to horizontal (192.5).
+
+**Corrected: there is no fall.** The rider stays on the board and recovers.
+- **193.05 and 193.6:** the body is horizontal, head down, with the hands reaching down. The feet are on the board: one on the tail at 193.05, both at 193.6.
+- **194.15 and 194.7:** he is crouched over the board, which is under his feet, with his hands at the water or the rail.
+- **195.5:** folded forward in the foam.
+- **197.5:** upright, with the deck visible under his feet.
+
+So 192.5–197.5 is a recovery from a near-fall, not a fall and a wade. That changes these parts of the read:
+- **The headline, the table rows at 192.0–194.15, and the counts** ("falls: 1") are withdrawn.
+- **The mapping rows:**
+  - "Fall: board leaves from under the feet" (partly) is withdrawn.
+  - "After the fall, upright wade in foam" (not at all) becomes: **a recovery from a near-fall.** The trunk pitches to horizontal, head down, both hands reach down, the feet stay planted, a deep forward crouch rides it out, and he rises. That takes about 5 video seconds, 192.5–197.5. The game has **not at all**: its balance falls when the reserve runs out, and it has no hands-down recovery.
+- **The exit beat** becomes "where the ride is nearly lost and saved".
+- **Part D's first disagreement** (the wipeout's arms against map clip 19) is withdrawn: this is not a wipeout. The arms reaching down belong to the recovery.
+
+**Codex's notes, read after this document was pushed** (`codex/clip-candidates`, `codex-candidates.md`, "3. Mason Ho Slow Motion Water Footage Indonesia"):
+- **The sequence.** Codex describes setup, bottom-turn loading, climb, a lip turn with a low reach and trunk rotation, "then compression and partial recovery". That agrees with the correction above.
+- **The clock.** Codex reports 29.97 encoded fps and an unknown slow-down, agreeing with the grid and the clock.
+- **Measurements.** Codex claims no joint or depth measurement, and this read gives none.
+
+**What clip 37 adds to the movement map** (to be merged):
+1. **A recovery with the feet kept planted.**
+   - The trunk goes past horizontal while the feet stay on the deck and the hands reach down to the water or the rail.
+   - A deep crouch then carries him until he can rise.
+   - In the game, a lean that size ends in a fall.
+2. **A hand dragged in the water on the wave side** through the turn's load, as in map clip 27.
+3. **The arms ahead of the board.** One arm is cocked and then thrown up before the board goes vertical; the back arm is overhead at the peak.
+4. **Two legs doing different jobs at the peak:** one carries the weight, the other reaches to push the board out.
+
+**Still open:**
+- the slow-down factor;
+- every knee angle and leg depth (refused);
+- the trunk's angles, which are estimates from a front-quarter view, where a fold reads smaller than it is.
