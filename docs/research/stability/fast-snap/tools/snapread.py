@@ -171,6 +171,14 @@ def snaps_of(ride, mode):
         twa = b('twA')
         twj = [sgn * r['twJ'] if r.get('twJ') is not None else None for r in seq]
         cross = next((ts[i] for i in range(len(bank)) if bank[i] is not None and bank[i] > 0), None)
+        # On a face the body's lean from the vertical holds the face's own tilt; the lean that turns the board is the
+        # lean from the water's normal across the board: bank - (roll - rail), all three about the heading, the snap's side +.
+        roll = b('roll')
+        lw = [bank[i] - (roll[i] - rail[i]) if None not in (bank[i], roll[i], rail[i]) else None for i in range(len(seq))]
+        lead = [ask[i] - bank[i] if None not in (ask[i], bank[i]) else None for i in range(len(seq))]
+        pre_lw = sgn * (pre['bank'] - (pre['roll'] - pre['rail'])) if None not in (pre.get('bank'), pre.get('roll'), pre.get('rail')) else None
+        shares = [(r.get('S') or {}).get('sh') for r in seq]
+        first1 = [i for i, t in enumerate(ts) if t <= 1.0 + 1e-9]
         res = [r.get('res') for r in seq if r.get('res') is not None]
         fell = ride['fell']
         fell_after = fell - t0 if fell is not None and (nxt is None or fell <= nxt + 1e-9) else None
@@ -187,11 +195,21 @@ def snaps_of(ride, mode):
             'peakRate': rate[ipk], 'tPeakRate': ts[ipk], 'peak': turned[ipeak], 'tPeak': ts[ipeak], 'tEnd': ts[iend], 'back': back,
             'c05': val(course, 0.5), 'c10': val(course, 1.0),
             'slipMax': max(slip[i] for i in horizon), 'slipMin': min(slip[i] for i in horizon), 'slipHold': max((abs(slip[i]) for i in hold), default=None),
-            'finPeak': peak_fa, 'finStall': [round(x, 4) for x in stall], 'regrip': regrip,
+            'finPeak': peak_fa, 'finPeak06': max((abs(fa[j][i]) for j in range(3) for i in range(len(ts)) if ts[i] <= 0.6 + 1e-9 and fa[j][i] is not None), default=None),
+            'finStall': [round(x, 4) for x in stall], 'regrip': regrip,
             'bank025': val(bank, 0.25), 'bank05': val(bank, 0.5), 'bank10': val(bank, 1.0), 'ask05': val(ask, 0.5), 'ask10': val(ask, 1.0),
             'bankPeak': max((x for x in (bank[i] for i in horizon) if x is not None), default=None),
             'railPeak': max((x for x in (rail[i] for i in horizon) if x is not None), default=None),
             'cross': cross,
+            'tilt0': sgn * (pre['roll'] - pre['rail']) if None not in (pre.get('roll'), pre.get('rail')) else None,
+            'rail0': sgn * pre['rail'] if pre.get('rail') is not None else None, 'rail05': val(rail, 0.5), 'rail10': val(rail, 1.0),
+            'leanW0': pre_lw, 'leanW025': val(lw, 0.25), 'leanW05': val(lw, 0.5), 'leanW10': val(lw, 1.0),
+            'crossW': next((ts[i] for i in range(len(lw)) if lw[i] is not None and lw[i] > 2), None),
+            'askLead0': (sgn * (pre['ask'] - pre['bank'])) if None not in (pre.get('ask'), pre.get('bank')) else None,
+            'askCatch': next((ts[i] for i in range(len(lead)) if lead[i] is not None and lead[i] > 0), None),
+            'shMax10': max((shares[i] for i in first1 if shares[i] is not None), default=None),
+            'psi05': (lambda r: (r.get('S') or {}).get('pH') if r else None)(at(rows, t0 + 0.5)),
+            'psi10': (lambda r: (r.get('S') or {}).get('pH') if r else None)(at(rows, t0 + 1.0)),
             'twAsk': max((abs(r['twAsk']) for r in (seq[i] for i in hold) if r.get('twAsk') is not None), default=None),
             'twA05': val(twa, 0.5), 'twPeak': max((x for x in (twa[i] for i in horizon) if x is not None), default=None),
             'twJhold': statistics.mean([twj[i] for i in hold if twj[i] is not None]) if any(twj[i] is not None for i in hold) else None,

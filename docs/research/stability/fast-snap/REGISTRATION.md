@@ -276,3 +276,33 @@ to M to four figures (0.1862, 0.3723, 0.7446, 1.4887 rad/s for 25, 50, 100, 200 
 
 **Control 6, read.** A1's D1 rows equal A0's byte for byte on every `f`, `w`, `sn`, `ev` and `summary` row; the `o` rows
 differ only by A1's own probe column (`rv`, all zeros: the option never fired).
+
+## Amendment B (17:43 UTC, before any `x3` row): the shoulders' wind released through the hips
+
+**What was seen first** (set `x2`, read 17:30–17:40; D2's first run on today's water and D3's first seed had also been
+read by then):
+
+- A lean that leads does not save a swing: with `pace8` ahead of `couple100` the fall comes 0.05–0.15 s later (PA1 holds).
+- The twist's torque at its bound into the turn (`tw100@0.3/0.2`) adds 11–17° of heading at the press + 0.5 s, the trunk
+  thrown 27–33° the other way; the board then swings back 32–46° as the balance returns the trunk to the 45° asked, and
+  the rider falls sooner than in the plain cell at every speed.
+
+**The question.** The brief's own example of a rider-side move is "the shoulders' wind released through the hips at the
+drive". `tw100` was a poor copy of it: it began with the shoulders hardly wound (10° at +0.3 s), and the twist asked
+pulled the trunk back straight after. Set `x3` (flat water, A0, side L, hold 1.0, `his`, stick 1, the three speeds;
+bundle `snap-probe-b.mjs`) lets today's Snap wind the shoulders first, then releases them: `rel100@<from>/0.26` writes
+the twist's torque at its 100 N m bound into the turn for 0.26 s (the time two bodies of 1.97 and about 2.3 kg m² take to
+swing 90° against each other at that torque), and from the window's start holds the twist asked at the range's other
+end (−45°), so the trunk is left behind the board and not pulled back. Cells: `rel100@0.7/0.26` (the shoulders wound for
+0.7 s), `rel100@0.4/0.26`, and `pace2+rel100@0.7/0.26` (the lean leading).
+
+**Predictions.**
+
+| # | Prediction | P |
+| --- | --- | --- |
+| PB1 | `rel100@0.7/0.26` adds 25° or more of heading by 0.3 s after its start against the plain cell, at 2 of 3 speeds or more | 0.55 |
+| PB2 | The rider falls within 1.0 s of the release's start at 2 of 3 speeds or more, in each of the three what-ifs | 0.7 |
+| PB3 | No `x3` cell reaches 90° of heading within 1.0 s of the press | 0.85 |
+| PB4 | Where the rider is still on 1.0 s after the release's start, the board has swung back by half its gain or more | 0.5 |
+
+**Control.** Control 4, extended to `x3`.

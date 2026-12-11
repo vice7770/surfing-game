@@ -31,6 +31,8 @@
 //          what the balance's twist command becomes) written to M N m into the turn inside the window, just before the
 //          solve reads it (the same `coupleYaw` wrapper). The board gets it and the upper body its reaction, as the game's
 //          own twist does; outside the window the balance's own command stands.
+//      Amendment B (set `x3`): `rel<M>@<from>/<for>`: the wind released: `tw<M>`'s torque in its window, and from the
+//        window's start the twist asked held at the range's other end (-45 deg, the trunk left behind the board).
 //      Rows: `cell` (the cell's parameters), `f`, `o`, `w` (the originals' builders), `sn`, `ev`, the fins' `fn` rows with
 //      FINTAP=on, `p` with PITCH=on, `summary`, `done`. `script` is the cell's name and `wave` its index.
 //  (4) the local imports point at `../held-line/`.
@@ -2689,6 +2691,14 @@ function flatCells(): FlatCell[] {
         add('x2', V, 1, 1.0, 1, 'his', 'tw50@0.3/0.4');
         add('x2', V, 1, 1.0, 1, 'his', 'pace8+tw100@0.4/0.2');
       }
+    } else if (set === 'x3') {
+      // Amendment B: the shoulders' wind released through the hips (side L, hold 1.0): the twist's torque at its bound
+      // into the turn for 0.26 s, the twist asked following it to the range's other end and staying there.
+      for (const V of speeds) {
+        add('x3', V, 1, 1.0, 1, 'his', 'rel100@0.7/0.26');
+        add('x3', V, 1, 1.0, 1, 'his', 'rel100@0.4/0.26');
+        add('x3', V, 1, 1.0, 1, 'his', 'pace2+rel100@0.7/0.26');
+      }
     } else if (set === 'smoke') {
       for (const V of speeds) add('smoke', V, 1, 0.6, 1, 'his');
     } else throw new Error(`unknown CELLS set ${set}`);
@@ -2699,6 +2709,7 @@ function flatCells(): FlatCell[] {
 const flatCouple = new WeakMap<object, { M: number; n: number; j: number }>();
 const flatTwist = new WeakMap<object, { M: number }>();
 const flatNoTwist = new WeakSet<object>();
+const flatTwistRef = new WeakMap<object, { ref: number | undefined }>();
 {
   const AR = AttachedRider.prototype as Any;
   const coupleYaw = AR.coupleYaw;
@@ -2714,6 +2725,8 @@ const flatNoTwist = new WeakSet<object>();
   AR.twistStep = function (this: Any, h: number): unknown {
     const out = twistStep.call(this, h);
     if (flatNoTwist.has(this)) this.twistAsked = 0;
+    const held = flatTwistRef.get(this);
+    if (held && held.ref !== undefined) this.twistAsked = held.ref;
     return out;
   };
 }
@@ -2751,12 +2764,15 @@ function flatMode(): void {
       const m = find(/^couple(\d+)(?:@([\d.]+)\/([\d.]+))?$/);
       const couple = m ? { M: 0, n: 0, j: 0 } : undefined;
       const paceK = find(/^pace(\d+)$/);
-      const twM = find(/^tw(\d+)@([\d.]+)\/([\d.]+)$/);
+      const relM = find(/^rel(\d+)@([\d.]+)\/([\d.]+)$/);
+      const twM = find(/^tw(\d+)@([\d.]+)\/([\d.]+)$/) ?? relM;
       const twist = twM ? { M: 0 } : undefined;
+      const twistRef = relM ? { ref: undefined as number | undefined } : undefined;
+      if (twistRef) flatTwistRef.set(rd, twistRef);
       if (couple) flatCouple.set(rd, couple);
       if (twist) flatTwist.set(rd, twist);
       if (parts.includes('notwist')) flatNoTwist.add(rd);
-      if (parts.some((part) => part !== 'tail10' && part !== 'notwist' && !/^(couple\d+(@[\d.]+\/[\d.]+)?|pace\d+|tw\d+@[\d.]+\/[\d.]+)$/.test(part))) throw new Error(`unknown what-if ${cell.whatif}`);
+      if (parts.some((part) => part !== 'tail10' && part !== 'notwist' && !/^(couple\d+(@[\d.]+\/[\d.]+)?|pace\d+|(tw|rel)\d+@[\d.]+\/[\d.]+)$/.test(part))) throw new Error(`unknown what-if ${cell.whatif}`);
       const release = FLAT_PRESS + cell.hold;
       const end = release + FLAT_AFTER;
       emitV({ kind: 'cell', script: cell.name, wave: index, ...cell, press: FLAT_PRESS, release, end, meta: snapMeta(session) });
@@ -2783,6 +2799,8 @@ function flatMode(): void {
         if (twist && twM) {
           const from = FLAT_PRESS + Number(twM[2]), till = from + Number(twM[3]);
           twist.M = t >= from - 1e-9 && t < till - 1e-9 ? cell.side * Number(twM[1]) : 0;
+          // The release (`rel`): from its start the twist asked stands at the range's other end (the trunk left behind the board).
+          if (twistRef) twistRef.ref = t >= from - 1e-9 ? -cell.side * 0.785 : undefined;
         }
         if (Math.abs(t - FLAT_PRESS) < 1e-9 || Math.abs(t - release) < 1e-9) {
           const fwd = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation);
