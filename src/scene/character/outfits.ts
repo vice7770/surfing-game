@@ -33,12 +33,12 @@ const OUTFIT_RULES: Record<OutfitId, readonly [Garment, Garment, Garment]> = {
   fullsuit: [
     { torso: 'all', head: { neck: 0.55 }, arm: { segment: 'lower', at: 0.93 }, leg: { segment: 'lower', at: 0.95 } },
     NONE,
-    { torso: { above: 0.62 }, head: 'none', arm: { segment: 'upper', at: 0.35 }, leg: 'none' },
+    { torso: { above: 0.62 }, head: { neck: 0.22 }, arm: { segment: 'upper', at: 0.35 }, leg: 'none' },
   ],
   springsuit: [
     { torso: 'all', head: { neck: 0.55 }, arm: { segment: 'upper', at: 0.4 }, leg: { segment: 'upper', at: 0.45 } },
     NONE,
-    { torso: { above: 0.62 }, head: 'none', arm: { segment: 'upper', at: 0.25 }, leg: 'none' },
+    { torso: { above: 0.62 }, head: { neck: 0.22 }, arm: { segment: 'upper', at: 0.25 }, leg: 'none' },
   ],
   vestShorts: [VEST, { torso: { below: 0.1 }, head: 'none', arm: 'none', leg: { segment: 'upper', at: 0.55 } }, NONE],
   vestBikini: [VEST, { torso: { below: 0 }, head: 'none', arm: 'none', leg: { segment: 'upper', at: 0.06 } }, NONE],
@@ -148,7 +148,15 @@ export function computeOutfitCoverage(
     }
     const part: Part = chain === 'torso' || chain === 'head' ? chain : chain.endsWith('Arm') ? 'arm' : 'leg';
     p.set(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]);
-    for (let g = 0; g < 3; g += 1) out[v * 4 + g] = Math.max(-LIMIT, Math.min(LIMIT, signedValue(rules[g][part], chain, p, joint)));
+    for (let g = 0; g < 3; g += 1) {
+      const garment = rules[g];
+      let distance = signedValue(garment[part], chain, p, joint);
+      // Use the same collar plane across the neck/spine skin-weight boundary.
+      if (part === 'torso' && typeof garment.head === 'object' && 'neck' in garment.head) {
+        distance = Math.min(distance, signedValue(garment.head, chain, p, joint));
+      }
+      out[v * 4 + g] = Math.max(-LIMIT, Math.min(LIMIT, distance));
+    }
     out[v * 4 + 3] = 0;
   }
   return out;
