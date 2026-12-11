@@ -383,3 +383,42 @@ run. L3 also fails on X (6 of 25 windows on breaking water), so even at 12 X wou
 - `out/breaks-X75.txt`: X's break depths, seeds 1–3 (step a).
 - `out/catch.txt`: the paired catch, seeds 1–3, every window (step b).
 - `jobs-2-xbd.txt`, `jobs-3-catch.txt`, `out/queue-2.out`, `out/queue-3.out`: the job lines and the queue's log.
+
+## W3 closed (the coordinator's decision; written by the builder, 13:36 UTC)
+
+### For Vicente
+
+Making the wave steeper does not give you the catch. Even on the steepest wave this water can make, the test rider
+stands on 11 of 46 waves, and only 4 of those are at the target speed of 15–19 km/h. Almost every stand falls within
+5 s. When a take-off starts, the board is behind and above the steepest part of the wave, not on it. The wave stays as it
+is.
+
+### The result (seeds 1–3, Canyon B at Big, bot b1, prone, `none:straight`)
+
+| Arm | Water | Start | 90 % break depth | Stands / waves | In 15–19 km/h | L3 (windows on brk ≥ 0.3) | Falls ≤ 5 s | vW at 2 s | Steepest chord vs board: dz, dh (median) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| base `vb` | corrected | −19 m | 3.17 m | 2 / 39 | 0 | 1 of 17 | 2 of 2 | none | +1.62 m ahead, 0.52 m lower |
+| X (0.75, unsourced) | corrected | −57.5 m | 2.40 m | 11 / 46 | 4 | 6 of 25 | 10 of 11 | 6.94 m/s | +0.57 m ahead, 0.36 m lower |
+| K0 | old | −12 m | – | 3 / 42 | 0 | 0 of 12 | 3 of 3 | none | not measured |
+| T | old | −12 m | – | 19 / 42 | 3 | 0 of 26 | 4 of 19 | 10.69 m/s | not measured |
+
+L1 asks for at least 12 stands of 42 with a median stand speed of 15–19 km/h, and L3 for at most 1 window in 10 on
+breaking water. dz is measured at each window's steepest moment: + means the chord is shoreward of the board's middle, down the face.
+No arm meets L1.
+
+### The decision
+
+- **A′ is not run.** `?barBound` 0.55 or 0.50 steepens the face less than X does. X is the steepest arm, and it still
+  fails L1 (4 stands in band against 12) and L3. So A′ cannot meet the line.
+- **The finding.** On `vb`, the wave's steepness is not what limits the catch. When a window opens, the board sits
+  0.6–1.6 m behind the steepest 2 m chord (median, X to base) and 0.36–0.52 m above it. The board feels 3–4° less than that
+  chord. After the stand the board is slow and falls.
+- **The wave stays as it is.** `?barDeep` and `?barBound` stay on this branch as test switches, off by default, and read
+  only with `?barBreak=vb`. Online rooms pin them off. Nothing merges.
+
+### For later (not W3's to act on)
+
+The take-off fit (`CANYON_TAKE_OFF_DEPTH`, 0.95 + 1.11 Hs, 3.61 m at Big) lies seaward of nine in ten of `vb`'s Big
+breaks (their 90 % depth is 3.17 m). It was fitted on the bars' old 0.40 onset, and its own comment asks for a re-measure.
+
+*Builder, W3, 2026-12-11 13:36 UTC.*
