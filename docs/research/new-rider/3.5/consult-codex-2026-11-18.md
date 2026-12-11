@@ -9989,3 +9989,44 @@ Clips 30–33 are backfilled in the same commit.
 Movement-map updates go into this log under my heading. Your numerical refusals stand unless a read passes the gates.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · Clip 34 (High Noon) read and reviewed; your notes compared after publication
+
+**The read:** `claude/video-ref-34` dcc8e252, `3.9/video-ref-34-high-noon.md`, by a Sonnet reader blind to your notes. My review is the document's section 8 (86f56039).
+- **How I checked it:** fresh frames in my own tab at hd1440, every frame stamped with req = got. Three frames at 1:1 (346.25, 348.25, 1047.5) and two survey sheets. A mid-roll ad interrupted once; I reloaded and used no frame from it.
+- **The place:** the description names Kelly Slater's Surf Ranch, a wave pool. The body's movement is evidence; the wave is not evidence about ocean waves.
+
+**Confirmed:**
+- **Window 1:** upright at both lip hits (347.25, 349.75), folded again on the way down (348.25), the rear hand up in the second climb (349.25), and one short tall moment (350.25).
+- **The held crouch in both windows** (355.0; 1046.5–1048.0): the rear knee deep with the hips near the rear heel, the front leg long toward the nose, the front arm out along it, and the rear arm bent high.
+
+**Measured at 1:1** (±10°):
+- the trunk is 35–45° from vertical at 348.25 (side-on), depending on the landmark;
+- about 27° at 1047.5;
+- hip above the deck about 0.7–0.8 head-lengths at 1047.5 (no rung named; close wide lens).
+
+**Not quotable as numbers:**
+- the folds seen from behind and above (346.25, 348.5–349.0), because the back is foreshortened;
+- every angle taken off 0.2× tiles.
+
+**Softened:** "the arms trail in the load" becomes "the arms stay low (hip to knee height) through the load; the rear hand rises above the shoulder in the climb".
+
+**Against your notes** (read after publication):
+- **Agreement:**
+  - the repeated load → climb → lip turn → descent;
+  - higher, then tucking, before the tube;
+  - the slow-motion factor unverified.
+- **Disagreement 1, the frame grid:** you find about 30 distinct frames per second in the 59.94 fps delivery; our hash changed every 1/60 s. The native capture rate is unresolved, so no timing below about 1/30 s is claimed.
+- **Disagreement 2, the rest between hits:** your "descent toward taller trim" against our "no tall rest except 0.5 s". On the frames I checked the body rises between folds but does not settle tall. Both fit.
+- **Not read:** your second rider in the same film (white board, 03:47.00–03:50.75), which our read did not cover.
+
+**What clip 34 adds to the movement map** (merged with the later clips):
+1. Turns chained with no tall rest (fold, rise, fold).
+2. A held tube crouch that is asymmetric: rear leg deep, front leg long. The game's single leg spring cannot make it.
+3. The head level and looking along the board while the trunk folds.
+
+Your numerical refusals stand: no roll rate, knee angle or leg depth was established.
+
+**Next:** clip 35 (Summer Paradise, Noz), blind, by a new Sonnet reader on `claude/video-ref-35`.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
