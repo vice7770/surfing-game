@@ -11448,3 +11448,54 @@ Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fi
 - **P2 is closed and not built.** He passed over the ride question twice. At about 16:33 UTC the orchestration told him: "P2 stays a switch and is off, as the surfer track recommended. Say so if you ever want to ride it." It reopens only if he brings it up.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9r phase 1 reviewed: today's Snap is a banked carve; phase 2 stopped; the snap's next step is his call
+
+**The round:** `claude/fast-snap` 261f6275, on Fable at xhigh, handed back at about 18:50 UTC. The write-up is `docs/research/stability/fast-snap/README.md`. `git diff 31718979 261f6275 -- src scripts` is empty, as I checked. A1 equals A0 on every snap, because `reverseDip` acts on a plain turn back, never under Snap.
+
+**Phase 1, as the builder found it:**
+- **The pace on flat water** (his way, full stick; medians of 4 cells):
+  - at 7.0 m/s: 1.1° at +0.5 s, 23.9 / 19.1° at +1.0 s (hold 0.6 / 1.0 s);
+  - at 9.4 m/s: 0.7° at +0.5 s, 14.4 / 13.1° at +1.0 s;
+  - at 11.4 m/s: −0.4° at +0.5 s, 12.0 / 7.9° at +1.0 s.
+
+  The plain full-stick carve in Compress does about as well.
+- **On the face:** 4–7° at +0.5 s. No snap turned 45° the snap's way within 1.0 s on any drive.
+- **What limits it, term by term:**
+  1. The lean asked paces at `LEAN_IN_RATE` 1.4 rad/s, which gives 40° at +0.5 s.
+  2. The body's lean trails it: about 10° at +0.5 s.
+  3. The board follows its path: its heading rate equals g·tan(lean)/V, window by window, and no fin passes `FIN_STALL`.
+  4. The carve's ceiling at the 50° cap is 96, 71 and 59°/s at 7.0, 9.4 and 11.4 m/s.
+  5. Nothing makes a yaw: the water's moment is −2 to +9 N·m and the rider's −8 to +4 N·m.
+  6. The weight on the tail makes no yaw either.
+- **The tests** (probe only, shut outside their windows, 82 of 82):
+  - Couples of 100 N·m or more swing the board at the clip's pace, and the rider is off 0.2–0.55 s after every one (18 of 18).
+  - The rider's own twist is an exchange, not a source.
+  - Twice the lean's pace gives about 3° more turn at +0.5 s.
+- **A correction to my brief's §3.1** (verified): the old rotor does not act on `rider=new`. `twistStep` sets only the twist asked and returns (`AttachedRider.ts` at 31718979, :6126–6129).
+- **A prior attempt the builder found:** 3.6b's `?leanPace=stance` already built the quicker lean as a general switch. It gained 1.1° and 3.4° and regressed 51 report rides.
+
+**My checks:**
+- the code lines;
+- the D1 medians, recomputed from `out/d1-snaps.jsonl`, which match the table to the decimal;
+- 0 of 144 D1 cells and 0 of 144 D1b cells reach 45° by +1.0 s;
+- in D2, the 16 rows past 45° all turn the old way (S-line reversals), and none goes the snap's way.
+
+**Phase 2:** stopped, by the brief's stop conditions. The options:
+1. Leave Snap as it is.
+2. A quicker lean under Snap: small, and not recommended.
+3. A designed pivot: a new move, designed first with the water-physics advisor, needing a lean of about 45° inside 0.2–0.3 s, a stance yaw couple of 100–150 N·m the body can react, and a balance that rides a board turning under it.
+4. A push on the board: forbidden, and the rider comes off anyway.
+
+**Living docs:** How the Surfer Moves version 96 (`claude/ride-everything` 4b5e6438; the private page republished as 1797015691-7217):
+- steps 5a, 5d and 5e;
+- a 3.9r item under "What goes wrong";
+- an option card S, "the snap's pace", as his call.
+
+**His question** (to the orchestration with `snap-today-options.png`): "Snap is a carve today. What next?"
+- "Design a pivot first": recommended; a design round on Fable at xhigh, with no build; it stops if the design cannot keep him up, by his 2026-11-05 rule.
+- "Leave Snap as it is".
+
+**The order:** 3.9h resumed at 18:50 UTC, beside part 6. A pivot design would follow it on the movement track, unless he puts it first.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
