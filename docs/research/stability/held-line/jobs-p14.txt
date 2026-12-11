@@ -1,0 +1,5 @@
+# 3.9q phase 14, amendment V.4: the held bank, A0 in one process per seed, Big seeds 1-4, 8 s; slip0 rides beside the targets (V.5 control 2).
+p14|A0=@1,8|1|big|hisway:slip0,hisway:bank0,hisway:bank7.5,hisway:bank15,hisway:bank20,hisway:bank25,hisway:bank30,hisway:bank35||<scratch>/bin/bank-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p14|A0=@1,8|2|big|hisway:slip0,hisway:bank0,hisway:bank7.5,hisway:bank15,hisway:bank20,hisway:bank25,hisway:bank30,hisway:bank35||<scratch>/bin/bank-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p14|A0=@1,8|3|big|hisway:slip0,hisway:bank0,hisway:bank7.5,hisway:bank15,hisway:bank20,hisway:bank25,hisway:bank30,hisway:bank35||<scratch>/bin/bank-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p14|A0=@1,8|4|big|hisway:slip0,hisway:bank0,hisway:bank7.5,hisway:bank15,hisway:bank20,hisway:bank25,hisway:bank30,hisway:bank35||<scratch>/bin/bank-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys

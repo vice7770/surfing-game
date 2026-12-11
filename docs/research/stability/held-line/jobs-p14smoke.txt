@@ -1,0 +1,2 @@
+# 3.9q phase 14, amendment V.3: the bank hand's smoke test, one process (seed 4, 4 periods), read only for V.3's pass lines.
+p14smoke|A0=@1,8|4|big|hisway:slip0,hisway:bank20||<scratch>/bin/bank-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,PERIODS=4

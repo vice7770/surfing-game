@@ -2355,3 +2355,50 @@ V.2's hand, one impulse after the rows, fails V.3 on paper:
 - The yaw hand is unchanged: U.7, after the rows. Its roll part (its moment × f_y) is reported beside the bank hand's.
 
 V.3's smoke test and its pass lines are unchanged. Every other part of V stands.
+
+### V.2c (04:25 UTC, after V.3's smoke test failed, before the main runs): the hand turns the board about t
+**The smoke test under V.2b failed V.3** (`p14smoke`, seed 4, `bank20` on two rides). Over tS 0.5–2 s:
+- β p50 was 2.5° against the target of 20° (p10 1.9°, p90 14.4°).
+- The hand was skipped on every step, because |f·t| was about 0.25.
+- The largest |ω| was 12.8 rad/s, and no field was non-finite.
+
+**Why it failed: the boards point down the face.** Read on phase 13's own rows after V (`p13c/A0` `slip0`, U.7's 15
+rides, standing on the face, tS 0.25–3 s):
+- The boards point p50 27° from straight down the fall line (p10 14°, p90 46°). On `p13/A0` `band` it is 34°.
+- |f·t| is p50 0.45, and under 0.5 on 58 % of the steps.
+- So a moment about the board's long axis turns it mostly about the fall line, tipping its up sideways rather than
+  into the face. On this line, β is mostly the board's pitch against the face, its nose lifted off the face; the
+  board's roll is the smaller share. This is a reading [I] of a measured heading [M].
+
+**What changes:**
+- **The axis.** The hand turns the board about t = n × s directly: the impulses ±J s at the board's centre ± 0.5 m
+  along n, with J = τ h/(2 × 0.5 m). Its moment τ is booked whole (`qHb`, about t) and in its two parts:
+  - **roll:** τ (f·t) about f, the roll ledger's datum (`qH`);
+  - **pitch:** τ (−left·t) about the board's −left, the pitch ledger's datum, + lifting the nose (`mH`).
+  - t is level, so the hand has no part about the world's up, and the yaw ledger's check is unchanged.
+- **The law:**
+  - τ = clamp(K_P e + I, ±2000) N·m, with K_P = 2000 N·m/rad and no derivative term.
+  - The integral: I ← clamp(I + K_I e h, ±2000), with K_I = 40000 N·m/(rad·s), frozen while saturated.
+  - The ramp and the held axes are as V.2b.
+  - **Why the larger numbers:** the board's inertia about t is about 0.34 kg·m², mostly its pitch inertia (0.426),
+    and its pitch is held by the hull's planing and the feet, which are stiffer than its roll.
+- **Control 4** is now two lines, each with slope 0.95–1.05 and R² ≥ 0.95 per target:
+  - qAct = qTot + qH (the roll);
+  - mAct = mTot + mH (the pitch ledger's `p` row, with `mAct` the board's own −left·I·Δω/dt in the `bk` row).
+  - The ledgers' totals alone are reported as the confounds.
+- **V.6 adds the pitch** beside the roll:
+  - the hand's pitch part;
+  - the coupling's pitch residual `mRid`, and the feet's measured `mFt`;
+  - the water's pitch (`mB`…`mSuc`);
+  - what the rider's weight could supply in pitch: the feet's load times half the feet's span along the board.
+- **V.8 stands as registered.** V.8.6's "roll hand's |τ_f|" is read as the hand's roll part |qH|.
+
+**New predictions, V.8b [I]**, before any main run:
+12. The hand's pitch part |mH| p50 exceeds its roll part |qH| p50 at every target of 15° or more (0.85).
+13. Ground speed p50 at 4 s, among the rides standing, is lower at B = 25 than at `slip0` (0.6). A bottom held tilted
+    up the face on a board heading about 27° off the fall line brakes it.
+14. At B = 20 and above, the added push up the face over B = 0 comes mostly from the hull's pressure and friction, not
+    the fins (0.7).
+
+**The smoke test is run again** under V.2c, with V.3's pass lines unchanged. If it fails again, the main runs wait and
+the failure is reported.

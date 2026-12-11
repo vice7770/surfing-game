@@ -1,16 +1,18 @@
 // 3.9q phase 14 (REGISTRATION.md amendment V, V.2b): the held bank into the face, probe-only.
 //   - `hisway:bank0`, `bank7.5`, `bank15`, `bank20`, `bank25`, `bank30`, `bank35`: `hisway:slip0` (the keep-pace line,
-//     the stick 0, U.7's yaw hold at target 0 under `SLIPHOLD=sys`) with a bank hand: a moment about the board's own
-//     long axis, on the board alone, applied as the next step's substeps run (a wrapper of `BoardBody.substep`; boards
-//     without a hand run it unchanged). Per substep, beta = atan2(bu.s, bu.n) with n = normalise(-slX, 1, -slZ) and
-//     s = normalise(y - (y.n) n) from the water sampled at the board after the step's rows (held for the next step),
-//     tau_beta = clamp(2000 e + I, +-1000) N m with e = target - beta and I += 20000 e h (clamped +-1000, frozen while
-//     saturated), tau_f = tau_beta / (f.t) about f (t = n x s), clamped +-1000, skipped while |f.t| < 0.5, as two
-//     impulses +-tau_f h / (2 x 0.5 m) along the board's up at its centre +-0.5 m along its left. The target ramps from
-//     the bank at the first held step to B over 0.25 s. Its `bk` row after the yaw hand's `sh` row: the target, beta,
-//     its rate, f.t, the hand's mean moments over the step just run (qH about f, the roll ledger's datum; qHb about t),
-//     the saturated and skipped shares, the integral, and qAct, the board's own f.I.(w_end - w_start)/dt over that step.
-//     The roll ledger's rows (`qB`..`qTot`) book the substeps' own solve and so leave the hand out: qAct = qTot + qH.
+//     the stick 0, U.7's yaw hold at target 0 under `SLIPHOLD=sys`) with a bank hand on the board alone, applied as the
+//     next step's substeps run (a wrapper of `BoardBody.substep`; boards without a hand run it unchanged). Amendment
+//     V.2c: the hand turns the board about t = n x s, the face's own level axis, because on this line the boards point
+//     about 27 deg off the fall line and a moment about their long axis turns them mostly about the fall line instead.
+//     Per substep, beta = atan2(bu.s, bu.n) with n = normalise(-slX, 1, -slZ) and s = normalise(y - (y.n) n) from the
+//     water sampled at the board after the step's rows (held for the next step); tau = clamp(2000 e + I, +-2000) N m
+//     with e = target - beta and I += 40000 e h (clamped +-2000, frozen while saturated), as two impulses
+//     +-tau h / (2 x 0.5 m) along s at the board's centre +-0.5 m along n. The target ramps from beta at the first held
+//     step to B over 0.25 s. Its `bk` row after the yaw hand's `sh` row: the target, beta, its rate, f.t and left.t,
+//     the hand's mean moments over the step just run (qHb about t; qH about f, the roll ledger's datum; mH about the
+//     board's -left, the pitch ledger's datum), the saturated share, the integral, and the board's own qAct and mAct,
+//     f.I.(w_end - w_start)/dt and the same about -left. The ledgers book the substeps' own solve and so leave the hand
+//     out: qAct = qTot + qH and mAct = mTot + mH. (V.2b's hand about f, skipped while |f.t| < 0.5, is replaced.)
 //   - `hisway:slip0`, `slip2`, `slip4`, `slip6`, `slip8`, `slip10`: placed as `hisway:band` (the keep-pace line, unbroken
 //     water only), the stick 0, and after each standing step from the placement, AFTER the step's last row, the board's
 //     slide through the water held at sigma x N deg toward the low side (sigma = sign(-left_y) at the first held step,
@@ -633,10 +635,10 @@ const sums = new Map<AttachedRider, Sums>();
  */
 interface BankHand {
   armed: boolean; tgt: number; b0: number; integ: number; n: number[]; s: number[]; t: number[];
-  qH: number; qHb: number; sat: number; skip: number; span: number; w0: number[] | null; wE: number[] | null;
+  qH: number; qHb: number; mH: number; sat: number; span: number; w0: number[] | null; wE: number[] | null;
 }
 const bankHands = new WeakMap<object, BankHand>();
-const V_KP = 2000, V_KI = 20000, V_TMAX = 1000, V_IMAX = 1000, V_RAMP = 0.25, V_LEVER = 0.5, V_FT = 0.5;
+const V_KP = 2000, V_KI = 40000, V_TMAX = 2000, V_IMAX = 2000, V_RAMP = 0.25, V_LEVER = 0.5;
 {
   const BP = BoardBodyClass.prototype as Any;
   const substep = BP.substep;
@@ -645,33 +647,27 @@ const V_KP = 2000, V_KI = 20000, V_TMAX = 1000, V_IMAX = 1000, V_RAMP = 0.25, V_
     const st = bankHands.get(this);
     if (!st) return substep.call(this, h, water);
     const w = this.angularVelocity as Vector3;
-    if (this.substepsTaken === 1) { st.w0 = [w.x, w.y, w.z]; st.qH = 0; st.qHb = 0; st.sat = 0; st.skip = 0; st.span = 0; }
+    if (this.substepsTaken === 1) { st.w0 = [w.x, w.y, w.z]; st.qH = 0; st.qHb = 0; st.mH = 0; st.sat = 0; st.span = 0; }
     st.span += h;
     if (st.armed && this.rider?.attached) {
       this.updateRotation();
       const R = this.rotation as number[];
-      const bux = R[1], buy = R[4], buz = R[7], fx = R[2], fy = R[5], fz = R[8], lx = R[0], ly = R[3], lz = R[6];
+      const bux = R[1], buy = R[4], buz = R[7];
       const { n, s, t } = st;
       const beta = Math.atan2(bux * s[0] + buy * s[1] + buz * s[2], bux * n[0] + buy * n[1] + buz * n[2]);
-      const ft = fx * t[0] + fy * t[1] + fz * t[2];
-      if (Math.abs(ft) < V_FT) st.skip += h;
-      else {
-        const e = st.tgt - beta;
-        const raw = V_KP * e + st.integ;
-        const tb = Math.max(-V_TMAX, Math.min(V_TMAX, raw));
-        const rawF = tb / ft;
-        const tf = Math.max(-V_TMAX, Math.min(V_TMAX, rawF));
-        const saturated = Math.abs(raw) > V_TMAX || Math.abs(rawF) > V_TMAX;
-        if (saturated) st.sat += h;
-        else st.integ = Math.max(-V_IMAX, Math.min(V_IMAX, st.integ + V_KI * e * h));
-        // The couple: +J up at +L left and -J up at -L left turn about left x up = f by 2 L J.
-        const J = (tf * h) / (2 * V_LEVER);
-        const c = this.centerOfMass as Vector3;
-        this.applyImpulse(vImp.set(J * bux, J * buy, J * buz), vPt.set(c.x + V_LEVER * lx, c.y + V_LEVER * ly, c.z + V_LEVER * lz));
-        this.applyImpulse(vImp.set(-J * bux, -J * buy, -J * buz), vPt.set(c.x - V_LEVER * lx, c.y - V_LEVER * ly, c.z - V_LEVER * lz));
-        st.qH += tf * h;
-        st.qHb += tf * ft * h;
-      }
+      const e = st.tgt - beta;
+      const raw = V_KP * e + st.integ;
+      const tau = Math.max(-V_TMAX, Math.min(V_TMAX, raw));
+      if (Math.abs(raw) > V_TMAX) st.sat += h;
+      else st.integ = Math.max(-V_IMAX, Math.min(V_IMAX, st.integ + V_KI * e * h));
+      // The couple: +J s at +L n and -J s at -L n turn about n x s = t by 2 L J.
+      const J = (tau * h) / (2 * V_LEVER);
+      const c = this.centerOfMass as Vector3;
+      this.applyImpulse(vImp.set(J * s[0], J * s[1], J * s[2]), vPt.set(c.x + V_LEVER * n[0], c.y + V_LEVER * n[1], c.z + V_LEVER * n[2]));
+      this.applyImpulse(vImp.set(-J * s[0], -J * s[1], -J * s[2]), vPt.set(c.x - V_LEVER * n[0], c.y - V_LEVER * n[1], c.z - V_LEVER * n[2]));
+      st.qHb += tau * h;
+      st.qH += tau * h * (R[2] * t[0] + R[5] * t[1] + R[8] * t[2]);
+      st.mH -= tau * h * (R[0] * t[0] + R[3] * t[1] + R[6] * t[2]);
     }
     const out = substep.call(this, h, water);
     st.wE = [w.x, w.y, w.z];
@@ -1623,26 +1619,29 @@ function organicMode(): void {
     }
     board.updateRotation();
     const R = board.rotation as number[];
-    const bu = [R[1], R[4], R[7]], f = [R[2], R[5], R[8]];
+    const bu = [R[1], R[4], R[7]], f = [R[2], R[5], R[8]], nl = [-R[0], -R[3], -R[6]];
     const dot = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const beta = Math.atan2(dot(bu, s), dot(bu, n));
     const w = board.angularVelocity as Vector3;
     const first = st ? 0 : 1;
     if (!st) {
-      st = { armed: false, tgt: beta, b0: beta, integ: 0, n, s, t, qH: 0, qHb: 0, sat: 0, skip: 0, span: 0, w0: null, wE: null };
+      st = { armed: false, tgt: beta, b0: beta, integ: 0, n, s, t, qH: 0, qHb: 0, mH: 0, sat: 0, span: 0, w0: null, wE: null };
       bankHands.set(board, st);
     }
-    // The board's own f.I.(w_end - w_start) over the step just run (w_end before the yaw hand, from the substeps).
-    let qAct: number | null = null;
+    // The board's own f.I.(w_end - w_start) and -left.I.(w_end - w_start) over the step just run (w_end before the yaw
+    // hand, from the substeps).
+    let qAct: number | null = null, mAct: number | null = null;
     if (st.w0 && st.wE) {
       const I = board.worldInertia as number[];
       const d = [st.wE[0] - st.w0[0], st.wE[1] - st.w0[1], st.wE[2] - st.w0[2]];
-      qAct = (f[0] * (I[0] * d[0] + I[1] * d[1] + I[2] * d[2]) + f[1] * (I[3] * d[0] + I[4] * d[1] + I[5] * d[2]) + f[2] * (I[6] * d[0] + I[7] * d[1] + I[8] * d[2])) / STEP;
+      const L = [I[0] * d[0] + I[1] * d[1] + I[2] * d[2], I[3] * d[0] + I[4] * d[1] + I[5] * d[2], I[6] * d[0] + I[7] * d[1] + I[8] * d[2]];
+      qAct = dot(f, L) / STEP;
+      mAct = dot(nl, L) / STEP;
     }
     const row: Record<string, unknown> = {
-      B: deg, first, out, tgt: r((st.tgt * 180) / Math.PI, 4), beta: r((beta * 180) / Math.PI, 4), bdot: r(w.x * t[0] + w.y * t[1] + w.z * t[2], 5), ft: r(dot(f, t), 5),
-      qH: r(st.qH / STEP, 3), qHb: r(st.qHb / STEP, 3), sat: r(st.sat / STEP, 4), skip: r(st.skip / STEP, 4), span: r(st.span / STEP, 4), integ: r(st.integ, 3),
-      qAct: r(qAct, 3), w0: st.w0 ? st.w0.map((x) => r(x, 5)) : null, wE: st.wE ? st.wE.map((x) => r(x, 5)) : null,
+      B: deg, first, out, tgt: r((st.tgt * 180) / Math.PI, 4), beta: r((beta * 180) / Math.PI, 4), bdot: r(w.x * t[0] + w.y * t[1] + w.z * t[2], 5), ft: r(dot(f, t), 5), lt: r(-dot(nl, t), 5),
+      qHb: r(st.qHb / STEP, 3), qH: r(st.qH / STEP, 3), mH: r(st.mH / STEP, 3), sat: r(st.sat / STEP, 4), span: r(st.span / STEP, 4), integ: r(st.integ, 3),
+      qAct: r(qAct, 3), mAct: r(mAct, 3), w0: st.w0 ? st.w0.map((x) => r(x, 5)) : null, wE: st.wE ? st.wE.map((x) => r(x, 5)) : null,
     };
     // The next step's setting.
     st.n = n; st.s = s; st.t = t;
