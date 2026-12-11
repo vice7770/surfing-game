@@ -3611,3 +3611,16 @@ without an env. Phase 2's `sl/A0` predates it. So control 1 compares the rows of
 row for row and key for key at zero tolerance (`tools/p22ctl.py equal … oldkinds`), and counts the `lc` rows apart.
 On the first 9,589 such rows the two files were equal. Control 1's `L0` half (`p17ctl.py`, on the kinds `p19` wrote) is
 unchanged. Nothing else in AE changes.
+
+### AE.10 Addendum (12:20 UTC, after P2's line-bench read, before any P1 run or stability run): P1 on the line bench, the order
+- **P2 moved something on the line bench by AE.7's rule,** on one arm only: `slip0`'s body off the rider's own force
+  line, p50 over tS 0.5–3 s, −1.2° against `p19/A0`'s −2.8° (+1.6°, the rule's 1°). On `lean10` and `lean15` no
+  measure of the rule moved (body off its line +0.1° and 0.0°, β +0.1° and 0.0°, the moment 0 N·m, falls by 4 s and
+  8 s unchanged). So P1 runs on the line bench (AE.4 4), with P2's jobs and `&facePicture=righting`.
+- **The first-turn bench's trigger** is read when P2's first-turn jobs end; P1's first-turn jobs wait behind a gate
+  (`jobs-p22b.txt`) until that read writes `run` or `skip`.
+- **The order** (`jobs-p22b.txt`, one queue after `jobs-p22.txt`, at most 2 of this round's game processes): the quick
+  report with the option off; P1 on the line bench; the full report off (its sea processes, then the quick's
+  test-wave files re-read, AE.4 5); the full report on, and its quick table re-read; then the gate. Each report runs
+  alone.
+- Nothing else in AE changes.

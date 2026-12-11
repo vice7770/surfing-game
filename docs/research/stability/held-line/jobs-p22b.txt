@@ -1,0 +1,32 @@
+# 3.9q phase 22, part 2 (REGISTRATION.md AE.4 4-5 and AE.7): after part 1 (jobs-p22.txt), the stability report and P1.
+# P1 runs on the line bench because P2 moved something there (AE.7: slip0's body off its line by +1.6 deg). P1 on the
+# first-turn bench waits at the gate for P2's first-turn read: 'run' or 'skip'. Each report runs alone (--jobs 2).
+#   R39Q=<scratch>/39q WT=<worktree> python3 -I docs/research/stability/held-line/tools/queue.py <this file> 2 8
+wait
+cmd|<scratch>/rep22/quick-off/report.md|cd <wt> && node <scratch>/rep22/stability-report.mjs --mode quick --jobs 2 --out <scratch>/rep22/quick-off > <scratch>/rep22/quick-off.txt 2>&1
+wait
+p22|P1=&facePicture=righting@1,8|1|big|hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/face-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+p22|P1=&facePicture=righting@1,8|2|big|hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/face-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+p22|P1=&facePicture=righting@1,8|3|big|hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/face-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+p22|P1=&facePicture=righting@1,8|4|big|hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/face-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on,LQTAP=on
+wait
+cmd|<scratch>/rep22/full-off-big/report.md|cd <wt> && node <scratch>/rep22/stability-report.mjs --mode full --only big --jobs 2 --out <scratch>/rep22/full-off-big > <scratch>/rep22/full-off-big.txt 2>&1
+wait
+cmd|<scratch>/rep22/full-off-med/report.md|cd <wt> && node <scratch>/rep22/stability-report.mjs --mode full --only med --jobs 2 --out <scratch>/rep22/full-off-med > <scratch>/rep22/full-off-med.txt 2>&1
+wait
+cmd|<scratch>/rep22/full-off/report.md|mkdir -p <scratch>/rep22/full-off && cp <scratch>/rep22/quick-off/tw-*.jsonl <scratch>/rep22/quick-off/tw-*.log <scratch>/rep22/full-off-big/big_*.jsonl <scratch>/rep22/full-off-big/big_*.log <scratch>/rep22/full-off-med/med_*.jsonl <scratch>/rep22/full-off-med/med_*.log <scratch>/rep22/full-off/ && cd <wt> && node <scratch>/rep22/stability-report.mjs --mode full --reuse --out <scratch>/rep22/full-off > <scratch>/rep22/full-off.txt 2>&1
+wait
+cmd|<scratch>/rep22/full-on/report.md|cd <wt> && node <scratch>/rep22/stability-report.mjs --mode full --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&facePicture=on' --out <scratch>/rep22/full-on > <scratch>/rep22/full-on.txt 2>&1
+wait
+cmd|<scratch>/rep22/quick-on/report.md|mkdir -p <scratch>/rep22/quick-on && cp <scratch>/rep22/full-on/tw-*.jsonl <scratch>/rep22/full-on/tw-*.log <scratch>/rep22/quick-on/ && cd <wt> && node <scratch>/rep22/stability-report.mjs --mode quick --reuse --extra '&cueLater=on&plantFloor=6&legTwist=braced&facePicture=on' --out <scratch>/rep22/quick-on > <scratch>/rep22/quick-on.txt 2>&1
+wait
+gate|<scratch>/gate-p22-p1turn
+p22|sl/P1=&facePicture=righting@1,8|1|big|||<scratch>/bin/face-probe.mjs|
+p22|sl/P1=&facePicture=righting@1,8|2|big|||<scratch>/bin/face-probe.mjs|
+p22|sl/P1=&facePicture=righting@1,8|3|big|||<scratch>/bin/face-probe.mjs|
+p22|sl/P1=&facePicture=righting@1,8|4|big|||<scratch>/bin/face-probe.mjs|
+p22|sl/P1=&facePicture=righting@1,8|5|big|||<scratch>/bin/face-probe.mjs|
+p22|hw/P1=&facePicture=righting@1,8|1|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/face-probe.mjs|
+p22|hw/P1=&facePicture=righting@1,8|2|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/face-probe.mjs|
+p22|hw/P1=&facePicture=righting@1,8|3|big|hisway,hisway:left,hisway:right,hisway:rev,hisway:revR,twin||<scratch>/bin/face-probe.mjs|
+endgate
