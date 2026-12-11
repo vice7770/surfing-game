@@ -191,6 +191,19 @@
     - **On the plain held line it helps:** 3 of 15 fall by 8 s, against 8.
     - **Next proposed:** as a test, ask the body's offset from its own force line (about 10°) directly, and see whether
       the body can hold it and whether the board then banks.
+23. The ankle aimed at the body's offset from its own force line, as a test (phase 21).
+    - **The aim was undone.** A slow push on the ankle, growing until the body stood 10° off the line it balances on,
+      reached its cap of 10° of rest by 3–4 s. The rest sent moved under 1°: the balance's push to lean the body fell,
+      then turned back, and the hips' twist took the rest, about nine-tenths in all.
+    - **The body reached the 10° asked from the vertical by 3–4 s, but its force line came with it.** About half of each
+      extra degree of lean shows in the line, because leaning in turns the board's path toward the face. So it stood
+      only about 5° off its line, at 34 N·m, against the 10° and 70 N·m asked.
+    - **The board banks under 1° more** (β 5.5° against 4.7°). No line is held.
+    - **Nothing changes in the first 4 s:** 1 of 15 falls, as without it.
+    - **Later, more riders fall, and sooner.** The push, wound to its cap, tips them into the face as the board slows at
+      the foot of the wave. By 8 s, 12 of 15 fall against 9, and on the plain held line 12 against 3.
+    - **Next proposed:** no more tests on the ankle's command. What to build is his call; what each option faces is in
+      the phase's section.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -294,6 +307,17 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   - the `lean10` table by window;
   - the comparison of the rest sent with phase 19's;
   - the falls' rides matched across `R` and `RY`.
+- phase 21:
+  - AD (10:02, before any run; 32cfedbe, with the aim in the probe and the jobs);
+  - the results (aaac0507).
+
+  These were added after the first read and are not registered:
+  - the 3–4 s window in `tools/p19line.py` (its `late` flag; without it the reader's output is unchanged, checked
+    byte for byte on phase 21's arms);
+  - the pooled 1–4 s window in `tools/p21off.py`;
+  - `tools/p21late.py` (each fall after 4 s against the same ride in the reference);
+  - `tools/p21ankle.py` (the ankle against the sole on every standing held step, all rides);
+  - `tools/p21ask.py` (control 4's ask, as a tool rather than inline).
 
 Every number below gives its input, sample, time and frame.
 
@@ -5780,6 +5804,253 @@ Phase 18's references on the same waves: `slip0` −151.6 N, `lean10` −144.2, 
     own force line.
   - **3.5r `?faceTrim`** and **3.3p `?waterHeel`** moved the reference. Neither aimed at the offset.
 
+## Phase 21: the ankle aimed at the body's offset from its own force line (amendment AD)
+
+**The question** (the coordinator's brief, 09:55). Hold the roll aim as in `p20/R`. Then aim the ankle at the body's
+offset from its own force line, not at a lean from the vertical. Two questions:
+- Can the body hold about 10° off its line, about 70 N·m, and stay up?
+- Does the board then bank toward 15–20° against the water and hold the line?
+
+**The answer.**
+1. **Part 1, by the registered rule (AD.5): no** [M]. On `T10` `lean10`, p50 over tS 0.5–3 s standing:
+   - (i) the body stands 5.2° off its own force line (`C`: 4.2°), against the rule's 8°;
+   - (ii) the rider's roll moment on the board is 37 N·m (`C`: 30), against 55;
+   - (iii) it stays up through 4 s: 1 of 15 falls by 4 s, as on `C`.
+
+   (iii) holds with neither (i) nor (ii), so the answer is no. `slip0` with the same aim, by the same rule: 1.4° and
+   10 N·m (`p20/R`: −0.9° and −5), also no.
+2. **Part 2: no** [M].
+   - **β p50** over tS 0.25–3 s is 5.5° (`C`: 4.7°).
+   - **V.7 fails on every arm.** M a·s is −128 N (`C`: −130). 2 of 15 are on the face at 8 m/s or more at 4 s.
+3. **The aim reached its cap, and the balance undid about nine-tenths of it** [M].
+   - **The integral rose as registered.** On `T10` `lean10` it was p50 3.1° at 1–2 s, 7.0° at 2–3 s, and at its cap of
+     10° on 76 % of the steps at 3–4 s.
+   - **The rest sent rose by only 0.74° at 3–4 s** (1.87° against `C`'s 1.13°).
+     - The balance's push to lean the body fell by 6.2° (+2.92° → −3.25°). Once the body passes the 10° asked from the
+       vertical, that push turns back.
+     - The hips' twist took 2.9° (−0.44° → −3.31°).
+     - The rest moved by about 0.3° or less each.
+4. **The body reached the lean asked, but its force line came with it** [M] (tS 3–4 s, U.7's rides standing,
+   `out/p21-line-late.md`).
+   - **The body:** the leg line stands 10.7° from the vertical toward the face (`C`: 5.6°). That is the 10° asked:
+     the shortfall is −0.6°.
+   - **The line:** the rider's own force line tilts 5.9° toward the face (`C`: 2.8°). Almost all of that is the path's
+     centripetal part (6.1° against 3.1°).
+   - **So the body stands only 4.9° off its line** (`C`: 2.8°), and the rider's moment is 34 N·m (`C`: 19).
+   - **The same holds at every time and on every arm:** about half of each extra degree of lean shows in the line.
+     - At 2–3 s: lean +3.5°, line +1.9°;
+     - `T6` at 3–4 s: +1.8° and +0.9°;
+     - `slip0` at 3–4 s: +7.7° and +4.4°.
+5. **The first 4 s are unchanged. Later falls come on more rides, and sooner** [M] (`out/p21-cmp.md`,
+   `out/p21-late.md`).
+   - **By 8 s:** 12 of 15 fall on `T10` `lean10` (9 on `C`), 13 on `T6`, and 12 on `T10` `slip0` (3 on `p20/R`).
+   - **When and where:** every fall after 4 s on these arms is at 6.3–7.9 s, with the board at 1.4–4.8 m/s near the
+     foot of the wave. The aim then stands at 8.8–10.0° of rest toward the face on every one of them (p50 over the
+     last 0.5 s).
+   - **On `slip0` the push shows directly:** the ankle pushes 21–50 N·m toward the face (the reference, on the same
+     rides at the same time, about −12 to +4), and the body stands 4–14° off its line.
+   - [I] The aim has no leak. Whenever the target is not reached it winds to its cap, and it carries that push into
+     the stall at the foot.
+
+### The aim (AD.1; source unchanged, `src` last changed at f1f70d90)
+- **The signal, θ.** At each standing held step's end, θ is the leg line's tilt less the tilt of the rider's mean
+  contact force over the last 0.2 s, in plane A, + toward the face. The side is the lean stick's.
+- **The integral, I.** From tS 0.5 s, each step: dI = clamp(K_I (D − θ) Δt, ±R Δt), and I = clamp(I + dI, ±C).
+  - **The gains:** K_I = 1.0 s⁻¹; R = 4°/s; C = 10° of rest (about 67 N·m at the nominal series stiffness).
+  - **Freeze:** no growth toward a side while the ankle's torque that way is 86 N·m or more, or while the command is
+    at the balance's clamp that way.
+  - **Bleed:** past 96 N·m on I's side, I bleeds back at R.
+- **The command.** After the roll term's removal (AC.1), raw₁ = raw₀ − T + u_I, with u_I = I toward the face in the
+  model's sign. It is clamped and written to `raw`, `sent` and the filter's copy.
+- **The gains were registered before any run and not tuned.**
+
+### Runs (bundle `offset-probe.mjs`, built from 32cfedbe; Big seeds 1–4, A0, 8 s; `p20/R`'s env)
+| run | arms | `OFFAIM` | UTC |
+|---|---|---|---|
+| `p21/C` (the control) | `hisway:lean10` | unset | 10:04–10:18 |
+| `p21/T10` | `hisway:slip0`, `hisway:lean10` | 10 | 10:16–10:32 |
+| `p21/T6` (the dose) | `hisway:lean10` | 6 | 10:29–10:45 |
+
+All 12 processes ran under the round's cap of 4 at a time, and the last ended at 10:45. The coordinator's cap of 2
+(received at 10:56) came after them, so no run of this phase was started under it. The cap changes no measure.
+
+### The controls [M] (`out/p21-control1.txt`, `out/p21-off-T10.md`, `out/p21-off-T6.md`, `out/p21-ask.txt`, `out/p21-roll.txt`)
+1. **The control is byte-equal.** `p21/C`'s rows equal `p20/R`'s `lean10` on every kind `p20` wrote, `lq` included:
+   105,423 rows and 8,738 fin rows, 0 different.
+2. **The rewrite is the original, less the term, plus the aim,** on all 25,785 rows whose rewrite is their own tick's
+   (three arms):
+   - raw₁ = raw₀ − T + `off` within 1.0e-9 rad;
+   - T is recomputed within its rounding;
+   - sent₁ is the clamp of raw₁, and the row's `raw` and `sent` are raw₁ and sent₁;
+   - raw₀ closes with every term;
+   - the filter's last entry is sent₁; on 25,716 consecutive pairs the next tick's `fp` is sent₁; the rider's command
+     is −raw₁.
+
+   As in phase 20, 22 rows per arm, all at tS 0, carry an earlier tick's rewrite. They are counted apart.
+3. **The integral follows its law** on all 25,851 `oa` rows.
+   - Before tS 0.5 s (2,070 rows), I and dI are 0.
+   - |dI| ≤ R Δt, and I = clamp(previous + dI) within 1.0e-6°.
+   - The mode agrees with the law on all 23,781 rows from tS 0.5 s.
+   - The next tick's `off` = −side × I × π/180 on all 25,782 pairs (largest 9.2e-9 rad).
+   - The side equals the `bd` row's `ss` on all 16,847 lean rows.
+   - The target read back from the rows is 10.0000° and 6.0000°.
+4. **The heading is held and the ask is made.**
+   - The slip error p50 is 0.52–0.65°.
+   - The ask is within 1° of 10° at tS 0.5 s on 22 of 23 standing rides on every lean arm. The miss, seed 2 wave 9,
+     is not one of U.7's rides, and it misses in phases 19 and 20 too.
+   - The roll ledger closes: slope 1.0003–1.0006, R² 1.0000.
+
+### The aim and the command [M] (`out/p21-off-*.md`; degrees toward the face, p50 by window)
+| arm, window | θ (0.2 s line) | I | rest sent | bank term | twist | yaw | lags | −bias | the roll term taken out |
+|---|---|---|---|---|---|---|---|---|---|
+| `C` `lean10`, 2–3 s | – | 0 | 1.13 | +4.31 | −0.86 | −0.79 | −0.73 | −1.72 | −5.76 |
+| `T10` `lean10`, 2–3 s | 5.15 | 7.04 | 1.90 | +0.33 | −2.63 | −0.58 | −0.96 | −1.93 | −4.18 |
+| `T6` `lean10`, 2–3 s | 3.79 | 1.68 | 1.42 | +3.39 | −1.21 | −0.75 | −0.80 | −1.76 | −5.49 |
+| `C` `lean10`, 3–4 s | – | 0 | 1.13 | +2.92 | −0.44 | −0.53 | −0.57 | −0.66 | −3.55 |
+| `T10` `lean10`, 3–4 s | 5.07 | 10.00 | 1.87 | −3.25 | −3.31 | −0.21 | −0.71 | −0.96 | −0.84 |
+| `T6` `lean10`, 3–4 s | 3.78 | 3.83 | 1.54 | +0.55 | −1.45 | −0.39 | −0.69 | −0.81 | −2.65 |
+| `T10` `slip0`, 2–3 s | 1.87 | 8.00 | 0.80 | −1.82 | −2.23 | −0.16 | −0.70 | −2.19 | −0.82 |
+| `T10` `slip0`, 3–4 s | 3.20 | 10.00 | 1.23 | −4.95 | −2.76 | +0.45 | −0.42 | −1.05 | +2.37 |
+
+- **Against `C` at 3–4 s, `T10` `lean10` adds 10° of aim and sends 0.74° more.**
+  - The bank term takes back 6.2° (62 %), and the twist 2.9° (29 %).
+  - At 2–3 s it adds 7.0° and sends 0.77° more (89 % back).
+- **The freeze and the bleed** act on 9–11 % and 0–3 % of steps at 0.5–1 s, at the stand's own peaks (`C`'s ankle p90
+  there is the same 86 N·m). After 2 s they never act.
+- **The dose arm winds up too.** Its θ stays near 3.8° against the 6° asked, so its integral keeps growing. It is at
+  8.8–10° by the late falls.
+
+### Where the lean goes [M] (plane A, + toward the face; p50; `out/p21-line.md`, `out/p21-line-late.md`)
+| arm | window | leg line from the vertical | the rider's own force line (its turn part) | the body off that line | the rider's roll moment, N·m | ankle abs aT, N·m |
+|---|---|---|---|---|---|---|
+| `C` `lean10` | 0.5–3 s | 1.2 | −3.7 (−3.0) | 4.2 | 30 | 29 (p90 60) |
+| `T10` `lean10` | 0.5–3 s | 2.9 | −3.1 (−2.2) | 5.2 | 37 | 36 (p90 60) |
+| `T6` `lean10` | 0.5–3 s | 1.4 | −3.6 (−2.9) | 4.3 | 30 | 30 (p90 60) |
+| `C` `lean10` | 3–4 s | 5.6 | 2.8 (3.1) | 2.8 | 19 | 19 |
+| `T10` `lean10` | 3–4 s | 10.7 | 5.9 (6.1) | 4.9 | 34 | 35 |
+| `T6` `lean10` | 3–4 s | 7.4 | 3.7 (4.1) | 3.6 | 24 | 25 |
+| `p20/R` `slip0` | 0.5–3 s | −7.4 | −7.2 (−6.4) | −0.9 | −5 | 12 (p90 30) |
+| `T10` `slip0` | 0.5–3 s | −4.1 | −6.1 (−5.3) | 1.4 | 10 | 10 (p90 30) |
+| `p20/R` `slip0` | 3–4 s | −1.2 | −1.0 (−0.7) | −0.3 | 0 | 3 |
+| `T10` `slip0` | 3–4 s | 6.5 | 3.4 (3.8) | 3.0 | 18 | 21 |
+
+- **The 3–4 s window is mostly off the face.** At 3 s, 4 of 14 `lean10` riders are on the face, and at 4 s, 3. Its
+  values describe riders near the foot.
+- **The sole's allowance** stays 13.5–13.8° (p50, 0.5–3 s) on every arm.
+- **The ankle against the sole** (`out/p21-ankle.txt`, every standing held step, all rides):
+  - over tS 1–4 s it passes 96 N·m on 21 of 3,441 steps on `T10` `lean10` and 23 of 3,447 on `T6`, against 40 of
+    3,496 on `C`;
+  - on `slip0`, 14 of 3,787 against 17 of 3,831.
+
+  The aim does not push the ankle past the sole more than the control does. The largest values (677–1,458 N·m on
+  the aim's arms, 917–1,029 on the references) come in the last steps before late falls.
+
+### The ride [M] (`out/p21-ride-*.md`, `out/p21-body-*.md`, `out/p21-cmp.md`)
+At each time: standing, on the face, ahead of the crest (p50, m), ground speed (p50, m/s).
+
+| arm | fell within 2 s / 4 s / by 8 s (reference) | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s | V.7 (a) N, (b) of 15 |
+|---|---|---|---|---|---|---|---|---|
+| `C` `lean10` | 1 / 1 / 9 | 14, 14, 3.7, 9.3 | 14, 12, 5.9, 11.0 | 14, 4, 9.3, 10.8 | 14, 3, 12.0, 9.1 | 14, 3, 12.7, 5.7 | 6, 4, 5.7, 3.9 | −130.0, 2: no |
+| `T10` `lean10` | 1 / 1 / 12 (1 / 1 / 9) | 14, 14, 3.7, 9.3 | 14, 12, 5.9, 11.0 | 14, 4, 9.2, 10.8 | 14, 3, 11.8, 9.1 | 14, 4, 11.0, 5.8 | 3, 2, 5.4, 4.8 | −128.1, 2: no |
+| `T6` `lean10` | 1 / 1 / 13 (1 / 1 / 9) | 14, 14, 3.7, 9.3 | 14, 12, 5.9, 11.0 | 14, 4, 9.3, 10.7 | 14, 3, 12.0, 9.1 | 14, 4, 12.1, 5.7 | 2, 0, 12.9, 6.4 | −130.5, 2: no |
+| `T10` `slip0` | 0 / 0 / 12 (0 / 0 / 3) | 15, 15, 3.7, 9.3 | 15, 11, 6.3, 11.2 | 15, 4, 10.3, 10.8 | 15, 3, 12.8, 9.0 | 15, 2, 13.2, 5.6 | 3, 1, 10.7, 4.4 | −153.3, 2: no |
+
+**Where they fall** (0.25 s before the fall; the side the capture point leaves by):
+- `C` `lean10`: 6 across the face and 3 below it, all leaving up the face;
+- `T10` `lean10`: 1 at the crest and 11 across the face; 11 leave up the face and 1 down;
+- `T6` `lean10`: 7 across and 6 below, all leaving up the face;
+- `T10` `slip0`: 2 across and 10 below; 8 leave up the face and 4 down.
+
+The first `lean10` fall (seed 2 wave 12, 0.82 s) is the same ride on every arm. The aim is 0 before tS 0.5 s, and at
+most 1.3° by then (4°/s from 0.5 s).
+
+### The tilt, the moments and the reserve [M] (tS 0.25–3 s standing; the reference in brackets)
+| arm | β p50 (p10 / p90) | rail's share | the rider's own roll, N·m | the water's roll (mean), N·m | lowest reserve p50 | against its reference on the same waves: lowest down / up by more than 0.10; falls new or sooner / gone or later; lasted 8 s and now falls |
+|---|---|---|---|---|---|---|
+| `T10` `lean10` | 5.5 (2.8 / 14.7) (4.7) | 0.55 (0.53) | 37.2 (30.9) | −40.0 (−34.6) | 0.013 (0.018) | 1 / 1; 9 / 2; 4 |
+| `T6` `lean10` | 4.8 (2.6 / 14.8) (4.7) | 0.53 (0.53) | 31.3 (30.9) | −35.4 (−34.6) | 0.015 (0.018) | 1 / 0; 8 / 0; 4 |
+| `T10` `slip0` | 3.1 (1.4 / 14.9) (2.5) | 0.41 (0.35) | 10.8 (−3.3) | −13.6 (−3.9) | 0.049 (0.088) | 4 / 0; 12 / 0; 9 |
+
+**The stability system's rules** (each arm against its reference on the same waves) [M]:
+- `T10` `lean10`: 4 rides that lasted 8 s now fall, 9 falls are new or 0.25 s or more sooner, and 1 ride's lowest
+  reserve drops by more than 0.10.
+- `T6` `lean10`: 4, 8 and 1.
+- `T10` `slip0`: 9, 12 and 4.
+
+**Explained** [M for the rows; I for the cause]: every one of these falls is at 6.3–7.9 s, near the foot, with the
+board at 1.4–4.8 m/s and the aim at 8.8–10° (`out/p21-late.md`). None comes before 4 s. These are test arms, not a
+change to ship.
+
+### The predictions, scored [I] (AD.6)
+| # | prediction (probability) | result |
+|---|---|---|
+| 1 | controls 1 (0.95), 2 (0.9), 3 (0.85), 4 (0.8) | all pass |
+| 2 | `T10` `lean10` off its own line at least 6° (0.65) | no: 5.2° |
+| 2 | at least 8° (0.4) | no |
+| 3 | `T10` `lean10`'s moment at least 40 N·m (0.6) | no: 37 |
+| 3 | at least 55 N·m (0.35) | no |
+| 4 | β p50 at least 10° (0.2) | no: 5.5° |
+| 4 | at least 15° (0.07) | no |
+| 5 | some arm meets V.7's (a) (0.1) | no |
+| 5 | some arm holds the line (0.05) | no |
+| 6 | unstable: `T10` `lean10` (0.35), `T10` `slip0` (0.3), `T6` (0.2) | no, none (0–1 within 4 s); the late falls are reported above |
+| 7 | the ankle's p90 at most 96 N·m on every arm (0.85) | yes: 30–60 |
+| 7 | I at its cap on at least a quarter of `T10` `lean10`'s steps from tS 1 s (0.35) | yes, at the line: 25.2 % over tS 1–4 s (AD named no end; the reader's windows stop at 4 s) |
+| 7 | frozen on at least a tenth (0.3) | no: 0.5 % over tS 1–4 s |
+| 8 | `T6`'s θ between `C`'s and `T10`'s (0.7) | yes: 4.3° (`C` 4.2°, `T10` 5.2°) |
+| 9 | `T10` `slip0`'s θ at least 6° (0.45) | no: 1.4° |
+| 10 | Part 1: yes (0.3), partly (0.35), no (0.35); Part 2: yes (0.05), partly (0.2), no (0.75) | Part 1 no; Part 2 no |
+
+### What it means [I]
+- **A push added after the balance's tick is a push the balance undoes.**
+  - In phase 20, taking one term out moved its balance point. Here, adding a growing push moved it again.
+  - The balance still aims at a lean from the vertical, and it gets there by 3–4 s. Past it, its own push to lean
+    turns back, and the hips' twist takes the rest: about nine-tenths of the aim in all.
+  - A larger cap would buy a little more lean at the same exchange, and the late falls show the cost of a push the
+    balance does not know of.
+- **The line follows the lean.** About half of each extra degree of lean shows in the rider's own force line, through
+  the path's centripetal part: leaning in turns the board's path toward the face.
+  - So the offset grows about half as fast as the lean.
+  - Standing 10° off the line, from today's 3–5°, would need about 10–14° more lean (about 20° from the vertical),
+    with the board turning toward the face as it goes. That is a carve up the face, not a bank held on the line. Phase
+    16's `bank20` also climbs to the crest by 6–8 s.
+- **The water rolls the board back as before.** The rider's moment rose by 6 N·m (31 → 37), and the water's by 5
+  (−35 → −40). β rose by 0.8°.
+- **A push with no leak winds up.** When the target cannot be reached, the aim sits at its cap and carries that push
+  into the stall at the foot, where it tips riders into the face. An aim like this one would have to let go as the
+  board slows.
+- **So the probes on the ankle's command have answered what they can.**
+  - Taking a term out (phase 20) or adding a push (phase 21) moves the body 1–3° further, and the balance takes back
+    the rest.
+  - What the body would have to do to give about 70 N·m (stand about 10° off a line that follows it) means a turn up
+    the face.
+
+### Next proposed (one step)
+**No phase 22 on the ankle's command. Put the build decision to Vicente, with phases 19–21 as its evidence.**
+
+What each option faces, from these phases [I]:
+- **P2, the balance aiming at the offset from the force line.**
+  - It would not be undone from inside, as this aim was.
+  - But the line follows the lean, so the moment it seeks comes with a turn toward the face.
+- **A balance built on the face's own numbers** (its water roll and the bank's moment in its model).
+  - It answers phase 17's finding, that the balance reads the bank's moment as a push to undo.
+  - No test here measured it.
+- **A lean into the face with the bank, and a turn down before the crest.**
+  - It fits what the lean does here: it turns the board toward the face.
+  - It also fits `bank20`'s climb, and the turn down is the movement that the late climbs and stalls lack.
+- **A firmer cap on the ankle's level** stays his call. The builder does not recommend it: the ankle is not near the
+  sole here.
+
+**Prior attempts checked:**
+- **Phase 17** put the bank's reaction on the body, and the balance fought it.
+- **Phase 18** asked the lean through the stick.
+- **Phase 19** found the flat-water picture.
+- **Phase 20** held the roll aim.
+- **3.6x's `plannedTurn`** is open-loop.
+- **3.5r `?faceTrim`** and **3.3p `?waterHeel`** moved the reference.
+
+None aimed at the offset. This phase did, from outside the balance.
+
 ## Not final
 
 - **Phase 17's pair is the moment and its reaction, not a rider's action.**
@@ -5820,6 +6091,14 @@ Phase 18's references on the same waves: `slip0` −151.6 N, `lean10` −144.2, 
   real changes that fall short of the rule. They are reported, not rounded up.
 - **Phase 20's `slip0` result** (5 fewer late falls with the roll aim held) was not asked and has no control of its
   own. It is one arm on 15 waves.
+- **Phase 21's aim acts after the tick, as phase 20's rewrite does.** The balance's design does not know of it. A
+  balance that aimed at the offset itself (P2) would not undo it in the same way.
+- **Phase 21's gains were registered and not tuned.** A larger cap or a faster integral might lean the body further,
+  but at 10° the balance already took back about nine-tenths, and the line follows the lean.
+- **Phase 21's 3–4 s window is mostly off the face.** At 3 s, 4 of 14 `lean10` riders are on the face. The window
+  describes riders near the foot; the line's following the lean is seen at 1–2 and 2–3 s too.
+- **Phase 21's late falls come from the integral's wind-up,** a property of the registered law (no leak), not of an
+  offset aim as such.
 - **`bank20` never turns.** Its line climbs to the crest by 6–8 s, where the riders fall. A rider would turn down
   first, and nothing here measures that.
 - **Phase 16 reran U.7's `slip0` only.** U.7's held slides of 2–10°, phase 13's three switches on U.7's hold and phase
@@ -6611,3 +6890,37 @@ report phase 20 (`claude/held-line` cceeacae; tests only, probe-only).
 76. **The speed section**, after "The nineteenth phase found why: the balance's flat-water picture of the lean undoes
     most of it.": add "With that push held off, your push on the board doubles, but the water rolls a near-flat board
     back about as hard, and it banks only 1–2° more (the twentieth phase)."
+
+Items 77–81 are anchored on version 93's text (`claude/ride-everything` adc22d5c), quoted rather than by line. They
+report phase 21 (`claude/held-line` aaac0507; tests only, probe-only).
+
+77. **Line 8, the version note**, before "Version 93, 2026-12-11: 3.9q phase 20": add "Version 94, 2026-12-11: 3.9q
+    phase 21 (the ankle aimed at standing 10 deg off your force line, as a test: the balance undoes about nine-tenths
+    of the push, and your force line follows your lean, so your body stands only about 5 deg off it at about 34 N m;
+    the board banks under 1 deg more; later falls come sooner);".
+78. **Step 6e, "The feedback"**, after "…your body rides within about 2° of the line it balances on.": add "Aiming your
+    ankle at standing 10° off that line, from outside the balance (3.9q's twenty-first phase, a test), does not get
+    there. The balance's push to lean you shrinks as you lean, and turns back once you pass the 10° asked from the
+    vertical, and the hips' twist takes the rest: about nine-tenths in all. The line also follows your lean: about
+    half of each extra degree shows in it, because leaning in turns the board's path toward the face." v93 has no
+    sentence from item 73 here. If item 73 is applied, this follows it.
+79. **"Next, its twenty-first phase, in tests only: aim your ankle at standing about 10° off the line you balance on
+    …"**: done. In its place, a new item: "Its twenty-first phase (`claude/held-line` aaac0507; tests only) aimed
+    your ankle at standing about 10° off the line you balance on, slowly and within the sole:
+    - **The balance undoes it.** The push reached its cap by 3–4 s, but the rest sent moved under 1°. Your body's
+      push to lean falls as you lean, then turns back, and the hips' twist takes the rest.
+    - **Your force line follows your lean.** Your body reached the 10° asked from the vertical by 3–4 s, but about half
+      of each extra degree turned the board's path toward the face and tilted your line with it. So you stood only
+      about 5° off it, at 34 N·m, against 10° and 70.
+    - **The board banks under 1° more** (5.5° against 4.7°). No line is held.
+    - **The first 4 s are unchanged.** Later, more riders fall, and sooner: the push, wound to its cap, tips them into
+      the face as the board slows at the foot of the wave (by 8 s, 12 of 15 against 9)."
+80. **After item 79's text**, a new line: "Next: no more tests on your ankle's command. What to build is your call (P2,
+    a balance built on the face's own numbers, or a lean into the face with the bank and a turn down before the crest),
+    and so is a firmer cap on the ankle's level, which the builder does not recommend. The twenty-first phase adds that
+    leaning in turns the board toward the face, which suggests a balance that seeks the offset would turn the board up
+    the face rather than hold a bank on the line." This replaces v93's "What to build after that …" sentence at the end of the
+    twenty-first-phase item.
+81. **The speed section**, after "Holding off its push to roll the board doubles your push but still leaves it far
+    short (the twentieth phase).": add "Aiming your ankle at standing off the line you balance on is undone the same
+    way, and that line follows your lean (the twenty-first phase)."
