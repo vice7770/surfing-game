@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:16 UTC (surfer track): 3.9q phase 22 (P2) reviewed, with no held line; clip 41 read and sent; part 5 held for G10's frame-rate run.**
+  - **P2** (`?facePicture=on`, on `claude/held-line` dc085e27, off by default; results 6c135af6):
+    - **The line:** no lean and no bank on it. V.7 fails on every arm: 2 of 15 are on the face at 8 m/s at 4 s, as today.
+    - **The first turn up:** 13 of 43 fall against 21, but the turn is 2.84° less round by 1.2 s, so N.4 fails on L6.
+    - **By 8 s:** as many fall (83 → 81 of 95 on his way's rides), now stalled at the foot.
+    - **The stability report:** with it on, 12 rides regress by CLAUDE.md's wording (9 slow, 3 at speed after the steered turn) and 26 are better. With it off, all 227 rides equal the baseline.
+    - **Not recommended as an improvement.** It stays a switch for him to ride if he wants, on a branch from his ride build at his word. The baseline does not move.
+  - **The line question** is answered for today's balance. So 3.9h (the climb back up the face, his "Yes, after the line") comes next, on Fable at xhigh, after the frame-rate run.
+  - **Clip 41** (his Short) was read on `claude/video-ref-41` (60e36b5f; my review 48de07c2). The verdict and four key frames went to the orchestration. The registry and consult log are on the-record e29968d7. The movement map's version 4 follows after the frame-rate run.
+  - **Machine:** part 5 is held for G10's frame-rate run by its queue's HOLD file, and its last probe ends about 16:16 UTC. It resumes with 3 processes when the orchestration says the run is done.
+  - **Recorded:** How the Surfer Moves version 95 (49e090e1; the private page republished) and the consult log on the-record a650ccea.
 - **Status, 2026-12-11, about 15:44 UTC (surfer track): his new clip is being read as clip 41.**
   - **His words** (sent about 15:39 UTC, relayed by the orchestration): "can you analyze this video if it doesnt work already", with `https://www.youtube.com/shorts/vDfdu7qnqSA`. No branch, doc or note mentioned the clip before.
   - **Read as:** what this surfer does that our rider cannot do yet. So the rows the game has only partly or not at all come first, checked against his ride build (`claude/ride-look-legs` `c3409c54`, the new rider with his address's rider switches).
