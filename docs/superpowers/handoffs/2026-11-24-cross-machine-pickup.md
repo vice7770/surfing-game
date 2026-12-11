@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 17:32 UTC (surfer track): 3.9k part 5 is reviewed; the climb fix has been put to him.**
+  - **Part 5** (`claude/climb-hold` 5ab6d687, Fable): the re-fall is the board rolling over under the climb, in 5 of 5 traced cases.
+    - Climbs from beside the board went over 14 times in 54; from over the deck, 2 in 26.
+    - The level-wait switch (`?climbLevel`) failed the Canyon and was taken out, so the game is unchanged.
+    - I verified it: the code lines, `peaks.txt`, one re-fall from the raw rows, and the quick stability report equal to the baseline.
+  - **Recorded:** the INVENTORY (state 6) edits and my review, on the-record 2fcf58de.
+  - **His question,** sent through the orchestration with `climb-rollover-options.png`: "How should the rider climb back on?"
+    - (1) Board under, then climb (recommended, judged on 30+ climbs per water);
+    - (2) on over the tail;
+    - (3) a two-body climb;
+    - (0) measure first.
+  - **Next in the ocean slot,** by his ocean order: the duck dive (fix 2, measured first), on Opus. The climb fix goes first if he says so, also on Opus to keep Fable for 3.9r.
 - **Status, 2026-12-11, about 16:54 UTC (surfer track): 3.9h is registered and parked.**
   - **Where it stands:** `claude/climb-back` 666c4ddd, committed 16:51:20. It has a registration only: nothing run, no row read. It resumes, continued by message, after 3.9r.
   - **The builder corrected my brief:**
