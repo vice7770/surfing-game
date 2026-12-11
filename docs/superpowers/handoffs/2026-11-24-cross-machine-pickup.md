@@ -103,7 +103,9 @@
     - **Tests:** tsc -b is clean. The 8 test files the merge adds or changes pass (96 tests). The full suite passed 4206 and skipped 47, with 0 failures. It then
       hit my 20-minute limit under heavy load, with one long file unfinished. G12's scene, wave and game suites on
       b391ab69, which contains 2074edf4, pass 2706 with 2 skipped. A low-priority rerun of `src/physics` and `src/wave`
-      is going.
+      (nice 19) hit its 45-minute limit at about 23:40 UTC under part 7's batches: 2164 passed, 48 skipped, 0 failed,
+      and the files it did not reach are unknown. It is not repeated while G13 needs a quiet machine. The merge changes
+      no file under `src/physics` or `src/wave`.
   - **Smoke test on 5193 with his address** (one browser tab, about 2 minutes): the menu, the beach walk and a Canyon
     paddle-out run with no console errors.
     - **Not from the merge:** three.js warns every frame that two water programs use 17 and 18 texture units, against
