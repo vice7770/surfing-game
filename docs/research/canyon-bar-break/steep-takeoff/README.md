@@ -359,12 +359,11 @@ board):
 | X | +0.57 m (−0.21 to +1.25) | −0.36 m | +0.57 m | −0.36 m | +0.45 m (−0.87 to +1.50) | −0.17 m |
 
 The answer to "does the board sit below the steep part?" is **no: it sits above and behind it.** On base `vb`, in 15 of 17
-windows the steepest 2 m of face is 1.2–1.9 m shoreward of the board's middle and about half a metre lower: the board is
+windows the steepest 2 m of face is shoreward of the board's middle (median 1.6 m, q25–q75 1.2–1.9) and about half a metre lower: the board is
 still on the gentler slope near the crest when the wave is steepest. On X the steep part is closer (0.6 m) and more
-stands come; X's stands sit with the chord 0.4–1.2 m ahead. Where X's chord sits behind the board (dz < 0, 7 windows),
-the board has slid down ahead of the steep part, and 5 of those 7 open with the lip already breaking (brk 0.18–0.58):
-none stood. Along shore the chord lies a median 2.8 m (X) and 3.9 m (base) from the board, mostly on the downcoast side
-on base.
+stands come; X's stands mostly sit with the chord 0.4–1.2 m ahead (q25–q75). Where X's chord sits behind the board (dz < 0, 8
+windows), the board has slid down ahead of the steep part; 5 of those 8 open with the lip already breaking (brk
+0.18–0.58), and 1 of the 8 stood (s2 w5, dz −0.21 m). Along shore the chord lies a median 2.8 m (X) and 3.9 m (base) from the board.
 
 ### The gate (step c)
 
