@@ -447,3 +447,84 @@ This follows the advisor's read (`advisor-read.md`, with my checked note at its 
 
    Frame the candidates so each question can be answered with numbers. Give a bounded-drift variant beside the quarter turn wherever the physics allows one.
 
+
+## 10. Amendment B (coordinator, 2026-12-11, about 22:36 UTC, before any row)
+
+**His word** (22:29:52 UTC, relayed by the orchestration): "A: add to designer". He was answering card T of How the Surfer Moves, "The first turn's pace" (3.9h). Option A gives this round the first turn up the face as a second target.
+
+1. **The pivot stays the first target.**
+   - §2's question, §6's lines and his rule of November 5 do not change.
+   - Nothing done for the first turn may cost the pivot a line.
+   - Report stability and agility for both targets, and never trade one for the other silently.
+
+2. **The second target, as it was offered to him** (3.9h's option A): a first turn up the face that meets three conditions:
+   - it is on a course along the wave about 1.3 s after the stick's full lock (today 2.20 s), at 9–11 m/s;
+   - its lean stops where the stick asks;
+   - it brings no more falls.
+
+3. **What 3.9h measured** (`claude/climb-back` f38c807f; my check is at the end of its README, with the correction in 936da351).
+   - **What to read:** README §3.2–§3.7, §4, §5.3, §5.4 and §7. They move from background into scope.
+   - **The bench:** A0, his address, Big waves, `barBreak=vb`, the Canyon, seeds 1–5, 42 first climbs.
+   - **The wave's time:** after the stand, the board stays 1.25 s on the part of the wave that drives it (2–6 m ahead of the crest).
+   - **The turn's time:**
+     - From the stick's full lock to t_k, the turn takes 2.20 s, on the 23 climbs that reach t_k. t_k is the moment the course first keeps pace with the wave.
+     - By part, as medians:
+       - 0.30 s for the ask's ramp (`LEAN_IN_RATE`);
+       - 0.57 s for the body's bank (the balance's lean);
+       - 1.28 s for the board to come round on its rail.
+
+       Medians do not add, so the parts sum to 2.15 s.
+   - **The board:** for its rail, it turns as a level banked turn does (g·tan(rail)/V), up to about a fifth faster. The board and the water are not the limit.
+   - **The lean:**
+     - it cannot grow while the board runs down the face, and waits at about 17° until the foot (§5.3);
+     - once it grows, it does not stop where the stick asks: on 12 of the 42 the rail passes 50°, and 11 of those fall (§3.2, §4).
+   - **What a board round before the foot is worth:** one ride of 26 came round before the foot and rode all 8 s at 7.4–9.4 m/s (§5.4).
+   - **Today's result:**
+     - 15 of 42 come back within 6 m of the crest, at about 5.0 m/s;
+     - none comes back at 6 m/s or more;
+     - all 52 rides fall by 8 s.
+   - **The replay** (inferred, not ridden): only a turn that is over sooner brings boards back with speed.
+     - Taking the same time off every ride, the number back at 8 m/s or more is 11 of 42 for 0.6 s, 15 for 0.8 s and 17 for 1.0 s.
+     - Taking each ride's own delay off (median 0.87 s), it is 12. It is 2 if the turn's own loss of speed comes sooner with it.
+   - **The stick pressed as he stands** (3.9h's amendment D): the turn comes 0.06 s sooner, and 6 rides fall in the first 1.5 s against 1. It is not a fix.
+
+4. **Phase 1 adds, for the first turn** (still no game runs):
+   1. **The time budget:**
+      - Where the 2.2 s goes, part by part, with the code each part runs through.
+      - Which parts a body-made move could shorten.
+      - Which parts share a channel with the pivot (the lean's pace, the stance couple, the balance's flat-water picture of the lean), and which do not.
+   2. **The drop:** why the lean waits at about 17° while the board runs down the face, with code lines, and what would let it grow there.
+   3. **The overshoot:** what would stop the lean where the stick asks. A faster lean that overshoots more trades stability for agility.
+   4. **One move or two:** whether a pivot candidate also brings the first turn in on time, or whether the first turn needs a different move. A pivot candidate can carry it in either of two ways:
+      - the same body move at a smaller size (his November 8 ask: the stick sets the sharpness);
+      - one fix to the lean's pace that serves both.
+   5. **If one move carries both,** add the first turn to the probe plan and the draft registration.
+      - **The bench:** 3.9h's A0 drive and its 42 labelled first climbs.
+        - Its probe files are on `claude/climb-back`: `climb-probe.ts`, `climb-held.ts` and `tools/`. Take them with `git show`, as files in this round's folder.
+        - The two branches have the same `src`: 3.9h's base, 31718979, is an ancestor of fcbd000c. So the off arm must reproduce 3.9h's A0 rows byte for byte.
+      - **Draft lines,** beside F1–F4. You may sharpen a measure, but do not loosen a target, and say why.
+        - **T1, the pace:** the median time from the stick's full lock to t_k is at most 1.3 s. Today it is 2.20 s.
+        - **T2, back with speed:** at least 11 of the 42 come back within 6 m of the crest at 8 m/s or more.
+          - 11 is a quarter, 3.9h's own bar.
+          - "Back" is 3.9h's registered "arrived": within 6 m of the crest within 4 s, before the speed falls under 6 m/s.
+          - Today none does.
+        - **T3, the lean stops:** fewer first climbs with the rail past 50° than today's 12 of 42.
+        - **T4, the falls:** no more falls than today's A0 on the same climbs. Take today's counts from 3.9h's rows, and count in two windows:
+          - from the stick to 1.0 s after t_k, or to 4 s if t_k is never reached;
+          - over the whole 8 s.
+        - **T5, physical:** as F4.
+      - The F lines decide the pivot, and the T lines decide the first turn. A candidate may pass one set and fail the other. Report both.
+   6. **If the first turn needs a different move,** say so with the numbers from items 1–3 and stop the first turn there; do not design it in this round. The plan he accepted then gives it its own design round (card T's option B, Fable at xhigh). I put that round to him at your checkpoint.
+
+5. **The phase-1 checkpoint (§8) gains:**
+   - the answers to item 4, with the first turn and the pivot side by side;
+   - a PNG picture for him: today's 2.2 s by part (0.30, 0.57 and 1.28 s), against what each candidate would take off each part, with the wave's 1.25 s marked;
+   - any choice the first turn leaves him, framed with numbers, as Amendment A's item 7 asks.
+
+6. **Unchanged:**
+   - the model and effort (Fable at xhigh, rule 19);
+   - the game-process caps;
+   - every change going behind an off-by-default switch;
+   - the stops in §5.
+
+   Phase 2's benches gain the first-turn bench only under item 4.5.
