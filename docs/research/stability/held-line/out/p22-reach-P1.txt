@@ -1,0 +1,8 @@
+<scratch>/39q/runs/p22/sl/P1/big_s1.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/sl/P1/big_s2.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/sl/P1/big_s3.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/sl/P1/big_s4.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/sl/P1/big_s5.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/hw/P1/big_s1.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/hw/P1/big_s2.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok
+<scratch>/39q/runs/p22/hw/P1/big_s3.jsonl: weights rows 1, picture not 'faceRighting': 0; built facePicture {'asked': 'righting', 'built': 'righting'}: ok

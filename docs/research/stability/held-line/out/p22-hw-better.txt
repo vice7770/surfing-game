@@ -1,0 +1,23 @@
+# 3.9q phase 22: hw (Big seeds 1-3), each arm against A0 ride by ride (inline read of each folder's rides.jsonl; matched by id and standSea)
+
+## P1: 95 matched rides
+- lowest reserve down by more than 0.10: 3
+  - big:s1:w5:hisway:right (0.142 -> 0.017; A0 fell at 2.1333, P1 at 6.9167)
+  - big:s3:w3:hisway:left (0.142 -> 0.000; A0 fell at 2.1667, P1 at 7.9333)
+  - big:s3:w3:hisway:rev (0.142 -> 0.002; A0 fell at 2.1667, P1 at 6.8)
+- lowest reserve up by more than 0.10: 0
+- falls gone: 1 ['big:s2:w15:hisway:revR']
+- falls 0.25 s or more later: 28
+- rides better by any of these: 29
+- lowest reserve p50: A0 0.016, P1 0.006
+
+## P2: 95 matched rides
+- lowest reserve down by more than 0.10: 2
+  - big:s3:w3:hisway:left (0.142 -> 0.005; A0 fell at 2.1667, P2 at 7.6667)
+  - big:s3:w3:hisway:rev (0.142 -> 0.000; A0 fell at 2.1667, P2 at 7.25)
+- lowest reserve up by more than 0.10: 0
+- falls gone: 1 ['big:s2:w15:hisway:revR']
+- falls 0.25 s or more later: 28
+- rides better by any of these: 29
+- lowest reserve p50: A0 0.016, P2 0.015
+
