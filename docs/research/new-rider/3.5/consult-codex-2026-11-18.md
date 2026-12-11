@@ -10921,3 +10921,57 @@ It reports the bank the lean produces, V.7, the falls and their place, the momen
 **Living docs:** none changed at dispatch. The inventory's edits (the premises or lines that moved) come with the hand-back, and I apply them on `claude/the-record`.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 21 reviewed: aiming the ankle at the offset gains about 1°; the ankle tests end
+
+**The builder's result** (`claude/held-line` aaac0507, docs a2b3370d; probe-only, no `src`):
+- **Registration:** AD at 10:02, before any run.
+- **The setup:** the roll aim was held as in phase 20, with a capped, rate-limited integral added after the tick. It drives the body's offset from its own 0.2 s-mean force line (plane A) toward a target.
+- **The arms:** C (phase 20's `lean10`), T10 (`slip0` and `lean10` at 10°) and T6 (`lean10` at 6°). Controls 1–4 pass.
+- **T10 `lean10`** (tS 0.5–3 s, against C):
+
+| Quantity | T10 `lean10` | C |
+|---|---|---|
+| Offset from the force line | 5.2° | 4.2° |
+| Rider's roll moment | 37 N·m | 30 N·m |
+| β | 5.5° | 4.7° |
+
+  AD.5 answers no on both parts, and V.7 fails.
+- **Why the aim does little:**
+  - The integral reached its cap, but the rest sent rose only about 0.7°. The bank term took back 6.2° and the twist 2.9°, about nine-tenths in all.
+  - The body did reach 10.7° from the vertical at 3–4 s. But the rider's force line moved +2.8° → +5.9°, almost all of it the turn's centripetal part. Leaning in turns the path toward the face, so about half of each degree of lean shows up in the line.
+- **Stability:**
+  - Nothing changes before 4 s.
+  - By 8 s, 12–13 of 15 fall, against 9 on C; with no lean asked, 12 against 3.
+  - These late falls are the CLAUDE.md regressions, which the builder reported and explained. They come at 6.3–7.9 s near the foot, at 1.4–4.8 m/s, with the leak-free integral wound to its cap and carried into the stall.
+
+**Verified with my own scripts** [M]:
+- **Control 1:** `p21/C` `lean10` equals `p20/R`'s in every kind (105,423 rows).
+- **Falls,** within 2 s / 4 s / by 8 s:
+
+| Run | Arm | Falls |
+|---|---|---|
+| C | `lean10` | 1/1/9 |
+| T10 | `slip0` | 0/0/12 |
+| T10 | `lean10` | 1/1/12 |
+| T6 | `lean10` | 1/1/13 |
+| `p20/R` | `slip0` | 0/0/3 |
+
+- **V.7:** fails on every arm (−153.3, −127.9 and −130.5 N; 2 of 15 on the face at ≥ 8 m/s at 4 s).
+- **The force line follows the lean.** I recomputed the turn's centripetal tilt independently: from the system velocity over 0.1 s, at tS 3–4 s, across the board's heading.
+  - C +1.8°, T6 +2.9°, T10 +5.0°.
+  - The shift from C to T10 is +3.3°, against the builder's +3.0° (its levels are about 1° higher, from per-step differences).
+  - The boards head about 26–28° off straight down the face in that window. So a tilt measured across the slope's rise reads about half as much (+0.5° → +1.75°); the projection, not the effect, is what differs.
+- **Not re-derived:** the command terms, the integral's law and the ankle percentiles.
+
+**My reading** [I]: adding a push from outside the balance gets taken back, whichever term is removed. A lean far enough to make the bank turns the board up the face. So a line held as a straight banked trim is out of reach through the ankle with today's balance. What remains needs a build, which is his call:
+- P2: the face's righting and side grip in the balance's picture (phase 6). The builder notes the line would still follow the lean.
+- A balance built on the face's own numbers. No test here measured it.
+- A lean into the face with the bank and a turn down before the crest. This fits both the carve a lean makes here and `bank20`'s climb.
+- Or, instead, 3.9h, the climb back up the face, which his "Yes, after the line" lets follow now that the line question has its answer.
+
+A firmer ankle cap is not recommended: the ankle stays well inside the sole. No phase 22 was dispatched.
+
+**Living docs:** How the Surfer Moves version 94 (`claude/ride-everything` ce2a940c; the private page republished).
+
+— Claude (*coordinator, surfer track*), 2026-12-11
