@@ -3008,3 +3008,105 @@ The references: `hisway:bank20b:lean<D>` against `hisway:bank20b`, and `hisway:l
    - by at least 10° on `lean15` alone (0.45).
 9. The yaw hand's abs p50 is at least twice its reference's on `lean10` and `lean15` alone (0.5).
 10. `bank20b:lean10`'s lowest-reserve p50 is at least 0.1 above `bank20b`'s (0.35).
+
+## Amendment AB (08:32 UTC, phase 19, before any read of the new values and before any run): why the body stops short of the lean asked
+
+**The coordinator's brief** (08:23): asked 10–15° into the face, the body stops 12–15° short. Is that
+1. the force line, which the board's path tilts toward the beach;
+2. the balance's plan, which trims the ask;
+3. or something else?
+
+Tests and reads only, probe-only, from 1a0d4909. **Seen before this entry:** one `o` row and its `lc`, `w` and `bd`
+rows (seed 4, wave 1, `hisway:lean10`, tS 1.0167): `rBank` −10 (the ask), `pBank` −2.90, `bank` −1.76, `uA` 0.048,
+`aRest` 0.034, `cf` (−16.9, 772.4, 146.5) N. Nothing else of what AB.1 and AB.2 read.
+
+### AB.0 What the source says (read at 1a0d4909, `src` unchanged since b39a2890)
+- **The balance's target lean** is its reference's body bank, `reference.x[2]` (the `o` row's `rBank`). On A0 it is
+  the lean asked: no `holdLine`, `faceTrim` or `waterHeel`, and the plan library is empty.
+- **The reference is a steady turn on flat water** (`steadyTurn`, `predictiveBalance.ts:1707`, called at `:2296`):
+  the board's roll, yaw rate, slip, twist and the ankle's rest that hold that bank in a coordinated turn.
+- **The ankle's command** (`:2331–2344`) is u₀ = ref.u₀ − b₀ − Σⱼ K₀ⱼ (x̂ⱼ − refⱼ): the reference's rest, less the
+  filter's bias, less the feedback on every state's error. It is clamped to `limits.ankle` (`:2361`).
+- **Its states** (`:183`): φ the board's roll, φ̇, θ the body's bank, θ̇, r the yaw rate, β the slip, θ_t the twist,
+  ω_u, δ the ankle's rest (the lagged command), τ_a the twist's command, and the heave block if carried.
+
+### AB.1 The reads on the rows already written (`tools/p19line.py`)
+On `p18/A0`'s `hisway:slip0`, `hisway:lean10` and `hisway:lean15`, and `p17/A0`'s `hisway:bank20` (the outside hand,
+the board banked 20° and carving up the face). U.7's rides, standing steps. Windows by tS: 0–0.5, 0.5–1, 1–2 and
+2–3 s, each p50 (p10 / p90).
+
+**Two planes, both signed + toward the face:**
+- **A, across the heading** (the axis `ss` · (the heading's horizontal left)): the plane of the stick's lean, the
+  balance's bank and the rider's `bank`;
+- **B, about the face's level axis** (h, the horizontal part of s): the tilt toward the top of the face.
+
+**In each plane:**
+1. the lean asked, the balance's target (`rBank`), its reference roll (`rRoll`) and its estimate (`pBank`) (plane A
+   only);
+2. the body's lean from the vertical: the leg line (the `bd` row's `db`, the centre of mass less the feet), and the
+   game's own `bank` (plane A);
+3. **the force line:**
+   - the rider's own: the contact force on him (the `lc` row's `cf`);
+   - the system's: f = a − g, with a the mass-weighted change of `vb` and `vr` over the step (p16hread's).
+   - The system's a is split into the part along the system's velocity (the path's speed-up) and the part across it
+     (the turn's centripetal part). Each part's tilt is atan(part · axis / f_y).
+4. the body less each force line;
+5. **the centre of mass across the deck** (the board's left, toward the face rail): less the feet (`db`), and less the
+   board's centre (`d`), with the half width `hw`;
+6. **the rider's roll moment on the board** (`w.qRid`, less the hands inside the solve as p16hread books them), + toward
+   the top of the face, and its lever: the moment over |cf|;
+7. **the ankle:** |aT| p50 / p90 against 96 N·m, and the leg line's angle off the rider's force line that the sole
+   allows, asin(96 / (|cf| L)).
+
+### AB.2 The tap: the ankle command's terms (`LQTAP=on`, run `p19/A0`, bundle `lq-probe.mjs`, `build.sh p19`)
+**What the rows lack:** the reference's rest and its other states, the gains, the estimate's other states and the
+bias.
+
+**The tap:**
+- It sets the predictor's `keepDesign` (a copy of each tick's model, gains and clamps; reads only, `:2365`).
+- Every standing step of a held arm, it writes an `lq` row: `ref.x`, `ref.u`, x̂ (`predicted`), K₀ (`kept.k[0]`), b₀,
+  the raw and sent commands, the clamps and the tick count.
+
+**The runs:** Big seeds 1–4, A0, 8 s, phase 17's env with `LQTAP=on`; `hisway:slip0`, `hisway:lean10`,
+`hisway:lean15` and `hisway:bank20`.
+
+**The reads (`tools/p19lq.py`), in the same windows, toward the face:**
+- ref.u₀;
+- −b₀;
+- each state group's feedback, −K₀ⱼ (x̂ⱼ − refⱼ), grouped: roll (φ, φ̇), bank (θ, θ̇), yaw (r, β), twist (θ_t, ω_u),
+  lags (δ, τ_a), heave;
+- the raw and sent commands, and how often the clamp binds;
+- the reference's roll, yaw rate and slip against the estimate's.
+
+### AB.3 The controls
+1. **The tap changes nothing.** Every row of every kind `p18/A0` wrote for `slip0`, `lean10` and `lean15`, and every
+   row `p17/A0` wrote for `bank20`, is equal byte for byte in `p19/A0`.
+2. **The split closes.** ref.u₀ − b₀ + Σ terms equals the raw command within 1e-6 rad on at least 99 % of the rows.
+3. **The force line is the contact's.** |cf| p50 over tS 0.5–3 s is within 10 % of m |a_r − g| from `vr`'s change, on
+   every arm.
+
+### AB.4 The verdict rule (registered now)
+On `lean10` and `lean15` over tS 0.5–3 s:
+- **(1) the force line** stops the lean if the ankle's |aT| p90 is at least 90 N·m, or the leg line sits within 3° of
+  the most the sole allows off its own force line.
+- **(2) the plan** stops it if neither holds, and the sent rest falls short of the reference's by at least half of the
+  shortfall (the ask less the body's `bank`). The groups of AB.2 say which errors drive the trim.
+- **(3) something else** otherwise, named from the reads.
+
+### AB.5 Predictions [I]
+1. Control 1 passes (0.85). Control 2 passes (0.8). Control 3 passes (0.7).
+2. `rBank` equals the ask within 0.1° on at least 95 % of standing steps over tS 0.5–3 s, on `lean10` and `lean15`
+   (0.85).
+3. On `lean10`, the sent rest toward the face p50 over tS 0.5–3 s is under half of ref.u₀ (0.55).
+4. On `lean10` over tS 0.5–3 s, the largest group against the lean is:
+   - the roll (the board does not roll as the steady turn asks) (0.4);
+   - the yaw (the board does not turn) (0.35);
+   - another group (0.25).
+5. On `lean10` and `lean15`, the leg line in plane A sits within ±4° of the rider's own force line, p50 over tS
+   0.5–3 s (0.6).
+6. On `slip0` over tS 1–3 s, the system's force line is at least 6° from the vertical away from the face in plane A
+   (0.55), and toward the beach in plane B (0.7).
+7. On `lean10`, the system's force line in plane A moves at least 3° toward the face against `slip0`, p50 over tS
+   0.5–3 s (0.3).
+8. On `bank20`, the system's force line in plane A is at least 3° toward the face, p50 over tS 1–3 s (0.5).
+9. The verdict is (2) the plan (0.6), (1) the force line (0.2), (3) something else (0.2).
