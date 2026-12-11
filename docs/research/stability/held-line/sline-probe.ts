@@ -1,3 +1,14 @@
+// 3.9q phase 13 (REGISTRATION.md amendment U): the side grip at a held slide, probe-only.
+//   - `hisway:slip0`, `slip2`, `slip4`, `slip6`, `slip8`, `slip10`: placed as `hisway:band` (the keep-pace line, unbroken
+//     water only), the stick 0, and after each standing step from the placement, AFTER the step's last row, the board's
+//     slide through the water held at sigma x N deg toward the low side (sigma = sign(-left_y) at the first held step,
+//     +1 and flagged if |left_y| < sin 1 deg): the board's yaw rate set to clamp(w_path + 10 x (slip - sigma N), +-3)
+//     rad/s, w_path the turn rate of the horizontal heading of the board's velocity through the water over the last
+//     step (0 on the first held step), by `hisway:hold`'s yaw couple on the board alone (a pure couple: no net force).
+//     An `sh` row after the hand: sigma, the target and the slip before it (deg), the yaw rate before and after it and
+//     its command and w_path (rad/s), its moment `tau` (N m, the impulse over the step), the saturation, the flag.
+//   - Every standing rider (not the twin): an `lc` row, the rider's mean contact force over the step (`contact.force`,
+//     the rider's `stepImpulse` / dt, world N), read only. Every other row is unchanged.
 // 3.9q phase 11 (REGISTRATION.md amendment S): the fins' tap, read only. With `FINTAP=on`, every standing step of every
 // rider (not the twin) writes an `fn` row to its own file beside the variant's (`<out>.fin.jsonl`), so the variant's own
 // rows are unchanged. It repeats `BoardBody`'s fin loop on the state after the step (the fin's root and tip, the water
@@ -416,7 +427,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold'; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -433,6 +444,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'hisway:place') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true };
   // 3.9q phase 9: the gentle held line and the yaw held by the probe (amendment Q).
   if (name === 'hisway:band' || name === 'hisway:hold') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: name.endsWith('band') ? 'gentle' : 'hold' };
+  // 3.9q phase 13: the slide held at N deg toward the low side (amendment U).
+  const slipMatch = /^hisway:slip(0|2|4|6|8|10)$/.exec(name);
+  if (slipMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: Number(slipMatch[1]) };
   // 3.9q phase 10 (a): the placement's machinery with the turn at zero, whole and in its two parts (amendment R).
   if (name === 'hisway:remount') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: 'full' };
   if (name === 'hisway:remount:board' || name === 'hisway:remount:rider') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: name.endsWith('board') ? 'board' : 'rider' };
@@ -1255,7 +1269,7 @@ function organicMode(): void {
   const P_LOW = 0.35, P_HIGH = 0.65, P_SHIFT = 15;
   interface PState {
     placed: boolean; dir: number; travel: number; c: number; k: number; shift: number; aim: number; ff: number; vW: number; fd: number; stick: number;
-    band?: 'gentle' | 'hold'; A: number; T: number; aoc: number; tau: number; sat: number; wc: number;
+    band?: 'gentle' | 'hold' | 'slip'; A: number; T: number; aoc: number; tau: number; sat: number; wc: number;
   }
   // 3.9q phase 9, amendment Q: the band, the gentle controller and the yaw hold (header).
   const Q_NEAR = 2, Q_FAR = 6, Q_SHIFT = 10, Q_STICK = 0.35, Q_RATE = (20 * Math.PI) / 180, Q_BREAK = 0.3, Q_VOID = 0.5;
@@ -1446,6 +1460,56 @@ function organicMode(): void {
     P.tau = (2 * Q_LEVER * J) / STEP;
     board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
     board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
+  };
+  /** 3.9q phase 13: the slide's hold, after the step's last row of a `hisway:slip<N>` ride (amendment U); its `sh` row. */
+  const U_K = 10, U_WMAX = 3;
+  const uState = new WeakMap<object, { sig: number; flag: number; psi: number }>();
+  const uSample = createWaterSample();
+  const uF = new Vector3(), uU = new Vector3(), uL = new Vector3();
+  const slipHold = (session: RideSession, deg: number): Record<string, unknown> | null => {
+    const P = pstates.get(session);
+    if (!P || !P.placed || P.band !== 'slip') return null;
+    const board = session.board;
+    const p = board.position;
+    const under = water.sampleAt(p.x, p.y, p.z, uSample);
+    const wx = under.outsideDomain ? 0 : under.flowX, wy = under.outsideDomain ? 0 : under.flowY, wz = under.outsideDomain ? 0 : under.flowZ;
+    const rx = board.velocity.x - wx, ry = board.velocity.y - wy, rz = board.velocity.z - wz;
+    uF.set(0, 0, 1).applyQuaternion(board.orientation);
+    uU.set(0, 1, 0).applyQuaternion(board.orientation);
+    uL.crossVectors(uU, uF);
+    const slip = Math.atan2(rx * uL.x + ry * uL.y + rz * uL.z, Math.max(rx * uF.x + ry * uF.y + rz * uF.z, 1e-6));
+    const psi = Math.atan2(rx, rz);
+    let st = uState.get(session);
+    if (!st) {
+      const flag = Math.abs(uL.y) < Math.sin(Math.PI / 180) ? 1 : 0;
+      st = { sig: flag ? 1 : (uL.y < 0 ? 1 : -1), flag, psi };
+      uState.set(session, st);
+    }
+    const wPath = Number.isFinite(st.psi) ? wrapA(psi - st.psi) / STEP : 0;
+    st.psi = psi;
+    const target = (st.sig * deg * Math.PI) / 180;
+    const want = wPath + U_K * (slip - target);
+    const wCmd = Math.max(-U_WMAX, Math.min(U_WMAX, want));
+    const before = board.angularVelocity.y;
+    let tau = 0;
+    const f = uF;
+    const h = Math.hypot(f.x, f.z);
+    if (h >= 0.2) {
+      const fx = f.x / h, fz = f.z / h;
+      const c = board.centerOfMass;
+      qS.set(fz, 0, -fx);
+      const invYaw = (board.inverseEffectiveMass(qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz), qS) - board.inverseEffectiveMass(c, qS)) / (Q_LEVER * Q_LEVER);
+      if (invYaw > 0) {
+        const J = (wCmd - board.angularVelocity.y) / (2 * Q_LEVER * invYaw);
+        tau = (2 * Q_LEVER * J) / STEP;
+        board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
+        board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
+      }
+    }
+    return {
+      sig: st.sig, flag: st.flag, tgt: r((target * 180) / Math.PI, 3), slip: r((slip * 180) / Math.PI, 4), wB: r(before, 5), wA: r(board.angularVelocity.y, 5),
+      wc: r(wCmd, 5), wp: r(wPath, 5), tau: r(tau, 3), sat: Math.abs(want) > U_WMAX ? 1 : 0, wbA: v3(board.angularVelocity, 5),
+    };
   };
   /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */
   const placedRow = (session: RideSession): Record<string, unknown> | null => {
@@ -1771,7 +1835,14 @@ function organicMode(): void {
       // 3.9q phase 8 (b): the placed ride's row, and the peel prints every 15 steps (read only).
       const ptRow = rider.script.placed && attached ? placedRow(session) : null;
       if (ptRow) emit({ kind: 'pt', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...ptRow });
+      // 3.9q phase 13 (amendment U): the rider's mean contact force over the step (read only).
+      if (PROBE && attached && session.phase === 'standing') emit({ kind: 'lc', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), cf: v3((session.rider as Any).contact.force, 3) });
       if (PEEL && attached && session.phase === 'standing' && Math.round((t - rider.standAt) / STEP) % 15 === 0) emit({ kind: 'pl', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...peelRow(session, frame, t) });
+    }
+    // 3.9q phase 13 (amendment U): the slide's hold, after every row of this step (only on `hisway:slip<N>`).
+    if (rider.script.band === 'slip' && rider.standAt !== undefined && session.rider.attached && session.phase === 'standing') {
+      const shRow = slipHold(session, rider.script.slipDeg ?? 0);
+      if (shRow) emit({ kind: 'sh', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...shRow });
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;

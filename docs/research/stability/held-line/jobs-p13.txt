@@ -1,0 +1,13 @@
+# 3.9q phase 13, amendment U: the held slides (hisway:slip0..10) beside his way and the gentle line, with the `lc` row on
+# every standing rider; phase 12's setup otherwise (PEEL=on, FINTAP=on, PITCH=on, KNOBS=fins=1). Seeds 1-4 first: the
+# control (every hisway and hisway:band row equal to p12's), then 5-8 behind the gate.
+p13|A0=@1,8|1|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13|A0=@1,8|2|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13|A0=@1,8|3|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13|A0=@1,8|4|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+gate|<scratch>/runs/p13/control.txt
+p13|A0=@1,8|5|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13|A0=@1,8|6|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13|A0=@1,8|7|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+p13|A0=@1,8|8|big|hisway,hisway:band,hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/slip-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1
+endgate

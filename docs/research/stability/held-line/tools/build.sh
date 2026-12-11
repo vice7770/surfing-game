@@ -24,11 +24,13 @@
 #                         (`p10`), a file of its own.
 #   bin/fins-probe.mjs    phase 11 (amendment S): the same probe with the fins' tap (`FINTAP=on`) (`p11`), a file of
 #                         its own.
+#   bin/slip-probe.mjs    phase 13 (amendment U): the same probe with the held slides (`hisway:slip<N>`) and the `lc` and
+#                         `sh` rows (`p13`), a file of its own.
 #   bin/rows-probe.mjs    phase 5 (amendment N): the S-line and bench probe with `&railRows=F9|F11|F13` (`p5`), and
 #   bin/rows-check.mjs    the push's check without a sea; both with one read-only line appended to predictiveBalance.ts
 #                         in the bundle only (`export const __designCacheSize = () => designCache.size;`), so the probe
 #                         can show the design cache was empty at the push. `src` on disk is unchanged.
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|body|body2|d5|d6|d7]
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -37,6 +39,13 @@ D=docs/research/stability
 H=$(git rev-parse --short=8 HEAD)
 R=./node_modules/.bin/rolldown
 mkdir -p $A/bin $A/logs
+if [ "$1" = "p13" ]; then
+  # Phase 13 (amendment U): the held slides and the contact row; the rest as phase 11's bundle.
+  $R $D/held-line/sline-probe.ts -o $A/bin/slip-probe.mjs --format esm --platform node > $A/logs/build-slip-probe.log 2>&1 || { echo "build slip-probe failed"; tail -5 $A/logs/build-slip-probe.log; exit 1; }
+  echo "phase 13 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p13.txt
+  cat $A/bin/built-p13.txt
+  exit 0
+fi
 if [ "$1" = "p11" ]; then
   # Phase 11 (amendment S): the same probe with the fins' tap (FINTAP=on, its own file); the dose is KNOBS=fins=f.
   $R $D/held-line/sline-probe.ts -o $A/bin/fins-probe.mjs --format esm --platform node > $A/logs/build-fins-probe.log 2>&1 || { echo "build fins-probe failed"; tail -5 $A/logs/build-fins-probe.log; exit 1; }
