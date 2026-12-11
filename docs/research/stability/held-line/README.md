@@ -4389,7 +4389,7 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
     figure.": add "The wet hull's share is the water's push along its own surface (radiation 70 %, added mass 29 %), not
     the bottom's planing pressure (0.1 %); buoyancy, which the game also points along the water's surface, adds another
     6 % of the water's push (the thirteenth phase)."
-41. **Line 1233, "Next, its thirteenth phase, …"**: done (`claude/held-line` PHASE13COMMIT; tests only). Its first
+41. **Line 1233, "Next, its thirteenth phase, …"**: done (`claude/held-line` e7d0efaf; tests only). Its first
     sentence becomes a bullet list:
     - Its thirteenth phase measured the board's side grip on the gently steered line, by part and by place along the
       board.
