@@ -1,0 +1,29 @@
+# G11 phase 0e run log: each run's start and end (load average, power) and, from B-r2 on, Defender's CPU (ps %cpu, a
+# decaying average) at each run's start and end. At A-r1's start, ps also listed five of the surfer track's node probes,
+# all stopped (state T, 0.0 % CPU); those lines are left out here.
+== A-r1 21:16:12 load { 10.53 10.52 9.30 } |  86%; charging; 0:55 remaining present: true | band '&foamBody=band'
+== A-r1 done 21:25:40 load { 4.01 4.39 6.36 } |  92%; charging; 0:35 remaining present: true
+== A-r2 21:25:41 load { 4.01 4.39 6.36 } |  92%; charging; 0:35 remaining present: true | band '&foamBody=band'
+== A-r2 done 21:35:11 load { 3.81 4.03 5.17 } |  97%; charging; 0:20 remaining present: true
+== B-r1 21:35:11 load { 3.81 4.03 5.17 } |  97%; charging; 0:20 remaining present: true | band '&foamBody=band'
+== B-r1 done 21:36:40 load { 6.56 4.83 5.36 } |  97%; charging; 0:19 remaining present: true
+-- defender start 21:36:42: tracer 0.2%, wdavdaemon 1.3%, Helper 0.0%, wdavdaemon_enterprise 2.9%, netext 0.3%, epsext 0.7%, wdavdaemon_unprivileged 0.0%, dlp_agent 10.6%, telemetryd_v2 5.2%, total 21.2%
+== B-r2 21:36:42 load { 6.56 4.83 5.36 } |  97%; charging; 0:19 remaining present: true | band '&foamBody=band'
+== B-r2 done 21:38:12 load { 5.88 5.13 5.42 } |  98%; charging; 0:15 remaining present: true
+-- defender end 21:38:12: tracer 0.0%, wdavdaemon 18.2%, Helper 0.0%, wdavdaemon_enterprise 31.3%, netext 0.0%, epsext 3.5%, wdavdaemon_unprivileged 0.0%, dlp_agent 14.2%, telemetryd_v2 0.0%, total 67.2%
+-- defender start 21:38:12: tracer 0.0%, wdavdaemon 18.2%, Helper 0.0%, wdavdaemon_enterprise 31.3%, netext 0.0%, epsext 3.5%, wdavdaemon_unprivileged 0.0%, dlp_agent 14.2%, telemetryd_v2 0.0%, total 67.2%
+== U-on-1 21:38:13 load { 5.97 5.16 5.43 } |  98%; charging; 0:15 remaining present: true | band '&foamBody=band'
+== U-on-1 done 21:40:42 load { 4.66 5.01 5.33 } |  98%; charging; 0:13 remaining present: true
+-- defender end 21:40:42: tracer 0.2%, wdavdaemon 19.5%, Helper 0.0%, wdavdaemon_enterprise 30.0%, netext 0.1%, epsext 3.6%, wdavdaemon_unprivileged 0.0%, dlp_agent 0.0%, telemetryd_v2 0.0%, total 53.4%
+-- defender start 21:40:42: tracer 0.3%, wdavdaemon 19.5%, Helper 0.0%, wdavdaemon_enterprise 30.0%, netext 0.1%, epsext 3.6%, wdavdaemon_unprivileged 0.0%, dlp_agent 0.0%, telemetryd_v2 0.0%, total 53.5%
+== U-1-off 21:40:42 load { 4.66 5.01 5.33 } |  98%; charging; 0:13 remaining present: true | band ''
+== U-1-off done 21:43:09 load { 4.78 5.08 5.32 } |  99%; finishing charge; 0:11 remaining present: true
+-- defender end 21:43:09: tracer 0.4%, wdavdaemon 14.1%, Helper 0.0%, wdavdaemon_enterprise 22.2%, netext 0.0%, epsext 4.0%, wdavdaemon_unprivileged 0.0%, dlp_agent 41.9%, telemetryd_v2 0.0%, total 82.6%
+-- defender start 21:43:09: tracer 0.4%, wdavdaemon 14.1%, Helper 0.0%, wdavdaemon_enterprise 22.2%, netext 0.0%, epsext 4.0%, wdavdaemon_unprivileged 0.0%, dlp_agent 41.9%, telemetryd_v2 0.0%, total 82.6%
+== U-2-off 21:43:09 load { 4.78 5.08 5.32 } |  99%; finishing charge; 0:11 remaining present: true | band ''
+== U-2-off done 21:45:36 load { 3.00 4.38 5.00 } |  99%; finishing charge; 0:09 remaining present: true
+-- defender end 21:45:36: tracer 0.0%, wdavdaemon 3.6%, Helper 0.0%, wdavdaemon_enterprise 5.8%, netext 0.1%, epsext 0.6%, wdavdaemon_unprivileged 0.0%, dlp_agent 17.1%, telemetryd_v2 0.0%, total 27.2%
+-- defender start 21:45:36: tracer 0.0%, wdavdaemon 17.6%, Helper 0.0%, wdavdaemon_enterprise 29.3%, netext 0.0%, epsext 3.1%, wdavdaemon_unprivileged 0.0%, dlp_agent 12.7%, telemetryd_v2 0.0%, total 62.7%
+== U-on-2 21:45:36 load { 3.00 4.38 5.00 } |  99%; finishing charge; 0:09 remaining present: true | band '&foamBody=band'
+== U-on-2 done 21:48:05 load { 5.90 4.63 4.98 } |  99%; finishing charge; 0:05 remaining present: true
+-- defender end 21:48:05: tracer 0.0%, wdavdaemon 5.8%, Helper 0.4%, wdavdaemon_enterprise 11.5%, netext 0.1%, epsext 1.3%, wdavdaemon_unprivileged 0.0%, dlp_agent 22.5%, telemetryd_v2 0.0%, total 41.6%
