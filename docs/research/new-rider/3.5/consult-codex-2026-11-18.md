@@ -10975,3 +10975,32 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 **Living docs:** How the Surfer Moves version 94 (`claude/ride-everything` ce2a940c; the private page republished).
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · His ruling "P2 on the bench"; 3.9q phase 22 dispatched
+
+**His ruling** (11:05 UTC, typed in the surfer-track session):
+- **The question:** what should follow the ankle tests on the line.
+- **The buttons:**
+  - "P2 on the bench", my recommendation;
+  - "Climb-back first", which is 3.9h.
+- **His answer:** "P2 on the bench".
+- **So:**
+  - The ankle tests are closed.
+  - The next test is phase 6's face picture in the balance: P2 is P1 (the face's righting, the roll moment per roll ×0.85 near flat) plus the face's grip (the slip's side force ×0.55 near flat, with the slip's yaw moment).
+  - A switch for his ride comes only after the bench, on his word.
+  - 3.9h stays next in line.
+
+**Dispatched, phase 22** (11:05 UTC; the same builder, opus, high):
+- **The route:** the probe route first, carrying the multipliers into the balance's picture the way 3.6m and 3.6t did (`multipliedPlantAt`).
+  - If the picture cannot be reached without `src`, an off-by-default option is allowed under his ruling, with every default path byte-unchanged.
+  - In that case the quick stability report runs with the option off.
+- **Registration:** AE before any run, carrying phase 6's P2 predictions and adding the line bench's.
+- **The benches:**
+  - the line bench: `slip0`, `lean10` and `lean15`, with U.7's heading hold, on the same 15 waves;
+  - phase 6's first-turn bench: 1a seeds 1–5 and hw seeds 1–3, on amendment O's lines.
+  - P2 runs first. P1 runs only if P2 moves something, to split the two terms.
+- **The report:** falls and the first up turn's speed side by side, the main objective's two sides.
+- **Processes:** at most 2 game processes (3.9q's share). The ocean round keeps its 3.
+- **Prior attempts it must address:** 3.6m and 3.6t's multiplier arms, and `?waterHeel`, which is closed on his water since 3.5q.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
