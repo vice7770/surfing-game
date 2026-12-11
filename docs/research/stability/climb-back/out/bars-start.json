@@ -1,0 +1,16 @@
+{
+ "title": "Pressing the stick as he stands: more early falls, and one ride that stays on the wave",
+ "sub": "26 rides from your catch on each stick, the same waves. Red: the stick 0.5 s after he stands. Blue: the stick as he stands.",
+ "max": 26,
+ "note": "The turn comes no sooner: 0.06 s, on the 8 waves where both reach it. The ride that stays on the wave is the picture of two rides.",
+ "bars": [
+  {"label": "Fell in the first 1.5 s\nstick 0.5 s after he stands", "value": 1, "text": "1 of 26", "color": "#c0392b"},
+  {"label": "Fell in the first 1.5 s\nstick as he stands", "value": 6, "text": "6 of 26", "color": "#1f6fb2"},
+  {"label": "Reached the foot of the wave\nstick 0.5 s after he stands", "value": 21, "text": "21 of 26", "color": "#c0392b"},
+  {"label": "Reached the foot of the wave\nstick as he stands", "value": 17, "text": "17 of 26", "color": "#1f6fb2"},
+  {"label": "Back near the crest at 6 m/s or more\nstick 0.5 s after he stands", "value": 0, "text": "0", "color": "#c0392b"},
+  {"label": "Back near the crest at 6 m/s or more\nstick as he stands", "value": 0, "text": "0", "color": "#1f6fb2"},
+  {"label": "Rode all 8 s\nstick 0.5 s after he stands", "value": 0, "text": "0", "color": "#c0392b"},
+  {"label": "Rode all 8 s\nstick as he stands", "value": 1, "text": "1 of 26, at 8–9 m/s", "color": "#1f6fb2"}
+ ]
+}

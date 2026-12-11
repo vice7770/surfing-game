@@ -10,11 +10,14 @@ stood and sorts it by what became of it:
 - **fell in the first second** after standing, with no label;
 - **fell at the top**: no label, the fall is within 3 s of standing, and the last standing frame is at 0.7 of the face
   or higher;
-- **stayed on the face, fell later**: no label, any other fall;
+- **fell on the face**: no label, the fall is within 3 s of standing, lower on the face than that;
+- **rode the face, fell later**: no label, a fall after 3 s;
 - **stood 8 s**: no fall (with or without a label).
 Per ride: the label's tS, the fall's tS, and at the last standing frame the share of the face (the S-line's), the
 metres ahead of the crest, vW, the heading from the wave's travel toward the open side, the body's bank and the rail
 (toward the open side), then the heading at tS 1.5 and 2.0, the lowest share, and vW at tS 5 and tS 7.9.
+The classes were regrouped once after all five seeds were read (a fall on the face within 3 s was first counted with
+the later falls); every ride is listed, so the classes only group them.
 """
 import json
 import os
@@ -60,8 +63,10 @@ def main():
                         what = 'fell in the first second'
                     elif fell < 3.0 and sh_last is not None and sh_last >= 0.7:
                         what = 'fell at the top'
+                    elif fell < 3.0:
+                        what = 'fell on the face'
                     else:
-                        what = 'stayed on the face, fell later'
+                        what = 'rode the face, fell later'
                     if what == 'stood 8 s' and L is not None:
                         what = 'stood 8 s (after reaching the lower face)'
                     tally[what] = tally.get(what, 0) + 1
@@ -74,12 +79,12 @@ def main():
                                  fmt(th(90), 1), fmt(th(120), 1), fmt(min(shs)) if shs else '—', fmt(g('f', 300, 'vW')), fmt(g('f', 474, 'vW'))])
             if not rows:
                 continue
-            order = ['reached the lower face', 'fell in the first second', 'fell at the top', 'stayed on the face, fell later', 'stood 8 s', 'stood 8 s (after reaching the lower face)']
+            order = ['reached the lower face', 'fell in the first second', 'fell at the top', 'fell on the face', 'rode the face, fell later', 'stood 8 s', 'stood 8 s (after reaching the lower face)']
             counts.append([arm, script, len(rows)] + [tally.get(k, 0) for k in order]
                           + [sum(1 for v in v5 if v > 0), sum(1 for v in v5 if v >= 6), sum(1 for v in v8 if v > 0), sum(1 for v in v8 if v >= 6)])
             lists.append((arm, script, rows))
     print(table(['arm', 'drive', 'rides that stood', 'reached the lower face (labelled), then fell', 'no label: fell in the first second', 'no label: fell at the top within 3 s',
-                 'no label: stayed on the face, fell later', 'no label: stood 8 s', 'labelled and stood 8 s', 'standing at tS 5', '… at 6 m/s or more', 'standing at tS 7.9', '… at 6 m/s or more'], counts))
+                 'no label: fell on the face within 3 s', 'no label: rode the face, fell after 3 s', 'no label: stood 8 s', 'labelled and stood 8 s', 'standing at tS 5', '… at 6 m/s or more', 'standing at tS 7.9', '… at 6 m/s or more'], counts))
     print()
     for arm, script, rows in lists:
         print(f'**{arm}, `{script}`**\n')
