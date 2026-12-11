@@ -81,6 +81,18 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 11:06 UTC (surfer track): his ruling "P2 on the bench"; 3.9q phase 22 dispatched.**
+  - **His ruling** (11:05 UTC, typed here): "P2 on the bench".
+    - The other choice offered was "Climb-back first".
+    - The ankle tests are closed. 3.9h stays next in line.
+    - A switch for his ride comes only after the bench, on his word.
+  - **Phase 22** (11:05, same builder, opus, high): phase 6's face picture in the balance.
+    - P2 = P1 (the face's righting x0.85) plus the face's grip (x0.55 near flat).
+    - It runs on the line bench (`slip0`, `lean10` and `lean15`, U.7) and on phase 6's first-turn bench (1a s1-5,
+      hw s1-3). P1 runs only if P2 moves something.
+    - Probe route first. A src option, off by default, only if the picture cannot be reached without one; then the
+      quick stability report runs with it off.
+    - Registration AE before any run; at most 2 game processes.
 - **Status, 2026-12-11, 11:04 UTC (surfer track): 3.9q phase 21 reviewed. The ankle tests end, and the next step is
   his call.**
   - **The test** (`claude/held-line` aaac0507, docs a2b3370d; probe-only): the ankle aimed at standing 10 deg off the
