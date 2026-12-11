@@ -42,6 +42,22 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 03:12 UTC (surfer track): the movement map's version 3 is published, so Codex's seven clips
+  are done; phase 13 is still running.**
+  - **Where:** `claude/the-record` 7cf72f9c (`3.5/movement-map/page.html` and README); consult log 7b32b7e4.
+  - **The page:** the private page "How Real Surfers Move – from your clips" is republished, now 38 clips and 210
+    links.
+  - **What it adds:**
+    - lows in a row with no tall rest;
+    - two legs at different depths;
+    - the trunk as its own channel;
+    - three new saves (clips 37, 38, 40);
+    - a re-entry built in order, with the arm up before the board is vertical;
+    - an air;
+    - board-first pivots;
+    - a second real wipeout.
+  - **Corrected on top of the Sonnet draft:** two stale summaries, one count, the clip 38 sketch's torso, and pronouns.
+  - **His call:** which of the "not at all" rows becomes a game move.
 - **Status, 2026-12-11, 03:06 UTC (surfer track): clip 40 read and reviewed (all seven of Codex's clips done);
   the water-physics advisor's side-grip read is in; phase 13 is still running; movement map version 3 is being drafted.**
   - **Clip 40** (Palm Springs, a wave pool; `claude/video-ref-40` db5fa500, reviewed 70320dde; registry and consult
