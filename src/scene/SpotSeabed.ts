@@ -1,12 +1,13 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
 import { causticLookupPars, causticSunPars, type CausticUniforms } from './CausticMap';
 import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
-import { buildGridGeometry } from './gridGeometry';
+import { buildGridGeometry, type HoleRect } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
-import { wetSandFragment, wetSandPars } from './water/shoreline';
+import { wetSandFragment, wetSandFragmentNatural, wetSandPars } from './water/shoreline';
+import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 
 /** Share of the sand's light that is direct sun, which the caustics gather and spread (a rendering choice). */
 const DIRECT_SHARE = 0.6;
@@ -51,6 +52,10 @@ export class SpotSeabed {
     });
     // `?causticSun=on` (round G4), in Rich: the caustics' share is the direct sun's.
     onLookSwitchChange(() => {
+      material.needsUpdate = true;
+    });
+    // `?mapEdge=natural` (round G12): the wet sand read past the water's grid as the water is.
+    onMapEdgeChange(() => {
       material.needsUpdate = true;
     });
   }
@@ -111,10 +116,10 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), causticSunShare * seabedReach );`
     : `float seabedLight = causticLightAt( vSeabedWorld.xz );
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), ${DIRECT_SHARE.toFixed(2)} * seabedReach );`}
-}${wet ? wetSandFragment : ''}`);
+}${wet ? (mapEdgeNatural() ? wetSandFragmentNatural : wetSandFragment) : ''}`);
       SpotSeabed.haze(shader, true);
     };
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? '-wet-sand' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }
 
@@ -131,8 +136,8 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
    * Rebuild on explicit (possibly graded) world axes, e.g. fine under the tank and coarse beyond it; with `rockCover`
    * (0 sand, 1 rock, past 1 darker rock, `rockBed.ts`), the rock's floor in its own colour.
    */
-  setDepthOnGrid(depthAt: (x: number, z: number) => number, xs: number[], zs: number[], rockCover?: (x: number, z: number) => number): void {
-    const geometry = buildGridGeometry(xs, zs);
+  setDepthOnGrid(depthAt: (x: number, z: number) => number, xs: number[], zs: number[], rockCover?: (x: number, z: number) => number, holes?: readonly HoleRect[]): void {
+    const geometry = buildGridGeometry(xs, zs, holes);
     const positions = geometry.getAttribute('position');
     const colors = new Float32Array(positions.count * 3);
     const color = new Color();

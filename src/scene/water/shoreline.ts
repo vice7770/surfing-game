@@ -314,15 +314,31 @@ export const wetSandPars = /* glsl */ `
 uniform sampler2D waterWetSand;
 `;
 
+/** The wet sand's lookup in `wetSandFragment`: the memory's texel at the sand's own place. */
+const WET_SAND_LOOKUP = 'float wetSand = texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r;';
+
+/**
+ * `?mapEdge=natural` (round G12): the memory read as the water is past the grid. Along shore it is mirrored across the
+ * side edges (`waterFoldX`, as the drawn swash is), so the wet strip runs on with the mirrored water's; inland of the
+ * grid's last row it is dry. Off, the texture's clamp carries the edge column's wetness along shore to the sand's end,
+ * and the last row's inland, as straight dark streaks.
+ */
+const WET_SAND_LOOKUP_NATURAL = `vec2 wetSandG = ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z;
+  wetSandG.x = waterFoldX( wetSandG.x );
+  float wetSand = wetSandG.y > waterGridSize.y - 1.0 ? 0.0 : texture2D( waterWetSand, ( wetSandG + 0.5 ) / waterGridSize ).r;`;
+
 /**
  * Seabed GLSL after its colour (`vSeabedWorld`, `diffuseColor`): the sand the swash wetted lately, darker, wherever it
  * stands above the drawn water (under it, it is the sea's bed, seen from below as before).
  */
 export const wetSandFragment = /* glsl */ `
 {
-  float wetSand = texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r;
+  ${WET_SAND_LOOKUP}
   if ( wetSand > 0.0 && vSeabedWorld.y > waterHeightAt( vSeabedWorld.xz ) - ${WET_SAND_SUBMERGED.toFixed(2)} ) {
     diffuseColor.rgb *= 1.0 - ${WET_SAND_DARKENING.toFixed(2)} * wetSand;
   }
 }
 `;
+
+/** `wetSandFragment` with `?mapEdge=natural` (round G12): the memory mirrored along shore and dry inland of the grid. */
+export const wetSandFragmentNatural = wetSandFragment.replace(WET_SAND_LOOKUP, WET_SAND_LOOKUP_NATURAL);
