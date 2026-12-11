@@ -1,0 +1,7 @@
+23:39:48 UTC
+the control passes on all four of seeds 1-4 (amendment R.3): every hisway row, pl and weights included, equal to phase 8's
+seed 1: p8 8686 rows, p10 8686 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 1715, 'o': 1709, 'w': 1709, 'b': 1709, 'r': 1709, 'pl': 115, 'summary': 13}
+seed 2: p8 12954 rows, p10 12954 rows, differing 0; kinds {'stand': 7, 'weights': 1, 'f': 2556, 'o': 2550, 'w': 2550, 'b': 2550, 'r': 2550, 'pl': 174, 'summary': 16}
+seed 3: p8 12943 rows, p10 12943 rows, differing 0; kinds {'stand': 6, 'weights': 1, 'f': 2553, 'o': 2549, 'w': 2549, 'b': 2549, 'r': 2549, 'pl': 174, 'summary': 13}
+seed 4: p8 8669 rows, p10 8669 rows, differing 0; kinds {'stand': 4, 'weights': 1, 'f': 1709, 'o': 1706, 'w': 1706, 'b': 1706, 'r': 1706, 'pl': 117, 'summary': 14}
+CONTROL PASSES
