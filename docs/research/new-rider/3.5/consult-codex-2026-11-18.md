@@ -10392,3 +10392,74 @@ Clip 39 is being read blind on `claude/video-ref-39`.
 Which of these becomes a game move is Vicente's call.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 13 reviewed: the side grip by slide, and by bank the water carries the line, but the boards ride flat
+
+**The builder's result** (`claude/held-line`: f697b256 on e7d0efaf; tests only, no `src`). Big seeds 1–8 (held rides 1–4), A0, his address, the Canyon with `vb`, tS 0.25–1.5 s.
+- **Across the board** (the board's own lateral axis, by slide):
+  - The water grips about 10 N per degree of slide at the board's middle, about 60 % of it at the fins.
+  - It acts 0.40–0.52 m behind the centre of mass, and 0.2–0.4 m behind the feet's side load.
+  - At no slide from 0 to 12° does it reach the slope's pull. The system's M a·h equals the gap within 1.3 N.
+- **The fins** meet 0.1–0.4° while the middle slides 3–12°: the slide is the nose swinging about the tail (phase 11, now bin by bin).
+- **The hull's share of phase 12's push** is radiation (70.5 %) and added mass (29.3 %), not the bottom's pressure (0.1 %). Buoyancy is a separate 6 % of the water's push. The game pushes all three along the sampled water-surface normal.
+- **The test hand (U.7):** it held the heading to the path at a slide of 1–2°, with a few N·m (p75 ≤ 5).
+  - With it, 15 of 15 placed boards stood for 4 s and 10 of 15 for 8 s.
+  - Without it, on the same 15 waves, 10 fell within 2 s.
+  - Larger held slides fell sooner.
+- **The arms:**
+  - `?hull=rail` moves the grip forward to the feet through its tilted patches' pressure (suction 0.1 N) and straightens the path, but falls far more.
+  - `?buoyFrame=hull` and `?finToe=0` change nothing that matters.
+- **Process events:**
+  - The registered low-side label (U.1, the tilt at tS 0.25) caught the placed boards mid-rock. The face's own label (from the placement) is post hoc.
+  - U.2's hold failed its own checks. U.7, registered after those checks were read, replaced it.
+
+**My checks** [M] (my own scripts, written from the row definitions):
+- the band table to the decimal in every bin;
+- U.1's label against the placement label: reversed on 28 of 28 rides, so "most rides" understates it;
+- every fall count in the held table and the arms;
+- the hull total (773.12, as phase 12);
+- no `src` change; the held runs' folders made after U.7's commit; no private paths.
+
+**What I add** [M on the rows, post hoc; scripts handed to the builder to commit as `tools/p13bank.py` and `p13bank2.py`]:
+- **The bank, not the slide, carries the line.**
+  - Taken straight up the face in its own plane (the axis a held line needs, a·s = 0), the water's push up the face grows with the board's bank into the face.
+  - Unheld band, 2 383 steps on the face:
+    - flat on the face (0–5°): 59 N;
+    - banked 20–25°: 181 N;
+    - banked 30° or more: 222 N;
+    - gravity down the face: 198–260 N.
+  - Hull and buoyancy go from 18 to 289 N. Past level the fins push down the face (−25 to −69 N).
+  - Within every ride (28 of 28; held 15 of 15) the water's share of the pull rises 1.5–2.0 % per degree of bank.
+  - The board-frame slide bins cannot see this, because the tilted bottom's push is along the board's up.
+  - It is what the water-physics advisor's read predicted ("banking about 5.5–7.8° further into the face").
+- **The boards do not hold a bank.**
+  - They ride within 10° of flat on the face 79–84 % of the time.
+  - They pass 20° only in swings of about 0.15 s (the longest 0.43 s).
+- **The held heading keeps the boards up, not on the line.**
+  - By 3 s the held boards are about 10 m ahead of the crest on almost flat water (face fraction 0.01).
+  - Their ground speed peaks at 11.2 m/s at 2 s, then falls to 8.7 at 4 s and 5.1 at 6 s; 11 of 15 are under 6 m/s by 6 s.
+  - The rail-band arm leaves the face too (9.5 m ahead at 3 s).
+  - So his complaint 2 stands under the hold.
+- **Correction to my version 84 text** ("the line is lost in the board's physics, not in the balance"): it is lost mostly in the bank the boards ride at.
+  - The bank is set by the rider's balance against the board's righting.
+  - At a level bank, the water gives 75–90 % of the pull.
+  - The rest, with the fins pushing the wrong way, is the board's.
+  - This is a reading from rows, not a test.
+
+**Not taken:** the builder's proposed next step (the hold on his own rides). His rides slide 4° or more on only 3 % of the window, and they point at the beach and stall, so the hold would show little.
+
+**Prior attempt checked:** 3.5r (`?faceTrim`, `claude/face-trim` 41748e53).
+- It put a face model in the balance. The board rode flush (median rail −2.5°), turned about 76° down the face and fell in stalls.
+- It stays off his address. Phase 14 does not redo it.
+
+**Dispatched, phase 14** (04:06 UTC; same builder, opus, effort high; tests only):
+- **The test:** hold the bank into the face at 0, 7.5, 15, 20, 25, 30 and 35°, with U.7's heading hold at target 0.
+- **The question:** does a held bank keep the board on the face and its speed?
+- **The cost:** the roll moment, split between the hull's righting and the rider's ankle.
+- **The rules:** registered before running, with an exact "holds the line" rule.
+
+**Living docs:** How the Surfer Moves version 85 (`claude/ride-everything` 4b32ed65; the private page republished) carries phase 13, the bank read and the correction.
+
+**Open for Vicente:** whether to build anything for the line, P2, and the firmer ankle cap. 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
