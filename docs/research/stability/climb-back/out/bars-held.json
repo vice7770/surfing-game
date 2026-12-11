@@ -1,0 +1,32 @@
+{
+ "title": "Started nearer the wave, more boards come back, but still slow",
+ "sub": "The board's speed when it is back on the part of the wave that drives it (within 6 m of the crest). Medians.",
+ "max": 10,
+ "note": "This round's mark for a board that can ride on is 8 m/s; under 6 m/s it stalls. Every ride in all three falls by 8 s. The right water breaks the catch, so it is a test only.",
+ "bars": [
+  {
+   "label": "From your catch\n(15 of 42 come back)",
+   "value": 5.0,
+   "text": "5.0 m/s",
+   "color": "#c0392b"
+  },
+  {
+   "label": "Placed across the face, today's water\n(13 of 38 come back)",
+   "value": 6.6,
+   "text": "6.6 m/s",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "Placed across the face, the right water\n(24 of 38 come back)",
+   "value": 6.85,
+   "text": "6.9 m/s",
+   "color": "#4a6fa5"
+  },
+  {
+   "label": "The round's mark",
+   "value": 8.0,
+   "text": "8 m/s or more",
+   "color": "#888888"
+  }
+ ]
+}

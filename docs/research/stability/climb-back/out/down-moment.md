@@ -10,6 +10,24 @@
 | P2 | 29 | fell in a later climb | 3 | 2.05 | 31.1 | 0 | 8.00 | 3.95 |
 | P2 | 29 | stood 8 s | 1 | — | 33.4 | 0 | 7.45 | 1.60 |
 
+## From his catch: the rail's largest value in the up turn, by how the first climb ends
+
+| arm | first climbs | how it ends | n | the largest rail ° p50 | of them 50° or more |
+| --- | --- | --- | --- | --- | --- |
+| A0 | 42 | fell before tk | 19 | 37.7 | 2 |
+| A0 | 42 | fell between tk and the band | 2 | 81.2 | 2 |
+| A0 | 42 | fell in a later climb | 1 | 34.7 | 0 |
+| A0 | 42 | fell in the turn down | 8 | 61.0 | 7 |
+| A0 | 42 | fell on the line | 12 | 42.7 | 1 |
+| A0 | 42 | **all** | 42 | 42.3 | 12 |
+| P2 | 42 | fell before tk | 11 | 38.9 | 0 |
+| P2 | 42 | fell between tk and the band | 1 | 79.6 | 1 |
+| P2 | 42 | fell in a later climb | 3 | 30.0 | 0 |
+| P2 | 42 | fell in the turn down | 12 | 46.4 | 5 |
+| P2 | 42 | fell on the line | 13 | 40.3 | 1 |
+| P2 | 42 | stood 8 s | 2 | 26.9 | 0 |
+| P2 | 42 | **all** | 42 | 40.0 | 7 |
+
 ## The held start: the climb riders that reach the turn down
 
 | water | arm | reach the turn down | s after the label | vW | m ahead of the crest | θ ° | yaw rate °/s | lean asked ° | body's bank ° | rail ° | fall within 0.5 s of the trigger | their rail on the last standing step ° | their vW then |
