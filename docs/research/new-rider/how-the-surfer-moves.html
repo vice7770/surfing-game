@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 97, 2026-12-11: his pick for Snap, "Design a
+     Function lines are from claude/turn-entry a1f22e33. Version 98, 2026-12-11: step 5a corrected (3.9r measured
+     Snap's pressure centre from the board's mid-length, not the stance's middle: the weight stays about 0.35 m ahead
+     of the fins through a 1 s hold; found by the 3.9s advisor, checked on the raw rows); version 97, 2026-12-11: his
+     pick for Snap, "Design a
      pivot" (round 3.9s, claude/snap-pivot: design only, no build; the water-physics advisor's read first, then the
      design after 3.9h; it stops under his November 5 rule if the pivot cannot keep the rider up); version 96,
      2026-12-11: 3.9r phase 1 (today's Snap
@@ -505,7 +508,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <div class="sb">
               <div class="chips"><span class="chip">balanceStep()</span></div>
               <div class="loc">AttachedRider.ts:6013</div>
-              <p class="what">The trim's pressure forward or back, and Snap's weight over the fins. Under Snap the pressure centre moves from 0.08 m to 0.33–0.39 m behind the stance's middle; measured, it makes no yaw (3.9r).</p>
+              <p class="what">The trim's pressure forward or back, and Snap's weight toward the tail. Snap aims the pressure 0.22 m behind the stance's middle, which is 0.39 m from the tail; the fins' centre is 0.22 m from the tail. The weight gets back slowly. By the end of a one-second hold, the feet's pressure is 0.54–0.60 m from the tail: 0.06–0.12 m behind the stance's middle, and about 0.35 m ahead of the fins. There the fins hold the board on its path, and the weight makes no yaw (3.9r; corrected in 3.9s, because 3.9r measured from the board's middle).</p>
             </div>
           </div>
 
