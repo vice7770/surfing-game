@@ -6,3 +6,15 @@ C4: FAIL - 55 results against 44; episodes 8/7, abandoned 2/2
   differs: on top, 15 m inside
   differs: dive on time, 15 m inside
 duck-dive-report.ts unchanged
+
+A3 reruns: scripts/duck-dive-report.ts itself, the same command (seed 2, 3 min), bundled at 68d9ab0c and at e56363a7
+-- 68d9 against 2026-10-31:
+C4: FAIL - 55 results against 44; episodes 8/7, abandoned 2/2
+-- 68d9 against this round's copy without --ocean:
+C4: PASS - 55 results against 55; episodes 8/8, abandoned 2/2
+-- e563 against 2026-10-31:
+C4: FAIL - 55 results against 44; episodes 8/7, abandoned 2/2
+-- e563 against this round's copy without --ocean:
+C4: PASS - 55 results against 55; episodes 8/8, abandoned 2/2
+68d9ab0c and e56363a7 JSON byte-equal
+e56363a7's report and the copy without --ocean: JSON byte-equal
