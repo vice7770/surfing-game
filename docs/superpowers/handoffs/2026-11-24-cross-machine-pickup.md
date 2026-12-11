@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 11:53 UTC (coordinator): his edge pick, "Yes, smooth is better".**
+  - **His words, about 11:52 UTC,** answering "Do the smooth see-through edges look better?": "Yes, smooth is better".
+  - **Recorded** in the surfer and wave handoff, rule 17:
+    - The see-through parts use `?seeThrough=smooth` in place of `=on`.
+    - It stays a switch, off by default, until he names a default.
+  - **His ride address** now has `seeThrough=smooth` in place of `seeThrough=on`, and still ends with `&foamAlbedo=on`.
+  - **Still owed:**
+    - Rule 16's frame-rate check. G10 runs it with this address in the surfer track's quiet window (about
+      14:30–15:00 UTC). If it fails, he hears that first.
+    - The motion check of the smooth outline, in the same window.
+  - **His ride build** is still `claude/ride-look-legs` a8cabeee, which has no `smooth`. 5193 serves G10's build
+    (a8cabeee plus `smooth`).
+  - **Adding `smooth` to the ride build is a merge, so it waits for his word.**
 - **Status, 2026-12-11, about 11:51 UTC (coordinator): his foam pick, "foamAlbedo=on".**
   - **His words, about 11:50 UTC,** answering "After riding, which foam looks right?" (the choices were `foamAlbedo=on`
     and `bubbles`): "foamAlbedo=on".

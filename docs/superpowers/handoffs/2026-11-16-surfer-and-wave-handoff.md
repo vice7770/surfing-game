@@ -164,21 +164,29 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The coordinators' practice (not his words):** every frame-rate test also reports the sea's speed (simulated seconds
      per wall second), because 60 fps with the sea in slow motion is not the same game.
 
-17. **Keep every look switch; the Canyon's seabed is turquoise, and the fresh foam is capped** (2026-12-10 and
+17. **Keep every look switch; the Canyon's seabed is turquoise, the fresh foam is capped, and the see-through edges are
+   smooth** (2026-12-10 and
    2026-12-11, direct in the wave track's session).
    - **His words, about 00:40 UTC,** after riding the seven look switches: "keep all switchs, just keep them in memory if
      i complain you know what their are related to."
    - **His words, about 10:03 UTC,** after a picture of the three seabed looks: "torquoise looks good".
    - **His words, 2026-12-11 about 11:50 UTC,** after G10's foam sheets and ride addresses (today's foam,
      `?foamAlbedo=on` and `=bubbles`), answering which foam looks right: "foamAlbedo=on".
+   - **His words, 2026-12-11 about 11:52 UTC,** answering whether G10's smooth see-through edges look better: "Yes,
+     smooth is better".
    - **What it means:**
      - No look switch is dropped. Each stays a switch, off by default, until he names a default.
      - The Canyon's seabed uses `?bedFade=flat`. The turquoise water stays, and the seabed's pattern (the caustics'
        network and the ripples) fades out between 0.25 and 1.25 m deep.
      - The fresh foam uses `?foamAlbedo=on`, C2 step 5i's cap on the foam's brightness at 0.50. `=bubbles` (step 5j)
        is not used. Like the others, it stays a switch, off by default, until he names a default.
-   - **The coordinators' practice (not his words):** when he complains about a look, first find which switch draws it.
-     For example, the flicker he saw on the wave face was `faceStreaks` cutting the sun's glint into bands. G8 fixed it.
+     - The rider's and the board's parts under the water are drawn with `?seeThrough=smooth` (round G10) in place of
+       `?seeThrough=on`. It stays a switch, off by default, until he names a default.
+   - **The coordinators' practice (not his words):**
+     - When he complains about a look, first find which switch draws it. For example, the flicker he saw on the wave
+       face was `faceStreaks` cutting the sun's glint into bands. G8 fixed it.
+     - A look he picks still owes rule 16's frame-rate check. `smooth` had none when he picked it. If it fails, tell
+       him before anything else.
 
 18. **The hardest wave work goes to Fable, and tube and wave-formation work runs at xhigh** (2026-12-11, about 11:17 UTC,
    direct in the wave track's session).
