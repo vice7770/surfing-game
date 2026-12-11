@@ -5,6 +5,41 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 21:51 UTC (coordinator): the foam band is in his ride build, Codex's main is on port 5195,
+  and G12's pictures are running.**
+  - **The frame-rate run (G11 phase 0e), reviewed:** acab367d on `claude/foam-body`, docs only on top of a88d68e1.
+    - **The run:** 21:16-21:48 UTC, by G10's method, on his full address plus `&foamBody=band`. I checked the eight raw
+      surveys myself.
+    - **Low, Medium and High:** 60 fps with the sea at 0.999-1.003 in both runs.
+    - **The screen's cap:** settled at 0.990 and 0.991 at 60.8 fps (G10 without the band: 0.988-0.991).
+    - **Ultra:** the ride stalled at the same moment in both A runs. A-r1 settled at 0.991 at 60 fps, and A-r2 at 0.953
+      at 59.9 fps, under the line.
+    - **The control:** Ultra alone, interleaved band on, off, off, on.
+      - Both band-off runs stalled at that moment: lowest 0.95 and 0.773, settled 0.995 and 0.994.
+      - Neither band-on run stalled: 1.000.
+      - Defender used 21-83 % CPU.
+    - **So the stall is not the band's.**
+      - The band runs only in the worker and writes a table the same size as before.
+      - Its worker times and GPU p95 match G10's.
+    - **Open:** what loads the GPU about 54-56 s into the ride sample. Defender is the other candidate, since G10's
+      band-off Ultra rows never stepped down. A rerun on a quiet machine would separate the two.
+  - **Merged at his word** "run the fps check now and merge i checked its good" (21:11 UTC):
+    - `claude/ride-look-legs` is now bd2af277: c3409c54 plus acab367d, merged with `--no-ff`.
+    - Its tree equals acab367d's, and its src equals a88d68e1's, which port 5193 serves.
+    - His ride address now ends `...&foamAlbedo=on&waterLight=half&foamBody=band`.
+    - Handoff rule 17 records the pick.
+  - **Codex's main, served:** at his "there was work pushed my codex in main can i test it" (21:39 UTC) and "Yes,
+    replace it" (21:45 UTC).
+    - Port 5195 serves `main` 6003bfe9 (launch entry `breakline-main-5195`).
+    - The walk-map round 1 (2adb52b6) is stopped. Its entry stays, for a later serve.
+    - **Main's base:** its merge-base with his ride build is ef78cb8f (12-03), so main has none of the ride build's work
+      since then.
+    - **Overlap with G12:** in G12's area, main changed `SpotSeabed.ts` and `WaterSurface.ts` and added
+      `water/sandTexture.ts` (scanned sand, and wet sand through the shallows). G12 is asked to list the overlap, for
+      the later merge with main.
+  - **The machine:**
+    - "Window done" went to the surfer track at 21:48 UTC.
+    - G12's phase-1 still batch started on my "go" at about 21:48 UTC, under his "Yes, after fps" (21:36 UTC).
 - **Status, 2026-12-11, about 21:27 UTC (coordinator): the frame-rate run for the foam band started at his word, and G12
   (natural colour at the map's limits) is dispatched.**
   - **His words:**

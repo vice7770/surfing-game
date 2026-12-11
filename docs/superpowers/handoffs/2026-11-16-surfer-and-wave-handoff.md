@@ -164,8 +164,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The coordinators' practice (not his words):** every frame-rate test also reports the sea's speed (simulated seconds
      per wall second), because 60 fps with the sea in slow motion is not the same game.
 
-17. **Keep every look switch; the Canyon's seabed is turquoise, the fresh foam is capped, and the see-through edges are
-   smooth** (2026-12-10 and
+17. **Keep every look switch; the Canyon's seabed is turquoise, the fresh foam is capped, the see-through edges are
+   smooth, and the roller foam is a band by crest** (2026-12-10 and
    2026-12-11, direct in the wave track's session).
    - **His words, about 00:40 UTC,** after riding the seven look switches: "keep all switchs, just keep them in memory if
      i complain you know what their are related to."
@@ -174,6 +174,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      `?foamAlbedo=on` and `=bubbles`), answering which foam looks right: "foamAlbedo=on".
    - **His words, 2026-12-11 about 11:52 UTC,** answering whether G10's smooth see-through edges look better: "Yes,
      smooth is better".
+   - **His words, 2026-12-11 about 21:11 UTC,** after the foam band's pictures and his own look on port 5193
+     (`?foamBody=band`, round G11 phases 0c-0d): "run the fps check now and merge i checked its good".
    - **What it means:**
      - No look switch is dropped. Each stays a switch, off by default, until he names a default.
      - The Canyon's seabed uses `?bedFade=flat`. The turquoise water stays, and the seabed's pattern (the caustics'
@@ -185,6 +187,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - The Canyon's water is drawn with the half-way water light (body gain 2, exposure 1.3; `?waterLight=half`, round
        G10), so the capped foam reads white against it. His words, 2026-12-11 about 12:57 UTC, answering which water
        the Canyon should use after the water-light sheets: "Half-way". It stays a switch, off by default.
+     - The roller foam is drawn as a band by crest (`?foamBody=band`, round G11 phases 0c-0d). Each crest's first
+       white is kept per column, so the band has no notch. It changes the drawing only (the felt table is bit-equal).
+       Its frame-rate check (phase 0e) found no cost of its own: the one Ultra stall shows with the band off too.
+       It stays a switch, off by default.
    - **The coordinators' practice (not his words):**
      - When he complains about a look, first find which switch draws it. For example, the flicker he saw on the wave
        face was `faceStreaks` cutting the sun's glint into bands. G8 fixed it.
