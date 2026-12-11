@@ -11151,3 +11151,55 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **Next:** the movement map's page gets clip 41 (version 4).
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 22 reviewed: P2 holds no line; the first turn up falls less and turns less, and the saved rides stall
+
+**The builder's result** (`claude/held-line` 6c135af6 for the results; the switch `?facePicture=on|righting` at dc085e27, off by default; branch head 31718979):
+- **Registration:** AE at 11:24:24 UTC, before the first run at 11:24:38.
+- **The switch:** from 9 m/s (linear from 8.5, held above 12), the balance's picture of the board takes the face's righting (×0.85 up to 10° of rail; at 15°, a third of the way from today's rail rows to phase 4's flat rows). P2 adds the face's side grip (side force per slip ×0.55, yaw moment per slip ×0.535). P1 (`=righting`) carries the righting alone. Unset, no scale is passed.
+- **Question 1, the line bench** (`p22/P2` against `p19/A0`, Big seeds 1–4, 15 rides): AE.7 answers no on both parts. On `lean10` the body stands 1.9° off the rider's own force line (the rule asks 8°) with 13 N·m (55), and β is 3.6° (3.5°; the rule asks 10°). Only `slip0` moves: the body's bank goes from −10.9° to −7.3°.
+- **Question 2, the first-turn bench:** N.4 fails on L6 alone.
+
+| line | A0 → P2 |
+|---|---|
+| L1, falls in the first up turn or the drive before it | 21 → 13 of 43 |
+| L5, the lean rate at ≥ 11 m/s, p50 | 54 → 38 °/s |
+| L6, the heading by 1.2 s, every pair, median | −2.84° (L6 allows 2°) |
+| hw, the heading at 2.5 s, paired | −5.56° |
+| O1, falls by 8 s at ≥ 6 m/s (1a / hw) | 26 → 19 / 27 → 5 |
+| O2, stalls under 6 m/s (1a / hw) | 46 → 54 / 56 → 76 |
+| all balance falls by 8 s (1a / hw) | 72 → 73 / 83 → 81 |
+
+  P1 does the same on the first turn and turns less (L6 −4.15°). Paired against P1, P2 turns 0.3° more.
+- **The stability report:**
+  - **Off:** quick and full equal the baselines in every field (26 of 26, 227 of 227).
+  - **On, quick:** 0 regressions and 4 improvements.
+  - **On, full:** 12 lines on 11 rides by the report's rule, and 26 rides better. On Big, 43 balance falls against 52, and 62 rides last 5 s against 53.
+- **The proposal:** close the line question on the balance's side and start 3.9h. P2 stays a switch, not recommended as an improvement.
+
+**Verified** [M]:
+- **Registration** came before every run.
+- **Off equals the baseline:** 227 of 227 full rides, in every field.
+- **The regressions, recounted from the rides by CLAUDE.md's wording:** 13 lines on 12 rides.
+  - The report counts 12 lines on 11 rides. `big s2 w6 snap:left` falls exactly 0.25 s sooner (4.18 s against 4.43 s). CLAUDE.md counts that ("0.25 s or more"); the report's `LATER` rule does not. The builder lists it too.
+  - The 12 rides split 9 slow (the board at 2.3–5.9 m/s 0.25 s before the fall) and 3 at speed after the bots' steered turn.
+  - Each parts from its ride off where the board first passes 8.57–8.76 m/s, where the switch starts to act.
+- **V.7, with my own script** (`p16check`), on `lean10` and `slip0`:
+  - (a) M a·s p50 is −144.4 and −151.4 N on A0, and −144.5 and −149.2 N on P2.
+  - (b) 2 of 15 are on the face at ≥ 8 m/s at 4 s, on every arm.
+  - So no line is held.
+- **The first up turns** (`out/p22-up-P2.md`): of 41 paired, 8 go from fall to hold and none from hold to fall.
+- **The source:** `facePicture.ts`'s constants (0.85, 0.55, 0.535; the ramp from 8.5 to 9 m/s) match the registered scales.
+- **Not re-derived:** the line bench's body and board medians, hw's heading pairs, the O tables and P1's rows.
+
+**My reading** [I]:
+- **P2 slides along phase 5's line.** A slower lean buys fewer fast falls in the first turn up and costs turn: about 2.8 falls saved per degree. That is stability bought with agility, which his main objective rules out as an improvement.
+- **Saving the first turn does not save the ride.** By 8 s as many fall, now stalled at the foot. On the stability report's 5 s rides that shows as more rides lasting; the 8 s benches show the same stall, later.
+- **The line question is answered for today's balance.** Neither the ankle's command (phases 19–21) nor the balance's picture (phase 22) holds a bank on the line. What is left on that side is a new design. So 3.9h, the climb back up the face, follows under his "Yes, after the line" (00:38 UTC). It meets the stall that now ends most rides.
+- **P2 stays a switch.** If he wants to feel the first fast turn, it goes on a branch from his ride build at his word. It is not recommended as an improvement, and the baseline does not move.
+
+**Next:** report to him through the orchestration, with a picture of the bench. 3.9h goes on Fable at xhigh (rule 19) after G10's frame-rate run, beside part 5's resume, within the process caps.
+
+**Living docs:** How the Surfer Moves version 95 (`claude/ride-everything` 49e090e1; the private page republished as 1797005638-861a). It also carries W3's catch finding.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
