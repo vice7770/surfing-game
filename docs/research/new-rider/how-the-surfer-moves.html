@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 99, 2026-12-11: 3.9h (claude/climb-back f38c807f,
+     Function lines are from claude/turn-entry a1f22e33. Version 100, 2026-12-11: the 3.9h item's replay corrected (the 12
+     of 42 is each ride's own delay taken off, not a single 0.9 s; the same time off every ride gives 0.6 s 11, 0.8 s 15,
+     1.0 s 17; found by the orchestration); version 99, 2026-12-11: 3.9h (claude/climb-back f38c807f,
      phase 1, nothing built): the first turn up the face is over too late (2.2 s from the stick against the 1.25 s
      the wave gives); steps 5e and 5f, "Where the turn comes from", the 3.9q and 3.9f items, a 3.9h item and card T;
      version 98, 2026-12-11: step 5a corrected (3.9r measured
@@ -1299,7 +1301,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <li>From your catch the rider stands 2.8 m ahead of the crest. He leaves the part of the wave that drives the board (2–6 m ahead) 1.25 s later. From the stick, the turn takes 2.2 s to bring the board along the wave. By then the board is 11 m ahead of the crest on almost flat water, and it loses about 3 m/s each second while the wave catches up.</li>
             <li>Of 42 first turns up the face held as a climb, 15 boards came back within 6 m of the crest, at about 5 m/s, and none at 6 m/s or more. 19 fell in the turn (all 16 that started at 11 m/s or more), 8 in the turn back down, 12 on the line after it and 3 elsewhere. None stood 8 s.</li>
             <li>Neither the board nor the water is the limit. On the rail it has, the board turns as a banked turn does ("Where the turn comes from"), and the water's drag is an ordinary board's. The rider's lean is the limit: it waits half a second, cannot grow while the board runs down the face, and then runs past what the stick asks (5e, 5f).</li>
-            <li>Replayed (inferred, not ridden), only a turn that is over sooner brings boards back at 8 m/s or more. A turn 0.6 s sooner brings 11 of 42, and 0.9 s sooner 12. If the turn's own loss of speed comes sooner with it, the 0.9 s turn brings only 2. A carve at a real surfer's pull, a straight board's drag, or no falls each bring 0 or 1.</li>
+            <li>Replayed (inferred, not ridden), only a turn that is over sooner brings boards back at 8 m/s or more. Taking the same time off every ride's turn, 0.6 s brings 11 of 42, 0.8 s 15 and 1.0 s 17. Taking off each ride's own measured delay (a median 0.87 s) brings 12, and only 2 if the turn's own loss of speed comes sooner with it. A carve at a real surfer's pull, a straight board's drag, or no falls each bring 0 or 1.</li>
             <li>With <code>?facePicture=on</code> (P2) fewer fall in the turn (11 against 19), but the board comes round about 0.2 s later and more stall (27 against 18).</li>
             <li>Pressing the stick as the rider stands brings the turn only 0.06 s sooner, and more fall early (6 of 26 in the first 1.5 s, against 1). One ride of the 26 came round before the foot and rode all 8 s at 7.4–9.4 m/s, 7.3–8.1 m ahead of the crest (<code>out/two-rides.png</code> on that branch). On the same wave with the stick 0.5 s later, he fell at 4.5 s.</li>
             <li>Placed across the face nearer the wave, more boards come back, at 6.6 m/s, and all still fall by 8 s.</li>
