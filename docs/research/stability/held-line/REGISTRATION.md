@@ -1916,3 +1916,157 @@ X_up = (`y_X` − τ_left·left_y − τ_fwd·fwd_y) / up_y
   - mixed 0.2.
 - The board's yaw rate toward the slide about its own up has a p50 within 20 % of the world-up one (0.6).
 - His way: under 15 % of steps sliding (0.7); where it slides, the same call as `band` (0.4).
+
+## Amendment U (02:53 UTC, before any phase 13 value was read): phase 13, the side grip at a small slide
+
+The coordinator's order (phase 12 accepted at bfa099ea; his complaint "the wave doesnt provide speed besides the
+initial catch"). On the gentle line, at its own conditions:
+- how much side force does the water give per degree of slide, and from which parts;
+- where along the board does each part act;
+- at what slide does the water's side force balance the slope's pull across the board;
+- where does that force act relative to the feet's load centre?
+
+Tests only. There is no `src` change, so no stability report. Nothing ships, P2 is not built, 3.9h stays out, and the
+planing-plate sources are left to the water-physics advisor.
+
+Before this entry I had read only code and field names, and phase 10's and phase 12's published numbers.
+
+### U.1 The bins, from the rows on disk
+
+**Data.** `p12/A0`, `hisway:band`'s placed rides, Big seeds 1–8. The window is tS 0.25–1.5 s, standing steps before
+the fall.
+
+**The low side**, per ride: σ = sign(−left_y) at tS 0.25, the side gravity pulls toward. Rides with |left_y| under
+sin 3° there are not signed, and are left out and counted.
+
+**The slide:** slip_low = σ × the T.2 slip (deg), + toward the low side.
+
+**Bins:** under 0 (toward the high side), 0–2, 2–4, 4–6, 6–8, 8–10, and 10 or more.
+
+**Per bin, each a pooled mean (p50 where it says so):**
+- **The water's side force by part,** on the high-side axis h = −σ·left (+ holding the board against the slide down).
+  The `b` row's step means:
+  - the fins `Ffin`;
+  - the rails `Frl`;
+  - the hull's pressure `Fp`;
+  - added mass `Fam`;
+  - radiation `Frad`;
+  - suction `Fsuc`;
+  - the rest: buoyancy, friction, bed and froth.
+  - The total also gets a p50.
+- **Each part's lever:** Σ(σ·τ_up) / Σ(σ·F_left), m from the board's centre of mass, + forward. Here τ_up is the
+  part's moment about the board's up (T.2c's reconstruction from the `w` and `p` rows), and F_left its force on the
+  board's left. It is z where the along-board load's offset term is small. Also given: its place from the tail (lever
+  + 0.833 m), and that place over the wetted length `Lw`.
+- **The feet's lever.** Phase 12's inferred value. In the new runs it uses the measured contact (U.3).
+- **The conditions:**
+  - the speed through the water at the board, V = |`vb` − `w`|, and along the board;
+  - the roll against the face, asin(h·n) (+ the high-side rail up from the face), with n the surface normal from the
+    `b` row's slope (−slopeX, 1, −slopeZ) normalised;
+  - the trim against the face, asin(`bf`·n) (+ nose up), and the `p` row's pressure-weighted attack `at`;
+  - the slope's pull across the board, (m_b + m_r)·g·h_y (+ toward the low side, phase 10's definition).
+- **Wetted:** the area `A`, the length `Lw`, the span `wA`–`wF`, and the wetted beam `A`/`Lw`.
+- **Coefficients:**
+  - C_A = F / (½ρV²A) and C_b = F / (½ρV²b²), with ρ = 1025 kg/m³ (`SEAWATER_DENSITY`) and b the board's beam
+    (`shape.maxWidth`, printed by `p12-inertia.ts`);
+  - C_V = V / √(g·b).
+
+**The unheld balance slide:** the slide at which the water's mean side force (+h) reaches the slope's mean pull. It
+is interpolated linearly between bin centres. If the force never reaches the pull, that is said.
+
+**The closure (registered; gating the bins' read):** the board and rider's lateral momentum, from the rows on disk:
+- the residual is (m_b·Δ`vb` + m_r·Δ`vr`)/dt − (m_b + m_r)·g − ΣF_water(board) − F_water(body: `Fbod` + `Fhd`), on h;
+- it **passes** if the OLS slope of (m_b·a_b + m_r·a_r − M·g − F_body)·h on ΣF_water(board)·h is 0.95–1.05 and its R² is
+  0.95 or more, over every window step;
+- the residual's p50 and p90 are given.
+
+**If the closure fails,** the bins are given flagged, and the board-only closure of U.3 decides.
+
+### U.2 The rig: the slide held
+
+**Scripts:** `hisway:slip0`, `slip2`, `slip4`, `slip6`, `slip8` and `slip10`, probe-only.
+- They are placed as `hisway:band` (the keep-pace line, unbroken water only), with the stick at 0.
+- After each standing step from the placement, the board's slide is held at σ × N° (toward the low side). σ is fixed
+  at the first held step from the tilt, sign(−left_y). It is +1 if |left_y| < sin 1°, and that is flagged.
+
+**The hold:** a rate servo on the board's yaw.
+- ω_y is set to clamp(ω_path + K·(slip − σN), ±3 rad/s), with K = 10/s.
+- ω_path is the turn rate of the horizontal heading of the board's velocity through the water over the last step (0 on
+  the first held step).
+- It is applied by `hisway:hold`'s yaw couple on the board alone: two equal and opposite horizontal impulses 0.5 m
+  either side of the centre of mass.
+
+**What keeps the hold out of the water's ledger:**
+- **Every row of step k is written before the hand acts.** The hold is called after the step's last row. Phase 11's
+  hold called it before the rows: its `wb` and `om` carried the hand's change, which the step's forces never saw.
+- **The hand acts between steps,** outside every ledger and every force row.
+- **It is a pure couple,** so it adds no net force, and the side forces and both lateral closures are untouched.
+- **Its yaw impulse is recorded** in a new `sh` row, written after the hand. Its fields:
+  - σ, the target and the slip before the hand;
+  - ω_y before and after, the command and ω_path;
+  - τ = 2·L·J / dt, the yaw moment the hand stands in for;
+  - the saturation.
+- **Its confound is quantified per target:**
+  - the hand's |Δω| per step;
+  - the yaw ledger's closure against the motion on the held rides, taking ω after the hand at step k−1 as the start.
+
+**The read:** the held rides' standing steps over tS 0.25–1.5 s, by target.
+- The achieved slip_low: its p50 and p10–p90.
+- The same table as U.1, binned by the achieved slip, held rides pooled.
+- The hand's τ toward the low side: + turning the nose toward the slide, which means the hold holds against a turn
+  away from it.
+- The falls within 2 s per target, reported and not judged.
+- **The held balance slide:** where the held rides' mean side force reaches their mean pull, interpolated between
+  achieved-slip bins.
+
+**Bare:** not run. `BARE` is not supported with `VARIANTS`, and its riderless board (`spawnBare`) was removed in 3.8j.
+Restoring it is more than a probe-only addition.
+
+### U.3 The new row (every script): the board-only lateral closure
+
+- **The `lc` row:** the rider's mean contact force over the step, `rd.contact.force` (world N; the rider's
+  `stepImpulse` / dt). Probe-only, read only.
+- **The force on the board** is F_c = −`cf`.
+- **The closure:** (m_b·Δ`vb`/dt − m_b·g − ΣF_water − F_c)·h, with the same pass line as U.1, on `band` and on the
+  held rides.
+- **If F_c's sign is the other way,** the closure says so, and that is reported and not flipped.
+- **The feet's lever** = R_f,up / (F_c·left), as phase 12's, with F_c measured.
+
+### U.4 The runs and the control
+
+**The setup:**
+- **The bundle:** `slip-probe.mjs`, built from the probe at this amendment's commit.
+- **The sea:** Big seeds 1–8, A0, 8 s, his address, the Canyon with `vb`.
+- **The flags:** `PEEL=on`, `FINTAP=on`, `PITCH=on` and `KNOBS=fins=1`.
+- **The scripts:** `hisway`, `hisway:band` and the six held slides, in one process per seed.
+- **At most 4 processes.** The caps are read before each start, and `stop.sh` stays.
+
+**The control (gating, on seeds 1–4):**
+- Every row of `hisway` and `hisway:band`, of every kind `p12` wrote, must equal `p12`'s byte for byte. The fins' tap
+  must equal too.
+- If they differ, nothing after the gate runs and nothing is read.
+- Seeds 5–8 run after the gate, and are checked the same way.
+
+### U.5 Predictions [I]
+
+**The bins (unheld `band`):**
+1. The bins' closure passes (0.75).
+2. The water's mean side force rises with the slide through 2–8°. The bins of 2–4, 4–6 and 6–8 are within ±30 % of
+   phase 10's 42, 66 and 66 N (0.6).
+3. The unheld balance slide is 5–10° (0.65).
+4. The fins give 40 % or more of the side force in every bin from 2° (0.6).
+5. The fins' lever is −0.53 to −0.62 m in every bin from 2° (0.85).
+6. The water's whole lever is behind the feet's load centre (−0.23 m) in every bin from 2° (0.8). It is between −0.35
+   and −0.55 m (0.6).
+7. Suction is 0 in every bin (0.9).
+
+**The rig:**
+8. The achieved slip's p50 is within 1° of the target on every target from 2° (0.7).
+9. At the same achieved slip of 4–8°, the held fins give at least 2× the unheld fins' side force: no nose-down sweep
+   of the tail (0.65).
+10. The held balance slide is under the unheld one, at 2–6° (0.6).
+11. The hand's τ is toward the low side and grows with the target from 2° (0.7). The board, held, wants to turn into the
+    slide.
+12. The held water's lever is further aft than the unheld at the same slide (0.55).
+13. The board-only lateral closure passes on `band` and on the held rides (0.75).
+14. The control passes (0.95).
