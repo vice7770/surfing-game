@@ -54,7 +54,7 @@ def rng(xs, d=1):
     return f'{f(med(xs), d)} ({f(q(xs, 0.25), d)} to {f(q(xs, 0.75), d)})'
 
 
-dx, lips, done = [], {}, []
+dx, lips, done, offb = [], {}, [], []
 for path in args:
     for line in open(path):
         if not line.strip():
@@ -62,7 +62,12 @@ for path in args:
         r = json.loads(line)
         k = r['kind']
         if k == 'dx' and r.get('far') == 1 and 'setback' in r and way(r['v']):
-            dx.append(r)
+            # A paddler already off its board before the press (divers) or the arrival (on top) never dives: part 4's swim
+            # script holds the input once it has fallen. Counted apart (`offb`), never in the dive tables.
+            if r.get('swimSep') is not None and r['swimSep'] < 0:
+                offb.append(r)
+            else:
+                dx.append(r)
         elif k == 'lip' and r.get('tracked') == 0:
             lips.setdefault((r['seed'], r['w'], r['set'], r['v']), []).append(r['t'])
         elif k == 'done':
@@ -72,9 +77,9 @@ print('# Phase 1 tables (read.py)\n')
 print(f'Runs: {len(done)} done rows; sea {sum(d["sea"] for d in done) / 60:.1f} min; wall {sum(d["wall"] for d in done) / 3600:.2f} h.\n')
 
 # 1. The yield.
-print('## Yield: far-out meetings by way and water (seeds; distinct waves)\n')
-print('| way | T | K |')
-print('| --- | --- | --- |')
+print('## Yield: far-out meetings by way and water, lying on the board at the meeting (seeds); and those already off it\n')
+print('| way | T | K | T, off before | K, off before |')
+print('| --- | --- | --- | --- | --- |')
 waves = {}
 for w in ('T', 'K'):
     for s in sorted({r['seed'] for r in dx}):
@@ -91,7 +96,9 @@ for wy in WAY_ORDER:
         rs = [r for r in dx if r['w'] == w and way(r['v']) == wy]
         seeds = sorted({r['seed'] for r in rs})
         cells.append(f'{len(rs)} (seeds {",".join(map(str, seeds)) or "—"})')
-    print(f'| {wy} | {cells[0]} | {cells[1]} |')
+    for w in ('T', 'K'):
+        cells.append(str(sum(1 for r in offb if r['w'] == w and way(r['v']) == wy)))
+    print(f'| {wy} | ' + ' | '.join(cells) + ' |')
 print('\nDistinct waves (far-out hits more than 8 s apart), by water and seed: ' + ', '.join(f'{w} s{s}: {n}' for (w, s), n in sorted(waves.items())) + '\n')
 
 

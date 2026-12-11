@@ -260,3 +260,15 @@ Two readers are added with this amendment: `tools/trace.py` (one dive's rows) an
 Vicente). The T runs of seeds 1–3, the flat run and every line, control and prediction stand. The T runs keep the bundle built from
 52d1856f (kept as `<scratch>/39k6/bin/duck-far-52d1856f.mjs`); K and seeds 4–6 run from the amended commit's bundle, whose
 only change is `--pairWith`.
+
+## A2. Amendment 2 (2026-12-11, about 18:35 UTC, a reading rule; T's seeds 1–3 at about 130 s of sea, nothing else run)
+
+**What I saw:** on seed 1 the far-out paddlers that met the wave at 68 s had all lost their board earlier, before any broken
+water reached them (the cause `lost board (on top)`, with no hit yet), swum back and lain on again. Part 4's swim script
+then holds their input at "no paddle, no duck" for the rest of the run (`swimBack` returns that whenever the rider is on the
+board), so at the meeting the duck input never reached them: no dive, and a setback of 40–68 m.
+
+**The rule:** a far-out meeting enters the dive tables and M1's count only if the paddler had not separated from its board
+before the press (divers) or the broken water's arrival (on top), that is, its first separation is at or after that time
+(`swimSep ≥ 0`). The others are counted apart, per way and water, as "off the board before the meeting", with their cause.
+This changes no run; `tools/read.py` applies it.
