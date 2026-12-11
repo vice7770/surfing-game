@@ -159,3 +159,78 @@ I could not safely name left and right (the rider changes direction against the 
 - **Tall to low to tall inside a turn (Kirra):** agrees in kind: three deep dips of 0.4-0.8 s from mid, each undone within about 0.3 s.
 - **The movement map's recovery move (clips 14, 20, 21, 24):** 257.5-258.0 here is a recovery from a trunk fold past horizontal in about 0.33 s; it matches the map's "recovering from a wobble" in kind. I have not read the map's rows for numbers beyond the header and the first steps, so I make no further comparison.
 - **Hand in the water (259.5-259.83):** not named in the movement map's move list as read; I found no map row for it. I did not search the rest of the map.
+
+## The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 02:59 UTC)
+
+I checked the read on fresh frames in my own tab at hd1440. The player also offers hd2160, which the method avoids. Every frame was stamped, and each requested time equalled the time reached.
+- **The frame grid:** 13 seeks on a 1/120 s grid from 255.0, each differenced on a 256×144 copy.
+- **A whole-frame sheet:** 252.7–260.6, 16 tiles.
+- **255.417** at 1:1 on a 50 px grid (the read's own crop, origin (1200,393)), and at 2× on the head and hips.
+- **Sheets at 0.27–0.5×:**
+  - turn 1, 252.917–254.083;
+  - the recovery, 257.417–258.167, at 1/12 s;
+  - the low pivot turn, 259.333–260.0, at 1/12 s;
+  - the ending, 260.167–260.833, at 1/12 s.
+
+**A method note.** I took a first grid from 258.0 at 450 ms after each seek. It showed three changes in a row, which no fixed frame rate gives. A second grid from 255.0, at 900 ms after each seek, changed once every five steps. So on this clip at 1440p, 450 ms was not always enough. Wait about 900 ms and check that the grid is regular. The read's own grid at 258.008 was regular, and its frame at 255.417 matches mine.
+
+**Confirmed.**
+- **The stream:** a true 24 fps, a new picture every 41.7 ms. No slow-motion factor found.
+- **The camera:** one long-lens shot from the pool's side that pans and zooms. So the rider's size in the picture is no ruler from frame to frame.
+- **Turn 1 (253.333–254.083):**
+  - The board swings from pointing left to pointing right, through the lens's line, in about 0.75 s. The rider ends with the back to the lens.
+  - One arm (image-right) rises beside the head at 253.583–253.75, while the other reaches forward along the old heading.
+- **The held crouch at 255.417:** the trunk folds forward over the front foot, and both hands are held together in front of the chest with the fingers open. The front shin stands near vertical, and the rear leg trails with its knee behind the hips.
+- **The recovery (257.417–258.167):**
+  - The trunk is folded about 60° from vertical as the rider comes out of the spray (257.5–257.583).
+  - It rises to about 25° by 257.917–258.0, while the knees stay bent, in about 0.35–0.4 s.
+  - The rider rides on (258.5).
+- **The low pivot turn (259.333–260.0):**
+  - One arm is held up beside or above the head from 259.333 to 259.75.
+  - The other hand reaches down to the water's level beside the board from 259.417 to about 259.833. Whether it touches the water cannot be read at this scale; these are survey tiles, good for positions, not angles.
+  - Both arms then go wide as the rider rides out low (259.833–260.25).
+- **The ending (260.25–260.833):**
+  - From a crouch with the arms wide, the trunk folds forward to near horizontal by 260.5.
+  - The board shows apart from the rider, at the right, by 260.5–260.583.
+  - The rider goes face-down into the foam. It is a fall, as the read says.
+
+**Corrected.**
+1. **The depth figure at 255.417 names no rung.**
+   - **The read's measurements are off in opposite directions:**
+     - Its hip point (345,345) is where the front thigh leaves the shorts, which is below the hip joint.
+     - Its head length of 60–70 px is short. On a 2× crop of the same frame, the crown-to-chin length is 70–95 px; the chin is blurred.
+   - **My measurement:** with the hip joint anywhere from y = 290 to 320 in the read's crop, the hip is 175–205 px above the front foot's deck. That is 1.8–2.9 head-lengths, about 45–73 % of a straight-legged stance of about 4.0 head-lengths.
+   - **The central value agrees.** The two errors roughly cancel, so the middle (about 2.3 head-lengths, about 57 %) is the read's own.
+   - **The range does not settle a rung.** In the shared frame of `3.5/stance-frame.md` it spans the game's Crouch (66 %) and Compress (55 %), and the footage's brief-dip band (45–60 %). So no rung is named: "a deep crouch near Compress" is as far as this frame goes. This agrees with Codex's "qualitative reference only" for this shot.
+2. **"Front leg near-vertical" is the shin.**
+   - The front thigh runs forward and down from the hip to a knee hidden at the shorts' hem, so the front knee is bent too.
+   - What differs between the legs: the front shin stands upright under the knee, while the rear thigh trails back.
+   - The two legs are still bent differently, as the read says.
+3. **Turn 1's order is withdrawn.** The read says the upper body leads: "the chest has already turned by 253.708 while the board is still broadside".
+   - **Inside the swing, the board turns before the chest:**
+     - at 253.583–253.667 the board's nose is already swinging toward the lens, foreshortened, while the chest still faces the lens;
+     - the chest turns to a profile at 253.833–253.917 and to a back view by 254.083.
+   - **Before the swing, the trunk turned too:** from its back to the lens (252.917–253.083) to its chest to the lens (253.333). But the board's heading before 253.333 is hidden in the foam, so whether that belongs to this turn's entry is unknown.
+   - **So no order is named for turn 1.** (Clip 36's pivot also ran the board first.)
+4. **The arm overhead in the third turn lasts longer than the read gives:** from 259.333 to 259.75, about 0.4 s, not 259.5–259.67.
+5. **The mapping row "the chest facing across the board's heading while the board is on edge: not at all" is withdrawn.**
+   - A surfer's chest faces across the board's heading in the ordinary stance, and the game's rider stands that way.
+   - What the frames at 259.83–260.33 add is the lean back and inside, with the arms wide, on a board on edge. That is "partly": the game's carve, with the arms following.
+
+**Codex's notes, read after my frame check** (`codex/clip-candidates`, `codex-candidates.md`, candidate 2):
+- **The window:** "a wider side-on following view covers an approach, crouch as the lip closes, reappearance and another turn". The stance is clearest at 253.8–255.5 and 258.0–259.1. This agrees with the read's accepted windows, which are wider.
+- **The spray:** it hides the rider about 255.8–257.5. This agrees with the read's refusals (255.8–257.4, and the legs to 257.7).
+- **The stream:** 23.98 encoded fps. This agrees with the grid.
+- **"Qualitative reference only":** camera height unverified, no sea horizon, the rider about 350 px at 1080p. This agrees with naming no rung and with refusing the roll.
+
+**What clip 40 adds to the movement map** (to be merged with the other clips):
+1. **A recovery from a deep fold with the knees still bent.**
+   - The trunk rises from about 60° to about 25° in about 0.35–0.4 s, while the legs stay low.
+   - The trunk leads the recovery; the legs do not straighten first.
+   - Clips 37 and 38 recovered with a hand down. Here the arms are low and forward.
+2. **One arm up and the other hand down to the water, in a low pivot turn,** held about 0.4 s. Clip 38 showed the same carriage in a recovery from very low; here it is a chosen turn.
+3. **Both hands together in front of the chest, fingers open,** through a held deep crouch of about 0.4 s. Both arms do the same thing, unlike the arm carriage's two arms moving apart.
+4. **Asymmetric legs in a held crouch:** the front shin upright under the knee, the rear thigh trailing back, and the hips over the front foot.
+5. **An arm goes up beside the head as the board swings** (turn 1). On these frames the board turns before the chest inside the swing.
+6. **A forward pitch-in from a crouch.** The trunk goes to near horizontal in about 0.25 s and the board comes apart. In clip 37, by contrast, the trunk went past horizontal and the feet stayed on.
+7. **Counts:** three deep crouches in about 7 s, each 0.4–0.8 s and none held longer. No step and no pump.
