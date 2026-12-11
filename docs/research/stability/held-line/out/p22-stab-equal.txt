@@ -1,0 +1,2 @@
+<scratch>/39q/rep22/quick-off against docs/research/stability/baseline-quick.json (quick, `&cueLater=on&plantFloor=6&legTwist=braced`): 26 rides now, 26 in the baseline; equal in every field 26; different 0; only now 0; only in the baseline 0
+the balance built on (the `weights` rows' picture): {None: 26}

@@ -1,0 +1,4 @@
+<scratch>/39q/runs/p22/P2/big_s1.jsonl: weights rows 1, picture not 'face': 0; built facePicture {'asked': 'on', 'built': 'on'}: ok
+<scratch>/39q/runs/p22/P2/big_s2.jsonl: weights rows 1, picture not 'face': 0; built facePicture {'asked': 'on', 'built': 'on'}: ok
+<scratch>/39q/runs/p22/P2/big_s3.jsonl: weights rows 1, picture not 'face': 0; built facePicture {'asked': 'on', 'built': 'on'}: ok
+<scratch>/39q/runs/p22/P2/big_s4.jsonl: weights rows 1, picture not 'face': 0; built facePicture {'asked': 'on', 'built': 'on'}: ok
