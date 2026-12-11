@@ -434,3 +434,76 @@ address.
 
 The frame-rate run, in the quiet window on the coordinator's word, now covers `seeThrough=smooth` and `waterLight=half`
 together at his full address, as well as the presets.
+
+## The frame rate with `smooth` and `half` (rule 16) (G10 builder, Claude Opus 5.5, Friday 11 December 2026, 16:43 UTC)
+
+**The one result short of the line:** at the screen's cap, run 2 settled the sea at **0.988**, under the 0.99 line.
+
+- A third run settled it at 0.990, and run 1 at 0.991.
+- The 12-10 record on AC read 0.99–0.992.
+- [I] So the screen's cap sits right at the line, within about 0.002. Every other row passes.
+
+**The window and the machine:**
+
+- **The window:** his "Yes, run it now" (about 16:04 UTC) and the coordinator's "go", with the surfer track quiet since
+  16:16 UTC. The runs took 16:17–16:41 UTC.
+- **The machine:**
+  - [M] It was on battery, power mode Automatic, from 60 % down to 35 %. Every sample records its own charge.
+  - [M] Load at the start was 6.2 / 4.5 / 4.3. His own apps were open.
+- **The build:** a production build of `claude/look-g10` 05974c9a, the same tree as his ride build (c3409c54). It was
+  served by `vite preview` on port 4181.
+- **The method:** ripple-keep 3fd6fda7's (`fps/run.sh`; the raw runs are in `fps/runs/`):
+  - `npm run survey:fps`, Canyon, Big, 1512 × 982, a 60 s ride sample, the display at 120 Hz;
+  - his full address, which carries `seeThrough=smooth`, `foamAlbedo=on` and `waterLight=half`;
+  - row set A: the four presets at the 60 cap, two runs;
+  - row set B: "Display cap: screen" (High's values), three runs; the third was added to read run 2's 0.988.
+
+| Row | Run | Rendered fps | GPU ms p50 / p95 | Sea speed (sample) | Guard down / up | Settled | Battery | Pass |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| Low, 60 cap | r1 / r2 | 60.0 / 60.0 | 4.64 / 5.72, 4.52 / 5.32 | 1.000 / 1.000 | 0 / 0 | — | 59 / 47 % | yes |
+| Medium, 60 cap | r1 / r2 | 60.0 / 60.0 | 6.22 / 9.69, 5.92 / 6.65 | 1.000 / 1.000 | 0 / 0 (r1: up 1) | — | 57 / 45 % | yes |
+| High, 60 cap | r1 / r2 | 60.0 / 60.0 | 8.65 / 9.58, 8.77 / 10.28 | 1.001 / 1.000 | 0 / 0 | — | 55 / 42 % | yes |
+| Ultra, 60 cap | r1 / r2 | 60.0 / 60.0 | 11.76 / 13.62, 11.71 / 13.64 | 1.000 / 0.999 | 0 / 0 | — | 51 / 39 % | yes |
+| Screen cap (120 Hz) | r1 | 61.3 | 8.70 / 10.11 | 0.985 | 2 / 1 | 0.991 at 60.8 fps, scale 1.00 | 49 % | yes |
+| | r2 | 61.2 | 8.67 / 10.25 | 0.981 | 2 / 1 | **0.988** at 60.8 fps, scale 1.00 | 37 % | **no (0.002 short)** |
+| | r3 | 61.3 | 8.72 / 10.22 | 0.984 | 2 / 1 | 0.990 at 60.8 fps, scale 1.00 | 35 % | yes |
+
+**Against the 12-10 record** (a8cabeee: `seeThrough=on`, no foam or water-light switches, on AC):
+
+- [M] **High:** p95 9.58–10.28 against 9.04–9.73 ms, so about +0.5 ms. The median is +0.2–0.8 ms.
+- [M] **Ultra:** p95 13.62–13.64 against 11.67–11.84 ms, so **about +1.9 ms**. The median is 11.7 against 10.5 ms,
+  +1.2 ms. Still 3 ms under a 60 fps frame.
+- [M] **The screen's cap:** p95 10.1–10.25 against 9.97–10.17 ms, about +0.1 ms. The sea settled at 0.988–0.991
+  against 0.99–0.992.
+- [I] **Where the cost comes from:** `waterLight=half` changes a uniform and the exposure, so it should cost nothing.
+  The added cost is `smooth`'s multisampled layer.
+  - It grows with the canvas: Ultra draws 3263 × 1785 pixels, so the layer is about 1630 × 890 texels at 4 samples,
+    in two targets, plus a resolve.
+  - That is why Ultra pays most and the screen's cap (High's 2611 × 1428) little.
+  - The switches were not isolated one at a time, so this split is inferred.
+- [I] **The battery:** these runs were on battery and the 12-10 runs on AC. Whether that moves the GPU times was not
+  measured.
+
+## Smooth's outline in motion [M]
+
+- **The setup:** his address with `waterLight=half`, the dev page, Canyon B Big, midday, 1512 × 982.
+- **The frames:** 60 frames of paddling at 1/30 s (sea 600.18–602.15 s), on G6's behind and side cameras.
+- **The measure:** per frame, the outline's offset from the full-size, 4-sample reference (as in Part 2). The summary
+  is in `fps/smooth-motion.json`.
+
+| Camera | Mode | Mean offset over frames (sd) | Frame-to-frame change: mean / max | p95: mean / max |
+| --- | --- | --- | --- | --- |
+| behind | `on` | 0.418 (0.087) px | 0.041 / 0.181 px | 1.46 / 2.17 px |
+| behind | `smooth` | 0.289 (0.052) px | 0.034 / 0.085 px | 1.12 / 1.82 px |
+| side | `on` | 0.615 (0.096) px | 0.033 / 0.116 px | 2.11 / 3.17 px |
+| side | `smooth` | 0.417 (0.127) px | 0.036 / 0.108 px | 2.03 / 3.60 px |
+
+- [M] `smooth`'s outline stays about a third closer to the reference than `on`'s in every frame. From frame to frame
+  it moves no more than `on`'s: at most 0.11 px, against `on`'s jumps of up to 0.18 px behind.
+- [I] So nothing in the measure shows it crawling or flickering as the body moves.
+- [M] On the side camera the tail (p95) is no better than `on`'s. That is the waterline along the board at a grazing
+  angle, as in the stills.
+- No film was made; the check is the measure.
+
+**Housekeeping:** the preview on 4181, the dev server on 5198 and the one Chrome are all closed. Port 5193 was not
+touched.
