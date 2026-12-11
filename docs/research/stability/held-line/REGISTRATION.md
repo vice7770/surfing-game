@@ -2611,3 +2611,31 @@ low rail's and the high rail's. Each part is read over three windows:
 7. On flat water during the ramp, the entry rolls the board back off its low rail (the mean is negative) at 20° and
    30° (0.6).
 8. The responsible part does not appear on flat water by X.7's rule (0.6).
+
+### X.4b (05:49 UTC, after X.4's smoke test failed on the captive board, before the main runs)
+**The wave's smoke passed.** On 59 rows the parts equal the total within 0.002 N·m, the total equals `w`'s `qAm`
+within 0.000, and there are no unmatched writes. Its rows were read for nothing else.
+
+**The captive smoke failed** the ledger line by a factor of 60, from two causes.
+1. **The script divided the ledger by the step a second time.** `BoardBody.step` already scales the ledgers to mean
+   moments (by 1/dt) at the step's end. The tap's own parts equal their total within 0.002 N·m and have no unmatched
+   writes. Fixed: the captive script reads the ledger as it is.
+2. **The lab's board carries its 73 kg point rider as a payload.** Its body's centre of mass is about 0.9 m above the
+   bottom, so its roll ledger books every moment about that point. A vertical force on a railed board's low patches
+   then has a lever of about 0.9 m × sin(rail) across. The game's board books about its own centre, a few cm from the
+   bottom. I found this while looking at the failing rows' time series, beyond X.4's pass lines.
+
+**Added to the tap, for every run:**
+- each part's force along its normal, per side, in N (+ out of the water): A along ν, C's implicit added mass and its
+  entry along ν, D along the board's normal;
+- each part's roll moment about the board's long axis through the board's own centre of mass (`position`), per side;
+- the largest distance between that centre and the body's centre of mass.
+
+**How the comparison changes:**
+- On the wave (no payload) the distance is about 0 and the two moments agree.
+- X.6's flat-water reads and X.7's "appears on flat water" use the forces per side, and the moments about the board's
+  own centre, not the booked moments.
+- The booked moments are still reported.
+
+**Both smoke processes are run again** (the first ones kept apart as `p16smoke-v1`). The pass lines are X.4's, plus,
+on the wave, the own-centre moments equal the booked ones within 0.01 N·m.

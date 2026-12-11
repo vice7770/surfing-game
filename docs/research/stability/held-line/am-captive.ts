@@ -67,8 +67,9 @@ for (const v of SPEEDS) {
       emit({
         kind: 'cap', v, rail, t: r(t, 5), roll: r(read.roll, 3), rollRate: r(read.rollRate * DEG, 2), pitch: r(read.pitch, 3),
         draft: r(read.draft, 4), speed: r(read.speed, 3), leftY: r(R[3], 5), heading: r(euler(b.orientation).heading * DEG, 3),
-        qAm: r(q.addedMass / STEP), qP: r(q.pressure / STEP), qRad: r(q.radiation / STEP), qB: r(q.buoyancy / STEP),
-        qFin: r(q.fins / STEP), qRail: r(q.rails / STEP), qTot: r(q.total / STEP), ...am,
+        // X.4b: the ledger is a mean moment already at the step's end (\`BoardBody.step\` scales it by 1/dt).
+        qAm: r(q.addedMass), qP: r(q.pressure), qRad: r(q.radiation), qB: r(q.buoyancy),
+        qFin: r(q.fins), qRail: r(q.rails), qTot: r(q.total), ...am,
       });
     }
     setPreHook(b, null);
