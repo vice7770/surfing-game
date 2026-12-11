@@ -142,3 +142,25 @@ His yes covers exactly these four. Ask the coordinator before anything else.
 - What you could not check.
 
 Then stop: merging and the default are his decision.
+
+## Addendum: the board's hold (coordinator, 2026-12-11, about 19:24 UTC)
+
+His question was "Add the board's hold to the walk round?" His answer was "Yes, add it."
+
+Under `?beachWalk=full`, match the board's hold to the videos:
+
+- **Measure:**
+  - the board's height against the shoulder and the hip;
+  - where the hand grips along the board;
+  - its angles: nose up or down, roll onto the rail, and toe in or out;
+  - how it moves with the step.
+- **Limits:** give each view's limits and the tolerance.
+- **Don't change:** the board's model or its size.
+- **With the switch off:** Codex's hold in `BeachWalker.pose()` stays exactly as it is. That is position (carrySide, carryHeight, −0.20) and rotation (−0.28, 0, −π/2 − 0.16).
+- **Evidence:**
+  - the board's angles and grip against the video at the four moments;
+  - the hand-to-rail distance;
+  - no board through the torso, arm or legs, checked as numbers;
+  - the board shown in the side-by-side picture.
+
+The coordinator added later that the game's board is a shortboard. So it matches Ross's hold: roughly level at the hip, with the hand on the lower rail. Odintsov's steep nose-up hold is reported as a contrast only.
