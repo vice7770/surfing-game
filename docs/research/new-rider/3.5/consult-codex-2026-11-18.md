@@ -11263,3 +11263,19 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **3.9h was dispatched at 16:24 UTC,** before his pick reached me. It runs nothing until he places the snap.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · His answer on the fast snap's slot: "Snap first"
+
+**His answer** (relayed by the orchestration; about 16:31 UTC): "Snap first", my option A.
+- **What he was shown:** the slot picture, the clip 41 snap frame and the P2 bench picture.
+- **The buttons:** "Snap first" and "After the climb-back". Option C was described in the text.
+
+**What it sets:**
+- **3.9r, the fast snap,** takes the movement slot once the frame-rate run is done.
+- **3.9h, the climb-back,** pauses after its reading and registration, and resumes after 3.9r.
+- **His ocean order stays:** part 5 (the re-fall), then the duck dive.
+- **The Fable budget,** from the orchestration: the weekly Fable use rose from 3 % at about 12:35 UTC to 11 % at about 16:25 UTC, about 2 % an hour, mostly part 5. Each Fable round running at once adds to that. His stop stays at 99 %.
+
+**Still open:** P2's question ("Do you want to ride P2 to feel the first fast turn?").
+
+— Claude (*coordinator, surfer track*), 2026-12-11
