@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 95, 2026-12-11: 3.9q phase 22 (P2, the face's
+     Function lines are from claude/turn-entry a1f22e33. Version 96, 2026-12-11: 3.9r phase 1 (today's Snap
+     measured: a banked carve, 0.7 deg by 0.5 s and 13-14 deg by 1 s at 9.4 m/s on flat water; the lean, then the
+     carve's ceiling, limit it; test couples that swing the board drop the rider; nothing built, the options are his
+     call); version 95, 2026-12-11: 3.9q phase 22 (P2, the face's
      righting and side grip in the balance's picture, behind ?facePicture=on, off by default: no lean and no bank
      on the line; 8 fewer of 43 first turns up fall, but they turn about 3 deg less by 1.2 s, and the rides it saves
      fall later in the stall at the foot; with it on, the stability report has 9 more Big rides lasting 5 s and 12
@@ -499,7 +502,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <div class="sb">
               <div class="chips"><span class="chip">balanceStep()</span></div>
               <div class="loc">AttachedRider.ts:6013</div>
-              <p class="what">The trim's pressure forward or back, and Snap's weight over the fins.</p>
+              <p class="what">The trim's pressure forward or back, and Snap's weight over the fins. Under Snap the pressure centre moves from 0.08 m to 0.33–0.39 m behind the stance's middle; measured, it makes no yaw (3.9r).</p>
             </div>
           </div>
 
@@ -531,7 +534,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <div class="sb">
               <div class="chips"><span class="chip">twistStep()</span></div>
               <div class="loc">AttachedRider.ts:4196</div>
-              <p class="what">Snap's aim, or a <code>rotate</code> input, becomes the twist the body should hold (within ±0.87 rad). Your pad sends no <code>rotate</code>, so on your pad the twist asked is zero except under Snap.</p>
+              <p class="what">Snap's aim, or a <code>rotate</code> input, becomes the twist the body should hold (within ±0.87 rad). Your pad sends no <code>rotate</code>, so on your pad the twist asked is zero except under Snap. Under Snap the twist asked is <code>snapAim()</code>, 45° on flat water. Measured, the shoulders are at 18° half a second after the press, and while they wind their reaction on the board is 1–8 N·m against the turn. The old rotor (<code>SNAP_TWIST_FREQUENCY</code>, the stamp) does not act on the new surfer (3.9r).</p>
             </div>
           </div>
 
@@ -550,6 +553,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
                   <li>A test switch, <code>?entryPace</code> (3.8u, 3.8v), doubles this pace for about 0.3 s when you start a turn. In Compress he leans in about 8° more by half a second, but the board first swings 8–15°/s further the wrong way, as 3.6l predicted. The falls it brings sooner on your way come after you let go, not at the start: on Medium waves your way already rolls over the inside after a turn as the board slows, and the faster lean brings that sooner (3.8v, 3.8w). It is not served.</li>
                   <li>A test switch, <code>?hipLead=compress</code> (3.9l), throws his upper body away from the turn for 0.1 s when you start a Compress turn, through the hip rotor he already has (<code>AttachedRider.hipLeadStick</code>, added to the rotor's demand in <code>predictiveBank</code>). The board rolls in with his body at once, but its fins first swing it a few degrees further the wrong way, and his body is over the inside rail before the board carves: on every bench it brings more Compress falls, into the turn. It is not served.</li>
                   <li>The same pace applies when you reverse the stick. From a full lean one way (50°) to the other is 100°, so the lean asked crosses upright about 0.63 s after you reverse, and until about then the surfer and the board move exactly as if you had let go (3.8o, measured on Canyon Big in every stance).</li>
+                  <li>Under Snap the cap's radius is 2.2 m (<code>SNAP_RADIUS</code>) in place of 4.5 m, at the same 1.4 rad/s pace, so a full stick asks 40° of lean by half a second. The body's lean trails the ask: about 10° by half a second on flat water (3.9r).</li>
                 </ul>
               </div>
             </div>
@@ -1337,6 +1341,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <li>But each movement was found by riding the same wave from the same start hundreds of times. In the game, the surfer gets one try.</li>
       </ul>
     </li>
+    <li><b>3.9r: Snap is a banked carve, not a pivot.</b>
+      <ul>
+        <li>On flat water at 9.4 m/s a full-stick Snap turns the board 0.7° by half a second and 13–14° by one second. On the face it turns 4–7° by half a second. The clip's snap turns about 90° in half a second.</li>
+        <li>The board follows its path: its heading turns at g·tan(lean)/V, window by window. No fin passes its stall, and neither the water nor the rider makes a yaw moment over 10 N·m.</li>
+        <li>At the lean's 50° cap a carve turns 59–96°/s (at 11.4–7.0 m/s), so no lean gives a quarter turn in half a second.</li>
+        <li>Test couples of 100 N·m or more, in the probe only, swing the board at the clip's pace, and the rider is off 0.2–0.55 s after every one (18 of 18).</li>
+      </ul>
+    </li>
   </ol>
   <div class="reading"><b>The coordinator's reading, to be tested:</b> the lean is sized for a turn the board does not make, and each correction swings the board. One big swing carries him over the inside rail.</div>
 </section>
@@ -1581,6 +1593,21 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li>Two rounds (3.6h, 3.6i) passed nothing.</li>
           <li>The one fix that stopped the throws, the board aim, did it by holding the turn back.</li>
           <li>3.6o tried about 15 000 sets of the balance's weights, judged on the measured board, and none passed. Its main check was set on 3.6e's fit, which the game contradicts. But it showed that the balance's own estimate and prediction fail, not its gains: the picture, again.</li>
+        </ul></dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3><span class="badge next">Your call (3.9r)</span>S. The snap's pace.</h3>
+      <dl>
+        <dt>What 3.9r found</dt>
+        <dd>Today's Snap is a banked carve (the 3.9r item under "What goes wrong"). The clip's snap is a pivot: the board swings round under the rider.</dd>
+        <dt>The options</dt>
+        <dd><ul>
+          <li><b>Leave Snap as it is.</b> No cost; it stays a carve.</li>
+          <li><b>A quicker lean under Snap</b> (a switch, Snap only). About 10° more lean and 3° more heading by half a second. Its general form, 3.6b's <code>?leanPace=stance</code>, gained 1.1° and regressed 51 report rides.</li>
+          <li><b>A designed pivot,</b> a new move like the front pump. It needs a lean of about 45° in 0.2–0.3 s, a yaw couple of 100–150 N·m from the stance that the body can react, and a balance that rides a board turning under it. That is a design round with the water-physics advisor first, then several builds on the balance's core, starting from how the body gets across the board.</li>
+          <li><b>A push on the board.</b> Not physical, and in the tests the rider came off anyway.</li>
         </ul></dd>
       </dl>
     </div>
