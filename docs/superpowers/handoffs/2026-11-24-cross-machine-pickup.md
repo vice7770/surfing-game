@@ -31,7 +31,7 @@
     change it, so only his eye on the switch can settle it.
   - **GPU time** (his "Yes, time it now", 22:57:51 UTC; loads interleaved off, natural, off, natural, 22:59–23:05;
     timer queries, 1280×720, his address):
-    - With the withdrawn 10 m mesh, natural added 1.0–2.9 ms a frame per view.
+    - With the withdrawn 10 m mesh, natural added 1.0–3.0 ms a frame per view (medians within each off/natural pair).
     - The shipped switch is NOT timed. Its estimate is 0.3–1.4 ms a frame. One more interleaved pair is needed before it
       could be a default.
   - **Checks:**
