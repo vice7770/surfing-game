@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 13:04 UTC (coordinator): `?waterLight=half` built, checked and merged into his ride build.**
+  - **G10's build:** `claude/look-g10` 05974c9a.
+    - `WATER_LIGHT_HALF` sets gain 2 and exposure 1.3, and the glow's exposure is scaled by 1.3/1.05. It follows `on`'s
+      path, Rich only.
+    - Classic is unchanged, like `on`. My brief had asked for Classic to be scaled; that was wrong, and the builder
+      followed `on`.
+    - `on`, `off` and the absent switch are unchanged.
+    - tsc is clean on both configs, and `src/scene/water` passes 255 tests.
+    - **The still at his address with the real switch** reads 1.6330, 1.5668 and 1.9065, exactly sheet 8's half-way
+      column.
+  - **His ride build:** `claude/ride-look-legs` c3409c54, a merge whose tree equals 05974c9a. This is under his
+    "merge the fixes for the foam, i dont need to try it" and his pick.
+    - Port 5193 serves it, from `wt/look-g10` at 05974c9a.
+  - **His address now:**
+    `?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half`
+  - **Still owed:** rule 16's frame rates for `smooth` and `half` together, in the quiet window (G10, on my word). If
+    they fail, he hears first.
+  - **Next:** G11 (`?foamBody=`) is dispatched after that run.
 - **Status, 2026-12-11, about 13:03 UTC (coordinator): his go-ahead for foam that matches realism; G11 is queued.**
   - **His words, about 13:01 UTC:** "I also want a engine that calculates the wave force and maps realistic amount of
     foam into it? How is it working now, also I want you to work on a foam that matches realism. Is this decided
