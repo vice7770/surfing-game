@@ -43,6 +43,18 @@ interface Limb {
   hipOffset: Vector3;
 }
 
+export interface BeachCarryPose {
+  gripDirection: Vector3;
+  headYaw: number;
+  hipSide: number;
+  hipHeight: number;
+  chestLean: number;
+  chestSide: number;
+  chestTwist: number;
+  freeHandFore: number;
+  freeHandLift: number;
+}
+
 /** Retarget the land gait and carry to each avatar's limb lengths. */
 export class BeachWalkRig {
   private readonly hips: Bone;
@@ -50,6 +62,13 @@ export class BeachWalkRig {
   private readonly legs: Record<Side, Limb>;
   private readonly arms: Record<Side, Limb>;
   private readonly gripHand: Joint;
+  private readonly chest: Bone;
+  private readonly restChest: Quaternion;
+  private readonly chestPitchAxis: Vector3;
+  private readonly chestYawAxis: Vector3;
+  private readonly chestRollAxis: Vector3;
+  private readonly chestTurn = new Quaternion();
+  private readonly restFreeHand: Vector3;
   private readonly head: Bone;
   private readonly restHead: Quaternion;
   private readonly headUp: Vector3;
@@ -112,6 +131,17 @@ export class BeachWalkRig {
     this.legs = { left: leg('left'), right: leg('right') };
     this.arms = { left: arm('left'), right: arm('right') };
     this.gripHand = joint(BONES.hand.right, BONES.fingers.right[MIDDLE_FINGER][0], UP);
+    this.chest = bone(BONES.spine[1]);
+    this.restChest = this.chest.quaternion.clone();
+    const chestToLocal = this.chest.getWorldQuaternion(new Quaternion()).invert();
+    this.chestPitchAxis = ACROSS.clone().applyQuaternion(chestToLocal);
+    this.chestYawAxis = UP.clone().applyQuaternion(chestToLocal);
+    this.chestRollAxis = FORWARD.clone().applyQuaternion(chestToLocal);
+    const freeArm = this.arms.left;
+    this.restFreeHand = avatar.worldToLocal(freeArm.upper.bone.getWorldPosition(new Vector3()));
+    this.restFreeHand.x += 0.045;
+    this.restFreeHand.y -= (freeArm.upperLength + freeArm.lowerLength) * 0.96;
+    this.restFreeHand.z += 0.015;
     this.head = bone(BONES.head);
     this.restHead = this.head.quaternion.clone();
     this.headUp = UP.clone().applyQuaternion(this.head.getWorldQuaternion(new Quaternion()).invert());
@@ -130,19 +160,16 @@ export class BeachWalkRig {
   }
 
   update(cycle: number, strideBlend: number, grip: Vector3 | ((hipShift: number, sideShift: number) => Vector3), heightAt?: (x: number, z: number) => number,
-    carry?: { gripDirection: Vector3; headYaw: number; freeArmSwing: number },
+    carry?: BeachCarryPose,
     feet?: Readonly<Record<Side, BeachFootPlacement>>): void {
     this.avatar.getWorldQuaternion(this.rotation);
     this.avatar.getWorldPosition(this.origin);
     this.forward.copy(FORWARD).applyQuaternion(this.rotation);
     this.target.copy(this.restHips);
-    const walkingDrop = 0.035 * strideBlend;
-    const walkingBob = 0.018 * strideBlend * (0.5 - 0.5 * Math.cos(cycle * Math.PI * 4));
     // Load the supporting leg during swing. Foot targets stay fixed in world space.
-    const sideShift = feet ? (feet.right.lift - feet.left.lift) * 0.18 : 0;
+    const sideShift = carry?.hipSide ?? (feet ? (feet.right.lift - feet.left.lift) * 0.18 : 0);
     this.target.x += sideShift;
-    // Keep knee flex through the step, then stand tall as the feet come to rest.
-    this.target.y += -0.010 - walkingDrop + walkingBob;
+    this.target.y += -0.010 + (carry?.hipHeight ?? -0.026 * strideBlend);
     this.avatar.localToWorld(this.target);
     if (feet) {
       for (const side of SIDES) {
@@ -158,6 +185,10 @@ export class BeachWalkRig {
     }
     const hipShift = this.target.y - this.origin.y - this.restHips.y;
     this.hips.position.copy(this.hips.parent!.worldToLocal(this.target));
+    this.chest.quaternion.copy(this.restChest)
+      .multiply(this.chestTurn.setFromAxisAngle(this.chestYawAxis, carry?.chestTwist ?? 0))
+      .multiply(this.chestTurn.setFromAxisAngle(this.chestRollAxis, carry?.chestSide ?? 0))
+      .multiply(this.chestTurn.setFromAxisAngle(this.chestPitchAxis, carry?.chestLean ?? 0));
     this.hips.updateMatrixWorld(true);
     this.head.quaternion.copy(this.restHead).multiply(this.headTurn.setFromAxisAngle(this.headUp, carry?.headYaw ?? 0));
     this.head.updateMatrixWorld(true);
@@ -190,8 +221,10 @@ export class BeachWalkRig {
     }
 
     const free = this.arms.left;
-    const armSwing = (carry?.freeArmSwing ?? Math.cos(cycle * Math.PI * 2)) * 0.105 * strideBlend;
-    this.target.set(free.restEnd.x * 0.47 + sideShift, free.restEnd.y - 0.14, 0.04 + armSwing);
+    this.target.copy(this.restFreeHand);
+    this.target.x += sideShift;
+    this.target.y += hipShift + (carry?.freeHandLift ?? 0);
+    this.target.z += carry?.freeHandFore ?? Math.cos(cycle * Math.PI * 2) * 0.08 * strideBlend;
     this.avatar.localToWorld(this.target);
     this.pole.copy(this.forward).negate();
     this.solve(free, this.target, this.pole);

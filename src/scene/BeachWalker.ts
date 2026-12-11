@@ -4,7 +4,8 @@ import { buildBoardShape } from '../physics/boardShape';
 import { createBoardMesh } from './BoardMesh';
 import { BOARD_DESIGNS } from './board/boardDesigns';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
-import { BeachWalkRig, type BeachFootContact, type BeachFootPlacement } from './BeachWalkRig';
+import { BeachWalkRig, type BeachCarryPose, type BeachFootContact, type BeachFootPlacement } from './BeachWalkRig';
+import { sampleCarryStride, type CarryStrideFrame } from './beachCarryStride';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -13,7 +14,7 @@ export interface BeachWalkerTerrain {
 }
 
 const BOARD_SHAPE = buildBoardShape();
-const WALK_SPEED = 1.65;
+const WALK_SPEED = 1.24;
 const MAX_TURN_RATE = 9;
 const GRIP_STATION = 0.64;
 const FOOT_LATERAL = 0.115;
@@ -29,6 +30,7 @@ interface FootSwing {
   to: BeachFootPlacement;
   elapsed: number;
   duration: number;
+  turning: boolean;
   stopping: boolean;
 }
 
@@ -52,7 +54,14 @@ export class BeachWalker {
   private readonly landed: BeachFootContact[] = [];
   private readonly grip = new Vector3();
   private readonly boardOrientation = new Quaternion();
-  private readonly carryPose = { gripDirection: new Vector3(), headYaw: 0, freeArmSwing: 0 };
+  private readonly carryPose: BeachCarryPose = {
+    gripDirection: new Vector3(), headYaw: 0, hipSide: 0, hipHeight: 0,
+    chestLean: 0, chestSide: 0, chestTwist: 0, freeHandFore: 0, freeHandLift: 0,
+  };
+  private readonly strideFrame: CarryStrideFrame = {
+    advance: 0, lift: 0, pitch: 0, hipSide: 0, hipHeight: 0,
+    chestLean: 0, chestSide: 0, chestTwist: 0, freeHandFore: 0, freeHandLift: 0,
+  };
   private readonly carryGrip = (hipShift: number, sideShift: number): Vector3 => {
     // Keep the board against the ribs through the weight transfer.
     this.board.position.x = this.walkRig!.carrySide + sideShift;
@@ -100,7 +109,7 @@ export class BeachWalker {
     this.swing = undefined;
     this.landed.length = 0;
     this.carryPose.headYaw = 0;
-    this.carryPose.freeArmSwing = 0;
+    this.blendCarryPose(0, 1);
     this.pose();
   }
 
@@ -135,19 +144,27 @@ export class BeachWalker {
     }
 
     this.stepFeet(dt, travel, magnitude, turn - step, terrain);
-    const swing = this.swing;
-    // The free left arm follows the right leg, including when a turn repeats a step.
-    const armTarget = swing && !swing.stopping
-      ? (swing.side === 'right' ? 1 : -1) * -Math.cos(Math.PI * swing.elapsed / swing.duration)
-      : 0;
-    this.carryPose.freeArmSwing += (armTarget - this.carryPose.freeArmSwing) * (1 - Math.exp(-19 * dt));
     this.cycle = (this.cycle + (distance + (travel ? Math.abs(step) * 0.11 : 0)) / BEACH_STRIDE) % 1;
     const walking = travel ? 1 : this.swing ? 0.4 : 0;
     this.strideBlend += (walking - this.strideBlend) * (1 - Math.exp(-14 * dt));
+    const capturedStride = this.swing && !this.swing.turning && !this.swing.stopping;
+    this.blendCarryPose(capturedStride ? this.strideBlend : 0, 1 - Math.exp(-20 * dt));
     const lookAhead = Math.max(-0.26, Math.min(0.26, (turn - step) * 0.65));
     this.carryPose.headYaw += (lookAhead - this.carryPose.headYaw) * (1 - Math.exp(-18 * dt));
     this.pose(terrain.heightAt);
     return this.landed;
+  }
+
+  private blendCarryPose(weight: number, blend: number): void {
+    const pose = this.carryPose;
+    const frame = this.strideFrame;
+    pose.hipSide += (frame.hipSide * weight - pose.hipSide) * blend;
+    pose.hipHeight += (frame.hipHeight * weight - pose.hipHeight) * blend;
+    pose.chestLean += (frame.chestLean * weight - pose.chestLean) * blend;
+    pose.chestSide += (frame.chestSide * weight - pose.chestSide) * blend;
+    pose.chestTwist += (frame.chestTwist * weight - pose.chestTwist) * blend;
+    pose.freeHandFore += (frame.freeHandFore * weight - pose.freeHandFore) * blend;
+    pose.freeHandLift += (frame.freeHandLift * weight - pose.freeHandLift) * blend;
   }
 
   private moveRoot(x: number, z: number, terrain: BeachWalkerTerrain,
@@ -179,15 +196,15 @@ export class BeachWalker {
       const turning = Math.abs(turn) > TURN_STEP;
       const side = this.liftNext(turning ? (turn > 0 ? 'right' : 'left') : this.nextFoot);
       const heading = this.heading + turn;
-      const duration = turning ? 0.25 : 0.29 + 0.08 * (1 - speed);
+      const duration = turning ? 0.25 : 0.49 + 0.13 * (1 - speed);
       const ahead = turning ? 0.04 : speed * (WALK_SPEED * duration * (0.85 + 0.15 * this.strideBlend) + 0.19);
       const target = this.footAt(side, heading, ahead);
       if (terrain.canWalk(target.x, target.z, this.feet[side])) {
-        this.swing = { side, from: { ...this.feet[side] }, to: target, duration, elapsed: 0, stopping: false };
+        this.swing = { side, from: { ...this.feet[side] }, to: target, duration, elapsed: 0, turning, stopping: false };
       } else {
         const near = this.footAt(side, heading, 0.035);
         if (terrain.canWalk(near.x, near.z, this.feet[side])) {
-          this.swing = { side, from: { ...this.feet[side] }, to: near, duration, elapsed: 0, stopping: false };
+          this.swing = { side, from: { ...this.feet[side] }, to: near, duration, elapsed: 0, turning, stopping: false };
         }
       }
     }
@@ -199,12 +216,14 @@ export class BeachWalker {
       swing.from = { ...foot };
       if (terrain.canWalk(rest.x, rest.z, foot)) swing.to = rest;
       swing.elapsed = 0;
-      swing.duration = 0.18;
+      swing.duration = 0.22;
       swing.stopping = true;
     }
     swing.elapsed += dt;
     const t = Math.min(1, swing.elapsed / swing.duration);
-    const ease = t * t * (3 - 2 * t);
+    const tracked = !swing.stopping && !swing.turning;
+    if (tracked) sampleCarryStride(swing.side, t, this.strideFrame);
+    const ease = tracked ? this.strideFrame.advance : t * t * (3 - 2 * t);
     foot.x = swing.from.x + (swing.to.x - swing.from.x) * ease;
     foot.z = swing.from.z + (swing.to.z - swing.from.z) * ease;
     // A quick change of direction can leave the old destination behind the body.
@@ -214,10 +233,9 @@ export class BeachWalker {
       foot.z = this.position.z + (foot.z - this.position.z) * MAX_STANCE_REACH / reach;
     }
     foot.heading = swing.from.heading + angleTo(swing.from.heading, swing.to.heading) * ease;
-    foot.lift = swing.from.lift * (1 - ease) + Math.sin(t * Math.PI) * (swing.stopping ? 0.025 : 0.09);
-    // The heel rises as the foot leaves the sand, then the toes lift for the reach.
-    const pitch = Math.cos(Math.PI * t) * Math.sin(Math.PI * t) * 0.45;
-    foot.pitch = swing.from.pitch * (1 - ease) + (swing.stopping ? 0 : pitch);
+    const lift = tracked ? this.strideFrame.lift : Math.sin(t * Math.PI) * (swing.stopping ? 0.02 : 0.065);
+    foot.lift = swing.from.lift * (1 - ease) + lift;
+    foot.pitch = swing.from.pitch * (1 - ease) + (tracked ? this.strideFrame.pitch : 0);
     if (t < 1) return;
     foot.lift = 0;
     foot.pitch = 0;
