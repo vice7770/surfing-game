@@ -2402,3 +2402,89 @@ rides, standing on the face, tS 0.25–3 s):
 
 **The smoke test is run again** under V.2c, with V.3's pass lines unchanged. If it fails again, the main runs wait and
 the failure is reported.
+
+## Amendment W (05:03 UTC, phase 15, before any run): a soft push instead of a lock
+
+**The coordinator's brief** (04:59) asks: with a constant push the rider's feet could supply, in place of phase 14's
+lock, does the board stay tilted toward the top of the face without the falls? Does it stay on the face through the
+ride, and at what speed? Tests only, probe-only, from 6bef4d73.
+
+**Read before this entry:** the coordinator's split of the tilt (`tools/p13split.py`), reproduced on `p13/A0` `band`
+and on `p14/A0`, as W.5's control 5. Phase 14's reading that the tilt is "mostly the nose lifted off the face" is
+corrected by it: past β 10°, the rail is 58–86 % of the tilt.
+
+### W.1 The arms (scripts `hisway:rail10`, `rail20`, `rail40`, `hisway:nose20`, `nose40`)
+**Each is `hisway:slip0`** (the keep-pace line, the stick 0, U.7's yaw hold at target 0 under `SLIPHOLD=sys`) **with a
+constant moment on the board alone:**
+- **rail:** M = 10, 20 or 40 N·m about the board's long axis f, rolling its uphill rail into the face. The sign is that
+  of f·t at the first held step (with V.1's axes), fixed for the ride. It is flagged in the row if |f·t| < 0.1 there.
+- **nose:** M = 20 or 40 N·m about the board's −left, lifting its nose (the rider's weight back).
+
+**How it is applied:**
+- The moment acts inside the next step's substeps, through phase 14's wrapper of `BoardBody.substep`.
+- It ramps in linearly over 0.25 s from the first held step, and is held after that.
+- It is a couple: ±τh/(2 × 0.5 m) along the board's up, at its centre ± 0.5 m along its left (rail) or along f (nose).
+- It is on the board alone. The rider's press stands for a weight shift, and its reaction is not put on the body [I].
+
+**The `bp` row**, after the yaw hand's `sh` row:
+- the axis, the size, the sign, the flag and the ramp's scale;
+- β, f·t and left·t;
+- the push's mean moments over the step just run: about f (`qH`, the roll ledger's datum), about −left (`mH`, the
+  pitch ledger's datum) and about the world's up (`yH`);
+- the board's own `qAct` and `mAct`, as phase 14's.
+
+### W.3 The smoke test
+**One process:** seed 4, `PERIODS=4`, `hisway:rail40` and `hisway:nose40`, into `p15smoke`.
+
+**It passes if all of these hold:**
+- after the ramp (tS ≥ 0.25 s), on every step whose substeps the push covered whole: `rail40`'s |qH| and `nose40`'s
+  mH are 40 ± 0.5 N·m;
+- the board's |ω| stays under 20 rad/s;
+- no field is non-finite.
+
+If it fails, W.3b is registered before the main runs. The smoke test's rows are not read for anything else.
+
+### W.4 The runs
+- `p15/A0`: Big seeds 1–4, A0, 8 s, his address on the Canyon with `vb`, fins ×1, `PEEL`, `FINTAP`, `PITCH`,
+  `SLIPHOLD=sys`.
+- Scripts: `hisway:slip0`, `rail10`, `rail20`, `rail40`, `nose20` and `nose40`, one process per seed.
+- Bundle `push-probe.mjs` (`build.sh p15`).
+
+### W.5 The controls
+1. `slip0`'s rows and fins' tap in `p15/A0` are byte-equal to `p14/A0`'s.
+2. **Roll:** qAct = qTot + qH, slope 0.95–1.05 and R² ≥ 0.95 per arm. **Pitch:** mAct = mTot + mH, the same lines.
+   The ledgers' totals alone are reported as the confounds.
+3. **Yaw:** yTot + yH against the board's own I dω/dt (U.7's check), slope 0.95–1.05 and R² ≥ 0.95.
+4. **The closure along s,** with `Fbod` + `Fhd`: slope 0.99–1.01 and R² ≥ 0.99 per arm.
+5. **The coordinator's split** reproduced on `p13/A0` `band` and `p14/A0`. Done before this entry.
+
+### W.6 The read per arm (U.7's 15 rides, standing; `tools/p15read.py`)
+- **The tilt over tS 0.25–3 s:**
+  - β p50 (p10/p90);
+  - its nose part and rail part, by the coordinator's split (mean, and the rail's share);
+  - the heading from straight down, p50;
+  - the roll, p50, and the nose up, p50.
+- **The falls:** within 2 s, within 4 s, and by 8 s.
+- **At tS 1, 2, 3, 4, 6 and 8 s:** the rides standing, those standing on the face (ff ≥ 0.2), the distance ahead of
+  the crest (p50), and the ground speed (p50).
+- **On the face, over tS 0.25–1 s and 1–3 s:** M a·s p50, and the mean M a along the horizontal ground path.
+- **The moments, + into the face, p50 (p25/p75):**
+  - the coupling's roll (`qRid` × sign(f·t)) and pitch (`mRid` × sign(−left·t));
+  - the push's own roll and pitch, with the same signs.
+- **The ankle:** |aT| p50 and p90 over tS 0.25–3 s and over 0–0.5 s, against the sole's 96 N·m.
+- **The yaw hand's moment** toward the low side, p50 (p25/p75).
+- **V.7's "holds the line" rule,** unchanged.
+
+### W.7 Predictions [I]
+1. Controls 1, 2 and 4 pass (0.9, 0.85 and 0.9).
+2. `rail40`'s β p50 over tS 0.25–3 s is at most 3° above `slip0`'s (0.6). The balance takes up most of the push.
+3. Falls within 4 s are no more than 2 of 15 at `rail10` and `rail20` (0.6), and no more than 4 at `rail40` (0.5).
+4. Falls within 4 s are no more than 2 of 15 at `nose20` (0.6) and at `nose40` (0.5).
+5. Some arm meets V.7's (a) (0.15). Some arm holds the line (0.05).
+6. Ground speed p50 at 4 s, among the rides standing, is within ±1 m/s of `slip0`'s at `rail40` (0.6).
+7. The coupling's roll (+ into the face) p50 at `rail40` is at least 30 N·m more negative than `slip0`'s (0.6). The
+   rider pushes back most of the push.
+8. |aT| p90 over tS 0.25–3 s at `rail40` stays under 96 N·m (0.5).
+9. At 3 s, more rides stand on the face at `rail40` than at `slip0` (0.35).
+10. M a·s p50 over tS 0.25–1 s at `rail40` is 30 N or more above `slip0`'s (0.4).
+11. At `nose40`, M a along the path over tS 0.25–1 s is 20 N or more below `slip0`'s (0.5).

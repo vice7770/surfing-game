@@ -1,0 +1,5 @@
+# 3.9q phase 15, amendment W.4: the constant push, A0 in one process per seed, Big seeds 1-4, 8 s; slip0 rides beside the arms (W.5 control 1).
+p15|A0=@1,8|1|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40||<scratch>/bin/push-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p15|A0=@1,8|2|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40||<scratch>/bin/push-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p15|A0=@1,8|3|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40||<scratch>/bin/push-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p15|A0=@1,8|4|big|hisway:slip0,hisway:rail10,hisway:rail20,hisway:rail40,hisway:nose20,hisway:nose40||<scratch>/bin/push-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys

@@ -1,3 +1,13 @@
+// 3.9q phase 15 (REGISTRATION.md amendment W): a soft push instead of a lock, probe-only.
+//   - `hisway:rail10`, `rail20`, `rail40`: `hisway:slip0` (U.7's yaw hold at target 0) with a constant moment of 10, 20
+//     or 40 N m on the board alone about its own long axis f, rolling its uphill rail into the face (sign(f.t) at the
+//     first held step, fixed for the ride); `hisway:nose20`, `nose40`: the same about the board's -left, lifting its
+//     nose. Applied as the next step's substeps run (the same `BoardBody.substep` wrapper as phase 14), ramped in over
+//     0.25 s from the first held step, as a couple of impulses +-tau h / (2 x 0.5 m) along the board's up at its centre
+//     +-0.5 m along its left (rail) or its long axis (nose). Its `bp` row after the yaw hand's `sh` row: the push's
+//     axis, size, sign and ramp, beta and the face's axes as phase 14's `bk` row, the push's mean moments over the step
+//     just run about f (qH), about -left (mH) and about the world's up (yH), and the board's own qAct and mAct.
+//     The ledgers leave the push out: qAct = qTot + qH and mAct = mTot + mH.
 // 3.9q phase 14 (REGISTRATION.md amendment V, V.2b): the held bank into the face, probe-only.
 //   - `hisway:bank0`, `bank7.5`, `bank15`, `bank20`, `bank25`, `bank30`, `bank35`: `hisway:slip0` (the keep-pace line,
 //     the stick 0, U.7's yaw hold at target 0 under `SLIPHOLD=sys`) with a bank hand on the board alone, applied as the
@@ -446,7 +456,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -469,6 +479,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   // 3.9q phase 14: the bank held at B deg into the face, with the yaw held at slide 0 (amendment V).
   const bankMatch = /^hisway:bank(0|7\.5|15|20|25|30|35)$/.exec(name);
   if (bankMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, bankDeg: Number(bankMatch[1]) };
+  // 3.9q phase 15: a constant push on the board's tilt, with the yaw held at slide 0 (amendment W).
+  const pushMatch = /^hisway:(rail|nose)(10|20|40)$/.exec(name);
+  if (pushMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, push: { axis: pushMatch[1] as 'rail' | 'nose', M: Number(pushMatch[2]) } };
   // 3.9q phase 10 (a): the placement's machinery with the turn at zero, whole and in its two parts (amendment R).
   if (name === 'hisway:remount') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: 'full' };
   if (name === 'hisway:remount:board' || name === 'hisway:remount:rider') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: name.endsWith('board') ? 'board' : 'rider' };
@@ -639,13 +652,44 @@ interface BankHand {
 }
 const bankHands = new WeakMap<object, BankHand>();
 const V_KP = 2000, V_KI = 40000, V_TMAX = 2000, V_IMAX = 2000, V_RAMP = 0.25, V_LEVER = 0.5;
+/** 3.9q phase 15 (amendment W): the constant push's state per board. */
+interface PushHand {
+  armed: boolean; axis: 'rail' | 'nose'; M: number; sig: number; scale: number;
+  qH: number; mH: number; yH: number; span: number; w0: number[] | null; wE: number[] | null;
+}
+const pushHands = new WeakMap<object, PushHand>();
+const W_RAMP = 0.25;
 {
   const BP = BoardBodyClass.prototype as Any;
   const substep = BP.substep;
   const vImp = new Vector3(), vPt = new Vector3();
   BP.substep = function (this: Any, h: number, water: unknown): unknown {
     const st = bankHands.get(this);
-    if (!st) return substep.call(this, h, water);
+    if (!st) {
+      const ps = pushHands.get(this);
+      if (!ps) return substep.call(this, h, water);
+      const w = this.angularVelocity as Vector3;
+      if (this.substepsTaken === 1) { ps.w0 = [w.x, w.y, w.z]; ps.qH = 0; ps.mH = 0; ps.yH = 0; ps.span = 0; }
+      ps.span += h;
+      if (ps.armed && this.rider?.attached && ps.scale > 0) {
+        this.updateRotation();
+        const R = this.rotation as number[];
+        const c = this.centerOfMass as Vector3;
+        const bux = R[1], buy = R[4], buz = R[7];
+        const tau = ps.scale * ps.M * (ps.axis === 'rail' ? ps.sig : 1);
+        const J = (tau * h) / (2 * V_LEVER);
+        // rail: +J up at +L left and -J up at -L left turn about left x up = f; nose: +J up at +L f and -J up at -L f
+        // turn about f x up = -left (+ lifts the nose).
+        const ax = ps.axis === 'rail' ? R[0] : R[2], ay = ps.axis === 'rail' ? R[3] : R[5], az = ps.axis === 'rail' ? R[6] : R[8];
+        this.applyImpulse(vImp.set(J * bux, J * buy, J * buz), vPt.set(c.x + V_LEVER * ax, c.y + V_LEVER * ay, c.z + V_LEVER * az));
+        this.applyImpulse(vImp.set(-J * bux, -J * buy, -J * buz), vPt.set(c.x - V_LEVER * ax, c.y - V_LEVER * ay, c.z - V_LEVER * az));
+        if (ps.axis === 'rail') { ps.qH += tau * h; ps.yH += tau * h * R[5]; }
+        else { ps.mH += tau * h; ps.yH -= tau * h * R[3]; }
+      }
+      const out = substep.call(this, h, water);
+      ps.wE = [w.x, w.y, w.z];
+      return out;
+    }
     const w = this.angularVelocity as Vector3;
     if (this.substepsTaken === 1) { st.w0 = [w.x, w.y, w.z]; st.qH = 0; st.qHb = 0; st.mH = 0; st.sat = 0; st.span = 0; }
     st.span += h;
@@ -1650,6 +1694,54 @@ function organicMode(): void {
     st.w0 = null; st.wE = null;
     return row;
   };
+  /**
+   * 3.9q phase 15 (amendment W): the constant push's row for the step just run, and its setting for the next step (the
+   * ramp). Called after `slipHold`, on `hisway:rail<M>` and `hisway:nose<M>` only.
+   */
+  const bpSample = createWaterSample();
+  const pushHold = (session: RideSession, tS: number, axis: 'rail' | 'nose', M: number): Record<string, unknown> => {
+    const board = session.board as Any;
+    const p = board.position as Vector3;
+    const under = water.sampleAt(p.x, p.y, p.z, bpSample);
+    const out = under.outsideDomain ? 1 : 0;
+    const sx = out ? 0 : under.slopeX, sz = out ? 0 : under.slopeZ;
+    const nm = Math.hypot(sx, 1, sz);
+    const n = [-sx / nm, 1 / nm, -sz / nm];
+    const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+    const sm = Math.hypot(s0[0], s0[1], s0[2]);
+    const s = sm > 1e-9 ? [s0[0] / sm, s0[1] / sm, s0[2] / sm] : [0, 0, 0];
+    const t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]];
+    board.updateRotation();
+    const R = board.rotation as number[];
+    const bu = [R[1], R[4], R[7]], f = [R[2], R[5], R[8]], nl = [-R[0], -R[3], -R[6]];
+    const dot = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const beta = Math.atan2(dot(bu, s), dot(bu, n));
+    const ft = dot(f, t);
+    let ps = pushHands.get(board);
+    const first = ps ? 0 : 1;
+    if (!ps) {
+      ps = { armed: false, axis, M, sig: ft >= 0 ? 1 : -1, scale: 0, qH: 0, mH: 0, yH: 0, span: 0, w0: null, wE: null };
+      pushHands.set(board, ps);
+    }
+    let qAct: number | null = null, mAct: number | null = null;
+    if (ps.w0 && ps.wE) {
+      const I = board.worldInertia as number[];
+      const d = [ps.wE[0] - ps.w0[0], ps.wE[1] - ps.w0[1], ps.wE[2] - ps.w0[2]];
+      const L = [I[0] * d[0] + I[1] * d[1] + I[2] * d[2], I[3] * d[0] + I[4] * d[1] + I[5] * d[2], I[6] * d[0] + I[7] * d[1] + I[8] * d[2]];
+      qAct = dot(f, L) / STEP;
+      mAct = dot(nl, L) / STEP;
+    }
+    const row: Record<string, unknown> = {
+      axis, M, sig: ps.sig, flag: first && Math.abs(ft) < 0.1 ? 1 : 0, first, out, scale: r(ps.scale, 4),
+      beta: r((beta * 180) / Math.PI, 4), ft: r(ft, 5), lt: r(-dot(nl, t), 5),
+      qH: r(ps.qH / STEP, 3), mH: r(ps.mH / STEP, 3), yH: r(ps.yH / STEP, 3), span: r(ps.span / STEP, 4),
+      qAct: r(qAct, 3), mAct: r(mAct, 3), w0: ps.w0 ? ps.w0.map((x) => r(x, 5)) : null, wE: ps.wE ? ps.wE.map((x) => r(x, 5)) : null,
+    };
+    ps.scale = Math.min(1, (tS + STEP) / W_RAMP);
+    ps.armed = true;
+    ps.w0 = null; ps.wE = null;
+    return row;
+  };
   /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */
   const placedRow = (session: RideSession): Record<string, unknown> | null => {
     const P = pstates.get(session);
@@ -1992,9 +2084,14 @@ function organicMode(): void {
       if (shRow) emit({ kind: 'sh', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...shRow });
       // 3.9q phase 14 (amendment V): the bank hand's row and its setting for the next step (only on `hisway:bank<B>`).
       if (rider.script.bankDeg !== undefined) emit({ kind: 'bk', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...bankHold(session, t - rider.standAt, rider.script.bankDeg) });
+      // 3.9q phase 15 (amendment W): the constant push's row and its ramp for the next step (only on `hisway:rail<M>`, `nose<M>`).
+      if (rider.script.push) emit({ kind: 'bp', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...pushHold(session, t - rider.standAt, rider.script.push.axis, rider.script.push.M) });
     } else if (rider.script.bankDeg !== undefined) {
       const st = bankHands.get(session.board);
       if (st) st.armed = false;
+    } else if (rider.script.push) {
+      const ps = pushHands.get(session.board);
+      if (ps) ps.armed = false;
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;

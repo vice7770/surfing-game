@@ -1,0 +1,2 @@
+# 3.9q phase 15, amendment W.3: the push's smoke test, one process (seed 4, 4 periods), read only for W.3's pass lines.
+p15smoke|A0=@1,8|4|big|hisway:rail40,hisway:nose40||<scratch>/bin/push-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,PERIODS=4
