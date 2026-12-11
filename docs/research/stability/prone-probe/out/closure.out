@@ -1,0 +1,4 @@
+b1 T: rCl within max(1 N.m, 1 % |mRid|) on 14274 of 14274 lying rows with no substep apart; worst |rCl| 0.55 N.m; 113 rows with a substep apart left out
+b1 K: rCl within max(1 N.m, 1 % |mRid|) on 16738 of 16738 lying rows with no substep apart; worst |rCl| 0.64 N.m; 54 rows with a substep apart left out
+m8 T: rCl within max(1 N.m, 1 % |mRid|) on 13932 of 13932 lying rows with no substep apart; worst |rCl| 0.58 N.m; 143 rows with a substep apart left out
+m8 K: rCl within max(1 N.m, 1 % |mRid|) on 16336 of 16336 lying rows with no substep apart; worst |rCl| 0.33 N.m; 6 rows with a substep apart left out

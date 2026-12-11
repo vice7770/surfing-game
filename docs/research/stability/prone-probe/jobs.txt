@@ -1,0 +1,21 @@
+# 3.9i, in order (tools/queue.py; at most 4 of mine, none started that takes the machine above 8). name|VARIANTS|seed|SWELL|SCRIPTS|EXTRA|BUNDLE|ENV
+# 1. C3: the quick stability report with his address (braced and dry), PRONE=on in its environment (two game processes).
+cmd2|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/quick-T.out|cd /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/wt/prone-probe && env PRONE=on node /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/rep/stability-report.mjs --mode quick --jobs 2 --extra '&cueLater=on&plantFloor=6&legTwist=braced&deckHollow=dry' --out /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/quick-T > /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/quick-T.out 2>&1
+# 2. T and K on Big b1 (hold 5, stick 1 s), none:straight, PRONE=on.
+.|b1/T=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced||PRONE=on
+.|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&flowW=kinematic||PRONE=on
+.|b1/T=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced||PRONE=on
+.|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&flowW=kinematic||PRONE=on
+.|b1/T=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced||PRONE=on
+.|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&flowW=kinematic||PRONE=on
+# 3. T and K on Medium m8 (hold 8), none:straight and hisway, PRONE=on.
+.|m8/T=&deckHollow=dry@1,8|1|medium|none:straight,hisway|&cueLater=on&plantFloor=6&flows=three&legTwist=braced||PRONE=on
+.|m8/K=&deckHollow=dry@1,8|1|medium|none:straight,hisway|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&flowW=kinematic||PRONE=on
+.|m8/T=&deckHollow=dry@1,8|2|medium|none:straight,hisway|&cueLater=on&plantFloor=6&flows=three&legTwist=braced||PRONE=on
+.|m8/K=&deckHollow=dry@1,8|2|medium|none:straight,hisway|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&flowW=kinematic||PRONE=on
+.|m8/T=&deckHollow=dry@1,8|3|medium|none:straight,hisway|&cueLater=on&plantFloor=6&flows=three&legTwist=braced||PRONE=on
+.|m8/K=&deckHollow=dry@1,8|3|medium|none:straight,hisway|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&flowW=kinematic||PRONE=on
+# 4. Flat water (MODE=flat), his address.
+cmd|/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/runs/flat/flat.jsonl|mkdir -p /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/runs/flat && env MODE=flat PRONE=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry' OUT=/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/runs/flat/flat.jsonl node --max-old-space-size=3200 /private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39i/bin/speed-probe.mjs
+# 5. C1: 3.9f's m8 T seed 1 job from this build, the flag off.
+ctl|m8/T=&deckHollow=dry@1,8|1|medium|none:straight,compress:straight,hisway,hisway:left,hisway:right|||PITCH=on,PLACE=on
