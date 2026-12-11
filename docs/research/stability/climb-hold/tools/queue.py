@@ -126,7 +126,7 @@ while pending or running:
             running.append((proc, command[:80], '-', _need))
             RESERVED[0] += _need
             log(f'start cmd {command!r} pid {proc.pid} (mine {mine}, machine {machine} before it)')
-            time.sleep(15)
+            time.sleep(3 if _need == 1 and ' report:stability ' not in command else 15)
             continue
         name, variants, seed, swell, scripts, extra, bundle, env_pairs, out_dir, group = pending.pop(0)
         os.makedirs(out_dir, exist_ok=True)
@@ -141,5 +141,5 @@ while pending or running:
         running.append((proc, variants, seed))
         log(f'start s{seed} {swell} variants={variants!r} env={env_pairs!r} pid {proc.pid} (mine {mine + 1}, machine {machine + 1})')
         time.sleep(3)
-    time.sleep(10)
+    time.sleep(3)
 log('all done')

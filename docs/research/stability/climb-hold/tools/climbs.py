@@ -9,6 +9,8 @@ Per fall: the summary row's times (s from the fall), then per climb
   twW     the same from the water's level under the board (A1's rw); lvW: the deck's angle from the water's level; ws: the water's slope
   rate    the roll rate toward the swimmer at the join, degrees/s
   .375 .55 lie   the roll toward the swimmer at those shares of the climb and at the lie (from the world's level; past 90 when the deck's normal points down)
+  max     the largest roll toward the swimmer, and (min) away, from the join to 2 s after the lie or the release
+  depth   the board's centre under the water's surface at the join, m (+ under); uw: the swimmer's head under water at the join
   upMin   the lowest vertical part of the deck's normal from the join to 2 s after the lie (1 level, 0 on edge, -1 upside down)
   lwMin   the same against the water's surface normal
   byMin   the least share of the body's weight the water carries over the climb
@@ -73,6 +75,7 @@ def analyse(fall):
             return toward(sign, c[0]['rol'], c[0]['up']) if c else None
         fell = rel[0] if rel and t_lie is not None and rel[0]['t'] - t_lie <= WINDOW + 1e-6 else (rel[0] if rel and t_lie is None else None)
         up_min = min((r['up'] for r in win), default=None)
+        rolls = [toward(sign, r['rol'], r['up']) for r in win]
         lw_min = min((r['lw'] for r in win if r.get('lw') is not None), default=None)
         climbs.append({
             'n': j['n'], 'join': round(tj - t0, 3), 'hold': None if x.get('grab') is None or j['n'] > 1 else round(tj - t0 - x['grab'], 3),
@@ -80,6 +83,8 @@ def analyse(fall):
             'tw': toward(sign, pre['rol'], pre['up']), 'twW': None if pre.get('rw') is None else sign * pre['rw'],
             'lvW': None if pre.get('lw') is None else math.degrees(math.acos(max(-1, min(1, pre['lw'])))), 'ws': pre.get('ws'),
             'up0': pre['up'], 'rate': sign * pre['wr'], 'pit': pre['pit'], 'reel': pre.get('le'), 'spin': pre.get('spin'),
+            'depth': None if pre.get('eta') is None else round(pre['eta'] - pre['y'], 3), 'uw': pre.get('uw'), 'chestX': pre['ch'][0], 'rel': pre.get('rv'),
+            'rMax': max(rolls, default=None), 'rMin': min(rolls, default=None),
             'r375': at(0.375), 'r55': at(0.55), 'rLie': toward(sign, lie[0]['rol'], lie[0]['up']) if lie else None,
             'lie': None if t_lie is None else round(t_lie - t0, 3), 'upMin': up_min, 'lwMin': lw_min,
             'byMin': min((r['by'] for r in on if r.get('cl') == 1 and r.get('by') is not None), default=None),
@@ -123,7 +128,7 @@ def main():
                 if c['capsize']:
                     tail += ' CAPSIZE'
                 print(f"      n{c['n']} join {c['join']:6.3f} hold {fmt(c['hold'], 2, False):>5} | x {c['x']:+.2f} y {c['y']:+.2f} z {c['z']:+.2f} | tw {fmt(c['tw'])} twW {fmt(c['twW'])} lvW {fmt(c['lvW'], 0, False)} ws {fmt(c['ws'], 0, False)} "
-                      f"rate {fmt(c['rate'])} pit {fmt(c['pit'])} | .375 {fmt(c['r375'])} .55 {fmt(c['r55'])} lie {fmt(c['rLie'])} | upMin {fmt(c['upMin'], 2)} lwMin {fmt(c['lwMin'], 2)} byMin {fmt(c['byMin'], 2, False)} | {tail}")
+                      f"rate {fmt(c['rate'])} pit {fmt(c['pit'])} depth {fmt(c['depth'], 2)} uw {c['uw']} | .375 {fmt(c['r375'])} .55 {fmt(c['r55'])} lie {fmt(c['rLie'])} max {fmt(c['rMax'])} min {fmt(c['rMin'])} | upMin {fmt(c['upMin'], 2)} lwMin {fmt(c['lwMin'], 2)} byMin {fmt(c['byMin'], 2, False)} | {tail}")
     if out:
         json.dump(result, open(out, 'w'), indent=1)
 

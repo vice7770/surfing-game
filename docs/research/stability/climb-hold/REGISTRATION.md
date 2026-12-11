@@ -183,3 +183,18 @@ new starts: on the coordinator's HOLD the running job finishes and nothing start
   - **Jobs:** `rail-T`, `rail-K`, `c1-rail`, the angle sweep on `rail`; each Canyon sea carries four riders (off, world,
     water, rail). The flat jobs that had run from A1's bundle (`off-T`, `world-T`, and any other finished by then) were
     deleted and all run again from this one, so every registered row comes from one bundle.
+- **A3, 2026-12-11 about 15:36 UTC, after T seed 2 and K seed 2 were read and before any row of K seed 3.** Phase 2
+  stops, as §4 registered: no arm passes L1 on the Canyon.
+  - T seed 2, wave 9: the deck is 2° from level when today's climb starts, so all three arms climb at the same instant
+    and capsize the same way. P2 failed there, and P5.
+  - K seed 2, wave 12: `world` capsizes. `water` and `rail` hold, with the first lie 1.67 s and 1.15 s later.
+  - K seed 2, wave 11, which holds today: `world` capsizes twice. `water` rolls past 90° and comes off 2.4 s after its
+    lie (outside L1's 2 s, inside L1b).
+  - On the flat `rail` failed (P7): `standing5:both` capsizes twice at 8°.
+  - **What still runs, as registered:** K seed 3, T seeds 1 and 3 and K seed 1, with the four riders. They serve
+    Phase 1 (the third traced re-fall, the falls that hold) and say what the wait costs on the waves.
+  - **What no longer runs:** the stability report with the switch. The switch is taken out of `src` at the round's end
+    (it stays in the history, built at 310cc3e1), so no `src` or `scripts` line differs from the base at the hand-back.
+    A quick report is run on that head for form.
+  - **The hand-back** is Phase 1 and the options with their costs.
+
