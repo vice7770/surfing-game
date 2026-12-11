@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 100, 2026-12-11: the 3.9h item's replay corrected (the 12
+     Function lines are from claude/turn-entry a1f22e33. Version 101, 2026-12-11: card T records his pick A ("add to
+     designer", 22:29 UTC: the first turn is 3.9s's second target, Amendment B on claude/snap-pivot 95a9a485), and card S
+     carries the first turn's target; version 100, 2026-12-11: the 3.9h item's replay corrected (the 12
      of 42 is each ride's own delay taken off, not a single 0.9 s; the same time off every ride gives 0.6 s 11, 0.8 s 15,
      1.0 s 17; found by the orchestration); version 99, 2026-12-11: 3.9h (claude/climb-back f38c807f,
      phase 1, nothing built): the first turn up the face is over too late (2.2 s from the stick against the 1.25 s
@@ -1305,7 +1307,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <li>With <code>?facePicture=on</code> (P2) fewer fall in the turn (11 against 19), but the board comes round about 0.2 s later and more stall (27 against 18).</li>
             <li>Pressing the stick as the rider stands brings the turn only 0.06 s sooner, and more fall early (6 of 26 in the first 1.5 s, against 1). One ride of the 26 came round before the foot and rode all 8 s at 7.4–9.4 m/s, 7.3–8.1 m ahead of the crest (<code>out/two-rides.png</code> on that branch). On the same wave with the stick 0.5 s later, he fell at 4.5 s.</li>
             <li>Placed across the face nearer the wave, more boards come back, at 6.6 m/s, and all still fall by 8 s.</li>
-            <li>Nothing was built. The options are your call (card T below).</li>
+            <li>Nothing was built. Your pick is A: the first turn goes to the pivot's designer as a second target (card T below).</li>
           </ul>
         </li>
         <li><b>3.9g fixed how fast the water rises under the board</b>, behind a switch (<code>?flowW=kinematic</code>, on <code>claude/flow-fix</code>; off, and not for riding yet).
@@ -1638,12 +1640,12 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li><b>A push on the board.</b> Not physical, and in the tests the rider came off anyway.</li>
         </ul></dd>
         <dt>Your pick</dt>
-        <dd>"Design a pivot" (2026-12-11, about 19:09 UTC). Round 3.9s designs it and builds nothing. The water-physics advisor reads first: what really turns the board in a snap, and how the rider stays on. Then a designer works it out in the game's terms, with tests, after 3.9h. It ends in a design for your approval, or in the evidence that it can't be had without falls (your rule of November 5).</dd>
+        <dd>"Design a pivot" (2026-12-11, about 19:09 UTC). Round 3.9s designs it and builds nothing. The water-physics advisor reads first: what really turns the board in a snap, and how the rider stays on. Then a designer works it out in the game's terms, with tests, after 3.9h. It ends in a design for your approval, or in the evidence that it can't be had without falls (your rule of November 5). The designer also carries the first turn's target (card T, your pick A): a course that keeps pace with the wave within about 1.3 s of the stick at 9–11 m/s, with no more falls.</dd>
       </dl>
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Your call (3.9h)</span>T. The first turn's pace.</h3>
+      <h3><span class="badge next">Your pick: A, to the pivot's designer (3.9s, running)</span>T. The first turn's pace.</h3>
       <dl>
         <dt>What 3.9h found</dt>
         <dd>The first turn up the face is over too late. The wave drives the board for 1.25 s after the stand, and the turn takes 2.2 s from the stick (the 3.9h item under "What goes wrong"). The board and the water are not the limit. The rider's lean is: it waits half a second, cannot grow while the board runs down the face, and then runs past what the stick asks.</dd>
@@ -1656,6 +1658,8 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li><b>E. The wave's side</b> (wave-track work). Started nearer the wave, more boards come back, at 6.6–6.9 m/s, and all still fall by 8 s.</li>
           <li><b>F. Leave it.</b> The stall at the foot stays (18 of 42 first turns up the face).</li>
         </ul></dd>
+        <dt>Your pick</dt>
+        <dd>A, "add to designer" (2026-12-11, 22:29 UTC). The first turn up the face is the pivot design's second target (3.9s, Amendment B on <code>claude/snap-pivot</code> 95a9a485), and the pivot stays first. At its first checkpoint the designer says whether one move carries both. If the first turn needs a move of its own, it gets its own design round (B), and that comes to you then.</dd>
       </dl>
     </div>
 
