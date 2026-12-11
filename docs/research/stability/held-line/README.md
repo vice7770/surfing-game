@@ -105,6 +105,17 @@
     though the missing grip still bends the line down. The rail band (`?hull=rail`) moves the grip forward to the feet
     but falls far more; buoyancy along the hull and fins without toe change nothing that matters. Next proposed: the
     same hand on your own rides from the catch.
+16. A test hand held the board tilted toward the top of the face, with its heading held on its path.
+    - **At 15–20° it holds the board on the face.** The water's push up the face then meets the face's pull.
+    - **It does not keep the speed.** On this wave the boards point about 25° off straight down, to keep pace with a
+      crest moving at 6.7 m/s. So that tilt is mostly the nose lifted off the face. The push it buys up the face is the
+      push that drove the board along its path, and at 20° the board stops gaining speed.
+    - **The hand's own moment is small,** 4–10 N·m, because the water already pushes the board into the face and your
+      feet hold it flat.
+    - **But a board held against your lean drops you across in about half a second,** even held at its own resting
+      tilt. The lean ends up in the ankle, at about four times what the sole can carry.
+    - **Next proposed:** a small constant push instead of a hold, to see whether a moment you could supply keeps the
+      board on the face without the falls.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -140,6 +151,18 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   face's own low side from the placement (`SIGMA=place`) and the per-step side (`SIGMA=step`); M a·h and the body's
   water force beside the pull; the centre fin's slide by source and each fin's attack; the falls and the path's turn
   (`tools/p13turns.py`).
+- phase 14:
+  - V (04:10, before any run; a66dc1ce, with the coordinator's `tools/p13bank.py` and `p13bank2.py`);
+  - V.2b (04:15, when the hand acts, on paper before any run; b655bc9d);
+  - V.2c (04:24, the hand's axis, after V.3's smoke test failed and before the main runs; cd1a2e65).
+
+  These were added after rows were read and are not registered:
+  - the boards' heading (`tools/p14ft.py`, read on phase 13's rows to diagnose the smoke test);
+  - the falls (`tools/p14falls.py`);
+  - the ankle in the first half second (`tools/p14ankle.py`);
+  - the forces along the path (`tools/p14path.py`);
+  - the hand's moment tails (`tools/p14hand.py`);
+  - the crest's speed (`tools/p14crest.py`).
 
 Every number below gives its input, sample, time and frame.
 
@@ -3929,8 +3952,264 @@ form above is for that. It was not read here, as the brief asked.
 Whether a real fin set and rail supply such a moment is the advisor's question. Whether to build anything is
 Vicente's call, and so are P2 and the firmer ankle cap. 3.9h waits for the line.
 
+## Phase 14: the held bank into the face (amendments V, V.2b, V.2c)
+
+The coordinator's question (04:06): with the board held banked into the face at a set angle, and its heading held on
+its path (U.7, target 0), does the game's water keep the board on the line and keep its speed? And what moment does
+holding the bank take? This is your complaint 2, "the wave doesnt provide speed besides the initial catch".
+
+**What changed and what ran:**
+- Tests only, with no `src` change, from f697b256.
+- The probe's bank hand (`hisway:bank<B>`, the `bk` row) and `build.sh p14`, from cd1a2e65.
+- The runs: `p14/A0`, Big seeds 1–4, 8 s, his address on the Canyon with `vb`, fins ×1, `SLIPHOLD=sys`. Each process
+  rode eight scripts: `hisway:slip0` (the control) and B = 0, 7.5, 15, 20, 25, 30 and 35°.
+- Every ride count is U.7's 15 placed rides tilted 3° or more at the placement. The 7 others are left out, as in
+  phase 13.
+
+Tests only. There is no `src` change, so the stability report is not re-run. P2 was not built, nothing ships, and 3.9h
+and his rides were not touched.
+
+**The registration:**
+- V (04:10) was registered before any run.
+- V.2b (04:15) changed when the hand acts, from once after the rows to inside the substeps. It was made on paper,
+  before any run.
+- V.2c (04:24) changed the axis, after V.3's smoke test failed. See "The boards point down the face" below.
+
+### The controls [M] (`out/p14-control.txt`; controls 3–5 in `out/p14-read.md`)
+1. **The coordinator's table is reproduced to the decimal** (`tools/p13bank.py` and `p13bank2.py`, committed as written).
+   - Its missing 2.5 % on s is the body counted twice. `Frw` (the body's whole water force in the step's last substep)
+     is summed beside `Fbod` (the step's mean over seven parts), and the hands (`Fhd`) are left out.
+   - Read with `Fbod` + `Fhd`, the slope is 1.0000 (residual p50 0.38 N). With `Fbod` alone it is 0.9962, and with
+     `Frw` alone 0.9995. `tools/p14read.py` uses `Fbod` + `Fhd`.
+2. **`slip0`'s rows are byte-equal to `p13c/A0`'s**: 89,154 rows over 13 kinds and the fins' tap, seeds 1–4.
+3. **The closure along s** (water + body + gravity against M a·s, on the face): slope 1.0000, R² 1.0000, residual
+   p50 0.11–0.14 N, on every target that has steps.
+4. **The roll ledger closes with the hand out of it**: qAct = qTot + qH has slope 0.9993–1.0007 and R² 1.0000 per
+   target. Read without the hand (qTot alone), the slope is −0.05 to −0.01 and R² ≤ 0.02. **The pitch ledger** likewise:
+   mAct = mTot + mH has slope 0.980–1.001 and R² ≥ 0.997; without the hand the slope is ≤ 0.35 and R² ≤ 0.30.
+5. **The yaw ledger**: slope 0.997–1.004, R² ≥ 0.9995.
+
+**The smoke test (V.3):**
+- Under V.2b it failed. `bank20`'s β was p50 2.5° against 20°, because the hand was skipped on every step
+  (|f·t| ≈ 0.25).
+- Under V.2c it passed: β p50 20.06° (p10 19.7°, p90 20.3°), the largest |ω| 4.5 rad/s, no non-finite field.
+
+### The boards point down the face: what "bank" is on this line [M; the reading is I] (`out/p14-why.md`)
+**The heading** [M] (`p13c/A0` `slip0`, standing on the face, tS 0.25–3 s):
+- The held boards point p50 27° from straight down the fall line (p10 14°, p90 46°). On the unheld `band` it is 34°.
+- |f·t| is p50 0.45.
+
+**The crest** [M] (`p14/A0` `slip0`, the same window): the crest moves at p50 6.7 m/s and the board at 9.4 m/s. In the
+wave's frame the board slides down the face at 1.9 m/s and along it at 3.8 m/s (`out/p14-read.md`).
+
+[I] Keeping pace with a crest at 6.7 m/s, a board at 9.4 m/s has only about 4 m/s left to go along the wave. So the
+line the boards ride points about 25° off straight down. Turning the bottom toward the top of the face (raising β) on
+such a board is mostly lifting its nose off the face (pitch), and only partly burying its uphill rail (roll). On this
+line, the coordinator's "bank into the face" and phase 13's "banks into the face" are mostly that nose lift. This is
+why V.2c's hand turns the board about the face's level axis t, and books its roll part (about f) and its pitch part
+(about the board's −left) apart.
+
+### The hand reaches every target, and its own moment is small [M] (`out/p14-read.md`, `out/p14-why.md`)
+**It holds β where asked**, standing, tS 0.25–3 s:
+
+| | B = 0 | 7.5 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|
+| β, p50 (p10 / p90), ° | 0.0 (−0.4 / 0.4) | 7.5 (7.3 / 7.7) | 15.0 (14.8 / 15.2) | 20.0 (19.6 / 20.3) | 25.0 (24.5 / 25.4) | 29.9 (29.6 / 30.3) |
+
+- It never saturated.
+- B = 35 was never read: every ride fell within its 0.25 s ramp.
+
+**Its moment about t, + into the face, p50**, N·m:
+
+| | B = 0 | 7.5 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|
+| moment about t | −9.4 | 4.4 | 6.7 | 8.2 | 5.6 | 10.3 |
+| roll part | −1.2 | 2.0 | 4.1 | 5.2 | 3.5 | 7.6 |
+| pitch part | −8.9 | 3.8 | 4.8 | 6.1 | 3.9 | 6.9 |
+
+- Over tS 0–3 s, the ramp included, |moment| is p90 24–64 N·m and at most 80–266 N·m.
+- The yaw hand's moment stays at a few N·m.
+
+**Why the hand's moment is small: the water and the rider pull against each other.** Means over the same steps,
++ into the face:
+- **In roll:** the water's moment about f banks the board into the face at every target, and the rider's coupling
+  holds it back.
+  - `slip0`, with no bank hand: water +7.3 N·m, coupling −7.0.
+  - B = 20: water +21, coupling −24, hand +4.
+  - B = 30: water +55, coupling −64, hand +9.
+- **In pitch:** the feet lift the nose and the water presses it down, in the same balance.
+  - `slip0`: feet +126, water −126.
+  - B = 20: feet +128, water −124, hand +5.
+
+[I] Left alone, the water would bank the board further into the face. The game's rider keeps it near flat, and the
+hand only covers the difference.
+
+### But the riders fall across within 0.6 s [M] (`out/p14-why.md`)
+**The falls**, of 15 rides:
+
+| | `slip0` | B = 0 | 7.5 | 15 | 20 | 25 | 30 | 35 |
+|---|---|---|---|---|---|---|---|---|
+| fell within 2 s | 0 | 10 | 7 | 13 | 15 | 15 | 15 | 15 |
+| fell by 8 s | 5 | 15 | 12 | 14 | 15 | 15 | 15 | 15 |
+| fall time p50, s | 7.7 | 0.48 | 0.72 | 0.67 | 0.57 | 0.50 | 0.28 | 0.22 |
+
+- Every fall is the balance's.
+- **Every bank fall is across the board:** at the last standing step, the capture point is p50 0.35–0.43 m across and
+  0.05–0.12 m along. `slip0`'s five late falls are 0.19 across and 0.27 along.
+
+**The ankle in the first half second**, every placed ride:
+
+| | `slip0` | the bank targets |
+|---|---|---|
+| ankle torque `aT`, p50 / p90, N·m | 32 / 58 | 47–130 / 387–446 |
+| the body's tilt on the board (`ank`), p90, rad | 0.09 | 0.10–0.31 |
+| the ankle's rest command, p90, rad | 0.15 | 0.21–0.23 (its range is 0.25); 0.12 at B = 35, which fell in 0.22 s |
+
+- The board still rolls: its roll rate is p50 0.4–0.8 rad/s against 0.25.
+
+[I] In the game the board follows the body's lean through the ankle's spring (800 N·m/rad). Holding the board's tilt,
+even at its own resting value (B = 0), leaves the body's lean in the ankle. The ankle's torque then reaches p90 about
+seven times `slip0`'s, about four times the sole's 96 N·m, and its command runs to its range, and the rider falls
+across in about half a second. So
+the cost of holding the bank does not show in the hand's moment. It lands in the rider's ankle. The falls are therefore
+the test hand's (a hold on the board alone, against the balance) as much as the bank's.
+
+### Along s: past about 15°, the water holds the board on the face [M] (`out/p14-read.md`)
+On the face (ff ≥ 0.2), standing, tS 0.25–3 s. Means, N, + up the face, except the last row:
+
+| | `slip0` | B = 0 | 7.5 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|---|
+| steps | 1846 | 707 | 1219 | 635 | 312 | 262 | 90 |
+| pressure | 28 | 14 | 90 | 185 | 218 | 230 | 380 |
+| friction | 26 | 37 | 30 | 19 | 13 | 10 | 9 |
+| fins | 7 | 5 | 14 | 11 | −6 | −8 | −24 |
+| the board's water, all | 62 | 55 | 136 | 213 | 219 | 228 | 353 |
+| gravity | −207 | −185 | −209 | −230 | −232 | −237 | −245 |
+| M a·s, p50 | −158 | −150 | −66 | −2 | −3 | −23 | +151 |
+
+- The coordinator's by-bank read holds under a held bank. At 15–20° the water's push up the face meets gravity's pull,
+  and the board stays on the face: its speed down the face in the wave's frame is 0.4–0.5 m/s, against 1.9 m/s on
+  `slip0`. Past 25° the water pushes it up the face.
+- **The push is the hull's pressure.** Over B = 0, B = 20 adds +204 N of pressure, −25 N of friction and −11 N at the
+  fins.
+- **Why the fins push down the face past level.** Each side fin is toed in 3°, so at no slide it pushes toward the
+  board's middle:
+  - the high-side fin pushes down the face, −8 to −17 N at every target and on `slip0`;
+  - the low-side fin pushes up the face, +15 to +17 N on `slip0` and at B = 7.5 and 15.
+  - Banked to 20–30°, the low-side fin is in the water only 83 %, 60 % and 88 % of the time, against 95–99 % at
+    0–15°. Its push falls to +4, +1 and −3 N.
+  - The board's own slide at the fins (the centre fin's attack) turns up the face: +0.8° to +1.7° at 20–30°, against
+    +0.2° on `slip0`.
+  - So the high-side fin's toe-in push wins (the fins' tap, `out/p14-read.md`).
+
+### Along the path: the push up the face is the forward push turned [M; the reading is I] (`out/p14-why.md`)
+On the face, standing, U.7's 15 rides, along the board-and-rider's horizontal ground path (gravity has no part along
+it). M a along the path, N:
+
+| tS | `slip0` | B = 0 | 7.5 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|---|
+| 0.25–0.5 s | +72 | +127 | +104 | +52 | +20 | −1 | −78 |
+| 0.25–3 s | +102 | +93 | +68 | +23 | −1 | −5 | −85 |
+
+The hull's pressure along the path over 0.25–0.5 s falls the same way: 98, 83, 67, 41, 5 and −32 N from B = 0 to 30.
+Up the face, it rises from 14 to 380 N.
+
+[I] On this line the bottom's tilt chooses where the hull's push goes. Flat on the face, it drives the board along its
+path and lets it drop. Tilted 15–20° toward the top of the face, it holds the board on the face and no longer drives it.
+So a held bank can keep the board on the face, but at about zero gain in speed, which is the board's speed at the bank
+held. That is not the speed the complaint asks for.
+
+### The ride, side by side (stability and agility) [M] (`out/p14-read.md`)
+**Standing at each time** (then on the face; then ground speed p50, m/s), of 15 rides:
+
+| | 1 s | 2 s | 4 s | 8 s |
+|---|---|---|---|---|
+| `slip0` | 15 (15; 9.5) | 15 (11; 11.3) | 15 (3; 8.8) | 10 (1; 2.7) |
+| B = 7.5 | 8 (8; 9.2) | 8 (8; 10.1) | 7 (2; 8.9) | 3 (2; 7.1) |
+| B = 15 | 3 (3; 7.6) | 2 (2; 8.1) | 2 (2; 7.9) | 1 (1; 8.2) |
+| B = 20 | 1 (1; 6.7) | 0 | 0 | 0 |
+
+- **Ahead of the crest at 1 s**, p50: 3.8 m on `slip0`, 2.5–2.8 m at B = 15–20.
+- **The path's turn toward the low side by 2 s**, p50 [rides standing]: 13.9° on `slip0` [15], 23.3° at B = 0 [5],
+  4.7° at B = 7.5 [8], and −13.7° at B = 15 [2], which is up the face.
+- **The bank straightens the line, but drops the rider.**
+
+### V.7: no target holds the line [M]
+- **(a)**, M a·s within ±20 N, is met at B = 15 (p50 −2 N) and B = 20 (−3 N).
+- **(b)**, 8 or more of 15 standing on the face at 4 s at 8 m/s or more, is met by none. The most is 2 of 15, by
+  `slip0` and by B = 7.5.
+
+### The predictions, scored
+**V.8** [I]:
+1. **Controls 2, 3 and 4 pass (0.9, 0.85, 0.75): hit, hit, hit.**
+2. **The hand within 2° of its target:**
+   - at B = 0–25 (0.5): **hit**;
+   - at B = 30 and 35 (0.3): **miss**. 30 is met, but 35 was never read, because every ride fell inside the ramp.
+3. **The water along s at B = 20 is 1.5 times B = 0's or more (0.7): hit** (219 against 55 N, 4.0 times).
+4. Some target meets **(a)** (0.35): **hit** (15 and 20). Some meets **(b)** (0.3): **miss**. Some holds the line (0.2):
+   **miss**.
+5. **The fins push down the face at B ≥ 25 (0.7): hit** (−8 and −24 N). The slide at the fins turns up the face where
+   they do (0.5): **hit** (the centre fin +0.8° and +1.7°; the high-side fin +4.4° and +6.5°, toe-in included).
+6. **The roll hand's |qH| at B = 20 is 100 N·m or more (0.5): miss** (5 N·m).
+7. **The coupling opposes the hand at every B ≥ 20 (0.6): miss.** It does at 20 and 30, not at 25.
+8. **Falls within 4 s at B = 15–25 are no more than at B = 0 (0.4): miss** (13, 15 and 15 against 11).
+9. **The best target has more rides standing on the face at 4 s than `slip0` (0.5): miss** (2 against 3).
+10. **The best target is faster at 4 s than `slip0` (0.45): a hit by 0.1 m/s**, B = 7.5 (7 standing) against `slip0`.
+    It is not a real difference.
+11. **A smaller turn toward the low side at B ≥ 20 (0.6): miss.** No ride stood at 2 s.
+
+**V.8b** [I]:
+
+12. **The pitch part beats the roll part at every B ≥ 15 (0.85): miss.** It does at 15, 20 and 25, not at 30 (6.9
+    against 7.6 N·m).
+13. **Ground speed at 4 s lower at B = 25 than on `slip0` (0.6): miss as registered**, since no ride stood at 4 s. Along
+    the path over 0.25–0.5 s, B = 25 has −1 N against `slip0`'s +72.
+14. **The added push up the face comes from the hull, not the fins (0.7): hit** (pressure +204 N, fins −11 N).
+
+### What it answers, plainly
+1. **Holding the board's bottom tilted 15–20° toward the top of the face does hold it on the face.** The water's push
+   up the face then meets gravity's pull, and the board stays nearer the crest (2.5 m ahead of it at 1 s, against
+   3.8 m). The push is the hull's pressure.
+2. **It does not keep the speed, and cannot add any.** On this line the boards point about 25° off straight down,
+   because they must keep pace with a crest at 6.7 m/s and are only at 9.4 m/s. So the tilt is mostly the nose lifted
+   off the face, and the push it buys up the face is the same push that drove the board along its path. At 15° the
+   board gains speed at a quarter of `slip0`'s rate, at 20° it stops gaining, and past 25° it loses speed.
+3. **The hand's own moment is small**, 4–10 N·m p50, because the water already pushes the board into the face and the
+   rider's coupling holds it flat. **But holding the board's tilt against the rider drops him across in about half a
+   second**, even at its own resting tilt (B = 0, 10 of 15 within 2 s). The body's lean ends up in the ankle, which
+   carries four times the sole's 96 N·m and runs to its range. In this game the board must follow the body.
+4. **So the bank is not the lever for speed on this wave.** At most it is a lever for staying on the face, if the
+   rider's own balance could hold it.
+
+### Proposed next step (one)
+**A soft bias instead of a lock.** Apply a constant moment about t (no feedback) into the face of 10, 20 and 40 N·m on
+the board alone, with U.7's yaw hold, on the same 15 waves, 8 s. Two questions:
+- Does a moment a rider could supply, under the sole's 96 N·m, move the board's mean tilt to 15–20° while the board
+  still follows the body, so that the falls return to `slip0`'s (0 of 15 within 4 s)?
+- If it does, does the board then stay on the face for 8 s, and at what speed (V.7's rule)?
+
+This separates the lock's cost (the ankle) from the bank's own effect.
+
+[I] I expect the board to stay on the face at about its speed at the stand, not faster, so the complaint's speed would
+still have to come from elsewhere. The candidates are the board's speed against the crest (pumping, or a faster wave),
+which is the only thing that lets the line point along the wave.
+
+**Prior attempts checked:** 3.5r's `?faceTrim` (the balance's face model, 7.6° of uphill rail) is the balance's own
+reference, not a moment on the board. It turned the board down the face, which U.7's hold now prevents. Phase 13's
+U.7 is a yaw hand. No bias on the board's tilt has been ridden.
+
 ## Not final
 
+- **Phase 14's hand turns the board about the face's level axis, not its own long axis** (V.2c, after the smoke test
+  failed). On this line that axis is mostly the board's pitch. A hand about the long axis could not reach the targets:
+  |f·t| was p50 0.45 on phase 13's held rides.
+- **Phase 14's hand is a stiff hold on the board alone** (2000 N·m/rad and an integral). The falls under it are as much
+  the hold's, against the balance, as the tilt's own. A bias that lets the board follow the body has not been tried;
+  it is the proposed next step.
+- **Phase 14's thin cells:**
+  - B = 35 was never read, because every ride fell within its 0.25 s ramp.
+  - Past 0.6 s, B = 20–30 have 0–1 rides standing, so the ride tables there are thin.
+  - The along-path read over 0.25–0.5 s comes before most falls; over 0.25–3 s it is the survivors only.
 - **Phase 13's registered low side (U.1) caught the placed boards mid-rock.** It names the face's uphill side "low" on
   most rides. The face's own label (from the placement) is post hoc. The registered tables are in
   `out/p13-bins-band.md`, and the per-step label in `out/p13-bins-band-step.md`.
@@ -4415,3 +4694,33 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
 
     The line's last two sentences stay: what to build is your call, and the two candidates are the balance built on
     the face's own numbers and the firmer cap on the ankle.
+Items 42–45 are anchored on version 85's text (`claude/ride-everything` 13b9a323), quoted rather than by line.
+
+42. **Line 8, the version note**, before "Version 85, 2026-12-11: 3.9q phase 13": add "Version 86, 2026-12-11: 3.9q
+    phase 14 (the held bank: held 15–20° toward the top of the face, the board stays on the face but stops gaining speed,
+    and a held tilt drops the rider across; phase 13's "banks into the face" is mostly the nose lifted off the face);".
+43. **The thirteenth phase's second bullet, "What carries the line is the bank. …"**: after "for each degree the board
+    banks into the face", add "(on this line the boards point about 25–35° off straight down, so that tilt toward the
+    top of the face is mostly the nose lifted off it, and less the uphill rail: the fourteenth phase)". In its third
+    bullet, replace "(the next phase tests it)" with "(the fourteenth phase confirmed it, at a cost)".
+44. **"Next, its fourteenth phase, in tests only: …"**: done (`claude/held-line`, phase 14; tests only). In its place:
+    - Its fourteenth phase held each board's bottom tilted toward the top of the face at a set angle, with its heading
+      held on its path.
+    - **The heading.** On this wave the boards point about 25° off straight down, because they must keep pace with a
+      crest moving at 6.7 m/s and go only 9.4 m/s. That leaves about 4 m/s to go along the wave. So the tilt is mostly
+      the nose lifted off the face, and only partly the uphill rail.
+    - **The face.** Held at 15–20°, the water's push up the face meets the face's pull, and the board stays on the face.
+      The push is the hull's pressure.
+    - **The speed.** That push is the one that drove the board along its path: at 20° the board stops gaining speed,
+      and past 25° it loses speed. So the tilt can hold you on the face, but not give you speed.
+    - **The cost.** Holding the tilt takes the test hand only 4–10 N·m, because the water already pushes the board into
+      the face and your feet hold it flat. But a board held against your lean drops you across in about half a second,
+      even at its own resting tilt (10 of 15 within 2 s). Your lean ends up in the ankle, at about four times what the
+      sole can carry. In the game, the board must follow your body.
+    - **Why the fins push down the face past level.** Each side fin is toed in, so the fin on the high side pushes down
+      the face. Banked, the low-side fin comes out of the water and stops pushing back.
+45. **After item 44's text**, a new line: "Next (proposed): a small constant push on the board's tilt instead of a hold,
+    of 10–40 N·m (within what your sole can carry), to see whether it keeps the board on the face without the falls,
+    and at what speed. The speed itself would have to come from the board's speed against the crest, the only thing
+    that lets the line point along the wave." v85's last two sentences stay: what to build is your call; P2 and the
+    firmer ankle cap stay candidates.

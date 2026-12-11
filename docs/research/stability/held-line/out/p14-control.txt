@@ -1,0 +1,48 @@
+# 3.9q phase 14: the controls (V.3, V.5)
+
+## V.3, the smoke test (seed 4, 4 periods): V.2b, then V.2c
+```
+V.2b (p14smoke-v2b):
+bank20 rides 2; beta tS 0.5-2 p50 2.463 (n 99, p10 1.9209, p90 14.4416); sat mean 0.0; |qH| p50 0
+max |w| 12.80 rad/s; rows 2699, null fields 0
+V.2c (p14smoke):
+bank20 rides 2; beta tS 0.5-2 p50 20.0566 (n 57, p10 19.6624, p90 20.3347); sat mean 0.0; |qH| p50 9.904
+max |w| 4.49 rad/s; rows 2267, null fields 0
+```
+
+## V.5 control 1: the coordinator's table reproduced (tools/p13bank.py on p13/A0 band, seeds 1-8, tS 0.25-3, axis s; tools/p13bank2.py)
+```
+p13/A0 hisway:band seeds [1, 2, 3, 4, 5, 6, 7, 8], tS 0.25-3.0, on the face (ff >= 0.2), standing; across the path in the face plane, + up the face
+axis s: bank into face | steps | face slope | path from fall line | speed | wave-frame speed up the face | along the face | gravity | water | (hull+buoy) | fins | water+gravity | M a
+   b<0 |   441 |  15.9 |  30.6 |   9.3 |  -0.2 |   4.6 |  -202.6 |    25.6 |   -23.2 |   29.9 |  -177.0 |  -177.1
+   0-5 |   969 |  17.9 |  24.1 |   9.3 |  -1.6 |   3.7 |  -227.9 |    58.6 |    17.7 |   20.1 |  -169.3 |  -169.3
+  5-10 |   466 |  15.6 |  28.3 |   9.3 |  -1.1 |   4.3 |  -197.7 |    83.1 |    57.1 |    8.4 |  -114.6 |  -112.3
+ 10-15 |   158 |  17.7 |  27.6 |   9.1 |  -1.4 |   4.1 |  -225.1 |   109.8 |    96.0 |    0.3 |  -115.3 |  -106.6
+ 15-20 |   135 |  18.3 |  27.9 |   8.6 |  -0.8 |   3.9 |  -232.5 |   126.6 |   131.8 |  -13.4 |  -105.8 |  -103.0
+ 20-25 |   121 |  19.2 |  28.2 |   8.0 |  -0.4 |   3.6 |  -243.0 |   180.9 |   199.7 |  -24.6 |   -62.1 |   -61.8
+ 25-30 |    52 |  20.3 |  35.3 |   8.5 |  -0.5 |   4.7 |  -257.3 |   210.5 |   256.8 |  -48.3 |   -46.8 |   -45.8
+  >=30 |    41 |  20.3 |  40.1 |   9.2 |  -0.4 |   5.7 |  -256.7 |   222.4 |   289.0 |  -62.9 |   -34.4 |   -28.8
+p13/A0 hisway:band: steps 2383
+  flat-ish (<10): 1876 steps (79 %), from 28 rides
+  mid (10-20): 293 steps (12 %), from 28 rides
+  about level or more (>=20): 214 steps (9 %), from 25 rides
+  runs banked >= 20 deg: 26; longest 0.20 s; p50 0.13 s; runs over 0.25 s: 0
+  within-ride slope of (water up the face / gravity down it) per degree of bank: rides 28, p25 0.0155, p50 0.0199, p75 0.0252; positive in 28
+  closure on s (with Frw): slope 0.9745, residual p50 0.39 N, p90 0.87 N
+```
+
+## V.5 control 2: slip0's rows and fins' tap in p14/A0 against p13c/A0
+```
+seed 1: p13c/A0 20522 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p14/A0: []
+seed 2: p13c/A0 26476 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p14/A0: []
+seed 3: p13c/A0 24740 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p14/A0: []
+seed 4: p13c/A0 17416 rows over kinds ['b', 'f', 'lc', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w'], differing 0; kinds only in p14/A0: []
+EQUAL
+seed 1 hisway:slip0: fin tap p13c/A0 2260 rows, p14/A0 2260, differing 0
+seed 2 hisway:slip0: fin tap p13c/A0 2916 rows, p14/A0 2916, differing 0
+seed 3 hisway:slip0: fin tap p13c/A0 2767 rows, p14/A0 2767, differing 0
+seed 4 hisway:slip0: fin tap p13c/A0 1918 rows, p14/A0 1918, differing 0
+FINTAP EQUAL
+```
+
+Controls 3-5: `out/p14-read.md`, its first table.

@@ -2356,7 +2356,7 @@ V.2's hand, one impulse after the rows, fails V.3 on paper:
 
 V.3's smoke test and its pass lines are unchanged. Every other part of V stands.
 
-### V.2c (04:25 UTC, after V.3's smoke test failed, before the main runs): the hand turns the board about t
+### V.2c (04:24 UTC, after V.3's smoke test failed, before the main runs): the hand turns the board about t
 **The smoke test under V.2b failed V.3** (`p14smoke`, seed 4, `bank20` on two rides). Over tS 0.5–2 s:
 - β p50 was 2.5° against the target of 20° (p10 1.9°, p90 14.4°).
 - The hand was skipped on every step, because |f·t| was about 0.25.
