@@ -443,3 +443,30 @@ held probe on today's water with both arms). It ran 19:11:38–19:18:36 UTC.
   stops at the drive's own aim, 85°.
 - **A measured arrival**, for the replay's check: the first of these within 4 s of the label, standing: back within
   6 m of the crest after the farthest point (arrived); vW under 6 m/s (stalled); else neither.
+
+### Amendment C (2026-12-11, about 19:31 UTC; phase 1's runs are going, no row of this round has been read)
+
+**C.1 The S-lines' rows of 3.9q were read with this round's reader** (about 19:25 UTC; `tools/climbread.py` as
+committed in b5b78881, on `<scratch>/39q/runs/p2/sl/A0` and `p22/sl/P2`, seeds 1–5). These are the rows control 1
+compares this round's S-lines against. §11 said the reader would first see them after the registration. Every reader
+(`climbread.py`, `lines.py`, `controls.py` in b5b78881; `replay.py`, `heldread.py` in 438558df) was committed before
+that read. What it showed, on first up turns in A0:
+- the board is 7.1 m ahead of the crest at the label, at 10.7 m/s through the water, heading along the wave's travel
+  (θ 0.2°), with the stick at full lock for 0.60 s already;
+- 24 of 42 reach t_k (p50 2.12 s after the stick's full lock; the rider's two parts 0.73 s of it);
+- in every bin of the rail, the board's yaw rate is close to a level banked turn's at that rail and speed,
+  g tan(rail) / vW: 22.8 against 21.8 °/s at 20–25°, 37.1 against 33.0 at 30–35°, 68 against 51 at 40° or more.
+One reader column was corrected after that read (de54de58: the banked turn's reference used the bin's middle rail).
+
+**C.2 The replay (§5.3), before it sees a row.**
+- **A correction.** "The rider's delay removed" is "the measured heading moved earlier". `replay.py` read the yaw
+  rate later but started from the label's heading. It now starts from the heading the ride had that much later, as
+  §5.3's words say. The place at the label stays the ride's own; the replay does not move the turn up the face.
+- **An addition, reported beside "a real carve".** §5.3's 4.0 m is the radius of Forsyth et al. 2024's surfers'
+  bottom turn (1.9 rad/s at 7.3 m/s, a pull of 1.41 g; `docs/research/bottom-turn-entry-study.md`). The game's board
+  is at 10.7 m/s at the label. There v / 4.0 m is 153 °/s and a pull of 2.9 g. So a second carve is replayed:
+  **the real pull**, the yaw rate 1.41 g / v from the step the rail first reaches 30°, the heading stopping at 85°.
+- **The rule is unchanged:** the four registered changes are ranked as written. If "a real carve" leads and "the
+  real pull" does not reach a quarter, both are reported, and the answer is worded as "a carve tighter than a real
+  surfer's at this speed".
+

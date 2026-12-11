@@ -12,10 +12,17 @@ measured change of speed (the `f` row's `yaw`, toward the open side; the `f` row
 measured rows end first (a fall) is "neither".
 
 The changes, one at a time and in pairs:
-  delay   the rider's delay removed: the measured yaw rate read `shift` seconds later, shift the ride's own time
-          ledger's parts 1 and 2 (the median of the rides that have a ledger, for a ride that has none);
+  delay   the rider's delay removed: the measured heading moved earlier by `shift` seconds, shift the ride's own time
+          ledger's parts 1 and 2 (the median of the rides that have a ledger, for a ride that has none). The replay
+          starts at the label with the heading the ride had `shift` seconds after it, and reads the yaw rate `shift`
+          seconds later (amendment C.2), the rail with it; the change of speed stays the ride's own at each tU. The
+          place at the label is the ride's own: the replay does not move the turn up the face;
   carve   a real carve: from the first frame the rail is 30 deg or more, the yaw rate is v / 4.0 m; the heading stops
           at the drive's aim, 85 deg;
+  pull    the real pull (amendment C.2, reported beside `carve`): from the first frame the rail is 30 deg or more,
+          the yaw rate is 1.41 g / v (Forsyth et al. 2024's surfers' pull in a bottom turn, from
+          `docs/research/bottom-turn-entry-study.md`: 1.9 rad/s at 7.3 m/s, a radius of 3.8 m); the heading stops at
+          85 deg;
   nofall  no fall: past its own last standing frame, a ride that fell runs on at the median yaw rate and the median
           change of speed, at the same tU, of the rides that stood the whole 4 s (of those standing then, if fewer
           than 3 did);
@@ -92,6 +99,8 @@ def replay(r, change, shift_default, medians):
     shift = 0
     if 'delay' in change:
         shift = round(((led[1] + led[2]) if led else shift_default) / DT)
+        if n > 0:
+            th += r['ser'][min(shift, n - 1)][1] or 0.0
     gmax = g
     past = False
     carve = False
@@ -107,7 +116,7 @@ def replay(r, change, shift_default, medians):
             return 'neither', i * DT, v
         if i < n:
             a = S[i]['dv']
-            rail = S[i]['rail']
+            rail = S[min(j, n - 1)]['rail']
         elif 'nofall' in change and fell and medians['dv'][i] is not None:
             a = medians['dv'][i]
             rail = medians['rail'][i]
@@ -121,6 +130,13 @@ def replay(r, change, shift_default, medians):
                 carve = True
             if carve:
                 w = math.degrees(v / 4.0)
+            if th >= 85 and w > 0:
+                w = 0.0
+        if 'pull' in change:
+            if rail is not None and rail >= 30:
+                carve = True
+            if carve:
+                w = math.degrees(1.41 * 9.81 / max(v, 1.0))
             if th >= 85 and w > 0:
                 w = 0.0
         if 'drag' in change:
@@ -181,10 +197,12 @@ def main():
     print(f'Measured: arrived {sum(1 for x in marr if x[0] == "arrived")} (at 8 m/s or more: {sum(1 for x in marr if x[0] == "arrived" and x[2] >= 8)}; vW there p50 {med([x[2] for x in marr if x[0] == "arrived"])}), '
           f'stalled {sum(1 for x in marr if x[0] == "stalled")}, neither {sum(1 for x in marr if x[0] == "neither")}.\n')
     changes = [set(), {'delay'}, {'carve'}, {'nofall'}, {'drag'}, {'delay', 'carve'}, {'delay', 'nofall'}, {'delay', 'drag'}, {'carve', 'nofall'}, {'carve', 'drag'}, {'nofall', 'drag'},
-               {'delay', 'carve', 'nofall'}, {'delay', 'carve', 'nofall', 'drag'}]
+               {'delay', 'carve', 'nofall'}, {'delay', 'carve', 'nofall', 'drag'},
+               {'pull'}, {'delay', 'pull'}, {'pull', 'nofall'}, {'pull', 'drag'}, {'delay', 'pull', 'nofall'}, {'delay', 'pull', 'nofall', 'drag'}]
     print('| change | arrived | arrived at 8 m/s or more | share | v at the arrival p50 | time to arrive p50 s | stalled | neither |')
     print('|---|---|---|---|---|---|---|---|')
     best = None
+    pull8 = 0
     for ch in changes:
         res = [replay(r, ch, shift_default, medians) for r in mine]
         arr = [x for x in res if x[0] == 'arrived']
@@ -192,11 +210,14 @@ def main():
         name = ' + '.join(sorted(ch)) if ch else 'nothing changed'
         v50, t50 = med([x[2] for x in arr]), med([x[1] for x in arr])
         print(f'| {name} | {len(arr)} | {a8} | {100 * a8 / len(mine):.0f} % | {"—" if v50 is None else f"{v50:.2f}"} | {"—" if t50 is None else f"{t50:.2f}"} | {sum(1 for x in res if x[0] == "stalled")} | {sum(1 for x in res if x[0] == "neither")} |')
-        if len(ch) == 1 and (best is None or a8 > best[1]):
+        if len(ch) == 1 and 'pull' not in ch and (best is None or a8 > best[1]):
             best = (name, a8)
+        if ch == {'pull'}:
+            pull8 = a8
     quarter = best is not None and best[1] * 4 >= len(mine)
     verdict = 'it reaches a quarter' if quarter else 'no single change reaches a quarter, so by the rule the answer is "no one term" and the best pair is read from the table'
-    print(f'\nThe single change that most raises the arrivals at 8 m/s or more: **{best[0]}** ({best[1]} of {len(mine)}). A quarter of the first climbs is {len(mine) / 4:.1f}: {verdict}.')
+    print(f'\nThe single change that most raises the arrivals at 8 m/s or more, of the registered four: **{best[0]}** ({best[1]} of {len(mine)}). A quarter of the first climbs is {len(mine) / 4:.1f}: {verdict}.')
+    print(f'\n`carve` turns the board at v / 4.0 m whatever the speed (at 10.7 m/s that is 153 deg/s and a pull of 2.9 g). `pull` is the same turn at the real surfers\' 1.41 g (amendment C.2): {pull8} of {len(mine)} arrive at 8 m/s or more.')
 
 
 if __name__ == '__main__':
