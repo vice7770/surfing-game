@@ -11566,3 +11566,66 @@ Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fi
 **Living docs:** How the Surfer Moves version 97 (`claude/ride-everything` 57189388; the private page republished as 1797016793-138b). Option card S records his pick.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9s phase 0: the advisor's read of a real snap, checked; 3.9r's weight figures corrected; brief Amendment A
+
+**The read:** `docs/research/stability/snap-pivot/advisor-read.md` on `claude/snap-pivot` b399e44e (Fable at xhigh, read-only, handed back at about 20:22 UTC).
+- Its answers 1–4 were drafted before it opened the brief. The draft is committed beside the read.
+- Each number is labelled measured, game, computed, sketch (the advisor's own planar model with the game's fin law) or inferred.
+
+**What it says:**
+- **The yaw is cheap.** A quarter turn in 0.5 s asks about ±55 N·m of the board and legs, within the legs' 100 N·m.
+- **A snap's quarter turn** is inferred to be about half slip and half path:
+  - **the slip** is internal: the legs unwind a wound trunk, 24–47° per release within the game's bounds;
+  - **the path** is external: the water and gravity along the face.
+- **The weight is the switch.** The water's weathervane turns from holding the heading (about −1,000 N·m/rad with the weight at the stance's middle, at 9.4 m/s) to neutral with the weight at the fins (0.217 m from the tail), and to a runaway behind them. That runaway was snap-stance round 2.
+- **On flat water at 9 m/s,** a quarter turn in 0.5 s cannot be ridden away: either the path follows at 2.9 g, or the board is across its course and the nose swings back. It expects F1 to fail there.
+- **A bounded drift** (30–45° of slip, thrown at up to about 7 m/s through the water) looks rideable. It keeps about 10° on flat water and 40–45° on today's face (sketch).
+- **The gaps, ranked:**
+  1. nothing in the body or the balance rides a slide;
+  2. the face is too gentle (17° against 45–60°; the wave track's);
+  3. the fins never let go;
+  4. a flat tail makes no side force;
+  5. the arms are neither a wind-up nor a stop.
+- **The candidates, ranked:**
+  1. tail let go (bounded, with the weight as the switch);
+  2. the coiled body, as its starter;
+  3. the top of the wave, as the condition;
+  4. lean first, which is not a pivot source.
+
+  It adds a fifth: the stick-scaled drift.
+
+**My checks, on the code and 3.9r's raw rows:**
+- **Confirmed:**
+  - the geometry: the feet at 0.30 and 0.93 m from the tail, the support's back edge at 0.24 m, the fins' centroid at 0.217 m;
+  - the twist's bounds (`AttachedRider.ts`:734–735) and `RIDER_YAW_INERTIA` (`humanBalance.ts`:72);
+  - the twist pulse against 3.9r's `tw100` rows;
+  - the advisor's own correction: `tail10` moved the feet's centre of pressure only 0.011–0.019 m by +0.3–0.6 s, against the 0.10 m asked.
+- **Found while checking:** 3.9r's pressure-centre figures (`cop`, `copPre`, `copMin`) and `Ch` are measured from the board's mid-length, about 0.89 m from the tail, not from the stance's middle.
+  - Through a 1 s hold of today's Snap, the feet's centre of pressure is 0.54–0.63 m from the tail and the centre of mass 0.52–0.62 m. Snap's target is 0.39 m; the fins are at 0.217 m.
+  - So the weight stays 0.3–0.4 m ahead of the fins, where they hold the board on its path.
+  - The read had inherited 3.9r's label (its §1.5 and gap 1, item 4).
+  - This strengthens its main point.
+- **Corrected:**
+  - 3.9r's README (`claude/fast-snap` 70d06304, signed);
+  - the read (my signed note appended, the advisor's text unchanged);
+  - How the Surfer Moves version 98, step 5a (`claude/ride-everything` 3a5ee0a5; the private page republished as 1797021008-ccfe).
+- **My own error:** "at about 9 m/s" in my question to the advisor was my wording. Clip 41 gives no speed.
+
+**Brief Amendment A** (`claude/snap-pivot` b399e44e, before any row):
+- the §3.1 correction above;
+- **F1b, the exit:** 1.0 s after the release the slip is under 15°, and the heading comes back no more than 20° from its peak. This closes the nose-only gap the read found: round 2's board would have passed F1.
+- a 5.0 m/s flat-water cell, reported;
+- **phase 1 adds:**
+  - the weight's and the centre of mass's stations from the tail;
+  - the speed through the water and the slope at the press in the face snaps;
+  - a check of the read's fin-law sketch in the game's terms;
+- **the fins' law** is this track's behind a switch, and touches every turn; aeration at the lip is the wave track's;
+- **the read's owner questions** go to him at the phase-1 checkpoint, with numbers and a picture:
+  - is a bounded drift a snap for him;
+  - may flat water differ from the face;
+  - does he reopen the face's slope.
+
+**The designer** still starts after 3.9h.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
