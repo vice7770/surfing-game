@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 19:56 UTC (coordinator): G11 phase 0d (the notch fix) is dispatched at his word.**
+  - **His words:** "Yes, fix it" (19:56 UTC), answering "Fix the last foam notch too?". He had seen the side, top and
+    front sheets of phase 0c.
+  - **The fix:** the drawn copy remembers, for each column, when each crest first drew white, and a new id on that crest
+    takes that clock. It is drawn only, behind the same `?foamBody=band`. The off path and the felt table stay untouched.
+  - **The builder:** the G11 builder, Opus at high effort. It works in a separate worktree, detached at 98be5665, and
+    pushes as a fast-forward to `claude/foam-body`. The worktree serving his port 5193 stays at 98be5665 while he tests.
+  - **Evidence:**
+    - the notch closed in the top and front sheets;
+    - the 20 s count again;
+    - the felt table bit-equal with the switch on;
+    - P12;
+    - motion, with no flash at a crest restart;
+    - tsc and the tests.
+  - **Still batches:** each one is cleared with me while he tests. There is no frame-rate run in this phase. One run, for
+    the band and the notch together, will be arranged with the surfer track afterwards.
 - **Status, 2026-12-11, about 19:55 UTC (coordinator): G11 phase 0c is reviewed, and `?foamBody=band` is served to
   him on port 5193.**
   - **Built and pushed:** `claude/foam-body` 98be5665, from df92976d. The roller band is drawn by crest, in the new
