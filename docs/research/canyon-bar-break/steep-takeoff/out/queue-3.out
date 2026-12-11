@@ -1,0 +1,13 @@
+12:40:49 start s1 big variants='b1/Vm19=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 30516 (mine 1, machine 6)
+12:40:52 start s1 big variants='b1/Xm57=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 30529 (mine 2, machine 7)
+12:57:44 end b1/Xm57=&deckHollow=dry@1,5 s1 exit 0
+12:57:44 start s2 big variants='b1/Vm19=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 34271 (mine 2, machine 7)
+12:58:28 end b1/Vm19=&deckHollow=dry@1,5 s1 exit 0
+12:58:28 start s2 big variants='b1/Xm57=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 34505 (mine 2, machine 7)
+13:13:08 end b1/Vm19=&deckHollow=dry@1,5 s2 exit 0
+13:13:08 start s3 big variants='b1/Vm19=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 38739 (mine 2, machine 7)
+13:14:01 end b1/Xm57=&deckHollow=dry@1,5 s2 exit 0
+13:14:02 start s3 big variants='b1/Xm57=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 38945 (mine 2, machine 7)
+13:28:35 end b1/Vm19=&deckHollow=dry@1,5 s3 exit 0
+13:28:45 end b1/Xm57=&deckHollow=dry@1,5 s3 exit 0
+13:28:55 all done

@@ -1,0 +1,5 @@
+12:24:46 start s2 big variants='X75=' env='PRONE=on,WFACE=on,BREAKONLY=on' pid 24404 (mine 1, machine 6)
+12:24:49 start s3 big variants='X75=' env='PRONE=on,WFACE=on,BREAKONLY=on' pid 24463 (mine 2, machine 7)
+12:40:12 end X75= s2 exit 0
+12:40:22 end X75= s3 exit 0
+12:40:32 all done

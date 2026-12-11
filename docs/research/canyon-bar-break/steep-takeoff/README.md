@@ -304,3 +304,83 @@ matches base. The coordinator checked those rows and accepted the premise findin
 The take-off fit (`CANYON_TAKE_OFF_DEPTH`, `SurfZoneSimulation.ts` 1543: 0.95 + 1.11 Hs, 3.61 m at Big) lies seaward of
 nine in ten of `vb`'s Big breaks (their 90 % depth 3.17 m, seeds 1–3). It was fitted on the bars' old 0.40 onset, and its
 own comment asks for a re-measure when the bars' breaking changes. Changing it is not this round's job.
+
+## Phase 2, steps a–c: the gate lands at 7–11, so W3 waits (builder, about 13:33 UTC)
+
+### For Vicente
+
+At X, the steepest wave this water makes (the bars break at onset 0.75, a number with no source that never ships), the
+test rider stands on **11 of 46 waves** over seeds 1–3, against 2 of 39 on today's corrected water at its own start.
+That is close to the 12 the line asks for, but it is not the catch: 6 of 25 windows open on water that is already
+breaking (the line allows about 1 in 10), 10 of the 11 stands fall inside the 5 s hold, and the board does 6.9 m/s through
+the water 2 s after standing against 10.7 on today's water. A steeper wave helps the catch; it does not give a ride.
+
+### Where Big breaks (step a)
+
+| Arm (seeds 1–3, the tip's column) | Crests | Break depth, median | 90 % (the fit's) | One in ten seaward of z | Effective onset | Face at the break, median (q25–q75) |
+| --- | --- | --- | --- | --- | --- | --- |
+| base `vb` | 44 | 2.31 m | 3.17 m | −158.5 | 0.450 | 20.4° (18.8–21.9) |
+| X (0.75, unsourced) | 38 | 1.89 m | 2.40 m | −119.5 | 0.750 | 25.2° (21.3–28.1) |
+
+X's start by the rule: 3 + 50 × 2.40 − 180.5 = **−57.5 m** (base: −19 m). The catch runs read the same breaks again
+(base 46 crests, X 40) and agree within 0.1 m.
+
+### The catch, paired by seed (step b)
+
+Bot b1 with `&deckHollow=dry@1,5`, `none:straight`, prone, corrected water (`&flowW=kinematic&barBreak=vb`), Canyon B
+at Big, seeds 1–3. K0 and T are the surfer track's 3.9k rows at −12 m (old water; read here for comparison only).
+
+| Arm | Start | Waves | Windows | Stands | Stand km/h, median (range) | In 15–19 | L1 | L3 (brk ≥ 0.3) | Falls ≤ 2 s / ≤ 5 s | vW at 2 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| base `vb` | −19 m | 39 | 17 | **2** | 13.4 (12.3–14.5) | 0 | no | 1 of 17 | 2 / 2 of 2 | none |
+| X (0.75, unsourced) | −57.5 m | 46 | 25 | **11** | 18.4 (12.6–24.0) | 4 | no (11 < 12) | **6 of 25: fails** | 2 / 10 of 11 | 6.94 m/s |
+| K0 (today's water, kennedy) | −12 m | 42 | 12 | 3 | 13.0 (12.0–14.7) | 0 | no | 0 of 12 | 3 / 3 of 3 | none |
+| T (today's water) | −12 m | 42 | 26 | 19 | 21.0 (12.0–27.6) | 3 | no | 0 of 26 | 3 / 4 of 19 | 10.69 m/s |
+
+Per seed, X against base: seed 1, 3 against 1; seed 2, 4 against 1; seed 3, 4 against 0. One of X's stands (s2 w13)
+opened on brk 0.46; without it X stands on 10.
+
+**The face, per window (opening to +1 s):**
+
+| Arm | `sM` median over each window | Steepest `sM` | Wave-only face, steepest | ... on stands | ... on misses | Angle to the face |
+| --- | --- | --- | --- | --- | --- | --- |
+| base `vb` | 15.6° | 17.8° | 20.4° (19.2–21.5) | 21.5° (n 2) | 20.4° (n 15) | 10.2° |
+| X | 19.3° | 21.4° | 24.8° (22.8–27.4) | 26.5° (n 11) | 24.1° (n 14) | 12.8° |
+
+The board feels 3–4° less than the steepest chord of the wave around it on both arms.
+
+**Where the steep part sits against the board's middle** (at each window's steepest moment; dz + means the chord's centre
+is shoreward of the board's centre of mass, down the face; dh + means the chord's surface is above the surface under the
+board):
+
+| Arm | All windows: dz, median (q25–q75) | dh | Stands: dz | dh | Misses: dz | dh |
+| --- | --- | --- | --- | --- | --- | --- |
+| base `vb` | +1.62 m (+1.16 to +1.89) | −0.52 m | +1.71 m | −0.59 m | +1.62 m | −0.43 m |
+| X | +0.57 m (−0.21 to +1.25) | −0.36 m | +0.57 m | −0.36 m | +0.45 m (−0.87 to +1.50) | −0.17 m |
+
+The answer to "does the board sit below the steep part?" is **no: it sits above and behind it.** On base `vb`, in 15 of 17
+windows the steepest 2 m of face is 1.2–1.9 m shoreward of the board's middle and about half a metre lower: the board is
+still on the gentler slope near the crest when the wave is steepest. On X the steep part is closer (0.6 m) and more
+stands come; X's stands sit with the chord 0.4–1.2 m ahead. Where X's chord sits behind the board (dz < 0, 7 windows),
+the board has slid down ahead of the steep part, and 5 of those 7 open with the lip already breaking (brk 0.18–0.58):
+none stood. Along shore the chord lies a median 2.8 m (X) and 3.9 m (base) from the board, mostly on the downcoast side
+on base.
+
+### The gate (step c)
+
+X's total over seeds 1–3 is **11 stands**: the 7–11 band. **I report and wait.** A′ (`?barBound=0.55`, `0.50`) is not
+run. L3 also fails on X (6 of 25 windows on breaking water), so even at 12 X would not have passed the gate.
+
+### Other results
+
+- **The full test run** of the three touched files (`SurfZoneSimulation.test`, `PhysicalMode.test`,
+  `Bathymetry.test`, one worker) passed: 3 files, 282 tests, in 6651 s (11:22–13:13 UTC). The slow file was not
+  isolated; the run shared the machine with the surfer track's tests and four to five game processes.
+- **The new probe fields** changed only the `wf` rows' read-only code (bundle diff checked); the catch rows' old kinds
+  were not re-compared against C0, since C0's arms did not change and no old row's code moved.
+
+### Files
+
+- `out/breaks-X75.txt`: X's break depths, seeds 1–3 (step a).
+- `out/catch.txt`: the paired catch, seeds 1–3, every window (step b).
+- `jobs-2-xbd.txt`, `jobs-3-catch.txt`, `out/queue-2.out`, `out/queue-3.out`: the job lines and the queue's log.

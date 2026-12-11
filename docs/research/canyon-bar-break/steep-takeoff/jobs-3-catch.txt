@@ -1,0 +1,7 @@
+# W3 step b (the re-registration): the catch paired by seed, base vb at its rule start (-19 m: 3 m seaward of its 90 % break depth 3.17 m at the tip, seeds 1-3) and X (barBound 0.75, UNSOURCED) at its own (-57.5 m: 90 % 2.40 m). K0's job line otherwise.
+catch|b1/Vm19=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&startOut=-19||PRONE=on,WFACE=on
+catch|b1/Xm57=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&barBound=0.75&startOut=-57.5||PRONE=on,WFACE=on
+catch|b1/Vm19=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&startOut=-19||PRONE=on,WFACE=on
+catch|b1/Xm57=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&barBound=0.75&startOut=-57.5||PRONE=on,WFACE=on
+catch|b1/Vm19=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&startOut=-19||PRONE=on,WFACE=on
+catch|b1/Xm57=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&barBound=0.75&startOut=-57.5||PRONE=on,WFACE=on
