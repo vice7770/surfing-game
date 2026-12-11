@@ -5,6 +5,39 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 19:20 UTC (coordinator): a new track, the beach walk. Codex's beach preview has been
+  reviewed, and walk-map round 1 has been dispatched at his word.**
+  - **Codex's work:** `codex/canyon-beach-preview` d5352f09, pushed about 18:19 UTC.
+    - **What it adds:** "Walk the beach" on the surf screen. You walk the Canyon beach carrying the board, with
+      footprints and more shoreline detail.
+    - **The animation:** a board-carry stride taken from two Pexels walking clips with Google's MediaPipe pose model.
+    - **Its base:** the game of 11-27, 599 commits behind his ride build. Nine files were changed on both sides.
+    - **My check:** tsc is clean, and its 7 test files pass (85 tests).
+    - **Served to him** on port 5195 at his "Yes, serve it" (18:25 UTC).
+  - **What the videos drive:** only 10 small numbers per sample. These are:
+    - the moving foot's progress, lift and tilt;
+    - the hips' side sway and height;
+    - the chest's lean, side bend and twist;
+    - the free hand's offsets.
+
+    The knees and thighs are IK from where each foot is, and the pelvis never rotates. The shoulders and elbows
+    follow the hands, and the head only turns to look ahead.
+  - **His words:**
+    - 18:34 UTC: "it works, thew walking needs to be mapped properly"; 18:35 UTC: "to surfers actual movements".
+    - 18:38 UTC: "also needs to be mapped to the controllers too later".
+    - 19:15 UTC: "Yes, build it", answering "Build the full-body walk mapping from the videos?".
+  - **Walk-map round 1** (`claude/beach-walk-map`, brief 87c02c2d; Opus at high effort):
+    - **The mapping:** every bone is mapped from the pose data, behind `?beachWalk=full`. With the switch off, the
+      walk stays exactly Codex's.
+    - **The check:** the pose data is checked against hand measurements before it is used. The round stops if the
+      check fails.
+    - **What it keeps:** feet stay planted on the sand, the right hand stays on the rail, and walking speed drives
+      the gait.
+    - **The controller mapping** is the next round, as he asked ("later").
+    - **Approved downloads:** the two Pexels clips (6.1 MB and 33.5 MB), the pose model (30.7 MB) and its runtime.
+    - **Browser use** is asked for first, and game pictures need his go.
+  - **Snap:** his answer "Design a pivot" (19:09 UTC) has gone to the surfer track. It records that round, which runs
+    after 3.9h.
 - **Status, 2026-12-11, about 18:03 UTC (coordinator): G11 phase 0b reviewed; his word "Yes, build it" starts the
   band fix.**
   - **The cause of his mid-face foam** (`claude/foam-body` 69fad388; my signed check df92976d):
