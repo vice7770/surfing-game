@@ -10677,3 +10677,70 @@ It reports the balance reserve, the body's lean into the face, the falls and the
 - **P2, the ankle cap and the line's build.** 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 17 reviewed: the rider cannot yet hold the bank; the balance fights its moment
+
+**The builder's result** (`claude/held-line` 56f9e7d3, docs b39a2890; tests only, no `src`):
+- **Registrations:** Z at 07:19, before the smoke run (07:27) and the main runs (from 07:28). Z.3b (07:28) changed rows only, a booking fix.
+- **The test:** phase 16's 20° bank hand stays inside the solve. A share of its moment now goes through the standing solve's lean rows, so the body takes the reaction and the board still feels the whole moment.
+- **The arms:** bank20 (control), bank20b (the whole reaction on the body) and bank20h (half).
+
+**Verified with my own scripts** [M]:
+- **Control 1:** bank20's rows equal p16h's in every kind. Only the new `bd` kind is added.
+- **Falls,** within 2 s / 4 s / by 8 s:
+
+| Arm | Falls |
+|---|---|
+| bank20 | 0 / 1 / 10 |
+| bank20b | 15 / 15 / 15 |
+| bank20h | 3 / 4 / 12 |
+
+  On bank20b all 22 placed rides fall by 1.0 s, p50 0.58 s. The builder gives 0.42–1.00 s on the 15 V.7 rides.
+- **V.7:**
+
+| Arm | (a) | (b) | Verdict |
+|---|---|---|---|
+| bank20h | −0.8 N | 9 | meets |
+| bank20b | −116.8 N | 0 | fails |
+
+- **Moments while standing,** tS 0.25–3 s, p50:
+
+| Arm | Bank hand, qH | Ledger's rider entry (hand + coupling) |
+|---|---|---|
+| control | 32.8 N·m | 68.3 N·m |
+| h | 67.2 N·m | 71.1 N·m |
+
+  The total into the face stays about 70 N·m. In h the hand carries nearly all of it, and the rider's own share falls from about 35 to about 4. The builder gives +30.9 and −3.6.
+- **Not re-derived:**
+  - the reserve (0.295, 0.002 and 0.234 p50);
+  - the body's lean and centre of mass;
+  - the limiter at each fall;
+  - the ankle figures (bank20b's p90 is 564 N·m).
+- **Controls 2 and 3 fail on bank20b:**
+  - only 66 % of its substeps were paired;
+  - its β p50 is 18.8°.
+
+  Both follow from the fight itself, since the coupling lets go while the ankle saturates. If anything, they make bank20b's falls conservative.
+
+**Reading** [I]:
+- The balance is not told about the moment, so it treats the reaction as a push to undo and fights it through the ankle.
+- With half the reaction, it leans the rider slightly out and leaves the bank to the hand.
+- A surfer carries the reaction by hanging their weight into the face, about 10° for 70 N·m (asin(M/(m g L)), with m 73 kg and L 0.57 m). Nothing in the game asks for that lean.
+
+**Dispatched, phase 18** (07:51 UTC; same builder, opus, high; tests only): a lean into the face asked through the channel the player's stick drives. Arms:
+- control: bank20b, byte-equal;
+- bank20b with a 10° and with a 15° lean;
+- the lean alone at 10° and at 15°, with no bank hand.
+
+It reports the bank the lean produces, V.7, the falls and their place, the moments, the ankle, the reserve, the lean reached and the yaw hand's moment. The builder checked the prior attempt: the 2026-09-30 lean-in study fed a turn's forward lean, and its riders fell. This lean is static and sized to the moment.
+
+**Living docs:** How the Surfer Moves version 90 (`claude/ride-everything` bc732814; the private page republished).
+
+**Open for Vicente:**
+- The build: P2, or a lean into the face with the bank and a turn down before the crest.
+- The ankle cap.
+- `?flowW`.
+- The other direct pushes.
+- 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
