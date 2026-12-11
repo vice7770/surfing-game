@@ -10606,3 +10606,74 @@ Which of these becomes a game move is Vicente's call.
 - What to build for the line, P2 and the ankle cap. 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 16 reviewed: the hands rerun inside the solve; a 20° bank held toward the top of the face holds the line
+
+**The builder's result** (`claude/held-line` d6856079, docs cf0d6cb9; tests only, no `src`):
+- **Registrations:** Y at 05:58 and Y.7 at 06:11, each before its runs.
+- **The switch:** a probe switch, `HANDS=yaw,bank,push`, adds each hand's moment to the solve's right-hand side in `AttachedRider.coupleYaw`. Unset, the hands kick as before.
+- **Mechanism, Y.1** [M]: a steady 10 N·m, kicked, heels the board 15° in 0.05 s and books +257 N·m of added mass. In the solve it heels 0.23° and books −4 N·m. The standing rider shares the push.
+- **Reruns in the solve** (U.7's 15 rides), falls within 2 s / 4 s / by 8 s:
+
+| Arm | Falls |
+|---|---|
+| slip0 | 0 / 0 / 8 |
+| rail10 | 0 / 0 / 10 |
+| rail20 | 1 / 4 / 12 |
+| rail40 | 12 / 13 / 15 |
+| nose20 | 0 / 0 / 8 |
+| nose40 | 0 / 0 / 7 |
+| bank15 | 1 / 1 / 5 |
+| bank20 | 0 / 1 / 10 |
+| bank25 | 5 / 6 / 13 |
+
+- **bank20 meets V.7**, the first arm of the round to do so.
+- **The water rights a banked board in the solve.** Its pressure rolls the board out: −58 N·m at 20°. The added-mass entry stays within −2.4 N·m.
+- **The nose barely moves:** 40 N·m lifts it 0.4°.
+- **Which earlier readings stand** (all four kicking hands found with `git log -S applyImpulse`):
+
+| Reading | Verdict |
+|---|---|
+| Phase 9's hold (rerun, Y.7: 22 of 22 within 2 s) | stands |
+| Phase 13's held heading | stands |
+| Phase 14's tilt and face | stand |
+| Phase 14's falls, cost and speed | fall |
+| Phase 15's results | all fall |
+| Phase 11's hold arms | likely stands [I]; not rerun |
+
+**Verified with my own scripts** [M]:
+- **Control 1:** every row kind phase 15 wrote is byte-equal in `p16m-imp`'s slip0 over the whole ride. Only the new `am` kind is added.
+- **Mechanism:** rail10 less slip0, roll about the long axis by tS 0.05 s, p50 over 23 paired rides: 15.95° kicked, 0.22° in the solve.
+- **Falls:** all nine arms match exactly. Phase 9's hold in the solve: 22 of 22 within 2 s, p50 0.83 s.
+- **V.7 on the same 15 rides** (`p16check.py`):
+
+| Arm | (a) M a·s p50, tS 0.25–3 s on the face | (b) at 4 s |
+|---|---|---|
+| bank20 | +4.4 N (meets) | 12 on the face at ≥ 8 m/s, of 14 standing (meets) |
+| slip0 | −151 N | 2 |
+
+  Every other arm fails.
+- **bank20's hand while standing** (tS 0.25–3 s): |qH| p50 36 N·m, |mH| 41 N·m; β p50 20.0.
+- **bank20's speed and place:** ground speed p50 9.4–9.6 m/s from 2 to 8 s. The line runs 4.6–5.4 m ahead of the crest at 2–5 s, then 2.8 m by 8 s.
+- **bank20's falls:** all 10 come at the crest, between 3.42 and 7.82 s: −0.31 to +0.31 m from it, ff 1.0, at the fall row. The builder gives 0.5–1.0 m, a little before the fall.
+- **Not re-derived:** the coupling's 31 N·m, the ankle p90 (67 N·m over 0.25–3 s, 120 over 0–0.5 s), the water's righting moments by β, the nose's 0.4°, and the predictions.
+
+**Reading** [I]:
+- A board banked about 20° into the face keeps the wave's speed along it. That is the first evidence this round that the face can supply speed after the catch, his complaint 2.
+- But it was held by an outside hand, and the line climbs to the crest. Nothing turned it down.
+- Holding 20° takes about 70 N·m into the face. The rider's coupling already gives about 30 of it.
+
+**Dispatched, phase 17** (07:09 UTC; same builder, opus, high; tests only): the bank's moment made the rider's, on the board inside the solve with its reaction on the body. Arms:
+- the outside hand (control);
+- the full reaction on the body;
+- half the reaction on the body.
+It reports the balance reserve, the body's lean into the face, the falls and their place, V.7 and the ankle.
+
+**Living docs:** How the Surfer Moves version 89 (`claude/ride-everything` 58905ab0; the private page republished).
+
+**Open for Vicente:**
+- **`?flowW`:** his address leaves it off, so the steady radiation lift (117–321 N) the advisor saw is in the water he rides. 3.9g's kinematic switch exists; trying it is his call.
+- **The other direct pushes:** the leash, the detached surfer, board recovery and duck diving push the same way.
+- **P2, the ankle cap and the line's build.** 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
