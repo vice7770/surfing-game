@@ -4028,7 +4028,7 @@ why V.2c's hand turns the board about the face's level axis t, and books its rol
 | pitch part | −8.9 | 3.8 | 4.8 | 6.1 | 3.9 | 6.9 |
 
 - Over tS 0–3 s, the ramp included, |moment| is p90 24–64 N·m and at most 80–266 N·m.
-- The yaw hand's moment stays at a few N·m.
+- The yaw hand's moment toward the low side is p50 −1 to 4 N·m at B = 0–25 (0.6 on `slip0`), and 16 N·m at B = 30.
 
 **Why the hand's moment is small: the water and the rider pull against each other.** Means over the same steps,
 + into the face:
