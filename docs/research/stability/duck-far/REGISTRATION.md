@@ -272,3 +272,12 @@ board), so at the meeting the duck input never reached them: no dive, and a setb
 before the press (divers) or the broken water's arrival (on top), that is, its first separation is at or after that time
 (`swimSep ≥ 0`). The others are counted apart, per way and water, as "off the board before the meeting", with their cause.
 This changes no run; `tools/read.py` applies it.
+
+## A3. Readers (2026-12-11, about 19:01 UTC; no run changed)
+
+- `tools/controls.py c3 <T survey> <K survey>`: control C3 of A1.
+- `tools/drivers.py` (new): the world pitch split into the surface's slope, the board's trim on it before the press and the
+  dive's own turn against the surface; each term's mean moment over 0–0.3 s and from 0.3 s to the highest pitch. Two
+  **exploratory** readings, written after T's first rows were read and not registered: the dives grouped by the slope under
+  the board at the press, and the board and swimmer after the release. They are reported as such.
+- `tools/figure.py`: one row per dive (Canyon dives, then the flat dive).

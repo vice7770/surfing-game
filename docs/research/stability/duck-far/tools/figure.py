@@ -1,13 +1,15 @@
-"""3.9k part 6: the picture for Vicente. The board's pitch and depth over time through one far-out dive on the Canyon,
-beside a dive on flat water. Writes an SVG (no plotting library here); `qlmanage -t -s 1400 -o <dir> <svg>` makes the PNG.
+"""3.9k part 6: the picture for Vicente. The board's pitch and depth over time through far-out dives on the Canyon, beside a
+dive on flat water: one row per dive, pitch on the left, depth on the right. Writes an SVG (no plotting library here);
+`qlmanage -t -s 1400 -o <dir> <svg>` makes the PNG.
 
-usage: python3 -I figure.py <sea rows.jsonl> <seed> <set> <variant> <flat rows.jsonl> <flat variant> <out.svg>
+usage: python3 -I figure.py <out.svg> <flat rows.jsonl> <flat variant> [<sea rows.jsonl> <seed> <set> <variant> <title>]...
+The Canyon dives come first, the flat dive last.
 """
 import json
 import sys
 
-sea_path, seed, set_id, variant, flat_path, flat_variant, out = sys.argv[1:8]
-seed, set_id = int(seed), int(set_id)
+out, flat_path, flat_variant = sys.argv[1:4]
+picks = [sys.argv[i:i + 5] for i in range(4, len(sys.argv), 5)]
 
 
 def load(path, pick):
@@ -24,17 +26,23 @@ def load(path, pick):
     return series, summary
 
 
-sea, sea_dx = load(sea_path, lambda r: r.get('seed') == seed and r.get('set') == set_id and r.get('v') == variant)
-flat, flat_dx = load(flat_path, lambda r: r.get('v') == flat_variant)
+cases = []
+for path, seed, set_id, variant, title in picks:
+    rows, dx = load(path, lambda r, s=int(seed), k=int(set_id), v=variant: r.get('seed') == s and r.get('set') == k and r.get('v') == v)
+    cases.append((rows, dx, title, True))
+rows, dx = load(flat_path, lambda r: r.get('v') == flat_variant)
+cases.append((rows, dx, 'Flat water: ' + flat_variant.replace('flat ', '').replace('@', ' s press, from '), False))
 
-W, H = 1400, 1400
-T0, T1 = -1.0, 6.0
-panels = {
-    # (column, row): (x0, y0, w, h)
-    (0, 0): (110, 150, 560, 470), (1, 0): (790, 150, 560, 470),
-    (0, 1): (110, 760, 560, 470), (1, 1): (790, 760, 560, 470),
-}
-PITCH = (-60.0, 90.0)
+N = len(cases)
+PH, GAP, TOP = 270, 130, 150
+W, H = 1400, TOP + N * (PH + GAP) + 50
+T0, T1 = -1.0, 8.0
+panels = {}
+for i in range(N):
+    y = TOP + i * (PH + GAP)
+    panels[(0, i)] = (110, y, 560, PH)
+    panels[(1, i)] = (790, y, 560, PH)
+PITCH = (-90.0, 90.0)
 DEPTH = (-0.5, 2.0)
 svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="Helvetica, Arial, sans-serif">',
        f'<rect width="{W}" height="{H}" fill="white"/>']
@@ -94,37 +102,31 @@ def lie(dx):
 
 
 NOSE, DECK, TAIL, SURF = '#1f5fbf', '#2e8b57', '#c0582a', '#777'
-for col, (rows, dx, title) in enumerate([(sea, sea_dx, 'The Canyon, far out'), (flat, flat_dx, 'Flat water')]):
+for i, (rows, dx, title, canyon) in enumerate(cases):
     t_end, lab = ends(dx)
-    sx, sy = frame(col, 0, PITCH, [-60, -30, 0, 30, 60, 90], 'pitch, degrees (+ nose up)', f'{title}: the board\'s pitch')
-    if col == 0:
+    sx, sy = frame(0, i, PITCH, [-90, -45, 0, 45, 90], 'pitch, ° (+ nose up)', f'{title}: pitch')
+    if canyon:
         line(sx, sy, [(r['t'], r['slope']) for r in rows], SURF, 2, '3,4', PITCH)
     line(sx, sy, [(r['t'], r['pit']) for r in rows], '#222', 3, None, PITCH)
-    event(sx, (col, 0), t_end, lab)
-    event(sx, (col, 0), lie(dx), 'lying again', '#2e7d32', 46)
-    sx, sy = frame(col, 1, DEPTH, [-0.5, 0, 0.5, 1.0, 1.5, 2.0], 'depth under the surface, m', f'{title}: how deep the board is')
+    event(sx, (0, i), t_end, lab)
+    event(sx, (0, i), lie(dx), 'lying again', '#2e7d32', 46)
+    sx, sy = frame(1, i, DEPTH, [-0.5, 0, 0.5, 1.0, 1.5, 2.0], 'depth, m', 'depth under the surface')
     line(sx, sy, [(r['t'], r['dN']) for r in rows], NOSE, 2.5, None, DEPTH)
     line(sx, sy, [(r['t'], r['dM']) for r in rows], DECK, 3, None, DEPTH)
     line(sx, sy, [(r['t'], r['dT']) for r in rows], TAIL, 2.5, None, DEPTH)
-    event(sx, (col, 1), t_end, lab)
-    event(sx, (col, 1), lie(dx), 'lying again', '#2e7d32', 46)
+    event(sx, (1, i), t_end, lab)
+    event(sx, (1, i), lie(dx), 'lying again', '#2e7d32', 46)
 
 # Legends.
-lx, ly = 110, 690
-for color, label, dash in [('#222', 'board pitch', None), (SURF, 'the water surface\'s slope along the board (Canyon)', '3,4')]:
-    svg.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 40}" y2="{ly}" stroke="{color}" stroke-width="3"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
-    text(lx + 50, ly + 6, label, 18)
-    lx += 260 if label == 'board pitch' else 0
-lx, ly = 110, 1300
-for color, label in [(NOSE, 'nose'), (DECK, 'middle of the deck'), (TAIL, 'tail')]:
-    svg.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 40}" y2="{ly}" stroke="{color}" stroke-width="3"/>')
-    text(lx + 50, ly + 6, label, 18)
-    lx += 250
-svg.append(f'<rect x="{lx}" y="{ly - 10}" width="40" height="20" fill="#f1ead8"/>')
-text(lx + 50, ly + 6, 'the press (1.5 s)', 18)
+lx, ly = 110, H - 40
+for color, label, dash in [('#222', 'board pitch', None), (SURF, 'water surface slope', '3,4'), (NOSE, 'nose', None), (DECK, 'deck middle', None), (TAIL, 'tail', None)]:
+    svg.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 36}" y2="{ly}" stroke="{color}" stroke-width="3"' + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
+    text(lx + 44, ly + 6, label, 18)
+    lx += 150 + 9 * len(label)
+svg.append(f'<rect x="{lx}" y="{ly - 10}" width="36" height="20" fill="#f1ead8"/>')
+text(lx + 44, ly + 6, 'the press (1.5 s)', 18)
 text(110, 60, 'The duck dive far out on the big wave, against the same dive on flat water', 28, 'start', 'bold')
-sub = f'Today\'s water (T), seed {seed}, {variant}. Flat: {flat_variant.replace("flat ", "").replace("@", " s press, from ")}.'
-text(110, 98, sub, 19, fill='#444')
+text(110, 98, "Today's water (T), the Canyon, Big. Each row is one dive; time from the press.", 19, fill='#444')
 svg.append('</svg>')
 open(out, 'w').write('\n'.join(svg))
-print(f'{out}: {len(sea)} Canyon rows, {len(flat)} flat rows; ends {ends(sea_dx)} / {ends(flat_dx)}')
+print(f'{out}: ' + '; '.join(f'{c[2]}: {len(c[0])} rows, end {ends(c[1])}' for c in cases))

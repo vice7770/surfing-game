@@ -101,7 +101,34 @@ def c2(path):
     print(f'C2: {n} shared frames, {bad} differ ->', 'pass' if n > 0 and bad == 0 else 'FAIL')
 
 
-if sys.argv[1] == 'c1':
+def c3(t_path, k_path):
+    """C3 (amendment A1): K's sea survey equals T's at every shared row, every value of the line (to 1e-6)."""
+    def load(p):
+        out = {}
+        for line in open(p):
+            r = json.loads(line)
+            out[round(r['sea'], 3)] = r
+        return out
+    t, k = load(t_path), load(k_path)
+    shared = sorted(set(t) & set(k))
+    bad = 0
+    worst = 0.0
+    for sea in shared:
+        a, b = t[sea], k[sea]
+        if a.get('from') != b.get('from') or len(a['line']) != len(b['line']):
+            bad += 1
+            continue
+        d = max((abs(x - y) for pa, pb in zip(a['line'], b['line']) for x, y in zip(pa, pb)), default=0.0)
+        worst = max(worst, d)
+        if d > 1e-6:
+            bad += 1
+    print(f'C3 {k_path.split("/")[-1]} against {t_path.split("/")[-1]}: {len(shared)} shared rows, {bad} differ (worst {worst:.3g})')
+    print('C3 pass' if shared and bad == 0 else 'C3 FAIL')
+
+
+if sys.argv[1] == 'c3':
+    c3(sys.argv[2], sys.argv[3])
+elif sys.argv[1] == 'c1':
     c1(sys.argv[2], int(sys.argv[3]), float(sys.argv[4]) if len(sys.argv) > 4 else 3.0)
 else:
     c2(sys.argv[2])
