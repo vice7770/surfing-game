@@ -42,6 +42,19 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 09:57 UTC (surfer track): 3.9q phase 20 reviewed. Holding off the balance's roll push
+  doubles the rider's push but leaves it far short; phase 21 (aim at the offset from the force line) dispatched.**
+  - **The test** (`claude/held-line` cceeacae, docs b031db32; probe-only rewrite, no src):
+    - The feet's push rises 13-21 -> 30-43 N.m, against ~70 needed.
+    - The board banks 1-2 deg more, and no line holds.
+    - The balance's other terms take back the rest, because it aims at a lean from the vertical.
+    - It is safe alone. Holding the yaw aim off too is not (7-8/15 fall within 2 s).
+  - **Verified:** control 1, the falls and V.7.
+  - **Records:** HtSM v93 adc22d5c (republished); consult ffb81802.
+  - **Phase 21** (09:55, same builder, opus, high; probe-only): the ankle aimed at about 10 deg off the force line,
+    with a slow capped integral. Does the rider hold about 70 N.m, stay up, bank 15-20 deg and hold the line?
+  - **For Vicente:** the build (P2's aim), the ankle cap, `?flowW` and the other direct pushes. 3.9h waits for the
+    line.
 - **Status, 2026-12-11, 09:06 UTC (surfer track): 3.9q phase 19 reviewed. The balance's flat-water picture of the
   lean cancels it; phase 20 (the roll aim held off) dispatched.**
   - **The test** (`claude/held-line` be5e0ab3, docs b5810feb; reads plus a read-only tap):
