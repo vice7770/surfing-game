@@ -52,6 +52,8 @@ const CLIMB_RATE = 1.5;
  * pair), by 25–45° over the climb; from 11° and 14° toward, the pair went over and the rider came off again 0.3–0.7 s
  * after lying down. From a level deck the same climb ends within the prone balance's reach. 'world': level is the
  * world's horizontal. 'water': the water's surface under the board (as the prone balance keeps, PRONE_ROLL_SHIFT).
+ * 'rail': only the rail on the swimmer's side is read: it may not be more than CLIMB_LEVEL down from the water's level
+ * (a deck tilted away, or pitched, is climbed as it ships; so is a board whose deck the chest is already over).
  * No force changes: the hands, the hold and the climb are as they ship.
  */
 const CLIMB_LEVEL = (8 * Math.PI) / 180;
@@ -118,7 +120,7 @@ export class BoardRecovery {
    * waited 2–16 s, or never came. By default, once the hands have the board deck-up and turned (`align`) with the chest
    * by it, the rider climbs on from where the body is (`climb-ready`).
    */
-  constructor(private readonly rider: DetachedSurfer, private readonly options: { swim?: 'old'; climbLevel?: 'world' | 'water' } = {}) {}
+  constructor(private readonly rider: DetachedSurfer, private readonly options: { swim?: 'old'; climbLevel?: 'world' | 'water' | 'rail' } = {}) {}
 
   /** Whether a grab now would reach: the chest near enough to the board, and not moving away from it too fast. */
   inReach(board: BoardContactBody): boolean {
@@ -141,7 +143,7 @@ export class BoardRecovery {
 
   /**
    * Apply force impulses; no position or velocity is assigned directly. `waterUp`: the water's surface normal under the
-   * board, read only with `climbLevel: 'water'` (step 3.9k part 5).
+   * board, read only with `climbLevel: 'water'` or `'rail'` (step 3.9k part 5).
    */
   step(dt: number, board: BoardContactBody, waterUp?: Vector3): RecoveryState {
     if (this.state === 'free') return this.state;
@@ -197,6 +199,14 @@ export class BoardRecovery {
     const deck = this.deck.set(0, 1, 0).applyQuaternion(board.orientation);
     // The diagnostic knob (`wobbleKnobs.ts`, `climbLevelDeg`; off by default, read by no address): the angle, degrees.
     const limit = WOBBLE.climbLevelDeg >= 0 ? (WOBBLE.climbLevelDeg * Math.PI) / 180 : CLIMB_LEVEL;
+    if (reference === 'rail') {
+      // The rail on the swimmer's side: how far it is down from the water's level. A chest over the deck has no near rail.
+      const chest = this.local.subVectors(this.rider.nodes[1].position, board.position).applyQuaternion(this.inverse.copy(board.orientation).invert());
+      if (Math.abs(chest.x) <= board.halfExtents.x) return true;
+      const across = deck.set(1, 0, 0).applyQuaternion(board.orientation);
+      const roll = Math.asin(Math.max(-1, Math.min(1, waterUp ? across.dot(waterUp) : across.y)));
+      return -Math.sign(chest.x) * roll < limit;
+    }
     return (reference === 'water' && waterUp ? deck.dot(waterUp) : deck.y) > Math.cos(limit);
   }
 

@@ -654,7 +654,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
-    // `?climbLevel=world|water`: after a fall, the swimmer climbs back on only once the hands have the deck within 8° of level (the world's, or the water's surface under the board); from a deck tilted toward the swimmer the pair rolled over during the climb (step 3.9k part 5, `docs/research/stability/climb-hold/`); opt-in.
+    // `?climbLevel=world|water|rail`: after a fall, the swimmer climbs back on only once the hands have the deck within 8° of level (the world's, or the water's surface under the board), or (`rail`) the rail on the swimmer's side no more than 8° down; from a deck tilted toward the swimmer the pair rolled over during the climb (step 3.9k part 5, `docs/research/stability/climb-hold/`); opt-in.
     ...climbLevelSwitch(),
     // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in. `?frontPump=legs`: the leg-driven press instead: once the body stops rising on its legs, the legs bend and press the board in a smooth 0.05 m dip over 0.6 s (less in deeper stances), the drive from the feet's press (step 3.9p, `docs/research/stability/front-pump-legs/`; provisional); opt-in.
     ...frontPumpSwitch(),
@@ -1599,14 +1599,15 @@ export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
 }
 
 /**
- * The `?climbLevel=world|water` dev switch (`SurfZoneConfig.climbLevel`, step 3.9k part 5; `docs/research/stability/climb-hold/`):
+ * The `?climbLevel=world|water|rail` dev switch (`SurfZoneConfig.climbLevel`, step 3.9k part 5; `docs/research/stability/climb-hold/`):
  * opt-in. After a fall the swimmer climbs back on only once the hands have the deck within 8° of level: the world's
- * horizontal ('world') or the water's surface under the board ('water'); today the deck need only be up within 32°
- * (`BoardRecovery`). Anything else, and an online room, today's climb.
+ * horizontal ('world') or the water's surface under the board ('water'); or ('rail') only once the rail on the swimmer's
+ * side is no more than 8° down from the water's level. Today the deck need only be up within 32° (`BoardRecovery`).
+ * Anything else, and an online room, today's climb.
  */
-export function climbLevelSwitch(search?: string): { climbLevel?: 'world' | 'water' } {
+export function climbLevelSwitch(search?: string): { climbLevel?: 'world' | 'water' | 'rail' } {
   const v = devParam('climbLevel', search)?.trim().toLowerCase();
-  return v === 'world' || v === 'water' ? { climbLevel: v } : {};
+  return v === 'world' || v === 'water' || v === 'rail' ? { climbLevel: v } : {};
 }
 
 /**

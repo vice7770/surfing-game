@@ -171,3 +171,15 @@ new starts: on the coordinator's HOLD the running job finishes and nothing start
   more read of the water (`sampleAt` at the board's place), in the probe only. C-off checks on rows that it changes
   nothing. Two flat jobs had run from the first bundle (`off-T`, `world-T`, 14:58:29–14:59:19 UTC). They were deleted
   unread and run again from the new bundle; the queue was held while it was rebuilt.
+- **A2, 2026-12-11 about 15:03 UTC, before any Canyon job and before any registered row of the arms was read.** A third
+  arm, `?climbLevel=rail`. Reading `off-T`'s climb table to test the reader (the only registered rows read so far; they
+  equal smoke 1's), the joins that hold today are often pitched 9–29° and not rolled toward the swimmer. `world` and
+  `water` read the deck's whole tilt, pitch included, so they also wait for those. `rail` reads only what the diagnosis
+  names: the rail on the swimmer's side may not be more than 8° down from the water's level. A deck tilted away or
+  pitched is climbed as today, and so is a board whose deck the chest is already over (`BoardRecovery.level`).
+  - **P7 (before any `rail` run):** on the flat, `rail` holds all six climbs; the four falls that hold today keep
+    today's rows exactly; the two re-fall cases' first lies come no more than 0.6 s later.
+  - **The arm named for Vicente:** as §4, over the three arms.
+  - **Jobs:** `rail-T`, `rail-K`, `c1-rail`, the angle sweep on `rail`; each Canyon sea carries four riders (off, world,
+    water, rail). The flat jobs that had run from A1's bundle (`off-T`, `world-T`, and any other finished by then) were
+    deleted and all run again from this one, so every registered row comes from one bundle.

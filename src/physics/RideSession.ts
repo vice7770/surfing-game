@@ -223,9 +223,10 @@ export interface RideSessionOptions {
   /**
    * Step 3.9k part 5 (`BoardRecovery`'s `climbLevel`; `docs/research/stability/climb-hold/`): after a fall, the swimmer
    * climbs back on only once the hands have the deck within 8° of level: the world's ('world') or the water's surface
-   * under the board ('water'). `?climbLevel=world|water`; by default today's climb (deck-up within 32°).
+   * under the board ('water'); or ('rail') only once the rail on the swimmer's side is no more than 8° down from the
+   * water's level. `?climbLevel=world|water|rail`; by default today's climb (deck-up within 32°).
    */
-  climbLevel?: 'world' | 'water';
+  climbLevel?: 'world' | 'water' | 'rail';
   /** Step 3.9o (`AttachedRiderOptions.frontPump`): the front pump on a button (`?frontPump=on`); step 3.9p's leg-driven press (`?frontPump=legs`); by default no such move. */
   frontPump?: 'on' | 'legs';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
@@ -356,7 +357,7 @@ export class RideSession {
   /** 'old': back on the board as before swim-back (`RideSessionOptions.swim`). */
   private readonly swimOld: boolean;
   /** Step 3.9k part 5 (`RideSessionOptions.climbLevel`): the level the climb waits for; undefined, today's climb. */
-  private readonly climbLevel?: 'world' | 'water';
+  private readonly climbLevel?: 'world' | 'water' | 'rail';
   private readonly levelSample = createWaterSample();
   private readonly levelUp = new Vector3();
   /** The latest climb back on: the swimmer's and board's linear momentum just before, the mounted pair's after (N·s), and how many so far. */
@@ -475,7 +476,7 @@ export class RideSession {
     });
     this.swimOld = options.swim === 'old';
     // Step 3.9k part 5 (`climbLevel`): off, the recovery's options are as they ship.
-    this.climbLevel = options.climbLevel === 'world' || options.climbLevel === 'water' ? options.climbLevel : undefined;
+    this.climbLevel = options.climbLevel === 'world' || options.climbLevel === 'water' || options.climbLevel === 'rail' ? options.climbLevel : undefined;
     this.recovery = new BoardRecovery(this.surfer, this.climbLevel ? { ...(this.swimOld ? { swim: 'old' as const } : {}), climbLevel: this.climbLevel } : this.swimOld ? { swim: 'old' } : {});
     this.surfer.crawlAtSurface = !this.swimOld;
     const tail = -this.board.shape.length / 2 + PLUG_FROM_TAIL;
@@ -641,15 +642,15 @@ export class RideSession {
       // In the water, the pop-up input reaches for the board, and holding it reels the leash in; within reach
       // the grab pulls the body onto it.
       if ((input.popUp || input.reel) && this.recovery.state === 'free') this.recovery.tryGrab(board);
-      // Step 3.9k part 5 (`climbLevel: 'water'`): the water's surface normal under the board, for the climb's level. Off, nothing is read.
-      const recovered = this.recovery.state !== 'free' ? this.recovery.step(dt, board, this.climbLevel === 'water' ? this.waterLevel(water) : undefined) : 'free';
+      // Step 3.9k part 5 (`climbLevel: 'water'` or `'rail'`): the water's surface normal under the board, for the climb's level. Off, nothing is read.
+      const recovered = this.recovery.state !== 'free' ? this.recovery.step(dt, board, this.climbLevel === 'water' || this.climbLevel === 'rail' ? this.waterLevel(water) : undefined) : 'free';
       if (recovered === 'prone-ready') this.climbOn();
       else if (recovered === 'climb-ready') this.climbOn(true);
     }
     if (wasAttached && !rider.attached) this.reefCause();
   }
 
-  /** Step 3.9k part 5 (`climbLevel: 'water'`): the water's surface normal under the board (`AttachedRider.planingStep`'s read); the world's up where there is none. */
+  /** Step 3.9k part 5 (`climbLevel: 'water'` or `'rail'`): the water's surface normal under the board (`AttachedRider.planingStep`'s read); the world's up where there is none. */
   private waterLevel(water: SurfWater): Vector3 {
     const p = this.board.position;
     const under = water.sampleAt(p.x, p.y, p.z, this.levelSample);

@@ -50,14 +50,15 @@ function firstStep(degrees: number, options: ConstructorParameters<typeof BoardR
   return recovery.step(1 / 60, board, waterUp);
 }
 
-describe('step 3.9k part 5: the climb waits for a level deck (`?climbLevel=world|water`)', () => {
+describe('step 3.9k part 5: the climb waits for a level deck (`?climbLevel=world|water|rail`)', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     WOBBLE.climbLevelDeg = -1;
   });
 
-  it('is read only as its two values, off by default and pinned off online', () => {
+  it('is read only as its three values, off by default and pinned off online', () => {
     expect(climbLevelSwitch('?climbLevel=world')).toEqual({ climbLevel: 'world' });
+    expect(climbLevelSwitch('?climbLevel=rail')).toEqual({ climbLevel: 'rail' });
     expect(climbLevelSwitch('?climbLevel=Water')).toEqual({ climbLevel: 'water' });
     for (const search of ['', '?climbLevel', '?climbLevel=', '?climbLevel=on', '?climbLevel=8']) expect(climbLevelSwitch(search), search).toEqual({});
     const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
@@ -93,6 +94,29 @@ describe('step 3.9k part 5: the climb waits for a level deck (`?climbLevel=world
     expect(firstStep(0, { climbLevel: 'world' }, waterUp)).toBe('climb-ready');
     // No surface given: the horizontal.
     expect(firstStep(5, { climbLevel: 'water' })).toBe('climb-ready');
+  });
+
+  it('`rail` reads only the rail on the swimmer\'s side, and only while the chest is beside the board', () => {
+    // The swimmer floats at x = 0; the board's centre is put to one side of the chest, further than its half width (0.55 m).
+    const beside = (x: number, degrees: number, pitch = 0): string => {
+      const board = new ContactBoard();
+      board.position.set(x, 0, 0);
+      board.orientation.setFromAxisAngle(new Vector3(0, 0, 1), (degrees * Math.PI) / 180).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), (pitch * Math.PI) / 180));
+      const recovery = new BoardRecovery(swimmer(), { climbLevel: 'rail' });
+      expect(recovery.tryGrab(board)).toBe(true);
+      return recovery.step(1 / 60, board, new Vector3(0, 1, 0));
+    };
+    // The board to the swimmer's +x: the swimmer is on its -x side. A positive roll (the +x rail up) puts the near rail down.
+    expect(beside(0.8, 14)).toBe('holding');
+    expect(beside(0.8, 5)).toBe('climb-ready');
+    expect(beside(0.8, -14)).toBe('climb-ready');
+    // The board to the swimmer's -x: the signs swap.
+    expect(beside(-0.8, -14)).toBe('holding');
+    expect(beside(-0.8, 14)).toBe('climb-ready');
+    // Pitch is not read.
+    expect(beside(0.8, 0, 14)).toBe('climb-ready');
+    // The chest over the deck: no near rail.
+    expect(beside(0.3, 14)).toBe('climb-ready');
   });
 
   it('the probes\' knob moves the angle, only where the switch is on', () => {
