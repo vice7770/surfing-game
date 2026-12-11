@@ -122,3 +122,65 @@ Game stances: Tall, Crouch, Compress, Snap. Moves: trim, drop-in, bottom turn, c
 - **Movement map "the feet never move while standing", "no pose rule", "arms follow trunk"** (`3.5/movement-map/movement-map.md`, "True in every move"): "no pose rule" is consistent; "feet never move" is **not contradicted** but not confirmed either (260.375-260.875 unresolved); the map's overhead-arm-is-a-turn's-gesture agrees with three overhead arms in turns and the air.
 - **Movement map's "Recovering a wobble" and "Top turn and re-entry (landing)" rows:** the landing here (crouch, trunk to horizontal, then recover) matches the re-entry landing "met folded", but the **air itself** (launch, board through the vertical, 0.7 s airborne) is a move the map and the game do not have as a named move.
 - **Trunk and leg channels:** the window shows the trunk fold peaking about 0.25 s after the legs' lowest frame and unfolding about 0.5 s later, supporting the skill's rule that leg depth and trunk fold are separate channels; 265.0 gives the cleanest case (trunk deep, legs long).
+
+## The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 01:55 UTC)
+
+I checked the read on fresh frames in my own tab at hd1080, the player's best (its levels are hd1080, hd720, medium and tiny, so there is no 1440p, as the read says). Every frame was stamped, and each requested time equalled the time reached. Pre-roll ads were skipped before any frame was taken.
+- **At 1:1, on a 25 px grid:** 260.0 and 261.25.
+- **The frame grid:** 12 seeks on a 1/120 s grid from 260.0, each differenced on a 256×144 copy.
+- **On survey tiles** (used only to find moments):
+  - the pivot, 260.0–261.5 at 0.125 s;
+  - the air and the end: 257.95, 258.2, 258.45, 258.65, 258.85, 265.0, 265.25, 266.25 and 266.6.
+
+**Confirmed.**
+- **The frame grid.** Steps of 1/120 s alternate between exact duplicates and differences of 11.5–12.2 of 255, so the stream is a true 60 fps.
+- **The camera:** a close follow cam behind the rider (rear three-quarter), at about head height, on a wide lens that rolls on its own.
+- **The air:**
+  - an arm up at the lip (257.95);
+  - airborne at 258.2–258.65, with an arm straight overhead at 258.65;
+  - a landing in the foam with the trunk folded forward (258.85).
+- **The pivot's order:**
+  1. The board and the front leg go first: the front leg reaches toward the nose (260.25–260.5).
+  2. The trunk folds (260.375–260.625).
+  3. The shoulders and the head turn to the new heading (260.75–261.0).
+  4. The arms open last (261.25).
+
+  One arm hangs straight down through 260.5–260.875.
+- **The two legs at different extensions** in the pivot: one long toward the nose, the other bent.
+- **The hunch at 265.0:** the trunk folded hard over long legs.
+
+**Corrected: the leg-depth percentages are not quotable as numbers.**
+- **On the same frame the ruler gives very different answers.** At 261.25, with the head measured from the crown to where the chin must be (about 70 px from behind), I read the hip about 200 px above the deck, about 70–75 %. The read gives 92–97 %. The legs there are plainly near straight.
+- **Two things break the ruler on this clip:**
+  - from behind, the head has no chin to measure to;
+  - the lens is close and wide, so the head, which is nearest the lens, is drawn larger than the legs and feet.
+- **At 260.0** my reading, about 67–75 %, matches the read's 70–75 %, but by the same uncertain method.
+- **Codex reached the same refusal independently:** "the rear view also prevents a valid two-leg depth reading".
+- **Keep the visual bands only:**
+  - deep at 259.45, 260.375–260.625 and 265.75;
+  - tall at 261.25.
+
+  These place no rung, and no percentage from this clip should be quoted.
+
+**Softened.** The hand-back's "arms went overhead three times" overstates the document's own list:
+- overhead at 257.9–258.0 and 258.6–258.7, around the air;
+- at 265.25 an arm is raised to about shoulder height or a little above.
+
+**Codex's notes, read after this document was pushed** (`codex/clip-candidates`, `codex-candidates.md`, "Additional conditional deck/horizon comparison — Ridge Lenny"):
+- **Codex proposed this window as a roll comparison, not a body read.** Codex also wrote that the camera "looks down on the crouched rider" and that its roll re-levels. The read refused the roll for the same reasons, so the two agree: there is no roll rate.
+- **Codex decoded 104 distinct frames of 104** in 1.75 s at 720p, which agrees with the 60 fps grid.
+- **Codex describes lowering, redirection and recovery,** which agrees with the pivot's order above.
+- **The video's description** calls it a GoPro follow cam shared between riders, at Lahaina, Maui. The wave is in the ocean, and the rider's identity is unverified.
+
+**What clip 36 adds to the movement map** (to be merged with the other clips):
+1. **An air.** The rider leaves the lip, is airborne about 0.7 s with an arm overhead, and lands in the foam with the trunk folded forward. The game has no air move.
+2. **A pivot whose parts go in order:** the board and the front leg first, then the trunk's fold, then the shoulders and the head, and the arms last, in about 1 s.
+3. **Two legs at different extensions in one frame,** as in clip 34.
+4. **A hunch:** the trunk folded over long legs (265.0), the hip hinge also seen in clip 35.
+5. **One arm hanging straight down through a turn,** carrying no balance role at that moment.
+6. **Five low phases in 9.4 s,** with no tall rest between them, as in clips 34 and 35.
+
+**Still open:**
+- the slow-motion factor;
+- every knee angle and leg depth (refused);
+- whether the front foot slides at 260.375–260.875, which the read leaves unresolved.
