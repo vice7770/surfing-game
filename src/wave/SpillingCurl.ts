@@ -622,6 +622,60 @@ export class SpillingCurl implements SpillingDrawnLook {
     }
   }
 
+  /**
+   * One lens's entry as `drawBand` draws a table entry (`?foamBody=band`, `drawnBand.ts`): wave `id`'s entry at `o` in
+   * `entry`, in `column`, cut to its curl's white in place, with the same rule line for line (none before its curl lands,
+   * the landing flash, from its landing line down to a toe that reaches its foot). `out` gets its age since its front
+   * reached the column (NaN: no wave of the front's, the entry left as felt), its time since its curl landed
+   * (`BAND_LOOK_OLD` where unknown), its H for the look and its wave's peel direction. Writes nothing else: `drawBand`'s
+   * own table, ages and look stay as they are.
+   */
+  drawEntry(entry: Float32Array, o: number, column: number, id: number, front: SpillingFront, roller: SpillingRoller, time: number,
+    out: { age: number; since: number; height: number; direction: number }): void {
+    const waves = front.waves;
+    const reach = this.reach;
+    const view = this.view;
+    out.age = Number.NaN;
+    out.since = BAND_LOOK_OLD;
+    out.direction = 1;
+    const lensHeight = id >= 0 && roller.lensOf(column, id, view) && view.height > 0 ? view.height : Number.NaN;
+    out.height = lensHeight === lensHeight ? lensHeight : this.nominal;
+    if (!(entry[o + ROLLER_FIELD.scale] > 0) || id < 0) return;
+    let k = waves.length - 1;
+    while (k >= 0 && waves[k].id !== id) k -= 1;
+    if (k < 0) return;
+    const r = waves[k].reached[column];
+    const j = waves[k].joinedAt[column];
+    if (!(r === r)) return;
+    const age = time - (j === j && j > r ? j : r);
+    out.age = age;
+    out.direction = waves[k].direction;
+    const own = this.ownWave(waves, column, id);
+    const other = own ? 0 : this.local && lensHeight > 0 ? lensHeight : this.nominal;
+    const impact = own ? this.impact[column] : impactTime(other);
+    const since = age - impact;
+    out.since = Math.min(BAND_LOOK_OLD, since);
+    if (!(age < this.span)) return;
+    if (since < 0) {
+      entry[o + ROLLER_FIELD.scale] = 0;
+      return;
+    }
+    const flash = Math.min(1, since / SPILLING_CURL.flashSeconds);
+    if (entry[o + ROLLER_FIELD.scale] < flash) entry[o + ROLLER_FIELD.scale] = flash;
+    if (since >= SPILLING_CURL.toeSeconds + SPILLING_CURL.tailSeconds) return;
+    const length = entry[o + ROLLER_FIELD.length];
+    const landing = own ? this.landing[column] : this.size(column, other).ahead;
+    drawnReach(since, landing, length, reach);
+    const top = reach.top > 0 ? reach.top : 0;
+    const bottom = Math.min(length, reach.bottom);
+    if (!(bottom - top > 0.05)) {
+      entry[o + ROLLER_FIELD.scale] = 0;
+      return;
+    }
+    entry[o + ROLLER_FIELD.crest] += top;
+    entry[o + ROLLER_FIELD.length] = bottom - top;
+  }
+
   /** Whether `column`'s curl at the last update is wave `id`'s (its youngest wave behind its front; `waves` the front's). */
   private ownWave(waves: SpillingFront['waves'], column: number, id: number): boolean {
     return this.wave[column] !== NONE && waves[this.wave[column]].id === id;

@@ -184,3 +184,149 @@ builder's account.
   say which gaps are real.
 - **A correction to my relay:** his go for still batches came at 17:41 UTC ("Yes, go ahead"), not about 17:50 as my
   message to the builder said. The still batch ran 17:44–17:50 UTC, inside his go.
+
+## Phase 0c: the band fix (2026-12-11, about 18:40 UTC)
+
+*Builder: Claude Opus 5.5, high effort. His word, 18:01 UTC: "Yes, build it". Built from df92976d.*
+
+The switch is `?foamBody=band`. It is off by default and pinned off in online rooms. Nothing the rider meets changes.
+
+### For Vicente
+
+1. With the switch on, the band is drawn **by crest**. All the copies of one crest make one band, so no piece is left out
+   for lack of a place. Over the same 20 s of his sea, the band covers **51 %** of the breaking face instead of **38 %**. [M]
+2. The square cuts are gone. Each band end fades in over about 5 m. A gap of up to 6 m is filled where the water breaks
+   across it. [M]
+3. **The water you ride is the same, bit for bit.** Over 1,200 steps (20 s), the water, the felt whitewater, the breaking,
+   the roller's felt table and the foam field were identical with the switch on and off. [M]
+4. **No new flicker.** In the first 2 s, the band changes as much from frame to frame as before. Sudden jumps are fewer:
+   7.0 a frame against 9.7. With the switch off, the band on the face vanishes within about 0.4 s around 1.0–1.4 s into the
+   motion sheet. With the switch on, it stays. [M]
+5. **One cut is left.** It is a V-shaped notch about 3 m wide at x −118 to −115 (`top-70m.jpg`, `front.jpg`). There, every
+   lens on the crest belongs to a crest that restarted. The older wave's lenses in those metres were pushed out of the
+   roller's own table, so no piece there has landed yet. The fix that needs your word is below. [M, S]
+6. **The rest of the bare face has no lens to draw.** On 31 % of the breaking face, the solver breaks but no front wave
+   owns the crest. The field foam gaps from 70 m have the same main cause (below). [M]
+
+### What changed [S]
+
+- `src/wave/drawnBand.ts` (new) is the builder: merge, chain, bridge, seat, ramp. It writes only the drawn copy.
+  - **Merge** (`mergeColumn`, line 242): in each column, pieces whose crests lie within 1.5 m are one crest. The crest
+    takes the largest scale and the union of their spans down the face. It also takes the oldest landed piece's clock,
+    crest line and water.
+  - **Chain** (`chain`, line 295): column to column, a crest joins the run whose last crest lies within 2 m.
+  - **Bridge** (`bridge`, line 336): a run's end joins the nearest later run across a gap of up to 6 m, if:
+    - their crests lie within 3 m;
+    - the felt whitewater on the face reaches 0.1 in every gap column.
+
+    The gap is filled linearly between the two ends.
+  - **Seat and ramp** (`rampRun`, line 384): each bridged chain takes the lowest free slot. Its scale then rises from
+    each end by at most 0.2 per metre. The ramp comes after the landing flash, so the flash no longer squares the ends.
+- `SpillingRoller.lensEntry` (line 971) reads any live lens's entry, seated or not, as `writeTable` would write it.
+- `SpillingCurl.drawEntry` (line 633) cuts one entry to its curl's white with `drawBand`'s own rule.
+- `SurfZoneSimulation.writeRoller` (line 3124) calls `writeRollerByCrest` (line 3146) only when
+  `config.foamBody === 'band'`.
+  - It feeds every live lens to the builder, then frays the result as today.
+  - It writes only the drawn copy, its look, and the curl's band ages (the fray's input, which `drawBand` also writes).
+- The switch:
+  - `src/scene/water/foamBody.ts` reads it;
+  - `PhysicalMode` spreads it into the sea's config (line 562), which carries it to the worker;
+  - `src/main.ts` pins `foamBody: undefined` in rooms (line 643).
+
+### P12 and the felt table [M, S]
+
+- **Off:** the only change on the off path is one test in `writeRoller` that fails, after which today's code runs. The page's
+  programs are untouched; no shader changed in this phase.
+  - `drawnBand.test.ts` steps a Canyon sea (Hs 1.4 m, Tp 11 s) for 22 s.
+  - Every 1/3 s, the off copy equals today's chain rebuilt by hand, bit for bit: the felt table, `drawBand`, `frayBand`.
+- **On:** in the same test, the felt quantities are bit-equal between off and on every 1/3 s: the roller table, `h`,
+  `qx`, `qz`, the felt whitewater, the breaking, the felt breaking and the foam field.
+- **The probe** (`foamBodyBug.probe.test.ts`, `PAIR=1`) runs his sea from 654.58 s for 20 s, off and on side by side.
+  After every one of the 1,200 steps, those quantities, except the felt breaking, were identical (`phase0c/pair-20s.json`:
+  `mismatches: 0`).
+
+### Tests [M]
+
+- `tsc --noEmit` is clean.
+- `npx vitest run src/wave src/scene src/game/SurfZoneHost.test.ts`, leaving out `src/wave/SurfZoneSimulation.test.ts`:
+  218 files and 2,113 tests passed; 38 files and 47 tests skipped (the opt-in probes). It took 202 s.
+- `src/wave/drawnBand.test.ts` is new. It has 11 plain-code tests for the merge, the bridge and the soft ends. It also has
+  the whole-sea P12 and felt-table test, and the switch's address and room pin.
+- `src/wave/SurfZoneSimulation.test.ts` was not run to the end. It takes 1–2 h alone, and no solver code changed. A run
+  left orphaned after 63 min was killed.
+
+### The 20 s count [M]
+
+The sea is his sea from 654.58 s, for 20 s, sampled every 0.25 s. A cell is breaking face where the felt whitewater is 0.1
+or more (154,889 cell-samples). It is covered where the shader's band rule gives 0.5 or more.
+
+| Breaking face | Off | On (`band`) |
+| --- | ---: | ---: |
+| Covered by the band | 38.3 % | **51.2 %** |
+| Bare: a live lens the table had no seat for (crowded, or a short run dropped) | 24.8 % | 0 (no run dropped in any build) |
+| Bare: no live lens there | 34.8 % | 33.9 % |
+| – of which no front wave owns the crest within 12 m seaward | | 30.8 % |
+| – of which a wave owns it, its lens is gone | | 3.2 % |
+| Bare: cut by the drawing copy, felt band there (off) | 2.1 % | |
+| Bare: every lens there before its curl lands (on) | | 3.1 % |
+| Bare: the lens's white has not reached the cell (landing line or toe still moving) (on) | | 4.1 % |
+| Bare: a bright piece lost in the build (ramp, fray, merge) (on) | | 3.4 % |
+| Bare: piece fainter than 0.5 (young flash, faint lens) (on) | | 4.3 % |
+| Bare of band but under field foam of 0.5 or more | 18.8 % | 10.7 % |
+
+- Each build seats 14–34 runs and bridges 3–14 gaps, 5–31 columns in all. In 80 samples, no run was dropped.
+- **The bare share with the switch on is 48.8 %.** Its main part, 30.8 %, is breaking with no front wave owning the crest.
+  - There is no lens there to draw.
+  - The band cannot invent one without the felt chain. The field foam covers part of it.
+  - Fixing it means joining the front to that breaking, which changes the felt water. It is not proposed under a look
+    switch.
+
+### Motion [M]
+
+- **Data, first 2 s, every 1/60 s step.** I compared the band value per cell from one step to the next. The probe takes
+  the shader's rule without its noise. Off and on use the same steps.
+  - The mean change per band cell is 0.027 off and 0.026 on.
+  - Cells that jump by 0.5 or more in one step: 9.7 a step off, 7.0 on. On has more band, 2,346 cells against 1,881.
+- **Pixels, `motion-side.jpg`.** The side camera is held still from 654.58 s, 50 frames at 1/30 s. I counted the white
+  height on screen in each image column.
+  - The relative change per frame is the same: 0.137 off, 0.140 on.
+  - Off shows a burst at frames 31–42, when 400–840 columns jump every frame as its band vanishes from the face.
+  - With the switch on, the jumps rise steadily as the wave nears the camera.
+  - This pixel measure also counts the foam texture's own sparkle, which grows with the band's size on screen, so it is
+    the weaker of the two. The numbers are in `phase0c/motion-pixels.json`.
+
+### The stills (his go 17:41 UTC; batches 18:17–18:35 UTC, one Chrome, closed after each)
+
+- `phase0c/side-654s.jpg`: the side camera at sea 654.58 s, his address against his address + `&foamBody=band`.
+- `phase0c/top-70m.jpg`: from 70 m, off and on. The image's x falls to the right.
+- `phase0c/front.jpg`: the front view, off and on.
+- `phase0c/motion-side.jpg`: every 1/3 s for 1.67 s, off on top and on below.
+
+### The field foam's own gaps, report only [M]
+
+`top-without-band.jpg`, his sea at 654.58 s. I read the window x −183 … −39 along the crest near z −133, at 1 m columns.
+A gap is a column where the field foam's cover within 4 m of the crest is under 0.5. The data is in
+`phase0c/field-gaps-654s.json`.
+
+| Columns | Count | What the solver and the front show | Real? |
+| --- | ---: | --- | --- |
+| x −182.5 … −163.5 and −56.5 … −39.5 | 38 | No breaking (B = 0): crest not broken yet | **Yes**, a peeling wave's unbroken shoulder |
+| x −162.5 … −136.5, −130.5 … −125.5 | 33 | B 0.11–0.28; no front wave owns it, and the shoulder rule clears the drawn share | No |
+| x −135.5, −124.5, −89.5 … −86.5, −63.5 … −61.5 | 9 | B 0.2–0.28; no front wave owns it | No |
+| x −117.5 … −114.5, −109.5, −60.5 | 6 | B 0.28; the column's youngest curl restarted 0.3–0.6 s ago and has not landed, while its neighbours' landed 3 s ago | No (the restart) |
+| x −107.5 … −105.5, −85.5 … −84.5, −57.5 | 6 | The curl landed, but the cover is still building (0.04–0.41) | Partly: it fills in |
+| covered | 52 | | |
+
+- The field foam's source is breaking × the drawn share, and the drawn share is zero where no front wave owns a column.
+- **Only 38 of the 92 bare columns are crest that has not broken.**
+- The other 54 sit on a crest the solver breaks along. Most of those are breaking that no front wave owns: the same 31 %
+  as in the count above.
+
+### Needs his word
+
+1. **The notch (point 5).** Proposal: the drawn copy keeps, per column, the time each crest first drew white. A new id on
+   a crest already white takes that clock. This is drawn only: one small array in the worker, and the felt chain is
+   untouched. I have not built it.
+2. **Breaking that no front wave owns** (31 % of the breaking face, 42 of the 92 bare columns from 70 m). It can only be
+   drawn if the front joins that breaking, or if the drawn band also reads the solver's breaking. The first changes the
+   felt water. The second would draw white where the felt chain sees none. Both are a separate round.

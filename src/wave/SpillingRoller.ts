@@ -962,6 +962,29 @@ export class SpillingRoller implements RollerLens {
     return true;
   }
 
+  /**
+   * The entry the table would hold for the lens in `column`'s lens `slot` at the last step, seated or not (`ROLLER_FIELD`,
+   * written at `offset` in `into` as `writeTable` writes a seated one), and its wave; −1, and nothing written, where the
+   * lens is not drawn (none, masked by the front, or no length). Reads only: the drawn band by crest
+   * (`?foamBody=band`, `drawnBand.ts`) seats every live lens, not only those the table had room for.
+   */
+  lensEntry(column: number, slot: number, into: Float32Array, offset: number): number {
+    if (!(column >= 0 && column < this.grid.nx && slot >= 0 && slot < ROLLER_SLOTS)) return -1;
+    const lens = slot * this.grid.nx + column;
+    if (this.state[lens] === NONE || !(this.drawnScale[lens] >= 0) || !(this.length[lens] > 0)) return -1;
+    const { options } = this;
+    const speed = this.speed[lens];
+    into[offset + ROLLER_FIELD.crest] = this.crest[lens];
+    into[offset + ROLLER_FIELD.length] = this.drawnLength[lens] / this.normalZ[lens];
+    into[offset + ROLLER_FIELD.scale] = this.drawnScale[lens];
+    into[offset + ROLLER_FIELD.thickness] = crestThickness(this.height[lens], this.length[lens], options);
+    into[offset + ROLLER_FIELD.flowX] = speed * this.normalX[lens];
+    into[offset + ROLLER_FIELD.flowZ] = speed * this.normalZ[lens];
+    into[offset + ROLLER_FIELD.troughDepth] = this.troughDepth[lens];
+    into[offset + ROLLER_FIELD.roughness] = toeRoughness(this.froude2[lens], this.troughDepth[lens]);
+    return this.wave[lens];
+  }
+
   /** The wave whose lens the table holds in `column`'s `slot`, or −1. */
   tableWave(column: number, slot: number): number {
     if (!(column >= 0 && column < this.grid.nx && slot >= 0 && slot < ROLLER_SLOTS)) return -1;
