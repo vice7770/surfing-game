@@ -42,6 +42,33 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 07:12 UTC (surfer track): 3.9q phase 16 reviewed. With the test hands inside the solve, a
+  20 deg bank held toward the top of the face holds the line; phase 17 (the rider's own bank) dispatched.**
+  - **The test** (`claude/held-line` d6856079, docs cf0d6cb9; tests only): the hands moved inside the solve
+    (`HANDS=yaw,bank,push`). The mechanism is confirmed: a 10 N.m push heels the board 15 deg kicked, 0.2 deg in the
+    solve.
+  - **bank20 meets V.7,** the first arm of the round to do so:
+    - +4.4 N along the face while standing;
+    - 12 of 15 on the face at 8 m/s or more at 4 s;
+    - about 9.5 m/s from 2 to 8 s;
+    - but the line climbs, and all 10 falls come at the crest, 3.4-7.8 s.
+  - **Holding 20 deg takes about 70 N.m into the face:** the hand gives about 35-40 and the rider's coupling about
+    30. The water rights the board (-58 N.m at 20 deg).
+  - **Which earlier readings stand:**
+    - Phases 9 and 13 stand.
+    - Phase 14's tilt and face stand; its falls, cost and speed fall.
+    - Phase 15's results fall.
+    - Phase 11's hold arms were not rerun.
+  - **Verified:** control 1, the mechanism, every arm's falls, V.7, bank20's hand, its speed and place, and its fall
+    sites.
+  - **Records:** HtSM v89 58905ab0 (republished); consult 3d929fff.
+  - **Phase 17** (07:09, same builder, opus, high; tests only): the bank's moment made the rider's (reaction on the
+    body), full and half, against the outside hand. Does the balance keep him standing on the face at speed?
+  - **For Vicente:**
+    - `?flowW`: his address leaves it off, so the steady radiation lift is in his water. Trying 3.9g's kinematic
+      switch is his call.
+    - The other direct pushes (leash, detached surfer, board recovery, duck diving).
+    - P2, the ankle cap and the line's build. 3.9h waits for the line.
 - **Status, 2026-12-11, 05:58 UTC (surfer track): correction. The 3.9q test hands skipped the water's added mass;
   version 87's "the water rolls a railed board further in" is withdrawn; phase 16 redirected to rerun the hands.**
   - **The advisor's read** (`claude/rail-roll-read` a1511b44):
