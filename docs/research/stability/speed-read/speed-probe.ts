@@ -1628,7 +1628,7 @@ const swimSummary = (c: SwimClock): Record<string, unknown> => {
 /** H1: `FLAT_SEQ=bare,duck,fall` (any of them, in that order): fresh sessions of his rider on still water (`PlaneWater`, 20 m deep). */
 function oceanFlat(seq: string, opts: Record<string, unknown>, search: string): void {
   const parts = seq.split(',').filter(Boolean);
-  for (const p of parts) if (!['bare', 'duck', 'fall'].includes(p)) throw new Error(`FLAT_SEQ: unknown ${p}`);
+  for (const p of parts) if (!['bare', 'duck', 'fall', 'bench'].includes(p)) throw new Error(`FLAT_SEQ: unknown ${p}`);
   const make = (): { water: PlaneWater; session: RideSession } => {
     const water = new PlaneWater({ depth: 20 });
     const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
@@ -1737,6 +1737,35 @@ function oceanFlat(seq: string, opts: Record<string, unknown>, search: string): 
         if ((k + 1) % 6 === 0) emit({ kind: 'fw', seg, t: r(clock.t), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
       }
       emit({ kind: 'fwx', seg, fall, script, ...swimSummary(clock) });
+    }
+  }
+  if (parts.includes('bench')) {
+    // 3.9k part 7 (the climb bench, `docs/research/stability/climb-under/REGISTRATION.md`): falls from a ride on still
+    // water, varied. His rider standing at `speed` m/s, the stick held at `steer` for `hold` s (the board leans into the
+    // carve), then let go (`separate`) if still on; then 20 s of a swim-back script, as `fall`.
+    for (const speed of [4, 5, 6]) for (const steer of [-1, 0, 1]) for (const hold of [0.3, 0.5, 0.8]) for (const script of ['swim', 'reel', 'both'] as const) {
+      const water = new PlaneWater({ depth: 20 });
+      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      session.place({ x: 0, z: 0, heading: 0, speed, phase: 'standing', followSurface: true }, water);
+      const seg = `s${speed}${steer < 0 ? 'R' : steer > 0 ? 'L' : 'C'}${hold}:${script}`;
+      const clock = newSwimClock();
+      const ride = { paddle: false, popUp: false, steer };
+      const steps = Math.round(hold / STEP);
+      for (let k = 0; k < steps; k += 1) { session.step(STEP, water, ride); tickSwimClock(clock, session, STEP); }
+      const fellOwn = !session.rider.attached;
+      if (session.rider.attached) session.separate('balance');
+      installClimbDiag(session, water, emit, { seg }, () => clock.t);
+      let n = 0;
+      const total = Math.round(20 / STEP);
+      for (let k = 0; k < total; k += 1) {
+        const input = oceanInput(script, session, n);
+        if (!session.rider.attached) n += 1;
+        session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
+        tickSwimClock(clock, session, STEP);
+        climbDiagRow(session, water);
+        if ((k + 1) % 6 === 0) emit({ kind: 'fw', seg, t: r(clock.t), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
+      }
+      emit({ kind: 'fwx', seg, fall: 'bench', speed, steer, hold, fellOwn: fellOwn ? 1 : 0, script, ...swimSummary(clock) });
     }
   }
   emit({ kind: 'done' });
