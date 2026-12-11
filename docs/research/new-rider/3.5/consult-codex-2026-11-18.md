@@ -10794,3 +10794,51 @@ It reports the bank the lean produces, V.7, the falls and their place, the momen
 **Open for Vicente:** the build (P2, or a lean into the face with the bank and a turn down before the crest), the ankle cap, `?flowW` and the other direct pushes. 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 19 reviewed: the balance's flat-water picture cancels the lean
+
+**The builder's result** (`claude/held-line` be5e0ab3, docs b5810feb; reads plus a read-only tap, `LQTAP`; no `src`):
+- **Registration:** AB at 08:32–08:33, before any read or run.
+- **Verdict:** "(3) something else", by the registered rule.
+  - The body stands within 2–3° of its own force line.
+  - The path curving down the face tilts that line 4.5–5.4° toward the beach, 30–45 % of the shortfall from vertical. Almost all of that tilt is the turn's centripetal part.
+  - The balance passes the ask on unchanged: `rBank` equals the ask on every step.
+- **The cause:** its reference treats the lean as a flat-water turn. For 10° asked, it wants the board +8.1° from level and turning 6.9°/s toward the face. The board sits at −2.6° and turns −8.9°/s down the face.
+- **The ankle command:** the roll term (the board's roll error, not its rate) cancels about four-fifths of the lean term. The rest sent is about +0.6°.
+- **The moment:** 13–21 N·m, against the ~70 a held bank takes. The centre of mass sits 0.013–0.020 m toward the face rail.
+- **The feet** could give ~70 N·m standing ~10° off the line, within the sole.
+
+**Verified with my own scripts** [M]:
+- **Control 1:** in all four arms the tap changes nothing in any shared kind, against p18 and p17.
+- **The term split,** recomputed from the `lq` rows (k0, xh, rx; states 0–1 roll, 2–3 lean) over all placed standing rides, tS 0.5–3 s, p50:
+
+| Arm | Roll term | Lean term | Ratio |
+|---|---|---|---|
+| lean10 | −8.08° | +10.64° | −0.76 |
+| lean15 | −11.28° | +14.86° | −0.77 |
+| slip0 | −3.88° | +4.55° | −0.83 |
+| bank20 | +4.59° | −5.97° | −0.65 |
+
+  The builder gives 0.78–0.86 on its 15 rides.
+- **Not re-derived:** the force line and its split, the body off its line, the moment, the centre of mass, ask = `rBank`, and plane B.
+- **A deviation, disclosed:** control 2 failed at its registered 1e-6 rad. It closes within each row's rounding, a bound added post hoc.
+
+**Adopted into the page:** the builder's chain items 67–68 (steps 6d and 6e), in my wording, with my term numbers as a range.
+
+**Dispatched, phase 20** (09:03 UTC; same builder, opus, high; tests only, by the probe-only route, no `src` switch):
+- **The change:** the balance's roll aim held at the board's own estimate, which zeroes the roll term. A second set also holds the yaw-rate aim.
+- **The arms:** slip0, lean10 and lean15, with lean10 unmodified as a byte-equal control.
+- **Added controls:** the rewritten command equals the original less the term, and the filter's copy equals the command sent.
+- **The question:** does the body stand ~10° off its line, make ~70 N·m and bank the board toward 15–20°?
+- **Prior attempts, which the builder checked:** 3.3p `?waterHeel` (face-frame steady turn; traded when ridden), 3.5r `?faceTrim`, 3.6c and 3.6h gains, and 3.6z.
+
+**Living docs:** How the Surfer Moves version 92 (`claude/ride-everything` 5831ead0; the private page republished).
+
+**Open for Vicente:**
+- The build. If phase 20 confirms, P2's reference belongs on the face.
+- The ankle cap.
+- `?flowW`.
+- The other direct pushes.
+- 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
