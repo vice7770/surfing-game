@@ -91,7 +91,7 @@ Answer with a design for his approval, or with the evidence that it cannot be ha
    - **The carve's ceiling:** at the lean's 50° cap a carve turns 96, 71 and 59°/s at 7.0, 9.4 and 11.4 m/s.
    - **No yaw source:**
      - Over the first second, about the composite centre, the water's sum is −2 to +9 N·m and the rider's −8 to +4 N·m.
-     - The weight on the tail moves the pressure centre to 0.33–0.39 m behind the stance's middle and makes no yaw.
+     - The weight goes back slowly and stays 0.3–0.4 m ahead of the fins, and it makes no yaw (corrected in Amendment A, item 1).
    - **The old Snap rotor does not act on the new rider.**
      - On `rider=new` standing free, `twistStep()` returns after setting the twist asked (:6126–6129).
      - So the old rotor (`SNAP_TWIST_FREQUENCY`, the stamp) does nothing.
@@ -338,7 +338,8 @@ By his rule, the pivot is then not forced.
   - the speed 1.0 s after the quarter turn, against today's Snap and the plain carve;
   - the half-stick cells' turn;
   - where the body is through the swing (the hips against the rear foot, the trunk, the shoulders), against clip 41's frames.
-- **A candidate passes** when F1–F4 all hold. Report every line, passed or failed.
+- **F1b, the exit** (Amendment A, item 2): 1.0 s after the release the slip is under 15°, and the heading has come back toward the old heading by no more than 20° from its peak.
+- **A candidate passes** when F1, F1b, F2, F3 and F4 all hold. Report every line, passed or failed.
 
 ## 7. Process and git
 
@@ -411,3 +412,38 @@ Smoke runs before it are allowed, and must be disclosed. Amendments are dated, a
    - a PNG picture: the board's heading over time for the candidate, against today's Snap and the clip's quarter turn, with the falls marked;
    - four or five plain lines;
    - the question the design leaves him.
+
+## 9. Amendment A (coordinator, 2026-12-11, about 20:29 UTC, before any row)
+
+This follows the advisor's read (`advisor-read.md`, with my checked note at its end).
+
+1. **A correction to §3.1,** verified on 3.9r's raw rows.
+   - 3.9r's pressure-centre figures and its `Ch` are measured from the board's mid-length (about 0.89 m from the tail), not from the stance's middle.
+   - Through a 1 s hold of today's Snap, measured from the tail:
+     - the feet's centre of pressure is 0.54–0.63 m;
+     - the centre of mass is 0.52–0.62 m;
+     - Snap's pressure target is 0.39 m;
+     - the fins' centroid is 0.217 m.
+
+     So the weight stays 0.3–0.4 m ahead of the fins.
+   - `tail10` moved the pressure centre only 0.01–0.02 m by +0.6 s, so the weight further back is untested.
+2. **The pace line gains the exit** (the read's §8, item 1). Counted by the nose alone, snap-stance round 2's board would pass F1. A candidate now also needs F1b (§6). Report beside the heading's turn:
+   - the course's turn (through the water) at +0.5, +1.0 and +1.5 s;
+   - the heading kept at +1.5 s.
+3. **A 5.0 m/s flat-water cell** joins the benches (the read's §8, item 2): a real snap is thrown slower through the water than the 9.4 m/s bench. F1 stays registered at 7.0 and 9.4 m/s, and every line is also reported at 5.0 m/s.
+4. **Phase 1 adds, from 3.9r's rows:**
+   - the centre of mass and the feet's centre of pressure from the tail, through the hold, against the fins' centroid and the support's back edge;
+   - the speed through the water and the face's slope at the press in the `top` and `cut` snaps (the read's open question 5);
+   - a check of the read's fin-law sketch (the force across the board by slip and speed; the weathervane's spring by station) against the game's own fin and hull code, before any design leans on it.
+5. **The fins' law** (the read's gap 3 and open question 9).
+   - `finForces.ts` is the board's physics, so a change to it behind a switch is in this track's scope; 3.9q's phase 11 changed it that way.
+   - It touches every turn, so the design must plan the stability report for it.
+   - The water's own aeration at the lip belongs to the wave track.
+6. **The speed in the question to the advisor.** "At about 9 m/s" was the coordinator's wording, not Vicente's and not the clip's. Clip 41 gives no speed.
+7. **The owner's questions** that the read raises go to him at the phase-1 checkpoint, with the designer's numbers and a picture:
+   - Is a bounded drift (a swing of 40–65°, of which part stays) a snap for him, or only the quarter turn?
+   - May flat water differ from the face?
+   - Does he reopen the face's slope? That belongs to the wave track, after the surfer work by his order.
+
+   Frame the candidates so each question can be answered with numbers. Give a bounded-drift variant beside the quarter turn wherever the physics allows one.
+
