@@ -1,11 +1,34 @@
+import { DataTexture, RepeatWrapping, TextureLoader, type Texture } from 'three';
+
+// CC0 source maps, packed as centred luminance: Sand 03 (R), Ground 061 (G).
+// https://polyhaven.com/a/sand_03 · https://ambientcg.com/view?id=Ground061
+const sandDetailUrl = new URL('./textures/canyon-sand-detail.webp', import.meta.url).href;
+const neutral = new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+neutral.needsUpdate = true;
+const sandDetailMap: { value: Texture } = { value: neutral };
+let sandDetailRequested = false;
+
+/** Share one packed scan across Canyon's land and seabed, with neutral detail until it loads. */
+export function canyonSandDetailMap(): { value: Texture } {
+  if (!sandDetailRequested && typeof document !== 'undefined') {
+    sandDetailRequested = true;
+    new TextureLoader().load(sandDetailUrl, (texture) => {
+      texture.wrapS = texture.wrapT = RepeatWrapping;
+      texture.anisotropy = 4;
+      sandDetailMap.value = texture;
+    }, undefined, () => { sandDetailRequested = false; });
+  }
+  return sandDetailMap;
+}
+
 /**
- * Small, world-locked sand albedo variation. This is deliberately procedural: the Canyon's render window can move
- * without carrying a texture, and the same grain is seen on either side of the waterline. The caller supplies a sand
- * mask so a Canyon rock cover (or any future non-sand floor) never receives the sand pattern.
+ * World-locked sand detail. The same coordinates apply across the waterline and as the render window moves.
+ * The sand mask keeps the pattern off rock cover.
  */
 export const sandTexturePars = /* glsl */ `
 varying float vSeabedSand;
 uniform float sandTide;
+uniform sampler2D canyonSandDetail;
 float sandHash( vec2 p ) {
   p = fract( p * vec2( 123.34, 456.21 ) );
   p += dot( p, p + 45.32 );
@@ -69,11 +92,16 @@ export function sandTextureFragment(water: boolean): string {
 ${shoreline}
   float sandDetail = 0.028 * sandMottled * sandMottleFade + 0.024 * sandGrain * sandGrainFade;
   float sandDamp = max( 0.48 * sandTideDamp, sandSurfaceDamp );
+  // The R/G channels are centred luminance from two scans of beach sand.
+  // Both repeat on the same metre grid, with a slow warp to soften repetition.
+  vec2 sandScanUV = sandRotate( sandWorld ) / 2.0 + 0.10 * vec2( sandBroad, sandLow );
+  vec2 sandScan = texture2D( canyonSandDetail, sandScanUV ).rg - 128.0 / 255.0;
+  float sandScannedDetail = mix( 0.50 * sandScan.x, 0.34 * sandScan.y, sandDamp );
   vec3 sandDryTone = vec3( 1.0, 0.985, 0.94 ) + sandLow * vec3( 0.026, 0.020, 0.012 );
   vec3 sandWetTone = vec3( 0.78, 0.72, 0.65 ) + sandLow * vec3( 0.018, 0.014, 0.010 );
   vec3 sandTone = mix( sandDryTone, sandWetTone, sandDamp );
   // Wet sand keeps its broad colour shift but loses the dry granular sparkle.
-  sandTone *= 1.0 + 0.065 * sandBroad + sandDetail * mix( 1.0, 0.20, sandWet );
+  sandTone *= 1.0 + 0.065 * sandBroad + sandScannedDetail + sandDetail * mix( 1.0, 0.20, sandWet );
   diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
 }
 `;

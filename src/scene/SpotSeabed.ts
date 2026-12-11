@@ -3,7 +3,7 @@ import { causticLookupPars, type CausticUniforms } from './CausticMap';
 import { buildGridGeometry } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
-import { sandTextureFragment, sandTexturePars } from './water/sandTexture';
+import { canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { wetSandFragment, wetSandPars } from './water/shoreline';
@@ -91,7 +91,10 @@ export class SpotSeabed {
     const wet = waterSurface && waterGrid && waterGridSize && waterWetSand ? { waterSurface, waterGrid, waterGridSize, waterWetSand } : undefined;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, caustics, { waterAttenuation: water.waterAttenuation, waterSunDirection: water.waterSunDirection }, wet);
-      if (this.sandTextureEnabled) shader.uniforms.sandTide = this.sandTide;
+      if (this.sandTextureEnabled) {
+        shader.uniforms.sandTide = this.sandTide;
+        shader.uniforms.canyonSandDetail = canyonSandDetailMap();
+      }
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>
 varying vec3 vSeabedWorld;
