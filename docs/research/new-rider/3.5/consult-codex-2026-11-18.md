@@ -11411,3 +11411,24 @@ It now holds 10 moves, 39 clips and 229 clip links.
 Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fix he picks goes first if he says so.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9k part 6 dispatched: the far-out duck dive on the big wave (his fix 2), on Opus at xhigh
+
+- **Why now:** his ocean order, "1 first, then 2". Fix 1 (part 5) has its cause read, and its fix is his pending choice. If he puts the climb fix first, it takes the ocean slot and this round holds.
+- **Dispatched at about 17:38 UTC:**
+  - **The builder:** `opus` at xhigh. CLAUDE.md asks for xhigh on a hard root-cause investigation: three earlier rounds left the Canyon dive's failures open, and the physics is coupled. Fable is kept for 3.9r, by my one-Fable-round pacing; rule 19 covers only the balance, stability and turn designs.
+  - **The branch:** `claude/duck-far` at 493f0472, from `claude/climb-hold` 5ab6d687, whose `src` and `scripts` equal d1a8471f's. The brief is `docs/research/stability/duck-far/BRIEF.md`.
+- **Phase 1 (registered):**
+  - At least 12 far-out meetings per way per water, on T and K: part 4 had one, because its harness gave up any episode in which one of its six paddlers met no broken water within 40 s.
+  - A timing sweep, with flat water as the contrast.
+  - Every dive measured: its pitch both in the world and against the local surface (part 4 recorded the world pitch only, so the 43–48° may be the face's slope), its depth, and a pitch-moment ledger by term. For each dive that does not hand back, which `backOver` test fails.
+- **Phase 2:** a switch only if a small physical fix follows. It stops with options if the cause lies in fix 3 (the coupling's impulses after the board's step), fix 4, the plate law, the climb, or a new design of the dive's muscle programme: those are his calls.
+- **Lines:**
+  - F1: two thirds of far-out timed dives hand back.
+  - F2: the dive goes under nose first, the deck 0.5 m or more deep.
+  - F3: the setback is no worse.
+  - F4: the flat dives and the dives 15 m inside are no worse, no breath runs out, and the lie comes no more than 0.5 s later.
+  - The controls, and the stability report.
+- **Processes:** at most 3 (`<scratch>/39k6/caps`). 3.9r has 2.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
