@@ -11,6 +11,8 @@ Per arm (a folder holding big_s<seed>.jsonl):
   - the breaks (`wo` rows) per column group: crests = breaks in the group grouped by phase (t less the travel time to z; a gap > 0.3 Tp starts a crest);
     each crest's most seaward break: its still depth, z, the cell's effective onset and end, the wave-only face there.
     The tip's group gives the take-off fit's 90 % break depth (canyon-beach-break's quantile: sorted[floor(0.9 n)]);
+  - per window, where the steepest chord sits at its steepest moment against the board's middle (`wf` rows' dz, + shoreward
+    / down the face; dx along shore; dh, + the chord's surface above the surface under the board);
   - L5: per stand, a fall within 2 s and within the 5 s hold (sx fell - stand), and the speed through the water at 2 s
     after the stand (the f row nearest tS 2).
 
@@ -86,7 +88,7 @@ def load(path):
 
 def read(d, seeds):
     o = {'waves': 0, 'win': 0, 'stands': [], 'sM': [], 'sMmax': [], 'a': [], 'vW': [], 'g': [], 'gmax': [], 'wf': [],
-         'wfS': [], 'wfM': [], 'brk0': [], 'onBreak': 0, 'rows': [], 'fall2': 0, 'fall5': 0, 'v2': [], 'tip': [], 'start': []}
+         'wfS': [], 'wfM': [], 'brk0': [], 'onBreak': 0, 'rows': [], 'fall2': 0, 'fall5': 0, 'v2': [], 'tip': [], 'start': [], 'place': [], 'placeS': [], 'placeM': []}
     for s in seeds:
         p = f'{d}/big_s{s}.jsonl'
         if not os.path.exists(p):
@@ -113,8 +115,14 @@ def read(d, seeds):
             lo = x['today']
             hi = x['pop'] if x.get('pop') is not None else lo + 2.0
             rows = [r for r in qs.get(w, []) if lo <= r['t'] <= hi and r.get('sM') is not None]
-            wfr = [r['wf'] for r in wf.get(w, []) if r.get('wf') is not None and math.isfinite(r['wf'])]
+            wfrows = [r for r in wf.get(w, []) if r.get('wf') is not None and math.isfinite(r['wf'])]
+            wfr = [r['wf'] for r in wfrows]
             wfmax = max(wfr) if wfr else None
+            top = max(wfrows, key=lambda r: r['wf']) if wfrows else None
+            place = (top.get('dz'), top.get('dx'), top.get('dh')) if top is not None and top.get('dz') is not None else None
+            if place is not None:
+                o['place'].append(place)
+                (o['placeS'] if stood else o['placeM']).append(place)
             if wfmax is not None:
                 o['wf'].append(wfmax)
                 (o['wfS'] if stood else o['wfM']).append(wfmax)
@@ -134,7 +142,7 @@ def read(d, seeds):
                 o['onBreak'] += b0 >= 0.3
                 o['rows'].append((s, w, lo, hi, st.median(r['sM'] for r in rows), max(r['sM'] for r in rows),
                                   max(gs) if gs else float('nan'), wfmax if wfmax is not None else float('nan'), b0, stood,
-                                  (fr[0].get('vW') or 0) * 3.6 if stood and fr else 0))
+                                  (fr[0].get('vW') or 0) * 3.6 if stood and fr else 0, place))
     return o
 
 
@@ -191,6 +199,12 @@ for d in args:
     line("wave-only face, each window's steepest (opening to +1 s)", o['wf'], 'deg')
     line('   ... on windows that stood', o['wfS'], 'deg')
     line('   ... on windows that missed', o['wfM'], 'deg')
+    for key, label in (('place', 'all windows'), ('placeS', 'windows that stood'), ('placeM', 'windows that missed')):
+        pl = o[key]
+        if pl:
+            print(f"   the steepest chord against the board's middle, {label} (n {len(pl)}): dz median {st.median(p[0] for p in pl):+.2f} m "
+                  f"(q25-q75 {q([p[0] for p in pl], .25):+.2f} to {q([p[0] for p in pl], .75):+.2f}; + shoreward, down the face), dh median "
+                  f"{st.median(p[2] for p in pl):+.2f} m (+ the chord higher up), |dx| median {st.median(abs(p[1]) for p in pl):.1f} m")
     line('angle to the face (pit + sM)', o['a'], 'deg')
     line('speed through the water (vW)', o['vW'], 'm/s', 2)
     if o['brk0']:
@@ -201,6 +215,7 @@ for d in args:
     breaks(o, 'tip', "breaks, the tip's column")
     breaks(o, 'start', "breaks, the start's column")
     if windows:
-        print('   seed wave  open    pop  sM_med sM_max gradmax  wf_max brk0 stood km/h')
-        for s_, w, lo, hi, sm, smx, gm, wfm, b0, stood, kmh in o['rows']:
-            print(f'   s{s_} w{w:<3} {lo:6.2f} {hi:6.2f} {sm:6.1f} {smx:6.1f} {gm:7.1f} {wfm:7.1f} {b0:4.2f} {"yes" if stood else "no "}  {kmh:4.1f}')
+        print('   seed wave  open    pop  sM_med sM_max gradmax  wf_max    dz     dh brk0 stood km/h')
+        for s_, w, lo, hi, sm, smx, gm, wfm, b0, stood, kmh, pl in o['rows']:
+            dz, dh = (f'{pl[0]:+5.2f}', f'{pl[2]:+5.2f}') if pl else ('    -', '    -')
+            print(f'   s{s_} w{w:<3} {lo:6.2f} {hi:6.2f} {sm:6.1f} {smx:6.1f} {gm:7.1f} {wfm:7.1f} {dz} {dh} {b0:4.2f} {"yes" if stood else "no "}  {kmh:4.1f}')

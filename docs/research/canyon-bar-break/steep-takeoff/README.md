@@ -271,3 +271,36 @@ The start by the rule is 3 m seaward of the 90 % depth on the tip's 1:50 axis, a
   `SurfZoneSimulation.test.ts`.
 
 *The builder (Claude Opus 5.5), wave track, 2026-12-11, about 12:17 UTC.*
+
+## The re-registration (the coordinator's decisions, about 12:23 UTC)
+
+*Registered before any of the runs it orders. The reason: the break rows above. The 3-seed base reads a median break
+depth of 2.31 m, the fit's 90 % at 3.17 m and an effective onset of 0.450 (q25–q75 0.450–0.450), and A3.7's seed 1
+matches base. The coordinator checked those rows and accepted the premise finding.*
+
+1. **A is dropped.** It cannot test lever 1: Big's breaks sit where `vb`'s 0.45 is whole, and A3.7's seed 1 matches base.
+   `?barDeep` stays as built, off by default.
+2. **Next, in order, at most 2 game processes:**
+   - a. X's break depths on seeds 2–3 (solver-only); X's start by the rule from seeds 1–3.
+   - b. The catch, paired by seed (seeds 1–3): base `vb` at its rule start (−19 m) and X at its own. Read for each: L1,
+     L3, where Big breaks, per window the wave-only face against `sM`, and per window where the steepest 2 m chord sits
+     against the board's middle (ahead or behind, up or down the face): does the board sit below the steep part?
+     *Builder's note:* the probe's `wf` rows now carry, at each step, the steepest chord's centre against the board's
+     centre of mass: `dz` (m, + shoreward, down the face), `dx` (along shore) and `dh` (m, the chord's surface above the
+     surface under the board). The reader reads them at each window's steepest moment. The change only adds fields to
+     the new `wf` rows; the bundle's diff against C0's is confined to that read-only code.
+   - c. The gate, on X's total stands over seeds 1–3:
+     - 6 of 42 or fewer: stop and report. The steepest wave this water makes (unsourced) does not give the catch, so the
+       limit is the board's place, not the wave.
+     - 7–11: report and wait.
+     - 12 or more with L3 held: go on to **A′**, `?barBound=0.55`, then `0.50`: the bars' onset inside the sourced range
+       (0.65 or less) with `vb`'s end kept, each at its own break-depth start, seeds 1–3, then C1, then held-out seeds 4–5
+       on any arm meeting L1 with L3 held. A′ also reaches Medium; that is noted and not tested.
+   - W and the −8 m start are dropped for now.
+3. **G10's frame-rate window,** about 14:30–15:00 UTC: on the coordinator's word, running jobs finish and none starts.
+
+### A finding for later (not W3's to act on)
+
+The take-off fit (`CANYON_TAKE_OFF_DEPTH`, `SurfZoneSimulation.ts` 1543: 0.95 + 1.11 Hs, 3.61 m at Big) lies seaward of
+nine in ten of `vb`'s Big breaks (their 90 % depth 3.17 m, seeds 1–3). It was fitted on the bars' old 0.40 onset, and its
+own comment asks for a re-measure when the bars' breaking changes. Changing it is not this round's job.

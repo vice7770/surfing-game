@@ -1,0 +1,3 @@
+# W3 re-registration (the coordinator, about 12:23 UTC): A dropped; X's break depths on seeds 2-3 (solver-only), for its start by the rule.
+bd|X75=|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&barBound=0.75||PRONE=on,WFACE=on,BREAKONLY=on
+bd|X75=|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic&barBound=0.75||PRONE=on,WFACE=on,BREAKONLY=on

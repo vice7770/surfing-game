@@ -7,7 +7,8 @@
  *  - `WFACE=on`: read-only rows from the solver's own arrays: `wcfg` (once), `wo` (every new break, a column's outermost cell
  *    with strength > 0.3 jumping > 5 m seaward, in the tip's and the start's columns ± 4 m: its place, still depth, the
  *    cell's effective onset and end, and the wave-only face at that moment), `wf` (each step from a rider's window opening
- *    to 1 s after: the wave-only face, the steepest 2 m chord 2-4 m ahead of the crest in the start's columns ± 4 m).
+ *    to 1 s after: the wave-only face, the steepest 2 m chord 2-4 m ahead of the crest in the start's columns ± 4 m, and
+ *    where that chord sits against the board's middle: dz (+ shoreward, down the face), dx (along shore), dh (+ higher)).
  *
  * **3.9i: the prone rows** (`PRONE=on`, default off; `docs/research/stability/prone-probe/REGISTRATION.md`). Off, nothing
  * of it is installed and every row is 3.9g's. On, read-only wrappers of `AttachedRider.beginStep`, `prepare`, `wetForce`
@@ -1483,19 +1484,35 @@ function organicMode(): void {
     return solverW.surfaceAt(iz * solverW.nx + ix) * (1 - w) + solverW.surfaceAt((iz + 1) * solverW.nx + ix) * w;
   };
   /** The column's crest (its highest surface between z0 and z1, every 0.25 m) and the steepest 2 m chord 2-4 m ahead of it, deg. */
-  const chordFace = (ix: number, z0: number, z1: number): [number, number] => {
+  const chordFace = (ix: number, z0: number, z1: number): [number, number, number] => {
     let zc = z0;
     let top = Number.NEGATIVE_INFINITY;
     for (let z = z0; z <= z1 + 1e-9; z += 0.25) { const e = etaAt(ix, z); if (e > top) { top = e; zc = z; } }
     let best = Number.NEGATIVE_INFINITY;
-    for (let s = 2; s <= 4 + 1e-9; s += 0.25) best = Math.max(best, (etaAt(ix, zc + s - 1) - etaAt(ix, zc + s + 1)) / 2);
-    return [Math.atan(best) * DEG, zc];
+    let at = Number.NaN;
+    for (let s = 2; s <= 4 + 1e-9; s += 0.25) {
+      const slope = (etaAt(ix, zc + s - 1) - etaAt(ix, zc + s + 1)) / 2;
+      if (slope > best) { best = slope; at = zc + s; }
+    }
+    return [Math.atan(best) * DEG, zc, at];
   };
-  const facesAt = (cols: number[], z0: number, z1: number): { face: number; crestZ: number } => {
+  /** The steepest chord over the columns: its face (deg), its crest's z, and the chord's centre (x, z) and surface there. */
+  const facesAt = (cols: number[], z0: number, z1: number): { face: number; crestZ: number; cx: number; cz: number; ce: number } => {
     let face = Number.NEGATIVE_INFINITY;
     let crestZ = Number.NaN;
-    for (const ix of cols) { const [f, zc] = chordFace(ix, z0, z1); if (f > face) { face = f; crestZ = zc; } }
-    return { face, crestZ };
+    let cx = Number.NaN;
+    let cz = Number.NaN;
+    let ce = Number.NaN;
+    for (const ix of cols) {
+      const [f, zc, at] = chordFace(ix, z0, z1);
+      if (f > face) { face = f; crestZ = zc; cx = solverW.xCenters[ix]; cz = at; ce = etaAt(ix, at); }
+    }
+    return { face, crestZ, cx, cz, ce };
+  };
+  /** The solver's surface at (x, z): the nearest column, linear along z. */
+  const etaNear = (x: number, z: number): number => {
+    const ix = Math.min(solverW.nx - 1, Math.max(0, Math.round((x - solverW.xCenters[0]) / solverW.dx)));
+    return etaAt(ix, z);
   };
   const lastOuter = new Map<number, number>();
   const waveOnsets = (t: number): void => {
@@ -1519,8 +1536,12 @@ function organicMode(): void {
   wfHook = (rider, t, frame) => {
     if (rider.todayAt === undefined || t - rider.todayAt > 1 + 1e-9 || !frame.valid) return;
     const crest = rider.session.board.centerOfMass.z - frame.aheadOfCrest;
-    const { face, crestZ } = facesAt(startCols, crest - 4, crest + 4);
-    emitTo(rider.v, { kind: 'wf', script: rider.script.name, wave: rider.wave, t: r(t), wf: r(face, 2), crestZ: r(crestZ, 2), aoc: r(frame.aheadOfCrest, 3) });
+    const { face, crestZ, cx, cz, ce } = facesAt(startCols, crest - 4, crest + 4);
+    // Where the steepest chord sits against the board's middle (its centre of mass): dz + shoreward of it (down the face,
+    // ahead), dx along shore, dh the chord's surface above the surface under the board (+ the chord higher up the face).
+    const p = rider.session.board.centerOfMass;
+    emitTo(rider.v, { kind: 'wf', script: rider.script.name, wave: rider.wave, t: r(t), wf: r(face, 2), crestZ: r(crestZ, 2), aoc: r(frame.aheadOfCrest, 3),
+      dz: r(cz - p.z, 2), dx: r(cx - p.x, 2), dh: r(ce - etaNear(p.x, p.z), 3) });
   };
   const probeZ = startZ - CREST_PROBE;
   const span = Math.round((0.5 * config.peakPeriod) / STEP);
