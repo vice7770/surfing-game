@@ -10519,3 +10519,36 @@ Which of these becomes a game move is Vicente's call.
 **Open for Vicente:** what to build for the line, P2 and the ankle cap. 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 15 reviewed: a gentle push holds no line; the water rolls a railed board further in
+
+**The builder's result** (`claude/held-line` e77b6e72; tests only, no `src`; W registered at 05:02, runs 05:07–05:22).
+- **The test:** a constant moment on the board alone, of a size the rider's feet could supply, with U.7's heading hold, on the same 15 waves.
+- **Pressing the uphill rail** (10, 20 or 40 N·m):
+  - All 15 riders fall within 2 s at every size, down the face (p50 0.38, 0.25 and 0.13 s).
+  - Over tS 0–0.5 s the roll ledger's added-mass entry rolls the board further in, by +100 to +172 N·m. The pressure still rolls it out, by 40–63 N·m.
+  - The ankle's p90 is 269–975 N·m, against the sole's 96.
+  - Neither the roll rate nor the heave explains it (R² ≤ 0.23).
+- **Lifting the nose:**
+  - At 20 N·m the board stays on the face about 3 m ahead of the crest, by braking to the crest's speed. Falls: 3 within 2 s, 12 within 4 s, 15 by 8 s.
+  - At 40 N·m most riders are thrown over the nose.
+- **V.7:** no arm holds the line.
+
+**Verified with my own scripts** [M]:
+- every fall count;
+- the control equal;
+- nose20 at 2 s: 12 standing on the face (ff 0.77), 3.1 m ahead, 6.5 m/s;
+- no `src` change; W committed before the runs.
+- The added-mass figures are the builder's ledger, not re-derived. Phase 16 splits them.
+
+**Reading** [I]: of the three test hands (heading held, tilt held, gentle push), only the heading held keeps the rider standing, and none keeps the board on the face with its speed. The rail is the one route to the top of the face that does not brake the board, and in the game the water rolls a railed board further in. If that is unphysical, it touches every turn.
+
+**Dispatched, both at 05:32 UTC:**
+- **Phase 16** (builder, opus, high; tests only): split the roll-in entry by source (water entry, the implicit added mass, the plate's inertia, ruling 3's `WATER_INERTIA`) and by side, on the face and on flat water (captive, railed 10–30°), and check whether the library's water acceleration reaches the Canyon's samples.
+- **The water-physics advisor** (opus, high; read only): should a real planing board pressed onto its rail be rolled further in or righted, and which game term, if any, is unphysical? Doc on `claude/rail-roll-read`.
+
+**Living docs:** How the Surfer Moves version 87 (`claude/ride-everything` e29ae114; the private page republished).
+
+**Open for Vicente:** what to build for the line, P2 and the ankle cap. 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
