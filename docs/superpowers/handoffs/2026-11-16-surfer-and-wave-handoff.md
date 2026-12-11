@@ -203,6 +203,26 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - Each brief states the model and the effort and cites this rule.
      - Fable has its own weekly limit, so check it beside the all-models limit.
 
+19. **The hardest surfer work goes to Fable too** (2026-12-11, shortly before 12:20 UTC, direct in the wave track's
+   session).
+   - **His words:** "also add other role, make surfing too be Fable. how the surfer moves is struggling to break the
+     stability and sharp turns. Would Fable help with this, or should we keep as it is? Also its move about analytics
+     then raw process right?"
+   - **The coordinator's answer (not his words):** yes.
+     - The surfer track's slow part is the analysis: what to test, why the rider falls, and how to read a bench. The
+       bench time is not the slow part.
+     - Fable is the most capable model for that kind of work. It does not make the benches run faster.
+   - **What it means:**
+     - The surfer track's hardest work goes on Fable: the designs and root-cause builds on the balance, the stability
+       and the turns (the 3.9q line), and the advisor's consults on them.
+     - The effort follows CLAUDE.md's guide, so a hard root-cause round runs at xhigh.
+     - Clip reads stay on Sonnet (the surf-video-read skill). Bench runs, the stability reports, documents and merges
+       keep CLAUDE.md's guide.
+     - Rounds already running finish on the model they started on, as W3 did on his "Keep it on Opus". These are 3.9q
+       phase 22 (P2) and the ocean round (3.9k part 4).
+     - The coordinators' own sessions stay as CLAUDE.md sets them for now. Moving the surfer track's session to Fable is
+       his call, once Fable's weekly use is known.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
