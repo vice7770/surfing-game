@@ -42,6 +42,28 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 00:08 UTC (surfer track): 3.9q phase 10 reviewed. Across the face the board slides and the balance decides who falls; placing costs nothing.**
+  - **The hand-back:** `claude/held-line` `9ddbb59c`. Amendment R was committed before any row (2859be69). Every
+    `hisway` row equals phase 8's on all 8 seeds (checked).
+  - **(a) Placing costs nothing:** `hisway:remount` fell 4 of 40 within 2 s, on his way's four waves; its board and
+    rider halves 4 each. By 8 s, 32, 35 and 34, against 33.
+  - **Correction:** phase 9's "placing costs on its own (0.53 against 0.10)", which I repeated, compared with all 40
+    rides. Paired on the same waves (checked from the `pp` rows):
+    - k under 15°: 16 of 30 placed fell, against 9 for his way, from the tests' own steering and held heading;
+    - k 15° and over: 73 of 84, against 1.
+  - **(b) What gives out first:**
+    - **First up turns** (natural): the rail runs 12° or more behind the lean on 16 of 20 falls against 1 of 22 holds,
+      0.18 s before the fall; 80 % of that lag is the ankle command (phase 1). No slip (1 of 42).
+    - **Across the face:** every board slides toward the beach (slip past 4° on 85 of 89 falls and 23 of 25 standing).
+      - Gravity pulls across the board with 71–102 N, against 16 N on his way. The water's side force needs 5–10° of
+        steady slip, fins about half, and the slip swings instead.
+      - The balance decides who falls: gentle arm, the ankle at its bound (16 of 16 falls, 5 of 12 standing);
+        hold, the body falls away from the ask (29 of 29, 1 of 3).
+    - **The call** [I]: the up turns are the balance's; across the face it is mixed. Two different failures.
+  - **Next (phase 11, dispatched 00:08, effort high):** probe-only `WOBBLE.fins` ×2 and ×4 on his way, the placed
+    `band` and `hold` arms and the S-line up turns; plus a read-only account of the fins' grip on the face against
+    their own law (about 28 N/° fully immersed at 7.5 m/s [I], about 6–7 N/° read). P2 stays his.
+  - **Living docs:** How the Surfer Moves version 82 (this commit; the page republished).
 - **Status, 2026-12-10, 23:14 UTC (surfer track): 3.9q phase 9 reviewed. The test rider cannot stand on a board across the face; the line's question is still open.**
   - **The hand-back:** `claude/held-line` `4059e3df`, probe-only, A0, Big `vb`, seeds 1–8. Amendment Q was committed
     before any row (2365a37d). The gate held this time. Every `hisway` row equals phase 8's on all 8 seeds (checked).
