@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor, type PhysicalSettings } from '../../game/PhysicalMode';
@@ -10,7 +11,9 @@ import { WATER_BODY_GAIN } from '../waterOptics';
 import { RICH_WATER } from './richWaterGlsl';
 import { GLOW } from '../glowMath';
 import { GlowPass } from '../GlowPass';
-import { DISPLAY_EXPOSURE, WATER_LIGHT, richBodyGain, setWaterLight, waterLightExposure, waterLightOn, waterLightState, waterLightSwitch } from './waterLight';
+import {
+  DISPLAY_EXPOSURE, WATER_LIGHT, WATER_LIGHT_HALF, richBodyGain, setWaterLight, waterLightExposure, waterLightLevel, waterLightOn, waterLightState, waterLightSwitch,
+} from './waterLight';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
 const source: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {} };
@@ -28,10 +31,11 @@ describe('the water light (ruling 25e)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('reads `?waterLight=on|off` and nothing else', () => {
+  it('reads `?waterLight=on|off|half` and nothing else', () => {
     expect(waterLightSwitch('?waterLight=on')).toEqual({ waterLight: 'on' });
     expect(waterLightSwitch('?waterLight= OFF ')).toEqual({ waterLight: 'off' });
-    for (const search of ['', '?waterLight', '?waterLight=', '?waterLight=1', '?waterlight=on']) expect(waterLightSwitch(search), search).toEqual({});
+    expect(waterLightSwitch('?waterLight= Half ')).toEqual({ waterLight: 'half' });
+    for (const search of ['', '?waterLight', '?waterLight=', '?waterLight=1', '?waterlight=on', '?waterlight=half', '?waterLight=halfway', '?waterLight=0.5']) expect(waterLightSwitch(search), search).toEqual({});
   });
 
   it('is on in the 2 m pool alone, unless the switch says otherwise', () => {
@@ -103,5 +107,41 @@ describe('the water light (ruling 25e)', () => {
     // The glow takes the exposure as its own setting; off, its settings are `GLOW`'s exactly.
     expect(new GlowPass({ samples: 2, exposure: on.glowExposure }).settings.exposure).toBe(on.glowExposure);
     expect(new GlowPass({ samples: GLOW.samples, exposure: off.glowExposure }).settings).toEqual({ ...GLOW });
+  });
+
+  it('draws `?waterLight=half` (round G10) on the same path as on: gain 2, exposure 1.3, Rich alone, off by default and pinned off online', () => {
+    expect(WATER_LIGHT_HALF).toEqual({ bodyGain: 2, exposure: 1.3 });
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const canyon = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    // Off by default.
+    expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('waterLight');
+    expect(waterLightLevel(surfZoneConfigFor(canyon, 5, false))).toBe('off');
+    vi.stubGlobal('location', { search: '?waterLight=half' });
+    const config = surfZoneConfigFor(canyon, 5, false);
+    expect(config.waterLight).toBe('half');
+    expect(waterLightLevel(config)).toBe('half');
+    expect(waterLightOn(config)).toBe(true);
+    // An online room pins it absent: the default, off.
+    expect(waterLightLevel(surfZoneConfigFor(canyon, 5, false, { poolSize: undefined, waterLight: undefined }))).toBe('off');
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('waterLight: undefined');
+    // The half values in Rich; Classic as before; the grade's exposure scaled by 1.3 / 1.05.
+    const off = { on: false, gain: RICH_WATER.bodyGain, exposure: DISPLAY_EXPOSURE, glowExposure: GLOW.exposure };
+    expect(waterLightState('half', 'rich')).toEqual({ on: true, gain: 2, exposure: 1.3, glowExposure: GLOW.exposure * (1.3 / 1.05) });
+    expect(waterLightState('half', 'classic')).toEqual(off);
+    expect(waterLightState('half', undefined)).toEqual(off);
+    // On and off, by level or by flag, are exactly as before.
+    expect(waterLightState('on', 'rich')).toEqual(waterLightState(true, 'rich'));
+    expect(waterLightState('on', 'rich')).toEqual({ on: true, gain: 1, exposure: 1.6, glowExposure: GLOW.exposure * (1.6 / 1.05) });
+    expect(waterLightState('off', 'rich')).toEqual(off);
+    expect(waterLightState('on', 'classic')).toEqual(off);
+    // The gain reaches every Rich drawing; on and off set the same values as before.
+    setWaterLight(true, waterLightState('half', 'rich').gain);
+    expect(richBodyGain.value).toBe(2);
+    setWaterLight(true);
+    expect(richBodyGain.value).toBe(WATER_LIGHT.bodyGain);
+    setWaterLight(true, waterLightState('on', 'rich').gain);
+    expect(richBodyGain.value).toBe(1);
+    setWaterLight(false, 2);
+    expect(richBodyGain.value).toBe(RICH_WATER.bodyGain);
   });
 });

@@ -45,7 +45,7 @@ import { StillFrameGate } from './game/StillFrameGate';
 import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
 import { setGlitterForGraphics } from './scene/water/glitter';
-import { DISPLAY_EXPOSURE, setWaterLight, waterLightOn, waterLightState } from './scene/water/waterLight';
+import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
 import { setFoamStreaksForGraphics } from './scene/water/foamFreshness';
 import type { RideView } from './scene/SpectatorCamera';
 import { RIDER_SNAPSHOT, SURF_ZONE_STEP, SWIM_BITS, type SurfZoneStatus } from './wave/SurfZoneRunner';
@@ -219,8 +219,8 @@ class SurfGame {
   /** The glow's MSAA samples, from the Graphics setting (2× or 4×). */
   private glowAntialias = 2;
   private drawnLook?: WaterLook;
-  /** The sea's config wants the water light (ruling 25e, `waterLightOn`); in effect only while the water is drawn Rich. */
-  private waterLightWanted = false;
+  /** How much water light the sea's config wants (ruling 25e; G10's 'half', `waterLightLevel`); in effect only while the water is drawn Rich. */
+  private waterLightWanted: WaterLightLevel = 'off';
   private readonly skyColor = new Color('#b8e3e5');
   private readonly physicalMode: PhysicalMode;
   private physicalSettings: PhysicalSettings = { ...DEFAULT_PHYSICAL_SETTINGS };
@@ -470,7 +470,7 @@ class SurfGame {
     if (!(await this.physicalMode.start(settings, seed, this.water, options.overrides ?? {}, factory, tier))) return false;
     this.seaCount += 1;
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
-    this.waterLightWanted = waterLightOn(this.physicalMode.config);
+    this.waterLightWanted = waterLightLevel(this.physicalMode.config);
     this.applyWaterLight();
     this.frozen = false;
     this.freezeIn = undefined;
@@ -1257,7 +1257,7 @@ class SurfGame {
    */
   private applyWaterLight(): void {
     const state = waterLightState(this.waterLightWanted, this.water.drawnLook);
-    setWaterLight(state.on);
+    setWaterLight(state.on, state.gain);
     this.renderer.toneMappingExposure = state.exposure;
     this.water.refreshBodyGain();
     this.physicalMode.farField.refreshBodyGain();

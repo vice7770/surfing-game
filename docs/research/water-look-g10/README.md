@@ -327,3 +327,110 @@ touched, there is no new foam switch, and nothing was merged into his ride build
   - the frame-rate run with `smooth`, held by me until the machine is quiet;
   - the foam's small drift since steps 5i and 5j (not bisected);
   - a motion check of `smooth`'s outline.
+
+## The water light for the foam: sheets 7–10 (G10 builder, Claude Opus 5.5, Friday 11 December 2026, 12:54 UTC)
+
+He said the foam "needs more work kinda looks bad and to out of place". The water-physics advisor
+(`docs/research/water-physics/notes/foam-body/answer.md` on `claude/ride-everything` fc8f1ec7) traced the main cause to
+the water: the Rich body gain of 4 makes foam capped at 0.50 read as bright as the water. `?waterLight=on` sets
+gain 1 and exposure 1.6, but it changes the whole sea's tone. These sheets let him choose from pictures. They are
+pictures only; no code changed.
+
+**For Vicente:** each sheet has three columns.
+
+- **Today:** gain 4, exposure 1.05.
+- **Half-way:** gain 2, exposure 1.3. This one has no switch; it was set for the stills only.
+- **`waterLight=on`:** gain 1, exposure 1.6. To ride it, add `&waterLight=on` to your address.
+
+The sheets:
+
+- [Sheet 7, dawn](sheets/sheet-7-light-dawn.jpg), [sheet 8, midday](sheets/sheet-8-light-midday.jpg) and
+  [sheet 9, sunset](sheets/sheet-9-light-sunset.jpg): the paddler, behind and side cameras of sheets 1–3.
+- [Sheet 10](sheets/sheet-10-light-wide.jpg): the whole Canyon at midday, with sea, beach, sky and the wave, one column
+  above the next.
+  - The water goes from bright turquoise to a deeper teal, and the wave's foam stands out white.
+  - The sky and the sand barely change.
+
+**How [M]:**
+
+- **The build:** this branch at 185fab65, the same tree as his ride build. His address with `seeThrough=smooth` and
+  `foamAlbedo=on`, Canyon B, Big, `vb`, sea 654.58 s, the foam cameras of sheets 1–3.
+- **Setting each column:** the sea was restarted per column with `?waterLight=on` set or removed in the page's address.
+  For the half-way column, the page's own `WATER_LIGHT` object was patched to gain 2 and exposure 1.3 before the start,
+  so the game's own `applyWaterLight` set the gain, the canvas's exposure and the far field's gain.
+  - [M] The page read back gain 4 / 2 / 1 and exposure 1.05 / 1.3 / 1.6.
+  - [I] 1.3 is about the geometric mean of 1.05 and 1.6.
+- **Masks:** the broken and flat masks come from the today column (foam drawn black; reflection raised), and every
+  column is read on the same pixels. They are drawn with today's `foamAlbedo=on` foam. So today's numbers differ a
+  little from sheets 1–3's `foamAlbedo=on` column, whose masks came from the old foam.
+- [M] **The frame repeats across restarts:** the today column at midday was restarted and shot again. Broken/flat
+  matched within 0.0006 on every camera, and the mask pixel counts within 6 of about 23 000–79 000. The bytes are not
+  identical; the GPU sea is not bit-exact between starts.
+- [I] **One limit:** the stills page draws without the glow pass (`glow()` is undefined there). Where his preset draws
+  the glow, the grade's exposure is scaled by the same ratio (`waterLightState`), but those pictures are not on these
+  sheets.
+
+**Captions [M]:** broken/flat in linear light (near-white share of the broken water). Step 5h's photograph reads 0.748.
+
+| Time | Camera | today (4, 1.05) | half-way (2, 1.3) | `waterLight=on` (1, 1.6) |
+| --- | --- | --- | --- | --- |
+| dawn | paddler | 1.05 (0 %) | 1.51 (0 %) | 1.91 (0.1 %) |
+| dawn | behind | 0.41 (0 %) | 0.47 (0 %) | 0.54 (0 %) |
+| dawn | side | 0.68 (0 %) | 0.85 (0 %) | 1.00 (0 %) |
+| midday | paddler | 0.97 (0.6 %) | 1.63 (5.5 %) | 2.42 (37.4 %) |
+| midday | behind | 1.06 (0.1 %) | 1.57 (1.1 %) | 2.09 (18.0 %) |
+| midday | side | 1.09 (0 %) | 1.91 (0.4 %) | 2.98 (14.6 %) |
+| sunset | paddler | 1.46 (0.4 %) | 2.08 (2.8 %) | 2.54 (13.6 %) |
+| sunset | behind | 1.31 (0.1 %) | 1.51 (0.5 %) | 1.62 (1.8 %) |
+| sunset | side | 1.55 (0.1 %) | 2.11 (0.7 %) | 2.50 (9.5 %) |
+
+**Reading the table:**
+
+- [M] The water light makes the flat water darker and the foam brighter. At midday from the paddler's seat, the flat
+  water falls from 0.459 to 0.338 (half-way) and 0.278 (on), while the broken water rises from 0.443 to 0.552 and
+  0.672.
+- [M] So broken/flat rises: midday's 0.97–1.09 today becomes 1.57–1.91 half-way and 2.09–2.98 with `waterLight=on`.
+- [I] The foam stops reading as part of the water and stands out as white water. That is the advisor's point. It also
+  moves the frame further from the photograph's 0.748, which is a backlit, sun-on-water picture.
+- [M] With the light on, near-white returns at midday (15–37 %). The 0.50 cap still holds in the albedo; it is the
+  exposure that lifts the foam toward white.
+- [M] At dawn every column stays without near-white, and the change is mostly a darker, greyer flat water.
+
+## `?waterLight=half` built (G10 builder, Claude Opus 5.5, Friday 11 December 2026, 13:03 UTC)
+
+He picked "Half-way" at about 12:57 UTC, after sheets 8 and 10. It is now a switch value: add `&waterLight=half` to his
+address.
+
+- [M] **The values:** `WATER_LIGHT_HALF` in `src/scene/water/waterLight.ts`, gain 2 and exposure 1.3, the values of
+  sheets 7–10's half-way column.
+- [M] **The path is `on`'s:**
+  - `waterLightLevel` reads the config (off / on / half).
+  - `waterLightState` gives the Rich body gain, the canvas's exposure and the glow's (AgX) exposure. The glow is
+    scaled by 1.3 / 1.05, as `on` uses 1.6 / 1.05.
+  - `setWaterLight` takes the state's gain.
+  - `main.ts` keeps the level in place of the old flag.
+- [M] **Classic is unchanged:** in the Classic look (the Low preset's), `half`, like `on`, changes neither the gain nor
+  the exposure.
+  - [S] This follows `on`'s step 17 rule, "Rich only", in `waterLight.ts`.
+  - [I] The coordinator's brief asked for Classic "scaled by the same ratio". `on` does not scale Classic: only the
+    glow's exposure is scaled by the ratio. So `half` follows `on`.
+- **Off by default, and pinned off online** by the room's existing `waterLight: undefined`.
+- [M] **`on`, `off` and absent give the same values as before** (`waterLightState('on' | true, …)`, and
+  `setWaterLight(on)` with its default gain).
+  - [I] The programs' text does not change: the gain and the exposures are uniforms and settings.
+- **Checks:**
+  - [M] `tsc` on both configs exits 0.
+  - [M] `npx vitest run src/scene/water/ --maxWorkers=2`: 31 files, 255 tests passed.
+  - [M] The new test in `waterLight.test.ts` covers the parse, the default off, the room pin, the half values (Rich;
+    Classic as off; the glow's ratio), on and off unchanged, and the gain setter.
+- [M] **The still check:** midday, his address with the real `&waterLight=half` and no page patch, on sheet 8's masks
+  (the today column, restarted the same way). The mask counts were identical to sheet 8's. Broken/flat:
+
+| Camera | `waterLight=half` | sheet 8, half-way |
+| --- | --- | --- |
+| paddler | 1.6330 (0.552 / 0.338) | 1.6330 |
+| behind | 1.5668 | 1.5668 |
+| side | 1.9065 | 1.9065 |
+
+The frame-rate run, in the quiet window on the coordinator's word, now covers `seeThrough=smooth` and `waterLight=half`
+together at his full address, as well as the presets.

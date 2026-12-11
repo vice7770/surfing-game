@@ -92,7 +92,7 @@ export function installLookStills(hooks: StillHooks): void {
     else if (Object.getOwnPropertyDescriptor(strength, 'value')?.get) Object.defineProperty(strength, 'value', { value: 1, writable: true, configurable: true, enumerable: true });
   };
   // The URL's other look switches (`?waterLight=on`) name themselves on the still too.
-  const urlLooks = ['waterLight'].filter((name) => params.get(name) === 'on').map((name) => `${name}=on`);
+  const urlLooks = ['waterLight'].filter((name) => ['on', 'half'].includes(params.get(name) ?? '')).map((name) => `${name}=${params.get(name)}`);
   const label = (variant: Variant) =>
     [...urlLooks, ...LOOK_SWITCH_NAMES.filter((name) => variant[name]).map((name) => (name === 'seeThrough' && variant.seeThroughSmooth ? 'seeThrough=smooth' : `${name}=on`)), ...(variant.foamAlbedo ? [`foamAlbedo=${variant.foamAlbedo}`] : []), ...(variant.causticsHeld !== undefined ? [`caustics held at ${variant.causticsHeld}`] : []),
       ...Object.entries(variant.tune ?? {}).map(([key, values]) => `${key.replace('waterLook', '').toLowerCase()} ${values.map((v) => +v.toFixed(3)).join(',')}`)].join(' ') ||
