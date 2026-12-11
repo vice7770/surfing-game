@@ -42,6 +42,27 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 02:48 UTC (surfer track): 3.9q phase 12 reviewed (the water turns the nose down, not the balance);
+  phase 13 (side grip at a small slide) dispatched with the water-physics advisor; clip 40 still being read.**
+  - **Phase 12** (`claude/held-line` bfa099ea; tests only). About the board's own up, the water turns a sliding board's
+    nose into the slide on 36 of 37 placed boards on the gentle line. The rider's coupling holds back 94 % of it and
+    never drives it.
+    - The water's push: fins 65 %, hull 23 %; the hold-back: the feet's side push 75 %, the twist 14 %.
+    - The water grips 0.42 m behind the board's centre and the feet 0.23 m, so a sliding board weathervanes down the face.
+    - The coordinator recomputed the split from the raw rows with its own 3×3 solve (water +773.12, rider −723.63,
+      board +49.98 N·m·s) and found the control equal.
+    - Correction to 3.5s (inferred): its "the water's yaw on a face is toward the face" was read about the world's up,
+      which on a rolled board mixes in the pitch couple. About the board's own up the water turns the nose the other way.
+  - **What it leaves:** the line question is still not answered by a ride. The line is lost in the board's physics: the
+    board must slide 5–10° before the water holds it, and the water swings that slide into a nose-down turn.
+  - **How the Surfer Moves** is now version 84 (`claude/ride-everything` 03295fb8; the live page is republished).
+  - **Phase 13** (dispatched; tests and a read only): the water's side force per degree of slide by part, and where
+    each part acts. It is measured from the rows on disk and from a probe rig that holds a placed board at fixed slides
+    of 0–10°, with the slide at which the water balances the slope's pull (71–102 N). The water-physics advisor sets it
+    against yawed, rolled planing plates (NACA TN 4187) on `claude/side-grip-read`.
+    - What to build after that, P2 and the firmer ankle cap are his calls.
+    - The climb-back (3.9h) waits for the line.
+  - The consult log is on `claude/the-record` acfc9fea.
 - **Status, 2026-12-11, 02:41 UTC (surfer track): clip 39 read and reviewed, clip 40 being read; phase 12 still running.**
   - **Clip 39** (Noz follow cams, Sydney; `claude/video-ref-39` db69a294, reviewed 4624dd59): a true 60 fps follow cam
     from a surfer behind.
