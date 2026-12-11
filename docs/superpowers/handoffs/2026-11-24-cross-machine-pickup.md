@@ -27,7 +27,10 @@
       off and natural (this includes the shipped switch's owed timing), at the ride camera and his pulled-back one. It
       hands back the cost table before building anything.
     - **Holds:**
-      - Chrome and the GPU wait for his go: he is playing on 5193.
+      - Chrome and the GPU: his go came at 23:38:12 UTC, "kill my game i was just testing, feel free to use any resource
+        in this machine". 5193 is stopped (23:38), the Mac is on AC power with the battery charged, and G13 has the go.
+        He did not answer which area (A–D) is wrong, so it is not asked again. G13 works on all four, and for the options
+        it takes the water both his screenshots share.
       - Each timing window needs the surfer track's pause, which I arrange.
       - Presets and defaults stay his word.
 - **Status, 2026-12-11, about 23:14 UTC (coordinator): G12 is reviewed. `?mapEdge=natural` fixes the beach, land and
