@@ -29,6 +29,9 @@ The changes, one at a time and in pairs:
   drag    a straight board's drag: the measured change of speed replaced by 3.9q phase 7's table at the foot
           (-1.57, -1.65, -1.72, -1.86 m/s^2 at 11-13, 9-11, 7-9, 6-7 m/s; -1.57 above 13).
 
+The dose (added after the rows were read, about 20:25 UTC on 2026-12-11; not part of §5's rule): `delay` with the
+same shift for every ride, 0.2 to 1.2 s, alone and with `nofall`. It says how much sooner the heading must come.
+
 The check: the replay with nothing changed against the measured ride, by the same rule on the measured rows (the first
 of: back within 6 m of the crest after the farthest point; vW under 6 m/s; else neither, within 4 s of the label).
 """
@@ -89,7 +92,7 @@ def measured(r):
     return 'neither', min(len(S), N4) * DT, S[min(len(S), N4 + 1) - 1]['vW'] if S else None
 
 
-def replay(r, change, shift_default, medians):
+def replay(r, change, shift_default, medians, fixed=None):
     S = series(r)
     n = len(S)
     fell = r.get('fell') is not None and n <= N4
@@ -98,7 +101,7 @@ def replay(r, change, shift_default, medians):
     led = r.get('ledger')
     shift = 0
     if 'delay' in change:
-        shift = round(((led[1] + led[2]) if led else shift_default) / DT)
+        shift = round((fixed if fixed is not None else (led[1] + led[2]) if led else shift_default) / DT)
         if n > 0:
             th += r['ser'][min(shift, n - 1)][1] or 0.0
     gmax = g
@@ -217,6 +220,17 @@ def main():
     quarter = best is not None and best[1] * 4 >= len(mine)
     verdict = 'it reaches a quarter' if quarter else 'no single change reaches a quarter, so by the rule the answer is "no one term" and the best pair is read from the table'
     print(f'\nThe single change that most raises the arrivals at 8 m/s or more, of the registered four: **{best[0]}** ({best[1]} of {len(mine)}). A quarter of the first climbs is {len(mine) / 4:.1f}: {verdict}.')
+    print('\n**The dose** (added after the rows were read; not part of the rule): the heading moved earlier by the same time on every ride.\n')
+    print('| the heading comes sooner by s | arrived | arrived at 8 m/s or more | share | v at the arrival p50 | with no fall: arrived at 8 m/s or more | share |')
+    print('|---|---|---|---|---|---|---|')
+    for sh in (0.2, 0.4, 0.6, 0.8, 1.0, 1.2):
+        res = [replay(r, {'delay'}, shift_default, medians, fixed=sh) for r in mine]
+        res2 = [replay(r, {'delay', 'nofall'}, shift_default, medians, fixed=sh) for r in mine]
+        arr = [x for x in res if x[0] == 'arrived']
+        a8 = sum(1 for x in arr if x[2] >= 8)
+        b8 = sum(1 for x in res2 if x[0] == 'arrived' and x[2] >= 8)
+        v50 = med([x[2] for x in arr])
+        print(f'| {sh:.1f} | {len(arr)} | {a8} | {100 * a8 / len(mine):.0f} % | {"—" if v50 is None else f"{v50:.2f}"} | {b8} | {100 * b8 / len(mine):.0f} % |')
     print(f'\n`carve` turns the board at v / 4.0 m whatever the speed (at 10.7 m/s that is 153 deg/s and a pull of 2.9 g). `pull` is the same turn at the real surfers\' 1.41 g (amendment C.2): {pull8} of {len(mine)} arrive at 8 m/s or more.')
 
 
