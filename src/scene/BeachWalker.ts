@@ -17,7 +17,7 @@ const BOARD_SHAPE = buildBoardShape();
 const WALK_SPEED = 1.24;
 const MAX_TURN_RATE = 9;
 const GRIP_STATION = 0.64;
-const FOOT_LATERAL = 0.115;
+const FOOT_LATERAL = 0.087;
 const FOOT_LENGTH = 0.25;
 const SOLE_OFFSET = 0.052;
 const BEACH_STRIDE = 0.98;
@@ -148,20 +148,22 @@ export class BeachWalker {
     const walking = travel ? 1 : this.swing ? 0.4 : 0;
     this.strideBlend += (walking - this.strideBlend) * (1 - Math.exp(-14 * dt));
     const capturedStride = this.swing && !this.swing.turning && !this.swing.stopping;
-    this.blendCarryPose(capturedStride ? this.strideBlend : 0, 1 - Math.exp(-20 * dt));
+    this.blendCarryPose(capturedStride ? this.strideBlend : 0, 1 - Math.exp(-20 * dt), this.swing?.side);
     const lookAhead = Math.max(-0.26, Math.min(0.26, (turn - step) * 0.65));
     this.carryPose.headYaw += (lookAhead - this.carryPose.headYaw) * (1 - Math.exp(-18 * dt));
     this.pose(terrain.heightAt);
     return this.landed;
   }
 
-  private blendCarryPose(weight: number, blend: number): void {
+  private blendCarryPose(weight: number, blend: number, swinging?: BeachFootContact['side']): void {
     const pose = this.carryPose;
     const frame = this.strideFrame;
-    pose.hipSide += (frame.hipSide * weight - pose.hipSide) * blend;
-    pose.hipHeight += (frame.hipHeight * weight - pose.hipHeight) * blend;
+    // Retain the tracked hip path and load the support farther as the other ankle clears.
+    const supportShift = (swinging === 'right' ? 1 : -1) * frame.lift * 0.56;
+    pose.hipSide += ((frame.hipSide * 1.25 + supportShift) * weight - pose.hipSide) * blend;
+    pose.hipHeight += (frame.hipHeight * 1.15 * weight - pose.hipHeight) * blend;
     pose.chestLean += (frame.chestLean * weight - pose.chestLean) * blend;
-    pose.chestSide += (frame.chestSide * weight - pose.chestSide) * blend;
+    pose.chestSide += ((frame.chestSide * 1.15 - supportShift * 0.55) * weight - pose.chestSide) * blend;
     pose.chestTwist += (frame.chestTwist * weight - pose.chestTwist) * blend;
     pose.freeHandFore += (frame.freeHandFore * weight - pose.freeHandFore) * blend;
     pose.freeHandLift += (frame.freeHandLift * weight - pose.freeHandLift) * blend;

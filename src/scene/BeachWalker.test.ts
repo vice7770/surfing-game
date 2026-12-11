@@ -154,9 +154,17 @@ describe('BeachWalker input integration', () => {
     const direction = new Vector3(0, 0, -1);
     const chest = bones.get(BONES.spine[1])!;
     const hand = bones.get(BONES.hand.left)!;
+    const hips = bones.get(BONES.hips)!;
+    const ankles = { left: bones.get(BONES.foot.left)!, right: bones.get(BONES.foot.right)! };
     const restChest = chest.quaternion.clone();
     const handPosition = new Vector3();
+    const hipPosition = new Vector3();
+    const leftAnkle = ankles.left.getWorldPosition(new Vector3());
+    const rightAnkle = ankles.right.getWorldPosition(new Vector3());
+    expect(Math.abs(leftAnkle.x - rightAnkle.x)).toBeLessThan(0.18);
     const contacts: string[] = [];
+    let leftSupportGap = Infinity;
+    let rightSupportGap = Infinity;
     let chestTravel = 0;
     let handMin = Infinity;
     let handMax = -Infinity;
@@ -166,10 +174,17 @@ describe('BeachWalker input integration', () => {
       walker.group.worldToLocal(hand.getWorldPosition(handPosition));
       handMin = Math.min(handMin, handPosition.z);
       handMax = Math.max(handMax, handPosition.z);
+      hips.getWorldPosition(hipPosition);
+      ankles.left.getWorldPosition(leftAnkle);
+      ankles.right.getWorldPosition(rightAnkle);
+      if (rightAnkle.y - leftAnkle.y > 0.035) leftSupportGap = Math.min(leftSupportGap, Math.abs(hipPosition.x - leftAnkle.x));
+      if (leftAnkle.y - rightAnkle.y > 0.035) rightSupportGap = Math.min(rightSupportGap, Math.abs(hipPosition.x - rightAnkle.x));
     }
     expect(contacts).toEqual(['left', 'right']);
     expect(chestTravel).toBeGreaterThan(0.02);
     expect(handMax - handMin).toBeGreaterThan(0.04);
+    expect(leftSupportGap).toBeLessThan(0.055);
+    expect(rightSupportGap).toBeLessThan(0.055);
   });
 
   it.each(SURFER_BODIES.map(({ id }) => id))('keeps %s’s planted soles and board contact through reversals and stops', async (id) => {
