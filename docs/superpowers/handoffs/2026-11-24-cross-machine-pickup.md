@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 12:58 UTC (coordinator): his water pick, "Half-way".**
+  - **His words, about 12:57 UTC,** after G10's water-light sheets 7–10 (`claude/look-g10` a93b5722): "Half-way".
+    - At midday, foam against flat water reads 1.57–1.91, inside the real 1.5–4. Near-white is at most 5.5 %.
+  - **Recorded** in handoff rule 17.
+  - **Being built:** G10 adds `?waterLight=half` (gain 2, exposure 1.3; off by default; `=on` and `=off` unchanged).
+    - His address will end with `&foamAlbedo=on&waterLight=half`.
+    - The quiet-window frame-rate run covers `smooth` and `half` together.
+    - It merges into his ride build under his "merge the fixes for the foam, i dont need to try it".
+  - **Waiting for his word:** `?foamBody=` (foam thickness and age).
 - **Status, 2026-12-11, about 12:37 UTC (coordinator): the foam consult is back; water-light stills come next.**
   - **The consult** (Fable 5.2, xhigh; ride-everything fc8f1ec7, `docs/research/water-physics/notes/foam-body/`).
     - **Cause 1, checked in the code:** the water is the problem, not the foam.

@@ -182,6 +182,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        is not used. Like the others, it stays a switch, off by default, until he names a default.
      - The rider's and the board's parts under the water are drawn with `?seeThrough=smooth` (round G10) in place of
        `?seeThrough=on`. It stays a switch, off by default, until he names a default.
+     - The Canyon's water is drawn with the half-way water light (body gain 2, exposure 1.3; `?waterLight=half`, round
+       G10), so the capped foam reads white against it. His words, 2026-12-11 about 12:57 UTC, answering which water
+       the Canyon should use after the water-light sheets: "Half-way". It stays a switch, off by default.
    - **The coordinators' practice (not his words):**
      - When he complains about a look, first find which switch draws it. For example, the flicker he saw on the wave
        face was `faceStreaks` cutting the sun's glint into bands. G8 fixed it.
