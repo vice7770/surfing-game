@@ -15,6 +15,13 @@ h2|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=
 c3|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on
 c3|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on
 c3|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on
+# Amendment A2: H2 with TAIL=idle:20 (the board free on its leash for D4), T and K, s1-3.
+h2i|b1/T=&deckHollow=dry@1,5|1|big|none:straight|||PRONE=on,TAIL=idle:20
+h2i|b1/T=&deckHollow=dry@1,5|2|big|none:straight|||PRONE=on,TAIL=idle:20
+h2i|b1/T=&deckHollow=dry@1,5|3|big|none:straight|||PRONE=on,TAIL=idle:20
+h2i|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=idle:20
+h2i|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=idle:20
+h2i|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=idle:20
 # Batch C (Canyon duck and idle): C4 (the copy, flag off, seed 2, 3 min), then H3 T and K s1-3 (3 min of sea each).
 cmd|$SCRATCH/39k4/runs/duck/c4.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 2 --minutes 3 --out $SCRATCH/39k4/runs/duck/c4.md --json $SCRATCH/39k4/runs/duck/c4.json
 cmd|$SCRATCH/39k4/runs/duck/T-s1.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 1 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' --out $SCRATCH/39k4/runs/duck/T-s1.md --rows $SCRATCH/39k4/runs/duck/T-s1.jsonl --json $SCRATCH/39k4/runs/duck/T-s1.json

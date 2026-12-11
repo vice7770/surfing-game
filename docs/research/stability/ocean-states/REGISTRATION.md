@@ -188,3 +188,11 @@ Two smoke runs from an uncommitted bundle (`<scratch>/39k4/smoke/`), to check th
   water, not pair by pair. The idle riders (D5) start at fixed sea times, so they stay matched by seed and rider.
 - **The H3 `.md` header** names the practice swell under `--ocean` (the copy's text is the report's). Only its JSON and rows
   are read.
+
+**A2 (11:28 UTC, after H2's T seed 1 rows; before any K row of H2 and before any row of the jobs it adds).**
+- **Why.** With the `both` script the swimmer grabs the board 0.37–0.45 s after a ride's fall (T s1, three falls), so D4's
+  Canyon window "from the fall to the grab" holds three or four rows a fall. It cannot describe the free board.
+- **What.** Six more H2 jobs, the same in all else, with `TAIL=idle:20`: nobody swims or reels, so the board is free on its
+  leash for 20 s after each fall (`h2i`, T and K, s1–3, queued after C3). D4 Canyon is read on them over 0–20 s by the
+  registered definitions; the `both` runs keep D1. Same bundle, no code change.
+- **C3b on T s1 passed before this** (12,876 rows of 12,876 equal to K0's T s1, the `sw`/`swx` rows left out).
