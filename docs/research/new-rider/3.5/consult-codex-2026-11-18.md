@@ -11234,3 +11234,32 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **After the hold:** at most 2 game processes, beside part 5's 3. Its queue honours `<scratch>/39h/HOLD` and `<scratch>/39h/caps`.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · His pick from clip 41: "Fast snap"
+
+**His pick** (relayed by the orchestration; about 16:02 UTC): he pressed "Fast snap".
+- **The question:** "Which one should the surfer track build first?", with the buttons "Fast snap" and "Faster pop-up".
+- **Shown first:** clip 41's key frames and its five gaps.
+- **The target he was shown:**
+  - The board turns about 90° in about 0.5 s of clip time: about 180°/s, a lower bound if the clip is slowed.
+  - The tail breaks loose, the body stays over the tail, and the arms go wide as a wind-up and an exit.
+  - His ride's steady turn aims at about 43–54°/s, so the clip is 3–4 times faster.
+- **Not said:** where it goes against the rounds running. The orchestration asks me to propose the slot rather than assume it.
+
+**My plan** [I]:
+- **Its own round, 3.9r.** Not 3.9q, which closed at phase 22. Not 3.9h either: the climb turns on the carve and its load, the snap on the pivot through the fins' stall.
+- **Model and effort:** Fable at xhigh (rule 19: a turn design with open causes).
+- **Phases:**
+  - Phase 1 measures today's Snap pace on his ride, and what limits it.
+  - Phase 2 is a rider-side switch, off by default, or options for his call.
+  - Stability and agility are judged together, with the stability report in the evidence.
+- **Prior attempts to read first:**
+  - the November snap studies on the old rider: `snap-stance`, `snap-fan`, `snap-quick`, `snap-stamp`, `snap-carve`, `snap-upturn`, `snap-legs`, `snap-rail-change` and `rider-agile`;
+  - 3.8o–3.8v's reverse turn.
+- **The slot, for his call, with pictures:**
+  - (a) The snap first and the climb-back after. This is my recommendation: 3.9h has only read so far, and a fast snap is also the turn back down before the crest that a climb needs (phase 16's held bank climbs to the crest and falls there).
+  - (b) The snap after the climb-back.
+  - (c) Both at once, with the snap in the ocean slot once part 5 ends, so the duck dive comes after the snap.
+- **3.9h was dispatched at 16:24 UTC,** before his pick reached me. It runs nothing until he places the snap.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
