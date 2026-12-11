@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-11, about 19:36 UTC (coordinator): Codex's scanned sand is served to him, and walk-map step 2
+- **Status, 2026-12-11, about 19:34 UTC (coordinator): Codex's scanned sand is served to him, and walk-map step 2
   (the pose data check) is a qualified pass.**
   - **The sand:** `codex/canyon-beach-preview` has moved to 480e08f0 ("Add scanned dry and wet sand to Canyon",
     18:42 UTC).
