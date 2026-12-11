@@ -27,13 +27,15 @@
 #   bin/slip-probe.mjs    phase 13 (amendment U): the same probe with the held slides (`hisway:slip<N>`) and the `lc` and
 #                         `sh` rows (`p13`), a file of its own.
 #   bin/sys-probe.mjs     phase 13 (amendment U.7): the same probe with `SLIPHOLD=sys` available (`p13c`), a file of its own.
+#   bin/bank-probe.mjs    phase 14 (amendment V): the same probe with the held bank (`hisway:bank<B>`, the `bk` row) (`p14`),
+#                         a file of its own.
 #   bin/arm-probe.mjs     phase 13 (amendment U.6): the same probe with the probe's own `&finToe=D` (`p13b`), a file of
 #                         its own so the held slides' bundle stays as it rode.
 #   bin/rows-probe.mjs    phase 5 (amendment N): the S-line and bench probe with `&railRows=F9|F11|F13` (`p5`), and
 #   bin/rows-check.mjs    the push's check without a sea; both with one read-only line appended to predictiveBalance.ts
 #                         in the bundle only (`export const __designCacheSize = () => designCache.size;`), so the probe
 #                         can show the design cache was empty at the push. `src` on disk is unchanged.
-# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|p13b|p13c|body|body2|d5|d6|d7]
+# usage: R39Q=<scratch>/39q WT=<worktree> zsh build.sh [p2|p3|p4|p5|p8|p9|p10|p11|p13|p13b|p13c|p14|body|body2|d5|d6|d7]
 set -e
 A=${R39Q:?R39Q}
 cd ${WT:?WT}
@@ -47,6 +49,13 @@ if [ "$1" = "p13" ]; then
   $R $D/held-line/sline-probe.ts -o $A/bin/slip-probe.mjs --format esm --platform node > $A/logs/build-slip-probe.log 2>&1 || { echo "build slip-probe failed"; tail -5 $A/logs/build-slip-probe.log; exit 1; }
   echo "phase 13 bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p13.txt
   cat $A/bin/built-p13.txt
+  exit 0
+fi
+if [ "$1" = "p14" ]; then
+  # Phase 14 (amendment V): the held bank into the face (`hisway:bank<B>`, the `bk` row, the substep wrapper).
+  $R $D/held-line/sline-probe.ts -o $A/bin/bank-probe.mjs --format esm --platform node > $A/logs/build-bank-probe.log 2>&1 || { echo "build bank-probe failed"; tail -5 $A/logs/build-bank-probe.log; exit 1; }
+  echo "phase 14 held bank's bundle built from $H at $(date -u +%H:%M:%S)" > $A/bin/built-p14.txt
+  cat $A/bin/built-p14.txt
   exit 0
 fi
 if [ "$1" = "p13c" ]; then

@@ -2315,3 +2315,43 @@ The ride count is that target's rides read, which should be 15, the same waves a
 9. Standing and on the face at 4 s, the best target has more rides than `slip0` does (0.5).
 10. Ground speed p50 at 4 s, among the rides standing, is higher at the best target than at `slip0` (0.45).
 11. The path's turn toward the low side by 2 s is smaller at B ≥ 20 than at `slip0` (0.6).
+
+### V.2b (04:15 UTC, before any run): the hand acts as the substeps run (it replaces V.2's law and its timing)
+V.2's hand, one impulse after the rows, fails V.3 on paper:
+- The board's roll inertia is 0.0262 kg·m². A 100 N·m hold given as one impulse per step is 1.67 N·m·s, which is
+  64 rad/s on the board alone. V.3 bounds the rate at 20 rad/s.
+- The ankle's damper (80 N·m·s/rad) would hand that impulse to the rider within I/c = 0.3 ms, inside the next step's
+  first substep. So it would push the pair, not hold the board.
+
+**What changes:**
+- The hand's moment is applied as the substeps run, through a wrapper of `BoardBody.substep` in the probe. The
+  probe already wraps `AttachedRider.finish` the same way. A board without a hand runs the substep unchanged.
+- Each substep (h = 1/1920 s while standing), before the board's own solve, the hand gives the couple
+  ±τ_f h/(2 × 0.5 m) along the board's up, at its centre ± 0.5 m along its left.
+- **The new law:**
+  - τ_β = clamp(K_P e + I, ±T_MAX), with e = target − β.
+  - K_P = 2000 N·m/rad.
+  - The integral: I ← clamp(I + K_I e h, ±1000), with K_I = 20000 N·m/(rad·s), frozen while saturated.
+  - T_MAX = 1000 N·m. τ_f = τ_β / (f·t), clamped ±1000.
+  - No derivative term. An explicit damper at this h is stable only below 2I/h ≈ 100 N·m·s/rad, and the ankle's own
+    damper already damps the board's roll inside the solve.
+  - The quasi-static loop: the hull and ankle together are about 1530 N·m/rad, so the integral's time constant is
+    (1530 + 2000)/20000 ≈ 0.18 s.
+  - **The target** ramps from β at the first held step to B over 0.25 s. The read window starts at 0.25 s.
+- **What a step uses:** n, s and t come from the water sampled at the board after the step's rows (as V.1) and are
+  held through the next step. β is read at every substep from the board's own up. The hand is skipped while
+  |f·t| < 0.5.
+- **The booking:**
+  - The hand's impulse is given outside the board's own solve, so the roll ledger (`qB`…`qTot`, `qRid` its residual)
+    leaves it out.
+  - The `bk` row books the step just run:
+    - `qH`: the hand's mean moment about f, the roll ledger's datum;
+    - `qHb`: the same, about t;
+    - the saturated and skipped shares of the step;
+    - `qAct`: the board's own f·I·(ω_end − ω_start)/dt over the step, with ω_start read at its first substep, after
+      the yaw hand.
+  - V.5's control 4 is now: **qAct = qTot + qH**, slope 0.95–1.05 and R² ≥ 0.95 per target. qAct against qTot alone
+    is reported as the confound.
+- The yaw hand is unchanged: U.7, after the rows. Its roll part (its moment × f_y) is reported beside the bank hand's.
+
+V.3's smoke test and its pass lines are unchanged. Every other part of V stands.

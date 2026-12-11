@@ -1,4 +1,16 @@
-// 3.9q phase 13 (REGISTRATION.md amendment U): the side grip at a held slide, probe-only.
+// 3.9q phase 14 (REGISTRATION.md amendment V, V.2b): the held bank into the face, probe-only.
+//   - `hisway:bank0`, `bank7.5`, `bank15`, `bank20`, `bank25`, `bank30`, `bank35`: `hisway:slip0` (the keep-pace line,
+//     the stick 0, U.7's yaw hold at target 0 under `SLIPHOLD=sys`) with a bank hand: a moment about the board's own
+//     long axis, on the board alone, applied as the next step's substeps run (a wrapper of `BoardBody.substep`; boards
+//     without a hand run it unchanged). Per substep, beta = atan2(bu.s, bu.n) with n = normalise(-slX, 1, -slZ) and
+//     s = normalise(y - (y.n) n) from the water sampled at the board after the step's rows (held for the next step),
+//     tau_beta = clamp(2000 e + I, +-1000) N m with e = target - beta and I += 20000 e h (clamped +-1000, frozen while
+//     saturated), tau_f = tau_beta / (f.t) about f (t = n x s), clamped +-1000, skipped while |f.t| < 0.5, as two
+//     impulses +-tau_f h / (2 x 0.5 m) along the board's up at its centre +-0.5 m along its left. The target ramps from
+//     the bank at the first held step to B over 0.25 s. Its `bk` row after the yaw hand's `sh` row: the target, beta,
+//     its rate, f.t, the hand's mean moments over the step just run (qH about f, the roll ledger's datum; qHb about t),
+//     the saturated and skipped shares, the integral, and qAct, the board's own f.I.(w_end - w_start)/dt over that step.
+//     The roll ledger's rows (`qB`..`qTot`) book the substeps' own solve and so leave the hand out: qAct = qTot + qH.
 //   - `hisway:slip0`, `slip2`, `slip4`, `slip6`, `slip8`, `slip10`: placed as `hisway:band` (the keep-pace line, unbroken
 //     water only), the stick 0, and after each standing step from the placement, AFTER the step's last row, the board's
 //     slide through the water held at sigma x N deg toward the low side (sigma = sign(-left_y) at the first held step,
@@ -432,7 +444,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -452,6 +464,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   // 3.9q phase 13: the slide held at N deg toward the low side (amendment U).
   const slipMatch = /^hisway:slip(0|2|4|6|8|10)$/.exec(name);
   if (slipMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: Number(slipMatch[1]) };
+  // 3.9q phase 14: the bank held at B deg into the face, with the yaw held at slide 0 (amendment V).
+  const bankMatch = /^hisway:bank(0|7\.5|15|20|25|30|35)$/.exec(name);
+  if (bankMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, bankDeg: Number(bankMatch[1]) };
   // 3.9q phase 10 (a): the placement's machinery with the turn at zero, whole and in its two parts (amendment R).
   if (name === 'hisway:remount') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: 'full' };
   if (name === 'hisway:remount:board' || name === 'hisway:remount:rider') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: name.endsWith('board') ? 'board' : 'rider' };
@@ -609,6 +624,57 @@ const sums = new Map<AttachedRider, Sums>();
       m.h += h;
       m.n += 1;
     }
+    return out;
+  };
+}
+/**
+ * 3.9q phase 14 (amendment V.2b): the bank hand's state per board, and the wrapper of `BoardBody.substep` that applies
+ * it. A board with no state runs the substep as it was.
+ */
+interface BankHand {
+  armed: boolean; tgt: number; b0: number; integ: number; n: number[]; s: number[]; t: number[];
+  qH: number; qHb: number; sat: number; skip: number; span: number; w0: number[] | null; wE: number[] | null;
+}
+const bankHands = new WeakMap<object, BankHand>();
+const V_KP = 2000, V_KI = 20000, V_TMAX = 1000, V_IMAX = 1000, V_RAMP = 0.25, V_LEVER = 0.5, V_FT = 0.5;
+{
+  const BP = BoardBodyClass.prototype as Any;
+  const substep = BP.substep;
+  const vImp = new Vector3(), vPt = new Vector3();
+  BP.substep = function (this: Any, h: number, water: unknown): unknown {
+    const st = bankHands.get(this);
+    if (!st) return substep.call(this, h, water);
+    const w = this.angularVelocity as Vector3;
+    if (this.substepsTaken === 1) { st.w0 = [w.x, w.y, w.z]; st.qH = 0; st.qHb = 0; st.sat = 0; st.skip = 0; st.span = 0; }
+    st.span += h;
+    if (st.armed && this.rider?.attached) {
+      this.updateRotation();
+      const R = this.rotation as number[];
+      const bux = R[1], buy = R[4], buz = R[7], fx = R[2], fy = R[5], fz = R[8], lx = R[0], ly = R[3], lz = R[6];
+      const { n, s, t } = st;
+      const beta = Math.atan2(bux * s[0] + buy * s[1] + buz * s[2], bux * n[0] + buy * n[1] + buz * n[2]);
+      const ft = fx * t[0] + fy * t[1] + fz * t[2];
+      if (Math.abs(ft) < V_FT) st.skip += h;
+      else {
+        const e = st.tgt - beta;
+        const raw = V_KP * e + st.integ;
+        const tb = Math.max(-V_TMAX, Math.min(V_TMAX, raw));
+        const rawF = tb / ft;
+        const tf = Math.max(-V_TMAX, Math.min(V_TMAX, rawF));
+        const saturated = Math.abs(raw) > V_TMAX || Math.abs(rawF) > V_TMAX;
+        if (saturated) st.sat += h;
+        else st.integ = Math.max(-V_IMAX, Math.min(V_IMAX, st.integ + V_KI * e * h));
+        // The couple: +J up at +L left and -J up at -L left turn about left x up = f by 2 L J.
+        const J = (tf * h) / (2 * V_LEVER);
+        const c = this.centerOfMass as Vector3;
+        this.applyImpulse(vImp.set(J * bux, J * buy, J * buz), vPt.set(c.x + V_LEVER * lx, c.y + V_LEVER * ly, c.z + V_LEVER * lz));
+        this.applyImpulse(vImp.set(-J * bux, -J * buy, -J * buz), vPt.set(c.x - V_LEVER * lx, c.y - V_LEVER * ly, c.z - V_LEVER * lz));
+        st.qH += tf * h;
+        st.qHb += tf * ft * h;
+      }
+    }
+    const out = substep.call(this, h, water);
+    st.wE = [w.x, w.y, w.z];
     return out;
   };
 }
@@ -1533,6 +1599,58 @@ function organicMode(): void {
       ...(U_SYS ? { mode: 'sys', slipB: r((slipB * 180) / Math.PI, 4) } : {}),
     };
   };
+  /**
+   * 3.9q phase 14 (amendment V.2b): the bank hand's row for the step just run, and its setting for the next step (the
+   * face's axes from the water at the board now, the ramped target). Called after `slipHold`, on `hisway:bank<B>` only.
+   */
+  const bkSample = createWaterSample();
+  const bankHold = (session: RideSession, tS: number, deg: number): Record<string, unknown> => {
+    const board = session.board as Any;
+    const p = board.position as Vector3;
+    const under = water.sampleAt(p.x, p.y, p.z, bkSample);
+    let st = bankHands.get(board);
+    let n: number[], s: number[], t: number[];
+    const out = under.outsideDomain ? 1 : 0;
+    if (out && st) ({ n, s, t } = st);
+    else {
+      const sx = out ? 0 : under.slopeX, sz = out ? 0 : under.slopeZ;
+      const nm = Math.hypot(sx, 1, sz);
+      n = [-sx / nm, 1 / nm, -sz / nm];
+      const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+      const sm = Math.hypot(s0[0], s0[1], s0[2]);
+      s = sm > 1e-9 ? [s0[0] / sm, s0[1] / sm, s0[2] / sm] : [0, 0, 0];
+      t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]];
+    }
+    board.updateRotation();
+    const R = board.rotation as number[];
+    const bu = [R[1], R[4], R[7]], f = [R[2], R[5], R[8]];
+    const dot = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const beta = Math.atan2(dot(bu, s), dot(bu, n));
+    const w = board.angularVelocity as Vector3;
+    const first = st ? 0 : 1;
+    if (!st) {
+      st = { armed: false, tgt: beta, b0: beta, integ: 0, n, s, t, qH: 0, qHb: 0, sat: 0, skip: 0, span: 0, w0: null, wE: null };
+      bankHands.set(board, st);
+    }
+    // The board's own f.I.(w_end - w_start) over the step just run (w_end before the yaw hand, from the substeps).
+    let qAct: number | null = null;
+    if (st.w0 && st.wE) {
+      const I = board.worldInertia as number[];
+      const d = [st.wE[0] - st.w0[0], st.wE[1] - st.w0[1], st.wE[2] - st.w0[2]];
+      qAct = (f[0] * (I[0] * d[0] + I[1] * d[1] + I[2] * d[2]) + f[1] * (I[3] * d[0] + I[4] * d[1] + I[5] * d[2]) + f[2] * (I[6] * d[0] + I[7] * d[1] + I[8] * d[2])) / STEP;
+    }
+    const row: Record<string, unknown> = {
+      B: deg, first, out, tgt: r((st.tgt * 180) / Math.PI, 4), beta: r((beta * 180) / Math.PI, 4), bdot: r(w.x * t[0] + w.y * t[1] + w.z * t[2], 5), ft: r(dot(f, t), 5),
+      qH: r(st.qH / STEP, 3), qHb: r(st.qHb / STEP, 3), sat: r(st.sat / STEP, 4), skip: r(st.skip / STEP, 4), span: r(st.span / STEP, 4), integ: r(st.integ, 3),
+      qAct: r(qAct, 3), w0: st.w0 ? st.w0.map((x) => r(x, 5)) : null, wE: st.wE ? st.wE.map((x) => r(x, 5)) : null,
+    };
+    // The next step's setting.
+    st.n = n; st.s = s; st.t = t;
+    st.tgt = st.b0 + ((deg * Math.PI) / 180 - st.b0) * Math.min(1, (tS + STEP) / V_RAMP);
+    st.armed = true;
+    st.w0 = null; st.wE = null;
+    return row;
+  };
   /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */
   const placedRow = (session: RideSession): Record<string, unknown> | null => {
     const P = pstates.get(session);
@@ -1873,6 +1991,11 @@ function organicMode(): void {
     if (rider.script.band === 'slip' && rider.standAt !== undefined && session.rider.attached && session.phase === 'standing') {
       const shRow = slipHold(session, rider.script.slipDeg ?? 0);
       if (shRow) emit({ kind: 'sh', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...shRow });
+      // 3.9q phase 14 (amendment V): the bank hand's row and its setting for the next step (only on `hisway:bank<B>`).
+      if (rider.script.bankDeg !== undefined) emit({ kind: 'bk', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...bankHold(session, t - rider.standAt, rider.script.bankDeg) });
+    } else if (rider.script.bankDeg !== undefined) {
+      const st = bankHands.get(session.board);
+      if (st) st.armed = false;
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
