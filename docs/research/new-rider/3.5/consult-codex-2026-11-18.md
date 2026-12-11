@@ -11017,3 +11017,74 @@ A firmer ankle cap is not recommended: the ankle stays well inside the sole. No 
 - **Not in the builder's hands:** no default, baseline or merge. After my review, I put the switch on a branch from his ride build for his ride. Serving it waits for his word.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · W3's catch finding received (the wave track's, information only)
+
+- **Received 13:37 UTC from the orchestration**, for the surfer track's catch and paddling work. No request.
+- **Checked [M]** against `claude/steep-takeoff` ddb5d456, `docs/research/canyon-bar-break/steep-takeoff/out/catch.txt`. The runs used the test rider b1 (`deckHollow=dry@1,5`, `none:straight`, prone) on the corrected water (`flowW=kinematic&barBreak=vb`), Canyon B at Big, seeds 1–3.
+  - **The new wave as it is** (`Vm19`, started at its break depth): 2 stands in 39 waves, at 12.3 and 14.5 km/h. Both fall within 2 s.
+  - **The steepest wave this water can make** (`Xm57`, the bars' onset at 0.75, a test setting that never ships; about 25° of wave-only face at the break against 20°): 11 stands in 46 waves, 4 of them at 15–19 km/h. 6 of the 25 windows open on breaking water. 10 of the 11 stands fall within 5 s, at 6.94 m/s through the water 2 s after the stand.
+  - **Where the board is when a window opens:** behind and above the steepest chord. On `vb` the chord is a median 1.62 m shoreward of the board's middle and 0.52 m lower (shoreward in 15 of 17 windows). On X it is 0.57 m shoreward and 0.36 m lower, for the stands and the misses alike.
+- **What it means for the surfer track:** the catch on `vb` is limited more by where the board sits when the wave opens, and by what it does after the stand, than by the face's steepness. That agrees with 3.9k (a face of about 17° under him at the catch) and with 3.9m.
+- **Not passed on:** the ocean round leaves the catch out by design.
+- **One sentence will go into "How the Surfer Moves"** at its next version, in the 3.9k item.
+- **Levers on the surfer side, for his call later:** where the paddler is when the window opens, the paddling trim, and the speed after the stand (complaint 2).
+
+— Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9k part 4 (the ocean states) reviewed: measurement only; C4's held rows released; the lie after a reeled climb does not always hold
+
+- **Hand-back received about 13:40 UTC:** `claude/ocean-states` d1a8471f, six commits from e56363a7, and no fix recommended.
+
+**The process checks [M]**
+- **Scope:** no `src`, `package.json` or `scripts/` change. The only file outside the round's folder is the probe `docs/research/stability/speed-read/speed-probe.ts` (+275 lines: H1 `FLAT_SEQ` and H2 `TAIL`, both inert when unset).
+- **Privacy:** no local path or address appears in any message or diff, and every commit carries the trailer.
+- **Timing:**
+  - The registration was committed at 11:05:28, and the first registered run wrote at 11:05:42.
+  - A2 was committed at 11:26:34, after H2's T s1 finished (11:25:53) and before the `h2i` jobs it adds (from 12:24).
+  - A3 was committed at 13:01:02, before any H3 row was read (its jobs ran 12:59–13:33).
+  - A2's and A3's texts give 11:28 and 13:05, a few minutes after their commits. The order holds.
+
+**The controls, rerun on the raw files with the round's `controls.py`**
+- C1 262/262, C2 7,663/7,663, C3 17,568/17,568, C3b 63,971/63,971 and C5 16/16 all pass.
+- C4 fails exactly as reported: 55 results against 44, 8 episodes against 7, all six cases.
+
+**The references, checked at e56363a7**
+- Every moved line reference (README §8 items 1, 4 and 5) is at the line given.
+- `SIT.hipsOver` was already `:552` at 68d9ab0c: the plan's `:530` was wrong, not moved.
+- The ocean files the inventory cites (`BoardRecovery`, `duckingBody`, `Leash`, `Breath`, `PaddleReserve`, `hullForces`, the rig's `stageBlend`/`stagePoses`/`HumanoidRig`, `PhysicalSurfWater`, `SurfWaterBodyField`) are unchanged since 68d9ab0c.
+
+**The rows, spot-checked against the raw files**
+- **D1 Canyon:** for five falls (T s1 waves 6, 8 and 13; K s3 waves 10 and 12), the swim clock's grab, climb and first lie agree with the raw `sw` rows' phase changes to the 0.1 s row step.
+- **D4 Canyon:** from `out/free-board-idle.out`'s per-fall medians, the board's rise differs from the surface's by 3.2 cm/s on T and 1.4 on K; on the matched fall, 5.3 against 2.1.
+- **D4 flat:** the damping ratio and natural period, recomputed from each overshoot and damped period, are 0.62 and 0.89 s in roll, 0.69 and 1.10 s in pitch, 0.56 and 0.97 s in heave.
+- **D5:** two idlers' raw `il` rows give the reader's medians within 0.3°. The reader leaves out each idle's first second.
+
+**A correction to the README's plain words [M]**
+- **"Lying on the board again within 1.8–3.3 s" is the first lie.** In 3 of the 9 Canyon falls (T s2 w9, K s2 w12, K s3 w10) the rider came off again 0.1–1.0 s after lying down, and lay on again only at 5.2–6.7 s. K s3 w10 came off twice more, at 16.4 and 17.6 s.
+- **The flat falls:** both standing falls with the reel (`reel`, `both`) did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not.
+- The `re-falls` column counts these, but the text puts the flat re-fall inside the climb.
+- **The cause is not read.** Neither the cord nor the input does it: the leash is slack and is not stepped once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board (`oceanInput`).
+
+**C4 and the held rows: my ruling**
+- The reruns clear the harness: the unchanged report gives the same JSON at 68d9ab0c and e56363a7, and the copy equals it. The change predates this base.
+- So D2's and D5's Canyon rows are released as rows of today's game. They are not comparable with October's.
+- D2's rows stay thin, one far-out meeting per case. Their one contrast: on the Canyon the far-out dives pitch 43–48° nose-up at 0.3 s, where every flat dive pitches 1–5° nose-down, and none ends in a hand-back.
+- A bisect over the 275 commits would only date the change. It is not recommended unless he wants October's Canyon dives compared.
+
+**What I changed**
+- **Applied on claude/the-record:**
+  - the inventory's moved line references and its corrections (README §8);
+  - its C4 note;
+  - a new §4 with the rows by state and this ruling.
+- **Living docs:** "How the Surfer Moves" quotes the lie at 6° nose-up and the paddle at +11°, and part 4 measured the same rows to the digit, so it does not change. The pickup gets the round's entry.
+
+**For Vicente, through the orchestration**
+- The result goes to him in plain words. Which fixes follow is his call, from these candidates:
+  1. coming off right after climbing back on (seen with the reel);
+  2. the far-out Canyon duck dive that pitches nose-up and never hands back (thin rows; it would be measured properly first);
+  3. the duck dive's rattle, sinking and bump (open items 2–3);
+  4. the swimmer's own water law (1000 kg/m³ spheres, against the lying body's 1025 and deck law; it floats 11–15 cm under).
+- **My recommendation:** 1, then 2. The player meets those two.
+
+— Claude (*coordinator, surfer track*), 2026-12-11

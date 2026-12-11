@@ -5,7 +5,7 @@ Code read at `claude/one-physics` `68d9ab0c`, in a detached worktree at `<S>/wt/
 No game process ran, nothing was built, and no `src` line was changed.*
 
 [M] means read from code or committed rows. [I] means inferred. T is today's water and K is `&flowW=kinematic`. Both use his address.
-Line numbers are `68d9ab0c`'s.
+Line numbers are `e56363a7`'s (part 4's base). Part 4's step 0 moved them from `68d9ab0c`'s on 2026-12-11 and corrected four facts (§4). The coordinator's check at the end keeps `68d9ab0c`'s.
 
 ## 0. Premises checked first
 
@@ -15,7 +15,7 @@ Line numbers are `68d9ab0c`'s.
      (`stageBlend.ts:111–116`, `:374–386`). It is drawn in `HumanoidRig.ts:911`, `:1055`, `:1175` and `:1283`.
    - The drawn sitter's board is the prone body's board [I]. That board is +6.3° nose-up, with the nose 1.6 cm out and the tail
      26 cm under on still water (3.9k phase 1, §3). The drawing puts the sitter's hips at the prone body's centre of mass
-     (`SIT.hipsOver`, `stagePoses.ts:530`), so the drawn sit inherits that trim.
+     (`SIT.hipsOver`, `stagePoses.ts:552`), so the drawn sit inherits that trim.
 2. **K already reaches every physical state below.**
    - One water sample serves the board, the lying rider, the swimmer and the ducking body. `flowW` lives inside that sample
      (`PhysicalSurfWater.ts:721–730`). The swimmer and the ducking body read it through `SurfWaterBodyField.ts:19–23`.
@@ -29,9 +29,9 @@ Line numbers are `68d9ab0c`'s.
    - The ocean code is the same on main and `68d9ab0c` (`RideSession`, `BoardRecovery`, `duckingBody`, `Leash`, `Breath`), apart
      from option plumbing.
    - One exception: main's `DetachedSurfer` has the thrown lip's `struckMass` (the lip strike's engaged mass), which
-     `68d9ab0c` lacks. It changes only a lip strike on the swimmer.
+     `68d9ab0c` lacks. It changes only a lip strike on the swimmer. Part 4's base `e56363a7` carries it, as main does, so the exception is gone there.
 5. **Today's body in these states is the shared one.**
-   - `rider=new` gates the standing body only (`AttachedRider.ts:3583`, `:3823`, `:4512`, `:5639`, `:6960`).
+   - `rider=new` gates the standing body only (`AttachedRider.ts:3690`, `:3930`, `:4636`, `:6019`, `:7355`).
    - The prone body, the swimmer and the ducking body are the same for the old and the new rider. 3.9i's free check found the
      prone rows equal across scripts.
 
@@ -43,9 +43,9 @@ board (8) runs beside (5)–(6).
 
 ### State 1. Lying still in the lineup (drawn as the sit after 2 s)
 
-- **Starts:** at a placement (`RideSession.place` `:499`, prone). That happens:
-  - at the session's start (`SurfZoneRunner.seat` `:588`);
-  - on R, the retry (`:791` → `launchRide` `:919`, a **teleport** to `rideLineup`, nose to the beach, the board given the
+- **Starts:** at a placement (`RideSession.place` `:510`, prone). That happens:
+  - at the session's start (`SurfZoneRunner.seat` `:606`);
+  - on R, the retry (`:809` → `launchRide` `:941`, a **teleport** to `rideLineup`, nose to the beach, the board given the
     surface water's velocity);
   - at a rescue (state 9);
   - at the end of a climb back on (state 6);
@@ -53,9 +53,9 @@ board (8) runs beside (5)–(6).
 - **Ends:** on a stroke (state 2), the duck input over 0.3 (state 7), a pop-up, or broken water knocking the rider off (state 4).
 - **What moves it: physics.**
   - The board: the hull law with per-patch buoyancy, pressure and radiation (`BoardBody.step` `:961`, 4 substeps lying).
-    `plateAllowed` is false here (`RideSession.ts:582`).
+    `plateAllowed` is false here (`RideSession.ts:595`).
   - The body: the rigid prone rider. It has seven sphere parts on the deck, at 950 kg/m³ and 1025 kg/m³ water. The sphere below
-    the deck counts as board (`AttachedRider.waterForces` `:6067–6116`). The drag along the body is sheltered (×0.1).
+    the deck counts as board (`AttachedRider.waterForces` `:6462–6511`). The drag along the body is sheltered (×0.1).
   - The contact: friction 0.7, grip 0.6 body weights.
   - The prone balance: an across-board hip shift only (`PRONE_SHIFT`).
 - **K:** reaches it through the board's and the body's samples.
@@ -70,12 +70,12 @@ board (8) runs beside (5)–(6).
 
 ### State 2. Paddling: cruising, sprinting, through whitewater "on top"
 
-- **Starts:** the paddle held while prone (`RideSession.step` `:556–572`). The sprint is a double press, held, while the reserve
+- **Starts:** the paddle held while prone (`RideSession.step` `:567–583`). The sprint is a double press, held, while the reserve
   lasts (`PaddleReserve`).
 - **Ends:** on letting go (state 1), a pop-up (the ride), a duck (state 7), or a fall (state 4).
 - **What moves it: physics.**
   - The same board and body as state 1.
-  - The hands' forces act at the hands' points along a fixed stroke path (`handLocal` `:4165–4189`). The cap is 0.4 body weights
+  - The hands' forces act at the hands' points along a fixed stroke path (`handLocal` `:4287–4311`). The cap is 0.4 body weights
     cruising and 0.8 sprinting.
   - The stroke's path and cadence are prescribed. The force is from the water.
 - **K:** reaches it. This is 3.9k parts 1–3's subject.
@@ -87,17 +87,17 @@ board (8) runs beside (5)–(6).
 
 ### State 3. The ride's end into the water: the separation
 
-- **Starts:** `AttachedRider.release` (`:4016`). It is set off by:
+- **Starts:** `AttachedRider.release` (`:4123`). It is set off by:
   - a balance fall;
   - lost grip;
   - the reef (`REEF_STRIKE_WINDOW` 0.6 s);
   - a lip strike;
-  - losing the duck grip (`RideSession.ts:659`);
-  - the duck's 6 s timeout (`:671`).
-- **Ends:** the same step. `surfer.start(rider.handoffState(...))` (`:595`) gives the seven-part body its parts, centre of mass,
+  - losing the duck grip (`RideSession.ts:672`);
+  - the duck's 6 s timeout (`:684`).
+- **Ends:** the same step. `surfer.start(rider.handoffState(...))` (`:608`) gives the seven-part body its parts, centre of mass,
   velocity and spin from the rider: a continuous hand-over.
 - **What moves it: physics,** with one scripted piece. The swimmer's link lengths ease from the rider's posture to the fall body's
-  over `SHAPE_TIME` 0.25 s, a quintic tween of constraint lengths that conserves momentum (`DetachedSurfer.ts:254`, `:477–484`).
+  over `SHAPE_TIME` 0.25 s, a quintic tween of constraint lengths that conserves momentum (`DetachedSurfer.ts:259`, `:482–489`).
 - **K:** reaches it.
 - **Found before:** P4 and the wipeout spec kept the momentum across the hand-over (`RideSession.started`). The drawn fall is
   `fallStages.ts`, which is drawing only.
@@ -107,19 +107,19 @@ board (8) runs beside (5)–(6).
 - **Starts:** at the separation (state 3).
 - **Ends:** at a grab (state 6), a rescue (state 9), or R.
 - **What moves it: physics,** with a controlled heading.
-  - **The body:** `DetachedSurfer.step` (`:642–739`). It is seven spheres with distance links and joint-angle limits. Each part
+  - **The body:** `DetachedSurfer.step` (`:647–744`). It is seven spheres with distance links and joint-angle limits. Each part
     has:
     - buoyancy at 1000 kg/m³ times (1 − void fraction), for its submerged share;
     - quadratic drag, Cd 0.9 on the sphere's area, against the local flow plus the eddies (`SurfWaterBodyField`, the wipeout
       spec's Part B);
     - gravity;
     - a bed floor, and reef Coulomb friction.
-  - **The heading** is a scalar the stick turns (`:728`). It is gated by `controlGain`: none while tumbling (relative speed over
+  - **The heading** is a scalar the stick turns (`:733`). It is gated by `controlGain`: none while tumbling (relative speed over
     4 m/s, spin over 8 rad/s, or breaking over 0.7), restored when calm.
   - **The breath** drains under water (`Breath`, rest 65 s, effort-shortened).
   - **The board knocks** come through `resolveBoardContact` (swept box, restitution 0.05, friction 0.4). The lip strikes through
     `strikeBy`.
-  - **The bounds:** `holdInside` (`RideSession.ts:708`) adds a velocity change to every node past the rider's bounds. That is a
+  - **The bounds:** `holdInside` (`RideSession.ts:721`) adds a velocity change to every node past the rider's bounds. That is a
     scripted pull, not a force from the world.
 - **K:** reaches it through `SurfWaterBodyField`. The whitewater inside is where u·∇η and u·∇h are largest, so this is where K
   should differ most [I]. No row has measured it.
@@ -128,20 +128,22 @@ board (8) runs beside (5)–(6).
   meets the same water through two laws.
 - **Found before:** the swim-back study (2026-10-29) found the swimmer did swim, at 0.92–0.95 m/s on flat water and 0.80 at the
   Canyon's inside. Hold-downs were unchanged.
+- **Part 4 [M]:** the organic drive (H2) never calls `session.strike` or `holdInside`, so its Canyon falls meet no lip
+  strike and no bounds push. The duck report (H3) strikes its paddlers with the lip and does not hold them inside.
 
 ### State 5. Swimming back and reeling the leash in
 
 - **Starts:** in state 4, with input: the paddle is the stroke and the stick steers; the pop-up held is the reel.
-- **Ends:** at a grab (`tryGrab`, `RideSession.ts:618`; `BoardRecovery.inReach`: the chest within 1.0 m of the board, closing at
+- **Ends:** at a grab (`tryGrab`, `RideSession.ts:631`; `BoardRecovery.inReach`: the chest within 1.0 m of the board, closing at
   1.5 m/s or less, `controlGain` ≥ 0.5).
 - **What moves it: physics.**
   - **The stroke:** 75 N per arm and 30 N per leg, times the part's wet share and `controlGain`.
     - Along the surface at atan 0.3.
     - Up at 60° when "held" under: the torso under, the head under by more than 2 radii, or under for longer than a crawl cycle.
-    - Down at 45° when diving (`DetachedSurfer.ts:733–748`).
+    - Down at 45° when diving (`DetachedSurfer.ts:738–753`).
   - **The leash** (`Leash.ts:79`): an elastic cord with equal and opposite impulses at the ankle and the tail plug. It is 1.83 m,
     soft to 250 N, then 4000 N/m, and snaps at 1200 N.
-  - **The reel** shortens the cord through the hand nearer the plug at 0.6 m/s, pulling at most 290 N (`RideSession.ts:609–615`).
+  - **The reel** shortens the cord through the hand nearer the plug at 0.6 m/s, pulling at most 290 N (`RideSession.ts:622–628`).
   - `?swim=old` reels to the ankle instead.
 - **K:** reaches it.
 - **Found before** (swim-back, old rider, old address, T only, from the fall to lying on the board):
@@ -152,10 +154,10 @@ board (8) runs beside (5)–(6).
 
 ### State 6. Holding the board, turning it, and the climb back on
 
-- **Starts:** at the grab (state 5), or at the duck's 6 s timeout (`RideSession.ts:669–672`, a grab attempt).
+- **Starts:** at the grab (state 5), or at the duck's 6 s timeout (`RideSession.ts:682–685`, a grab attempt).
 - **Ends:**
   - **Climb-ready:** the deck up within about 32° (`CLIMB_UP`), the board turning slower than 1.5 rad/s, the chest in reach.
-    This leads to `climbOn(true)` (`:734`), which calls `AttachedRider.climbFrom` (`:3644`).
+    This leads to `climbOn(true)` (`:747`), which calls `AttachedRider.climbFrom` (`:3751`).
   - **Released:** the chest more than 2 m from its target.
   - **Re-fall:** the climb's contact fails.
 - **What moves it: mixed.**
@@ -163,10 +165,10 @@ board (8) runs beside (5)–(6).
     (`BoardRecovery.align/turn` `:186–270`). The chest is held to 0.35 m from the board by a capped spring-damper (`hold`
     `:278`). It works through impulses; no position is assigned.
   - **The join is an inelastic momentum join.** Linear momentum is kept and the pair takes the swimmer's spin
-    (`RideSession.ts:734–756`).
+    (`RideSession.ts:747–769`).
   - **The climb is scripted posture.** The rider's parts follow a minimum-jerk path in the board's frame over `CLIMB_TIME`
-    1.2 s: across low over the first 55 %, rising from 15 % (`AttachedRider.ts:2251–2260`, `:7362–7414`).
-  - The contact still carries it and can fail, and during the climb the parts beside the rail are in the water (`:6089`).
+    1.2 s: across low over the first 55 %, rising from 15 % (`AttachedRider.ts:2290–2299`, `:7763–7815`).
+  - The contact still carries it and can fail, and during the climb the parts beside the rail are in the water (`:6484`).
   - This is the one scripted motion in the ocean chain that moves the body relative to the board.
 - **K:** reaches the board and the climbing body's water.
 - **Found before:**
@@ -177,14 +179,14 @@ board (8) runs beside (5)–(6).
 
 ### State 7. The duck dive (two bodies, the default)
 
-- **Starts:** lying, not climbing, with the duck input over 0.3 (`RideSession.ts:575–576` → `beginDucking` `:630`).
+- **Starts:** lying, not climbing, with the duck input over 0.3 (`RideSession.ts:588–589` → `beginDucking` `:643`).
   - The rigid rider is set aside but still counts as attached.
   - The swimmer's body starts from the rider's parts.
   - The board gets `plateAllowed`, and with no rider on it, the submerged plate law.
-- **Ends** (`stepDucking` `:648–675`) in one of three ways:
+- **Ends** (`stepDucking` `:661–688`) in one of three ways:
   - **Grip lost:** pulled past one body weight for 0.2 s. That is a fall (state 4).
   - **Hand-back:** let go, with the deck within 0.45 m of the surface, within 35° of level, turning slower than 1.5 rad/s, and the
-    chest over it (`backOver` `:685`). This leads to the climb (state 6's scripted 1.2 s path).
+    chest over it (`backOver` `:698`). This leads to the climb (state 6's scripted 1.2 s path).
   - **Timeout:** not back within 6 s (`DUCK_SURFACE_WAIT`). That is a release plus a grab (state 6).
 - **What moves it: physics with prescribed muscle timing.**
   - **The board:** the hull law plus, from 15–50 cm under, the submerged plate: cross-flow drag (C_D90 1.18), two-sided added
@@ -218,21 +220,21 @@ board (8) runs beside (5)–(6).
 - **Ends:** at the climb on (`board.attach`), or at a placement.
 - **What moves it: physics.**
   - The hull law with buoyancy, radiation and added mass.
-  - The plate only while ducking. A free or held board keeps the planing law (`RideSession.ts:582`).
+  - The plate only while ducking. A free or held board keeps the planing law (`RideSession.ts:595`).
   - The leash's impulses, the swimmer's contact, the hands' couples (state 6), and the lip.
   - `railWet` stays off riderless (`BoardBody.railWetRiderless` false). `deckHollow=dry` applies by option.
 - **K:** reaches it.
 - **Found before:**
   - The swim-back trace showed the held board spinning at 2–8 rad/s before the fix.
   - 3.6c's M1 "bare boards" (`speed-probe` organic, `BARE`) stepped riderless copies of ridden boards. That is not supported with
-    variants since 3.8j (`speed-probe.ts:1347–1350`).
+    variants since 3.8j (`speed-probe.ts:1268`; `:1347–1350` is the comment beside the empty `bares` map).
   - `SurfZoneRunner`'s `{ board: true }` riderless runner is used only by tests (`SurfZoneRunner.test.ts:273–311`).
   - A riderless board at rest has not been measured for trim, roll decay or drift on either water.
 
 ### State 9. The rescue and the teleports
 
 - **Starts:**
-  - **The breath empty** (`SurfZoneRunner.ts:823`, "Held down too long", `RideHud.heldDownNotice`).
+  - **The breath empty** (`SurfZoneRunner.ts:845`, "Held down too long", `RideHud.heldDownNotice`).
   - **Leaving the domain**, or a non-finite board.
   - **R, the retry.**
   - **A lesson's placement.**
@@ -283,8 +285,8 @@ All of these draw from the physics' points and add no force.
 | harness | exists | smallest probe-only addition |
 | --- | --- | --- |
 | `docs/research/stability/speed-read/speed-probe.ts` `MODE=flat` (`:1216`) | yes: his rider, `PlaneWater`, lie, cruise and sprint, `proneRow` | **H1:** a `FLAT_SEQ` env with these segments: `bare` (a riderless `BoardBody` at rest, then released from a 15° roll and a 10° pitch); `duck:1.5\|3@rest\|cruise`; `fall:prone-fling4\|standing5` followed by scripts `idle,swim,reel,both,away` for 20 s. Rows every frame for the duck, every 6th otherwise. About 60 lines, read only |
-| `speed-probe.ts` `MODE=organic` | yes: Big `vb`, his address, variants T/K in one process, ghost water | **H2:** a `TAIL=reel+swim:20` env. A rider that falls (a ride's fall, or a prone knock-off) is not `done`: it is stepped 20 s more with the swim-back script, emitting `sw` rows. About 40 lines |
-| `scripts/duck-dive-report.ts` | yes: on top, early, on time, late and inside; setback, kept, depth | **H3:** build the runner's config through `surfZoneConfigFor` with `location.search` set to his address (Canyon b, Big), pass `RIDER_KEYS` to `RideSession`, and add one idle-at-lineup variant (20 s with no input before the paddle). It also logs the time from a knock-off to lying on the board. About 30 lines. It writes to `--out` in the scratch folder, never to `docs/` |
+| `speed-probe.ts` `MODE=organic` | yes: Big `vb`, his address, ghost water. **Part 4:** T and K cannot share a process (`flowW` is a sea option, `speed-probe.ts:1296–1299`); they ran as separate processes on the same seeds | **H2:** a `TAIL=reel+swim:20` env. A rider that falls (a ride's fall, or a prone knock-off) is not `done`: it is stepped 20 s more with the swim-back script, emitting `sw` rows. About 40 lines |
+| `scripts/duck-dive-report.ts` | yes: on top, early, on time, late and inside; setback, kept, depth. **Part 4:** H3 became a copy, `docs/research/stability/ocean-states/duck-ocean.ts` with an opt-in `--ocean`; the report is untouched | **H3:** build the runner's config through `surfZoneConfigFor` with `location.search` set to his address (Canyon b, Big), pass `RIDER_KEYS` to `RideSession`, and add one idle-at-lineup variant (20 s with no input before the paddle). It also logs the time from a knock-off to lying on the board. About 30 lines. It writes to `--out` in the scratch folder, never to `docs/` |
 | `docs/research/swim-back-2026-10-29/swim-probe.ts`, `duck-two-body/duck-probe.ts` | yes, old rider only; swim's Canyon mode needs a saved sea | none. Used as **controls only**, unchanged |
 
 ### What to measure (D lines, descriptive)
@@ -316,9 +318,11 @@ All of these draw from the physics' points and add no force.
 - **D4, the board with nobody on it** (state 8).
   - **Flat (H1 `bare`):**
     - the rest trim: pitch, nose and tail heights;
-    - the roll and pitch decay after release (period and damping ratio from the peaks);
+    - the roll and pitch decay after release (period and damping ratio from the peaks; part 4's A1: the board is near-critically
+      damped, so both are read from the first overshoot);
     - the heave natural period.
-  - **Canyon (H2):** the free board on the leash, from the fall to the grab:
+  - **Canyon (H2):** the free board on the leash, from the fall to the grab (part 4's A2: with the swim back the grab comes
+    within a second, so the window became 20 s with nobody swimming, `TAIL=idle:20`):
     - the board's vertical velocity against the surface's rise under it;
     - the drift against the surface flow;
     - its spin.
@@ -334,7 +338,8 @@ All of these draw from the physics' points and add no force.
 - **C2:** every H1 row on T equals the K row (PlaneWater). Any difference means `flowW` leaks where it should not.
 - **C3:** H2 with `TAIL` unset reproduces 3.9k K0's organic rows for Big `vb` s1–3, before each fall.
 - **C4:** H3 run on its old hand-built config with `RideSession()` defaults reproduces `duck-two-body/canyon/final-seed2.json`
-  (one seed). This shows today's code has not moved the dive.
+  (one seed). This shows today's code has not moved the dive. **Part 4: it fails.** The reference no longer reproduces on
+  `68d9ab0c` or later; the change lies between `02ae066e` and `68d9ab0c` (§4).
 - **C5:** `duck-probe.ts` (old rider) unchanged reproduces `duck-probe-output.txt`'s table, as an anchor for D2's flat rows under
   today's body.
 
@@ -345,7 +350,7 @@ All of these draw from the physics' points and add no force.
 | A: flat | H1 T and K, plus C1 and C5 | 4 | about 10 min (at most 60 s of sea each, on still water) |
 | B: Canyon falls | H2 Big `vb`, s1–3, one process each carrying T and K as variants, plus C3 | 4 | about 40–60 min |
 | C: Canyon duck and idle | H3, 2 waters × s1–3 = 6 jobs, at 4 then 2, plus C4 | 4 | about 2 × 35–50 min |
-| **Total** | 3 harness additions (about 130 probe-only lines), 16 jobs | ≤ 4 at once | **about 2.5–3 h**, plus the build (rolldown, not a game process) |
+| **Total** | 3 harness additions (about 130 probe-only lines; part 4's came to about 270 in the probe and 200 in the copy), 16 jobs | ≤ 4 at once | **about 2.5–3 h**, plus the build (rolldown, not a game process) |
 
 The wall times are estimated from the duck-dive report's 2009 s for 360 s of sea (about 5.6 s of wall time per second of sea, on
 CPU) and 3.9i's organic jobs. They are not measured on this machine today.
@@ -382,3 +387,44 @@ word at about 15:09 UTC ("any work can be done at the same time as this, all but
 
 **Not checked:** the line numbers I did not open, and the plan's run-time estimate. The estimate is inferred, as the audit
 says. The plan is part 4's starting point. It is not yet registered, and its harness additions are not yet reviewed.
+
+## 4. Part 4: corrections and rows (the coordinator, Claude Opus 5.5, 2026-12-11 at about 13:48 UTC)
+
+Part 4 ran on `claude/ocean-states` from `e56363a7` (his ride build `a8cabeee` with `68d9ab0c` merged in), from about 11:05 to
+13:36 UTC, with no `src` change. Its results are `docs/research/stability/ocean-states/README.md` at `d1a8471f`, with the
+registration (amendments A1–A3), the jobs, the readers and `out/` beside it. It recommends no fix. Which fixes follow is
+Vicente's call.
+
+**Corrections now in this file** (README §8; the coordinator checked each moved line reference at `e56363a7`):
+- The line references in §0, §1 and §3 moved to `e56363a7`. `BoardRecovery`, `duckingBody`, `Leash`, `Breath`,
+  `PaddleReserve`, `hullForces`, `PhysicalSurfWater`, `SurfWaterBodyField`, `stageBlend`, `stagePoses` and `HumanoidRig` are
+  unchanged since `68d9ab0c`, so their references stand.
+- `SIT.hipsOver` is `stagePoses.ts:552`, and was there at `68d9ab0c` too: the plan's `:530` was wrong, not moved.
+- The `struckMass` exception (§0.4) is gone on part 4's base.
+- The `BARE` refusal is `speed-probe.ts:1268`.
+- H2 ran T and K as separate processes on the same seeds. D4's Canyon window is the board free on its leash with nobody
+  swimming (A2).
+- H3 is a copy with `--ocean`, and the report is untouched. The additions came to about 470 lines, not about 130.
+- D4 flat's damping ratio and period come from the first overshoot (A1).
+- The organic drive meets no lip strike and no bounds push (state 4).
+- **C4 fails.** The 2026-10-31 `final-seed2.json` no longer reproduces: on seed 2 the report gives 8 measured episodes against 7,
+  and 55 results against 44. The unchanged `scripts/duck-dive-report.ts` gives byte-equal JSON at `68d9ab0c` and `e56363a7`,
+  and the copy without `--ocean` equals it. So the harness is faithful, and the change lies between `02ae066e` and `68d9ab0c`.
+  That range holds 275 `src` commits, 145 of them in the sea's files. It was not bisected.
+
+**The coordinator's ruling on the held rows.** The reruns clear the harness, and the change C4 found predates part 4's base.
+So D2's and D5's Canyon rows are released as rows of today's game. They are not comparable with October's Canyon dives.
+D2's rows are thin (one far-out meeting per case), so nothing is read from them beyond their contrast with flat water.
+
+**The rows by state** (T is today's water, K the corrected; README §4–§7, spot-checked against the raw runs):
+
+| state | part 4's rows [M] |
+| --- | --- |
+| 1 lying still | Flat: +6.3° nose-up, the nose's bottom +1.6 cm, the tail's −26.2 cm (3.9i's rows to the digit). Canyon, idle for 20 s at the lineup (27 per water): median pitch T 7.2°, K 8.6°. Over 26 matched pairs K sits 1.6° more nose-up, with its nose 2.6 cm higher. One T idler of 27 was knocked off by a wave that picked it up |
+| 2 paddling | Cruising at 1.60 m/s and +10.9°, the nose 14.4 cm out. Sprinting at 2.09 m/s and +11.5°, 18.6 cm out (3.9i's to the digit) |
+| 3 separation | After a standing fall on the Canyon the chest lands 0.92–1.01 m from the board's centre |
+| 4–5 swim back | Flat: the swimmer swims at 1.00 m/s. Left idle it floats with its centre of mass 11–15 cm under and never reaches the board. Canyon falls from rides, swimming and reeling: after a standing fall the grab comes at 0.43 s on T (n 4) and 0.87 s on K (n 3). All 9 first lie on again within 1.8–3.3 s. No breath ran out, no leash snapped and no rescue came |
+| 6 hold and climb | Grab to back on: 0.2–1.5 s on the Canyon. **Lying does not always hold.** 3 of the 9 Canyon riders came off again 0.1–1.0 s after lying down and lay on again only at 5.2–6.7 s; one of them came off twice more at 16–18 s. On flat water both standing falls with the reel did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not. The cause is not read. The leash is slack once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board |
+| 7 duck dive | Flat: the 2026-10-31 numbers to the centimetre. Every dive keeps the board and ends in a hand-back. The roll rate flips 17–26 times a second through the press. After letting go the deck sinks for about a second more (0.38–0.48 m → 0.55–0.72 m), and the swimmer meets the board at 1.1–1.5 m/s. Canyon (released, thin): the far-out dives pitch 43–48° nose-up at 0.3 s, where the flat dives pitch 1–5° nose-down, and none ends in a hand-back |
+| 8 riderless board | Flat: it settles at −0.75° and comes back within a second from a roll, pitch or heave (damping ratio 0.56–0.69, natural periods 0.89–1.10 s). Canyon, free on its leash for 20 s: its rise differs from the surface's by a median 3.2 cm/s on T and 1.4 cm/s on K. It drifts at about 0.2 m/s and rolls about 2.4° on both |
+| 9 rescue | Never reached |
