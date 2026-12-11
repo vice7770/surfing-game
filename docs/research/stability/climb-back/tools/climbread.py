@@ -543,7 +543,7 @@ def main():
     rows = []
     for arm in arms:
         for lo, hi in ((0, 10), (10, 20), (20, 25), (25, 30), (30, 35), (35, 40), (40, 90)):
-            R, W, V = [], [], []
+            R, W, V, LV, RL = [], [], [], [], []
             for r in first:
                 if r['arm'] != arm:
                     continue
@@ -552,11 +552,13 @@ def main():
                         continue
                     W.append(yaw)
                     V.append(vw)
+                    RL.append(rail)
+                    LV.append(math.degrees(G * math.tan(math.radians(max(0.0, min(80.0, rail)))) / max(vw, 1.0)))
                     if yaw > 1:
                         R.append(vw / math.radians(yaw))
             if W:
-                rows.append([arm, f'{lo}–{hi}', len(W), fmt(med(V)), fmt(med(W), 1), fmt(med(R), 1), fmt(q(R, 0.25), 1), fmt(q(R, 0.75), 1), fmt(med([math.degrees(G * math.tan(math.radians((lo + hi) / 2)) / v) for v in V]), 1)])
-    print(table(['arm', 'rail °', 'frames', 'vW p50', 'yaw rate °/s p50', 'radius m p50', 'p25', 'p75', 'a level banked turn at the bin\'s middle rail and that speed °/s'], rows))
+                rows.append([arm, f'{lo}–{hi}', len(W), fmt(med(V)), fmt(med(W), 1), fmt(med(R), 1), fmt(q(R, 0.25), 1), fmt(q(R, 0.75), 1), fmt(med(RL), 1), fmt(med(LV), 1)])
+    print(table(['arm', 'rail °', 'frames', 'vW p50', 'yaw rate °/s p50', 'radius m p50', 'p25', 'p75', 'rail ° p50', 'a level banked turn at each frame\'s own rail and speed (g tan(rail) / vW) °/s p50'], rows))
     # the ledgers
     print('\n## The time ledger (first up turns that reach tk; s; 3.9q phase 8\'s split with tk in place of t15)\n')
     rows = []
