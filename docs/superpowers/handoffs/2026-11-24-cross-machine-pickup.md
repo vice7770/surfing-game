@@ -5,6 +5,31 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 23:33 UTC (coordinator): G13 is dispatched for the pale colour he still sees and for the
+  frame rate on Ultra and with the glow.**
+  - **5193:** at his "Yes, put it on 5193" (23:16:01 UTC), 5193 serves `claude/map-edge` b7e6f4d6. With the switch off
+    it draws as his ride build 2074edf4. His address plus `&mapEdge=natural` loaded with no errors.
+  - **His words, 23:24:06 UTC,** with a screenshot (`docs/research/water-look-g13/his-screenshot-2026-12-11-2324.webp`):
+    > "still has this color. The FPS on ultra is low, ok in high when zooming out, Glow and colour grade option makes
+    > it also slow in High. there is some room for improvements here"
+  - **The colour:** as G12 found, the switch does not change it. I sent him his screenshot with four areas marked
+    (`his-screenshot-2026-12-11-2324-marked.jpg`, A–D) and asked which one is wrong. His answer is open.
+  - **The frame rate, from the code:**
+    - Ultra draws 1.56 times High's pixels: pixel ratio 1.75 × 1.25 = 2.19, against High's 1.75.
+    - The glow and colour grade draws the scene into a multisampled half-float target, runs bloom mips and composites
+      at full resolution.
+    - The glow belongs to no preset, so no frame-rate run since 12-10 has timed it.
+  - **G13:** Opus at high effort, branch `claude/look-g13` from b7e6f4d6, brief `docs/research/water-look-g13/BRIEF.md`
+    (ride-everything 35b0da01).
+    - **Part A** fits the camera to his screenshot and names the program and term behind each area. Then it makes two
+      or three looks for his pick, with no switch until he picks.
+    - **Part B** times every large pass at High and Ultra, with the glow off, at 2 samples and at 4, with `mapEdge`
+      off and natural (this includes the shipped switch's owed timing), at the ride camera and his pulled-back one. It
+      hands back the cost table before building anything.
+    - **Holds:**
+      - Chrome and the GPU wait for his go: he is playing on 5193.
+      - Each timing window needs the surfer track's pause, which I arrange.
+      - Presets and defaults stay his word.
 - **Status, 2026-12-11, about 23:14 UTC (coordinator): G12 is reviewed. `?mapEdge=natural` fixes the beach, land and
   side-edge limits but not the pale green in his screenshot; the switch waits for his eye.**
   - **The branch:** `claude/map-edge` b7e6f4d6. It merges his ride build 2074edf4 (b391ab69). The builder's signed
