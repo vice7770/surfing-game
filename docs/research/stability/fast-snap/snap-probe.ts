@@ -25,6 +25,12 @@
 //        `pace2`, `pace8`: the lean asked's pace (`leanPace`) times 2 or 8 while Snap is held;
 //        `tail10`: the feet's pressure target 0.10 m further back (`copShift` -0.10) while Snap is held;
 //        `notwist`: the twist asked held at 0 (a wrapper of `twistStep`) for the whole ride.
+//      Amendment A (set `x2`): what-ifs joined by `+`, and a window `@<from>/<for>` (s after the press, s long) on
+//      `couple<M>` (default @0.3/0.5) and on
+//        `tw<M>@<from>/<for>`: the rider's own twist as the yaw source: the twist's active torque (`twistBody.active`,
+//          what the balance's twist command becomes) written to M N m into the turn inside the window, just before the
+//          solve reads it (the same `coupleYaw` wrapper). The board gets it and the upper body its reaction, as the game's
+//          own twist does; outside the window the balance's own command stands.
 //      Rows: `cell` (the cell's parameters), `f`, `o`, `w` (the originals' builders), `sn`, `ev`, the fins' `fn` rows with
 //      FINTAP=on, `p` with PITCH=on, `summary`, `done`. `script` is the cell's name and `wave` its index.
 //  (4) the local imports point at `../held-line/`.
@@ -2672,6 +2678,17 @@ function flatCells(): FlatCell[] {
           add('x', V, side, 0.6, 1, 'his', 'notwist');
         }
       }
+    } else if (set === 'x2') {
+      // Amendment A: the lean leading a swing, and the rider's own twist as the swing's source (side L, hold 1.0).
+      for (const V of speeds) {
+        for (const M of [50, 100, 150]) {
+          add('x2', V, 1, 1.0, 1, 'his', `couple${M}@0.4/0.3`);
+          add('x2', V, 1, 1.0, 1, 'his', `pace8+couple${M}@0.4/0.3`);
+        }
+        add('x2', V, 1, 1.0, 1, 'his', 'tw100@0.3/0.2');
+        add('x2', V, 1, 1.0, 1, 'his', 'tw50@0.3/0.4');
+        add('x2', V, 1, 1.0, 1, 'his', 'pace8+tw100@0.4/0.2');
+      }
     } else if (set === 'smoke') {
       for (const V of speeds) add('smoke', V, 1, 0.6, 1, 'his');
     } else throw new Error(`unknown CELLS set ${set}`);
@@ -2680,11 +2697,14 @@ function flatCells(): FlatCell[] {
 }
 /** The what-ifs' state per rider (probe-only; a rider with no entry is untouched). */
 const flatCouple = new WeakMap<object, { M: number; n: number; j: number }>();
+const flatTwist = new WeakMap<object, { M: number }>();
 const flatNoTwist = new WeakSet<object>();
 {
   const AR = AttachedRider.prototype as Any;
   const coupleYaw = AR.coupleYaw;
   AR.coupleYaw = function (this: Any, system: Float64Array, rhs: Float64Array, board: Any): unknown {
+    const tw = flatTwist.get(this);
+    if (tw && tw.M !== 0) this.twistBody.active = tw.M;
     const out = coupleYaw.call(this, system, rhs, board);
     const c = flatCouple.get(this);
     if (c && c.M !== 0) { rhs[4] += this.substep * c.M; c.n += 1; c.j += this.substep * c.M; }
@@ -2726,11 +2746,17 @@ function flatMode(): void {
       const rd = session.rider as Any;
       const script: Script = { name: cell.name, stance: 'compress', steer: 0, trim: 'release', twin: false, shape: 'step' };
       const basePace = rd.leanPace as number;
-      const m = /^couple(\d+)$/.exec(cell.whatif);
+      const parts = cell.whatif.split('+').filter(Boolean);
+      const find = (re: RegExp): RegExpExecArray | null => parts.map((part) => re.exec(part)).find((hit) => hit !== null) ?? null;
+      const m = find(/^couple(\d+)(?:@([\d.]+)\/([\d.]+))?$/);
       const couple = m ? { M: 0, n: 0, j: 0 } : undefined;
-      const paceK = /^pace(\d+)$/.exec(cell.whatif);
+      const paceK = find(/^pace(\d+)$/);
+      const twM = find(/^tw(\d+)@([\d.]+)\/([\d.]+)$/);
+      const twist = twM ? { M: 0 } : undefined;
       if (couple) flatCouple.set(rd, couple);
-      if (cell.whatif === 'notwist') flatNoTwist.add(rd);
+      if (twist) flatTwist.set(rd, twist);
+      if (parts.includes('notwist')) flatNoTwist.add(rd);
+      if (parts.some((part) => part !== 'tail10' && part !== 'notwist' && !/^(couple\d+(@[\d.]+\/[\d.]+)?|pace\d+|tw\d+@[\d.]+\/[\d.]+)$/.test(part))) throw new Error(`unknown what-if ${cell.whatif}`);
       const release = FLAT_PRESS + cell.hold;
       const end = release + FLAT_AFTER;
       emitV({ kind: 'cell', script: cell.name, wave: index, ...cell, press: FLAT_PRESS, release, end, meta: snapMeta(session) });
@@ -2749,8 +2775,15 @@ function flatMode(): void {
         if (trim) input.trim = trim;
         // The what-ifs' writes (probe-only), each inside its window.
         if (paceK) rd.leanPace = snapHeld ? basePace * Number(paceK[1]) : basePace;
-        if (cell.whatif === 'tail10') rd.copShift = snapHeld ? -0.1 : 0;
-        if (couple && m) couple.M = t >= FLAT_PRESS + 0.3 - 1e-9 && t < FLAT_PRESS + 0.8 - 1e-9 ? cell.side * Number(m[1]) : 0;
+        if (parts.includes('tail10')) rd.copShift = snapHeld ? -0.1 : 0;
+        if (couple && m) {
+          const from = FLAT_PRESS + (m[2] !== undefined ? Number(m[2]) : 0.3), till = from + (m[3] !== undefined ? Number(m[3]) : 0.5);
+          couple.M = t >= from - 1e-9 && t < till - 1e-9 ? cell.side * Number(m[1]) : 0;
+        }
+        if (twist && twM) {
+          const from = FLAT_PRESS + Number(twM[2]), till = from + Number(twM[3]);
+          twist.M = t >= from - 1e-9 && t < till - 1e-9 ? cell.side * Number(twM[1]) : 0;
+        }
         if (Math.abs(t - FLAT_PRESS) < 1e-9 || Math.abs(t - release) < 1e-9) {
           const fwd = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation);
           emitV({ kind: 'ev', script: cell.name, wave: index, what: Math.abs(t - FLAT_PRESS) < 1e-9 ? 'press' : 'release', tS: r(t), hdg: r(Math.atan2(fwd.x, fwd.z) * DEG, 3), dir: -cell.side });

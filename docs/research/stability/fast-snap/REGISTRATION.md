@@ -230,3 +230,49 @@ All on A0, from uncommitted bundles of the probes as they were being written:
   `cut` bot fell within 3 s of its placement; one crest's bots fell on their first steps (as C2b's placed starts
   sometimes do). Its rows were read while it was still running (40 bots then; it ended with 64 on 8 crests, about 7 minutes).
 - The reader was run on the flat smoke rows to check its columns.
+
+## Amendment A (17:26 UTC, before any `x2` row): the lean leading a swing, and the rider's own twist as its source
+
+**What was seen first** (D1's and set `x`'s rows, read 17:21–17:25; the D2 and D3 jobs were still running and none of
+their rows had been read):
+
+- Today's snap on flat water turns the board 0.7° at +0.5 s and 13–14° at +1.0 s (full stick, medians of 6 cells); the
+  lean is 10° of the 40° asked at +0.5 s.
+- A yaw couple on the board swings it freely: 100 N m turned it 18–27° by the press + 0.5 s (0.2 s after the couple
+  began) and reached 45° at +0.61–0.64 s at 7.0 and 9.4 m/s; 200 N m reached 90° at +0.56 s at those two speeds. Every
+  couple of 50 N m or more ended in a fall 0.2–0.8 s after it began, the rider's lean thrown to the outside of the turn
+  (−1° to −44° at +0.5 s).
+- The lean's pace doubled raised the lean at +0.5 s from 9–10° to 17–21° with no more falls (so P12's first half fails);
+  `tail10` moved nothing; `notwist` left the wrong-way swing where it was (so P10's last part fails: the swing is the
+  lean-in's own counter-steer; the carve has it too).
+
+**Two questions decide phase 2's plan against options**, both on flat water, A0, side L, hold 1.0, `his`, stick 1, at
+each of the three speeds (set `x2`, `snap-probe.ts`'s header; bundle `snap-probe-a.mjs`, the registered bundles untouched):
+
+1. **Does a lean that leads keep the rider on through a swing?** `pace8+couple<M>@0.4/0.3` (the lean asked's pace times 8
+   from the press; the couple M from the press + 0.4 s for 0.3 s), M 50, 100 and 150, each beside `couple<M>@0.4/0.3`
+   without the lead.
+2. **Can the rider's own twist make the swing?** The twist is the one yaw source the body has in the model: the board
+   takes the twist's torque and the upper body its reaction. `tw100@0.3/0.2` (the active torque written to its 100 N m
+   bound into the turn for 0.2 s), `tw50@0.3/0.4`, and `pace8+tw100@0.4/0.2`.
+
+**Predictions.**
+
+| # | Prediction | P |
+| --- | --- | --- |
+| PA1 | The lead does not save the swing: with `pace8+couple100` the fall comes less than 0.3 s later than with `couple100` alone at 2 of 3 speeds or more (a lean of about 25° carries a turn of about 30°/s at 9 m/s; the couple swings the board at 150°/s or more) | 0.7 |
+| PA2 | `pace8+couple50` rides on (no fall within 1.0 s of the couple's start) at 1 of 3 speeds or more | 0.4 |
+| PA3 | `tw100@0.3/0.2` adds 15° or less of heading at the press + 0.5 s against the plain cell, at every speed; the twist's angle passes 45° inside the window | 0.6 |
+| PA4 | No fin passes 18° in any `tw` cell before the press + 0.6 s | 0.6 |
+| PA5 | The `tw` cells fall no sooner than the plain cell at 2 of 3 speeds or more | 0.5 |
+
+**Control.** Control 4, extended: each `x2` cell's rows equal the plain `d1` cell's until its first window opens.
+
+**A correction to control 5.** As registered it is ill-posed and fails as written: on the couple's first step the
+ledger's unbooked remainder moved by 0.37–0.45 M, because the remainder also holds the rider's own reaction to the
+board's quicker turn. The check that holds: the first step's change of yaw rate against the plain cell is proportional
+to M to four figures (0.1862, 0.3723, 0.7446, 1.4887 rad/s for 25, 50, 100, 200 N m at 9.4 m/s), an inertia of
+2.18–2.40 kg m² (the board, the water's share and the rider's rigid share of 1.21–1.26).
+
+**Control 6, read.** A1's D1 rows equal A0's byte for byte on every `f`, `w`, `sn`, `ev` and `summary` row; the `o` rows
+differ only by A1's own probe column (`rv`, all zeros: the option never fired).
