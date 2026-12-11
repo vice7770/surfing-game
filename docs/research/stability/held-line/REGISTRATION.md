@@ -2931,7 +2931,7 @@ His stick's steer reaches the rider as `rider.steer = input.steer` (`src/physics
 2. **The ease** (`:4828`): `leanAsked` eases toward it at `leanPace` (LEAN_IN_RATE, 1.4 rad/s, `:778`).
 3. **The balance's reference** (`:5168`, then `:5197`, or `:5196` with an entry mark): `leanIn = leanAsked`, and
    `predictor.tick(…, −leanIn, …, rail, faceTilt, faceSense, …)`. `rail` is the schedule's rail for that lean
-   (`:5147–5152`).
+   (`:5131–5152`; the line range was corrected from `:5147–5152` at 07:59, before any run).
 4. **What else the stick drives on A0:** past STEER_DEADBAND (0.05), the stick also gates switches A0 does not carry
    (`turnDip`, `edgeLevels`, `boardFirst`, `reverseDip`, `entryPace`, `hipLead`, `upTurn`). With `flows`, it makes the
    planner's choice (`:5951`), which with the empty library chooses nothing.
