@@ -1,0 +1,52 @@
+runs/base (seeds [1, 2, 3]):
+   the tip's column (x -112 +-4 m): 44 crests; break depth median 2.31 m, 90 % (the fit's) 3.17 m; z median -115.5, one in ten seaward of -158.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 20.4 deg (q25-q75 18.8-21.9)
+   the start's column (+-4 m): 46 crests; break depth median 2.26 m, 90 % (the fit's) 3.18 m; z median -108.5, one in ten seaward of -157.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 20.0 deg (q25-q75 18.2-21.4)
+runs/bd/X75 (seeds [1]):
+   the tip's column (x -112 +-4 m): 12 crests; break depth median 1.71 m, 90 % (the fit's) 2.08 m; z median -85.5, one in ten seaward of -103.5; effective onset median 0.750 (q25-q75 0.750-0.750), end 0.350; wave-only face at the break median 24.7 deg (q25-q75 23.0-28.1)
+   the start's column (+-4 m): 14 crests; break depth median 1.63 m, 90 % (the fit's) 2.08 m; z median -78.5, one in ten seaward of -102.5; effective onset median 0.750 (q25-q75 0.750-0.750), end 0.350; wave-only face at the break median 25.5 deg (q25-q75 23.0-27.4)
+runs/bd/A37 (seeds [1]):
+   the tip's column (x -112 +-4 m): 16 crests; break depth median 1.99 m, 90 % (the fit's) 2.94 m; z median -99.0, one in ten seaward of -146.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.5 deg (q25-q75 17.6-20.9)
+   the start's column (+-4 m): 17 crests; break depth median 1.98 m, 90 % (the fit's) 3.01 m; z median -95.5, one in ten seaward of -146.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 20.1 deg (q25-q75 17.9-20.7)
+runs/base (seeds [1]):
+   the tip's column (x -112 +-4 m): 16 crests; break depth median 2.00 m, 90 % (the fit's) 3.03 m; z median -99.5, one in ten seaward of -151.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.4 deg (q25-q75 17.7-20.4)
+   the start's column (+-4 m): 17 crests; break depth median 1.98 m, 90 % (the fit's) 3.06 m; z median -95.5, one in ten seaward of -150.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.9 deg (q25-q75 17.6-20.7)
+== C0's seed-1 runs on W3's reader (base vb, the corrected water K, today's water T)
+runs/c0/b1/K: waves 13, windows 3, stands 0; L1 not met
+   face under the middle (sM) 11.5 (q25-q75 10.8-13.3; n 3) deg, median over each window
+   steepest sM in the window 17.1 (q25-q75 16.3-17.5; n 3) deg
+   |grad eta| under the middle, median 10.9 (q25-q75 10.3-12.9; n 3) deg
+   steepest |grad eta| in the window 16.9 (q25-q75 16.1-17.2; n 3) deg
+   wave-only face, each window's steepest (opening to +1 s) 21.3 (q25-q75 20.2-21.4; n 3) deg
+      ... on windows that missed 21.3 (q25-q75 20.2-21.4; n 3) deg
+   angle to the face (pit + sM) 11.6 (q25-q75 11.4-11.6; n 3) deg
+   speed through the water (vW) 3.06 (q25-q75 3.06-3.06; n 3) m/s
+   L3: 0 of 3 windows open on brk >= 0.3 (median brk 0.00)
+   breaks, the tip's column: 16 crests; break depth median 2.00 m, 90 % (the fit's) 3.03 m; z median -99.5, one in ten seaward of -151.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.4 deg (q25-q75 17.7-20.4)
+   breaks, the start's column: 17 crests; break depth median 1.98 m, 90 % (the fit's) 3.06 m; z median -95.5, one in ten seaward of -150.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.9 deg (q25-q75 17.6-20.7)
+   seed wave  open    pop  sM_med sM_max gradmax  wf_max brk0 stood km/h
+   s1 w5     5.77   7.77   10.8   16.3    16.1    21.3 0.00 no    0.0
+   s1 w9     5.87   7.87   11.5   17.1    16.9    21.4 0.00 no    0.0
+   s1 w11    6.57   8.57   13.3   17.5    17.2    20.2 0.00 no    0.0
+runs/c0/b1/T: waves 13, windows 7, stands 6; stand km/h median 19.9 (range 14.2-23.6), 1 in 15-19; L1 not met
+   stands: s1 w5 21.5, s1 w6 18.2, s1 w8 14.6, s1 w9 23.6, s1 w11 22.7, s1 w13 14.2
+   face under the middle (sM) 17.3 (q25-q75 13.4-17.5; n 7) deg, median over each window
+   steepest sM in the window 17.7 (q25-q75 14.0-17.9; n 7) deg
+   |grad eta| under the middle, median 17.2 (q25-q75 13.3-18.0; n 7) deg
+   steepest |grad eta| in the window 17.8 (q25-q75 14.1-18.3; n 7) deg
+   wave-only face, each window's steepest (opening to +1 s) 19.9 (q25-q75 17.9-20.1; n 7) deg
+      ... on windows that stood 20.0 (q25-q75 16.6-20.8; n 6) deg
+      ... on windows that missed 17.9 (q25-q75 17.9-17.9; n 1) deg
+   angle to the face (pit + sM) 7.5 (q25-q75 7.3-8.5; n 7) deg
+   speed through the water (vW) 3.46 (q25-q75 3.44-3.48; n 7) m/s
+   L3: 0 of 7 windows open on brk >= 0.3 (median brk 0.00)
+   L5: falls within 2 s 2 of 6, within the 5 s hold 3 of 6; speed through the water at 2 s median 10.99 m/s (n 4)
+   breaks, the tip's column: 16 crests; break depth median 2.00 m, 90 % (the fit's) 3.03 m; z median -99.5, one in ten seaward of -151.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.4 deg (q25-q75 17.7-20.4)
+   breaks, the start's column: 17 crests; break depth median 1.98 m, 90 % (the fit's) 3.06 m; z median -95.5, one in ten seaward of -150.5; effective onset median 0.450 (q25-q75 0.450-0.450), end 0.350; wave-only face at the break median 19.9 deg (q25-q75 17.6-20.7)
+   seed wave  open    pop  sM_med sM_max gradmax  wf_max brk0 stood km/h
+   s1 w3     6.17   8.17    2.3    9.7     9.6    17.9 0.00 no    0.0
+   s1 w5     5.30   5.67   17.5   17.7    18.3    20.8 0.00 yes  21.5
+   s1 w6     7.22   7.67   17.3   17.9    17.8    19.9 0.00 yes  18.2
+   s1 w8     5.65   6.40   13.4   14.0    14.1    16.6 0.00 yes  14.6
+   s1 w9     5.47   5.82   18.8   19.1    19.0    21.0 0.00 yes  23.6
+   s1 w11    6.37   6.83   18.0   18.4    18.5    20.1 0.00 yes  22.7
+   s1 w13    6.12   6.90   12.2   12.7    12.6    14.5 0.00 yes  14.2

@@ -496,6 +496,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonAgeJoinSwitch() : {}),
     // `?barBreak=vb|kennedy`: Canyon B's bars on a published breaking rule (canyon-bar-break W1), read on version B alone.
     ...(settings.spot === 'canyon' ? barBreakSwitch() : {}),
+    // W3 (steep-takeoff, research only): `?barDeep=<m>` and `?barBound=<onset>` (an unsourced bound), read with `?barBreak=vb`.
+    ...(settings.spot === 'canyon' ? barSteepSwitches() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? poolAgeJoinSwitch() : {}),
     // `?poolBarrel=aframe`: the Wave Pool's Barrel on step 1's A-frame (pool-barrel, merged 2026-11-01), for A/Bs.
@@ -729,6 +731,22 @@ export function canyonTubeSwitch(search?: string): { sweptBarrel?: true } {
 export function barBreakSwitch(search?: string): { barBreak?: BarBreakRule } {
   const rule = devParam('barBreak', search)?.trim().toLowerCase();
   return rule === 'vb' || rule === 'kennedy' ? { barBreak: rule } : {};
+}
+
+/**
+ * W3's dev switches (steep-takeoff, research only, off by default; read on version B with `?barBreak=vb` alone):
+ * `?barDeep=<m>` (`SurfZoneConfig.barDeep`, 3–4.5 m) moves the depth by which the bars' rule eases back to the spot's;
+ * `?barBound=<onset>` (`SurfZoneConfig.barBound`, 0.45–1) is an UNSOURCED BOUND on the bars' onset, never to ship.
+ * Anything else, nothing.
+ */
+export function barSteepSwitches(search?: string): { barDeep?: number; barBound?: number } {
+  if (devParam('barBreak', search)?.trim().toLowerCase() !== 'vb') return {};
+  const deep = Number(devParam('barDeep', search)?.trim() || Number.NaN);
+  const bound = Number(devParam('barBound', search)?.trim() || Number.NaN);
+  return {
+    ...(Number.isFinite(deep) && deep >= 3 && deep <= 4.5 ? { barDeep: deep } : {}),
+    ...(Number.isFinite(bound) && bound >= 0.45 && bound <= 1 ? { barBound: bound } : {}),
+  };
 }
 
 /**

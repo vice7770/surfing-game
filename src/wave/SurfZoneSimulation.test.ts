@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
+import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonEnd, canyonJoin, canyonOnset, canyonFootZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
 import { madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
 import { BREAKER_INDEX } from './SwellReadout';
@@ -1112,6 +1112,39 @@ describe('SurfZoneSimulation', () => {
       expect(Array.from(ignored.breaking!.onsetFactor!)).toEqual(Array.from(plain.breaking!.onsetFactor!));
     }
     expect((new SurfZoneSimulation({ ...tiny, spot: 'reef', barBreak: 'vb' } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout().breaking?.endField).toBeUndefined();
+  });
+
+  // W3 (steep-takeoff, research only): with Vincent & Briggs, `barDeep` moves the bars' easing (onset and end) to end at
+  // its depth, and `barBound` (an unsourced bound) puts the bars' onset at it, end 0.35, wherever the bed is 4 m or shallower;
+  // off, and with any other rule, nothing changes.
+  it('moves the bars\' easing with W3\'s `barDeep` and bounds their onset with `barBound`, only with Vincent & Briggs', () => {
+    const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 150, tide: 0, componentCount: 4, alongShore: 320, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
+    const make = (config: Partial<SurfZoneConfig>) => new SurfZoneSimulation({ ...tiny, spot: 'canyon', canyonBed: 'b', ...config } as SurfZoneConfig, 'warm').solver as BoussinesqSolver;
+    const fields = (solver: BoussinesqSolver) => solver.deviceLayout().breaking!;
+    const base = make({ barBreak: 'vb' });
+    const deep = make({ barBreak: 'vb', barDeep: 3.7 });
+    const bound = make({ barBreak: 'vb', barBound: 0.75 });
+    const { nx, xCenters, zCenters, bed, restLevel } = base;
+    const shape = { ...CANYON_B, barOnset: 0.45 };
+    let checked = 0;
+    for (let i = 0; i < bed.length; i += 1) {
+      const x = Math.min(160 - OPEN_EDGE_RAMP, Math.max(-(160 - OPEN_EDGE_RAMP), xCenters[i % nx]));
+      const z = zCenters[Math.floor(i / nx)];
+      const depth = restLevel - bed[i];
+      expect(fields(base).onsetFactor![i] * 0.65).toBeCloseTo(canyonOnset(x, z, 0.65, shape), 12);
+      expect(fields(deep).onsetFactor![i] * 0.65).toBeCloseTo(canyonOnset(x, z, 0.65, { ...shape, onsetDeep: 3.7 }), 12);
+      expect(fields(deep).endField![i]).toBeCloseTo(canyonEnd(x, z, 0.15, 0.35, { ...shape, onsetDeep: 3.7 }), 12);
+      expect(fields(bound).onsetFactor![i] * 0.65).toBeCloseTo(canyonOnset(x, z, 0.65, { ...shape, barOnset: 0.75, onsetShallow: 4 }), 12);
+      expect(fields(bound).endField![i]).toBeCloseTo(canyonEnd(x, z, 0.15, 0.35, { ...shape, onsetShallow: 4 }), 12);
+      if (depth > 3 && depth < 4.5 && z < 0) checked += 1;
+    }
+    expect(checked).toBeGreaterThan(20);
+    // Off, and with another rule, the fields are base's (or kennedy's) exactly.
+    expect(Array.from(fields(make({ barBreak: 'vb', barDeep: undefined, barBound: undefined })).onsetFactor!)).toEqual(Array.from(fields(base).onsetFactor!));
+    const kennedy = fields(make({ barBreak: 'kennedy' }));
+    const kennedyDeep = fields(make({ barBreak: 'kennedy', barDeep: 3.7, barBound: 0.75 }));
+    expect(kennedyDeep.onsetFactor).toBeUndefined();
+    expect(kennedyDeep.endField).toEqual(kennedy.endField);
   });
 
   // canyon-c (2026-11-04): with its bank's edge ramp halved (`?canyonRamp=half`, the advisor's option (b)) the sets break on

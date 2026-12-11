@@ -186,3 +186,88 @@ speed through the water, the windows on breaking water). Added:
    - otherwise A3.8 and A4.0 (seeds 1–3), C1 for every arm, and held-out seeds 4–5 on the most realistic arm that meets L1
      with L3 held.
 5. W, and a −8 m start on A3.7, only if time allows. Short of time: drop W and the −8 m start first, then A4.0.
+
+## Phase 2, stopped at step 2: a premise is wrong
+
+*Written from 12:13 UTC, 2026-12-11. Phase 2 ran from 11:17 UTC on the coordinator's word, at most 2 game processes. It
+stopped after step 2 (the break depths), before any catch job, because the measured break depths contradict the premise
+the arms A were sized on. The queue was stopped by hand at 11:57 UTC after X's and A3.7's first seeds had started; no
+other job ran.*
+
+### For Vicente
+
+- The test harness still gives exactly the same results as before with the new switches off (checked row for row).
+- On V&B, your Big waves break shallower than the take-off was set for. Nine in ten of them have started breaking by
+  about 3.2 m of water at the peak; the take-off was set at 3.6 m, from the older rule. So the rider waits about 30 m
+  seaward of where most waves break, on faces that have not steepened yet.
+- Where they break, V&B's own threshold (0.45) is already in force, so the planned "later onset between 3 and 4.5 m"
+  barely touches them. In the first seed it moved nothing: the same depths, the same faces at the break (about 20°).
+- The deliberately unrealistic bound (0.75) does steepen the wave: about 25° at the break, against about 20°. But Big then
+  breaks in about 2 m of water, 50 m further in, so the rider would have to start some 70 m in from today's start.
+- No catch has been tested yet. Before any, the coordinator has to decide what the realistic arm should be.
+
+### C0, the gate [M]
+
+- The bundle carries the switches (off) and W3's read-only rows (`WFACE=on`). Its K0 and T job lines, seed 1, reproduce
+  every old row of the surfer track's K0 and 3.9k T runs exactly: 4846 of 4846 and 12876 of 12876 rows (the control
+  row's wall-clock spin-up and the closing row's seconds aside), and W2c's reader prints the same lines (`out/c0.txt`).
+- The switches' own checks: `tsc` clean; the touched tests for `barBreak`, `barDeep` and `barBound` pass (4 of 4, run by
+  name). *The full run of the three touched test files was still going at the time of writing.*
+
+### The break depths [M]
+
+The tip's column (x −112 ± 4 m), each crest's most seaward break (strength > 0.3, a column's outermost cell jumping
+seaward more than 5 m), its still depth; crests grouped by phase (`tools/w3face.py`). The same sea as the catch runs (the
+probe's address and 1/60 s step, `BREAKONLY=on`); `out/breaks-and-c0-windows.txt`.
+
+| Arm | Seeds | Crests | Break depth, median | **90 % (the fit's)** | One in ten breaks seaward of z | Effective onset at the break, median | Wave-only face at the break, median (q25–q75) | Start by the rule (`startOut`) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| base `vb` | 1–3 | 44 | 2.31 m | **3.17 m** | −158.5 | **0.450** | 20.4° (18.8–21.9) | −19 m |
+| base `vb` | 1 | 16 | 2.00 m | 3.03 m | −151.5 | 0.450 | 19.4° (17.7–20.4) | −26 m |
+| A3.7 | 1 | 16 | 1.99 m | 2.94 m | −146.5 | 0.450 | 19.5° (17.6–20.9) | −30.5 m |
+| X (0.75, unsourced) | 1 | 12 | 1.71 m | 2.08 m | −103.5 | 0.750 | 24.7° (23.0–28.1) | −73.5 m |
+
+The start by the rule is 3 m seaward of the 90 % depth on the tip's 1:50 axis, against the take-off at z −180.5:
+`startOut` = 3 + 50 D − 180.5. Today's start is +3.
+
+- **Where `vb`'s Big breaks:** 35 of the 44 crests break at 3.0 m or less, where `vb`'s 0.45 / 0.35 is whole; the other 9
+  break at 3.0–3.6 m on an onset of at most 0.52. The fitted take-off (3.61 m, from the bars' old 0.40) lies seaward of
+  nine in ten breaks, and the start 3 m beyond it.
+- **So the premise "`vb`'s 0.45 is about 0.52 where Big breaks" does not hold [M].** It is the onset at the fitted 3.61 m,
+  not at the breaks. The arms A move only the 3.0–4.5 m band, so they reach about one crest in five. A3.7's first seed
+  moves nothing measurable (90 % depth 2.94 against 3.03 m on the same seed, the face at the break 19.5° against 19.4°).
+- **X steepens the wave as the advisor's table predicted:** about 25° at the break (against 20°). It also moves the break
+  about 1 m shallower and 48 m further in (one in ten seaward of z −103.5 against −151.5), which is an L4 change of its
+  own.
+- **The window's wave-only face** (C0's seed 1, base `vb`, the corrected water): the steepest 2 m chord 2–4 m ahead of the
+  crest within 1 s of each window's opening is 20.2–21.4° (3 windows), while `sM` under the board peaks at 16.3–17.5°.
+  On today's water (the same sea) it is 14.5–21.0° over 7 windows, 6 of which stood. The wave offers about 20–21° near
+  the board within a second of the opening; the board's middle reads 3–4° less [M, n small].
+
+### What the coordinator has to decide [I]
+
+1. **A as registered cannot test lever 1.** To raise the onset where `vb`'s Big breaks (2–3.2 m), the knob has to act at
+   those depths: for example the bars' onset itself (0.45 → 0.50 / 0.55 / 0.60 with `vb`'s end), or `onsetShallow` and
+   `onsetDeep` together. Either reaches Medium too (its breaks sit in the same depths), unlike A.
+2. **The starts.** The rule puts base `vb`'s start at −19 m (seeds 1–3), close to W2c's −12 m, and X's at about −73 m.
+   On X, his 10-11 rule (L3) needs checking at a start that far in.
+3. **Whether to run X's catch at all** at −73 m. It is the bound, and it is the only arm that changes the face.
+
+### Not done
+
+- Step 3 (the catch jobs) and everything after it; C1; W; held-out seeds.
+- The break depths for A3.7 and X on seeds 2–3 (seed 1 only).
+
+### The files (phase 2 so far)
+
+- `w3-probe.ts`: the speed probe copied, with `WIND`, `BREAKONLY` and `WFACE` (its header).
+- `tools/queue.py` (W2c's, its folder taken from `W3_DIR`), `tools/w3face.py` (the reader), `tools/c0check.py` (the
+  row-for-row check), `tools/w2face.py` (W2c's reader, unchanged).
+- `jobs-1-c0-bd.txt`: the jobs in the order queued (the queue was stopped after X's and A3.7's seed 1).
+- `out/c0.txt`, `out/breaks-and-c0-windows.txt`, `out/queue-1.out`.
+- The raw rows stay local.
+- The switches: `SurfZoneConfig.barDeep` and `barBound`, `barSteepShape` (`src/wave/SurfZoneSimulation.ts`),
+  `barSteepSwitches` (`src/game/PhysicalMode.ts`), pinned off in `src/main.ts`; tests in `PhysicalMode.test.ts` and
+  `SurfZoneSimulation.test.ts`.
+
+*The builder (Claude Opus 5.5), wave track, 2026-12-11, about 12:17 UTC.*

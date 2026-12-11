@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  barBreakSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  barBreakSwitch, barSteepSwitches, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -2300,6 +2300,28 @@ describe('PhysicalMode', () => {
       vi.unstubAllGlobals();
     }
     expect(readFileSync(new URL('../main.ts', import.meta.url), 'utf8')).toMatch(/canyonAgeJoin: undefined, barBreak: undefined,/);
+  });
+
+  // W3 (steep-takeoff, research only): `?barDeep` and `?barBound` (an unsourced bound), read with `?barBreak=vb` alone,
+  // within their ranges; online rooms pin both off.
+  it('reads W3\'s `?barDeep` and `?barBound` only with `?barBreak=vb`, and online rooms pin them off', () => {
+    expect(barSteepSwitches('?barBreak=vb&barDeep=3.7')).toEqual({ barDeep: 3.7 });
+    expect(barSteepSwitches('?barBreak=vb&barBound=0.75')).toEqual({ barBound: 0.75 });
+    expect(barSteepSwitches('?barBreak=vb&barDeep=4&barBound=0.75')).toEqual({ barDeep: 4, barBound: 0.75 });
+    for (const search of ['', '?barDeep=3.7', '?barBreak=kennedy&barDeep=3.7', '?barBreak=vb&barDeep=', '?barBreak=vb&barDeep=2.9',
+      '?barBreak=vb&barDeep=5', '?barBreak=vb&barBound=0.3', '?barBreak=vb&barBound=on', '?barBound=0.75']) expect(barSteepSwitches(search), search).toEqual({});
+    const big = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const beach = physicalSettingsFor('beach', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?canyonWaves=true&barBreak=vb&barDeep=3.8&barBound=0.75' });
+      expect([surfZoneConfigFor(big, 5, false).barDeep, surfZoneConfigFor(big, 5, false).barBound]).toEqual([3.8, 0.75]);
+      expect(surfZoneConfigFor(beach, 5, false).barDeep).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonWaves=true&barBreak=vb' });
+      expect('barDeep' in surfZoneConfigFor(big, 5, false) || 'barBound' in surfZoneConfigFor(big, 5, false)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(readFileSync(new URL('../main.ts', import.meta.url), 'utf8')).toMatch(/barBreak: undefined, barDeep: undefined, barBound: undefined,/);
   });
 
   it('uploads snapshot visuals once while the camera keeps moving, and refreshes same-time restores and settings', async () => {

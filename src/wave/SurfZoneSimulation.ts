@@ -829,6 +829,19 @@ export interface SurfZoneConfig {
    */
   barBreak?: BarBreakRule;
   /**
+   * W3 (steep-takeoff, research only; the `?barDeep=<m>` dev switch, off by default): with `barBreak` 'vb' on version B,
+   * the depth by which the bars' onset and end have eased back to the spot's (`CANYON.onsetDeep`, 4.5 m) in place of it:
+   * shallower, so Big's sets break on a later onset. Every other layout, rule and spot ignores it; online rooms run without.
+   */
+  barDeep?: number;
+  /**
+   * W3 (steep-takeoff, research only; the `?barBound=<onset>` dev switch, off by default): an UNSOURCED BOUND above every
+   * published onset, never to ship. With `barBreak` 'vb' on version B, the bars' onset is this (their end stays 0.35)
+   * wherever the bed is `BAR_BOUND_SHALLOW` m deep or shallower, easing back to the spot's by `onsetDeep`. Every other
+   * layout, rule and spot ignores it; online rooms run without.
+   */
+  barBound?: number;
+  /**
    * How version C's bank passes its breaking age along its crests (`canyonJoin`, the water-physics advisor's second ruling,
    * 2026-11-04): 'bed', the default, keyed to the bed (rule A on its face, the reef's gate on its top, back and inside); 'zone',
    * the take-off zone's gate up the line from x +31 (the `?canyonJoin=zone` dev switch: the branch's head at ca567450). Every
@@ -1671,6 +1684,20 @@ export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'signific
 /** The Canyon's start, m along x from its take-off: −x is screen-left in the start's front view (the owner, 2026-11-08). */
 export const CANYON_START_ALONG = -10;
 
+/** W3's bound (`SurfZoneConfig.barBound`): the bars' onset is the bound's wherever the bed is this deep or shallower, m. */
+export const BAR_BOUND_SHALLOW = 4;
+
+/**
+ * W3 (steep-takeoff, research only): the bars' easing under `barDeep` (`onsetDeep`) and `barBound` (`barOnset` with
+ * `onsetShallow` BAR_BOUND_SHALLOW), to spread over the bars' shape with Vincent & Briggs; nothing when both are off.
+ */
+export function barSteepShape(config: Pick<SurfZoneConfig, 'barDeep' | 'barBound'>): { onsetDeep?: number; barOnset?: number; onsetShallow?: number } {
+  return {
+    ...(config.barDeep !== undefined ? { onsetDeep: config.barDeep } : {}),
+    ...(config.barBound !== undefined ? { barOnset: config.barBound, onsetShallow: BAR_BOUND_SHALLOW } : {}),
+  };
+}
+
 /** Where the rider starts along the shore from the take-off, m (`canyonStart`): CANYON_START_ALONG at the Canyon, else 0. */
 export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart'>): number {
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
@@ -1979,7 +2006,11 @@ export class SurfZoneSimulation {
     // Canyon B's bars on a published rule (`barBreak`, canyon-bar-break W1): their onset, and with Vincent & Briggs their
     // end, in place of the bars' own; on every other layout and spot, and off, the layout as it is.
     const barRule = config.spot === 'canyon' && config.canyonBed === 'b' && config.barBreak ? BAR_BREAK[config.barBreak] : undefined;
-    const shape = barRule ? { ...canyonShape(config.canyonBed), barOnset: barRule.onset } : canyonShape(config.canyonBed);
+    // W3 (steep-takeoff, research only): with Vincent & Briggs, `barDeep` moves the depth by which the bars' rule has eased
+    // back to the spot's (`onsetDeep`), and `barBound` (an unsourced bound, never shipped) puts the bars' onset at that
+    // value wherever the bed is 4 m deep or shallower. Both off: the layout as it is.
+    const steep = config.barBreak === 'vb' ? barSteepShape(config) : {};
+    const shape = barRule ? { ...canyonShape(config.canyonBed), barOnset: barRule.onset, ...steep } : canyonShape(config.canyonBed);
     const inside = alongShore / 2 - OPEN_EDGE_RAMP;
     // The Point's eases from 0.45 √(g h) in water 3 m deep or less to its 0.65 by 4.5 m (`pointOnset`, point-onset), over
     // the still water at the session's tide, levelled across the open edges' bands as the Canyon's; `?onset=old`

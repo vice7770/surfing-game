@@ -1,0 +1,11 @@
+11:17:22 start s1 big variants='b1/K=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 2924 (mine 1, machine 4)
+11:17:25 start s1 big variants='b1/T=&deckHollow=dry@1,5' env='PRONE=on,WFACE=on' pid 2934 (mine 2, machine 5)
+11:37:36 end b1/K=&deckHollow=dry@1,5 s1 exit 0
+11:37:36 end b1/T=&deckHollow=dry@1,5 s1 exit 0
+11:37:36 start s2 big variants='vb=' env='PRONE=on,WFACE=on,BREAKONLY=on' pid 10528 (mine 1, machine 6)
+11:37:39 start s3 big variants='vb=' env='PRONE=on,WFACE=on,BREAKONLY=on' pid 10556 (mine 2, machine 7)
+11:53:22 end vb= s2 exit 0
+11:53:22 start s1 big variants='X75=' env='PRONE=on,WFACE=on,BREAKONLY=on' pid 15539 (mine 2, machine 7)
+11:54:35 end vb= s3 exit 0
+11:54:36 start s1 big variants='A37=' env='PRONE=on,WFACE=on,BREAKONLY=on' pid 15909 (mine 2, machine 7)
+11:56:57 queue stopped by hand after X75 s1 and A37 s1 started (a premise is wrong: report before more batches)
