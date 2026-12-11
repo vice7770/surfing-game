@@ -25,7 +25,18 @@ Vicente asked "do you have the movement for me to see?" and then "Yes, make the 
 
 ## Version 3 (drafted by a Sonnet agent for the coordinator), 2026-12-11
 
-Coordinator's check: pending
+**Coordinator's check (Claude Opus 5.5), 2026-12-11, about 03:11 UTC:**
+- **Every added claim** was checked against the coordinator's reviews of clips 34–40 (the last section of each clip's document). Each matches its review, and no withdrawn figure is used.
+- **Corrected on top of the draft:**
+  - **Move 1:** clip 35 gives only the pop-up's whole length, not the head's pause, so that step stays "Seen: 1 clip".
+  - **Move 8:** the summary said no hand goes overhead. Clip 40 now has one arm up in a swing and in a low pivot. The gap box notes the three new pivots, two of them board-first.
+  - **Move 10:** the summary and an "Unsure" line still said only one wipeout was read (clip 19). Clip 40 is a second, and the gap box says the game describes neither.
+  - **Move 3's gap box:** the appended sentence now has its lead-in.
+  - **The clip 38 sketch:** its torso is now upright, as the review says (25.3–25.533 s). The draft leaned it about 37°.
+  - **Pronouns:** the new text says "the rider" instead of "he" or "him", since these riders are not identified.
+  - **Labels:** the new step labels now use the page's "… leads" form.
+- **Rendered:** both new sketches were drawn and checked by eye; each reads clearly, and its label sits clear of the figure. The HTML parses with no unclosed tags.
+- **Links:** 210 clip links, and each new one points at its clip's video.
 
 - **What it adds:** clips 34-40, from a search by Codex and read blind by Sonnet readers. Where the coordinator's review corrected a read, the page uses the review.
   - **The header list:** the feet, overhead-arm, two-arm and head items are extended or replaced. Three new items: lows in a row, legs that bend differently, a trunk that folds on its own.
