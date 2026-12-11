@@ -13,6 +13,8 @@ medians over the pairs still standing:
 - the lean asked (`o.ask`), the body's bank from the vertical (`o.bank`) and the rail on the water (`o.rail`), toward
   the open side, deg;
 - the yaw rate (`f.yaw`, deg/s) beside a level banked turn's at the rail and speed, g tan(rail) / vW;
+- the lean the board's carve holds, atan(vW × yaw rate / g), with the yaw rate averaged over ±0.1 s: the lean at which
+  a body riding that carve neither tips in nor out;
 - the body tipping on its own: the angle a body reaches when its feet press at their edge from the first instant and
   nothing else holds it, theta(t) = (d / h)(cosh(t / tau) - 1), tau = sqrt(h / g), with the game's own numbers from
   `LEAN_IN_RATE`'s note (`src/physics/AttachedRider.ts:778`): h = 0.68 m to the centre of mass, d = 0.13 m, the feet's
@@ -77,15 +79,17 @@ def main():
                         continue
                     o, oh, f = rd['o'][k], h['o'][k], rd['f'][k]
                     rail = d * o['rail']
+                    near = [rd['f'][j]['yaw'] for j in range(k - 6, k + 7) if j in rd['f']]
+                    held = math.degrees(math.atan(f['vW'] * math.radians(d * sum(near) / len(near)) / G))
                     got.append((d * wrap(o['hdg'] - oh['hdg']), d * o.get('ask', 0.0), d * o['bank'], rail, d * f['yaw'],
-                                math.degrees(G * math.tan(math.radians(max(-80.0, min(80.0, rail)))) / max(f['vW'], 1.0)), f['vW']))
+                                math.degrees(G * math.tan(math.radians(max(-80.0, min(80.0, rail)))) / max(f['vW'], 1.0)), f['vW'], held))
                 if len(got) < 3:
                     continue
                 m = lambda i: med([x[i] for x in got])
-                rows.append([f'{dt:g}', f'{START[script] + dt:g}', len(got), fmt(m(0), 1), fmt(m(1), 1), fmt(m(2), 1), fmt(min(tip(dt), 90.0), 1) if tip(dt) < 90 else 'past 90', fmt(m(3), 1), fmt(m(4), 1), fmt(m(5), 1), fmt(m(6))])
+                rows.append([f'{dt:g}', f'{START[script] + dt:g}', len(got), fmt(m(0), 1), fmt(m(1), 1), fmt(m(2), 1), fmt(m(7), 1), fmt(min(tip(dt), 90.0), 1) if tip(dt) < 90 else 'past 90', fmt(m(3), 1), fmt(m(4), 1), fmt(m(5), 1), fmt(m(6))])
             if rows:
                 print(f'**{arm}, `{script}`** (the stick from tS {START[script]:g}; {len(pairs.get(script, []))} pairs)\n')
-                print(table(['s since the stick', 'tS', 'pairs still in the up turn', 'heading gained °', 'lean asked °', 'body\'s bank °', 'a body tipping on its own °', 'rail °', 'yaw rate °/s', 'g tan(rail) / vW °/s', 'vW'], rows))
+                print(table(['s since the stick', 'tS', 'pairs still in the up turn', 'heading gained °', 'lean asked °', 'body\'s bank °', 'the lean the carve holds °', 'a body tipping on its own °', 'rail °', 'yaw rate °/s', 'g tan(rail) / vW °/s', 'vW'], rows))
                 print()
 
 

@@ -1,5 +1,5 @@
-p1d|A0=@1,8;P2=&facePicture=on@1,8|1|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||bin/climb-probe-d.mjs|BODYROW=on
-p1d|A0=@1,8;P2=&facePicture=on@1,8|2|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||bin/climb-probe-d.mjs|BODYROW=on
-p1d|A0=@1,8;P2=&facePicture=on@1,8|3|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||bin/climb-probe-d.mjs|BODYROW=on
-p1d|A0=@1,8;P2=&facePicture=on@1,8|4|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||bin/climb-probe-d.mjs|BODYROW=on
-p1d|A0=@1,8;P2=&facePicture=on@1,8|5|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||bin/climb-probe-d.mjs|BODYROW=on
+p1d|A0=@1,8;P2=&facePicture=on@1,8|1|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||<scratch>/bin/climb-probe-d.mjs|BODYROW=on
+p1d|A0=@1,8;P2=&facePicture=on@1,8|2|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||<scratch>/bin/climb-probe-d.mjs|BODYROW=on
+p1d|A0=@1,8;P2=&facePicture=on@1,8|3|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||<scratch>/bin/climb-probe-d.mjs|BODYROW=on
+p1d|A0=@1,8;P2=&facePicture=on@1,8|4|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||<scratch>/bin/climb-probe-d.mjs|BODYROW=on
+p1d|A0=@1,8;P2=&facePicture=on@1,8|5|big|hisway:sline,hisway:climb,hisway:sline0,hisway:climb0||<scratch>/bin/climb-probe-d.mjs|BODYROW=on
