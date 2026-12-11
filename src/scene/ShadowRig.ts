@@ -141,6 +141,8 @@ export class ShadowRig {
   private readonly lightQuaternion = new Quaternion();
   private readonly snapped = new Vector3();
   private readonly zAxis = new Vector3(0, 0, 1);
+  private readonly groundUp = new Vector3(0, 1, 0);
+  private readonly groundTilt = new Quaternion();
 
   constructor(private readonly renderer: WebGLRenderer, private readonly light: DirectionalLight, private readonly scene: Scene) {
     const camera = light.shadow.camera;
@@ -191,14 +193,17 @@ export class ShadowRig {
     });
   }
 
-  /** Centres the shadow on `focus`, lit along `sunDirection` (unit, toward the sun); the blob lies on the water at `surfaceY`. */
-  follow(focus: Vector3, sunDirection: Vector3, surfaceY: number, heading = 0): void {
+  /** Centres the shadow on `focus`; a ground normal aligns the contact shadow to sloping sand. */
+  follow(focus: Vector3, sunDirection: Vector3, surfaceY: number, heading = 0, groundNormal?: Vector3): void {
     this.lightQuaternion.setFromUnitVectors(this.zAxis, sunDirection);
     snapToTexel(focus, this.lightQuaternion, SHADOW_EXTENT, this.light.shadow.mapSize.x, this.snapped);
     this.light.target.position.copy(this.snapped);
     this.light.position.copy(this.snapped).addScaledVector(sunDirection, LIGHT_DISTANCE);
     this.light.target.updateMatrixWorld();
     this.blob.position.set(focus.x, surfaceY + 0.02, focus.z);
-    this.blob.rotation.y = heading;
+    this.blob.rotation.set(0, heading, 0);
+    this.blob.visible = this.level === 'blob' || groundNormal !== undefined;
+    this.blob.scale.set(1, 1, groundNormal ? 0.6 : 1);
+    if (groundNormal) this.blob.quaternion.premultiply(this.groundTilt.setFromUnitVectors(this.groundUp, groundNormal));
   }
 }

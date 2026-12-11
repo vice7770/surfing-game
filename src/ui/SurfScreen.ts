@@ -157,16 +157,22 @@ export function createSurfChoices(
 
 /** Pick a spot and the conditions (and, in `surfer`, who rides), then paddle out. */
 export function createSurfScreen(
-  initial: SurfChoice, handlers: { change(choice: SurfChoice): void; paddleOut(): void; back(): void }, surfer?: Node,
+  initial: SurfChoice, handlers: { change(choice: SurfChoice): void; paddleOut(): void; walkBeach?(): void; back(): void }, surfer?: Node,
   forecast?: (choice: SurfChoice) => string,
 ): HTMLElement {
+  const beach = handlers.walkBeach ? el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('surf.walkBeach'), on: { click: handlers.walkBeach } }) : undefined;
+  if (beach) beach.hidden = initial.spot !== 'canyon';
   return el('section', { class: 'screen screen-panel', attrs: { 'aria-label': t('surf.title') } },
     el('div', { class: 'panel' },
       el('header', { class: 'panel-header' },
         el('button', { class: 'icon-back', attrs: { type: 'button', 'aria-label': t('surf.back') }, dataset: { nav: '' }, on: { click: handlers.back } }, icon(ICONS.back)),
         el('h2', { text: t('surf.title') })),
-      ...createSurfChoices(initial, handlers.change, forecast),
+      ...createSurfChoices(initial, (choice) => {
+        if (beach) beach.hidden = choice.spot !== 'canyon';
+        handlers.change(choice);
+      }, forecast),
       surfer,
       el('footer', { class: 'panel-footer' },
+        beach,
         el('button', { class: 'button-primary', attrs: { type: 'button' }, dataset: { nav: '', navDefault: '' }, text: t('surf.paddleOut'), on: { click: handlers.paddleOut } }))));
 }

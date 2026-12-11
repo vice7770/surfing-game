@@ -27,7 +27,7 @@ import { createLogbookScreen, logbookModel } from './LogbookScreen';
 import { createSettingsScreen } from './SettingsScreen';
 import { createMainMenu, refreshSoundToggles, steamStrip } from './MainMenu';
 import { MenuInput } from './MenuInput';
-import { createLabPauseMenu, createLessonPauseMenu, createOnlinePauseMenu, createPauseMenu } from './PauseMenu';
+import { createLessonPauseMenu, createOnlinePauseMenu, createPauseMenu, createScenePauseMenu } from './PauseMenu';
 import { LessonFlow, type FlowState } from '../game/school/lessonFlow';
 import { LESSONS, lessonById, type Lesson } from '../game/school/lessons';
 import { SchoolProgress } from '../game/school/schoolProgress';
@@ -54,6 +54,7 @@ import { RideHud, showsBalanceMeter, showsBreathMeter, type HintKeys } from './R
 import { ScreenStack, type ScreenId } from './ScreenStack';
 import { EN, t, type StringKey } from './strings';
 import { createSurfScreen, type SurfChoice } from './SurfScreen';
+import { createBeachScreen } from './BeachScreen';
 import { createSurferCard } from './SurferCard';
 import { SurferPreview } from '../scene/character/SurferPreview';
 import { oncePerFlight } from './oncePerFlight';
@@ -118,6 +119,7 @@ export interface GameHost {
   readonly backdropRunning: boolean;
   showBackdrop(spot: SpotName): Promise<boolean>;
   startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean>;
+  startBeach(conditions: SurfConditions, seed: number): Promise<boolean>;
   readonly rideStatus: SurfZoneStatus['ride'] | undefined;
   readonly rideFrame: RideFrame | undefined;
   readonly viewName: string;
@@ -165,7 +167,7 @@ export class App {
   private readonly ui = document.getElementById('ui')!;
   private readonly menuInput: MenuInput;
   /** The scene the game shows now: the menu's waves, a ride, the Wave Lab, a lesson, or the dev tools' bare stage. */
-  private scene?: 'backdrop' | 'ride' | 'wavelab' | 'lesson' | 'stage';
+  private scene?: 'backdrop' | 'ride' | 'beach' | 'wavelab' | 'lesson' | 'stage';
   private backdropSpot?: SpotName;
   /** The menu's own waves are up (not the ride or Wave Lab it replaced, still running while they spin up). */
   private backdropReady = false;
@@ -431,7 +433,7 @@ export class App {
   /** Esc, Start or the pause button, during a ride, a lesson or in the Wave Lab. */
   pause(): void {
     const { current } = this.stack;
-    if (current === 'ride' || current === 'wavelab' || (current === 'lesson' && !this.lessonOverlay)) this.go('pause');
+    if (current === 'ride' || current === 'beach' || current === 'wavelab' || (current === 'lesson' && !this.lessonOverlay)) this.go('pause');
   }
 
   /** R: in the Surf School the same wave again; in Surf, paddle out again. */
@@ -465,9 +467,9 @@ export class App {
     this.root.dataset.base = base;
     // A lesson rides when nothing covers its wave; its card and pass card hold the sea still.
     const lessonRiding = current === 'lesson' && !this.lessonOverlay;
-    const playing = current === 'ride' || current === 'wavelab' || current === 'stage' || lessonRiding;
+    const playing = current === 'ride' || current === 'beach' || current === 'wavelab' || current === 'stage' || lessonRiding;
     // The ride's keys drive a rider; the Wave Lab flies its camera with its own input.
-    this.controls.enabled = current === 'ride' || lessonRiding;
+    this.controls.enabled = current === 'ride' || current === 'beach' || lessonRiding;
     this.game.lab.input.enabled = current === 'wavelab';
     this.menuInput.active = !playing;
     this.game.setPaused(this.stack.stack.includes('pause') || (current === 'lesson' && !lessonRiding));
@@ -510,6 +512,7 @@ export class App {
           card.setTime(choice.conditions.time);
         },
         paddleOut: () => void this.paddleOut(),
+        walkBeach: () => void this.walkBeach(),
         back: () => this.back(),
       }, card.root, (choice) => surfForecastText(choice, this.surfWords()))];
     }
@@ -559,6 +562,7 @@ export class App {
         ...(this.endCard ? [this.endCard] : []),
       ];
     }
+    if (id === 'beach') return [createBeachScreen({ pause: () => this.pause(), controls: this.controls })];
     if (id === 'pause' && this.online) {
       const online = this.online;
       this.playersPanel = new PlayersPanel(roomLink(location.origin, online.room!.code), (player) => online.kick(player));
@@ -616,8 +620,8 @@ export class App {
         sound: { muted: this.sound.muted, toggle: () => this.toggleMute() },
       }, this.viewLabel())];
     }
-    if (id === 'pause' && this.stack.base === 'wavelab') {
-      return [createLabPauseMenu({
+    if (id === 'pause' && (this.stack.base === 'wavelab' || this.stack.base === 'beach')) {
+      return [createScenePauseMenu({
         resume: () => this.back(),
         settings: () => this.go('settings'),
         quit: () => this.quitToMenu(),
@@ -845,22 +849,37 @@ export class App {
     history.replaceState(history.state, '', url);
   }
 
-  /** Start the chosen session behind the loading card, then ride; repeated presses while it loads are ignored. */
-  private readonly paddleOut = oncePerFlight(() => this.startSession());
+  private readonly paddleOut = () => this.startSession('ride');
+  private readonly walkBeach = () => this.startSession('beach');
 
-  private async startSession(): Promise<void> {
-    this.setLoadingText('loading.paddleOut');
-    this.showLoading(true);
+  /** Only one Canyon beach or surf start can own the loading card at a time. */
+  private readonly startSession = oncePerFlight(async (scene: 'ride' | 'beach') => {
     const { spot, conditions } = this.surfChoice;
-    const started = await this.game.startSurf(spot, conditions, this.seed, this.settings.value.gameplay.defaultCamera);
-    this.showLoading(false);
-    if (!started) return;
-    this.hideEndCard();
-    this.tracker.reset();
-    this.scene = 'ride';
-    this.stack.reset('ride');
-    this.show();
-  }
+    if (scene === 'beach' && spot !== 'canyon') return;
+    this.ui.querySelector('.beach-load-error')?.remove();
+    this.setLoadingText(scene === 'beach' ? 'loading.walkBeach' : 'loading.paddleOut');
+    this.showLoading(true);
+    try {
+      const started = scene === 'beach'
+        ? await this.game.startBeach(conditions, this.seed)
+        : await this.game.startSurf(spot, conditions, this.seed, this.settings.value.gameplay.defaultCamera);
+      if (!started) {
+        if (scene === 'beach' && this.stack.current === 'surf') {
+          this.ui.querySelector('.panel-footer')?.before(el('p', {
+            class: 'choice-note beach-load-error', attrs: { role: 'alert' }, text: t('beach.loadError'),
+          }));
+        }
+        return;
+      }
+      this.hideEndCard();
+      this.tracker.reset();
+      this.scene = scene;
+      this.stack.reset(scene);
+      this.show();
+    } finally {
+      this.showLoading(false);
+    }
+  });
 
   /** The loading card, over everything: the game stops drawing and stepping behind it. */
   private showLoading(shown: boolean): void {

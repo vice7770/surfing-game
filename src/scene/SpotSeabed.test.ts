@@ -54,5 +54,25 @@ describe('SpotSeabed', () => {
     expect(seabed.mesh.material.customProgramCacheKey()).toBe('breakline-spot-seabed-caustics-wet-sand');
     water.dispose();
   });
+
+  it('can add world-locked Canyon sand grain without texturing its rock cover', () => {
+    const seabed = new SpotSeabed();
+    seabed.setDepthOnGrid(() => 2, [0, 1], [0, 1], (x) => x);
+    seabed.useSandTexture(true, 0.6);
+    const water = new WaterSurface({ grid: { xMin: 0, zMin: 0, spacing: 1, nx: 4, nz: 4 }, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {} });
+    seabed.useCaustics(water.causticUniforms, water.causticSource as never);
+    const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.basic.vertexShader, fragmentShader: ShaderLib.basic.fragmentShader };
+    seabed.mesh.material.onBeforeCompile(shader as never, undefined as never);
+    expect(shader.vertexShader).toContain('vSeabedSand = seabedSand;');
+    expect(shader.fragmentShader).toContain('sandGrainFade');
+    expect(shader.fragmentShader).toContain('sandWaterDepth');
+    expect(shader.fragmentShader).toContain('sandSwash = texture2D( waterWetSand');
+    expect(shader.uniforms.sandTide).toEqual({ value: 0.6 });
+    expect(Array.from(seabed.mesh.geometry.getAttribute('seabedSand').array)).toEqual([1, 0, 1, 0]);
+    expect(seabed.mesh.material.customProgramCacheKey()).toContain('-sand-texture');
+    seabed.useSandTexture(true, -0.6);
+    expect(shader.uniforms.sandTide).toEqual({ value: -0.6 });
+    water.dispose();
+  });
 });
 

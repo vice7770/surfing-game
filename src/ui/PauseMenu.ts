@@ -76,15 +76,15 @@ export function createPauseMenu(handlers: PauseHandlers, viewName: string, surf?
         item(t('pause.quit'), handlers.quit))));
 }
 
-export interface LabPauseHandlers {
+export interface ScenePauseHandlers {
   resume(): void;
   settings(): void;
   quit(): void;
   sound: { muted: boolean; toggle(): void };
 }
 
-/** The Wave Lab's pause menu (spec L1): the sea holds still; there is no ride to replay. */
-export function createLabPauseMenu(handlers: LabPauseHandlers): HTMLElement {
+/** Pause menu for the Wave Lab and the Canyon beach. */
+export function createScenePauseMenu(handlers: ScenePauseHandlers): HTMLElement {
   const item = (label: string, action: () => void, isDefault = false) => el('button', {
     class: 'pause-item',
     attrs: { type: 'button' },
