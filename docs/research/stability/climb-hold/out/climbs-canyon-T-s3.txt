@@ -1,0 +1,12 @@
+## off
+  none:straight/w12      cause lost board, grab 1.033, first lie 3.3, lie that held 3.3, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.083 hold  1.05 | x -0.45 y -0.22 z -0.99 | tw +8 twW +8 lvW 8 ws 3 rate -39 pit -3 depth -0.01 uw 1 | .375 +17 .55 +6 lie -3 max +17 min -6 | upMin +0.90 lwMin +0.91 byMin 0.00 | held
+## world
+  none:straight/w12      cause lost board, grab 1.033, first lie 3.317, lie that held 3.317, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.100 hold  1.07 | x -0.44 y -0.23 z -1.01 | tw +8 twW +7 lvW 7 ws 3 rate -22 pit -2 depth -0.01 uw 1 | .375 +17 .55 +6 lie -1 max +17 min -6 | upMin +0.89 lwMin +0.91 byMin 0.00 | held
+## water
+  none:straight/w12      cause lost board, grab 1.033, first lie 3.3, lie that held 3.3, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.083 hold  1.05 | x -0.45 y -0.22 z -0.99 | tw +8 twW +8 lvW 8 ws 3 rate -39 pit -3 depth -0.01 uw 1 | .375 +17 .55 +6 lie -3 max +17 min -6 | upMin +0.90 lwMin +0.91 byMin 0.00 | held
+## rail
+  none:straight/w12      cause lost board, grab 1.033, first lie 3.3, lie that held 3.3, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.083 hold  1.05 | x -0.45 y -0.22 z -0.99 | tw +8 twW +8 lvW 8 ws 3 rate -39 pit -3 depth -0.01 uw 1 | .375 +17 .55 +6 lie -3 max +17 min -6 | upMin +0.90 lwMin +0.91 byMin 0.00 | held

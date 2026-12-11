@@ -1,0 +1,8 @@
+flat, joined from beside the deck: 7 went over, 17 held
+    roll toward 0.86; tilt from the water 0.84; pitch 0.16; roll rate toward 0.21; closing 0.77; off the stringer 0.77; past the rail 0.76; depth 0.66; along 0.34; downward 0.63; height 0.60; spin 0.42; forward 0.53; slope 0.50
+flat, joined from anywhere: 7 went over, 33 held
+    off the stringer 0.88; roll toward 0.87; past the rail 0.84; roll rate toward 0.18; pitch 0.18; tilt from the water 0.81; closing 0.80; along 0.25; downward 0.71; depth 0.60; height 0.59; forward 0.42; spin 0.45; slope 0.50
+canyon, joined from beside the deck: 7 went over, 22 held
+    off the stringer 0.69; roll rate toward 0.64; height 0.61; spin 0.60; along 0.40; slope 0.58; downward 0.58; pitch 0.57; past the rail 0.56; forward 0.44; roll toward 0.45; closing 0.45; depth 0.53; tilt from the water 0.52
+canyon, joined from anywhere: 9 went over, 30 held
+    downward 0.67; off the stringer 0.63; roll rate toward 0.63; along 0.37; slope 0.60; pitch 0.60; height 0.59; tilt from the water 0.41; spin 0.58; closing 0.42; past the rail 0.57; depth 0.54; roll toward 0.48; forward 0.51

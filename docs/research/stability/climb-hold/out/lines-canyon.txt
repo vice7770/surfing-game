@@ -1,0 +1,46 @@
+## T s2
+  none:straight/w9       off: first lie 3.17, held 6.35, re-falls 1, capsizes 1
+      world first lie 3.17 (+0.00), held 6.57, climbs 2, re-falls 1, capsizes 1 | L1 FAIL L1b FAIL L2 first pass sooner FAIL L3 pass
+      water first lie 3.17 (+0.00), held 6.45, climbs 2, re-falls 1, capsizes 1 | L1 FAIL L1b FAIL L2 first pass sooner FAIL L3 pass
+      rail  first lie 3.17 (+0.00), held 6.35, climbs 2, re-falls 1, capsizes 1 | L1 FAIL L1b FAIL L2 first pass sooner FAIL L3 pass
+## K s2
+  none:straight/w12      off: first lie 2.15, held 6.65, re-falls 1, capsizes 1
+      world first lie 2.40 (+0.25), held 6.32, climbs 2, re-falls 1, capsizes 1 | L1 FAIL L1b FAIL L2 first pass sooner pass L3 pass
+      water first lie 3.82 (+1.67), held 3.82, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL sooner pass L3 pass
+      rail  first lie 3.30 (+1.15), held 3.30, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL sooner pass L3 pass
+  none:straight/w11      off: first lie 2.37, held 2.37, re-falls 0, capsizes 0
+      world first lie 2.55 (+0.18), held 11.00, climbs 3, re-falls 2, capsizes 2 | L1 FAIL L1b FAIL L2 first pass L3 pass
+      water first lie 2.43 (+0.07), held 2.43, climbs 2, re-falls 0, capsizes 1 | L1 pass L1b FAIL L2 first pass L3 pass
+      rail  first lie 2.37 (+0.00), held 2.37, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+## K s3
+  none:straight/w10      off: first lie 2.40, held 5.15, re-falls 1, capsizes 1
+      world first lie 2.58 (+0.18), held 2.58, climbs 2, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass sooner pass L3 pass
+      water first lie 3.60 (+1.20), held 7.67, climbs 2, re-falls 1, capsizes 1 | L1 FAIL L1b FAIL L2 first FAIL sooner FAIL L3 pass
+      rail  first lie 3.53 (+1.13), held 6.52, climbs 2, re-falls 1, capsizes 1 | L1 FAIL L1b FAIL L2 first FAIL sooner FAIL L3 pass
+  none:straight/w12      off: first lie 1.78, held 1.78, re-falls 0, capsizes 0
+      world first lie 2.03 (+0.25), held 2.03, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      water first lie 2.70 (+0.92), held 2.70, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL L3 pass
+      rail  first lie 1.78 (+0.00), held 1.78, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+## T s1
+  none:straight/w6       off: first lie 2.33, held 2.33, re-falls 0, capsizes 0
+      world first lie 2.33 (+0.00), held 2.33, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      water first lie 2.78 (+0.45), held 2.78, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      rail  first lie 2.33 (+0.00), held 2.33, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+  none:straight/w8       off: first lie 2.52, held 2.52, re-falls 0, capsizes 0
+      world first lie 2.68 (+0.17), held 2.68, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      water first lie 4.40 (+1.88), held 4.40, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL L3 pass
+      rail  first lie 4.23 (+1.72), held 4.23, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL L3 pass
+  none:straight/w13      off: first lie 2.13, held 2.13, re-falls 0, capsizes 0
+      world first lie 2.20 (+0.07), held 2.20, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      water first lie 3.03 (+0.90), held 3.03, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL L3 pass
+      rail  first lie 3.03 (+0.90), held 3.03, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first FAIL L3 pass
+## T s3
+  none:straight/w12      off: first lie 3.30, held 3.30, re-falls 0, capsizes 0
+      world first lie 3.32 (+0.02), held 3.32, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      water first lie 3.30 (+0.00), held 3.30, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+      rail  first lie 3.30 (+0.00), held 3.30, climbs 1, re-falls 0, capsizes 0 | L1 pass L1b pass L2 first pass L3 pass
+## K s1
+## totals
+  world falls 9: L1 6/9, L1b 6/9, L2 first lie 9/9 (latest +0.25 s, K s2 none:straight/w12), L2 sooner 2/3, L3 9/9
+  water falls 9: L1 7/9, L1b 6/9, L2 first lie 4/9 (latest +1.88 s, T s1 none:straight/w8), L2 sooner 1/3, L3 9/9
+  rail  falls 9: L1 7/9, L1b 7/9, L2 first lie 5/9 (latest +1.72 s, T s1 none:straight/w8), L2 sooner 1/3, L3 9/9

@@ -7,12 +7,14 @@ T=$D/tools
 O=$D/out
 F=$A/runs/flat
 H=$A/runs/h2
-SEAS=(${@:-T/2 K/2 K/3 T/1 T/3 K/1})
+SEAS=("$@")
+[ ${#SEAS} -eq 0 ] && SEAS=(T/2 K/2 K/3 T/1 T/3 K/1)
 mkdir -p $O $A/an
 py() { python3 -I "$@"; }
 # The controls.
 SCRATCH=$SCRATCH py $T/controls.py flat > $O/controls-flat.txt
 SCRATCH=$SCRATCH py $T/controls.py canyon $SEAS > $O/controls-canyon.txt
+[ -f $A/runs/head/off-T.jsonl ] && py $T/same.py "C-head, the head's flat off-T (bundle: $(cat $A/head/built.txt)) against the registered off-T" $A/runs/head/off-T.jsonl $F/off-T.jsonl > $O/controls-head.txt
 # Flat: every climb, the lines, the angle sweep, the states.
 for w in T K; do
   py $T/climbs.py --json $A/an/flat-$w.json off=$F/off-$w.jsonl world=$F/world-$w.jsonl water=$F/water-$w.jsonl rail=$F/rail-$w.jsonl > $O/climbs-flat-$w.txt
@@ -42,6 +44,7 @@ py $T/peaks.py "${jsons[@]}" > $O/peaks.txt
 py $T/separates.py "${jsons[@]}" > $O/separates.txt
 py $T/holds.py "${hargs[@]}" > $O/holds.txt
 py $T/ledger.py $F/off-T.jsonl $F/water-T.jsonl "${offs[@]}" > $O/ledger.txt
+py $T/lift.py $F/off-T.jsonl $F/water-T.jsonl "${offs[@]}" > $O/lift.txt
 # The five traced re-falls and five climbs that hold, step by step.
 {
   py $T/trace.py $F/off-T.jsonl standing5:reel 1 0.1

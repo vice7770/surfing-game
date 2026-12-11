@@ -1,0 +1,16 @@
+## off
+  none:straight/w9       cause balance, grab 0.483, first lie 3.167, lie that held 6.35, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.950 hold  1.47 | x +0.74 y +0.28 z -0.82 | tw -1 twW -1 lvW 2 ws 1 rate +8 pit -1 depth +0.51 uw 1 | .375 +23 .55 +44 lie +66 max +176 min -1 | upMin -0.90 lwMin -0.93 byMin 0.08 | OFF lost board/posture/flight 0.63 s after the lie CAPSIZE
+      n2 join  5.133 hold     - | x -0.05 y -0.26 z -0.97 | tw -8 twW -5 lvW 15 ws 4 rate +21 pit +17 depth +0.07 uw 1 | .375 -3 .55 -4 lie -11 max -2 min -11 | upMin +0.90 lwMin +0.93 byMin 0.00 | held
+## world
+  none:straight/w9       cause balance, grab 0.483, first lie 3.167, lie that held 6.567, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.950 hold  1.47 | x +0.74 y +0.28 z -0.82 | tw -1 twW -1 lvW 2 ws 1 rate +8 pit -1 depth +0.51 uw 1 | .375 +23 .55 +44 lie +66 max +176 min -1 | upMin -0.90 lwMin -0.93 byMin 0.08 | OFF lost board/posture/flight 0.63 s after the lie CAPSIZE
+      n2 join  5.350 hold     - | x -0.14 y -0.23 z -0.98 | tw -3 twW +0 lvW 3 ws 6 rate +20 pit +7 depth +0.03 uw 1 | .375 -3 .55 +4 lie -9 max +4 min -11 | upMin +0.88 lwMin +0.90 byMin 0.00 | held
+## water
+  none:straight/w9       cause balance, grab 0.483, first lie 3.167, lie that held 6.45, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.950 hold  1.47 | x +0.74 y +0.28 z -0.82 | tw -1 twW -1 lvW 2 ws 1 rate +8 pit -1 depth +0.51 uw 1 | .375 +23 .55 +44 lie +66 max +176 min -1 | upMin -0.90 lwMin -0.93 byMin 0.08 | OFF lost board/posture/flight 0.63 s after the lie CAPSIZE
+      n2 join  5.233 hold     - | x -0.11 y -0.26 z -0.97 | tw -5 twW -2 lvW 8 ws 5 rate +20 pit +11 depth +0.05 uw 1 | .375 -3 .55 -1 lie -15 max -0 min -16 | upMin +0.85 lwMin +0.88 byMin 0.00 | held
+## rail
+  none:straight/w9       cause balance, grab 0.483, first lie 3.167, lie that held 6.35, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.950 hold  1.47 | x +0.74 y +0.28 z -0.82 | tw -1 twW -1 lvW 2 ws 1 rate +8 pit -1 depth +0.51 uw 1 | .375 +23 .55 +44 lie +66 max +176 min -1 | upMin -0.90 lwMin -0.93 byMin 0.08 | OFF lost board/posture/flight 0.63 s after the lie CAPSIZE
+      n2 join  5.133 hold     - | x -0.05 y -0.26 z -0.97 | tw -8 twW -5 lvW 15 ws 4 rate +21 pit +17 depth +0.07 uw 1 | .375 -3 .55 -4 lie -11 max -2 min -11 | upMin +0.90 lwMin +0.93 byMin 0.00 | held

@@ -1,0 +1,87 @@
+run            fall                  first in |     x     y  depth |  tw lvW | peak |  .55 | outcome
+flat-sweep     prone-fling4:reel     water4   | -0.27 +0.33 +0.59 |   -4   4 |   -4 |   -3 | held
+flat-T         standing5:reel        off      | +0.19 -0.49 +0.28 |   +2  28 |   +5 |   +4 | held
+flat-sweep     prone-fling4:reel     water6   | -0.23 +0.31 +0.54 |   -4   6 |   -5 |   -0 | held
+canyon-T-s1    none:straight/w13     world    | +0.47 +0.06 +0.39 |   +2  11 |   +5 |   +5 | held
+flat-T         prone-fling4:reel     world    | -0.22 +0.29 +0.51 |   -4   8 |   -5 |   +0 | held
+flat-T         prone-fling4:reel     off      | -0.17 +0.28 +0.46 |   -2   9 |   -7 |   -3 | held
+canyon-T-s1    none:straight/w13     off      | +0.49 +0.03 +0.37 |   +2   9 |   -7 |   +5 | held
+canyon-T-s1    none:straight/w8      water    | +0.33 -0.01 -0.02 |   +1   4 |   +7 |   +6 | held
+flat-sweep     prone-fling4:both     water12  | -0.21 +0.30 +0.50 |   -5  11 |   +8 |   +5 | held
+flat-T         prone-fling4:both     off      | -0.18 +0.27 +0.46 |   -4  12 |   -8 |   -3 | held
+flat-sweep     standing5:reel        water20  | +0.12 -0.49 +0.35 |   +1  19 |   -9 |   +0 | held
+canyon-T-s1    none:straight/w8      world    | +0.38 -0.05 +0.00 |   +4  18 |   -9 |   +6 | held
+flat-sweep     standing5:reel        water16  | +0.10 -0.47 +0.37 |   +1  15 |  -10 |   +0 | held
+flat-sweep     standing5:reel        water14  | +0.09 -0.46 +0.38 |   +2  13 |  -11 |   +0 | held
+canyon-T-s2    none:straight/w9      world    | -0.14 -0.23 +0.03 |   -3   3 |  -11 |   +4 | held
+flat-T         standing5:swim        world    | -0.24 -0.17 -0.08 |   -7   7 |  -11 |   +9 | held
+canyon-T-s2    none:straight/w9      off      | -0.05 -0.26 +0.07 |   -8  15 |  -11 |   -4 | held
+flat-sweep     prone-fling4:both     water10  | -0.22 +0.31 +0.51 |   -5   9 |  +11 |   +8 | held
+canyon-T-s1    none:straight/w8      off      | +0.39 -0.07 -0.09 |   +4  20 |  -12 |   +2 | held
+canyon-K-s3    none:straight/w10     world    | +0.15 +0.25 +0.08 |   -7  18 |  +12 |   +7 | held
+canyon-T-s1    none:straight/w6      water    | +0.35 +0.09 +0.43 |  +10   5 |  -12 |   -0 | held
+flat-sweep     prone-fling4:both     water4   | -0.24 +0.36 +0.53 |   -3   4 |  +12 |  +11 | held
+canyon-K-s3    none:straight/w10     off      | -0.62 -0.09 +0.12 |   +8   9 |  -12 |   +3 | held
+flat-sweep     standing5:swim        water10  | -0.23 -0.18 -0.08 |   -9   9 |  -13 |   +9 | held
+canyon-T-s1    none:straight/w6      off      | +0.51 -0.07 +0.60 |   -1  23 |  -13 |   -3 | held
+flat-sweep     prone-fling4:both     water6   | -0.23 +0.34 +0.53 |   -4   6 |  +13 |  +11 | held
+canyon-K-s2    none:straight/w11     world    | +0.37 -0.02 -0.02 |   +4   5 |  +13 |  +13 | held
+flat-sweep     standing5:swim        water4   | -0.54 -0.05 -0.03 |   +4   4 |  +14 |  +12 | held
+flat-T         prone-fling4:both     world    | -0.22 +0.33 +0.52 |   -4   8 |  +14 |  +10 | held
+canyon-T-s1    none:straight/w13     water    | +0.71 +0.19 +0.32 |   -0   6 |  +14 |   +3 | held
+flat-sweep     standing5:swim        water12  | -0.21 -0.19 -0.08 |  -11  11 |  -15 |  +10 | held
+flat-sweep     standing5:swim        water14  | -0.20 -0.20 -0.08 |  -14  14 |  -15 |   +9 | held
+flat-sweep     standing5:swim        water16  | -0.19 -0.20 -0.08 |  -15  15 |  -16 |  +10 | held
+canyon-T-s2    none:straight/w9      water    | -0.11 -0.26 +0.05 |   -5   8 |  -16 |   -1 | held
+canyon-K-s3    none:straight/w10     water    | -0.61 -0.11 -0.03 |   +7   7 |  +17 |  +17 | held (off later at 18.817: lost board/posture/flight)
+canyon-T-s3    none:straight/w12     off      | -0.45 -0.22 -0.01 |   +8   8 |  +17 |   +6 | held
+canyon-K-s3    none:straight/w10     rail     | -0.31 -0.29 +0.03 |   +4  17 |  +17 |  +17 | held
+canyon-T-s3    none:straight/w12     world    | -0.44 -0.23 -0.01 |   +8   7 |  +17 |   +6 | held
+canyon-K-s3    none:straight/w12     world    | +0.04 -0.28 -0.23 |   -1  27 |  +17 |  +15 | held
+flat-sweep     standing5:reel        water4   | -0.49 -0.14 -0.03 |   +4   4 |  +17 |  +17 | held
+flat-sweep     standing5:swim        water6   | -0.55 -0.03 -0.03 |   +6   6 |  +18 |  +16 | held
+canyon-K-s3    none:straight/w12     off      | +0.25 -0.31 -0.09 |   +0  40 |  +18 |  +16 | held
+flat-sweep     standing5:both        water16  | -0.24 -0.03 +0.18 |  -11  15 |  +20 |   -3 | held
+canyon-K-s3    none:straight/w10     off      | -0.16 +0.18 +0.41 |  -15  19 |  -20 |  -19 | held (off later at 16.317: lost board/posture/flight)
+flat-T         standing5:both        world    | +0.56 +0.02 +0.17 |   -2   2 |  +20 |  +20 | held
+flat-sweep     standing5:swim        water20  | -0.15 -0.20 -0.07 |  -20  20 |  -20 |  +12 | held
+flat-T         standing5:both        rail     | +0.44 -0.28 -0.07 |   +4  14 |  +21 |   +2 | held
+flat-T         prone-fling4:swim     off      | -0.39 +0.23 +0.31 |   -3   3 |  +21 |  +21 | held
+canyon-K-s2    none:straight/w12     rail     | -0.68 -0.08 +0.01 |   -0   9 |  +22 |  +17 | held
+flat-T         standing5:both        off      | -0.49 -0.23 -0.00 |   -7  22 |  +23 |   +3 | held
+canyon-K-s2    none:straight/w11     water    | -0.31 -0.11 +0.02 |   -1   8 |  +24 |  +12 | held
+flat-sweep     standing5:both        rail10   | -0.46 -0.22 -0.00 |  -12  25 |  +25 |   +1 | held
+canyon-T-s1    none:straight/w8      rail     | +0.36 -0.00 -0.03 |  +14  13 |  +25 |  +14 | held
+canyon-K-s2    none:straight/w11     off      | -0.04 +0.05 +0.08 |   -4  10 |  -26 |  -10 | held
+flat-sweep     standing5:reel        water6   | -0.51 -0.10 -0.04 |   +6   6 |  +26 |  +26 | held
+canyon-K-s2    none:straight/w12     world    | -0.45 -0.14 -0.00 |   +1   4 |  +29 |  +11 | held
+flat-T         standing5:swim        off      | -0.08 -0.22 -0.10 |  -29  29 |  -29 |  +18 | held
+canyon-K-s3    none:straight/w12     water    | -0.06 -0.20 -0.18 |   +8   8 |  +30 |  +28 | held
+canyon-K-s2    none:straight/w12     water    | -0.83 +0.05 +0.11 |   +1   5 |  +32 |  +32 | held
+flat-T         standing5:reel        world    | -0.51 -0.08 -0.04 |   +8   8 |  +32 |  +32 | held
+flat-sweep     standing5:both        water20  | -0.48 -0.18 +0.07 |  -11  19 |  +33 |   -3 | held
+canyon-K-s3    none:straight/w10     world    | +0.53 -0.01 -0.03 |   +4  17 |  +33 |  +31 | held (off later at 17.283: lost board/posture/flight)
+canyon-K-s2    none:straight/w12     off      | -0.55 -0.04 -0.03 |   +3   5 |  +42 |  +40 | held
+canyon-K-s3    none:straight/w10     off      | -0.34 -0.18 +0.38 |  -11  32 |  -12 |    - | OFF before the lie (foot slip/posture/slip)
+canyon-K-s2    none:straight/w11     water    | -0.10 -0.01 +0.07 |   -3   6 | -110 |  -12 | held (off later at 4.85: lost board/posture/flight) OVER
+canyon-K-s3    none:straight/w10     off      | +0.48 +0.04 -0.03 |   +7  20 | +141 |  +46 | OFF 0.067 s after the lie (lost board/posture/flight) OVER
+flat-sweep     standing5:both        water16  | +0.55 +0.11 +0.36 |   +6  16 | +168 |  +41 | OFF 0.617 s after the lie (lost board/posture/flight) OVER
+flat-sweep     standing5:both        rail10   | +0.55 +0.13 +0.40 |   +9  20 | +169 |  +38 | OFF 0.683 s after the lie (lost board/posture/flight) OVER
+flat-T         standing5:both        rail     | +0.55 +0.12 +0.39 |   +8  19 | +169 |  +38 | OFF 0.717 s after the lie (lost board/posture/flight) OVER
+flat-sweep     standing5:both        water20  | +0.55 +0.12 +0.39 |   +9  19 | +170 |  +39 | OFF 0.683 s after the lie (lost board/posture/flight) OVER
+flat-T         standing5:both        off      | +0.55 +0.13 +0.40 |  +11  22 | +170 |  +39 | OFF 0.683 s after the lie (lost board/posture/flight) OVER
+flat-T         standing5:both        rail     | -0.27 -0.24 +0.08 |  -12  15 | +170 |   +4 | OFF 1.267 s after the lie (lost board/posture/flight) OVER
+flat-T         standing5:reel        off      | -0.49 -0.03 -0.04 |  +14  14 | +171 |  +52 | OFF 0.267 s after the lie (lost board/posture/flight) OVER
+canyon-K-s2    none:straight/w11     world    | -0.39 -0.26 -0.07 |   +7   7 | +171 |   +6 | OFF 1.35 s after the lie (lost board/posture/flight) OVER
+canyon-K-s3    none:straight/w10     water    | +0.76 +0.05 +0.04 |   +1   8 | +172 |  +38 | OFF 0.883 s after the lie (lost board/posture/flight) OVER
+canyon-K-s3    none:straight/w10     rail     | +0.77 +0.04 +0.03 |   +0   8 | +172 |  +51 | OFF 0.183 s after the lie (lost board/posture/flight) OVER
+canyon-K-s2    none:straight/w12     world    | -0.45 -0.19 -0.00 |   +2  13 | -174 |   -7 | OFF 0.733 s after the lie (lost board/posture/flight) OVER
+canyon-K-s2    none:straight/w12     off      | -0.39 -0.05 +0.03 |   +4  12 | -174 |   +4 | OFF 0.967 s after the lie (lost board/posture/flight) OVER
+canyon-K-s2    none:straight/w11     world    | -0.13 -0.10 +0.08 |   -2   3 | -175 |  -22 | OFF 1.167 s after the lie (lost board/posture/flight) OVER
+canyon-T-s2    none:straight/w9      off      | +0.74 +0.28 +0.51 |   -1   2 | +176 |  +44 | OFF 0.633 s after the lie (lost board/posture/flight) OVER
+flat: 40 different climbs. 33 stayed up and on; the largest roll among them 33. 7 went over (the deck's normal past 60 degrees); the smallest of their largest rolls 168; 0 of them released later than 2 s after the lie. 0 released without going over.
+    joined from beside the deck (the body's centre past the rail, 0.232 m): 24 climbs, 7 went over
+    joined from over the deck: 16 climbs, 0 went over
+canyon: 40 different climbs. 30 stayed up and on; the largest roll among them 42. 9 went over (the deck's normal past 60 degrees); the smallest of their largest rolls 110; 1 of them released later than 2 s after the lie. 1 released without going over.
+    joined from beside the deck (the body's centre past the rail, 0.232 m): 30 climbs, 7 went over
+    joined from over the deck: 10 climbs, 2 went over

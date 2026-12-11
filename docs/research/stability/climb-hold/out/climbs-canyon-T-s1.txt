@@ -1,0 +1,28 @@
+## off
+  none:straight/w6       cause balance, grab 0.45, first lie 2.333, lie that held 2.333, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.117 hold  0.67 | x +0.51 y -0.07 z -0.27 | tw -1 twW -11 lvW 23 ws 19 rate +24 pit +3 depth +0.60 uw 1 | .375 -13 .55 -3 lie +7 max +10 min -13 | upMin +0.93 lwMin +0.89 byMin 0.03 | held
+  none:straight/w8       cause balance, grab 0.367, first lie 2.517, lie that held 2.517, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.300 hold  0.93 | x +0.39 y -0.07 z -1.06 | tw +4 twW +19 lvW 20 ws 16 rate +28 pit +11 depth -0.09 uw 1 | .375 -2 .55 +2 lie -11 max +4 min -12 | upMin +0.85 lwMin +0.86 byMin 0.33 | held
+  none:straight/w13      cause balance, grab 0.4, first lie 2.133, lie that held 2.133, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.917 hold  0.52 | x +0.49 y +0.03 z -0.57 | tw +2 twW +9 lvW 9 ws 12 rate -10 pit +9 depth +0.37 uw 1 | .375 +2 .55 +5 lie -6 max +5 min -7 | upMin +0.97 lwMin +0.97 byMin 0.06 | held
+## world
+  none:straight/w6       cause balance, grab 0.45, first lie 2.333, lie that held 2.333, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.117 hold  0.67 | x +0.51 y -0.07 z -0.27 | tw -1 twW -11 lvW 23 ws 19 rate +24 pit +3 depth +0.60 uw 1 | .375 -13 .55 -3 lie +7 max +10 min -13 | upMin +0.93 lwMin +0.89 byMin 0.03 | held
+  none:straight/w8       cause balance, grab 0.367, first lie 2.683, lie that held 2.683, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.467 hold  1.10 | x +0.38 y -0.05 z -1.07 | tw +4 twW +18 lvW 18 ws 14 rate -14 pit +7 depth +0.00 uw 1 | .375 +5 .55 +6 lie -9 max +7 min -9 | upMin +0.87 lwMin +0.87 byMin 0.25 | held
+  none:straight/w13      cause balance, grab 0.4, first lie 2.2, lie that held 2.2, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.983 hold  0.58 | x +0.47 y +0.06 z -0.49 | tw +2 twW +10 lvW 11 ws 13 rate -7 pit +6 depth +0.39 uw 1 | .375 +1 .55 +5 lie -2 max +5 min -4 | upMin +0.98 lwMin +0.98 byMin 0.06 | held
+## water
+  none:straight/w6       cause balance, grab 0.45, first lie 2.783, lie that held 2.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.567 hold  1.12 | x +0.35 y +0.09 z -0.23 | tw +10 twW -0 lvW 5 ws 11 rate -30 pit +1 depth +0.43 uw 1 | .375 -12 .55 -0 lie +6 max +11 min -12 | upMin +0.94 lwMin +0.91 byMin 0.00 | held
+  none:straight/w8       cause balance, grab 0.367, first lie 4.4, lie that held 4.4, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.183 hold  2.82 | x +0.33 y -0.01 z -1.25 | tw +1 twW -0 lvW 4 ws 1 rate -72 pit +5 depth -0.02 uw 0 | .375 -3 .55 +6 lie +0 max +7 min -5 | upMin +0.93 lwMin +0.94 byMin 0.33 | held
+  none:straight/w13      cause balance, grab 0.4, first lie 3.033, lie that held 3.033, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.817 hold  1.42 | x +0.71 y +0.19 z -0.75 | tw -0 twW +6 lvW 6 ws 6 rate +3 pit -1 depth +0.32 uw 1 | .375 -8 .55 +3 lie +13 max +14 min -10 | upMin +0.97 lwMin +0.97 byMin 0.06 | held
+## rail
+  none:straight/w6       cause balance, grab 0.45, first lie 2.333, lie that held 2.333, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.117 hold  0.67 | x +0.51 y -0.07 z -0.27 | tw -1 twW -11 lvW 23 ws 19 rate +24 pit +3 depth +0.60 uw 1 | .375 -13 .55 -3 lie +7 max +10 min -13 | upMin +0.93 lwMin +0.89 byMin 0.03 | held
+  none:straight/w8       cause balance, grab 0.367, first lie 4.233, lie that held 4.233, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.017 hold  2.65 | x +0.36 y -0.00 z -1.23 | tw +14 twW +13 lvW 13 ws 1 rate -42 pit +1 depth -0.03 uw 1 | .375 +25 .55 +14 lie -18 max +25 min -20 | upMin +0.87 lwMin +0.87 byMin 0.29 | held
+  none:straight/w13      cause balance, grab 0.4, first lie 3.033, lie that held 3.033, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.817 hold  1.42 | x +0.71 y +0.19 z -0.75 | tw -0 twW +6 lvW 6 ws 6 rate +3 pit -1 depth +0.32 uw 1 | .375 -8 .55 +3 lie +13 max +14 min -10 | upMin +0.97 lwMin +0.97 byMin 0.06 | held
