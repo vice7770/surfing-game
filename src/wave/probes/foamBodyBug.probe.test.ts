@@ -5,6 +5,7 @@ import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, createLensView } from '../Sp
 import { BAND_LOOK_STRIDE } from '../SpillingCurl';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../SurfZoneSimulation';
 import { decodeSurfZoneState } from '../surfZoneState';
+import { DRAWN_BAND, applyClock, type DrawnBandBuilder } from '../drawnBand';
 
 /**
  * G11 phase 0b (the foam he reported cut across the face): a sea exported from the stills page (`exportState`, deflated)
@@ -167,6 +168,8 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
     const parsed = JSON.parse(readFileSync(process.env.CONFIG!, 'utf8'));
     const config = (typeof parsed === 'string' ? JSON.parse(parsed) : parsed) as SurfZoneConfig;
     const state = decodeSurfZoneState(new Uint8Array(inflateSync(raw)));
+    // NOMEMORY=1: phase 0c's band, without the memory of a crest's white (phase 0d), for the same count.
+    if (process.env.NOMEMORY) (DRAWN_BAND as { memoryHold: number }).memoryHold = -1;
     const off = new SurfZoneSimulation({ ...config, compute: 'cpu', foamBody: undefined } as SurfZoneConfig, 'warm');
     const on = new SurfZoneSimulation({ ...config, compute: 'cpu', foamBody: 'band' } as SurfZoneConfig, 'warm');
     off.importState(state);
@@ -191,7 +194,10 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
     const tables = { off: new Float32Array(ROLLER_SLOTS * nx * ROLLER_STRIDE), on: new Float32Array(ROLLER_SLOTS * nx * ROLLER_STRIDE) };
     const looks = { off: new Float32Array(ROLLER_SLOTS * nx * BAND_LOOK_STRIDE), on: new Float32Array(ROLLER_SLOTS * nx * BAND_LOOK_STRIDE) };
     const previous = { off: new Float32Array(nx * nz), on: new Float32Array(nx * nz) };
-    const motion = { off: { cells: 0, sum: 0, pops: 0, steps: 0 }, on: { cells: 0, sum: 0, pops: 0, steps: 0 } };
+    const motion = { off: { cells: 0, sum: 0, pops: 0, ups: 0, steps: 0 }, on: { cells: 0, sum: 0, pops: 0, ups: 0, steps: 0 } };
+    const builder = () => (on as unknown as { bandBuilder?: DrawnBandBuilder }).bandBuilder;
+    const clk = { since: 0, age: 0, scale: 0, reach: 0 };
+    let inherited = 0;
     const scratch = new Float32Array(ROLLER_STRIDE);
     const meta = { age: 0, since: 0, height: 0, direction: 1 };
     const tally = {
@@ -250,6 +256,7 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
         for (const key of ['off', 'on'] as const) {
           const prev = previous[key];
           let changed = 0;
+          let ups = 0;
           for (let iz = 0; iz < nz; iz += 1) {
             for (let c = 0; c < nx; c += 1) {
               const i = iz * nx + c;
@@ -259,11 +266,12 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
                 motion[key].cells += 1;
                 motion[key].sum += d;
                 if (d >= 0.5) changed += 1;
+                if (now - prev[i] >= 0.5) ups += 1;
               }
               prev[i] = now;
             }
           }
-          if (k > 1) { motion[key].pops += changed; motion[key].steps += 1; }
+          if (k > 1) { motion[key].pops += changed; motion[key].ups += ups; motion[key].steps += 1; }
         }
       }
       if (!sample) continue;
@@ -299,7 +307,9 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
             const id = onRoller.lensEntry(c, slot, scratch, 0);
             if (id < 0) continue;
             lens = true;
-            onCurl.drawEntry(scratch, 0, c, id, on.spilling!, onRoller, on.solver.time, meta);
+            const base = scratch[ROLLER_FIELD.crest];
+            const older = builder()?.clock(c, base, on.solver.time, clk) ? clk : undefined;
+            if (onCurl.drawEntry(scratch, 0, c, id, on.spilling!, onRoller, on.solver.time, meta, older)) applyClock(scratch, 0, base, clk);
             if (!(scratch[ROLLER_FIELD.scale] > 0)) continue;
             landed = true;
             const value = entryBand(scratch, 0, z);
@@ -319,11 +329,12 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
       tally.face += face;
       tally.off.drawn += drawnOff;
       tally.on.drawn += drawnOn;
+      inherited += on.bandCounts?.inherited ?? 0;
       samples.push({ t: +on.solver.time.toFixed(2), face, off: drawnOff, on: drawnOn, crowded: onRoller.counts.crowded, on_counts: { ...on.bandCounts } });
     }
     const share = (n: number) => +(n / tally.face).toFixed(4);
     const out = {
-      seconds: steps / 60, mismatches, firstMismatch, tally,
+      seconds: steps / 60, memory: !process.env.NOMEMORY, mismatches, firstMismatch, tally, inheritedPieces: inherited,
       share: {
         off: { covered: share(tally.off.drawn), bare: share(tally.face - tally.off.drawn), bareButField: share(tally.off.field) },
         on: { covered: share(tally.on.drawn), bare: share(tally.face - tally.on.drawn), bareButField: share(tally.on.field) },
@@ -333,7 +344,7 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
       },
       motion: Object.fromEntries((['off', 'on'] as const).map((key) => [key, {
         steps: motion[key].steps, meanChange: +(motion[key].sum / Math.max(1, motion[key].cells)).toFixed(4),
-        popsPerStep: +(motion[key].pops / Math.max(1, motion[key].steps)).toFixed(2), cellsPerStep: +(motion[key].cells / Math.max(1, motion[key].steps)).toFixed(1),
+        popsPerStep: +(motion[key].pops / Math.max(1, motion[key].steps)).toFixed(2), upsPerStep: +(motion[key].ups / Math.max(1, motion[key].steps)).toFixed(2), cellsPerStep: +(motion[key].cells / Math.max(1, motion[key].steps)).toFixed(1),
       }])),
       samples,
     };

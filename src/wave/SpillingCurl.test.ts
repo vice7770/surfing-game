@@ -350,6 +350,63 @@ describe('the spilling lip\'s band', () => {
   });
 });
 
+describe('the drawn band by crest: one lens\'s entry (G11, ?foamBody=band)', () => {
+  it('cuts an entry as drawBand does, and with an older clock of its crest\'s white draws that white (phase 0d)', () => {
+    const grid = tank();
+    const front = new SpillingFront(grid, { peelAngleDegrees: 90 });
+    for (let ix = 5; ix < grid.nx; ix += 1) front.observeOnset(ix, 0, 1);
+    const curl = new SpillingCurl(grid, { breakerDepth: 2, breakerHeight: 1.56, nonlinearity: 0.28 });
+    const out = new Float64Array(grid.nx * grid.nz);
+    const id = () => front.waves[0].id;
+    const roller = {
+      tableWave: (column: number, slot: number) => (column === 20 && slot === 0 ? id() : -1), lensOf: () => false,
+    } as unknown as SpillingRoller;
+    const felt = new Float32Array(ROLLER_SLOTS * grid.nx * ROLLER_STRIDE);
+    felt[20 * ROLLER_STRIDE + ROLLER_FIELD.scale] = 0.2;
+    felt[20 * ROLLER_STRIDE + ROLLER_FIELD.length] = 5;
+    const meta = { age: 0, since: 0, height: 0, direction: 1 };
+    const dt = 0.02;
+    let before = 0;
+    let young = 0;
+    for (let step = 1; step <= 600; step += 1) {
+      const time = step * dt;
+      front.update(time, dt, 2, grid.strength, out);
+      curl.update(time, dt, front, undefined, grid.strength);
+      const reached = front.waves[0].reached[20];
+      if (!(reached === reached)) continue;
+      // Without an older clock, the entry is drawBand's own, field for field.
+      const table = Float32Array.from(felt);
+      curl.drawBand(table, front, roller, time);
+      const one = felt.slice(20 * ROLLER_STRIDE, 21 * ROLLER_STRIDE);
+      expect(curl.drawEntry(one, 0, 20, id(), front, roller, time, meta)).toBe(false);
+      expect(Array.from(one)).toEqual(Array.from(table.slice(20 * ROLLER_STRIDE, 21 * ROLLER_STRIDE)));
+      const since = time - reached - curl.impact[20];
+      if (!(since < SPILLING_CURL.toeSeconds)) continue;
+      // A crest whose white landed 3 s ago, its front 3.2 s ago (inside the curl's span): drawn whole from the crest,
+      // lit, with no strip at the landing line.
+      const kept = felt.slice(20 * ROLLER_STRIDE, 21 * ROLLER_STRIDE);
+      expect(3.2).toBeLessThan(curl.span);
+      expect(curl.drawEntry(kept, 0, 20, id(), front, roller, time, meta, { since: 3, age: 3.2 })).toBe(true);
+      expect(kept[ROLLER_FIELD.scale]).toBe(1);
+      expect(kept[ROLLER_FIELD.crest]).toBe(0);
+      expect(kept[ROLLER_FIELD.length]).toBe(5);
+      expect(meta.since).toBe(3);
+      // Older than the span: drawn as felt, as drawBand draws every entry that old.
+      const old = felt.slice(20 * ROLLER_STRIDE, 21 * ROLLER_STRIDE);
+      expect(curl.drawEntry(old, 0, 20, id(), front, roller, time, meta, { since: 4, age: curl.span + 0.5 })).toBe(true);
+      expect(Array.from(old)).toEqual(Array.from(felt.slice(20 * ROLLER_STRIDE, 21 * ROLLER_STRIDE)));
+      if (since < 0) before += 1;
+      // A younger clock than its own changes nothing.
+      const same = felt.slice(20 * ROLLER_STRIDE, 21 * ROLLER_STRIDE);
+      expect(curl.drawEntry(same, 0, 20, id(), front, roller, time, meta, { since: since - 1, age: 0 })).toBe(false);
+      expect(Array.from(same)).toEqual(Array.from(one));
+      if (since >= 0) young += 1;
+    }
+    expect(before).toBeGreaterThan(5);
+    expect(young).toBeGreaterThan(20);
+  });
+});
+
 describe('the roller band\'s drawn look (the Canyon roller front)', () => {
   it.each([true, false])('writes beside the drawn table each entry\'s time since its curl landed and its wave\'s H, and leaves the table as without it (local %s)', (local) => {
     const grid = tank();

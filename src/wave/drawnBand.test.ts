@@ -6,7 +6,7 @@ import { foamBodyConfig, foamBodySwitch } from '../scene/water/foamBody';
 import { CANYON } from './Bathymetry';
 import { frayBand } from './drawnEdges';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
-import { DRAWN_BAND, DrawnBandBuilder, rampRun, type BandPieceLook } from './drawnBand';
+import { DRAWN_BAND, DrawnBandBuilder, applyClock, rampRun, type BandPieceLook } from './drawnBand';
 import { BAND_LOOK_FIELD, BAND_LOOK_OLD, BAND_LOOK_STRIDE } from './SpillingCurl';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 
@@ -172,6 +172,84 @@ describe('the band drawn by crest: the soft ends', () => {
     expect(bandLook[(0 * NX + 2) * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.since]).toBe(BAND_LOOK_OLD);
     expect(bandLook[(0 * NX + 2) * BAND_LOOK_STRIDE + BAND_LOOK_FIELD.height]).toBe(0);
     expect(age[2]).toBeNaN();
+  });
+});
+
+describe('the band drawn by crest: the memory of a crest\'s white (phase 0d, the notch)', () => {
+  /** One column's crest at z −100 moving at 5 m/s toward the beach, drawn at `time` with its white landed `since` s ago. */
+  function drawnAt(builder: DrawnBandBuilder, time: number, since: number, base = -100) {
+    builder.clear();
+    const e = entry(base, 5, 1);
+    e[ROLLER_FIELD.flowZ] = 5;
+    builder.add(10, e, 0, { base, since, age: since + 0.9, height: 2, direction: 1 });
+    return build2(builder, time);
+  }
+  function build2(builder: DrawnBandBuilder, time: number) {
+    const table = new Float32Array(ROLLER_SLOTS * NX * ROLLER_STRIDE);
+    return { ...builder.build(table, undefined, undefined, undefined, none, time) };
+  }
+  const clock = { since: 0, age: 0, scale: 0, reach: 0 };
+
+  it('gives a crest it drew white that white\'s clock, carried at the crest\'s speed', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    expect(drawnAt(builder, 10, 3).remembered).toBe(1);
+    // 0.1 s on, the crest has moved 0.5 m: a new id on it takes the clock, 3.1 s since it landed.
+    expect(builder.clock(10, -99.5, 10.1, clock)).toBe(true);
+    expect(clock.since).toBeCloseTo(3.1, 9);
+    expect(clock.age).toBeCloseTo(4.0, 9);
+    expect(clock.scale).toBe(1);
+    expect(clock.reach).toBeCloseTo(5, 6);
+    // Not in another column, nor on another crest (further than mergeReach from where the remembered one now stands).
+    expect(builder.clock(11, -99.5, 10.1, clock)).toBe(false);
+    expect(builder.clock(10, -99.5 + DRAWN_BAND.mergeReach + 0.1, 10.1, clock)).toBe(false);
+  });
+
+  it('keeps a crest not drawn for a build up to memoryHold, then forgets it', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    drawnAt(builder, 10, 3);
+    // A build with nothing drawn in the column keeps the memory while young.
+    builder.clear();
+    expect(build2(builder, 10.2).remembered).toBe(1);
+    expect(builder.clock(10, -99, 10.2, clock)).toBe(true);
+    expect(builder.clock(10, -100 + 5 * (DRAWN_BAND.memoryHold + 0.1), 10 + DRAWN_BAND.memoryHold + 0.1, clock)).toBe(false);
+    builder.clear();
+    expect(build2(builder, 10 + DRAWN_BAND.memoryHold + 0.1).remembered).toBe(0);
+  });
+
+  it('remembers nothing before its white lands, and the oldest white where two remembered crests could match', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    expect(drawnAt(builder, 10, -0.2).remembered).toBe(0);
+    builder.clear();
+    const a = entry(-100, 5, 1);
+    const b = entry(-98.6, 5, 1);
+    builder.add(10, a, 0, { base: -100, since: 1, age: 2, height: 2, direction: 1 });
+    builder.add(10, b, 0, { base: -98.6, since: 4, age: 5, height: 2, direction: 1 });
+    build2(builder, 20);
+    // Merged into one crest (1.4 m apart): its clock is the oldest piece's.
+    expect(builder.clock(10, -100, 20, clock)).toBe(true);
+    expect(clock.since).toBeCloseTo(4, 9);
+  });
+
+  it('draws a piece that took the clock at least as white and as far down the face as the crest was', () => {
+    const young = entry(-100, 2, 0.2);
+    applyClock(young, 0, -100, { since: 3, age: 4, scale: 0.9, reach: 7 });
+    expect(young[ROLLER_FIELD.scale]).toBeCloseTo(0.9, 6);
+    expect(young[ROLLER_FIELD.crest] + young[ROLLER_FIELD.length]).toBeCloseTo(-93, 5);
+    // Whiter or longer already: kept. Cut to nothing: stays nothing.
+    const long = entry(-100, 9, 1);
+    applyClock(long, 0, -100, { since: 3, age: 4, scale: 0.9, reach: 7 });
+    expect([long[ROLLER_FIELD.scale], long[ROLLER_FIELD.length]]).toEqual([1, 9]);
+    const none = entry(-100, 2, 0);
+    applyClock(none, 0, -100, { since: 3, age: 4, scale: 0.9, reach: 7 });
+    expect(none[ROLLER_FIELD.scale]).toBe(0);
+  });
+
+  it('forgets everything when the time goes back (a sea restored)', () => {
+    const builder = new DrawnBandBuilder(NX, 1);
+    drawnAt(builder, 10, 3);
+    expect(builder.clock(10, -100, 5, clock)).toBe(false);
+    builder.clear();
+    expect(build2(builder, 5).remembered).toBe(0);
   });
 });
 

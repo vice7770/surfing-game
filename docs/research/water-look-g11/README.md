@@ -330,3 +330,120 @@ A gap is a column where the field foam's cover within 4 m of the crest is under 
 2. **Breaking that no front wave owns** (31 % of the breaking face, 42 of the 92 bare columns from 70 m). It can only be
    drawn if the front joins that breaking, or if the drawn band also reads the solver's breaking. The first changes the
    felt water. The second would draw white where the felt chain sees none. Both are a separate round.
+
+## Phase 0d: the notch (2026-12-11, about 20:40 UTC)
+
+*Builder: Claude Opus 5.5, high effort. His word, 19:56 UTC: "Yes, fix it". Built from 98be5665. Behind the same
+`?foamBody=band`.*
+
+### For Vicente
+
+1. **The V-shaped notch at x −118 to −115 is closed.** In `phase0d/top-654s.jpg` and `phase0d/front-654s.jpg`, the
+   band runs from x −123.5 to −64.5 as one band. The page's drawn band there now has full white (scale 1.0) from the
+   crest, where 0c had 0.21–0.32 in a strip. [M]
+2. **What is left there:** a small step in the band's far edge. At x −117.5 to −115.5, the white reaches 6.1–7.4 m down
+   the face, against 10 m on either side. That is how far the older wave's own lens reached there. [M]
+3. **`phase0d/top-70m-labelled.jpg`** marks every bare stretch along that crest, with its x range and cause. Of 144 m:
+   - 38 m are crest that has not broken yet (bare is correct);
+   - 38 m are breaking that no front wave owns (the later round);
+   - 1 m is a curl that has not landed;
+   - 1 m is foam cover still building;
+   - the other 66 m are covered.
+4. **Nothing you ride changes, and the switch off is the game as before.** [M]
+
+### What changed [S]
+
+- **The band's memory** (`src/wave/drawnBand.ts`). `DrawnBandBuilder` remembers, per column, each crest it drew white:
+  - its crest line and speed;
+  - when its white landed and when its front reached the column;
+  - how white it was drawn, and how far down the face.
+
+  The memory works like this:
+  - `remember` (line 397) stores it after each build.
+  - A remembered crest is carried at its speed.
+  - It is forgotten `memoryHold` = 0.5 s after it was last drawn (line 51). That is longer than a build's gap and far
+    shorter than a wave period.
+  - Time going back, as when a sea is restored, forgets it all.
+- **Looking up and taking the clock:**
+  - `clock` (line 192) finds the oldest white remembered within 1.5 m of a piece's crest.
+  - `SpillingCurl.drawEntry` (line 638) takes it as `older`. Where it is older than the piece's own curl, the piece is cut
+    by it: no wait for landing, no flash, no strip at the landing line.
+  - `applyClock` (line 571) then draws the piece at least as white and as far down the face as the crest was drawn. This
+    is needed because a new lens's felt scale and length start small and grow with its travel.
+  - Only a piece younger than the white it joins takes the clock. A crest that stops breaking still fades.
+- **The wiring:** `SurfZoneSimulation.writeRollerByCrest` (line 3164) looks the clock up for every piece. The off path
+  and the felt table are untouched.
+
+### The felt table and P12 [M]
+
+- **The pair probe** (`PAIR=1`, his sea from 654.58 s, 20 s): compared after each of the 1,200 steps, with the switch
+  off and on. The roller table, `h`, `qx`, `qz`, the felt whitewater, the breaking and the foam field were identical
+  (`phase0d/pair-20s-memory.json`: `mismatches: 0`).
+- **The plain test** (`drawnBand.test.ts`, a Canyon sea for 22 s): the felt quantities are bit-equal off against on
+  every 1/3 s. The off copy is today's chain rebuilt by hand, bit for bit (P12).
+
+### The 20 s count [M]
+
+The same sea and sampling as 0c. The "0c" column is the same build with the memory turned off in the probe
+(`NOMEMORY=1`), so both columns share one harness.
+
+| Breaking face (154,889 cell-samples) | Off | 0c | **0d** |
+| --- | ---: | ---: | ---: |
+| Covered by the band | 38.3 % | 51.2 % | **52.6 %** |
+| Bare: crowded or dropped | 24.8 % | 0 | 0 |
+| Bare: no lens there | 34.8 % | 33.9 % | 33.9 % |
+| – no front wave owns the crest | | 30.8 % | 30.8 % |
+| Bare: every lens there before its curl lands | | 3.1 % | 3.0 % |
+| Bare: the white has not reached the cell | | 4.1 % | 3.9 % |
+| Bare: lost in the build (ramp, fray, merge) | | 3.4 % | 3.3 % |
+| Bare: piece fainter than 0.5 | | 4.3 % | **3.3 %** |
+| Bare of band but under field foam ≥ 0.5 | 18.8 % | 10.7 % | 10.2 % |
+
+- **The fix mainly moved the "fainter than 0.5" row**, by 1.0 point: the young lenses on a white crest are now as white
+  as the crest.
+- It also moved the "not reached" row by 0.2 points. The "before landing" and build rows moved by under 0.1 each.
+- In all, 1.4 points more of the breaking face is covered.
+- 260–490 pieces a build take an older clock.
+- The memory is empty when the sea is restored, so the probe's first builds draw as 0c did.
+
+### Motion: no flash or pop at a restart [M]
+
+- **Data, all 20 s, every 1/60 s step.** I compared the band value per cell from one step to the next.
+
+  | Per step | Off | 0c | 0d |
+  | --- | ---: | ---: | ---: |
+  | Mean change per band cell | 0.020 | 0.023 | **0.020** |
+  | Cells that jump ≥ 0.5, per 1,000 band cells | 1.25 | 1.92 | **1.78** |
+  | Cells that brighten ≥ 0.5 (a flash), per 1,000 band cells | 0.58 | 0.91 | **0.76** |
+
+  0d draws more band (3,770 cells a step, against 3,106 in 0c). Against its size, it flickers and flashes less than 0c.
+  It is still above the switch off, which draws a smaller band that mostly stays still.
+- **Pixels, `phase0d/motion-side.jpg`.** The side camera is held still from 654.58 s, 50 frames at 1/30 s. I counted
+  pixels below the horizon that brighten by more than 60 luma in one frame.
+  - Frames 1–30, before the wave reaches the camera: 38 a frame with the band (most 179), against 92 off (most 283).
+  - Frames 31–50, as the wave passes the camera: 5,115 a frame with the band (most 16,593), against 5,697 off (most 58,927).
+
+  Off's biggest jump is the moment its band vanishes from the face. The band shows no such frame.
+
+### Tests [M]
+
+- `tsc --noEmit` is clean.
+- `npx vitest run src/wave src/scene src/game/SurfZoneHost.test.ts --exclude src/wave/SurfZoneSimulation.test.ts`:
+  218 files and 2,119 tests passed; 38 files and 47 tests skipped (the opt-in probes). It took 254 s, and no test process is left.
+- `src/wave/SurfZoneSimulation.test.ts` was left out, as in 0c. It takes 1–2 h and no solver code changed.
+- **New tests:**
+  - in `drawnBand.test.ts`, the memory: the clock carried at the crest's speed, the hold and forgetting, nothing remembered
+    before landing, the oldest white, time going back, and `applyClock`;
+  - in `SpillingCurl.test.ts`, `drawEntry`: it equals `drawBand` without a clock; with an older clock it draws the whole
+    white; a younger clock changes nothing.
+
+### The stills (his go 20:17 UTC; batch 20:17–20:26 UTC, one Chrome at a time, ports 5213, 5214 and 9381, all closed after)
+
+- `phase0d/side-654s.jpg`, `phase0d/top-654s.jpg`, `phase0d/front-654s.jpg`: his address, then + band in 0c (before),
+  then + band in 0d (after).
+- `phase0d/top-70m-labelled.jpg`: the after-fix top view with every bare stretch along the crest numbered, with its
+  x range and cause in plain words. The causes come from the solver and the front, column by column
+  (`phase0d/top-labels-654s.json`), and the band from the page's own drawn copy (`phase0d/page-band-654s.json`).
+- `phase0d/motion-side.jpg`: his address against band 0d, every 1/3 s for 1.67 s.
+- The band page was loaded three times, because the code changed twice during the batch: first the scale carry, then
+  the reach carry. The committed band stills are from the last load, on the committed code.

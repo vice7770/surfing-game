@@ -45,7 +45,7 @@ import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
-import { DrawnBandBuilder, type DrawnBandCounts } from './drawnBand';
+import { DrawnBandBuilder, applyClock, type DrawnBandCounts } from './drawnBand';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -1952,6 +1952,7 @@ export class SurfZoneSimulation {
   private bandBuilder?: DrawnBandBuilder;
   private readonly bandEntry = new Float32Array(ROLLER_STRIDE);
   private readonly bandMeta = { age: 0, since: 0, height: 0, direction: 1 };
+  private readonly bandClock = { since: 0, age: 0, scale: 0, reach: 0 };
   bandCounts?: DrawnBandCounts;
   private toes?: RollerToes & { readonly table: Float32Array; readonly look: Float32Array; time: number };
   /** The whitewater whose foam is drawn with the spilling lip on: the front's, held back until each curl lands. */
@@ -3152,13 +3153,20 @@ export class SurfZoneSimulation {
     const builder = this.bandBuilder ??= new DrawnBandBuilder(nx, this.solver.dx);
     const entry = this.bandEntry;
     const meta = this.bandMeta;
+    const clock = this.bandClock;
     builder.clear();
     for (let column = 0; column < nx; column += 1) {
       for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
         const id = roller.lensEntry(column, slot, entry, 0);
         if (id < 0) continue;
         const base = entry[ROLLER_FIELD.crest];
-        curl.drawEntry(entry, 0, column, id, front, roller, time, meta);
+        // Phase 0d: a crest the band already drew white keeps that white's clock (`DrawnBandBuilder.clock`).
+        const older = builder.clock(column, base, time, clock) ? clock : undefined;
+        if (curl.drawEntry(entry, 0, column, id, front, roller, time, meta, older)) {
+          // As white and as far down the face as the crest was drawn: a new lens's felt scale and length start small.
+          applyClock(entry, 0, base, clock);
+          builder.noteInherited();
+        }
         if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
         builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction });
       }
@@ -3175,7 +3183,7 @@ export class SurfZoneSimulation {
       }
       return most;
     };
-    builder.build(into, look && look.length > 0 ? look : undefined, curl.bandAge, curl.bandDirection, whiteOnFace);
+    builder.build(into, look && look.length > 0 ? look : undefined, curl.bandAge, curl.bandDirection, whiteOnFace, time);
     this.bandCounts = builder.counts;
     if (this.spilling!.options.drawnEdges) {
       frayBand(into, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, time,

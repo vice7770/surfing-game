@@ -1,0 +1,78 @@
+{
+ "seconds": 20,
+ "memory": true,
+ "mismatches": 0,
+ "firstMismatch": "",
+ "tally": {
+  "face": 154889,
+  "off": {
+   "drawn": 59391,
+   "field": 29072
+  },
+  "on": {
+   "drawn": 81405,
+   "field": 15819
+  },
+  "bareOff": {
+   "noLens": 53849,
+   "unseated": 38385,
+   "cutByDraw": 3264
+  },
+  "bareOn": {
+   "noLens": 52449,
+   "notLanded": 4664,
+   "outsideWhite": 6105,
+   "lostInBuild": 5094,
+   "faint": 5172
+  },
+  "noLensBy": {
+   "waveOwns": 4803,
+   "noWave": 47646
+  }
+ },
+ "inheritedPieces": 34868,
+ "share": {
+  "off": {
+   "covered": 0.3834,
+   "bare": 0.6166,
+   "bareButField": 0.1877
+  },
+  "on": {
+   "covered": 0.5256,
+   "bare": 0.4744,
+   "bareButField": 0.1021
+  },
+  "bareOff": {
+   "noLens": 0.3477,
+   "unseated": 0.2478,
+   "cutByDraw": 0.0211
+  },
+  "bareOn": {
+   "noLens": 0.3386,
+   "notLanded": 0.0301,
+   "outsideWhite": 0.0394,
+   "lostInBuild": 0.0329,
+   "faint": 0.0334
+  },
+  "noLensBy": {
+   "waveOwns": 0.031,
+   "noWave": 0.3076
+  }
+ },
+ "motion": {
+  "off": {
+   "steps": 1199,
+   "meanChange": 0.0204,
+   "popsPerStep": 3.25,
+   "upsPerStep": 1.5,
+   "cellsPerStep": 2606.3
+  },
+  "on": {
+   "steps": 1199,
+   "meanChange": 0.0197,
+   "popsPerStep": 6.71,
+   "upsPerStep": 2.85,
+   "cellsPerStep": 3769.8
+  }
+ }
+}

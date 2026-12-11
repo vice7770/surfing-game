@@ -629,9 +629,14 @@ export class SpillingCurl implements SpillingDrawnLook {
    * reached the column (NaN: no wave of the front's, the entry left as felt), its time since its curl landed
    * (`BAND_LOOK_OLD` where unknown), its H for the look and its wave's peel direction. Writes nothing else: `drawBand`'s
    * own table, ages and look stay as they are.
+   *
+   * With `older` (G11 phase 0d, the notch): the clock of white this crest already drew in this column, as the drawn band
+   * remembers it (`DrawnBandBuilder.clock`). Where it landed longer ago than this wave's own curl, the entry is cut by it:
+   * a new wave on a crest already white goes on drawing that white, with no flash and no strip at its landing line.
+   * Returns whether it did (the older clock was used).
    */
   drawEntry(entry: Float32Array, o: number, column: number, id: number, front: SpillingFront, roller: SpillingRoller, time: number,
-    out: { age: number; since: number; height: number; direction: number }): void {
+    out: { age: number; since: number; height: number; direction: number }, older?: { since: number; age: number }): boolean {
     const waves = front.waves;
     const reach = this.reach;
     const view = this.view;
@@ -640,29 +645,34 @@ export class SpillingCurl implements SpillingDrawnLook {
     out.direction = 1;
     const lensHeight = id >= 0 && roller.lensOf(column, id, view) && view.height > 0 ? view.height : Number.NaN;
     out.height = lensHeight === lensHeight ? lensHeight : this.nominal;
-    if (!(entry[o + ROLLER_FIELD.scale] > 0) || id < 0) return;
+    if (!(entry[o + ROLLER_FIELD.scale] > 0) || id < 0) return false;
     let k = waves.length - 1;
     while (k >= 0 && waves[k].id !== id) k -= 1;
-    if (k < 0) return;
+    if (k < 0) return false;
     const r = waves[k].reached[column];
     const j = waves[k].joinedAt[column];
-    if (!(r === r)) return;
+    if (!(r === r)) return false;
     const age = time - (j === j && j > r ? j : r);
     out.age = age;
     out.direction = waves[k].direction;
     const own = this.ownWave(waves, column, id);
     const other = own ? 0 : this.local && lensHeight > 0 ? lensHeight : this.nominal;
     const impact = own ? this.impact[column] : impactTime(other);
-    const since = age - impact;
+    let since = age - impact;
+    const inherited = older !== undefined && older.since > since;
+    if (inherited) {
+      since = older.since;
+      if (older!.age > age) out.age = older!.age;
+    }
     out.since = Math.min(BAND_LOOK_OLD, since);
-    if (!(age < this.span)) return;
+    if (!(out.age < this.span)) return inherited;
     if (since < 0) {
       entry[o + ROLLER_FIELD.scale] = 0;
-      return;
+      return inherited;
     }
     const flash = Math.min(1, since / SPILLING_CURL.flashSeconds);
     if (entry[o + ROLLER_FIELD.scale] < flash) entry[o + ROLLER_FIELD.scale] = flash;
-    if (since >= SPILLING_CURL.toeSeconds + SPILLING_CURL.tailSeconds) return;
+    if (since >= SPILLING_CURL.toeSeconds + SPILLING_CURL.tailSeconds) return inherited;
     const length = entry[o + ROLLER_FIELD.length];
     const landing = own ? this.landing[column] : this.size(column, other).ahead;
     drawnReach(since, landing, length, reach);
@@ -670,10 +680,11 @@ export class SpillingCurl implements SpillingDrawnLook {
     const bottom = Math.min(length, reach.bottom);
     if (!(bottom - top > 0.05)) {
       entry[o + ROLLER_FIELD.scale] = 0;
-      return;
+      return inherited;
     }
     entry[o + ROLLER_FIELD.crest] += top;
     entry[o + ROLLER_FIELD.length] = bottom - top;
+    return inherited;
   }
 
   /** Whether `column`'s curl at the last update is wave `id`'s (its youngest wave behind its front; `waves` the front's). */

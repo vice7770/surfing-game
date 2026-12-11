@@ -16,6 +16,15 @@
  * - **seat** the runs in the table's slots (a free column between runs in a slot) and ramp each run's ends by
  *   `rampPerMetre` after the landing flash, so a band fades in over about 5 m.
  *
+ * Phase 0d (the notch): the felt lens table keeps ROLLER_SLOTS lenses a column and gives an old wave's lens up to a newer
+ * one in a full column, so on a crest that keeps restarting a stretch can be left holding only new ids whose curls have
+ * not landed: the band there shrank to a strip at the landing line (a 3 m notch from 70 m, his sea at 654.58 s). So the
+ * builder remembers, per column, each crest it drew white, when that white landed and how white it was (`clock`, kept by
+ * `build` with its `time`): a piece on a remembered crest is cut by the older clock (`SpillingCurl.drawEntry`'s `older`)
+ * and drawn at least as white and as far down the face (a new lens's felt scale and length start small and grow with its
+ * travel). Only a piece younger than the white it joins takes them, so a crest that stops breaking still fades. A memory is carried at
+ * its crest's speed and forgotten `memoryHold` s after it was last drawn.
+ *
  * It reads the lenses and writes only the drawn copy: the felt table, which the rider meets, is never touched.
  */
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
@@ -35,7 +44,23 @@ export const DRAWN_BAND = {
   bridgeWhite: 0.1,
   /** Each run's scale rises from its ends by at most this per metre after the landing flash (`alongCrest`'s shoulder). */
   rampPerMetre: 0.2,
+  /**
+   * A remembered crest is forgotten this long after it was last drawn, s: longer than a build's gap (a snapshot, 1/60 to
+   * 1/4 s) and far shorter than the next crest's arrival (a wave period, 11–18 s at the Canyon).
+   */
+  memoryHold: 0.5,
 } as const;
+
+/**
+ * A crest's white, as the band remembers it: since its curl landed and since its front reached the column, s, and how
+ * white it was drawn (its merged scale, before the ends' ramp) and how far down the face, m below its crest line.
+ */
+export interface BandClock {
+  since: number;
+  age: number;
+  scale: number;
+  reach: number;
+}
 
 /** One piece's look beside its entry. */
 export interface BandPieceLook {
@@ -58,6 +83,9 @@ export interface DrawnBandCounts {
   bridgedColumns: number;
   /** Runs no slot was left for (none expected: four crests in a column were not measured). */
   dropped: number;
+  /** Pieces this build that took an older clock from the memory, and crests the memory holds after it. */
+  inherited: number;
+  remembered: number;
 }
 
 /**
@@ -65,7 +93,7 @@ export interface DrawnBandCounts {
  * fray's ages. Scratch is kept between builds (the worker writes one a snapshot).
  */
 export class DrawnBandBuilder {
-  readonly counts: DrawnBandCounts = { pieces: 0, crests: 0, runs: 0, bridged: 0, bridgedColumns: 0, dropped: 0 };
+  readonly counts: DrawnBandCounts = { pieces: 0, crests: 0, runs: 0, bridged: 0, bridgedColumns: 0, dropped: 0, inherited: 0, remembered: 0 };
   private readonly per: number;
   // Pieces per column (at most `per`), and the merged crests per column.
   private readonly pieceCount: Int32Array;
@@ -93,6 +121,26 @@ export class DrawnBandBuilder {
   private readonly slotEnd = new Int32Array(ROLLER_SLOTS);
   private readonly order: Int32Array;
   private readonly scratch = new Float32Array(ROLLER_STRIDE);
+  // The memory, `per` crests a column: each crest's line and speed across shore when last drawn, that time, and when its
+  // white landed and its front reached the column (sim time, s); and the next build's, swapped in after it.
+  private memCount: Int32Array;
+  private memBase: Float64Array;
+  private memSpeed: Float64Array;
+  private memSeen: Float64Array;
+  private memLanded: Float64Array;
+  private memReached: Float64Array;
+  private memScale: Float64Array;
+  private memReach: Float64Array;
+  private nextCount: Int32Array;
+  private nextBase: Float64Array;
+  private nextSpeed: Float64Array;
+  private nextSeen: Float64Array;
+  private nextLanded: Float64Array;
+  private nextReached: Float64Array;
+  private nextScale: Float64Array;
+  private nextReach: Float64Array;
+  private lastTime = Number.NEGATIVE_INFINITY;
+  private pendingInherited = 0;
 
   constructor(readonly nx: number, readonly dx: number, per = ROLLER_SLOTS) {
     this.per = per;
@@ -119,6 +167,52 @@ export class DrawnBandBuilder {
     this.runNext = new Int32Array(size);
     this.runPrev = new Int32Array(size);
     this.order = new Int32Array(size);
+    this.memCount = new Int32Array(nx);
+    this.memBase = new Float64Array(size);
+    this.memSpeed = new Float64Array(size);
+    this.memSeen = new Float64Array(size);
+    this.memLanded = new Float64Array(size);
+    this.memReached = new Float64Array(size);
+    this.memScale = new Float64Array(size);
+    this.memReach = new Float64Array(size);
+    this.nextCount = new Int32Array(nx);
+    this.nextBase = new Float64Array(size);
+    this.nextSpeed = new Float64Array(size);
+    this.nextSeen = new Float64Array(size);
+    this.nextLanded = new Float64Array(size);
+    this.nextReached = new Float64Array(size);
+    this.nextScale = new Float64Array(size);
+    this.nextReach = new Float64Array(size);
+  }
+
+  /**
+   * The oldest white the band remembers on a crest at `base` (z, m) in `column` at `time`: each remembered crest carried
+   * from where it was last drawn at its speed, within `mergeReach` of `base`. False where none is (`out` untouched).
+   */
+  clock(column: number, base: number, time: number, out: BandClock): boolean {
+    if (time < this.lastTime) return false;
+    const from = column * this.per;
+    let found = false;
+    for (let k = 0; k < this.memCount[column]; k += 1) {
+      const m = from + k;
+      const dt = time - this.memSeen[m];
+      if (!(dt <= DRAWN_BAND.memoryHold)) continue;
+      if (!(Math.abs(this.memBase[m] + this.memSpeed[m] * dt - base) <= DRAWN_BAND.mergeReach)) continue;
+      const since = time - this.memLanded[m];
+      if (found && since <= out.since) continue;
+      out.since = since;
+      out.age = time - this.memReached[m];
+      out.scale = this.memScale[m];
+      out.reach = this.memReach[m];
+      found = true;
+    }
+    return found;
+  }
+
+  /** Forget everything remembered (a sea restored or restarted). */
+  forget(): void {
+    this.memCount.fill(0);
+    this.lastTime = Number.NEGATIVE_INFINITY;
   }
 
   /** Forget every column's pieces. */
@@ -144,10 +238,11 @@ export class DrawnBandBuilder {
   /**
    * Write the drawn table (`ROLLER_FIELD`, slot-major, `nx` columns a slot, all of it), and where given its look
    * (`BAND_LOOK_FIELD`) and each entry's age and peel direction for the fray. `whiteOnFace(column, crest, length)`: the
-   * felt whitewater's largest value on the face from `crest` down `length` m in that column (the bridge's test).
+   * felt whitewater's largest value on the face from `crest` down `length` m in that column (the bridge's test). With
+   * `time` (sim time, s), the crests drawn white are remembered for `clock`; time going back forgets all first.
    */
   build(table: Float32Array, look: Float32Array | undefined, bandAge: Float64Array | undefined, bandDirection: Int8Array | undefined,
-    whiteOnFace: (column: number, crest: number, length: number) => number): DrawnBandCounts {
+    whiteOnFace: (column: number, crest: number, length: number) => number, time?: number): DrawnBandCounts {
     const { nx, counts } = this;
     counts.pieces = 0;
     counts.crests = 0;
@@ -155,11 +250,14 @@ export class DrawnBandBuilder {
     counts.bridged = 0;
     counts.bridgedColumns = 0;
     counts.dropped = 0;
+    counts.inherited = 0;
+    counts.remembered = 0;
     for (let column = 0; column < nx; column += 1) {
       counts.pieces += this.pieceCount[column];
       this.mergeColumn(column);
       counts.crests += this.crestCount[column];
     }
+    if (time !== undefined) this.remember(time);
     const runs = this.chain();
     counts.runs = runs;
     this.bridge(runs, whiteOnFace);
@@ -291,6 +389,76 @@ export class DrawnBandBuilder {
     this.crestCount[column] = crests;
   }
 
+  /**
+   * This build's crests drawn white (landed: `since` ≥ 0) become the memory, each with its line, speed and clocks; a
+   * crest remembered before and not drawn again stays while younger than `memoryHold`, unless a drawn crest now stands
+   * where it would be. At most `per` a column, the drawn first.
+   */
+  private remember(time: number): void {
+    const { nx, per } = this;
+    if (time < this.lastTime) this.memCount.fill(0);
+    let remembered = 0;
+    for (let column = 0; column < nx; column += 1) {
+      const from = column * per;
+      let n = 0;
+      for (let k = 0; k < this.crestCount[column] && n < per; k += 1) {
+        const at = from + k;
+        const since = this.cSince[at];
+        if (!(since >= 0)) continue;
+        const m = from + n;
+        this.nextBase[m] = this.cBase[at];
+        this.nextSpeed[m] = this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.flowZ];
+        this.nextSeen[m] = time;
+        this.nextLanded[m] = time - since;
+        const age = this.cAge[at];
+        this.nextReached[m] = age === age ? time - Math.max(age, since) : time - since;
+        this.nextScale[m] = this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.scale];
+        this.nextReach[m] = this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.crest] + this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.length] - this.cBase[at];
+        n += 1;
+      }
+      const drawn = n;
+      if (time >= this.lastTime) {
+        for (let k = 0; k < this.memCount[column] && n < per; k += 1) {
+          const old = from + k;
+          const dt = time - this.memSeen[old];
+          if (!(dt <= DRAWN_BAND.memoryHold)) continue;
+          const now = this.memBase[old] + this.memSpeed[old] * dt;
+          let taken = false;
+          for (let j = 0; j < drawn && !taken; j += 1) if (Math.abs(this.nextBase[from + j] - now) <= DRAWN_BAND.mergeReach) taken = true;
+          if (taken) continue;
+          const m = from + n;
+          this.nextBase[m] = this.memBase[old];
+          this.nextSpeed[m] = this.memSpeed[old];
+          this.nextSeen[m] = this.memSeen[old];
+          this.nextLanded[m] = this.memLanded[old];
+          this.nextReached[m] = this.memReached[old];
+          this.nextScale[m] = this.memScale[old];
+          this.nextReach[m] = this.memReach[old];
+          n += 1;
+        }
+      }
+      this.nextCount[column] = n;
+      remembered += n;
+    }
+    [this.memCount, this.nextCount] = [this.nextCount, this.memCount];
+    [this.memBase, this.nextBase] = [this.nextBase, this.memBase];
+    [this.memSpeed, this.nextSpeed] = [this.nextSpeed, this.memSpeed];
+    [this.memSeen, this.nextSeen] = [this.nextSeen, this.memSeen];
+    [this.memLanded, this.nextLanded] = [this.nextLanded, this.memLanded];
+    [this.memReached, this.nextReached] = [this.nextReached, this.memReached];
+    [this.memScale, this.nextScale] = [this.nextScale, this.memScale];
+    [this.memReach, this.nextReach] = [this.nextReach, this.memReach];
+    this.lastTime = time;
+    this.counts.remembered = remembered;
+    this.counts.inherited = this.pendingInherited;
+    this.pendingInherited = 0;
+  }
+
+  /** Count a piece that took an older clock from the memory this build (`counts.inherited`). */
+  noteInherited(): void {
+    this.pendingInherited += 1;
+  }
+
   /** Each column's crests into runs along shore; returns how many. */
   private chain(): number {
     const { nx, per } = this;
@@ -393,4 +561,16 @@ export function rampRun(table: Float32Array, slot: number, nx: number, start: nu
     if (table[at(column)] > previous + rise) table[at(column)] = previous + rise;
     previous = table[at(column)];
   }
+}
+
+/**
+ * A piece that took a remembered crest's clock (`DrawnBandBuilder.clock`), drawn at least as white and as far down the
+ * face as that crest was: its entry at `o`, whose crest line before the cut was `base`. A piece the cut left undrawn
+ * stays undrawn.
+ */
+export function applyClock(entry: Float32Array, o: number, base: number, clock: BandClock): void {
+  if (!(entry[o + ROLLER_FIELD.scale] > 0)) return;
+  if (entry[o + ROLLER_FIELD.scale] < clock.scale) entry[o + ROLLER_FIELD.scale] = clock.scale;
+  const bottom = base + clock.reach;
+  if (entry[o + ROLLER_FIELD.crest] + entry[o + ROLLER_FIELD.length] < bottom) entry[o + ROLLER_FIELD.length] = bottom - entry[o + ROLLER_FIELD.crest];
 }
