@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 18:03 UTC (coordinator): G11 phase 0b reviewed; his word "Yes, build it" starts the
+  band fix.**
+  - **The cause of his mid-face foam** (`claude/foam-body` 69fad388; my signed check df92976d):
+    - One breaking crest is split into many wave ids. An onset in a column the wave has already joined starts a new
+      wave (`SpillingFront.ts:317`).
+    - The drawn roller band has 4 seats per column (`ROLLER_SLOTS`). Short runs and crowded runs are dropped, so the
+      band shows holes and hard cuts.
+    - Each new id restarts its curl clock. Its band is drawn only from its landing line, about 0.75 H down the face, so
+      a new id on a crest that is already white shows as a strip mid-face.
+    - Over 20 s of his sea, 38.3 % of the breaking face is covered by the band and 24.8 % is bare because it was
+      crowded out.
+  - **His words, 18:01 UTC:** "Yes, build it", answering "Build the foam fix behind a switch?". That covers the worker
+    change.
+  - **Phase 0c, `?foamBody=band`:** the band drawn by crest, gaps of up to 6 m bridged, and ends faded over about
+    5 m. It is off by default and pinned off online.
+    - With the switch on, the felt roller table the rider meets must stay identical; this is to be proven.
+    - With the switch off, the program is byte-identical (P12).
+    - The frame-rate run is arranged later with the surfer track.
 - **Status, 2026-12-11, about 17:40 UTC (coordinator): G10's frame-rate run is done; G11, the realistic foam, is
   dispatched on Opus at his word, starting with a foam bug he reported.**
   - **G10's frame-rate run** (rule 16; `claude/look-g10` d59bfc12):
