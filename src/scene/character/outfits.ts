@@ -109,7 +109,7 @@ function signedValue(rule: Rule, chain: Chain, p: Vector3, joint: (name: string)
 
 /**
  * Per-vertex outfit coverage, four floats a vertex: garment A, garment B,
- * accent, unused. Each is the signed distance (m, clamped to ±0.2) to that
+ * accent, side panel. Each is the signed distance (m, clamped to ±0.2) to that
  * garment's edge on the vertex's chain, the chain holding most of its skin
  * weight. Edges are planes, so a linear distance interpolated across a triangle
  * finds them exactly and the shader can draw them crisp.
@@ -127,6 +127,8 @@ export function computeOutfitCoverage(
     return rest.positions[i];
   };
   const rules = OUTFIT_RULES[outfit];
+  const hips = joint(BONES.hips);
+  const torsoLength = Math.max(0.001, joint(BONES.neck).y - hips.y);
   const weights = new Map<Chain, number>();
   const p = new Vector3();
   for (let v = 0; v < count; v += 1) {
@@ -157,7 +159,11 @@ export function computeOutfitCoverage(
       }
       out[v * 4 + g] = Math.max(-LIMIT, Math.min(LIMIT, distance));
     }
-    out[v * 4 + 3] = 0;
+    // Cut a curved panel from the hip to the underarm in the bind pose.
+    // Its upper edge meets the yoke. Keep the sleeve on the outside of the cut.
+    const height = Math.max(0, Math.min(1, (p.y - hips.y) / torsoLength));
+    const panelWidth = torsoLength * (0.155 + 0.36 * (height - 0.3) ** 2);
+    out[v * 4 + 3] = Math.min(LIMIT, Math.abs(p.x - hips.x) - panelWidth, p.y - hips.y, joint(BONES.neck).y - p.y);
   }
   return out;
 }

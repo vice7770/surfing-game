@@ -29,8 +29,8 @@ export type SurfaceRole = 'skin' | 'cards' | 'eyes';
 
 /**
  * The exported MakeHuman material rebuilt as a wet physical surface. Skin is
- * opaque with a clear coat of water. Hair, brow and lash cards are cut out by
- * alpha and darkened, as wet hair is, rather than blended, which sorts badly.
+ * opaque with a clear coat of water. Keep the hair cut out for depth sorting,
+ * but preserve fractional coverage on the fine brows and lashes.
  */
 export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole): MeshPhysicalMaterial {
   const material = new MeshPhysicalMaterial({
@@ -38,21 +38,40 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole): Me
     roughnessMap: source.roughnessMap, color: source.color.clone(),
   });
   if (role === 'skin') {
-    material.roughness = 0.54;
-    material.clearcoat = 0.18;
-    material.clearcoatRoughness = 0.4;
+    material.roughness = 0.58;
+    material.clearcoat = 0.12;
+    material.clearcoatRoughness = 0.46;
   } else if (role === 'cards') {
+    const facialHair = /eyebrow|eyelash/i.test(source.name);
     material.color.multiplyScalar(0.74);
-    material.roughness = 0.55;
-    material.specularIntensity = 0.65;
-    material.alphaTest = 0.5;
-    material.alphaToCoverage = true;
+    material.roughness = facialHair ? 0.85 : 0.63;
+    material.specularIntensity = facialHair ? 0.08 : 0.4;
+    material.alphaTest = facialHair ? 0.02 : 0.5;
+    material.alphaToCoverage = !facialHair;
+    material.transparent = facialHair;
+    material.depthWrite = !facialHair;
+    material.forceSinglePass = facialHair;
     material.side = source.side;
   } else {
-    material.roughness = 0.08;
-    material.clearcoat = 1;
-    material.clearcoatRoughness = 0.02;
+    material.roughness = 0.34;
+    material.clearcoat = 0.65;
+    material.clearcoatRoughness = 0.16;
     material.alphaTest = 0.5;
+    if (source.map) {
+      material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          // Both irises on the MakeHuman brown_eye atlas, in glTF UV space.
+          vec2 eye = (vMapUv - (vMapUv.x < 0.5 ? vec2(0.291, 0.713) : vec2(0.705, 0.298))) / 0.115;
+          float radius = length(eye);
+          float iris = 1.0 - smoothstep(0.89, 1.04, radius);
+          vec3 brown = vec3(0.54, 0.32, 0.17) * diffuseColor.r;
+          diffuseColor.rgb = mix(diffuseColor.rgb, brown, iris);
+          // Shade the limbal ring and the part sheltered by the upper lid.
+          diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.72, 0.96, radius) * iris;
+          diffuseColor.rgb *= 0.48 + 0.44 * smoothstep(-0.75, 0.45, eye.y);
+        `);
+      };
+    }
   }
   return material;
 }
@@ -91,7 +110,8 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         float edge = max(fwidth(vCoverage.z), 0.0001);
         float seam = (1.0 - smoothstep(0.002, 0.002 + edge, abs(vCoverage.z)))
           * min(1.0, 0.006 / edge) * garmentA;
-        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.32 * seam;`)
+        float side = smoothstep(-0.003, 0.003, vCoverage.w) * garmentA * (1.0 - accent);
+        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.32 * seam - 0.23 * side;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float clothRoughness = ${FABRIC_ROUGHNESS.toFixed(2)} + 0.55 * weave.b + 0.07 * garmentB;
         roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);`)
