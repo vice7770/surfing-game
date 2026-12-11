@@ -4,6 +4,7 @@ import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
 import { buildGridGeometry, type HoleRect } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
+import { canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { wetSandFragment, wetSandPars, withNaturalWetSand } from './water/shoreline';
@@ -32,6 +33,16 @@ export class SpotSeabed {
    * albedo is to its sand's (`SPOT_OPTICS`), so the rock seen from under the water is not sand either.
    */
   private readonly rock = new Color('#827863');
+  private sandTextureEnabled = false;
+  private readonly sandTide = { value: 0 };
+
+  /** Enable Canyon sand grain/variation. Call before or after `useCaustics`; it is intentionally opt-in. */
+  useSandTexture(enabled = true, tide = 0): void {
+    this.sandTide.value = tide;
+    if (this.sandTextureEnabled === enabled) return;
+    this.sandTextureEnabled = enabled;
+    this.mesh.material.needsUpdate = true;
+  }
 
   /** The floor's colours, shallow to deep: sand by default, a pool's painted concrete (the movement-flow spec). */
   setPalette(shallow: string, deep: string): void {
@@ -96,16 +107,26 @@ export class SpotSeabed {
     material.onBeforeCompile = (shader) => {
       const sun = SpotSeabed.causticSun();
       Object.assign(shader.uniforms, caustics, { waterAttenuation: water.waterAttenuation, waterSunDirection: water.waterSunDirection }, wet);
+      if (this.sandTextureEnabled) {
+        shader.uniforms.sandTide = this.sandTide;
+        shader.uniforms.canyonSandDetail = canyonSandDetailMap();
+      }
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vSeabedWorld;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeabedWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+        .replace('#include <common>', `#include <common>
+varying vec3 vSeabedWorld;
+${this.sandTextureEnabled ? 'attribute float seabedSand;\nvarying float vSeabedSand;' : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+vSeabedWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+${this.sandTextureEnabled ? 'vSeabedSand = seabedSand;' : ''}`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
 varying vec3 vSeabedWorld;
+${this.sandTextureEnabled ? sandTexturePars : ''}
 uniform vec3 waterAttenuation;
 uniform vec3 waterSunDirection;
 ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wetSandPars}` : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
+${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
 {
   float seabedSun = clamp( waterSunDirection.y, 0.05, 1.0 );
   float seabedCos = sqrt( 1.0 - ( 1.0 - seabedSun * seabedSun ) / ( ${WATER_IOR} * ${WATER_IOR} ) );
@@ -116,12 +137,13 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), causticSunShare * seabedReach );`
     : `float seabedLight = causticLightAt( vSeabedWorld.xz );
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), ${DIRECT_SHARE.toFixed(2)} * seabedReach );`}
-}${wet ? wetSandFragment : ''}`);
-      // `?mapEdge=natural` (round G12): the wet sand read past the water's grid as the water is.
+}${wet && !this.sandTextureEnabled ? wetSandFragment : ''}`);
+      // `?mapEdge=natural` (round G12): the wet sand read past the water's grid as the water is (`wetSandFragment`'s
+      // read, or the sand texture's).
       if (wet && mapEdgeNatural()) shader.fragmentShader = withNaturalWetSand(shader.fragmentShader);
       SpotSeabed.haze(shader, true);
     };
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }
 
@@ -142,6 +164,7 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
     const geometry = buildGridGeometry(xs, zs, holes);
     const positions = geometry.getAttribute('position');
     const colors = new Float32Array(positions.count * 3);
+    const sandMask = new Float32Array(positions.count);
     const color = new Color();
     const rock = new Color();
     for (let i = 0; i < positions.count; i += 1) {
@@ -150,6 +173,7 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
       const deepening = Math.min(1, Math.max(0, depth / 12));
       color.copy(this.shallow).lerp(this.deep, deepening);
       const cover = rockCover ? rockCover(positions.getX(i), positions.getZ(i)) : 0;
+      sandMask[i] = Math.max(0, 1 - Math.min(1, cover));
       if (cover > 0) {
         // Past 1 the cover runs on to darker rock (its joints and shaded blocks), never below black.
         color.lerp(rock.copy(this.rock).lerp(this.deep, deepening), cover);
@@ -160,6 +184,7 @@ ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wet
       colors[i * 3 + 2] = color.b;
     }
     geometry.setAttribute('color', new BufferAttribute(colors, 3));
+    geometry.setAttribute('seabedSand', new BufferAttribute(sandMask, 1));
     geometry.computeVertexNormals();
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry;

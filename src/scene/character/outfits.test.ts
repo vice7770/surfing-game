@@ -37,6 +37,13 @@ describe('outfits', () => {
     expect(coverage('fullsuit', BONES.hips, [0, 0.9, 0])[1]).toBeLessThan(0); // one garment only
   });
 
+  it('keeps the collar and yoke continuous across the spine and neck weights', () => {
+    const neck = rest.positions[names.indexOf(BONES.neck)];
+    for (const outfit of ['fullsuit', 'springsuit'] as const) {
+      expect(coverage(outfit, BONES.spine[2], neck.toArray())).toEqual(coverage(outfit, BONES.neck, neck.toArray()));
+    }
+  });
+
   it('a spring suit stops above the elbow and above the knee', () => {
     expect(coverage('springsuit', BONES.arm.left, [0.22, 1.4, 0])[0]).toBeGreaterThan(0);
     expect(coverage('springsuit', BONES.foreArm.left, [0.55, 1.4, 0])[0]).toBeLessThan(0);

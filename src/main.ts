@@ -16,6 +16,7 @@ import {
   type Texture,
 } from 'three';
 import { addPadSource } from './game/Bindings';
+import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { advanceFrameClock, frameDue } from './game/frameLimit';
@@ -24,7 +25,7 @@ import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
 import { SettingsStore, defaultSettings, type GameplaySettings } from './game/Settings';
-import { SURFER_BODIES, type SurferSettings } from './game/SurferChoice';
+import { DEFAULT_SURFER, SURFER_BODIES, type SurferSettings } from './game/SurferChoice';
 import { DEV_TOOLS, devFlag, devParam } from './devTools';
 import { simulatedSeconds } from './game/timeScale';
 import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, PhysicalMode, snapFanSwitch, startOutSwitch, swellFor, testWaveSwitch, webGpuAvailable, type PhysicalSettings, type SurfZoneHostFactory } from './game/PhysicalMode';
@@ -55,6 +56,8 @@ import type { SoundFrame } from './audio/soundMapping';
 import type { ListenerPose } from './audio/AudioEngine';
 import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
+import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
+import { BeachFootprints } from './scene/BeachFootprints';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
@@ -155,6 +158,17 @@ function availableStorage(): Storage | undefined {
 
 class SurfGame {
   private readonly scene = new Scene();
+  private readonly beachCamera = new PerspectiveCamera(55, 1, 0.1, 3000);
+  private readonly beachCameraTarget = new Vector3();
+  private readonly beachCameraOffset = new Vector3(-2.2, 2.45, 4.4);
+  private readonly beachCameraRight = new Vector3();
+  private readonly beachCameraForward = new Vector3();
+  private readonly beachInput = new Vector3();
+  private beachWalker?: BeachWalker;
+  private beachFootprints?: BeachFootprints;
+  private beachTerrain?: ReturnType<typeof beachGround>;
+  private surferChoice = DEFAULT_SURFER;
+  private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
   private readonly environment = new Environment();
   private readonly sunlight: DirectionalLight;
@@ -168,6 +182,7 @@ class SurfGame {
   private readonly shadowSurfaces: Mesh[];
   private readonly shadowSun = new Vector3();
   private readonly shadowNose = new Vector3();
+  private readonly beachShadowNormal = new Vector3();
   private reflectionMapTarget?: WebGLRenderTarget;
   private readonly water: WaterSurface;
   /** Round G6 (`?seeThrough=on`): the rider's and the board's submerged parts, drawn first for the water to read. Made on first use. */
@@ -409,7 +424,9 @@ class SurfGame {
   /** Ride as the player's surfer (G7 Part B); `?surfer=surfer1…4` still picks the body (dev flag). */
   setSurfer(choice: SurferSettings): void {
     const body = SURFER_BODIES.find((candidate) => candidate.id === devParam('surfer'))?.id;
-    this.physicalMode.setSurfer(body ? { ...choice, body } : choice);
+    this.surferChoice = body ? { ...choice, body } : choice;
+    this.physicalMode.setSurfer(this.surferChoice);
+    if (this.beachTerrain) void this.beachWalker?.setSurfer(this.surferChoice);
   }
 
   applyGraphics(resolved: ResolvedGraphics): void {
@@ -441,6 +458,10 @@ class SurfGame {
 
   /** R: paddle out again from the lineup while the waves carry on; on the test wave (`?testWave`), the same wave again at once. */
   quickRetry = (): void => {
+    if (this.beachTerrain) {
+      this.resetBeachWalker();
+      return;
+    }
     // Online, R counts down to a free spot in the lineup (spec N1).
     if (this.online) {
       this.online.play.respawn();
@@ -469,6 +490,10 @@ class SurfGame {
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
     if (!(await this.physicalMode.start(settings, seed, this.water, options.overrides ?? {}, factory, tier))) return false;
     this.seaCount += 1;
+    this.beachTerrain = undefined;
+    this.beachWalker?.group.removeFromParent();
+    this.beachFootprints?.object.removeFromParent();
+    this.water.setBeachShoreline(false);
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
     this.waterLightWanted = waterLightLevel(this.physicalMode.config);
     this.applyWaterLight();
@@ -581,6 +606,45 @@ class SurfGame {
     return this.physicalMode.host?.config.rider === 'new';
   }
 
+  /** Explore the Canyon's sand using the live sea and a local land actor. */
+  async startBeach(conditions: SurfConditions, seed: number): Promise<boolean> {
+    this.leaveOnline();
+    const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
+    const settings = physicalSettingsFor('canyon', conditions, water);
+    const walker = this.beachWalker ??= new BeachWalker();
+    // Load the avatar before replacing the sea, so a failed load keeps the menu usable.
+    if (!(await walker.setSurfer(this.surferChoice))) return false;
+    this.physicalMode.idleView = 'overview';
+    const started = await this.startPhysical(seed, settings, { sun: TIMES[conditions.time], rider: false });
+    const host = this.physicalMode.host;
+    if (!started || !host) return false;
+    this.beachTerrain = beachGround(host, settings.tide);
+    this.water.setBeachShoreline(true);
+    this.beachFootprints ??= new BeachFootprints();
+    this.scene.add(walker.group, this.beachFootprints.object);
+    this.resetBeachWalker();
+    return true;
+  }
+
+  private resetBeachWalker(): void {
+    const walker = this.beachWalker;
+    const terrain = this.beachTerrain;
+    if (!walker || !terrain) return;
+    const { x, z } = terrain.spawn;
+    walker.reset(this.beachCameraTarget.set(x, terrain.heightAt(x, z), z));
+    this.beachFootprints?.clear();
+    this.updateBeachCamera(walker.position, 0);
+    this.needsRender = true;
+  }
+
+  private updateBeachCamera(position: Vector3, elapsed: number): void {
+    const follow = elapsed > 0 && !this.reduceBeachCameraMotion ? 1 - Math.exp(-10 * elapsed) : 1;
+    this.beachCameraTarget.lerp(position, follow);
+    this.beachCamera.position.copy(this.beachCameraTarget).add(this.beachCameraOffset);
+    this.beachCamera.lookAt(this.beachInput.copy(this.beachCameraTarget).addScaledVector(this.beachCamera.up, 1));
+    this.beachCamera.updateMatrixWorld();
+  }
+
   /** The physical ride's status, while a rider is on the water. */
   get rideStatus(): SurfZoneStatus['ride'] | undefined {
     return this.physicalMode.host?.snapshot.status.ride;
@@ -589,6 +653,7 @@ class SurfGame {
   /** Accessibility (plan P8): the menu's cinematic camera holds still. */
   setReducedMotion(reduced: boolean): void {
     this.physicalMode.camera.setReducedMotion(reduced);
+    this.reduceBeachCameraMotion = reduced;
   }
 
   /** The physical surf zone's readout rows, for the dev-tools telemetry overlay (and the sea guard's, when on). */
@@ -763,12 +828,12 @@ class SurfGame {
     this.soundDuck = ride?.duck ?? 0;
     const previouslySnapped = this.soundSnapped ?? ride?.leash.snapped ?? false;
     this.soundSnapped = ride?.leash.snapped;
-    const camera = this.physicalMode.camera.camera;
+    const camera = this.playCamera;
     return {
       dt,
       timeScale: this.timeScale,
       paused: paused || (this.waveLab.active && this.waveLab.clock.paused),
-      listener: { x: camera.position.x, y: camera.position.y, z: camera.position.z, underwater: this.physicalMode.cameraBelowSurface() },
+      listener: { x: camera.position.x, y: camera.position.y, z: camera.position.z, underwater: this.physicalMode.cameraBelowSurface(0.1, camera.position) },
       roar: snapshot.roar,
       lipHits: snapshot.lipHits,
       lipHitCount: fresh ? snapshot.lipHitCount : 0,
@@ -789,7 +854,7 @@ class SurfGame {
 
   /** The camera, as the sound's listener. */
   get listenerPose(): ListenerPose {
-    const { camera } = this.physicalMode.camera;
+    const camera = this.playCamera;
     const forward = camera.getWorldDirection(this.listenerForward);
     return { x: camera.position.x, y: camera.position.y, z: camera.position.z, forward: { x: forward.x, y: forward.y, z: forward.z } };
   }
@@ -806,6 +871,7 @@ class SurfGame {
 
   /** C, or the pause menu's Camera: cycle the physical mode's camera. */
   cycleView = (): void => {
+    if (this.beachTerrain) return;
     this.physicalMode.nextView();
     this.focusGame();
   };
@@ -872,7 +938,7 @@ class SurfGame {
   private physicalFrame(elapsed: number, simElapsed: number): void {
     // The pad's right stick across swings the ride view round the rider in every stage, on real time (the owner,
     // 2026-10-22); the Wave Lab flies its own camera.
-    if (!this.waveLab.active) this.physicalMode.camera.steerSwing(controls.cameraSwing, elapsed);
+    if (!this.waveLab.active && !this.beachTerrain) this.physicalMode.camera.steerSwing(controls.cameraSwing, elapsed);
     if (this.online) {
       this.onlineFrame(elapsed);
       return;
@@ -886,6 +952,18 @@ class SurfGame {
     while (this.accumulator >= this.fixedStep && steps < 3) {
       this.accumulator -= this.fixedStep;
       steps += 1;
+    }
+    if (this.beachTerrain && this.beachWalker) {
+      this.physicalMode.advance(steps);
+      const { right, forward } = controls.beachAxes();
+      this.beachCamera.getWorldDirection(this.beachCameraForward).setY(0).normalize();
+      this.beachCameraRight.crossVectors(this.beachCameraForward, this.beachCamera.up);
+      this.beachInput.copy(this.beachCameraRight).multiplyScalar(right).addScaledVector(this.beachCameraForward, forward);
+      const contacts = this.beachWalker.update(elapsed, this.beachInput, this.beachTerrain);
+      this.updateBeachCamera(this.beachWalker.position, elapsed);
+      controls.consumeGetUp();
+      this.physicalRender(simElapsed, undefined, { elapsed: simElapsed, contacts });
+      return;
     }
     if (this.demoPilot) {
       this.demoFrame(this.demoPilot, steps, elapsed);
@@ -1155,10 +1233,14 @@ class SurfGame {
    * Draw the physical surf zone as it now stands.
    * `camera` overrides the physical mode's own for this frame (the `?record` tool's shots).
    */
-  private physicalRender(simElapsed: number, camera?: PerspectiveCamera): void {
+  private physicalRender(simElapsed: number, camera?: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     this.physicalMode.update(simElapsed || this.fixedStep);
     this.drawOnline();
-    this.drawPhysical(camera ?? this.physicalMode.camera.camera);
+    this.drawPhysical(camera ?? this.playCamera, beachStep);
+  }
+
+  private get playCamera(): PerspectiveCamera {
+    return this.beachTerrain ? this.beachCamera : this.physicalMode.camera.camera;
   }
 
   /**
@@ -1168,7 +1250,7 @@ class SurfGame {
    */
   private pausedRender(now: number): void {
     this.physicalMode.update(0);
-    const view = this.physicalMode.camera.camera;
+    const view = this.playCamera;
     if (!this.stillFrame.needsDraw(view, now, this.needsRender)) return;
     this.needsRender = false;
     this.drawPhysical(view);
@@ -1176,8 +1258,15 @@ class SurfGame {
   }
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
-  private drawPhysical(view: PerspectiveCamera): void {
+  private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     this.water.update();
+    if (beachStep && this.beachTerrain && this.beachFootprints) {
+      for (const contact of beachStep.contacts) {
+        const wetness = this.water.beachWetnessAt(contact.x, contact.z);
+        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness);
+      }
+      this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z));
+    }
     // Past the open sides, the tank's own water on the heights it just uploaded (the edge band).
     this.physicalMode.drawEdgeBand();
     // The swept barrel lofts over the heights the water just uploaded (Padang Padang, Part B, PR 3).
@@ -1200,9 +1289,18 @@ class SurfGame {
     }
     if (this.graphics?.caustics === false) this.caustics.disable();
     else this.caustics.render(this.renderer, view.position.x + (ahead.x * CAUSTIC_WINDOW) / 3, view.position.z + (ahead.z * CAUSTIC_WINDOW) / 3);
-    const { board } = this.physicalMode;
-    const nose = this.shadowNose.set(0, 0, 1).applyQuaternion(board.quaternion);
-    this.shadows.follow(board.position, this.currentSunDirection(), board.position.y - 0.04, Math.atan2(nose.x, nose.z));
+    if (this.beachTerrain && this.beachWalker) {
+      const { position, heading } = this.beachWalker;
+      const { x, z } = position;
+      const { heightAt } = this.beachTerrain;
+      this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
+        heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
+      this.shadows.follow(position, this.currentSunDirection(), heightAt(x, z), heading, this.beachShadowNormal);
+    } else {
+      const { board } = this.physicalMode;
+      const nose = this.shadowNose.set(0, 0, 1).applyQuaternion(board.quaternion);
+      this.shadows.follow(board.position, this.currentSunDirection(), board.position.y - 0.04, Math.atan2(nose.x, nose.z));
+    }
     // The sky photo through PhotoBackground, never three's background (and so never the cube map it would make).
     const background = this.scene.background;
     const photo = this.skyFromPhoto && (background as Texture | null)?.isTexture ? background as Texture : undefined;
@@ -1469,6 +1567,8 @@ class SurfGame {
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.physicalMode.camera.resize(window.innerWidth / Math.max(1, window.innerHeight));
+    this.beachCamera.aspect = this.physicalMode.camera.camera.aspect;
+    this.beachCamera.updateProjectionMatrix();
   }
 }
 

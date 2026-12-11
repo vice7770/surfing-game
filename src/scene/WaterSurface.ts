@@ -20,6 +20,7 @@ import {
   Vector4,
 } from 'three';
 import type { WaterLook } from './water/waterLook';
+import { sampleCubicHeight } from './water/cubicSurface';
 import { foldGridX, waterFoldPars } from './water/waterFold';
 import { devParam } from '../devTools';
 import { RICH_FOAM, RICH_FOAM_FRESH, RICH_REFLECTION, RICH_WATER, richAerationFragmentPars, richAerationVertexPars, richBeginNormal, richBeginVertexNormal, richFragmentPars, richReflectionPars, richNormalFragment, richVertexHeight, richVertexSlopePars, waterCubicPars } from './water/richWaterGlsl';
@@ -156,6 +157,43 @@ float waterHeightAt( vec2 xz ) {
 }
 `;
 
+// Applied after the active look has composed the drifting foam and breaking crest.
+const beachWashFragment = /* glsl */ `
+  float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );
+  // Ease the first film onto the wet sand. Deeper water obscures the bed
+  // gradually, with more reflection when looking across the surface.
+  float beachFilm = smoothstep( 0.0, 0.022, beachWaterDepth );
+  float beachDepth = clamp( beachWaterDepth / 0.65, 0.0, 1.0 );
+  float beachTransmission = ( 1.0 - beachDepth ) * ( 1.0 - beachDepth );
+  float beachReflection = waterFresnel( waterViewCos );
+  // The actual sand shows through here. Reduce the water body's baked-in
+  // pale bed colour, leaving the sky reflection and existing foam alone.
+  float beachOpen = 1.0 - clamp( waterCover, 0.0, 1.0 );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.78, 0.86 ), beachOpen * ( 1.0 - beachDepth ) );
+  // Drift fine bubbles with fast, shallow wash using the sea's foam texture.
+  float beachRush = smoothstep( 0.15, 1.1, length( vWaterFlow ) ) * ( 1.0 - smoothstep( 0.035, 0.13, beachWaterDepth ) );
+  float beachFoam = ( 1.0 - beachOpen ) * ( 1.0 - smoothstep( 0.10, 0.38, beachWaterDepth ) );
+  float beachLace = waterFoamCover( vWaterWorld.xz * 3.0, vWaterFlow * 3.0,
+    0.14 * beachRush + 0.34 * beachFoam, waterTime, 3.0 * max( waterFootprint.x, waterFootprint.y ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, waterFoamColor, 0.55 * beachLace * beachOpen );
+  // Open gaps in dense foam as it drains, including on the simple water look.
+  float beachGaps = beachOpen + 0.85 * beachFoam * ( 1.0 - beachLace );
+  float beachClear = ( 1.0 - beachReflection ) * beachGaps * ( 1.0 - 0.55 * beachLace );
+  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );`;
+
+const waterBedLookup = /* glsl */ `
+// sampleSurfaceBed() in WaterSurface.ts.
+float waterBedAt( vec2 xz ) {
+  vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
+  g = clamp( vec2( waterFoldX( g.x ), g.y ), vec2( 0.0 ), waterGridSize - 1.0 );
+  ivec2 c = min( ivec2( floor( g ) ), ivec2( waterGridSize ) - 2 );
+  vec2 t = g - vec2( c );
+  float top = mix( texelFetch( waterBed, c, 0 ).r, texelFetch( waterBed, c + ivec2( 1, 0 ), 0 ).r, t.x );
+  float bottom = mix( texelFetch( waterBed, c + ivec2( 0, 1 ), 0 ).r, texelFetch( waterBed, c + ivec2( 1, 1 ), 0 ).r, t.x );
+  return mix( top, bottom, t.y );
+}
+`;
+
 export const waterVertexPars = /* glsl */ `
 ${waterHeightPars}
 uniform sampler2D waterBed;
@@ -187,16 +225,7 @@ vec2 waterFlowAt( vec2 xz ) {
   return mix( top, bottom, t.y ) * vec2( mirrored, 1.0 );
 }
 
-// sampleSurfaceBed() in WaterSurface.ts.
-float waterBedAt( vec2 xz ) {
-  vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
-  g = clamp( vec2( waterFoldX( g.x ), g.y ), vec2( 0.0 ), waterGridSize - 1.0 );
-  ivec2 c = min( ivec2( floor( g ) ), ivec2( waterGridSize ) - 2 );
-  vec2 t = g - vec2( c );
-  float top = mix( texelFetch( waterBed, c, 0 ).r, texelFetch( waterBed, c + ivec2( 1, 0 ), 0 ).r, t.x );
-  float bottom = mix( texelFetch( waterBed, c + ivec2( 0, 1 ), 0 ).r, texelFetch( waterBed, c + ivec2( 1, 1 ), 0 ).r, t.x );
-  return mix( top, bottom, t.y );
-}
+${waterBedLookup.trim()}
 `;
 
 // Replaces <beginnormal_vertex>: height, normal, depth and foam all come from
@@ -312,6 +341,7 @@ export class WaterSurface {
   private readonly uniforms: Record<string, { value: unknown }>;
   private detailedFoam = true;
   private currentLook: WaterLook = 'classic';
+  private beachShoreline = false;
   /** `?waterNormals=vertex`: retain cubic displacement, interpolate its vertex slopes for shading. */
   private vertexNormals = devParam('waterNormals') === 'vertex';
   /** The swept barrel's seam keeps at least 1 m precision when the height field is rendered more coarsely. */
@@ -412,6 +442,7 @@ export class WaterSurface {
       Object.assign(shader.uniforms, this.uniforms);
       // The roller's band, only at a spilling spot (S3), so every other spot's program is today's byte for byte.
       const roller = this.rollerEnabled;
+      const wash = this.beachShoreline ? beachWashFragment : '';
       if (this.effectiveLook === 'rich') {
         const richNormal = richNormalFragment({ ripples: true, churn: true, vertexNormals: this.vertexNormals });
         // The foam's freshness (web-ocean plan, item 7); `?foamFresh=off` compiles today's foam, byte for byte.
@@ -436,7 +467,7 @@ export class WaterSurface {
           .replace('float gap = waterHeightAt( p.xz ) - p.y;', 'float gap = waterCarve( p.xz, waterHeightAt( p.xz ) ) - p.y;')
           .replace('#include <normal_fragment_begin>', roller ? richRollerNormal(richNormal) : richNormal)
           .replace('#include <color_fragment>', '')
-          .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, richRollerFoam(richFoam))) : waterBodyFragment(true, true, richFoam))
+          .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, richRollerFoam(richFoam) + wash)) : waterBodyFragment(true, true, richFoam + wash))
           .replace('#include <lights_fragment_maps>', lookSwitchState.tubeShade ? RICH_REFLECTION + TUBE_SHADE_LIGHT : RICH_REFLECTION)
           // The sun's glitter (item 5): the direct lights' specular from the slopes' covariance.
           .replace('#include <lights_physical_pars_fragment>', richGlitterLights(false));
@@ -478,7 +509,7 @@ export class WaterSurface {
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
-        shader.fragmentShader = withNormalGuard(shader.fragmentShader);
+        shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
         // `?seeThrough=on` (round G6): the rider's layer mixed into the body colour, before the plume and the foam.
         this.withSeeThrough(shader, 'vWaterAir');
         return;
@@ -491,7 +522,7 @@ export class WaterSurface {
         .replace('#include <common>', `#include <common>\n${waterFragmentPars}${roller ? `\n${waterRollerPars}` : ''}`)
         .replace('#include <normal_fragment_begin>', roller ? rollerNormal(waterChopNormal) : waterChopNormal)
         .replace('#include <color_fragment>', '')
-        .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, classicRollerFoam(CLASSIC_FOAM))) : waterBodyFragment(true, true));
+        .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, classicRollerFoam(CLASSIC_FOAM) + wash)) : waterBodyFragment(true, true, CLASSIC_FOAM + wash));
       // The swept barrel's seam, only at a swept spot, so every other spot's program is today's byte for byte.
       if (this.barrelEnabled) {
         shader.fragmentShader = shader.fragmentShader
@@ -499,11 +530,11 @@ export class WaterSurface {
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${WATER_BARREL_DISCARD}`);
       }
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
-      shader.fragmentShader = withNormalGuard(shader.fragmentShader);
+      shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -819,6 +850,8 @@ export class WaterSurface {
     this.fallbackMesh.receiveShadow = this.mesh.receiveShadow;
     this.fallbackPatch.receiveShadow = this.patch.receiveShadow;
     repair.roughness = original.roughness;
+    repair.transparent = original.transparent;
+    repair.forceSinglePass = original.forceSinglePass;
     repair.envMapIntensity = original.envMapIntensity;
     repair.envMapRotation.copy(original.envMapRotation);
     if (repair.envMap !== original.envMap) {
@@ -867,6 +900,39 @@ export class WaterSurface {
   /** The look actually drawn: Rich only over a source whose bodies ride the Catmull-Rom surface. */
   get drawnLook(): WaterLook {
     return this.effectiveLook;
+  }
+
+  /** Drawn depth at the wash edge, sampled from the shoreline-filled render grid. */
+  beachDepthAt(x: number, z: number): number {
+    const grid = this.source.grid;
+    const height = this.effectiveLook === 'rich' ? sampleCubicHeight : sampleSurfaceHeight;
+    return height(this.surfaceData, grid, x, z) - sampleSurfaceBed(this.bedData, grid, x, z);
+  }
+
+  /** Recent wetness of the sand at a foot contact, before the next wash fades the print. */
+  beachWetnessAt(x: number, z: number): number {
+    return sampleSurfaceBed(this.wetSand.memory, this.source.grid, x, z);
+  }
+
+  /** From walking height, let the damp sand show through the thin front of the wash. */
+  setBeachShoreline(enabled: boolean): void {
+    if (this.beachShoreline === enabled) return;
+    this.beachShoreline = enabled;
+    const material = this.mesh.material;
+    material.transparent = enabled;
+    material.forceSinglePass = enabled;
+    material.needsUpdate = true;
+    this.mesh.renderOrder = this.patch.renderOrder = enabled ? -1 : 0;
+  }
+
+  private withBeachShoreline(fragment: string): string {
+    if (!this.beachShoreline) return fragment;
+    return fragment
+      .replace('#include <emissivemap_pars_fragment>', `#include <emissivemap_pars_fragment>\nuniform sampler2D waterBed;\n${waterBedLookup}`)
+      .replace('#include <opaque_fragment>', `
+        if ( diffuseColor.a <= 0.001 ) discard;
+        #include <opaque_fragment>
+      `);
   }
 
   /** Graphics setting (G8): the Classic water, or the Rich look. */

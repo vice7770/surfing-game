@@ -447,3 +447,94 @@ The same sea and sampling as 0c. The "0c" column is the same build with the memo
 - `phase0d/motion-side.jpg`: his address against band 0d, every 1/3 s for 1.67 s.
 - The band page was loaded three times, because the code changed twice during the batch: first the scale carry, then
   the reach carry. The committed band stills are from the last load, on the committed code.
+
+## Phase 0e: the frame rate (rule 16) (G11 builder, Claude Opus 5.5, 2026-12-11, about 21:50 UTC)
+
+**The one result short of the line: Ultra at the 60 cap, row set A run 2, settled the sea at 0.953 at 59.9 fps.**
+
+- The guard stepped down twice there, to scale 0.72, about 56 s into the ride.
+- [M] **The cause is not the band.** In the interleaved Ultra control, both band-off runs stalled at the same point in
+  the ride. Both band-on runs held 1.000 with no step.
+- Every other row passes.
+
+**The window and the machine:**
+
+- **The window:** his "run the fps check now and merge i checked its good" (21:11 UTC). Then "just start it now, dont
+  wait" (about 21:15 UTC) and the coordinator's go. The runs took 21:16–21:48 UTC.
+- **The machine:**
+  - [M] It was on AC, charging from 86 % to 99 %. Every sample records its own power.
+  - [M] The surfer track's five node probes were stopped throughout (state T, 0.0 % CPU).
+  - [M] Load at A-r1's start was 10.5 and still falling. From A-r2 on it was 3.0–6.6.
+  - [M] Microsoft Defender's agents used 21–83 % CPU in the ps samples (`fps/runs/run-log.txt`).
+- **The build:** a production build (`vite build`) of `claude/foam-body` a88d68e1, served by `vite preview` on port 4182.
+  That tree is his ride build's plus 0c's band and 0d's notch fix.
+- **The method:** G10's (`claude/look-g10` d59bfc12), unchanged (`fps/run.sh`; the raw runs are in `fps/runs/`):
+  - `npm run survey:fps`, Canyon, Big, 1512 × 982, a 60 s ride sample, the display at 120 Hz;
+  - his full address plus `&foamBody=band`;
+  - row set A: the four presets at the 60 cap, two runs;
+  - row set B: "Display cap: screen" (High's values), two runs.
+- **The control:**
+  - [M] It replaced the planned full A-off run, at the coordinator's word after A-r1 and A-r2's Ultra rows (`fps/loop.sh`).
+  - It ran Ultra alone at the 60 cap, interleaved band on, off, off, on (`U-on-1`, `U-1-off`, `U-2-off`, `U-on-2`).
+    Interleaving spreads the falling load and Defender across both sides.
+  - It used the same build, preview and address.
+- **The reference:** G10's band-off runs at d59bfc12, on battery, are quoted below for comparison.
+
+| Row | Run | Band | Rendered fps | GPU ms p50 / p95 | Sea speed (sample) | Guard down / up | Settled | Load at start | Pass |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | --- |
+| Low, 60 cap | r1 / r2 | on | 60.0 / 60.0 | 4.34 / 5.62, 3.35 / 6.03 | 1.000 / 1.000 | 0 / 0 | — | 9.9 / 4.2 | yes |
+| Medium, 60 cap | r1 / r2 | on | 60.0 / 60.0 | 5.83 / 6.91, 5.65 / 9.79 | 1.000 / 1.000 | 0 / 0 | — | | yes |
+| High, 60 cap | r1 / r2 | on | 60.0 / 60.0 | 8.66 / 9.92, 8.64 / 9.78 | 1.000 / 1.000 | 0 / 0 | — | | yes |
+| Ultra, 60 cap | r1 | on | 60.0 | 11.21 / 13.20 | 0.986 | 2 / 1 | 0.991 at 60.0 fps, scale 0.85 (last 23 s) | 9.9 | yes, at the line |
+| | r2 | on | 60.0 | 11.71 / 14.20 | 0.976 | 2 / 0 | **0.953** at 59.9 fps, scale 0.72 (last 9 s) | 4.2 | **no** |
+| Screen cap (120 Hz) | r1 | on | 61.2 | 8.77 / 10.17 | 0.984 | 2 / 1 | 0.990 at 60.8 fps, scale 1.00 | 3.8 | yes |
+| | r2 | on | 61.2 | 8.71 / 9.97 | 0.984 | 2 / 1 | 0.991 at 60.8 fps, scale 1.00 | 6.4 | yes |
+
+The Ultra control:
+
+| Run | Band | GPU ms p50 / p95 | Sea speed (sample) | Lowest sea (guard's reading) | Dip at (page time) | Guard | Settled | Defender CPU, start / end |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| U-on-1 | on | 11.72 / 13.44 | 1.000 | — | — | no step | 1.000 at 60.0 fps | 67 / 53 % |
+| U-1-off | off | 12.50 / 13.81 | 0.996 | 0.95 | 108.4 s | down 1, scale 0.85 | 0.995 at 60.0 fps (last 9 s) | 53 / 83 % |
+| U-2-off | off | 13.21 / 14.45 | 0.984 | 0.773 | 107.4 s | down 1, scale 0.85 | 0.994 at 59.9 fps (last 10 s) | 83 / 27 % |
+| U-on-2 | on | 11.70 / 13.64 | 1.000 | — | — | no step | 1.000 at 60.0 fps | 63 / 42 % |
+
+For comparison, A-r1's Ultra dipped to 0.759 at 106.9 s, and A-r2's to 0.577 at 109.6 s.
+
+**The stall, read:**
+
+- [M] **The same moment in the ride.** All four Ultra dips fall at 106.9–109.6 s of page time. That is 53.6–56.4 s after
+  the sea started. A-r1 also took an earlier step at 42.5 s (0.933), which it stepped back up from at 52.5 s. The guard's sample runs 57–58 s to 118–119 s, so the dips fall in
+  its last 10 s, and the "settled" values of those rows cover only the last 9–23 s, dip included.
+- [M] **The band on or off.** Two of four band-on runs stalled, and both band-off runs. The off runs read as deep as the
+  on runs: 0.773 against 0.759.
+- [M] **What stalls.** Take A-r2's 2 s windows (`simulationTimeline`):
+  - at 108.6 s, 73 snapshots against 120;
+  - the worker's water GPU work at 12.3 ms p50 against 5.2;
+  - its readback wait (`deviceMap`) at 19.2 against 9.4 ms;
+  - its step at 21.8 against 11.9 ms.
+
+  The worker waits on the GPU, shared with the render. That reads as GPU contention.
+- [I] **Not the band's work.**
+  - The band (`writeRollerByCrest`) runs in the worker only, on the CPU. It writes the same-size table as the felt copy
+    (`nx × ROLLER_SLOTS`), so there is no mesh regrow, no buffer growth and no main-thread work.
+  - The band-on rows' worker times match G10's within about 0.1 ms: Ultra p50 step 11.3–12.0 against 11.9–12.1, foam 2.3
+    against 2.3, roller 0.7 against 0.7.
+  - What in the ride or the view at that moment loads the GPU was not found; Defender's load at the time is the other
+    candidate.
+- [M] **The reference held.** G10's band-off Ultra rows at d59bfc12 never stepped. Those were on battery, at load 4–6, with
+  no Defender samples taken.
+  - [I] So today's machine stalls Ultra about 56 s into this ride, band or no band. A quiet-machine rerun would show
+    whether it was Defender.
+
+**Against G10's band-off rows (d59bfc12):**
+
+- [M] **Low, Medium and High:** GPU p95 5.6–6.0, 6.9–9.8 and 9.8–9.9 ms, against 5.3–5.7, 6.65–9.69 and 9.58–10.28 ms:
+  the same within run-to-run spread.
+- [M] **Ultra:** p95 13.2–14.2 band on, 13.8–14.5 band off today, against 13.62–13.64.
+- [M] **The screen's cap:** p95 9.97–10.17 against 10.11–10.25 ms. The sea settled at 0.990–0.991 against 0.988–0.991,
+  at 60.8 fps in both.
+- [I] The band costs no measurable frame time.
+
+**Files:** `fps/run.sh` (G10's, with U-cases for the control), `fps/loop.sh` (the follow-on order and the Defender
+samples), `fps/runs/*.json` (the raw surveys), `fps/runs/run-log.txt` (each run's load, power and Defender CPU).

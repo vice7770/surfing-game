@@ -2554,6 +2554,7 @@ export class PhysicalMode {
       this.seabed.setPalette('#d6c69c', '#2f5f66');
     }
     this.farField.mesh.visible = this.shown && !this.atPool;
+    this.seabed.useSandTexture(config.spot === 'canyon', config.tide);
     // `?mapEdge=natural` (round G12): the sand runs along shore as far as the far ocean does (FAR_EXTENT), and inland as
     // far, levelling off NATURAL_LAND_TOP over the sea; off, it ends SEABED_REACH from the focus along shore (beyond it the
     // far ocean's dry water, tucked under where the sand would be, is drawn as the beach: glossy and darker than the sand)

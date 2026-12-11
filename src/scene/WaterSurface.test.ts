@@ -236,6 +236,26 @@ describe('WaterSurface GPU displacement data', () => {
     water.dispose();
   });
 
+  it('lets beach footprints distinguish present wash from sand that stays damp after it retreats', () => {
+    let time = 0;
+    let surface = 0.035;
+    const water = new WaterSurface({
+      grid: { xMin: 0, zMin: 0, spacing: 1, nx: 3, nz: 3 },
+      get time() { return time; }, bedRevision: 0,
+      write: (into) => { for (let i = 0; i < into.length; i += 2) into[i] = surface; },
+      writeBed: (into) => into.fill(0),
+    });
+    expect(water.beachDepthAt(1.25, 1.25)).toBeCloseTo(0.035);
+    expect(water.beachWetnessAt(1.25, 1.25)).toBe(1);
+    surface = -0.05;
+    time = 1;
+    water.update();
+    expect(water.beachDepthAt(1.25, 1.25)).toBeCloseTo(-0.05);
+    expect(water.beachWetnessAt(1.25, 1.25)).toBeGreaterThan(0.9);
+    expect(water.beachWetnessAt(1.25, 1.25)).toBeLessThan(1);
+    water.dispose();
+  });
+
   it('rebuilds its mesh and texture for a differently sized physical source', () => {
     const surface = new WaterSurface(new FlatSurfaceSource());
     const simulation = new SurfZoneSimulation({
@@ -272,6 +292,30 @@ describe('WaterSurface GPU displacement data', () => {
     expect(Object.keys(shader.uniforms)).toEqual(expect.arrayContaining(['waterBed', 'waterAttenuation', 'waterSunDirection', 'waterSunRadiance']));
     expect(surface.mesh.material.ior).toBeCloseTo(1.333, 6);
     expect(surface.mesh.material.clearcoat).toBe(0);
+  });
+
+  it.each(['classic', 'rich'] as const)('blends %s wash over sand only while the beach scene is active', (look) => {
+    const surface = new WaterSurface(Object.assign(new FlatSurfaceSource(), { cubic: true }));
+    surface.setLook(look);
+    expect(surface.drawnLook).toBe(look);
+    const material = surface.mesh.material;
+    const compile = () => {
+      const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      material.onBeforeCompile(shader as never, undefined as never);
+      return shader.fragmentShader;
+    };
+    const original = compile();
+    surface.setBeachShoreline(true);
+    expect(material.transparent).toBe(true);
+    const beach = compile();
+    expect(beach).toContain('beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz )');
+    expect(beach.indexOf('float beachClear')).toBeGreaterThan(beach.indexOf('float waterCover'));
+    expect(beach).toContain('diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear )');
+    expect(material.customProgramCacheKey()).toContain('-beach-shoreline');
+    surface.setBeachShoreline(false);
+    expect(material.transparent).toBe(false);
+    expect(compile()).toBe(original);
+    surface.dispose();
   });
 
   it('uploads the physical current for the foam pattern and keeps a still sea at rest', () => {

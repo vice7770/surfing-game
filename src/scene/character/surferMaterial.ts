@@ -1,4 +1,4 @@
-import { Color, MeshPhysicalMaterial, type MeshStandardMaterial } from 'three';
+import { Color, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
 
 export interface OutfitColors {
   suit: Color;
@@ -9,33 +9,69 @@ export interface OutfitColors {
 /** Black neoprene with a teal yoke; coral swimwear. */
 export const DEFAULT_COLORS: OutfitColors = { suit: new Color('#121417'), accent: new Color('#1f6f78'), bottoms: new Color('#c8553d') };
 
-/** Wet neoprene and swimwear read glossier than wet skin (art direction). */
-const FABRIC_ROUGHNESS = 0.38;
+/** The woven outer layer scatters highlights more broadly than wet skin. */
+const FABRIC_ROUGHNESS = 0.53;
+
+// Poly Haven Bi Stretch (CC0), https://polyhaven.com/a/bi_stretch
+// RG: tangent slopes, B: roughness, A: luminance and occlusion, centred at 128.
+let fabricMap: Texture | undefined;
+function stretchFabric(): Texture {
+  if (fabricMap) return fabricMap;
+  const url = new URL('./stretch-fabric.webp', import.meta.url).href;
+  fabricMap = typeof document === 'undefined' ? new Texture() : new TextureLoader().load(url);
+  fabricMap.wrapS = fabricMap.wrapT = RepeatWrapping;
+  fabricMap.flipY = false;
+  fabricMap.anisotropy = 4;
+  return fabricMap;
+}
 
 export type SurfaceRole = 'skin' | 'cards' | 'eyes';
 
 /**
  * The exported MakeHuman material rebuilt as a wet physical surface. Skin is
- * opaque with a clear coat of water. Hair, brow and lash cards are cut out by
- * alpha and darkened, as wet hair is, rather than blended, which sorts badly.
+ * opaque with a clear coat of water. Keep the hair cut out for depth sorting,
+ * but preserve fractional coverage on the fine brows and lashes.
  */
 export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole): MeshPhysicalMaterial {
-  const material = new MeshPhysicalMaterial({ name: source.name, map: source.map, normalMap: source.normalMap, color: source.color.clone() });
+  const material = new MeshPhysicalMaterial({
+    name: source.name, map: source.map, normalMap: source.normalMap,
+    roughnessMap: source.roughnessMap, color: source.color.clone(),
+  });
   if (role === 'skin') {
-    material.roughness = 0.45;
-    material.clearcoat = 0.35;
-    material.clearcoatRoughness = 0.3;
+    material.roughness = 0.58;
+    material.clearcoat = 0.12;
+    material.clearcoatRoughness = 0.46;
   } else if (role === 'cards') {
-    material.color.multiplyScalar(0.6);
-    material.roughness = 0.35;
-    material.alphaTest = 0.5;
-    material.alphaToCoverage = true;
+    const facialHair = /eyebrow|eyelash/i.test(source.name);
+    material.color.multiplyScalar(0.74);
+    material.roughness = facialHair ? 0.85 : 0.63;
+    material.specularIntensity = facialHair ? 0.08 : 0.4;
+    material.alphaTest = facialHair ? 0.02 : 0.5;
+    material.alphaToCoverage = !facialHair;
+    material.transparent = facialHair;
+    material.depthWrite = !facialHair;
+    material.forceSinglePass = facialHair;
     material.side = source.side;
   } else {
-    material.roughness = 0.08;
-    material.clearcoat = 1;
-    material.clearcoatRoughness = 0.02;
+    material.roughness = 0.34;
+    material.clearcoat = 0.65;
+    material.clearcoatRoughness = 0.16;
     material.alphaTest = 0.5;
+    if (source.map) {
+      material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          // Both irises on the MakeHuman brown_eye atlas, in glTF UV space.
+          vec2 eye = (vMapUv - (vMapUv.x < 0.5 ? vec2(0.291, 0.713) : vec2(0.705, 0.298))) / 0.115;
+          float radius = length(eye);
+          float iris = 1.0 - smoothstep(0.89, 1.04, radius);
+          vec3 brown = vec3(0.54, 0.32, 0.17) * diffuseColor.r;
+          diffuseColor.rgb = mix(diffuseColor.rgb, brown, iris);
+          // Shade the limbal ring and the part sheltered by the upper lid.
+          diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.72, 0.96, radius) * iris;
+          diffuseColor.rgb *= 0.48 + 0.44 * smoothstep(-0.75, 0.45, eye.y);
+        `);
+      };
+    }
   }
   return material;
 }
@@ -46,25 +82,48 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole): Me
  * bottoms over the skin, crisp to ±4 mm, and the fabric's roughness over the skin's.
  */
 export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColors): MeshPhysicalMaterial {
+  // Use Three's tangent frame on the body's UVs, keeping any authored skin normal.
+  const weave = stretchFabric();
+  material.normalMap ??= weave;
+  const hasSkinNormal = material.normalMap !== weave;
   const uniforms = { uSuit: { value: colors.suit.clone() }, uAccent: { value: colors.accent.clone() }, uBottoms: { value: colors.bottoms.clone() } };
   material.userData.outfit = uniforms;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
+    shader.uniforms.uWeave = { value: weave };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 outfitCoverage;\nvarying vec4 vCoverage;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCoverage = outfitCoverage;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vCoverage;\nuniform vec3 uSuit;\nuniform vec3 uAccent;\nuniform vec3 uBottoms;')
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D uWeave;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         float garmentA = smoothstep(-0.004, 0.004, vCoverage.x);
         float garmentB = smoothstep(-0.004, 0.004, vCoverage.y) * (1.0 - garmentA);
         float accent = smoothstep(-0.004, 0.004, vCoverage.z) * garmentA;
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(uSuit, uAccent, accent), garmentA);
         diffuseColor.rgb = mix(diffuseColor.rgb, uBottoms, garmentB);
-        float fabric = garmentA + garmentB;`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, ${FABRIC_ROUGHNESS.toFixed(2)}, fabric);`);
+        float fabric = garmentA + garmentB;
+        vec4 weave = texture2D(uWeave, vNormalMapUv * 3.0);
+        weave = weave.a > 0.0 ? weave - 128.0 / 255.0 : vec4(0.0);
+        // A narrow bonded seam follows the yoke cut and fades below pixel size.
+        float edge = max(fwidth(vCoverage.z), 0.0001);
+        float seam = (1.0 - smoothstep(0.002, 0.002 + edge, abs(vCoverage.z)))
+          * min(1.0, 0.006 / edge) * garmentA;
+        float side = smoothstep(-0.003, 0.003, vCoverage.w) * garmentA * (1.0 - accent);
+        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.32 * seam - 0.23 * side;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        float clothRoughness = ${FABRIC_ROUGHNESS.toFixed(2)} + 0.55 * weave.b + 0.07 * garmentB;
+        roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);`)
+      .replace('#include <normal_fragment_maps>', `${hasSkinNormal ? '#include <normal_fragment_maps>' : ''}
+        normal = normalize(normal + tbn * vec3(weave.xy * fabric, 0.0));`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          material.clearcoat *= 1.0 - 0.75 * fabric;
+          material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, fabric);
+        #endif`);
   };
-  material.customProgramCacheKey = () => 'surfer-outfit';
+  material.customProgramCacheKey = () => hasSkinNormal ? 'surfer-outfit-skin-normal' : 'surfer-outfit';
   material.needsUpdate = true;
   return material;
 }
