@@ -5,6 +5,40 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 11:47 UTC (coordinator): his rule on wave work; W3 stays on Opus; G10 is back except
+  its frame rate, and served on 5193 for his ride.**
+  - **His words:**
+    - **About 11:17 UTC:** "for wave work, related to the most complex work I want you to dispatch fable to that. for
+      the future wave tube work I want Xhigh to solve the tubing and wave formation work."
+      - It is recorded as rule 18 in the surfer and wave handoff (a9b6f6b5).
+      - The hardest wave work (wave formation and breaking, and the tubes) goes on Fable at xhigh, the advisor's
+        consults on it included.
+    - **About 11:25 UTC:** "Keep it on Opus". W3 was dispatched before the rule, so it finishes on opus at high. The
+      rule starts with the next wave-formation or tube round.
+  - **G10** (`claude/look-g10` 4c3d072e; code 96abbf3e; the coordinator's check and its correction are in the
+    README).
+    - **Checks:**
+      - The solver files change only a type and comments.
+      - tsc exits 0 on both configs.
+      - The touched tests pass 16 of 16 on my rerun; the builder's src/scene and src/dev run was 1094 passed, 2
+        expected fails.
+      - `seeThrough=on` is byte-identical to a8cabeee's.
+    - **Foam:**
+      - Both fixes still draw as steps 5i and 5j recorded. In the same frame, broken water against flat water reads
+        0.49–2.32 today and 0.34–1.53 with either fix. His photograph reads 0.748.
+      - Near-white falls from up to 39 % to at most 0.8 %.
+      - The foam has drifted up to 0.07 brighter since 2026-11-15 (not bisected).
+    - **5j's next steps:**
+      - The aged end has no turn below 0.18.
+      - `RICH_WATER.reflection` is not the cause of the flat water's 0.80.
+      - `thinFoam` shows no pulse in motion.
+    - **`?seeThrough=smooth`:**
+      - The staircase is gone. The outline's mean offset falls from about 0.5 px to about 0.3 px.
+      - One p95 rises (paddling, side camera). The sheet and the table come from different captures.
+      - Its frame rate is not measured. I hold that run for a quiet machine, while W3 and the surfer track run.
+    - **Served on 5193** from the G10 build (launch entry `breakline-look-g10-5193`) for his ride: his full address
+      with `&foamAlbedo=on`, with `&foamAlbedo=bubbles`, and with `seeThrough=smooth` in place of `=on`.
+    - **Open:** his ride, then the frame-rate run.
 - **Status, 2026-12-11, about 10:56 UTC (coordinator): his "work on all at the same time". The paddling-and-ocean
   round, W3 and G10 have started beside 3.9q.**
   - **His words:**
