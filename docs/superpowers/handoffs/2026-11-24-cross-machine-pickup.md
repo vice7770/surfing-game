@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:46 UTC (surfer track): the frame-rate run is done; part 5 resumed; 3.9r dispatched; map v4 started.**
+  - **The frame-rate run** (the orchestration's G10, 16:17-16:41): every preset holds 60 fps at his full address. At the 120 Hz cap the sea is at the 0.99 line. No surfer action.
+  - **3.9k part 5** (the re-fall): resumed with 3 processes. Left: one sea, one flat control and the quick stability report.
+  - **3.9r, the fast snap,** on Fable at xhigh. Work order `docs/research/stability/fast-snap/BRIEF.md` on `claude/fast-snap` de4d8baa (from held-line 31718979).
+    - **Phase 1** measures today's Snap pace and its limit.
+    - **Phase 2** is a rider-side switch, off by default, or options.
+    - **Lines:**
+      - G1: a quarter turn by 0.8 s from the press;
+      - G2: the stick sets the sharpness;
+      - G3: no other turn slower;
+      - S1-S3: falls and the stability report;
+      - R1: the board carries on along its heading;
+      - R2: no weathervane back;
+      - V1: speed per 90 degrees.
+    - **His rule of 2026-11-05 binds:** no sharper pivot at the price of falls.
+  - **3.9h** stays parked until 3.9r is done.
+  - **Movement map v4** (clip 41): started on Sonnet, on `claude/movement-map-v4`. The coordinator checks it before merging and republishing.
+  - **Recorded:** the consult log on the-record 8183f8d3.
 - **Status, 2026-12-11, about 16:33 UTC (surfer track): his answer on the snap's slot, "Snap first".**
   - **His answer** (relayed; about 16:31 UTC): "Snap first", after the slot picture, the clip 41 snap frame and the P2 bench picture.
   - **So:**
