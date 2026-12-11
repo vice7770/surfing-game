@@ -196,3 +196,12 @@ Two smoke runs from an uncommitted bundle (`<scratch>/39k4/smoke/`), to check th
   leash for 20 s after each fall (`h2i`, T and K, s1–3, queued after C3). D4 Canyon is read on them over 0–20 s by the
   registered definitions; the `both` runs keep D1. Same bundle, no code change.
 - **C3b on T s1 passed before this** (12,876 rows of 12,876 equal to K0's T s1, the `sw`/`swx` rows left out).
+
+**A3 (13:05 UTC, after C4's result; before any H3 row is read).**
+- **C4 fails.** The copy without `--ocean` (seed 2, 3 min) gives 8 measured episodes against the 2026-10-31 file's 7, and 55
+  results against 44; all six cases differ (`out/controls-C.out`). `scripts/duck-dive-report.ts` is unchanged on this branch.
+- **As the brief says,** the original `scripts/duck-dive-report.ts` is rerun, same command, on 68d9ab0c and on e56363a7
+  (two bundles under `<scratch>/39k4/c4x/`, run by hand within the caps after the queue's H3 jobs have started). Equal
+  results on the two mean the change came before 68d9ab0c (275 `src` commits lie between the reference's 02ae066e and
+  68d9ab0c; not bisected in this round); the e56363a7 run also tests the copy against its original.
+- **Held:** D2's and D5's Canyon rows (the ones C4 anchors). They are reported as rows, marked held, with no reading drawn.

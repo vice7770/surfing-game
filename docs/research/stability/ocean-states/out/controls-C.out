@@ -1,0 +1,8 @@
+C4: FAIL - 55 results against 44; episodes 8/7, abandoned 2/2
+  differs: on top
+  differs: dive on time (2.5 m)
+  differs: dive early (9 m)
+  differs: dive late (0.3 m)
+  differs: on top, 15 m inside
+  differs: dive on time, 15 m inside
+duck-dive-report.ts unchanged
