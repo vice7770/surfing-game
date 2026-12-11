@@ -10890,3 +10890,34 @@ It reports the bank the lean produces, V.7, the falls and their place, the momen
 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9k part 4 (the ocean states) dispatched beside 3.9q
+
+**His choice** (relayed by the orchestration; his answer came at about 10:45 UTC):
+- **The question:** which work should start now, beside the surfer track's tests on the line across the wave.
+- **His answer:** "Paddling and ocean (Recommended)".
+  - The option: measure how the rider lies, paddles, swims back after a fall and duck dives, and how the empty board floats, on today's water and the corrected water.
+  - No game change, about 3 hours; then he picks the fixes.
+- **Not picked:** the steeper take-off test, and the foam and see-through look round.
+- **Usage:** the account moved to a new plan. The weekly limit read 0 % at 10:48 UTC (my read). His 99 % rule stands.
+
+**The base:** `claude/ocean-states` e56363a7.
+- It is his ride build (`claude/ride-look-legs` a8cabeee) with `claude/one-physics` 68d9ab0c merged in: 3.9i's prone probe and 3.9k's K0 docs. The merge is clean and changes no `src` line.
+- **What moved since the plan's base,** in the files the plan names:
+  - `RideSession` and `BoardBody` changed only by switches that are off under his address: the front pump and the hip lead.
+  - `DetachedSurfer` gained the thrown lip's `struckMass`, used only when a lip strike carries it. The inventory's §0.4 expected this.
+- **Left to the builder's step 0:** `AttachedRider`'s changes and the wave code's.
+
+**The dispatch** (10:51 UTC; opus, high; measurement only):
+- **The plan:** the inventory's §3 (`claude/the-record` 7c43c4b3): D1–D5, controls C1–C5, the three probe-only harness additions (about 130 lines) and 16 jobs. The duck-dive report's default run stays byte-unchanged.
+- **The address:** 3.9i's (`&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry`). K adds `&flowW=kinematic`.
+- **Order of work:**
+  - Step 0 rechecks §0's premises and the harness line references against the new base, before any run.
+  - The registration comes before the first job.
+  - A control that fails is rerun on 68d9ab0c, to separate the harness from the code that moved.
+- **Processes:** at most 4 game processes of its own, and at most 8 on the machine with 3.9q's.
+- **No fix recommended:** which fixes follow is his call after the rows.
+
+**Living docs:** none changed at dispatch. The inventory's edits (the premises or lines that moved) come with the hand-back, and I apply them on `claude/the-record`.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
