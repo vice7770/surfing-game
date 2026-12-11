@@ -198,3 +198,18 @@ new starts: on the coordinator's HOLD the running job finishes and nothing start
     A quick report is run on that head for form.
   - **The hand-back** is Phase 1 and the options with their costs.
 
+- **A4, 2026-12-11 about 16:28 UTC, after K seed 3, T seed 1 and T seed 3 were read and before K seed 1 has run.** What
+  is left, and one control added before its run.
+  - **The coordinator's HOLD** came at about 16:02:50 UTC. T seed 3 had started at 16:02:43 and finished at 16:16:30.
+    Nothing started after it. K seed 1 runs at RESUME, from A2's bundle like every other registered row.
+  - **The switch is out of `src`** since `749d39a4` (15:51:17 UTC): `git diff d1a8471f -- src scripts` is empty.
+  - **C-head, a control on that head (new, pass or fail).** A probe bundle built from the head runs the flat `off-T` job
+    once. Every row must equal the registered `off-T` file's, the wall-clock rows (`control`, `done`) left out. It says
+    the game at the hand-back is the game part 4 measured.
+  - **The quick stability report on the head** runs as A3 said, one process at a time, after C-head. It must equal the
+    baseline exactly, as the base does.
+  - **Readers written after rows were read** (no run): `tools/today.py`, `holds.py`, `ledger.py`, `window.py`, `sweep.py`
+    and `separates.py`. The last one is a look that was not registered: which reading at the join separates the climbs
+    that went over from those that held. It is reported as such.
+  - **P3, read strictly:** T seed 3 wave 12 starts 0.45 m off the stringer with the deck 8.1° toward the swimmer and
+    holds. P3 said a climb that holds starts within 8°.
