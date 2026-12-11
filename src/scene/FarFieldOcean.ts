@@ -107,15 +107,6 @@ export function farCrestFoam(height: string, depth: string): string {
   return `( 0.25 + 0.75 * smoothstep( -0.05, 0.35, ${height} / max( 0.2, 0.78 * ${depth} ) ) )`;
 }
 
-/** The far ocean's coarsest spacing between rows (and columns), m, far from the tank. */
-export const FAR_SPACING = 40;
-/**
- * With `?mapEdge=natural` (round G12): the coarsest spacing, m. The far ocean's shading takes the swell's slope at its
- * vertices; 40 m apart, a swell 60–200 m long is sampled two to five times a wavelength, and its slopes, interpolated
- * across each row, draw straight bands and stripes along shore. 10 m keeps six or more samples on the shortest swell.
- */
-export const NATURAL_FAR_SPACING = 10;
-
 /** How far offshore the far ocean's rim follows the drawn tank before its own sea takes over, m (`farRim`). */
 export const FAR_RIM_FADE = 40;
 
@@ -170,40 +161,12 @@ vWaterFoam = farDry ? 0.0 : ${FAR_FOAM};
 vWaterFlow = vec2( 0.0 );
 `;
 
-/**
- * `?mapEdge=natural` (round G12): how far into the tank from its offshore edge the far ocean reads the foam that sets
- * its ripples' strength, m (`FAR_RIPPLE_FOAM`): clear of the boundary row.
- */
-export const NATURAL_RIPPLE_ROW = 8;
-
-/**
- * `?mapEdge=natural` (round G12): the foam that sets the far ocean's ripples' strength (`waterRippleFoamGain`), the
- * tank's own a little inside its offshore edge, along shore as the band mirrors it, and at most 0.3 (where the gain
- * stops growing). The ripples are their full strength over foam and about a third over clear water; offshore the tank
- * holds a little old foam, the far ocean none, so off its ripples are weaker and the sun's glitter on them stops on the
- * tank's offshore edge. Needs the rim's uniforms (none attached: no foam, as off).
- */
-const FAR_RIPPLE_FOAM = /* glsl */ `
-vFarRippleFoam = 0.0;
-if ( farRim > 0.5 ) {
-  vec2 farRippleG = vec2( waterFoldX( ( farXZ.x - waterGrid.x ) / waterGrid.z ), ( waterBandZ.x + ${NATURAL_RIPPLE_ROW.toFixed(1)} - waterGrid.y ) / waterGrid.z );
-  farRippleG = clamp( farRippleG, vec2( 0.0 ), waterGridSize - 1.0 );
-  vFarRippleFoam = clamp( texelFetch( waterSurface, ivec2( farRippleG + 0.5 ), 0 ).g, 0.0, 0.3 );
-}
-`;
-
-/**
- * `<beginnormal_vertex>`'s replacement; with `?mapEdge=natural` (round G12) its foam gathers on the crests
- * (`farCrestFoam`) and its ripples take the tank's offshore foam (`FAR_RIPPLE_FOAM`).
- */
+/** `<beginnormal_vertex>`'s replacement; with `?mapEdge=natural` (round G12) its foam gathers on the crests (`farCrestFoam`). */
 function farBeginNormal(natural: boolean): string {
   return natural
-    ? farBeginNormalText.replace(`vWaterFoam = farDry ? 0.0 : ${FAR_FOAM};`, `vWaterFoam = farDry ? 0.0 : ${FAR_FOAM} * ${farCrestFoam('farHeight', 'farDepth')};\n${FAR_RIPPLE_FOAM}`)
+    ? farBeginNormalText.replace(`vWaterFoam = farDry ? 0.0 : ${FAR_FOAM};`, `vWaterFoam = farDry ? 0.0 : ${FAR_FOAM} * ${farCrestFoam('farHeight', 'farDepth')};`)
     : farBeginNormalText;
 }
-
-/** The ripples' strength by the foam under them (`waterRipplePars`), as the far ocean's fragment has it. */
-const RIPPLE_FOAM_GAIN = 'waterRippleFoamGain( vWaterFoam )';
 
 const farFragmentPars = /* glsl */ `
 uniform vec2 farFocus;
@@ -328,13 +291,6 @@ export class FarFieldOcean {
       }
       // `?rippleKeep=on` (round G9): the ripples' two phases summed at constant contrast; off, the program as it is.
       if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
-      // `?mapEdge=natural` (round G12): the ripples as strong as the tank's offshore (`FAR_RIPPLE_FOAM`).
-      if (mapEdgeNatural()) {
-        shader.vertexShader = shader.vertexShader.replace('varying float vWaterFoam;', 'varying float vWaterFoam;\nvarying float vFarRippleFoam;');
-        shader.fragmentShader = shader.fragmentShader
-          .replace('varying float vWaterFoam;', 'varying float vWaterFoam;\nvarying float vFarRippleFoam;')
-          .replace(RIPPLE_FOAM_GAIN, 'waterRippleFoamGain( max( vWaterFoam, vFarRippleFoam ) )');
-      }
     };
     // The rim's uniforms are taken in at compile (`attachRim`): a new attachment compiles again.
     material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${mapEdgeProgramKey()}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}` : ''}`;
@@ -408,11 +364,8 @@ export class FarFieldOcean {
     if (profile.count > MAX_COMPONENTS) throw new RangeError(`The far field supports ${MAX_COMPONENTS} components, got ${profile.count}`);
     this.profile = profile;
     this.drawnTime = Number.NaN;
-    // `?mapEdge=natural` (round G12): rows and columns no further apart than NATURAL_FAR_SPACING, so the swell's slopes,
-    // taken at the vertices, are not drawn as straight bands and stripes along the coarse rows.
-    const coarse = mapEdgeNatural() ? NATURAL_FAR_SPACING : FAR_SPACING;
-    const xs = gradedAxis(focus.x - options.extent, focus.x + options.extent, hole.xMin, hole.xMax, 4, coarse);
-    const zs = gradedAxis(profile.offshoreZ, profile.shoreZ, hole.zMin, hole.zMax, 3, coarse);
+    const xs = gradedAxis(focus.x - options.extent, focus.x + options.extent, hole.xMin, hole.xMax, 4, 40);
+    const zs = gradedAxis(profile.offshoreZ, profile.shoreZ, hole.zMin, hole.zMax, 3, 40);
     this.mesh.geometry.dispose();
     this.mesh.geometry = buildGridGeometry(xs, zs, hole);
     this.texture?.dispose();

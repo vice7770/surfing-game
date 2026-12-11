@@ -1,0 +1,113 @@
+{
+ "note": "off against ?mapEdge=natural, stills at 320x180: mean absolute difference (levels of 255) and share of pixels over 8 levels; natural stills shot with the 10 m far mesh, since withdrawn",
+ "diffs": {
+  "sand-end-right-off.jpg": {
+   "mean": 34.38,
+   "over8": 0.4205
+  },
+  "sand-end-left-off.jpg": {
+   "mean": 29.74,
+   "over8": 0.4096
+  },
+  "land-back-off.jpg": {
+   "mean": 13.74,
+   "over8": 0.2167
+  },
+  "zoom-shore-far-off.jpg": {
+   "mean": 50.66,
+   "over8": 0.8307
+  },
+  "right-edge-off.jpg": {
+   "mean": 2.02,
+   "over8": 0.1165
+  },
+  "zoom-right-off-clear.jpg": {
+   "mean": 1.66,
+   "over8": 0.0707
+  },
+  "zoom-left-off-clear.jpg": {
+   "mean": 2.23,
+   "over8": 0.0944
+  },
+  "zoom-shore-right-off.jpg": {
+   "mean": 17.21,
+   "over8": 0.3405
+  },
+  "offshore-off.jpg": {
+   "mean": 0.35,
+   "over8": 0.0005
+  },
+  "corner-right-off.jpg": {
+   "mean": 0.2,
+   "over8": 0.0002
+  },
+  "top-map-off-clear.jpg": {
+   "mean": 23.36,
+   "over8": 0.223
+  },
+  "top-near-off-clear.jpg": {
+   "mean": 4.41,
+   "over8": 0.0782
+  },
+  "his-c-off.jpg": {
+   "mean": 0.08,
+   "over8": 0.0002
+  },
+  "fit-f1-off.jpg": {
+   "mean": 1.08,
+   "over8": 0.0521
+  },
+  "beach-left-off.jpg": {
+   "mean": 24.85,
+   "over8": 0.3532
+  },
+  "beach-end": {
+   "mean": 41.02,
+   "over8": 0.5423
+  },
+  "fit-f2": {
+   "mean": 1.1,
+   "over8": 0.0529
+  },
+  "fit-f3": {
+   "mean": 0.93,
+   "over8": 0.0444
+  },
+  "his-a": {
+   "mean": 0.09,
+   "over8": 0.0005
+  },
+  "his-b": {
+   "mean": 0.21,
+   "over8": 0.0076
+  },
+  "his-c": {
+   "mean": 0.08,
+   "over8": 0.0002
+  },
+  "left-edge": {
+   "mean": 2.06,
+   "over8": 0.1036
+  },
+  "offshore": {
+   "mean": 0.35,
+   "over8": 0.0005
+  },
+  "seam-base": {
+   "mean": 0.35,
+   "over8": 0.0005
+  },
+  "top-map": {
+   "mean": 17.3,
+   "over8": 0.2039
+  },
+  "top-near": {
+   "mean": 3.75,
+   "over8": 0.0682
+  },
+  "zoom-offshore": {
+   "mean": 0,
+   "over8": 0
+  }
+ }
+}

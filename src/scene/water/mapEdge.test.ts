@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { EdgeBand } from '../EdgeBand';
-import { FAR_SPACING, FarFieldOcean, NATURAL_FAR_SPACING, farCrestFoam } from '../FarFieldOcean';
+import { FarFieldOcean, farCrestFoam } from '../FarFieldOcean';
 import { buildGridGeometry } from '../gridGeometry';
 import { SpotSeabed } from '../SpotSeabed';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
@@ -85,26 +85,25 @@ describe('?mapEdge=natural (round G12)', () => {
     }
   });
 
-  it('gives the far ocean its crest foam, the tank\'s offshore foam for its ripples and a finer mesh with it on; off, as today', () => {
+  it('gives the far ocean its crest foam with it on and keeps its mesh; off, as today', () => {
     const far = new FarFieldOcean();
     for (const look of ['classic', 'rich'] as const) {
       far.setLook(look);
       const off = compiled(far.mesh.material);
       const keyOff = far.mesh.material.customProgramCacheKey();
-      expect(off.vertex).not.toContain('vFarRippleFoam');
+      expect(off.vertex).not.toContain('0.25 + 0.75 * smoothstep');
       const version = far.mesh.material.version;
       setMapEdge('natural');
       expect(far.mesh.material.version).toBeGreaterThan(version);
       expect(far.mesh.material.customProgramCacheKey()).toContain('-map-edge-natural');
       const on = compiled(far.mesh.material);
       expect(on.vertex).toContain(farCrestFoam('farHeight', 'farDepth'));
-      expect(on.vertex).toContain('vFarRippleFoam = clamp( texelFetch( waterSurface, ivec2( farRippleG + 0.5 ), 0 ).g, 0.0, 0.3 );');
-      if (look === 'rich') expect(on.fragment).toContain('waterRippleFoamGain( max( vWaterFoam, vFarRippleFoam ) )');
+      expect(on.fragment).toBe(off.fragment);
       setMapEdge('off');
       expect(compiled(far.mesh.material)).toEqual(off);
       expect(far.mesh.material.customProgramCacheKey()).toBe(keyOff);
     }
-    // The mesh: rows and columns at most NATURAL_FAR_SPACING apart with it on, FAR_SPACING off.
+    // The mesh: the same with it on and off (a 10 m mesh was tried and withdrawn: no visible change, about 1 ms of GPU).
     const profile = { count: 1, offshoreZ: -1500, shoreZ: 30, shoreSamples: 2, offshoreSamples: 2, samples: 3, table: new Float32Array(2 * 3 * 2 * 4), kx: new Float32Array(1), omega: new Float64Array(1), referenceZ: -480 };
     const hole = { xMin: -320, xMax: 320, zMin: -480, zMax: 30 };
     const widest = () => {
@@ -113,10 +112,11 @@ describe('?mapEdge=natural (round G12)', () => {
       return Math.max(...xs.slice(1).map((x, i) => x - xs[i]));
     };
     far.setProfile(profile as never, hole, { x: -112, z: -180 }, { extent: 1500 });
-    expect(widest()).toBeCloseTo(FAR_SPACING, 0);
+    const off = widest();
+    expect(off).toBeCloseTo(40, 0);
     setMapEdge('natural');
     far.setProfile(profile as never, hole, { x: -112, z: -180 }, { extent: 1500 });
-    expect(widest()).toBeLessThanOrEqual(NATURAL_FAR_SPACING + 1e-3);
+    expect(widest()).toBe(off);
     far.dispose();
   });
 
