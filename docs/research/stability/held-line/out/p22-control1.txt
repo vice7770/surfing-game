@@ -1,0 +1,15 @@
+<scratch>/39q/runs/p22/sl/F0/big_s1.jsonl against <scratch>/39q/runs/p2/sl/A0/big_s1.jsonl: EQUAL: 21014 rows; on the old file's kinds only, the new file's other rows left out: {'lc': 3774}
+<scratch>/39q/runs/p22/sl/F0/big_s1.jsonl: weights rows 1, picture not None: 0; built facePicture None: ok
+## hisway:slip0
+seed 1 .jsonl: 25723 rows in p19/A0, 25723 of those kinds in p22/L0; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 1 .fin.jsonl: 2129 rows in p19/A0, 2129 of those kinds in p22/L0; differing 0; first at None; kinds ['fn']
+## hisway:lean10
+seed 1 .jsonl: 24939 rows in p19/A0, 24939 of those kinds in p22/L0; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 1 .fin.jsonl: 2064 rows in p19/A0, 2064 of those kinds in p22/L0; differing 0; first at None; kinds ['fn']
+## hisway:lean15
+seed 1 .jsonl: 24227 rows in p19/A0, 24227 of those kinds in p22/L0; differing 0; first at None; kinds ['am', 'b', 'bd', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 1 .fin.jsonl: 2005 rows in p19/A0, 2005 of those kinds in p22/L0; differing 0; first at None; kinds ['fn']
+## hisway:bank20
+seed 1 .jsonl: 26362 rows in p19/A0, 26362 of those kinds in p22/L0; differing 0; first at None; kinds ['am', 'b', 'bd', 'bk', 'f', 'lc', 'lq', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'sh', 'stand', 'summary', 'w']
+seed 1 .fin.jsonl: 2015 rows in p19/A0, 2015 of those kinds in p22/L0; differing 0; first at None; kinds ['fn']
+<scratch>/39q/runs/p22/L0/big_s1.jsonl: weights rows 1, picture not None: 0; built facePicture None: ok
