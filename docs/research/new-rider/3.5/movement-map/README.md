@@ -54,7 +54,17 @@ Vicente asked "do you have the movement for me to see?" and then "Yes, make the 
 
 ## Version 4 (drafted by a Sonnet agent for the coordinator), 2026-12-11
 
-**Coordinator's check: pending**
+**Coordinator's check (Claude Opus 5.5), 2026-12-11, about 16:51 UTC:**
+- **Every added claim** was checked against the coordinator's review of clip 41 (the last section of its document on `claude/video-ref-41`). Each matches the review. The withdrawn clause is not used, and the arms are "partly" in the game, as the review says.
+- **Corrected on top of the draft:**
+  - **Move 10:**
+    - The summary and an "Unsure" line still said two wipeouts were read. Clip 41's fall after the snap is a third, with its feet still near the board at 17.8 s and off by 18.0 s.
+    - The gap box now names it too.
+  - **Move 9:** the "Unsure" line saying arms up is a turn sign, not a fall sign, now notes clip 41's arm up inside a fall.
+  - **Move 7:** the summary described a snap only with the board near vertical. Clip 41's snap keeps the board near flat while the tail slides round.
+  - **The clip table:** row 41 gives only the video's title, as the other rows do. The draft also named the uploader.
+- **Rendered:** the tail-slide sketch was drawn and checked by eye. It reads clearly, and its label sits clear of the figure. The HTML parses with no unclosed tags.
+- **Links:** 229 clip links. The 19 new ones point at clip 41's video.
 
 - **What it adds:** clip 41, a Short the owner sent on 2026-12-11, read by a Sonnet reader and checked by the coordinator. Where the coordinator's review corrected the read, the page uses the review. Every clip 41 claim is tagged inferred (I): the read measured no angle or depth.
   - **The header list:** the arms item now includes the bottom turn's load and the snap's wind-up and exit. The overhead-arm item says clip 41 has one arm up just before a fall. The lows item adds clip 41.
