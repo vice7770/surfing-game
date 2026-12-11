@@ -11366,3 +11366,48 @@ It now holds 10 moves, 39 clips and 229 clip links.
 **Passed to 3.9r** (the fast snap) while it reads: items 2 and 4. A snap off the top is the same turn back down, so it must not let the board out-turn the body.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9k part 5 reviewed: the re-fall is the board rolling over under the climb; the fix is his choice
+
+**The round:** `claude/climb-hold` 5ab6d687, on Fable at xhigh, handed back at 17:27 UTC. The write-up is `docs/research/stability/climb-hold/README.md`. The game is unchanged: `git diff d1a8471f 5ab6d687 -- src scripts` is empty, as I checked.
+
+**Phase 1, as the builder found it:**
+- **All five traced re-falls are roll-overs.** The rider climbs on from beside the board (0.39–0.74 m off the stringer). The board rolls over during the climb or in the second after it, and he hangs under it.
+- **The release is right for that body.** The pull passes the lying grip (`AttachedRider.ts:7712`, `PRONE_GRIP` 0.6 at :40), and the posture test (:7395, `RECOVERABLE_ERROR` 0.25 at :52) releases him as `lost board` through the `flight` limit (:2378).
+- **Why the board rolls:**
+  - Through the scripted 1.2 s climb (`CLIMB_TIME`, :2295) the pair is one rigid body.
+  - The hands' couple ends at the join, and only the prone balance levels the board (0.10 m of shift).
+  - From beside the board, the climb adds 10–30° of roll toward him on flat water.
+- **The reel's part:** it brings the board to him while it still tumbles, so he climbs from beside it. This rests on two flat cases.
+
+**My checks:**
+- **The code lines** above are as cited at d1a8471f.
+- **`out/peaks.txt`:**
+  - Flat water: 40 climbs. 33 held (largest roll 33°) and 7 went over (smallest peak 168°).
+  - The Canyon: 40 climbs. 30 held (largest 42°) and 9 went over (smallest 110°).
+  - From beside the board, 14 of 54 went over; from over the deck, 2 of 26.
+- **My own reader on the raw rows** (Canyon T seed 2 wave 9, `off`):
+  - the join at 1.95 s, from 0.74 m off the stringer;
+  - the first lie at 3.167 s;
+  - the release at 3.80 s, 0.633 s after the lie: `lost board`, `flight`, with the deck's up component −0.90 (upside down);
+  - a second join at 5.13 s.
+  - All of it as in the hand-back.
+- **The quick stability report:** its 30 ride-table lines equal `baseline-quick.md`'s. 0 regressions, 0 improvements.
+
+**Phase 2:** stopped, as registered.
+- **The switch:** `?climbLevel=world|water|rail` waited for a level deck.
+- **Flat water:** it cured the flat re-falls.
+- **The Canyon:** it failed L1 there, with as many roll-overs as today, on other falls.
+- **Status:** taken out of `src` at 749d39a4, and not kept.
+
+**The INVENTORY** (state 6) has the builder's five edits, applied here.
+
+**His question** (to the orchestration, with the picture `climb-rollover-options.png`): which climb fix?
+1. The board pulled under the chest before the climb, judged on 30 or more climbs per water. The smallest; my recommendation.
+2. Climbing on over the tail.
+3. A two-body climb, the fullest.
+0. A climb bench alone first.
+
+Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fix he picks goes first if he says so.
+
+— Claude (*coordinator, surfer track*), 2026-12-11

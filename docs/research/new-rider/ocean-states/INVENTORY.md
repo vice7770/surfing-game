@@ -159,7 +159,8 @@ board (8) runs beside (5)–(6).
   - **Climb-ready:** the deck up within about 32° (`CLIMB_UP`), the board turning slower than 1.5 rad/s, the chest in reach.
     This leads to `climbOn(true)` (`:747`), which calls `AttachedRider.climbFrom` (`:3751`).
   - **Released:** the chest more than 2 m from its target.
-  - **Re-fall:** the climb's contact fails.
+  - **Re-fall:** the pair rolls over during the climb or in the second after it. The rider hangs under the board, the pull
+    passes the lying grip (`AttachedRider.ts:7712`), and the posture test releases him as `lost board` (`:7395`).
 - **What moves it: mixed.**
   - **The hold is physics.** The hands turn the board through a servo couple capped at 40 N·m, with its reaction on the arms
     (`BoardRecovery.align/turn` `:186–270`). The chest is held to 0.35 m from the board by a capped spring-damper (`hold`
@@ -170,12 +171,21 @@ board (8) runs beside (5)–(6).
     1.2 s: across low over the first 55 %, rising from 15 % (`AttachedRider.ts:2290–2299`, `:7763–7815`).
   - The contact still carries it and can fail, and during the climb the parts beside the rail are in the water (`:6484`).
   - This is the one scripted motion in the ocean chain that moves the body relative to the board.
+  - **Nothing holds the board level through the climb.** The pair is one rigid body, and only the prone balance levels the
+    board (0.10 m of shift, full at 14° of roll). The hands' couple ends at the join. From beside the board, the climb adds
+    10–30° of roll toward him on flat water. No climb that passed 42° stayed up (3.9k part 5).
 - **K:** reaches the board and the climbing body's water.
 - **Found before:**
   - Rising first capsized the board, so the climb comes across low first.
   - The hand-back's stop is the drawn climb's largest spike (3.4 m/s at a joint).
   - Lying back on after a dive from paddling takes 4–6 s (duck-two-body, open items 3–4).
   - The plate law is withheld from falls, holds and climbs because it changed the climb. That is open item 5, the owner's call.
+  - **3.9k part 5** (`claude/climb-hold` 5ab6d687): all five traced re-falls are roll-overs.
+    - They start beside the board, 0.39–0.74 m off the stringer.
+    - On flat water, the deck's tilt toward him at the join decides. With the board at the surface, 8° holds and 14° goes
+      over; with the board under water, 6° goes over.
+    - On the Canyon, no reading at the join decides, and a case flips with 0.07 s of timing.
+    - A wait for a level deck (`?climbLevel`, built at 310cc3e1 and not kept) cures the flat cases only.
 
 ### State 7. The duck dive (two bodies, the default)
 
@@ -264,7 +274,7 @@ All of these draw from the physics' points and add no force.
 | 3 separation | — | hand-over | 0.25 s link-length tween | yes | — |
 | 4 in the water | hull law, leash | 7-sphere swimmer, 1000 kg/m³, Cd 0.9 | the heading is a gated scalar; bounds push | yes | swimmer's water ≠ lying body's water law |
 | 5 swim and reel | hull law, leash | swimmer plus stroke thrust | thrust direction rule | yes | as 4 |
-| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb |
+| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options) |
 | 7 duck dive | hull law plus submerged plate | swimmer plus grips, press, knee, balance | minimum-jerk timing envelopes | yes | impulses after the board's step (open 1–2) |
 | 8 riderless board | hull law (plate only ducking) | — | — | yes | plate law only while ducking |
 | 9 rescue and retry | teleport | teleport | all | n/a | — |
@@ -424,7 +434,7 @@ D2's rows are thin (one far-out meeting per case), so nothing is read from them 
 | 2 paddling | Cruising at 1.60 m/s and +10.9°, the nose 14.4 cm out. Sprinting at 2.09 m/s and +11.5°, 18.6 cm out (3.9i's to the digit) |
 | 3 separation | After a standing fall on the Canyon the chest lands 0.92–1.01 m from the board's centre |
 | 4–5 swim back | Flat: the swimmer swims at 1.00 m/s. Left idle it floats with its centre of mass 11–15 cm under and never reaches the board. Canyon falls from rides, swimming and reeling: after a standing fall the grab comes at 0.43 s on T (n 4) and 0.87 s on K (n 3). All 9 first lie on again within 1.8–3.3 s. No breath ran out, no leash snapped and no rescue came |
-| 6 hold and climb | Grab to back on: 0.2–1.5 s on the Canyon. **Lying does not always hold.** 3 of the 9 Canyon riders came off again 0.1–1.0 s after lying down and lay on again only at 5.2–6.7 s; one of them came off twice more at 16–18 s. On flat water both standing falls with the reel did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not. The cause is not read. The leash is slack once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board |
+| 6 hold and climb | Grab to back on: 0.2–1.5 s on the Canyon. **Lying does not always hold.** 3 of the 9 Canyon riders came off again 0.1–1.0 s after lying down and lay on again only at 5.2–6.7 s; one of them came off twice more at 16–18 s. On flat water both standing falls with the reel did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not. The cause is read (3.9k part 5): the board rolls over under the climb. The later releases at 16–18 s on K seed 3 are the next wave's white water, not the climb. The leash is slack once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board |
 | 7 duck dive | Flat: the 2026-10-31 numbers to the centimetre. Every dive keeps the board and ends in a hand-back. The roll rate flips 17–26 times a second through the press. After letting go the deck sinks for about a second more (0.38–0.48 m → 0.55–0.72 m), and the swimmer meets the board at 1.1–1.5 m/s. Canyon (released, thin): the far-out dives pitch 43–48° nose-up at 0.3 s, where the flat dives pitch 1–5° nose-down, and none ends in a hand-back |
 | 8 riderless board | Flat: it settles at −0.75° and comes back within a second from a roll, pitch or heave (damping ratio 0.56–0.69, natural periods 0.89–1.10 s). Canyon, free on its leash for 20 s: its rise differs from the surface's by a median 3.2 cm/s on T and 1.4 cm/s on K. It drifts at about 0.2 m/s and rolls about 2.4° on both |
 | 9 rescue | Never reached |
