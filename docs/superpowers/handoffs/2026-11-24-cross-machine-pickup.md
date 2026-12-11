@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 16:30 UTC (surfer track): his pick from clip 41, "Fast snap"; its slot put to him.**
+  - **His pick** (relayed by the orchestration; about 16:02 UTC): "Fast snap", over "Faster pop-up". The question was "Which one should the surfer track build first?", asked after clip 41's frames and gaps.
+  - **The target he was shown:** the board turns about 90° in about 0.5 s of clip time (about 180°/s). The tail breaks loose, the body stays over the tail, and the arms go wide as a wind-up and an exit. That is 3-4 times his ride's steady turn of about 43-54°/s.
+  - **The plan:** its own round, 3.9r, on Fable at xhigh (rule 19).
+    - Phase 1 measures today's Snap pace and what limits it.
+    - Phase 2 is a rider-side switch, off by default, or options.
+    - Stability and agility are judged together, with the stability report.
+  - **The slot is his call** (asked with pictures). The options:
+    - (a) the snap first and the climb-back after (recommended);
+    - (b) the snap after the climb-back;
+    - (c) both at once, with the duck dive after the snap.
+  - **3.9h** was dispatched at 16:24, before his pick reached me. It reads and registers only until he answers.
+  - **Recorded:** the consult log on the-record e15a2cd2.
 - **Status, 2026-12-11, about 16:24 UTC (surfer track): 3.9h dispatched, the climb back up the face after a turn, under a hold.**
   - **The work order:** `docs/research/stability/climb-back/BRIEF.md` on `claude/climb-back` 605d9292, from `claude/held-line` 31718979.
   - **His approvals:** "Yes, work on it (Recommended)" (12-04, about 17:14 UTC) and "Yes, after the line" (12-11, about 00:38 UTC). Phase 22 answered the line question for today's balance.
