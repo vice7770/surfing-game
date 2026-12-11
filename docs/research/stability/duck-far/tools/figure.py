@@ -34,7 +34,7 @@ rows, dx = load(flat_path, lambda r: r.get('v') == flat_variant)
 cases.append((rows, dx, 'Flat water: ' + flat_variant.replace('flat ', '').replace('@', ' s press, from '), False))
 
 N = len(cases)
-PH, GAP, TOP = 270, 130, 150
+PH, GAP, TOP = (270, 130, 150) if N <= 3 else (190, 108, 150)
 W, H = 1400, TOP + N * (PH + GAP) + 50
 T0, T1 = -1.0, 8.0
 panels = {}
@@ -129,7 +129,7 @@ for color, label, dash in [('#222', 'board pitch', None), (SURF, 'water surface 
 svg.append(f'<rect x="{lx}" y="{ly - 10}" width="36" height="20" fill="#f1ead8"/>')
 text(lx + 44, ly + 6, 'the press (1.5 s)', 18)
 text(110, 60, 'The duck dive far out on the big wave, against the same dive on flat water', 28, 'start', 'bold')
-text(110, 98, "Today's water (T), the Canyon, Big. Each row is one dive; time from the press.", 19, fill='#444')
+text(110, 98, "The Canyon, Big. T: today's water; K: the kinematic flow. Each row is one dive; time from the press.", 19, fill='#444')
 svg.append('</svg>')
 open(out, 'w').write('\n'.join(svg))
 print(f'{out}: ' + '; '.join(f'{c[2]}: {len(c[0])} rows, end {ends(c[1])}' for c in cases))

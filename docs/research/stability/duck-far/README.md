@@ -4,35 +4,48 @@ Claude (Opus 5.5, builder), 2026-12-11. Branch `claude/duck-far`. Registration: 
 amendments A1 (169b3e1b), A2 (2a9bc6e4) and A3 (9c67cc68). The coordinator's checkpoint (§0) stops this round after phase 1, so no
 `src` change and no switch are made. The full tables are in [out/](out/).
 
-**Outcome.** The far-out dive does not fail because the board pitches up. It fails because the board and swimmer stay about 1 m
-deep after letting go. They rise through the water at about 5 cm/s, so the 6 s time-out comes first: 150 of the 162 dives that do
-not hand back fail the hand-back's depth test longest. The nose-up at 0.3 s is the wave's face, not the dive. A paddler who does
-not dive pitches more (46° against 27–33°). Pressed before the face, the board does go under nose first and keeps the paddler 5 m
-back instead of 13 m, but it still stays deep and times out. No start hands back in more than a quarter of its meetings.
+**Outcome.** The far-out dive does not fail because the board pitches up. It fails because the board and swimmer stay too deep
+after letting go, and how deep depends on the water's flow law.
+- **Today's water (T):** the pair sits 1.0–1.1 m deep and rises through the water at about 5 cm/s, so the 6 s time-out comes
+  first. 150 of the 162 dives that do not hand back fail the hand-back's depth test longest. No start hands back in more than a
+  quarter of its meetings.
+- **The kinematic flow (K, `&flowW=kinematic`):** on the same meetings, pressed at the same moment on the same face, the pair sits
+  0.74–0.88 m deep and the on-time dive hands back in 12 of 25. Over 176 paired meetings, K hands back in 70 and T in 20.
+- **The nose-up at 0.3 s is the wave's face, not the dive,** on both waters. A paddler who does not dive pitches more.
+- **Pressed before the face,** the board goes under nose first and keeps the paddler 4–5 m back instead of 11–13 m on top.
+  It still stays deep, and on T it times out.
 
-The water: today's (T), on the Canyon, Big, `&barBreak=vb`, his address (REGISTRATION §2). The input: part 4's bot paddlers at its
+The waters: today's (T), and T's address with `&flowW=kinematic` (K, paired with T by A1), on the Canyon, Big, `&barBreak=vb`, his
+address (REGISTRATION §2). The input: part 4's bot paddlers at its
 far-out places, pressing the duck for 1.5 s at the registered distances from the first broken water. Seeds 1–3, 10 min of sea each,
 a new set of paddlers every 4 s. The reference frame: the board's pitch in the world, and against the local water surface along the
-board; positive lifts the nose; time from the press. K's rows and the gated seeds 4–6 are reported in §8 when they land.
+board; positive lifts the nose; time from the press. The gated seeds 4–6 are reported in §8 when they land.
 
 ## 1. Controls
 
-- **C1 (the chain is part 4):** passes on T, seeds 1–3. Of part 4's results, 2, 2 and 8 are compared, with 0 differing; of its dive
-  rows, 81, 81 and 324, with 0 differing. K: see §8.
+- **C1 (the chain is part 4):** passes on both waters, seeds 1–3, with 0 differing.
+  - T: part 4's results 2, 2 and 8; its dive rows 81, 81 and 324.
+  - K: part 4's results 2, 2 and 8; its dive rows 81, 44 and 284.
+- **C3 (A1's premise, the sea is the same on both waters):** passes. 2400 shared survey rows per seed, 0 differing. The paired
+  meetings press at the same moment in 136 of 176, and the slope at the press differs by a median of 0°.
 - **C2 (flat):** passes. The flat dives equal part 4's H1 rows at every shared frame, and all four hand back (1.58–4.07 s after
   letting go, deck 0.61–0.79 m deep).
-- **M2 (closure):** 1065 of 1066 T windows close within max(2 % of Σ|terms|, 0.5 N·m). The one outside: 3.69 N·m of 88.9, window
-  0.3–0.5 s, seed 3 set 43, `sweep 1 m`. `presCheck` is 0 in every window.
+- **M2 (closure):** `presCheck` is 0 in every window.
+  - T: 1065 of 1066 windows close within max(2 % of Σ|terms|, 0.5 N·m). The one outside is 3.69 N·m of Σ|terms| 88.9, in the
+    0.3–0.5 s window of seed 3 set 43, `sweep 1 m`.
+  - K: 1060 of 1066 close. The largest gap is 3.79 N·m of 168.4 (2.3 %), in the 0.3–0.5 s window of seed 3 set 22, the five
+    sweep starts that began together.
+  - Those dives fall short of the registered 95 % per dive only through these named windows.
 
 ## 2. The yield (M1)
 
-| way | T meetings, lying on the board (seeds) | already off the board before (A2) |
-| --- | --- | --- |
-| on top | 22 (2, 3) | 6 |
-| on time 2.5 m | 25 (1, 2, 3) | 3 |
-| early 9 m | 23 (1, 2, 3) | 2 |
-| late 0.3 m | 17 (2, 3) | 6 |
-| sweep 0.3 / 1 / 5 / 9 / 15 m | 24 / 24 / 23 / 23 / 23 (1, 2, 3) | 3 each |
+| way | T meetings, lying on the board (seeds) | K | already off the board before (A2), T / K |
+| --- | --- | --- | --- |
+| on top | 22 (2, 3) | 23 (2, 3) | 6 / 2 |
+| on time 2.5 m | 25 (1, 2, 3) | 25 (1, 2, 3) | 3 / 0 |
+| early 9 m | 23 (1, 2, 3) | 23 (1, 2, 3) | 2 / 0 |
+| late 0.3 m | 17 (2, 3) | 17 (2, 3) | 6 / 2 |
+| sweep 0.3 / 1 / 5 / 9 / 15 m | 24 / 24 / 23 / 23 / 23 (1, 2, 3) | the same | 3 / 0 each |
 
 These meetings come from 11 distinct waves (1, 4 and 6 on seeds 1–3). Staggered sets meet the same wave at different places.
 M1 is not met on T's seeds 1–3: on top and late have only seeds 2 and 3, because seed 1's single far-out wave reached those
@@ -64,6 +77,14 @@ From [out/drivers-T-s123.md](out/drivers-T-s123.md), the 54 timed far-out dives 
   - The added mass (+113 N·m) carries the turn. In this ledger the added mass includes the water's own acceleration on it
     (`waterAccel`, ruling 3), so it is a driver here as well as an answer. The two are not split.
 
+**K gives the same picture.**
+- Before the press: 27° = 18° slope + 11° trim.
+- At 0.3 s the turn against the surface is −6°, more than 20° in 0 of 54.
+- Over 0–0.3 s the plate lifts the nose by +117 N·m and the hull law by +84 N·m. The press gives −38 N·m.
+- The highest world pitch is 54°, at 0.80 s.
+- On top pitches 42° at 0.3 s against 27° for the late dive.
+The full tables: [out/read-s123.md](out/read-s123.md) and [out/drivers-s123.md](out/drivers-s123.md).
+
 **The answer:** the nose-up is the face's slope plus the board's trim on it, with the turn the face had started. The dive's forces
 do not cause it. The terms that lift the nose are the hull law and the plate, on a board pressed while the face is already under it.
 
@@ -76,6 +97,11 @@ do not cause it. The terms that lift the nose are the hull law and the plate, on
 | late 0.3 m | 17 | 1 | 16 | 0 | 8.8 | 9.4 |
 | sweep 0.3 / 1 / 5 / 9 / 15 m | 24 / 24 / 23 / 23 / 23 | 3 / 2 / 3 / 3 / 3 | the rest | 0 | 7.2–7.3 | 7.5–8.4 |
 | on top (no dive) | 22 | — | — | 5 boards lost | 12.7 | — |
+| **K** on time 2.5 m | 25 | **12** | 13 | 0 | 6.6 | 7.3 |
+| K early 9 m | 23 | 7 | 16 | 0 | 7.4 | 7.9 |
+| K late 0.3 m | 17 | 4 | 13 | 0 | 7.7 | 8.1 |
+| K sweep 0.3 / 1 / 5 / 9 / 15 m | 24 / 24 / 23 / 23 / 23 | 12 / 10 / 12 / 10 / 9 | the rest | 0 | 6.3–6.8 | 7.2–7.8 |
+| K on top (no dive) | 23 | — | — | 5 boards lost | 11.1 | — |
 
 - **The time-out ends them**, 6 s after letting go. No grip is lost, and the swimmer grabs the board after most time-outs (14–20
   of 23–25).
@@ -86,7 +112,15 @@ do not cause it. The terms that lift the nose are the hull law and the plate, on
   - The pair rises through the water at only 0.05–0.06 m/s. On flat water it rises at 0.08–0.19 m/s, but there it starts 0.46–0.53 m deep, just
     at the test's limit, so it hands back.
   - The board is steeper than 35° only 0–12 % of that time.
-- **What holds the pair about 1 m deep is not booked** by this round's ledger, which records pitch only. The candidates:
+- **On K the pair sits shallower**, so half the dives get back within 0.45 m:
+  - the deck at 0.74–0.88 m, the swimmer at 0.54–0.64 m;
+  - the deepest deck 0.12 m shallower than T's on the same meeting (median over 176 paired meetings);
+  - hand-backs: K 70, T 20. K alone hands back in 55 of these meetings, T alone in 5.
+  - The press, the face and the dive's forces are the same on both waters. So the difference is the water's flow law, which
+    the board and the swimmer both read (INVENTORY, the one water sample), acting after the press. The depth test still fails
+    longest in K's dives that time out (231 of 268 over both waters).
+- **What holds the pair deep is not booked** by this round's ledger, which records pitch only. The candidates:
+  - the flow behind the crest acting on the swimmer and the board (T's flow law against K's);
   - the swimmer's weight on the deck (the contact);
   - the swimmer's water law (fix 4);
   - the plate's drag with both faces wet.
@@ -94,19 +128,24 @@ do not cause it. The terms that lift the nose are the hull law and the plate, on
 
 ## 5. Today's timing window
 
-- **No start hands back in more than a quarter of its meetings.** The best is early (9 m), 4 of 23.
+- **On T, no start hands back in more than a quarter of its meetings.** The best is early (9 m), 4 of 23.
+- **On K, the on-time dive and the sweep's 0.3 and 5 m starts hand back in about half** (12 of 25, 12 of 24, 12 of 23).
+  The early and late dives do worse (7 of 23, 4 of 17).
 - **The sweep's starts collapse.** Far out, the broken water first appears 0–3 m from the paddler (median 2.5–3.0 m even for
   the 9 and 15 m starts), so the 5, 9 and 15 m starts begin together.
 - **Grouped by the face under the board at the press** (exploratory):
 
-| slope at the press | dives | turn on the surface at 0.3 s | highest world pitch | deepest deck | hand-backs | setback m |
-| --- | --- | --- | --- | --- | --- | --- |
-| under 5° (before the face) | 29 | −14° | 21° | 1.42 m | 1 | 4.9 |
-| 5–15° | 30 | −4° | 43° | 1.31 m | 6 | 7.4 |
-| 15° and more (on the face) | 97 | −3° | 70° | 1.23 m | 11 | 7.1 |
+| water | slope at the press | dives | turn on the surface at 0.3 s | highest world pitch | deepest deck | hand-backs | setback m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T | under 5° (before the face) | 29 | −14° | 21° | 1.42 m | 1 | 4.9 |
+| T | 5–15° | 30 | −4° | 43° | 1.31 m | 6 | 7.4 |
+| T | 15° and more (on the face) | 97 | −3° | 70° | 1.23 m | 11 | 7.1 |
+| K | under 5° | 29 | −13° | 21° | 1.52 m | 4 | 4.2 |
+| K | 5–15° | 29 | −8° | 45° | 1.11 m | 13 | 5.6 |
+| K | 15° and more | 98 | −6° | 62° | 1.10 m | 48 | 6.6 |
 
-Pressed before the face, the dive works as a dive: the nose goes first and the setback is the smallest. Then the board stays
-deep like the others. In the picture's middle row it over-rotates to −85°, and after letting go it turns end over end and hangs
+Pressed before the face, the dive works as a dive: the nose goes first and the setback is the smallest. But it goes deepest,
+and it hands back least on both waters. In the picture's middle row it over-rotates to −85°, and after letting go it turns end over end and hangs
 deep. The 2.5 m timing presses on the face in most meetings (median slope 15°).
 
 ## 6. Phase 2: the options, each with its cost (no switch built, per the checkpoint)
@@ -121,7 +160,7 @@ dive's muscle programme. So these are options:
   - It names what holds the pair 1 m deep, and finds today's window for a press before the face.
   - Cost: about 1 h of harness work and about 1.5 h of runs (T and K paired, 3 seeds, 6 min, no sweep).
   - Lines: the heave ledger closes like M2. Each of the face-timed starts collects at least 12 meetings per water.
-- **B. The fix I would build after A: a come-up after letting go** (a new muscle-programme phase, his call).
+- **B. The fix I would build after A, on whichever water he keeps: a come-up after letting go** (a new muscle-programme phase, his call).
   - Behind `?duckUp=on`, off by default.
   - Once the press is released, the swimmer's arms draw the nose up toward the surface, and a kick drives the body up along the
     deck. This is what a real surfer does after passing under: the board's buoyancy then carries both up.
@@ -133,6 +172,9 @@ dive's muscle programme. So these are options:
 - **C. The hand-back test** (the climb, his call). Accept the hand-back from deeper once the wave has passed. This is the
   cheapest change, one constant behind a switch with about 30 min of runs. But the climb would start from about 1 m down. I do
   not recommend it before A.
+- **E. The water's flow law** (his ocean-states call, not this round's). On the same meetings, K's flow already hands back
+  half of the timed dives against T's one in 25. If K becomes the game's water, most of the difference comes with it. Cost here:
+  none. Option A's heave ledger would say which force in T's flow holds the pair down.
 - **D. The plate law or the press force on the face** (his call). This is not needed for the hand-back. Pressing on a 15–20°
   face with the board already turning up fails in real surfing too, so this part reads as right for the physics.
 
@@ -146,11 +188,11 @@ dive's muscle programme. So these are options:
 | the board moves shoreward > 3 m/s, and through the water > 3 m/s | 0.60 | **no**: −1.0 to 0.4 m/s along the travel, 1.4–1.8 m/s through the water |
 | breaking under the board at the press < 0.3 | 0.70 | **yes** for the timed dives (median 0.00–0.16); on top and late meet it at 0.31 by definition |
 | the lip struck the body in the 2 s before | 0.35 | **no**: 0 in every way |
-| some start hands back in ≥ half its meetings | 0.30 | **no** |
-| no start hands back in more than a quarter | 0.50 | **yes** (best 4/23) |
-| most end in a time-out / grip lost / hand-back | 0.60 / 0.30 / 0.10 | **time-out** |
-| the test failing longest: up / chest / depth / rate | 0.35 / 0.30 / 0.25 / 0.10 | **depth** (150/162) |
-| C1 passes on both waters | 0.85 | T yes; K see §8 |
+| some start hands back in ≥ half its meetings | 0.30 | **yes, on K** (sweep 0.3 m 12/24, 5 m 12/23); no on T |
+| no start hands back in more than a quarter | 0.50 | **no** (yes on T, best 4/23; K up to 12/23) |
+| most end in a time-out / grip lost / hand-back | 0.60 / 0.30 / 0.10 | **time-out** on both (T 162/182, K 106/182 of the divers) |
+| the test failing longest: up / chest / depth / rate | 0.35 / 0.30 / 0.25 / 0.10 | **depth** (T 150/162; both waters 231/268) |
+| C1 passes on both waters | 0.85 | **yes** |
 | M1 met on seeds 1–3 | 0.50 | **no** (on top and late on 2 seeds) |
 
 ## 8. K and seeds 4–6
@@ -164,8 +206,8 @@ To come.
 - Far out, the bot presses when the wave's steep face is already under the board. The wave lifts the nose more than the arms
   push it down, so the nose rises.
 - That nose-up is not what loses the dive. Even dives that go down nose first fail.
-- Every far-out dive ends the same way: after letting go, the board and the body stay about 1 m under and come up far too slowly.
-  So the 6 s timer runs out before the climb back on.
+- In today's water every far-out dive ends the same way: after letting go, the board and the body stay about 1 m under and come up
+  far too slowly. So the 6 s timer runs out before the climb back on. In the other water we are testing (K), half of them do get back on.
 - Pressed early, before the face, the dive does go under and keeps you about 5 m back instead of 13 m on top. It just doesn't
   come back up in time.
 - The fix I'd build after one more measurement is a "come up" move after the dive: pull the nose up and kick up along the board.
