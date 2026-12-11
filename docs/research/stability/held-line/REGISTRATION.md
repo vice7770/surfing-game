@@ -2070,3 +2070,74 @@ Restoring it is more than a probe-only addition.
 12. The held water's lever is further aft than the unheld at the same slide (0.55).
 13. The board-only lateral closure passes on `band` and on the held rides (0.75).
 14. The control passes (0.95).
+
+### U.6 (03:09 UTC, before any value below was read): the water-physics advisor's additions
+
+The coordinator relayed these from the advisor's read (`claude/side-grip-read` 015ff42f). They are added where cheap.
+Tests only, and the arms are diagnostics, not candidates.
+
+**What had been read before this entry:** U.1's registered bins and a post hoc per-step version, both on the `p12`
+rows. They show seven groups: the fins, the rails, the pressure, added mass, radiation, suction, and "rest" (buoyancy,
+friction, bed and froth together). Nothing below had been read.
+
+**(1) The hull split.** In the bins (U.1) and on the rig (U.2) the water's entries are given one by one:
+- the fins, the rails, the pressure (the bottom), added mass and radiation;
+- buoyancy, friction, the bed, froth and suction.
+
+Each part gets:
+- its side force (the mean on h);
+- its lever (as U.1);
+- its mean moment about the board's up toward the low side, σ·τ_up (+ turning the nose toward the low side).
+
+Phase 12's "hull" group (pressure, added mass and radiation) is also re-split on `band`'s 1 236 sliding steps (T.2c's
+steps and sign), with buoyancy apart, as moments about the board's up.
+
+**(2) The fins by side,** from the fins' tap (`fn` rows; per fin, the immersed share and the force along its normal,
+`Fn`).
+- **Which fin is which:** by σ, the low-side fin and the high-side fin, and the centre fin.
+- **The side force on h** is −σ·`Fn` for every fin. `Fn` is taken along the board's left. The 3° toe is a cos 3° factor
+  and is ignored.
+- **The check:** the three fins' sum on h against the `b` row's `Ffin`·h (OLS slope and R²).
+- **Where it is read:**
+  - per U.1 bin (unheld `band`) and per held target;
+  - at zero slide, on the unheld steps with |slide| < 1° and on `hisway:slip0`.
+- **What it reports:** each fin's immersed share (p50) and its mean side force, + up the face (toward the high side).
+
+**(3) Three arms on the held-slide rig.** Variants of the `slip0`, `slip4` and `slip8` scripts, Big seeds 1–4, 8 s.
+Otherwise A0's setup: his address, `PEEL`, `FINTAP`, `PITCH` and fins ×1, with all three variants in one process per
+seed (bundle `arm-probe.mjs`).
+- **R:** `&hull=rail`, the rail band with its suction (a `RIDER_KEYS` option).
+- **B:** `&buoyFrame=hull` (a `RIDER_KEYS` option).
+- **T:** the probe's own `&finToe=0`. On each of that variant's sessions, the side fins' spec object on that board alone
+  is replaced by a copy with `toe` 0. That is probe-only, and `finForce` reads the toe at each call
+  (`finForces.ts:84`); the fins' tap reads the same object.
+- **The comparison** is with A0's same scripts on the same seeds and waves (`p13/A0`). The riders do not push the
+  water, so every variant rides the same sea.
+- **Per arm:**
+  - U.1's table by achieved slide: the parts, the levers, and the feet's lever from the measured contact;
+  - the held balance slide (U.2's rule);
+  - the water's lever against the feet's load centre (the `p` row's `Nz`, less that shape's centre of mass from the
+    tail);
+  - the falls within 2 s per target.
+- **Arm R's board is the rail shape,** so its centre of mass and inertia are printed by `p12-inertia.ts` with
+  `hull: 'rail'`, and its levers are about its own centre.
+- **Prior attempts (cited, not redone):**
+  - `?hull=rail` (3.2u) was refuted in 3.3 under an older balance, and its default was never ruled.
+  - 3.6k: TN 4187's leading-edge force trips the board in a 40–50° carve. Here the regime is a 0–10° slide.
+  - `?buoyFrame=hull` (3.3d) made the paddle slower and missed some waves.
+
+**Predictions [I]:**
+- **(1):**
+  - Phase 12's hull group's nose-down moment about the board's up is mostly radiation (50 % or more), and the pressure
+    is under 15 % of it in size (0.6).
+  - Buoyancy's side force is under 10 % of the water's in every U.1 bin from 2° (0.7).
+- **(2):**
+  - At zero slide, the two side fins' net side force is down the face (0.6).
+  - The low-side fin is more immersed than the high-side fin (p50) on the line (0.75).
+  - The tap's fin sum matches the `b` row's `Ffin`: slope 0.95–1.05, R² ≥ 0.95 (0.8).
+- **(3):**
+  - **R:** the held balance slide is 1° or more under A0's (0.5).
+  - **B:** buoyancy's side force changes sign or size by half or more, and the balance slide is within ±1° of A0's
+    (0.5).
+  - **T:** the side fins' net side force at zero slide moves up the face by half or more of A0's down-face push (0.7),
+    and the balance slide is within ±1° of A0's (0.6).
