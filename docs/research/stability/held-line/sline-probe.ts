@@ -9,6 +9,9 @@
 //     its command and w_path (rad/s), its moment `tau` (N m, the impulse over the step), the saturation, the flag.
 //   - Every standing rider (not the twin): an `lc` row, the rider's mean contact force over the step (`contact.force`,
 //     the rider's `stepImpulse` / dt, world N), read only. Every other row is unchanged.
+//   - (amendment U.7) `SLIPHOLD=sys`: the hold takes the slide and the path's turn rate from the system's velocity
+//     (board and rider, mass-weighted) through the water at the board, gain 4/s, clamp 1.5 rad/s; the `sh` row adds
+//     `mode` 'sys' and `slipB` (the board's own slide, deg). Unset, U.2's hold as it rode.
 //   - (amendment U.6) A variant's `&finToe=D` (degrees, the probe's own): on that variant's boards alone, each side fin's
 //     spec is replaced by a copy with toe D (the shared spec objects are never written). Absent, nothing changes.
 // 3.9q phase 11 (REGISTRATION.md amendment S): the fins' tap, read only. With `FINTAP=on`, every standing step of every
@@ -1468,7 +1471,10 @@ function organicMode(): void {
     board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
   };
   /** 3.9q phase 13: the slide's hold, after the step's last row of a `hisway:slip<N>` ride (amendment U); its `sh` row. */
-  const U_K = 10, U_WMAX = 3;
+  // 3.9q phase 13 (amendment U.7): `SLIPHOLD=sys` takes the slide and the path from the system's velocity (board and
+  // rider) through the water at the board, gain 4/s, clamp 1.5 rad/s; unset, U.2's hold as it rode.
+  const U_SYS = process.env.SLIPHOLD === 'sys';
+  const U_K = U_SYS ? 4 : 10, U_WMAX = U_SYS ? 1.5 : 3;
   const uState = new WeakMap<object, { sig: number; flag: number; psi: number }>();
   const uSample = createWaterSample();
   const uF = new Vector3(), uU = new Vector3(), uL = new Vector3();
@@ -1479,11 +1485,20 @@ function organicMode(): void {
     const p = board.position;
     const under = water.sampleAt(p.x, p.y, p.z, uSample);
     const wx = under.outsideDomain ? 0 : under.flowX, wy = under.outsideDomain ? 0 : under.flowY, wz = under.outsideDomain ? 0 : under.flowZ;
-    const rx = board.velocity.x - wx, ry = board.velocity.y - wy, rz = board.velocity.z - wz;
     uF.set(0, 0, 1).applyQuaternion(board.orientation);
     uU.set(0, 1, 0).applyQuaternion(board.orientation);
     uL.crossVectors(uU, uF);
-    const slip = Math.atan2(rx * uL.x + ry * uL.y + rz * uL.z, Math.max(rx * uF.x + ry * uF.y + rz * uF.z, 1e-6));
+    const bx = board.velocity.x - wx, by = board.velocity.y - wy, bz = board.velocity.z - wz;
+    const slipB = Math.atan2(bx * uL.x + by * uL.y + bz * uL.z, Math.max(bx * uF.x + by * uF.y + bz * uF.z, 1e-6));
+    let rx = bx, ry = by, rz = bz;
+    if (U_SYS) {
+      const rd = session.rider as Any;
+      const mb = board.mass, mr = rd.mass as number, rv = rd.velocity;
+      rx = (mb * board.velocity.x + mr * rv.x) / (mb + mr) - wx;
+      ry = (mb * board.velocity.y + mr * rv.y) / (mb + mr) - wy;
+      rz = (mb * board.velocity.z + mr * rv.z) / (mb + mr) - wz;
+    }
+    const slip = U_SYS ? Math.atan2(rx * uL.x + ry * uL.y + rz * uL.z, Math.max(rx * uF.x + ry * uF.y + rz * uF.z, 1e-6)) : slipB;
     const psi = Math.atan2(rx, rz);
     let st = uState.get(session);
     if (!st) {
@@ -1515,6 +1530,7 @@ function organicMode(): void {
     return {
       sig: st.sig, flag: st.flag, tgt: r((target * 180) / Math.PI, 3), slip: r((slip * 180) / Math.PI, 4), wB: r(before, 5), wA: r(board.angularVelocity.y, 5),
       wc: r(wCmd, 5), wp: r(wPath, 5), tau: r(tau, 3), sat: Math.abs(want) > U_WMAX ? 1 : 0, wbA: v3(board.angularVelocity, 5),
+      ...(U_SYS ? { mode: 'sys', slipB: r((slipB * 180) / Math.PI, 4) } : {}),
     };
   };
   /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */

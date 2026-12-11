@@ -2141,3 +2141,45 @@ seed (bundle `arm-probe.mjs`).
     (0.5).
   - **T:** the side fins' net side force at zero slide moves up the face by half or more of A0's down-face push (0.7),
     and the balance slide is within ±1° of A0's (0.6).
+
+### U.7 (03:24 UTC, before any row of its runs): the hold fixed, and the arms moved onto it
+
+**What was read before this entry.** U.2's own checks on seeds 1–4 (`tools/p13hold.py`, and `tools/p13bins.py`'s
+per-target table), plus one ride's `sh` rows. The rig did not hold the slide:
+- it saturated on 51–72 % of the held steps;
+- the achieved slide p50 was −2.3, 0.1, 3.6, 6.5, 4.8 and 5.2° for the targets 0–10, with p10/p90 about ±13°;
+- every held ride fell within 2 s.
+
+**The cause, from the `sh` rows.** The path's turn rate `wp`, taken from the board's own velocity, swung ±5–9 rad/s
+with a period of about 0.5 s. When the hand turns the 2.5 kg board, the fins push it sideways at once, so its own
+velocity turns too, and the feed-forward returns that turn to the hand. U.5 #8 fails as registered. U.2's held rows are
+reported as they are, read by achieved slide. The yaw closure with ω after the hand held (slope 1.003–1.007,
+R² ≥ 0.9996).
+
+U.6 (3)'s arms were not run. Their queue was stopped at 03:24 before any job started, because they would have ridden
+the same broken hold.
+
+**The fix (probe env `SLIPHOLD=sys`; unset, nothing changes):**
+- The slide and the path's turn rate are taken from the system's velocity through the water at the board:
+  v_sys = (m_b·v_b + m_r·v_r)/(m_b + m_r) − the flow at the board. This is the 75 kg system, not the 2.5 kg board.
+- Gain 4/s; clamp ±1.5 rad/s.
+- Otherwise as U.2: after the step's last row, a couple on the board alone, and the `sh` row. The row adds `mode`
+  'sys' and `slipB`, the board's own slide before the hand.
+- Bundle `sys-probe.mjs` (`build.sh p13c`).
+
+**The runs:** run `p13c`, Big seeds 1–4, 8 s, one process per seed.
+- Variants: A0, R (`&hull=rail`), B (`&buoyFrame=hull`) and T (`&finToe=0`).
+- Scripts: `hisway:slip0`, `slip2`, `slip4`, `slip6`, `slip8` and `slip10` for every variant. That is more than U.6's
+  three, because variants share the script list.
+- Env: `PEEL`, `FINTAP`, `PITCH`, fins ×1 and `SLIPHOLD=sys`.
+
+**The read:**
+- As U.2 and U.6, binned by the board's own achieved slide. The system's achieved slide is given per target.
+- The balance slide per variant.
+- The arms against A0 on the same seeds and waves.
+
+**The rig's check (#8b, 0.5):** on A0, the system's achieved slide p50 is within 1° of the target for the targets
+0–6, and the hold saturates on under 10 % of the steps.
+- If #8b fails, the U.7 rows are still read by achieved slide, and the arms are compared bin by bin.
+- U.5 #9–#12 are scored on both rigs.
+- U.6 (3)'s predictions are scored on U.7's arms.

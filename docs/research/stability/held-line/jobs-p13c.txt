@@ -1,0 +1,5 @@
+# 3.9q phase 13, amendment U.7: the fixed hold (SLIPHOLD=sys) with A0 and the three arms in one process per seed, Big seeds 1-4, 8 s.
+p13c|A0=@1,8;R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|1|big|hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/sys-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p13c|A0=@1,8;R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|2|big|hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/sys-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p13c|A0=@1,8;R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|3|big|hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/sys-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
+p13c|A0=@1,8;R=&hull=rail@1,8;B=&buoyFrame=hull@1,8;T=&finToe=0@1,8|4|big|hisway:slip0,hisway:slip2,hisway:slip4,hisway:slip6,hisway:slip8,hisway:slip10||<scratch>/bin/sys-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys
