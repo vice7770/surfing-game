@@ -7,6 +7,7 @@ import { DEFAULT_SURFER, SURFER_BODIES, type SurferBody } from '../game/SurferCh
 import { buildBoardShape } from '../physics/boardShape';
 import { BeachWalker } from './BeachWalker';
 import type { BeachFootPlacement } from './BeachWalkRig';
+import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
 import { BONES } from './rig/humanoidBones';
 import { readGlbSkeleton } from './rig/glbSkeleton';
@@ -31,7 +32,7 @@ function loadAvatar(id: SurferBody = DEFAULT_SURFER.body) {
 }
 
 function gripWorld(walker: BeachWalker): Vector3 {
-  const shape = buildBoardShape();
+  const shape = BEACH_BOARD_SHAPE;
   const board = walker.group.children[0];
   const station = 0.64;
   const { width, rocker } = shape.curves;
@@ -43,6 +44,16 @@ function gripWorld(walker: BeachWalker): Vector3 {
 
 describe('BeachWalker input integration', () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it('rounds the carried outline while preserving the reference grip section', () => {
+    const shape = BEACH_BOARD_SHAPE;
+    const ridden = buildBoardShape();
+    expect(shape.curves.width(0)).toBeLessThan(ridden.curves.width(0) * 0.25);
+    expect(shape.curves.width(0.94)).toBeGreaterThan(ridden.curves.width(0.94));
+    expect(shape.curves.thickness(1)).toBeLessThan(ridden.curves.thickness(1));
+    expect(shape.curves.width(0.64)).toBe(ridden.curves.width(0.64));
+    expect(shape.curves.rocker(0.64)).toBe(ridden.curves.rocker(0.64));
+  });
 
   it('turns from a simulated gamepad stick, keeps the carried board at the hand, and stops on neutral', async () => {
     loadAvatar();
@@ -198,7 +209,7 @@ describe('BeachWalker input integration', () => {
     walker.reset(new Vector3(15, heightAt(15, 15), 15));
     const placements = (walker as unknown as { feet: Record<'left' | 'right', BeachFootPlacement> }).feet;
     const board = walker.group.children[0];
-    const shape = buildBoardShape();
+    const shape = BEACH_BOARD_SHAPE;
     const centre = new Vector3().copy(shape.centerOfMass);
     const shoulder = bones.get(BONES.arm.right)!;
     const elbow = bones.get(BONES.foreArm.right)!;

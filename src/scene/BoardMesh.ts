@@ -16,6 +16,8 @@ const WAX_SIZE = { width: 128, height: 512 };
 const PAD = { from: 0.008, to: 0.2, inset: 0.012, thickness: 0.006, groove: 0.0025, grooves: 9, kick: 0.018, kickLength: 0.03 };
 const FIN_THICKNESS = 0.006;
 
+export type BoardVisualShape = Pick<BoardShape, 'length' | 'curves' | 'taper' | 'centerOfMass'>;
+
 function texture(pixels: Uint8Array, width: number, height: number, colour: boolean): DataTexture {
   const map = new DataTexture(pixels, width, height);
   if (colour) map.colorSpace = SRGBColorSpace;
@@ -35,7 +37,7 @@ function texture(pixels: Uint8Array, width: number, height: number, colour: bool
  * (`THRUSTER`). The group's origin is the board's centre of mass, so a
  * snapshot pose places it directly.
  */
-export function createBoardMesh(shape: BoardShape, design: BoardDesign = BOARD_DESIGNS[0]): Group {
+export function createBoardMesh(shape: BoardVisualShape, design: BoardDesign = BOARD_DESIGNS[0]): Group {
   const { width, rocker, thickness } = shape.curves;
   const positions: number[] = [];
   const uvs: number[] = [];
@@ -135,12 +137,12 @@ export function createBoardMesh(shape: BoardShape, design: BoardDesign = BOARD_D
 }
 
 /** The deck's top at fraction s along and u across (−1 at the right rail, +1 at the left). */
-function deckTop(shape: BoardShape, s: number, u: number): number {
+function deckTop(shape: BoardVisualShape, s: number, u: number): number {
   return shape.curves.rocker(s) + shape.curves.thickness(s) * (1 - shape.taper * u * u);
 }
 
 /** A foam traction pad over the tail: longitudinal grooves and a kick at the tail, inset from the rails. */
-function createPad(shape: BoardShape, design: BoardDesign): Mesh {
+function createPad(shape: BoardVisualShape, design: BoardDesign): Mesh {
   const rows = 24;
   const columns = 18;
   const positions: number[] = [];
@@ -196,7 +198,7 @@ function createPad(shape: BoardShape, design: BoardDesign): Mesh {
 }
 
 /** The thruster's three fins, each where and as big as `THRUSTER` places it, toed in toward the stringer. */
-function createFins(shape: BoardShape): Group {
+function createFins(shape: BoardVisualShape): Group {
   const fins = new Group();
   fins.name = 'fins';
   const material = new MeshPhysicalMaterial({ color: '#2b3a40', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
