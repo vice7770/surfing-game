@@ -12,8 +12,8 @@ after letting go, and how deep depends on the water's flow law.
 - **The kinematic flow (K, `&flowW=kinematic`):** on the same meetings, pressed at the same moment on the same face, the pair sits
   0.74–0.88 m deep and the on-time dive hands back in 12 of 25. Over 176 paired meetings, K hands back in 70 and T in 20.
 - **The nose-up at 0.3 s is the wave's face, not the dive,** on both waters. A paddler who does not dive pitches more.
-- **Pressed before the face,** the board goes under nose first and keeps the paddler 4–5 m back instead of 11–13 m on top.
-  It still stays deep, and on T it times out.
+- **Every far-out dive keeps the paddler about 8 m back,** against about 16 m for a paddler who stays on top (T, six seeds).
+- **Pressed before the face,** the board goes under nose first. It still stays deep, and on T it times out.
 
 The waters: today's (T), and T's address with `&flowW=kinematic` (K, paired with T by A1), on the Canyon, Big, `&barBreak=vb`, his
 address (REGISTRATION §2). The input: part 4's bot paddlers at its
@@ -144,8 +144,8 @@ do not cause it. The terms that lift the nose are the hull law and the plate, on
 | K | 5–15° | 29 | −8° | 45° | 1.11 m | 13 | 5.6 |
 | K | 15° and more | 98 | −6° | 62° | 1.10 m | 48 | 6.6 |
 
-Pressed before the face, the dive works as a dive: the nose goes first and the setback is the smallest. But it goes deepest,
-and it hands back least on both waters. In the picture's middle row it over-rotates to −85°, and after letting go it turns end over end and hangs
+Pressed before the face, the dive works as a dive: the nose goes first. On seeds 1–3 the setback is also the smallest, but not
+over six seeds (§8). It goes deepest, and it hands back least on both waters. In the picture's middle row it over-rotates to −85°, and after letting go it turns end over end and hangs
 deep. The 2.5 m timing presses on the face in most meetings (median slope 15°).
 
 ## 6. Phase 2: the options, each with its cost (no switch built, per the checkpoint)
@@ -195,9 +195,29 @@ dive's muscle programme. So these are options:
 | C1 passes on both waters | 0.85 | **yes** |
 | M1 met on seeds 1–3 | 0.50 | **no** (on top and late on 2 seeds) |
 
-## 8. K and seeds 4–6
+## 8. Seeds 4–6 (gated by M1, A1)
 
-To come.
+**T, seeds 4–6** (6 min each, staggered every 4 s, no sweep). Seed 4 had no far-out meeting with the paddler lying on its board.
+Over all six seeds ([out/read-T-s1-6.md](out/read-T-s1-6.md), [out/drivers-T-s1-6.md](out/drivers-T-s1-6.md)):
+
+- **M1 is met on T:** on top 67 (seeds 2, 3, 5, 6), on time 81 and early 82 (seeds 1, 2, 3, 5, 6), late 60 (seeds 2, 3, 5, 6),
+  and the sweep's starts 23–24 each (seeds 1–3; A1 left the sweep out of seeds 4–6).
+- **The ends** are unchanged:
+  - hand-backs: on time 2 of 81, early 6 of 82, late 4 of 60; time-outs the rest; no grip lost;
+  - the depth test fails longest in 285 of 314;
+  - after letting go, the deck sits 1.03–1.04 m deep and the swimmer 0.79–0.82 m, rising through the water at 0.04–0.06 m/s.
+- **The setback:** on time 8.1 m, early 9.7 m, late 14.8 m; on top 15.8 m, with 55 of 67 boards kept.
+- **The nose-up**, 205 timed dives:
+  - before the press, 23° = 12° slope + 11° trim;
+  - at 0.3 s, a turn of −4° against the surface (0 of 205 above 20°);
+  - the highest world pitch 49°, at 0.75 s;
+  - the largest nose-up term over 0–0.3 s: the plate in 177 of 340 dives, the hull law in 136.
+- **M2:** 2006 of 2007 windows close.
+- **A correction to §5.** On seeds 1–3, the dives pressed before the face had the smallest setback (4.9 m). Over six seeds they
+  do not: 7.9 m before the face, 8.6 m at 5–15°, 7.8 m on the face. Hand-backs are 3 of 69, 7 of 82 and 14 of 156.
+
+**K, seeds 4–6:** running when the coordinator's frame-rate hold paused them (21:19 UTC, seeds at 124, 88 and 81 s of sea). Their
+rows are added when they finish.
 
 ## 9. For Vicente
 
@@ -208,6 +228,22 @@ To come.
 - That nose-up is not what loses the dive. Even dives that go down nose first fail.
 - In today's water every far-out dive ends the same way: after letting go, the board and the body stay about 1 m under and come up
   far too slowly. So the 6 s timer runs out before the climb back on. In the other water we are testing (K), half of them do get back on.
-- Pressed early, before the face, the dive does go under and keeps you about 5 m back instead of 13 m on top. It just doesn't
-  come back up in time.
+- Every dive still keeps you about 8 m back, where staying on top costs you about 16 m. Pressed early, before the face, the board
+  does go under nose first. It just doesn't come back up in time.
 - The fix I'd build after one more measurement is a "come up" move after the dive: pull the nose up and kick up along the board.
+
+## 10. The registration's timing
+
+| commit | time (UTC) | governs | its first run |
+| --- | --- | --- | --- |
+| 52d1856f, the registration | 18:13:18 | the flat run, T seeds 1–3 | 18:13:28–18:13:43 |
+| 169b3e1b, A1 | 18:32:58 | K seeds 1–3 (paired), seeds 4–6 | K s1 19:41:38; T s4 20:27:30; K s4 21:05:34 |
+| 2a9bc6e4, A2 (a reading rule) | 18:35:08 | the readings only | none |
+| 9c67cc68, A3 (readers) | 19:01:35 | the readings only | none |
+
+- A1's bundle was rebuilt at 18:33:40. T's seeds 1–3 kept the 52d1856f bundle, kept as `<scratch>/39k6/bin/duck-far-52d1856f.mjs`.
+- A1, A2 and A3 were each written after reading some of T's rows from seeds 1–3, as each says. A2's rule and A3's two
+  exploratory readings are labelled as such.
+- The gate was written at 19:49:56 (`run`), after T's seeds 1–3 finished (19:41:38–19:41:48).
+- A1's timetable put the last row at about 21:15. The gated T runs took longer (to 21:06), and the K runs were paused by the
+  hold at 21:19.
