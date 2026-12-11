@@ -5357,7 +5357,7 @@ Items 46–47 are anchored on version 86's text (`claude/ride-everything` eec2e8
     that is your call; P2 and the firmer ankle cap stay candidates, and the builder does not recommend the cap.
 
 Items 48–55 are anchored on version 88's text (`claude/ride-everything` d3db7a04), quoted rather than by line. They
-report phase 16 (`claude/held-line`, the commit in this README's history; tests only).
+report phase 16 (`claude/held-line` d6856079; tests only).
 
 48. **Line 8, the version note**, before "Version 88, 2026-12-11: correction": add "Version 89, 2026-12-11: 3.9q phase
     16 (the three test hands rerun inside the step that shares the board's motion with the water and your feet: the
@@ -5393,7 +5393,7 @@ report phase 16 (`claude/held-line`, the commit in this README's history; tests 
       same wrong way, … being checked the same way." with "All three test hands, and the ninth phase's heading hold,
       have been rerun inside that step: see the sixteenth phase."
 54. **"Next, its sixteenth phase, in tests only: rerun the three test hands …"**: done. In its place, a new item:
-    "Its sixteenth phase (`claude/held-line`; tests only) put the three test hands inside the step that shares the
+    "Its sixteenth phase (`claude/held-line` d6856079; tests only) put the three test hands inside the step that shares the
     board's motion with the water and with your feet, and reran them on the same 15 waves:
     - **The correction confirmed.** A 10 N·m kick outside that step rolled the board 15° in 0.05 s; inside it, 0.23°,
       because the board shares the push with you and with the water.
