@@ -7,7 +7,9 @@ usage: python3 -I downmoment.py <turns.jsonl of climbread.py> <runs dir>/held [S
 The question it answers: is a fall just after the turn down's trigger a fall of the turn back, or the up turn's own
 end? Per group, medians at the step the trigger fires (T1, T2 or T3):
 - from his catch (the reader's records): the seconds from the trigger to the fall, the body's bank at the trigger (toward
-  the up turn), the speed through the water there and at the fall, by how the ride ends;
+  the up turn), the speed through the water there and at the fall, by how the ride ends; and the rail's largest value
+  in the up turn (the label to the trigger, or to the last standing row), with the first climbs whose rail passes 50 deg
+  (the stick's full lean is 50 deg, and the rail runs about 7 deg under the body's lean);
 - on the held start (the probe's samples and its tap): the seconds after the label, the speed, the metres ahead of the
   crest, the heading from the wave's travel, the board's yaw rate (the tap's `om`, about the world's up, deg/s, + the up
   turn's way), the lean asked, the body's bank and the rail on the water (deg, + into the up turn; the bank is capped
@@ -52,6 +54,24 @@ def catch(path):
     print('## From his catch: the first climbs that reach the turn down\n')
     print(table(['arm', 'reach the turn down', 'how it ends', 'n', 's from the trigger to the fall p50', 'body\'s bank at the trigger ° p50',
                  'of them at 50° or more', 'vW at the trigger', 'vW on the last standing row'], rows))
+    print()
+    rows = []
+    for arm in ('A0', 'P2'):
+        mine = [r for r in recs if r['arm'] == arm and 'climb' in r['script'] and r['ord'] == 1]
+        top = {}
+        for r in mine:
+            rails = [row[3] for row in r['ser'] if row[3] is not None and row[0] <= (r['down']['t'] if r.get('down') else 99)]
+            top[id(r)] = max(rails) if rails else None
+        ends = []
+        for r in mine:
+            if r['end'] not in ends:
+                ends.append(r['end'])
+        for end in sorted(ends):
+            g = [r for r in mine if r['end'] == end]
+            rows.append([arm, len(mine), end, len(g), f(med([top[id(r)] for r in g]), 1), sum(1 for r in g if top[id(r)] is not None and top[id(r)] >= 50)])
+        rows.append([arm, len(mine), '**all**', len(mine), f(med(list(top.values())), 1), sum(1 for v in top.values() if v is not None and v >= 50)])
+    print('## From his catch: the rail\'s largest value in the up turn, by how the first climb ends\n')
+    print(table(['arm', 'first climbs', 'how it ends', 'n', 'the largest rail ° p50', 'of them 50° or more'], rows))
     print()
 
 
