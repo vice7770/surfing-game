@@ -40,6 +40,18 @@
   - **G11** runs on Opus at high, on `claude/foam-body` from `claude/ride-look-legs` c3409c54.
     - Its brief, `docs/research/water-look-g11/BRIEF.md`, is updated in this commit. It now starts with phase 0b: find
       why the foam stands mid-face with a hard cut, and hand back with pictures before any fix.
+- **Status, 2026-12-11, about 19:03 UTC (surfer track): 3.9r phase 1 is reviewed (Snap is a banked carve); 3.9h has resumed; the snap's next step is put to him.**
+  - **3.9r** (`claude/fast-snap` 261f6275, Fable): today's Snap turns about 1° by 0.5 s and 13–14° by 1 s at 9.4 m/s on flat water, and 4–7° by 0.5 s on the face.
+    - The lean limits it (about 10° by 0.5 s), then the carve's ceiling at the 50° cap (59–96°/s).
+    - Test couples that swing the board drop the rider in 18 of 18.
+    - Phase 2 stopped, and the game is unchanged.
+    - I verified the code lines and recomputed the pace table from the raw rows.
+  - **Living docs:** How the Surfer Moves version 96 is on this branch at 4b5e6438, and the private page is republished as 1797015691-7217. The consult log is the-record 3f3e18df.
+  - **His question,** sent through the orchestration with `snap-today-options.png`: "Snap is a carve today. What next?"
+    - "Design a pivot first" (recommended): a design round on Fable at xhigh with the advisor, no build. It stops if the design can't keep him up, by his 11-05 rule.
+    - "Leave Snap as it is".
+  - **3.9h has resumed** (at 18:50, HOLD lifted, at most 2 processes): 3.9r changed no `src`, so 3.9h's base stands. A pivot design would follow it on the movement track, unless he puts it first.
+  - **3.9r** is holding for my message. It is continued only if he picks option 2 or 3 and that work suits its context.
 - **Status, 2026-12-11, about 17:46 UTC (surfer track): his climb answer is "Board under, then climb"; P2 is closed.**
   - **His answer,** at about 17:35 UTC through the orchestration, is part 5's option 1. He kept the order: the duck dive measurement, then the climb fix. The model is Opus.
   - **The climb fix is queued as 3.9k part 7.**
