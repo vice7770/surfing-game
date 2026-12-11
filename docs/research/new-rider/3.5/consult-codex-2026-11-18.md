@@ -10744,3 +10744,53 @@ It reports the bank the lean produces, V.7, the falls and their place, the momen
 - 3.9h waits for the line.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · 3.9q phase 18 reviewed: a lean asked through the stick neither carries the bank nor makes it
+
+**The builder's result** (`claude/held-line` 57836b4f, docs 1a0d4909; tests only, no `src`):
+- **Registration:** AA at 07:58, before the runs (08:09–08:13).
+- **The lean:** asked 10° or 15° into the face through his stick's own channel. The chain is `rider.steer`, then `wantOwn = steer × RAIL_RANGE`, eased into `leanAsked` at 1.4 rad/s, then `leanIn`, then the predictor. On A0 the plan library is empty.
+- **The arms:** the lean was asked on phase 17's pair (bank20b) and alone, with no bank hand. U.7's heading hold stays.
+
+**Verified with my own scripts** [M]:
+- **Controls:** bank20b is equal to p17's in every kind. slip0 is equal to p16h's in every kind except the new `bd`.
+- **Falls**, within 2 s / within 4 s / by 8 s:
+
+  | arm | falls |
+  |---|---|
+  | slip0 | 0 / 0 / 8 |
+  | lean10 | 0 / 0 / 9 |
+  | lean15 | 1 / 1 / 11 |
+  | each pair arm | 15 / 15 / 15 |
+
+- **V.7:** every arm fails. lean10 is −144.4 N with 2, lean15 −136.9 N with 2; the pairs are −117 to −127 N with 0.
+- **β p50 (p10/p90)** while standing, tS 0.25–3 s:
+
+  | arm | β |
+  |---|---|
+  | slip0 | 2.1 (−0.2/17.2) |
+  | lean10 | 3.5 (1.7/14.2) |
+  | lean15 | 4.1 (2.0/14.8) |
+
+- **Not re-derived:** the body stopping 12–15° short of the ask, the rider's roll (+14/+22 against −14), the yaw hand, the reserve, and the water's stiffness curve (a post hoc cross-arm read: 15–20 N·m/deg near flat, about 1 between 15° and 25°).
+- **Not adopted into the page:** the builder's HtSM item 62, a lean-channel entry in the stick list. Its lines are `claude/held-line`'s, while the page's function lines are `claude/turn-entry` a1f22e33's, so the lines need checking against that revision first.
+
+**Reading** [I]:
+- The lean asked adds about 30 N·m of the rider's own push, half of what a held 15–20° bank takes.
+- The water takes it back near flat.
+- The body stops well short of the ask.
+
+**Dispatched, phase 19** (08:23 UTC; same builder, opus, high; reads first, a registered tap only if the rows lack something):
+- **The question:** what stops the body short of the ask?
+  - (1) the force line, which the path curving down the face (about 11° by 2 s) tilts toward the beach;
+  - (2) the balance trimming the ask;
+  - or (3) something else.
+- **The time windows:** it reads the asked, target and actual lean, the force line's tilt (centripetal and slide parts), the centre of mass against the feet and the uphill rail, the rider's roll and the ankle.
+- **The comparison case:** bank20's carve up the face.
+- **The prior attempts it checks:** the September body-lean and lean-in studies, 3.5r `?faceTrim`, and 3.6z.
+
+**Living docs:** How the Surfer Moves version 91 (`claude/ride-everything` a7338414; the private page republished).
+
+**Open for Vicente:** the build (P2, or a lean into the face with the bank and a turn down before the crest), the ankle cap, `?flowW` and the other direct pushes. 3.9h waits for the line.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
