@@ -163,6 +163,23 @@
   - **G11** runs on Opus at high, on `claude/foam-body` from `claude/ride-look-legs` c3409c54.
     - Its brief, `docs/research/water-look-g11/BRIEF.md`, is updated in this commit. It now starts with phase 0b: find
       why the foam stands mid-face with a hard cut, and hand back with pictures before any fix.
+- **Status, 2026-12-11, about 20:32 UTC (surfer track): 3.9s phase 0 (the advisor's read) is checked and committed; 3.9r's weight figures are corrected; the brief has Amendment A.**
+  - **The read** is at `claude/snap-pivot` b399e44e, with my signed note. Its main points:
+    - the yaw is cheap;
+    - the rider's weight at the fins is the switch that stops the water resisting;
+    - a quarter pivot in 0.5 s on flat water at 9 m/s cannot be ridden away;
+    - a bounded drift of 30–45° looks rideable;
+    - the largest gap is on the rider's side: nothing in the body rides a slide.
+  - **The correction:** 3.9r measured Snap's pressure centre from the board's mid-length, not the stance's middle. Today's Snap keeps the weight 0.3–0.4 m ahead of the fins, and `tail10` moved it only 0.01–0.02 m.
+    - Corrected in `claude/fast-snap` 70d06304 and How the Surfer Moves version 98 (3a5ee0a5; page 1797021008-ccfe).
+    - The consult log is the-record ce93adc3.
+  - **Amendment A** (before any row):
+    - F1b, the exit: the slip under 15° and a swing back of 20° or less, 1.0 s after the release;
+    - a 5.0 m/s cell;
+    - phase-1 checks;
+    - the fins' law in scope behind a switch.
+  - **The owner's questions** go to him at the phase-1 checkpoint: is a bounded drift a snap for him, may flat water differ from the face, and does he reopen the face's slope.
+  - **The designer** still starts after 3.9h.
 - **Status, 2026-12-11, about 19:20 UTC (surfer track): his Snap answer is "Design a pivot"; round 3.9s is registered (design only); the advisor's read is running.**
   - **His answer** came at about 19:09 UTC, from the buttons "Design a pivot" and "Leave Snap as is". He kept the order: after 3.9h.
   - **3.9r's picture is corrected** (`claude/fast-snap` fcbd000c): its face curves were the kinematic water's rides, and the README's medians stand. The consult log is at 992a9757.
