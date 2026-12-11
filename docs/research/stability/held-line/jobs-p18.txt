@@ -1,0 +1,5 @@
+# 3.9q phase 18, amendment AA.2: the lean asked toward the face through the stick, on the pair (bank20b) and alone (slip0's yaw hand only), with their references; Big seeds 1-4, one process per seed.
+p18|A0=@1,8|1|big|hisway:bank20b,hisway:bank20b:lean10,hisway:bank20b:lean15,hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/lean-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on
+p18|A0=@1,8|2|big|hisway:bank20b,hisway:bank20b:lean10,hisway:bank20b:lean15,hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/lean-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on
+p18|A0=@1,8|3|big|hisway:bank20b,hisway:bank20b:lean10,hisway:bank20b:lean15,hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/lean-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on
+p18|A0=@1,8|4|big|hisway:bank20b,hisway:bank20b:lean10,hisway:bank20b:lean15,hisway:slip0,hisway:lean10,hisway:lean15||<scratch>/bin/lean-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push,BODYROW=on

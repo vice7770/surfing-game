@@ -2912,3 +2912,99 @@ No prediction changed.
   are reported when they come.
 - **The timing:** the main runs start while the smoke finishes, three at once, and the fourth when the smoke's
   process ends.
+
+## Amendment AA (07:57 UTC, phase 18, before any run): the lean asked toward the face through his stick
+
+**The coordinator's brief** (07:51) asks two things, with his body asked to lean into the face through the player's own
+lean channel:
+1. Can the balance then carry the bank's moment, paired on his body?
+2. Without a bank hand, does the lean alone bank the board toward 20° and hold the line?
+
+Tests only, probe-only, from b39a2890.
+
+### AA.0 The lean channel (read from the source at b39a2890)
+His stick's steer reaches the rider as `rider.steer = input.steer` (`src/physics/RideSession.ts:577`). On his address
+(A0: `flows=three` with the shipped, empty plan library, so the movement is today's), the stick's lean then runs:
+1. **The ask** (`AttachedRider.ts:4799`): `wantOwn = steer × RAIL_RANGE` (50°, `:645`), plus the hand's bend (0
+   here), held within ± `most` (`:4790`). `most` is the lean a turn of TURN_RADIUS (4.5 m) holds at the board's speed
+   through the water, and 0 off the plane.
+2. **The ease** (`:4828`): `leanAsked` eases toward it at `leanPace` (LEAN_IN_RATE, 1.4 rad/s, `:778`).
+3. **The balance's reference** (`:5168`, then `:5197`, or `:5196` with an entry mark): `leanIn = leanAsked`, and
+   `predictor.tick(…, −leanIn, …, rail, faceTilt, faceSense, …)`. `rail` is the schedule's rail for that lean
+   (`:5147–5152`).
+4. **What else the stick drives on A0:** past STEER_DEADBAND (0.05), the stick also gates switches A0 does not carry
+   (`turnDip`, `edgeLevels`, `boardFirst`, `reverseDip`, `entryPace`, `hipLead`, `upTurn`). With `flows`, it makes the
+   planner's choice (`:5951`), which with the empty library chooses nothing.
+
+So this is the channel his stick drives on A0. It moves the board only through what the balance does with the lean:
+the ankle and the hips' twist. The twist asked comes from `rotate`, not the stick (`:6108–6114`).
+
+### AA.1 The lean asked (`sline-probe.ts`, scripts `<script>:lean<D>`)
+- **The steer each step:** the script sends s_f · (D / 50) · min(1, tS / 0.25). The ramp is the bank hand's
+  (V_RAMP).
+- **The side s_f:** +1 when the board's left points up the face. It is read once, on the ride's first standing step
+  after the placement, from the board's left and the face's s at the board, then held for the ride.
+- **The ask that results:** `leanAsked` → s_f · D, eased at 1.4 rad/s, within `most`.
+- **The scripts:**
+  - `hisway:bank20b:lean<D>` is phase 17's `bank20b` (the bank hand's moment paired on his body) with the lean asked.
+  - `hisway:lean<D>` is `hisway:slip0` with it: U.7's yaw hand only, inside the solve, and no bank hand.
+- **The env is phase 17's.** `HANDS=yaw+bank+push` acts only on scripts that carry a hand, so on `hisway:lean<D>` only
+  the yaw hand acts: this is the brief's `HANDS=yaw`.
+- **The rows:**
+  - `BODYROW=on` now writes the `bd` row on every held arm, so `hisway:slip0` has it too.
+  - The lean arms' `bd` row adds `ss`, the side.
+  - Nothing else is written differently. The `o` row already carries `ask` and the rider's `bank`, and the `f` row the
+    stick (`st`).
+
+### AA.2 The runs (`p18/A0`, bundle `lean-probe.mjs`, `build.sh p18`)
+Big seeds 1–4, A0, 8 s, his address on the Canyon with `vb`, with phase 17's env. One process per seed:
+- `hisway:bank20b` (the control);
+- `hisway:bank20b:lean10`;
+- `hisway:bank20b:lean15`;
+- `hisway:slip0` (the lean-only arms' reference);
+- `hisway:lean10`;
+- `hisway:lean15`.
+
+### AA.3 The controls
+1. **The controls are phase 17's and 16's rides.**
+   - `hisway:bank20b`'s rows equal `p17/A0`'s byte for byte, on every kind `p17` wrote.
+   - `hisway:slip0`'s rows equal `p16h/A0`'s on every kind `p16h` wrote.
+2. **The ask is made.** On every lean arm, the `o` row's `ask` signed toward the face is within 1° of D at tS 0.5 s
+   on every standing ride. This also checks the side.
+3. **The ledgers close:** roll, qAct on qTot, slope 0.95–1.05 and R² ≥ 0.95, on every arm.
+4. **The yaw hand holds the heading:** the slide error p50 is under 3° on every arm.
+
+**The side check:** on seed 4's first U.7 ride, if control 2's sign is wrong, the runs are stopped, the side fixed in
+a registered entry, and the runs restarted.
+
+### AA.4 The reads (`tools/p16hread.py` in `solve` mode, and `tools/p18body.py`)
+As Z.4, per arm, on U.7's 15 rides:
+- the falls placed;
+- V.7;
+- β p50 (p10 / p90) and its split (on the lean-only arms, the bank the lean makes);
+- the ride table at 1, 2, 3, 4, 6 and 8 s;
+- the bank hand's moment and the rider's own, roll and pitch;
+- the ankle;
+- the lowest reserve, and each arm against its reference on the same waves (the stability system's rules);
+- the body's lean from the vertical toward s and its centre of mass against the uphill rail.
+
+**And, new:**
+- the stick, the lean asked and the rider's bank, each signed toward the face, over tS 0.25–3 s and 0.5–3 s;
+- the yaw hand's moment, abs p50 / p90 and toward the low side;
+- each lean arm's change against its reference in the rider's bank toward the face and in the lean from the vertical.
+
+The references: `hisway:bank20b:lean<D>` against `hisway:bank20b`, and `hisway:lean<D>` against `hisway:slip0`.
+
+### AA.5 Predictions [I]
+1. Control 1 passes (0.9). Control 2 passes (0.8). Control 3 passes (0.9). Control 4 passes (0.75).
+2. `bank20b:lean10`: at most 3 of 15 fall within 2 s (0.3). `bank20b:lean15` (0.25).
+3. `bank20b:lean10` holds V.7 (0.2). `bank20b:lean15` (0.15).
+4. `bank20b:lean10`'s ankle |aT| p90 over tS 0.25–3 s is under 96 N·m (0.25).
+5. `lean10` alone: β p50 over tS 0.25–3 s is at least 15° (0.3). `lean15` alone (0.4).
+6. `lean10` alone holds V.7 (0.2). `lean15` alone (0.2).
+7. At most 3 of 15 fall within 2 s on `lean10` alone (0.55), and on `lean15` alone (0.4).
+8. The rider's bank toward the face rises against its reference, p50 over tS 0.5–3 s:
+   - by at least 7° on `lean10` alone (0.5);
+   - by at least 10° on `lean15` alone (0.45).
+9. The yaw hand's abs p50 is at least twice its reference's on `lean10` and `lean15` alone (0.5).
+10. `bank20b:lean10`'s lowest-reserve p50 is at least 0.1 above `bank20b`'s (0.35).

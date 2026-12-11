@@ -1,3 +1,9 @@
+// 3.9q phase 18 (REGISTRATION.md amendment AA): `<script>:lean<D>` (D 10 or 15) asks the body's lean D deg toward the
+//   face through the player's own stick: the script's steer is s_f (D / 50) min(1, tS / 0.25), 50 deg the stick's full
+//   lean (AttachedRider's RAIL_RANGE), s_f the side of the face (+1 when the board's left points up the face, from the
+//   board's left and the face's s at the board on the first standing step, then held for the ride). `hisway:lean<D>` is
+//   `hisway:slip0` with it (the yaw hand only); `hisway:bank20b:lean<D>` is `hisway:bank20b` with it. Its `bd` rows (now
+//   on every held arm with `BODYROW=on`, so on `hisway:slip0` too) add `ss`, the side, on the lean arms.
 // 3.9q phase 17 (REGISTRATION.md amendment Z): `hisway:bank<B>b` and `hisway:bank<B>h` put a share sigma (1 and 0.5) of
 //   the bank hand's moment M (inside the solve, `HANDS` with bank) through the rider: rows 7 and 8 of the standing solve
 //   (the body's lean across and forward, the ankle's and the standing body's pitch unknowns) get -sigma (M.rollAxis) / L
@@ -479,7 +485,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -488,6 +494,9 @@ function parseScript(full: string): Script {
   return { ...base, name: full, shape: (shape ?? 'step') as Script['shape'] };
 }
 function parseScriptBase(name: string): Omit<Script, 'shape'> {
+  // 3.9q phase 18 (amendment AA): the lean asked toward the face through the stick, on the held heading or the pair.
+  const leanMatch = /^(hisway(?::bank20b)?):lean(10|15)$/.exec(name);
+  if (leanMatch) return { ...parseScriptBase(leanMatch[1] === 'hisway' ? 'hisway:slip0' : leanMatch[1]), name, leanDeg: Number(leanMatch[2]) };
   if (name === 'twin') return { name, stance: 'none', steer: 0, trim: 'none', twin: true };
   if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
   // 3.9q: the S-line from a real catch (the controller from tS 0.5 s, or 1.0 s).
@@ -1851,6 +1860,30 @@ function organicMode(): void {
    * 3.9q phase 14 (amendment V.2b): the bank hand's row for the step just run, and its setting for the next step (the
    * face's axes from the water at the board now, the ramped target). Called after `slipHold`, on `hisway:bank<B>` only.
    */
+  /**
+   * 3.9q phase 18 (amendment AA): the stick's steer that asks the lean toward the face. The side is read once, on the
+   * ride's first standing step (after the placement), from the board's left and the face's s at the board.
+   */
+  const lnSample = createWaterSample();
+  const leanSides = new WeakMap<object, number>();
+  const lnLeft = new Vector3();
+  const leanStick = (session: RideSession, since: number, standing: boolean, deg: number): number => {
+    if (!standing || !(since > 0) || !session.rider.attached) return 0;
+    let side = leanSides.get(session);
+    if (side === undefined) {
+      const board = session.board as Any;
+      const p = board.position as Vector3;
+      const under = water.sampleAt(p.x, p.y, p.z, lnSample);
+      const sx = under.outsideDomain ? 0 : under.slopeX, sz = under.outsideDomain ? 0 : under.slopeZ;
+      const nm = Math.hypot(sx, 1, sz);
+      const n = [-sx / nm, 1 / nm, -sz / nm];
+      const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+      const left = lnLeft.set(1, 0, 0).applyQuaternion(board.orientation);
+      side = left.x * s0[0] + left.y * s0[1] + left.z * s0[2] >= 0 ? 1 : -1;
+      leanSides.set(session, side);
+    }
+    return side * (deg / 50) * Math.min(1, since / V_RAMP);
+  };
   const bkSample = createWaterSample();
   const bankHold = (session: RideSession, tS: number, deg: number, body?: number): Record<string, unknown> => {
     const board = session.board as Any;
@@ -2233,7 +2266,9 @@ function organicMode(): void {
     const sStick = slineStick(rider, since, standing, trial.index);
     // 3.9q phase 8 (b): the placed ride's stick (only on `hisway:place`).
     const pStick = sStick === undefined ? placedStick(rider, since, standing, frame) : undefined;
-    const steer = sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
+    // 3.9q phase 18 (amendment AA): the lean asked toward the face (only on `:lean<D>`).
+    const lStick = rider.script.leanDeg !== undefined ? leanStick(session, since, standing, rider.script.leanDeg) : undefined;
+    const steer = lStick !== undefined ? lStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
     delete stance.steer;
     const trim = trimOf(rider.script, standing, since, session, water);
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
@@ -2307,7 +2342,8 @@ function organicMode(): void {
       // 3.9q phase 14 (amendment V): the bank hand's row and its setting for the next step (only on `hisway:bank<B>`).
       if (rider.script.bankDeg !== undefined) emit({ kind: 'bk', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...bankHold(session, t - rider.standAt, rider.script.bankDeg, rider.script.bankBody) });
       // 3.9q phase 17 (amendment Z): the body's place, every standing step of a bank arm.
-      if (BODYROW && rider.script.bankDeg !== undefined) {
+      // (Phase 18: every held arm, so `hisway:slip0`, the lean arms' reference, has them too.)
+      if (BODYROW) {
         const rd = session.rider as Any, bd = session.board as Any;
         bd.updateRotation();
         const R = bd.rotation as number[];
@@ -2317,6 +2353,7 @@ function organicMode(): void {
           d: [r(rpos.x - bpos.x, 4), r(rpos.y - bpos.y, 4), r(rpos.z - bpos.z, 4)], db: [r(rpos.x - base.x, 4), r(rpos.y - base.y, 4), r(rpos.z - base.z, 4)],
           lf: [r(R[0], 5), r(R[3], 5), r(R[6], 5)], hw: r(bd.shape.maxWidth / 2, 4), up: [r(up.x, 5), r(up.y, 5), r(up.z, 5)], L: r(rd.legLength, 4),
           aT: r(rd.ankleTorque, 3), bank: r(rd.bank?.angle, 5),
+          ...(rider.script.leanDeg !== undefined ? { ss: leanSides.get(session) ?? null } : {}),
         });
       }
       // 3.9q phase 15 (amendment W): the constant push's row and its ramp for the next step (only on `hisway:rail<M>`, `nose<M>`).
