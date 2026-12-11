@@ -42,6 +42,22 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 10:53 UTC (surfer track): 3.9k part 4 (the ocean states) dispatched beside 3.9q, on his
+  choice.**
+  - **His choice** (about 10:45 UTC, relayed): "Paddling and ocean (Recommended)".
+    - The round measures lying, paddling, the swim back, the duck dive and the empty board, on today's water and the
+      corrected water.
+    - No game change, about 3 h; then he picks the fixes.
+    - Not picked: the steeper take-off test, and the foam and see-through look round.
+  - **Base:** `claude/ocean-states` e56363a7. It is his ride build (`claude/ride-look-legs` a8cabeee) plus
+    `claude/one-physics` 68d9ab0c: 3.9i's prone probe and 3.9k's K0 docs; a clean merge with no src change.
+  - **Builder** (10:51, opus, high): runs the inventory's section 3 plan (`claude/the-record` 7c43c4b3: D1-D5, C1-C5,
+    probe-only H1-H3, 16 jobs).
+    - It rechecks section 0 and the harness lines first.
+    - It runs at most 4 game processes, with at most 8 on the machine counting 3.9q's.
+  - **Usage:** new plan; weekly 0 % at 10:48 UTC. His 99 % rule stands.
+  - **3.9q:** phase 21 is running: the ankle aimed at the offset from the force line (AD registered 10:04,
+    `claude/held-line` 32cfedbe).
 - **Status, 2026-12-11, 09:57 UTC (surfer track): 3.9q phase 20 reviewed. Holding off the balance's roll push
   doubles the rider's push but leaves it far short; phase 21 (aim at the offset from the force line) dispatched.**
   - **The test** (`claude/held-line` cceeacae, docs b031db32; probe-only rewrite, no src):
