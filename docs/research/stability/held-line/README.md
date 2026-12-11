@@ -95,6 +95,16 @@
     Whether a line across the face holds speed is still not answered by a ride. Next proposed: measure how much side
     grip the board gets at a small slide on that line, and where it acts, against measured planing plates, to tell
     whether a real board would need to slide this far.
+15. On that line the water grips the board at about 10 N per degree of its slide, about 60 % of it at the fins, and
+    that grip acts 0.4–0.5 m behind the board's balance point, behind your feet. At no slide up to 12°, held or not,
+    does it balance the face's pull across the board: the board's path curves down the face instead, about 14° in the
+    first 2 s, and the board gains about 3 m/s as it drops. The fins see almost none of the slide, because the board's
+    slide is its nose swinging about its tail. When a test hand of a few N·m kept the board's heading on its own path
+    (the slide held at 1–2°), every placed board stood for 4 s and two thirds for the full 8 s, on waves where two
+    thirds fell within 2 s without it; so what drops you on this line is the heading's swing, not the missing grip,
+    though the missing grip still bends the line down. The rail band (`?hull=rail`) moves the grip forward to the feet
+    but falls far more; buoyancy along the hull and fins without toe change nothing that matters. Next proposed: the
+    same hand on your own rides from the catch.
 
 Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes and taps, no `src` change. Phase 2
 (below, "Phase 2"): the three arms built behind `?upTurn=`, off by default, and run. Branch `claude/held-line` from
@@ -124,6 +134,12 @@ Round 3.9q (keeping speed out of turns). Phase 1 (accepted at 898e7dad): probes 
   before any split value was read; 0716bead) and T.2c (02:06, the split about the board's own up, before its runs;
   7a293569). Where the side loads act and the weathervane's slope (`tools/p12where.py`) were added after the split was
   read, and are not registered.
+- phase 13: U (02:53, before any row; 8d8dadae; the probe 7b72fa7b), U.6 (03:09, the advisor's additions, before any of
+  their values; 761f4416; `&finToe` 4e50bf0a) and U.7 (03:24, the hold fixed after U.2's own checks failed, and the arms
+  moved onto it, before any of its rows; 6a8d2fb3). These were added after rows were read and are not registered: the
+  face's own low side from the placement (`SIGMA=place`) and the per-step side (`SIGMA=step`); M a·h and the body's
+  water force beside the pull; the centre fin's slide by source and each fin's attack; the falls and the path's turn
+  (`tools/p13turns.py`).
 
 Every number below gives its input, sample, time and frame.
 
@@ -3601,7 +3617,333 @@ with its grip's centre near the feet? If so, the line is lost in the game's side
 What to build, if anything, is Vicente's call, and so are P2 and the firmer ankle cap, which still stand as candidates.
 3.9h waits for the line, as he ruled at about 00:38 UTC.
 
+## Phase 13: the board's side grip at a small slide on the gentle line, by part and by place (amendments U, U.6, U.7)
+
+The coordinator's order (phase 12 accepted at bfa099ea) came from his complaint: "the wave doesnt provide speed besides
+the initial catch". It asked four things on the gentle line (`hisway:band`, fins ×1):
+- the board's side grip per degree of slide, by part;
+- where along the board each part acts;
+- at what slide the water's side force balances the slope's pull;
+- where that force acts against the feet's load centre.
+
+The water-physics advisor's read (`claude/side-grip-read` 015ff42f) added three asks:
+- the hull split by part;
+- the fins by side;
+- three diagnostic arms on the held slides.
+
+Tests only. There is no `src` change, so the stability report is not re-run. P2 was not built, nothing ships, and 3.9h
+stays out.
+
+**The order of work.** Each registration was pushed before the rows it governs:
+- **U (02:53 UTC, 8d8dadae):**
+  - the bins from rows on disk (U.1);
+  - the held-slide rig (U.2);
+  - the contact row and the board's own closure (U.3);
+  - the runs (U.4);
+  - the predictions (U.5).
+
+  The probe was committed after U (7b72fa7b), and the bundle `slip-probe.mjs` was built from that commit.
+- **U.6 (03:09, 761f4416),** the advisor's additions, registered before any of their values was read. The `&finToe=D`
+  option followed at 4e50bf0a.
+- **U.7 (03:24, 6a8d2fb3).** U.2's rig failed its own checks. U.7 fixed the hold and moved the arms onto it before any
+  of their rows. U.6's arms had never run: their queue was stopped before any job started.
+
+**The runs:**
+- `p13/A0`: Big seeds 1–8, A0, 8 s, his address, the Canyon with `vb`.
+  - Flags: `PEEL`, `FINTAP`, `PITCH`, fins ×1.
+  - Scripts: `hisway`, `hisway:band` and the six held slides.
+- `p13c`: seeds 1–4, U.7's hold (`SLIPHOLD=sys`). One process per seed carries A0 and the three arms on the same sea.
+
+Placed rides are a test device (Q.6), as in phases 8–12.
+
+### The controls [M] (`out/p13-control.txt`)
+
+- **Every `hisway` and `hisway:band` row** on seeds 1–8, and every fin-tap row, is byte-equal to phase 12's `p12/A0`.
+  The new `lc` row is the only extra kind.
+- **The system's lateral closure** is (m_b·a_b + m_r·a_r + M·g − F_body)·h against the water's parts on h. It gives
+  slope 1.000, R² 1.0000, residual p50 0.1 N and p90 0.3 N, on 1 925 steps.
+- **The board alone with the measured contact** (`lc`, F_c = −cf; the sign is as presumed) gives slope 1.000,
+  R² 1.0000, residual 0.0 N.
+- **The yaw ledger on the held rides,** against I·dω/dt with ω taken after the hand: slope 1.002–1.007, R² ≥ 0.9996.
+- **Taken from before the hand instead** (phase 11's confound), the slope is −1.03 to −0.84 with R² ≤ 0.23 on U.2.
+  On U.7 the slope is −0.10 to +0.91 with R² ≤ 0.05.
+- **So the hand is kept out of the water's ledger.** It is applied after the step's rows and booked in its own `sh`
+  row.
+
+### Which side is "low": the registered label catches the boards mid-rock [M]
+
+U.1 took the low side from the board's tilt at tS 0.25. The placed boards are mid-rock then:
+- At the placement (tS 0) they lie flat on the face, n·left ≈ 0.
+- Within a quarter second they roll until the downhill rail is 12–38° off the face, and their tilt across the board
+  reverses. This shows on all 7 `band` rides of seed 2 checked, and on every one of the 65 U.7 held rides tilted 3° or
+  more.
+
+So U.1's label names the face's uphill side "low" on most rides, and 60 % of its steps fall in its "< 0" bin.
+
+Two post hoc labels are given beside it:
+- **The face's own low side**, from the tilt at the placement. This is the held rides' own rule.
+- **The side gravity pulls to across the board,** taken per step.
+
+The face's label is the one read below; the other two are in the outputs.
+
+### The side grip by the slide (U.1's bins, unheld `band`; `tools/p13bins.py`) [M]
+
+`p13/A0` `hisway:band`, 28 placed rides (9 left out, tilted under 3° at the placement), tS 0.25–1.5 s, standing, 1 925
+steps. The slide is at the board's centre of mass through the water, + toward the face's low side. Side forces are mean
+N on the high-side axis h (+ up the face, holding the board against the slide). In every bin the pressure is 0.2–2.5 N,
+friction 0.1–1.9 N, and the bed, froth and suction are 0.
+
+| slide, deg | steps | water | fins | rails | radiation | added mass | buoyancy | the slope's pull | water − pull | the system's M a·h |
+|---|---|---|---|---|---|---|---|---|---|---|
+| < 0 | 768 | −92.3 | −37.3 | −8.8 | −27.4 | −8.8 | −9.5 | −42.4 | −49.8 | −51.1 |
+| 0–2 | 212 | −13.4 | −0.8 | 0.0 | −7.9 | −3.4 | −2.2 | 71.3 | −84.7 | −84.9 |
+| 2–4 | 217 | 14.7 | 12.7 | 2.1 | 0.1 | −0.8 | −0.1 | 112.5 | −97.8 | −97.8 |
+| 4–6 | 209 | 43.2 | 25.7 | 4.9 | 7.3 | 2.4 | 1.6 | 155.1 | −111.9 | −111.9 |
+| 6–8 | 208 | 58.3 | 31.3 | 7.9 | 10.4 | 4.6 | 1.9 | 179.3 | −120.9 | −121.0 |
+| 8–10 | 102 | 67.5 | 42.1 | 10.4 | 8.9 | 1.8 | 1.7 | 186.8 | −119.3 | −119.4 |
+| ≥ 10 | 209 | 113.4 | 61.5 | 17.3 | 16.4 | 9.4 | 4.3 | 231.7 | −118.3 | −118.7 |
+
+- **Per degree:** about 10 N per degree of slide at the centre from 2 to 12°. The fins give 54–86 % of it in every bin
+  from 2°, the rails 11–15 %, radiation 1–18 %, added mass and buoyancy under 10 % each.
+- **The balance slide.** By U.1's rule (the bins' means, linear between them), **the water does not reach the slope's
+  pull at any slide.** At every slide it falls 85–121 N short. The shortfall is the system accelerating toward the low
+  side across the board, and M a·h matches it within 1.3 N: the path curves down the face.
+  - By the registered label, the water already meets the pull in the first bin (about 1°). That reading comes from the
+    label: its "pull" there is −16 to +13 N.
+  - By the per-step label, the water falls 62–125 N short in every bin.
+- **The water and the pull both grow with the slide.** The bins with more slide are the steps with more tilt across the
+  board (the pull 71 → 232 N).
+- **Against phase 10 [M].** Phase 10's 71–102 N pull and 20–115 N grip were read in its own window and label. On this
+  label the 2–8° grip is 15–58 N.
+
+**Where each part acts** (its board-up moment over its side force, m from the board's centre of mass, + forward; the
+centre is 0.833 m from the tail):
+- **The fins** act at −0.55 m, 0.27–0.32 of the wetted length from the tail.
+- **The rails:** −0.06 to −0.11 m.
+- **Radiation:** −0.24 to −0.29 m. **Added mass:** −0.35 to −0.37 m.
+- **The water as a whole:** −0.52, −0.45, −0.42, −0.43 and −0.40 m for the bins 2–4 to ≥ 10. That is
+  0.32–0.43 m from the tail, or **0.36–0.45 of the wetted length from the tail.**
+- **The feet's side load** (from `lc`): −0.13 to −0.20 m. By the registered label it is −0.27 to −0.29 m, and per step
+  −0.23 to −0.27 m.
+- **The water's grip therefore acts 0.2–0.4 m behind the feet in every bin:** phase 12's weathervane, per bin.
+
+**The conditions and the coefficient form, for the water-physics advisor** (p50 per bin from 2°):
+- V through the water 7.4–8.6 m/s, so C_V = V/√(g·b) = 3.5–4.0, with b 0.464 m (`shape.maxWidth`).
+- Roll against the face −0.6 to +5.2° (+ the high rail up). Trim against the face 2.7–3.0°. The pitch row's attack
+  `at` 6.2–7.1°.
+- Wetted area 0.14–0.22 m², wetted length 0.89–1.04 m (from the tail), wetted beam (A/Lw) 0.15–0.24 m.
+- **The water's C_A = F/(½ρV²A):** 0.002, 0.007, 0.010, 0.013 and 0.018 for 2–4 to ≥ 10°, about 0.0014 per degree
+  from 4°. The fins' C_A is 0.002–0.010.
+- **C_b = F/(½ρV²b²):** 0.002–0.014.
+- The full tables are in `out/p13-bins-band-place.md`, with the registered label in `out/p13-bins-band.md` and the
+  per-step label in `out/p13-bins-band-step.md`.
+
+### Why the fins give so little per degree: the slide is the board's yaw about its tail [M] (U.6 (2), the fins' tap)
+
+The centre fin's slide by source, from the tap's velocities (p50, deg, + toward the low side):
+
+| slide bin | the centre's slide | the yaw rate's part at the fin | the flow's difference | the fin's attack |
+|---|---|---|---|---|
+| 2–4 | 3.1 | −2.0 | −0.9 | 0.1 |
+| 4–6 | 5.3 | −4.1 | −1.0 | 0.2 |
+| 6–8 | 7.2 | −5.9 | −1.1 | 0.4 |
+| 8–10 | 9.1 | −8.2 | −1.1 | 0.1 |
+| ≥ 10 | 12.7 | −12.4 | −1.0 | −0.3 |
+
+- The board's "slide" at its middle is almost all yaw about a point near the fins: the nose swings toward the low side
+  while the tail tracks its path. This is phase 11's finding ("the middle slips about 7° while the tail fins meet about
+  half a degree"), now measured bin by bin.
+- **The side fins by side:**
+  - The low-side fin pushes up the face, 28–64 N; the high-side fin pushes down, 25 → 1 N.
+  - Both are fully immersed (p50 0.99–1.00) at every slide from 0°.
+  - At |slide| < 1°, the 3° toe-in squeezes them +25.4 and −27.1 N. **The pair nets −1.7 N, down the face but
+    nothing like the 21 N the advisor bounded**, because the raised fin stays in.
+- **The tap against the board's fin entry:** the tap's three fins sum to slope 0.973, R² 0.967 against the `b` row's
+  `Ffin`·h.
+
+### Phase 12's "wet hull" share, split by part (U.6 (1); `tools/p13hull.py`, `out/p13-hull.md`) [M]
+
+This uses phase 12's own steps and sign (1 236 sliding `band` steps, T.2c). Pooled impulses about the board's up, in
+N m s, + nose toward the slide:
+
+| part | impulse | share of the hull group | share of the water |
+|---|---|---|---|
+| radiation | 124.96 | 70.5 % | 16.2 % |
+| added mass | 51.99 | 29.3 % | 6.7 % |
+| bottom pressure | 0.19 | 0.1 % | 0.0 % |
+| buoyancy (phase 12's "rest") | 46.71 | – | 6.0 % |
+| friction | 25.67 | – | 3.3 % |
+| rails | 20.43 | – | 2.6 % |
+| fins | 503.17 | – | 65.1 % |
+| the water | 773.12 | – | 100 % |
+
+**The advisor was right that the hull's 23 % is not bottom pressure.** It is radiation and added mass. The game pushes
+both along the sampled water-surface normal, not the bottom's (`BoardBody.ts` 1650–1696), like buoyancy
+(`hullForces.ts` 363–375). On a board rolled against the face, all three have a side component.
+- **Buoyancy is a separate 6 %,** not the hull's candidate.
+- **Its side force** in the bins is 0–4 N on this label. By the registered label it is 8.0–14.1 N, or 7–14 % of the
+  water's.
+
+### The held slides (U.2 and U.7; `tools/p13hold.py`, `out/p13-held-u2.md`, `out/p13-held-u7-*.md`) [M]
+
+**U.2's hold failed** (`out/p13-hold-u2.md`):
+- It saturated on 49–72 % of the steps.
+- The achieved slide p50 was −1.0 to 6.5° for the targets 0–10, spread ±13°.
+- All 163 held rides on seeds 1–8 fell within 2 s.
+- **The cause** is in its `sh` rows. The path's turn rate, taken from the 2.5 kg board's own velocity, swung ±5–9
+  rad/s, because the fins push the board sideways as soon as the hand turns it, and the feed-forward returned that.
+
+**U.7's hold** takes the slide and the path from the system's velocity (board and rider), with gain 4/s and a clamp of
+1.5 rad/s, acting as before by a couple on the board after the step's rows. A0, seeds 1–4:
+
+| target | the system's slide p50 (p10 / p90) | the board's own p50 | the hand's moment toward the slide, p50 (p25 / p75) N m | the hand's abs dω per step p50 | saturated |
+|---|---|---|---|---|---|
+| 0 | 1.7 (−1.1 / 6.5) | 1.3 | +1.8 (−0.5 / 5.2) | 9 °/s | 0 % |
+| 2 | 2.0 (−0.3 / 6.7) | 1.3 | −0.4 (−2.3 / 3.3) | 9 °/s | 0 % |
+| 4 | 2.7 (0.2 / 7.1) | 1.9 | −2.4 (−4.8 / 1.1) | 12 °/s | 0 % |
+| 6 | 4.2 (1.2 / 7.8) | 2.3 | −3.8 (−6.9 / −0.4) | 15 °/s | 0 % |
+| 8 | 5.7 (1.7 / 9.3) | 2.9 | −5.5 (−8.9 / −1.5) | 19 °/s | 0 % |
+| 10 | 7.1 (3.1 / 9.9) | 3.3 | −6.8 (−10.9 / −2.8) | 21 °/s | 0 % |
+
+**The hold** is smooth. It reaches about 60–70 % of its target (a proportional hold's steady error), and the board's
+own slide reaches about half the system's. **Its hand holds the nose up the face, away from the slide,** and it grows
+with the target: the weathervane, held back.
+
+**The grip at a held slide** (by the board's achieved slide; A0):
+
+| bin | water | fins | added mass | radiation | rails | buoyancy | pull | water − pull |
+|---|---|---|---|---|---|---|---|---|
+| 2–4 | 44.2 | 14.4 | 11.4 | 10.3 | 4.0 | 2.7 | 173.6 | −129.4 |
+| 4–6 | 73.2 | 29.0 | 21.1 | 12.1 | 5.8 | 3.1 | 213.7 | −140.5 |
+| 6–8 | 80.6 | 39.7 | 18.2 | 9.7 | 8.5 | 2.4 | 228.6 | −148.0 |
+
+- **The grip:** the held board grips about as the unheld one does per degree (the fins 1.1–1.3 times).
+- **Where it acts:** the water acts at −0.38 to −0.41 m, the fins at −0.55 to −0.57 and the feet at −0.23 to −0.24.
+- **The centre fin's attack** stays −0.3 to +0.3°, because the hold acts once per step while the water and the rider
+  swing the board within it.
+- **The balance slide is not reached** in any bin.
+
+**What the hold did to the falls** (post hoc, `tools/p13turns.py`, `out/p13-turns.md`). On the same 15 waves (seeds
+1–4), unheld `band` fell within 2 s on 10, within 4 s on 13, and by 8 s on 14.
+
+| U.7 target | fell within 2 s | within 4 s | by 8 s | the path's turn toward the low side, 0.25 → 2 s, p50 | ground speed p50 |
+|---|---|---|---|---|---|
+| 0 | 0 | 0 | 5 | 13.9° | 8.2 → 11.3 m/s |
+| 2 | 0 | 0 | 13 | 14.0° | 8.2 → 11.3 m/s |
+| 4 | 0 | 3 | 15 | 13.7° | 8.3 → 11.6 m/s |
+| 6 | 7 | 12 | 15 | 13.0° | 8.0 → 11.3 m/s |
+| 8 | 11 | 15 | 15 | 12.9° | 8.2 → 11.3 m/s |
+| 10 | 14 | 15 | 15 | – | – |
+
+**Kept at a slide of 1–2°,** the heading slaved to the path by a hand of a few N·m (p75 ≤ 5), **15 of 15 placed boards
+stood for 4 s and 10 of 15 for the full 8 s.** Unheld on the same waves, 10 fell within 2 s.
+
+The path still turned about 14° down the face by 2 s, and the speed rose by about 3 m/s as the board dropped. Holding a
+larger slide fell sooner.
+
+### The three arms on U.7's hold (U.6 (3)) [M]
+
+These are diagnostics, not candidates. Same seeds and sea, one process per seed. The bins are by the board's achieved
+slide, 2–4 / 4–6 / 6–8°.
+
+- **R, `&hull=rail` (the rail band with its suction):**
+  - **The grip:** water 50.6 / 84.2 / 120.7 N, of which the fins give 10.4 / 28.3 / 43.7. The tilted rail patches'
+    pressure gives 16.7 / 21.3 / 33.6. **Suction gives 0.1 N:** the band's suction barely engages at these slides. The
+    rails' foils are 0, since there are no rail faces on that section.
+  - **Where it acts:** the water acts at −0.27 / −0.32 / −0.30 m, moved forward toward the feet (−0.22 to −0.24).
+  - **The falls:** at target 0, 4 of 16 fell within 2 s, 13 within 4 s and 14 by 8 s, against 0, 0 and 5 of 15 for
+    A0.
+  - **The path:** it turned 6.5° by 2 s, against 13.9°. It holds a straighter path and falls far more.
+  - **At small slide** (< 2°) its water pushes down the face, −31.5 N at 0–2°.
+- **B, `&buoyFrame=hull`:** buoyancy's side force falls 70–80 % (0.5 / 0.8 / 0.7 N against A0's 2.7 / 3.1 / 2.4). The
+  water is 37.9 / 63.2 / 83.0 N. The falls at target 0 are 0, 0 and 5 of 12. Nothing else moves.
+- **T, `&finToe=0`:** the ±25 N toe squeeze is gone. At |slide| < 1° the side pair nets −7.8 N, against A0's −9.0 N,
+  so A0's down-face push at zero slide is not the toe: it is the fins' own −0.5° there. The water is 41.6 / 73.4 / 83.7
+  N. The falls at target 0 are 0, 0 and 7 of 17.
+- **In no arm does the water reach the pull.** The shortfall is 68–232 N in every bin from 0 to 8°, and it equals
+  the system's M a·h.
+- **Prior attempts, cited and not redone:**
+  - `?hull=rail` (3.2u) was refuted in 3.3 under an older balance, and its default was never ruled.
+  - 3.6k: TN 4187's leading-edge force trips the board in a 40–50° carve.
+  - `?buoyFrame=hull` (3.3d) made the paddle slower and missed some waves.
+
+### The predictions, scored
+
+| # | prediction (probability) | result |
+|---|---|---|
+| U.5 1 | the bins' closure passes (0.75) | **hit**: slope 1.000, R² 1.0000 |
+| 2 | 2–4/4–6/6–8 within ±30 % of phase 10's 42/66/66 N (0.6) | **miss**: by the registered label 57.0/81.5/125.7 (+36/+23/+90 %) |
+| 3 | the unheld balance slide is 5–10° (0.65) | **miss**: by the registered label it is met at about 1° (the label's artefact); by the face's or the per-step label it is never reached |
+| 4 | the fins give ≥ 40 % in every bin from 2° (0.6) | **miss** by the registered label (31 and 38 % at 2–4 and 4–6); on the face's label 54–86 % |
+| 5 | the fins' lever is −0.53 to −0.62 m (0.85) | **hit**: −0.57 to −0.60 (registered), −0.55 (face) |
+| 6 | the water's lever is behind −0.23 in every bin from 2° (0.8); between −0.35 and −0.55 (0.6) | **hit; hit**: −0.38 to −0.45 (registered), −0.40 to −0.52 (face) |
+| 7 | suction is 0 (0.9) | **hit** |
+| 8 | the achieved slide p50 is within 1° of the target (0.7) | **miss**: U.2 failed |
+| 8b (U.7) | the system's slide is within 1° for targets 0–6 and saturation is under 10 % (0.5) | **miss**: 1.7/2.0/2.7/4.2 for 0/2/4/6 (the hold's steady error); saturation 0 % |
+| 9 | the held fins are ≥ 2× the unheld at 4–8° (0.65) | **miss**: 1.1–1.3× on the face's label (U.7); U.2 not comparable |
+| 10 | the held balance slide is below the unheld one, at 2–6° (0.6) | **miss**: neither is reached |
+| 11 | the hand's moment is toward the low side and grows from 2° (0.7) | **miss on the registered sign** (U.7: away from the slide, −0.4 to −6.8 N m, growing). As flagged at registration, the two sentences conflicted: a weathervane needs the hand away from the slide, which is what was found |
+| 12 | the held water's lever is further aft (0.55) | **miss**: −0.38 to −0.41 held, −0.40 to −0.52 unheld |
+| 13 | the board's own closure passes (0.75) | **hit**: slope 1.000, R² 1.0000 |
+| 14 | the control passes (0.95) | **hit**: seeds 1–8 |
+| U.6 (1a) | the hull group is ≥ 50 % radiation, with the pressure under 15 % (0.6) | **hit**: 70.5 % and 0.1 % |
+| (1b) | buoyancy is under 10 % of the water's side force in every U.1 bin from 2° (0.7) | **miss**: 14.0/12.8/10.4 % at 2–8° (registered label) |
+| (2a) | the side pair at zero slide pushes down the face (0.6) | **miss** on the registered label (+1.7 N); −1.7 N on the face's label, −9.0 N held |
+| (2b) | the low-side fin is more immersed, p50 (0.75) | **mixed**: by the registered label the low fin is more immersed in every bin from 2° (p50 1.00 against 0.60–0.96); over all steps, and in every bin on the face's label, 1.00/1.00 |
+| (2c) | the tap's fins match `Ffin`: slope 0.95–1.05, R² ≥ 0.95 (0.8) | **hit**: 0.973, 0.967 |
+| (3) R | the held balance slide is ≥ 1° under A0's (0.5) | **miss**: neither is reached |
+| (3) B | buoyancy changes by half or more, and the balance slide is within ±1° (0.5) | **half**: buoyancy −70 to −80 %; the balance slide is not reached, so the second half is not scorable; not a hit |
+| (3) T | the zero-slide pair moves up by half or more of A0's down push (0.7), and the balance slide is within ±1° (0.6) | **miss** (1.2 N of 9.0); the balance slide is not reached |
+
+### What it answers, plainly
+
+1. **The game's water grips about 10 N per degree** of the board's slide at its middle (C_A about 0.0014 per degree).
+   About 60 % of it comes from the fins (54–86 % by bin).
+2. **That grip acts 0.40–0.52 m behind the centre of mass,** 0.36–0.45 of the wetted length from the tail. The feet's
+   side load acts 0.13–0.29 m behind it, ahead of the grip in every bin.
+3. **The fins meet almost none of the slide,** because the board's slide is its nose swinging about its tail.
+4. **At no slide from 0 to 12°, held or not, in any arm, does the water balance the slope's pull across the board.**
+   - It falls 85–150 N short, and the path curves down the face by exactly that much.
+   - Held, the path turned about 14° down in the first 2 s, and the board gained about 3 m/s by dropping.
+5. **A small yaw hold that keeps the heading on the path** (a few N·m, the slide held at 1–2°) kept every placed board
+   up for 4 s and two-thirds of them for 8 s, on waves where two-thirds fell within 2 s unheld.
+
+   **[I]** On this line the rider is dropped by the heading's swing about the path, which the grip behind his feet
+   drives. The lack of side grip curves the line down but does not drop him.
+6. **The rail band moves the grip forward to the feet** through its tilted pressure, not suction, and straightens the
+   path. But it falls far more.
+
+   **Turning buoyancy to the hull's normal, or the toe to 0, changes nothing that matters.**
+
+**Whether a real board would need this much slide is the advisor's to set against planing plates.** The coefficient
+form above is for that. It was not read here, as the brief asked.
+
+### Proposed next step (one)
+
+**The same hold on his own rides.** Run U.7's hold (target 0) on `hisway` from his catch. This is probe-only, with no
+`src` change.
+- **What it would tell:** whether a yaw hold to the path keeps his own rides up and on a line, and how much speed they
+  keep.
+- **What it costs:** the hand's moment, as measured here.
+
+Whether a real fin set and rail supply such a moment is the advisor's question. Whether to build anything is
+Vicente's call, and so are P2 and the firmer ankle cap. 3.9h waits for the line.
+
 ## Not final
+
+- **Phase 13's registered low side (U.1) caught the placed boards mid-rock.** It names the face's uphill side "low" on
+  most rides. The face's own label (from the placement) is post hoc. The registered tables are in
+  `out/p13-bins-band.md`, and the per-step label in `out/p13-bins-band-step.md`.
+- **U.2's hold failed its own checks.** U.7's hold was registered after they were read. It reaches 60–70 % of its target,
+  a proportional hold's steady error, and it acts once per step, so within a step the board still swings: the fins'
+  attack stays near 0.
+- **The hold is a test hand,** a couple on the board alone each step, not a force any part of the board makes. Its
+  moment is a few N·m, but it is applied every step as a rate correction. The falls and the path's turn under it are
+  post hoc (`tools/p13turns.py`), on seeds 1–4's 15 waves.
+- **The arms rode six scripts each,** not U.6's three, because variants share the script list. Each arm stands on a
+  different set of waves (15, 16, 12 and 17 rides tilted 3° or more), because the arm changes the take-off.
+- **The planing-plate comparison was not made here;** it is the advisor's. Bare boards were not run: `BARE` is not
+  supported with variants, and `spawnBare` was removed in 3.8j.
 
 - **Phase 12's T.3 failed as registered.** The world-up read rests on T.3b, registered after T.3 failed and before any
   split value was read. The board-up read rests on T.2c, registered after T's call was read and before its runs.
@@ -3794,7 +4136,7 @@ What to build, if anything, is Vicente's call, and so are P2 and the firmer ankl
 
 ## The edits How the Surfer Moves needs (on `claude/ride-everything`, read at e57d4fec, version 71; line numbers in the HTML)
 
-Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30–32 come from phase 9, with line numbers from version 80 (18575ed7); they were applied in version 81 (30f1cc7b). Items 33–34 come from phase 10, with line numbers from version 81 (30f1cc7b); they were applied in version 82 (eec51f01). Items 35–36 come from phase 11, with line numbers from version 82 (eec51f01); they were applied in version 83 (a93ecf8c). Items 37 onward come from phase 12 and are not yet applied; their line numbers are version 83's (`origin/claude/ride-everything` a93ecf8c).
+Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11–12 in version 74 (59653f02) and items 13–14 in version 75 (50dfeae5), in its wording. Items 15–16 were applied in version 76 (0ba5fae6), and items 17–20 in version 77 (0af095d6). Items 21–23 were applied in version 78 (007ad198), and item 21 was corrected in version 79 (f4592089). Items 24–29 come from phase 8, with line numbers from version 79 (`origin/claude/ride-everything` f4592089). They were applied in version 80 (18575ed7), where item 27 went beside the advisor's Medium reading. Items 30–32 come from phase 9, with line numbers from version 80 (18575ed7); they were applied in version 81 (30f1cc7b). Items 33–34 come from phase 10, with line numbers from version 81 (30f1cc7b); they were applied in version 82 (eec51f01). Items 35–36 come from phase 11, with line numbers from version 82 (eec51f01); they were applied in version 83 (a93ecf8c). Items 37–38 come from phase 12, with line numbers from version 83 (a93ecf8c); they were applied in version 84 (03295fb8), reworded, with a "Next, its thirteenth phase" line added. Items 39 onward come from phase 13 and are not yet applied; their line numbers are version 84's (03295fb8, unchanged at `origin/claude/ride-everything` 19459901).
 
 1. **Line 1129, "3.8y measured where the game's surfer stands in a deep turn…"**: add his place on the held line by the
    speed through the water: 0.10–0.29 m behind 3.8y's band at every speed the line holds above 6 m/s (1b, the table).
@@ -4038,3 +4380,38 @@ Items 1–10 were applied by the coordinator in version 73 (c6960c38), items 11�
       planing plates, to tell whether a real board would need to slide this far (tests and a read only).
 
     The line's last sentence (the balance built on the face's own numbers, the firmer cap on the ankle) stays.
+
+39. **Line 1230 (the tenth phase)**, after "and the slide swings instead of holding.": add "The thirteenth phase measured
+    that grip: about 10 N per degree of the board's slide at its middle, about 60 % of it at the fins, acting 0.4–0.5 m
+    behind the board's balance point. At no slide up to 12° does it balance the face's pull, and the board's path curves
+    down the face by the difference."
+40. **Line 1232 (the twelfth phase)**, after "roughly a third as strong per degree of slide as a lab's flat-water
+    figure.": add "The wet hull's share is the water's push along its own surface (radiation 70 %, added mass 29 %), not
+    the bottom's planing pressure (0.1 %); buoyancy, which the game also points along the water's surface, adds another
+    6 % of the water's push (the thirteenth phase)."
+41. **Line 1233, "Next, its thirteenth phase, …"**: done (`claude/held-line` PHASE13COMMIT; tests only). Its first
+    sentence becomes a bullet list:
+    - Its thirteenth phase measured the board's side grip on the gently steered line, by part and by place along the
+      board.
+    - The water grips about 10 N per degree of the board's slide at its middle, about 60 % at the fins, and acts
+      0.4–0.5 m behind the board's balance point, 0.2–0.4 m behind your feet. The fins meet almost none of the slide,
+      because the board's slide is its nose swinging about its tail.
+    - At no slide up to 12°, held by the test or not, does the water balance the face's pull across the board. The
+      board's path curves down the face by the difference, about 14° in the first 2 s, and the board gains about 3 m/s
+      as it drops.
+    - When a test hand of a few N·m kept the board's heading on its own path (the slide at 1–2°), all 15 placed boards
+      stood for 4 s and 10 for the full 8 s; without it, 10 of the same 15 fell within 2 s. Holding a larger slide fell
+      sooner.
+    - So on this line what drops you is the heading's swing about the path, which the water's grip behind your feet
+      drives. The missing grip bends the line down but does not drop you.
+    - Three diagnostic switches on that hand:
+      - the rail band (`?hull=rail`) moves the grip forward to your feet through its tilted bottom, not its suction, and
+        keeps a straighter path, but falls far more;
+      - buoyancy along the hull changes nothing that matters;
+      - side fins without toe change nothing that matters.
+    - Next (proposed): the same hand on your own rides from the catch, to see whether it keeps them up and on a line,
+      and how much speed they keep (tests only). Whether a real board's fins and rails supply such a moment is the
+      advisor's to set against measured planing plates.
+
+    The line's last two sentences stay: what to build is your call, and the two candidates are the balance built on
+    the face's own numbers and the firmer cap on the ankle.

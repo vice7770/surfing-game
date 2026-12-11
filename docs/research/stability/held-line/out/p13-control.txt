@@ -1,0 +1,27 @@
+03:26:49
+seed 1: p12/A0 16753 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 2: p12/A0 22553 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 3: p12/A0 22499 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 4: p12/A0 13963 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 5: p12/A0 11096 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 6: p12/A0 22543 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 7: p12/A0 6524 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+seed 8: p12/A0 19856 rows over kinds ['b', 'f', 'o', 'p', 'pl', 'pp', 'pt', 'r', 'stand', 'summary', 'w'], differing 0; kinds only in p13/A0: ['lc']
+EQUAL
+seed 1 hisway: fin tap p12/A0 1709 rows, p13/A0 1709, differing 0
+seed 1 hisway:band: fin tap p12/A0 895 rows, p13/A0 895, differing 0
+seed 2 hisway: fin tap p12/A0 2550 rows, p13/A0 2550, differing 0
+seed 2 hisway:band: fin tap p12/A0 992 rows, p13/A0 992, differing 0
+seed 3 hisway: fin tap p12/A0 2549 rows, p13/A0 2549, differing 0
+seed 3 hisway:band: fin tap p12/A0 987 rows, p13/A0 987, differing 0
+seed 4 hisway: fin tap p12/A0 1706 rows, p13/A0 1706, differing 0
+seed 4 hisway:band: fin tap p12/A0 504 rows, p13/A0 504, differing 0
+seed 5 hisway: fin tap p12/A0 1113 rows, p13/A0 1113, differing 0
+seed 5 hisway:band: fin tap p12/A0 608 rows, p13/A0 608, differing 0
+seed 6 hisway: fin tap p12/A0 2617 rows, p13/A0 2617, differing 0
+seed 6 hisway:band: fin tap p12/A0 933 rows, p13/A0 933, differing 0
+seed 7 hisway: fin tap p12/A0 857 rows, p13/A0 857, differing 0
+seed 7 hisway:band: fin tap p12/A0 182 rows, p13/A0 182, differing 0
+seed 8 hisway: fin tap p12/A0 1925 rows, p13/A0 1925, differing 0
+seed 8 hisway:band: fin tap p12/A0 1149 rows, p13/A0 1149, differing 0
+FINTAP EQUAL
