@@ -5,6 +5,86 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 22:55 UTC (coordinator): Codex's main is in his ride build at his word (2074edf4, served on
+  5193), and the surfing physics is unchanged; 5194 and 5195 stopped at his word; G12 resumed after the network drop.**
+  - **His words:** "good now merge all the changes of the wal beach of codex the water and sand and board. The board wont
+    impact tthe surfing physics?" (22:07 UTC).
+  - **The merge:** `claude/ride-look-legs` 2074edf4 is bd2af277 plus `main` 6003bfe9, merged with `--no-ff`.
+    - **What it brings:** Codex's 14 commits since ef78cb8f (12-03):
+      - the Canyon beach walk, with "Walk the beach" on the surf screen, footprints and the carry board;
+      - the scanned dry and wet sand, wet sand through the shallows, and softer draining foam;
+      - the surfers' stretch fabric, softer wet highlights, eyes, hair and wetsuit side panels.
+    - **Three files conflicted, and both sides are kept in each:**
+      - `src/main.ts`;
+      - `src/scene/SpotSeabed.ts`: ?causticSun is kept, with main's sand-texture guard and cache key;
+      - `src/scene/WaterSurface.ts`: main's beach wash is added to the ride build's foam and ?tubeShade is kept. The
+        beach shoreline is applied before ?seeThrough, and the cache key gains '-beach-shoreline'.
+  - **The surfing physics is unchanged. My checks:**
+    - No file under `src/physics` or `src/wave` differs from bd2af277, and no script, config or dependency changes.
+    - **`scripts/stability-ride.ts`, bundled before and after:** "before" is a88d68e1, which has the same src as
+      bd2af277. The two bundles differ only in two drawing constants: a shader text (main's `waterBedAt`), and the sand
+      texture's link with a one-pixel placeholder. So every stability ride runs the same physics code.
+    - **`src/main.ts`:** every change waits on the beach being open (`beachTerrain`). While riding, the camera, the
+      underwater test and the board's shadow are the same calls as before.
+    - **`src/game`:** the merge adds BeachGround (the walk's ground), the walk axes in Controls (the riding inputs are
+      unchanged) and one seabed-texture line in PhysicalMode.
+    - **The boards:** the carried board (`beachBoardShape.ts`) is used only by BeachWalker. The riding board's mesh
+      changes only its type (`BoardVisualShape`).
+    - **Tests:** tsc -b is clean. The 8 test files the merge adds or changes pass (96 tests). The full suite passed 4206 and skipped 47, with 0 failures. It then
+      hit my 20-minute limit under heavy load, with one long file unfinished. G12's scene, wave and game suites on
+      b391ab69, which contains 2074edf4, pass 2706 with 2 skipped. A low-priority rerun of `src/physics` and `src/wave`
+      is going.
+  - **Smoke test on 5193 with his address** (one browser tab, about 2 minutes): the menu, the beach walk and a Canyon
+    paddle-out run with no console errors.
+    - **Not from the merge:** three.js warns every frame that two water programs use 17 and 18 texture units, against
+      the GPU's 16: the tank's water, and the far ocean with `farTable`. The 12-10 ride-build logs show the same two
+      warnings in the same 2:1 ratio, so they predate the merge. Both programs link and draw. The flood of warnings
+      costs some CPU.
+    - **For a second look:** in one beach-walk frame, two sand-coloured patches showed on the water near the break.
+      They were gone a second later. I passed this to G12 with the picture.
+  - **Open, for his eye:** main's scanned sand now sits under his seabed switches (?bedDetail, ?causticSun,
+    ?bedFade=flat).
+  - **Served:**
+    - 5193 serves 2074edf4 from a scratch worktree (launch entry `breakline-ride-look-legs-5193`), and his address is
+      unchanged.
+    - 5194 serves walk-map round 1 (`claude/beach-walk-map` 2adb52b6), at his "can i see the walk i have not tried it".
+    - 5195 serves Codex's main 6003bfe9.
+    - 5194 and 5195 both answered on the LAN.
+    - **His words, 22:52 UTC:** "im not testing walk or anything, you can kill if not using the servers". I stopped 5194
+      and 5195. 5193 stays up with his ride build.
+  - **Network drop, about 22:20–22:30 UTC** (API unreachable, ENOTFOUND): it stopped the G12 builder and the surfer
+    track's two agents. All were resumed by about 22:31, and none had a game running.
+  - **G12 in progress** (`claude/map-edge` c68ed03b, work in progress, behind `?mapEdge=natural`):
+    - **Phase 1 found eight limits:**
+      1. and 2. Phantom bars in the mirror band, x ±200 to ±320.
+      3. The far ocean's hand-over at x ±320.
+      4. The offshore seam at z −480.
+      5. The far-ocean mesh, coarsening to 10/20/40 m rows.
+      6. The sand ending at x −712 and +488.
+      7. The land ending at z +60, where the sky photo shows.
+      8. The wet-sand texture clamped past the tank.
+    - **Phase 2 so far:** the band's colour from the bed beyond the map; the land extended, levelling at 4 m; sand along
+      the shore; wet sand mirrored; the far mesh at 10 m; foam on the far ocean's crests.
+    - **The z −480 seam:**
+      - **Cause:** the ripples' strength is scaled by the foam (0.35 at zero foam). The far ocean has no foam offshore,
+        so its ripples and glitter are about a third weaker.
+      - **The fix:** the far ocean's ripples take the tank's foam, capped at 0.3. It is in c68ed03b, not yet checked in
+        stills.
+      - The waterTime lead was ruled out.
+      - **Still open:** away from the sun path, the far ocean is about 13 levels brighter than the tank.
+    - **The felt check, with the switch on:** 66 of 66 bit-equal over 22 s.
+    - **Still to settle:** whether the pale green in his screenshot is limit 1. My image diff shows the fix changes
+      nothing in that view. The builder fits a camera to his landmarks before its README says so.
+    - **Main merged in:** `claude/map-edge` b391ab69 merges 2074edf4. Both sides are kept in PhysicalMode and SpotSeabed,
+      and the natural wet-sand fold also covers main's `sandTextureFragment`. The off-path digest against 2074edf4 is
+      identical, and no program gains a sampler.
+    - **The after-batch** (2 loads, about 8–10 minutes) started at about 22:52 UTC, under his "Yes, when ready".
+    - **The GPU timing** waits for his word. I asked him at about 22:54 UTC.
+    - **The beach-walk sighting:** the builder reads it as one frame of the barrel mask cutting the water where the
+      tube meshes don't cover, not as a map limit. It is unconfirmed and recorded as a sighting.
+  - **The 21:15 UTC frame-rate run, a note for its record:** the surfer track reports that 3.9h's builder ran about
+    eight short Python readers between 21:16 and 21:33 UTC, and one git push at 21:17, before it read the pause note. No
+    game process ran, so the effect is likely negligible.
 - **Status, 2026-12-11, about 22:39 UTC (surfer track): his pick on 3.9h is A, so the first turn goes to the pivot's designer; part 6's question is still open.**
   - **His word** (22:29:52 UTC): "A: add to designer".
     - The first turn up the face is 3.9s's second target: Amendment B, `claude/snap-pivot` 95a9a485, sent to the designer.
