@@ -76,3 +76,51 @@ Compared with `docs/research/new-rider/3.4/kirra-reference.md` and the movement 
 2. **Disagreement: the arms in a turn.** Kirra: arms spread, one forward one back, moving with the trunk rotation. Here the arms also split their jobs at once (the lead arm out, the rear arm overhead at 5.85, both wide at 16.2 and 17.4), and a hand goes to the rail at 8.7. The map says the two arms do different jobs; this agrees with it and adds a hand to the rail, and the wide-arms row for the wind-up and the exit.
 3. **Agreement:** the held deep crouch (6.75 to 7.95) matches Kirra's tube crouch (hips low and back, front hand trailing); a prior note found no rider holding below about 65 percent for over a second, and this clip shows four consecutive deep frames across at least 1.2 s of the player's clock, **but the slow-motion factor is unknown and the depth is a band, so it cannot yet say the hold passes that bar.**
 4. **Agreement:** the pop-up takes about 0.7 s, inside the map's 0.4 to 1 s, and the tall, low, tall cycle repeats.
+
+## Coordinator's review (Claude Opus 5.5), 2026-12-11, about 16:00 UTC
+
+**Checked:**
+- the five saved key frames against this document (each stamp matches its time);
+- the hand at 8.7, in a 3× crop;
+- every game citation at `c3409c54`.
+
+The readings from frames not saved as files are the reader's alone: 3.3, 3.6, 5.4, 5.85, 6.3, 6.75, 7.65, 7.95, 9.0–10.2, 15.6, 16.2 and 16.8, and the pop-up's survey sheet.
+
+**The rider's name** comes from the uploader's title only, so this review says "the rider".
+
+**Row by row, against his ride build (`c3409c54`, with the switches in his address):**
+
+1. **The arms: "partly", not "not at all".** `?flows=three` is in his address. Under it, the drawn hands follow the arm carriage (`AttachedRider.ts:4184–4208`, `armCarriage.ts`, `threeFlow.ts`):
+   - at rest, both hands low;
+   - on a turn's ask, the lead hand down to knee height toward the inside rail, and the rear arm up and back;
+   - at the top of the stick's throw (0.7 to 1 of it), the rear arm above the head (`armCarriage.ts:163–164`);
+   - as the balance reserve falls from 0.3 to 0.1, both arms out wide, the brace (`threeFlow.ts:49–50`);
+   - the lead hand can also go to the water.
+
+   **All of it is drawing only:** no arm moves the body or the board.
+
+   What the clip shows that the game does not draw:
+   - **both arms wide and level as a wind-up and an exit** while the ride is under control (16.2, 17.4). The game draws them wide only when the reserve is low;
+   - **the lead arm forward and low with the rear arm back and low** (3.6–4.2). `armCarriage.ts:54` records this pairing as not built.
+2. **A hand on the board: "not at all" stands.**
+   - **The crop:** at 8.7 the near hand comes down to the board beside the front foot. This view cannot tell a grip from a touch.
+   - **The game:** the drawn lead hand goes no lower than knee height, 0.22 m across toward the inside rail (`ARM_REACH_LEAD`, `armCarriage.ts:137`), or into the water beside the rail. Nothing holds or touches the board with a hand.
+3. **The snap as a tail slide: "partly" stands. The `?agile=on` clause is withdrawn as the missing piece.**
+   - **Why withdrawn:** `?agile=on` (`PhysicalMode.ts:587`, rider-agile, 2026-11-09) is an older opt-in, not in his ride. No round has shown it serving the new rider.
+   - **What his ride has:** Snap on R1 (RB) or Q, the shoulders wound first (`TWIST_RANGE`), and fins that stall past 18° (`finForces.ts:37`), so the tail can slide.
+   - **What the clip adds is the pace.** The board swings roughly a quarter turn between 16.5 and 16.9–17.1, about 0.4–0.6 s of the player's clock.
+     - This is an image-plane estimate, from a rear view with the camera swinging. The slow-motion factor is unknown.
+     - It agrees with the sensor study's cutbacks: 120–178° in 1.0–1.1 s.
+     - His ride's steady turn aims at about 43–54°/s at 9.5 m/s (How the Surfer Moves, the aim's note).
+4. **A rear foot that goes light: "partly" stands.** The trim moves the weight along the board (`AttachedRider.ts:1170–1171`), but both feet stay planted. No foot lightens or lifts.
+5. **Hands to the front knee: "partly" stands.** One drawn hand reaches knee height (the reach in row 1), and `?flows=three` draws the trunk folding with the turn (`PhysicalMode.ts:631`). In the clip, both hands are at the front knee with the trunk folded about 45° (4.5).
+6. **The pop-up: "partly" stands, with the timing added.**
+   - **The game:** `PUSH_TIME` 0.72 s plus `LANDING_TIME` 0.48 s gives 1.20 s to the feet, a laboratory study's timing. `SETTLE_TIME` then adds 0.8 s rising to the riding stance (`AttachedRider.ts:2283–2285`), so about 2.0 s in all.
+   - **This clip:** from prone to the crouch in about 0.7 s of the player's clock. The slow-motion factor is unknown.
+   - **Clip 35:** about 0.55–0.6 s.
+7. **The shoulders first: "partly" stands, confirmed.** How the Surfer Moves, step 5d: on his pad the twist asked is zero except under Snap. `?flows=three` draws the head looking into the turn and the trunk folding with it, as drawing only.
+8. **Air: not scored, agreed.** `MAX_FLIGHT` = 0.4 s is at `AttachedRider.ts:51`.
+
+**The "have" rows:** `?deepen=on` (`PhysicalMode.ts:627`) reaches the 0.45 m tuck anywhere, so the held low is a stance his ride has. Whether his ride can hold it for 1.2 s through a section like this one is not tested.
+
+**Seen in the saved frames, not in the rows:** at 17.8, one arm goes straight up overhead as the rider tips back off the tail, just before the fall (kf5). It is a reaction inside a fall. It is recorded here and not scored.
