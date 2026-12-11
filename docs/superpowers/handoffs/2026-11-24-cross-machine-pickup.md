@@ -42,6 +42,19 @@
     - how fast a surfer leans into a turn. This needs a camera on the board's nose, or one at water level behind him.
     - how deep the legs bend. This needs a side view at water level with the knees visible.
   - **Open with him:** whether I search the web for such clips, or he sends some.
+- **Status, 2026-12-11, 02:41 UTC (surfer track): clip 39 read and reviewed, clip 40 being read; phase 12 still running.**
+  - **Clip 39** (Noz follow cams, Sydney; `claude/video-ref-39` db69a294, reviewed 4624dd59): a true 60 fps follow cam
+    from a surfer behind.
+    - It adds a vertical re-entry built in order. The trunk folds, one arm is thrown up and back, and the board goes near
+      vertical about 0.65 s after the fold begins, with both feet on the deck. He lands with the arms wide, then holds a
+      crouch in the foam and rises in about 0.3 s.
+    - The read's one leg figure (0.74 at 300.80) is withdrawn: the frame is a rear three-quarter view and the rear leg's
+      thigh is foreshortened.
+    - A method note: at 1440p a frame drawn 180 ms after its seek can be the previous picture, so later briefs wait
+      450 ms.
+  - **Clip 40** (Palm Springs) is being read blind on `claude/video-ref-40`. The movement-map merge for clips 34–40
+    follows its review.
+  - The registry and the consult log are on `claude/the-record` 06b227cf.
 - **Status, 2026-12-11, 02:28 UTC (surfer track): clip 38 read and reviewed, clip 39 being read; phase 12 still running.**
   - **Clip 38** (the Coco Ho session, rider not identified; `claude/video-ref-38` 78cb8ae7, reviewed 33b0e6ae): 720p,
     30 pictures a second.
