@@ -40,6 +40,10 @@ Ride addresses (your full address; only the last part changes):
 The frame rate with `smooth` is **not measured yet**. The coordinator is holding that run until the machine is quiet.
 Until then, treat `smooth` as a look to judge, not a setting cleared for 60 fps.
 
+**His pick (2026-12-11, about 11:50 UTC):** "foamAlbedo=on". The fresh foam uses the cap (C2 step 5i), and
+`=bubbles` is not used. The switch stays off by default until he names a default (handoff rule 17). His ride
+address now ends with `&foamAlbedo=on`, and the frame-rate run below uses it.
+
 ## Part 1: the foam
 
 ### 1. Do the switches still draw as steps 5i and 5j recorded? [M]
