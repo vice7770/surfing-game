@@ -6,11 +6,12 @@ import { physicalSettingsFor } from '../../game/SurfConditions';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
 import { SPOT_OPTICS, beamAttenuation, deepReflectance, diffuseAttenuation, refractedCosine, schlickFresnel, transmittance } from '../waterOptics';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
-import { applyLookSwitches, lookSwitches, seeThroughSwitch, setLookSwitch } from './lookSwitches';
+import { applyLookSwitches, lookSwitchState, lookSwitches, seeThroughKey, seeThroughSmooth, seeThroughSwitch, setLookSwitch, setSeeThroughSmooth } from './lookSwitches';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import {
-  RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SeeThroughLayer, apparentDepth, bendPoint, seeThroughAttenuation, seeThroughComposite,
-  submergedLight, submergedPath,
+  RADIANCE_FACTOR, SEE_THROUGH_KNOBS, SLOW_ATTENUATION, SMOOTH_SAMPLES, SeeThroughLayer, apparentDepth, bendPoint, layerFragment, layerFragmentSmooth,
+  layerVertex, layerVertexSmooth, seeThroughAttenuation, seeThroughComposite, seeThroughFragmentPars, seeThroughSmoothFragmentPars, submergedLight,
+  submergedPath, withSeeThrough,
 } from './seeThrough';
 
 const canyon = SPOT_OPTICS.canyon;
@@ -110,9 +111,10 @@ describe("round G6's see-through water (`?seeThrough=on`)", () => {
     expect(down[1]).toBeLessThan(top[1]);
   });
 
-  it('reads `?seeThrough=on` only, and a room pins it absent', () => {
+  it('reads `?seeThrough=on` and `=smooth` only, and a room pins it absent', () => {
     expect(seeThroughSwitch('?seeThrough=on')).toEqual({ seeThrough: 'on' });
-    for (const search of ['', '?seeThrough', '?seethrough=on', '?seeThrough=1', '?seeThrough=off']) expect(lookSwitches(search), search).toEqual({});
+    expect(seeThroughSwitch('?seeThrough= Smooth ')).toEqual({ seeThrough: 'smooth' });
+    for (const search of ['', '?seeThrough', '?seethrough=on', '?seeThrough=1', '?seeThrough=off', '?seethrough=smooth', '?seeThrough=smoothed']) expect(lookSwitches(search), search).toEqual({});
     const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('seeThrough');
     expect(readFileSync('src/main.ts', 'utf8')).toContain('seeThrough: undefined');
@@ -151,5 +153,70 @@ describe("round G6's see-through water (`?seeThrough=on`)", () => {
       }
       water.dispose();
     }
+  });
+});
+
+describe("round G10's smooth see-through layer (`?seeThrough=smooth`)", () => {
+  afterEach(() => applyLookSwitches(undefined));
+
+  it('is off by default, turns the layer on with its smooth reading, and a room pins both off', () => {
+    expect(lookSwitchState.seeThrough).toBe(false);
+    expect(seeThroughSmooth.value).toBe(false);
+    applyLookSwitches({ seeThrough: 'smooth' });
+    expect(lookSwitchState.seeThrough).toBe(true);
+    expect(seeThroughSmooth.value).toBe(true);
+    expect(seeThroughKey()).toBe('-seeThrough-smooth');
+    applyLookSwitches({ seeThrough: 'on' });
+    expect(seeThroughSmooth.value).toBe(false);
+    expect(seeThroughKey()).toBe('-seeThrough');
+    applyLookSwitches({ seeThrough: undefined });
+    expect([lookSwitchState.seeThrough, seeThroughSmooth.value, seeThroughKey()]).toEqual([false, false, '']);
+    // Smooth alone, without the layer, keys nothing.
+    setSeeThroughSmooth(true);
+    expect(seeThroughKey()).toBe('');
+  });
+
+  it('leaves `on` as it was: the same programs, the smooth ones its rewrites', () => {
+    const water = new WaterSurface(cubic);
+    water.setLook('classic');
+    const fragment = compiled(water.mesh.material).fragment;
+    water.dispose();
+    expect(withSeeThrough(fragment, '0.0')).toBe(withSeeThrough(fragment, '0.0', false));
+    expect(withSeeThrough(fragment, '0.0')).toContain(seeThroughFragmentPars);
+    const smooth = withSeeThrough(fragment, '0.0', true);
+    expect(smooth).toContain(seeThroughSmoothFragmentPars);
+    expect(smooth).not.toContain(seeThroughFragmentPars);
+    // The smooth water reads the second target and weighs each texel by its covered share; no depth texture.
+    expect(seeThroughSmoothFragmentPars).toContain('uniform sampler2D waterSeeThroughPath;');
+    expect(seeThroughSmoothFragmentPars).not.toContain('waterSeeThroughDepth');
+    expect(layerVertex).not.toContain('vLayerEye');
+    expect(layerFragment).not.toContain('seeColour');
+    expect(layerVertexSmooth).toContain('vLayerEye = -eye.z;');
+    expect(layerFragmentSmooth).toContain('layout( location = 1 ) out highp vec4 seePath;');
+    expect(layerFragmentSmooth).not.toContain('gl_FragColor');
+    expect(SMOOTH_SAMPLES).toBe(4);
+  });
+
+  it('compiles the water again when smooth turns on or off, Rich and Classic alike', () => {
+    const water = new WaterSurface(cubic);
+    const layer = new SeeThroughLayer(water.causticSource as never);
+    water.useSeeThrough(layer.uniforms);
+    for (const look of ['classic', 'rich'] as const) {
+      water.setLook(look);
+      applyLookSwitches({ seeThrough: 'on' });
+      const on = compiled(water.mesh.material);
+      const version = water.mesh.material.version;
+      applyLookSwitches({ seeThrough: 'smooth' });
+      expect(water.mesh.material.version).toBeGreaterThan(version);
+      const smooth = compiled(water.mesh.material);
+      expect(smooth.key).toBe(`${on.key}-smooth`);
+      expect(smooth.fragment).toContain('waterSeeThroughPath');
+      expect(on.fragment).not.toContain('waterSeeThroughPath');
+      expect(smooth.uniforms.waterSeeThroughPath).toBe(layer.uniforms.waterSeeThroughPath);
+      applyLookSwitches({ seeThrough: 'on' });
+      expect(compiled(water.mesh.material).fragment).toBe(on.fragment);
+    }
+    layer.dispose();
+    water.dispose();
   });
 });

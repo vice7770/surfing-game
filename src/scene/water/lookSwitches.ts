@@ -17,7 +17,9 @@ import { DEV_TOOLS, devParam } from '../../devTools';
  * - `?thinFoam=on` (round G5, docs/research/water-look-g5): aged foam drawn as a thin layer over the water, not as white
  *   paint (`thinFoam.ts`): the tank's lace no longer draws a white web over bright shallow water;
  * - `?seeThrough=on` (round G6, docs/research/water-look-g6): the rider's and the board's parts under the water drawn
- *   through it, faded with depth (`seeThrough.ts`); the one switch the Classic water reads too.
+ *   through it, faded with depth (`seeThrough.ts`); the one switch the Classic water reads too. `?seeThrough=smooth`
+ *   (round G10, docs/research/water-look-g10) is the same switch on, its layer's outline drawn without the half-size
+ *   layer's stair-step (`seeThroughSmooth`); `on` is drawn exactly as before.
  * Drawing only (the solver, the rider and the foam field read none of them) and Rich only (Classic compiles as before).
  * Off, every program is today's, byte for byte: the switches add a part to the programs' cache keys only when on.
  * Online rooms pin them all absent (`src/main.ts`). `window.breaklineLook('waterGlow', true)` toggles one in a dev
@@ -33,7 +35,7 @@ export interface LookSwitchConfig {
   bedDetail?: 'on';
   causticSun?: 'on';
   thinFoam?: 'on';
-  seeThrough?: 'on';
+  seeThrough?: 'on' | 'smooth';
 }
 
 const read = (name: LookSwitchName, search?: string) => devParam(name, search)?.trim().toLowerCase() === 'on';
@@ -68,9 +70,10 @@ export function thinFoamSwitch(search?: string): { thinFoam?: 'on' } {
   return read('thinFoam', search) ? { thinFoam: 'on' } : {};
 }
 
-/** `?seeThrough=on` (`SurfZoneConfig.seeThrough`); anything else: absent. */
-export function seeThroughSwitch(search?: string): { seeThrough?: 'on' } {
-  return read('seeThrough', search) ? { seeThrough: 'on' } : {};
+/** `?seeThrough=on`, or `?seeThrough=smooth` (round G10) (`SurfZoneConfig.seeThrough`); anything else: absent. */
+export function seeThroughSwitch(search?: string): { seeThrough?: 'on' | 'smooth' } {
+  if (read('seeThrough', search)) return { seeThrough: 'on' };
+  return devParam('seeThrough', search)?.trim().toLowerCase() === 'smooth' ? { seeThrough: 'smooth' } : {};
 }
 
 /** All of them, as a config spreads them. */
@@ -95,9 +98,28 @@ export function setLookSwitch(name: LookSwitchName, on: boolean): void {
   for (const listener of listeners) listener();
 }
 
-/** The switches as a sea's config says (absent: off). */
+/**
+ * Round G10: `?seeThrough=smooth`, the see-through layer's outline drawn smooth (`seeThrough.ts`, `SMOOTH_SAMPLES`).
+ * It changes anything only while `seeThrough` is on; off by default, and off with `?seeThrough=on`.
+ */
+export const seeThroughSmooth: { value: boolean } = { value: false };
+
+/** The smooth outline on or off (the programs that read the layer compile again). */
+export function setSeeThroughSmooth(on: boolean): void {
+  if (seeThroughSmooth.value === on) return;
+  seeThroughSmooth.value = on;
+  for (const listener of listeners) listener();
+}
+
+/** The see-through layer's cache-key part: `lookSwitchKey(['seeThrough'])`, and `-smooth` with round G10's outline. */
+export function seeThroughKey(): string {
+  return `${lookSwitchKey(['seeThrough'])}${lookSwitchState.seeThrough && seeThroughSmooth.value ? '-smooth' : ''}`;
+}
+
+/** The switches as a sea's config says (absent: off); `?seeThrough=smooth` turns `seeThrough` on with its outline smooth. */
 export function applyLookSwitches(config: LookSwitchConfig | undefined): void {
-  for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, config?.[name] === 'on');
+  for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, config?.[name] === 'on' || (name === 'seeThrough' && config?.seeThrough === 'smooth'));
+  setSeeThroughSmooth(config?.seeThrough === 'smooth');
 }
 
 /** The Rich programs' cache-key part: empty with every switch off, so today's programs are reused. */
@@ -122,4 +144,4 @@ export const lookTuneUniforms = {
 };
 export const lookTunePars = 'uniform vec4 waterLookGains;\nuniform vec4 waterLookSteep;';
 
-if (DEV_TOOLS && typeof window !== 'undefined') Object.assign(window, { breaklineLook: setLookSwitch, breaklineLookGains: lookTuneUniforms.waterLookGains.value, breaklineLookSteep: lookTuneUniforms.waterLookSteep.value });
+if (DEV_TOOLS && typeof window !== 'undefined') Object.assign(window, { breaklineLook: setLookSwitch, breaklineSeeThroughSmooth: setSeeThroughSmooth, breaklineLookGains: lookTuneUniforms.waterLookGains.value, breaklineLookSteep: lookTuneUniforms.waterLookSteep.value });

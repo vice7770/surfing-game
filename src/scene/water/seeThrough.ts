@@ -1,5 +1,5 @@
 import {
-  Color, DepthTexture, DoubleSide, FrontSide, Group, HalfFloatType, Matrix4, Mesh, NearestFilter, PlaneGeometry, RGBAFormat, ShaderMaterial,
+  Color, DepthTexture, DoubleSide, FrontSide, GLSL3, Group, HalfFloatType, Matrix4, Mesh, NearestFilter, PlaneGeometry, RGBAFormat, ShaderMaterial,
   UnsignedIntType, Vector2, WebGLRenderTarget, type Camera, type Material, type Object3D, type PerspectiveCamera, type Texture,
   type WebGLRenderer,
 } from 'three';
@@ -8,6 +8,7 @@ import { WATER_F0, WATER_IOR, refractedCosine, type Point3, type Rgb } from '../
 import { waterCubicPars } from './cubicSurface';
 import { waterFoldPars } from './waterFold';
 import { PLUME_DENSITY } from './richWaterGlsl';
+import { seeThroughSmooth } from './lookSwitches';
 
 /**
  * Round G6 (`?seeThrough=on`, docs/research/water-look-g6): the rider's and the board's parts under the water drawn
@@ -35,6 +36,19 @@ export const SLOW_ATTENUATION = 1.5;
 export const SEE_THROUGH_KNOBS = { radiance: RADIANCE_FACTOR, slow: 0 } as const;
 /** The layer's size against the canvas, per side (a quarter of the pixels). */
 export const LAYER_SCALE = 0.5;
+/**
+ * Round G10 (`?seeThrough=smooth`, docs/research/water-look-g10): the samples a layer texel takes for its outline.
+ *
+ * With `on`, a layer texel is covered or not, and the water reads the four nearest texels bilinearly, so the outline is
+ * drawn on the half-size grid: a stair-step one texel (2 px) wide where a thin part's edge runs at a slant (G6). No
+ * full-size picture of the submerged outline exists to guide an edge-aware upsample: in the frame the water hides it,
+ * and the frame's own depth holds the water's surface. So `smooth` puts the outline's position inside each texel into
+ * the layer: the same half-size layer drawn with this many samples a texel, into two targets, (colour, 1) and (path, the
+ * eye's distance, 0, 1), averaged over the samples. Each texel then holds the share of it covered, and the covered
+ * part's colour, path and distance times that share; the water weighs the four texels by their bilinear weight and their
+ * share (`seeThroughSmoothFragmentPars`). Interior texels read as before (share 1).
+ */
+export const SMOOTH_SAMPLES = 4;
 /**
  * How far in front of the water's pixel the layer's point may stand and still be read, m: a half-size layer texel
  * near the waterline. Past it the layer's point is not under this water; behind the pixel by more than its own path
@@ -142,7 +156,7 @@ float seeRefractedCosine( float c ) {
 }
 `;
 
-const layerVertex = /* glsl */ `
+export const layerVertex = /* glsl */ `
 #include <common>
 #include <skinning_pars_vertex>
 uniform sampler2D waterSurface;
@@ -194,7 +208,7 @@ void main() {
 }
 `;
 
-const layerFragment = /* glsl */ `
+export const layerFragment = /* glsl */ `
 uniform vec3 diffuse;
 uniform float layerAlphaTest;
 uniform vec3 waterSunDirection;
@@ -247,6 +261,31 @@ void main() {
   gl_FragColor = vec4( albedo.rgb * light, 1.0 + vLayerPath );
 }
 `;
+
+/**
+ * Round G10's layer programs (`?seeThrough=smooth`): `layerVertex` and `layerFragment` rewritten, so `on`'s are left
+ * exactly as they were. The vertex also hands on the eye's distance to the bent point; the fragment writes two targets
+ * (GLSL 3): the colour with a share of 1, and the path and the distance, so the samples' average keeps each apart.
+ */
+const SMOOTH_VARYINGS = ['varying float vLayerPath;\nvoid main() {', 'varying float vLayerPath;\nvarying float vLayerEye;\nvoid main() {'] as const;
+function rewrite(source: string, pairs: readonly (readonly [string, string])[]): string {
+  return pairs.reduce((text, [from, to]) => {
+    if (text.split(from).length !== 2) throw new Error(`?seeThrough=smooth needs the line ${from} once`);
+    return text.replace(from, () => to);
+  }, source);
+}
+export const layerVertexSmooth = rewrite(layerVertex, [
+  SMOOTH_VARYINGS,
+  ['gl_Position = projectionMatrix * viewMatrix * world;', 'vec4 eye = viewMatrix * world;\n  vLayerEye = -eye.z;\n  gl_Position = projectionMatrix * eye;'],
+]);
+export const layerFragmentSmooth = rewrite(`layout( location = 0 ) out highp vec4 seeColour;\nlayout( location = 1 ) out highp vec4 seePath;\n${layerFragment}`, [
+  SMOOTH_VARYINGS,
+  // The waterline drawn smooth too: the share of the texel under the water from the path's own footprint (the samples
+  // only smooth the triangles' edges; the waterline is decided per texel).
+  ['if ( vLayerPath <= 0.0 ) {\n    gl_FragColor = vec4( 0.0 );\n    return;\n  }',
+    'float share = clamp( 0.5 + vLayerPath / max( fwidth( vLayerPath ), 1e-5 ), 0.0, 1.0 );\n  if ( share <= 0.0 ) {\n    seeColour = vec4( 0.0 );\n    seePath = vec4( 0.0 );\n    return;\n  }'],
+  ['gl_FragColor = vec4( albedo.rgb * light, 1.0 + vLayerPath );', 'seeColour = vec4( albedo.rgb * light, 1.0 ) * share;\n  seePath = vec4( max( vLayerPath, 0.0 ), vLayerEye, 0.0, 1.0 ) * share;'],
+]);
 
 /** The water program's part (with the switch on): the layer read where the body colour is mixed. */
 export const seeThroughFragmentPars = /* glsl */ `
@@ -301,19 +340,75 @@ vec3 waterSeeThroughMix( vec3 body, float face, float air ) {
 }
 `;
 
+/**
+ * Round G10's water part (`?seeThrough=smooth`): the same mix, `waterSeeThroughMix`, from the smooth layer. Each of the
+ * four texels counts by its bilinear weight times its covered share a (`SMOOTH_SAMPLES`); its colour, path and eye
+ * distance are its sums over a. The cover is the weighted share, so the outline falls where the samples put it, inside
+ * the texel. A texel standing in front of this pixel's water by more than its slack is skipped, and one behind it takes
+ * the longer path, as `on` does, from the layer's own distance rather than a depth texture (whose samples would not
+ * average).
+ */
+export const seeThroughSmoothFragmentPars = /* glsl */ `
+uniform sampler2D waterSeeThrough;
+uniform sampler2D waterSeeThroughPath;
+uniform mat4 waterSeeThroughView;
+uniform vec2 waterSeeThroughKnobs;
+uniform float waterSeeThroughDebug;
+vec4 waterSeeThroughProbe = vec4( 0.0 );
+// ?seeThrough=smooth (round G10): T·k·L_obj + (1 − T)·R∞·gain where the layer covers, four texels of the half-size
+// layer weighed by their bilinear weight and their covered share; nothing from below the surface (face < 0).
+vec3 waterSeeThroughMix( vec3 body, float face, float air ) {
+  if ( face < 0.0 ) return body;
+  vec4 clip = waterSeeThroughView * vec4( vWaterWorld, 1.0 );
+  if ( clip.w <= 0.0 ) return body;
+  ivec2 size = textureSize( waterSeeThrough, 0 );
+  vec2 g = ( clip.xy / clip.w * 0.5 + 0.5 ) * vec2( size ) - 0.5;
+  ivec2 c = ivec2( floor( g ) );
+  vec2 f = g - vec2( c );
+  float here = vViewPosition.z;
+  float along = length( vViewPosition ) / max( 1e-4, vViewPosition.z );
+  float cover = 0.0;
+  vec3 colour = vec3( 0.0 );
+  float path = 0.0;
+  for ( int i = 0; i < 4; i ++ ) {
+    ivec2 o = ivec2( i & 1, i >> 1 );
+    ivec2 at = clamp( c + o, ivec2( 0 ), size - 1 );
+    vec4 texel = texelFetch( waterSeeThrough, at, 0 );
+    if ( texel.a <= 1e-3 ) continue;
+    vec4 kept = texelFetch( waterSeeThroughPath, at, 0 ) / texel.a;
+    float behind = ( kept.g - here ) * along;
+    if ( behind < -${DEPTH_SLACK.toFixed(3)} ) continue;
+    float w = ( o.x == 1 ? f.x : 1.0 - f.x ) * ( o.y == 1 ? f.y : 1.0 - f.y ) * texel.a;
+    cover += w;
+    colour += w * texel.rgb / texel.a;
+    path += w * max( kept.r, ${WATER_IOR} * behind - ${DEPTH_SLACK.toFixed(3)} );
+  }
+  if ( cover <= 0.0 ) return body;
+  colour /= cover;
+  path /= cover;
+  cover = min( cover, 1.0 );
+  vec3 attenuation = mix( waterAttenuation, ${SLOW_ATTENUATION.toFixed(3)} * waterDiffuseAttenuation, waterSeeThroughKnobs.y ) + ${PLUME_DENSITY.toFixed(3)} * max( 0.0, air );
+  vec3 through = exp( -attenuation * path );
+  vec3 seen = through * waterSeeThroughKnobs.x * colour + ( 1.0 - through ) * waterDeepReflectance * waterBodyGain;
+  waterSeeThroughProbe = vec4( seen, cover );
+  return mix( body, seen, cover );
+}
+`;
+
 const BODY_MIX = 'mix( waterBody * waterBodyGain,';
 
 /**
  * The water program with the layer mixed in: every place it mixes its body colour (`waterBody * waterBodyGain`, before
  * the plume and the foam), `air` the plume's void fraction there (Rich `vWaterAir`, Classic none). With the dev probe on
- * (`waterSeeThroughDebug`), the pixel is the mixed colour and its cover, unlit (the depth ladder's measure).
+ * (`waterSeeThroughDebug`), the pixel is the mixed colour and its cover, unlit (the depth ladder's measure). `smooth`
+ * (round G10) reads the smooth layer (`seeThroughSmoothFragmentPars`); otherwise the text is G6's, unchanged.
  */
-export function withSeeThrough(fragment: string, air: string): string {
+export function withSeeThrough(fragment: string, air: string, smooth = false): string {
   if (!fragment.includes(BODY_MIX)) throw new Error(`?seeThrough=on needs the line ${BODY_MIX}`);
   if (fragment.split('void main() {').length !== 2) throw new Error('?seeThrough=on needs one main()');
   if (fragment.split('#include <dithering_fragment>').length !== 2) throw new Error('?seeThrough=on needs <dithering_fragment>');
   return fragment
-    .replace('void main() {', () => `${seeThroughFragmentPars}\nvoid main() {`)
+    .replace('void main() {', () => `${smooth ? seeThroughSmoothFragmentPars : seeThroughFragmentPars}\nvoid main() {`)
     .split(BODY_MIX).join(`mix( waterSeeThroughMix( waterBody * waterBodyGain, faceDirection, ${air} ),`)
     .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  if ( waterSeeThroughDebug > 0.5 ) gl_FragColor = waterSeeThroughProbe;');
 }
@@ -337,11 +432,16 @@ export function sunShare(sun: readonly number[], sky: number, sunHeight: number)
  */
 export class SeeThroughLayer {
   readonly target: WebGLRenderTarget;
+  /** Round G10 (`?seeThrough=smooth`): the multisampled layer, two targets (`SMOOTH_SAMPLES`); made on first use. */
+  private smoothTarget?: WebGLRenderTarget;
+  /** Dev only (round G10's reference stills): the layer's size against the canvas in place of `LAYER_SCALE`. */
+  scaleOverride?: number;
   readonly uniforms: UniformMap;
   /** The dev ladder (`ladder(x, z)`): grey cards at `LADDER_DEPTHS` below the surface, drawn into the layer only. */
   readonly ladder = new Group();
   private readonly layerUniforms: UniformMap;
   private readonly materials = new WeakMap<Material, ShaderMaterial>();
+  private readonly smoothMaterials = new WeakMap<Material, ShaderMaterial>();
   private readonly swapped: [Mesh, Material | Material[]][] = [];
   private readonly size = new Vector2();
   private readonly clear = new Color();
@@ -361,6 +461,8 @@ export class SeeThroughLayer {
       waterSeeThroughClip: { value: new Vector2(0.1, 1000) },
       waterSeeThroughKnobs: { value: new Vector2(SEE_THROUGH_KNOBS.radiance, SEE_THROUGH_KNOBS.slow) },
       waterSeeThroughDebug: { value: 0 },
+      // Round G10: the smooth layer's second target (path and distance), read only with `?seeThrough=smooth`.
+      waterSeeThroughPath: { value: null },
     };
     this.layerUniforms = {
       waterSurface: water.waterSurface,
@@ -392,7 +494,7 @@ export class SeeThroughLayer {
     this.layerUniforms.seeThroughSunShare.value = Math.min(1, Math.max(0, share));
   }
 
-  private layerMaterialFor(source: Material | undefined, skinnedOutfit: boolean, ladderDepth?: number): ShaderMaterial {
+  private layerMaterialFor(source: Material | undefined, skinnedOutfit: boolean, ladderDepth?: number, smooth = false): ShaderMaterial {
     const standard = source as (Material & { color?: Color; map?: Texture | null; alphaTest?: number; side?: number; userData: Record<string, unknown> }) | undefined;
     const outfit = skinnedOutfit ? (standard?.userData.outfit as UniformMap | undefined) : undefined;
     const map = standard?.map ?? null;
@@ -411,33 +513,61 @@ export class SeeThroughLayer {
         layerAlphaTest: { value: standard?.alphaTest ?? 0 },
         ladderDepth: { value: ladderDepth ?? 0 },
       },
-      vertexShader: layerVertex,
-      fragmentShader: layerFragment,
+      vertexShader: smooth ? layerVertexSmooth : layerVertex,
+      fragmentShader: smooth ? layerFragmentSmooth : layerFragment,
+      ...(smooth ? { glslVersion: GLSL3 } : {}),
       side: ladderDepth !== undefined ? DoubleSide : (standard?.side ?? FrontSide),
     });
   }
 
-  private layerMaterial(source: Material): ShaderMaterial {
-    let material = this.materials.get(source);
+  private layerMaterial(source: Material, smooth = false): ShaderMaterial {
+    const cache = smooth ? this.smoothMaterials : this.materials;
+    let material = cache.get(source);
     if (!material) {
-      material = this.layerMaterialFor(source, Boolean(source.userData.outfit));
-      this.materials.set(source, material);
+      material = this.layerMaterialFor(source, Boolean(source.userData.outfit), undefined, smooth);
+      cache.set(source, material);
     }
     return material;
   }
 
+  /** The smooth layer (round G10): half-float colour and path, `SMOOTH_SAMPLES` samples a texel, its own depth buffer. */
+  private smoothLayer(): WebGLRenderTarget {
+    if (!this.smoothTarget) {
+      this.smoothTarget = new WebGLRenderTarget(1, 1, {
+        type: HalfFloatType, format: RGBAFormat, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true, samples: SMOOTH_SAMPLES, count: 2,
+      });
+      for (const texture of this.smoothTarget.textures) texture.generateMipmaps = false;
+    }
+    return this.smoothTarget;
+  }
+
+  /** The ladder's cards in the smooth layer's programs (round G10), made on first use. */
+  private smoothCards?: ShaderMaterial[];
+
   /** Draws `roots` (the rider, the board) into the layer from `camera`; the water reads it this frame. */
   render(renderer: WebGLRenderer, camera: Camera, roots: readonly Object3D[]): void {
+    // Round G10: `?seeThrough=smooth` draws the multisampled layer, and the water reads its two targets.
+    const smooth = seeThroughSmooth.value;
+    const target = smooth ? this.smoothLayer() : this.target;
     renderer.getDrawingBufferSize(this.size);
-    const width = Math.max(1, Math.round(this.size.x * LAYER_SCALE));
-    const height = Math.max(1, Math.round(this.size.y * LAYER_SCALE));
-    if (this.target.width !== width || this.target.height !== height) this.target.setSize(width, height);
+    const scale = this.scaleOverride ?? LAYER_SCALE;
+    const width = Math.max(1, Math.round(this.size.x * scale));
+    const height = Math.max(1, Math.round(this.size.y * scale));
+    if (target.width !== width || target.height !== height) target.setSize(width, height);
     for (const root of roots) {
       root.traverse((object) => {
         const mesh = object as Mesh;
         if (!mesh.isMesh || mesh.parent === this.ladder) return;
         this.swapped.push([mesh, mesh.material]);
-        mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m) => this.layerMaterial(m)) : this.layerMaterial(mesh.material);
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m) => this.layerMaterial(m, smooth)) : this.layerMaterial(mesh.material, smooth);
+      });
+    }
+    if (smooth && this.ladder.visible) {
+      this.smoothCards ??= LADDER_DEPTHS.map((depth) => this.layerMaterialFor(undefined, false, depth, true));
+      this.ladder.children.forEach((card, i) => {
+        const mesh = card as Mesh;
+        this.swapped.push([mesh, mesh.material]);
+        mesh.material = this.smoothCards![i];
       });
     }
     const previous = renderer.getRenderTarget();
@@ -445,7 +575,7 @@ export class SeeThroughLayer {
     renderer.getClearColor(this.clear);
     const alpha = renderer.getClearAlpha();
     try {
-      renderer.setRenderTarget(this.target);
+      renderer.setRenderTarget(target);
       renderer.setClearColor(0x000000, 0);
       renderer.clear(true, true, false);
       renderer.autoClear = false;
@@ -459,6 +589,8 @@ export class SeeThroughLayer {
       renderer.setRenderTarget(previous);
     }
     this.last = { renderer, camera, roots };
+    this.uniforms.waterSeeThrough.value = smooth ? target.textures[0] : this.target.texture;
+    this.uniforms.waterSeeThroughPath.value = smooth ? target.textures[1] : null;
     const perspective = camera as PerspectiveCamera;
     (this.uniforms.waterSeeThroughView.value as Matrix4).multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     (this.uniforms.waterSeeThroughClip.value as Vector2).set(perspective.near ?? 0.1, perspective.far ?? 1000);
@@ -508,5 +640,7 @@ export class SeeThroughLayer {
   dispose(): void {
     this.target.depthTexture?.dispose();
     this.target.dispose();
+    this.smoothTarget?.dispose();
+    for (const material of this.smoothCards ?? []) material.dispose();
   }
 }

@@ -550,7 +550,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...plainHeightSwitch(),
     // `?waterLight=on|off`: the water light (ruling 25e) at any spot, or off in the 2 m pool; drawn only (`waterLightOn`).
     ...waterLightSwitch(),
-    // `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on`, `?bedDetail=on`, `?causticSun=on`, `?thinFoam=on`, `?seeThrough=on`: rounds G1's, G3's, G4's, G5's and
+    // `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on`, `?bedDetail=on`, `?causticSun=on`, `?thinFoam=on`, `?seeThrough=on` (or `=smooth`, G10): rounds G1's, G3's, G4's, G5's and
     // G6's look, each opt-in; drawn only, Rich only (G6's Classic too).
     ...lookSwitches(),
     // `?bedFade=on|flat`: round G8's Canyon seabed out of sight; drawn only, Rich only.

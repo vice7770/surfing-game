@@ -11,7 +11,7 @@ import { LIP_GLOW_PATH, SweptBarrelMesh } from '../barrel/SweptBarrelMesh';
 import { FACE_STREAK_FACING, FACE_STREAK_STRETCH } from './faceStreaks';
 import {
   LOOK_SWITCH_NAMES, applyLookSwitches, faceStreaksSwitch, lookSwitchKey, lookSwitchState, lookSwitches, onLookSwitchChange,
-  bedDetailSwitch, causticSunSwitch, setLookSwitch, thinFoamSwitch, tubeShadeSwitch, waterGlowSwitch,
+  bedDetailSwitch, causticSunSwitch, seeThroughSmooth, setLookSwitch, thinFoamSwitch, tubeShadeSwitch, waterGlowSwitch,
 } from './lookSwitches';
 import { GLOW_PATH } from './waterGlow';
 import { TUBE_SHADE, clearTubeShade, openingView, tubeShadeUniforms, updateTubeShade } from './tubeShade';
@@ -54,12 +54,19 @@ describe("round G1's look switches", () => {
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('bedDetail');
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('causticSun');
     expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('thinFoam');
+    vi.stubGlobal('location', { search: '?seeThrough=smooth' });
+    expect(surfZoneConfigFor(canyon, 5, false).seeThrough).toBe('smooth');
+    applyLookSwitches(surfZoneConfigFor(canyon, 5, false));
+    expect([lookSwitchState.seeThrough, seeThroughSmooth.value]).toEqual([true, true]);
+    expect(surfZoneConfigFor(canyon, 5, false, { seeThrough: undefined }).seeThrough).toBeUndefined();
     vi.stubGlobal('location', { search: '?waterGlow=on&faceStreaks=on&tubeShade=on&bedDetail=on&causticSun=on&thinFoam=on' });
     const config = surfZoneConfigFor(canyon, 5, false);
     expect([config.waterGlow, config.faceStreaks, config.tubeShade, config.bedDetail, config.causticSun, config.thinFoam]).toEqual(['on', 'on', 'on', 'on', 'on', 'on']);
     const room = surfZoneConfigFor(canyon, 5, false, { waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined });
     applyLookSwitches(room);
     expect(lookSwitchState).toEqual({ waterGlow: false, faceStreaks: false, tubeShade: false, bedDetail: false, causticSun: false, thinFoam: false, seeThrough: false });
+    // Round G10: `?seeThrough=smooth` reads the same pin.
+    expect(seeThroughSmooth.value).toBe(false);
     // The online room's overrides pin them all.
     const main = readFileSync('src/main.ts', 'utf8');
     for (const name of LOOK_SWITCH_NAMES) expect(main).toContain(`${name}: undefined`);
