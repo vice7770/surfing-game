@@ -43,7 +43,9 @@ def falls(root):
                 away = [r for r in sw if r.get('sv') is not None]
                 data[(w, s, x['wave'])] = dict(x, n=len(free), rel=med(rel), arel=med([abs(v) for v in rel]), dr=med([r['dr'] for r in free]),
                                                spin=med([r['spin'] for r in free]), cM=med([r['cM'] for r in free]), sv=med([r['sv'] for r in away]),
-                                               brk=med([r.get('brk') for r in free]))
+                                               late=med([r['vy'] - r['dEta'] for r in free if r['t'] >= 2]), alate=med([abs(r['vy'] - r['dEta']) for r in free if r['t'] >= 2]),
+                                               drl=med([r['dr'] for r in free if r['t'] >= 2]), spl=med([r['spin'] for r in free if r['t'] >= 2]), cMl=med([r['cM'] for r in free if r['t'] >= 2]),
+                                               pitl=med([abs(r['rol']) for r in free if r['t'] >= 2]))
     print('## D1 Canyon falls (H2, Big vb, the both script from the fall), s from the separation')
     print('| water | seed | wave | stood | cause | chest-board, m | grab | on | lying | re-falls | leash peak, N | breath low | rescue | snapped |')
     print('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
@@ -64,13 +66,13 @@ def falls(root):
         t, k = data[('T', s, wv)], data[('K', s, wv)]
         print(f"- s{s} wave {wv}: lying T {f(t['lie'])} K {f(k['lie'])}; grab T {f(t['grab'])} K {f(k['grab'])}; causes {t['cause']} / {k['cause']}")
     print('\n## D4 Canyon: the board alone on its leash, from the fall to the grab (H2 sw rows, every 6th frame)')
-    print('| water | seed | wave | rows | board vy - surface rise along its path, m/s (median) | its size (median) | drift against the flow, m/s | spin, rad/s | middle bottom over the surface, m | breaking |')
+    print('| water | seed | wave | rows | board vy - surface rise along its path, m/s (median) | its size (median) | drift against the flow, m/s | spin, rad/s | middle bottom over the surface, m | from 2 s: vy - rise, its size, drift, spin, middle bottom, roll size (deg) |')
     print('|---|---|---|---|---|---|---|---|---|---|')
     for (w, s, wave), x in sorted(data.items()):
-        print(f"| {w} | {s} | {wave} | {x['n']} | {f(x['rel'],3)} | {f(x['arel'],3)} | {f(x['dr'])} | {f(x['spin'])} | {f(x['cM'],3)} | {f(x['brk'])} |")
+        print(f"| {w} | {s} | {wave} | {x['n']} | {f(x['rel'],3)} | {f(x['arel'],3)} | {f(x['dr'])} | {f(x['spin'])} | {f(x['cM'],3)} | {f(x['late'],3)}, {f(x['alate'],3)}, {f(x['drl'])}, {f(x['spl'])}, {f(x['cMl'],3)}, {f(x['pitl'],1)} |")
     for w in ('T', 'K'):
         xs = [x for (ww, _, _), x in data.items() if ww == w and x['n'] > 0]
-        print(f"- {w}: {len(xs)} falls; medians of the per-fall medians: vy - rise {f(med([x['rel'] for x in xs]),3)}, its size {f(med([x['arel'] for x in xs]),3)}, drift {f(med([x['dr'] for x in xs]))}, spin {f(med([x['spin'] for x in xs]))}, middle bottom {f(med([x['cM'] for x in xs]),3)}")
+        print(f"- {w}: {len(xs)} falls; medians of the per-fall medians: vy - rise {f(med([x['rel'] for x in xs]),3)}, its size {f(med([x['arel'] for x in xs]),3)}, drift {f(med([x['dr'] for x in xs]))}, spin {f(med([x['spin'] for x in xs]))}, middle bottom {f(med([x['cM'] for x in xs]),3)}; from 2 s: vy - rise {f(med([x['late'] for x in xs]),3)}, its size {f(med([x['alate'] for x in xs]),3)}, drift {f(med([x['drl'] for x in xs]))}, spin {f(med([x['spl'] for x in xs]))}, middle bottom {f(med([x['cMl'] for x in xs]),3)}, roll size {f(med([x['pitl'] for x in xs]),1)} deg")
 
 
 def duck(root):

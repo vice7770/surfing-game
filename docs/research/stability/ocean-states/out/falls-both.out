@@ -1,0 +1,37 @@
+## D1 Canyon falls (H2, Big vb, the both script from the fall), s from the separation
+| water | seed | wave | stood | cause | chest-board, m | grab | on | lying | re-falls | leash peak, N | breath low | rescue | snapped |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| K | 2 | 11 | 1 | balance | 1.01 | 0.87 | 1.15 | 2.37 | 0 | 51 | 0.95 | - | 0 |
+| K | 2 | 12 | 1 | balance | 0.98 | 0.70 | 0.93 | 2.15 | 1 | 28 | 0.88 | - | 0 |
+| K | 3 | 10 | 1 | balance | 0.99 | 1.00 | 1.18 | 2.40 | 3 | 81 | 0.92 | - | 0 |
+| K | 3 | 12 | 0 | foot slip | 0.23 | 0.32 | 0.57 | 1.78 | 0 | 25 | 0.98 | - | 0 |
+| T | 1 | 6 | 1 | balance | 1.00 | 0.45 | 1.12 | 2.33 | 0 | 27 | 0.95 | - | 0 |
+| T | 1 | 8 | 1 | balance | 0.97 | 0.37 | 1.30 | 2.52 | 0 | 40 | 0.93 | - | 0 |
+| T | 1 | 13 | 1 | balance | 0.92 | 0.40 | 0.92 | 2.13 | 0 | 27 | 0.96 | - | 0 |
+| T | 2 | 9 | 1 | balance | 0.98 | 0.48 | 1.95 | 3.17 | 1 | 16 | 0.91 | - | 0 |
+| T | 3 | 12 | 0 | lost board | 0.65 | 1.03 | 2.08 | 3.30 | 0 | 70 | 0.96 | - | 0 |
+
+| water | fall type | n | grab, median (range) | on | lying | lain on within 20 s | leash peak | breath low |
+|---|---|---|---|---|---|---|---|---|
+| T | after standing | 4 | 0.43 (0.37 to 0.48) | 1.21 (0.92 to 1.95) | 2.42 (2.13 to 3.17) | 4/4 | 27 | 0.94 |
+| T | prone knock-off | 1 | 1.03 (1.03 to 1.03) | 2.08 (2.08 to 2.08) | 3.30 (3.30 to 3.30) | 1/1 | 70 | 0.96 |
+| K | after standing | 3 | 0.87 (0.70 to 1.00) | 1.15 (0.93 to 1.18) | 2.37 (2.15 to 2.40) | 3/3 | 51 | 0.92 |
+| K | prone knock-off | 1 | 0.32 (0.32 to 0.32) | 0.57 (0.57 to 0.57) | 1.78 (1.78 to 1.78) | 1/1 | 25 | 0.98 |
+
+Matched falls (both waters fall on the same seed and wave): [(3, 12)]
+- s3 wave 12: lying T 3.30 K 1.78; grab T 1.03 K 0.32; causes lost board / foot slip
+
+## D4 Canyon: the board alone on its leash, from the fall to the grab (H2 sw rows, every 6th frame)
+| water | seed | wave | rows | board vy - surface rise along its path, m/s (median) | its size (median) | drift against the flow, m/s | spin, rad/s | middle bottom over the surface, m | from 2 s: vy - rise, its size, drift, spin, middle bottom, roll size (deg) |
+|---|---|---|---|---|---|---|---|---|---|
+| K | 2 | 11 | 8 | 0.346 | 0.346 | 1.81 | 2.25 | -0.171 | -, -, -, -, -, - |
+| K | 2 | 12 | 6 | 0.198 | 0.198 | 0.67 | 2.08 | -0.044 | -, -, -, -, -, - |
+| K | 3 | 10 | 9 | 0.506 | 0.506 | 1.59 | 1.81 | 0.017 | -, -, -, -, -, - |
+| K | 3 | 12 | 3 | 0.371 | 0.371 | 1.03 | 1.55 | 0.031 | -, -, -, -, -, - |
+| T | 1 | 6 | 4 | 0.107 | 0.108 | 1.17 | 1.75 | 0.018 | -, -, -, -, -, - |
+| T | 1 | 8 | 3 | -0.601 | 0.601 | 2.88 | 4.09 | 0.175 | -, -, -, -, -, - |
+| T | 1 | 13 | 3 | 0.209 | 0.209 | 1.23 | 1.54 | 0.047 | -, -, -, -, -, - |
+| T | 2 | 9 | 4 | -0.390 | 0.390 | 0.30 | 2.67 | -0.219 | -, -, -, -, -, - |
+| T | 3 | 12 | 10 | -0.140 | 0.367 | 3.65 | 2.29 | 0.122 | -, -, -, -, -, - |
+- T: 5 falls; medians of the per-fall medians: vy - rise -0.140, its size 0.367, drift 1.23, spin 2.29, middle bottom 0.047; from 2 s: vy - rise -, its size -, drift -, spin -, middle bottom -, roll size - deg
+- K: 4 falls; medians of the per-fall medians: vy - rise 0.358, its size 0.358, drift 1.31, spin 1.95, middle bottom -0.013; from 2 s: vy - rise -, its size -, drift -, spin -, middle bottom -, roll size - deg
