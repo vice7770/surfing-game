@@ -124,4 +124,15 @@ At most 3 game processes of mine (`<scratch>/39k7/caps`); nothing starts while `
 
 ## 9. Amendments
 
-(none yet)
+- **A1, 2026-12-11 about 23:00 UTC, after the flat run and Canyon K seeds 2 and 3 and T seed 2 were read; before T seeds 1
+  and 3, K seed 1 and seed 4 have finished.** Two readings, both of how falls are counted; no run changes.
+  - **Distinct falls.** On the Canyon the riders of one stance that fall before the stick turns (at 1 s) fall alike
+    under `:left`, `:right` and `:straight`, climb for climb. A fall equal to an earlier one in the same file (every
+    climb's join time, the body's place and the deck's tilt) is counted once (`tools/bench.py`, `distinct`). Raw counts
+    are printed beside. On the flat the bench's left and right falls are near-mirrors but not equal, and are kept.
+  - **Over the deck, split.** Many Canyon joins inside the rails are past the tail (the reel brings the tail to his hand):
+    the body's centre 1.1–1.5 m from the middle, the tail at 0.89 m. "Over the deck" (registered, §2) is kept as it is
+    and also split into **between the ends** and **past an end** (`END` = 0.889 m). Phase 2's gate (A2) asks for the
+    chest between the ends.
+  - **C-off so far** (`tools/coff.py`): flat 14,502 of 14,502 rows; `none:straight` rows of K seed 2 10,547 of 10,547,
+    K seed 3 7,614 of 7,614, T seed 2 19,566 of 19,566.
