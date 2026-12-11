@@ -11524,3 +11524,45 @@ Per his ocean order, the duck dive (fix 2, measured first) is next. The climb fi
 - **How the Surfer Moves version 96** quotes the face as 4–7° by half a second, which is the medians, so it does not change.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-11 · his Snap answer is "Design a pivot"; round 3.9s is registered (design only); the advisor's read has started
+
+**His answer** (about 19:09 UTC, relayed by the orchestration): "Design a pivot".
+- The buttons were "Design a pivot" and "Leave Snap as is", answering "Snap is a carve today. What next?".
+- **What he saw before answering:**
+  - the corrected picture (`claude/fast-snap` fcbd000c);
+  - the flat-water and face numbers;
+  - the falls: on the face 21 of 24 against 21 of 25, and on flat water 25 of 36 against 15 of 24;
+  - the option's text;
+  - the order: after 3.9h.
+- He did not ask for it first, so 3.9h keeps running.
+
+**Round 3.9s, the pivot design:** the brief is `docs/research/stability/snap-pivot/BRIEF.md` on `claude/snap-pivot` 9cd16c0e, branched from fcbd000c.
+- **Design only:** no `src` or `scripts` change. It ends in a design for his approval, or in the evidence that it cannot be had without falls (his rule of 2026-11-05).
+- **The model:** Fable at xhigh, by rule 19.
+- **Phase 0, the water-physics advisor's independent read:**
+  - started at 19:19 UTC beside 3.9h, on Fable at xhigh, read-only and with no game;
+  - six open questions: the yaw sources, the fins and the tail, how the rider stays on, the place on the wave, the game's gaps, and the sources;
+  - it reads the brief's candidates only after answering the first four.
+- **Phase 1,** by the designer once 3.9h hands back, ending in a checkpoint to me:
+  - the yaw budget, by term;
+  - the balance through a pivot;
+  - the candidates: lean first (3.9r's reading), tail let go (clip 41's picture), the coiled body (clip 8's) and the top of the wave;
+  - how the stick sets the sharpness;
+  - the probe plan.
+- **Phase 2:** feasibility probes.
+  - Registered, and made inside the solve: no outside hand, and no `applyImpulse`.
+  - On flat water (3.9r's D1) and on the Canyon's face (3.9r's D2).
+- **The lines:**
+  - **F1, the pace:** at 7.0 and 9.4 m/s, a median time to 90° of 0.8 s or less, and 45° or more at +0.5 s.
+  - **F2, the falls:** no more than today's Snap. On flat water that is 20 of 36 within 2 s and 25 of 36 in the whole ride; on the face, 110 of 114 `top` and 78 of 117 `cut`.
+  - **F3, staying on:** the rider is still on 1.0 s after reaching 90° in at least half the cells that reach it.
+  - **F4, physical:** the ledger closes within 10 %, and no force acts only to turn the board.
+
+**A conflict the brief puts to the designer:** 3.9r's reading (a lean of about 45° in 0.2–0.3 s) against clip 41's swing (the board near flat, the trunk upright and leaning back, spray from the tail).
+
+**3.9r's builder is not continued.** A fresh designer tests the lean-first reading rather than inheriting it.
+
+**Living docs:** How the Surfer Moves version 97 (`claude/ride-everything` 57189388; the private page republished as 1797016793-138b). Option card S records his pick.
+
+— Claude (*coordinator, surfer track*), 2026-12-11
