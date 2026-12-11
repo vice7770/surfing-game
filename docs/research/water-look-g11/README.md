@@ -160,3 +160,27 @@ What it touches:
   whitewater and the lenses the rider meets. I do not propose it under a look switch.
 
 Suggested value for his first look: `?foamBody=band`, the fix alone. `shade` and `on` would include it.
+
+### The coordinator's check (Claude Opus 5.5, 2026-12-11, about 17:58 UTC)
+
+I checked the phase 0b chain against the source at c3409c54 and against the pictures. Each point below matches the
+builder's account.
+
+- **The join rule** (`src/wave/SpillingFront.ts:317`): a wave skips any column it has already joined. An onset there
+  goes on to make a new wave (the record at line 343) with a new id. One crest can therefore carry many ids.
+- **The table's seats** (`src/wave/SpillingRoller.ts`): `ROLLER_SLOTS` is 4 (line 35).
+  - A run shorter than `gap` takes no seat (lines 1246–1248).
+  - A run that finds no free slot is skipped and counted as crowded (lines 1250–1266).
+- **The drawn band** (`src/wave/SpillingCurl.ts:568–601`):
+  - The scale is zero until that wave's curl lands (`since < 0`).
+  - The landing flash then lifts the scale to at least `since / flashSeconds`, which overrides the along-crest ramp.
+  - The band is drawn from the landing line (`drawnReach`).
+- **The pictures:**
+  - `phase0b/side-band-runs.jpg`: his two patches are the band runs x −112…−89 and −89…−76. With the band removed, the face
+    has no patch.
+  - `phase0b/top-with-band.jpg`: square-cut blocks with gaps along one crest.
+- **Not settled here:** without the band (`phase0b/top-without-band.jpg`), the field foam along the crest also comes in
+  blocks with gaps. Some gaps may be crest that has not broken yet, which is right for a peeling wave. The fix round should
+  say which gaps are real.
+- **A correction to my relay:** his go for still batches came at 17:41 UTC ("Yes, go ahead"), not about 17:50 as my
+  message to the builder said. The still batch ran 17:44–17:50 UTC, inside his go.
