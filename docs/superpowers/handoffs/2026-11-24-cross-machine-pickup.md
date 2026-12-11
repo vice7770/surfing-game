@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 19:36 UTC (coordinator): Codex's scanned sand is served to him, and walk-map step 2
+  (the pose data check) is a qualified pass.**
+  - **The sand:** `codex/canyon-beach-preview` has moved to 480e08f0 ("Add scanned dry and wet sand to Canyon",
+    18:42 UTC).
+    - **The scans:** two free CC0 scans, Poly Haven "Sand 03" (dry grain) and ambientCG "Ground 061" (wet ripples).
+      Both are packed into one 512x512 WebP of 285 KB.
+    - **Where it shows:** through `sandTexture.ts`, on the Canyon's land and on the seabed's sand. The sand mask keeps
+      it off rock.
+    - **Served:** at his "there is a texture pushed al check commits and let me see it" (about 19:31 UTC), port 5195
+      now serves 480e08f0. The walk-map builder stays on d5352f09, since the sand commit doesn't touch the walk files.
+  - **Walk-map step 2:** the pose runs are done.
+    - **Coverage:** Ross 268 of 268 frames, and Odintsov 490 of 490 frames (two of them repeated).
+    - **The angles pass:** 28 of 29 agree within 8° (97 %).
+    - **One overlay fails:** Ross's hidden left foot jumps to the dangling leash cuff for about 6 frames in each
+      stride.
+    - **Neither clip is side-on.** Ross is a rear-right three-quarter view and Odintsov a rear view. Both carry the
+      board under the right arm.
+    - **My call:** carry on with that window masked.
+      - Ross's right leg drives both legs' forward and back angles, half a cycle apart.
+      - The sideways angles come from Odintsov.
+      - Ross's leg curves are checked against published normal walking curves.
+      - The board's hold follows Ross's shortboard.
+    - **To be reported to him as a qualified pass.** A true side-on clip would need his word, because it is a new
+      download.
 - **Status, 2026-12-11, about 19:25 UTC (coordinator): the board's hold is added to walk-map round 1, at his word.**
   - **His concern:** he said the board "is off" in walking mode and asked whether it is the same model as in the
     water.
