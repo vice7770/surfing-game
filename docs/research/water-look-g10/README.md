@@ -44,6 +44,10 @@ Until then, treat `smooth` as a look to judge, not a setting cleared for 60 fps.
 `=bubbles` is not used. The switch stays off by default until he names a default (handoff rule 17). His ride
 address now ends with `&foamAlbedo=on`, and the frame-rate run below uses it.
 
+**His second pick (2026-12-11, about 11:52 UTC):** "Yes, smooth is better". His ride address now has
+`seeThrough=smooth` in place of `seeThrough=on`. The switch stays off by default (handoff rule 17). Rule 16's
+frame-rate check is still owed and runs with that address. If it fails, he hears that first.
+
 ## Part 1: the foam
 
 ### 1. Do the switches still draw as steps 5i and 5j recorded? [M]
