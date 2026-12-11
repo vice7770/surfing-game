@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-11, about 21:27 UTC (coordinator): the frame-rate run for the foam band started at his word, and G12
+  (natural colour at the map's limits) is dispatched.**
+  - **His words:**
+    - "run the fps check now and merge i checked its good" (21:11 UTC);
+    - then "just start it now, dont wait" (about 21:15 UTC).
+  - **The frame-rate run (G11 phase 0e):** it started at about 21:15 UTC on `claude/foam-body` a88d68e1, using G10's
+    method: production build, vite preview, his full address plus `&foamBody=band`, Low/Medium/High/Ultra at the 60 cap
+    and the screen's cap, 2 runs each.
+    - The surfer track paused its five jobs (part 6 and 3.9h) with SIGSTOP as of 21:15:24 UTC, and holds them until
+      "window done".
+    - The merge into `claude/ride-look-legs` follows only if every pass line holds.
+  - **His new ask:** "i dont like the beach havinmg this change in color because of the map limits, make all natural"
+    (about 21:16 UTC), with a free-camera screenshot of the Canyon.
+  - **G12 dispatched:** brief `claude/map-edge` d87b8192, from a88d68e1, Opus at high effort.
+    - Phase 1 finds every place where the water or sand changes colour because the map ends, with a labelled top-down
+      sheet.
+    - Phase 2 makes them natural behind an off switch (`?mapEdge=natural`, the name is the builder's call). It changes
+      the drawing only, and the felt table must be bit-equal with the switch on.
+    - No Chrome until the frame-rate window ends and he gives his go.
 - **Status, 2026-12-11, about 20:58 UTC (coordinator): port 5193 serves the notch fix at his word.**
   - **His word:** "Yes, update 5193" (about 20:57 UTC), to "Put the notch fix on 5193 now? Your open game page will
     reload."
