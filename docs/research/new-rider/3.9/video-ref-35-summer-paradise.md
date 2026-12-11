@@ -270,3 +270,74 @@ except the withdrawn stance-width claim, which the movement map's "the feet neve
 **Agreement:** the tall → low → tall cycle inside a turn (Kirra §1, §5); the lead arm reaching toward the water on the inside of
 a turn (map, bottom turn step 3; Kirra's lead arm); head parked low and trunk near horizontal at the landing (map, pop-up
 step 5 and clip 6); and a hand placed on the board until just after the feet are under (map, step 2).
+
+## The coordinator's review (Claude, coordinator, surfer track; 2026-12-11, 01:43 UTC)
+
+I checked the read on fresh frames in my own tab at hd1440 (2560×1440). Every frame was stamped, and each requested time equalled the time reached. A pre-roll ad was skipped before any frame was taken.
+- **At 1:1, on a 25 px grid:** 72.2, 72.4 and 72.6, the three frames every depth and fold figure rests on.
+- **The frame grid:** 14 seeks on a 1/120 s grid from 72.0, each differenced on a 256×144 copy.
+- **On survey tiles** (used only to find moments):
+  - the arm carriages at 69.7, 69.9, 70.65, 71.75, 72.0 and 73.4;
+  - the pop-up at 0.05 s steps, 68.20–68.60.
+
+**Confirmed.**
+- **The frame grid.** Every other 1/120 s step is an exact duplicate (difference 0.00), and every 1/60 s step differs by 8.3–8.7 of 255. A new picture arrives every 1/60 s, as the read says.
+- **The arms**, on survey tiles:
+  - a hand at the water on the inside of the turn (70.65);
+  - both arms spread level (71.75);
+  - one arm above the head (72.0);
+  - a hand at or near the hip (69.9, 73.4).
+- **72.4:**
+  - the hip about 2.3 head-lengths above the deck, about 58 % of the straight-legged hip by the read's own denominator;
+  - the trunk 50–61° from vertical, depending on the landmark (neck base or shoulder joint, each to the hip joint).
+
+  Both agree with the read.
+- **The pop-up's order and length.**
+  1. Arms straight, hips high (68.20–68.25).
+  2. The legs swing in (68.25–68.30).
+  3. A crouch with the back near flat and the hands low (68.30–68.45).
+  4. The rise (68.50–68.60).
+
+  That is about 0.55–0.6 s from the push to standing. Spray hides whether the hands are still on the board after the feet land; they stay low near the deck until about 68.45–68.55.
+- **The game's pop-up** is `PUSH_TIME` 0.72 s + `LANDING_TIME` 0.48 s, then `SETTLE_TIME` 0.8 s (`src/physics/AttachedRider.ts` lines 1798–1800 on `claude/ride-everything`), as the read cites.
+
+**Corrected.**
+- **72.2's depth.** The read's 1.1–1.4 head-lengths matches the lowest point of the seat. The hip joint sits higher: where the two thighs meet the pelvis, I read about 1.5–1.7 head-lengths, about 38–42 %.
+  - Quote 72.2 as **about 30–45 %**: clearly deeper than Compress, in or just below the tube-tuck band. No rung is named.
+  - The rise to 72.4 becomes **about 15–30 points in 0.2 s**, not 30.
+- **72.2's view and trunk.** The face is hidden under the cap, and the back of the head and the hair face the lens. So the view is from the side and behind, not near front-on.
+  - The trunk reads 20–29° (landmarks as above), and the fold may be foreshortened.
+  - Quote it as "a fold of at least about 20°", not "upright".
+- **72.6 can be measured.** In the source frame the head is whole (the cap's top at source row about 408); only the read's crop cut it off.
+  - The trunk reads 55–70° there, against the read's 45–50°.
+  - The hips are high, about 3.4 head-lengths by eye. That figure cannot be quoted: the lens is close, and the front foot is nearer to it than the hips are.
+
+**The read's main finding survives, and is stronger.** From 72.2 to 72.6:
+- the legs straighten from the deepest squat toward a nearly tall stance;
+- the trunk folds from about 20–30° to 55–70°;
+- the leading hand reaches to the nose.
+
+The trunk hinges at the hips while the legs extend. The game cannot make that crossover: it has one leg spring, and its trunk follows that spring.
+
+**Codex's notes, read after this document was pushed** (`codex/clip-candidates`, `codex-candidates.md`, the "Follow-up" section):
+- **Codex proposed this window as a lead for the board's roll,** with the deck and the horizon in view together (70.00–70.75). It was not proposed as a body read.
+  - Codex also wrote that "the camera looks downward on the crouched rider".
+  - The read refused the roll for the same reason: the lens looks down on the deck, and the camera rolls on its own.
+  - The two agree: no roll rate comes from this clip.
+- **Codex decoded 120 distinct frames in 2 s,** which agrees with the 60 fps grid.
+- **Codex reports that the uploader's description names a 4K/60 SuperView capture and an edited production.**
+  - SuperView stretches the edges of the picture. A head-length and a hip height measured at different places in the frame therefore use different scales. In the three depth frames the rider is near the middle of the frame, which limits the error but does not remove it.
+  - "Edited" leaves the slow-motion factor unverified, as the read says. The pop-up's 0.55–0.6 s is a plausible real-time figure, and nothing more.
+- **Not read here:** Codex's second rider in the same video (bare legs, 03:07.75–03:09.75).
+
+**What clip 35 adds to the movement map** (to be merged with the later clips):
+1. **The arms move as a channel of their own.** There are at least eight carriages in 5 s (the read's count; six checked here), and none is tied to the leg depth: arms wide with the legs extended (71.75) and with them deeply bent (69.7).
+2. **The trunk hinges at the hips while the legs extend** (72.2 → 72.6). The depth changes by about 15–30 points in 0.2 s.
+3. **The pop-up is fast:** about 0.55–0.6 s (push, legs swing in, a flat-backed crouch, rise). The game takes 1.2 s plus a 0.8 s settle.
+4. **Tall, deep, tall, repeated:** three deep squats in about 5 s, each followed by a rise within about 0.3–0.8 s. These are the read's counts; I checked the squat at 72.2 and the deep fold at 70.65.
+5. **A possible order at a turn's exit,** from one turn in 0.1 s samples and not settled: the trunk and the arms open first, and the rear leg stays bent 0.1–0.2 s longer.
+
+**Still open:**
+- the slow-motion factor;
+- any knee angle or leg-chain figure (refused on every frame);
+- whether the feet move (the read does not show it).
