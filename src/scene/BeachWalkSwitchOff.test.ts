@@ -13,9 +13,9 @@ import { readGlbSkeleton } from './rig/glbSkeleton';
  * Walk-map round 1 (`?beachWalk=full`), ported onto main: with the switch off, the beach walk is exactly main's at
  * 1a4404f1 (Codex's walker with the carry board, the bar and its `blocked` test). The digests below were recorded by
  * this test before the port, on his ride build de13c22b, whose walker files are main's, and give the same on a clean
- * 1a4404f1: every bone's local position and rotation, the board's
- * transform, the walker's root, heading and footprints, as float64 bytes; `bar` walks into the kiosk and a canopy
- * through the bar's own `blocked` test, as `startBeach` wires it.
+ * 1a4404f1: every bone's local position and rotation, the board's transform, the walker's root, heading and
+ * footprints, as float64 bytes; `bar` walks into the kiosk and a canopy through the bar's own `blocked` test, as
+ * `startBeach` wires it.
  * (Round 1 recorded its digests on Codex's d5352f09. The rig's are unchanged since; the walker's differ only because
  * main's carry board, `BEACH_BOARD_SHAPE`, moves the grip the right arm reaches for.)
  */
