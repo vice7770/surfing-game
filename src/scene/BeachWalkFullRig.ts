@@ -122,7 +122,7 @@ export class BeachWalkFullRig {
   private readonly pitch = { left: { thigh: 0, shin: 0 }, right: { thigh: 0, shin: 0 } };
   /** Ankle to the ball of the foot, m. */
   private readonly ball: Record<Side, number>;
-  private readonly rocker: Record<Side, { radius: number; elevation: number }>;
+  private readonly rocker: Record<Side, { radius: number; elevation: number; height: number }>;
   private readonly toes: Record<Side, Bone>;
   /** Where a rolling foot's ball stays on the sand. */
   private readonly ballAnchor: Record<Side, Vector3 | undefined> = { left: undefined, right: undefined };
@@ -178,7 +178,7 @@ export class BeachWalkFullRig {
     const rocker = (side: Side) => {
       const toe = avatar.worldToLocal(bone(BONES.toe[side]).getWorldPosition(new Vector3()));
       const ankle = this.legs[side].restEnd;
-      return { radius: Math.hypot(toe.z - ankle.z, toe.y - ankle.y), elevation: Math.atan2(ankle.y - toe.y, toe.z - ankle.z) };
+      return { radius: Math.hypot(toe.z - ankle.z, toe.y - ankle.y), elevation: Math.atan2(ankle.y - toe.y, toe.z - ankle.z), height: toe.y };
     };
     this.rocker = { left: rocker('left'), right: rocker('right') };
     this.toes = { left: bone(BONES.toe.left), right: bone(BONES.toe.right) };
@@ -336,7 +336,12 @@ export class BeachWalkFullRig {
       if (pose.rolling === side && pose.contact !== false) {
         // Rolling over the ball: the ankle turns about the planted ball, as near the mapped ankle as that circle
         // allows (the heel never below flat), and the foot pitches with it.
-        this.ballAnchor[side] ??= this.toeWorld(side, new Vector3());
+        if (!this.ballAnchor[side]) {
+          // The ball is read before this leg is posed, so it has moved with the hips this frame; after a turn that
+          // can put it in the sand (3-4 cm), so it never starts below the ball's height at rest above the sand.
+          const anchor = this.ballAnchor[side] = this.toeWorld(side, new Vector3());
+          anchor.y = Math.max(anchor.y, (heightAt?.(anchor.x, anchor.z) ?? this.origin.y) + this.rocker[side].height);
+        }
         const ball = this.ballAnchor[side]!;
         const { radius, elevation } = this.rocker[side];
         this.heading.set(Math.sin(foot.heading), 0, Math.cos(foot.heading));
