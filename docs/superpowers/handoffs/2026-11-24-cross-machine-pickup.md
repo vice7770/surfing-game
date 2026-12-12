@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 19:37 UTC (surfer track): 3.9t's entry re-run fails A.5 by one ride. Gate A fails, and the round stops for good, by his word.**
+  - **Where:**
+    - `claude/line-design` fe372c33 is the builder's commit (Opus, no Fable).
+    - ae607771 is my review. Its controls are checked from the rows with my own scripts.
+    - The consult log entry is 01843a97.
+  - **A3e (the firm loop, entering as `bank20`):**
+    - A.1: 13/13/13 on the face. Met.
+    - A.2: 10.09/10.15/9.64 m/s. Met.
+    - A.3: 4.4-5.2 m. Met.
+    - A.4: 0 crest falls. Met.
+    - A.5: 1 fall within 2 s, against `bank20`'s 0. **Missed.** A seed-4 rider fell at 1.38 s, just after the loop asked 12-14° where `bank20` held 20°.
+  - **Falls within 2 s / 4 s / by 8 s:**
+    - `bank20`: 0/1/10, all at the crest;
+    - A3e: 1/2/2;
+    - A4e: 7/14/14. Without the yaw hand the heading is not kept.
+  - **Agility:** not measured.
+  - **Reported** to the orchestration with `3.9t-gateA2.png` in the notes folder.
+  - **What stands:** the speed loss stands in today's game. Nothing runs on the surfer track until his next word.
 - **Status, 2026-12-12, about 19:21 UTC (all tracks): his answers before he went out.**
   - **G15, `faceLight=midday`:** "Yes, if it passes (Recommended)".
     - If it passes my review (60 fps on High and Ultra, and no flicker, G8's 1 Hz line), I merge it into his ride build and add `&faceLight=midday` to his address.
