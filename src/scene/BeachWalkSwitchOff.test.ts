@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { DEFAULT_SURFER, SURFER_BODIES, type SurferBody } from '../game/SurferChoice';
 import { BeachWalker } from './BeachWalker';
 import { BEACH_STRIDE, BeachWalkRig, type BeachFootPlacement } from './BeachWalkRig';
-import { barLayout } from './CanyonBar';
+import { barFootprint } from './CanyonBar';
 import { SkinnedSurfer } from './character/SkinnedSurfer';
 import { readGlbSkeleton } from './rig/glbSkeleton';
 
@@ -118,13 +118,14 @@ async function barDigest(id: SurferBody): Promise<string> {
   vi.spyOn(SkinnedSurfer, 'load').mockResolvedValue({ group: new Group().add(root), setOutfit() {} } as unknown as SkinnedSurfer);
   const walker = new BeachWalker();
   await walker.setSurfer({ ...DEFAULT_SURFER, body: id });
-  const ground = { spawn: { x: 75, z: 15.5 }, heightAt: (_x: number, z: number) => 0.06 * z, canWalk: () => true };
-  const bar = barLayout(ground);
-  const terrain = { heightAt: ground.heightAt, canWalk: (x: number, z: number) => !bar.blocked(x, z) };
+  // The recorded digest includes absolute positions. Replay its original kiosk
+  // coordinates here. BeachWalkFull tests both walks at today's live layout.
+  const bar = barFootprint(96, 20);
+  const terrain = { heightAt: (_x: number, z: number) => 0.06 * z, canWalk: (x: number, z: number) => !bar.blocked(x, z) };
   const values: number[] = [];
   const east = new Vector3(1, 0, 0);
   for (const z of [bar.z, bar.z - 4.9]) {
-    walker.reset(new Vector3(bar.x - 8, ground.heightAt(0, z), z));
+    walker.reset(new Vector3(bar.x - 8, terrain.heightAt(0, z), z));
     for (let frame = 0; frame < 60 * 8; frame += 1) {
       const contacts = walker.update(1 / 60, east, terrain);
       for (const contact of contacts) values.push(contact.side === 'left' ? 1 : 2, contact.x, contact.z, contact.heading, contact.length);

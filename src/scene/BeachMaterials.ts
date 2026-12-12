@@ -8,10 +8,10 @@ import { canyonSandDetailMap, DRY_SAND_COLOR, sandTextureFragment, sandTexturePa
 import { hazeMaterial } from './water/hazeLand';
 
 export const BEACH_DETAIL = {
-  low:    { size: 0, normals: false, filtering: 1, lamps: 0 },
-  medium: { size: 1, normals: false, filtering: 2, lamps: 0 },
-  high:   { size: 1, normals: true, filtering: 4, lamps: 1 },
-  ultra:  { size: 2, normals: true, filtering: 8, lamps: 3 },
+  low:    { size: 0, normals: false, filtering: 1, lamps: 0, blades: 8, shade: 0 },
+  medium: { size: 1, normals: false, filtering: 2, lamps: 0, blades: 14, shade: 0 },
+  high:   { size: 1, normals: true, filtering: 4, lamps: 1, blades: 22, shade: 512 },
+  ultra:  { size: 2, normals: true, filtering: 8, lamps: 3, blades: 32, shade: 1024 },
 } as const;
 
 /** Keep scanned materials local to a beach visit. The procedural finish also

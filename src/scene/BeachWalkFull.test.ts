@@ -350,7 +350,7 @@ describe('the walk around the beach', () => {
   // `startBeach` does), with the switch on as with it off. The walker checks the root and each foot's ankle target;
   // a footprint is drawn a sole's offset ahead of its ankle and the toes reach past it, so those are reported.
   it.each(SURFER_BODIES.map(({ id }) => id))('%s stops at the bar’s kiosk and a canopy', async (body) => {
-    const ground = { spawn: { x: 75, z: 15.5 }, heightAt: (_x: number, z: number) => 0.06 * z, canWalk: () => true };
+    const ground = { spawn: { x: 75, z: 15.5 }, waterEnd: 30, heightAt: (_x: number, z: number) => 0.06 * z, canWalk: () => true };
     const bar = barLayout(ground);
     const terrain = { heightAt: ground.heightAt, canWalk: (x: number, z: number) => !bar.blocked(x, z) };
     const east = new Vector3(1, 0, 0);

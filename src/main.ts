@@ -149,7 +149,7 @@ class SurfGame {
   private readonly scene = new Scene();
   private readonly beachCamera = new PerspectiveCamera(55, 1, 0.1, 3000);
   private readonly beachCameraTarget = new Vector3();
-  private readonly beachCameraOffset = new Vector3(-5.3, 2.45, -0.75);
+  private readonly beachCameraOffset = new Vector3(-5.3, 2.45, -2.65);
   private readonly beachCameraRight = new Vector3();
   private readonly beachCameraForward = new Vector3();
   private readonly beachInput = new Vector3();
@@ -527,7 +527,7 @@ class SurfGame {
     if (!started || !host) return false;
     const terrain = beachGround(host, settings.tide);
     const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', TIMES[conditions.time].sunHeight);
-    bar.sun.copy(this.currentSunDirection());
+    bar.setSun(this.currentSunDirection());
     this.beachBar = bar;
     this.scene.add(bar.root);
     this.beachTerrain = {
@@ -1366,7 +1366,7 @@ class SurfGame {
   private refreshSun(): void {
     const direction = this.photoSky.ready ? this.photoSky.sunDirection.clone() : this.environment.sunPosition.clone().normalize();
     const radiance = this.sunlight.color.clone().multiplyScalar(this.sunlight.intensity);
-    this.beachBar?.sun.copy(direction);
+    this.beachBar?.setSun(direction);
     this.water.setSun(direction, radiance);
     this.physicalMode.farField.setSun(direction, radiance);
     this.physicalMode.spray.setSun(direction, radiance);
