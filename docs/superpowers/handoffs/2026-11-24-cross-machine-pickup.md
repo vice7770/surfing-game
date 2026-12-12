@@ -5,6 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 11:47 UTC (surfer track): his picks 3–5 are recorded, and 3.9s and part 7 are closed.**
+  - **Recorded:**
+    - How the Surfer Moves version 106 (7f601a85; page 1797075823-ecd1). Cards S and T record "Close it" and "Stop here", with their badges.
+    - The consult log and the inventory on `claude/the-record` (bc43f5f2): state 6's switch, its part 7 findings, the §2 row, and state 7's open come-up.
+    - Closing notes on `claude/snap-pivot` (545b1a5c) and `claude/climb-under` (dde01e26).
+  - **Corrected:** my part 7 summaries said the switch fails "one L2 clause on each" water. T fails two: the held median and the largest delay.
+  - **Proposed to the orchestration, for him:** merge `?climbUnder=on` into his ride build, still off by default, so he can try `&climbUnder=on`.
+    - A trial merge onto `claude/ride-look-legs` b8936597 conflicts only in `src/main.ts`'s room pins, where `climbUnder` joins `canyonMiddle` and `bandReach`.
+    - Nothing merges before his word.
+  - **Running on the surfer track:** nothing. Part 6's phase 2 still waits for him, and no new surfer round is proposed.
 - **Status, 2026-12-12, about 11:45 UTC (all tracks): his eight picks are in. The shifted middle and the foam fix with (c) are merged into his ride build and served on 5193; the speed check at his address is running.**
   - **His picks** (question cards with pictures, answered by 11:38 UTC):
     1. The Canyon middle: "Shifted (Recommended)".
