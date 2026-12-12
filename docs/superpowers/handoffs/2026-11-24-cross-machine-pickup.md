@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 17:43 UTC (look track): G15's phase 0 is reviewed, and the advisor's read is in.**
+  - **Phase 0** (`claude/look-g15` at d8f5142d):
+    - **The setting:** Canyon, big swell, midday, his address, High. The moment is the sea at 353.91 s; it reproduces.
+    - **What today's face draws:** turning one switch off at a time:
+      - `faceStreaks` draws the long light and dark stripes down the face (26 % of pixels on his camera);
+      - `waterGlow` draws a thin bright line along the crest;
+      - the ripple map adds dim diagonal rows.
+    - **What it lacks:** the face has no sun glitter (`glitter` off changes only the crest strip), and it is blue-grey from the trough to the crest, where the photo is translucent teal.
+    - **Reading:** his "light and lines" are those stripes and that crest line. Both phase 0 and the advisor read it so, independently. The sheet with his photo stays outside the repo and was sent to him.
+  - **The advisor's read** (water-physics, Opus high; I checked the code claims against d8f5142d):
+    - **The sun:** midday's sun is `TIMES.midday = { sunHeight: 0.8, sunDirection: -15 }`. The advisor reads it as out to sea, so the face is backlit: a steep face can't glint, and only a band low on the face can.
+    - **The ripples:** they are added as horizontal slopes in the rich normal block, so on a steep face their tilt shrinks by about cos² of the face angle.
+    - **The ripple map:** it is spread about world +x, with a clean-water gain of 0.35.
+    - **Ranked fixes:**
+      - R1: ripples in the face's own frame, at Cox–Munk's slope.
+      - R2: the glitter's spread carried into the face's frame.
+      - R3: discrete glints, at High only if at all.
+      - R4: move the midday sun to the shore side or overhead. That is his decision.
+    - **Flicker:** any new glint must pass G8's 1 Hz test. `rippleKeep=on` is not in his address; he said on 2026-12-10 that he would say when.
+  - **Next:**
+    - G15 builds `?faceLight=midday` (R1, R2, and the stripes and crest line fixed inside the switch).
+    - First, the sun previews: today, faceLight with today's sun, with the sun on the shore side, and with the sun overhead. Those go to him as the sun question, as its own switch (`?middaySun=`).
 - **Status, 2026-12-12, about 17:24 UTC (look and beach tracks): Codex's beach commit is in his build, the midday-wave round has started, and the beach run sent its first findings.**
   - **Codex's main commit is in his ride build.**
     - Commit 0b464fb5 (17:01) puts the bar on dry Canyon sand and adds sunlit terrace details. It also moves the beach camera and fixes the sand's wet stripe past the water grid.
