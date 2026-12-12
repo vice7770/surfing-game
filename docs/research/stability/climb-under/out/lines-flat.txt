@@ -1,0 +1,11 @@
+## flat: 78 falls in both
+  L1  went over: off 27/104 (26 %), on 0/78 (0 %); PASS (on at most a third of off)
+      falls with a climb that went over: off 21, on 0; with a re-fall within 2 s of a lie: off 14, on 0
+  L2  lie that held, median: off 4.98, on 4.18 s: PASS; first lie, median: off 3.89, on 4.18 s: PASS; largest delay of a lie that held 1.33 s (flat|flat-p1.json#s5L0.3:reel): FAIL
+      lie that held sooner on 21 falls, later on 56, the same on 1
+  L3  lying on off and not on: 0 []; rescue/snapped/outside on: 0; least breath on 0.9168: PASS
+  L4  largest pull 4.000 N·s, hold 2.489 N·s (cap 4); couple 0.6667 N·m·s (cap 40/60 = 0.6667)
+      climbs on: begun over the deck 12, after the wait (today's climb) 66, of 78
+      by the board's depth at the join (a look added at review, amendment A3): board more than 0.4 m under, off 5/14 (36 %), on 0/13 (0 %); nearer the surface, off 22/90 (24 %), on 0/65 (0 %)
+      the body's centre at the join beside the deck: off 88/104, on 26/78
+

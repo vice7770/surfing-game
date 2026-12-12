@@ -54,6 +54,26 @@ const HOLD_GAP = 0.35;
 const HOLD_STIFFNESS = 150;
 const HOLD_DAMPING = 40;
 const HOLD_IMPULSE = 4;
+/**
+ * Step 3.9k part 7 (`?climbUnder=on`; `docs/research/stability/climb-under/`): once the hands have the board deck-up and
+ * turned, they bring it under the chest before the climb. In place of the hold at HOLD_GAP, a spring and damper in the
+ * horizontal plane between the chest and its place on the board: over the stringer, at the chest's own station along
+ * the board (kept UNDER_END, m, inside the nose and tail), UNDER_STIFFNESS, N/m, and UNDER_DAMPING, N·s/m, each impulse
+ * within the hold's cap (HOLD_IMPULSE). The chest takes the pull, the board the opposite at its stringer; seen from above
+ * the two share a line, and the couple from their heights goes through the arms (`armsTake`), as the old mount's pull
+ * did. The pull is level: pressing the board down under him as well sank it 0.3-0.6 m and the pair rolled over from
+ * there (the round's smoke runs). The climb begins once the chest is over the deck (within UNDER_CHEST of the stringer,
+ * from UNDER_BELOW under the deck's top to UNDER_ABOVE over it, between the ends) with the body's centre of mass within
+ * the rails and between the ends, or, failing that, UNDER_WAIT, s, after the hands had the board turned; either way
+ * only once the climb's own gate passes (CLIMB_UP, CLIMB_RATE, in reach). Counted in `underReport`.
+ */
+const UNDER_END = 0.3;
+const UNDER_BELOW = 0.05;
+const UNDER_ABOVE = 0.45;
+const UNDER_CHEST = 0.1;
+const UNDER_STIFFNESS = 600;
+const UNDER_DAMPING = 80;
+const UNDER_WAIT = 0.5;
 const Y = new Vector3(0, 1, 0);
 
 function wrap(angle: number): number {
@@ -73,6 +93,14 @@ export class BoardRecovery {
   aligned = false;
   /** The deck normal's vertical part at the latest step. */
   private up = 1;
+  /** Step 3.9k part 7 (`climbUnder`): s the hands have had the board turned while bringing it under, this grab. */
+  private underFor = 0;
+  /**
+   * Step 3.9k part 7 (`climbUnder`), read only: the climbs begun from the chest over the deck (`joins`) and after the wait
+   * (`fallbacks`), and the largest impulse each of the hands' parts gave the board, N·s (`pull`, the pull under; `hold`;
+   * `twist`, the couple's angular impulse, N·m·s), so their caps can be checked.
+   */
+  readonly underReport = { joins: 0, fallbacks: 0, pull: 0, hold: 0, twist: 0 };
   /** The hands' steady turning effort, N·m (world). */
   private readonly effort = new Vector3();
   private readonly angular = new Vector3();
@@ -104,7 +132,7 @@ export class BoardRecovery {
    * waited 2–16 s, or never came. By default, once the hands have the board deck-up and turned (`align`) with the chest
    * by it, the rider climbs on from where the body is (`climb-ready`).
    */
-  constructor(private readonly rider: DetachedSurfer, private readonly options: { swim?: 'old' } = {}) {}
+  constructor(private readonly rider: DetachedSurfer, private readonly options: { swim?: 'old'; climbUnder?: boolean } = {}) {}
 
   /** Whether a grab now would reach: the chest near enough to the board, and not moving away from it too fast. */
   inReach(board: BoardContactBody): boolean {
@@ -122,6 +150,7 @@ export class BoardRecovery {
     this.state = 'holding';
     this.aligned = false;
     this.effort.set(0, 0, 0);
+    this.underFor = 0;
     return true;
   }
 
@@ -138,6 +167,18 @@ export class BoardRecovery {
     else if (this.up < LOST_UP) this.aligned = false;
     if (!this.aligned) {
       this.hold(dt, board);
+      return this.state;
+    }
+    if (this.options.swim !== 'old' && this.options.climbUnder) {
+      // Step 3.9k part 7: the hands bring the board under the chest, then the climb (or, past the wait, today's climb).
+      this.underFor += dt;
+      this.under(dt, board);
+      const over = this.chestOver(board);
+      if (this.up > CLIMB_UP && board.angularVelocity.length() < CLIMB_RATE && this.inReach(board) && (over || this.underFor >= UNDER_WAIT)) {
+        this.state = 'climb-ready';
+        if (over) this.underReport.joins += 1;
+        else this.underReport.fallbacks += 1;
+      }
       return this.state;
     }
     if (this.options.swim !== 'old') {
@@ -177,6 +218,51 @@ export class BoardRecovery {
     this.state = 'free';
     this.aligned = false;
     this.effort.set(0, 0, 0);
+    this.underFor = 0;
+  }
+
+  /**
+   * Step 3.9k part 7 (`climbUnder`): the chest pulled level toward its place over the stringer (UNDER_END), the board the
+   * opposite way at its stringer there, the couple between the two lines' heights through the arms.
+   */
+  private under(dt: number, board: BoardContactBody): void {
+    const torso = this.rider.nodes[1];
+    const half = board.halfExtents;
+    this.inverse.copy(board.orientation).invert();
+    const local = this.local.subVectors(torso.position, board.position).applyQuaternion(this.inverse);
+    const z = Math.min(half.z - UNDER_END, Math.max(-half.z + UNDER_END, local.z));
+    // The chest's place: over the stringer at its own station; the pull acts in the horizontal plane, along the line
+    // from the chest to that place, so the two pushes share a line seen from above.
+    this.nearest.set(0, 0, z).applyQuaternion(board.orientation).add(board.position);
+    const toward = this.target.subVectors(this.nearest, torso.position);
+    toward.y = 0;
+    const distance = toward.length();
+    if (distance < 1e-6) return;
+    toward.divideScalar(distance);
+    board.velocityAt(this.nearest, this.boardVelocity);
+    const closing = this.relative.subVectors(this.boardVelocity, torso.velocity).dot(toward);
+    let magnitude = (UNDER_STIFFNESS * distance + UNDER_DAMPING * closing) * dt;
+    magnitude = Math.max(-HOLD_IMPULSE, Math.min(HOLD_IMPULSE, magnitude));
+    const pull = this.impulse.copy(toward).multiplyScalar(magnitude);
+    this.underReport.pull = Math.max(this.underReport.pull, Math.abs(magnitude));
+    torso.velocity.addScaledVector(pull, 1 / torso.mass);
+    // The board takes −pull at its stringer, the chest +pull; their lines differ only in height, and that couple
+    // ((board point − chest) × pull, about a level axis) goes through the arms.
+    this.armsTake(this.moment.subVectors(this.nearest, torso.position).cross(pull));
+    board.applyImpulse(pull.multiplyScalar(-1), this.nearest);
+  }
+
+
+  /** Step 3.9k part 7 (`climbUnder`): the chest over the deck near the stringer, and the body's centre within the rails, both between the ends. */
+  private chestOver(board: BoardContactBody): boolean {
+    const half = board.halfExtents;
+    this.inverse.copy(board.orientation).invert();
+    const chest = this.local.subVectors(this.rider.nodes[1].position, board.position).applyQuaternion(this.inverse);
+    if (!(Math.abs(chest.x) <= UNDER_CHEST && Math.abs(chest.z) <= half.z && chest.y >= half.y - UNDER_BELOW && chest.y <= half.y + UNDER_ABOVE)) return false;
+    // The body's centre of mass within the rails and between the ends too: the chest alone over the deck, the hips and
+    // legs still hung beside it.
+    const center = this.rider.centerOfMass(this.point).sub(board.position).applyQuaternion(this.inverse);
+    return Math.abs(center.x) <= half.x && Math.abs(center.z) <= half.z;
   }
 
   /**
@@ -219,6 +305,7 @@ export class BoardRecovery {
       if (inverseInertia > 1e-9) angular.addScaledVector(this.point, (SERVO_SHARE * size) / inverseInertia);
     }
     if (angular.length() > MAX_TWIST * dt) angular.setLength(MAX_TWIST * dt);
+    this.underReport.twist = Math.max(this.underReport.twist, angular.length());
     this.couple(board, angular);
   }
 
@@ -286,6 +373,7 @@ export class BoardRecovery {
     const closing = this.relative.subVectors(this.boardVelocity, torso.velocity).dot(toward);
     let magnitude = (HOLD_STIFFNESS * (distance - HOLD_GAP) + HOLD_DAMPING * closing) * dt;
     magnitude = Math.max(0, Math.min(HOLD_IMPULSE, magnitude));
+    this.underReport.hold = Math.max(this.underReport.hold, magnitude);
     if (magnitude === 0) return;
     toward.multiplyScalar(magnitude);
     torso.velocity.addScaledVector(toward, 1 / torso.mass);

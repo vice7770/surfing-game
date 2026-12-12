@@ -220,6 +220,12 @@ export interface RideSessionOptions {
   exitEarly?: 'x1' | 'x2';
   /** Step 3.9l (`AttachedRiderOptions.hipLead`): at the stick's onset from centre, with Compress held, the hips throw the upper body away from the steer for a short window (`?hipLead=compress`); by default today's rider. */
   hipLead?: 'compress';
+  /**
+   * Step 3.9k part 7 (`BoardRecovery`'s `climbUnder`; `docs/research/stability/climb-under/`): after a fall, once the
+   * hands have the board deck-up and turned, they bring it under the chest before the climb (`?climbUnder=on`); by
+   * default the chest is held by the board and the climb starts from beside it.
+   */
+  climbUnder?: 'on';
   /** Step 3.9o (`AttachedRiderOptions.frontPump`): the front pump on a button (`?frontPump=on`); step 3.9p's leg-driven press (`?frontPump=legs`); by default no such move. */
   frontPump?: 'on' | 'legs';
   /** Step 3.5h: the hip rotor folds the mass model's trunk and the rig draws that one trunk (`AttachedRiderOptions.trunk`): 'mass' (the `?trunk=mass` dev switch, with `?rider=new`); by default the mass model never folds. */
@@ -464,7 +470,8 @@ export class RideSession {
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';
-    this.recovery = new BoardRecovery(this.surfer, this.swimOld ? { swim: 'old' } : {});
+    // Step 3.9k part 7 (`climbUnder`): off, the recovery's options are as they ship.
+    this.recovery = new BoardRecovery(this.surfer, this.swimOld ? { swim: 'old' } : options.climbUnder === 'on' ? { climbUnder: true } : {});
     this.surfer.crawlAtSurface = !this.swimOld;
     const tail = -this.board.shape.length / 2 + PLUG_FROM_TAIL;
     this.plugLocal.set(0, deckHeight(this.board.shape, tail), tail);

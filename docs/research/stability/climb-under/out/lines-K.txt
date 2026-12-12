@@ -1,0 +1,13 @@
+## K: 31 falls in both
+  L1  went over: off 21/61 (34 %), on 0/33 (0 %); PASS (on at most a third of off)
+      falls with a climb that went over: off 20, on 0; with a re-fall within 2 s of a lie: off 15, on 0
+  L2  lie that held, median: off 5.05, on 2.67 s: PASS; first lie, median: off 2.15, on 2.67 s: FAIL; largest delay of a lie that held 0.80 s (K|canyon-K-s3.json#snap:straight/w10): PASS
+      lie that held sooner on 19 falls, later on 12, the same on 0
+  L3  lying on off and not on: 0 []; rescue/snapped/outside on: 0; least breath on 0.8556: PASS
+  L4  largest pull 4.000 N·s, hold 2.261 N·s (cap 4); couple 0.6667 N·m·s (cap 40/60 = 0.6667)
+      climbs on: begun over the deck 1, after the wait (today's climb) 32, of 33
+      by the board's depth at the join (a look added at review, amendment A3): board more than 0.4 m under, off 0/1 (0 %), on 0/2 (0 %); nearer the surface, off 21/60 (35 %), on 0/31 (0 %)
+      the body's centre at the join beside the deck: off 41/61, on 10/33
+      traced canyon-K-s2.json#none:straight/w12: off first lie 2.15, held 6.65, re-falls 1; on first lie 2.65, held 2.65, re-falls 0: PASS
+      traced canyon-K-s3.json#none:straight/w10: off first lie 2.40, held 5.15, re-falls 1; on first lie 3.15, held 3.15, re-falls 0: PASS
+

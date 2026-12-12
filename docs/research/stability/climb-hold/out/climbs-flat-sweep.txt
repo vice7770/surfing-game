@@ -1,0 +1,251 @@
+## water4
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 2.1, lie that held 2.1, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.883 hold  0.48 | x -0.27 y +0.33 z -0.18 | tw -4 twW -4 lvW 4 ws 0 rate +3 pit -2 depth +0.59 uw 1 | .375 -3 .55 -3 lie -4 max +0 min -4 | upMin +0.99 lwMin +0.99 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.95, lie that held 1.95, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.733 hold  0.33 | x -0.24 y +0.36 z -0.25 | tw -3 twW -3 lvW 4 ws 0 rate -8 pit -3 depth +0.53 uw 1 | .375 +7 .55 +11 lie +12 max +12 min -3 | upMin +0.98 lwMin +0.98 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 6.6, lie that held 6.6, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  5.383 hold  2.50 | x -0.54 y -0.05 z -0.81 | tw +4 twW +4 lvW 4 ws 0 rate -4 pit -0 depth -0.03 uw 0 | .375 +10 .55 +12 lie -5 max +14 min -5 | upMin +0.97 lwMin +0.97 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.583, lie that held 4.583, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.366 hold  2.57 | x -0.49 y -0.14 z +0.33 | tw +4 twW +4 lvW 4 ws 0 rate -2 pit -0 depth -0.03 uw 1 | .375 +13 .55 +17 lie +2 max +17 min -1 | upMin +0.95 lwMin +0.95 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail4
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.583, lie that held 4.583, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.366 hold  2.57 | x -0.49 y -0.14 z +0.33 | tw +4 twW +4 lvW 4 ws 0 rate -2 pit -0 depth -0.03 uw 1 | .375 +13 .55 +17 lie +2 max +17 min -1 | upMin +0.95 lwMin +0.95 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## water6
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.816, lie that held 1.816, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.600 hold  0.20 | x -0.23 y +0.31 z -0.20 | tw -4 twW -4 lvW 6 ws 0 rate +3 pit -5 depth +0.54 uw 1 | .375 -2 .55 -0 lie +1 max +1 min -5 | upMin +0.99 lwMin +0.99 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.866, lie that held 1.866, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.650 hold  0.25 | x -0.23 y +0.34 z -0.24 | tw -4 twW -4 lvW 6 ws 0 rate +27 pit -4 depth +0.53 uw 1 | .375 +7 .55 +11 lie +13 max +13 min -4 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 6.483, lie that held 6.483, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  5.266 hold  2.38 | x -0.55 y -0.03 z -0.74 | tw +6 twW +6 lvW 6 ws 0 rate -20 pit -1 depth -0.03 uw 0 | .375 +14 .55 +16 lie -3 max +18 min -3 | upMin +0.95 lwMin +0.95 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.4, lie that held 4.4, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.183 hold  2.38 | x -0.51 y -0.10 z +0.25 | tw +6 twW +6 lvW 6 ws 0 rate -18 pit -0 depth -0.04 uw 1 | .375 +19 .55 +26 lie +10 max +26 min -0 | upMin +0.90 lwMin +0.90 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail6
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.4, lie that held 4.4, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.183 hold  2.38 | x -0.51 y -0.10 z +0.25 | tw +6 twW +6 lvW 6 ws 0 rate -18 pit -0 depth -0.04 uw 1 | .375 +19 .55 +26 lie +10 max +26 min -0 | upMin +0.90 lwMin +0.90 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## water10
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.766, lie that held 1.766, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.550 hold  0.15 | x -0.22 y +0.31 z -0.25 | tw -5 twW -5 lvW 9 ws 0 rate -20 pit -8 depth +0.51 uw 1 | .375 +3 .55 +8 lie +11 max +11 min -5 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.333, lie that held 5.333, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  4.116 hold  1.23 | x -0.23 y -0.18 z -0.32 | tw -9 twW -9 lvW 9 ws 0 rate +48 pit -1 depth -0.08 uw 0 | .375 -2 .55 +9 lie +5 max +9 min -13 | upMin +0.95 lwMin +0.95 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.366, lie that held 4.366, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.150 hold  2.35 | x -0.51 y -0.08 z +0.24 | tw +8 twW +8 lvW 8 ws 0 rate -47 pit -0 depth -0.04 uw 0 | .375 +23 .55 +32 lie +18 max +32 min -0 | upMin +0.85 lwMin +0.85 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail10
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.366, lie that held 4.366, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.150 hold  2.35 | x -0.51 y -0.08 z +0.24 | tw +8 twW +8 lvW 8 ws 0 rate -47 pit -0 depth -0.04 uw 0 | .375 +23 .55 +32 lie +18 max +32 min -0 | upMin +0.85 lwMin +0.85 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.216, lie that held 6.45, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  2.000 hold  1.20 | x +0.55 y +0.13 z -0.81 | tw +9 twW +9 lvW 20 ws 0 rate -41 pit -18 depth +0.40 uw 0 | .375 +28 .55 +38 lie +49 max +169 min +9 | upMin -0.92 lwMin -0.92 byMin 0.00 | OFF lost board/posture/flight 0.68 s after the lie CAPSIZE
+      n2 join  5.233 hold     - | x -0.46 y -0.22 z -1.11 | tw -12 twW -12 lvW 25 ws 0 rate +7 pit +22 depth -0.00 uw 1 | .375 -20 .55 +1 lie +25 max +25 min -21 | upMin +0.89 lwMin +0.89 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## water12
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.733, lie that held 1.733, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.516 hold  0.12 | x -0.21 y +0.30 z -0.25 | tw -5 twW -5 lvW 11 ws 0 rate -22 pit -10 depth +0.50 uw 1 | .375 +1 .55 +5 lie +8 max +8 min -6 | upMin +0.98 lwMin +0.98 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.3, lie that held 5.3, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  4.083 hold  1.20 | x -0.21 y -0.19 z -0.31 | tw -11 twW -11 lvW 11 ws 0 rate +60 pit -1 depth -0.08 uw 0 | .375 -2 .55 +10 lie +6 max +10 min -15 | upMin +0.94 lwMin +0.94 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.366, lie that held 4.366, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.150 hold  2.35 | x -0.51 y -0.08 z +0.24 | tw +8 twW +8 lvW 8 ws 0 rate -47 pit -0 depth -0.04 uw 0 | .375 +23 .55 +32 lie +18 max +32 min -0 | upMin +0.85 lwMin +0.85 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail12
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.366, lie that held 4.366, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.150 hold  2.35 | x -0.51 y -0.08 z +0.24 | tw +8 twW +8 lvW 8 ws 0 rate -47 pit -0 depth -0.04 uw 0 | .375 +23 .55 +32 lie +18 max +32 min -0 | upMin +0.85 lwMin +0.85 byMin 0.00 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.183, lie that held 6.416, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.966 hold  1.17 | x +0.55 y +0.13 z -0.82 | tw +11 twW +11 lvW 22 ws 0 rate -50 pit -18 depth +0.40 uw 0 | .375 +28 .55 +39 lie +49 max +170 min +11 | upMin -0.91 lwMin -0.91 byMin 0.00 | OFF lost board/posture/flight 0.68 s after the lie CAPSIZE
+      n2 join  5.200 hold     - | x -0.49 y -0.23 z -1.02 | tw -7 twW -7 lvW 22 ws 0 rate +9 pit +21 depth -0.00 uw 1 | .375 -16 .55 +3 lie +22 max +23 min -16 | upMin +0.91 lwMin +0.91 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## water14
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.25, lie that held 5.25, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  4.033 hold  1.15 | x -0.20 y -0.20 z -0.30 | tw -14 twW -14 lvW 14 ws 0 rate +41 pit -1 depth -0.08 uw 0 | .375 +2 .55 +9 lie +1 max +9 min -15 | upMin +0.93 lwMin +0.93 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.233, lie that held 7.633, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  3.016 hold  2.22 | x -0.49 y -0.03 z +0.17 | tw +14 twW +14 lvW 14 ws 0 rate -17 pit -0 depth -0.04 uw 0 | .375 +37 .55 +52 lie +125 max +171 min +13 | upMin -0.97 lwMin -0.97 byMin 0.00 | OFF lost board/posture/flight 0.27 s after the lie CAPSIZE
+      n2 join  6.416 hold     - | x +0.09 y -0.46 z -0.30 | tw +2 twW +2 lvW 13 ws 0 rate +8 pit +13 depth +0.38 uw 1 | .375 +7 .55 +0 lie -9 max +7 min -11 | upMin +0.82 lwMin +0.82 byMin 0.11 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.783, lie that held 3.783, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.566 hold  1.77 | x +0.56 y +0.02 z -0.99 | tw -2 twW -2 lvW 2 ws 0 rate -4 pit -0 depth +0.17 uw 1 | .375 +11 .55 +20 lie -2 max +20 min -3 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail14
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.233, lie that held 7.35, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  3.016 hold  2.22 | x -0.49 y -0.03 z +0.17 | tw +14 twW +14 lvW 14 ws 0 rate -17 pit -0 depth -0.04 uw 0 | .375 +37 .55 +52 lie +125 max +171 min +13 | upMin -0.97 lwMin -0.97 byMin 0.00 | OFF lost board/posture/flight 0.27 s after the lie CAPSIZE
+      n2 join  6.133 hold     - | x +0.19 y -0.49 z -0.66 | tw +2 twW +2 lvW 28 ws 0 rate -11 pit +28 depth +0.28 uw 1 | .375 +3 .55 +4 lie -1 max +5 min -1 | upMin +0.79 lwMin +0.79 byMin 0.07 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.183, lie that held 6.416, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.966 hold  1.17 | x +0.55 y +0.13 z -0.82 | tw +11 twW +11 lvW 22 ws 0 rate -50 pit -18 depth +0.40 uw 0 | .375 +28 .55 +39 lie +49 max +170 min +11 | upMin -0.91 lwMin -0.91 byMin 0.00 | OFF lost board/posture/flight 0.68 s after the lie CAPSIZE
+      n2 join  5.200 hold     - | x -0.49 y -0.23 z -1.02 | tw -7 twW -7 lvW 22 ws 0 rate +9 pit +21 depth -0.00 uw 1 | .375 -16 .55 +3 lie +22 max +23 min -16 | upMin +0.91 lwMin +0.91 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## water16
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.233, lie that held 5.233, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  4.016 hold  1.13 | x -0.19 y -0.20 z -0.30 | tw -15 twW -15 lvW 15 ws 0 rate +59 pit -2 depth -0.08 uw 0 | .375 +2 .55 +10 lie +2 max +10 min -16 | upMin +0.92 lwMin +0.92 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.233, lie that held 7.6, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  3.016 hold  2.22 | x -0.49 y -0.03 z +0.17 | tw +14 twW +14 lvW 14 ws 0 rate -17 pit -0 depth -0.04 uw 0 | .375 +37 .55 +52 lie +125 max +171 min +13 | upMin -0.97 lwMin -0.97 byMin 0.00 | OFF lost board/posture/flight 0.27 s after the lie CAPSIZE
+      n2 join  6.383 hold     - | x +0.10 y -0.47 z -0.34 | tw +1 twW +1 lvW 15 ws 0 rate +28 pit +15 depth +0.37 uw 1 | .375 +7 .55 +0 lie -8 max +7 min -10 | upMin +0.81 lwMin +0.81 byMin 0.11 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.333, lie that held 6.616, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  2.116 hold  1.32 | x +0.55 y +0.11 z -0.79 | tw +6 twW +6 lvW 16 ws 0 rate -42 pit -14 depth +0.36 uw 0 | .375 +29 .55 +41 lie +54 max +168 min +6 | upMin -0.93 lwMin -0.93 byMin 0.00 | OFF lost board/posture/flight 0.62 s after the lie CAPSIZE
+      n2 join  5.400 hold     - | x -0.24 y -0.03 z -1.05 | tw -11 twW -11 lvW 15 ws 0 rate +44 pit +10 depth +0.18 uw 1 | .375 -18 .55 -3 lie +19 max +20 min -19 | upMin +0.92 lwMin +0.92 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail16
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.233, lie that held 7.35, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  3.016 hold  2.22 | x -0.49 y -0.03 z +0.17 | tw +14 twW +14 lvW 14 ws 0 rate -17 pit -0 depth -0.04 uw 0 | .375 +37 .55 +52 lie +125 max +171 min +13 | upMin -0.97 lwMin -0.97 byMin 0.00 | OFF lost board/posture/flight 0.27 s after the lie CAPSIZE
+      n2 join  6.133 hold     - | x +0.19 y -0.49 z -0.66 | tw +2 twW +2 lvW 28 ws 0 rate -11 pit +28 depth +0.28 uw 1 | .375 +3 .55 +4 lie -1 max +5 min -1 | upMin +0.79 lwMin +0.79 byMin 0.07 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.183, lie that held 6.416, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.966 hold  1.17 | x +0.55 y +0.13 z -0.82 | tw +11 twW +11 lvW 22 ws 0 rate -50 pit -18 depth +0.40 uw 0 | .375 +28 .55 +39 lie +49 max +170 min +11 | upMin -0.91 lwMin -0.91 byMin 0.00 | OFF lost board/posture/flight 0.68 s after the lie CAPSIZE
+      n2 join  5.200 hold     - | x -0.49 y -0.23 z -1.02 | tw -7 twW -7 lvW 22 ws 0 rate +9 pit +21 depth -0.00 uw 1 | .375 -16 .55 +3 lie +22 max +23 min -16 | upMin +0.91 lwMin +0.91 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## water20
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.166, lie that held 5.166, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.950 hold  1.07 | x -0.15 y -0.20 z -0.32 | tw -20 twW -20 lvW 20 ws 0 rate +66 pit -1 depth -0.07 uw 0 | .375 +2 .55 +12 lie +6 max +12 min -20 | upMin +0.91 lwMin +0.91 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.233, lie that held 7.516, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  3.016 hold  2.22 | x -0.49 y -0.03 z +0.17 | tw +14 twW +14 lvW 14 ws 0 rate -17 pit -0 depth -0.04 uw 0 | .375 +37 .55 +52 lie +125 max +171 min +13 | upMin -0.97 lwMin -0.97 byMin 0.00 | OFF lost board/posture/flight 0.27 s after the lie CAPSIZE
+      n2 join  6.300 hold     - | x +0.12 y -0.49 z -0.44 | tw +1 twW +1 lvW 19 ws 0 rate +34 pit +19 depth +0.35 uw 1 | .375 +7 .55 +0 lie -7 max +7 min -9 | upMin +0.80 lwMin +0.80 byMin 0.11 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.233, lie that held 6.533, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  2.016 hold  1.22 | x +0.55 y +0.12 z -0.81 | tw +9 twW +9 lvW 19 ws 0 rate -66 pit -17 depth +0.39 uw 0 | .375 +28 .55 +39 lie +49 max +170 min +9 | upMin -0.92 lwMin -0.92 byMin 0.00 | OFF lost board/posture/flight 0.68 s after the lie CAPSIZE
+      n2 join  5.316 hold     - | x -0.48 y -0.18 z -1.09 | tw -11 twW -11 lvW 19 ws 0 rate +51 pit +15 depth +0.07 uw 1 | .375 -24 .55 -3 lie +30 max +33 min -24 | upMin +0.81 lwMin +0.81 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)
+## rail20
+  prone-fling4:idle      no climb (grab None, rescue None, out None, snapped 0)
+  prone-fling4:swim      cause balance, grab 0.867, first lie 3.45, lie that held 3.45, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.233 hold  1.37 | x -0.39 y +0.23 z -0.65 | tw -3 twW -3 lvW 3 ws 0 rate -15 pit +0 depth +0.31 uw 0 | .375 +13 .55 +21 lie +6 max +21 min -3 | upMin +0.93 lwMin +0.93 byMin 0.36 | held
+  prone-fling4:reel      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.17 y +0.28 z -0.25 | tw -2 twW -2 lvW 9 ws 0 rate +41 pit -9 depth +0.46 uw 1 | .375 -5 .55 -3 lie -2 max -0 min -7 | upMin +0.97 lwMin +0.97 byMin 0.36 | held
+  prone-fling4:both      cause balance, grab 0.4, first lie 1.65, lie that held 1.65, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  0.433 hold  0.03 | x -0.18 y +0.27 z -0.27 | tw -4 twW -4 lvW 12 ws 0 rate +53 pit -12 depth +0.46 uw 1 | .375 -6 .55 -3 lie -1 max -0 min -8 | upMin +0.96 lwMin +0.96 byMin 0.36 | held
+  prone-fling4:away      no climb (grab None, rescue None, out None, snapped 0)
+  standing5:idle         no climb (grab None, rescue None, out None, snapped 0)
+  standing5:swim         cause balance, grab 2.883, first lie 5.05, lie that held 5.05, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  3.833 hold  0.95 | x -0.08 y -0.22 z -0.38 | tw -29 twW -29 lvW 29 ws 0 rate +63 pit +1 depth -0.10 uw 0 | .375 +3 .55 +18 lie +13 max +19 min -29 | upMin +0.86 lwMin +0.86 byMin 0.00 | held
+  standing5:reel         cause balance, grab 0.8, first lie 4.233, lie that held 7.35, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  3.016 hold  2.22 | x -0.49 y -0.03 z +0.17 | tw +14 twW +14 lvW 14 ws 0 rate -17 pit -0 depth -0.04 uw 0 | .375 +37 .55 +52 lie +125 max +171 min +13 | upMin -0.97 lwMin -0.97 byMin 0.00 | OFF lost board/posture/flight 0.27 s after the lie CAPSIZE
+      n2 join  6.133 hold     - | x +0.19 y -0.49 z -0.66 | tw +2 twW +2 lvW 28 ws 0 rate -11 pit +28 depth +0.28 uw 1 | .375 +3 .55 +4 lie -1 max +5 min -1 | upMin +0.79 lwMin +0.79 byMin 0.07 | held
+  standing5:both         cause balance, grab 0.8, first lie 3.183, lie that held 6.416, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.966 hold  1.17 | x +0.55 y +0.13 z -0.82 | tw +11 twW +11 lvW 22 ws 0 rate -50 pit -18 depth +0.40 uw 0 | .375 +28 .55 +39 lie +49 max +170 min +11 | upMin -0.91 lwMin -0.91 byMin 0.00 | OFF lost board/posture/flight 0.68 s after the lie CAPSIZE
+      n2 join  5.200 hold     - | x -0.49 y -0.23 z -1.02 | tw -7 twW -7 lvW 22 ws 0 rate +9 pit +21 depth -0.00 uw 1 | .375 -16 .55 +3 lie +22 max +23 min -16 | upMin +0.91 lwMin +0.91 byMin 0.22 | held
+  standing5:away         no climb (grab None, rescue None, out None, snapped 0)

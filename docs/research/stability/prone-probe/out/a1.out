@@ -1,0 +1,35 @@
+## flat_0.jsonl (shift 0 m)
+  lie: median pit 6.345, cN 0.016, cT -0.262, vW 0.018, atk 0.148, xr 0.509, xk 0.520, Lz 0.883, Bz 0.825, L 0.000, B 255.000
+          mean mP 0.00, mB -2.15, mAm -0.03, mRad 0.11, mFr 0.00, mFin 0.00, rG 242.73, rWb -240.64, rWh 0.00, rIn -0.02, mTot 0.00, rCl 0.00, hFf 0.00
+  cruise: median pit 11.001, cN 0.147, cT -0.269, vW 1.558, atk 15.507, xr 0.509, xk 0.520, Lz 1.029, Bz 0.734, L 67.100, B 219.100
+          mean mP 13.75, mB -20.81, mAm 0.15, mRad 0.28, mFr -0.26, mFin 0.02, rG 247.09, rWb -252.30, rWh 13.03, rIn -0.91, mTot 0.01, rCl -0.03, hFf 52.72, hy -0.18, hz 0.79
+  sprint: median pit 11.510, cN 0.187, cT -0.243, vW 2.094, atk 13.578, xr 0.509, xk 0.520, Lz 0.959, Bz 0.685, L 114.100, B 199.900
+          mean mP 15.10, mB -29.11, mAm 0.25, mRad -0.16, mFr -0.37, mFin 0.02, rG 248.90, rWb -260.62, rWh 25.99, rIn 0.06, mTot 0.00, rCl -0.03, hFf 82.12, hy -0.25, hz 0.86
+## flat_0.05.jsonl (shift 0.05 m)
+  lie: median pit -1.468, cN -0.140, cT -0.181, vW 0.013, atk 4.617, xr 0.559, xk 0.568, Lz 0.117, Bz 0.832, L 0.000, B 258.800
+          mean mP 0.00, mB -0.14, mAm -0.15, mRad 0.47, mFr 0.00, mFin 0.00, rG 193.52, rWb -193.63, rWh 0.00, rIn -0.06, mTot 0.00, rCl 0.00, hFf 0.00
+  cruise: median pit 9.532, cN 0.112, cT -0.260, vW 1.595, atk 14.805, xr 0.559, xk 0.568, Lz 1.117, Bz 0.768, L 66.100, B 232.200
+          mean mP 17.50, mB -14.85, mAm 0.75, mRad 0.26, mFr -0.30, mFin 0.02, rG 210.34, rWb -225.66, rWh 12.62, rIn -0.63, mTot 0.00, rCl -0.02, hFf 51.07, hy -0.18, hz 0.79
+  sprint: median pit 9.719, cN 0.143, cT -0.235, vW 2.139, atk 12.981, xr 0.559, xk 0.568, Lz 1.019, Bz 0.727, L 105.700, B 217.800
+          mean mP 20.23, mB -22.75, mAm 0.19, mRad 0.03, mFr -0.42, mFin 0.01, rG 211.63, rWb -233.00, rWh 24.06, rIn 0.08, mTot 0.01, rCl -0.03, hFf 76.76, hy -0.25, hz 0.86
+## flat_0.10.jsonl (shift 0.1 m)
+  lie: median pit -3.842, cN -0.189, cT -0.158, vW 0.011, atk 6.682, xr 0.609, xk 0.617, Lz 0.158, Bz 0.832, L 0.000, B 258.300
+          mean mP 0.00, mB -0.15, mAm -0.03, mRad -0.06, mFr 0.00, mFin 0.00, rG 152.63, rWb -152.38, rWh 0.00, rIn -0.01, mTot 0.00, rCl 0.00, hFf 0.00
+  cruise: median pit 7.362, cN 0.066, cT -0.242, vW 1.682, atk 14.361, xr 0.609, xk 0.617, Lz 1.198, Bz 0.798, L 59.600, B 244.900
+          mean mP 21.67, mB -7.91, mAm 0.75, mRad 0.23, mFr -0.36, mFin 0.02, rG 172.24, rWb -198.18, rWh 12.00, rIn -0.41, mTot 0.00, rCl -0.02, hFf 49.06, hy -0.18, hz 0.79
+  sprint: median pit 8.888, cN 0.121, cT -0.233, vW 2.137, atk 13.513, xr 0.609, xk 0.617, Lz 1.096, Bz 0.754, L 104.800, B 228.600
+          mean mP 28.04, mB -17.78, mAm 0.68, mRad -0.11, mFr -0.45, mFin 0.01, rG 175.17, rWb -209.13, rWh 23.51, rIn 0.12, mTot 0.01, rCl -0.02, hFf 75.61, hy -0.25, hz 0.86
+## flat_0.15.jsonl (shift 0.15 m)
+  lie: median pit -5.783, cN -0.227, cT -0.137, vW 0.009, atk 8.054, xr 0.659, xk 0.665, Lz 0.310, Bz 0.832, L 0.000, B 257.600
+          mean mP 0.00, mB -0.15, mAm 0.05, mRad -0.03, mFr 0.00, mFin 0.00, rG 112.83, rWb -112.73, rWh 0.00, rIn 0.03, mTot -0.00, rCl 0.00, hFf 0.00
+  cruise: median pit 3.123, cN -0.030, cT -0.210, vW 1.875, atk 11.893, xr 0.659, xk 0.665, Lz 1.359, Bz 0.832, L 37.000, B 257.700
+          mean mP 19.99, mB -0.14, mAm 0.98, mRad 0.09, mFr -0.49, mFin 0.00, rG 129.45, rWb -160.98, rWh 11.26, rIn -0.12, mTot 0.00, rCl -0.02, hFf 47.62, hy -0.18, hz 0.78
+  sprint: median pit 6.842, cN 0.070, cT -0.222, vW 2.158, atk 12.936, xr 0.659, xk 0.665, Lz 1.191, Bz 0.792, L 89.400, B 243.800
+          mean mP 31.88, mB -9.45, mAm 0.88, mRad -0.16, mFr -0.52, mFin 0.01, rG 136.58, rWb -180.86, rWh 21.41, rIn 0.29, mTot 0.00, rCl -0.02, hFf 69.95, hy -0.25, hz 0.86
+## flat_0.20.jsonl (shift 0.2 m)
+  lie: median pit -4.671, cN -0.214, cT -0.158, vW 0.009, atk 7.119, xr 0.709, xk 0.713, Lz 0.236, Bz 0.832, L 0.000, B 258.100
+          mean mP 0.00, mB -0.15, mAm -0.05, mRad 0.01, mFr 0.00, mFin 0.00, rG 79.40, rWb -79.19, rWh 0.00, rIn -0.03, mTot 0.00, rCl 0.00, hFf 0.00
+  cruise: median pit 9.075, cN 0.068, cT -0.293, vW 1.585, atk 15.759, xr 0.709, xk 0.713, Lz 1.178, Bz 0.803, L 63.000, B 245.400
+          mean mP 21.00, mB -7.07, mAm 0.55, mRad 0.23, mFr -0.33, mFin 0.03, rG 104.85, rWb -132.52, rWh 13.56, rIn -0.26, mTot 0.00, rCl -0.03, hFf 55.04, hy -0.18, hz 0.79
+  sprint: median pit 11.132, cN 0.133, cT -0.287, vW 2.044, atk 15.458, xr 0.709, xk 0.713, Lz 1.067, Bz 0.756, L 115.200, B 227.900
+          mean mP 27.35, mB -17.16, mAm 0.56, mRad -0.04, mFr -0.42, mFin 0.04, rG 108.40, rWb -146.74, rWh 27.96, rIn 0.13, mTot 0.01, rCl -0.04, hFf 89.00, hy -0.25, hz 0.87

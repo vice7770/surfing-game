@@ -472,6 +472,8 @@ export interface SurfZoneConfig {
   exitEarly?: 'x1' | 'x2';
   /** Step 3.9l (`RideSessionOptions.hipLead`; `docs/research/stability/hip-lead/`): at the stick's onset from centre, with Compress held, the hip-across rotor throws the upper body away from the steer for a short window, its reaction leaning the body and rolling the deck into the turn; `?hipLead=compress`, opt-in, pinned off in the online rooms. */
   hipLead?: 'compress';
+  /** Step 3.9k part 7 (`RideSessionOptions.climbUnder`; `docs/research/stability/climb-under/`): after a fall, the hands bring the board under the chest before the climb back on; `?climbUnder=on`, opt-in, pinned off in the online rooms. */
+  climbUnder?: 'on';
   /** Step 3.9o (`RideSessionOptions.frontPump`; `docs/research/stability/front-pump/`): the front pump on a button (pad L3 standing, key F): a fast down-and-up of the legs with a push along the board's heading from the stance; `?frontPump=on`, opt-in, pinned off in the online rooms. Step 3.9p (`docs/research/stability/front-pump-legs/`): `?frontPump=legs`, the leg-driven press: the legs bend and press the board, the drive from the press. */
   frontPump?: 'on' | 'legs';
   /**
