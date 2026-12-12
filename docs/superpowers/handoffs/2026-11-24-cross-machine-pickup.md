@@ -5,6 +5,13 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 17:05 UTC (look track): the frame-hitch fix is in his ride build and his address.**
+  - **His decision:** "Yes, add it".
+  - **The build:** `claude/ride-look-legs` aa575459 is 6f761ac1 merged with `claude/frame-gaps` 6fab61df (`?frameCap=lock`, off by default). It is served on 5193 since 17:05.
+  - **Checks:** `tsc` is clean on the merge. The tests pass: frameLimit 10, seaGuard 25, BeachWalkSwitchOff 4 and barEdge 4.
+  - **His address** now ends with `&barEdge=soft&frameCap=lock`.
+  - **For his eye:** Ultra stays at full scale under the lock (sharper, about 1–2 ms more GPU per frame).
+  - **Later cleanup:** `LipSheetMesh` and `EdgeWhitewater` make new buffer attributes every frame.
 - **Status, 2026-12-12, about 17:02 UTC (all tracks): the frame hitch is found and put to him. His held-line picks are relayed. The beach run round is dispatched.**
   - **The frame hitch** (`claude/frame-gaps` 6fab61df, my signed review):
     - **The cause:** the game's 60 fps cap. Its clock steps rigidly from the first frame, with 1 ms of slack, and Chrome's rAF timestamps come up to 1.7 ms early about one time in six.
