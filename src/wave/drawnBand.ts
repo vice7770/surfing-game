@@ -82,6 +82,8 @@ export interface BandPieceLook {
   /** Its wave's H, m, and its peel direction. */
   height: number;
   direction: number;
+  /** Whether it took a remembered crest's clock this build (`applyClock`): its reach is then the memory's, not its own. */
+  inherited?: boolean;
 }
 
 /** What one build did, for the probe and the tests. */
@@ -115,6 +117,7 @@ export class DrawnBandBuilder {
   private readonly pAge: Float64Array;
   private readonly pHeight: Float64Array;
   private readonly pDir: Int8Array;
+  private readonly pInherited: Uint8Array;
   private readonly crestCount: Int32Array;
   private readonly crest: Float32Array;
   private readonly cBase: Float64Array;
@@ -156,7 +159,12 @@ export class DrawnBandBuilder {
   private lastTime = Number.NEGATIVE_INFINITY;
   private pendingInherited = 0;
 
-  constructor(readonly nx: number, readonly dx: number, per = ROLLER_SLOTS) {
+  /**
+   * `ownReach` (G14's `?bandReach=lens`): a crest's remembered reach is the farthest its pieces that did not take the
+   * clock reach, while any is drawn; only a crest of nothing but newer ids carries the old reach on. Without it, the
+   * reach of every piece, the inheriting ones' too, so a reach is held while the crest is drawn.
+   */
+  constructor(readonly nx: number, readonly dx: number, per = ROLLER_SLOTS, readonly ownReach = false) {
     this.per = per;
     const size = nx * per;
     this.pieceCount = new Int32Array(nx);
@@ -166,6 +174,7 @@ export class DrawnBandBuilder {
     this.pAge = new Float64Array(size);
     this.pHeight = new Float64Array(size);
     this.pDir = new Int8Array(size);
+    this.pInherited = new Uint8Array(size);
     this.crestCount = new Int32Array(nx);
     this.crest = new Float32Array(size * ROLLER_STRIDE);
     this.cBase = new Float64Array(size);
@@ -246,6 +255,7 @@ export class DrawnBandBuilder {
     this.pAge[at] = look.age;
     this.pHeight[at] = look.height;
     this.pDir[at] = look.direction < 0 ? -1 : 1;
+    this.pInherited[at] = look.inherited ? 1 : 0;
     this.pieceCount[column] = k + 1;
     return true;
   }
@@ -377,6 +387,7 @@ export class DrawnBandBuilder {
       let top = Number.POSITIVE_INFINITY;
       let bottom = Number.NEGATIVE_INFINITY;
       let reach = Number.NEGATIVE_INFINITY;
+      let own = Number.NEGATIVE_INFINITY;
       for (let m = k; m <= end; m += 1) {
         const p = base + idx[base + m];
         const o = p * ROLLER_STRIDE;
@@ -386,6 +397,7 @@ export class DrawnBandBuilder {
         top = Math.min(top, piece[o + ROLLER_FIELD.crest]);
         bottom = Math.max(bottom, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length]);
         reach = Math.max(reach, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
+        if (!this.pInherited[p]) own = Math.max(own, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
         if (oldest < 0 || this.pSince[p] > this.pSince[oldest] || (this.pSince[p] === this.pSince[oldest] && g > piece[oldest * ROLLER_STRIDE + ROLLER_FIELD.scale])) oldest = p;
       }
       k = end + 1;
@@ -401,7 +413,8 @@ export class DrawnBandBuilder {
       this.cAge[at] = this.pAge[oldest];
       this.cHeight[at] = this.pHeight[oldest];
       this.cDir[at] = this.pDir[oldest];
-      this.cReach[at] = reach;
+      // `ownReach`: the crest's own lens, while one is drawn, sets the reach remembered (G14, the bowl's comb).
+      this.cReach[at] = this.ownReach && own > Number.NEGATIVE_INFINITY ? own : reach;
       this.cRun[at] = -1;
       crests += 1;
     }

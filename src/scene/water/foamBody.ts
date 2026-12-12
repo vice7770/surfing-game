@@ -23,3 +23,22 @@ export function foamBodySwitch(search?: string): FoamBodyMode {
 export function foamBodyConfig(search?: string): { foamBody?: 'band' } {
   return foamBodySwitch(search) === 'band' ? { foamBody: 'band' } : {};
 }
+
+/**
+ * Round G14 (docs/research/foam-edge-g14), `?bandReach=lens`, off by default and read only with `?foamBody=band`: the
+ * band's memory of a crest's white takes its reach down the face from the crest's own lens while that lens is still
+ * drawn, and carries the old reach on only while the crest holds nothing but newer ids (phase 0d's notch). Off, a
+ * remembered reach is held while the crest is drawn, though a bore's lens shortens up the swash (the bowl's comb at Big).
+ * It changes the band on water, so it is a switch for the owner's eye. Online rooms pin it absent, as `?foamBody`.
+ */
+export type BandReachMode = 'held' | 'lens';
+
+/** `?bandReach=lens`; anything else: held (as before). */
+export function bandReachSwitch(search?: string): BandReachMode {
+  return devParam('bandReach', search)?.trim().toLowerCase() === 'lens' ? 'lens' : 'held';
+}
+
+/** The switch as a sea's config spreads it (`SurfZoneConfig.bandReach`): absent when held or without `?foamBody=band`. */
+export function bandReachConfig(search?: string): { bandReach?: 'lens' } {
+  return foamBodySwitch(search) === 'band' && bandReachSwitch(search) === 'lens' ? { bandReach: 'lens' } : {};
+}

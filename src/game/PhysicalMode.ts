@@ -11,7 +11,7 @@ import { waterLightSwitch } from '../scene/water/waterLight';
 import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
-import { foamBodyConfig } from '../scene/water/foamBody';
+import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -560,6 +560,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...rippleKeepConfig(),
     // `?foamBody=band`: round G11's roller band drawn by crest (phase 0c); drawn only, in the worker's drawn copy.
     ...foamBodyConfig(),
+    // `?bandReach=lens` (with `?foamBody=band`): round G14's remembered reach taken from the crest's own lens; drawn only.
+    ...bandReachConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu

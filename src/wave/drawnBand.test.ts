@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { PADANG_SPREADING, surfZoneConfigFor } from '../game/PhysicalMode';
 import { physicalSettingsFor } from '../game/SurfConditions';
-import { foamBodyConfig, foamBodySwitch } from '../scene/water/foamBody';
+import { bandReachConfig, bandReachSwitch, foamBodyConfig, foamBodySwitch } from '../scene/water/foamBody';
 import { CANYON } from './Bathymetry';
 import { frayBand } from './drawnEdges';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
@@ -261,6 +261,33 @@ describe('the band drawn by crest: the memory of a crest\'s white (phase 0d, the
     expect(clock.reach).toBeCloseTo(5, 6);
   });
 
+  it('with ownReach (?bandReach=lens), follows the crest\'s own lens while it is drawn, and carries the reach on without it', () => {
+    // The old id's lens shortens from 8 m to 2 m (a bore up the swash); a younger id 0.5 m on takes the clock each build.
+    const run = (ownReach: boolean, oldGoes: boolean) => {
+      const builder = new DrawnBandBuilder(NX, 1, undefined, ownReach);
+      for (let k = 0; k < 30; k += 1) {
+        const time = 10 + k / 60;
+        builder.clear();
+        const old = 8 - (6 * Math.min(k, 20)) / 20;
+        if (!(oldGoes && k >= 10)) builder.add(10, entry(-100, old, 1), 0, { base: -100, since: 3 + k / 60, age: 4, height: 2, direction: 1 });
+        const young = entry(-99.5, 1, 1);
+        const took = builder.clock(10, -99.5, time, clock);
+        if (took) applyClock(young, 0, -99.5, clock);
+        builder.add(10, young, 0, { base: -99.5, since: 0.2, age: 0.5, height: 2, direction: 1, inherited: took });
+        build2(builder, time);
+      }
+      expect(builder.clock(10, -99.5, 10 + 30 / 60, clock)).toBe(true);
+      return clock.reach;
+    };
+    // Held (the fix alone): the 8 m reach stays while the lens is 2 m. Followed: 2 m.
+    expect(run(false, false)).toBeCloseTo(8, 5);
+    expect(run(true, false)).toBeCloseTo(2, 5);
+    // Phase 0d's notch: the old lens gone (after 10 builds, at 5.3 m), only the younger id left: the reach its lens last
+    // had is carried on (held, the longest it ever had).
+    expect(run(true, true)).toBeCloseTo(5.3, 5);
+    expect(run(false, true)).toBeCloseTo(8, 5);
+  });
+
   it('forgets everything when the time goes back (a sea restored)', () => {
     const builder = new DrawnBandBuilder(NX, 1);
     drawnAt(builder, 10, 3);
@@ -370,10 +397,16 @@ describe('?foamBody=band in a Canyon sea', () => {
     expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('foamBody');
     for (const search of ['', '?foamBody', '?foamBody=on', '?foamBody=shade', '?foambody=band']) expect(foamBodySwitch(search), search).toBe('off');
     expect(foamBodyConfig('?foamBody=band')).toEqual({ foamBody: 'band' });
+    // G14's `?bandReach=lens`: off by default, and only with the band.
+    for (const search of ['', '?bandReach', '?bandReach=on', '?bandreach=lens']) expect(bandReachSwitch(search), search).toBe('held');
+    expect(bandReachConfig('?bandReach=lens')).toEqual({});
+    expect(bandReachConfig('?foamBody=band')).toEqual({});
+    expect(bandReachConfig('?foamBody=band&bandReach=lens')).toEqual({ bandReach: 'lens' });
     vi.stubGlobal('location', { search: '?foamBody=band' });
     expect(surfZoneConfigFor(settings, 5, false).foamBody).toBe('band');
     expect(surfZoneConfigFor(settings, 5, false, { foamBody: undefined }).foamBody).toBeUndefined();
     vi.unstubAllGlobals();
     expect(readFileSync('src/main.ts', 'utf8')).toContain('foamBody: undefined');
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('bandReach: undefined');
   });
 });

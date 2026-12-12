@@ -13,7 +13,8 @@ const TIMES = option('times').split(',').map(Number);
 const STRIP = option('strip')?.split(',').map(Number);
 const [W, H] = [1280, 802];
 const HIS = 'canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural';
-const search = `?inpage&lookStills&diagnostics&compute=gpu&graphics=high&${HIS}`;
+// --extra: more switches after his address, e.g. bandReach=lens.
+const search = `?inpage&lookStills&diagnostics&compute=gpu&graphics=high&${HIS}${option('extra') ? `&${option('extra')}` : ''}`;
 mkdirSync(OUT, { recursive: true });
 const page = await launch({ url: `${BASE}${search}`, width: W, height: H, port: Number(option('port', 9423)), args: ['--mute-audio'] });
 const log = { size: SIZE, search, shots: [] };

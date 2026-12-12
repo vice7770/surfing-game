@@ -114,4 +114,78 @@ This is the GPU dump at 366.3 s (`scripts/edge-dump.mjs`), read with the CPU pro
 - A deeper cut would not remove the teeth. At 10 cm they would stay 6 m proud of their neighbours, because the depth
   along the shore is uneven there.
 - The coordinator ruled (about 06:05 UTC) that the fix is (a)+(b). A further step, (c), goes behind its own switch so
-  he can judge it apart from the fix. Its record follows once it is measured.
+  he can judge it apart from the fix (next section).
+
+## (c) behind `?bandReach=lens` — *the G14 builder (Claude Opus 5.5), 2026-12-12, about 07:00 UTC*
+
+### What it does [S]
+
+- `?bandReach=lens`, read only with `?foamBody=band`, off by default, pinned off online (`main.ts`'s online pin).
+  Off, the branch draws exactly (a)+(b): the CPU pins at Big and Practice were bit-equal entry by entry.
+- With it on, the memory stores a crest's reach from its pieces that did **not** take the clock this build, while any is
+  drawn (`DrawnBandBuilder`'s `ownReach`; `BandLook.inherited`). Only a crest drawn by nothing but newer ids (phase 0d's
+  notch) carries the old reach on.
+- So where the crest's own lens shortens (a bore up the swash, a dying bore), the band shortens with it, as the off path
+  draws it. With it off, a reach is held at its longest while the crest is drawn.
+
+### The bowl's comb [M]
+
+`stills/big-366.3-before.jpg`, `stills/big-366.3-fix.jpg` and `stills/big-366.3-lens.jpg`: the same sea and camera.
+- With (c) the comb at the bowl's shore is gone: two short teeth are left of about ten.
+- (c) also trims the saw teeth along the far edge of the inner bores (the downcoast bar and the middle).
+- `stills/big-366.3-fix-vs-lens.png` marks in red every pixel that differs by more than 24 levels: 1.0 % of the frame,
+  two thirds of it in the bowl's comb.
+- At 383.9 s (`stills/big-383.9-lens.jpg`), 0.16 % of the frame differs.
+
+### The notch at his 654.58 s sea [M]
+
+- **CPU, his G11 sea, 3 s:** on the notch's crest (crest z ≈ −133, x −124 to −64) every column's drawn entry is the same
+  with (c) on and off, every 0.25 s. The notch's columns (x −119.5 to −113.5) carry the old reach as before.
+- **G11's pair probe** (`PAIR=1`, 20 s, `BANDREACH=lens` added): the felt table and the water stay bit-equal
+  (0 mismatches). The breaking face's cover is 52.48 % with (c) off (the same as at
+  the branch's start) and 52.45 % on. The rows phase 0d moved do not move back: "before its curl lands" 3.01 % both,
+  "fainter than 0.5" 3.41 % against 3.42 %. Jumps a frame in the first 2 s: 7.38 off, 7.19 on.
+- The page's sea at 654.58 s is not G11's (its history differs), so the GPU check of the notch is the CPU one above.
+
+### Its changes on water [M]
+
+The same pins as (a)+(b)'s: the fix with (c) off and on, every drawn entry (scale 0.2 or more) every 0.2 s
+(`runs/pin-c.txt`, `scripts/classify.py`). By the still water's depth under the crest:
+
+| Big, 350 s, 34 s (74,016) | Changed | Length lost, median / largest | Share of the entry lost, median | White lost in that stretch |
+| --- | ---: | ---: | ---: | ---: |
+| Run-up (crest above the still line) | 1,989 (13 %) | 2.7 / 14.2 m | 49 % | 20.0 % |
+| Swash and inner surf, 0–0.5 m | 2,290 (27 %) | 2.6 / 22.0 m | 42 % | 21.9 % |
+| Inner surf, 0.5–1.5 m | 8,994 (35 %) | 3.4 / 21.7 m | 42 % | 23.4 % |
+| Surf zone, 1.5–3 m | 3,098 (13 %) | 1.6 / 19.9 m | 18 % | 4.5 % |
+| Outer, over 3 m | 2 (0 %) | 0.03 m | 0 % | 0 % |
+
+| Practice, 335 s, 40 s (67,461) | Changed | Length lost, median / largest | Share of the entry lost, median | White lost in that stretch |
+| --- | ---: | ---: | ---: | ---: |
+| Run-up | 840 (10 %) | 0.7 / 5.6 m | 33 % | 5.2 % |
+| Swash and inner surf, 0–0.5 m | 1,676 (19 %) | 2.3 / 5.6 m | 43 % | 13.3 % |
+| Inner surf, 0.5–1.5 m | 11,681 (35 %) | 2.0 / 5.1 m | 29 % | 14.0 % |
+| Surf zone, 1.5–3 m | 3,079 (18 %) | 0.6 / 2.7 m | 8 % | 2.2 % |
+
+- "White" is length × scale. Over the whole band, (c) takes 14.5 % of the drawn white at Big and 9.8 % at Practice.
+  Scale and crest never change; no entry gets longer by more than 0.5 m.
+- **Plainly: (c) thins the band away from the swash.** Most of the change is in the inner surf, 0.5–1.5 m deep, where
+  bores' own lenses shorten as they die. Out where waves break (over 1.5 m) it is small.
+- From his camera at his Practice sea the change is a thin trim of the bores' far edges: 0.11 % of the frame at 337.4 s
+  and 0.02 % at 345.0 s (`stills/practice-337.4-fix-vs-lens.png`). By eye the pairs look the same.
+
+### Cost [M]
+
+- **writeRoller (CPU, Big from 350 s, 600 steps, two passes each):** 0.64–0.74 ms without the clip, 0.71–0.72 ms with it,
+  0.70–0.72 ms with (c). The clip and (c) are within the run-to-run noise (about 0.05 ms).
+- **Live, his full address, High, 60 fps cap, the GPU sea** (06:29–06:40 UTC, quiet machine, 2 rounds ABBA, the ride
+  camera and his camera; `runs/fps-3arms.json`):
+
+| Arm | Ride camera fps | His camera fps | Sea rate | Main thread ms a frame (median) |
+| --- | ---: | ---: | ---: | ---: |
+| Before (branch start) | 60.1, 60.0 | 60.0, 60.0 | 0.996–1.005 | 1.4–1.8 |
+| (a)+(b) | 60.0, 60.0 | 60.0, 60.1 | 1.000–1.005 | 1.4–1.8 |
+| (a)+(b)+(c) | 60.0, 60.0 | 60.0, 60.0 | 1.002–1.007 | 1.4–1.8 |
+
+- The sea guard never stepped. The band is built in the worker, so its cost shows in the sea rate, which held at 1.00.
+

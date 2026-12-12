@@ -1053,6 +1053,12 @@ export interface SurfZoneConfig {
    */
   foamBody?: 'band';
   /**
+   * Round G14's `?bandReach=lens` (docs/research/foam-edge-g14), with `foamBody: 'band'` only: the band's remembered
+   * reach down the face follows the crest's own lens while it is drawn (`DrawnBandBuilder`'s `ownReach`). Drawn only.
+   * Absent: the reach is held (G14's fix alone). Online rooms pin it absent.
+   */
+  bandReach?: 'lens';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
@@ -3150,7 +3156,7 @@ export class SurfZoneSimulation {
     const front = this.spilling!;
     const { nx, nz, zCenters } = this.solver;
     const time = this.solver.time;
-    const builder = this.bandBuilder ??= new DrawnBandBuilder(nx, this.solver.dx);
+    const builder = this.bandBuilder ??= new DrawnBandBuilder(nx, this.solver.dx, undefined, this.config.bandReach === 'lens');
     const entry = this.bandEntry;
     const meta = this.bandMeta;
     const clock = this.bandClock;
@@ -3162,13 +3168,14 @@ export class SurfZoneSimulation {
         const base = entry[ROLLER_FIELD.crest];
         // Phase 0d: a crest the band already drew white keeps that white's clock (`DrawnBandBuilder.clock`).
         const older = builder.clock(column, base, time, clock) ? clock : undefined;
-        if (curl.drawEntry(entry, 0, column, id, front, roller, time, meta, older)) {
+        const inherited = curl.drawEntry(entry, 0, column, id, front, roller, time, meta, older);
+        if (inherited) {
           // As white and as far down the face as the crest was drawn: a new lens's felt scale and length start small.
           applyClock(entry, 0, base, clock);
           builder.noteInherited();
         }
         if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
-        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction });
+        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited });
       }
     }
     const white = this.whitewater!;

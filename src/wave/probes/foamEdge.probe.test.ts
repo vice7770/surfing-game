@@ -22,14 +22,15 @@ import { DRAWN_BAND } from '../drawnBand';
  * that sample, the solver's depth along each column from z −14 to 14 (`<OUT>.profile.json`). Note: in zsh, SECONDS is
  * the shell's own clock and passes on as a whole number.
  *
- * Opt-in: PROBE=1 SEA=<file> CONFIG=<json file> [SECONDS] [SAMPLE] [LONG] [DUMP=1] [NOCLIP=1] [PROFILE] [OUT: JSON].
+ * Opt-in: PROBE=1 SEA=<file> CONFIG=<json file> [SECONDS] [SAMPLE] [LONG] [DUMP=1] [NOCLIP=1] [BANDREACH=lens] [PROFILE] [OUT: JSON].
  */
 describe.runIf(process.env.PROBE && process.env.SEA)('the foam-edge probe', () => {
   it('finds the band past the water\'s edge and the pieces it came from', () => {
     const parsed = JSON.parse(readFileSync(process.env.CONFIG!, 'utf8'));
     const config = (typeof parsed === 'string' ? JSON.parse(parsed) : parsed) as SurfZoneConfig;
     if (process.env.NOCLIP) (DRAWN_BAND as unknown as { dryDepth: number }).dryDepth = Number.NEGATIVE_INFINITY;
-    const simulation = new SurfZoneSimulation({ ...config, compute: 'cpu' } as SurfZoneConfig, 'warm');
+    // BANDREACH=lens: G14's `?bandReach=lens` (the remembered reach from the crest's own lens).
+    const simulation = new SurfZoneSimulation({ ...config, compute: 'cpu', ...(process.env.BANDREACH === 'lens' ? { bandReach: 'lens' } : {}) } as SurfZoneConfig, 'warm');
     simulation.importState(decodeSurfZoneState(new Uint8Array(inflateSync(readFileSync(process.env.SEA!)))));
     const { solver } = simulation;
     const roller = simulation.roller!;
@@ -85,8 +86,9 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-edge probe', () =
           let edge = toe;
           if (onSand) for (let z = crest; z < toe; z += 0.5) if (!(depth(x, z) >= 0.02)) { edge = z; break; }
           const past = toe - edge;
-          // slot, column, crest, length, scale, roughness, how far past the water's edge its toe lies (m)
-          if (process.env.DUMP) entries.push([slot, column, +crest.toFixed(3), +length.toFixed(3), +scale.toFixed(3), +table[o + ROLLER_FIELD.roughness].toFixed(3), +past.toFixed(2)]);
+          // slot, column, crest, length, scale, roughness, how far past the water's edge its toe lies (m), the still water's
+          // depth at its crest (m: negative above the still line) and the water's depth at its toe (m)
+          if (process.env.DUMP) entries.push([slot, column, +crest.toFixed(3), +length.toFixed(3), +scale.toFixed(3), +table[o + ROLLER_FIELD.roughness].toFixed(3), +past.toFixed(2), +(solver.restLevel - simulation.bedAt(x, crest)).toFixed(2), +depth(x, toe).toFixed(3)]);
           if (!(scale >= 0.2)) continue;
           if (length > LONG) {
             const felt: number[][] = [];

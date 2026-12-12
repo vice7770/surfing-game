@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { launch } from '../../../../scripts/browser/cdp.mjs';
 const option = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
 const HIS = 'canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural';
-const page = await launch({ url: `${option('url')}?inpage&lookStills&diagnostics&compute=gpu&graphics=high&${HIS}`, width: 1280, height: 802, port: Number(option('port')), args: ['--mute-audio'] });
+const page = await launch({ url: `${option('url')}?inpage&lookStills&diagnostics&compute=gpu&graphics=high&${HIS}${option('extra') ? `&${option('extra')}` : ''}`, width: 1280, height: 802, port: Number(option('port')), args: ['--mute-audio'] });
 try {
   await page.waitFor('!!(window.breaklineStills && window.breaklineDiagnostics)', 60000);
   await page.eval(`breaklineStills.start({ spot: 'canyon', size: ${JSON.stringify(option('size', 'big'))} })`);
@@ -34,7 +34,7 @@ try {
         const scale = roller[k + 2];
         if (!(scale > 0.05)) continue;
         const crest = roller[k], length = roller[k + 1], toe = crest + length;
-        if (toe < -40) continue;
+        if (toe < ${option('all') ? -1e9 : -40}) continue;
         const under = (d) => { for (let z = crest; z <= toe + 20; z += 0.5) if (!(depth(x, z) >= d)) return +z.toFixed(1); return null; };
         out.push({ x, slot, crest: +crest.toFixed(2), length: +length.toFixed(2), scale: +scale.toFixed(2), toeDepth: +depth(x, toe).toFixed(3), under2: under(0.02), under5: under(0.05), under10: under(0.1), crestPx: screen(x, crest), toePx: screen(x, toe) });
       }

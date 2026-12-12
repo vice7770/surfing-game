@@ -171,7 +171,8 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-body bug probe', 
     // NOMEMORY=1: phase 0c's band, without the memory of a crest's white (phase 0d), for the same count.
     if (process.env.NOMEMORY) (DRAWN_BAND as { memoryHold: number }).memoryHold = -1;
     const off = new SurfZoneSimulation({ ...config, compute: 'cpu', foamBody: undefined } as SurfZoneConfig, 'warm');
-    const on = new SurfZoneSimulation({ ...config, compute: 'cpu', foamBody: 'band' } as SurfZoneConfig, 'warm');
+    // BANDREACH=lens: round G14's `?bandReach=lens` on the band's side.
+    const on = new SurfZoneSimulation({ ...config, compute: 'cpu', foamBody: 'band', ...(process.env.BANDREACH === 'lens' ? { bandReach: 'lens' } : {}) } as SurfZoneConfig, 'warm');
     off.importState(state);
     on.importState(decodeSurfZoneState(new Uint8Array(inflateSync(raw))));
     const { nx, nz, zCenters } = off.solver;
