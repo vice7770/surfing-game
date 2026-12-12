@@ -21,6 +21,22 @@
     - Phase 1 measures what looks unreal against real walking and running on sand with a board, and sends a checkpoint with pictures.
     - Phase 2 builds `?beachWalk=run`, off by default: the stick's tilt sets the speed from a walk through a jog to a run, with a held key to run on the keyboard.
     - It uses ports 5261/5262 and CDP 9441.
+- **Status, 2026-12-12, about 17:03 UTC (surfer track): his 3.9t picks are in, and gate A is running on Opus at high.**
+  - **His picks** (just before 16:58 UTC):
+    1. "Hold line": the centred stick holds the line.
+    2. "Today's take-off".
+    3. "Two gates": 150 rides, nothing built.
+  - **Registered before any row:** `claude/line-design` 9993b245, REGISTRATION.md §10, with his picks and Amendment A1.
+    - Gate A runs on the ride build 7ab2d09a.
+    - Control 1 runs on phase 16's address and on his address of today (`canyonMiddle=shifted`, `bandReach=lens` and `climbUnder=on` were added on 12-12).
+    - The arms run on today's address if it reproduces phase 16.
+    - Benches run under `nice -n 15`, at most four at once, with no browser or server.
+  - **Gate A** (brief `BRIEF-A.md`, 083a7b93): 6 arms × 15 placed rides, with the controls first.
+    - It passes if a height-to-bank loop keeps 13, 12 and 11 of 15 on the face at 4, 6 and 8 s.
+    - Speed must be at least 9.0 m/s at 4-6 s and 8.5 at 8 s.
+    - The rides must stay 2-6 m ahead of the crest, with at most 1 crest fall.
+  - **Next:** gate A's report goes to the orchestration. Gate B runs on Fable at xhigh only if gate A passes.
+  - **Record:** consult log 16f799e3; How the Surfer Moves v108 (235f6f9f, published).
 - **Status, 2026-12-12, about 14:07 UTC (look track): the frame-gap investigation is dispatched.**
   - **His words:** "do you have work that can continue without my help?", then "continuie after this if so".
   - **The round:**
