@@ -1,0 +1,147 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { Group, Vector3, type Bone, type Object3D } from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import { DEFAULT_SURFER, SURFER_BODIES, type SurferBody } from '../game/SurferChoice';
+import { BeachWalker } from './BeachWalker';
+import { BEACH_STRIDE, BeachWalkRig, type BeachFootPlacement } from './BeachWalkRig';
+import { barLayout } from './CanyonBar';
+import { SkinnedSurfer } from './character/SkinnedSurfer';
+import { readGlbSkeleton } from './rig/glbSkeleton';
+
+/**
+ * Walk-map round 1 (`?beachWalk=full`), ported onto his ride build: with the switch off, the beach walk is exactly
+ * today's (de13c22b: Codex's walker with the carry board, the bar and its `blocked` test). The digests below were
+ * recorded by this test on de13c22b's code, before the port: every bone's local position and rotation, the board's
+ * transform, the walker's root, heading and footprints, as float64 bytes; `bar` walks into the kiosk and a canopy
+ * through the bar's own `blocked` test, as `startBeach` wires it.
+ * (Round 1 recorded its digests on Codex's d5352f09. The rig's are unchanged since; the walker's differ only because
+ * main's carry board, `BEACH_BOARD_SHAPE`, moves the grip the right arm reaches for.)
+ */
+const CODEX_DIGESTS: Record<string, { rig: string; walker: string; bar: string }> = {
+  surfer1: {
+    rig: 'ef492b8599bdb02a1004434913ab1b5cabc80218ee41e9d57eccaff4c0cdf440',
+    walker: '46e424684f6d0c8da4590ffef642ac06e31a65f6590083ae23b3ec706eed4911',
+    bar: 'a1f4f0d33ef3e161c6244f7a8790c7a6b69df0cd1d72247f782912bf4896ffe2',
+  },
+  surfer2: {
+    rig: 'c8248c51b7db26261d3be73a5cbce5c9918aa69885aeedb16e371ff3683e8ba7',
+    walker: 'aa53ddf0f4d10d0a762360ebc06b7b8570b7acbaf1e77d8fa39c4138885b8fee',
+    bar: '41946ee15ff6aba5c8ac3313d634820bbd3d9e393d01046af9831ef3bd6c4b4d',
+  },
+  surfer3: {
+    rig: 'f393e88c45b826853631511528097070bb35f5267b7c977d3b2e17e72c3a5320',
+    walker: 'a6d994910b75f0905a76146affb005e23d524c83c79e6cfaa8ca9d0f32ee92b8',
+    bar: '1f0ebbf58c0dac7156c0b306dbfb9fd1ffd7723a4c738e8fa169aa1986ce7f96',
+  },
+  surfer4: {
+    rig: '7f9601c96dd31d32574c6063e38a7b4607ef1835db002f9d3a9202cd35575ae4',
+    walker: '9b16acacb527a6971b5f54da912c75b77d63aab7fe4bd73ec91bbcf64012b743',
+    bar: '824ce93d574484c0224d9ba1a1c37094baac30f6cfd2129fa3aa27110c47d1c9',
+  },
+};
+
+function skeleton(id: SurferBody) {
+  return readGlbSkeleton(Uint8Array.from(readFileSync(`public/assets/surfers/${id}.glb`)).buffer);
+}
+
+function record(values: number[], root: Object3D): void {
+  root.traverse((object) => {
+    if (!(object as Bone).isBone && object.parent?.type !== 'Group') return;
+    values.push(...object.position.toArray(), ...object.quaternion.toArray());
+  });
+}
+
+const digest = (values: number[]) => createHash('sha256').update(new Uint8Array(new Float64Array(values).buffer)).digest('hex');
+
+function rigDigest(id: SurferBody): string {
+  const { root } = skeleton(id);
+  const rig = new BeachWalkRig(root);
+  const values: number[] = [rig.carrySide, rig.carryHeight];
+  const heightAt = (x: number, z: number) => z * 0.06 + Math.sin(x * 3) * 0.01;
+  const grip = new Vector3();
+  const feet: Record<'left' | 'right', BeachFootPlacement> = {
+    left: { x: 0.1, z: 0, heading: 0, lift: 0, pitch: 0 },
+    right: { x: -0.1, z: 0.3, heading: 0.1, lift: 0, pitch: 0 },
+  };
+  const carry = { gripDirection: new Vector3(0.1, 0.99, 0.05).normalize(), headYaw: 0.1, hipSide: 0.02, hipHeight: -0.015,
+    chestLean: 0.03, chestSide: -0.01, chestTwist: 0.002, freeHandFore: 0.01, freeHandLift: -0.012 };
+  for (let step = 0; step < 24; step += 1) {
+    const cycle = (step / 24) % 1;
+    root.position.set(0.2 * step, heightAt(0.2 * step, 17 + cycle * BEACH_STRIDE), 17 + cycle * BEACH_STRIDE);
+    root.rotation.y = step * 0.05;
+    root.updateMatrixWorld(true);
+    grip.set(-0.26, rig.carryHeight - 0.1, 0.1).add(root.position);
+    feet.left.lift = Math.max(0, Math.sin(step)) * 0.06;
+    feet.left.pitch = Math.cos(step) * 0.2;
+    feet.left.x = root.position.x + 0.1;
+    feet.left.z = root.position.z + 0.05 * Math.sin(step);
+    feet.right.x = root.position.x - 0.1;
+    feet.right.z = root.position.z - 0.1;
+    if (step % 3 === 0) rig.update(cycle, step / 24, grip, heightAt);
+    else if (step % 3 === 1) rig.update(cycle, 1, (hip, side) => grip.clone().add(new Vector3(side, hip, 0)), heightAt, carry);
+    else rig.update(cycle, 0.6, grip, heightAt, carry, feet);
+    record(values, root);
+  }
+  return digest(values);
+}
+
+async function walkerDigest(id: SurferBody): Promise<string> {
+  const { root } = skeleton(id);
+  vi.spyOn(SkinnedSurfer, 'load').mockResolvedValue({ group: new Group().add(root), setOutfit() {} } as unknown as SkinnedSurfer);
+  const walker = new BeachWalker();
+  await walker.setSurfer({ ...DEFAULT_SURFER, body: id });
+  const heightAt = (x: number, z: number) => z * 0.06 + Math.sin(x * 2) * 0.02;
+  let blocked = false;
+  const terrain = { heightAt, canWalk: (x: number) => !blocked || x < 15.4 };
+  walker.reset(new Vector3(15, heightAt(15, 15), 15));
+  const values: number[] = [];
+  const inputs = [new Vector3(0, 0, 1), new Vector3(0.4, 0, 0.3), new Vector3(1, 0, 0), new Vector3(), new Vector3(0, 0, -1),
+    new Vector3(-0.7, 0, 0.7), new Vector3(1, 0, 0), new Vector3()];
+  for (const [leg, input] of inputs.entries()) {
+    blocked = leg === 6;
+    for (let frame = 0; frame < 50; frame += 1) {
+      const contacts = walker.update(leg === 2 ? 1 / 30 : 1 / 60, input, terrain);
+      for (const contact of contacts) values.push(contact.side === 'left' ? 1 : 2, contact.x, contact.z, contact.heading, contact.length);
+      values.push(...walker.position.toArray(), walker.heading);
+      walker.group.updateMatrixWorld(true);
+      record(values, walker.group);
+    }
+  }
+  return digest(values);
+}
+
+/** Into the kiosk from the waterfront, then into the first canopy, through the bar's `blocked` test. */
+async function barDigest(id: SurferBody): Promise<string> {
+  const { root } = skeleton(id);
+  vi.spyOn(SkinnedSurfer, 'load').mockResolvedValue({ group: new Group().add(root), setOutfit() {} } as unknown as SkinnedSurfer);
+  const walker = new BeachWalker();
+  await walker.setSurfer({ ...DEFAULT_SURFER, body: id });
+  const ground = { spawn: { x: 75, z: 15.5 }, heightAt: (_x: number, z: number) => 0.06 * z, canWalk: () => true };
+  const bar = barLayout(ground);
+  const terrain = { heightAt: ground.heightAt, canWalk: (x: number, z: number) => !bar.blocked(x, z) };
+  const values: number[] = [];
+  const east = new Vector3(1, 0, 0);
+  for (const z of [bar.z, bar.z - 4.9]) {
+    walker.reset(new Vector3(bar.x - 8, ground.heightAt(0, z), z));
+    for (let frame = 0; frame < 60 * 8; frame += 1) {
+      const contacts = walker.update(1 / 60, east, terrain);
+      for (const contact of contacts) values.push(contact.side === 'left' ? 1 : 2, contact.x, contact.z, contact.heading, contact.length);
+      values.push(...walker.position.toArray(), walker.heading);
+      walker.group.updateMatrixWorld(true);
+      record(values, walker.group);
+    }
+  }
+  return digest(values);
+}
+
+afterEach(() => vi.restoreAllMocks());
+
+it.each(SURFER_BODIES.map(({ id }) => id))('poses %s exactly as today’s walk (de13c22b) with the switch off', async (id) => {
+  const rig = rigDigest(id);
+  const walker = await walkerDigest(id);
+  vi.restoreAllMocks();
+  const bar = await barDigest(id);
+  if (process.env.PRINT_BEACH_DIGESTS) console.log(`${id}: { rig: '${rig}', walker: '${walker}', bar: '${bar}' },`);
+  expect({ rig, walker, bar }).toEqual(CODEX_DIGESTS[id]);
+});
