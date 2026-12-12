@@ -5,6 +5,32 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 02:50 UTC (wave track): W4's bowl is tested on three seeds. The middle bar draws wave energy away from the bowl; the `shifted` layout gives most of it back and goes to the finalist.**
+  - **The bowl on three seeds** (Medium, `joined` against B; `claude/canyon-middle` 46f84d93):
+    - pooled ξb over u 65–85: 0.42, 0.53, 0.50, 0.71 against 0.55–0.56;
+    - plunging: 5 m against 20 m;
+    - onset heights: −12 %.
+    - Seed 3 passes only because its bigger waves still start on the bowl's face.
+  - **The cause is less refraction into the bowl.**
+    - The waves arriving 4 m deep are the same on both.
+    - At the bowl's foot (2.9 m deep), the same waves are 2–16 % lower.
+    - Over the channel, the wave energy heads 10–13° toward the bowl on B, and straight (+1°) on `joined`. It also falls by 24–30 %.
+    - Neither the set-up nor the current explains it.
+    - A small rip appears beside the bowl (0.08–0.21 m/s). Whether it keeps growing is not measured yet.
+  - **Two probes** (seed 1; wave heights at the bowl's foot are B's = 1):
+    - **Probe 1** shortens the −x arm, leaving a 20 m channel floor. Heights: 0.93 and 0.90.
+    - **Probe 2, `shifted`**, moves the peak 10 m further right, leaving a 30 m floor. Heights: 0.97 and 0.95. ξb passes, and plunging is 15 m against 20 m.
+    - Roughly, each 10 m of channel gives the bowl back 5 % of its height.
+    - `shifted` passes 16 of 22 lines, against 14 for `joined`.
+  - **My reply:**
+    - `shifted` becomes a switch value and runs on seeds 2–3.
+    - If its pooled bowl passes ξb and heights, the finalist suite runs on it tonight. If not, the builder stops and checks in.
+    - `joined` stays for comparison.
+  - **His morning question** (with pictures): which middle?
+    - `shifted` (my recommendation): the bowl almost as today;
+    - `joined`: the fullest middle and a softer bowl;
+    - B as today.
+    - A bowl exactly as today needs the peak about 10 m further right. That layout is not measured.
 - **Status, 2026-12-12, about 02:22 UTC (wave track): W4's screen is reviewed. Both arms fill the middle, and both soften the bowl on seed 1. The builder tests the bowl first.**
   - **The screen** (Medium, seed 1, CPU sea; the builder's checkpoint, committed next):
     - `?canyonMiddle=joined|rips` sits behind one switch. It is off by default and read only on version B.
