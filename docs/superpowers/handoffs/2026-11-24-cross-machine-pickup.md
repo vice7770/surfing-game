@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 01:14 UTC (surfer track): clip 42 read and reviewed.**
+  - **The read:** `claude/video-ref-42` 74d9139a; my review c2d58cae; registry and consult log on the-record c55d0afc.
+  - **The narration** (auto-generated captions) teaches that front-foot weight catches the rail, and that leaning back lets the board pivot. The frames show postures, not pressures.
+  - **The pro's bottom turn** is a deep forward fold with the leading hand at the rail. That is a second sighting, after clip 41.
+  - **The lean back is in the top turn:** the board goes flat to near vertical and back in about 0.6 s of clip time.
+  - **For 3.9s:** the clip gives no support to a weight-back entry for the first turn. It is passed to the designer as input.
+  - **For him:** the result and five key frames went to the orchestration for the morning (he went to bed at about 00:53 UTC).
+  - **The machine:** all surfer-track work resumed at 01:01 UTC after G13's GPU window (00:30–00:59:52).
 - **Status, 2026-12-12, about 01:04 UTC (look track): G13's B1 is back and reviewed; the speed fixes wait for his pick.**
   - **The window:** 00:30:07–00:59:52 UTC. The surfer track resumed at 01:01.
   - **The evidence:** `claude/look-g13` b7e45dcb (the builder's signed README, `b1.json`, probes) and my signed review 4d5e3180.
