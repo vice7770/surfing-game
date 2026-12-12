@@ -106,7 +106,11 @@ describe('?farWater=band (round G13b): the far tank water drawn the edge band\'s
           }
         }
         setFarWater('off');
-        expect(compiled(water.mesh.material)).toEqual(off);
+        // Off again: today's program and key; its uniforms today's plus the far water's, which it keeps for a cached
+        // program (round uniform-keep, \`keptUniforms.ts\`) and does not declare.
+        const back = compiled(water.mesh.material);
+        expect({ ...back, uniforms: undefined }).toEqual({ ...off, uniforms: undefined });
+        expect(back.uniforms).toMatchObject(off.uniforms);
         water.dispose();
       }
     }
@@ -153,7 +157,11 @@ describe('?farWater=band (round G13b): the far tank water drawn the edge band\'s
         if (!glow) expect(on.fragment).toContain('* waterBandDetail( vWaterWorld.xz );\n    waterBehind *= waterFarDetail( vWaterWorld );');
         setFarWater('off');
         (band as unknown as { sync(): void }).sync();
-        expect(compiled(band.mesh.material)).toEqual(off);
+        // Off again: today's program and key; its uniforms today's plus the far water's, which it keeps for a cached
+        // program (round uniform-keep, \`keptUniforms.ts\`) and does not declare.
+        const back = compiled(band.mesh.material);
+        expect({ ...back, uniforms: undefined }).toEqual({ ...off, uniforms: undefined });
+        expect(back.uniforms).toMatchObject(off.uniforms);
         band.dispose();
         water.dispose();
       }

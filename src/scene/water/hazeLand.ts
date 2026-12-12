@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './keptUniforms';
 import { Material, type Object3D, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { DEV_TOOLS, devParam } from '../../devTools';
 import { horizonHazeUniforms, waterHazeColorPars, waterHazeUniformPars } from './horizonHaze';
@@ -223,6 +224,8 @@ export function hazeMaterial<T extends Material>(material: T): T {
     Object.assign(shader.uniforms, horizonHazeUniforms);
     withHazeLand(shader, { route, pixelToward: VIEW_TOWARD });
   };
+  // Every uniform its programs were ever handed (the haze's among them), so a cached program finds its own.
+  keepCompiledUniforms(material);
   material.customProgramCacheKey = function hazedKey(this: Material) {
     return `${own ?? ownKey.call(this)}${hazeLandKey(hazeLandRoute('scenery', sceneLook, lit))}`;
   };

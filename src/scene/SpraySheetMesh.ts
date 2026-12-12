@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, DynamicDrawUsage, Mesh, MeshPhysicalMaterial, OneFactor, OneMinusSrcAlphaFactor,
   ShaderMaterial, Vector3,
@@ -273,6 +274,8 @@ export class SpraySheetMesh {
         .replace('#include <lights_fragment_maps>', RICH_LIP_REFLECTION)
         .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true));
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(this.richMaterial);
     this.richMaterial.customProgramCacheKey = () => `breakline-spray-curtain-rich${glitterProgramKey()}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;

@@ -1,0 +1,25 @@
+// Fresh sea to the phase-0 moment, with the helpers.
+window.g15started = await breaklineStills.start({ spot: 'canyon', size: ARGS.size ?? 'big', time: ARGS.time ?? 'midday' });
+window.g15face = (x, z0 = -230, z1 = -20) => {
+  let best = { slope: 0 }; let prev = breaklineStills.heightAt(x, z0);
+  for (let z = z0 + 0.25; z <= z1; z += 0.25) { const h = breaklineStills.heightAt(x, z); const s = -(h - prev) / 0.25; if (s > best.slope) best = { slope: +s.toFixed(2), z }; prev = h; }
+  let crest = { h: -9 }; for (let z = best.z - 10; z <= best.z; z += 0.25) { const h = breaklineStills.heightAt(x, z); if (h > crest.h) crest = { h, z }; }
+  let trough = { h: 9 }; for (let z = best.z; z <= best.z + 12; z += 0.25) { const h = breaklineStills.heightAt(x, z); if (h < trough.h) trough = { h, z }; }
+  return { x, z: best.z, slope: best.slope, crest: [+crest.h.toFixed(2), crest.z], trough: [+trough.h.toFixed(2), trough.z], deg: +(Math.atan(best.slope) * 57.3).toFixed(1) };
+};
+const D = breaklineDiagnostics; const W = 1280, H = 720;
+window.g15side = { off: [18, 1.8, 30], look: [-8, 1.0, 0], fov: 24 };
+window.g15cams = (f) => {
+  const x = f.x, z = f.z;
+  const mk = (eye, tgt, fov) => { const c = D.mode.camera.camera.clone(); c.fov = fov; c.aspect = W / H; c.near = 0.1; c.far = 3000; c.position.set(...eye); c.lookAt(...tgt); c.updateProjectionMatrix(); c.updateMatrixWorld(true); return c; };
+  const ry = breaklineStills.heightAt(x, z + 0.5);
+  const s = window.g15side;
+  return {
+    side: mk([x + s.off[0], s.off[1], z + s.off[2]], [x + s.look[0], s.look[1], z + s.look[2]], s.fov),
+    ride: mk([x - 5, Math.max(breaklineStills.heightAt(x - 5, z + 9.5) + 1.5, ry + 3.5), z + 9.5], [x, ry + 0.4 + 0.3 * (f.crest[0] - ry - 0.4), z - 6 + 0.3 * (f.crest[1] - z + 6)], 52),
+  };
+};
+const T = ARGS.t ?? 353.91;
+while (breaklineStills.time().seaTime < T - 0.01) await breaklineStills.advance(Math.min(5, Math.max(0.0334, T - breaklineStills.time().seaTime)));
+window.g15f0 = g15face(110, -200, -60);
+return { sun: breaklineDiagnostics.water.materialUniforms.waterSunDirection.value.toArray().map((v) => +v.toFixed(3)), t: breaklineStills.time().seaTime, f: window.g15f0, tier: breaklineStills.time().tier };

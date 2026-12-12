@@ -1,0 +1,19 @@
+// The held frame's bytes: after prep.js, the midday sun set, three cameras drawn at 1280x720, each frame's RGBA hashed.
+const D = breaklineDiagnostics; const W = 1280, H = 720;
+await breaklineStills.sun(0.8, -15);
+D.mode.update(0);
+D.resize(W, H);
+const gl = D.canvas.getContext('webgl2');
+const yaw = 158 * Math.PI / 180, pitch = -33.5 * Math.PI / 180, eye = [-41.88, 120, 130];
+const his = D.mode.camera.camera.clone(); his.fov = 52; his.aspect = W / H; his.near = 0.1; his.far = 3000; his.position.set(...eye);
+his.lookAt(eye[0] + 100 * Math.sin(yaw) * Math.cos(pitch), eye[1] + 100 * Math.sin(pitch), eye[2] + 100 * Math.cos(yaw) * Math.cos(pitch)); his.updateProjectionMatrix(); his.updateMatrixWorld(true);
+const cams = { ...g15cams(window.g15f0), his };
+const out = {}, images = {};
+for (const [name, cam] of Object.entries(cams)) {
+  for (let k = 0; k < 3; k++) D.renderView(cam);
+  const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const h = await crypto.subtle.digest('SHA-256', px);
+  out[name] = [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+  images[`${ARGS.tag}-${name}.jpg`] = D.canvas.toDataURL('image/jpeg', 0.85);
+}
+return { images, hashes: out, search: location.search.length, t: breaklineStills.time().seaTime };
