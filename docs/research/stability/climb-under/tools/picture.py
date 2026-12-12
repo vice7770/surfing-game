@@ -72,7 +72,9 @@ for path, col in ((off_path, OFF), (on_path, ON)):
     for j in joins:
         if j <= tmax:
             s.append(f'<line x1="{X(j):.1f}" y1="{T2}" x2="{X(j):.1f}" y2="{B2}" stroke="{col}" stroke-width="2" stroke-dasharray="7 5"/>')
-s.append(f'<text x="{X(6.8):.1f}" y="{Y(75):.1f}" font-size="20" fill="{OFF}">today: 80°, he falls off</text>')
-s.append(f'<text x="{X(4.4):.1f}" y="{Y(-33):.1f}" font-size="20" fill="{ON}">switch on: within 10°, he lies on</text>')
+s.append(f'<text x="{X(6.8):.1f}" y="{Y(80):.1f}" font-size="20" fill="{OFF}">today: rolls to 82°,</text>')
+s.append(f'<text x="{X(6.8):.1f}" y="{Y(80) + 24:.1f}" font-size="20" fill="{OFF}">the rider falls off</text>')
+s.append(f'<text x="{X(6.8):.1f}" y="{Y(-26):.1f}" font-size="20" fill="{ON}">switch on: within 7°,</text>')
+s.append(f'<text x="{X(6.8):.1f}" y="{Y(-26) + 24:.1f}" font-size="20" fill="{ON}">the rider lies on</text>')
 s.append('</svg>')
 open(out, 'w').write('\n'.join(s))

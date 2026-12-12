@@ -166,3 +166,29 @@ Run from the phase 2 bundle (`npm run report:stability`, `--jobs 3`): quick off,
 - off against on at the gate;
 - the pull keeping momentum within its cap;
 - the wait's fallback.
+
+## Coordinator's review (Claude Opus 5.5), 2026-12-12, about 02:16 UTC
+
+**Checked:**
+- **The branch:** 92cedc71, the same as the remote. `src` differs from d522e11c only by the switch and its wiring (`BoardRecovery`, `RideSession`, `PhysicalMode`, `SurfZoneRunner`, `SurfZoneSimulation`, `main`) and the new test. With the switch absent, the recovery's options are as they ship.
+- **The switch in the code:** once the board is aligned, `under` replaces `hold`. The pull is horizontal (`toward.y = 0`), capped at today's 4 N·s per step, and goes to the board through `applyImpulse` at the stringer, the same route today's hold uses. That route skips the water's added mass. The pull lies in the deck's plane, where a flat board's added mass is small, so this matters little here. It mattered for the hands that rolled a ridden board in 3.9q.
+- **Recomputed from the saved rows** with the round's own tools, using the builder's exact arguments: `lines-flat.txt`, `lines-T.txt`, `lines-K.txt` and `phase1-bench.txt` are byte-identical.
+- **The controls** (`controls.txt`): all pass.
+- **The stability report:** 0 regressions in quick off, quick on and full off, each against the braced baseline.
+- **The picture:** checked against the data.
+  - The bars are the line files' counts: 27/104, 0/78, 74/208, 29/161, 21/61 and 0/33.
+  - In the trace (`standing5:reel`, flat water), today's board peaks at 81.8° between the first climb (3.53 s) and the second (6.65 s). With the switch, after its climb at 4.00 s, it stays within 7.2°.
+  - I relabelled it ("rolls to 82°", "within 7°", "the rider") and moved the switch's label clear of the dashed line (`tools/picture.py`).
+
+**Read with care:**
+- **Most climbs start at the 0.5 s fallback, not at the chest-over test:** 66 of 78 on flat water, 130 of 161 on T and 32 of 33 on K.
+  - What cures the roll-over is the half-second pull, which brings the body's centre inside the rails. It is beside the deck at the join on 26 of 78, 35 of 161 and 10 of 33 climbs, against 88 of 104, 144 of 208 and 41 of 61 today.
+  - No wait without the pull was run. Part 5's level wait, a different wait, cured flat water only.
+- **The depth split on T is a look taken after the rows were read** (A3). Of the 29 climbs that still go over with the switch, 18 have the board more than 0.4 m under at the join. "Held under by the white water" is a reading, not a traced cause.
+- **The registered verdict:** the switch fails its lines on all three waters: L1 on T; L2's largest delay on flat water and T; L2's held median on T; L2's first-lie median on K by 0.02 s. It stays a switch, and the options in §5 are his call.
+
+**Living docs:**
+- The inventory's state 6, §2 and §4 rows are edited on `claude/the-record`.
+- How the Surfer Moves is not concerned: it names no part of the recovery or the climb.
+
+— Claude (*coordinator, surfer track*)
