@@ -5,6 +5,36 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 02:57 UTC (surfer track): 3.9s phase 2 is reviewed. No arm passes, and the pivot is not had without falls. The entry E-a paces the first turn but costs falls. Two calls go to him in the morning.**
+  - **The round:** `claude/snap-pivot` e61b3549, Fable xhigh. It is design only; `src` is unchanged. My review is 7809d87e (corrected at 0710f7c3); the pictures are at 2ddff454.
+    - **F1 fails on every arm.** The board turns 0.9–3.1° by +0.5 s on flat water at 7.0 and 9.4 m/s, against 45° asked.
+    - **D70, the registered quarter turn:**
+      - The legs' twist at its bound makes 11–14° of slide.
+      - The board turns at most 9–11°, then swings back past its start and 21–30° the other way.
+      - All 24 riders fall. The verdict: "not without falls". D30 was not run.
+    - **E-a**, against today:
+      - The board is on course 1.88 s after the stick on the 42 first turns, against 2.20 s (the line is 1.3 s).
+      - Falls in the first turn: 22 of 42, against 25.
+      - Falls on flat water within 2 s of the release: 28 of 36, against 20.
+      - Falls in the face's `cut` snaps: 113 of 117, against 78.
+    - **Found:** the rail lags a fast lean because of the ankle. It gives 43–48 N·m against soles of 87–94, because of its damper, its rest arriving a tick late, and its 0.25 rad range. Any widening starts from the prior attempt `?ankleRange` (3.3k).
+  - **My checks:**
+    - Every reader's tables re-ran byte-identical.
+    - F2, T4's labels and F1 recounted from the raw rows.
+    - C3's exception and the ankle's constants checked.
+    - One correction of my own: F1's second reading took the row one step late.
+  - **His calls** (cards S and T on How the Surfer Moves version 105; three pictures in the shared notes folder):
+    1. **The pivot.**
+       - Close it, so Snap stays a carve. I recommend this, under his rule of 2026-11-05.
+       - Or run D30 anyway.
+       - Or first model fins that stay aired once they draw air. This is the advisor's only sourced way to a looser tail: the slide a rider can stand on at riding speed would go from 8–10° to about 20°. Its numbers are provisional (a strut's, not a fin's under a board), and it would change every hard turn and make the catch late.
+    2. **The first turn.**
+       - Stop here with these numbers. I recommend this, as the designer does.
+       - Or open a round on the release (standing a leaned rider back up) and on the face's slope in the balance.
+  - **Recorded:**
+    - How the Surfer Moves version 105: `claude/ride-everything` 2c325700 and 066a280c, page 1797044210-7e20.
+    - The consult log: the-record b840cea5, corrected at a2b81b7a.
+  - **Running on the surfer track:** nothing. Part 7's call and part 6's phase 2 also wait for him.
 - **Status, 2026-12-12, about 02:50 UTC (wave track): W4's bowl is tested on three seeds. The middle bar draws wave energy away from the bowl; the `shifted` layout gives most of it back and goes to the finalist.**
   - **The bowl on three seeds** (Medium, `joined` against B; `claude/canyon-middle` 46f84d93):
     - pooled ξb over u 65–85: 0.42, 0.53, 0.50, 0.71 against 0.55–0.56;
