@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 04:22 UTC (wave track): W4's finalist on `whole` is two-thirds run. Two results depend on his own settings, so all four layouts get measured under them.**
+  - **Checkpoint 5** (`claude/canyon-middle` d66bebd9) answers my four review points:
+    - The bowl's 78 fewer onsets are a shorter breaking section at its far end. Its near half keeps 223 of 243 white columns, its far half 78 of 114. Where the crest still breaks, it starts where B's does.
+    - The probe tables now name their sweep.
+    - The middle peak's ride has its own table.
+  - **Finalist so far** (lines passed of 22): Practice 16, Big 17, Small 16, his rule at Medium 13, his rule at Practice 14.
+  - **Two results for his pick:**
+    - **His Practice sea costs the bowl about 10 % of its height** (1.68 m against 1.88 m; with his rule, 1.67 against 1.86). Medium and Big read 0.95–1.01. A paired run is queued to confirm.
+    - **His rule (`barBreak=vb`) at Medium, one seed:** the middle's wave is small and the right-hand peak is hit harder.
+      - The middle's white line is 18 m (37 m without his rule), and its +x line reaches 25 m on 1 of 12 waves.
+      - The right-hand tip's onsets are 1.13 m against 1.54 m, its longest line 44 m against 60 m, and its patch frames 58 % against 23 %.
+  - **The right-hand peak's exit toward the middle, measured:** its −x line reaches 40 m on 4 of 13 waves at Practice (B 13 of 13) and 16 of 30 at Big (B 25 of 30).
+  - **A look fault:** at Big a comb of foam lies on the sand under the middle peak (his camera, `his-camera-big.jpg`).
+  - **My reply:**
+    - He rides Practice with his rule, and the layout screen ran on Medium under the default rule.
+    - After the queued extras and the fps window, the builder runs Practice with his rule on seeds 1–3 for B / `joined` / `shifted` / `whole`. It reports the bowl, the middle and the right-hand peak in one table, with his-camera stills of all four.
+    - It then finds which layer draws the foam comb and whether B shows it anywhere. No fix in this round.
+    - The recommendation waits for that table.
 - **Status, 2026-12-12, about 03:36 UTC (wave track): W4's `whole` layout keeps the bowl and fills the middle. It passed my rule and the long tests run on it.**
   - **`whole`** is now `?canyonMiddle=whole` (`claude/canyon-middle` 78e1bdc2).
     - The peak's tip is at x 51, with the bar from x 28 to 76. The floor beside the bowl is 40 m (B 76.5 m).
