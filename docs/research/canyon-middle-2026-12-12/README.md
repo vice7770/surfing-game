@@ -986,3 +986,261 @@ with no change to the source:
 - The catch line was not moved.
 
 **Living docs:** none changes while the switch is off by default. The pickup records the round.
+
+## W4b builder, Claude Opus 5.5 (2026-12-12, signed)
+
+The finalist checks on `?canyonMiddle=shifted`, run from 06:40 UTC on 322f3e81. The source is unchanged since
+78e1bdc2, so checkpoint 6's B runs and `whole`'s are reused on the same seeds. Every pass line is the ruling's,
+never moved, and every fail is a result.
+
+**The switch shows in every log.** Each probe bundle was built fresh from source, with
+[switch-check.ts](switch-check.ts) ahead of the probe. Every run's log opens with its line:
+- `config canyonBed b, canyonMiddle shifted; middle bar tip x 41, arms −11 / +23 m`;
+- `still depth at (41, −100) 2.38 m (B 5.00 m)`.
+
+**Reused, not rerun:**
+- B's runs at every sea (checkpoint 6);
+- `whole`'s runs;
+- `shifted`'s Medium seeds 1 to 3 under the default rule (checkpoint 3);
+- `shifted`'s runs at his settings, seeds 1 to 3 (checkpoint 7);
+- B's catch, readout and flow.
+
+**New runs on `shifted`** (12 periods a sea, the CPU sea, the solver's white):
+- Practice seed 1;
+- Big seeds 1 and 2;
+- Small seed 1;
+- his rule at Medium, seeds 1 to 3;
+- the catch on Medium seeds 1 and 2 and Big seed 1;
+- the flow over 1800 s;
+- the readout at his settings and at Medium.
+
+### 1. The finalist table
+
+[finalist-table-shifted.md](runs/finalist-table-shifted.md) has every line, seed by seed and pooled, with `shifted`
+and `whole` side by side against B. It is made by [side-table.mjs](side-table.mjs), which joins `pass-table.mjs`'s
+rows. The lines each layout passes, of the 22 the frame probe reads:
+
+| Sea | `shifted` | `whole` |
+| --- | --- | --- |
+| **His settings** (Practice, `barBreak=vb`), seed 1 | **17** | 14 |
+| His settings, seeds 1–3 pooled (checkpoint 7) | **15** | 12 |
+| His rule at Medium, seeds 1–3 pooled | 11 | 13 |
+| His Practice sea, the default rule, seed 1 | 16 | 16 |
+| Big, seeds 1–2 pooled | 15 | 16 |
+| Small, seed 1 | 15 | 16 |
+| Medium, seeds 1–3 pooled (checkpoint 4) | 14 | 17 |
+
+**At his settings (seed 1), where `shifted` passes and `whole` fails** (`shifted` / `whole` / B):
+- bowl ξb: 0.58–0.60 / 0.47 in the last bin / 0.55–0.58;
+- the right-hand peak's −x line to 40 m: 8 of 14 (57 %) / 3 of 14 (21 %) / 11 of 13;
+- the middle's +x line to 25 m: 12 of 13 / 4 of 13.
+
+They fail the same lines otherwise:
+- bowl onsets 10 % lower on both;
+- patch frames 45 % / 31 %;
+- both peels;
+- the second substep, which B fails too.
+
+**Lines `shifted` fails where `whole` passes, at the same sea** (checkpoint, sent at 07:17 UTC; recorded as found at
+the coordinator's word):
+
+| Sea | Line | `shifted` | `whole` | B |
+| --- | --- | --- | --- | --- |
+| His rule, Medium 1–3 | Bowl ξb ≥ 0.50 by 5 m bin | first bin 0.50 rounded, under the line (seed 2: 0.39) | 0.54 | 0.54 |
+| His rule, Medium 1–3 | Bowl onset heights no more than 5 % lower | 1.41 m (−9 %) | 1.50 m (−3 %) | 1.55 m |
+| His rule, Medium 1–3 | Middle patch frames ≤ 25 % | 28 % | 19 % | |
+| Practice, default rule | Right-hand tip onsets no more than 5 % lower | 2.30 m (−6 %) | 2.45 m (0 %) | 2.44 m |
+| Practice, default rule | ≤ 50 % of middle waves 40 m wide after 2 s | 10 of 13 (77 %) | 6 of 13 (46 %) | |
+| Big 1–2 | Lines into the bowl (u 55 / 72.5 / 80) within 3 | 18 / 14 / 13 of 32 (4 short at u 72.5) | 19 / 15 / 13 of 31 | 20 / 18 / 16 of 31 |
+| Big 1–2 | ≤ 50 % of middle waves 40 m wide after 2 s | 21 of 31 (68 %) | 14 of 34 (41 %) | |
+| Small | Right-hand −x line to 40 m on ≥ 45 % | 6 of 14 (43 %) | 8 of 12 (67 %) | 5 of 15 (33 %) |
+| Small | +x curl peel 40–60° | median 62° | 53° | |
+
+- **The middle waves 40 m wide after 2 s:** `shifted`'s whole bar, 34 m from x 30 to 64, turns white within 2 s on
+  the set waves at Practice and Big.
+  - The middle's white line 2 s after it starts reads 45 m on Practice and 42 m at Big (medians), against `whole`'s
+    39 m and 31 m.
+  - Every wave's −x end stops at the arm's end, x 30.
+  - `whole`'s bar is 24 m long, so its waves have less to close out over.
+  - Under his rule the line passes on both (0 of 13 at his settings, 0 of 33 at Medium).
+- **The bowl under his rule at Medium** is seed 2's first bin (u 65–70) again: ξb 0.39, plunging 10 m. It is the same
+  weak bin as checkpoint 3's Medium under the default rule.
+- **Where `shifted` passes and `whole` fails** at the same seas:
+  - lines into the bowl on Practice: 10 / 7 / 7 against 6 / 4 / 4 of 19 (B 10 / 8 / 6 of 23);
+  - the right-hand exit on Practice (54 % against 31 %) and at Big seed 2;
+  - the right-hand take-off under his rule at Medium (2.04 m against 1.90 m, B 2.04 m);
+  - the bowl's heights at Small.
+
+### 2. The catch: pass, 38 of 52 (the line 33; B 35, `whole` 31)
+
+`catch-probe.ts` at the upcoast take-off: the four riders (good, early, late, lift) on each sea's set waves, as in
+checkpoint 6 (`--strokes feather`). The runs are `runs/catch-shifted-*.txt` and the JSON beside them.
+
+| Sea | B | `whole` | `shifted` |
+| --- | --- | --- | --- |
+| Medium, seed 1 (4 sets) | 5 of 16 | 5 of 16 | 5 of 16 |
+| Medium, seed 2 (4 sets) | 16 of 16 | 16 of 16 | 16 of 16 |
+| Big, seed 1 (5 sets) | 14 of 20 | 10 of 20 | 17 of 20 |
+| All | 35 of 52 | 31 of 52 | **38 of 52** |
+
+- **Medium is identical to B,** wave for wave and rider for rider, apart from one unridden try: at 140.6 s the lift
+  rider gets no cue on B and is left on the crest on `shifted`.
+- **Big has the same set swap as `whole`:**
+  - the wave at 136.9 s has a 2.26 m face at the start against 2.30 m on B, so it drops out of the top third;
+  - the 2.28 m wave at 100.9 s takes its place;
+  - each rides 3 of 4 on either bed.
+- **The set at 152.0 s rides 4 of 4 against B's 2.** The good and lift riders are left on the crest on B and ride on
+  `shifted`.
+- **On B's own sets** `shifted` rides 37 of 52. Over all 14 Big waves it rides 28 of 56 against 26.
+
+### 3. The channel and the floor at Big
+
+The frame probe's floor: no bar, 4 m deep or more, seaward of z −60. The channel region ends at the middle bar:
+x −24…10 on B, …30 on `shifted`, …40 on `whole`. The figures are Big, seed 1, 672 frames.
+
+| Floor between the outer bars | B | `shifted` | `whole` |
+| --- | --- | --- | --- |
+| Where it breaks | x 15 to 65 | x −5 to 20 (the 25 m beside the middle bar) | x −5 to 30 |
+| Breaking cell-frames in the channel region | 0 | 2259 (seed 2: 694) | 4329 (seed 2: 1470) |
+| Frames with breaking, the busiest 5 m | 32 | 63 | 75 |
+| Longest white run along the shore | 47 m | 22 m | 30 m |
+| Any floor, the whole sea | 5762 | 4083 | 6142 |
+
+- **The channel line fails at Big on both layouts,** pooled 2953 cell-frames on `shifted` against 5799 on `whole`.
+  B's own floor breaks at Big too, toward the right-hand peak.
+- **`shifted` has less floor white than either:** the middle bar's footprint starts at x 18 (`whole`'s at x 28), so 10 m less of
+  open floor is left beside the bowl.
+- **No floor breaking in the channel** on Practice, Small, or his rule at Medium or Practice.
+
+### 4. The flow over 1800 s
+
+`crest-current.ts`: Medium, seed 1, the CPU sea. Each region's mean flow per cell is averaged over its wet cells,
+per 100 s. The files are [current-shifted-1800.txt](runs/current-shifted-1800.txt), with B's and `whole`'s beside it;
+the chevrons are by [chevrons.mjs](chevrons.mjs), from the probe's JSON.
+
+| Line | Result | `shifted` | `whole` | B |
+| --- | --- | --- | --- | --- |
+| Mean flow ≤ 1.0 m/s | pass | largest window 0.66 m/s (the middle bar, 700–800 s) | 0.70 | 0.59 |
+| Steady by 1200 s | pass by `whole`'s reading, at its limit: one pulse (below) | | pass | |
+| Take-off Hs drift ≤ 10 % | pass | −3.1 % (ratio 1.221 to 1.183, the first 600 s to the last 600 s) | −2.5 % | −3.0 % |
+| Edge chevrons within 1° | **pass** | largest gap 0.94°, the inner band at the +x edge (15.74° against 16.68°) | **FAIL** by 0.02° (15.66°) | |
+| Fastest water; Froude caps | pass | 4.90 m/s; 0 | 4.98 m/s; 0 | 5.38 m/s; 0 |
+
+- **The chevrons:** the other seven band-and-edge cells are within 0.30° of B's at the median, over 182 to 1463 crest
+  lines a cell. `shifted` is on the same side as `whole`, straighter at the +x edge's inner band, and 0.08° inside
+  the line.
+- **Steadiness,** the mean of 600–1200 s against 1200–1800 s:
+
+  | Region | `shifted`, m/s |
+  | --- | --- |
+  | channel | 0.24 to 0.24 |
+  | floor beside the bowl | 0.27 to 0.27 |
+  | take-off | 0.33 to 0.27 |
+  | middle bar | 0.48 to 0.38 |
+  | saddle (the dip) | 0.34 to 0.26 |
+  | bowl | 0.47 to 0.41 |
+
+- **The pulse is the floor's seaward half (z −200…−120).** It reads 0.11 m/s at 1000 s and rises to 0.33 m/s at
+  1400 s, with a seaward flow of 0.15–0.18 m/s from 1200 to 1500 s. It then falls through its last four windows to
+  0.20 m/s.
+  - B's own outer floor ends at 0.26 m/s in its last window, and its inner floor rises to 0.33 m/s there.
+  - `whole`'s outer floor stays at 0.10–0.13 m/s.
+  - So `shifted`'s rip beside the bowl pulses once, as strong as B's own late rise. One seed.
+- **The rip on the floor beside the bowl** (x −9…18) runs toward the sea at 0.19 m/s at most (1300 s). That is
+  against B's 0.21 and `whole`'s 0.13.
+- **A set along the shore toward the right-hand peak, as on `whole`.** Over the middle bar the mean flow runs toward
+  +x at 0.15–0.31 m/s from 800 s to the end (`whole` 0.29–0.51, B's open floor −0.11 to +0.12). Over the saddle it is
+  0.07–0.22 m/s.
+- **The take-off's drift along the shore** stays within −0.08 to +0.04 m/s. B drifts toward −x at up to 0.48 m/s.
+
+### 5. The dip between the middle bar and the right-hand bar
+
+[dip.ts](dip.ts) is bed arithmetic, with no solver ([dip.txt](runs/dip.txt)). At each row 5 m apart, the dip is the
+deepest still depth along shore between the middle bar's tip and the right-hand bar's tip (x 121).
+
+| Layout | The dip at z −60 | At z −100 | At z −150 | Shallowest across the surf zone (z −40…−150) | First reaches 4.5 m |
+| --- | --- | --- | --- | --- | --- |
+| `joined` | 2.54 m, x 70.5 | 3.49 m | 4.37 m | 1.86 m at x 70.5, z −40 | z −160 (4.54 m) |
+| `shifted` | 2.46 m, x 70.5 | 3.41 m | 4.29 m | 1.78 m at x 71, z −40 | z −165 (4.56 m) |
+| `whole` | 2.38 m, x 71 | 3.33 m | 4.23 m | 1.72 m at x 71.5, z −40 | z −165 (4.50 m) |
+
+- **Every layout is under the ruling's 4.5 m channel rule** on all 23 rows of the surf zone. The dip reaches 4.5 m
+  only 160 to 165 m out, seaward of Big's middle breaks (inferred 145 m out). The ruling predicted this join, and it
+  is his decision. It is recorded as found, not as a fail.
+- **For scale:** on B the same points read 2.95 m (z −60) and 4.48 m (z −150). They sit on the right-hand bar's −x
+  fade, while B's open floor at x 18 to 64 is 4.9 to 5.0 m deep 100 m out.
+
+### 6. The readout
+
+`readout-probe.ts`: each peak's breaker and peel, read once a second after the first 3 periods and worded as the
+Wave Lab's card words them. Seed 1 at each sea. The files are
+[readout-shifted-vb-practice-s1.txt](runs/readout-shifted-vb-practice-s1.txt) and
+[readout-shifted-medium-s1.txt](runs/readout-shifted-medium-s1.txt). The card's middle stretch is x 18 to 76 on
+`shifted` and x 28 to 76 on `whole`.
+
+| What the card says, share of readings | His settings: B | `shifted` | `whole` | Medium, default rule: B | `shifted` | `whole` |
+| --- | --- | --- | --- | --- | --- | --- |
+| **The middle peak:** a right (toward the channel) | | 90 % (42°) | 84 % (37°) | | 20 % (41°) | 30 % (39°) |
+| a left / a peak | | 0 / 0 % | 0 / 0 % | | 23 / 9 % | 1 / 0 % |
+| closes out | | 8 % | 13 % | | 29 % | 45 % |
+| waiting for a wave | | 2 % | 3 % | | 18 % | 23 % |
+| **The upcoast peak:** closes out | 44 % | 42 % | 34 % | 53 % | 48 % | 46 % |
+| a right / a left / a peak | 51 / 1 / 4 % | 50 / 4 / 5 % | 58 / 6 / 2 % | 25 / 22 / 0 % | 26 / 25 / 0 % | 35 / 12 / 3 % |
+| **The right-hand peak:** closes out | 66 % | 47 % | 69 % | 32 % | 45 % | 42 % |
+| a right / a left / a peak | 11 / 7 / 16 % | 31 / 12 / 10 % | 8 / 14 / 9 % | 3 / 61 / 4 % | 26 / 18 / 10 % | 21 / 36 / 0 % |
+
+- His settings are 108 readings and Medium 99.
+- **Under his settings the middle reads as a right 90 % of the time,** against `whole`'s 84 %.
+- **The upcoast peak's card** is within 2 points of B's at his settings and reads "closes out" less often at Medium.
+- **The right-hand peak's card** reads "closes out" less often than B's at his settings (47 % against 66 %) and more
+  often at Medium (45 % against 32 %). At Medium it loses B's "a left" (18 % against 61 %).
+- **At Medium, the default rule:** the middle reads less as a right than on `whole` (20 % against 30 %). It reads as
+  a left 23 % of the time, its +x arm into the right-hand bar.
+
+### 7. The step and the frame rate
+
+Both ran in one quiet window, 07:42 to 07:55 UTC, at the coordinator's go. G14 was done, and no other game process,
+solver, test or browser was running.
+
+**The step: pass** (`step-bench.ts`, Medium, 300 steps of 1/30 s, the CPU solver, 180,400 cells). It ran in the
+order B, `shifted`, `shifted`, B, 07:42 to 07:47 UTC. The files are [step-bench-shifted-1.txt](runs/step-bench-shifted-1.txt)
+and the others beside it; this window's B runs are `step-bench-b-w4b-*.txt`.
+- B: median 55.23 and 55.71 ms; mean 73.19 and 73.78 ms; 106 of 300 steps took a second substep.
+- `shifted`: median 55.66 and 55.91 ms; mean 72.66 and 73.11 ms; 100 of 300.
+- That is +0.6 % at the median and −0.8 % at the mean. The line is within 5 %.
+
+**The frame rate: pass.** `fps-pair.mjs` ran as checkpoint 6 ran it:
+- his full address, High, a 1512 by 982 window at DPR 2, so a 2611 by 1422 canvas;
+- the 60 cap on the 120 Hz display, and the GPU sea;
+- 10 s samples, the page loads in the order B, `shifted`, `shifted`, B, 07:47 to 07:55 UTC;
+- the file is [fps-pair-shifted.txt](runs/fps-pair-shifted.txt).
+
+| View | B: drawn fps | Sea rate | CPU ms a frame (median / 95th) | `shifted`: drawn fps | Sea rate | CPU ms a frame |
+| --- | --- | --- | --- | --- | --- | --- |
+| His camera, glow off (the line) | 60, 60.1 | 1.000, 0.998 | 1.3 / 1.6, 1.3 / 1.7 | 60.1, 60 | 0.999, 0.999 | 1.3 / 1.7, 1.3 / 1.8 |
+| His camera, glow on | 60, 60 | 1.000, 1.000 | 1.4 / 1.9, 1.3 / 1.8 | 60, 60 | 0.999, 1.001 | 1.4 / 2.0, 1.3 / 2.0 |
+| Ride camera, glow off | 60, 60 | 1.001, 1.001 | 1.6 / 1.9, 1.6 / 2.0 | 60, 60 | 0.999, 1.000 | 1.6 / 2.0, 1.6 / 2.0 |
+| Ride camera, glow on | 60, 60 | 1.000, 1.002 | 1.7 / 2.1, 1.7 / 2.1 | 60, 60 | 1.000, 1.002 | 1.7 / 2.1, 1.6 / 2.0 |
+
+- The sea guard stayed at step 0 in every sample, and every `shifted` sample's log reads `middle shifted`.
+- Frame gaps were 16.7 ms at the median and 24.6 to 25.3 ms at the 95th percentile on both layouts, none over 26.1 ms.
+- The driver's pictures after each layout's first samples show his camera on his Practice sea, with the pale middle
+  bar and its white beside the bowl's dark channel.
+
+### 8. The tests
+
+**The simulation's test file in full: 109 of 109 pass** (`src/wave/SurfZoneSimulation.test.ts`, `--reporter=dot`,
+07:55 to 09:14 UTC, outside the fps window). This includes the "spills at the Canyon at every size" test and the 36
+that checkpoint 7 left unrun. `src/` is unchanged on this branch since 78e1bdc2.
+
+### 9. What is still open
+
+- **His decisions,** now measured on `shifted`:
+  - the join, with the dip 2.46 m deep 60 m out;
+  - the right-hand peak's exit: 54–57 % on Practice and at his settings against `whole`'s 21–31 %, but 22 % against
+    33 % under his rule at Medium;
+  - the third readout peak, 90 % a right at his settings;
+  - the colour edge at x 18 to 30.
+- **One seed at most** for the default-rule Practice, Small and Big's catch, and for each readout.
+- **Not run on `shifted`:** the comb scan, which is round G14's, and the face probe.
+- **His own ride.**
