@@ -5,6 +5,29 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 13:20 UTC (surfer track): his speed pick is "Held line". The surfer track designs it, with nothing built.**
+  - **His complaint (about 13:01):** "the surfer loses to much speed".
+  - **The surfer track's diagnosis** (3.9f, 3.9q phases 6-7):
+    - The board reaches the wave's foot about 2 s after the stand and stays there.
+    - There the wave's push falls from about 8 to about 3 km/h per second, while the drag is right for a real board.
+    - On today's vb waves the board is under 6 m/s about 4.8 s after the stand.
+  - **What is left:** in 3.9q phase 16, test hands held the board banked 20° into the face.
+    - It kept about 9.4–9.9 m/s from 2 s to 8 s.
+    - 13 of 15 rides were on the face at 4 s, 12 at 6 s and 5 at 8 s. The held line climbs to the crest, and the falls come there.
+    - With only the heading held, the board slowed to 5.2 m/s by 6 s.
+    - The rider cannot make the bank: the balance treats the lean as a turn on flat water and fights it (phases 17-22).
+  - **The question** came with three pictures (speed-today, line-held, fable-budget):
+    1. "Held line": design now.
+    2. The same round after the reset.
+    3. Leave the speed as it is.
+    - It told him this needs the balance on the face, the piece his "Stop here" declined this morning for the first turn.
+  - **His pick:** "Held line (Recommended)".
+    - The balance aims at the banked line when the stick points along the wave, and the stick steers the height.
+    - Design only, on Fable at xhigh. Nothing built.
+    - Probes run only at his word.
+    - It stops if the line can't be had without falls (his Nov 5 rule).
+  - **Cost:** about 8-10 % of the weekly Fable limit (79 % now, at 13:16). The probes add about 6-10 more and may wait for the reset, 12-15 14:00 UTC.
+  - **Relayed** to the surfer track's session at 13:20.
 - **Status, 2026-12-12, about 13:11 UTC (walk and look tracks): he closed the walk work. A2 is built, and phase 2's timing is running.**
   - **His words:** "im done with the beach walk", then "kill the port if needed and go with all other work".
   - **The walk:**
