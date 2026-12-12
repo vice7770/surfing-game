@@ -13,6 +13,10 @@ import { LOFT, collapseFade, endBlendLength, endWeight } from './sweptLoft';
  */
 export const WALL_CLOCK = 0.2;
 
+// Experimental distance per metre of foot depth. T6 measured a median
+// 1.55 m lag at 3.06 m depth for Big. Keep separate from the launch table.
+const POOL_LEAD = 0.55;
+
 /** One front point's barrel as the loft draws it at its clock (the Padang Padang spec, Part B, PR 5: the crash). */
 export interface CrashSlice {
   /** True when current void and prospective water budget come from the shared analytic provider. */
@@ -444,6 +448,10 @@ export class CrashCurve {
       this.faceRayX[i] = ray.x;
       this.faceRayZ[i] = ray.z;
       this.faceRaw[i] = anchor.shift(p.footHeight, p.footDepth, p.tau, 'contact', p.x, p.z, ray.x, ray.z, heightAt, this.faceScratch, track ? wave : undefined);
+      // Compensate for the lower face advancing past the profile by touchdown.
+      // Offset the target before spatial smoothing and rate limiting. The throw
+      // still freezes this position and keeps the measured flight velocities.
+      if (this.caseFrame && this.face?.poolJoin === 'lead') this.faceRaw[i] += POOL_LEAD * p.footDepth;
       // The case's crest over its crossing at the contact's hold (NaN without a crossing).
       this.faceCase[i] = this.faceScratch[1] - this.faceScratch[0];
       if (track) this.faceSlope[i] = this.faceRaw[i] === this.faceRaw[i] ? anchor.slope : Number.NaN;

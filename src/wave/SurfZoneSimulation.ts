@@ -791,6 +791,8 @@ export interface SurfZoneConfig {
    * root's top corner is rounded (`cutJet`). Drawn and struck alike. Absent: as before. Online rooms pin it absent.
    */
   thrownSheet?: 'smooth';
+  /** Solo pool experiment. Register the steep profile farther along its ray before the throw. */
+  poolJoin?: 'lead';
   /**
    * The thrown lip's sheet drawn as a slab of the spot's water (`?lipShade=slab`, off by default;
    * docs/research/thrown-lip/look, the wedge round; `LipSheetMesh.setShade`): what lies behind it shows through.
@@ -967,9 +969,13 @@ export function thrownLipOn(config: Pick<SurfZoneConfig, 'spot' | 'thrownLip' | 
 }
 
 /** The tube a sea's swept barrel draws and feels (`tubeFaceOf`), with the thrown lip's cut where `thrownLipOn`. */
-export function tubeFaceWith(face: TubeFace | undefined, config: Parameters<typeof thrownLipOn>[0] & Pick<SurfZoneConfig, 'thrownSheet'>): TubeFace | undefined {
+export function tubeFaceWith(face: TubeFace | undefined, config: Parameters<typeof thrownLipOn>[0] & Pick<SurfZoneConfig, 'thrownSheet' | 'poolJoin'>): TubeFace | undefined {
   if (!face || !thrownLipOn(config)) return face;
-  return config.thrownSheet === 'smooth' ? { ...face, thrown: true, thrownSheet: 'smooth' } : { ...face, thrown: true };
+  return {
+    ...face, thrown: true,
+    ...(config.thrownSheet === 'smooth' ? { thrownSheet: 'smooth' as const } : {}),
+    ...(config.poolJoin === 'lead' ? { poolJoin: 'lead' as const } : {}),
+  };
 }
 
 /** A crest joins a breaking front from this share of the edge's wave height above still water (provisional). */

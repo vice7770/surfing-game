@@ -117,6 +117,20 @@ describe('the smooth anchor line: the records', () => {
   const library = () => new ProfileLibrary([tubeCase(0.2), tubeCase(0.4)]);
   const flat = () => 0;
 
+  it('advances the initial pool target only in the thrown case frame', () => {
+    const shift = (caseFrame: boolean, lead: boolean) => {
+      const face = tubeFaceOf(true, { crestLine: 'top', anchorLine: 'smooth' })!;
+      if (lead) face.poolJoin = 'lead';
+      const curve = new CrashCurve(library(), 0.05, face);
+      curve.caseFrame = caseFrame;
+      const front = kept.map((_, k) => point(k, { dirX: 0, dirZ: 1, crestSpeed: 5 }));
+      curve.prepareAnchors(front, 0, front.length, (_, z) => 2 - 0.4 * (z + 100), undefined, 10, new Float64Array(front.length));
+      return front[5].anchorDrawn!;
+    };
+    expect(shift(false, true)).toEqual(shift(false, false));
+    expect(shift(true, true) - shift(true, false)).toBeCloseTo(0.55 * point(5).footDepth, 6);
+  });
+
   it('smooths the kept places along the crest into `anchorDrawn`, and leaves the kept shift and the crash’s slices alone', () => {
     const on = held();
     const off = held();

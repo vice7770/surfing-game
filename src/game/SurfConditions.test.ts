@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor, thrownSheetSwitch } from './PhysicalMode';
 import { thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
 import skyManifest from '../../public/assets/skies/skies.json';
@@ -207,6 +207,30 @@ describe('surf conditions', () => {
     for (const swell of ['small', 'big'] as const) expect(thrownLipOn(surfZoneConfigFor(physicalSettingsFor('pool', { ...conditions, swell, waves: 'thrown' }, water), 1, false))).toBe(true);
     // The thrown lip is the `big` case's: drawn from another case, the switch alone builds nothing.
     expect(thrownLipOn({ ...barrelConfig, thrownLip: 'on' })).toBe(false);
+  });
+
+  it('isolates the early face placement to the experimental Wave Pool choice', () => {
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const cases = [
+      physicalSettingsFor('canyon', conditions, water),
+      physicalSettingsFor('pool', { ...conditions, waves: 'training' }, water),
+      physicalSettingsFor('pool', { ...conditions, waves: 'barrel' }, water),
+      physicalSettingsFor('pool', { ...conditions, waves: 'thrown' }, water),
+    ];
+    const configs = () => cases.map(settings => surfZoneConfigFor(settings, 1, false));
+    try {
+      vi.stubGlobal('location', { search: '' });
+      const base = configs();
+      vi.stubGlobal('location', { search: '?poolJoin=lead' });
+      const trial = configs();
+      expect(trial.slice(0, 3)).toEqual(base.slice(0, 3));
+      expect(trial[3]).toEqual({ ...base[3], poolJoin: 'lead' });
+      const face = { anchor: true } as NonNullable<Parameters<typeof tubeFaceWith>[0]>;
+      expect(tubeFaceWith(face, trial[3])).toEqual({ ...face, thrown: true, poolJoin: 'lead' });
+      expect(tubeFaceWith(face, { ...trial[3], spot: 'canyon' })).toBe(face);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   // The look round 1 (docs/research/thrown-lip/look): `?thrownSheet=smooth`, off by default, only where the lip is thrown.

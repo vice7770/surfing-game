@@ -510,6 +510,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownSheetSwitch() : {}),
     // `?lipShade=slab`: the thrown lip's sheet drawn as a slab of the pool's water (the wedge round); drawn only, opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? lipShadeSwitch() : {}),
+    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' && devParam('poolJoin') === 'lead'
+      ? { poolJoin: 'lead' as const } : {}),
     // The Waves row's experimental Thrown lip: the Barrel with the thrown lip and what it needs, set by the choice, not the
     // URL (after the URL's switches, so none of them takes away what the lip needs). Online rooms never run it.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' ? THROWN_LIP_CHOICE : {}),

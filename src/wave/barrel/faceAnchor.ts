@@ -203,6 +203,8 @@ export interface TubeFace {
    * inside the cut (`cutJet`'s `round`), and the sheet's smooth build (`ThrownLip`). Absent: off.
    */
   thrownSheet?: 'smooth';
+  /** Solo pool experiment. Register the steep profile farther along its ray before the throw. */
+  poolJoin?: 'lead';
 }
 
 /**

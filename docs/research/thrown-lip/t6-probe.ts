@@ -93,6 +93,9 @@ interface Rec {
   join: number[][];
   seam?: number;
 }
+const sectionsPath = arg('sections', '');
+const sections: unknown[] = [];
+const lift = new Map<string, number>();
 const recs = new Map<string, Rec>();
 const seaHeight = (x: number, z: number) => solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
 const still = solver.restLevel;
@@ -378,6 +381,22 @@ while (solver.time < UNTIL) {
       r.jet = { tau: s.tau, sheet, drawnRoot: 0, H: crestY - trough };
     }
     if (s.tau > 0 && s.tau <= s.touchdown) {
+      if (sectionsPath && s.weight > 0.99) {
+        const profile = s.profile;
+        const H = profile[2 * LANDMARK.crest + 1] - profile[2 * LANDMARK.toe + 1];
+        const section = [];
+        let worst = 0;
+        for (let k = LANDMARK.throat; k <= LANDMARK.toe; k++) {
+          const d = profile[2 * k], y = profile[2 * k + 1];
+          const water = seaHeight(s.anchorX + d * s.rayX, s.anchorZ + d * s.rayZ) - still;
+          worst = Math.max(worst, water - y);
+          section.push([d, y, water]);
+        }
+        if (H > 0) lift.set(s.key, Math.max(lift.get(s.key) ?? 0, worst / H));
+        if (Math.abs(s.tau - 0.8 * unit) <= STEP / 2) {
+          sections.push({ time, key: s.key, tau: s.tau, H, section, rows, width: s.width });
+        }
+      }
       const t = tubeAt(s, rows);
       if (t) for (let g = 0; g < 3; g += 1) if (!r.tube[g] && t.stage >= CASE.stages[g]) r.tube[g] = [t.stage, t.A / (t.H * t.H), t.W / t.L, t.tilt, s.tau];
       const tm = tubeAt(s, rows, false);
@@ -447,6 +466,10 @@ while (solver.time < UNTIL) {
 const q = (v: number[], p: number) => { const s = v.filter(Number.isFinite).sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN; };
 const f = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 const band = (v: number[], d = 2) => `${f(q(v, 0.5), d)} (5–95 % ${f(q(v, 0.05), d)}–${f(q(v, 0.95), d)}; n ${v.filter(Number.isFinite).length})`;
+if (sectionsPath) {
+  writeFileSync(sectionsPath, JSON.stringify(sections));
+  console.log('Peak intrusion/H, fully weighted stations', lift.size, 'median', q([...lift.values()], 0.5), 'p90', q([...lift.values()], 0.9));
+}
 const all = [...recs.values()].filter((r) => Number.isFinite(r.throwTime));
 console.log(`\n## T6 bars: ${all.length} stations thrown, ${steps} steps of 1/60 s to ${solver.time.toFixed(1)} s; wall ${((Date.now() - started) / 1000).toFixed(0)} s`);
 
