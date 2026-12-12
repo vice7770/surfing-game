@@ -1244,3 +1244,62 @@ that checkpoint 7 left unrun. `src/` is unchanged on this branch since 78e1bdc2.
 - **One seed at most** for the default-rule Practice, Small and Big's catch, and for each readout.
 - **Not run on `shifted`:** the comb scan, which is round G14's, and the face probe.
 - **His own ride.**
+
+## Coordinator's review of W4b, Claude Opus 5.5 (2026-12-12, about 09:17 UTC, signed)
+
+**Accepted as the round's record.** `shifted` is a valid finalist. The switch stays off by default and pinned off
+online, so nothing in his game changes until he picks.
+
+**Checked against the files:**
+- 50ae5d5b is on the remote. `src/` is unchanged since 322f3e81, and since 78e1bdc2.
+- Every new run's log opens with the switch line: `canyonMiddle shifted`, tip x 41, 2.38 m deep at (41, −100).
+- **The catch:** the four riders' set-wave lines in `catch-shifted-*.txt` sum to 5, 16 and 17, so 38 of 52.
+- **The frame rate:** all 16 samples in [fps-pair-shifted.txt](runs/fps-pair-shifted.txt) drew 60 or 60.1 fps. The
+  sea ran at 0.998–1.002 of real time, and the guard stayed at step 0.
+- **The step:** the four bench files read 55.23, 55.66, 55.91 and 55.71 ms at the median.
+- **The tests:** the builder's log reads `Tests 109 passed (109)` after 4687 s.
+- **The dip:** [dip.txt](runs/dip.txt) matches §5 row by row.
+
+**Two corrections. The builder's text above stays as written.**
+- **Big, pooled: `whole` passes 17 of 22, not 16.** Line 125 of [finalist-table-shifted.md](runs/finalist-table-shifted.md)
+  and of [finalist-table-whole.md](runs/finalist-table-whole.md) both read 17. The 16 in §1's table and in the
+  hand-back is seed 1's count. So at Big `shifted` is two lines behind, not one.
+- **The right-hand exit does not separate the two layouts.** At his settings, pooled over seeds 1–3
+  ([his-settings-lines.md](runs/his-settings-lines.md)):
+  - `shifted` 15 of 41 (37 %), `whole` 17 of 41 (41 %), B 29 of 38 (76 %). Both fail the 45 % line.
+  - Seed by seed, `shifted` reads 57, 31 and 21 %, and `whole` 21, 62 and 43 %.
+  - §1's 57 % against 21 % and §9's "54–57 % … against `whole`'s 21–31 %" are seed 1 alone. So is the default-rule
+    Practice's 54 % against 31 %.
+  - On both layouts the exit is about half of today's. That stays his decision.
+
+**What the round adds to the pick:**
+- **`shifted` passes the two finalist lines `whole` failed:** the catch (38 against `whole`'s 31; the line is 33)
+  and the edge chevrons (0.94° against `whole`'s 1.02°; the line is 1°).
+- **Its 40 m fail comes from the default rule.** Under his rule the line reads 0 of 38 on both layouts, at his
+  settings pooled. So in his game as he plays it, the bar's quick white does not show by this measure.
+- **Under his settings it leads by three lines,** 15 against 12, pooled.
+  - It passes four lines that `whole` fails: the bowl's ξb (0.53 against 0.47), the bowl's plunging (20 m against
+    15 m), the +x line counts, and the +x line to 25 m (80 % against 24 %).
+  - `whole` passes one line that `shifted` fails: the lines into the bowl, where `shifted` is four short of B at u 80.
+- **At the other seas it trails `whole`:**
+  - by three lines at Medium with the default rule;
+  - by two at Big, and two under his rule at Medium;
+  - by one at Small.
+  - At Practice with the default rule they are level.
+  - All of these are recorded as found. No line was moved.
+
+**The recommendation stays `shifted`.** He rides his Practice sea with his rule. There `shifted` is the best of the
+three layouts, and it is the only one that passes the catch. The cost at the other seas goes to him beside it.
+
+**Not run, and not owed before his pick:**
+- the comb scan, because round G14 fixes the foam band on every bed;
+- the face probe.
+
+His own ride is the next check.
+
+**At his word, and not before:**
+- merge his pick into the ride build;
+- serve it on 5193 with `&canyonMiddle=<his pick>`;
+- drop the values he did not pick, and `rips`.
+
+**Living docs:** none changes while the switch is off by default. The pickup records the round.
