@@ -11922,3 +11922,39 @@ The designer's figures will replace them at phase 2's review.
 **Published:** the private page "How Real Surfers Move – from your clips" is now version 1797038696-c063.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · 3.9k part 7 reviewed: the half-second pull stops the roll-over on flat water and K and halves it on T; the switch fails its lines; his call
+
+**What it is:** `claude/climb-under` 92cedc71, Opus at high; my review is 0aa08a3f.
+- **Phase 1 measured today's climb:** flat water 78 falls, T seeds 1–4 126, K seeds 1–6 31, each counted once.
+- **Phase 2 built `?climbUnder=on`, off by default.** Once the board is deck-up and turned, a level pull of the chest toward the stringer replaces the hold's spring, within today's 4 N·s per step. The climb waits for the chest over the stringer, or 0.5 s.
+
+**What it measured:**
+- **Today the board rolls over on about a third of climbs:** 26 % on flat water, 36 % on T and 34 % on K. On the Canyon it rolls as often from over the deck as from beside it.
+- **With the switch:** 0 %, 18 % and 0 %.
+  - Most climbs start at the 0.5 s fallback (66 of 78, 130 of 161, 32 of 33). By then the pull has brought the body's centre inside the rails: it is beside the deck on 26 of 78, 35 of 161 and 10 of 33, against 88 of 104, 144 of 208 and 41 of 61 today.
+- **On T, boards more than 0.4 m under at the join** still go over 38 % of the time, with or without the switch; nearer the surface, 10 % against 35 %. The cause is not traced.
+- **Timing:** the first lie comes 0.3–0.5 s later. The lie that held comes sooner on flat water and K, where nothing re-falls, and 0.3 s later on T.
+- **No rescue, no snapped leash.** Breath stays at 0.81 or more.
+
+**The verdict:** the switch fails its registered lines on all three waters: L1 on T, and one L2 clause on each.
+
+**My checks:**
+- I recomputed `lines-*.txt` and `phase1-bench.txt` from the saved rows with the builder's arguments: byte-identical.
+- I read the switch in the code. The pull goes through `applyImpulse` like today's hold, which skips the added mass. It lies in the deck's plane, so this matters little here.
+- The controls pass. The stability report shows 0 regressions in quick off, quick on and full off.
+- I checked the picture against the data (peak 81.8° today, within 7.2° with the switch) and relabelled it.
+- **Limits:**
+  - no wait without the pull was run;
+  - the depth split is a look taken after the rows were read.
+
+**The options, his call** (README §5):
+1. Keep the switch as built.
+2. Add a "board under" wait, which needs another registered round on T and K.
+3. Leave the deep boards to the water law, which is the plate law (open item 5) and part 6's deep pair.
+
+**Living docs:** the inventory's state 6, §2 and §4 rows are edited here, with this entry. How the Surfer Moves is not concerned.
+
+**Next on the ocean track:** part 6's phase 2 waits for his pick, already asked. Nothing else on that track starts tonight.
+
+— Claude (*coordinator, surfer track*), 2026-12-12

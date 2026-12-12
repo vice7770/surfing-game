@@ -165,6 +165,11 @@ board (8) runs beside (5)–(6).
   - **The hold is physics.** The hands turn the board through a servo couple capped at 40 N·m, with its reaction on the arms
     (`BoardRecovery.align/turn` `:186–270`). The chest is held to 0.35 m from the board by a capped spring-damper (`hold`
     `:278`). It works through impulses; no position is assigned.
+    - **A switch, off by default** (`?climbUnder=on`, 3.9k part 7, `claude/climb-under` 92cedc71): once the board is
+      deck-up and turned, a level pull of the chest toward the stringer, at least 0.30 m inside the ends, replaces the
+      hold's spring, within the same 4 N·s per step. The board takes the opposite pull at the stringer and the arms take
+      its moment. The climb waits for the chest over the stringer, or 0.5 s (`BoardRecovery.under`/`chestOver`). Most
+      climbs start at the 0.5 s: 66 of 78 on flat water, 130 of 161 on T, 32 of 33 on K.
   - **The join is an inelastic momentum join.** Linear momentum is kept and the pair takes the swimmer's spin
     (`RideSession.ts:747–769`).
   - **The climb is scripted posture.** The rider's parts follow a minimum-jerk path in the board's frame over `CLIMB_TIME`
@@ -186,6 +191,19 @@ board (8) runs beside (5)–(6).
       over; with the board under water, 6° goes over.
     - On the Canyon, no reading at the join decides, and a case flips with 0.07 s of timing.
     - A wait for a level deck (`?climbLevel`, built at 310cc3e1 and not kept) cures the flat cases only.
+  - **3.9k part 7** (`claude/climb-under` 92cedc71; flat water 78 falls, T seeds 1–4 126, K seeds 1–6 31, each counted once):
+    - Today the board goes over on 26 % of climbs on flat water (27 of 104), 36 % on T (74 of 208) and 34 % on K (21 of 61).
+      On the Canyon it goes over as often from over the deck as from beside it, because many of those joins are past the
+      tail or above a board held 0.4–1.0 m under.
+    - With `?climbUnder=on`: 0 % (0 of 78), 18 % (29 of 161) and 0 % (0 of 33). The body's centre is beside the deck at the
+      join on 26 of 78, 35 of 161 and 10 of 33 climbs, against 88 of 104, 144 of 208 and 41 of 61 today. No wait without the
+      pull was run.
+    - On T, with the board more than 0.4 m under at the join, 38 % still go over with or without the switch (18 of 48 on);
+      nearer the surface it is 10 %, against 35 %. The builder reads the deep boards as held under by the white water (part
+      6's pair stays about 1 m deep); not traced.
+    - The first lie comes 0.3–0.5 s later (medians: 3.89 to 4.18 s, 2.38 to 2.83 s, 2.15 to 2.67 s). The lie that held
+      comes sooner on flat water and K, which have no re-falls (4.98 to 4.18 s, 5.05 to 2.67 s), and later on T (2.73 to
+      3.05 s). The switch fails its registered lines on all three waters: L1 on T, and one L2 clause on each.
 
 ### State 7. The duck dive (two bodies, the default)
 
@@ -288,7 +306,7 @@ All of these draw from the physics' points and add no force.
 | 3 separation | — | hand-over | 0.25 s link-length tween | yes | — |
 | 4 in the water | hull law, leash | 7-sphere swimmer, 1000 kg/m³, Cd 0.9 | the heading is a gated scalar; bounds push | yes | swimmer's water ≠ lying body's water law |
 | 5 swim and reel | hull law, leash | swimmer plus stroke thrust | thrust direction rule | yes | as 4 |
-| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options) |
+| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options); `?climbUnder=on` (3.9k part 7, off) pulls the chest over the stringer before the climb: no roll-over on flat water or K, half as many on T, where boards held deep still go over |
 | 7 duck dive | hull law plus submerged plate | swimmer plus grips, press, knee, balance | minimum-jerk timing envelopes | yes | impulses after the board's step (open 1–2); far out, the pair stays about 1 m deep after letting go and times out (3.9k part 6) |
 | 8 riderless board | hull law (plate only ducking) | — | — | yes | plate law only while ducking |
 | 9 rescue and retry | teleport | teleport | all | n/a | — |
@@ -448,7 +466,7 @@ D2's rows are thin (one far-out meeting per case), so nothing is read from them 
 | 2 paddling | Cruising at 1.60 m/s and +10.9°, the nose 14.4 cm out. Sprinting at 2.09 m/s and +11.5°, 18.6 cm out (3.9i's to the digit) |
 | 3 separation | After a standing fall on the Canyon the chest lands 0.92–1.01 m from the board's centre |
 | 4–5 swim back | Flat: the swimmer swims at 1.00 m/s. Left idle it floats with its centre of mass 11–15 cm under and never reaches the board. Canyon falls from rides, swimming and reeling: after a standing fall the grab comes at 0.43 s on T (n 4) and 0.87 s on K (n 3). All 9 first lie on again within 1.8–3.3 s. No breath ran out, no leash snapped and no rescue came |
-| 6 hold and climb | Grab to back on: 0.2–1.5 s on the Canyon. **Lying does not always hold.** 3 of the 9 Canyon riders came off again 0.1–1.0 s after lying down and lay on again only at 5.2–6.7 s; one of them came off twice more at 16–18 s. On flat water both standing falls with the reel did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not. The cause is read (3.9k part 5): the board rolls over under the climb. The later releases at 16–18 s on K seed 3 are the next wave's white water, not the climb. The leash is slack once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board |
+| 6 hold and climb | Grab to back on: 0.2–1.5 s on the Canyon. **Lying does not always hold.** 3 of the 9 Canyon riders came off again 0.1–1.0 s after lying down and lay on again only at 5.2–6.7 s; one of them came off twice more at 16–18 s. On flat water both standing falls with the reel did the same: off 0.3–0.7 s after lying, back at 6.5–7.4 s. The swim alone and the prone falls did not. The cause is read (3.9k part 5): the board rolls over under the climb. The later releases at 16–18 s on K seed 3 are the next wave's white water, not the climb. The leash is slack once he is on (`RideSession.ts:601–605`), and the script presses nothing on the board. **3.9k part 7** (flat water 78 falls, T 126, K 31): the median lie that held comes at 4.98 s (flat water), 2.73 s (T) and 5.05 s (K) from the fall; 14 of 78, 33 of 126 and 15 of 31 falls come off again within 2 s of a lie. With `?climbUnder=on`: 0, 21 and 0 |
 | 7 duck dive | Flat: the 2026-10-31 numbers to the centimetre. Every dive keeps the board and ends in a hand-back. The roll rate flips 17–26 times a second through the press. After letting go the deck sinks for about a second more (0.38–0.48 m → 0.55–0.72 m), and the swimmer meets the board at 1.1–1.5 m/s. Canyon (3.9k part 6; six seeds; T and K paired): the far-out dives press with the face under the board. The board is pitched 23° before the press (the face's 12° plus the trim's 11°). By 0.3 s it turns −4° to −7° against the surface, and it reaches 49–50° by about 0.75 s. On time, T hands back 2 of 81 and K 24 of 81; the rest time out with the pair about 1 m deep |
 | 8 riderless board | Flat: it settles at −0.75° and comes back within a second from a roll, pitch or heave (damping ratio 0.56–0.69, natural periods 0.89–1.10 s). Canyon, free on its leash for 20 s: its rise differs from the surface's by a median 3.2 cm/s on T and 1.4 cm/s on K. It drifts at about 0.2 m/s and rolls about 2.4° on both |
 | 9 rescue | Never reached |
