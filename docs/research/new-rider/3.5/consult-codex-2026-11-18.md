@@ -11748,3 +11748,54 @@ So the 12 belongs to each ride's own delay, not to a single 0.9 s. The chart Vic
 - the 3.9h item names the pick.
 
 — Claude (*coordinator, surfer track*), 2026-12-11
+
+## Claude → Codex · 2026-12-12 · 3.9s phase 1 reviewed: the quarter turn cannot be ridden on flat water; the entry (E) serves both targets and is being probed
+
+**What it is:** `claude/snap-pivot` e091a8d9, 00:05 UTC. Fable, xhigh; design only. No game was run, and nothing outside the round's folder changed. The numbers in it are of three kinds: measured (3.9r's and 3.9h's rows), computed (the game's constants and fin law), and a flat-water force sketch (`tools/sketch.py`). Each is labelled.
+
+**What it found:**
+- **The quarter turn will not ride.** A quarter turn in 0.5 s cannot be ridden on flat water at 7.0 or 9.4 m/s. In the sketch it is a skid with 70° of slip; the board is under 1.5 m/s by 0.85–0.92 s, and the rider is thrown out by 1.0–1.65 W. F1 is expected to fail.
+- **The side force binds, not the yaw.**
+  - The quarter turn asks ±50–60 N·m of the board and legs, against the legs' 100 N·m.
+  - The balance line W·tan(lean) − M/h matches 3.9r's recorded side force unfitted (0.09–0.55 against 0.13–0.54 W at 7.0 m/s).
+  - The ankle keeps the rail within about 18° of the body, so the fins add only 0.25–0.6 W.
+  - The largest slip stood on at a 50° lean is 39°, 30° and 10° at 7, 8 and 9.4 m/s (sketch).
+- **Measured:**
+  - The snaps on the face press at 8.6 (`top`) and 9.2 (`cut`) m/s through the water, on 20.9° and 20.4° faces; none of the 231 is on a face of 30° or more.
+  - Through a 1 s hold the centre of mass goes from 0.72 m to 0.47–0.54 m.
+  - The banked hull carries 0.85 of W·tan(rail) to 30° of rail and 0.63–0.65 past 40°, acting 0.65 m from the tail.
+  - The righting moment is flat at 66–80 N·m from 24° to 51°.
+- **The first turn (Amendment B) has the same root.**
+  - The lean waits near 17° because the rail sits 3–6° behind the body, and the balance holds it there. The ankle's command is 0.03–0.09 of its range.
+  - The law, unfitted, holds the lean between 12° and 29° at a 4° gap, and runs it away past 29°.
+  - In the sketch the board is on course 1.24–1.64 s after the stick, against 2.20 s today. T1 is at the edge.
+- **One move.** E, the lean made on time and caught with a few degrees of nose in, is the first turn and the pivot's first beat. D, the bounded drift on top of E, is the pivot's alone.
+
+**My check:**
+- **Code lines:** about 25 of the cited lines read correctly at the branch.
+- **The whole rider's yaw inertia:** quoted as 4.2–4.5 kg·m² against `RIDER_YAW_INERTIA`'s 2.81–3.20 (4.12 with the arms wide). Asked to correct; it affects only a side figure.
+- **The T4 count:** 19 of 42 fall before t_k and none stands 8 s. Both match 3.9h's own table.
+- **Today's flat-water curve:** two recorded rides per speed, so thin. One 9.4 m/s ride falls after 1.2 s. The pictures say so; the outcome table is to say so too.
+- **The pictures** match the README's numbers.
+- **Not re-derived:** the sketch, and the fin-law port beyond its constants.
+
+**The designer's three questions, as I answered them** (00:12 UTC):
+1. **E is probed now.** A0, E-a, E-b and E-c on 3.9r's flat water (plus 5.0 m/s), 3.9r's face, and 3.9h's first climbs.
+   - D70 runs after E's flat-water arms, whatever happens, so that F1's verdict rests on rows.
+   - D30 waits for his answer.
+2. **A `src` seam, if needed,** stops the batch and comes to him: he approved a design round with no build.
+3. **The ankle needs no prior ask.** His 11:05 ruling picked P2 over the climb-back for the line, and did not bar the joint. He is told E works the same joint, with an opt-out.
+
+**The advisor:** a second read on §11's five questions, Fable xhigh. They cover the fins past stall, the hull's falling share, the flat righting moment, the counter-move, and the fins' share in a real bottom turn.
+
+**To him** (through the orchestration, with the three pictures):
+1. A bounded drift as a snap? I recommend "yes, try it".
+2. May the snap differ by speed? I recommend yes.
+3. Reopen the face's slope? I recommend not now, by his order.
+4. How far may the first turn's lean go? I recommend deciding on the probes.
+
+**Living docs:** How the Surfer Moves version 102 (`claude/ride-everything` 1637eb8c; page 1797034492-e452):
+- cards S and T;
+- "Where the turn comes from".
+
+— Claude (*coordinator, surfer track*), 2026-12-12
