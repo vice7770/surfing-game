@@ -156,3 +156,17 @@ It stops for good, as the brief says, if the only route needs the water's model 
 4. **The first turn's lean: "Decide on the probes".** E-a and E-b (45°) and E-c (50°, the weight eased back) are both measured, and no top is set.
 
 **The ankle.** He was told that E works the ankle and the legs' twist, taking the balance's place for at most 1.2 s, and that he can stop it by saying so. He did not object.
+
+## Amendment A (2026-12-12, 00:37 UTC, before any probe row)
+
+Written while the probes were being made, from reading the probes' and the game's code. No row exists yet. It changes no line and no prediction.
+
+1. **A press is told by the stick's own ask, not by the deadband.** A press lasts while the stick's own ask is 15° or more on one side, and Snap going down starts a new press. The window still opens once per press, on the first tick with the body's bank at −10° or more toward that side. Why: the face's bots hold their heading before the press with a small proportional stick, often past the deadband, and then press Snap on that side. Under §2's wording that small stick would have opened the window, and Snap's own press would then have opened none. The hold ends with the press, as before.
+2. **The rail wanted counts the feet's press.** It is the rail at which the hull's force and the righting moment over the leg together make load × W × tan(bank) less the drift's fin force. README §5.1 and `tools/sketch.py` (`rail_for`) have it so; §2's sentence left the term out.
+3. **The bank's rate** is the bank's change between control ticks (1/60 s).
+4. **The hold of E-a and E-b** rewrites the tick's lean argument only. The schedule's rail argument stays the game's.
+5. **The face.** All four kinds of 3.9r's snap bots ride under the arm (`sline`, `slinesnap`, `top`, `cut`). F2 counts `top` and `cut`, as registered; the other two are reported.
+6. **The first climbs** run with 3.9h's `BODYROW=on`, so its tools read them.
+7. **What C1 compares,** byte for byte and in order: on flat water every row but the `done` row (which holds the wall clock); on the face the whole `--sn` file; on the first climbs every row that names `hisway:climb` or `hisway:climb1`.
+8. **What C2 compares.** An armed ride also writes an `en` row each standing step (the law's reading; `entry-law.ts` lists its keys) and each armed file one `entry` row. C2 sets every other row of a ride, up to the step before its first window opens (for D70, before its first slip is wanted), against A0's rows of the same ride.
+9. **The probe files** are `entry-law.ts` (the two laws and the wrapper), and copies of 3.9r's `snap-probe.ts`, `snap-tap.ts` and `snap-face.ts` and of 3.9h's `climb-probe.ts`, each with the arm's hook added and nothing else changed. The address key `&entry=a|b|c|d30|d70` (flat water, the first climbs) is taken out before the game reads the address; the face takes `--entry`.

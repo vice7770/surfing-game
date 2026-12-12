@@ -1,0 +1,2854 @@
+// 3.9s (snap-pivot/REGISTRATION.md): a copy of 3.9r's `../fast-snap/snap-probe.ts` with the round's entry arms on MODE=flat.
+//   - a variant's address part may hold `&entry=a|b|c|d30|d70` (`entry-law.ts`): the key is taken out before the game
+//     reads the address, the variant's riders are put under that arm, an `entry` row follows the variant's `built` row,
+//     and an `en` row (the law's reading) follows each standing step's `sn` row. A variant without the key is 3.9r's.
+//   - `CELLS=s9`: the smoke cells (his way and the plain carve, full stick, hold 1.0 s, the left side, per speed).
+//   - `ONLY=<regex>`: only the cells whose name matches run (the cell names and their order are otherwise the set's).
+//   Nothing else changes: the local imports still point at `../held-line/`, and `./snap-tap` is this folder's copy.
+// 3.9r (REGISTRATION.md, docs/research/stability/fast-snap): 3.9q's `sline-probe.ts` (phase 22's, copied) with four
+// additions and nothing else. Without `SNAPTAP=on`, MODE=flat or the new script, every row is the original's.
+//  (1) `hisway:slinesnap` (D3): `hisway:sline` with each turn back down replaced by Snap and a full stick. On the step
+//      the S-line starts its down turn (the share above 0.6, or 1.2 s after the up turn began: the original's trigger,
+//      unchanged) Snap is pressed (1) with the stick full down the face (-dir); Compress is let go SNAP_OVERLAP (0.1 s)
+//      after the press (his way: Snap on top of Compress, then Compress let go). Snap and the stick are held until the
+//      board's level heading has turned 90 deg the stick's way since the press, or SNAP_MAX (1.0 s); then both are let go
+//      (the stick 0), and Compress is pressed again SNAP_BACK (0.2 s) after the release. The S-line's later triggers are
+//      the original's, so every later turn back down is a snap too.
+//  (2) `SNAPTAP=on`: the snap's tap (`snap-tap.ts`, read only) and, on every S-line ride (`hisway:sline` and
+//      `hisway:slinesnap`), an `sn` row after each step from the stand (the tap's row, with `sp` the S-line's phase, `dir`
+//      its side, `tn` its turn count and `S` the S-line's own row), and an `ev` row at each up turn, press (or down turn)
+//      and release (`what`: up | press | release, `tS`, `hdg`).
+//  (3) `MODE=flat` (D1 and the what-ifs): his address standing on flat still water (`PlaneWater`), one ride per cell of
+//      `CELLS` (`name` or the sets `d1`, `x`; REGISTRATION.md §2.1 lists them), per variant of `VARIANTS`. A cell is
+//      `<set>:v<V>:<L|R>:h<hold>:s<stick>:<mode>[:<whatif>]`: placed standing at V m/s (heading +z), Compress from C_AT
+//      and his trim; at FLAT_PRESS (1.0 s) Snap and the stick (`stick` x the side) for `hold` s, then both let go; the
+//      ride runs FLAT_AFTER (2.5 s) past the release or to a fall. Modes: `his` (Compress let go SNAP_OVERLAP after the
+//      press, back SNAP_BACK after the release), `held` (Compress held throughout, so Snap's release hands back to it at
+//      once), `carve` (no Snap: Compress and the stick alone, the reference turn). What-ifs (probe-only writes into the
+//      rider, diagnostics and not designs; none acts outside its window):
+//        `couple<M>`: a constant yaw couple of M N m on the board, into the turn, inside the board's own solve (added to
+//          the solve's right-hand side in a wrapper of `AttachedRider.coupleYaw`, rhs[4] += h M), from the press + 0.3 s
+//          for 0.5 s;
+//        `pace2`, `pace8`: the lean asked's pace (`leanPace`) times 2 or 8 while Snap is held;
+//        `tail10`: the feet's pressure target 0.10 m further back (`copShift` -0.10) while Snap is held;
+//        `notwist`: the twist asked held at 0 (a wrapper of `twistStep`) for the whole ride.
+//      Amendment A (set `x2`): what-ifs joined by `+`, and a window `@<from>/<for>` (s after the press, s long) on
+//      `couple<M>` (default @0.3/0.5) and on
+//        `tw<M>@<from>/<for>`: the rider's own twist as the yaw source: the twist's active torque (`twistBody.active`,
+//          what the balance's twist command becomes) written to M N m into the turn inside the window, just before the
+//          solve reads it (the same `coupleYaw` wrapper). The board gets it and the upper body its reaction, as the game's
+//          own twist does; outside the window the balance's own command stands.
+//      Amendment B (set `x3`): `rel<M>@<from>/<for>`: the wind released: `tw<M>`'s torque in its window, and from the
+//        window's start the twist asked held at the range's other end (-45 deg, the trunk left behind the board).
+//      Rows: `cell` (the cell's parameters), `f`, `o`, `w` (the originals' builders), `sn`, `ev`, the fins' `fn` rows with
+//      FINTAP=on, `p` with PITCH=on, `summary`, `done`. `script` is the cell's name and `wave` its index.
+//  (4) the local imports point at `../held-line/`.
+// 3.9q phase 22 (REGISTRATION.md amendment AE): `facePicture` added to `RIDER_KEYS`, so a variant's
+//   `&facePicture=on|righting` (the game's own off-by-default switch, `src/physics/facePicture.ts`) reaches the rider.
+//   Nothing else changes; unset, the probe is phase 21's.
+// 3.9q phase 21 (REGISTRATION.md amendment AD): `OFFAIM=<deg>` (with `AIMHOLD=roll`) aims the ankle at the body's
+//   offset from its own force line: from tS 0.5 s, a slow, rate-limited, capped integral of (target - the offset, plane A)
+//   is added to the ankle's command after the roll term's removal, by the same rewrite. The offset is the leg line's
+//   tilt (the centre of mass less the feet) less the tilt of the rider's mean contact force over the last 0.2 s, in
+//   the plane across the heading, + toward the face. An `oa` row per standing held step carries the integral's state.
+//   Unset, nothing is read or written.
+// 3.9q phase 20 (REGISTRATION.md amendment AC): `AIMHOLD=roll` holds the balance's aim for the board's roll (states 0
+//   and 1, the roll and its rate) at its own estimate on every tick. After the original tick, the probe's tick wrapper
+//   (3.8h's) takes those states' term, -K0j (xh_j - ref_j), out of the ankle's command and writes the result into the
+//   raw command (which the rider's ankle reads), the sent command and the filter's copy (the last entry of `commands`),
+//   within the tick's own clamps. `AIMHOLD=roll+yaw` also the yaw rate (state 4). The `lq` row then carries the
+//   original and the rewritten commands. Unset, nothing is read or written.
+// 3.9q phase 19 (REGISTRATION.md amendment AB): `LQTAP=on` sets the balance's `keepDesign` (a copy of each tick's model,
+//   gains and clamps; read only) on every attached rider, and writes an `lq` row per standing step of a held arm: the
+//   reference (`ref.x`, `ref.u`), the estimate brought over the delay (`predicted`), the ankle's gains (`kept.k[0]`), the
+//   bias, the raw and sent commands, the clamps and the tick count. Nothing the game reads is written.
+// 3.9q phase 18 (REGISTRATION.md amendment AA): `<script>:lean<D>` (D 10 or 15) asks the body's lean D deg toward the
+//   face through the player's own stick: the script's steer is s_f (D / 50) min(1, tS / 0.25), 50 deg the stick's full
+//   lean (AttachedRider's RAIL_RANGE), s_f the side of the face (+1 when the board's left points up the face, from the
+//   board's left and the face's s at the board on the first standing step, then held for the ride). `hisway:lean<D>` is
+//   `hisway:slip0` with it (the yaw hand only); `hisway:bank20b:lean<D>` is `hisway:bank20b` with it. Its `bd` rows (now
+//   on every held arm with `BODYROW=on`, so on `hisway:slip0` too) add `ss`, the side, on the lean arms.
+// 3.9q phase 17 (REGISTRATION.md amendment Z): `hisway:bank<B>b` and `hisway:bank<B>h` put a share sigma (1 and 0.5) of
+//   the bank hand's moment M (inside the solve, `HANDS` with bank) through the rider: rows 7 and 8 of the standing solve
+//   (the body's lean across and forward, the ankle's and the standing body's pitch unknowns) get -sigma (M.rollAxis) / L
+//   and -sigma (M.across) / L, whose reaction on the board is +sigma (M.rollAxis) rollAxis + sigma (M.across) across, as
+//   the swing's and the hip's are; the board's own rows get M less that, so the board feels M either way. A substep solved
+//   apart (`pushBoard`) gives the board the rest back (the body's share lost there); not standing, M on the board. The
+//   `bk` row adds pr, pp (through the rider), pu (M.up, the board's alone), nP, nA, nU (substeps paired, apart, not
+//   standing). `BODYROW=on`: a `bd` row per standing step of a bank arm (the body's place, Z.0).
+// 3.9q phase 16 (REGISTRATION.md amendment Y): `HANDS=yaw,bank,push` (any of them) puts that probe hand inside the
+//   board's own solve instead of kicking the bare board with `applyImpulse` before it: its angular impulse is added to
+//   the solve's right-hand side (rhs[3..5], world) in `AttachedRider.coupleYaw`, which every attached substep calls
+//   before the solve, as the rider's own push enters it. Unset, every hand kicks as it always did.
+//   - push (W): tau h about f (rail) or -left (nose), as before; `PUSHRAMP` (s, default 0.25) its ramp.
+//   - bank (V.2c): the same PI on beta, tau h about t.
+//   - yaw (U.7's `slipHold` and phase 9's `holdYaw`): the same rate command about the world's vertical, served inside the
+//     solve over each substep, J = (cmd - w_y)(h / T) / (S^-1)_yy, T = 1/60 s, S the 6 x 6 system after the rider's yaw
+//     coupling (so the water's added mass and the rider's yaw share it). The `sh` row adds the hand's mean moments over
+//     the step just run about the world's up (`yy`), f (`yq`) and -left (`ym`); `tau` is then `yy`.
+//   The board's ledgers then hold the hand in their totals and their rider residuals (qRid, mRid): the reader takes it out.
+// 3.9q phase 16 (REGISTRATION.md amendment X): `AMTAP=on` splits the roll ledger's added-mass entry by its booking site,
+//   part and side of the board's centre line (`am-tap.ts`), in an `am` row after the yaw hand's `sh` row on every held
+//   step. Read only: with it off nothing changes, and with it on every other row is the same.
+// 3.9q phase 15 (REGISTRATION.md amendment W): a soft push instead of a lock, probe-only.
+//   - `hisway:rail10`, `rail20`, `rail40`: `hisway:slip0` (U.7's yaw hold at target 0) with a constant moment of 10, 20
+//     or 40 N m on the board alone about its own long axis f, rolling its uphill rail into the face (sign(f.t) at the
+//     first held step, fixed for the ride); `hisway:nose20`, `nose40`: the same about the board's -left, lifting its
+//     nose. Applied as the next step's substeps run (the same `BoardBody.substep` wrapper as phase 14), ramped in over
+//     0.25 s from the first held step, as a couple of impulses +-tau h / (2 x 0.5 m) along the board's up at its centre
+//     +-0.5 m along its left (rail) or its long axis (nose). Its `bp` row after the yaw hand's `sh` row: the push's
+//     axis, size, sign and ramp, beta and the face's axes as phase 14's `bk` row, the push's mean moments over the step
+//     just run about f (qH), about -left (mH) and about the world's up (yH), and the board's own qAct and mAct.
+//     The ledgers leave the push out: qAct = qTot + qH and mAct = mTot + mH.
+// 3.9q phase 14 (REGISTRATION.md amendment V, V.2b): the held bank into the face, probe-only.
+//   - `hisway:bank0`, `bank7.5`, `bank15`, `bank20`, `bank25`, `bank30`, `bank35`: `hisway:slip0` (the keep-pace line,
+//     the stick 0, U.7's yaw hold at target 0 under `SLIPHOLD=sys`) with a bank hand on the board alone, applied as the
+//     next step's substeps run (a wrapper of `BoardBody.substep`; boards without a hand run it unchanged). Amendment
+//     V.2c: the hand turns the board about t = n x s, the face's own level axis, because on this line the boards point
+//     about 27 deg off the fall line and a moment about their long axis turns them mostly about the fall line instead.
+//     Per substep, beta = atan2(bu.s, bu.n) with n = normalise(-slX, 1, -slZ) and s = normalise(y - (y.n) n) from the
+//     water sampled at the board after the step's rows (held for the next step); tau = clamp(2000 e + I, +-2000) N m
+//     with e = target - beta and I += 40000 e h (clamped +-2000, frozen while saturated), as two impulses
+//     +-tau h / (2 x 0.5 m) along s at the board's centre +-0.5 m along n. The target ramps from beta at the first held
+//     step to B over 0.25 s. Its `bk` row after the yaw hand's `sh` row: the target, beta, its rate, f.t and left.t,
+//     the hand's mean moments over the step just run (qHb about t; qH about f, the roll ledger's datum; mH about the
+//     board's -left, the pitch ledger's datum), the saturated share, the integral, and the board's own qAct and mAct,
+//     f.I.(w_end - w_start)/dt and the same about -left. The ledgers book the substeps' own solve and so leave the hand
+//     out: qAct = qTot + qH and mAct = mTot + mH. (V.2b's hand about f, skipped while |f.t| < 0.5, is replaced.)
+//   - `hisway:slip0`, `slip2`, `slip4`, `slip6`, `slip8`, `slip10`: placed as `hisway:band` (the keep-pace line, unbroken
+//     water only), the stick 0, and after each standing step from the placement, AFTER the step's last row, the board's
+//     slide through the water held at sigma x N deg toward the low side (sigma = sign(-left_y) at the first held step,
+//     +1 and flagged if |left_y| < sin 1 deg): the board's yaw rate set to clamp(w_path + 10 x (slip - sigma N), +-3)
+//     rad/s, w_path the turn rate of the horizontal heading of the board's velocity through the water over the last
+//     step (0 on the first held step), by `hisway:hold`'s yaw couple on the board alone (a pure couple: no net force).
+//     An `sh` row after the hand: sigma, the target and the slip before it (deg), the yaw rate before and after it and
+//     its command and w_path (rad/s), its moment `tau` (N m, the impulse over the step), the saturation, the flag.
+//   - Every standing rider (not the twin): an `lc` row, the rider's mean contact force over the step (`contact.force`,
+//     the rider's `stepImpulse` / dt, world N), read only. Every other row is unchanged.
+//   - (amendment U.7) `SLIPHOLD=sys`: the hold takes the slide and the path's turn rate from the system's velocity
+//     (board and rider, mass-weighted) through the water at the board, gain 4/s, clamp 1.5 rad/s; the `sh` row adds
+//     `mode` 'sys' and `slipB` (the board's own slide, deg). Unset, U.2's hold as it rode.
+//   - (amendment U.6) A variant's `&finToe=D` (degrees, the probe's own): on that variant's boards alone, each side fin's
+//     spec is replaced by a copy with toe D (the shared spec objects are never written). Absent, nothing changes.
+// 3.9q phase 11 (REGISTRATION.md amendment S): the fins' tap, read only. With `FINTAP=on`, every standing step of every
+// rider (not the twin) writes an `fn` row to its own file beside the variant's (`<out>.fin.jsonl`), so the variant's own
+// rows are unchanged. It repeats `BoardBody`'s fin loop on the state after the step (the fin's root and tip, the water
+// sampled at the fin's mid-span, the immersed share, the fin's velocity through the water in the board's frame) and calls
+// `finForce` itself, × `WOBBLE.fins` as the board does. Per fin (left, right, centre): the immersed share, the void
+// fraction and the wet flag of its sample, the speed along its chord, the across speed split three ways (the board's
+// centre moving through the water at the board's own sample, as the `b` row's slip; the board's rotation, ω × r; and the
+// flow at the fin against the flow at the board's sample), the attack, the force along the fin's normal and the lift.
+// The dose (amendment S) is the probe's `KNOBS=fins=f` (`wobbleKnobs.ts`), read by no address.
+// 3.9q phase 10 (a) (REGISTRATION.md amendment R): the placement's own cost, three scripts, probe-only. Each is his way
+// (`hisway`: Compress, the trim released, the stick 0, the script's input throughout), re-mounted on its first standing
+// step, after the step, with the board kept on its own heading (no turn) and at its own speed through the water:
+//   - `hisway:remount`: `RideSession.place` itself, as phases 8 and 9 place, with the turn at zero (`posture: 'plumb'`,
+//     the surface followed);
+//   - `hisway:remount:board`: its board part alone (`BoardBody.place` with the pose and velocity `place` computes);
+//   - `hisway:remount:rider`: its rider part alone (the rider re-mounted plumb, `board.attach`, and the session's resets).
+//   The `pp` row carries `remount` and the state the re-mount resets, before and after (`rmBefore`, `rmAfter`); the `pt`
+//   row is written as for the placed rides (its `st` is the placed controller's, unused: the steer is the script's).
+// 3.9q phase 9 (REGISTRATION.md amendment Q): two scripts, probe-only, placed as `hisway:place` (below) but only in
+// unbroken water (the board's own water sample: breaking under 0.3 and void fraction 0.5 or less on the standing step;
+// otherwise not placed, `pp` placed false, and the ride rides on as his way, stick 0).
+//   - `hisway:band`, the gentle held line: the target T = k + shift, shift 0 while the wave frame's `aheadOfCrest` is
+//     2-6 m, -10 deg (down, to run ahead) under 2 m, +10 deg (along, to let the crest come) over 6 m, 0 without a valid
+//     frame; the aim A follows T at 20 deg/s at most (A = k at the placement); stick = clamp(2.5 x wrap(travel + dir x A -
+//     heading), -0.35, 0.35).
+//   - `hisway:hold`, the board's yaw held by the probe: the same A, the stick 0, and after each standing step the board's
+//     yaw rate set to clamp(10 x wrap(travel + dir x A - heading), -1.5, 1.5) rad/s by a yaw couple on the board alone
+//     (`BoardBody.applyImpulse`: two equal and opposite horizontal impulses 0.5 m either side of the centre of mass along
+//     the board's horizontal forward line; the board's own yaw response from `inverseEffectiveMass` at the two points).
+//     A rate servo, so its step is stable whatever the board's inertia. No `src` change.
+//   Both write the `pt` row with `arm`, A, T, the shift, `aoc`, and the hold's yaw-rate command `wc` (rad/s), its torque
+//   on the board alone `tau` (N m, the impulse over the step) and `sat` (the command at its 1.5 rad/s limit).
+// 3.9q phase 8 (b) (REGISTRATION.md amendment P): one script and two read-only prints, probe-only.
+//   - `hisway:place`: his way (`hisway`) to the stand. On its first standing step, after the step, the board is put back
+//     where it is (`RideSession.place`) along the keep-pace heading, toward the open side (the S-line's rule, `openSide`),
+//     at its own speed through the water, the rider plumb (`posture: 'plumb'`, D7) and the surface followed. The keep-pace
+//     heading k, from the wave's travel d (the wave frame's direction): cos k = (c - f.d) / vW, c the wave frame's crest
+//     speed, f the flow at the board, vW the speed through the water, so the board's shoreward speed over the ground is the
+//     crest's. From the next step the stick holds it: stick = clamp(2.5 x wrap(travel + dir x (k + shift) - heading), -1, 1),
+//     k read each step, shift +15 deg (up the face) while the face share (the wave frame's `faceFraction`) is under 0.35,
+//     -15 deg over 0.65, else 0. Compress and the trim are his way's. A `pp` row at the placement (before and after) and a
+//     `pt` row each standing step (the controller's reads before the step) are written; no other row changes.
+//   - `PEEL=on`: a `pl` row every 0.25 s (15 steps) from the stand on every standing rider (not the twin): the crest
+//     across the wave from the board (the highest surface from 5 m shoreward to 40 m seaward along d, 0.5 m steps), its
+//     height over the trough within 25 m in front, then a walk along the crest each way (1 m steps, the crest re-found
+//     within 4 m across) to the domain's edge (400 m at most): the first station with breaking 0.3 or more within 3 m of
+//     the crest (water deeper than 0.5 m), its strength and its place along t = (dz, -dx); the first station where the
+//     face's height is under half the board's; the station the walk stopped at. The peel rate is that place's change
+//     since the last print, per second. And a `pf` row once per wave every 0.5 s from its first stand, 8 s: the crest
+//     walked both ways from a tracked point, the breaking segments along it and the face's height every 10 m.
+//   Off (another script, PEEL absent), nothing of it runs.
+// 3.9q phase 5 (REGISTRATION.md amendment N): a variant's extra may carry `&railRows=F9|F11|F13`, read by this probe only
+// (the game's address parser ignores it): before the sea or any rider is made, `rail-rows.ts` pushes that arm's rows into
+// the game's rail table (`RAIL_SPEEDS`, `RAIL_PLANT`), which every design and the pull read at each call. The push is
+// module state, so a process with `&railRows` must hold that one variant only. The push's record (the design cache's size
+// at the push, the rows pushed, the correction and the pull at 11 and 12 m/s) goes to `<variant file>.rows.json`, not to
+// the ride's rows. On every stand the rider's weights must have `heaveSense` off (the frozen and heave tables, which share
+// `RAIL_SPEEDS`, have no 11 or 13 m/s rows). Without `&railRows` nothing changes.
+// 3.9q phase 3 (REGISTRATION.md amendment K): a variant's extra may carry `&railCap=C` (degrees), read by this probe only
+// (the game's address parser ignores it): each of that variant's riders gets the balance's schedule cap C, the value the
+// rider option `balance.railCap` sets (`AttachedRider`'s constructor: (C x pi) / 180, SCHEDULE_RAIL_CAP's 12 without it).
+// `RideSession` does not pass `balance` through, so the probe writes the rider's own field right after the session is made,
+// before any step (the field is read only in the steps). Without `&railCap` nothing changes.
+// 3.9q phase 2 (REGISTRATION.md amendment G): (1) `upTurn` added to `RIDER_KEYS`, so a variant's `&upTurn=rail|speed|ceiling`
+// reaches the rider, and (2) a read-only `ut` object in the `o` row on a rider with the switch (`AttachedRider.upTurnProbe`).
+// With the switch off every row is phase 1's.
+// 3.9q, 1a (REGISTRATION.md §2): 3.9e's `exit-probe.ts` (3.9j's bench probe, copied) with one drive added and nothing
+// else: the S-line from a real catch, `hisway:sline` (the controller from tS 0.5 s) and `hisway:sline1` (from tS 1.0 s,
+// the bench's onset; descriptive). Every other script, row and switch is the original's. An S-line ride is his way
+// (`hisway`: Compress from C_AT, the trim at +1 from the stand, released once vW >= TRIM_SPEED) with its stick set each
+// step, before the step, from the face at the board (the solver's surface: W1's `fallAt`, ±0.5 m central differences
+// for the fall line, ±8 m along it for the height and the share):
+//   - the open side, chosen once on the first standing step (`sd` row): along the crest's tangent t = (-uz, ux) (u the
+//     uphill unit), the side whose breaking front (W1b's `hold-tap.ts` scan: 0.5 m stations to 80 m, ±8 m across the
+//     wave, the solver's breaking > 0 in water deeper than 0.5 m) is farther, a side with none counting as farther; on a
+//     tie (both none, or equal), the side away from the upcoast peak (sign of x - upPeakX). dir +1 is +t;
+//   - phase -2 (his way straight, stick 0) until tS reaches the drive's start (0.5 or 1.0 s);
+//   - phase -1, C1's controller (3.9j's `stepBots`): stick = clamp(GAIN x wrap(fall heading + dir x 50 deg - heading),
+//     -1, 1), GAIN 2.5;
+//   - from phase -1 on, 3.9j's S-line triggers (C2/C2b, `bot-probe.ts`): the first step the share is below 0.2 starts
+//     the up turn (stick dir); the first step an up turn has the share above 0.6, or 1.2 s after it began, starts the
+//     down turn (stick -dir); released (stick 0) after it until the next share below 0.2. The down turn's end
+//     (REGISTRATION.md §2.3; C2b's own end, psi <= 50 deg, ended it on its first step whenever the up turn stayed below
+//     50 deg): psi <= its aim, or 1.2 s after it began. The aim is 50 deg when the down turn starts above 50 deg (C2b's
+//     rule), else the psi the up turn started from (the turn back to where the up turn began);
+//   - to the hold (HOLD, 8 s for 1a) or a fall.
+// Each standing step of an S-line ride adds a read-only `s` row after the step: the phase and stick sent (`ph`, `st`),
+// the share and psi the triggers read before the step (`shB`, `pB`), and after it the share `sh`, the face's height `H`,
+// the fall line `fh` (deg) and the heading-, through-water- and ground-course psi (`pH`, `pW`, `pG`, deg, toward dir).
+// 3.9q 1c (the coordinator's amendment 1, REGISTRATION.md): `BODY=on` adds a read-only body tap on the `hisway:sline`
+// rides: every step from placement it draws the rider as the page does (`writeRiderSnapshot`, `readRiderSnapshot`,
+// `RiderMotion`, `PosedBody` on surfer1's GLB skeleton) and, standing, writes the stance gauge's measures and the physics'
+// own body to `OUT_DIR/body/<variant>/<group>_s<seed>_w<wave>.jsonl` (`k` rows; a `bodyMeta` row first). Off, nothing of
+// it runs; the ride's own rows are the same either way (the control).
+// 3.9e: 3.9d's `release-probe.ts` with (1) `exitEarly` added to `RIDER_KEYS`, so a variant's `&exitEarly=x1|x2` reaches
+// the rider (its `cr` read-out is 3.9d's: x1 runs r3's exit, x2 r1's), and (2) the eased release (env EASE, s; 0 or absent
+// = today's step): on a single steer (`<stance>:left|right`, `hisway:left|right`; not a reversal, not a shaped `~` script)
+// the stick goes from its held value to 0 along a linear ramp of EASE s centred on the release REL = TURN_AT + turn's
+// length, so the stick's integral over time (the turn's stick time) is today's. Nothing else changed.
+// 3.9d: 3.9b's `stance-probe.ts` with (1) `carveRelease` added to `RIDER_KEYS`, so a variant's `&carveRelease=r1|r2|r3`
+// reaches the rider, and (2) a read-only `cr` object in the `o` row, the exit's read-out (`AttachedRider.carveReleaseProbe`):
+// `n` releases acted on, `ph` the phase (0 idle, 1 steering forward (r2), 2 the release, 3 the return), `sh` the pressure
+// target's shift (m), `pu` the ankle's push (rad), `rl` the board's rail on the water (deg). Nothing else changes.
+/**
+ * **3.9b: `stance-probe.ts`** is 3.8y's `place-probe.ts` with one change and nothing else (REGISTRATION.md §4): `stanceFwd`
+ * added to `RIDER_KEYS`, so a variant's `&stanceFwd=5|10|15` reaches the rider. Every row is 3.8y's, field for field; with
+ * the switch on, the `p` row's `Sz` (the stance point) reads the moved stance.
+ */
+/**
+ * **3.8y: `place-probe.ts`** is 3.8u's `entry-probe.ts` with one read-only addition and nothing else (REGISTRATION.md §3):
+ * with `PLACE=on` (and `PITCH=on`, which emits the `p` row) the `p` row carries the rider's place on the board in the
+ * board's own frame, the frame 3.8x's lab places its point rider in (z = 0 at mid-length, the tail at -L/2):
+ *   `hC` the rider's centre of mass above the deck (m, along the board's up, less `deckHeight` at its place), `Lb` the
+ *   board's length (m), `xr`, `xc` the rider's and the board's centres of mass (world, m), `q` the board's orientation
+ *   [x, y, z, w], `scz` the shape's centre of mass along the board (m), `trm` the trim the rider holds (-1..1), `pit` the
+ *   board's pitch (deg, nose up +). `xr`, `xc`, `q` and `scz` let a reader recompute `Cz` by hand (the mapping's proof).
+ * Without PLACE every row is the original's, field for field; with it only the `p` row grows.
+ */
+/**
+ * **3.8u: `entry-probe.ts`** is 3.8r's `dip-probe.ts` with two changes and nothing else (README; REGISTRATION.md §3):
+ *  (1) `entryPace` added to `RIDER_KEYS`, so a variant's `&entryPace=sink-pace|compress|pace` reaches the rider;
+ *  (2) **a read-only `ep` object in the `o` row**, the entry's read-out (`AttachedRider.entryPaceProbe`): `n` onsets acted on
+ *    so far, `sh` the sink's share (1 at the low, 0 idle), `low` its low (m, 0 idle), `tg` the legs' target with it (m, down),
+ *    `pc` 1 while the lean's pace is doubled. Absent on a rider without the switch, so a switch-off variant's rows are 3.8r's,
+ *    field for field.
+ *
+ * **3.8r: `dip-probe.ts`** is 3.8p's `board-probe.ts` with two changes and nothing else (README; REGISTRATION.md §3):
+ *  (1) `reverseDip` added to `RIDER_KEYS`, so a variant's `&reverseDip=sink|sink-pace|up-pace` reaches the rider;
+ *  (2) **a read-only `rv` object in the `o` row**, the reverse dip's read-out (`AttachedRider.reverseDipProbe`): `n`
+ *    reversals so far, `sd` the reversal's new side (the rider's sign; 0 once the stick left it), `sh` the sink's share (1
+ *    at the low, 0 idle), `low` its low (m, 0 idle), `tg` the legs' target with it (m, down), `up` 1 while Compress is let
+ *    go, `pc` 1 while the lean's pace is doubled. Absent on a rider without the switch, so a switch-off variant's rows are
+ *    3.8o's and 3.8p's, field for field.
+ *
+ * **3.8p: `board-probe.ts`** is 3.8o's `reverse-probe.ts` with two changes and nothing else (README; REGISTRATION.md §4):
+ *  (1) `boardFirst` added to `RIDER_KEYS`, so a variant's `&boardFirst=hips|feet|pace` reaches the rider;
+ *  (2) **a read-only `bf` object in the `o` row**, the board-first read-out (`AttachedRider.boardFirstProbe`): `on` 1 while
+ *    the window holds the hips, `ft` 1 while the feet drive, `pc` 1 while the lean's pace is doubled, `tk` the window's
+ *    ticks (−1 shut), `sd` the reversal's new side (the rider's sign), `fy` the felt yaw rate the new way (deg/s), `fa`
+ *    the felt lean over the deck the old way (deg), `end` why the last window shut (1 the yaw rate, 2 the cap, 3 the stick,
+ *    4 Snap, 5 down), `n` reversals so far. Absent (undefined) on a rider without the switch, so a switch-off variant's
+ *    rows are 3.8o's, field for field.
+ *
+ * **3.8o: `reverse-probe.ts`** is 3.8l's `pitch-probe.ts` with three changes and nothing else (README; REGISTRATION.md §2):
+ *  (1) **The right-first reversal and his way reversed** (drives, deciding nothing): `<stance>:revR` is `<stance>:rev`
+ *    mirrored (the steer −1 from TURN_AT for TURN_FOR, then +1 for TURN_FOR); `hisway:rev` and `hisway:revR` are his way
+ *    (Compress from C_AT, the trim at +1 from the stand released once vW ≥ TRIM_SPEED) with the same two reversals.
+ *    `<stance>:rev` is 3.6j's, unchanged (left first).
+ *  (2) **A read-only `r` row after each `b` row** (standing frames): the bank ledger's roll views (`bankLedger`, step
+ *    3.3l/3.4i), the step's means, the ledger's sign (+ leans the body, and rolls the deck, toward the board's +x, about
+ *    `AttachedRider.rollAxis`): `own` the body's own lean acceleration by source (rad/s²), `dk` the deck's roll
+ *    acceleration by source (its `ω · rollAxis` half, rad/s²: the board's roll by source through A⁻¹, exact), `bm` the
+ *    moment by source on the body's bank row about the stance point (N·m), `brd` the moment by source on the board's
+ *    rows about the roll axis (N·m, the pair's rows), each an object of the sources that are not zero, in BANK_SOURCES
+ *    order; `ownT`, `dkT`, `bmT`, `brdT` their totals off the whole right-hand side; `diag`, `cpl` the body row's own
+ *    inertia term and the coupling (the stance point's acceleration under the feet); `cl` the closure (rad/s), `sp` the
+ *    partition's (N·m·s), `rs` the residual against the game's solve, `st`, `apt` the substeps decided and solved apart;
+ *    `rdp` the roll compliance `rollDeckPer` and `bh` the body's held roll inertia `bodyHeld` (kg·m²).
+ *  (4) **Amendment A1's what-ifs** (REGISTRATION.md §8): a variant may carry a third number, `name=extra@TURN_FOR,HOLD,K`:
+ *    while a reversal ride's stick is reversed (the steps with since ≥ TURN_AT + TURN_FOR and < TURN_AT + 2 × TURN_FOR,
+ *    exactly the steps `stanceInput` sends the reversed stick on), the rider's lean pace (`AttachedRider.leanPace`, the
+ *    lean asked's rate limit, LEAN_IN_RATE 1.4 rad/s) is K times its own; on every other step, and on every ride that is
+ *    not a reversal, it is its own. K = 1 (the default) never writes it. K = Infinity makes the ask the eased step
+ *    (REFERENCE_TIME's 0.05 s filter only). A probe-only knob, never served: it changes the game's state, so it is a
+ *    diagnostic, not a design.
+ *  (3) **The `p` row only with `PITCH=on`** (default off, to keep the files small). The pitch ledger stays switched on as
+ *    3.8l's (it reads only), so every other row is computed exactly as 3.8l's.
+ * The controls: the f, o, w and b rows of the rides both rounds share (`compress:left`) equal 3.8l's row for row, and each
+ * reversal's rows before the stick reverses equal 3.8l's `:left` (`:rev`) or `:right` (`:revR`) ride's (`tools/samerows.py`).
+ *
+ * **3.8l: `pitch-probe.ts`** is 3.8j's `dry-probe.ts` with one read-only addition and nothing else changed: with PROBE on
+ * (the default) the pitch ledger is switched on (`BoardBody.pitchLedger`, and the bank ledger with its pitch view,
+ * `bankLedger.on` and `bankLedger.pitch`), and a `p` row follows every `b` row (README §2), the step's means:
+ *   - the board-alone moments about the board's lateral axis through its centre of mass, N·m, nose up positive
+ *     (`BoardBody.pitch`): `mB` buoyancy, `mP` pressure, `mAm` added mass, `mRad` radiation, `mFr` friction, `mBed`
+ *     bed, `mFin` fins, `mRl` rails, `mFro` froth, `mSuc` suction, `mGy` gyro, `mTot` the board's own I·Δω/dt, `mRid` the
+ *     rider's residual, `mFt` the feet's push (`−arm × J`, measured), `mHip` the pitch hip's couple, `mCpl` the rest;
+ *   - the centres (`BoardBody.pitchCentres`), m along the board from the tail, loads N: `L` the pressure's normal load
+ *     and `Lz` its centre, `B`/`Bz` the buoyancy's, `N`/`Nz` the feet's load and centre of pressure, `S` their shear
+ *     along the board's forward (on the board), `Cz` the body's centre of mass along the deck's normal, `Gz` its weight line along the effective gravity (g less its acceleration) where it meets the deck, `Sz` the stance point, `A` the wetted
+ *     bottom area (m²), `Lw` the strip wetted length, `wA`/`wF` the wetted span's aft and fore ends, `at` the
+ *     pressure-weighted local attack (deg), `ap` substeps solved apart;
+ *   - the pair view (`bankLedger.pitchMoment`, `pitchAccel`): `pm` the moments by source on the pair's rows (N·m) and
+ *     `pa` the board's pitch acceleration by source through A⁻¹ (rad/s²), each an object of the sources that are not
+ *     zero, in BANK_SOURCES order, with `pmT`, `paT` their totals off the whole right-hand side, `pcl` the closure
+ *     (rad/s) and `psp` the partition's (N·m·s), `pst` the substeps the standing solve decided.
+ * The control: the f, o, w and b rows equal 3.8j's braced rows row for row (README; `tools/samerows.py`).
+ *
+ * **3.8j: `dry-probe.ts`** is 3.8h's `turn-probe.ts` with two changes and nothing else (organic mode; the test-wave mode is
+ * the original's, unused here):
+ *  (1) **Rider variants in one process** (3.8f's `slow-probe.ts` design). `VARIANTS` is `name=extra;name=extra…`, each
+ *    `extra` appended to his address and `EXTRA`. The sea is built from the base address (his address and `EXTRA`). Each
+ *    variant's address is parsed through the game's own `surfZoneConfigFor`, and its rider options are taken from that
+ *    config exactly as the original takes them (`RIDER_KEYS`). A variant whose config differs from the base's outside
+ *    `RIDER_KEYS` stops the process. A variant may carry its own stick length and hold, `name=extra@TURN_FOR,HOLD`, and a
+ *    name with a slash (`b2/dry`) is a folder path. Every script rides once per variant, each with its own twin, on the same water (the
+ *    riders read the water and never push it: `addReaction` is a no-op, as in the original). Each variant's rows go to
+ *    its own file, `OUT_DIR/<variant>/<big|med>_s<SEED>.jsonl`, with its own `control`, `built`, `weights` and `done`
+ *    rows, in the original's format, so each variant's folder reads as one run of the original. `BARE` is not supported.
+ *  (2) **Read-only columns in the `b` row**, on every variant (the last substep's, unless noted):
+ *    - the hollow (`BoardBody.placeHollow`): `hO` open 1/0, `hM` the stations' air paths as a bit mask (bit 0 the tail's
+ *      station), `hE` the entry (board z, m; null when shut), `hV` the hollow's speed (m/s);
+ *    - the tail (3.8j, `BoardBody.tailDepth`, read on every variant): `tD` the tail's bottom edge under the surface (m;
+ *      null out of the water), `tF` V/√(g·d_T) with V the water's speed along the board, `tO` 1/0 the tail's air path as
+ *      the board itself opened it (`hollowTailOpen`, only ever 1 with `deckHollow: 'dry'`);
+ *    - the deck: `dA` the deck's area under the surface line (m², Σ area × wettedShare(deck depth)), `dW` the part of it
+ *      the water wets (the same × `hollowWetAt`, as `patchForce` takes it);
+ *    - the water on the body by part, the step's mean (`AttachedRider.reaction` / step, world N): `Fleg` the two legs,
+ *      `Fbod` the seven parts, `Fhd` the two hands (`Frw`, the original's, stays the last substep's whole force);
+ *    - each leg's wet share (slots 5 and 6, `RIDER_PARTS`): `L5`, `L6` = [the sphere's wet share as the surface line says,
+ *      the share `applyWater` gives with the hollow, the hollow's own share at the leg (1 wet, 0 open; null when the leg
+ *      is not over the deck, the hollow is shut or the surface is below the deck plane there), the leg's board z (m), 1/0
+ *      over the deck with the hollow open], rebuilt at the step's end with
+ *      `waterForces`' own geometry (`partWorld`, `legFold`, `overHollow`, `applyWater`).
+ *
+ * **3.8h: `turn-probe.ts`** is 3.8g's `ahead-probe.ts` with two read-only additions and nothing else changed. Organic mode
+ * only, with PROBE on (the default); the f, o and w rows are the original's, field for field and in order.
+ *  (1) **A `b` row after each `w` row** (standing and attached frames), the speed's budget and the wave frame:
+ *    - the wave frame the drive already measures each step (`WaveFrameGauge.update`, called before the step, so these
+ *      describe the frame's start): `fv` valid 1/0, `aoc` metres ahead of the crest (+ on the face, − on its back), `cs`
+ *      the crest's speed, `fh` the face's height, `ff` the height on the face (0 the trough, 1 the crest), `cb` the
+ *      crest's breaking, `cd` the curl's distance along the crest (−1 for none), `vSh`, `vAl` the board's speed over
+ *      ground shoreward and along the crest, `dX`, `dZ` the wave's travel direction (unit, world);
+ *    - after the step, the board's velocity `vb` and the rider's centre of mass's `vr` (world, m/s), the water's flow at
+ *      the board (`w`, the sample at the board's centre as `vThrough` and the planing latch read it; its y is the water's
+ *      own reconstruction), the surface there (`sl` its slope [∂y/∂x, ∂y/∂z], `sy` its height over the board's centre, m,
+ *      `brk` breaking, `vfr` the void fraction), the board's forward and up axes (`bf`, `bu`, world, unit), its wetted
+ *      area `wet` (m²), the masses `mb`, `mr` (kg);
+ *    - the step's mean water forces on the board by part (`BoardBody.forces`, world, N): `Fb` buoyancy, `Fp` pressure,
+ *      `Fam` added mass, `Frad` radiation, `Ffr` friction, `Fbed` bed, `Ffin` fins, `Frl` rails, `Ffro` froth, `Fsuc`
+ *      suction; and the water's force on the rider's body in the last substep (`Frw`, `AttachedRider.waterForce`).
+ *  (2) **The balance's tick, read** (a wrapper of `PredictiveController.tick` that calls the original with its own
+ *    arguments and then reads): the speed, depth, lean and twist asked (`kSp` m/s, `kDep` m, `kLean` deg and `kTw` N·m,
+ *    the rider's signs), the clamps (`kLimA` rad, `kLimT` N·m), the schedule's rail (`kRail` deg), the raw and sent
+ *    commands (`kRaw`, `kSent`: [ankle rad, twist N·m], the model's signs), the predicted state (`kP`: roll, bank, deg,
+ *    yaw rate deg/s, the rider's signs) and the balance's own loop run forward from it (`PredictiveController.ahead`, 3.8g,
+ *    with this tick's lean and twist asked held) at 6, 9, 12 and 15 ticks (0.10–0.25 s): `kR`, `kB` (roll and bank, deg)
+ *    and `kY` (yaw rate, deg/s), the rider's signs. The wrapper sets `keepDesign` (a copy of the tick's model, gains and
+ *    clamps; it changes nothing the tick reads, 3.8g §8). `kAt` 1 when the forward run had a kept design.
+ * The control: the f, o and w rows equal the reference probe's, row for row (README; `tools/samerows.py`).
+ *
+ * **3.8g: `ahead-probe.ts`** is 3.8e's `edge-probe.ts` with one change and nothing else: the read-only `o` row carries the
+ * read-out of the key ahead (`AttachedRider.aheadProbe`, filled only with the `edgeReadout` knob, `KNOBS=edgeReadout=1`):
+ * `aOn` (1 while the stick is held and the read-out ran), and at each horizon of EDGE_AHEAD_READ (0.10, 0.15, 0.20, 0.25,
+ * 0.30, 0.40 s) the board's roll `aR<ms/10>` (deg) and the rider's moment `aM<ms/10>` (N·m), the rider's sign, from the
+ * balance's own loop run forward from `predicted` with the lean asked (before any edge) held. With `rollEdge=ahead` the
+ * existing `edR`, `edM` are the key the edge read (ahead, while it could act). `rollEdge` is already in `RIDER_KEYS`.
+ *
+ * **3.8e: `edge-probe.ts`** is 3.8d's `metres-probe.ts` with two changes and nothing else: (1) `rollEdge` added to
+ * `RIDER_KEYS`, so the address's `&rollEdge=on|low|tall` reach the rider; (2) the read-only `o` row carries the edge's
+ * state (`edOn` 1/0, the board's roll and the rider's moment toward the steer as the balance predicts them, `edR` deg and
+ * `edM` N·m, and the cut `edC` deg; all 0 with the switch off) and, on every ride, the balance's own predicted moment
+ * `pM` (N·m, the rider's sign: the model's ankle torque k (θ̂ − φ̂ − δ̂) + c (θ̂̇ − φ̂̇), negated), read from
+ * `predictor.predicted` whether or not the switch is on. Read-only, as the original.
+ *
+ * **3.8d: `metres-probe.ts`** is 3.8c's `lean-probe.ts` with two changes and nothing else: (1) `leanMetres` and `turnDip`
+ * added to `RIDER_KEYS`, so the address's `&leanMetres=…&turnDip=on` reach the rider; (2) the read-only `o` row carries
+ * the switch's k, its added lean and the lean sent to the balance (`mK`, `mX`, `mS`, deg, the rider's sign) and the dip's
+ * clock (`dC`, s, −1 idle). Read-only, as the original.
+ *
+ * **3.8c: `lean-probe.ts`** is 3.8b's `twist-probe.ts` with three changes and nothing else: (1) `DIP=x` (s, default 0,
+ * off): a held Compress or crouch is let go x s before the steer and pressed again `DIP_BACK` s (default 0.2) after the
+ * steer starts, the player's own keys (3.8c's CF-D, the drop into the turn); (2) the read-only `w` row carries the
+ * contact's centre of pressure across (`copX`, m, board +x) and the leg's length now (`lLen`, m, `legLength`); (3) the
+ * knob `ankleLever` is read through `KNOBS` like every other. Read-only, as the original.
+ *
+ * **3.8b: `twist-probe.ts`** is 3.8a's `stance-probe.ts` with one change and nothing else: `twistPicture` and
+ * `legTwistDamp` added to `RIDER_KEYS`, so the address's `&twistPicture=on&legTwistDamp=…` reach the rider.
+ *
+ * **3.8a's stance probe** (`docs/research/stability/lower-stance/README.md`): 3.6z's flow probe
+ * (`../three-flow/flow-probe.ts`) with one change and nothing else: `legTwist` added to `RIDER_KEYS`, so the address's
+ * `&legTwist=chain` reaches the rider. Read-only, as the original. The counterfactuals' knobs (`KNOBS=…`) are the
+ * original's, extended in `src/physics/wobbleKnobs.ts`.
+ *
+ * **3.6z's flow probe** (`docs/research/stability/three-flow/README.md` Part A2): 3.6j's turn-first probe
+ * (`../turn-first/first-probe.ts`) with two changes and nothing else: (1) `flows` added to `RIDER_KEYS`, so the address's
+ * `&flows=three` reaches the rider; (2) the `f` row carries the bar's two further margins (`ps`, `fl`, with the switch) and,
+ * on the first frame off, which of `endStep`'s tests separated the rider (`ft`). Read-only, as the original.
+ *
+ * **3.6j's turn-first probe** (`docs/research/stability/turn-first/README.md`): 3.6i's entry probe with three changes and
+ * nothing else: (1) `turnFirst` added to `RIDER_KEYS`; (2) the read-only `o` row carries the felt lean now and as the
+ * balance sensed it (`fL`, `fLs`, deg, the rider's sign: + toward the board's +x, as `bank`), the tilt asked and reached
+ * (`tA`; `tR` = roll − bank, deg), the ankle's raw command and whether it sits at its range or the rail's bite
+ * (`uRaw`, rad, the model's sign; `aSat` 1/0), whether the free reference acted (`frOn`); (3) two drives, deciding
+ * nothing: `<stance>:rev` (the steer +1 from TURN_AT for TURN_FOR, then −1 for TURN_FOR: a reversal) and `<stance>:long`
+ * (+1 from TURN_AT for 2 × TURN_FOR: a continued turn).
+ *
+ * **3.6i's entry probe** (`docs/research/stability/turn-entry/README.md`): 3.6h's drift probe with two changes and nothing
+ * else: (1) the round's switches (`turnAim`, `turnPlan`, `notchScope`) added to `RIDER_KEYS`; (2) the read-only `o` row
+ * carries the entry mark (`eOn`), whether the plan runs (`plOn`), the reference's board roll rate and bank rate (`rRollR`,
+ * `rBankR`, deg/s, the rider's sign) and the command sent (`uA`, rad; `uT`, N·m; the model's sign).
+ *
+ * **3.6h's drift probe** (`docs/research/stability/drift/README.md`): 3.6c's wobble probe, unchanged but for one line: the
+ * round's three switches (`pushAnkle`, `pushTwist`, `wobbleNotch`) added to `RIDER_KEYS`, so the Canyon rides carry them
+ * from the address as the benchmark's `scripts/stability-ride.ts` does. Used for the deep-stance turns, the straight rides'
+ * swing, his way with the steer, the release drives and the reference R (`KNOBS=designDelay=4,captureDelay=4`).
+ *
+ * **3.6c's wobble probe** (`docs/research/stability/wobble/README.md` §0): 3.6b's turn probe with these additions and
+ * nothing else changed. (1) `KNOBS='knee=1.3,fins=0.7,…'` sets the diagnostic knobs (`src/physics/wobbleKnobs.ts`)
+ * before anything is built; absent, every knob stays at its identity. (2) With PROBE=on the yaw ledger is booked closed
+ * (`BoardBody.yawLedgerClosed`) and a read-only `w` row follows every `o` row (M1–M7's quantities), with per-step sums
+ * from a read-only wrapper of `AttachedRider.finish` (the twist joint's work and its reaction on the board). (3) The
+ * drives `release<x>`, `release<x>:left|right` (x = 0, 0.2, 0.4, 0.6): his way, Compress let go at TURN_AT − x.
+ * (4) `BARE=on` (organic): a bare board copied from the `none:straight` ride at tS 0.5 s, stepped 120 steps on the same
+ * water, its yaw ledger in `bare` rows (M1).
+ *
+ * 3.6b's header follows.
+ *
+ * **3.6b's turn probe** (`docs/research/stability/turns/README.md`): a copy of `scripts/stability-ride.ts` with two
+ * additions and nothing else changed. (1) The drives `hisway:left` and `hisway:right`: his way (Compress from C_AT, the
+ * trim at +1 from the stand released once vW >= TRIM_SPEED) plus the benchmark's steer (+-1 from TURN_AT for TURN_FOR).
+ * (2) With PROBE=on (the default) the yaw and roll ledgers are switched on and a read-only `o` row follows every `f` row
+ * of a standing frame: the onset's quantities (README §0.3). PROBE=off emits exactly the benchmark's rows.
+ *
+ * The benchmark's own header follows.
+ *
+ * **One ride process of the stability benchmark** (`docs/research/stability/README.md`; `npm run report:stability` runs it).
+ *
+ * READ ONLY. Nothing here writes into the game's state: the drives send the game's own inputs, and the rows read the
+ * session after each step. The drives are 3.5z's probe's (`docs/research/new-rider/3.5/take-off-stall.ts`) verbatim, its
+ * instruments dropped:
+ *
+ *  * `MODE=tw` — the test wave (`TW=catch|ride`) on the game's own `SurfZoneRunner`, as the probe's catch mode drives it:
+ *    the recorded sea restored, the rider placed on the first step (`TEST_WAVE_STARTS`), the cue read from the runner's
+ *    status, the pop on its first frame. One ride per process.
+ *  * `MODE=organic` — 3.5o–3.5z's organic take-off drive on Canyon B (`SWELL=medium|big`, the Surf screen's sizes through
+ *    `physicalSettingsFor`), `SEED`, `PERIODS`: a rider placed prone at the lineup for every wave the probe detects, per
+ *    script in `SCRIPTS`. Riders read the water and never push it.
+ *
+ * Scripts: `<stance>:<steer>` with stance `none|crouch|compress|snap` (held at 1 from `C_AT` = 0.2 s after the stand) and
+ * steer `straight|left|right` (±1, +1 the board's left, from `TURN_AT` = 1.0 s for `TURN_FOR` = 1.0 s); `hisway` (3.5z's
+ * `cueCTv`: Compress from `C_AT`, the trim at +1 from the stand, released from the step after the first standing frame
+ * with vW ≥ `TRIM_SPEED` = 4.4 m/s); `twin` (never pops: the probe's `paddle` on the test wave and `never` on the Canyon).
+ *
+ * One change to the organic drive: a rider that has stood is not dropped at the trial's `TRIAL` s; it rides to its hold.
+ *
+ * Rows (JSON lines to `OUT`): `control`, `built` (the requested switches as the config built them, the predictor's
+ * weights), `stand`, `f` (each frame from the stand while attached, and the first frame off), `tw` (the twin's speed through
+ * the water each frame), `summary`, `done`.
+ *
+ *   ./node_modules/.bin/rolldown scripts/stability-ride.ts -o dist/scripts/stability-ride.mjs --format esm --platform node
+ *   env MODE=tw TW=catch SCRIPT=compress:left EXTRA='&cueLater=on&plantFloor=6' OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
+ *   env MODE=organic SWELL=medium SEED=1 PERIODS=12 SCRIPTS=hisway EXTRA=… OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
+ */
+import '../../../../scripts/stability-location';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
+import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
+import { TEST_WAVE_STARTS, testWaveOverrides } from '../../../../src/game/testWave';
+import { AttachedRider, EDGE_AHEAD_READ } from '../../../../src/physics/AttachedRider';
+import { BoardBody as BoardBodyClass } from '../../../../src/physics/BoardBody';
+import { BANK_SOURCES, bankLedger } from '../../../../src/physics/bankLedger';
+import { HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, stanceRoom } from '../../../../src/physics/humanBalance';
+import { WOBBLE, wobbleOff } from '../../../../src/physics/wobbleKnobs';
+import { createFinForce, finForce } from '../../../../src/physics/finForces';
+import type { BoardBody } from '../../../../src/physics/BoardBody';
+import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
+import { PredictiveController } from '../../../../src/physics/predictiveBalance';
+import * as PB from '../../../../src/physics/predictiveBalance';
+import { RAIL_ARMS, assertNoSink, pushRailRows, type RailArm } from '../held-line/rail-rows';
+import { amRow, installAmTap } from '../held-line/am-tap';
+import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
+import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
+import { wettedShare } from '../../../../src/physics/hullForces';
+import { deckHeight } from '../../../../src/physics/riderPosture';
+import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/physics/takeOffCue';
+import { WaveFrameGauge, type WaveFrame } from '../../../../src/physics/waveFrame';
+import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../../../../src/wave/SurfZoneRunner';
+import { SurfZoneSimulation, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../../../../src/wave/SurfZoneSimulation';
+import { TEST_WAVE, type TestWaveMode } from '../../../../src/wave/testWave';
+import { canyonShape } from '../../../../src/wave/Bathymetry';
+import type { BoussinesqSolver } from '../../../../src/wave/BoussinesqSolver';
+import { readFileSync } from 'node:fs';
+import { armEntry, entryOf, entryRow } from './entry-law';
+import { RiderMotion } from '../../../../src/scene/rig/riderMotion';
+import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState } from '../../../../src/scene/rig/riderVisualState';
+import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
+import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
+import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../held-line/body-measure';
+import { PlaneWater } from '../../../../src/physics/PlaneWater';
+import { installSnapTap, snapMeta, snapRow } from './snap-tap';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const DEG = 180 / Math.PI;
+const STEP = 1 / 60;
+const G = 9.81;
+const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on';
+const MODE = process.env.MODE ?? 'tw';
+const EXTRA = process.env.EXTRA ?? '&cueLater=on&plantFloor=6';
+const C_AT = Number(process.env.C_AT ?? 0.2);
+const TURN_AT = Number(process.env.TURN_AT ?? 1.0);
+const TURN_FOR = Number(process.env.TURN_FOR ?? 1.0);
+const HOLD = Number(process.env.HOLD ?? 5);
+const TRIM_SPEED = Number(process.env.TRIM_SPEED ?? 4.4);
+// 3.8c (CF-D): the dip, the held stance let go DIP s before the steer and pressed again DIP_BACK s after it starts.
+const DIP = Number(process.env.DIP ?? 0);
+const DIP_BACK = Number(process.env.DIP_BACK ?? 0.2);
+// 3.9e: the eased release's length, s (0: today's step).
+const EASE = Number(process.env.EASE ?? 0);
+const OUT = process.env.OUT;
+if (OUT) writeFileSync(OUT, '');
+// 3.6c: the diagnostic knobs, set before anything is built.
+for (const pair of (process.env.KNOBS ?? '').split(',').filter(Boolean)) {
+  const [k, v] = pair.split('=');
+  if (!(k in WOBBLE)) throw new Error(`unknown knob ${k}`);
+  (WOBBLE as Record<string, number>)[k] = Number(v);
+}
+const KNOBS = { ...WOBBLE, off: wobbleOff() };
+const BARE = process.env.BARE === 'on';
+const r = (x: number | undefined | null, n = 4): number | null => (typeof x === 'number' && Number.isFinite(x) ? Number(x.toFixed(n)) : null);
+const emit = (line: unknown): void => {
+  if (OUT) appendFileSync(OUT, `${JSON.stringify(line)}\n`);
+  else process.stdout.write(`${JSON.stringify(line)}\n`);
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// The scripts.
+// ---------------------------------------------------------------------------------------------------------------
+type Stance = 'none' | 'crouch' | 'compress' | 'snap';
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; snapTurn?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
+function parseScript(full: string): Script {
+  // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
+  const [name, shape] = full.split('~');
+  if (shape !== undefined && !['ramp', 'in', 'out'].includes(shape)) throw new Error(`unknown shape in ${full}`);
+  const base = parseScriptBase(name);
+  return { ...base, name: full, shape: (shape ?? 'step') as Script['shape'] };
+}
+function parseScriptBase(name: string): Omit<Script, 'shape'> {
+  // 3.9q phase 18 (amendment AA): the lean asked toward the face through the stick, on the held heading or the pair.
+  const leanMatch = /^(hisway(?::bank20b)?):lean(10|15)$/.exec(name);
+  if (leanMatch) return { ...parseScriptBase(leanMatch[1] === 'hisway' ? 'hisway:slip0' : leanMatch[1]), name, leanDeg: Number(leanMatch[2]) };
+  if (name === 'twin') return { name, stance: 'none', steer: 0, trim: 'none', twin: true };
+  if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
+  // 3.9q: the S-line from a real catch (the controller from tS 0.5 s, or 1.0 s).
+  if (name === 'hisway:sline' || name === 'hisway:sline1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5 };
+  // 3.9r (D3): the S-line with each turn back down as a snap.
+  if (name === 'hisway:slinesnap') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: 0.5, snapTurn: true };
+  // 3.9q phase 8 (b): his way, put on the keep-pace line at the stand and held there.
+  if (name === 'hisway:place') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true };
+  // 3.9q phase 9: the gentle held line and the yaw held by the probe (amendment Q).
+  if (name === 'hisway:band' || name === 'hisway:hold') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: name.endsWith('band') ? 'gentle' : 'hold' };
+  // 3.9q phase 13: the slide held at N deg toward the low side (amendment U).
+  const slipMatch = /^hisway:slip(0|2|4|6|8|10)$/.exec(name);
+  if (slipMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: Number(slipMatch[1]) };
+  // 3.9q phase 14: the bank held at B deg into the face, with the yaw held at slide 0 (amendment V).
+  const bankMatch = /^hisway:bank(0|7\.5|15|20|25|30|35)(b|h)?$/.exec(name);
+  if (bankMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, bankDeg: Number(bankMatch[1]), ...(bankMatch[2] ? { bankBody: bankMatch[2] === 'b' ? 1 : 0.5 } : {}) };
+  // 3.9q phase 15: a constant push on the board's tilt, with the yaw held at slide 0 (amendment W).
+  const pushMatch = /^hisway:(rail|nose)(10|20|40)$/.exec(name);
+  if (pushMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, push: { axis: pushMatch[1] as 'rail' | 'nose', M: Number(pushMatch[2]) } };
+  // 3.9q phase 10 (a): the placement's machinery with the turn at zero, whole and in its two parts (amendment R).
+  if (name === 'hisway:remount') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: 'full' };
+  if (name === 'hisway:remount:board' || name === 'hisway:remount:rider') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, remount: name.endsWith('board') ? 'board' : 'rider' };
+  if (name === 'hisway:left' || name === 'hisway:right') return { name, stance: 'compress', steer: name.endsWith('left') ? 1 : -1, trim: 'release', twin: false };
+  // 3.8o: his way reversed, left first (`hisway:rev`) or right first (`hisway:revR`).
+  if (name === 'hisway:rev' || name === 'hisway:revR') return { name, stance: 'compress', steer: name.endsWith('revR') ? -1 : 1, trim: 'release', twin: false, pattern: 'rev' };
+  // 3.6c (M7): his way with Compress let go `x` s before the steer (`release0.4:left`), or riding straight (`release0.4`).
+  const rel = /^release(0|0\.2|0\.4|0\.6)(?::(left|right))?$/.exec(name);
+  if (rel) return { name, stance: 'compress', steer: rel[2] === 'left' ? 1 : rel[2] === 'right' ? -1 : 0, trim: 'release', twin: false, letGo: Number(rel[1]) };
+  const [stance, way] = name.split(':');
+  if (!['none', 'crouch', 'compress', 'snap'].includes(stance)) throw new Error(`unknown stance in ${name}`);
+  // 3.6j: the reversal and the continued turn (left first), deciding nothing.
+  if (way === 'rev' || way === 'long') return { name, stance: stance as Stance, steer: 1, trim: 'none', twin: false, pattern: way };
+  // 3.8o: the reversal mirrored, right first.
+  if (way === 'revR') return { name, stance: stance as Stance, steer: -1, trim: 'none', twin: false, pattern: 'rev' };
+  const steer = way === 'straight' ? 0 : way === 'left' ? 1 : way === 'right' ? -1 : Number.NaN;
+  if (!Number.isFinite(steer)) throw new Error(`unknown steer in ${name}`);
+  return { name, stance: stance as Stance, steer, trim: 'none', twin: false };
+}
+/** The stance and steer fields a script sends now (only nonzero ones, as the probes send them). */
+/** The keys' ramp (`src/game/InputAxes.ts` AxisRamp, RAMP_TIME 0.2 s), per ride, for the shaped steers. */
+const RAMP_TIME = 0.2;
+const ramps = new WeakMap<object, { v: number }>();
+function stanceInput(script: Script, standing: boolean, since: number, held = standing, key?: object, turnFor = TURN_FOR): Record<string, number> {
+  const out: Record<string, number> = {};
+  const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
+  if (script.stance !== 'none' && held && since >= C_AT && !(script.letGo !== undefined && since >= TURN_AT - script.letGo) && !dipped) out[script.stance] = 1;
+  const span = script.pattern ? 2 * turnFor : turnFor;
+  const sign = script.pattern === 'rev' && since >= TURN_AT + turnFor ? -1 : 1;
+  let target = script.steer !== 0 && standing && since >= TURN_AT && since < TURN_AT + span ? sign * script.steer : 0;
+  // 3.9e: the eased release, a linear ramp of EASE s centred on REL (single steers only).
+  if (EASE > 0 && !script.pattern && script.steer !== 0 && standing && script.shape === 'step') {
+    const rel = TURN_AT + turnFor;
+    if (since >= rel - EASE / 2 && since < rel + EASE / 2) target = script.steer * Math.min(1, (rel + EASE / 2 - since) / EASE);
+  }
+  if (script.shape === 'step' || key === undefined) {
+    if (target !== 0) out.steer = target;
+    return out;
+  }
+  let ramp = ramps.get(key);
+  if (!ramp) { ramp = { v: 0 }; ramps.set(key, ramp); }
+  const rising = target !== 0 && (Math.abs(target) > Math.abs(ramp.v) || Math.sign(target) !== Math.sign(ramp.v));
+  const eased = script.shape === 'ramp' || (script.shape === 'in' && target !== 0 && rising) || (script.shape === 'out' && !rising);
+  if (eased) {
+    const step = STEP / RAMP_TIME;
+    const gap = target - ramp.v;
+    ramp.v = Math.abs(gap) <= step ? target : ramp.v + Math.sign(gap) * step;
+  } else ramp.v = target;
+  if (ramp.v !== 0) out.steer = ramp.v;
+  return out;
+}
+/** 3.5z's `cueCTv` trim (`take-off-stall.ts` `trimOf`), verbatim for that script. */
+const vSample = createWaterSample();
+const released = new WeakSet<object>();
+function trimOf(script: Script, standing: boolean, since: number, session: RideSession, water: SurfWater): number {
+  if (!standing || since < 0 || script.trim !== 'release') return 0;
+  if (released.has(session)) return 0;
+  if (speedThroughWater(session.board, water, vSample) >= TRIM_SPEED) { released.add(session); return 0; }
+  return 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The read-only rows.
+// ---------------------------------------------------------------------------------------------------------------
+/** M2: substeps whose coupled contact was infeasible (`settleStanding` false), per rider, read through a wrapper. */
+const infeasible = new Map<AttachedRider, number>();
+{
+  const AR = AttachedRider.prototype as Any;
+  const settleStanding = AR.settleStanding;
+  AR.settleStanding = function (this: AttachedRider, ...a: unknown[]): boolean {
+    const ok = settleStanding.apply(this, a) as boolean;
+    if (!ok) infeasible.set(this, (infeasible.get(this) ?? 0) + 1);
+    return ok;
+  };
+}
+const sample = createWaterSample();
+function vThrough(board: BoardBody, water: SurfWater): { vW: number; ux: number; uz: number } {
+  const under = water.sampleAt(board.position.x, board.position.y, board.position.z, sample);
+  const flowX = under.outsideDomain ? 0 : under.flowX;
+  const flowZ = under.outsideDomain ? 0 : under.flowZ;
+  const ux = board.velocity.x - flowX;
+  const uz = board.velocity.z - flowZ;
+  return { vW: Math.hypot(ux, uz), ux, uz };
+}
+function frameRow(session: RideSession, water: SurfWater, input: Record<string, unknown>): Record<string, unknown> {
+  const board = session.board;
+  const rd = session.rider as Any;
+  const { vW, ux, uz } = vThrough(board, water);
+  const W = (board.mass + rd.mass) * G;
+  const u = Math.hypot(ux, uz);
+  const froth = u > 1e-6 ? ((board.forces as Any).froth.x * ux + (board.forces as Any).froth.z * uz) / u / W : 0;
+  const out: Record<string, unknown> = {
+    ph: session.phase, at: rd.attached ? 1 : 0, vW: r(vW, 3), vG: r(Math.hypot(board.velocity.x, board.velocity.z), 3),
+    crs: r(Math.atan2(board.velocity.x, board.velocity.z) * DEG, 3), yaw: r(board.angularVelocity.y * DEG, 3), fr: r(froth, 4),
+    st: input.steer ?? 0, tr: input.trim ?? 0, sc: input.crouch ?? input.compress ?? input.snap ?? 0,
+  };
+  if (rd.attached && session.phase === 'standing') {
+    const lim = rd.balanceLimits;
+    const sup = rd.support as { xMin: number; xMax: number; zMin: number; zMax: number };
+    const s = rd.human.state;
+    const midX = (sup.xMin + sup.xMax) / 2;
+    const midZ = (sup.zMin + sup.zMax) / 2;
+    const headX = 1 - Math.abs(rd.desiredCop.x - midX) / ((sup.xMax - sup.xMin) / 2);
+    const pastZ = Math.max(0, s.along - (sup.zMax - midZ), -s.along - (midZ - sup.zMin));
+    const m2 = infeasible.get(session.rider) ?? 0;
+    Object.assign(out, {
+      res: r(rd.balanceReserve, 5), mg: r(lim.margin, 4), gr: r(lim.grip, 4), kn: r(lim.knee, 4), lim: lim.limit,
+      m1: headX <= 0 ? 1 : 0, m2: m2 > 0 ? 1 : 0, m3: s.beyond ? 1 : 0, mf: pastZ > 0 ? 1 : 0,
+      ...(lim.posture !== undefined ? { ps: r(lim.posture, 4), fl: r(lim.flight, 4) } : {}),
+    });
+  }
+  if (!rd.attached && rd.fallTest !== undefined) out.ft = rd.fallTest;
+  infeasible.set(session.rider, 0);
+  return out;
+}
+const PROBE = (process.env.PROBE ?? 'on') !== 'off';
+// 3.8o: the `p` row only on request (the ledger itself stays on, as 3.8l's).
+const PITCH = process.env.PITCH === 'on';
+if (PROBE) {
+  (BoardBodyClass as Any).yawLedger = true;
+  (BoardBodyClass as Any).rollLedger = true;
+  // 3.6c (M1): the yaw ledger booked closed (`yawLedgerClosed`); `duplicate` carries what the shipped one adds.
+  (BoardBodyClass as Any).yawLedgerClosed = true;
+  // 3.8l: the pitch ledger, both views (read only).
+  (BoardBodyClass as Any).pitchLedger = true;
+  bankLedger.on = true;
+  bankLedger.pitch = true;
+}
+/**
+ * 3.6c: per-step sums over the substeps, read in a wrapper of `finish` (which runs once a substep after the board has
+ * moved): the twist joint's active work −τ_a θ̇_t h (J; τ_a `twistBody.active`, θ̇_t the twist's rate after the solve),
+ * the passive spring's and damper's (−kθ θ̇ h, −cθ̇² h), and the twist's reaction on the board, τ_b about the leg's line
+ * projected on the world's up, as an angular impulse (N·m·s). Read only: the wrapper calls the original and reads.
+ */
+interface Sums { wAct: number; wK: number; wC: number; jTw: number; h: number; n: number }
+const sums = new Map<AttachedRider, Sums>();
+{
+  const AR = AttachedRider.prototype as Any;
+  const finish = AR.finish;
+  AR.finish = function (this: Any, h: number, board: Any): unknown {
+    const tb = this.twistBody;
+    const coupled = PROBE && tb.coupled && tb.inertia > 0;
+    const active = tb.active;
+    const angle0 = tb.angle;
+    const out = finish.call(this, h, board);
+    if (coupled) {
+      let m = sums.get(this);
+      if (!m) { m = { wAct: 0, wK: 0, wC: 0, jTw: 0, h: 0, n: 0 }; sums.set(this, m); }
+      const rate = tb.rate;
+      const mid = (angle0 + tb.angle) / 2;
+      m.wAct += -active * rate * h;
+      m.wK += -this.twistStiffness * mid * rate * h;
+      m.wC += -this.twistDamping * rate * rate * h;
+      m.jTw += tb.torque * this.up.y * h;
+      m.h += h;
+      m.n += 1;
+    }
+    return out;
+  };
+}
+/**
+ * 3.9q phase 14 (amendment V.2b): the bank hand's state per board, and the wrapper of `BoardBody.substep` that applies
+ * it. A board with no state runs the substep as it was.
+ */
+interface BankHand {
+  body?: number;
+  armed: boolean; tgt: number; b0: number; integ: number; n: number[]; s: number[]; t: number[];
+  qH: number; qHb: number; mH: number; sat: number; span: number; w0: number[] | null; wE: number[] | null;
+}
+const bankHands = new WeakMap<object, BankHand>();
+const V_KP = 2000, V_KI = 40000, V_TMAX = 2000, V_IMAX = 2000, V_RAMP = 0.25, V_LEVER = 0.5;
+/** 3.9q phase 15 (amendment W): the constant push's state per board. */
+interface PushHand {
+  armed: boolean; axis: 'rail' | 'nose'; M: number; sig: number; scale: number;
+  qH: number; mH: number; yH: number; span: number; w0: number[] | null; wE: number[] | null;
+}
+const pushHands = new WeakMap<object, PushHand>();
+const BODYROW = process.env.BODYROW === 'on';
+const LQTAP = process.env.LQTAP === 'on';
+const W_RAMP = process.env.PUSHRAMP !== undefined ? Number(process.env.PUSHRAMP) : 0.25;
+/** 3.9q phase 16 (amendment Y): which hands act inside the solve, and their pending angular impulses per board. */
+const HANDS = new Set((process.env.HANDS ?? '').split(/[,+]/).filter(Boolean));
+const Y_T = 1 / 60;
+interface SolveHand {
+  j: [number, number, number]; yawCmd: number | null; fresh: boolean; yy: number; yq: number; ym: number; inv: number;
+  pair?: { M: number[]; s: number } | null; pr?: number; pp?: number; pu?: number; nP?: number; nA?: number; nU?: number;
+  eq?: number; em?: number; ey?: number; lin?: number;
+}
+/** 3.9q phase 17 (amendment Z): the pair's state per rider for the substep (the body's rows, the board's share back). */
+interface RiderPair { live: boolean; used: boolean; pend: boolean; g7: number; g8: number; comp: number[]; sh: SolveHand | null; bk: number[] }
+const riderPairs = new WeakMap<object, RiderPair>();
+const solveHands = new WeakMap<object, SolveHand>();
+const solveHand = (board: object): SolveHand => {
+  let sh = solveHands.get(board);
+  if (!sh) { sh = { j: [0, 0, 0], yawCmd: null, fresh: false, yy: 0, yq: 0, ym: 0, inv: 0 }; solveHands.set(board, sh); }
+  return sh;
+};
+/** (S^-1)_yy of a 6 x 6 row-major system: S x = e_4, Gaussian elimination with partial pivoting on a copy. */
+const invYawOf = (system: Float64Array): number => {
+  const a = Array.from(system);
+  const b = [0, 0, 0, 0, 1, 0];
+  for (let c = 0; c < 6; c += 1) {
+    let piv = c;
+    for (let r2 = c + 1; r2 < 6; r2 += 1) if (Math.abs(a[r2 * 6 + c]) > Math.abs(a[piv * 6 + c])) piv = r2;
+    if (piv !== c) {
+      for (let k = 0; k < 6; k += 1) { const t = a[c * 6 + k]; a[c * 6 + k] = a[piv * 6 + k]; a[piv * 6 + k] = t; }
+      const t = b[c]; b[c] = b[piv]; b[piv] = t;
+    }
+    const d = a[c * 6 + c];
+    if (Math.abs(d) < 1e-14) return 0;
+    for (let r2 = c + 1; r2 < 6; r2 += 1) {
+      const m = a[r2 * 6 + c] / d;
+      if (m === 0) continue;
+      for (let k = c; k < 6; k += 1) a[r2 * 6 + k] -= m * a[c * 6 + k];
+      b[r2] -= m * b[c];
+    }
+  }
+  const x = [0, 0, 0, 0, 0, 0];
+  for (let c = 5; c >= 0; c -= 1) {
+    let v = b[c];
+    for (let k = c + 1; k < 6; k += 1) v -= a[c * 6 + k] * x[k];
+    x[c] = v / a[c * 6 + c];
+  }
+  return x[4];
+};
+if (HANDS.size > 0) {
+  const CY = AttachedRider.prototype as Any;
+  const coupleYaw = CY.coupleYaw;
+  CY.coupleYaw = function (this: Any, system: Float64Array, rhs: Float64Array, board: Any): unknown {
+    const out = coupleYaw.call(this, system, rhs, board);
+    const rp0 = riderPairs.get(this);
+    if (rp0) { rp0.live = false; rp0.used = false; rp0.pend = false; }
+    const sh = solveHands.get(board);
+    if (!sh) return out;
+    rhs[3] += sh.j[0]; rhs[4] += sh.j[1]; rhs[5] += sh.j[2];
+    sh.j[0] = 0; sh.j[1] = 0; sh.j[2] = 0;
+    if (sh.pair) {
+      // Z.0: a share of the bank's moment through the rider's lean rows, the rest on the board's own rows.
+      const M = sh.pair.M, sg = sh.pair.s;
+      sh.pair = null;
+      if (this.upright && this.freeBody && this.banking) {
+        const ra = this.rollAxis as Vector3, ac = this.across as Vector3, up = this.up as Vector3, L = this.legLength as number;
+        const tr = M[0] * ra.x + M[1] * ra.y + M[2] * ra.z;
+        const tp = M[0] * ac.x + M[1] * ac.y + M[2] * ac.z;
+        const comp = [sg * (tr * ra.x + tp * ac.x), sg * (tr * ra.y + tp * ac.y), sg * (tr * ra.z + tp * ac.z)];
+        rhs[3] += M[0] - comp[0]; rhs[4] += M[1] - comp[1]; rhs[5] += M[2] - comp[2];
+        let rp = riderPairs.get(this);
+        if (!rp) { rp = { live: false, used: false, pend: false, g7: 0, g8: 0, comp: [0, 0, 0], sh: null, bk: [0, 0, 0, 0, 0, 0] }; riderPairs.set(this, rp); }
+        rp.live = true; rp.used = false; rp.g7 = (-sg * tr) / L; rp.g8 = (-sg * tp) / L; rp.comp = comp; rp.sh = sh;
+        sh.pr = (sh.pr ?? 0) + sg * tr; sh.pp = (sh.pp ?? 0) + sg * tp; sh.pu = (sh.pu ?? 0) + (M[0] * up.x + M[1] * up.y + M[2] * up.z);
+        // What the board feels of the pair: the rows 0-5 are the board and body together, so the body's force F at its
+        // centre (rows 7 and 8: g7 across, g8 forward) leaves the board -F there, -a x F about its centre. The felt hand
+        // (M - comp - a x F) less M, about the board's long axis, -left and up, and |F|.
+        const a = this.arm as Vector3, fw = this.forward as Vector3, R = board.rotation as number[];
+        const F = [rp.g7 * ac.x + rp.g8 * fw.x, rp.g7 * ac.y + rp.g8 * fw.y, rp.g7 * ac.z + rp.g8 * fw.z];
+        const e = [-(a.y * F[2] - a.z * F[1]) - comp[0], -(a.z * F[0] - a.x * F[2]) - comp[1], -(a.x * F[1] - a.y * F[0]) - comp[2]];
+        // Booked as paired; a substep then solved apart takes these back (the pushBoard wrapper).
+        rp.bk = [sg * tr, sg * tp, e[0] * R[2] + e[1] * R[5] + e[2] * R[8], -(e[0] * R[0] + e[1] * R[3] + e[2] * R[6]), e[0] * R[1] + e[1] * R[4] + e[2] * R[7], Math.hypot(F[0], F[1], F[2])];
+        sh.eq = (sh.eq ?? 0) + rp.bk[2];
+        sh.em = (sh.em ?? 0) + rp.bk[3];
+        sh.ey = (sh.ey ?? 0) + rp.bk[4];
+        sh.lin = (sh.lin ?? 0) + rp.bk[5];
+      } else {
+        rhs[3] += M[0]; rhs[4] += M[1]; rhs[5] += M[2];
+        sh.nU = (sh.nU ?? 0) + 1;
+      }
+    }
+    // A command not set after the last step (the hand not called: not standing, or the board too steep) lapses.
+    if (board.substepsTaken === 1) { if (!sh.fresh) sh.yawCmd = null; sh.fresh = false; }
+    if (sh.yawCmd !== null) {
+      const inv = invYawOf(system);
+      sh.inv = inv;
+      if (inv > 0) {
+        const h = this.substep as number;
+        const J = ((sh.yawCmd - board.angularVelocity.y) * (h / Y_T)) / inv;
+        rhs[4] += J;
+        const R = board.rotation as number[];
+        sh.yy += J; sh.yq += J * R[5]; sh.ym -= J * R[3];
+      }
+    }
+    return out;
+  };
+  // Z.0: the body's share on the standing solve's lean rows, after the rider's own.
+  const coupleStanding = CY.coupleStanding;
+  CY.coupleStanding = function (this: Any, system: Float64Array, rhs: Float64Array, h: number): unknown {
+    const out = coupleStanding.call(this, system, rhs, h);
+    const rp = riderPairs.get(this);
+    if (rp?.live) {
+      rhs[7] += rp.g7;
+      if (this.freeBody) rhs[8] += rp.g8;
+      rp.used = true;
+      if (rp.sh) rp.sh.nP = (rp.sh.nP ?? 0) + 1;
+    }
+    return out;
+  };
+  // Z.0: solved apart, the body's rows are not used: the board gets its share back, and the substep is counted apart.
+  const pushBoard = CY.pushBoard;
+  CY.pushBoard = function (this: Any, rhs: Float64Array): unknown {
+    const rp = riderPairs.get(this);
+    if (rp?.live && rp.used) {
+      rhs[3] += rp.comp[0]; rhs[4] += rp.comp[1]; rhs[5] += rp.comp[2];
+      if (rp.sh) {
+        const sh = rp.sh;
+        sh.nA = (sh.nA ?? 0) + 1; sh.nP = (sh.nP ?? 0) - 1;
+        // Apart, nothing went through the rider and the board felt M: take the paired booking back.
+        sh.pr = (sh.pr ?? 0) - rp.bk[0]; sh.pp = (sh.pp ?? 0) - rp.bk[1];
+        sh.eq = (sh.eq ?? 0) - rp.bk[2]; sh.em = (sh.em ?? 0) - rp.bk[3]; sh.ey = (sh.ey ?? 0) - rp.bk[4]; sh.lin = (sh.lin ?? 0) - rp.bk[5];
+      }
+      rp.live = false;
+      rp.pend = true;
+    }
+    return pushBoard.call(this, rhs);
+  };
+  // Z.0: `pushCapped`'s limited case blends from the drives alone (`pushDrives` on the substep's own rhs): that base gets
+  // the board's share back too, so the board feels M on every apart path.
+  const pushDrives = CY.pushDrives;
+  CY.pushDrives = function (this: Any, rhs: Float64Array): unknown {
+    const rp = riderPairs.get(this);
+    if (rp?.pend) { rhs[3] += rp.comp[0]; rhs[4] += rp.comp[1]; rhs[5] += rp.comp[2]; rp.pend = false; }
+    return pushDrives.call(this, rhs);
+  };
+}
+{
+  const BP = BoardBodyClass.prototype as Any;
+  const substep = BP.substep;
+  const vImp = new Vector3(), vPt = new Vector3();
+  BP.substep = function (this: Any, h: number, water: unknown): unknown {
+    const st = bankHands.get(this);
+    if (!st) {
+      const ps = pushHands.get(this);
+      if (!ps) return substep.call(this, h, water);
+      const w = this.angularVelocity as Vector3;
+      if (this.substepsTaken === 1) { ps.w0 = [w.x, w.y, w.z]; ps.qH = 0; ps.mH = 0; ps.yH = 0; ps.span = 0; }
+      ps.span += h;
+      if (ps.armed && this.rider?.attached && ps.scale > 0) {
+        this.updateRotation();
+        const R = this.rotation as number[];
+        const c = this.centerOfMass as Vector3;
+        const bux = R[1], buy = R[4], buz = R[7];
+        const tau = ps.scale * ps.M * (ps.axis === 'rail' ? ps.sig : 1);
+        const J = (tau * h) / (2 * V_LEVER);
+        // rail: +J up at +L left and -J up at -L left turn about left x up = f; nose: +J up at +L f and -J up at -L f
+        // turn about f x up = -left (+ lifts the nose).
+        const ax = ps.axis === 'rail' ? R[0] : R[2], ay = ps.axis === 'rail' ? R[3] : R[5], az = ps.axis === 'rail' ? R[6] : R[8];
+        if (HANDS.has('push')) {
+          // Y: the same moment inside the solve, about f (rail) or -left (nose).
+          const sj = solveHand(this).j;
+          if (ps.axis === 'rail') { sj[0] = tau * h * R[2]; sj[1] = tau * h * R[5]; sj[2] = tau * h * R[8]; }
+          else { sj[0] = -tau * h * R[0]; sj[1] = -tau * h * R[3]; sj[2] = -tau * h * R[6]; }
+        } else {
+          this.applyImpulse(vImp.set(J * bux, J * buy, J * buz), vPt.set(c.x + V_LEVER * ax, c.y + V_LEVER * ay, c.z + V_LEVER * az));
+          this.applyImpulse(vImp.set(-J * bux, -J * buy, -J * buz), vPt.set(c.x - V_LEVER * ax, c.y - V_LEVER * ay, c.z - V_LEVER * az));
+        }
+        if (ps.axis === 'rail') { ps.qH += tau * h; ps.yH += tau * h * R[5]; }
+        else { ps.mH += tau * h; ps.yH -= tau * h * R[3]; }
+      }
+      const out = substep.call(this, h, water);
+      ps.wE = [w.x, w.y, w.z];
+      return out;
+    }
+    const w = this.angularVelocity as Vector3;
+    if (this.substepsTaken === 1) { st.w0 = [w.x, w.y, w.z]; st.qH = 0; st.qHb = 0; st.mH = 0; st.sat = 0; st.span = 0; }
+    st.span += h;
+    if (st.armed && this.rider?.attached) {
+      this.updateRotation();
+      const R = this.rotation as number[];
+      const bux = R[1], buy = R[4], buz = R[7];
+      const { n, s, t } = st;
+      const beta = Math.atan2(bux * s[0] + buy * s[1] + buz * s[2], bux * n[0] + buy * n[1] + buz * n[2]);
+      const e = st.tgt - beta;
+      const raw = V_KP * e + st.integ;
+      const tau = Math.max(-V_TMAX, Math.min(V_TMAX, raw));
+      if (Math.abs(raw) > V_TMAX) st.sat += h;
+      else st.integ = Math.max(-V_IMAX, Math.min(V_IMAX, st.integ + V_KI * e * h));
+      // The couple: +J s at +L n and -J s at -L n turn about n x s = t by 2 L J.
+      const J = (tau * h) / (2 * V_LEVER);
+      const c = this.centerOfMass as Vector3;
+      if (HANDS.has('bank') && st.body) {
+        // Z: the same moment, a share sigma of it through the rider (the coupleYaw and coupleStanding wrappers).
+        solveHand(this).pair = { M: [tau * h * t[0], tau * h * t[1], tau * h * t[2]], s: st.body };
+      } else if (HANDS.has('bank')) {
+        // Y: the same moment inside the solve, about t.
+        const sj = solveHand(this).j;
+        sj[0] = tau * h * t[0]; sj[1] = tau * h * t[1]; sj[2] = tau * h * t[2];
+      } else {
+        this.applyImpulse(vImp.set(J * s[0], J * s[1], J * s[2]), vPt.set(c.x + V_LEVER * n[0], c.y + V_LEVER * n[1], c.z + V_LEVER * n[2]));
+        this.applyImpulse(vImp.set(-J * s[0], -J * s[1], -J * s[2]), vPt.set(c.x - V_LEVER * n[0], c.y - V_LEVER * n[1], c.z - V_LEVER * n[2]));
+      }
+      st.qHb += tau * h;
+      st.qH += tau * h * (R[2] * t[0] + R[5] * t[1] + R[8] * t[2]);
+      st.mH -= tau * h * (R[0] * t[0] + R[3] * t[1] + R[6] * t[2]);
+    }
+    const out = substep.call(this, h, water);
+    st.wE = [w.x, w.y, w.z];
+    return out;
+  };
+}
+// 3.9q phase 16 (amendment X): the added-mass entry's tap, installed after the hands' wrapper so it is the outer one.
+const AMTAP = process.env.AMTAP === 'on';
+if (AMTAP) installAmTap(BoardBodyClass);
+const qc = new Vector3();
+/** 3.6c's read-only `w` row (README §0.3): the closed yaw ledger, the roll ledger, the twist, the leg, the ankle, the capture point, the depths. */
+function wobbleRow(session: RideSession, step: number): Record<string, unknown> | null {
+  if (!PROBE) return null;
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  if (!rd.attached || session.phase !== 'standing') { sums.delete(session.rider); return null; }
+  const y = board.yaw, q = board.roll;
+  const tb = rd.twistBody;
+  const leg = rd.leg;
+  const s = rd.human.state;
+  const sup = rd.support as { xMin: number; xMax: number };
+  const along = qc.set(0, 0, 1).applyQuaternion(board.orientation);
+  const p = board.angularVelocity.dot(along);
+  const m = sums.get(session.rider) ?? { wAct: 0, wK: 0, wC: 0, jTw: 0, h: 0, n: 0 };
+  sums.delete(session.rider);
+  const held = Math.max(0, rd.heldDepth ?? 0);
+  const yd = rd.yawDepth as number;
+  const inv = qa.copy(board.velocity);
+  const local = inv.applyQuaternion(board.orientation.clone().invert());
+  const pf = rd.pairFelt as Vector3;
+  return {
+    yB: r(y.buoyancy, 3), yP: r(y.pressure, 3), yAm: r(y.addedMass, 3), yRad: r(y.radiation, 3), yFr: r(y.friction, 3), yBed: r(y.bed, 3),
+    yFin: r(y.fins, 3), yRail: r(y.rails, 3), yFro: r(y.froth, 3), ySuc: r(y.suction, 3), yGy: r(y.gyro, 3), yRid: r(y.rider, 3), yTot: r(y.total, 3), yDup: r(y.duplicate, 3),
+    qB: r(q.buoyancy, 3), qP: r(q.pressure, 3), qAm: r(q.addedMass, 3), qRad: r(q.radiation, 3), qFr: r(q.friction, 3), qBed: r(q.bed, 3),
+    qFin: r(q.fins, 3), qRail: r(q.rails, 3), qFro: r(q.froth, 3), qSuc: r(q.suction, 3), qGy: r(q.gyro, 3), qRid: r(q.rider, 3), qTot: r(q.total, 3),
+    p: r(p, 5), om: r(board.angularVelocity.y, 5), uy: r(rd.up.y, 5), turn: r(rd.up.dot(board.angularVelocity), 5),
+    twA: r(tb.angle, 5), twR: r(tb.rate, 5), twAct: r(tb.active, 4), twT: r(tb.torque, 4), twU: r(tb.upper, 5), twI: r(tb.inertia, 4), held: r(rd.heldTwist, 4),
+    low: r(rd.yawInertia - tb.beta, 4), grip: r(0.9 * Math.max(0, rd.legLoad) * 0.315, 3),
+    wAct: r(m.wAct, 6), wK: r(m.wK, 6), wC: r(m.wC, 6), jTw: r(m.jTw, 6), sH: r(m.h, 6), sN: m.n,
+    lr: r(leg.rest, 5), le: r(leg.extension, 5), lv: r(leg.rate, 5), lf: r(leg.force, 2), lL: r(rd.legLoad, 2), lk: r(rd.legStiffness, 1), lrr: r(rd.restRate, 5), lh: r(leg.height, 4),
+    aT: r(rd.ankleTorque, 3), aRest: r(rd.ankleRest, 5), ank: r(rd.bank.angle, 5), swT: r(rd.swingTorque, 3), sw: r(rd.swing.angle, 5),
+    cA: r(s.across, 5), cPA: r(s.pointAcross, 5), cSA: r(s.speedAcross, 5), cTA: r(s.tiltAcross, 5), cOA: r(s.offsetAcross, 5), cFA: r(s.feltAcross, 5),
+    cH: r(s.height, 4), cW: r(s.omega, 4), cR: r(s.reach, 5), cM: r(s.margin, 5), cT: s.toward, cHalf: r((sup.xMax - sup.xMin) / 2, 5), cPast: r(s.pastAcross, 5),
+    cAl: r(s.along, 5), bey: s.beyond ? 1 : 0, wp: s.weightPast ? 1 : 0, fz: rd.human.frozen ? 1 : 0,
+    hd: r(held, 4), yd: r(yd, 4), kt: r(stanceRoom(held, rd.stanceReach).kneeTravel, 4), ktY: r(stanceRoom(yd, rd.stanceReach).kneeTravel, 4), kn: r(rd.human.knees, 4),
+    vx: r(local.x, 4), vz: r(local.z, 4), pfX: r(pf.x, 4), pfY: r(pf.y, 4), pfZ: r(pf.z, 4), ffin: r(board.forces.fins.length(), 2), nS: rd.predictor?.senses?.length ?? null, step,
+    copX: r(rd.contact.centreOfPressure.x, 5), lLen: r(rd.legLength, 5),
+  };
+}
+const qa = new Vector3();
+const qb = new Vector3();
+/** 3.6j: whether the ankle's rest command sits at its bound (`predictiveBank`'s clamp: the range one way, the rail's bite the other). */
+function atRange(wanted: number, rail: number, range: number, room: number): number {
+  const lo = rail > 0 ? -room : -range;
+  const hi = rail > 0 ? range : room;
+  return wanted <= lo + 1e-9 || wanted >= hi - 1e-9 ? 1 : 0;
+}
+/** 3.6b's read-only onset row (README §0.3): everything in the rider's own signs except where noted. */
+function onsetRow(session: RideSession): Record<string, unknown> | null {
+  if (!PROBE) return null;
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  if (!rd.attached || session.phase !== 'standing') return null;
+  const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
+  const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
+  const roll = Math.atan2(up.dot(side), up.y);
+  const wu = rd.waterUp as Vector3;
+  const rail = roll - Math.atan2(wu.dot(side), wu.y);
+  const fwd = qa.set(0, 0, 1).applyQuaternion(board.orientation);
+  const hdg = Math.atan2(fwd.x, fwd.z);
+  const pr = rd.predictor;
+  const ref = pr?.reference?.x ?? [];
+  const xh = pr?.predicted ?? [];
+  const lp = rd.leanProbe ?? {};
+  const tb = rd.twistBody ?? {};
+  const y = board.yaw, rl = board.roll;
+  const depth = Math.max(0, rd.heldDepth ?? 0);
+  return {
+    hdg: r(hdg * DEG, 3), roll: r(roll * DEG, 3), rail: r(rail * DEG, 3), bank: r(rd.bank.angle * DEG, 3), bankRate: r(rd.bank.rate * DEG, 2),
+    ask: r(rd.leanAsked * DEG, 3), cap: r(lp.cap * DEG, 3), want: r(lp.want * DEG, 3), vS: r(lp.speedThrough, 3), pl: lp.planing,
+    aRaw: r(rd.heldAnkleRaw, 5), aRest: r(rd.ankleRest, 5), aRoom: r(rd.ankleRoom, 5), aBite: r(rd.ankleBite, 5),
+    sw: r(rd.swing.angle, 4), swR: r(rd.swing.rate, 3), swT: r(rd.swingTorque, 2), hip: r(stanceRoom(depth, rd.stanceReach).hipRange, 3),
+    tw: r(rd.heldTwist, 3), twA: r(tb.angle, 4), twAct: r(tb.active, 3),
+    rRoll: r(-(ref[0] ?? NaN) * DEG, 3), rBank: r(-(ref[2] ?? NaN) * DEG, 3), rYaw: r(-(ref[4] ?? NaN) * DEG, 3),
+    rRollR: r(-(ref[1] ?? NaN) * DEG, 3), rBankR: r(-(ref[3] ?? NaN) * DEG, 3), eOn: rd.entryOn ? 1 : 0, plOn: pr?.plan?.on ? 1 : 0,
+    uA: r(pr?.sent?.[0], 5), uT: r(pr?.sent?.[1], 3),
+    pRoll: r(-(xh[0] ?? NaN) * DEG, 3), pBank: r(-(xh[2] ?? NaN) * DEG, 3), pYaw: r(-(xh[4] ?? NaN) * DEG, 3),
+    sRail: r(rd.schedRail * DEG, 3), dep: r(depth, 4), yd: r(rd.yawDepth, 4),
+    fL: r(rd.feltLean * DEG, 3), fLs: r(-(pr?.feltSensed ?? 0) * DEG, 3), tA: r(rd.tiltAsked * DEG, 3), tR: r((roll - rd.bank.angle) * DEG, 3),
+    uRaw: r(pr?.raw?.[0], 5), aSat: atRange(rd.heldAnkleRaw - (rd.anklePlumb ?? 0) * roll, rail, rd.ankleRoom, rd.ankleBite), frOn: pr?.freeOn ? 1 : 0,
+    yRails: r(y.rails, 2), yFins: r(y.fins, 2), yPress: r(y.pressure, 2), yRider: r(y.rider, 2), yTot: r(y.total, 2), yFr: r(y.friction, 2), yAm: r(y.addedMass, 2),
+    rRails: r(rl.rails, 2), rFins: r(rl.fins, 2), rPress: r(rl.pressure, 2), rRider: r(rl.rider, 2), rTot: r(rl.total, 2), rBuoy: r(rl.buoyancy, 2),
+    asF: r(rd.assistForce.length(), 3), loF: r(rd.leanOutForce.length(), 3), cyF: r(rd.carryForce?.length?.() ?? 0, 3),
+    // 3.8d: the lean in metres (k, the added lean and the lean sent to the balance, deg, the rider's sign; k 1 and 0s off)
+    // and the dip's clock (s, −1 idle).
+    mK: r(rd.metresProbe?.k ?? 1, 4), mX: r((rd.metresProbe?.extra ?? 0) * DEG, 3), mS: r((rd.metresProbe?.sent ?? 0) * DEG, 3), dC: r(rd.dipClock ?? -1, 3),
+    // 3.8e: the edge (on, the roll and the moment toward the steer as the balance predicts them, the cut; 0 off) and, on every
+    // ride, the balance's predicted moment in the rider's sign (the model's ankle torque, negated).
+    edOn: rd.edgeProbe?.on ?? 0, edR: r((rd.edgeProbe?.roll ?? 0) * DEG, 3), edM: r(rd.edgeProbe?.moment ?? 0, 2), edC: r((rd.edgeProbe?.cut ?? 0) * DEG, 3),
+    pM: r(-(HUMAN_ANKLE_STIFFNESS * ((xh[2] ?? 0) - (xh[0] ?? 0) - (xh[8] ?? 0)) + HUMAN_ANKLE_DAMPING * ((xh[3] ?? 0) - (xh[1] ?? 0))), 2),
+    // 3.8g: the read-out of the key ahead (only with KNOBS=edgeReadout=1; 0 otherwise), the rider's sign.
+    aOn: rd.aheadProbe?.on ?? 0,
+    // 3.8p: the board-first read-out, only on a rider with the switch (no field otherwise).
+    ...(rd.boardFirst ? { bf: { on: rd.boardFirstProbe.on, ft: rd.boardFirstProbe.ft, pc: rd.boardFirstProbe.pc, tk: rd.boardFirstProbe.tk, sd: rd.boardFirstProbe.sd, fy: r(rd.boardFirstProbe.fy * DEG, 2), fa: r(rd.boardFirstProbe.fa * DEG, 2), end: rd.boardFirstProbe.end, n: rd.boardFirstProbe.n } } : {}),
+    // 3.8r: the reverse dip's read-out, only on a rider with the switch (no field otherwise).
+    ...(rd.reverseDip ? { rv: { n: rd.reverseDipProbe.n, sd: rd.reverseDipProbe.sd, sh: r(rd.reverseDipProbe.sh, 4), low: r(rd.reverseDipProbe.low, 4), tg: r(rd.reverseDipProbe.tg, 4), up: rd.reverseDipProbe.up, pc: rd.reverseDipProbe.pc } } : {}),
+    // 3.8u: the entry's read-out, only on a rider with the switch (no field otherwise).
+    ...(rd.carveRelease ? { cr: { n: rd.carveReleaseProbe.n, ph: rd.carveReleaseProbe.ph, sh: r(rd.carveReleaseProbe.sh, 4), pu: r(rd.carveReleaseProbe.pu, 3), rl: r(rd.carveReleaseProbe.rl * 180 / Math.PI, 2) } } : {}),
+    // 3.9q phase 2: the up turn's arm read-out, only on a rider with the switch (no field otherwise).
+    ...(rd.upTurn ? { ut: { act: rd.upTurnProbe.act, n: rd.upTurnProbe.n, base: r(rd.upTurnProbe.base, 3), k: r(rd.upTurnProbe.k, 4), cap: r(rd.upTurnProbe.cap, 3), v: r(rd.upTurnProbe.v, 3) } } : {}),
+    ...(rd.entryPace ? { ep: { n: rd.entryPaceProbe.n, sh: r(rd.entryPaceProbe.sh, 4), low: r(rd.entryPaceProbe.low, 4), tg: r(rd.entryPaceProbe.tg, 4), pc: rd.entryPaceProbe.pc } } : {}),
+    ...(rd.aheadProbe?.on ? Object.fromEntries(EDGE_AHEAD_READ.flatMap((t, i) => [[`aR${Math.round(t * 100)}`, r(rd.aheadProbe.roll[i] * DEG, 3)], [`aM${Math.round(t * 100)}`, r(rd.aheadProbe.moment[i], 2)]])) : {}),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.8h: the balance's tick, read (a wrapper that calls the original with its own arguments, then reads).
+// ---------------------------------------------------------------------------------------------------------------
+/** The forward run's horizons, ticks (CONTROL_STEP = 1/60 s): 0.10, 0.15, 0.20, 0.25 s. */
+const AHEAD_TICKS = [6, 9, 12, 15];
+/**
+ * 3.9q phase 20 (amendment AC): the states whose term the wrapper takes out of the ankle's command (the model's own
+ * indices: 0 the board's roll, 1 its rate, 4 the yaw rate), and each balance's last rewrite, for the `lq` row.
+ */
+const AIMHOLD = process.env.AIMHOLD ?? '';
+const AIM_STATES = AIMHOLD === 'roll' ? [0, 1] : AIMHOLD === 'roll+yaw' ? [0, 1, 4] : [];
+if (AIMHOLD !== '' && (AIM_STATES.length === 0 || !PROBE)) throw new Error(`AIMHOLD=${AIMHOLD}: roll or roll+yaw, with PROBE on`);
+/**
+ * 3.9q phase 21 (amendment AD): the offset aim. Degrees throughout, + toward the face; the integral I is a share of the
+ * ankle's rest, added to the command (the model's sign: -side x I). Its gain, rate, cap, start and the ankle's guards
+ * are AD.1's, registered before any run.
+ */
+const OFFAIM = process.env.OFFAIM !== undefined ? Number(process.env.OFFAIM) : Number.NaN;
+const OFF_ON = Number.isFinite(OFFAIM);
+if (process.env.OFFAIM !== undefined && (!OFF_ON || AIMHOLD !== 'roll')) throw new Error(`OFFAIM=${process.env.OFFAIM}: a number of degrees, with AIMHOLD=roll`);
+/** 1/s: the integral's rate per degree of error. */
+const OFF_KI = 1.0;
+/** deg/s: the most the integral moves in a second, either way. */
+const OFF_RATE = 4;
+/** deg: the most the integral holds, either way. */
+const OFF_CAP = 10;
+/** s after the stand: the integral moves from here (0 before). */
+const OFF_FROM = 0.5;
+/** N m: no growth toward a side while the ankle's torque toward that side is at or past this. */
+const OFF_FREEZE = 86;
+/** N m: the sole; past it toward the integral's side, the integral bleeds back at OFF_RATE. */
+const OFF_SOLE = 96;
+/** steps: the force line's mean (0.2 s at 60 Hz). */
+const OFF_MEAN = 12;
+interface OffState { side: number; wave: number; standAt: number; cf: number[][]; I: number; sat: number }
+const offByPredictor = new WeakMap<object, OffState>();
+interface AimRead { tk: number; raw0: number; sent0: number; term: number; raw1: number; sent1: number; fc: number; fp: number; off?: number }
+const aimReads = new WeakMap<object, AimRead>();
+interface TickRead { speed: number; depth: number; bank: number; twist: number; limA: number; limT: number; rail: number; raw: number[]; sent: number[]; p: number[]; ok: boolean; x: number[][] }
+const tickReads = new WeakMap<object, TickRead>();
+if (PROBE) {
+  const PC = PredictiveController.prototype as Any;
+  const tick = PC.tick;
+  PC.tick = function (this: Any, ...args: unknown[]): unknown {
+    // `keepDesign` only copies the tick's model, gains and clamps for `ahead` (3.8g); nothing the tick reads.
+    this.keepDesign = true;
+    // 3.9q phase 20: the filter's last stored command before this tick (the one the last rewrite wrote), read only.
+    const fp = AIM_STATES.length > 0 && this.commands.length > 0 ? this.commands[this.commands.length - 1][0] : Number.NaN;
+    const u = tick.apply(this, args) as number[];
+    if (AIM_STATES.length > 0) {
+      // 3.9q phase 20 (amendment AC): the held states' term out of the ankle's command, within the tick's own clamps; the
+      // raw command (the rider's ankle reads it), the sent one (returned as `u`) and the filter's copy rewritten alike.
+      const kept = this.kept;
+      const xh = this.predicted as number[];
+      const rx = this.reference.x as number[];
+      let term = 0;
+      for (const j of AIM_STATES) term -= kept.k[0][j] * (xh[j] - rx[j]);
+      const raw0 = this.raw[0] as number;
+      const sent0 = this.sent[0] as number;
+      let raw1 = raw0 - term;
+      // 3.9q phase 21 (amendment AD): the offset aim's integral, as its step-end update left it (model's sign).
+      let off = 0;
+      const ost = OFF_ON ? offByPredictor.get(this) : undefined;
+      if (ost) {
+        off = (-ost.side * ost.I) / DEG;
+        raw1 += off;
+        ost.sat = (raw1 > kept.most ? 1 : raw1 < kept.least ? -1 : 0) * -ost.side;
+      }
+      const sent1 = Math.max(kept.least, Math.min(kept.most, raw1));
+      this.raw[0] = raw1;
+      this.sent[0] = sent1;
+      this.commands[this.commands.length - 1][0] = sent1;
+      aimReads.set(this, { tk: this.ticks, raw0, sent0, term, raw1, sent1, fc: this.commands[this.commands.length - 1][0], fp, ...(OFF_ON ? { off } : {}) });
+    }
+    const [, speed, depth, bank, twist, limits, rail] = args as [unknown, number, number, number, number, { ankle: number; twist: number }, number | undefined];
+    const x: number[][] = AHEAD_TICKS.map(() => []);
+    const ok = this.ahead(bank, twist, AHEAD_TICKS, x) as boolean;
+    const xh = this.predicted as number[];
+    tickReads.set(this, {
+      speed, depth, bank, twist, limA: limits.ankle, limT: limits.twist, rail: rail ?? 0, raw: [this.raw[0], this.raw[1]], sent: [u[0], u[1]],
+      p: [xh[0], xh[2], xh[4]], ok, x,
+    });
+    return u;
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.8j: the hollow, the tail, the deck and the legs, read only (the `b` row's added columns).
+// ---------------------------------------------------------------------------------------------------------------
+/** `AttachedRider`'s own sphere law (`submergedFraction`, not exported): the share of a sphere `depth` under its centre. */
+function sphereWet(depth: number, radius: number): number {
+  if (depth <= -radius) return 0;
+  if (depth >= radius) return 1;
+  const wet = depth + radius;
+  return (wet * wet * (3 * radius - wet)) / (4 * radius * radius * radius);
+}
+const hSample = createWaterSample();
+const hPart = new Vector3();
+const hLocal = new Vector3();
+const hDeck = new Vector3();
+const hUp = new Vector3();
+/** A leg's wet share as `waterForces` and `applyWater` take it, rebuilt at the step's end (slot `i`). */
+function legWet(rd: Any, board: Any, water: SurfWater, i: number): (number | null)[] {
+  const frame = rd.upright ? rd.bodyFrame : board.orientation;
+  hPart.set(rd.parts[i * 3], rd.parts[i * 3 + 1], rd.parts[i * 3 + 2]).sub(rd.localCenter).applyQuaternion(frame);
+  hPart.add(rd.position).addScaledVector(rd.up, rd.legFold(i));
+  const radius = Math.cbrt((3 * rd.partVolumes[i]) / (4 * Math.PI));
+  const local = board.toLocal(hPart, hLocal);
+  const z = local.z;
+  const s = water.sampleAt(hPart.x, hPart.y, hPart.z, hSample);
+  if (!s.wet || s.outsideDomain) return [0, 0, null, r(z, 3), 0];
+  const bottom = Math.min(s.surfaceY, s.waterFloorY ?? -Infinity);
+  const wet0 = sphereWet(s.surfaceY - hPart.y, radius) - (Number.isFinite(bottom) ? sphereWet(bottom - hPart.y, radius) : 0);
+  let wet = wet0;
+  let share: number | null = null;
+  let over = 0;
+  const shape = board.shape;
+  const half = shape.curves.width(Math.min(1, Math.max(0, z / shape.length + 0.5))) / 2;
+  if (rd.upright && board.hollowOpen && Math.abs(z) < shape.length / 2 && Math.abs(local.x) <= half) {
+    over = 1;
+    hUp.set(0, 1, 0).applyQuaternion(board.orientation);
+    const deck = board.toWorld(local.setY(deckHeight(shape, z)), hDeck);
+    const hollowY = deck.y - ((hPart.x - deck.x) * hUp.x + (hPart.z - deck.z) * hUp.z) / hUp.y;
+    if (wet > 0 && s.surfaceY > hollowY) {
+      share = board.hollowWetAt(z, s.surfaceY - hollowY, s) as number;
+      if (share < 1) wet = share * wet + (1 - share) * sphereWet(hollowY - hPart.y, radius);
+    }
+  }
+  return [r(wet0, 4), r(wet, 4), share === null ? null : r(share, 4), r(z, 3), over];
+}
+function hollowColumns(rd: Any, board: Any, water: SurfWater): Record<string, unknown> {
+  let mask = 0;
+  const vent = board.hollowVent as Uint8Array;
+  for (let s = 0; s < vent.length; s += 1) if (vent[s]) mask |= 1 << s;
+  const tail = board.tailDepth() as number;
+  const along = board.alongFlow as number;
+  let area = 0;
+  let wetArea = 0;
+  for (let k = 0; k < board.count; k += 1) {
+    const depth = board.deckDepth(k) as number;
+    const under = board.area[k] * wettedShare(depth);
+    if (!(under > 0)) continue;
+    area += under;
+    wetArea += under * (board.hollowOpen ? board.hollowWetAt(board.alongBoard[k], depth, board.samples[k]) : 1);
+  }
+  const step = (from: number, to: number): Vector3 => {
+    const f = new Vector3();
+    for (let k = from; k < to; k += 1) f.add(new Vector3(rd.reaction[k * 3], rd.reaction[k * 3 + 1], rd.reaction[k * 3 + 2]));
+    return f.multiplyScalar(1 / STEP);
+  };
+  return {
+    hO: board.hollowOpen ? 1 : 0, hM: mask, hE: board.hollowOpen ? r(board.hollowEntry, 3) : null, hV: r(board.hollowSpeed, 3),
+    tD: Number.isFinite(tail) ? r(tail, 4) : null, tF: Number.isFinite(tail) && tail > 0 ? r(along / Math.sqrt(G * tail), 3) : null, tO: board.hollowTailOpen ? 1 : 0,
+    dA: r(area, 5), dW: r(wetArea, 5),
+    Fleg: v3(step(5, 7)), Fbod: v3(step(0, 7)), Fhd: v3(step(7, 9)),
+    L5: legWet(rd, board, water, 5), L6: legWet(rd, board, water, 6),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9q phase 11 (b), amendment S: the fins' tap (read only; `FINTAP=on`; header).
+// ---------------------------------------------------------------------------------------------------------------
+const FINTAP = process.env.FINTAP === 'on';
+// 3.9r: the snap's tap and the snap drive's timing (header).
+const SNAPTAP = process.env.SNAPTAP === 'on';
+if (SNAPTAP) installSnapTap();
+const SNAP_OVERLAP = 0.1, SNAP_BACK = 0.2, SNAP_MAX = 1.0;
+const fnSample = createWaterSample();
+const fnCentre = createWaterSample();
+const fnOut = createFinForce();
+const fnInv = new Quaternion();
+const fnA = new Vector3();
+const fnB = new Vector3();
+function finRow(session: RideSession, water: SurfWater): Record<string, unknown> | null {
+  const board = session.board as Any;
+  const rd = session.rider as Any;
+  if (!rd.attached || session.phase !== 'standing' || !Array.isArray(board.foils)) return null;
+  const v = board.velocity, w = board.angularVelocity, c = board.centerOfMass, q = board.orientation;
+  fnInv.copy(q).invert();
+  const cs = water.sampleAt(board.position.x, board.position.y, board.position.z, fnCentre);
+  const cfx = cs.outsideDomain ? 0 : cs.flowX, cfy = cs.outsideDomain ? 0 : cs.flowY, cfz = cs.outsideDomain ? 0 : cs.flowZ;
+  // The board's centre through the water at its own sample, in the board's frame (x its left, z its nose).
+  const uc = fnA.set(v.x - cfx, v.y - cfy, v.z - cfz).applyQuaternion(fnInv);
+  const ucx = uc.x, ucz = uc.z;
+  const fins: (number | null)[][] = [];
+  for (const foil of board.foils as Any[]) {
+    if (foil.kind !== 'fin' || !foil.fin) continue;
+    const root = fnA.set(foil.local.x, foil.local.y, foil.local.z).applyQuaternion(q).add(c);
+    const rX = root.x, rY = root.y, rZ = root.z;
+    const down = fnB.set(0, -1, 0).applyQuaternion(q);
+    const tX = rX + down.x * foil.height, tY = rY + down.y * foil.height, tZ = rZ + down.z * foil.height;
+    const sm = water.sampleAt((rX + tX) / 2, (rY + tY) / 2, (rZ + tZ) / 2, fnSample);
+    let immersed = 0;
+    if (sm.wet && !sm.outsideDomain) {
+      const low = Math.min(rY, tY);
+      const span = Math.abs(rY - tY);
+      immersed = span > 1e-9 ? Math.min(1, Math.max(0, (sm.surfaceY - low) / span)) : sm.surfaceY > low ? 1 : 0;
+    }
+    const lowIsTip = tY < rY;
+    const share = immersed / 2;
+    const px = lowIsTip ? tX + (rX - tX) * share : rX + (tX - rX) * share;
+    const py = lowIsTip ? tY + (rY - tY) * share : rY + (tY - rY) * share;
+    const pz = lowIsTip ? tZ + (rZ - tZ) * share : rZ + (tZ - rZ) * share;
+    const rx = px - c.x, ry = py - c.y, rz = pz - c.z;
+    const ffx = sm.outsideDomain ? 0 : sm.flowX, ffy = sm.outsideDomain ? 0 : sm.flowY, ffz = sm.outsideDomain ? 0 : sm.flowZ;
+    const rot = fnA.set(w.y * rz - w.z * ry, w.z * rx - w.x * rz, w.x * ry - w.y * rx).applyQuaternion(fnInv);
+    const rotX = rot.x, rotZ = rot.z;
+    const fl = fnB.set(cfx - ffx, cfy - ffy, cfz - ffz).applyQuaternion(fnInv);
+    const flX = fl.x, flZ = fl.z;
+    const rel = fnA.set(v.x + w.y * rz - w.z * ry - ffx, v.y + w.z * rx - w.x * rz - ffy, v.z + w.x * ry - w.y * rx - ffz).applyQuaternion(fnInv);
+    const out = finForce(foil.fin, { x: rel.x, y: rel.y, z: rel.z }, immersed, fnOut);
+    const k = WOBBLE.fins;
+    // The chord and the normal with the toe, as `planeForce` turns them.
+    const toe = -foil.fin.side * foil.fin.toe;
+    const cx = Math.sin(toe), cz = Math.cos(toe), nx = cz, nz = -cx;
+    const along = rel.x * cx + rel.z * cz;
+    const across = (x: number, z: number): number => x * nx + z * nz;
+    fins.push([
+      r(immersed, 3), r(sm.voidFraction ?? 0, 3), sm.wet && !sm.outsideDomain ? 1 : 0, r(along, 3),
+      r(across(ucx, ucz), 4), r(across(rotX, rotZ), 4), r(across(flX, flZ), 4), r(out.attack * DEG, 3),
+      r(k * (out.force.x * nx + out.force.z * nz), 2), r(k * out.lift, 2),
+    ]);
+  }
+  return { bc: r(Math.atan2(ucx, Math.max(ucz, 1e-6)) * DEG, 3), U: r(ucz, 3), wb: v3(w, 4), f: fins };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.8h: the `b` row (the speed's budget and the wave frame), read only.
+// ---------------------------------------------------------------------------------------------------------------
+const bSample = createWaterSample();
+const bf = new Vector3();
+const bu = new Vector3();
+const v3 = (v: { x: number; y: number; z: number }, n = 2): (number | null)[] => [r(v.x, n), r(v.y, n), r(v.z, n)];
+function budgetRow(session: RideSession, water: SurfWater, frame: WaveFrame | undefined): Record<string, unknown> | null {
+  if (!PROBE) return null;
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  if (!rd.attached || session.phase !== 'standing') return null;
+  const under = water.sampleAt(board.position.x, board.position.y, board.position.z, bSample);
+  const out = under.outsideDomain;
+  const F = board.forces;
+  bf.set(0, 0, 1).applyQuaternion(board.orientation);
+  bu.set(0, 1, 0).applyQuaternion(board.orientation);
+  const k = rd.predictor ? tickReads.get(rd.predictor) : undefined;
+  const row: Record<string, unknown> = {};
+  if (frame) {
+    Object.assign(row, {
+      fv: frame.valid ? 1 : 0, aoc: r(frame.aheadOfCrest, 3), cs: r(frame.crestSpeed, 3), fh: r(frame.faceHeight, 3), ff: r(frame.faceFraction, 4),
+      cb: r(frame.crestBreaking, 3), cd: Number.isFinite(frame.curlDistance) ? r(frame.curlDistance, 2) : -1, vSh: r(frame.speedShoreward, 3),
+      vAl: r(frame.speedAlongCrest, 3), dX: r(frame.directionX, 4), dZ: r(frame.directionZ, 4),
+    });
+  }
+  Object.assign(row, {
+    vb: v3(board.velocity, 4), vr: v3(rd.velocity, 4), w: out ? [0, 0, 0] : [r(under.flowX, 4), r(under.flowY, 4), r(under.flowZ, 4)],
+    sl: [r(under.slopeX, 5), r(under.slopeZ, 5)], sy: r(under.surfaceY - board.position.y, 4), brk: r(under.breaking, 3), vfr: r(under.voidFraction ?? 0, 3),
+    bf: v3(bf, 5), bu: v3(bu, 5), wet: r(board.wettedArea, 4), mb: r(board.mass, 4), mr: r(rd.mass, 4),
+    Fb: v3(F.buoyancy), Fp: v3(F.pressure), Fam: v3(F.addedMass), Frad: v3(F.radiation), Ffr: v3(F.friction), Fbed: v3(F.bed),
+    Ffin: v3(F.fins), Frl: v3(F.rails), Ffro: v3(F.froth), Fsuc: v3(F.suction), Frw: v3(rd.waterForce),
+  });
+  // 3.8j: the hollow, the tail, the deck and the legs (read only).
+  Object.assign(row, hollowColumns(rd, board, water));
+  if (k) {
+    Object.assign(row, {
+      kSp: r(k.speed, 3), kDep: r(k.depth, 4), kLean: r(-k.bank * DEG, 3), kTw: r(-k.twist, 3), kLimA: r(k.limA, 5), kLimT: r(k.limT, 3), kRail: r(k.rail * DEG, 3),
+      kRaw: [r(k.raw[0], 5), r(k.raw[1], 3)], kSent: [r(k.sent[0], 5), r(k.sent[1], 3)],
+      kP: [r(-k.p[0] * DEG, 3), r(-k.p[1] * DEG, 3), r(-k.p[2] * DEG, 3)], kAt: k.ok ? 1 : 0,
+      kR: k.x.map((x) => r(-x[0] * DEG, 3)), kB: k.x.map((x) => r(-x[2] * DEG, 3)), kY: k.x.map((x) => r(-x[4] * DEG, 3)),
+    });
+  }
+  return row;
+}
+
+/** The switches the address asks for, as the config built them (`canyonWaves=true` is `canyonBed: 'b'`). */
+function printedSwitches(search: string, config: Record<string, unknown>): Record<string, { asked: string; built: string | null }> {
+  const out: Record<string, { asked: string; built: string | null }> = {};
+  for (const [k, v] of new URLSearchParams(search)) {
+    const built = k === 'canyonWaves' ? (config.canyonBed === 'b' ? 'true' : String(config.canyonBed ?? null)) : config[k] === undefined || config[k] === null ? null : String(config[k]);
+    out[k] = { asked: v, built };
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// MODE=tw: the test wave, one ride per process (3.5z's catch mode).
+// ---------------------------------------------------------------------------------------------------------------
+function testWaveMode(): void {
+  const TW = (process.env.TW ?? 'catch') as TestWaveMode;
+  const script = parseScript(process.env.SCRIPT ?? 'none:straight');
+  const SECONDS = Number(process.env.SECONDS ?? (TW === 'catch' ? 12 : 8));
+  const search = `${OWNER}&testWave=${TW}${EXTRA}`;
+  (globalThis as { location?: { search: string } }).location = { search };
+  const settings = { ...physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), tide: 0, windSpeed: 0 };
+  const config = surfZoneConfigFor(settings, TEST_WAVE.seed, false, testWaveOverrides(TW, undefined)) as SurfZoneConfig & Record<string, unknown>;
+  const wall = Date.now();
+  const runner = new SurfZoneRunner(config, { rider: true });
+  const { simulation } = runner;
+  const start = simulation.exportState();
+  const session = runner.session!;
+  emit({ kind: 'control', mode: 'tw', knobs: KNOBS, tw: TW, script: script.name, search, seaTime: simulation.seaTime, spinUp: (Date.now() - wall) / 1000, cAt: C_AT, turnAt: TURN_AT, turnFor: TURN_FOR, hold: HOLD, trimSpeed: TRIM_SPEED });
+  emit({ kind: 'built', switches: printedSwitches(search, config) });
+  simulation.importState(start);
+  runner.invalidateTubeApproach();
+  const placement: RiderPlacement = TEST_WAVE_STARTS[TW].placement;
+  const seaAt0 = simulation.seaTime;
+  let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
+  let popped = false;
+  let weights = false;
+  const total = Math.round(SECONDS / SURF_ZONE_STEP);
+  for (let step = 0; step < total; step += 1) {
+    const t = (step + 1) * SURF_ZONE_STEP;
+    const st0 = runner.status().ride;
+    const lying = st0 ? st0.phase === 'prone' : true;
+    const cue = st0?.cue ?? false;
+    if (TW === 'catch' && lying && cue && Number.isNaN(cueAt) && step > 0) cueAt = t - SURF_ZONE_STEP;
+    const popUp = TW === 'catch' && !script.twin && !popped && !Number.isNaN(cueAt);
+    if (popUp) popped = true;
+    const since = Number.isNaN(standAt) ? -1 : t - standAt;
+    const standing = session.phase === 'standing';
+    // The probe's catch mode holds the stance from C_AT after the stand whatever the phase; the steer needs 'standing'.
+    const stance = stanceInput(script, standing, since, !Number.isNaN(standAt), session);
+    const trim = trimOf(script, standing, since, session, runner.water);
+    const steer = stance.steer ?? 0;
+    delete stance.steer;
+    const request: RideRequest = {
+      paddle: TW === 'catch' && lying && !popped, popUp, steer, retry: false, ...stance, ...(trim ? { trim } : {}),
+      ...(step === 0 ? { place: placement } : {}),
+    };
+    runner.advance(1, request);
+    const st = runner.status().ride!;
+    if (st.phase === 'standing' && Number.isNaN(standAt)) {
+      standAt = t;
+      emit({ kind: 'stand', t: r(t), sea: r(seaAt0 + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
+    }
+    if (!weights && st.phase === 'standing') {
+      weights = true;
+      const w = (session.rider as Any).predictor?.weights;
+      emit({ kind: 'weights', plantFloor: w?.plantFloor ?? null, plantSpeed: w?.plantSpeed ?? null, weights: w ?? null });
+    }
+    if (st.phase === 'fallen' && Number.isNaN(fellAt)) fellAt = t;
+    const wf = st.wave;
+    if (script.twin) {
+      if (Number.isNaN(passedAt) && !Number.isNaN(cueAt) && wf.valid && wf.aheadOfCrest < -1.5) passedAt = t;
+      if (session.rider.attached) emit({ kind: 'tw', t: r(t), ph: session.phase, vW: r(vThrough(session.board, runner.water).vW, 3) });
+      if (!Number.isNaN(passedAt) && t > passedAt + 1) break;
+      continue;
+    }
+    if (!Number.isNaN(standAt) && (session.rider.attached || !Number.isNaN(fellAt))) {
+      emit({ kind: 'f', t: r(t), tS: r(t - standAt), ...frameRow(session, runner.water, request as unknown as Record<string, unknown>) });
+      const o = onsetRow(session);
+      if (o) emit({ kind: 'o', tS: r(t - standAt), ...o });
+      const w = wobbleRow(session, step);
+      if (w) emit({ kind: 'w', tS: r(t - standAt), ...w });
+    }
+    if (!Number.isNaN(fellAt)) break;
+    if (!Number.isNaN(standAt) && t - standAt >= HOLD) break;
+  }
+  emit({
+    kind: 'summary', mode: 'tw', tw: TW, script: script.name, cue: r(cueAt), stand: r(standAt), standSea: Number.isNaN(standAt) ? null : r(seaAt0 + standAt), fell: r(fellAt),
+    fellAfterStand: !Number.isNaN(fellAt) && !Number.isNaN(standAt) ? r(fellAt - standAt) : null, cause: runner.status().ride?.separation ?? null,
+  });
+  emit({ kind: 'done', seconds: (Date.now() - wall) / 1000 });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.8l: the `p` row (the pitch ledger), read only, right after the step.
+// ---------------------------------------------------------------------------------------------------------------
+function pitchRow(session: RideSession): Record<string, unknown> | null {
+  if (!PROBE) return null;
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  if (!rd.attached || session.phase !== 'standing') return null;
+  const q = board.pitch;
+  const c = board.pitchCentres;
+  const pm: Record<string, number | null> = {};
+  const pa: Record<string, number | null> = {};
+  for (const key of BANK_SOURCES) {
+    if (bankLedger.pitchMoment[key] !== 0) pm[key] = r(bankLedger.pitchMoment[key], 2);
+    if (bankLedger.pitchAccel[key] !== 0) pa[key] = r(bankLedger.pitchAccel[key], 3);
+  }
+  const n = (x: number, d: number) => (Number.isFinite(x) ? r(x, d) : null);
+  return {
+    mB: r(q.buoyancy, 2), mP: r(q.pressure, 2), mAm: r(q.addedMass, 2), mRad: r(q.radiation, 2), mFr: r(q.friction, 2), mBed: r(q.bed, 2),
+    mFin: r(q.fins, 2), mRl: r(q.rails, 2), mFro: r(q.froth, 2), mSuc: r(q.suction, 2), mGy: r(q.gyro, 3), mTot: r(q.total, 3),
+    mRid: r(q.rider, 2), mFt: r(q.feet, 2), mHip: r(q.hip, 2), mCpl: r(q.couples, 2),
+    L: r(c.lift, 1), Lz: n(c.liftAt, 4), B: r(c.buoy, 1), Bz: n(c.buoyAt, 4), N: r(c.feet, 1), Nz: n(c.feetAt, 4), S: r(c.shear, 1),
+    Cz: n(c.body, 4), Gz: n(c.line, 4), Sz: n(c.base, 4), A: r(c.wetArea, 4), Lw: r(c.wetLength, 4), wA: n(c.wetAft, 4), wF: n(c.wetFore, 4), at: n(c.attack, 3), ap: c.apart,
+    pm, pa, pmT: r(bankLedger.pitchMomentTotal, 2), paT: r(bankLedger.pitchAccelTotal, 3), pcl: bankLedger.pitchClosure, psp: bankLedger.pitchSplit, pst: bankLedger.steps,
+    ...(PLACE ? placeOf(rd, board) : {}),
+  };
+}
+// 3.8y: the rider's place in the board's frame (read only; REGISTRATION.md §3).
+const PLACE = process.env.PLACE === 'on';
+function placeOf(rd: Any, board: Any): Record<string, unknown> {
+  const x = rd.position as Vector3;
+  const c = board.centerOfMass as Vector3;
+  const q = board.orientation;
+  const along = board.alongOf(x) as number;
+  const fwd = new Vector3(0, 0, 1).applyQuaternion(q);
+  return {
+    hC: r(board.heightOf(x) - deckHeight(board.shape, along), 5), Lb: board.shape.length,
+    xr: [r(x.x, 6), r(x.y, 6), r(x.z, 6)], xc: [r(c.x, 6), r(c.y, 6), r(c.z, 6)], q: [r(q.x, 8), r(q.y, 8), r(q.z, 8), r(q.w, 8)],
+    scz: r(board.shape.centerOfMass.z, 6), trm: r(rd.trim, 4), pit: r(Math.asin(Math.max(-1, Math.min(1, fwd.y))) * DEG, 3),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.8o: the `r` row (the bank ledger's roll views), read only, right after the step.
+// ---------------------------------------------------------------------------------------------------------------
+function rollRow(session: RideSession): Record<string, unknown> | null {
+  if (!PROBE) return null;
+  const rd = session.rider as Any;
+  if (!rd.attached || session.phase !== 'standing') return null;
+  const L = bankLedger as Any;
+  const pick = (src: Record<string, number>, n: number): Record<string, number | null> => {
+    const out: Record<string, number | null> = {};
+    for (const key of BANK_SOURCES) if (src[key] !== 0) out[key] = r(src[key], n);
+    return out;
+  };
+  return {
+    own: pick(L.own, 3), dk: pick(L.deck, 3), bm: pick(L.moment, 2), brd: pick(L.boardMoment, 2),
+    ownT: r(L.ownTotal, 3), dkT: r(L.deckTotal, 3), bmT: r(L.momentTotal, 2), brdT: r(L.boardMomentTotal, 2), diag: r(L.diagonal, 2), cpl: r(L.coupling, 2),
+    cl: L.closure, sp: L.split, rs: L.residual, st: L.steps, apt: L.apart, rdp: r(L.rollDeckPer, 6), bh: r(L.bodyHeld, 3),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// MODE=organic: 3.5z's organic drive (`take-off-stall.ts` `organicMode`), its instruments dropped.
+// ---------------------------------------------------------------------------------------------------------------
+const RIDER_KEYS = [
+  'stroke', 'swim', 'extension', 'duckBody', 'snap', 'snapQuick', 'snapPivot', 'snapRecentre', 'snapDepth', 'snapStamp',
+  'agile', 'legDrive', 'hull', 'railSuction', 'compressPull', 'carveFlex', 'snapLegs', 'snapCross', 'legPower', 'rider',
+  'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
+  'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
+  'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn', 'facePicture',
+] as const;
+function organicMode(): void {
+  const SEED = Number(process.env.SEED ?? 1);
+  const PERIODS = Number(process.env.PERIODS ?? 12);
+  const SWELL = (process.env.SWELL ?? 'medium') as 'medium' | 'big';
+  const TRIAL = Number(process.env.TRIAL ?? 20);
+  const SPRINT = 2;
+  const CREST_PROBE = 36;
+  const SCRIPTS = (process.env.SCRIPTS ?? 'hisway').split(',').filter(Boolean).map(parseScript);
+  const search = `${OWNER}${EXTRA}`;
+  (globalThis as { location?: { search: string } }).location = { search };
+  const settings = physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const config = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as SurfZoneConfig & Record<string, unknown>;
+  // 3.8j (1): the variants, each with its own address, config, rider options and file; the sea is the base address's.
+  if (BARE) throw new Error('BARE is not supported with VARIANTS');
+  const OUT_DIR = process.env.OUT_DIR;
+  if (!OUT_DIR) throw new Error('OUT_DIR is required');
+  const GROUP = SWELL === 'big' ? 'big' : 'med';
+  const OUT_DIR_BODY = `${OUT_DIR}/body`, GROUP_BODY = GROUP, SEED_BODY = SEED;
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number; railRows?: RailArm; finToe?: number }
+  const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
+    // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
+    // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
+    const at = entry.indexOf('@');
+    const pair = at < 0 ? entry : entry.slice(0, at);
+    const [turnFor, hold, paceRaw] = at < 0 ? [TURN_FOR, HOLD, 1] : entry.slice(at + 1).split(',').map(Number);
+    if (!(turnFor > 0) || !(hold > 0)) throw new Error(`variant ${entry}: @turnFor,hold`);
+    // 3.8o amendment A1: the reversal's lean pace × paceK (1, absent, is the identity and never writes).
+    const paceK = paceRaw === undefined || Number.isNaN(paceRaw) ? 1 : paceRaw;
+    if (!(paceK > 0)) throw new Error(`variant ${entry}: paceK must be > 0`);
+    const cut = pair.indexOf('=');
+    const name = cut < 0 ? pair : pair.slice(0, cut);
+    const vSearch = `${OWNER}${EXTRA}${cut < 0 ? '' : pair.slice(cut + 1)}`;
+    // 3.9q phase 3: the probe's own `&railCap=C` (degrees).
+    const capRaw = new URLSearchParams(vSearch).get('railCap');
+    const railCap = capRaw === null ? undefined : Number(capRaw);
+    if (railCap !== undefined && !(railCap > 0 && railCap <= 40)) throw new Error(`variant ${entry}: railCap must be in (0, 40]`);
+    // 3.9q phase 5: the probe's own `&railRows=F9|F11|F13`.
+    const rowsRaw = new URLSearchParams(vSearch).get('railRows');
+    if (rowsRaw !== null && !(RAIL_ARMS as readonly string[]).includes(rowsRaw)) throw new Error(`variant ${entry}: railRows must be one of ${RAIL_ARMS.join(', ')}`);
+    const railRows = rowsRaw === null ? undefined : (rowsRaw as RailArm);
+    // 3.9q phase 13 (amendment U.6): the probe's own `&finToe=D` (degrees), the side fins' toe on that variant's boards.
+    const toeRaw = new URLSearchParams(vSearch).get('finToe');
+    const finToe = toeRaw === null ? undefined : Number(toeRaw);
+    if (finToe !== undefined && !(Number.isFinite(finToe) && Math.abs(finToe) <= 10)) throw new Error(`variant ${entry}: finToe must be in [-10, 10] degrees`);
+    (globalThis as { location?: { search: string } }).location = { search: vSearch };
+    const vConfig = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as Record<string, unknown>;
+    for (const key of new Set([...Object.keys(config), ...Object.keys(vConfig)])) {
+      if ((RIDER_KEYS as readonly string[]).includes(key)) continue;
+      if (JSON.stringify(config[key]) !== JSON.stringify(vConfig[key])) throw new Error(`variant ${name}: ${key} differs from the base outside RIDER_KEYS`);
+    }
+    const vOpts: Record<string, unknown> = {};
+    for (const key of RIDER_KEYS) if (vConfig[key] !== undefined) vOpts[key] = vConfig[key];
+    const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, '');
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}), ...(railRows !== undefined ? { railRows } : {}), ...(finToe !== undefined ? { finToe } : {}) };
+  });
+  // 3.9q phase 5: the push, before the sea, the sessions and any design. The cache's size comes from the probe bundle's
+  // read-only accessor (`tools/build.sh p5` adds it); -1 if the bundle lacks it.
+  const RAIL_ARM = variants.find((v) => v.railRows !== undefined)?.railRows;
+  if (RAIL_ARM !== undefined) {
+    if (variants.length !== 1) throw new Error(`railRows=${RAIL_ARM}: one variant per process (the push is module state); got ${variants.length}`);
+    const cacheSize = (): number => ((PB as Any).__designCacheSize ? (PB as Any).__designCacheSize() : -1);
+    const cacheAtPush = cacheSize();
+    const pushed = pushRailRows(RAIL_ARM);
+    const deg = (x: number) => (x * Math.PI) / 180;
+    const corr = (sp: number, a: number) => PB.railCorrection(sp, deg(a));
+    const dose: Record<string, unknown> = {};
+    for (const sp of [9, 10, 11, 11.5, 12, 13]) for (const a of [10, 12, 15]) dose[`${sp}|${a}`] = { ...corr(sp, a), pull: PB.railPull(sp, deg(a)) };
+    writeFileSync(variants[0].out.replace(/\.jsonl$/, '.rows.json'), `${JSON.stringify({ kind: 'rows', arm: RAIL_ARM, cacheAtPush, railSpeeds: pushed.speeds, keys: pushed.keys, dose })}\n`);
+    process.on('exit', () => appendFileSync(variants[0].out.replace(/\.jsonl$/, '.rows.json'), `${JSON.stringify({ kind: 'rowsEnd', cacheAtEnd: cacheSize() })}\n`));
+  }
+  (globalThis as { location?: { search: string } }).location = { search };
+  const emitTo = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
+  const wall = Date.now();
+  const sim = new SurfZoneSimulation(config);
+  const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
+  const water: SurfWater = {
+    sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
+    addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset),
+  };
+  const focus = sim.breakPoint();
+  const startX = focus.x + rideLineupAlong(config);
+  const startZ = focus.z - rideLineupOffset(config);
+  const CUE_LATER = config.cueLater === 'on';
+  const cueSample = createWaterSample();
+  // 3.9q: the S-line's face reads (W1's `fallAt`, W1b's breaking-front scan) on the solver, read only.
+  const solver = sim.solver as unknown as BoussinesqSolver;
+  const etaAt = (x: number, z: number) => solver.sampleCentered(solver.h, x, z) + solver.sampleCentered(solver.bed, x, z);
+  const wrapA = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  const fallAt = (x: number, z: number): { heading: number; share: number; H: number; ux: number; uz: number } | undefined => {
+    const h = 0.5;
+    const gx = (etaAt(x + h, z) - etaAt(x - h, z)) / (2 * h);
+    const gz = (etaAt(x, z + h) - etaAt(x, z - h)) / (2 * h);
+    const g = Math.hypot(gx, gz);
+    if (!(g > 1e-3)) return undefined;
+    const ux = gx / g, uz = gz / g;
+    let crest = -Infinity, trough = Infinity;
+    for (let d = 0; d <= 8; d += 0.25) crest = Math.max(crest, etaAt(x + d * ux, z + d * uz));
+    for (let d = 0; d <= 8; d += 0.25) trough = Math.min(trough, etaAt(x - d * ux, z - d * uz));
+    const here = etaAt(x, z);
+    const H = crest - trough;
+    return { heading: Math.atan2(-ux, -uz), share: H > 0.05 ? (here - trough) / H : 0, H, ux, uz };
+  };
+  const breaksAt = (x: number, z: number): boolean => {
+    const i = solver.cellIndex(x, z);
+    return i >= 0 && sim.breaking.strength[i] > 0 && solver.restLevel - solver.bed[i] > 0.5 && solver.h[i] > 0.05;
+  };
+  const frontAlong = (x: number, z: number, ux: number, uz: number, sign: number): number | null => {
+    const tx = -uz, tz = ux;
+    for (let d = 0; d <= 80; d += 0.5) {
+      const cx = x + sign * d * tx, cz = z + sign * d * tz;
+      for (let a = -8; a <= 8; a += 0.5) if (breaksAt(cx + a * ux, cz + a * uz)) return d;
+    }
+    return null;
+  };
+  const UP_PEAK_X = canyonShape('b').upPeakX;
+  const S_PSI = 50, S_GAIN = 2.5, S_LOW = 0.2, S_HIGH = 0.6, S_TURN = 1.2;
+  /** The S-line's open side (3.9q phase 8: factored out of `slineStick`, unchanged): +1 is +t, t = (-uz, ux). */
+  const openSide = (x: number, z: number, fall: ReturnType<typeof fallAt>): { dir: number; plus: number | null; minus: number | null } => {
+    let dir = 0;
+    let plus: number | null = null, minus: number | null = null;
+    if (fall) {
+      plus = frontAlong(x, z, fall.ux, fall.uz, 1);
+      minus = frontAlong(x, z, fall.ux, fall.uz, -1);
+      if (plus === null && minus !== null) dir = 1;
+      else if (minus === null && plus !== null) dir = -1;
+      else if (plus !== null && minus !== null && plus !== minus) dir = plus > minus ? 1 : -1;
+    }
+    if (dir === 0) {
+      // Away from the upcoast peak: the t side whose x component has the sign of x - upPeakX.
+      const tx = fall ? -fall.uz : 1;
+      const away = Math.sign(x - UP_PEAK_X) || 1;
+      dir = Math.sign(tx) === away ? 1 : -1;
+    }
+    return { dir, plus, minus };
+  };
+  interface SState { dir: number; phase: -2 | -1 | 0 | 1 | 2; since: number; shB: number; pB: number; upFrom: number; aim: number; turn: number; turned: number; hPrev: number; relAt: number }
+  const sstates = new WeakMap<object, SState>();
+  const headingOfBoard = (b: BoardBody) => { const f = new Vector3(0, 0, 1).applyQuaternion(b.orientation); return Math.atan2(f.x, f.z); };
+  /** The S-line's stick for this step (before the step), and its state; `undefined` for any other ride. */
+  const slineStick = (rider: { script: Script; session: RideSession; v: { name: string } }, since: number, standing: boolean, wave: number): number | undefined => {
+    const start = rider.script.sline;
+    if (start === undefined || !standing || since < 0) return undefined;
+    const board = rider.session.board;
+    const p = board.position;
+    const fall = fallAt(p.x, p.z);
+    let S = sstates.get(rider.session);
+    if (!S) {
+      const { dir, plus, minus } = openSide(p.x, p.z, fall);
+      S = { dir, phase: -2, since: 0, shB: Number.NaN, pB: Number.NaN, upFrom: Number.NaN, aim: Number.NaN, turn: 0, turned: 0, hPrev: Number.NaN, relAt: Number.NaN };
+      sstates.set(rider.session, S);
+      emitTo(rider.v as Variant, { kind: 'sd', script: rider.script.name, wave, tS: r(since), dir, plus, minus, x: r(p.x, 3), z: r(p.z, 3), fh: fall ? r(fall.heading * DEG, 3) : null, ux: fall ? r(fall.ux, 4) : null, uz: fall ? r(fall.uz, 4) : null });
+    }
+    const heading = headingOfBoard(board);
+    const share = fall?.share ?? 0;
+    const psi = fall ? (S.dir * wrapA(heading - fall.heading) * 180) / Math.PI : Number.NaN;
+    S.shB = share; S.pB = psi;
+    // 3.9r: the heading turned the down stick's way since the press (the snap drive's end; read by nothing else).
+    if (S.phase === 2 && Number.isFinite(S.hPrev)) S.turned += -S.dir * wrapA(heading - S.hPrev);
+    S.hPrev = heading;
+    const phaseBefore = S.phase;
+    if (S.phase === -2 && since >= start - 1e-9) S.phase = -1;
+    if (S.phase !== -2) {
+      if ((S.phase === 0 || S.phase === -1) && fall && share < S_LOW) { S.phase = 1; S.since = since; S.upFrom = psi; S.turn += 1; }
+      else if (S.phase === 1 && ((fall && share > S_HIGH) || since - S.since >= S_TURN - 1e-9)) {
+        S.phase = 2; S.since = since; S.turn += 1; S.turned = 0;
+        S.aim = Number.isFinite(psi) && psi > S_PSI ? S_PSI : Number.isFinite(S.upFrom) ? S.upFrom : S_PSI;
+      } else if (S.phase === 2 && (rider.script.snapTurn
+        ? S.turned >= Math.PI / 2 || since - S.since >= SNAP_MAX - 1e-9
+        : (fall && psi <= S.aim) || since - S.since >= S_TURN - 1e-9)) { S.phase = 0; S.relAt = since; }
+    }
+    if (SNAPTAP && S.phase !== phaseBefore && (S.phase === 1 || S.phase === 2 || (S.phase === 0 && phaseBefore === 2))) {
+      emitTo(rider.v as Variant, { kind: 'ev', script: rider.script.name, wave, what: S.phase === 1 ? 'up' : S.phase === 2 ? 'press' : 'release', tS: r(since), hdg: r(heading * DEG, 3), tn: S.turn, dir: S.dir, sh: r(share, 4), psi: r(psi, 3) });
+    }
+    if (S.phase === -1) return Math.max(-1, Math.min(1, S_GAIN * wrapA((fall ? fall.heading + (S.dir * S_PSI * Math.PI) / 180 : heading) - heading)));
+    return S.phase === 1 ? S.dir : S.phase === 2 ? -S.dir : 0;
+  };
+  /** The S-line's read-only row after the step. */
+  const slineRow = (session: RideSession): Record<string, unknown> | null => {
+    const S = sstates.get(session);
+    if (!S) return null;
+    const board = session.board;
+    const p = board.position, v = board.velocity;
+    const fall = fallAt(p.x, p.z);
+    const under = water.sampleAt(p.x, p.y, p.z, sSample);
+    const wx = under.outsideDomain ? 0 : under.flowX, wz = under.outsideDomain ? 0 : under.flowZ;
+    const psi = (a: number) => (fall ? r((S.dir * wrapA(a - fall.heading) * 180) / Math.PI, 3) : null);
+    return {
+      ph: S.phase, dir: S.dir, shB: r(S.shB, 4), pB: r(S.pB, 3), aim: r(S.aim, 3), sh: fall ? r(fall.share, 4) : null, H: fall ? r(fall.H, 3) : null, fh: fall ? r(fall.heading * DEG, 3) : null,
+      pH: psi(headingOfBoard(board)), pW: psi(Math.atan2(v.x - wx, v.z - wz)), pG: psi(Math.atan2(v.x, v.z)),
+    };
+  };
+  const sSample = createWaterSample();
+  // 3.9q phase 8 (b), amendment P: `hisway:place`, the placement and the controller (header).
+  const P_LOW = 0.35, P_HIGH = 0.65, P_SHIFT = 15;
+  interface PState {
+    placed: boolean; dir: number; travel: number; c: number; k: number; shift: number; aim: number; ff: number; vW: number; fd: number; stick: number;
+    band?: 'gentle' | 'hold' | 'slip'; A: number; T: number; aoc: number; tau: number; sat: number; wc: number;
+  }
+  // 3.9q phase 9, amendment Q: the band, the gentle controller and the yaw hold (header).
+  const Q_NEAR = 2, Q_FAR = 6, Q_SHIFT = 10, Q_STICK = 0.35, Q_RATE = (20 * Math.PI) / 180, Q_BREAK = 0.3, Q_VOID = 0.5;
+  const Q_KH = 10, Q_WMAX = 1.5, Q_LEVER = 0.5;
+  const qImp = new Vector3(), qPt = new Vector3();
+  const pstates = new WeakMap<object, PState>();
+  const pSample = createWaterSample();
+  /** The keep-pace heading from the wave's travel (rad; NaN without a crest speed), with the flow along d and vW. */
+  const keepPace = (board: BoardBody, frame: WaveFrame, c: number): { fd: number; vW: number; cosK: number; k: number } => {
+    const p = board.position;
+    const under = water.sampleAt(p.x, p.y, p.z, pSample);
+    const fx = under.outsideDomain ? 0 : under.flowX, fz = under.outsideDomain ? 0 : under.flowZ;
+    const fd = fx * frame.directionX + fz * frame.directionZ;
+    const vW = Math.hypot(board.velocity.x - fx, board.velocity.z - fz);
+    const cosK = vW > 0.3 && Number.isFinite(c) ? (c - fd) / vW : Number.NaN;
+    return { fd, vW, cosK, k: Number.isFinite(cosK) ? Math.acos(Math.max(-1, Math.min(1, cosK))) : Number.NaN };
+  };
+  /** On the first standing step of a placed ride, after the step: the board put on the keep-pace line (`pp` row). */
+  const placeOnLine = (rider: { script: Script; session: RideSession; v: Variant }, frame: WaveFrame, wave: number): void => {
+    const { session } = rider;
+    const board = session.board;
+    const p = board.position;
+    const fall = fallAt(p.x, p.z);
+    const side = openSide(p.x, p.z, fall);
+    const travel = Math.atan2(frame.directionX, frame.directionZ);
+    const c = frame.valid && frame.crestSpeed > 2 ? frame.crestSpeed : Number.NaN;
+    const kp = keepPace(board, frame, c);
+    const kOk = Number.isFinite(kp.k);
+    const look = () => ({
+      x: r(p.x, 3), y: r(p.y, 3), z: r(p.z, 3), nose: r((side.dir * wrapA(headingOfBoard(board) - travel) * 180) / Math.PI, 3),
+      vW: r(vThrough(board, water).vW, 3), vb: v3(board.velocity, 4), w: v3(board.angularVelocity, 4), res: r((session.rider as Any).balanceReserve, 4),
+    });
+    const before = { ...look(), ff: frame.valid ? r(frame.faceFraction, 4) : null, aoc: frame.valid ? r(frame.aheadOfCrest, 3) : null, fh: fall ? r(fall.heading * DEG, 3) : null, sh: fall ? r(fall.share, 4) : null };
+    // 3.9q phase 9: the gentle line and the hold are placed only in unbroken water (amendment Q).
+    const under = water.sampleAt(p.x, p.y, p.z, pSample);
+    const brk = under.outsideDomain ? 0 : under.breaking, vfr = under.outsideDomain ? 0 : under.voidFraction ?? 0;
+    const unbroken = brk < Q_BREAK && vfr <= Q_VOID;
+    const rm = rider.script.remount;
+    const ok = rm !== undefined ? true : kOk && (rider.script.band === undefined || unbroken);
+    pstates.set(session, { placed: ok, dir: side.dir, travel, c, k: kp.k, shift: 0, aim: Number.NaN, ff: Number.NaN, vW: kp.vW, fd: kp.fd, stick: 0, band: rider.script.band, A: kp.k, T: kp.k, aoc: Number.NaN, tau: 0, sat: 0, wc: 0 });
+    const rmBefore = rm !== undefined ? resetRead(session) : null;
+    if (rm !== undefined) remountAt(session, rm, kp.vW);
+    else if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * kp.k, speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+    emitTo(rider.v, {
+      kind: 'pp', script: rider.script.name, wave, placed: ok, dir: side.dir, plus: side.plus, minus: side.minus, travel: r(travel * DEG, 3), c: r(c, 3), fd: r(kp.fd, 3),
+      vW: r(kp.vW, 3), cosK: r(kp.cosK, 4), k: r(kp.k * DEG, 3), clamped: Number.isFinite(kp.cosK) && Math.abs(kp.cosK) > 1 ? 1 : 0, phase: session.phase, before, after: look(),
+      ...(rider.script.band !== undefined ? { band: rider.script.band, brk: r(brk, 3), vfr: r(vfr, 3), unbroken: unbroken ? 1 : 0 } : {}),
+      ...(rm !== undefined ? { remount: rm, rmBefore, rmAfter: resetRead(session) } : {}),
+    });
+  };
+  /**
+   * 3.9q phase 10 (a), amendment R: what a re-mount resets, read before and after it (the `pp` row's rmBefore and rmAfter).
+   * The board against the surface under it (its roll and pitch from the surface's normal, about its own forward and side
+   * axes, deg; its centre's height over the surface, m), its velocity (m/s) and angular velocity (rad/s); the rider's
+   * bank angle and rate (deg, deg/s), the ankle's held command and rest (rad), the depth held (m), the lean asked and the
+   * felt lean (deg), the soles' load sense ready, the predictor's held commands (`sent`), the body's velocity against the
+   * board's at the body's target (m/s), and the balance reserve.
+   */
+  const rrSample = createWaterSample();
+  const resetRead = (session: RideSession): Record<string, unknown> => {
+    const board = session.board;
+    const rd = session.rider as Any;
+    const p = board.position;
+    const surface = water.surfaceAt(p.x, p.z);
+    const smp = water.sampleAt(p.x, surface - 0.05, p.z, rrSample);
+    const n = new Vector3(0, 1, 0);
+    if (smp.wet && !smp.outsideDomain && smp.normalY > 0.5) n.set(smp.normalX, smp.normalY, smp.normalZ).normalize();
+    const up = new Vector3(0, 1, 0).applyQuaternion(board.orientation);
+    const fw = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+    const lf = new Vector3(1, 0, 0).applyQuaternion(board.orientation);
+    // The rotation from the surface's normal to the board's up, about the board's forward axis (roll) and its left
+    // axis (pitch): (n x up) = sin(angle) x axis.
+    const nxu = new Vector3().crossVectors(n, up);
+    const rollS = Math.atan2(nxu.dot(fw), up.dot(n));
+    const pitchS = Math.atan2(nxu.dot(lf), up.dot(n));
+    const bv = rd.velocity as Vector3 | undefined;
+    const tv = rd.target ? board.velocityAt(rd.target, new Vector3()) : null;
+    const pr = rd.predictor;
+    return {
+      rollS: r(rollS * DEG, 3), pitchS: r(pitchS * DEG, 3), hS: r(board.centerOfMass.y - surface, 4), vb: v3(board.velocity, 4), w: v3(board.angularVelocity, 4),
+      bank: r(rd.bank?.angle * DEG, 3), bankRate: r(rd.bank?.rate * DEG, 2), aRaw: r(rd.heldAnkleRaw, 5), aRest: r(rd.ankleRest, 5), dep: r(rd.heldDepth, 4),
+      ask: r(rd.leanAsked * DEG, 3), fL: r(rd.feltLean * DEG, 3), loadReady: rd.loadReady ? 1 : 0, sent: pr?.sent ? [r(pr.sent[0], 5), r(pr.sent[1], 3)] : null,
+      dvBody: bv && tv ? v3(new Vector3().copy(bv).sub(tv), 4) : null, res: r(rd.balanceReserve, 4), phase: session.phase, attached: rd.attached ? 1 : 0,
+    };
+  };
+  /**
+   * 3.9q phase 10 (a): the re-mount at the first standing step, the board kept on its own heading. 'full' is
+   * `RideSession.place` itself (the placement's machinery, phases 8 and 9, with the turn at zero). 'board' is its board
+   * part alone: `BoardBody.place` with the pose and velocity `RideSession.place` computes (the board flat on the surface
+   * under it, re-seated at its height, the surface water's velocity plus the speed through the water along the heading,
+   * level, the vertical following the surface, the angular velocity zero); the rider is not re-mounted. 'rider' is its
+   * rider part alone: the rider re-mounted plumb (`board.attach`, `mountPosture: 'plumb'`) with the session's resets
+   * (`ducking`, the surfer, recovery, leash, breath, the reserve); the board is not moved.
+   */
+  const remountAt = (session: RideSession, rm: 'full' | 'board' | 'rider', speed: number): void => {
+    const board = session.board;
+    const x = board.position.x, z = board.position.z;
+    const heading = headingOfBoard(board);
+    if (rm === 'full') {
+      session.place({ x, z, heading, speed, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+      return;
+    }
+    if (rm === 'board') {
+      // RideSession.place's board part, line for line (src/physics/RideSession.ts, place()).
+      const surface = water.surfaceAt(x, z);
+      const smp = water.sampleAt(x, surface - 0.05, z, rrSample);
+      const moving = smp.wet && !smp.outsideDomain;
+      const up = new Vector3(0, 1, 0);
+      if (moving && smp.normalY > 0.5) up.set(smp.normalX, smp.normalY, smp.normalZ).normalize();
+      const forward = new Vector3(Math.sin(heading), -(up.x * Math.sin(heading) + up.z * Math.cos(heading)) / up.y, Math.cos(heading)).normalize();
+      const left = new Vector3().crossVectors(up, forward);
+      const orientation = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(left, up, forward));
+      const velocity = moving ? new Vector3(smp.flowX, smp.flowY, smp.flowZ) : new Vector3();
+      velocity.x += Math.sin(heading) * speed;
+      velocity.z += Math.cos(heading) * speed;
+      if (moving) {
+        const top = water.sampleAt(x, surface, z, rrSample);
+        velocity.y = top.flowY + velocity.x * top.slopeX + velocity.z * top.slopeZ;
+      }
+      board.place(new Vector3(x, surface + board.shape.centerOfMass.y - 0.05, z), orientation, velocity);
+      return;
+    }
+    // RideSession.place's rider part, line for line, the board left where it is.
+    const s = session as Any;
+    const rd = session.rider as Any;
+    rd.phase = 'standing';
+    s.ducking = false;
+    rd.mountPosture = 'plumb';
+    board.attach(rd);
+    s.surfer.active = false;
+    s.recovery.release();
+    s.leash.reset();
+    s.breath.reset();
+    s.reserve.reset();
+  };
+  /** A placed ride's stick for this step (before the step); `undefined` for any other ride. */
+  const placedStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
+    if (!rider.script.placed || !standing || since < 0) return undefined;
+    // 3.9q phase 10 (a): a re-mounted ride's stick is his way's (the script's).
+    if (rider.script.remount !== undefined) return undefined;
+    const P = pstates.get(rider.session);
+    if (!P || !P.placed) return undefined;
+    const board = rider.session.board;
+    if (frame.valid && frame.crestSpeed > 2) P.c = frame.crestSpeed;
+    const kp = keepPace(board, frame, P.c);
+    if (Number.isFinite(kp.k)) P.k = kp.k;
+    P.vW = kp.vW; P.fd = kp.fd;
+    P.ff = frame.valid ? frame.faceFraction : Number.NaN;
+    if (P.band !== undefined) {
+      // 3.9q phase 9 (amendment Q): the band by the distance ahead of the crest, the aim's rate and the stick capped.
+      P.aoc = frame.valid ? frame.aheadOfCrest : Number.NaN;
+      P.shift = !Number.isFinite(P.aoc) ? 0 : P.aoc < Q_NEAR ? -Q_SHIFT : P.aoc > Q_FAR ? Q_SHIFT : 0;
+      P.T = P.k + (P.shift * Math.PI) / 180;
+      if (!Number.isFinite(P.A)) P.A = P.T;
+      const dA = wrapA(P.T - P.A);
+      P.A += Math.max(-Q_RATE * STEP, Math.min(Q_RATE * STEP, dA));
+      P.aim = P.A;
+      P.stick = P.band === 'gentle' ? Math.max(-Q_STICK, Math.min(Q_STICK, S_GAIN * wrapA(P.travel + P.dir * P.A - headingOfBoard(board)))) : 0;
+      return P.stick;
+    }
+    P.shift = !Number.isFinite(P.ff) ? 0 : P.ff < P_LOW ? P_SHIFT : P.ff > P_HIGH ? -P_SHIFT : 0;
+    P.aim = P.k + (P.shift * Math.PI) / 180;
+    P.stick = Math.max(-1, Math.min(1, S_GAIN * wrapA(P.travel + P.dir * P.aim - headingOfBoard(board))));
+    return P.stick;
+  };
+  /** 3.9q phase 9: the hold's yaw couple, after a standing step of a `hisway:hold` ride (amendment Q). */
+  const qS = new Vector3();
+  const holdYaw = (session: RideSession): void => {
+    const P = pstates.get(session);
+    if (!P || !P.placed || P.band !== 'hold' || !Number.isFinite(P.A)) return;
+    const board = session.board;
+    const err = wrapA(P.travel + P.dir * P.A - headingOfBoard(board));
+    const want = Q_KH * err;
+    const wCmd = Math.max(-Q_WMAX, Math.min(Q_WMAX, want));
+    P.sat = Math.abs(want) > Q_WMAX ? 1 : 0;
+    P.wc = wCmd;
+    const f = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+    const h = Math.hypot(f.x, f.z);
+    if (h < 0.2) return;
+    const fx = f.x / h, fz = f.z / h;
+    const c = board.centerOfMass;
+    qS.set(fz, 0, -fx);
+    // The board's own yaw response: (r x s) . I^-1 (r x s) = L^2 I^-1_yy for r = L f and s = (fz, 0, -fx).
+    const invYaw = (board.inverseEffectiveMass(qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz), qS) - board.inverseEffectiveMass(c, qS)) / (Q_LEVER * Q_LEVER);
+    if (!(invYaw > 0)) return;
+    // The torque about +y of +J s at +L f and -J s at -L f is 2 L J; the yaw rate changes by 2 L J I^-1_yy.
+    if (HANDS.has('yaw')) {
+      // Y: the command served inside the solve over the next step; `tau` is the mean moment over the step just run.
+      const sh = solveHand(board);
+      P.tau = sh.yy / STEP;
+      sh.yy = 0; sh.yq = 0; sh.ym = 0;
+      sh.yawCmd = wCmd;
+      sh.fresh = true;
+      return;
+    }
+    const J = (wCmd - board.angularVelocity.y) / (2 * Q_LEVER * invYaw);
+    P.tau = (2 * Q_LEVER * J) / STEP;
+    board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
+    board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
+  };
+  /** 3.9q phase 13: the slide's hold, after the step's last row of a `hisway:slip<N>` ride (amendment U); its `sh` row. */
+  // 3.9q phase 13 (amendment U.7): `SLIPHOLD=sys` takes the slide and the path from the system's velocity (board and
+  // rider) through the water at the board, gain 4/s, clamp 1.5 rad/s; unset, U.2's hold as it rode.
+  const U_SYS = process.env.SLIPHOLD === 'sys';
+  const U_K = U_SYS ? 4 : 10, U_WMAX = U_SYS ? 1.5 : 3;
+  const uState = new WeakMap<object, { sig: number; flag: number; psi: number }>();
+  const uSample = createWaterSample();
+  const uF = new Vector3(), uU = new Vector3(), uL = new Vector3();
+  const slipHold = (session: RideSession, deg: number): Record<string, unknown> | null => {
+    const P = pstates.get(session);
+    if (!P || !P.placed || P.band !== 'slip') return null;
+    const board = session.board;
+    const p = board.position;
+    const under = water.sampleAt(p.x, p.y, p.z, uSample);
+    const wx = under.outsideDomain ? 0 : under.flowX, wy = under.outsideDomain ? 0 : under.flowY, wz = under.outsideDomain ? 0 : under.flowZ;
+    uF.set(0, 0, 1).applyQuaternion(board.orientation);
+    uU.set(0, 1, 0).applyQuaternion(board.orientation);
+    uL.crossVectors(uU, uF);
+    const bx = board.velocity.x - wx, by = board.velocity.y - wy, bz = board.velocity.z - wz;
+    const slipB = Math.atan2(bx * uL.x + by * uL.y + bz * uL.z, Math.max(bx * uF.x + by * uF.y + bz * uF.z, 1e-6));
+    let rx = bx, ry = by, rz = bz;
+    if (U_SYS) {
+      const rd = session.rider as Any;
+      const mb = board.mass, mr = rd.mass as number, rv = rd.velocity;
+      rx = (mb * board.velocity.x + mr * rv.x) / (mb + mr) - wx;
+      ry = (mb * board.velocity.y + mr * rv.y) / (mb + mr) - wy;
+      rz = (mb * board.velocity.z + mr * rv.z) / (mb + mr) - wz;
+    }
+    const slip = U_SYS ? Math.atan2(rx * uL.x + ry * uL.y + rz * uL.z, Math.max(rx * uF.x + ry * uF.y + rz * uF.z, 1e-6)) : slipB;
+    const psi = Math.atan2(rx, rz);
+    let st = uState.get(session);
+    if (!st) {
+      const flag = Math.abs(uL.y) < Math.sin(Math.PI / 180) ? 1 : 0;
+      st = { sig: flag ? 1 : (uL.y < 0 ? 1 : -1), flag, psi };
+      uState.set(session, st);
+    }
+    const wPath = Number.isFinite(st.psi) ? wrapA(psi - st.psi) / STEP : 0;
+    st.psi = psi;
+    const target = (st.sig * deg * Math.PI) / 180;
+    const want = wPath + U_K * (slip - target);
+    const wCmd = Math.max(-U_WMAX, Math.min(U_WMAX, want));
+    const before = board.angularVelocity.y;
+    let tau = 0;
+    let yawRow: SolveHand | null = null;
+    const f = uF;
+    const h = Math.hypot(f.x, f.z);
+    if (h >= 0.2) {
+      const fx = f.x / h, fz = f.z / h;
+      const c = board.centerOfMass;
+      qS.set(fz, 0, -fx);
+      const invYaw = (board.inverseEffectiveMass(qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz), qS) - board.inverseEffectiveMass(c, qS)) / (Q_LEVER * Q_LEVER);
+      if (HANDS.has('yaw')) {
+        yawRow = solveHand(board);
+      } else if (invYaw > 0) {
+        const J = (wCmd - board.angularVelocity.y) / (2 * Q_LEVER * invYaw);
+        tau = (2 * Q_LEVER * J) / STEP;
+        board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
+        board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
+      }
+    }
+    // Y: inside the solve, the row reports the hand's mean moments over the step just run, and the command is set for the next.
+    let yawExtra: Record<string, unknown> = {};
+    if (yawRow) {
+      tau = yawRow.yy / STEP;
+      yawExtra = { yy: r(yawRow.yy / STEP, 3), yq: r(yawRow.yq / STEP, 3), ym: r(yawRow.ym / STEP, 3), inv: r(yawRow.inv, 4) };
+      yawRow.yy = 0; yawRow.yq = 0; yawRow.ym = 0;
+      yawRow.yawCmd = wCmd;
+      yawRow.fresh = true;
+    }
+    return {
+      ...yawExtra,
+      sig: st.sig, flag: st.flag, tgt: r((target * 180) / Math.PI, 3), slip: r((slip * 180) / Math.PI, 4), wB: r(before, 5), wA: r(board.angularVelocity.y, 5),
+      wc: r(wCmd, 5), wp: r(wPath, 5), tau: r(tau, 3), sat: Math.abs(want) > U_WMAX ? 1 : 0, wbA: v3(board.angularVelocity, 5),
+      ...(U_SYS ? { mode: 'sys', slipB: r((slipB * 180) / Math.PI, 4) } : {}),
+    };
+  };
+  /**
+   * 3.9q phase 14 (amendment V.2b): the bank hand's row for the step just run, and its setting for the next step (the
+   * face's axes from the water at the board now, the ramped target). Called after `slipHold`, on `hisway:bank<B>` only.
+   */
+  /**
+   * 3.9q phase 18 (amendment AA): the stick's steer that asks the lean toward the face. The side is read once, on the
+   * ride's first standing step (after the placement), from the board's left and the face's s at the board.
+   */
+  const lnSample = createWaterSample();
+  const leanSides = new WeakMap<object, number>();
+  const lnLeft = new Vector3();
+  const leanStick = (session: RideSession, since: number, standing: boolean, deg: number): number => {
+    if (!standing || !(since > 0) || !session.rider.attached) return 0;
+    let side = leanSides.get(session);
+    if (side === undefined) {
+      const board = session.board as Any;
+      const p = board.position as Vector3;
+      const under = water.sampleAt(p.x, p.y, p.z, lnSample);
+      const sx = under.outsideDomain ? 0 : under.slopeX, sz = under.outsideDomain ? 0 : under.slopeZ;
+      const nm = Math.hypot(sx, 1, sz);
+      const n = [-sx / nm, 1 / nm, -sz / nm];
+      const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+      const left = lnLeft.set(1, 0, 0).applyQuaternion(board.orientation);
+      side = left.x * s0[0] + left.y * s0[1] + left.z * s0[2] >= 0 ? 1 : -1;
+      leanSides.set(session, side);
+    }
+    return side * (deg / 50) * Math.min(1, since / V_RAMP);
+  };
+  /**
+   * 3.9q phase 21 (amendment AD): the side of the face for the offset aim, by leanStick's own rule (the board's left on
+   * the face's s at the board), read when the aim's state is made (the ride's first standing step); the lean arms' own
+   * side when the stick has read it already.
+   */
+  const ofLeft = new Vector3();
+  const offSide = (session: RideSession): number => {
+    const known = leanSides.get(session);
+    if (known !== undefined) return known;
+    const board = session.board as Any;
+    const p = board.position as Vector3;
+    const under = water.sampleAt(p.x, p.y, p.z, lnSample);
+    const sx = under.outsideDomain ? 0 : under.slopeX, sz = under.outsideDomain ? 0 : under.slopeZ;
+    const nm = Math.hypot(sx, 1, sz);
+    const n = [-sx / nm, 1 / nm, -sz / nm];
+    const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+    const left = ofLeft.set(1, 0, 0).applyQuaternion(board.orientation);
+    return left.x * s0[0] + left.y * s0[1] + left.z * s0[2] >= 0 ? 1 : -1;
+  };
+  const ofFwd = new Vector3();
+  const bkSample = createWaterSample();
+  const bankHold = (session: RideSession, tS: number, deg: number, body?: number): Record<string, unknown> => {
+    const board = session.board as Any;
+    const p = board.position as Vector3;
+    const under = water.sampleAt(p.x, p.y, p.z, bkSample);
+    let st = bankHands.get(board);
+    let n: number[], s: number[], t: number[];
+    const out = under.outsideDomain ? 1 : 0;
+    if (out && st) ({ n, s, t } = st);
+    else {
+      const sx = out ? 0 : under.slopeX, sz = out ? 0 : under.slopeZ;
+      const nm = Math.hypot(sx, 1, sz);
+      n = [-sx / nm, 1 / nm, -sz / nm];
+      const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+      const sm = Math.hypot(s0[0], s0[1], s0[2]);
+      s = sm > 1e-9 ? [s0[0] / sm, s0[1] / sm, s0[2] / sm] : [0, 0, 0];
+      t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]];
+    }
+    board.updateRotation();
+    const R = board.rotation as number[];
+    const bu = [R[1], R[4], R[7]], f = [R[2], R[5], R[8]], nl = [-R[0], -R[3], -R[6]];
+    const dot = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const beta = Math.atan2(dot(bu, s), dot(bu, n));
+    const w = board.angularVelocity as Vector3;
+    const first = st ? 0 : 1;
+    if (!st) {
+      st = { armed: false, tgt: beta, b0: beta, integ: 0, n, s, t, qH: 0, qHb: 0, mH: 0, sat: 0, span: 0, w0: null, wE: null, ...(body ? { body } : {}) };
+      bankHands.set(board, st);
+    }
+    // The board's own f.I.(w_end - w_start) and -left.I.(w_end - w_start) over the step just run (w_end before the yaw
+    // hand, from the substeps).
+    let qAct: number | null = null, mAct: number | null = null;
+    if (st.w0 && st.wE) {
+      const I = board.worldInertia as number[];
+      const d = [st.wE[0] - st.w0[0], st.wE[1] - st.w0[1], st.wE[2] - st.w0[2]];
+      const L = [I[0] * d[0] + I[1] * d[1] + I[2] * d[2], I[3] * d[0] + I[4] * d[1] + I[5] * d[2], I[6] * d[0] + I[7] * d[1] + I[8] * d[2]];
+      qAct = dot(f, L) / STEP;
+      mAct = dot(nl, L) / STEP;
+    }
+    const row: Record<string, unknown> = {
+      B: deg, first, out, tgt: r((st.tgt * 180) / Math.PI, 4), beta: r((beta * 180) / Math.PI, 4), bdot: r(w.x * t[0] + w.y * t[1] + w.z * t[2], 5), ft: r(dot(f, t), 5), lt: r(-dot(nl, t), 5),
+      qHb: r(st.qHb / STEP, 3), qH: r(st.qH / STEP, 3), mH: r(st.mH / STEP, 3), sat: r(st.sat / STEP, 4), span: r(st.span / STEP, 4), integ: r(st.integ, 3),
+      qAct: r(qAct, 3), mAct: r(mAct, 3), w0: st.w0 ? st.w0.map((x) => r(x, 5)) : null, wE: st.wE ? st.wE.map((x) => r(x, 5)) : null,
+    };
+    if (body) {
+      // Z.0: the step's share through the rider and its counts.
+      const sh = solveHand(board);
+      Object.assign(row, {
+        sig: body, pr: r((sh.pr ?? 0) / STEP, 3), pp: r((sh.pp ?? 0) / STEP, 3), pu: r((sh.pu ?? 0) / STEP, 3), nP: sh.nP ?? 0, nA: sh.nA ?? 0, nU: sh.nU ?? 0,
+        eq: r((sh.eq ?? 0) / STEP, 3), em: r((sh.em ?? 0) / STEP, 3), ey: r((sh.ey ?? 0) / STEP, 3), lin: r((sh.lin ?? 0) / STEP, 3),
+      });
+      sh.pr = 0; sh.pp = 0; sh.pu = 0; sh.nP = 0; sh.nA = 0; sh.nU = 0; sh.eq = 0; sh.em = 0; sh.ey = 0; sh.lin = 0;
+    }
+    // The next step's setting.
+    st.n = n; st.s = s; st.t = t;
+    st.tgt = st.b0 + ((deg * Math.PI) / 180 - st.b0) * Math.min(1, (tS + STEP) / V_RAMP);
+    st.armed = true;
+    st.w0 = null; st.wE = null;
+    return row;
+  };
+  /**
+   * 3.9q phase 15 (amendment W): the constant push's row for the step just run, and its setting for the next step (the
+   * ramp). Called after `slipHold`, on `hisway:rail<M>` and `hisway:nose<M>` only.
+   */
+  const bpSample = createWaterSample();
+  const pushHold = (session: RideSession, tS: number, axis: 'rail' | 'nose', M: number): Record<string, unknown> => {
+    const board = session.board as Any;
+    const p = board.position as Vector3;
+    const under = water.sampleAt(p.x, p.y, p.z, bpSample);
+    const out = under.outsideDomain ? 1 : 0;
+    const sx = out ? 0 : under.slopeX, sz = out ? 0 : under.slopeZ;
+    const nm = Math.hypot(sx, 1, sz);
+    const n = [-sx / nm, 1 / nm, -sz / nm];
+    const s0 = [-n[1] * n[0], 1 - n[1] * n[1], -n[1] * n[2]];
+    const sm = Math.hypot(s0[0], s0[1], s0[2]);
+    const s = sm > 1e-9 ? [s0[0] / sm, s0[1] / sm, s0[2] / sm] : [0, 0, 0];
+    const t = [n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]];
+    board.updateRotation();
+    const R = board.rotation as number[];
+    const bu = [R[1], R[4], R[7]], f = [R[2], R[5], R[8]], nl = [-R[0], -R[3], -R[6]];
+    const dot = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const beta = Math.atan2(dot(bu, s), dot(bu, n));
+    const ft = dot(f, t);
+    let ps = pushHands.get(board);
+    const first = ps ? 0 : 1;
+    if (!ps) {
+      ps = { armed: false, axis, M, sig: ft >= 0 ? 1 : -1, scale: 0, qH: 0, mH: 0, yH: 0, span: 0, w0: null, wE: null };
+      pushHands.set(board, ps);
+    }
+    let qAct: number | null = null, mAct: number | null = null;
+    if (ps.w0 && ps.wE) {
+      const I = board.worldInertia as number[];
+      const d = [ps.wE[0] - ps.w0[0], ps.wE[1] - ps.w0[1], ps.wE[2] - ps.w0[2]];
+      const L = [I[0] * d[0] + I[1] * d[1] + I[2] * d[2], I[3] * d[0] + I[4] * d[1] + I[5] * d[2], I[6] * d[0] + I[7] * d[1] + I[8] * d[2]];
+      qAct = dot(f, L) / STEP;
+      mAct = dot(nl, L) / STEP;
+    }
+    const row: Record<string, unknown> = {
+      axis, M, sig: ps.sig, flag: first && Math.abs(ft) < 0.1 ? 1 : 0, first, out, scale: r(ps.scale, 4),
+      beta: r((beta * 180) / Math.PI, 4), ft: r(ft, 5), lt: r(-dot(nl, t), 5),
+      qH: r(ps.qH / STEP, 3), mH: r(ps.mH / STEP, 3), yH: r(ps.yH / STEP, 3), span: r(ps.span / STEP, 4),
+      qAct: r(qAct, 3), mAct: r(mAct, 3), w0: ps.w0 ? ps.w0.map((x) => r(x, 5)) : null, wE: ps.wE ? ps.wE.map((x) => r(x, 5)) : null,
+    };
+    ps.scale = Math.min(1, (tS + STEP) / W_RAMP);
+    ps.armed = true;
+    ps.w0 = null; ps.wE = null;
+    return row;
+  };
+  /** A placed ride's read-only row after the step: the controller's reads before it, and the nose after it. */
+  const placedRow = (session: RideSession): Record<string, unknown> | null => {
+    const P = pstates.get(session);
+    if (!P) return null;
+    return {
+      placed: P.placed ? 1 : 0, st: r(P.stick, 4), dir: P.dir, k: r(P.k * DEG, 3), shift: P.shift, aim: r(P.aim * DEG, 3), ffB: r(P.ff, 4), c: r(P.c, 3), fd: r(P.fd, 3), vWB: r(P.vW, 3),
+      nose: r((P.dir * wrapA(headingOfBoard(session.board) - P.travel) * 180) / Math.PI, 3),
+      ...(P.band !== undefined ? { arm: P.band, A: r(P.A * DEG, 3), T: r(P.T * DEG, 3), aoc: r(P.aoc, 3), tau: r(P.tau, 2), sat: P.sat, wc: r(P.wc, 4) } : {}),
+    };
+  };
+  // 3.9q phase 8 (b), amendment P: the peel prints (`PEEL=on`; header).
+  const PEEL = process.env.PEEL === 'on';
+  const PEEL_BREAK = 0.3, PEEL_MAX = 400;
+  const grid = solver as Any;
+  const GX0 = grid.xCenters[0] as number, GX1 = grid.xCenters[grid.nx - 1] as number, GZ0 = grid.zEdges[0] as number, GZ1 = grid.zEdges[grid.nz] as number;
+  const inside = (x: number, z: number): boolean => x >= GX0 && x <= GX1 && z >= GZ0 && z <= GZ1;
+  interface CrestPt { x: number; z: number; a: number; eta: number }
+  /** The highest surface across the wave from (x, z): a seaward along -d, from lo to hi m, 0.5 m steps; null if a station is outside. */
+  const crestAcross = (x: number, z: number, dx: number, dz: number, lo: number, hi: number): CrestPt | null => {
+    let best: CrestPt | null = null;
+    for (let a = lo; a <= hi + 1e-9; a += 0.5) {
+      const cx = x - a * dx, cz = z - a * dz;
+      if (!inside(cx, cz)) return null;
+      const e = etaAt(cx, cz);
+      if (!best || e > best.eta) best = { x: cx, z: cz, a, eta: e };
+    }
+    return best;
+  };
+  /** The face's height at a crest point: the crest less the lowest surface within 25 m in front (shoreward, 1 m steps). */
+  const faceAt = (c: CrestPt, dx: number, dz: number): number => {
+    let m = Number.POSITIVE_INFINITY;
+    for (let a = 1; a <= 25; a += 1) {
+      const x = c.x + a * dx, z = c.z + a * dz;
+      if (!inside(x, z)) break;
+      m = Math.min(m, etaAt(x, z));
+    }
+    return Number.isFinite(m) ? c.eta - m : 0;
+  };
+  /** The strongest breaking within 3 m across of a crest point, in water deeper than 0.5 m. */
+  const breakNear = (c: CrestPt, dx: number, dz: number): number => {
+    let m = 0;
+    for (let a = -3; a <= 3 + 1e-9; a += 0.5) {
+      const x = c.x - a * dx, z = c.z - a * dz;
+      if (!inside(x, z)) continue;
+      const i = solver.cellIndex(x, z);
+      if (solver.restLevel - solver.bed[i] > 0.5 && solver.h[i] > 0.05) m = Math.max(m, sim.breaking.strength[i]);
+    }
+    return m;
+  };
+  /** One metre along the crest (side sigma along t = (dz, -dx)), the crest re-found within 4 m across; null at the edge. */
+  const crestStep = (c: CrestPt, dx: number, dz: number, sigma: number): CrestPt | null => crestAcross(c.x + sigma * dz, c.z - sigma * dx, dx, dz, -4, 4);
+  /** The rider's walk: the first breaking station, the first station under half the face H0, and where it stopped. */
+  const walkSide = (c0: CrestPt, dx: number, dz: number, sigma: number, H0: number): { brk: number | null; bs: number | null; bx: number | null; end: number | null; edge: number | null } => {
+    let c: CrestPt | null = c0;
+    let brk: number | null = null, bs: number | null = null, bx: number | null = null, end: number | null = null, edge: number | null = null;
+    for (let s = 0; s <= PEEL_MAX; s += 1) {
+      if (s > 0) {
+        c = crestStep(c as CrestPt, dx, dz, sigma);
+        if (!c) { edge = s; break; }
+      }
+      const cc = c as CrestPt;
+      if (brk === null) { const b = breakNear(cc, dx, dz); if (b >= PEEL_BREAK) { brk = s; bs = b; bx = cc.x * dz - cc.z * dx; } }
+      if (end === null && s > 0 && faceAt(cc, dx, dz) < 0.5 * H0) end = s;
+      if (brk !== null && end !== null) break;
+    }
+    return { brk, bs: r(bs, 3), bx: r(bx, 3), end, edge };
+  };
+  const peelLast = new WeakMap<object, { t: number; p: number | null; m: number | null }>();
+  /** The `pl` row (every 15 steps from the stand). */
+  const peelRow = (session: RideSession, frame: WaveFrame, t: number): Record<string, unknown> => {
+    const board = session.board;
+    const p = board.position;
+    const dx = frame.directionX, dz = frame.directionZ;
+    const c0 = crestAcross(p.x, p.z, dx, dz, -5, 40);
+    if (!c0) return { ok: 0 };
+    const H0 = faceAt(c0, dx, dz);
+    const plus = walkSide(c0, dx, dz, 1, H0), minus = walkSide(c0, dx, dz, -1, H0);
+    const last = peelLast.get(session);
+    const rate = (now: number | null, before: number | null | undefined, sigma: number) => (last && now !== null && before !== null && before !== undefined ? r((sigma * (now - before)) / (t - last.t), 3) : null);
+    const row = {
+      ok: 1, a0: c0.a, H0: r(H0, 3), side: Math.sign(board.velocity.x * dz - board.velocity.z * dx) || 1, al: r(p.x * dz - p.z * dx, 3),
+      p: [plus.brk, plus.bs, plus.end, plus.edge, plus.bx], m: [minus.brk, minus.bs, minus.end, minus.edge, minus.bx],
+      prP: rate(plus.bx, last?.p, 1), prM: rate(minus.bx, last?.m, -1),
+    };
+    peelLast.set(session, { t, p: plus.bx, m: minus.bx });
+    return row;
+  };
+  /** The once-per-wave front (`pf`, every 0.5 s from the wave's first stand, 8 s). */
+  interface Front { next: number; until: number; ref?: CrestPt }
+  const fronts = new WeakMap<object, Front>();
+  const frontRow = (trial: { riders: { standAt?: number; session: RideSession; v: Variant }[]; index: number }, t: number): void => {
+    let first: { standAt?: number; session: RideSession; v: Variant } | undefined;
+    for (const rider of trial.riders) if (rider.standAt !== undefined && (!first || rider.standAt < (first.standAt as number))) first = rider;
+    if (!first) return;
+    let F = fronts.get(trial);
+    if (!F) { F = { next: first.standAt as number, until: (first.standAt as number) + 8 + 1e-6 }; fronts.set(trial, F); }
+    if (t < F.next - 1e-6 || t > F.until) return;
+    F.next += 0.5;
+    const dx = Math.sin(direction), dz = Math.cos(direction);
+    const at = F.ref ?? first.session.board.position;
+    const c0 = F.ref ? crestAcross(at.x, at.z, dx, dz, -10, 10) : crestAcross(at.x, at.z, dx, dz, -5, 40);
+    const out: Record<string, unknown> = { kind: 'pf', wave: trial.index, tW: r(t - (first.standAt as number), 3) };
+    if (!c0) { for (const v of new Set(trial.riders.map((x) => x.v))) emitTo(v, { ...out, ok: 0 }); return; }
+    F.ref = c0;
+    const segs: (number | null)[][] = [];
+    const Hs: (number | null)[][] = [];
+    const edges: number[] = [];
+    for (const sigma of [-1, 1]) {
+      let c: CrestPt | null = c0;
+      let open: number | null = null, peak = 0;
+      let s = 0;
+      for (; s <= PEEL_MAX; s += 1) {
+        if (s > 0) { c = crestStep(c as CrestPt, dx, dz, sigma); if (!c) break; }
+        const cc = c as CrestPt;
+        if (s % 10 === 0 && (sigma > 0 || s > 0)) Hs.push([sigma * s, r(faceAt(cc, dx, dz), 3)]);
+        const b = breakNear(cc, dx, dz);
+        if (b >= PEEL_BREAK) { if (open === null) { open = s; peak = 0; } peak = Math.max(peak, b); }
+        else if (open !== null) { segs.push([sigma * open, sigma * (s - 1), r(peak, 3)]); open = null; }
+      }
+      if (open !== null) segs.push([sigma * open, sigma * (s - 1), r(peak, 3)]);
+      edges.push(sigma * s);
+    }
+    Hs.sort((a, b) => (a[0] as number) - (b[0] as number));
+    for (const v of new Set(trial.riders.map((x) => x.v))) emitTo(v, { ...out, ok: 1, x: r(c0.x, 3), z: r(c0.z, 3), al: r(c0.x * dz - c0.z * dx, 3), eta: r(c0.eta, 3), edges, segs, Hs });
+  };
+  // 3.9q 1c: the body tap (read only; `BODY=on`, S-line rides only).
+  const BODY = process.env.BODY === 'on';
+  const BODY_SCRIPT = 'hisway:sline';
+  const glb = BODY ? readFileSync('public/assets/surfers/surfer1.glb') : undefined;
+  const glbBytes = glb ? glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength) : undefined;
+  interface BodyTap { motion: RiderMotion; state: RiderVisualState; rig: BodyRig; snapshot: Float64Array; pose: Float64Array; file?: string; point: Vector3 }
+  const bodies = new WeakMap<object, BodyTap>();
+  const bodyOf = (session: RideSession): BodyTap => {
+    let tap = bodies.get(session);
+    if (!tap) {
+      tap = { motion: new RiderMotion(), state: createRiderVisualState(), rig: bodyRig(glbBytes as ArrayBuffer), snapshot: new Float64Array(RIDER_SNAPSHOT.length), pose: new Float64Array(8), point: new Vector3() };
+      bodies.set(session, tap);
+    }
+    return tap;
+  };
+  /** One frame of the page's drawing (`PhysicalMode` 2745-2763), then, standing, the row. */
+  const bodyStep = (rider: { script: Script; session: RideSession; v: { name: string }; standAt?: number }, t: number, wave: number, paddling: boolean): void => {
+    const { session } = rider;
+    const tap = bodyOf(session);
+    const board = session.board;
+    const rd = session.rider as Any;
+    const { state, snapshot, pose } = tap;
+    writeRiderSnapshot(session, session.rider.attached && session.rider.popUpCue, snapshot, tap.point);
+    board.position.toArray(pose, 0);
+    board.orientation.toArray(pose, 3);
+    pose[7] = 1;
+    readRiderSnapshot(snapshot, pose, state);
+    state.separation = session.separation;
+    const stance = session.rider.stance;
+    state.stance = stance;
+    // `?flows=three` (his address): the rig's lead reads the plan's look (`status.ride.look`, `flowLook` while attached).
+    const flows = rd.flows ? true : false;
+    state.look = flows ? (session.rider.attached ? rd.flowLook : 0) : 0;
+    state.steer = flows ? state.look : rd.steer;
+    tap.motion.update(state, t);
+    state.stroking = paddling && state.phase === 'prone' ? 1 : 0;
+    state.clock = t;
+    const standing = rider.standAt !== undefined && session.rider.attached && session.phase === 'standing';
+    // The physics' own body, read from the seven points before the drawing blends them in place.
+    let phys: Record<string, unknown> | undefined;
+    if (standing) {
+      const pts = measurePoints(state, stance);
+      const pelvis = state.points[POINT.pelvis];
+      phys = {
+        pTF: r(pts.trunkFlexion, 3), pTP: r(pts.trunkPitch, 3), pLegL: r(pelvis.distanceTo(state.points[POINT.leftFoot]), 4), pLegR: r(pelvis.distanceTo(state.points[POINT.rightFoot]), 4),
+        legLen: r(rd.legLength, 4), legExt: r(rd.leg.extension, 4), legH: r(rd.leg.height, 4), dep: r(rd.heldDepth, 4),
+        // 3.9q amendment 2 (2.2): the physics' line, its feet's midpoint to the torso point, in the plane behind the board.
+        pL: r(behindLean(state.points[POINT.torso].clone().sub(state.points[POINT.leftFoot].clone().add(state.points[POINT.rightFoot]).multiplyScalar(0.5)), behindFrame(state.boardQuaternion, stance)), 3),
+      };
+    }
+    tap.rig.body.update(state);
+    if (!standing || !phys) return;
+    const drawn = bodyMeasures(tap.rig, state, stance);
+    const side = new Vector3(1, 0, 0).applyQuaternion(rd.heading);
+    const up = new Vector3(0, 1, 0).applyQuaternion(board.orientation);
+    const roll = Math.atan2(up.dot(side), up.y);
+    const S = sstates.get(session);
+    if (!tap.file) {
+      tap.file = `${OUT_DIR_BODY}/${rider.v.name}/${GROUP_BODY}_s${SEED_BODY}_w${wave}.jsonl`;
+      mkdirSync(dirname(tap.file), { recursive: true });
+      writeFileSync(tap.file, `${JSON.stringify({ kind: 'bodyMeta', variant: rider.v.name, seed: SEED_BODY, wave, script: rider.script.name, skeleton: 'surfer1.glb (readGlbSkeleton)', stance, headLength: r(tap.rig.headLength, 4), height: SURFER1_HEIGHT, dir: S?.dir ?? null })}\n`);
+    }
+    const w = board.angularVelocity;
+    appendFileSync(tap.file, `${JSON.stringify({
+      kind: 'k', tS: r(t - (rider.standAt as number), 4), ph: S?.phase ?? null, turn: S?.turn ?? 0, tTurn: S && (S.phase === 1 || S.phase === 2) ? r(t - (rider.standAt as number) - S.since, 4) : null, dir: S?.dir ?? null,
+      ...drawn,
+      roll: r(roll * DEG, 3), yr: r(w.y * DEG, 3), yrB: r(w.dot(up) * DEG, 3), yrM: r(state.yawRate * DEG, 3), vG: r(Math.hypot(board.velocity.x, board.velocity.z), 3), vW: r(vThrough(board, water).vW, 3),
+      st: r(state.steer, 4), steer: r(rd.steer, 4),
+      ...phys,
+    })}\n`);
+  };
+  for (const v of variants) {
+    emitTo(v, { kind: 'control', mode: 'organic', knobs: KNOBS, paceK: v.paceK, dip: DIP, dipBack: DIP_BACK, bare: BARE, swell: SWELL, hs: config.significantHeight, tp: config.peakPeriod, seed: SEED, periods: PERIODS, scripts: SCRIPTS.map((s) => s.name), search: v.search, riderOptions: v.opts, cAt: C_AT, turnAt: TURN_AT, turnFor: v.turnFor, hold: v.hold, trimSpeed: TRIM_SPEED, spinUp: (Date.now() - wall) / 1000, variant: v.name, variants: variants.map((x) => x.name), seaSearch: search });
+    emitTo(v, { kind: 'built', switches: printedSwitches(v.search, v.config) });
+  }
+  interface Rider {
+    v: Variant; script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
+    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean;
+  }
+  interface Trial { placed: number; riders: Rider[]; index: number }
+  const trials: Trial[] = [];
+  const active: Trial[] = [];
+  const direction = (config.directionDegrees * Math.PI) / 180;
+  const place = (index: number): Trial => {
+    const trial: Trial = { placed: sim.solver.time, index, riders: [] };
+    for (const v of variants) for (const script of SCRIPTS) {
+      const session = new RideSession(v.opts as ConstructorParameters<typeof RideSession>[0]);
+      // 3.9q phase 3: `balance.railCap`, as the constructor sets it.
+      if (v.railCap !== undefined) (session.rider as Any).railCap = (v.railCap * Math.PI) / 180;
+      // 3.9q phase 13 (U.6): on this board alone, each side fin's spec is replaced by a copy with the variant's toe (the
+      // spec objects are shared module constants, so they are copied, never written); `finForce` and the fins' tap read it.
+      if (v.finToe !== undefined) {
+        const foils = (session.board as Any).foils as Any[];
+        let swapped = 0;
+        for (const foil of foils) if (foil.kind === 'fin' && foil.fin && foil.fin.side !== 0) { foil.fin = { ...foil.fin, toe: (v.finToe * Math.PI) / 180 }; swapped++; }
+        if (swapped !== 2) throw new Error(`finToe: expected 2 side fins, swapped ${swapped}`);
+      }
+      session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
+      trial.riders.push({ v, script, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seenBehind: false, done: false });
+    }
+    return trial;
+  };
+  // 3.6c (M1): bare boards, each copied from a ridden board at tS 0.5 s and stepped on the same water, no rider.
+  const bares = new Map<Rider, { board: Any; left: number; wave: number; k: number }>();
+  // 3.8j: no bare boards (`BARE` is not supported with variants), so `spawnBare` is gone; `stepBares` steps none.
+  const stepBares = (): void => {
+    for (const b of bares.values()) {
+      if (b.left <= 0) continue;
+      b.board.step(STEP, water);
+      b.left -= 1;
+      b.k += 1;
+      const y = b.board.yaw;
+      const q = b.board.roll;
+      const sum = y.buoyancy + y.pressure + y.addedMass + y.radiation + y.friction + y.bed + y.fins + y.rails + y.froth + y.suction + y.gyro;
+      emit({
+        kind: 'bare', wave: b.wave, k: b.k, rider: y.rider, shipped: y.rider - y.duplicate + y.suction, dup: y.duplicate, sum, total: y.total,
+        fins: y.fins, rails: y.rails, pressure: y.pressure, buoyancy: y.buoyancy, addedMass: y.addedMass, radiation: y.radiation, froth: y.froth, bed: y.bed, suction: y.suction,
+        rollRider: q.rider, rollTotal: q.total, vG: Math.hypot(b.board.velocity.x, b.board.velocity.z), yawRate: b.board.angularVelocity.y, wetted: b.board.wettedArea,
+      });
+    }
+  };
+  // 3.8o amendment A1: each rider's own lean pace, read once before the knob first writes it.
+  const basePace = new WeakMap<object, number>();
+  const stepRider = (rider: Rider, t: number, trial: Trial): void => {
+    const { session } = rider;
+    const board = session.board;
+    const frame: WaveFrame = rider.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
+    if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) rider.seenBehind = true;
+    const closing = frame.crestSpeed - frame.speedShoreward;
+    const toCrest = rider.seenBehind && frame.valid && frame.aheadOfCrest > 0 && closing > 0.5 ? frame.aheadOfCrest / closing : Number.POSITIVE_INFINITY;
+    const prone = session.phase === 'prone';
+    if (rider.arrival === undefined && rider.seenBehind && frame.valid && frame.aheadOfCrest <= 0.5 && frame.crestSpeed > 2) rider.arrival = t;
+    const today = prone && (session.rider.popUpCue || inTakeOffWindow(frame));
+    const cue = prone && playerCue(today, today && CUE_LATER ? speedThroughWater(board, water, cueSample) : 0, CUE_LATER);
+    if (cue && rider.cueAt === undefined) rider.cueAt = t;
+    if (today && rider.todayAt === undefined) rider.todayAt = t;
+    let pop = false;
+    if (prone && rider.popAt === undefined && rider.seenBehind) {
+      if (!rider.sprinting && toCrest <= SPRINT) rider.sprinting = true;
+      if (cue && !rider.script.twin) pop = true;
+    }
+    if (pop) rider.popAt = t;
+    const since = rider.standAt === undefined ? -1 : t - rider.standAt;
+    const standing = session.phase === 'standing';
+    const stance = stanceInput(rider.script, standing, since, standing, session, rider.v.turnFor);
+    // 3.9q: the S-line's stick (only on an S-line ride; every other ride's steer is the script's).
+    const sStick = slineStick(rider, since, standing, trial.index);
+    // 3.9r (D3): the snap in the down turn's place (his way around Snap: header).
+    if (rider.script.snapTurn && standing) {
+      const S = sstates.get(session);
+      if (S) {
+        if (S.phase === 2) { stance.snap = 1; if (since - S.since >= SNAP_OVERLAP - 1e-9) delete stance.compress; }
+        else if (Number.isFinite(S.relAt) && since - S.relAt < SNAP_BACK - 1e-9) delete stance.compress;
+      }
+    }
+    // 3.9q phase 8 (b): the placed ride's stick (only on `hisway:place`).
+    const pStick = sStick === undefined ? placedStick(rider, since, standing, frame) : undefined;
+    // 3.9q phase 18 (amendment AA): the lean asked toward the face (only on `:lean<D>`).
+    const lStick = rider.script.leanDeg !== undefined ? leanStick(session, since, standing, rider.script.leanDeg) : undefined;
+    const steer = lStick !== undefined ? lStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
+    delete stance.steer;
+    const trim = trimOf(rider.script, standing, since, session, water);
+    const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
+    // 3.8o amendment A1: the reversal's lean pace (only with paceK ≠ 1, only on a reversal ride).
+    if (rider.v.paceK !== 1 && rider.script.pattern === 'rev') {
+      const rd = session.rider as Any;
+      let base = basePace.get(rd);
+      if (base === undefined) { base = rd.leanPace as number; basePace.set(rd, base); }
+      const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
+      rd.leanPace = reversed ? base * rider.v.paceK : base;
+    }
+    session.step(STEP, water, input);
+    // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
+    if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);
+    const emit = (line: unknown): void => emitTo(rider.v, line);
+    if (session.phase === 'standing' && rider.standAt === undefined) {
+      rider.standAt = t;
+      emit({ kind: 'stand', script: rider.script.name, wave: trial.index, t: r(t), sea: r(trial.placed + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });
+      // 3.9q phase 8 (b): the placed ride goes on the keep-pace line now, before this step's rows.
+      if (rider.script.placed) placeOnLine(rider, frame, trial.index);
+      // 3.9q phase 5: the frozen and heave tables must not be read with the rail table pushed.
+      if (rider.v.railRows !== undefined) assertNoSink((session.rider as Any).predictor?.weights, rider.v.railRows);
+      if (!rider.v.weights) {
+        rider.v.weights = true;
+        const w = (session.rider as Any).predictor?.weights;
+        emit({ kind: 'weights', plantFloor: w?.plantFloor ?? null, plantSpeed: w?.plantSpeed ?? null, weights: w ?? null });
+      }
+    }
+    // 3.9q 1c: the body tap (read only), S-line rides only, every step from placement.
+    if (BODY && rider.script.name === BODY_SCRIPT) bodyStep(rider, t, trial.index, input.paddle);
+    const attached = session.rider.attached;
+    // 3.9q phase 19 (amendment AB): the balance keeps a copy of each tick's design from here on (read only).
+    if (LQTAP && attached && (session.rider as Any).predictor) (session.rider as Any).predictor.keepDesign = true;
+    if (rider.script.twin) {
+      if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
+    } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
+      emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
+      const o = onsetRow(session);
+      if (o) emit({ kind: 'o', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...o });
+      const w = wobbleRow(session, Math.round(t / STEP));
+      if (w) emit({ kind: 'w', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...w });
+      // 3.8h: the speed's budget and the wave frame (read only); 3.8j's columns with it.
+      const b = budgetRow(session, water, frame);
+      if (b) emit({ kind: 'b', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...b });
+      // 3.9q phase 11 (b): the fins' tap, to its own file (read only; FINTAP=on).
+      const fnRow = FINTAP ? finRow(session, water) : null;
+      if (fnRow) appendFileSync(rider.v.out.replace(/\.jsonl$/, '.fin.jsonl'), `${JSON.stringify({ kind: 'fn', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...fnRow })}\n`);
+      // 3.8l: the pitch ledger (read only).
+      const pRow = PITCH ? pitchRow(session) : null;
+      if (pRow) emit({ kind: 'p', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...pRow });
+      // 3.8o: the bank ledger's roll views (read only).
+      const rRow = rollRow(session);
+      if (rRow) emit({ kind: 'r', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...rRow });
+      // 3.9q: the S-line's row (read only; S-line rides only).
+      const sRow = rider.script.sline !== undefined && attached ? slineRow(session) : null;
+      if (sRow) emit({ kind: 's', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), st: r(steer, 4), ...sRow });
+      // 3.9r: the snap's tap (read only; S-line rides only, SNAPTAP=on).
+      if (SNAPTAP && rider.script.sline !== undefined) {
+        const S = sstates.get(session);
+        emit({ kind: 'sn', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), sp: S?.phase ?? null, dir: S?.dir ?? null, tn: S?.turn ?? null, S: attached ? slineRow(session) : null, ...snapRow(session, water) });
+      }
+      // 3.9q phase 8 (b): the placed ride's row, and the peel prints every 15 steps (read only).
+      const ptRow = rider.script.placed && attached ? placedRow(session) : null;
+      if (ptRow) emit({ kind: 'pt', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...ptRow });
+      // 3.9q phase 13 (amendment U): the rider's mean contact force over the step (read only).
+      if (PROBE && attached && session.phase === 'standing') emit({ kind: 'lc', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), cf: v3((session.rider as Any).contact.force, 3) });
+      if (PEEL && attached && session.phase === 'standing' && Math.round((t - rider.standAt) / STEP) % 15 === 0) emit({ kind: 'pl', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...peelRow(session, frame, t) });
+    }
+    // 3.9q phase 13 (amendment U): the slide's hold, after every row of this step (only on `hisway:slip<N>`).
+    if (rider.script.band === 'slip' && rider.standAt !== undefined && session.rider.attached && session.phase === 'standing') {
+      const shRow = slipHold(session, rider.script.slipDeg ?? 0);
+      if (shRow) emit({ kind: 'sh', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...shRow });
+      // 3.9q phase 16 (amendment X): the added-mass entry's split for the step just run.
+      if (AMTAP) {
+        const am = amRow(session.board, STEP);
+        if (am) emit({ kind: 'am', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...am });
+      }
+      // 3.9q phase 14 (amendment V): the bank hand's row and its setting for the next step (only on `hisway:bank<B>`).
+      if (rider.script.bankDeg !== undefined) emit({ kind: 'bk', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...bankHold(session, t - rider.standAt, rider.script.bankDeg, rider.script.bankBody) });
+      // 3.9q phase 17 (amendment Z): the body's place, every standing step of a bank arm.
+      // (Phase 18: every held arm, so `hisway:slip0`, the lean arms' reference, has them too.)
+      if (BODYROW) {
+        const rd = session.rider as Any, bd = session.board as Any;
+        bd.updateRotation();
+        const R = bd.rotation as number[];
+        const rpos = rd.position as Vector3, bpos = bd.position as Vector3, base = rd.baseWorld as Vector3, up = rd.up as Vector3;
+        emit({
+          kind: 'bd', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt),
+          d: [r(rpos.x - bpos.x, 4), r(rpos.y - bpos.y, 4), r(rpos.z - bpos.z, 4)], db: [r(rpos.x - base.x, 4), r(rpos.y - base.y, 4), r(rpos.z - base.z, 4)],
+          lf: [r(R[0], 5), r(R[3], 5), r(R[6], 5)], hw: r(bd.shape.maxWidth / 2, 4), up: [r(up.x, 5), r(up.y, 5), r(up.z, 5)], L: r(rd.legLength, 4),
+          aT: r(rd.ankleTorque, 3), bank: r(rd.bank?.angle, 5),
+          ...(rider.script.leanDeg !== undefined ? { ss: leanSides.get(session) ?? null } : {}),
+        });
+      }
+      // 3.9q phase 21 (amendment AD): the offset aim's integral, updated at the step's end for the next tick, and its row.
+      if (OFF_ON) {
+        const rd = session.rider as Any, bd = session.board as Any, pr = rd.predictor;
+        if (pr) {
+          const tS = t - rider.standAt;
+          let st = offByPredictor.get(pr);
+          if (!st || st.wave !== trial.index || st.standAt !== rider.standAt) {
+            st = { side: offSide(session), wave: trial.index, standAt: rider.standAt, cf: [], I: 0, sat: 0 };
+            offByPredictor.set(pr, st);
+          }
+          const f = rd.contact.force as Vector3;
+          st.cf.push([f.x, f.y, f.z]);
+          if (st.cf.length > OFF_MEAN) st.cf.shift();
+          const mc = [0, 1, 2].map((i) => st!.cf.reduce((a, v) => a + v[i], 0) / st!.cf.length);
+          const fw = ofFwd.set(0, 0, 1).applyQuaternion(bd.orientation);
+          const hn = Math.hypot(fw.x, fw.z);
+          const eA = [(st.side * fw.z) / hn, 0, (-st.side * fw.x) / hn];
+          const rpos = rd.position as Vector3, base = rd.baseWorld as Vector3;
+          const db = [rpos.x - base.x, rpos.y - base.y, rpos.z - base.z];
+          const tiltA = (v: number[]): number => Math.atan2(v[0] * eA[0] + v[2] * eA[2], v[1]) * DEG;
+          const offset = tiltA(db) - tiltA(mc);
+          const aTf = st.side * (rd.ankleTorque as number);
+          const err = OFFAIM - offset;
+          let dI = 0;
+          let mode = 0;
+          if (tS >= OFF_FROM - 1e-9) {
+            dI = Math.max(-OFF_RATE * STEP, Math.min(OFF_RATE * STEP, OFF_KI * err * STEP));
+            if ((dI > 0 && (aTf >= OFF_FREEZE || st.sat > 0)) || (dI < 0 && (aTf <= -OFF_FREEZE || st.sat < 0))) { dI = 0; mode = 1; }
+            if (st.I > 0 && aTf > OFF_SOLE) { dI = -Math.min(st.I, OFF_RATE * STEP); mode = 2; }
+            else if (st.I < 0 && aTf < -OFF_SOLE) { dI = Math.min(-st.I, OFF_RATE * STEP); mode = 2; }
+            st.I = Math.max(-OFF_CAP, Math.min(OFF_CAP, st.I + dI));
+          }
+          emit({
+            kind: 'oa', script: rider.script.name, wave: trial.index, tS: r(tS), side: st.side, n: st.cf.length,
+            line: r(tiltA(mc), 4), leg: r(tiltA(db), 4), off: r(offset, 4), err: r(err, 4), dI: r(dI, 6), I: r(st.I, 6), mode,
+            aTf: r(aTf, 3), sat: st.sat, tk: pr.ticks,
+          });
+        }
+      }
+      // 3.9q phase 19 (amendment AB): the ankle command's terms (read only).
+      if (LQTAP) {
+        const pr = (session.rider as Any).predictor;
+        const kept = pr?.kept;
+        if (pr && kept) {
+          const rr = (a: ArrayLike<number> | undefined, d = 6) => (a ? Array.from(a, (v) => r(v, d)) : null);
+          emit({
+            kind: 'lq', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt),
+            n: kept.k[0].length, tk: pr.ticks, rx: rr(pr.reference.x.slice(0, kept.k[0].length), 7), ru: rr(pr.reference.u, 7),
+            xh: rr(pr.predicted.slice(0, kept.k[0].length), 7), k0: rr(kept.k[0], 6), b0: r(pr.bias[0], 7),
+            raw: r(pr.raw[0], 7), sent: r(pr.sent[0], 7), lo: r(kept.least, 6), hi: r(kept.most, 6), pl: r(pr.planned?.[0] ?? 0, 7),
+            hb: r(pr.holdBank ?? 0, 7),
+            // 3.9q phase 20 (amendment AC): the last rewrite (only with AIMHOLD): its tick, the original raw and sent
+            // commands, the term taken out, the rewritten raw and sent, the filter's copy after it and before it, and
+            // the rider's held ankle command (the raw's negative).
+            ...(AIM_STATES.length > 0 ? (() => {
+              const a = aimReads.get(pr);
+              return a ? { am: { tk: a.tk, raw0: r(a.raw0, 9), sent0: r(a.sent0, 9), term: r(a.term, 9), raw1: r(a.raw1, 9), sent1: r(a.sent1, 9),
+                fc: r(a.fc, 9), fp: r(a.fp, 9), ar: r((session.rider as Any).heldAnkleRaw, 9), ...(OFF_ON ? { off: r(a.off, 9) } : {}) } } : { am: null };
+            })() : {}),
+          });
+        }
+      }
+      // 3.9q phase 15 (amendment W): the constant push's row and its ramp for the next step (only on `hisway:rail<M>`, `nose<M>`).
+      if (rider.script.push) emit({ kind: 'bp', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...pushHold(session, t - rider.standAt, rider.script.push.axis, rider.script.push.M) });
+    } else if (rider.script.bankDeg !== undefined) {
+      const st = bankHands.get(session.board);
+      if (st) st.armed = false;
+    } else if (rider.script.push) {
+      const ps = pushHands.get(session.board);
+      if (ps) ps.armed = false;
+    }
+    if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
+    if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
+    if (rider.standAt !== undefined && t - rider.standAt >= rider.v.hold) rider.done = true;
+    if (rider.passedAt !== undefined && t > rider.passedAt + 1) rider.done = true;
+    if (rider.popAt === undefined && rider.standAt === undefined && t > TRIAL - 1) rider.done = true;
+    if (rider.popAt !== undefined && rider.standAt === undefined && session.phase === 'prone' && t > rider.popAt + 3) rider.done = true;
+  };
+  const probeZ = startZ - CREST_PROBE;
+  const span = Math.round((0.5 * config.peakPeriod) / STEP);
+  const minRise = 0.3 * config.significantHeight;
+  const history: number[] = [];
+  let lastTrigger = Number.NEGATIVE_INFINITY;
+  const end = sim.solver.time + PERIODS * config.peakPeriod;
+  let waves = 0;
+  while (sim.solver.time < end || active.length > 0) {
+    sim.step(STEP);
+    const t = sim.solver.time;
+    if (t < end) {
+      history.push(water.surfaceAt(startX, probeZ));
+      if (history.length > span) history.shift();
+      const n = history.length;
+      if (n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= minRise
+        && t - lastTrigger > 0.4 * config.peakPeriod) {
+        lastTrigger = t;
+        waves += 1;
+        const trial = place(waves);
+        trials.push(trial);
+        active.push(trial);
+      }
+    }
+    for (let k = active.length - 1; k >= 0; k -= 1) {
+      const trial = active[k];
+      for (const rider of trial.riders) if (!rider.done) stepRider(rider, t - trial.placed, trial);
+      // 3.9q phase 8 (b): the wave's breaking front (read only, `PEEL=on`).
+      if (PEEL) frontRow(trial, t - trial.placed);
+      // The probes drop the whole trial at TRIAL s after placing it, which cut a late stand short of its hold. Here a
+      // rider that has not stood is dropped then exactly as before (so no rider stands that did not stand in the probes),
+      // and a rider that stood rides on to its hold or its fall.
+      if (t - trial.placed >= TRIAL) for (const rider of trial.riders) if (rider.standAt === undefined) rider.done = true;
+      if (trial.riders.every((rider) => rider.done)) active.splice(k, 1);
+    }
+    if (BARE) stepBares();
+  }
+  for (const trial of trials) for (const rider of trial.riders) {
+    emitTo(rider.v, {
+      kind: 'summary', mode: 'organic', swell: SWELL, seed: SEED, script: rider.script.name, wave: trial.index, placed: r(trial.placed), cue: r(rider.cueAt), pop: r(rider.popAt), stand: r(rider.standAt),
+      standSea: rider.standAt === undefined ? null : r(trial.placed + rider.standAt), fell: r(rider.fellAt),
+      fellAfterStand: rider.fellAt !== undefined && rider.standAt !== undefined ? r(rider.fellAt - rider.standAt) : null, cause: rider.cause ?? null,
+    });
+  }
+  for (const v of variants) emitTo(v, { kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9r, MODE=flat: D1 and the what-ifs on flat still water (header, item 3).
+// ---------------------------------------------------------------------------------------------------------------
+const FLAT_PRESS = Number(process.env.FLAT_PRESS ?? 1.0);
+const FLAT_AFTER = Number(process.env.FLAT_AFTER ?? 2.5);
+interface FlatCell { name: string; V: number; side: number; hold: number; stick: number; mode: 'his' | 'held' | 'carve'; whatif: string }
+function flatCells(): FlatCell[] {
+  const speeds = (process.env.SPEEDS ?? '7,9,11').split(',').map(Number);
+  const cells: FlatCell[] = [];
+  const add = (set: string, V: number, side: number, hold: number, stick: number, mode: FlatCell['mode'], whatif = ''): void => {
+    cells.push({ name: `${set}:v${V}:${side > 0 ? 'L' : 'R'}:h${hold}:s${stick}:${mode}${whatif ? `:${whatif}` : ''}`, V, side, hold, stick, mode, whatif });
+  };
+  for (const set of (process.env.CELLS ?? 'd1').split(',').filter(Boolean)) {
+    if (set === 'd1') {
+      for (const V of speeds) for (const side of [1, -1]) for (const hold of [0.6, 1.0]) {
+        for (const stick of [1, 0.8, 0.5]) add('d1', V, side, hold, stick, 'his');
+        add('d1', V, side, hold, 1, 'held');
+        add('d1', V, side, hold, 1, 'carve');
+        add('d1', V, side, hold, 0.5, 'carve');
+      }
+    } else if (set === 'x') {
+      for (const V of speeds) {
+        for (const M of [25, 50, 100, 200]) for (const side of V === speeds[Math.floor(speeds.length / 2)] ? [1, -1] : [1]) add('x', V, side, 1.0, 1, 'his', `couple${M}`);
+        for (const side of [1, -1]) {
+          for (const hold of [0.6, 1.0]) add('x', V, side, hold, 1, 'his', 'pace2');
+          add('x', V, side, 0.6, 1, 'his', 'pace8');
+          add('x', V, side, 0.6, 1, 'his', 'tail10');
+          add('x', V, side, 0.6, 1, 'his', 'notwist');
+        }
+      }
+    } else if (set === 'x2') {
+      // Amendment A: the lean leading a swing, and the rider's own twist as the swing's source (side L, hold 1.0).
+      for (const V of speeds) {
+        for (const M of [50, 100, 150]) {
+          add('x2', V, 1, 1.0, 1, 'his', `couple${M}@0.4/0.3`);
+          add('x2', V, 1, 1.0, 1, 'his', `pace8+couple${M}@0.4/0.3`);
+        }
+        add('x2', V, 1, 1.0, 1, 'his', 'tw100@0.3/0.2');
+        add('x2', V, 1, 1.0, 1, 'his', 'tw50@0.3/0.4');
+        add('x2', V, 1, 1.0, 1, 'his', 'pace8+tw100@0.4/0.2');
+      }
+    } else if (set === 'x3') {
+      // Amendment B: the shoulders' wind released through the hips (side L, hold 1.0): the twist's torque at its bound
+      // into the turn for 0.26 s, the twist asked following it to the range's other end and staying there.
+      for (const V of speeds) {
+        add('x3', V, 1, 1.0, 1, 'his', 'rel100@0.7/0.26');
+        add('x3', V, 1, 1.0, 1, 'his', 'rel100@0.4/0.26');
+        add('x3', V, 1, 1.0, 1, 'his', 'pace2+rel100@0.7/0.26');
+      }
+    } else if (set === 'smoke') {
+      for (const V of speeds) add('smoke', V, 1, 0.6, 1, 'his');
+    } else if (set === 's9') {
+      // 3.9s: the smoke cells (REGISTRATION.md §3).
+      for (const V of speeds) { add('s9', V, 1, 1.0, 1, 'his'); add('s9', V, 1, 1.0, 1, 'carve'); }
+    } else throw new Error(`unknown CELLS set ${set}`);
+  }
+  // 3.9s: `ONLY=<regex>` keeps the cells whose name matches.
+  const only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined;
+  return only ? cells.filter((cell) => only.test(cell.name)) : cells;
+}
+/** The what-ifs' state per rider (probe-only; a rider with no entry is untouched). */
+const flatCouple = new WeakMap<object, { M: number; n: number; j: number }>();
+const flatTwist = new WeakMap<object, { M: number }>();
+const flatNoTwist = new WeakSet<object>();
+const flatTwistRef = new WeakMap<object, { ref: number | undefined }>();
+{
+  const AR = AttachedRider.prototype as Any;
+  const coupleYaw = AR.coupleYaw;
+  AR.coupleYaw = function (this: Any, system: Float64Array, rhs: Float64Array, board: Any): unknown {
+    const tw = flatTwist.get(this);
+    if (tw && tw.M !== 0) this.twistBody.active = tw.M;
+    const out = coupleYaw.call(this, system, rhs, board);
+    const c = flatCouple.get(this);
+    if (c && c.M !== 0) { rhs[4] += this.substep * c.M; c.n += 1; c.j += this.substep * c.M; }
+    return out;
+  };
+  const twistStep = AR.twistStep;
+  AR.twistStep = function (this: Any, h: number): unknown {
+    const out = twistStep.call(this, h);
+    if (flatNoTwist.has(this)) this.twistAsked = 0;
+    const held = flatTwistRef.get(this);
+    if (held && held.ref !== undefined) this.twistAsked = held.ref;
+    return out;
+  };
+}
+function flatMode(): void {
+  const OUT_DIR = process.env.OUT_DIR;
+  if (!OUT_DIR) throw new Error('OUT_DIR is required');
+  const GROUP = process.env.GROUP ?? 'flat';
+  const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const cells = flatCells();
+  const wall = Date.now();
+  for (const entry of (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean)) {
+    const cut = entry.indexOf('=');
+    const name = cut < 0 ? entry : entry.slice(0, cut);
+    // 3.9s: the variant's entry arm, its key taken out of the address the game reads.
+    const parsed = entryOf(`${OWNER}${EXTRA}${cut < 0 ? '' : entry.slice(cut + 1)}`);
+    const search = parsed.search;
+    (globalThis as { location?: { search: string } }).location = { search };
+    const config = { ...surfZoneConfigFor(settings, 1, true), compute: 'cpu' } as Record<string, unknown>;
+    const opts: Record<string, unknown> = {};
+    for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
+    const out = `${OUT_DIR}/${name}/${GROUP}.jsonl`;
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, '');
+    const emitV = (line: unknown): void => appendFileSync(out, `${JSON.stringify(line)}\n`);
+    emitV({ kind: 'control', mode: 'flat', knobs: KNOBS, search, riderOptions: opts, cAt: C_AT, press: FLAT_PRESS, after: FLAT_AFTER, overlap: SNAP_OVERLAP, back: SNAP_BACK, trimSpeed: TRIM_SPEED, cells: cells.map((c) => c.name), variant: name });
+    emitV({ kind: 'built', switches: printedSwitches(search, config) });
+    if (parsed.arm) emitV({ kind: 'entry', arm: parsed.arm });
+    if (FINTAP) writeFileSync(out.replace(/\.jsonl$/, '.fin.jsonl'), '');
+    cells.forEach((cell, index) => {
+      const water = new PlaneWater();
+      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      session.place({ x: 0, z: 0, heading: 0, speed: cell.V, phase: 'standing', followSurface: true }, water);
+      if (parsed.arm) armEntry(session, parsed.arm);
+      const rd = session.rider as Any;
+      const script: Script = { name: cell.name, stance: 'compress', steer: 0, trim: 'release', twin: false, shape: 'step' };
+      const basePace = rd.leanPace as number;
+      const parts = cell.whatif.split('+').filter(Boolean);
+      const find = (re: RegExp): RegExpExecArray | null => parts.map((part) => re.exec(part)).find((hit) => hit !== null) ?? null;
+      const m = find(/^couple(\d+)(?:@([\d.]+)\/([\d.]+))?$/);
+      const couple = m ? { M: 0, n: 0, j: 0 } : undefined;
+      const paceK = find(/^pace(\d+)$/);
+      const relM = find(/^rel(\d+)@([\d.]+)\/([\d.]+)$/);
+      const twM = find(/^tw(\d+)@([\d.]+)\/([\d.]+)$/) ?? relM;
+      const twist = twM ? { M: 0 } : undefined;
+      const twistRef = relM ? { ref: undefined as number | undefined } : undefined;
+      if (twistRef) flatTwistRef.set(rd, twistRef);
+      if (couple) flatCouple.set(rd, couple);
+      if (twist) flatTwist.set(rd, twist);
+      if (parts.includes('notwist')) flatNoTwist.add(rd);
+      if (parts.some((part) => part !== 'tail10' && part !== 'notwist' && !/^(couple\d+(@[\d.]+\/[\d.]+)?|pace\d+|(tw|rel)\d+@[\d.]+\/[\d.]+)$/.test(part))) throw new Error(`unknown what-if ${cell.whatif}`);
+      const release = FLAT_PRESS + cell.hold;
+      const end = release + FLAT_AFTER;
+      emitV({ kind: 'cell', script: cell.name, wave: index, ...cell, press: FLAT_PRESS, release, end, meta: snapMeta(session) });
+      let fell: number | undefined;
+      let cause: string | undefined;
+      const steps = Math.round(end / STEP);
+      for (let n = 0; n < steps; n += 1) {
+        const t = n * STEP;
+        const held = t >= FLAT_PRESS - 1e-9 && t < release - 1e-9;
+        const snapHeld = held && cell.mode !== 'carve';
+        const input: Record<string, unknown> = { paddle: false, popUp: false, steer: held ? cell.stick * cell.side : 0 };
+        if (snapHeld) input.snap = 1;
+        const compressOn = t >= C_AT - 1e-9 && (cell.mode !== 'his' || (!(t >= FLAT_PRESS + SNAP_OVERLAP - 1e-9 && t < release - 1e-9) && !(t >= release - 1e-9 && t < release + SNAP_BACK - 1e-9)));
+        if (compressOn) input.compress = 1;
+        const trim = trimOf(script, true, t, session, water);
+        if (trim) input.trim = trim;
+        // The what-ifs' writes (probe-only), each inside its window.
+        if (paceK) rd.leanPace = snapHeld ? basePace * Number(paceK[1]) : basePace;
+        if (parts.includes('tail10')) rd.copShift = snapHeld ? -0.1 : 0;
+        if (couple && m) {
+          const from = FLAT_PRESS + (m[2] !== undefined ? Number(m[2]) : 0.3), till = from + (m[3] !== undefined ? Number(m[3]) : 0.5);
+          couple.M = t >= from - 1e-9 && t < till - 1e-9 ? cell.side * Number(m[1]) : 0;
+        }
+        if (twist && twM) {
+          const from = FLAT_PRESS + Number(twM[2]), till = from + Number(twM[3]);
+          twist.M = t >= from - 1e-9 && t < till - 1e-9 ? cell.side * Number(twM[1]) : 0;
+          // The release (`rel`): from its start the twist asked stands at the range's other end (the trunk left behind the board).
+          if (twistRef) twistRef.ref = t >= from - 1e-9 ? -cell.side * 0.785 : undefined;
+        }
+        if (Math.abs(t - FLAT_PRESS) < 1e-9 || Math.abs(t - release) < 1e-9) {
+          const fwd = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation);
+          emitV({ kind: 'ev', script: cell.name, wave: index, what: Math.abs(t - FLAT_PRESS) < 1e-9 ? 'press' : 'release', tS: r(t), hdg: r(Math.atan2(fwd.x, fwd.z) * DEG, 3), dir: -cell.side });
+        }
+        if (couple) { couple.n = 0; couple.j = 0; }
+        session.step(STEP, water, input as Any);
+        const attached = session.rider.attached;
+        const tS = r(t);
+        emitV({ kind: 'f', script: cell.name, wave: index, t: tS, tS, ...frameRow(session, water, input) });
+        const o = onsetRow(session);
+        if (o) emitV({ kind: 'o', script: cell.name, wave: index, tS, ...o });
+        const w = wobbleRow(session, n);
+        if (w) emitV({ kind: 'w', script: cell.name, wave: index, tS, ...w });
+        const fnRow = FINTAP ? finRow(session, water) : null;
+        if (fnRow) appendFileSync(out.replace(/\.jsonl$/, '.fin.jsonl'), `${JSON.stringify({ kind: 'fn', script: cell.name, wave: index, tS, ...fnRow })}\n`);
+        const pRow = PITCH ? pitchRow(session) : null;
+        if (pRow) emitV({ kind: 'p', script: cell.name, wave: index, tS, ...pRow });
+        if (SNAPTAP) emitV({ kind: 'sn', script: cell.name, wave: index, tS, sp: snapHeld ? 2 : held ? 3 : 0, dir: -cell.side, tn: 1, S: null, ...(couple ? { xc: r(couple.j / STEP, 3), xn: couple.n } : {}), ...snapRow(session, water) });
+        const enRow = parsed.arm && attached ? entryRow(session) : null;
+        if (enRow) emitV({ kind: 'en', script: cell.name, wave: index, tS, ...enRow });
+        if (!attached) { fell = t + STEP; cause = (session.separation as unknown as string) ?? '?'; break; }
+      }
+      emitV({ kind: 'summary', mode: 'flat', script: cell.name, wave: index, fell: r(fell), fellAfterPress: fell === undefined ? null : r(fell - FLAT_PRESS), cause: cause ?? null });
+    });
+    emitV({ kind: 'done', cells: cells.length, seconds: (Date.now() - wall) / 1000 });
+  }
+}
+
+void Vector3;
+if (MODE === 'tw') testWaveMode();
+else if (MODE === 'organic') organicMode();
+else if (MODE === 'flat') flatMode();
+else throw new Error(`unknown MODE ${MODE}`);
