@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 11:45 UTC (all tracks): his eight picks are in. The shifted middle and the foam fix with (c) are merged into his ride build and served on 5193; the speed check at his address is running.**
+  - **His picks** (question cards with pictures, answered by 11:38 UTC):
+    1. The Canyon middle: "Shifted (Recommended)".
+    2. The foam fix: "Fix + (c) (Recommended)".
+    3. Part 7, the climb switch: "As built (Recommended)". `?climbUnder=on` stays a switch, off by default.
+    4. 3.9s, the pivot: "Close it (Recommended)". Snap stays a carve.
+    5. 3.9s, the first turn: "Stop here (Recommended)".
+    6. G13 speed: "Far water, band's way" only. The glow and canvas MSAA options and Ultra at 1.1 were not picked.
+    7. G13 colour: "Redraw (Recommended)". The colour options are redrawn on the shifted middle before he chooses.
+    8. "Merge both (Recommended)": merge both into his ride build, remove the unpicked layouts, check the speed, serve on 5193.
+  - **The merge** (`claude/ride-look-legs` b8936597, pushed and verified):
+    - 09628876 merges `claude/canyon-middle` f689890f;
+    - 7386b9c8 merges `claude/foam-edge` 36d111f3, with one conflict in `src/main.ts`: the room pins keep both `canyonMiddle` and `bandReach`;
+    - b8936597 applies G14's owed edit to G11's record (phase 0d "What changed"), with its moved line numbers.
+    - `tsc` is clean, and 243 of 243 tests pass in the six touched test files.
+    - Not in it: `claude/map-edge` (G12, `?mapEdge=natural`), which he saw on 5193 last night but which was never merged.
+  - **His address** gains `&canyonMiddle=shifted&bandReach=lens`.
+  - **Surfer track:** picks 3–5 relayed to its session with his words. No new round starts from them.
+  - **Next:**
+    - the speed result;
+    - a wave builder removes `joined`, `whole` and `rips` from the switch;
+    - a look builder (Opus high) redraws the colour options on the shifted middle and builds and times the far water drawn the band's way, behind its own switch.
 - **Status, 2026-12-12, about 09:20 UTC (wave track): W4b is handed back and reviewed. `shifted` passes the catch, the flow, the step, the frame rate and the 109 tests; the recommendation to him stays `shifted`; "Which middle for the Canyon?" waits for his pick.**
   - **Branch:** `claude/canyon-middle` f689890f. W4b's record is 50ae5d5b; my signed review is f689890f, both at the end of `docs/research/canyon-middle-2026-12-12/README.md`. `src/` is unchanged since 78e1bdc2.
   - **Passes on `shifted`:**
