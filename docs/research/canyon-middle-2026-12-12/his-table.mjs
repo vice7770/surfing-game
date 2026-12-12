@@ -7,7 +7,10 @@
 // bowl's foot and its onsets one by one). Every layout pools the same seeds as B. Pooled bins are count-weighted means
 // of the runs' medians, as `pass-table.mjs` pools them; "same waves" pairs each of B's waves at a station (0.6 m or
 // higher) with the layout's wave whose crest passes within 1.5 s, as `bowl-compare.mjs` pairs them. A crest break is a
-// column's first white in a wave (onsets under 5 s apart are one wave) 35 m or more from the shore.
+// column's first white in a wave (onsets under 5 s apart are one wave) 35 m or more from the shore. "One line with the
+// middle's": a frame (0.25 s) of a right-hand wave in which its white's main run and the middle region's main run are on
+// one crest (within 6 m across shore) and touch or overlap along the shore, the middle's starting further −x (on B the
+// middle region is the channel's floor and shore, so there it is the right-hand peak's white running on over the channel).
 import { readFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -116,6 +119,37 @@ function crestBreaks(runs) {
   return { halves, perSeed };
 }
 
+/** The right-hand peak's white and the middle region's as one line: frames, waves and the joined line's length. */
+function joined(runs) {
+  let waves = 0; let joinedWaves = 0; let frames = 0; let joinedFrames = 0;
+  const widths = [];
+  for (const j of runs) {
+    const mid = new Map();
+    for (const w of j['solver mid'].waves) {
+      for (const [k, line] of w.frames.entries()) {
+        const t = Math.round((w.start + 0.25 * k) * 4);
+        (mid.get(t) ?? mid.set(t, []).get(t)).push(line);
+      }
+    }
+    for (const w of j['solver down'].waves) {
+      waves += 1;
+      let hit = false;
+      const seen = new Set();
+      for (const [k, line] of w.frames.entries()) {
+        const t = Math.round((w.start + 0.25 * k) * 4);
+        if (!seen.has(t)) { seen.add(t); frames += 1; }
+        let here = false;
+        for (const other of [...(mid.get(t) ?? []), ...(mid.get(t - 1) ?? []), ...(mid.get(t + 1) ?? [])]) {
+          if (Math.abs(other[2] - line[2]) <= 6 && line[0] <= other[1] + 1.5 && other[0] < line[0]) { here = true; widths.push(line[1] - other[0]); }
+        }
+        if (here) { joinedFrames += 1; hit = true; }
+      }
+      if (hit) joinedWaves += 1;
+    }
+  }
+  return { waves, joinedWaves, frames, joinedFrames, width: quantile(widths, 0.5) };
+}
+
 const sides = frames.map(([name, runs]) => [name, read(runs), runs]);
 const [, b] = sides[0];
 const baseBowl = bowls.get(sides[0][0]);
@@ -168,6 +202,7 @@ row('Longest white line per wave, m: median (p10–p90)', (a) => `${f(quantile(a
 row('Patch frames', (a) => `${f(pct(a.down.patchFrames, a.down.frames), 0)} % of ${a.down.frames}`);
 row('−x line to 40 m: its exit to the channel (the line is 45 % or more)', (a) => share(a.down.minus.reach(40), a.down.waves));
 row('+x line to 25 / 40 m, of the waves', (a) => `${a.down.plus.reach(25)} / ${a.down.plus.reach(40)} of ${a.down.waves}`);
+row('One line with the middle\'s white: share of its breaking frames; waves; that line\'s length (median)', (a, name) => { const jn = joined(frames.find(([n]) => n === name)[1]); return `${f(pct(jn.joinedFrames, jn.frames), 0)} % of ${jn.frames}; ${jn.joinedWaves} of ${jn.waves}; ${f(jn.width, 0)} m`; });
 row('Take-off start depth, m (p90 of the tip\'s waves)', (a) => `${f(takeOff(a.downTip))}; ${a.downTip.length} waves`);
 
 section('Health');
