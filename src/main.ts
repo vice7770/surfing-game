@@ -59,6 +59,7 @@ import { Environment } from './scene/Environment';
 import { canyonBar } from './scene/CanyonBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
 import { BeachFootprints } from './scene/BeachFootprints';
+import { WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
@@ -990,7 +991,8 @@ class SurfGame {
     }
     if (this.beachTerrain && this.beachWalker) {
       this.physicalMode.advance(steps);
-      const { right, forward } = controls.beachAxes();
+      // `?beachWalk=run`: the stick's tilt is the pace (walk, jog, run), and the crouch binding runs on the keys.
+      const { right, forward } = this.beachWalker.mode === 'run' ? controls.beachMove(WALK_PACE) : controls.beachAxes();
       this.beachCamera.getWorldDirection(this.beachCameraForward).setY(0).normalize();
       this.beachCameraRight.crossVectors(this.beachCameraForward, this.beachCamera.up);
       this.beachInput.copy(this.beachCameraRight).multiplyScalar(right).addScaledVector(this.beachCameraForward, forward);

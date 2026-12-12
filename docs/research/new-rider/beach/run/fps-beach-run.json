@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-12T18:02:16.417Z",
+ "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&beachWalk=run",
+ "window": "1512x982",
+ "browser": {
+  "dpr": 2,
+  "viewport": "1492x816"
+ },
+ "samples": [
+  {
+   "preset": "high",
+   "state": "standing",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 25,
+   "gapMax": 25.9,
+   "longGaps": 28,
+   "cpuP50": 1.5,
+   "cpuP95": 1.8,
+   "seaRate": 0.999,
+   "seaSamples": 600,
+   "canvas": "2611x1428",
+   "screen": "beach",
+   "stored": {
+    "preset": "high",
+    "renderScale": 1,
+    "beachDetail": "high"
+   },
+   "load": [
+    2.65,
+    3.33,
+    4.87
+   ]
+  },
+  {
+   "preset": "high",
+   "state": "running",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 24.8,
+   "gapMax": 26.1,
+   "longGaps": 23,
+   "cpuP50": 1.4,
+   "cpuP95": 1.7,
+   "seaRate": 1.001,
+   "seaSamples": 602,
+   "canvas": "2611x1428",
+   "screen": "beach",
+   "stored": {
+    "preset": "high",
+    "renderScale": 1,
+    "beachDetail": "high"
+   },
+   "load": [
+    2.94,
+    3.37,
+    4.87
+   ]
+  },
+  {
+   "preset": "ultra",
+   "state": "standing",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 25.1,
+   "gapMax": 26,
+   "longGaps": 32,
+   "cpuP50": 1.5,
+   "cpuP95": 1.9,
+   "seaRate": 0.999,
+   "seaSamples": 600,
+   "canvas": "3263x1785",
+   "screen": "beach",
+   "stored": {
+    "preset": "ultra",
+    "renderScale": 1.25,
+    "beachDetail": "ultra"
+   },
+   "load": [
+    3.44,
+    3.43,
+    4.83
+   ]
+  },
+  {
+   "preset": "ultra",
+   "state": "running",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 25.2,
+   "gapMax": 25.8,
+   "longGaps": 31,
+   "cpuP50": 1.5,
+   "cpuP95": 1.8,
+   "seaRate": 1.002,
+   "seaSamples": 601,
+   "canvas": "3263x1785",
+   "screen": "beach",
+   "stored": {
+    "preset": "ultra",
+    "renderScale": 1.25,
+    "beachDetail": "ultra"
+   },
+   "load": [
+    3.63,
+    3.47,
+    4.82
+   ]
+  }
+ ]
+}

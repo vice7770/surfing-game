@@ -65,6 +65,8 @@ export class Controls {
   private padSteerValue = 0;
   private padTrimValue = 0;
   private padWalkForward = 0;
+  /** The driving pad's left stick, raw (for the run switch's round dead zone). */
+  private padStick: { x: number; y: number; kind?: PadKind } = { x: 0, y: 0 };
   private padSwingValue = 0;
   private padCrouchValue = 0;
   private padCompressValue = 0;
@@ -252,6 +254,34 @@ export class Controls {
     return this.active ? this.padSwingValue : 0;
   }
 
+  /**
+   * `?beachWalk=run` (beach run round 2): the walk's direction and pace on land, as one vector whose length is the
+   * pace (0-1). A pad's left stick gives it continuously, from its tilt past a round dead zone (the player's dead zone
+   * and response, measured on the stick's whole tilt, so a diagonal is as fast as straight ahead): a slow walk, a walk,
+   * a jog, a run at full tilt. The keys, the D-pad and touch walk at `walkPace`; holding the crouch binding (Shift, or
+   * LT) runs, since crouching does nothing on the beach.
+   */
+  beachMove(walkPace: number): { right: number; forward: number; run: boolean } {
+    if (!this.active) return { right: 0, forward: 0, run: false };
+    const keys = heldActions(this.held, [], this.bindings());
+    const has = (action: Action) => keys.has(action) || this.padHeld.has(action);
+    const run = has('crouch');
+    const digitalRight = Number(has('steerRight') || this.beachTouch.has('right')) - Number(has('steerLeft') || this.beachTouch.has('left'));
+    const digitalForward = Number(has('trimForward') || this.beachTouch.has('forward')) - Number(has('trimBack') || this.beachTouch.has('back'));
+    if (digitalRight !== 0 || digitalForward !== 0) {
+      const pace = (run ? 1 : walkPace) / Math.hypot(digitalRight, digitalForward);
+      return { right: digitalRight * pace, forward: digitalForward * pace, run };
+    }
+    const x = this.padStick.x;
+    const y = this.padStick.y;
+    const tilt = Math.hypot(x, y);
+    const settings = this.stick();
+    const deadzone = this.padStick.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
+    if (tilt <= deadzone) return { right: 0, forward: 0, run };
+    const pace = shapeAxis(Math.min(1, tilt), deadzone, settings.stickResponse);
+    return { right: x / tilt * pace, forward: -y / tilt * pace, run };
+  }
+
   requestGetUp(): void { this.getUpRequested = true; }
   consumeGetUp(): void { this.getUpRequested = false; }
 
@@ -275,6 +305,7 @@ export class Controls {
       this.padTrimValue = sticks.trim;
       const deadzone = pad?.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
       this.padWalkForward = shapeAxis(-(pad?.axes[1] ?? 0), deadzone, settings.stickResponse);
+      this.padStick = { x: pad?.axes[0] ?? 0, y: pad?.axes[1] ?? 0, kind: pad?.kind };
       this.padSwingValue = sticks.swing;
       // LT by default: a trigger, so its travel is the depth asked for.
       this.padCrouchValue = this.padTravel(pads, 'crouch');
@@ -326,6 +357,7 @@ export class Controls {
     this.padSteerValue = 0;
     this.padTrimValue = 0;
     this.padWalkForward = 0;
+    this.padStick = { x: 0, y: 0 };
     this.padSwingValue = 0;
     this.padCrouchValue = 0;
     this.padCompressValue = 0;

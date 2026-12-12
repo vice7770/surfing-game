@@ -324,3 +324,112 @@ from standing, in 4–6 of 16 directions. He would meet that at once.
 - The frame-rate run was not made.
 - `?beachWalk=full` stays in main, off by default.
 - The open items above stay open.
+
+## Beach run round 2: walk, jog and run on the stick (Claude Opus 5.5, builder, 2026-12-12, about 18:10 UTC, signed)
+
+*Behind the switch `?beachWalk=run`, off by default. With the switch off the walk is Codex's, unchanged: `BeachWalkSwitchOff.test.ts` passes against its recorded digests. `?beachWalk=full` is unchanged (`BeachWalkFull.test.ts` passes). The text above is unchanged.*
+
+His words (about 17:00 UTC): the beach movement is not realistic; he wants running, and the controller's stick to drive it.
+
+### What was unreal (phase 1, measured on surfer1, flat sand)
+
+Ranked by how much shows at his camera:
+1. **No run.** Codex's walk tops out at 1.12 m/s, the full mapping at 0.71 m/s. Real people with a board jog at 2.5–3 m/s and run at 3.5–4 m/s.
+2. **Instant starts and stops.** Both modes reach 90 % of their speed in 0.10–0.13 s and stop within 0.23 s. A walk takes about one step (0.5–0.6 s) to start and one or two to stop (Brenière & Do 1986; Jaeger & Vanitchatchavan 1992).
+3. **Flat-footed landings, 8 % double support.** Real walks land on the heel with about 20–24 % of the cycle on two feet (Perry & Burnfield 2010).
+4. **Upright trunk and a stiff free arm** (elbow 31°, hand 6 cm fore-aft in Codex's walk). Runners lean 5–10° and carry the free elbow near 90° (footage read, clips A–C).
+5. **The board's hold never changes.** In the run footage the board sits nose down 25–35° with the carrying arm near straight.
+
+### What the switch does
+
+- **Pace from the stick.** The left stick's tilt, past a round dead zone (the pad's own dead zone, 0.15 on a standard pad), is the pace from 0 to 1. A diagonal is as fast as a straight push. The pace maps to speed through a table: 0.45 → 1.35 m/s (walk), 0.62 → 2.0 m/s (the walk-to-run change), 0.78 → 2.7 m/s (jog), 1 → 3.6 m/s (run). The keys, the D-pad and touch walk at pace 0.45; holding **Shift** (the `crouch` binding; **LT** with the D-pad) runs. On the stick the tilt alone decides. Crouch does nothing on the beach. No other beach action uses Shift or LT (checked `Bindings.ts` and `Controls.ts`, including the Steam Controller driver's mapping). The hint under the screen says so when the switch is on.
+- **A gait clock** (`src/scene/BeachRunStepper.ts`). Each foot stands for the duty share of the stride and swings for the rest. That gives double support at a walk (duty 0.62) and a flight phase at a run (duty 0.36). Speed eases toward the stick's at 2.2 m/s² and brakes at 3.2 m/s². Turns are made at up to min(7, 4/v) rad/s, and a reversal brakes first.
+- **Planted feet never slide.** A planted foot rolls about its heel after a heel landing and about the ball of the foot at push-off. A swinging foot follows a landing prediction updated each frame; a sudden turn moves it no faster than about three times the body's speed. The body waits for a foot left out of reach, and a start from standing steps first with the foot furthest from the new direction.
+- **The body** (`src/scene/BeachRunRig.ts`). The hips are lowest just after landing at a walk and at mid-stance at a run, and drop as far as each leg needs to reach. The trunk's lean, roll into a turn and counter-rotation are spread up the spine. The head holds level and looks into the turn. The free arm swings from its shoulder with its own elbow angle. The carrying hand holds the rail by IK.
+- **The board** goes from Ross's walking hold (nose about level) to the running hold (nose down 30°, rolled 25° onto its rail, a little lower under the arm). It moves between the two over about half a second, not in the 0.1 s the gait takes to change when braking.
+- **The bar** stops the run as it stops the walk. Its `blocked` test is wired into the walker's ground (`barFootprint`). The run looks ahead and brakes, and the body's front 0.26 m and each foot's toes are kept out.
+- **Online rooms cannot reach the beach.** `startBeach` calls `leaveOnline()` first, unchanged.
+
+### Numbers: game (surfer1, flat sand, steady 3–8 s) against references
+
+| | Walk (pace 0.45) | Brisk (0.62) | Jog (0.78) | Run (1, or Shift) | References |
+| --- | --- | --- | --- | --- | --- |
+| Speed, m/s | 1.35 | 2.00 | 2.70 | 3.60 | Preferred walk 1.3–1.4 (Perry & Burnfield 2010). Walk-to-run change 1.9–2.1 (Thorstensson & Roberthson 1987; Hreljac 1993). |
+| Step, m (footprints) | 0.70 | 0.83 | 1.00 | 1.28 | Walk ≈ 0.7 (Perry & Burnfield). Run step grows mostly by length (Cavanagh & Kram 1989). |
+| Cadence, steps/s | 1.92 | 2.40 | 2.70 | 2.82 | Walk 1.8–2.0 (Kadaba et al. 1990). Run ≈ 2.7–3.0 at 3–4 m/s (Cavanagh & Kram 1989). |
+| Two feet down / flight, % of time | 25 / 0 | 0 / 0 | 0 / 24 | 0 / 29 | Walk 20–24 % double support (Perry & Burnfield). Run at 3.2 m/s: stance 39 % of the cycle per foot, flight ≈ 22 % (Novacheck 1998). |
+| Hips up and down, cm | 5.8 | 6.2 | 6.9 | 6.6 | Walk 3–5, rising with speed (Orendurff et al. 2004). Run 6–10 (Cavagna et al. 1976). |
+| Landing foot, from standing | ≈ 22° toes up (heel) | ≈ 8° toes up | ≈ 4° toes down | ≈ 4° toes down (ball) | Walk heel strike (Perry & Burnfield). Habitually barefoot runners land on the forefoot or midfoot (Lieberman et al. 2010; run footage, clip A). |
+| Trunk lean, hips to neck | −0.8° | +1.9° | +4.1° | +4.1° | Runners 5–10° (footage read). Surfer3 and surfer4: +1.8° walking, +6.9–7.2° running. |
+| Free elbow / hand fore-aft | 31° / 26 cm | 62° / 33 cm | 89° / 28 cm | 89° / 28 cm | Run elbow ≈ 90° (footage, clip B). |
+| Board nose down | 3° | | 30° | 30° | Walk ≈ level (Ross). Run 25–35°, on its rail (footage, clips A and C). |
+| 90 % speed from standing | 0.57 s | 0.83 s | 1.12 s | 1.48 s | Steady walk by the end of the first step (Brenière & Do 1986). About 1.5–2 s to a run (footage). |
+| Stop when the stick is let go | 0.42 s, 0.27 m | 0.62 s, 0.61 m | 0.83 s, 1.12 m | 1.12 s, 2.0 m | A walk stops in one or two steps (Jaeger & Vanitchatchavan 1992). |
+
+Other surfers: all four bodies pass the same tests. Speed, step, cadence, flight, elbow and board are the same; the hips move 5.7–6.6 cm at the walk.
+
+Soft sand costs walkers 1.6–2.5 times the energy of a firm surface (Lejeune et al. 1998; Zamparo et al. 1992). The game does not slow on soft sand; that is left open.
+
+### Checks (`src/scene/BeachWalkRun.test.ts`, all four avatars)
+
+**Route on a slope:** start, walk, run, reverse at a run, stop, curving turns, a slow sideways walk and a sharp turn.
+- Planted heels, balls and soles drift 0.0 mm from where they touched.
+- Planted ankles reach their targets (0.0 mm off).
+- The lowest point of a foot is 3 mm into the sand, within the test's 5 mm.
+- The fastest ankle moves 10.6–13.1 m/s (the run's swing).
+- Before the two fixes in this round, a foot planted before a reversal was left 0.9 m behind (6.5 cm short of its target). A sudden turn also swung a foot at 17–18 m/s.
+
+**Footprints:** they alternate, one per step, within 2.5 cm of the stride at the walk, jog and run. A run frame is 6 cm of travel.
+
+**Board against body capsules** (walk-map round 1's capsules), smallest gap:
+- Surfer1 at the run: arm 8 mm, torso 27 mm, right thigh 23 mm.
+- Surfer2: arm 8 mm, thigh 19 mm.
+- Surfer3 and surfer4: arm 8–24 mm, thigh 60 mm.
+- Nothing passes through; the test fails below −4 mm.
+- At the jog the first hold passed 15–19 mm into the carrying upper arm. Rolling the running board to 25° and tucking it 1 cm in fixed it.
+
+**The bar (kiosk and first canopy), walk and run:**
+- The root stops 26–42 cm short.
+- Ankles stop 23–31 cm short, balls of the feet 9–19 cm short and footprint centres 18–26 cm short.
+- Nothing enters.
+
+**Controls:** the round dead zone, the diagonal at full tilt, half the travel giving half the pace, the keys at walk pace, Shift to run, and Codex's `beachAxes` unchanged.
+
+### Sheets
+
+- `run/sheets/run-stride.jpg`: walk, jog and run, one stride, side, rear and his camera. The camera is at offset (−5.3, 2.45, −2.65) after main 0b464fb5.
+- `run/sheets/run-turn.jpg`: a 150° turn at a run.
+- `run/sheets/run-stop.jpg`: the stick let go at a run. Each is 0.25 s apart.
+- Rendered by `run/game-sheet.html` (served by the game's vite server: `?mode=run&paces=0.45,0.78,1&scene=stride|turn|stop`).
+- The side-by-side with real frames uses Pexels stills kept outside the repo; the coordinator has the image.
+
+### Frame rate (his address + `&beachWalk=run`, 2026-12-12 about 18:02 UTC)
+
+- **Setup:** Chrome, a 1512×982 window at DPR 2, the 60 fps cap. The game was served from the branch on port 5261.
+- **Preset:** written into the game's settings store for that origin before load. The values are each preset's own (`Graphics.PRESETS`), as choosing it in Settings writes them, with glow off. The stored preset was read back after load.
+- **Machine:** the MacBook on battery (100 %, discharging). Load averages were 2.6–3.6 during the samples.
+- **Samples:** 10 s each, standing, then running with Shift and an arrow, the direction changing every 2.5 s.
+- **Missing switches:** main lacks these of his address: `cueLater legTwist barBreak seeThrough bedDetail causticSun thinFoam faceStreaks waterGlow tubeShade seaGuard bedFade frontPump reverseDip foamBody mapEdge canyonMiddle bandReach climbUnder barEdge` (and `frameCap`). They did nothing in this run.
+- **Data:** `run/fps-beach-run.json`; driver `run/beach-fps.mjs`.
+
+| Preset | State | Drawn fps | Frame gap p50 / p95 / max, ms | Main thread p50 / p95, ms | Sea rate | Canvas |
+| --- | --- | --- | --- | --- | --- | --- |
+| High | standing | 60 | 16.7 / 25.0 / 25.9 | 1.5 / 1.8 | 0.999 | 2611×1428 |
+| High | running | 60 | 16.7 / 24.8 / 26.1 | 1.4 / 1.7 | 1.001 | 2611×1428 |
+| Ultra | standing | 60 | 16.7 / 25.1 / 26.0 | 1.5 / 1.9 | 0.999 | 3263×1785 |
+| Ultra | running | 60 | 16.7 / 25.2 / 25.8 | 1.5 / 1.8 | 1.002 | 3263×1785 |
+
+**Reading the frame rate:**
+- Running costs nothing measurable.
+- The p95 gap of 25 ms is one 120 Hz refresh beyond the 60 fps beat. It is the same standing and running, so it is not the run's: 23–32 of 600 frames.
+- This was on main's beach, not his ride build.
+
+### Left open
+
+- **Soft sand** does not slow or shorten the stride.
+- **Uphill and downhill** use the same gait. The hips drop to keep reach on a slope, but there is no lean into a hill.
+- **Lean on surfer1 and surfer2** is +4° at a run, below the footage's 5–10°, against +7° on surfer3 and surfer4 with the same pose. The cause is not measured.
+- **The free hand** opens flat at the front of the run's arm swing. The fingers are not posed.
+- **Stopping at the bar,** the run stops 26–42 cm short (the full walk stops within 2 cm). This is the braking look-ahead plus the 0.26 m front; his eye decides if that reads as hesitant.
+- **Turning into the bar** is not tested apart from the two straight approaches.
+- **His ride build:** the switch is on `claude/beach-run` only and is not merged.
