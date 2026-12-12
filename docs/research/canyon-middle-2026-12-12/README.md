@@ -759,3 +759,165 @@ At Big on `whole`, his camera shows a comb of foam fingers on the dry sand under
 ![His camera at Big: B above, whole below](his-camera-big.jpg)
 
 ![His camera on his Practice sea: B above, whole below](his-camera-practice.jpg)
+
+### Checkpoint 7 (05:57 UTC): his settings on all four layouts, and what the round leaves open
+
+The coordinator's direction (04:23 UTC): his own settings decide his pick, so B and the three layouts are compared
+under them. Everything in point 1 is **his Practice sea (Hs 1.4 m, Tp 12 s) with his breaking rule (`barBreak=vb`),
+seeds 1, 2 and 3, 12 periods a seed, the CPU sea, the solver's white**. The whole table, pooled and then seed by seed,
+is [his-settings-table.md](runs/his-settings-table.md) (`his-table.mjs`); the ruling's lines per layout are in
+[his-settings-lines.md](runs/his-settings-lines.md) (`pass-table.mjs`).
+
+**1. The table.** Three seeds pooled; a bracket gives seeds 1, 2, 3. A verdict is the ruling's line, never moved.
+
+| | B | `joined` | `shifted` | `whole` |
+| --- | --- | --- | --- | --- |
+| **The bowl** | | | | |
+| The same waves at the foot of the face, u 55–65 (306 pairs) | 1 | 0.97 (0.96, 0.98, 0.97) | 1.00 (1.01, 1.00, 1.00) | 1.01 (1.03, 1.01, 1.00) |
+| The same, u 65–75 (302 pairs) | 1 | 0.90 (0.88, 0.90, 0.91) | 0.97 (0.96, 0.97, 0.97) | 0.99 (0.99, 0.98, 0.98) |
+| The same, u 75–88 (186 pairs) | 1 | 0.85 (0.82, 0.86, 0.85) | 0.91 (0.87, 0.92, 0.94) | 0.93 (0.91, 0.95, 0.96) |
+| Onset heights on the crest no more than 5 % lower | 1.75 m (691 onsets) | **FAIL** 1.66 m (−5.2 %) | pass 1.67 m (−4.2 %) | pass 1.67 m (−4.6 %) |
+| ξb ≥ 0.50 by 5 m (u 65, 70, 75, 80) | 0.57, 0.57, 0.57, 0.49 | **FAIL**, B too: 0.57, 0.59, 0.59, 0.497 | pass 0.56, 0.58, 0.58, 0.53 | **FAIL**, B too: 0.57, 0.58, 0.57, 0.47 |
+| Plunging ≥ 20 m | 15 m | **FAIL**, B too: 15 m | pass 20 m | **FAIL**, B too: 15 m |
+| Lines into the bowl (u 55 / 72.5 / 80) within 3 | 22 / 22 / 22 of 53 | **FAIL** 22 / 19 / 16 of 51 | **FAIL** 22 / 20 / 18 of 47 | pass 20 / 20 / 19 of 49 |
+| The u 80 count as a share of the layout's own waves | 42 % | 31 % | 38 % | 39 % |
+| Breaking section: crest breaks, near half (u 65–75) / far half (u 75–85) | 327 / 249 | 318 / 223 (−3 % / −10 %) | 311 / 220 (−5 % / −12 %) | 323 / 220 (−1 % / −12 %) |
+| Upcoast take-off start depth within 0.05 m | 2.45 m | pass 2.47 m | pass 2.48 m | pass 2.46 m |
+| **The middle** | | | | |
+| Breaks on ≥ 80 % of crests | the channel: 36 of 45 | pass 39 waves on 36 crests | pass 40 on 36 | pass 38 on 36 |
+| ≥ 55 % start within ±15 m of the tip | | pass 95 % | pass 98 % | pass 100 % |
+| The white line's growth: longest per wave, median (10th–90th) | | 60 m (32–70) | 45 m (36–52) | 37 m (28–43) |
+| +x line reaches 25 m on ≥ 55 % of waves | | pass 29 of 39 (74 %) | pass 32 of 40 (80 %) | **FAIL** 9 of 38 (24 %) |
+| White for (median) | | 14.8 s | 13.5 s | 14.0 s |
+| Patch frames ≤ 25 % | | **FAIL** 46 % | **FAIL** 39 % | **FAIL** 30 % |
+| +x curl peel 40–60° | | pass 60° | **FAIL** 69° | **FAIL** 75° |
+| −x curl peel 40–60° | | **FAIL** 67° | **FAIL** 75° | **FAIL** 74° |
+| Tip onsets: height, face | | 2.08 m, 21.3° | 2.11 m, 20.5° | 2.01 m, 20.6° |
+| **The right-hand peak** | | | | |
+| Tip onset heights no more than 5 % lower | 1.88 m | pass 1.82 m (−3 %) | **FAIL** 1.76 m (−6 %) | **FAIL** 1.72 m (−8 %) |
+| +x arm onset heights no more than 5 % lower | 1.79 m | **FAIL** 1.68 m (−6 %) | pass 1.72 m (−4 %) | pass 1.72 m (−4 %) |
+| Its longest white line, median (10th–90th) | 96 m (69–114) | 84 m (30–107) | 81 m (41–112) | 87 m (41–111) |
+| Patch frames | 28 % | 54 % | 59 % | 60 % |
+| −x line to 40 m on ≥ 45 % of waves (its exit) | 29 of 38 (76 %) | **FAIL** 14 of 44 (32 %) | **FAIL** 15 of 41 (37 %) | **FAIL** 17 of 41 (41 %) |
+| +x line counts (25 / 40 m) within 3 | 31 / 22 of 38 | **FAIL** 35 / 28 of 44 (more) | pass 32 / 25 of 41 | **FAIL** 31 / 26 of 41 (more) |
+| Take-off start depth within 0.05 m | 2.70 m | pass 2.70 m | pass 2.66 m | pass 2.66 m |
+| **Health** | | | | |
+| Breaking in the channel seaward of z −60 | 0 | pass 0 | pass 0 | pass 0 |
+| Steps with a second substep | 13.8 % | **FAIL**, B too: 12.6 % | **FAIL**, B too: 13.1 % | **FAIL**, B too: 13.3 % |
+| Fastest water within 1 m/s of B's | 4.08 m/s | pass 4.14 | pass 4.48 | pass 4.65 |
+| **Lines passed of the 22 the frame probe reads** (seeds 1, 2, 3) | | 12 (14, 14, 15) | 15 (17, 14, 15) | 12 (14, 15, 14) |
+
+- **Lines into the bowl:** the line counts whole waves, and the layouts count different numbers of waves (47 to 53),
+  so the verdict stands as counted and the share of each layout's own waves is under it. By seed the u 80 share is
+  50, 43, 27 % on B; 32, 36, 28 % on `joined`; 56, 43, 13 % on `shifted`; 47, 33, 33 % on `whole`.
+- **ξb's last bin** (u 80–85) fails on B itself: 0.55, 0.57 and 0.28 by seed. On seed 3 every layout reads 0.19 to
+  0.31 there.
+- **Onset heights by seed:** seed 1 is −9, −10 and −10 %; seeds 2 and 3 are −3 to 0 %. The paired rows above are the
+  same waves, so they are the ones to read.
+- **The right-hand tip by seed** (`whole`): 0, −7 and −15 %.
+
+**Reading it:**
+- **The bowl's ordering holds on every seed: `joined`, then `shifted`, then `whole`.** At the bowl's far end `whole`
+  keeps 0.93 of B's height at the foot, `shifted` 0.91 and `joined` 0.85. Through the crest's first half they keep
+  0.99, 0.97 and 0.90.
+- **`whole`'s cost under his rule is its own wave.** Its white line is 37 m long and its +x line reaches 25 m on a
+  quarter of the waves (4, 2 and 3 of 12 or 13 by seed). `shifted`'s is 45 m and reaches it on 80 %.
+- **`shifted` costs the bowl 2 to 3 % more than `whole` at the far end,** and it fails the lines-into-the-bowl count
+  by one wave (18 against 22 at u 80; 38 % of its waves against B's 42 %).
+- **The right-hand peak pays about the same on all three:** twice the patch frames and half the exits toward the
+  channel. This is under his rule. Under the default rule at Medium the cost is smaller: patch frames 22 % on B and
+  31, 31 and 29 % on `joined`, `shifted` and `whole`; exits 74 % and 59, 63 and 67 %
+  ([medium-four-table.md](runs/medium-four-table.md), the Medium runs of checkpoints 2 to 4 in the same four columns).
+- **The coordinator's review of this table (between 05:51 and 05:54 UTC) moves the recommendation to him from `whole`
+  to `shifted`:**
+  under his settings its middle wave runs and its bowl costs almost the same.
+
+**Pictures at his settings** (his address with `barBreak=vb`, the GPU sea, seed 1, midday; one set wave):
+
+![His camera: B, joined, shifted and whole at three moments of one set](his-camera-practice-four.jpg)
+
+![From the water at 362.6 s: B, joined, shifted and whole](rider-height-practice-four.jpg)
+
+- From his camera the dark channel beside the bowl is narrowest on `joined` and widest on `whole`; the pale bar and
+  its white sit further right with each step.
+- From the water (top row: from the channel beside the bowl; bottom row: from his line-up, long lens) `joined` shows
+  a white line across the middle joined to the right-hand peak's; `shifted` a shorter one, further off; `whole` the
+  smallest.
+
+**2. The third readout peak** (`readout-probe.ts`: each peak's breaker and peel read once a second over 9 periods and
+worded as the Wave Lab's card words them; one seed a sea; [readout-whole-vb-practice-s1.txt](runs/readout-whole-vb-practice-s1.txt)
+and beside it). The card follows the view, and `whole` adds a third stretch of shore to it, x 28 to 76.
+
+| What the card says, share of readings | His settings: B | His settings: `whole` | Medium, default rule: B | Medium, default rule: `whole` |
+| --- | --- | --- | --- | --- |
+| **The middle peak:** a right (toward the channel) | | 84 % (37°) | | 30 % (39°) |
+| closes out | | 13 % | | 45 % |
+| waiting for a wave | | 3 % | | 23 % |
+| **The upcoast peak:** closes out | 44 % | 34 % | 53 % | 46 % |
+| a right / a left / a peak | 51 / 1 / 4 % | 58 / 6 / 2 % | 25 / 22 / 0 % | 35 / 12 / 3 % |
+| **The right-hand peak:** closes out | 66 % | 69 % | 32 % | 42 % |
+| a right / a left / a peak | 11 / 7 / 16 % | 8 / 14 / 9 % | 3 / 61 / 4 % | 21 / 36 / 0 % |
+
+- His settings are his Practice sea with his rule, seed 1, 108 readings; Medium is seed 1, 99 readings.
+- **The middle reads as a right** (its −x arm, toward the channel beside the bowl): 84 % of the time under his
+  settings. Its +x arm, which runs into the right-hand bar, reads cleanly in 1 % of readings at most.
+- **The upcoast peak's card is no worse:** "closes out" 34 % against 44 %, and 46 % against 53 %.
+- **The right-hand peak's card is worse at Medium:** "closes out" 42 % against 32 %, and "a left" (its +x arm) 36 %
+  against 61 %. Under his settings it is 69 % against 66 %.
+- `joined` and `shifted` were not read.
+
+**3. What the round leaves open.**
+
+- **The right-hand peak's cost is shared by every layout.** Under his settings its patch frames about double (28 % to
+  54–60 %), its exits toward the channel about halve (76 % to 32–41 %) and its tip's onsets are 3 to 8 % lower. No
+  layout in this round fills the middle and leaves that peak as it is. `rips`, the one layout with a channel on that
+  side, was screened on one Medium seed and did not hold the exit better (50 % against `joined`'s 69 % and B's 77 %).
+- **The catch fails by its number on a set-wave swap.** `whole` rides 31 of 52 set tries against the line's 33 (B 35).
+  Three of the four lost rides come from which Big wave counts as a set (a 2.27 m face against 2.30 m); on the same
+  waves it is 34 of 52 (checkpoint 6). The line was not moved. The catch was run on `whole` alone, and Big on one seed.
+- **The foam comb is round G14's now.** It is the drawn band's fault on the sand (`?foamBody=band`), on B's own bars
+  at Big too; the middle's bore brings it into the centre of his view. This round hands over the scan
+  (`comb-scan.mjs`), the builder's reach check (`band-reach.ts`) and the two pictures, and made no fix. Which lenses
+  pair up at the run-up inside the game's worker was not traced.
+- **`rips` stays as a switch value for now (the builder's call).** It is the ruling's registered fallback; its
+  screen's runs reproduce from the switch; it is off by default and costs nothing off. Taking it out renumbers the
+  middle's layouts in the bed and touches its tests and this round's tools, which is not a change to make at the end
+  of a round. It should go with the other unpicked values when he picks: it has `joined`'s loss at the bowl, a worse
+  wave of its own (+x line 50 % against 91 % on its one seed) and two dark channels where he asked for the middle
+  filled.
+- **`shifted` has no finalist runs.** The finalist's lines were run on `whole` (checkpoint 6). On `shifted` these
+  are not measured: Big and Small, the floor beside the bowl at Big, the flow over 1800 s, the catch, the step and
+  the frame rate, his rule at Medium, the comb scan and the readout. It has Medium on three seeds (checkpoint 4) and
+  his settings on three seeds (above).
+- **Small samples:** his Practice sea with the default rule is one seed; Big's catch is one seed; the readout is one
+  seed a sea; the frame rate was measured at his address alone.
+- **Not run:** the face probe, which is aimed at the upcoast arm; the frame probe's arm faces and floor breaking
+  stand in for it.
+- **His own ride** on any layout.
+- **A correction:** checkpoint 4 gave the middle's longest white line at Medium as 67, 48 and 38 m (`joined`,
+  `shifted`, `whole`). The saved runs read 66, 47 and 37 m as the middle wave of the pooled waves
+  ([medium-four-table.md](runs/medium-four-table.md)); checkpoint 6 uses 37 m.
+
+**4. His decisions the design reopens** (the ruling's §5), with this round's numbers:
+
+- **The join with the right-hand peak's line.** The share of the right-hand peak's breaking frames in which its white
+  and the middle's are one line (on B: its white running on over the channel), `whole` against B:
+
+| Sea | B | `whole` | That line's length (median) |
+| --- | --- | --- | --- |
+| Big, seeds 1–2 | 23 % | 50 % | 77 m against 136 m |
+| His Practice sea, default rule, seed 1 | 21 % | 61 % | 69 m against 134 m |
+| Medium, seeds 1–3 | 6 % | 33 % | 29 m against 47 m (`shifted` 30 %, 78 m; `joined` 28 %, 92 m) |
+| His settings, seeds 1–3 | 11 % | 17 % | 75 m against 127 m (`shifted` 14 %, 132 m; `joined` 12 %, 42 m) |
+
+  - At Big the floor beside the bowl also turns white on the sets (checkpoint 6, point 3), and the dip between the
+    middle bar and the right-hand bar is 2.38 m deep at x 71, 60 m out: shallower than the ruling's 4.5 m channel
+    rule, as the ruling said it would be.
+- **The right-hand peak's exit.** Its −x line reaches 40 m as one line on 67 % of Medium waves against B's 74 %,
+  4 of 13 against 13 of 13 on his Practice sea with the default rule, 16 of 30 against 25 of 30 at Big, and 41 %
+  against 76 % under his settings (`whole`; `shifted` 37 %, `joined` 32 %).
+- **A third readout peak.** Point 2 above: the card reads the middle as a right, 84 % of the time under his settings.
+- **The new colour edge.** The bar's −x end is a straight edge across the shore, as B's own bars' ends are. On
+  `whole`, 100 m out, the still depth is 5.0 m at x 28, 3.2 m at x 36 and 2.4 m at x 44; the edge runs from the shore
+  to about 200 m out. It sits at x −2 to 10 on `joined` and x 18 to 30 on `shifted`. It shows in his-camera stills
+  as the pale bar's left side. Flaring it was not tried.

@@ -173,6 +173,8 @@ row('The same by 5 m (u 65, 70, 75, 80), against B', (a, name, isB) => (isB ? a.
 row('ξb by 5 m (u 65, 70, 75, 80); the line is 0.50 or more', (a) => a.upBins.filter((r) => r.u >= 65 && r.u < 85).map((r) => f(r.xi)).join(', '));
 row('Plunging stretch, u 60–95 (of the crest\'s 20 m)', (a) => `${plunging(a).length * 5} m (${plunging(a, 65, 85).length * 5} m)`);
 row('Lines into the bowl, u 55 / 72.5 / 80 m, of the waves', (a) => `${a.intoBowl.join(' / ')} of ${a.up.waves}`);
+// The line counts whole waves and the layouts count different numbers of waves, so the share of each layout's own waves is beside it.
+row('The same at u 80 as a share of the layout\'s own waves', (a) => `${a.intoBowl[2]} of ${a.up.waves} (${f(pct(a.intoBowl[2], a.up.waves), 0)} %)`);
 if (baseBowl) {
   const base = crestBreaks(baseBowl);
   row('Breaking section: crest breaks, near half (u 65–75) / far half (u 75–85); against B', (a, name, isB) => {

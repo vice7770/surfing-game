@@ -13,6 +13,7 @@ Runs pooled per layout: practice seed 1, 12 periods; practice seed 2, 12 periods
 | ξb by 5 m (u 65, 70, 75, 80); the line is 0.50 or more | 0.57, 0.57, 0.57, 0.49 | 0.57, 0.59, 0.59, 0.50 | 0.56, 0.58, 0.58, 0.53 | 0.57, 0.58, 0.57, 0.47 |
 | Plunging stretch, u 60–95 (of the crest's 20 m) | 15 m (15 m) | 15 m (15 m) | 20 m (15 m) | 15 m (15 m) |
 | Lines into the bowl, u 55 / 72.5 / 80 m, of the waves | 22 / 22 / 22 of 53 | 22 / 19 / 16 of 51 | 22 / 20 / 18 of 47 | 20 / 20 / 19 of 49 |
+| The same at u 80 as a share of the layout's own waves | 22 of 53 (42 %) | 16 of 51 (31 %) | 18 of 47 (38 %) | 19 of 49 (39 %) |
 | Breaking section: crest breaks, near half (u 65–75) / far half (u 75–85); against B | 327 / 249 | 318 / 223 (-3 % / -10 %) | 311 / 220 (-5 % / -12 %) | 323 / 220 (-1 % / -12 %) |
 | The same, seed by seed (near + far) | 130 + 109; 116 + 94; 81 + 46 | 116 + 83; 120 + 81; 82 + 59 | 114 + 98; 116 + 83; 81 + 39 | 130 + 96; 114 + 84; 79 + 40 |
 | Upcoast take-off start depth, m (p90 of the tip's waves) | 2.45; 35 waves | 2.47; 35 waves | 2.48; 34 waves | 2.46; 34 waves |
@@ -54,6 +55,7 @@ Runs pooled per layout: practice seed 1, 12 periods. Addresses: B `?canyonWaves=
 | ξb by 5 m (u 65, 70, 75, 80); the line is 0.50 or more | 0.58, 0.58, 0.58, 0.55 | 0.59, 0.61, 0.60, 0.62 | 0.58, 0.58, 0.58, 0.60 | 0.60, 0.60, 0.58, 0.47 |
 | Plunging stretch, u 60–95 (of the crest's 20 m) | 25 m (20 m) | 25 m (20 m) | 25 m (20 m) | 20 m (15 m) |
 | Lines into the bowl, u 55 / 72.5 / 80 m, of the waves | 12 / 12 / 12 of 24 | 9 / 8 / 6 of 19 | 12 / 12 / 10 of 18 | 10 / 10 / 9 of 19 |
+| The same at u 80 as a share of the layout's own waves | 12 of 24 (50 %) | 6 of 19 (32 %) | 10 of 18 (56 %) | 9 of 19 (47 %) |
 | Breaking section: crest breaks, near half (u 65–75) / far half (u 75–85); against B | 130 / 109 | 116 / 83 (-11 % / -24 %) | 114 / 98 (-12 % / -10 %) | 130 / 96 (0 % / -12 %) |
 | The same, seed by seed (near + far) | 130 + 109 | 116 + 83 | 114 + 98 | 130 + 96 |
 | Upcoast take-off start depth, m (p90 of the tip's waves) | 2.16; 11 waves | 2.16; 11 waves | 2.18; 10 waves | 2.18; 10 waves |
@@ -95,6 +97,7 @@ Runs pooled per layout: practice seed 2, 12 periods. Addresses: B `?canyonWaves=
 | ξb by 5 m (u 65, 70, 75, 80); the line is 0.50 or more | 0.55, 0.55, 0.54, 0.57 | 0.53, 0.55, 0.57, 0.61 | 0.52, 0.55, 0.57, 0.60 | 0.52, 0.54, 0.56, 0.61 |
 | Plunging stretch, u 60–95 (of the crest's 20 m) | 25 m (20 m) | 20 m (20 m) | 25 m (20 m) | 20 m (20 m) |
 | Lines into the bowl, u 55 / 72.5 / 80 m, of the waves | 6 / 6 / 6 of 14 | 7 / 6 / 5 of 14 | 6 / 6 / 6 of 14 | 5 / 5 / 5 of 15 |
+| The same at u 80 as a share of the layout's own waves | 6 of 14 (43 %) | 5 of 14 (36 %) | 6 of 14 (43 %) | 5 of 15 (33 %) |
 | Breaking section: crest breaks, near half (u 65–75) / far half (u 75–85); against B | 116 / 94 | 120 / 81 (3 % / -14 %) | 116 / 83 (0 % / -12 %) | 114 / 84 (-2 % / -11 %) |
 | The same, seed by seed (near + far) | 116 + 94 | 120 + 81 | 116 + 83 | 114 + 84 |
 | Upcoast take-off start depth, m (p90 of the tip's waves) | 2.58; 13 waves | 2.58; 13 waves | 2.58; 13 waves | 2.58; 13 waves |
@@ -136,6 +139,7 @@ Runs pooled per layout: practice seed 3, 12 periods. Addresses: B `?canyonWaves=
 | ξb by 5 m (u 65, 70, 75, 80); the line is 0.50 or more | 0.57, 0.59, 0.60, 0.28 | 0.61, 0.63, 0.61, 0.18 | 0.60, 0.61, 0.59, 0.31 | 0.60, 0.60, 0.59, 0.29 |
 | Plunging stretch, u 60–95 (of the crest's 20 m) | 15 m (15 m) | 20 m (15 m) | 20 m (15 m) | 20 m (15 m) |
 | Lines into the bowl, u 55 / 72.5 / 80 m, of the waves | 4 / 4 / 4 of 15 | 6 / 5 / 5 of 18 | 4 / 2 / 2 of 15 | 5 / 5 / 5 of 15 |
+| The same at u 80 as a share of the layout's own waves | 4 of 15 (27 %) | 5 of 18 (28 %) | 2 of 15 (13 %) | 5 of 15 (33 %) |
 | Breaking section: crest breaks, near half (u 65–75) / far half (u 75–85); against B | 81 / 46 | 82 / 59 (1 % / 28 %) | 81 / 39 (0 % / -15 %) | 79 / 40 (-2 % / -13 %) |
 | The same, seed by seed (near + far) | 81 + 46 | 82 + 59 | 81 + 39 | 79 + 40 |
 | Upcoast take-off start depth, m (p90 of the tip's waves) | 2.34; 11 waves | 2.38; 11 waves | 2.38; 11 waves | 2.36; 11 waves |

@@ -1,0 +1,15 @@
+readout probe: canyon b + middle whole + barBreak vb practice (Hs 1.4 m, Tp 12 s) seed 1, 12 periods, read once a second after the first 3 (311 s wall); search ?canyonWaves=true&canyonMiddle=whole&barBreak=vb
+peak x -179 to -9 (108 readings): breaker spilling 100 %
+  a peak       2 % (2); angle median 31°; arms left 34°, right 31° (medians)
+  a left       6 % (6); angle median 29°
+  a right     58 % (63); angle median 40°
+  closes out  34 % (37); angle median 3°
+peak x 64 to 178 (108 readings): breaker spilling 100 %
+  a peak       9 % (10); angle median 33°; arms left 34°, right 47° (medians)
+  a left      14 % (15); angle median 34°
+  a right      8 % (9); angle median 33°
+  closes out  69 % (74); angle median 22°
+peak x 28 to 76 (108 readings): breaker spilling 100 %
+  a right     84 % (91); angle median 37°
+  closes out  13 % (14); angle median 5°
+  waiting      3 % (3)
