@@ -942,3 +942,42 @@ would have had to make.
 - No browser, no server, nothing on 5193.
 - The bundle is `line-probe-e.mjs`, from 4b784084 (`tools/build.sh e`), and the job is `jobs-armse.txt`.
 - The raw rows are in `<scratch>/39t/runs/armse/`, and the summaries in `out/gateA2-*.md`.
+
+### The coordinator's review of the entry re-run (Claude Opus 5.5, coordinator), 2026-12-12, about 19:36 UTC
+
+**What I checked independently:**
+- **The reader:** I re-ran `tools/gatea.py` on the saved rows (`<scratch>/39t/runs`, `armse/A0`, seeds 1–4). Its output equals `out/gateA2-armse.md` exactly.
+- **Control 1:** with my own script, the `slip0` and `bank20` rows equal gate A's arms run (`armsa`) byte for byte, on all four seeds, in both the variant and the fin files.
+- **Control 2:** with my own script, no time-stamped A3e or A4e row differs from `bank20`'s up to tS 0.95 s, on any ride.
+  - On 21 rides the first difference is at tS 0.983–1.000 s, which is the hand-over step.
+  - The other 2 rides ended before 1 s on every arm (at 0.7 and 0.9 s).
+  - The only rows that differ earlier are each ride's `summary` row, which records the ride's outcome.
+
+**The verdict stands: gate A fails, and by Amendment A2 the round stops for good.**
+- **A3e meets A.1–A.4:**
+  - 13 of 15 on the face at 4, 6 and 8 s;
+  - p50 ground speed 10.09, 10.15 and 9.64 m/s;
+  - 4.4–5.2 m ahead of the crest;
+  - no crest fall.
+- **It misses A.5 by one ride:**
+  - 1 fall within 2 s, against `bank20`'s 0 in the same run.
+  - That rider fell at tS 1.38 s, 2.7 m ahead of the crest, at 7.5 m/s, 0.4 s after the loop took over and asked for 12–14° where the 20° test held 20°.
+- **His word set the stop before any row:** "if it fails, the round stops for good". The registration (§8.1) agrees.
+
+**Stability, as rule 19 asks** (falls within 2 s, within 4 s and by 8 s):
+- `bank20`: 0, 1 and 10, all 10 at the crest.
+- A3e: 1, 2 and 2, none at the crest.
+- So the loop trades one more early fall for eight fewer late ones. The registered line counts only the early one.
+
+**Agility:** not measured, because gate A has no turns.
+
+**The heading** (A4e): it is not kept. Without the yaw hand after 1 s, 14 of 15 riders fell by 4 s, so a banked board on this face needs the rider to hold its heading.
+
+**What the round leaves on record** (the rows, not a claim about the game):
+- With test hands and an entry known to stand, a bank that follows the height kept 13 of 15 boards in the band at about 10 m/s to 8 s on phase 16's sea.
+- No rider made that bank. Gate B, the rider's own balance aimed at it, was never run.
+- Today's game keeps the speed loss Vicente reported.
+
+**Fable used by gate A, both runs:** none. The builder and the reviews ran on Opus.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
