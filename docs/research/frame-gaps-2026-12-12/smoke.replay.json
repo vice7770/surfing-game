@@ -1,0 +1,194 @@
+[
+ {
+  "i": 0,
+  "wallStart": 1797085460317,
+  "frames": 1200,
+  "duplicates": 0,
+  "missedVsyncs": 1,
+  "periodMs": 8.33321,
+  "jitterP50": 0.207,
+  "jitterP99": 1.422,
+  "jitterMax": 1.542,
+  "earlyOver03": 232,
+  "earliest": -1.713,
+  "latest": 0.475,
+  "n": 600,
+  "hist": {
+   "1": 76,
+   "2": 447,
+   "3": 76,
+   "4+": 0
+  },
+  "p95": 25.3,
+  "over25": 43,
+  "fit": {
+   "i1": 2,
+   "exact": true,
+   "band": [
+    -0.866,
+    -0.834
+   ],
+   "bandWidth": 0.032,
+   "phaseMin": 0.017,
+   "phaseP05": 0.517,
+   "phaseP50": 0.783,
+   "phaseP95": 9.383,
+   "phaseMax": 9.517
+  },
+  "locked": {
+   "n": 591,
+   "hist": {
+    "1": 0,
+    "2": 590,
+    "3": 0,
+    "4+": 0
+   },
+   "p95": 18,
+   "over25": 0
+  }
+ },
+ {
+  "i": 1,
+  "wallStart": 1797085470629,
+  "frames": 1199,
+  "duplicates": 0,
+  "missedVsyncs": 1,
+  "periodMs": 8.33328,
+  "jitterP50": 0.199,
+  "jitterP99": 1.417,
+  "jitterMax": 1.502,
+  "earlyOver03": 232,
+  "earliest": -1.667,
+  "latest": 0.416,
+  "n": 600,
+  "hist": {
+   "1": 76,
+   "2": 446,
+   "3": 77,
+   "4+": 0
+  },
+  "p95": 25.2,
+  "over25": 37,
+  "fit": {
+   "i1": 3,
+   "exact": true,
+   "band": [
+    -9.499,
+    -9.467
+   ],
+   "bandWidth": 0.032,
+   "phaseMin": 0.016,
+   "phaseP05": 0.583,
+   "phaseP50": 0.75,
+   "phaseP95": 9.283,
+   "phaseMax": 9.483
+  },
+  "locked": {
+   "n": 590,
+   "hist": {
+    "1": 0,
+    "2": 588,
+    "3": 1,
+    "4+": 0
+   },
+   "p95": 17.9,
+   "over25": 0
+  }
+ },
+ {
+  "i": 2,
+  "wallStart": 1797085480939,
+  "frames": 1200,
+  "duplicates": 0,
+  "missedVsyncs": 0,
+  "periodMs": 8.33323,
+  "jitterP50": 0.207,
+  "jitterP99": 1.433,
+  "jitterMax": 1.487,
+  "earlyOver03": 242,
+  "earliest": -1.658,
+  "latest": 0.463,
+  "n": 600,
+  "hist": {
+   "1": 90,
+   "2": 419,
+   "3": 90,
+   "4+": 0
+  },
+  "p95": 25.3,
+  "over25": 50,
+  "fit": {
+   "i1": 1,
+   "exact": true,
+   "band": [
+    -0.799,
+    -0.767
+   ],
+   "bandWidth": 0.032,
+   "phaseMin": 0.016,
+   "phaseP05": 0.55,
+   "phaseP50": 0.683,
+   "phaseP95": 9.316,
+   "phaseMax": 9.416
+  },
+  "locked": {
+   "n": 590,
+   "hist": {
+    "1": 0,
+    "2": 589,
+    "3": 0,
+    "4+": 0
+   },
+   "p95": 17.7,
+   "over25": 0
+  }
+ },
+ {
+  "i": 3,
+  "wallStart": 1797085491240,
+  "frames": 1201,
+  "duplicates": 0,
+  "missedVsyncs": 0,
+  "periodMs": 8.33333,
+  "jitterP50": 0.215,
+  "jitterP99": 1.45,
+  "jitterMax": 1.518,
+  "earlyOver03": 235,
+  "earliest": -1.698,
+  "latest": 0.432,
+  "n": 601,
+  "hist": {
+   "1": 89,
+   "2": 423,
+   "3": 88,
+   "4+": 0
+  },
+  "p95": 25.2,
+  "over25": 37,
+  "fit": {
+   "i1": 2,
+   "exact": true,
+   "band": [
+    -9.199,
+    -9.167
+   ],
+   "bandWidth": 0.032,
+   "phaseMin": 0.016,
+   "phaseP05": 0.483,
+   "phaseP50": 0.65,
+   "phaseP95": 9.216,
+   "phaseMax": 9.35
+  },
+  "locked": {
+   "n": 591,
+   "hist": {
+    "1": 0,
+    "2": 590,
+    "3": 0,
+    "4+": 0
+   },
+   "p95": 17.7,
+   "over25": 0
+  }
+ }
+]

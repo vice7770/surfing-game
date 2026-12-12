@@ -19,7 +19,7 @@ import { addPadSource } from './game/Bindings';
 import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
-import { advanceFrameClock, frameDue } from './game/frameLimit';
+import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
 import { SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
@@ -113,6 +113,8 @@ const duckDiveStripRequested = devFlag('duckDiveStrip');
 const lookStillsRequested = devFlag('lookStills');
 /** `?seaGuard=on` (round G7, docs/research/sea-guard): the drawing gives way when the sea falls behind real time (`seaGuard.ts`). */
 const seaGuardRequested = seaGuardSwitch();
+/** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
+const frameCapRequested = frameCapSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
 const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsRequested) && ['gpu', 'auto'].includes(devParam('compute') ?? '');
 /**
@@ -287,6 +289,8 @@ class SurfGame {
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
   private graphics?: ResolvedGraphics;
   private lastRender = 0;
+  /** `?frameCap=lock`: the cap that counts display frames; absent with the switch off, so today's cap runs as before. */
+  private readonly lockedCap = frameCapRequested ? new LockedFrameCap() : undefined;
   /**
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
@@ -902,11 +906,18 @@ class SurfGame {
 
   private frame = (timestamp: number): void => {
     // Under a frame limit, skipped frames leave the clock alone, so the next one steps the time they covered.
-    if (!frameDue(timestamp, this.lastRender, this.frameInterval())) {
-      requestAnimationFrame(this.frame);
-      return;
+    if (this.lockedCap) {
+      if (!this.lockedCap.due(timestamp, this.frameInterval())) {
+        requestAnimationFrame(this.frame);
+        return;
+      }
+    } else {
+      if (!frameDue(timestamp, this.lastRender, this.frameInterval())) {
+        requestAnimationFrame(this.frame);
+        return;
+      }
+      this.lastRender = advanceFrameClock(timestamp, this.lastRender, this.frameInterval());
     }
-    this.lastRender = advanceFrameClock(timestamp, this.lastRender, this.frameInterval());
     controls.poll();
     this.labInput.poll();
     const rawElapsed = this.previousFrame === 0 ? 0 : (timestamp - this.previousFrame) / 1000;
