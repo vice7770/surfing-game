@@ -461,3 +461,46 @@ specified, and keep Fable for the build of stage D and for the reviews. The spli
 - **The picture's rail cap stays at 12°** while the line's rail is 17–21°. Today's turns live with the same gap.
 - **Bench rides are placed boards,** a test device. Stage C is the first test from his own catch.
 - **Feel is not measured.** A bot's ride is not evidence of feel.
+
+## The coordinator's review (Claude Opus 5.5, coordinator), 2026-12-12, about 14:03 UTC
+
+**Verdict: accepted as the checkpoint for his decision.** The design is consistent with the saved rows and the code, and its two gates measure exactly what it does not show. Nothing above is changed; the corrections below stand beside it.
+
+**Checked against the sources:**
+- **HL at 31718979:**
+  - **Phase 16:**
+    - The falls by arm: `bank15` 1 / 1 / 5, `bank20` 0 / 1 / 10 and `bank25` 5 / 6 / 13.
+    - The ride table: `bank20` 3.5, 4.7, 5.9, 5.9, 3.4 and 1.8 m ahead, with 15, 15, 14, 13, 12 and 5 on the face; `bank15` 3.7, 5.8, 7.5, 7.4, 4.5 and 3.2 m, with 11 on the face at 8 s at 8.5 m/s; `slip0` 3.7, 6.1, 10.2, 13.1 and 15.3 m.
+    - The push up the face over tS 1–3 s: −18, +35 and +54 N.
+    - The water's roll over tS 0.25–3 s: −64.6, −70.7, −75.0 and −71.4 N·m (`rail40` at a 34.5° bank).
+    - The hands' 40 and 38 N·m.
+  - **Phase 8:** the 2–4 m band's 19.0° and 2.23 m/s.
+  - **Phase 17:** the lowest reserve, 0.295 (0.087 / 0.332), with 8 of 15 under 0.3.
+  - **Phase 19:** the stand's settling.
+- **The code at 7ab2d09a:**
+  - `predictiveBalance.ts`: `steadyTurn` at 1707, its call at 2302, `steadyTurnHeld` at 1744, `faceColumn` at 1327 and `predF` at 2273.
+  - `AttachedRider.ts`: the feet's 0.13 m at 538, 716 N at 73 kg and 93 N·m, and `captureStep` at 7407.
+  - `rideAnalysis.ts` 245: the wave frame's `faceFraction` and `crestBreaking`.
+- **His ruling of 2026-11-23,** "Hold the line": "With the stick centred, the balance holds the line across the face." It is in the pickup's rulings table.
+- **`out/line-numbers.md`:**
+  - the zero push at 16.7° and 10.6 N per degree;
+  - the slope by height, interpolated between phase 8's bands;
+  - the lean from asin(M / (716 N × h));
+  - the keep-pace course from acos(6.7 / v).
+
+**Corrections:**
+1. **The holding bank by height** (the verdict, item 1). The holding bank is 15–17° in the middle of the band: the rows give 16.7°, and the model 14.7–15.5° at 3–5 m ahead. It falls to about 9.5–11° at the band's edges (2 and 6 m ahead), where the face's slope eases [C, `out/line-numbers.md` part 2]. "On the band, 15–17°" and "about 10° at 2 m and 11° at 6 m" describe the middle and the edges.
+2. **The stand's settling** (the verdict and D2). HL phase 19 gives 53 N·m (p90 76) at a lever of 0.090 m on `lean10`, and 42–53 N·m on every arm. It is not 53 N·m on every arm.
+
+**For the record:**
+- The hands' 15° bank kept more riders on the face at 8 s than the 20° (11 against 5 of 15), slower (8.5 against 9.4 m/s), with fewer falls (5 against 10).
+- The picture sent to Vicente at 13:11 showed only 20° and `slip0`. The design's L1 uses the 15° count for its 8 s mark.
+
+**Phase 2's builders and cost** (the coordinator's split, which the designer left open):
+- **Stage A** uses specified hand arms on HL's existing `sline-probe`, so it goes on Opus at high, at no Fable cost.
+- **Stage B's** probe re-aims the balance itself (D3), the design's core. By rule 19 it goes on Fable at xhigh.
+- Stage C reuses B's probe on Opus.
+- Stage D, the build, goes on Fable at xhigh.
+- The design itself used about 2 points of the weekly Fable limit (79 → 81 %, 13:16 → 14:00 UTC), so the stage estimates in the hand-back to the orchestration are scaled from that.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
