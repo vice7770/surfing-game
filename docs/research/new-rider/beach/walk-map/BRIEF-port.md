@@ -86,3 +86,16 @@ has changed since. So port only round 1's own changes (`git diff d5352f09 2adb52
   - End each commit with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Never write inside `.claude/worktrees/`. No local paths in committed text.
 - If anything is unclear, stop and report instead of guessing.
+
+## Target changed (coordinator's message, relayed by the port builder, 2026-12-12, about 12:41 UTC)
+
+- **His words,** about 12:39 UTC: "goo merge the wallk to main".
+- **The new base** is main 1a4404f1, not his ride build. The branch is `claude/beach-walk-main`, made from main, with
+  this brief and the port's commits cherry-picked onto it. Push with
+  `git push origin HEAD:refs/heads/claude/beach-walk-main`. `claude/beach-walk-port` stays as it was (0501b223).
+- **"Today's walk"** now means main's at 1a4404f1. The walker's files are identical between main and de13c22b
+  (`BeachWalker.ts` and its test, `CanyonBar.ts`, `BeachMaterials.ts`, `BeachScreen.ts` and `src/scene/beach*`); only
+  `src/ui/App.ts` and `src/main.ts` differ. The switch-off digests recorded on de13c22b were rerun on a clean checkout
+  of 1a4404f1 and match.
+- Evidence 2 compares against main 1a4404f1. A room pin, if one is needed, goes in main's `src/main.ts`.
+- The coordinator merges into main after review. Everything else in this brief holds.
