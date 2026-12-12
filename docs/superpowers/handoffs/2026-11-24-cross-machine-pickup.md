@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Correction, 2026-12-12, about 17:48 UTC (coordinator, Claude Opus 5.5), to my 17:43 entry on G15's phase 0.** The 17:43 entry stands as written above; this note corrects it.
+  - **The error:** the first phase-0 frames had the wrong sun. `lookStills`' `start()` does not apply the time of day, so they kept the menu backdrop's sunset sun (height 0.1, direction 110°). G13b's driver set the sun after the start; phase 0 did not.
+  - **Redone at the midday sun:** the water reads (−0.174, 0.742, −0.648), with the midday sky photo. At the same moment and on his riding camera:
+    - **His "light"** is the sun's own highlight: one smooth bright patch on the forming face. The face is 22°, near the mirror angle for a shoreward camera. Turning glitter off changes 16.7 % of pixels by more than 4 levels.
+    - **His "lines"** are `faceStreaks` cutting that patch into long stripes down the face, with breaks across them (17.4 %).
+    - **`waterGlow`'s crest line is negligible at midday** (0.1 %). It was strong only under the sunset sun.
+  - **What still holds:**
+    - the colour gap (blue-grey against translucent teal);
+    - no field of glints;
+    - no effect from tubeShade, causticSun, bedDetail, caustics or barEdge.
+  - **The sun:** a face steeper than about 49° still gets no direct sun under midday's sun out to sea. So the sun previews and his decision stand.
+  - **He was sent the corrected sheet.** The builder is to make `lookStills.start()` apply its time's sun, or fail loudly when it doesn't match.
 - **Status, 2026-12-12, about 17:43 UTC (look track): G15's phase 0 is reviewed, and the advisor's read is in.**
   - **Phase 0** (`claude/look-g15` at d8f5142d):
     - **The setting:** Canyon, big swell, midday, his address, High. The moment is the sea at 353.91 s; it reproduces.
