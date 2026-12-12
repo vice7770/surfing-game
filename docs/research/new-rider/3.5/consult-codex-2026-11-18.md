@@ -11817,3 +11817,55 @@ He was told that E reuses the ankle and the legs' twist, taking over the balance
 **Living docs:** How the Surfer Moves version 103 (`claude/ride-everything` 18cd3f22; page 1797034808-ae8d). Card S's "Your pick" records the four answers, and card T records the last.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · 3.9s: the advisor's second read: phase 1's hull share counted the bank twice
+
+**The read:** the water-physics advisor, on Fable at xhigh (rule 19). It is read only: no game run, no repository change.
+- Written at 00:42 UTC.
+- Committed by me as `docs/research/stability/snap-pivot/advisor-read-2.md` on `claude/snap-pivot` 81a0ec3f, a pathspec commit over the designer's 312c2954 (its registration 3a534003 and Amendment A).
+- It answers my five questions on phase 1 (e091a8d9).
+
+**The headline, which I checked on the code: the hull's share does not fall; the yardstick does.**
+- **The load:** phase 1's share used the rows' `ld`, the leg's load along the deck's normal (`AttachedRider.ts:7522–7523`, contact·up, in body weights). For a lean at the rail it is about 1/cos(rail).
+- **The yardstick:** `tools/p1rows.py:222` takes the reference as ld × weight × tan(rail). So a bottom carrying the whole load on its bank scores cos(rail): 0.87 at 30°, 0.77 at 40°, 0.64 at 50°. That is phase 1's table (0.85 up to 30°, 0.63–0.65 past 40°).
+- **Corrected:** against the water's vertical support, the advisor's one pass over the flat-water rows (11,210 steps) gives 0.86–0.90 of tan(rail) from 5° to 40° at riding speed. The 40–60° bin is boards falling.
+- **Where the wrong share went:**
+  - `tools/sketch.py:83–84` applied it to the vertical weight;
+  - E's law (`entry-law.ts:100`, `HULL`) carries the same table into railW and the nose.
+
+**Its answers:**
+1. **Fins past the stall:** no sourced surfboard-fin curve is lower than the game's.
+   - A wetted three-fin set is higher: 1.2–1.35 W at 9.4 m/s from 20° to 45° (Falk 2020, modelled).
+   - Only an aired strut is lower (Breslin & Skalak 1959, measured to 28°). The game's level past the stall already matches it at 25°.
+   - The game lacks the aired state's latch. Nobody has measured a fin under a hull.
+2. **The hull's share:** as above. A real flat bottom's share is 1.0 (NACA TN 4187, measured only to 15° of roll).
+3. **The flat righting moment** is real in kind: it saturates once the high rail is dry. The game's 66–80 N·m is 0.6–0.75 of the advisor's earlier estimate, and the designer's use stands.
+4. **The counter-move** (a few degrees of outward rock before the lean): there is no surfing source and no footage for it. The physics is standard (gait initiation, counter-steering). The risk is how it looks.
+5. **The fins' share in a carve:** not measured anywhere. The advisor infers it from the yaw balance: 0.10 at the stance's middle, 0.37 at 0.52 m, 0.5–0.7 over the rear foot.
+
+**What changes,** computed with the designer's own sketch functions at a share of 0.88:
+- **The wait:** at a 4° gap the lean waits to about 36°, not 29°.
+- **The run:** 2–6 times slower, +9/+23/+46 °/s at 40/45/50°, against +58/+90/+142.
+- **The rail alone** can stop 40/45/50° if brought within 3/2/1° of the body. The rows show it 2.6–7° behind, so the pace is the limit.
+- **E stands, with a smaller catch:** at a 50° top with the rail at 45° the fins owe 0.14 W, not 0.35 W. That is 2.3° of nose-in at 9.4 m/s and 4.2° at 7.0, not 5.9° and 11.6°, with the weight at about 0.60 m, not 0.52 m.
+- **E-c** bundles the 50° top with the weight's shift, so it cannot tell whether the shift is needed.
+- **The side-force bound** is small at riding speed (8–10° of slip at a 50° lean). At 7 m/s it tightens: at a 45° lean the slip limit is 14°, not 31.5°, so D30 at 7 m/s needs the full 50°.
+
+**Sent to the designer** at about 00:47 UTC. No E row exists yet, and none can run during G13's GPU window. I asked it to:
+- refit the share against the vertical support and re-run the sketch;
+- if confirmed, put the corrected table into E's law as an amendment before E's rows;
+- decide whether to split E-c, also before rows;
+- check the high-side fin's wetting and the fins' cos(rail);
+- list the phase-1 numbers that change.
+
+**The owner's call, later:** an aired, latched fin state. It is the only sourced route to a lower fin force, and it would change every hard turn. It is not in this round; it goes to him with phase 2's results.
+
+**Living docs:** How the Surfer Moves version 104 (`claude/ride-everything` 757f7535; page 1797036753-6ef4) marks the affected numbers as being corrected:
+- "Where the turn comes from";
+- card T's wait, run and catch;
+- card S's slide limits;
+- the sketch's times.
+
+The designer's figures will replace them at phase 2's review.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
