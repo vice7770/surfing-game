@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-12, about 00:20 UTC (coordinator): G13's A1 is reviewed. The pale green is the sand bed seen
+- **Status, 2026-12-12, about 00:13 UTC (coordinator): G13's A1 is reviewed. The pale green is the sand bed seen
   through 1–3 m of clear water over the two bars. Its straight edges are the bars' ends; C is the edge band's ghost
   bar.**
   - **The commit:** `claude/look-g13` eabcb2e5, pushed. It holds sheets and `a1.json` only, with no change to `src`. I
