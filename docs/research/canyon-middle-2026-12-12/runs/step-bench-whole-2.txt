@@ -1,0 +1,2 @@
+canyon medium ?canyonWaves=true&canyonMiddle=whole: 400 × 451 = 180400 cells, 64 components; built in 37.2 s
+step (1/30 s), 300 steps: p50 56.25 ms, mean 73.51 ms, p95 108.79 ms; 0.312 µs a cell (p50); 101 of 300 steps took more than one solver substep

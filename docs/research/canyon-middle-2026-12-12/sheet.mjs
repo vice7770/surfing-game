@@ -2,7 +2,8 @@
 // a canvas in a blank Chrome page (the machine has no image tools).
 //
 //   node docs/research/canyon-middle-2026-12-12/sheet.mjs --out <sheet.jpg> --title "…" --cols 3 --cell 640x401 \
-//     --panels "<label>=<file>" "<label>=<file>" … [--note "…"] [--port 9421]
+//     --panels "<label>=<file>" "<label>=<file>" … [--note "…"] [--port 9421] [--crop x,y,w,h: this part of every
+//     picture, in its own pixels, fills the cell]
 // A panel may be a JPG, a PNG or an SVG (`bed-map.ts`'s picture: `--cols 1 --cell <its size> --panels "=<file.svg>"`).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { launch } from '../../../scripts/browser/cdp.mjs';
@@ -14,6 +15,7 @@ const panels = [];
 for (let i = at + 1; i < args.length && !args[i].startsWith('--'); i += 1) { const cut = args[i].lastIndexOf('='); panels.push([args[i].slice(0, cut), args[i].slice(cut + 1)]); }
 const [cw, ch] = option('cell', '640x401').split('x').map(Number);
 const cols = Number(option('cols', 3));
+const crop = option('crop')?.split(',').map(Number);
 const rows = Math.ceil(panels.length / cols);
 // No title, or no labels (`=file` panels): no band for them, so a single picture (an SVG) comes out as itself.
 const TITLE = option('title') ? 44 : 0; const LABEL = panels.some(([label]) => label) ? 30 : 0; const GAP = TITLE || LABEL ? 6 : 0; const NOTE = option('note') ? 30 : 0;
@@ -39,7 +41,7 @@ try {
         const g = window.sheet.getContext('2d');
         g.fillStyle = '#191919'; g.font = '600 17px -apple-system, Helvetica, Arial, sans-serif'; g.textBaseline = 'middle';
         g.fillText(${JSON.stringify(label)}, ${x + 2}, ${y + LABEL / 2});
-        g.drawImage(image, ${x}, ${y + LABEL}, ${cw}, ${ch});
+        g.drawImage(image, ${crop ? `${crop.join(', ')}, ` : ''}${x}, ${y + LABEL}, ${cw}, ${ch});
         resolve(true);
       };
       image.onerror = () => reject(new Error('image failed'));

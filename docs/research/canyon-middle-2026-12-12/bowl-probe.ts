@@ -19,7 +19,7 @@
  *   depth, the bed's slope along +z, the wave's height and face, ξb.
  *
  *   npx rolldown docs/research/canyon-middle-2026-12-12/bowl-probe.ts -o <scratch>/bowl-probe.mjs --format esm --platform node
- *   node <scratch>/bowl-probe.mjs [--size medium] [--seed 1] [--periods 12] [--middle joined|rips] [--sweep reach=11,…] --json <file>
+ *   node <scratch>/bowl-probe.mjs [--size medium] [--seed 1] [--periods 12] [--middle joined|rips|shifted|whole] [--bar-break vb] [--sweep reach=11,…] --json <file>
  *
  * `bowl-compare.mjs` lays two runs side by side.
  */
@@ -36,6 +36,7 @@ const size = option('size') ?? 'medium';
 const seed = Number(option('seed') ?? 1);
 const periods = Number(option('periods') ?? 12);
 const middle = option('middle');
+const barBreak = option('bar-break');
 for (const pair of option('sweep')?.split(',') ?? []) {
   const [key, value] = pair.split('=');
   if (!(key in CANYON_MIDDLE)) throw new Error(`--sweep: no such parameter ${key}`);
@@ -46,11 +47,11 @@ const SWASH = 0.5;
 const NEW_WAVE = 15;
 const RHO_G = 1025 * GRAVITY;
 
-const SEARCH = `?canyonWaves=true${middle ? `&canyonMiddle=${middle}` : ''}`;
+const SEARCH = `?canyonWaves=true${middle ? `&canyonMiddle=${middle}` : ''}${barBreak ? `&barBreak=${barBreak}` : ''}`;
 (globalThis as unknown as { location: { search: string } }).location = { search: SEARCH };
 const settings = physicalSettingsFor('canyon', { swell: size, tide: 'mid', wind: 'calm', time: 'midday' } as never, { stage: 2, compute: 'cpu' } as never);
 const config = surfZoneConfigFor(settings as never, seed, false, { stage: 2, compute: 'cpu' }) as SurfZoneConfig;
-if (config.canyonBed !== 'b' || config.canyonMiddle !== middle) throw new Error(`config: canyonBed ${config.canyonBed}, canyonMiddle ${config.canyonMiddle}`);
+if (config.canyonBed !== 'b' || config.canyonMiddle !== middle || config.barBreak !== barBreak) throw new Error(`config: canyonBed ${config.canyonBed}, canyonMiddle ${config.canyonMiddle}, barBreak ${config.barBreak}`);
 const sim = new SurfZoneSimulation(config);
 const solver = sim.solver as BoussinesqSolver;
 const c = canyonShape('b', config.canyonMiddle);
@@ -250,7 +251,7 @@ for (let n = 1; n <= steps; n += 1) {
 const f = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 const quantile = (values: number[], q: number) => { const v = values.filter(Number.isFinite).sort((a, b) => a - b); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : NaN; };
 const mean = (values: number[]) => { const v = values.filter(Number.isFinite); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
-console.log(`bowl probe: canyon b${middle ? ` + middle ${middle}` : ''}${option('sweep') ? ` sweep ${option('sweep')}` : ''} ${size} (Hs ${config.significantHeight} m, Tp ${config.peakPeriod} s) seed ${seed}, ${periods} periods from sea time ${start.toFixed(1)} s (${((Date.now() - t0) / 1000).toFixed(0)} s wall); middle bar ${JSON.stringify(CANYON_MIDDLE)}`);
+console.log(`bowl probe: canyon b${middle ? ` + middle ${middle}` : ''}${barBreak ? ` + barBreak ${barBreak}` : ''}${option('sweep') ? ` sweep ${option('sweep')}` : ''} ${size} (Hs ${config.significantHeight} m, Tp ${config.peakPeriod} s) seed ${seed}, ${periods} periods from sea time ${start.toFixed(1)} s (${((Date.now() - t0) / 1000).toFixed(0)} s wall); middle bar ${JSON.stringify(CANYON_MIDDLE)}`);
 const regionStats = Object.fromEntries([...regionCells].map(([name, list]) => [name, statOf(list)]));
 console.log('\nregion: cells, mean still depth; level above still water; Hs; mean flow u (+x), w (to the beach), speed, heading; wave energy flux, heading');
 for (const [name, s] of Object.entries(regionStats)) {

@@ -357,9 +357,20 @@ for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) {
 }
 const CHANNEL = { from: c.upPeakX + c.bowlEnd + c.bowlBackOff, to: bars[2].x - bars[2].reach };
 const floor = { cellFrames: 0, channelCellFrames: 0, longestRun: 0, channelLongestRun: 0, frames: 0, channelFrames: 0 };
+// The same by 5 m of x from the bowl's end to the downcoast bar (x −30 to 80), so two layouts can be read over one stretch:
+// cell-frames, the frames with any, and the floor cells there are.
+const FLOOR_X = { from: -30, bin: 5, bins: 22 };
+const floorByX = { cellFrames: new Array<number>(FLOOR_X.bins).fill(0), frames: new Array<number>(FLOOR_X.bins).fill(0), cells: new Array<number>(FLOOR_X.bins).fill(0) };
+const floorBin = (x: number) => Math.floor((x - FLOOR_X.from) / FLOOR_X.bin);
+for (let ix = 0; ix < nx; ix += 1) {
+  const b = floorBin(xCenters[ix]);
+  if (b < 0 || b >= FLOOR_X.bins) continue;
+  for (let iz = firstRow; iz < nz; iz += 1) floorByX.cells[b] += floorMask[iz * nx + ix];
+}
 function floorBreaking(): void {
   const values = sim.breaking.strength;
   let run = 0; let channelRun = 0; let any = false; let channelAny = false;
+  const binAny = new Uint8Array(FLOOR_X.bins);
   for (let ix = 0; ix < nx; ix += 1) {
     let column = 0;
     for (let iz = firstRow; iz < nz; iz += 1) {
@@ -368,6 +379,8 @@ function floorBreaking(): void {
     }
     const inChannel = xCenters[ix] >= CHANNEL.from && xCenters[ix] <= CHANNEL.to;
     floor.cellFrames += column;
+    const b = floorBin(xCenters[ix]);
+    if (column > 0 && b >= 0 && b < FLOOR_X.bins) { floorByX.cellFrames[b] += column; binAny[b] = 1; }
     if (inChannel) floor.channelCellFrames += column;
     run = column > 0 ? run + 1 : 0;
     channelRun = column > 0 && inChannel ? channelRun + 1 : 0;
@@ -377,6 +390,7 @@ function floorBreaking(): void {
     channelAny ||= column > 0 && inChannel;
   }
   if (any) floor.frames += 1;
+  for (let b = 0; b < FLOOR_X.bins; b += 1) floorByX.frames[b] += binAny[b];
   if (channelAny) floor.channelFrames += 1;
 }
 
@@ -528,7 +542,8 @@ console.log(`health: fastest water ${fastest.toFixed(2)} m/s; Froude caps ${(sol
   + `${doubled} of ${steps} steps took more than one solver substep; finite ${finite}`);
 json.tips = tips;
 json.bins = binsOut;
-json.floor = floor;
+console.log(`floor by 5 m of x from ${FLOOR_X.from}: cell-frames ${floorByX.cellFrames.join(' ')}; frames ${floorByX.frames.join(' ')}; floor cells ${floorByX.cells.join(' ')}`);
+json.floor = { ...floor, byX: { ...FLOOR_X, ...floorByX } };
 json.health = { fastest, caps: (solver.froudeCaps ?? 0) - caps0, capsInWater: (solver.froudeCapsInWater ?? 0) - capsInWater0, doubled, steps, finite };
 const out = option('json');
 if (out) writeFileSync(out, JSON.stringify(json));

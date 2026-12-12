@@ -542,3 +542,220 @@ x 51, reach 11, joined reach 13) before the switch value existed, so their heade
   `joined`'s length, and the +x line runs out where the bar does, 25 m from the tip.
 - The pooled table in checkpoint 4 gives 67, 48 and 38 m for the longest line: those are the seeds' medians averaged.
   Over all the waves pooled the medians are 66, 47 and 37 m.
+
+### Checkpoint 6 (05:20 UTC): the finalist on `whole`: every line, the catch, the flow, the step, the frame rate, and the foam comb
+
+The finalist's runs ended at 05:02 UTC, and the timing window ran from 05:02 to 05:16 on a quiet machine. Everything
+here is `?canyonWaves=true&canyonMiddle=whole` against B on the same seeds and the same code. The four layouts under
+his own settings (his Practice sea with his breaking rule) follow in checkpoint 7.
+
+**1. The frame probe's 22 lines at every sea** (12 periods a sea, the CPU sea, the solver's white;
+[finalist-table-whole.md](runs/finalist-table-whole.md) has every line per seed with B's number beside it). "B too"
+marks a line B itself fails on the same seas.
+
+| Line | Medium, seeds 1–3 (checkpoint 4) | His Practice sea, seed 1 | Big, seeds 1–2 | Small, seed 1 | His rule (`barBreak=vb`), Medium, seeds 1–3 |
+| --- | --- | --- | --- | --- | --- |
+| **Neighbours** | | | | | |
+| Upcoast take-off start depth within 0.05 m | pass 2.56 m (−0.04) | pass 2.34 m (0.00) | pass 3.46 m (0.00) | pass 1.92 m (+0.02) | pass 2.14 m (0.00) |
+| Lines into the bowl (u 55 / 72.5 / 80) within 3 | pass 17 / 10 / 5 of 43 (B 17 / 11 / 8 of 44) | **FAIL** 6 / 4 / 4 of 19 (B 10 / 8 / 6 of 23) | pass 19 / 15 / 13 of 31 (B 20 / 18 / 16) | pass 2 / 1 / 0 of 11 (B the same) | **FAIL** 13 / 11 / 7 of 43 (B 17 / 17 / 15 of 49) |
+| Bowl ξb ≥ 0.50 over u 65–85 | pass 0.52–0.66 | pass 0.58–0.60 | pass 0.61–0.62 | **FAIL** 0.13–0.46, B too (0.28–0.77) | pass 0.54–0.66 |
+| Bowl plunging ≥ 20 m (25 m at Big) | **FAIL** 15 m (B 20 m) | pass 25 m | **FAIL** 20 m, B too (20 m) | **FAIL** 0 m, B too (0 m) | pass 20 m |
+| Bowl onset heights no more than 5 % lower | pass 1.52 m (+1 %) | **FAIL** 1.68 m (−11 %) | pass 2.30 m (−3 %) | **FAIL** 1.20 m against 1.27 m (−5.2 %) | pass 1.50 m (−3 %) |
+| Downcoast take-off start depth within 0.05 m | pass 2.36 m (−0.05) | pass 3.13 m (−0.02) | pass 3.43 m (+0.02) | **FAIL** 1.70 m (−0.07) | **FAIL** 1.90 m (−0.14) |
+| Downcoast tip onset heights no more than 5 % lower | **FAIL** 1.42 m (−6 %) | pass 2.45 m (0 %) | pass 2.51 m (+1 %) | pass 1.03 m (+1 %) | **FAIL** 1.42 m (−9 %) |
+| Downcoast +x arm onset heights no more than 5 % lower | pass 1.19 m (+1 %) | pass 2.14 m (0 %) | pass 2.17 m (−1 %) | pass 0.88 m (0 %) | pass 1.27 m (−5 %) |
+| Downcoast +x line counts (25 / 40 m) within 3 | pass 36 / 22 of 43 (B 34 / 24) | pass 13 / 13 of 13 | pass 27 / 23 of 30 (B 26 / 26) | pass 12 / 9 of 12 (B 10 / 7 of 15) | **FAIL** 32 / 17 of 42 (B 26 / 11 of 44: more lines, not fewer) |
+| Downcoast −x line to 40 m on ≥ 45 % of waves | pass 67 % (B 74 %) | **FAIL** 4 of 13 (B 13 of 13) | pass 16 of 30 (B 25 of 30) | pass 8 of 12 (B 5 of 15) | **FAIL** 33 %, B too (32 %) |
+| **The middle** | | | | | |
+| Breaks on ≥ 80 % of crests | pass 40 of 43 (93 %) | pass 13 waves on 12 crests | pass 35 of 42 (83 %) | **FAIL** 10 of 15 (67 %) | pass 39 of 44 (89 %) |
+| ≥ 55 % start within ±15 m of the tip | pass 95 % | pass 13 of 13 | pass 89 % | pass 9 of 10 | pass 95 % |
+| Patch frames ≤ 25 % | pass 18 % | pass 8 % | pass 13 % | pass 18 % | pass 19 % |
+| +x line reaches 25 m on ≥ 55 % of waves | pass 26 of 40 (65 %) | pass 12 of 13 | pass 25 of 35 (71 %) | pass 6 of 10 | **FAIL** 4 of 39 (10 %) |
+| ≤ 50 % of waves 40 m wide after 2 s | pass 3 % | pass 46 % | pass 41 % | pass 0 % | pass 0 % |
+| +x curl peel 40–60°, none under 30° | **FAIL** 45°, 1 of 31 under 30° | **FAIL** 37° (4 waves) | **FAIL** 37°, lowest 31° | pass 53° | **FAIL** 74° |
+| −x curl peel 40–60°, none under 30° | **FAIL** 75° | **FAIL** 75° | **FAIL** 58°, 1 of 25 under 30° | **FAIL** 75° | **FAIL** 75° |
+| Onset faces ≥ 17° at the tip | pass 18.5° | pass 18.6° | pass 20.1° | pass 18.3° | pass 19.8° |
+| **The channel and health** | | | | | |
+| No breaking in the channel seaward of z −60 | pass 0 | pass 0 | **FAIL** 5799 cell-frames (point 3) | pass 0 | pass 0 |
+| Fastest water within 1 m/s of B's | pass 4.25 m/s (B 4.38) | pass 4.57 (B 4.11) | pass 5.55 (B 5.53) | pass 2.68 (B 3.04) | pass 4.28 (B 4.30) |
+| No Froude caps in water | pass 0 | pass 0 | pass 0 | pass 0 | pass 0 |
+| No second substep (the line is Medium's) | **FAIL** 8.9 % of steps, B too (6.8 %) | **FAIL** 61.3 %, B too (53.6 %) | **FAIL** 89.0 %, B too (87.4 %) | pass 0 | **FAIL** 3.1 %, B too (3.0 %) |
+| **Lines passed of 22** | 17 | 16 | 17 | 16 | 13 |
+
+- Per seed: Big 16 and 18; his rule at Medium 13, 15 and 14.
+- "13 waves on 12 crests": a crest that turned white twice counts as two waves.
+- The take-off start depth is the 90th percentile over 9 to 12 waves a seed, so one wave more or less moves it. On his
+  rule's seed 2 the upcoast depth reads 1.92 m against 2.42 m (12 waves against 9); pooled it is 2.14 m on both.
+
+**Reading it:**
+- **The upcoast take-off holds at every sea:** within 0.04 m of B's.
+- **The bowl keeps its steepness and loses height at its far end, most on his narrow-band Practice sea.**
+  - ξb passes wherever B's does.
+  - On Practice the onsets are 11 % lower and 6 / 4 / 4 lines reach into the bowl against 10 / 8 / 6.
+  - The same waves at the foot of the face on Practice (`bowl-probe.ts`, seed 1, the default rule; 72 to 112 pairs a
+    band; [bowl-compare-practice-s1.md](runs/bowl-compare-practice-s1.md)): 1.03 of B's height at u 55–65, 0.98 at
+    u 65–75 and **0.90 at u 75–88**. On Medium those were 0.99 and 0.97 (checkpoint 5).
+  - So the far end's loss is about three times larger on the sea he rides than on the Medium seas the layout was
+    picked on. Checkpoint 7 measures all four layouts there.
+- **The right-hand peak's line toward the channel is shorter.** Its −x line reaches 40 m on 4 of 13 Practice waves
+  against 13 of 13, and on 16 of 30 Big waves against 25 of 30. On Medium it is 67 % against 74 %. The middle bar's
+  fade ends at x 76, where B has open floor.
+- **Under his rule at Medium the middle is a short crumble.** Its white line is 23 m long on the median wave (8 to
+  37 m), stays 9.3 s, and its +x line reaches 25 m on 4 of 39 waves. The +x peel reads 74°: the line whitens nearly at
+  once along its length. ([his-rule-medium-table.md](runs/his-rule-medium-table.md).)
+- **Under his rule at Medium the right-hand peak breaks up more.** Patch frames 58 % against 30 %; longest white line
+  46 m against 60 m; tip onsets 1.42 m against 1.56 m; take-off start 0.14 m shallower.
+
+**The middle peak on `whole`, sea by sea** (the solver's white; medians):
+
+| Sea | Breaks on | Longest white line (10th–90th) | +x line reaches 25 m | White for | Tip onset height | Tip onset face |
+| --- | --- | --- | --- | --- | --- | --- |
+| Medium, seeds 1–3 | 40 of 43 crests | 37 m (22–48) | 26 of 40 | 12.5 s | 1.70 m | 18.5° |
+| His Practice sea, seed 1 | 13 waves on 12 crests | 44 m (40–48) | 12 of 13 | 15.8 s | 2.28 m | 18.6° |
+| Big, seeds 1–2 | 35 of 42 | 45 m (7–48) | 25 of 35 | 12.5 s | 2.62 m | 20.1° |
+| Small, seed 1 | 10 of 15 | 32 m (20–42) | 6 of 10 | 12.8 s | 1.47 m | 18.3° |
+| His rule, Medium, seeds 1–3 | 39 of 44 | 23 m (8–37) | 4 of 39 | 9.3 s | 1.65 m | 19.8° |
+| His rule, his Practice sea, seed 1 | 13 waves on 12 crests | 40 m (30–44) | 4 of 13 | 15.5 s | 2.35 m | 21.1° |
+
+**2. The catch: FAIL by its number, 31 of 52 set tries against the line's 33 (B 35).**
+`catch-probe.ts` at the upcoast take-off, the four riders (good, early, late, lift) on each sea's set waves (the top
+third by face at the start): Medium seeds 1 and 2 and Big seed 1, as canyon-b counted its 35 of 52.
+
+| Sea | B | `whole` |
+| --- | --- | --- |
+| Medium, seed 1 (4 sets) | 5 of 16 | 5 of 16 |
+| Medium, seed 2 (4 sets) | 16 of 16 | 16 of 16 |
+| Big, seed 1 (5 sets) | 14 of 20 | 10 of 20 |
+| All | 35 of 52 | **31 of 52** |
+
+- **Medium is identical**, rider for rider.
+- **Three of Big's four lost rides are a change in which wave counts as a set.** The wave placed at 136.9 s has a
+  2.27 m face at the start against 2.30 m on B. That drops it from the top third, and the 2.29 m wave at 94.8 s takes
+  its place. No rider catches that wave on either bed (three are left on the crest and one falls popping up). On B
+  the 136.9 s wave gave three rides, and it gives the same three on `whole`, uncounted.
+- **The fourth is a real one:** on the set at 152.0 s the early rider falls in the pop-up on `whole` and rides on B
+  (the pop 0.43 s after the crest against 0.47 s, on a 20° face on both).
+- **On the same waves:** on B's own five Big sets `whole` rides 13 of 20 against 14, and over all 14 Big waves 25 of
+  56 against 26. Counted that way the three seas give 34 of 52.
+- An earlier `whole` catch run in this round was made with a stale probe bundle that ignored the switch; it is
+  discarded and these runs print `middle whole` in their headers.
+
+**3. The channel at Big: the floor beside the bowl turns white, and B's own floor does too.**
+The frame probe counts breaking on the flat floor (no bar, 4 m deep or more, seaward of z −60). Its "channel" region
+ends at the middle bar, so it is x −24…10 on B and x −24…40 on `whole` and the two counts are not the same stretch.
+The probe now also prints the floor by 5 m of x (Big, seed 1, 12 periods, 672 frames):
+
+| Floor between the two outer bars | B | `whole` |
+| --- | --- | --- |
+| Where it breaks | x 15 to 65 (the half toward the right-hand peak) | x −5 to 30 (the 35 m beside the middle bar) |
+| Breaking cell-frames there | 3969 | 4329 |
+| Frames with breaking, the busiest 5 m | 32 | 75 |
+| Longest white run along the shore | 47 m | 30 m |
+| Any floor, the whole sea | 5762 | 6142 |
+
+- At Big the sets break across B's channel already; `whole` moves that white from B's +x half to the floor left
+  beside the bowl, and it is there in about twice as many frames.
+- At Medium, Small and his rule's Medium there is none on either bed. On Practice there are 278 cell-frames on
+  `whole` and 275 on B, none in the channel region.
+
+**4. The flow over 1800 s: pass, with one line at its limit** (`crest-current.ts`, Medium, seed 1, the CPU sea; mean
+flow per cell over each region's wet cells, per 100 s; [current-whole-1800.txt](runs/current-whole-1800.txt),
+[current-b-1800.txt](runs/current-b-1800.txt)).
+
+| Line | Result | `whole` | B |
+| --- | --- | --- | --- |
+| Mean flow ≤ 1.0 m/s | pass | largest window 0.70 m/s (over the middle bar, 1100–1200 s) | largest 0.59 m/s (the bowl) |
+| Steady by 1200 s | pass | no region's flow grows after 1200 s but the saddle's, +0.03 m/s, and it falls through its last windows | |
+| Take-off Hs drift ≤ 10 % | pass | −2.5 % (the first 600 s to the last 600 s) | −3.1 % |
+| Edge chevrons within 1° | **FAIL by 0.02°**, toward the smaller | +x edge, inner band: 15.66° | 16.68° |
+| Fastest water; Froude caps | pass | 4.98 m/s; 0 | 5.38 m/s; 0 |
+
+- **By region, the largest 100 s mean** (`whole` against B): the channel 0.28 against 0.31 m/s; the floor beside the
+  bowl 0.34 against 0.37; the upcoast take-off 0.36 against 0.50; the middle bar 0.70 against 0.50 (B's open floor
+  there); the saddle 0.48 against 0.57; the bowl 0.65 against 0.59.
+- **Steadiness, the mean of 600–1200 s against 1200–1800 s on `whole`:** the middle bar 0.51 to 0.49 m/s; the saddle
+  0.34 to 0.37; the floor beside the bowl 0.28 to 0.12; the bowl 0.48 to 0.40; the take-off 0.30 to 0.24.
+- **No rip beside the bowl stronger than B's.** The floor's flow toward the sea is 0.13 m/s at most against B's 0.21.
+- **A set along the shore toward the right-hand peak is new.** Over the middle bar the mean flow runs toward +x at 0.29
+  to 0.51 m/s from 800 s to the end, where B's open floor reads −0.11 to +0.12. At the upcoast take-off B drifts toward
+  −x at 0.27 to 0.48 m/s between 600 and 1300 s; on `whole` that is −0.13 to +0.11. One seed.
+- **Take-off Hs**, as the ratio to the same x inside the relaxation zone: 1.226 to 1.195 on `whole`, 1.226 to 1.188
+  on B. Window by window `whole` is within 5.9 % of B.
+- **Chevrons** (twice the crest's angle at x −188 and x 188, the first 600 s, 182 to 1463 crest lines a cell): seven
+  of the eight band-and-edge cells are within 0.28° of B's at the median. The eighth, the inner band at the +x edge,
+  is 1.02° smaller. The line says within 1°, so it fails by its number, on the side of straighter crests.
+
+**5. The step and the frame rate: pass** (the quiet window, 05:02 to 05:16 UTC; no other solver, test or browser).
+- **The step** (`step-bench.ts`, Medium, 300 steps of 1/30 s, the CPU solver, 180,400 cells, B and `whole`
+  interleaved, two rounds; [step-bench-b-1.txt](runs/step-bench-b-1.txt) and beside it):
+  - B: median 55.98 and 56.19 ms; mean 74.34 and 74.37 ms.
+  - `whole`: median 56.14 and 56.25 ms; mean 73.58 and 73.51 ms.
+  - +0.2 % at the median and −1.1 % at the mean. The line is within 5 %.
+- **The frame rate** (`fps-pair.mjs`: his full address, High, a 1512 by 982 window at DPR 2, so a 2611 by 1422 canvas;
+  frame limit 60 on the 120 Hz display; the GPU sea; 10 s samples; page loads in the order B, `whole`, `whole`, B;
+  [fps-pair.txt](runs/fps-pair.txt)):
+
+| View | B: drawn fps | Sea rate | CPU ms a frame (median / 95th) | `whole`: drawn fps | Sea rate | CPU ms a frame |
+| --- | --- | --- | --- | --- | --- | --- |
+| His camera, glow off (the line) | 60, 60 | 1.001, 1.001 | 1.2 / 1.6, 1.3 / 1.7 | 60, 60 | 1.000, 1.001 | 1.3 / 1.6, 1.3 / 1.7 |
+| His camera, glow on | 60, 60 | 1.001, 1.000 | 1.4 / 1.9, 1.3 / 2.0 | 60.1, 60 | 1.001, 1.000 | 1.4 / 2.0, 1.3 / 1.9 |
+| Ride camera, glow off | 60, 60.1 | 1.001, 0.999 | 1.6 / 2.0, 1.6 / 2.0 | 60, 60 | 1.000, 1.000 | 1.6 / 1.9, 1.7 / 2.0 |
+| Ride camera, glow on | 60, 60 | 1.000, 0.998 | 1.7 / 2.1, 1.7 / 2.0 | 60, 60 | 1.002, 1.001 | 1.7 / 2.0, 1.7 / 2.0 |
+
+  - His camera is the Wave Lab on his Practice sea at round G13's fitted eye; the ride camera is Surf, the Canyon,
+    Medium, paddled out. The sea guard stayed at step 0 in every sample.
+  - Frame gaps: 16.7 ms at the median and 17.0 to 25.2 ms at the 95th percentile on both layouts, none over 26.1 ms
+    (a 60 fps limit on a 120 Hz display steps in 8.3 ms).
+
+**6. The foam comb on the sand at Big: it is `?foamBody=band`'s drawn band, and B has it too.**
+At Big on `whole`, his camera shows a comb of foam fingers on the dry sand under the middle peak (sea time 339.7 s in
+[his-camera-big.jpg](his-camera-big.jpg)). No fix was made; this is what draws it.
+
+![The comb with his address's switches off one at a time](foam-comb-switches.jpg)
+
+- **The layer.** On that frame, his address with one switch removed at a time: the comb is gone without
+  `foamBody=band` and with every look switch off; it stays without `thinFoam`, without `foamAlbedo` and without
+  `seeThrough`. So it is the roller band drawn by crest (round G11, `src/wave/drawnBand.ts`), not the thin foam, the
+  foam's colour or the see-through water.
+- **What it is in the band's table** (`comb-scan.mjs` reads the drawn roller table from the sea's snapshot). At
+  339.7 s the band's entries at x 45 to 66 have their crest 11 to 15 m past the still shoreline, at the run-up's edge,
+  and are 5 to 48 m long from crest to toe; the band's other entries at the shore on that frame are 4.5 to 6.7 m.
+  Neighbouring columns read 45.5, 11.0, 26.0, 17.6, 48.5, 17.5 and 24.1 m: the comb's teeth. The longest ones' toes
+  lie on sand 1.8 m above the water.
+- **B has it at its own bars.** The same scan on B, the same Big sea and the same 150 s (751 steps of 0.2 s; a
+  "finger" is a band entry whose toe lies 5 m or more past the water's edge in its column):
+
+| Steps with a finger (with fingers in 5 columns or more) | B | `whole` |
+| --- | --- | --- |
+| Anywhere | 246 of 751 (33 %) | 345 of 751 (46 %) |
+| The upcoast bar's and the bowl's shore (x −180…−24) | 20 % (5 %) | 19 % (9 %) |
+| The channel's shore (x −24…28) | 0 | 0 |
+| The middle (x 28…76) | 4 % (0 %) | 23 % (8 %) |
+| The right-hand peak's shore (x 76…180) | 15 % (6 %) | 17 % (7 %) |
+| The longest entry | 262 m (x −73.5, at 383.9 s) | 178 m (x 54.5, at 391.3 s) |
+
+![B at Big: the same foam on the sand at its own bars](foam-comb-b.jpg)
+
+- **So it is an old fault of the band on the sand, and the middle brings it into the centre of his view.** B shows
+  combs at the right-hand peak's shore and the bowl's shore, and one streak 262 m long up the beach.
+- **At his Practice sea the middle shows none.** The same scan on Practice (150 s): no finger at the middle or the
+  channel on either layout; 3 % of steps at the upcoast bar's far shore on both (entries up to 8.4 m long), and 1 % at
+  the right-hand peak's.
+- **A cause in the builder, shown without a sea** (`band-reach.ts`): two lenses on one crest in one column, the
+  younger one shoreward of the older, lengthen the drawn band by their distance apart at every build, without limit.
+  With 0.5 m between them the band grows 0.5 m a build: 2.5 m a second at five builds a second and 30 m a second at
+  sixty. With the lenses level, or with the younger one alone, it does not grow.
+  - The path: a piece younger than the white the band remembers on its crest takes that white's reach
+    (`applyClock`: its toe at its own crest line plus the remembered reach). The merged crest's reach is then
+    measured from the older piece's crest line (`remember`), so it comes out longer by the two lines' distance, and
+    the next build starts from the longer reach.
+  - Whether this is the path the game takes at the run-up was not read from the worker: the scan sees the table,
+    not the lenses. It fits what the table shows (lengths that differ column by column at a stalled front).
+- Scans: [comb-whole-big.json](runs/comb-whole-big.json), [comb-b-big.json](runs/comb-b-big.json), and the two
+  Practice ones beside them.
+
+**Pictures of the finalist** (the GPU sea at his address, seed 1, midday, his camera):
+
+![His camera at Big: B above, whole below](his-camera-big.jpg)
+
+![His camera on his Practice sea: B above, whole below](his-camera-practice.jpg)
