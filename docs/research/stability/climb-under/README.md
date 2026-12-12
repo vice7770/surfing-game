@@ -132,6 +132,37 @@ Times are from the fall. No rescue, no snapped leash, no board outside. The leas
    white water: the plate law withheld from falls and climbs (open item 5), and part 6's pair held about 1 m deep.
    - That is the owner's call on the plate law, not this switch's.
 
-## 6. The stability report
+## 6. The stability report (`out/stability-*.md`)
 
-Filled in below from the runs (`out/stability-quick-off.md`, `out/stability-quick-on.md`, `out/stability-full-off.md`).
+Run from the phase 2 bundle (`npm run report:stability`, `--jobs 3`): quick off, quick on (`--extra
+'&cueLater=on&plantFloor=6&legTwist=braced&climbUnder=on'`), full off.
+
+| run | group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |
+| --- | --- | --- | --- | --- | --- |
+| quick off | tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| quick off | tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| quick on | tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| quick on | tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| full off | tw-catch | 11 / 11 | 0 / 0 | 0 / 0 | 2 / 2 |
+| full off | tw-ride | 13 / 13 | 0 / 0 | 0 / 0 | 0 / 0 |
+| full off | med | 16 / 16 | 14 / 14 | 3 / 3 | 6 / 6 |
+| full off | big | 52 / 52 | 54 / 54 | 3 / 3 | 53 / 53 |
+
+- **Regressions: 0 in each run.**
+- **Exact match.** Every ride row equals the baseline's in every field: quick off 26 of 26, quick on 26 of 26, full off
+  227 of 227. Off equals the baseline exactly.
+- **Why the switch changes nothing here.** The report's rides end at the fall and have no swim back, so the switch cannot
+  act. Quick on equals quick off row for row.
+- **A full run with the switch on was not registered and was not run.**
+- **Wall times.** The quick-off run was paused for a GPU timing window from 00:29 to 01:01 UTC. Its in-flight rides'
+  wall seconds (`tw-ride:none:straight`, `tw-catch:hisway`, `tw-catch:twin`: 1959–1992 s) include about 32 minutes of
+  pause. Their physics steps a fixed dt and is unchanged.
+
+## 7. Tests
+
+`npx vitest run src/ --exclude src/wave/SurfZoneSimulation.test.ts` (2026-12-12, at the phase 2 commit plus docs): 402 files passed, 37 skipped; 4,016 tests passed, 23 expected fails, 43 skipped. The solver is unchanged.
+`src/physics/climbUnder.test.ts` covers four things:
+- the switch's parsing and its online pin;
+- off against on at the gate;
+- the pull keeping momentum within its cap;
+- the wait's fallback.
