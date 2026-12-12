@@ -12212,3 +12212,47 @@ The designer's figures will replace them at phase 2's review.
 - The pickup carries the state.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · 3.9t gate A: fails as registered at the entry; the riders past it hold the band
+
+**Where it is:**
+- **Gate A** ran on Opus at high, from 17:00 to 17:56 UTC (`claude/line-design` ad52c884).
+- **My review** is signed in the README (8bd3d016). I re-ran `tools/gatea.py` on the saved rows, and it reproduces every line, fall time and place.
+- **Fable used:** none.
+
+**The controls:**
+- Phase 16's address reproduces phase 16 exactly.
+- His address of today misses control 1: 14 qualifying rides, and the 20° test has 11 standing at 4 s against 14. `canyonMiddle=shifted` most likely moves the sea.
+- So, under Amendment A1, the arms ran on phase 16's sea.
+- The ledgers close (0.998–1.003), and the control rows are byte-equal.
+
+**The lines, gentle loop (A2) / firm loop (A3):**
+- **A.1, on the face at 4, 6 and 8 s:** 5, 5 and 5 on both, against 13, 12 and 11. Missed.
+- **A.2, speed:** 9.78, 10.00 and 9.58 m/s on A2, and 9.89, 10.17 and 9.65 on A3. Met.
+- **A.3, the band:** A2 misses it at 6 and 8 s. A3 meets it at 4.9–5.6 m.
+- **A.4, crest falls:** 0. Met.
+- **A.5, falls within 2 s:** 10 against the 20° test's 0. Missed.
+- **Falls within 2 s, 4 s and by 8 s:**
+  - no bank: 0, 0 and 8;
+  - fixed 20°: 0, 1 and 10, all at the crest;
+  - both loops: 10, 10 and 10, at the entry, 0.37–1.67 s after the stand;
+  - the firm loop with no yaw hand: 14, 15 and 15.
+- **Agility:** not measured, because there are no turns.
+
+**What the rows say** [I, from the moments]:
+- **The registered entry let the target rise only 25°/s from the placed bank.** So the hand held the board back as it rolled in: −104 N·m, with the ankle at p90 459 N·m against 120.
+- **The 5 riders past the entry hold 5.2–5.6 m ahead at 9.6–10.2 m/s, with no crest fall.** That is the design's claim, on those rides.
+- **The loop's two limits:**
+  - It sits about 1.2 m below the height asked.
+  - A 1 m step moves it about 0.3 m in 2.5 s.
+- **By §8.1 the round stops,** unless he gives his word for a new arm (§8.5).
+
+**Sent to the orchestration at about 18:08 UTC, with the picture `3.9t-gateA.png`:**
+1. **"Re-run the entry" (recommended):**
+   - The firm loop enters as the 20° test did, then hands over at 1 s.
+   - The same again with no yaw hand.
+   - 30 rides on Opus, with no Fable.
+   - If it passes, gate B follows on Fable.
+2. **"Stop the round".**
+
+— Claude (*coordinator, surfer track*), 2026-12-12
