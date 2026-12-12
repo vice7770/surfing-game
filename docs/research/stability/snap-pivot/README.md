@@ -369,7 +369,7 @@ Two more, if he wants the drift at his riding speed: the fins letting go past th
 3. **The chain's balance section:** note that the hull gives 0.85 to 0.64 of W·tan(rail) and that the righting moment is flat past 24° (measured).
 4. **The options list:** add E and D as designed, not built, with the four questions of §10.
 
-## 14. Phase 2, so far (2026-12-12; under way)
+## 14. Phase 2 (2026-12-12): E's three benches and D70
 
 Phase 2 is registered in [REGISTRATION.md](REGISTRATION.md). This section records what was found before any bench row. Sections 0 to 13 are phase 1's and are left as written; where a number of theirs changes, the table in 14.2 says so.
 
@@ -379,7 +379,7 @@ Phase 2 is registered in [REGISTRATION.md](REGISTRATION.md). This section record
 | --- | --- | --- | --- |
 | 3a534003 | 00:27:34 | the registration | none yet |
 | 312c2954 | 00:37:05 | Amendment A | the first smoke, 01:01 (not a bench) |
-| the commit that adds Amendment B | 01:32 | Amendment B | every bench row (the first is listed in 14.5) |
+| 89c5cda6 | 01:31:39 | Amendment B | every bench row; the first at 01:31:42 (A0 alone, the 5.0 m/s cell's speed) and 01:31:45 (E-a, flat water) |
 
 The five smokes ran at 01:01, 01:07, 01:09, 01:26 and 01:29 on bundles built from 415bf3dd (`pre`), 49b4f126 (`b1`), fa3cda43 (`b2`), ecb6ce9d (`b3`) and 42c849cc (`b4`). The benches run on `b4`: its `entry-law.ts` is the one Amendment B registers. A game HOLD ran from 00:29 to 01:01.
 
@@ -455,7 +455,7 @@ E-c bundled the 50° top with the weight's shift. Amendment B splits them: E-c0 
 
 ### 14.5 Flat water: the rows
 
-The first bench row was written at 01:31:45 UTC, after Amendment B's commit (89c5cda6, 01:31:39). Bundle `b4`. Tables: `<scratch>/39s/read/flat*.md`, made by [tools/p2read.py](tools/p2read.py).
+The first bench rows were written at 01:31:42 UTC (A0 alone) and 01:31:45 (E-a), after Amendment B's commit (89c5cda6, 01:31:39). Bundle `b4`. Tables: `<scratch>/39s/read/flat*.md`, made by [tools/p2read.py](tools/p2read.py).
 
 **The controls.**
 - **C1 holds:** A0's 53,402 rows are byte-equal to 3.9r's.
@@ -473,7 +473,7 @@ The first bench row was written at 01:31:45 UTC, after Amendment B's commit (89c
 | E-b | 3.1° | none | **25** | 0 | 28 | 16 | 13 |
 | E-c | 2.1° | none | **24** | 4 | 26 | 20 | 18 |
 | E-c0 | 2.8° | none | **28** | 2 | 32 | 20 | 18 |
-| D70 | 7.9° | none | 24 of 24 | 12 | 24 of 24 | 16 of 16 | 16 of 16 |
+| D70 | 7.9° | none | 24 of 24 | 6 | 24 of 24 | 16 of 16 | 16 of 16 |
 
 **Full stick, by speed at the press** (medians of 4 cells; "+1.0 s" is the two cells held 1.0 s; "—" is a rider already off):
 
@@ -501,13 +501,127 @@ The first bench row was written at 01:31:45 UTC, after Amendment B's commit (89c
 - **A lean asked past the water's top runs away.** E-b (eased over 0.4 s) passes its top by 20 to 23° at 7.0 and 9.4 m/s. E-c's and E-c0's 50° runs at 190 to 250°/s at those speeds, with 6 falls inside the press. Their 40° at 0.8 of the stick runs at 7.0 and 9.4 m/s and holds at 11.4 m/s, where the water's top is above it. At half stick every arm holds at every speed from 7.0 m/s.
 - **E-c against E-c0** shows no effect of the weight's shift (24 and 28 falls within 2 s; the same leans in the window). The feet's load centre does not follow its target inside a window (14.3).
 - **At 5.0 m/s every ride of every arm falls, today's too** (12 of 12 his way: the board is at 2.5 m/s a second after the press). E-a's lean passes its top there at full and 0.8 stick (by 25°); it holds at half stick.
-- **D70 does not break the tail loose.** With the legs' twist at its bound the slip reaches 11 to 14° of the 70° wanted, the heading at +0.5 s is 5.8 to 9.9°, and all 24 fall (the 8 at full stick 0.68 to 0.72 s after the press).
+- **D70 does not break the tail loose.** With the legs' twist at its bound the slip reaches 11 to 14° of the 70° wanted, the heading at +0.5 s is 5.8 to 9.9°, and all 24 fall: 0.68 to 0.72 s after the press at 9.4 m/s, and 1.10 to 1.45 s after it at 7.0 m/s, where the board is at 3.5 to 4.5 m/s a second after the press.
 - **F1 passes on no arm** (heading at +0.5 s: 3.9° at most).
 
-**The predictions on flat water.** P1 held (C1 at the first try). P2 failed, by construction (30.5° at +1.0 s at 9.4 m/s; never past 50° in the window). P3 held (38.2° and 28.3°). P4 failed (28). P6 held (no arm passes F1). P7 held (8 of 8). P18's stop did not come (28 is under 30). P19 failed by 1.8° (the bank at +1.0 s is 7.8° under the top; never over it). P20 failed (E-b 25, E-a 28).
+**The predictions on flat water.** P1 held (C1 at the first try). P2 failed, by construction (30.5° at +1.0 s at 9.4 m/s; never past 50° in the window). P3 held (38.2° and 28.3°). P4 failed (28). P6 held (no arm passes F1). P7 failed as written: 4 of the 8 full-stick cells are off within 1.0 s of the press (those at 9.4 m/s); the 4 at 7.0 m/s last 1.10 to 1.32 s, the board at 3.5 m/s. P18's stop did not come (28 is under 30). P19 failed by 1.8° (the bank at +1.0 s is 7.8° under the top; never over it). P20 failed (E-b 25, E-a 28).
+
+### 14.6 The first climbs: the rows
+
+3.9h's bench: `hisway:climb` and `hisway:climb1`, Big, seeds 1 to 5, his address; A0 and the four E arms in the same process. Rows written 01:37 to 02:26 UTC, bundle `b4`. Tables: `<scratch>/39s/read/climb/`, made by 3.9h's `tools/cb/climbread.py` and [tools/tlines.py](tools/tlines.py).
+
+**The controls.** C1 holds on all five seeds: A0's rows of the two climb drives are byte-equal to 3.9h's (93,128 rows). C2 holds: no armed ride differs from A0's before its first window. C3: 0.0002 rad at worst, and 6 (E-a) to 59 (E-c0) ticks with the ankle past its rest's range, counted apart as on flat water.
+
+**One thing the registration did not foresee.** The stick's full lock comes before the label of the first climb (0.58 s at the median today, and 1 to 3.4 s on the rides whose lean waits). An armed rider can fall between the two, and such a ride has no labelled first climb. So the arms' samples are smaller than 42: 37, 32, 28 and 27. Every missing ride is one whose rider fell before the label, sooner than today's rider fell on the same ride. T4 below counts them as falls over the same 42 rides. T1, T2 and T3 are over the labelled climbs, as 3.9h's are.
+
+| | A0 | E-a | E-b | E-c | E-c0 |
+| --- | --- | --- | --- | --- | --- |
+| first climbs with a label, of the 42 | 42 | 37 | 32 | 28 | 27 |
+| reach t_k (the course keeps pace with the wave) | 23 | 23 | 21 | 12 | 12 |
+| **T1:** the lock to t_k, median (≤ 1.3 s) | 2.20 s | 1.88 s | 1.85 s | 1.52 s | 1.52 s |
+| its parts: the ask's ramp / the body's bank / the board round on its rail | 0.30 / 0.57 / 1.28 | 0.30 / 0.25 / 1.35 | 0.30 / 0.08 / 1.37 | 0.30 / 0.12 / 1.13 | 0.30 / 0.12 / 1.10 |
+| **T2:** back within 6 m of the crest; at 8 m/s or more (≥ 11) | 0; 0 | 3; 0 (6.3 m/s) | 0; 0 | 3; 0 (6.4 m/s) | 1; 0 (7.3 m/s) |
+| **T3:** rail past 50° (fewer than 12) | 12 | 11 | 6 | 15 | 14 |
+| bank at t_k (the arm's top) | 43.7° (50°) | 37.0° (about 42°) | 34.7° (about 42°), under-leaning | 40.4° (50°), under-leaning | 40.7° (50°), under-leaning |
+| rail at t_k | 39.3° | 32.2° | 29.5° | 33.8° | 32.2° |
+| falls from the lock to 1 s after t_k, labelled climbs | 25 of 42 | 17 of 37 | 13 of 32 | 18 of 28 | 16 of 27 |
+| falls before the label | 0 | 5 | 10 | 14 | 15 |
+| **T4:** the two together, of the same 42 (≤ 25) | 25 | **22** | **23** | 32 | 31 |
+| falls within 8 s | 42 of 42 | 42 of 42 | 42 of 42 | 42 of 42 | 42 of 42 |
+| bank at the label / +0.5 s / +1.0 s | 17.5° / 26.1° / 38.5° | 19.3° / 28.9° / 36.5° | 21.0° / 35.0° / 38.0° | 17.5° / 41.2° / 44.1° | 16.5° / 41.2° / 45.5° |
+
+**The first window of each of the 42 rides** (it opens at 8.4 m/s at the median):
+
+| | E-a | E-b | E-c | E-c0 |
+| --- | --- | --- | --- | --- |
+| the top, median | 42.2° | 42.0° | 50° | 50° |
+| shut by the top / by its 1.2 s / the rider fell inside it | 0 / 37 / 5 | 5 / 23 / 14 | 3 / 13 / 26 | 1 / 16 / 25 |
+| the bank against the top, median; most | −7.2°; +14.4° | −2.4°; +54° | −1.6°; +21° | −2.8°; +20° |
+| rides more than 2° over the top; more than 10° | 5; 2 | 11; 6 | 13; 9 | 12; 9 |
+
+**What the rows say.**
+- **The body's part of the turn is now short.** From the lock to half the top takes 0.55 s on E-a, 0.38 s on E-b and 0.42 s on E-c (0.87 s today). The lean no longer waits for the foot of the wave.
+- **The board's part is not shorter:** 1.35 s on E-a against 1.28 s today. The rail at t_k is lower (32° against 39°), because the lean stops at the water's top and the rail rides a few degrees under the body. So T1 gains 0.3 s (1.88 s) and misses the 1.3 s line. E-c reaches 1.52 s, on the 12 climbs that survive it.
+- **E-a brings no more falls in the first turn** (22 of 42 against 25), and holds its lean under the top on 37 of the 42 (5 pass it by more than 2°, 2 by more than 10°). Five of its riders fall inside the window, before any label.
+- **Nothing lasts.** No arm brings a board back at 8 m/s or more, and every ride of every arm still falls within 8 s, as today's do. The falls move: fewer before t_k and on the line, more in the turn down (16 against 8 on E-a).
+- **The 50° arms cost falls** (32 and 31 of 42): 26 and 25 riders fall inside the first window. E-c0 against E-c again shows nothing from the weight's shift.
+- **E-b** passes T3 (6) by under-leaning at t_k, and loses 14 riders inside the window.
+
+**The predictions on the first climbs.** P11 held (0.38 s on E-b; 0.55 s on E-a). P12 failed on E-a and E-b (1.88 and 1.85 s; neither 1.3 nor 1.7 s); E-c's 1.52 s is under 1.7 s on 12 climbs. P13 failed (none back at 8 m/s). P14: E-a passes T3 by one (11 against 12) without the under-leaning mark; I would not call that a pass, since its 5 riders who fell before the label are not in the count. P15 held for E-a and E-b (22 and 23 against 25). P16 failed. P17 held (E-c0 31, E-c 32).
+
+### 14.7 The face: the rows
+
+3.9r's D2: the Canyon, Big, `barBreak=vb`, seeds 1 to 5; the unarmed set and one armed set an arm in the same sea. Rows written 02:11 to 02:34 UTC, bundle `b4`. Table: `<scratch>/39s/read/face.md`.
+
+**The controls.** C1 holds on all five seeds (the unarmed set's 44,559 rows byte-equal to 3.9r's). C2 holds. C3: 0.0002 rad at worst; the ankle is past its rest's range on 133 to 139 ticks of E-a's `top` and `cut` presses, and on up to 1,020 of E-c's.
+
+| | A0 | E-a | E-b | E-c | E-c0 |
+| --- | --- | --- | --- | --- | --- |
+| **F2, `top`** (114 snaps, 8.6 m/s at the press): fall within 2 s of the release (≤ 110) | 110 | **111** | **112** | **111** | **112** |
+| of those, inside the press | 33 | 40 | 37 | 79 | 67 |
+| `top`: heading at +0.5 s / +1.0 s | 4.3° / 5.1° | 2.3° / 3.0° | 2.5° / 4.7° | 1.8° / 4.6° | 2.2° / 6.5° |
+| **F2, `cut`** (117 snaps, 9.2 m/s at the press) (≤ 78) | 78 | **113** | **112** | **116** | **116** |
+| of those, inside the press | 22 | 40 | 65 | 81 | 86 |
+| `cut`: heading at +0.5 s / +1.0 s | 7.1° / 19.3° | 7.1° / 17.8° | 7.1° / 25.7° | 6.3° / 27.1° | 6.4° / 26.5° |
+| `cut`: the top; the bank at +0.5 s / +1.0 s; its peak | 50°; 13° / 38°; 47° | 39.7°; 19° / 31°; 45° | 39.7°; 24° / 39°; 51° | 50°; 27° / 43°; 52° | 50°; 28° / 44°; 51° |
+
+- **Every arm fails F2 on the face.** On `top` the arms are within two falls of today's. On `cut` E-a falls 113 times of 117 against today's 78: 18 more inside the press and 17 more after the release.
+- **On the face E-a does not hold its lean as it does on flat water.** On `cut` the bank's peak is 5° over the top at the median, and 45 of the 117 windows end with the rider off.
+- **Why it differs from flat water is not measured here.** The law's balance line is flat water's: it reads the water's tilt only to place the ankle's rest. On a face the level side force of a given rail is not what the line says, and the water's top is not either. His answer 3 kept the face's slope out of this round.
+- **No turn is faster for it:** the headings at +0.5 s are today's or less.
+
+### 14.8 The lines, arm by arm
+
+Stability and agility side by side. "Today" is A0 in the same process.
+
+| | today | E-a | E-b | E-c | E-c0 | D70 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F1** flat water, heading at +0.5 s at 7.0 and 9.4 m/s (≥ 45°) | 0.9° | 1.5° | 3.1° | 2.1° | 2.8° | 7.9° |
+| **F2** flat water, of 36 (≤ 20) | 20 | 28 | 25 | 24 | 28 | 24 of 24 |
+| **F2** face `top`, of 114 (≤ 110) | 110 | 111 | 112 | 111 | 112 | |
+| **F2** face `cut`, of 117 (≤ 78) | 78 | 113 | 112 | 116 | 116 | |
+| **F3** on 1 s after 90° | none reaches 90° | 0 of 7 | 0 of 5 | 0 of 0 | 0 of 2 | none |
+| **F4 / T5** physical | | C3 holds; the probe writes commands only; the ledger's reading does not reach 10 % on any arm, today's included | | | | |
+| **T1** the lock to t_k (≤ 1.3 s) | 2.20 s | 1.88 s | 1.85 s | 1.52 s (12 climbs) | 1.52 s (12 climbs) | |
+| **T2** back at 8 m/s or more (≥ 11 of 42) | 0 | 0 | 0 | 0 | 0 | |
+| **T3** rail past 50° (< 12) | 12 | 11 | 6, under-leaning | 15 | 14 | |
+| **T4** falls in the first turn, of 42 (≤ 25) | 25 | 22 | 23 | 32 | 31 | |
+| flat water, heading at +1.0 s at 7.0 / 9.4 / 11.4 m/s | 19° / 13° / 8° | 38° / 28° / 16° | 39° / 17° / 22° | — / — / 21° | — / 12° / 28° | |
+| falls within 8 s on the first climbs | 42 of 42 | 42 of 42 | 42 of 42 | 42 of 42 | 42 of 42 | |
+
+**The pivot (the first target).** F1 fails on every arm, as P6 expected. D70 is the registered quarter turn made from the body's own bounds: the legs' twist at its bound moves the slip 11 to 14° of the 70° wanted, and every rider is off. D30 was not run: its gate reads P2, which fails by construction under the water's top, and it needs the coordinator's word. The verdict as registered is "not without falls"; on these rows the body's twist does not break the tail loose at all.
+
+**The first turn (the second target).**
+- **What E-a gains:** the lean no longer waits. The body is at half its top 0.55 s after the lock (0.87 s today), the turn is on its course 0.32 s sooner (1.88 s), and the first turn brings no more falls (22 of 42 against 25). On flat water the lean is held under its top in every cell from 7.0 m/s.
+- **What it does not gain:** the 1.3 s line. The board's own part is 1.35 s, and it is set by the rail the water holds (the water's top, about 41° at 9.4 m/s). No board comes back at 8 m/s, and every ride still falls within 8 s.
+- **What it costs:** F2 on flat water (28 against 20, all after the release) and F2 on the face (`cut` 113 against 78). Amendment B of the brief says nothing done for the first turn may cost the pivot a line. So E-a as measured is not a design to build.
+- **His question 4, 45° against 50°:** the 50° arms fall more on every bench (T4 32 and 31 against 22; 6 falls inside the press on flat water; `cut` 116). A lean asked past the water's top runs away. The 45° arms themselves stop at the water's top, 3 to 8° under 45°.
+- **The weight's shift (E-c against E-c0):** no effect found on any bench. The feet's load centre does not follow its target inside a window.
+
+**What I would take to him.** The entry's law is the first in these rounds to pace a lean and stop it with the body's own bounds, and its failures are located: the release (nothing stands a leaned rider back up, today's game included), and the face (the balance line is flat water's). Neither is a small change, and nothing here shows a ride that lasts. I would not build E behind a switch on these rows. The next step is his choice: stop the first turn here with these numbers (card T's option B), or open a round on the release and the face's slope.
+
+### 14.9 What changed from the registration, and the page's edits
+
+**Changed from the registration** (each is in REGISTRATION.md or above):
+- Amendment A (before any row) and Amendment B (before any bench row; after five smokes): the corrected balance line, the rate's feedback, the water's top for E-a and E-b, the catch's time by arm (0.6 s and 0.4 s), E-c's station (0.57 m), the new arm E-c0, the face's `--arms`, C4's reading.
+- The law was changed four times between smokes; each change is its own commit (49b4f126, fa3cda43, ecb6ce9d, 42c849cc), all before Amendment B's (89c5cda6, 01:31:39 UTC) and before the first bench row (01:31:42).
+- A0 on the first climbs and the face ran in the same process as the arms, not alone first; C1 was read from those rows and held.
+- C3's reading was changed after the flat rows (the ankle past its rest's range is counted apart); 14.5 gives both readings.
+- T4 for the arms counts the riders who fell before the label, over the same 42 rides; the registration did not foresee them.
+- P2 fails by construction under the water's top, and D30's gate reads it.
+- No `src` file was changed, so the stability report has nothing new to compare and was not run.
+
+**How the Surfer Moves: edits needed** (beyond §13's list, which rests on phase 1's numbers):
+1. **The balance section:** the hull gives 0.86 to 0.90 of the vertical support × tan(rail) from 5° to 40° of rail at 6.5 m/s and over (0.75 to 0.81 under), not "0.85 to 0.64". The righting moment goes with the speed (about 30 N·m at 5.7 m/s and 60 at 9 m/s at a load of 1), not a flat 76.
+2. **Card T:** the corrected numbers of 14.2 (the wait from about 13° to 37° at 9.4 m/s and none at 7 m/s; a 45° rail holds 41.5° / 43.5° / 45° at 7.0 / 9.4 / 10.3 m/s with nothing in hand; the fins on a banked board; a 50° top owes the fins 0.29 / 0.21 / 0.17 W). Then phase 2's rows: 14.6's table, and that the board's own part of the turn (1.35 s) is now the limit.
+3. **Card T, the cause of "the rail lags a fast lean":** the ankle delivers 43 to 48 N·m against soles of 87 to 94 while the rail moves (its damper, its rest a tick late, its 0.25 rad range), so the rail turns about 35°/s faster than a body tipping at 55°/s.
+4. **Card S:** 14.2's corrected bound table; D70's rows (the slip 11 to 14° of 70° at the twist's bound; all fall); F1's heading at +0.5 s is 3.9° at most on every arm.
+5. **The release:** on flat water a rider leaned 30° or more when the stick comes back falls in today's game too (7.0 m/s: 4 of 4). Nothing stands him back up.
+6. **The options list:** E measured in probe files, not built; D30 not run.
 
 ## Files
 
 - [REGISTRATION.md](REGISTRATION.md): the registration for phase 2 (a draft at e091a8d9).
 - [tools/finlaw.py](tools/finlaw.py): the fin law's port. [tools/p1rows.py](tools/p1rows.py): the stations, the press, the side force and today's Snap from 3.9r's rows. [tools/p1turn.py](tools/p1turn.py): the drop and the overshoot from 3.9h's rows. [tools/sketch.py](tools/sketch.py): the sketch. [tools/pictures.py](tools/pictures.py): the three pictures.
+- Phase 2: [entry-law.ts](entry-law.ts) (the two laws and the wrapper), `snap-probe.ts`, `snap-face.ts`, `climb-probe.ts` (3.9r's and 3.9h's probes with the arm's hook), [jobs.txt](jobs.txt) and [jobs-long.txt](jobs-long.txt) (every bench command), [tools/p2read.py](tools/p2read.py), [tools/c12.py](tools/c12.py), [tools/tlines.py](tools/tlines.py), [tools/enread.py](tools/enread.py), [tools/p1share.py](tools/p1share.py), [out/p2-share.md](out/p2-share.md), `out/p2-sketch-*.md`, [advisor-read-2.md](advisor-read-2.md).
 - [out/](out/): every table and picture named above.
