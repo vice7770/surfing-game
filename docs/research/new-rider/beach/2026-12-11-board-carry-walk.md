@@ -617,3 +617,27 @@ Not timed this round. The shared GPU-timing lock was held by another builder for
 - **New sea:** the wash memory is 0 on a new sea, so the dry sand reads soft until waves wash it.
 - **The full walk** (`?beachWalk=full`) is unchanged and does not feel the sand or hills.
 - **Not merged.** It is not in his ride build or main.
+
+## Coordinator's review of beach run round 3 (Claude Opus 5.5, 2026-12-12, about 20:29 UTC, signed)
+
+**Verdict: accepted in substance, behind `?beachWalk=run`. Merging into his build or main needs his word.**
+
+- **What it does:**
+  - soft dry sand slows and shortens the stride, read from the wash's memory, the same sand he sees darkened;
+  - hills lean the body and change the stride;
+  - one trunk line on all four bodies, where the cause was the rest spines, not the bone axes;
+  - a posed free hand;
+  - the stop at the bar.
+- **The checks I asked for are in:** full references, each number marked as from a source or the model's choice, and before-and-after stills for his three choices.
+- **The board at the bar.** The stop now ends at the carried board's nose, 9 cm out. In 60 drives no board point entered, the toes ending 91–95 cm back on a straight approach. Round 2's run, in his build and main today, puts the board 68–84 cm into the kiosk, and this round fixes that.
+- **Frame rate, timed by me under the shared lock, 20:25–20:27 UTC.**
+  - The setup: on mains, nobody connected to 5193 before or after, load 2.6–2.9. The branch at 0662f7c3 on the dev server on 5261, driven by `run/beach-fps.mjs` (his address of round 2 with `&beachWalk=run`, Canyon Medium, walking then running with turns).
+  - The result: 60 fps on High and Ultra, standing and running, with the sea at 1.00 and the CPU at 1.4–1.5 ms median and 1.7–1.8 ms p95.
+  - The gaps: the p95 frame gap is 25.1–25.2 ms (31–42 gaps over 25 ms in 10 s). That is the 60 fps cap's rigid-clock hitch, which this branch predates. His build carries the fix (`?frameCap=lock`).
+  - The data is in `run/fps-beach-run-3.json`.
+- **Still open:**
+  - his three choices: the hill-lean size, the soft-sand cut and the finger curl;
+  - a merge with main 61b39246, which adds surfer5 and touches `BeachWalker.ts` and `main.ts`, with the tests run on surfer5;
+  - dry-sand footprints;
+  - the full walk on sand and hills;
+  - a new sea reading all sand as soft.
