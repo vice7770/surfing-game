@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 00:21 UTC (surfer track): his answers on the pivot design's phase 1 are "Yes, all four".**
+  - **His word** (00:19:12 UTC, through the orchestration): "Yes, all four".
+    1. the bounded drift is tried (D30, once the entry holds its lean);
+    2. the snap may differ by speed;
+    3. the face's slope: not now, not queued;
+    4. the first turn's lean is decided on the probes.
+  - He was told the entry works the ankle, and did not object.
+  - **Passed to the designer** before its registration. How the Surfer Moves version 103 (18cd3f22; page 1797034808-ae8d).
 - **Status, 2026-12-12, about 00:15 UTC (surfer track): the pivot design's phase 1 is reviewed; the entry (E) is being probed, and four questions are with him.**
   - **3.9s phase 1** (`claude/snap-pivot` e091a8d9; Fable xhigh; nothing built, no game run):
     - the quarter turn in half a second cannot be ridden on flat water at 7.0 or 9.4 m/s (sketch);
