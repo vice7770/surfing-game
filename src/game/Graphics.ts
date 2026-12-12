@@ -6,19 +6,19 @@ import type { AdvancedGraphics, ConcretePreset, Detection, GlowAntialias, Graphi
 /** What each graphics preset sets (plan P8). Ultra supersamples; the Auto benchmark never picks it. */
 export const PRESETS: Record<ConcretePreset, AdvancedGraphics> = {
   low: {
-    renderScale: 0.75, nativePixelDensity: false, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'standard',
+    beachDetail: 'low', renderScale: 0.75, nativePixelDensity: false, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'standard',
     caustics: false, sprayMist: false, oceanView: 'near', foam: 'simple', waterLook: 'classic', particles: 'low',
   },
   medium: {
-    renderScale: 1, nativePixelDensity: false, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'standard',
+    beachDetail: 'medium', renderScale: 1, nativePixelDensity: false, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'standard',
     caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'medium',
   },
   high: {
-    renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich',
+    beachDetail: 'high', renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich',
     caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high',
   },
   ultra: {
-    renderScale: 1.25, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich',
+    beachDetail: 'ultra', renderScale: 1.25, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich',
     caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high',
   },
 };
@@ -59,6 +59,7 @@ export interface ResolvedGraphics {
   compute: 'auto' | 'cpu';
   /** The GPU tier's 64-component sea and FFT chop, when the GPU steps the water. */
   richSea: boolean;
+  beachDetail: ConcretePreset;
   caustics: boolean;
   sprayMist: boolean;
   oceanView: 'near' | 'far';
@@ -109,6 +110,7 @@ export function resolveGraphics(graphics: GraphicsSettings, detected: Detection 
     frameInterval: graphics.frameLimit === 'screen' ? 0 : 1000 / graphics.frameLimit,
     stage: water === 'fast' ? 1 : 2,
     compute: water === 'fast' ? 'cpu' : 'auto',
+    beachDetail: effective === 'custom' ? graphics.beachDetail : effective,
     richSea: graphics.seaDetail === 'rich',
     caustics: graphics.caustics,
     sprayMist: graphics.sprayMist,

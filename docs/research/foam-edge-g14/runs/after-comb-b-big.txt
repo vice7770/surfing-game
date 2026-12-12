@@ -1,0 +1,5 @@
+b big: canyon big ?inpage&lookStills&diagnostic; sea 286–436 s, 751 steps of 0.2 s
+  upcoast bar and bowl: band entries drawn 144509; on the sand 22738; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 286.11 s; furthest toe z 25.0
+  channel: band entries drawn 6742; on the sand 3595; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 286.11 s; furthest toe z 28.1
+  middle: band entries drawn 6434; on the sand 2299; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 286.11 s; furthest toe z 25.0
+  downcoast bar: band entries drawn 106086; on the sand 18873; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 286.11 s; furthest toe z 25.0

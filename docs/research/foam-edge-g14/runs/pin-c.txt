@@ -1,0 +1,36 @@
+entries (slot, column, sample) 74016; identical 57642; changed 16374; only in A 6; only in B 0
+  changed where A reached past the water by 0.5 m or more: 1; where A ended on water: 16373
+  past the water in A: length lost median 7.40 m, largest 7.40 m, gained most -7.40 m; scale changed in 0; crest changed in 0
+     downcoast bar: 1 entries, median 7.40 m, largest 7.40 m
+     samples with one: 1 of 170; first [106.2]
+  on water in A: length lost median 2.73 m, largest 21.97 m, gained most 0.39 m; scale changed in 46; crest changed in 0
+     downcoast bar: 7586 entries, median 2.59 m, largest 15.02 m
+     middle: 690 entries, median 7.76 m, largest 14.64 m
+     upcoast bar and bowl: 8097 entries, median 2.74 m, largest 21.97 m
+     samples with one: 170 of 170; first [92.2, 92.4, 92.6, 92.8, 93, 93.2]
+A past the water by 5 m or more in 0 samples; B in 0
+B past the water by 0.5 m or more (any scale): 1 entries; most 0.52
+A longest 71.7 B longest 71.7
+run-up (crest above the still line): 1989 of 14997 changed (13 %); lost median 2.68 m, largest 14.18 m; share of the entry lost median 49 %, 90th 71 %; white drawn (length x scale) lost 20.0 % of the stretch
+swash and inner surf, still depth 0-0.5 m: 2290 of 8617 changed (27 %); lost median 2.55 m, largest 21.97 m; share of the entry lost median 42 %, 90th 66 %; white drawn (length x scale) lost 21.9 % of the stretch
+inner surf 0.5-1.5 m: 8994 of 26015 changed (35 %); lost median 3.44 m, largest 21.74 m; share of the entry lost median 42 %, 90th 69 %; white drawn (length x scale) lost 23.4 % of the stretch
+surf zone 1.5-3 m: 3098 of 23076 changed (13 %); lost median 1.55 m, largest 19.87 m; share of the entry lost median 18 %, 90th 52 %; white drawn (length x scale) lost 4.5 % of the stretch
+outer, over 3 m: 2 of 1311 changed (0 %); lost median 0.03 m, largest 0.03 m; share of the entry lost median 0 %, 90th 0 %; white drawn (length x scale) lost 0.0 % of the stretch
+
+entries (slot, column, sample) 67461; identical 50182; changed 17279; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 1; where A ended on water: 17278
+  past the water in A: length lost median 1.55 m, largest 1.55 m, gained most -1.55 m; scale changed in 0; crest changed in 0
+     upcoast bar and bowl: 1 entries, median 1.55 m, largest 1.55 m
+     samples with one: 1 of 200; first [63.2]
+  on water in A: length lost median 1.57 m, largest 5.58 m, gained most 0.48 m; scale changed in 0; crest changed in 0
+     downcoast bar: 4304 entries, median 1.41 m, largest 4.74 m
+     middle: 32 entries, median 0.50 m, largest 1.03 m
+     upcoast bar and bowl: 12942 entries, median 1.61 m, largest 5.58 m
+     samples with one: 200 of 200; first [60.8, 61, 61.2, 61.4, 61.6, 61.8]
+A past the water by 5 m or more in 0 samples; B in 0
+B past the water by 0.5 m or more (any scale): 0 entries; most 0.3
+A longest 8.689 B longest 8.689
+run-up (crest above the still line): 840 of 8777 changed (10 %); lost median 0.70 m, largest 5.55 m; share of the entry lost median 33 %, 90th 58 %; white drawn (length x scale) lost 5.2 % of the stretch
+swash and inner surf, still depth 0-0.5 m: 1676 of 8706 changed (19 %); lost median 2.32 m, largest 5.58 m; share of the entry lost median 43 %, 90th 59 %; white drawn (length x scale) lost 13.3 % of the stretch
+inner surf 0.5-1.5 m: 11681 of 33324 changed (35 %); lost median 1.96 m, largest 5.12 m; share of the entry lost median 29 %, 90th 49 %; white drawn (length x scale) lost 14.0 % of the stretch
+surf zone 1.5-3 m: 3079 of 16654 changed (18 %); lost median 0.59 m, largest 2.66 m; share of the entry lost median 8 %, 90th 19 %; white drawn (length x scale) lost 2.2 % of the stretch

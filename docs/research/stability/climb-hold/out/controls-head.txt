@@ -1,0 +1,2 @@
+PASS C-head, the head's flat off-T (bundle: built from 7dafa05d at 16:45:26) against the registered off-T: 14502 of 14502 rows equal (14502 here)
+rows by kind: bare 2703, dk 2944, dkx 4, fw 2000, fwx 10, cd 6831, cj 8, cs 2

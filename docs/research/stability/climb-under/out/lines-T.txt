@@ -1,0 +1,12 @@
+## T: 126 falls in both
+  L1  went over: off 74/208 (36 %), on 29/161 (18 %); FAIL (on at most a third of off)
+      falls with a climb that went over: off 56, on 29; with a re-fall within 2 s of a lie: off 33, on 21
+  L2  lie that held, median: off 2.73, on 3.05 s: FAIL; first lie, median: off 2.38, on 2.83 s: PASS; largest delay of a lie that held 5.87 s (T|canyon-T-s2.json#compress:left/w12): FAIL
+      lie that held sooner on 45 falls, later on 79, the same on 1
+  L3  lying on off and not on: 0 []; rescue/snapped/outside on: 0; least breath on 0.8119: PASS
+  L4  largest pull 4.000 N·s, hold 4.000 N·s (cap 4); couple 0.6667 N·m·s (cap 40/60 = 0.6667)
+      climbs on: begun over the deck 31, after the wait (today's climb) 130, of 161
+      by the board's depth at the join (a look added at review, amendment A3): board more than 0.4 m under, off 20/52 (38 %), on 18/48 (38 %); nearer the surface, off 54/156 (35 %), on 11/113 (10 %)
+      the body's centre at the join beside the deck: off 144/208, on 35/161
+      traced canyon-T-s2.json#none:straight/w9: off first lie 3.17, held 6.35, re-falls 1; on first lie 3.53, held 3.53, re-falls 0: PASS
+

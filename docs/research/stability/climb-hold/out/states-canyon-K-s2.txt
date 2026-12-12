@@ -1,0 +1,16 @@
+## K seed 2, off
+  none:straight/w12 climb 1, joined at 0.933, released 2.18 s after the join (0.97 s after the lie): lost board / posture / flight
+      at the join: the body against the board [-0.103, -0.849, 0.504] m/s; the board's spin [1.03, 0.34, -0.72] -> the pair's [0.28, -0.17, 0.24] rad/s; momentum [7.24, -52.12, 255.38] -> [7.24, -52.12, 255.38] kg m/s; the board's centre +0.03 m under the surface; the cord in the ankle
+      join     place -0.39 -0.05 -1.18 | roll    +4 rate   -41 | pitch  +18 rate   +59
+      lie      place -0.08 +0.19 -0.38 | roll   -41 rate   -43 | pitch  +21 rate   -14 | water 0.80 deck +0.23 | limit none   off 0.00 error 0.00 | balance -0.08
+      release  place -0.10 +0.19 -0.38 | roll  -175 rate   -82 | pitch  +20 rate    -3 | water 0.22 deck +0.00 | limit flight off 0.18 error 0.25 | balance -0.10
+  none:straight/w11 climb 1, joined at 1.150, held
+      at the join: the body against the board [-0.945, -0.499, 0.298] m/s; the board's spin [0.4, -0.65, -0.89] -> the pair's [0.25, -0.53, 1.4] rad/s; momentum [11.49, -22.71, 325.95] -> [11.49, -22.71, 325.95] kg m/s; the board's centre +0.08 m under the surface; the cord in the ankle
+      join     place -0.04 +0.05 -1.20 | roll    -4 rate   -51 | pitch  +15 rate   +23
+      lie      place -0.09 +0.19 -0.38 | roll   -24 rate   +30 | pitch  +20 rate    +8 | water 0.66 deck +0.35 | limit none   off 0.00 error 0.00 | balance -0.09
+      lie+2 s  place -0.02 +0.19 -0.38 | roll    -6 rate    +7 | pitch  +10 rate    +4 | water 0.78 deck +0.22 | limit none   off 0.00 error 0.00 | balance -0.02
+  none:straight/w12 climb 2, joined at 5.433, held
+      at the join: the body against the board [-0.011, 0.088, -1.179] m/s; the board's spin [0.09, 1.46, -0.23] -> the pair's [0.33, -0.1, -0.3] rad/s; momentum [-41.12, 30.27, -4.08] -> [-41.12, 30.27, -4.08] kg m/s; the board's centre -0.03 m under the surface; the cord in the ankle
+      join     place -0.55 -0.04 -0.64 | roll    +3 rate   -13 | pitch   -1 rate    +5
+      lie      place -0.01 +0.19 -0.38 | roll   +10 rate   -16 | pitch  +17 rate    -1 | water 0.74 deck +0.27 | limit none   off 0.00 error 0.00 | balance -0.01
+      lie+2 s  place -0.00 +0.19 -0.38 | roll    +2 rate   -11 | pitch   +7 rate    -0 | water 0.69 deck +0.33 | limit none   off 0.00 error 0.00 | balance -0.00

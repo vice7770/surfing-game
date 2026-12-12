@@ -1,0 +1,11 @@
+## T seed 2, off
+  none:straight/w9 climb 1, joined at 1.950, released 1.85 s after the join (0.63 s after the lie): lost board / posture / flight
+      at the join: the body against the board [-0.309, 0.253, -0.979] m/s; the board's spin [-0.28, -1.46, -0.14] -> the pair's [0.24, 0.27, -0.14] rad/s; momentum [-52.55, 3.12, -32.88] -> [-52.55, 3.12, -32.88] kg m/s; the board's centre +0.51 m under the surface; the cord in the ankle
+      join     place +0.74 +0.28 -0.82 | roll    -1 rate    +8 | pitch   -1 rate   -16
+      lie      place -0.10 +0.19 -0.38 | roll   +66 rate   +74 | pitch  +15 rate   -16 | water 0.81 deck +0.08 | limit none   off 0.00 error 0.00 | balance -0.10
+      release  place -0.10 +0.19 -0.38 | roll  +177 rate   +75 | pitch  +25 rate    +2 | water 0.22 deck +0.00 | limit flight off 0.19 error 0.26 | balance -0.10
+  none:straight/w9 climb 2, joined at 5.133, held
+      at the join: the body against the board [-0.827, -0.185, 0.162] m/s; the board's spin [1.36, -0.25, 0.37] -> the pair's [-0.12, 0.31, -0.09] rad/s; momentum [19.93, 46.88, 112.72] -> [19.93, 46.88, 112.72] kg m/s; the board's centre +0.07 m under the surface; the cord in the ankle
+      join     place -0.05 -0.26 -0.97 | roll    -8 rate   +21 | pitch  +17 rate   +78
+      lie      place -0.04 +0.19 -0.38 | roll   -11 rate    +3 | pitch  +23 rate    +4 | water 0.83 deck +0.21 | limit none   off 0.00 error 0.00 | balance -0.04
+      lie+2 s  place -0.01 +0.19 -0.38 | roll    -3 rate    +7 | pitch  +11 rate    +8 | water 0.70 deck +0.28 | limit none   off 0.00 error 0.00 | balance -0.01

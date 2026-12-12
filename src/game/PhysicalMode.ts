@@ -1,3 +1,4 @@
+import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import type { StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
@@ -11,7 +12,7 @@ import { waterLightSwitch } from '../scene/water/waterLight';
 import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water/lookSwitches';
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
-import { foamBodyConfig } from '../scene/water/foamBody';
+import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
@@ -42,7 +43,7 @@ import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { createSpot, smoothstep, type BarBreakRule, type SpotName } from '../wave/Bathymetry';
+import { createSpot, smoothstep, type BarBreakRule, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
@@ -519,6 +520,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonAgeJoinSwitch() : {}),
     // `?barBreak=vb|kennedy`: Canyon B's bars on a published breaking rule (canyon-bar-break W1), read on version B alone.
     ...(settings.spot === 'canyon' ? barBreakSwitch() : {}),
+    // `?canyonMiddle=joined|rips|shifted|whole`: version B's middle peak (canyon-middle W4), read on version B alone.
+    ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? poolAgeJoinSwitch() : {}),
     // `?poolBarrel=aframe`: the Wave Pool's Barrel on step 1's A-frame (pool-barrel, merged 2026-11-01), for A/Bs.
@@ -572,6 +575,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...rippleKeepConfig(),
     // `?foamBody=band`: round G11's roller band drawn by crest (phase 0c); drawn only, in the worker's drawn copy.
     ...foamBodyConfig(),
+    // `?bandReach=lens` (with `?foamBody=band`): round G14's remembered reach taken from the crest's own lens; drawn only.
+    ...bandReachConfig(),
     // `?mapEdge=natural`: round G12's map limits drawn with no seam; drawn only.
     ...mapEdgeConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
@@ -671,6 +676,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
+    // `?climbUnder=on`: after a fall, once the hands have the board deck-up and turned, they bring it under the chest (a spring between the chest and its place over the deck, the board taking the opposite, within the hold's caps) before the climb back on; past 1 s of trying, the climb as it ships (step 3.9k part 7, `docs/research/stability/climb-under/`); opt-in.
+    ...climbUnderSwitch(),
     // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in. `?frontPump=legs`: the leg-driven press instead: once the body stops rising on its legs, the legs bend and press the board in a smooth 0.05 m dip over 0.6 s (less in deeper stances), the drive from the feet's press (step 3.9p, `docs/research/stability/front-pump-legs/`; provisional); opt-in.
     ...frontPumpSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
@@ -777,6 +784,19 @@ export function canyonTubeSwitch(search?: string): { sweptBarrel?: true } {
 export function barBreakSwitch(search?: string): { barBreak?: BarBreakRule } {
   const rule = devParam('barBreak', search)?.trim().toLowerCase();
   return rule === 'vb' || rule === 'kennedy' ? { barBreak: rule } : {};
+}
+
+/**
+ * The `?canyonMiddle=joined|rips|shifted|whole` dev switch (`SurfZoneConfig.canyonMiddle`, canyon-middle W4; the owner,
+ * 2026-12-12: "i want that middle to filled with waves so the area makes sense", "Yes, breaking waves"): version B's
+ * channel between its reef bowl and its downcoast bar gets a third sandbar peak, 'joined' to the downcoast bar (one rip
+ * left, beside the bowl), with 'rips' either side, 'shifted' (joined, and further from the bowl, which keeps most of
+ * the bowl's waves) or 'whole' (further still and smaller, which keeps them all). Off by default; read on version B
+ * alone (`?canyonWaves=true` or `?canyonBed=b`); anything else, nothing.
+ */
+export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMiddle } {
+  const middle = devParam('canyonMiddle', search)?.trim().toLowerCase();
+  return middle === 'joined' || middle === 'rips' || middle === 'shifted' || middle === 'whole' ? { canyonMiddle: middle } : {};
 }
 
 /**
@@ -1619,6 +1639,16 @@ export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
  * rotor throws the upper body away from the steer for a short window (`AttachedRiderOptions.hipLead`). Anything else, and an
  * online room, today's rider.
  */
+/**
+ * The `?climbUnder=on` dev switch (`SurfZoneConfig.climbUnder`, step 3.9k part 7; `docs/research/stability/climb-under/`):
+ * opt-in. After a fall, once the hands have the board deck-up and turned, they bring it under the chest before the
+ * climb back on (`BoardRecovery`'s `climbUnder`). Anything else, and an online room, today's climb from beside the board.
+ */
+export function climbUnderSwitch(search?: string): { climbUnder?: 'on' } {
+  const v = devParam('climbUnder', search)?.trim().toLowerCase();
+  return v === 'on' ? { climbUnder: v } : {};
+}
+
 export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
   const v = devParam('hipLead', search)?.trim().toLowerCase();
   return v === 'compress' ? { hipLead: v } : {};
@@ -2461,7 +2491,7 @@ export class PhysicalMode {
     // A swept spot without the crash (the Canyon) keeps its own white: its lip sheets and foam balls as before.
     this.sweptCrash = sweptCrashOn(config);
     // A rock floor in its own albedo where the spot has one (the Canyon's ledge, the 2026-10-22 playtest): drawn only.
-    const rockCover = rockCoverFor(config.spot, config.canyonBed);
+    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle);
     water.setSource(new PhysicalSurfaceSource(new SnapshotSurfZone(host, { sweptBarrel: this.swept }), init.grid.spacing, rockCover));
     if (!this.sweptBarrel) {
       // `?barrelView=phase|front`: the curl flat-coloured by its slices' phase or front (a dev view, the tube review).
@@ -2519,7 +2549,7 @@ export class PhysicalMode {
     // Round G12's `?mapEdge`, the same way (a room's: absent, so off).
     applyMapEdgeConfig(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;
@@ -2551,7 +2581,7 @@ export class PhysicalMode {
       this.seabed.setPalette('#dfe6e4', '#a9c3c6');
     } else {
       this.poolScenery.hide();
-      this.seabed.setPalette('#d6c69c', '#2f5f66');
+      this.seabed.setPalette(DRY_SAND_COLOR, '#2f5f66');
     }
     this.farField.mesh.visible = this.shown && !this.atPool;
     this.seabed.useSandTexture(config.spot === 'canyon', config.tide);

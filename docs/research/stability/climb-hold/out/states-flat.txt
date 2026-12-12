@@ -1,0 +1,72 @@
+## flat, off
+  prone-fling4:swim climb 1, joined at 2.750, held
+      at the join: the body against the board [0.236, -0.108, -0.264] m/s; the board's spin [-0.14, 1.44, -0.26] -> the pair's [-0.05, -0.34, 0.12] rad/s; momentum [42.35, -6.31, -42.01] -> [42.35, -6.31, -42.01] kg m/s; the board's centre +0.31 m under the surface; the cord in the ankle
+      join     place -0.39 +0.23 -0.65 | roll    -3 rate   -15 | pitch   +0 rate    -8
+      lie      place +0.01 +0.19 -0.38 | roll    +6 rate   -30 | pitch   +5 rate    -1 | water 0.67 deck +0.33 | limit none   off 0.00 error 0.00 | balance +0.01
+      lie+2 s  place +0.01 +0.19 -0.38 | roll    +1 rate    +1 | pitch   +7 rate    -0 | water 0.67 deck +0.33 | limit none   off 0.00 error 0.00 | balance +0.01
+  prone-fling4:reel climb 1, joined at 0.950, held
+      at the join: the body against the board [-0.237, 0.219, 0.356] m/s; the board's spin [0.27, 0.29, 0.71] -> the pair's [0.41, 0.19, -0.88] rad/s; momentum [0.83, -28.62, 50.88] -> [0.83, -28.62, 50.88] kg m/s; the board's centre +0.46 m under the surface; the cord in the ankle
+      join     place -0.17 +0.28 -0.25 | roll    -2 rate   +41 | pitch   -9 rate   +16
+      lie      place -0.01 +0.19 -0.38 | roll    -2 rate    +2 | pitch  -11 rate    -3 | water 0.93 deck +0.08 | limit none   off 0.00 error 0.00 | balance -0.01
+      lie+2 s  place +0.00 +0.19 -0.38 | roll    -0 rate    +0 | pitch   +1 rate    -2 | water 0.68 deck +0.32 | limit none   off 0.00 error 0.00 | balance +0.00
+  prone-fling4:both climb 1, joined at 0.950, held
+      at the join: the body against the board [-0.064, 0.434, 0.214] m/s; the board's spin [0.19, 0.62, 0.93] -> the pair's [0.4, 0.12, -0.95] rad/s; momentum [0.55, -19.12, 59] -> [0.55, -19.12, 59] kg m/s; the board's centre +0.46 m under the surface; the cord in the ankle
+      join     place -0.18 +0.27 -0.27 | roll    -4 rate   +53 | pitch  -12 rate   +11
+      lie      place -0.00 +0.19 -0.38 | roll    -1 rate    +2 | pitch  -11 rate    -5 | water 0.91 deck +0.10 | limit none   off 0.00 error 0.00 | balance -0.00
+      lie+2 s  place -0.00 +0.19 -0.38 | roll    -0 rate    +0 | pitch   +1 rate    -2 | water 0.68 deck +0.32 | limit none   off 0.00 error 0.00 | balance -0.00
+  standing5:swim climb 1, joined at 4.350, held
+      at the join: the body against the board [-0.33, 0.371, 0.631] m/s; the board's spin [-0.16, 0.84, 1.1] -> the pair's [0.26, -0.42, -0.13] rad/s; momentum [20.89, -0.58, -68.28] -> [20.89, -0.58, -68.28] kg m/s; the board's centre -0.10 m under the surface; the cord in the ankle
+      join     place -0.08 -0.22 -0.38 | roll   -29 rate   +63 | pitch   +1 rate    -9
+      lie      place +0.06 +0.19 -0.38 | roll   +13 rate    -6 | pitch  +27 rate    -4 | water 0.83 deck +0.17 | limit none   off 0.00 error 0.00 | balance +0.06
+      lie+2 s  place +0.00 +0.19 -0.38 | roll    +1 rate    -5 | pitch   +9 rate    +6 | water 0.67 deck +0.32 | limit none   off 0.00 error 0.00 | balance +0.00
+  standing5:reel climb 1, joined at 3.533, released 1.48 s after the join (0.27 s after the lie): lost board / posture / flight
+      at the join: the body against the board [-0.038, 0.168, 0.459] m/s; the board's spin [-0.17, -1.45, -0.3] -> the pair's [0.45, 0.58, -0.14] rad/s; momentum [-9.32, 2.58, 0.65] -> [-9.32, 2.58, 0.65] kg m/s; the board's centre -0.04 m under the surface; the cord in the ankle
+      join     place -0.49 -0.03 +0.17 | roll   +14 rate   -17 | pitch   -0 rate    -9
+      lie      place +0.10 +0.19 -0.38 | roll  +125 rate  +276 | pitch   +9 rate   -15 | water 0.37 deck -0.21 | limit none   off 0.00 error 0.00 | balance +0.10
+      release  place +0.10 +0.19 -0.38 | roll  +171 rate   +83 | pitch  +11 rate    -2 | water 0.22 deck +0.00 | limit flight off 0.19 error 0.25 | balance +0.10
+  standing5:reel climb 2, joined at 6.650, held
+      at the join: the body against the board [-0.294, -0.064, 1.398] m/s; the board's spin [1, 0.71, 0.18] -> the pair's [-0.08, 0.34, -0.34] rad/s; momentum [0.66, 24.92, 4.91] -> [0.66, 24.92, 4.91] kg m/s; the board's centre +0.28 m under the surface; the cord in the ankle
+      join     place +0.19 -0.49 -0.66 | roll    +2 rate   -11 | pitch  +28 rate   +57
+      lie      place +0.04 +0.19 -0.38 | roll    -1 rate   -10 | pitch  +37 rate    -0 | water 0.91 deck +0.08 | limit none   off 0.00 error 0.00 | balance +0.04
+      lie+2 s  place -0.01 +0.19 -0.38 | roll    +2 rate    -2 | pitch  +15 rate   +13 | water 0.74 deck +0.26 | limit none   off 0.00 error 0.00 | balance -0.01
+  standing5:both climb 1, joined at 2.483, released 1.90 s after the join (0.68 s after the lie): lost board / posture / flight
+      at the join: the body against the board [-0.683, -0.408, 0.046] m/s; the board's spin [-0.21, -0.19, 0.87] -> the pair's [-0.87, -0.9, 0.28] rad/s; momentum [-34.33, -1.99, 5.66] -> [-34.33, -1.99, 5.66] kg m/s; the board's centre +0.40 m under the surface; the cord in the ankle
+      join     place +0.55 +0.13 -0.82 | roll   +11 rate   -50 | pitch  -18 rate   -12
+      lie      place -0.10 +0.19 -0.38 | roll   +49 rate   +70 | pitch  +22 rate    +8 | water 0.64 deck +0.18 | limit none   off 0.00 error 0.00 | balance -0.10
+      release  place -0.10 +0.19 -0.38 | roll  +172 rate   +78 | pitch  +22 rate    -6 | water 0.22 deck +0.00 | limit flight off 0.19 error 0.25 | balance -0.10
+  standing5:both climb 2, joined at 5.717, held
+      at the join: the body against the board [0.111, -0.167, 0.566] m/s; the board's spin [1.39, 0.08, 0.15] -> the pair's [0.05, 0.85, -0.61] rad/s; momentum [-23.13, 70.12, 21.33] -> [-23.13, 70.12, 21.33] kg m/s; the board's centre -0.00 m under the surface; the cord in the ankle
+      join     place -0.49 -0.23 -1.02 | roll    -7 rate    +9 | pitch  +21 rate   +80
+      lie      place +0.09 +0.19 -0.38 | roll   +22 rate   -12 | pitch   +9 rate    +2 | water 0.57 deck +0.37 | limit none   off 0.00 error 0.00 | balance +0.09
+      lie+2 s  place -0.01 +0.19 -0.38 | roll    -1 rate    +2 | pitch   +7 rate    +0 | water 0.66 deck +0.33 | limit none   off 0.00 error 0.00 | balance -0.01
+## flat, water
+  prone-fling4:swim climb 1, joined at 2.750, held
+      at the join: the body against the board [0.236, -0.108, -0.264] m/s; the board's spin [-0.14, 1.44, -0.26] -> the pair's [-0.05, -0.34, 0.12] rad/s; momentum [42.35, -6.31, -42.01] -> [42.35, -6.31, -42.01] kg m/s; the board's centre +0.31 m under the surface; the cord in the ankle
+      join     place -0.39 +0.23 -0.65 | roll    -3 rate   -15 | pitch   +0 rate    -8
+      lie      place +0.01 +0.19 -0.38 | roll    +6 rate   -30 | pitch   +5 rate    -1 | water 0.67 deck +0.33 | limit none   off 0.00 error 0.00 | balance +0.01
+      lie+2 s  place +0.01 +0.19 -0.38 | roll    +1 rate    +1 | pitch   +7 rate    -0 | water 0.67 deck +0.33 | limit none   off 0.00 error 0.00 | balance +0.01
+  prone-fling4:reel climb 1, joined at 1.050, held
+      at the join: the body against the board [-0.276, 0.225, 0.288] m/s; the board's spin [-0.61, 0.23, 0.04] -> the pair's [0.26, 0.2, -0.43] rad/s; momentum [0.84, -21.08, 42.88] -> [0.84, -21.08, 42.88] kg m/s; the board's centre +0.51 m under the surface; the cord in the ankle
+      join     place -0.22 +0.29 -0.21 | roll    -4 rate    +2 | pitch   -6 rate   -35
+      lie      place +0.02 +0.19 -0.38 | roll    +2 rate    -0 | pitch   -9 rate    -1 | water 0.93 deck +0.08 | limit none   off 0.00 error 0.00 | balance +0.02
+      lie+2 s  place -0.00 +0.19 -0.38 | roll    -0 rate    -1 | pitch   +1 rate    -2 | water 0.68 deck +0.32 | limit none   off 0.00 error 0.00 | balance -0.00
+  prone-fling4:both climb 1, joined at 1.100, held
+      at the join: the body against the board [-0.295, 0.233, 0.086] m/s; the board's spin [-0.75, 0.92, -0.42] -> the pair's [0.26, 0.07, -0.23] rad/s; momentum [2.81, -1.53, 51.77] -> [2.81, -1.53, 51.77] kg m/s; the board's centre +0.52 m under the surface; the cord in the ankle
+      join     place -0.22 +0.33 -0.24 | roll    -4 rate   -24 | pitch   -7 rate   -43
+      lie      place +0.10 +0.19 -0.38 | roll   +14 rate    -4 | pitch   -5 rate    -0 | water 0.83 deck +0.15 | limit none   off 0.00 error 0.00 | balance +0.10
+      lie+2 s  place -0.00 +0.19 -0.38 | roll    -0 rate    -4 | pitch   +1 rate    -2 | water 0.68 deck +0.32 | limit none   off 0.00 error 0.00 | balance -0.00
+  standing5:swim climb 1, joined at 4.667, held
+      at the join: the body against the board [-0.36, 0.459, -0.182] m/s; the board's spin [-0.13, 0.6, 1.09] -> the pair's [0.03, -0.2, -0.19] rad/s; momentum [21.89, -0.45, -71.74] -> [21.89, -0.45, -71.74] kg m/s; the board's centre -0.08 m under the surface; the cord in the ankle
+      join     place -0.24 -0.17 -0.32 | roll    -7 rate   +62 | pitch   -0 rate    -7
+      lie      place +0.02 +0.19 -0.38 | roll    +4 rate   -13 | pitch  +17 rate    +4 | water 0.74 deck +0.25 | limit none   off 0.00 error 0.00 | balance +0.02
+      lie+2 s  place +0.00 +0.19 -0.38 | roll    +0 rate    +1 | pitch   +7 rate    +0 | water 0.66 deck +0.33 | limit none   off 0.00 error 0.00 | balance +0.00
+  standing5:reel climb 1, joined at 3.667, held
+      at the join: the body against the board [-0.179, -0.516, 0.435] m/s; the board's spin [-0.16, -0.87, -0.81] -> the pair's [0.45, 0.58, -0.14] rad/s; momentum [-8.83, -6.51, 2.32] -> [-8.83, -6.51, 2.32] kg m/s; the board's centre -0.04 m under the surface; the cord in the ankle
+      join     place -0.51 -0.08 +0.24 | roll    +8 rate   -47 | pitch   -0 rate    -9
+      lie      place +0.08 +0.19 -0.38 | roll   +18 rate   -38 | pitch   +5 rate    -5 | water 0.68 deck +0.32 | limit none   off 0.00 error 0.00 | balance +0.08
+      lie+2 s  place -0.01 +0.19 -0.38 | roll    -0 rate    +4 | pitch   +6 rate    -1 | water 0.67 deck +0.33 | limit none   off 0.00 error 0.00 | balance -0.01
+  standing5:both climb 1, joined at 3.083, held
+      at the join: the body against the board [-0.673, 0.041, -0.617] m/s; the board's spin [-0.37, -1.43, 0.07] -> the pair's [-0.11, -0.12, -0.09] rad/s; momentum [-25.48, 5.94, -50.39] -> [-25.48, 5.94, -50.39] kg m/s; the board's centre +0.17 m under the surface; the cord in the ankle
+      join     place +0.56 +0.02 -0.99 | roll    -2 rate    -4 | pitch   -0 rate   -21
+      lie      place +0.05 +0.19 -0.38 | roll    -2 rate   -13 | pitch  +13 rate    +5 | water 0.67 deck +0.32 | limit none   off 0.00 error 0.00 | balance +0.05
+      lie+2 s  place -0.02 +0.19 -0.38 | roll    +1 rate    -8 | pitch   +7 rate    +0 | water 0.67 deck +0.33 | limit none   off 0.00 error 0.00 | balance -0.02

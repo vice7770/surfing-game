@@ -1,0 +1,7 @@
+exported 335 335.00749507182934 true
+exported 338 338.00749507182917 true
+b practice: canyon practice ?inpage&lookStills&diagn; sea 299–449 s, 751 steps of 0.2 s
+  upcoast bar and bowl: band entries drawn 110681; on the sand 13629; fingers (5 m or more past the water's edge) 189; steps with a finger 19 (3 %), with fingers in 5 columns or more 15 (2 %); most columns at once 17 at 337.41 s; furthest toe z 15.4
+  channel: band entries drawn 3156; on the sand 974; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 299.01 s; furthest toe z 13.8
+  middle: band entries drawn 2064; on the sand 665; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 299.01 s; furthest toe z 17.1
+  downcoast bar: band entries drawn 62380; on the sand 10622; fingers (5 m or more past the water's edge) 7; steps with a finger 5 (1 %), with fingers in 5 columns or more 0 (0 %); most columns at once 2 at 371.81 s; furthest toe z 21.5

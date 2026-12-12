@@ -1,0 +1,25 @@
+## off
+  none:straight/w12      cause balance, grab 0.7, first lie 2.15, lie that held 6.65, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  0.933 hold  0.23 | x -0.39 y -0.05 z -1.18 | tw +4 twW +12 lvW 12 ws 16 rate -41 pit +18 depth +0.03 uw 1 | .375 +19 .55 +4 lie -41 max +19 min -174 | upMin -0.93 lwMin -0.93 byMin 0.09 | OFF lost board/posture/flight 0.97 s after the lie CAPSIZE
+      n2 join  5.433 hold     - | x -0.55 y -0.04 z -0.64 | tw +3 twW +5 lvW 5 ws 2 rate -13 pit -1 depth -0.03 uw 1 | .375 +32 .55 +40 lie +10 max +42 min +1 | upMin +0.71 lwMin +0.70 byMin 0.15 | held
+  none:straight/w11      cause balance, grab 0.867, first lie 2.367, lie that held 2.367, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.150 hold  0.28 | x -0.04 y +0.05 z -1.20 | tw -4 twW +0 lvW 10 ws 7 rate -51 pit +15 depth +0.08 uw 1 | .375 +7 .55 -10 lie -24 max +11 min -26 | upMin +0.80 lwMin +0.92 byMin 0.22 | held
+## world
+  none:straight/w12      cause balance, grab 0.7, first lie 2.4, lie that held 6.317, re-falls within 2 s 1, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.183 hold  0.48 | x -0.45 y -0.19 z -0.97 | tw +2 twW +10 lvW 13 ws 17 rate +14 pit +7 depth -0.00 uw 1 | .375 +28 .55 -7 lie -54 max +34 min -174 | upMin -0.95 lwMin -0.95 byMin 0.11 | OFF lost board/posture/flight 0.73 s after the lie CAPSIZE
+      n2 join  5.100 hold     - | x -0.45 y -0.14 z -0.42 | tw +1 twW +3 lvW 4 ws 3 rate +7 pit +1 depth -0.00 uw 1 | .375 -14 .55 +11 lie +29 max +29 min -16 | upMin +0.86 lwMin +0.86 byMin 0.09 | held
+  none:straight/w11      cause balance, grab 0.867, first lie 2.55, lie that held 11, re-falls within 2 s 2, capsizes 2, snapped 0, rescue None, out None
+      n1 join  1.333 hold  0.47 | x -0.13 y -0.10 z -1.17 | tw -2 twW +3 lvW 3 ws 10 rate +35 pit +8 depth +0.08 uw 0 | .375 +2 .55 -22 lie -41 max +17 min -175 | upMin -0.91 lwMin -0.91 byMin 0.07 | OFF lost board/posture/flight 1.17 s after the lie CAPSIZE
+      n2 join  5.250 hold     - | x -0.39 y -0.26 z -0.61 | tw +7 twW +5 lvW 7 ws 2 rate -0 pit +4 depth -0.07 uw 1 | .375 -15 .55 +6 lie +34 max +171 min -15 | upMin -0.95 lwMin -0.96 byMin 0.06 | OFF lost board/posture/flight 1.35 s after the lie CAPSIZE
+      n3 join  9.783 hold     - | x +0.37 y -0.02 z -1.28 | tw +4 twW +5 lvW 5 ws 2 rate -48 pit +4 depth -0.02 uw 0 | .375 +9 .55 +13 lie -7 max +13 min -7 | upMin +0.91 lwMin +0.93 byMin 0.22 | held
+## water
+  none:straight/w12      cause balance, grab 0.7, first lie 3.817, lie that held 3.817, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.600 hold  1.90 | x -0.83 y +0.05 z -0.79 | tw +1 twW +5 lvW 5 ws 4 rate +8 pit +0 depth +0.11 uw 1 | .375 +19 .55 +32 lie +12 max +32 min -1 | upMin +0.85 lwMin +0.82 byMin 0.11 | held
+  none:straight/w11      cause balance, grab 0.867, first lie 2.433, lie that held 2.433, re-falls within 2 s 0, capsizes 1, snapped 0, rescue None, out None
+      n1 join  1.217 hold  0.35 | x -0.10 y -0.01 z -1.18 | tw -3 twW +1 lvW 6 ws 8 rate +23 pit +12 depth +0.07 uw 1 | .375 +9 .55 -12 lie -34 max +14 min -110 | upMin -0.07 lwMin -0.04 byMin 0.22 | held (off later, lost board/posture/flight at 4.85) CAPSIZE
+      n2 join  6.383 hold     - | x -0.31 y -0.11 z -1.10 | tw -1 twW -2 lvW 8 ws 2 rate +4 pit +7 depth +0.02 uw 1 | .375 -11 .55 +12 lie +21 max +24 min -13 | upMin +0.90 lwMin +0.90 byMin 0.15 | held
+## rail
+  none:straight/w12      cause balance, grab 0.7, first lie 3.3, lie that held 3.3, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  2.083 hold  1.38 | x -0.68 y -0.08 z -0.43 | tw -0 twW +8 lvW 9 ws 9 rate -0 pit -0 depth +0.01 uw 1 | .375 -2 .55 +17 lie +22 max +22 min -8 | upMin +0.92 lwMin +0.91 byMin 0.11 | held
+  none:straight/w11      cause balance, grab 0.867, first lie 2.367, lie that held 2.367, re-falls within 2 s 0, capsizes 0, snapped 0, rescue None, out None
+      n1 join  1.150 hold  0.28 | x -0.04 y +0.05 z -1.20 | tw -4 twW +0 lvW 10 ws 7 rate -51 pit +15 depth +0.08 uw 1 | .375 +7 .55 -10 lie -24 max +11 min -26 | upMin +0.80 lwMin +0.92 byMin 0.22 | held

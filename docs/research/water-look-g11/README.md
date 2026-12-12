@@ -359,19 +359,25 @@ A gap is a column where the field foam's cover within 4 m of the crest is under 
   - how white it was drawn, and how far down the face.
 
   The memory works like this:
-  - `remember` (line 397) stores it after each build.
+  - `remember` (line 429) stores it after each build.
   - A remembered crest is carried at its speed.
-  - It is forgotten `memoryHold` = 0.5 s after it was last drawn (line 51). That is longer than a build's gap and far
+  - It is forgotten `memoryHold` = 0.5 s after it was last drawn (line 56). That is longer than a build's gap and far
     shorter than a wave period.
   - Time going back, as when a sea is restored, forgets it all.
+- **Since G14** (`claude/foam-edge`, merged into the ride build at his word on 2026-12-12; added by the coordinator at the merge):
+  - the remembered reach is measured below each piece's own crest line (`cReach`), so it no longer grows build by build;
+  - `clipToWater` cuts each drawn entry at the first cell shallower than `DRAWN_BAND.dryDepth` (2 cm, the look's sand
+    line), so the band ends on water;
+  - `?bandReach=lens` is optional (off by default, pinned off online). It reaches only as far as the pieces the crest
+    drew itself, which clears the bowl's comb on very shallow water.
 - **Looking up and taking the clock:**
-  - `clock` (line 192) finds the oldest white remembered within 1.5 m of a piece's crest.
+  - `clock` (line 216) finds the oldest white remembered within 1.5 m of a piece's crest.
   - `SpillingCurl.drawEntry` (line 638) takes it as `older`. Where it is older than the piece's own curl, the piece is cut
     by it: no wait for landing, no flash, no strip at the landing line.
-  - `applyClock` (line 571) then draws the piece at least as white and as far down the face as the crest was drawn. This
+  - `applyClock` (line 605) then draws the piece at least as white and as far down the face as the crest was drawn. This
     is needed because a new lens's felt scale and length start small and grow with its travel.
   - Only a piece younger than the white it joins takes the clock. A crest that stops breaking still fades.
-- **The wiring:** `SurfZoneSimulation.writeRollerByCrest` (line 3164) looks the clock up for every piece. The off path
+- **The wiring:** `SurfZoneSimulation.writeRollerByCrest` (line 3166) looks the clock up for every piece. The off path
   and the felt table are untouched.
 
 ### The felt table and P12 [M]

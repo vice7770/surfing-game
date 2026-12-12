@@ -1,0 +1,101 @@
+## flat
+  prone-fling4:swim: grab 0.867, first climb at 2.233 s from the fall (82 steps held)
+       0.87 | body -0.30 +0.39 +1.32 | chest -0.35 +0.28 +1.52 (past the rail +0.11) | roll    +1 pitch    +4 spin 3.71 al 0 | cord ankle 1.83 m | under +0.64
+       1.07 | body -0.56 +0.27 +1.06 | chest -0.66 +0.20 +1.25 (past the rail +0.43) | roll    +2 pitch    +5 spin 2.00 al 0 | cord ankle 1.83 m | under +0.51
+       1.27 | body -0.59 +0.21 +0.61 | chest -0.65 +0.18 +0.81 (past the rail +0.42) | roll    +3 pitch    +5 spin 1.89 al 0 | cord ankle 1.83 m | under +0.35
+       1.47 | body -0.54 +0.15 +0.14 | chest -0.60 +0.14 +0.33 (past the rail +0.37) | roll    +4 pitch    +4 spin 2.31 al 0 | cord ankle 1.83 m | under +0.18
+       1.67 | body -0.49 +0.14 -0.24 | chest -0.66 +0.14 -0.10 (past the rail +0.43) | roll    -1 pitch    +2 spin 4.11 al 0 | cord ankle 1.83 m | under +0.18
+       1.87 | body -0.46 +0.21 -0.46 | chest -0.69 +0.21 -0.47 (past the rail +0.46) | roll    +2 pitch    -2 spin 3.42 al 0 | cord ankle 1.83 m | under +0.25
+       2.07 | body -0.42 +0.22 -0.60 | chest -0.60 +0.18 -0.76 (past the rail +0.37) | roll    -1 pitch    -1 spin 2.09 al 0 | cord ankle 1.83 m | under +0.28
+       2.22 | body -0.39 +0.23 -0.65 | chest -0.48 +0.18 -0.90 (past the rail +0.25) | roll    -3 pitch    +0 spin 1.53 al 1 | cord ankle 1.83 m | under +0.30
+  prone-fling4:reel: grab 0.4, first climb at 0.433 s from the fall (2 steps held)
+       0.40 | body -0.14 +0.29 -0.26 | chest -0.11 +0.25 +0.01 (past the rail -0.12) | roll    +3 pitch    -6 spin 3.37 al 0 | cord hand 0.514 m | under +0.44
+       0.42 | body -0.16 +0.28 -0.26 | chest -0.12 +0.25 +0.01 (past the rail -0.11) | roll    +0 pitch    -8 spin 2.91 al 0 | cord ankle 1.83 m | under +0.45
+  prone-fling4:both: grab 0.4, first climb at 0.433 s from the fall (2 steps held)
+       0.40 | body -0.14 +0.28 -0.27 | chest -0.12 +0.25 -0.01 (past the rail -0.12) | roll    +3 pitch    -8 spin 4.47 al 0 | cord hand 0.514 m | under +0.44
+       0.42 | body -0.16 +0.27 -0.27 | chest -0.14 +0.25 -0.01 (past the rail -0.09) | roll    -0 pitch   -11 spin 3.81 al 0 | cord ankle 1.83 m | under +0.45
+  standing5:swim: grab 2.883, first climb at 3.833 s from the fall (57 steps held)
+       2.88 | body +1.02 +0.09 -1.19 | chest +1.12 +0.09 -1.39 (past the rail +0.89) | roll    -3 pitch    +1 spin 2.06 al 0 | cord ankle 1.83 m | under -0.03
+       3.08 | body +0.56 -0.31 -1.06 | chest +0.60 -0.36 -1.27 (past the rail +0.37) | roll   -36 pitch    +4 spin 2.50 al 0 | cord ankle 1.83 m | under -0.03
+       3.28 | body +0.21 -0.36 -0.85 | chest +0.20 -0.39 -1.07 (past the rail -0.04) | roll   -69 pitch    +7 spin 3.20 al 0 | cord ankle 1.83 m | under -0.06
+       3.48 | body +0.08 -0.33 -0.66 | chest +0.07 -0.31 -0.87 (past the rail -0.16) | roll   -79 pitch    +6 spin 3.32 al 0 | cord ankle 1.83 m | under -0.11
+       3.68 | body -0.01 -0.26 -0.49 | chest +0.03 -0.21 -0.69 (past the rail -0.20) | roll   -49 pitch    +4 spin 2.32 al 0 | cord ankle 1.83 m | under -0.12
+       3.82 | body -0.07 -0.23 -0.39 | chest +0.00 -0.18 -0.57 (past the rail -0.23) | roll   -31 pitch    +2 spin 1.76 al 1 | cord ankle 1.83 m | under -0.11
+  standing5:reel: grab 0.8, first climb at 3.016 s from the fall (133 steps held)
+       0.80 | body +0.00 +0.87 -0.30 | chest +0.00 +0.93 -0.41 (past the rail -0.23) | roll    +0 pitch   -66 spin 5.88 al 0 | cord hand 0.54 m | under +0.39
+       1.00 | body +0.48 +0.59 -0.52 | chest +0.49 +0.59 -0.64 (past the rail +0.26) | roll   -22 pitch   -54 spin 3.60 al 0 | cord ankle 1.83 m | under +0.51
+       1.20 | body +0.66 +0.30 -0.55 | chest +0.65 +0.27 -0.69 (past the rail +0.42) | roll   -29 pitch   -59 spin 3.94 al 0 | cord ankle 1.83 m | under +0.64
+       1.40 | body +0.63 -0.13 -0.47 | chest +0.62 -0.17 -0.62 (past the rail +0.39) | roll   -30 pitch   -58 spin 4.96 al 0 | cord ankle 1.83 m | under +0.58
+       1.60 | body +0.30 -0.31 -0.54 | chest +0.26 -0.35 -0.69 (past the rail +0.02) | roll   -26 pitch   -48 spin 1.33 al 0 | cord ankle 1.83 m | under +0.58
+       1.80 | body +0.03 -0.34 -0.64 | chest -0.04 -0.34 -0.79 (past the rail -0.19) | roll   -17 pitch   -42 spin 3.35 al 0 | cord ankle 1.83 m | under +0.61
+       2.00 | body -0.21 -0.21 -0.64 | chest -0.32 -0.15 -0.77 (past the rail +0.09) | roll    +4 pitch   -38 spin 4.75 al 0 | cord ankle 1.83 m | under +0.57
+       2.20 | body -0.40 -0.04 -0.48 | chest -0.45 +0.12 -0.55 (past the rail +0.21) | roll   +35 pitch   -31 spin 4.06 al 0 | cord ankle 1.83 m | under +0.30
+       2.40 | body -0.51 +0.08 -0.36 | chest -0.55 +0.26 -0.35 (past the rail +0.32) | roll   +37 pitch   -16 spin 2.45 al 0 | cord ankle 1.83 m | under +0.11
+       2.60 | body -0.55 -0.01 -0.17 | chest -0.61 +0.12 -0.07 (past the rail +0.38) | roll   +22 pitch    -7 spin 3.45 al 0 | cord ankle 1.83 m | under -0.01
+       2.80 | body -0.50 -0.08 +0.07 | chest -0.47 +0.01 +0.22 (past the rail +0.24) | roll   +16 pitch    -2 spin 3.12 al 0 | cord ankle 1.83 m | under -0.08
+       3.00 | body -0.49 -0.03 +0.17 | chest -0.41 +0.04 +0.32 (past the rail +0.18) | roll   +15 pitch    -0 spin 1.62 al 1 | cord ankle 1.83 m | under -0.04
+  standing5:both: grab 0.8, first climb at 1.966 s from the fall (70 steps held)
+       0.80 | body +0.00 +0.87 -0.33 | chest +0.00 +0.93 -0.42 (past the rail -0.23) | roll    +0 pitch   -66 spin 6.16 al 0 | cord hand 0.54 m | under +0.39
+       1.00 | body -0.54 +0.54 -0.56 | chest -0.54 +0.53 -0.65 (past the rail +0.30) | roll   +26 pitch   -56 spin 3.29 al 0 | cord ankle 1.83 m | under +0.51
+       1.20 | body -0.69 +0.17 -0.64 | chest -0.70 +0.16 -0.73 (past the rail +0.47) | roll   +32 pitch   -58 spin 5.21 al 0 | cord ankle 1.83 m | under +0.55
+       1.40 | body -0.47 -0.28 -0.70 | chest -0.45 -0.32 -0.79 (past the rail +0.22) | roll   +21 pitch   -54 spin 4.38 al 0 | cord ankle 1.83 m | under +0.50
+       1.60 | body -0.05 -0.31 -0.92 | chest +0.04 -0.33 -0.97 (past the rail -0.20) | roll   +14 pitch   -41 spin 3.11 al 0 | cord ankle 1.83 m | under +0.50
+       1.80 | body +0.33 -0.15 -0.91 | chest +0.44 -0.10 -0.93 (past the rail +0.21) | roll    +8 pitch   -29 spin 3.44 al 0 | cord ankle 1.83 m | under +0.46
+       1.95 | body +0.55 +0.12 -0.82 | chest +0.63 +0.24 -0.84 (past the rail +0.40) | roll   -10 pitch   -19 spin 0.95 al 0 | cord ankle 1.83 m | under +0.40
+## T s2
+  none:straight/w9: grab 0.483, first climb at 1.950 s from the fall (88 steps held)
+       0.48 | body +0.53 +0.52 -0.49 | chest +0.72 +0.66 -0.57 (past the rail +0.49) | roll   -24 pitch   +49 spin 4.71 al 0 | cord hand 0.805 m | under +0.29
+       0.68 | body +0.63 +0.13 -0.57 | chest +0.85 +0.08 -0.68 (past the rail +0.62) | roll    -8 pitch   +32 spin 2.44 al 0 | cord ankle 1.83 m | under +0.44
+       0.88 | body +0.52 +0.02 -0.21 | chest +0.73 -0.07 -0.23 (past the rail +0.50) | roll    -6 pitch   +10 spin 2.83 al 1 | cord ankle 1.83 m | under +0.57
+       1.08 | body +0.53 +0.10 -0.07 | chest +0.69 +0.02 -0.16 (past the rail +0.46) | roll    -2 pitch    +2 spin 2.61 al 1 | cord ankle 1.83 m | under +0.61
+       1.28 | body +0.64 +0.21 -0.16 | chest +0.69 +0.16 -0.32 (past the rail +0.46) | roll    -1 pitch    +1 spin 2.45 al 1 | cord ankle 1.83 m | under +0.64
+       1.48 | body +0.73 +0.28 -0.31 | chest +0.68 +0.23 -0.47 (past the rail +0.45) | roll    +0 pitch    -1 spin 2.55 al 1 | cord ankle 1.83 m | under +0.63
+       1.68 | body +0.77 +0.27 -0.55 | chest +0.67 +0.23 -0.66 (past the rail +0.44) | roll    +1 pitch    -3 spin 2.30 al 1 | cord ankle 1.83 m | under +0.58
+       1.88 | body +0.75 +0.28 -0.76 | chest +0.62 +0.25 -0.84 (past the rail +0.39) | roll    +1 pitch    -2 spin 1.60 al 1 | cord ankle 1.83 m | under +0.52
+       1.93 | body +0.74 +0.28 -0.81 | chest +0.60 +0.26 -0.87 (past the rail +0.37) | roll    +1 pitch    -1 spin 1.53 al 1 | cord ankle 1.83 m | under +0.51
+## K s2
+  none:straight/w12: grab 0.7, first climb at 0.933 s from the fall (14 steps held)
+       0.70 | body -0.35 +0.25 -1.22 | chest -0.45 +0.28 -1.45 (past the rail +0.22) | roll   +35 pitch   +28 spin 3.54 al 0 | cord hand 0.383 m | under +0.01
+       0.90 | body -0.40 -0.02 -1.18 | chest -0.46 -0.06 -1.42 (past the rail +0.23) | roll    +8 pitch   +19 spin 2.82 al 1 | cord ankle 1.83 m | under +0.03
+       0.92 | body -0.39 -0.03 -1.18 | chest -0.46 -0.08 -1.42 (past the rail +0.22) | roll    +6 pitch   +19 spin 1.89 al 1 | cord ankle 1.83 m | under +0.03
+  none:straight/w11: grab 0.867, first climb at 1.150 s from the fall (17 steps held)
+       0.87 | body -0.03 -0.05 -1.31 | chest +0.01 -0.06 -1.56 (past the rail -0.22) | roll   +63 pitch   +14 spin 2.97 al 0 | cord hand 0.35 m | under +0.00
+       1.07 | body +0.06 -0.01 -1.21 | chest +0.11 +0.05 -1.45 (past the rail -0.12) | roll   +16 pitch   +15 spin 7.44 al 0 | cord ankle 1.83 m | under +0.03
+       1.13 | body -0.03 +0.05 -1.20 | chest +0.01 +0.13 -1.44 (past the rail -0.22) | roll    -2 pitch   +15 spin 2.91 al 0 | cord ankle 1.83 m | under +0.07
+## K s3
+  none:straight/w10: grab 1, first climb at 1.183 s from the fall (11 steps held)
+       1.00 | body +0.24 +0.15 -1.44 | chest +0.20 +0.11 -1.68 (past the rail -0.03) | roll   -19 pitch   +20 spin 3.16 al 0 | cord hand 0.548 m | under -0.05
+       1.17 | body +0.46 +0.05 -1.23 | chest +0.41 +0.06 -1.47 (past the rail +0.18) | roll    -7 pitch   +14 spin 1.33 al 1 | cord ankle 1.83 m | under -0.03
+  none:straight/w12: grab 0.317, first climb at 0.567 s from the fall (15 steps held)
+       0.32 | body +0.28 -0.41 -0.37 | chest +0.28 -0.41 -0.12 (past the rail +0.05) | roll    +6 pitch   +37 spin 4.12 al 1 | cord hand 0.876 m | under -0.06
+       0.52 | body +0.27 -0.34 -0.31 | chest +0.27 -0.29 -0.07 (past the rail +0.03) | roll    +0 pitch   +23 spin 1.77 al 1 | cord ankle 1.83 m | under -0.09
+       0.55 | body +0.26 -0.32 -0.30 | chest +0.25 -0.27 -0.08 (past the rail +0.02) | roll    -0 pitch   +20 spin 1.60 al 1 | cord ankle 1.83 m | under -0.09
+## T s1
+  none:straight/w6: grab 0.45, first climb at 1.117 s from the fall (40 steps held)
+       0.45 | body +0.73 +0.49 -0.69 | chest +0.95 +0.62 -0.75 (past the rail +0.72) | roll   -54 pitch   +15 spin 6.49 al 0 | cord hand 0.761 m | under -0.02
+       0.65 | body +0.73 +0.01 -0.95 | chest +0.93 -0.05 -1.09 (past the rail +0.70) | roll   -12 pitch   +19 spin 2.33 al 1 | cord ankle 1.83 m | under +0.11
+       0.85 | body +0.58 -0.11 -0.77 | chest +0.72 -0.15 -0.85 (past the rail +0.49) | roll    -4 pitch   +10 spin 0.94 al 1 | cord ankle 1.83 m | under +0.30
+       1.05 | body +0.52 -0.09 -0.38 | chest +0.66 -0.13 -0.46 (past the rail +0.43) | roll    +1 pitch    +5 spin 0.99 al 1 | cord ankle 1.83 m | under +0.55
+       1.10 | body +0.51 -0.08 -0.29 | chest +0.64 -0.12 -0.39 (past the rail +0.41) | roll    +1 pitch    +4 spin 1.12 al 1 | cord ankle 1.83 m | under +0.59
+  none:straight/w8: grab 0.367, first climb at 1.300 s from the fall (56 steps held)
+       0.37 | body -0.58 +0.56 -1.05 | chest -0.78 +0.72 -1.08 (past the rail +0.55) | roll   -18 pitch   +13 spin 5.63 al 0 | cord hand 0.788 m | under -0.03
+       0.57 | body -0.43 +0.24 -1.23 | chest -0.60 +0.38 -1.38 (past the rail +0.37) | roll   -24 pitch   +39 spin 3.52 al 0 | cord ankle 1.83 m | under -0.13
+       0.77 | body -0.29 +0.23 -1.14 | chest -0.40 +0.36 -1.32 (past the rail +0.17) | roll   -36 pitch   +54 spin 2.94 al 0 | cord ankle 1.83 m | under -0.22
+       0.97 | body -0.07 +0.21 -1.10 | chest -0.14 +0.31 -1.29 (past the rail -0.09) | roll   -27 pitch   +49 spin 4.92 al 0 | cord ankle 1.83 m | under -0.30
+       1.17 | body +0.32 +0.00 -1.11 | chest +0.33 +0.06 -1.32 (past the rail +0.09) | roll    -7 pitch   +26 spin 2.53 al 0 | cord ankle 1.83 m | under -0.25
+       1.28 | body +0.39 -0.07 -1.07 | chest +0.41 -0.06 -1.28 (past the rail +0.18) | roll    -5 pitch   +13 spin 1.68 al 1 | cord ankle 1.83 m | under -0.10
+  none:straight/w13: grab 0.4, first climb at 0.917 s from the fall (31 steps held)
+       0.40 | body +0.68 +0.49 -0.77 | chest +0.89 +0.62 -0.86 (past the rail +0.66) | roll   -44 pitch   +26 spin 5.76 al 0 | cord hand 0.713 m | under -0.04
+       0.60 | body +0.63 +0.05 -1.01 | chest +0.84 -0.03 -1.15 (past the rail +0.61) | roll    -6 pitch   +22 spin 1.70 al 1 | cord ankle 1.83 m | under +0.15
+       0.80 | body +0.52 -0.01 -0.75 | chest +0.73 -0.09 -0.83 (past the rail +0.50) | roll    -3 pitch   +13 spin 0.81 al 1 | cord ankle 1.83 m | under +0.31
+       0.90 | body +0.49 +0.01 -0.59 | chest +0.69 -0.06 -0.66 (past the rail +0.46) | roll    -2 pitch    +9 spin 1.13 al 1 | cord ankle 1.83 m | under +0.36
+## T s3
+  none:straight/w12: grab 1.033, first climb at 2.083 s from the fall (63 steps held)
+       1.03 | body -0.31 +0.09 -1.45 | chest -0.15 +0.10 -1.39 (past the rail -0.09) | roll   +15 pitch   -15 spin 4.25 al 0 | cord hand 0.35 m | under -0.06
+       1.23 | body -0.31 +0.24 -1.41 | chest -0.18 +0.33 -1.34 (past the rail -0.06) | roll   +47 pitch   -20 spin 2.96 al 0 | cord ankle 1.83 m | under -0.01
+       1.43 | body -0.45 +0.18 -1.13 | chest -0.41 +0.35 -1.04 (past the rail +0.18) | roll   +68 pitch   -22 spin 1.49 al 0 | cord ankle 1.83 m | under +0.03
+       1.63 | body -0.53 +0.09 -0.88 | chest -0.57 +0.21 -0.73 (past the rail +0.34) | roll   +51 pitch   -17 spin 2.98 al 0 | cord ankle 1.83 m | under -0.00
+       1.83 | body -0.52 -0.12 -0.76 | chest -0.63 -0.07 -0.60 (past the rail +0.40) | roll   +18 pitch    -9 spin 1.53 al 1 | cord ankle 1.83 m | under -0.01
+       2.03 | body -0.48 -0.20 -0.93 | chest -0.63 -0.17 -0.83 (past the rail +0.40) | roll   +10 pitch    -3 spin 2.06 al 1 | cord ankle 1.83 m | under -0.02
+       2.07 | body -0.46 -0.22 -0.97 | chest -0.61 -0.19 -0.88 (past the rail +0.38) | roll    +9 pitch    -3 spin 1.57 al 1 | cord ankle 1.83 m | under -0.02
+## K s1
