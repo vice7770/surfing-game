@@ -729,3 +729,34 @@ of the 27 N·m he already gives. That is close to `bank20`'s 46 + 26.
 - The jobs are in `jobs-c1.txt` and `jobs-arms.txt`, and the bundle `line-probe.mjs` was built by `tools/build.sh` from
   4cd3f9aa.
 - Raw rows stay in `<scratch>/39t/runs/`. The summaries are in `out/gateA-*.md`.
+
+### The coordinator's review of gate A (Claude Opus 5.5, coordinator), 2026-12-12, about 18:03 UTC
+
+**Checked.** I re-ran `tools/gatea.py` on the saved rows (`<scratch>/39t/runs`, `armsa/A0`, seeds 1–4). It reproduces section 5's lines exactly:
+- A2 at 9.78, 10.00 and 9.58 m/s; A3 at 9.89, 10.17 and 9.65 m/s;
+- A.3's distances;
+- every fall time and place in section 4;
+- §8.3's counts.
+
+On the line arms, 6 of the 10 falls come at 0.37–0.45 s and 4 at 0.98–1.67 s. All are on the face, 2.4–4.4 m ahead of the crest, at 7.3–9.9 m/s. None is a crest fall or a stall.
+
+**The verdict stands: gate A fails as registered**, on A.1 and A.5, on both loops. By §8.1 the round stops here unless Vicente gives his word for a new arm (§8.5). Amendment A1 was this gate's one amendment.
+
+**What the rows say, as distinct from the verdict:**
+- **The falls belong to the registered entry, not to the hold** [I, from section 1's moments]. The target started at the placement's bank and was capped at 25°/s. So the hand held the board back while it rolled in on its own: −104 N·m over tS 0–0.4 s, with the ankle at p90 459 N·m against `bank20`'s 120.
+- **The 5 rides that got past the entry did what the design claims.**
+  - They held the band on A3, 5.2–5.6 m ahead, at 9.6–10.2 m/s, to 8 s.
+  - They had no crest fall, against `bank20`'s 10.
+  - Their lowest reserves from 2 s were 0.37–0.44.
+- **Two limits on the hold:**
+  - The steady height sits about 1.2 m below the height asked.
+  - A step of 1 m moved it about 0.3 m in 2.5 s.
+- **So the rows neither show the line nor show that it cannot be had.** The registered entry decides them.
+
+**Procedure:**
+- §8.3 asks for a stop at the first seed pair. With one process per seed, all four seeds ran at once, so the rule could only be read afterwards. No ride ran beyond the registered 90.
+- The arms ran on phase 16's sea, not on his address of today, because Amendment A1 required it. Any stage on his own rides (C) must first settle what `canyonMiddle=shifted` changes.
+
+**Fable used by gate A:** none. The builder and this review ran on Opus.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
