@@ -242,6 +242,15 @@ values swept in the probes, the build's defaults unchanged; [probes-table.md](ru
 
 ![The bed from above: B, joined, probe 1, probe 2](bed-map-probes.jpg)
 
+**Probe 2 from his camera** (the same set and sea times as checkpoint 1's still: Medium, his address, the GPU sea,
+seed 1, midday, sea times 268.7, 271.7 and 274.7 s; log in [stills/](stills/)). The switch carries only the build's
+values, so probe 2 was shot from a scratch build of this branch with the bar's three values changed and nothing
+else.
+
+![His camera on one set: B, joined, probe 2](his-camera-probe2.jpg)
+
+Probe 2 leaves a wider dark channel beside the bowl's rock and a narrower third tongue against the right-hand bar.
+
 **For his call** (through the coordinator): `joined` as ruled fills the middle and softens his bowl; probe 2 keeps
 most of the bowl with a smaller peak and a 30 m channel; a bar starting near x 28 should keep the bowl whole and
 leaves a shoulder on the right-hand bar more than a third peak; or B stays as it is.
