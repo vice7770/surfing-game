@@ -128,7 +128,8 @@ export function computeOutfitCoverage(
   };
   const rules = OUTFIT_RULES[outfit];
   const hips = joint(BONES.hips);
-  const torsoLength = Math.max(0.001, joint(BONES.neck).y - hips.y);
+  const neck = joint(BONES.neck);
+  const torsoLength = Math.max(0.001, neck.y - hips.y);
   const weights = new Map<Chain, number>();
   const p = new Vector3();
   for (let v = 0; v < count; v += 1) {
@@ -150,9 +151,16 @@ export function computeOutfitCoverage(
     }
     const part: Part = chain === 'torso' || chain === 'head' ? chain : chain.endsWith('Arm') ? 'arm' : 'leg';
     p.set(positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]);
+    const across = Math.abs(p.x - hips.x);
+    const lateral = across / torsoLength;
     for (let g = 0; g < 3; g += 1) {
       const garment = rules[g];
       let distance = signedValue(garment[part], chain, p, joint);
+      // Sweep the yoke up towards the underarm, below the collar plane.
+      if (g === 2 && part === 'torso' && garment.torso !== 'none') {
+        const arch = Math.min(1, lateral / 0.22);
+        distance += 0.016 * Math.cos(Math.PI * arch);
+      }
       // Use the same collar plane across the neck/spine skin-weight boundary.
       if (part === 'torso' && typeof garment.head === 'object' && 'neck' in garment.head) {
         distance = Math.min(distance, signedValue(garment.head, chain, p, joint));
@@ -160,10 +168,11 @@ export function computeOutfitCoverage(
       out[v * 4 + g] = Math.max(-LIMIT, Math.min(LIMIT, distance));
     }
     // Cut a curved panel from the hip to the underarm in the bind pose.
-    // Its upper edge meets the yoke. Keep the sleeve on the outside of the cut.
+    // Keep the insert inside the ribcage and sweep its lower edge up at the hip.
     const height = Math.max(0, Math.min(1, (p.y - hips.y) / torsoLength));
-    const panelWidth = torsoLength * (0.155 + 0.36 * (height - 0.3) ** 2);
-    out[v * 4 + 3] = Math.min(LIMIT, Math.abs(p.x - hips.x) - panelWidth, p.y - hips.y, joint(BONES.neck).y - p.y);
+    const panelWidth = torsoLength * (0.15 + 0.31 * (height - 0.3) ** 2);
+    const hipEdge = p.y - hips.y + 0.42 * (across - panelWidth);
+    out[v * 4 + 3] = Math.max(-LIMIT, Math.min(across - panelWidth, hipEdge, 0.34 * torsoLength - across, neck.y - p.y));
   }
   return out;
 }
