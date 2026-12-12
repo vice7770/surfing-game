@@ -1078,6 +1078,13 @@ export interface SurfZoneConfig {
    */
   mapEdge?: 'natural';
   /**
+   * Round G13b's far water (`?farWater=band`, `src/scene/water/farWater.ts`, docs/research/water-look-g13): the tank's
+   * Rich water drawn per pixel only near the camera and from its vertices' slopes, with no march toward the sun, beyond
+   * (the edge band's own rule, by distance from the camera). Drawn only: nothing here reads it, and the felt water is
+   * untouched. Absent: as before. Online rooms pin it absent.
+   */
+  farWater?: 'band';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the

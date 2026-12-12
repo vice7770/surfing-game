@@ -58,6 +58,7 @@ import { applyGlowOptics, faceGlowUniforms, withFaceGlow } from './water/waterGl
 import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDetail';
 import { applyBedFade, bedFadeMode, bedFadeProgramKey, bedFadeUniforms, onBedFadeChange, withBedFade } from './water/bedFade';
 import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
+import { farWaterOn, farWaterProgramKey, farWaterUniforms, onFarWaterChange, withFarWater } from './water/farWater';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -454,11 +455,14 @@ export class WaterSurface {
         // either value only, so every other program is today's byte for byte.
         const albedo = foamAlbedoOn();
         const bubbles = foamAlbedoBubbles();
-        const slopePars = this.vertexNormals ? `\n${richVertexSlopePars}` : '';
+        // `?farWater=band` (round G13b): the far water from its vertices' slopes, so it carries them as the diagnostic
+        // vertex-normal path does (which draws all of it so, and takes no switch).
+        const far = farWaterOn() && !this.vertexNormals;
+        const slopePars = this.vertexNormals || far ? `\n${richVertexSlopePars}` : '';
         // G8: the physics' Catmull-Rom surface, its normal per pixel.
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${richAerationVertexPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richPatchVertexPars}${slopePars}`)
-          .replace('#include <beginnormal_vertex>', this.vertexNormals ? richBeginVertexNormal : richBeginNormal)
+          .replace('#include <beginnormal_vertex>', this.vertexNormals || far ? richBeginVertexNormal : richBeginNormal)
           .replace('#include <begin_vertex>', richVertexHeight);
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#include <common>\nfloat waterCarve( vec2 xz, float surface );\n${waterFragmentPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richFragmentPars}\n${richAerationFragmentPars}\n${waterRipplePars}\n${waterSpecularPars}\n${waterGlitterPars}\n${waterChopMomentPars}\n${waterStreakPars}\n${waterChurnPars}${dense ? waterChurnFreshGlsl : ''}${fresh ? `\n${waterFoamFreshPars(foamFreshMode.streaks, laceLookOn())}` : ''}${albedo ? foamAlbedoPars() : ''}\n${richReflectionPars}\n${richPatchFragmentPars}${slopePars}${this.barrelEnabled ? `\n${waterBarrelMaskPars}` : ''}${roller ? `\n${waterRollerPars}` : ''}`)
@@ -512,6 +516,11 @@ export class WaterSurface {
         shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
         // `?seeThrough=on` (round G6): the rider's layer mixed into the body colour, before the plume and the foam.
         this.withSeeThrough(shader, 'vWaterAir');
+        // `?farWater=band` (round G13b): per pixel near the camera only, after every rewrite (the face glow's included).
+        if (far) {
+          Object.assign(shader.uniforms, farWaterUniforms);
+          shader.fragmentShader = withFarWater(shader.fragmentShader);
+        }
         return;
       }
       shader.vertexShader = shader.vertexShader
@@ -534,7 +543,7 @@ export class WaterSurface {
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -556,6 +565,9 @@ export class WaterSurface {
     });
     onRippleKeepChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
+    onFarWaterChange(() => {
+      if (this.effectiveLook === 'rich' && !this.vertexNormals) material.needsUpdate = true;
     });
     // Classic reads one switch (`?seeThrough=on`, or `=smooth`): it compiles again only when that one changes.
     let classicSeeThrough = seeThroughKey();

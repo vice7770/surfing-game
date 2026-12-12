@@ -1,6 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderChunk, Uint8BufferAttribute, type MeshPhysicalMaterial } from 'three';
 import { farCrestFoam, farSeaPars, type FarFieldOcean } from './FarFieldOcean';
 import { EDGE_BAND, applyEdgeBandLayout, createEdgeBandUniforms, edgeBandPars, edgeBandUncutPars, type EdgeBandLayout } from './water/edgeBandGlsl';
+import { FAR_WATER_FINE_LINE, bandFarWater } from './water/farWater';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 import { waterHeightPars, type SurfaceGrid, type WaterSurface } from './WaterSurface';
 
@@ -277,7 +278,10 @@ export function bandShaders(vertex: string, fragment: string, natural = false): 
   let f = once(fragment, '#include <common>', `#include <common>\n${bandFragmentPars}`);
   f = once(f, 'void main() {', bandFragmentFunctions);
   f = once(f, /float gap = (.+) - p\.y;/, (_match, tank) => `float gap = waterBandHeight( p.xz, ${tank} ) - p.y;`);
-  if (f.includes('vec3 waterSurfaceSample = waterCarvedCubic( vWaterWorld.xz );')) {
+  if (f.includes(FAR_WATER_FINE_LINE)) {
+    // `?farWater=band` (round G13b): the water's own rule by the camera, times the band's by the edge.
+    f = bandFarWater(f);
+  } else if (f.includes('vec3 waterSurfaceSample = waterCarvedCubic( vWaterWorld.xz );')) {
     // Per pixel near the edge, from the vertices' slopes beyond (BAND_DETAIL).
     f = once(f, 'vec3 waterSurfaceSample = waterCarvedCubic( vWaterWorld.xz );', `float waterBandFine = waterBandDetail( vWaterWorld.xz );
   vec3 waterSurfaceSample = vec3( 0.0, vWaterBandSlope );
