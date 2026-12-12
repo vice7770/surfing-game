@@ -5,6 +5,38 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 12:20 UTC (all tracks): his ride build is `claude/ride-look-legs` 68ba8d3b, served on 5193. It has the shifted middle, the foam fix, the map edge, the climb switch and main 1a4404f1. W4c and G13b are dispatched.**
+  - **His answers** (question cards with pictures, about 11:50 UTC):
+    - The map edge: "Add it (Recommended)". Merge `claude/map-edge` (`?mapEdge=natural`, already in his address).
+    - The climb switch: "Add it (Recommended)", on the option "Merge it into your ride build and add &climbUnder=on to your address".
+    - Then, in chat: "pull main".
+  - **The merges** (pushed and verified):
+    - 4b98b207 merges `claude/map-edge` b7e6f4d6. There were additive conflicts in `src/main.ts`, `src/game/PhysicalMode.ts` and `src/wave/SurfZoneSimulation.ts`; each keeps `canyonMiddle`, `bandReach` and `mapEdge` side by side.
+    - 778b93c1 merges `claude/climb-under` dde01e26. One additive conflict: the room pins keep `climbUnder`.
+    - 68ba8d3b merges main 1a4404f1 (Codex's Canyon beach bar, dunes, Medão sand and the surfers' faces). One conflict, in `startPhysical`, where both new lines are kept.
+  - **Checks:**
+    - `tsc` is clean, and 310 of 310 tests pass in the 13 touched test files on 68ba8d3b.
+    - `npm run report:stability` (quick, 26 rides) on 778b93c1: 0 regressions and 0 improvements against `baseline-quick`. Balance falls are tw-catch 11/11 and tw-ride 13/13. Main's merge changes drawing only.
+    - **Speed of b8936597** at his address on High at the 60 fps cap (`fps-pair.mjs`, ABBA, 2 rounds, both cameras, glow off and on), with and without `shifted&bandReach=lens`:
+      - 16 of 16 samples at 60 fps;
+      - the sea at 1.000–1.008 and the guard at step 0;
+      - frame-gap p95 17–18 ms.
+    - **Speed of 68ba8d3b** with `shifted&bandReach=lens&climbUnder=on` (12:12–12:15 UTC, 1 round):
+      - 600 frames per 10 s in all 4 samples;
+      - the sea at 1.000–1.002 and the guard at step 0;
+      - draw calls and main-thread ms unchanged.
+    - **But the frame-gap p95 rose to 24.9–25.2 ms** (26–64 gaps over 25 ms per 10 s sample). It is not explained yet:
+      - main's new beach is built only in the beach walk;
+      - `?mapEdge=natural` now takes effect through his address, and G12's record says its shipped form was never timed.
+      - **Next:** time `mapEdge` on and off in a quiet window.
+  - **His address** gains `&canyonMiddle=shifted&bandReach=lens&climbUnder=on`.
+  - **Surfer track:**
+    - The merge is relayed to its session with his words.
+    - Its correction: on today's water (T), the climb switch fails two parts of its timing line L2, not one: the median time to a lasting lie, and the longest single delay.
+  - **Dispatched:**
+    - W4c on `claude/middle-cleanup` 783c29d1 (Opus, medium): remove `joined`, `rips` and `whole` from `?canyonMiddle`.
+    - G13b on `claude/look-g13b` 4d00734d (Opus, high): the colour options redrawn on the shifted middle, then `?farWater=band`. Its GPU runs wait for windows from me.
+  - **Waiting on him:** his test of 68ba8d3b.
 - **Status, 2026-12-12, about 11:47 UTC (surfer track): his picks 3–5 are recorded, and 3.9s and part 7 are closed.**
   - **Recorded:**
     - How the Surfer Moves version 106 (7f601a85; page 1797075823-ecd1). Cards S and T record "Close it" and "Stop here", with their badges.
