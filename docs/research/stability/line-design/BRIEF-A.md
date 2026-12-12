@@ -75,7 +75,7 @@
 
 **The machine:** Vicente may play on 5193 at any time.
 - Run every bench process under `nice -n 15`, with at most four at once (one per seed).
-- Keep scratch output under `<scratch>/39t/` (`/private/tmp/claude-501/-Users-vicentealmeida-Documents-Codex-surfing-game/e6fd8a4e-5e1d-4cc7-aef2-0c088fab61c1/scratchpad/39t/`).
+- Keep scratch output under `<scratch>/39t/` (the coordinator gives its path in your prompt).
 - Commit the summaries, not raw logs.
 
 ## The hand-back
