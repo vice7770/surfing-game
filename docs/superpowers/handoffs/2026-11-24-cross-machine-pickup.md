@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 12:40 UTC (beach walk): his "Yes, port it". The walk-map round 1 port onto his ride build is dispatched.**
+  - **His word:** "Yes, port it", answering "Port my walk round onto your build?". That followed his "did you improve the beach walk?" and my answer: round 1 was never merged, and a trial merge clashes in 10 files.
+  - **The builder:**
+    - Opus, effort high, on `claude/beach-walk-port`. The brief is 04d17bc5, on his ride build de13c22b, in `docs/research/new-rider/beach/walk-map/BRIEF-port.md`.
+    - It ports only round 1's own changes (`d5352f09..2adb52b6`) behind `?beachWalk=full`, which stays off by default. Off, the walk is today's; on, it is round 1's as reviewed.
+    - It keeps Codex's later work: the bar's `blocked` test, the camera boom, the board carry, the faces and Beach detail.
+  - **Its GPU runs wait for windows from me:** the game sheet, switch off and on, and the frame rate on High and Ultra. It uses ports 5261/5262 and CDP 9441/9442.
+  - **Meanwhile:** he is testing Codex's new beach walk on 5193, and G13b's GPU windows wait for him.
 - **Status, 2026-12-12, about 12:35 UTC (all tracks): W4c is reviewed and in his ride build (de13c22b, on 5193 since 12:30). The 12:12 pacing hitch did not come back and is not the map edge's. He is testing the beach walk. G13b waits for GPU windows.**
   - **W4c:**
     - The builder's commit is d1ce91b0. My signed review is de13c22b: accepted; `shifted`'s bar is the same by construction; every reader is unchanged. The hashes and tests are the builder's.
