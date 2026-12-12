@@ -15,42 +15,52 @@
  * **A press** lasts while the stick's own ask (`leanProbe.want` held within `leanProbe.cap`) is 15 deg or more on one
  * side. Snap going down starts a new press.
  *
- * **The window** (arms a, b, c, d30) opens on the first tick of a press on which no window has opened in it and
+ * **Amendment B** (REGISTRATION.md; before any bench row) changed the open window's law to the lines below: the
+ * balance line counts the VERTICAL support and pays the feet's moment over leg cos(b), the hull's share is the refit
+ * against that support, the righting moment goes with the speed, the fins are counted level with the high-side fin
+ * partly dry, and the lean's rate has its own feedback in place of the sketch's drift (the smoke's finding).
+ *
+ * **The window** (arms a, b, c, c0, d30) opens on the first tick of a press on which no window has opened in it and
  * b >= -10 deg. It shuts when |top - b| <= 2 deg and |b'| < 10 deg/s, or 1.2 s after it opened, or when the press ends.
  * Open, each tick:
- *   top   = share x the ask (s units)                       share 0.9 (a, b), 1 (c, d30)
- *   w     = clamp((top - b) / 0.12 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, d30)
- *   drift = asin(clamp(w leg cos b / v, -0.5, 0.5))
- *   railW = the rail at which hull(rail) + M(rail) / leg = n W tan b - fins(drift), within [0, 45 deg]
+ *   top   = share x the ask (s units)                       share 0.9 (a, b), 1 (c, c0, d30)
+ *   w     = clamp((top - b) / 0.12 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
+ *   need  = V tan b + m leg (b' - w) / (0.08 s x cos b)     the side force that holds the lean and brings its rate
+ *                                                           to w (m the rider's mass; b held within +-70 deg here)
+ *   railW = the rail at which hull(rail) + M(rail) / (leg cos b) = need, within [0, 45 deg]
  *   rest  = b - (railW + the water's tilt) - M(railW) / K   (the ankle's rest that puts the deck on that rail)
  *           for the first 0.10 s, when the body was not already tipping faster than pace / 2 at the opening:
  *           rest = the ankle's angle now + 60 N m / K        (the press on the outside rail)
  *           held within the soles' moment of the ankle's angle now (leg load x the support's half width, over K),
  *           then within the ankle's rest range and its room at the rail's bite, as the game clamps it
- *   nose  = clamp(the fins' attack that gives n W tan b - M(rho) / leg - hull(rho), less drift, -out, 16 deg)
- *           out 0 (a), 3 deg (b, c, d30); 0 during the press on the outside rail
+ *   nose  = clamp(the fins' attack that gives need - M(rho) / (leg cos b) - hull(rho), -out, 16 deg)
+ *           out 0 (a), 3 deg (b, c, c0, d30); 0 during the press on the outside rail
  *   twist = minus the fins' yaw moment about the centre of pressure at that attack, added to the balance's own twist
  *           command (`planned[1]`); the tick's own clamp binds the total at min(TWIST_BODY_TORQUE, grip)
- * with hull(rail) = n W share(rail, v) tan(rail) (README 2.3's table), M(rail) = 76 N m tanh(rail / 14 deg) n, the fins'
- * force and moment from the game's own `finForce` on the board's own fins (fully immersed, the board's speed through
- * the water at slip alpha), K the ankle's 800 N m/rad, n the load through the feet in body weights, W the rider's and
- * the board's weight, leg the leg's length now, v the tick's own speed argument.
+ * with V = the legs' own mean force along gravity in his weights x the rider's and the board's weight; hull(rail) =
+ * V share(rail, v) tan(rail) (`out/p2-share.md`); M(rail) = 64 N m (v / 9.4)^1.5 tanh(rail / 14 deg) n, n the load
+ * along the deck in body weights; the fins' level force and moment from the game's own `finForce` on the board's own
+ * fins at the board's speed through the water and slip alpha, x cos(roll), the high-side fin's wet share 1 less
+ * clamp((v - 5.5) / 3, 0, 1) x clamp((|rho| - 25 deg) / 25 deg, 0, 1); K the ankle's 800 N m/rad; leg the leg's
+ * length now; v the tick's own speed argument.
  *
  * **The hold** (from the window's opening until the press ends). a, b: the tick's lean argument x 0.9. c, d30: the
- * feet's pressure target (`copShift`) set so the target's station is 0.52 m from the tail.
+ * feet's pressure target (`copShift`) set so the target's station is 0.57 m from the tail (0.52 m before Amendment B).
+ * c0: no hold.
  *
  * **The drift.** d70: from 0.15 s after the press starts, the slip wanted ramps to 70 deg over 0.20 s and stays to the
  * press's end; the station's target is 0.30 m. d30: once b >= 40 deg in a press whose window has opened, the slip
  * wanted is |stick| x 30 deg: up over 0.20 s, there 0.15 s, back over 0.30 s; the station's target 0.42 m while up and
- * there, back to 0.52 m over the let-back. While a slip is wanted the twist's command is put in place of the balance's
+ * there, back to 0.57 m over the let-back. While a slip is wanted the twist's command is put in place of the balance's
  * (`held[1]`): minus the fins' yaw moment at the slip wanted + 2000 N m/rad x (wanted - slip) - 100 N m s/rad x slip',
  * within the tick's own twist bound.
  *
  * `entryRow(session)`: the last tick's reading for the `en` row (null for a rider with no arm). Angles in degrees, s units:
  *   arm; sd the press's side; op the window open; hd the hold on; wn windows opened so far; tw s since the window opened;
  *   how the last window shut (1 the top, 2 the time, 3 the press's end); pr the outside-rail press on;
- *   ask the stick's own ask; top; b, bR the bank and its rate; rho the rail; tl the water's tilt; v; n; leg;
- *   w the rate wanted; dr the drift; rW the rail wanted; nW the nose wanted; sl, slW the slip and the slip wanted;
+ *   ask the stick's own ask; top; b, bR the bank and its rate; rho the rail; tl the water's tilt; v; n the load along
+ *   the deck and nv the vertical one; leg; w the rate wanted; ps the rate's feedback and nd the side force wanted (N);
+ *   rW the rail wanted; nW the nose wanted; sl, slW the slip and the slip wanted;
  *   rs the rest wanted and rsS the rest sent (rad); ang the ankle's angle (rad); sole the soles' moment (N m);
  *   cl the clamps met this tick (1 the rail's 0 or 45 deg, 2 the soles, 4 the rest range or room, 8 the nose's bounds,
  *   16 the twist's bound on the total, 32 the drift's twist at its bound);
@@ -70,14 +80,17 @@ const RAD = Math.PI / 180;
 const G = 9.81;
 const TICK = 1 / 60;
 
-export type EntryArm = 'a' | 'b' | 'c' | 'd30' | 'd70';
-export const ENTRY_ARMS: readonly EntryArm[] = ['a', 'b', 'c', 'd30', 'd70'];
+export type EntryArm = 'a' | 'b' | 'c' | 'c0' | 'd30' | 'd70';
+export const ENTRY_ARMS: readonly EntryArm[] = ['a', 'b', 'c', 'c0', 'd30', 'd70'];
 interface Spec { share: number; pace: number; out: number; station: number; entry: boolean }
 const SPECS: Record<EntryArm, Spec> = {
   a: { share: 0.9, pace: 60 * RAD, out: 0, station: Number.NaN, entry: true },
   b: { share: 0.9, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true },
-  c: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.52, entry: true },
-  d30: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.52, entry: true },
+  // Amendment B: the station for no yaw at the 50 deg top is 0.57 m by the corrected line (0.52 m by phase 1's), and
+  // `c0` is `c` without the weight's shift.
+  c: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true },
+  c0: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true },
+  d30: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true },
   d70: { share: 1, pace: 0, out: 0, station: Number.NaN, entry: false },
 };
 
@@ -95,9 +108,20 @@ const WINDOW = 1.2;
 const D30_BANK = 40 * RAD, D30_SLIP = 30 * RAD, D30_UP = 0.2, D30_STAY = 0.15, D30_BACK = 0.3, D30_STATION = 0.42;
 const D70_SLIP = 70 * RAD, D70_FROM = 0.15, D70_UP = 0.2, D70_STATION = 0.3;
 const DRIFT_KP = 2000, DRIFT_KD = 100;
-// The water's righting moment on the rail and the hull's share (README 2.3, 4.1; `tools/sketch.py`).
-const RIGHTING = 76, RIGHTING_RAIL = 14 * RAD;
-const HULL: readonly (readonly [number, number, number])[] = [[7.5, 0.86, 0.8], [15, 0.86, 0.76], [25, 0.85, 0.69], [35, 0.7, 0.66], [50, 0.64, 0.58]];
+// Amendment B (REGISTRATION.md), the corrected balance line: the side force the water must give a body leaning b is
+// V tan(b) - M / (leg cos(b)), V the VERTICAL support.
+//  - The hull's share of V tan(rail), refitted against the vertical support (`out/p2-share.md`; phase 1's table was
+//    against the leg's load along the deck, which counts the bank twice): 6.5 m/s and over, and under it.
+//  - The water's righting moment goes with the speed: 64 N m x (V / 9.4)^1.5 x tanh(rail / 14 deg) x the deck's load.
+//  - The fins' force is counted level (x cos(roll)); the high-side fin is wet by the rows' share: full to 25 deg of
+//    rail, none at 50 deg at 8.5 m/s and over, none of that loss under 5.5 m/s.
+//  - RATE_TIME: the lean's rate is held to the rate wanted by its own feedback (the smoke's finding: the body is a
+//    pendulum, and a rate that leads keeps growing unless the side force answers the rate itself).
+const RIGHTING = 64, RIGHTING_RAIL = 14 * RAD, RIGHTING_SPEED = 9.4, RIGHTING_POWER = 1.5;
+const HULL: readonly (readonly [number, number, number])[] = [[7.5, 0.88, 0.81], [15, 0.88, 0.8], [25, 0.9, 0.77], [35, 0.86, 0.75], [42.5, 0.76, 0.74], [52, 0.73, 0.73]];
+const HIGH_FIN_FROM = 25 * RAD, HIGH_FIN_SPAN = 25 * RAD, HIGH_FIN_SLOW = 5.5, HIGH_FIN_FAST = 8.5;
+const RATE_TIME = 0.08;
+const LEAN_MOST = 70 * RAD;
 // The game's own constants, which it does not export (`AttachedRider.ts`:681, :682, :330, :1088). The `en` row's
 // `rsS` against the snap row's `aRest`, and `xT` against `copT`, check them on every step.
 const RAIL_BITE = 48 * RAD, RAIL_EASE = 4 * RAD, TRIM_PRESSURE = 0.2, SNAP_PRESSURE = 0.7;
@@ -113,13 +137,16 @@ function hullShare(rail: number, v: number): number {
   }
   return val(HULL[HULL.length - 1]);
 }
-const righting = (rail: number, n: number): number => RIGHTING * Math.tanh(rail / RIGHTING_RAIL) * n;
-const hullForce = (rail: number, v: number, nW: number): number => nW * hullShare(rail, v) * Math.tan(rail);
-function railFor(need: number, v: number, nW: number, n: number, leg: number): number {
+/** The water's righting moment on the rail, N m: `n` the load along the deck. */
+const righting = (rail: number, v: number, n: number): number => RIGHTING * (Math.max(v, 1) / RIGHTING_SPEED) ** RIGHTING_POWER * Math.tanh(rail / RIGHTING_RAIL) * n;
+/** The hull's level side force, N: `vW` the vertical support. */
+const hullForce = (rail: number, v: number, vW: number): number => vW * hullShare(rail, v) * Math.tan(rail);
+/** The rail at which the hull and the feet's moment (over `arm` = leg cos(lean)) give `need`. */
+function railFor(need: number, v: number, vW: number, n: number, arm: number): number {
   let lo = -70 * RAD, hi = 80 * RAD;
   for (let i = 0; i < 40; i += 1) {
     const mid = 0.5 * (lo + hi);
-    if (hullForce(mid, v, nW) + righting(mid, n) / leg < need) lo = mid; else hi = mid;
+    if (hullForce(mid, v, vW) + righting(mid, v, n) / arm < need) lo = mid; else hi = mid;
   }
   return 0.5 * (lo + hi);
 }
@@ -127,30 +154,36 @@ function railFor(need: number, v: number, nW: number, n: number, leg: number): n
 const finOut = createFinForce();
 const finRel = { x: 0, y: 0, z: 0 };
 /** The three fins at a slip (+ the nose turned to the board's left of its path), the board's speed v through the water:
- * their force to the board's left (N) and their yaw moment about the station z0 (board frame, from the board's centre
- * of mass; N m, + turning the nose to the left). The game's own `finForce`, each fin fully immersed. */
-function finsAt(board: Any, v: number, slip: number, z0: number): { side: number; yaw: number } {
+ * their LEVEL force to the board's left (N) and their yaw moment about the vertical through the station z0 (board
+ * frame, from the board's centre of mass; N m, + turning the nose to the left). The game's own `finForce`, in the
+ * press's own terms: `rail` (+ the left rail down, against the water) dries the high-side fin by the rows' share, and
+ * `roll` (from the level) turns the fins' force out of the level. */
+function finsAt(board: Any, v: number, slip: number, z0: number, rail = 0, roll = 0): { side: number; yaw: number } {
   let side = 0, yaw = 0;
   finRel.x = -v * Math.sin(slip);
   finRel.z = v * Math.cos(slip);
+  const dry = clamp((v - HIGH_FIN_SLOW) / (HIGH_FIN_FAST - HIGH_FIN_SLOW), 0, 1) * clamp((Math.abs(rail) - HIGH_FIN_FROM) / HIGH_FIN_SPAN, 0, 1);
   for (const foil of board.foils as Any[]) {
     if (foil.kind !== 'fin' || !foil.fin) continue;
-    const f = finForce(foil.fin, finRel, 1, finOut);
+    const high = Math.abs(foil.local.x) > 0.01 && Math.sign(foil.local.x) === -Math.sign(rail);
+    const f = finForce(foil.fin, finRel, high ? 1 - dry : 1, finOut);
     side += f.force.x;
     yaw += (foil.local.z - z0) * f.force.x - foil.local.x * f.force.z;
   }
-  return { side, yaw };
+  const level = Math.cos(roll);
+  return { side: side * level, yaw: yaw * level };
 }
 /** The attack at which the fins give `force` to the left, on the rising branch (within +-16 deg). */
-function finAttack(board: Any, v: number, force: number): number {
+function finAttack(board: Any, v: number, force: number, rail = 0, roll = 0): number {
   const want = Math.abs(force);
+  const sign = Math.sign(force);
   let lo = 0, hi = NOSE_IN;
-  if (finsAt(board, v, hi, 0).side <= want) return Math.sign(force) * hi;
+  if (sign * finsAt(board, v, sign * hi, 0, rail, roll).side <= want) return sign * hi;
   for (let i = 0; i < 30; i += 1) {
     const mid = 0.5 * (lo + hi);
-    if (finsAt(board, v, mid, 0).side < want) lo = mid; else hi = mid;
+    if (sign * finsAt(board, v, sign * mid, 0, rail, roll).side < want) lo = mid; else hi = mid;
   }
-  return Math.sign(force) * 0.5 * (lo + hi);
+  return sign * 0.5 * (lo + hi);
 }
 
 interface State {
@@ -202,7 +235,9 @@ function before(e: State, pc: Any, a: unknown[]): void {
   const v = Math.max(1, a[1] as number);
   const n = clamp(rd.contact.load as number, 0.2, 3);
   const leg = rd.legLength as number;
-  const nW = n * (rd.mass + board.mass) * G;
+  // Amendment B: the vertical support, from the legs' own mean force along gravity (in his weights).
+  const nV = clamp((rd.contact.force.y as number) / (rd.mass * G), 0.2, 3);
+  const vW = nV * (rd.mass + board.mass) * G;
   const half = board.shape.length / 2;
   const copZ = rd.contact.centreOfPressure.z as number;
   const z0 = copZ - board.shape.centerOfMass.z;
@@ -225,7 +260,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
   const b = s * bank, bRate = s * rate, rho = s * rail, tiltS = s * tilt, slipS = s * slip, slipRateS = s * slipRate;
   const top = spec.share * s * ask;
   const o = e.out;
-  for (const key of ['w', 'dr', 'rW', 'nW', 'rs', 'rsS', 'tA', 'tH', 'slW', 'xT']) o[key] = null;
+  for (const key of ['w', 'ps', 'nd', 'rW', 'nW', 'rs', 'rsS', 'tA', 'tH', 'slW', 'xT']) o[key] = null;
   let clamps = 0;
   if (s !== 0 && spec.entry && !e.opened && b >= OPEN_BANK) {
     if (rd.plannedTurn) throw new Error('entry-law: a planned turn is running on this rider');
@@ -248,11 +283,16 @@ function before(e: State, pc: Any, a: unknown[]): void {
     const t = e.ticks * TICK;
     pressing = e.press0 && t < START_TIME - 1e-9;
     const w = clamp((top - b) / CATCH, -spec.pace, spec.pace);
-    const drift = Math.asin(clamp((w * leg * Math.cos(b)) / v, -0.5, 0.5));
-    const railRaw = railFor(nW * Math.tan(b) - finsAt(board, v, drift, 0).side, v, nW, n, leg);
+    // Amendment B. The side force the water must give: what holds this lean, and what brings its rate to the rate
+    // wanted within RATE_TIME (the body's own m leg^2 about its feet). The rail takes all of it that it can.
+    const lean = clamp(b, -LEAN_MOST, LEAN_MOST);
+    const arm = leg * Math.cos(lean);
+    const push = (rd.mass * leg * leg * (bRate - w)) / (RATE_TIME * arm);
+    const need = vW * Math.tan(lean) + push;
+    const railRaw = railFor(need, v, vW, n, arm);
     const railW = clamp(railRaw, 0, RAIL_TOP);
     if (railW !== railRaw) clamps |= 1;
-    let rest = pressing ? angle + START_PRESS / K : b - (railW + tiltS) - righting(railW, n) / K;
+    let rest = pressing ? angle + START_PRESS / K : b - (railW + tiltS) - righting(railW, v, n) / K;
     o.rs = rest;
     const soled = clamp(rest, angle - sole / K, angle + sole / K);
     if (soled !== rest) clamps |= 2;
@@ -262,13 +302,14 @@ function before(e: State, pc: Any, a: unknown[]): void {
     if (ranged !== rest) clamps |= 4;
     rest = ranged;
     pc.held[0] = -s * rest;
-    const left = nW * Math.tan(b) - righting(rho, n) / leg - hullForce(rho, v, nW);
-    const noseRaw = pressing ? 0 : finAttack(board, v, left) - drift;
+    // What the rail it has does not give yet, the fins do: the nose's angle to the path for that.
+    const left = need - righting(rho, v, n) / arm - hullForce(rho, v, vW);
+    const noseRaw = pressing ? 0 : finAttack(board, v, left, rho, s * roll);
     const nose = pressing ? 0 : clamp(noseRaw, -spec.out, NOSE_IN);
     if (nose !== noseRaw) clamps |= 8;
-    const tau = -finsAt(board, v, nose, z0).yaw;
+    const tau = -finsAt(board, v, nose, z0, rho, s * roll).yaw;
     pc.planned[1] = -s * tau;
-    o.w = w * DEG; o.dr = drift * DEG; o.rW = railW * DEG; o.nW = nose * DEG; o.rsS = rest; o.tA = tau;
+    o.w = w * DEG; o.ps = push; o.nd = need; o.rW = railW * DEG; o.nW = nose * DEG; o.rsS = rest; o.tA = tau;
     e.ticks += 1;
   }
   // The hold: the lean the balance is asked (a, b), the weight's station (c, d30).
@@ -298,7 +339,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
     }
   }
   if (Number.isFinite(slipW)) {
-    const raw = -finsAt(board, v, slipW, z0).yaw + DRIFT_KP * (slipW - slipS) - DRIFT_KD * slipRateS;
+    const raw = -finsAt(board, v, slipW, z0, rho, s * roll).yaw + DRIFT_KP * (slipW - slipS) - DRIFT_KD * slipRateS;
     const tau = clamp(raw, -limits.twist, limits.twist);
     if (tau !== raw) clamps |= 32;
     pc.held[1] = -s * tau;
@@ -325,7 +366,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
   o.sd = s; o.op = e.open ? 1 : 0; o.hd = e.hold ? 1 : 0; o.wn = e.windows; o.tw = e.open ? (e.ticks - 1) * TICK : null; o.how = e.how;
   o.pr = pressing ? 1 : 0; o.ask = s !== 0 ? s * ask * DEG : ask * DEG; o.top = s !== 0 ? top * DEG : null;
   o.b = (s !== 0 ? b : bank) * DEG; o.bR = (s !== 0 ? bRate : rate) * DEG; o.rho = (s !== 0 ? rho : rail) * DEG; o.tl = (s !== 0 ? tiltS : tilt) * DEG;
-  o.v = v; o.n = n; o.leg = leg; o.sl = (s !== 0 ? slipS : slip) * DEG; o.ang = s !== 0 ? angle : bank - roll; o.sole = sole;
+  o.v = v; o.n = n; o.nv = nV; o.leg = leg; o.sl = (s !== 0 ? slipS : slip) * DEG; o.ang = s !== 0 ? angle : bank - roll; o.sole = sole;
   o.tLim = limits.twist; o.xc = copZ + half; o.cs = rd.copShift as number; o.cl = clamps;
 }
 
@@ -368,7 +409,7 @@ export function armEntry(session: RideSession, arm: EntryArm): void {
 }
 
 const round = (x: unknown, nd: number): number | string | null => (typeof x === 'number' ? (Number.isFinite(x) ? Number(x.toFixed(nd)) : null) : (x as string | null));
-const DIGITS: Record<string, number> = { rs: 5, rsS: 5, ang: 5, xc: 4, xT: 4, cs: 4, leg: 4, n: 3, v: 3, tw: 4 };
+const DIGITS: Record<string, number> = { rs: 5, rsS: 5, ang: 5, xc: 4, xT: 4, cs: 4, leg: 4, n: 3, nv: 3, v: 3, tw: 4, ps: 1, nd: 1 };
 /** The last tick's reading for the `en` row; null for a rider with no arm. */
 export function entryRow(session: RideSession): Record<string, unknown> | null {
   const e = byRider.get(session.rider as object);
