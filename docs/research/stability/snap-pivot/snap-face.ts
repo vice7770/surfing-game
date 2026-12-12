@@ -1,8 +1,11 @@
 /**
- * 3.9s (snap-pivot/REGISTRATION.md): a copy of 3.9r's `../fast-snap/snap-face.ts` with the round's entry arms:
- * `--entry a|b|c|d30|d70` (`entry-law.ts`) puts every snap bot's rider under that arm, writes an `entry` row first in
- * the `--sn` file and an `en` row (the law's reading) after each standing step's `sn` row. Without `--entry` it is
- * 3.9r's, and nothing else changes.
+ * 3.9s (snap-pivot/REGISTRATION.md): a copy of 3.9r's `../fast-snap/snap-face.ts` with the round's entry arms riding the
+ * same sea in the same process. `--arms a=<file>,b=<file>,...` (`entry-law.ts`'s arms): for each, a second set of the
+ * snap bots is placed where the unarmed set is placed and ridden under that arm, its rows written to its own file (an
+ * `entry` row first, then the same rows as `--sn`'s, with an `en` row, the law's reading, after each standing step's
+ * `sn` row). The unarmed set is 3.9r's: its bots are made and stepped first, its rows go to `--sn`, and the `--json`
+ * file reads it alone. The bots are ghosts (they push back on nothing), so the sets do not meet. Without `--arms`
+ * nothing changes.
  */
 // 3.9r (REGISTRATION.md, docs/research/stability/fast-snap): 3.9q's `held-probe.ts` (copied) with the snap bots (D2) and
 // nothing else. Without `--snap 1` every row is the original's.
@@ -796,16 +799,20 @@ type SnapKind = 'sline' | 'slinesnap' | 'top' | 'cut';
 interface SnapBot {
   id: number; kind: SnapKind; v0: number; psi0: number; set: number; crest: number; session: RideSession; t0: number;
   direction: number; done: boolean; end?: string; phase: -1 | 0 | 1 | 2; since: number; turn: number;
-  pressAt: number; relAt: number; turned: number; hPrev: number; presses: number;
+  pressAt: number; relAt: number; turned: number; hPrev: number; presses: number; arm: SnapArm;
 }
-const snapBots: SnapBot[] = [];
-const emitSn = (row: unknown): void => { if (SN_OUT) appendFileSync(SN_OUT, `${JSON.stringify(row)}\n`); };
-if (SNAP) writeFileSync(SN_OUT, '');
-// 3.9s: the entry arm of every snap bot (`--entry`), none by default.
-const ENTRY_RAW = arg('entry', '');
-if (ENTRY_RAW && !ENTRY_ARMS.includes(ENTRY_RAW as EntryArm)) throw new Error(`--entry: unknown arm ${ENTRY_RAW}`);
-const ENTRY: EntryArm | undefined = ENTRY_RAW ? (ENTRY_RAW as EntryArm) : undefined;
-if (SNAP && ENTRY) emitSn({ kind: 'entry', arm: ENTRY });
+// 3.9s: the sets of snap bots. The first is 3.9r's (unarmed, `--sn`); `--arms` adds one set an arm, each with its own file.
+interface SnapArm { entry?: EntryArm; out: string; bots: SnapBot[] }
+const snapArms: SnapArm[] = [{ out: SN_OUT, bots: [] }];
+for (const pair of arg('arms', '').split(',').filter(Boolean)) {
+  const cut = pair.indexOf('=');
+  const name = pair.slice(0, cut) as EntryArm;
+  if (cut < 1 || !ENTRY_ARMS.includes(name) || !pair.slice(cut + 1)) throw new Error(`--arms: ${pair} is not <arm>=<file>`);
+  snapArms.push({ entry: name, out: pair.slice(cut + 1), bots: [] });
+}
+const snapBots = snapArms[0].bots;
+const emitSn = (arm: SnapArm, row: unknown): void => { if (arm.out) appendFileSync(arm.out, `${JSON.stringify(row)}\n`); };
+if (SNAP) for (const arm of snapArms) { writeFileSync(arm.out, ''); if (arm.entry) emitSn(arm, { kind: 'entry', arm: arm.entry }); }
 const kS = (x: number | undefined, n = 4) => (x !== undefined && Number.isFinite(x) ? Number(x.toFixed(n)) : null);
 /** The point on the fall line through (x, z) whose share of the face is nearest `want` (within 6 m either way). */
 function atShare(x: number, z: number, want: number): { x: number; z: number; share: number } | undefined {
@@ -822,18 +829,21 @@ function atShare(x: number, z: number, want: number): { x: number; z: number; sh
   return best;
 }
 function placeSnaps(crest: number, time: number, ahead: { x: number; z: number }): void {
+  for (const arm of snapArms) placeSnapsOf(arm, crest, time, ahead);
+}
+function placeSnapsOf(arm: SnapArm, crest: number, time: number, ahead: { x: number; z: number }): void {
   const add = (kind: SnapKind, x: number, z: number, psi0: number, v0: number, set: number): void => {
     const f = fallAt(x, z);
     if (!f) return;
     const session = new RideSession(riderOptions as ConstructorParameters<typeof RideSession>[0]);
     session.place({ x, z, heading: f.heading + (psi0 * Math.PI) / 180, speed: v0, phase: 'standing', followSurface: true }, ghost);
-    if (ENTRY) armEntry(session, ENTRY);
+    if (arm.entry) armEntry(session, arm.entry);
     const bot: SnapBot = {
-      id: snapBots.length, kind, v0, psi0, set, crest, session, t0: time, direction: 1, done: false, phase: -1, since: 0, turn: 0,
-      pressAt: Number.NaN, relAt: Number.NaN, turned: 0, hPrev: Number.NaN, presses: 0,
+      id: arm.bots.length, kind, v0, psi0, set, crest, session, t0: time, direction: 1, done: false, phase: -1, since: 0, turn: 0,
+      pressAt: Number.NaN, relAt: Number.NaN, turned: 0, hPrev: Number.NaN, presses: 0, arm,
     };
-    snapBots.push(bot);
-    emitSn({ kind: 'bot', id: bot.id, bot: kind, v0, psi0, set, crest, t0: kS(time), x0: kS(x, 2), z0: kS(z, 2), share0: kS(f.share), H: kS(f.H, 3), meta: snapMeta(session) });
+    arm.bots.push(bot);
+    emitSn(arm, { kind: 'bot', id: bot.id, bot: kind, v0, psi0, set, crest, t0: kS(time), x0: kS(x, 2), z0: kS(z, 2), share0: kS(f.share), H: kS(f.H, 3), meta: snapMeta(session) });
   };
   add('sline', ahead.x, ahead.z, S_PSI, 5, 0);
   add('slinesnap', ahead.x, ahead.z, S_PSI, 5, 0);
@@ -842,7 +852,7 @@ function placeSnaps(crest: number, time: number, ahead: { x: number; z: number }
   for (const v0 of CUT_SPEEDS) add('cut', ahead.x, ahead.z, CUT_PSI, v0, CUT_SET);
 }
 function stepSnaps(time: number): void {
-  for (const bot of snapBots) {
+  for (const arm of snapArms) for (const bot of arm.bots) {
     if (bot.done) continue;
     const { session } = bot;
     const t = time - bot.t0;
@@ -863,7 +873,7 @@ function stepSnaps(time: number): void {
       else if (bot.phase === 2 && (snapTurn ? bot.turned >= Math.PI / 2 || t - bot.since >= SNAP_MAX - 1e-9 : (fall && psi <= S_PSI) || t - bot.since >= S_TURN - 1e-9)) { bot.phase = 0; bot.relAt = t; }
     } else if (bot.phase === -1 && t >= bot.set - 1e-9) press();
     else if (bot.phase === 2 && (bot.turned >= Math.PI / 2 || t - bot.since >= SNAP_MAX - 1e-9)) { bot.phase = 0; bot.relAt = t; }
-    if (bot.phase !== before) emitSn({ kind: 'ev', id: bot.id, what: bot.phase === 1 ? 'up' : bot.phase === 2 ? 'press' : 'release', tS: kS(t), hdg: kS((heading * 180) / Math.PI, 3), psi: kS(psi, 3), sh: kS(share), tn: bot.turn, dir: bot.direction });
+    if (bot.phase !== before) emitSn(bot.arm, { kind: 'ev', id: bot.id, what: bot.phase === 1 ? 'up' : bot.phase === 2 ? 'press' : 'release', tS: kS(t), hdg: kS((heading * 180) / Math.PI, 3), psi: kS(psi, 3), sh: kS(share), tn: bot.turn, dir: bot.direction });
     // C1's controller (the original's `stepBots`) holds the placed heading until the first trigger.
     const held = Math.max(-1, Math.min(1, GAIN * wrap((fall ? fall.heading + (bot.direction * bot.psi0 * Math.PI) / 180 : heading) - heading)));
     const steer = bot.phase === -1 ? held : bot.phase === 1 ? bot.direction : bot.phase === 2 ? -bot.direction : 0;
@@ -875,18 +885,18 @@ function stepSnaps(time: number): void {
     const q = session.board.position;
     const fall2 = fallAt(q.x, q.z);
     const h2 = headingOf(session);
-    emitSn({
+    emitSn(bot.arm, {
       kind: 'sn', id: bot.id, tS: kS(t), sp: bot.phase, dir: bot.direction, tn: bot.turn, st: kS(steer),
       S: { sh: kS(fall2?.share), H: kS(fall2?.H, 3), fh: kS(fall2 ? (fall2.heading * 180) / Math.PI : undefined, 3), pH: kS(fall2 ? (bot.direction * wrap(h2 - fall2.heading) * 180) / Math.PI : undefined, 3) },
       ...snapRow(session, ghost),
     });
-    const enRow = ENTRY && riding ? entryRow(session) : null;
-    if (enRow) emitSn({ kind: 'en', id: bot.id, tS: kS(t), ...enRow });
+    const enRow = bot.arm.entry && riding ? entryRow(session) : null;
+    if (enRow) emitSn(bot.arm, { kind: 'en', id: bot.id, tS: kS(t), ...enRow });
     const endAt = sline ? S_RIDE : Number.isFinite(bot.relAt) ? bot.relAt + SNAP_AFTER : bot.set + SNAP_MAX + SNAP_AFTER;
     if (t + STEP >= endAt - 1e-9 || !riding) {
       bot.done = true;
       bot.end = riding ? 'held' : `${session.separation ?? session.rider.phase} at ${(t + STEP).toFixed(2)} s`;
-      emitSn({ kind: 'end', id: bot.id, bot: bot.kind, end: bot.end, t: kS(t + STEP), fell: !riding, cause: riding ? null : (session.separation ?? session.rider.phase), pressAt: kS(bot.pressAt), relAt: kS(bot.relAt), presses: bot.presses });
+      emitSn(bot.arm, { kind: 'end', id: bot.id, bot: bot.kind, end: bot.end, t: kS(t + STEP), fell: !riding, cause: riding ? null : (session.separation ?? session.rider.phase), pressAt: kS(bot.pressAt), relAt: kS(bot.relAt), presses: bot.presses });
     }
   }
 }

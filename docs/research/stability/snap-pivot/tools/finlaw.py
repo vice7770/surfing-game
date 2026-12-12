@@ -69,10 +69,11 @@ def plane_force(side, depth, area, toe_in, ux, uz):
     return -load * (drag * dx + sign * lift * px), -load * (drag * dz + sign * lift * pz), attack
 
 
-def board_force(speed, slip_deg, yaw_rate=0.0, station=0.615):
+def board_force(speed, slip_deg, yaw_rate=0.0, station=0.615, wet=None):
     """The three fins on a flat board whose nose is `slip_deg` to the left of its path, turning left at `yaw_rate` rad/s
     about the vertical through `station` (m from the tail). Returns the force toward the board's left (N), along its nose
-    (N), the yaw moment about the station (N m, + turns the nose further left), and each fin's attack (deg)."""
+    (N), the yaw moment about the station (N m, + turns the nose further left), and each fin's attack (deg). `wet`
+    (3.9s phase 2): a fin's immersed share by name, 1 where not given."""
     b = math.radians(slip_deg)
     # The board's velocity in its own frame: the nose is left of the path, so the board moves toward its own right.
     vx, vz = -speed * math.sin(b), speed * math.cos(b)
@@ -85,6 +86,8 @@ def board_force(speed, slip_deg, yaw_rate=0.0, station=0.615):
         ux = vx + yaw_rate * z
         uz = vz - yaw_rate * x
         px, pz, attack = plane_force(side, depth, area, toe, ux, uz)
+        if wet and name in wet:
+            px, pz = px * wet[name], pz * wet[name]
         fx += px
         fz += pz
         # The moment turning the nose left: a force to the left ahead of the station, or along the nose on the right.

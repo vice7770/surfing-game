@@ -505,7 +505,7 @@ import { TEST_WAVE, type TestWaveMode } from '../../../../src/wave/testWave';
 import { canyonShape } from '../../../../src/wave/Bathymetry';
 import type { BoussinesqSolver } from '../../../../src/wave/BoussinesqSolver';
 import { readFileSync } from 'node:fs';
-import { armEntry, entryOf, entryRow } from './entry-law';
+import { armEntry, entryOf, entryRow, ledgerRow } from './entry-law';
 import { RiderMotion } from '../../../../src/scene/rig/riderMotion';
 import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState } from '../../../../src/scene/rig/riderVisualState';
 import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
@@ -2768,6 +2768,9 @@ function flatMode(): void {
     emitV({ kind: 'built', switches: printedSwitches(search, config) });
     if (parsed.arm) emitV({ kind: 'entry', arm: parsed.arm });
     if (FINTAP) writeFileSync(out.replace(/\.jsonl$/, '.fin.jsonl'), '');
+    // 3.9s: `LG=on` writes C4's reading, one `lg` row a standing step, to a file of its own (the main file is untouched).
+    const LG = process.env.LG === 'on';
+    if (LG) writeFileSync(out.replace(/\.jsonl$/, '.lg.jsonl'), '');
     cells.forEach((cell, index) => {
       const water = new PlaneWater();
       const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
@@ -2837,6 +2840,7 @@ function flatMode(): void {
         const pRow = PITCH ? pitchRow(session) : null;
         if (pRow) emitV({ kind: 'p', script: cell.name, wave: index, tS, ...pRow });
         if (SNAPTAP) emitV({ kind: 'sn', script: cell.name, wave: index, tS, sp: snapHeld ? 2 : held ? 3 : 0, dir: -cell.side, tn: 1, S: null, ...(couple ? { xc: r(couple.j / STEP, 3), xn: couple.n } : {}), ...snapRow(session, water) });
+        if (LG && attached) appendFileSync(out.replace(/\.jsonl$/, '.lg.jsonl'), `${JSON.stringify({ kind: 'lg', script: cell.name, tS, ...ledgerRow(session) })}\n`);
         const enRow = parsed.arm && attached ? entryRow(session) : null;
         if (enRow) emitV({ kind: 'en', script: cell.name, wave: index, tS, ...enRow });
         if (!attached) { fell = t + STEP; cause = (session.separation as unknown as string) ?? '?'; break; }

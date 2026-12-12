@@ -60,15 +60,53 @@ START_PRESS = 60.0             # the feet's press on the outside rail that start
 START_TIME = 0.10              # and how long it lasts, s
 
 
-def righting(rail):
+# 3.9s phase 2 (REGISTRATION.md, Amendment B): `FIT=2` in the environment switches the balance line to the corrected
+# one. Without it every function is phase 1's and the phase-1 outputs are reproduced as they were.
+#  - the hull's share is the refit against the VERTICAL support (`p1share.py`, `out/p2-share.md`): phase 1's was against
+#    the leg's load along the deck, which counts the bank twice (the advisor's second read, answer 2);
+#  - the feet's moment is paid over h cos(lean), not h (torques about the feet: W h sin(lean) = S h cos(lean) + M);
+#  - the water's righting moment goes with the speed (`out/p2-share.md`, the second part): 64 N m x (V / 9.4)^1.5 at
+#    its plateau on flat water at a load of 1, not 76 at every speed;
+#  - the fins' force is counted level (x cos(rail)), and the high-side fin is wet by the rows' share (full to 25 deg of
+#    rail, none at 50 deg at 8.5 m/s or more, half that loss at 7 m/s, none under 5.5 m/s).
+FIT = int(os.environ.get('FIT', '1'))
+
+
+def righting(rail, v=9.4):
     """The water's righting moment on the rail, N m (3.9h's rows at 8-10.6 m/s, load about 1)."""
-    return 76.0 * math.tanh(rail / math.radians(14))
+    if FIT == 1:
+        return 76.0 * math.tanh(rail / math.radians(14))
+    return 64.0 * (max(v, 1.0) / 9.4) ** 1.5 * math.tanh(rail / math.radians(14))
+
+
+def feet(moment, lean):
+    """The side force the feet's roll moment pays for, N."""
+    return moment / LEG if FIT == 1 else moment / (LEG * math.cos(lean))
+
+
+def high_fin(rail, v):
+    """The high-side fin's immersed share (FIT 2)."""
+    w = max(0.0, min(1.0, (v - 5.5) / 3.0))
+    return 1.0 - w * max(0.0, min(1.0, (abs(rail) - math.radians(25)) / math.radians(25)))
+
+
+def fin_set(v, slip_deg, yaw, xc, rail=0.0):
+    """The fins' force toward the board's left and along its nose, their yaw moment and attacks, as the balance line
+    counts them: phase 1's on a flat board; FIT 2's level part on a board banked `rail`, the high-side fin partly dry."""
+    if FIT == 1:
+        return finlaw.board_force(v, slip_deg, yaw, xc)
+    fl, fa, mf, attacks = finlaw.board_force(v, slip_deg, yaw, xc, {('right' if rail >= 0 else 'left'): high_fin(rail, v)})
+    return fl * math.cos(rail), fa, mf * math.cos(rail), attacks
 
 
 def hull_share(rail, v):
     """The hull's side force as a share of W tan(rail): the game's hull gives less than a bottom that carries the whole
     load on its bank (`p1-sideforce.md` §2: the medians by rail, over 6.5 m/s and under it)."""
     pts = ((7.5, 0.86, 0.80), (15.0, 0.86, 0.76), (25.0, 0.85, 0.69), (35.0, 0.70, 0.66), (50.0, 0.64, 0.58))
+    if FIT != 1:
+        # Against the vertical support (`out/p2-share.md`): 6.5 m/s and over, and under it. Past 40 deg the rows are boards
+        # on their way to a fall (the water carries 0.55 to 0.63 of the weight there); their share is kept as it reads.
+        pts = ((7.5, 0.88, 0.81), (15.0, 0.88, 0.80), (25.0, 0.90, 0.77), (35.0, 0.86, 0.75), (42.5, 0.76, 0.74), (52.0, 0.73, 0.73))
     a = abs(math.degrees(rail))
     w = max(0.0, min(1.0, (v - 5.5) / 2.0))
     val = lambda q: q[2] + w * (q[1] - q[2])
@@ -84,25 +122,25 @@ def hull_force(rail, v):
     return W * hull_share(rail, v) * math.tan(rail)
 
 
-def rail_for(side_needed, v):
+def rail_for(side_needed, v, lean=0.0):
     """The rail at which the hull's side force and the feet's M/h together make the side force the hull must give."""
     lo, hi = math.radians(-70), math.radians(80)
     for _ in range(50):
         mid = 0.5 * (lo + hi)
-        if hull_force(mid, v) + righting(mid) / LEG < side_needed:
+        if hull_force(mid, v) + feet(righting(mid, v), lean) < side_needed:
             lo = mid
         else:
             hi = mid
     return 0.5 * (lo + hi)
 
 
-def rail_bounds(lean):
+def rail_bounds(lean, v=9.4):
     """The rails the ankle can hold under this lean: its rest at either end of its range."""
     def solve(rest):
         lo, hi = math.radians(-80), math.radians(89)
         for _ in range(50):
             mid = 0.5 * (lo + hi)
-            if lean - mid - righting(mid) / ANKLE > rest:
+            if lean - mid - righting(mid, v) / ANKLE > rest:
                 lo = mid
             else:
                 hi = mid
@@ -122,23 +160,26 @@ def run(v0, lean_of, slip_of, station_of, t_end=3.0, speed_of=None):
     t = 0.0
     last = slip_of(0.0)
     turn = 0.0
+    rail = 0.0
     while t <= t_end + 1e-9 and v > STOPPED:
         lean, slip, xc = lean_of(t), slip_of(t), station_of(t)
         if speed_of:
             v = speed_of(t)
         yaw = turn + (slip - last) / DT
         last = slip
-        fl, fa, mf, attacks = finlaw.board_force(max(v, 0.5), math.degrees(slip), yaw, xc)
-        lo, hi = rail_bounds(lean)
-        rail = min(hi, max(lo, rail_for(W * math.tan(lean) - fl, v)))
+        fl, fa, mf, attacks = fin_set(max(v, 0.5), math.degrees(slip), yaw, xc, rail)
+        lo, hi = rail_bounds(lean, v)
+        rail = min(hi, max(lo, rail_for(W * math.tan(lean) - fl, v, lean)))
+        if FIT != 1:
+            fl, fa, mf, attacks = fin_set(max(v, 0.5), math.degrees(slip), yaw, xc, rail)
         hull = hull_force(rail, v)
         side = hull + fl
-        need = W * math.tan(lean) - righting(rail) / LEG
+        need = W * math.tan(lean) - feet(righting(rail, v), lean)
         along = -DRAG * MASS + fa
         rows.append({'t': t, 'v': v, 'course': math.degrees(course), 'heading': math.degrees(course + slip), 'slip': math.degrees(slip),
                      'lean': math.degrees(lean), 'rail': math.degrees(rail), 'fins': fl / W, 'hull': hull / W, 'side': side / W,
                      'need': need / W, 'short': (need - side) / W, 'attack': max(abs(a) for a in attacks), 'xc': xc,
-                     'moment': hull * (X_HULL - xc) + mf, 'rest': lean - rail - righting(rail) / ANKLE})
+                     'moment': hull * (X_HULL - xc) + mf, 'rest': lean - rail - righting(rail, v) / ANKLE})
         turn = (side * math.cos(slip) + along * math.sin(slip)) / (MASS * max(v, 0.5))
         course += DT * turn
         if not speed_of:
@@ -189,7 +230,7 @@ def validate():
         ts = s['t']
         for t in (0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
             bank, rail = math.radians(interp(ts, s['bank'])(t)), math.radians(interp(ts, s['rail'])(t))
-            need = math.tan(bank) - righting(rail) / LEG / W
+            need = math.tan(bank) - feet(righting(rail, interp(ts, s["vW"])(t)), bank) / W
             print(f'| {v0} m/s | {t:g} | {f(math.degrees(bank))} | {f(math.degrees(rail))} | {f(interp(ts, s["vW"])(t))} | {f(need, 2)} | '
                   f'{f(rides[v0].get(t), 2)} | {f(hull_force(rail, interp(ts, s["vW"])(t)) / W, 2)} |')
 
@@ -210,15 +251,15 @@ def load_today():
 def fins_stood_on(lean, v):
     """The most side force from the fins a body at this lean is in balance on: the rail as far behind the body as the
     ankle lets it be (its rest at the end of its range), never rolled the other way."""
-    rail = max(0.0, rail_bounds(lean)[0])
-    return W * math.tan(lean) - hull_force(rail, v) - righting(rail) / LEG, rail
+    rail = max(0.0, rail_bounds(lean, v)[0])
+    return W * math.tan(lean) - hull_force(rail, v) - feet(righting(rail, v), lean), rail
 
 
 def slip_stood_on(v, lean, xc=0.42):
     """The largest slip, opened from nothing, at which the fins never give more than that."""
-    most, _ = fins_stood_on(lean, v)
+    most, rail = fins_stood_on(lean, v)
     slip = 0.0
-    while slip < 90 and finlaw.board_force(v, slip + 0.5, 0.0, xc)[0] <= most:
+    while slip < 90 and fin_set(v, slip + 0.5, 0.0, xc, rail)[0] <= most:
         slip += 0.5
     return slip
 
@@ -226,9 +267,12 @@ def slip_stood_on(v, lean, xc=0.42):
 def slide_cost(v, slip_deg, lean, xc=0.42):
     """In that slide, the body in balance: the path's turn (deg/s) and the speed lost per 10 deg of path (m/s)."""
     slip = math.radians(slip_deg)
-    fl, fa, _, _ = finlaw.board_force(v, slip_deg, 0.0, xc)
-    lo, hi = rail_bounds(lean)
-    rail = min(hi, max(max(0.0, lo), rail_for(W * math.tan(lean) - fl, v)))
+    fl, fa, _, _ = fin_set(v, slip_deg, 0.0, xc)
+    lo, hi = rail_bounds(lean, v)
+    rail = min(hi, max(max(0.0, lo), rail_for(W * math.tan(lean) - fl, v, lean)))
+    if FIT != 1:
+        fl, fa, _, _ = fin_set(v, slip_deg, 0.0, xc, rail)
+        rail = min(hi, max(max(0.0, lo), rail_for(W * math.tan(lean) - fl, v, lean)))
     side = hull_force(rail, v) + fl
     along = -DRAG * MASS + fa
     turn = (side * math.cos(slip) + along * math.sin(slip)) / (MASS * v)
@@ -286,8 +330,19 @@ def slide_map():
 _tables = {}
 
 
-def fin_attack(v, xc, force):
+def fin_attack(v, xc, force, rail=0.0):
     """The attack, opened from nothing, at which the fins first give this side force, rad (odd in the force)."""
+    if FIT != 1:
+        key = (round(v, 2), round(xc, 2), 2)
+        if key not in _tables:
+            _tables[key] = ([finlaw.board_force(v, i / 10, 0.0, xc, {'right': 0.0})[0] for i in range(891)],
+                            [finlaw.board_force(v, i / 10, 0.0, xc, {'left': 0.0, 'centre': 0.0})[0] for i in range(891)])
+        rest, high = _tables[key]
+        wet, c, want = high_fin(rail, v), math.cos(rail), abs(force)
+        for i in range(891):
+            if c * (rest[i] + wet * high[i]) >= want:
+                return math.copysign(math.radians(i / 10), force)
+        return math.copysign(math.radians(89.0), force)
     key = (round(v, 2), round(xc, 2))
     if key not in _tables:
         best, table = 0.0, []
@@ -309,14 +364,14 @@ def fin_attack(v, xc, force):
 def lean_rate(v, lean, rail, nose, press, xc):
     """The lean's rate, rad/s: `nose` is the board's heading less its path (+ into the turn), `press` the moment the
     feet press the inside rail with, N m."""
-    push = W * math.tan(lean) - press / LEG - hull_force(rail, v)
-    return v * math.sin(fin_attack(v, xc, push) - nose) / (LEG * math.cos(lean))
+    push = W * math.tan(lean) - feet(press, lean) - hull_force(rail, v)
+    return v * math.sin(fin_attack(v, xc, push, rail) - nose) / (LEG * math.cos(lean))
 
 
 def top_balance(v, top):
     """At the lean's top: the rail (kept under its bite) and the fins' side force that hold it, and where along the
     board the weight must then sit for the two to make no yaw."""
-    left = lambda rail: W * math.tan(top) - righting(rail) / LEG - hull_force(rail, v)
+    left = lambda rail: W * math.tan(top) - feet(righting(rail, v), top) - hull_force(rail, v)
     rail = RAIL_TOP
     if left(RAIL_TOP) < 0:
         lo, hi = 0.0, RAIL_TOP
@@ -355,15 +410,15 @@ def tip_run(v, top_deg, pace_deg, nose_out=False, fins_catch=True, trim=False, x
         else:
             want = min(pace, (top - lean) / CATCH_TIME)
             drift = math.asin(max(-0.5, min(0.5, want * LEG * math.cos(lean) / v)))
-            fins_for = math.copysign(finlaw.board_force(v, abs(math.degrees(drift)), 0.0, xc)[0], drift)
-            lo, hi = rail_bounds(lean)
-            rail_to = min(RAIL_TOP, hi, max(0.0, lo, rail_for(W * math.tan(lean) - fins_for, v)))
-            left = W * math.tan(lean) - righting(rail) / LEG - hull_force(rail, v)
-            nose_to = fin_attack(v, xc, left) - drift
+            fins_for = math.copysign(fin_set(v, abs(math.degrees(drift)), 0.0, xc, rail)[0], drift)
+            lo, hi = rail_bounds(lean, v)
+            rail_to = min(RAIL_TOP, hi, max(0.0, lo, rail_for(W * math.tan(lean) - fins_for, v, lean)))
+            left = W * math.tan(lean) - feet(righting(rail, v), lean) - hull_force(rail, v)
+            nose_to = fin_attack(v, xc, left, rail) - drift
             nose_to = max(-hold if nose_out else 0.0, min(hold_in if fins_catch else 0.0, nose_to))
         rail += max(-RAIL_PACE * DT, min(RAIL_PACE * DT, rail_to - rail))
         nose += max(-NOSE_PACE * DT, min(NOSE_PACE * DT, nose_to - nose))
-        rate = lean_rate(v, lean, rail, nose, righting(rail) if press is None else press, xc)
+        rate = lean_rate(v, lean, rail, nose, righting(rail, v) if press is None else press, xc)
         rows.append({'t': t, 'lean': math.degrees(lean), 'rail': math.degrees(rail), 'nose': math.degrees(nose), 'rate': math.degrees(rate)})
         lean += DT * rate
         if not -0.3 < lean < math.radians(80):
@@ -427,7 +482,7 @@ def tip():
         cells = []
         for a in leans:
             rail = math.radians(a - 4)
-            cells.append(f'{math.degrees(lean_rate(v, math.radians(a), rail, 0.0, righting(rail), 0.55)):+.0f}')
+            cells.append(f'{math.degrees(lean_rate(v, math.radians(a), rail, 0.0, righting(rail, v), 0.55)):+.0f}')
         print(f'| {v:g} | ' + ' | '.join(cells) + ' |')
     print('\nThe same with the rail as far behind as the ankle\'s rest goes (0.25 rad and the spring\'s give):\n')
     print('| speed m/s | ' + ' | '.join(f'{a}°' for a in leans) + ' |')
@@ -435,8 +490,8 @@ def tip():
     for v in (7.0, 9.4, 10.3):
         cells = []
         for a in leans:
-            rail = max(0.0, rail_bounds(math.radians(a))[0])
-            cells.append(f'{math.degrees(lean_rate(v, math.radians(a), rail, 0.0, righting(rail), 0.55)):+.0f}')
+            rail = max(0.0, rail_bounds(math.radians(a), v)[0])
+            cells.append(f'{math.degrees(lean_rate(v, math.radians(a), rail, 0.0, righting(rail, v), 0.55)):+.0f}')
         print(f'| {v:g} | ' + ' | '.join(cells) + ' |')
     print('\n## 3. What holds the lean at its top\n')
     print('The rail kept at 45° or under (its bite is 48°). What the hull cannot give there the fins must, and the weight must sit '
@@ -446,7 +501,7 @@ def tip():
     for top in (35, 40, 45, 50):
         for v in (5.0, 7.0, 9.4, 10.3):
             rail, fins, station = top_balance(v, math.radians(top))
-            nose = math.degrees(fin_attack(v, 0.55, fins))
+            nose = math.degrees(fin_attack(v, 0.55, fins, rail))
             cell = f(nose) if nose < 18 else 'past the stall: ' + f(nose, 0)
             print(f'| {top} | {v:g} | {f(math.degrees(rail))} | {f(hull_force(rail, v) / W, 2)} | {f(fins / W, 2)} | {cell} | {f(station, 2)} |')
     print('\n## 4. A lean made at a pace and stopped\n')

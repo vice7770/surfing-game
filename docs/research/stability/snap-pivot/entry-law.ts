@@ -379,6 +379,18 @@ export function entryRow(session: RideSession): Record<string, unknown> | null {
 }
 
 /** `&entry=<arm>` in a variant's address part: the arm, and the address without it (the game never sees the key). */
+/**
+ * C4's reading (REGISTRATION.md, Amendment B; read only): what the rows lack to close the yaw ledger over the whole
+ * system. The rider's own yaw is two flywheels about its leg line `n`: the lower body, turning with the board
+ * (`yawInertia` less the twist's `beta`), and the trunk (`twistBody.inertia`, its own rate `upper`).
+ */
+export function ledgerRow(session: RideSession): Record<string, unknown> {
+  const rd = session.rider as Any;
+  const tb = rd.twistBody;
+  const k = (x: number, d = 5): number => Number(x.toFixed(d));
+  return { n: [k(rd.up.x), k(rd.up.y), k(rd.up.z)], lo: k(rd.yawInertia - tb.beta), up: k(tb.inertia), tu: k(tb.upper) };
+}
+
 export function entryOf(search: string): { arm: EntryArm | undefined; search: string } {
   const m = /[?&]entry=([a-z0-9]+)/.exec(search);
   if (!m) return { arm: undefined, search };
