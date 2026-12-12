@@ -11900,3 +11900,25 @@ The designer's figures will replace them at phase 2's review.
 - **Next:** the movement map's version 5 (clip 42).
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · The movement map's version 5 checked and published (clip 42)
+
+**Version 5** (`docs/research/new-rider/3.5/movement-map/`, here at fd01175b) adds clip 42.
+- **Drafted** on `claude/movement-map-v5` by a Sonnet agent at medium effort (9c2fca62), from a brief whose claims all come from my review of clip 42 (c2d58cae).
+- **My fixes** are fd01175b. The branch was fast-forwarded here.
+- **What it adds:**
+  - the header: an overhead trailing arm in the top turn; the leading hand to the rail; the trunk folding with the legs in this bottom turn, against the list's "on its own";
+  - move 5: the fold, the hand at the rail (now seen in 2 clips), and two "Unsure" lines (the narrator's lean back, and the reader's survey-only lows);
+  - move 7: a layback top turn, and the narrator's front-foot claim as "Unsure";
+  - three "can't measure" cards: the rulers refused, the inserted stills, and a narrated weight that no picture shows;
+  - row 42 and the note.
+- **The size:** 10 moves, 40 clips, 234 clip links.
+
+**My check:** every added claim matches the review. The five new links use `n9_3SR8bXEg` at the right second, and the page parses. My fixes:
+- move 5's duplicated arms sentence is removed;
+- the hand on the board reads as clips 41 and 42;
+- row 41's poster, "(Dan Scott; Kirra, ocean)", is added. Version 4's brief asked for it, and my version 4 check missed it.
+
+**Published:** the private page "How Real Surfers Move – from your clips" is now version 1797038696-c063.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
