@@ -455,3 +455,147 @@ I checked the hand-back against `claude/beach-run` e3d7cbb1 and reran the checks
   - the run leans only +4° on surfer1 and surfer2, against 5–10° in the footage;
   - the free hand's fingers aren't posed;
   - whether the stop 26–42 cm short of the bar reads as hesitant is for his eye.
+
+## Beach run round 3: soft sand, hills, the run's lean, the free hand and the bar (Claude Opus 5.5, builder, 2026-12-12, about 20:06 UTC, signed)
+
+Branch `claude/beach-run-3` from main 9cd801d8. Everything is behind `?beachWalk=run`.
+- **Switch off:** `BeachWalkSwitchOff`'s recorded digests pass (4), so the walk without the switch is unchanged.
+- **`?beachWalk=full`:** unchanged (`BeachWalkFull` 23).
+- **New tests:** `src/scene/BeachRun3.test.ts` (25). `BeachWalkRun` gained a dune route (27).
+
+### What changed
+
+1. **Soft sand.** `main.ts` gives the run a firmness: `beachFirmness(beachWetnessAt, beachDepthAt)` (`beachRunGait.ts`).
+   - It is 1 in drawn water or where the wash memory is above 0.3, and 0 below 0.02, with a smooth step between.
+   - The stepper eases the reading over 0.35 s.
+   - Soft sand lowers the speed the stick asks for, the cadence (−4 %) and the flight. It lengthens the ground contact and lets the hips sink 1.5 cm more.
+   - **Firmness follows what he sees.** Real damp sand stays firm far longer than the wash memory's roughly 2.5 minutes (memory below 0.02). The game follows the drawn wet sand on purpose, so the dark sand is the firm sand.
+   - The memory starts at 0 on a new sea, so all dry sand reads soft until waves have washed it.
+2. **Hills.** The stepper reads the grade along the heading over ±0.5 m.
+   - Uphill costs speed and shortens the step. Cadence rises at the same speed, flight shortens and contact lengthens.
+   - The trunk leans forward uphill and back downhill, more at a run.
+   - The sole lies along the slope.
+   - Downhill keeps the speed, with fewer and longer steps.
+3. **The run's lean.**
+   - **The cause:** the bodies' rest spines, not their bone axes (`setWorld` does not depend on the axes). At rest the hips-to-neck line leans −2.7° on surfer1, −2.6° on surfer2, −0.3° on surfer3 and −0.1° on surfer4, all backward. The same added spine turn therefore ended 2.5° apart. The spine segments also take the turn differently: the gain is 0.76 against 0.80.
+   - **The fix:** the gait now asks for the trunk line's angle. The rig solves each body's spine turn for it (forward kinematics and three Newton steps, `BeachRunRig.leanForLine`).
+   - The pose eases in from standing over the first 0.6 m/s, so a standing walker keeps its own rest pose.
+4. **The free hand.** The fingers and thumb curl about each joint's own axis (the left hand mirrors the right).
+   - At a walk they are relaxed and a little curled.
+   - At a jog and run they make a loose fist, curled into the palm with the thumb over them.
+   - The pose follows the running footage at the front of each swing (Pexels 7660363, 8–11 s). The first, looser pose was replaced after the real frames were set beside it.
+5. **The bar.** The stepper now measures the room ahead to the toes' tip.
+   - It casts three rays from the hips (the centre and ±0.13 m) to the first blocked point, then stops 1.5 cm short of it.
+   - Braking follows that room, so the run slows into the wall instead of stopping at a fixed look-ahead.
+   - A swinging foot whose toes would land inside is placed under the hips instead.
+   - Pushing the stick into the wall stands still.
+6. **A fix found on the hills: the hips rise at most 0.8 m/s.** Round 2's hips could rise in one frame when a leg let go after a long push-off, which made the ankle pop.
+   - Round 2's fastest ankle was 13.1 m/s; this round's is 10.4 m/s.
+   - The same pop reached 17 m/s on the dune route before this fix.
+
+### Numbers: game against references (surfer1; steady pace; probe `src/scene/beachGaitProbe.ts`)
+
+"Source" means the number or direction comes from the cited work. "Model" means it is this round's choice, made safe and left to his eye.
+
+| | Game | Reference | Kind |
+| --- | --- | --- | --- |
+| Walk speed, firm → soft | 1.35 → 1.22 m/s (−10 %) | Preferred walking speed on sand 1.21 against 1.34 m/s on stable ground (Jafarnezhadgero et al. 2019) | Source |
+| Jog speed, firm → soft | 2.70 → 2.34 m/s (−13 %) | No running speed on sand found; sand costs runners 1.6 times the energy of a hard surface (Lejeune et al. 1998), about 1.2 times (Zamparo et al. 1992) | Model |
+| Run speed, firm → soft | 3.60 → 3.06 m/s (−15 %) | As the jog | Model |
+| Walk step, firm → soft | 0.70 → 0.66 m (−6 %) | Slower on every sand, slowest where the foot sinks deepest; longer step time on dry sand than on wet sand or a hard floor (Grant et al. 2024) | Source for the direction; size is the model's |
+| Run step, firm → soft | 1.28 → 1.13 m (−11 %) | As above. A treadmill study found longer strides on sand (Zhu, Chen & Yi 2024), so the literature is mixed | Model |
+| Cadence, firm → soft | walk 1.92 → 1.84, run 2.82 → 2.70 steps/s (−4 %) | Grant et al. 2024 (longer cycle on dry sand) | Source for the direction |
+| Run flight, firm → soft | 29 → 19 % of the time | None found | Model |
+| Firmness thresholds | firm above wash memory 0.3, soft below 0.02 | The drawn wet sand | Model |
+| Wet to dry at a run | speed changes at most 1.05 m/s²; steps 1.27 → 1.13 m over about 6 steps | None | Model |
+| Run speed uphill | +6 %: 3.28 m/s (−9 %); +10 %: 3.06 m/s (−15 %) | The cost of running rises steeply with grade (Minetti et al. 2002) | Direction from the source, −1.5 % per % grade is the model's |
+| Run at 3.6 m/s, +7 % against level | cadence +4.5 %, step −4.3 %, flight −13.4 % | Cadence +4.5 %, stride −4.3 %, flight −13.7 % at 7 % and 4.17 m/s (Padulo et al. 2013, as cited by Lu et al. 2025) | Source |
+| Run step by grade | −10 %: 1.33 m; −6 %: 1.31; level: 1.28; +6 %: 1.14; +10 %: 1.05 | Uphill shorter, downhill longer (Lu et al. 2025) | Source for the direction |
+| Walk lean by grade | −10 %: −0.1°; −6 %: 0.7°; level: 2.0°; +6 %: 4.0°; +10 %: 5.2° | The trunk and pelvis tilt progressively forward uphill and backward downhill at 5 and 10 % (Leroux, Fung & Barbeau 2002) | Direction from the source, size is the model's |
+| Run lean by grade | −10 %: 4.5°; −6 %: 5.9°; level: 8.0°; +6 %: 11.0°; +10 %: 12.8° | As above | Model for the size |
+| Jog lean by grade | −10 %: 4.4° to +10 %: 11.5° | As above | Model for the size |
+| Trunk line (hips to neck), all four bodies | walk 2.0°, jog 7.3°, run 7.9–8.0° (round 2: surfer1 and 2 +4.1°, surfer3 and 4 +6.9–7.2° at the run) | Runners 5–10° (round 2's footage read; the side frames of Pexels 7660363 on the lean sheet) | Target from the footage; each pace's value is the model's |
+| Free hand, middle finger bent (knuckle to tip) | walk 44–45°, jog and run 112–113° | Loosely curled running hands (Pexels 7660363, 8–11 s) | Model, matched by eye |
+| Bar, straight, walk and run | toes' tip 1.8–2.0 cm short, ball 7.8–8.0 cm, root 20.2–20.4 cm (round 2: root 26–42 cm) | The full walk stops within 2 cm | Brief |
+| Bar, angled 20–60° from both sides, and a run turning into it | toes' tip 1.4–4.2 cm short; nothing enters | Brief | Brief |
+
+**Sources** (each was opened for this round, unless marked):
+- Jafarnezhadgero A, Fatollahi A, Amirzadeh N, Siahkouhian M, Granacher U (2019). Ground reaction forces and muscle activity while walking on sand versus stable ground in individuals with pronated feet compared with healthy controls. *PLoS One* 14(9): e0223219. doi:10.1371/journal.pone.0223219.
+- Grant BF, Charles JP, D'Août K, et al. (2024). Human walking biomechanics on sand substrates of varying foot sinking depth. *J Exp Biol* 227(21): jeb246787. doi:10.1242/jeb.246787.
+- Lejeune TM, Willems PA, Heglund NC (1998). Mechanics and energetics of human locomotion on sand. *J Exp Biol* 201(13): 2071–2080. doi:10.1242/jeb.201.13.2071. The abstract was read through Europe PMC.
+- Zamparo P, Perini R, Orizio C, Sacher M, Ferretti G (1992). The energy cost of walking or running on sand. *Eur J Appl Physiol* 65(2): 183–187. doi:10.1007/BF00705078. The abstract was read through Europe PMC.
+- Minetti AE, Moia C, Roi GS, Susta D, Ferretti G (2002). Energy cost of walking and running at extreme uphill and downhill slopes. *J Appl Physiol* 93(3): 1039–1046. doi:10.1152/japplphysiol.01177.2001. The abstract was read through Europe PMC.
+- Leroux A, Fung J, Barbeau H (2002). Postural adaptation to walking on inclined surfaces: I. Normal strategies. *Gait Posture* 15(1): 64–74. doi:10.1016/S0966-6362(01)00181-3. The abstract was read through Europe PMC.
+- Lu Z, Suo B, Deng L, Wang J, Fu W, Zhong Y, Jin J (2025). A review of uphill and downhill running: biomechanics, physiology and modulating factors. *Front Bioeng Biotechnol* 13: 1690023. doi:10.3389/fbioe.2025.1690023.
+  - It gives the 7 % figures from Padulo et al. 2013, which was not opened.
+  - The brief named Vernillo et al. 2017, which was not opened either. Lu et al. cite it for the same direction: higher cadence, shorter stride and less flight uphill.
+- Zhu, Chen & Yi (2024), arXiv 2403.03105 (sand treadmill strides).
+- Footage, streamed into the sheet page and never saved: Pexels 7660363 (side view of runners at the water's edge, with free hands) and Pexels 7660618 (rear view, firm wet sand to dry soft sand).
+  - No uphill footage was found.
+  - The brief's Vernillo 2017 and the walk record's earlier citations were not reopened.
+
+### Checks (all four bodies)
+
+**Contact** (`BeachWalkRun`'s route on the 6 % slope and the new dune route: 6 % ± 3 % swells with patches of soft sand):
+- Planted feet drift 0.0 mm. Planted ankles are 0.0 mm off target on the slope and up to 1.8 mm on the swells.
+- The lowest point of a foot is about 0.0 cm into the sand. The planted heel now follows the sole's slope pitch, in the rig and in the test's model.
+- The fastest ankle moves 8.8–10.4 m/s.
+- Footprints alternate, one per step, within 2.5 cm of the stride.
+
+**Board against the body:**
+- The smallest gap is 3 mm, surfer1's right upper arm at the walk (round 2: 8 mm). Nothing passes through.
+- At the bar the board's nose reaches 0.9 m past the wall, through the kiosk, on every straight stop. Only the feet are kept out. This is left open.
+
+**The bar** (`BeachRun3`):
+- Straight walk and run at the kiosk and the canopy-side table, a 13 s drive. The toes stop 1.8–2.0 cm short and the walker is still (0.0 mm) for the last 2 s.
+- Angled 20°, 40° and 60° from both sides.
+- A run (3.3–3.6 m/s) turning 90° into the kiosk from 3.05 m and 3.75 m off its face.
+- No ankle, ball, toe tip or footprint enters.
+
+**Hills and sand** (`BeachRun3`), on all four bodies:
+- Soft against firm sand at the walk, jog and run.
+- Wet-to-dry crossing smoothness.
+- Hills at ±6 % and ±10 %: lean order, uphill step shorter.
+- The 7 % cadence, step and flight figures.
+
+**Lean** (`BeachRun3`):
+- Each pace is within ±0.5° of its target on every body.
+- The run is between 5 and 10°.
+- Standing keeps the rest trunk line.
+
+### Sheets (`run/sheets/`, game only; real frames kept outside the repo)
+
+- `round3-sand.jpg`: firm wet and soft dry sand, walk, jog and run.
+- `round3-hills.jpg`: +10 %, level and −10 %, walk and run.
+- `round3-lean.jpg`: all four bodies at the run, side and his camera.
+- `round3-hand.jpg`: the free hand, walk and run.
+- `round3-bar-straight.jpg` and `round3-bar-40deg.jpg`: the stop at the kiosk.
+- `round3-choice-hill-lean.jpg`, `round3-choice-soft-cut.jpg` and `round3-choice-fingers.jpg`: his three choices, round 2's look (×0) against this round's default (×1), side and his camera.
+  - The soft-cut ×0 rows keep soft sand's other effects, its cadence, flight and sink. Only the speed cut is removed.
+
+The sheet titles give the measured cadence (landings timed over 4 s) and the frame spacing. Round 2's titles printed the frame spacing as steps/s.
+
+Rendered by `run/game-sheet.html`:
+- `?mode=run&scene=stride|hand|bar&paces=…`
+- `&firm=1,0&grade=0.1,0,-0.1&bodies=…&approach=40&views=side,his%20camera&tune=hillLean:0,hillLean:1`
+
+The scales in `ROUND3_TUNING` (`beachRunGait.ts`) are set only by the sheet page; the game uses 1.
+
+### Frame rate
+
+Not timed this round. The shared GPU-timing lock was held by another builder for the whole window (checked 20:00 to 20:05 UTC; load averages 3.8–5.1, on mains). The changes are animation code on the CPU (gait numbers, one spine solve of three Newton steps, 15 finger bones, and three short rays a frame), with no GPU work. Round 2 measured 60 fps on High and Ultra with the switch on (`run/fps-beach-run.json`). Run `node docs/research/new-rider/beach/run/beach-fps.mjs <out.json> high,ultra` against this branch on 5261 under the lock before a merge.
+
+### His choices (safe defaults built, all behind the switch)
+
+- **Hill-lean size:** the run leans about the slope's own angle uphill and 0.6 of it downhill, and less at a walk.
+- **Soft-sand speed cut:** −10 % at a walk (from the source) and −15 % at a run (the model's).
+- **Finger curl:** a loose fist at a run, as in the footage.
+
+### Left open
+
+- **The board's nose** passes into the kiosk at the stop, about 0.9 m.
+- **Footprints** in dry sand are no deeper.
+- **No uphill footage** was found. The hill lean's size is the model's.
+- **New sea:** the wash memory is 0 on a new sea, so the dry sand reads soft until waves wash it.
+- **The full walk** (`?beachWalk=full`) is unchanged and does not feel the sand or hills.
+- **Not merged.** It is not in his ride build or main.
