@@ -1,0 +1,115 @@
+// G13 B1: installed before the game's scripts. Per-pass GPU time by segment timers (one TIME_ELAPSED query open at a
+// time, switched at each boundary), the main-thread time of each frame callback, the frame intervals, the sea's clock,
+// and the texture-unit warnings. Boundaries: each renderer.render (labelled by scene and target), the shadow map, and,
+// in "split" frames only, each drawn object's family inside the main scene. Frames alternate in blocks of 20: whole
+// (render calls and the shadow only) and split (also per family), so the split's own cost is measured.
+(() => {
+  let a = 0x5eed;
+  Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const P = window.__g13 = { frames: [], sea: [], sampling: false, block: 20, mode: 'whole', frameNo: 0, warns: 0, warnMs: 0, quietWarn: false, families: null, frameOnly: true, draws: 0 };
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) { const o = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function (...a) { P.draws += 1; return o.apply(this, a); }; }
+  const NativeWorker = window.Worker;
+  window.Worker = class extends NativeWorker {
+    constructor(...args) {
+      super(...args);
+      this.addEventListener('message', ({ data }) => { const s = data?.snapshot?.status; if (s && P.sampling) P.sea.push([performance.now(), s.seaTime]); });
+    }
+  };
+  const warn = console.warn.bind(console);
+  console.warn = (...args) => {
+    const t0 = performance.now();
+    if (typeof args[0] === 'string' && args[0].includes('texture units')) { P.warns += 1; if (!P.quietWarn) warn(...args); P.warnMs += performance.now() - t0; return; }
+    warn(...args);
+  };
+  let gl = null, ext = null;
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    const c = getContext.call(this, type, ...rest);
+    if (c && type === 'webgl2' && !gl) { gl = c; ext = c.getExtension('EXT_disjoint_timer_query_webgl2'); P.timer = !!ext; }
+    return c;
+  };
+  // Segment timers.
+  let open = null; // { q, label }
+  let frameSegs = null; // [{ q, label }]
+  const pending = []; // { frame, mode, segs }
+  const seg = (label) => {
+    if (!ext || !frameSegs) return;
+    if (open) { gl.endQuery(ext.TIME_ELAPSED_EXT); frameSegs.push(open); open = null; }
+    if (label === null) return;
+    const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); open = { q, label };
+  };
+  P.seg = seg;
+  const stack = [];
+  const push = (label) => { stack.push(open?.label ?? 'misc'); seg(label); };
+  const pop = () => seg(stack.pop() ?? 'misc');
+  // The renderer and its scene, found from the first draw of the tank's water.
+  P.hook = (renderer, mainScene, families, glowTargets) => {
+    if (P.hooked) return; P.hooked = true;
+    P.families = families;
+    const render = renderer.render.bind(renderer);
+    renderer.render = (scene, camera) => {
+      const target = renderer.getRenderTarget();
+      let label;
+      if (scene === mainScene) label = target ? (target.samples > 0 ? 'scene(glow target)' : 'scene(rt)') : 'scene(canvas)';
+      else if (scene.isMesh && scene.material?.uniforms?.sceneMap) label = 'glow: composite';
+      else if (scene.isMesh && scene.material?.uniforms?.threshold) label = scene.material.defines?.PREFILTER !== undefined ? 'glow: prefilter' : 'glow: down';
+      else if (scene.isMesh && scene.material?.uniforms?.source) label = 'glow: up';
+      else label = `rt ${scene.name || scene.type}:${target ? target.width + 'x' + target.height : 'canvas'}`;
+      P.inMain = scene === mainScene;
+      push(label);
+      try { render(scene, camera); } finally { pop(); P.inMain = false; }
+    };
+    const sm = renderer.shadowMap;
+    const smRender = sm.render.bind(sm);
+    sm.render = (...args) => { push('shadow map'); try { smRender(...args); } finally { pop(); } };
+    P.renderer = renderer;
+  };
+  // Each object's family, set on it by the page script (P.tag); split frames switch the segment at each family change.
+  P.familyHook = (obj, family) => {
+    if (obj.__g13) return; obj.__g13 = family;
+    const before = obj.onBeforeRender;
+    obj.onBeforeRender = function (...args) {
+      if (P.mode === 'split' && P.inMain && open && !open.label.startsWith('shadow')) {
+        const base = open.label.split(' / ')[0];
+        const want = `${base} / ${family}`;
+        if (open.label !== want) seg(want);
+      }
+      return before.apply(this, args);
+    };
+  };
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (callback) => raf((time) => {
+    const t0 = performance.now();
+    const warns0 = P.warns, warnMs0 = P.warnMs;
+    frameSegs = [];
+    const draws0 = P.draws;
+    seg(P.frameOnly ? 'frame' : 'misc');
+    try { callback(time); } finally {
+      seg(null);
+      const segs = frameSegs; frameSegs = null;
+      const work = performance.now() - t0;
+      if (P.sampling) {
+        pending.push({ frame: P.frameNo, mode: P.mode, segs, time, work, draws: P.draws - draws0, warns: P.warns - warns0, warnMs: P.warnMs - warnMs0 });
+      } else for (const s of segs) gl.deleteQuery(s.q);
+    }
+  });
+  // Collect finished queries; one record per frame (only frames that drew: a callback with nothing but 'misc' is idle).
+  let last = 0;
+  const loop = (time) => {
+    while (pending.length && pending[0].segs.every((s) => gl.getQueryParameter(s.q, gl.QUERY_RESULT_AVAILABLE))) {
+      const f = pending.shift();
+      const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+      const ms = {};
+      for (const s of f.segs) { const v = gl.getQueryParameter(s.q, gl.QUERY_RESULT) / 1e6; ms[s.label] = (ms[s.label] ?? 0) + v; gl.deleteQuery(s.q); }
+      if (!disjoint) P.frames.push({ mode: f.mode, ms, work: f.work, time: f.time, draws: f.draws, warns: f.warns, warnMs: f.warnMs });
+    }
+    if (P.sampling) { P.frameNo += 1; if (P.frameNo % P.block === 0) P.mode = P.splitOn && P.mode === 'whole' ? 'split' : 'whole'; }
+    P.intervals ??= [];
+    if (P.sampling && last) P.intervals.push(time - last);
+    last = time;
+    raf(loop);
+  };
+  raf(loop);
+  P.start = () => { P.frames = []; P.sea = []; P.intervals = []; P.frameNo = 0; P.mode = 'whole'; P.sampling = true; };
+  P.stop = () => { P.sampling = false; };
+})();

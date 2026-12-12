@@ -1,0 +1,136 @@
+// G13 A2: drawing-only look options for areas A (the bars' straight colour edges) and C (the edge band), applied in the
+// page (no game file changed), each drawn at his 23:24 camera and at a rider's height on the right bar, and timed on
+// the held sea (frames back to back, then a 1-pixel read; option and 'now' interleaved).
+// ARGS: { w, h, sw, sh, rounds, n, options: [...], cams: { his, rider } }
+const H = breaklineDiagnostics, m = H.mode;
+const gl = H.canvas.getContext('webgl2');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const water = H.water, mat = water.mesh.material, band = m.edgeBand;
+const DEPTH_LINE = 'vWaterDepth = max( 0.0, waterHeight - waterBedAt( waterXZ ) );';
+// A2: the colour reads a bed smoothed over ~5 m and its place warped by up to ~7 m (three slow sines at odd angles,
+// 60-120 m long), so the bars' straight cross-shore walls draw as soft, wandering edges. The solver's bed is untouched.
+const SOFT_PARS = `
+float g13SoftBed( vec2 xz ) {
+  vec2 w = vec2( sin( dot( xz, vec2( 0.071, 0.043 ) ) + 1.3 ) + 0.6 * sin( dot( xz, vec2( -0.037, 0.089 ) ) + 4.1 ),
+                 sin( dot( xz, vec2( 0.052, -0.066 ) ) + 2.7 ) + 0.6 * sin( dot( xz, vec2( 0.093, 0.029 ) ) + 0.4 ) ) * ${(ARGS.warp ?? 4.5).toFixed(2)};
+  vec2 p = xz + w;
+  const float r = ${(ARGS.blur ?? 5).toFixed(2)};
+  return ( 2.0 * waterBedAt( p ) + waterBedAt( p + vec2( r, 0.0 ) ) + waterBedAt( p - vec2( r, 0.0 ) )
+    + waterBedAt( p + vec2( 0.0, r ) ) + waterBedAt( p - vec2( 0.0, r ) ) ) / 6.0;
+}
+`;
+{
+  mat.__g13orig ??= { before: mat.onBeforeCompile, key: mat.customProgramCacheKey };
+  const before = mat.__g13orig.before, key = mat.__g13orig.key;
+  mat.onBeforeCompile = function (shader, renderer) {
+    before.call(this, shader, renderer);
+    if (!window.__g13softOn) return;
+    const v = shader.vertexShader;
+    const ROCK_LINE = 'vWaterDepth = max( 0.0, waterHeight - waterBedRock.x );';
+    let w;
+    const soft = (raw) => `{ float g13Raw = waterHeight - ${raw}; float g13Soft = waterHeight - ( ${raw} + g13SoftBed( waterXZ ) - waterBedAt( waterXZ ) );
+  vWaterDepth = max( 0.0, mix( g13Raw, g13Soft, smoothstep( 1.0, 2.5, min( g13Raw, g13Soft ) ) ) ); }`;
+    if (v.split(DEPTH_LINE).length === 2) w = v.replace(DEPTH_LINE, soft('waterBedAt( waterXZ )'));
+    else if (v.split(ROCK_LINE).length === 2) w = v.replace(ROCK_LINE, soft('waterBedRock.x'));
+    else throw new Error('depth line not found once');
+    shader.vertexShader = w.replace('void main() {', `${SOFT_PARS}\nvoid main() {`);
+  };
+  mat.customProgramCacheKey = function () { return key.call(this) + (window.__g13softOn ? `-g13soft${window.__g13softRev}` : ''); };
+}
+const CANYON = { turbidity: 1, bedAlbedo: [0.24, 0.2, 0.13], rockAlbedo: [0.14, 0.12, 0.09] };
+const optics = (o) => { water.setOptics(o); m.farField.setOptics(o); m.lipSheet.setOptics(o); m.curtains.setOptics(o); };
+const bandU = band.bandUniforms.waterBand.value;
+band.__g13update ??= band.update;
+band.update = function (show) { band.__g13update.call(this, show); if (window.__g13C2) { bandU.z = window.__g13C2[0]; bandU.w = window.__g13C2[1]; } };
+window.__g13softRev = (window.__g13softRev ?? 0) + 1;
+const OPTIONS = {
+  now: () => () => {},
+  'A2 soft bar edges': () => { window.__g13softOn = true; mat.needsUpdate = true; return () => { window.__g13softOn = false; mat.needsUpdate = true; }; },
+  'A3 beach-break water (turbidity 2)': () => { optics({ ...CANYON, turbidity: ARGS.turbidity ?? 2 }); return () => optics(CANYON); },
+  'C2 band hands over by 16-60 m': () => { window.__g13C2 = [ARGS.pure ?? 16, ARGS.fade ?? 60]; return () => { window.__g13C2 = null; }; },
+};
+const yawCam = (c) => { const yaw = c.yaw * Math.PI / 180, pitch = c.pitch * Math.PI / 180; const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]; return g13cam(c.eye, c.eye.map((v, i) => v + 100 * f[i]), c.fov ?? 52); };
+const names = ARGS.options ?? Object.keys(OPTIONS);
+const images = {}, out = { cams: ARGS.cams, timing: {} };
+const px = new Uint8Array(4);
+const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+const q = (v, p) => { const s2 = [...v].sort((a, b) => a - b); return s2[Math.min(s2.length - 1, Math.floor(p * s2.length))]; };
+// Stills, with each area's mean RGB at his camera (A1's ellipses, his 1997x1252 canvas from (1,45), scaled).
+const SW = ARGS.sw ?? 1280, SH = ARGS.sh ?? 802;
+H.resize(SW, SH);
+const AREAS = { A: [1250, 432, 250, 62, -11], B: [1330, 578, 165, 52, -4], C: [1840, 425, 150, 75, -8], D: [330, 612, 300, 135, -14] };
+const buf = new Uint8Array(SW * SH * 4);
+const areaMeans = () => {
+  gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+  const res = {};
+  for (const [k, [cx, cy, rx, ry, rot]] of Object.entries(AREAS)) {
+    const sx = SW / 1997, sy = SH / 1252, c = Math.cos(rot * Math.PI / 180), s2 = Math.sin(rot * Math.PI / 180);
+    const acc = [0, 0, 0]; let n = 0;
+    for (let y = 0; y < SH; y += 1) for (let x = 0; x < SW; x += 1) {
+      const X = x / sx + 1 - cx, Y = y / sy + 45 - cy;
+      const u = (X * c + Y * s2) / rx, v = (-X * s2 + Y * c) / ry;
+      if (u * u + v * v > 1) continue;
+      const i = ((SH - 1 - y) * SW + x) * 4; acc[0] += buf[i]; acc[1] += buf[i + 1]; acc[2] += buf[i + 2]; n += 1;
+    }
+    res[k] = acc.map((a) => +(a / n).toFixed(1));
+  }
+  return res;
+};
+out.areaMeans = {};
+const panels = {};
+for (const [cname, c] of Object.entries(ARGS.cams)) {
+  const cam = yawCam(c); cam.aspect = (ARGS.sw ?? 1280) / (ARGS.sh ?? 802); cam.updateProjectionMatrix();
+  for (const name of names) {
+    const undo = OPTIONS[name]();
+    for (let k = 0; k < 3; k += 1) H.renderView(cam);
+    H.renderView(cam);
+    if (cname === 'his') out.areaMeans[name] = areaMeans();
+    H.renderView(cam);
+    const bmp = document.createElement('canvas'); bmp.width = SW; bmp.height = SH; bmp.getContext('2d').drawImage(H.canvas, 0, 0);
+    (panels[cname] ??= []).push([name, bmp]);
+    images[`opt-${cname}-${names.indexOf(name)}.jpg`] = bmp.toDataURL('image/jpeg', 0.88);
+    undo(); H.renderView(cam);
+  }
+}
+for (const [cname, list] of Object.entries(panels)) {
+  const cols = 2, rows2 = Math.ceil(list.length / cols), pw = SW / 2, ph = SH / 2;
+  const sheet = document.createElement('canvas'); sheet.width = pw * cols; sheet.height = ph * rows2 + 30;
+  const g = sheet.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, sheet.width, sheet.height);
+  g.fillStyle = '#fff'; g.font = '16px sans-serif';
+  g.fillText(`G13 A2 options, ${cname === 'his' ? 'his 23:24 camera (eye -41.9,120,130 yaw 158 pitch -33.5)' : 'rider height on the right bar (eye ' + ARGS.cams[cname].eye.join(',') + ' yaw ' + ARGS.cams[cname].yaw + ')'}; Canyon practice, midday, held sea, his address + mapEdge=natural`, 8, 20);
+  list.forEach(([name, bmp], i) => { const x = (i % cols) * pw, y = 30 + Math.floor(i / cols) * ph; g.drawImage(bmp, x, y, pw, ph); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(x, y, g.measureText(name).width + 16, 26); g.fillStyle = '#fff'; g.fillText(name, x + 8, y + 19); });
+  images[`sheet-a2-${cname}.jpg`] = sheet.toDataURL('image/jpeg', 0.9);
+  if (cname === 'his') {
+    const cx = Math.round(SW * 0.47), cy = Math.round(SH * 0.12), cw = SW - cx, ch = Math.round(SH * 0.4);
+    const crop = document.createElement('canvas'); crop.width = cw * 2; crop.height = ch * 2 + 30;
+    const g2 = crop.getContext('2d'); g2.fillStyle = '#111'; g2.fillRect(0, 0, crop.width, crop.height); g2.fillStyle = '#fff'; g2.font = '16px sans-serif';
+    g2.fillText('his 23:24 camera, full-size crop of the top right (A: the right bar and its straight +x edge; C: the edge band, far right)', 8, 20);
+    list.forEach(([name, bmp], i) => { const x = (i % 2) * cw, y = 30 + Math.floor(i / 2) * ch; g2.drawImage(bmp, cx, cy, cw, ch, x, y, cw, ch); g2.fillStyle = 'rgba(0,0,0,0.6)'; g2.fillRect(x, y, g2.measureText(name).width + 16, 26); g2.fillStyle = '#fff'; g2.fillText(name, x + 8, y + 19); });
+    images['sheet-a2-his-crop.jpg'] = crop.toDataURL('image/jpeg', 0.9);
+  }
+}
+// Timing at a real buffer size.
+if (ARGS.rounds) {
+  H.resize(ARGS.w, ARGS.h);
+  for (const [cname, c] of Object.entries(ARGS.cams)) {
+    const cam = yawCam(c); cam.aspect = ARGS.w / ARGS.h; cam.updateProjectionMatrix();
+    for (const name of names) { const u = OPTIONS[name](); H.renderView(cam); H.renderView(cam); finish(); u(); H.renderView(cam); finish(); }
+    const rows = Object.fromEntries(names.map((n) => [n, []]));
+    for (let r = 0; r < ARGS.rounds; r += 1) for (const name of r % 2 ? [...names].reverse() : names) {
+      const undo = OPTIONS[name]();
+      H.renderView(cam); finish();
+      const t0 = performance.now();
+      for (let f = 0; f < (ARGS.n ?? 12); f += 1) H.renderView(cam);
+      finish();
+      rows[name].push((performance.now() - t0) / (ARGS.n ?? 12));
+      undo(); H.renderView(cam); finish();
+      await sleep(25);
+    }
+    const base = q(rows.now, 0.5);
+    out.timing[cname] = Object.fromEntries(names.map((n) => [n, { p50: +q(rows[n], 0.5).toFixed(3), p25: +q(rows[n], 0.25).toFixed(3), p75: +q(rows[n], 0.75).toFixed(3), n: rows[n].length, costs: +(q(rows[n], 0.5) - base).toFixed(3) }]));
+  }
+  out.size = [H.canvas.width, H.canvas.height];
+}
+H.resize(1280, 720);
+out.names = names;
+return { images, ...out };

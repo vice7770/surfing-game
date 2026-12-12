@@ -1,0 +1,140 @@
+// G13 B1: GPU time per pass on a HELD sea (the worker idle, so no other GPU work overlaps the timers), at a real drawing
+// buffer size. Arms: glow off / 2x / 4x (state), two cameras (ride: the physical mode's own camera; his: the A1 fit).
+// Per arm, rounds alternate three kinds of frame: 'whole' (one timer around the frame), 'pass' (a timer per render call
+// and the shadow map), 'split' (also per object family inside the main scene). ARGS: { w, h, rounds, states, cams }.
+const H = breaklineDiagnostics, m = H.mode;
+const gl = H.canvas.getContext('webgl2');
+const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+if (!ext) throw new Error('no timer');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let root = H.water.mesh; while (root.parent) root = root.parent;
+// Segment timers, one open at a time.
+let open = null, segs = null;
+const seg = (label) => {
+  if (!segs) return;
+  if (open) { gl.endQuery(ext.TIME_ELAPSED_EXT); segs.push(open); open = null; }
+  if (label === null) return;
+  const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); open = { q, label };
+};
+let kind = 'whole', inMain = false;
+const stack = [];
+let renderer;
+if (!window.__g13held) {
+  window.__g13held = true;
+  const w = H.water.mesh, b = w.onBeforeRender;
+  w.onBeforeRender = function (r, ...rest) { renderer ??= r; window.__g13renderer = r; return b.call(this, r, ...rest); };
+}
+H.renderView(m.camera.camera);
+renderer = window.__g13renderer;
+if (!renderer.__g13) {
+  renderer.__g13 = true;
+  const render = renderer.render.bind(renderer);
+  renderer.render = (scene, camera) => {
+    const k = window.__g13kind ?? 'whole';
+    if (k === 'whole') return render(scene, camera);
+    const target = renderer.getRenderTarget();
+    let label;
+    if (scene === root) label = target ? (target.samples > 0 ? 'scene (glow target)' : 'scene (target)') : 'scene (canvas)';
+    else if (scene.isMesh && scene.material?.uniforms?.sceneMap) label = 'glow: composite + grade';
+    else if (scene.isMesh && scene.material?.uniforms?.threshold) label = scene.material.defines?.PREFILTER !== undefined ? 'glow: prefilter (half res)' : 'glow: down mips';
+    else if (scene.isMesh && scene.material?.uniforms?.source) label = 'glow: up mips';
+    else label = `${scene.name || scene.type} ${target ? target.width + 'x' + target.height : 'canvas'}`;
+    if (label.startsWith('glow:')) { if (window.__g13open?.() !== 'glow post') window.__g13seg('glow post'); return render(scene, camera); }
+    stack.push(window.__g13open?.() ?? 'misc'); window.__g13seg(label); const was = window.__g13inMain; window.__g13inMain = scene === root;
+    try { render(scene, camera); } finally { window.__g13inMain = was; window.__g13seg(stack.pop()); }
+  };
+  const sm = renderer.shadowMap, smRender = sm.render.bind(sm);
+  sm.render = (...a) => { const k = window.__g13kind ?? 'whole'; if (k === 'whole') return smRender(...a); stack.push(window.__g13open?.() ?? 'misc'); window.__g13seg('shadow map'); try { smRender(...a); } finally { window.__g13seg(stack.pop()); } };
+}
+window.__g13seg = seg; window.__g13open = () => open?.label;
+// Families.
+const fam = new Map([[H.water.mesh, 'tank water'], [m.farField.mesh, 'far ocean'], [m.seabed.mesh, 'seabed, sand and land']]);
+if (m.edgeBand?.mesh) fam.set(m.edgeBand.mesh, 'edge band');
+if (H.water.patch) fam.set(H.water.patch, 'tank water');
+const surferRoots = [m.surfer?.group, m.board].filter(Boolean);
+root.traverse((o) => {
+  if (!(o.isMesh || o.isPoints || o.isSprite || o.isLine)) return;
+  let f = fam.get(o);
+  if (!f) { let p = o; while (p && !f) { if (surferRoots.includes(p)) f = 'surfer and board'; p = p.parent; } }
+  f ??= o.isPoints ? 'spray and bubbles' : (o.material?.isSpriteMaterial || o.isSprite ? 'sun and sprites' : 'foam sheets, lip, curl, sky photo, other');
+  if (o.__g13f !== undefined) { o.__g13f = f; return; }
+  o.__g13f = f;
+  const before = o.onBeforeRender;
+  o.onBeforeRender = function (...args) {
+    const cur = window.__g13open?.();
+    if (window.__g13kind === 'split' && window.__g13inMain && cur && !cur.startsWith('shadow')) {
+      const want = `${cur.split(' / ')[0]} / ${this.__g13f}`;
+      if (cur !== want) window.__g13seg(want);
+    }
+    return before.apply(this, args);
+  };
+});
+const LS = ARGS.cams ?? {};
+const yawCam = (c) => { const yaw = c.yaw * Math.PI / 180, pitch = c.pitch * Math.PI / 180; const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]; return g13cam(c.eye, c.eye.map((v, i) => v + 100 * f[i]), c.fov ?? 52); };
+const cams = { ride: () => m.camera.camera, his: () => yawCam(LS.his) };
+const setState = (state) => {
+  const u = new URL(location.href); u.searchParams.set('glowMsaa', state === 'g4' ? '4' : '2'); history.replaceState(null, '', u);
+  H.setGlow(state !== 'off');
+  const g = H.glow();
+  if (g) { g.settings.samples = state === 'g2-nomsaa' ? 0 : state === 'g4' ? 4 : 2; g.settings.levels = state === 'g2-nobloom' ? 0 : 5; }
+};
+const families = {};
+root.traverse((o) => { if (o.__g13f) (families[o.__g13f] ??= []).push(o); });
+const hide = (list) => { const mats = list.flatMap((o) => [o.material].flat().filter(Boolean)); const was = mats.map((x) => x.visible); mats.forEach((x) => { x.visible = false; }); return () => mats.forEach((x, i) => { x.visible = was[i]; }); };
+const variantsFor = (state) => {
+  const v = { base: () => () => {} };
+  if (state === 'off' || state === 'g2') {
+    for (const [f, list] of Object.entries(families)) v[`no ${f}`] = () => hide(list);
+    v['no shadow map'] = () => { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; return () => { renderer.shadowMap.autoUpdate = true; }; };
+  }
+  return v;
+};
+H.resize(ARGS.w, ARGS.h);
+const q = (v, p) => { const s2 = [...v].sort((a, b) => a - b); return s2.length ? s2[Math.min(s2.length - 1, Math.floor(p * s2.length))] : null; };
+const st = (v) => ({ p50: +q(v, 0.5).toFixed(3), p25: +q(v, 0.25).toFixed(3), p75: +q(v, 0.75).toFixed(3), n: v.length });
+const out = { size: [H.canvas.width, H.canvas.height], shadows: new URLSearchParams(location.search).get('shadows'), mapEdge: new URLSearchParams(location.search).get('mapEdge') ?? 'off', arms: {} };
+const images = {};
+for (const [cname, mk] of Object.entries(cams)) for (const state of ARGS.states ?? ['off', 'g2', 'g4', 'g2-nomsaa', 'g2-nobloom']) {
+  setState(state);
+  const cam = mk(); if (cname === 'ride') { cam.aspect = ARGS.w / ARGS.h; cam.updateProjectionMatrix(); }
+  for (let k = 0; k < 4; k += 1) H.renderView(cam);
+  await sleep(60);
+  const variants = variantsFor(state);
+  // Throughput: N frames back to back, then a 1-pixel read that waits for the GPU; wall ms per frame. GPU-bound frames
+  // give the GPU's time per frame; the CPU's submit time per frame is kept beside it.
+  const px = new Uint8Array(4);
+  const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const N = ARGS.n ?? 12, rounds = ARGS.rounds ?? 6;
+  const keys = Object.keys(variants);
+  const rows = Object.fromEntries(keys.map((k) => [k, []])), cpu = Object.fromEntries(keys.map((k) => [k, []]));
+  for (const k of keys) { const undo = variants[k](); H.renderView(cam); H.renderView(cam); finish(); undo(); }
+  for (let r = 0; r < rounds; r += 1) {
+    for (const k of r % 2 ? [...keys].reverse() : keys) {
+      const undo = variants[k]();
+      H.renderView(cam); finish();
+      const t0 = performance.now(); let sub = 0;
+      for (let f = 0; f < N; f += 1) { const a = performance.now(); H.renderView(cam); sub += performance.now() - a; }
+      finish();
+      rows[k].push((performance.now() - t0) / N); cpu[k].push(sub / N);
+      undo();
+      await sleep(ARGS.gap ?? 30);
+    }
+  }
+  // The small passes by their own timers (one each: the fft, caustics, see-through layer, shadow map, scene, glow post).
+  const passes = [];
+  for (let r = 0; r < 10; r += 1) {
+    window.__g13kind = 'pass'; segs = []; seg('misc'); H.renderView(cam); seg(null); passes.push(segs); segs = null; window.__g13kind = 'whole';
+    await sleep(30);
+  }
+  await sleep(200);
+  const pparts = {};
+  for (const list of passes) { const ms = {}; for (const s2 of list) { if (gl.getQueryParameter(s2.q, gl.QUERY_RESULT_AVAILABLE)) ms[s2.label] = (ms[s2.label] ?? 0) + gl.getQueryParameter(s2.q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(s2.q); } for (const [l, v] of Object.entries(ms)) (pparts[l] ??= []).push(v); }
+  const base = rows.base;
+  const summary = { frame: st(base), cpuSubmit: st(cpu.base), drop: {}, timers: Object.fromEntries(Object.entries(pparts).map(([l, v]) => [l, +q(v, 0.5).toFixed(3)])) };
+  for (const k of keys) if (k !== 'base') summary.drop[k] = { ...st(rows[k]), saves: +(q(base, 0.5) - q(rows[k], 0.5)).toFixed(3) };
+  out.arms[`${cname} ${state}`] = summary;
+  if (ARGS.stills && state === 'off') { H.renderView(cam); images[`held-${cname}-${ARGS.tag ?? ''}.jpg`] = H.canvas.toDataURL('image/jpeg', 0.8); }
+}
+setState('off');
+H.resize(1280, 720);
+return { images, ...out };

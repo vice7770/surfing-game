@@ -14,6 +14,8 @@ import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
+import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
+import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -579,6 +581,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...bandReachConfig(),
     // `?mapEdge=natural`: round G12's map limits drawn with no seam; drawn only.
     ...mapEdgeConfig(),
+    // `?farWater=band`: round G13b's far tank water drawn the edge band's way (vertex slopes, no march); drawn only, Rich only.
+    ...farWaterConfig(),
+    // `?barEdge=soft`: round G13b's soft bar edges (his A2), the colour's depth from a blurred, wandering bed; drawn only, Rich only.
+    ...barEdgeConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -2547,6 +2553,10 @@ export class PhysicalMode {
     applyRippleKeepConfig(config);
     // Round G12's `?mapEdge`, the same way (a room's: absent, so off).
     applyMapEdgeConfig(config);
+    // Round G13b's `?farWater`, the same way (a room's: absent, so off).
+    applyFarWaterConfig(config);
+    // Round G13b's `?barEdge`, the same way (a room's: absent, so off).
+    applyBarEdgeConfig(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.

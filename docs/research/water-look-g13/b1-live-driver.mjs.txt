@@ -1,0 +1,152 @@
+// G13 B1: where the frame's time goes, his address on the Canyon, interleaved arms, at the 60 fps cap.
+// Each load fixes the preset (high | ultra) and mapEdge (off | natural); inside it, the ride camera (Surf, Canyon, Big,
+// idle rider) and his pulled-back camera (Wave Lab, Canyon practice, the fly camera at the A1 fit) each run the glow
+// states off, 2x, 4x (and off with the texture-unit warnings silenced) in an ABBA order.
+// Usage: node g13time.mjs <out.json> --url=http://127.0.0.1:5232/ --loads=high:off,high:natural,ultra:off,ultra:natural --rounds=2
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { loadavg } from 'node:os';
+import { launch, sleep } from '<worktree>/scripts/browser/cdp.mjs';
+
+const argv = process.argv.slice(2);
+const args = Object.fromEntries(argv.filter((a) => a.startsWith('--')).map((a) => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), 'true'] : [a.slice(2, i), a.slice(i + 1)]; }));
+const OUT = argv.find((a) => !a.startsWith('--'));
+const BASE = args.url ?? 'http://127.0.0.1:5232/';
+const LOADS = (args.loads ?? 'high:off,high:natural,ultra:off,ultra:natural').split(',');
+const ROUNDS = Number(args.rounds ?? 2);
+const SAMPLE_S = Number(args.sample ?? 6);
+const SETTLE_S = Number(args.settle ?? 2);
+const WIDTH = 1512, HEIGHT = 982;
+const HIS = 'canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band';
+const FIT = JSON.parse(args.fit ?? '{"eye":[-49.7,110,130],"yaw":160,"pitch":-30}');
+const STATES = (args.states ?? 'off,g2,g4,quiet,quiet,g4,g2,off').split(',');
+const PRESET = {
+  high: { renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich', caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high' },
+  ultra: { renderScale: 1.25, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich', caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high' },
+};
+const sh = (c, a) => { try { return execFileSync(c, a, { encoding: 'utf8' }).trim(); } catch { return ''; } };
+const machineNow = () => {
+  const ps = sh('ps', ['-axo', 'pcpu,comm']).split('\n').slice(1).map((l) => { const m = /^\s*([\d.]+)\s+(.*)$/.exec(l); return m ? [Number(m[1]), m[2]] : null; }).filter(Boolean);
+  const defender = ps.filter(([, c]) => /wdav|Defender|epsext|mdatp/i.test(c)).reduce((s, [p]) => s + p, 0);
+  const top = ps.sort((x, y) => y[0] - x[0]).slice(0, 6).map(([p, c]) => `${p} ${c.split('/').pop()}`);
+  return { at: new Date().toISOString(), load: loadavg().map((v) => +v.toFixed(2)), power: sh('pmset', ['-g', 'batt']).split('\n').slice(0, 2).join(' | '), defenderCpu: +defender.toFixed(1), topCpu: top };
+};
+
+const page = await launch({ url: `${BASE}?diagnostics`, width: WIDTH, height: HEIGHT, port: 9402, args: ['--mute-audio'] });
+await page.send('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(new URL('./instrument.js', import.meta.url), 'utf8') });
+const browser = await page.eval(`({ dpr: devicePixelRatio, viewport: innerWidth + 'x' + innerHeight, ua: navigator.userAgent, refresh: 0 })`);
+const run = { date: new Date().toISOString(), base: BASE, his: HIS, fit: FIT, window: `${WIDTH}x${HEIGHT}`, browser, sampleSeconds: SAMPLE_S, settleSeconds: SETTLE_S, states: STATES, machineStart: machineNow(), samples: [] };
+const save = () => writeFileSync(OUT, JSON.stringify(run, null, 1));
+
+const HOOK = `(() => {
+  const H = window.breaklineDiagnostics, m = H.mode, P = window.__g13;
+  let root = H.water.mesh; while (root.parent) root = root.parent;
+  const fam = new Map([[H.water.mesh, 'tank'], [m.farField.mesh, 'far ocean'], [m.seabed.mesh, 'seabed+sand+land']]);
+  if (m.edgeBand?.mesh) fam.set(m.edgeBand.mesh, 'edge band');
+  const surferRoots = [m.surfer?.group, m.board].filter(Boolean);
+  const tagAll = () => root.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isSprite || o.isLine || o.isLineSegments)) return;
+    let f = fam.get(o);
+    if (!f) { let p = o; while (p && !f) { if (surferRoots.includes(p)) f = 'surfer+board'; p = p.parent; } }
+    P.familyHook(o, f ?? (o.isPoints ? 'spray+bubbles' : 'foam+lip+sky+other'));
+  });
+  tagAll(); setInterval(tagAll, 1000);
+  if (!P.hooked && !P.frameOnly) {
+    const w = H.water.mesh, before = w.onBeforeRender;
+    w.onBeforeRender = function (renderer, scene, ...rest) { if (!P.hooked) P.hook(renderer, root); return before.call(this, renderer, scene, ...rest); };
+  }
+  P.splitOn = !P.frameOnly;
+  return true;
+})()`;
+
+const SUMMARY = `(() => {
+  const P = window.__g13; P.stop();
+  const q = (v, p) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };
+  const r = (v) => v === null || v === undefined ? null : +v.toFixed(3);
+  const out = { frames: P.frames.length };
+  for (const mode of ['whole', 'split']) {
+    const fr = P.frames.filter((f) => f.mode === mode && f.draws > 0);
+    const labels = [...new Set(fr.flatMap((f) => Object.keys(f.ms)))];
+    const total = fr.map((f) => Object.values(f.ms).reduce((a, b) => a + b, 0));
+    out[mode] = { n: fr.length, gpuTotalP50: r(q(total, 0.5)), gpuTotalP95: r(q(total, 0.95)),
+      passes: Object.fromEntries(labels.map((l) => [l, { p50: r(q(fr.map((f) => f.ms[l] ?? 0), 0.5)), mean: r(fr.reduce((s, f) => s + (f.ms[l] ?? 0), 0) / fr.length) }])) };
+  }
+  const drawn = P.frames.filter((f) => f.draws > 0);
+  out.cpuWorkP50 = r(q(drawn.map((f) => f.work), 0.5)); out.drawsP50 = q(drawn.map((f) => f.draws), 0.5); out.cpuWorkP95 = r(q(drawn.map((f) => f.work), 0.95));
+  out.warnsPerFrame = r(q(drawn.map((f) => f.warns), 0.5)); out.warnMsP50 = r(q(drawn.map((f) => f.warnMs), 0.5));
+  const iv = P.intervals; out.intervalP50 = r(q(iv, 0.5)); out.intervalP95 = r(q(iv, 0.95));
+  // Drawn frames per second, from the drawn callbacks' times.
+  const times = drawn.map((f) => f.time).sort((a, b) => a - b);
+  out.drawnFps = times.length > 1 ? +((times.length - 1) / ((times.at(-1) - times[0]) / 1000)).toFixed(1) : null;
+  const sea = P.sea; out.seaRate = sea.length > 1 ? +((sea.at(-1)[1] - sea[0][1]) / ((sea.at(-1)[0] - sea[0][0]) / 1000)).toFixed(3) : null;
+  const c = document.querySelector('canvas'); out.canvas = c ? c.width + 'x' + c.height : null;
+  out.glow = !!window.breaklineDiagnostics.glow(); out.glowSamples = window.breaklineDiagnostics.glow()?.settings.samples ?? 0;
+  out.mapEdge = new URLSearchParams(location.search).get('mapEdge') ?? 'off';
+  out.guard = window.breaklineSeaGuard ? { level: window.breaklineSeaGuard.level, step: window.breaklineSeaGuard.step } : null;
+  return out;
+})()`;
+
+async function applyState(state) {
+  const msaa = state === 'g4' ? '4' : '2';
+  await page.eval(`(() => {
+    const u = new URL(location.href); u.searchParams.set('glowMsaa', '${msaa}'); history.replaceState(null, '', u);
+    window.__g13.quietWarn = ${state === 'quiet'};
+    window.breaklineDiagnostics.setGlow(${state === 'g2' || state === 'g4'});
+    return true; })()`);
+}
+
+async function sampleStates(load, camera, round) {
+  for (const state of round % 2 ? [...STATES].reverse() : STATES) {
+    await applyState(state);
+    if (camera === 'his') await page.eval(`(() => { const f = window.breaklineLab.fly; f.position.set(${FIT.eye.join(',')}); f.yaw = ${FIT.yaw} * Math.PI / 180; f.pitch = ${FIT.pitch} * Math.PI / 180; return true; })()`);
+    await sleep(SETTLE_S * 1000);
+    await page.eval('window.__g13.start()');
+    await sleep(SAMPLE_S * 1000);
+    await page.eval('window.__g13.stop()');
+    await sleep(400);
+    const s = await page.eval(SUMMARY);
+    run.samples.push({ load, camera, state, round, ...s, machine: { load: loadavg().map((v) => +v.toFixed(2)) } });
+    save();
+    console.log(`${load.padEnd(14)} ${camera.padEnd(5)} ${state.padEnd(5)} r${round} gpu ${s.whole.gpuTotalP50}/${s.whole.gpuTotalP95} ms  cpu ${s.cpuWorkP50}/${s.cpuWorkP95}  fps ${s.drawnFps}  int ${s.intervalP50}/${s.intervalP95}  sea ${s.seaRate}  ${s.canvas} glow ${s.glowSamples} warns ${s.warnsPerFrame} (${s.warnMsP50} ms)`);
+  }
+}
+
+const onScreen = (name) => page.waitFor(`document.querySelector('#app')?.dataset.screen === ${JSON.stringify(name)}`, 120000);
+try {
+  for (let round = 0; round < ROUNDS; round += 1) {
+    for (const load of round % 2 ? [...LOADS].reverse() : LOADS) {
+      const [preset, edge] = load.split(':');
+      const graphics = { preset, ...PRESET[preset], glow: false, glowAntialias: 2 };
+      const settings = { graphics, detected: { preset: 'high', water: 'accurate', lowPerformance: false, adapter: 'x' }, gameplay: { showTelemetry: true }, seen: { rideHints: true, lowPerformanceNotice: true } };
+      const url = `${BASE}?diagnostics&${HIS}${edge === 'natural' ? '&mapEdge=natural' : ''}`;
+      run.samples.push({ load, round, marker: 'load', machine: machineNow() });
+      await page.eval(`localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))}); location.href = ${JSON.stringify(url)}; true`);
+      await sleep(1500);
+      await page.waitFor(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending') && !!window.breaklineDiagnostics`, 120000);
+      await page.eval(`(() => { const s = document.createElement('style'); s.textContent = '.ride-telemetry { visibility: hidden !important; }'; document.head.append(s); return true; })()`);
+      await sleep(2000);
+      await page.eval(HOOK);
+      // The ride camera.
+      await page.click('.tile', 'Surf'); await onScreen('surf'); await sleep(600);
+      await page.click('.spot-card', 'Canyon'); await sleep(300);
+      await page.click('.segmented button', 'Big'); await sleep(300);
+      await page.click('.button-primary', 'Paddle out'); await onScreen('ride');
+      await sleep(5000);
+      await page.eval(HOOK);
+      await sampleStates(load, 'ride', round);
+      await page.press('Escape'); await onScreen('pause');
+      await page.click('button', 'Quit to menu'); await onScreen('menu');
+      // His pulled-back camera.
+      await page.click('.tile', 'Wave Lab'); await onScreen('wavelab');
+      await sleep(6000);
+      await page.eval(HOOK);
+      await sampleStates(load, 'his', round);
+      await page.press('Escape'); await onScreen('pause');
+      await page.click('button', 'Quit to menu'); await onScreen('menu');
+    }
+  }
+} finally {
+  run.machineEnd = machineNow();
+  save();
+  await page.close();
+}

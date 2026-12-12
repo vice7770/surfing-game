@@ -1,0 +1,10 @@
+{
+ "sw": 1280, "sh": 802,
+ "options": ["now", "A2 soft bar edges", "C2 band hands over by 16-60 m"],
+ "cams": {
+  "his": { "eye": [-41.88, 120, 130], "yaw": 158, "pitch": -33.5, "fov": 52 },
+  "rider-offshore": { "eye": [190, 3, -40], "yaw": 195, "pitch": -9, "fov": 52 },
+  "rider-toward-edge": { "eye": [120, 3, -100], "yaw": 90, "pitch": -9, "fov": 52 },
+  "middle": { "eye": [-20, 40, 30], "yaw": 157, "pitch": -17, "fov": 52 }
+ }
+}
