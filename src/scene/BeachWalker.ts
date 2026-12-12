@@ -137,6 +137,7 @@ export class BeachWalker {
     this.carryPose.headYaw = 0;
     this.blendCarryPose(0, 1);
     this.pose();
+    this.surfer?.hair?.reset();
   }
 
   update(dt: number, input: Vector3, terrain: BeachWalkerTerrain): readonly BeachFootContact[] {
@@ -180,6 +181,7 @@ export class BeachWalker {
     const lookAhead = Math.max(-0.26, Math.min(0.26, (turn - step) * 0.65));
     this.carryPose.headYaw += (lookAhead - this.carryPose.headYaw) * (1 - Math.exp(-18 * dt));
     this.pose(terrain.heightAt);
+    this.surfer?.hair?.update(dt);
     return this.landed;
   }
 

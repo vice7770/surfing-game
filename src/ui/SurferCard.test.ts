@@ -19,7 +19,10 @@ describe('surferModel', () => {
   it('names the sexes, and offers the looks of the chosen one', () => {
     const model = surferModel({ ...DEFAULT_SURFER, body: 'surfer4' });
     expect(rowOf(model, 'sex').options.map((option) => [t(option.label), option.selected])).toEqual([['Woman', false], ['Man', true]]);
-    expect(rowOf(model, 'look').options.map((option) => [option.value, option.selected])).toEqual([['1', false], ['2', true]]);
+    expect(rowOf(model, 'look').options.map((option) => [option.value, option.selected])).toEqual([['1', false], ['2', true], ['3', false]]);
+    expect(t(rowOf(model, 'look').options[2].label)).toBe('Kai · AUS');
+    expect(pickPatch({ ...DEFAULT_SURFER, body: 'surfer3' }, 'look', '3')).toEqual({ body: 'surfer5' });
+    expect(pickPatch({ ...DEFAULT_SURFER, body: 'surfer5' }, 'sex', 'female')).toEqual({ body: 'surfer1' });
   });
 
   it('shows each colour as its swatch', () => {

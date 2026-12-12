@@ -4,9 +4,9 @@
  * flat water. `?sky=dawn|midday|sunset` picks the sky, `?row=r&col=c` draws one
  * tile full size, and `?sun` looks along the sun to check that the photo's sun
  * and the light's glint line up. `?riding` draws Part B's riding moments instead,
- * each simulated by the real rider (Regular rows 1 and 3, Goofy rows 2 and 4).
+ * each simulated by the real rider (Regular rows 1, 3 and 5, Goofy rows 2 and 4).
  * `?stances` draws every stance of the stance map for one surfer
- * (`&surfer=0–3`, `&side=goofy`), each beside its reference figure (magenta,
+ * (`&surfer=0–4`, `&side=goofy`), each beside its reference figure (magenta,
  * built from the map's targets on the surfer's own proportions) with the
  * measures the drawn body misses listed under it. `?motion=id,id…` plays stance
  * recipes one after another in real time on one surfer (`&surfer`, `&side`),
@@ -20,6 +20,7 @@ import {
   BufferGeometry, DirectionalLight, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera,
   PlaneGeometry, Points, PointsMaterial, Quaternion, Scene, Vector3, WebGLRenderer, type Bone,
 } from 'three';
+import { SURFER_BODIES } from '../game/SurferChoice';
 import { buildBoardShape } from '../physics/boardShape';
 import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
@@ -42,15 +43,15 @@ const params = new URLSearchParams(window.location.search);
 // The turning body's switches, as in the game (`?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on`).
 Object.assign(RIG_SWITCHES, turnBodySwitches(window.location.search));
 const timeOfDay = (params.get('sky') ?? 'midday') as TimeOfDay;
-const SURFERS = ['surfer1', 'surfer2', 'surfer3', 'surfer4'];
-/** One outfit each, so the sheet shows all four: the women in the full suit and the bikini, the men in the shorts and the spring suit. */
-const DRESS: readonly OutfitId[] = ['fullsuit', 'vestBikini', 'vestShorts', 'springsuit'];
+const SURFERS = SURFER_BODIES.map(({ id }) => id);
+/** Include all four outfits across the roster. */
+const DRESS: readonly OutfitId[] = ['fullsuit', 'vestBikini', 'vestShorts', 'springsuit', 'fullsuit'];
 const TILE = { width: 300, height: 360 };
 const riding = params.has('riding');
 const stances = params.has('stances');
 const COLUMNS = riding ? RIDING_MOMENTS.length : 6;
 /** The stances view: one surfer, its stance (Regular or Goofy), the map's stances six to a row. */
-const STANCE_SURFER = Math.min(3, Math.max(0, Number(params.get('surfer') ?? 0)));
+const STANCE_SURFER = Math.min(SURFERS.length - 1, Math.max(0, Number(params.get('surfer') ?? 0)));
 const STANCE_SIDE = params.get('side') === 'goofy' ? 'goofy' : 'regular';
 const ROWS = stances ? Math.ceil(STANCES.length / COLUMNS) : SURFERS.length;
 const status = document.getElementById('status')!;
@@ -238,7 +239,7 @@ async function main(): Promise<void> {
     }
   }
   status.textContent = riding
-    ? `${entry.id} · riding · rows ${SURFERS.join(', ')} (regular, goofy, regular, goofy) · columns ${RIDING_MOMENTS.join(', ')}`
+    ? `${entry.id} · riding · rows ${SURFERS.join(', ')} (regular, goofy, regular, goofy, regular) · columns ${RIDING_MOMENTS.join(', ')}`
     : `${entry.id} · rows ${SURFERS.join(', ')} in ${DRESS.join(', ')} · columns prone, standing, fallen × chase, 1.5 m · head ${POINT.head}`;
   (window as unknown as { sheetReady: boolean }).sheetReady = true;
 }

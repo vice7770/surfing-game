@@ -11,7 +11,7 @@ describe('the surfer choice', () => {
     expect(surferHeight()).toBe(1.75);
   });
 
-  it('offers the four committed bodies, each with its sex', () => {
+  it('offers the committed bodies, each with its sex', () => {
     expect(SURFER_BODIES.map(({ id, sex }) => ({ id, sex }))).toEqual(surferManifest.surfers.map(({ id, sex }) => ({ id, sex })));
   });
 
@@ -19,7 +19,9 @@ describe('the surfer choice', () => {
     expect(surferBody('female', 1)).toBe('surfer1');
     expect(surferBody('male', 2)).toBe('surfer4');
     for (const body of SURFER_BODIES) expect(surferBody(sexOf(body.id), lookOf(body.id))).toBe(body.id);
-    expect(looksFor('male')).toEqual([1, 2]);
+    expect(looksFor('male')).toEqual([1, 2, 3]);
+    expect(looksFor('female')).toEqual([1, 2]);
+    expect(sanitizeSurfer({ ...DEFAULT_SURFER, body: 'surfer5' }, DEFAULT_SURFER).body).toBe('surfer5');
     // A look this sex does not have falls back to its first.
     expect(surferBody('male', 9)).toBe('surfer3');
   });

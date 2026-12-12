@@ -72,10 +72,14 @@ def build(recipe):
     fit(asset("eyes", "high-poly", "mhclo"), basemesh, "Eyes", "GAMEENGINE")
     fit(asset("eyebrows", recipe["eyebrows"], "mhclo"), basemesh, "Eyebrows", "GAMEENGINE")
     fit(asset("eyelashes", recipe["eyelashes"], "mhclo"), basemesh, "Eyelashes", "GAMEENGINE")
-    fit(asset("hair", recipe["hair"], "mhclo"), basemesh, "Hair", "GAMEENGINE")
+    hair = fit(asset("hair", recipe["hair"], "mhclo"), basemesh, "Hair", "GAMEENGINE")
     proxy = fit(asset("proxymeshes", recipe["proxy"], "proxy"), basemesh, "Proxymeshes", "NONE")
     HumanService.set_character_skin(asset("skins", recipe["skin"], "mhmat"), basemesh, bodyproxy=proxy, skin_type="GAMEENGINE")
     TargetService.bake_targets(basemesh)
+    if recipe.get("style") == "swept":
+        sys.path.insert(0, os.path.dirname(__file__))
+        from swept_hair import swept_hair
+        swept_hair(hair)
     basemesh.name = "LOD0"
     proxy.name = "LOD1"
     rig.name = "Armature"
@@ -92,7 +96,7 @@ def build(recipe):
         export_image_format="WEBP", export_image_quality=85, export_materials="EXPORT",
     )
     return {"id": recipe["id"], "file": f"surfers/{recipe['id']}.glb", "sex": recipe["sex"],
-            "skin": recipe["skin"], "hair": recipe["hair"], "lods": ["LOD0", "LOD1"]}
+            "skin": recipe["skin"], "hair": recipe.get("style", recipe["hair"]), "lods": ["LOD0", "LOD1"]}
 
 
 def main():

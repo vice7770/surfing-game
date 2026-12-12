@@ -400,7 +400,7 @@ class SurfGame {
   }
 
   /** Apply the graphics settings (plan P8): resolution, frame limit, and what is drawn; water changes wait for the next wave. */
-  /** Ride as the player's surfer (G7 Part B); `?surfer=surfer1…4` still picks the body (dev flag). */
+  /** Ride as the player's surfer (G7 Part B); `?surfer=surfer1…5` still picks the body (dev flag). */
   setSurfer(choice: SurferSettings): void {
     const body = SURFER_BODIES.find((candidate) => candidate.id === devParam('surfer'))?.id;
     this.surferChoice = body ? { ...choice, body } : choice;

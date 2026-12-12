@@ -2,6 +2,7 @@ import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Mate
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { HairMotion } from './HairMotion';
 import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
@@ -51,6 +52,8 @@ export function capTextures(root: Object3D, cap: number, resize: ResizeImage = c
 export class SkinnedSurfer {
   readonly group = new Group();
   private readonly body: PosedBody;
+  readonly hair?: HairMotion;
+  private readonly locks?: SkinnedMesh;
   private readonly bodies: SkinnedMesh[] = [];
   private outfit: OutfitId = 'fullsuit';
   /** Beyond this camera distance the low-poly body is drawn, m (the graphics preset's level of detail). */
@@ -94,6 +97,16 @@ export class SkinnedSurfer {
   private constructor(scene: Object3D) {
     scene.updateMatrixWorld(true);
     const bones = new Map<string, Bone>();
+    const looseHair: SkinnedMesh[] = [];
+    const eyes = scene.getObjectByName('Humanhigh-poly') as Mesh | undefined;
+    const eyeCentre = new Vector3();
+    if (eyes) {
+      eyes.geometry.computeBoundingBox();
+      eyes.geometry.boundingBox!.getCenter(eyeCentre);
+      eyeCentre.z = eyes.geometry.boundingBox!.max.z;
+    }
+    this.locks = scene.getObjectByName('Humanlocks') as SkinnedMesh | undefined;
+    const isKai = !!this.locks;
     scene.traverse((object) => {
       if ((object as Bone).isBone) bones.set(object.name, object as Bone);
       const mesh = object as SkinnedMesh;
@@ -104,13 +117,15 @@ export class SkinnedSurfer {
       mesh.receiveShadow = true;
       const source = mesh.material as MeshStandardMaterial;
       if (BODY.test(mesh.name)) {
-        mesh.material = dressMaterial(wetMaterial(source, 'skin'), this.colors);
+        mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
         this.bodies.push(mesh);
       } else {
-        mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards');
+        if (/^Human\.(braid01|ponytail01|locks|swept)$/.test(source.name)) looseHair.push(mesh);
+        mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards', isKai);
       }
     });
     if (!this.bodies.length) throw new Error('The surfer model has no skinned body (LOD0/LOD1).');
+    if (looseHair.length && eyes) this.hair = new HairMotion(looseHair, eyeCentre.y);
     this.body = new PosedBody(bones);
     this.group.add(scene);
     this.setOutfit(this.outfit);
@@ -119,13 +134,17 @@ export class SkinnedSurfer {
   /** Forgets the drawn body's motion: the next update is drawn as the rig solves it (the surfer sheet's tiles). */
   resetMotion(): void {
     this.body.reset();
+    this.hair?.reset();
   }
 
   /** Poses the skeleton at the rider (the rig and the smoothing layer), and picks the body's level of detail from the camera's distance. */
   update(state: RiderVisualState, cameraPosition?: Vector3): void {
     this.body.update(state);
+    this.hair?.atTime(state.clock);
     if (!cameraPosition) return;
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
+    // Retain the textured underlayer when the individual locks become subpixel.
+    if (this.locks) this.locks.visible = !far;
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
   }
 
