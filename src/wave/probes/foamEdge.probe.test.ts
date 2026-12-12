@@ -25,7 +25,7 @@ import { DRAWN_BAND } from '../drawnBand';
  * Opt-in: PROBE=1 SEA=<file> CONFIG=<json file> [SECONDS] [SAMPLE] [LONG] [DUMP=1] [NOCLIP=1] [BANDREACH=lens] [PROFILE] [OUT: JSON].
  */
 describe.runIf(process.env.PROBE && process.env.SEA)('the foam-edge probe', () => {
-  it('finds the band past the water\'s edge and the pieces it came from', () => {
+  it.skipIf(process.env.FLICKER)('finds the band past the water\'s edge and the pieces it came from', () => {
     const parsed = JSON.parse(readFileSync(process.env.CONFIG!, 'utf8'));
     const config = (typeof parsed === 'string' ? JSON.parse(parsed) : parsed) as SurfZoneConfig;
     if (process.env.NOCLIP) (DRAWN_BAND as unknown as { dryDepth: number }).dryDepth = Number.NEGATIVE_INFINITY;
@@ -128,5 +128,102 @@ describe.runIf(process.env.PROBE && process.env.SEA)('the foam-edge probe', () =
     const out = { sea: process.env.SEA, seconds, samples: samples.length, withFinger, longest, list: samples };
     writeFileSync(process.env.OUT ?? 'foam-edge.json', JSON.stringify(out, null, 1));
     console.log(`samples ${samples.length}, with a finger ${withFinger}, longest ${JSON.stringify(longest)}`);
+  }, 1_800_000);
+
+  /**
+   * FLICKER=1 (G14, the coordinator's refinement 1): does the water's-edge cut flicker as the swash's edge moves step to
+   * step? WARM s of the restored sea first (the band's memory starts empty), then every step for SECONDS. Each drawn entry
+   * (scale 0.2 or more) is matched to the step before's in its column by the nearest crest within MATCH m. Per step:
+   * - toggles: entries drawn this step with no match the step before, plus the reverse, split by whether the crest lies
+   *   within 3 m of the column's first cell under `dryDepth` shoreward of it ("edge") or not ("water");
+   * - cut toes (toe at the cut, `clipToWater`'s face): the step-to-step change of the toe where it was cut at either
+   *   step, and how often it turns back by a cell or more right after moving a cell or more the other way.
+   * NOCLIP=1 and BANDREACH=lens as above. OUT: JSON.
+   */
+  it.runIf(process.env.FLICKER)('counts the band at the water\'s edge blinking or jumping step to step', () => {
+    const parsed = JSON.parse(readFileSync(process.env.SEA!.replace(/\.bin$/, '.config.json'), 'utf8'));
+    const config = (typeof parsed === 'string' ? JSON.parse(parsed) : parsed) as SurfZoneConfig;
+    if (process.env.NOCLIP) (DRAWN_BAND as unknown as { dryDepth: number }).dryDepth = Number.NEGATIVE_INFINITY;
+    const dry = 0.02;
+    const simulation = new SurfZoneSimulation({ ...config, compute: 'cpu', ...(process.env.BANDREACH === 'lens' ? { bandReach: 'lens' } : {}) } as SurfZoneConfig, 'warm');
+    simulation.importState(decodeSurfZoneState(new Uint8Array(inflateSync(readFileSync(process.env.SEA!)))));
+    const { solver } = simulation;
+    const { nx, nz, zCenters } = solver;
+    // The grid's spacing across the shore where z lies (the grid is finer toward the beach).
+    const cellAt = (z: number) => { let iz = 1; while (iz < nz - 1 && zCenters[iz] < z) iz += 1; return zCenters[iz] - zCenters[iz - 1]; };
+    const cells: number[] = [];
+    const table = new Float32Array(ROLLER_SLOTS * nx * ROLLER_STRIDE);
+    const look = new Float32Array(ROLLER_SLOTS * nx * BAND_LOOK_STRIDE);
+    const MATCH = Number(process.env.MATCH ?? 0.6);
+    // The first cell under 2 cm shoreward of z in a column, as the cut finds it (its face), or +Infinity.
+    const edgeFrom = (column: number, z: number) => {
+      let iz = 0;
+      while (iz < nz && zCenters[iz] < z) iz += 1;
+      for (; iz < nz; iz += 1) if (!(solver.h[iz * nx + column] >= dry)) return iz > 0 ? Math.max(z, 0.5 * (zCenters[iz - 1] + zCenters[iz])) : z;
+      return Number.POSITIVE_INFINITY;
+    };
+    type E = { crest: number; toe: number; cut: boolean; edge: boolean; matched: boolean; dz: number };
+    const read = () => {
+      const cols: E[][] = [];
+      for (let column = 0; column < nx; column += 1) {
+        const list: E[] = [];
+        for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+          const o = (slot * nx + column) * ROLLER_STRIDE;
+          if (!(table[o + ROLLER_FIELD.scale] >= 0.2)) continue;
+          const crest = table[o + ROLLER_FIELD.crest];
+          const toe = crest + table[o + ROLLER_FIELD.length];
+          const at = edgeFrom(column, crest);
+          list.push({ crest, toe, cut: Math.abs(toe - at) < 1e-3, edge: at - crest <= 3, matched: false, dz: Number.NaN });
+        }
+        cols.push(list);
+      }
+      return cols;
+    };
+    const warm = Math.round(Number(process.env.WARM ?? 1) * 60);
+    const steps = Math.round(Number(process.env.SECONDS ?? 3) * 60);
+    for (let k = 0; k < warm; k += 1) { simulation.step(1 / 60); simulation.writeRoller(table, look); }
+    let before = read();
+    const perStep: { edgeDrawn: number; waterDrawn: number; edgeToggles: number; waterToggles: number; cut: number }[] = [];
+    const jumps: number[] = [];
+    let turnsBack = 0;
+    let cutTracks = 0;
+    for (let k = 0; k < steps; k += 1) {
+      simulation.step(1 / 60);
+      simulation.writeRoller(table, look);
+      const now = read();
+      const row = { edgeDrawn: 0, waterDrawn: 0, edgeToggles: 0, waterToggles: 0, cut: 0 };
+      for (let column = 0; column < nx; column += 1) {
+        for (const e of now[column]) {
+          if (e.edge) row.edgeDrawn += 1; else row.waterDrawn += 1;
+          if (e.cut) row.cut += 1;
+          let best: E | undefined;
+          for (const p of before[column]) if (!p.matched && Math.abs(p.crest - e.crest) <= MATCH && (!best || Math.abs(p.crest - e.crest) < Math.abs(best.crest - e.crest))) best = p;
+          if (!best) { if (e.edge) row.edgeToggles += 1; else row.waterToggles += 1; continue; }
+          best.matched = true;
+          e.dz = e.toe - best.toe;
+          if (e.cut || best.cut) {
+            jumps.push(Math.abs(e.dz));
+            cutTracks += 1;
+            const cell = cellAt(e.toe);
+            cells.push(cell);
+            if (Math.abs(e.dz) >= cell && Math.abs(best.dz) >= cell && Math.sign(e.dz) !== Math.sign(best.dz)) turnsBack += 1;
+          }
+        }
+        for (const p of before[column]) if (!p.matched) { if (p.edge) row.edgeToggles += 1; else row.waterToggles += 1; }
+      }
+      perStep.push(row);
+      before = now;
+    }
+    const q = (v: number[], p: number) => { const s = [...v].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(3) : null; };
+    const sum = (f: (r: (typeof perStep)[number]) => number) => perStep.reduce((t, r) => t + f(r), 0);
+    const out = {
+      sea: process.env.SEA!.split('/').pop(), arm: process.env.NOCLIP ? 'noclip' : process.env.BANDREACH === 'lens' ? 'lens' : 'fix', steps, cellAtCutToes: q(cells, 0.5),
+      edge: { drawnPerStep: +(sum((r) => r.edgeDrawn) / steps).toFixed(1), togglesPerStep: +(sum((r) => r.edgeToggles) / steps).toFixed(2), togglesMaxStep: Math.max(...perStep.map((r) => r.edgeToggles)) },
+      water: { drawnPerStep: +(sum((r) => r.waterDrawn) / steps).toFixed(1), togglesPerStep: +(sum((r) => r.waterToggles) / steps).toFixed(2), togglesMaxStep: Math.max(...perStep.map((r) => r.waterToggles)) },
+      cutPerStep: +(sum((r) => r.cut) / steps).toFixed(1),
+      cutToe: { tracks: cutTracks, jumpP50: q(jumps, 0.5), jumpP95: q(jumps, 0.95), jumpP99: q(jumps, 0.99), jumpMax: q(jumps, 1), turnsBackByACell: turnsBack },
+    };
+    writeFileSync(process.env.OUT ?? 'foam-edge-flicker.json', JSON.stringify({ ...out, perStep }, null, 1));
+    console.log(`FLICKER ${JSON.stringify(out)}`);
   }, 1_800_000);
 });

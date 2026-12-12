@@ -1,0 +1,25 @@
+{
+ "sea": "sea-335.bin",
+ "arm": "noclip",
+ "steps": 180,
+ "cell": 3.894,
+ "edge": {
+  "drawnPerStep": 16.4,
+  "togglesPerStep": 0.66,
+  "togglesMaxStep": 8
+ },
+ "water": {
+  "drawnPerStep": 253.2,
+  "togglesPerStep": 1.19,
+  "togglesMaxStep": 13
+ },
+ "cutPerStep": 0,
+ "cutToe": {
+  "tracks": 2,
+  "jumpP50": 0.076,
+  "jumpP95": 0.076,
+  "jumpP99": 0.076,
+  "jumpMax": 0.076,
+  "turnsBackByACell": 0
+ }
+}

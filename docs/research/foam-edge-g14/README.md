@@ -189,3 +189,52 @@ The same pins as (a)+(b)'s: the fix with (c) off and on, every drawn entry (scal
 
 - The sea guard never stepped. The band is built in the worker, so its cost shows in the sea rate, which held at 1.00.
 
+## Does the cut flicker? — *the G14 builder (Claude Opus 5.5), 2026-12-12, about 07:00 UTC*
+
+The coordinator asked whether the water's-edge cut blinks or jumps as the swash's edge moves step to step.
+
+### The numbers, CPU pin [M]
+
+`FLICKER=1` in `src/wave/probes/foamEdge.probe.test.ts` restores the sea, warms the band's memory, then reads every step
+(1/60 s) for 3 s. Big starts from 366.3 s after 1 s of warm-up; Practice starts from 335 s after 2 s.
+- **Counted:** drawn entries with scale 0.2 or more, each matched to the step before's entry in its column by the
+  nearest crest within 0.6 m.
+- **A toggle** is an entry with no match one step to the next.
+- **"Edge"** means the crest lies within 3 m of the column's first cell under 2 cm.
+
+The outputs are in `runs/flicker/`.
+
+| Sea, arm | Drawn a step: edge / water | Toggles a step: edge (most in a step) | Toggles a step: water (most) | Cut a step | Cut toe's step-to-step jump: median / 95 % / largest | Turns back by a cell right after a cell's move |
+| --- | --- | --- | --- | --- | --- | --- |
+| Big, no cut | 97.8 / 363.8 | 1.83 (9) | 1.77 (14) | 0 | | |
+| Big, (a)+(b) | 97.8 / 363.8 | **1.83 (9)** | 1.77 (14) | 2.0 | 0 / 0.81 / 1.43 m | **0** of 379 |
+| Big, (a)+(b)+(c) | 97.5 / 363.8 | 1.90 (11) | 1.77 (14) | 0 | 0.49 / 0.58 / 0.58 m | 0 of 3 |
+| Practice, no cut | 16.4 / 253.2 | 0.66 (8) | 1.19 (13) | 0 | | |
+| Practice, (a)+(b) | 16.4 / 253.2 | **0.66 (8)** | 1.19 (13) | 6.3 | 0 / 0.49 / 1.43 m | **0** of 1,143 |
+| Practice, (a)+(b)+(c) | 16.1 / 253.2 | 0.56 (6) | 1.19 (13) | 0.7 | 0 / 0.67 / 1.31 m | 0 of 136 |
+
+- **The cut adds no toggles.** At the edge the count with the cut equals the count without it, step for step. Those
+  toggles are bores being born and dying, at the same rate as on the water.
+- **A cut toe moves with the swash.** Most steps it does not move at all. When it moves, it moves at most one grid cell
+  (the grid is about 1 m across the shore there). It never moves a cell and straight back.
+
+### The picture [M]
+
+`stills/big-366.3-strip-sheet.jpg` and `stills/practice-337.4-strip-sheet.jpg` show 9 frames 1/30 s apart on the GPU
+sea from his camera, cropped to the run-ups. Each crop has the start of the branch above the fix.
+- Big: the bowl and the right bar. Practice: the left run-up and the right bar.
+- The remaining teeth in the bowl hold still from frame to frame. They change only when the next bore arrives (frames
+  7–8), in both rows alike.
+- The share of a crop's pixels changing by more than 24 levels per frame (`scripts/strip-sheet.mjs`):
+
+| Crop | Before | Fix |
+| --- | --- | --- |
+| Big, bowl | 1.86 % | 1.85 % |
+| Big, right bar | 0.79 % | 0.39 % |
+| Practice, left run-up | 0.48 % | 0.48 % |
+| Practice, right bar | 0.04 % | 0.04 % |
+
+### Verdict
+
+The cut does not flicker. No entry blinks in or out because of it, and no toe jumps a cell back and forth.
+

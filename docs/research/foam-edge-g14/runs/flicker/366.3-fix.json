@@ -1,0 +1,25 @@
+{
+ "sea": "sea-366.3.bin",
+ "arm": "fix",
+ "steps": 180,
+ "cellAtCutToes": 1,
+ "edge": {
+  "drawnPerStep": 97.8,
+  "togglesPerStep": 1.83,
+  "togglesMaxStep": 9
+ },
+ "water": {
+  "drawnPerStep": 363.8,
+  "togglesPerStep": 1.77,
+  "togglesMaxStep": 14
+ },
+ "cutPerStep": 2,
+ "cutToe": {
+  "tracks": 379,
+  "jumpP50": 0,
+  "jumpP95": 0.814,
+  "jumpP99": 1.107,
+  "jumpMax": 1.429,
+  "turnsBackByACell": 0
+ }
+}
