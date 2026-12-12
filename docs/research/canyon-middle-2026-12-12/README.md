@@ -921,3 +921,15 @@ and beside it). The card follows the view, and `whole` adds a third stretch of s
   `whole`, 100 m out, the still depth is 5.0 m at x 28, 3.2 m at x 36 and 2.4 m at x 44; the edge runs from the shore
   to about 200 m out. It sits at x −2 to 10 on `joined` and x 18 to 30 on `shifted`. It shows in his-camera stills
   as the pale bar's left side. Flaring it was not tried.
+
+**5. The last checks** (06:00 to 06:23 UTC, on 960da1e5; the source is unchanged since 78e1bdc2).
+- **The bed's and the switch's test files:** 176 of 176 pass (`Bathymetry.test.ts`, `PhysicalMode.test.ts`).
+- **The simulation's test file** (109 tests):
+  - its first 64 in file order ran: 63 pass, and the one the brief leaves out of quick checks ("spills at the Canyon
+    at every size") is skipped. These include the middle peak's test and every Canyon test up to the beach peaks';
+  - the nine later Canyon tests ran and pass (the Canyon's own run, the tank's zone, the roller lens);
+  - **36 were not run this round:** the Reef's and Padang Padang's long "holds" runs and the tests after them. I
+    stopped that run to free the machine for round G14's frame-rate window. None of them reads version B's bed.
+- **`tsc -b`:** clean.
+- **Left running: nothing.** The preview on port 5241 is stopped; no Chrome, solver run or test of this round is
+  alive (`ps` and the ports checked at 06:23 UTC).
