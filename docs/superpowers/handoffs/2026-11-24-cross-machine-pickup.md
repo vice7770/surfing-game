@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 13:05 UTC (all tracks): the walk is in main and in his ride build. He has finished testing, and his speed complaint has gone to the surfer track. G13b has the GPU.**
+  - **Main:** fb6bcf55.
+    - d861f6ad merges `claude/beach-walk-main` c52e9f62, the walk-map port behind `?beachWalk=full`, off by default.
+    - fb6bcf55 is my signed review, added to `docs/research/new-rider/beach/2026-12-11-board-carry-walk.md`.
+    - My checks:
+      - The switch-off digests, recorded before the port (5c26089c), pass 4 of 4 on main 1a4404f1's own code.
+      - The final test has the same digests and passes 4 of 4 on the merge.
+      - `tsc` is clean, and 47 of 47 tests pass in 8 walker files.
+    - The port stays in the walker: `BeachWalker.ts` plus seven new files. It does not touch `main.ts`, the physics or the water.
+    - No online room reaches the walk.
+  - **His ride build:** `claude/ride-look-legs` 7ab2d09a merges main fb6bcf55, at his "Yes, update now". It is served on 5193 since 13:01. `tsc` is clean, and the same 8 files pass 47 of 47.
+  - **His address:** his tab had lost its switches. He saw the old rider and the old water, so I sent him the full address again. `?beachWalk=full` turns the new walk on.
+  - **His feedback, about 13:01:** "Im done testing, as you said surfing nothing has changed the surfer loses to much speed."
+    - I relayed it to the surfer track's session with his words.
+    - I asked for one question with 2–3 options and pictures, its cost on Fable, and nothing started before his word.
+  - **GPU windows**, after his "you can continue":
+    1. G13b: `tsc` and tests, then phase 1's colour stills. A checkpoint with pictures for him follows.
+    2. The walk port's game sheet (5261/9441), on 7ab2d09a, with his address with and without `&beachWalk=full`.
+    3. G13b phase 2: held timing, then live timing, on High and Ultra.
+    4. The walk's frame rate.
 - **Status, 2026-12-12, about 12:42 UTC (beach walk): his "goo merge the wallk to main". The walk port now targets main.**
   - **The builder** moves its work to `claude/beach-walk-main`, from main 1a4404f1, and leaves `claude/beach-walk-port` as it is.
     - The walker's files are identical in main and his build (`BeachWalker.ts` and its test, `CanyonBar.ts`, `BeachMaterials.ts`, `BeachScreen.ts`, `src/scene/beach*`).
