@@ -1303,3 +1303,61 @@ His own ride is the next check.
 - drop the values he did not pick, and `rips`.
 
 **Living docs:** none changes while the switch is off by default. The pickup records the round.
+
+## W4c builder (Claude Opus 5.5, 2026-12-12, 12:23 UTC): `joined`, `rips` and `whole` removed
+
+His picks, by 11:38 UTC: "Shifted (Recommended)" and "Merge both (Recommended)". From this commit on,
+`?canyonMiddle` takes one value, `shifted`, under the same name. Nothing he sees changes.
+
+**What changed:**
+- `src/wave/Bathymetry.ts`:
+  - `CanyonMiddle` is `'shifted'` alone.
+  - `CANYON_MIDDLE` now holds `shifted`'s values (tip x 41, −x reach 11, `joinedReach` 23). `CANYON_MIDDLE_SHIFTED`
+    and `CANYON_MIDDLE_WHOLE` are gone.
+  - `CANYON_B_JOINED`, `CANYON_B_RIPS` and `CANYON_B_WHOLE` are gone. `CANYON_B_SHIFTED` stays, with `middle: 1`
+    (was 3). Only `canyonMiddleOn`'s `middle > 0` reads the number.
+  - `canyonBars` builds the one middle bar, its +x arm always joined.
+- `src/game/PhysicalMode.ts`: `canyonMiddleSwitch` accepts `shifted` alone.
+- `src/wave/SurfZoneSimulation.ts`: the config's doc.
+- The tests: the three Bathymetry middle tests are one test on `shifted`. The PhysicalMode and SurfZoneSimulation
+  middle tests check `shifted` alone, and that the removed values read as unknown.
+- Not changed: `src/scene/water/rockBed.ts` (it names no layout) and the room pin `canyonMiddle: undefined` in
+  `src/main.ts`.
+
+**An unknown value**, before and after: the parser trims and lower-cases the value, and anything it does not know
+gives no key, so the sea is version B as it is. `joined`, `rips` and `whole` are now unknown values, so an old
+address with one of them rides version B without the middle peak.
+
+**The bed is unchanged.** The hashes are SHA-256 over float64, first 16 hex digits.
+- **The config:** taken down the game's path (`surfZoneConfigFor`, Canyon, Medium, seed 1) from each address.
+- **The grid:** `createSpot('canyon', 1, …)` depth and material on x −200…200 and z −500…20, every 0.25 m
+  (1601 × 2081 cells).
+- **Also hashed:** the rock cover on the same grid, `canyonBars`' JSON, and a dx 4 sea (the SurfZoneSimulation
+  test's tiny config): its bed, onset factor, join field and readout peaks.
+
+| Address | Depth grid | Sea bed (dx 4) | Onset | Peaks |
+| --- | --- | --- | --- | --- |
+| `&canyonMiddle=shifted`, before (783c29d1, src as 68ba8d3b) | ce7345957a171560 | 8d0c257ba123a55e | 1f74ac8dc59bc643 | 68e1a037b27f9e3b |
+| `&canyonMiddle=shifted`, after | ce7345957a171560 | 8d0c257ba123a55e | 1f74ac8dc59bc643 | 68e1a037b27f9e3b |
+| switch off (`?canyonWaves=true`), 68ba8d3b's B | 7c5ba476cedb6f65 | 63fb86a43bfe5002 | 8ef8635e059a27bd | ca482763566eb7df |
+| switch off, after | 7c5ba476cedb6f65 | 63fb86a43bfe5002 | 8ef8635e059a27bd | ca482763566eb7df |
+| `&canyonMiddle=joined`, after (now unknown) | 7c5ba476cedb6f65 | 63fb86a43bfe5002 | 8ef8635e059a27bd | ca482763566eb7df |
+
+- **Material, rock cover, join field and bars:** these match before and after on every row too. `SHIFTED` in
+  capitals gives the same hashes as `shifted`.
+- **The default (version C):** unchanged (depth 7dacd93d82162994).
+
+**This folder's tools no longer run on this tree.** They stay as the round's history, and they run at the round's
+own commits, the W4b head f689890f or before:
+- `bed-map.ts` and `dip.ts` import the removed constants.
+- `bowl-probe.ts`, `frame-probe.ts` and `step-bench.ts` read `CANYON_MIDDLE`, which now holds `shifted`'s values,
+  not the ruling's x 31.
+- `comb-scan.mjs` and `fps-pair.mjs` pass `--arm` through to the page, so `--arm whole` now loads version B.
+- The copies in `docs/research/foam-edge-g14/scripts/` also take `--arm`, and their usage line names `whole`.
+  G14's own runs used B and his address, not a removed value.
+
+**Checks:**
+- `npx tsc -p tsconfig.json`: clean.
+- `src/wave/Bathymetry.test.ts`: 44 passed (46 before: three middle tests became one).
+- `src/game/PhysicalMode.test.ts`: 130 passed.
+- `src/wave/SurfZoneSimulation.test.ts -t middle`: 1 passed, 108 skipped.
