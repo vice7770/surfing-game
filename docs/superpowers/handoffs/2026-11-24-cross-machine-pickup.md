@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 20:17 UTC (wave, look and beach tracks).**
+  - **The room-bug fix** (`claude/uniform-keep` ddfa230d, from his build d8f5142d) **passes my code review.**
+    - **What it does:** `keepCompiledUniforms` wraps each material's `onBeforeCompile`, so the last compile's uniforms object holds every uniform any of its programs was handed. A cached program that comes back after a room pinned its switch off finds its own uniforms. This is three's rule at `WebGLRenderer.js` 2253/2257.
+    - **The cache key:** wrapping changes `onBeforeCompile.toString()`, which is three's default program key. Every wrapped material sets its own `customProgramCacheKey`, and `hazeMaterial` captures the original source before it wraps. So no key moves, and no two materials can share a program.
+    - **Its evidence:**
+      - the unit test fails without the helper and passes with it;
+      - 192 programs keep the same key and shader digest;
+      - his address's held frames are byte-identical at three cameras.
+    - **Per frame:** no cost, since three uploads only the uniforms a program declares.
+    - **Merging:** it goes into his build at his pre-authorization, together with G15 if G15 passes. That makes one merge, one test run and one 5193 swap after G15's timing.
+  - **Beach run round 3** is at `claude/beach-run-3` 0662f7c3.
+    - **The board at the bar:** the walker now stops when the carried board's nose comes within 9 cm of the bar. On straight approaches the board ends 4–6 cm off and the toes 91–95 cm back. Across 60 drives on four bodies, including 20/40/60° and a 90° turn, no board point enters.
+    - **Round 2's run, in his build and main, clips 68–84 cm into the kiosk.** This round fixes it.
+    - **Frame rate: not timed.** look-g15 has held the timing lock since 19:22. It must be run before any merge.
+    - **Merging:** needs his word. Main has moved (below), so a merge must join `BeachWalker.ts` and `main.ts` and run the tests on surfer5.
+  - **Main moved to 61b39246.** Codex added Kai (surfer5), loose hair, the Medão pavilion, footfall ripples and wet-sand reflections. His build does not have them; merging them needs his word.
 - **Status, 2026-12-12, about 19:37 UTC (surfer track): 3.9t's entry re-run fails A.5 by one ride. Gate A fails, and the round stops for good, by his word.**
   - **Where:**
     - `claude/line-design` fe372c33 is the builder's commit (Opus, no Fable).
