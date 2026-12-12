@@ -326,6 +326,8 @@ export const EN = {
   'settings.water.auto': 'Auto',
   'settings.water.fast': 'Fast',
   'settings.water.accurate': 'Accurate',
+  'settings.beachDetail': 'Beach detail',
+  'settings.beachDetail.help': 'Canyon bar and dunes. Medium adds scanned surfaces, High adds relief and evening lighting, Ultra uses 2K textures and three pendant lights.',
   'settings.seaDetail': 'Sea detail',
   'settings.sea.standard': 'Standard',
   'settings.sea.rich': 'Rich',

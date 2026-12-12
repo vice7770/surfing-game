@@ -335,3 +335,10 @@ describe('SettingsStore online (N1)', () => {
     expect(JSON.parse(storage.data.get(SETTINGS_KEY)!).online.name).toBe('Bea');
   });
 });
+
+it('upgrades beach detail from the previous preset and preserves a custom selection', () => {
+  for (const preset of ['low', 'medium', 'high', 'ultra']) {
+    expect(sanitizeSettings({ graphics: { preset } }, defaultSettings()).graphics.beachDetail).toBe(preset);
+  }
+  expect(sanitizeSettings({ graphics: { preset: 'custom', beachDetail: 'ultra' } }, defaultSettings()).graphics.beachDetail).toBe('ultra');
+});

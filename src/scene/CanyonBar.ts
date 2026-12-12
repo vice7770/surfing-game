@@ -3,6 +3,8 @@ import {
   Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   Object3D, PlaneGeometry, SphereGeometry, SRGBColorSpace,
 } from 'three';
+import type { ConcretePreset } from '../game/Settings';
+import { beachMaterials } from './BeachMaterials';
 import type { beachGround } from '../game/BeachGround';
 
 type Ground = ReturnType<typeof beachGround>;
@@ -22,7 +24,7 @@ export function barLayout(ground: Ground) {
   return { x, z, blocked };
 }
 
-export function canyonBar(ground: Ground) {
+export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: number) {
   const { x, z, blocked } = barLayout(ground);
   const root = new Group();
   root.name = 'Medão • Supertubos';
@@ -37,6 +39,7 @@ export function canyonBar(ground: Ground) {
   const plank = new BoxGeometry();
   const post = new CylinderGeometry(0.5, 0.5, 1, 14);
   const ball = new SphereGeometry(0.5, 12, 8);
+  const lamp = new SphereGeometry(0.5, 12, 8);
   const batches = new Map<BufferGeometry, { transforms: number[]; colors: Color[] }>();
   const part = new Object3D();
   function add(shape: BufferGeometry, color: string, a: number, h: number, b: number,
@@ -90,7 +93,7 @@ export function canyonBar(ground: Ground) {
   for (let i = -6; i <= 6; i++) {
     const h = 2.48 - 0.19 * (1 - (i / 6) ** 2);
     add(post, '#292522', i * 0.54, h + 0.06, 3.16, 0.032, 0.1, 0.032);
-    add(ball, cream, i * 0.54, h, 3.16, 0.085, 0.11, 0.085);
+    add(lamp, cream, i * 0.54, h, 3.16, 0.085, 0.11, 0.085);
     if (i < 6) add(box, '#322f29', (i + 0.5) * 0.54, h + 0.11 + 0.0053 * (i + 0.5),
       3.16, 0.55, 0.014, 0.014, 0, 0, 0.0195 * (i + 0.5));
   }
@@ -109,11 +112,11 @@ export function canyonBar(ground: Ground) {
   ctx.fillStyle = cream;
   ctx.textAlign = 'center';
   ctx.font = 'bold 112px sans-serif';
-  ctx.fillText('M E D Ã O', 512, 122);
+  ctx.fillText('M E D Ã O', 512, 110);
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText('SUPERTUBOS   •   PENICHE', 512, 169);
-  ctx.fillRect(56, 88, 177, 4);
-  ctx.fillRect(791, 88, 177, 4);
+  ctx.fillText('SUPERTUBOS   •   PENICHE', 512, 156);
+  ctx.fillRect(56, 75, 156, 4);
+  ctx.fillRect(812, 75, 156, 4);
   const letters = new CanvasTexture(canvas);
   letters.colorSpace = SRGBColorSpace;
   const sign = new Mesh(new PlaneGeometry(5.15, 0.86), new MeshBasicMaterial({ map: letters, alphaTest: 0.4 }));
@@ -143,7 +146,7 @@ export function canyonBar(ground: Ground) {
   for (const a of [-2.5, -0.5, 1.5]) {
     add(post, '#3c3028', a, 2.64, 1, 0.017, 0.58, 0.017);
     add(ball, oak, a, 2.36, 1, 0.47, 0.31, 0.47);
-    add(ball, cream, a, 2.23, 1, 0.15, 0.14, 0.15);
+    add(lamp, cream, a, 2.23, 1, 0.15, 0.14, 0.15);
   }
 
   // Surf rack, leaning boards and centre stringers.
@@ -243,18 +246,30 @@ export function canyonBar(ground: Ground) {
   const bladeShape = new CylinderGeometry(0.02, 0.5, 1, 3);
   const vertices: number[] = [];
   const indices: number[] = [];
+  const uv: number[] = [];
+  // Ease the crest into the flat beach and use the same section for grass roots.
+  const columns = 23;
   for (let j = 0; j <= 240; j++) {
     const v = j - 120;
-    const y = sand(9, v);
+    const y = sand(8, v);
     const cut = Math.abs(v - crossing) <= 2;
-    vertices.push(8, y - 0.24, v, 12, y + (cut ? 1.1 : ridge(v)), v, 19, y - 1, v);
-    const k = j * 3;
-    if (j) indices.push(k - 3, k, k + 1, k - 3, k + 1, k - 2, k - 2, k + 1, k + 2, k - 2, k + 2, k - 1);
-    if (Math.abs(v - crossing) <= 2) continue;
+    const height = cut ? 1.1 : ridge(v);
+    const profile = (u: number) => {
+      const t = u <= 12 ? (u - 8) / 4 : (19 - u) / 7;
+      return y - 0.06 + (height + 0.06) * t * t * (3 - 2 * t);
+    };
+    for (let column = 0; column < columns; column++) {
+      const u = 8 + column * 0.5;
+      vertices.push(u, profile(u), v);
+      uv.push((u - 8) / 4, v / 4);
+      const k = j * columns + column;
+      if (j && column) indices.push(k - columns - 1, k - 1, k, k - columns - 1, k, k - columns);
+    }
+    if (cut) continue;
     const density = Math.max(0, 4 + 3 * Math.cos(v * 0.45) + 2 * Math.sin(v * 1.12));
     for (let i = 0; i < density; i++) {
       const u = 8.35 + rand() * 3.5;
-      const base = y - 0.24 + (ridge(v) + 0.24) * (u - 8) / 4;
+      const base = profile(u);
       const size = 0.25 + 0.7 * rand();
       for (let blade = 0; blade < 11; blade++) {
         add(bladeShape, rand() > 0.5 ? '#89844a' : '#b2a868', u, base + 0.15 * size, v + rand() * 0.38,
@@ -266,8 +281,7 @@ export function canyonBar(ground: Ground) {
   dunes.setAttribute('position', new Float32BufferAttribute(vertices, 3));
   dunes.setIndex(indices);
   dunes.computeVertexNormals();
-  const duneMaterial = new MeshStandardMaterial({ color: '#e1c79d' });
-  root.add(new Mesh(dunes, duneMaterial));
+  dunes.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   const material = new MeshStandardMaterial({ side: DoubleSide, roughness: 0.86 });
   const grain = document.createElement('canvas');
   grain.width = 128;
@@ -285,21 +299,23 @@ export function canyonBar(ground: Ground) {
   }
   const grainMap = new CanvasTexture(grain);
   grainMap.colorSpace = SRGBColorSpace;
-  const woodMaterial = new MeshStandardMaterial({ map: grainMap, roughness: 0.86 });
+  const finishes = beachMaterials(root, grainMap, sunHeight);
+  finishes.setDetail(detail);
+  root.add(new Mesh(dunes, finishes.sand));
   for (const [geometry, { transforms, colors }] of batches) {
-    const mesh = new InstancedMesh(geometry, geometry === plank ? woodMaterial : material, colors.length);
+    const mesh = new InstancedMesh(geometry, geometry === plank ? finishes.wood : geometry === lamp ? finishes.bulb : material, colors.length);
     mesh.instanceMatrix.array.set(transforms);
     colors.forEach((color, i) => mesh.setColorAt(i, color));
     root.add(mesh);
   }
   return {
-    root, blocked,
+    root, blocked, setDetail: finishes.setDetail,
     dispose() {
       root.removeFromParent();
       letters.dispose();
       board.material.dispose();
       menuMap.dispose();
-      duneMaterial.dispose();
+      finishes.dispose();
       contact.dispose();
       root.traverse(child => {
         if (child instanceof InstancedMesh) child.dispose();
@@ -307,7 +323,6 @@ export function canyonBar(ground: Ground) {
       });
       material.dispose();
       grainMap.dispose();
-      woodMaterial.dispose();
       shadowMaterial.dispose();
       sign.material.dispose();
     },

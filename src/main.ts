@@ -408,6 +408,7 @@ class SurfGame {
 
   applyGraphics(resolved: ResolvedGraphics): void {
     this.graphics = resolved;
+    this.beachBar?.setDetail(resolved.beachDetail);
     this.needsRender = true;
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
@@ -525,7 +526,7 @@ class SurfGame {
     const host = this.physicalMode.host;
     if (!started || !host) return false;
     const terrain = beachGround(host, settings.tide);
-    const bar = canyonBar(terrain);
+    const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', TIMES[conditions.time].sunHeight);
     this.beachBar = bar;
     this.scene.add(bar.root);
     this.beachTerrain = {
