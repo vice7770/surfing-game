@@ -311,10 +311,15 @@ describe('WaterSurface GPU displacement data', () => {
     expect(material.transparent).toBe(true);
     const beach = compile();
     expect(beach).toContain('beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz )');
+    expect(original).not.toContain('beachWaveAt');
+    expect(beach).toContain('beachWaveAt(vWaterWorld.xz, beachWaterDepth)');
     expect(beach.indexOf('float beachClear')).toBeGreaterThan(beach.indexOf('float waterCover'));
     expect(beach).toContain('diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear )');
     expect(material.customProgramCacheKey()).toContain('-beach-shoreline');
+    surface.beachRipples.stamp({ x: 0, z: 0, heading: 0, side: 'left', length: 0.24 }, 0.05);
+    expect(surface.beachRipples.uniforms.beachStepCount.value).toBe(1);
     surface.setBeachShoreline(false);
+    expect(surface.beachRipples.uniforms.beachStepCount.value).toBe(0);
     expect(material.transparent).toBe(false);
     expect(compile()).toBe(original);
     surface.dispose();

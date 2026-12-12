@@ -55,6 +55,7 @@ import { Environment } from './scene/Environment';
 import { canyonBar } from './scene/CanyonBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
 import { BeachReflection } from './scene/BeachReflection';
+import { BeachSpray } from './scene/BeachSpray';
 import { BeachFootprints } from './scene/BeachFootprints';
 import { WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
@@ -157,6 +158,7 @@ class SurfGame {
   private readonly beachInput = new Vector3();
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
+  private beachSpray?: BeachSpray;
   private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
   private beachTerrain?: ReturnType<typeof beachGround>;
@@ -471,6 +473,7 @@ class SurfGame {
     this.configureBeachReflection();
     this.beachWalker?.group.removeFromParent();
     this.beachFootprints?.object.removeFromParent();
+    this.beachSpray?.mesh.removeFromParent();
     this.water.setBeachShoreline(false);
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
     this.waterLightWanted = waterLightOn(this.physicalMode.config);
@@ -542,7 +545,8 @@ class SurfGame {
     this.water.setBeachShoreline(true);
     this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
-    this.scene.add(walker.group, this.beachFootprints.object);
+    this.beachSpray ??= new BeachSpray();
+    this.scene.add(walker.group, this.beachFootprints.object, this.beachSpray.mesh);
     this.resetBeachWalker();
     return true;
   }
@@ -552,7 +556,7 @@ class SurfGame {
     if (this.beachTerrain && (detail === 'high' || detail === 'ultra')) {
       const size = detail === 'ultra' ? 384 : 256;
       if (this.beachReflection) return this.beachReflection.setSize(size);
-      this.beachReflection = new BeachReflection(size, [this.sunlight, this.ambient, this.fill]);
+      this.beachReflection = new BeachReflection(size, [this.sunlight, this.ambient, this.fill], this.water.beachRipples);
       this.scene.add(this.beachReflection.shadow);
     } else {
       this.beachReflection?.dispose();
@@ -568,6 +572,8 @@ class SurfGame {
     const { x, z } = terrain.spawn;
     walker.reset(this.beachCameraTarget.set(x, terrain.heightAt(x, z), z));
     this.beachFootprints?.clear();
+    this.water.beachRipples.clear();
+    if (this.beachSpray) this.beachSpray.mesh.visible = false;
     this.updateBeachCamera(walker.position, 0);
     this.needsRender = true;
   }
@@ -1176,10 +1182,12 @@ class SurfGame {
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     this.water.update();
-    if (beachStep && this.beachTerrain && this.beachFootprints) {
+    if (beachStep && this.beachTerrain && this.beachFootprints && this.beachWalker) {
+      this.water.beachRipples.advance(beachStep.elapsed, this.beachWalker.position);
       for (const contact of beachStep.contacts) {
         const wetness = this.water.beachWetnessAt(contact.x, contact.z);
         this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness);
+        this.water.beachRipples.stamp(contact, this.water.beachDepthAt(contact.x, contact.z));
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z));
     }
@@ -1209,6 +1217,10 @@ class SurfGame {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
       const { heightAt } = this.beachTerrain;
+      if (this.beachSpray) {
+        if (this.graphics?.sprayMist === false) this.beachSpray.mesh.visible = false;
+        else this.beachSpray.update(this.water, heightAt, this.graphics?.particles ?? 'medium');
+      }
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
       const sun = this.currentSunDirection();

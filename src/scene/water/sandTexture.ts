@@ -138,7 +138,7 @@ ${shoreline}
   vec3 sandView = normalize( cameraPosition - vSeabedWorld );
   float sandGrazing = 1.0 - clamp( sandView.y, 0.0, 1.0 );
   float sandFilm = sandExposed * smoothstep( 0.35, 1.0, sandSurfaceDamp + 0.65 * sandPatch.y );
-  sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
+  ${reflection ? 'if (beachSkyGain <= 0.0) ' : ''}sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
   diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
 ${reflection}
 }

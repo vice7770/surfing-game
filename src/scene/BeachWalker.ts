@@ -171,6 +171,7 @@ export class BeachWalker {
       // in the 0.1 s the gait takes to cross from a run to a walk when braking.
       this.carryRun += (this.runStepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
       this.pose(terrain.heightAt);
+      this.surfer?.hair?.update(dt);
       return step.landed;
     }
     const magnitude = Math.min(1, Math.hypot(input.x, input.z));
