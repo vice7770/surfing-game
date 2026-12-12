@@ -5,6 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 12:42 UTC (beach walk): his "goo merge the wallk to main". The walk port now targets main.**
+  - **The builder** moves its work to `claude/beach-walk-main`, from main 1a4404f1, and leaves `claude/beach-walk-port` as it is.
+    - The walker's files are identical in main and his build (`BeachWalker.ts` and its test, `CanyonBar.ts`, `BeachMaterials.ts`, `BeachScreen.ts`, `src/scene/beach*`).
+    - Only `src/ui/App.ts` and `src/main.ts` differ.
+  - **Next:**
+    1. I review its hand-back: the walk is identical with the switch off, and round 1's numbers hold with it on.
+    2. I merge it into main at his word, with `?beachWalk=full` off by default.
+    3. I pull main into his ride build. His "Yes, port it" covers his build.
+    4. The game sheet and frame rate follow, in a GPU window.
+  - **His question about surfing** (about 12:41): since 3.9p's leg-driven press (merged 2026-12-10), the only riding change in his build is today's climb switch, which acts after a fall. The quick stability run on the full merge matched the baseline: 0 regressions and 0 improvements. The new thing to surf is the shifted middle peak.
 - **Status, 2026-12-12, about 12:40 UTC (beach walk): his "Yes, port it". The walk-map round 1 port onto his ride build is dispatched.**
   - **His word:** "Yes, port it", answering "Port my walk round onto your build?". That followed his "did you improve the beach walk?" and my answer: round 1 was never merged, and a trial merge clashes in 10 files.
   - **The builder:**
