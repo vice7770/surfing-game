@@ -45,7 +45,7 @@ import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
-import { DrawnBandBuilder, applyClock, type DrawnBandCounts } from './drawnBand';
+import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -1063,6 +1063,12 @@ export interface SurfZoneConfig {
    * untouched. Absent: as before. Online rooms pin it absent.
    */
   foamBody?: 'band';
+  /**
+   * Round G14's `?bandReach=lens` (docs/research/foam-edge-g14), with `foamBody: 'band'` only: the band's remembered
+   * reach down the face follows the crest's own lens while it is drawn (`DrawnBandBuilder`'s `ownReach`). Drawn only.
+   * Absent: the reach is held (G14's fix alone). Online rooms pin it absent.
+   */
+  bandReach?: 'lens';
   /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
@@ -3163,7 +3169,7 @@ export class SurfZoneSimulation {
     const front = this.spilling!;
     const { nx, nz, zCenters } = this.solver;
     const time = this.solver.time;
-    const builder = this.bandBuilder ??= new DrawnBandBuilder(nx, this.solver.dx);
+    const builder = this.bandBuilder ??= new DrawnBandBuilder(nx, this.solver.dx, undefined, this.config.bandReach === 'lens');
     const entry = this.bandEntry;
     const meta = this.bandMeta;
     const clock = this.bandClock;
@@ -3175,13 +3181,14 @@ export class SurfZoneSimulation {
         const base = entry[ROLLER_FIELD.crest];
         // Phase 0d: a crest the band already drew white keeps that white's clock (`DrawnBandBuilder.clock`).
         const older = builder.clock(column, base, time, clock) ? clock : undefined;
-        if (curl.drawEntry(entry, 0, column, id, front, roller, time, meta, older)) {
+        const inherited = curl.drawEntry(entry, 0, column, id, front, roller, time, meta, older);
+        if (inherited) {
           // As white and as far down the face as the crest was drawn: a new lens's felt scale and length start small.
           applyClock(entry, 0, base, clock);
           builder.noteInherited();
         }
         if (!(entry[ROLLER_FIELD.scale] > 0)) continue;
-        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction });
+        builder.add(column, entry, 0, { base, since: meta.since, age: meta.age, height: meta.height, direction: meta.direction, inherited });
       }
     }
     const white = this.whitewater!;
@@ -3197,6 +3204,23 @@ export class SurfZoneSimulation {
       return most;
     };
     builder.build(into, look && look.length > 0 ? look : undefined, curl.bandAge, curl.bandDirection, whiteOnFace, time);
+    // G14: every entry ends at the water's edge, the first cell from its crest shoreward under `dryDepth` (its face).
+    const { h } = this.solver;
+    const waterEdge = (column: number, crest: number, toe: number) => {
+      let low = 0;
+      let high = nz;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (zCenters[mid] < crest) low = mid + 1;
+        else high = mid;
+      }
+      for (let iz = low; iz < nz && zCenters[iz] <= toe; iz += 1) {
+        if (h[iz * nx + column] >= DRAWN_BAND.dryDepth) continue;
+        return iz > 0 ? Math.max(crest, 0.5 * (zCenters[iz - 1] + zCenters[iz])) : crest;
+      }
+      return toe;
+    };
+    builder.counts.clipped = clipToWater(into, nx, waterEdge);
     this.bandCounts = builder.counts;
     if (this.spilling!.options.drawnEdges) {
       frayBand(into, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, time,

@@ -1,0 +1,81 @@
+=== 350 (a): base vs fix-noclip
+entries (slot, column, sample) 74016; identical 73364; changed 652; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 144; where A ended on water: 508
+  past the water in A: length lost median 0.04 m, largest 122.95 m, gained most 0.15 m; scale changed in 0; crest changed in 0
+     downcoast bar: 24 entries, median 0.53 m, largest 1.22 m
+     upcoast bar and bowl: 120 entries, median 0.04 m, largest 122.95 m
+     samples with one: 39 of 170; first [94.4, 94.6, 94.8, 95, 95.2, 95.4]
+  on water in A: length lost median 1.22 m, largest 62.61 m, gained most 0.15 m; scale changed in 0; crest changed in 0
+     downcoast bar: 166 entries, median 1.22 m, largest 18.77 m
+     middle: 1 entries, median 0.00 m, largest 0.00 m
+     upcoast bar and bowl: 341 entries, median 1.73 m, largest 62.61 m
+     samples with one: 128 of 170; first [92.2, 92.4, 92.6, 92.8, 93, 93.2]
+A past the water by 5 m or more in 46 samples; B in 41
+B past the water by 0.5 m or more (any scale): 899 entries; most 11.55
+A longest 136.881 B longest 71.7
+=== 350 (b): fix-noclip vs fix-clip
+entries (slot, column, sample) 74016; identical 73048; changed 968; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 898; where A ended on water: 70
+  past the water in A: length lost median 3.69 m, largest 12.40 m, gained most -0.53 m; scale changed in 0; crest changed in 0
+     downcoast bar: 368 entries, median 8.07 m, largest 10.64 m
+     middle: 82 entries, median 4.31 m, largest 11.16 m
+     upcoast bar and bowl: 448 entries, median 2.24 m, largest 12.40 m
+     samples with one: 70 of 170; first [93.4, 94.4, 94.6, 94.8, 95, 95.2]
+  on water in A: length lost median 0.81 m, largest 1.34 m, gained most -0.50 m; scale changed in 0; crest changed in 0
+     downcoast bar: 12 entries, median 0.89 m, largest 1.32 m
+     middle: 1 entries, median 0.50 m, largest 0.50 m
+     upcoast bar and bowl: 57 entries, median 0.81 m, largest 1.34 m
+     samples with one: 27 of 170; first [94.2, 94.4, 94.6, 94.8, 95, 95.2]
+A past the water by 5 m or more in 41 samples; B in 0
+B past the water by 0.5 m or more (any scale): 1 entries; most 0.5
+A longest 71.7 B longest 71.7
+=== 350 all: base vs fix
+entries (slot, column, sample) 74016; identical 72534; changed 1482; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 914; where A ended on water: 568
+  past the water in A: length lost median 3.75 m, largest 122.95 m, gained most -0.53 m; scale changed in 0; crest changed in 0
+     downcoast bar: 369 entries, median 8.06 m, largest 11.21 m
+     middle: 82 entries, median 4.31 m, largest 11.16 m
+     upcoast bar and bowl: 463 entries, median 2.32 m, largest 122.95 m
+     samples with one: 74 of 170; first [93.4, 94.4, 94.6, 94.8, 95, 95.2]
+  on water in A: length lost median 1.12 m, largest 62.61 m, gained most 0.15 m; scale changed in 0; crest changed in 0
+     downcoast bar: 178 entries, median 1.22 m, largest 18.77 m
+     middle: 2 entries, median 0.25 m, largest 0.50 m
+     upcoast bar and bowl: 388 entries, median 1.12 m, largest 62.61 m
+     samples with one: 132 of 170; first [92.2, 92.4, 92.6, 92.8, 93, 93.2]
+A past the water by 5 m or more in 46 samples; B in 0
+B past the water by 0.5 m or more (any scale): 1 entries; most 0.5
+A longest 136.881 B longest 71.7
+=== 335 (a): base vs fix-noclip
+entries (slot, column, sample) 67461; identical 67461; changed 0; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 0; where A ended on water: 0
+A past the water by 5 m or more in 5 samples; B in 5
+B past the water by 0.5 m or more (any scale): 348 entries; most 5.78
+A longest 8.689 B longest 8.689
+=== 335 (b): fix-noclip vs fix-clip
+entries (slot, column, sample) 67461; identical 67019; changed 442; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 347; where A ended on water: 95
+  past the water in A: length lost median 3.25 m, largest 6.48 m, gained most -0.53 m; scale changed in 0; crest changed in 0
+     downcoast bar: 179 entries, median 3.48 m, largest 6.48 m
+     upcoast bar and bowl: 168 entries, median 2.57 m, largest 5.43 m
+     samples with one: 52 of 200; first [63, 63.2, 63.4, 63.6, 63.8, 64]
+  on water in A: length lost median 0.76 m, largest 1.44 m, gained most -0.52 m; scale changed in 0; crest changed in 0
+     downcoast bar: 6 entries, median 0.64 m, largest 0.72 m
+     upcoast bar and bowl: 89 entries, median 0.78 m, largest 1.44 m
+     samples with one: 26 of 200; first [62, 62.2, 62.4, 62.6, 62.8, 63]
+A past the water by 5 m or more in 5 samples; B in 0
+B past the water by 0.5 m or more (any scale): 1 entries; most 0.67
+A longest 8.689 B longest 8.689
+=== 335 all: base vs fix
+entries (slot, column, sample) 67461; identical 67019; changed 442; only in A 0; only in B 0
+  changed where A reached past the water by 0.5 m or more: 347; where A ended on water: 95
+  past the water in A: length lost median 3.25 m, largest 6.48 m, gained most -0.53 m; scale changed in 0; crest changed in 0
+     downcoast bar: 179 entries, median 3.48 m, largest 6.48 m
+     upcoast bar and bowl: 168 entries, median 2.57 m, largest 5.43 m
+     samples with one: 52 of 200; first [63, 63.2, 63.4, 63.6, 63.8, 64]
+  on water in A: length lost median 0.76 m, largest 1.44 m, gained most -0.52 m; scale changed in 0; crest changed in 0
+     downcoast bar: 6 entries, median 0.64 m, largest 0.72 m
+     upcoast bar and bowl: 89 entries, median 0.78 m, largest 1.44 m
+     samples with one: 26 of 200; first [62, 62.2, 62.4, 62.6, 62.8, 63]
+A past the water by 5 m or more in 5 samples; B in 0
+B past the water by 0.5 m or more (any scale): 1 entries; most 0.67
+A longest 8.689 B longest 8.689

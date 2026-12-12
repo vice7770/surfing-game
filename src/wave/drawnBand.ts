@@ -25,6 +25,11 @@
  * travel). Only a piece younger than the white it joins takes them, so a crest that stops breaking still fades. A memory is carried at
  * its crest's speed and forgotten `memoryHold` s after it was last drawn.
  *
+ * Round G14 (docs/research/foam-edge-g14, the band on dry sand): the memory's reach is each piece's own below its own
+ * crest line (measured below the oldest piece's, a piece that took the clock gave back more than it took, and the reach
+ * grew every build, to a band 262 m long), and `clipToWater` ends every drawn entry at the water's edge (a remembered
+ * reach does not shrink with a bore running up the beach, whose felt lens does).
+ *
  * It reads the lenses and writes only the drawn copy: the felt table, which the rider meets, is never touched.
  */
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
@@ -49,6 +54,11 @@ export const DRAWN_BAND = {
    * 1/4 s) and far shorter than the next crest's arrival (a wave period, 11–18 s at the Canyon).
    */
   memoryHold: 0.5,
+  /**
+   * A drawn entry ends at the water's edge: its toe is cut at the first cell from its crest shoreward whose water is
+   * shallower than this, m (round G14: the remembered reach drew the band up the dry beach). The comb scan's edge.
+   */
+  dryDepth: 0.02,
 } as const;
 
 /**
@@ -72,6 +82,8 @@ export interface BandPieceLook {
   /** Its wave's H, m, and its peel direction. */
   height: number;
   direction: number;
+  /** Whether it took a remembered crest's clock this build (`applyClock`): its reach is then the memory's, not its own. */
+  inherited?: boolean;
 }
 
 /** What one build did, for the probe and the tests. */
@@ -86,6 +98,8 @@ export interface DrawnBandCounts {
   /** Pieces this build that took an older clock from the memory, and crests the memory holds after it. */
   inherited: number;
   remembered: number;
+  /** Entries `clipToWater` cut at the water's edge after the build (G14; set by its caller, 0 until then). */
+  clipped: number;
 }
 
 /**
@@ -93,7 +107,7 @@ export interface DrawnBandCounts {
  * fray's ages. Scratch is kept between builds (the worker writes one a snapshot).
  */
 export class DrawnBandBuilder {
-  readonly counts: DrawnBandCounts = { pieces: 0, crests: 0, runs: 0, bridged: 0, bridgedColumns: 0, dropped: 0, inherited: 0, remembered: 0 };
+  readonly counts: DrawnBandCounts = { pieces: 0, crests: 0, runs: 0, bridged: 0, bridgedColumns: 0, dropped: 0, inherited: 0, remembered: 0, clipped: 0 };
   private readonly per: number;
   // Pieces per column (at most `per`), and the merged crests per column.
   private readonly pieceCount: Int32Array;
@@ -103,6 +117,7 @@ export class DrawnBandBuilder {
   private readonly pAge: Float64Array;
   private readonly pHeight: Float64Array;
   private readonly pDir: Int8Array;
+  private readonly pInherited: Uint8Array;
   private readonly crestCount: Int32Array;
   private readonly crest: Float32Array;
   private readonly cBase: Float64Array;
@@ -110,6 +125,8 @@ export class DrawnBandBuilder {
   private readonly cAge: Float64Array;
   private readonly cHeight: Float64Array;
   private readonly cDir: Int8Array;
+  /** Each crest's reach for the memory: the farthest any of its drawn pieces reaches below its own crest line, m. */
+  private readonly cReach: Float64Array;
   private readonly cRun: Int32Array;
   // Runs: their columns, first and last crest (index into the crests), the run bridged to next (−1) and from (−1), slot.
   private readonly runStart: Int32Array;
@@ -142,7 +159,12 @@ export class DrawnBandBuilder {
   private lastTime = Number.NEGATIVE_INFINITY;
   private pendingInherited = 0;
 
-  constructor(readonly nx: number, readonly dx: number, per = ROLLER_SLOTS) {
+  /**
+   * `ownReach` (G14's `?bandReach=lens`): a crest's remembered reach is the farthest its pieces that did not take the
+   * clock reach, while any is drawn; only a crest of nothing but newer ids carries the old reach on. Without it, the
+   * reach of every piece, the inheriting ones' too, so a reach is held while the crest is drawn.
+   */
+  constructor(readonly nx: number, readonly dx: number, per = ROLLER_SLOTS, readonly ownReach = false) {
     this.per = per;
     const size = nx * per;
     this.pieceCount = new Int32Array(nx);
@@ -152,6 +174,7 @@ export class DrawnBandBuilder {
     this.pAge = new Float64Array(size);
     this.pHeight = new Float64Array(size);
     this.pDir = new Int8Array(size);
+    this.pInherited = new Uint8Array(size);
     this.crestCount = new Int32Array(nx);
     this.crest = new Float32Array(size * ROLLER_STRIDE);
     this.cBase = new Float64Array(size);
@@ -159,6 +182,7 @@ export class DrawnBandBuilder {
     this.cAge = new Float64Array(size);
     this.cHeight = new Float64Array(size);
     this.cDir = new Int8Array(size);
+    this.cReach = new Float64Array(size);
     this.cRun = new Int32Array(size);
     this.runStart = new Int32Array(size);
     this.runEnd = new Int32Array(size);
@@ -231,6 +255,7 @@ export class DrawnBandBuilder {
     this.pAge[at] = look.age;
     this.pHeight[at] = look.height;
     this.pDir[at] = look.direction < 0 ? -1 : 1;
+    this.pInherited[at] = look.inherited ? 1 : 0;
     this.pieceCount[column] = k + 1;
     return true;
   }
@@ -252,6 +277,7 @@ export class DrawnBandBuilder {
     counts.dropped = 0;
     counts.inherited = 0;
     counts.remembered = 0;
+    counts.clipped = 0;
     for (let column = 0; column < nx; column += 1) {
       counts.pieces += this.pieceCount[column];
       this.mergeColumn(column);
@@ -360,6 +386,8 @@ export class DrawnBandBuilder {
       let scale = 0;
       let top = Number.POSITIVE_INFINITY;
       let bottom = Number.NEGATIVE_INFINITY;
+      let reach = Number.NEGATIVE_INFINITY;
+      let own = Number.NEGATIVE_INFINITY;
       for (let m = k; m <= end; m += 1) {
         const p = base + idx[base + m];
         const o = p * ROLLER_STRIDE;
@@ -368,6 +396,8 @@ export class DrawnBandBuilder {
         scale = Math.max(scale, g);
         top = Math.min(top, piece[o + ROLLER_FIELD.crest]);
         bottom = Math.max(bottom, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length]);
+        reach = Math.max(reach, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
+        if (!this.pInherited[p]) own = Math.max(own, piece[o + ROLLER_FIELD.crest] + piece[o + ROLLER_FIELD.length] - this.pBase[p]);
         if (oldest < 0 || this.pSince[p] > this.pSince[oldest] || (this.pSince[p] === this.pSince[oldest] && g > piece[oldest * ROLLER_STRIDE + ROLLER_FIELD.scale])) oldest = p;
       }
       k = end + 1;
@@ -383,6 +413,8 @@ export class DrawnBandBuilder {
       this.cAge[at] = this.pAge[oldest];
       this.cHeight[at] = this.pHeight[oldest];
       this.cDir[at] = this.pDir[oldest];
+      // `ownReach`: the crest's own lens, while one is drawn, sets the reach remembered (G14, the bowl's comb).
+      this.cReach[at] = this.ownReach && own > Number.NEGATIVE_INFINITY ? own : reach;
       this.cRun[at] = -1;
       crests += 1;
     }
@@ -413,7 +445,9 @@ export class DrawnBandBuilder {
         const age = this.cAge[at];
         this.nextReached[m] = age === age ? time - Math.max(age, since) : time - since;
         this.nextScale[m] = this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.scale];
-        this.nextReach[m] = this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.crest] + this.crest[at * ROLLER_STRIDE + ROLLER_FIELD.length] - this.cBase[at];
+        // Each piece's reach below its own crest line (G14): measured below the oldest piece's instead, a piece that took
+        // the clock gave back the reach plus the gap between the two crest lines, so the reach grew every build.
+        this.nextReach[m] = this.cReach[at];
         n += 1;
       }
       const drawn = n;
@@ -573,4 +607,32 @@ export function applyClock(entry: Float32Array, o: number, base: number, clock: 
   if (entry[o + ROLLER_FIELD.scale] < clock.scale) entry[o + ROLLER_FIELD.scale] = clock.scale;
   const bottom = base + clock.reach;
   if (entry[o + ROLLER_FIELD.crest] + entry[o + ROLLER_FIELD.length] < bottom) entry[o + ROLLER_FIELD.length] = bottom - entry[o + ROLLER_FIELD.crest];
+}
+
+/**
+ * Round G14: each drawn entry in `table` (`ROLLER_FIELD`, slot-major, `nx` columns a slot) cut at the water's edge.
+ * `edge(column, crest, toe)` is where the water first runs out from `crest` shoreward to `toe` in that column (`toe`
+ * where it does not). An entry whose toe lies past it ends there; one whose crest is already dry, or that keeps under
+ * 5 cm (the curl's cut's least), is not drawn. Every entry the water reaches to its toe is left as it was. Returns how
+ * many entries were cut.
+ */
+export function clipToWater(table: Float32Array, nx: number, edge: (column: number, crest: number, toe: number) => number): number {
+  let cut = 0;
+  for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+    for (let column = 0; column < nx; column += 1) {
+      const o = (slot * nx + column) * ROLLER_STRIDE;
+      if (!(table[o + ROLLER_FIELD.scale] > 0)) continue;
+      const crest = table[o + ROLLER_FIELD.crest];
+      const toe = crest + table[o + ROLLER_FIELD.length];
+      const at = edge(column, crest, toe);
+      if (!(at < toe)) continue;
+      cut += 1;
+      if (!(at - crest > 0.05)) {
+        table[o + ROLLER_FIELD.scale] = 0;
+        continue;
+      }
+      table[o + ROLLER_FIELD.length] = at - crest;
+    }
+  }
+  return cut;
 }
