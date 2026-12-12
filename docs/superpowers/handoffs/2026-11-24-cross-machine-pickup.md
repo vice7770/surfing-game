@@ -5,6 +5,35 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 06:31 UTC (wave and look tracks): W4 is handed back and reviewed, with `shifted` recommended to him; W4b runs `shifted`'s finalist checks; G14's fix is built and being timed.**
+  - **W4 hand-back** (`claude/canyon-middle` 84c91999):
+    - `src/` is unchanged since 78e1bdc2, and the room pin is in place.
+    - The README holds checkpoints 1–7, with `his-camera-practice-four.jpg` and `rider-height-practice-four.jpg` at his settings.
+  - **My signed review** (322f3e81, at the end of the README):
+    - Accepted. **The recommendation to him is `shifted`.**
+    - The honest cost: at Medium with the default rule, its bowl loses more. 3 of 44 waves reach the end, against B's 8 and `whole`'s 5.
+    - His decisions, now measured:
+      - the join with the right-hand line;
+      - the right-hand exit, 76 % to 32–41 % under his settings;
+      - the third readout peak;
+      - the straight colour edge.
+    - `rips` stays until he picks.
+  - **W4b** (`BRIEF-shifted.md`; Opus high; measurement only; same branch):
+    - It runs the finalist rows that were run on `whole` alone:
+      - Practice with the default rule, Big, Small, and vb at Medium;
+      - the catch with the same-waves pairing;
+      - the flow over 1800 s, the floor, the drift, the chevrons and the step.
+    - It also measures the dip against the 4.5 m channel rule (`whole` 2.38 m at x 71), the readout, the frame rate at his address, and the simulation file in full.
+    - It holds until G14's fps window ends.
+  - **G14:**
+    - **Interim (06:03):** (a)+(b) clears the band from dry sand. At Big 246 of 751 steps fall to 0; at Practice 24 to 0. The same count of entries is drawn.
+    - **What (a)+(b) leaves:** the bowl's comb on 2–6 cm of water. The reach never shrinks while the bore's lens shortens.
+    - **My call:** commit (a)+(b) as the fix. Step (c), where the reach follows the crest's own lens while it is drawn, goes behind its own dev switch, off and pinned off online.
+    - **The checks on (c):**
+      - the notch check at his 654.58 s sea;
+      - its changes on water, reported separately;
+      - a Practice set with (c) off and on.
+    - **Its fps window** covers all three arms (06:29, about 12 minutes).
 - **Status, 2026-12-12, about 05:52 UTC (wave and look tracks): under his own settings `shifted` is the best balance, so my recommendation moves to it. G14 found the foam band's fault.**
   - **W4 under his settings** (his Practice sea with `barBreak=vb`, seeds 1–3, all four layouts; `claude/canyon-middle` 45d7067f, `runs/his-settings-table.md`; I checked it against the builder's note):
     - **The bowl, same waves at the far end** (u 75–88): `joined` 0.85, `shifted` 0.91, `whole` 0.93 of B's.
