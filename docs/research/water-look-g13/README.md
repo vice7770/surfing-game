@@ -270,3 +270,46 @@ What the pictures show:
 - **C2:** the band past the +x side goes darker (C −5.3, −3.3, −2.7), and its mirrored crest and foam tail shorten. Its few large changes (largest 120) are where that foam is cut.
 - **At rider height,** neither option changes more than 11 levels anywhere, the same as G13 found.
 - **D against G13's frame** (136, 176, 175 then; 111.8, 161.3, 163.7 now): the left bar's area is darker. The sea time differs (298.4 against 274.2 s), and main's new beach, sand and dunes came in with step 0, so this is not a change either option makes. Not split further.
+
+## G13b builder, Claude Opus 5.5: his A2 built as `?barEdge=soft` (2026-12-12, about 13:10 UTC, signed)
+
+His pick at 13:07 UTC: "A2 soft edges". The colour sheets above are the pictures he picked from. Branch `claude/look-g13b`, which carries his ride build 7ab2d09a since a923e0ba.
+
+**The switch:** `?barEdge=soft`, off by default.
+- It reads like the other look switches: it travels in the sea's config as `SurfZoneConfig.barEdge`.
+- It is spread and applied in `PhysicalMode` beside `?farWater`.
+- Online rooms pin it absent (`barEdge: undefined` in `src/main.ts`, beside `farWater: undefined`).
+- Rich only, and drawn only: the solver's bed, the water's heights and everything the rider meets are untouched.
+
+**Where it lives:**
+- `src/scene/water/barEdge.ts`:
+  - `withSoftBarEdges` rewrites the vertex program's one depth line: the sand's (`richBeginNormal`) or, where the bed has a rock floor, `withRockBed`'s;
+  - `barEdgePars` holds the blurred, wandering bed (`waterSoftBed`);
+  - `BAR_EDGE` holds the values: wander 4.5 (about 7 m in all), blur 5 m, fading in from 1 to 2.5 m of depth.
+  - These are G13's probe values, so the look is the sheets' look. A test checks the function's text against the probe's and the depth line's blend against its.
+- `WaterSurface`'s Rich program applies it at the end of its compile, after the rock floor's line, and adds `-bar-edge-soft` to its key when on.
+
+**The programs it touches:**
+- **Changed:** the vertex stage of the tank's Rich program, and so of the programs built from it, the edge band's and the barrel-hole fallback's.
+- **Unchanged:**
+  - every fragment stage;
+  - the Classic look;
+  - the far ocean;
+  - every other mesh.
+
+**Tests** (`src/scene/water/barEdge.test.ts`, 4 tests):
+- the switch, its config and the room pin;
+- the felt water never reads it;
+- its text matches G13's probe;
+- **Off:** the tank's and the band's programs and cache keys are today's, byte for byte, in both looks, with the glow on and off, the map edge on and off, and `?farWater` on and off.
+- **On:** only the Rich vertex stages change, and taking out the switch's own text gives back today's program. The far ocean's program is unchanged.
+
+**Runs** (under nice): `tsc` clean; `barEdge.test.ts`, `farWater.test.ts` and `PhysicalMode.test.ts` 142/142; `mapEdge`, `EdgeBand` and `WaterSurface` 40/40.
+
+**Left to time** (phase 2, in a window):
+- **Held** (`g13b-far-probe.js.txt`, High and Ultra, his camera and the ride camera, glow post off and 2×), three arms ABBA:
+  - both off;
+  - A2;
+  - A2 with `?farWater=band`.
+  This gives A2's own cost (G13 timed the probe's A2 at +0.10 ms at his camera and +0.13 ms at rider height) and the far water's saving on top of A2. The pictures and the pixel pass line compare A2 with and without the far water.
+- **Live** (`g13b-fps.mjs`): his address with `&barEdge=soft` in both arms, `?farWater` off against band.

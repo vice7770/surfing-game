@@ -1,5 +1,7 @@
-// G13b phase 2: `?farWater=band` against off on the held sea (run by g13b-held.mjs; the switch is flipped in the page
-// with `breaklineFarWater`, so both arms draw the same frame of the same sea).
+// G13b phase 2: `?farWater=band` against off on the held sea, with his A2 (`?barEdge=soft`, his pick at 13:07 UTC) on in
+// both, as his address will have it (run by g13b-held.mjs; the switches are flipped in the page with `breaklineFarWater`
+// and `breaklineBarEdge`, so every arm draws the same frame of the same sea). The timing adds a third arm with both off,
+// so A2's own cost is measured: 'none' (both off), 'A2' (barEdge soft), 'A2+band' (and farWater band).
 // 1. Pictures and pixel differences (untimed, 1280x802): his 23:24 camera, the page's ride camera, and rider-height
 //    views around each rider point (behind: 6.5 m back and 2.6 m up, along +x; side: 14 m shoreward and 1.8 m up,
 //    looking at the rider; front: 9 m ahead along +x, 5 m shoreward and 3.5 m up, looking back; the `SpectatorCamera`
@@ -14,9 +16,13 @@ const H = breaklineDiagnostics, m = H.mode;
 const gl = H.canvas.getContext('webgl2');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const setFar = (mode) => { window.breaklineFarWater(mode); };
+const ARMS = { none: ['off', 'off'], A2: ['off', 'soft'], 'A2+band': ['band', 'soft'] };
+const setArm = (arm) => { const [far, bar] = ARMS[arm]; window.breaklineFarWater(far); window.breaklineBarEdge(bar); };
+window.breaklineBarEdge('soft');
 const yawCam = (c) => { const yaw = c.yaw * Math.PI / 180, pitch = c.pitch * Math.PI / 180; const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]; return g13cam(c.eye, c.eye.map((v, i) => v + 100 * f[i]), c.fov ?? 52); };
 const height = (x, z) => m.host.heightAt(x, z);
 const SW = 1280, SH = 802;
+void setFar;
 const out = { diffs: {}, timing: {}, farWater: window.breaklineFarWaterUniforms?.waterFarWater.value.toArray() };
 const images = {};
 
@@ -66,11 +72,11 @@ for (const [name, view] of Object.entries(views)) {
   const cam = view.cam(); cam.aspect = SW / SH; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
   const shots = {};
   for (const mode of ['off', 'band']) {
-    setFar(mode);
+    setArm(mode === 'off' ? 'A2' : 'A2+band');
     for (let k = 0; k < 3; k += 1) H.renderView(cam);
     shots[mode] = { px: read(), bmp: snap() };
   }
-  setFar('off');
+  setArm('A2');
   out.diffs[name] = { whole: stats(shots.off.px, shots.band.px) };
   if (view.rider) out.diffs[name].within30 = stats(shots.off.px, shots.band.px, near30(cam, view.rider));
   pairs[name] = [shots.off.bmp, shots.band.bmp, diffImage(shots.off.px, shots.band.px)];
@@ -83,7 +89,7 @@ const sheet = (names, file, title) => {
   const g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height); g.font = '16px sans-serif'; g.fillStyle = '#fff'; g.fillText(title, 8, 20);
   names.forEach((name, r) => pairs[name].forEach((bmp, i) => {
     const x = i * pw, y = 30 + r * ph; g.drawImage(bmp, x, y, pw, ph);
-    const label = `${name}: ${['farWater off', 'farWater=band', 'difference x8'][i]}`;
+    const label = `${name}: ${['A2, farWater off', 'A2 + farWater=band', 'difference x8'][i]}`;
     g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(x, y, g.measureText(label).width + 16, 26); g.fillStyle = '#fff'; g.fillText(label, x + 8, y + 19);
   }));
   images[file] = c.toDataURL('image/jpeg', 0.9);
@@ -93,7 +99,7 @@ const riderNames = Object.keys(views).filter((n) => views[n].rider);
 if (riderNames.length) sheet(riderNames, 'sheet-far-rider-height.jpg', 'G13b ?farWater=band at rider height (behind, side and front views around each rider point); difference x8');
 const hisFull = document.createElement('canvas'); hisFull.width = SW * 2; hisFull.height = SH + 30;
 { const g = hisFull.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, hisFull.width, hisFull.height); g.font = '16px sans-serif'; g.fillStyle = '#fff';
-  g.fillText('G13b, his 23:24 camera at full size: farWater off (left) and ?farWater=band (right)', 8, 20);
+  g.fillText('G13b, his 23:24 camera at full size, A2 on in both: farWater off (left) and ?farWater=band (right)', 8, 20);
   g.drawImage(pairs.his[0], 0, 30); g.drawImage(pairs.his[1], SW, 30); }
 images['sheet-far-his-full.jpg'] = hisFull.toDataURL('image/jpeg', 0.9);
 
@@ -112,19 +118,20 @@ if (ARGS.rounds) {
   for (const cname of ['his', 'ride']) for (const state of ARGS.states ?? ['off', 'g2']) {
     setGlow(state);
     const cam = views[cname].cam(); cam.aspect = ARGS.w / ARGS.h; cam.updateProjectionMatrix();
-    const arms = ['off', 'band'];
-    for (const a of arms) { setFar(a); for (let k = 0; k < 3; k += 1) H.renderView(cam); finish(); }
-    const rows = { off: [], band: [] };
+    const arms = Object.keys(ARMS);
+    for (const a of arms) { setArm(a); for (let k = 0; k < 3; k += 1) H.renderView(cam); finish(); }
+    const rows = Object.fromEntries(arms.map((a) => [a, []]));
     for (let r = 0; r < (ARGS.rounds ?? 8); r += 1) for (const a of r % 2 ? [...arms].reverse() : arms) {
-      setFar(a); H.renderView(cam); finish();
+      setArm(a); H.renderView(cam); finish();
       const t0 = performance.now();
       for (let f = 0; f < (ARGS.n ?? 12); f += 1) H.renderView(cam);
       finish();
       rows[a].push((performance.now() - t0) / (ARGS.n ?? 12));
       await sleep(ARGS.gap ?? 30);
     }
-    setFar('off');
-    out.timing[`${cname} ${state}`] = { off: st(rows.off), band: st(rows.band), saves: +(q(rows.off, 0.5) - q(rows.band, 0.5)).toFixed(3) };
+    setArm('A2');
+    out.timing[`${cname} ${state}`] = { ...Object.fromEntries(arms.map((a) => [a, st(rows[a])])),
+      a2Costs: +(q(rows.A2, 0.5) - q(rows.none, 0.5)).toFixed(3), bandSaves: +(q(rows.A2, 0.5) - q(rows['A2+band'], 0.5)).toFixed(3) };
   }
   setGlow('off');
 }

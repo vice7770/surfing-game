@@ -59,6 +59,7 @@ import { applyBedDetail, bedDetailUniforms, withBedDetail } from './water/bedDet
 import { applyBedFade, bedFadeMode, bedFadeProgramKey, bedFadeUniforms, onBedFadeChange, withBedFade } from './water/bedFade';
 import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './water/rippleKeep';
 import { farWaterOn, farWaterProgramKey, farWaterUniforms, onFarWaterChange, withFarWater } from './water/farWater';
+import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/barEdge';
 import { withWaterFaceStreaks } from './water/faceStreaks';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
@@ -521,6 +522,8 @@ export class WaterSurface {
           Object.assign(shader.uniforms, farWaterUniforms);
           shader.fragmentShader = withFarWater(shader.fragmentShader);
         }
+        // `?barEdge=soft` (round G13b, his A2): the colour's depth from a blurred, wandering bed; after the rock floor's line.
+        shader.vertexShader = withSoftBarEdges(shader.vertexShader);
         return;
       }
       shader.vertexShader = shader.vertexShader
@@ -543,7 +546,7 @@ export class WaterSurface {
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -568,6 +571,9 @@ export class WaterSurface {
     });
     onFarWaterChange(() => {
       if (this.effectiveLook === 'rich' && !this.vertexNormals) material.needsUpdate = true;
+    });
+    onBarEdgeChange(() => {
+      if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     // Classic reads one switch (`?seeThrough=on`, or `=smooth`): it compiles again only when that one changes.
     let classicSeeThrough = seeThroughKey();

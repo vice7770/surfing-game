@@ -1084,6 +1084,13 @@ export interface SurfZoneConfig {
    */
   farWater?: 'band';
   /**
+   * Round G13b's soft bar edges (`?barEdge=soft`, `src/scene/water/barEdge.ts`, docs/research/water-look-g13; his pick
+   * A2): the depth the tank's Rich colour reads taken from a blurred, wandering bed where the water is deeper than 1 m,
+   * so the bars' straight ends draw as soft edges. Drawn only: nothing here reads it, and the felt water is untouched.
+   * Absent: as before. Online rooms pin it absent.
+   */
+  barEdge?: 'soft';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the

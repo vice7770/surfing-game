@@ -18,7 +18,8 @@ const OUT = argv.find((a) => !a.startsWith('--'));
 const BASE = args.url ?? 'http://127.0.0.1:5251/';
 const ARMS = (args.arms ?? 'off,band').split(',');
 const PRESET_NAME = args.preset ?? 'high';
-const EXTRA = '&canyonMiddle=shifted&bandReach=lens&climbUnder=on';
+// His ride build's switches that draw, and his A2 pick (`&barEdge=soft`, 13:07 UTC), in both arms.
+const EXTRA = '&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft';
 const ROUNDS = Number(args.rounds ?? 2);
 const SAMPLE_S = Number(args.sample ?? 10);
 const SETTLE_S = Number(args.settle ?? 3);
