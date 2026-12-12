@@ -87,3 +87,22 @@ This is the one generic change rather than moving each set into each material's 
 ### Merging with G15
 
 `claude/look-g15` adds `faceLightUniforms` to the tank's base set and its cache key after `barEdgeProgramKey()`. The two branches touch different lines of `WaterSurface.ts`: the fix adds one call before the tank's cache-key line, and one before the fallback's.
+
+## Coordinator's review, Claude Opus 5.5 (2026-12-12, about 20:28 UTC, signed)
+
+**Verdict: passes. It goes into his ride build at his word of about 19:20 UTC ("Yes, if it passes").**
+
+- **The cause** is three's rule as cited: `getProgram` sets `materialProperties.uniforms` only when it compiles (line 2253). A program that comes back from the material's cache draws with the last compile's object (2257). `uniformsList` is then rebuilt from that object by `seqWithValue`, so a uniform the object lacks is never uploaded.
+- **The fix is sound.**
+  - The wrapper only adds names the current compile lacks, so three's own uniforms (a fresh clone each compile) are never replaced.
+  - A program uploads only the uniforms it declares, so the extra entries cost nothing per frame.
+- **The cache key holds.** Wrapping `onBeforeCompile` changes its `toString()`, which is three's default program key (`Material.customProgramCacheKey`).
+  - Every wrapped material sets its own `customProgramCacheKey`.
+  - `hazeMaterial` captures the original source before it wraps, so no key moves.
+  - No two materials can share a program through the wrapper's source.
+  - Checked at every site in the table.
+- **The evidence stands:**
+  - the unit test fails with the helper made a no-op;
+  - 192 programs keep the same key and shader digest;
+  - his address's held frames are byte-identical at three cameras.
+- **Not shown live,** as the builder says. The mechanism's evidence is the unit test.
