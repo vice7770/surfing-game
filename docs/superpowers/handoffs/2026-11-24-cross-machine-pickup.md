@@ -14,7 +14,7 @@
   - **The round:** branch `claude/canyon-middle`, from the ride build 2074edf4. The question and his pictures are at ffc4861f (`docs/research/canyon-middle-2026-12-12/`).
     - The water-physics advisor reads on Fable at xhigh (rule 18). It reads only, so G13's window is undisturbed.
     - A builder (Fable, xhigh) then builds the pick behind a switch, off by default, and the pictures go to him.
-  - **Open:** if he meant only that the swell should show crossing the middle, unbroken, the round becomes a look change.
+  - **His answer** (00:50:20 UTC, to "Should the middle get breaking waves?"): "Yes, breaking waves". The look-only route (unbroken swell made visible) is off.
 - **Status, 2026-12-12, about 00:30 UTC (look track): G13's timing window (B1) runs; the surfer track is paused.**
   - **A2's stills** are done (`claude/look-g13` 07b4f6a7), untimed until B1: softer bar edges, turbidity 2, and the edge band handing over between 16 and 60 m. None of them shows at rider height.
   - **The window** started at 00:30, after the surfer track paused at 00:29:38 (part 7 frozen, the designer and the clip 42 reader held). It lasts about 32 minutes.
