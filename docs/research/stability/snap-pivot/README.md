@@ -453,6 +453,59 @@ The press lasts 1.0 s, so 1.95 s is 0.95 s after the release.
 
 E-c bundled the 50° top with the weight's shift. Amendment B splits them: E-c0 is E-c without the shift. Three things point the same way. The corrected line puts the station for no yaw at 0.57 m, not 0.52 m, so the shift is small. The advisor asked for the split. And clip 42 (relayed by the coordinator) shows the pro's bottom turn as a deep forward fold, with the lean back in the top turn, so nothing filmed supports a weight-back entry. The smoke adds a fourth: the shift as made barely moves the weight inside a window.
 
+### 14.5 Flat water: the rows
+
+The first bench row was written at 01:31:45 UTC, after Amendment B's commit (89c5cda6, 01:31:39). Bundle `b4`. Tables: `<scratch>/39s/read/flat*.md`, made by [tools/p2read.py](tools/p2read.py).
+
+**The controls.**
+- **C1 holds:** A0's 53,402 rows are byte-equal to 3.9r's.
+- **C2 holds:** no ride of any arm differs from A0's before its first window (72 rides an arm, 24 at 5.0 m/s).
+- **C3:** the worst excess over a bound is 0.0001 rad, with one exception that I judge is not the law's. On 5 rides each of E-c and E-c0 (14 and 19 ticks), and on the 5.0 m/s cells of every arm (6 to 32 ticks), the ankle's spring is over the soles' moment while the rest sits at its range's bound. The body is by then further over the rail than the rest reaches, so the two bounds cannot both hold, and the range is the game's own. No such tick exists on E-a or E-b at 7.0 to 11.4 m/s. The reader now counts those ticks apart (`c3r`); that reading was changed after the rows, and the first reading gave 0.3 to 3.2 for those arms.
+- **C4 does not reach 10 %:** the ledger's gap is 0.05 of the water's impulse at the median on A0 (worst 0.25), and 0.13 to 0.31 on the arms (worst 1.4 to 1.5). F4's closure is not shown by this reading on any arm, today's included.
+- **The 5.0 m/s cell** is the nominal 6.0 (4.78 m/s at the press; 5.5 gives 4.26 and 6.5 gives 5.31).
+
+**The lines** (his way, 36 cells at 7.0, 9.4 and 11.4 m/s; D70: 24 cells at 7.0 and 9.4 m/s):
+
+| arm | F1: heading at +0.5 s, full stick (≥ 45°) | F1: to 90° (≤ 0.8 s) | F2: fall within 2 s of the release (≤ 20 of 36) | of those, inside the press | fall in the ride (≤ 25) | the plain carve: in the ride (15 of 24 today) | within 2 s (10 today) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A0 | 0.9° | none reaches 90° | 20 | 0 | 25 | 15 | 10 |
+| E-a | 1.5° | 1.77 s (4 of 8 reach it) | **28** | 0 | 29 | 17 | 13 |
+| E-b | 3.1° | none | **25** | 0 | 28 | 16 | 13 |
+| E-c | 2.1° | none | **24** | 4 | 26 | 20 | 18 |
+| E-c0 | 2.8° | none | **28** | 2 | 32 | 20 | 18 |
+| D70 | 7.9° | none | 24 of 24 | 12 | 24 of 24 | 16 of 16 | 16 of 16 |
+
+**Full stick, by speed at the press** (medians of 4 cells; "+1.0 s" is the two cells held 1.0 s; "—" is a rider already off):
+
+| speed | arm | top | bank at +0.5 s | bank at +1.0 s | heading at +1.0 s | most over the top in the window | the lean's fastest | fall within 2 s of the release |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 7.0 m/s | A0 | 50° | 10.4° | 36.1° | 19.1° | | | 4 of 4 |
+| | E-a | 36.9° | 18.8° | 37.8° | 38.2° | +0.6° | 52°/s | 4 of 4 |
+| | E-b | 36.9° | 22.7° | 59.2° | 39.3° | +20.4° | 137°/s | 4 of 4 |
+| | E-c | 50° | 26.9° | — | — | +18.0° | 192°/s | 4 of 4 |
+| | E-c0 | 50° | 27.5° | — | — | +15.9° | 188°/s | 4 of 4 |
+| 9.4 m/s | A0 | 50° | 9.1° | 13.2° | 13.1° | | | 2 of 4 |
+| | E-a | 39.1° | 18.6° | 30.5° | 28.3° | −7.7° | 61°/s | 4 of 4 |
+| | E-b | 39.1° | 23.3° | 63.3° | 16.9° | +23.1° | 190°/s | 2 of 4 |
+| | E-c | 50° | 27.3° | — | — | +20.0° | 238°/s | 4 of 4 |
+| | E-c0 | 50° | 27.2° | 70° | 12.4° | +20.0° | 250°/s | 4 of 4 |
+| 11.4 m/s | A0 | 50° | 10.3° | 26.8° | 7.9° | | | 0 of 4 |
+| | E-a | 41.2° | 20.0° | 30.0° | 16.2° | −10.6° | 58°/s | 2 of 4 |
+| | E-b | 41.2° | 25.4° | 41.2° | 21.9° | +0.1° | 90°/s | 1 of 4 |
+| | E-c | 50° | 27.9° | 57.9° | 20.5° | +5.6° | 124°/s | 2 of 4 |
+| | E-c0 | 50° | 28.6° | 61.7° | 27.7° | +9.5° | 115°/s | 2 of 4 |
+
+**What the rows say.**
+- **E-a makes the lean and holds it.** In no cell at 7.0 to 11.4 m/s, at any stick, does its bank pass the top by more than 0.6° while the window is open, and no rider falls inside a press. The lean at +0.5 s is twice today's (18 to 20° against 9 to 10°). The heading at +1.0 s is about twice today's: 38° against 19° at 7.0 m/s, 28° against 13° at 9.4 m/s, 16° against 8° at 11.4 m/s.
+- **It brings more falls, and all of them come after the release:** 28 of 36 against today's 20 (0.47 to 2.3 s after the stick is back). From the release on it is today's game. At 9.4 and 11.4 m/s today's body barely leans (13° a second after the press at 9.4 m/s), so it has little to come back from. Where today's body does lean (7.0 m/s: 36°) it falls 4 of 4 as well. The entry stops the lean; nothing stands the rider back up.
+- **A lean asked past the water's top runs away.** E-b (eased over 0.4 s) passes its top by 20 to 23° at 7.0 and 9.4 m/s. E-c's and E-c0's 50° runs at 190 to 250°/s at those speeds, with 6 falls inside the press. Their 40° at 0.8 of the stick runs at 7.0 and 9.4 m/s and holds at 11.4 m/s, where the water's top is above it. At half stick every arm holds at every speed from 7.0 m/s.
+- **E-c against E-c0** shows no effect of the weight's shift (24 and 28 falls within 2 s; the same leans in the window). The feet's load centre does not follow its target inside a window (14.3).
+- **At 5.0 m/s every ride of every arm falls, today's too** (12 of 12 his way: the board is at 2.5 m/s a second after the press). E-a's lean passes its top there at full and 0.8 stick (by 25°); it holds at half stick.
+- **D70 does not break the tail loose.** With the legs' twist at its bound the slip reaches 11 to 14° of the 70° wanted, the heading at +0.5 s is 5.8 to 9.9°, and all 24 fall (the 8 at full stick 0.68 to 0.72 s after the press).
+- **F1 passes on no arm** (heading at +0.5 s: 3.9° at most).
+
+**The predictions on flat water.** P1 held (C1 at the first try). P2 failed, by construction (30.5° at +1.0 s at 9.4 m/s; never past 50° in the window). P3 held (38.2° and 28.3°). P4 failed (28). P6 held (no arm passes F1). P7 held (8 of 8). P18's stop did not come (28 is under 30). P19 failed by 1.8° (the bank at +1.0 s is 7.8° under the top; never over it). P20 failed (E-b 25, E-a 28).
+
 ## Files
 
 - [REGISTRATION.md](REGISTRATION.md): the registration for phase 2 (a draft at e091a8d9).

@@ -27,7 +27,9 @@ Per snap:
   8 the nose's bounds, 16 the twist's bound on the total, 32 the drift's twist at its bound), `stop` the share of the
   held steps with the trunk within 0.5 deg of its range's end (49.85 deg).
 - C3: `c3` the worst excess over a bound in an open tick (the rest sent over the range: rad; the twist sent over its
-  bound: N m, over 100; the ankle's spring over the soles' moment: N m, over 100), 0 when none.
+  bound: N m, over 100; the ankle's spring and damper over the soles' moment: N m, over 100), 0 when none. The
+  soles' term leaves out the ticks on which the rest sits at its range's bound (the ankle's angle is past what the
+  rest reaches, so the two bounds cannot both hold; the range is the game's own): `c3r` counts those that are over.
 - `gap05`, `gap10`: the water's side force toward the turn less the balance line n W tan(bank) - M / leg, in body
   weights (M = 76 N m tanh(rail / 14 deg) n): + means the water holds him up more than the lean needs.
 - C4: `close`: over the press to the release (while on), the whole system's change of angular momentum about the
@@ -172,13 +174,20 @@ def snaps_of(ride, mode):
             want, cap = r1.get('want'), r1.get('cap')
             top = min(abs(want), cap) if want is not None and cap is not None else None
         c3 = 0.0
+        c3r = 0
         cl = {b: 0 for b in (1, 2, 4, 8, 16, 32)}
         for e in opened:
             for b in cl:
                 if int(e.get('cl') or 0) & b:
                     cl[b] += 1
             if e.get('rsS') is not None:
-                c3 = max(c3, abs(e['rsS']) - 0.25, (abs(800 * (e['ang'] - e['rsS']) + (e.get('aD') or 0)) - e['sole']) / 100)
+                over = (abs(800 * (e['ang'] - e['rsS']) + (e.get('aD') or 0)) - e['sole']) / 100
+                # The ankle's angle past what the rest's range reaches: the range (the game's own) holds, the soles'
+                # bound cannot. Counted apart (`c3r`), as today's game has the same stretch.
+                ranged = (int(e.get('cl') or 0) & 4) or abs(abs(e['rsS']) - 0.25) < 1e-6
+                if ranged and over > 0.001:
+                    c3r += 1
+                c3 = max(c3, abs(e['rsS']) - 0.25, 0.0 if ranged else over)
             if e.get('tSent') is not None and e.get('tLim') is not None:
                 c3 = max(c3, (abs(e['tSent']) - e['tLim']) / 100)
         drift = [e for e in ens if e and e.get('tH') is not None]
@@ -262,7 +271,7 @@ def snaps_of(ride, mode):
             'xc05': val([(r.get('pc') or {}).get('Nz') for r in seq], 0.5), 'xc10': val([(r.get('pc') or {}).get('Nz') for r in seq], 1.0),
             'resMin': min((seq[i]['res'] for i in horizon if seq[i].get('res') is not None), default=None),
             'wins': len({e['wn'] for e in opened}) if opened else 0, 'winLen': len(opened) * STEP, 'how': how,
-            **{f'cl{b}': (cl[b] / len(opened) if opened else None) for b in cl}, 'stop': stop, 'c3': round(c3, 5),
+            **{f'cl{b}': (cl[b] / len(opened) if opened else None) for b in cl}, 'stop': stop, 'c3': round(c3, 5), 'c3r': c3r,
             'gap05': gap(0.5), 'gap10': gap(1.0), 'close': close, 'closeN': close_n, 'closeHow': close_how,
         }
         item['over'] = item['bankPeak'] - top if top and item['bankPeak'] is not None else None
