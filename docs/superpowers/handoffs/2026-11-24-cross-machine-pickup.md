@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 05:52 UTC (wave and look tracks): under his own settings `shifted` is the best balance, so my recommendation moves to it. G14 found the foam band's fault.**
+  - **W4 under his settings** (his Practice sea with `barBreak=vb`, seeds 1–3, all four layouts; `claude/canyon-middle` 45d7067f, `runs/his-settings-table.md`; I checked it against the builder's note):
+    - **The bowl, same waves at the far end** (u 75–88): `joined` 0.85, `shifted` 0.91, `whole` 0.93 of B's.
+    - **Lines reaching the bowl's end**, as a share of each layout's waves: B 42 %, `joined` 31 %, `shifted` 38 %, `whole` 39 %. The registered line counts whole waves, so `shifted` fails it and `whole` passes.
+    - **The middle's wave:** the white line grows to 60 / 45 / 37 m. The +x line reaches 25 m on 74 / 80 / 24 % of waves, so `whole`'s middle wave barely runs.
+    - **The right-hand peak pays about the same on every layout:** about twice B's patch frames, and about half its exit toward the middle (32–41 % against 76 %).
+    - **Lines passed of 22:** `joined` 12, `shifted` 15, `whole` 12. B fails three of them here too.
+    - Stills: `his-camera-practice-four.jpg`.
+  - **My recommendation to him:** `shifted`. Its middle wave is real, and its bowl costs about the same as `whole`'s. `whole` stays as the keep-the-bowl option, and `joined` as the fullest middle.
+  - **The builder** adds the share row, rider's-eye stills at his settings, and what the round leaves open, then hands back.
+  - **G14's checkpoint** (05:31), which I checked in the source: the band's crest memory in `src/wave/drawnBand.ts` causes both faults.
+    - `applyClock` (:574) only ever lengthens a piece.
+    - `remember()` (:416) measures the reach from the oldest merged piece's base, so the reach ratchets and runs away. One entry went from 21 m to 77 m in 1.6 s, and to 262 m on the GPU.
+    - The reach never shrinks in the swash, which makes the combs.
+    - **The fix, agreed:** remember the reach from each piece's own crest line, and clip each entry's toe at the first dry cell.
+    - **My conditions:**
+      - use the solver's own dry threshold, with no flicker;
+      - the fray must not push teeth past the cut;
+      - changes on water are reported separately;
+      - stills and fps on the GPU sea at his address.
 - **Status, 2026-12-12, about 05:19 UTC (wave and look tracks): `whole` holds 60 fps at his address. The foam comb is an old fault of his foam band, so round G14 is dispatched to fix it.**
   - **W4's fps window** ran 05:02–05:16 on a quiet machine (the surfer track was idle).
     - At his full address (High, 2611 × 1422), B and `whole` both draw 60 fps at the sea's full speed (0.998–1.002), with the glow off and on, at his camera and the ride camera. Frame gaps are 16.7 ms at the median and no more than 26.1 ms.
