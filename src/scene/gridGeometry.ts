@@ -30,8 +30,9 @@ export function gradedAxis(min: number, max: number, holeMin: number, holeMax: n
   return [...lower.reverse(), ...middle, ...upper];
 }
 
-/** A flat grid on the given axes (world coordinates, y = 0), leaving out quads inside `hole`. */
-export function buildGridGeometry(xs: number[], zs: number[], hole?: HoleRect): BufferGeometry {
+/** A flat grid on the given axes (world coordinates, y = 0), leaving out quads inside `hole` (or any of the holes). */
+export function buildGridGeometry(xs: number[], zs: number[], hole?: HoleRect | readonly HoleRect[]): BufferGeometry {
+  const holes = hole === undefined ? [] : Array.isArray(hole) ? hole : [hole as HoleRect];
   const positions = new Float32Array(xs.length * zs.length * 3);
   const normals = new Float32Array(xs.length * zs.length * 3);
   for (let iz = 0; iz < zs.length; iz += 1) {
@@ -47,7 +48,7 @@ export function buildGridGeometry(xs: number[], zs: number[], hole?: HoleRect): 
     for (let ix = 0; ix < xs.length - 1; ix += 1) {
       const cx = 0.5 * (xs[ix] + xs[ix + 1]);
       const cz = 0.5 * (zs[iz] + zs[iz + 1]);
-      if (hole && cx > hole.xMin && cx < hole.xMax && cz > hole.zMin && cz < hole.zMax) continue;
+      if (holes.some((h) => cx > h.xMin && cx < h.xMax && cz > h.zMin && cz < h.zMax)) continue;
       const a = iz * xs.length + ix;
       const b = a + 1;
       const c = a + xs.length;

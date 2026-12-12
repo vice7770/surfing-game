@@ -314,13 +314,41 @@ export const wetSandPars = /* glsl */ `
 uniform sampler2D waterWetSand;
 `;
 
+/** The wet sand's texel at the sand's own place, as the seabed's programs read it (clamped past the grid). */
+const WET_SAND_TEXEL = 'texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r';
+
+/**
+ * `?mapEdge=natural` (round G12): the memory read as the water is past the grid. Along shore it is mirrored across the
+ * side edges (`waterFoldX`, as the drawn swash is), so the wet strip runs on with the mirrored water's; inland of the
+ * grid's last row it is dry. Off, the texture's clamp carries the edge column's wetness along shore to the sand's end,
+ * and the last row's inland, as straight dark streaks.
+ */
+const WET_SAND_NATURAL_PARS = /* glsl */ `
+float waterWetSandNatural( vec2 xz ) {
+  vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
+  if ( g.y > waterGridSize.y - 1.0 ) return 0.0;
+  g.x = waterFoldX( g.x );
+  return texture2D( waterWetSand, ( g + 0.5 ) / waterGridSize ).r;
+}
+`;
+
+/**
+ * A seabed program with `?mapEdge=natural` (round G12): every read of the wet sand (`wetSandFragment`'s, and any other
+ * chunk's of the same texel) taken as the water is past the grid (`WET_SAND_NATURAL_PARS`). Needs `wetSandPars`.
+ */
+export function withNaturalWetSand(fragmentShader: string): string {
+  return fragmentShader
+    .replace(wetSandPars, `${wetSandPars}${WET_SAND_NATURAL_PARS}`)
+    .split(WET_SAND_TEXEL).join('waterWetSandNatural( vSeabedWorld.xz )');
+}
+
 /**
  * Seabed GLSL after its colour (`vSeabedWorld`, `diffuseColor`): the sand the swash wetted lately, darker, wherever it
  * stands above the drawn water (under it, it is the sea's bed, seen from below as before).
  */
 export const wetSandFragment = /* glsl */ `
 {
-  float wetSand = texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r;
+  float wetSand = ${WET_SAND_TEXEL};
   if ( wetSand > 0.0 && vSeabedWorld.y > waterHeightAt( vSeabedWorld.xz ) - ${WET_SAND_SUBMERGED.toFixed(2)} ) {
     diffuseColor.rgb *= 1.0 - ${WET_SAND_DARKENING.toFixed(2)} * wetSand;
   }

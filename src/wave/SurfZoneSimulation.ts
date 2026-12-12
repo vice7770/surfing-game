@@ -1070,6 +1070,12 @@ export interface SurfZoneConfig {
    */
   bandReach?: 'lens';
   /**
+   * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
+   * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
+   * felt water is untouched. Absent: as before. Online rooms pin it absent.
+   */
+  mapEdge?: 'natural';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
