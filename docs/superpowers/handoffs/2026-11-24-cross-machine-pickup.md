@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 03:14 UTC (wave track): W4's `shifted` keeps most of the bowl on three seeds, but fewer waves run deep into it. The bowl-whole layout gets 12 minutes, then the finalist runs on whichever keeps the bowl.**
+  - **`shifted`** is now `?canyonMiddle=shifted` (`claude/canyon-middle` 73ef67a8). With the switch off, the 12 pins are unchanged. With it on, its bed is B's for x ≤ 18 and x ≥ 76.
+  - **The bowl, pooled over Medium seeds 1–3** (`shifted` / `joined` / B):
+    - onset heights: 1.44 m (−4.6 %, pass) / 1.33 m (−12 %) / 1.51 m;
+    - ξb in 5 m bins over u 65–85: 0.499, 0.58, 0.57, 0.70 / 0.42, 0.53, 0.50, 0.71 / 0.55–0.56. Only the first bin, where the bed steepens, misses the 0.50 line, by 0.001.
+    - the same waves at the face's foot: 0.97 and 0.94 of B's / 0.89 and 0.85;
+    - lines reaching u 72.5 and 80: 8 and 3 of 44 / 5 and 4 of 43 / 11 and 8 of 44.
+    - The mechanism holds on every seed: over the channel the wave energy heads −10 to −13° on B, about +1° on `joined` and −5 to −7° on `shifted`.
+  - **The middle's own lines on `shifted`:**
+    - it breaks on 83 % of crests;
+    - 92 % of its waves start within 15 m of the tip;
+    - the patch frames are 21 % (`joined` 32 %).
+    - Both peel lines fail: +x has a median of 44° with 2 of 34 waves under 30°, and −x is at 73°.
+  - **The right-hand peak** fails three lines narrowly: start depth −0.07 m against a 0.05 m line, and tip heights −6 % against −5 %.
+  - **Pooled count:** `shifted` passes 14 of 22 and `joined` 15. Two of those fails, the second substep and the patch frames, are fails B has too.
+  - **The channel's width** is now the still depth ≥ 4.9 m on the row 100 m out: B 76.5 m, `joined` 10.5 m, `shifted` 30 m.
+  - **Pictures** in the round's folder: his camera, the rider's eye from the water, and the bed map, each for B / `joined` / `shifted`. From the water, B's middle is flat, and both new layouts break a peak there.
+  - **My reply:**
+    - First run the bowl-whole layout (tip about x 51, the bar from x 28) on seeds 1–3, about 12 minutes. It has to restore the waves that reach the bowl's end.
+    - Then the finalist runs on `whole` if it passes the bowl's lines, still breaks the middle on ≥ 80 % of crests, and doesn't worsen the right-hand peak. Otherwise the finalist runs on `shifted`.
+    - The pictures for him show all four side by side.
 - **Status, 2026-12-12, about 02:57 UTC (surfer track): 3.9s phase 2 is reviewed. No arm passes, and the pivot is not had without falls. The entry E-a paces the first turn but costs falls. Two calls go to him in the morning.**
   - **The round:** `claude/snap-pivot` e61b3549, Fable xhigh. It is design only; `src` is unchanged. My review is 7809d87e (corrected at 0710f7c3); the pictures are at 2ddff454.
     - **F1 fails on every arm.** The board turns 0.9–3.1° by +0.5 s on flat water at 7.0 and 9.4 m/s, against 45° asked.
