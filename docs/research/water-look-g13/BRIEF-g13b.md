@@ -5,16 +5,19 @@
   pictures.
 - **Speed:** of the four cheaper versions in G13's review, he picked only "Far water, band's way". Do not build the
   three he didn't pick: the glow's target without MSAA, the canvas without MSAA, and Ultra at scale 1.1.
-- **His ride build** is now `claude/ride-look-legs` b8936597, with the shifted middle (`?canyonMiddle=shifted`) and
-  the foam fix (`?bandReach=lens`) merged in. His address gains `&canyonMiddle=shifted&bandReach=lens`.
+- **His ride build** is now `claude/ride-look-legs` 68ba8d3b. It has the shifted middle (`?canyonMiddle=shifted`), the
+  foam fix (`?bandReach=lens`), the map edge (`?mapEdge=natural`), the climb switch (`?climbUnder=on`) and main
+  1a4404f1 (Codex's beach bar, dunes and Medão sand) merged in, at his word. His address gains
+  `&canyonMiddle=shifted&bandReach=lens&climbUnder=on`.
 
 **The builder.** Claude Opus 5.5 at effort high: look work with an open design for the far water. It is the one
 builder on the look track.
 
 **Start.** Branch `claude/look-g13b` at 4d5e3180 (G13's record, which sits on `claude/map-edge` b7e6f4d6), in the
 scratch worktree `wt/look-g13b`.
-- **Step 0:** merge `origin/claude/ride-look-legs` (b8936597) into this branch. The tree then has the shifted
-  middle, the foam fix and `?mapEdge=natural`.
+- **Step 0:** merge `origin/claude/ride-look-legs` (68ba8d3b) into this branch. The tree then has the shifted
+  middle, the foam fix, `?mapEdge=natural`, the climb switch and main's new beach. Main's sand and dunes can change
+  the colours near the beach, so the redrawn pictures must come from this tree.
   - Keep every room pin in `src/main.ts`.
   - Get `tsc` clean before going on.
 
