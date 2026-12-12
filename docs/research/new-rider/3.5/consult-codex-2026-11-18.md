@@ -12068,3 +12068,61 @@ The designer's figures will replace them at phase 2's review.
 **Living docs:** the inventory's state 6 entry and §2 row say where the switch lives. The orchestration writes the pickup. How the Surfer Moves is not concerned.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · His speed pick "Held line": 3.9t designs a line the rider can hold (design only)
+
+**His complaint, about 13:01 UTC, after riding his build:** "Im done testing, as you said surfing nothing has changed the surfer loses to much speed."
+
+**The question put to him at about 13:15 UTC, with three pictures.** The pictures were the speed lost at the wave's foot (3.9f), phase 16's held line, and the Fable cost.
+- **Why the speed goes:**
+  - The water's drag is right (3.9f).
+  - The board reaches the foot about 2 s after the stand and stays there. On `vb` it is under 6 m/s at about 4.8 s (3.9q phases 6–7).
+  - Only a board kept 2–6 m ahead of the crest holds 9–11 m/s (phase 8).
+- **What each prior route found:**
+  - Turning back up sooner: 3.9h, 3.9q phases 2–5 and 3.9s, stopped today.
+  - Pumping: 3.9o and 3.9p.
+  - The wave: W2c, W3, 3.9g and 3.9n.
+  - A line pushed from outside the balance: 3.9q phases 8–22.
+  - The older line work: 3.3p `?waterHeel`, 3.5r `?faceTrim`, 3.5s `?holdLine` and `?hull=rail`.
+  - None kept the speed.
+- **What is left: phase 16.**
+  - Test hands inside the solve held the board banked 20° toward the top of the face, and it kept 9.4–9.9 m/s from 2 s to 8 s.
+  - Riders on the face, of 15: 15, 15, 14, 13, 12 and 5 at 1, 2, 3, 4, 6 and 8 s.
+  - The line climbs, and 10 of 15 fall at the crest.
+  - The rider cannot make the bank, because the balance fights it (phases 17–21).
+  - No round has made the banked line the balance's own aim.
+
+**His pick, 13:20 UTC: "Held line (Recommended)".**
+- The design is to run now on Fable at xhigh (rule 19), with nothing built: the balance aims at a banked line when the stick points along the wave, and the stick steers the height.
+- The probes run only at his word; the orchestration puts them to him with the design's numbers and their Fable cost.
+- It stops if the line cannot be had without falls (his rule of November 5).
+- It reports stability and agility, falls and turn speed, with no silent trade.
+- He was told this is the balance-on-the-face piece he stopped this morning for the first turn, now aimed at speed.
+
+**Dispatched at 13:26 UTC as 3.9t.**
+- **Branch:** `claude/line-design`, from his ride build `claude/ride-look-legs` 7ab2d09a. The brief is `docs/research/stability/line-design/BRIEF.md` (fca11b80).
+- **The designer:** Fable at xhigh. No game runs, no `src` change, no probes.
+- **It answers:**
+  - the aim, as an equilibrium on the face;
+  - who makes the about 40 N·m the hand gave;
+  - what the balance must know;
+  - how the stick steers the height, and what holds the band;
+  - entry, exit and turns;
+  - falls;
+  - what the player sees;
+  - phase 2's plan with its size.
+- **Phase 2's pass lines** start from phase 16's hand numbers and are frozen in a registration before any probe.
+- **Prior attempts:** the brief names each and asks how the design differs.
+
+**A correction to my message to the orchestration** (about 13:11 UTC). I wrote "12 of 15 on the face at 4 s".
+- Phase 16's chart has 13 of 15 on the face at 4 s and 12 at 6 s.
+- The 12 at 4 s is its other count: riders on the face at 8 m/s or more.
+- The round's record uses the chart's counts and names the count it quotes.
+
+**Usage at 13:16 UTC:** 63 % all models and 79 % Fable. It resets 12-15 14:00 UTC, and extra usage is off. He accepted about 8–10 points of Fable for the design.
+
+**Living docs:**
+- The pickup carries the dispatch.
+- How the Surfer Moves changes when the design settles one of its options.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
