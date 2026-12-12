@@ -64,13 +64,12 @@ const chromeNow = () => {
   return out;
 };
 const machineNow = () => {
-  const ps = sh('ps', ['-axo', 'pcpu=,comm=']).split('\n').map((l) => { const m = /^\s*([\d.]+)\s+(.*)$/.exec(l); return m ? [Number(m[1]), m[2]] : null; }).filter(Boolean);
-  const top = ps.sort((x, y) => y[0] - x[0]).slice(0, 6).map(([p, c]) => `${p} ${c.split('/').pop()}`);
+  // Load, power, heat and Chrome's own processes only: other processes on the machine are left out of the record.
   return {
     at: new Date().toISOString(), load: loadavg().map((v) => +v.toFixed(2)),
-    power: sh('pmset', ['-g', 'batt']).split('\n').slice(0, 2).join(' | '),
+    power: sh('pmset', ['-g', 'batt']).split('\n').slice(0, 2).join(' | ').replace(/\s*\(id=\d+\)/, ''),
     therm: sh('pmset', ['-g', 'therm']).split('\n').filter((l) => l.trim()).join(' | '),
-    topCpu: top, chrome: chromeNow(),
+    chrome: chromeNow(),
   };
 };
 
