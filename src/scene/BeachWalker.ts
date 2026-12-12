@@ -7,7 +7,10 @@ import { SkinnedSurfer } from './character/SkinnedSurfer';
 import { BeachWalkRig, type BeachCarryPose, type BeachFootContact, type BeachFootPlacement } from './BeachWalkRig';
 import { sampleCarryStride, type CarryStrideFrame } from './beachCarryStride';
 import { BeachWalkFullRig } from './BeachWalkFullRig';
-import { fullCarryHold, type BoardHold } from './beachCarryHold';
+import { CARRY_HOLD, fullCarryHold, type BoardHold, type CarryHold } from './beachCarryHold';
+import { BeachRunRig, createRunPose } from './BeachRunRig';
+import { BeachRunStepper } from './BeachRunStepper';
+import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
 export type { BeachFootContact } from './BeachWalkRig';
@@ -50,6 +53,13 @@ export class BeachWalker {
   private walkRig?: BeachWalkRig;
   /** `?beachWalk=full`: walk-map round 1's whole-body mapping (otherwise undefined and Codex's rig runs). */
   private fullRig?: BeachWalkFullRig;
+  /** `?beachWalk=run`: beach run round 2's walk-to-run gait (otherwise undefined). */
+  private runRig?: BeachRunRig;
+  private runStepper?: BeachRunStepper;
+  private readonly runPose = createRunPose();
+  private readonly runHold: CarryHold = { ...CARRY_HOLD };
+  /** The board hold's walk-to-run blend (0-1), eased behind the gait's. */
+  private carryRun = 0;
   private readonly gait: WalkGait = { speed: 0, stepLength: 0, stepTime: 0.5, amplitude: 0, lead: 0 };
   private phase = 0;
   private startGap = 0;
@@ -104,7 +114,8 @@ export class BeachWalker {
         const surfer = await SkinnedSurfer.load(`assets/surfers/${choice.body}.glb`);
         if (request !== this.assetRequest) return this.surfer !== undefined;
         const full = this.mode === 'full' ? new BeachWalkFullRig(surfer.group) : undefined;
-        const rig = full ? undefined : new BeachWalkRig(surfer.group);
+        const run = this.mode === 'run' ? new BeachRunRig(surfer.group) : undefined;
+        const rig = full || run ? undefined : new BeachWalkRig(surfer.group);
         this.surfer?.group.traverse((object) => {
           if (object instanceof Mesh) for (const material of ([] as Material[]).concat(object.material)) material.dispose();
         });
@@ -112,6 +123,9 @@ export class BeachWalker {
         this.surfer = surfer;
         this.walkRig = rig;
         this.fullRig = full;
+        this.runRig = run;
+        this.runStepper = run ? new BeachRunStepper(run) : undefined;
+        this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
         this.group.add(surfer.group);
       } catch (error) {
@@ -136,13 +150,29 @@ export class BeachWalker {
     this.landed.length = 0;
     this.carryPose.headYaw = 0;
     this.blendCarryPose(0, 1);
+    this.runStepper?.reset(this.position, this.heading);
+    this.carryRun = 0;
     this.pose();
     this.surfer?.hair?.reset();
+  }
+
+  /** The run switch's stepper (speed, gait, feet), for measuring; undefined with it off. */
+  get runner(): BeachRunStepper | undefined {
+    return this.runStepper;
   }
 
   update(dt: number, input: Vector3, terrain: BeachWalkerTerrain): readonly BeachFootContact[] {
     this.landed.length = 0;
     if (!(dt > 0) || !Number.isFinite(dt)) return this.landed;
+    if (this.runStepper) {
+      const step = this.runStepper.update(dt, input, this.position, this.heading, terrain, this.runPose);
+      this.heading = step.heading;
+      // The board moves between its walking and running holds over about half a second (the arm re-grips it), not
+      // in the 0.1 s the gait takes to cross from a run to a walk when braking.
+      this.carryRun += (this.runStepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
+      this.pose(terrain.heightAt);
+      return step.landed;
+    }
     const magnitude = Math.min(1, Math.hypot(input.x, input.z));
     if (this.fullRig) walkGait(magnitude, this.fullRig.leg, this.gait);
     let distance = 0;
@@ -358,6 +388,11 @@ export class BeachWalker {
   }
 
   private pose(heightAt?: BeachWalkerTerrain['heightAt']): void {
+    if (this.runRig) {
+      this.group.rotation.y = this.heading;
+      this.runRig.update(this.runPose, this.runStepper!.feet, this.runGrip, heightAt, this.runStepper!.down);
+      return;
+    }
     if (this.fullRig) {
       this.poseFull(heightAt);
       return;
@@ -386,6 +421,30 @@ export class BeachWalker {
       rolling: this.rolling },
     this.feet, this.fullGrip, heightAt);
   }
+
+  /**
+   * `?beachWalk=run`: the board's hold blends from Ross's walking hold (nose about level) to the running hold of the
+   * run footage (Pexels 7660363, 7660618: the board on its rail beside the hip, the arm near straight with the hand
+   * under the lower rail, nose down about 30 deg, pinned without bobbing). It turns with the trunk.
+   */
+  private readonly runGrip = (shoulder: Vector3): Vector3 => {
+    const h = this.runHold;
+    const r = this.carryRun;
+    const angles = carryAngles(this.runStepper!.speed, r);
+    h.pitch = -angles.pitch;
+    h.roll = angles.roll;
+    h.toeIn = CARRY_HOLD.toeIn * (1 - 0.4 * r);
+    h.trunkStation = CARRY_HOLD.trunkStation + 0.04 * r;
+    h.gripStation = CARRY_HOLD.gripStation + 0.05 * r;
+    h.armpitDrop = CARRY_HOLD.armpitDrop + 0.05 * r;
+    h.ribsIn = CARRY_HOLD.ribsIn + 0.01 * r;
+    fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.hold, -(this.runPose.pelvisYaw + this.runPose.chestYaw), h);
+    this.board.position.copy(this.hold.position);
+    this.board.quaternion.copy(this.hold.quaternion);
+    this.board.updateMatrixWorld(true);
+    this.runPose.gripDirection.copy(this.hold.fingers).applyQuaternion(this.board.getWorldQuaternion(this.boardOrientation));
+    return this.board.localToWorld(this.grip.copy(this.hold.grip));
+  };
 
   private readonly fullGrip = (shoulder: Vector3): Vector3 => {
     // The board rides the trunk under the armpit, turning with the chest's stride swing.
