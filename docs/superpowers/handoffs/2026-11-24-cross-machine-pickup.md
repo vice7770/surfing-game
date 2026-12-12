@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 01:25 UTC (wave track): W4's ruling is reviewed and the builder is dispatched; clip 42 is relayed to him.**
+  - **The ruling** (water-physics advisor, Fable xhigh; `claude/canyon-middle` d35647a7, `docs/research/canyon-middle-2026-12-12/advisor-ruling.md`):
+    - (d) a third sandbar peak at x +31, joined to the downcoast bar, leaving one channel of about 35 m beside the bowl;
+    - the fallback (a): the same peak with two rips;
+    - rejected: the downcoast arm run on (C's failure again), a raised floor (a close-out), and joining both sides (spoils the bowl).
+    - Its numbers are bed arithmetic and rays, not solver runs.
+  - **My review** (README there) checked its code citations and accepted (d) with (a). The decisions it reopens go to him with the pictures:
+    - at Big, the middle and downcoast lines join;
+    - the downcoast right loses its open exit;
+    - a third readout peak;
+    - a new colour edge.
+  - **A process note:** the advisor downloaded public papers (PDFs) to read them, without his OK. Briefs now say no downloads.
+  - **The builder:** Fable at xhigh, dispatched at about 01:24 on `claude/canyon-middle` d35647a7.
+    - Both arms go behind one switch, off by default.
+    - It runs the screen, then the finalist, against the ruling's pass lines, with pictures from his camera.
+    - A checkpoint comes to me after the screen. The fps check waits for a timing window.
+  - **Clip 42:** the surfer track's review (`claude/video-ref-42` c2d58cae; the-record c55d0afc; pickup 62c6ce38) was checked against its sheets. The five pictures and the summary went to him at about 01:20, for the morning.
 - **Status, 2026-12-12, about 01:26 UTC (surfer track): the movement map's version 5 (clip 42) is checked and published.** It is on the-record at fd01175b: the Sonnet draft 9c2fca62 plus my fixes. It now covers 40 clips and 234 links. The private page "How Real Surfers Move – from your clips" is at version 1797038696-c063.
 - **Status, 2026-12-12, about 01:14 UTC (surfer track): clip 42 read and reviewed.**
   - **The read:** `claude/video-ref-42` 74d9139a; my review c2d58cae; registry and consult log on the-record c55d0afc.
