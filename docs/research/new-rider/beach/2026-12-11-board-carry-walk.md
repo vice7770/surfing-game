@@ -21,3 +21,300 @@ Google MediaPipe Pose Landmarker Heavy ran offline on both downloads in video mo
 | [Roman Odintsov](https://www.pexels.com/video/a-surfer-carrying-surfboard-while-walking-on-the-shore-9185705/) | Source frames 81–237 at 30 fps, approximately 2.70–7.90 s. Right contact is around frame 159. | The rear angle exposes the hips, shoulders and loose left hand. Pelvis height and weight transfer, chest angles and left-wrist travel are aligned to the corresponding Ross steps. The black loop in the left hand moves independently. |
 
 Contact frames are visual estimates. The left ankle in the Ross clip briefly jumps in estimated depth during leg overlap. The affected samples are interpolated between adjacent usable frames. Estimated depth and angle are approximate, especially around the board. The game smooths and scales tracks to fit each avatar, matches both clips at foot contact and eases the sole flat at each landing. It keeps existing terrain constraints, planted-foot turns, stops and right-hand rail IK. It plays 40 right-step samples and 32 left-step samples, counting the shared contact in both. The pose model and video files are used offline and are outside the game build.
+
+## Walk-map round 1: the whole body from the videos (Claude, 2026-12-11, about 20:40 UTC)
+
+*Behind the switch `?beachWalk=full`, off by default. With the switch off the walk is exactly Codex's: `BeachWalkSwitchOff.test.ts` replays scripted rig and walker sequences on all four avatars and compares every bone, the board and the footprints with digests recorded on Codex's code at d5352f09. Codex's text above is unchanged.*
+
+### What the switch does
+
+`?beachWalk=full` is read like the other switches (`devParam`, `src/scene/beachWalkSwitch.ts`). `BeachWalker` then builds `BeachWalkFullRig` in place of `BeachWalkRig`, and the bones are driven by angles taken from the two videos, so the walk fits any avatar. The pieces:
+
+- `src/scene/beachWalkMapFrames.json`: one gait cycle as Fourier series, 6 harmonics per channel.
+- `src/scene/beachWalkMap.ts`: samples the cycle and makes the gait from speed.
+- `src/scene/BeachWalkFullRig.ts`: the bones and the contact layer.
+- `src/scene/beachCarryHold.ts`: the board's hold.
+
+The tools are in `walk-map/pose-tool/`. `pose.html` and `server.mjs` run MediaPipe in the browser and save the landmarks. `extract.mjs` turns the landmarks into the curves and the game file. `charts.mjs` draws the charts. `game-sheet.ts` takes the game stills.
+
+### The data and the check
+
+MediaPipe Pose Landmarker (heavy, CPU) ran on every frame of both clips: Ross 0–267 and Odintsov 0–489. The landmarks are in `walk-map/data/`.
+
+On Ross's clip, knee and trunk angles were measured by hand on 10 frames across one stride and compared with the model's. 28 of 29 agree within 8° (97 %). The one miss is frame 210's left knee (21° from the model, 3° by hand). Of the 10 Ross overlays, 9 sit on the body. Frame 205 does not: the left foot is hidden behind the right leg, and the model puts it on the dangling leash cuff, about 10 cm off the body. Odintsov's overlays at 60, 100, 120, 140, 160 and 190 sit on the body. The coordinator accepted this pass with masking:
+
+- **Masks:** Ross frames 61–65, 134–138 and 204–209, where the far foot is hidden; Odintsov frames 182 and 455.
+- **Odintsov 161–163:** the model swaps the ankle, heel and toe labels. The knee tracks show the legs never swap, and frame 160 is a genuine cross-over, so the labels are swapped back rather than masked.
+
+### Which picture gives which angle
+
+The model's own 3D depth reads forward and back distances short. Its step spread is 0.17–0.35 leg lengths, and its thigh swing is half the normal range. So Ross's forward-back angles are rebuilt from the picture instead:
+
+- The view is 42° off his walking line, and the camera is tilted 10.6°, found from his body's average up direction.
+- A picture distance becomes depth through the view angle and height through the tilt.
+- His left leg is hidden behind his right in every stride. The game drives both legs from his right leg, with the left half a cycle later. This is an even-gait assumption: his own left heel strike came 0.021 of a cycle (1.5 frames) later.
+
+| Channel | From | Notes |
+| --- | --- | --- |
+| Thigh and shin pitch (so hip and knee) | Ross, picture | Right leg; the left is the right half a cycle on |
+| Trunk lean, free-arm upper arm and forearm | Ross, picture | Forearm is the noisiest (12.9° rms about its fit) |
+| Pelvis and chest turn | Ross, picture | Only the once-a-stride swing; see the trust note below |
+| Pelvis drop, trunk side lean, leg and arm side angles | Odintsov, picture (rear) | His camera is held level by the sea horizon |
+| Side sway | Odintsov, picture | Hips' midpoint against a straight line through his path: about ±0.02 leg lengths (±2 cm) |
+| Foot pitch | Codex's tracks | The videos' ankles fail (below) |
+
+Phase 0 is Ross's left heel strike. In the even gait, the right toe leaves at 0.169, the right heel strikes at 0.479, the left toe leaves at 0.669 and the left heel strikes at 0.979. Odintsov's stride is placed on the same cycle at his foot contacts: frames 59, 134, 200 and 280 fall at 0, 0.479, 1 and 1.479.
+
+**Against normal walking** (Kadaba et al. 1990, J Orthop Res 8:383–392; Perry & Burnfield 2010, *Gait Analysis*, 2nd ed.), over Ross's right-leg cycle from its heel strike:
+
+- **Thigh:** +21° at heel strike, −22° at 50–55 % and +24° at 90–95 %. The 46° range is normal.
+- **Knee:** 21° at heel strike, against about 5° normally. It stays near 21° to 25 %, falls to 0–3° at 40–55 %, is 33° at toe-off (69 %) and peaks at 73° at 85 %. The normal peak is 60–65° at about 72 %; his comes later because his stance is longer.
+- **Stance:** 69 % of the cycle, against 60–62 % normally.
+- **Ankle:** fails. The foot landmarks are small and seen from behind. The picture reads swing at −120° and the model's depth −48°, both against about +10° normally. The game keeps Codex's foot pitch, and the ankle is not checked.
+
+**How far the turning angles can be trusted.** Twist about the vertical comes from how wide the hips and shoulders look, and the model's depth agrees only loosely.
+
+| Estimate | Pelvis swing | Chest swing |
+| --- | --- | --- |
+| Ross's picture (what the game plays) | ±5.2° | ±7.7° |
+| Ross's depth | ±7.1° | ±3.4° |
+| Odintsov's depth | ±4.0° | ±2.8° |
+| Normal walking | about ±4–5° | — |
+
+- **The swings:** take them as a once-a-stride swing of a few degrees, right in size and timing to within a few degrees. The chest turns with the pelvis rather than against it, which fits an arm braced on the board.
+- **The standing twist:** the chest sits turned 24–30° left of the pelvis (right shoulder ahead) in every estimate. The game uses −28°. This is the least certain number in the mapping, because it rests on the model's assumed body widths.
+
+### The contact layer
+
+The legs are the only part the game adjusts. The upper body, pelvis and free arm play the mapped angles as they are.
+
+- **Planted foot:** a two-bone IK puts each ankle on the walker's foot. The knee bends in the mapped knee's direction, and always forward.
+- **Hips height:** the hips ride as high as the longer mapped leg allows. That leg is the one ahead in double support, then the swinging one as it reaches down, so the height never jumps.
+- **Trailing foot:** a foot behind its hip lifts its heel to its mapped length.
+- **Push-off:** from the other heel strike to toe-off, the push-off foot rolls over its planted ball.
+- **Swinging foot:** it follows the mapped ankle exactly through mid-swing. Small gaps ease out after it leaves the ground and ease in before it lands.
+- **Track width:** the feet keep Codex's track width. The videos' leg side-angles show in the swing, but stance feet stay on the walker's track.
+
+How far the contact layer turns each leg segment away from its mapped direction (3D angle, surfer1 at the videos' pace):
+
+| Segment | Mean | Largest |
+| --- | --- | --- |
+| Left thigh | 7.4° | 12.9° |
+| Left shin | 8.5° | 14.5° |
+| Right thigh | 4.5° | 10.4° |
+| Right shin | 5.8° | 16.5° |
+
+Part of the left leg's correction is the 10° shin side angle that the track width removes.
+
+### Speed drives the gait
+
+`walkGait` takes the stick (0–1). Step length and cadence each grow with the square root of the stick, as they do in human walking, and every angle's swing scales with the step. Below 0.9 steps a second the swings shrink further instead, so the speed still follows the stick.
+
+The videos give the step: at the heel strike, the lead and trail reach of the mapped legs. They do not give the cadence. Ross's stride plays in 71 frames, which is 0.84 steps a second: too slow for a 73° swing knee. Read as 2× slow motion it is 1.69 steps a second (101 a minute). Odintsov's clip matches that at 4×. This factor is an assumption, because the files carry no capture rate.
+
+| Stick | Speed | Step | Steps/s | Swing |
+| --- | --- | --- | --- | --- |
+| 0.25 | 0.18 m/s | 0.20 m | 0.90 | 0.47 |
+| 0.5 | 0.36 m/s | 0.30 m | 1.19 | 0.71 |
+| 1 | 0.71 m/s | 0.42 m | 1.69 | 1.00 |
+
+*The full walk's top speed is 0.71 m/s for surfer1, against 1.24 m/s for Codex's walk.* That is the videos' pace on these assumptions: a short, slow walk with a board. Changing it means changing `VIDEO_CADENCE` or allowing a faster pace beyond the videos.
+
+Turning and stopping steps are Codex's: the mapped swing applies only to straight steps.
+
+### The board's hold
+
+The hold matches Ross's, since his is a shortboard like the game's. It was measured by eye on gridded crops at six moments of one stride.
+
+| Measure | Ross's clip | The game |
+| --- | --- | --- |
+| Pitch | about level (±8°) | 0° |
+| Toe-in (nose toward the midline) | 6° (±10°) | 6° |
+| Roll onto the rail, lower rail out | 15° (±15°) | 22° |
+| Share of the board behind the trunk's centre | about 35 % (±8 %) | 35 % (station 0.39 at the trunk) |
+| Board centre height | about hip + 0.11 m (±0.04 m) | follows from the hold |
+| Hand on the lower rail, from the tail | station 0.47 (±0.05) | 0.45 |
+| Which face is against the body | not visible at that size | the deck, as in Codex's hold |
+
+Notes on the game's values:
+
+- **Roll:** 22° lets the upper arm pass outside the top rail. At 15° the arm's capsule runs 3 cm into the board.
+- **Hand:** at 0.45 every avatar's arm reaches.
+- **Top rail:** it sits under the armpit, 11 cm below the shoulder joint and 4 cm in from it.
+- **Movement:** the board follows the shoulder joint, so it bobs and sways with the trunk. It also turns with the chest's stride swing.
+
+Odintsov carries a longer board, with a big keel fin, steeply nose-up: the tail at knee height and the nose above his head. That is a contrast only and is not used. The board's model and size are unchanged.
+
+### Evidence
+
+All numbers are headless, from `BeachWalkFull.test.ts`, at the videos' pace on all four avatars unless noted. Run it with `PRINT_WALK_MAP=1` to print the tables.
+
+- **Round trip:** the mapped angles put on the skeleton and measured back, with the contact layer off, match the cycle within 0.25° at every phase (the worst is the chest turn, 0.25°).
+- **In-game angles at the four moments of each step** (foot down, mid-stance, push-off and mid-swing, for each leg), against the brief's ±8°:
+  - **Upper body, pelvis and free arm:** within 2.0°.
+  - **Legs:** 2 to 4 of 88 checks miss, depending on the avatar, the worst by 9.4°. The ankle is not checked.
+  - **The misses** are of three kinds:
+    - **Heel strike:** the trailing knee reads 8–9° against the video's −0.6°. A knee cannot bend backward, and near straight 2 mm of hip-to-ankle distance is worth 8°. The video's angles put both ankles within 1.2 cm of the game's there.
+    - **Leading knee at heel strike:** it reads 13–14° against the video's 21°, 7–8° straighter on every avatar; only surfer3's right knee reaches 8.0°. The same tiny ankle gaps apply: the hips ride at the longer leg's height, which straightens the shorter-reaching knee.
+    - **Push-off:** the stance (loading) thigh reads 8–9° flatter than the video's. Here the video's angles would put the planted ankle 8–9 cm ahead of where the foot is planted. In the pictures, the planted foot's path under the hips stalls at each heel strike, so taken literally it would slide forward.
+  - The charts mark each miss, with its moment and leg, and plot that gap over the stride.
+- **Foot slide:**
+  - **Through stance:** under 1 mm on every avatar.
+  - **Ball of the foot while it rolls:** 1.1–1.2 cm, a single step at the start of the roll.
+  - **Turns, stops and slope:** a walk with turns, stops, a blocked step and a slope leaves 12–13 footprints. The ankles and balls never go below the sand; the lowest is 1.1 cm above.
+- **Hand on the rail:** the wrist reaches its grip point on the board's bottom face (12 cm in from the lower rail) to within 0.1 mm.
+- **Board against the body** (capsules around the bones), smallest gap over the walk:
+
+  | Body part | surfer1 | All four avatars |
+  | --- | --- | --- |
+  | Torso | 6 mm | 2–44 mm |
+  | Chest | 6 mm | 3–36 mm |
+  | Right thigh | 13 mm | 10–46 mm |
+  | Right upper arm | 20 mm | 20–37 mm |
+
+- **Cost:** the rig's update takes about 10 µs a frame with the switch off and 21–23 µs with it on (two runs), headless (Node), surfer1.
+- **Pictures:**
+  - `walk-map/charts/walk-map-angles.svg`: the main angles over one stride, the videos against the game.
+  - A sheet of video frames next to game stills (side, rear and his camera, with the switch on and off) at the right leg's four moments. It is kept outside the repo because it contains video frames.
+
+### Limits
+
+- **Video timing:** the cadence and the top speed rest on the 2× slow-motion reading.
+- **Ankle:** the ankle is not mapped. The foot pitch is Codex's, and on push-off the contact layer's roll over the ball.
+- **Twist:** the standing chest twist (−28°) and the turning swings are only as good as the model's width reading.
+- **Even gait:** the left leg is the right leg half a cycle on.
+- **Side angles:** they come from a different walker (Odintsov) carrying a different board.
+- **Hold:** the board's hold was measured by eye at 3/4 rear, so the roll and toe-in are loose.
+
+**What a true side-on clip would add.** A side-on clip of a surfer walking with a shortboard would remove the 42° view angle, the camera tilt and the depth guess behind every forward-back angle. Hip and knee would then be read directly, likely within 2–3° rather than the 5–10° these corrections may hide. The ankle and the foot's roll would become measurable, and the step length and the hips' forward speed through stance would come straight from the picture. That would settle the heel-strike stall that causes most of the contact layer's corrections. The board's pitch would also be measured directly instead of estimated.
+
+## Port builder: round 1 on main (Claude Opus 5.5, 2026-12-12, about 12:49 UTC)
+
+*Round 1 above is kept as reviewed on `claude/beach-walk-map` (2adb52b6). This section records the port onto main
+1a4404f1 on `claude/beach-walk-port` and then `claude/beach-walk-main`, and corrects round 1 where the port found it
+wrong. Codex's text and round 1's text are unchanged.*
+
+### What was ported
+
+Only round 1's own changes (`git diff d5352f09 2adb52b6`), not its branch. Main's walker had changed in one way since
+d5352f09: the carried board is now `BEACH_BOARD_SHAPE`, a round-pin shortboard. The terrain wrap in `src/main.ts`
+holds the bar's `blocked` test, and the camera boom, the surfers and Beach detail are outside the walker, so no other
+walker code clashed.
+
+- **The board's hold** now uses the board that is carried, `BEACH_BOARD_SHAPE`, in place of the ridden board's shape.
+  The hold is set in stations and rails, so its numbers are unchanged. The board is about 3.4 cm wider at the trunk's
+  station (0.39) and 2.3 cm wider at the grip (0.45), and 3–4 mm thinner there.
+- **The switch** is still `?beachWalk=full`, off by default. No online room can reach the walk: `startBeach` leaves
+  online play first, and the beach is started only from the solo Canyon surf panel. So no room pin is needed.
+
+### Switch off
+
+`BeachWalkSwitchOff.test.ts` digests were recorded on de13c22b before the port, and give the same on a clean main
+1a4404f1. They cover the rig, the walker on a slope with turns, stops and a blocked step, and a new walk into the
+bar's kiosk and a canopy through the bar's own `blocked` test. The port passes them on all four avatars. Round 1's
+digests from d5352f09 no longer apply: the rig's are the same, but the walker's differ because main's carry board moves
+the grip.
+
+### Switch on: round 1's checks rerun
+
+All four avatars, at the videos' pace, headless.
+
+| Check | Round 1 review | Port |
+| --- | --- | --- |
+| Round trip | within 0.25° | within 0.25° (chest turn) |
+| Upper body, pelvis, free arm | within 2.0° | within 2.01° |
+| Legs beyond 8° | 2–4 of 88, worst 9.4° | 3, 2, 4, 3 of 88; worst 8.6°, 8.5°, 9.2°, 9.4° |
+| Foot slide through stance | under 1 mm | 0.3–0.8 mm |
+| Ball slide while rolling | 1.1–1.2 cm | 1.1–1.2 cm |
+| Wrist to its grip | 0.1 mm | under 0.1 mm |
+| Top speed | 0.71–0.77 m/s | 0.71, 0.73, 0.77, 0.77 m/s |
+
+The board against the body is the only check that changed, because the board did:
+
+| Body part | Round 1, surfer1 (all four) | Port, surfer1 (all four) |
+| --- | --- | --- |
+| Torso | 6 mm (2–44) | 8 mm (4–44) |
+| Chest | 6 mm (3–36) | 4 mm (0–34) |
+| Right thigh | 13 mm (10–46) | 17 mm (15–53) |
+| Right upper arm | 20 mm (20–37) | 3 mm (3–33) |
+
+With the ridden board's shape swapped back in, the port gives round 1's numbers exactly, so the change is the board's.
+The chest touches its capsule on surfer2 (0 mm), and the upper arm is 3 mm off surfer1's. Nothing goes through.
+
+**Cost:** the rig's update takes 10–12 µs a frame with the switch off and 23–24 µs with it on, headless (Node),
+surfer1, in two runs.
+
+### The bar, with the switch on
+
+Each avatar walked east into the kiosk and into the first canopy (`BeachWalkFull.test.ts`), with the switch on and
+off. In both modes:
+- the root stops 0.1–0.5 cm short of the edge;
+- no root position and no ankle is ever inside the bar;
+- the walk stays still for the last 2 s.
+
+The feet land closer with the switch on. The mapped step reaches farther ahead, and the walker checks only the ankle's
+target.
+
+| Approach | Switch | Ankles, closest | Balls of the feet, deepest | Footprint centres, deepest |
+| --- | --- | --- | --- | --- |
+| Kiosk | off | 20.9 cm short | 6–8 cm short | 15.7 cm short |
+| Kiosk | on | 2.3–18.5 cm short | up to 11.1 cm in | up to 3.0 cm in |
+| Canopy | off | 10.6 cm short | up to 4.1 cm in | 5.4 cm short |
+| Canopy | on | 6.3–13.0 cm short | up to 6.4 cm in | 1.2–8.1 cm short |
+
+### Corrections to round 1
+
+- **The walk could stick (fixed).** At full stick from standing, after a turn of 90–135°, round 1's full walk stopped
+  after about 0.4 m. This happened in 4 of 16 directions on surfer1 and 6 of 16 on the others.
+  - On random routes on a slope (40 runs of 6 legs per avatar), it stuck in 34–43 legs per avatar.
+  - The cause: the leading foot lands far ahead of the hips (the mapped reach), so `liftNext` took it for the foot
+    holding the step back. It lifted it again and swung it in place, while the trailing foot held the hips at its
+    reach.
+  - The fix, with the switch on only: a far foot ahead of the hips is not lifted again. After it, 0 of 32 directions
+    and 0 random legs stick. The straight walk's numbers are unchanged.
+- **Feet in the sand (partly fixed).** Round 1's claim that "the ankles and balls never go below the sand" held on its
+  one test route only.
+  - On the random routes, the balls of its feet went up to 4.4 cm into the sand.
+  - One cause: the rolling foot's ball was read after the hips had moved that frame. The fix keeps it from starting
+    below its rest height above the sand, and leaves the straight walk's numbers unchanged.
+  - With both fixes, the random routes still put the balls 1.1–1.8 cm into the sand. That happens during a sharp
+    turn while a mapped step runs, with the feet still on the old heading. There the planted foot's ankle can also
+    pop up by about 5 cm for a frame or two. This is left for a later round. On the same routes, Codex's walk keeps
+    the balls 1.5 cm or more above the sand.
+- **Round 1's "around the beach" route** now walks differently, because it no longer sticks. It leaves 13 footprints on
+  each avatar, and the lowest ankle or ball is 0.4–1.8 cm above the sand. Round 1 had 12–13 footprints and 1.1 cm.
+
+## Coordinator's review of the port, Claude Opus 5.5 (2026-12-12, about 12:52 UTC, signed)
+
+**Accepted, and merged into main at his word.** He said "goo merge the wallk to main", after "Yes, port it".
+`?beachWalk=full` stays off by default.
+
+**Checked by me on the merge:**
+- **The walk with the switch off is main's.**
+  - The switch-off test, as recorded before any port code (5c26089c), passes 4 of 4 on main 1a4404f1's own code.
+  - The final test has the same digests; only its comment changed. It passes 4 of 4 on the merge.
+- **Types and tests:**
+  - `tsc` is clean.
+  - 47 of 47 tests pass in 8 files: BeachWalkSwitchOff 4, BeachWalker 11, BeachWalkFull 23, CanyonBar 1,
+    BeachWalkRig 2, BeachGround 2, BeachFootprints 2 and BeachMaterials 2.
+- **The port stays in the walker.** It changes `src/scene/BeachWalker.ts` and adds seven files beside it. It does not
+  touch `src/main.ts`, the riding physics or the water.
+- **The switch** reads `?beachWalk=full` through `devParam`. Any other value gives Codex's walk.
+
+**Taken from the builder, not rerun by me:**
+- the switch-on table;
+- the distances at the bar;
+- the cost per frame;
+- the counts behind the two fixes.
+
+**Kept:** the two round 1 fixes, both behind the switch. Without the first, the full walk freezes after a 90–135° turn
+from standing, in 4–6 of 16 directions. He would meet that at once.
+
+**Open with the switch on,** for the game sheet and his eye:
+- the balls of the feet reach up to 11.1 cm into the kiosk's blocked area, and 6.4 cm at the canopy;
+- in sharp turns there are dips of 1.1–1.8 cm into the sand, and the planted ankle pops up about 5 cm for a frame or two;
+- the chest touches its capsule on surfer2, and the upper arm is 3 mm off on surfer1. Nothing passes through.
+
+**Next:**
+- Main goes into his ride build once he stops surfing, so his game does not reload mid-ride.
+- Then the game sheet and the frame rate run in a GPU window.

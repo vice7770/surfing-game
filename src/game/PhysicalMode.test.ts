@@ -2302,24 +2302,25 @@ describe('PhysicalMode', () => {
     expect(readFileSync(new URL('../main.ts', import.meta.url), 'utf8')).toMatch(/canyonAgeJoin: undefined, barBreak: undefined,/);
   });
 
-  // The `?canyonMiddle=joined|rips|shifted|whole` dev switch (canyon-middle W4, 2026-12-12): version B's middle peak, carried in
-  // the config to the worker at the Canyon alone (version B alone reads it); online rooms pin it off.
-  it('carries version B\'s middle peak from `?canyonMiddle=joined|rips|shifted|whole` (a dev switch), and nothing otherwise', () => {
-    expect(canyonMiddleSwitch('?canyonMiddle=joined')).toEqual({ canyonMiddle: 'joined' });
-    expect(canyonMiddleSwitch('?canyonWaves=true&canyonMiddle=Rips')).toEqual({ canyonMiddle: 'rips' });
+  // The `?canyonMiddle=shifted` dev switch (canyon-middle W4, 2026-12-12; W4c removed 'joined', 'rips' and 'whole' at the
+  // owner's pick): version B's middle peak, carried in the config to the worker at the Canyon alone (version B alone reads
+  // it); online rooms pin it off.
+  it('carries version B\'s middle peak from `?canyonMiddle=shifted` (a dev switch), and nothing otherwise', () => {
+    expect(canyonMiddleSwitch('?canyonMiddle=shifted')).toEqual({ canyonMiddle: 'shifted' });
     expect(canyonMiddleSwitch('?canyonWaves=true&canyonMiddle=shifted&barBreak=vb')).toEqual({ canyonMiddle: 'shifted' });
-    expect(canyonMiddleSwitch('?canyonWaves=true&canyonMiddle=WHOLE&barBreak=vb')).toEqual({ canyonMiddle: 'whole' });
-    for (const search of ['', '?canyonMiddle', '?canyonMiddle=', '?canyonMiddle=on', '?canyonMiddle=true', '?canyonmiddle=joined']) expect(canyonMiddleSwitch(search), search).toEqual({});
+    expect(canyonMiddleSwitch('?canyonWaves=true&canyonMiddle=%20SHIFTED%20&barBreak=vb')).toEqual({ canyonMiddle: 'shifted' });
+    // The removed layouts read as any unknown value: nothing.
+    for (const search of ['', '?canyonMiddle', '?canyonMiddle=', '?canyonMiddle=on', '?canyonMiddle=true', '?canyonmiddle=shifted', '?canyonMiddle=joined', '?canyonMiddle=Rips', '?canyonMiddle=WHOLE']) expect(canyonMiddleSwitch(search), search).toEqual({});
     const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     try {
-      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=joined' });
-      expect([surfZoneConfigFor(medium, 5, false).canyonBed, surfZoneConfigFor(medium, 5, false).canyonMiddle]).toEqual(['b', 'joined']);
-      expect(surfZoneConfigFor(beach, 5, false).canyonMiddle).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=shifted' });
       expect([surfZoneConfigFor(medium, 5, false).canyonBed, surfZoneConfigFor(medium, 5, false).canyonMiddle]).toEqual(['b', 'shifted']);
+      expect(surfZoneConfigFor(beach, 5, false).canyonMiddle).toBeUndefined();
+      // A removed layout: version B as it is, no key.
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=whole' });
-      expect([surfZoneConfigFor(medium, 5, false).canyonBed, surfZoneConfigFor(medium, 5, false).canyonMiddle]).toEqual(['b', 'whole']);
+      expect(surfZoneConfigFor(medium, 5, false).canyonBed).toBe('b');
+      expect('canyonMiddle' in surfZoneConfigFor(medium, 5, false)).toBe(false);
       // An online room's config fixes it: the default on every client.
       expect(surfZoneConfigFor(medium, 5, false, { canyonBed: 'reef', canyonMiddle: undefined }).canyonMiddle).toBeUndefined();
       // Without the switch the config has no such key: the sea's config is as it was.
