@@ -1,0 +1,376 @@
+# 3.9s: the pivot design — phase 1, the checkpoint
+
+**Claude (Fable 5.2, xhigh), the round's designer. 2026-12-12, 00:05 UTC.**
+Work order: [BRIEF.md](BRIEF.md), with Amendments A and B. The advisor's read: [advisor-read.md](advisor-read.md).
+
+Phase 1 ran no game and changed no `src` or `scripts` file. Everything here is one of three things, and each number says which:
+- **measured**: read from rows that earlier rounds recorded (3.9r's flat-water and face rows, 3.9h's first climbs);
+- **computed**: arithmetic from the game's constants and its fin law;
+- **sketch**: a balance-of-forces sketch on flat water ([tools/sketch.py](tools/sketch.py)). It is not the game. Its limits are in §12.
+
+## 0. The outcome
+
+1. **The quarter turn in half a second cannot be ridden on flat water at 7.0 or 9.4 m/s.** Line F1 will fail there for any rider who stays on, and I expect the verdict "not without falls" for the pivot as registered. In the sketch the only shape that reaches F1's 45° by 0.5 s is a skid with the board 70° across its path. The water then pushes 1.0 (7.0 m/s) and 1.65 (9.4 m/s) of his weight more than his lean can take, and the board has all but stopped by 0.85 and 0.92 s. This agrees with the advisor's read (§4.4) and adds the reason in the game's own terms (§4).
+2. **The yaw is not what is short. The side force is.** A leaning body takes from the water exactly the side force its lean needs (checked against 3.9r's rows, §4.1). The ankle ties the rail to within about 18° of the body. So the fins can add at most 0.25 to 0.6 of his weight, and that bounds the slide he can stand on: 39° of slip at 7 m/s, 30° at 8 m/s, 10° at 9.4 m/s, all at the full 50° of lean (§4.2).
+3. **Today's Snap is slow because the lean is late, not because the board will not turn.** At +0.5 s the body leans 9 to 10° and the board has turned 1°. At +1.0 s it has turned 19° (7.0 m/s) and 13° (9.4 m/s) (measured). A lean made on time and stopped would give about 43° (7.0 m/s) and 26 to 38° (9.4 m/s) at +1.0 s, with no slide and at today's speed (sketch): two to three times today's turn.
+4. **The first turn up the face has the same root.** The lean waits near 17° in the drop and then runs past the ask, and both come from one curve: how far the rail sits behind the body (§5). In the sketch a lean made on time and stopped puts a 10.3 m/s board on course 1.24 to 1.46 s after the stick, against today's 2.20 s. Line T1 (1.3 s) is at the edge of that.
+5. **One move, not two.** The first turn and the pivot share their first beat: the lean made at its own pace and caught. The pivot adds a second beat that the first turn does not use: the weight goes back and the tail steps out, by an amount the stick sets. So the first turn joins the probe plan, with lines T1–T5 beside F1–F4 ([REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md)).
+6. **What can be had for Snap** (sketch, flat water, Snap held 1.0 s, full stick):
+
+   | | heading at +0.5 s | at +1.0 s | press to 90° | speed at +1.0 s | stays on |
+   | --- | --- | --- | --- | --- | --- |
+   | today's Snap (measured), 7.0 / 9.4 m/s | 1° / 1° | 19° / 13° | not within 1.2 s | 5.7 / 7.0 m/s | falls 20 of 36 within 2 s of the release |
+   | the lean on time and stopped at 45°, no slide | 8° / 4° | 43° / 26° | not within the hold | 5.2 / 7.5 m/s or less | in balance by construction; the probe's to show |
+   | the same to the full 50°, the weight eased back | — / 7° | — / 38° | not within the hold | — / 7.5 m/s or less | 9.4: in balance; at 7.0 m/s this top does not hold without a slide |
+   | a 50° lean with a bounded drift of 30° | 7° / 6° | 73° / 58° | 1.31 s / not within the hold | 3.7 / 5.6 m/s or less | 7.0: in balance; 9.4: thrown out by 0.17 of his weight |
+   | the quarter turn as a skid (70°) | 75° / 79° | the board has stopped | never | under 1.5 m/s by 0.85 / 0.92 s | thrown out by 1.0 / 1.65 of his weight |
+
+   The hold is the bench's 1.0 s; at the release the lean eases off. The slide comes only after the lean (§4.2), so no rideable shape is past 10° at +0.5 s.
+
+7. **Three choices are Vicente's** (§10): whether a bounded drift is a snap for him; whether flat water may differ from the face; whether he reopens the face's slope. A fourth comes from the first turn: how far the lean's top may go. The entry (E) can be probed on the coordinator's go, since it serves the first turn he has already chosen. The drift (D) waits for his answer to the first.
+
+![Snap on flat water at 7.0 m/s](out/pivot-shapes-7.0.png)
+
+![Snap on flat water at 9.4 m/s](out/pivot-shapes-9.4.png)
+
+![The first turn's time by part](out/first-turn-time.png)
+
+## 1. What was read and run
+
+- **Read:** the brief with both amendments; the advisor's read; 3.9r's README, registration and rows; 3.9h's README (§0, §3.1–§3.7, §4, §5.3, §5.4, §7, the coordinator's check) and its rows; the movement map and clip 41's read; `AttachedRider.ts`, `predictiveBalance.ts`, `plannedTurn.ts`, `finForces.ts`, `Controls.ts` at the lines cited below.
+- **Prior attempts:** two Sonnet readers went through the snap studies (snap-stamp, rider-agile, snap-fan, 3.6i, 3.6j, 3.6x–3.6z) and eighteen lean-entry rounds (the reversal family 3.8o–3.8t, the entry family 3.8u–3.8v, hip-lead, lean-speed, rail-hold, rail-pull, deep-lean, edge-ahead, carve-release, calm-turn, less-stick, turn-entry, stance-forward). §8 says what each candidate resembles.
+- **Run:** Python only, on rows already recorded. The tools are in [tools/](tools/) and their tables in [out/](out/). No game process was started.
+
+Units: stations are metres from the tail; forces are shares of his weight with the board (W = 741 N, 75.54 kg); "slip" is the board's heading less its path; "rail" is the board's roll from the water; "lean" is the body's bank.
+
+## 2. Amendment A, item 4: three reads from 3.9r's rows
+
+### 2.1 Where the weight is through today's Snap (measured, [out/p1-stations.md](out/p1-stations.md))
+
+Hold 1.0 s, both sides, his way. Medians by window:
+
+| speed at the press | centre of mass: before / +0–0.3 / +0.3–0.6 / +0.6–1.0 s / after the release | feet's centre of pressure: before → furthest back | front foot's share before |
+| --- | --- | --- | --- |
+| 7.0 m/s | 0.72 / 0.69 / 0.62 / 0.60 / 0.54 m | 0.77 → 0.51 m | 0.76 |
+| 9.4 m/s | 0.72 / 0.67 / 0.61 / 0.53 / 0.47 m | 0.85 → 0.47 m | 0.87 |
+| 11.4 m/s | 0.74 / 0.67 / 0.59 / 0.52 / 0.46 m | 0.90 → 0.47 m | 0.95 |
+
+Against these: the fins' centroid is 0.217 m, the support's back edge 0.24 m, Snap's pressure target 0.39 m, the stance's middle 0.615 m. The centre of pressure never goes behind 0.43 m. So the weight stays 0.24 to 0.52 m ahead of the fins through the whole hold, and it takes about a second to get there. Amendment A's correction stands.
+
+### 2.2 The speed and the face at the press, on his ride (measured, [out/p1-face-press.md](out/p1-face-press.md))
+
+| bot | snaps | speed through the water at the press | over the ground | face's slope at the press | at +0.5 s |
+| --- | --- | --- | --- | --- | --- |
+| `top` | 114 | 8.6 m/s (7.6–9.8) | 8.5 m/s | 20.9° (19.1–23.1) | 9.0 m/s, 14.4° |
+| `cut` | 117 | 9.2 m/s (7.7–10.6) | 10.4 m/s | 20.4° (18.3–22.6) | 10.6 m/s, 16.1° |
+
+No press of the 231 is on a face of 30° or more; the steepest is 28.1°. Gravity along a 20.9° face is 3.5 m/s², which turns an 8.6 m/s path about 23°/s (computed). The read's open question 5 is answered: the game's snaps are thrown about twice as fast through the water as the read infers for the sea (4 to 7 m/s), on a face less than half as steep as a real pocket (45 to 60°).
+
+### 2.3 The fin law and the hull, against the game (computed and measured)
+
+- **The fin law.** [tools/finlaw.py](tools/finlaw.py) is a port of `finForces.ts` (`THRUSTER` :26, `FIN_STALL` 18° :37, the post-stall law :47–78). It reproduces the read's tables. The fins' side force by slip, three fins, weights ([out/p1-finlaw.md](out/p1-finlaw.md)):
+
+  | speed | 5° | 10° | 16° | 20° | 25° | 30° | 45° | 60° |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 5.0 m/s | 0.09 | 0.17 | 0.21 | 0.19 | 0.18 | 0.21 | 0.35 | 0.50 |
+  | 7.0 m/s | 0.17 | 0.33 | 0.42 | 0.38 | 0.36 | 0.42 | 0.69 | 0.97 |
+  | 9.4 m/s | 0.30 | 0.59 | 0.75 | 0.69 | 0.65 | 0.75 | 1.24 | 1.75 |
+  | 10.3 m/s | 0.36 | 0.71 | 0.90 | 0.82 | 0.78 | 0.91 | 1.49 | 2.10 |
+
+  The fins never let go: past the stall the force dips 13 % and then climbs. The legs' 100 N·m holds about 10° of slip at 7 m/s and 5.7° at 9.4 m/s with the weight at the stance's middle.
+- **What the read's sketch left out: the banked hull.** In a carve the hull, not the fins, carries the side force ([out/p1-sideforce.md](out/p1-sideforce.md), 22,986 standing steps). It gives a share of W·tan(rail) that falls with the rail:
+
+  | rail | 5–10° | 10–20° | 20–30° | 30–40° | 40–60° |
+  | --- | --- | --- | --- | --- | --- |
+  | over 6.5 m/s | 0.85–0.87 | 0.86 | 0.85 | 0.67–0.74 | 0.63–0.65 |
+  | under 6.5 m/s | 0.80 | 0.76 | 0.69 | 0.66 | 0.58 |
+
+  It acts 0.65 m from the tail; the fins act at about 0.30 m. On a flat board in a slide the hull gives almost nothing across the board, as the read says.
+- **A limit of this read.** 3.9r's rows hold no steady slide. Steps with more than 7° of slip are few (169) and are boards on their way to a fall, so the rows cannot check the fin law at large slip. The law's own code is what the tables rest on.
+
+## 3. The yaw budget, term by term
+
+**What a quarter turn in half a second asks** (computed; it matches the read's §1.1). Half the time speeding up and half slowing down: 25 rad/s², a peak of 360°/s. On the board, the legs and the water's share (2.0–2.4 kg·m², 3.9r) that is ±50 to ±60 N·m and 13.8 N·m·s each way. On the whole rider (4.2–4.5 kg·m²; `RIDER_YAW_INERTIA`, `humanBalance.ts`:72) it is ±105 to ±113 N·m.
+
+| term | physical bound | the game's bound, with the code | modelled? |
+| --- | --- | --- | --- |
+| **The legs' twist** (the stance couple) | about 100 N·m; the feet's grip allows about 200 N·m | `TWIST_BODY_TORQUE` 100 N·m, `TWIST_BODY_RANGE` ±0.87 rad, `TWIST_GRIP_SPAN` 0.315 m (`AttachedRider.ts`:734–737); sent at :5195–5210 as `Math.min(TWIST_BODY_TORQUE, grip)` | yes |
+| **Its reaction: the trunk and arms** | 0.70 kg·m² arms down, 2.30 arms wide (de Leva, the read §6) | `TWIST_INERTIA` 1.5 kg·m² (:716) and the arms' 0.87 (:736). The range is used up in about 0.2 s at 100 N·m | yes; the arms have no room at Compress's depth (`stanceRoom`, `humanBalance.ts`:158–165) |
+| **The wind-up's stored turn** | 6 to 11.5 kg·m²/s (the read §1.2); the board and legs need 6.9 to 13.8 | `snapAim()` (:6151, applied :6123) winds the trunk toward the turn, about 13° by +0.5 s (3.9r). Nothing releases it under a freed tail | half: the wind, not the release |
+| **The body's lean** | turns the path, not the board: g·tan(lean)/V, less the ankle's share | the ask is eased at `LEAN_IN_RATE` 1.4 rad/s (:778, applied :4841 in `prepareBank` :4780). Under Snap the ask is the lean a 2.2 m turn holds, up to 70° (`SNAP_RADIUS` :1093, :4797–4799; `SNAP_RAIL_RANGE` :1123) | yes; it is late (§5) |
+| **The fins** | a spring on the slip about the weight; stall at 18°; ventilation at the lip | `finForces.ts`. About the stance's middle: −1,021 N·m/rad at 9.4 m/s (the read §1.4); yaw-rate damping −46 / −35 / −25 N·m per rad/s at 9.4 / 7.0 / 5.0 m/s (computed) | yes, without any letting go |
+| **The rails and the bottom** | the fan off the tail, 0.4 to 1.2 kN (the read's estimate, not measured) | the bottom's pressure acts along its normal only. The banked hull's side force acts at 0.65 m, behind the board's centre and at or ahead of the rider. `hull: 'rail'` exists and is off (`BoardBody.ts`:85–100) | the banked hull yes; the flat slide's fan no |
+| **The tail let go** (the weight to the fins) | the switch of the weathervane: free at 0.25 m, runaway behind 0.217 m | `SNAP_PRESSURE` 0.7 (:1088, applied :8067); the support's back edge is 0.24 m. The weight reaches 0.47–0.54 m after a second (§2.1) | the weight moves, slowly, and cannot reach the fins |
+| **The wave's water at the top** | gravity along a 45–60° pocket: 6.9 to 8.5 m/s²; aerated water on the fins | the face at the press is 20–21° (§2.2); no aeration on the fins | the slope no; the aeration no (the wave track's) |
+| **Gravity** | no yaw; it turns the path by g·sin(slope)/V | about 23°/s on his ride (§2.2) | yes |
+
+**The reading.** The torque for the swing is there. Two things stop a pivot, and neither is a yaw term:
+- the path turns only as fast as the lean allows, and the lean is late;
+- a board turned ahead of its path makes a side force the body must already be leaning for.
+
+## 4. The side force is what binds
+
+### 4.1 The balance line (computed, then checked on measured rows)
+
+A body on its legs passes the board a side force of **W·tan(lean) − M/h**, where M is the moment the feet press the inside rail with and h the height of the centre of mass (0.575 m in Compress). In `AttachedRider` the rider's reaction acts at his centre of mass (`this.arm`, :4658; `couple()` :6870, `coupleStanding()` :7025), so this holds step by step. The water must give exactly that, or the body tips.
+
+Checked on today's Snap ([out/p1-sketch-validate.md](out/p1-sketch-validate.md)), with nothing fitted, M taken as the water's righting moment at the rail:
+
+| 7.0 m/s at the press | +0.5 s | +0.6 | +0.7 | +0.8 | +0.9 | +1.0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| the line, weights | 0.09 | 0.13 | 0.17 | 0.25 | 0.38 | 0.55 |
+| recorded, weights | 0.13 | 0.14 | 0.17 | 0.26 | 0.39 | 0.54 |
+
+At 11.4 m/s it agrees from +0.7 s (0.19 against 0.17, then 0.34 against 0.35). At 9.4 m/s the recorded force is the larger from +0.8 s (0.21 to 0.26 against 0.11 to 0.12): there the body is being stood back up, and its lean stalls at 13.7°.
+
+The water's righting moment on the rail, from 3.9h's rows: about 50 N·m at 12° of rail, 70 at 20°, and flat at 66 to 80 N·m from 24° to 51° ([out/p1-drop.md](out/p1-drop.md), [out/p1-overshoot.md](out/p1-overshoot.md)).
+
+### 4.2 The slide a leaning body can stand on (sketch, [out/p1-sketch-map.md](out/p1-sketch-map.md))
+
+The ankle is a spring of 800 N·m/rad whose rest moves ±0.25 rad (`ANKLE_REST_RANGE`, :569), and its room closes past 48° of rail (`RAIL_BITE`, :681; :4886, :4931, :5222). So the rail is never more than about 18° behind the body. The hull at that rail already carries most of the side force the lean needs. The fins can add only what is left:
+
+| lean | the fins' most, weights (5.0 / 9.4 m/s) | largest slip stood on: 5 m/s | 6 | 7 | 8 | 9.4 | 10.3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 30° | 0.29 / 0.27 | 38° | 12° | 8° | 6° | 4° | 4° |
+| 40° | 0.41 / 0.35 | 50° | 36° | 12° | 8° | 6° | 4° |
+| 45° | 0.50 / 0.43 | 60° | 43° | 32° | 10° | 7° | 6° |
+| 50° | 0.62 / 0.57 | 79° | 52° | 39° | 30° | 10° | 8° |
+
+Asked for more, the body is thrown to the outside. This is why 3.9r's couples put 18 of 18 riders off: 0.6 of his weight or more arrived under a body leaning 10°.
+
+Three consequences:
+- **At his riding speed a real slide is out of reach.** His snaps press at 8.6 to 9.2 m/s. There the largest slip is about 10° at the full lean.
+- **The slide needs the lean first.** The 0.42 of his weight that 30° of slip brings at 7 m/s is in balance only once the body leans 45° or more.
+- **A slide costs speed and turns the path no faster.** At 50° of lean a carve turns the path 81°/s at 7 m/s and 61°/s at 9.4 m/s, and costs 0.2 to 0.3 m/s for each 10° of path. With the tail 30° out the path turns 58 and 50°/s and each 10° costs 1.3 and 1.9 m/s. The slide adds its own angle to the heading, once.
+
+## 5. The lean's own pace (Amendment B, items 1–3)
+
+### 5.1 The law (computed; [out/p1-sketch-tip.md](out/p1-sketch-tip.md))
+
+A body on a loaded leg leans only as fast as its feet move out from under it. The fins resist that sideways drift. So the lean's rate is the rate at which the fins give what the hull does not:
+
+> the fins' side force at (the nose's angle to the path + h·cos(lean)·lean rate / V) = W·tan(lean) − M/h − the hull's share at the rail it has.
+
+Three things follow at once:
+- **The rail in front stops the lean; the rail behind lets it grow.** The gap between the body and the rail is the dial, and the ankle's rest command is that gap.
+- **The nose is a second dial.** A degree of nose out of the turn at 9.4 m/s is 0.06 of his weight less from the fins, which is about 16°/s more lean. A degree into the turn takes the same away.
+- **The path turns with the lean, whatever the rail is.** While the body tips over a flat board, the fins carry W·tan(lean) and the path is already turning.
+
+### 5.2 Why the lean waits near 17° in the drop (measured, then the law)
+
+Measured on the first climbs, stick as he stands ([out/p1-drop.md](out/p1-drop.md)), 0.75 to 1.5 s after standing:
+
+| | 0.75 s | 1.0 s | 1.25 s | 1.5 s |
+| --- | --- | --- | --- | --- |
+| body's bank | 15.9° | 16.7° | 12.8° | 16.7° |
+| rail | 12.8° | 12.6° | 8.2° | 11.8° |
+| the body ahead of the rail | 2.9° | 4.7° | 4.7° | 5.6° |
+| the feet's roll moment, of their edge's | 62 of 84 N·m | 52 of 122 | 36 of 82 | 57 of 111 |
+| the ankle's rest command, of its 0.25 rad | 0.031 | 0.055 | 0.094 | 0.044 |
+| the board's yaw rate against a level banked turn's for that rail | 34 against 19°/s | 8.5 against 13 | 6.3 against 9.3 | 8.2 against 11.5 |
+
+The ankle is nowhere near its range and the feet nowhere near their edge. The body sits in balance: the rail is 3 to 6° behind it, and at that gap the hull and the feet's press give exactly what a 17° lean needs. The balance holds it there because its reference asks for a bank of 50° and a roll of 38 to 42° at the same time. The bank says ease the ankle; the roll says press it. This is 3.9q phase 19's cancelling, seen from the forces. At the foot of the wave the load jumps to 1.63 and the lean runs.
+
+The law gives the same picture with nothing fitted. The lean's rate with the rail held 4° behind the body (°/s; + tips him in, − stands him up):
+
+| speed | lean 5° | 10° | 14° | 17° | 20° | 25° | 30° | 35° | 40° | 45° |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9.4 m/s | +16 | +5 | −3 | −7 | −9 | −7 | +2 | +24 | +58 | +90 |
+| 10.3 m/s | +16 | +4 | −4 | −7 | −8 | −8 | +2 | +22 | +51 | +84 |
+
+The lean is held between about 12° and 29°: under 12° it grows, over it the water stands him back up. **That is the wait.** With the rail as far behind as the ankle's rest goes, the same lean grows at 45 to 152°/s between 10° and 45° (10.3 m/s).
+
+### 5.3 Why it then runs past the ask (measured, then the law)
+
+Measured on the climbs whose rail passes 50° ([out/p1-overshoot.md](out/p1-overshoot.md)), in the 0.6 s before:
+
+| s before the rail passes 50° | 0.6 | 0.4 | 0.2 | 0.1 | 0 |
+| --- | --- | --- | --- | --- | --- |
+| body's bank | 31.4° | 38.1° | 46.5° | 50.1° | 53.2° |
+| rail | 24.4° | 29.2° | 38.7° | 44.3° | 50.6° |
+| the feet's roll moment | 66–80 N·m throughout | | | | |
+| the water's righting stiffness, N·m per degree | 2.7 | 2.3 | 2.2 | 1.9 | 1.5 |
+| the ankle's rest command, rad | +0.023 | +0.022 | −0.034 | −0.068 | −0.138 |
+| the ankle's room left, rad | 0.25 | 0.25 | 0.25 | 0.25 | 0.093 |
+
+Past about 29° of lean the same table turns positive and climbs: the hull's share of W·tan(rail) falls from 0.85 to 0.64, the righting moment is flat, and nothing balances. **That is the run.** The balance reverses the ankle only in the last 0.2 s, where the room is already closing.
+
+### 5.4 What would stop it where the stick asks (sketch)
+
+What holds the lean at its top, the rail kept at 45° or under:
+
+| top of the lean | the hull gives | the fins must give (7.0 / 9.4 / 10.3 m/s) | the nose into the turn for that | the weight's station for no yaw |
+| --- | --- | --- | --- | --- |
+| 40° | 0.65–0.66 | 0.01 / 0.00 / 0.00 | under 1° | 0.63–0.64 m |
+| 45° | 0.65–0.66 | 0.18 / 0.16 / 0.16 | 5.3° / 2.7° / 2.3° | 0.57 m |
+| 50° | 0.65–0.66 | 0.37 / 0.35 / 0.35 | 11.6° / 5.9° / 4.9° | 0.52 m |
+
+- **The rail alone cannot stop a lean of 40° or more.** In the sketch the feet alone hold none of the tops tried (40, 45, 50°) at a pace of 60 or 80°/s: the rail comes in at about 45°/s at most (the pace the rows show) and the hull's share is falling.
+- **The fins can.** With the nose turned a few degrees into the turn as the lean arrives, a lean paced at 60°/s stops within 2° of 40° and of 45° at 7.0, 9.4 and 10.3 m/s. Paced at 80°/s it still stops at 9.4 and 10.3 m/s.
+- **The full 50° needs the weight eased back** to about 0.52 m, so that the fins carry 0.35 of his weight without the legs holding the nose. It then holds at 9.4 and 10.3 m/s. At 7.0 m/s it does not: the fins are at 11.6° and near their stall. At 5.0 m/s none of these tops holds: the fins' most below their stall is 0.21, and the tail lets go.
+- 3.9h's yaw ledger agrees that the fins carry almost nothing in today's first turn: the hull's pressure −39.2 N·m, the rider +41.3, the fins −4.5.
+
+### 5.5 The first turn's time, part by part (Amendment B, item 1)
+
+| part (3.9h §3.3) | today | the code it runs through | can a body-made move shorten it? | shared with the pivot? |
+| --- | --- | --- | --- | --- |
+| 1. the stick to half the lean asked | 0.30 s | `LEAN_IN_RATE` 1.4 rad/s (:778, :4841 in `prepareBank`) | not usefully. The ask is already at the pace the fins allow (60–80°/s). Doubling it gave +2.8 to +4.3° (3.8u, 3.8v) | yes: the lean's pace |
+| 2. the ask to the body at half its t_k bank | 0.57 s | `predictiveBank` (:5078), `PredictiveController.tick` (`predictiveBalance.ts`:2187), the reference `steadyTurn` (:2313) | yes. This is the wait of §5.2. The sketch's body is at half its top 0.34 to 0.48 s after the stick, against 0.87 s | yes: the rail's gap, and the balance's flat-water picture of the lean |
+| 3. the body's bank to t_k | 1.28 s | the board coming round on the rail it has | partly. The path turns as the lean, so a lean at its top by 0.7 to 0.85 s shortens it to 0.86–1.18 s. Past that it is g·tan(lean)/V | yes: the top of the lean, and the fins' share |
+
+The sketch's times on a 10.3 m/s board, flat water, the path 50° round ([out/p1-sketch-first.md](out/p1-sketch-first.md)):
+
+| the lean | half its top by | at its top by | on course by |
+| --- | --- | --- | --- |
+| today, measured on the wave | 0.87 s | 2.2 s | 2.20 s |
+| the fins catch it, to 40° | 0.46 s | 0.83 s | 1.64 s |
+| the fins catch it, to 45° | 0.48 s | 0.84 s | 1.46 s |
+| the same, the nose turned out while the body tips | 0.34 s | 0.69 s | 1.36 s |
+| the same to 50°, the weight eased back | 0.38 s | 0.76 s | 1.24 s |
+| the full 50° at once (no body can) | 0 | 0 | 0.83 s |
+
+**T1's 1.3 s is at the edge of what a banked turn allows at this speed.** Only the fullest form reaches it in the sketch, by 0.06 s, and the sketch has no wave in it. 3.9h's replay says where the gain starts to pay: 0.6 s sooner brings 11 of 42 back at 8 m/s or more, 0.8 s sooner 15, 1.0 s sooner 17.
+
+## 6. One move or two (Amendment B, item 4)
+
+**One move, with the weight's station as its dial.** The second form the brief names holds: one fix to the lean's pace serves both.
+
+| | the first turn up the face | the pivot (Snap) |
+| --- | --- | --- |
+| speed through the water | 9.7–11.4 m/s at the label | 8.6–9.2 m/s on his ride; 5.0, 7.0, 9.4 m/s on the flat bench |
+| first beat: the lean made on time and caught | the whole move | the same, and the pivot's path |
+| what it gives | on course 1.24–1.46 s after the stick (today 2.20) | 43° (7.0 m/s) and 26–38° (9.4 m/s) at +1.0 s (today 19° and 13°) |
+| second beat: the weight back, the tail out | not used: at 10.3 m/s the largest slip stood on is 8° | 30° at 7 m/s and under; 10° at 9.4 m/s |
+| the lean stopping at the ask | T3 | F2, F3 |
+| what it must not cost | T4's falls | F2's falls |
+
+The first turn therefore goes into the probe plan with lines T1–T5 ([REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md)). Nothing in it is taken from the pivot: the first beat is the pivot's own.
+
+## 7. What the balance needs through a pivot, and what fights it
+
+**What it has to know and do:**
+1. **Lean before the slide, by the fin law.** For a slip asked, the lean that balances it is known in advance (§4.2). The body must be there when the tail steps out, not 0.1 s after.
+2. **Use the rail's gap.** Hold the rail behind the body to tip, bring it in front to stop.
+3. **Use the nose.** A few degrees of nose into the turn is the fastest brake on a lean the game has; the balance never uses it.
+4. **Keep the top under the bite.** Above 45° of rail the ankle's room is closing and 11 of 12 fall (3.9h).
+5. **Let the weight go back and come forward** as the slide opens and closes.
+
+**Which of today's terms fight it** (code lines):
+- **The flat-water picture of the lean.** The reference is a steady turn at the lean asked (`steadyTurn`, `predictiveBalance.ts`:1718, used at :2313). It asks for the finished roll at once. That is what holds the rail 4° behind the body (§5.2).
+- **The costs on slip and yaw rate.** `DEFAULT_WEIGHTS.stateScale` (:1147) puts the slip's scale at 0.02 rad (1.1°) and the yaw rate's at 0.2 rad/s. Any slide, and even the 3 to 6° of nose that would catch a lean, is an error to remove. 3.6j lifted both (`turnFree`, :1366–1367) and the board then did not turn at all: the turn comes from the aim's yaw rate. So the costs cannot simply be dropped; the reference has to carry the slide.
+- **The ask's pace and top.** `LEAN_IN_RATE` (:778) paces the ask; under Snap the ask goes to the lean a 2.2 m turn holds, up to 70° (`SNAP_RADIUS` :1093, `SNAP_RAIL_RANGE` :1123). That is past what the rail can hold (§5.4).
+- **The ankle's bounds.** `ANKLE_REST_RANGE` 0.25 rad (:569) and the room closing from `RAIL_BITE` 48° over `RAIL_EASE` 4° (:681–682; :4886, :4931, :5222). They set §4.2's bound. They are the body's, and the design keeps them.
+- **The twist's bounds.** `TWIST_BODY_TORQUE` and `TWIST_BODY_RANGE` (:734–735). Holding the nose with the legs lasts about 0.2 s at 100 N·m. A slide or a top held longer has to be held by where the weight is.
+- **The fall tests.** `captureStep` and `human.fallen` (the capture point against the feet), the sway past `RECOVERABLE_ERROR` 0.25 (:52), `MAX_FLIGHT` 0.4 s (:51); applied at :7553–7560. None of them forbids a slide. They will fire on a body thrown out, which is what they are for.
+- **Snap's own stance.** The pressure target (`SNAP_PRESSURE`, :1088) is held within 0.05 m and reached in about a second. The upper body stays over the hips by design, after round 2's fall.
+
+## 8. The candidates
+
+### 8.1 E, the entry: the lean made on time and caught (the first beat; both targets)
+
+- **The move.** At the stick: a short press on the outside rail starts the lean; the rail is held behind the body while he tips; the legs may turn the nose up to 3° out of the turn. As the lean nears its top the rail comes in under him and the nose turns a few degrees into the turn, so the fins catch him. For the full 50° the weight eases back to about 0.52 m so the fins carry the top.
+- **The physics and its source.** §5's law: the balance line (checked on rows) with the game's fin law. It is how a bicycle or a skier makes a lean: the support is moved out, then brought back under. Sourced times for the real move: tall to low in 0.4 s and the turn in 0.8 s (clip 31); a bottom turn of 69 to 92° in about 0.8 s at 6.2 to 8.8 m/s with 34 to 46° of board roll (the sensor study in the movement map).
+- **Where the yaw and its reaction go.** The path's turn is the water's side force on the whole rider. The nose's few degrees are the legs' twist against the trunk (under 100 N·m, for 0.2 to 0.4 s, first one way and then the other, so the trunk ends where it began).
+- **What it does to the balance.** It replaces the roll and twist channels for the entry only (at most about 1.2 s), on the lean measured, and hands back when the lean is within 2° of the ask and slow.
+- **The code it would touch.** `predictiveBank` (:5078) and the commands sent (:5194–5210); `PredictiveController.held` (`predictiveBalance.ts`:2100, :2369–2370), which 3.8p made so that held commands are also what the filter and predictor are fed; the ask's top under Snap (:4797–4799).
+- **The prior attempts it resembles, and what is different.**
+  - *3.6l lean-speed* found, on the balance's own picture only, that "the ankle at range plus the twist holding the nose" was 2.7 to 3.6 times faster. It was never built. E is that plan, but drawn from the game's rows (the hull's falling share, the flat righting moment, the fins' drift) and with a catch.
+  - *3.8p board-first* is the one round that replaced the balance's channels, at a reversal. Holding the ankle at its bound put 18 of 36 off, 16 within 0.3 s, over the outside. E holds no bound: the rail follows the lean measured, and it tips the body the way the stick asks.
+  - *3.8u, 3.8v (the ask's pace doubled)* gained 2.8 to 4.3°. His word: "the turn is not faster enough". E does not touch the ask's pace.
+  - *3.9q phases 19–21* aimed the ankle at an offset on top of the balance, which took 90 % back. His ruling ended the ankle tests. E is not an aim on top; whether that difference is enough is the probe's question, and he should know it is the same joint.
+  - *3.9l hip-lead* threw the hips at the onset: "spins out of control". The deck rolled in at once and the board swung the wrong way. E rolls the deck in last.
+  - *3.6i E2* fed a planned lean forward: 85 to 90 falls against 88. "The model's plan outruns what the real board carries." E plans nothing in time.
+  - *3.8x rail-pull*: on the lab board at 6 m/s and 40–45° of lean, the rider 0.15 m forward held the line and the stance's middle lost it. That is the weight-back risk of E's 50° form; §5.4 puts its floor at about 9 m/s.
+- **The risks.** It is the eleventh attempt on this joint. The law is a sketch with no inertia in it and no wave. Replacing the balance's channels removes its answer to chop for that second. The wrong-way swing of the nose at the entry (−2° at +0.3 s today) may grow.
+
+### 8.2 D, the bounded drift (the second beat; Snap only)
+
+- **The move.** The read's §7.5 in three phases: wind, release, lock. Once the body leans 40° the weight goes back toward 0.42 m and the legs unwind; the tail steps out by the stick × 30° over about 0.2 s; it is let back by the weight coming forward.
+- **The physics.** §4.2. The slip is the internal half of a snap's turn (the read §1.3); the weight's station is the switch (the read §1.4).
+- **In the sketch** ([out/p1-sketch-pivot.md](out/p1-sketch-pivot.md)), 30° of slip: at 7.0 m/s the heading is 73° at +1.0 s and 90° at 1.31 s, the speed 3.7 m/s at +1.0 s, in balance throughout. At 9.4 m/s: 58° at +1.0 s, 5.6 m/s, thrown out by 0.17 of his weight. At 5.0 m/s: 90° at 0.93 s, and the board is under 1.5 m/s by 1.05 s. With 16° of slip at 9.4 m/s he is thrown out by 0.12; with 45° by 0.46.
+- **The code it would touch.** Snap's pressure target and its pace (:1088–1089, :8067); the twist asked (`snapAim`, :6151); the slip in the balance's reference.
+- **The prior attempts.** *Snap-stamp* (2026-11-08) slammed the upper body 0.15 m back for 0.25 s: 96° against 79° by 1 s on a static plane, all five moving faces fell, and at 0.25 m back it fell. D moves the weight back only under a body already leaning for the slide, and bounds the slip. *Rider-agile* (2026-11-09): over 200°/s "is a skid, and the rider cannot stand on a skid"; D is bounded for that reason. *Round 2 of the snap stance*: the board pivoted at 200°/s under a rider whose path turned 30°/s, and he fell. That is the skid of §0.
+- **The risks.** It is rideable only at 7 m/s and under with this body and these fins, which is not where his snaps are thrown. It costs 1.5 to 2 m/s. On today's 20° face part of the swing comes back.
+
+### 8.3 The quarter turn as registered (the skid)
+
+Reaching 90° by 0.8 s on flat water takes 60 to 75° of slip (the read §4.4): in the sketch the skid's path has turned only 3 to 9° by +0.5 s. §0's numbers follow. It is a brake and not a turn. I would probe it once (arm D70) so that F1's verdict rests on rows and not on a sketch.
+
+### 8.4 The brief's four, in these terms
+
+- **Lean first** (3.9r's reading) is E. The stance couple it names is E's nose.
+- **Tail let go** (clip 41) is D. Clip 41's own snap ends stalled with the rider off the tail.
+- **Coiled body** (clip 8) is D's wind and release. What keeps the board from swinging back is only the path coming round to meet it, which is E. On flat water most of the swing does come back.
+- **At the top of the wave.** A real snap is thrown at 4 to 7 m/s through the water on a 45 to 60° pocket (the read §4). The game's are thrown at 8.6 to 9.2 m/s on 20°. The game's water has neither the slope nor aerated fins. Both are outside this track or are his call.
+
+### 8.5 Two routes that would widen the drift, both his call
+
+- **The fins letting go past their stall** (the read's gap 3; in this track's scope by Amendment A item 5). If the force past the stall were about half, 30° of slip at 9.4 m/s would ask 0.35 to 0.4 of his weight and be in balance at the full lean. The numbers for a surfboard do not exist; it would be provisional and it touches every turn that stalls a fin.
+- **The body's angulation** (the ankle's ±0.25 rad widened under Snap, as knees and hips do). With 0.5 rad the board rides about 16° of rail under a 50° lean and the fins may carry about 0.76 of his weight (computed): 30° of slip at 9.4 m/s. It changes the balance's core.
+
+### 8.6 The stick
+
+- **E:** the lean's top is the stick × the top (40 to 50°). At a small stick it is today's carve, made on time.
+- **D:** the slip asked is the stick × 30° (or what the speed allows, §4.2), and the weight goes back in proportion. Under about half stick there is no slide and Snap is E alone. That is his ask of November 8: less stick, a smaller pivot, down to the carve.
+
+## 9. The probe plan
+
+The draft registration is [REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md): arms, benches, measures, lines F1–F4 and T1–T5, predictions with their chances, and controls. In short:
+
+| arm | what | flat water (5.0, 7.0, 9.4, 11.4 m/s) | the face (`top`, `cut`) | 3.9h's first climbs |
+| --- | --- | --- | --- | --- |
+| A0 | off | byte-equal to 3.9r's rows | byte-equal to 3.9r's rows | byte-equal to 3.9h's rows |
+| E-a | the entry to 45°, the rail and the nose's catch | yes | yes | yes |
+| E-b | E-a, and the nose out while he tips | yes | yes | yes |
+| E-c | E-b to 50°, the weight eased back | yes | yes | yes |
+| D30 | E-c, and the tail out by the stick × 30° | yes | yes | no |
+| D70 | the registered quarter turn: 70° from the press | 7.0 and 9.4 m/s only | no | no |
+
+- **How it is made.** The law sets the ankle's rest and the legs' twist each step through `PredictiveController.held`, inside the solve and within their bounds. The weight's station is the trim's. No hand touches the board and nothing uses `applyImpulse`.
+- **The order.** E first. D only if E holds its lean, and only if Vicente says a bounded drift is a snap.
+- **My chances** (the draft carries all of them): E reaches within 2° of 45° by 1.0 s and stays on flat water at 9.4 m/s, 0.45; T1 passes, 0.25; T1 to T5 all pass, 0.12; F1 passes on any arm, 0.02.
+
+## 10. For Vicente
+
+Pictures: [out/pivot-shapes-7.0.png](out/pivot-shapes-7.0.png), [out/pivot-shapes-9.4.png](out/pivot-shapes-9.4.png), [out/first-turn-time.png](out/first-turn-time.png). Today's curve is the mean of two measured rides; the others are the sketch.
+
+1. **Is a bounded drift a snap for you, or only the quarter turn?**
+   - The quarter turn in half a second, on flat water at 7 to 9.4 m/s, is a skid: the board stops in under a second and the rider is thrown off.
+   - A bounded drift at 7 m/s: the tail steps out 30°, the board is 73° round a second after the press (today 19°) and 90° at 1.3 s, and it keeps about 3.7 m/s (today 5.7).
+   - With no slide: about 43° at one second at 7 m/s and 26 to 38° at 9.4 m/s (today 19° and 13°), at today's speed.
+2. **May flat water differ from the face?** Your snaps on the wave are pressed at 8.6 to 9.2 m/s through the water. At that speed the largest slide a rider can stand on is about 10°, on flat water or on the face. A 30° drift is rideable at 7 m/s and under. So the drift would show when the board is slow and Snap would be the fast carve when it is not; or the line is judged where a drift can exist.
+3. **Do you reopen the face's slope?** No snap of the 231 was pressed on a face of 30° or more (20 to 21° in the middle). A turn that sticks needs 45 to 60°: gravity along a 50° face is 7.5 m/s² against 3.5 today. That is the wave track's, after the surfer work by your order.
+4. **The first turn: how far may the lean go?** Stopped at 45°, the sketch's board is on course 1.36 to 1.46 s after the stick. For 1.24 s it leans the full 50°, and for that the move eases your weight back about 0.10 m while the lean is held, whatever the trim says. Today it is 2.20 s and the wave gives 1.25 s.
+
+Two more, if he wants the drift at his riding speed: the fins letting go past their stall, or the body's angulation (§8.5). Each is a study of its own.
+
+## 11. Questions for the advisor
+
+1. **The fins past their stall.** Is there a sourced shape for a ventilated or stalled surfboard fin's side force between 18° and 45° of attack that is lower than the game's (0.65 to 1.24 of his weight at 9.4 m/s)? §4.2's bound at riding speed rests on that curve.
+2. **The banked hull's falling share.** The game's hull gives 0.85 of W·tan(rail) to 30° and 0.64 past 40°. Is that fall real for a planing shortboard, or the flat bottom's limit? It decides whether a real rail could hold 45 to 50° without the fins.
+3. **The righting moment's flatness.** The water's roll moment on the rail is flat at 66 to 80 N·m from 24° to 51°. Real?
+4. **The counter-move.** Is there footage or a source for a surfer's support moving out before a bottom turn (the outside rail pressed, or the nose turned out), as E's first 0.1 to 0.3 s do? The map has the rear arm rising 0.07 to 0.12 s before the rail bites, and nothing on the board.
+5. **The weight in a carve.** Clip 31 has the hips back over the rear foot in the bottom turn. Is the fins' share of a real bottom turn's side force known?
+
+## 12. Limits
+
+- **The sketch is not the game.** The rider is a point on a leg of fixed length over a board with no mass; the lean, the slip and the weight's station are given or follow the law of §5.1; flat water; the load at 1. It has no wave, no pitch, no chop, no balance and no falls.
+- **The lean's law cannot be checked by running it on measured rails and slips.** One degree of fin attack is 10 to 16°/s of lean, and the rows' slip is the board's centre's, not the fins'. A run started from a measured lean leaves the rows within 0.2 s. What is checked is the balance line (§4.1), and that the law gives the wait and the run of §5 without being fitted to them.
+- **At 5.0 m/s the law gives no pace**: the fins stall under the feet. The 5.0 m/s cells of the candidates use the paced ask itself and are marked "given".
+- **Speeds kept are upper bounds.** Snap's own nose-up brake and the hull's extra drag in a slide are not in the sketch.
+- **The hull's share and the righting moment are fits** to 3.9r's and 3.9h's rows at a load near 1 and 5 to 11 m/s.
+- **§5.3's overshoot read** counts the rides whose rail passes 50° within 6 s (8 of 26 with rows on that drive). 3.9h's 12 of 42 counts labelled first climbs on both drives. The two are not the same count.
+- **Clip 41 gives no speed, lean or slip.** The real numbers here are the read's and the map's.
+
+## 13. How the Surfer Moves: edits needed (the page lives on `claude/ride-everything`)
+
+1. **Card S (the pivot):** add the stations of §2.1, the press of §2.2, and the bound of §4.2 with its table. Record that F1 is expected to fail on flat water at 7.0 and 9.4 m/s, with the reason.
+2. **Card T (the first turn):** add §5.2's and §5.3's reading (the rail's gap; the lean held between 12° and 29° at a 4° gap; the run past 29°), and §5.5's table.
+3. **The chain's balance section:** note that the hull gives 0.85 to 0.64 of W·tan(rail) and that the righting moment is flat past 24° (measured).
+4. **The options list:** add E and D as designed, not built, with the four questions of §10.
+
+## Files
+
+- [REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md): the draft registration for phase 2.
+- [tools/finlaw.py](tools/finlaw.py): the fin law's port. [tools/p1rows.py](tools/p1rows.py): the stations, the press, the side force and today's Snap from 3.9r's rows. [tools/p1turn.py](tools/p1turn.py): the drop and the overshoot from 3.9h's rows. [tools/sketch.py](tools/sketch.py): the sketch. [tools/pictures.py](tools/pictures.py): the three pictures.
+- [out/](out/): every table and picture named above.

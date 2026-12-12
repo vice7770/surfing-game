@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="860" viewBox="0 0 1500 860" font-family="Helvetica, Arial, sans-serif">
+<rect width="1500" height="860" fill="#ffffff"/>
+<text x="110" y="44" font-size="30" font-weight="bold" fill="#111">Snap on flat water at 9.4 m/s, full stick: how far the board has turned</text>
+<text x="110" y="76" font-size="20" fill="#444">Today is measured (3.9r, the mean of the two sides). The other three are a sketch of the forces, not the game. Snap is held 1.0 s.</text>
+<line x1="110" y1="760.0" x2="980" y2="760.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="767.0" font-size="22" text-anchor="end" fill="#333">-15°</text>
+<line x1="110" y1="694.0" x2="980" y2="694.0" stroke="#888" stroke-width="2"/>
+<text x="98" y="701.0" font-size="22" text-anchor="end" fill="#333">0°</text>
+<line x1="110" y1="628.0" x2="980" y2="628.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="635.0" font-size="22" text-anchor="end" fill="#333">15°</text>
+<line x1="110" y1="562.0" x2="980" y2="562.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="569.0" font-size="22" text-anchor="end" fill="#333">30°</text>
+<line x1="110" y1="496.0" x2="980" y2="496.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="503.0" font-size="22" text-anchor="end" fill="#333">45°</text>
+<line x1="110" y1="430.0" x2="980" y2="430.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="437.0" font-size="22" text-anchor="end" fill="#333">60°</text>
+<line x1="110" y1="364.0" x2="980" y2="364.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="371.0" font-size="22" text-anchor="end" fill="#333">75°</text>
+<line x1="110" y1="298.0" x2="980" y2="298.0" stroke="#888" stroke-width="2"/>
+<text x="98" y="305.0" font-size="22" text-anchor="end" fill="#333">90°</text>
+<line x1="110" y1="232.0" x2="980" y2="232.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="239.0" font-size="22" text-anchor="end" fill="#333">105°</text>
+<line x1="110" y1="166.0" x2="980" y2="166.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="173.0" font-size="22" text-anchor="end" fill="#333">120°</text>
+<line x1="110" y1="100.0" x2="980" y2="100.0" stroke="#ddd" stroke-width="1"/>
+<text x="98" y="107.0" font-size="22" text-anchor="end" fill="#333">135°</text>
+<line x1="110.0" y1="100" x2="110.0" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="110.0" y="790" font-size="22" text-anchor="middle" fill="#333">0</text>
+<line x1="234.3" y1="100" x2="234.3" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="234.3" y="790" font-size="22" text-anchor="middle" fill="#333">0.25</text>
+<line x1="358.6" y1="100" x2="358.6" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="358.6" y="790" font-size="22" text-anchor="middle" fill="#333">0.5</text>
+<line x1="482.9" y1="100" x2="482.9" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="482.9" y="790" font-size="22" text-anchor="middle" fill="#333">0.75</text>
+<line x1="607.1" y1="100" x2="607.1" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="607.1" y="790" font-size="22" text-anchor="middle" fill="#333">1</text>
+<line x1="731.4" y1="100" x2="731.4" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="731.4" y="790" font-size="22" text-anchor="middle" fill="#333">1.25</text>
+<line x1="855.7" y1="100" x2="855.7" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="855.7" y="790" font-size="22" text-anchor="middle" fill="#333">1.5</text>
+<line x1="980.0" y1="100" x2="980.0" y2="760" stroke="#eee" stroke-width="1"/>
+<text x="980.0" y="790" font-size="22" text-anchor="middle" fill="#333">1.75</text>
+<text x="545" y="836" font-size="24" text-anchor="middle" fill="#111">seconds after Snap is pressed</text>
+<text x="34" y="430" font-size="24" text-anchor="middle" fill="#111" transform="rotate(-90 34 430)">how far the board has turned</text>
+<circle cx="358.6" cy="496.0" r="9" fill="none" stroke="#111" stroke-width="3"/>
+<text x="344.6" y="482.0" font-size="19" text-anchor="end" fill="#111">line F1: 45° by 0.5 s</text>
+<circle cx="507.7" cy="298.0" r="9" fill="none" stroke="#111" stroke-width="3"/>
+<text x="493.7" y="284.0" font-size="19" text-anchor="end" fill="#111">line F1: 90° by 0.8 s</text>
+<polyline points="110.0,694.0 118.3,694.0 126.6,694.1 134.9,694.2 143.1,694.4 151.4,694.8 159.7,695.3 168.0,695.9 176.3,696.6 184.6,697.4 192.9,698.3 201.1,699.2 209.4,700.0 217.7,700.8 226.0,701.6 234.3,702.3 242.6,702.8 250.9,703.2 259.1,703.4 267.4,703.4 275.7,703.1 284.0,702.5 292.3,701.7 300.6,700.7 308.9,699.5 317.1,698.2 325.4,696.8 333.7,695.3 342.0,693.8 350.3,692.4 358.6,691.1 366.9,690.0 375.1,689.1 383.4,688.3 391.7,687.6 400.0,687.1 408.3,686.7 416.6,686.3 424.9,685.8 433.1,685.3 441.4,684.6 449.7,683.7 458.0,682.6 466.3,681.2 474.6,679.5 482.9,677.6 491.1,675.4 499.4,673.2 507.7,670.9 516.0,668.6 524.3,666.4 532.6,664.2 540.9,662.2 549.1,660.2 557.4,658.3 565.7,656.2 574.0,653.9 582.3,650.6 590.6,646.1 598.9,641.3 607.1,636.4 615.4,631.7 623.7,627.1 632.0,623.1 640.3,619.6 648.6,616.8 656.9,614.9 665.1,613.8 673.4,613.4 681.7,613.6 690.0,614.1 698.3,614.8 706.6,615.7" fill="none" stroke="#555555" stroke-width="5" stroke-linejoin="round"/>
+<line x1="1004" y1="114" x2="1054" y2="114" stroke="#555555" stroke-width="5"/>
+<text x="1066" y="121" font-size="19" fill="#111">Today's Snap (measured)</text>
+<text x="1066" y="146" font-size="19" fill="#111">1° at 0.5 s, 13° at 1.0 s</text>
+<text x="1066" y="171" font-size="19" fill="#111">speed at 1.0 s: 7.0 m/s</text>
+<polyline points="110.0,694.0 119.9,694.0 129.9,693.9 139.8,693.8 149.8,693.6 159.7,693.4 169.7,693.1 179.6,692.8 189.5,692.4 199.5,692.0 209.4,691.6 219.4,691.1 229.3,690.6 239.3,690.0 249.2,689.3 259.1,688.6 269.1,687.7 279.0,686.8 289.0,685.8 298.9,684.7 308.9,683.5 318.8,682.2 328.7,680.8 338.7,679.3 348.6,677.6 358.6,675.9 368.5,674.0 378.5,671.9 388.4,669.8 398.3,667.4 408.3,664.9 418.2,662.3 428.2,659.4 438.1,656.4 448.1,653.2 458.0,649.8 467.9,646.2 477.9,642.4 487.8,638.4 497.8,634.2 507.7,629.8 517.7,625.4 527.6,620.8 537.5,616.1 547.5,611.3 557.4,606.4 567.4,601.4 577.3,596.4 587.3,591.2 597.2,586.1 607.1,580.8 617.1,575.6 627.0,570.3 637.0,565.1 646.9,559.9 656.9,554.7 666.8,549.7 676.7,544.7 686.7,539.8 696.6,535.1 706.6,530.5 716.5,526.0 726.5,521.8 736.4,517.6 746.3,513.7 756.3,509.9 766.2,506.3 776.2,502.9 786.1,499.6 796.1,496.5 806.0,493.6 815.9,490.9 825.9,488.4 835.8,486.0 845.8,483.8 855.7,481.7 865.7,479.8 875.6,478.0 885.5,476.4 895.5,474.9 905.4,473.5 915.4,472.2 925.3,471.1 935.3,470.0 945.2,469.1 955.1,468.3 965.1,467.5 975.0,466.9" fill="none" stroke="#0072b2" stroke-width="4" stroke-linejoin="round"/>
+<line x1="1004" y1="223" x2="1054" y2="223" stroke="#0072b2" stroke-width="4"/>
+<text x="1066" y="230" font-size="19" fill="#111">The lean made on time and stopped at 45°,</text>
+<text x="1066" y="255" font-size="19" fill="#111">no slide (sketch)</text>
+<text x="1066" y="280" font-size="19" fill="#111">4° at 0.5 s, 26° at 1.0 s</text>
+<text x="1066" y="305" font-size="19" fill="#111">speed at 1.0 s: 7.5 m/s or less</text>
+<polyline points="110.0,694.0 119.9,694.0 129.9,693.9 139.8,693.8 149.8,693.6 159.7,693.4 169.7,693.1 179.6,692.8 189.5,692.4 199.5,691.8 209.4,691.2 219.4,690.5 229.3,689.7 239.3,688.7 249.2,687.7 259.1,686.5 269.1,685.2 279.0,683.7 289.0,682.1 298.9,680.3 308.9,678.3 318.8,676.2 328.7,673.8 338.7,671.3 348.6,668.5 358.6,665.5 368.5,662.2 378.5,658.7 388.4,654.8 398.3,646.3 408.3,631.4 418.2,611.1 428.2,587.2 438.1,562.2 448.1,537.8 458.0,515.3 467.9,496.1 477.9,482.0 487.8,474.6 497.8,470.1 507.7,465.5 517.7,460.8 527.6,455.8 537.5,450.7 547.5,445.5 557.4,440.0 567.4,435.0 577.3,432.7 587.3,432.8 597.2,434.8 607.1,438.2 617.1,442.4 627.0,447.2 637.0,452.0 646.9,456.7 656.9,460.7 666.8,463.6 676.7,465.1 686.7,464.8 696.6,462.3 706.6,457.1 716.5,449.5 726.5,441.9 736.4,434.5 746.3,427.5 756.3,420.8 766.2,414.5 776.2,408.4 786.1,402.7 796.1,397.3 806.0,392.3 815.9,387.5 825.9,383.1 835.8,379.0 845.8,375.2 855.7,371.6 865.7,368.3 875.6,365.3 885.5,362.5 895.5,360.0 905.4,357.6 915.4,355.5 925.3,353.5 935.3,351.8 945.2,350.2 955.1,348.8 965.1,347.5 975.0,346.4" fill="none" stroke="#009e73" stroke-width="4" stroke-linejoin="round"/>
+<line x1="1004" y1="357" x2="1054" y2="357" stroke="#009e73" stroke-width="4"/>
+<text x="1066" y="364" font-size="19" fill="#111">A bounded drift (sketch): from a 50° lean the</text>
+<text x="1066" y="389" font-size="19" fill="#111">tail stepped out 30° and let back</text>
+<text x="1066" y="414" font-size="19" fill="#111">6° at 0.5 s, 58° at 1.0 s</text>
+<text x="1066" y="439" font-size="19" fill="#111">speed at 1.0 s: 5.6 m/s or less</text>
+<text x="1066" y="464" font-size="19" fill="#111">the water pushes 0.2 of his weight more than</text>
+<text x="1066" y="489" font-size="19" fill="#111">his lean can take: he is thrown to the outside</text>
+<polyline points="110.0,694.0 119.9,694.0 129.9,693.9 139.8,693.8 149.8,693.6 159.7,693.4 169.7,693.1 179.6,692.8 189.5,690.0 199.5,671.5 209.4,638.5 219.4,596.5 229.3,547.8 239.3,496.6 249.2,447.4 259.1,404.7 269.1,372.6 279.0,354.6 289.0,351.7 298.9,351.1 308.9,350.6 318.8,350.1 328.7,349.6 338.7,349.2 348.6,348.8 358.6,348.4 368.5,348.0 378.5,347.7 388.4,347.3 398.3,347.0 408.3,346.6 418.2,346.2 428.2,345.6 438.1,344.8 448.1,343.8 458.0,342.6 467.9,341.2 477.9,339.6 487.8,337.7 497.8,335.6 507.7,333.2 517.7,330.6 527.6,327.6 537.5,324.2 547.5,320.4 557.4,316.1 567.4,311.1" fill="none" stroke="#d55e00" stroke-width="4" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<path d="M557.4,301.1 L577.4,321.1 M557.4,321.1 L577.4,301.1" stroke="#d55e00" stroke-width="4"/>
+<line x1="1004" y1="541" x2="1054" y2="541" stroke="#d55e00" stroke-width="4" stroke-dasharray="6 5"/>
+<text x="1066" y="548" font-size="19" fill="#111">The quarter turn as a skid (sketch):</text>
+<text x="1066" y="573" font-size="19" fill="#111">the board swung 70° across its path</text>
+<text x="1066" y="598" font-size="19" fill="#111">79° at 0.5 s</text>
+<text x="1066" y="623" font-size="19" fill="#111">the board has all but stopped by 0.92 s</text>
+<text x="1066" y="648" font-size="19" fill="#111">the water pushes 1.6 of his weight more than</text>
+<text x="1066" y="673" font-size="19" fill="#111">his lean can take: he is thrown to the outside</text>
+<text x="1004" y="730" font-size="18" fill="#444">A cross: the board has all but</text>
+<text x="1004" y="754" font-size="18" fill="#444">stopped (under 1.5 m/s).</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="830" viewBox="0 0 1500 830" font-family="Helvetica, Arial, sans-serif">
+<rect width="1500" height="830" fill="#ffffff"/>
+<text x="40" y="44" font-size="30" font-weight="bold" fill="#111">The first turn up the face: seconds from the stick to a course along the wave</text>
+<text x="40" y="76" font-size="20" fill="#444">Today is measured on the wave, from the stick's full lock (its three parts are medians and add to 2.15 s).</text>
+<text x="40" y="102" font-size="20" fill="#444">The sketch is a board at 10.3 m/s on flat water, its path 50° round: forces only, no wave. "Lean" is the body to half its top.</text>
+<line x1="470.0" y1="150" x2="470.0" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="470.0" y="770" font-size="20" text-anchor="middle" fill="#333">0</text>
+<line x1="550.8" y1="150" x2="550.8" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="550.8" y="770" font-size="20" text-anchor="middle" fill="#333">0.2</text>
+<line x1="631.7" y1="150" x2="631.7" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="631.7" y="770" font-size="20" text-anchor="middle" fill="#333">0.4</text>
+<line x1="712.5" y1="150" x2="712.5" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="712.5" y="770" font-size="20" text-anchor="middle" fill="#333">0.6</text>
+<line x1="793.3" y1="150" x2="793.3" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="793.3" y="770" font-size="20" text-anchor="middle" fill="#333">0.8</text>
+<line x1="874.2" y1="150" x2="874.2" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="874.2" y="770" font-size="20" text-anchor="middle" fill="#333">1</text>
+<line x1="955.0" y1="150" x2="955.0" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="955.0" y="770" font-size="20" text-anchor="middle" fill="#333">1.2</text>
+<line x1="1035.8" y1="150" x2="1035.8" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1035.8" y="770" font-size="20" text-anchor="middle" fill="#333">1.4</text>
+<line x1="1116.7" y1="150" x2="1116.7" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1116.7" y="770" font-size="20" text-anchor="middle" fill="#333">1.6</text>
+<line x1="1197.5" y1="150" x2="1197.5" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1197.5" y="770" font-size="20" text-anchor="middle" fill="#333">1.8</text>
+<line x1="1278.3" y1="150" x2="1278.3" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1278.3" y="770" font-size="20" text-anchor="middle" fill="#333">2</text>
+<line x1="1359.2" y1="150" x2="1359.2" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1359.2" y="770" font-size="20" text-anchor="middle" fill="#333">2.2</text>
+<line x1="1440.0" y1="150" x2="1440.0" y2="740" stroke="#e6e6e6" stroke-width="1"/>
+<text x="1440.0" y="770" font-size="20" text-anchor="middle" fill="#333">2.4</text>
+<text x="955" y="808" font-size="22" text-anchor="middle" fill="#111">seconds</text>
+<text x="454" y="196" font-size="19" text-anchor="end" fill="#111">Today, measured (3.9h, 23 climbs)</text>
+<rect x="470.0" y="170" width="121.2" height="44" fill="#999999"/>
+<text x="530.6" y="199" font-size="17" text-anchor="middle" fill="#111">the ask 0.30</text>
+<rect x="591.2" y="170" width="230.4" height="44" fill="#666666"/>
+<text x="706.4" y="199" font-size="17" text-anchor="middle" fill="#fff">the body's lean 0.57</text>
+<rect x="821.6" y="170" width="517.3" height="44" fill="#333333"/>
+<text x="1080.3" y="199" font-size="17" text-anchor="middle" fill="#fff">the board coming round 1.28</text>
+<text x="1349.0" y="199" font-size="19" fill="#111">2.20 s</text>
+<text x="454" y="270" font-size="19" text-anchor="end" fill="#111">Sketch: the lean on time, stopped at 40°</text>
+<text x="454" y="294" font-size="19" text-anchor="end" fill="#111">(the rail and the fins catch it)</text>
+<rect x="470.0" y="256" width="185.1" height="44" fill="#7fd6b8"/>
+<text x="562.6" y="285" font-size="17" text-anchor="middle" fill="#111">lean 0.46</text>
+<rect x="655.1" y="256" width="476.9" height="44" fill="#009e73"/>
+<text x="893.6" y="285" font-size="17" text-anchor="middle" fill="#fff">the board 1.18</text>
+<text x="1142.0" y="285" font-size="19" fill="#111">1.64 s</text>
+<text x="454" y="368" font-size="19" text-anchor="end" fill="#111">Sketch: the same, stopped at 45°</text>
+<rect x="470.0" y="342" width="194.0" height="44" fill="#7fd6b8"/>
+<text x="567.0" y="371" font-size="17" text-anchor="middle" fill="#111">lean 0.48</text>
+<rect x="664.0" y="342" width="396.1" height="44" fill="#009e73"/>
+<text x="862.0" y="371" font-size="17" text-anchor="middle" fill="#fff">the board 0.98</text>
+<text x="1070.1" y="371" font-size="19" fill="#111">1.46 s</text>
+<text x="454" y="442" font-size="19" text-anchor="end" fill="#111">Sketch: the same, the nose turned</text>
+<text x="454" y="466" font-size="19" text-anchor="end" fill="#111">out while the body tips</text>
+<rect x="470.0" y="428" width="139.0" height="44" fill="#7fd6b8"/>
+<text x="539.5" y="457" font-size="17" text-anchor="middle" fill="#111">lean 0.34</text>
+<rect x="609.0" y="428" width="409.8" height="44" fill="#009e73"/>
+<text x="813.9" y="457" font-size="17" text-anchor="middle" fill="#fff">the board 1.01</text>
+<text x="1028.9" y="457" font-size="19" fill="#111">1.36 s</text>
+<text x="454" y="528" font-size="19" text-anchor="end" fill="#111">Sketch: the same to the stick's full 50°,</text>
+<text x="454" y="552" font-size="19" text-anchor="end" fill="#111">the weight eased back</text>
+<rect x="470.0" y="514" width="152.0" height="44" fill="#7fd6b8"/>
+<text x="546.0" y="543" font-size="17" text-anchor="middle" fill="#111">lean 0.38</text>
+<rect x="622.0" y="514" width="349.2" height="44" fill="#009e73"/>
+<text x="796.6" y="543" font-size="17" text-anchor="middle" fill="#fff">the board 0.86</text>
+<text x="981.2" y="543" font-size="19" fill="#111">1.24 s</text>
+<text x="454" y="614" font-size="19" text-anchor="end" fill="#111">Sketch: the full lean at once</text>
+<text x="454" y="638" font-size="19" text-anchor="end" fill="#111">(no body can; the bound)</text>
+<rect x="470.0" y="600" width="336.3" height="44" fill="#cccccc"/>
+<text x="638.1" y="629" font-size="17" text-anchor="middle" fill="#111">the board 0.83</text>
+<text x="816.3" y="629" font-size="19" fill="#111">0.83 s</text>
+<line x1="975.2" y1="144" x2="975.2" y2="740" stroke="#d55e00" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="983.2" y="138" font-size="18" fill="#d55e00">the wave's 1.25 s (from the stand); line T1 is 1.3 s</text>
+</svg>
