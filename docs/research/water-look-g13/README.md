@@ -265,7 +265,7 @@ The brief is [BRIEF-g13b.md](BRIEF-g13b.md). The text above is G13's and its rev
 | rider toward the edge (120, 3, −100) | 0.53 % / 0 % / 11 | 0.47 % / 0.08 % / 76 |
 
 What the pictures show:
-- **The middle bar's −x end:** a straight pale/dark line runs diagonally across the `middle` view, from the shore out past the bar's tip, between the dark channel and the pale bar. A2 turns it into a soft, wandering edge. C2 does not reach this view.
+- **The middle bar's −x end:** a straight pale/dark line runs diagonally across the `middle` view, from the shore out past the bar's tip, between the dark channel and the pale bar. A2 turns it into a soft, wandering edge. C2 barely touches this view (0.33 % of its pixels, by at most 14 levels).
 - **His camera:** the right bar's straight edges and the middle bar's −x end are softened by A2. The mean colours barely move: under 1 level in every area.
 - **C2:** the band past the +x side goes darker (C −5.3, −3.3, −2.7), and its mirrored crest and foam tail shorten. Its few large changes (largest 120) are where that foam is cut.
 - **At rider height,** neither option changes more than 11 levels anywhere, the same as G13 found.
