@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 13:11 UTC (walk and look tracks): he closed the walk work. A2 is built, and phase 2's timing is running.**
+  - **His words:** "im done with the beach walk", then "kill the port if needed and go with all other work".
+  - **The walk:**
+    - I stopped the port builder, its servers and its browser (5261, 5262, 9441), and removed its scratch worktree.
+    - The game sheet stopped part-way, and its stills stay in scratch only. The walk's frame rate was not run.
+    - `?beachWalk=full` stays in main and in his ride build, off by default.
+    - The walk record on main (dd654df5) says so under my review. The open items stay open:
+      - the feet reaching into the kiosk's blocked area;
+      - sand dips and the ankle pop in sharp turns;
+      - the chest touching on surfer2.
+    - Reopen only at his word.
+  - **A2:** G13b built it as `?barEdge=soft` on `claude/look-g13b` 197e9d45, in `src/scene/water/barEdge.ts`.
+    - It is off by default and pinned off in rooms.
+    - It changes the Rich program's vertex stage only.
+    - With the switch off, the programs are unchanged byte for byte, by a test.
+    - `tsc` is clean. The tests pass: 142 of 142, and 40 of 40.
+  - **Phase 2's timing:** runs now on 5251 and 9431. The held runs take about 13 min, the live runs about 30.
+    - Held: three arms, both off, A2, and A2 with the far water.
+    - Live: his address with A2, `farWater` off against band.
+  - **Next:**
+    1. Review A2 and the far water with the timing.
+    2. A2 goes into his ride build and his address, at his pick.
+    3. The far water's merge is his word, asked with its numbers.
+    4. The surfer track's speed options go to him with pictures when they arrive.
 - **Status, 2026-12-12, about 13:07 UTC (look track): his water pick is A2, soft bar edges.**
   - **Phase 1 accepted** (`claude/look-g13b` 0625ce6f). It redrew the colour options on the shifted middle; the record is in `docs/research/water-look-g13/README.md`.
     - **A2** softens the bars' straight pale and dark ends. This is clearest at the middle bar's −x end.
