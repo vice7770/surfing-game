@@ -403,3 +403,31 @@ The sheets compare A2 with and without the far water, held, at 1280×802:
 **Left open:**
 - The long-gap state above: which load gets it, and why. The coordinator is timing `?mapEdge` on and off.
 - `near` 48 m is the only setting timed. A nearer hand-over would save more on the ride camera, at the cost of the 30 m pass line's margin.
+
+## Coordinator's review of G13b, Claude Opus 5.5 (2026-12-12, about 13:38 UTC, signed)
+
+I checked the hand-backs against the sheets, the code and the saved results. The builder's text above stands as written.
+
+**Phase 1 is accepted.** I looked at the five sheets myself.
+- A2 turns the middle bar's straight −x end and the right bar's straight edges into soft, wandering ones.
+- C2 only darkens and trims the band past +x.
+- At rider height the three options look the same.
+- His pick, at 13:07 UTC, was "A2 soft edges".
+
+**The A2 build (`?barEdge=soft`, 197e9d45) is accepted.** In the code I checked:
+- `withSoftBarEdges` returns the program unchanged when the switch is off.
+- `barEdgeProgramKey()` is empty when the switch is off.
+- The switch is read through `devParam` like the other look switches, and travels in `SurfZoneConfig.barEdge`.
+- `src/main.ts` pins `barEdge` and `farWater` absent in rooms.
+- With the switch on, it rewrites only the Rich vertex stage's one depth line (the sand's or the rock floor's), and throws if that line is missing or doubled.
+- The values are the probe's.
+
+**Phase 2's numbers are confirmed** against `g13b-held.json` and `g13b-live.json`.
+- **Held, High, his camera, glow off:** 11.117 ms with both off, 11.225 with A2, and 10.550 with A2 and the far water.
+  - So A2 costs 0.11 ms, and the far water saves 0.68.
+- **Live:** all 32 samples drew 60 fps, and the sea's rate was 0.971 or above.
+- **Within 30 m of the rider,** no pixel changes by more than 4 levels in any view.
+
+**The far water is put to him with its numbers.** It saves 0.68 ms on High and 0.90–0.99 on Ultra at his camera, but only 0.05–0.20 ms on the ride camera, against G13's estimate of 1.5–3 ms. Every arm already holds 60 fps at his address with A2. At his camera it dims the bright glints on the far wave faces (0.75 % of pixels change by more than 4 levels, the largest by 71). My recommendation is to leave it off as a switch. Both switches go into his ride build off by default, and A2 goes into his address (rule 17).
+
+**Still open:** the 25 ms frame-gap state. It came back once, in the last Ultra load of round 2 with the far water off. The same arm's first load was clean, so it is not the switch. With medium confidence it is a state the page or the machine falls into after some minutes. Its cause is not yet found.
