@@ -287,13 +287,14 @@ for bb in BB:
     print(f'| {bb[0]}-{bb[1]} | ' + ' | '.join((f"{f(mean(cell[(bb, vb)]), 0)} ({len(cell[(bb, vb)])})" if len(cell[(bb, vb)]) >= 30 else (f"({len(cell[(bb, vb)])})" if cell[(bb, vb)] else '-')) for vb in VB) + ' |')
 print('\n(Cells with fewer than 30 steps show only their count.)')
 
-# --- The slide and the heading (A4 against A3).
+# --- The slide and the heading (A4 against A3; Amendment A2 adds 1.5 and 3 s).
+HT = (1, 1.5, 2, 3, 4, 6, 8)
 print('\n## The slide and the heading: p50 (p10 / p90) at each time; the slide deg (+ toward the low side), the heading from the wave\'s travel deg\n')
-print('| arm | ' + ' | '.join(f'{T} s: slide; heading' for T in (1, 2, 4, 6, 8)) + ' | abs(slide) p50 / p90, tS 0.25-6 s | heading change from tS 0.25 s p50 at 2 / 4 / 6 s |')
-print('|---|' + '---|' * 5 + '---|---|')
+print('| arm | ' + ' | '.join(f'{T} s: slide; heading' for T in HT) + ' | abs(slide) p50 / p90, tS 0.25-6 s | abs(slide) p50 / p90 from tS 1 s to the fall or 8 s | heading change from tS 0.25 s p50 at 2 / 4 / 6 s |')
+print('|---|' + '---|' * len(HT) + '---|---|---|')
 for sc in scripts:
     cells = []
-    for T in (1, 2, 4, 6, 8):
+    for T in HT:
         sl, hd = [], []
         for rd in R[sc]:
             tf = rd['tf']
@@ -305,9 +306,13 @@ for sc in scripts:
             if b is not None:
                 hd.append(heading_from_travel(b))
         cells.append(f'{f(q(sl))} ({f(q(sl, .1))} / {f(q(sl, .9))}); {f(q(hd))}')
-    asl, dh = [], {2: [], 4: [], 6: []}
+    asl, dh, asl1 = [], {2: [], 4: [], 6: []}, []
     for rd in R[sc]:
         tf = rd['tf']
+        for k in range(60, (480 if tf is None else min(480, round(tf * 60) - 1)) + 1):
+            sh = rd.get('sh', {}).get(k)
+            if sh is not None and sh.get('slip') is not None:
+                asl1.append(abs(sh['slip']))
         kend = 360 if tf is None else min(360, round(tf * 60) - 1)
         for k in range(15, kend + 1):
             sh = rd.get('sh', {}).get(k)
@@ -322,7 +327,23 @@ for sc in scripts:
             h = heading_from_travel(b)
             if h is not None:
                 dh[T].append(h - h0)
-    print(f"| `{sc}` | " + ' | '.join(cells) + f" | {f(q(asl))} / {f(q(asl, .9))} | {f(q(dh[2]))} / {f(q(dh[4]))} / {f(q(dh[6]))} |")
+    print(f"| `{sc}` | " + ' | '.join(cells) + f" | {f(q(asl))} / {f(q(asl, .9))} | {f(q(asl1))} / {f(q(asl1, .9))} | {f(q(dh[2]))} / {f(q(dh[4]))} / {f(q(dh[6]))} |")
+
+# --- The ankle (Amendment A2): |aT| from the `w` rows, standing, over two windows.
+print('\n## The ankle\'s |aT|, N m: p50 / p90 over tS 0-0.5 s and 0.9-1.5 s (standing steps)\n')
+print('| arm | tS 0-0.5 s | tS 0.9-1.5 s |')
+print('|---|---|---|')
+for sc in scripts:
+    wins = {(0, 30): [], (54, 90): []}
+    for rd in R[sc]:
+        tf = rd['tf']
+        kf = 10 ** 9 if tf is None else round(tf * 60)
+        for (a, b_), xs in wins.items():
+            for k in range(a, b_ + 1):
+                w = rd.get('w', {}).get(k)
+                if w is not None and k < kf and w.get('aT') is not None:
+                    xs.append(abs(w['aT']))
+    print(f"| `{sc}` | " + ' | '.join(f'{f(q(xs), 0)} / {f(q(xs, .9), 0)} (n {len(xs)})' for xs in wins.values()) + ' |')
 
 # --- A5's steps.
 for sc in scripts:

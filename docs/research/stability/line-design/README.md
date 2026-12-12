@@ -777,3 +777,168 @@ On the line arms, 6 of the 10 falls come at 0.37–0.45 s and 4 at 0.98–1.67 s
   - `out/gateA-arms.md` does. At 6 s, A5's bank is 10.3° against A3's 14.3°, and A5 sits 4.7 m ahead of the crest against 5.2 m.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Phase 2, gate A: the entry re-run (Amendment A2)
+
+**Claude (Opus 5.5), gate A's builder. 2026-12-12, 19:33 UTC.** Opus at high, by Vicente's word ("Re-run the entry
+(Recommended)"). The spec is REGISTRATION.md §10, Amendment A2, followed as written. Probe-only: nothing under `src/` or
+`scripts/` changed. [M] measured, [C] computed, [I] inferred.
+
+### 1. The verdict: A3e fails A.5 by one ride, so gate A fails
+
+- **A3e meets A.1–A.4** [M]:
+  - 13 of 15 riders on the face at 4, 6 and 8 s;
+  - 10.09 / 10.15 / 9.64 m/s;
+  - 4.4–5.2 m ahead of the crest from 2 s to 8 s;
+  - no crest fall.
+- **It misses A.5 by one ride:** 1 fall within 2 s, against `bank20`'s 0 in the same run.
+- **By Amendment A2's stop, gate A fails** and the round stops ("If A3e fails any line, gate A fails for good").
+- **The miss is one ride, at the hand-over** [M]:
+  - A seed-4 rider falls at 1.38 s, 2.7 m ahead of the crest, at 7.5 m/s. `bank20` stands to 8 s on that wave.
+  - At the hand-over the loop asks for 12–14°, the holding bank there being about 14°. So the target falls from 20° at
+    25°/s.
+  - The ankle's torque on that ride swings to −300 to −900 N·m over tS 1.1–1.35 s, and the balance drops the rider.
+  - The coordinator's expectation named the hand-over as the risk. Here it came from the ask falling, not climbing.
+- **Over the whole run A3e falls 1 / 2 / 2** (within 2 s, within 4 s, by 8 s), against `bank20`'s 0 / 1 / 10.
+  - A3e has no crest fall; `bank20`'s 10 falls are all at the crest.
+  - The lowest reserve from 2 s is p50 0.39, with 1 of 14 rides under 0.3.
+- **A4e,** which drops the yaw hand at the hand-over, loses 14 of 15 riders by 4 s. The banked board does not keep its
+  heading on its own.
+
+### 2. The controls [M]
+
+1. **Reproduce and inert** (§2.1–2.2): `slip0` and `bank20` equal gate A's arms run (`armsa`) byte for byte, on all four
+   seeds, in the variant files and the fin files. **Holds.**
+2. **The entry is A1's** (`tools/entryctl.py`, `out/gateA2-entryctl.md`). **Holds.**
+   - On 21 rides, every A3e and A4e row equals `bank20`'s up to the hand-over, script name apart, and the first
+     difference is at tS 0.983–1.000 s.
+   - The other 2 rides never differ. Their riders fell at 0.7 and 0.9 s on every arm, before the hand-over. They are
+     outside U.7's 15.
+3. **The ledgers close** (`out/gateA2-armse-p16h.md`). **Holds.**
+   - Roll qAct on qTot: 0.9983–1.0001.
+   - Pitch: 0.9952–0.9989.
+   - Yaw: 1.0013–1.0023.
+   - Along s: 1.0000, residual 0.13–0.14 N.
+
+### 3. The ride
+
+Each cell gives the rides standing, on the face, the distance ahead of the crest p50 in m and the ground speed p50 in m/s
+[M]. Source: `out/gateA2-armse.md`.
+
+| arm | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s |
+|---|---|---|---|---|---|---|
+| A0 `slip0` | 15, 15, 3.7, 9.3 | 15, 11, 6.1, 11.2 | 15, 4, 10.2, 10.8 | 15, 3, 13.1, 8.9 | 15, 0, 15.3, 5.2 | 7, 0, 11.3, 3.9 |
+| A1 `bank20` | 15, 15, 3.5, 9.1 | 15, 15, 4.7, 9.9 | 15, 14, 5.9, 9.7 | 14, 13, 5.9, 9.5 | 12, 12, 3.4, 9.4 | 5, 5, 1.8, 9.4 |
+| A3e `lineA3e` | 15, 15, 3.5, 9.1 | 14, 14, 4.4, 9.8 | 14, 14, 5.0, 10.0 | 13, 13, 5.1, 10.1 | 13, 13, 4.8, 10.1 | 13, 13, 5.2, 9.6 |
+| A4e `lineA4e` | 15, 15, 3.5, 9.1 | 8, 8, 4.6, 9.4 | 2, 2, 4.3, 9.3 | 1, 1, 4.5, 9.8 | 1, 1, 4.6, 9.2 | 1, 1, 4.2, 8.2 |
+
+**The bank's target against the bank reached** (β), p50, in degrees [M]:
+
+| arm | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s | \|β − target\| p50 / p90 | the holding bank p50 (p10 / p90) |
+|---|---|---|---|---|---|---|---|---|
+| A1 | 20.0, 19.8 | 20.0, 20.0 | 20.0, 20.1 | 20.0, 20.0 | 20.0, 20.0 | 20.0, 20.0 | 0.21 / 0.74 | – |
+| A3e | 20.0, 19.9 | 24.0, 24.1 | 19.8, 19.7 | 18.7, 19.4 | 14.7, 14.7 | 6.9, 6.9 | 0.51 / 1.09 | 13.4 (6.5 / 16.6) |
+| A4e | 20.0, 19.9 | 19.4, 19.4 | 14.4, 15.9 | 13.2, 12.7 | 14.9, 16.1 | −0.7, 2.1 | 0.62 / 1.68 | 13.3 (8.9 / 17.7) |
+
+- A3e's bank climbs to 24° by 2 s, then eases to 15° at 6 s and 7° at 8 s as it holds the band.
+- On A3e, the ask sits at its +10° clamp on 9 % of steps and at 25° on 12 %.
+
+### 4. Falls
+
+Where each fell is read 0.25 s before the fall [M]:
+
+| arm | within 2 s / 4 s / by 8 s | crest falls | fall time p50 (p25–p75), s | where |
+|---|---|---|---|---|
+| A0 | 0 / 0 / 8 | 0 | 7.52 (7.35–7.76) | off the face, 7–12 m ahead, at 0.5–2.3 m/s |
+| A1 | 0 / 1 / 10 | 10 | 6.66 (5.56–7.33) | all 10 at the crest, 0.5–1.0 m ahead |
+| A3e | 1 / 2 / 2 | 0 | 2.38 (1.88–2.88) | 1.38 s, 2.7 m ahead, 7.5 m/s; 3.38 s, 6.0 m ahead, 11.0 m/s; both on the face, both the balance's |
+| A4e | 7 / 14 / 14 | 0 | 1.99 (1.50–2.45) | on the face, 2.7–5.7 m ahead, at 7.5–11.0 m/s, 1.35–3.98 s; every fall the balance's, toward the same side |
+
+**§8.3 by seed pair:**
+- A3e: 0 falls within 2 s on seeds 1–2 and 1 on seeds 3–4, against `bank20`'s 0 and 0. No stop.
+- A4e: 4 and 3. Its stop rule is met at the first pair.
+
+### 5. The gate's lines (§3, A1 of the same run as A.5's control)
+
+| line | A3e |
+|---|---|
+| A.1 on the face at 4 / 6 / 8 s (13 / 12 / 11) | 13 / 13 / 13: met |
+| A.2 ground speed p50 at 4 / 6 / 8 s (9.0 / 9.0 / 8.5) | 10.09 / 10.15 / 9.64: met |
+| A.3 ahead of the crest p50 at 2 / 3 / 4 / 6 / 8 s (2–6 m) | 4.38 / 5.01 / 5.11 / 4.85 / 5.20: met |
+| A.4 crest falls (at most 1) | 0: met |
+| A.5 falls within 2 s (no more than A1's 0) | 1: **missed** |
+| **all five** | **fail** |
+
+A4e, read beside the gate, misses A.1 (1 / 1 / 1), A.2 (9.80 / 9.16 / 8.18) and A.5 (7).
+
+### 6. The reads beside the gate (Amendment A2)
+
+**A4e against A3e after the hand-over: the slide and the heading** [M]:
+- Each cell is p50 (p10 / p90). The slide is in degrees, + toward the low side; the heading is from the wave's travel,
+  in degrees.
+
+| arm | 1 s | 1.5 s | 2 s | 3 s | 4 s | 6 s | 8 s | \|slide\| from 1 s, p50 / p90 |
+|---|---|---|---|---|---|---|---|---|
+| A3e | 1.9 (0.3 / 3.5); 43.4 | 2.2 (−0.3 / 3.2); 46.4 | 1.8 (−1.4 / 3.6); 49.4 | 1.9 (−0.5 / 2.8); 54.2 | 0.8; 56.4 | 0.2; 58.4 | 0.9; 57.8 | 1.3 / 3.0 |
+| A4e | 1.9 (0.3 / 3.5); 43.4 | 1.5 (−3.6 / 5.8); 48.0 | 0.2 (−7.0 / 5.5); 45.3 | −3.9 (−5.2 / −2.5); 45.6 | 1.4 (1 ride); 57.5 | −1.5 (1); 51.9 | −1.5 (1); 54.3 | 2.7 / 7.2 |
+
+- Without the yaw hand the slide spreads to ±5–7° within 1 s.
+- A4e's heading stops turning toward the wave's line (45° at 2–3 s, against A3e's 49–54°), and 14 of 15 riders fall by
+  4 s.
+- So, past the entry, the banked board does not keep its heading without the hand. Gate A's open question is answered
+  no.
+
+**The ankle's |aT|**, p50 / p90 in N·m, standing [M]:
+
+| arm | tS 0–0.5 s | tS 0.9–1.5 s |
+|---|---|---|
+| A0 | 41 / 61 | 17 / 50 |
+| A1 | 39 / 120 | 33 / 95 |
+| A3e | 39 / 120 | 36 / 109 |
+| A4e | 39 / 120 | 50 / 263 |
+
+- The entry is now A1's exactly: gate A's A3 had 92 / 459 over tS 0–0.5 s.
+- Over the hand-over A3e's ankle is close to A1's in the median, with a longer tail. The tail includes the one early
+  fall.
+
+**The moments**, p50 (p25 / p75) in N·m, + toward the top of the face, standing [M]:
+
+| arm | window | the hand about t | the hand about the long axis | the rider's coupling about the long axis | the water about the long axis (+ into the face) |
+|---|---|---|---|---|---|
+| A1 | tS 0.9–1.5 s | 55.0 (22.1 / 82.1) | 37.5 (15.3 / 56.5) | 34.4 (15.3 / 58.4) | −74.7 (−83.7 / −63.1) |
+| A3e | tS 0.9–1.5 s | 54.3 (16.2 / 89.8) | 37.8 (11.5 / 62.4) | 39.1 (14.5 / 59.6) | −73.2 (−85.6 / −60.9) |
+| A4e | tS 0.9–1.5 s | 32.8 (2.8 / 89.5) | 23.0 (1.8 / 61.2) | 37.0 (5.4 / 67.7) | −70.2 (−83.4 / −52.1) |
+| A1 | tS 0.25 s to the fall or 8 s | 54.9 (37.4 / 74.9) | 46.2 (30.6 / 59.9) | 26.4 (11.9 / 37.5) | −72.9 (−79.7 / −63.1) |
+| A3e | tS 0.25 s to the fall or 8 s | 48.3 (15.7 / 84.0) | 37.2 (12.4 / 66.6) | 28.5 (3.2 / 51.8) | −70.8 (−83.5 / −57.3) |
+| A4e | tS 0.25 s to the fall or 8 s | 27.8 (−2.0 / 78.1) | 19.2 (−1.3 / 54.8) | 35.2 (0.2 / 65.8) | −59.7 (−75.9 / −46.1) |
+
+On A3e's held line the hand gives about 37 N·m about the long axis, beside the rider's 28. That is what a gate B rider
+would have had to make.
+
+**Each ride's lowest reserve** (`f.res`, standing) [M]:
+
+| arm | from tS 0: p50 (p10 / p90), under 0.3 | from tS 2 s: p50 (p10 / p90), under 0.3 |
+|---|---|---|
+| A1 | 0.295 (0.087 / 0.332), 8 of 15 | 0.414 (0.087 / 0.459), 7 of 15 |
+| A3e | 0.318 (0.132 / 0.331), 5 of 15 | 0.390 (0.338 / 0.436), 1 of 14 |
+| A4e | 0.032 (0.001 / 0.160), 15 of 15 | 0.043 (0.012 / 0.229), 8 of 8 |
+
+**The water's roll by bank and speed** is in `out/gateA2-armse.md`. It repeats gate A's table within a few N·m.
+
+### 7. Stability and agility side by side
+
+- **Stability:** falls within 2 s / 4 s / by 8 s:
+  - A0: 0 / 0 / 8;
+  - A1: 0 / 1 / 10;
+  - A3e: 1 / 2 / 2;
+  - A4e: 7 / 14 / 14.
+  - A3e has 1 more early fall than A1 and 8 fewer by 8 s. A1's 10 late falls are all at the crest.
+- **Agility:** not measured, because gate A has no turns.
+
+### 8. Wall time and bench processes
+
+- 4 processes (seeds 1–4) ran from 19:14 to 19:30 UTC, about 13–16 min each.
+- All four ran at once, under `nice` (15 to 20).
+- No browser, no server, nothing on 5193.
+- The bundle is `line-probe-e.mjs`, from 4b784084 (`tools/build.sh e`), and the job is `jobs-armse.txt`.
+- The raw rows are in `<scratch>/39t/runs/armse/`, and the summaries in `out/gateA2-*.md`.
