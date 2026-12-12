@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 18:26 UTC (surfer and beach tracks): his two answers.**
+  - **3.9t gate A failed as registered.**
+    - Evidence: `claude/line-design` ad52c884, with the surfer track's signed review 8bd3d016. A.1 is missed (5/5/5 on the face), and A.5 too (10 of 15 fall within 2 s on both loops, all at the entry).
+    - The 5 riders past the entry hold 5.2–5.6 m ahead of the crest at 9.6–10.2 m/s, with no crest fall.
+    - He saw `gatea.png` and answered "Re-run the entry (Recommended)", about 18:25. I relayed it to the surfer track.
+    - The new arm: one pair of 30 rides on Opus. The firm loop enters as the fixed-20° test did and hands over at 1 s, and the pair runs again without the yaw hand. The lines are frozen first.
+    - Gate B (Fable, xhigh) follows only on a pass.
+    - My review question to the surfer track: `lineA5`'s rows equal `lineA3`'s in `out/gateA-arms-p16h.md`. Is that by design?
+  - **The beach run is in his ride build,** at his "Yes, add it".
+    - `claude/ride-look-legs` 7522d3c3 is d8f5142d merged with `claude/beach-run` e3d7cbb1. It is served on 5193 since 18:26.
+    - `tsc` is clean, and these tests pass: BeachWalkSwitchOff 4, BeachWalkRun 23, BeachWalkFull 23, BeachWalker 11, Controls 42, Bindings 15, CanyonBar 3, BeachWalkRig 2, BeachFootprints 2, BeachMaterials 2, BeachGround 3, strings 3, frameLimit 10 and barEdge 4.
+    - His address now ends `&barEdge=soft&frameCap=lock&beachWalk=run`.
 - **Status, 2026-12-12, about 18:22 UTC (look and beach tracks): his two answers, G15's progress, and beach run round 2 done.**
   - **His answers,** about 18:10, after the sun previews:
     - **"Keep today's sun (Recommended)".** `faceLight=midday` keeps today's midday sun.
