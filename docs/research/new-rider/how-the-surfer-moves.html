@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 101, 2026-12-11: card T records his pick A ("add to
+     Function lines are from claude/turn-entry a1f22e33. Version 102, 2026-12-12: 3.9s phase 1 (claude/snap-pivot e091a8d9;
+     design only, nothing built) on cards S and T and in "Where the turn comes from"; card S carries his four questions;
+     version 101, 2026-12-11: card T records his pick A ("add to
      designer", 22:29 UTC: the first turn is 3.9s's second target, Amendment B on claude/snap-pivot 95a9a485), and card S
      carries the first turn's target; version 100, 2026-12-11: the 3.9h item's replay corrected (the 12
      of 42 is each ride's own delay taken off, not a single 0.9 s; the same time off every ride gives 0.6 s 11, 0.8 s 15,
@@ -1014,6 +1016,13 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     <li>The balance then rolls the board with the ankle, and twists the upper body, toward the steady turn its picture predicts for that lean (6d–6e).</li>
     <li>The board turns because its rail and fins meet the water at an angle (4).</li>
     <li>On the rail it has, the board turns as fast as a level banked turn at that rail and speed, g·tan(rail)/V, or up to about a fifth faster. This holds in every bin of the rail from 10° to 40° and more, in the first turns up the face at 9–11 m/s (3.9h), and agrees with 3.6k and 3.9r.</li>
+    <li>Measured in 3.9s phase 1 (fits to 3.9r's and 3.9h's rows): in a carve the banked hull, not the fins, carries the side push.
+      <ul>
+        <li>Over 6.5 m/s it gives 0.85 of the push a level banked turn needs up to 30° of rail, 0.67–0.74 between 30° and 40°, and 0.63–0.65 past 40°.</li>
+        <li>It acts 0.65 m from the tail.</li>
+        <li>The water's roll moment on the rail is flat, at 66–80 N·m, from 24° to 51°.</li>
+      </ul>
+      Together they are why a lean past about 29° runs on (card T). The water-physics advisor is asked whether both are real.</li>
     <li>Its pull lies along its tilted bottom (the planing pressure). The floating force and the water's inertia push straight up. Together they keep the pull at 0.76–0.87 of a full rail's in a held turn at 5–9 m/s (3.8x).</li>
     <li>Where his weight sits along the board decides whether a deep rail holds at 5–10 m/s. The game puts it over the middle of his feet, about 0.24 m behind the board's middle (<code>stanceFeet</code>, the pitch ankle's pressure target); the trim (W/S) moves it at most about 6 cm (3.8y). Moving the pressure target reaches his place only about a second later (3.8z).</li>
     <li>So the turn needs two things to agree: the balance's picture of how the board will turn, and how the water really turns it.</li>
@@ -1628,7 +1637,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Your pick: design a pivot (3.9s, running)</span>S. The snap's pace.</h3>
+      <h3><span class="badge next">Your call: four questions (3.9s phase 1; the entry is being probed)</span>S. The snap's pace.</h3>
       <dl>
         <dt>What 3.9r found</dt>
         <dd>Today's Snap is a banked carve (the 3.9r item under "What goes wrong"). The clip's snap is a pivot: the board swings round under the rider.</dd>
@@ -1641,6 +1650,27 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         </ul></dd>
         <dt>Your pick</dt>
         <dd>"Design a pivot" (2026-12-11, about 19:09 UTC). Round 3.9s designs it and builds nothing. The water-physics advisor reads first: what really turns the board in a snap, and how the rider stays on. Then a designer works it out in the game's terms, with tests, after 3.9h. It ends in a design for your approval, or in the evidence that it can't be had without falls (your rule of November 5). The designer also carries the first turn's target (card T, your pick A): a course that keeps pace with the wave within about 1.3 s of the stick at 9–11 m/s, with no more falls.</dd>
+        <dt>What the design found (3.9s phase 1, <code>claude/snap-pivot</code> e091a8d9; nothing built, no game run)</dt>
+        <dd><ul>
+          <li><b>The quarter turn in half a second cannot be ridden on flat water</b> at 7.0 or 9.4 m/s (a sketch of the forces, not the game). Turning that fast takes a skid with the board 70° across its path. The water stops the board within a second and pushes 1.0–1.65 of your weight more than your lean can take. The registered pace (90° by 0.8 s) is expected to fail, and one probe will show it in the game.</li>
+          <li><b>The legs have the strength; the side push is the limit.</b> A quarter turn in half a second asks about 50–60 N·m of the board and the legs, and the legs have 100 N·m. But a leaning body can stand only the side push its lean balances, and the ankle keeps the rail within about 18° of the body. So the fins can add only 0.25–0.6 of your weight. The largest slide you can stand on at the full 50° lean: 39° at 7 m/s, 30° at 8 m/s, 10° at 9.4 m/s (sketch).</li>
+          <li><b>Where your snaps are thrown</b> (recorded): the bots' 231 snaps on the Canyon press at 8.6–9.2 m/s through the water on 20–21° faces, none on 30° or more. The advisor puts a real snap at 4–7 m/s on a 45–60° pocket.</li>
+          <li><b>Where the weight is</b> (recorded): through a 1 s hold of today's Snap the body's centre of mass goes back from 0.72 m to 0.47–0.54 m from the tail, never nearer than 0.24 m to the fins.</li>
+          <li><b>Today's Snap is slow because the lean is late.</b> At +0.5 s the body leans 9–10° and the board has turned 1°. At +1.0 s it has turned 19° at 7.0 m/s and 13° at 9.4 m/s (two recorded rides each). A lean made on time and stopped would give about 43° and 26–38° at +1.0 s, with no slide and at today's speed (sketch).</li>
+          <li><b>Designed, not built:</b>
+            <ul>
+              <li><b>E, the entry.</b> The lean is made on time and caught: the rail stays behind the body while you tip, then the nose turns a few degrees into the turn so the fins catch you. It also serves the first turn (card T). Its probes run now.</li>
+              <li><b>D, a bounded drift on top of E.</b> The tail steps out by the stick × 30°. In the sketch it rides at 7 m/s and under: 73° at +1.0 s, keeping about 3.7 m/s. At 9.4 m/s it throws you off. It waits for your answer.</li>
+            </ul></li>
+          <li><b>The ankle:</b> E works the ankle and the legs' twist, the same joint 3.9q's line tests ended on. The difference is that it takes over the balance's lean and twist for at most 1.2 s at the start of a turn, instead of pushing on top of the balance. Say if you'd rather it stopped.</li>
+        </ul></dd>
+        <dt>Your call (3.9s phase 1)</dt>
+        <dd><ul>
+          <li>Is a bounded drift a snap for you, or only the quarter turn?</li>
+          <li>May the snap differ by speed: a drift when the board is slow, a fast carve when it is fast?</li>
+          <li>Do you reopen the face's slope? A turn that sticks needs a 45–60° face. That is the wave track's work, after the surfer work by your order.</li>
+          <li>How far may the first turn's lean go? See card T.</li>
+        </ul></dd>
       </dl>
     </div>
 
@@ -1660,6 +1690,27 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         </ul></dd>
         <dt>Your pick</dt>
         <dd>A, "add to designer" (2026-12-11, 22:29 UTC). The first turn up the face is the pivot design's second target (3.9s, Amendment B on <code>claude/snap-pivot</code> 95a9a485), and the pivot stays first. At its first checkpoint the designer says whether one move carries both. If the first turn needs a move of its own, it gets its own design round (B), and that comes to you then.</dd>
+        <dt>What the design found (3.9s phase 1; nothing built)</dt>
+        <dd><ul>
+          <li><b>Why the lean waits near 17°</b> (recorded, then the law): on the way down the rail sits 3–6° behind the body. At that gap the hull and the feet give exactly what a 17° lean needs, and the balance holds it there. The ankle is nowhere near its range. With the rail held 4° behind, the lean holds between about 12° and 29°.</li>
+          <li><b>Why it then runs past the ask:</b> past about 29° the hull's share of the side push falls and the water's righting moment stays flat, so nothing balances. The balance turns the ankle back only in the last 0.2 s.</li>
+          <li><b>What would stop it:</b> a few degrees of nose into the turn as the lean arrives, so that the fins catch it (sketch). The rail alone cannot stop a lean of 40° or more.</li>
+          <li><b>The time, part by part:</b>
+            <ul>
+              <li>the ask's ramp (0.30 s) is already at the pace the fins allow;</li>
+              <li>the body's lean (0.57 s) is the wait, and it can shorten;</li>
+              <li>the board coming round (1.28 s) can shorten in part.</li>
+            </ul>
+            In the sketch the board is on course 1.64 s after the stick with the lean stopped at 40°, and 1.46 s at 45°. It takes 1.36 s with the nose turned out while the body tips, and 1.24 s at the full 50° with your weight eased back about 0.10 m. Today it takes 2.20 s, and the wave gives 1.25 s. The sketch has no wave.</li>
+          <li><b>One move, not two:</b> the first turn is the pivot's first beat. It is in the probes, with its own lines:
+            <ul>
+              <li>on course within 1.3 s;</li>
+              <li>at least 11 of 42 back at 8 m/s or more;</li>
+              <li>fewer leans past 50°;</li>
+              <li>no more falls.</li>
+            </ul></li>
+          <li><b>Your call:</b> how far the lean may go. At 45° it takes 1.36–1.46 s; only 50° makes 1.24 s, and it moves your weight back. Both are being probed.</li>
+        </ul></dd>
       </dl>
     </div>
 
