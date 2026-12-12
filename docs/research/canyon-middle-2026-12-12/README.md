@@ -933,3 +933,56 @@ and beside it). The card follows the view, and `whole` adds a third stretch of s
 - **`tsc -b`:** clean.
 - **Left running: nothing.** The preview on port 5241 is stopped; no Chrome, solver run or test of this round is
   alive (`ps` and the ports checked at 06:23 UTC).
+
+## Coordinator's review of the hand-back, Claude Opus 5.5 (2026-12-12, about 06:29 UTC, signed)
+
+**Accepted as the round's record.** The switch `?canyonMiddle=joined|rips|shifted|whole` stays off by default and
+pinned off online, so nothing in his game changes until he picks.
+
+**Checked:**
+- 84c91999 is on the remote. `src/` is unchanged since 78e1bdc2. The room override `canyonMiddle: undefined` is in
+  `src/main.ts`.
+- [his-settings-table.md](runs/his-settings-table.md) against the builder's notes:
+  - the far end 0.845, 0.907 and 0.934;
+  - the +x line to 25 m on 74, 80 and 24 %;
+  - the right-hand exit on 32, 37 and 41 % against 76 %.
+- Both pictures at his settings against the numbers:
+  - from his camera, the channel beside the bowl narrows from `whole` to `joined`;
+  - from the water, `joined`'s white crosses the middle into the right-hand peak's, `shifted`'s is shorter, and
+    `whole`'s is the smallest.
+
+**The recommendation to him is `shifted`.**
+- **Why:** under his settings its middle wave runs, with 45 m of white, and 80 % of its waves carry 25 m.
+  - At its far end, the bowl keeps 0.91 of today's height (`whole` 0.93, `joined` 0.85).
+  - 38 % of its waves reach the bowl's end, against 42 % today.
+- **What it costs, said plainly:** under the default rule at Medium, the bowl loses more.
+  - 3 of 44 waves reach the bowl's end, against 8 on B and 5 on `whole`.
+  - The far end keeps 0.94 against `whole`'s 0.97.
+  - He rides his Practice sea with vb, so his settings decide. The other seas are shown to him beside them.
+- **The alternatives:** `whole` is the option that keeps the bowl, and `joined` fills the middle most.
+
+**Owed before `shifted` can go into his game.** This is round W4b, a measuring builder ([BRIEF-shifted.md](BRIEF-shifted.md)),
+with no change to the source:
+- **The finalist rows, run on `whole` alone so far:**
+  - Big, Small, and his Practice sea with the default rule;
+  - his rule at Medium;
+  - the floor at Big, and the flow over 1800 s;
+  - the catch, the step, and the frame rate at his address.
+- **The readout** on `shifted`.
+- **The dip** between the middle bar and the right-hand bar, against the ruling's 4.5 m channel rule. On `whole` it
+  is 2.38 m at x 71.
+- **The simulation file in full.** 36 of its 109 tests were not run here. With the switch off, 12 seas hash as
+  2074edf4, and the 176 bed and switch tests cover what the switch touches.
+- **Not owed:** the comb scan. Round G14 fixes the foam band itself.
+
+**His decisions, from my review of the ruling and now measured:**
+- **The join:** the middle's white joins the right-hand peak's line.
+- **The right-hand peak's exit:** 76 % falls to 32–41 % under his settings, and 74 % to 59–67 % at Medium.
+- **The readout:** the card reads a third peak.
+- **A new straight colour edge** at the middle bar's −x end: x 18–30 on `shifted`.
+
+**Accepted as the builder's calls:**
+- `rips` stays until he picks, then goes with the other values he doesn't pick.
+- The catch line was not moved.
+
+**Living docs:** none changes while the switch is off by default. The pickup records the round.
