@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 13:07 UTC (look track): his water pick is A2, soft bar edges.**
+  - **Phase 1 accepted** (`claude/look-g13b` 0625ce6f). It redrew the colour options on the shifted middle; the record is in `docs/research/water-look-g13/README.md`.
+    - **A2** softens the bars' straight pale and dark ends. This is clearest at the middle bar's −x end.
+    - **C2** darkens and trims the band past +x.
+    - Neither moves any area's mean by more than about 5 levels, and neither changes the view at rider height.
+    - I checked the sheets myself.
+  - **His pick:** "A2 soft edges", from three sheets: now, A2 and C2.
+  - **G13b:**
+    - It merged his ride build 7ab2d09a (a923e0ba). `tsc` is clean, and farWater and PhysicalMode pass 138 of 138.
+    - It now builds A2 behind an off-by-default switch, proposed as `?barEdge=soft`, with an off-is-byte-identical test.
+  - **Phase 2's timing:**
+    - The held runs add an A2 arm.
+    - The live runs use his address with A2, `farWater` off against band.
+    - It waits until the walk's game sheet (5261/9441) ends.
+  - **After review:** A2 merges into his ride build and goes into his address (rule 17).
 - **Status, 2026-12-12, about 13:05 UTC (all tracks): the walk is in main and in his ride build. He has finished testing, and his speed complaint has gone to the surfer track. G13b has the GPU.**
   - **Main:** fb6bcf55.
     - d861f6ad merges `claude/beach-walk-main` c52e9f62, the walk-map port behind `?beachWalk=full`, off by default.
