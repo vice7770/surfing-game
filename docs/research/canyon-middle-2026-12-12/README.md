@@ -276,3 +276,85 @@ shore (`bed-map.ts`): B 76.5 m, `joined` 10.5 m, probe 1 20 m, `shifted` 30 m. T
 between the two bars' footprints (x −9 to 64); the maps now carry the floor's 76 m, as the tables do.
 
 ![The bed from above: B, joined, shifted](bed-map-shifted.jpg)
+
+**`shifted` on seeds 2 and 3** (03:10 UTC; Medium, 12 periods each, the CPU sea, the solver's white; the same three
+seas as B and `joined`; [medium-seeds-table-shifted.md](runs/medium-seeds-table-shifted.md) has every line per seed and
+pooled, for both arms). Seed 1 through the switch repeats probe 2's run line for line.
+
+The coordinator's rule for starting the finalist runs: `shifted`'s pooled bowl passes ξb ≥ 0.50 and onset heights no
+more than 5 % lower.
+- **Onset heights pass:** 1.44 m against B's 1.51 m, 4.6 % lower (452 and 524 onsets over u 65–85).
+- **ξb fails, by 0.001:** the four 5 m bins read 0.499, 0.58, 0.57 and 0.70 against B's 0.56, 0.55, 0.55 and 0.55.
+  The first bin (u 65–70) is the one under the line: 0.58, 0.39 and 0.53 on seeds 1, 2 and 3.
+- So the finalist runs are **not started**, and this goes back to the coordinator.
+
+| Bowl line | Seed 1: shifted / joined / B | Seed 2: shifted / joined / B | Seed 3: shifted / joined / B | Pooled: shifted / joined / B |
+| --- | --- | --- | --- | --- |
+| ξb ≥ 0.50 over u 65–85 (5 m bins) | pass 0.58, 0.65, 0.61, 0.90 / **FAIL** 0.32, 0.43, 0.33, 1.03 / 0.57–0.60 | **FAIL** 0.39, 0.56, 0.57, 0.87 / **FAIL** 0.37, 0.58, 0.59, 0.81 / 0.53–0.56 | pass 0.53, 0.52, 0.54, 0.55 / pass 0.54, 0.55, 0.56, 0.61 / 0.52–0.54 | **FAIL** 0.499, 0.58, 0.57, 0.70 / **FAIL** 0.42, 0.53, 0.50, 0.71 / 0.55–0.56 |
+| Plunging ≥ 20 m, as canyon-b counts it (u 60–95) | **FAIL** 15 m / **FAIL** 0 m / 30 m | **FAIL** 15 m / **FAIL** 10 m / 30 m | pass 25 m / pass 30 m / 20 m | pass 20 m / **FAIL** 15 m / 20 m |
+| The same, on the crest's 20 m alone (u 65–85) | 15 m / 0 m / 20 m | 15 m / 10 m / 20 m | 20 m / 20 m / 20 m | 15 m / 5 m / 20 m |
+| Onset heights no more than 5 % lower | pass 1.31 m (+5 %) / pass 1.23 m (−2 %) / 1.25 m | **FAIL** 1.26 m (−7 %) / **FAIL** 1.15 m (−15 %) / 1.36 m | **FAIL** 1.69 m (−9 %) / **FAIL** 1.54 m (−17 %) / 1.86 m | pass 1.44 m (−4.6 %) / **FAIL** 1.33 m (−12 %) / 1.51 m |
+| Lines into the bowl (u 55 / 72.5 / 80) within 3 | pass 2 / 1 / 0 of 15, pass 4 / 1 / 0 of 14, B 5 / 2 / 0 of 15 | pass 5 / 3 / 0, pass 3 / 2 / 2, B 3 / 3 / 3 of 15 | pass 6 / 4 / 3, **FAIL** 7 / 2 / 2, B 9 / 6 / 5 of 14 | **FAIL** 13 / 8 / 3 of 44, **FAIL** 14 / 5 / 4 of 43, B 17 / 11 / 8 of 44 |
+| Onsets on the bowl | 128 / 98 / 151 | 145 / 142 / 179 | 179 / 176 / 194 | 452 / 416 / 524 |
+| Onsets at ξb 0.5 or more (u 65–85) | | | | 67 % / 59 % / 69 % |
+| The same waves at the foot of the face, u 65–75 | 0.97 / 0.88 of B's | 0.96 / 0.88 | 0.97 / 0.90 | 0.97 / 0.89 |
+| The same waves at the foot of the face, u 75–88 | 0.95 / 0.84 of B's | 0.93 / 0.84 | 0.95 / 0.87 | 0.94 / 0.85 |
+
+- **Pooled plunging reads 20 m by canyon-b's count,** which includes the back-off: u 70–85 and u 90–95. On the
+  crest itself it is 15 m of 20; the first 5 m (u 65–70) are under 0.50 on seed 2.
+- **Why that bin flips.** At u 65–70 the bed turns from the ramp's 1:50 to the bowl's 1:18. An onset on the ramp
+  reads ξb 0.25–0.40 and one on the bowl 0.55 or more, so the bin's median goes with whichever side holds more than
+  half. On seed 2, 46 % of `shifted`'s 46 onsets there are at 0.5 or more, against 59 % of B's 63.
+- **The last two rows** are `bowl-probe.ts`'s: each wave's height 2.9 m deep, against the same wave on B in the same
+  column ([bowl-compare3-s1.md](runs/bowl-compare3-s1.md), [-s2](runs/bowl-compare3-s2.md),
+  [-s3](runs/bowl-compare3-s3.md); 48–126 waves per cell). `shifted` gives back about two thirds of what `joined` took.
+- **The mechanism holds on all three seeds** (seed 1, 2, 3; B / `joined` / `shifted`):
+  - wave energy over the channel (x −24…10): 4.6, 4.7, 9.8 / 3.2, 3.3, 7.4 / 3.4, 3.3, 7.7 kW/m;
+  - its heading (minus is toward the bowl): −10, −13, −10° / +1, −0.5, +1° / −5, −7, −5°;
+  - where the energy divides, 100 m out: x 26, 32, 26 / x −8, −11, −8 / x 3, 1, 2;
+  - wave energy over the bowl's crest: 3.1, 3.9, 5.8 / 2.4, 2.6, 4.7 / 2.7, 3.1, 5.4 kW/m.
+- **The mean flow on the channel's floor** (x −9…−2, the 132 s after the spin-up): 0.05, 0.05, 0.04 / 0.09, 0.16,
+  0.21 / 0.01, 0.13, 0.08 m/s. Whether it grows over 1800 s is not measured yet.
+
+**The middle's own lines on `shifted`** (the same runs; pooled `joined` beside):
+
+| Middle line | Seed 1 | Seed 2 | Seed 3 | Pooled `shifted` | Pooled `joined` |
+| --- | --- | --- | --- | --- | --- |
+| Breaks on ≥ 80 % of crests | **FAIL** 11 of 15 (73 %) | pass 14 of 17 (82 %) | pass 13 of 14 (93 %) | pass 38 of 46 (83 %) | pass 37 of 45 (82 %) |
+| ≥ 55 % start within ±15 m of the tip | pass 11 of 11 | pass 11 of 14 (79 %) | pass 13 of 13 | pass 35 of 38 (92 %) | pass 34 of 37 (92 %) |
+| Patch frames ≤ 25 % | pass 21 % | **FAIL** 26 % | pass 17 % | pass 21 % of 2035 frames | **FAIL** 32 % of 2142 |
+| +x line reaches 25 m on ≥ 55 % | pass 10 of 11 (91 %) | pass 12 of 14 (86 %) | pass 12 of 13 (92 %) | pass 34 of 38 (89 %) | pass 32 of 37 (86 %) |
+| ≤ 50 % of waves 40 m wide after 2 s | pass 0 of 11 | pass 2 of 14 (14 %) | pass 1 of 12 (8 %) | pass 3 of 37 (8 %) | pass 15 of 36 (42 %) |
+| +x curl peel 40–60°, none under 30° | pass 49°, lowest 38° | **FAIL** 43°, 2 of 11 under 30° (17°) | pass 48°, lowest 37° | **FAIL** 44°, 2 of 34 under 30° | pass 44°, lowest 31° |
+| −x curl peel 40–60°, none under 30° | **FAIL** 67° | **FAIL** 69° | **FAIL** 76° | **FAIL** 73°, lowest 57° | **FAIL** 66°, 2 of 33 under 30° |
+| Onset faces ≥ 17° at the tip | pass 18.8° | pass 18.6° | pass 17.9° | pass 18.4° (31 waves) | pass 18.6° (33 waves) |
+
+**The right-hand peak beside it** (the downcoast bar, where the middle's +x arm joins; `shifted` / `joined`, B beside):
+
+| Neighbour line | Seed 1 | Seed 2 | Seed 3 | Pooled |
+| --- | --- | --- | --- | --- |
+| Take-off start depth within 0.05 m | **FAIL** +0.18 / **FAIL** +0.16 m (B 2.54 m) | pass +0.05 / pass +0.02 m (B 2.13 m) | pass 0.00 / pass +0.02 m (B 2.34 m) | **FAIL** 2.34 m (−0.07) / pass 2.36 m (−0.04), B 2.41 m |
+| Tip onset heights no more than 5 % lower | **FAIL** −8 % / **FAIL** −7 % (B 1.50 m) | pass 0 % / pass −1 % | pass +2 % / pass +3 % | **FAIL** 1.41 m (−6 %) / pass 1.43 m (−5 %), B 1.50 m |
+| +x line counts (25 / 40 m) within 3 | pass 12 / 10 of 12, pass 13 / 10 of 13, B 10 / 9 of 13 | pass 12 / 8 of 13, pass 11 / 8 of 12, B 14 / 9 of 16 | **FAIL** 14 / 6 of 15, pass 11 / 6 of 14, B 10 / 6 of 14 | **FAIL** 38 / 24 of 40, pass 35 / 24 of 39, B 34 / 24 of 43 |
+| −x line to 40 m on ≥ 45 % of waves | pass 83 % / pass 69 % (B 77 %) | **FAIL** 38 % (5 of 13) / pass 58 % (B 75 %) | pass 67 % / pass 50 % (B 71 %) | pass 63 % / pass 59 %, B 74 % |
+
+- **The pooled take-off depth** is the 90th percentile over all 33 waves, not the seeds' mean, so its sign differs
+  from the seeds'. Seed 1 moves it on both arms alike; the bed at the join (x 64–76) is nearly the same on both.
+- **The +x line counts fail by having more:** four more waves' lines reach 25 m than on B.
+- **The upcoast take-off passes on every seed:** +0.02, −0.01, 0.00 m, pooled 2.56 m against 2.60 m.
+- **Health, pooled:** no breaking in the channel seaward of z −60 (0 cell-frames); fastest water 4.21 m/s against
+  4.38 m/s; no Froude caps. The second substep fails as B's does: 9.1 % of 11,880 steps against B's 6.8 %.
+
+**The count.** Pooled over the three seeds `shifted` passes 14 of the 22 lines and fails 8; `joined` passes 15 and
+fails 7. They fail differently:
+- **`joined`:** four bowl lines (ξb, plunging, heights 12 % lower, lines into the bowl), patch frames, the −x peel,
+  the second substep.
+- **`shifted`:** two bowl lines (ξb by 0.001; lines into the bowl), three of the right-hand peak's lines, each
+  narrowly, the +x peel (two waves on seed 2), the −x peel, the second substep.
+- Per seed, `shifted` passes 16, 14 and 18 lines and `joined` 14, 15 and 17.
+
+**Pictures** (the GPU sea at his address, Medium, seed 1, midday; the same set as checkpoint 1's still):
+
+![His camera: B, joined and shifted at three moments of one set](his-camera-shifted.jpg)
+
+![From the water: B, joined and shifted](rider-height-shifted.jpg)
