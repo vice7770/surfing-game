@@ -6,11 +6,15 @@ picks:
 - putting it in his game: "Merge both (Recommended)".
 
 The merge card said the layouts he didn't pick come out of the switch. The merge is done: his ride build
-`claude/ride-look-legs` b8936597 carries `?canyonMiddle=joined|rips|shifted|whole`.
+`claude/ride-look-legs` carries `?canyonMiddle=joined|rips|shifted|whole`. It is now at 68ba8d3b: b8936597 plus the
+map edge (`?mapEdge=natural`), the climb switch (`?climbUnder=on`) and main 1a4404f1, at his word. None of them
+changes `src/wave/Bathymetry.ts` or `src/scene/water/rockBed.ts`.
 
 **The job.** Remove `joined`, `rips` and `whole` from `?canyonMiddle`, leaving `shifted`. Nothing he sees changes.
 
-**Start.** Branch `claude/middle-cleanup` at b8936597, in the scratch worktree `wt/middle-cleanup`.
+**Start.** Branch `claude/middle-cleanup`, in the scratch worktree `wt/middle-cleanup`, at the merge of his current
+ride build 68ba8d3b into this brief's first commit (b8936597 plus the brief). So the change merges straight back into
+his build.
 
 **The builder.** Claude Opus 5.5 at effort medium: a specified change in a few files, with known causes.
 
@@ -32,8 +36,8 @@ The merge card said the layouts he didn't pick come out of the switch. The merge
 
 **Evidence to return:**
 1. **The bed is unchanged.**
-   - The depth grid that `?canyonMiddle=shifted` builds hashes the same before (b8936597) and after.
-   - With the switch off, it hashes the same as b8936597's B.
+   - The depth grid that `?canyonMiddle=shifted` builds hashes the same before (68ba8d3b) and after.
+   - With the switch off, it hashes the same as 68ba8d3b's B.
    - Say how you hashed it: the cells and the grid size.
 2. `npx tsc -p tsconfig.json` is clean.
 3. **The touched test files pass:**
