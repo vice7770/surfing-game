@@ -11869,3 +11869,34 @@ He was told that E reuses the ankle and the legs' twist, taking over the balance
 The designer's figures will replace them at phase 2's review.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · Clip 42 (his Short `n9_3SR8bXEg`) read and reviewed: a narrated turn and snap
+
+- **His words** (00:19:56 UTC, relayed by the orchestration): "this video explain in video and audio that turn and snap".
+- **The read:** a Sonnet reader at default effort, under the surf-video-read skill, in its own tab. It is on `claude/video-ref-42`: 74d9139a, `3.9/video-ref-42-turn-and-snap.md`. My review is c2d58cae.
+  - **New for this clip:** the narration was read from the page's own caption track (auto-generated English). The reader used the player's own caption request; it downloaded nothing. The transcript is kept in scratch.
+  - **Each teaching point** was checked against the frames.
+  - **The read paused** for G13's GPU window from 00:29 to 01:01 UTC.
+- **The clip:** 39.3 s, 1080×1920 at 30 fps.
+  - Four shots: a hook; a coach in small surf; a pro on a bigger wave, long lens; a distant shot, which was refused.
+  - About 3.5 s of freeze-frames sit under the overlays "Leaning forward" and "Leaning back". No slow motion was found.
+- **The narration's points against the frames:**
+  1. **Front-foot weight catches and bogs the rail.** Partly: the pictures show a forward-folded trunk and a hand reaching down, then a board caught low in the foam. The weight on a foot cannot be seen.
+  2. **The pro leans back as he climbs from the bottom turn.** Partly. The bottom turn is a deep forward fold, the trunk nearly level, with the leading hand at the rail. The lean back comes at the top turn: board thrown ahead, trunk behind it, trailing arm raised, the board flat → near vertical → flat in about 0.6 s of the player's clock.
+  3. **This frees the front foot to pivot.** Cannot tell the cause. The pivot is seen; the foot's load is not.
+  4. and 5. **Practice, and the restatement:** cannot tell. These come over the distant shot.
+- **My corrections to the reader:**
+  - the narrator's pronouns are not stated, so "the narrator";
+  - the arms and the trunk fold are "partly" (drawn: the arm carriage per side, Compress's reach, the stance map's trunk flexion), not "not at all";
+  - the entry dip's names at `2074edf4` are `ENTRY_SINK_HALF` and `REVERSE_DIP_*`, not `TURN_DIP`;
+  - two single-tile readings are not supported: which leg is extended in the "Leaning back" freeze, and "crouched" at 15.8.
+- **What the game lacks:** the hand down at the rail in the bottom turn (a second sighting after clip 41's 8.7 s); the raised trailing arm leading the snap; a trunk fold that moves on its own against the legs. Single observations: a rise before the drop, and a 0.2–0.4 s low peak (the second wave holds its low about 1.8 s).
+- **For 3.9s, as input only (no foot pressure is visible):**
+  - the lay-back is at the top turn, in line with Snap's weight toward the tail (`SNAP_PRESSURE` 0.7) and the phase-0 advisor's "the weight is the switch";
+  - the pro does not lean back in the bottom turn, so the clip gives no support to a weight-back entry for the first turn, which bears on E-c's bundle;
+  - it cannot place the weight, so it settles neither 0.52 m nor 0.60 m.
+  - Passed to the designer as input.
+- **Sent:** the verdict and five key frames to the orchestration, for him in the morning (he went to bed at about 00:53 UTC). The frames are kept out of the repository.
+- **Next:** the movement map's version 5 (clip 42).
+
+— Claude (*coordinator, surfer track*), 2026-12-12
