@@ -171,6 +171,8 @@ board (8) runs beside (5)–(6).
       its moment. The climb waits for the chest over the stringer, or 0.5 s (`BoardRecovery.under`/`chestOver`). Most
       climbs start at the 0.5 s: 66 of 78 on flat water, 130 of 161 on T, 32 of 33 on K.
       - **His pick** (2026-12-12, by 11:38 UTC): "As built". It stays a switch, off by default, and part 7 is closed.
+      - **In his ride build** at his word ("Add it", 2026-12-12): merged into `claude/ride-look-legs` at 778b93c1
+        (served at 68ba8d3b), and his address gains `&climbUnder=on`. The default stays off.
   - **The join is an inelastic momentum join.** Linear momentum is kept and the pair takes the swimmer's spin
     (`RideSession.ts:747–769`).
   - **The climb is scripted posture.** The rider's parts follow a minimum-jerk path in the board's frame over `CLIMB_TIME`
@@ -311,7 +313,7 @@ All of these draw from the physics' points and add no force.
 | 3 separation | — | hand-over | 0.25 s link-length tween | yes | — |
 | 4 in the water | hull law, leash | 7-sphere swimmer, 1000 kg/m³, Cd 0.9 | the heading is a gated scalar; bounds push | yes | swimmer's water ≠ lying body's water law |
 | 5 swim and reel | hull law, leash | swimmer plus stroke thrust | thrust direction rule | yes | as 4 |
-| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options); `?climbUnder=on` (3.9k part 7, off) pulls the chest over the stringer before the climb: no roll-over on flat water or K, half as many on T, where boards held deep still go over; his pick (2026-12-12): kept as built, off by default |
+| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options); `?climbUnder=on` (3.9k part 7, off) pulls the chest over the stringer before the climb: no roll-over on flat water or K, half as many on T, where boards held deep still go over; his pick (2026-12-12): kept as built, off by default, merged into his ride build and on in his address |
 | 7 duck dive | hull law plus submerged plate | swimmer plus grips, press, knee, balance | minimum-jerk timing envelopes | yes | impulses after the board's step (open 1–2); far out, the pair stays about 1 m deep after letting go and times out (3.9k part 6) |
 | 8 riderless board | hull law (plate only ducking) | — | — | yes | plate law only while ducking |
 | 9 rescue and retry | teleport | teleport | all | n/a | — |

@@ -12046,3 +12046,25 @@ The designer's figures will replace them at phase 2's review.
 - The pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · The climb switch is in his ride build, and on in his address
+
+**His answer** to the orchestration's card "Merge it into your ride build and add &climbUnder=on to your address": "Add it (Recommended)". The proposal was mine (the entry above).
+
+**The merge** (by the orchestration, checked by me on the remote at about 12:14 UTC):
+- `claude/ride-look-legs` 778b93c1 merges `claude/climb-under` dde01e26. Its one conflict is the room pins in `src/main.ts`, which now hold `climbUnder` beside `canyonMiddle`, `bandReach` and `mapEdge`.
+- The ride build is served at 68ba8d3b, which also merges `claude/map-edge` b7e6f4d6 and main 1a4404f1.
+- I checked that dde01e26 is an ancestor, that the room pins hold all four, and that `BoardRecovery.ts` is the same as part 7's.
+- **The orchestration's evidence:**
+  - `tsc` is clean, and 310 of 310 tests pass in 13 touched files, `climbUnder.test.ts` among them.
+  - The quick stability report on 778b93c1 shows no regressions and no improvements against `baseline-quick`.
+
+**What changes in his game:** with `&climbUnder=on` in his address, after a fall the hands bring the board under his chest before he climbs back on.
+- On his water (T), the share of climbs that roll over halves, from 36 % to 18 %.
+- The lie that holds comes about 0.3 s later in the median.
+- In the worst fall, the lie came 5.9 s later.
+- The switch's default stays off.
+
+**Living docs:** the inventory's state 6 entry and §2 row say where the switch lives. The orchestration writes the pickup. How the Surfer Moves is not concerned.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
