@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 17:02 UTC (all tracks): the frame hitch is found and put to him. His held-line picks are relayed. The beach run round is dispatched.**
+  - **The frame hitch** (`claude/frame-gaps` 6fab61df, my signed review):
+    - **The cause:** the game's 60 fps cap. Its clock steps rigidly from the first frame, with 1 ms of slack, and Chrome's rAF timestamps come up to 1.7 ms early about one time in six.
+    - **The effect:** when the clock's phase sits in that jitter, frames come in pairs of 25 ms and 8.3 ms at the same 60 fps.
+    - **The cycle:** the phase drifts once round every 27.8 min, so the hitch runs about 5 min on, 20 min off.
+    - **The fix,** `?frameCap=lock` (off by default): it counts display frames.
+      - Live A/B on Ultra: 0 pairs against 64–65 per 10 s, 600 frames per 10 s in every arm.
+      - `frameLimit.test.ts` passes 10 of 10, and `tsc` is clean.
+    - **A side effect:** with the lock, the Ultra guard no longer steps to 0.85, so Ultra is sharper, at about 1–2 ms more GPU per frame.
+    - **Put to him:** a yes or no on the fix in his build and address, with a chart (`frame-hitch-fix.png`: the A/B and the 40-minute cycle).
+  - **3.9t:** his picks, just before 16:58: "Hold line (Recommended)", "Today's take-off" and "Two gates (Recommended)". Relayed to the surfer track: gate A on Opus first, then gate B on Fable only if A passes.
+  - **The beach walk, reopened at his word,** about 17:00: "can you do work in parell the beach moviment still of not realistic i want running and also stick with the controler".
+    - Round 2 is dispatched on `claude/beach-run`, from main dd654df5, on Opus at high.
+    - Phase 1 measures what looks unreal against real walking and running on sand with a board, and sends a checkpoint with pictures.
+    - Phase 2 builds `?beachWalk=run`, off by default: the stick's tilt sets the speed from a walk through a jog to a run, with a held key to run on the keyboard.
+    - It uses ports 5261/5262 and CDP 9441.
 - **Status, 2026-12-12, about 14:07 UTC (look track): the frame-gap investigation is dispatched.**
   - **His words:** "do you have work that can continue without my help?", then "continuie after this if so".
   - **The round:**
