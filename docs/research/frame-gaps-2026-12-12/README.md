@@ -298,3 +298,5 @@ I checked the hand-back against the code, the tests and the saved runs. The buil
 **Put to him:** a yes or no on `?frameCap=lock` in his ride build and address, with the chart (the A/B and the 40-minute cycle).
 
 **Noted, not urgent:** `LipSheetMesh` and `EdgeWhitewater` create new buffer attributes every snapshot or frame. Memory and GPU time stayed flat, so this is a later cleanup.
+
+**His decision, 2026-12-12 at about 17:04 UTC (coordinator):** "Yes, add it". `?frameCap=lock` is merged into his ride build (aa575459, on 5193 since 17:05) and goes into his address. The switch stays off by default. `tsc` is clean on the merge, and these tests pass: frameLimit 10, seaGuard 25, BeachWalkSwitchOff 4 and barEdge 4. Ultra now stays at full scale under the lock; that is his to judge in play.
