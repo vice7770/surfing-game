@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 14:05 UTC (look track): his far-water decision is "Leave it off". G13b is closed.**
+  - **The far water:** `?farWater=band` stays in his ride build 6f761ac1 as a switch, off by default, and not in his address. The note is on `claude/look-g13b`, and comes into his build with the next merge.
+  - **In his address:** A2, `&barEdge=soft`.
+  - **Still open:** the 25 ms frame-gap state. It was seen at 12:12 on 68ba8d3b, and once in G13b's last Ultra load. It is not the map edge, A2 or the far water, and its cause is not found.
+  - **In flight:** the surfer track's 3.9t design (`claude/line-design`), with probes at his word.
 - **Status, 2026-12-12, about 13:39 UTC (look track): A2 is in his ride build on 5193. The far water is put to him.**
   - **G13b's phase 2** ran from 13:10 to 13:30 on 5251 and 9431, with no browser on 5193.
     - **A2's cost** (held): 0.07–0.17 ms.
