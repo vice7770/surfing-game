@@ -1,0 +1,36 @@
+// The glints' periodic pulse, phase-locked: on a held frame the ripple field repeats every RIPPLE_PERIOD (2 s), so one
+// frame's 2 s sweep mixes the pulse with that frame's sampling. Sweep several faces along the crest (x), normalise each
+// sweep by its mean, average them step by step: what survives is the pulse locked to the ripple clock.
+// ARGS: { xs: [..], cam, arms: {name: {faceLight, rippleKeep, dev, tune}}, thr }
+const g15mod = (path) => { const hit = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.split('?')[0].endsWith(path)).pop(); return import(hit ?? path); };
+const D = breaklineDiagnostics; const W = 640, H = 360; D.resize(W, H);
+const FL = await g15mod('/src/scene/water/faceLight.ts');
+const RK = await g15mod('/src/scene/water/rippleKeep.ts');
+const U = D.water.materialUniforms;
+const gl = D.canvas.getContext('webgl2'); const px = new Uint8Array(W * H * 4);
+const t0 = Math.floor(U.waterTime.value / 2) * 2;
+const thr = ARGS.thr ?? 235, N = 60;
+const faces = (ARGS.xs ?? [101, 104, 107, 110, 113, 116, 119, 122]).map((x) => g15face(x, -200, -60)).filter((f) => f && f.deg > 12);
+const amp = (G, f) => { let r = 0, i = 0; for (let k = 0; k < N; k++) { r += G[k] * Math.cos(2 * Math.PI * f * k / 30); i += G[k] * Math.sin(2 * Math.PI * f * k / 30); } return 2 / N * Math.hypot(r, i); };
+const out = {};
+for (const [name, v] of Object.entries(ARGS.arms)) {
+  FL.setFaceLight(v.faceLight ? 'midday' : 'off'); RK.setRippleKeep(v.rippleKeep ? 'on' : 'off');
+  
+  FL.faceLightUniforms.waterFaceLight.value.fromArray(v.tune ?? [FL.FACE_LIGHT.gain, FL.FACE_LIGHT.steep[0], FL.FACE_LIGHT.steep[1], FL.FACE_LIGHT.rim]);
+  const locked = new Array(N).fill(0); const each = []; let glint = 0;
+  for (const f of faces) {
+    const cam = g15cams(f)[ARGS.cam ?? 'ride']; const G = [];
+    for (let k = 0; k < N; k++) {
+      U.waterTime.value = t0 + k / 30; D.renderView(cam); D.renderView(cam);
+      gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let g = 0; for (let i = 0; i < W * H * 4; i += 4) if (Math.min(px[i], px[i + 1], px[i + 2]) > thr) g++;
+      G.push(g);
+    }
+    const m = Math.max(G.reduce((a, b) => a + b, 0) / N, 1); glint += m / (W * H) / faces.length * 100;
+    G.forEach((g, k) => { locked[k] += 100 * g / m / faces.length; });
+    each.push(+(100 * amp(G, 1) / m).toFixed(2));
+  }
+  out[name] = { glintPct: +glint.toFixed(2), locked1Hz: +amp(locked, 1).toFixed(2), midMinusEnds: +((locked[15] + locked[45] - locked[0] - locked[30]) / 2).toFixed(2), locked05Hz: +amp(locked, 0.5).toFixed(2), locked2Hz: +amp(locked, 2).toFixed(2), eachFrame1Hz: each };
+}
+U.waterTime.value = t0; FL.setFaceLight('off'); RK.setRippleKeep('off'); D.resize(1280, 720);
+return { faces: faces.map((f) => [f.x, f.deg]), out, thr };

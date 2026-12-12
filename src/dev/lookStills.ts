@@ -15,7 +15,7 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import type { SpotName } from '../wave/Bathymetry';
 import type { PhysicalMode, PhysicalSettings } from '../game/PhysicalMode';
-import { physicalSettingsFor, type PoolWavesChoice, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
+import { TIMES, physicalSettingsFor, type PoolWavesChoice, type SwellSize, type TimeOfDay } from '../game/SurfConditions';
 import { LOOK_SWITCH_NAMES, lookSwitchState, lookTuneUniforms, seeThroughSmooth, setLookSwitch, setSeeThroughSmooth, type LookSwitchName } from '../scene/water/lookSwitches';
 import type { WaterLook } from '../scene/water/waterLook';
 import { SEA_COMPONENTS, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
@@ -111,6 +111,18 @@ export function installLookStills(hooks: StillHooks): void {
       } as never, { stage: 2, compute } as never) as PhysicalSettings;
       console.info('lookStills: starting', JSON.stringify(settings));
       await hooks.start(settings);
+      // The time's own sun and sky (round G15): the game's start passes it, but this page's start did not, so its stills kept
+      // the page's first sun (the menu backdrop's sunset) whatever `time` said. Then check the water reads that sun.
+      const time = options.time ?? 'midday';
+      const sun = TIMES[time];
+      await hooks.setSun(sun);
+      hooks.mode.update(0);
+      const wanted = (hooks.mode.farField as unknown as { uniforms: Record<string, { value: Vector3 }> }).uniforms.waterSunDirection.value;
+      const drawn = hooks.water.materialUniforms.waterSunDirection.value as Vector3;
+      // Its azimuth (x = sin a, z = −cos a, `PhotoSky`) is the time's; its height snaps to the nearest photo's sun.
+      const azimuth = (Math.atan2(drawn.x, -drawn.z) * 180) / Math.PI;
+      const off = Math.abs(((azimuth - sun.sunDirection + 540) % 360) - 180);
+      if (wanted.distanceTo(drawn) > 1e-3 || off > 2) throw new Error(`lookStills: the water's sun (${drawn.toArray()}) is not ${time}'s (azimuth ${sun.sunDirection}°)`);
       console.info('lookStills: started');
       hooks.resize(WIDTH, HEIGHT);
       hooks.setWaterLook('rich');

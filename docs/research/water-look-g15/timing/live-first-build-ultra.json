@@ -1,0 +1,802 @@
+{
+ "date": "2026-12-12T19:32:48.263Z",
+ "base": "http://127.0.0.1:5251/",
+ "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock",
+ "preset": "ultra",
+ "fit": {
+  "eye": [
+   -41.9,
+   120,
+   130
+  ],
+  "yaw": 158,
+  "pitch": -33.5
+ },
+ "swell": "Medium",
+ "window": "1512x982",
+ "browser": {
+  "dpr": 2,
+  "viewport": "1492x816",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+ },
+ "sampleSeconds": 10,
+ "settleSeconds": 3,
+ "rideWaitSeconds": 20,
+ "labWaitSeconds": 40,
+ "states": [
+  "off",
+  "on"
+ ],
+ "machineStart": {
+  "at": "2026-12-12T19:32:48.327Z",
+  "load": [
+   3.93,
+   5.9,
+   5.95
+  ],
+  "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=36110435)\t89%; charging; 0:58 remaining present: true",
+  "topCpu": [
+   "78.6 Google Chrome Helper (Aperitif Renderer)",
+   "60 WindowServer",
+   "51.5 Google Chrome Helper (Aperitif)",
+   "19.6 Arc",
+   "13.5 MSTeams",
+   "10.3 Google Chrome"
+  ]
+ },
+ "samples": [
+  {
+   "arm": "off",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-12T19:32:48.410Z",
+    "load": [
+     3.93,
+     5.9,
+     5.95
+    ],
+    "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=36110435)\t89%; charging; 0:58 remaining present: true",
+    "topCpu": [
+     "72.6 Google Chrome Helper (Aperitif Renderer)",
+     "60.3 WindowServer",
+     "46.4 Google Chrome Helper (Aperitif)",
+     "19.2 Arc",
+     "12.6 MSTeams",
+     "9.6 corebrightnessd"
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "callbacks": 1200,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 17.8,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.1,
+   "drawsP50": 71,
+   "seaRate": 1,
+   "seaSamples": 601,
+   "seaTime": 369.328,
+   "canvas": "3263x1785",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 1
+    },
+    "step": 0
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     9.39,
+     6.93,
+     6.32
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": true,
+   "round": 0,
+   "callbacks": 1198,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 25,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.3,
+   "drawsP50": 82,
+   "seaRate": 0.961,
+   "seaSamples": 576,
+   "seaTime": 381.278,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     7.97,
+     6.74,
+     6.26
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "his",
+   "glow": false,
+   "round": 0,
+   "callbacks": 1201,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 19.8,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.5,
+   "cpuWorkP95": 1.9,
+   "drawsP50": 33,
+   "seaRate": 1,
+   "seaSamples": 600,
+   "seaTime": 322.084,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     4.96,
+     6.09,
+     6.05
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "his",
+   "glow": true,
+   "round": 0,
+   "callbacks": 1202,
+   "drawnFrames": 599,
+   "drawnFps": 59.9,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 20.6,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 2,
+   "cpuWorkP95": 2.5,
+   "drawsP50": 45,
+   "seaRate": 0.999,
+   "seaSamples": 600,
+   "seaTime": 335.384,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     4.39,
+     5.9,
+     5.98
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 0,
+   "marker": "lab",
+   "lab": "the default: the Canyon, practice"
+  },
+  {
+   "arm": "midday",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-12T19:35:01.410Z",
+    "load": [
+     4.39,
+     5.9,
+     5.98
+    ],
+    "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=36110435)\t90%; charging; 0:51 remaining present: true",
+    "topCpu": [
+     "99.1 Python",
+     "66.8 Google Chrome Helper (Aperitif Renderer)",
+     "27.7 WindowServer",
+     "24.4 Google Chrome Helper (Aperitif)",
+     "6.5 Google Chrome",
+     "5.8 coreaudiod"
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "callbacks": 1200,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.4,
+   "drawnGapMax": 17.6,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.2,
+   "drawsP50": 71,
+   "seaRate": 0.997,
+   "seaSamples": 599,
+   "seaTime": 369.678,
+   "canvas": "3263x1785",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 1
+    },
+    "step": 0
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     3.66,
+     5.48,
+     5.82
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "ride",
+   "glow": true,
+   "round": 0,
+   "callbacks": 1201,
+   "drawnFrames": 601,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 17.8,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 2.1,
+   "cpuWorkP95": 2.6,
+   "drawsP50": 82,
+   "seaRate": 0.988,
+   "seaSamples": 593,
+   "seaTime": 382.395,
+   "canvas": "3263x1785",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 1
+    },
+    "step": 0
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     3.96,
+     5.46,
+     5.81
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "his",
+   "glow": false,
+   "round": 0,
+   "callbacks": 1018,
+   "drawnFrames": 548,
+   "drawnFps": 54.9,
+   "drawnGapP50": 16.4,
+   "drawnGapP95": 30.8,
+   "drawnGapMax": 40.5,
+   "longGaps": 76,
+   "displayIntervalP50": 8.1,
+   "cpuWorkP50": 1.1,
+   "cpuWorkP95": 2.4,
+   "drawsP50": 22,
+   "seaRate": 0.28,
+   "seaSamples": 168,
+   "seaTime": 312.184,
+   "canvas": "3263x1785",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 1
+    },
+    "step": 0
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     4.57,
+     5.37,
+     5.75
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "his",
+   "glow": true,
+   "round": 0,
+   "callbacks": 1008,
+   "drawnFrames": 539,
+   "drawnFps": 53.9,
+   "drawnGapP50": 16.6,
+   "drawnGapP95": 30.7,
+   "drawnGapMax": 40.2,
+   "longGaps": 80,
+   "displayIntervalP50": 8.2,
+   "cpuWorkP50": 1.4,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 32,
+   "seaRate": 0.282,
+   "seaSamples": 170,
+   "seaTime": 316.051,
+   "canvas": "3263x1785",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 1
+    },
+    "step": 0
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     4.1,
+     5.24,
+     5.7
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "round": 0,
+   "marker": "lab",
+   "lab": {
+    "spot": "canyon",
+    "stage": 2,
+    "compute": "auto",
+    "source": "practice",
+    "significantHeight": 1.4,
+    "peakPeriod": 10,
+    "directionDegrees": 10,
+    "spread": 0.4,
+    "tide": 0,
+    "windSpeed": 0,
+    "stormWindSpeed": 18,
+    "stormFetchKm": 600,
+    "stormDurationHours": 36,
+    "stormDistanceKm": 3000,
+    "lab": true
+   }
+  },
+  {
+   "arm": "midday",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-12T19:37:15.059Z",
+    "load": [
+     4.1,
+     5.24,
+     5.7
+    ],
+    "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=36110435)\t91%; charging; 0:51 remaining present: true",
+    "topCpu": [
+     "99.3 node",
+     "53.3 Google Chrome Helper (Aperitif Renderer)",
+     "24.4 Google Chrome Helper (Aperitif)",
+     "20.7 WindowServer",
+     "7.1 Google Chrome",
+     "5.8 coreaudiod"
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "ride",
+   "glow": true,
+   "round": 1,
+   "callbacks": 1200,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.2,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.1,
+   "drawsP50": 82,
+   "seaRate": 1,
+   "seaSamples": 600,
+   "seaTime": 369.212,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     4.1,
+     5.1,
+     5.62
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "callbacks": 1201,
+   "drawnFrames": 601,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.1,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.1,
+   "drawsP50": 71,
+   "seaRate": 1.008,
+   "seaSamples": 605,
+   "seaTime": 382.562,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     3.78,
+     5,
+     5.58
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "his",
+   "glow": true,
+   "round": 1,
+   "callbacks": 1203,
+   "drawnFrames": 601,
+   "drawnFps": 60.1,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.5,
+   "drawnGapMax": 19.3,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 2,
+   "cpuWorkP95": 2.6,
+   "drawsP50": 44,
+   "seaRate": 1.003,
+   "seaSamples": 602,
+   "seaTime": 322.067,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     3.34,
+     4.68,
+     5.42
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "camera": "his",
+   "glow": false,
+   "round": 1,
+   "callbacks": 1205,
+   "drawnFrames": 602,
+   "drawnFps": 60.2,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.3,
+   "drawnGapMax": 20.3,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.4,
+   "cpuWorkP95": 1.9,
+   "drawsP50": 33,
+   "seaRate": 0.836,
+   "seaSamples": 502,
+   "seaTime": 333.501,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "midday",
+   "machine": {
+    "load": [
+     3.12,
+     4.57,
+     5.37
+    ]
+   }
+  },
+  {
+   "arm": "midday",
+   "round": 1,
+   "marker": "lab",
+   "lab": {
+    "spot": "canyon",
+    "stage": 2,
+    "compute": "auto",
+    "source": "practice",
+    "significantHeight": 1.4,
+    "peakPeriod": 10,
+    "directionDegrees": 10,
+    "spread": 0.4,
+    "tide": 0,
+    "windSpeed": 0,
+    "stormWindSpeed": 18,
+    "stormFetchKm": 600,
+    "stormDurationHours": 36,
+    "stormDistanceKm": 3000,
+    "lab": true
+   }
+  },
+  {
+   "arm": "off",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-12T19:39:27.810Z",
+    "load": [
+     3.12,
+     4.57,
+     5.37
+    ],
+    "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=36110435)\t92%; charging; 0:51 remaining present: true",
+    "topCpu": [
+     "99.7 node",
+     "71.9 Google Chrome Helper (Aperitif Renderer)",
+     "28.7 WindowServer",
+     "23.6 Google Chrome Helper (Aperitif)",
+     "5.6 coreaudiod",
+     "2.5 Sound"
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": true,
+   "round": 1,
+   "callbacks": 1199,
+   "drawnFrames": 599,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.2,
+   "drawnGapMax": 25.2,
+   "longGaps": 1,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.1,
+   "drawsP50": 82,
+   "seaRate": 0.997,
+   "seaSamples": 599,
+   "seaTime": 368.895,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     3.15,
+     4.39,
+     5.26
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "callbacks": 1200,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.2,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.7,
+   "cpuWorkP95": 2,
+   "drawsP50": 71,
+   "seaRate": 1.005,
+   "seaSamples": 603,
+   "seaTime": 382.262,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     3.17,
+     4.33,
+     5.22
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "his",
+   "glow": true,
+   "round": 1,
+   "callbacks": 1201,
+   "drawnFrames": 601,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.4,
+   "drawnGapMax": 18.8,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.7,
+   "cpuWorkP95": 2.4,
+   "drawsP50": 44,
+   "seaRate": 1.001,
+   "seaSamples": 600,
+   "seaTime": 322.101,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     2.87,
+     4.04,
+     5.05
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "his",
+   "glow": false,
+   "round": 1,
+   "callbacks": 1201,
+   "drawnFrames": 600,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.4,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.6,
+   "cpuWorkP95": 2,
+   "drawsP50": 34,
+   "seaRate": 0.991,
+   "seaSamples": 595,
+   "seaTime": 335.317,
+   "canvas": "2774x1517",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1
+   },
+   "search": "off",
+   "machine": {
+    "load": [
+     3.03,
+     4.04,
+     5.04
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 1,
+   "marker": "lab",
+   "lab": {
+    "spot": "canyon",
+    "stage": 2,
+    "compute": "auto",
+    "source": "practice",
+    "significantHeight": 1.4,
+    "peakPeriod": 10,
+    "directionDegrees": 10,
+    "spread": 0.4,
+    "tide": 0,
+    "windSpeed": 0,
+    "stormWindSpeed": 18,
+    "stormFetchKm": 600,
+    "stormDurationHours": 36,
+    "stormDistanceKm": 3000,
+    "lab": true
+   }
+  }
+ ],
+ "machineEnd": {
+  "at": "2026-12-12T19:41:40.448Z",
+  "load": [
+   3.03,
+   4.04,
+   5.04
+  ],
+  "power": "Now drawing from 'AC Power' |  -InternalBattery-0 (id=36110435)\t92%; charging; 0:48 remaining present: true",
+  "topCpu": [
+   "101 node",
+   "81.6 Google Chrome Helper (Aperitif Renderer)",
+   "29.1 WindowServer",
+   "23.4 Google Chrome Helper (Aperitif)",
+   "6.1 coreaudiod",
+   "4.7 claude"
+  ]
+ }
+}

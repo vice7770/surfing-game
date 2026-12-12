@@ -62,6 +62,7 @@ import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './wate
 import { farWaterOn, farWaterProgramKey, farWaterUniforms, onFarWaterChange, withFarWater } from './water/farWater';
 import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/barEdge';
 import { withWaterFaceStreaks } from './water/faceStreaks';
+import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
@@ -430,6 +431,8 @@ export class WaterSurface {
       waterRollerExtent: { value: new Vector2(1, 0) },
       // Rich (the horizon plan): the haze toward the horizon, the same objects in every water program.
       ...horizonHazeUniforms,
+      // \`?faceLight=midday\` (round G15): read only by its programs; here so a cached program finds it (see the compile).
+      ...faceLightUniforms,
     };
     // One air–water interface: Fresnel from n = 1.333 (F0 = 0.020), no clearcoat.
     const material = new MeshPhysicalMaterial({
@@ -483,7 +486,13 @@ export class WaterSurface {
           Object.assign(shader.uniforms, faceGlowUniforms);
           shader.fragmentShader = withFaceGlow(shader.fragmentShader);
         }
-        if (lookSwitchState.faceStreaks) shader.fragmentShader = withWaterFaceStreaks(shader.fragmentShader);
+        // `?faceLight=midday` (round G15) leaves the streaks' long stripes off the tank: its turned ripples draw the face.
+        // With \`?faceLight=midday\` (round G15) the streaks keep their blur but draw no lines.
+        if (lookSwitchState.faceStreaks) shader.fragmentShader = withoutStreakSlopes(withWaterFaceStreaks(shader.fragmentShader));
+        // `?faceLight=midday` (round G15): the ripples along the crest in the face's frame, and no glow line on the rim.
+        // Its uniform is in \`this.uniforms\` (every compile takes it): three keeps the uniforms of a material's last
+        // compile, so a cached program the switch brings back must find it there too.
+        if (faceLightOn()) shader.fragmentShader = withFaceLight(shader.fragmentShader);
         // `?tubeShade=on`: the thrown lip's shade on the water under it (`tubeShade.ts`), its light above.
         if (lookSwitchState.tubeShade) withTubeShade(shader);
         // Dense foam churns as fresh whitewater does, its air gone or not (the foam look, item 4b).
@@ -549,7 +558,7 @@ export class WaterSurface {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -576,6 +585,9 @@ export class WaterSurface {
       if (this.effectiveLook === 'rich' && !this.vertexNormals) material.needsUpdate = true;
     });
     onBarEdgeChange(() => {
+      if (this.effectiveLook === 'rich') material.needsUpdate = true;
+    });
+    onFaceLightChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
     });
     // Classic reads one switch (`?seeThrough=on`, or `=smooth`): it compiles again only when that one changes.
