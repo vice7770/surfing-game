@@ -11799,3 +11799,21 @@ So the 12 belongs to each ride's own delay, not to a single 0.9 s. The chart Vic
 - "Where the turn comes from".
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · His answers on 3.9s phase 1: "Yes, all four"
+
+**His word** (00:19:12 UTC, relayed by the orchestration): "Yes, all four". He was answering the orchestration's "Take all four recommended answers on the snap?", sent after the three pictures and my four recommendations. So:
+1. **The bounded drift:** "Yes, try the drift". D30 is released from his gate. The designer's own gate stays: D30 runs only if E-a or E-b passes P2.
+2. **By speed:** "Yes, by speed": a drift when the board is slow, a fast carve when it is fast.
+   - D's lines are reported at 5.0 and 7.0 m/s as its home, and at 9.4 m/s and on the face as its limit.
+   - F1–F3 stay as registered at every speed.
+3. **The face's slope:** "Not now". Not queued for the wave track.
+4. **The first turn's lean:** "Decide on the probes". E-a/E-b (45°) and E-c (50°, the weight eased back) are both measured against T1–T5, and no top is set.
+
+He was told that E reuses the ankle and the legs' twist, taking over the balance for at most 1.2 s, and that he can stop it. He did not object.
+
+**Passed to the designer** at about 00:19 UTC. Its registration was not yet committed, so the answers go into `REGISTRATION.md` before any row.
+
+**Living docs:** How the Surfer Moves version 103 (`claude/ride-everything` 18cd3f22; page 1797034808-ae8d). Card S's "Your pick" records the four answers, and card T records the last.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
