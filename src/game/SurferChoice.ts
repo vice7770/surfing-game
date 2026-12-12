@@ -1,8 +1,8 @@
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import type { OutfitId } from '../scene/character/outfits';
 
-/** The committed surfers (`public/assets/surfers/surfers.json`, G7): two women and two men. */
-export type SurferBody = 'surfer1' | 'surfer2' | 'surfer3' | 'surfer4';
+/** The committed surfers (`public/assets/surfers/surfers.json`, G7): two women and three men. */
+export type SurferBody = 'surfer1' | 'surfer2' | 'surfer3' | 'surfer4' | 'surfer5';
 export type SurferSex = 'female' | 'male';
 export const SURFER_SEXES: readonly SurferSex[] = ['female', 'male'];
 export const SURFER_BODIES: readonly { id: SurferBody; sex: SurferSex }[] = [
@@ -10,10 +10,11 @@ export const SURFER_BODIES: readonly { id: SurferBody; sex: SurferSex }[] = [
   { id: 'surfer2', sex: 'female' },
   { id: 'surfer3', sex: 'male' },
   { id: 'surfer4', sex: 'male' },
+  { id: 'surfer5', sex: 'male' },
 ];
 
 /** Each committed surfer's standing height, m (`surfers.json`): the surf's names compare the waves to it (the wave-sizes spec). */
-export const SURFER_HEIGHTS: Record<SurferBody, number> = { surfer1: 1.654, surfer2: 1.657, surfer3: 1.734, surfer4: 1.719 };
+export const SURFER_HEIGHTS: Record<SurferBody, number> = { surfer1: 1.654, surfer2: 1.657, surfer3: 1.734, surfer4: 1.719, surfer5: 1.745 };
 
 /** The surfer's height, m, or 1.75 m when no surfer is chosen. */
 export function surferHeight(body?: SurferBody): number {

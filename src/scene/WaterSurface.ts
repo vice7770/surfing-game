@@ -19,6 +19,7 @@ import {
   Vector3,
   Vector4,
 } from 'three';
+import { BeachRipples, beachRipplePars } from './water/beachRipples';
 import type { WaterLook } from './water/waterLook';
 import { sampleCubicHeight } from './water/cubicSurface';
 import { foldGridX, waterFoldPars } from './water/waterFold';
@@ -145,9 +146,14 @@ float waterHeightAt( vec2 xz ) {
 }
 `;
 
+// Both water looks light the same slopes the sand reflection sees.
+const beachNormalFragment = /* glsl */ `
+  float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );
+  vec3 beachWave = beachWaveAt(vWaterWorld.xz, beachWaterDepth);
+  normal = normalize(normal + mat3(viewMatrix) * vec3(-beachWave.x, 0.0, -beachWave.y) * 0.44);`;
+
 // Applied after the active look has composed the drifting foam and breaking crest.
 const beachWashFragment = /* glsl */ `
-  float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );
   // Ease the first film onto the wet sand. Deeper water obscures the bed
   // gradually, with more reflection when looking across the surface.
   float beachFilm = smoothstep( 0.0, 0.022, beachWaterDepth );
@@ -167,7 +173,14 @@ const beachWashFragment = /* glsl */ `
   // Open gaps in dense foam as it drains, including on the simple water look.
   float beachGaps = beachOpen + 0.85 * beachFoam * ( 1.0 - beachLace );
   float beachClear = ( 1.0 - beachReflection ) * beachGaps * ( 1.0 - 0.55 * beachLace );
-  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );`;
+  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );
+  // A breaking little rim at impact. Keep the gaps in the foam and let
+  // light catch the slopes even in the last few millimetres of wash.
+  float impact = min(0.60, beachWave.z * (0.91 + 0.09 * beachLace));
+  float glint = max(0.0, dot(beachWave.xy, waterV.xz));
+  diffuseColor.rgb = mix(diffuseColor.rgb, waterFoamColor, min(1.0, 1.75 * impact));
+  totalEmissiveRadiance += (0.72 * impact + 0.82 * glint) * waterFoamColor;
+  diffuseColor.a += (1.0 - diffuseColor.a) * min(0.86, 1.22 * length(beachWave.xy) + 1.25 * impact);`;
 
 const waterBedLookup = /* glsl */ `
 // sampleSurfaceBed() in WaterSurface.ts.
@@ -330,6 +343,7 @@ export class WaterSurface {
   private detailedFoam = true;
   private currentLook: WaterLook = 'classic';
   private beachShoreline = false;
+  readonly beachRipples = new BeachRipples();
   /** `?waterNormals=vertex`: retain cubic displacement, interpolate its vertex slopes for shading. */
   private vertexNormals = devParam('waterNormals') === 'vertex';
   /** The swept barrel's seam keeps at least 1 m precision when the height field is rendered more coarsely. */
@@ -430,6 +444,7 @@ export class WaterSurface {
       Object.assign(shader.uniforms, this.uniforms);
       // The roller's band, only at a spilling spot (S3), so every other spot's program is today's byte for byte.
       const roller = this.rollerEnabled;
+      if (this.beachShoreline) Object.assign(shader.uniforms, this.beachRipples.uniforms);
       const wash = this.beachShoreline ? beachWashFragment : '';
       if (this.effectiveLook === 'rich') {
         const richNormal = richNormalFragment({ ripples: true, churn: true, vertexNormals: this.vertexNormals });
@@ -850,6 +865,7 @@ export class WaterSurface {
   setBeachShoreline(enabled: boolean): void {
     if (this.beachShoreline === enabled) return;
     this.beachShoreline = enabled;
+    this.beachRipples.clear();
     const material = this.mesh.material;
     material.transparent = enabled;
     material.forceSinglePass = enabled;
@@ -860,7 +876,8 @@ export class WaterSurface {
   private withBeachShoreline(fragment: string): string {
     if (!this.beachShoreline) return fragment;
     return fragment
-      .replace('#include <emissivemap_pars_fragment>', `#include <emissivemap_pars_fragment>\nuniform sampler2D waterBed;\n${waterBedLookup}`)
+      .replace('#include <emissivemap_pars_fragment>', `#include <emissivemap_pars_fragment>\nuniform sampler2D waterBed;\n${waterBedLookup}\n${beachRipplePars}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${beachNormalFragment}`)
       .replace('#include <opaque_fragment>', `
         if ( diffuseColor.a <= 0.001 ) discard;
         #include <opaque_fragment>

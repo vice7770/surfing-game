@@ -6,6 +6,7 @@ import {
 import type { ConcretePreset } from '../game/Settings';
 import { BEACH_DETAIL, beachMaterials } from './BeachMaterials';
 import { beachShade } from './BeachShade';
+import { medaoPavilion } from './MedaoPavilion';
 import { azulejos, canopyPanel, marramTuft, rackBoard } from './MedaoDetails';
 import { BAR_SETBACK, DUNE_OFFSET, type beachGround } from '../game/BeachGround';
 
@@ -53,7 +54,11 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   const boardShell = rackBoard();
   const pot = new CylinderGeometry(0.5, 0.34, 1, 18);
   const lamp = new SphereGeometry(0.5, 12, 8);
-  const batches = new Map<BufferGeometry, { transforms: number[]; colors: Color[] }>();
+  const basic = new Group();
+  root.add(basic);
+  type Batches = Map<BufferGeometry, { transforms: number[]; colors: Color[] }>;
+  const fallback: Batches = new Map(), landscape: Batches = new Map();
+  let batches = fallback;
   const part = new Object3D();
   function add(shape: BufferGeometry, color: string, a: number, h: number, b: number,
     w: number, height: number, depth: number, pitch = 0, yaw = 0, roll = 0) {
@@ -119,12 +124,14 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     if (i < 6) add(box, '#322f29', (i + 0.5) * 0.54, h + 0.11 + 0.0053 * (i + 0.5),
       3.16, 0.55, 0.014, 0.014, 0, 0, 0.0195 * (i + 0.5));
   }
+  batches = landscape;
   // An offshore wind indicator on the seaward corner.
   add(fitting, cream, -3.48, 3.73, 1.65, 0.048, 2.45, 0.048);
   for (let i = 0; i < 7; i++) {
     const r = 0.27 - i * 0.026;
     add(post, i % 2 ? cream : clay, -3.58 - i * 0.19, 4.73 - i * 0.045, 1.65, r, 0.205, r, 0, 0, 1.8);
   }
+  batches = fallback;
   add(box, navy, 0, 3.41, 2.15, 5.3, 0.88, 0.13);
   timber(0, 3.88, 2.15, 5.4, 0.065, 0.19);
   const canvas = document.createElement('canvas');
@@ -143,7 +150,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   letters.colorSpace = SRGBColorSpace;
   const sign = new Mesh(new PlaneGeometry(5.15, 0.86), new MeshBasicMaterial({ map: letters, alphaTest: 0.4 }));
   sign.position.set(0, 3.41, 2.22);
-  root.add(sign);
+  basic.add(sign);
 
   // Chalkboard specials and three low pendants beneath the awning.
   const menu = document.createElement('canvas');
@@ -206,6 +213,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     }
   }
 
+  batches = landscape;
   // Surf rack with the carried shortboard's outline and rocker.
   for (const a of [-5.45, -3.9]) timber(a, 0.17, -0.3, 0.09, 1.32, 0.09);
   timber(-4.68, 0.77, -0.3, 1.64, 0.09, 0.1);
@@ -214,7 +222,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     const length = [1.91, 2.04, 1.82][i];
     const h = sand(a, 0.25);
     add(boardShell, color, a, h + length * 0.47, 0, 1, length, 1, -0.23);
-    shadeMap.upright(a, h, 0, 0.39, length * 0.91, 0.08);
+    shadeMap.upright(a, h, 0, 0.39, length * 0.91, 0.08, true);
   });
 
   // Soft contact shade follows the beach grade, including under the parasols.
@@ -240,6 +248,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   }
   shadow(0, 0.8, 10.3, 6.7);
   shadow(-4.65, 0, 2.7, 1.65);
+  batches = fallback;
   // A picnic bench on the lee side; leave the central aisle open.
   function picnic(a: number, b: number, h: number) {
     shadeMap.rectangle(a, h + 0.8, b, 2, 0.8);
@@ -287,6 +296,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     }
   });
 
+  batches = landscape;
   // Wind-shaped dune ridge behind the walkable strip, tufted with marram grass.
   const ridge = (v: number) => 1.9 + 0.56 * Math.sin(v * 0.31) + 0.43 * Math.sin(v * 0.89);
   // The crossing begins just beyond the playable sand. Cut the ridge down
@@ -343,7 +353,8 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     };
     for (let column = 0; column < columns; column++) {
       const u = DUNE_OFFSET + column * 0.5;
-      const shadow = cut ? 0 : grassDensity(v) * 0.017 * Math.sin(Math.PI * Math.min(1, column / 10));
+      const shadow = cut ? (Math.abs(v - crossing) < 1.2 ? 0.42 : 0.06)
+        : Math.min(0.26, grassDensity(v) * 0.028) * Math.sin(Math.PI * Math.min(1, column / 10));
       duneColors.push(1 - shadow, 1 - shadow, 1 - shadow);
       vertices.push(u, profile(u), v);
       uv.push((u - DUNE_OFFSET) / 4, v / 4);
@@ -354,9 +365,21 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     const density = grassDensity(v);
     for (let i = 0; i < density; i++) {
       const u = DUNE_OFFSET + 0.4 + rand() * 3.95;
-      const size = 0.4 + 0.76 * rand();
-      add(bladeShape, rand() > 0.38 ? '#a99956' : '#d0b372', u, profile(u) - 0.04, v + 0.3 * (rand() - 0.5),
-        size, size * (0.74 + 0.45 * rand()), size, 0, rand() - 0.5);
+      const size = 0.48 + 0.78 * rand();
+      const centre = v + 0.72 * (rand() - 0.5);
+      const green = rand() > 0.45;
+      add(bladeShape, green ? '#999544' : '#d5b467', u, profile(u) - 0.04, centre,
+        size, size * (0.73 + 0.44 * rand()), size, 0, rand() - 0.5);
+      // Low, spreading clumps around the larger tufts near the crossing.
+      // Keep the taller windward blades out of the steps and walking path.
+      if (Math.abs(v) > 36 || rand() < 0.32) continue;
+      for (let j = 0; j < 4; j++) {
+        const a = u + (rand() - 0.5) * 0.71;
+        const b = centre + (rand() - 0.5) * 0.82;
+        const spread = size * (0.63 + 0.42 * rand());
+        add(bladeShape, green ? '#818039' : '#cbb16e', a, profile(a) - 0.027, b,
+          spread, 0.25 + 0.38 * rand(), spread, 0, rand() * 2 - 1);
+      }
     }
   }
   const dunes = new BufferGeometry();
@@ -383,12 +406,17 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   const grainMap = new CanvasTexture(grain);
   grainMap.colorSpace = SRGBColorSpace;
   const finishes = beachMaterials(root, grainMap, sunHeight);
+  const pavilion = medaoPavilion(root, basic, board, finishes.timber, sunHeight < 0.25, model => {
+    shadeMap.setPavilion(model);
+    shadeMap.update(finishes.sun, detail);
+  });
   finishes.sand.vertexColors = true;
   function setDetail(next: ConcretePreset) {
     const { blades } = BEACH_DETAIL[next];
     bladeShape.setDrawRange(0, blades * 18);
     detail = next;
     finishes.setDetail(next);
+    pavilion.setDetail(next);
     shadeMap.update(finishes.sun, next);
     shadowMaterial.opacity = shadeMap.mesh.visible ? 0.28 : 0.5;
   }
@@ -398,11 +426,13 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     [bladeShape, grass], [plank, finishes.wood], [lamp, finishes.bulb], [bottle, finishes.glass],
     [fitting, finishes.metal], [boardShell, finishes.resin],
   ]);
-  for (const [geometry, { transforms, colors }] of batches) {
-    const mesh = new InstancedMesh(geometry, surfaces.get(geometry) ?? material, colors.length);
-    mesh.instanceMatrix.array.set(transforms);
-    colors.forEach((color, i) => mesh.setColorAt(i, color));
-    root.add(mesh);
+  for (const [parent, parts] of [[basic, fallback], [root, landscape]] as const) {
+    for (const [geometry, { transforms, colors }] of parts) {
+      const mesh = new InstancedMesh(geometry, surfaces.get(geometry) ?? material, colors.length);
+      mesh.instanceMatrix.array.set(transforms);
+      colors.forEach((color, i) => mesh.setColorAt(i, color));
+      parent.add(mesh);
+    }
   }
   return {
     root, blocked, setDetail,
@@ -417,12 +447,14 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
       letters.dispose();
       board.material.dispose();
       menuMap.dispose();
+      pavilion.dispose();
       finishes.dispose();
       contact.dispose();
       root.traverse(child => {
         if (child instanceof InstancedMesh) child.dispose();
-        if (child instanceof Mesh) child.geometry.dispose();
+        if (child instanceof Mesh && !(child instanceof InstancedMesh)) child.geometry.dispose();
       });
+      for (const geometry of new Set([...fallback.keys(), ...landscape.keys()])) geometry.dispose();
       grass.dispose();
       material.dispose();
       grainMap.dispose();

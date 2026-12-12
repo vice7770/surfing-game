@@ -64,7 +64,7 @@ float sandMottle( vec2 p ) {
 `;
 
 /** Apply broad dune-scale variation and anti-aliased grain to `diffuseColor`. */
-export function sandTextureFragment(water: boolean): string {
+export function sandTextureFragment(water: boolean, reflection = ''): string {
   const shoreline = water
     ? `
   // Use the same height and swash history as the rest of the seabed. The tide band
@@ -126,12 +126,21 @@ ${shoreline}
   vec3 sandTone = mix( sandDryTone, sandWetTone, sandDamp );
   // Wet sand keeps its broad colour shift but loses the dry granular sparkle.
   sandTone *= 1.0 + 0.065 * sandBroad + sandScannedDetail + sandDetail * mix( 1.0, 0.20, sandWet );
+  // Broken, wind-scoured ridges above the wash. Warp the crest spacing
+  // with the same metre-scale patches and fade before the ridges alias.
+  vec2 drift = sandRotate(sandWorld);
+  float phase = drift.y * 24.0 + drift.x * 2.8 + 5.2 * sandMottled + 12.0 * sandBroad;
+  float ripples = (sin(phase) + 0.25 * sin(2.0 * phase + 1.3)) * (1.0 - smoothstep(0.4, 2.5, fwidth(phase)));
+  float dry = 1.0 - smoothstep(0.02, 0.48, sandWet);
+  sandTone *= 1.0 + dry * (0.043 * ripples * smoothstep(-0.2, 0.50, sandBroad + 0.32 * sandMottled)
+    + 0.065 * sandMottled * sandMottleFade);
   // A thin film catches sky light at grazing angles while the swash drains.
   vec3 sandView = normalize( cameraPosition - vSeabedWorld );
   float sandGrazing = 1.0 - clamp( sandView.y, 0.0, 1.0 );
   float sandFilm = sandExposed * smoothstep( 0.35, 1.0, sandSurfaceDamp + 0.65 * sandPatch.y );
-  sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
+  ${reflection ? 'if (beachSkyGain <= 0.0) ' : ''}sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
   diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
+${reflection}
 }
 `;
 }

@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
+import { beachReflectionPars, beachReflectionFragment, type BeachReflection } from './BeachReflection';
 import { causticLookupPars, type CausticUniforms } from './CausticMap';
 import { buildGridGeometry } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
@@ -33,6 +34,14 @@ export class SpotSeabed {
   private readonly rock = new Color('#827863');
   private sandTextureEnabled = false;
   private readonly sandTide = { value: 0 };
+
+  private reflection?: BeachReflection['uniforms'];
+
+  useBeachReflection(reflection?: BeachReflection): void {
+    if (this.reflection === reflection?.uniforms) return;
+    this.reflection = reflection?.uniforms;
+    this.mesh.material.needsUpdate = true;
+  }
 
   /** Enable Canyon sand grain/variation. Call before or after `useCaustics`; it is intentionally opt-in. */
   useSandTexture(enabled = true, tide = 0): void {
@@ -91,6 +100,8 @@ export class SpotSeabed {
     const wet = waterSurface && waterGrid && waterGridSize && waterWetSand ? { waterSurface, waterGrid, waterGridSize, waterWetSand } : undefined;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, caustics, { waterAttenuation: water.waterAttenuation, waterSunDirection: water.waterSunDirection }, wet);
+      const reflection = this.sandTextureEnabled && wet && this.reflection;
+      if (reflection) Object.assign(shader.uniforms, reflection);
       if (this.sandTextureEnabled) {
         shader.uniforms.sandTide = this.sandTide;
         shader.uniforms.canyonSandDetail = canyonSandDetailMap();
@@ -106,11 +117,12 @@ ${this.sandTextureEnabled ? 'vSeabedSand = seabedSand;' : ''}`);
         .replace('#include <common>', `#include <common>
 varying vec3 vSeabedWorld;
 ${this.sandTextureEnabled ? sandTexturePars : ''}
+${reflection ? beachReflectionPars : ''}
 uniform vec3 waterAttenuation;
 uniform vec3 waterSunDirection;
 ${causticLookupPars}${wet ? `${waterHeightPars}${wetSandPars}` : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
+${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet), reflection ? beachReflectionFragment : '') : ''}
 {
   float seabedSun = clamp( waterSunDirection.y, 0.05, 1.0 );
   float seabedCos = sqrt( 1.0 - ( 1.0 - seabedSun * seabedSun ) / ( ${WATER_IOR} * ${WATER_IOR} ) );
@@ -120,7 +132,7 @@ ${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
 }${wet && !this.sandTextureEnabled ? wetSandFragment : ''}`);
       SpotSeabed.haze(shader, true);
     };
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? '-wet-sand' : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${SpotSeabed.hazeKey(true)}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? '-wet-sand' : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${this.reflection ? '-walker' : ''}${SpotSeabed.hazeKey(true)}`;
     material.needsUpdate = true;
   }
 

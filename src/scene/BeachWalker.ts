@@ -153,6 +153,7 @@ export class BeachWalker {
     this.runStepper?.reset(this.position, this.heading);
     this.carryRun = 0;
     this.pose();
+    this.surfer?.hair?.reset();
   }
 
   /** The run switch's stepper (speed, gait, feet), for measuring; undefined with it off. */
@@ -170,6 +171,7 @@ export class BeachWalker {
       // in the 0.1 s the gait takes to cross from a run to a walk when braking.
       this.carryRun += (this.runStepper.gait.run - this.carryRun) * (1 - Math.exp(-dt / 0.25));
       this.pose(terrain.heightAt);
+      this.surfer?.hair?.update(dt);
       return step.landed;
     }
     const magnitude = Math.min(1, Math.hypot(input.x, input.z));
@@ -210,6 +212,7 @@ export class BeachWalker {
     const lookAhead = Math.max(-0.26, Math.min(0.26, (turn - step) * 0.65));
     this.carryPose.headYaw += (lookAhead - this.carryPose.headYaw) * (1 - Math.exp(-18 * dt));
     this.pose(terrain.heightAt);
+    this.surfer?.hair?.update(dt);
     return this.landed;
   }
 

@@ -13,10 +13,23 @@ function glbJson(path: string) {
 const manifest: { surfers: { id: string; sex: string; height: number; file: string }[] } = JSON.parse(readFileSync('public/assets/surfers/surfers.json', 'utf8'));
 
 describe('committed surfers', () => {
-  it('lists four surfers, two women and two men, within 5 % of the reference rider’s 1.72 m', () => {
-    expect(manifest.surfers).toHaveLength(4);
+  it('lists five surfers, two women and three men, within 5 % of the reference rider’s 1.72 m', () => {
+    expect(manifest.surfers).toHaveLength(5);
     expect(manifest.surfers.filter((s) => s.sex === 'female')).toHaveLength(2);
     for (const surfer of manifest.surfers) expect(Math.abs(surfer.height - 1.72) / 1.72, surfer.id).toBeLessThan(0.05);
+  });
+
+  it('keeps the Australian surfer’s strand UVs and binds both hair layers to the body rig', () => {
+    const json = glbJson('public/assets/surfers/surfer5.glb');
+    for (const name of ['Human.swept', 'Human.locks']) {
+      const node = json.nodes.find((n: { name?: string }) => n.name === name);
+      expect(node.skin).toBe(0);
+      const primitive = json.meshes[node.mesh].primitives[0];
+      expect(json.materials[primitive.material].name).toBe(name);
+      for (const key of ['TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0']) {
+        expect(json.accessors[primitive.attributes[key]].count).toBe(json.accessors[primitive.attributes.POSITION].count);
+      }
+    }
   });
 
   it.each(manifest.surfers.map((s) => s.id))('%s carries the rig’s bones, one skin, both LODs and compressed geometry', (id) => {
