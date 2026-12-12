@@ -137,7 +137,9 @@ export class SkinnedSurfer {
     const shown: OutfitColors = vest ? { suit: this.colors.accent, accent: this.colors.accent, bottoms: this.colors.bottoms } : this.colors;
     for (const body of this.bodies) {
       const { skeleton, geometry } = body;
-      const bindSpace = body.bindMatrixInverse;
+      // In attached mode Three updates bindMatrixInverse from the current
+      // world transform. Garment cuts must stay in the original bind space.
+      const bindSpace = body.bindMatrix.clone().invert();
       const rest = {
         names: skeleton.bones.map((bone) => bone.name),
         positions: skeleton.boneInverses.map((inverse) => new Vector3().setFromMatrixPosition(new Matrix4().copy(inverse).invert()).applyMatrix4(bindSpace)),

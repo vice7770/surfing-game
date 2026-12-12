@@ -54,6 +54,7 @@ import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
 import { canyonBar } from './scene/CanyonBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
+import { BeachReflection } from './scene/BeachReflection';
 import { BeachFootprints } from './scene/BeachFootprints';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
@@ -155,6 +156,7 @@ class SurfGame {
   private readonly beachInput = new Vector3();
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
+  private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
   private beachTerrain?: ReturnType<typeof beachGround>;
   private surferChoice = DEFAULT_SURFER;
@@ -409,6 +411,7 @@ class SurfGame {
   applyGraphics(resolved: ResolvedGraphics): void {
     this.graphics = resolved;
     this.beachBar?.setDetail(resolved.beachDetail);
+    if (this.beachTerrain) this.configureBeachReflection();
     this.needsRender = true;
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
@@ -464,6 +467,7 @@ class SurfGame {
     this.beachBar?.dispose();
     this.beachBar = undefined;
     this.beachTerrain = undefined;
+    this.configureBeachReflection();
     this.beachWalker?.group.removeFromParent();
     this.beachFootprints?.object.removeFromParent();
     this.water.setBeachShoreline(false);
@@ -535,10 +539,25 @@ class SurfGame {
       canWalk: (x, z, from) => !bar.blocked(x, z) && terrain.canWalk(x, z, from),
     };
     this.water.setBeachShoreline(true);
+    this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
     this.scene.add(walker.group, this.beachFootprints.object);
     this.resetBeachWalker();
     return true;
+  }
+
+  private configureBeachReflection(): void {
+    const detail = this.graphics?.beachDetail;
+    if (this.beachTerrain && (detail === 'high' || detail === 'ultra')) {
+      const size = detail === 'ultra' ? 384 : 256;
+      if (this.beachReflection) return this.beachReflection.setSize(size);
+      this.beachReflection = new BeachReflection(size, [this.sunlight, this.ambient, this.fill]);
+      this.scene.add(this.beachReflection.shadow);
+    } else {
+      this.beachReflection?.dispose();
+      this.beachReflection = undefined;
+    }
+    this.physicalMode.seabed.useBeachReflection(this.beachReflection);
   }
 
   private resetBeachWalker(): void {
@@ -1190,7 +1209,10 @@ class SurfGame {
       const { heightAt } = this.beachTerrain;
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
-      this.shadows.follow(position, this.currentSunDirection(), heightAt(x, z), heading, this.beachShadowNormal);
+      const sun = this.currentSunDirection();
+      this.shadows.follow(position, sun, heightAt(x, z), heading, this.beachShadowNormal);
+      this.beachReflection?.render(this.renderer, this.scene, view.position, this.beachWalker.group,
+        this.beachShadowNormal, this.water, this.physicalSettings.tide, sun.y);
     } else {
       const { board } = this.physicalMode;
       const nose = this.shadowNose.set(0, 0, 1).applyQuaternion(board.quaternion);

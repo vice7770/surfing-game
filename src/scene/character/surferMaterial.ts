@@ -39,13 +39,20 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole): Me
   });
   if (role === 'skin') {
     material.roughness = 0.58;
-    material.clearcoat = 0.12;
-    material.clearcoatRoughness = 0.46;
+    // A thin water film catches the sky above the skin's broad, rough response.
+    material.clearcoat = 0.24;
+    material.clearcoatRoughness = 0.32;
+    material.clearcoatNormalMap = source.normalMap;
+    material.clearcoatNormalScale.setScalar(0.35);
   } else if (role === 'cards') {
     const facialHair = /eyebrow|eyelash/i.test(source.name);
     material.color.multiplyScalar(0.74);
     material.roughness = facialHair ? 0.85 : 0.63;
-    material.specularIntensity = facialHair ? 0.08 : 0.4;
+    material.specularIntensity = facialHair ? 0.08 : 0.48;
+    if (!facialHair) {
+      material.clearcoat = 0.14;
+      material.clearcoatRoughness = 0.34;
+    }
     material.alphaTest = facialHair ? 0.02 : 0.5;
     material.alphaToCoverage = !facialHair;
     material.transparent = facialHair;
@@ -138,8 +145,14 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         normal = normalize(normal + tbn * vec3(weave.xy * fabric, 0.0));`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
-          material.clearcoat *= 1.0 - 0.75 * fabric;
-          material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, fabric);
+          // A smoother film over the neoprene catches the sun, with the
+          // coarser knit and the bonded panel edges breaking up its reflection.
+          float film = clamp(0.37 - 0.42 * weave.b + 0.16 * seam - 0.09 * side, 0.12, 0.61);
+          material.clearcoat = mix(material.clearcoat, film, garmentA);
+          material.clearcoatRoughness = mix(material.clearcoatRoughness,
+            clamp(0.26 + 0.38 * weave.b + 0.06 * side - 0.07 * seam, 0.16, 0.42), garmentA);
+          material.clearcoat *= 1.0 - 0.65 * garmentB;
+          material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, garmentB);
         #endif`);
   };
   material.customProgramCacheKey = () => hasSkinNormal ? 'surfer-outfit-skin-normal' : 'surfer-outfit';

@@ -18,6 +18,9 @@ export const BEACH_DETAIL = {
  * covers slow or failed loads. A preset switch retires pending requests. */
 export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
   const wood = new MeshStandardMaterial({ roughness: 0.6, map: grain });
+  // The GLB has grain-aligned UVs and vertex visibility baked in Blender.
+  const timber = hazeMaterial(new MeshStandardMaterial({ roughness: 0.62, map: grain, vertexColors: true }));
+  timber.normalScale.setScalar(0.68);
   const glass = new MeshPhysicalMaterial({ roughness: 0.16, ior: 1.52, clearcoat: 0.45, clearcoatRoughness: 0.1 });
   const metal = new MeshStandardMaterial({ metalness: 0.88, roughness: 0.24 });
   const resin = new MeshPhysicalMaterial({ roughness: 0.34, clearcoat: 0.86, clearcoatRoughness: 0.18 });
@@ -89,6 +92,10 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
     generation++;
     for (const light of lights.splice(0)) light.removeFromParent();
     for (const map of maps.splice(0)) map.dispose();
+    timber.map = grain;
+    timber.normalMap = null;
+    timber.color.set(0xffffff);
+    timber.needsUpdate = true;
     wood.map = grain;
     sand.map = wood.normalMap = sand.normalMap = null;
     wood.color.set(0xffffff);
@@ -125,6 +132,12 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
           material.map = texture;
           material.color.copy(tint);
         }
+        if (material === wood) {
+          timber.map = wood.map;
+          timber.normalMap = wood.normalMap;
+          timber.color.copy(wood.color);
+          timber.needsUpdate = true;
+        }
         material.needsUpdate = true;
       });
       maps.push(map);
@@ -136,9 +149,10 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
     }
   }
   return {
-    wood, sand, bulb, glass, metal, resin, sun, setDetail,
+    wood, timber, sand, bulb, glass, metal, resin, sun, setDetail,
     dispose() {
       clear();
+      timber.dispose();
       wood.dispose();
       sand.dispose();
       bulb.dispose();

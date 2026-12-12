@@ -1,4 +1,4 @@
-import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
+import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3, type Group } from 'three';
 import type { ConcretePreset } from '../game/Settings';
 import { BEACH_DETAIL } from './BeachMaterials';
 
@@ -21,7 +21,9 @@ export function beachShade(sand: (x: number, z: number) => number) {
   const mesh = new Mesh(geometry, material);
   mesh.name = 'Medão sun shade';
   mesh.visible = false;
+  let pavilion: Group | undefined;
   const faces: Point[][] = [];
+  const shared: Point[][] = [];
   function rectangle(x: number, y: number, z: number, w: number, d: number) {
     const a = w / 2, b = d / 2;
     faces.push([[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b]]);
@@ -32,12 +34,13 @@ export function beachShade(sand: (x: number, z: number) => number) {
       return [x + radius * Math.cos(t), y, z + radius * Math.sin(t)];
     }));
   }
-  function upright(x: number, base: number, z: number, w: number, h: number, d: number) {
+  function upright(x: number, base: number, z: number, w: number, h: number, d: number, permanent = false) {
+    const target = permanent ? shared : faces;
     for (const side of [-1, 1]) {
       const a = x + side * w / 2, b = z + side * d / 2;
       const oppositeX = x - side * w / 2, oppositeZ = z - side * d / 2;
-      faces.push([[a, base, b], [a, base + h, b], [a, base + h, oppositeZ], [a, base, oppositeZ]]);
-      faces.push([[a, base, b], [a, base + h, b], [oppositeX, base + h, b], [oppositeX, base, b]]);
+      target.push([[a, base, b], [a, base + h, b], [a, base + h, oppositeZ], [a, base, oppositeZ]]);
+      target.push([[a, base, b], [a, base + h, b], [oppositeX, base + h, b], [oppositeX, base, b]]);
     }
   }
 
@@ -55,7 +58,7 @@ export function beachShade(sand: (x: number, z: number) => number) {
     mask.width = mask.height = canvas.width = canvas.height = size;
     const brush = mask.getContext('2d')!;
     brush.fillStyle = '#fff';
-    for (const face of faces) {
+    for (const face of pavilion ? shared : shared.concat(faces)) {
       brush.beginPath();
       for (const [x, y, z] of face) {
         const drop = Math.max(0, y - x * slope) / rise;
@@ -63,8 +66,38 @@ export function beachShade(sand: (x: number, z: number) => number) {
       }
       brush.fill();
     }
+    // The baked Blender meshes are indexed in local beach coordinates.
+    // Rasterise just the silhouette once per sun or resolution change.
+    pavilion?.traverse(child => {
+      if (!(child instanceof Mesh) || !['Timber', 'Canvas', 'Clay', 'Leaves'].includes(child.name)) return;
+      const { index, attributes: { position: p } } = child.geometry;
+      const u = new Float32Array(p.count), v = new Float32Array(p.count);
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), z = p.getZ(i), h = p.getY(i) - x * slope;
+        const drop = Math.max(0, h) / rise;
+        u[i] = (x - drop * sun.z - left) * size / width;
+        v[i] = (z + drop * sun.x - top) * size / length;
+        // A little extra occlusion where chair legs and pots meet the sand.
+        if (h < 0.02) {
+          const r = 0.065 * size / width;
+          brush.fillRect(u[i] - r, v[i] - r, 2 * r, 2 * r);
+        }
+      }
+      brush.beginPath();
+      for (let i = 0; i < index.count; i += 3) {
+        const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+        // Keep winding consistent so overlapping triangles add, even on thin leaves.
+        const flip = (u[b] - u[a]) * (v[c] - v[a]) < (v[b] - v[a]) * (u[c] - u[a]);
+        brush.moveTo(u[a], v[a]);
+        brush.lineTo(u[flip ? c : b], v[flip ? c : b]);
+        brush.lineTo(u[flip ? b : c], v[flip ? b : c]);
+        brush.closePath();
+        if (i % 768 === 765) { brush.fill(); brush.beginPath(); }
+      }
+      brush.fill();
+    });
     const ctx = canvas.getContext('2d')!;
-    ctx.filter = 'blur(' + (0.055 * size / width) + 'px)';
+    ctx.filter = 'blur(' + (0.035 * size / width) + 'px)';
     ctx.drawImage(mask, 0, 0);
     ctx.filter = 'none';
     ctx.globalCompositeOperation = 'destination-in';
@@ -77,8 +110,12 @@ export function beachShade(sand: (x: number, z: number) => number) {
       ctx.fillStyle = fade;
       ctx.fillRect(0, 0, size, size);
     }
-    material.opacity = 0.18 + 0.26 * Math.max(0, sun.y);
+    material.opacity = 0.24 + 0.28 * Math.max(0, sun.y);
     map.needsUpdate = true;
   }
-  return { mesh, rectangle, disc, upright, update, dispose() { map.dispose(); material.dispose(); } };
+  function setPavilion(model: Group) {
+    pavilion = model;
+    last.setScalar(Infinity);
+  }
+  return { mesh, rectangle, disc, upright, update, setPavilion, dispose() { map.dispose(); material.dispose(); } };
 }
