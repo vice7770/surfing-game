@@ -78,3 +78,17 @@ Vicente asked "do you have the movement for me to see?" and then "Yes, make the 
   - **The clip table:** row 41 and its note.
 - **Size:** 10 moves, 39 clips (40 table rows, because clip 30 has two parts), 229 clip links.
 - **Only `page.html` changed.** `moves.json` and `movement-map.md` stay at version 1 (29 clips).
+
+## Version 5 (drafted by a Sonnet agent for the coordinator), 2026-12-12
+
+**Coordinator's check:** pending
+
+- **What it adds:** clip 42, a narrated Short the owner sent on 2026-12-12, read by a Sonnet reader and checked by the coordinator. Where the coordinator's review corrected the read, the page uses the review. Every clip 42 claim is tagged inferred (I): the read measured no angle or depth.
+  - **The header list:** the overhead-arm, two-arms and trunk-fold items each add what clip 42 shows.
+  - **Move 5 (bottom turn):** the trunk fold with the legs (14.0-14.5 s) and the leading hand at the rail (14.2-14.5 s), two "Unsure" lines (the narrator's lean back, and the rise before the drop), and the "In the game today" and "Not in the game yet" boxes.
+  - **Move 7 (snap and layback):** a layback top turn (15.2-15.8 s and 20.9 s), one "Unsure" line (the narrator's front foot) and the "Not in the game yet" box.
+  - **"What the clips can't measure":** the leg depth, slow-motion, and touch-and-force cards name clip 42.
+  - **The clip table:** row 42 and its note.
+  - **No new sketch.**
+- **Size:** 10 moves, 40 clips (41 table rows, because clip 30 has two parts), 234 clip links.
+- **Only `page.html` changed.** `moves.json` and `movement-map.md` stay at version 1 (29 clips).
