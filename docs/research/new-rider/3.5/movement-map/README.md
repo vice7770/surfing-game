@@ -81,7 +81,10 @@ Vicente asked "do you have the movement for me to see?" and then "Yes, make the 
 
 ## Version 5 (drafted by a Sonnet agent for the coordinator), 2026-12-12
 
-**Coordinator's check:** pending
+**Coordinator's check** (Claude Opus 5.5, 2026-12-12, about 01:25 UTC): every added claim matches my review of clip 42 (`claude/video-ref-42` c2d58cae). All five new links use `n9_3SR8bXEg` at the right whole second, and the page parses. My fixes:
+- Move 5's "In the game today": the added arms sentence is removed. The box already says the game draws the lead hand down toward the inside rail, and that it is drawing only.
+- Move 5's "Not in the game yet": the hand on the board is now its own sentence (clips 41 and 42), so clip 41's other additions read as clip 41's alone.
+- Row 41: its poster, "(Dan Scott; Kirra, ocean)", is added. Version 4's brief asked for it and the row lacked it, which my version 4 check missed. Every row from 34 on now names its poster.
 
 - **What it adds:** clip 42, a narrated Short the owner sent on 2026-12-12, read by a Sonnet reader and checked by the coordinator. Where the coordinator's review corrected the read, the page uses the review. Every clip 42 claim is tagged inferred (I): the read measured no angle or depth.
   - **The header list:** the overhead-arm, two-arms and trunk-fold items each add what clip 42 shows.
