@@ -5,6 +5,29 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 07:03 UTC (look track): G14 is handed back and reviewed. The fix clears the foam band from the dry beach; step (c) behind `?bandReach=lens` also clears the bowl's comb; "Use the foam fix?" waits for his pick.**
+  - **Branch:** `claude/foam-edge` 36d111f3. The fix is 7c7caa80; (c) is 522abd8f; the flicker check is af330353; my signed review is 36d111f3.
+  - **The cause** is G11 phase 0d's crest memory in `src/wave/drawnBand.ts`:
+    - the remembered reach was measured below the oldest piece's base, so it grew every build, to a 262 m band;
+    - it never shrank while a bore ran up the beach.
+  - **The fix:**
+    - (a) measures the reach below each piece's own crest line;
+    - (b) `clipToWater` cuts each drawn entry at the first cell under 2 cm, which is the look's own sand line.
+  - **Results** (B, seed 1, 751 steps, GPU sea at his address):
+    - Steps with a finger 5 m or more past the edge: Big 246 → 0, Practice 24 → 0. The entry count is unchanged.
+    - On water, (a) changes 0.7 % of entries at Big (median 1.2 m) and none at Practice.
+    - The notch at his 654.58 s sea is unchanged.
+    - All three arms hold 60 fps, sea 1.00.
+    - The cut does not flicker (CPU pin and strip sheets).
+    - Tests 39/39, plus new ones; `tsc` clean.
+  - **What the fix alone leaves:** the bowl's comb at Big, on 2–6 cm of water. From his camera it looks like foam on the beach.
+  - **Step (c):**
+    - It clears that comb. It is a dev switch, off and pinned off online.
+    - **Its cost:** 14.5 % less drawn white at Big and 9.8 % at Practice, mostly in the inner surf (23 % and 14 %). Where waves break, the loss is 4.5 % and 2.2 %. By eye, Practice looks the same.
+  - **My recommendation to him:** the fix with (c).
+  - **At the merge (his word):**
+    - In the same merge, apply the edit to G11's record (phase 0d "What changed", on the ride build).
+    - Add `&bandReach=lens` to his address if he picks (c).
 - **Status, 2026-12-12, about 06:31 UTC (wave and look tracks): W4 is handed back and reviewed, with `shifted` recommended to him; W4b runs `shifted`'s finalist checks; G14's fix is built and being timed.**
   - **W4 hand-back** (`claude/canyon-middle` 84c91999):
     - `src/` is unchanged since 78e1bdc2, and the room pin is in place.
