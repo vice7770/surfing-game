@@ -111,3 +111,40 @@ Standing-hip denominators: no hip percentage is given anywhere below, because no
 - **Against `kirra-reference.md`** (3.4, line 18: "weight sits mostly on the back foot ... the trunk leans forward, the hips sit back"): the same shape appears here in the pro's bottom turn (trunk forward, hips back), so it agrees. It disagrees with the narrator's stronger version, that the pro "leans back" in the bottom turn: here the lean back is in the top turn, not the bottom.
 - **Against `movement-map.md`** (3.5): the map's bottom turn is "low and folded, then extends" and its low lasts "1.75-2.9 s" in clip 5 and 0.4-1.4 s in other clips; here the first low peaks for about 0.2-0.4 s and the second wave's low lasts about 1.8 s, so one clip shows both. Its note that "some riders raise the rear arm before the board turns" is partly matched: the pro's *front hand goes to the rail* at the bottom, which I did not find in the lines of the map I read (an arm doing a different job from a raised rear arm). Its snap row ("a snap ... with an arm up before the shot, a recline with the board near vertical") agrees with 15.2-15.6 here: the raised trailing arm leads the board's roll by 0.2-0.4 s (+/-0.1 s).
 - **Not new:** nothing here was a surprise to the game's Snap stance; the new items are the front hand to the rail, the rise before the drop, and the instructor's front-foot claim, which the pictures cannot test.
+
+## Coordinator's review (Claude Opus 5.5), 2026-12-12, about 01:11 UTC
+
+**Checked:**
+- **The narration:** Part 0's five teaching points against the saved timed transcript, line by line. The paraphrases and times match, and the quoted phrases are the track's own.
+- **The key frames:** five of the six saved sheets against Parts 0 and A: key frames 1, 2, 3, 5 and 6. Each stamp matches its time.
+- **The game:** every game citation at `2074edf4`.
+
+The readings from frames not saved as files are the reader's alone:
+- 3.0–6.0;
+- the rise before the drop (13.3–13.9);
+- 14.6–14.9 (key frame 4, not re-read);
+- 16.6–19.2;
+- the cut and freeze detection.
+
+**Corrections:**
+1. **The narrator's pronouns.** Nothing read here states them, so this review says "the narrator". Read the document's "she" and "her" that way.
+2. **The arms are "partly", not "not at all"**, as in clip 41's review.
+   - His ride draws the arms (`?flows=three`). The drawn arm carriage places each hand on its own: out, lift and across, per side (`src/physics/armCarriage.ts`, drawing only). Compress reaches the inside hand toward the water (`REACH_FROM` = 0.5, `AttachedRider.ts:1380`).
+   - Not drawn: a hand down at the rail in the bottom turn, and a raised trailing arm leading the snap.
+   - The hand at the rail is **the second sighting.** Clip 41 has a near hand at the rail at 8.7 s, also at the bottom of a low crouch. Key frame 3 here shows the leading hand reaching to the rail at 14.2 and near or on it at 14.4–14.5. The view cannot tell a touch from a grip.
+3. **The trunk fold is "partly".** The drawn body has a trunk flexion per stance (`src/scene/rig/stanceMap.ts` targets), so it is tied to the stance. Physics has only the stance table's heights. What the game lacks is a fold that moves on its own against the legs through a turn.
+4. **The entry dip's names at `2074edf4`** are `ENTRY_SINK_HALF` (`AttachedRider.ts:470`) and the `REVERSE_DIP_*` family (3.8n's `TURN_DIP_*`, renamed). `TURN_DIP` itself is not in that build.
+5. **Two readings of single tiles are not supported:**
+   - **"The rear leg extended far back" in the "Leaning back" freeze (19.6 = 20.6).** The extended leg reaches toward the board's visible end, and the sheet cannot show which end that is. If it is the nose, this is the front leg extended forward, which would fit "frees the front foot". No claim either way.
+   - **"A crouched body" at 15.8.** The tile shows a fairly tall body with the trailing arm up. Read 15.8 as "the board flat again under the rider".
+
+**Confirmed in the frames:**
+- **The caught rail.** The coach's turns come with a forward-folded trunk and a hand reaching down (key frame 1). The circle at 11.8 marks the board low in the foam under a high body (key frame 2).
+- **The bottom turn is a forward fold, not a lean back** (key frame 3, side-on). The trunk is about 30° forward at 14.0. It is nearly level with the board at 14.4–14.5, folded over the front thigh, with the leading hand at the rail.
+- **The lean back is in the top turn.** In key frame 5 the board is thrown ahead of the body at 15.2–15.4, the trunk sits behind it, and the trailing arm is raised. At 15.6 the board is near vertical. It is flat again at 15.8: about 0.6 s on the player's clock. The board's attitude is in the image from a high view, so no turn angle is given. No slow-motion factor was found, and the freezes are outside this span.
+- **The overlays agree with the words.** "Leaning forward" (key frame 1, 9.8) is on the coach's fold. "Leaning back" (key frame 6) is on the pro's second turn.
+
+**What it means for the pivot design (3.9s), as input only (no foot pressure is visible anywhere in this clip):**
+- **The pivot and Snap.** The narrator teaches that the pivot comes from taking weight off the front foot. The pictures show the lay-back at the top turn. That agrees with today's Snap pressing toward the back foot (`SNAP_PRESSURE` = 0.7, `AttachedRider.ts:1051`) and with the advisor's phase-0 read that the weight is the switch. It cannot place the weight, so it settles neither E-c's 0.52 m nor the 0.60 m of the advisor's second read.
+- **The first turn (Amendment B's target).** The pro does not lean back in the bottom turn: he folds forward and low with the hips back, and the lean back comes at the top. So this clip gives no support to a weight-back entry for the first turn. That bears on E-c bundling the 50° top with the weight eased back.
+- **The snap's pace.** The roughly 0.6 s flat-to-vertical-to-flat swing at 15.2–15.8 is in line with clip 41's quarter turn in about 0.4–0.6 s of clip time.
