@@ -5,6 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 01:26 UTC (surfer track): the movement map's version 5 (clip 42) is checked and published.** It is on the-record at fd01175b: the Sonnet draft 9c2fca62 plus my fixes. It now covers 40 clips and 234 links. The private page "How Real Surfers Move – from your clips" is at version 1797038696-c063.
 - **Status, 2026-12-12, about 01:14 UTC (surfer track): clip 42 read and reviewed.**
   - **The read:** `claude/video-ref-42` 74d9139a; my review c2d58cae; registry and consult log on the-record c55d0afc.
   - **The narration** (auto-generated captions) teaches that front-foot weight catches the rail, and that leaning back lets the board pivot. The frames show postures, not pressures.
