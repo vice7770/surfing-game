@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 00:53 UTC (surfer track): the advisor's second read on the pivot design. Phase 1's hull share counted the bank twice.**
+  - **The error:** phase 1 compared the hull's side force with the leg's load along the tilted deck times tan(rail), so a bottom carrying everything scored cos(rail). I checked this on the code (`p1rows.py:222`, `AttachedRider.ts:7522–7523`).
+  - **Corrected:** against the vertical support, the share is 0.86–0.90 of tan(rail) from 5° to 40°.
+  - **E stands, with a smaller catch** (about 2.3° of nose at 9.4 m/s, 4.2° at 7.0). The lean's wait runs to about 36°, and its run is 2–6 times slower.
+  - **The read:** `claude/snap-pivot` 81a0ec3f (`advisor-read-2.md`); consult log 1501286c.
+  - **The designer** was told before any E row: it refits, and amends E's law and maybe E-c before the rows run.
+  - **How the Surfer Moves version 104** (757f7535; page 1797036753-6ef4) marks the affected numbers as being corrected.
+  - **His call, later:** an aired, latched fin state, put to him with phase 2's results.
+  - **Machine:** all surfer-track work is paused for G13's GPU window (from 00:30 UTC) until the orchestration's "window done".
 - **Status, 2026-12-12, about 00:46 UTC (wave track): W4, waves in the Canyon's middle; the advisor's design is being read.**
   - **His word** (00:36:57 UTC, with a screenshot): "this color of the see is interrupted i want that middle to filled with waves so the area makes sense."
   - **What the middle is:** he rides version B (`?canyonWaves=true`, `CANYON_B`).
