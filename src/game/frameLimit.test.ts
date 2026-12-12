@@ -75,8 +75,8 @@ describe('?frameCap=lock (frame-gap round, 2026-12-12)', () => {
     return t.filter((now) => c.due(now, typeof cap === 'number' ? cap : cap(now)));
   };
   /**
-   * A display of `hz` with this Mac's jitter, as a share of its frame: a quarter of the timestamps up to a fifth of a
-   * frame early (1.7 ms at 120 Hz), the rest up to 6 % late (0.5 ms).
+   * A display of `hz` with a little more than this Mac's jitter, as a share of its frame: a quarter of the timestamps
+   * (measured: about one in six) up to a fifth of a frame early (1.7 ms at 120 Hz), the rest up to 6 % late (0.5 ms).
    */
   const display = (hz: number, seconds: number, seed = 7) => {
     let a = seed;

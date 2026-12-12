@@ -31,7 +31,7 @@ const LOCK_TOLERANCE = 0.08;
  * The frame cap of `?frameCap=lock`, one per frame loop; `due` is called on every rAF callback.
  *
  * Today's cap keeps a rigid clock, one interval per drawn frame, and lets a frame through 1 ms early. On a 120 Hz Mac
- * the callbacks' timestamps jitter by more than that (frame-gap round: about a quarter come 0.3-1.7 ms early), and the
+ * the callbacks' timestamps jitter by more than that (frame-gap round: about one in six come 0.3-1.7 ms early), and the
  * rigid clock's place between the display's frames is set by the first frame and drifts. Whenever it sits within the
  * jitter of a display frame, an early timestamp misses its frame and the next one catches up: gaps of 3 and 1 display
  * frames (25 and 8.3 ms) instead of 2 (16.7 ms), at the same 60 fps.

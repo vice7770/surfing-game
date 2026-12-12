@@ -10,16 +10,17 @@ const run = JSON.parse(readFileSync(runFile, 'utf8'));
 const replay = Object.fromEntries(JSON.parse(readFileSync(replayFile, 'utf8')).map((r) => [r.i, r]));
 const t0 = run.samples[0]?.wallStart ?? 0;
 const events = run.events.filter((e) => ['control', 'frozen', 'resumed', 'ride'].includes(e.kind));
-console.log('| # | UTC | min | 1 / 2 / 3 / 4+ frames | p95 ms | phase p50 ms | GPU p50 / p95 ms | main p50 ms | scale | heap MB | listeners | GL buffers | sea | load | Chrome CPU % | thermal |');
+console.log('| # | UTC | min | 1 / 2 / 3 / 4+ frames | p95 ms | phase p50 ms (grid) | GPU p50 / p95 ms | main p50 ms | scale | heap MB | listeners | GL buffers | sea | load | Chrome CPU % | thermal |');
 console.log('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+let prev = 0;
 for (const s of run.samples) {
-  for (const e of events.filter((e) => e.wall > (s.prev ?? 0) && e.wall <= s.wallStart)) console.log(`| | ${e.at.slice(11, 19)} | | **${e.kind}${e.cmd ? ` ${JSON.stringify(e.cmd).replace(/[{}"]/g, '')}` : ''}** | | | | | | | | | | | | |`);
+  for (const e of events.filter((e) => e.wall > prev && e.wall <= s.wallStart)) console.log(`| | ${e.at.slice(11, 19)} | | **${e.kind}${e.cmd ? ` ${JSON.stringify(e.cmd).replace(/[{}"]/g, '')}` : ''}** | | | | | | | | | | | | |`);
   const r = replay[s.i];
   if (s.i % every === 0) {
     const h = r?.hist ?? s.gapHist;
     const chrome = s.machine.chrome ? Math.round(Object.values(s.machine.chrome).reduce((a, b) => a + b.cpu, 0)) : '';
     const therm = /No thermal warning/.test(s.machine.therm) ? 'none' : s.machine.therm.slice(0, 40);
-    console.log(`| ${s.i} | ${s.at.slice(11, 19)} | ${((s.wallStart - t0) / 60000).toFixed(1)} | ${h[1]} / ${h[2]} / ${h[3]} / ${h['4+']} | ${r?.p95 ?? s.gapP95} | ${r?.fit?.phaseP50 ?? '–'} | ${s.gpuP50 ?? '–'} / ${s.gpuP95 ?? '–'} | ${s.cpuWorkP50} | ${s.guard?.level?.scale ?? '–'} | ${s.page?.heapUsedMB} | ${s.page?.listeners} | ${s.gl?.Buffer} | ${s.seaRate} | ${s.machine.load[0]} | ${chrome} | ${therm} |`);
+    console.log(`| ${s.i} | ${s.at.slice(11, 19)} | ${((s.wallStart - t0) / 60000).toFixed(1)} | ${h[1]} / ${h[2]} / ${h[3]} / ${h['4+']} | ${r?.p95 ?? s.gapP95} | ${r?.grid?.exact ? r.grid.phaseP50 : (r?.fit?.phaseP50 ?? '–')} | ${s.gpuP50 ?? '–'} / ${s.gpuP95 ?? '–'} | ${s.cpuWorkP50} | ${s.guard?.level?.scale ?? '–'} | ${s.page?.heapUsedMB} | ${s.page?.listeners} | ${s.gl?.Buffer} | ${s.seaRate} | ${s.machine.load[0]} | ${chrome} | ${therm} |`);
   }
-  run.samples[run.samples.indexOf(s) + 1] && (run.samples[run.samples.indexOf(s) + 1].prev = s.wallStart);
+  prev = s.wallStart;
 }

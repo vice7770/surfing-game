@@ -6,6 +6,7 @@
 // It also fits the display's frame period and each timestamp's jitter about that grid, and runs the same timestamps
 // through candidate caps, so a fix can be judged on the same callbacks.
 //   node docs/research/frame-gaps-2026-12-12/replay.mjs <run.raw.jsonl> [--out=<summary.json>] [--from=0] [--to=999]
+//     [--grid: the samples are one page's; place every sample on the grid of the best-pinned one]
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const argv = process.argv.slice(2);
@@ -108,6 +109,31 @@ export const todayCap = {
   step: (s, now) => { if (!frameDue(now, s.L, I)) return false; s.L = advanceFrameClock(now, s.L, I); return true; },
 };
 
+/**
+ * The cap's clock is one rigid grid for a page's life (each drawn frame moves it on by whole intervals), so a threshold
+ * pinned in one sample (`ref`: the absolute threshold of its first drawn frame) fixes it in every other sample of the
+ * same page, even clean ones, where no timestamp comes near it. Returns the sample's phases on that grid (each drawing
+ * callback's timestamp less its threshold, ms) and whether replaying from it reproduces the sample exactly.
+ */
+export function phaseOnGrid(t, drew, ref) {
+  const i1 = drew.findIndex((d, i) => d && i > 0);
+  if (i1 < 0) return null;
+  const k = Math.floor((t[i1] - ref) / I + 1e-9);
+  const theta = ref + k * I;
+  if (!(theta > t[i1 - 1])) return { exact: false, reason: 'no grid threshold before the first drawn callback' };
+  let L = theta - (I - 1);
+  const start = L;
+  const phase = [];
+  let bad = 0;
+  for (let i = i1; i < t.length; i += 1) {
+    const due = frameDue(t[i], L, I);
+    if (due !== drew[i]) bad += 1;
+    if (due) { phase.push(t[i] - (L + I - 1)); L = advanceFrameClock(t[i], L, I); }
+  }
+  void start;
+  return { exact: bad === 0, mismatches: bad, phaseP05: r3(q(phase, 0.05)), phaseP50: r3(q(phase, 0.5)), phaseP95: r3(q(phase, 0.95)) };
+}
+
 /** `?frameCap=lock`'s cap (src/game/frameLimit.ts LockedFrameCap on claude/frame-gaps), in JS. */
 export const lockedCap = {
   name: 'locked (counts display frames, half-frame slack)',
@@ -140,6 +166,26 @@ if (RAW && import.meta.url === `file://${process.argv[1]}`) {
   const from = Number(args.from ?? 0), to = Number(args.to ?? 1e9);
   const lines = readFileSync(RAW, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => r.i >= from && r.i <= to);
   const rows = [];
+  // --grid: one page's samples; the best-pinned threshold anchors the grid for all of them (see phaseOnGrid).
+  let ref = null;
+  if (args.grid) {
+    // Every sample's band of exact thresholds, moved by whole intervals onto the best one's, and intersected.
+    const bands = [];
+    for (const raw of lines) {
+      const { t, drew } = frames(raw);
+      const fit = fitClock(t, drew);
+      if (fit?.exact) bands.push([t[fit.i1] + fit.band[0], t[fit.i1] + fit.band[1]]);
+    }
+    bands.sort((a, b) => (a[1] - a[0]) - (b[1] - b[0]));
+    let [lo, hi] = bands[0] ?? [NaN, NaN];
+    for (const [a, b] of bands.slice(1)) {
+      const k = Math.round((lo - a) / I) * I;
+      lo = Math.max(lo, a + k);
+      hi = Math.min(hi, b + k);
+    }
+    ref = (lo + hi) / 2;
+    console.log(`grid anchor: a threshold at ${ref.toFixed(4)} ms (the ${bands.length} samples' bands intersect over ${(hi - lo).toFixed(4)} ms)`);
+  }
   for (const raw of lines) {
     const { t, drew } = frames(raw);
     const g = grid(t);
@@ -164,9 +210,10 @@ if (RAW && import.meta.url === `file://${process.argv[1]}`) {
       const first = t0 - (t[0] - g.res[0] + k * g.T) - center;
       Object.assign(row, { load: raw.load, firstClock: t0, firstOffset: r3(first), anchorCheck: r3(Math.min(offGrid, I - offGrid)), secondsSinceFirst: r3((t[0] - t0) / 1000) });
     }
+    if (ref !== null) row.grid = phaseOnGrid(t, drew, ref);
     rows.push(row);
     if (row.firstOffset !== undefined) console.log(`load ${raw.load}: first callback ${row.firstOffset} ms from the on-time bulk; the clock's grid ${row.anchorCheck} ms off the first callback's; ${row.secondsSinceFirst} s later`);
-    console.log(`#${raw.i} ${new Date(raw.wallStart).toISOString().slice(11, 19)} gaps ${JSON.stringify(stats.hist)} p95 ${stats.p95} >25 ${stats.over25} | period ${row.periodMs} missed ${g.missed} early>0.3 ${row.earlyOver03} earliest ${row.earliest} latest ${row.latest} | fit ${fit?.exact ? `band ${fit.bandWidth} phase min/p50/max ${fit.phaseMin}/${fit.phaseP50}/${fit.phaseMax}` : `NO EXACT FIT (best ${fit?.bestMismatch})`} | locked ${JSON.stringify(locked.hist)} p95 ${locked.p95}`);
+    console.log(`#${raw.i} ${new Date(raw.wallStart).toISOString().slice(11, 19)} gaps ${JSON.stringify(stats.hist)} p95 ${stats.p95} >25 ${stats.over25} | period ${row.periodMs} missed ${g.missed} early>0.3 ${row.earlyOver03} earliest ${row.earliest} latest ${row.latest} | fit ${fit?.exact ? `band ${fit.bandWidth} phase min/p50/max ${fit.phaseMin}/${fit.phaseP50}/${fit.phaseMax}` : `NO EXACT FIT (best ${fit?.bestMismatch})`} | locked ${JSON.stringify(locked.hist)} p95 ${locked.p95}${row.grid ? ` | grid ${row.grid.exact ? 'exact' : `MISMATCH ${row.grid.mismatches ?? row.grid.reason}`} phase p05/p50/p95 ${row.grid.phaseP05}/${row.grid.phaseP50}/${row.grid.phaseP95}` : ''}`);
   }
   if (args.out) writeFileSync(args.out, JSON.stringify(rows, null, 1));
 }
