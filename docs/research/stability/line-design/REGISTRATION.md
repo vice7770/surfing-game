@@ -230,3 +230,79 @@ heading turned at +0.5 s and +1.0 s in every turn. No trade is left out.
 - No browser and no server are used.
 
 **Reason:** to make control 1 decidable on today's code without moving any pass line. No line in §3 or §7 changes.
+
+### Amendment A2 (gate A): the entry re-run, by his word
+
+*Claude (Opus 5.5), coordinator. Registered at 19:12 UTC on 2026-12-12, before any row of it.*
+
+**His word.** The orchestration relayed it at about 18:25 UTC, in his button words: "Re-run the entry (Recommended)".
+- **What he saw:** `3.9t-gateA.png` and the question:
+  - one new pair of arms, 30 rides, on Opus with no Fable;
+  - the firm loop enters as the fixed 20° test did, then hands over to the loop at 1 s;
+  - the same pair again without the yaw hand;
+  - the same lines, frozen before any rows;
+  - if it passes, gate B follows on Fable at xhigh; if it fails, the round stops for good.
+- **What it authorises:** this is the new arm §8.5 asks his word for. §8's one-amendment-per-gate rule binds the coordinator, and this amendment is his.
+
+**Why** (README, "Phase 2, gate A"):
+- **The registered entry:** the target started at the placement's bank and moved at most 25°/s.
+- **What it did:** the hand held the board back as it rolled in. On both loops, 10 of 15 riders fell 0.37–1.67 s after the stand.
+- **`bank20`'s entry,** a 0.25 s ramp to 20°, had no fall within 2 s.
+
+**The two arms.** Both are new scripts in the probe on `claude/line-design`, `hisway:lineA3e` and `hisway:lineA4e`.
+
+| arm | the bank hand's target | the yaw hand |
+|---|---|---|
+| A3e | Before the hand-over, A1's: from the placement's bank, ramped to 20° over 0.25 s, then 20°. From the hand-over, A3's loop, its 25°/s limit starting from the last target (20°). | on |
+| A4e | as A3e | On until the hand-over. Then measured but not served, as A4's. |
+
+- **The hand-over** is the first step whose next time (tS + one step) reaches 1.0 s. Both hands change at that same step.
+- **Before the hand-over** the arms are A1 row for row. No row of theirs carries a field that A1's lacks, and their `B` is 20.
+- **A3's loop is unchanged:**
+  - the holding bank, which is the face's slope less 3°;
+  - + 4° per metre below 4 m ahead of the crest;
+  - + 9° per m/s away from the crest;
+  - kept within 8° under and 10° over the holding bank, and never over 25°.
+- **Why A4e keeps the yaw hand through the entry:**
+  - Both arms enter as `bank20` did, and `bank20` held the yaw.
+  - A4e then asks gate A's open question: whether a banked board that is past the entry keeps its heading without the hand.
+
+**The bench:** §1's, on (a) phase 16's address, as Amendment A1 settled.
+- U.7 Big seeds 1–4, A0, 8 s, PEEL on, U.7's 15 placed rides, `HANDS=yaw+bank+push`.
+- One process per seed runs `hisway:slip0`, `hisway:bank20`, `hisway:lineA3e` and `hisway:lineA4e`.
+- That is 30 new rides, with the two controls run again beside them.
+- The machine rules are Amendment A1's.
+
+**The controls:**
+1. **Reproduce and inert** (§2.1–2.2). The `slip0` and `bank20` rows equal gate A's arms run (`armsa`) byte for byte, on all four seeds. If not, stop and report before reading the arms.
+2. **The entry is A1's.**
+   - Every A3e and A4e row up to tS 0.95 s equals A1's on the same ride, byte for byte, apart from the script's name.
+   - Each ride's first difference falls between 0.95 and 1.05 s.
+   - If not, stop and report.
+3. **The ledgers close** (§2.3), slopes 0.99–1.01, on every arm.
+
+**The gate.** §3's lines are unchanged. Gate A passes if A3e meets all of A.1–A.5, with A1 of the same run as A.5's control:
+- **A.1** riders on the face: at least 13 of 15 at 4 s, 12 at 6 s and 11 at 8 s;
+- **A.2** p50 ground speed at least 9.0 m/s at 4 s and 6 s, and at least 8.5 m/s at 8 s;
+- **A.3** p50 distance ahead of the crest within 2–6 m at 2, 3, 4, 6 and 8 s;
+- **A.4** at most 1 crest fall of 15: within 1.5 m of the crest 0.25 s before the fall;
+- **A.5** no more falls within 2 s than A1.
+
+**Read beside the gate:**
+- A4e against A3e after the hand-over: the heading from the wave's travel and the slide, at 1, 1.5, 2, 3, 4, 6 and 8 s;
+- the hand's, the rider's and the water's roll moments, by arm;
+- the ankle's |aT| p50 and p90 over tS 0–0.5 s and 0.9–1.5 s;
+- the bank against its target;
+- each ride's lowest reserve.
+
+**The stop:**
+- **If A3e fails any line,** gate A fails for good and the round stops (his word, and §8.1).
+- **§8.3** is read by seed pair, as before.
+- **If A3e passes,** gate B is costed first. It then runs on Fable at xhigh, with A3e's entry and loop as §4's "the loop".
+
+**The coordinator's expectation, before any row:**
+- **A3e:** its falls within 2 s can only come after the hand-over, since A1 has none.
+  - The risk is the hand-over itself: on A3 the loop asked about 24° at 1 s, so the target climbs again from 20° at 25°/s.
+- **A4e:** unknown. On A4 the slide grew to a p50 of 5.7°, with the entry's falls mixed in.
+
+**Reason:** his word. It tests the loop after an entry known to keep the riders standing, and moves no line.

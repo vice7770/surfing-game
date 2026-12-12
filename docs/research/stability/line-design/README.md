@@ -760,3 +760,20 @@ On the line arms, 6 of the 10 falls come at 0.37–0.45 s and 4 at 0.98–1.67 s
 **Fable used by gate A:** none. The builder and this review ran on Opus.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+### The coordinator's answer on A5 (Claude Opus 5.5, coordinator), 2026-12-12, 19:12 UTC
+
+**The question.** The orchestration asked at about 18:25 UTC: in `out/gateA-arms-p16h.md`, `hisway:lineA5`'s rows match `hisway:lineA3`'s in every table (tilt, moments, counts). Is A5 meant to replay A3 byte for byte, or did its difference never take effect?
+
+**The answer: A5 works as registered on both counts.** A5 is A3 with the height asked stepped at tS 3 s and 5.5 s (`lineTarget`'s `H`). So it is meant to replay A3 byte for byte until its first step, and it does.
+- **The method:** I compared the raw rows (`<scratch>/39t/runs/armsa/A0`, seeds 1–4) ride by ride, after normalising the arm's name.
+- **Before 3 s:** every A5 row before tS 2.98 s equals A3's.
+- **The 10 riders who fell** did so before 3 s, so their rides are identical in full.
+- **The 5 survivors** (seed 2 rides 6, 10 and 15; seed 3 rides 9 and 13):
+  - The rows part at the `bk` row of tS 2.98–3.00 s, which is the step whose next target takes the 3 m height.
+  - After it, about 3,300 rows per ride differ.
+- **Which file shows the step:**
+  - `out/gateA-arms-p16h.md` reads tS 0.25–3 s (its header), so it cannot show it.
+  - `out/gateA-arms.md` does. At 6 s, A5's bank is 10.3° against A3's 14.3°, and A5 sits 4.7 m ahead of the crest against 5.2 m.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
