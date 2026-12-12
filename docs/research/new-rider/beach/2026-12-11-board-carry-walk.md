@@ -283,3 +283,38 @@ target.
     the balls 1.5 cm or more above the sand.
 - **Round 1's "around the beach" route** now walks differently, because it no longer sticks. It leaves 13 footprints on
   each avatar, and the lowest ankle or ball is 0.4–1.8 cm above the sand. Round 1 had 12–13 footprints and 1.1 cm.
+
+## Coordinator's review of the port, Claude Opus 5.5 (2026-12-12, about 12:52 UTC, signed)
+
+**Accepted, and merged into main at his word.** He said "goo merge the wallk to main", after "Yes, port it".
+`?beachWalk=full` stays off by default.
+
+**Checked by me on the merge:**
+- **The walk with the switch off is main's.**
+  - The switch-off test, as recorded before any port code (5c26089c), passes 4 of 4 on main 1a4404f1's own code.
+  - The final test has the same digests; only its comment changed. It passes 4 of 4 on the merge.
+- **Types and tests:**
+  - `tsc` is clean.
+  - 47 of 47 tests pass in 8 files: BeachWalkSwitchOff 4, BeachWalker 11, BeachWalkFull 23, CanyonBar 1,
+    BeachWalkRig 2, BeachGround 2, BeachFootprints 2 and BeachMaterials 2.
+- **The port stays in the walker.** It changes `src/scene/BeachWalker.ts` and adds seven files beside it. It does not
+  touch `src/main.ts`, the riding physics or the water.
+- **The switch** reads `?beachWalk=full` through `devParam`. Any other value gives Codex's walk.
+
+**Taken from the builder, not rerun by me:**
+- the switch-on table;
+- the distances at the bar;
+- the cost per frame;
+- the counts behind the two fixes.
+
+**Kept:** the two round 1 fixes, both behind the switch. Without the first, the full walk freezes after a 90–135° turn
+from standing, in 4–6 of 16 directions. He would meet that at once.
+
+**Open with the switch on,** for the game sheet and his eye:
+- the balls of the feet reach up to 11.1 cm into the kiosk's blocked area, and 6.4 cm at the canopy;
+- in sharp turns there are dips of 1.1–1.8 cm into the sand, and the planted ankle pops up about 5 cm for a frame or two;
+- the chest touches its capsule on surfer2, and the upper arm is 3 mm off on surfer1. Nothing passes through.
+
+**Next:**
+- Main goes into his ride build once he stops surfing, so his game does not reload mid-ride.
+- Then the game sheet and the frame rate run in a GPU window.
