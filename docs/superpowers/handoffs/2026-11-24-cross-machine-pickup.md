@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 03:36 UTC (wave track): W4's `whole` layout keeps the bowl and fills the middle. It passed my rule and the long tests run on it.**
+  - **`whole`** is now `?canyonMiddle=whole` (`claude/canyon-middle` 78e1bdc2).
+    - The peak's tip is at x 51, with the bar from x 28 to 76. The floor beside the bowl is 40 m (B 76.5 m).
+    - Its bed is B's for x ≤ 28 and x ≥ 76. With the switch off, the 12 pins are unchanged.
+  - **Pooled over Medium seeds 1–3** (`whole` against B; I checked the committed table):
+    - lines into the bowl: 17/10/5 of 43 against 17/11/8 of 44;
+    - ξb: 0.52–0.66;
+    - the same waves at the face's foot: 0.99 and 0.97 of B's;
+    - onset heights: +1 % (per seed +10 %, 0 % and −6 %);
+    - the middle breaks on 93 % of crests;
+    - lines passed: 17 of 22, the most of the four layouts.
+  - **Its fails:**
+    - the bowl's plunging is 15 m against 20 m (seed 2 carries it);
+    - the right-hand tip's heights are −6 %;
+    - one +x wave peels under 30°;
+    - the −x peel;
+    - the second substep, which B also fails.
+  - **The cost:** the middle peak is the smallest of the three. Its white line grows to 38 m on the median wave, against `shifted`'s 48 m and `joined`'s 67 m.
+  - **Pictures**, all four side by side (`his-camera-four.jpg`, `rider-height-four.jpg`, `bed-map-four.jpg`): from the water, B's middle is flat and every new layout breaks a peak there.
+  - **Running** since 03:27:
+    - crest-current over 1800 s on B and `whole` (the rip beside the bowl and the saddle);
+    - Practice, his rule (vb), Big 1–2, Small and the catch.
+    - They should end near 04:45. An fps window follows (B against `whole` at his address). The surfer track is idle, so nothing needs pausing.
+  - **His morning question:** which middle, from four pictures. `whole` is my recommendation, unless he prefers a bigger middle peak at some cost to the bowl.
 - **Status, 2026-12-12, about 03:14 UTC (wave track): W4's `shifted` keeps most of the bowl on three seeds, but fewer waves run deep into it. The bowl-whole layout gets 12 minutes, then the finalist runs on whichever keeps the bowl.**
   - **`shifted`** is now `?canyonMiddle=shifted` (`claude/canyon-middle` 73ef67a8). With the switch off, the 12 pins are unchanged. With it on, its bed is B's for x ≤ 18 and x ≥ 76.
   - **The bowl, pooled over Medium seeds 1–3** (`shifted` / `joined` / B):
