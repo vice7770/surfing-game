@@ -1,0 +1,183 @@
+# G13: the pale water and the frame's cost
+
+The brief is [BRIEF.md](BRIEF.md). His screenshots are beside it.
+
+## G13 builder, Claude Opus 5.5 (2026-12-12, signed)
+
+Every number below gives its view, its setting and its sample.
+
+The stills setup:
+- the Canyon practice sea (the Wave Lab default), midday, held at 274 s of sea time;
+- his full address plus `&mapEdge=natural`;
+- the `lookStills` page with the GPU sea.
+
+This sea is not his, so the whitewater differs from his frames.
+
+### A1: where the pale water is, and why
+
+**The fit** ([sheet-a1-fit-2324.jpg](sheet-a1-fit-2324.jpg)):
+- His 23:24 camera sits at the Wave Lab fly camera's ceiling and its inland bound.
+  - Eye (−41.9, 120, 130), yaw 158, pitch −33.5, fov 56.
+  - The game's fov is 52. The 4° gap is not explained.
+  - Fit error: RMS 17.8 levels at 192×120.
+- The 21:16 frame ([sheet-a1-fit-2116.jpg](sheet-a1-fit-2116.jpg)) is a crop.
+  - Best fit: eye (110.6, 49.4, 106.5), yaw 166.6, pitch −15, fov 26, RMS 17.4.
+
+**The areas** ([sheet-a1-programs-2324.jpg](sheet-a1-programs-2324.jpg)):
+- **A**: x 69 to 204, z −156 to −91. Drawn by the tank water. Depth 2.0–6.1 m, median 2.5.
+  - This is the right bar's outer side, with its straight +x wall.
+  - At z −120 the depth goes from 3.4 m at x 166 to 5.0 m at x 178.
+- **B**: x 74 to 134, z −62 to −30. Tank water. Depth 0.9–3.2 m, median 1.2. The right bar's inshore top.
+- **C**: x 232 to 344, z −102 to −35. Edge band 83 %, far ocean 17 %.
+  - The band takes its colour from the far ocean's depth (natural).
+  - Its waves and foam are the mirrored bar's.
+- **D**: x −131 to −42, z −168 to −65. Tank water. Depth 1.4–4.3 m, median 2.5. The left bar.
+
+**The cause.** The pale green is the sand bed seen through 1–3 m of clear Canyon water (attenuation 0.41/0.13/0.08 per m). With the bed tint off, the area means fall:
+- A −12, −32, −12;
+- B −43, −42, −15;
+- C −4, −18, −8;
+- D −14, −32, −13.
+
+A, B and D are drawn by the same rule as the water beside them, and their colour follows the depth. The straight edges are the bars' ends: each bar fades into the 5 m floor over 12 m (`barTaper`), along straight cross-shore lines.
+
+C is a different program, the edge band.
+
+The term toggles are in [a1.json](a1.json). These terms change nothing at these ranges: bedFade, caustics, bedDetail, causticSun, seeThrough, waterGlow, faceStreaks and tubeShade.
+
+**The water both screenshots show:** most likely C (the band past the +x side, x ≈ 230–265), with medium confidence. Second candidate: A.
+
+### A2: options, drawing only
+
+The options are applied in the page by [a2-options-probe.js.txt](a2-options-probe.js.txt). No game file was changed.
+
+The sheets:
+- [sheet-a2-his-camera.jpg](sheet-a2-his-camera.jpg), his 23:24 camera;
+- [sheet-a2-his-camera-crop.jpg](sheet-a2-his-camera-crop.jpg), the top-right crop at full size, showing A and C;
+- [sheet-a2-rider-offshore.jpg](sheet-a2-rider-offshore.jpg), a rider-height view, eye (190, 3, −40), yaw 195;
+- [sheet-a2-rider-toward-edge.jpg](sheet-a2-rider-toward-edge.jpg), a rider-height view, eye (120, 3, −100), yaw 90.
+
+Area mean RGB at his camera, as the change from now:
+
+| Option | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| now (absolute) | 78, 135, 143 | 117, 161, 158 | 81, 133, 146 | 136, 176, 175 |
+| A2 soft bar edges | −0.6, −0.3, −0.1 | −1.8, −0.9, −0.2 | 0 | 0 |
+| A3 turbidity 2 | +4.0, −7.2, −5.3 | −3.0, −8.0, −5.6 | +5.6, −6.1, −5.6 | +0.4, −5.6, −3.5 |
+| C2 band hand-over 16–60 m | 0 | 0 | −7.1, −3.5, −2.8 | 0 |
+
+- **A2, soft bar edges.** The colour reads a bed blurred over 5 m, with its sample point moved by up to about 7 m (three slow sine waves, 60–120 m long).
+  - It applies only where the water is deeper than 1–2.5 m, so the shoreline keeps its colour.
+  - At his camera, the straight pale/dark edges become soft and wavy. The mean colours barely move.
+  - It costs 6 bed reads per vertex instead of 1.
+- **A3, beach-break water.** Turbidity 2 (the Beach spot's water) instead of the Canyon's 1.
+  - The whole sea turns duller and greyer, not only the bars.
+  - It goes against his 2026-10-23 choice of pale turquoise-green bars (the comment in `waterOptics.ts`).
+- **C2, the band hands over sooner.** The band's water and foam hand over to the far ocean from 16 to 60 m past the side edge, not from 40 to 120 m.
+  - The mirrored crest and foam tail in C shorten, and C goes darker.
+  - A build should also cut the mirrored lips (`EdgeWhitewater`, reach 40 m) to match.
+- **At rider height**, none of the options changes the view visibly: sky reflection and caustics dominate there. The straight edges are a problem of the high, far view.
+- **The fix at the source** would be rounding the bars' ends in the bathymetry. That changes the waves, so it is his call.
+
+### B1: where the frame's time goes
+
+**The window:** 2026-12-12, 00:30:07 to 00:59:52 UTC.
+
+**Run conditions:**
+- AC power, battery 100 % charged.
+- Load average (1 min) 3.0–7.7 during the run: 4.4 at the start, 2.4 at the end.
+- Defender 0–8.6 % CPU.
+- At 00:30 Spotlight was indexing (corespotlightd 221 %, mds 45 %).
+- The coordinator saw aned at 36 % before the window. It was not in my top-six snapshots.
+- The display runs at 120 Hz (frame intervals 8.3 ms). The game was capped at 60 fps.
+
+**Two methods:**
+- **Live game.** The ride build, served by `vite preview`, with his address. Window 1492×816 at device pixel ratio 2.
+  - Arms run ABBA inside each load, 2 rounds, 6 s per sample.
+  - It records drawn fps, CPU ms per frame, the sea's rate, and one GPU timer around the whole frame.
+  - On ANGLE Metal that timer also spans the sea worker's GPU work, which overlaps the frame. So it reads high: up to 24 ms while 60 fps holds.
+  - Use it to compare arms with each other, not as the frame's own cost.
+- **Held sea.** The `lookStills` page with the sea held at 274.2 s, so the worker is idle. The frame is drawn at the game's real buffer size.
+  - Frames are drawn back to back, 12 per sample over 8 rounds, and timed by wall clock to a 1-pixel read.
+  - Each part is hidden in turn. "Saves" is the ms per frame that hiding it frees.
+  - Per-pass timer queries are not used: on this GPU they read 10–40 ms for passes that change the frame time by 1–2 ms.
+  - **The held sea leaves out the sea worker's GPU contention.**
+
+Raw numbers are in [b1.json](b1.json). The probes are beside it (`b1-*.txt`).
+
+#### Live game, his address (GPU whole-frame timer p50 / p95; all drawn at 60 fps unless noted)
+
+| Load | Camera | Glow off | Glow 2× | Glow 4× | Sea rate (lowest) | CPU ms p50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| High, mapEdge off | ride | 8.7 / 9.1 | 14.7 / 16.1 | 16.2 / 17.1 | 0.997 | 1.75–1.8 |
+| High, mapEdge off | his | 13.2 / 15.0 | 22.2 / 24.5 | 24.4 / 26.4 | 0.999 | 1.3–1.6 |
+| High, natural | ride | 8.6 / 9.4 | 14.6 / 16.1 | 15.8 / 17.7 | 0.997 | 1.7–1.75 |
+| High, natural | his | 13.4 / 16.7 | 22.6 / 27.2 | 24.4 / 27.5 | 0.994 | 1.25–1.5 |
+| Ultra, mapEdge off | ride | 10.8 / 11.9 | 16.1 / 18.1 | 18.6 / 21.8 | 0.936 (4×) | 1.75–1.8 |
+| Ultra, mapEdge off | his | 14.1 / 15.8 | 23.9 / 26.4 | 26.3 / 29.5 | 0.998 | 1.3–1.95 |
+| Ultra, natural | ride | 10.5 / 11.4 | 17.4 / 18.6 | 17.6 / 19.8 | 0.944 (4×) | 1.75–1.8 |
+| Ultra, natural | his | 14.3 / 15.7 | 24.1 / 26.3 | 27.4 / 34.9 | 0.792 (4×) | 1.35–1.8 |
+
+- **Ultra:** in every Ultra load, his sea guard (`seaGuard=on`) stepped the render scale to 0.85 within the first 1–3 samples.
+  - After that, Ultra drew 2774×1517, not 3263×1785.
+  - So in his game, Ultra already runs below its preset's pixels.
+  - With glow 4×, the sea rate dipped to 0.79–0.94 in 4 of 16 samples.
+  - The other Ultra and High arms held 60 fps, with the sea rate at 0.99 or above.
+  - One exception: the High natural his-camera "quiet" arm, which had one sample at sea 0.87.
+- **The 17- and 18-sampler warnings:** 3 per frame, costing 0.1 ms CPU p50 (0.2 ms on Ultra with glow 4×).
+  - With them silenced, CPU ms per frame drops by 0.2–0.25 ms: ride 1.75 → 1.5, his 1.3 → 1.1.
+  - The CPU frame (1.1–2.0 ms) is not what limits the game.
+
+#### Held sea, ms per frame (p50 of 8)
+
+**High size 2611×1422, `mapEdge=natural`, shadows "surfaces":**
+
+| Arm | Ride camera | His 23:24 camera |
+| --- | --- | --- |
+| glow off | 8.00 | 11.06 |
+| glow 2× | 9.73 | 10.99 |
+| glow 4× | 9.60 | 12.03 |
+| glow 2×, no MSAA on its scene target | 7.49 | 9.12 |
+| glow 2×, no bloom chain | 8.44 | 10.42 |
+| **saves, glow off:** tank water (with its fine patch near the rider) | 4.66 | 6.28 |
+| edge band | 0.11 | 1.03 |
+| seabed, sand and land | 0.06 | 0.63 |
+| far ocean | 0.18 | 0.53 |
+| shadow map | 0.05 | 0.37 |
+| foam sheets, lip, curl, sky photo, other | 0.40 | 0.32 |
+| spray and bubbles | −0.16 (noise) | 0.23 |
+| surfer and board | −0.07 (noise) | 0.08 |
+
+- **`mapEdge` off against natural** (held, same size):
+  - ride: off 8.20, natural 8.00;
+  - his camera: off 10.99, natural 11.06.
+  - The live game shows the same: no measurable cost. This is the shipped switch's owed timing: within ±0.2 ms.
+- **Ultra size 3264×1778, shadows "soft"** (Ultra's preset without the guard):
+  - glow off: ride 11.02 (+3.0 over High), his 13.58 (+2.5);
+  - glow 2×: ride 13.58, his 14.00;
+  - glow 4×: ride 13.08, his 15.51.
+  - Tank water saves 6.43 (ride) and 7.44 (his).
+- **A2's option costs** (held, High size): A2 +0.10 ms at his camera and +0.13 ms at rider height; A3 +0.03 (noise); C2 0.
+
+#### The three largest costs, each with a likely cheaper version
+
+1. **The tank water's program:** 4.7 ms of 8.0 on the ride camera and 6.3 of 11.1 on his camera (High, held). On Ultra: 6.4 and 7.4.
+   - Cheaper version: the edge band's own rule applied to the tank, by distance from the camera.
+     - Near: the per-pixel surface and the crest-light march, as now.
+     - Far: the vertex slopes, without the march.
+     - The band, drawn this way, costs 1.0 ms for its strip at his camera.
+   - Expected saving: 1.5–3 ms at his pulled-back camera, under 1 ms on the ride camera. This is an estimate, not timed.
+2. **The glow's multisampled scene target (2×):** 2.2 ms on the ride camera, 1.9 ms on his.
+   - Measured as glow 2× minus glow 2× without MSAA, High, held.
+   - Glow 4× adds another 1.0 ms on his camera, 1.5 ms on Ultra.
+   - Cheaper version: no MSAA on the target, with an edge-smoothing step folded into the composite.
+   - Expected saving: 1.5–1.8 ms with glow on. The bloom chain itself costs 1.3 ms (ride) and 0.6 ms (his); starting it at quarter resolution might save half of that.
+3. **Ultra's pixels:** +3.0 ms ride and +2.5 ms his over High (held, 1.56 times the pixels). The live game's guard already steps Ultra to scale 0.85.
+   - Cheaper version: an Ultra render scale near 1.1, so 1.21 times High's pixels instead of 1.56.
+   - Expected saving: 1.5–2 ms against Ultra today, and the guard's step would likely stop.
+   - Ultra's scale is a preset value, so it is his call.
+
+**Left open:**
+- The sea worker's share of the GPU is not split from the frame: the live timer includes it, and the held sea leaves it out.
+- The savings in 1–3 are estimates until B2 builds and times them.
+- The fov gap in A1's fit (56 against 52) is not explained.
