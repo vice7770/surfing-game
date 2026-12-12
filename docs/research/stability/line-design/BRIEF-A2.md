@@ -42,7 +42,7 @@ The spec is [REGISTRATION.md](REGISTRATION.md) §10, Amendment A2. It is frozen:
 7. **Write the README section** "Phase 2, gate A: the entry re-run (Amendment A2)", in the style of gate A's: the verdict first, then the controls, the tables, stability and agility, and the wall time.
 8. **Commit, check and push.**
    - Commit the probe, the tools, the job and the summaries in `out/`, with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-   - Before committing, grep the staged text for `/Users/|/private/|vicentealmeida|@gmail|@1global|@1Global` and write `<scratch>` for local paths.
+   - Before committing, grep the staged text for local paths (`/Users/`, `/private/`), the local user name and private email domains (the pattern is in my message). Write `<scratch>` for local paths.
    - Push with `git push origin "HEAD:refs/heads/claude/line-design"`, then check with `git ls-remote`.
    - Never `git add -A`, and never commit `node_modules`.
 9. **Send exactly one final hand-back.**
