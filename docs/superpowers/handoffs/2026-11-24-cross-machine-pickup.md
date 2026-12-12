@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 20:32 UTC (look and beach tracks): two fixes in his build at his pre-authorization ("Yes, if it passes", about 19:20).**
+  - **His ride build is `claude/ride-look-legs` 4e9b7f64,** served on 5193 since about 20:31. It adds two merges to 7522d3c3:
+    - `claude/uniform-keep` 543bd575, the room-bug fix with my review;
+    - `claude/look-g15` 730e14b9, `?faceLight=midday` with my review.
+  - **The conflict:** one, at the tank's cache-key line. I kept look-g15's key and uniform-keep's two lines before it.
+  - **Checks on the merge:**
+    - `tsc` is clean;
+    - 19 water test files pass, 257 tests;
+    - the 192-program switch-off digest equals d8f5142d's (`b757f7cd…`).
+  - **A smoke ride on 5193** (Canyon, Big, midday): no console errors, and the page reports `faceLight` as `midday`.
+  - **G15's review:**
+    - the 1 Hz pulse is 0.12 points, against today's 0.35 on the same instrument;
+    - High is 60 fps in all 16 samples;
+    - Ultra is 60 fps with the guard stepped to 0.85;
+    - the held cost is 0.06–0.29 ms.
+    - **Ultra at his pulled-back camera at full size is slow in both arms** (sea 0.34–0.37), and the guard does not step there. That is today's limit, put to him as its own round.
+  - **His address now ends `…&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday`.**
+  - **Beach run round 3** is at `claude/beach-run-3` 4a099f8e, with my review in the walk record. I timed it under the lock at 20:25–20:27: 60 fps on High and Ultra, standing and running, sea 1.00, CPU p95 1.8 ms. The frame-gap p95 of 25 ms is the cap hitch his build already fixes. Merging it, and his three choices, need his word.
+  - **Open for his word:**
+    - beach round 3 into his build, and its three choices;
+    - main's new work (Kai, hair, the Medão pavilion, footfall ripples, wet-sand reflections) into his build;
+    - a round on Ultra's slow sea at his pulled-back camera.
 - **Status, 2026-12-12, about 20:17 UTC (wave, look and beach tracks).**
   - **The room-bug fix** (`claude/uniform-keep` ddfa230d, from his build d8f5142d) **passes my code review.**
     - **What it does:** `keepCompiledUniforms` wraps each material's `onBeforeCompile`, so the last compile's uniforms object holds every uniform any of its programs was handed. A cached program that comes back after a room pinned its switch off finds its own uniforms. This is three's rule at `WebGLRenderer.js` 2253/2257.
