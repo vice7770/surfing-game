@@ -1,0 +1,59 @@
+// G15: `?faceLight=midday` against off on the held sea (run by g15-held.mjs; the switch is flipped in the page with
+// `breaklineFaceLight`, so both arms draw the same frame of the same sea). G13 B1's held timing at the game's buffer
+// size (`w`, `h`): frames back to back, `n` a sample, then a 1-pixel read (the read waits for the GPU, so a sample is the
+// GPU's time per frame); the arms interleaved ABBA over `rounds`; at three cameras: G13's fit of his 23:24 frame (`his`),
+// the page's ride camera (`ride`), and a camera filled by the steepest forming face found near the middle (`face`: 5 m
+// along the crest, 9.5 m shoreward and 3.5 m above it, looking at the face, 52°), with the glow post off and at 2×.
+// "Costs" is faceLight's p50 minus off's. Per-pass timer queries are not used (G13: on this GPU they read 10–40 ms for
+// passes that change the frame by 1–2 ms).
+// ARGS: { w, h, rounds, n, states, cams: { his }, faceBox: [x0, x1, z0, z1], gap }
+const H = breaklineDiagnostics, m = H.mode;
+const gl = H.canvas.getContext('webgl2');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const ARMS = ['off', 'midday'];
+const setArm = (arm) => window.breaklineFaceLight(arm);
+const yawCam = (c) => { const yaw = c.yaw * Math.PI / 180, pitch = c.pitch * Math.PI / 180; const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]; return g13cam(c.eye, c.eye.map((v, i) => v + 100 * f[i]), c.fov ?? 52); };
+const height = (x, z) => m.host.heightAt(x, z);
+// The steepest seaward-facing slope in the box (1 m steps across, 2 m along).
+const [x0, x1, z0, z1] = ARGS.faceBox ?? [60, 160, -200, -60];
+let face = null;
+for (let x = x0; x <= x1; x += 2) for (let z = z0; z <= z1; z += 1) {
+  const s = height(x, z - 0.5) - height(x, z + 0.5);
+  if (!face || s > face.s) face = { x, z, s };
+}
+face.deg = +(Math.atan(face.s) * 180 / Math.PI).toFixed(1);
+const fy = height(face.x, face.z);
+const views = {
+  his: () => yawCam(ARGS.cams.his),
+  ride: () => m.camera.camera,
+  face: () => g13cam([face.x - 5, Math.max(height(face.x - 5, face.z + 9.5) + 1.5, fy + 3.5), face.z + 9.5], [face.x, fy + 0.4, face.z - 6], 52),
+};
+const out = { face, timing: {}, uniform: window.breaklineFaceLightTune?.toArray() };
+const images = {};
+H.resize(ARGS.w, ARGS.h);
+out.size = [H.canvas.width, H.canvas.height];
+const px = new Uint8Array(4);
+const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+const q = (v, p) => { const s = [...v].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+const st = (v) => ({ p50: +q(v, 0.5).toFixed(3), p25: +q(v, 0.25).toFixed(3), p75: +q(v, 0.75).toFixed(3), n: v.length });
+const setGlow = (state) => { H.setGlow(state !== 'off'); const g = H.glow(); if (g) g.settings.samples = 2; };
+for (const cname of Object.keys(views)) for (const state of ARGS.states ?? ['off', 'g2']) {
+  setGlow(state);
+  const cam = views[cname](); cam.aspect = ARGS.w / ARGS.h; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  for (const a of ARMS) { setArm(a); for (let k = 0; k < 3; k += 1) H.renderView(cam); finish(); }
+  if (state === 'off') for (const a of ARMS) { setArm(a); H.renderView(cam); finish(); const c = document.createElement('canvas'); c.width = 640; c.height = Math.round(640 * ARGS.h / ARGS.w); c.getContext('2d').drawImage(H.canvas, 0, 0, c.width, c.height); images[`held-${cname}-${a}.jpg`] = c.toDataURL('image/jpeg', 0.85); }
+  const rows = Object.fromEntries(ARMS.map((a) => [a, []]));
+  for (let r = 0; r < (ARGS.rounds ?? 8); r += 1) for (const a of r % 2 ? [...ARMS].reverse() : ARMS) {
+    setArm(a); H.renderView(cam); finish();
+    const t0 = performance.now();
+    for (let f = 0; f < (ARGS.n ?? 12); f += 1) H.renderView(cam);
+    finish();
+    rows[a].push((performance.now() - t0) / (ARGS.n ?? 12));
+    await sleep(ARGS.gap ?? 30);
+  }
+  setArm('off');
+  out.timing[`${cname} ${state}`] = { ...Object.fromEntries(ARMS.map((a) => [a, st(rows[a])])), costs: +(q(rows.midday, 0.5) - q(rows.off, 0.5)).toFixed(3) };
+}
+setGlow('off');
+H.resize(1280, 720);
+return { images, ...out };

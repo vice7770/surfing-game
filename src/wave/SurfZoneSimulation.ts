@@ -1091,6 +1091,13 @@ export interface SurfZoneConfig {
    */
   barEdge?: 'soft';
   /**
+   * Round G15's forming face at midday (`?faceLight=midday`, `src/scene/water/faceLight.ts`, docs/research/water-look-g15):
+   * the tank's ripples turned along the crest and grown into the face's frame, the glitter's spread with them, no face
+   * streaks' stripes on the tank and no glow line on the crest's rim. Drawn only: nothing here reads it, and the felt
+   * water is untouched. Absent: as before. Online rooms pin it absent.
+   */
+  faceLight?: 'midday';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the
