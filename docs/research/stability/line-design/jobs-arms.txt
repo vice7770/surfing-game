@@ -1,0 +1,5 @@
+# 3.9t gate A, the arms (REGISTRATION §3): A0 slip0, A1 bank20, A2-A5 hisway:lineA2-A5 on phase 16's address (a) (amendment A1: (b) missed control 1). Big seeds 1-4, one process per seed carrying every arm on the same sea. Run under nice -n 15, at most four at once.
+armsa|A0=@1,8|1|big|hisway:slip0,hisway:bank20,hisway:lineA2,hisway:lineA3,hisway:lineA4,hisway:lineA5||<scratch>/bin/line-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+armsa|A0=@1,8|2|big|hisway:slip0,hisway:bank20,hisway:lineA2,hisway:lineA3,hisway:lineA4,hisway:lineA5||<scratch>/bin/line-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+armsa|A0=@1,8|3|big|hisway:slip0,hisway:bank20,hisway:lineA2,hisway:lineA3,hisway:lineA4,hisway:lineA5||<scratch>/bin/line-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+armsa|A0=@1,8|4|big|hisway:slip0,hisway:bank20,hisway:lineA2,hisway:lineA3,hisway:lineA4,hisway:lineA5||<scratch>/bin/line-probe.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push

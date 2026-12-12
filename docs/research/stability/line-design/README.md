@@ -504,3 +504,228 @@ specified, and keep Fable for the build of stage D and for the reviews. The spli
 - The design itself used about 2 points of the weekly Fable limit (79 → 81 %, 13:16 → 14:00 UTC), so the stage estimates in the hand-back to the orchestration are scaled from that.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Phase 2, gate A: the board with test hands
+
+**Claude (Opus 5.5), gate A's builder. 2026-12-12, 17:56 UTC.** Opus at high, by Vicente's pick. Probe-only: nothing
+under `src/` or `scripts/` changed. [M] measured, [C] computed, [I] inferred.
+
+### 1. The verdict: gate A fails on both loops
+
+- **A2 (gentle) and A3 (firm) both fail.**
+  - 10 of 15 riders fall within 2 s on each, against 0 on `bank20` (A.5). Most fall 0.37–0.45 s after the stand.
+  - So only 5 of 15 are on the face at 4, 6 and 8 s (A.1).
+- **The 5 riders who survive the entry hold the band, fast, with no crest fall** [M].
+  - A3: 5.2–5.6 m ahead of the crest from 3 s to 8 s, at 9.6–10.2 m/s, with lowest reserves of 0.37–0.44 from 2 s.
+  - The loop itself does what D4 says, on those 5 rides.
+- **By the registration this is a failed gate** (§3, §8.1, his rule of November 5). §8.3's stop rule is also met on
+  every line arm at the first seed pair (7 falls within 2 s against `bank20`'s 0 on seeds 1–2).
+- **[I] The cause is the entry, not the hold.**
+  - The registered 25°/s rate limit makes the target climb from the placement's β to only 10° by tS 0.4 s.
+  - The board rolls up faster on its own, so the hand pushes it back down: −104 N·m mean over tS 0–0.4 s, against −7
+    on `bank20`, whose fixed arm ramps to 20° in 0.25 s. This is p50 over every placed standing ride of the four
+    seeds (23 per arm, before U.7's tilt filter), post hoc.
+  - The ankle's |aT| over tS 0–0.5 s is p50 92 / p90 459 N·m on the line arms, against 39 / 120 on `bank20`.
+  - Every fall is the balance's, to the same side (`p14falls.py`).
+  - On 2 seed-1 rides placed 1.3–1.4 m ahead of the crest, the loop asks for −1° to −4° and the hand pushes 400–600
+    N·m down the face.
+  - A2 and A3 drop the same 10 rides, 8 of them at the same step, because their targets are identical while
+    rate-limited. That points at the entry too.
+  - The design's reduced model started at tS 1 s (`tools/line_numbers.py` part 3), so it never saw the entry.
+  - Not tested: any fix (a faster entry ramp, or entering as `bank20` and handing over later) is a new arm, so it needs
+    Vicente's word (§8.5).
+
+### 2. The controls: the arms ran on phase 16's address under Amendment A1
+
+**Control 1** (§2.1): `slip0` and `bank20` on the two addresses Amendment A1 names. Each cell gives the rides standing,
+on the face, the distance ahead of the crest p50 in m and the ground speed p50 in m/s [M]. Sources:
+`out/gateA-c1a.md`, `out/gateA-c1b.md`.
+
+| arm | address | rides | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s | falls 2 / 4 / 8 s |
+|---|---|---|---|---|---|---|---|---|---|
+| `slip0` | phase 16 (HL README) | 15 | 15, 15, 3.7, 9.3 | 15, 11, 6.1, 11.2 | 15, 4, 10.2, 10.8 | 15, 3, 13.1, 8.9 | 15, 0, 15.3, 5.2 | 7, 0, 11.3, 3.9 | 0 / 0 / 8 |
+| `slip0` | (a) phase 16's | 15 | 15, 15, 3.7, 9.3 | 15, 11, 6.1, 11.2 | 15, 4, 10.2, 10.8 | 15, 3, 13.1, 8.9 | 15, 0, 15.3, 5.2 | 7, 0, 11.3, 3.9 | 0 / 0 / 8 |
+| `slip0` | (b) the brief's | 14 | 14, 14, 3.3, 9.1 | 14, 10, 5.9, 10.8 | 14, 4, 10.0, 10.4 | 14, 3, 12.8, 8.7 | 14, 0, 15.1, 5.3 | 6, 0, 11.8, 4.0 | 0 / 0 / 8 |
+| `bank20` | phase 16 (HL README) | 15 | 15, 15, 3.5, 9.1 | 15, 15, 4.7, 9.9 | 15, 14, 5.9, 9.7 | 14, 13, 5.9, 9.5 | 12, 12, 3.4, 9.4 | 5, 5, 1.8, 9.4 | 0 / 1 / 10 |
+| `bank20` | (a) phase 16's | 15 | 15, 15, 3.5, 9.1 | 15, 15, 4.7, 9.9 | 15, 14, 5.9, 9.7 | 14, 13, 5.9, 9.5 | 12, 12, 3.4, 9.4 | 5, 5, 1.8, 9.4 | 0 / 1 / 10 |
+| `bank20` | (b) the brief's | 14 | 14, 14, 3.4, 8.8 | 13, 13, 4.6, 9.5 | 13, 13, 5.3, 9.5 | 11, 10, 5.4, 9.4 | 10, 10, 3.4, 9.3 | 5, 5, 1.8, 8.7 | 1 / 3 / 9 |
+
+- **(a), phase 16's address**, as `jobs-p16h.txt` ran it (`?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&
+  stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb`).
+  - It **meets control 1 exactly**: every count, distance and speed equals phase 16's.
+  - `bank20`'s 10 falls are all at the crest again, 0.5–1.0 m ahead of it.
+- **(b), the brief's address** (his address today, with `canyonMiddle=shifted`, `bandReach=lens` and `climbUnder=on`)
+  **misses control 1.**
+  - Only 14 rides qualify, against 15.
+  - The counts differ from 2 s on, for example `bank20` has 11 standing at 4 s against 14.
+  - `bank20`'s p50 speed is 0.3 m/s lower at 1 s.
+  - [I] `canyonMiddle=shifted` moves the sea, as Amendment A1 foresaw.
+- **So the arms ran on (a), phase 16's address,** by Amendment A1.
+  - Their rows are of phase 16's sea, not of his address today.
+  - `frontPump` and `climbUnder` are not in the probe's `RIDER_KEYS`, so on (b) they never reached the rider. Both are
+    inert on these rides anyway: no pump button is pressed, and `climbUnder` acts only after a fall.
+
+**Control 2** (§2.2, inert) [M]: on the arms' run, every `slip0` and `bank20` row equals control (a)'s byte for byte, on
+all four seeds. The line arms beside them change nothing.
+
+**Control 3** (§2.3) [M]: the ledgers close on every arm, with each hand inside them. Roll qAct on qTot: slope
+0.9986–1.0001. Pitch: 0.9980–0.9989. Yaw: 1.0009–1.0026. Along s: 1.0000, residual 0.13–0.14 N.
+Source: `out/gateA-arms-p16h.md`.
+
+### 3. The arms' ride table
+
+Each cell gives the rides standing, on the face, the distance ahead of the crest p50 in m and the ground speed p50 in m/s
+[M]. Source: `out/gateA-arms.md`.
+
+| arm | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s |
+|---|---|---|---|---|---|---|
+| A0 `slip0` | 15, 15, 3.7, 9.3 | 15, 11, 6.1, 11.2 | 15, 4, 10.2, 10.8 | 15, 3, 13.1, 8.9 | 15, 0, 15.3, 5.2 | 7, 0, 11.3, 3.9 |
+| A1 `bank20` | 15, 15, 3.5, 9.1 | 15, 15, 4.7, 9.9 | 15, 14, 5.9, 9.7 | 14, 13, 5.9, 9.5 | 12, 12, 3.4, 9.4 | 5, 5, 1.8, 9.4 |
+| A2 `lineA2` | 8, 8, 3.8, 9.0 | 5, 5, 5.0, 9.8 | 5, 5, 5.7, 10.3 | 5, 5, 6.0, 9.8 | 5, 5, 6.1, 10.0 | 5, 5, 6.5, 9.6 |
+| A3 `lineA3` | 8, 8, 3.8, 9.0 | 5, 5, 4.9, 9.3 | 5, 5, 5.2, 9.8 | 5, 5, 5.3, 9.9 | 5, 5, 5.2, 10.2 | 5, 5, 5.6, 9.6 |
+| A4 `lineA4` | 4, 4, 4.0, 9.4 | 1, 1, 5.1, 8.9 | 0 | 0 | 0 | 0 |
+| A5 `lineA5` | 8, 8, 3.8, 9.0 | 5, 5, 4.9, 9.3 | 5, 5, 5.2, 9.8 | 5, 5, 5.2, 9.7 | 5, 5, 4.7, 10.4 | 5, 5, 6.0, 9.8 |
+
+**The bank's target against the bank reached** (β), p50, in degrees [M]:
+
+| arm | 1 s | 2 s | 3 s | 4 s | 6 s | 8 s | \|β − target\| p50 / p90 | the holding bank p50 (p10 / p90) |
+|---|---|---|---|---|---|---|---|---|
+| A1 | 20.0, 19.8 | 20.0, 20.0 | 20.0, 20.1 | 20.0, 20.0 | 20.0, 20.0 | 20.0, 20.0 | 0.21 / 0.74 | – |
+| A2 | 24.6, 25.6 | 19.8, 19.1 | 18.4, 18.6 | 15.2, 16.1 | 13.6, 14.6 | 11.2, 12.0 | 0.66 / 1.32 | 11.8 (7.6 / 17.2) |
+| A3 | 23.8, 24.8 | 21.3, 20.4 | 20.3, 20.4 | 16.1, 16.3 | 14.3, 13.2 | 12.6, 12.9 | 0.55 / 1.21 | 12.2 (8.8 / 17.2) |
+| A4 | 24.9, 24.1 | 22.3, 22.8 | – | – | – | – | 0.79 / 2.06 | 16.2 (11.5 / 18.4) |
+| A5 | 23.8, 24.8 | 21.3, 20.4 | 20.3, 20.4 | 17.2, 17.3 | 10.3, 9.6 | 13.1, 13.4 | 0.56 / 1.28 | 12.3 (8.9 / 17.2) |
+
+- The hand reaches its target within about 1°.
+- On A3 the ask sits at its +10° clamp on 12 % of steps and at 25° on 17 %, mostly in the first second.
+- The wave frame was valid on every line step.
+
+**How the loop reads the height** (`sline-probe.ts` `lineTarget`):
+- **The height:** the rider's own wave frame for the step (`WaveFrameGauge.update` at the step's start). It is the frame
+  the `b` row prints, from which phase 16's reader takes `aoc`.
+- **The speed away from the crest:** `speedShoreward − crestSpeed`, the `b` row's `vSh − cs`, + when dropping away.
+- **The holding bank:** acos of n_y of the water's normal at the board after the step, less 3°. These are the same axes
+  the bank hand turns about.
+- **The target:** starts at the placement's β and moves at most 25°/s from there. That limit is the line arms' only
+  ramp-in.
+- The registration's let-go (D4: under 6.5 m/s, off the face, broken water) is not part of §3, so it is not in the arms.
+
+### 4. Falls
+
+Where each fell is read 0.25 s before the fall [M]. Sources: `out/gateA-arms.md`, `tools/p14falls.py`.
+
+| arm | within 2 s / 4 s / by 8 s | crest falls | fall time p50 (p25–p75), s | where |
+|---|---|---|---|---|
+| A0 | 0 / 0 / 8 | 0 | 7.52 (7.35–7.76) | off the face, 7–12 m ahead, at 0.5–2.3 m/s |
+| A1 | 0 / 1 / 10 | 10 | 6.66 (5.56–7.33) | all 10 at the crest, 0.5–1.0 m ahead, at 6.8–8.4 m/s |
+| A2 | 10 / 10 / 10 | 0 | 0.45 (0.43–1.10) | on the face, 2.4–4.4 m ahead, at 7.3–9.9 m/s; every fall the balance's |
+| A3 | 10 / 10 / 10 | 0 | 0.45 (0.43–1.10) | the same 10 rides as A2, within 0.5 s of A2's times |
+| A4 | 14 / 15 / 15 | 0 | 0.93 (0.88–1.06) | on the face, 2.5–5.1 m ahead; 14 the balance's, 1 lost board |
+| A5 | 10 / 10 / 10 | 0 | 0.45 (0.43–1.10) | as A3: its step comes after every fall |
+
+### 5. The gate's lines (§3)
+
+| line | A2 | A3 |
+|---|---|---|
+| A.1 on the face at 4 / 6 / 8 s (13 / 12 / 11) | 5 / 5 / 5: **missed** | 5 / 5 / 5: **missed** |
+| A.2 ground speed p50 at 4 / 6 / 8 s (9.0 / 9.0 / 8.5) | 9.78 / 10.00 / 9.58: met | 9.89 / 10.17 / 9.65: met |
+| A.3 ahead of the crest p50 at 2 / 3 / 4 / 6 / 8 s (2–6 m) | 5.01 / 5.75 / 5.95 / 6.14 / 6.49: **missed** at 6 and 8 s | 4.93 / 5.25 / 5.25 / 5.22 / 5.63: met |
+| A.4 crest falls (at most 1) | 0: met | 0: met |
+| A.5 falls within 2 s (no more than A1's 0) | 10: **missed** | 10: **missed** |
+| **all five** | **fail** | **fail** |
+
+A.2 and A.3 are medians of the 5 survivors.
+
+**The designer's predictions, scored:**
+- "A3 passes A.1–A.5": no.
+- "A2 passes all but A.3 at 3 s": no.
+- "A1 reproduces its 10 crest falls": yes.
+- "A3 has 0 or 1 crest falls": yes (0).
+
+### 6. The reads beside the gate
+
+**A4 against A3: the banked board with no yaw hand** [M]:
+- **It does not keep its heading.** All 15 riders fall by 2.3 s, 14 within 2 s, at 0.93 s p50.
+- Its slide is |slip| p50 5.7°, p90 12.6° over tS 0.25 s to the fall, against A3's 1.6° and 4.1°.
+- The heading from the wave's travel goes 39.9° at 1 s and 50.8° at 2 s (1 ride). A3 goes 34.0° and 46.9°.
+- [I] Its entry carries A3's entry problem plus the slide. So this run cannot tell whether a banked board that survives
+  the entry would keep its heading.
+- The prediction, "A4 keeps the line on at least 10 of 15 rides to 6 s", is not met (0 of 15).
+
+**A5's steps** [M]:
+- Every A5 fall comes before tS 3 s, so only 5 rides see the steps.
+- The step to 3 m: none of the 5 came within 0.5 m of it by 5.5 s.
+  - Ahead of the crest was p50 4.9 m over tS 4.5–5.5 s, against 5.2 m over tS 2–3 s under H 4 m.
+  - So the height followed the ask by about 0.3 m of the 1 m asked.
+- At the 5 m step, all 5 were already within 0.5 m. Over tS 7–8 s they sat 5.5 m ahead, at 10.3 m/s.
+- The prediction, "1 m steps take 2–3.5 s", is not confirmed. The loop's steady height sits about 1.2 m below the ask
+  (A3: 5.2–5.6 m against 4 m), and a 1 m step lower moved it little in 2.5 s.
+
+**The water's roll by bank and by ground speed** (D2's table extended) [M]:
+- Every arm is pooled, standing on the face, tS 0.25 s to the fall or 8 s.
+- Each cell is the mean in N·m, + into the face, with its step count. Cells under 30 steps show only the count.
+
+| β, ° | 6–7 m/s | 7–8 | 8–9 | 9–10 | 10–11 | 11–13 |
+|---|---|---|---|---|---|---|
+| 0–5 | (5) | −6 (47) | −11 (113) | +7 (347) | +10 (526) | +22 (258) |
+| 5–10 | +1 (56) | −24 (206) | −32 (454) | −49 (316) | −47 (140) | – |
+| 10–15 | −2 (96) | −15 (111) | −42 (375) | −55 (1215) | −66 (558) | −83 (57) |
+| 15–20 | −25 (63) | −38 (384) | −56 (1203) | −70 (2503) | −79 (1680) | −86 (329) |
+| 20–25 | −35 (65) | −46 (317) | −64 (1050) | −77 (2034) | −84 (1118) | −86 (152) |
+| 25–30 | (7) | −41 (31) | −66 (107) | −86 (329) | −93 (76) | – |
+
+- The moment grows with both bank and speed.
+- At the holding bank's 12–17° and 9–10 m/s it is 55–70 N·m out of the face, so the designer's "60–70 N·m at 9–10 m/s"
+  holds [M].
+- Below 8 m/s it falls to 15–40 N·m.
+
+**The hand's and the rider's moments by arm**: p50 (p25 / p75) in N·m, + toward the top of the face, standing [M].
+Sources: `out/gateA-arms.md` (tS 0.25 s to the fall or 8 s) and `out/gateA-arms-p16h.md` (tS 0.25–3 s).
+
+| arm | the hand about t | the hand about the long axis | the rider's coupling about the long axis | the water about the long axis | ankle \|aT\| p50 / p90, tS 0–0.5 s |
+|---|---|---|---|---|---|
+| A1 | 54.9 (37.4 / 74.9) | 46.2 (30.6 / 59.9) | 26.4 (11.9 / 37.5) | −72.9 (−79.7 / −63.1) | 39 / 120 |
+| A2 | 52.1 (11.8 / 96.2) | 36.0 (8.6 / 67.8) | 24.0 (−5.7 / 56.4) | −65.8 (−76.9 / −51.7) | 92 / 459 |
+| A3 | 55.3 (16.7 / 91.6) | 39.5 (12.2 / 66.2) | 27.3 (0.3 / 53.8) | −70.1 (−82.2 / −58.0) | 92 / 459 |
+| A4 | 76.5 (11.6 / 131.4) | 36.9 (5.3 / 69.2) | −9.6 (−42.7 / 39.8) | −39.5 (−56.6 / −18.5) | 63 / 303 |
+| A5 | 55.9 (16.8 / 93.7) | 40.6 (12.3 / 67.1) | 26.3 (−1.7 / 54.2) | −70.3 (−82.4 / −57.7) | 92 / 459 |
+
+What gate B's rider would have to make, on the survivors' line: about 40 N·m about the long axis (p25–p75 12–66), on top
+of the 27 N·m he already gives. That is close to `bank20`'s 46 + 26.
+
+**Each ride's lowest reserve** (`f.res`, standing) [M]:
+
+| arm | from tS 0: p50 (p10 / p90), under 0.3 | from tS 2 s: p50, under 0.3 |
+|---|---|---|
+| A0 | 0.021 (0.000 / 0.349), 10 of 15 | 0.021, 10 of 15 |
+| A1 | 0.295 (0.087 / 0.332), 8 of 15 | 0.414, 7 of 15 |
+| A2 | 0.072 (0.000 / 0.339), 11 of 15 | 0.412, 0 of 5 |
+| A3 | 0.072 (0.000 / 0.339), 11 of 15 | 0.443, 0 of 5 |
+| A4 | 0.012 (0.000 / 0.076), 15 of 15 | 0.055, 1 of 1 |
+| A5 | 0.072 (0.000 / 0.339), 11 of 15 | 0.435, 0 of 5 |
+
+### 7. Stability and agility side by side
+
+- **Stability:** falls within 2 s / 4 s / by 8 s:
+  - A0: 0 / 0 / 8;
+  - A1: 0 / 1 / 10;
+  - A2: 10 / 10 / 10;
+  - A3: 10 / 10 / 10;
+  - A4: 14 / 15 / 15;
+  - A5: 10 / 10 / 10.
+  - The line arms trade A1's late crest falls (10) for early entry falls (10). Their survivors never fall.
+- **Agility:** not measured in gate A, which has no turns.
+
+### 8. Wall time and bench processes
+
+| run | contents | when (UTC) |
+|---|---|---|
+| control 1 | 8 processes (4 seeds × 2 addresses), `slip0` and `bank20` | 17:06–17:35 |
+| the arms | 4 processes (seeds 1–4), six arms each | 17:38–17:54 |
+
+- 12 processes in all, at most 4 at once, each under `nice` (15 to 20).
+- No browser, no server, nothing on 5193.
+- About 12–16 min per process.
+- The jobs are in `jobs-c1.txt` and `jobs-arms.txt`, and the bundle `line-probe.mjs` was built by `tools/build.sh` from
+  4cd3f9aa.
+- Raw rows stay in `<scratch>/39t/runs/`. The summaries are in `out/gateA-*.md`.
