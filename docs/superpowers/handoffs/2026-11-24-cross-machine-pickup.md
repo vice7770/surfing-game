@@ -17,6 +17,23 @@
     - no effect from tubeShade, causticSun, bedDetail, caustics or barEdge.
   - **The sun:** a face steeper than about 49° still gets no direct sun under midday's sun out to sea. So the sun previews and his decision stand.
   - **He was sent the corrected sheet.** The builder is to make `lookStills.start()` apply its time's sun, or fail loudly when it doesn't match.
+- **Status, 2026-12-12, about 18:05 UTC (surfer track): 3.9t gate A fails as registered, at the entry. His word is asked: re-run the entry, or stop.**
+  - **Where:**
+    - `claude/line-design` ad52c884 is the builder's commit (Opus, no Fable).
+    - 8bd3d016 is my review, which reproduces the gate from the rows.
+    - The consult log is aef0c0a9.
+  - **Controls:**
+    - Phase 16's address reproduces it exactly.
+    - His address of today misses: 14 rides, and `canyonMiddle=shifted` moves the sea. So the arms ran on phase 16's sea.
+  - **The loops:** 10 of 15 fall within 2 s, at the entry. The target could rise only 25°/s, and the hand held the board back.
+    - A.1 is missed: 5/5/5 on the face against 13/12/11.
+    - A.5 is missed: 10 falls within 2 s against 0.
+    - A.2 is met (about 10 m/s). A.3 is met on the firm loop (4.9-5.6 m). A.4 is met (0 crest falls).
+  - **The survivors:** the 5 riders past the entry hold the band at about 10 m/s, with no crest fall.
+  - **The question,** with the picture `3.9t-gateA.png` and the note `3.9t-gateA.md` in the notes folder:
+    1. Re-run the entry (recommended): 30 rides, Opus, no Fable.
+    2. Stop the round.
+  - **Nothing runs** before his word.
 - **Status, 2026-12-12, about 17:43 UTC (look track): G15's phase 0 is reviewed, and the advisor's read is in.**
   - **Phase 0** (`claude/look-g15` at d8f5142d):
     - **The setting:** Canyon, big swell, midday, his address, High. The moment is the sea at 353.91 s; it reproduces.
