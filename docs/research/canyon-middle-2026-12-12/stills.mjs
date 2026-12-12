@@ -19,6 +19,8 @@ import { launch } from '../../../scripts/browser/cdp.mjs';
 const option = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
 const BASE = option('url', 'http://127.0.0.1:5241/');
 const ARM = option('arm', 'b');
+// The middle peak's tip, where its first white is watched: x 31, or 41 with 'shifted'.
+const TIP = Number(option('tip', ARM === 'shifted' ? 41 : 31));
 const OUT = option('out');
 const SIZE = option('size', 'medium');
 // Seconds of sea after the page's spin-up: the scan's length, and the first second an event may start.
@@ -102,7 +104,7 @@ try {
   const pending = TIMES ? TIMES.map((at, k) => ({ at, name: NAMES?.[k] ?? `t${at.toFixed(2)}`, k })) : [];
   while (t < (TIMES ? Math.max(...TIMES) + 0.3 : t0 + UNTIL)) {
     t = await page.eval('breaklineStills.advance(0.2)');
-    const mid = await page.eval('w4.white(23, 39, -170, -45)');
+    const mid = await page.eval(`w4.white(${TIP - 8}, ${TIP + 8}, -170, -45)`);
     const up = await page.eval('w4.white(-120, -104, -200, -45)');
     const down = await page.eval('w4.white(113, 129, -200, -45)');
     log.series.push([+t.toFixed(2), mid.seaward, mid.top, up.seaward, down.seaward]);

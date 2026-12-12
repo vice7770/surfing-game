@@ -254,3 +254,25 @@ Probe 2 leaves a wider dark channel beside the bowl's rock and a narrower third 
 **For his call** (through the coordinator): `joined` as ruled fills the middle and softens his bowl; probe 2 keeps
 most of the bowl with a smaller peak and a 30 m channel; a bar starting near x 28 should keep the bowl whole and
 leaves a shoulder on the right-hand bar more than a third peak; or B stays as it is.
+
+### Checkpoint 3 (03:00 UTC): probe 2 becomes `?canyonMiddle=shifted`
+
+The coordinator reviewed checkpoint 2 and made probe 2 the finalist candidate: confirm its bowl on seeds 2 and 3,
+then run the finalist on it. `joined` and `rips` stay as built, on the ruling's values, for comparison.
+
+**The switch has a third value.** `?canyonMiddle=shifted` is probe 2: the joined peak with its tip at x 41, its −x arm
+to x 30 (faded by x 18) and its +x arm to x 64 (faded by x 76), `CANYON_MIDDLE_SHIFTED` over the ruling's values.
+Still a dev switch, off by default, pinned off online, read on version B alone.
+- **Switch off: every pin equal** to the ride build 2074edf4, the same 12 seas ([pins-branch.txt](pins/pins-branch.txt)).
+  `joined` and `rips` hash as they did at checkpoint 1.
+- **`shifted` on:** the bed is B's for x ≤ 18 and x ≥ 76, largest change 0 m on a 0.5 m grid
+  ([bed-map.txt](runs/bed-map.txt)), and the tests hold it value for value. Version C and version A ignore it.
+- **Its saddle** (where its +x arm meets the right-hand bar, x 64 to 76) is 0.08–0.10 m shallower than `joined`'s:
+  2.46 m at x 70.5, 60 m from the shore, 0.43 m deeper than the bars beside it.
+- Tests: the bed's new test, the simulation's and the switch's pass; `tsc -b` is clean.
+
+**One number for the channel's width.** The floor is where the still depth is 4.9 m or more, on the row 100 m from the
+shore (`bed-map.ts`): B 76.5 m, `joined` 10.5 m, probe 1 20 m, `shifted` 30 m. The first bed map's "73 m" was the gap
+between the two bars' footprints (x −9 to 64); the maps now carry the floor's 76 m, as the tables do.
+
+![The bed from above: B, joined, shifted](bed-map-shifted.jpg)

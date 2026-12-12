@@ -1,9 +1,10 @@
 /**
  * canyon-middle (round W4, 2026-12-12): version B's bed as numbers and as a plan-view picture, without the middle peak
- * (B, as he rides it), joined ('joined', the ruling's design (d)) and with two rips ('rips', its fallback (a)).
+ * (B, as he rides it), joined ('joined', the ruling's design (d)), with two rips ('rips', its fallback (a)) and joined
+ * further from the bowl ('shifted', the round's probe 2).
  *
  *   npx rolldown docs/research/canyon-middle-2026-12-12/bed-map.ts -o <scratch>/bed-map.mjs --format esm --platform node
- *   node <scratch>/bed-map.mjs [--svg <file>] [--sweep reach=11,…] [--probe "<title>:<sweep>" …]
+ *   node <scratch>/bed-map.mjs [--svg <file>] [--panels b,joined,shifted] [--sweep reach=11,…] [--probe "<title>:<sweep>" …]
  *
  * Numbers: the largest bed change against B outside the middle peak's footprint (it must be 0); the channel's floor
  * (≥ 4.9 m deep) along shore at z rows; the dip where the joined arm overlaps the downcoast bar; the 2, 2.5, 3 and 4.5 m
@@ -14,7 +15,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { CANYON_B, CANYON_B_JOINED, CANYON_B_RIPS, CANYON_MIDDLE, canyonBars, canyonReefSpan, canyonSandDepth, canyonSeaDepth, type CanyonShape } from '../../../src/wave/Bathymetry';
+import { CANYON_B, CANYON_B_JOINED, CANYON_B_RIPS, CANYON_B_SHIFTED, CANYON_MIDDLE, canyonBars, canyonReefSpan, canyonSandDepth, canyonSeaDepth, type CanyonShape } from '../../../src/wave/Bathymetry';
 
 const option = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 // `--sweep x=41,reach=11,joinedReach=23`: the middle bar's values for a probe (the frame probe's `--sweep`).
@@ -23,7 +24,7 @@ for (const pair of option('sweep')?.split(',') ?? []) {
   if (!(key in CANYON_MIDDLE)) throw new Error(`--sweep: no such parameter ${key}`);
   (CANYON_MIDDLE as Record<string, number>)[key] = Number(value);
 }
-const layouts: [string, CanyonShape][] = [['B (today)', CANYON_B], ['joined', CANYON_B_JOINED], ['rips', CANYON_B_RIPS]];
+const layouts: [string, CanyonShape][] = [['B (today)', CANYON_B], ['joined', CANYON_B_JOINED], ['rips', CANYON_B_RIPS], ['shifted', CANYON_B_SHIFTED]];
 const depth = (c: CanyonShape) => (x: number, z: number) => (z < 0 ? canyonSeaDepth(x, z, c) : -z * 0.06);
 const f = (v: number, d = 2) => v.toFixed(d);
 
@@ -56,23 +57,25 @@ for (const z of [-80, -100, -120, -150, -180, -200]) {
     return `${name}: ${runs.join(', ') || 'none'}`;
   }).join(' | '));
 }
-console.log('\nthe channel beside the bowl between the full bars (the bowl\'s crest backed off at x −24, the middle bar whole from x 10): deepest and its width under 4 m, 3 m at z rows');
+console.log('\nthe channel beside the bowl between the full bars (the bowl\'s crest backed off at x −24, the middle bar whole from x 10, or 30 shifted; counted over x −40 to 40): deepest and its width under 4 m, 3 m at z rows');
 for (const z of [-60, -90, -120]) {
   console.log(String(z).padStart(5), layouts.map(([name, c]) => {
     const d = depth(c);
-    const width = (limit: number) => { let n = 0; for (let x = -40; x <= 20; x += 0.5) if (d(x, z) >= limit) n += 0.5; return n; };
-    return `${name}: deepest ${f(Math.max(...Array.from({ length: 121 }, (_, k) => d(-40 + 0.5 * k, z))))} m, ≥ 4 m over ${width(4)} m, ≥ 3 m over ${width(3)} m`;
+    const width = (limit: number) => { let n = 0; for (let x = -40; x <= 40; x += 0.5) if (d(x, z) >= limit) n += 0.5; return n; };
+    return `${name}: deepest ${f(Math.max(...Array.from({ length: 161 }, (_, k) => d(-40 + 0.5 * k, z))))} m, ≥ 4 m over ${width(4)} m, ≥ 3 m over ${width(3)} m`;
   }).join(' | '));
 }
-console.log('\nthe join (x 58–82), depth by x at z rows: B / joined / rips');
+console.log('\nthe join (x 58–82), depth by x at z rows: B / joined / rips / shifted');
 const joinXs = [58, 61, 64, 67, 70, 73, 76, 79, 82];
-console.log('    x: ' + joinXs.map((x) => String(x).padStart(16)).join(''));
-for (const z of [-45, -60, -75, -90, -105, -120, -150]) console.log(String(z).padStart(5) + ': ' + joinXs.map((x) => layouts.map(([, c]) => f(depth(c)(x, z), 1)).join('/').padStart(16)).join(''));
-for (const z of [-60, -90, -120]) {
-  const d = depth(CANYON_B_JOINED);
-  let dip = -Infinity; let at = 0;
-  for (let x = 64; x <= 76; x += 0.5) if (d(x, z) > dip) { dip = d(x, z); at = x; }
-  console.log(`joined, z ${z}: the dip ${f(dip)} m at x ${at}, the bars beside it ${f(d(64, z))} m (x 64) and ${f(d(76, z))} m (x 76): ${f(dip - Math.max(d(64, z), d(76, z)))} m deeper than the deeper of them`);
+console.log('    x: ' + joinXs.map((x) => String(x).padStart(20)).join(''));
+for (const z of [-45, -60, -75, -90, -105, -120, -150]) console.log(String(z).padStart(5) + ': ' + joinXs.map((x) => layouts.map(([, c]) => f(depth(c)(x, z), 1)).join('/').padStart(20)).join(''));
+for (const [name, shape] of [['joined', CANYON_B_JOINED], ['shifted', CANYON_B_SHIFTED]] as const) {
+  for (const z of [-60, -90, -120]) {
+    const d = depth(shape);
+    let dip = -Infinity; let at = 0;
+    for (let x = 64; x <= 76; x += 0.5) if (d(x, z) > dip) { dip = d(x, z); at = x; }
+    console.log(`${name}, z ${z}: the dip ${f(dip)} m at x ${at}, the bars beside it ${f(d(64, z))} m (x 64) and ${f(d(76, z))} m (x 76): ${f(dip - Math.max(d(64, z), d(76, z)))} m deeper than the deeper of them`);
+  }
 }
 const contour = (d: (x: number, z: number) => number, x: number, h: number) => { for (let z = -330; z < 0; z += 0.25) if (d(x, z) <= h) return z; return Number.NaN; };
 for (const [name, c] of layouts) {
@@ -133,9 +136,13 @@ if (svgPath) {
   };
   const PAD = { left: 64, top: 44, gap: 34, right: 150, bottom: 46 };
   const width = PAD.left + W + PAD.right;
-  const panels: { title: string; c: CanyonShape; sweep?: string; kind: 'b' | 'joined' | 'rips' }[] = probes.length
+  type Kind = 'b' | 'joined' | 'rips' | 'shifted';
+  const SHAPES: Record<Kind, CanyonShape> = { b: CANYON_B, joined: CANYON_B_JOINED, rips: CANYON_B_RIPS, shifted: CANYON_B_SHIFTED };
+  // `--panels b,joined,shifted`: which layouts the picture shows (b, joined, rips by default; with `--probe`, B, joined, the probes).
+  const picked = (option('panels') ?? 'b,joined,rips').split(',') as Kind[];
+  const panels: { title: string; c: CanyonShape; sweep?: string; kind: Kind }[] = probes.length
     ? [{ title: '', c: CANYON_B, kind: 'b' }, { title: '', c: CANYON_B_JOINED, kind: 'joined' }, ...probes.map((probe) => ({ title: probe.title, c: CANYON_B_JOINED, sweep: probe.sweep, kind: 'joined' as const }))]
-    : [{ title: '', c: CANYON_B, kind: 'b' }, { title: '', c: CANYON_B_JOINED, kind: 'joined' }, { title: '', c: CANYON_B_RIPS, kind: 'rips' }];
+    : picked.map((kind) => ({ title: '', c: SHAPES[kind], kind }));
   const height = PAD.top + panels.length * (H + PAD.gap) + PAD.bottom;
   const sx = (x: number) => PAD.left + (x - X0) * SCALE;
   const text = (x: number, y: number, s: string, extra = '') => `<text x="${x}" y="${y}" ${extra}>${s}</text>`;
@@ -143,12 +150,17 @@ if (svgPath) {
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="15" fill="#191919">`);
   parts.push(`<rect width="${width}" height="${height}" fill="#ffffff"/>`);
   parts.push(text(PAD.left, 26, 'The Canyon (version B) from above: still depth of the bed. Shore at the bottom, +x to the right, as from his camera.', 'font-size="18" font-weight="600"'));
-  const titles = ['B, as he rides it today: the plain 5 m channel between the reef bowl and the right-hand bar', '?canyonMiddle=joined: a third sandbar peak joined to the right-hand bar; one channel left beside the bowl', '?canyonMiddle=rips: the same peak with a channel either side'];
+  const titles: Record<Kind, string> = {
+    b: 'B, as he rides it today: the plain 5 m channel between the reef bowl and the right-hand bar',
+    joined: '?canyonMiddle=joined: a third sandbar peak joined to the right-hand bar; one channel left beside the bowl',
+    rips: '?canyonMiddle=rips: the same peak with a channel either side',
+    shifted: '?canyonMiddle=shifted: the joined peak 10 m further from the bowl with a shorter left arm; 30 m of floor left beside the bowl',
+  };
   panels.forEach(({ title, c, sweep, kind }, k) => {
     apply(sweep);
     const top = PAD.top + k * (H + PAD.gap) + 22;
     const sz = (z: number) => top + (z - Z0) * SCALE;
-    parts.push(text(PAD.left, top - 7, title || titles[kind === 'b' ? 0 : kind === 'joined' ? 1 : 2], 'font-weight="600"'));
+    parts.push(text(PAD.left, top - 7, title || titles[kind], 'font-weight="600"'));
     parts.push(`<image x="${PAD.left}" y="${top}" width="${W}" height="${H}" href="data:image/png;base64,${panel(c)}"/>`);
     parts.push(`<rect x="${PAD.left}" y="${top}" width="${W}" height="${H}" fill="none" stroke="#666666" stroke-width="1"/>`);
     for (let z = -250; z <= 0; z += 50) {
@@ -164,12 +176,14 @@ if (svgPath) {
     label(-112, -150, 'left bar (his start)');
     label(-40, -30, 'reef bowl (rock)');
     label(121, -150, 'right bar');
-    if (kind === 'b') label(28, -120, 'the middle: 5 m channel, 73 m wide');
+    // The floor's width: the still depth 4.9 m or more on the row 100 m from the shore (the numbers' own measure).
+    if (kind === 'b') label(28, -120, 'the middle: 5 m floor, 76 m wide');
     else {
-      label(CANYON_MIDDLE.x, -150, 'middle peak');
-      label(0.5 * (-11 + CANYON_MIDDLE.x - CANYON_MIDDLE.reach - 12), -120, 'channel');
+      const bar = canyonBars(c)[2];
+      label(bar.x, -150, 'middle peak');
+      label(0.5 * (-11 + bar.x - bar.reach - 12), -120, 'channel');
       if (kind === 'rips') label(64, -120, 'channel');
-      if (kind === 'joined') label(70, -75, 'dip');
+      else label(70, -75, 'dip');
     }
   });
   parts.push(text(PAD.left + W / 2, height - 12, 'along the shore, x (m)', 'text-anchor="middle" font-size="13" fill="#666666"'));

@@ -1114,7 +1114,7 @@ describe('SurfZoneSimulation', () => {
     expect((new SurfZoneSimulation({ ...tiny, spot: 'reef', barBreak: 'vb' } as SurfZoneConfig, 'warm').solver as BoussinesqSolver).deviceLayout().breaking?.endField).toBeUndefined();
   });
 
-  // canyon-middle (round W4, 2026-12-12, the `?canyonMiddle=joined|rips` dev switch, off by default): version B's channel
+  // canyon-middle (round W4, 2026-12-12, the `?canyonMiddle=joined|rips|shifted` dev switch, off by default): version B's channel
   // gets a third sandbar peak. Its bar is in the bed, the onset's field reads it, its peel and readout follow as a third
   // peak, and the neighbours' columns keep theirs. Version C, the default, version A and the other spots ignore it.
   it('adds version B\'s middle peak with `canyonMiddle`: its bar in the bed and the onset, a third peak in the readout, and every other layout as it is', () => {
@@ -1123,6 +1123,7 @@ describe('SurfZoneSimulation', () => {
     const plain = build({ canyonBed: 'b' });
     const joined = build({ canyonBed: 'b', canyonMiddle: 'joined' });
     const rips = build({ canyonBed: 'b', canyonMiddle: 'rips' });
+    const shifted = build({ canyonBed: 'b', canyonMiddle: 'shifted' });
     const { nx, nz, xCenters, zCenters } = plain.solver;
     const factor = (simulation: SurfZoneSimulation) => (simulation.solver as BoussinesqSolver).deviceLayout().breaking!.onsetFactor!;
     const join = (simulation: SurfZoneSimulation) => Array.from((simulation.solver as BoussinesqSolver).deviceLayout().breaking!.joinField!);
@@ -1133,9 +1134,10 @@ describe('SurfZoneSimulation', () => {
       for (let column = 0; column < nx; column += 1) {
         const i = row * nx + column;
         const x = xCenters[column];
-        // Beside the middle peak (x ≤ −2; x ≥ 76 joined, ≥ 64 with the rips) the bed and the onset are version B's, exactly.
-        for (const [simulation, to] of [[joined, 76], [rips, 64]] as const) {
-          if (x > -2 && x < to && Math.abs(x) < inside) continue;
+        // Beside the middle peak (x ≤ −2; x ≥ 76 joined, ≥ 64 with the rips; x ≤ 18 and ≥ 76 shifted) the bed and the onset
+        // are version B's, exactly.
+        for (const [simulation, from, to] of [[joined, -2, 76], [rips, -2, 64], [shifted, 18, 76]] as const) {
+          if (x > from && x < to && Math.abs(x) < inside) continue;
           expect(simulation.solver.bed[i]).toBe(plain.solver.bed[i]);
           expect(factor(simulation)[i]).toBe(factor(plain)[i]);
         }
@@ -1151,24 +1153,27 @@ describe('SurfZoneSimulation', () => {
     // Rule A on its bar, as on the neighbours': the join's field is version B's.
     expect(join(joined)).toEqual(join(plain));
     expect(join(rips)).toEqual(join(plain));
+    expect(join(shifted)).toEqual(join(plain));
     // The readout: version B's two peaks as they were, then the middle peak's stretch; the breaker near it is its own.
     const peaks = (simulation: SurfZoneSimulation) => simulation.readoutPeaks()!.map((peak) => [peak.from, peak.to, peak.breaker.type]);
     expect(peaks(plain)).toEqual([[-179, -9, 'spilling'], [64, 178, 'spilling']]);
     expect(peaks(joined)).toEqual([...peaks(plain), [-2, 76, 'spilling']]);
     expect(peaks(rips)).toEqual([...peaks(plain), [-2, 64, 'spilling']]);
+    expect(peaks(shifted)).toEqual([...peaks(plain), [18, 76, 'spilling']]);
+    expect(shifted.breakerNear(41)).toEqual(shifted.readoutPeaks()![2].breaker);
     expect(joined.readoutPeaks()!.slice(0, 2).map((peak) => peak.breaker)).toEqual(plain.readoutPeaks()!.map((peak) => peak.breaker));
     expect([-112, -45, 121].map((x) => joined.breakerNear(x))).toEqual([-112, -45, 121].map((x) => plain.breakerNear(x)));
     expect(joined.breakerNear(31)).toEqual(joined.readoutPeaks()![2].breaker);
     expect(plain.breakerNear(31)).toEqual(plain.breakerNear(121));
     // The start is version B's: its take-off, its offset and its tank.
-    for (const canyonMiddle of ['joined', 'rips'] as const) {
+    for (const canyonMiddle of ['joined', 'rips', 'shifted'] as const) {
       const config = { ...tiny, spot: 'canyon', canyonBed: 'b', canyonMiddle, alongShore: undefined, dx: 1, fineSpacing: 1, coarseSpacing: 4 } as SurfZoneConfig;
       const b = { ...config, canyonMiddle: undefined };
       expect([takeOffPoint(config), rideLineupOffset(config), tankLayout(config), alongShoreOf(config)]).toEqual([takeOffPoint(b), rideLineupOffset(b), tankLayout(b), alongShoreOf(b)]);
     }
     // Version C (the default), its halved ramp, version A and another spot ignore it.
-    for (const config of [{}, { canyonBed: 'half' as const }, { canyonBed: 'old' as const }, { spot: 'beach' as const }]) {
-      const ignored = build({ ...config, canyonMiddle: 'joined' });
+    for (const [k, config] of [{}, { canyonBed: 'half' as const }, { canyonBed: 'old' as const }, { spot: 'beach' as const }].entries()) {
+      const ignored = build({ ...config, canyonMiddle: k % 2 ? 'shifted' : 'joined' });
       const without = build(config);
       expect(Array.from(ignored.solver.bed)).toEqual(Array.from(without.solver.bed));
       expect(ignored.readoutPeaks()?.length).toBe(without.readoutPeaks()?.length);

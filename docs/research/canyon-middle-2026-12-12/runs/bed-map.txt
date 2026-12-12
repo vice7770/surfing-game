@@ -2,34 +2,39 @@ middle bar {"x":31,"slope":0.023809523809523808,"angle":40,"rounding":12,"reach"
 B (today): bars x -112 −55/+88 (tapers 12/15); x 121 −45/+45 (tapers 12/12); bowl span {"from":-57,"to":-9}
 joined: bars x -112 −55/+88 (tapers 12/15); x 121 −45/+45 (tapers 12/12); x 31 −21/+33 (tapers 12/12); bowl span {"from":-57,"to":-9}
 rips: bars x -112 −55/+88 (tapers 12/15); x 121 −45/+45 (tapers 12/12); x 31 −21/+21 (tapers 12/12); bowl span {"from":-57,"to":-9}
+shifted: bars x -112 −55/+88 (tapers 12/15); x 121 −45/+45 (tapers 12/12); x 41 −11/+23 (tapers 12/12); bowl span {"from":-57,"to":-9}
 joined: its bar from x -2 to 76; largest bed change against B outside it 0 m; inside it 3.21 m at (31, -75)
 rips: its bar from x -2 to 64; largest bed change against B outside it 0 m; inside it 3.21 m at (31, -75)
+shifted: its bar from x 18 to 76; largest bed change against B outside it 0 m; inside it 3.21 m at (41, -75)
 
 the floor (≥ 4.9 m deep) along shore, between the bowl and the downcoast bar, by z row: from x … to x (width)
-  -80 B (today): -11 to 65 (76 m) | joined: -11 to -1 (10 m) | rips: -11 to -1 (10 m), 63 to 65 (2 m)
- -100 B (today): -11 to 65.5 (76.5 m) | joined: -11 to -0.5 (10.5 m) | rips: -11 to -0.5 (10.5 m), 62.5 to 65.5 (3 m)
- -120 B (today): -11 to 65.5 (76.5 m) | joined: -11 to -0.5 (10.5 m) | rips: -11 to -0.5 (10.5 m), 62.5 to 65.5 (3 m)
- -150 B (today): -12 to 66.5 (78.5 m) | joined: -12 to 0 (12 m) | rips: -12 to 0 (12 m), 62 to 66.5 (4.5 m)
- -180 B (today): -14.5 to 71 (85.5 m) | joined: -14.5 to 2 (16.5 m) | rips: -14.5 to 2 (16.5 m), 60 to 71 (11 m)
- -200 B (today): -28.5 to 92.5 (121 m) | joined: -28.5 to 16 (44.5 m), 46 to 92.5 (46.5 m) | rips: -28.5 to 16 (44.5 m), 46 to 92.5 (46.5 m)
+  -80 B (today): -11 to 65 (76 m) | joined: -11 to -1 (10 m) | rips: -11 to -1 (10 m), 63 to 65 (2 m) | shifted: -11 to 19 (30 m)
+ -100 B (today): -11 to 65.5 (76.5 m) | joined: -11 to -0.5 (10.5 m) | rips: -11 to -0.5 (10.5 m), 62.5 to 65.5 (3 m) | shifted: -11 to 19 (30 m)
+ -120 B (today): -11 to 65.5 (76.5 m) | joined: -11 to -0.5 (10.5 m) | rips: -11 to -0.5 (10.5 m), 62.5 to 65.5 (3 m) | shifted: -11 to 19.5 (30.5 m)
+ -150 B (today): -12 to 66.5 (78.5 m) | joined: -12 to 0 (12 m) | rips: -12 to 0 (12 m), 62 to 66.5 (4.5 m) | shifted: -12 to 20 (32 m)
+ -180 B (today): -14.5 to 71 (85.5 m) | joined: -14.5 to 2 (16.5 m) | rips: -14.5 to 2 (16.5 m), 60 to 71 (11 m) | shifted: -14.5 to 21 (35.5 m)
+ -200 B (today): -28.5 to 92.5 (121 m) | joined: -28.5 to 16 (44.5 m), 46 to 92.5 (46.5 m) | rips: -28.5 to 16 (44.5 m), 46 to 92.5 (46.5 m) | shifted: -28.5 to 27 (55.5 m), 56 to 92.5 (36.5 m)
 
-the channel beside the bowl between the full bars (the bowl's crest backed off at x −24, the middle bar whole from x 10): deepest and its width under 4 m, 3 m at z rows
-  -60 B (today): deepest 4.00 m, ≥ 4 m over 29.5 m, ≥ 3 m over 40.5 m | joined: deepest 4.00 m, ≥ 4 m over 7.5 m, ≥ 3 m over 24 m | rips: deepest 4.00 m, ≥ 4 m over 7.5 m, ≥ 3 m over 24 m
-  -90 B (today): deepest 5.00 m, ≥ 4 m over 37 m, ≥ 3 m over 54.5 m | joined: deepest 5.00 m, ≥ 4 m over 20 m, ≥ 3 m over 40.5 m | rips: deepest 5.00 m, ≥ 4 m over 20 m, ≥ 3 m over 40.5 m
- -120 B (today): deepest 5.00 m, ≥ 4 m over 38 m, ≥ 3 m over 60.5 m | joined: deepest 5.00 m, ≥ 4 m over 22 m, ≥ 3 m over 56.5 m | rips: deepest 5.00 m, ≥ 4 m over 22 m, ≥ 3 m over 56.5 m
+the channel beside the bowl between the full bars (the bowl's crest backed off at x −24, the middle bar whole from x 10, or 30 shifted; counted over x −40 to 40): deepest and its width under 4 m, 3 m at z rows
+  -60 B (today): deepest 4.00 m, ≥ 4 m over 49.5 m, ≥ 3 m over 60.5 m | joined: deepest 4.00 m, ≥ 4 m over 7.5 m, ≥ 3 m over 24 m | rips: deepest 4.00 m, ≥ 4 m over 7.5 m, ≥ 3 m over 24 m | shifted: deepest 4.00 m, ≥ 4 m over 27.5 m, ≥ 3 m over 43.5 m
+  -90 B (today): deepest 5.00 m, ≥ 4 m over 57 m, ≥ 3 m over 74.5 m | joined: deepest 5.00 m, ≥ 4 m over 20 m, ≥ 3 m over 40.5 m | rips: deepest 5.00 m, ≥ 4 m over 20 m, ≥ 3 m over 40.5 m | shifted: deepest 5.00 m, ≥ 4 m over 39.5 m, ≥ 3 m over 60 m
+ -120 B (today): deepest 5.00 m, ≥ 4 m over 58 m, ≥ 3 m over 80.5 m | joined: deepest 5.00 m, ≥ 4 m over 22 m, ≥ 3 m over 56.5 m | rips: deepest 5.00 m, ≥ 4 m over 22 m, ≥ 3 m over 56.5 m | shifted: deepest 5.00 m, ≥ 4 m over 42 m, ≥ 3 m over 69 m
 
-the join (x 58–82), depth by x at z rows: B / joined / rips
-    x:               58              61              64              67              70              73              76              79              82
-  -45:      3.0/1.4/2.2     3.0/1.5/2.8     3.0/1.5/3.0     2.8/1.8/2.8     2.4/2.0/2.4     1.9/1.9/1.9     1.7/1.7/1.7     1.6/1.6/1.6     1.6/1.6/1.6
-  -60:      4.0/1.8/2.9     4.0/1.8/3.7     4.0/1.9/4.0     3.7/2.2/3.7     3.1/2.5/3.1     2.4/2.3/2.4     2.0/2.0/2.0     2.0/2.0/2.0     1.9/1.9/1.9
-  -75:      5.0/2.1/3.6     5.0/2.2/4.6     5.0/2.2/5.0     4.6/2.7/4.6     3.7/3.0/3.7     2.8/2.8/2.8     2.4/2.4/2.4     2.3/2.3/2.3     2.3/2.3/2.3
-  -90:      5.0/2.5/3.7     5.0/2.5/4.6     5.0/2.6/5.0     4.7/3.0/4.7     3.9/3.3/3.9     3.1/3.1/3.1     2.7/2.7/2.7     2.6/2.6/2.6     2.6/2.6/2.6
- -105:      5.0/2.9/3.9     5.0/2.9/4.7     5.0/3.0/5.0     4.7/3.3/4.7     4.1/3.6/4.1     3.4/3.4/3.4     3.0/3.0/3.0     3.0/3.0/3.0     2.9/2.9/2.9
- -120:      5.0/3.2/4.1     5.0/3.3/4.7     5.0/3.3/5.0     4.8/3.6/4.8     4.2/3.8/4.2     3.7/3.7/3.7     3.4/3.4/3.4     3.3/3.3/3.3     3.3/3.3/3.3
- -150:      5.0/3.9/4.5     5.0/4.0/4.8     5.0/4.0/5.0     4.9/4.2/4.9     4.6/4.4/4.6     4.3/4.3/4.3     4.1/4.1/4.1     4.0/4.0/4.0     4.0/4.0/4.0
+the join (x 58–82), depth by x at z rows: B / joined / rips / shifted
+    x:                   58                  61                  64                  67                  70                  73                  76                  79                  82
+  -45:      3.0/1.4/2.2/1.2     3.0/1.5/2.8/1.3     3.0/1.5/3.0/1.3     2.8/1.8/2.8/1.6     2.4/2.0/2.4/1.9     1.9/1.9/1.9/1.9     1.7/1.7/1.7/1.7     1.6/1.6/1.6/1.6     1.6/1.6/1.6/1.6
+  -60:      4.0/1.8/2.9/1.6     4.0/1.8/3.7/1.7     4.0/1.9/4.0/1.7     3.7/2.2/3.7/2.1     3.1/2.5/3.1/2.4     2.4/2.3/2.4/2.3     2.0/2.0/2.0/2.0     2.0/2.0/2.0/2.0     1.9/1.9/1.9/1.9
+  -75:      5.0/2.1/3.6/2.0     5.0/2.2/4.6/2.0     5.0/2.2/5.0/2.1     4.6/2.7/4.6/2.5     3.7/3.0/3.7/3.0     2.8/2.8/2.8/2.7     2.4/2.4/2.4/2.4     2.3/2.3/2.3/2.3     2.3/2.3/2.3/2.3
+  -90:      5.0/2.5/3.7/2.3     5.0/2.5/4.6/2.4     5.0/2.6/5.0/2.4     4.7/3.0/4.7/2.8     3.9/3.3/3.9/3.2     3.1/3.1/3.1/3.0     2.7/2.7/2.7/2.7     2.6/2.6/2.6/2.6     2.6/2.6/2.6/2.6
+ -105:      5.0/2.9/3.9/2.7     5.0/2.9/4.7/2.7     5.0/3.0/5.0/2.8     4.7/3.3/4.7/3.1     4.1/3.6/4.1/3.5     3.4/3.4/3.4/3.3     3.0/3.0/3.0/3.0     3.0/3.0/3.0/3.0     2.9/2.9/2.9/2.9
+ -120:      5.0/3.2/4.1/3.0     5.0/3.3/4.7/3.1     5.0/3.3/5.0/3.1     4.8/3.6/4.8/3.4     4.2/3.8/4.2/3.7     3.7/3.7/3.7/3.6     3.4/3.4/3.4/3.4     3.3/3.3/3.3/3.3     3.3/3.3/3.3/3.3
+ -150:      5.0/3.9/4.5/3.7     5.0/4.0/4.8/3.8     5.0/4.0/5.0/3.8     4.9/4.2/4.9/4.1     4.6/4.4/4.6/4.3     4.3/4.3/4.3/4.2     4.1/4.1/4.1/4.1     4.0/4.0/4.0/4.0     4.0/4.0/4.0/4.0
 joined, z -60: the dip 2.54 m at x 70.5, the bars beside it 1.89 m (x 64) and 2.02 m (x 76): 0.51 m deeper than the deeper of them
 joined, z -90: the dip 3.31 m at x 70, the bars beside it 2.60 m (x 64) and 2.70 m (x 76): 0.61 m deeper than the deeper of them
 joined, z -120: the dip 3.84 m at x 70, the bars beside it 3.32 m (x 64) and 3.39 m (x 76): 0.45 m deeper than the deeper of them
+shifted, z -60: the dip 2.46 m at x 70.5, the bars beside it 1.71 m (x 64) and 2.02 m (x 76): 0.43 m deeper than the deeper of them
+shifted, z -90: the dip 3.23 m at x 70.5, the bars beside it 2.42 m (x 64) and 2.70 m (x 76): 0.52 m deeper than the deeper of them
+shifted, z -120: the dip 3.76 m at x 70.5, the bars beside it 3.14 m (x 64) and 3.39 m (x 76): 0.37 m deeper than the deeper of them
 
 B (today): the 2.0, 2.5, 3.0 and 4.5 m contours' z by x (the most seaward crossing)
   -28    -57   -66  -102  -179
@@ -124,6 +129,37 @@ rips: the 2.0, 2.5, 3.0 and 4.5 m contours' z by x (the most seaward crossing)
    80    -62   -84  -106  -172
    84    -65   -87  -109  -175
 
+shifted: the 2.0, 2.5, 3.0 and 4.5 m contours' z by x (the most seaward crossing)
+  -28    -57   -66  -102  -179
+  -24    -47   -56  -100  -177
+  -20    -41   -50   -59  -169
+  -16    -33   -43   -51  -141
+  -12    -30   -39   -46   -70
+   -8    -30   -38   -45   -68
+   -4    -30   -38   -45   -68
+    0    -30   -38   -45   -68
+    4    -30   -38   -45   -68
+    8    -30   -38   -45   -68
+   12    -30   -38   -45   -68
+   16    -30   -38   -45   -68
+   20    -31   -39   -47   -71
+   24    -42   -53   -64  -161
+   28    -70   -92  -115  -183
+   32    -81  -102  -123  -186
+   36    -83  -104  -125  -188
+   40    -84  -105  -126  -189
+   44    -84  -105  -126  -189
+   48    -82  -103  -124  -187
+   52    -80  -101  -122  -185
+   56    -78   -99  -120  -183
+   60    -75   -96  -117  -180
+   64    -72   -93  -114  -177
+   68    -53   -68   -90  -168
+   72    -47   -63   -82  -162
+   76    -59   -81  -103  -169
+   80    -62   -84  -106  -172
+   84    -65   -87  -109  -175
+
 B (today): depth by x (columns) at z rows
    z \ x    -28   -20   -12    -4     4    12    20    28    36    44    52    60    68    76    84
     -230   5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00
@@ -162,5 +198,18 @@ rips: depth by x (columns) at z rows
      -60   2.18  3.05  3.90  4.00  2.89  1.64  1.51  1.44  1.45  1.54  1.67  3.43  3.53  2.02  1.88
      -40   1.63  1.96  2.60  2.67  1.98  1.16  1.04  0.96  0.97  1.07  1.20  2.32  2.42  1.57  1.42
      -20   1.31  1.33  1.33  1.33  1.08  0.69  0.56  0.48  0.50  0.59  0.72  1.21  1.31  1.11  0.97
+
+shifted: depth by x (columns) at z rows
+   z \ x    -28   -20   -12    -4     4    12    20    28    36    44    52    60    68    76    84
+    -230   5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00  5.00
+    -200   4.91  5.00  5.00  5.00  5.00  5.00  5.00  4.88  4.78  4.77  4.85  4.97  5.00  5.00  5.00
+    -170   4.31  4.51  4.95  5.00  5.00  5.00  4.95  4.22  4.07  4.05  4.13  4.26  4.53  4.52  4.38
+    -140   3.71  4.02  4.89  5.00  5.00  5.00  4.89  3.56  3.35  3.34  3.42  3.54  3.96  3.84  3.69
+    -120   3.31  3.69  4.84  5.00  5.00  5.00  4.86  3.12  2.88  2.86  2.94  3.07  3.57  3.39  3.24
+    -100   3.00  3.37  4.80  5.00  5.00  5.00  4.82  2.68  2.40  2.39  2.47  2.59  3.19  2.93  2.79
+     -80   3.00  3.35  4.79  5.00  5.00  5.00  4.79  2.24  1.92  1.91  1.99  2.11  2.81  2.48  2.33
+     -60   2.18  3.05  3.90  4.00  4.00  4.00  3.83  1.72  1.45  1.44  1.51  1.64  2.23  2.02  1.88
+     -40   1.63  1.96  2.60  2.67  2.67  2.67  2.56  1.18  0.97  0.96  1.04  1.16  1.59  1.57  1.42
+     -20   1.31  1.33  1.33  1.33  1.33  1.33  1.29  0.64  0.50  0.48  0.56  0.69  0.95  1.11  0.97
 
 wrote bed-map.svg (1414×2730)

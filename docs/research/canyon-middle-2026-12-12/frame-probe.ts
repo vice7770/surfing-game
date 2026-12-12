@@ -5,7 +5,7 @@
  * riders. Stage 2 on the CPU, one process a run.
  *
  *   npx rolldown docs/research/canyon-middle-2026-12-12/frame-probe.ts -o <scratch>/frame-probe.mjs --format esm --platform node
- *   node <scratch>/frame-probe.mjs --size practice|small|medium|big --seed 1 --periods 12 [--middle joined|rips]
+ *   node <scratch>/frame-probe.mjs --size practice|small|medium|big --seed 1 --periods 12 [--middle joined|rips|shifted]
  *        [--bar-break vb] [--sweep angle=48,rounding=10,join=0.15] [--json <file>]
  *        [--stills <dir> --from <s> --to <s> --every <s> --x <x0,x1> --z <z0,z1>]
  *
@@ -35,7 +35,8 @@
  *   the tip in BIN m bins, the depth, the wave's height, the face's steepest slope and the bed's along +z, and ξb.
  * - **the channel and the floor**: cells breaking (strength > 0.3) where no bar raises the bed, the still depth 4 m or
  *   more and z < −60 (canyon-bar-break's floor measure): cell-frames over the run, in the channel beside the bowl (x −24
- *   to 10: from where the bowl's crest has backed off to the middle peak's full bar) and over the whole floor, and the
+ *   to 10, or to 30 with 'shifted': from where the bowl's crest has backed off to the middle peak's full bar) and over
+ *   the whole floor, and the
  *   longest along-shore run of such columns in a frame.
  * - **health**: the fastest water (|q|/h where h > 5 cm, every frame), the Froude caps (all, and in water deeper than
  *   5 cm), the steps that took more than one CFL substep, NaN.
@@ -354,7 +355,7 @@ for (let iz = 0; iz < nz; iz += 1) for (let ix = 0; ix < nx; ix += 1) {
   const i = iz * nx + ix;
   floorMask[i] = zCenters[iz] < -60 && still(i) >= 4 && canyonBarAt(xCenters[ix], zCenters[iz], c) < 0 ? 1 : 0;
 }
-const CHANNEL = { from: c.upPeakX + c.bowlEnd + c.bowlBackOff, to: CANYON_MIDDLE.x - CANYON_MIDDLE.reach };
+const CHANNEL = { from: c.upPeakX + c.bowlEnd + c.bowlBackOff, to: bars[2].x - bars[2].reach };
 const floor = { cellFrames: 0, channelCellFrames: 0, longestRun: 0, channelLongestRun: 0, frames: 0, channelFrames: 0 };
 function floorBreaking(): void {
   const values = sim.breaking.strength;

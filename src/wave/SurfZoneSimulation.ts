@@ -838,9 +838,10 @@ export interface SurfZoneConfig {
    * Version B's middle peak (`CANYON.middle`, `CANYON_MIDDLE`; canyon-middle, round W4, 2026-12-12; the owner: "i want that
    * middle to filled with waves so the area makes sense", "Yes, breaking waves"; the water-physics advisor's ruling): a
    * third sandbar peak in the channel between the reef bowl and the downcoast bar. 'joined': joined to the downcoast bar,
-   * one rip left beside the bowl (the ruling's design (d)); 'rips': a rip either side (its fallback (a)). The
-   * `?canyonMiddle=joined|rips` dev switch, off by default. Read only on version B (`canyonBed` 'b'); every other layout
-   * and spot ignores it; online rooms always run the default.
+   * one rip left beside the bowl (the ruling's design (d)); 'rips': a rip either side (its fallback (a)); 'shifted': the
+   * joined peak further from the bowl, which keeps most of the bowl's waves (the round's probe 2). The
+   * `?canyonMiddle=joined|rips|shifted` dev switch, off by default. Read only on version B (`canyonBed` 'b'); every other
+   * layout and spot ignores it; online rooms always run the default.
    */
   canyonMiddle?: CanyonMiddle;
   /**
