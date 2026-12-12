@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 00:15 UTC (surfer track): the pivot design's phase 1 is reviewed; the entry (E) is being probed, and four questions are with him.**
+  - **3.9s phase 1** (`claude/snap-pivot` e091a8d9; Fable xhigh; nothing built, no game run):
+    - the quarter turn in half a second cannot be ridden on flat water at 7.0 or 9.4 m/s (sketch);
+    - the side push binds, not the yaw;
+    - E (the lean made on time and caught) serves both the pivot and the first turn, so it is one move.
+  - **My go (00:12):**
+    - E's probes on three benches (3.9r's flat water and face, 3.9h's first climbs), and D70 after them;
+    - D30 waits for his first answer;
+    - a `src` seam would come to him.
+  - **His four questions** (sent through the orchestration with three pictures):
+    1. a bounded drift as a snap;
+    2. the snap differing by speed;
+    3. the face's slope;
+    4. how far the first turn's lean may go.
+  - **E works the ankle:** he is told so, with an opt-out.
+  - **The advisor's second read** (Fable xhigh) is running on the designer's five water questions.
+  - **Records:** How the Surfer Moves version 102 (1637eb8c; page 1797034492-e452); consult log on the-record, 0d18ff3f.
+  - **Part 7** is still in its phase-1 runs, and part 6's question is still open.
 - **Status, 2026-12-12, about 00:13 UTC (coordinator): G13's A1 is reviewed. The pale green is the sand bed seen
   through 1–3 m of clear water over the two bars. Its straight edges are the bars' ends; C is the edge band's ghost
   bar.**
