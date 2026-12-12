@@ -14,6 +14,23 @@
   - **How the Surfer Moves version 104** (757f7535; page 1797036753-6ef4) marks the affected numbers as being corrected.
   - **His call, later:** an aired, latched fin state, put to him with phase 2's results.
   - **Machine:** all surfer-track work is paused for G13's GPU window (from 00:30 UTC) until the orchestration's "window done".
+- **Status, 2026-12-12, about 00:54 UTC (all tracks): the night's plan, as told to him at bedtime.**
+  - **His word** (about 00:53 UTC): "im going to bed do you have alll plan fopr the night?"
+  - **Look (G13):**
+    - The timing window ends at about 01:05. "Window done" releases the surfer track.
+    - G13 then writes the speed table and A2's costs, and I review them.
+    - The cheaper versions (B2) wait for his pick in the morning, as G13's brief says.
+  - **Wave (W4):**
+    - The advisor's design comes back, and I review it.
+    - The builder (Fable, xhigh) builds the design behind a switch, off by default. It measures that his current waves stay as they were and that the sea keeps its speed, then makes stills and a short film.
+    - The design goes to him for his pick in the morning.
+  - **Surfer track:** it resumes part 7, the pivot design's probes and the clip 42 read. Its results go to him with pictures.
+  - **Rules for the night:**
+    - Nothing changes in his game without his pick.
+    - 5193 stays off until he rides.
+    - New rounds stop if the weekly limit passes 99 %. At 00:45 it stood at 46 % for all models and 55 % for Fable.
+    - The keep-awake hold is on; a closed lid still sleeps.
+  - **Still open with him:** part 6's far-out duck dive question. It is not to be asked again.
 - **Status, 2026-12-12, about 00:46 UTC (wave track): W4, waves in the Canyon's middle; the advisor's design is being read.**
   - **His word** (00:36:57 UTC, with a screenshot): "this color of the see is interrupted i want that middle to filled with waves so the area makes sense."
   - **What the middle is:** he rides version B (`?canyonWaves=true`, `CANYON_B`).
