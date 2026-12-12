@@ -2,6 +2,7 @@ import type { Controls } from '../game/Controls';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
 import { t } from './strings';
+import { beachWalkMode } from '../scene/beachWalkSwitch';
 
 export interface BeachScreenHandlers {
   pause(): void;
@@ -50,7 +51,7 @@ export function createBeachScreen(handlers: BeachScreenHandlers): HTMLElement {
     touch.addEventListener(event, (pointer) => { if (fingers.delete(pointer.pointerId)) apply(); });
   }
   return el('section', { class: 'beach-hud', attrs: { 'aria-label': t('beach.title') } },
-    el('p', { class: 'beach-hint', text: t('beach.hint') }),
+    el('p', { class: 'beach-hint', text: t(beachWalkMode() === 'run' ? 'beach.hintRun' : 'beach.hint') }),
     el('button', { class: 'hud-pause', attrs: { type: 'button', 'aria-label': t('hud.pause') }, on: { click: handlers.pause } }, icon(ICONS.pause)),
     touch);
 }

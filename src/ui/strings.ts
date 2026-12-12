@@ -127,6 +127,7 @@ export const EN = {
   'beach.title': 'The beach',
   'beach.loadError': 'Couldn’t open the beach. Try again.',
   'beach.hint': 'Arrow keys / left stick to walk · Esc / Start to pause',
+  'beach.hintRun': 'Arrow keys to walk, Shift to run · left stick: tilt further to run · Esc / Start to pause',
   'beach.controls': 'Beach movement',
   'beach.left': 'Walk left',
   'beach.right': 'Walk right',

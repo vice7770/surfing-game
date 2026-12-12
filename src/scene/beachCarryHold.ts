@@ -29,6 +29,9 @@ export const CARRY_HOLD = {
   palm: 0.022,
 };
 
+/** A hold's numbers (`CARRY_HOLD` is Ross's walk; the run switch blends toward a running hold). */
+export type CarryHold = { -readonly [K in keyof typeof CARRY_HOLD]: number };
+
 export interface BoardHold {
   /** The board's origin (its centre of mass) and rotation in the walker's frame. */
   position: Vector3;
@@ -55,10 +58,10 @@ const vertical = new Vector3(0, 1, 0);
  * board). `yaw` turns it with the chest's stride swing. Board frame: x across, y the deck's normal, z toward the
  * nose; with the deck toward the body, +x points at the lower rail.
  */
-export function fullCarryHold(shape: BoardVisualShape, shoulder: Vector3, out: BoardHold, yaw = 0): BoardHold {
+export function fullCarryHold(shape: BoardVisualShape, shoulder: Vector3, out: BoardHold, yaw = 0, hold: CarryHold = CARRY_HOLD): BoardHold {
   const { width, rocker, thickness } = shape.curves;
   const { length, centerOfMass } = shape;
-  const h = CARRY_HOLD;
+  const h = hold;
   nose.set(Math.sin(h.toeIn) * Math.cos(h.pitch), Math.sin(h.pitch), Math.cos(h.toeIn) * Math.cos(h.pitch));
   deck.set(Math.cos(h.roll), -Math.sin(h.roll), 0);
   deck.addScaledVector(nose, -deck.dot(nose)).normalize();
