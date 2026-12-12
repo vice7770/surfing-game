@@ -3,6 +3,7 @@ import { BONES, MIDDLE_FINGER, type Side } from './rig/humanoidBones';
 import { orientBone } from './rig/orientBone';
 import { solveTwoBone } from './rig/twoBoneIk';
 import type { BeachFootPlacement } from './BeachWalkRig';
+import { ROUND3_TUNING } from './beachRunGait';
 
 /**
  * Beach run round 2 (`?beachWalk=run`): the body for the walk-to-run gait. The walker (`BeachRunStepper`) places the
@@ -60,13 +61,14 @@ const SOLE_SPAN = 0.1;
 /** The trunk's turn each segment of the hips-to-neck line takes, as a share of the lean (pelvis, three spine bones). */
 const SEGMENT_SHARE = [PELVIS_LEAN, ...SPINE_SHARE.map((share) => PELVIS_LEAN + (1 - PELVIS_LEAN) * share)] as const;
 /**
- * The free hand's finger curl (rad, knuckle to tip; the thumb's three joints), relaxed at a walk and loosely cupped at
- * a run, as in the walking and running footage (the hand never opens flat, nor closes to a fist).
+ * The free hand's finger curl (rad, knuckle to tip; the thumb's three joints): relaxed and a little curled at a walk;
+ * at a run a loose fist, the fingers curled into the palm with the thumb resting over them and nothing clenched, as the
+ * running footage shows at the front of each swing (Pexels 7660363, 8-11 s).
  */
-const FINGER_WALK = [0.32, 0.42, 0.22] as const;
-const FINGER_RUN = [0.62, 0.86, 0.42] as const;
+const FINGER_WALK = [0.35, 0.5, 0.25] as const;
+const FINGER_RUN = [0.95, 1.25, 0.6] as const;
 const THUMB_WALK = [0.12, 0.18, 0.12] as const;
-const THUMB_RUN = [0.22, 0.3, 0.22] as const;
+const THUMB_RUN = [0.35, 0.4, 0.3] as const;
 
 interface Joint { bone: Bone; axis: Vector3; hint: Vector3 }
 interface Limb {
@@ -271,8 +273,8 @@ export class BeachRunRig {
     // Its fingers: relaxed walking, loosely cupped running (each joint curls about its own X, as the carrying hand's).
     const h = Math.max(0, Math.min(1, pose.handRun));
     for (const f of this.freeFingers) {
-      const angle = f.finger === 0 ? THUMB_WALK[f.joint] + (THUMB_RUN[f.joint] - THUMB_WALK[f.joint]) * h
-        : FINGER_WALK[f.joint] + (FINGER_RUN[f.joint] - FINGER_WALK[f.joint]) * h;
+      const angle = ROUND3_TUNING.fingerCurl * (f.finger === 0 ? THUMB_WALK[f.joint] + (THUMB_RUN[f.joint] - THUMB_WALK[f.joint]) * h
+        : FINGER_WALK[f.joint] + (FINGER_RUN[f.joint] - FINGER_WALK[f.joint]) * h);
       f.bone.quaternion.copy(f.rest).multiply(this.turn.setFromAxisAngle(ACROSS, angle));
     }
 

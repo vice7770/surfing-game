@@ -123,7 +123,7 @@ describe('hills', () => {
     expect(lean['run 0.1'] - lean['run 0']).toBeGreaterThan(lean['walk 0.1'] - lean['walk 0'] + 1);
   }, 120000);
 
-  it('the gait at one speed: uphill quicker, shorter steps and a shorter flight; downhill the reverse (Vernillo et al. 2017)', () => {
+  it('the gait at one speed: uphill quicker, shorter steps and a shorter flight; downhill the reverse (Padulo et al. 2013)', () => {
     const level = runGait(3.6, createRunGait());
     const up = runGait(3.6, createRunGait(), { soft: 0, grade: 0.07 });
     const down = runGait(3.6, createRunGait(), { soft: 0, grade: -0.07 });
@@ -187,7 +187,7 @@ describe('the free hand', () => {
     const end = tip.clone().sub(last).normalize();
     return Math.acos(Math.max(-1, Math.min(1, hand.dot(end)))) * DEG;
   };
-  it.each(BODIES)('%s: relaxed and slightly curled walking, loosely cupped running, never flat or a fist', async (id) => {
+  it.each(BODIES)('%s: relaxed and slightly curled walking, a loose fist running, never flat', async (id) => {
     const rows: string[] = [];
     const { walker, root, bone } = await runner(id);
     root.updateMatrixWorld(true);
@@ -207,8 +207,8 @@ describe('the free hand', () => {
     print(id, 'free hand, middle finger bent: ' + rows.join(', '));
     expect(bends.walk).toBeGreaterThan(35);
     expect(bends.walk).toBeLessThan(75);
-    expect(bends.run).toBeGreaterThan(bends.walk + 25);
-    expect(bends.run).toBeLessThan(130);
+    expect(bends.run).toBeGreaterThan(bends.walk + 50);
+    expect(bends.run).toBeLessThan(175);
   }, 60000);
 });
 
@@ -261,9 +261,21 @@ describe('the bar', () => {
       if (i >= 60 * (seconds - 2) && Object.keys(before).length) for (const k of Object.keys(now)) moved = Math.max(moved, now[k].distanceTo(before[k]));
       before = now;
     }
+    // The board where the walker stopped: how far its nose reaches past the wall (left open: only the feet are kept out).
+    let board = 0;
+    const p = new Vector3();
+    (walker as unknown as { board: import('three').Object3D }).board.traverse((o) => {
+      const mesh = o as unknown as { isMesh?: boolean; geometry?: { attributes: { position: { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } } }; matrixWorld: import('three').Matrix4 };
+      if (!mesh.isMesh || !mesh.geometry) return;
+      const pos = mesh.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i += 7) {
+        p.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(mesh.matrixWorld);
+        if (bar.blocked(p.x, p.z) && p.y - ground.heightAt(p.x, p.z) < 2.2) board = Math.max(board, gap(p.x, p.z));
+      }
+    });
     const tips = (['left', 'right'] as const).map((side) => -gap(footPoints(bone, side).tip.x, footPoints(bone, side).tip.z));
     const balls = (['left', 'right'] as const).map((side) => -gap(footPoints(bone, side).ball.x, footPoints(bone, side).ball.z));
-    return { deepest, deepestRoot, moved, fastest, root: -gap(walker.position.x, walker.position.z), tip: Math.min(...tips), ball: Math.min(...balls) };
+    return { board, deepest, deepestRoot, moved, fastest, root: -gap(walker.position.x, walker.position.z), tip: Math.min(...tips), ball: Math.min(...balls) };
   }
   const cm = (v: number) => `${(v * 100).toFixed(1)} cm`;
 
@@ -271,7 +283,7 @@ describe('the bar', () => {
     for (const { name, z } of [{ name: 'kiosk', z: bar.z }, { name: 'canopy', z: bar.z - 4.9 }]) {
       for (const pace of [WALK_PACE, 1]) {
         const r = await drive(id, new Vector3(bar.x - 14, 0, z), Math.PI / 2, () => new Vector3(pace, 0, 0), 13);
-        print(id, `${name} at pace ${pace}: toes' tip ${cm(r.tip)} short, ball ${cm(r.ball)}, root ${cm(r.root)}; deepest foot point ${Number.isFinite(r.deepest) ? cm(r.deepest) + ' in' : 'never in'}; still for the last 2 s (${(r.moved * 1000).toFixed(1)} mm)`);
+        print(id, `${name} at pace ${pace}: toes' tip ${cm(r.tip)} short, ball ${cm(r.ball)}, root ${cm(r.root)}; deepest foot point ${Number.isFinite(r.deepest) ? cm(r.deepest) + ' in' : 'never in'}; still for the last 2 s (${(r.moved * 1000).toFixed(1)} mm); the board's nose ${cm(r.board)} past the wall`);
         expect(r.deepest).toBe(-Infinity);
         expect(r.tip).toBeLessThan(0.04);
         expect(r.moved).toBeLessThan(0.001);

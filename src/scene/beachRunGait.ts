@@ -89,18 +89,26 @@ export interface GroundFeel {
 const FIRM: GroundFeel = { soft: 0, grade: 0 };
 
 /**
- * The share of the stick's speed the ground allows. Soft dry sand: about 10 % slower at a walk (preferred walking
- * speed 1.21 against 1.34 m/s on firm ground, and slowest on the deepest-sinking sand: Grant et al. 2024), and 15 % at
- * a run (sand costs walkers 2.1-2.7 times and runners about 1.6 times the energy of a hard floor: Lejeune et al. 1998;
- * Zamparo et al. 1992). Uphill: 1.5 % slower per percent of grade (the cost of running rises steeply with grade:
- * Minetti et al. 2002), at most 30 %. Downhill keeps the speed (a gentle downhill is braked, not sped up).
+ * Round 3's three choices that are his to make, as scales on the shipped defaults (1): the hill lean's size, the soft
+ * sand's speed cut and the free hand's finger curl. Only the stills tool changes them (0 shows round 2's look);
+ * the game never does.
+ */
+export const ROUND3_TUNING = { hillLean: 1, softCut: 1, fingerCurl: 1 };
+
+/**
+ * The share of the stick's speed the ground allows. Soft dry sand: 10 % slower at a walk (preferred walking speed
+ * 1.21 against 1.34 m/s on stable ground: Jafarnezhadgero et al. 2019; slowest on the deepest-sinking sand: Grant et
+ * al. 2024), and 15 % at a run, the model's choice (sand costs walkers 2.1-2.7 times the energy of a hard surface and
+ * runners 1.6 times: Lejeune et al. 1998; about 1.8 and 1.2 times: Zamparo et al. 1992). Uphill: 1.5 % slower per
+ * percent of grade, at most 30 %, the model's choice (the cost of running rises steeply with grade: Minetti et al.
+ * 2002). Downhill keeps the speed. Full references in docs/research/new-rider/beach/2026-12-11-board-carry-walk.md.
  */
 export function groundSpeedShare(speed: number, ground: GroundFeel = FIRM): number {
   return softShare(speed, ground.soft) * hillShare(ground.grade);
 }
 
 function softShare(speed: number, soft: number): number {
-  return 1 - Math.max(0, Math.min(1, soft)) * mix(0.10, 0.15, smooth((speed - 1.35) / (TOP_SPEED - 1.35)));
+  return 1 - ROUND3_TUNING.softCut * Math.max(0, Math.min(1, soft)) * mix(0.10, 0.15, smooth((speed - 1.35) / (TOP_SPEED - 1.35)));
 }
 
 function hillShare(grade: number): number {
@@ -115,13 +123,13 @@ export function groundAcceleration(ground: GroundFeel = FIRM): number {
 /**
  * The trunk's lean from vertical (rad, + forward) that a slope adds, at a speed: forward going up, back going down.
  * About the slope's own angle at a run uphill (the push that lifts the body leans it, as the push that speeds it up
- * does), less at a walk, and 0.6 of that back going down. Leroux et al. 2002 (walking, 0-10 % grades) and the trail
- * study cited by Vernillo et al. 2017 report the direction; the size here is the model's.
+ * does), less at a walk, and 0.6 of that back going down. Leroux et al. 2002 (walking at -10 to +10 %: the trunk and
+ * pelvis tilt progressively forward uphill and backward downhill) gives the direction; the size is the model's.
  */
 export function hillLean(speed: number, grade: number): number {
   const k = 0.4 + 0.6 * Math.min(1, Math.max(0, speed) / TOP_SPEED);
   const angle = Math.atan(grade);
-  return k * (angle >= 0 ? angle : 0.6 * angle);
+  return ROUND3_TUNING.hillLean * k * (angle >= 0 ? angle : 0.6 * angle);
 }
 
 /**
@@ -151,12 +159,13 @@ export function runGait(speed: number, out: RunGait, ground: GroundFeel = FIRM):
   const walkCadence = 1.35 + 0.42 * Math.min(asked, 2.3);
   const runCadence = 2.35 + 0.13 * asked;
   // Soft sand: a longer cycle (Grant et al. 2024: the cycle lengthens on dry sand against a hard floor and wet sand).
-  // Uphill at the same speed: about 4.5 % more steps (so 4.3 % shorter ones) at a 7 % grade; downhill fewer, longer
-  // steps (Vernillo et al. 2017).
+  // Uphill at the same speed: 4.5 % more steps (so 4.3 % shorter ones) at a 7 % grade and 4.17 m/s (Padulo et al.
+  // 2013, cited by Lu et al. 2025); downhill fewer, longer steps (the model's 0.4 of that, mirrored).
   const hillCadence = grade >= 0 ? 1 + 0.64 * grade : 1 + 0.4 * grade;
   out.cadence = mix(walkCadence, runCadence, r) * (1 - 0.04 * soft) * hillCadence;
   // Stance 62-66 % of the stride walking, 38-42 % running (a flight of about a quarter of each step). The foot stays
-  // down longer on yielding sand, and uphill the flight shortens (14 % less at a 7 % grade: Vernillo et al. 2017).
+  // down longer on yielding sand (the model's), and uphill the flight shortens (13.7 % less at a 7 % grade: Padulo et
+  // al. 2013, cited by Lu et al. 2025).
   out.duty = mix(0.68 - 0.045 * Math.min(v, 2.3), 0.46 - 0.028 * v, r) + 0.03 * soft * r + 0.27 * Math.max(0, grade) * r;
   out.landAhead = mix(0.42, 0.36, r);
   // The hips ride 4-5 cm walking (highest over the planted foot), 6-7 cm running (lowest over it). On soft sand the
