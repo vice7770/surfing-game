@@ -7,6 +7,10 @@
 //   4 m, 3 m from tS 3 s and 5 m from tS 5.5 s. The `bk` row of a line arm adds `ln` (the slope, the holding bank, H, the
 //   frame's validity, aoc, vAway, the raw ask, the clamped ask and the next target, deg). Every other script and row is
 //   31718979's.
+// 3.9t Amendment A2 (line-design REGISTRATION.md §10): `hisway:lineA3e` and `lineA4e` enter as `hisway:bank20` (B 20, the
+//   V_RAMP ramp from the placement; their rows are A1's until then) and hand over at the first step with tS + STEP >= 1.0 s
+//   (LINE_HANDOVER) to A3's loop (kp 4, kv 9, H 4 m), its 25 deg/s limit starting from the last target. On A4e the yaw
+//   hand is measured but not served from that same step.
 // 3.9q phase 22 (REGISTRATION.md amendment AE): `facePicture` added to `RIDER_KEYS`, so a variant's
 //   `&facePicture=on|righting` (the game's own off-by-default switch, `src/physics/facePicture.ts`) reaches the rider.
 //   Nothing else changes; unset, the probe is phase 21's.
@@ -515,7 +519,9 @@ const emit = (line: unknown): void => {
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
 interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; line?: LineLoop }
 /** 3.9t gate A: the bank hand's target made a function of the height (`hisway:lineA2` to `lineA5`). */
-interface LineLoop { arm: string; kp: number; kv: number; yaw: boolean; step: boolean }
+interface LineLoop { arm: string; kp: number; kv: number; yaw: boolean; step: boolean; entry?: boolean }
+/** 3.9t Amendment A2: the hand-over from `bank20`'s entry to the loop, on the first step whose next time reaches 1.0 s. */
+const LINE_HANDOVER = 1.0;
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -548,6 +554,14 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
     const arm = lineMatch[1];
     const line: LineLoop = { arm, kp: arm === 'A2' ? 2 : 4, kv: arm === 'A2' ? 6 : 9, yaw: arm !== 'A4', step: arm === 'A5' };
     return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, bankDeg: 0, line };
+  }
+  // 3.9t Amendment A2: A3e and A4e enter as `hisway:bank20` (bankDeg 20, the V_RAMP ramp from the placement) and hand over
+  // to A3's loop at the first step whose next time reaches 1.0 s; A4e's yaw hand stops being served at that same step.
+  const entryMatch = /^hisway:line(A3e|A4e)$/.exec(name);
+  if (entryMatch) {
+    const arm = entryMatch[1];
+    const line: LineLoop = { arm, kp: 4, kv: 9, yaw: arm !== 'A4e', step: false, entry: true };
+    return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, band: 'slip', slipDeg: 0, bankDeg: 20, line };
   }
   // 3.9q phase 15: a constant push on the board's tilt, with the yaw held at slide 0 (amendment W).
   const pushMatch = /^hisway:(rail|nose)(10|20|40)$/.exec(name);
@@ -2089,7 +2103,8 @@ function organicMode(): void {
     }
     // The next step's setting.
     st.n = n; st.s = s; st.t = t;
-    if (line && frame) Object.assign(row, lineTarget(st, n, tS, line, frame));
+    // A2: an entry arm runs A1's target (and writes A1's row) until the hand-over step, then the loop from the last target.
+    if (line && frame && !(line.entry && tS + STEP < LINE_HANDOVER)) Object.assign(row, lineTarget(st, n, tS, line, frame));
     else st.tgt = st.b0 + ((deg * Math.PI) / 180 - st.b0) * Math.min(1, (tS + STEP) / V_RAMP);
     st.armed = true;
     st.w0 = null; st.wE = null;
@@ -2485,7 +2500,9 @@ function organicMode(): void {
     }
     // 3.9q phase 13 (amendment U): the slide's hold, after every row of this step (only on `hisway:slip<N>`).
     if (rider.script.band === 'slip' && rider.standAt !== undefined && session.rider.attached && session.phase === 'standing') {
-      const shRow = slipHold(session, rider.script.slipDeg ?? 0, rider.script.line ? rider.script.line.yaw : true);
+      const ln = rider.script.line;
+      const serve = !ln || ln.yaw || (ln.entry === true && t - rider.standAt + STEP < LINE_HANDOVER);
+      const shRow = slipHold(session, rider.script.slipDeg ?? 0, serve);
       if (shRow) emit({ kind: 'sh', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...shRow });
       // 3.9q phase 16 (amendment X): the added-mass entry's split for the step just run.
       if (AMTAP) {

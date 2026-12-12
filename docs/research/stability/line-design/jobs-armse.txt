@@ -1,0 +1,5 @@
+# 3.9t gate A, the entry re-run (REGISTRATION §10, Amendment A2): A0 slip0, A1 bank20, A3e hisway:lineA3e and A4e hisway:lineA4e on phase 16's address (a). Big seeds 1-4, one process per seed carrying every arm on the same sea. Run under nice -n 15, at most four at once.
+armse|A0=@1,8|1|big|hisway:slip0,hisway:bank20,hisway:lineA3e,hisway:lineA4e||<scratch>/bin/line-probe-e.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+armse|A0=@1,8|2|big|hisway:slip0,hisway:bank20,hisway:lineA3e,hisway:lineA4e||<scratch>/bin/line-probe-e.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+armse|A0=@1,8|3|big|hisway:slip0,hisway:bank20,hisway:lineA3e,hisway:lineA4e||<scratch>/bin/line-probe-e.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
+armse|A0=@1,8|4|big|hisway:slip0,hisway:bank20,hisway:lineA3e,hisway:lineA4e||<scratch>/bin/line-probe-e.mjs|PEEL=on,FINTAP=on,PITCH=on,KNOBS=fins=1,SLIPHOLD=sys,AMTAP=on,HANDS=yaw+bank+push
