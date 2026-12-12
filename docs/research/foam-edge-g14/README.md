@@ -238,3 +238,57 @@ sea from his camera, cropped to the run-ups. Each crop has the start of the bran
 
 The cut does not flicker. No entry blinks in or out because of it, and no toe jumps a cell back and forth.
 
+
+## Coordinator's review, Claude Opus 5.5 (2026-12-12, about 07:02 UTC, signed)
+
+**Accepted for his pick:** the fix (a)+(b), and step (c) behind `?bandReach=lens`. Nothing changes in his game until
+he picks; this branch is not merged into his ride build.
+
+**Checked against the source** (7c7caa80, 522abd8f and af330353, against 2074edf4):
+- **(a):** `remember()` stores `cReach`, the farthest any piece reaches below its own base. It no longer measures
+  below the oldest piece's base.
+- **(b):** `clipToWater` runs in the band's call site after the build. It cuts each drawn entry at the first cell
+  under `DRAWN_BAND.dryDepth` (0.02 m) from its crest shoreward. An entry whose crest is dry, or that would keep under
+  5 cm, is not drawn.
+- **(c):** `ownReach` is set only by `bandReach: 'lens'`. With it off, the branch draws (a)+(b).
+- **The room:** online rooms pin `bandReach: undefined` in `src/main.ts`.
+- **What changed:** only the band's path, its switch, the room pin, and its tests and probes.
+
+**Checked in the pictures:**
+- **Big, 366.3 s:**
+  - The fix clears the right bar's patch on the sand.
+  - The bowl's comb stays with the fix alone. Its teeth stand on 2–6 cm of water, and from his camera they read as
+    foam on the beach.
+  - (c) clears the comb to two small teeth and trims the bores' saw teeth.
+- **Big, 383.9 s:** the two streaks up the beach are gone with the fix.
+- **Practice, 337.4 s:** (c)'s difference is a few small bits at the bores' far edges.
+- **The strip sheets:** the cut holds still from frame to frame. The bowl's teeth change only when the next bore
+  comes, and alike in both rows.
+
+**My three refinements, closed:**
+1. **The dry line is the look's own sand line** (2 cm: `WaterSurface.ts:165`, `sandTexture.ts:77`), not the solver's
+   0.1 mm film. The cut does not flicker:
+   - the toggles near the edge are the same with and without the cut;
+   - no cut toe moved a cell and straight back.
+2. **The fray and the toe's wander can't put a cut toe back on the sand.** The wander is at most 0.42 m at 4 standard
+   deviations, and the fray only scales.
+3. **(a)'s changes on water are reported apart:**
+   - At Big, 0.7 % of entries change, by a median of 1.2 m. The largest, 62.6 m, are the runaways.
+   - At Practice, none change.
+
+**For him: "Use the foam fix?" My recommendation is the fix with (c).**
+- (c) is what clears the comb he would see at Big. At his Practice sea it changes the picture by a few small bits.
+- **Its cost, said plainly:**
+  - 14.5 % less drawn white at Big, and 9.8 % at Practice.
+  - Most of it is in the inner surf, 0.5–1.5 m deep: 23 % and 14 % there.
+  - Where waves break, the loss is 4.5 % and 2.2 %.
+- **The frame rate** is the same on all three arms: 60 fps at his address, sea 1.00.
+
+**At the merge, if he picks it:**
+- Apply the edit to G11's record on the ride build in the same merge. Phase 0d's "What changed" then says:
+  - the reach is measured below each piece's own crest line;
+  - `clipToWater` cuts at `DRAWN_BAND.dryDepth`;
+  - `?bandReach=lens` is optional.
+- If he picks (c), add `&bandReach=lens` to his address.
+
+**Living docs:** none is concerned until he accepts. The pickup records the round.
