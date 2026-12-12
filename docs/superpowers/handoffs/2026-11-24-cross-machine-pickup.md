@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 00:46 UTC (wave track): W4, waves in the Canyon's middle; the advisor's design is being read.**
+  - **His word** (00:36:57 UTC, with a screenshot): "this color of the see is interrupted i want that middle to filled with waves so the area makes sense."
+  - **What the middle is:** he rides version B (`?canyonWaves=true`, `CANYON_B`).
+    - Its middle is the plain 5 m floor, from about x −9 to 64, between the reef bowl and the downcoast A-frame.
+    - At Medium the sets break about 2.5 m deep, so the swell crosses that floor unbroken.
+    - Version C, the default, filled this middle with one long bank; he found its waves "too scattered" (2026-11-05).
+  - **The round:** branch `claude/canyon-middle`, from the ride build 2074edf4. The question and his pictures are at ffc4861f (`docs/research/canyon-middle-2026-12-12/`).
+    - The water-physics advisor reads on Fable at xhigh (rule 18). It reads only, so G13's window is undisturbed.
+    - A builder (Fable, xhigh) then builds the pick behind a switch, off by default, and the pictures go to him.
+  - **Open:** if he meant only that the swell should show crossing the middle, unbroken, the round becomes a look change.
+- **Status, 2026-12-12, about 00:30 UTC (look track): G13's timing window (B1) runs; the surfer track is paused.**
+  - **A2's stills** are done (`claude/look-g13` 07b4f6a7), untimed until B1: softer bar edges, turbidity 2, and the edge band handing over between 16 and 60 m. None of them shows at rider height.
+  - **The window** started at 00:30, after the surfer track paused at 00:29:38 (part 7 frozen, the designer and the clip 42 reader held). It lasts about 32 minutes.
+  - **Next:** "window done" releases the surfer track; the cost table and A2's costs then go to him with the pictures.
 - **Status, 2026-12-12, about 00:26 UTC (surfer track): clip 42 (his Short `n9_3SR8bXEg`) is being read.**
   - **His word** (00:19:56 UTC, through the orchestration): "this video explain in video and audio that turn and snap".
   - **The reader:** Sonnet at default effort, under the surf-video-read skill, on `claude/video-ref-42` (from the-record 79412da0, where the registry gained row 42).
