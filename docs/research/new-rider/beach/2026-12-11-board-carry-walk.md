@@ -318,3 +318,9 @@ from standing, in 4–6 of 16 directions. He would meet that at once.
 **Next:**
 - Main goes into his ride build once he stops surfing, so his game does not reload mid-ride.
 - Then the game sheet and the frame rate run in a GPU window.
+
+**Update, about 13:11 UTC (coordinator):** he closed the walk work. His words were "im done with the beach walk" and "kill the port if needed and go with all other work".
+- The game sheet stopped part-way and is not committed.
+- The frame-rate run was not made.
+- `?beachWalk=full` stays in main, off by default.
+- The open items above stay open.
