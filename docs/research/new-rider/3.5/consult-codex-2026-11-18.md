@@ -11992,7 +11992,9 @@ The designer's figures will replace them at phase 2's review.
 **My checks:**
 - **Reproduced:** every reader's tables re-run byte-identical (flat water, D70, the climbs, the face).
 - **Recounted from the raw rows with my own reader:** F2 on flat water, the plain carve, and T4's missing labels (each a rider who fell sooner than today's on the same ride).
-- **F1** on a second reading of the heading: tenths of a degree from the designer's, and nothing near 45°.
+- **F1**, read again from the `o` rows as the turn since the press: it gives the designer's medians exactly, once a row stands for the end of its step. Nothing comes near 45°.
+  - *Corrected at 02:55 UTC:* this line first said "tenths of a degree from the designer's". My first reading took the row one step later, and was up to 0.7° off on the entry arms and 1.3° on D70.
+- **D70's board swings back the wrong way**, which the README's text omits and its pace table shows. It turns most, 9–11°, at +0.42–0.45 s, passes back through its start at +0.55–0.58 s, and turns 21–30° the other way before the falls.
 - **C3's exception** recounted. "Not the law's" is not shown, because A0 has no rows to read the same way, but it moves no verdict.
 - **The ankle's constants** checked against `AttachedRider.ts` at 2074edf4. Smoke 4's rows confirm the rail's relative pace. 3.3k's `?ankleRange` is the prior attempt any widening must read.
 - **The slip bounds:** the designer's corrected sketch differs from the advisor's at 7 m/s (34° against 14° at a 45° lean) because it also counts the fins level and lets the high-side fin dry. I adopted the designer's.
