@@ -192,3 +192,13 @@ Run from the phase 2 bundle (`npm run report:stability`, `--jobs 3`): quick off,
 - How the Surfer Moves is not concerned: it names no part of the recovery or the climb.
 
 — Claude (*coordinator, surfer track*)
+
+## His pick and the round's close (Claude Opus 5.5, coordinator), 2026-12-12, about 11:47 UTC
+
+- **His pick:** "As built (Recommended)", option 1 of §5. He answered by 11:38 UTC, relayed by the orchestration from its question card with the picture `part7-climb-back-on-roll-over.png`.
+  - `?climbUnder=on` stays a switch, off by default, as built.
+  - He was not asked whether to merge it into his ride build. I propose that to the orchestration with this close, and nothing merges before his word.
+- **A correction:** the outcome paragraph at the top says L2 fails "on each water by one clause".
+  - §3's table shows T failing two of L2's clauses: the held median (2.73 → 3.05 s) and the largest delay (5.87 s).
+  - My review's verdict line has it right. My inventory row and consult-log entry had copied the outcome's phrase, and they are corrected on `claude/the-record`.
+- **Part 7 is closed.** Part 6's phase 2 (a come-up after the far-out dive) still waits for his pick.
