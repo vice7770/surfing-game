@@ -39,6 +39,9 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   const plank = new BoxGeometry();
   const post = new CylinderGeometry(0.5, 0.5, 1, 14);
   const ball = new SphereGeometry(0.5, 12, 8);
+  const bottle = new CylinderGeometry(0.5, 0.5, 1, 20);
+  const fitting = new CylinderGeometry(0.5, 0.5, 1, 20);
+  const boardShell = new SphereGeometry(0.5, 32, 24);
   const lamp = new SphereGeometry(0.5, 12, 8);
   const batches = new Map<BufferGeometry, { transforms: number[]; colors: Color[] }>();
   const part = new Object3D();
@@ -76,8 +79,9 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
       const a = -3 + i * 0.165;
       const size = 0.17 + rand() * 0.1;
       const tint = ['#493428', '#32766c', '#d2a35a'][Math.floor(rand() * 3)];
-      add(post, tint, a, h + 0.04 + size / 2, -1.38, 0.085, size, 0.085);
-      add(post, tint, a, h + size + 0.08, -1.38, 0.04, 0.1, 0.04);
+      add(bottle, tint, a, h + 0.04 + size / 2, -1.38, 0.085, size, 0.085);
+      add(bottle, tint, a, h + size + 0.08, -1.38, 0.04, 0.1, 0.04);
+      add(fitting, '#ecd099', a, h + size + 0.14, -1.38, 0.047, 0.022, 0.047);
       add(post, cream, a, h + 0.13, -1.38, 0.087, 0.074, 0.087);
     }
   }
@@ -98,7 +102,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
       3.16, 0.55, 0.014, 0.014, 0, 0, 0.0195 * (i + 0.5));
   }
   // An offshore wind indicator on the seaward corner.
-  add(post, cream, -3.48, 3.73, 1.65, 0.048, 2.45, 0.048);
+  add(fitting, cream, -3.48, 3.73, 1.65, 0.048, 2.45, 0.048);
   for (let i = 0; i < 7; i++) {
     const r = 0.27 - i * 0.026;
     add(post, i % 2 ? cream : clay, -3.58 - i * 0.19, 4.73 - i * 0.045, 1.65, r, 0.205, r, 0, 0, 1.8);
@@ -155,7 +159,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   [cream, clay, '#59819a'].forEach((color, i) => {
     const a = -5.25 + 0.58 * i;
     const h = sand(a, 0.25) + 1.02;
-    add(ball, color, a, h, 0, 0.54, 2.18, 0.11, -0.23);
+    add(boardShell, color, a, h, 0, 0.54, 2.18, 0.11, -0.23);
     add(box, oak, a, h, 0.052, 0.012, 1.9, 0.008, -0.23);
   });
 
@@ -199,7 +203,8 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     const h = sand(a, b);
     shadow(a, b, 3.45, 3.45);
     if (index === 2) return picnic(a, b, h);
-    add(post, oak, a, h + 1.21, b, 0.065, 2.5, 0.065);
+    add(fitting, '#bcb8ac', a, h + 1.21, b, 0.065, 2.5, 0.065);
+    add(fitting, '#d3c7ac', a, h + 0.77, b, 1.058, 0.024, 1.058);
     add(post, oak, a, h + 0.77, b, 1.05, 0.08, 1.05);
     for (let i = 0; i < 12; i++) {
       add(panel, i % 2 ? cream : index === 1 ? navy : '#cba467', a, h + 2.25, b, 1.47, 1, 1.47, 0, i * Math.PI / 6);
@@ -302,14 +307,18 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   const finishes = beachMaterials(root, grainMap, sunHeight);
   finishes.setDetail(detail);
   root.add(new Mesh(dunes, finishes.sand));
+  const surfaces = new Map<BufferGeometry, MeshStandardMaterial>([
+    [plank, finishes.wood], [lamp, finishes.bulb], [bottle, finishes.glass],
+    [fitting, finishes.metal], [boardShell, finishes.resin],
+  ]);
   for (const [geometry, { transforms, colors }] of batches) {
-    const mesh = new InstancedMesh(geometry, geometry === plank ? finishes.wood : geometry === lamp ? finishes.bulb : material, colors.length);
+    const mesh = new InstancedMesh(geometry, surfaces.get(geometry) ?? material, colors.length);
     mesh.instanceMatrix.array.set(transforms);
     colors.forEach((color, i) => mesh.setColorAt(i, color));
     root.add(mesh);
   }
   return {
-    root, blocked, setDetail: finishes.setDetail,
+    root, blocked, sun: finishes.sun, setDetail: finishes.setDetail,
     dispose() {
       root.removeFromParent();
       letters.dispose();

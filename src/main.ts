@@ -527,6 +527,7 @@ class SurfGame {
     if (!started || !host) return false;
     const terrain = beachGround(host, settings.tide);
     const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', TIMES[conditions.time].sunHeight);
+    bar.sun.copy(this.currentSunDirection());
     this.beachBar = bar;
     this.scene.add(bar.root);
     this.beachTerrain = {
@@ -1365,6 +1366,7 @@ class SurfGame {
   private refreshSun(): void {
     const direction = this.photoSky.ready ? this.photoSky.sunDirection.clone() : this.environment.sunPosition.clone().normalize();
     const radiance = this.sunlight.color.clone().multiplyScalar(this.sunlight.intensity);
+    this.beachBar?.sun.copy(direction);
     this.water.setSun(direction, radiance);
     this.physicalMode.farField.setSun(direction, radiance);
     this.physicalMode.spray.setSun(direction, radiance);

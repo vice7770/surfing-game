@@ -44,3 +44,24 @@ it('loads only the requested maps, lights the counter at dusk and ignores late l
     loader.mockRestore();
   }
 });
+
+it('keeps the beach colour at every tier and reserves clearcoat for high detail', () => {
+  const loader = vi.spyOn(TextureLoader.prototype, 'load').mockImplementation((_, ready) => {
+    const map = new Texture<HTMLImageElement>();
+    ready?.(map);
+    return map;
+  });
+  const bar = beachMaterials(new Group(), new Texture(), 0.8);
+  try {
+    for (const tier of ['medium', 'high', 'ultra', 'low'] as const) {
+      bar.setDetail(tier);
+      expect(bar.sand.color.getHexString()).toBe('d6c69c');
+      expect(bar.glass.roughness).toBeLessThan(bar.wood.roughness);
+      expect(bar.metal.metalness).toBeGreaterThan(0.8);
+      expect(bar.resin.clearcoat > 0).toBe(tier === 'high' || tier === 'ultra');
+    }
+  } finally {
+    bar.dispose();
+    loader.mockRestore();
+  }
+});

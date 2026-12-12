@@ -1,8 +1,11 @@
 import {
-  Color, MeshStandardMaterial, PointLight, RepeatWrapping, SRGBColorSpace, TextureLoader,
+  Color, MeshPhysicalMaterial, MeshStandardMaterial, Vector3, PointLight, RepeatWrapping, SRGBColorSpace, TextureLoader,
   type Group, type Texture,
 } from 'three';
 import type { ConcretePreset } from '../game/Settings';
+
+import { canyonSandDetailMap, DRY_SAND_COLOR, sandTextureFragment, sandTexturePars } from './water/sandTexture';
+import { hazeMaterial } from './water/hazeLand';
 
 export const BEACH_DETAIL = {
   low:    { size: 0, normals: false, filtering: 1, lamps: 0 },
@@ -14,11 +17,48 @@ export const BEACH_DETAIL = {
 /** Keep scanned materials local to a beach visit. The procedural finish also
  * covers slow or failed loads. A preset switch retires pending requests. */
 export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
-  const wood = new MeshStandardMaterial({ roughness: 0.81, map: grain });
-  const sand = new MeshStandardMaterial({ roughness: 0.98, color: '#e1c79d' });
+  const wood = new MeshStandardMaterial({ roughness: 0.6, map: grain });
+  const glass = new MeshPhysicalMaterial({ roughness: 0.16, ior: 1.52, clearcoat: 0.45, clearcoatRoughness: 0.1 });
+  const metal = new MeshStandardMaterial({ metalness: 0.88, roughness: 0.24 });
+  const resin = new MeshPhysicalMaterial({ roughness: 0.34, clearcoat: 0.86, clearcoatRoughness: 0.18 });
+  const sand = new MeshStandardMaterial({ roughness: 0.98, color: DRY_SAND_COLOR });
   wood.normalScale.setScalar(0.7);
   sand.normalScale.setScalar(0.26);
-  sand.emissive.setRGB(0.085, 0.056, 0.023);
+
+  // The flat beach uses unlit sand. Match it exactly at the toe and let the
+  // slope pick up directional light and extra scan relief above the join.
+  const sun = new Vector3(0, 1, 0);
+  sand.onBeforeCompile = shader => {
+    shader.uniforms.waterSunDirection = { value: sun };
+    shader.uniforms.canyonSandDetail = canyonSandDetailMap();
+    shader.uniforms.sandTide = { value: 0 };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vSeabedWorld;
+        varying float vSeabedSand;
+        varying float vSlope;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vSeabedWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vSeabedSand = 1.0;
+        vSlope = smoothstep(0.18, 0.68, uv.x);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vSeabedWorld;
+        varying float vSlope;
+        uniform vec3 waterSunDirection;
+        ${sandTexturePars}`)
+      .replace('#include <map_fragment>', `
+        #ifdef USE_MAP
+          float grain = dot(texture2D(map, vMapUv).rgb, vec3(0.2126, 0.7152, 0.0722));
+          diffuseColor.rgb *= 1.0 + vSlope * clamp((grain - 0.24) * 0.48, -0.07, 0.07);
+        #endif
+        ${sandTextureFragment(false)}`)
+      .replace('#include <opaque_fragment>', `
+        outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.32 * vSlope);
+        #include <opaque_fragment>`);
+  };
+  sand.customProgramCacheKey = () => 'canyon-dune';
+  hazeMaterial(sand);
 
   // The scan's boards run along U. Project each instanced beam in metres,
   // with grain along its longest visible axis and a different offset per cut.
@@ -52,7 +92,6 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
     wood.map = grain;
     sand.map = wood.normalMap = sand.normalMap = null;
     wood.color.set(0xffffff);
-    sand.color.set('#e1c79d');
     wood.needsUpdate = sand.needsUpdate = true;
   }
   function setDetail(detail: ConcretePreset) {
@@ -60,6 +99,9 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
     clear();
     active = detail;
     const { size, normals, filtering, lamps } = BEACH_DETAIL[detail];
+    glass.clearcoat = normals ? 0.45 : 0;
+    resin.clearcoat = normals ? 0.86 : 0;
+    glass.needsUpdate = resin.needsUpdate = true;
     if (!size) return;
     if (evening && lamps) {
       for (const x of lamps === 3 ? [-2.5, -0.5, 1.5] : [-0.5]) {
@@ -90,16 +132,19 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
     // Balance the dark scans against the sun-bleached timber and local sand.
     for (const normal of normals ? [false, true] : [false]) {
       load('wood', wood, new Color(3.35, 3.8, 4.3), normal);
-      load('sand', sand, new Color(3.05, 2.64, 1.84), normal);
+      load('sand', sand, new Color(DRY_SAND_COLOR), normal);
     }
   }
   return {
-    wood, sand, bulb, setDetail,
+    wood, sand, bulb, glass, metal, resin, sun, setDetail,
     dispose() {
       clear();
       wood.dispose();
       sand.dispose();
       bulb.dispose();
+      glass.dispose();
+      metal.dispose();
+      resin.dispose();
     },
   };
 }

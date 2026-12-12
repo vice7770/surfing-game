@@ -3,7 +3,7 @@ import { causticLookupPars, type CausticUniforms } from './CausticMap';
 import { buildGridGeometry } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
-import { canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
+import { DRY_SAND_COLOR, canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { wetSandFragment, wetSandPars } from './water/shoreline';
@@ -24,7 +24,7 @@ export interface SeabedWater {
 /** Static seabed of a physical spot, shaded from pale sand in the shallows to deep blue-green. */
 export class SpotSeabed {
   readonly mesh: Mesh<BufferGeometry, MeshBasicMaterial>;
-  private readonly shallow = new Color('#d6c69c');
+  private readonly shallow = new Color(DRY_SAND_COLOR);
   private readonly deep = new Color('#2f5f66');
   /**
    * A rock floor in the shallows, where the bed has one (`rockBed.ts`): the sand's colour scaled as the water's rock
