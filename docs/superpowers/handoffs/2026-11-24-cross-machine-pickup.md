@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 19:21 UTC (all tracks): his answers before he went out.**
+  - **G15, `faceLight=midday`:** "Yes, if it passes (Recommended)".
+    - If it passes my review (60 fps on High and Ultra, and no flicker, G8's 1 Hz line), I merge it into his ride build and add `&faceLight=midday` to his address.
+    - Otherwise it waits for him.
+  - **The uniform-keep fix:** "Yes, if it passes (Recommended)". If it passes review, it goes into his ride build.
+  - **Beach run round 3:** "Yes, start round 3 (Recommended)".
+    - It is dispatched on `claude/beach-run-3` from main 9cd801d8, on Opus at high, behind `?beachWalk=run`.
+    - Its items:
+      - dry soft sand shortens and slows the stride, using the wash's wetness;
+      - a lean into hills;
+      - the run's lean at 5–10° on all four bodies (now +4° on surfer1 and surfer2, +7° on surfer3 and surfer4);
+      - the free hand's fingers;
+      - the run's stop at the bar, and angled approaches.
+    - It uses ports 5261/5262 and CDP 9441, with the shared GPU lock. Merging it needs his word.
+  - **Power:** "It's plugged in". At 19:20 pmset read AC power, charging. The session keeps the Mac awake while work runs.
+  - **3.9t gate A re-run:** under Amendment A2 (frozen 196cb1b6, 19:12). The 30 rides started at 19:14, and the result is due in about 15–20 minutes.
 - **Status, 2026-12-12, about 19:14 UTC (surfer track): 3.9t Amendment A2 is frozen, and gate A's entry re-run is running.**
   - **His word:** "Re-run the entry (Recommended)", about 18:25 UTC.
   - **The amendment:** `claude/line-design` 196cb1b6 (REGISTRATION §10 and BRIEF-A2), registered at 19:12 UTC before any row. 1ab14462 took the local user name out of the brief.
