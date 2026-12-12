@@ -6,7 +6,7 @@ import { foamBodyConfig, foamBodySwitch } from '../scene/water/foamBody';
 import { CANYON } from './Bathymetry';
 import { frayBand } from './drawnEdges';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
-import { DRAWN_BAND, DrawnBandBuilder, applyClock, rampRun, type BandPieceLook } from './drawnBand';
+import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, rampRun, type BandPieceLook } from './drawnBand';
 import { BAND_LOOK_FIELD, BAND_LOOK_OLD, BAND_LOOK_STRIDE } from './SpillingCurl';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 
@@ -244,12 +244,54 @@ describe('the band drawn by crest: the memory of a crest\'s white (phase 0d, the
     expect(none[ROLLER_FIELD.scale]).toBe(0);
   });
 
+  it('remembers each piece\'s reach below its own crest line, so a piece that took the clock gives back no more (G14)', () => {
+    // A crest held still: its old id (white 5 m down from −100) and a younger id 0.9 m on, which takes the clock each build.
+    // Measured below the old id's line, the younger's toe gave back 0.9 m more every build (262 m at Big, seed 1).
+    const builder = new DrawnBandBuilder(NX, 1);
+    for (let k = 0; k < 20; k += 1) {
+      const time = 10 + k / 60;
+      builder.clear();
+      builder.add(10, entry(-100, 5, 1), 0, { base: -100, since: 3 + k / 60, age: 4, height: 2, direction: 1 });
+      const young = entry(-99.1, 1, 1);
+      if (builder.clock(10, -99.1, time, clock)) applyClock(young, 0, -99.1, clock);
+      builder.add(10, young, 0, { base: -99.1, since: 0.2, age: 0.5, height: 2, direction: 1 });
+      build2(builder, time);
+    }
+    expect(builder.clock(10, -99.1, 10 + 20 / 60, clock)).toBe(true);
+    expect(clock.reach).toBeCloseTo(5, 6);
+  });
+
   it('forgets everything when the time goes back (a sea restored)', () => {
     const builder = new DrawnBandBuilder(NX, 1);
     drawnAt(builder, 10, 3);
     expect(builder.clock(10, -100, 5, clock)).toBe(false);
     builder.clear();
     expect(build2(builder, 5).remembered).toBe(0);
+  });
+});
+
+describe('the band drawn by crest: the water\'s edge (G14)', () => {
+  it('cuts an entry at the water\'s edge, drops one whose crest is dry, and leaves entries on water as they were', () => {
+    const table = new Float32Array(ROLLER_SLOTS * NX * ROLLER_STRIDE);
+    const put = (slot: number, column: number, e: Float32Array) => table.set(e, (slot * NX + column) * ROLLER_STRIDE);
+    put(0, 5, entry(-20, 12, 1, 7));
+    put(1, 5, entry(-60, 8, 0.6, 7));
+    put(0, 6, entry(-3, 4, 1, 7));
+    put(0, 7, entry(-20, 12, 1, 7));
+    const before = table.slice();
+    // The water runs out at z −10 in columns 5 and 6, and nowhere in column 7.
+    const edge = (column: number, crest: number, toe: number) => (column === 7 || toe <= -10 ? toe : Math.max(crest, -10));
+    expect(clipToWater(table, NX, edge)).toBe(2);
+    expect(fieldAt(table, 0, 5, ROLLER_FIELD.length)).toBeCloseTo(10, 6);
+    expect(fieldAt(table, 0, 5, ROLLER_FIELD.crest)).toBe(-20);
+    expect(scaleAt(table, 0, 5)).toBe(1);
+    expect(scaleAt(table, 0, 6)).toBe(0);
+    // Untouched: the entry on water seaward of the edge, the column with no edge, everything but the cut fields.
+    for (const [slot, column] of [[1, 5], [0, 7]]) {
+      const o = (slot * NX + column) * ROLLER_STRIDE;
+      expect(Array.from(table.subarray(o, o + ROLLER_STRIDE))).toEqual(Array.from(before.subarray(o, o + ROLLER_STRIDE)));
+    }
+    expect(fieldAt(table, 0, 5, ROLLER_FIELD.thickness)).toBe(7);
   });
 });
 
@@ -278,6 +320,7 @@ describe('?foamBody=band in a Canyon sea', () => {
     };
     let drawn = 0;
     let lit = 0;
+    let dryUnder = 0;
     for (let frame = 1; frame <= 2 * 11 * 30; frame += 1) {
       off.step(1 / 30);
       on.step(1 / 30);
@@ -302,11 +345,22 @@ describe('?foamBody=band in a Canyon sea', () => {
         if (drawnOff[o + ROLLER_FIELD.scale] > 0) drawn += 1;
         if (drawnOn[o + ROLLER_FIELD.scale] > 0) lit += 1;
       }
+      // G14: every entry the band draws ends on water (no cell under `dryDepth` between its crest and its toe).
+      const { h, zCenters, nz } = on.solver;
+      for (let lens = 0; lens < size; lens += 1) {
+        const o = lens * ROLLER_STRIDE;
+        if (!(drawnOn[o + ROLLER_FIELD.scale] > 0)) continue;
+        const column = lens % nx;
+        const crest = drawnOn[o + ROLLER_FIELD.crest];
+        const toe = crest + drawnOn[o + ROLLER_FIELD.length];
+        for (let iz = 0; iz < nz; iz += 1) if (zCenters[iz] >= crest && zCenters[iz] <= toe && h[iz * nx + column] < DRAWN_BAND.dryDepth) dryUnder += 1;
+      }
     }
     expect(on.roller!.counts.born).toBeGreaterThan(0);
     expect(drawn).toBeGreaterThan(0);
     expect(lit).toBeGreaterThan(0);
     expect(on.bandCounts!.dropped).toBe(0);
+    expect(dryUnder).toBe(0);
   }, 900_000);
 
   it('travels in the sea\'s config from the address, and a room pins it absent', () => {

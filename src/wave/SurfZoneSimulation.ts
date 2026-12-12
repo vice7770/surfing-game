@@ -45,7 +45,7 @@ import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
-import { DrawnBandBuilder, applyClock, type DrawnBandCounts } from './drawnBand';
+import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -3184,6 +3184,23 @@ export class SurfZoneSimulation {
       return most;
     };
     builder.build(into, look && look.length > 0 ? look : undefined, curl.bandAge, curl.bandDirection, whiteOnFace, time);
+    // G14: every entry ends at the water's edge, the first cell from its crest shoreward under `dryDepth` (its face).
+    const { h } = this.solver;
+    const waterEdge = (column: number, crest: number, toe: number) => {
+      let low = 0;
+      let high = nz;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if (zCenters[mid] < crest) low = mid + 1;
+        else high = mid;
+      }
+      for (let iz = low; iz < nz && zCenters[iz] <= toe; iz += 1) {
+        if (h[iz * nx + column] >= DRAWN_BAND.dryDepth) continue;
+        return iz > 0 ? Math.max(crest, 0.5 * (zCenters[iz - 1] + zCenters[iz])) : crest;
+      }
+      return toe;
+    };
+    builder.counts.clipped = clipToWater(into, nx, waterEdge);
     this.bandCounts = builder.counts;
     if (this.spilling!.options.drawnEdges) {
       frayBand(into, ROLLER_SLOTS, nx, ROLLER_STRIDE, ROLLER_FIELD.scale, time,

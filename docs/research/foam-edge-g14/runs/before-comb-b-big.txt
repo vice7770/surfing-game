@@ -1,0 +1,68 @@
+exported 350 349.91116192610673 true
+exported 366.3 366.3111619261058 true
+exported 370 369.9111619261056 true
+exported 383.9 383.9111619261048 true
+b big: canyon big ?inpage&lookStills&diagnostic; sea 286–436 s, 751 steps of 0.2 s
+  upcoast bar and bowl: band entries drawn 144509; on the sand 22822; fingers (5 m or more past the water's edge) 653; steps with a finger 149 (20 %), with fingers in 5 columns or more 40 (5 %); most columns at once 25 at 354.31 s; furthest toe z 192.6
+  channel: band entries drawn 6742; on the sand 3595; fingers (5 m or more past the water's edge) 0; steps with a finger 0 (0 %), with fingers in 5 columns or more 0 (0 %); most columns at once 0 at 286.11 s; furthest toe z 28.1
+  middle: band entries drawn 6434; on the sand 2300; fingers (5 m or more past the water's edge) 49; steps with a finger 33 (4 %), with fingers in 5 columns or more 0 (0 %); most columns at once 2 at 364.91 s; furthest toe z 34.6
+  downcoast bar: band entries drawn 106086; on the sand 18898; fingers (5 m or more past the water's edge) 692; steps with a finger 111 (15 %), with fingers in 5 columns or more 46 (6 %); most columns at once 34 at 366.31 s; furthest toe z 41.6
+band entries on the sand at 383.91 s (x, slot, crest z, length, scale, toe z, depth at toe); host has bedAt: true; host keys config,port,ready,init,snapshot,spare,inFlight,inFlightSteps,pending,pendingReactions,maxQueuedSteps,maxBatchSteps,input,disposed,exports,exporting
+  -172.5	0	5.4	1.6	0.24	7	0.14
+  -171.5	0	5.3	1.6	0.6	6.9	0.15
+  -170.5	0	5.1	1.6	0.8	6.8	0.15
+  -169.5	0	4.9	1.7	1	6.6	0.17
+  -168.5	0	4.7	1.6	1	6.3	0.18
+  -167.5	0	4.6	1.7	1	6.3	0.18
+  -166.5	0	4.6	1.7	1	6.3	0.16
+  -165.5	0	4.5	1.8	1	6.3	0.15
+  -164.5	0	4.4	1.8	1	6.2	0.15
+  -163.5	0	4.2	1.9	1	6.1	0.15
+  -162.5	0	4	1.9	1	6	0.15
+  -161.5	0	3.7	1.9	1	5.7	0.18
+  -160.5	0	3.6	1.9	1	5.5	0.19
+  -159.5	0	3.5	1.9	1	5.4	0.18
+  -158.5	0	3.5	2	1	5.5	0.17
+  -157.5	0	3.4	2	1	5.4	0.16
+  -156.5	0	3.2	2.1	1	5.3	0.16
+  -155.5	0	3.1	2.1	1	5.1	0.15
+  -154.5	0	2.8	2	1	4.8	0.17
+  -153.5	0	2.6	2	1	4.6	0.19
+  -152.5	0	2.4	2.1	1	4.5	0.17
+  -151.5	0	2.2	2.2	1	4.4	0.16
+  -150.5	0	1.9	2.2	1	4.1	0.16
+  -149.5	0	1.5	2.1	1	3.6	0.19
+  -148.5	0	1.3	2.2	1	3.6	0.17
+  -147.5	0	1	2.3	1	3.3	0.17
+  -146.5	0	0.5	2.2	1	2.7	0.21
+  -145.5	0	0.2	2.4	1	2.6	0.18
+  -144.5	0	-0.4	2.4	1	2	0.22
+  -143.5	0	-0.7	2.4	1	1.7	0.23
+  -142.5	0	-1.1	2.5	0.98	1.4	0.23
+  -141.5	0	-1.6	2.4	0.63	0.7	0.28
+  -140.5	0	-2	2.7	0.3	0.8	0.23
+  -94.5	0	2.8	1.9	0.4	4.7	0.27
+  -93.5	0	3.3	2	0.6	5.3	0.28
+  -92.5	0	4	4.9	0.4	8.9	0.07
+  -88.5	2	7.2	2.2	0.3	9.4	0.13
+  -87.5	2	7.1	2.6	0.63	9.7	0.09
+  -86.5	2	7.5	2.9	0.97	10.4	0.04
+  -85.5	2	8.4	1.4	1	9.9	0.1
+  -84.5	2	8.8	1.3	1	10.1	0.1
+  -83.5	2	9.1	1.2	1	10.3	0.1
+  -82.5	2	9.3	1.2	1	10.5	0.1
+  -81.5	2	9.4	1.1	1	10.6	0.1
+  -80.5	2	9.6	1.1	1	10.6	0.1
+  -79.5	2	9.7	1	1	10.7	0.09
+  -78.5	2	9.7	1	0.8	10.7	0.09
+  -77.5	2	9.7	1	0.54	10.7	0.09
+  -73.5	0	-69.6	262.2	0.4	192.6	-1.77
+  -68.5	2	8.1	0.9	0.52	9	0.1
+  -67.5	2	7.7	1	0.8	8.7	0.11
+  -66.5	2	7.5	1.1	1	8.5	0.12
+  -65.5	2	7.3	1.1	1	8.4	0.12
+  -64.5	2	7.2	1.1	1	8.3	0.12
+  -63.5	2	7.2	1.1	1	8.3	0.12
+  -62.5	2	7.3	1.1	1	8.3	0.12
+  -61.5	2	7.4	1	0.8	8.4	0.12
+  -60.5	2	7.6	1	0.55	8.6	0.12
