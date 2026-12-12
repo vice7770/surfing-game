@@ -25,8 +25,8 @@
  * Open, each tick:
  *   top   = share x the ask (s units)                       share 0.9 (a, b), 1 (c, c0, d30); a and b: no more than the
  *                                                            WATER'S TOP, the largest lean a 45 deg rail holds at this
- *                                                            speed at a load of 1 with 0.05 W in hand and no fins
- *   w     = clamp((top - b) / 0.4 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
+ *                                                            speed at a load of 1 with 0.10 W in hand and no fins
+ *   w     = clamp((top - b) / catch, -pace, pace)           catch 0.6 s (a), 0.4 s (b, c, c0, d30);          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
  *   need  = V tan b + m leg (b' - w) / (0.08 s x cos b)     the side force that holds the lean and brings its rate
  *                                                           to w (m the rider's mass; b held within +-70 deg here)
  *   railW = the rail at which hull(rail) + M(rail) / (leg cos b) = need, within [0, 45 deg]
@@ -87,24 +87,25 @@ const TICK = 1 / 60;
 
 export type EntryArm = 'a' | 'b' | 'c' | 'c0' | 'd30' | 'd70';
 export const ENTRY_ARMS: readonly EntryArm[] = ['a', 'b', 'c', 'c0', 'd30', 'd70'];
-interface Spec { share: number; pace: number; out: number; station: number; entry: boolean; water: boolean }
+interface Spec { share: number; pace: number; out: number; station: number; entry: boolean; water: boolean; catch: number }
 const SPECS: Record<EntryArm, Spec> = {
-  a: { share: 0.9, pace: 60 * RAD, out: 0, station: Number.NaN, entry: true, water: true },
-  b: { share: 0.9, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true, water: true },
+  a: { share: 0.9, pace: 60 * RAD, out: 0, station: Number.NaN, entry: true, water: true, catch: 0.6 },
+  b: { share: 0.9, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true, water: true, catch: 0.4 },
   // Amendment B: the station for no yaw at the 50 deg top is 0.57 m by the corrected line (0.52 m by phase 1's), and
   // `c0` is `c` without the weight's shift.
-  c: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true, water: false },
-  c0: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true, water: false },
-  d30: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true, water: false },
-  d70: { share: 1, pace: 0, out: 0, station: Number.NaN, entry: false, water: false },
+  c: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true, water: false, catch: 0.4 },
+  c0: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true, water: false, catch: 0.4 },
+  d30: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true, water: false, catch: 0.4 },
+  d70: { share: 1, pace: 0, out: 0, station: Number.NaN, entry: false, water: false, catch: 0.4 },
 };
 
 // The registered numbers.
 const ASK_MIN = 15 * RAD;
 const OPEN_BANK = -10 * RAD;
-const CATCH = 0.4;    // Amendment B: 0.12 s before. The soles turn the rail about 35 deg/s faster than a body at its pace
-                      // tips, so the rail needs about 0.3 s to pass from behind the body to ahead of it (smokes 2 and 3)
-const TOP_RESERVE = 0.05;   // of the weight: the side force kept in hand at the water's top
+// Amendment B: the catch's time is the arm's (`Spec.catch`; 0.12 s for every arm before). The ankle turns the rail
+// about 35 deg/s faster than a body at its pace tips (its damper takes half the spring's moment, its rest follows the
+// command a tick late and its range is 0.25 rad), so the rail needs about 0.3 s to pass from behind the body to ahead.
+const TOP_RESERVE = 0.1;    // of the weight: the side force kept in hand at the water's top
 const RAIL_TOP = 45 * RAD;
 const NOSE_IN = 16 * RAD;
 const START_PRESS = 60;
@@ -306,7 +307,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
   if (e.open) {
     const t = e.ticks * TICK;
     pressing = e.press0 && t < START_TIME - 1e-9;
-    const w = clamp((top - b) / CATCH, -spec.pace, spec.pace);
+    const w = clamp((top - b) / spec.catch, -spec.pace, spec.pace);
     // Amendment B. The side force the water must give: what holds this lean, and what brings its rate to the rate
     // wanted within RATE_TIME (the body's own m leg^2 about its feet). The rail takes all of it that it can.
     const lean = clamp(b, -LEAN_MOST, LEAN_MOST);
