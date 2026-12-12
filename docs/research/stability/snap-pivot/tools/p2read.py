@@ -178,7 +178,7 @@ def snaps_of(ride, mode):
                 if int(e.get('cl') or 0) & b:
                     cl[b] += 1
             if e.get('rsS') is not None:
-                c3 = max(c3, abs(e['rsS']) - 0.25, (abs(800 * (e['ang'] - e['rsS'])) - e['sole']) / 100)
+                c3 = max(c3, abs(e['rsS']) - 0.25, (abs(800 * (e['ang'] - e['rsS']) + (e.get('aD') or 0)) - e['sole']) / 100)
             if e.get('tSent') is not None and e.get('tLim') is not None:
                 c3 = max(c3, (abs(e['tSent']) - e['tLim']) / 100)
         drift = [e for e in ens if e and e.get('tH') is not None]

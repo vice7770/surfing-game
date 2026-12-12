@@ -57,7 +57,7 @@ def main():
                         wins.append(cur)
                     cur['rows'].append(r)
                     if r.get('rsS') is not None:
-                        c3 = max(c3, abs(r['rsS']) - 0.25, (abs(800 * (r['ang'] - r['rsS'])) - r['sole']) / 100)
+                        c3 = max(c3, abs(r['rsS']) - 0.25, (abs(800 * (r['ang'] - r['rsS']) + (r.get('aD') or 0)) - r['sole']) / 100)
                     if r.get('tSent') is not None and r.get('tLim') is not None:
                         c3 = max(c3, (abs(r['tSent']) - r['tLim']) / 100)
                 elif cur is not None and cur['how'] is None and r.get('how'):

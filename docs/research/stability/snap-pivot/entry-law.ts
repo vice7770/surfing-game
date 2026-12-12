@@ -24,14 +24,15 @@
  * b >= -10 deg. It shuts when |top - b| <= 2 deg and |b'| < 10 deg/s, or 1.2 s after it opened, or when the press ends.
  * Open, each tick:
  *   top   = share x the ask (s units)                       share 0.9 (a, b), 1 (c, c0, d30)
- *   w     = clamp((top - b) / 0.12 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
+ *   w     = clamp((top - b) / 0.25 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
  *   need  = V tan b + m leg (b' - w) / (0.08 s x cos b)     the side force that holds the lean and brings its rate
  *                                                           to w (m the rider's mass; b held within +-70 deg here)
  *   railW = the rail at which hull(rail) + M(rail) / (leg cos b) = need, within [0, 45 deg]
  *   rest  = b - (railW + the water's tilt) - M(railW) / K   (the ankle's rest that puts the deck on that rail)
  *           for the first 0.10 s, when the body was not already tipping faster than pace / 2 at the opening:
  *           rest = the ankle's angle now + 60 N m / K        (the press on the outside rail)
- *           held within the soles' moment of the ankle's angle now (leg load x the support's half width, over K),
+ *           held so that the ankle's spring and its damper (80 N m s/rad x the ankle's rate, by the tick) together
+ *           stay within the soles' moment (leg load x the support's half width),
  *           then within the ankle's rest range and its room at the rail's bite, as the game clamps it
  *   nose  = clamp(the fins' attack that gives need - M(rho) / (leg cos b) - hull(rho), -out, 16 deg)
  *           out 0 (a), 3 deg (b, c, c0, d30); 0 during the press on the outside rail
@@ -61,7 +62,8 @@
  *   ask the stick's own ask; top; b, bR the bank and its rate; rho the rail; tl the water's tilt; v; n the load along
  *   the deck and nv the vertical one; leg; w the rate wanted; ps the rate's feedback and nd the side force wanted (N);
  *   rW the rail wanted; nW the nose wanted; sl, slW the slip and the slip wanted;
- *   rs the rest wanted and rsS the rest sent (rad); ang the ankle's angle (rad); sole the soles' moment (N m);
+ *   rs the rest wanted and rsS the rest sent (rad); ang the ankle's angle (rad); sole the soles' moment and aD the
+ *   damper's part of the ankle's moment by the tick (N m);
  *   cl the clamps met this tick (1 the rail's 0 or 45 deg, 2 the soles, 4 the rest range or room, 8 the nose's bounds,
  *   16 the twist's bound on the total, 32 the drift's twist at its bound);
  *   tA the twist added and tH the twist held (N m), tLim the twist's bound, tRaw and tSent the tick's raw and sent twist
@@ -69,7 +71,7 @@
  */
 import { Vector3 } from 'three';
 import { createFinForce, finForce } from '../../../../src/physics/finForces';
-import { HUMAN_ANKLE_STIFFNESS } from '../../../../src/physics/humanBalance';
+import { HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS } from '../../../../src/physics/humanBalance';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
 import type { RideSession } from '../../../../src/physics/RideSession';
 
@@ -97,7 +99,7 @@ const SPECS: Record<EntryArm, Spec> = {
 // The registered numbers.
 const ASK_MIN = 15 * RAD;
 const OPEN_BANK = -10 * RAD;
-const CATCH = 0.12;
+const CATCH = 0.25;   // Amendment B: 0.12 s before (the second smoke: a lean at its pace cannot be stopped in 0.12 s)
 const RAIL_TOP = 45 * RAD;
 const NOSE_IN = 16 * RAD;
 const START_PRESS = 60;
@@ -191,7 +193,7 @@ interface State {
   side: number; snapWas: boolean; pressTicks: number;
   opened: boolean; open: boolean; hold: boolean; ticks: number; press0: boolean; how: number; windows: number;
   drift: number; shifted: boolean; twistHeld: boolean;
-  last: number; bankPrev: number; slipPrev: number;
+  last: number; bankPrev: number; slipPrev: number; anglePrev: number;
   out: Record<string, number | string | null>;
 }
 const states = new WeakMap<object, State>();
@@ -278,6 +280,10 @@ function before(e: State, pc: Any, a: unknown[]): void {
   }
   const angle = b - s * roll;
   const sole = (Math.max(0, rd.legLoad as number) * (rd.support.xMax - rd.support.xMin)) / 2;
+  // Amendment B: the soles bound the ankle's whole moment, its spring's and its damper's (80 N m s/rad on the ankle's
+  // own rate), so a rail already moving the way it is pressed may be pressed by the spring for more than the edge's.
+  const damp = fresh ? (HUMAN_ANKLE_DAMPING * (angle - e.anglePrev)) / TICK : 0;
+  e.anglePrev = angle;
   let pressing = false;
   if (e.open) {
     const t = e.ticks * TICK;
@@ -294,7 +300,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
     if (railW !== railRaw) clamps |= 1;
     let rest = pressing ? angle + START_PRESS / K : b - (railW + tiltS) - righting(railW, v, n) / K;
     o.rs = rest;
-    const soled = clamp(rest, angle - sole / K, angle + sole / K);
+    const soled = clamp(rest, angle + (damp - sole) / K, angle + (damp + sole) / K);
     if (soled !== rest) clamps |= 2;
     rest = soled;
     const room = limits.ankle * Math.max(0, 1 - Math.max(0, Math.abs(rail) - RAIL_BITE) / RAIL_EASE);
@@ -366,7 +372,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
   o.sd = s; o.op = e.open ? 1 : 0; o.hd = e.hold ? 1 : 0; o.wn = e.windows; o.tw = e.open ? (e.ticks - 1) * TICK : null; o.how = e.how;
   o.pr = pressing ? 1 : 0; o.ask = s !== 0 ? s * ask * DEG : ask * DEG; o.top = s !== 0 ? top * DEG : null;
   o.b = (s !== 0 ? b : bank) * DEG; o.bR = (s !== 0 ? bRate : rate) * DEG; o.rho = (s !== 0 ? rho : rail) * DEG; o.tl = (s !== 0 ? tiltS : tilt) * DEG;
-  o.v = v; o.n = n; o.nv = nV; o.leg = leg; o.sl = (s !== 0 ? slipS : slip) * DEG; o.ang = s !== 0 ? angle : bank - roll; o.sole = sole;
+  o.v = v; o.n = n; o.nv = nV; o.leg = leg; o.sl = (s !== 0 ? slipS : slip) * DEG; o.ang = s !== 0 ? angle : bank - roll; o.sole = sole; o.aD = damp;
   o.tLim = limits.twist; o.xc = copZ + half; o.cs = rd.copShift as number; o.cl = clamps;
 }
 
@@ -402,7 +408,7 @@ export function armEntry(session: RideSession, arm: EntryArm): void {
   if (!rd.predictor) throw new Error('entry-law: the rider has no predictive balance');
   const e: State = {
     arm, spec: SPECS[arm], session, side: 0, snapWas: false, pressTicks: 0, opened: false, open: false, hold: false, ticks: 0, press0: false,
-    how: 0, windows: 0, drift: -1, shifted: false, twistHeld: false, last: -10, bankPrev: 0, slipPrev: 0, out: { arm },
+    how: 0, windows: 0, drift: -1, shifted: false, twistHeld: false, last: -10, bankPrev: 0, slipPrev: 0, anglePrev: 0, out: { arm },
   };
   states.set(rd.predictor, e);
   byRider.set(rd, e);
