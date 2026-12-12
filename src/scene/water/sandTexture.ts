@@ -1,5 +1,7 @@
 import { DataTexture, RepeatWrapping, TextureLoader, type Texture } from 'three';
 
+export const DRY_SAND_COLOR = '#d6c69c';
+
 // CC0 source maps, packed as centred luminance: Sand 03 (R), Ground 061 (G).
 // https://polyhaven.com/a/sand_03 · https://ambientcg.com/view?id=Ground061
 const sandDetailUrl = new URL('./textures/canyon-sand-detail.webp', import.meta.url).href;

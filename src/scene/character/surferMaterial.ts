@@ -52,6 +52,16 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole): Me
     material.depthWrite = !facialHair;
     material.forceSinglePass = facialHair;
     material.side = source.side;
+    // The thin brow atlas loses most of its fractional coverage in the mip chain.
+    if (source.map && /eyebrow006/i.test(source.name)) {
+      material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          vec2 offsetUV = vec2(0.0, 0.015);
+          float strands = texture2D(map, vMapUv + offsetUV).a + texture2D(map, vMapUv - offsetUV).a;
+          diffuseColor.a = min(0.88, 1.25 * diffuseColor.a + 0.55 * strands);
+        `);
+      };
+    }
   } else {
     material.roughness = 0.34;
     material.clearcoat = 0.65;
@@ -101,19 +111,28 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         float garmentA = smoothstep(-0.004, 0.004, vCoverage.x);
         float garmentB = smoothstep(-0.004, 0.004, vCoverage.y) * (1.0 - garmentA);
         float accent = smoothstep(-0.004, 0.004, vCoverage.z) * garmentA;
+        // Bring out the skin scan's fine colour differences at portrait distance.
+        #ifdef USE_MAP
+          vec3 localTone = texture2D(map, vMapUv, 1.5).rgb * diffuse;
+          float closeDetail = 1.0 - smoothstep(0.001, 0.004, length(fwidth(vMapUv)));
+          vec3 detail = clamp(diffuseColor.rgb - localTone, vec3(-0.04), vec3(0.04));
+          diffuseColor.rgb = max(vec3(0.0), diffuseColor.rgb + detail * closeDetail * 0.55);
+        #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(uSuit, uAccent, accent), garmentA);
         diffuseColor.rgb = mix(diffuseColor.rgb, uBottoms, garmentB);
         float fabric = garmentA + garmentB;
         vec4 weave = texture2D(uWeave, vNormalMapUv * 3.0);
         weave = weave.a > 0.0 ? weave - 128.0 / 255.0 : vec4(0.0);
-        // A narrow bonded seam follows the yoke cut and fades below pixel size.
-        float edge = max(fwidth(vCoverage.z), 0.0001);
-        float seam = (1.0 - smoothstep(0.002, 0.002 + edge, abs(vCoverage.z)))
-          * min(1.0, 0.006 / edge) * garmentA;
+        // Bonded edges follow the signed panel cuts and fade below pixel size.
+        vec2 edge = max(fwidth(vCoverage.zw), vec2(0.0001));
+        vec2 seams = (1.0 - smoothstep(vec2(0.002), 0.002 + edge, abs(vCoverage.zw)))
+          * min(vec2(1.0), 0.006 / edge) * garmentA;
+        float seam = max(seams.x, seams.y * (1.0 - accent));
         float side = smoothstep(-0.003, 0.003, vCoverage.w) * garmentA * (1.0 - accent);
-        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.32 * seam - 0.23 * side;`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, uAccent, 0.075 * side);
+        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.48 * seam;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float clothRoughness = ${FABRIC_ROUGHNESS.toFixed(2)} + 0.55 * weave.b + 0.07 * garmentB;
+        float clothRoughness = ${FABRIC_ROUGHNESS.toFixed(2)} + 0.55 * weave.b + 0.07 * garmentB + 0.08 * side - 0.10 * seam;
         roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);`)
       .replace('#include <normal_fragment_maps>', `${hasSkinNormal ? '#include <normal_fragment_maps>' : ''}
         normal = normalize(normal + tbn * vec3(weave.xy * fabric, 0.0));`)

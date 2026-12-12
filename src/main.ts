@@ -56,6 +56,7 @@ import type { SoundFrame } from './audio/soundMapping';
 import type { ListenerPose } from './audio/AudioEngine';
 import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
+import { canyonBar } from './scene/CanyonBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
 import { BeachFootprints } from './scene/BeachFootprints';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
@@ -160,12 +161,13 @@ class SurfGame {
   private readonly scene = new Scene();
   private readonly beachCamera = new PerspectiveCamera(55, 1, 0.1, 3000);
   private readonly beachCameraTarget = new Vector3();
-  private readonly beachCameraOffset = new Vector3(-2.2, 2.45, 4.4);
+  private readonly beachCameraOffset = new Vector3(-5.3, 2.45, -0.75);
   private readonly beachCameraRight = new Vector3();
   private readonly beachCameraForward = new Vector3();
   private readonly beachInput = new Vector3();
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
+  private beachBar?: ReturnType<typeof canyonBar>;
   private beachTerrain?: ReturnType<typeof beachGround>;
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
@@ -431,6 +433,7 @@ class SurfGame {
 
   applyGraphics(resolved: ResolvedGraphics): void {
     this.graphics = resolved;
+    this.beachBar?.setDetail(resolved.beachDetail);
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
     this.seaGuard?.setPlayer(resolved.frameInterval <= 0);
@@ -490,6 +493,8 @@ class SurfGame {
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
     if (!(await this.physicalMode.start(settings, seed, this.water, options.overrides ?? {}, factory, tier))) return false;
     this.seaCount += 1;
+    this.beachBar?.dispose();
+    this.beachBar = undefined;
     this.beachTerrain = undefined;
     this.beachWalker?.group.removeFromParent();
     this.beachFootprints?.object.removeFromParent();
@@ -618,7 +623,15 @@ class SurfGame {
     const started = await this.startPhysical(seed, settings, { sun: TIMES[conditions.time], rider: false });
     const host = this.physicalMode.host;
     if (!started || !host) return false;
-    this.beachTerrain = beachGround(host, settings.tide);
+    const terrain = beachGround(host, settings.tide);
+    const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', TIMES[conditions.time].sunHeight);
+    bar.sun.copy(this.currentSunDirection());
+    this.beachBar = bar;
+    this.scene.add(bar.root);
+    this.beachTerrain = {
+      ...terrain,
+      canWalk: (x, z, from) => !bar.blocked(x, z) && terrain.canWalk(x, z, from),
+    };
     this.water.setBeachShoreline(true);
     this.beachFootprints ??= new BeachFootprints();
     this.scene.add(walker.group, this.beachFootprints.object);
@@ -640,7 +653,18 @@ class SurfGame {
   private updateBeachCamera(position: Vector3, elapsed: number): void {
     const follow = elapsed > 0 && !this.reduceBeachCameraMotion ? 1 - Math.exp(-10 * elapsed) : 1;
     this.beachCameraTarget.lerp(position, follow);
-    this.beachCamera.position.copy(this.beachCameraTarget).add(this.beachCameraOffset);
+    // Shorten the boom when the camera would pass through the kiosk or a canopy.
+    const { x, z } = this.beachCameraTarget;
+    let reach = 1;
+    for (let i = 1; i <= 24; i++) {
+      const t = i / 24;
+      if (this.beachBar?.blocked(x + this.beachCameraOffset.x * t, z + this.beachCameraOffset.z * t)) {
+        reach = Math.max(0.16, (i - 1) / 24);
+        break;
+      }
+    }
+    this.beachCamera.position.copy(this.beachCameraTarget).addScaledVector(this.beachCameraOffset, reach);
+    this.beachCamera.position.y = this.beachCameraTarget.y + this.beachCameraOffset.y + (1 - reach) * 1.3;
     this.beachCamera.lookAt(this.beachInput.copy(this.beachCameraTarget).addScaledVector(this.beachCamera.up, 1));
     this.beachCamera.updateMatrixWorld();
   }
@@ -1497,6 +1521,7 @@ class SurfGame {
   private refreshSun(): void {
     const direction = this.photoSky.ready ? this.photoSky.sunDirection.clone() : this.environment.sunPosition.clone().normalize();
     const radiance = this.sunlight.color.clone().multiplyScalar(this.sunlight.intensity);
+    this.beachBar?.sun.copy(direction);
     this.water.setSun(direction, radiance);
     this.physicalMode.farField.setSun(direction, radiance);
     this.physicalMode.spray.setSun(direction, radiance);

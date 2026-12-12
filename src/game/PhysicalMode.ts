@@ -1,3 +1,4 @@
+import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import type { StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
@@ -2580,7 +2581,7 @@ export class PhysicalMode {
       this.seabed.setPalette('#dfe6e4', '#a9c3c6');
     } else {
       this.poolScenery.hide();
-      this.seabed.setPalette('#d6c69c', '#2f5f66');
+      this.seabed.setPalette(DRY_SAND_COLOR, '#2f5f66');
     }
     this.farField.mesh.visible = this.shown && !this.atPool;
     this.seabed.useSandTexture(config.spot === 'canyon', config.tide);
