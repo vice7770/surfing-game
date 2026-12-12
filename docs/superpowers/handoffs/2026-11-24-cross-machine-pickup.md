@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 14:07 UTC (look track): the frame-gap investigation is dispatched.**
+  - **His words:** "do you have work that can continue without my help?", then "continuie after this if so".
+  - **The round:**
+    - Branch `claude/frame-gaps`, from his ride build 6f761ac1, on Opus at xhigh (a hard root cause).
+    - Diagnosis only. A fix comes only behind an off-by-default switch with an off-is-byte-identical test, and nothing goes into his game without his word.
+    - The record goes in `docs/research/frame-gaps-2026-12-12/README.md`.
+  - **The question:** why the frame-gap p95 rises from about 17 ms to about 25 ms, with 30–44 gaps over 25 ms per 10 s, while the game still draws 60 fps.
+    - It was seen at 12:12 on 68ba8d3b, and once in G13b's last Ultra load.
+    - On his 120 Hz display, 25 ms is a frame slipping by one vsync.
+  - **Runs:**
+    - 20–30 min sessions on Ultra and High at his address, logging gaps, heap, GPU time, heat, load and the guard.
+    - When the state appears: reload, a fresh Chrome, idle, and a lower scale.
+  - **Machine:** 5241/5242 and CDP 9421/9422. GPU runs pause whenever a browser is connected to 5193.
+  - **A checkpoint** comes after the first reproduction, or after 60 min.
+  - **No other track needs the GPU now.** The surfer track's 3.9t is design only.
 - **Status, 2026-12-12, about 14:07 UTC (surfer track): 3.9t's design is back and reviewed. Three choices and the tests' cost are with the orchestration.**
   - **Where:** `claude/line-design`. The design is abc3d58f and my review b3cb078b; the frozen pass lines are in `REGISTRATION.md`. Nothing was built or run.
   - **The design:**
