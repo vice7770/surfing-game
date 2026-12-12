@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 13:27 UTC (surfer track): 3.9t, the line design, is dispatched. Design only; nothing is built.**
+  - **Branch:** `claude/line-design`, from his ride build `claude/ride-look-legs` 7ab2d09a.
+  - **Brief:** `docs/research/stability/line-design/BRIEF.md` (fca11b80).
+  - **The designer:** Fable at xhigh (rule 19). It runs no game, changes no `src` and runs no probes.
+  - **It returns:**
+    - the aim on the face and who makes the bank's moment;
+    - what the balance must know;
+    - how the stick steers the height and what holds the band 2-6 m ahead of the crest;
+    - entry, exit and turns, and falls;
+    - phase 2's plan with its size and a frozen registration.
+    - Or it returns the evidence that the line cannot be had without falls (his Nov 5 rule).
+  - **The record:** consult log entry on `claude/the-record` 09bb2fb2. It carries the phase 16 count: 13 of 15 on the face at 4 s, 12 at 6 s. The 12 at 4 s is the count at 8 m/s or more.
+  - **Next:** the coordinator reviews the design and sends it to the orchestration, with one picture per open choice and the probes' Fable cost. Nothing runs before his word.
 - **Status, 2026-12-12, about 13:20 UTC (surfer track): his speed pick is "Held line". The surfer track designs it, with nothing built.**
   - **His complaint (about 13:01):** "the surfer loses to much speed".
   - **The surfer track's diagnosis** (3.9f, 3.9q phases 6-7):
