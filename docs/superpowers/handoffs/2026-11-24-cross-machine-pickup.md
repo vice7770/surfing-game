@@ -5,6 +5,32 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 17:24 UTC (look and beach tracks): Codex's beach commit is in his build, the midday-wave round has started, and the beach run sent its first findings.**
+  - **Codex's main commit is in his ride build.**
+    - Commit 0b464fb5 (17:01) puts the bar on dry Canyon sand and adds sunlit terrace details. It also moves the beach camera and fixes the sand's wet stripe past the water grid.
+    - It went in at his "codex pushed to main new walk beach textures, can i take a look". `claude/ride-look-legs` is now d8f5142d, served on 5193 since 17:23.
+    - It is beach-only: no surfing physics, and no look switch.
+    - `tsc` is clean. The tests pass: CanyonBar 3, BeachGround 3, BeachWalkSwitchOff 4, BeachWalkFull 23, BeachMaterials 2, WaterSurface 24, barEdge 4 and frameLimit 10.
+  - **His midday wave (G15).**
+    - His words, about 17:20: "one thing on the wave, when the wave is forming close breaking the wave has a light and lines vertical and horizontal on the body of the wave. I wish it could look like the image when the sun is mid day".
+    - His photo is a frame from someone's footage, so it is kept outside the repo. It shows a clean, glassy, hollow wave under a high sun. The face is covered in sun glitter, in streaks and rows, translucent teal, with a bright band low on the face and the wave's reflection in the trough.
+    - G15 is dispatched on `claude/look-g15` from d8f5142d, on Opus at high (look rounds run there). It uses ports 5251/5252 and CDP 9431.
+    - Phase 0: stills of today's forming face against the photo, and what draws any light or lines today, one switch off at a time. Then a checkpoint.
+    - Phase 1: a midday-face switch, off by default.
+    - The water-physics advisor (Opus, high) reads the photo and today's face shading on its own, in parallel.
+    - The two builders share a GPU-timing lock in the coordinator's scratch folder, so their frame-rate runs never overlap.
+  - **Beach run, phase 1** (`claude/beach-run`).
+    - The checkpoint holds a sheet of real walkers and runners on sand with a shortboard against both of today's walks. The real stills are screenshots of streamed free-licence clips, kept outside the repo; no video was saved.
+    - The differences, ranked:
+      1. There is no run. The top speed is 1.12 m/s (Codex's walk) or 0.71 m/s (the full mapping). Real walking is 1.2–1.4 m/s, the change to a run comes at about 2.0 m/s, and running is 3–4.5 m/s.
+      2. Starts and stops are instant.
+      3. The board carry is wrong for running. A real runner holds it on its rail beside the hip, arm straight, tail high and nose 25–35 deg down.
+      4. The free arm barely swings in Codex's walk: 6 cm, against 25–35 cm.
+      5. Double support is 8 %, against 20–25 %.
+      6. There is no flight, heel kick, lean or bounce.
+      7. He pivots in place at 9 rad/s.
+    - Phase 2 is building `?beachWalk=run`: the stick's tilt sets the speed from a walk through a jog to a run, and Shift held runs on the keyboard. Shift is the crouch binding, which the beach doesn't use.
+    - The sheet was sent to him.
 - **2026-12-12, about 17:13 UTC (look track):** his "looks good" came after A2 and the frame-hitch fix went into his ride build aa575459. His address ends with `&barEdge=soft&frameCap=lock`. No change follows.
 - **Status, 2026-12-12, about 17:05 UTC (look track): the frame-hitch fix is in his ride build and his address.**
   - **His decision:** "Yes, add it".
