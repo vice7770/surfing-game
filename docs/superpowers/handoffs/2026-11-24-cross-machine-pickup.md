@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 02:22 UTC (wave track): W4's screen is reviewed. Both arms fill the middle, and both soften the bowl on seed 1. The builder tests the bowl first.**
+  - **The screen** (Medium, seed 1, CPU sea; the builder's checkpoint, committed next):
+    - `?canyonMiddle=joined|rips` sits behind one switch. It is off by default and read only on version B.
+      - Off: all 12 pinned cases hash equal to 2074edf4.
+      - On: the bed is B's for x ≤ −2.
+    - Both arms break as a third peak. On his camera the still reads as the ruling's: one dark channel beside the bowl (`joined`) or two (`rips`).
+    - Each arm passes 14 of the 22 lines and fails 8. B fails two of those lines too: patch frames and a second substep.
+    - **The bowl fails on both arms.** Its waves break later, on the bowl's crest (1.20 m deep, slope 1:28–1:36), instead of its face (1:18).
+      - ξb falls from 0.57–0.60 to 0.32–0.44.
+      - The plunging stretch falls from 20 m to 0 m.
+      - Heights hold (−2 to −4 %).
+    - The ruling's alternative values (48°, rounding 10 m, join 0.15) do no better.
+    - The finalist is `joined`. It has one channel and the better ride on the middle's own wave (+x line 91 % against 50 %).
+  - **My reply.** B's take-off is the upcoast A-frame, and its right runs into the bowl. So the bowl is part of his main wave, and a softer bowl is a trade-off only he can make. The builder:
+    - commits now;
+    - runs Medium seeds 2–3 for B and `joined` first;
+    - measures why the bowl's waves break later: the wave before the bowl, the set-up and current over it, and where onset happens.
+    - If the loss holds, it stops before the long runs and checks in with the cause and at most two probes. The probes leave the bed at x ≤ −2 as it is; one widens the channel beside the bowl.
+    - If the loss doesn't hold, it runs the finalist as planned.
+  - **Part 7's picture** is checked against its data. It is queued for his morning with its question.
 - **Status, 2026-12-12, about 02:17 UTC (surfer track): 3.9k part 7 is reviewed. The climb switch fails its lines, and its options go to him in the morning.**
   - **Part 7** (`claude/climb-under` 92cedc71, Opus; my review is 0aa08a3f):
     - Today the board rolls over on 26 % of climbs on flat water, 36 % on T and 34 % on K.
