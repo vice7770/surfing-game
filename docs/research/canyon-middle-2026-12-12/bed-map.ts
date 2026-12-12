@@ -3,19 +3,26 @@
  * (B, as he rides it), joined ('joined', the ruling's design (d)) and with two rips ('rips', its fallback (a)).
  *
  *   npx rolldown docs/research/canyon-middle-2026-12-12/bed-map.ts -o <scratch>/bed-map.mjs --format esm --platform node
- *   node <scratch>/bed-map.mjs [--svg <file>]
+ *   node <scratch>/bed-map.mjs [--svg <file>] [--sweep reach=11,…] [--probe "<title>:<sweep>" …]
  *
  * Numbers: the largest bed change against B outside the middle peak's footprint (it must be 0); the channel's floor
  * (≥ 4.9 m deep) along shore at z rows; the dip where the joined arm overlaps the downcoast bar; the 2, 2.5, 3 and 4.5 m
  * contours' z by x; depth by x at z rows.
  * Picture (`--svg`): the three beds from above, one colour scale (still depth in 0.5 m bands, one hue, light to dark),
  * the shore at the bottom, +x to the right as from his camera; the bowl's rock hatched. An SVG file; a browser draws it.
+ * With `--probe` (repeatable), the picture's panels are B, joined, and joined with each probe's values instead.
  */
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { CANYON_B, CANYON_B_JOINED, CANYON_B_RIPS, CANYON_MIDDLE, canyonBars, canyonReefSpan, canyonSandDepth, canyonSeaDepth, type CanyonShape } from '../../../src/wave/Bathymetry';
 
 const option = (name: string) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : undefined; };
+// `--sweep x=41,reach=11,joinedReach=23`: the middle bar's values for a probe (the frame probe's `--sweep`).
+for (const pair of option('sweep')?.split(',') ?? []) {
+  const [key, value] = pair.split('=');
+  if (!(key in CANYON_MIDDLE)) throw new Error(`--sweep: no such parameter ${key}`);
+  (CANYON_MIDDLE as Record<string, number>)[key] = Number(value);
+}
 const layouts: [string, CanyonShape][] = [['B (today)', CANYON_B], ['joined', CANYON_B_JOINED], ['rips', CANYON_B_RIPS]];
 const depth = (c: CanyonShape) => (x: number, z: number) => (z < 0 ? canyonSeaDepth(x, z, c) : -z * 0.06);
 const f = (v: number, d = 2) => v.toFixed(d);
@@ -81,6 +88,13 @@ for (const [name, c] of layouts) {
 
 // The picture.
 const svgPath = option('svg');
+const DEFAULTS = { ...CANYON_MIDDLE };
+/** The middle bar's values for a panel: the run's, then a probe's sweep over them. */
+const apply = (sweep?: string) => {
+  Object.assign(CANYON_MIDDLE, DEFAULTS);
+  for (const pair of sweep?.split(',') ?? []) { const [key, value] = pair.split('='); (CANYON_MIDDLE as Record<string, number>)[key] = Number(value); }
+};
+const probes = process.argv.flatMap((a, i) => (a === '--probe' ? [process.argv[i + 1]] : [])).map((a) => ({ title: a.slice(0, a.lastIndexOf(':')), sweep: a.slice(a.lastIndexOf(':') + 1) }));
 if (svgPath) {
   // One hue, light to dark, in 0.5 m bands from 0 to 6 m and deeper (the last); dry sand a neutral.
   const RAMP = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96', '#0e3d7e'];
@@ -119,7 +133,10 @@ if (svgPath) {
   };
   const PAD = { left: 64, top: 44, gap: 34, right: 150, bottom: 46 };
   const width = PAD.left + W + PAD.right;
-  const height = PAD.top + layouts.length * (H + PAD.gap) + PAD.bottom;
+  const panels: { title: string; c: CanyonShape; sweep?: string; kind: 'b' | 'joined' | 'rips' }[] = probes.length
+    ? [{ title: '', c: CANYON_B, kind: 'b' }, { title: '', c: CANYON_B_JOINED, kind: 'joined' }, ...probes.map((probe) => ({ title: probe.title, c: CANYON_B_JOINED, sweep: probe.sweep, kind: 'joined' as const }))]
+    : [{ title: '', c: CANYON_B, kind: 'b' }, { title: '', c: CANYON_B_JOINED, kind: 'joined' }, { title: '', c: CANYON_B_RIPS, kind: 'rips' }];
+  const height = PAD.top + panels.length * (H + PAD.gap) + PAD.bottom;
   const sx = (x: number) => PAD.left + (x - X0) * SCALE;
   const text = (x: number, y: number, s: string, extra = '') => `<text x="${x}" y="${y}" ${extra}>${s}</text>`;
   const parts: string[] = [];
@@ -127,10 +144,11 @@ if (svgPath) {
   parts.push(`<rect width="${width}" height="${height}" fill="#ffffff"/>`);
   parts.push(text(PAD.left, 26, 'The Canyon (version B) from above: still depth of the bed. Shore at the bottom, +x to the right, as from his camera.', 'font-size="18" font-weight="600"'));
   const titles = ['B, as he rides it today: the plain 5 m channel between the reef bowl and the right-hand bar', '?canyonMiddle=joined: a third sandbar peak joined to the right-hand bar; one channel left beside the bowl', '?canyonMiddle=rips: the same peak with a channel either side'];
-  layouts.forEach(([, c], k) => {
+  panels.forEach(({ title, c, sweep, kind }, k) => {
+    apply(sweep);
     const top = PAD.top + k * (H + PAD.gap) + 22;
     const sz = (z: number) => top + (z - Z0) * SCALE;
-    parts.push(text(PAD.left, top - 7, titles[k], 'font-weight="600"'));
+    parts.push(text(PAD.left, top - 7, title || titles[kind === 'b' ? 0 : kind === 'joined' ? 1 : 2], 'font-weight="600"'));
     parts.push(`<image x="${PAD.left}" y="${top}" width="${W}" height="${H}" href="data:image/png;base64,${panel(c)}"/>`);
     parts.push(`<rect x="${PAD.left}" y="${top}" width="${W}" height="${H}" fill="none" stroke="#666666" stroke-width="1"/>`);
     for (let z = -250; z <= 0; z += 50) {
@@ -139,19 +157,19 @@ if (svgPath) {
     }
     for (let x = -200; x <= 200; x += 50) {
       parts.push(`<line x1="${sx(x)}" x2="${sx(x)}" y1="${top + H}" y2="${top + H + 5}" stroke="#666666"/>`);
-      if (k === layouts.length - 1) parts.push(text(sx(x), top + H + 20, `${x}`, 'text-anchor="middle" font-size="13" fill="#666666"'));
+      if (k === panels.length - 1) parts.push(text(sx(x), top + H + 20, `${x}`, 'text-anchor="middle" font-size="13" fill="#666666"'));
     }
     // Direct labels: the bars' tips, the bowl, the channel.
     const label = (x: number, z: number, s: string, anchor = 'middle') => parts.push(`<text x="${sx(x)}" y="${sz(z)}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="#191919" stroke="#ffffff" stroke-width="3" paint-order="stroke">${s}</text>`);
     label(-112, -150, 'left bar (his start)');
     label(-40, -30, 'reef bowl (rock)');
     label(121, -150, 'right bar');
-    if (k === 0) label(28, -120, 'the middle: 5 m channel, 73 m wide');
+    if (kind === 'b') label(28, -120, 'the middle: 5 m channel, 73 m wide');
     else {
       label(CANYON_MIDDLE.x, -150, 'middle peak');
-      label(-6, -120, 'channel');
-      if (k === 2) label(64, -120, 'channel');
-      if (k === 1) label(70, -75, 'dip');
+      label(0.5 * (-11 + CANYON_MIDDLE.x - CANYON_MIDDLE.reach - 12), -120, 'channel');
+      if (kind === 'rips') label(64, -120, 'channel');
+      if (kind === 'joined') label(70, -75, 'dip');
     }
   });
   parts.push(text(PAD.left + W / 2, height - 12, 'along the shore, x (m)', 'text-anchor="middle" font-size="13" fill="#666666"'));
@@ -168,6 +186,7 @@ if (svgPath) {
   parts.push(`<rect x="${lx}" y="${ly + RAMP.length * 20 + 40}" width="22" height="20" fill="#6aabf1"/><path d="M${lx} ${ly + RAMP.length * 20 + 60} l22 -20 M${lx} ${ly + RAMP.length * 20 + 50} l10 -10 M${lx + 12} ${ly + RAMP.length * 20 + 60} l10 -10" stroke="#27405c" stroke-width="3"/>`);
   parts.push(text(lx + 30, ly + RAMP.length * 20 + 55, 'rock', 'font-size="13" fill="#666666"'));
   parts.push('</svg>');
+  apply();
   writeFileSync(svgPath, parts.join('\n'));
   console.log(`\nwrote ${svgPath.split('/').pop()} (${width}×${height})`);
 }

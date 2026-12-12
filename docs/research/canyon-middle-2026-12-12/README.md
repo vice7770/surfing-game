@@ -132,3 +132,116 @@ middle tip's first white at sea time 268.7 s, then 3 s and 6 s later; `stills.mj
 
 It reads as the ruling's still: the bowl's rock, one dark channel beside it, then pale green to the right-hand bar with
 a third tongue in it. `rips` shows two dark channels.
+
+### Checkpoint 2 (02:45 UTC): the bowl first, at the coordinator's word
+
+The coordinator reviewed checkpoint 1 and changed the order: the bowl is part of his main wave (his take-off is the
+upcoast tip and its right runs into the bowl), so its seeds, its mechanism and two probes come before any long run.
+The long finalist runs (Practice, Big, Small, his address, the flow over 1800 s, the chevrons, the catch, the step's
+cost, the fps) are **not run**: the bowl's loss holds, so they wait for his call.
+
+**The bowl on seeds 2 and 3** (Medium, 12 periods each, the CPU sea, the solver's white; `joined` against B on the
+same sea; [medium-seeds-table.md](runs/medium-seeds-table.md) has every line per seed and pooled):
+
+| Bowl line | Seed 1: joined / B | Seed 2: joined / B | Seed 3: joined / B | Pooled: joined / B |
+| --- | --- | --- | --- | --- |
+| ξb ≥ 0.50 over u 65–85 (5 m bins) | **FAIL** 0.32, 0.43, 0.33, 1.03 / 0.57–0.60 | **FAIL** 0.37, 0.58, 0.59, 0.81 / 0.53–0.56 | pass 0.54, 0.55, 0.56, 0.61 / 0.52–0.54 | **FAIL** 0.42, 0.53, 0.50, 0.71 / 0.55–0.56 |
+| Plunging ≥ 20 m (of the crest's 20) | **FAIL** 0 m / 20 m | **FAIL** 10 m / 20 m | pass 20 m / 20 m | **FAIL** 5 m / 20 m |
+| Onset heights no more than 5 % lower | pass 1.23 m (−2 %) / 1.25 m | **FAIL** 1.15 m (−15 %) / 1.36 m | **FAIL** 1.54 m (−17 %) / 1.86 m | **FAIL** 1.33 m (−12 %) / 1.51 m |
+| Lines into the bowl (u 55 / 72.5 / 80) within 3 | pass 4 / 1 / 0 of 14 against 5 / 2 / 0 of 15 | pass 3 / 2 / 2 against 3 / 3 / 3 of 15 | **FAIL** 7 / 2 / 2 against 9 / 6 / 5 of 14 | **FAIL** 14 / 5 / 4 of 43 against 17 / 11 / 8 of 44 |
+| Onsets on the bowl | 98 / 151 | 142 / 179 | 176 / 194 | 416 / 524 |
+
+The loss holds. It shows as a soft bowl on seeds 1 and 2 and as lower waves on seeds 2 and 3. Over the three seeds
+`joined` passes 15 of the 22 lines and fails 7; four of the seven are the bowl's.
+
+**The mechanism: the middle peak takes the channel's wave energy away from the bowl.** `bowl-probe.ts` ran the same
+three seas on B and on `joined` and followed the waves to the bowl ([bowl-compare-s1.md](runs/bowl-compare-s1.md),
+[-s2](runs/bowl-compare-s2.md), [-s3](runs/bowl-compare-s3.md); Medium, 12 periods, the 132 s after the spin-up).
+Numbers are seed 1, seed 2, seed 3.
+
+| Measure | B | joined |
+| --- | --- | --- |
+| The same waves 4.0 m deep, seaward of the bowl (u 55–88): height against B | 1 | 0.99–1.01 on every seed |
+| Their crest angle there | 3.6–4.5°, 5.5–6.0°, 3.0–3.8° | the same within 0.4° |
+| The same waves at the foot of the face (2.9 m deep), u 55–65 | 1 | 0.98, 0.96, 0.96 |
+| The same, u 65–75 | 1 | 0.88, 0.88, 0.90 |
+| The same, u 75–88 | 1 | 0.84, 0.84, 0.87 |
+| Their crest angle at the foot, u 75–88 (how far the channel side runs ahead) | 20.0°, 17.0°, 13.1° | 14.1°, 10.9°, 7.4° |
+| Wave energy over the channel beside the bowl (x −24 to 10), kW per m of crest | 4.6, 4.7, 9.8 | 3.2, 3.3, 7.4 (−30, −30, −24 %) |
+| Its heading (− toward the bowl) | −10°, −13°, −10° | +1°, −0.5°, +1° |
+| Where the energy divides between the bowl and the +x side, 100 m from the shore | x 26, 32, 26 | x −8, −11, −8 |
+| Energy crossing that row at x −28 (u 84), −36 (u 76), −44 (u 68) | 1 | −23, −16, −9 %; −23, −17, −12 %; −19, −14, −10 % |
+| Wave energy over the bowl's crest, kW per m | 3.1, 3.9, 5.8 | 2.4, 2.6, 4.7 (−23, −33, −19 %) |
+| Mean water level over the bowl's face, cm | 0.3, −1.0, −1.7 | 0.3, −0.7, −1.7 |
+| The same over its crest, cm | 0.8, −2.3, −1.6 | 0.4, −1.5, −2.7 |
+| Mean current over the bowl's face, m/s | 0.09, 0.13, 0.18 | 0.08, 0.04, 0.15 |
+| The same over its crest, m/s | 0.47, 0.50, 0.46 | 0.31, 0.31, 0.37 |
+| Mean current on the channel's floor, m/s toward the beach | +0.04, −0.04, −0.03 | −0.08, −0.15, −0.21 (a weak rip) |
+| The same wave in the same column, u 65–75: where it starts to break | | 5, 3, 4 m further in; 0.20, 0.15, 0.22 m shallower; 0.22, 0.14, 0.23 m lower |
+
+- **Named cause: less refraction into the bowl.** On B the open channel sends its energy sideways onto the bowl: the
+  energy heads 10–13° toward the bowl across the whole channel, as far as x 26–32. The middle bar is a shoal too and
+  bends the same water toward its own tip, from 150 m out (energy at x −12, 150 m from the shore: −9 %). The divide
+  moves 34–43 m toward the bowl, to the bar's edge.
+- **What reaches the bowl:** the same waves, identical 4 m deep, are 10–16 % lower at the foot of the face over
+  u 65–88. They start to break 3–5 m later, on the crest's flatter top (bed 1:28 to 1:36 on seed 1) instead of the
+  1:18 face.
+- **Why seed 3 kept its ξb:** its waves are bigger (onsets 1.84–1.98 m on B against 1.12–1.37 m on seed 1), so the
+  smaller ones still start on the face (1.35–1.49 m deep instead of 1.64–1.66 m). Their height loss is the same.
+- **Not the set-up:** the mean level over the bowl differs by 1.1 cm at most, against onsets 15–22 cm shallower.
+- **Not the current:** a rip of 0.1–0.2 m/s appears on the channel's floor, beside the bowl and not on it; an opposing
+  current would raise the waves, not lower them. The current over the bowl's crest is weaker with `joined`, as its
+  breaking is.
+- **Not settled:** these are the 132 s after the spin-up. The flow over 1800 s is not run, so a rip that keeps
+  growing is not ruled out.
+
+**Two probes** (Medium, seed 1, 12 periods; each leaves B's bed alone further than `joined` does; the middle bar's
+values swept in the probes, the build's defaults unchanged; [probes-table.md](runs/probes-table.md) has every line,
+[bowl-compare-probes-s1.md](runs/bowl-compare-probes-s1.md) the waves):
+
+- **Probe 1, a wider channel** (the coordinator's): the middle peak's −x arm 10 m shorter (`reach=11`), ending at
+  x 20 with its taper to x 8.
+- **Probe 2, the peak moved away as well** (mine, aimed at the cause: the bar's edge is what takes the energy, so
+  move the edge): tip at x 41, −x arm to x 30, taper to x 18, +x arm to x 64 as before (`x=41, reach=11,
+  joinedReach=23`).
+
+| Line | B | joined | Probe 1 | Probe 2 |
+| --- | --- | --- | --- | --- |
+| Bed as B's for | | x ≤ −2 | x ≤ 8 | x ≤ 18 |
+| 5 m floor left beside the bowl, 100 m out | 76 m | 10 m | 20 m | 30 m |
+| **Bowl** ξb ≥ 0.50 over u 65–85 | 0.57, 0.58, 0.60, 0.59 | **FAIL** 0.32, 0.43, 0.33, 1.03 | **FAIL** 0.57, 0.60, 0.44, 0.88 | pass 0.58, 0.65, 0.61, 0.90 |
+| Bowl plunging ≥ 20 m | 20 m | **FAIL** 0 m | **FAIL** 10 m | **FAIL** 15 m |
+| Bowl onset heights no more than 5 % lower | 1.25 m | pass 1.23 m | pass 1.32 m | pass 1.31 m |
+| Lines into the bowl within 3 | 5 / 2 / 0 of 15 | pass 4 / 1 / 0 of 14 | pass 4 / 2 / 0 of 15 | pass 2 / 1 / 0 of 15 |
+| Onsets on the bowl | 151 | 98 | 98 | 128 |
+| The same waves at the foot of the face, u 65–75 and 75–88 | 1 | 0.88, 0.84 | 0.93, 0.90 | 0.97, 0.95 |
+| Wave energy over the bowl's crest | 3.1 kW/m | 2.4 (−23 %) | 2.5 (−19 %) | 2.7 (−13 %) |
+| Where the energy divides, 100 m out | x 26 | x −8 | x −3 | x 3 |
+| **Middle** breaks on ≥ 80 % of crests | the channel: 9 of 16 | **FAIL** 11 of 15 | **FAIL** 11 of 15 | **FAIL** 11 of 15 |
+| ≥ 55 % start within ±15 m of the tip | | pass 91 % | pass 100 % | pass 100 % |
+| Patch frames ≤ 25 % | his bars: 31 %, 20 % | **FAIL** 29 % | pass 22 % | pass 21 % |
+| The +x line reaches 25 m on ≥ 55 % | | pass 91 % | pass 82 % | pass 91 % |
+| ≤ 50 % of waves 40 m wide after 2 s | | pass 20 % | pass 9 % | pass 0 % |
+| Curl peel 40–60°, none under 30°: +x | | pass 51° (lowest 41°) | pass 49° (36°) | pass 49° (38°) |
+| The same: −x | | **FAIL** 66° (lowest 19°) | **FAIL** 69° (51°) | **FAIL** 67° (60°) |
+| Onset faces ≥ 17° at the tip | | pass 18.4° | pass 17.3° | pass 18.8° |
+| **Downcoast** take-off start depth within 0.05 m | 2.54 m | **FAIL** +0.16 m | **FAIL** +0.18 m | **FAIL** +0.18 m |
+| Downcoast tip onset heights no more than 5 % lower | 1.50 m | **FAIL** −7 % | **FAIL** −6 % | **FAIL** −8 % |
+| Downcoast −x line to 40 m on ≥ 45 % | 77 % | pass 69 % | pass 75 % | pass 83 % |
+| Of the 22 lines | | 14 pass, 8 fail | 15 pass, 7 fail | 16 pass, 6 fail |
+
+- **Each 10 m of channel gives the bowl back about 5 % of its waves' height** (0.84, 0.90, 0.95 at u 75–88). On that
+  slope a bar starting near x 28 would leave the bowl whole; that is not run.
+- **Probe 2 brings the bowl back over its crest's first 15 m** (ξb 0.58–0.65, 70–76 % of onsets at 0.5 or more
+  against B's 66–76 %). Its last 5 m (u 80–85) still breaks late: 6 onsets 0.77 m deep against B's 12 at 1.31 m.
+- **The middle peak pays little for moving:** its lines read the same or better, and the patch line passes. It is
+  smaller: 58 m of bar against 78 m, hard against the right-hand bar.
+- **The downcoast fails are a small sample** (10 or 11 waves a seed): over three seeds `joined` passes both
+  (−0.04 m, −5 %). The probes have seed 1 only.
+- **Fails B shares:** the second substep (B 2.6 % of steps on this seed), as before.
+
+![The bed from above: B, joined, probe 1, probe 2](bed-map-probes.jpg)
+
+**For his call** (through the coordinator): `joined` as ruled fills the middle and softens his bowl; probe 2 keeps
+most of the bowl with a smaller peak and a 30 m channel; a bar starting near x 28 should keep the bowl whole and
+leaves a shoulder on the right-hand bar more than a third peak; or B stays as it is.
