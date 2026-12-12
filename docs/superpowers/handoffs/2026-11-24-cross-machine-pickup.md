@@ -5,6 +5,51 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 00:20 UTC (coordinator): G13's A1 is reviewed. The pale green is the sand bed seen
+  through 1–3 m of clear water over the two bars. Its straight edges are the bars' ends; C is the edge band's ghost
+  bar.**
+  - **The commit:** `claude/look-g13` eabcb2e5, pushed. It holds sheets and `a1.json` only, with no change to `src`. I
+    checked the four sheets and the source.
+  - **The setup:** his address plus `&mapEdge=natural`, the Canyon practice sea, midday, the sea at 274 s, the held-sea
+    stills page.
+  - **Fit of his 23:24 frame:** eye (−41.9, 120, 130), yaw 158, pitch −33.5, fov 56. That is the fly camera's ceiling and
+    inland edge. The fit's error is RMS 17.8 levels. The other candidate scores 19.2–19.5.
+  - **The four areas.** Each area's program is the one whose hiding changes its pixels most.
+    - **A:** the tank water at x 69–204, z −156 to −91, the right bar's outer side, 2.0–6.1 m deep (median 2.5). The bar
+      drops to the 5 m floor within about 10 m: at z −120 it goes from 3.4 m at x 166 to 5.0 m at x 178. That drop is
+      `barTaper` 12 m in `src/wave/Bathymetry.ts`, a straight cross-shore wall, so the pale/dark edge is a straight line.
+    - **B:** the tank water, the right bar's inshore top, median 1.2 m deep.
+    - **D:** the tank water, the left bar, median 2.5 m deep.
+    - **C:** x 232–344, 83 % edge band. With `natural`, its colour comes from the real depth (4–5 m), but its surface and
+      foam still copy the tank, so its curved line is the mirrored right bar's crest.
+  - **The terms:**
+    - Setting the bed's tint to the deep water's darkens A, B and D by 12–43 levels in red and green. So the green comes
+      from the bed seen through the water (attenuation 0.41, 0.13 and 0.08 per m in red, green and blue).
+    - The sky's reflection, the haze and `waterLight=half` shift every area.
+    - `mapEdge` off changes only C, by +7, +6 and +2.
+    - `bedFade`, the caustics, `bedDetail`, `causticSun`, `seeThrough`, `waterGlow`, `faceStreaks` and `tubeShade` change
+      nothing (0.1 levels or less). The seabed mesh never shows, because the water's shader adds the bed's colour.
+  - **What is wrong:**
+    - In A, B and D the colour follows the depth by the same rule as the water beside them. Clear water over sand at
+      1–3 m is pale green-cyan.
+    - The unnatural part is the shape: straight 10–12 m bar walls.
+    - C is a different program, showing a ghost bar.
+  - **Ruled out:** main's "clearer shallows" (efeb9b45) acts only under 0.65 m of water.
+  - **His 21:16 frame:** the fit (fov 26, RMS 17.4) puts G12's patch at x 229–263, z −190 to −123: 100 % edge band,
+    3.5–5.1 m deep. G12's eye reading, the right bar, is the second-best fit. Confidence is medium, because the fit
+    leans on the crop's zoom.
+  - **Next, A2 at my word:** options for both A and C, because he named no letter.
+    - **C:** as now, or the band's surface and foam fading into the far ocean's own swell, so no ghost crest.
+    - **A:** as now; the bars' colour edges softened in the drawing only; and, if cheap, less clear water, with its
+      change to the whole sea's tone stated.
+    - Each is shown at his camera and at a rider's height on the right bar, with its cost.
+    - Rounding the bars' ends in the bathymetry would change the waves, so it is his call.
+  - **Part B's method:**
+    - The live game's per-pass timers summed to 61 ms a frame on High with the glow while it held 60 fps, because ANGLE
+      Metal's timers span the sea worker's overlapping GPU work.
+    - So the per-pass times come from a held sea at real buffer sizes. The live game gives the fps, the CPU ms, the sea
+      rate and the whole frame's GPU time.
+    - The timing window goes through me.
 - **Status, 2026-12-11, about 23:33 UTC (coordinator): G13 is dispatched for the pale colour he still sees and for the
   frame rate on Ultra and with the glow.**
   - **5193:** at his "Yes, put it on 5193" (23:16:01 UTC), 5193 serves `claude/map-edge` b7e6f4d6. With the switch off
