@@ -43,6 +43,11 @@ void main() {
     ? 12.566370614 * henyeyGreenstein( dot( normalize( world - cameraPosition ), spraySunDirection ), MIST_G ) * 0.25
     : 1.0;
   vSprayLight = 0.35 + spraySunRadiance * phase * 0.5;
+  #ifdef POOL_IMPACT
+    // Repeated splashes overlap at the sheet's foot. Keep the sky fill and
+    // reserve the strongest warm forward scatter for the mist.
+    if (vMist < 0.5) vSprayLight = vec3(0.65, 0.71, 0.75) + 0.16 * spraySunRadiance;
+  #endif
   vThin = vMist > 0.5 ? min( 1.0, max( vSprayLight.r, max( vSprayLight.g, vSprayLight.b ) ) ) : 1.0;
   vSunView = normalize( ( viewMatrix * vec4( spraySunDirection, 0.0 ) ).xyz );
 }
@@ -76,6 +81,15 @@ void main() {
     // Dim mist thins out rather than greying: its dimness goes into its opacity.
     // Mist is a softer disc than a drop cluster.
     float disc = vMist > 0.5 ? ( 1.0 - r ) * ( 1.0 - r ) : 1.0 - r * r;
+    #ifdef POOL_IMPACT
+      if (vMist < 0.5) {
+        // Break up overlapping circular sprites with the foam ball's churn map.
+        vec2 uv = (vSprayWorld.xz + vec2(vSprayWorld.y) + 0.42 * gl_PointCoord) / CHURN_TILE;
+        vec2 foam = texture(waterChurnMap, uv).rg;
+        disc *= (1.0 - smoothstep(0.15, 1.0, r)) * mix(0.12, 0.78, foam.x);
+        disc *= mix(0.65, 1.0, foam.y);
+      }
+    #endif
     gl_FragColor = vec4( sprayColor * vSprayLight / vThin, vOpacity * disc * vThin * smoothstep( -0.1, 0.35, vAbove ) );
   }
   // Lit by a coloured sun the spray can pass 1: tone-map it like the rest of the scene rather than clip it.

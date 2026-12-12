@@ -624,6 +624,14 @@ export class SweptBarrelMesh {
     this.mesh.material.needsUpdate = true;
   }
 
+  /** Restore the selected look when leaving the pool, even when the mesh is reused. */
+  setPoolFringe(enabled: boolean): void {
+    const look = enabled || LIP_LOOK_FRAY ? 'fray' : 'clean';
+    if (this.lipLook === look) return;
+    this.lipLook = look;
+    this.mesh.material.needsUpdate = true;
+  }
+
   /** Graphics setting (G8): shaded as the Classic water, or the Rich. */
   setLook(look: WaterLook): void {
     if (look === this.look) return;

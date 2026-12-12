@@ -307,7 +307,7 @@ export class ThrownLip implements LipParcelSource {
    * sea's surface as a floor. `sheet`: 'smooth' (`?thrownSheet=smooth`, `TubeFace.thrownSheet`) turns on every part of
    * `ThrownSheetParts`; absent, none, exactly as before.
    */
-  constructor(private readonly library: ProfileLibrary, private readonly slope: number, private readonly seam?: TubeSeam, sheet?: 'smooth') {
+  constructor(private readonly library: ProfileLibrary, private readonly slope: number, private readonly seam?: TubeSeam, sheet?: 'smooth', private readonly poolRide = false) {
     const on = sheet === 'smooth';
     this.parts = { times: on, blocks: on, joins: on, ...(on ? ThrownLip.probeParts : {}) };
   }
@@ -427,6 +427,13 @@ export class ThrownLip implements LipParcelSource {
     }
   }
 
+  // Pool trial only. Give the sheet more reach relative to the advancing throat.
+  // This is an experimental increment in units of sqrt(g * depth), not a measured
+  // release. Charge the launch to the sea using the same speed the rows actually fly.
+  private launchSpeed(r: number, speed: number): number {
+    return (row(r, 3) + (this.poolRide ? 0.24 : 0)) * speed;
+  }
+
   /** Rows whose time has come at station s leave its drawn root. */
   private release(s: LipStation, solver: ShallowWaterSolver, period: number, time: number, stillLevel: number, dt: number): void {
     const m = this.memory.get(s.key)!;
@@ -465,7 +472,7 @@ export class ThrownLip implements LipParcelSource {
         this.ledger.submergedWater += volume;
         continue;
       }
-      const u = row(r, 3) * speed;
+      const u = this.launchSpeed(r, speed);
       const w = row(r, 4) * speed;
       const taken = this.take(s, solver, period, volume, u, w, py);
       this.ledger.rows += 1;
@@ -535,7 +542,7 @@ export class ThrownLip implements LipParcelSource {
         this.ledger.submergedWater += volume;
         continue;
       }
-      const u = row(r, 3) * speed;
+      const u = this.launchSpeed(r, speed);
       const w = row(r, 4) * speed;
       const taken = this.take(s, solver, period, volume, u, w, ly);
       this.ledger.rows += 1;
@@ -1206,6 +1213,27 @@ export class ThrownLip implements LipParcelSource {
     const vx = this.x[r] - this.x[p], vy = this.y[r] - this.y[p], vz = this.z[r] - this.z[p];
     const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
     return 0.5 * Math.sqrt(cx * cx + cy * cy + cz * cz);
+  }
+
+  /** Is a live sheet above this point? Only for the manual tuck. Strike impulses
+   * stay with forEachContactNear so a falling sheet never hits the rider twice. */
+  covers(x: number, y: number, z: number): boolean {
+    const sheet = this.sheet();
+    for (let n = 0; n < sheet.count; n++) {
+      const a = sheet.a[n], b = sheet.b[n], c = sheet.c[n];
+      if (x < Math.min(this.x[a], this.x[b], this.x[c]) || x > Math.max(this.x[a], this.x[b], this.x[c])) continue;
+      if (z < Math.min(this.z[a], this.z[b], this.z[c]) || z > Math.max(this.z[a], this.z[b], this.z[c])) continue;
+      const bx = this.x[b] - this.x[a], bz = this.z[b] - this.z[a];
+      const cx = this.x[c] - this.x[a], cz = this.z[c] - this.z[a];
+      const det = bx * cz - bz * cx;
+      if (Math.abs(det) < 1e-9 || !(sheet.water[n] > 0)) continue;
+      const dx = x - this.x[a], dz = z - this.z[a];
+      const u = (dx * cz - dz * cx) / det, v = (dz * bx - dx * bz) / det;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      const mid = (1 - u - v) * this.y[a] + u * this.y[b] + v * this.y[c];
+      if (y < mid - 0.5 * sheet.thickness[n]) return true;
+    }
+    return false;
   }
 
   private readonly offer = {

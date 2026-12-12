@@ -435,6 +435,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
   const compute = stage !== settings.stage ? 'auto' : settings.compute;
   const diagnosticDx = Number(devParam('physicsDx'));
   const diagnosticDz = Number(devParam('physicsDz'));
+  const thrownPool = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown';
+  const poolJoin = thrownPool ? devParam('poolJoin') : null;
   return {
     spot: settings.spot,
     seed,
@@ -510,11 +512,13 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownSheetSwitch() : {}),
     // `?lipShade=slab`: the thrown lip's sheet drawn as a slab of the pool's water (the wedge round); drawn only, opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? lipShadeSwitch() : {}),
-    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' && devParam('poolJoin') === 'lead'
+    ...(poolJoin === 'lead'
       ? { poolJoin: 'lead' as const } : {}),
+    ...(poolJoin === 'ride'
+      ? { poolJoin: 'ride' as const, thrownSheet: 'smooth' as const, lipShade: 'slab' as const, afterTube: 'roller' as const } : {}),
     // The Waves row's experimental Thrown lip: the Barrel with the thrown lip and what it needs, set by the choice, not the
     // URL (after the URL's switches, so none of them takes away what the lip needs). Online rooms never run it.
-    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' ? THROWN_LIP_CHOICE : {}),
+    ...(thrownPool ? THROWN_LIP_CHOICE : {}),
     // `?onset=old`: every spot's breaking onset as before step 3b of the all-spots survey (the Point's flat 0.65), for A/Bs.
     ...onsetSwitch(),
     // `?stroke=old`: the paddler's hands broadside to water outrunning them, as before canyon-catch, for A/Bs.
@@ -1894,6 +1898,8 @@ export class PhysicalMode {
     }
     // The surfable tube's (the advisor's step 3 ruling) drawn as the surf zone feels it, switches and all.
     const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceWith(tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config), config) : undefined;
+    this.sweptBarrel.mesh.setPoolFringe(face?.poolJoin === 'ride');
+    this.spray.setPoolImpact(face?.poolJoin === 'ride');
     this.sweptBarrel.setSpot(this.swept ? config.spot : undefined, this.swept, face);
     this.libraryOn = config.wave === 'library' && waveCases !== undefined;
     if (this.libraryOn) {

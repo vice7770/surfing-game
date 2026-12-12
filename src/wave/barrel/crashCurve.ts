@@ -451,7 +451,7 @@ export class CrashCurve {
       // Compensate for the lower face advancing past the profile by touchdown.
       // Offset the target before spatial smoothing and rate limiting. The throw
       // still freezes this position and keeps the measured flight velocities.
-      if (this.caseFrame && this.face?.poolJoin === 'lead') this.faceRaw[i] += POOL_LEAD * p.footDepth;
+      if (this.caseFrame && this.face?.poolJoin) this.faceRaw[i] += POOL_LEAD * p.footDepth;
       // The case's crest over its crossing at the contact's hold (NaN without a crossing).
       this.faceCase[i] = this.faceScratch[1] - this.faceScratch[0];
       if (track) this.faceSlope[i] = this.faceRaw[i] === this.faceRaw[i] ? anchor.slope : Number.NaN;

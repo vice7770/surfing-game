@@ -33,6 +33,16 @@ function handSheet(rows = 3): ThrownLip {
 }
 
 describe('the thrown lip sheet', () => {
+  it('only offers tuck cover below a wet triangle, including its thickness', () => {
+    const lip = handSheet();
+    expect(lip.covers(0.1, 0.6, 0.1)).toBe(true);
+    expect(lip.covers(0.1, 1.039, 0.1)).toBe(false);
+    expect(lip.covers(0.1, 1.5, 0.1)).toBe(false);
+    expect(lip.covers(0.26, 0.6, 0.1)).toBe(false);
+    expect(lip.covers(0.1, 0.6, 0.51)).toBe(false);
+    expect(handSheet(0).covers(0.1, 0.6, 0.1)).toBe(false);
+  });
+
   it('joins neighbouring stations row to row into triangles that carry all their points\' water, with stable ids no parcel has', () => {
     const lip = handSheet();
     const sheet = lip.sheet();

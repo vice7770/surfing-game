@@ -98,6 +98,15 @@ export class SprayPoints {
     };
   }
 
+  /** Only the experimental pool has the dense, continuously impacting sheet. */
+  setPoolImpact(enabled: boolean): void {
+    const material = this.mesh.material;
+    if (!!material.defines.POOL_IMPACT === enabled) return;
+    if (enabled) material.defines.POOL_IMPACT = 1;
+    else delete material.defines.POOL_IMPACT;
+    material.needsUpdate = true;
+  }
+
   /** Graphics setting (G8): the Classic spray, or the Rich look. */
   setLook(look: WaterLook): void {
     if (look === this.currentLook) return;

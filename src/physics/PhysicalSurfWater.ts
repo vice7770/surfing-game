@@ -110,6 +110,8 @@ function catmullRomSlopes(t: number): [number, number, number, number] {
 }
 
 export interface PhysicalSurfWaterOptions {
+  /** The pool's detached sheet supplies cover only. Its own strike pass handles contact. */
+  poolSheet?: { covers(x: number, y: number, z: number): boolean };
   /** Peak period, s: sets k for the vertical profile at each local depth. */
   peakPeriod: number;
   /** Breaking strength per cell, if the water breaks. */
@@ -539,6 +541,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     return new PhysicalSurfWater(simulation.solver, {
       peakPeriod: simulation.config.peakPeriod, breaking: simulation.feltBreaking, nodeSpacing,
       ...(swept ? { swept } : { carve: (x: number, z: number, surface: number) => lip.carve(x, z, surface) }),
+      ...(swept && simulation.tubeFace?.poolJoin === 'ride' && simulation.crash?.thrown ? { poolSheet: simulation.crash.thrown } : {}),
       ...(swept && simulation.tubeFace?.union ? { sweptUnion: true } : {}),
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.wallFlow ? { sweptWall: true } : {}),
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.contact ? { sweptNearest: true } : {}),
@@ -653,6 +656,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     else if (this.sampleTime !== 0 && out.wet) {
       rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
       out.surfaceY += rise * this.sampleTime * this.seaShare(x, z);
+    }
+    if (this.options.poolSheet && !out.covered && out.wet && y > out.surfaceY) {
+      out.covered = this.options.poolSheet.covers(x, y, z);
     }
     out.voidFraction = this.airAt(y, out.surfaceY);
     out.turbulence = this.turbulenceAt(y, out.surfaceY, this.blend(bed));

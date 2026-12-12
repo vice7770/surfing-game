@@ -25,6 +25,19 @@ function channel(depth = 3, current = 1) {
   return { solver, breaking, water: new PhysicalSurfWater(solver, { peakPeriod: 10, breaking }) };
 }
 
+it('the detached pool lip enables the manual tuck without adding another contact surface', () => {
+  const { solver } = channel();
+  const poolSheet = { covers: (x: number) => x < 1 };
+  const swept = { query: () => false } as unknown as NonNullable<ConstructorParameters<typeof PhysicalSurfWater>[1]['swept']>;
+  const water = new PhysicalSurfWater(solver, { peakPeriod: 10, swept, poolSheet });
+  const sample = createWaterSample();
+  expect(water.sampleAt(0, 0.5, 0, sample).covered).toBe(true);
+  expect(sample.ceilingY).toBeUndefined();
+  expect(sample.ceilingTopY).toBeUndefined();
+  expect(water.sampleAt(2, 0.5, 0, sample).covered).toBe(false);
+  expect(water.sampleAt(0, -0.5, 0, sample).covered).toBeFalsy();
+});
+
 describe('Catmull-Rom weights', () => {
   it('interpolate the nodes, sum to one and reproduce a straight line', () => {
     catmullRomWeights(0).forEach((weight, i) => expect(weight).toBeCloseTo([0, 1, 0, 0][i], 12));

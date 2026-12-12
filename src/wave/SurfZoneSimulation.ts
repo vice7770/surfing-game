@@ -792,7 +792,7 @@ export interface SurfZoneConfig {
    */
   thrownSheet?: 'smooth';
   /** Solo pool experiment. Register the steep profile farther along its ray before the throw. */
-  poolJoin?: 'lead';
+  poolJoin?: 'lead' | 'ride';
   /**
    * The thrown lip's sheet drawn as a slab of the spot's water (`?lipShade=slab`, off by default;
    * docs/research/thrown-lip/look, the wedge round; `LipSheetMesh.setShade`): what lies behind it shows through.
@@ -974,7 +974,7 @@ export function tubeFaceWith(face: TubeFace | undefined, config: Parameters<type
   return {
     ...face, thrown: true,
     ...(config.thrownSheet === 'smooth' ? { thrownSheet: 'smooth' as const } : {}),
-    ...(config.poolJoin === 'lead' ? { poolJoin: 'lead' as const } : {}),
+    ...(config.poolJoin ? { poolJoin: config.poolJoin } : {}),
   };
 }
 
@@ -1967,7 +1967,7 @@ export class SurfZoneSimulation {
       this.frontFrom = barrelFrontFrom(config, tank);
       if (barrel && slope !== undefined && crash) {
         // The thrown lip (the pool's Thrown lip choice, `?thrownLip=on`): live from the drawn root, where `thrownLipOn`.
-        const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam, face.thrownSheet) : undefined;
+        const thrown = face?.thrown ? new ThrownLip(barrel, slope, face.seam, face.thrownSheet, face.poolJoin === 'ride') : undefined;
         this.crash = new SweptCrash(barrel, slope, face, thrown);
         this.whitewater = new Float64Array(this.solver.h.length);
         if (config.afterTube === 'roller' && config.spot === 'pool') {

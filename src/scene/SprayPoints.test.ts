@@ -4,6 +4,14 @@ import { SPRAY_STRIDE } from '../wave/SprayCloud';
 import { SprayPoints } from './SprayPoints';
 
 describe('SprayPoints uploads', () => {
+  it('clears the pool splash treatment for subsequent spots', () => {
+    const points = new SprayPoints(8);
+    points.setPoolImpact(true);
+    expect(points.mesh.material.defines.POOL_IMPACT).toBe(1);
+    points.setPoolImpact(false);
+    expect(points.mesh.material.defines).not.toHaveProperty('POOL_IMPACT');
+  });
+
   it('can omit foam balls while retaining ordinary spray, mist and tube bursts', () => {
     const points = new SprayPoints(8);
     points.setLook('rich');

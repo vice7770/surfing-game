@@ -228,6 +228,12 @@ describe('surf conditions', () => {
       const face = { anchor: true } as NonNullable<Parameters<typeof tubeFaceWith>[0]>;
       expect(tubeFaceWith(face, trial[3])).toEqual({ ...face, thrown: true, poolJoin: 'lead' });
       expect(tubeFaceWith(face, { ...trial[3], spot: 'canyon' })).toBe(face);
+      vi.stubGlobal('location', { search: '?poolJoin=ride' });
+      const ride = configs();
+      expect(ride.slice(0, 3)).toEqual(base.slice(0, 3));
+      expect(ride[3]).toEqual({ ...base[3], poolJoin: 'ride', thrownSheet: 'smooth', lipShade: 'slab', afterTube: 'roller' });
+      expect(tubeFaceWith(face, ride[3])).toMatchObject({ thrown: true, poolJoin: 'ride', thrownSheet: 'smooth' });
+      expect(tubeFaceWith(face, { ...ride[3], spot: 'canyon' })).toBe(face);
     } finally {
       vi.unstubAllGlobals();
     }

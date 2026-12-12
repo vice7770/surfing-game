@@ -204,7 +204,7 @@ export interface TubeFace {
    */
   thrownSheet?: 'smooth';
   /** Solo pool experiment. Register the steep profile farther along its ray before the throw. */
-  poolJoin?: 'lead';
+  poolJoin?: 'lead' | 'ride';
 }
 
 /**

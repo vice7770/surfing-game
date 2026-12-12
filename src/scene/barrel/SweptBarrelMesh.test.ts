@@ -50,6 +50,15 @@ function tubeRecords(): Float32Array {
 }
 
 describe('the swept barrel’s mesh', () => {
+  it('restores the original foam shader on leaving the pool', () => {
+    const swept = new SweptBarrelMesh(new WaterSurface(source).materialUniforms);
+    const original = swept.mesh.material.customProgramCacheKey();
+    swept.setPoolFringe(true);
+    expect(swept.mesh.material.customProgramCacheKey()).toContain('lip-fray');
+    swept.setPoolFringe(false);
+    expect(swept.mesh.material.customProgramCacheKey()).toBe(original);
+  });
+
   it('shades lofted vertices as the water, with the shared seam dither, in both looks', () => {
     const swept = new SweptBarrelMesh(new WaterSurface(source).materialUniforms);
     for (const look of ['classic', 'rich'] as const) {
