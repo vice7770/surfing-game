@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 05:19 UTC (wave and look tracks): `whole` holds 60 fps at his address. The foam comb is an old fault of his foam band, so round G14 is dispatched to fix it.**
+  - **W4's fps window** ran 05:02–05:16 on a quiet machine (the surfer track was idle).
+    - At his full address (High, 2611 × 1422), B and `whole` both draw 60 fps at the sea's full speed (0.998–1.002), with the glow off and on, at his camera and the ride camera. Frame gaps are 16.7 ms at the median and no more than 26.1 ms.
+    - The solver's step on `whole` is within 0.2 % of B's at the median.
+  - **Finalist results before the window:**
+    - **The catch** fails by its number: 31 of 52 set tries against B's 35 (the line is 33). The loss is at Big, and three of the four tries are a swap of which wave counts as a set. On B's own set waves, `whole` catches 13 of 20 against 14.
+    - **The flow over 1800 s** passes. The largest 100 s mean over the middle bar is 0.70 m/s (B 0.59), and nothing grows after 1200 s.
+  - **The foam comb** is drawn by `?foamBody=band` (round G11), which is in his address and his ride build.
+    - B shows it too at Big: entries 5 m or more past the water's edge in 33 % of 751 steps, at both bars' run-up, and one entry 262 m long up the beach. `whole` raises that to 46 %.
+    - At his Practice sea, neither layout shows any at the middle.
+  - **G14** (look track, Opus at high effort, under his standing word on overnight graphics fixes):
+    - It runs on `claude/foam-edge` (brief 9d1ae946, from his ride build 2074edf4). It finds the cause in the code, checks in with me, then makes the smallest fix that keeps every band entry on water.
+    - Before/after counts and pictures from his camera come back to me, and its fps check waits for a quiet window.
+    - His ride build stays untouched until he says so.
+  - **Usage at 05:17:** 58 % of the weekly limit across all models, and 76 % of the weekly Fable limit, 3 days 8 hours before the reset. Fable rose about 21 points overnight.
+  - **Running:** W4's comparison under his settings (Practice with his rule, all four layouts, seeds 1–3; 22 runs from 05:16, about 45 minutes).
 - **Status, 2026-12-12, about 04:22 UTC (wave track): W4's finalist on `whole` is two-thirds run. Two results depend on his own settings, so all four layouts get measured under them.**
   - **Checkpoint 5** (`claude/canyon-middle` d66bebd9) answers my four review points:
     - The bowl's 78 fewer onsets are a shorter breaking section at its far end. Its near half keeps 223 of 243 white columns, its far half 78 of 114. Where the crest still breaks, it starts where B's does.
