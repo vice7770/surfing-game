@@ -15,7 +15,7 @@
  * Per trial it also gives the cue's, the pop's and the stand's times against the crest reaching the rider, the face under
  * the board at the pop and the wave's face at the start (the gauge's, the most seen while the crest was 0–10 m away).
  *   rolldown docs/research/canyon-catch-2026-10-29/catch-probe.ts -o dist/scripts/catch-probe.mjs --format esm --platform node \
- *     && node dist/scripts/catch-probe.mjs --size medium --seed 1 --periods 12 [--start <m out>] [--state <sea>] [--json <file>] [--surface old] [--froth old] [--ride-time 6] [--bed old]
+ *     && node dist/scripts/catch-probe.mjs --size medium --seed 1 --periods 12 [--start <m out>] [--state <sea>] [--json <file>] [--surface old] [--froth old] [--ride-time 6] [--bed old] [--search "?canyonWaves=true"]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { surfZoneConfigFor } from '../../../src/game/PhysicalMode';
@@ -78,6 +78,9 @@ const wanted = option('scripts')?.split(',');
 const SCRIPTS = wanted ? ALL.filter((script) => wanted.includes(script.name)) : ALL;
 
 const spotName = (option('spot') ?? 'canyon') as 'canyon';
+// `--search "?canyonWaves=true&canyonMiddle=shifted"` (canyon-middle, 2026-12-12): the page's query, so the sea comes down
+// the game's own config path with its dev switches (version B and its middle peak, `barBreak`).
+if (option('search')) (globalThis as unknown as { location: { search: string } }).location = { search: option('search')! };
 const settings = physicalSettingsFor(spotName, { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
 const base = surfZoneConfigFor(settings, seed, true);
 // `--surface old`: the sea's surface held still through the bodies' step, as before popup-moving-face (`?surfaceMotion=old`).
@@ -109,7 +112,7 @@ const focus = option('focus') === 'reef' ? canyonReefTakeOff(config) : sim.break
 const defaultOut = rideLineupOffset(config);
 const outs = (option('starts') ?? option('start') ?? String(defaultOut)).split(',').map(Number);
 const depthAt = (z: number) => -sim.bedAt(focus.x, z) + sim.solver.restLevel;
-console.log(`${spotName} ${size} seed ${seed}${option('focus') ? ` (${option('focus')})` : ''}: take-off (${focus.x}, ${focus.z.toFixed(1)}), default start ${defaultOut} m out; starts ${outs.map((o) => `${o} m out (${depthAt(focus.z - o).toFixed(2)} m deep)`).join(', ')}; `
+console.log(`${spotName} ${size} seed ${seed}${option('focus') ? ` (${option('focus')})` : ''}${option('search') ? ` ${option('search')} (bed ${config.canyonBed ?? 'default'}, middle ${config.canyonMiddle ?? 'none'}, barBreak ${config.barBreak ?? 'default'})` : ''}: take-off (${focus.x}, ${focus.z.toFixed(1)}), default start ${defaultOut} m out; starts ${outs.map((o) => `${o} m out (${depthAt(focus.z - o).toFixed(2)} m deep)`).join(', ')}; `
   + `t ${sim.solver.time.toFixed(1)} s after the spin-up (${((Date.now() - wall) / 1000).toFixed(0)} s wall)`);
 
 type Outcome = 'rode' | 'no cue' | 'left on the crest' | 'white water' | 'fell';

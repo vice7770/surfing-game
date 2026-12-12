@@ -1,5 +1,5 @@
 import {
-  BAR_BREAK, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonShape, createSpot, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonShape, createSpot, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
@@ -834,6 +834,17 @@ export interface SurfZoneConfig {
    * the default.
    */
   barBreak?: BarBreakRule;
+  /**
+   * Version B's middle peak (`CANYON.middle`, `CANYON_MIDDLE`; canyon-middle, round W4, 2026-12-12; the owner: "i want that
+   * middle to filled with waves so the area makes sense", "Yes, breaking waves"; the water-physics advisor's ruling): a
+   * third sandbar peak in the channel between the reef bowl and the downcoast bar. 'joined': joined to the downcoast bar,
+   * one rip left beside the bowl (the ruling's design (d)); 'rips': a rip either side (its fallback (a)); 'shifted': the
+   * joined peak further from the bowl, which keeps most of the bowl's waves (the round's probe 2); 'whole': further
+   * still and smaller, which keeps them all (its probe 3). The `?canyonMiddle=joined|rips|shifted|whole` dev switch, off
+   * by default. Read only on version B (`canyonBed` 'b'); every other layout and spot ignores it; online rooms always
+   * run the default.
+   */
+  canyonMiddle?: CanyonMiddle;
   /**
    * How version C's bank passes its breaking age along its crests (`canyonJoin`, the water-physics advisor's second ruling,
    * 2026-11-04): 'bed', the default, keyed to the bed (rule A on its face, the reef's gate on its top, back and inside); 'zone',
@@ -1766,7 +1777,7 @@ export const TAKE_OFF_EDGE_MARGIN = 30;
  * line (`focusX`), inside the window's open edges.
  */
 export function takeOffPoint(config: SurfZoneConfig): { x: number; z: number } {
-  const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+  const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
   const tank = tankLayout(config);
   const deeper = tank.edgeDepth > OFFSHORE_DEPTH[config.spot];
   const height = edgeHeight(config, tank.edgeDepth);
@@ -1811,7 +1822,7 @@ function firstReaching(spot: SurfSpot, tank: TankLayout, x: number, target: numb
 export function canyonReefTakeOff(config: SurfZoneConfig): { x: number; z: number } {
   const c = canyonShape(config.canyonBed);
   const depth = CANYON_REEF_TAKE_OFF_DEPTH.base + CANYON_REEF_TAKE_OFF_DEPTH.perMetre * config.significantHeight;
-  return { x: c.reefTakeOffX, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed }), tankLayout(config), c.reefTakeOffX, depth + config.tide, config.tide) };
+  return { x: c.reefTakeOffX, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle }), tankLayout(config), c.reefTakeOffX, depth + config.tide, config.tide) };
 }
 
 /**
@@ -1830,7 +1841,7 @@ export function canyonBowlTakeOff(config: SurfZoneConfig): { x: number; z: numbe
   const c = canyonShape(config.canyonBed);
   const x = c.upPeakX + 0.5 * (c.bowlFrom + c.bowlRamp + c.bowlEnd);
   const target = Math.min(canyonTakeOffDepth(config.significantHeight, config.canyonBed), c.bowlPlatform - BOWL_FACE_BELOW_PLATFORM) + config.tide;
-  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed }), tankLayout(config), x, target, config.tide) };
+  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle }), tankLayout(config), x, target, config.tide) };
 }
 
 /**
@@ -1839,7 +1850,7 @@ export function canyonBowlTakeOff(config: SurfZoneConfig): { x: number; z: numbe
  */
 export function canyonBeachTakeOff(config: SurfZoneConfig, x: number): { x: number; z: number } {
   const target = canyonTakeOffDepth(config.significantHeight, config.canyonBed) + config.tide;
-  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed }), tankLayout(config), x, target, config.tide) };
+  return { x, z: firstReaching(createSpot('canyon', config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle }), tankLayout(config), x, target, config.tide) };
 }
 
 /**
@@ -2042,7 +2053,7 @@ export class SurfZoneSimulation {
 
   /** `barrel`: the swept barrel's profile library, at a swept spot (the page's cases): the crash runs on it (PR 5). */
   constructor(readonly config: SurfZoneConfig, start: SurfZoneStart = 'spun-up', barrel?: ProfileLibrary, waveLibrary?: WaveLibrary) {
-    this.spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    this.spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     const tank = tankLayout(config);
     this.tank = tank;
     const offshoreDepth = tank.edgeDepth;
@@ -2065,7 +2076,8 @@ export class SurfZoneSimulation {
     // Canyon B's bars on a published rule (`barBreak`, canyon-bar-break W1): their onset, and with Vincent & Briggs their
     // end, in place of the bars' own; on every other layout and spot, and off, the layout as it is.
     const barRule = config.spot === 'canyon' && config.canyonBed === 'b' && config.barBreak ? BAR_BREAK[config.barBreak] : undefined;
-    const shape = barRule ? { ...canyonShape(config.canyonBed), barOnset: barRule.onset } : canyonShape(config.canyonBed);
+    // Version B's middle peak (`canyonMiddle`, canyon-middle W4): its bar in the layout, so the rules read its bed.
+    const shape = barRule ? { ...canyonShape(config.canyonBed, config.canyonMiddle), barOnset: barRule.onset } : canyonShape(config.canyonBed, config.canyonMiddle);
     const inside = alongShore / 2 - OPEN_EDGE_RAMP;
     // The Point's eases from 0.45 √(g h) in water 3 m deep or less to its 0.65 by 4.5 m (`pointOnset`, point-onset), over
     // the still water at the session's tide, levelled across the open edges' bands as the Canyon's; `?onset=old`
@@ -2113,7 +2125,7 @@ export class SurfZoneSimulation {
     // arm's, from the peak to the beach face: upcoast of the peak, and past the arm's end (canyon-layout's flanks), the
     // square crests close out on the beach. Its layout's arm (`SurfZoneConfig.canyonBed`).
     const xCenters = this.solver.xCenters;
-    const canyon = canyonShape(config.canyonBed);
+    const canyon = canyonShape(config.canyonBed, config.canyonMiddle);
     this.canyonShape = canyon;
     const ridden = config.spot === 'reef' ? reefLedgeAt : config.spot === 'padang' ? padangReefAt : config.spot === 'pool' ? { training: poolRiddenAt, aframe: poolBarrelRiddenAt, straight: poolRefOn(config) ? ((line) => (x: number) => poolStraightRiddenAt(x, line))(poolRefLine(config.poolReef)) : (x: number) => poolStraightRiddenAt(x) }[poolFloorOf(config)]
       : config.spot === 'canyon' ? (x: number) => canyonArmAt(x, canyon) : undefined;
@@ -2266,7 +2278,8 @@ export class SurfZoneSimulation {
           // Each arm's span: from its tip to the end of its bar's taper.
           span: direction < 0 ? { from: bar.x - bar.reach - canyon.barTaper, to: bar.x }
             // Version B's upcoast +x arm hands on to the bowl's own front where it ramps in (canyon-b).
-            : { from: bar.x, to: bar.bowl ? canyon.upPeakX + canyon.bowlFrom : bar.x + bar.reach + canyon.barTaper },
+            // (An arm's own reach and taper: version B's middle peak's joined +x arm is the longer, canyon-middle.)
+            : { from: bar.x, to: bar.bowl ? canyon.upPeakX + canyon.bowlFrom : bar.x + bar.plusReach + bar.plusTaper },
         })))
         : []);
       if (beachGroups.length) this.beachLook = canyonBars(canyon).map((bar) => bar.x);
@@ -2779,7 +2792,7 @@ export class SurfZoneSimulation {
    */
   readoutPeaks(): { from: number; to: number; breaker: { value: number; type: BreakerType }; peel?: PeelEstimate }[] | undefined {
     if (!this.beachPeel) return undefined;
-    const c = canyonShape(this.config.canyonBed);
+    const c = this.canyonShape;
     const reef = canyonReefSpan(c);
     const middle = 0.5 * (reef.from + reef.to);
     // Version B (canyon-b) has no reef of its own: its bowl is the upcoast peak's, whose stretch runs on into it.

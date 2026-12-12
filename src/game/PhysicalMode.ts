@@ -41,7 +41,7 @@ import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { createSpot, smoothstep, type BarBreakRule, type SpotName } from '../wave/Bathymetry';
+import { createSpot, smoothstep, type BarBreakRule, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
@@ -507,6 +507,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonAgeJoinSwitch() : {}),
     // `?barBreak=vb|kennedy`: Canyon B's bars on a published breaking rule (canyon-bar-break W1), read on version B alone.
     ...(settings.spot === 'canyon' ? barBreakSwitch() : {}),
+    // `?canyonMiddle=joined|rips|shifted|whole`: version B's middle peak (canyon-middle W4), read on version B alone.
+    ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? poolAgeJoinSwitch() : {}),
     // `?poolBarrel=aframe`: the Wave Pool's Barrel on step 1's A-frame (pool-barrel, merged 2026-11-01), for A/Bs.
@@ -763,6 +765,19 @@ export function canyonTubeSwitch(search?: string): { sweptBarrel?: true } {
 export function barBreakSwitch(search?: string): { barBreak?: BarBreakRule } {
   const rule = devParam('barBreak', search)?.trim().toLowerCase();
   return rule === 'vb' || rule === 'kennedy' ? { barBreak: rule } : {};
+}
+
+/**
+ * The `?canyonMiddle=joined|rips|shifted|whole` dev switch (`SurfZoneConfig.canyonMiddle`, canyon-middle W4; the owner,
+ * 2026-12-12: "i want that middle to filled with waves so the area makes sense", "Yes, breaking waves"): version B's
+ * channel between its reef bowl and its downcoast bar gets a third sandbar peak, 'joined' to the downcoast bar (one rip
+ * left, beside the bowl), with 'rips' either side, 'shifted' (joined, and further from the bowl, which keeps most of
+ * the bowl's waves) or 'whole' (further still and smaller, which keeps them all). Off by default; read on version B
+ * alone (`?canyonWaves=true` or `?canyonBed=b`); anything else, nothing.
+ */
+export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMiddle } {
+  const middle = devParam('canyonMiddle', search)?.trim().toLowerCase();
+  return middle === 'joined' || middle === 'rips' || middle === 'shifted' || middle === 'whole' ? { canyonMiddle: middle } : {};
 }
 
 /**
@@ -2447,7 +2462,7 @@ export class PhysicalMode {
     // A swept spot without the crash (the Canyon) keeps its own white: its lip sheets and foam balls as before.
     this.sweptCrash = sweptCrashOn(config);
     // A rock floor in its own albedo where the spot has one (the Canyon's ledge, the 2026-10-22 playtest): drawn only.
-    const rockCover = rockCoverFor(config.spot, config.canyonBed);
+    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle);
     water.setSource(new PhysicalSurfaceSource(new SnapshotSurfZone(host, { sweptBarrel: this.swept }), init.grid.spacing, rockCover));
     if (!this.sweptBarrel) {
       // `?barrelView=phase|front`: the curl flat-coloured by its slices' phase or front (a dev view, the tube review).
@@ -2503,7 +2518,7 @@ export class PhysicalMode {
     // Round G9's `?rippleKeep`, the same way (a room's: absent, so off).
     applyRippleKeepConfig(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;

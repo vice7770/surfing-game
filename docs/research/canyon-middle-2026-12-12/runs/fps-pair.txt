@@ -1,0 +1,16 @@
+b       ride  glow off r0  fps 60  gap 16.7/17 ms (max 26, 11 over 25)  cpu 1.6/2 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 3.4
+b       ride  glow on  r0  fps 60  gap 16.7/25.1 ms (max 26, 33 over 25)  cpu 1.7/2.1 ms  sea 1  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 3.7
+b       his   glow off r0  fps 60  gap 16.7/25.2 ms (max 25.6, 46 over 25)  cpu 1.2/1.6 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 3.8
+b       his   glow on  r0  fps 60  gap 16.7/25.2 ms (max 25.4, 51 over 25)  cpu 1.4/1.9 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 3.4
+whole   ride  glow off r0  fps 60  gap 16.7/17.1 ms (max 25.8, 11 over 25)  cpu 1.6/1.9 ms  sea 1  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 4.4
+whole   ride  glow on  r0  fps 60  gap 16.7/24.9 ms (max 25.6, 20 over 25)  cpu 1.7/2 ms  sea 1.002  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 4.4
+whole   his   glow off r0  fps 60  gap 16.7/25.1 ms (max 25.4, 30 over 25)  cpu 1.3/1.6 ms  sea 1  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 4.0
+whole   his   glow on  r0  fps 60.1  gap 16.7/25.2 ms (max 25.5, 34 over 25)  cpu 1.4/2 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 3.7
+whole   ride  glow on  r1  fps 60  gap 16.7/25.2 ms (max 25.5, 39 over 25)  cpu 1.7/2 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 2.6
+whole   ride  glow off r1  fps 60  gap 16.7/24.8 ms (max 25.4, 28 over 25)  cpu 1.7/2 ms  sea 1  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 2.5
+whole   his   glow on  r1  fps 60  gap 16.7/25.2 ms (max 25.4, 52 over 25)  cpu 1.3/1.9 ms  sea 1  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 3.2
+whole   his   glow off r1  fps 60  gap 16.7/25.1 ms (max 25.4, 40 over 25)  cpu 1.3/1.7 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle whole  load 3.3
+b       ride  glow on  r1  fps 60  gap 16.7/25.2 ms (max 26.1, 34 over 25)  cpu 1.7/2 ms  sea 0.998  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 3.1
+b       ride  glow off r1  fps 60.1  gap 16.7/24.7 ms (max 26.1, 21 over 25)  cpu 1.6/2 ms  sea 0.999  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 2.7
+b       his   glow on  r1  fps 60  gap 16.7/25.2 ms (max 25.5, 40 over 25)  cpu 1.3/2 ms  sea 1  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 2.9
+b       his   glow off r1  fps 60  gap 16.7/25.2 ms (max 25.5, 46 over 25)  cpu 1.3/1.7 ms  sea 1.001  2611x1422  guard {"level":{"cap60":false,"scale":1},"step":0}  middle none  load 2.8

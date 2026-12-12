@@ -544,7 +544,67 @@ export const CANYON = {
    * passed the age only to cells that would break anyway (the second ruling, §1.6).
    */
   bankGateFrom: 31,
+  /**
+   * The middle peak (canyon-middle, round W4, 2026-12-12, docs/research/canyon-middle-2026-12-12; the owner: "i want that
+   * middle to filled with waves so the area makes sense", then "Yes, breaking waves"; the water-physics advisor's ruling):
+   * on version B alone, a third sandbar peak (`CANYON_MIDDLE`, `canyonBars`' third) in the plain 5 m channel between the
+   * reef bowl and the downcoast bar. 0: none, version B as it is. 1, 'joined' (the ruling's design (d)): its +x arm runs on
+   * into the downcoast bar's −x arm, so one rip is left, beside the bowl. 2, 'rips' (the ruling's fallback (a)): its arms
+   * alike, a rip either side. 3, 'shifted' (the round's probe 2): the joined peak 10 m further from the bowl with its −x
+   * arm 10 m shorter (`CANYON_MIDDLE_SHIFTED`), so the channel beside the bowl keeps 30 m of floor and the bowl most of
+   * its waves. 4, 'whole' (the round's probe 3): the peak 20 m further from the bowl than the joined one, with both arms
+   * shorter (`CANYON_MIDDLE_WHOLE`), so 40 m of floor stay beside the bowl and the bowl keeps its waves. The
+   * `?canyonMiddle=joined|rips|shifted|whole` dev switch (`SurfZoneConfig.canyonMiddle`), off by default.
+   */
+  middle: 0,
 };
+
+/**
+ * The middle peak's bar (`CANYON.middle`; the water-physics advisor's ruling, 2026-12-12, provisional until measured): a
+ * bar of the neighbours' family on version B's channel floor, breaking by the beach's rules as they read the bed
+ * (`canyonOnset`, `canyonJoin`). Mutable for the design sweep (the round's probes' `--middle key=value,...`).
+ */
+export const CANYON_MIDDLE = {
+  /**
+   * Its tip along shore, m, and its face's slope along +z, planar from the waterline (1:42, between the upcoast bar's 1:50
+   * and the downcoast's 1:44: its sets break inside the upcoast tip's, so the default start's peak breaks first).
+   */
+  x: 31, slope: 1 / 42,
+  /** Its contours' angle to the shore, degrees, and its tip's rounding, m: the neighbours' (`CANYON.barAngle`, 12 m). */
+  angle: 40, rounding: 12,
+  /**
+   * Its −x arm's reach, m: to x 10, fading over `CANYON.barTaper` to x −2, which leaves the rip beside the bowl (34 m
+   * between the full bars). Its +x arm's: 'rips', the same (to x 52, faded by x 64, where the downcoast bar's own taper
+   * ends); 'joined', `joinedReach`, to x 64, fading over the downcoast bar's −x taper to x 76, so the two bars overlap
+   * and a shallow dip is left where the rip was.
+   */
+  reach: 21, joinedReach: 33,
+  /**
+   * Its breaking-age join: rule A, as the bars' (`CANYON.barJoin`). The ruling's alternative, only if the peak closes out
+   * its own bar: 48°, rounding 10 m and 0.15 here (canyon-beach-break's H2 screen).
+   */
+  join: 0,
+};
+
+/**
+ * The 'shifted' middle peak's own values (`CANYON.middle` 3; canyon-middle's probe 2, 2026-12-12), over `CANYON_MIDDLE`'s:
+ * its tip at x 41, its −x arm to x 30 (faded by x 18), its +x arm to x 64 as the joined one's (faded by x 76). Measured:
+ * the joined peak's bar is a shoal that bends the channel's swell toward its own tip, so the same waves reach the foot of
+ * the bowl's face 12–16 % lower (Medium, three seeds) and the bowl stops plunging on the smaller ones; each 10 m of
+ * channel left beside the bowl gives about 5 % of that height back (0.84, 0.90, 0.95 of B's at u 75–88 with the bar
+ * starting at x −2, 8, 18; Medium, seed 1).
+ */
+export const CANYON_MIDDLE_SHIFTED = { x: 41, reach: 11, joinedReach: 23 };
+
+/**
+ * The 'whole' middle peak's own values (`CANYON.middle` 4; canyon-middle's probe 3, 2026-12-12), over `CANYON_MIDDLE`'s:
+ * its tip at x 51, its −x arm to x 40 (faded by x 28), its +x arm to x 64 as the joined one's (faded by x 76), which
+ * leaves 40 m of floor beside the bowl. Measured (Medium, three seeds pooled, against B on the same seas): the bowl
+ * plunges in every 5 m of its crest's reading (ξb 0.52, 0.55, 0.56, 0.66 over u 65–85; B 0.55–0.56), its onsets are as
+ * high (1.52 m against 1.51 m) and as many of the take-off's lines run into it (17, 10 and 5 of 43 reach u 55, 72.5 and
+ * 80; B 17, 11 and 8 of 44). The cost is a smaller peak: its +x line reaches 25 m on 65 % of its waves ('shifted' 89 %).
+ */
+export const CANYON_MIDDLE_WHOLE = { x: 51, reach: 11, joinedReach: 13 };
 
 /**
  * Which Canyon layout a sea runs (`SurfZoneConfig.canyonBed`, the `?canyonBed` dev switch): 'reef', today's (version C,
@@ -562,6 +622,14 @@ export type CanyonBed = 'reef' | 'half' | 'b' | 'old';
  */
 export type CanyonJoinRule = 'bed' | 'zone';
 
+/**
+ * Version B's middle peak (`CANYON.middle`, `SurfZoneConfig.canyonMiddle`, the `?canyonMiddle` dev switch; canyon-middle,
+ * W4): 'joined', a third sandbar peak joined to the downcoast bar (`CANYON_B_JOINED`); 'rips', the same peak with a rip
+ * either side (`CANYON_B_RIPS`); 'shifted', the joined peak further from the bowl (`CANYON_B_SHIFTED`); 'whole', further
+ * still and smaller, the bowl's waves kept (`CANYON_B_WHOLE`). Read on version B alone; every other layout ignores it.
+ */
+export type CanyonMiddle = 'joined' | 'rips' | 'shifted' | 'whole';
+
 /** The Canyon's shape: `CANYON`, or a layout before it (`canyonShape`). */
 export type CanyonShape = typeof CANYON;
 
@@ -572,6 +640,18 @@ export type CanyonShape = typeof CANYON;
  * and tank, taken when the module loads, so the design sweeps' changes to `CANYON` leave it as it is.
  */
 export const CANYON_B: CanyonShape = Object.freeze({ ...CANYON, bank: 0, takeOffX: -112, zoneInner: -390 });
+
+/**
+ * Version B with its middle peak (canyon-middle, W4, 2026-12-12; the `?canyonMiddle=joined|rips|shifted|whole` dev
+ * switch, off by default): `CANYON_B` and a third sandbar peak in its channel (`CANYON_MIDDLE`), joined to the downcoast
+ * bar, or with a rip either side, or joined and further from the bowl (`CANYON_MIDDLE_SHIFTED`, `CANYON_MIDDLE_WHOLE`).
+ * The bed is `CANYON_B`'s for x ≤ −2 and x ≥ 76 (x ≥ 64 with the rips; x ≤ 18 and x ≥ 76 shifted; x ≤ 28 and x ≥ 76
+ * whole).
+ */
+export const CANYON_B_JOINED: CanyonShape = Object.freeze({ ...CANYON_B, middle: 1 });
+export const CANYON_B_RIPS: CanyonShape = Object.freeze({ ...CANYON_B, middle: 2 });
+export const CANYON_B_SHIFTED: CanyonShape = Object.freeze({ ...CANYON_B, middle: 3 });
+export const CANYON_B_WHOLE: CanyonShape = Object.freeze({ ...CANYON_B, middle: 4 });
 
 /**
  * The Canyon's whole layout before canyon-b (2026-11-01), main's at 376d9cd4 (#158 canyon-beach-break and the work on it
@@ -594,10 +674,19 @@ export const CANYON_HALF_RAMP: CanyonShape = Object.freeze({ ...CANYON, bankEdge
 
 /**
  * The Canyon's shape for a layout: `CANYON` itself by default (so the design sweeps' changes hold), else
- * `CANYON_HALF_RAMP`, `CANYON_B` or `CANYON_BEACH`.
+ * `CANYON_HALF_RAMP`, `CANYON_B` or `CANYON_BEACH`. `middle`: version B with its middle peak (`CANYON_B_JOINED`,
+ * `CANYON_B_RIPS`, `CANYON_B_SHIFTED`, `CANYON_B_WHOLE`); every other layout ignores it.
  */
-export function canyonShape(bed: CanyonBed = 'reef'): CanyonShape {
-  return bed === 'old' ? CANYON_BEACH : bed === 'b' ? CANYON_B : bed === 'half' ? CANYON_HALF_RAMP : CANYON;
+export function canyonShape(bed: CanyonBed = 'reef', middle?: CanyonMiddle): CanyonShape {
+  if (bed === 'b') {
+    return middle === 'joined' ? CANYON_B_JOINED : middle === 'rips' ? CANYON_B_RIPS : middle === 'shifted' ? CANYON_B_SHIFTED : middle === 'whole' ? CANYON_B_WHOLE : CANYON_B;
+  }
+  return bed === 'old' ? CANYON_BEACH : bed === 'half' ? CANYON_HALF_RAMP : CANYON;
+}
+
+/** Whether a layout has version B's middle peak (canyon-middle): version B, its bowl, and `middle` on. */
+export function canyonMiddleOn(c: CanyonShape): boolean {
+  return c.beach > 0 && !c.reef && c.bowl > 0 && !c.bank && c.middle > 0;
 }
 
 /** Whether a layout is version C's (canyon-c): the bank into the flipped bowl. */
@@ -979,9 +1068,14 @@ export interface CanyonBar {
    * z at the tip, `crestDepth` that contour's depth.
    */
   readonly bank: boolean;
+  /** Its contours' own angle to the shore, degrees (the middle peak's, `CANYON_MIDDLE.angle`); else `CANYON.barAngle`. */
+  readonly angle?: number;
 }
 
-/** The Canyon's beach peaks, upcoast (−x) first; none without the beach. Version C's one bank (canyon-c). */
+/**
+ * The Canyon's beach peaks, upcoast (−x) first; none without the beach. Version C's one bank (canyon-c). Version B's
+ * middle peak (canyon-middle, `CANYON.middle`) comes third, after the downcoast peak, so the two keep their places.
+ */
 export function canyonBars(c: CanyonShape = CANYON): CanyonBar[] {
   if (!c.beach) return [];
   if (canyonBankOn(c)) {
@@ -991,7 +1085,7 @@ export function canyonBars(c: CanyonShape = CANYON): CanyonBar[] {
     }];
   }
   const bowl = !c.reef && c.bowl > 0;
-  return [
+  const bars: CanyonBar[] = [
     {
       x: c.upPeakX, slope: c.upSlope, crestZ: c.upCrestZ, crestDepth: c.upCrestDepth, rounding: c.upRounding, reach: c.upReach,
       plusReach: bowl ? c.bowlEnd + c.bowlBackOff : c.upReach, plusTaper: bowl ? c.bowlFade : c.barTaper, minusTaper: c.barTaper, bowl, bank: false,
@@ -1001,6 +1095,28 @@ export function canyonBars(c: CanyonShape = CANYON): CanyonBar[] {
       plusReach: c.downReach, plusTaper: c.barTaper, minusTaper: c.barTaper, bowl: false, bank: false,
     },
   ];
+  // Version B's middle peak (canyon-middle): planar from the waterline, so any point of its axis gives its top's slope
+  // (here the one 120 m out, as the neighbours' crests are given). 'shifted' (3) and 'whole' (4): their own tip and
+  // reaches over the rest.
+  if (canyonMiddleOn(c)) {
+    const m = c.middle === 3 ? { ...CANYON_MIDDLE, ...CANYON_MIDDLE_SHIFTED } : c.middle === 4 ? { ...CANYON_MIDDLE, ...CANYON_MIDDLE_WHOLE } : CANYON_MIDDLE;
+    bars.push({
+      x: m.x, slope: m.slope, crestZ: -120, crestDepth: 120 * m.slope, rounding: m.rounding, reach: m.reach,
+      plusReach: c.middle === 2 ? m.reach : m.joinedReach, plusTaper: c.barTaper, minusTaper: c.barTaper, bowl: false, bank: false, angle: m.angle,
+    });
+  }
+  return bars;
+}
+
+/**
+ * How much of version B's middle peak's bar there is at along-shore position x, 0–1 (canyon-middle): whole between its
+ * arms' reaches, fading out over their tapers (`withBars`' fade); 0 without it.
+ */
+export function canyonMiddleShare(x: number, c: CanyonShape = CANYON): number {
+  if (!canyonMiddleOn(c)) return 0;
+  const bar = canyonBars(c)[2];
+  const side = barSide(bar, x, c);
+  return 1 - smoothstep(side.reach, side.reach + side.taper, Math.abs(x - bar.x));
 }
 
 /**
@@ -1015,7 +1131,7 @@ export function canyonBarDepth(bar: CanyonBar, x: number, z: number, c: CanyonSh
   const u = x - bar.x;
   const run = Math.sqrt(u * u + bar.rounding * bar.rounding) - bar.rounding;
   // Version B's upcoast bar's +x arm, into its bowl, at its own angle (`bowlArmAngle`).
-  const angle = bar.bowl && u > 0 ? c.bowlArmAngle : c.barAngle;
+  const angle = bar.bowl && u > 0 ? c.bowlArmAngle : bar.angle ?? c.barAngle;
   const d = Math.max(0, run * Math.tan((angle * Math.PI) / 180) - z);
   const top = bar.crestDepth / -bar.crestZ;
   const plain = top * d + (bar.slope - top) * rounded(d + bar.crestZ, c.barKnee);
@@ -1209,7 +1325,7 @@ export function canyonBankFaceShare(x: number, z: number, c: CanyonShape = CANYO
  * reef's over its footprint and `onsetPin` m beside it, the beach's `barJoin` past the blend. On version C's bank, by
  * `rule`: 'bed' (the default), the beach's on its face and the reef's behind its edge (`canyonBankFaceShare`; the
  * advisor's second ruling, §2a); 'zone', the beach's to `bankGateFrom` and the reef's up the line from there (the first
- * ruling's §2, the `?canyonJoin=zone` dev switch).
+ * ruling's §2, the `?canyonJoin=zone` dev switch). Over version B's middle peak's bar, its own (`CANYON_MIDDLE.join`).
  */
 export function canyonJoin(x: number, z: number, join: number, c: CanyonShape = CANYON, rule: CanyonJoinRule = 'bed'): number {
   if (!c.beach || c.barJoin === join) return join;
@@ -1223,7 +1339,11 @@ export function canyonJoin(x: number, z: number, join: number, c: CanyonShape = 
       return join + (c.barJoin - join) * along * canyonBankFaceShare(x, z, c);
     }
   }
-  return along > 0 ? join + (c.barJoin - join) * along : join;
+  if (!(along > 0)) return join;
+  // Version B's middle peak (canyon-middle): its own join over its bar (`CANYON_MIDDLE.join`), where a sweep sets one.
+  const middle = CANYON_MIDDLE.join !== c.barJoin ? canyonMiddleShare(x, c) : 0;
+  if (!(middle > 0)) return join + (c.barJoin - join) * along;
+  return join + (c.barJoin + (CANYON_MIDDLE.join - c.barJoin) * middle - join) * along;
 }
 
 function canyon(c: CanyonShape): SurfSpot {
@@ -1239,15 +1359,15 @@ function canyon(c: CanyonShape): SurfSpot {
 }
 
 /**
- * A spot's bed; `canyonBed` picks the Canyon's (the reef bed unless 'old'), `poolWaves` the Wave Pool's (the training
- * A-frame unless 'barrel'), and every other spot ignores them.
+ * A spot's bed; `canyonBed` picks the Canyon's (the reef bed unless 'old'; `canyonMiddle`, version B's with its middle
+ * peak), `poolWaves` the Wave Pool's (the training A-frame unless 'barrel'), and every other spot ignores them.
  */
-export function createSpot(name: SpotName, seed: number, options: { canyonBed?: CanyonBed; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
+export function createSpot(name: SpotName, seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
   switch (name) {
     case 'beach': return beach(seed);
     case 'point': return point();
     case 'reef': return reef();
-    case 'canyon': return canyon(canyonShape(options.canyonBed));
+    case 'canyon': return canyon(canyonShape(options.canyonBed, options.canyonMiddle));
     case 'padang': return padang();
     case 'pool': return poolSpot(options.poolWaves, options.poolBarrel, options.poolFloor, options.poolSize, options.poolWindow, options.poolReef);
   }
