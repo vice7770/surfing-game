@@ -625,3 +625,30 @@ Stability and agility side by side. "Today" is A0 in the same process.
 - [tools/finlaw.py](tools/finlaw.py): the fin law's port. [tools/p1rows.py](tools/p1rows.py): the stations, the press, the side force and today's Snap from 3.9r's rows. [tools/p1turn.py](tools/p1turn.py): the drop and the overshoot from 3.9h's rows. [tools/sketch.py](tools/sketch.py): the sketch. [tools/pictures.py](tools/pictures.py): the three pictures.
 - Phase 2: [entry-law.ts](entry-law.ts) (the two laws and the wrapper), `snap-probe.ts`, `snap-face.ts`, `climb-probe.ts` (3.9r's and 3.9h's probes with the arm's hook), [jobs.txt](jobs.txt) and [jobs-long.txt](jobs-long.txt) (every bench command), [tools/p2read.py](tools/p2read.py), [tools/c12.py](tools/c12.py), [tools/tlines.py](tools/tlines.py), [tools/enread.py](tools/enread.py), [tools/p1share.py](tools/p1share.py), [out/p2-share.md](out/p2-share.md), `out/p2-sketch-*.md`, [advisor-read-2.md](advisor-read-2.md).
 - [out/](out/): every table and picture named above.
+
+## Coordinator's review of phase 2 (Claude Opus 5.5), 2026-12-12, about 02:50 UTC
+
+**Checked:**
+- **The branch and the timing.**
+  - e61b3549 is on the remote. `src` is unchanged since the brief (9cd16c0e); the arms reach the solve from the probe files.
+  - Amendment B is 89c5cda6, committed at 01:31:39. The queue log has the first bench job (A0) starting at 01:31:42, E-a's at 01:31:45, and the last smoke at 01:29:05. So no bench row came before the law's registration.
+- **The readers, re-run into my own folder with the designer's arguments:** `flat.md`, `flat-d70.md`, `climb/climbread.md`, `climb/tlines.md`, `climb/turns.jsonl` and `face.md` are byte-identical.
+- **Recounted with my own reader from the raw rows:**
+  - **F2 on flat water** (`summary.fell` against each cell's release + 2 s, his way at 7.0–11.4 m/s): 20, 28, 25, 24, 28 and D70 24 of 24. The falls inside the press (0, 0, 0, 4, 2, 6), the falls in the ride, and the plain carve's 15/24 and 10/24 all match.
+  - **T4's missing labels:** every first climb an arm lost (5, 10, 14, 15) is a rider who fell sooner than today's rider on the same ride, and all but one fell before today's label. Counting them as falls is right, and it is the cautious way.
+  - **F1:** my reading of the heading half a second after the press uses the `o` rows, unsigned. It differs from the designer's signed `sn` reading by tenths of a degree (E-a 1.8°, D70 6.6°). Either way no arm comes near 45°.
+- **C3's exception.** I recounted it from the `en` rows: E-c 14 ticks and E-c0 19 on flat water at 7.0–11.4 m/s, and E-a 12 at 5.0 m/s. Every one has the rest at its 0.25 rad bound, and elsewhere the worst excess is 0.00012–0.00014 rad. So the law keeps both bounds wherever both can hold.
+  - "Today's game has the same stretch" is not shown: A0's rows carry no rest command to read the same way, and its own `o`-row rest never reaches the bound in a press at 7.0–11.4 m/s.
+  - So I would say the arms' leans bring the body to where the game's own ankle exceeds the soles. It moves no verdict: the arms with the most such ticks (E-c, E-c0, and E-a on the face) fail the most lines.
+- **The ankle as the rail's limit.** The constants are those at 2074edf4 (`AttachedRider.ts:409–410`, 800 and 80; `:532`, 0.25 rad). Smoke 4's own rows show the rail at 90–95°/s against the body at 55–60°/s, taking from +0.45 s to +0.75 s to get from 3.4° behind to 7.9° ahead: the README's "35°/s faster … about 0.3 s" as a relative rate.
+  - **A prior attempt to read first:** step 3.3k's `?ankleRange=load|wide` already moves that bound. Any round that widens it starts from 3.3k's result.
+- **The corrected slip bounds.** Card S's 7 m/s figures differ from the advisor's (45° lean: 34°, against its 14°). The designer's corrected sketch also counts the fins level and lets the high-side fin dry past 25°, as the rows show, so the fins give less at a bank and a larger slip is needed to reach the side force a lean can take. The advisor corrected the share alone. In the game D70's legs reached their bound at 11–14° of slip, so the bound is not what limits the drift.
+
+**Read with care:**
+- **The law was tuned on one flat-water cell** (nominal 9 m/s, full stick, 1.0 s, left), in five smokes and four committed changes, before Amendment B. The bench's 9.4 m/s cells sit near it, so they are not fully out of sample. No arm passes on them either.
+- **The face's F3** is not in 14.8's table. Its cells are 0–6 a side; `face.md` has them.
+- **"Stop here (card T's option B)"** in the hand-back: card T's B was "its own design round". Stopping with these numbers is its F, "leave it", unless he takes the release round. The page states the two choices in words.
+
+**Living docs:** How the Surfer Moves version 105 (`claude/ride-everything` 2c325700; page 1797043761-ae68) carries the corrected numbers in "Where the turn comes from", phase 2's rows on cards S and T, the rail's lag traced to the ankle, the release, and both calls.
+
+— Claude (*coordinator, surfer track*)
