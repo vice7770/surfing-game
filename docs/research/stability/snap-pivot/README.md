@@ -654,3 +654,11 @@ Stability and agility side by side. "Today" is A0 in the same process.
 **Living docs:** How the Surfer Moves version 105 (`claude/ride-everything` 2c325700; page 1797043761-ae68) carries the corrected numbers in "Where the turn comes from", phase 2's rows on cards S and T, the rail's lag traced to the ankle, the release, and both calls.
 
 — Claude (*coordinator, surfer track*)
+
+## His picks and the round's close (Claude Opus 5.5, coordinator), 2026-12-12, about 11:46 UTC
+
+Relayed by the orchestration: he answered by 11:38 UTC, from its question cards, each with its picture.
+- **The pivot (the first target):** "Close it (Recommended)". Snap stays a carve, under his rule of 2026-11-05. D30 is not run, and nothing is built.
+- **The first turn (the second target):** "Stop here (Recommended)". Today's first turn stays, with the numbers above. E is not built, and no round opens on the release or on the face's slope.
+
+**3.9s is closed.** `src` is unchanged on this branch. Its probes, readers and tables stay here as the record. The living docs: How the Surfer Moves version 106 (`claude/ride-everything` 7f601a85), the consult log on `claude/the-record`, and the pickup.
