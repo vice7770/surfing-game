@@ -14,12 +14,12 @@ Phase 1 ran no game and changed no `src` or `scripts` file. Everything here is o
 2. **The yaw is not what is short. The side force is.** A leaning body takes from the water exactly the side force its lean needs (checked against 3.9r's rows, §4.1). The ankle ties the rail to within about 18° of the body. So the fins can add at most 0.25 to 0.6 of his weight, and that bounds the slide he can stand on: 39° of slip at 7 m/s, 30° at 8 m/s, 10° at 9.4 m/s, all at the full 50° of lean (§4.2).
 3. **Today's Snap is slow because the lean is late, not because the board will not turn.** At +0.5 s the body leans 9 to 10° and the board has turned 1°. At +1.0 s it has turned 19° (7.0 m/s) and 13° (9.4 m/s) (measured). A lean made on time and stopped would give about 43° (7.0 m/s) and 26 to 38° (9.4 m/s) at +1.0 s, with no slide and at today's speed (sketch): two to three times today's turn.
 4. **The first turn up the face has the same root.** The lean waits near 17° in the drop and then runs past the ask, and both come from one curve: how far the rail sits behind the body (§5). In the sketch a lean made on time and stopped puts a 10.3 m/s board on course 1.24 to 1.46 s after the stick, against today's 2.20 s. Line T1 (1.3 s) is at the edge of that.
-5. **One move, not two.** The first turn and the pivot share their first beat: the lean made at its own pace and caught. The pivot adds a second beat that the first turn does not use: the weight goes back and the tail steps out, by an amount the stick sets. So the first turn joins the probe plan, with lines T1–T5 beside F1–F4 ([REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md)).
+5. **One move, not two.** The first turn and the pivot share their first beat: the lean made at its own pace and caught. The pivot adds a second beat that the first turn does not use: the weight goes back and the tail steps out, by an amount the stick sets. So the first turn joins the probe plan, with lines T1–T5 beside F1–F4 ([REGISTRATION.md](REGISTRATION.md)).
 6. **What can be had for Snap** (sketch, flat water, Snap held 1.0 s, full stick):
 
    | | heading at +0.5 s | at +1.0 s | press to 90° | speed at +1.0 s | stays on |
    | --- | --- | --- | --- | --- | --- |
-   | today's Snap (measured), 7.0 / 9.4 m/s | 1° / 1° | 19° / 13° | not within 1.2 s | 5.7 / 7.0 m/s | falls 20 of 36 within 2 s of the release |
+   | today's Snap (measured: two rides a speed, one each side, hold 1.0 s), 7.0 / 9.4 m/s | 1° / 1° | 19° / 13° | not within 1.2 s | 5.7 / 7.0 m/s | none stays on: both 7.0 m/s rides fall 1.42 s after the press and both 9.4 m/s rides 2.07 s after it (3.9r's own summary rows; the two sides mirror each other). Over 3.9r's 36 cells, 20 fall within 2 s of the release. The brief's "13–14° by one second" is from 3.9r's wider set |
    | the lean on time and stopped at 45°, no slide | 8° / 4° | 43° / 26° | not within the hold | 5.2 / 7.5 m/s or less | in balance by construction; the probe's to show |
    | the same to the full 50°, the weight eased back | — / 7° | — / 38° | not within the hold | — / 7.5 m/s or less | 9.4: in balance; at 7.0 m/s this top does not hold without a slide |
    | a 50° lean with a bounded drift of 30° | 7° / 6° | 73° / 58° | 1.31 s / not within the hold | 3.7 / 5.6 m/s or less | 7.0: in balance; 9.4: thrown out by 0.17 of his weight |
@@ -90,7 +90,7 @@ No press of the 231 is on a face of 30° or more; the steepest is 28.1°. Gravit
 
 ## 3. The yaw budget, term by term
 
-**What a quarter turn in half a second asks** (computed; it matches the read's §1.1). Half the time speeding up and half slowing down: 25 rad/s², a peak of 360°/s. On the board, the legs and the water's share (2.0–2.4 kg·m², 3.9r) that is ±50 to ±60 N·m and 13.8 N·m·s each way. On the whole rider (4.2–4.5 kg·m²; `RIDER_YAW_INERTIA`, `humanBalance.ts`:72) it is ±105 to ±113 N·m.
+**What a quarter turn in half a second asks** (computed; it matches the read's §1.1). Half the time speeding up and half slowing down: 25 rad/s², a peak of 360°/s. On the board, the legs and the water's share (2.0–2.4 kg·m², 3.9r) that is ±50 to ±60 N·m and 13.8 N·m·s each way. On the whole rider (4.2–4.5 kg·m²: the advisor's sum, [advisor-read.md](advisor-read.md) §1.1, of the rider's 3.2 kg·m² at Compress's depth, the board and the water's share; the game's own `RIDER_YAW_INERTIA`, `humanBalance.ts`:72, is 2.81 / 3.05 / 3.20 by stance and 3.65–4.12 with the arms wide) it is ±105 to ±113 N·m.
 
 | term | physical bound | the game's bound, with the code | modelled? |
 | --- | --- | --- | --- |
@@ -244,7 +244,7 @@ The sketch's times on a 10.3 m/s board, flat water, the path 50° round ([out/p1
 | the lean stopping at the ask | T3 | F2, F3 |
 | what it must not cost | T4's falls | F2's falls |
 
-The first turn therefore goes into the probe plan with lines T1–T5 ([REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md)). Nothing in it is taken from the pivot: the first beat is the pivot's own.
+The first turn therefore goes into the probe plan with lines T1–T5 ([REGISTRATION.md](REGISTRATION.md)). Nothing in it is taken from the pivot: the first beat is the pivot's own.
 
 ## 7. What the balance needs through a pivot, and what fights it
 
@@ -315,7 +315,7 @@ Reaching 90° by 0.8 s on flat water takes 60 to 75° of slip (the read §4.4): 
 
 ## 9. The probe plan
 
-The draft registration is [REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md): arms, benches, measures, lines F1–F4 and T1–T5, predictions with their chances, and controls. In short:
+The registration is [REGISTRATION.md](REGISTRATION.md) (phase 1 committed it as a draft, `REGISTRATION-DRAFT.md`, at e091a8d9; the table below is the draft's): arms, benches, measures, lines F1–F4 and T1–T5, predictions with their chances, and controls. In short:
 
 | arm | what | flat water (5.0, 7.0, 9.4, 11.4 m/s) | the face (`top`, `cut`) | 3.9h's first climbs |
 | --- | --- | --- | --- | --- |
@@ -371,6 +371,6 @@ Two more, if he wants the drift at his riding speed: the fins letting go past th
 
 ## Files
 
-- [REGISTRATION-DRAFT.md](REGISTRATION-DRAFT.md): the draft registration for phase 2.
+- [REGISTRATION.md](REGISTRATION.md): the registration for phase 2 (a draft at e091a8d9).
 - [tools/finlaw.py](tools/finlaw.py): the fin law's port. [tools/p1rows.py](tools/p1rows.py): the stations, the press, the side force and today's Snap from 3.9r's rows. [tools/p1turn.py](tools/p1turn.py): the drop and the overshoot from 3.9h's rows. [tools/sketch.py](tools/sketch.py): the sketch. [tools/pictures.py](tools/pictures.py): the three pictures.
 - [out/](out/): every table and picture named above.
