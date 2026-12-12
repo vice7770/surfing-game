@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-12, about 02:20 UTC (surfer track): 3.9k part 7 is reviewed. The climb switch fails its lines, and its options go to him in the morning.**
+- **Status, 2026-12-12, about 02:17 UTC (surfer track): 3.9k part 7 is reviewed. The climb switch fails its lines, and its options go to him in the morning.**
   - **Part 7** (`claude/climb-under` 92cedc71, Opus; my review is 0aa08a3f):
     - Today the board rolls over on 26 % of climbs on flat water, 36 % on T and 34 % on K.
     - `?climbUnder=on` (off by default): the hands pull the chest toward the stringer for up to 0.5 s before the climb. The rate becomes 0 %, 18 % and 0 %.
