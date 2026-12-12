@@ -5,6 +5,37 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 18:22 UTC (look and beach tracks): his two answers, G15's progress, and beach run round 2 done.**
+  - **His answers,** about 18:10, after the sun previews:
+    - **"Keep today's sun (Recommended)".** `faceLight=midday` keeps today's midday sun.
+      - The beach-side sun was previewed: a pale turquoise face with no glints, because the forming faces are about 22° and a glint with the sun behind the camera needs facets of about 66°.
+      - He declined it. The builder is taking `?middaySun=shore` out of `claude/look-g15`.
+    - **"Yes, fix it (Recommended)"** for the uniform-cache bug.
+      - The bug: `WaterSurface.ts` adds the lookTune, faceGlow, bedDetail, bedFade and farWater uniforms in `onBeforeCompile` only while their switch is on. three's `WebGLRenderer` sets `materialProperties.uniforms` only when a new program compiles.
+      - The result: after a room, which pins those switches off, and back to solo, the cached solo program draws with the room's uniform set until a reload. I checked the code at d8f5142d.
+      - The fix is its own round after G15, on `claude/uniform-keep` from d8f5142d, by the same builder.
+  - **G15 so far:**
+    - **The switch:** `faceLight=midday` is built. The face's ripples run along the crest at gain 4, about 0.1 rms slope per axis.
+    - **Flicker:** the switch's own phase sum, at 0.8 of G9's factor, holds the glints' 1 Hz pulse to 0.55 points, against today's 0.35 and 11.8 without the factor. G8's line is 0.5, so this is to check at review.
+    - **Switch off:** the digest is byte-identical to d8f5142d over 192 programs, and the tests pass.
+    - **Timing** waits for mains power; the Mac was on battery at 96 %. He's asked to plug in. The builder hands back without timing if there is no mains power by 19:30.
+  - **Beach run round 2 is done:** `claude/beach-run` e3d7cbb1 on main 0b464fb5, reviewed.
+    - **`?beachWalk=run`:** the left stick's tilt is the pace, after a round dead zone. Pace 0.45 walks at 1.35 m/s, 0.62 changes to a run at 2.0 m/s, 0.78 jogs at 2.7 m/s, and full tilt runs at 3.6 m/s. On the keys, Shift (the crouch binding, which the beach doesn't use) runs.
+    - **Movement:**
+      - a walk has 25 % of each step with both feet down, and a run has 24–29 % in the air;
+      - starts, stops and turns are eased;
+      - the walk lands on the heel and the run on the ball of the foot;
+      - the free elbow sits at about 90° at a jog and run;
+      - the board goes to a running hold, nose down 30°.
+    - **Contact:** planted feet don't slide, the lowest foot point is 3 mm into the sand, nothing passes through the board, and the bar stops the runner 26–42 cm short.
+    - **Frame rate,** on main, which lacks his look switches: 60 fps on High and Ultra at a sea rate of 1.00.
+    - **My rerun:** `tsc` is clean, and BeachWalkSwitchOff 4, BeachWalkRun 23, BeachWalkFull 23 and Controls 33 pass. The committed text has no local paths and no footage.
+    - **Still open:**
+      - soft sand and hills;
+      - the run's lean (+4° on surfer1 and surfer2, against 5–10° in the footage);
+      - the free hand's fingers;
+      - whether the stop short of the bar reads as hesitant.
+    - **Put to him:** add it to his build with `&beachWalk=run`, and the comparison sheet was sent.
 - **Correction, 2026-12-12, about 17:48 UTC (coordinator, Claude Opus 5.5), to my 17:43 entry on G15's phase 0.** The 17:43 entry stands as written above; this note corrects it.
   - **The error:** the first phase-0 frames had the wrong sun. `lookStills`' `start()` does not apply the time of day, so they kept the menu backdrop's sunset sun (height 0.1, direction 110°). G13b's driver set the sun after the start; phase 0 did not.
   - **Redone at the midday sun:** the water reads (−0.174, 0.742, −0.648), with the midday sky photo. At the same moment and on his riding camera:
