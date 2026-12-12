@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 14:07 UTC (surfer track): 3.9t's design is back and reviewed. Three choices and the tests' cost are with the orchestration.**
+  - **Where:** `claude/line-design`. The design is abc3d58f and my review b3cb078b; the frozen pass lines are in `REGISTRATION.md`. Nothing was built or run.
+  - **The design:**
+    - The aim is a force balance: a bank of about 15-17° in the band's middle, less at its edges. A fixed 20° over-banks and climbs.
+    - The rider makes the 65-71 N·m with the weight 0.09-0.10 m toward the wave-side rail.
+    - The balance's aim and picture take the face.
+    - A loop from height to bank holds the band, and the stick moves the height.
+  - **Not shown yet:**
+    - gate A, the board with hands (90 rides);
+    - gate B, the body with the balance re-aimed (60 rides).
+    - If either fails, the round ends (his Nov 5 rule).
+    - On his own rides the line can start only after his first climb, about 4-6 s after the stand.
+  - **The three choices,** with pictures `3.9t-choice1-stick`, `-choice2-start` and `-choice3-phase2` in the notes folder:
+    1. The stick: centred holds the line (his 2026-11-23 ruling).
+    2. The start: today's take-off.
+    3. How far: the two gates, 150 rides.
+    - Each recommended pick is listed; the alternatives are in the message.
+  - **Cost:**
+    - The design used about 2 Fable points (79 → 81 %).
+    - Gate A on Opus: no Fable. Gate B on Fable at xhigh: about 5-10 points.
+    - Stage D's build is about 10-15 points, after the 12-15 reset.
+  - **Record:** consult log c313925e (the-record); How the Surfer Moves v107 with card L (e16c4c3f, published). Nothing starts before his word.
 - **Status, 2026-12-12, about 14:05 UTC (look track): his far-water decision is "Leave it off". G13b is closed.**
   - **The far water:** `?farWater=band` stays in his ride build 6f761ac1 as a switch, off by default, and not in his address. The note is on `claude/look-g13b`, and comes into his build with the next merge.
   - **In his address:** A2, `&barEdge=soft`.
