@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 104, 2026-12-12: the advisor's second read on 3.9s
+     Function lines are from claude/turn-entry a1f22e33. Version 105, 2026-12-12: 3.9s phase 2 (claude/snap-pivot e61b3549;
+     probe files, nothing built): no arm passes its lines; the pivot is not had without falls (D70: the legs' twist at its
+     bound makes 11-14° of slide); the entry E-a paces and stops the first turn's lean (on course 1.88 s after the stick,
+     today 2.20 s) but brings more falls after the release and on the face; the hull share, the righting moment and the
+     limits on cards S and T corrected; version 104, 2026-12-12: the advisor's second read on 3.9s
      (claude/snap-pivot 81a0ec3f): phase 1's hull share counted the bank twice; the numbers it fed are flagged as being
      corrected on cards S and T and in "Where the turn comes from"; version 103, 2026-12-12: card S records his "Yes, all four" (00:19 UTC;
      the drift is tried, the snap differs by speed, the face's slope not now, the first turn's lean decided on the probes);
@@ -1020,13 +1024,13 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     <li>The balance then rolls the board with the ankle, and twists the upper body, toward the steady turn its picture predicts for that lean (6d–6e).</li>
     <li>The board turns because its rail and fins meet the water at an angle (4).</li>
     <li>On the rail it has, the board turns as fast as a level banked turn at that rail and speed, g·tan(rail)/V, or up to about a fifth faster. This holds in every bin of the rail from 10° to 40° and more, in the first turns up the face at 9–11 m/s (3.9h), and agrees with 3.6k and 3.9r.</li>
-    <li>Measured in 3.9s phase 1 (fits to 3.9r's and 3.9h's rows): in a carve the banked hull, not the fins, carries the side push.
+    <li>Measured in 3.9s (fits to 3.9r's and 3.9h's rows): in a carve the banked hull, not the fins, carries the side push.
       <ul>
-        <li>It gives 0.86–0.90 of the push a level banked turn needs, from 5° to 40° of rail at riding speed, measured against the water's vertical support. This is the water-physics advisor's second read (2026-12-12), and the designer is re-checking it. Phase 1 had read 0.85, falling to 0.63–0.65 past 40°. Its yardstick counted the bank twice: it used the leg's load along the tilted deck, which already grows with the bank, so a bottom carrying the whole load scored only cos(rail).</li>
+        <li>It gives 0.86–0.90 of the push a level banked turn needs, from 5° to 40° of rail at 6.5 m/s and over (0.75–0.81 under), measured against the water's vertical support. The water-physics advisor's second read found this (2026-12-12), and the designer's refit on 11,210 steps of flat-water rows confirms it (3.9s phase 2). What is missing is the floating force's part of the support, which pushes straight up. Phase 1 had read 0.85, falling to 0.63–0.65 past 40°. Its yardstick counted the bank twice: it used the leg's load along the tilted deck, which already grows with the bank, so a bottom carrying the whole load scored only cos(rail).</li>
         <li>It acts 0.65 m from the tail.</li>
-        <li>The water's roll moment on the rail is flat, at 66–80 N·m, from 24° to 51°. The advisor finds this real in kind: it levels off once the high rail is dry.</li>
+        <li>The water's roll moment on the rail levels off once the high rail is dry (the advisor finds this real in kind), and its level grows with speed: on flat water at one body weight, about 30 N·m at 5.7 m/s and 60 N·m at 9 m/s (3.9s phase 2). The flat 66–80 N·m read in phase 1 came from the first turns up the face, at 8–10.6 m/s and up to 1.26 body weights.</li>
       </ul>
-      So the hull's share does not fall past 29°. Card T's wait and run, and card S's limits, are being re-computed with the corrected share.</li>
+      So the hull's share does not fall past 29°. Card T's wait and run, and card S's limits, are re-computed with it (3.9s phase 2).</li>
     <li>Its pull lies along its tilted bottom (the planing pressure). The floating force and the water's inertia push straight up. Together they keep the pull at 0.76–0.87 of a full rail's in a held turn at 5–9 m/s (3.8x).</li>
     <li>Where his weight sits along the board decides whether a deep rail holds at 5–10 m/s. The game puts it over the middle of his feet, about 0.24 m behind the board's middle (<code>stanceFeet</code>, the pitch ankle's pressure target); the trim (W/S) moves it at most about 6 cm (3.8y). Moving the pressure target reaches his place only about a second later (3.8z).</li>
     <li>So the turn needs two things to agree: the balance's picture of how the board will turn, and how the water really turns it.</li>
@@ -1641,7 +1645,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Your pick: all four (3.9s phase 2 running)</span>S. The snap's pace.</h3>
+      <h3><span class="badge next">Probed in 3.9s: not without falls. Your call</span>S. The snap's pace.</h3>
       <dl>
         <dt>What 3.9r found</dt>
         <dd>Today's Snap is a banked carve (the 3.9r item under "What goes wrong"). The clip's snap is a pivot: the board swings round under the rider.</dd>
@@ -1657,19 +1661,14 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <dt>What the design found (3.9s phase 1, <code>claude/snap-pivot</code> e091a8d9; nothing built, no game run)</dt>
         <dd><ul>
           <li><b>The quarter turn in half a second cannot be ridden on flat water</b> at 7.0 or 9.4 m/s (a sketch of the forces, not the game). Turning that fast takes a skid with the board 70° across its path. The water stops the board within a second and pushes 1.0–1.65 of your weight more than your lean can take. The registered pace (90° by 0.8 s) is expected to fail, and one probe will show it in the game.</li>
-          <li><b>The legs have the strength; the side push is the limit.</b> A quarter turn in half a second asks about 50–60 N·m of the board and the legs, and the legs have 100 N·m. But a leaning body can stand only the side push its lean balances, and the ankle keeps the rail within about 18° of the body. So the fins can add only 0.25–0.6 of your weight. The largest slide you can stand on at the full 50° lean: 39° at 7 m/s, 30° at 8 m/s, 10° at 9.4 m/s (sketch). <i>Being corrected</i> with the hull's share measured right, according to the advisor's second read:
-            <ul>
-              <li>at riding speed, about 10° at 8.6 m/s and 8° at 9.4 m/s;</li>
-              <li>at 7 m/s, about 14° at a 45° lean, so a drift there needs the full 50°.</li>
-            </ul>
-            The designer is re-computing these limits.</li>
+          <li><b>The legs have the strength; the side push is the limit.</b> A quarter turn in half a second asks about 50–60 N·m of the board and the legs, and the legs have 100 N·m. But a leaning body can stand only the side push its lean balances, and the ankle keeps the rail within about 18° of the body. So the fins can add only 0.25–0.6 of your weight. The largest slide you can stand on at the full 50° lean: 39° at 7 m/s, 30° at 8 m/s, 10° at 9.4 m/s (sketch). <i>Corrected in phase 2</i> (the sketch with the hull's share measured right, the fins counted level, and the high-side fin drying past 25° of rail, as the rows show): at the full 50° lean, 42° at 7 m/s, 32° at 8 m/s, 10° at 9.4 m/s and 7° at 10.3 m/s; at a 45° lean, 34°, 10°, 6° and 5°. The advisor's quick read, which corrected the share alone, had about 14° at a 45° lean and 7 m/s. On a banked board the fins give less, so a larger slide is needed before they push as hard as the lean can take. In the game the legs ran out first: at their twist's bound they made only 11–14° of slide (phase 2, below).</li>
           <li><b>Where your snaps are thrown</b> (recorded): the bots' 231 snaps on the Canyon press at 8.6–9.2 m/s through the water on 20–21° faces, none on 30° or more. The advisor puts a real snap at 4–7 m/s on a 45–60° pocket.</li>
           <li><b>Where the weight is</b> (recorded): through a 1 s hold of today's Snap the body's centre of mass goes back from 0.72 m to 0.47–0.54 m from the tail, never nearer than 0.24 m to the fins.</li>
           <li><b>Today's Snap is slow because the lean is late.</b> At +0.5 s the body leans 9–10° and the board has turned 1°. At +1.0 s it has turned 19° at 7.0 m/s and 13° at 9.4 m/s (two recorded rides each). A lean made on time and stopped would give about 43° and 26–38° at +1.0 s, with no slide and at today's speed (sketch).</li>
           <li><b>Designed, not built:</b>
             <ul>
-              <li><b>E, the entry.</b> The lean is made on time and caught: the rail stays behind the body while you tip, then the nose turns a few degrees into the turn so the fins catch you. It also serves the first turn (card T). Its probes run now.</li>
-              <li><b>D, a bounded drift on top of E.</b> The tail steps out by the stick × 30°. In the sketch it rides at 7 m/s and under: 73° at +1.0 s, keeping about 3.7 m/s. At 9.4 m/s it throws you off. It waits for your answer.</li>
+              <li><b>E, the entry.</b> The lean is made on time and caught: the rail stays behind the body while you tip, then the nose turns a few degrees into the turn so the fins catch you. It also serves the first turn (card T). Probed in phase 2 (below).</li>
+              <li><b>D, a bounded drift on top of E.</b> The tail steps out by the stick × 30°. In the sketch it rides at 7 m/s and under: 73° at +1.0 s, keeping about 3.7 m/s. At 9.4 m/s it throws you off. Not run: it was to follow once an entry held its lean, and none did (below).</li>
             </ul></li>
           <li><b>The ankle:</b> E works the ankle and the legs' twist, the same joint 3.9q's line tests ended on. The difference is that it takes over the balance's lean and twist for at most 1.2 s at the start of a turn, instead of pushing on top of the balance. Say if you'd rather it stopped.</li>
         </ul></dd>
@@ -1682,11 +1681,20 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
             <li><b>The first turn's lean:</b> decided on the probes. 45° and 50° are both measured.</li>
           </ul>
           You were told the entry works the ankle, and you did not stop it.</dd>
+        <dt>What the probes found (3.9s phase 2, <code>claude/snap-pivot</code> e61b3549; probe files, nothing built)</dt>
+        <dd><ul>
+          <li><b>No arm comes near a quarter turn in half a second.</b> On flat water at 7.0 and 9.4 m/s the entry arms turn the board 1.5–3.1° by +0.5 s (today 0.9°), against the 45° asked.</li>
+          <li><b>The registered quarter turn (D70) does not break the tail loose.</b> With the legs' twist at its bound, the slide reaches 11–14° of the 70° asked, and all 24 riders fall: 0.68–0.72 s after the press at 9.4 m/s, 1.10–1.45 s after it at 7.0 m/s.</li>
+          <li><b>So the verdict, as registered, is "not without falls".</b> By your rule of November 5 the pivot is not forced, and Snap stays a carve.</li>
+          <li><b>The bounded drift (D30) was not run.</b> It was to follow once an entry held its lean through the turn, and none does: each stops its lean under what the water holds, about 30° a second after the press at 9.4 m/s. At 7 m/s a 30° slide would also need a lean of 45° or more, and D70's rows show the legs cannot slide the tail that far.</li>
+        </ul></dd>
+        <dt>Your call</dt>
+        <dd>Close the pivot here, so Snap stays a carve, or run the drift (D30) anyway. The coordinator recommends closing it.</dd>
       </dl>
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Your pick: A, to the pivot's designer (3.9s, running)</span>T. The first turn's pace.</h3>
+      <h3><span class="badge next">Probed in 3.9s: sooner, but more falls. Your call</span>T. The first turn's pace.</h3>
       <dl>
         <dt>What 3.9h found</dt>
         <dd>The first turn up the face is over too late. The wave drives the board for 1.25 s after the stand, and the turn takes 2.2 s from the stick (the 3.9h item under "What goes wrong"). The board and the water are not the limit. The rider's lean is: it waits half a second, cannot grow while the board runs down the face, and then runs past what the stick asks.</dd>
@@ -1703,16 +1711,16 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
         <dd>A, "add to designer" (2026-12-11, 22:29 UTC). The first turn up the face is the pivot design's second target (3.9s, Amendment B on <code>claude/snap-pivot</code> 95a9a485), and the pivot stays first. At its first checkpoint the designer says whether one move carries both. If the first turn needs a move of its own, it gets its own design round (B), and that comes to you then.</dd>
         <dt>What the design found (3.9s phase 1; nothing built)</dt>
         <dd><ul>
-          <li><b>Why the lean waits near 17°</b> (recorded, then the law): on the way down the rail sits 3–6° behind the body. At that gap the hull and the feet give exactly what a 17° lean needs, and the balance holds it there. The ankle is nowhere near its range. With the rail held 4° behind, the lean holds between about 12° and 29°. <i>Being corrected:</i> with the hull's share measured right, the advisor puts the top near 36°.</li>
-          <li><b>Why it then runs past the ask:</b> phase 1 read the hull's share of the side push as falling past about 29°, with the water's righting moment flat. <i>Corrected:</i> that fall came from the yardstick (see "Where the turn comes from"). With the share measured right, the advisor finds the run 2–6 times slower than phase 1's sketch: about 9, 23 and 46 °/s faster than asked at 40°, 45° and 50°. The balance turns the ankle back only in the last 0.2 s.</li>
-          <li><b>What would stop it:</b> a few degrees of nose into the turn as the lean arrives, so that the fins catch it (sketch). <i>Corrected:</i> the catch needs less than phase 1 had: about 2.3° of nose at 9.4 m/s and 4.2° at 7.0 m/s, for a 50° lean. The rail alone can stop a lean of 40°, 45° or 50° if it gets within 3°, 2° or 1° of the body. The rows show it 2.6–7° behind, so its pace is the limit (the advisor, using the designer's own sketch).</li>
+          <li><b>Why the lean waits near 17°</b> (recorded, then the law): on the way down the rail sits 3–6° behind the body. At that gap the hull and the feet give exactly what a 17° lean needs, and the balance holds it there. The ankle is nowhere near its range. With the rail held 4° behind, the lean holds between about 12° and 29°. <i>Corrected in phase 2:</i> between about 13° and 37° at 9.4 m/s. At 7 m/s there is no wait: a 4° gap is too wide there, and the gap that balances is 1–2°.</li>
+          <li><b>Why it then runs past the ask:</b> phase 1 read the hull's share of the side push as falling past about 29°, with the water's righting moment flat. <i>Corrected:</i> that fall came from the yardstick (see "Where the turn comes from"). With the share measured right, the run starts past about 37° at 9.4 m/s, and it is the rail lagging by more than a margin that narrows: 5° at 20–30° of lean, 1.7° at 40°, none at 45° (phase 2's sketch; the advisor had found the run 2–6 times slower than phase 1's). The balance turns the ankle back only in the last 0.2 s.</li>
+          <li><b>What would stop it:</b> a few degrees of nose into the turn as the lean arrives, so that the fins catch it (sketch). <i>Corrected in phase 2:</i> a 45° rail with no fins holds a lean of about 41.5°, 43.5° and 45° at 7.0, 9.4 and 10.3 m/s, with nothing left over to slow a lean arriving there. For a 45° top the fins owe 0.12, 0.04 and 0.01 of your weight (nose 6.2°, 2.3° and 1.3°); for a 50° top 0.29, 0.21 and 0.17 (nose past the fins' stall at 7.0 m/s, 7.8° at 9.4 and 5.7° at 10.3), with your weight 0.54–0.58 m from the tail for no yaw. That is more than the advisor's 0.14 for a 50° top: on a banked board the fins give less. The rows show the rail 2.6–7° behind the body, so its pace is the limit.</li>
           <li><b>The time, part by part:</b>
             <ul>
               <li>the ask's ramp (0.30 s) is already at the pace the fins allow;</li>
               <li>the body's lean (0.57 s) is the wait, and it can shorten;</li>
               <li>the board coming round (1.28 s) can shorten in part.</li>
             </ul>
-            In the sketch the board is on course 1.64 s after the stick with the lean stopped at 40°, and 1.46 s at 45°. It takes 1.36 s with the nose turned out while the body tips, and 1.24 s at the full 50° with your weight eased back about 0.10 m. Today it takes 2.20 s, and the wave gives 1.25 s. The sketch has no wave, and its times are being re-computed with the corrected hull share.</li>
+            In the sketch the board is on course 1.60 s after the stick with the lean stopped at 40°, and 1.45 s at 45°. It takes 1.36 s with the nose turned out while the body tips, and 1.25 s at the full 50° with your weight eased back about 0.10 m. Today it takes 2.20 s, and the wave gives 1.25 s. The sketch has no wave. Corrected in phase 2, its times barely moved (phase 1 had 1.64, 1.46, 1.36 and 1.24 s).</li>
           <li><b>One move, not two:</b> the first turn is the pivot's first beat. It is in the probes, with its own lines:
             <ul>
               <li>on course within 1.3 s;</li>
@@ -1720,8 +1728,21 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
               <li>fewer leans past 50°;</li>
               <li>no more falls.</li>
             </ul></li>
-          <li><b>Your pick</b> (00:19 UTC): decide how far the lean may go on the probes. At 45° it takes 1.36–1.46 s; only 50° makes 1.24 s, and it moves your weight back. Both are being probed.</li>
+          <li><b>Your pick</b> (00:19 UTC): decide how far the lean may go on the probes. At 45° it takes 1.36–1.45 s; only 50° makes 1.25 s, and it moves your weight back. Both were probed (below).</li>
         </ul></dd>
+        <dt>What the probes found (3.9s phase 2, <code>claude/snap-pivot</code> e61b3549; probe files, nothing built)</dt>
+        <dd><ul>
+          <li><b>The entry E-a makes the lean on time and stops it.</b> It is the first law in these rounds to pace a lean and stop it within the body's own limits: the lean is eased over 0.6 s to the most the water holds. On the 42 first turns up the face (3.9h's bench) the body reaches half its lean 0.55 s after the stick, against 0.87 s today, and the board is on course 1.88 s after the stick, against 2.20 s. It brings no more falls in the turn: 22 of 42, against 25. On flat water at 7.0–11.4 m/s the lean never passes its top by more than 0.6°, and no one falls during the press.</li>
+          <li><b>It misses the 1.3 s line.</b> The board's own part, 1.35 s, is now the limit: as the board comes onto its course the rail is at 32°, against 39° today, because the lean stops at what the water holds. No board comes back at 8 m/s or more, and every ride still falls within 8 s, as today's do.</li>
+          <li><b>It costs falls after the stick comes back.</b> On flat water 28 of 36 riders fall within 2 s of letting go, against today's 20. Nothing stands a leaned rider back up: from the release on it is today's game, and today's rider leaned 30° or more falls too (7.0 m/s: 4 of 4).</li>
+          <li><b>It costs falls on the face.</b> In the snaps from a line 50° off the fall line, 113 of 117 fall, against today's 78. There the lean is not held as on flat water (5° past its top at the median). The law's balance is flat water's, and the face's slope was left out of this round (your answer of 00:19).</li>
+          <li><b>Why the rail lags a fast lean</b> (3.9q's finding), found on the way: while the rail moves, the ankle gives 43–48 N·m against soles that could give 87–94. Its damper takes the rest, its rest follows the command a step late, and its 0.25 rad range runs out. So the rail turns only about 35°/s faster than a body tipping at 55°/s, and needs about 0.3 s to get from behind the body to ahead of it.</li>
+          <li><b>45° or 50°:</b> the 50° arms fall more on every bench: 32 and 31 of the 42 first turns, 25–26 of them during the press. A lean asked past what the water holds runs away at 190–250°/s. The 45° arms stop 3–8° short of 45°, at what the water holds.</li>
+          <li><b>Your weight eased back</b> (E-c against E-c0): no effect on any bench. Where the feet press does not follow its target within the press.</li>
+          <li><b>Checked by the coordinator:</b> the lines recounted from the raw rows, every reader's tables reproduced, the controls, and the timing (the law registered at 01:31:39 UTC, before the first bench row at 01:31:42).</li>
+        </ul></dd>
+        <dt>Your call</dt>
+        <dd>Stop the first turn here, with these numbers, or open a round on the release (standing a leaned rider back up) and on the face's slope in the balance. The designer would not build E behind a switch on these rows, and the coordinator agrees: its failures are located, but neither fix is small, and nothing here shows a ride that lasts.</dd>
       </dl>
     </div>
 
