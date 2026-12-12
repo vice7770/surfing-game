@@ -12126,3 +12126,53 @@ The designer's figures will replace them at phase 2's review.
 - How the Surfer Moves changes when the design settles one of its options.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · 3.9t's design: the line can be had on paper, not yet shown; two gates; three choices sent
+
+**The design** (`claude/line-design` abc3d58f; designer on Fable at xhigh; nothing built or run):
+- **The aim is a force balance, not an angle.** The board holds its height where the water's push up the face equals the face's pull.
+  - That is a bank of about 15–17° in the band's middle, 3–5 m ahead of the crest.
+  - At the band's edges, 2 and 6 m, it is about 9.5–11°, where the slope eases.
+  - A fixed 20° over-banks, so the hands' line climbed.
+  - The hands' fixed 15° kept 11 of 15 on the face at 8 s, at 8.5 m/s, against 5 of 15 at 20°.
+- **The rider makes the 65–71 N·m.** His weight goes 0.09–0.10 m toward the wave-side rail, a 9–10° lean in Compress. That is 69–76 % of the 93 N·m the feet can pass.
+- **The balance's aim becomes that equilibrium.** It is solved with `steadyTurnHeld`, with the roll and the turn held. Its picture gets the face (3.5r's `faceColumn`) and the measured righting moment.
+- **A loop from height to bank holds the band, and the stick moves the height asked** between 3 and 5 m ahead of the crest. In a one-coordinate model fitted to phase 16's medians, it holds 4.0–4.8 m in every case tried. That is a check, not a measurement.
+- **Not shown:**
+  - gate A, a bank that follows the height (hands, 90 rides);
+  - gate B, the rider holding the offset with the balance re-aimed by a probe (60 rides).
+  - If either fails, the round ends under his rule of November 5.
+- **The known limit:** on his own rides the board is at the foot by 2 s. The line holds him from his first climb, about 4–6 s after the stand (estimated).
+- **Phase 2** is A 90, B 60, C 88 (his way) and D 218 with the build `?lineAim=on` and the stability reports: 456 rides in all. The lines are frozen in `REGISTRATION.md`.
+
+**My review** (b3cb078b, signed in the README): accepted as the checkpoint.
+- **Checked against HL 31718979:**
+  - phase 16's fall, ride, push and roll tables, and the hands' moments;
+  - phase 8's band;
+  - phase 17's reserve;
+  - phase 19's settling.
+- **Checked against the code at 7ab2d09a:** `steadyTurn`, `steadyTurnHeld`, `faceColumn` and `predF`; the feet's 0.13 m, 716 N and 93 N·m; `captureStep`; the wave frame's `faceFraction` and `crestBreaking`.
+- **Checked elsewhere:** his ruling of 2026-11-23, "Hold the line", and the arithmetic in `out/line-numbers.md`.
+- **Two corrections:**
+  1. The holding bank by height. The middle of the band against its edges, as above.
+  2. The stand's settling. It is 53 N·m on `lean10`, and 42–53 N·m on every arm.
+
+**Sent to the orchestration at about 14:06 UTC, one picture per choice:**
+1. **The stick:** the centred stick holds the line (his ruling of 2026-11-23; recommended), or the line only while the stick is held toward the wave.
+2. **The start on his rides:** today's take-off (recommended), or an angled take-off as its own round.
+3. **How far the tests go:** the two gates (150 rides; recommended), through his way (238), or all of it (456).
+
+**The cost:**
+- The design used about 2 points of the weekly Fable limit (79 → 81 %).
+- **My split for the tests:**
+  - Gate A on Opus at high: no Fable.
+  - Gate B on Fable at xhigh, by rule 19, because its probe re-aims the balance: about 5–10 points.
+  - Stage C on Opus.
+  - Stage D on Fable at xhigh: about 10–15 points, after the 12-15 reset.
+- The designer suggested Opus for A–C. Only Vicente can set rule 19 aside.
+
+**Living docs:**
+- How the Surfer Moves v107 (`claude/ride-everything` e16c4c3f; published): card L, and a line in the 3.9q item's phase 16 on why the held bank climbs.
+- The pickup carries the state.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
