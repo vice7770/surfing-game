@@ -1,0 +1,36 @@
+import { appendFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { it } from 'vitest';
+import { EdgeBand } from '../EdgeBand';
+import { FarFieldOcean } from '../FarFieldOcean';
+import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { setBarEdge } from './barEdge';
+import { setFarWater } from './farWater';
+import { LOOK_SWITCH_NAMES, applyLookSwitches, setLookSwitch } from './lookSwitches';
+import { setMapEdge } from './mapEdge';
+import { setRippleKeep } from './rippleKeep';
+
+function compiled(material: Material) {
+  const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+  material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
+  return `${material.customProgramCacheKey()}\n${shader.vertexShader}\n${shader.fragmentShader}`;
+}
+const grid = { xMin: -20, zMin: -40, spacing: 1, nx: 41, nz: 31 };
+const source: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {}, cubic: true, writeAeration: () => {}, writeFlow: () => {} };
+
+it('G15 digest of the water programs with ?faceLight off', () => {
+  const all = createHash('sha256'); let n = 0;
+  const far = new FarFieldOcean();
+  for (const allOn of [false, true]) for (const natural of [false, true]) for (const keep of [false, true]) for (const bar of [false, true]) for (const farWater of [false, true]) for (const look of ['classic', 'rich'] as const) {
+    applyLookSwitches(undefined);
+    for (const name of LOOK_SWITCH_NAMES) setLookSwitch(name, allOn);
+    setMapEdge(natural ? 'natural' : 'off'); setRippleKeep(keep ? 'on' : 'off'); setBarEdge(bar ? 'soft' : 'off'); setFarWater(farWater ? 'band' : 'off');
+    const water = new WaterSurface(source); water.setLook(look);
+    const band = new EdgeBand(water, far); (band as unknown as { sync(): void }).sync();
+    for (const m of [water.mesh.material, band.mesh.material, far.mesh.material]) { all.update(compiled(m)); n += 1; }
+    band.dispose(); water.dispose();
+  }
+  far.dispose();
+  appendFileSync(process.env.G15OUT!, `${process.env.G15TREE} ${n} programs ${all.digest('hex')}\n`);
+});

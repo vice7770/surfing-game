@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from '../water/keptUniforms';
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, MeshPhysicalMaterial } from 'three';
 import { LANDMARK, PROFILE_POINTS } from '../../wave/barrel/ProfileLibrary';
 import { sheetExitNormals } from '../../wave/barrel/lipSheet';
@@ -601,6 +602,8 @@ export class SweptBarrelMesh {
         .replace('#include <common>', `#include <common>\n${sweptViewFragmentPars}`)
         .replace('#include <opaque_fragment>', view === 'region' ? SWEPT_REGION_OUTPUT : SWEPT_VIEW_OUTPUT);
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-swept-barrel-authored-mask-${this.look}${this.lipLook === 'fray' ? '-lip-fray' : ''}${this.look === 'rich' && this.lipBackShown === 'old' ? '-lip-back-old' : ''}${this.currentView ? `-view-${this.currentView}` : ''}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'faceStreaks', 'tubeShade', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${this.currentView ? '' : hazeLandKey(hazeLandRoute('barrel', this.look))}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;

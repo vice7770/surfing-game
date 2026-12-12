@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferGeometry,
   type Camera,
@@ -546,6 +547,8 @@ export class WaterSurface {
       // `?seeThrough=on` (round G6): the one look switch the Classic water (the Low preset) reads too; it has no plume.
       this.withSeeThrough(shader, '0.0');
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
@@ -891,6 +894,8 @@ export class WaterSurface {
       if (shader.fragmentShader.split(WATER_BARREL_DISCARD).length !== 2) throw new Error('Water fallback requires the original barrel discard');
       shader.fragmentShader = shader.fragmentShader.replace(WATER_BARREL_DISCARD, WATER_BARREL_FALLBACK_DISCARD);
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => original.customProgramCacheKey() + '-barrel-hole-fallback';
     // Identity children inherit the EXACT original world transforms, visibility and displaced geometry.
     this.fallbackRows = new CoarseFallbackRows(this.mesh.geometry);

@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferAttribute, DataTexture, FloatType, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, RGFormat,
   Vector2, Vector4,
@@ -728,6 +729,8 @@ export class RollerFrontMesh {
         withHazeLand(shader, { route: haze, pixelToward: VIEW_TOWARD });
       }
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}`;
     onHazeLandChange(() => {
       material.needsUpdate = true;

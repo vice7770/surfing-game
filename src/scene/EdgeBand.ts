@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderChunk, Uint8BufferAttribute, type MeshPhysicalMaterial } from 'three';
 import { farCrestFoam, farSeaPars, type FarFieldOcean } from './FarFieldOcean';
 import { EDGE_BAND, applyEdgeBandLayout, createEdgeBandUniforms, edgeBandPars, edgeBandUncutPars, type EdgeBandLayout } from './water/edgeBandGlsl';
@@ -341,6 +342,8 @@ export class EdgeBand {
       shader.vertexShader = changed.vertex;
       shader.fragmentShader = changed.fragment;
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `${original.customProgramCacheKey()}-edge-band${mapEdgeProgramKey()}`;
     // `?mapEdge=natural` (round G12) changes the band's program.
     this.stopMapEdge = onMapEdgeChange(() => {

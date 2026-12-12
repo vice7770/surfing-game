@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
 import { causticLookupPars, causticSunPars, type CausticUniforms } from './CausticMap';
 import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
@@ -56,6 +57,8 @@ export class SpotSeabed {
     this.mesh.frustumCulled = false;
     const material = this.mesh.material;
     material.onBeforeCompile = (shader) => SpotSeabed.haze(shader, false);
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-spot-seabed${SpotSeabed.hazeKey(false)}`;
     // The land haze follows the water's look (the haze-land follow-up).
     onHazeLandChange(() => {
@@ -143,6 +146,8 @@ ${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
       if (wet && mapEdgeNatural()) shader.fragmentShader = withNaturalWetSand(shader.fragmentShader);
       SpotSeabed.haze(shader, true);
     };
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }

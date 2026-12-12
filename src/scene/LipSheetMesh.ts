@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import { AddEquation, BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, Mesh, MeshPhysicalMaterial, OneFactor, OneMinusSrcAlphaFactor, ShaderChunk, ShaderMaterial, Vector3, type WebGLProgramParametersWithUniforms } from 'three';
 import { devParam } from '../devTools';
 import { LINK_TIME } from '../wave/PlungingLip';
@@ -270,6 +271,8 @@ export class LipSheetMesh {
       color: '#ffffff', roughness: RICH_BASE_ROUGHNESS, metalness: 0, ior: WATER_IOR, side: DoubleSide, transparent: true, depthWrite: false,
     });
     this.richMaterial.onBeforeCompile = (shader) => this.compileRich(shader, false);
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(this.richMaterial);
     this.richMaterial.customProgramCacheKey = () => `breakline-lip-rich${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
     this.richSlabMaterial = new MeshPhysicalMaterial({
       color: '#ffffff', roughness: RICH_BASE_ROUGHNESS, metalness: 0, ior: WATER_IOR, side: DoubleSide, transparent: true, depthWrite: false,
@@ -278,6 +281,8 @@ export class LipSheetMesh {
       blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
     this.richSlabMaterial.onBeforeCompile = (shader) => this.compileRich(shader, true);
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(this.richSlabMaterial);
     this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}${lookSwitchKey(['waterGlow'])}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;

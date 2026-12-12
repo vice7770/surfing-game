@@ -1,3 +1,4 @@
+import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferGeometry,
   Color,
@@ -293,6 +294,8 @@ export class FarFieldOcean {
       if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
     };
     // The rim's uniforms are taken in at compile (`attachRim`): a new attachment compiles again.
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${mapEdgeProgramKey()}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}` : ''}`;
     onGlitterChange(() => {
       if (this.currentLook === 'rich') material.needsUpdate = true;
