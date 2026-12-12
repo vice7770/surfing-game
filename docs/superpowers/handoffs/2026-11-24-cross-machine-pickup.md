@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 12:35 UTC (all tracks): W4c is reviewed and in his ride build (de13c22b, on 5193 since 12:30). The 12:12 pacing hitch did not come back and is not the map edge's. He is testing the beach walk. G13b waits for GPU windows.**
+  - **W4c:**
+    - The builder's commit is d1ce91b0. My signed review is de13c22b: accepted; `shifted`'s bar is the same by construction; every reader is unchanged. The hashes and tests are the builder's.
+    - His "Merge both (Recommended)" covered removing the unpicked layouts, so `claude/ride-look-legs` fast-forwarded from 68ba8d3b to de13c22b.
+  - **The map-edge timing:**
+    - **The run:** 12:24–12:30 UTC, at his address plus `shifted&bandReach=lens&climbUnder=on`, on High at the 60 fps cap, with an uncommitted copy of `fps-pair.mjs` that takes `mapEdge` from the arm.
+    - **Stopped after 10 of 16 samples,** when he wanted to play.
+    - **The samples:** `mapEdge` on 4 of 4 and off 6 of 6 at 60 fps, with the sea at 0.998–1.005 and the guard at step 0. The frame-gap p95 was 16.9–17.6 ms, with at most 1 gap over 25 ms per 10 s.
+    - **So:** the 12:12–12:15 hitch (p95 25 ms on the same build and address) did not come back, and it is not the map edge's. Its cause is not found; it came a minute after the build swap.
+  - **G13b:**
+    - Step 0 merged 68ba8d3b (433c8bea), and its tooling is pushed (8a85442f).
+    - The phase 2 code (`?farWater=band`) is written but not yet compiled or tested.
+    - **It waits for:**
+      - `tsc` and its tests, CPU only;
+      - three GPU windows: the colour stills (about 5 min), held timing (about 12 min) and live timing (about 28 min).
+    - **A design point to judge from its pictures:** with `waterGlow=on`, the far saving comes from the face glow's two marches, which it also gates by distance.
+  - **The beach walk:**
+    - About 12:29 he asked whether I had improved it. No: walk-map round 1 (`claude/beach-walk-map` 2adb52b6, `?beachWalk=full`) was never merged.
+    - A trial merge into his build clashes in 10 files, because Codex has reworked the walker since. So it needs a port, and that is put to him.
 - **Status, 2026-12-12, about 12:20 UTC (all tracks): his ride build is `claude/ride-look-legs` 68ba8d3b, served on 5193. It has the shifted middle, the foam fix, the map edge, the climb switch and main 1a4404f1. W4c and G13b are dispatched.**
   - **His answers** (question cards with pictures, about 11:50 UTC):
     - The map edge: "Add it (Recommended)". Merge `claude/map-edge` (`?mapEdge=natural`, already in his address).
