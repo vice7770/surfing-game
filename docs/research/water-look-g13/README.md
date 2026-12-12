@@ -313,3 +313,93 @@ His pick at 13:07 UTC: "A2 soft edges". The colour sheets above are the pictures
   - A2 with `?farWater=band`.
   This gives A2's own cost (G13 timed the probe's A2 at +0.10 ms at his camera and +0.13 ms at rider height) and the far water's saving on top of A2. The pictures and the pixel pass line compare A2 with and without the far water.
 - **Live** (`g13b-fps.mjs`): his address with `&barEdge=soft` in both arms, `?farWater` off against band.
+
+## G13b builder, Claude Opus 5.5: phase 2 timed, `?farWater=band` with his A2 (2026-12-12, about 13:30 UTC, signed)
+
+**The window:** 13:10 to 13:30 UTC, given by the coordinator. He had stopped playing and the walk work was stopped. Only his 5193 server was up, and no connection to it was open at the start or end of any run.
+
+**The build:** this branch at 197e9d45, which is his ride build 7ab2d09a plus `?farWater` and `?barEdge`. It was built with `vite build` and served by `vite preview` on 5251, with Chrome on CDP 9431. The Mac runs AC power, and the display runs at 120 Hz with the game capped at 60 fps.
+
+### Held sea (G13 B1's method)
+
+**The tools:** [g13b-held.mjs](g13b-held.mjs) runs [g13b-far-probe.js.txt](g13b-far-probe.js.txt). The raw results are in [g13b-held.json](g13b-held.json).
+
+**The setup:**
+- The `lookStills` page, Canyon Practice, midday, the GPU sea held at 298.4 s.
+- His address plus `&canyonMiddle=shifted&bandReach=lens&climbUnder=on`.
+- Three arms, flipped in the page and run ABBA, 8 rounds of 12 frames each:
+  - none: both switches off;
+  - A2: `?barEdge=soft`;
+  - A2 + band: A2 and `?farWater=band`.
+- Sizes: High 2611×1422, 13:11:03 to 13:11:32 UTC, load 2.9 then 3.8. Ultra 3264×1778, 13:11:46 to 13:12:19 UTC, load 3.4 then 2.6.
+
+**Ms per frame, p50 of 8.** "A2 costs" is A2 minus none. "Band saves" is A2 minus A2 + band.
+
+| Preset | Camera | Glow post | none | A2 | A2 + band | A2 costs | Band saves |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| High | his | off | 11.12 | 11.23 | 10.55 | +0.11 | **0.68** |
+| High | his | 2× | 12.03 | 12.09 | 11.42 | +0.07 | **0.68** |
+| High | ride | off | 7.59 | 7.71 | 7.56 | +0.12 | 0.15 |
+| High | ride | 2× | 7.98 | 8.13 | 8.01 | +0.14 | 0.12 |
+| Ultra | his | off | 13.78 | 13.88 | 12.98 | +0.10 | **0.90** |
+| Ultra | his | 2× | 15.73 | 15.88 | 14.88 | +0.14 | **0.99** |
+| Ultra | ride | off | 10.27 | 10.43 | 10.23 | +0.17 | 0.20 |
+| Ultra | ride | 2× | 11.31 | 11.24 | 11.19 | −0.07 (noise) | 0.05 |
+
+- **A2 costs +0.07 to +0.17 ms,** as G13 measured its probe (+0.10 and +0.13).
+- **The far water saves 0.7 ms at his camera on High and 0.9–1.0 ms on Ultra.** That is about 6–7 % of the frame, and below G13's 1.5–3 ms estimate. On the ride camera it saves 0.05–0.2 ms.
+  - At his camera all the water is more than 64 m away, so the whole tank is drawn the far way. These numbers are therefore the most this design can save there.
+  - Most of the tank program's 6.3 ms is not in the per-pixel surface or the march. The foam, caustics, ripples, glitter and the bed's light stay per pixel.
+
+### The pictures and the pass lines
+
+The sheets compare A2 with and without the far water, held, at 1280×802:
+- [g13b-sheet-far-his-full.jpg](g13b-sheet-far-his-full.jpg): his camera at full size, before and after.
+- [g13b-sheet-far-cameras.jpg](g13b-sheet-far-cameras.jpg): his camera and the ride camera, each with a ×8 difference image.
+- [g13b-sheet-far-rider-height.jpg](g13b-sheet-far-rider-height.jpg): rider height.
+
+**From his camera** (his to judge): 0.75 % of the frame changes by more than 4 levels, 0.16 % by more than 16, and at most by 71. The changes sit on the steep wave faces, where the face glow (`?waterGlow=on`) no longer lights the far crests, and on a few crest highlights. The mean colour does not move.
+
+**Near the rider: no visible change.**
+- **The views:** behind, side and front around three rider points: the right bar (120, −110), his line-up (−112, −128) and the middle peak (40, −90). These are the `SpectatorCamera` distances.
+- **The pixels counted:** those whose ray meets the rider's still water level within 30 m of the rider.
+- **The result:** in all 9 views, 0 % of those pixels change by more than 4 levels. The largest change is 1–4 levels.
+- **Over the whole frame:** 0.00–0.06 % of pixels change by more than 4 levels, and the largest change is 11–34 levels, all near the horizon.
+- **The ride camera's whole frame:** 0.011 % of pixels change by more than 4 levels, at most by 14.
+
+### Live (his address with `&barEdge=soft` in both arms; `?farWater` off against band)
+
+**The tool:** [g13b-fps.mjs](g13b-fps.mjs). The raw results are in [g13b-live.json](g13b-live.json).
+
+**The setup:**
+- Medium swell, ABBA over 2 rounds.
+- The ride camera (Surf, Canyon), then his camera (Wave Lab at G13's fit).
+- Glow off and on, 10 s samples.
+- High: 13:12:25 to 13:21:17 UTC, load 2.7 then 4.1. Ultra: 13:21:26 to 13:30:19 UTC, load 3.8 then 2.8.
+
+**Each cell is the two rounds' samples.** Every sample drew 60 fps.
+
+| Preset | Arm | Camera | Glow | Gap p95 (ms) | Gaps over 25 ms | Sea rate | Guard |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| High | off | ride | off / on | 17.5, 17.8 / 17.4, 18.1 | 0, 0 / 0, 1 | 1.00 | no step |
+| High | off | his | off / on | 17.2, 17.6 / 17.3, 17.6 | 0, 8 / 0, 7 | 1.00 | no step |
+| High | band | ride | off / on | 17.2, 17.2 / 17.2, 17.3 | 0 | 1.00 | no step |
+| High | band | his | off / on | 17.1, 17.6 / 17.0, 17.8 | 0 | 1.00 | no step |
+| Ultra | off | ride | off / on | 17.4, 25.1 / 17.1, 25.2 | 0, 30 / 0, 34 | 0.97–1.00 | 0.85 |
+| Ultra | off | his | off / on | 17.2, 25.3 / 17.1, 25.3 | 0, 44 / 0, 41 | 1.00 | 0.85 |
+| Ultra | band | ride | off / on | 17.0, 17.6 / 17.0, 17.6 | 0 | 0.99–1.00 | 0.85 |
+| Ultra | band | his | off / on | 17.6, 18.3 / 17.6, 18.3 | 4, 0 / 1, 0 | 1.00 | 0.85 |
+
+**What the live table shows:**
+- **Every setting held 60 fps,** and the sea ran at 0.97 or more.
+- **High:** the guard never stepped.
+- **Ultra:** in both arms the guard stepped to scale 0.85 within the first samples, at the first glow-on sample in each load, as it did in G13. So Ultra drew 2774×1517.
+- **The frame gaps:**
+  - The long gaps the coordinator measured on 68ba8d3b (p95 about 25 ms, 26–64 gaps over 25 ms in each 10 s) came back in one load only: the last Ultra load (off, round 2), where p95 was 25.1–25.3 ms with 30–44 gaps.
+  - Every other load, of either arm, ran at p95 17.0–18.3 ms.
+  - The same arm's first-round load was clean, so one load does not pin the gaps on the far water being off. It points to a state the page falls into after some minutes, or to the machine. Medium confidence.
+- **The far water** keeps every arm at 60 fps with the sea at full rate. Live, at the 60 fps cap, the saving does not show as a higher rate. It is headroom (held: 0.7–1.0 ms at his camera).
+
+**Left open:**
+- The long-gap state above: which load gets it, and why. The coordinator is timing `?mapEdge` on and off.
+- `near` 48 m is the only setting timed. A nearer hand-over would save more on the ride camera, at the cost of the 30 m pass line's margin.
