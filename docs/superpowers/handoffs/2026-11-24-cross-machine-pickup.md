@@ -5,6 +5,13 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 00:26 UTC (surfer track): clip 42 (his Short `n9_3SR8bXEg`) is being read.**
+  - **His word** (00:19:56 UTC, through the orchestration): "this video explain in video and audio that turn and snap".
+  - **The reader:** Sonnet at default effort, under the surf-video-read skill, on `claude/video-ref-42` (from the-record 79412da0, where the registry gained row 42).
+    - The narration's teaching points come from the page's own caption track, or are refused, never guessed. Each is checked against the frames, then the whole-body read follows, against his ride build 2074edf4.
+    - The reader is kept blind to the snap design (3.9s); the review weighs what bears on it.
+  - **It pauses** when the orchestration's GPU timing window (for G13) is called.
+  - **Next:** the review, then the result goes with key frames to him through the orchestration.
 - **Status, 2026-12-12, about 00:21 UTC (surfer track): his answers on the pivot design's phase 1 are "Yes, all four".**
   - **His word** (00:19:12 UTC, through the orchestration): "Yes, all four".
     1. the bounded drift is tried (D30, once the entry holds its lean);
