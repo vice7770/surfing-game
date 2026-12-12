@@ -358,3 +358,111 @@ fails 7. They fail differently:
 ![His camera: B, joined and shifted at three moments of one set](his-camera-shifted.jpg)
 
 ![From the water: B, joined and shifted](rider-height-shifted.jpg)
+
+### Checkpoint 4 (03:35 UTC): the bowl-whole probe becomes `?canyonMiddle=whole`, and the finalist runs on it
+
+The coordinator reviewed checkpoint 3 and asked for the bowl-whole probe before the long runs, because `shifted`
+still loses the end of his main wave: 8 and 3 of 44 lines reach u 72.5 and 80 against B's 11 and 8. It also set
+the rule for the pick (below).
+
+**The probe `whole`:** the joined peak with its tip at x 51, its −x arm to x 40 (faded by x 28) and its +x arm to
+x 64 (faded by x 76). That leaves 40 m of floor beside the bowl (B 76.5 m, `shifted` 30 m, `joined` 10.5 m; the still
+depth 4.9 m or more on the row 100 m from the shore). Run on the same three Medium seas (12 periods each, the CPU sea,
+the solver's white; [medium-seeds-table-whole.md](runs/medium-seeds-table-whole.md) has every line per seed and pooled).
+
+**Pooled over the three seeds:**
+
+| Line | B | `joined` | `shifted` | `whole` |
+| --- | --- | --- | --- | --- |
+| **The bowl** | | | | |
+| ξb ≥ 0.50 over u 65–85 (5 m bins) | 0.56, 0.55, 0.55, 0.55 | **FAIL** 0.42, 0.53, 0.50, 0.71 | **FAIL** 0.499, 0.58, 0.57, 0.70 | pass 0.52, 0.55, 0.56, 0.66 |
+| Plunging ≥ 20 m, as canyon-b counts it (u 60–95) | 20 m | **FAIL** 15 m | pass 20 m | **FAIL** 15 m |
+| The same, on the crest's 20 m alone (u 65–85) | 20 m | 5 m | 15 m | 15 m |
+| Onset heights no more than 5 % lower | 1.51 m | **FAIL** 1.33 m (−12 %) | pass 1.44 m (−4.6 %) | pass 1.52 m (+1 %) |
+| Lines into the bowl (u 55 / 72.5 / 80) within 3 | 17 / 11 / 8 of 44 | **FAIL** 14 / 5 / 4 of 43 | **FAIL** 13 / 8 / 3 of 44 | pass 17 / 10 / 5 of 43 |
+| Onsets on the bowl; at ξb 0.5 or more | 524; 69 % | 416; 59 % | 452; 67 % | 446; 68 % |
+| The same waves at the foot of the face, u 65–75 | 1 | 0.89 | 0.97 | 0.99 |
+| The same waves at the foot of the face, u 75–88 | 1 | 0.85 | 0.94 | 0.97 |
+| Upcoast take-off start depth within 0.05 m | 2.60 m | pass 2.56 m | pass 2.56 m | pass 2.56 m |
+| **The middle peak** | | | | |
+| Breaks on ≥ 80 % of crests | the channel: 31 of 45 | pass 37 of 45 (82 %) | pass 38 of 46 (83 %) | pass 40 of 43 (93 %) |
+| ≥ 55 % start within ±15 m of the tip | | pass 34 of 37 (92 %) | pass 35 of 38 (92 %) | pass 38 of 40 (95 %) |
+| Patch frames ≤ 25 % | B's bars: 22 %, 22 % | **FAIL** 32 % | pass 21 % | pass 18 % |
+| +x line reaches 25 m on ≥ 55 % | | pass 32 of 37 (86 %) | pass 34 of 38 (89 %) | pass 26 of 40 (65 %) |
+| ≤ 50 % of waves 40 m wide after 2 s | B's bars: 74 %, 85 % | pass 42 % | pass 8 % | pass 3 % |
+| +x curl peel 40–60°, none under 30° | | pass 44°, lowest 31° | **FAIL** 44°, 2 of 34 under 30° | **FAIL** 45°, 1 of 31 under 30° (14°) |
+| −x curl peel 40–60°, none under 30° | | **FAIL** 66°, 2 of 33 under 30° | **FAIL** 73° | **FAIL** 75° |
+| Onset faces ≥ 17° at the tip | B's tips: 18.7°, 18.2° | pass 18.6° | pass 18.4° | pass 18.5° |
+| Its longest white line, per wave (median) | | 67 m | 48 m | 38 m |
+| Its onset height at the tip (median) | | 1.63 m | 1.65 m | 1.70 m |
+| **The right-hand peak** | | | | |
+| Take-off start depth within 0.05 m | 2.41 m | pass 2.36 m (−0.04) | **FAIL** 2.34 m (−0.07) | pass 2.36 m (−0.05) |
+| Tip onset heights no more than 5 % lower | 1.50 m | pass 1.43 m (−5 %) | **FAIL** 1.41 m (−6 %) | **FAIL** 1.42 m (−6 %) |
+| +x arm onset heights no more than 5 % lower | 1.18 m | pass 1.20 m | pass 1.20 m | pass 1.19 m |
+| +x line counts (25 / 40 m) within 3 | 34 / 24 of 43 | pass 35 / 24 of 39 | **FAIL** 38 / 24 of 40 | pass 36 / 22 of 43 |
+| −x line to 40 m on ≥ 45 % of waves | 74 % | pass 59 % | pass 63 % | pass 67 % |
+| **Health** | | | | |
+| No breaking in the channel seaward of z −60 | 0 | pass 0 | pass 0 | pass 0 |
+| Fastest water within 1 m/s of B's | 4.38 m/s | pass 4.21 | pass 4.21 | pass 4.25 |
+| No Froude caps in water | 0 | pass 0 | pass 0 | pass 0 |
+| No second substep at Medium | 6.8 % of steps | **FAIL** 7.4 % | **FAIL** 9.1 % | **FAIL** 8.9 % |
+| **Lines passed of 22** | | 15 | 14 | 17 |
+
+**The energy over the channel** (`bowl-probe.ts`, the 132 s after the spin-up; seeds 1, 2, 3;
+[bowl-compare4-s1.md](runs/bowl-compare4-s1.md), [-s2](runs/bowl-compare4-s2.md), [-s3](runs/bowl-compare4-s3.md)):
+
+| Measure | B | `joined` | `shifted` | `whole` |
+| --- | --- | --- | --- | --- |
+| Wave energy over the channel (x −24…10), kW/m | 4.6, 4.7, 9.8 | 3.2, 3.3, 7.4 | 3.4, 3.3, 7.7 | 3.8, 3.6, 8.2 |
+| Its heading (minus is toward the bowl) | −10, −13, −10° | +1, −0.5, +1° | −5, −7, −5° | −7.5, −10, −7° |
+| Where the energy divides, 100 m out | x 26, 32, 26 | x −8, −11, −8 | x 3, 1, 2 | x 8, 8, 7 |
+| Wave energy over the bowl's crest, kW/m | 3.1, 3.9, 5.8 | 2.4, 2.6, 4.7 | 2.7, 3.1, 5.4 | 2.9, 3.4, 5.6 |
+| Mean flow on the channel's floor (x −9…−2), m/s | 0.05, 0.05, 0.04 | 0.09, 0.16, 0.21 | 0.01, 0.13, 0.08 | 0.01, 0.10, 0.06 |
+
+**`whole` per seed** (seed 1, 2, 3):
+- **ξb over u 65–85:** pass 0.58, 0.58, 0.60, 0.87; **FAIL** 0.48, 0.56, 0.53, 0.79; pass 0.52, 0.52, 0.55, 0.55.
+  Seed 2's first bin is still under the line (B 0.56 there).
+- **Plunging:** 15, 15 and 20 m. The pooled count needs every seed's bin at 0.50, so it reads 15 m.
+- **Onset heights:** +10 %, 0 % and −6 % (seed 3 alone fails: 1.74 m against 1.86 m).
+- **Lines into the bowl:** 3 / 1 / 0 of 14 (B 5 / 2 / 0 of 15); 4 / 3 / 0 of 15 (B 3 / 3 / 3); 10 / 6 / 5 of 14 (B 9 / 6 / 5).
+- **The middle breaks** on 86, 100 and 93 % of crests. Its +x line reaches 25 m on 50 % (fail), 67 % and 77 %.
+- **The right-hand peak:** take-off depth +0.16 m (fail), 0.00, −0.02 m; tip heights −6 % (fail), −6 % (fail), +2 %.
+- **Lines passed:** 16, 16 and 19 of 22.
+
+**The pick, by the coordinator's rule.** Take `whole` if all five hold; they do:
+1. its pooled bowl passes ξb in every bin: 0.52, 0.55, 0.56, 0.66;
+2. its onset heights pass: +1 %;
+3. its lines into the bowl are within 3 of B's: 17 / 10 / 5 against 17 / 11 / 8;
+4. its middle breaks on 80 % of crests or more: 93 %;
+5. its right-hand peak's lines are no worse than `shifted`'s: four of five pass against two of five, and the tip's
+   onsets are 1.42 m against 1.41 m.
+
+**What `whole` costs:** a smaller peak. Its white line grows to 38 m on the median wave, against `shifted`'s 48 m and
+`joined`'s 67 m, and its +x line reaches 25 m on 65 % of waves against 89 % and 86 %.
+
+**`whole`'s five pooled fails:**
+- plunging by canyon-b's count (15 m: seed 2's first bin at 0.48);
+- the right-hand tip's onsets 6 % lower (1.42 m against 1.50 m; the line is 5 %);
+- the +x peel (one wave of 31 under 30°, on seed 2);
+- the −x peel (75°; every layout fails it, the −x arm is 11 m long);
+- the second substep, which B fails too (8.9 % against B's 6.8 %).
+
+**The switch value.** `?canyonMiddle=whole` is in the build (`CANYON_MIDDLE_WHOLE`: tip x 51, reach 11, joined reach 13).
+- **Switch off: every pin equal** to 2074edf4, the same 12 seas; `joined`, `rips` and `shifted` hash as before
+  ([pins-branch.txt](pins/pins-branch.txt)). Version C and its halved ramp ignore `whole`.
+- **`whole` on:** the bed is B's for x ≤ 28 and x ≥ 76, value for value (the bed's test, and [bed-map.txt](runs/bed-map.txt)).
+- **The switch is the probe:** its bed, onset, join and bars equal the probe's at 192,480 points (a 1 m grid), and its
+  stills are byte for byte the probe's. So the probe's three seeds above stand as the switch's.
+- Tests: the bed's new test (46 pass in the file), the simulation's and the switch's; `tsc -b` clean.
+
+**Pictures** (the GPU sea at his address, Medium, seed 1, midday; the same set and sea times as before):
+
+![His camera: B, joined, shifted and whole at three moments of one set](his-camera-four.jpg)
+
+![From the water: B, joined, shifted and whole](rider-height-four.jpg)
+
+![The bed from above: B, joined, shifted, whole](bed-map-four.jpg)
+
+**The finalist runs started on `whole` at 03:27 UTC**, with B on the same seeds: the flow over 1800 s (the rip beside
+the bowl, the saddle, the crest angles), Practice, Big seeds 1 and 2, Small, his rule (`barBreak=vb`) at Medium and
+Practice, and the catch. The step's cost and the fps follow.

@@ -19,8 +19,8 @@ import { launch } from '../../../scripts/browser/cdp.mjs';
 const option = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? process.argv[i + 1] : fallback; };
 const BASE = option('url', 'http://127.0.0.1:5241/');
 const ARM = option('arm', 'b');
-// The middle peak's tip, where its first white is watched: x 31, or 41 with 'shifted'.
-const TIP = Number(option('tip', ARM === 'shifted' ? 41 : 31));
+// The middle peak's tip, where its first white is watched: x 31, 41 with 'shifted', 51 with 'whole'.
+const TIP = Number(option('tip', ARM === 'shifted' ? 41 : ARM === 'whole' ? 51 : 31));
 const OUT = option('out');
 const SIZE = option('size', 'medium');
 // Seconds of sea after the page's spin-up: the scan's length, and the first second an event may start.

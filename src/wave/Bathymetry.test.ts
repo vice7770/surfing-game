@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_B_JOINED, CANYON_B_RIPS, CANYON_B_SHIFTED, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_MIDDLE, CANYON_MIDDLE_SHIFTED, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
+import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_B_JOINED, CANYON_B_RIPS, CANYON_B_SHIFTED, CANYON_B_WHOLE, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_MIDDLE, CANYON_MIDDLE_SHIFTED, CANYON_MIDDLE_WHOLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
 import { seededRandom } from './random';
 import { PEEL_SKILL_MINIMUM, breakerDepthFor } from './Breaking';
 import { ledgePeel } from './ledgePeel';
@@ -607,7 +607,7 @@ describe('surf spot bathymetry', () => {
     }
   });
 
-  // canyon-middle (round W4, 2026-12-12, docs/research/canyon-middle-2026-12-12; the `?canyonMiddle=joined|rips|shifted`
+  // canyon-middle (round W4, 2026-12-12, docs/research/canyon-middle-2026-12-12; the `?canyonMiddle=joined|rips|shifted|whole`
   // dev switch, off by default; the water-physics advisor's ruling): a third sandbar peak in version B's channel, joined to the
   // downcoast bar ('joined') or with a rip either side ('rips'). Without it, and on every other layout, the bed as it was.
   it('adds version B\'s middle peak only with `canyonMiddle`: a third bar at x 31 joined to the downcoast bar or with two rips, the bed as it was beside it', () => {
@@ -732,6 +732,51 @@ describe('surf spot bathymetry', () => {
     // Its breaking: the beach's, read off the bed, and version B's beside it.
     expect([canyonOnset(41, -100, 0.65, S), canyonJoin(41, -100, 0.5, S)]).toEqual([B.barOnset, B.barJoin]);
     for (let x = -200; x <= from; x += 3) for (let z = -440; z < 0; z += 11) expect([canyonOnset(x, z, 0.65, S), canyonJoin(x, z, 0.5, S)]).toEqual([canyonOnset(x, z, 0.65, B), canyonJoin(x, z, 0.5, B)]);
+  });
+
+  // canyon-middle's probe 3 (2026-12-12, `?canyonMiddle=whole`): the peak 20 m further from the bowl than the joined one,
+  // with both arms shorter, so 40 m of floor stay beside the bowl and the bowl keeps its waves (the round's README). The
+  // bed is version B's for x ≤ 28 and x ≥ 76; 'joined', 'rips' and 'shifted' stay as they are.
+  it('lays the whole middle peak: its tip at x 51, its bar from x 28 to the downcoast bar, version B\'s bed to x 28 and 40 m of floor beside the bowl', () => {
+    const [J, W] = [CANYON_B_JOINED, CANYON_B_WHOLE];
+    expect([canyonShape('b', 'whole'), Object.isFrozen(W), { ...W, middle: 0 }, canyonMiddleOn(W)]).toEqual([W, true, { ...B }, true]);
+    expect([canyonShape('reef', 'whole'), canyonShape('old', 'whole'), canyonShape('half', 'whole')]).toEqual([CANYON, CANYON_BEACH, CANYON_HALF_RAMP]);
+    expect(CANYON_MIDDLE_WHOLE).toEqual({ x: 51, reach: 11, joinedReach: 13 });
+    // Its bar: the joined one's family with its own tip and reaches; the others' bars as they were.
+    const [joined, whole] = [canyonBars(J)[2], canyonBars(W)[2]];
+    expect(canyonBars(W).slice(0, 2)).toEqual(canyonBars(B));
+    expect(whole).toEqual({ ...joined, x: 51, reach: 11, plusReach: 13 });
+    expect([joined.x, canyonBars(CANYON_B_SHIFTED)[2].x, canyonBars(CANYON_B_SHIFTED)[2].plusReach]).toEqual([31, 41, 23]);
+    const [from, to] = [whole.x - whole.reach - B.barTaper, whole.x + whole.plusReach + whole.plusTaper];
+    expect([from, to, whole.x + whole.plusReach]).toEqual([28, 76, 64]);
+    // Beside it the bed is version B's, value for value; on it, no deeper than the channel's.
+    const b = createSpot('canyon', 1, { canyonBed: 'b' });
+    const w = createSpot('canyon', 1, { canyonBed: 'b', canyonMiddle: 'whole' });
+    const j = createSpot('canyon', 1, { canyonBed: 'b', canyonMiddle: 'joined' });
+    for (let z = -440; z < 0; z += 3) {
+      for (let x = -200; x <= from; x += 1) expect(w.depthAt(x, z)).toBe(b.depthAt(x, z));
+      for (let x = to; x <= 200; x += 1) expect(w.depthAt(x, z)).toBe(b.depthAt(x, z));
+      for (let x = from; x <= to; x += 2) expect(w.depthAt(x, z)).toBeLessThanOrEqual(b.depthAt(x, z));
+    }
+    // The floor beside the bowl (4.9 m deep or more, 100 m from the shore): 76.5 m on version B, 40 m here.
+    const floor = (spot: typeof b) => { let n = 0; for (let x = -30; x <= 80; x += 0.5) if (spot.depthAt(x, -100) >= 4.9) n += 0.5; return n; };
+    expect([floor(b), floor(w)]).toEqual([77, 40.5]);
+    // Its axis is the joined one's, 20 m along. It meets the downcoast bar where the joined one does (its +x arm ends at
+    // x 64 and fades by x 76), 20 m nearer its own tip, so its arm's end and the dip between the bars are shallower
+    // (0.35 m and 0.18 m).
+    for (let z = -205; z < 0; z += 5) expect(w.depthAt(51, z)).toBeCloseTo(-z / 42, 9);
+    for (const z of [-60, -90, -120]) {
+      expect(w.depthAt(76, z)).toBe(j.depthAt(76, z));
+      expect(j.depthAt(64, z) - w.depthAt(64, z)).toBeCloseTo(0.35, 2);
+      expect(j.depthAt(70, z) - w.depthAt(70, z)).toBeCloseTo(0.18, 2);
+      const dip = w.depthAt(70, z) - Math.max(w.depthAt(64, z), w.depthAt(76, z));
+      expect(dip).toBeGreaterThan(0.25);
+      expect(dip).toBeLessThan(1);
+    }
+    expect([canyonBarAt(51, -100, W), canyonBarAt(20, -100, W), canyonBarAt(20, -100, J), canyonMiddleShare(51, W), canyonMiddleShare(28, W), canyonMiddleShare(34, W), canyonMiddleShare(70, W)]).toEqual([2, -1, 2, 1, 0, 0.5, 0.5]);
+    // Its breaking: the beach's, read off the bed, and version B's beside it.
+    expect([canyonOnset(51, -100, 0.65, W), canyonJoin(51, -100, 0.5, W)]).toEqual([B.barOnset, B.barJoin]);
+    for (let x = -200; x <= from; x += 3) for (let z = -440; z < 0; z += 11) expect([canyonOnset(x, z, 0.65, W), canyonJoin(x, z, 0.5, W)]).toEqual([canyonOnset(x, z, 0.65, B), canyonJoin(x, z, 0.5, B)]);
   });
 
   // canyon-c (2026-11-03, docs/research/canyon-c-2026-11-03; the water-physics advisor's ruling with the owner's

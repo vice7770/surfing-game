@@ -507,7 +507,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonAgeJoinSwitch() : {}),
     // `?barBreak=vb|kennedy`: Canyon B's bars on a published breaking rule (canyon-bar-break W1), read on version B alone.
     ...(settings.spot === 'canyon' ? barBreakSwitch() : {}),
-    // `?canyonMiddle=joined|rips|shifted`: version B's middle peak (canyon-middle W4), read on version B alone.
+    // `?canyonMiddle=joined|rips|shifted|whole`: version B's middle peak (canyon-middle W4), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? poolAgeJoinSwitch() : {}),
@@ -768,16 +768,16 @@ export function barBreakSwitch(search?: string): { barBreak?: BarBreakRule } {
 }
 
 /**
- * The `?canyonMiddle=joined|rips|shifted` dev switch (`SurfZoneConfig.canyonMiddle`, canyon-middle W4; the owner,
+ * The `?canyonMiddle=joined|rips|shifted|whole` dev switch (`SurfZoneConfig.canyonMiddle`, canyon-middle W4; the owner,
  * 2026-12-12: "i want that middle to filled with waves so the area makes sense", "Yes, breaking waves"): version B's
  * channel between its reef bowl and its downcoast bar gets a third sandbar peak, 'joined' to the downcoast bar (one rip
- * left, beside the bowl), with 'rips' either side, or 'shifted' (joined, and further from the bowl, which keeps most of
- * the bowl's waves). Off by default; read on version B alone (`?canyonWaves=true` or `?canyonBed=b`); anything else,
- * nothing.
+ * left, beside the bowl), with 'rips' either side, 'shifted' (joined, and further from the bowl, which keeps most of
+ * the bowl's waves) or 'whole' (further still and smaller, which keeps them all). Off by default; read on version B
+ * alone (`?canyonWaves=true` or `?canyonBed=b`); anything else, nothing.
  */
 export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMiddle } {
   const middle = devParam('canyonMiddle', search)?.trim().toLowerCase();
-  return middle === 'joined' || middle === 'rips' || middle === 'shifted' ? { canyonMiddle: middle } : {};
+  return middle === 'joined' || middle === 'rips' || middle === 'shifted' || middle === 'whole' ? { canyonMiddle: middle } : {};
 }
 
 /**

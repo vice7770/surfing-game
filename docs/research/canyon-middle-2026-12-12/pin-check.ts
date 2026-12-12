@@ -4,7 +4,7 @@
  * STEPS times at 1/30 s, then an FNV-1a hash over its solver's bed, water depth and fluxes and its breaking, with its
  * take-off, start offset and tank. Run the same file bundled against two trees (the ride build 2074edf4 and the branch)
  * and compare the lines: with the switch off every line must match exactly. `--middle` (the branch only) adds version B
- * with `canyonMiddle` 'joined', 'rips' and 'shifted' (they must differ from B), and the layouts that must ignore it (version C, its
+ * with `canyonMiddle` 'joined', 'rips', 'shifted' and 'whole' (they must differ from B), and the layouts that must ignore it (version C, its
  * halved ramp, version A, the Beach: each must hash as it does without).
  *   npx rolldown docs/research/canyon-middle-2026-12-12/pin-check.ts -o <scratch>/pin-check.mjs --format esm --platform node
  *   node <scratch>/pin-check.mjs [steps] [--middle]
@@ -37,6 +37,8 @@ const cases: [string, Record<string, unknown>][] = [
     ['canyon old + joined (ignored)', { spot: 'canyon', canyonBed: 'old', canyonMiddle: 'joined' }], ['beach + joined (ignored)', { spot: 'beach', canyonMiddle: 'joined' }],
     ['canyon b shifted', { spot: 'canyon', canyonBed: 'b', canyonMiddle: 'shifted' }], ['canyon b vb shifted', { spot: 'canyon', canyonBed: 'b', barBreak: 'vb', canyonMiddle: 'shifted' }],
     ['canyon + shifted (ignored)', { spot: 'canyon', canyonMiddle: 'shifted' }], ['canyon old + shifted (ignored)', { spot: 'canyon', canyonBed: 'old', canyonMiddle: 'shifted' }],
+    ['canyon b whole', { spot: 'canyon', canyonBed: 'b', canyonMiddle: 'whole' }], ['canyon b vb whole', { spot: 'canyon', canyonBed: 'b', barBreak: 'vb', canyonMiddle: 'whole' }],
+    ['canyon + whole (ignored)', { spot: 'canyon', canyonMiddle: 'whole' }], ['canyon half + whole (ignored)', { spot: 'canyon', canyonBed: 'half', canyonMiddle: 'whole' }],
   ] as [string, Record<string, unknown>][] : []),
 ];
 for (const [name, extra] of cases) {

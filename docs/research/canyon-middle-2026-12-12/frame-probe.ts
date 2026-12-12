@@ -5,7 +5,7 @@
  * riders. Stage 2 on the CPU, one process a run.
  *
  *   npx rolldown docs/research/canyon-middle-2026-12-12/frame-probe.ts -o <scratch>/frame-probe.mjs --format esm --platform node
- *   node <scratch>/frame-probe.mjs --size practice|small|medium|big --seed 1 --periods 12 [--middle joined|rips|shifted]
+ *   node <scratch>/frame-probe.mjs --size practice|small|medium|big --seed 1 --periods 12 [--middle joined|rips|shifted|whole]
  *        [--bar-break vb] [--sweep angle=48,rounding=10,join=0.15] [--json <file>]
  *        [--stills <dir> --from <s> --to <s> --every <s> --x <x0,x1> --z <z0,z1>]
  *
@@ -35,7 +35,7 @@
  *   the tip in BIN m bins, the depth, the wave's height, the face's steepest slope and the bed's along +z, and ξb.
  * - **the channel and the floor**: cells breaking (strength > 0.3) where no bar raises the bed, the still depth 4 m or
  *   more and z < −60 (canyon-bar-break's floor measure): cell-frames over the run, in the channel beside the bowl (x −24
- *   to 10, or to 30 with 'shifted': from where the bowl's crest has backed off to the middle peak's full bar) and over
+ *   to 10, to 30 with 'shifted' or to 40 with 'whole': from where the bowl's crest has backed off to the middle peak's full bar) and over
  *   the whole floor, and the
  *   longest along-shore run of such columns in a frame.
  * - **health**: the fastest water (|q|/h where h > 5 cm, every frame), the Froude caps (all, and in water deeper than

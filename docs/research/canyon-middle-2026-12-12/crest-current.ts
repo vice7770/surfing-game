@@ -3,17 +3,17 @@
  * (`--bed b --middle joined|rips`; without `--middle`, version B as it is). The crests, edge chevrons and health are
  * summarised over the first `--summary` s (600, `scripts/crest-angle-report.ts`'s), the currents and the take-off's Hs
  * over every 100 s to `--seconds` (1800). The current's regions are version B's:
- * - `channel`: between the bowl and the middle peak's full bars (x −24…10; to 30 with 'shifted'), z −230…−60;
- * - `floor`: the channel's 5 m floor beside the bowl (x −9…−2; to 18 with 'shifted'; `--edge`), z −200…−60: the rip;
+ * - `channel`: between the bowl and the middle peak's full bars (x −24…10; to 30 with 'shifted', 40 with 'whole'), z −230…−60;
+ * - `floor`: the channel's 5 m floor beside the bowl (x −9…−2; to 18 with 'shifted', 28 with 'whole'; `--edge`), z −200…−60: the rip;
  *   `floor outer`, its seaward half (z −200…−120);
  * - `dip`: where the joined arm overlaps the downcoast bar's fade (x 64…76), z −150…−45: the saddle;
- * - `middle`: the middle peak's full bar (x 10…64; from 30 with 'shifted'), z −150…−45 (the plain channel on B);
+ * - `middle`: the middle peak's full bar (x 10…64; from 30 with 'shifted', 40 with 'whole'), z −150…−45 (the plain channel on B);
  * - `bowl`: the bowl's crest line ± 30 m; `take-off`: the upcoast tip (x −112 ± 10), z −150…−100.
  * For each: the mean flow's components (u along +x, w toward the beach: a rip reads w < 0), its mean speed and the 90th
  * percentile of the cells' speeds.
  *
  *   npx rolldown docs/research/canyon-middle-2026-12-12/crest-current.ts -o <scratch>/crest-current.mjs --format esm --platform node
- *   node <scratch>/crest-current.mjs --bed b [--middle joined|rips|shifted] [--edge 18] --quiet [--seconds 1800] [--json <file>]
+ *   node <scratch>/crest-current.mjs --bed b [--middle joined|rips|shifted|whole] [--edge 28] --quiet [--seconds 1800] [--json <file>]
  *
  * canyon-c (2026-11-03; `--bed half` and `--join zone` since 2026-11-04, `?canyonRamp=half` and `?canyonJoin=zone`):
  * scripts/crest-angle-report.ts for version C, with the ruling's bar 7 (the current) and the take-off's
@@ -89,10 +89,10 @@ const bed = option('bed') === 'old' || option('bed') === 'b' || option('bed') ==
 // `--join zone`: version C's bank's join by its take-off zone (`?canyonJoin=zone`, the head at ca567450), not by the bed.
 const joinRule = option('join') === 'zone' ? 'zone' as const : undefined;
 // `--middle joined|rips`: version B's middle peak (`?canyonMiddle`).
-const middle = option('middle') === 'joined' || option('middle') === 'rips' || option('middle') === 'shifted' ? option('middle') as 'joined' | 'rips' | 'shifted' : undefined;
+const middle = (['joined', 'rips', 'shifted', 'whole'] as const).find((value) => value === option('middle'));
 // `--edge`: where the middle peak's bar starts (its −x taper's end), which bounds the floor beside the bowl: x −2 for
-// 'joined' and 'rips', 18 for 'shifted'. Give B the arm's, so the two runs' regions are the same water.
-const EDGE = Number(option('edge') ?? (middle === 'shifted' ? 18 : -2));
+// 'joined' and 'rips', 18 for 'shifted', 28 for 'whole'. Give B the arm's, so the two runs' regions are the same water.
+const EDGE = Number(option('edge') ?? (middle === 'shifted' ? 18 : middle === 'whole' ? 28 : -2));
 applyCanyonShape(option('canyon'));
 
 /** The worker's step, s. */

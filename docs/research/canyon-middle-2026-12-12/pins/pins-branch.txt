@@ -21,3 +21,7 @@ canyon b shifted: sea e6c0c43e bed 29e8904d grid 400×451 take-off -112.000,-125
 canyon b vb shifted: sea a3db5311 bed 29e8904d grid 400×451 take-off -112.000,-125.000 start 9 tank {"offshore":-480,"zoneInner":-390,"blendEnd":-330,"fineFrom":-390,"shore":30,"edgeDepth":7.9}
 canyon + shifted (ignored): sea c169eb09 bed 392a6904 grid 400×507 take-off 75.000,-190.500 start 9 tank {"offshore":-536,"zoneInner":-446,"blendEnd":-386,"fineFrom":-446,"shore":30,"edgeDepth":7.9}
 canyon old + shifted (ignored): sea 110c2d83 bed 21253590 grid 400×451 take-off -112.000,-125.000 start 9 tank {"offshore":-480,"zoneInner":-390,"blendEnd":-330,"fineFrom":-390,"shore":30,"edgeDepth":7.9}
+canyon b whole: sea 33789ba9 bed 2b45f368 grid 400×451 take-off -112.000,-125.000 start 9 tank {"offshore":-480,"zoneInner":-390,"blendEnd":-330,"fineFrom":-390,"shore":30,"edgeDepth":7.9}
+canyon b vb whole: sea 85452c73 bed 2b45f368 grid 400×451 take-off -112.000,-125.000 start 9 tank {"offshore":-480,"zoneInner":-390,"blendEnd":-330,"fineFrom":-390,"shore":30,"edgeDepth":7.9}
+canyon + whole (ignored): sea c169eb09 bed 392a6904 grid 400×507 take-off 75.000,-190.500 start 9 tank {"offshore":-536,"zoneInner":-446,"blendEnd":-386,"fineFrom":-446,"shore":30,"edgeDepth":7.9}
+canyon half + whole (ignored): sea b39b9481 bed 2e192515 grid 400×507 take-off 75.000,-203.000 start 9 tank {"offshore":-536,"zoneInner":-446,"blendEnd":-386,"fineFrom":-446,"shore":30,"edgeDepth":7.9}
