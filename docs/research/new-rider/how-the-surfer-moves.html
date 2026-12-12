@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- "How the Surfer Moves": a living doc (CLAUDE.md, "Living docs"). This file is the source; the private claude.ai
      page of the same name is republished from it. A document skeleton is added so the file opens on its own.
-     Function lines are from claude/turn-entry a1f22e33. Version 107, 2026-12-12: 3.9t's design, a line he can hold (claude/line-design abc3d58f, reviewed b3cb078b; nothing built): card L, and a line in the 3.9q item's phase 16 on why the held bank climbs; version 106, 2026-12-12: his picks on 3.9s, by 11:38 UTC: "Close it" (the pivot is
+     Function lines are from claude/turn-entry a1f22e33. Version 108, 2026-12-12: his picks on 3.9t (hold line; today's take-off; two gates), gate A started at 17:00 UTC (card L); version 107, 2026-12-12: 3.9t's design, a line he can hold (claude/line-design abc3d58f, reviewed b3cb078b; nothing built): card L, and a line in the 3.9q item's phase 16 on why the held bank climbs; version 106, 2026-12-12: his picks on 3.9s, by 11:38 UTC: "Close it" (the pivot is
      closed, so Snap stays a carve; card S) and "Stop here" (today's first turn stays, with these numbers; card T);
      3.9s is closed; version 105, 2026-12-12: 3.9s phase 2 (claude/snap-pivot e61b3549;
      probe files, nothing built): no arm passes its lines; the pivot is not had without falls (D70: the legs' twist at its
@@ -1754,7 +1754,7 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
     </div>
 
     <div class="card">
-      <h3><span class="badge next">Designed in 3.9t: nothing built. Tests need your word</span>L. A line you can hold.</h3>
+      <h3><span class="badge next">Designed in 3.9t: nothing built. Gate A running</span>L. A line you can hold.</h3>
       <dl>
         <dt>Why</dt>
         <dd>Your words (2026-12-12, about 13:01 UTC): the rider loses too much speed. The water's drag is right (3.9f). The board reaches the wave's foot about 2 s after the stand, where the wave's push falls from about 8 to about 3 km/h each second. Held banked 20° into the face by test hands, it kept about 9.5 m/s to 8 s (the 3.9q item, phase 16). Your rider cannot make that bank: the balance fights it.</dd>
@@ -1795,11 +1795,17 @@ ol.measured ul { padding-left: 18px; margin-top: 4px; display: flex; flex-direct
           <li><b>A known limit:</b> on your own rides the board is at the foot by 2 s, before any aim can act. So the line holds you from your first climb, about 4–6 s after the stand (estimated).</li>
           <li><b>The switch</b> would be <code>?lineAim=on</code>, off by default. Nothing is built.</li>
         </ul></dd>
-        <dt>Your call (three choices, sent 2026-12-12, about 14:10 UTC)</dt>
+        <dt>Your picks (2026-12-12, just before 16:58 UTC)</dt>
         <dd><ul>
-          <li><b>1. The stick:</b> centred holds the line (your ruling of 2026-11-23, "Hold the line"), or the line holds only while the stick is held toward the wave.</li>
-          <li><b>2. Where the line starts on your rides:</b> from today's take-off, or after an angled take-off built in its own round.</li>
-          <li><b>3. How far the tests go:</b> the two gates (150 rides, no build), through your way (238), or all of it with the build and the stability reports (456).</li>
+          <li><b>1. "Hold line".</b> With the stick centred, the rider holds the line, as your ruling of 2026-11-23 says. On the keyboard the line holds the middle of the band.</li>
+          <li><b>2. "Today's take-off".</b> The take-off is unchanged, and the line holds you from your first climb. There is no angled take-off round.</li>
+          <li><b>3. "Two gates".</b> 150 rides, with nothing built.
+            <ul>
+              <li>Gate A (the board with test hands) runs on Opus. It was started at 17:00 UTC (<code>claude/line-design</code> 083a7b93).</li>
+              <li>Gate B (your rider with the balance re-aimed) runs on Fable, only if gate A passes.</li>
+              <li>If a gate fails, the round stops there.</li>
+              <li>The later stages (your way, and the build) need your word again.</li>
+            </ul></li>
         </ul></dd>
       </dl>
     </div>
