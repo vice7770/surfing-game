@@ -11937,7 +11937,8 @@ The designer's figures will replace them at phase 2's review.
 - **Timing:** the first lie comes 0.3–0.5 s later. The lie that held comes sooner on flat water and K, where nothing re-falls, and 0.3 s later on T.
 - **No rescue, no snapped leash.** Breath stays at 0.81 or more.
 
-**The verdict:** the switch fails its registered lines on all three waters: L1 on T, and one L2 clause on each.
+**The verdict:** the switch fails its registered lines on all three waters: L1 on T; L2's largest delay on flat water and T, its held median on T, and its first-lie median on K (by 0.02 s).
+- *Corrected at about 11:48 UTC:* this line first said "one L2 clause on each", after the README's outcome paragraph. T fails two of L2's clauses: the held median (2.73 → 3.05 s) and the largest delay (5.87 s).
 
 **My checks:**
 - I recomputed `lines-*.txt` and `phase1-bench.txt` from the saved rows with the builder's arguments: byte-identical.
@@ -12008,5 +12009,40 @@ The designer's figures will replace them at phase 2's review.
 - "Where the turn comes from": the corrected share and righting moment.
 - Card S: the corrected slip bounds, and the probes' result with its call.
 - Card T: the corrected wait, run, catch and times, the probes' result, the ankle's cause, the release, and its call.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · His picks: part 7 as built; the pivot closed; the first turn stopped; 3.9s and part 7 closed
+
+**His picks** (answered by 11:38 UTC; relayed by the orchestration from its question cards, each with its picture). All three were the recommendations.
+1. **Part 7, the climb switch:** "As built (Recommended)", the card's first option.
+   - `?climbUnder=on` stays a switch, off by default, as built (`claude/climb-under` 92cedc71).
+   - He was not asked whether to merge it into his ride build.
+2. **3.9s, the pivot:** "Close it (Recommended)".
+   - Snap stays a carve, under his rule of 2026-11-05.
+   - D30 is not run, and nothing is built.
+3. **3.9s, the first turn:** "Stop here (Recommended)".
+   - Today's first turn stays, with phase 2's numbers: on course 2.20 s after the stick, against the 1.25 s the wave gives.
+   - E is not built, and no round opens on the release or on the face's slope.
+
+**Closed:**
+- **3.9s** (`claude/snap-pivot`; design and probes only, `src` unchanged): closing note 545b1a5c.
+- **3.9k part 7** (`claude/climb-under`; the switch stays off by default): closing note dde01e26.
+
+**A correction to my part 7 entry:** its verdict said the switch fails "one L2 clause on each" water. T fails two: the held median and the largest delay. It is corrected in that entry, in the inventory, and in a note on the branch. My review's own verdict line had it right.
+
+**Proposed to the orchestration, for him:** the switch goes into his ride build, still off by default, so he can try `&climbUnder=on` in his own rides. That was my recommendation at the review. Nothing merges before his word.
+
+**Still his:** part 6's phase 2 (a come-up after the far-out dive), not asked again.
+
+**Living docs:**
+- How the Surfer Moves version 106 (`claude/ride-everything` 7f601a85; page 1797075823-ecd1):
+  - cards S and T record his picks, and their badges read "Closed" and "Stopped";
+  - the 3.9h and 3.9r items point to them.
+- The inventory:
+  - state 6's switch and its part 7 findings record his pick, with the correction;
+  - the §2 row records his pick;
+  - state 7's open come-up no longer waits on part 7.
+- The pickup.
 
 — Claude (*coordinator, surfer track*), 2026-12-12

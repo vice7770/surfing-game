@@ -170,6 +170,7 @@ board (8) runs beside (5)–(6).
       hold's spring, within the same 4 N·s per step. The board takes the opposite pull at the stringer and the arms take
       its moment. The climb waits for the chest over the stringer, or 0.5 s (`BoardRecovery.under`/`chestOver`). Most
       climbs start at the 0.5 s: 66 of 78 on flat water, 130 of 161 on T, 32 of 33 on K.
+      - **His pick** (2026-12-12, by 11:38 UTC): "As built". It stays a switch, off by default, and part 7 is closed.
   - **The join is an inelastic momentum join.** Linear momentum is kept and the pair takes the swimmer's spin
     (`RideSession.ts:747–769`).
   - **The climb is scripted posture.** The rider's parts follow a minimum-jerk path in the board's frame over `CLIMB_TIME`
@@ -203,7 +204,11 @@ board (8) runs beside (5)–(6).
       6's pair stays about 1 m deep); not traced.
     - The first lie comes 0.3–0.5 s later (medians: 3.89 to 4.18 s, 2.38 to 2.83 s, 2.15 to 2.67 s). The lie that held
       comes sooner on flat water and K, which have no re-falls (4.98 to 4.18 s, 5.05 to 2.67 s), and later on T (2.73 to
-      3.05 s). The switch fails its registered lines on all three waters: L1 on T, and one L2 clause on each.
+      3.05 s). The switch fails its registered lines on all three waters: L1 on T; L2's largest delay on flat water
+      and T, its held median on T, and its first-lie median on K (by 0.02 s).
+    - *Corrected on 2026-12-12 at about 11:48 UTC:* the line above first said "one L2 clause on each", after the README's
+      outcome paragraph. T fails two of L2's clauses (the README's §3 table).
+    - **His pick** (by 11:38 UTC): as built, off by default. Part 7 is closed.
 
 ### State 7. The duck dive (two bodies, the default)
 
@@ -253,7 +258,7 @@ board (8) runs beside (5)–(6).
   - **The setback:** about 8 m, against about 16–17 m for a paddler who stays on top.
   - **Open:**
     - what holds the pair deep (the vertical forces are not booked);
-    - a come-up after the dive (part 6's options; his call, after part 7).
+    - a come-up after the dive (part 6's options, his call; part 7, which was to come first, is closed).
 
 ### State 8. The board with nobody on it
 
@@ -306,7 +311,7 @@ All of these draw from the physics' points and add no force.
 | 3 separation | — | hand-over | 0.25 s link-length tween | yes | — |
 | 4 in the water | hull law, leash | 7-sphere swimmer, 1000 kg/m³, Cd 0.9 | the heading is a gated scalar; bounds push | yes | swimmer's water ≠ lying body's water law |
 | 5 swim and reel | hull law, leash | swimmer plus stroke thrust | thrust direction rule | yes | as 4 |
-| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options); `?climbUnder=on` (3.9k part 7, off) pulls the chest over the stringer before the climb: no roll-over on flat water or K, half as many on T, where boards held deep still go over |
+| 6 hold and climb | hull law (plate withheld) | swimmer, then rigid rider | climb path 1.2 s (posture); hand servo | yes | plate withheld (open 5); scripted climb: it rests a rigid rider beside a board that nothing holds level, and the fix is a design choice (3.9k part 5's options); `?climbUnder=on` (3.9k part 7, off) pulls the chest over the stringer before the climb: no roll-over on flat water or K, half as many on T, where boards held deep still go over; his pick (2026-12-12): kept as built, off by default |
 | 7 duck dive | hull law plus submerged plate | swimmer plus grips, press, knee, balance | minimum-jerk timing envelopes | yes | impulses after the board's step (open 1–2); far out, the pair stays about 1 m deep after letting go and times out (3.9k part 6) |
 | 8 riderless board | hull law (plate only ducking) | — | — | yes | plate law only while ducking |
 | 9 rescue and retry | teleport | teleport | all | n/a | — |
