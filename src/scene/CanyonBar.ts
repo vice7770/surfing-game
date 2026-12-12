@@ -6,8 +6,8 @@ import {
 import type { beachGround } from '../game/BeachGround';
 
 type Ground = ReturnType<typeof beachGround>;
-const tables = [[-4.9, 3.9], [4.6, 4.7], [1.9, 8.2]];
-const cream = '#fff2cd', teal = '#166569', clay = '#c45734', oak = '#ba8759';
+const tables = [[-4.9, 3.9], [4.9, 4.7], [2.4, 8.8]];
+const cream = '#fff7de', navy = '#193b50', clay = '#cd6936', oak = '#c9aa84';
 
 // The terrace faces down the beach. Local +x points inland and +z faces the approach.
 export function barLayout(ground: Ground) {
@@ -25,7 +25,7 @@ export function barLayout(ground: Ground) {
 export function canyonBar(ground: Ground) {
   const { x, z, blocked } = barLayout(ground);
   const root = new Group();
-  root.name = 'Maré • Canyon';
+  root.name = 'Medão • Supertubos';
   root.position.set(x, ground.heightAt(x, z), z);
   root.rotation.y = -Math.PI / 2;
   const sand = (u: number, v: number) => ground.heightAt(x - v, z + u) - root.position.y;
@@ -57,13 +57,13 @@ export function canyonBar(ground: Ground) {
   timber(0, 0.04, 0, 7.1, 0.57, 3.6);
   for (let i = -18; i <= 18; i++) {
     const a = i * 0.19;
-    add(box, teal, a, 1.57, -1.68, 0.185, 2.55, 0.11);
-    timber(a, 0.49, 1.72, 0.18, 1.32, 0.12);
+    add(box, navy, a, 1.57, -1.68, 0.185, 2.55, 0.11);
+    add(plank, i % 4 ? '#b29373' : oak, a, 0.49, 1.72, 0.18, 1.32, 0.12);
     timber(a, 2.96, 0, 0.185, 0.12, 4.3);
   }
   for (const a of [-3.45, 3.45]) {
     for (const b of [-1.65, 1.65, 2.35]) timber(a, 1.23, b, 0.16, 3.5, 0.16);
-    for (let i = 0; i < 17; i++) add(box, teal, a, 1.6, -1.55 + i * 0.19, 0.1, 2.55, 0.18);
+    for (let i = 0; i < 17; i++) add(box, navy, a, 1.6, -1.55 + i * 0.19, 0.1, 2.55, 0.18);
   }
   timber(0, 1.15, 1.79, 7.4, 0.12, 0.72);
   for (const h of [1.25, 1.85]) {
@@ -78,29 +78,46 @@ export function canyonBar(ground: Ground) {
       add(post, cream, a, h + 0.13, -1.38, 0.087, 0.074, 0.087);
     }
   }
-  for (let i = -10; i <= 10; i++) {
-    const stripe = i % 2 ? cream : clay;
-    add(box, stripe, i * 0.36, 2.85, 2.17, 0.36, 0.05, 1.44, 0.24);
-    add(box, stripe, i * 0.36, 2.59, 2.86, 0.36, 0.19, 0.04);
-    add(ball, stripe, i * 0.36, 2.5, 2.86, 0.36, 0.16, 0.04);
+  // Deep timber eaves and a louvred shade over the serving hatch.
+  add(box, navy, 0, 3.06, 0, 7.87, 0.12, 4.55);
+  for (const a of [-3.45, 3.45]) {
+    timber(a, 2.77, 2.27, 0.17, 0.17, 1.8);
+    add(plank, oak, a, 2.43, 2.63, 0.09, 0.9, 0.1, 0.79);
   }
-  add(box, teal, 0, 3.25, 1.62, 4.1, 0.81, 0.13);
+  for (let i = -17; i <= 17; i++) timber(i * 0.22, 2.89, 2.52, 0.11, 0.13, 1.56);
+  add(box, navy, 0, 2.72, 3.16, 7.78, 0.22, 0.13);
+  timber(0, 2.59, 3.16, 7.78, 0.05, 0.14);
+  for (let i = -6; i <= 6; i++) {
+    const h = 2.48 - 0.19 * (1 - (i / 6) ** 2);
+    add(post, '#292522', i * 0.54, h + 0.06, 3.16, 0.032, 0.1, 0.032);
+    add(ball, cream, i * 0.54, h, 3.16, 0.085, 0.11, 0.085);
+    if (i < 6) add(box, '#322f29', (i + 0.5) * 0.54, h + 0.11 + 0.0053 * (i + 0.5),
+      3.16, 0.55, 0.014, 0.014, 0, 0, 0.0195 * (i + 0.5));
+  }
+  // An offshore wind indicator on the seaward corner.
+  add(post, cream, -3.48, 3.73, 1.65, 0.048, 2.45, 0.048);
+  for (let i = 0; i < 7; i++) {
+    const r = 0.27 - i * 0.026;
+    add(post, i % 2 ? cream : clay, -3.58 - i * 0.19, 4.73 - i * 0.045, 1.65, r, 0.205, r, 0, 0, 1.8);
+  }
+  add(box, navy, 0, 3.41, 2.15, 5.3, 0.88, 0.13);
+  timber(0, 3.88, 2.15, 5.4, 0.065, 0.19);
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 192;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = cream;
   ctx.textAlign = 'center';
-  ctx.font = 'bold 116px Georgia, serif';
-  ctx.fillText('M A R É', 512, 122);
-  ctx.font = 'bold 29px sans-serif';
-  ctx.fillText('B A R    D E    P R A I A', 512, 169);
+  ctx.font = 'bold 112px sans-serif';
+  ctx.fillText('M E D Ã O', 512, 122);
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('SUPERTUBOS   •   PENICHE', 512, 169);
   ctx.fillRect(56, 88, 177, 4);
   ctx.fillRect(791, 88, 177, 4);
   const letters = new CanvasTexture(canvas);
   letters.colorSpace = SRGBColorSpace;
-  const sign = new Mesh(new PlaneGeometry(4, 0.75), new MeshBasicMaterial({ map: letters, alphaTest: 0.4 }));
-  sign.position.set(0, 3.25, 1.69);
+  const sign = new Mesh(new PlaneGeometry(5.15, 0.86), new MeshBasicMaterial({ map: letters, alphaTest: 0.4 }));
+  sign.position.set(0, 3.41, 2.22);
   root.add(sign);
 
   // Chalkboard specials and three low pendants beneath the awning.
@@ -116,7 +133,7 @@ export function canyonBar(ground: Ground) {
   chalk.font = 'italic 62px Georgia';
   chalk.fillText('Hoje', 192, 100);
   chalk.font = '36px Georgia';
-  ['Café', 'Limonada', 'Sumo de laranja', 'Tosta mista', 'Açaí'].forEach((item, i) =>
+  ['Café', 'Limonada', 'Sumo de laranja', 'Tosta de atum', 'Bola de Berlim'].forEach((item, i) =>
     chalk.fillText(item, 192, 182 + i * 64));
   const menuMap = new CanvasTexture(menu);
   menuMap.colorSpace = SRGBColorSpace;
@@ -132,7 +149,7 @@ export function canyonBar(ground: Ground) {
   // Surf rack, leaning boards and centre stringers.
   for (const a of [-5.45, -3.9]) timber(a, 0.17, -0.3, 0.09, 1.32, 0.09);
   timber(-4.68, 0.77, -0.3, 1.64, 0.09, 0.1);
-  [cream, clay, '#86c9bd'].forEach((color, i) => {
+  [cream, clay, '#59819a'].forEach((color, i) => {
     const a = -5.25 + 0.58 * i;
     const h = sand(a, 0.25) + 1.02;
     add(ball, color, a, h, 0, 0.54, 2.18, 0.11, -0.23);
@@ -162,19 +179,32 @@ export function canyonBar(ground: Ground) {
   }
   shadow(0, 0.8, 10.3, 6.7);
   shadow(-4.65, 0, 2.7, 1.65);
+  // A pair of picnic benches on the lee side; leave the central aisle open.
+  function picnic(a: number, b: number, h: number) {
+    for (const side of [-1, 1]) {
+      timber(a, h + 0.43, b + side * 0.7, 1.98, 0.08, 0.32);
+      for (const end of [-1, 1]) {
+        timber(a + end * 0.7, h + 0.15, b + side * 0.7, 0.09, 0.54, 0.09);
+        add(plank, oak, a + end * 0.7, h + 0.3, b + side * 0.29, 0.11, 0.94, 0.11, -side * 0.39);
+      }
+    }
+    for (let i = -2; i <= 2; i++) timber(a, h + 0.76, b + i * 0.16, 2, 0.075, 0.151);
+    for (const side of [-1, 1]) add(post, cream, a + side * 0.48, h + 0.87, b, 0.085, 0.14, 0.085);
+  }
   const panel = new CylinderGeometry(0.015, 1, 0.4, 3, 1, true, 0, Math.PI / 6);
   tables.forEach(([a, b], index) => {
     const h = sand(a, b);
     shadow(a, b, 3.45, 3.45);
+    if (index === 2) return picnic(a, b, h);
     add(post, oak, a, h + 1.21, b, 0.065, 2.5, 0.065);
     add(post, oak, a, h + 0.77, b, 1.05, 0.08, 1.05);
     for (let i = 0; i < 12; i++) {
-      add(panel, i % 2 ? cream : index === 1 ? teal : clay, a, h + 2.25, b, 1.47, 1, 1.47, 0, i * Math.PI / 6);
+      add(panel, i % 2 ? cream : index === 1 ? navy : '#cba467', a, h + 2.25, b, 1.47, 1, 1.47, 0, i * Math.PI / 6);
     }
     for (let i = 0; i < 3; i++) {
       const angle = i * 2.094 + index;
       const u = a + 0.88 * Math.cos(angle), v = b + 0.88 * Math.sin(angle);
-      add(post, teal, u, h + 0.46, v, 0.43, 0.08, 0.43);
+      add(post, navy, u, h + 0.46, v, 0.43, 0.08, 0.43);
       for (const du of [-0.12, 0.12]) for (const dv of [-0.12, 0.12]) timber(u + du, h + 0.18, v + dv, 0.045, 0.51, 0.045);
       add(post, cream, a + 0.35 * Math.cos(angle), h + 0.88, b + 0.35 * Math.sin(angle), 0.085, 0.14, 0.085);
     }
@@ -182,15 +212,45 @@ export function canyonBar(ground: Ground) {
 
   // Wind-shaped dune ridge behind the walkable strip, tufted with marram grass.
   const ridge = (v: number) => 1.9 + 0.56 * Math.sin(v * 0.31) + 0.43 * Math.sin(v * 0.89);
+  // The crossing begins just beyond the playable sand. Cut the ridge down
+  // under the stairs so neither sand nor grass protrudes through the treads.
+  const crossing = 8;
+  const start = sand(8, crossing);
+  for (let i = 0; i <= 24; i++) {
+    const u = 8.2 + i * 0.32;
+    const h = start + 0.11 + Math.min(i, 14) * 0.145;
+    timber(u, h, crossing, 0.31, 0.16, 2.2);
+    for (const side of [-1, 1]) {
+      const v = crossing + side * 1.04;
+      if (i % 2 === 0) timber(u, h - 1.1, v, 0.1, 4.2, 0.1);
+      const rise = i < 14 ? 0.145 : 0;
+      timber(u, h - 0.32, v, 0.33, 0.58, 0.12);
+      add(plank, oak, u + 0.16, h + 1 + rise / 2, v, 0.36, 0.08, 0.1, 0, 0, Math.atan(rise / 0.32));
+    }
+  }
+  for (let i = -48; i <= 48; i++) {
+    const v = crossing + i * 1.7;
+    if (i === 0) continue;
+    const h = sand(8.35, v);
+    add(post, oak, 8.35, h + 0.34, v, 0.1, 1.28, 0.1);
+    if (i === -1 || i === 48) continue;
+    for (let j = 0; j < 5; j++) {
+      const t = (j + 0.5) / 5;
+      add(box, '#ac9169', 8.35, h + 0.83 - 0.56 * t * (1 - t), v + t * 1.7,
+        0.033, 0.033, 0.36, 0.33 * (1 - 2 * t));
+    }
+  }
   const bladeShape = new CylinderGeometry(0.02, 0.5, 1, 3);
   const vertices: number[] = [];
   const indices: number[] = [];
   for (let j = 0; j <= 240; j++) {
     const v = j - 120;
     const y = sand(9, v);
-    vertices.push(8, y - 0.24, v, 12, y + ridge(v), v, 19, y - 1, v);
+    const cut = Math.abs(v - crossing) <= 2;
+    vertices.push(8, y - 0.24, v, 12, y + (cut ? 1.1 : ridge(v)), v, 19, y - 1, v);
     const k = j * 3;
     if (j) indices.push(k - 3, k, k + 1, k - 3, k + 1, k - 2, k - 2, k + 1, k + 2, k - 2, k + 2, k - 1);
+    if (Math.abs(v - crossing) <= 2) continue;
     const density = Math.max(0, 4 + 3 * Math.cos(v * 0.45) + 2 * Math.sin(v * 1.12));
     for (let i = 0; i < density; i++) {
       const u = 8.35 + rand() * 3.5;
