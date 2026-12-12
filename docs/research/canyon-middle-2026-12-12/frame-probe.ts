@@ -413,7 +413,7 @@ const pct = (n: number, of: number) => (of > 0 ? `${n} of ${of} (${fmt((100 * n)
 console.log(`canyon b${middle ? ` + middle ${middle}` : ''}${barBreak ? ` + barBreak ${barBreak}` : ''}${option('sweep') ? ` sweep ${option('sweep')}` : ''} ${size} (Hs ${config.significantHeight} m, Tp ${config.peakPeriod} s, ${config.componentCount ?? 'default'} components) seed ${seed}, ${periods} periods (${((Date.now() - t0) / 1000).toFixed(0)} s wall); frames every ${FRAME} s; search ${SEARCH}`);
 console.log(`bars: ${bars.map((bar, k) => `${BAR_NAMES[k]} x ${bar.x} (−${bar.reach} / +${bar.plusReach} m, taper ${c.barTaper} / ${bar.plusTaper})`).join('; ')}; middle bar ${JSON.stringify(CANYON_MIDDLE)}`);
 console.log(`crests (zero up-crossings on each peak's axis at ${CREST_DEPTH} m): ${bars.map((_, k) => `${BAR_NAMES[k]} ${crests[k]}`).join(', ')}`);
-const json: Record<string, unknown> = { search: SEARCH, size, seed, periods, crests: Object.fromEntries(bars.map((_, k) => [BAR_NAMES[k], crests[k]])) };
+const json: Record<string, unknown> = { search: SEARCH, ...(option('sweep') ? { sweep: option('sweep') } : {}), size, seed, periods, crests: Object.fromEntries(bars.map((_, k) => [BAR_NAMES[k], crests[k]])) };
 for (const field of fields) {
   for (const region of regions) {
     const key = `${field.name} ${region.name}`;

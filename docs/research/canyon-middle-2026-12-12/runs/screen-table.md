@@ -57,7 +57,7 @@
 
 14 pass, 8 fail of 22 lines read here.
 
-### joined, the alternative (48°, rounding 10 m, join 0.15) against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### joined, the alternative (48°, rounding 10 m, join 0.15) against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to angle=48,rounding=10,join=0.15)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@
 
 14 pass, 8 fail of 22 lines read here.
 
-### rips, the alternative against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=rips)
+### rips, the alternative against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=rips, swept to angle=48,rounding=10,join=0.15)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |

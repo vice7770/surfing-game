@@ -77,7 +77,7 @@ const stretchHeight = (binsOf, from, to) => { const list = binsOf.filter((r) => 
 for (const [name, runs] of arms) {
   rows.length = 0;
   const a = read(runs);
-  console.log(`\n### ${name} against B (${runs.map((r) => `${r.size} seed ${r.seed}, ${r.periods} periods`).join('; ')}; ${runs[0].search})\n`);
+  console.log(`\n### ${name} against B (${runs.map((r) => `${r.size} seed ${r.seed}, ${r.periods} periods`).join('; ')}; ${runs[0].search}${runs[0].sweep ? `, swept to ${runs[0].sweep}` : ''})\n`);
   // Neighbours.
   const dUp = takeOff(a.upTip) - takeOff(b.upTip);
   row('Upcoast take-off start depth within 0.05 m', Math.abs(dUp) <= 0.05, `${f(takeOff(a.upTip))} m (${dUp >= 0 ? '+' : ''}${f(dUp)}); ${a.upTip.length} waves`, `${f(takeOff(b.upTip))} m; ${b.upTip.length} waves`);

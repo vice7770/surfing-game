@@ -28,7 +28,7 @@
 
 14 pass, 8 fail of 22 lines read here.
 
-### probe 1 (the −x arm to x 20 and its taper to x 8) against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### probe 1 (the −x arm to x 20 and its taper to x 8) against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to reach=11)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@
 
 15 pass, 7 fail of 22 lines read here.
 
-### probe 2 (the tip at x 41 with the −x arm to x 30 and its taper to x 18) against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### probe 2 (the tip at x 41 with the −x arm to x 30 and its taper to x 18) against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to x=41,reach=11,joinedReach=23: the bed of ?canyonMiddle=shifted)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |

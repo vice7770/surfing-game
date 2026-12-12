@@ -5,7 +5,7 @@ The probe 'whole' is the joined peak with its tip at x 51, its -x arm to x 40 (f
 ## Seed 1
 
 
-### whole against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### whole against B (medium seed 1, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to x=51,reach=11,joinedReach=13: the bed of ?canyonMiddle=whole)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ The probe 'whole' is the joined peak with its tip at x 51, its -x arm to x 40 (f
 ## Seed 2
 
 
-### whole against B (medium seed 2, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### whole against B (medium seed 2, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to x=51,reach=11,joinedReach=13: the bed of ?canyonMiddle=whole)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ The probe 'whole' is the joined peak with its tip at x 51, its -x arm to x 40 (f
 ## Seed 3
 
 
-### whole against B (medium seed 3, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### whole against B (medium seed 3, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to x=51,reach=11,joinedReach=13: the bed of ?canyonMiddle=whole)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ The probe 'whole' is the joined peak with its tip at x 51, its -x arm to x 40 (f
 ## Pooled over the three seeds
 
 
-### whole against B (medium seed 1, 12 periods; medium seed 2, 12 periods; medium seed 3, 12 periods; ?canyonWaves=true&canyonMiddle=joined)
+### whole against B (medium seed 1, 12 periods; medium seed 2, 12 periods; medium seed 3, 12 periods; ?canyonWaves=true&canyonMiddle=joined, swept to x=51,reach=11,joinedReach=13: the bed of ?canyonMiddle=whole)
 
 | Pass line | Result | This arm | B, same runs |
 | --- | --- | --- | --- |

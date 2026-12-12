@@ -466,3 +466,79 @@ the solver's white; [medium-seeds-table-whole.md](runs/medium-seeds-table-whole.
 **The finalist runs started on `whole` at 03:27 UTC**, with B on the same seeds: the flow over 1800 s (the rip beside
 the bowl, the saddle, the crest angles), Practice, Big seeds 1 and 2, Small, his rule (`barBreak=vb`) at Medium and
 Practice, and the catch. The step's cost and the fps follow.
+
+### Checkpoint 5 (03:51 UTC): four points from the coordinator's review of `whole`
+
+The coordinator confirmed `whole` as the pick and asked for four things in the record. All four read the same runs as
+checkpoint 4: Medium, seeds 1 to 3, 12 periods each, the CPU sea, the solver's white.
+
+**1. The bowl's height on `whole`: read the same waves, not the pooled onsets.**
+- **The same waves at the foot of the face** (`bowl-probe.ts`: each wave's height where the bowl's columns are 2.9 m
+  deep, paired with B's wave by its crest's time; 48 to 126 waves per cell):
+  - u 65–75: 0.99 of B's height (seeds 1, 2, 3: 0.995, 0.984, 0.998);
+  - u 75–88: 0.97 of B's (0.987, 0.955, 0.965).
+  - `shifted` reads 0.97 and 0.94 there, and `joined` 0.89 and 0.85.
+- **The pooled onset height of +1 % hides a spread:** +10 %, 0 % and −6 % on seeds 1, 2 and 3 (seed 3: 1.74 m against
+  1.86 m, a fail on its own). An onset height is the median over whichever columns broke, so it moves when the
+  breaking section changes length. The paired number above does not.
+
+**2. Why the bowl has fewer onsets (524 on B, 446 on `whole`): the white reaches the bowl's far end on fewer waves.**
+An onset is a column of the crest turning white. Counted per column and per wave (onsets in one column less than 5 s
+apart are one wave; "on the crest" = the first white is 35 m or more from the shore):
+
+| Onsets over u 65–85, three seeds | B | `joined` | `shifted` | `whole` |
+| --- | --- | --- | --- | --- |
+| All onsets | 524 | 416 | 452 | 446 |
+| Wave-columns turning white on the crest | 357 | 275 | 282 | 301 |
+| Wave-columns turning white only at the shore's break | 102 | 96 | 111 | 106 |
+| Repeats (the white starts again in the same wave and column) | 65 | 45 | 59 | 39 |
+| On the crest, by 5 m of u (65 / 70 / 75 / 80) | 126 / 117 / 77 / 37 | 97 / 92 / 68 / 18 | 115 / 97 / 57 / 13 | 120 / 103 / 63 / 15 |
+| Those start, m from the shore | 64.5 / 61.5 / 59.5 / 53.5 | 60.5 / 58.5 / 55.5 / 51.5 | 63.5 / 60.5 / 57.5 / 53.5 | 64.5 / 61.5 / 58.5 / 53.5 |
+| Their still depth, m | 1.47 / 1.46 / 1.51 / 1.67 | 1.31 / 1.29 / 1.28 / 1.47 | 1.41 / 1.42 / 1.38 / 1.41 | 1.46 / 1.49 / 1.44 / 1.47 |
+| Their height, m | 1.56 / 1.58 / 1.66 / 1.71 | 1.49 / 1.48 / 1.37 / 1.40 | 1.51 / 1.48 / 1.61 / 1.69 | 1.54 / 1.53 / 1.66 / 1.63 |
+
+- **It is a shorter breaking section, at the far end.** The crest turns white in 301 wave-columns against 357 (−16 %).
+  The near half (u 65–75) keeps 223 of 243 (−8 %). The far half (u 75–85) keeps 78 of 114 (−32 %), and the last 5 m
+  keeps 15 of 37. This is the same loss as the lines into the bowl (5 of 43 reach u 80 against 8 of 44).
+- **It is not later onsets.** Where the crest still breaks it starts at the same place as on B: within 1 m of the same
+  distance from the shore, and within 0.07 m of the same depth over u 65–80. (`joined` is the layout that moved them:
+  3 to 4 m further in and 0.16 to 0.23 m shallower.) The few breaks left in the last 5 m start 0.20 m shallower.
+- **The shore's break is unchanged** (106 against 102).
+- **26 fewer repeats** (39 against 65): the white starts again less often inside one wave.
+- Per seed, wave-columns on the crest: 77 against 94, 68 against 93, and 156 against 170.
+
+**3. The probe runs' labels.** The three `whole` seeds here ran as the probe (`--middle joined` with the bar swept to
+x 51, reach 11, joined reach 13) before the switch value existed, so their headers named `canyonMiddle=joined`.
+- The tables' headings now carry the sweep and the bed it equals:
+  [medium-seeds-table-whole.md](runs/medium-seeds-table-whole.md), [probes-table.md](runs/probes-table.md) and
+  [screen-table.md](runs/screen-table.md).
+- The swept runs' saved JSON gained a `sweep` field (`whole-medium-s1…3`, `wide-medium-s1`, `joined-alt-medium-s1`,
+  `rips-alt-medium-s1`); their text headers always named it. `frame-probe.ts` writes it from now on, and
+  `pass-table.mjs` prints it.
+- **How to read any run here:** `canyonMiddle=joined` with a sweep is a probe, not `joined`. Swept to
+  `x=51,reach=11,joinedReach=13` it is the bed of `?canyonMiddle=whole`, point for point (checkpoint 4). Swept to
+  `x=41,reach=11,joinedReach=23` it is the bed of `?canyonMiddle=shifted`.
+- The finalist's runs below use the switch itself (`?canyonWaves=true&canyonMiddle=whole`).
+
+**4. The middle peak's ride, for his pick.** The further the peak sits from the bowl, the shorter its bar and its wave:
+
+| The middle peak (solver's white) | `joined` | `shifted` | `whole` |
+| --- | --- | --- | --- |
+| Breaks on | 37 of 45 crests (82 %) | 38 of 46 (83 %) | 40 of 43 (93 %) |
+| The white line's longest reach along the shore, per wave: median (10th–90th) | 66 m (39–76) | 47 m (29–57) | 37 m (22–48) |
+| The same, per seed (median) | 66, 66, 71 m | 46, 49, 48 m | 36, 38, 40 m |
+| The +x line reaches 25 m from the tip | 32 of 37 (86 %) | 34 of 38 (89 %) | 26 of 40 (65 %) |
+| The same, per seed | 10 of 11, 12 of 14, 10 of 12 | 10 of 11, 12 of 14, 12 of 13 | 6 of 12, 10 of 15, 10 of 13 |
+| The +x line reaches 15 m from the tip | 36 of 37 | 37 of 38 | 36 of 40 |
+| The +x line's end from the tip, median | 38 m | 36 m | 26 m |
+| Where the bar's +x arm ends (its reach and its fade) | 45 m | 35 m | 25 m |
+| The −x line's end from the tip, median | 24 m | 15 m | 16 m |
+| The peak stays white for, per wave (median) | 14.8 s | 14.0 s | 12.5 s |
+| The +x curl's peel (median) | 44° | 44° | 45° |
+| Onset height at the tip (median) | 1.63 m | 1.65 m | 1.70 m |
+| Onset face at the tip (median) | 18.6° | 18.4° | 18.5° |
+
+- **`whole`'s wave is as tall and as steep at the take-off, and breaks on more crests.** Its line is about half
+  `joined`'s length, and the +x line runs out where the bar does, 25 m from the tip.
+- The pooled table in checkpoint 4 gives 67, 48 and 38 m for the longest line: those are the seeds' medians averaged.
+  Over all the waves pooled the medians are 66, 47 and 37 m.
