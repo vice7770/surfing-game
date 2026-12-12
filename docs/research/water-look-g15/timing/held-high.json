@@ -1,0 +1,173 @@
+{
+ "search": "?inpage&lookStills&diagnostics&compute=gpu&graphics=high&canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock",
+ "graphics": "high",
+ "hold": 274.2,
+ "probe": "g15-face-probe.js.txt",
+ "args": {
+  "w": 2611,
+  "h": 1422,
+  "rounds": 8,
+  "n": 12,
+  "states": [
+   "off",
+   "g2"
+  ],
+  "faceBox": [
+   60,
+   160,
+   -200,
+   -60
+  ],
+  "cams": {
+   "his": {
+    "eye": [
+     -41.88,
+     120,
+     130
+    ],
+    "yaw": 158,
+    "pitch": -33.5,
+    "fov": 52
+   }
+  }
+ },
+ "startedAt": "2026-12-12T19:55:55.172Z",
+ "load": [
+  3.92,
+  3.25,
+  3.62
+ ],
+ "started": "canyon practice ?inpage&lookStills&diagnostics&compute=gpu&graphics=high&canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock · GPU 64 · switches from the URL: waterLight=half waterGlow=on faceStreaks=on tubeShade=on bedDetail=on causticSun=on thinFoam=on seeThrough=smooth",
+ "sun": [
+  -0.174,
+  0.742,
+  -0.648
+ ],
+ "seaStart": 298.4074950718314,
+ "seaHeld": 298.4074950718314,
+ "tier": "GPU 64",
+ "result": {
+  "face": {
+   "x": 138,
+   "z": -87,
+   "s": 0.3757421597838402,
+   "deg": 20.6
+  },
+  "timing": {
+   "his off": {
+    "off": {
+     "p50": 11.358,
+     "p25": 11.333,
+     "p75": 11.483,
+     "n": 8
+    },
+    "midday": {
+     "p50": 11.475,
+     "p25": 11.425,
+     "p75": 11.708,
+     "n": 8
+    },
+    "costs": 0.117
+   },
+   "his g2": {
+    "off": {
+     "p50": 12.025,
+     "p25": 12.008,
+     "p75": 12.25,
+     "n": 8
+    },
+    "midday": {
+     "p50": 12.317,
+     "p25": 12.258,
+     "p75": 12.375,
+     "n": 8
+    },
+    "costs": 0.292
+   },
+   "ride off": {
+    "off": {
+     "p50": 7.617,
+     "p25": 7.558,
+     "p75": 7.725,
+     "n": 8
+    },
+    "midday": {
+     "p50": 7.7,
+     "p25": 7.625,
+     "p75": 7.808,
+     "n": 8
+    },
+    "costs": 0.083
+   },
+   "ride g2": {
+    "off": {
+     "p50": 7.95,
+     "p25": 7.933,
+     "p75": 7.983,
+     "n": 8
+    },
+    "midday": {
+     "p50": 8.05,
+     "p25": 8.025,
+     "p75": 8.092,
+     "n": 8
+    },
+    "costs": 0.1
+   },
+   "face off": {
+    "off": {
+     "p50": 8.842,
+     "p25": 8.817,
+     "p75": 9,
+     "n": 8
+    },
+    "midday": {
+     "p50": 8.908,
+     "p25": 8.817,
+     "p75": 9.108,
+     "n": 8
+    },
+    "costs": 0.067
+   },
+   "face g2": {
+    "off": {
+     "p50": 9.25,
+     "p25": 9.108,
+     "p75": 9.275,
+     "n": 8
+    },
+    "midday": {
+     "p50": 9.45,
+     "p25": 9.358,
+     "p75": 9.475,
+     "n": 8
+    },
+    "costs": 0.2
+   }
+  },
+  "uniform": [
+   4,
+   0.1,
+   0.3,
+   0.35
+  ],
+  "size": [
+   2611,
+   1422
+  ]
+ },
+ "images": [
+  "held-his-off.jpg",
+  "held-his-midday.jpg",
+  "held-ride-off.jpg",
+  "held-ride-midday.jpg",
+  "held-face-off.jpg",
+  "held-face-midday.jpg"
+ ],
+ "endedAt": "2026-12-12T19:56:18.126Z",
+ "loadEnd": [
+  3.22,
+  3.13,
+  3.56
+ ]
+}

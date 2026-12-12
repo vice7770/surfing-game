@@ -24,8 +24,10 @@ import { RIPPLE_KEEP_OFFSET } from './rippleKeep';
  * - **The glitter's spread in the face's frame (R2).** The ripples' unresolved variance, and the glitter's floor and
  *   unresolved slopes (`GLITTER_FLOOR`, `waterGlitterUnresolved.x`), grow by (1 + s²)² along the dip and (1 + s²) across
  *   it, so where a pixel cannot resolve the ripples the face draws a glitter sheen, not a mirror.
- * - **No long stripes.** `?faceStreaks=on`'s layer is left off the tank's water (its job, relief on a steep face, is
- *   the turned ripples'); the swept barrel keeps its own.
+ * - **No long stripes.** `?faceStreaks=on`'s layer adds no slope to the tank's water (its job, relief on a steep face,
+ *   is the turned ripples'), but keeps adding its unresolved variance (`withoutStreakSlopes`): the blur its lines stand
+ *   for on far faces, which also keeps the sky's reflection there as cheap as today's (without it the pulled-back camera
+ *   drew 0.7 ms slower, measured). The swept barrel keeps its own streaks.
  * - **No crest line.** `?waterGlow=on`'s sun lobe is eased in over the first `FACE_LIGHT.rim` m of the sun's path into
  *   the crest: thinner than the 1 m mesh resolves, it drew a one-pixel line along the crest. The window and the lobe
  *   below the rim are as they are.
@@ -147,6 +149,19 @@ vec2 faceLightRippleSlope( vec2 p, vec2 flow, vec2 surfaceSlope ) {
   return s;
 }
 `;
+
+/** \`faceStreakSlope\`'s return (\`faceStreakWaterPars\`), which the switch makes no slope. */
+export const FACE_STREAK_RETURN = '  return gain * slope;\n}';
+
+/**
+ * \`?faceStreaks=on\`'s layer on the tank with the switch on: its slope dropped, its variance (\`waterRippleVariance\`,
+ * \`waterRippleCov\`) kept. Needs the streaks' function once (\`withWaterFaceStreaks\`).
+ */
+export function withoutStreakSlopes(fragment: string, mode: FaceLightMode = faceLightMode.value): string {
+  if (mode === 'off') return fragment;
+  if (fragment.split(FACE_STREAK_RETURN).length !== 2) throw new Error('faceLight: the program needs the face streaks once');
+  return fragment.replace(FACE_STREAK_RETURN, () => '  return vec2( 0.0 ); // ?faceLight=midday (round G15): the lines\' blur, not their slope\n}');
+}
 
 /** The switch on the tank's Rich fragment program: its ripples' line once, and the glow's sun lobe if the glow is on. */
 export function withFaceLight(fragment: string, mode: FaceLightMode = faceLightMode.value): string {

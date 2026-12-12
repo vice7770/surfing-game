@@ -61,7 +61,7 @@ import { onRippleKeepChange, rippleKeepProgramKey, withRippleKeep } from './wate
 import { farWaterOn, farWaterProgramKey, farWaterUniforms, onFarWaterChange, withFarWater } from './water/farWater';
 import { barEdgeProgramKey, onBarEdgeChange, withSoftBarEdges } from './water/barEdge';
 import { withWaterFaceStreaks } from './water/faceStreaks';
-import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight } from './water/faceLight';
+import { faceLightOn, faceLightProgramKey, faceLightUniforms, onFaceLightChange, withFaceLight, withoutStreakSlopes } from './water/faceLight';
 import { TUBE_SHADE_LIGHT, withTubeShade } from './water/tubeShade';
 import { denseLookOn, foamLookProgramKey, laceLookOn, lightLookOn, onFoamLookChange, waterChurnFreshGlsl, withDenseChurn, withFoamLight } from './water/foamLook';
 import {
@@ -486,7 +486,8 @@ export class WaterSurface {
           shader.fragmentShader = withFaceGlow(shader.fragmentShader);
         }
         // `?faceLight=midday` (round G15) leaves the streaks' long stripes off the tank: its turned ripples draw the face.
-        if (lookSwitchState.faceStreaks && !faceLightOn()) shader.fragmentShader = withWaterFaceStreaks(shader.fragmentShader);
+        // With \`?faceLight=midday\` (round G15) the streaks keep their blur but draw no lines.
+        if (lookSwitchState.faceStreaks) shader.fragmentShader = withoutStreakSlopes(withWaterFaceStreaks(shader.fragmentShader));
         // `?faceLight=midday` (round G15): the ripples along the crest in the face's frame, and no glow line on the rim.
         // Its uniform is in \`this.uniforms\` (every compile takes it): three keeps the uniforms of a material's last
         // compile, so a cached program the switch brings back must find it there too.

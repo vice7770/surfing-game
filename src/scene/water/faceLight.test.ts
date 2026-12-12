@@ -8,8 +8,8 @@ import { FarFieldOcean } from '../FarFieldOcean';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { setBarEdge } from './barEdge';
 import {
-  FACE_LIGHT, FACE_LIGHT_GLOW_LINE, FACE_LIGHT_RIPPLE_LINE, applyFaceLightConfig, faceLightConfig, faceLightMode, faceLightPars,
-  faceLightProgramKey, faceLightSwitch, faceLightUniforms, onFaceLightChange, setFaceLight, withFaceLight,
+  FACE_LIGHT, FACE_LIGHT_GLOW_LINE, FACE_LIGHT_RIPPLE_LINE, FACE_STREAK_RETURN, applyFaceLightConfig, faceLightConfig, faceLightMode, faceLightPars,
+  faceLightProgramKey, faceLightSwitch, faceLightUniforms, onFaceLightChange, setFaceLight, withFaceLight, withoutStreakSlopes,
 } from './faceLight';
 import { setFarWater } from './farWater';
 import { applyLookSwitches, setLookSwitch } from './lookSwitches';
@@ -26,11 +26,12 @@ const grid = { xMin: -20, zMin: -40, spacing: 1, nx: 41, nz: 31 };
 const source: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {}, cubic: true, writeAeration: () => {}, writeFlow: () => {} };
 
 const RIPPLE_ON = '// ?faceLight=midday (round G15): the ripples turned along the crest, in the face\'s frame.\n  waterSlope += faceLightRippleSlope( vWaterWorld.xz, vWaterFlow, waterSurfaceSlope );';
+const STREAKS_ON = '  return vec2( 0.0 ); // ?faceLight=midday (round G15): the lines\' blur, not their slope\n}';
 const GLOW_ON = '\n            * smoothstep( 0.0, waterFaceLight.w, glowSunS ); // ?faceLight=midday: no line along the crest\'s rim';
 
-/** The switch's own text taken out of a fragment program: its function (inserted before `main`; the band adds its own after), its ripple line, its glow factor. */
+/** The switch's own text taken out of a fragment program: its function (inserted before `main`; the band adds its own after), its ripple line, its glow factor, the streaks' return. */
 function undoFaceLight(fragment: string): string {
-  return fragment.replace(`${faceLightPars}\n`, '').replace(RIPPLE_ON, FACE_LIGHT_RIPPLE_LINE).replace(GLOW_ON, ';');
+  return fragment.replace(`${faceLightPars}\n`, '').replace(RIPPLE_ON, FACE_LIGHT_RIPPLE_LINE).replace(GLOW_ON, ';').replace(STREAKS_ON, FACE_STREAK_RETURN);
 }
 
 describe('?faceLight=midday (round G15): the forming face\'s light at midday', () => {
@@ -83,6 +84,9 @@ describe('?faceLight=midday (round G15): the forming face\'s light at midday', (
     expect(() => withFaceLight('void main() {}', 'midday')).toThrow(/faceLight/);
     expect(() => withFaceLight(`void main() {\n${FACE_LIGHT_RIPPLE_LINE}\n${FACE_LIGHT_GLOW_LINE}${FACE_LIGHT_GLOW_LINE}}`, 'midday')).toThrow(/faceLight/);
     expect(withFaceLight('anything', 'off')).toBe('anything');
+    expect(withoutStreakSlopes(`a${FACE_STREAK_RETURN}b`, 'midday')).toBe(`a${STREAKS_ON}b`);
+    expect(() => withoutStreakSlopes('void main() {}', 'midday')).toThrow(/faceLight/);
+    expect(withoutStreakSlopes('anything', 'off')).toBe('anything');
     expect(faceLightPars).toContain(`float keep = mix( 1.0, inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) ), ${FACE_LIGHT.keep.toFixed(2)} );`);
   });
 
@@ -129,13 +133,9 @@ describe('?faceLight=midday (round G15): the forming face\'s light at midday', (
                 expect(on.vertex).toBe(off.vertex);
                 expect(on.fragment).toContain('faceLightRippleSlope( vWaterWorld.xz');
                 expect(on.fragment.includes(GLOW_ON)).toBe(glow);
-                if (streaks) {
-                  // The stripes are its to replace: the streak layer is left off the tank's water.
-                  expect(off.fragment).toContain('faceStreakSlope');
-                  expect(on.fragment).not.toContain('faceStreakSlope');
-                } else {
-                  expect(undoFaceLight(on.fragment)).toBe(off.fragment);
-                }
+                // The stripes are its to replace: the streak layer keeps its variance and adds no slope.
+                expect(on.fragment.includes(STREAKS_ON)).toBe(streaks);
+                expect(undoFaceLight(on.fragment)).toBe(off.fragment);
               }
             }
             setFaceLight('off');
