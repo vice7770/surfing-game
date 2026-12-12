@@ -252,3 +252,19 @@ The other experiment variants, all with the layer left out, cost 11.86–12.08: 
 - **Not done:**
   - **R3** (High-only light through the upper face): not built.
   - **R5** (the trough-to-lip colour): left. The photo's turquoise-to-green comes with a steep, thin, sunlit lip the game's 22–27° faces do not have.
+
+## Coordinator's review, Claude Opus 5.5 (2026-12-12, about 20:28 UTC, signed)
+
+**Verdict: passes. At his word of about 19:20 UTC ("Yes, if it passes"), it goes into his ride build, and `&faceLight=midday` is added to his address.** His conditions were 60 fps on High and Ultra, and no flicker by G8's 1 Hz line.
+
+- **The look.** `sheet-3-times-ride` shows today's vertical glint stripes on the forming face replaced by ripples along the crest, with one sun patch. That is what his photo shows and what he asked for.
+  - The sheet was drawn before 24c2ddd5. That commit kept the streaks' blur and changes the riding camera by more than 4 levels on 0.93 % of pixels.
+- **Flicker.** The 1 Hz pulse is 0.12 points. On the same phase-locked count over 16 faces, today reads 0.35.
+  - The builder's method differs from G8's four held frames, which swing 2–9 points whatever the switch. So the comparison that holds is against today on one instrument, and the switch pulses less than today.
+- **Frame rate.**
+  - High: 60 fps in all 16 live samples, sea 0.99–1.01.
+  - Ultra with the guard stepped to 0.85: 59.9–60 fps.
+  - The switch's held cost is 0.06–0.29 ms.
+  - Ultra at his pulled-back camera at full size is slow in both arms alike (sea 0.34–0.37 with, 0.35–0.36 without). That is today's limit, not this switch's, and it is reported to him as its own question.
+- **Switch off.** The 192-program digest equals d8f5142d's. The room pins the switch absent (`main.ts`). The `SurfZoneConfig` field is read by nothing, so the felt water is untouched.
+- **Merging with uniform-keep:** one conflict, at the tank's cache-key line. Keep this branch's key line, with uniform-keep's two lines before it.
