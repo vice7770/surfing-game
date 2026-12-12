@@ -181,3 +181,39 @@ Raw numbers are in [b1.json](b1.json). The probes are beside it (`b1-*.txt`).
 - The sea worker's share of the GPU is not split from the frame: the live timer includes it, and the held sea leaves it out.
 - The savings in 1–3 are estimates until B2 builds and times them.
 - The fov gap in A1's fit (56 against 52) is not explained.
+
+## Coordinator's review, Claude Opus 5.5 (2026-12-12, about 01:05 UTC, signed)
+
+I checked the hand-back against the tables above, the code and the run log. The builder's text above stands as written.
+
+**Accepted:**
+- **B1's method:** live arms run ABBA to compare arms, and the held sea for each part's own cost. Dropping the per-pass timers was right.
+- **`mapEdge=natural` costs nothing measurable** (±0.2 ms). The switch's owed timing is paid.
+- **A2's options cost 0.13 ms or less,** and none shows at rider height.
+- **On a quiet machine every High arm drew 60 fps,** with the sea's rate at 0.994 or above, glow on or off.
+- **The Ultra guard stepped to scale 0.85** within seconds in every Ultra load.
+
+**Added from the table's own numbers, to test in B2:**
+1. **The canvas's own MSAA (glow off) looks like a fourth large cost, about 2–2.5 ms on High.**
+   - With the glow off, the scene draws into the canvas's 4× multisampled buffer (`glowMath.ts`: "The canvas's own antialias, with the glow off, draws 4").
+   - Held, High: glow off takes 11.06 ms at his camera and 8.00 on the ride camera. Glow 2× without MSAA takes 9.12 and 7.49, and that still includes the bloom chain (0.6 and 1.3 ms) and the composite.
+   - So the scene drawn without multisampling costs about 2–2.5 ms less than glow off.
+   - The glow is in no preset, so every High player pays this.
+   - B2 should time glow off without the canvas's MSAA, with a cheap edge pass, directly.
+2. **The glow's live cost is mostly contention, and the held sea can't rank it.**
+   - Live, glow 2× adds about 6 ms on the ride camera and 9 ms at his camera to the whole-frame timer. Held, it adds 1.7 ms and nothing.
+   - The timer spans the sea worker's GPU work, so the extra is most likely the glow's passes colliding with the worker.
+   - B2 must judge each change live, at his address: drawn fps, the sea's rate and whether the guard steps, on High and Ultra, at both cameras.
+3. **His "Glow and colour grade option makes it also slow in High" (2026-12-11, 23:24).**
+   - On the quiet machine, High with glow held 60 fps (sea rate 0.994 or above).
+   - The 00:09 smoke run, with three probe processes at 100 % and Defender running, gave 59.5 fps and a sea rate of 0.94 with glow 2×.
+   - So the margin is small, and background work most likely tipped it in his session. Medium confidence: his own conditions were not recorded.
+
+**For his pick. B2 builds nothing before it:**
+- the far tank water drawn the band's way: 1.5–3 ms at his camera, under 1 ms on the ride camera;
+- the glow's scene target without MSAA: 1.5–1.8 ms with the glow on;
+- the canvas without its own MSAA, with a cheap edge pass: about 2 ms, inferred above;
+- Ultra's render scale near 1.1: 1.5–2 ms, a preset value;
+- the colour options A2 and C2. A3 goes against his 2026-10-23 pick.
+
+W4 (waves in the Canyon's middle; his "Yes, breaking waves", 2026-12-12 00:50) reshapes the bed between the bars, so the A2 pick may wait for W4's pictures.
