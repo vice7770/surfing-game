@@ -1,9 +1,8 @@
-# 3.9s phase 2 (REGISTRATION.md §9 and Amendment A). One job per line: marker|command. Run by tools/run.py within
+# 3.9s phase 2 (REGISTRATION.md §9, Amendments A and B). One job per line: marker|command. Run by tools/run.py within
 # <scratch>/caps and <scratch>/HOLD (<scratch> here is the round's own scratch folder, <scratch>/39s in the README).
 # The lines are added as the order allows: a stop the registration names holds the lines after it.
-# 1. The smoke cell (9 m/s nominal: no bench's speed), every arm.
-<scratch>/runs/smoke/s9.ok|env MODE=flat CELLS=s9 SPEEDS=9 FLAT_PRESS=0.6 GROUP=s9 SNAPTAP=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' VARIANTS='A0=;Ea=&entry=a;Eb=&entry=b;Ec=&entry=c;D70=&entry=d70' OUT_DIR=<scratch>/runs/smoke node --max-old-space-size=3200 <scratch>/bin/snap-probe.mjs > <scratch>/logs/smoke-s9.log 2>&1 && echo ok > <scratch>/runs/smoke/s9.ok
-# 2. The 5.0 m/s cell's nominal speed, on A0 alone.
-<scratch>/runs/v5/find.ok|env MODE=flat CELLS=smoke SPEEDS=5.5,6,6.5 FLAT_PRESS=0.6 GROUP=find SNAPTAP=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' VARIANTS='A0=' OUT_DIR=<scratch>/runs/v5 node --max-old-space-size=3200 <scratch>/bin/snap-probe.mjs > <scratch>/logs/v5-find.log 2>&1 && echo ok > <scratch>/runs/v5/find.ok
-# 3. Flat water: A0 (C1 against 3.9r's rows) and E-a.
-<scratch>/runs/flat/d1-a.ok|env MODE=flat CELLS=d1 SPEEDS=8,10,12 FLAT_PRESS=0.6 GROUP=d1 SNAPTAP=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' VARIANTS='A0=;Ea=&entry=a' OUT_DIR=<scratch>/runs/flat node --max-old-space-size=3200 <scratch>/bin/snap-probe.mjs > <scratch>/logs/flat-d1-a.log 2>&1 && echo ok > <scratch>/runs/flat/d1-a.ok
+# The five smokes were run by hand on bundles pre, b1, b2, b3, b4 (README §14.3). The benches run on bundle b4.
+# 1. The 5.0 m/s cell's nominal speed, on A0 alone.
+<scratch>/runs/v5/find.ok|env MODE=flat CELLS=smoke SPEEDS=5.5,6,6.5 FLAT_PRESS=0.6 GROUP=find SNAPTAP=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' VARIANTS='A0=' OUT_DIR=<scratch>/runs/v5 node --max-old-space-size=3200 <scratch>/bin/snap-probe-b4.mjs > <scratch>/logs/v5-find.log 2>&1 && echo ok > <scratch>/runs/v5/find.ok
+# 2. Flat water: A0 (C1 against 3.9r's rows) and E-a.
+<scratch>/runs/flat/d1-a.ok|env MODE=flat CELLS=d1 SPEEDS=8,10,12 FLAT_PRESS=0.6 GROUP=d1 SNAPTAP=on LG=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' VARIANTS='A0=;Ea=&entry=a' OUT_DIR=<scratch>/runs/flat node --max-old-space-size=3200 <scratch>/bin/snap-probe-b4.mjs > <scratch>/logs/flat-d1-a.log 2>&1 && echo ok > <scratch>/runs/flat/d1-a.ok

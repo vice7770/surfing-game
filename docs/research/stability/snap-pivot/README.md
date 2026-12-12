@@ -369,6 +369,90 @@ Two more, if he wants the drift at his riding speed: the fins letting go past th
 3. **The chain's balance section:** note that the hull gives 0.85 to 0.64 of W·tan(rail) and that the righting moment is flat past 24° (measured).
 4. **The options list:** add E and D as designed, not built, with the four questions of §10.
 
+## 14. Phase 2, so far (2026-12-12; under way)
+
+Phase 2 is registered in [REGISTRATION.md](REGISTRATION.md). This section records what was found before any bench row. Sections 0 to 13 are phase 1's and are left as written; where a number of theirs changes, the table in 14.2 says so.
+
+### 14.1 The registration's commits against the rows
+
+| commit | time (UTC) | what | first row it governs |
+| --- | --- | --- | --- |
+| 3a534003 | 00:27:34 | the registration | none yet |
+| 312c2954 | 00:37:05 | Amendment A | the first smoke, 01:01 (not a bench) |
+| the commit that adds Amendment B | 01:32 | Amendment B | every bench row (the first is listed in 14.5) |
+
+The five smokes ran at 01:01, 01:07, 01:09, 01:26 and 01:29 on bundles built from 415bf3dd (`pre`), 49b4f126 (`b1`), fa3cda43 (`b2`), ecb6ce9d (`b3`) and 42c849cc (`b4`). The benches run on `b4`: its `entry-law.ts` is the one Amendment B registers. A game HOLD ran from 00:29 to 01:01.
+
+### 14.2 The hull's share, refitted, and the phase-1 numbers that change
+
+The advisor's second read ([advisor-read-2.md](advisor-read-2.md), answer 2) found that phase 1's share divides by the leg's load along the deck's normal, which counts the bank twice. My refit agrees ([out/p2-share.md](out/p2-share.md), [tools/p1share.py](tools/p1share.py); 11,210 steps of 3.9r's flat-water rows, the rail over 5°, the slip under 3°):
+
+| rail | under 6.5 m/s | 6.5–8.5 m/s | over 8.5 m/s | the water's vertical force there (W) |
+| --- | --- | --- | --- | --- |
+| 5–10° | 0.81 | 0.88 | 0.90 | 0.98 / 1.00 / 1.00 |
+| 10–20° | 0.80 | 0.87 | 0.89 | 0.96 / 1.05 / 1.07 |
+| 20–30° | 0.77 | 0.90 | 0.90 | 0.92 / 0.98 / 1.09 |
+| 30–40° | 0.75 | 0.86 | 0.86 | 0.86 / 0.88 / 1.05 |
+| 40–60° (boards falling) | 0.73 | 0.74 | 0.68 (6 steps) | 0.63 / 0.62 / 0.55 |
+
+The share is the hull's level side force over the water's vertical force × tan(rail). Over the rider's own vertical load × the weight it reads the same to 0.01. The pressure alone gives 0.97–1.00 of its own vertical part × tan(rail): what is missing is the buoyancy's part of the support (0.07–0.17), which pushes straight up.
+
+Refitting on the same rows found three more faults in phase 1's balance line, and the advisor's two other checks came out as it expected. Amendment B lists all five with their evidence. The sketch now carries both lines: `FIT=2 python3 -I tools/sketch.py …` is the corrected one, and without `FIT` every phase-1 output is reproduced byte for byte. The corrected outputs are `out/p2-sketch-*.md`.
+
+**The phase-1 numbers that change** (for the cards; "sketch" numbers are the sketch's, on flat water at a load of 1):
+
+| where | phase 1 said | corrected |
+| --- | --- | --- |
+| §0, §2.3, §5.3: the hull's share | 0.85 falling to 0.64 past 30° of rail | 0.86–0.90 from 5° to 40° of rail at 6.5 m/s and over (0.75–0.81 under); the fall was the yardstick's. Past 40° only falling boards are in the rows |
+| §4.1: the balance line | W·tan(lean) − M/h | V·tan(lean) − M/(h·cos(lean)), V the vertical support |
+| §4.1: "checked with nothing fitted" at 7.0 m/s | the line 0.09–0.55 against 0.13–0.54 recorded | two errors cancelling. The body there is tipping in faster each step, so it gets less than the balance line; the corrected line reads 0.15–0.64, and the difference is the body's own acceleration (about 0.08 W at +0.8 s) |
+| §4.1, §5.3: the water's righting moment | flat at 66–80 N·m from 24° of rail | that is 3.9h's rows at 8–10.6 m/s and loads to 1.26. On flat water at a load of 1 it is about 30 N·m at 5.7 m/s and 60 at 9 m/s: it goes with the speed |
+| §4.2: the fins' most, weights (5.0 / 9.4 m/s) at 30° / 40° / 45° / 50° of lean | 0.29/0.27, 0.41/0.35, 0.50/0.43, 0.62/0.57 | 0.32/0.26, 0.42/0.31, 0.50/0.36, 0.60/0.43 |
+| §4.2: the largest slip stood on at 50° of lean (5 / 6 / 7 / 8 / 9.4 / 10.3 m/s) | 79° / 52° / 39° / 30° / 10° / 8° | any / 58° / 42° / 32° / 10° / 7° |
+| the same at 45° | 60° / 43° / 32° / 10° / 7° / 6° | 69° / 46° / 34° / 10° / 6° / 5° |
+| the same at 40° | 50° / 36° / 12° / 8° / 6° / 4° | 56° / 40° / 12° / 8° / 6° / 4° |
+| §5.2: the wait, the rail 4° behind (9.4 m/s; °/s at 5° to 45° of lean) | +16, +5, −3, −7, −9, −7, +2, +24, +58, +90: held between 12° and 29° | +18, +7, −2, −5, −7, −9, −11, −8, +28, +92: held between about 13° and 37° |
+| §5.2: the same at 7.0 m/s | not tabled | +24, +17, +15, +14, +14, +17, +24, +45, +79, +156: no wait. A 4° gap is too wide there (the balancing gap is 1–2°) |
+| §5.3: the run | "past about 29° nothing balances" | it starts past about 37° at 9.4 m/s, and it is the rail lagging by more than a gap that narrows: 5° at 20–30° of lean, 1.7° at 40°, none at 45° |
+| §5.4: the largest lean a 45° rail holds with no fins | "the rail alone cannot stop a lean of 40° or more" | it holds about 41.5° / 43.5° / 45° at 7.0 / 9.4 / 10.3 m/s, but with nothing left over to slow a lean arriving there (+0.11 W at 40° and 9.4 m/s, −0.04 W at 45°) |
+| §5.4: the fins at a 45° top (7.0 / 9.4 / 10.3 m/s) | 0.18 / 0.16 / 0.16 W; nose 5.3° / 2.7° / 2.3° | 0.12 / 0.04 / 0.01 W; nose 6.2° / 2.3° / 1.3° |
+| §5.4: the fins at a 50° top | 0.37 / 0.35 / 0.35 W; nose 11.6° / 5.9° / 4.9°; the weight at 0.52 m | 0.29 / 0.21 / 0.17 W; nose past the stall / 7.8° / 5.7°; the weight at 0.54 / 0.57 / 0.58 m |
+| §5.5, §8.1: the first turn's sketch times | 1.64, 1.46, 1.36, 1.24 s; the bound 0.83 s | 1.60, 1.45, 1.36, 1.25 s; the bound 0.88 s |
+
+My 50° figures differ from the advisor's (0.14 W, 2.3° and 4.2° of nose, 0.60 m): it corrected the share alone. With the feet's moment over h·cos(lean) and a righting moment that goes with the speed the fins owe a little less; with the fins counted level and the high-side fin drying past 25° of rail they give much less on a banked board, so the nose asked is larger. The paced runs in the sketch end as phase 1's did: the feet alone hold none of the tops, the fins' catch holds 40° and 45°, and 50° holds at 9.4 and 10.3 m/s only with the weight eased back.
+
+### 14.3 The smoke cell: five runs, and what they found
+
+Flat water, nominal 9 m/s (8.4 m/s at the press, 6.6–7.2 m/s a second later), full stick, hold 1.0 s, left: his way (Snap) and a plain carve. Seconds from the press to the fall, his way / the carve:
+
+| smoke | bundle | the law | A0 | E-a | E-b | E-c | E-c0 | D70 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | `pre` | as registered (Amendment A) | 1.68 / 1.60 | 0.67 / 0.70 | 0.65 / 0.63 | 0.63 / 0.63 | | 0.77 / 0.73 |
+| 2 | `b1` | the corrected line, the rate's feedback | 1.68 / 1.60 | 1.00 / 1.07 | 0.83 / 0.87 | 0.87 / 0.87 | 0.83 / 0.88 | 0.77 / 0.73 |
+| 3 | `b2` | and the catch over 0.25 s, the soles on the ankle's whole moment | 1.68 / 1.60 | 1.08 / 1.13 | 0.82 / 0.87 | 0.85 / 0.87 | 0.83 / 0.88 | not run |
+| 4 | `b3` | and E-a's and E-b's top under the water's top (0.05 W in hand), the catch over 0.4 s | 1.68 / 1.60 | 1.50 / 1.40 | 0.98 / 1.00 | 0.90 / 0.93 | 0.88 / 0.95 | not run |
+| 5 | `b4` | Amendment B's law: 0.10 W in hand, E-a eased over 0.6 s | not run | 1.95 / 1.95 | 1.00 / 1.10 | as smoke 4 | as smoke 4 | as smoke 2 |
+
+The press lasts 1.0 s, so 1.95 s is 0.95 s after the release.
+
+- **The hook works with no `src` change.** The ankle's command, the added twist and the pressure target's shift all reach the solve from the probe file.
+- **C2 holds:** every armed ride's rows are byte-equal to A0's up to its window (290 rows compared an arm; 364 for D70). A0 is byte-equal across the three runs but for the wall clock.
+- **C3 holds:** the worst excess over a bound is 0.0001 rad.
+- **The registered law ran away** (smoke 1): it held the rail flat while the body tipped and turned the nose with the drift. The lean reached 150–170°/s. The body is a pendulum on its feet, and the sketch's first-order picture has no such thing.
+- **The amended law paces the lean** (smokes 2 and 3, E-a): 55–60°/s from 7° to 25° of lean with the rail 4° behind. The bank is 21–23° half a second after the press, against 10–11° on A0.
+- **It does not stop it at 45°.** From about 30° the rail leads the body (40.8° under a 37.7° lean) and slows the lean a little (69 to 63°/s); then the rail passes 45°, the hull lets go and the lean runs. This is 14.2's margin: at the 6.6–7.2 m/s the flat-water board has by then, a 45° rail has nothing left over at a 42° lean. The nose asked in (16°) does not come: the slip stays under 5° with the twist at its 100 N·m, because the trunk winds up and the weight sits ahead of the hull's centre.
+- **The ankle is the rail's limit** (smoke 4). With the top lowered to 39.5° and the catch over 0.4 s, E-a's lean slowed from 57 to 42°/s and did not stop. The rail wanted led the rail it had by 10–17°: the ankle gave 43–48 N·m against soles of 87–94. Its damper (80 N·m·s/rad) takes the rest while the rail moves, its rest follows the command a tick late, and its rest range (0.25 rad) was reached. The rail turns about 35°/s faster than a body tipping at 55°/s. This is 3.9q's "the rail lags a fast lean", with its cause.
+- **Eased over 0.6 s to the water's top, the lean stops** (smoke 5, E-a). The bank is 18–19° half a second after the press (A0: 10–11°), 31–32° at +0.9 s (A0: about 30°, on its way through 50°), and 33° at 2–13°/s at the release, under a top of 37.6°. The rail's most is 43°.
+- **The rider still falls, 0.95 s after the release** (A0: 0.60 and 0.68 s after it). Once the stick is back the game's own balance lets the rail up 7° in a tenth of a second, the body tips in to 39° and stays there, and the board slows from 6.8 to 3.4 m/s. The entry stops the lean; nothing brings the body back up. That is today's game from the release on, and outside the entry's law.
+- **E-b, E-c and E-c0 still run away** (0.88–1.10 s after the press): 0.4 s is too short for the rail, and 50° is past what the water holds.
+- **The weight's station does not follow its target.** E-c's target sits at 0.57 m as commanded, but the feet's load centre is 0.81 m at the press and settles at 0.67–0.68 m. E-a's settles at 0.69–0.70 m. So within a window E-c is E-c0 to about 0.02 m.
+- **D70 does what P7 expected:** 68 of its 70 drift ticks are at the twist's bound and the rider is off 0.73–0.77 s after the press.
+- **C4's reading** does not reach 10 % (Amendment B, the controls' making).
+
+### 14.4 E-c, and E-c0
+
+E-c bundled the 50° top with the weight's shift. Amendment B splits them: E-c0 is E-c without the shift. Three things point the same way. The corrected line puts the station for no yaw at 0.57 m, not 0.52 m, so the shift is small. The advisor asked for the split. And clip 42 (relayed by the coordinator) shows the pro's bottom turn as a deep forward fold, with the lean back in the top turn, so nothing filmed supports a weight-back entry. The smoke adds a fourth: the shift as made barely moves the weight inside a window.
+
 ## Files
 
 - [REGISTRATION.md](REGISTRATION.md): the registration for phase 2 (a draft at e091a8d9).

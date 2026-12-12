@@ -170,3 +170,76 @@ Written while the probes were being made, from reading the probes' and the game'
 7. **What C1 compares,** byte for byte and in order: on flat water every row but the `done` row (which holds the wall clock); on the face the whole `--sn` file; on the first climbs every row that names `hisway:climb` or `hisway:climb1`.
 8. **What C2 compares.** An armed ride also writes an `en` row each standing step (the law's reading; `entry-law.ts` lists its keys) and each armed file one `entry` row. C2 sets every other row of a ride, up to the step before its first window opens (for D70, before its first slip is wanted), against A0's rows of the same ride.
 9. **The probe files** are `entry-law.ts` (the two laws and the wrapper), and copies of 3.9r's `snap-probe.ts`, `snap-tap.ts` and `snap-face.ts` and of 3.9h's `climb-probe.ts`, each with the arm's hook added and nothing else changed. The address key `&entry=a|b|c|d30|d70` (flat water, the first climbs) is taken out before the game reads the address; the face takes `--entry`.
+
+## Amendment B (2026-12-12, 01:32 UTC, before any bench row)
+
+No bench row exists. Five runs of the smoke cell exist (flat water, nominal 9 m/s, 8.4 m/s at the press; not a bench), and the README lists them (§14.3). This amendment changes the entry's law, puts E-a's and E-b's top under the water's top, gives each arm its own time for the catch, and adds one arm. The paces, the press on the outside rail, the window, the benches, the lines F1–F4 and T1–T5, the predictions P1–P16 and the order's stops are unchanged.
+
+**Why.**
+- **The advisor's second read** ([advisor-read-2.md](advisor-read-2.md), answer 2): phase 1's share of the hull was measured against the leg's load along the deck's normal, which counts the bank twice.
+- **My refit confirms it** ([out/p2-share.md](out/p2-share.md), 11,210 steps of 3.9r's flat-water rows). Against the vertical support the hull gives 0.86–0.90 of the support × tan(rail) from 5° to 40° of rail at 6.5 m/s and over, and 0.75–0.81 under it. From 40° to 60° the rows read 0.68–0.74, but those are boards on their way to a fall (the water carries 0.55–0.63 of the weight).
+- **Three more faults of the same line,** found on the same rows while refitting:
+  - The demand side used the same deck load. The side force a lean needs is the vertical support × tan(lean).
+  - The feet's moment is paid over leg × cos(lean), not over the leg (torques about the feet: W·h·sin = S·h·cos + M). On 1,343 calm steps the moment this implies matches the ankle's own and the water's (33 against 33 and 31 N·m at 20–30° of lean); over the leg alone it reads 36–39.
+  - The water's righting moment goes with the speed: about 30 N·m at its plateau at 5.7 m/s and 60 at 9 m/s on flat water at a load of 1, not 76 at every speed. Phase 1's agreement with the 7.0 m/s rows (README §4.1) was two errors cancelling: a moment twice too large, and a body that was tipping in faster each step, not in balance.
+- **The advisor's two other checks** (its §7, 2 and 3), read on the same rows: the high-side fin is fully wet to about 25° of rail and loses its water from there (mean wet share 0.82 at 25–35° and 0.59 at 35–45° at 8 m/s and over, 0.03 at 45–55°; wetter when slow); and a banked board's fins push along its own cross axis, so cos(roll) of their force is level.
+- **The first smoke** (the law as registered, bundle `pre`): every E arm's lean ran to 150–170°/s and the rider fell 0.63–0.70 s after the press (A0: 1.60–1.68 s). The registered law set the rail from the sketch's first-order picture, in which the fins' drag on the feet's drift sets the lean's rate. In the game the body is a pendulum on its feet: a rate that leads keeps growing unless the side force answers the rate itself. The law had no such term, and it turned the nose with the drift, which slackens the fins.
+- **The second smoke** (bundle `b1`: the corrected line and the rate's feedback): the lean held its pace (55–60°/s from 7° to 19° of lean, the rail 4° behind), then ran. Two causes: the rail wanted led the rail it had by 9–15°, because the law held the ankle's spring alone to the soles' moment while the ankle's damper took half of it; and a lean at its pace cannot be stopped in 0.12 s by what a 45° rail gives.
+- **The third smoke** (bundle `b2`: the catch over 0.25 s, the soles bounding the ankle's whole moment): the lean held its pace to 25°, the rail passed the body at 32°, and the lean still ran. At the 6.6–7.2 m/s the flat-water board has by then, a 45° rail holds about 41.5° with nothing in hand, and the top was 45°.
+- **The fourth smoke** (bundle `b3`: E-a's and E-b's top under the water's top with 0.05 W in hand, the catch over 0.4 s): E-a's lean slowed (57 to 42°/s between 20° and 35°) and did not stop; the rail went past 45° and the lean ran again. The rail wanted led the rail it had by 10–17°. The ankle gave 43–48 N·m against soles of 87–94: its damper takes the rest while the rail moves, its rest follows the command a tick late, and its rest range (0.25 rad) was reached. So the rail turns about 35°/s faster than a body tipping at 55°/s, and needs about 0.3 s to pass from behind the body to ahead of it.
+- **The fifth smoke** (bundle `b4`: the law below): E-a's lean is paced and stopped. It is 18–19° half a second after the press, 31–32° at +0.9 s, and 33° at 2–13°/s at the release, under a top of 37.6°; the rail's most is 43°. The rider then falls 0.95 s after the release, in today's game: the board has slowed from 8.4 to 6.8 m/s by the release and stalls at 3.3 m/s. E-b (eased over 0.4 s) still runs away.
+
+**The entry's law from here** (`entry-law.ts`, whose header carries the same lines). Open, each tick:
+- top = share × the ask. **For E-a and E-b it is no more than the water's top:** the largest lean a 45° rail holds at this speed at a load of 1, with 0.10 of the weight in hand and no fins: hull(45°) + M(45°) / (leg·cos x) = W·(tan x + 0.10). That is 35.4°, 37.7°, 40.5°, 41.6° and 43.0° at 5.0, 7.0, 9.4, 10.3 and 11.4 m/s (with nothing in hand: 39.2°, 41.3°, 44.0°, 45.0°, 46.4°). The hold's lean asked (E-a, E-b) is held under it too.
+- w = clamp((top − b) / **the catch's time**, −pace, pace). The catch's time is **0.6 s for E-a and 0.4 s for E-b, E-c, E-c0 and D30**. It was 0.12 s for all.
+- need = V·tan(b) + m·leg·(b′ − w) / (**0.08 s** × cos b): the side force that holds this lean and brings its rate to w. V is the vertical support (the legs' own mean force along gravity, in his weights, × the rider and board's weight); m is the rider's mass; b is held within ±70° here. This replaces "n·W·tan(b) − the fins' force at the drift".
+- railW = the rail at which the hull and the feet's moment give that: hull(rail) + M(rail) / (leg·cos b) = need, within 0–45°.
+  - hull(rail) = V × share × tan(rail), share by rail (7.5°, 15°, 25°, 35°, 42.5°, 52°): 0.88, 0.88, 0.90, 0.86, 0.76, 0.73 at 7.5 m/s and over; 0.81, 0.80, 0.77, 0.75, 0.74, 0.73 at 5.5 m/s and under; blended between.
+  - M(rail) = 64 N·m × (v / 9.4)^1.5 × tanh(rail / 14°) × the load along the deck.
+- rest = b − (railW + the water's tilt) − M(railW) / K, as before, and the press on the outside rail as before. **The soles now bound the ankle's whole moment:** its spring's and its damper's (80 N·m·s/rad × the ankle's own rate, by the tick) together stay within the soles' moment. Before, the spring alone was held to it. The rest range and the room at the rail's bite are as before.
+- nose = clamp(the fins' attack that gives need − M(ρ) / (leg·cos b) − hull(ρ), −out, 16°), at the rail ρ it has. The drift is no longer taken off it.
+- The fins in the law: the game's own `finForce`, × cos(roll), the high-side fin's wet share 1 − clamp((v − 5.5) / 3, 0, 1) × clamp((|ρ| − 25°) / 25°, 0, 1).
+- C5 adds one input: the legs' force along gravity (the vertical support). The body has it.
+- C3's soles: the ankle's spring and damper together, by the law's own tick reading (`aD` in the `en` row). On flat water and the first climbs the rows also carry the ankle's recorded moment; the README reports it against the soles' moment.
+
+**What each arm's catch becomes** (the corrected sketch, [out/p2-sketch-tip.md](out/p2-sketch-tip.md); load 1, flat water; 7.0 / 9.4 / 10.3 m/s):
+
+| | phase 1's line | the corrected line |
+| --- | --- | --- |
+| the rail that balances a lean of 20° / 30° / 40° with no fins | not tabled | 17.8° / 15.1° / 14.2°; 28.8° / 24.7° / 23.6°; 43.5° / 38.3° / 36.1° |
+| the largest lean a 45° rail holds with no fins | "none at 40° or more" | about 41.5° / 43.5° / 45° |
+| E-a, E-b: the top at full stick | 45° | the water's top: 37.7° / 40.5° / 41.6° |
+| a 45° top: the rail wanted there | 45° | 45° |
+| a 45° top: the fins must give | 0.18 / 0.16 / 0.16 W | 0.12 / 0.04 / 0.01 W |
+| the nose into the turn for that | 5.3° / 2.7° / 2.3° | 6.2° / 2.3° / 1.3° |
+| E-c, E-c0 (top 50°): the fins must give | 0.37 / 0.35 / 0.35 W | 0.29 / 0.21 / 0.17 W |
+| the nose into the turn for that | 11.6° / 5.9° / 4.9° | past the stall / 7.8° / 5.7° |
+| the weight's station for no yaw at that top | 0.52 m | 0.54 / 0.57 / 0.58 m |
+
+The fins owe less than phase 1 said because the hull gives more, and more than the advisor's 0.14 W at 50° because a banked board's fins give less (the two checks above). The side force left over to slow a lean with the rail at 45° is +0.11 W at a 40° lean at 9.4 m/s, −0.04 W at 45° and −0.21 W at 50°: the registered tops have no margin from the rail, so their catch rests on the fins. In the smokes the fins do not come: the twist is at its bound with the slip under 5°. That is why E-a and E-b now stop at the water's top.
+
+**The arms.**
+- **E-a,** the cautious 45° arm: top the smaller of 0.9 of the ask and the water's top; 60°/s; eased over 0.6 s; nose out 0°.
+- **E-b,** the brisk one: the same top; 80°/s; eased over 0.4 s; nose out up to 3°.
+- **E-c and E-c0 keep the whole ask** (50° at full stick) whatever the water's top is, eased over 0.4 s. They are his "50° arm"; the corrected line says the water does not hold it without 0.17–0.29 W from the fins.
+- **E-c:** as registered but for its station: **0.57 m** (the corrected line's station for no yaw at 9.4 m/s). It was 0.52 m.
+- **E-c0 (new):** E-c without the weight's shift. The advisor's point, and mine: E-c bundled the 50° top with the shift, so it could not say which one a result came from. E-b against E-c0 is the top alone (45° against 50°, same pace and nose). E-c0 against E-c is the shift alone. It runs wherever E-c runs. Address key `&entry=c0`. Clip 42 (the coach's Short, read on `claude/video-ref-42`, relayed by the coordinator at 01:12 UTC) points the same way: the pro's bottom turn is a deep forward fold, and the lean back belongs to the top turn, so nothing filmed supports a weight-back entry to the first turn.
+- **D30:** its let-back returns to 0.57 m. By the corrected map ([out/p2-sketch-map.md](out/p2-sketch-map.md)) a 30° slip at 7 m/s is stood on only at 45° of lean or more (34° of slip at 45°, 12° at 40°), so its 40° threshold is too low at that speed. It does not run before the hand-back; if it runs, an amendment sets the threshold first.
+- **D70:** unchanged. Its drift's twist reads the fins as above.
+
+**Predictions added** (before any row; P1–P16 stand as written, and P2, P3, P11 and P12 were set on phase 1's line):
+
+| | | my probability |
+| --- | --- | --- |
+| P17 | E-c0 on the first climbs falls in the first window no more often than E-c does, within 3 of 42 | 0.6 |
+| P18 | E-a on flat water: more than 30 of its 36 his-way cells fall within 2 s of the release (the stop of §9, step 2). The fifth smoke: the lean stops, and the rider falls after the release as the board stalls, as today's does | 0.3 |
+| P19 | E-a, flat water at 9.4 m/s, full stick, hold 1.0 s: the median bank at +1.0 s is within 6° under the water's top, and the bank is never more than 2° over it while the window is open | 0.6 |
+| P20 | E-b on flat water falls within 2 s of the release in more cells than E-a does | 0.8 |
+
+P2 was written for a 45° top. Under the water's top E-a stops 3–8° short of 45°, so P2 as written fails by construction. It is reported as failed, with P19 beside it. D30's gate reads P2 as written, so D30 stays shut unless the coordinator says otherwise after the hand-back.
+
+**The controls' making.**
+- **C4.** The rows cannot close the whole system's yaw to 10 %: the board's ledger closes by construction (its rider term is the residual), and the rider's own angular momentum is not in the rows. `LG=on` (flat water) writes the rider's two flywheels each step to a side file, and `p2read.py` closes the system about the composite centre with them. On the smoke's A0 that reading is off by 0.02 and 0.14 of the water's impulse; on the armed smoke rides, which fall inside the press, by 0.23–0.46. So the reading does not reach 10 % on today's rider either, and it is reported for each arm beside A0's. What stands in for it: the probe writes four numbers and no force (the ankle's rest command, a twist torque added before the tick's bounds, a twist command in the drift, the pressure target's shift), and C3 bounds each.
+- **The face** runs every arm in the same process as the unarmed set: `snap-face.ts --arms a=<file>,b=<file>,…` places an armed set of the same bots where the unarmed set is placed. `--entry` is gone.
+- **C1 on the face and the first climbs** is read from the unarmed set of the same process as the arms (step 4), so that A0 is not run twice on the two long benches. On flat water A0 runs with E-a (step 2). A difference still stops the batch.
+- **The bundles** carry a tag and the commit they were built from (`<scratch>/39s/bin/built-<tag>.txt`); the README lists which rows came from which.
