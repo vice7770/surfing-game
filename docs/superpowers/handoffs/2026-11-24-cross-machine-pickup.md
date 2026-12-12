@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 19:13 UTC (all tracks): after a network outage, the walk is in main and the work has resumed.**
+  - **The outage:** the API was unreachable for a while (ENOTFOUND) between about 18:30 and 19:10.
+    - G15's builder stopped partway through the uniform-keep round. Its edits to 11 files sit uncommitted on `claude/uniform-keep` at d8f5142d.
+    - The surfer track's turn on the gate A re-run failed.
+    - No GPU-timing lock was left held.
+  - **He said** "Try again", then "merge the walk, continue with work".
+  - **The beach run is in main.**
+    - `main` 6a917ed4 merges `claude/beach-run` e3d7cbb1 onto 0b464fb5. My signed review in the walk record is 9cd801d8.
+    - `tsc` is clean, and these pass: BeachWalkSwitchOff 4, BeachWalkRun 23, BeachWalkFull 23, BeachWalker 11, Controls 33, Bindings 15, CanyonBar 3 and strings 3.
+  - **G15's builder is resumed.**
+    - `claude/look-g15` c91d8f92 has faceLight only; no middaySun files.
+    - It finishes uniform-keep from its uncommitted edits.
+    - It times G15 on battery after 19:30 if the Mac is still not on mains power, labelled as such.
+    - It must report faceLight's 1 Hz pulse against G8's 0.5 line.
+  - **The surfer track** was asked to resume the gate A re-run under his "Re-run the entry (Recommended)". The message is queued there.
 - **Status, 2026-12-12, about 18:26 UTC (surfer and beach tracks): his two answers.**
   - **3.9t gate A failed as registered.**
     - Evidence: `claude/line-design` ad52c884, with the surfer track's signed review 8bd3d016. A.1 is missed (5/5/5 on the face), and A.5 too (10 of 15 fall within 2 s on both loops, all at the entry).
