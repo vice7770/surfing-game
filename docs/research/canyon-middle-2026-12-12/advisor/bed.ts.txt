@@ -1,0 +1,34 @@
+// Advisor W4: bed arithmetic only (no solver). Reads version B's bed and prints transects.
+import { CANYON_B, canyonSeaDepth, canyonBars, canyonBarDepth, canyonOnset, canyonJoin, canyonBeachShare, canyonReefSpan, smoothstep } from '../../../../src/wave/Bathymetry';
+
+const c = CANYON_B;
+const d = (x: number, z: number) => canyonSeaDepth(x, z, c);
+console.log('bars', JSON.stringify(canyonBars(c)));
+console.log('reefSpan(bowl)', JSON.stringify(canyonReefSpan(c)));
+const xs: number[] = []; for (let x = -60; x <= 100; x += 4) xs.push(x);
+console.log('depth along x (rows z); cols x=' + xs.join(','));
+for (const z of [-20, -40, -60, -75, -90, -110, -130, -150, -170, -190, -210, -230, -245, -260]) {
+  console.log(String(z).padStart(5), xs.map((x) => d(x, z).toFixed(1)).join(' '));
+}
+// where is depth >= 4.9 along x at given z
+for (const z of [-80, -100, -120, -150, -180, -200]) {
+  let a = NaN, b = NaN;
+  for (let x = -60; x <= 110; x += 0.5) { if (d(x, z) >= 4.9) { if (Number.isNaN(a)) a = x; b = x; } }
+  console.log(`z ${z}: floor (>=4.9 m) from x ${a} to ${b}`);
+}
+// steepest along-shore slope at the two inner walls
+for (const [x0, x1, name] of [[-26, -7, 'bowl fade'], [62, 78, 'down arm taper']] as const) {
+  let best = 0, at = '';
+  for (let z = -200; z <= -30; z += 2) for (let x = x0; x <= x1; x += 0.5) {
+    const s = Math.abs(d(x + 0.5, z) - d(x - 0.5, z));
+    if (s > best) { best = s; at = `x ${x} z ${z} (depths ${d(x - 0.5, z).toFixed(2)}→${d(x + 0.5, z).toFixed(2)})`; }
+  }
+  console.log(`${name}: steepest along-shore slope 1:${(1 / best).toFixed(1)} at ${at}`);
+}
+// contour positions: z of the 2.5 m and 3 m and 4.5 contour vs x (most seaward crossing)
+const contour = (x: number, h: number) => { for (let z = -300; z <= 0; z += 0.25) if (d(x, z) <= h) return z; return NaN; };
+console.log('x  z(2.0) z(2.5) z(3.0) z(3.5) z(4.5)  onset@z-60 join@z-60 beachShare');
+for (let x = -180; x <= 180; x += 6) {
+  console.log(String(x).padStart(5), [2.0, 2.5, 3.0, 3.5, 4.5].map((h) => contour(x, h).toFixed(0).padStart(6)).join(' '),
+    canyonOnset(x, -60, 0.65, c).toFixed(2), canyonJoin(x, -60, 0.5, c).toFixed(2), canyonBeachShare(x, c).toFixed(2));
+}
