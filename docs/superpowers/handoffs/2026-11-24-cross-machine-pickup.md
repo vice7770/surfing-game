@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 01:04 UTC (look track): G13's B1 is back and reviewed; the speed fixes wait for his pick.**
+  - **The window:** 00:30:07–00:59:52 UTC. The surfer track resumed at 01:01.
+  - **The evidence:** `claude/look-g13` b7e45dcb (the builder's signed README, `b1.json`, probes) and my signed review 4d5e3180.
+  - **On a quiet machine every High arm drew 60 fps,** glow on or off, with the sea's rate at 0.994 or above. On Ultra his guard stepped to scale 0.85 within seconds; with glow 4× the sea dipped to 0.79–0.94.
+  - **The largest costs (held sea, High):**
+    - the tank water: 4.7 of 8.0 ms on the ride camera, 6.3 of 11.1 at his camera;
+    - the glow's 2× MSAA target: about 2 ms;
+    - Ultra's pixels: +2.5–3 ms;
+    - from the table's own numbers (my review), the canvas's 4× MSAA with the glow off: about 2–2.5 ms, which every High player pays.
+  - **The glow's live cost is mostly contention** with the sea worker, so B2 judges every change live.
+  - **His 23:24 slowdown** most likely came with background work: the margin is small.
+  - **A2:** the options cost 0.13 ms or less. `mapEdge=natural` costs nothing measurable (the owed timing).
+  - **For his pick in the morning (B2 builds nothing before it):**
+    - the far water drawn simpler;
+    - the glow without MSAA;
+    - the canvas without its MSAA;
+    - Ultra's scale near 1.1 (a preset, his word);
+    - the colour options A2 and C2. The A2 pick may wait for W4's pictures.
 - **Status, 2026-12-12, about 00:53 UTC (surfer track): the advisor's second read on the pivot design. Phase 1's hull share counted the bank twice.**
   - **The error:** phase 1 compared the hull's side force with the leg's load along the tilted deck times tan(rail), so a bottom carrying everything scored cos(rail). I checked this on the code (`p1rows.py:222`, `AttachedRider.ts:7522–7523`).
   - **Corrected:** against the vertical support, the share is 0.86–0.90 of tan(rail) from 5° to 40°.
