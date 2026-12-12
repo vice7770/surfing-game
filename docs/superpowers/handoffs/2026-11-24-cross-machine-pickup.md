@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 19:14 UTC (surfer track): 3.9t Amendment A2 is frozen, and gate A's entry re-run is running.**
+  - **His word:** "Re-run the entry (Recommended)", about 18:25 UTC.
+  - **The amendment:** `claude/line-design` 196cb1b6 (REGISTRATION §10 and BRIEF-A2), registered at 19:12 UTC before any row. 1ab14462 took the local user name out of the brief.
+    - **A3e** enters as `bank20` did, then runs the firm loop from tS 1.0 s.
+    - **A4e** is the same, with the yaw hand let go at 1.0 s.
+    - **Control 2:** both arms equal A1 byte for byte to 0.95 s.
+    - **The gate:** §3's lines on A3e. A fail stops the round for good.
+  - **The run:** gate A's builder was resumed at 19:12 UTC, on Opus at high with no Fable. It runs 30 new rides, plus `slip0` and `bank20` again, on phase 16's sea, four processes under nice.
+  - **The A5 question:** A5 replays A3 by design until its first height step at tS 3 s. The 5 survivors part at 2.98-3.00 s, and `gateA-arms-p16h.md` reads only tS 0.25-3 s. Answered in the README and in consult log efb1f831.
 - **Status, 2026-12-12, about 19:13 UTC (all tracks): after a network outage, the walk is in main and the work has resumed.**
   - **The outage:** the API was unreachable for a while (ENOTFOUND) between about 18:30 and 19:10.
     - G15's builder stopped partway through the uniform-keep round. Its edits to 11 files sit uncommitted on `claude/uniform-keep` at d8f5142d.
