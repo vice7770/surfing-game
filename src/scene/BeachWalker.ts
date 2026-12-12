@@ -9,7 +9,7 @@ import { sampleCarryStride, type CarryStrideFrame } from './beachCarryStride';
 import { BeachWalkFullRig } from './BeachWalkFullRig';
 import { CARRY_HOLD, fullCarryHold, type BoardHold, type CarryHold } from './beachCarryHold';
 import { BeachRunRig, createRunPose } from './BeachRunRig';
-import { BeachRunStepper } from './BeachRunStepper';
+import { BeachRunStepper, type CarriedPoint } from './BeachRunStepper';
 import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
@@ -20,6 +20,8 @@ export interface BeachWalkerTerrain {
   canWalk(x: number, z: number, from?: { x: number; z: number }): boolean;
   /** How firm the sand is (1 wet, 0 soft and dry); read only by `?beachWalk=run` (round 3). */
   firmnessAt?(x: number, z: number): number;
+  /** `?beachWalk=run`: the places the carried board must stay out of (the bar). */
+  obstacleAt?(x: number, z: number): boolean;
 }
 
 const WALK_SPEED = 1.24;
@@ -60,6 +62,13 @@ export class BeachWalker {
   private runStepper?: BeachRunStepper;
   private readonly runPose = createRunPose();
   private readonly runHold: CarryHold = { ...CARRY_HOLD };
+  /** `?beachWalk=run`: the board's outline (its own frame) and that outline in the walker's frame, for the stepper. */
+  private readonly boardOutline = boardOutline();
+  private readonly carried: CarriedPoint[] = [...this.boardOutline, ...this.boardOutline].map(() => ({ forward: 0, lateral: 0 }));
+  /** The standing hold the board settles into once the walker stops (its nose reaches further than the running one's). */
+  private readonly restHold: CarryHold = { ...CARRY_HOLD };
+  private readonly restBoard: BoardHold = { position: new Vector3(), quaternion: new Quaternion(), grip: new Vector3(), fingers: new Vector3() };
+  private readonly outlinePoint = new Vector3();
   /** The board hold's walk-to-run blend (0-1), eased behind the gait's. */
   private carryRun = 0;
   private readonly gait: WalkGait = { speed: 0, stepLength: 0, stepTime: 0.5, amplitude: 0, lead: 0 };
@@ -442,6 +451,21 @@ export class BeachWalker {
     this.board.position.copy(this.hold.position);
     this.board.quaternion.copy(this.hold.quaternion);
     this.board.updateMatrixWorld(true);
+    // The board's outline in the walker's frame (+z ahead, +x to the side), for the stepper to keep it out of walls:
+    // as held now, and as it will be held standing (the hold settles into that after a stop, its nose further ahead).
+    const rest = carryAngles(0, 0);
+    this.restHold.pitch = -rest.pitch;
+    this.restHold.roll = rest.roll;
+    fullCarryHold(BEACH_BOARD_SHAPE, shoulder, this.restBoard, 0, this.restHold);
+    const n = this.boardOutline.length;
+    for (const [k, held] of [this.hold, this.restBoard].entries()) {
+      this.boardOutline.forEach((p, i) => {
+        this.outlinePoint.copy(p).applyQuaternion(held.quaternion).add(held.position);
+        this.carried[k * n + i].forward = this.outlinePoint.z;
+        this.carried[k * n + i].lateral = this.outlinePoint.x;
+      });
+    }
+    this.runStepper!.carried = this.carried;
     this.runPose.gripDirection.copy(this.hold.fingers).applyQuaternion(this.board.getWorldQuaternion(this.boardOrientation));
     return this.board.localToWorld(this.grip.copy(this.hold.grip));
   };
@@ -464,4 +488,21 @@ function angleTo(from: number, to: number): number {
 
 function otherFoot(side: BeachFootContact['side']): BeachFootContact['side'] {
   return side === 'left' ? 'right' : 'left';
+}
+
+/** The board's rails and ends in its own frame, at its deck and its bottom (24 stations a side, the ends included). */
+function boardOutline(): Vector3[] {
+  const { width, rocker, thickness } = BEACH_BOARD_SHAPE.curves;
+  const { centerOfMass, length } = BEACH_BOARD_SHAPE;
+  const points: Vector3[] = [];
+  for (let i = 0; i <= 23; i += 1) {
+    const s = i / 23;
+    const half = width(s) / 2;
+    for (const side of [-1, 1]) {
+      for (const up of [0, 1]) {
+        points.push(new Vector3(side * half - centerOfMass.x, rocker(s) + up * thickness(s) - centerOfMass.y, (s - 0.5) * length - centerOfMass.z));
+      }
+    }
+  }
+  return points;
 }

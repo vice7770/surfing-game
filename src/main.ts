@@ -157,7 +157,7 @@ class SurfGame {
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
   private beachBar?: ReturnType<typeof canyonBar>;
-  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number };
+  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number; obstacleAt?: (x: number, z: number) => boolean };
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
@@ -535,7 +535,11 @@ class SurfGame {
       ...terrain,
       canWalk: (x, z, from) => !bar.blocked(x, z) && terrain.canWalk(x, z, from),
       // `?beachWalk=run` (round 3): firm wet sand rides like round 2, soft dry sand slows and shortens the stride.
-      ...(walker.mode === 'run' ? { firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)) } : {}),
+      // The carried board stops at the bar's walls too (the walker stops when its nose reaches one).
+      ...(walker.mode === 'run' ? {
+        firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)),
+        obstacleAt: (x: number, z: number) => bar.blocked(x, z),
+      } : {}),
     };
     this.water.setBeachShoreline(true);
     this.beachFootprints ??= new BeachFootprints();

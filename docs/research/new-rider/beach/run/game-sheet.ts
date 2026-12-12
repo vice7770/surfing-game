@@ -118,6 +118,7 @@ async function main() {
   const terrain = {
     heightAt: (_x: number, z: number) => grade * z,
     canWalk: (x: number, z: number) => scene_ !== 'bar' || !bar.blocked(x, z),
+    obstacleAt: (x: number, z: number) => scene_ === 'bar' && bar.blocked(x, z),
     firmnessAt: () => firm,
   };
   const camera = new PerspectiveCamera(40, 1, 0.05, 200);

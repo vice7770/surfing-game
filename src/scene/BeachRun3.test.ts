@@ -215,7 +215,7 @@ describe('the free hand', () => {
 describe('the bar', () => {
   const ground = { spawn: { x: 75, z: 15.5 }, waterEnd: 30, heightAt: (_x: number, z: number) => 0.06 * z, canWalk: () => true };
   const bar = barLayout(ground as never);
-  const terrain: BeachWalkerTerrain = { heightAt: ground.heightAt, canWalk: (x, z) => !bar.blocked(x, z) };
+  const terrain: BeachWalkerTerrain = { heightAt: ground.heightAt, canWalk: (x, z) => !bar.blocked(x, z), obstacleAt: (x, z) => bar.blocked(x, z) };
   /** How far a point is from the nearest blocked place (- outside, + inside, as round 2's test), m, to 2 mm. */
   const gap = (x: number, z: number) => {
     if (bar.blocked(x, z)) {
@@ -244,10 +244,20 @@ describe('the bar', () => {
     let moved = 0;
     let fastest = 0;
     let before: Record<string, Vector3> = {};
+    // The board's points (every 5th vertex of its meshes), checked every other frame of the drive.
+    let board = -Infinity;
+    const p = new Vector3();
+    const boardPoints = (each: (point: Vector3) => void) => (walker as unknown as { board: import('three').Object3D }).board.traverse((o) => {
+      const mesh = o as unknown as { isMesh?: boolean; geometry?: { attributes: { position: { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } } }; matrixWorld: import('three').Matrix4 };
+      if (!mesh.isMesh || !mesh.geometry) return;
+      const pos = mesh.geometry.attributes.position;
+      for (let k = 0; k < pos.count; k += 5) each(p.set(pos.getX(k), pos.getY(k), pos.getZ(k)).applyMatrix4(mesh.matrixWorld));
+    });
     for (let i = 0; i < 60 * seconds; i += 1) {
       walker.update(1 / 60, input(i / 60), terrain);
       walker.group.updateMatrixWorld(true);
       deepestRoot = Math.max(deepestRoot, gap(walker.position.x, walker.position.z));
+      if (i % 2 === 1) boardPoints((q) => { if (bar.blocked(q.x, q.z)) board = Math.max(board, gap(q.x, q.z)); });
       fastest = Math.max(fastest, walker.runner!.speed);
       const now: Record<string, Vector3> = {};
       for (const side of ['left', 'right'] as const) {
@@ -261,37 +271,49 @@ describe('the bar', () => {
       if (i >= 60 * (seconds - 2) && Object.keys(before).length) for (const k of Object.keys(now)) moved = Math.max(moved, now[k].distanceTo(before[k]));
       before = now;
     }
-    // The board where the walker stopped: how far its nose reaches past the wall (left open: only the feet are kept out).
-    let board = 0;
-    const p = new Vector3();
-    (walker as unknown as { board: import('three').Object3D }).board.traverse((o) => {
-      const mesh = o as unknown as { isMesh?: boolean; geometry?: { attributes: { position: { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number } } }; matrixWorld: import('three').Matrix4 };
-      if (!mesh.isMesh || !mesh.geometry) return;
-      const pos = mesh.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i += 7) {
-        p.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(mesh.matrixWorld);
-        if (bar.blocked(p.x, p.z) && p.y - ground.heightAt(p.x, p.z) < 2.2) board = Math.max(board, gap(p.x, p.z));
+    // Where it stopped: the board's nearest point to the wall (to 5 mm, within 40 cm).
+    let boardNear = 0.4;
+    boardPoints((q) => {
+      for (let r = 0.005; r < boardNear; r += 0.005) {
+        let hit = false;
+        for (let a = 0; a < 16 && !hit; a += 1) hit = bar.blocked(q.x + r * Math.cos(a * Math.PI / 8), q.z + r * Math.sin(a * Math.PI / 8));
+        if (hit) { boardNear = r; break; }
       }
     });
     const tips = (['left', 'right'] as const).map((side) => -gap(footPoints(bone, side).tip.x, footPoints(bone, side).tip.z));
     const balls = (['left', 'right'] as const).map((side) => -gap(footPoints(bone, side).ball.x, footPoints(bone, side).ball.z));
-    return { board, deepest, deepestRoot, moved, fastest, root: -gap(walker.position.x, walker.position.z), tip: Math.min(...tips), ball: Math.min(...balls) };
+    return { end: walker.position.clone(), board, boardNear, deepest, deepestRoot, moved, fastest, root: -gap(walker.position.x, walker.position.z), tip: Math.min(...tips), ball: Math.min(...balls) };
   }
   const cm = (v: number) => `${(v * 100).toFixed(1)} cm`;
 
-  it.each(BODIES)('%s: straight at the kiosk and a canopy, the toes stop at the wall and no foot enters', async (id) => {
+  const inside = (v: number) => Number.isFinite(v) ? cm(v) + ' in' : 'never in';
+  it.each(BODIES)('%s: straight at the kiosk and a canopy, the board\'s nose stops at the wall and neither board nor foot enters', async (id) => {
     for (const { name, z } of [{ name: 'kiosk', z: bar.z }, { name: 'canopy', z: bar.z - 4.9 }]) {
       for (const pace of [WALK_PACE, 1]) {
         const r = await drive(id, new Vector3(bar.x - 14, 0, z), Math.PI / 2, () => new Vector3(pace, 0, 0), 13);
-        print(id, `${name} at pace ${pace}: toes' tip ${cm(r.tip)} short, ball ${cm(r.ball)}, root ${cm(r.root)}; deepest foot point ${Number.isFinite(r.deepest) ? cm(r.deepest) + ' in' : 'never in'}; still for the last 2 s (${(r.moved * 1000).toFixed(1)} mm); the board's nose ${cm(r.board)} past the wall`);
+        print(id, `${name} at pace ${pace}: board ${cm(r.boardNear)} from the wall, ${inside(r.board)}; toes' tip ${cm(r.tip)} short, root ${cm(r.root)}; deepest foot point ${inside(r.deepest)}; still for the last 2 s (${(r.moved * 1000).toFixed(1)} mm)`);
+        expect(r.board).toBe(-Infinity);
         expect(r.deepest).toBe(-Infinity);
-        expect(r.tip).toBeLessThan(0.04);
+        expect(r.boardNear).toBeLessThan(0.15);
         expect(r.moved).toBeLessThan(0.001);
       }
     }
   }, 60000);
 
-  it.each(BODIES)('%s: at an angle and turning into the bar at a run, no foot enters and it stops close', async (id) => {
+  it.each(BODIES)('%s: stopped with the board at the kiosk, the walker turns away along it or back out without the board entering', async (id) => {
+    const start = new Vector3(bar.x - 14, 0, bar.z);
+    for (const [name, away] of [['back out', new Vector3(-1, 0, 0)], ['along the wall', new Vector3(0, 0, 1)], ['along the wall the other way', new Vector3(0, 0, -1)]] as const) {
+      const r = await drive(id, start, Math.PI / 2, (t) => t < 7 ? new Vector3(1, 0, 0) : away, 11);
+      const along = Math.abs(r.end.z - start.z);
+      print(id, `run to the kiosk, then ${name}: board ${inside(r.board)}; root ${cm(r.root)} from the wall and ${along.toFixed(2)} m along it at the end`);
+      if (name !== 'back out') expect(along).toBeGreaterThan(2);
+      expect(r.board).toBe(-Infinity);
+      expect(r.deepest).toBe(-Infinity);
+      expect(r.root).toBeGreaterThan(name === 'back out' ? 1.95 : 1.1); // (the gap is read to 2 m)
+    }
+  }, 120000);
+
+  it.each(BODIES)('%s: at an angle and turning into the bar at a run, neither board nor foot enters and it stops close', async (id) => {
     const face = bar.x - 2.85;
     for (const angle of [20, 40, 60]) {
       for (const sign of [1, -1]) {
@@ -299,6 +321,8 @@ describe('the bar', () => {
         const dir = new Vector3(Math.cos(a), 0, Math.sin(a));
         // Aimed at the kiosk's front face from 4-6 m out, on a line clear of the tables in front of it.
         const clear = (from: Vector3, to: Vector3) => {
+          // Room for the carried board at the start (1.1 m round the hips).
+          for (let r = 0.1; r <= 1.1; r += 0.1) for (let k = 0; k < 24; k += 1) if (bar.blocked(from.x + r * Math.cos(k * Math.PI / 12), from.z + r * Math.sin(k * Math.PI / 12))) return false;
           // The line and 0.35 m either side of it (the body's width) until the last metre.
           for (let t = 0; t < from.distanceTo(to) - 0.02; t += 0.05) {
             for (const w of t < from.distanceTo(to) - 1 ? [0, 0.35, -0.35] : [0]) if (bar.blocked(from.x + dir.x * t + dir.z * w, from.z + dir.z * t - dir.x * w)) return false;
@@ -313,9 +337,10 @@ describe('the bar', () => {
         }
         expect(start, `a clear line at ${angle} deg`).toBeDefined();
         const r = await drive(id, start!, Math.atan2(dir.x, dir.z), () => dir, 9);
-        print(id, `${angle} deg ${sign > 0 ? 'from the canopy side' : 'from the sea side'}: toes' tip ${cm(r.tip)} from the wall, root ${cm(r.root)}; deepest foot point ${Number.isFinite(r.deepest) ? cm(r.deepest) + ' in' : 'never in'}; still ${(r.moved * 1000).toFixed(1)} mm`);
+        print(id, `${angle} deg ${sign > 0 ? 'from the canopy side' : 'from the sea side'}: board ${cm(r.boardNear)} from the wall, ${inside(r.board)}; toes' tip ${cm(r.tip)}, root ${cm(r.root)}; deepest foot point ${inside(r.deepest)}; still ${(r.moved * 1000).toFixed(1)} mm`);
+        expect(r.board).toBe(-Infinity);
         expect(r.deepest).toBe(-Infinity);
-        expect(r.tip).toBeLessThan(0.1);
+        expect(r.boardNear).toBeLessThan(0.15);
         expect(r.moved).toBeLessThan(0.001);
       }
     }
@@ -323,9 +348,10 @@ describe('the bar', () => {
     for (const { along, lane, turn } of [{ along: 1, lane: 3.05, turn: 3.4 }, { along: -1, lane: 3.75, turn: 3.7 }]) {
       const start = new Vector3(face - lane, 0, bar.z - along * 12);
       const r = await drive(id, start, along > 0 ? 0 : Math.PI, (t) => t < turn ? new Vector3(0, 0, along) : new Vector3(1, 0, 0), 10);
-      print(id, `turned into the kiosk at a run (${along > 0 ? 'running toward the canopy' : 'running toward the sea'}), top ${r.fastest.toFixed(2)} m/s: toes' tip ${cm(r.tip)} from the wall; deepest foot point ${Number.isFinite(r.deepest) ? cm(r.deepest) + ' in' : 'never in'}; still ${(r.moved * 1000).toFixed(1)} mm`);
+      print(id, `turned into the kiosk at a run (${along > 0 ? 'running toward the canopy' : 'running toward the sea'}), top ${r.fastest.toFixed(2)} m/s: board ${cm(r.boardNear)} from the wall, ${inside(r.board)}; toes' tip ${cm(r.tip)}; deepest foot point ${inside(r.deepest)}; still ${(r.moved * 1000).toFixed(1)} mm`);
+      expect(r.board).toBe(-Infinity);
       expect(r.deepest).toBe(-Infinity);
-      expect(r.tip).toBeLessThan(0.1);
+      expect(r.boardNear).toBeLessThan(0.15);
       expect(r.fastest).toBeGreaterThan(3);
     }
   }, 120000);

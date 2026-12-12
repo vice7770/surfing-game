@@ -19,7 +19,15 @@ export interface RunTerrain {
    * (`beachFirmness`). Without it the sand is firm everywhere (round 2's ground).
    */
   firmnessAt?(x: number, z: number): number;
+  /**
+   * Round 3: the places the carried board must stay out of (the bar), apart from the ground the feet may not walk on
+   * (the board may reach over water or a dune). Without it the board is not kept out of anything.
+   */
+  obstacleAt?(x: number, z: number): boolean;
 }
+
+/** A point of the carried board's outline in the walker's frame: `forward` along the heading, `lateral` to its right, m. */
+export interface CarriedPoint { forward: number; lateral: number }
 
 type Side = BeachFootContact['side'];
 const SIDES: readonly Side[] = ['left', 'right'];
@@ -38,6 +46,13 @@ const WALL_GAP = 0.015;
  * already blocked (a table beside the walker) is not read, so the walker can still go along it.
  */
 const WALL_HALF_WIDTH = 0.13;
+/**
+ * The carried board stops this far short of a wall (m): its nose moves a few centimetres with the arm's swing and the
+ * hold's change from running to standing, after the walker stops.
+ */
+const BOARD_GAP = 0.09;
+/** The board's outline is read ahead from its forward-most point in each lane this wide across the heading, m. */
+const BOARD_LANE = 0.03;
 /** The ground's slope is read this far either side of the hips along the heading, and both feel smoothed over (s). */
 const GRADE_SPAN = 0.5;
 const GROUND_SMOOTHING = 0.35;
@@ -58,6 +73,11 @@ interface FootState {
 
 export class BeachRunStepper {
   speed = 0;
+  /**
+   * The carried board's outline in the walker's frame (the walker sets it each frame from the hold). The walker stops
+   * when the board's nose reaches a wall, as a person carrying one does, and does not turn it into one.
+   */
+  carried: readonly CarriedPoint[] = [];
   /** The left foot's place in its stride (0 its landing), and whether the clock stands (both feet down, at rest). */
   phase = 0;
   idle = true;
@@ -131,7 +151,9 @@ export class BeachRunStepper {
     this.speed = want > this.speed ? Math.min(want, this.speed + groundAcceleration(this.ground) * dt) : Math.max(want, this.speed - BRAKING * dt);
     const rate = turnRate(this.speed);
     const turned = Math.max(-rate * dt, Math.min(rate * dt, error));
-    heading += turned;
+    // The board is not swung into a wall: a turn that would put more of it inside is held (the walker goes on
+    // straight until it clears, or stops).
+    if (turned === 0 || this.boardInside(position, heading + turned, terrain) <= this.boardInside(position, heading, terrain)) heading += turned;
 
     // The root moves along the heading unless the body's front would enter a blocked place, or a planted foot would be
     // left out of the leg's reach (the body waits for that foot's step).
@@ -237,7 +259,45 @@ export class BeachRunStepper {
         clear = d;
       }
     }
+    // The carried board's front along each line across the heading (its forward-most point in each lane).
+    if (terrain.obstacleAt && this.carried.length) {
+      const lanes = new Map<number, CarriedPoint>();
+      for (const p of this.carried) {
+        const lane = Math.round(p.lateral / BOARD_LANE);
+        if (p.forward > (lanes.get(lane)?.forward ?? -Infinity)) lanes.set(lane, p);
+      }
+      const boardReach = this.speed * this.speed / (2 * BRAKING) + 0.6;
+      for (const { forward, lateral } of lanes.values()) {
+        const ox = position.x + cos * lateral + sin * forward;
+        const oz = position.z - sin * lateral + cos * forward;
+        const free = (d: number) => !terrain.obstacleAt!(ox + sin * d, oz + cos * d);
+        if (!free(0)) continue;
+        let clear = 0;
+        for (let d = 0.04; d <= Math.min(boardReach, best + BOARD_GAP); d += 0.04) {
+          if (!free(d)) {
+            let lo = clear;
+            let hi = d;
+            while (hi - lo > 0.005) { const mid = (lo + hi) / 2; if (free(mid)) lo = mid; else hi = mid; }
+            best = Math.min(best, lo - BOARD_GAP);
+            break;
+          }
+          clear = d;
+        }
+      }
+    }
     return Number.isFinite(best) ? Math.max(0, best) : Infinity;
+  }
+
+  /** How many of the carried board's outline points would be inside an obstacle at this place and heading. */
+  private boardInside(position: Vector3, heading: number, terrain: RunTerrain): number {
+    if (!terrain.obstacleAt || !this.carried.length) return 0;
+    const sin = Math.sin(heading);
+    const cos = Math.cos(heading);
+    let inside = 0;
+    for (const p of this.carried) {
+      if (terrain.obstacleAt(position.x + cos * p.lateral + sin * p.forward, position.z - sin * p.lateral + cos * p.forward)) inside += 1;
+    }
+    return inside;
   }
 
   /** The ground under the hips as the walker feels it: the sand's softness and the slope along the heading. */

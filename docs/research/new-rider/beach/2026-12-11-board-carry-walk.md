@@ -461,7 +461,7 @@ I checked the hand-back against `claude/beach-run` e3d7cbb1 and reran the checks
 Branch `claude/beach-run-3` from main 9cd801d8. Everything is behind `?beachWalk=run`.
 - **Switch off:** `BeachWalkSwitchOff`'s recorded digests pass (4), so the walk without the switch is unchanged.
 - **`?beachWalk=full`:** unchanged (`BeachWalkFull` 23).
-- **New tests:** `src/scene/BeachRun3.test.ts` (25). `BeachWalkRun` gained a dune route (27).
+- **New tests:** `src/scene/BeachRun3.test.ts` (29). `BeachWalkRun` gained a dune route (27).
 
 ### What changed
 
@@ -489,6 +489,13 @@ Branch `claude/beach-run-3` from main 9cd801d8. Everything is behind `?beachWalk
    - Braking follows that room, so the run slows into the wall instead of stopping at a fixed look-ahead.
    - A swinging foot whose toes would land inside is placed under the hips instead.
    - Pushing the stick into the wall stands still.
+   - **The carried board stops at the wall too** (added after the coordinator's review).
+     - The walker sets the board's outline in its own frame each frame: 24 stations a side, deck and bottom.
+     - It sets it twice: as held now, and in the standing hold the board settles into after a stop. That hold's nose reaches further.
+     - The stepper reads ahead from the forward-most point in each 3 cm lane across the heading. The walker stops when the nose is 9 cm from a wall, as a person carrying a board does. The 9 cm cover the arm's sway after the stop and a 60° wall.
+     - A turn that would put more of the board inside a wall is held, so the walker goes on straight until the board clears.
+     - Only the bar (`obstacleAt`, from `bar.blocked`) stops the board. It may still reach over water or a dune.
+     - The board is not swung aside: stopping at the nose read right on the sheets.
 6. **A fix found on the hills: the hips rise at most 0.8 m/s.** Round 2's hips could rise in one frame when a leg let go after a long push-off, which made the ankle pop.
    - Round 2's fastest ankle was 13.1 m/s; this round's is 10.4 m/s.
    - The same pop reached 17 m/s on the dune route before this fix.
@@ -516,8 +523,8 @@ Branch `claude/beach-run-3` from main 9cd801d8. Everything is behind `?beachWalk
 | Jog lean by grade | −10 %: 4.4° to +10 %: 11.5° | As above | Model for the size |
 | Trunk line (hips to neck), all four bodies | walk 2.0°, jog 7.3°, run 7.9–8.0° (round 2: surfer1 and 2 +4.1°, surfer3 and 4 +6.9–7.2° at the run) | Runners 5–10° (round 2's footage read; the side frames of Pexels 7660363 on the lean sheet) | Target from the footage; each pace's value is the model's |
 | Free hand, middle finger bent (knuckle to tip) | walk 44–45°, jog and run 112–113° | Loosely curled running hands (Pexels 7660363, 8–11 s) | Model, matched by eye |
-| Bar, straight, walk and run | toes' tip 1.8–2.0 cm short, ball 7.8–8.0 cm, root 20.2–20.4 cm (round 2: root 26–42 cm) | The full walk stops within 2 cm | Brief |
-| Bar, angled 20–60° from both sides, and a run turning into it | toes' tip 1.4–4.2 cm short; nothing enters | Brief | Brief |
+| Bar, straight, walk and run | the board's nearest point 4–6 cm from the wall, never inside; the toes stop 91–95 cm short, the root 113–116 cm | A person carrying a board stops when its nose reaches the wall | Brief and coordinator's review |
+| Bar, angled 20–60° from both sides, and a run turning 90° into it | the board's nearest point 0.5–8 cm from the wall, never inside; no foot point enters | As above | Brief and coordinator's review |
 
 **Sources** (each was opened for this round, unless marked):
 - Jafarnezhadgero A, Fatollahi A, Amirzadeh N, Siahkouhian M, Granacher U (2019). Ground reaction forces and muscle activity while walking on sand versus stable ground in individuals with pronated feet compared with healthy controls. *PLoS One* 14(9): e0223219. doi:10.1371/journal.pone.0223219.
@@ -544,13 +551,23 @@ Branch `claude/beach-run-3` from main 9cd801d8. Everything is behind `?beachWalk
 
 **Board against the body:**
 - The smallest gap is 3 mm, surfer1's right upper arm at the walk (round 2: 8 mm). Nothing passes through.
-- At the bar the board's nose reaches 0.9 m past the wall, through the kiosk, on every straight stop. Only the feet are kept out. This is left open.
+- At the bar no board point enters the blocked area at any time in any drive below (48 drives and 12 drives away from the wall, all four bodies). Points are every 5th vertex of the board's meshes, checked every other frame.
+- **Before the board stop**, this branch's first hand-back let the nose 0.9 m into the kiosk.
+- **Round 2 in main today** does the same: main 61b39246 with `?beachWalk=run`, this test's drives, every 5th vertex, every other frame. The worst board point inside, the same on all five bodies (surfer5 included) to about 6 cm:
+  - straight walk: 68–69 cm;
+  - straight run: 78–84 cm;
+  - a run at 40° from the canopy side: 60–65 cm;
+  - a run turning 90° into the kiosk: 82–84 cm.
+  - So it is old, from round 2, and this branch fixes it.
 
 **The bar** (`BeachRun3`):
-- Straight walk and run at the kiosk and the canopy-side table, a 13 s drive. The toes stop 1.8–2.0 cm short and the walker is still (0.0 mm) for the last 2 s.
-- Angled 20°, 40° and 60° from both sides.
-- A run (3.3–3.6 m/s) turning 90° into the kiosk from 3.05 m and 3.75 m off its face.
-- No ankle, ball, toe tip or footprint enters.
+- **Straight**, walk and run, at the kiosk and the canopy-side table, a 13 s drive:
+  - the board's nearest point stops 4–6 cm from the wall;
+  - the walker is still (0.0 mm) for the last 2 s.
+- **Angled** 20°, 40° and 60° from both sides. The start needs 1.1 m clear round the hips: one 60° start had the board's tail in a table from the first frame.
+- **A run** (3.3–3.6 m/s) turning 90° into the kiosk, from 3.05 m and 3.75 m off its face.
+- **Away from the wall:** stopped at the kiosk at a run, then the stick turned away (back out, or either way along the wall). The walker backs out 2 m or more, or goes 2.0–2.2 m along the wall in 4 s, the turn held until the board clears. It never gets stuck.
+- **No board point, ankle, ball, toe tip or footprint enters.**
 
 **Hills and sand** (`BeachRun3`), on all four bodies:
 - Soft against firm sand at the walk, jog and run.
@@ -593,7 +610,8 @@ Not timed this round. The shared GPU-timing lock was held by another builder for
 
 ### Left open
 
-- **The board's nose** passes into the kiosk at the stop, about 0.9 m.
+- **Corners:** a corner with walls ahead and beside could hold a turn until the walker goes straight. None of the tests got stuck.
+- **Main has moved since 9cd801d8.** Main 61b39246 adds surfer5 (Kai), hair motion and wet-sand reflections, and touches `BeachWalker.ts` and `main.ts`. A merge needs those joined, and this round's tests run on surfer5, which they have not run on.
 - **Footprints** in dry sand are no deeper.
 - **No uphill footage** was found. The hill lean's size is the model's.
 - **New sea:** the wash memory is 0 on a new sea, so the dry sand reads soft until waves wash it.
