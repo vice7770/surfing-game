@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
+import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_B_JOINED, CANYON_B_RIPS, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
 import { seededRandom } from './random';
 import { PEEL_SKILL_MINIMUM, breakerDepthFor } from './Breaking';
 import { ledgePeel } from './ledgePeel';
@@ -604,6 +604,86 @@ describe('surf spot bathymetry', () => {
     // Neither has a bank: the join rule (`canyonJoin`'s 'bed' or 'zone') leaves them as they were.
     for (const shape of [B, CANYON_BEACH]) {
       for (let x = -200; x <= 200; x += 5) for (let z = -440; z < 0; z += 20) expect(canyonJoin(x, z, 0.5, shape, 'zone')).toBe(canyonJoin(x, z, 0.5, shape));
+    }
+  });
+
+  // canyon-middle (round W4, 2026-12-12, docs/research/canyon-middle-2026-12-12; the `?canyonMiddle=joined|rips` dev
+  // switch, off by default; the water-physics advisor's ruling): a third sandbar peak in version B's channel, joined to the
+  // downcoast bar ('joined') or with a rip either side ('rips'). Without it, and on every other layout, the bed as it was.
+  it('adds version B\'s middle peak only with `canyonMiddle`: a third bar at x 31 joined to the downcoast bar or with two rips, the bed as it was beside it', () => {
+    const J = CANYON_B_JOINED;
+    const R = CANYON_B_RIPS;
+    expect([canyonShape('b'), canyonShape('b', 'joined'), canyonShape('b', 'rips')]).toEqual([B, J, R]);
+    expect(canyonShape('b')).toBe(B);
+    expect([Object.isFrozen(J), Object.isFrozen(R), B.middle, CANYON.middle]).toEqual([true, true, 0, 0]);
+    expect([{ ...J, middle: 0 }, { ...R, middle: 0 }]).toEqual([{ ...B }, { ...B }]);
+    // Every other layout ignores it.
+    expect([canyonShape('reef', 'joined'), canyonShape(undefined, 'rips'), canyonShape('old', 'joined'), canyonShape('half', 'rips')]).toEqual([CANYON, CANYON, CANYON_BEACH, CANYON_HALF_RAMP]);
+    expect([canyonMiddleOn(B), canyonMiddleOn(J), canyonMiddleOn(R), canyonMiddleOn(CANYON), canyonMiddleOn({ ...CANYON_BEACH, middle: 1 }), canyonMiddleOn({ ...CANYON, middle: 1 })]).toEqual([false, true, true, false, false, false]);
+    const today = createSpot('canyon', 1);
+    const old = createSpot('canyon', 1, { canyonBed: 'old' });
+    const withMiddle = [createSpot('canyon', 1, { canyonMiddle: 'joined' }), createSpot('canyon', 1, { canyonBed: 'old', canyonMiddle: 'rips' })];
+    for (let x = -200; x <= 200; x += 7) for (let z = -440; z < 0; z += 13) expect([withMiddle[0].depthAt(x, z), withMiddle[1].depthAt(x, z)]).toEqual([today.depthAt(x, z), old.depthAt(x, z)]);
+    // The bars: version B's two as they were, the middle peak third (so the two keep their places).
+    expect(canyonBars(B)).toHaveLength(2);
+    for (const shape of [J, R]) expect(canyonBars(shape).slice(0, 2)).toEqual(canyonBars(B));
+    const [, down, joined] = canyonBars(J);
+    const rips = canyonBars(R)[2];
+    const m = CANYON_MIDDLE;
+    expect([m.x, m.slope, m.angle, m.rounding, m.reach, m.joinedReach, m.join]).toEqual([31, 1 / 42, 40, 12, 21, 33, B.barJoin]);
+    expect(joined).toMatchObject({ x: 31, slope: 1 / 42, rounding: 12, reach: 21, plusReach: 33, plusTaper: B.barTaper, bowl: false, bank: false, angle: 40 });
+    expect(rips).toEqual({ ...joined, plusReach: 21 });
+    const b = createSpot('canyon', 1, { canyonBed: 'b' });
+    const j = createSpot('canyon', 1, { canyonBed: 'b', canyonMiddle: 'joined' });
+    const r = createSpot('canyon', 1, { canyonBed: 'b', canyonMiddle: 'rips' });
+    // Beside it the bed is version B's, value for value: the bowl and its rip's near side (x ≤ −2), the downcoast bar from
+    // where the joined arm has faded (x ≥ 76), or from its own taper's end with the rips (x ≥ 64).
+    const [from, joinedTo, ripsTo] = [joined.x - joined.reach - B.barTaper, joined.x + joined.plusReach + joined.plusTaper, rips.x + rips.plusReach + rips.plusTaper];
+    expect([from, joinedTo, ripsTo, down.x - down.reach, down.x - down.reach - B.barTaper]).toEqual([-2, 76, 64, 76, 64]);
+    for (let z = -440; z < 0; z += 3) {
+      for (let x = -200; x <= from; x += 1) expect([j.depthAt(x, z), r.depthAt(x, z)]).toEqual([b.depthAt(x, z), b.depthAt(x, z)]);
+      for (let x = joinedTo; x <= 200; x += 1) expect(j.depthAt(x, z)).toBe(b.depthAt(x, z));
+      for (let x = ripsTo; x <= 200; x += 1) expect(r.depthAt(x, z)).toBe(b.depthAt(x, z));
+    }
+    // The peak: planar on its axis at 1:42 from the waterline to the floor (5 m, 210 m out); its contours run back from the
+    // tip at 40° either way; between its reaches both layouts' bars are one.
+    for (let z = -205; z < 0; z += 5) expect(j.depthAt(m.x, z)).toBeCloseTo(-z / 42, 9);
+    expect(j.depthAt(m.x, -215)).toBe(B.floorDepth);
+    const tan = Math.tan((m.angle * Math.PI) / 180);
+    for (const u of [-20, -10, 15, 30]) {
+      const run = Math.sqrt(u * u + m.rounding ** 2) - m.rounding;
+      expect(canyonBarDepth(joined, m.x + u, -120 + run * tan, J)).toBeCloseTo(canyonBarDepth(joined, m.x, -120, J), 9);
+      expect(j.depthAt(m.x + u, -120 + run * tan)).toBeCloseTo(120 / 42, 9);
+    }
+    for (let x = m.x - m.reach; x <= m.x + m.reach; x += 3) for (let z = -300; z < 0; z += 7) expect(r.depthAt(x, z)).toBe(j.depthAt(x, z));
+    // The rip beside the bowl stays the plain floor (x −9 to −2); the bowl's fade ends at x −9.
+    expect(canyonReefSpan(J)).toEqual(canyonReefSpan(B));
+    for (const x of [-8, -5, -2]) for (let z = B.floorEdge; z < -1; z += 5) expect(j.depthAt(x, z)).toBeCloseTo(Math.min(B.floorDepth, -z * B.shoreSlope), 9);
+    // Joined: the two bars overlap over the downcoast bar's own taper (x 64–76), a dip between them and no floor; with the
+    // rips the floor is reached where the two tapers meet (x 64).
+    for (const z of [-60, -90, -120]) {
+      const dip = j.depthAt(70, z);
+      expect(dip).toBeLessThan(b.depthAt(70, z) - 0.4);
+      expect(dip - Math.max(j.depthAt(64, z), j.depthAt(76, z))).toBeGreaterThan(0.3);
+      expect(dip - Math.max(j.depthAt(64, z), j.depthAt(76, z))).toBeLessThan(1);
+      expect(r.depthAt(64, z)).toBe(b.depthAt(64, z));
+      expect(r.depthAt(58, z)).toBeGreaterThan(j.depthAt(58, z) + 0.3);
+    }
+    // Its bed is its own bar's and sand; the neighbours' stay theirs, the rip nobody's.
+    expect([canyonBarAt(m.x, -100, J), canyonBarAt(m.x - 15, -80, R), canyonBarAt(-112, -100, J), canyonBarAt(121, -100, J), canyonBarAt(-5, -100, J), canyonBarAt(m.x, -100, B)]).toEqual([2, 2, 0, 1, -1, -1]);
+    for (let x = from; x <= joinedTo; x += 4) for (let z = -220; z < 0; z += 9) expect(canyonSandDepth(x, z, J)).toBe(j.depthAt(x, z));
+    expect([canyonMiddleShare(m.x, J), canyonMiddleShare(64, J), canyonMiddleShare(70, J), canyonMiddleShare(76, J), canyonMiddleShare(58, R), canyonMiddleShare(-2, J), canyonMiddleShare(m.x, B)]).toEqual([1, 1, 0.5, 0, 0.5, 0, 0]);
+    // Its breaking: the beach's, read off the bed (0.40 where it is 3 m deep or shallower; rule A), with nothing new.
+    expect([canyonOnset(m.x, -100, 0.65, J), canyonOnset(m.x, -200, 0.65, J), canyonJoin(m.x, -100, 0.5, J)]).toEqual([B.barOnset, 0.65, B.barJoin]);
+    for (let x = -200; x <= from; x += 3) for (let z = -440; z < 0; z += 11) expect([canyonOnset(x, z, 0.65, J), canyonJoin(x, z, 0.5, J)]).toEqual([canyonOnset(x, z, 0.65, B), canyonJoin(x, z, 0.5, B)]);
+    // The ruling's alternative, a sweep: its own breaking-age join over its bar, fading with it; nothing beside it moves.
+    try {
+      m.join = 0.15;
+      for (const x of [m.x, 64]) expect(canyonJoin(x, -100, 0.5, J)).toBeCloseTo(0.15, 12);
+      expect(canyonJoin(70, -100, 0.5, J)).toBeCloseTo(0.075, 12);
+      expect([canyonJoin(76, -100, 0.5, J), canyonJoin(121, -100, 0.5, J), canyonJoin(m.x, -100, 0.5, B), canyonJoin(-112, -100, 0.5, J)]).toEqual([0, 0, 0, 0]);
+    } finally {
+      m.join = 0;
     }
   });
 
