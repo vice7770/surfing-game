@@ -3,7 +3,8 @@
 usage: python3 -I lines.py <water>=<off climbs.json>[:<arm>],<on climbs.json>[:<arm>] ... [--falls] [--traced]
 (--traced: the flat files' part 4 `fall` segments standing5:reel and :both instead of the bench)
 Several pairs per water are pooled. Falls are bench.py's (the flat bench; the Canyon tails whose rider stood); a fall
-is compared only when both runs have it.
+is compared only when both runs have it. A fall equal climb for climb to an earlier one in today's run (bench.py's
+distinct) is counted once.
 
   L1   the share of climbs that went over, on and off (on at most a third of off); the five traced re-fall cases
   L2   the median time from the fall to the lie that held (on no later), the median first lie (on at most 0.5 s later),
@@ -18,11 +19,19 @@ import statistics
 import sys
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
-from bench import falls_of  # noqa: E402
+from bench import distinct, falls_of  # noqa: E402
 
 # Part 5's five traced re-falls, as `<file of the off run>#<fall>` (the flat two are part 4's `fall` segments, read with --traced).
 TRACED = ['flat-p1.json#standing5:reel', 'flat-p1.json#standing5:both', 'canyon-T-s2.json#none:straight/w9', 'canyon-K-s2.json#none:straight/w12',
           'canyon-K-s3.json#none:straight/w10']
+
+
+DEEP = 0.4  # m: the board's depth under the surface at the join (climbs.py's `depth`)
+
+
+def share(cs):
+    k = sum(c['capsize'] for c in cs)
+    return f'{k}/{len(cs)} ({100 * k / len(cs):.0f} %)' if cs else '0/0'
 
 
 def med(v):
@@ -53,6 +62,9 @@ def main():
         off_spec, on_spec = pair.split(',')
         _, off = load(off_spec, traced)
         _, on = load(on_spec, traced)
+        if not traced:
+            keep = {k.split('#', 1)[1] for k in distinct({f'{off_spec}#{k}': v for k, v in off.items()})}
+            off = {k: v for k, v in off.items() if k in keep}
         tag = water + '|' + off_spec.rsplit('/', 1)[-1]
         for key in off:
             if key in on:
@@ -90,6 +102,9 @@ def main():
         joins = sum(1 for _, _, b in rows for c in b['climbs'] if c.get('how') == 'over')
         falls_back = sum(1 for _, _, b in rows for c in b['climbs'] if c.get('how') == 'wait')
         print(f'      climbs on: begun over the deck {joins}, after the wait (today\'s climb) {falls_back}, of {len(nc)}')
+        deep = lambda cs, d: [c for c in cs if (c['depth'] > DEEP) == d]
+        print(f"      by the board's depth at the join (a look added at review, amendment A3): board more than {DEEP} m under, "
+              f"off {share(deep(oc, True))}, on {share(deep(nc, True))}; nearer the surface, off {share(deep(oc, False))}, on {share(deep(nc, False))}")
         side_n = [c for c in nc if abs(c['x']) > 0.23]
         print(f"      the body's centre at the join beside the deck: off {sum(1 for c in oc if abs(c['x']) > 0.23)}/{len(oc)}, on {len(side_n)}/{len(nc)}")
         for t in TRACED:

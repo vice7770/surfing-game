@@ -194,3 +194,15 @@ At most 3 game processes of mine (`<scratch>/39k7/caps`); nothing starts while `
   - **C-catch** is not run: the switch acts only between a grab and the climb (`BoardRecovery`), not on the prone body or
     its contact. The catch rows of the seven seas (C-on: each rider's rows equal off's up to its first grab) cover it.
   - **The arm named for Vicente:** this one switch. If it fails a line on a water, the lines and the options go back.
+
+- **A3, 2026-12-12 about 00:25 UTC, after every phase 2 Canyon sea was read; before the stability report's rows.** Readings
+  only; no run changes. These are looks taken after the rows were seen, and are reported as such, not as registered lines.
+  - **The gate file** was written at 23:29:12 UTC on 2026-12-11 from seed 4's count (K: 24 distinct falls from a ride, seed 4
+    adding none), before any phase 2 Canyon row was read: `run`. After seed 5 K has 31; seed 6 adds none.
+  - **C-on's cut at the grab** (`tools/con.py`): `swx`'s `grab` is rounded to the millisecond, so the row at the grab's
+    step (t 0.3167 for a grab of 0.317) was compared as a row before the grab, and 13 riders of 540 differed there. The cut
+    is now half a step before the grab. No other change; every rider then passes.
+  - **The board's depth at the join** (`tools/lines.py`): the climbs are also split by the board's depth under the surface
+    at the join (`depth`, more than 0.4 m or not), to read the T climbs that still went over with the switch on.
+  - **Distinct falls in `lines.py`** use bench.py's `distinct` on today's falls (A1's rule) on every water, the flat
+    included.

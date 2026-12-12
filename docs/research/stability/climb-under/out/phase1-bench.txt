@@ -1,0 +1,230 @@
+# flat: 81 falls read, 78 distinct (a fall equal to an earlier one climb for climb is counted once)
+## flat: 78 falls, 104 climbs
+  climbs:       beside 23/88 (26 %) went over; over the deck 4/16 (25 %) [between the ends 2/12 (17 %), past an end 2/4 (50 %)]; all 27/104 (26 %)
+  first climbs: beside 20/67 (30 %) went over; over the deck 1/11 (9 %) [between the ends 0/8 (0 %), past an end 1/3 (33 %)]; all 21/78 (27 %)
+  falls with a climb that went over 21/78 (27 %); with a re-fall within 2 s of a lie 14/78 (18 %); no lie that held within the 20 s 0/78 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9102
+  first lie (s from the fall):       median 3.89 (quartiles 3.13-5.17, range 2.18-8.07, n 78)
+  lie that held (s from the fall):   median 4.98 (quartiles 3.33-5.60, range 2.35-12.45, n 78)
+  the body across at the first join: median 0.47 (quartiles 0.34-0.56, range 0.00-0.69, n 78)
+## flat, both: 27 falls, 45 climbs
+  climbs:       beside 17/43 (40 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 18/45 (40 %)
+  first climbs: beside 14/26 (54 %) went over; over the deck 0/1 (0 %) [between the ends 0/0, past an end 0/1 (0 %)]; all 14/27 (52 %)
+  falls with a climb that went over 14/27 (52 %); with a re-fall within 2 s of a lie 9/27 (33 %); no lie that held within the 20 s 0/27 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9191
+  first lie (s from the fall):       median 3.32 (quartiles 2.93-4.78, range 2.18-5.73, n 27)
+  lie that held (s from the fall):   median 4.98 (quartiles 3.10-5.73, range 2.92-10.13, n 27)
+  the body across at the first join: median 0.55 (quartiles 0.46-0.58, range 0.23-0.68, n 27)
+## flat, reel: 27 falls, 34 climbs
+  climbs:       beside 5/25 (20 %) went over; over the deck 3/9 (33 %) [between the ends 2/8 (25 %), past an end 1/1 (100 %)]; all 8/34 (24 %)
+  first climbs: beside 5/22 (23 %) went over; over the deck 1/5 (20 %) [between the ends 0/4 (0 %), past an end 1/1 (100 %)]; all 6/27 (22 %)
+  falls with a climb that went over 6/27 (22 %); with a re-fall within 2 s of a lie 5/27 (19 %); no lie that held within the 20 s 0/27 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9582
+  first lie (s from the fall):       median 3.45 (quartiles 3.12-3.90, range 2.23-5.70, n 27)
+  lie that held (s from the fall):   median 3.55 (quartiles 3.17-5.12, range 2.35-12.45, n 27)
+  the body across at the first join: median 0.43 (quartiles 0.34-0.49, range 0.00-0.67, n 27)
+## flat, swim: 24 falls, 25 climbs
+  climbs:       beside 1/20 (5 %) went over; over the deck 0/5 (0 %) [between the ends 0/4 (0 %), past an end 0/1 (0 %)]; all 1/25 (4 %)
+  first climbs: beside 1/19 (5 %) went over; over the deck 0/5 (0 %) [between the ends 0/4 (0 %), past an end 0/1 (0 %)]; all 1/24 (4 %)
+  falls with a climb that went over 1/24 (4 %); with a re-fall within 2 s of a lie 0/24 (0 %); no lie that held within the 20 s 0/24 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9102
+  first lie (s from the fall):       median 5.45 (quartiles 5.00-5.70, range 3.20-8.07, n 24)
+  lie that held (s from the fall):   median 5.45 (quartiles 5.00-5.70, range 3.20-8.07, n 24)
+  the body across at the first join: median 0.40 (quartiles 0.24-0.56, range 0.06-0.69, n 24)
+
+# T: 131 falls read, 126 distinct (a fall equal to an earlier one climb for climb is counted once)
+## T: 126 falls, 208 climbs
+  climbs:       beside 52/144 (36 %) went over; over the deck 22/64 (34 %) [between the ends 8/21 (38 %), past an end 14/43 (33 %)]; all 74/208 (36 %)
+  first climbs: beside 37/87 (43 %) went over; over the deck 18/39 (46 %) [between the ends 8/14 (57 %), past an end 10/25 (40 %)]; all 55/126 (44 %)
+  falls with a climb that went over 56/126 (44 %); with a re-fall within 2 s of a lie 33/126 (26 %); no lie that held within the 20 s 1/126 (1 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8314
+  first lie (s from the fall):       median 2.38 (quartiles 2.13-3.64, range 1.67-11.73, n 126)
+  lie that held (s from the fall):   median 2.73 (quartiles 2.23-5.56, range 1.67-17.88, n 125)
+  the body across at the first join: median 0.41 (quartiles 0.15-0.52, range 0.00-0.77, n 126)
+## T, compress:left: 12 falls, 22 climbs
+  climbs:       beside 10/19 (53 %) went over; over the deck 0/3 (0 %) [between the ends 0/1 (0 %), past an end 0/2 (0 %)]; all 10/22 (45 %)
+  first climbs: beside 6/11 (55 %) went over; over the deck 0/1 (0 %) [between the ends 0/0, past an end 0/1 (0 %)]; all 6/12 (50 %)
+  falls with a climb that went over 6/12 (50 %); with a re-fall within 2 s of a lie 2/12 (17 %); no lie that held within the 20 s 0/12 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8878
+  first lie (s from the fall):       median 2.50 (quartiles 2.07-4.92, range 1.92-9.13, n 12)
+  lie that held (s from the fall):   median 3.82 (quartiles 2.09-6.45, range 1.92-9.13, n 12)
+  the body across at the first join: median 0.44 (quartiles 0.29-0.51, range 0.16-0.57, n 12)
+## T, compress:right: 12 falls, 22 climbs
+  climbs:       beside 7/19 (37 %) went over; over the deck 2/3 (67 %) [between the ends 0/1 (0 %), past an end 2/2 (100 %)]; all 9/22 (41 %)
+  first climbs: beside 5/10 (50 %) went over; over the deck 1/2 (50 %) [between the ends 0/1 (0 %), past an end 1/1 (100 %)]; all 6/12 (50 %)
+  falls with a climb that went over 6/12 (50 %); with a re-fall within 2 s of a lie 5/12 (42 %); no lie that held within the 20 s 0/12 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8647
+  first lie (s from the fall):       median 3.17 (quartiles 2.17-4.07, range 1.93-11.73, n 12)
+  lie that held (s from the fall):   median 3.90 (quartiles 2.17-7.61, range 1.93-17.88, n 12)
+  the body across at the first join: median 0.47 (quartiles 0.25-0.55, range 0.00-0.77, n 12)
+## T, compress:straight: 4 falls, 4 climbs
+  climbs:       beside 0/2 (0 %) went over; over the deck 0/2 (0 %) [between the ends 0/1 (0 %), past an end 0/1 (0 %)]; all 0/4 (0 %)
+  first climbs: beside 0/2 (0 %) went over; over the deck 0/2 (0 %) [between the ends 0/1 (0 %), past an end 0/1 (0 %)]; all 0/4 (0 %)
+  falls with a climb that went over 0/4 (0 %); with a re-fall within 2 s of a lie 0/4 (0 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9191
+  first lie (s from the fall):       median 2.65 (quartiles 2.07-2.78, range 1.90-2.80, n 4)
+  lie that held (s from the fall):   median 2.65 (quartiles 2.07-2.78, range 1.90-2.80, n 4)
+  the body across at the first join: median 0.36 (quartiles 0.06-0.55, range 0.01-0.57, n 4)
+## T, crouch:left: 12 falls, 16 climbs
+  climbs:       beside 2/9 (22 %) went over; over the deck 2/7 (29 %) [between the ends 1/3 (33 %), past an end 1/4 (25 %)]; all 4/16 (25 %)
+  first climbs: beside 2/7 (29 %) went over; over the deck 2/5 (40 %) [between the ends 1/2 (50 %), past an end 1/3 (33 %)]; all 4/12 (33 %)
+  falls with a climb that went over 4/12 (33 %); with a re-fall within 2 s of a lie 3/12 (25 %); no lie that held within the 20 s 0/12 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8815
+  first lie (s from the fall):       median 2.25 (quartiles 2.09-2.49, range 1.83-3.18, n 12)
+  lie that held (s from the fall):   median 2.36 (quartiles 2.12-5.39, range 1.83-6.83, n 12)
+  the body across at the first join: median 0.30 (quartiles 0.12-0.53, range 0.08-0.62, n 12)
+## T, crouch:right: 12 falls, 22 climbs
+  climbs:       beside 2/15 (13 %) went over; over the deck 3/7 (43 %) [between the ends 2/2 (100 %), past an end 1/5 (20 %)]; all 5/22 (23 %)
+  first climbs: beside 0/7 (0 %) went over; over the deck 3/5 (60 %) [between the ends 2/2 (100 %), past an end 1/3 (33 %)]; all 3/12 (25 %)
+  falls with a climb that went over 4/12 (33 %); with a re-fall within 2 s of a lie 1/12 (8 %); no lie that held within the 20 s 0/12 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8618
+  first lie (s from the fall):       median 2.21 (quartiles 1.99-2.41, range 1.83-7.20, n 12)
+  lie that held (s from the fall):   median 2.25 (quartiles 2.08-3.67, range 1.85-11.73, n 12)
+  the body across at the first join: median 0.25 (quartiles 0.12-0.41, range 0.00-0.42, n 12)
+## T, crouch:straight: 4 falls, 5 climbs
+  climbs:       beside 0/3 (0 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 1/5 (20 %)
+  first climbs: beside 0/2 (0 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 1/4 (25 %)
+  falls with a climb that went over 1/4 (25 %); with a re-fall within 2 s of a lie 0/4 (0 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9334
+  first lie (s from the fall):       median 2.12 (quartiles 1.90-2.40, range 1.87-2.45, n 4)
+  lie that held (s from the fall):   median 2.12 (quartiles 1.90-2.40, range 1.87-2.45, n 4)
+  the body across at the first join: median 0.25 (quartiles 0.06-0.41, range 0.04-0.41, n 4)
+## T, none:left: 12 falls, 21 climbs
+  climbs:       beside 6/12 (50 %) went over; over the deck 3/9 (33 %) [between the ends 1/3 (33 %), past an end 2/6 (33 %)]; all 9/21 (43 %)
+  first climbs: beside 3/8 (38 %) went over; over the deck 2/4 (50 %) [between the ends 1/1 (100 %), past an end 1/3 (33 %)]; all 5/12 (42 %)
+  falls with a climb that went over 5/12 (42 %); with a re-fall within 2 s of a lie 3/12 (25 %); no lie that held within the 20 s 1/12 (8 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8806
+  first lie (s from the fall):       median 2.62 (quartiles 2.27-4.01, range 2.13-5.45, n 12)
+  lie that held (s from the fall):   median 2.75 (quartiles 2.32-5.45, range 2.13-6.73, n 11)
+  the body across at the first join: median 0.43 (quartiles 0.15-0.59, range 0.04-0.69, n 12)
+## T, none:right: 11 falls, 22 climbs
+  climbs:       beside 7/13 (54 %) went over; over the deck 2/9 (22 %) [between the ends 1/2 (50 %), past an end 1/7 (14 %)]; all 9/22 (41 %)
+  first climbs: beside 5/7 (71 %) went over; over the deck 2/4 (50 %) [between the ends 1/1 (100 %), past an end 1/3 (33 %)]; all 7/11 (64 %)
+  falls with a climb that went over 7/11 (64 %); with a re-fall within 2 s of a lie 5/11 (45 %); no lie that held within the 20 s 0/11 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9021
+  first lie (s from the fall):       median 2.35 (quartiles 2.18-2.90, range 2.00-4.63, n 11)
+  lie that held (s from the fall):   median 4.63 (quartiles 2.35-5.67, range 2.15-9.70, n 11)
+  the body across at the first join: median 0.45 (quartiles 0.12-0.54, range 0.11-0.63, n 11)
+## T, none:straight: 4 falls, 5 climbs
+  climbs:       beside 1/4 (25 %) went over; over the deck 0/1 (0 %) [between the ends 0/0, past an end 0/1 (0 %)]; all 1/5 (20 %)
+  first climbs: beside 1/4 (25 %) went over; over the deck 0/0 [between the ends 0/0, past an end 0/0]; all 1/4 (25 %)
+  falls with a climb that went over 1/4 (25 %); with a re-fall within 2 s of a lie 1/4 (25 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9132
+  first lie (s from the fall):       median 2.42 (quartiles 2.18-3.00, range 2.13-3.17, n 4)
+  lie that held (s from the fall):   median 2.42 (quartiles 2.18-5.39, range 2.13-6.35, n 4)
+  the body across at the first join: median 0.50 (quartiles 0.41-0.68, range 0.39-0.74, n 4)
+## T, snap:left: 18 falls, 28 climbs
+  climbs:       beside 8/21 (38 %) went over; over the deck 2/7 (29 %) [between the ends 1/4 (25 %), past an end 1/3 (33 %)]; all 10/28 (36 %)
+  first climbs: beside 7/12 (58 %) went over; over the deck 2/6 (33 %) [between the ends 1/3 (33 %), past an end 1/3 (33 %)]; all 9/18 (50 %)
+  falls with a climb that went over 9/18 (50 %); with a re-fall within 2 s of a lie 4/18 (22 %); no lie that held within the 20 s 0/18 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8314
+  first lie (s from the fall):       median 3.20 (quartiles 2.23-4.17, range 1.78-5.90, n 18)
+  lie that held (s from the fall):   median 3.74 (quartiles 2.34-5.82, range 1.78-8.78, n 18)
+  the body across at the first join: median 0.44 (quartiles 0.14-0.54, range 0.03-0.60, n 18)
+## T, snap:right: 21 falls, 35 climbs
+  climbs:       beside 8/24 (33 %) went over; over the deck 6/11 (55 %) [between the ends 2/3 (67 %), past an end 4/8 (50 %)]; all 14/35 (40 %)
+  first climbs: beside 7/14 (50 %) went over; over the deck 4/7 (57 %) [between the ends 2/3 (67 %), past an end 2/4 (50 %)]; all 11/21 (52 %)
+  falls with a climb that went over 11/21 (52 %); with a re-fall within 2 s of a lie 8/21 (38 %); no lie that held within the 20 s 0/21 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8744
+  first lie (s from the fall):       median 2.47 (quartiles 2.20-3.64, range 1.67-5.80, n 21)
+  lie that held (s from the fall):   median 3.65 (quartiles 2.40-5.97, range 1.67-9.88, n 21)
+  the body across at the first join: median 0.48 (quartiles 0.16-0.56, range 0.04-0.73, n 21)
+## T, snap:straight: 4 falls, 6 climbs
+  climbs:       beside 1/3 (33 %) went over; over the deck 1/3 (33 %) [between the ends 0/1 (0 %), past an end 1/2 (50 %)]; all 2/6 (33 %)
+  first climbs: beside 1/3 (33 %) went over; over the deck 1/1 (100 %) [between the ends 0/0, past an end 1/1 (100 %)]; all 2/4 (50 %)
+  falls with a climb that went over 2/4 (50 %); with a re-fall within 2 s of a lie 1/4 (25 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9093
+  first lie (s from the fall):       median 2.24 (quartiles 1.94-4.08, range 1.88-4.65, n 4)
+  lie that held (s from the fall):   median 3.52 (quartiles 2.01-5.49, range 1.88-5.77, n 4)
+  the body across at the first join: median 0.45 (quartiles 0.21-0.50, range 0.13-0.52, n 4)
+
+# K: 48 falls read, 31 distinct (a fall equal to an earlier one climb for climb is counted once)
+## K: 31 falls, 61 climbs
+  climbs:       beside 14/41 (34 %) went over; over the deck 7/20 (35 %) [between the ends 0/3 (0 %), past an end 7/17 (41 %)]; all 21/61 (34 %)
+  first climbs: beside 10/20 (50 %) went over; over the deck 7/11 (64 %) [between the ends 0/0, past an end 7/11 (64 %)]; all 17/31 (55 %)
+  falls with a climb that went over 20/31 (65 %); with a re-fall within 2 s of a lie 15/31 (48 %); no lie that held within the 20 s 0/31 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8636
+  first lie (s from the fall):       median 2.15 (quartiles 2.08-2.67, range 1.78-5.50, n 31)
+  lie that held (s from the fall):   median 5.05 (quartiles 2.37-6.45, range 1.78-9.23, n 31)
+  the body across at the first join: median 0.40 (quartiles 0.19-0.63, range 0.00-0.86, n 31)
+## K, compress:left: 1 falls, 2 climbs
+  climbs:       beside 1/1 (100 %) went over; over the deck 0/1 (0 %) [between the ends 0/1 (0 %), past an end 0/0]; all 1/2 (50 %)
+  first climbs: beside 1/1 (100 %) went over; over the deck 0/0 [between the ends 0/0, past an end 0/0]; all 1/1 (100 %)
+  falls with a climb that went over 1/1 (100 %); with a re-fall within 2 s of a lie 0/1 (0 %); no lie that held within the 20 s 0/1 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9138
+  first lie (s from the fall):       median 4.43 (range 4.43-4.43, n 1)
+  lie that held (s from the fall):   median 4.43 (range 4.43-4.43, n 1)
+  the body across at the first join: median 0.42 (range 0.42-0.42, n 1)
+## K, compress:right: 1 falls, 2 climbs
+  climbs:       beside 1/1 (100 %) went over; over the deck 0/1 (0 %) [between the ends 0/0, past an end 0/1 (0 %)]; all 1/2 (50 %)
+  first climbs: beside 1/1 (100 %) went over; over the deck 0/0 [between the ends 0/0, past an end 0/0]; all 1/1 (100 %)
+  falls with a climb that went over 1/1 (100 %); with a re-fall within 2 s of a lie 0/1 (0 %); no lie that held within the 20 s 0/1 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8869
+  first lie (s from the fall):       median 4.93 (range 4.93-4.93, n 1)
+  lie that held (s from the fall):   median 4.93 (range 4.93-4.93, n 1)
+  the body across at the first join: median 0.42 (range 0.42-0.42, n 1)
+## K, compress:straight: 4 falls, 8 climbs
+  climbs:       beside 3/7 (43 %) went over; over the deck 0/1 (0 %) [between the ends 0/1 (0 %), past an end 0/0]; all 3/8 (38 %)
+  first climbs: beside 3/4 (75 %) went over; over the deck 0/0 [between the ends 0/0, past an end 0/0]; all 3/4 (75 %)
+  falls with a climb that went over 3/4 (75 %); with a re-fall within 2 s of a lie 1/4 (25 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.9012
+  first lie (s from the fall):       median 3.48 (quartiles 2.04-5.27, range 1.93-5.50, n 4)
+  lie that held (s from the fall):   median 4.82 (quartiles 2.92-5.39, range 2.37-5.50, n 4)
+  the body across at the first join: median 0.44 (quartiles 0.31-0.49, range 0.28-0.50, n 4)
+## K, crouch:left: 4 falls, 6 climbs
+  climbs:       beside 0/3 (0 %) went over; over the deck 1/3 (33 %) [between the ends 0/0, past an end 1/3 (33 %)]; all 1/6 (17 %)
+  first climbs: beside 0/2 (0 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 1/4 (25 %)
+  falls with a climb that went over 1/4 (25 %); with a re-fall within 2 s of a lie 1/4 (25 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8994
+  first lie (s from the fall):       median 2.12 (quartiles 1.86-2.54, range 1.78-2.67, n 4)
+  lie that held (s from the fall):   median 2.41 (quartiles 1.87-5.54, range 1.78-6.50, n 4)
+  the body across at the first join: median 0.41 (quartiles 0.05-0.70, range 0.01-0.73, n 4)
+## K, crouch:right: 4 falls, 6 climbs
+  climbs:       beside 0/3 (0 %) went over; over the deck 1/3 (33 %) [between the ends 0/0, past an end 1/3 (33 %)]; all 1/6 (17 %)
+  first climbs: beside 0/2 (0 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 1/4 (25 %)
+  falls with a climb that went over 1/4 (25 %); with a re-fall within 2 s of a lie 1/4 (25 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.895
+  first lie (s from the fall):       median 2.10 (quartiles 1.86-2.53, range 1.78-2.67, n 4)
+  lie that held (s from the fall):   median 2.38 (quartiles 1.86-5.50, range 1.78-6.45, n 4)
+  the body across at the first join: median 0.41 (quartiles 0.05-0.70, range 0.00-0.73, n 4)
+## K, crouch:straight: 4 falls, 6 climbs
+  climbs:       beside 0/3 (0 %) went over; over the deck 1/3 (33 %) [between the ends 0/0, past an end 1/3 (33 %)]; all 1/6 (17 %)
+  first climbs: beside 0/2 (0 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 1/4 (25 %)
+  falls with a climb that went over 1/4 (25 %); with a re-fall within 2 s of a lie 1/4 (25 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8959
+  first lie (s from the fall):       median 2.13 (quartiles 1.87-2.54, range 1.78-2.67, n 4)
+  lie that held (s from the fall):   median 2.41 (quartiles 1.87-5.49, range 1.78-6.43, n 4)
+  the body across at the first join: median 0.41 (quartiles 0.05-0.70, range 0.01-0.73, n 4)
+## K, none:straight: 4 falls, 9 climbs
+  climbs:       beside 3/7 (43 %) went over; over the deck 0/2 (0 %) [between the ends 0/0, past an end 0/2 (0 %)]; all 3/9 (33 %)
+  first climbs: beside 3/3 (100 %) went over; over the deck 0/1 (0 %) [between the ends 0/0, past an end 0/1 (0 %)]; all 3/4 (75 %)
+  falls with a climb that went over 3/4 (75 %); with a re-fall within 2 s of a lie 3/4 (75 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8753
+  first lie (s from the fall):       median 2.26 (quartiles 2.15-2.39, range 2.15-2.40, n 4)
+  lie that held (s from the fall):   median 5.17 (quartiles 3.06-6.28, range 2.37-6.65, n 4)
+  the body across at the first join: median 0.32 (quartiles 0.10-0.46, range 0.04-0.48, n 4)
+## K, snap:left: 3 falls, 7 climbs
+  climbs:       beside 2/5 (40 %) went over; over the deck 1/2 (50 %) [between the ends 0/1 (0 %), past an end 1/1 (100 %)]; all 3/7 (43 %)
+  first climbs: beside 1/2 (50 %) went over; over the deck 1/1 (100 %) [between the ends 0/0, past an end 1/1 (100 %)]; all 2/3 (67 %)
+  falls with a climb that went over 3/3 (100 %); with a re-fall within 2 s of a lie 3/3 (100 %); no lie that held within the 20 s 0/3 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.869
+  first lie (s from the fall):       median 2.15 (range 2.02-3.58, n 3)
+  lie that held (s from the fall):   median 6.18 (range 5.60-9.23, n 3)
+  the body across at the first join: median 0.40 (range 0.04-0.82, n 3)
+## K, snap:right: 2 falls, 5 climbs
+  climbs:       beside 1/3 (33 %) went over; over the deck 1/2 (50 %) [between the ends 0/0, past an end 1/2 (50 %)]; all 2/5 (40 %)
+  first climbs: beside 0/1 (0 %) went over; over the deck 1/1 (100 %) [between the ends 0/0, past an end 1/1 (100 %)]; all 1/2 (50 %)
+  falls with a climb that went over 2/2 (100 %); with a re-fall within 2 s of a lie 2/2 (100 %); no lie that held within the 20 s 0/2 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8699
+  first lie (s from the fall):       median 2.84 (range 2.02-3.67, n 2)
+  lie that held (s from the fall):   median 6.93 (range 6.28-7.58, n 2)
+  the body across at the first join: median 0.45 (range 0.04-0.86, n 2)
+## K, snap:straight: 4 falls, 10 climbs
+  climbs:       beside 3/8 (38 %) went over; over the deck 2/2 (100 %) [between the ends 0/0, past an end 2/2 (100 %)]; all 5/10 (50 %)
+  first climbs: beside 1/2 (50 %) went over; over the deck 2/2 (100 %) [between the ends 0/0, past an end 2/2 (100 %)]; all 3/4 (75 %)
+  falls with a climb that went over 4/4 (100 %); with a re-fall within 2 s of a lie 3/4 (75 %); no lie that held within the 20 s 0/4 (0 %)
+  rescue 0, snapped 0, outside 0, least breath 0.8636
+  first lie (s from the fall):       median 2.30 (quartiles 2.06-3.35, range 2.02-3.67, n 4)
+  lie that held (s from the fall):   median 6.56 (quartiles 3.43-7.53, range 2.42-7.82, n 4)
+  the body across at the first join: median 0.29 (quartiles 0.08-0.74, range 0.04-0.86, n 4)
+
