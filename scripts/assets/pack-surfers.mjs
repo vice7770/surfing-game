@@ -2,6 +2,7 @@
 // 2048 px by the Blender build, pass through: npm gltfpack has no texture codecs) and writes
 // public/assets/surfers/surfers.json.
 // Run: node scripts/assets/pack-surfers.mjs (after the Blender build; `npm run assets:surfers` runs both).
+import { shapeFaces } from './shape-faces.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
@@ -28,6 +29,7 @@ for (const surfer of manifest.surfers) {
   const out = `${OUT}/${surfer.id}.glb`;
   // -kn/-km keep the named LOD nodes, bones and materials; -noq keeps float positions so the bind pose stays exact.
   execFileSync('npx', ['gltfpack', '-i', `${BUILD}/${surfer.id}.glb`, '-o', out, '-cc', '-kn', '-km', '-noq'], { stdio: 'inherit' });
+  writeFileSync(out, await shapeFaces(readFileSync(out), surfer.id));
   surfer.height = bodyHeight(`${BUILD}/${surfer.id}.glb`);
   surfer.bytes = statSync(out).size;
 }
