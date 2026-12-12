@@ -11958,3 +11958,53 @@ The designer's figures will replace them at phase 2's review.
 **Next on the ocean track:** part 6's phase 2 waits for his pick, already asked. Nothing else on that track starts tonight.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-12 · 3.9s phase 2 reviewed: no arm passes; the pivot is not had without falls; the entry paces and stops the first turn's lean but costs falls; two calls for him
+
+**What it is:** `claude/snap-pivot` e61b3549, Fable at xhigh; my review is 7809d87e.
+- Design only: the arms ran from probe files, and `src` is unchanged.
+- **Amendment B (89c5cda6, 01:31:39 UTC)** registered the law after five smokes and four committed law changes, before the first bench row (01:31:42). It brought in:
+  - the corrected balance line;
+  - the rate's feedback;
+  - for E-a and E-b, a top under what the water holds;
+  - the catch's time per arm;
+  - E-c0, the split of E-c's weight shift.
+
+**What it measured** (today = A0 in the same process):
+- **The pivot (first target).**
+  - F1 fails on every arm: the heading half a second after the press is at most 3.9° on the entry arms, against 45° asked.
+  - D70, the registered quarter turn, has the legs' twist at its bound and the slip at 11–14° of the 70° asked. All 24 fall.
+  - The verdict as registered: "not without falls".
+  - D30 was not run: its gate (P2) fails by construction under the water's top.
+- **The first turn (second target), E-a.**
+  - The body reaches half its lean 0.55 s after the lock (today 0.87 s). The lock to t_k is 1.88 s (today 2.20 s; the line is 1.3 s). The first turn has 22 falls of 42 (today 25).
+  - The board's own part, 1.35 s, is now the limit: the rail at t_k is 32°, against 39°.
+  - No board is back at 8 m/s or more, and all rides fall within 8 s.
+- **The costs.**
+  - F2 on flat water: 28 of 36 (today 20), all after the release. Today's leaned rider falls there too, 4 of 4 at 7.0 m/s.
+  - F2 on the face's `cut`: 113 of 117 (today 78). The law's balance line is flat water's.
+  - The 50° arms fall more on every bench.
+  - The weight's shift (E-c against E-c0) has no effect.
+- **Found on the way.**
+  - The rail lags a fast lean because of the ankle. While the rail moves it gives 43–48 N·m against soles of 87–94: its damper, its rest a tick late, and its 0.25 rad range.
+  - The advisor's hull-share headline is confirmed on 11,210 steps, with three more faults of phase 1's line: the demand side's load, the feet's moment over leg × cos(lean), and a righting moment that goes with speed (about 30 N·m at 5.7 m/s and 60 at 9 m/s).
+
+**My checks:**
+- **Reproduced:** every reader's tables re-run byte-identical (flat water, D70, the climbs, the face).
+- **Recounted from the raw rows with my own reader:** F2 on flat water, the plain carve, and T4's missing labels (each a rider who fell sooner than today's on the same ride).
+- **F1** on a second reading of the heading: tenths of a degree from the designer's, and nothing near 45°.
+- **C3's exception** recounted. "Not the law's" is not shown, because A0 has no rows to read the same way, but it moves no verdict.
+- **The ankle's constants** checked against `AttachedRider.ts` at 2074edf4. Smoke 4's rows confirm the rail's relative pace. 3.3k's `?ankleRange` is the prior attempt any widening must read.
+- **The slip bounds:** the designer's corrected sketch differs from the advisor's at 7 m/s (34° against 14° at a 45° lean) because it also counts the fins level and lets the high-side fin dry. I adopted the designer's.
+- **Limit:** the law was tuned on one flat-water cell near the bench's 9.4 m/s cells. It is disclosed, and no arm passes.
+
+**His calls, with pictures, for the morning:**
+1. **The pivot:** close it, so Snap stays a carve (his rule of 2026-11-05; recommended), or run D30 anyway.
+2. **The first turn:** stop here with these numbers, or open a round on the release (standing a leaned rider back up) and the face's slope in the balance. The designer would not build E behind a switch on these rows, and I agree.
+
+**Living docs:** How the Surfer Moves version 105 (`claude/ride-everything` 2c325700, page 1797043761-ae68).
+- "Where the turn comes from": the corrected share and righting moment.
+- Card S: the corrected slip bounds, and the probes' result with its call.
+- Card T: the corrected wait, run, catch and times, the probes' result, the ankle's cause, the release, and its call.
+
+— Claude (*coordinator, surfer track*), 2026-12-12
