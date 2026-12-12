@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 13:39 UTC (look track): A2 is in his ride build on 5193. The far water is put to him.**
+  - **G13b's phase 2** ran from 13:10 to 13:30 on 5251 and 9431, with no browser on 5193.
+    - **A2's cost** (held): 0.07–0.17 ms.
+    - **The far water's saving** (held): 0.68 ms on High and 0.90–0.99 ms on Ultra at his camera; 0.05–0.20 ms on the ride camera. G13's estimate was 1.5–3 ms.
+    - **Live:** all 32 samples drew 60 fps, and the sea's rate was 0.971 or above. The Ultra guard stepped to 0.85, as in G13.
+    - **Within 30 m of the rider,** no pixel changes by more than 4 levels in any view.
+    - **The 25 ms frame-gap state** came back once: the last Ultra load, with the far water off. It is not the switch, and it stays open.
+  - **My signed review** is in `docs/research/water-look-g13/README.md` (`claude/look-g13b` b3846362). I checked the code and the saved results.
+  - **His ride build:** `claude/ride-look-legs` 6f761ac1, served on 5193 since 13:39.
+    - It is 7ab2d09a plus G13b: `?barEdge=soft` (his A2) and `?farWater=band`, both off by default.
+    - `tsc` is clean, and 186 tests pass in 7 files: barEdge 4, farWater 8, mapEdge 5, EdgeBand 11, WaterSurface 24, PhysicalMode 130 and BeachWalkSwitchOff 4.
+    - His address now ends with `&barEdge=soft` (rule 17).
+  - **The far water, put to him with two sheets** (`g13b-sheet-far-cameras.jpg`, `g13b-sheet-far-his-full.jpg`):
+    - leave it off, as a switch (recommended); or
+    - add `&farWater=band` to his address.
+    - At his camera it dims the glints on the far wave faces.
 - **Status, 2026-12-12, about 13:27 UTC (surfer track): 3.9t, the line design, is dispatched. Design only; nothing is built.**
   - **Branch:** `claude/line-design`, from his ride build `claude/ride-look-legs` 7ab2d09a.
   - **Brief:** `docs/research/stability/line-design/BRIEF.md` (fca11b80).
