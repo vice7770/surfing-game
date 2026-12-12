@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 02:20 UTC (surfer track): 3.9k part 7 is reviewed. The climb switch fails its lines, and its options go to him in the morning.**
+  - **Part 7** (`claude/climb-under` 92cedc71, Opus; my review is 0aa08a3f):
+    - Today the board rolls over on 26 % of climbs on flat water, 36 % on T and 34 % on K.
+    - `?climbUnder=on` (off by default): the hands pull the chest toward the stringer for up to 0.5 s before the climb. The rate becomes 0 %, 18 % and 0 %.
+    - The first lie comes 0.3–0.5 s later.
+    - On T, boards more than 0.4 m under at the join still go over 38 % of the time.
+    - It fails its registered lines on all three waters, so it stays a switch.
+    - I recomputed the line and bench files byte-identical from the saved rows. The controls pass. The stability report shows 0 regressions in quick off, quick on and full off.
+    - I checked the picture against the data and relabelled it. It is `out/climb-under.png` on the branch and in the shared notes folder.
+  - **His call** (README §5):
+    1. keep the switch as built;
+    2. add a "board under" wait, with one more registered round on T and K;
+    3. leave the deep boards to the water law (the plate law, open item 5, and part 6's deep pair).
+    - It goes to him through the orchestration with the picture.
+  - **Recorded:** the inventory's state 6, §2 and §4 rows and the consult log are on the-record at edb08b76. How the Surfer Moves is not concerned.
+  - **The ocean track** has nothing to start tonight: part 6's phase 2 waits for his pick, already asked.
+  - **Running:** the 3.9s designer's phase 2 (Fable), at most 2 game processes. Its E probes wait for the refit and the amended law.
 - **Status, 2026-12-12, about 01:25 UTC (wave track): W4's ruling is reviewed and the builder is dispatched; clip 42 is relayed to him.**
   - **The ruling** (water-physics advisor, Fable xhigh; `claude/canyon-middle` d35647a7, `docs/research/canyon-middle-2026-12-12/advisor-ruling.md`):
     - (d) a third sandbar peak at x +31, joined to the downcoast bar, leaving one channel of about 35 m beside the bowl;
