@@ -55,6 +55,7 @@ export interface AdvancedGraphics {
   nativePixelDensity: boolean;
   frameLimit: 'screen' | 60 | 30;
   waterSimulation: 'auto' | 'fast' | 'accurate';
+  beachDetail: ConcretePreset;
   seaDetail: 'standard' | 'rich';
   caustics: boolean;
   sprayMist: boolean;
@@ -286,6 +287,8 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       nativePixelDensity: flag(graphics.nativePixelDensity, g.nativePixelDensity),
       frameLimit,
       waterSimulation: oneOf(graphics.waterSimulation, ['auto', 'fast', 'accurate'] as const, g.waterSimulation),
+      beachDetail: oneOf(graphics.beachDetail, ['low', 'medium', 'high', 'ultra'] as const,
+        preset === 'auto' || preset === 'custom' ? detected?.preset ?? 'medium' : preset),
       seaDetail: oneOf(graphics.seaDetail, ['standard', 'rich'] as const, g.seaDetail),
       caustics: flag(graphics.caustics, g.caustics),
       sprayMist: flag(graphics.sprayMist, g.sprayMist),

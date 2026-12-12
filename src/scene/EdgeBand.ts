@@ -1,6 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderChunk, Uint8BufferAttribute, type MeshPhysicalMaterial } from 'three';
-import { farSeaPars, type FarFieldOcean } from './FarFieldOcean';
+import { farCrestFoam, farSeaPars, type FarFieldOcean } from './FarFieldOcean';
 import { EDGE_BAND, applyEdgeBandLayout, createEdgeBandUniforms, edgeBandPars, edgeBandUncutPars, type EdgeBandLayout } from './water/edgeBandGlsl';
+import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 import { waterHeightPars, type SurfaceGrid, type WaterSurface } from './WaterSurface';
 
 /** The band's columns run at the grid's spacing for this far past the edge, m, then widen to BAND_COARSE. */
@@ -139,7 +140,7 @@ varying vec2 vWaterBandSlope;
  * edges), handed over to the far ocean's linear sea by the band's weight. Height and slope blend (with the weight's own
  * slope across the gap), as do depth and foam; the current, the air and a rock floor's cover of the bed go with the tank's share.
  */
-function bandVertexBlock(rich: boolean, vertexSlope: boolean, rock: boolean): string {
+function bandVertexBlock(rich: boolean, vertexSlope: boolean, rock: boolean, natural = false): string {
   return /* glsl */ `
 vWaterBandSkirt = min( waterBandEdge, 1.0 );
 float waterBandW = waterBandWeight( waterXZ );
@@ -149,18 +150,43 @@ vec2 waterFarShift;
 float waterFarDepth;
 float farCap;
 farSeaAt( waterXZ, 0.0, waterFarHeight, waterFarSlope, waterFarShift, waterFarDepth, farCap );
-vWaterFar = vec3( waterFarHeight, waterFarSlope );
+vWaterFar = vec3( waterFarHeight, waterFarSlope );${natural ? naturalDepthBlock(rock) : ''}
 if ( waterBandW > 0.0 ) {
   vec2 waterTankSlope = -objectNormal.xz / objectNormal.y;
   vec2 waterBandSlope = mix( waterTankSlope, waterFarSlope, waterBandW ) + waterBandGradient( waterXZ ) * ( waterFarHeight - waterHeight );
   vWaterDepth = mix( vWaterDepth, max( 0.0, waterFarDepth + waterFarHeight ), waterBandW );
-  vWaterFoam = mix( vWaterFoam, waterFarDepth <= 0.05 ? 0.0 : clamp( ( 1.0 - farCap ) * 1.4, 0.0, 0.85 ), waterBandW );
+  vWaterFoam = mix( vWaterFoam, waterFarDepth <= 0.05 ? 0.0 : clamp( ( 1.0 - farCap ) * 1.4, 0.0, 0.85 )${natural ? ` * ${farCrestFoam('waterFarHeight', 'waterFarDepth')}` : ''}, waterBandW );
   vWaterFlow *= 1.0 - waterBandW;
   waterHeight = mix( waterHeight, waterFarHeight, waterBandW );
   objectNormal = normalize( vec3( -waterBandSlope.x, 1.0, -waterBandSlope.y ) );${rich ? '\n  vWaterAir *= 1.0 - waterBandW;' : ''}${vertexSlope ? '\n  vWaterSurfaceSlope = waterBandSlope;' : ''}${rock ? '\n  vWaterRock *= 1.0 - waterBandW;' : ''}
 }
 vWaterBandSlope = -objectNormal.xz / objectNormal.y;
 `;
+}
+
+/**
+ * How far past a side edge the drawn depth is the far ocean's, m, with `?mapEdge=natural` (round G12): over this
+ * distance the mirrored bed's depth (the tank's bars reflected across the edge) gives way to the bed the far ocean and
+ * the seabed carry beyond the map (the edge column's), which the mirror equals at the edge itself.
+ */
+export const NATURAL_DEPTH_REACH = 16;
+
+/**
+ * `?mapEdge=natural` (round G12): the band's water coloured by the bed beyond the map, not by the mirrored one. Off, the
+ * mirrored bed tints the band out to `EDGE_BAND.pure` and fades only by `fade`, so the tank's bars stand again past each
+ * side edge as pale phantoms over what is the edge column's flat floor, in the seabed and the far ocean beyond. The
+ * surface, its waves and foam stay the mirror's; only the depth the colour reads (and a rock floor's cover) changes.
+ */
+function naturalDepthBlock(rock: boolean): string {
+  return /* glsl */ `
+{
+  float waterSideOut = max( max( waterBand.x - waterXZ.x, waterXZ.x - waterBand.y ), 0.0 );
+  float waterNaturalW = smoothstep( 0.0, ${NATURAL_DEPTH_REACH.toFixed(1)}, waterSideOut );
+  // On dry land the far ocean holds no water: the mirror's own depth (none, or the swash's) stays.
+  if ( waterNaturalW > 0.0 && waterFarDepth > 0.05 ) {
+    vWaterDepth = mix( vWaterDepth, max( 0.0, waterFarDepth + waterHeight ), waterNaturalW );${rock ? '\n    vWaterRock *= 1.0 - waterNaturalW;' : ''}
+  }
+}`;
 }
 
 /** The band's fragment pars: its weight, the far sea at the fragment, and the blends its prototypes declare. */
@@ -240,12 +266,12 @@ ${out.slice(end)}`;
 }
 
 /** The water's program, made the band's: the shader texts `onBeforeCompile` hands it, changed in place. */
-export function bandShaders(vertex: string, fragment: string): { vertex: string; fragment: string } {
+export function bandShaders(vertex: string, fragment: string, natural = false): { vertex: string; fragment: string } {
   const rich = vertex.includes('vWaterAir = ');
   const vertexSlope = vertex.includes('vWaterSurfaceSlope = waterCubicSample.yz;');
   const rock = vertex.includes('vWaterRock = ');
   let v = once(vertex, '#include <common>', `#include <common>\n${bandVertexPars}`);
-  v = once(v, VERTEX_FIELDS_SET, `${VERTEX_FIELDS_SET}\n${bandVertexBlock(rich, vertexSlope, rock)}`);
+  v = once(v, VERTEX_FIELDS_SET, `${VERTEX_FIELDS_SET}\n${bandVertexBlock(rich, vertexSlope, rock, natural)}`);
   // The skirt hangs under the rim, shaded as the rim's surface (its world point stays on it).
   v = once(v, WORLD, `${WORLD}\ntransformed.y -= ${EDGE_BAND.skirt.toFixed(3)} * max( 0.0, waterBandEdge - 1.0 );`);
   let f = once(fragment, '#include <common>', `#include <common>\n${bandFragmentPars}`);
@@ -298,6 +324,7 @@ export class EdgeBand {
   private grid?: SurfaceGrid;
   private zone?: number;
   private originalVersion = -1;
+  private readonly stopMapEdge: () => void;
 
   constructor(private readonly water: WaterSurface, far: FarFieldOcean) {
     const original = water.mesh.material;
@@ -306,11 +333,15 @@ export class EdgeBand {
     material.onBeforeCompile = (shader, renderer) => {
       original.onBeforeCompile(shader, renderer);
       Object.assign(shader.uniforms, sea, this.bandUniforms);
-      const changed = bandShaders(shader.vertexShader, shader.fragmentShader);
+      const changed = bandShaders(shader.vertexShader, shader.fragmentShader, mapEdgeNatural());
       shader.vertexShader = changed.vertex;
       shader.fragmentShader = changed.fragment;
     };
-    material.customProgramCacheKey = () => `${original.customProgramCacheKey()}-edge-band`;
+    material.customProgramCacheKey = () => `${original.customProgramCacheKey()}-edge-band${mapEdgeProgramKey()}`;
+    // `?mapEdge=natural` (round G12) changes the band's program.
+    this.stopMapEdge = onMapEdgeChange(() => {
+      material.needsUpdate = true;
+    });
     this.mesh = new Mesh(new BufferGeometry(), material);
     this.mesh.name = 'edge-band';
     this.mesh.frustumCulled = false;
@@ -384,6 +415,7 @@ export class EdgeBand {
   }
 
   dispose(): void {
+    this.stopMapEdge();
     this.water.mesh.remove(this.mesh);
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();

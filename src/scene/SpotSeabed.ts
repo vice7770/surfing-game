@@ -1,13 +1,14 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
 import { causticLookupPars, causticSunPars, type CausticUniforms } from './CausticMap';
 import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
-import { buildGridGeometry } from './gridGeometry';
+import { buildGridGeometry, type HoleRect } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
-import { canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
+import { DRY_SAND_COLOR, canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
-import { wetSandFragment, wetSandPars } from './water/shoreline';
+import { wetSandFragment, wetSandPars, withNaturalWetSand } from './water/shoreline';
+import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 
 /** Share of the sand's light that is direct sun, which the caustics gather and spread (a rendering choice). */
 const DIRECT_SHARE = 0.6;
@@ -25,7 +26,7 @@ export interface SeabedWater {
 /** Static seabed of a physical spot, shaded from pale sand in the shallows to deep blue-green. */
 export class SpotSeabed {
   readonly mesh: Mesh<BufferGeometry, MeshBasicMaterial>;
-  private readonly shallow = new Color('#d6c69c');
+  private readonly shallow = new Color(DRY_SAND_COLOR);
   private readonly deep = new Color('#2f5f66');
   /**
    * A rock floor in the shallows, where the bed has one (`rockBed.ts`): the sand's colour scaled as the water's rock
@@ -62,6 +63,10 @@ export class SpotSeabed {
     });
     // `?causticSun=on` (round G4), in Rich: the caustics' share is the direct sun's.
     onLookSwitchChange(() => {
+      material.needsUpdate = true;
+    });
+    // `?mapEdge=natural` (round G12): the wet sand read past the water's grid as the water is.
+    onMapEdgeChange(() => {
       material.needsUpdate = true;
     });
   }
@@ -133,9 +138,12 @@ ${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
     : `float seabedLight = causticLightAt( vSeabedWorld.xz );
   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( seabedLight ), ${DIRECT_SHARE.toFixed(2)} * seabedReach );`}
 }${wet && !this.sandTextureEnabled ? wetSandFragment : ''}`);
+      // `?mapEdge=natural` (round G12): the wet sand read past the water's grid as the water is (`wetSandFragment`'s
+      // read, or the sand texture's).
+      if (wet && mapEdgeNatural()) shader.fragmentShader = withNaturalWetSand(shader.fragmentShader);
       SpotSeabed.haze(shader, true);
     };
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? '-wet-sand' : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }
 
@@ -152,8 +160,8 @@ ${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
    * Rebuild on explicit (possibly graded) world axes, e.g. fine under the tank and coarse beyond it; with `rockCover`
    * (0 sand, 1 rock, past 1 darker rock, `rockBed.ts`), the rock's floor in its own colour.
    */
-  setDepthOnGrid(depthAt: (x: number, z: number) => number, xs: number[], zs: number[], rockCover?: (x: number, z: number) => number): void {
-    const geometry = buildGridGeometry(xs, zs);
+  setDepthOnGrid(depthAt: (x: number, z: number) => number, xs: number[], zs: number[], rockCover?: (x: number, z: number) => number, holes?: readonly HoleRect[]): void {
+    const geometry = buildGridGeometry(xs, zs, holes);
     const positions = geometry.getAttribute('position');
     const colors = new Float32Array(positions.count * 3);
     const sandMask = new Float32Array(positions.count);

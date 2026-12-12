@@ -1,0 +1,32 @@
+# 3.9k part 4, in order (tools/queue.py; at most 3 of mine, none started that takes the machine above 8). $SCRATCH is the scratch folder.
+# name|VARIANTS|seed|SWELL|SCRIPTS|EXTRA|BUNDLE|ENV, or cmd|<marker>|<command>. Rows to $SCRATCH/39k4/runs/.
+# Batch A (flat): H1 on T and K, C1 (FLAT_SEQ unset), C5 (the duck probe, old rider, unchanged).
+cmd|$SCRATCH/39k4/runs/flat/h1-T.jsonl|mkdir -p $SCRATCH/39k4/runs/flat && env MODE=flat PRONE=on FLAT_SEQ=bare,duck,fall EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry' OUT=$SCRATCH/39k4/runs/flat/h1-T.jsonl node --max-old-space-size=3200 $SCRATCH/39k4/rep/speed-probe.mjs
+cmd|$SCRATCH/39k4/runs/flat/h1-K.jsonl|mkdir -p $SCRATCH/39k4/runs/flat && env MODE=flat PRONE=on FLAT_SEQ=bare,duck,fall EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&flowW=kinematic' OUT=$SCRATCH/39k4/runs/flat/h1-K.jsonl node --max-old-space-size=3200 $SCRATCH/39k4/rep/speed-probe.mjs
+cmd|$SCRATCH/39k4/runs/flat/c1.jsonl|mkdir -p $SCRATCH/39k4/runs/flat && env MODE=flat PRONE=on EXTRA='&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry' OUT=$SCRATCH/39k4/runs/flat/c1.jsonl node --max-old-space-size=3200 $SCRATCH/39k4/rep/speed-probe.mjs
+cmd|$SCRATCH/39k4/runs/flat/c5.txt|mkdir -p $SCRATCH/39k4/runs/flat && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-probe.mjs > $SCRATCH/39k4/runs/flat/c5.tmp && mv $SCRATCH/39k4/runs/flat/c5.tmp $SCRATCH/39k4/runs/flat/c5.txt
+# Batch B (Canyon falls): H2 on Big vb, s1-3, T then K, PRONE=on (as K0), TAIL=reel+swim:20; then C3 (TAIL unset, K, s1-3).
+h2|b1/T=&deckHollow=dry@1,5|1|big|none:straight|||PRONE=on,TAIL=reel+swim:20
+h2|b1/T=&deckHollow=dry@1,5|2|big|none:straight|||PRONE=on,TAIL=reel+swim:20
+h2|b1/T=&deckHollow=dry@1,5|3|big|none:straight|||PRONE=on,TAIL=reel+swim:20
+h2|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=reel+swim:20
+h2|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=reel+swim:20
+h2|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=reel+swim:20
+c3|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on
+c3|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on
+c3|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on
+# Amendment A2: H2 with TAIL=idle:20 (the board free on its leash for D4), T and K, s1-3.
+h2i|b1/T=&deckHollow=dry@1,5|1|big|none:straight|||PRONE=on,TAIL=idle:20
+h2i|b1/T=&deckHollow=dry@1,5|2|big|none:straight|||PRONE=on,TAIL=idle:20
+h2i|b1/T=&deckHollow=dry@1,5|3|big|none:straight|||PRONE=on,TAIL=idle:20
+h2i|b1/K=&deckHollow=dry@1,5|1|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=idle:20
+h2i|b1/K=&deckHollow=dry@1,5|2|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=idle:20
+h2i|b1/K=&deckHollow=dry@1,5|3|big|none:straight|&cueLater=on&plantFloor=6&flows=three&legTwist=braced&barBreak=vb&flowW=kinematic||PRONE=on,TAIL=idle:20
+# Batch C (Canyon duck and idle): C4 (the copy, flag off, seed 2, 3 min), then H3 T and K s1-3 (3 min of sea each).
+cmd|$SCRATCH/39k4/runs/duck/c4.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 2 --minutes 3 --out $SCRATCH/39k4/runs/duck/c4.md --json $SCRATCH/39k4/runs/duck/c4.json
+cmd|$SCRATCH/39k4/runs/duck/T-s1.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 1 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' --out $SCRATCH/39k4/runs/duck/T-s1.md --rows $SCRATCH/39k4/runs/duck/T-s1.jsonl --json $SCRATCH/39k4/runs/duck/T-s1.json
+cmd|$SCRATCH/39k4/runs/duck/K-s1.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 1 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&flowW=kinematic' --out $SCRATCH/39k4/runs/duck/K-s1.md --rows $SCRATCH/39k4/runs/duck/K-s1.jsonl --json $SCRATCH/39k4/runs/duck/K-s1.json
+cmd|$SCRATCH/39k4/runs/duck/T-s2.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 2 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' --out $SCRATCH/39k4/runs/duck/T-s2.md --rows $SCRATCH/39k4/runs/duck/T-s2.jsonl --json $SCRATCH/39k4/runs/duck/T-s2.json
+cmd|$SCRATCH/39k4/runs/duck/K-s2.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 2 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&flowW=kinematic' --out $SCRATCH/39k4/runs/duck/K-s2.md --rows $SCRATCH/39k4/runs/duck/K-s2.jsonl --json $SCRATCH/39k4/runs/duck/K-s2.json
+cmd|$SCRATCH/39k4/runs/duck/T-s3.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 3 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb' --out $SCRATCH/39k4/runs/duck/T-s3.md --rows $SCRATCH/39k4/runs/duck/T-s3.jsonl --json $SCRATCH/39k4/runs/duck/T-s3.json
+cmd|$SCRATCH/39k4/runs/duck/K-s3.json|mkdir -p $SCRATCH/39k4/runs/duck && node --max-old-space-size=3200 $SCRATCH/39k4/rep/duck-ocean.mjs --seeds 1 --seed-from 3 --minutes 3 --ocean '&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&flowW=kinematic' --out $SCRATCH/39k4/runs/duck/K-s3.md --rows $SCRATCH/39k4/runs/duck/K-s3.jsonl --json $SCRATCH/39k4/runs/duck/K-s3.json

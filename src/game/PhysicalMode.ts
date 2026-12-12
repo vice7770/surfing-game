@@ -1,3 +1,4 @@
+import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import type { StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
@@ -12,6 +13,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
+import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -220,6 +222,17 @@ function clamp(value: number, range: { min: number; max: number }): number {
 const FAR_DEPTH = 60;
 const FAR_SLOPE_LENGTH = 870;
 const FAR_EXTENT = 1500;
+/** How far along shore from the focus the seabed (and its beach) is drawn, m. */
+const SEABED_REACH = 600;
+/** How far inland of the tank's shore row the seabed's land is drawn, m. */
+const LAND_REACH = 30;
+/**
+ * `?mapEdge=natural` (round G12): the height, m, at which the land behind the beach levels off. The beach's slope (1:17
+ * at the Canyon) would stand 90 m high at the land's new end; a backshore 4 m up is a beach berm's height.
+ */
+const NATURAL_LAND_TOP = 4;
+/** `?mapEdge=natural`: past SEABED_REACH the sand is drawn from this z shoreward (a few metres into the sea), m. */
+const NATURAL_SAND_SEAWARD = -20;
 
 export const DEFAULT_PHYSICAL_SETTINGS: PhysicalSettings = {
   spot: 'beach', stage: 2, compute: 'auto', source: 'buoy', significantHeight: 1.4, peakPeriod: 10, directionDegrees: 10, spread: 0.4, tide: 0, windSpeed: 0,
@@ -564,6 +577,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...foamBodyConfig(),
     // `?bandReach=lens` (with `?foamBody=band`): round G14's remembered reach taken from the crest's own lens; drawn only.
     ...bandReachConfig(),
+    // `?mapEdge=natural`: round G12's map limits drawn with no seam; drawn only.
+    ...mapEdgeConfig(),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -661,6 +676,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...exitEarlySwitch(),
     // `?hipLead=compress`: at the stick's onset from centre, with Compress held (not at a reversal, not with Snap), the hip-across rotor throws the upper body away from the steer for a short window; its reaction leans the body and rolls the deck into the turn (step 3.9l, `docs/research/stability/hip-lead/`); opt-in.
     ...hipLeadSwitch(),
+    // `?climbUnder=on`: after a fall, once the hands have the board deck-up and turned, they bring it under the chest (a spring between the chest and its place over the deck, the board taking the opposite, within the hold's caps) before the climb back on; past 1 s of trying, the climb as it ships (step 3.9k part 7, `docs/research/stability/climb-under/`); opt-in.
+    ...climbUnderSwitch(),
     // `?frontPump=on`: the front pump on a button (pad L3 standing, key F): one press drops the legs, then extends them, about 0.5 s, with a push along the board's heading from the stance held (normal 100 %, Crouch 65 %, Compress 35 %, Snap 0), faded from 6 to 10 m/s (step 3.9o, `docs/research/stability/front-pump/`); opt-in. `?frontPump=legs`: the leg-driven press instead: once the body stops rising on its legs, the legs bend and press the board in a smooth 0.05 m dip over 0.6 s (less in deeper stances), the drive from the feet's press (step 3.9p, `docs/research/stability/front-pump-legs/`; provisional); opt-in.
     ...frontPumpSwitch(),
     // `?trunk=mass`: the new surfer's hip rotor folds the mass model's trunk, head and arms about the pelvis, and the drawn trunk stops being a function of leg depth (step 3.5h, rows 1-2 of the engine target), opt-in, to ride.
@@ -1622,6 +1639,16 @@ export function exitEarlySwitch(search?: string): { exitEarly?: 'x1' | 'x2' } {
  * rotor throws the upper body away from the steer for a short window (`AttachedRiderOptions.hipLead`). Anything else, and an
  * online room, today's rider.
  */
+/**
+ * The `?climbUnder=on` dev switch (`SurfZoneConfig.climbUnder`, step 3.9k part 7; `docs/research/stability/climb-under/`):
+ * opt-in. After a fall, once the hands have the board deck-up and turned, they bring it under the chest before the
+ * climb back on (`BoardRecovery`'s `climbUnder`). Anything else, and an online room, today's climb from beside the board.
+ */
+export function climbUnderSwitch(search?: string): { climbUnder?: 'on' } {
+  const v = devParam('climbUnder', search)?.trim().toLowerCase();
+  return v === 'on' ? { climbUnder: v } : {};
+}
+
 export function hipLeadSwitch(search?: string): { hipLead?: 'compress' } {
   const v = devParam('hipLead', search)?.trim().toLowerCase();
   return v === 'compress' ? { hipLead: v } : {};
@@ -2519,6 +2546,8 @@ export class PhysicalMode {
     applyBedFadeConfig(config);
     // Round G9's `?rippleKeep`, the same way (a room's: absent, so off).
     applyRippleKeepConfig(config);
+    // Round G12's `?mapEdge`, the same way (a room's: absent, so off).
+    applyMapEdgeConfig(config);
     this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
@@ -2552,15 +2581,26 @@ export class PhysicalMode {
       this.seabed.setPalette('#dfe6e4', '#a9c3c6');
     } else {
       this.poolScenery.hide();
-      this.seabed.setPalette('#d6c69c', '#2f5f66');
+      this.seabed.setPalette(DRY_SAND_COLOR, '#2f5f66');
     }
     this.farField.mesh.visible = this.shown && !this.atPool;
     this.seabed.useSandTexture(config.spot === 'canyon', config.tide);
+    // `?mapEdge=natural` (round G12): the sand runs along shore as far as the far ocean does (FAR_EXTENT), and inland as
+    // far, levelling off NATURAL_LAND_TOP over the sea; off, it ends SEABED_REACH from the focus along shore (beyond it the
+    // far ocean's dry water, tucked under where the sand would be, is drawn as the beach: glossy and darker than the sand)
+    // and LAND_REACH inland (beyond it the sky's photograph shows).
+    // Past SEABED_REACH it is land and beach alone: under the far ocean's sea the bed would show through the far ocean's
+    // fade into the sky, so the grid leaves it out seaward of NATURAL_SAND_SEAWARD.
+    const natural = mapEdgeNatural() && !this.atPool;
+    const seabedReach = natural ? FAR_EXTENT : SEABED_REACH;
+    const seabedZMin = Math.min(-900, tank.offshore - 300);
+    const sea = (xMin: number, xMax: number) => ({ xMin, xMax, zMin: seabedZMin - 1, zMax: NATURAL_SAND_SEAWARD });
     this.seabed.setDepthOnGrid(
-      bedDepth,
-      gradedAxis(this.focus.x - 600, this.focus.x + 600, windowMin - band, windowMax + band, 2, 30),
-      gradedAxis(Math.min(-900, tank.offshore - 300), tank.shore + 30, tank.offshore, tank.shore, 2, 30),
+      natural ? (x, z) => Math.max(bedDepth(x, z), -NATURAL_LAND_TOP) : bedDepth,
+      gradedAxis(this.focus.x - seabedReach, this.focus.x + seabedReach, windowMin - band, windowMax + band, 2, 30),
+      gradedAxis(seabedZMin, tank.shore + (natural ? FAR_EXTENT : LAND_REACH), tank.offshore, tank.shore, 2, 30),
       rockCover,
+      natural ? [sea(-Infinity, this.focus.x - SEABED_REACH), sea(this.focus.x + SEABED_REACH, Infinity)] : undefined,
     );
     const profile = new FarFieldProfile(surfZoneSea(config), {
       referenceZ: tank.offshore,

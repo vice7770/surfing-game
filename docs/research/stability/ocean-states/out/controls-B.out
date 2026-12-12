@@ -1,0 +1,9 @@
+C3 K s1: PASS - 4846 rows against 4846; 0 unequal in the first 4846
+C3 K s2: PASS - 7837 rows against 7837; 0 unequal in the first 7837
+C3 K s3: PASS - 4885 rows against 4885; 0 unequal in the first 4885
+C3b T s1: PASS - 12876 rows against 12876; 0 unequal in the first 12876
+C3b T s2: PASS - 18194 rows against 18194; 0 unequal in the first 18194
+C3b T s3: PASS - 15333 rows against 15333; 0 unequal in the first 15333
+C3b K s1: PASS - 4846 rows against 4846; 0 unequal in the first 4846
+C3b K s2: PASS - 7837 rows against 7837; 0 unequal in the first 7837
+C3b K s3: PASS - 4885 rows against 4885; 0 unequal in the first 4885

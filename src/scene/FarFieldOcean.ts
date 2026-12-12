@@ -21,6 +21,7 @@ import { CLASSIC_ROUGHNESS, RICH_BASE_ROUGHNESS, waterSpecularPars } from './wat
 import type { FarFieldProfile } from '../wave/FarFieldProfile';
 import { createEdgeBandUniforms, edgeBandPars } from './water/edgeBandGlsl';
 import { horizonHazeUniforms } from './water/horizonHaze';
+import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 import { horizonLookOn, withRichHorizon } from './water/richHorizon';
 import { waterHeightPars } from './WaterSurface';
 import { buildGridGeometry, gradedAxis, type HoleRect } from './gridGeometry';
@@ -94,6 +95,18 @@ void farSeaAt( vec2 xz, float gerstner, out float height, out vec2 slope, out ve
 /** The far ocean's foam: the breaking proxy where its cap cuts the waves, none on dry land. */
 export const FAR_FOAM = 'clamp( ( 1.0 - farCap ) * 1.4, 0.0, 0.85 )';
 
+/**
+ * `?mapEdge=natural` (round G12): the share of the breaking proxy's foam at a point of the far sea, `height` m over the
+ * still water `depth` m deep. Off, the proxy is one even lace from where the cap starts to cut the waves to the shore:
+ * a straight-edged strip beside the tank's surf, whose white rides on its breaking crests. Here a quarter of it stays
+ * (the old foam between the crests), and the rest gathers where the water stands in the upper part of a breaking wave,
+ * whose height is about the breaker index times the depth (`FarFieldProfile`'s cap): white lines that move with the
+ * crests, as the tank's.
+ */
+export function farCrestFoam(height: string, depth: string): string {
+  return `( 0.25 + 0.75 * smoothstep( -0.05, 0.35, ${height} / max( 0.2, 0.78 * ${depth} ) ) )`;
+}
+
 /** How far offshore the far ocean's rim follows the drawn tank before its own sea takes over, m (`farRim`). */
 export const FAR_RIM_FADE = 40;
 
@@ -111,7 +124,7 @@ varying vec3 vWaterWorld;
 `;
 
 // Replaces <beginnormal_vertex>: the far-field sum of every tabulated component.
-const farBeginNormal = /* glsl */ `
+const farBeginNormalText = /* glsl */ `
 vec2 farXZ = ( modelMatrix * vec4( position, 1.0 ) ).xz;
 // Gerstner sharpening fades out within 60 m of the tank so both meshes meet.
 float farGerstnerFade = smoothstep( 0.0, 60.0, length( farXZ - clamp( farXZ, farHole.xz, farHole.yw ) ) );
@@ -147,6 +160,13 @@ vWaterDepth = max( 0.0, farDepth + farHeight );
 vWaterFoam = farDry ? 0.0 : ${FAR_FOAM};
 vWaterFlow = vec2( 0.0 );
 `;
+
+/** `<beginnormal_vertex>`'s replacement; with `?mapEdge=natural` (round G12) its foam gathers on the crests (`farCrestFoam`). */
+function farBeginNormal(natural: boolean): string {
+  return natural
+    ? farBeginNormalText.replace(`vWaterFoam = farDry ? 0.0 : ${FAR_FOAM};`, `vWaterFoam = farDry ? 0.0 : ${FAR_FOAM} * ${farCrestFoam('farHeight', 'farDepth')};`)
+    : farBeginNormalText;
+}
 
 const farFragmentPars = /* glsl */ `
 uniform vec2 farFocus;
@@ -251,7 +271,7 @@ export class FarFieldOcean {
       const rich = this.currentLook === 'rich';
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${farVertexPars}`)
-        .replace('#include <beginnormal_vertex>', farBeginNormal)
+        .replace('#include <beginnormal_vertex>', farBeginNormal(mapEdgeNatural()))
         .replace('#include <begin_vertex>', 'vec3 transformed = vec3( position.x + farShift.x, farHeight, position.z + farShift.y );\nvWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', rich
@@ -273,12 +293,16 @@ export class FarFieldOcean {
       if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
     };
     // The rim's uniforms are taken in at compile (`attachRim`): a new attachment compiles again.
-    material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}` : ''}`;
+    material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${mapEdgeProgramKey()}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}` : ''}`;
     onGlitterChange(() => {
       if (this.currentLook === 'rich') material.needsUpdate = true;
     });
     onRippleKeepChange(() => {
       if (this.currentLook === 'rich') material.needsUpdate = true;
+    });
+    // `?mapEdge=natural` (round G12): the foam on the crests.
+    onMapEdgeChange(() => {
+      material.needsUpdate = true;
     });
     this.mesh = new Mesh(new BufferGeometry(), material);
     this.mesh.frustumCulled = false;

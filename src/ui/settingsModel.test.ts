@@ -213,3 +213,12 @@ describe('the breath meter setting (the wipeout spec, Part B)', () => {
     expect(applyRow(defaultSettings(), 'breathMeter', 'always')).toEqual({ tab: 'gameplay', patch: { breathMeter: 'always' } });
   });
 });
+
+it('lets the player raise beach detail without changing water settings', () => {
+  const initial = defaultSettings();
+  expect(settingsModel('graphics', initial, context).find(row => row.id === 'beachDetail'))
+    .toMatchObject({ kind: 'choice', value: 'medium' });
+  expect(applyRow(initial, 'beachDetail', 'ultra')).toEqual({
+    tab: 'graphics', patch: { ...initial.graphics, preset: 'custom', beachDetail: 'ultra' },
+  });
+});

@@ -1,0 +1,8 @@
+b1 T: 26 windows; pit -9.7, sN 16.9, sM 16.3, sT 12.6, a 7.0, pF 2, fp 52, vW 3.41, aoc 2.64, ff 0.82, cN 0.245, atk 13.8
+   mP -38.6, mB -36.9, mAm -4.2, mRad -67.2, mFr -0.5, mFin -0.1, mRl 0.0, mFro 0.0, mBed 0.0, mSuc 0.0, rG 207.7, rWb -84.2, rWh -0.1, rX 0.0, rIn 24.2, mRid 147.2, mTot -0.1, rCl 0.0, L 283.7, Lz 0.701, B 96.4, Bz 0.449, xr 0.509, xk 0.520, atk 13.8, A 0.3, wA 0.0, wF 1.0
+b1 K: 14 windows; pit -1.1, sN 15.4, sM 12.4, sT 5.3, a 10.9, pF -8, fp -2, vW 3.07, aoc 1.49, ff 0.94, cN 0.246, atk 13.0
+   mP 27.8, mB -33.7, mAm -2.4, mRad -5.3, mFr -0.7, mFin -0.1, mRl 0.0, mFro 0.0, mBed 0.0, mSuc 0.0, rG 228.4, rWb -216.4, rWh 0.0, rX 0.0, rIn -2.6, mRid 12.3, mTot 0.0, rCl 0.0, L 195.6, Lz 0.957, B 192.5, Bz 0.654, xr 0.509, xk 0.520, atk 13.0, A 0.5, wA 0.0, wF 1.3
+m8 T: 21 windows; pit -5.6, sN 15.4, sM 13.7, sT 10.4, a 8.5, pF -1, fp 29, vW 3.29, aoc 2.19, ff 0.81, cN 0.243, atk 13.7
+   mP -18.4, mB -40.2, mAm 0.5, mRad -36.6, mFr -0.6, mFin -0.1, mRl 0.0, mFro 0.0, mBed 0.0, mSuc 0.0, rG 218.5, rWb -131.7, rWh 0.0, rX 0.0, rIn 1.8, mRid 97.7, mTot 0.0, rCl 0.0, L 259.0, Lz 0.771, B 127.0, Bz 0.499, xr 0.509, xk 0.520, atk 13.7, A 0.4, wA 0.0, wF 1.0
+m8 K: 15 windows; pit -0.2, sN 14.7, sM 11.1, sT 5.3, a 10.9, pF -7, fp -4, vW 3.03, aoc 1.39, ff 0.92, cN 0.235, atk 13.6
+   mP 23.3, mB -34.3, mAm -2.7, mRad -5.2, mFr -0.6, mFin -0.1, mRl 0.0, mFro 0.0, mBed 0.0, mSuc 0.0, rG 230.1, rWb -221.2, rWh 0.2, rX 0.0, rIn -2.5, mRid 14.9, mTot 0.0, rCl 0.0, L 174.9, Lz 0.958, B 190.6, Bz 0.653, xr 0.509, xk 0.520, atk 13.6, A 0.5, wA 0.0, wF 1.3

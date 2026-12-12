@@ -1,4 +1,16 @@
 /**
+ * **3.9i: the prone rows** (`PRONE=on`, default off; `docs/research/stability/prone-probe/REGISTRATION.md`). Off, nothing
+ * of it is installed and every row is 3.9g's. On, read-only wrappers of `AttachedRider.beginStep`, `prepare`, `wetForce`
+ * and `finish` (each calls the original with its own arguments, then reads) book the prone rider's pitch moments on the
+ * board by source, and a `q` row per non-twin rider is written from the placing (every 6th frame) and every frame once
+ * the sprint, the take-off window or the pop has come, to the first standing frame: the board's pitch, roll, pitch rate
+ * and attack; the face's fall toward the nose and the bottom's height over the surface at five stations (nose, ¾, middle,
+ * ¼, tail); the place on the face; vW, vG; the flow (`w`, `w0y` with `flowW`, `ub`, `sl`); the hull's forces and their
+ * centres; the rider's and the pair's centre of mass along the board; the paddle's force and its point; and the pitch
+ * moments about the board's centre of mass (the board ledger's `mB` … `mTot`, `mRid`, and the rider's share split as
+ * `rG` weight, `rWb` body water, `rWh` hands, `rX` other, `rIn` inertia, `rCl` = `mRid` − their sum). `MODE=flat` puts
+ * the same rider prone on still water (`PlaneWater`): lying, cruising, sprinting, a `q` row every 6th frame.
+ *
  * **3.9a: `speed-probe.ts`** is 3.8y's `place-probe.ts` with these changes and nothing else (REGISTRATION.md §2). The game's
  * code is not touched; the drives send the game's own inputs, and every addition reads.
  *  (1) **A variant may carry its own whole address and its own scripts.** `name=!<search>@TURN_FOR,HOLD#a+b` : with `!` the
@@ -282,11 +294,12 @@ import { HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, stanceRoom } from '../../..
 import { WOBBLE, wobbleOff } from '../../../../src/physics/wobbleKnobs';
 import type { BoardBody } from '../../../../src/physics/BoardBody';
 import { PhysicalSurfWater } from '../../../../src/physics/PhysicalSurfWater';
+import { PlaneWater } from '../../../../src/physics/PlaneWater';
 import { PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
 import { wettedShare } from '../../../../src/physics/hullForces';
-import { deckHeight } from '../../../../src/physics/riderPosture';
+import { RIDER_PARTS, deckHeight } from '../../../../src/physics/riderPosture';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../../../../src/physics/waveFrame';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest } from '../../../../src/wave/SurfZoneRunner';
@@ -984,6 +997,252 @@ function speedRow(session: RideSession, water: SurfWater, phys: Any, frame: Wave
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// 3.9i: the prone rows (`PRONE=on`), read only. Off, nothing below is installed and every row is 3.9g's.
+// ---------------------------------------------------------------------------------------------------------------
+const PRONE = process.env.PRONE === 'on';
+/**
+ * Per rider, sums over the step's substeps (reset in `beginStep`), N·m·s on the pitch ledger's axis about the board's
+ * centre of mass (`BoardBody.pitchOf`, nose up +), booked beside the game's own lines and never through them:
+ *  - `g` the rider's weight, arm × m g (arm = the rider's centre of mass from the board's, as the solve takes it);
+ *  - `wb`, `wh` the water on the body's seven parts and on the two hands (the paddle): Σ (p − c) × F at each part's own
+ *    point p, c the board's centre of mass (= the rider's arm × F plus the body's own water moment, as `couple` adds both);
+ *  - `x` the rider's other external forces (assist, carry, lean-out, drive), arm × F;
+ *  - `inr` the rider's own inertia carried by the board, −(arm × m Δv + I Δω) over the substep (`finish`);
+ *  - the hands' and the body's water forces (N·s, world) and the hands' |F|-weighted point (world, m·N·s).
+ * Their sum is the board-alone ledger's `rider` residual when the coupling is exact; the row reports the difference.
+ */
+interface ProneSums { g: number; wb: number; wh: number; x: number; inr: number; hF: Vector3; bF: Vector3; hP: Vector3; hW: number; apart: number }
+const proneSums = new Map<AttachedRider, ProneSums>();
+const proneBoards = new Map<AttachedRider, Any>();
+const pq = new Vector3();
+const pr2 = new Vector3();
+function proneCross(ax: number, ay: number, az: number, fx: number, fy: number, fz: number, board: Any): number {
+  return board.pitchOf(ay * fz - az * fy, az * fx - ax * fz, ax * fy - ay * fx);
+}
+if (PRONE) {
+  const AR = AttachedRider.prototype as Any;
+  const beginStep = AR.beginStep;
+  AR.beginStep = function (this: Any, ...a: unknown[]): unknown {
+    proneSums.set(this, { g: 0, wb: 0, wh: 0, x: 0, inr: 0, hF: new Vector3(), bF: new Vector3(), hP: new Vector3(), hW: 0, apart: 0 });
+    return beginStep.apply(this, a);
+  };
+  const prepare = AR.prepare;
+  AR.prepare = function (this: Any, h: number, board: Any, water: unknown): unknown {
+    proneBoards.set(this, board);
+    const out = prepare.call(this, h, board, water);
+    const s = proneSums.get(this);
+    if (s && !this.upright) {
+      const a = this.arm as Vector3;
+      const g = this.gravity as Vector3;
+      s.g += h * proneCross(a.x, a.y, a.z, g.x, g.y, g.z, board);
+      const e = this.external as Vector3;
+      const w = this.waterForce as Vector3;
+      s.x += h * proneCross(a.x, a.y, a.z, e.x - g.x - w.x, e.y - g.y - w.y, e.z - g.z - w.z, board);
+    }
+    return out;
+  };
+  const wetForce = AR.wetForce;
+  AR.wetForce = function (this: Any, slot: number, sample: unknown, wet: number, volume: number, dragArea: number, h: number, ...rest: unknown[]): unknown {
+    const out = wetForce.call(this, slot, sample, wet, volume, dragArea, h, ...rest);
+    const s = proneSums.get(this);
+    const board = proneBoards.get(this);
+    if (s && board && !this.upright) {
+      const f = this.partForce as Vector3;
+      const p = this.partWorld as Vector3;
+      // The board's centre of mass as the solve took it this substep: the rider's position less its arm.
+      const c = pq.copy(this.position).sub(this.arm);
+      const m = h * proneCross(p.x - c.x, p.y - c.y, p.z - c.z, f.x, f.y, f.z, board);
+      if (slot >= RIDER_PARTS.length) {
+        s.wh += m;
+        s.hF.addScaledVector(f, h);
+        const n = f.length() * h;
+        s.hP.addScaledVector(p, n);
+        s.hW += n;
+      } else {
+        s.wb += m;
+        s.bF.addScaledVector(f, h);
+      }
+    }
+    return out;
+  };
+  const finishP = AR.finish;
+  AR.finish = function (this: Any, h: number, board: Any): unknown {
+    const s = proneSums.get(this);
+    const prone = s !== undefined && !this.upright;
+    const v0 = prone ? pr2.copy(this.velocity) : undefined;
+    const w0 = prone ? [this.angularVelocity.x, this.angularVelocity.y, this.angularVelocity.z] : undefined;
+    const out = finishP.call(this, h, board);
+    if (prone && v0 && w0 && s) {
+      const m = this.mass as number;
+      const a = this.arm as Vector3;
+      const dv = v0.subVectors(this.velocity, v0).multiplyScalar(m);
+      const I = this.worldInertia as number[];
+      const dx = this.angularVelocity.x - w0[0];
+      const dy = this.angularVelocity.y - w0[1];
+      const dz = this.angularVelocity.z - w0[2];
+      s.inr -= proneCross(a.x, a.y, a.z, dv.x, dv.y, dv.z, board)
+        + board.pitchOf(I[0] * dx + I[1] * dy + I[2] * dz, I[3] * dx + I[4] * dy + I[5] * dz, I[6] * dx + I[7] * dy + I[8] * dz);
+      if (!this.feasible) s.apart += 1;
+    }
+    return out;
+  };
+}
+const qSample = createWaterSample();
+const qLocal = new Vector3();
+const qWorld = new Vector3();
+/** The surface's fall toward the nose along the board's level heading at a board-frame station z (deg), and the bottom's height over the surface there (m). */
+function proneStation(board: Any, water: SurfWater, z: number, fx: number, fz: number): [number | null, number | null] {
+  const shape = board.shape;
+  const s = Math.min(1, Math.max(0, z / shape.length + 0.5));
+  const p = board.toWorld(qLocal.set(0, shape.curves.rocker(s), z), qWorld);
+  const smp = water.sampleAt(p.x, p.y, p.z, qSample);
+  if (!smp.wet || smp.outsideDomain) return [null, null];
+  return [r(Math.atan(-(smp.slopeX * fx + smp.slopeZ * fz)) * DEG, 3), r(p.y - smp.surfaceY, 4)];
+}
+/**
+ * 3.9i's read-only `q` row, prone (and through the pop-up to the first standing frame): the board's pitch and the face
+ * under it, the flow, the hull's loads and centres, the rider's place, the paddle, and the pitch moments by source.
+ */
+function proneRow(session: RideSession, water: SurfWater, phys: Any | undefined, frame: WaveFrame | undefined): Record<string, unknown> {
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  const shape = board.shape;
+  const L = shape.length as number;
+  const p = board.position as Vector3;
+  const v = board.velocity as Vector3;
+  const smp = water.sampleAt(p.x, p.y, p.z, sSample);
+  const out = smp.outsideDomain;
+  const w = out ? [0, 0, 0] : [smp.flowX, smp.flowY, smp.flowZ];
+  const ub = phys ? meanCurrent(phys, p.x, p.z) ?? [0, 0] : [0, 0];
+  const fwd = sAxis.set(0, 0, 1).applyQuaternion(board.orientation);
+  const pit = Math.asin(Math.max(-1, Math.min(1, fwd.y))) * DEG;
+  const hl = Math.hypot(fwd.x, fwd.z) || 1;
+  const fx = fwd.x / hl;
+  const fz = fwd.z / hl;
+  const fwdV = [fwd.x, fwd.y, fwd.z];
+  const left = qb.set(1, 0, 0).applyQuaternion(board.orientation);
+  const rol = Math.asin(Math.max(-1, Math.min(1, left.y))) * DEG;
+  const upV = qa.set(0, 1, 0).applyQuaternion(board.orientation);
+  const [sN, cN] = proneStation(board, water, L / 2 - 0.02, fx, fz);
+  const [sF, cF] = proneStation(board, water, L / 4, fx, fz);
+  const [sM, cM] = proneStation(board, water, 0, fx, fz);
+  const [sA, cA] = proneStation(board, water, -L / 4, fx, fz);
+  const [sT, cT] = proneStation(board, water, -L / 2 + 0.02, fx, fz);
+  const F = board.forces;
+  const along = (f: Vector3, a: number[]) => f.x * a[0] + f.y * a[1] + f.z * a[2];
+  const upA = [upV.x, upV.y, upV.z];
+  const c = board.pitchCentres;
+  const q = board.pitch;
+  const s = proneSums.get(session.rider as AttachedRider);
+  const tail = -L / 2;
+  const n = (x: number, d: number) => (Number.isFinite(x) ? r(x, d) : null);
+  const mb = board.mass as number;
+  const mr = rd.mass as number;
+  const xrAlong = board.alongOf(rd.position) as number;
+  const xcAlong = board.alongOf(board.centerOfMass) as number;
+  const inv = 1 / STEP;
+  const row: Record<string, unknown> = {
+    ph: session.phase, at: rd.attached ? 1 : 0, spr: r(rd.paddleSprintShare, 3),
+    pit: r(pit, 3), rol: r(rol, 3), wp: r(board.pitchOf(board.angularVelocity.x, board.angularVelocity.y, board.angularVelocity.z) * DEG, 3), atk: n(c.attack, 3),
+    sN, sF, sM, sA, sT, cN, cF, cM, cA, cT, sy: r(smp.surfaceY - p.y, 4),
+    vG: r(Math.hypot(v.x, v.z), 4), vW: r(Math.hypot(v.x - w[0], v.z - w[2]), 4), vH: r((v.x - w[0]) * fx + (v.z - w[2]) * fz, 4), vy: r(v.y, 4),
+    w: [r(w[0], 4), r(w[1], 4), r(w[2], 4)], ub: [r(ub[0], 4), r(ub[1], 4)], sl: [r(smp.slopeX, 5), r(smp.slopeZ, 5)], rg: out ? 'out' : smp.regime, brk: r(smp.breaking, 3),
+    ...(twinWater && phys ? { w0y: out ? 0 : r(twinFlowY(phys, p), 4) } : {}),
+    Fp: v3(F.pressure), Fb: v3(F.buoyancy), Ffr: v3(F.friction), Ffin: v3(F.fins), Fam: v3(F.addedMass),
+    pF: r(along(F.pressure, fwdV), 2), pU: r(along(F.pressure, upA), 2), bU: r(along(F.buoyancy, upA), 2), frF: r(along(F.friction, fwdV), 2),
+    L: r(c.lift, 1), Lz: n(c.liftAt, 4), B: r(c.buoy, 1), Bz: n(c.buoyAt, 4), A: r(c.wetArea, 4), Lw: r(c.wetLength, 4), wA: n(c.wetAft, 4), wF: n(c.wetFore, 4),
+    xr: r(xrAlong - tail, 4), hr: r(board.heightOf(rd.position) - deckHeight(shape, xrAlong), 4), xc: r(xcAlong - tail, 4),
+    xk: r((mb * xcAlong + mr * xrAlong) / (mb + mr) - tail, 4), mb: r(mb, 3), mr: r(mr, 3),
+    mB: r(q.buoyancy, 2), mP: r(q.pressure, 2), mAm: r(q.addedMass, 2), mRad: r(q.radiation, 2), mFr: r(q.friction, 2), mBed: r(q.bed, 2),
+    mFin: r(q.fins, 2), mRl: r(q.rails, 2), mFro: r(q.froth, 2), mSuc: r(q.suction, 2), mGy: r(q.gyro, 3), mTot: r(q.total, 3), mRid: r(q.rider, 2),
+  };
+  if (s) {
+    const sum = (s.g + s.wb + s.wh + s.x + s.inr) * inv;
+    const hF = qWorld.copy(s.hF).multiplyScalar(inv);
+    Object.assign(row, {
+      rG: r(s.g * inv, 2), rWb: r(s.wb * inv, 2), rWh: r(s.wh * inv, 2), rX: r(s.x * inv, 2), rIn: r(s.inr * inv, 2), rCl: r(q.rider - sum, 3), ap: s.apart,
+      hF: v3(hF), hFf: r(along(hF, fwdV), 2), bWF: v3(qLocal.copy(s.bF).multiplyScalar(inv)),
+    });
+    if (s.hW > 0) {
+      const hp = qLocal.copy(s.hP).multiplyScalar(1 / s.hW);
+      const hz = board.alongOf(hp) as number;
+      Object.assign(row, { hz: r(hz - tail, 4), hy: r(board.heightOf(hp) - (shape.curves.rocker(Math.min(1, Math.max(0, hz / L + 0.5))) as number), 4) });
+    }
+  }
+  if (frame) {
+    Object.assign(row, {
+      fv: frame.valid ? 1 : 0, aoc: r(frame.aheadOfCrest, 3), ff: r(frame.faceFraction, 4), fh: r(frame.faceHeight, 3), cs: r(frame.crestSpeed, 3),
+      vSh: r(frame.speedShoreward, 3), vAl: r(frame.speedAlongCrest, 3), dX: r(frame.directionX, 4), dZ: r(frame.directionZ, 4),
+    });
+  }
+  return row;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9i: MODE=flat, the prone board on still water (PlaneWater, 20 m deep), his address's rider: lying still, then the
+// cruising paddle, then the sprint. A `q` row every 6th frame. Read only; the game's own `RideSession`.
+// ---------------------------------------------------------------------------------------------------------------
+/**
+ * 3.9i amendment A1 (REGISTRATION.md §6), `MODE=flat` only: `FLAT_SHIFT=x` (m, default 0, never written at 0) moves the
+ * steady prone body x along the board toward the nose, every part's z by x and its height by the deck's own rise there, and
+ * its centre of mass with it, after `updatePosture` and only while lying still in the prone posture (not climbing, ducking
+ * or in a transition). A probe-only what-if on still water, to size the prone place: it writes the rider's posture, so it is
+ * a diagnostic, never a design, and it is never run on the Canyon.
+ */
+function installFlatShift(x: number): void {
+  const AR = AttachedRider.prototype as Any;
+  const updatePosture = AR.updatePosture;
+  AR.updatePosture = function (this: Any, ...a: unknown[]): unknown {
+    const out = updatePosture.apply(this, a);
+    if (this.phase === 'prone' && !this.climbing && !(this.phaseDuration > 0) && this.duck.press === 0 && this.duck.knee === 0) {
+      const parts = this.parts as Float64Array;
+      const masses = this.partMasses as ArrayLike<number>;
+      let m = 0;
+      let dy = 0;
+      for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+        const z = parts[i * 3 + 2];
+        const rise = deckHeight(this.shape, z + x) - deckHeight(this.shape, z);
+        parts[i * 3 + 1] += rise;
+        parts[i * 3 + 2] = z + x;
+        m += masses[i];
+        dy += masses[i] * rise;
+      }
+      this.localCenter.z += x;
+      this.localCenter.y += dy / m;
+    }
+    return out;
+  };
+}
+function flatMode(): void {
+  if (!PRONE) throw new Error('MODE=flat needs PRONE=on');
+  const SHIFT = Number(process.env.FLAT_SHIFT ?? 0);
+  if (SHIFT !== 0) installFlatShift(SHIFT);
+  const search = `${OWNER}${EXTRA}`;
+  (globalThis as { location?: { search: string } }).location = { search };
+  const settings = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const config = { ...surfZoneConfigFor(settings, 1, true), compute: 'cpu' } as Record<string, unknown>;
+  const opts: Record<string, unknown> = {};
+  for (const key of RIDER_KEYS) if (config[key] !== undefined) opts[key] = config[key];
+  // 3.9k part 4 (H1): `FLAT_SEQ` set, the ocean states on still water instead (unset, nothing below changes).
+  if (process.env.FLAT_SEQ) { oceanFlat(process.env.FLAT_SEQ, opts, search); return; }
+  const LIE = Number(process.env.FLAT_LIE ?? 8);
+  const CRUISE = Number(process.env.FLAT_CRUISE ?? 12);
+  const SPRINT_S = Number(process.env.FLAT_SPRINT ?? 6);
+  const water = new PlaneWater({ depth: 20 });
+  const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+  session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
+  emit({ kind: 'control', mode: 'flat', search, riderOptions: opts, shift: SHIFT, lie: LIE, cruise: CRUISE, sprint: SPRINT_S, boardLength: (session.board as Any).shape.length });
+  const total = Math.round((LIE + CRUISE + SPRINT_S) / STEP);
+  for (let k = 0; k < total; k += 1) {
+    const t = (k + 1) * STEP;
+    const seg = t <= LIE ? 'lie' : t <= LIE + CRUISE ? 'cruise' : 'sprint';
+    session.step(STEP, water, { paddle: seg !== 'lie', sprint: seg === 'sprint', popUp: false, steer: 0 });
+    if ((k + 1) % 6 === 0) emit({ kind: 'q', seg, t: r(t), ...proneRow(session, water, undefined, undefined) });
+  }
+  emit({ kind: 'done' });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // MODE=organic: 3.5z's organic drive (`take-off-stall.ts` `organicMode`), its instruments dropped.
 // ---------------------------------------------------------------------------------------------------------------
 const RIDER_KEYS = [
@@ -992,6 +1251,8 @@ const RIDER_KEYS = [
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
   'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace',
+  // 3.9k part 7: the round's switch (`&climbUnder=on`).
+  'climbUnder',
 ] as const;
 // 3.9a (1): keys a variant may set apart from the base because only the drive reads them (`cueLater`: the cue's speed gate).
 const DRIVE_KEYS = ['cueLater'] as const;
@@ -1072,7 +1333,7 @@ function organicMode(): void {
   }
   interface Rider {
     v: Variant; script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
-    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean; sDone?: boolean;
+    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean; sDone?: boolean; qDone?: boolean;
   }
   interface Trial { placed: number; riders: Rider[]; index: number }
   const trials: Trial[] = [];
@@ -1172,7 +1433,20 @@ function organicMode(): void {
       const rRow = rollRow(session);
       if (rRow) emit({ kind: 'r', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...rRow });
     }
-    if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
+    if (!attached && rider.fellAt === undefined) {
+      rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true;
+      // 3.9k part 4 (H2): with `TAIL`, the rider off its board is stepped on in its own list from the next frame.
+      if (TAIL && !rider.script.twin) tails.push(startTail(session, emit, trial.index, rider.script.name, rider.standAt !== undefined));
+    }
+    // 3.9i: the prone row (PRONE=on), from the placing at every 6th frame, every frame once the sprint, the window or the
+    // pop has come, to the first standing frame (or the rider's first frame off).
+    if (PRONE && !rider.script.twin && !rider.qDone) {
+      const dense = rider.sprinting || rider.todayAt !== undefined || rider.popAt !== undefined;
+      if (dense || Math.round(t / STEP) % 6 === 0) {
+        emit({ kind: 'q', script: rider.script.name, wave: trial.index, t: r(t), dn: dense ? 1 : 0, sp: rider.sprinting ? 1 : 0, win: today ? 1 : 0, cue: cue ? 1 : 0, pop: pop ? 1 : 0, ...proneRow(session, water, physical, frame) });
+      }
+      if (rider.standAt !== undefined || !attached) rider.qDone = true;
+    }
     // 3.9a (3): the speed row, from the frame the cue shows to the ride's end (its first frame off included).
     if (SPEED && !rider.script.twin && rider.cueAt !== undefined && !rider.sDone) {
       emit({ kind: 's', script: rider.script.name, wave: trial.index, ...speedRow(session, water, physical, frame, t, rider.standAt, input as unknown as Record<string, unknown>) });
@@ -1191,7 +1465,9 @@ function organicMode(): void {
   let lastTrigger = Number.NEGATIVE_INFINITY;
   const end = sim.solver.time + PERIODS * config.peakPeriod;
   let waves = 0;
-  while (sim.solver.time < end || active.length > 0) {
+  // 3.9k part 4 (H2): the riders off their boards (`TAIL`); empty without it.
+  const tails: OceanTail[] = [];
+  while (sim.solver.time < end || active.length > 0 || tails.length > 0) {
     sim.step(STEP);
     const t = sim.solver.time;
     if (t < end) {
@@ -1206,6 +1482,11 @@ function organicMode(): void {
         trials.push(trial);
         active.push(trial);
       }
+    }
+    // 3.9k part 4 (H2): the tails first, so a rider that comes off this frame is stepped by its tail from the next.
+    for (let k = tails.length - 1; k >= 0; k -= 1) {
+      stepTail(tails[k], water);
+      if (tails[k].done) tails.splice(k, 1);
     }
     for (let k = active.length - 1; k >= 0; k -= 1) {
       const trial = active[k];
@@ -1233,7 +1514,425 @@ function organicMode(): void {
   for (const v of variants) emitTo(v, { kind: 'done', waves, seconds: (Date.now() - wall) / 1000 });
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9k part 4 (the ocean states, `docs/research/stability/ocean-states/REGISTRATION.md`): two probe-only additions, both
+// off unless their env is set. Read only: start states are set directly (`place`, `separate`), never pushed.
+// H1 `FLAT_SEQ` (MODE=flat): the riderless board, the duck dive and the falls on still water.
+// H2 `TAIL` (MODE=organic): a rider that comes off is stepped on with a swim-back script, in its own list.
+// ---------------------------------------------------------------------------------------------------------------
+type OceanScript = 'idle' | 'swim' | 'reel' | 'both' | 'away';
+const OCEAN_SCRIPTS: readonly OceanScript[] = ['idle', 'swim', 'reel', 'both', 'away'];
+const oSample = createWaterSample();
+const oA = new Vector3();
+const oB = new Vector3();
+const oC = new Vector3();
+const wrapPi = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+/** The swim-back script's input for a session off its board (on it, nothing is pressed). */
+function oceanInput(script: OceanScript, session: RideSession, n: number): Record<string, unknown> {
+  const idle = { paddle: false, popUp: false, steer: 0 };
+  if (session.rider.attached || session.ducking) return idle;
+  const chest = session.surfer.getPartPosition('torso', oA);
+  const c = session.board.centerOfMass;
+  const bearing = Math.atan2(c.x - chest.x, c.z - chest.z);
+  const toward = Math.max(-1, Math.min(1, 2 * wrapPi(bearing - session.surfer.heading)));
+  const away = Math.max(-1, Math.min(1, 2 * wrapPi(bearing + Math.PI - session.surfer.heading)));
+  if (script === 'idle') return idle;
+  if (script === 'swim') return { paddle: true, popUp: true, steer: toward };
+  if (script === 'reel') return { paddle: false, popUp: n === 0, steer: 0, reel: true };
+  if (script === 'both') return { paddle: true, popUp: false, steer: toward, reel: true };
+  return { paddle: true, popUp: false, steer: away };
+}
+/** The board's state on the water: trim, rates, the bottom's height over the surface and the deck's depth at stations, the net vertical water force. */
+function oceanBoard(board: Any, water: SurfWater): Record<string, unknown> {
+  const shape = board.shape;
+  const L = shape.length as number;
+  const fwd = oA.set(0, 0, 1).applyQuaternion(board.orientation);
+  const left = oB.set(1, 0, 0).applyQuaternion(board.orientation);
+  const pit = Math.asin(Math.max(-1, Math.min(1, fwd.y))) * DEG;
+  const rol = Math.asin(Math.max(-1, Math.min(1, left.y))) * DEG;
+  const w = board.angularVelocity as Vector3;
+  const wr = (w.x * fwd.x + w.y * fwd.y + w.z * fwd.z) * DEG;
+  const wq = (w.x * left.x + w.y * left.y + w.z * left.z) * DEG;
+  const hl = Math.hypot(fwd.x, fwd.z) || 1;
+  const [, cN] = proneStation(board, water, L / 2 - 0.02, fwd.x / hl, fwd.z / hl);
+  const [, cM] = proneStation(board, water, 0, fwd.x / hl, fwd.z / hl);
+  const [, cT] = proneStation(board, water, -L / 2 + 0.02, fwd.x / hl, fwd.z / hl);
+  const deck = (z: number): number | null => {
+    const p = board.toWorld(oC.set(0, deckHeight(shape, z), z), oC);
+    return r(water.surfaceAt(p.x, p.z) - p.y, 4);
+  };
+  const F = board.forces;
+  let Fy = 0;
+  for (const k of ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'suction']) Fy += F[k].y;
+  const v = board.velocity as Vector3;
+  const p = board.position as Vector3;
+  const smp = water.sampleAt(p.x, water.surfaceAt(p.x, p.z) - 0.05, p.z, oSample);
+  const fl = smp.wet && !smp.outsideDomain ? [smp.flowX, smp.flowY, smp.flowZ] : [0, 0, 0];
+  return {
+    pit: r(pit, 3), rol: r(rol, 3), wr: r(wr, 2), wq: r(wq, 2), spin: r(w.length(), 3), cN, cM, cT, dM: deck(0), dN: deck(L / 2 - 0.05), dT: deck(-L / 2 + 0.05),
+    y: r(p.y, 4), eta: r(water.surfaceAt(p.x, p.z), 4), vy: r(v.y, 4), vG: r(Math.hypot(v.x, v.z), 4), dr: r(Math.hypot(v.x - fl[0], v.z - fl[2]), 4),
+    fl: [r(fl[0], 4), r(fl[1], 4), r(fl[2], 4)], Fy: r(Fy, 2), bx: r(p.x, 3), bz: r(p.z, 3),
+  };
+}
+/** The person: on the board or off it, the swimmer's state, the cord, the breath, the hold. */
+function oceanPerson(session: RideSession, water: SurfWater): Record<string, unknown> {
+  const s = session.surfer as Any;
+  const row: Record<string, unknown> = {
+    at: session.rider.attached ? 1 : 0, cl: session.rider.climbingOn ? 1 : 0, ph: session.phase, dk: session.ducking ? 1 : 0, rec: session.recovery.state,
+    br: r(session.breath.level, 4), lt: r(session.leash.tension, 1), ls: session.leash.snapped ? 1 : 0,
+  };
+  if (s.active) {
+    const com = s.centerOfMass(oA) as Vector3;
+    const mom = s.linearMomentum(oB) as Vector3;
+    const smp = water.sampleAt(com.x, com.y, com.z, oSample);
+    const fl = smp.wet && !smp.outsideDomain ? [smp.flowX, smp.flowZ] : [0, 0];
+    const chest = s.getPartPosition('torso', oC) as Vector3;
+    Object.assign(row, {
+      cb: r(chest.distanceTo(session.board.centerOfMass), 3), sv: r(Math.hypot(mom.x / s.mass - fl[0], mom.z / s.mass - fl[1]), 3),
+      sy: r(water.surfaceAt(com.x, com.z) - com.y, 3), cg: r(s.controlGain, 3), uw: s.underwater ? 1 : 0, hd: r(s.heading, 3),
+      jv: r(Math.hypot(mom.x / s.mass - session.board.velocity.x, mom.y / s.mass - session.board.velocity.y, mom.z / s.mass - session.board.velocity.z), 3),
+    });
+  }
+  return row;
+}
+/** A swim-back episode's clock: from the separation to the grab, to the climb on, to lying; re-falls, breath, cord. */
+interface SwimClock { t: number; cause?: string; tSep?: number; dSep?: number; tGrab?: number; tOn?: number; onKind?: string; tLie?: number; reFalls: number; brMin: number; ltMax: number; snapped: boolean; rescueAt?: number; wasOn: boolean; out?: number }
+function newSwimClock(): SwimClock {
+  return { t: 0, reFalls: 0, brMin: 1, ltMax: 0, snapped: false, wasOn: true };
+}
+function tickSwimClock(c: SwimClock, session: RideSession, dt: number): void {
+  c.t += dt;
+  const on = session.rider.attached && !session.ducking;
+  if (c.wasOn && !session.rider.attached && !session.ducking) {
+    if (c.tSep === undefined) {
+      c.tSep = c.t;
+      c.cause = session.separation ?? '?';
+      c.dSep = session.surfer.active ? r(session.surfer.getPartPosition('torso', oA).distanceTo(session.board.centerOfMass), 3) ?? undefined : undefined;
+    } else c.reFalls += 1;
+  }
+  if (c.tSep !== undefined && c.tGrab === undefined && session.recovery.state !== 'free') c.tGrab = c.t;
+  if (c.tSep !== undefined && c.tOn === undefined && on && !c.wasOn) { c.tOn = c.t; c.onKind = session.rider.climbingOn ? 'climb' : 'prone'; if (c.tGrab === undefined) c.tGrab = c.t; }
+  if (c.tOn !== undefined && c.tLie === undefined && on && !session.rider.climbingOn && session.phase === 'prone') c.tLie = c.t;
+  c.wasOn = session.rider.attached || session.ducking;
+  if (c.tSep !== undefined) {
+    c.brMin = Math.min(c.brMin, session.breath.level);
+    c.ltMax = Math.max(c.ltMax, session.leash.tension);
+    c.snapped ||= session.leash.snapped;
+    if (c.rescueAt === undefined && session.breath.empty) c.rescueAt = c.t;
+  }
+  if (c.out === undefined && (session.board as Any).outsideDomain) c.out = c.t;
+}
+const swimSummary = (c: SwimClock): Record<string, unknown> => {
+  const since = (x?: number) => (x === undefined || c.tSep === undefined ? null : r(x - c.tSep, 3));
+  return { cause: c.cause ?? null, tSep: r(c.tSep ?? null, 3), dSep: c.dSep ?? null, grab: since(c.tGrab), on: since(c.tOn), onKind: c.onKind ?? null, lie: since(c.tLie), reFalls: c.reFalls, brMin: r(c.brMin, 4), ltMax: r(c.ltMax, 1), snapped: c.snapped ? 1 : 0, rescue: since(c.rescueAt), out: since(c.out) };
+};
+
+/** H1: `FLAT_SEQ=bare,duck,fall` (any of them, in that order): fresh sessions of his rider on still water (`PlaneWater`, 20 m deep). */
+function oceanFlat(seq: string, opts: Record<string, unknown>, search: string): void {
+  const parts = seq.split(',').filter(Boolean);
+  for (const p of parts) if (!['bare', 'duck', 'fall', 'bench'].includes(p)) throw new Error(`FLAT_SEQ: unknown ${p}`);
+  const make = (): { water: PlaneWater; session: RideSession } => {
+    const water = new PlaneWater({ depth: 20 });
+    const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+    session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
+    return { water, session };
+  };
+  emit({ kind: 'control', mode: 'flat', seq: parts, search, riderOptions: opts });
+  if (parts.includes('bare')) {
+    // The riderless board: placed level, the rider taken off it before any step (as the duck's own start does), the
+    // board alone stepped. Settled 15 s; then released at rest from the settled state turned 15 deg in roll, 10 deg in
+    // pitch (nose up), and moved 5 cm down.
+    const { water, session } = make();
+    const board = session.board as Any;
+    board.rider = undefined;
+    const run = (seg: string, seconds: number, every: number): void => {
+      const n = Math.round(seconds / STEP);
+      for (let k = 0; k < n; k += 1) {
+        board.plateAllowed = false;
+        board.step(STEP, water);
+        if ((k + 1) % every === 0) emit({ kind: 'bare', seg, t: r((k + 1) * STEP), ...oceanBoard(board, water) });
+      }
+    };
+    run('settle', 15, 1);
+    const pos = (board.position as Vector3).clone();
+    const q = (board.orientation as Any).clone();
+    const fwd = new Vector3(0, 0, 1).applyQuaternion(q);
+    const left = new Vector3(1, 0, 0).applyQuaternion(q);
+    for (const [seg, axis, angle, dy] of [['roll15', fwd, 15, 0], ['pitch10', left, -10, 0], ['heave5', fwd, 0, -0.05]] as const) {
+      const turn = new (q.constructor as Any)().setFromAxisAngle(axis, (angle * Math.PI) / 180);
+      board.place(pos.clone().add(new Vector3(0, dy, 0)), turn.multiply(q.clone()), new Vector3(), new Vector3());
+      emit({ kind: 'bare', seg, t: 0, ...oceanBoard(board, water) });
+      run(seg, 10, 1);
+    }
+  }
+  if (parts.includes('duck')) {
+    // The duck dive (state 7): 2 s lying, then (cruise) 4 s paddling, then the press held `hold` s, then let go for 10 s.
+    for (const from of ['rest', 'cruise'] as const) for (const hold of [1.5, 3]) {
+      const { water, session } = make();
+      const idle = { paddle: false, popUp: false, steer: 0 };
+      for (let k = 0; k < 120; k += 1) session.step(STEP, water, idle);
+      if (from === 'cruise') for (let k = 0; k < 240; k += 1) session.step(STEP, water, { ...idle, paddle: true });
+      const board = session.board as Any;
+      const seg = `duck${hold}@${from}`;
+      emit({ kind: 'dk', seg, t: 0, ...oceanBoard(board, water), ...oceanPerson(session, water) });
+      const start = oceanBoard(board, water);
+      let end: string | null = null; let endAt: number | null = null; let joinV: number | null = null; let lastJv: number | null = null;
+      let flips = 0; let flipsBig = 0; let lastSign = 0; let lastBig = 0; let rollMax = 0; let deck = 0; let nose = 0; let tail = 0; let pitch03: unknown = null; let brMin = 1;
+      let lost = false; let lieAt: number | null = null;
+      const n = Math.round((hold + 10) / STEP);
+      for (let k = 0; k < n; k += 1) {
+        const t = k * STEP;
+        const wasDucking = session.ducking;
+        session.step(STEP, water, { ...idle, duckDive: t < hold ? 1 : 0 });
+        const b = oceanBoard(board, water);
+        const pr = oceanPerson(session, water);
+        emit({ kind: 'dk', seg, t: r(t + STEP), ...b, ...pr });
+        if (pr.jv !== undefined && session.ducking) lastJv = pr.jv as number;
+        if (Math.abs(t - 0.3) < STEP / 2) pitch03 = b.pit;
+        if (t < hold) {
+          const wr = b.wr as number;
+          const sgn = Math.sign(wr);
+          if (sgn !== 0 && lastSign !== 0 && sgn !== lastSign) flips += 1;
+          if (sgn !== 0) lastSign = sgn;
+          if (Math.abs(wr) > 0.5 * DEG) { if (lastBig !== 0 && sgn !== lastBig) flipsBig += 1; lastBig = sgn; }
+        }
+        rollMax = Math.max(rollMax, Math.abs(b.rol as number));
+        deck = Math.max(deck, (b.dM as number) ?? 0); nose = Math.max(nose, (b.dN as number) ?? 0); tail = Math.max(tail, (b.dT as number) ?? 0);
+        brMin = Math.min(brMin, session.breath.level);
+        if (wasDucking && !session.ducking && end === null) {
+          endAt = r(t + STEP - hold, 3);
+          end = session.rider.attached ? 'hand-back' : session.recovery.state !== 'free' ? 'timeout' : 'grip-lost';
+          joinV = lastJv;
+          if (end === 'grip-lost') lost = true;
+        }
+        if (lieAt === null && end !== null && session.rider.attached && !session.rider.climbingOn && session.phase === 'prone') lieAt = r(t + STEP - hold, 3);
+      }
+      emit({
+        kind: 'dkx', seg, hold, from, speed0: start.vG, pitch0: start.pit, pitch03, deck: r(deck, 3), nose: r(nose, 3), tail: r(tail, 3), rollMax: r(rollMax, 2),
+        flips: r(flips / hold, 2), flipsBig: r(flipsBig / hold, 2), end, endAfterLetGo: endAt, joinV, lieAfterLetGo: lieAt, kept: !lost && (session.rider.attached || session.ducking || session.recovery.state !== 'free') ? 1 : 0, brMin: r(brMin, 4),
+      });
+    }
+  }
+  if (parts.includes('fall')) {
+    // The falls (states 3-6): his rider prone at 4 m/s, or standing at 5 m/s, for 0.5 s, then let go (`separate`) if
+    // still on; then 20 s of a swim-back script.
+    for (const fall of ['prone-fling4', 'standing5'] as const) for (const script of OCEAN_SCRIPTS) {
+      const water = new PlaneWater({ depth: 20 });
+      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      const standing = fall === 'standing5';
+      session.place({ x: 0, z: 0, heading: 0, speed: standing ? 5 : 4, phase: standing ? 'standing' : 'prone', followSurface: true }, water);
+      const seg = `${fall}:${script}`;
+      const clock = newSwimClock();
+      const idle = { paddle: false, popUp: false, steer: 0 };
+      for (let k = 0; k < 30; k += 1) { session.step(STEP, water, idle); tickSwimClock(clock, session, STEP); }
+      if (session.rider.attached) session.separate('balance');
+      // 3.9k part 5: the climb rows (`CLIMB_DIAG=on`; read only).
+      installClimbDiag(session, water, emit, { seg }, () => clock.t);
+      let n = 0;
+      const total = Math.round(20 / STEP);
+      for (let k = 0; k < total; k += 1) {
+        const input = oceanInput(script, session, n);
+        if (!session.rider.attached) n += 1;
+        session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
+        tickSwimClock(clock, session, STEP);
+        climbDiagRow(session, water);
+        if ((k + 1) % 6 === 0) emit({ kind: 'fw', seg, t: r(clock.t), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
+      }
+      emit({ kind: 'fwx', seg, fall, script, ...swimSummary(clock) });
+    }
+  }
+  if (parts.includes('bench')) {
+    // 3.9k part 7 (the climb bench, `docs/research/stability/climb-under/REGISTRATION.md`): falls from a ride on still
+    // water, varied. His rider standing at `speed` m/s, the stick held at `steer` for `hold` s (the board leans into the
+    // carve), then let go (`separate`) if still on; then 20 s of a swim-back script, as `fall`.
+    for (const speed of [4, 5, 6]) for (const steer of [-1, 0, 1]) for (const hold of [0.3, 0.5, 0.8]) for (const script of ['swim', 'reel', 'both'] as const) {
+      const water = new PlaneWater({ depth: 20 });
+      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      session.place({ x: 0, z: 0, heading: 0, speed, phase: 'standing', followSurface: true }, water);
+      const seg = `s${speed}${steer < 0 ? 'R' : steer > 0 ? 'L' : 'C'}${hold}:${script}`;
+      const clock = newSwimClock();
+      const ride = { paddle: false, popUp: false, steer };
+      const steps = Math.round(hold / STEP);
+      for (let k = 0; k < steps; k += 1) { session.step(STEP, water, ride); tickSwimClock(clock, session, STEP); }
+      const fellOwn = !session.rider.attached;
+      if (session.rider.attached) session.separate('balance');
+      installClimbDiag(session, water, emit, { seg }, () => clock.t);
+      let n = 0;
+      const total = Math.round(20 / STEP);
+      for (let k = 0; k < total; k += 1) {
+        const input = oceanInput(script, session, n);
+        if (!session.rider.attached) n += 1;
+        session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
+        tickSwimClock(clock, session, STEP);
+        climbDiagRow(session, water);
+        if ((k + 1) % 6 === 0) emit({ kind: 'fw', seg, t: r(clock.t), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
+      }
+      emit({ kind: 'fwx', seg, fall: 'bench', speed, steer, hold, fellOwn: fellOwn ? 1 : 0, script, ...swimSummary(clock) });
+    }
+  }
+  emit({ kind: 'done' });
+}
+
+/** H2: `TAIL=<script>:<s>` (`reel+swim` is `both`). */
+const TAIL = process.env.TAIL;
+const TAIL_SCRIPT = (TAIL ? (TAIL.split(':')[0] === 'reel+swim' ? 'both' : TAIL.split(':')[0]) : 'both') as OceanScript;
+const TAIL_S = TAIL ? Number(TAIL.split(':')[1] ?? 20) : 0;
+if (TAIL && (!OCEAN_SCRIPTS.includes(TAIL_SCRIPT) || !(TAIL_S > 0))) throw new Error(`TAIL ${TAIL}`);
+interface OceanTail { session: RideSession; emit: (line: unknown) => void; wave: number; script: string; cause: string; stood: number; clock: SwimClock; k: number; n: number; etaPrev?: number; done: boolean }
+function startTail(session: RideSession, emitTo: (line: unknown) => void, wave: number, script: string, stood: boolean): OceanTail {
+  const clock = newSwimClock();
+  clock.tSep = 0;
+  clock.wasOn = false;
+  clock.dSep = session.surfer.active ? r(session.surfer.getPartPosition('torso', oA).distanceTo(session.board.centerOfMass), 3) ?? undefined : undefined;
+  return { session, emit: emitTo, wave, script, cause: session.separation ?? '?', stood: stood ? 1 : 0, clock, k: 0, n: 0, done: false };
+}
+function stepTail(tl: OceanTail, water: SurfWater): void {
+  const { session } = tl;
+  const input = oceanInput(TAIL_SCRIPT, session, tl.n);
+  if (!session.rider.attached) tl.n += 1;
+  // 3.9k part 5: the climb rows (`CLIMB_DIAG=on`; read only).
+  if (tl.k === 0) installClimbDiag(session, water, tl.emit, { script: tl.script, wave: tl.wave }, () => tl.k * STEP);
+  session.step(STEP, water, input as unknown as Parameters<RideSession['step']>[2]);
+  tickSwimClock(tl.clock, session, STEP);
+  tl.k += 1;
+  climbDiagRow(session, water);
+  const p = session.board.position;
+  const eta = water.surfaceAt(p.x, p.z);
+  const dEta = tl.etaPrev === undefined ? null : (eta - tl.etaPrev) / STEP;
+  tl.etaPrev = eta;
+  if (tl.k % 6 === 0) tl.emit({ kind: 'sw', script: tl.script, wave: tl.wave, t: r(tl.k * STEP), dEta: r(dEta, 4), ...oceanPerson(session, water), ...oceanBoard(session.board, water) });
+  if (tl.k * STEP >= TAIL_S - 1e-9) {
+    tl.done = true;
+    tl.emit({ kind: 'swx', script: tl.script, wave: tl.wave, tail: TAIL_SCRIPT, stood: tl.stood, ...swimSummary(tl.clock), cause: tl.cause });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 3.9k part 5 (the re-fall after climbing back on, `docs/research/stability/climb-hold/REGISTRATION.md`): `CLIMB_DIAG=on`,
+// read-only rows on H1's falls and H2's tails. Unset, nothing below is installed and every row is part 4's.
+//   `cj`: each climb on, from a wrapper of `RideSession.climbOn` (it reads, calls the original with its own argument, reads);
+//   `cs`: each separation after the first, from a wrapper of `AttachedRider.separate` (it reads, then calls the original);
+//   `cd`: every step from the first grab on (held, on the board, or free again).
+// Lengths in m in the board's own frame (x to its left, y up, z to the nose; 0 at the board's centre); moments in N·m.
+// The round's switch arms (`&climbLevel=world|water|rail`) were read by the bundle built at 310cc3e1; the switch is out of
+// `src` since (phase 2 stopped, amendment A3), so this file no longer passes the key on.
+// ---------------------------------------------------------------------------------------------------------------
+const CLIMB_DIAG = process.env.CLIMB_DIAG === 'on';
+interface ClimbDiag { emit: (line: unknown) => void; tag: Record<string, unknown>; clock: () => number; grabbed: boolean; onAt?: number; lieAt?: number; climbs: number }
+const climbDiags = new WeakMap<RideSession, ClimbDiag>();
+const climbSample = createWaterSample();
+const dQ = new Vector3(); const dR = new Vector3(); const dS = new Vector3(); const dT = new Vector3();
+const vec = (v: { x: number; y: number; z: number }, n = 3): (number | null)[] => [r(v.x, n), r(v.y, n), r(v.z, n)];
+/** A world vector on the board's own axes. */
+function onBoard(board: Any, world: Vector3, out: Vector3): Vector3 {
+  return out.copy(world).applyQuaternion(board.orientation.clone().invert());
+}
+/** The board's attitude for the climb rows: `oceanBoard`'s, plus the deck normal's vertical part, its yaw rate and the roll and pitch ledgers. */
+function climbBoard(board: Any, water: SurfWater): Record<string, unknown> {
+  const up = dQ.set(0, 1, 0).applyQuaternion(board.orientation).y;
+  const w = onBoard(board, board.angularVelocity, dR);
+  const q = board.roll; const p = board.pitch;
+  // The water's surface under the board (as `RideSession.waterLevel` reads it): `lw`, the deck's normal on the surface's
+  // (1 lying level with the water); `ws`, the surface's slope from the horizontal, degrees; `rw`, the board's roll from
+  // the water's level, degrees (+ its +x rail up, as `rol` from the world's).
+  const under = water.sampleAt(board.position.x, board.position.y, board.position.z, climbSample);
+  const wet = under.wet && !under.outsideDomain && under.normalY > 0;
+  const wn = dS.set(wet ? under.normalX : 0, wet ? under.normalY : 1, wet ? under.normalZ : 0);
+  const deck = dT.set(0, 1, 0).applyQuaternion(board.orientation);
+  const lw = deck.dot(wn);
+  const rw = Math.asin(Math.max(-1, Math.min(1, dT.set(1, 0, 0).applyQuaternion(board.orientation).dot(wn)))) * DEG;
+  return {
+    ...oceanBoard(board, water), up: r(up, 4), wy: r(w.y * DEG, 2), lw: r(lw, 4), ws: r(Math.acos(Math.max(-1, Math.min(1, wn.y))) * DEG, 2), rw: r(rw, 2),
+    rl: { b: r(q.buoyancy, 2), p: r(q.pressure, 2), am: r(q.addedMass, 2), rad: r(q.radiation, 2), fr: r(q.friction, 2), fin: r(q.fins, 2), rail: r(q.rails, 2), rid: r(q.rider, 2), tot: r(q.total, 2) },
+    pl: { b: r(p.buoyancy, 2), p: r(p.pressure, 2), am: r(p.addedMass, 2), rad: r(p.radiation, 2), fr: r(p.friction, 2), rid: r(p.rider, 2), tot: r(p.total, 2) },
+  };
+}
+/** The swimmer against the board: the centre of mass, chest and arms in the board's frame, its velocity against the board's there, its spin. */
+function climbSwimmer(session: RideSession): Record<string, unknown> {
+  const s = session.surfer as Any; const board = session.board as Any;
+  const com = s.centerOfMass(dQ) as Vector3;
+  const comL = board.toLocal(com, dR).clone();
+  const mom = s.linearMomentum(dS) as Vector3;
+  const rel = onBoard(board, mom.clone().divideScalar(s.mass).sub(board.velocityAt(com, dT)), dT).clone();
+  const part = (name: string): (number | null)[] => vec(board.toLocal(s.getPartPosition(name, dQ), dR));
+  const spin = onBoard(board, s.spin(dQ), dR).clone();
+  const fwd = dS.set(0, 0, 1).applyQuaternion(board.orientation);
+  return {
+    sc: vec(comL), ch: part('torso'), pv: part('pelvis'), hL: part('leftArm'), hR: part('rightArm'), rv: vec(rel), ssp: vec(spin, 2),
+    yawE: r(wrapPi(s.heading - Math.atan2(fwd.x, fwd.z)) * DEG, 1), cg: r(s.controlGain, 3), uw: s.underwater ? 1 : 0,
+    ll: r(session.leash.length, 3), ld: r(session.leash.distance, 3), le: session.leash.end, lr: session.leash.reeling ? 1 : 0, lt: r(session.leash.tension, 1),
+  };
+}
+/** The rider on the board: where the body is against where the posture puts it, the contact, the water on the body, its moments on the board. */
+function climbRider(session: RideSession): Record<string, unknown> {
+  const rd = session.rider as Any; const board = session.board as Any;
+  const W = rd.mass * G;
+  const b = board.toLocal(rd.position, dQ).clone();
+  const J = onBoard(board, rd.stepImpulse, dR).clone();
+  const wf = onBoard(board, rd.waterForce, dS).clone();
+  // The moment of the rider's weight and water about the board's centre of mass (the last substep's), on the board's long
+  // axis (+ lifts its +x rail, as the roll ledger) and lateral axis (+ lifts the nose, as the pitch ledger).
+  const arm = dT.subVectors(rd.position, board.centerOfMass);
+  const f = new Vector3(rd.waterForce.x, rd.waterForce.y - W, rd.waterForce.z);
+  const m = arm.clone().cross(f).add(rd.waterMoment);
+  const fwd = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+  const left = new Vector3(1, 0, 0).applyQuaternion(board.orientation);
+  const lt = rd.limitTime;
+  return {
+    cl: rd.climbing ? 1 : 0, ps: rd.phaseDuration > 0 ? r(rd.phaseTime / rd.phaseDuration, 3) : null,
+    b: vec(b), g: vec(rd.localCenter), pe: r(rd.postureError, 3), lim: rd.limit, ltm: [r(lt.flight, 3), r(lt.tip, 3), r(lt.slip, 3), r(lt.impact, 3)],
+    fli: r(rd.flightTime, 3), ic: rd.inContact ? 1 : 0, fe: rd.feasible ? 1 : 0, bal: r(rd.balance.x, 3),
+    J: [r(J.x / (STEP * W), 3), r(J.y / (STEP * W), 3), r(J.z / (STEP * W), 3)], by: r(rd.buoyancy.y / W, 3), wf: vec(wf, 1),
+    mR: r(m.dot(fwd), 1), mP: r(-m.dot(left), 1), rwl: r(Math.asin(Math.max(-1, Math.min(1, left.dot(rd.waterUp)))) * DEG, 2),
+    rv: vec(onBoard(board, dS.subVectors(rd.velocity, board.velocityAt(rd.position, dQ)), dR)),
+  };
+}
+function installClimbDiag(session: RideSession, water: SurfWater, emitTo: (line: unknown) => void, tag: Record<string, unknown>, clock: () => number): void {
+  if (!CLIMB_DIAG || climbDiags.has(session)) return;
+  const d: ClimbDiag = { emit: emitTo, tag, clock, grabbed: false, climbs: 0 };
+  climbDiags.set(session, d);
+  const s = session as Any; const rd = session.rider as Any; const board = session.board as Any;
+  const climbOn = s.climbOn;
+  s.climbOn = function wrapped(fromWater?: boolean): void {
+    const sv = session.surfer as Any;
+    const parts: (number | null)[][] = [];
+    for (const name of RIDER_PARTS) parts.push(vec(board.toLocal(sv.getPartPosition(name, dQ), dR)));
+    // 3.9k part 7: with `climbUnder` on, the recovery's read-out (`BoardRecovery.underReport`) at the join; absent when off.
+    const rec = session.recovery as Any;
+    const ur = rec.options?.climbUnder ? { ur: { ...rec.underReport } } : {};
+    const pre = { ...climbSwimmer(session), parts, wb: vec(onBoard(board, board.angularVelocity, dQ), 2), al: session.recovery.aligned ? 1 : 0, ...climbBoard(board, water), ...ur };
+    climbOn.call(session, fromWater);
+    d.climbs += 1; d.onAt = d.clock() + STEP; d.lieAt = undefined;
+    const rm = session.remount;
+    d.emit({
+      kind: 'cj', ...d.tag, t: r(d.clock() + STEP), n: d.climbs, fromWater: fromWater ? 1 : 0, pre,
+      post: { g: vec(rd.localCenter), wb: vec(onBoard(board, board.angularVelocity, dQ), 2), rv: vec(onBoard(board, dS.subVectors(rd.velocity, board.velocity), dR)), vb: vec(board.velocity), before: vec(rm.before, 2), after: vec(rm.after, 2) },
+    });
+  };
+  const separate = rd.separate;
+  rd.separate = function wrapped(cause: string): void {
+    d.emit({
+      kind: 'cs', ...d.tag, t: r(d.clock() + STEP), cause, ft: rd.fallTest ?? null, sinceOn: d.onAt === undefined ? null : r(d.clock() + STEP - d.onAt, 3),
+      sinceLie: d.lieAt === undefined ? null : r(d.clock() + STEP - d.lieAt, 3), ...climbRider(session), ...climbBoard(board, water),
+    });
+    separate.call(rd, cause);
+  };
+}
+/** After a step: the lie's time, and the `cd` row from the first grab on. */
+function climbDiagRow(session: RideSession, water: SurfWater): void {
+  const d = climbDiags.get(session);
+  if (!d) return;
+  const on = session.rider.attached && !session.ducking;
+  if (!d.grabbed && (on || session.recovery.state !== 'free')) d.grabbed = true;
+  if (!d.grabbed) return;
+  if (on && d.lieAt === undefined && !session.rider.climbingOn && session.phase === 'prone') d.lieAt = d.clock();
+  const base = { kind: 'cd', ...d.tag, t: r(d.clock()), at: on ? 1 : 0, rec: session.recovery.state };
+  if (on) d.emit({ ...base, ...climbRider(session), ...climbBoard(session.board, water) });
+  else if ((session.surfer as Any).active) d.emit({ ...base, al: session.recovery.aligned ? 1 : 0, ...climbSwimmer(session), ...climbBoard(session.board, water) });
+}
+
 void Vector3;
 if (MODE === 'tw') testWaveMode();
 else if (MODE === 'organic') organicMode();
+else if (MODE === 'flat') flatMode();
 else throw new Error(`unknown MODE ${MODE}`);
