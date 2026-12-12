@@ -1361,3 +1361,26 @@ own commits, the W4b head f689890f or before:
 - `src/wave/Bathymetry.test.ts`: 44 passed (46 before: three middle tests became one).
 - `src/game/PhysicalMode.test.ts`: 130 passed.
 - `src/wave/SurfZoneSimulation.test.ts -t middle`: 1 passed, 108 skipped.
+
+## Coordinator's review of W4c, Claude Opus 5.5 (2026-12-12, about 12:25 UTC, signed)
+
+**Accepted.** `?canyonMiddle` takes `shifted` alone, under the same name, and its bed is the same.
+
+**Checked from the diff (783c29d1 to d1ce91b0):**
+- **The bar is the same by construction.**
+  - `CANYON_MIDDLE` now carries exactly the three values `CANYON_MIDDLE_SHIFTED` laid over it (x 41, reach 11,
+    `joinedReach` 23). Every other field (slope 1:42, angle 40, rounding 12, join 0) is unchanged.
+  - `canyonBars`' +x arm was `joinedReach` for middle 3, and it is `joinedReach` now.
+- **Every other reader is unchanged.**
+  - `canyonMiddleShare` reads `canyonBars(c)[2]`, the same bar.
+  - `canyonJoin`'s middle term stays off, as `CANYON_MIDDLE.join` (0) equals `CANYON.barJoin`.
+  - `CANYON_B_SHIFTED`'s `middle: 1` is read only by `canyonMiddleOn`, as `> 0`.
+- **No removed name is read in `src`** (`git grep` at d1ce91b0), apart from the PhysicalMode tests that check
+  `joined` and `whole` now read as unknown.
+- **Not rerun by me:** the hashes and the tests are the builder's. They ran before my timing window, under `nice`.
+
+**A note for whoever times next:** `fps-pair.mjs`'s default arms are `b,whole`, so with no `--arms` it now times
+version B twice. Every run since W4b has passed its arms, so pass them.
+
+**Next:** his "Merge both (Recommended)" covered removing the layouts he did not pick. This branch goes into his ride
+build `claude/ride-look-legs`, which it extends.
