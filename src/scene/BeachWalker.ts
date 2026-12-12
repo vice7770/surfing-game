@@ -216,6 +216,10 @@ export class BeachWalker {
     const far = this.feet[other];
     const near = this.feet[preferred];
     const { x, z } = this.position;
+    // Full mapping: its leading foot lands well ahead of the hips (the mapped reach at heel strike), so a far foot
+    // that is ahead is not holding the step back; lifting it again would swing it in place while the trailing foot
+    // pins the hips at its reach (the walk stuck after a turn from standing).
+    if (this.fullRig && (far.x - x) * Math.sin(this.heading) + (far.z - z) * Math.cos(this.heading) > 0) return preferred;
     const farReach = Math.hypot(far.x - x, far.z - z);
     const nearReach = Math.hypot(near.x - x, near.z - z);
     return farReach > 0.24 && farReach > nearReach + 0.055 ? other : preferred;

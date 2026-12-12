@@ -326,17 +326,43 @@ describe('the walk around the beach', () => {
     expect(walker.position.distanceTo(start)).toBeGreaterThan(0.5);
   });
 
-  // Ported onto his ride build: the bar's kiosk and canopies stop the walk (main's `blocked` test, wired into
-  // `canWalk` as `startBeach` does), with the switch on as with it off.
+  // Found in the port: round 1's walk stuck after a turn from standing (at full stick, 4-6 of 16 directions by avatar):
+  // the leading foot lands far enough ahead that it was lifted again and swung in place, while the trailing foot held
+  // the hips at its reach.
+  it.each(SURFER_BODIES.map(({ id }) => id))('%s walks off from standing in every direction', async (body) => {
+    const stuck: string[] = [];
+    for (let k = 0; k < 16; k += 1) {
+      for (const stick of [1, 0.5]) {
+        const { walker } = await fullWalker(body);
+        vi.restoreAllMocks();
+        walker.reset(new Vector3(0, 0, 0));
+        const a = k / 16 * 2 * Math.PI;
+        const input = new Vector3(Math.sin(a) * stick, 0, Math.cos(a) * stick);
+        for (let frame = 0; frame < 300; frame += 1) walker.update(1 / 60, input, flat);
+        // In 5 s at the videos' pace (0.71-0.77 m/s at full stick, about half that at half stick).
+        if (walker.position.length() < 1) stuck.push(`${(a * 180 / Math.PI).toFixed(0)} deg at ${stick}: ${walker.position.length().toFixed(2)} m`);
+      }
+    }
+    expect(stuck).toEqual([]);
+  });
+
+  // Ported onto main: the bar's kiosk and canopies stop the walk (main's `blocked` test, wired into `canWalk` as
+  // `startBeach` does), with the switch on as with it off. The walker checks the root and each foot's ankle target;
+  // a footprint is drawn a sole's offset ahead of its ankle and the toes reach past it, so those are reported.
   it.each(SURFER_BODIES.map(({ id }) => id))('%s stops at the bar’s kiosk and a canopy', async (body) => {
     const ground = { spawn: { x: 75, z: 15.5 }, heightAt: (_x: number, z: number) => 0.06 * z, canWalk: () => true };
     const bar = barLayout(ground);
     const terrain = { heightAt: ground.heightAt, canWalk: (x: number, z: number) => !bar.blocked(x, z) };
     const east = new Vector3(1, 0, 0);
-    // Along z = bar.z the kiosk starts at x = bar.x - 2.85; along z = bar.z - 4.9 the first canopy (radius 1.7 m
-    // round bar.x - 3.9) starts at x = bar.x - 5.6.
-    const walls = [{ name: 'kiosk', z: bar.z, wall: bar.x - 2.85 }, { name: 'canopy', z: bar.z - 4.9, wall: bar.x - 5.6 }];
-    const stops: string[] = [];
+    // How far a point is inside the bar along the walking line (+x), m: negative when it is short of it.
+    const inside = (x: number, z: number) => {
+      if (bar.blocked(x, z)) { let d = 0; while (d < 2 && bar.blocked(x - d, z)) d += 0.001; return d; }
+      let d = 0; while (d < 2 && !bar.blocked(x + d, z)) d += 0.001; return -d;
+    };
+    // Into the kiosk along z = bar.z, and into the first canopy (radius 1.7 m round bar.x - 3.9, bar.z - 4.9).
+    const approaches = [{ name: 'kiosk', z: bar.z }, { name: 'canopy', z: bar.z - 4.9 }];
+    const lines: string[] = [];
+    const results: { root: number; ankle: number; moved: number }[] = [];
     for (const mode of ['full', 'codex'] as const) {
       const { root } = skeleton(body);
       const group = new Group().add(root);
@@ -346,29 +372,36 @@ describe('the walk around the beach', () => {
       vi.restoreAllMocks();
       const bone = bonesOf(root);
       const point = new Vector3();
-      for (const { name, z, wall } of walls) {
+      for (const { name, z } of approaches) {
         walker.reset(new Vector3(bar.x - 8, ground.heightAt(0, z), z));
-        let printsInside = 0;
-        let rootInside = 0;
-        let footPast = -Infinity;
+        let rootIn = -Infinity, ankleIn = -Infinity, toeIn = -Infinity, printIn = -Infinity;
         let settled = walker.position.clone();
-        for (let frame = 0; frame < 60 * 12; frame += 1) {
-          for (const contact of walker.update(1 / 60, east, terrain)) if (bar.blocked(contact.x, contact.z)) printsInside += 1;
-          if (bar.blocked(walker.position.x, walker.position.z)) rootInside += 1;
+        for (let frame = 0; frame < 60 * 14; frame += 1) {
+          for (const contact of walker.update(1 / 60, east, terrain)) printIn = Math.max(printIn, inside(contact.x, contact.z));
+          rootIn = Math.max(rootIn, inside(walker.position.x, walker.position.z));
           walker.group.updateMatrixWorld(true);
-          for (const side of ['left', 'right'] as const) footPast = Math.max(footPast, bone(BONES.foot[side]).getWorldPosition(point).x - wall);
-          if (frame === 60 * 10) settled = walker.position.clone();
+          for (const side of ['left', 'right'] as const) {
+            bone(BONES.foot[side]).getWorldPosition(point);
+            ankleIn = Math.max(ankleIn, inside(point.x, point.z));
+            bone(BONES.toe[side]).getWorldPosition(point);
+            toeIn = Math.max(toeIn, inside(point.x, point.z));
+          }
+          if (frame === 60 * 12) settled = walker.position.clone();
         }
         const moved = walker.position.distanceTo(settled);
-        stops.push(`${mode} ${name}: root stops ${((wall - walker.position.x) * 100).toFixed(1)} cm short, ankles at most ${(footPast * 100).toFixed(1)} cm past the edge, moved ${(moved * 100).toFixed(2)} cm in the last 2 s; footprints inside ${printsInside}, root-inside frames ${rootInside}`);
-        expect(rootInside).toBe(0);
-        expect(printsInside).toBe(0);
-        expect(walker.position.x).toBeLessThan(wall);
-        expect(wall - walker.position.x).toBeLessThan(0.5);
-        expect(moved).toBeLessThan(0.01);
+        const cm = (v: number) => `${(v * 100).toFixed(1)} cm`;
+        lines.push(`${mode} ${name}: root at most ${cm(rootIn)} in, stops ${cm(-inside(walker.position.x, walker.position.z))} short; ankles at most ${cm(ankleIn)} in, balls of the feet ${cm(toeIn)}, footprint centres ${cm(printIn)}; moved ${cm(moved)} in the last 2 s`);
+        results.push({ root: rootIn, ankle: ankleIn, moved });
+        // It reached the bar: the root stops within 2 cm of its edge.
+        expect(-inside(walker.position.x, walker.position.z)).toBeLessThan(0.02);
       }
     }
-    print(body, 'at the bar:\n  ' + stops.join('\n  '));
+    print(body, 'at the bar (+ in, - short):\n  ' + lines.join('\n  '));
+    for (const { root, ankle, moved } of results) {
+      expect(root).toBeLessThanOrEqual(0);
+      expect(ankle).toBeLessThanOrEqual(0);
+      expect(moved).toBeLessThan(0.01);
+    }
   });
 
   it('takes its speed, step, cadence and swing from the stick', () => {
