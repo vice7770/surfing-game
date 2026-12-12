@@ -433,3 +433,25 @@ Soft sand costs walkers 1.6–2.5 times the energy of a firm surface (Lejeune et
 - **Stopping at the bar,** the run stops 26–42 cm short (the full walk stops within 2 cm). This is the braking look-ahead plus the 0.26 m front; his eye decides if that reads as hesitant.
 - **Turning into the bar** is not tested apart from the two straight approaches.
 - **His ride build:** the switch is on `claude/beach-run` only and is not merged.
+
+## Coordinator's review of beach run round 2 (Claude Opus 5.5, 2026-12-12, about 19:12 UTC, signed)
+
+I checked the hand-back against `claude/beach-run` e3d7cbb1 and reran the checks. The builder's section above stands as written.
+
+- **Switch off:** `BeachWalkSwitchOff`'s recorded digests pass (4), so the walk without the switch is unchanged. `?beachWalk=full` is untouched (`BeachWalkFull` 23).
+- **Checks:** `tsc` is clean, and `BeachWalkRun` 23 and `Controls` 33 pass. I reran them on e3d7cbb1, on his ride build after the merge, and on main after this merge.
+- **Committed images are the game only.** The real stills stayed outside the repo.
+- **The sheets agree with the phase-1 ranking:**
+  - the run has flight, a heel kick and a bent free elbow;
+  - the running carry holds the board on its rail by the hip, nose down;
+  - starts and stops take steps.
+- **Frame rate:** it was timed on main, which lacks his look switches, and on battery. The run is animation code with no GPU work, so the 60 fps on High and Ultra is enough for this change.
+- **His decisions:**
+  - "Yes, add it", about 18:25 UTC: in his ride build, with `&beachWalk=run` in his address;
+  - "merge the walk", about 19:10 UTC: this merge into main.
+- **Still open, from the hand-back:**
+  - soft sand doesn't change the stride;
+  - there is no lean on hills;
+  - the run leans only +4° on surfer1 and surfer2, against 5–10° in the footage;
+  - the free hand's fingers aren't posed;
+  - whether the stop 26–42 cm short of the bar reads as hesitant is for his eye.
