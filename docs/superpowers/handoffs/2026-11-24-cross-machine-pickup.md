@@ -5,6 +5,30 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-12, about 09:20 UTC (wave track): W4b is handed back and reviewed. `shifted` passes the catch, the flow, the step, the frame rate and the 109 tests; the recommendation to him stays `shifted`; "Which middle for the Canyon?" waits for his pick.**
+  - **Branch:** `claude/canyon-middle` f689890f. W4b's record is 50ae5d5b; my signed review is f689890f, both at the end of `docs/research/canyon-middle-2026-12-12/README.md`. `src/` is unchanged since 78e1bdc2.
+  - **Passes on `shifted`:**
+    - the catch, 38 of 52 (the line 33; B 35; `whole` failed with 31);
+    - the flow over 1800 s: largest mean 0.66 m/s, take-off Hs drift −3.1 %, edge chevrons within 0.94° (`whole` failed by 0.02°);
+    - the step, +0.6 % at the median against B;
+    - the frame rate at his address, 60 fps in all 16 samples, sea 0.998–1.002;
+    - `SurfZoneSimulation.test.ts`, 109 of 109.
+  - **Lines passed of 22, `shifted` against `whole`:**
+    - his settings pooled 15 against 12;
+    - Practice with the default rule 16 against 16;
+    - Big 15 against 17 (corrected from the hand-back's 16);
+    - Small 15 against 16;
+    - his rule at Medium 11 against 13;
+    - Medium with the default rule 14 against 17.
+  - **Its fails where `whole` passes**, recorded as found:
+    - the middle waves 40 m wide after 2 s at Practice and Big, under the default rule only (under his rule 0 of 38);
+    - Big's lines into the bowl, 4 short at u 72.5;
+    - Small's right-hand exit and +x peel;
+    - his rule at Medium: the bowl's first ξb bin, bowl onsets −9 %, patch frames 28 %.
+  - **Corrected in my review:** the right-hand exit is a seed effect, not `shifted`'s win. At his settings pooled it is `shifted` 37 %, `whole` 41 %, B 76 %.
+  - **The dip** stays under 4.5 m across the surf zone on every layout (`shifted` 2.46 m at z −60). That is the predicted join, his decision.
+  - **Still his:** the join, the right-hand exit (about half of today's on both), the third readout peak (90 % "a right" at his settings), the colour edge at x 18–30, and his own ride.
+  - **At his word:** merge his pick into the ride build, serve it on 5193 with `&canyonMiddle=<his pick>`, and drop the values he did not pick and `rips`.
 - **Status, 2026-12-12, about 07:03 UTC (look track): G14 is handed back and reviewed. The fix clears the foam band from the dry beach; step (c) behind `?bandReach=lens` also clears the bowl's comb; "Use the foam fix?" waits for his pick.**
   - **Branch:** `claude/foam-edge` 36d111f3. The fix is 7c7caa80; (c) is 522abd8f; the flicker check is af330353; my signed review is 36d111f3.
   - **The cause** is G11 phase 0d's crest memory in `src/wave/drawnBand.ts`:
