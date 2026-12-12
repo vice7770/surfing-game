@@ -269,3 +269,32 @@ The locked cap's few 3-frame gaps sit where Chrome skipped a callback. No cap ca
 - [ab-check.mjs](ab-check.mjs): the live A/B's arms, with which cap reproduces each sample. [counterfactual.mjs](counterfactual.mjs): today's cap over an arm's callbacks.
 - [idle.mjs](idle.mjs): holds the page in the debugger for N seconds. [buffer-stacks.mjs](buffer-stacks.mjs) and [attribute-churn.mjs](attribute-churn.mjs): the side finding.
 - Runs: `smoke`, `ultra-long`, `survey`, `high-long` and `ab-1-today` to `ab-4-today`. Each has the summary (`.json.gz`), the raw callbacks (`.raw.jsonl.gz`, gunzip before the replay) and the replay (`.replay.json`). The machine records keep load, power state, thermal state and Chrome's own processes only.
+
+## Coordinator's review, Claude Opus 5.5 (2026-12-12, about 17:02 UTC, signed)
+
+I checked the hand-back against the code, the tests and the saved runs. The builder's text above stands as written.
+
+**The cause is accepted.** It is the 60 fps cap's rigid clock against Chrome's early rAF timestamps.
+- At 6f761ac1, `advanceFrameClock` steps the clock by whole intervals from the first drawn frame, and `frameDue` allows 1 ms of slack.
+- An early timestamp that lands inside that slack skips one display frame. The next one catches up.
+- That makes pairs of 25 and 8.3 ms at the same 60 fps, which is the measured symptom.
+
+**The switch is accepted for his decision.**
+- With `?frameCap=lock` off, `lockedCap` is undefined and today's `frameDue`/`advanceFrameClock` lines run unchanged. Only that branch reads `lastRender`.
+- `tsc` is clean, and `frameLimit.test.ts` passes 10 of 10 (rerun by me on a1844985).
+
+**The A/B is confirmed** from `ab-*.json.gz`. The four arms ran 30 samples of 10 s each.
+
+| Arm | 1 or 3 display-frame gaps per 10 s | Frames per 10 s | Lowest sea rate | Guard |
+| --- | --- | --- | --- | --- |
+| Today | 65.5 / 65.4 | 600.2 | 0.986 | stepped to 0.85 |
+| Fix | 0 / 0 | 600.2 | 0.997 | stayed at 1.0 |
+| Fix | 0 / 0 | 600.2 | 0.993 | stayed at 1.0 |
+| Today | 63.8 / 63.7 | 600.2 | 0.977 | stepped to 0.85 |
+
+- Under today's cap, the guard's 2 s readings dipped to 0.84–0.95 while the 10 s sea rate stayed 0.98–1.01. So the guard's step-down on Ultra looks like a reading of the uneven frames, not a sea that fell behind. That cause stays open.
+- With the fix, Ultra stays at full scale. That is a visible change (sharper, about 1–2 ms more GPU per frame), so it goes to his eye with the fix.
+
+**Put to him:** a yes or no on `?frameCap=lock` in his ride build and address, with the chart (the A/B and the 40-minute cycle).
+
+**Noted, not urgent:** `LipSheetMesh` and `EdgeWhitewater` create new buffer attributes every snapshot or frame. Memory and GPU time stayed flat, so this is a later cleanup.
