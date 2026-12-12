@@ -18,6 +18,8 @@ export type { BeachFootContact } from './BeachWalkRig';
 export interface BeachWalkerTerrain {
   heightAt(x: number, z: number): number;
   canWalk(x: number, z: number, from?: { x: number; z: number }): boolean;
+  /** How firm the sand is (1 wet, 0 soft and dry); read only by `?beachWalk=run` (round 3). */
+  firmnessAt?(x: number, z: number): number;
 }
 
 const WALK_SPEED = 1.24;

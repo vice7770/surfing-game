@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import type { BeachFootContact, BeachFootPlacement } from './BeachWalkRig';
 import type { BeachRunPose } from './BeachRunRig';
-import { ACCELERATION, BRAKING, createRunGait, paceToSpeed, runGait, turnRate, type RunGait } from './beachRunGait';
+import { BRAKING, createRunGait, groundAcceleration, groundSpeedShare, paceToSpeed, runGait, turnRate, type GroundFeel, type RunGait } from './beachRunGait';
 
 /**
  * Beach run round 2 (`?beachWalk=run`): the walk-to-run stepping. Unlike the walk's one-foot-at-a-time steps, each
@@ -14,6 +14,11 @@ import { ACCELERATION, BRAKING, createRunGait, paceToSpeed, runGait, turnRate, t
 export interface RunTerrain {
   heightAt(x: number, z: number): number;
   canWalk(x: number, z: number, from?: { x: number; z: number }): boolean;
+  /**
+   * Round 3: how firm the sand is (1 wet and packed, 0 soft and dry), from the wash's memory of wet sand
+   * (`beachFirmness`). Without it the sand is firm everywhere (round 2's ground).
+   */
+  firmnessAt?(x: number, z: number): number;
 }
 
 type Side = BeachFootContact['side'];
@@ -23,10 +28,19 @@ const TRACK_WALK = 0.087;
 const TRACK_RUN = 0.055;
 const FOOT_LENGTH = 0.25;
 const SOLE_OFFSET = 0.052;
-/** The body's front edge (toes) ahead of the hips: no root step may put it in a blocked place, m. */
 /** How far (in leg lengths, along the ground) a planted foot may trail the root before the body waits for it. */
 const TETHER = 0.95;
-const BODY_FRONT = 0.26;
+/** The toes' tip ahead of the ball of the foot (the ball is the rig's toe bone), and the gap kept to a wall, m. */
+const TOE_TIP = 0.06;
+const WALL_GAP = 0.015;
+/**
+ * Half the width checked ahead for a wall: the feet's track and the foot's own half width, m. A line whose start is
+ * already blocked (a table beside the walker) is not read, so the walker can still go along it.
+ */
+const WALL_HALF_WIDTH = 0.13;
+/** The ground's slope is read this far either side of the hips along the heading, and both feel smoothed over (s). */
+const GRADE_SPAN = 0.5;
+const GROUND_SMOOTHING = 0.35;
 /** The trunk leans into speeding up and back when braking, rad per m/s^2. */
 const LEAN_PER_ACCEL = 0.03;
 const GRAVITY = 9.81;
@@ -58,6 +72,9 @@ export class BeachRunStepper {
   /** Which feet are on the sand. */
   readonly down: Record<Side, boolean> = { left: true, right: true };
   private lean = 0;
+  /** Round 3: the ground as the walker feels it (soft sand, the slope along the heading), smoothed. */
+  readonly ground: GroundFeel = { soft: 0, grade: 0 };
+  private groundReady = false;
   private roll = 0;
   private headYaw = 0;
   private accel = 0;
@@ -76,6 +93,7 @@ export class BeachRunStepper {
     this.roll = 0;
     this.headYaw = 0;
     this.accel = 0;
+    this.groundReady = false;
     for (const side of SIDES) {
       const s = this.state[side];
       this.restAnkle(side, position, heading, 0, s.plant);
@@ -93,8 +111,11 @@ export class BeachRunStepper {
    */
   update(dt: number, input: Vector3, position: Vector3, heading: number, terrain: RunTerrain, pose: BeachRunPose): { heading: number; landed: readonly BeachFootContact[] } {
     this.landed.length = 0;
+    pose.dt = dt;
+    this.feel(dt, position, heading, terrain);
     const pace = Math.min(1, Math.hypot(input.x, input.z));
     let want = paceToSpeed(pace);
+    want *= groundSpeedShare(want, this.ground);
     let error = 0;
     if (pace > 1e-4) {
       error = angleTo(heading, Math.atan2(input.x, input.z));
@@ -102,9 +123,12 @@ export class BeachRunStepper {
       if (Math.abs(error) > Math.PI / 2) want = Math.min(want, 0.5);
       else want *= 0.55 + 0.45 * Math.cos(Math.min(Math.abs(error), Math.PI / 2));
     }
-    want = Math.min(want, this.room(position, heading, terrain));
+    // A wall ahead: the speed that still stops with the toes at the wall (`room`, its distance along the heading).
+    const room = this.room(position, heading, terrain);
+    const blocked = pace > 1e-4 && room < 0.02;
+    want = blocked ? 0 : Math.min(want, Math.sqrt(2 * BRAKING * room));
     const before = this.speed;
-    this.speed = want > this.speed ? Math.min(want, this.speed + ACCELERATION * dt) : Math.max(want, this.speed - BRAKING * dt);
+    this.speed = want > this.speed ? Math.min(want, this.speed + groundAcceleration(this.ground) * dt) : Math.max(want, this.speed - BRAKING * dt);
     const rate = turnRate(this.speed);
     const turned = Math.max(-rate * dt, Math.min(rate * dt, error));
     heading += turned;
@@ -120,18 +144,20 @@ export class BeachRunStepper {
       }
     }
     if (this.speed > 0) {
-      const step = this.speed * dt;
+      // Never past the stopping line (the braking lands on it; a turn toward the wall can bring it closer).
+      const step = Math.min(this.speed * dt, this.room(position, heading, terrain));
       const x = position.x + Math.sin(heading) * step;
       const z = position.z + Math.cos(heading) * step;
-      const fx = x + Math.sin(heading) * BODY_FRONT;
-      const fz = z + Math.cos(heading) * BODY_FRONT;
-      if (terrain.canWalk(x, z, position) && terrain.canWalk(fx, fz, position)) position.set(x, terrain.heightAt(x, z), z);
-      else this.speed = 0;
+      if (step > 0 && terrain.canWalk(x, z, position)) {
+        position.set(x, terrain.heightAt(x, z), z);
+        if (step < this.speed * dt) this.speed = step / dt;
+      } else this.speed = 0;
     }
     this.accel += ((this.speed - before) / dt - this.accel) * (1 - Math.exp(-8 * dt));
 
-    const g = runGait(this.speed, this.gait);
-    const wantsMove = pace > 1e-4 || this.speed > 0.02;
+    const g = runGait(this.speed, this.gait, this.ground);
+    // Pushing the stick into a wall stands still (a turn away from it still steps round).
+    const wantsMove = (pace > 1e-4 && !blocked) || this.speed > 0.02;
     if (this.idle && (wantsMove || !this.atRest(position, heading))) {
       this.idle = false;
       // The first step is taken by the foot furthest from where the walker is going (the one left behind a turn).
@@ -162,6 +188,9 @@ export class BeachRunStepper {
     const leanTarget = (g.lean + LEAN_PER_ACCEL * Math.max(-3, Math.min(3, this.accel))) * Math.min(1, this.speed / 0.4 + 0.2);
     this.lean += (leanTarget - this.lean) * (1 - Math.exp(-6 * dt));
     pose.lean = this.lean;
+    // The lean is the trunk line's from vertical once moving (the rig turns each body to it); standing, the rest pose.
+    pose.trunkLine = Math.min(1, this.speed / 0.6) * (this.idle ? 0 : 1);
+    pose.handRun = g.run;
     // Into a turn, the body leans as the turn's acceleration asks (limited), toward the inside.
     const omega = dt > 0 ? turned / dt : 0;
     const rollTarget = Math.max(-0.25, Math.min(0.25, Math.atan(this.speed * omega / GRAVITY)));
@@ -180,16 +209,47 @@ export class BeachRunStepper {
     return { heading, landed: this.landed };
   }
 
-  /** The speed that still stops short of the nearest blocked place ahead, m/s. */
+  /**
+   * How far the hips may still go along the heading before the toes of a foot at rest beside them would reach a
+   * blocked place (less a small gap), m; Infinity with nothing within the braking distance. Three lines are read
+   * (the middle and either foot's outside edge), each in 4 cm steps and then to the centimetre.
+   */
   private room(position: Vector3, heading: number, terrain: RunTerrain): number {
-    const reach = this.speed * this.speed / (2 * BRAKING) + 0.6;
-    for (const share of [0.25, 0.5, 0.75, 1]) {
-      const d = BODY_FRONT + reach * share;
-      if (!terrain.canWalk(position.x + Math.sin(heading) * d, position.z + Math.cos(heading) * d, position)) {
-        return Math.sqrt(2 * BRAKING * Math.max(0, d - BODY_FRONT - 0.3));
+    const front = this.foot.ballForward + TOE_TIP + WALL_GAP;
+    const reach = front + this.speed * this.speed / (2 * BRAKING) + 0.6;
+    const sin = Math.sin(heading);
+    const cos = Math.cos(heading);
+    let best = Infinity;
+    for (const lateral of [0, WALL_HALF_WIDTH, -WALL_HALF_WIDTH]) {
+      const ox = position.x + cos * lateral;
+      const oz = position.z - sin * lateral;
+      const free = (d: number) => terrain.canWalk(ox + sin * d, oz + cos * d, position);
+      if (lateral !== 0 && !free(0)) continue;
+      let clear = 0;
+      for (let d = 0.04; d <= Math.min(reach, best + front); d += 0.04) {
+        if (!free(d)) {
+          let lo = clear;
+          let hi = d;
+          while (hi - lo > 0.005) { const mid = (lo + hi) / 2; if (free(mid)) lo = mid; else hi = mid; }
+          best = Math.min(best, lo - front);
+          break;
+        }
+        clear = d;
       }
     }
-    return Infinity;
+    return Number.isFinite(best) ? Math.max(0, best) : Infinity;
+  }
+
+  /** The ground under the hips as the walker feels it: the sand's softness and the slope along the heading. */
+  private feel(dt: number, position: Vector3, heading: number, terrain: RunTerrain): void {
+    const soft = 1 - Math.max(0, Math.min(1, terrain.firmnessAt?.(position.x, position.z) ?? 1));
+    const sx = Math.sin(heading) * GRADE_SPAN;
+    const sz = Math.cos(heading) * GRADE_SPAN;
+    const grade = (terrain.heightAt(position.x + sx, position.z + sz) - terrain.heightAt(position.x - sx, position.z - sz)) / (2 * GRADE_SPAN);
+    const k = this.groundReady ? 1 - Math.exp(-dt / GROUND_SMOOTHING) : 1;
+    this.ground.soft += (soft - this.ground.soft) * k;
+    this.ground.grade += ((Number.isFinite(grade) ? grade : 0) - this.ground.grade) * k;
+    this.groundReady = true;
   }
 
   private atRest(position: Vector3, heading: number): boolean {
@@ -273,10 +333,14 @@ export class BeachRunStepper {
     this.restAnkle(side, position, heading, ahead, out, track);
     // Not into a blocked place: the toes must stay out too.
     for (let i = 0; i < 4; i += 1) {
-      const toeX = out.x + Math.sin(heading) * (this.foot.ballForward + 0.06);
-      const toeZ = out.z + Math.cos(heading) * (this.foot.ballForward + 0.06);
+      const toeX = out.x + Math.sin(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP);
+      const toeZ = out.z + Math.cos(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP);
       if (terrain.canWalk(out.x, out.z) && terrain.canWalk(toeX, toeZ)) return;
       this.restAnkle(side, position, heading, ahead * (0.6 - 0.2 * i), out, track);
+    }
+    // Still blocked (a table or a corner beside the hips): the foot comes in under them.
+    if (!terrain.canWalk(out.x, out.z) || !terrain.canWalk(out.x + Math.sin(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP), out.z + Math.cos(heading) * (this.foot.ballForward + TOE_TIP + WALL_GAP))) {
+      this.restAnkle(side, position, heading, 0, out, 0.01);
     }
   }
 

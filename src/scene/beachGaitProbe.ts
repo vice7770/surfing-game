@@ -31,6 +31,12 @@ export interface GaitNumbers {
   doubleSupport: number;
   /** Head's fore-aft pitch range, deg (head steadiness). */
   headPitchRange: number;
+  /**
+   * Round 3: one step as the footprints space it (the mean gap between successive prints along +Z), m, and the
+   * cadence that gives at the measured speed (steps/s). Not quantized by the window's whole number of steps.
+   */
+  printStep: number;
+  printCadence: number;
 }
 
 const DEG = 180 / Math.PI;
@@ -63,6 +69,7 @@ export function measureGait(walker: BeachWalker, root: Object3D, stick: number, 
   const elbows: number[] = [];
   const headPitch: number[] = [];
   const strikes: number[] = [];
+  const prints: number[] = [];
   let steps = 0;
   let flight = 0;
   let both = 0;
@@ -95,6 +102,7 @@ export function measureGait(walker: BeachWalker, root: Object3D, stick: number, 
     const head = bone(BONES.head).getWorldPosition(new Vector3());
     headPitch.push(Math.atan2(head.z - neck.z, head.y - neck.y) * DEG);
     for (const contact of landed) {
+      prints.push(contact.z);
       const side = contact.side;
       const ankle = bone(BONES.foot[side]).getWorldPosition(new Vector3());
       const toe = bone(BONES.toe[side]).getWorldPosition(new Vector3());
@@ -117,6 +125,8 @@ export function measureGait(walker: BeachWalker, root: Object3D, stick: number, 
     freeHandSwing: range(hands), freeElbow: mean(elbows),
     strikePitch: mean(strikes), flightShare: flight / frames, doubleSupport: both / frames,
     headPitchRange: range(headPitch),
+    printStep: prints.length > 1 ? (prints[prints.length - 1] - prints[0]) / (prints.length - 1) : 0,
+    printCadence: prints.length > 1 ? speed / ((prints[prints.length - 1] - prints[0]) / (prints.length - 1)) : 0,
   };
 }
 

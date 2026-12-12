@@ -18,7 +18,12 @@ export interface BeachRunPose {
   hipForward: number;
   /** The pelvis's turn (+ left hip forward) and the trunk's forward lean and roll (+ toward the left), rad. */
   pelvisYaw: number;
+  /**
+   * The lean. With `trunkLine` 0 it is the turn given to the trunk from its rest pose (round 2); with 1 it is the
+   * hips-to-neck line's angle from vertical, which the rig reaches on every body whatever its rest spine (round 3).
+   */
   lean: number;
+  trunkLine: number;
   roll: number;
   /** The chest's turn against the pelvis (+ left shoulder forward), rad. */
   chestYaw: number;
@@ -26,12 +31,16 @@ export interface BeachRunPose {
   /** The free (left) arm: the upper arm's swing from hanging (+ forward) and the elbow's bend, rad. */
   armSwing: number;
   elbow: number;
+  /** The free hand's fingers: 0 relaxed and slightly curled (walking), 1 loosely cupped (running). */
+  handRun: number;
   /** Where the carrying hand's fingers point (world). */
   gripDirection: Vector3;
+  /** The frame's time step (s), for the hips' rise after a leg lets them go. */
+  dt: number;
 }
 
 export function createRunPose(): BeachRunPose {
-  return { hipSide: 0, hipHeight: 0, hipForward: 0, pelvisYaw: 0, lean: 0, roll: 0, chestYaw: 0, headYaw: 0, armSwing: 0, elbow: 0.35, gripDirection: new Vector3(1, 0, 0) };
+  return { hipSide: 0, hipHeight: 0, hipForward: 0, pelvisYaw: 0, lean: 0, roll: 0, chestYaw: 0, headYaw: 0, armSwing: 0, elbow: 0.35, trunkLine: 0, handRun: 0, gripDirection: new Vector3(1, 0, 0), dt: 1 / 60 };
 }
 
 const SIDES = ['left', 'right'] as const;
@@ -41,6 +50,23 @@ const ACROSS = new Vector3(1, 0, 0);
 /** How the trunk's lean, roll and turn spread up the spine (pelvis, three spine bones). */
 const SPINE_SHARE = [0.55, 0.85, 1] as const;
 const PELVIS_LEAN = 0.35;
+/**
+ * How fast the hips may rise once no leg holds them down, m/s: a foot pushing off far behind (a reversal at a run)
+ * lets them go in one frame, and its leg would straighten toward the old ankle target in a jump.
+ */
+const HIP_RISE = 0.8;
+/** The foot's sole lies along the slope: read over this far either side of the ankle, m. */
+const SOLE_SPAN = 0.1;
+/** The trunk's turn each segment of the hips-to-neck line takes, as a share of the lean (pelvis, three spine bones). */
+const SEGMENT_SHARE = [PELVIS_LEAN, ...SPINE_SHARE.map((share) => PELVIS_LEAN + (1 - PELVIS_LEAN) * share)] as const;
+/**
+ * The free hand's finger curl (rad, knuckle to tip; the thumb's three joints), relaxed at a walk and loosely cupped at
+ * a run, as in the walking and running footage (the hand never opens flat, nor closes to a fist).
+ */
+const FINGER_WALK = [0.32, 0.42, 0.22] as const;
+const FINGER_RUN = [0.62, 0.86, 0.42] as const;
+const THUMB_WALK = [0.12, 0.18, 0.12] as const;
+const THUMB_RUN = [0.22, 0.3, 0.22] as const;
 
 interface Joint { bone: Bone; axis: Vector3; hint: Vector3 }
 interface Limb {
@@ -59,12 +85,18 @@ export class BeachRunRig {
   private readonly legs: Record<Side, Limb>;
   private readonly arms: Record<Side, Limb>;
   private readonly gripHand: Joint;
+  /** The rest hips-to-neck segments in the walker's sagittal plane (forward z, up y), for the trunk-line lean. */
+  private readonly trunkSegments: { y: number; z: number }[];
+  /** The rest pose's hips-to-neck line from vertical (+ forward), rad: about -2.7 deg on surfer1 and 2, 0 on 3 and 4. */
+  readonly restTrunkLean: number;
+  private readonly freeFingers: { bone: Bone; rest: Quaternion; finger: number; joint: number }[] = [];
   /** Each foot's ankle at rest above the sand, its ball (from the ankle: forward, down) and heel, m. */
   readonly ankleHeight: number;
   readonly ballForward: number;
   readonly heelBack = 0.055;
   readonly legLength: number;
   readonly hipHeightRest: number;
+  private hipDrop = 0;
   private readonly rotation = new Quaternion();
   private readonly parent = new Quaternion();
   private readonly world = new Quaternion();
@@ -134,6 +166,15 @@ export class BeachRunRig {
     this.ballForward = toe.z - ankle.z;
     this.legLength = (this.legs.left.upperLength + this.legs.left.lowerLength + this.legs.right.upperLength + this.legs.right.lowerLength) / 2;
     this.hipHeightRest = this.restHips.y;
+    const trunkPoints = [this.hips, ...this.spine, this.neck].map((b) => avatar.worldToLocal(b.getWorldPosition(new Vector3())));
+    this.trunkSegments = trunkPoints.slice(1).map((p, i) => ({ y: p.y - trunkPoints[i].y, z: p.z - trunkPoints[i].z }));
+    this.restTrunkLean = this.trunkAngle(0);
+    for (const [finger, joints] of BONES.fingers.left.entries()) {
+      for (const [joint, name] of joints.entries()) {
+        const b = bones.get(name);
+        if (b) this.freeFingers.push({ bone: b, rest: b.quaternion.clone(), finger, joint });
+      }
+    }
     const curl = new Quaternion();
     const fingerAxis = new Vector3(1, 0, 0);
     for (const [finger, joints] of BONES.fingers.right.entries()) {
@@ -157,11 +198,13 @@ export class BeachRunRig {
     this.avatar.getWorldPosition(this.origin);
     this.forward.copy(FORWARD).applyQuaternion(this.rotation);
 
-    // Trunk: the pelvis takes part of the lean and roll, the spine the rest; the chest turns against the pelvis.
-    this.pelvis.setFromAxisAngle(ACROSS, pose.lean * PELVIS_LEAN)
+    // Trunk: the pelvis takes part of the lean and roll, the spine the rest; the chest turns against the pelvis. Moving,
+    // the lean is the trunk line's angle, so the turn that reaches it depends on the body's rest spine.
+    const lean = pose.trunkLine > 0 ? pose.lean + (this.leanForLine(pose.lean) - pose.lean) * Math.min(1, pose.trunkLine) : pose.lean;
+    this.pelvis.setFromAxisAngle(ACROSS, lean * PELVIS_LEAN)
       .premultiply(this.turn.setFromAxisAngle(FORWARD, -pose.roll * PELVIS_LEAN))
       .premultiply(this.turn.setFromAxisAngle(UP, -pose.pelvisYaw));
-    this.trunk.setFromAxisAngle(ACROSS, pose.lean)
+    this.trunk.setFromAxisAngle(ACROSS, lean)
       .premultiply(this.turn.setFromAxisAngle(FORWARD, -pose.roll))
       .premultiply(this.turn.setFromAxisAngle(UP, -pose.pelvisYaw - pose.chestYaw));
     this.setWorld(this.hips, this.pelvis);
@@ -191,6 +234,9 @@ export class BeachRunRig {
       const highest = ankleY + Math.sqrt(Math.max(0, radius * radius - dx * dx - dz * dz));
       drop = Math.max(drop, this.start.y - highest);
     }
+    // The hips come back up at a person's pace once a leg lets them go (round 3; round 2 let them rise in a frame).
+    drop = Math.max(drop, this.hipDrop - HIP_RISE * Math.max(0, pose.dt));
+    this.hipDrop = Math.max(0, drop);
     if (drop > 0) {
       this.target.y -= drop;
       this.hips.position.copy(this.hips.parent!.worldToLocal(this.end.copy(this.target)));
@@ -204,8 +250,12 @@ export class BeachRunRig {
       // Knees bend forward along the foot's heading.
       this.pole.set(Math.sin(foot.heading), 0, Math.cos(foot.heading));
       this.solve(leg, this.target, this.pole);
+      // On a slope the sole lies along the sand (toes up going uphill), not level (round 3).
+      const sx = Math.sin(foot.heading) * SOLE_SPAN;
+      const sz = Math.cos(foot.heading) * SOLE_SPAN;
+      const slope = heightAt ? Math.atan((heightAt(foot.x + sx, foot.z + sz) - heightAt(foot.x - sx, foot.z - sz)) / (2 * SOLE_SPAN)) : 0;
       leg.end.quaternion.copy(leg.end.parent!.getWorldQuaternion(this.parent).invert())
-        .multiply(this.footYaw.setFromAxisAngle(UP, foot.heading)).multiply(this.footPitch.setFromAxisAngle(ACROSS, foot.pitch))
+        .multiply(this.footYaw.setFromAxisAngle(UP, foot.heading)).multiply(this.footPitch.setFromAxisAngle(ACROSS, foot.pitch - slope))
         .multiply(leg.restEndRotation);
       leg.end.updateMatrixWorld(true);
     }
@@ -218,6 +268,13 @@ export class BeachRunRig {
     this.lowerDir.set(-0.12 * Math.sin(e), -Math.cos(a + e), Math.sin(a + e)).normalize().applyQuaternion(this.rotation);
     orientBone(free.upper.bone, free.upper.axis, free.upper.hint, this.upperDir, this.forward);
     orientBone(free.lower.bone, free.lower.axis, free.lower.hint, this.lowerDir, this.forward);
+    // Its fingers: relaxed walking, loosely cupped running (each joint curls about its own X, as the carrying hand's).
+    const h = Math.max(0, Math.min(1, pose.handRun));
+    for (const f of this.freeFingers) {
+      const angle = f.finger === 0 ? THUMB_WALK[f.joint] + (THUMB_RUN[f.joint] - THUMB_WALK[f.joint]) * h
+        : FINGER_WALK[f.joint] + (FINGER_RUN[f.joint] - FINGER_WALK[f.joint]) * h;
+      f.bone.quaternion.copy(f.rest).multiply(this.turn.setFromAxisAngle(ACROSS, angle));
+    }
 
     // The carrying arm: IK to the board's grip, the elbow out and back.
     const right = this.arms.right;
@@ -227,6 +284,31 @@ export class BeachRunRig {
     this.pole.set(-1, 0, -0.22).applyQuaternion(this.rotation);
     this.solve(right, wrist, this.pole);
     orientBone(this.gripHand.bone, this.gripHand.axis, this.gripHand.hint, pose.gripDirection, this.forward);
+  }
+
+  /** The hips-to-neck line's angle from vertical (+ forward) when the trunk is turned forward by `lean`, rad. */
+  trunkAngle(lean: number): number {
+    let y = 0;
+    let z = 0;
+    for (const [i, segment] of this.trunkSegments.entries()) {
+      const a = lean * SEGMENT_SHARE[i];
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      y += segment.y * c - segment.z * s;
+      z += segment.y * s + segment.z * c;
+    }
+    return Math.atan2(z, y);
+  }
+
+  /** The trunk turn that puts the hips-to-neck line at `line` from vertical (a few Newton steps), rad. */
+  leanForLine(line: number): number {
+    let lean = (line - this.restTrunkLean) / 0.78;
+    for (let i = 0; i < 3; i += 1) {
+      const f = this.trunkAngle(lean) - line;
+      const slope = (this.trunkAngle(lean + 1e-3) - this.trunkAngle(lean - 1e-3)) / 2e-3;
+      lean -= f / slope;
+    }
+    return lean;
   }
 
   private solve(limb: Limb, target: Vector3, pole: Vector3): void {

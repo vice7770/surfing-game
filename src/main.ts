@@ -55,7 +55,7 @@ import { Environment } from './scene/Environment';
 import { canyonBar } from './scene/CanyonBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
 import { BeachFootprints } from './scene/BeachFootprints';
-import { WALK_PACE } from './scene/beachRunGait';
+import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
@@ -157,7 +157,7 @@ class SurfGame {
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
   private beachBar?: ReturnType<typeof canyonBar>;
-  private beachTerrain?: ReturnType<typeof beachGround>;
+  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number };
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
@@ -534,6 +534,8 @@ class SurfGame {
     this.beachTerrain = {
       ...terrain,
       canWalk: (x, z, from) => !bar.blocked(x, z) && terrain.canWalk(x, z, from),
+      // `?beachWalk=run` (round 3): firm wet sand rides like round 2, soft dry sand slows and shortens the stride.
+      ...(walker.mode === 'run' ? { firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)) } : {}),
     };
     this.water.setBeachShoreline(true);
     this.beachFootprints ??= new BeachFootprints();
