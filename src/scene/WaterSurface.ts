@@ -923,13 +923,16 @@ export class WaterSurface {
   /** Drawn depth at the wash edge, sampled from the shoreline-filled render grid. */
   beachDepthAt(x: number, z: number): number {
     const grid = this.source.grid;
+    if (z > grid.zMin + (grid.nz - 1) * grid.spacing) return 0;
     const height = this.effectiveLook === 'rich' ? sampleCubicHeight : sampleSurfaceHeight;
     return height(this.surfaceData, grid, x, z) - sampleSurfaceBed(this.bedData, grid, x, z);
   }
 
   /** Recent wetness of the sand at a foot contact, before the next wash fades the print. */
   beachWetnessAt(x: number, z: number): number {
-    return sampleSurfaceBed(this.wetSand.memory, this.source.grid, x, z);
+    const grid = this.source.grid;
+    if (z > grid.zMin + (grid.nz - 1) * grid.spacing) return 0;
+    return sampleSurfaceBed(this.wetSand.memory, grid, x, z);
   }
 
   /** From walking height, let the damp sand show through the thin front of the wash. */

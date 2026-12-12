@@ -1,11 +1,13 @@
 import {
   BoxGeometry, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide,
   Float32BufferAttribute, Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Object3D, PlaneGeometry, SphereGeometry, SRGBColorSpace,
+  Object3D, PlaneGeometry, SphereGeometry, SRGBColorSpace, type Vector3,
 } from 'three';
 import type { ConcretePreset } from '../game/Settings';
-import { beachMaterials } from './BeachMaterials';
-import type { beachGround } from '../game/BeachGround';
+import { BEACH_DETAIL, beachMaterials } from './BeachMaterials';
+import { beachShade } from './BeachShade';
+import { azulejos, canopyPanel, marramTuft, rackBoard } from './MedaoDetails';
+import { BAR_SETBACK, DUNE_OFFSET, type beachGround } from '../game/BeachGround';
 
 type Ground = ReturnType<typeof beachGround>;
 const tables = [[-4.9, 3.9], [4.9, 4.7], [2.4, 8.8]];
@@ -13,8 +15,11 @@ const cream = '#fff7de', navy = '#193b50', clay = '#cd6936', oak = '#c9aa84';
 
 // The terrace faces down the beach. Local +x points inland and +z faces the approach.
 export function barLayout(ground: Ground) {
-  const x = ground.spawn.x + 21;
-  const z = 20;
+  // Keep the entire front parasol and surf rack above the highest possible wash.
+  return barFootprint(ground.spawn.x + 21, ground.waterEnd + BAR_SETBACK);
+}
+
+export function barFootprint(x: number, z: number) {
   const blocked = (wx: number, wz: number) => {
     const u = wz - z, v = x - wx;
     return (Math.abs(u) < 3.95 && v > -2.9 && v < 2.85)
@@ -31,6 +36,10 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   root.position.set(x, ground.heightAt(x, z), z);
   root.rotation.y = -Math.PI / 2;
   const sand = (u: number, v: number) => ground.heightAt(x - v, z + u) - root.position.y;
+  const shadeMap = beachShade(sand);
+  root.add(shadeMap.mesh);
+  const tiles = azulejos();
+  root.add(tiles.mesh);
   let seed = 724;
   const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
@@ -41,7 +50,8 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   const ball = new SphereGeometry(0.5, 12, 8);
   const bottle = new CylinderGeometry(0.5, 0.5, 1, 20);
   const fitting = new CylinderGeometry(0.5, 0.5, 1, 20);
-  const boardShell = new SphereGeometry(0.5, 32, 24);
+  const boardShell = rackBoard();
+  const pot = new CylinderGeometry(0.5, 0.34, 1, 18);
   const lamp = new SphereGeometry(0.5, 12, 8);
   const batches = new Map<BufferGeometry, { transforms: number[]; colors: Color[] }>();
   const part = new Object3D();
@@ -60,7 +70,12 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     add(plank, oak, a, h, b, w, height, depth);
 
   // A level raised kiosk on posts, with a slatted counter and an open serving hatch.
+  shadeMap.upright(0, -0.24, 0, 7.1, 3.2, 3.6);
+  shadeMap.rectangle(0, 3.12, 0, 7.87, 4.55);
+  shadeMap.upright(0, 2.98, 2.15, 5.3, 0.88, 0.13);
   timber(0, 0.04, 0, 7.1, 0.57, 3.6);
+  timber(0, 0.565, 1.8, 6.8, 0.06, 0.09);
+  timber(0, 1.05, 1.8, 6.8, 0.06, 0.09);
   for (let i = -18; i <= 18; i++) {
     const a = i * 0.19;
     add(box, navy, a, 1.57, -1.68, 0.185, 2.55, 0.11);
@@ -91,7 +106,10 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     timber(a, 2.77, 2.27, 0.17, 0.17, 1.8);
     add(plank, oak, a, 2.43, 2.63, 0.09, 0.9, 0.1, 0.79);
   }
-  for (let i = -17; i <= 17; i++) timber(i * 0.22, 2.89, 2.52, 0.11, 0.13, 1.56);
+  for (let i = -17; i <= 17; i++) {
+    timber(i * 0.22, 2.89, 2.52, 0.11, 0.13, 1.56);
+    shadeMap.rectangle(i * 0.22, 2.89, 2.52, 0.11, 1.56);
+  }
   add(box, navy, 0, 2.72, 3.16, 7.78, 0.22, 0.13);
   timber(0, 2.59, 3.16, 7.78, 0.05, 0.14);
   for (let i = -6; i <= 6; i++) {
@@ -153,18 +171,54 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     add(lamp, cream, a, 2.23, 1, 0.15, 0.14, 0.15);
   }
 
-  // Surf rack, leaning boards and centre stringers.
+  // The coffee station, stacks of saucers and a slatted crate of oranges.
+  add(box, navy, -2.05, 1.41, 1.59, 0.85, 0.4, 0.42);
+  add(box, '#cec6ae', -2.05, 1.53, 1.81, 0.87, 0.14, 0.08);
+  for (const a of [-2.27, -1.86]) {
+    add(fitting, cream, a, 1.44, 1.88, 0.08, 0.08, 0.08);
+    add(post, cream, a, 1.28, 1.88, 0.12, 0.12, 0.12);
+  }
+  for (let i = 0; i < 4; i++) {
+    add(post, cream, -2.34 + 0.19 * i, 1.66, 1.65, 0.13, 0.11, 0.13);
+    add(post, cream, -1.36, 1.225 + 0.024 * i, 1.87, 0.19, 0.019, 0.19);
+  }
+  for (const side of [-1, 1]) {
+    timber(1.63 + side * 0.37, 1.29, 1.81, 0.035, 0.16, 0.4);
+    for (const h of [1.24, 1.33]) timber(1.63, h, 1.81 + side * 0.19, 0.74, 0.065, 0.03);
+  }
+  for (let i = 0; i < 18; i++) {
+    const a = 1.34 + 0.115 * (i % 6);
+    const b = 1.69 + 0.114 * Math.floor(i / 6);
+    add(ball, i % 3 ? '#f39b25' : '#ffbd37', a, 1.36 + rand() * 0.05, b, 0.118, 0.115, 0.118);
+  }
+  // Agaves at the posts, just inside the kiosk's collision bounds.
+  for (const a of [-3.35, 3.35]) {
+    const b = 2.52, h = sand(a, b);
+    add(pot, '#b25a38', a, h + 0.2, b, 0.47, 0.46, 0.47);
+    add(post, clay, a, h + 0.42, b, 0.51, 0.07, 0.51);
+    add(post, '#594533', a, h + 0.46, b, 0.44, 0.015, 0.44);
+    shadeMap.upright(a, h, b, 0.38, 0.76, 0.38);
+    for (let i = 0; i < 20; i++) {
+      const angle = i * 2.4, lean = i * 0.056;
+      const r = 0.28 * Math.sin(lean);
+      add(ball, i % 2 ? '#597d66' : '#84a074', a + r * Math.sin(angle), h + 0.4 + 0.29 * Math.cos(lean),
+        b + r * Math.cos(angle), 0.115, 0.5 + 0.25 * rand(), 0.036, lean, angle);
+    }
+  }
+
+  // Surf rack with the carried shortboard's outline and rocker.
   for (const a of [-5.45, -3.9]) timber(a, 0.17, -0.3, 0.09, 1.32, 0.09);
   timber(-4.68, 0.77, -0.3, 1.64, 0.09, 0.1);
   [cream, clay, '#59819a'].forEach((color, i) => {
     const a = -5.25 + 0.58 * i;
-    const h = sand(a, 0.25) + 1.02;
-    add(boardShell, color, a, h, 0, 0.54, 2.18, 0.11, -0.23);
-    add(box, oak, a, h, 0.052, 0.012, 1.9, 0.008, -0.23);
+    const length = [1.91, 2.04, 1.82][i];
+    const h = sand(a, 0.25);
+    add(boardShell, color, a, h + length * 0.47, 0, 1, length, 1, -0.23);
+    shadeMap.upright(a, h, 0, 0.39, length * 0.91, 0.08);
   });
 
   // Soft contact shade follows the beach grade, including under the parasols.
-  const shade = new PlaneGeometry(1, 1, 16, 16);
+  const shade = new PlaneGeometry(1, 1);
   const mask = document.createElement('canvas');
   mask.width = mask.height = 128;
   const brush = mask.getContext('2d')!;
@@ -186,34 +240,49 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   }
   shadow(0, 0.8, 10.3, 6.7);
   shadow(-4.65, 0, 2.7, 1.65);
-  // A pair of picnic benches on the lee side; leave the central aisle open.
+  // A picnic bench on the lee side; leave the central aisle open.
   function picnic(a: number, b: number, h: number) {
+    shadeMap.rectangle(a, h + 0.8, b, 2, 0.8);
+    shadow(a, b, 3.1, 2.4);
     for (const side of [-1, 1]) {
       timber(a, h + 0.43, b + side * 0.7, 1.98, 0.08, 0.32);
+      shadeMap.rectangle(a, h + 0.47, b + side * 0.7, 1.98, 0.32);
       for (const end of [-1, 1]) {
         timber(a + end * 0.7, h + 0.15, b + side * 0.7, 0.09, 0.54, 0.09);
+        shadeMap.upright(a + end * 0.7, h - 0.12, b + side * 0.7, 0.09, 0.54, 0.09);
         add(plank, oak, a + end * 0.7, h + 0.3, b + side * 0.29, 0.11, 0.94, 0.11, -side * 0.39);
       }
     }
     for (let i = -2; i <= 2; i++) timber(a, h + 0.76, b + i * 0.16, 2, 0.075, 0.151);
     for (const side of [-1, 1]) add(post, cream, a + side * 0.48, h + 0.87, b, 0.085, 0.14, 0.085);
   }
-  const panel = new CylinderGeometry(0.015, 1, 0.4, 3, 1, true, 0, Math.PI / 6);
+  const panel = canopyPanel();
   tables.forEach(([a, b], index) => {
     const h = sand(a, b);
-    shadow(a, b, 3.45, 3.45);
     if (index === 2) return picnic(a, b, h);
+    shadow(a, b, 3.45, 3.45);
+    shadeMap.disc(a, h + 2.05, b, 1.47);
+    shadeMap.disc(a, h + 0.81, b, 0.53);
+    shadeMap.upright(a, h, b, 0.064, 2.45, 0.064);
+    add(ball, '#b39156', a, h + 2.49, b, 0.12, 0.13, 0.12);
     add(fitting, '#bcb8ac', a, h + 1.21, b, 0.065, 2.5, 0.065);
     add(fitting, '#d3c7ac', a, h + 0.77, b, 1.058, 0.024, 1.058);
     add(post, oak, a, h + 0.77, b, 1.05, 0.08, 1.05);
     for (let i = 0; i < 12; i++) {
-      add(panel, i % 2 ? cream : index === 1 ? navy : '#cba467', a, h + 2.25, b, 1.47, 1, 1.47, 0, i * Math.PI / 6);
+      const theta = i * Math.PI / 6;
+      add(panel, i % 2 ? cream : index === 1 ? navy : '#c77a46', a, h + 2.25, b, 1.47, 1, 1.47, 0, theta);
+      add(box, '#d6c3a2', a + 0.72 * Math.sin(theta), h + 2.23, b + 0.72 * Math.cos(theta), 0.018, 0.022, 1.5, 0.267, theta);
     }
     for (let i = 0; i < 3; i++) {
       const angle = i * 2.094 + index;
       const u = a + 0.88 * Math.cos(angle), v = b + 0.88 * Math.sin(angle);
-      add(post, navy, u, h + 0.46, v, 0.43, 0.08, 0.43);
-      for (const du of [-0.12, 0.12]) for (const dv of [-0.12, 0.12]) timber(u + du, h + 0.18, v + dv, 0.045, 0.51, 0.045);
+      const base = sand(u, v);
+      shadeMap.disc(u, base + 0.5, v, 0.215);
+      add(post, navy, u, base + 0.46, v, 0.43, 0.08, 0.43);
+      for (const du of [-0.12, 0.12]) for (const dv of [-0.12, 0.12]) {
+        timber(u + du, base + 0.18, v + dv, 0.045, 0.51, 0.045);
+        shadeMap.upright(u + du, base - 0.075, v + dv, 0.045, 0.51, 0.045);
+      }
       add(post, cream, a + 0.35 * Math.cos(angle), h + 0.88, b + 0.35 * Math.sin(angle), 0.085, 0.14, 0.085);
     }
   });
@@ -223,67 +292,76 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   // The crossing begins just beyond the playable sand. Cut the ridge down
   // under the stairs so neither sand nor grass protrudes through the treads.
   const crossing = 8;
-  const start = sand(8, crossing);
-  for (let i = 0; i <= 24; i++) {
-    const u = 8.2 + i * 0.32;
-    const h = start + 0.11 + Math.min(i, 14) * 0.145;
+  const start = sand(DUNE_OFFSET, crossing);
+  // Return the far end of the crossing to the higher backshore.
+  const tread = (i: number) => DUNE_OFFSET + 0.2 + i * 0.32;
+  const landing = sand(tread(32), crossing);
+  const step = (i: number) => i <= 18 ? start + 0.11 + Math.min(i, 14) * 0.145
+    : start + 2.14 + (landing - start - 2.14) * (i - 18) / 14;
+  for (let i = 0; i <= 32; i++) {
+    const u = tread(i), h = step(i);
     timber(u, h, crossing, 0.31, 0.16, 2.2);
     for (const side of [-1, 1]) {
       const v = crossing + side * 1.04;
       if (i % 2 === 0) timber(u, h - 1.1, v, 0.1, 4.2, 0.1);
-      const rise = i < 14 ? 0.145 : 0;
+      const rise = step(i + 1) - h;
       timber(u, h - 0.32, v, 0.33, 0.58, 0.12);
-      add(plank, oak, u + 0.16, h + 1 + rise / 2, v, 0.36, 0.08, 0.1, 0, 0, Math.atan(rise / 0.32));
+      if (i < 32) add(plank, oak, u + 0.16, h + 1 + rise / 2, v, 0.36, 0.08, 0.1, 0, 0, Math.atan(rise / 0.32));
     }
   }
   for (let i = -48; i <= 48; i++) {
     const v = crossing + i * 1.7;
     if (i === 0) continue;
-    const h = sand(8.35, v);
-    add(post, oak, 8.35, h + 0.34, v, 0.1, 1.28, 0.1);
+    const h = sand(DUNE_OFFSET + 0.35, v);
+    add(post, oak, DUNE_OFFSET + 0.35, h + 0.34, v, 0.1, 1.28, 0.1);
     if (i === -1 || i === 48) continue;
     for (let j = 0; j < 5; j++) {
       const t = (j + 0.5) / 5;
-      add(box, '#ac9169', 8.35, h + 0.83 - 0.56 * t * (1 - t), v + t * 1.7,
+      add(box, '#ac9169', DUNE_OFFSET + 0.35, h + 0.83 - 0.56 * t * (1 - t), v + t * 1.7,
         0.033, 0.033, 0.36, 0.33 * (1 - 2 * t));
     }
   }
-  const bladeShape = new CylinderGeometry(0.02, 0.5, 1, 3);
+  const bladeShape = marramTuft();
+  const grass = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.93 });
   const vertices: number[] = [];
   const indices: number[] = [];
   const uv: number[] = [];
   // Ease the crest into the flat beach and use the same section for grass roots.
   const columns = 23;
+  const grassDensity = (v: number) => Math.max(0, 5 + 4 * Math.cos(v * 0.45) + 2 * Math.sin(v * 1.12));
+  const duneColors: number[] = [];
   for (let j = 0; j <= 240; j++) {
     const v = j - 120;
-    const y = sand(8, v);
+    const y = sand(DUNE_OFFSET, v);
     const cut = Math.abs(v - crossing) <= 2;
-    const height = cut ? 1.1 : ridge(v);
+    const height = cut ? 1.29 : ridge(v);
     const profile = (u: number) => {
-      const t = u <= 12 ? (u - 8) / 4 : (19 - u) / 7;
-      return y - 0.06 + (height + 0.06) * t * t * (3 - 2 * t);
+      const distance = u - DUNE_OFFSET;
+      const t = distance <= 4 ? distance / 4 : (11 - distance) / 7;
+      const base = sand(u, v) - 0.06;
+      return base + (y + height - base) * t * t * (3 - 2 * t);
     };
     for (let column = 0; column < columns; column++) {
-      const u = 8 + column * 0.5;
+      const u = DUNE_OFFSET + column * 0.5;
+      const shadow = cut ? 0 : grassDensity(v) * 0.017 * Math.sin(Math.PI * Math.min(1, column / 10));
+      duneColors.push(1 - shadow, 1 - shadow, 1 - shadow);
       vertices.push(u, profile(u), v);
-      uv.push((u - 8) / 4, v / 4);
+      uv.push((u - DUNE_OFFSET) / 4, v / 4);
       const k = j * columns + column;
       if (j && column) indices.push(k - columns - 1, k - 1, k, k - columns - 1, k, k - columns);
     }
     if (cut) continue;
-    const density = Math.max(0, 4 + 3 * Math.cos(v * 0.45) + 2 * Math.sin(v * 1.12));
+    const density = grassDensity(v);
     for (let i = 0; i < density; i++) {
-      const u = 8.35 + rand() * 3.5;
-      const base = profile(u);
-      const size = 0.25 + 0.7 * rand();
-      for (let blade = 0; blade < 11; blade++) {
-        add(bladeShape, rand() > 0.5 ? '#89844a' : '#b2a868', u, base + 0.15 * size, v + rand() * 0.38,
-          0.09, size * (0.76 + rand() * 0.6), 0.07, rand() - 0.5, 0, rand() * 1.7 - 0.6);
-      }
+      const u = DUNE_OFFSET + 0.4 + rand() * 3.95;
+      const size = 0.4 + 0.76 * rand();
+      add(bladeShape, rand() > 0.38 ? '#a99956' : '#d0b372', u, profile(u) - 0.04, v + 0.3 * (rand() - 0.5),
+        size, size * (0.74 + 0.45 * rand()), size, 0, rand() - 0.5);
     }
   }
   const dunes = new BufferGeometry();
   dunes.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+  dunes.setAttribute('color', new Float32BufferAttribute(duneColors, 3));
   dunes.setIndex(indices);
   dunes.computeVertexNormals();
   dunes.setAttribute('uv', new Float32BufferAttribute(uv, 2));
@@ -305,10 +383,19 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   const grainMap = new CanvasTexture(grain);
   grainMap.colorSpace = SRGBColorSpace;
   const finishes = beachMaterials(root, grainMap, sunHeight);
-  finishes.setDetail(detail);
+  finishes.sand.vertexColors = true;
+  function setDetail(next: ConcretePreset) {
+    const { blades } = BEACH_DETAIL[next];
+    bladeShape.setDrawRange(0, blades * 18);
+    detail = next;
+    finishes.setDetail(next);
+    shadeMap.update(finishes.sun, next);
+    shadowMaterial.opacity = shadeMap.mesh.visible ? 0.28 : 0.5;
+  }
+  setDetail(detail);
   root.add(new Mesh(dunes, finishes.sand));
   const surfaces = new Map<BufferGeometry, MeshStandardMaterial>([
-    [plank, finishes.wood], [lamp, finishes.bulb], [bottle, finishes.glass],
+    [bladeShape, grass], [plank, finishes.wood], [lamp, finishes.bulb], [bottle, finishes.glass],
     [fitting, finishes.metal], [boardShell, finishes.resin],
   ]);
   for (const [geometry, { transforms, colors }] of batches) {
@@ -318,9 +405,15 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     root.add(mesh);
   }
   return {
-    root, blocked, sun: finishes.sun, setDetail: finishes.setDetail,
+    root, blocked, setDetail,
+    setSun(direction: Vector3) {
+      finishes.sun.copy(direction);
+      shadeMap.update(direction, detail);
+    },
     dispose() {
       root.removeFromParent();
+      shadeMap.dispose();
+      tiles.dispose();
       letters.dispose();
       board.material.dispose();
       menuMap.dispose();
@@ -330,6 +423,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
         if (child instanceof InstancedMesh) child.dispose();
         if (child instanceof Mesh) child.geometry.dispose();
       });
+      grass.dispose();
       material.dispose();
       grainMap.dispose();
       shadowMaterial.dispose();

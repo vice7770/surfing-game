@@ -247,6 +247,8 @@ describe('WaterSurface GPU displacement data', () => {
     });
     expect(water.beachDepthAt(1.25, 1.25)).toBeCloseTo(0.035);
     expect(water.beachWetnessAt(1.25, 1.25)).toBe(1);
+    expect(water.beachWetnessAt(1.25, 3)).toBe(0);
+    expect(water.beachDepthAt(1.25, 3)).toBe(0);
     surface = -0.05;
     time = 1;
     water.update();

@@ -71,6 +71,9 @@ export function sandTextureFragment(water: boolean): string {
   // also gives the exposed lower beach some moisture before the first wave reaches it.
   float sandWaterDepth = waterHeightAt( vSeabedWorld.xz ) - vSeabedWorld.y;
   float sandSwash = texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r;
+  // A clamped last texel must not paint an endless wet stripe up the dry beach.
+  float inland = vSeabedWorld.z - (waterGrid.y + waterGrid.z * (waterGridSize.y - 1.0));
+  sandSwash *= 1.0 - smoothstep(0.0, waterGrid.z, inland);
   // The wetness grid interpolates across the leading edge. Saturate the ground
   // under the thin wash and keep the bed dark through the transparent shallows.
   float sandWash = smoothstep( 0.0, 0.018, sandWaterDepth );
