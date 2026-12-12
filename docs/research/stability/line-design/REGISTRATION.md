@@ -198,3 +198,35 @@ heading turned at +0.5 s and +1.0 s in every turn. No trade is left out.
 - Feel. A bot's ride is not evidence of feel; his ride of the build is.
 - The stick's zone (README, open choice 1) and where the line starts on his rides (choice 2) are his to choose. The
   scripts in §1 follow his choice 1.
+
+## 10. His picks and the amendments
+
+**His picks** (relayed by the orchestration, just before 16:58 UTC on 2026-12-12), in his button words:
+1. **"Hold line (Recommended)".** Centred, the rider holds the line: his ruling of 2026-11-23. On the keyboard the line holds the middle of the band. The scripts in §1 use choice 1 A.
+2. **"Today's take-off".** The take-off is unchanged, and the line holds him from his first climb. No angled take-off round.
+3. **"Two gates (Recommended)".**
+   - Gate A runs on Opus at high, with no Fable.
+   - Gate B runs on Fable at xhigh, only if gate A passes.
+   - If a gate fails, the round stops there with the evidence (his rule of November 5).
+   - Stages C and D need his word again, re-costed first.
+
+### Amendment A1 (gate A): the bench's code and address
+
+*Claude (Opus 5.5), coordinator. Registered at 17:00 UTC, before any row of phase 2.*
+
+**The code.** Gate A runs on `claude/line-design`: the ride build 7ab2d09a plus this round's probe files. Nothing under `src/` or `scripts/` changes. Phase 16 ran on `claude/held-line`'s base. The ride build has gained switches since then, and each is off unless the address sets it.
+
+**The address.** The brief's address gained three switches on 2026-12-12, after phase 16: `canyonMiddle=shifted`, `bandReach=lens` and `climbUnder=on`. `canyonMiddle=shifted` changes the Canyon's middle channel and may move the bench's waves. So:
+- **Control 1** (§2) runs `slip0` and `bank20` on two addresses:
+  - (a) phase 16's own address, as its probe and jobs set it;
+  - (b) the brief's address.
+- **The arms run on (b)** if (b) meets control 1.
+- **Otherwise they run on (a),** if (a) meets it. The report gives both controls' ride tables side by side, so the difference is visible.
+- **If neither meets control 1,** stop and report before any arm (§8.4).
+
+**The machine.**
+- Vicente may play on port 5193 at any time.
+- Every bench process runs under `nice -n 15`, at most one process per seed (four at once).
+- No browser and no server are used.
+
+**Reason:** to make control 1 decidable on today's code without moving any pass line. No line in §3 or §7 changes.
