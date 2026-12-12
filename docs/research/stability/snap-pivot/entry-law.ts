@@ -23,8 +23,10 @@
  * **The window** (arms a, b, c, c0, d30) opens on the first tick of a press on which no window has opened in it and
  * b >= -10 deg. It shuts when |top - b| <= 2 deg and |b'| < 10 deg/s, or 1.2 s after it opened, or when the press ends.
  * Open, each tick:
- *   top   = share x the ask (s units)                       share 0.9 (a, b), 1 (c, c0, d30)
- *   w     = clamp((top - b) / 0.25 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
+ *   top   = share x the ask (s units)                       share 0.9 (a, b), 1 (c, c0, d30); a and b: no more than the
+ *                                                            WATER'S TOP, the largest lean a 45 deg rail holds at this
+ *                                                            speed at a load of 1 with 0.05 W in hand and no fins
+ *   w     = clamp((top - b) / 0.4 s, -pace, pace)          pace 60 deg/s (a), 80 deg/s (b, c, c0, d30)
  *   need  = V tan b + m leg (b' - w) / (0.08 s x cos b)     the side force that holds the lean and brings its rate
  *                                                           to w (m the rider's mass; b held within +-70 deg here)
  *   railW = the rail at which hull(rail) + M(rail) / (leg cos b) = need, within [0, 45 deg]
@@ -45,7 +47,8 @@
  * clamp((v - 5.5) / 3, 0, 1) x clamp((|rho| - 25 deg) / 25 deg, 0, 1); K the ankle's 800 N m/rad; leg the leg's
  * length now; v the tick's own speed argument.
  *
- * **The hold** (from the window's opening until the press ends). a, b: the tick's lean argument x 0.9. c, d30: the
+ * **The hold** (from the window's opening until the press ends). a, b: the tick's lean argument x 0.9, no more than
+ * the water's top. c, d30: the
  * feet's pressure target (`copShift`) set so the target's station is 0.57 m from the tail (0.52 m before Amendment B).
  * c0: no hold.
  *
@@ -59,7 +62,7 @@
  * `entryRow(session)`: the last tick's reading for the `en` row (null for a rider with no arm). Angles in degrees, s units:
  *   arm; sd the press's side; op the window open; hd the hold on; wn windows opened so far; tw s since the window opened;
  *   how the last window shut (1 the top, 2 the time, 3 the press's end); pr the outside-rail press on;
- *   ask the stick's own ask; top; b, bR the bank and its rate; rho the rail; tl the water's tilt; v; n the load along
+ *   ask the stick's own ask; top; wt the water's top; b, bR the bank and its rate; rho the rail; tl the water's tilt; v; n the load along
  *   the deck and nv the vertical one; leg; w the rate wanted; ps the rate's feedback and nd the side force wanted (N);
  *   rW the rail wanted; nW the nose wanted; sl, slW the slip and the slip wanted;
  *   rs the rest wanted and rsS the rest sent (rad); ang the ankle's angle (rad); sole the soles' moment and aD the
@@ -84,22 +87,24 @@ const TICK = 1 / 60;
 
 export type EntryArm = 'a' | 'b' | 'c' | 'c0' | 'd30' | 'd70';
 export const ENTRY_ARMS: readonly EntryArm[] = ['a', 'b', 'c', 'c0', 'd30', 'd70'];
-interface Spec { share: number; pace: number; out: number; station: number; entry: boolean }
+interface Spec { share: number; pace: number; out: number; station: number; entry: boolean; water: boolean }
 const SPECS: Record<EntryArm, Spec> = {
-  a: { share: 0.9, pace: 60 * RAD, out: 0, station: Number.NaN, entry: true },
-  b: { share: 0.9, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true },
+  a: { share: 0.9, pace: 60 * RAD, out: 0, station: Number.NaN, entry: true, water: true },
+  b: { share: 0.9, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true, water: true },
   // Amendment B: the station for no yaw at the 50 deg top is 0.57 m by the corrected line (0.52 m by phase 1's), and
   // `c0` is `c` without the weight's shift.
-  c: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true },
-  c0: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true },
-  d30: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true },
-  d70: { share: 1, pace: 0, out: 0, station: Number.NaN, entry: false },
+  c: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true, water: false },
+  c0: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: Number.NaN, entry: true, water: false },
+  d30: { share: 1, pace: 80 * RAD, out: 3 * RAD, station: 0.57, entry: true, water: false },
+  d70: { share: 1, pace: 0, out: 0, station: Number.NaN, entry: false, water: false },
 };
 
 // The registered numbers.
 const ASK_MIN = 15 * RAD;
 const OPEN_BANK = -10 * RAD;
-const CATCH = 0.25;   // Amendment B: 0.12 s before (the second smoke: a lean at its pace cannot be stopped in 0.12 s)
+const CATCH = 0.4;    // Amendment B: 0.12 s before. The soles turn the rail about 35 deg/s faster than a body at its pace
+                      // tips, so the rail needs about 0.3 s to pass from behind the body to ahead of it (smokes 2 and 3)
+const TOP_RESERVE = 0.05;   // of the weight: the side force kept in hand at the water's top
 const RAIL_TOP = 45 * RAD;
 const NOSE_IN = 16 * RAD;
 const START_PRESS = 60;
@@ -143,6 +148,18 @@ function hullShare(rail: number, v: number): number {
 const righting = (rail: number, v: number, n: number): number => RIGHTING * (Math.max(v, 1) / RIGHTING_SPEED) ** RIGHTING_POWER * Math.tanh(rail / RIGHTING_RAIL) * n;
 /** The hull's level side force, N: `vW` the vertical support. */
 const hullForce = (rail: number, v: number, vW: number): number => vW * hullShare(rail, v) * Math.tan(rail);
+/** The water's top (Amendment B): the largest lean that the hull at RAIL_TOP and the feet's moment there hold at a
+ * load of 1 with TOP_RESERVE of the weight in hand and no fins. `weight` the rider and board's, N. By speed and leg only. */
+function waterTop(v: number, leg: number, weight: number): number {
+  const hull = hullShare(RAIL_TOP, v) * Math.tan(RAIL_TOP);
+  const feet = righting(RAIL_TOP, v, 1) / (weight * leg);
+  let lo = 0, hi = 60 * RAD;
+  for (let i = 0; i < 30; i += 1) {
+    const mid = 0.5 * (lo + hi);
+    if (hull + feet / Math.cos(mid) - Math.tan(mid) - TOP_RESERVE > 0) lo = mid; else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
 /** The rail at which the hull and the feet's moment (over `arm` = leg cos(lean)) give `need`. */
 function railFor(need: number, v: number, vW: number, n: number, arm: number): number {
   let lo = -70 * RAD, hi = 80 * RAD;
@@ -260,7 +277,8 @@ function before(e: State, pc: Any, a: unknown[]): void {
   } else if (e.side !== 0) e.pressTicks += 1;
   const s = e.side;
   const b = s * bank, bRate = s * rate, rho = s * rail, tiltS = s * tilt, slipS = s * slip, slipRateS = s * slipRate;
-  const top = spec.share * s * ask;
+  const wTop = waterTop(v, leg, (rd.mass + board.mass) * G);
+  const top = spec.water ? Math.min(spec.share * s * ask, wTop) : spec.share * s * ask;
   const o = e.out;
   for (const key of ['w', 'ps', 'nd', 'rW', 'nW', 'rs', 'rsS', 'tA', 'tH', 'slW', 'xT']) o[key] = null;
   let clamps = 0;
@@ -319,7 +337,10 @@ function before(e: State, pc: Any, a: unknown[]): void {
     e.ticks += 1;
   }
   // The hold: the lean the balance is asked (a, b), the weight's station (c, d30).
-  if (e.hold && spec.share < 1) a[3] = (a[3] as number) * spec.share;
+  if (e.hold && spec.share < 1) {
+    const asked = a[3] as number;
+    a[3] = Math.sign(asked) * (spec.water ? Math.min(Math.abs(asked) * spec.share, wTop) : Math.abs(asked) * spec.share);
+  }
   let station = e.hold ? spec.station : Number.NaN;
   // The drift.
   let slipW = Number.NaN;
@@ -370,7 +391,7 @@ function before(e: State, pc: Any, a: unknown[]): void {
     e.shifted = false;
   }
   o.sd = s; o.op = e.open ? 1 : 0; o.hd = e.hold ? 1 : 0; o.wn = e.windows; o.tw = e.open ? (e.ticks - 1) * TICK : null; o.how = e.how;
-  o.pr = pressing ? 1 : 0; o.ask = s !== 0 ? s * ask * DEG : ask * DEG; o.top = s !== 0 ? top * DEG : null;
+  o.pr = pressing ? 1 : 0; o.ask = s !== 0 ? s * ask * DEG : ask * DEG; o.top = s !== 0 ? top * DEG : null; o.wt = wTop * DEG;
   o.b = (s !== 0 ? b : bank) * DEG; o.bR = (s !== 0 ? bRate : rate) * DEG; o.rho = (s !== 0 ? rho : rail) * DEG; o.tl = (s !== 0 ? tiltS : tilt) * DEG;
   o.v = v; o.n = n; o.nv = nV; o.leg = leg; o.sl = (s !== 0 ? slipS : slip) * DEG; o.ang = s !== 0 ? angle : bank - roll; o.sole = sole; o.aD = damp;
   o.tLim = limits.twist; o.xc = copZ + half; o.cs = rd.copShift as number; o.cl = clamps;
